@@ -112,16 +112,23 @@ function cxOrdi(envoye) {
         <p class="cxo-legal">En te connectant, tu acceptes nos <a data-a="lien3">conditions</a> et notre <a data-a="lien2">politique de confidentialité</a>.</p>
       </div></div></div><div class="toast"></div>`;
 }
+/* 25/11 (D123) : dans l'appli iPhone, on crée son compte ici (code par e-mail, mail « Bienvenue » avec le code : serveur/mails/activer.html, .Data.appli) */
+const appliIphone = () => { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } };
 function ecranConnexion(envoye) {
+  if (!envoye && !appliIphone()) S.cxNeuve = false;
   const ordi = /^https?:$/.test(location.protocol) && !document.documentElement.classList.contains("plein");
   document.documentElement.classList.toggle("cx-ordi", ordi);
   if (ordi) { E.innerHTML = cxOrdi(envoye); const c = $(envoye ? "#cx-code" : "#cx-mail", E); if (c) setTimeout(() => c.focus(), 300); return; }
   E.innerHTML = `<div class="vue on"><div class="cx"><div class="marque">LOGINAIL</div>
-    ${envoye ? (/[?&]parcours/.test(location.search) ? `<h1>Ceci est un essai.</h1><div class="ok">Aucun e-mail n’est envoyé ici. Tape <b>6 chiffres au hasard</b> pour entrer et voir l’appli d’une nouvelle prothésiste.</div>` : `<h1>Regarde tes e-mails.</h1><div class="ok">Nous venons d’envoyer un e-mail à <b>${esc(envoye)}</b>. Le code est dans son titre.</div>`) + `
+    ${envoye ? (/[?&]parcours/.test(location.search) ? `<h1>Ceci est un essai.</h1><div class="ok">Aucun e-mail n’est envoyé ici. Tape <b>6 chiffres au hasard</b> pour entrer et voir l’appli d’une nouvelle prothésiste.</div>` : `<h1>Regarde tes e-mails.</h1><div class="ok">Nous venons d’envoyer un e-mail à <b>${esc(envoye)}</b>. ${S.cxNeuve ? "Tape le code à 6 chiffres qu’il contient." : "Le code est dans son titre."}</div>`) + `
       <input id="cx-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Le code" style="text-align:center;letter-spacing:.3em;font-size:20px" data-mail="${esc(envoye)}">
       <button class="btn" data-a="cx-code">Me connecter</button><button class="lien-t" data-a="cx-retour">Changer d’adresse</button>`
+    : S.cxNeuve ? `<h1>Crée ton compte.</h1><p>Ton 1er mois est offert. Entre ton adresse e-mail : on t’envoie un code pour entrer, sans mot de passe.</p>
+      <input id="cx-mail" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr"><button class="btn" data-a="cx-envoi">Recevoir mon code</button>
+      <button class="lien-t" data-a="cx-deja">J’ai déjà un compte</button>`
     : `<h1>Ton espace pro.</h1><p>Entre ton adresse e-mail : on t’envoie un code pour te connecter, sans mot de passe.</p>
       <input id="cx-mail" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr"><button class="btn" data-a="cx-envoi">Recevoir mon code</button>
+      ${appliIphone() ? `<div class="cx-neuve" style="margin-top:26px;border-radius:18px;background:#fff;padding:14px 16px;font-size:13.5px;line-height:1.5;text-align:left"><b style="font-weight:500">Nouvelle sur Loginail ?</b><br>Crée ton compte en 1 minute : ton 1er mois est offert.<button data-a="cx-creer" style="display:block;margin-top:8px;padding:0;border:0;background:none;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;color:inherit;cursor:pointer">Créer mon compte ›</button></div>` : ""}
       ${/^https?:$/.test(location.protocol) && !/[?&]parcours/.test(location.search) ? `<div class="cx-neuve" style="margin-top:26px;border-radius:18px;background:#fff;padding:14px 16px;font-size:13.5px;line-height:1.5;text-align:left"><b style="font-weight:500">Pas encore de compte ?</b><br>Ton espace pro se crée en même temps que ton site, en 3 minutes.<a href="https://loginail.fr" style="display:block;margin-top:8px;font-weight:500;text-decoration:underline;text-underline-offset:3px;color:inherit">Créer mon site sur loginail.fr ›</a></div>` : ""}`}
     <p class="cx-legal" style="margin-top:22px;font-size:12px;line-height:1.5;opacity:.7">En te connectant, tu acceptes ${/^https?:$/.test(location.protocol) ? 'nos <a data-a="lien3" style="text-decoration:underline">conditions</a> et ' : ""}notre <a data-a="lien2" style="text-decoration:underline">politique de confidentialité</a>.</p>
     </div></div><div class="toast"></div>`;
@@ -295,7 +302,7 @@ function vueReglages() {
     + `<div class="k">Ma caisse</div><div class="liste">${L("Ma caisse", CAISSE() ? "Encaissé ce mois-ci : " + (euros(totalMois()) || "0 €") : "Pas utilisée", "caisse")}</div>`
     + `<div class="k">Mes données</div><div class="liste">${L("Télécharger mes données", "Clientes, rendez-vous, tickets, site", "export")}${L("Supprimer mon compte", "Tout est effacé, pour toujours", "suppr")}</div>`
     + `<div class="k">Aide et infos</div><div class="liste">${L("Besoin d’aide ?", "Écrire à Loginail sur WhatsApp", "aide")}${L("Mentions légales", "", "lien", "")}${L("Confidentialité", "", "lien2", "")}</div>`
-    + `<div class="k">Mon compte</div><div class="liste">${L("Se déconnecter", "", "deco", "")}</div>`;
+    + `<div class="k">Mon compte</div><div class="liste">${window.__abo ? window.__abo.ligneReglages(L) : ""}${L("Se déconnecter", "", "deco", "")}</div>`;
 }
 async function exporteDonnees() {
   const t = ["profils", "prestations", "clientes", "rendez_vous", "tickets", "sites"], out = { exporte_le: new Date().toISOString(), compte: S.user.email };
@@ -307,10 +314,11 @@ function feuilleSuppr() {
     <button class="btn clair" data-a="export">Télécharger mes données d’abord</button>
     <div class="lab2" style="margin-top:16px">Pour confirmer, écris SUPPRIMER</div><input class="champ" id="suppr-ok" autocomplete="off" autocapitalize="characters">
     <button class="btn" data-a="suppr-ok" style="background:#A04A4A">Supprimer définitivement</button>
-    <div class="sous" style="margin-top:12px;font-size:12px">Ton abonnement s’arrête aussi. Les tickets déjà donnés à tes clientes ne seront plus consultables.</div>`);
+    <div class="sous" style="margin-top:12px;font-size:12px">${appliIphone() ? "Ton abonnement Apple ne s’arrête pas tout seul : arrête-le aussi dans Réglages › ton nom › Abonnements. " : "Si tu as un abonnement, arrête-le aussi dans les réglages de ton iPhone (ton nom › Abonnements). "}Les tickets déjà donnés à tes clientes ne seront plus consultables.</div>`);
 }
 const VUES = { acc: vueAccueil, ag: vueAgenda, cl: vueClientes, si: vueSite, re: vueReglages };
 function rendu() {
+  if (S.bloque) return;   /* 25/11 (D123) : écran d'abonnement affiché, on ne redessine pas l'appli par-dessus (rechargement toutes les minutes, retour dans l'appli) */
   E.querySelectorAll(".vue").forEach(v => { const on = v.dataset.p === S.onglet; v.classList.toggle("on", on); if (on) { const h = VUES[v.dataset.p](); if (!garde(v, h)) v.innerHTML = h; } else if (v.firstChild) v.innerHTML = ""; /* 13/11 (iPhone) : les pages cachées sont vidées, sinon l'iPhone envoyait parfois le toucher sur la page d'avant */ });
   E.querySelectorAll("[data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === S.onglet && !!b.closest(".ong")));
   try { msFond(); } catch (e) { console.warn(e); }
@@ -585,9 +593,12 @@ E.addEventListener("click", async ev => {
     if (k === "fermer") ferme();
     else if (k === "cx-envoi") { const m = $("#cx-mail", E).value.trim(); if (!/^\S+@\S+\.\S+$/.test(m)) return dit("Vérifie ton adresse e-mail");
       if (m.toLowerCase() === "demo@loginail.fr" && !/[?&]parcours/.test(location.search)) { try { localStorage.setItem("loginail-demo", "1"); } catch (x) {} location.reload(); return; }   /* 12/11 : le salon de démonstration (aucun e-mail envoyé) */
-      a.disabled = true; a.textContent = "Envoi…"; const { error } = await sb.auth.signInWithOtp({ email: m, options: { shouldCreateUser: false, emailRedirectTo: /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "https://app.loginail.fr/" } });
-      if (error) { a.disabled = false; a.textContent = "Recevoir mon code"; return dit(error.status === 429 ? "Attends une minute avant de redemander" : /signups? not allowed|not found|otp_disabled/i.test((error.code || "") + " " + (error.message || "")) ? "Aucun compte avec cette adresse" : "Oups, réessaie"); } ecranConnexion(m); }
+      a.disabled = true; a.textContent = "Envoi…"; const neuve = !!S.cxNeuve && appliIphone();
+      const { error } = await sb.auth.signInWithOtp({ email: m, options: { shouldCreateUser: neuve, ...(neuve ? { data: { appli: 1 } } : {}), emailRedirectTo: /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "https://app.loginail.fr/" } });
+      if (error) { a.disabled = false; a.textContent = "Recevoir mon code"; return dit(error.status === 429 ? "Attends une minute avant de redemander" : /signups? not allowed|not found|otp_disabled/i.test((error.code || "") + " " + (error.message || "")) ? (appliIphone() ? "Aucun compte avec cette adresse : touche « Créer mon compte »" : "Aucun compte avec cette adresse") : "Oups, réessaie"); } ecranConnexion(m); }
+    else if (k === "cx-creer") { S.cxNeuve = true; ecranConnexion(); }
     else if (k === "cx-retour") ecranConnexion();
+    else if (k === "cx-deja") { S.cxNeuve = false; ecranConnexion(); }
     else if (k === "cx-code") { const c = $("#cx-code", E), code = c.value.replace(/\D/g, ""); if (code.length < 6) return dit("Tape les chiffres du code");
       a.disabled = true; a.textContent = "Un instant…"; const { data, error } = await sb.auth.verifyOtp({ email: c.dataset.mail, token: code, type: "email" });
       if (error) { a.disabled = false; a.textContent = "Me connecter"; return dit("Code incorrect ou expiré"); } if (data.session) demarre(data.session); }
@@ -696,13 +707,14 @@ E.addEventListener("click", async ev => {
 });
 
 /* ---------- démarrage ---------- */
-/* 12/11 (Marie) : l'appli se ferme si l'abonnement n'est pas actif (règle : on s'abonne sur le site, jamais ici, donc aucun lien d'achat).
-   ÉTEINT pour l'instant (false) : tant que le paiement n'est pas en service, personne n'a d'abonnement « actif » et tout le monde serait bloqué.
-   À passer à true le jour où Stripe est en vrai. Le serveur répond par la fonction SQL compte_actif(). */
-const BLOCAGE_ABONNEMENT = false;
-async function compteBloque() { if (!BLOCAGE_ABONNEMENT || window.SB_DEMO) return false; try { const { data, error } = await sb.rpc("compte_actif"); return !error && data === false; } catch (e) { return false; } }
-const ecranInactif = () => { E.innerHTML = `<div class="vue on"><div class="cx"><div class="marque">LOGINAIL</div><h1>Ton compte n’est pas actif.</h1><p>Ton abonnement est arrêté ou n’a pas encore commencé.</p>
-  <button class="btn" data-a="reessayer">Réessayer</button><button class="lien-t" data-a="deco">Se déconnecter</button></div><div class="toast"></div></div>`; };
+/* 12/11 (Marie) : l'appli se ferme si l'abonnement n'est pas actif. 25/11 (D123) : ALLUMÉ — l'abonnement se prend DANS l'appli iPhone
+   (Apple, modules/abonnement.js : écran « Ton 1er mois est offert », achat, restauration). Le serveur répond par compte_actif()
+   et bloque aussi les écritures (serveur/sql/43-abonnement-apple.sql). */
+const BLOCAGE_ABONNEMENT = true;
+async function compteBloque() { if (!BLOCAGE_ABONNEMENT || window.SB_DEMO) return false;
+  if (document.readyState === "loading") await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));   /* modules/abonnement.js est chargé après app2.js */
+  return window.__abo ? window.__abo.bloque() : false; }
+const ecranInactif = () => window.__abo.ecran();
 /* 21/11 : filet de sécurité. Si la page d'après l'e-mail (loginail-creer/fin.html) n'a pas rangé son brouillon
    (bug du vrai compte de Marie : le lien l'avait renvoyée sur l'accueil de l'appli), l'appli le range à la connexion.
    Même logique que range() de fin.html ; seulement s'il n'y a pas encore de site. */
@@ -729,13 +741,14 @@ async function rangeBrouillonOublie(user) {
 }
 async function demarre(session) {
   if (!session) { S.user = null; ecranConnexion(); return; }
+  S.cxNeuve = false;
   document.documentElement.classList.remove("cx-ordi", "cx-direct"); /* 19/11 : on sort de la page de connexion ordinateur */
   /* 18/11 : au lancement, getSession et onAuthStateChange appellent tous les deux demarre → un seul chargement à la fois */
   if (S.user?.id === session.user.id && (E.querySelector(".ong") || S.demarre === session.user.id)) return;
   S.demarre = session.user.id; setTimeout(() => { if (S.demarre === session.user.id && !S.pret) S.demarre = null; }, 20000);
   S.user = session.user; S.pret = false; S.onglet = "acc"; /* 17/11 (Marie) : après une connexion, toujours l'Accueil */ E.innerHTML = '<div class="charge">LOGINAIL</div>';
   /* 18/11 : « pret » = tout est chargé et affiché ; la notification attend ce moment pour ouvrir son rendez-vous */
-  try { if (await compteBloque()) { S.demarre = null; return ecranInactif(); } try { await rangeBrouillonOublie(session.user); } catch (e) { console.error(e); } await chargeTout(); squelette(); rendu(); S.pret = true; S.demarre = null; document.dispatchEvent(new Event("loginail-pret")); } catch (e) { S.demarre = null; console.error(e); E.innerHTML = '<div class="charge" style="flex-direction:column;gap:14px">Connexion impossible<span style="font-size:13px;letter-spacing:0;opacity:.7;text-transform:none">Vérifie ta connexion internet.</span><button class="btn" data-a="reessayer" style="width:auto;padding:12px 26px">Réessayer</button><button class="lien-t" data-a="deco">Se déconnecter</button></div>'; }
+  try { S.bloque = false; if (await compteBloque()) { S.demarre = null; return ecranInactif(); } try { await rangeBrouillonOublie(session.user); } catch (e) { console.error(e); } await chargeTout(); squelette(); rendu(); S.pret = true; S.demarre = null; document.dispatchEvent(new Event("loginail-pret")); } catch (e) { S.demarre = null; console.error(e); E.innerHTML = '<div class="charge" style="flex-direction:column;gap:14px">Connexion impossible<span style="font-size:13px;letter-spacing:0;opacity:.7;text-transform:none">Vérifie ta connexion internet.</span><button class="btn" data-a="reessayer" style="width:auto;padding:12px 26px">Réessayer</button><button class="lien-t" data-a="deco">Se déconnecter</button></div>'; }
 }
 sb.auth.onAuthStateChange((_e, s) => setTimeout(() => demarre(s), 0));
 /* 21/11 : les boutons des mails mènent à app.loginail.fr/?token_hash=…&type=… (plus vers supabase.co = spams) : on valide le jeton ici */
