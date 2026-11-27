@@ -84,6 +84,8 @@ const oups = e => { console.error(e); dit("Oups, ça n’a pas marché. Réessai
 const tete = (t, s, d) => `<div class="tete"><div><small>${s || ""}</small><h1>${t}</h1></div>${d || ""}</div>`;
 
 /* ---------- connexion (code ou lien par e-mail, sans mot de passe) ---------- */
+/* 27/11 (Marie : « La version ordi, il n'y en aura pas » — une appli iPhone + la landing) : sur ordinateur, on ne fait QUE se connecter.
+   Plus de « Contente de te revoir » (une nouvelle venue le lisait), plus de « Sur ordinateur et téléphone » ; « Pas encore de compte ? » mène à l'App Store. */
 /* 19/11 (Marie, maquette site/idees/connexion-B.html) : sur ORDINATEUR, la connexion prend toute la page, dans le style de loginail.fr
    (plus de faux téléphone pour se connecter). Mêmes champs (#cx-mail, #cx-code) et mêmes boutons (data-a) : rien ne change derrière. */
 const CXO_CH = "https://loginail.fr/loginail-site/charms/";
@@ -99,11 +101,11 @@ function cxOrdi(envoye) {
        <div class="cxo-f"><input id="cx-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Le code" class="cxo-code" data-mail="${esc(envoye)}"><button class="cxo-cta" data-a="cx-code">Me connecter</button></div>
        <button class="cxo-lien" data-a="cx-retour">Changer d’adresse</button>`
     : `<div class="cxo-k">— Ton espace pro —</div>
-       <h1 class="serif">Contente de <em>te revoir.</em><span class="l2">Ton salon t’attend.</span></h1>
-       <p class="intro">Entre ton adresse mail : on t’envoie un code pour te connecter. Pas de mot de passe à retenir.</p>
+       <h1 class="serif">Ton espace <em>pro.</em><span class="l2">Ton salon t’attend.</span></h1>
+       <p class="intro">Tu as déjà un compte ? Entre ton adresse mail : on t’envoie un code pour te connecter. Pas de mot de passe à retenir.</p>
        <div class="cxo-f"><input id="cx-mail" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr"><button class="cxo-cta" data-a="cx-envoi">Recevoir mon code <span>→</span></button></div>
-       <div class="cxo-coches"><span>Sans mot de passe</span><span>Sur ordinateur et téléphone</span><span>Tes données protégées</span></div>
-       ${essai ? "" : `<div class="cxo-neuve"><span class="et">✦</span><div><b>Pas encore de compte ?</b><br><small>Il se crée avec ton site, en 1 minute.</small></div><a href="https://loginail.fr/loginail-creer/index.html">Créer mon site →</a></div>`}`;
+       <div class="cxo-coches"><span>Sans mot de passe</span><span>Tes données protégées</span></div>
+       ${essai ? "" : `<div class="cxo-neuve"><span class="et">✦</span><div><b>Pas encore de compte ?</b><br><small>Il se crée dans l’appli iPhone, en 1 minute.</small></div><a class="cxo-as" href="https://loginail.fr/loginail-creer/telecharger.html"><img src="https://loginail.fr/loginail-site/badge-app-store-fr.svg" alt="Télécharger dans l’App Store" width="135" height="43"></a></div>`}`;
   return `<div class="cxo"><div class="cxo-barre"><a class="cxo-marque" href="https://loginail.fr/"><img src="loginail-app2/icone-appli.svg" alt="">LOGINAIL</a><a class="cxo-retour" href="https://loginail.fr/">← Retour au site</a></div>
     <div class="cxo-scene">${charms}
       <div class="cxo-bulle" style="left:3%;top:27%;rotate:-3deg"><i>◷</i><div><b>Léa · demain 10 h</b><span>Pose américaine</span></div></div>
