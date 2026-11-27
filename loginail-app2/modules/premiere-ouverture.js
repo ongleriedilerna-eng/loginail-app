@@ -6,7 +6,7 @@
    Sur téléphone (appli iPhone, ou Safari sur téléphone), quand personne n'est connecté :
    0 · le choix : grande photo de pose + 3 charms, « L'appli des prothésistes / Ton salon, dans ta poche. », « Créer mon compte ✦ » / « J'ai déjà un compte ».
    1 · son e-mail (« Crée ton compte pro » ou « Contente de te revoir ») → 2 · le code en 6 cases (la suite arrive toute seule).
-       « J'ai déjà un compte » : directement son Accueil. « Continuer avec Apple » : dessiné, caché tant qu'il n'est pas réglé (APPLE ci-dessous).
+       « J'ai déjà un compte » : directement son Accueil. « Continuer avec Apple » : toujours affiché (voir apple() plus bas).
    3 · son prénom (écran à part) → 4 · « Enchantée, Marie ✦ » SUR UNE LIGNE (Marie : « Enchantée Marie sur une seule ligne ») + paillettes → « Créer mon site ✦ »
    5 · Colle ton lien (« Où trouver ton lien ? » en 2 rangées de 3) → 6 · la VRAIE création de loginail.fr, puis Personnaliser en « écran + colonne à droite »
    7 · Mets ton site en ligne = abonnement Apple, 1er mois offert (modules/abonnement.js), ou « Plus tard » (brouillon, appli fermée : pas payé = pas d'accès)
@@ -19,7 +19,8 @@
   const SITE = LOC ? "../" : "https://loginail.fr/", SITEO = LOC ? location.origin : "https://loginail.fr";
   const IMG = "loginail-app2/bienvenue/";
   const CLE = "loginail-po";
-  const APPLE = false;   /* « Continuer avec Apple » : à allumer quand il est réglé chez Apple et dans Supabase */
+  /* « Continuer avec Apple » : TOUJOURS affiché (Marie, 27/11 : « tu ne caches pas, tu mets »). Branché sur la vraie connexion Apple de Supabase ;
+     tant qu'elle n'est pas réglée (chez Apple + dans Supabase, rappel dans docs/RAPPELS.md), le bouton propose gentiment l'e-mail juste en dessous. */
   const ESSAI = /[?&]parcours/.test(location.search);
   const RM = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
   const lis = () => { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { return {}; } };
@@ -70,7 +71,7 @@
       <div class="po-tete"><button class="po-retour" data-po="choix" aria-label="Retour">‹</button>${cree ? prog3(1) : ""}</div>
       <span class="po-k">${cree ? "Crée ton compte pro" : "Contente de te revoir"}</span><h2 class="po-n">Ton <em>e-mail</em></h2>
       <p>${cree ? "On t’envoie un code pour créer ton compte. Pas de mot de passe à retenir." : "Le même que d’habitude : on t’envoie un code pour te connecter."}</p>
-      ${APPLE ? `<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><div class="po-ou">ou</div>` : ""}
+      <button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><div class="po-ou">ou</div>
       <input class="po-saisie" id="po-m" type="email" inputmode="email" enterkeyhint="send" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ton@adresse.fr" value="${esc(s.mail || "")}">
       <button class="po-btn nacre" data-po="envoi"${/^\S+@\S+\.\S+$/.test(s.mail || "") ? "" : " disabled"}>Recevoir mon code ✦</button>
       <div class="po-bas">${legal}</div></div></div>`; },
@@ -250,7 +251,7 @@
     if (k === "cree" || k === "deja") { PO.mode = k; note({ mode: k }); montre("compte"); }
     else if (k === "choix") montre("choix", -1);
     else if (k === "compte") montre("compte", -1);
-    else if (k === "apple") { /* pas encore réglé (APPLE = false) */ }
+    else if (k === "apple") apple(b);
     else if (k === "envoi" || k === "renvoi") envoi(b, k === "renvoi");
     else if (k === "deja-cree") { PO.mode = "cree"; note({ mode: "cree" }); envoi(b); }
     else if (k === "prenom-ok") prenomOk(b);
@@ -302,6 +303,23 @@
         z.innerHTML = `<b>Tu n’as pas encore de compte avec cette adresse.</b> On le crée ?<button class="po-btn nacre" data-po="deja-cree">Oui, créer mon compte ✦</button>`; return; }
       return dit(error.status === 429 ? "Attends une minute avant de redemander" : "Oups, réessaie"); }
     note({ mail: m }); if (re) dit("Code renvoyé ✓"); else montre("code");
+  }
+  /* Continuer avec Apple : Face ID, ni e-mail ni code. Nouvelle → son prénom ; habituée → son Accueil. */
+  async function apple(b) {
+    const t0 = b.innerHTML; b.disabled = true; b.innerHTML = POMME + "Un instant…";
+    const fin = () => { b.disabled = false; b.innerHTML = t0; };
+    if (ESSAI) { await dort(600); fin(); note({ e: "prenom" }); if (PO.mode === "deja") { S.user = null; return demarre({ user: { id: "demo", email: "demo@loginail.fr" } }); }
+      S.user = { id: "demo", email: "demo@loginail.fr", user_metadata: {} }; S.bloque = true; return montre("prenom"); }
+    try {
+      /* la connexion Apple est-elle ouverte dans Supabase ? (sinon elle tomberait sur une page d'erreur) */
+      const r = await fetch("https://scfhaombuptmrlkdhcsl.supabase.co/auth/v1/settings", { headers: { apikey: "sb_publishable_lYx1ZH0k3EFrUhZ3v0W8gw_yhGPOhbq" } }).then(x => x.json());
+      if (!(r && r.external && r.external.apple)) throw new Error("apple pas ouvert");
+      note({ e: "prenom" });
+      const { error } = await sb.auth.signInWithOAuth({ provider: "apple", options: { redirectTo: /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "https://app.loginail.fr/" } });
+      if (error) throw error;   /* sinon : la page part chez Apple et revient connectée (demarre) */
+    } catch (e) { console.error(e); fin(); note({ e: "compte" });
+      const z = $(".po-inconnue", E) || ($(".po-ou", E).insertAdjacentHTML("beforebegin", '<div class="po-inconnue" role="status"></div>'), $(".po-inconnue", E));
+      z.innerHTML = "<b>La connexion avec Apple n’est pas encore ouverte.</b> Utilise ton adresse e-mail juste en dessous : c’est aussi rapide."; $("#po-m", E).focus(); }
   }
   let enCours = false;
   async function valide() {
