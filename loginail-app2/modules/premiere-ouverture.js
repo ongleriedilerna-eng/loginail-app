@@ -75,7 +75,7 @@
       <div class="po-bas">${TABLE ? `<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><button class="po-btn nacre" data-po="cree" style="margin-top:12px">Continuer avec mon e-mail ✦</button><p class="po-meme">Nouvelle ou déjà inscrite : c’est le même bouton.</p>`
         : `<button class="po-btn nacre" data-po="cree">Créer mon compte ✦</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>`}${legal}</div></div></div>`,
     compte: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-compte">${photo()}<div class="po-f">
-      <div class="po-tete"><button class="po-retour" data-po="choix" aria-label="Retour">‹</button>${cree ? prog3(1) : ""}</div>
+      <div class="po-tete"><button class="po-retour" data-po="choix" aria-label="Retour">‹</button>${cree && !TABLE ? prog3(1) : ""}</div>
       <span class="po-k">${TABLE ? "Ton compte pro" : cree ? "Crée ton compte pro" : "Contente de te revoir"}</span><h2 class="po-n">Ton <em>e-mail</em></h2>
       <p>${TABLE ? "On t’envoie un code. Pas de mot de passe à retenir." : cree ? "On t’envoie un code pour créer ton compte. Pas de mot de passe à retenir." : "Le même que d’habitude :<br>on t’envoie un code pour te connecter."}</p>
       ${TABLE ? "" : `<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><div class="po-ou">ou</div>`}
@@ -83,7 +83,7 @@
       <button class="po-btn nacre" data-po="envoi"${/^\S+@\S+\.\S+$/.test(s.mail || "") ? "" : " disabled"}>Recevoir mon code ✦</button>
       <div class="po-bas">${legal}</div></div></div>`; },
     code: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-code">${photo()}<div class="po-f">
-      <div class="po-tete"><button class="po-retour" data-po="compte" aria-label="Retour">‹</button>${cree ? prog3(1) : ""}</div>
+      <div class="po-tete"><button class="po-retour" data-po="compte" aria-label="Retour">‹</button>${cree && !TABLE ? prog3(1) : ""}</div>
       <span class="po-k">Vérifie ta boîte mail</span><h2 class="po-n">Ton <em>code</em></h2>
       <p>${ESSAI ? "Ceci est un essai : aucun e-mail n’est envoyé. Tape <b>6 chiffres au hasard</b>." : `On vient de l’envoyer à <b>${esc(s.mail || "")}</b>. Pas de mot de passe à retenir.`}</p>
       <div class="po-6" id="po-6">${[0, 1, 2, 3, 4, 5].map(k => `<input inputmode="numeric" pattern="[0-9]*" ${k ? 'maxlength="1"' : 'autocomplete="one-time-code" maxlength="6"'} aria-label="Chiffre ${k + 1} du code">`).join("")}</div>
