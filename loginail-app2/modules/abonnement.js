@@ -145,6 +145,8 @@
   }
   window.__abo = {
     bloque, ecran, envoie,
+    /* 27/11 (D128) : 1er abonnement (ni arrêté, ni impayé) → la 1re ouverture passe d'abord par son prénom et son site (modules/premiere-ouverture.js) */
+    premiere: () => { const l = A.ligne || {}; return !(l.apple_original_id || ["arrete", "impaye"].includes(l.statut)); },
     ligneReglages: L => NP() ? L("Mon abonnement", esc(texteReglages() || "Gérer dans les réglages Apple"), "abo-gerer") + L("Restaurer mes achats", "", "abo-restaurer", "")
       : (texteReglages() ? L("Mon abonnement", esc(texteReglages()) + "<br>Se gère dans l’appli iPhone", "", "") : ""),
   };

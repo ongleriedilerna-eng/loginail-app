@@ -1,22 +1,25 @@
-/* ===== 27/11 · D128 « LE LIEN AVANT LE COMPTE » : la toute 1re ouverture de l'appli (Marie : « ok top ») =====
-   Maquette qui fait foi : site-perso-d127/idees/creer-dans-appli-2611/premiere-ouverture.html (+ liens-2.html, colonne.js).
+/* ===== 27/11 · D128 : la toute 1re ouverture de l'appli, LE COMPTE D'ABORD (Marie, 27/11 soir) =====
+   Marie : « le premier écran, c'est l'écran de connexion », « d'abord, il faut qu'elle crée son compte […] comme sur toutes les applications »,
+   « créer un compte ou j'ai déjà un compte […] même moi, j'aurais pas compris s'il y a juste l'adresse ».
+   Maquettes qui font foi : site-perso-d127/idees/creer-dans-appli-2611/compte.html?v=b + compte-choix.html (B · Photo en haut, validée : « on va prendre la B »),
+   premiere-ouverture.html (la grille des liens, le BAM), colonne.js (Personnaliser en colonne).
    Sur téléphone (appli iPhone, ou Safari sur téléphone), quand personne n'est connecté :
-   0 · Bienvenue, UNE SEULE FOIS : « Ton site de prothésiste / Prêt en 1 minute. » nacré, « Colle ton lien · Choisis ton style · Active ton site »
-       qui apparaissent un par un ; « ça vibre et BAM » en 3 s (sa page de réservation grise tremble, flash, son site habillé d'un coup,
-       les charms arrivent en volant) ; le bouton « Créer mon site ✦ » nacré grossit et lâche des paillettes ; « J'ai déjà un compte ».
-   1 · Colle ton lien ; « Où trouver ton lien ? » = 6 boutons blancs en 2 rangées de 3 (sans pastille), l'explication s'ouvre dessous.
-   2 · On prépare ton site… = la VRAIE création de loginail.fr (appli-pont.html?p=creer&po=1), sans sa page 1 ; puis Personnaliser s'ouvre tout seul,
-       en « écran + colonne à droite » (site : loginail-creer/perso/colonne.js). « J'ai fini mon site » → son site revient ici (gardé dans le téléphone).
-   3 · Garde ton site : son e-mail (le compte n'est créé QU'ICI) · 4 · Ton code (pas de mot de passe)
-   5 · Mets ton site en ligne = abonnement Apple, 1er mois offert (modules/abonnement.js), ou « Plus tard » = son site reste un brouillon
-       (pas payé = pas d'accès : l'appli reste fermée sur « Ton site t'attend »).
-   6 · L'Accueil : « Ton site est en ligne ✦ » (son site est rangé après le paiement : rangeBrouillonOublie, app2.js).
-   Sur ordinateur : rien ne change (la page de connexion). ?parcours = essai sans e-mail ni paiement (Apple simulé). */
+   0 · le choix : grande photo de pose + 3 charms, « L'appli des prothésistes / Ton salon, dans ta poche. », « Créer mon compte ✦ » / « J'ai déjà un compte ».
+   1 · son e-mail (« Crée ton compte pro » ou « Contente de te revoir ») → 2 · le code en 6 cases (la suite arrive toute seule).
+       « J'ai déjà un compte » : directement son Accueil. « Continuer avec Apple » : dessiné, caché tant qu'il n'est pas réglé (APPLE ci-dessous).
+   3 · son prénom (écran à part) → 4 · « Enchantée, Marie ✦ » SUR UNE LIGNE (Marie : « Enchantée Marie sur une seule ligne ») + paillettes → « Créer mon site ✦ »
+   5 · Colle ton lien (« Où trouver ton lien ? » en 2 rangées de 3) → 6 · la VRAIE création de loginail.fr, puis Personnaliser en « écran + colonne à droite »
+   7 · Mets ton site en ligne = abonnement Apple, 1er mois offert (modules/abonnement.js), ou « Plus tard » (brouillon, appli fermée : pas payé = pas d'accès)
+   8 · l'Accueil : « Ton site est en ligne ✦ ».
+   Le « ça vibre et BAM » n'ouvre plus l'appli (Marie : « ça va être quand elle clique sur Mon site ») : c'est l'écran « Mon site » tant qu'elle n'a pas de site.
+   Le compte existe dès le code, mais rien n'est écrit sur le serveur avant le paiement (il refuse) : son site reste dans le téléphone jusque-là.
+   Sur ordinateur : rien de tout ça (pas de version ordinateur), seulement la connexion. ?parcours = essai sans e-mail ni paiement (Apple simulé). */
 (function () {
   const LOC = /^https?:$/.test(location.protocol) && location.hostname !== "app.loginail.fr";
   const SITE = LOC ? "../" : "https://loginail.fr/", SITEO = LOC ? location.origin : "https://loginail.fr";
   const IMG = "loginail-app2/bienvenue/";
-  const CLE = "loginail-po", VU = "loginail-bienvenue";
+  const CLE = "loginail-po";
+  const APPLE = false;   /* « Continuer avec Apple » : à allumer quand il est réglé chez Apple et dans Supabase */
   const ESSAI = /[?&]parcours/.test(location.search);
   const RM = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
   const lis = () => { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { return {}; } };
@@ -24,7 +27,8 @@
   const oublie = () => { try { localStorage.removeItem(CLE); } catch (e) {} };
   const plein = () => document.documentElement.classList.contains("plein");
   const dort = ms => new Promise(r => setTimeout(r, ms));
-  const PO = { connexion: false, ecran: "", tour: 0 };
+  const PO = { ecran: "", tour: 0, mode: "cree", dansAppli: false };
+  const Maj = s => String(s || "").trim().replace(/^./, c => c.toLocaleUpperCase("fr-FR"));
 
   /* ---------- le lien (mêmes règles que la création de loginail.fr, creer.js) ---------- */
   const lienDe = t => { t = String(t || "").trim(); const h = t.match(/https?:\/\/\S+/)?.[0]; if (h) return h;
@@ -35,19 +39,18 @@
     i: "Sur iara, ouvre la page de ton salon et copie son adresse en haut.", n: "Sur Nailsy, ouvre ta page et copie son adresse (ou « Partager »)." };
   const PLAT = [["g", "Google Maps"], ["p", "Planity"], ["b", "Booksy"], ["f", "Fresha"], ["i", "iara"], ["n", "Nailsy"]];
 
-  /* ---------- les charms du site « après » (le vrai site Sirène gothique de l'ouverture de Personnaliser), en px d'un iPhone de 390 ---------- */
+  /* ---------- les charms du site « après » du BAM (le vrai site Sirène gothique), en px d'un iPhone de 390 ---------- */
   const CH = [["coquillenacre", 14, 24, 135, 149], ["coquillage", 26, 683, 51, 2], ["ammonite", 294, 631, 130, 14], ["huitreperle", 245, 496, 36, 27], ["corailperles", 26, 508, 55, -9],
     ["braceletcoquillages", -82, 222, 188, 278], ["coquillagecorail", 143, 126, 74, 37], ["conque", 267, 272, 74, 12], ["recifcorail", 105, 468, 91, -10], ["coquespirale", 9, 134, 59, -15],
     ["nautile", 281, 44, 103, 29], ["telephonecoquillage", 268, 143, 66, -14], ["coquillagerose", 328, 576, 47, -9], ["huitreouverte", -4, 550, 74, 6], ["bateaupapier", 138, 740, 113, 0]];
-  const prog = n => `<div class="po-prog">${[1, 2, 3, 4, 5].map(k => `<i${k <= n ? ' class="on"' : ""}></i>`).join("")}</div>`;
+  const prog3 = n => `<div class="po-prog3">${[1, 2, 3].map(k => `<i${k <= n ? ' class="on"' : ""}></i>`).join("")}</div>`;
   const bas = () => '<div class="voile" data-a="fermer"></div><div class="feuille"><div class="poig"></div><div class="fc"></div></div><div class="toast"></div>';
-
-  /* ---------- les écrans ---------- */
-  const H = {
-    bienvenue: () => `<div class="po po-bienv"><div class="po-logo"><i></i>LOGINAIL</div>
-      <div class="po-titre"><span class="po-k">Ton site de prothésiste</span><h2>Prêt en <em>1 minute.</em></h2>
-        <p class="po-sous"><span>Colle ton lien</span><i>·</i><span>Choisis ton style</span><i>·</i><span>Active ton site</span></p></div>
-      <div class="po-scene"><div class="po-aa">
+  const legal = '<p class="po-legal">En continuant, tu acceptes nos <a data-a="lien3">conditions</a> et notre <a data-a="lien2">politique de confidentialité</a>.</p>';
+  const POMME = '<svg viewBox="0 0 17 20" fill="#fff" aria-hidden="true"><path d="M14.1 10.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C4.2 5.1 2.6 6.1 1.7 7.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM11.6 3.4c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>';
+  const photo = grand => `<div class="po-photo${grand ? " grand" : ""}">${grand ? `<span class="po-logo blanc"><i></i>LOGINAIL</span>
+    <img src="${IMG}c-coquillenacre.webp" style="right:22px;top:calc(max(56px,env(safe-area-inset-top) + 14px));width:54px" alt=""><img src="${IMG}c-cerisespixel.webp" style="left:30px;bottom:86px;width:46px;animation-delay:-1.8s" alt=""><img src="${IMG}c-bouledisco.webp" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt="">` : ""}</div>`;
+  /* la scène « ça vibre et BAM » (Mon site sans site) */
+  const scene = () => `<div class="po-scene"><div class="po-aa">
         <img class="po-flt" src="${IMG}c-coquillenacre.webp" style="left:-58px;top:12%;width:56px" alt="">
         <img class="po-flt" src="${IMG}c-conque.webp" style="right:-54px;top:41%;width:48px;animation-delay:-1.6s" alt="">
         <img class="po-flt" src="${IMG}c-huitreperle.webp" style="left:-46px;bottom:11%;width:44px;animation-delay:-2.8s" alt="">
@@ -55,28 +58,49 @@
         <div class="po-mt" role="img" aria-label="Ta page de réservation devient ton site Loginail"><div class="po-di"></div><div class="po-ec">
           <div class="po-site"><img class="po-ap" src="${IMG}apres.webp" alt="">${CH.map(([n, x, y, w, r]) => `<span class="po-c" style="left:${x}px;top:${y}px;width:${w}px;height:${w}px;rotate:${r}deg"><img src="${IMG}c-${n}.webp" alt=""></span>`).join("")}</div>
           <img class="po-av" src="${IMG}avant.webp" alt=""><div class="po-reflet"></div><div class="po-flash"></div></div></div>
-      </div></div>
-      <div class="po-bas"><button class="po-btn nacre" data-po="lien">Créer mon site ✦</button><button class="po-lien" data-po="connexion">J’ai déjà un compte · me connecter</button></div></div>`,
-    lien: () => { const s = lis(); return `<div class="po po-lienE"><div class="po-haut">${prog(1)}<button class="po-moi" data-po="connexion">Me connecter</button></div>
+      </div></div>`;
+
+  /* ---------- les écrans ---------- */
+  const H = {
+    choix: () => `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
+      <span class="po-k">L’appli des prothésistes</span><h2 class="po-n">Ton salon,<br><em>dans ta poche.</em></h2>
+      <p>Ton site, ton agenda, tes clientes et tes rappels SMS. 1er mois offert.</p>
+      <div class="po-bas"><button class="po-btn nacre" data-po="cree">Créer mon compte ✦</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>${legal}</div></div></div>`,
+    compte: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-compte">${photo()}<div class="po-f">
+      <div class="po-tete"><button class="po-retour" data-po="choix" aria-label="Retour">‹</button>${cree ? prog3(1) : ""}</div>
+      <span class="po-k">${cree ? "Crée ton compte pro" : "Contente de te revoir"}</span><h2 class="po-n">Ton <em>e-mail</em></h2>
+      <p>${cree ? "On t’envoie un code pour créer ton compte. Pas de mot de passe à retenir." : "Le même que d’habitude : on t’envoie un code pour te connecter."}</p>
+      ${APPLE ? `<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><div class="po-ou">ou</div>` : ""}
+      <input class="po-saisie" id="po-m" type="email" inputmode="email" enterkeyhint="send" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ton@adresse.fr" value="${esc(s.mail || "")}">
+      <button class="po-btn nacre" data-po="envoi"${/^\S+@\S+\.\S+$/.test(s.mail || "") ? "" : " disabled"}>Recevoir mon code ✦</button>
+      <div class="po-bas">${legal}</div></div></div>`; },
+    code: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-code">${photo()}<div class="po-f">
+      <div class="po-tete"><button class="po-retour" data-po="compte" aria-label="Retour">‹</button>${cree ? prog3(1) : ""}</div>
+      <span class="po-k">Vérifie ta boîte mail</span><h2 class="po-n">Ton <em>code</em></h2>
+      <p>${ESSAI ? "Ceci est un essai : aucun e-mail n’est envoyé. Tape <b>6 chiffres au hasard</b>." : `On vient de l’envoyer à <b>${esc(s.mail || "")}</b>. Pas de mot de passe à retenir.`}</p>
+      <div class="po-6" id="po-6">${[0, 1, 2, 3, 4, 5].map(k => `<input inputmode="numeric" pattern="[0-9]*" ${k ? 'maxlength="1"' : 'autocomplete="one-time-code" maxlength="6"'} aria-label="Chiffre ${k + 1} du code">`).join("")}</div>
+      <p class="po-spam">Rien reçu ? Regarde dans tes spams · <button data-po="renvoi">Renvoyer le code</button></p></div></div>`; },
+    prenom: () => { const s = lis(); return `<div class="po po-b po-prenom">${photo()}<div class="po-f">
+      <div class="po-tete">${prog3(2)}</div>
+      <span class="po-k">Faisons connaissance</span><h2 class="po-n">Comment tu<br><em>t’appelles ?</em></h2>
+      <p>Ton prénom, pour que ton appli te dise bonjour.</p>
+      <input class="po-saisie" id="po-p" enterkeyhint="next" autocomplete="given-name" autocapitalize="words" placeholder="Ton prénom" value="${esc(s.prenom || "")}">
+      <button class="po-btn nacre" data-po="prenom-ok"${(s.prenom || "").trim() ? "" : " disabled"}>Continuer</button></div></div>`; },
+    enchantee: () => { const p = Maj(lis().prenom || (S.user && S.user.user_metadata && S.user.user_metadata.prenom) || ""); return `<div class="po po-fin">
+      <span class="po-eto">✦</span><span class="po-k">✓ Ton compte est créé</span>
+      <h2 class="po-n po-une" id="po-une">Enchantée${p ? `, <em>${esc(p)}</em>` : ""} ✦</h2>
+      <p>Maintenant, on crée ton site. Il te faut juste ton lien Google Maps ou Planity.</p>
+      <button class="po-btn nacre" data-po="lien">Créer mon site ✦</button></div>`; },
+    lien: () => { const s = lis(); return `<div class="po po-lienE">${PO.dansAppli ? '<div class="po-tete"><button class="po-retour" data-po="retour-appli" aria-label="Retour">‹</button></div>' : ""}
       <h2>Colle ton lien</h2><p>Ta fiche Google Maps, ta page sur une plateforme (Planity, Booksy…) ou ton site. On récupère ton nom, tes photos, tes prestations et tes horaires.</p>
       <label class="po-champ"><span aria-hidden="true">🔗</span><input id="po-l" type="url" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Colle ton lien ici" value="${esc(s.lien || "")}"></label>
       <button class="po-coller" data-po="coller">Coller depuis le presse-papier</button>
       <div class="po-err" role="alert">${esc(s.erreur || "")}</div>
-      <div class="po-ou">Où trouver ton lien ? Touche :</div>
+      <div class="po-ou5">Où trouver ton lien ? Touche :</div>
       <div class="po-grille">${PLAT.map(([k, n]) => `<button data-aide="${k}">${n}</button>`).join("")}</div><div class="po-aide" aria-live="polite"></div>
       <div class="po-bas"><button class="po-btn" data-po="prepare"${s.lien ? "" : " disabled"}>Continuer</button><button class="po-lien" data-po="zero">Je n’ai pas de lien : je commence de zéro</button></div></div>`; },
     prepare: () => { const s = lis(), q = new URLSearchParams({ p: s.zero ? "zero" : "creer", po: "1", sat: String(sat()), t: Date.now() }); if (s.lien && !s.zero) q.set("lien", s.lien); if (ESSAI) q.set("demo", "1");   /* essai : pas de vraie lecture de lien (payante) */
       return `<div class="po po-prep"><div class="po-pont"><iframe title="On prépare ton site" src="${SITE}appli-pont.html?${q}"></iframe></div></div>`; },
-    mail: () => { const s = lis(); return `<div class="po po-mail">${prog(3)}
-      <h2>Garde ton site</h2><p>Ton adresse e-mail, pour retrouver ton site sur n’importe quel téléphone. Pas de mot de passe : on t’envoie un code.</p>
-      <input class="po-saisie" id="po-m" type="email" inputmode="email" enterkeyhint="send" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ton@adresse.fr" value="${esc(s.mail || "")}">
-      <div class="po-bas"><button class="po-btn" data-po="envoi">Recevoir mon code</button>
-        <div class="po-legal">En continuant, tu acceptes nos <a data-a="lien3">conditions</a> et notre <a data-a="lien2">politique de confidentialité</a>.</div></div></div>`; },
-    code: () => { const s = lis(); return `<div class="po po-code">${prog(4)}
-      <h2>Ton code</h2><p>${ESSAI ? "Ceci est un essai : aucun e-mail n’est envoyé. Tape <b>6 chiffres au hasard</b>." : `On vient de l’envoyer à <b>${esc(s.mail || "")}</b>.`}</p>
-      <input class="po-chiffres" id="po-c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" aria-label="Le code à 6 chiffres">
-      <div class="po-petit">Pas reçu ? Regarde dans tes spams · <button data-po="renvoi">Renvoyer</button><br><button data-po="mail">Changer d’adresse</button></div>
-      <div class="po-bas"><button class="po-btn" data-po="valide">Valider</button></div></div>`; },
     plustard: () => `<div class="po po-tard"><div class="po-logo"><i></i>LOGINAIL</div>
       <h2>Ton site <em>t’attend.</em></h2><p>Il est gardé dans ton compte, en brouillon. Tes clientes le verront dès que tu le mets en ligne.</p>
       <div class="po-prix"><b>1er mois offert</b><span>puis 49,99 € par mois · sans engagement</span></div>
@@ -91,29 +115,48 @@
   function montre(k, sens) {
     PO.ecran = k; PO.tour++;
     document.documentElement.classList.remove("cx-ordi");
-    if (k !== "plustard") S.bloque = false;
+    S.bloque = !!S.user && !S.pret;   /* compte pas encore abonné : l'appli ne se redessine pas par-dessus */
     E.innerHTML = H[k]() + bas();
     const el = E.querySelector(".po"); if (el && sens !== 0 && !RM()) el.classList.add(sens < 0 ? "entreG" : "entre");
-    if (k === "bienvenue") { try { localStorage.setItem(VU, "1"); } catch (e) {} bienvenue(PO.tour); }
+    if (k === "compte") { const i = $("#po-m", E); i.addEventListener("input", () => { $('[data-po="envoi"]', E).disabled = !/^\S+@\S+\.\S+$/.test(i.value.trim()); }); setTimeout(() => { if (!i.value) i.focus(); }, 420); }
+    if (k === "code") code6();
+    if (k === "prenom") { const i = $("#po-p", E); i.addEventListener("input", () => { $('[data-po="prenom-ok"]', E).disabled = !i.value.trim(); }); setTimeout(() => i.focus(), 420); }
+    if (k === "enchantee") { uneLigne(); setTimeout(paillettes, 250); }
     if (k === "lien") { const i = $("#po-l", E); i.addEventListener("input", () => { const b = $('[data-po="prepare"]', E); if (b) b.disabled = !i.value.trim(); $(".po-err", E).textContent = ""; }); }
-    if (k === "mail") setTimeout(() => { const i = $("#po-m", E); if (i && !i.value) i.focus(); }, 380);
-    if (k === "code") { const i = $("#po-c", E); setTimeout(() => i && i.focus(), 380);
-      i.addEventListener("input", () => { i.value = i.value.replace(/\D/g, "").slice(0, 6); if (i.value.length === 6) valide(); }); }
-    if (k !== "prepare") note({ e: k === "bienvenue" ? "lien" : k === "plustard" ? "abo" : k });
+    if (!["prepare", "choix"].includes(k)) note({ e: k === "plustard" ? "abo" : k });
   }
   window.__po = {
     actif: () => !!E.querySelector(".po"),
-    /* son site fait dans la 1re ouverture (gardé dans le téléphone) : c'est lui qui est rangé dans son compte après le paiement */
-    brouillon: () => { const s = lis(); if (!["mail", "code", "abo"].includes(s.e)) return null; try { const b = JSON.parse(localStorage.getItem("loginail-brouillon")); return b && b.nom ? b : null; } catch (e) { return null; } },
+    /* son site fait à la 1re ouverture (gardé dans le téléphone) : c'est lui qui est rangé dans son compte après le paiement */
+    brouillon: () => { if (!lis().fait) return null; try { const b = JSON.parse(localStorage.getItem("loginail-brouillon")); return b && b.nom ? b : null; } catch (e) { return null; } },
     montre, lis,
   };
 
-  /* ---------- 0 · Bienvenue : « ça vibre et BAM » en 3 s ---------- */
-  function cadre() { const sc = $(".po-scene", E), mt = $(".po-mt", E); if (!sc || !mt) return;
+  /* « Enchantée, Marie ✦ » sur UNE ligne : l'écriture rapetisse si le prénom est long */
+  function uneLigne() { const h = $("#po-une", E); if (!h) return; let f = 44; h.style.fontSize = f + "px";
+    while (h.scrollWidth > h.clientWidth + 1 && f > 22) { f -= 1; h.style.fontSize = f + "px"; } }
+  function paillettes() { const z = $(".po-fin", E); if (!z || RM()) return; const C = ["#E0507F", "#A77BD6", "#D9A15E", "#F06A9B", "#C98BD9"], r = $("#po-une", E).getBoundingClientRect(), R = E.getBoundingClientRect();
+    const cx = r.left - R.left + r.width / 2, cy = r.top - R.top + r.height / 2;
+    for (let k = 0; k < 20; k++) { const s = document.createElement("span"); s.className = "po-pai2"; s.textContent = k % 3 ? "✦" : "•"; s.style.color = C[k % 5]; s.style.left = cx + "px"; s.style.top = cy + "px"; E.appendChild(s);
+      const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 110;
+      s.animate([{ transform: "translate(-50%,-50%) scale(.3)", opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px),calc(-50% + ${Math.sin(a) * d}px)) scale(1.1) rotate(160deg)`, opacity: 0 }], { duration: 1200 + Math.random() * 400, easing: "cubic-bezier(.15,.8,.3,1)" }).onfinish = () => s.remove(); } }
+  /* le code en 6 cases : on avance tout seul, le code collé (ou proposé par l'iPhone) se répartit, la suite arrive toute seule */
+  function code6() { const cs = [...E.querySelectorAll("#po-6 input")];
+    const remplis = (v, d) => { v = String(v).replace(/\D/g, "").slice(0, 6 - d); [...v].forEach((c, j) => { if (cs[d + j]) cs[d + j].value = c; }); };
+    cs.forEach((c, k) => {
+      c.addEventListener("input", () => { const v = c.value.replace(/\D/g, ""); if (v.length > 1) remplis(v, k); else c.value = v;
+        cs.forEach(x => x.classList.toggle("plein", !!x.value)); const vide = cs.find(x => !x.value);
+        if (vide) { if (c.value) vide.focus(); } else { $("#po-6", E).classList.add("ok"); c.blur(); setTimeout(valide, 450); } });
+      c.addEventListener("keydown", e => { if (e.key === "Backspace" && !c.value && cs[k - 1]) { cs[k - 1].value = ""; cs[k - 1].classList.remove("plein"); cs[k - 1].focus(); e.preventDefault(); } });
+      c.addEventListener("focus", () => { const vide = cs.find(x => !x.value); if (vide && cs.indexOf(vide) < k) vide.focus(); }); });
+    setTimeout(() => cs[0].focus(), 420); }
+
+  /* ---------- le BAM (Mon site, sans site) : « ça vibre et BAM » en 3 s ---------- */
+  function cadre(z) { const sc = $(".po-scene", z), mt = $(".po-mt", z); if (!sc || !mt) return;
     const h = Math.max(180, Math.min(364, sc.clientHeight - 6)), w = h * 168 / 364;
-    mt.style.height = h + "px"; mt.style.width = w + "px"; $(".po-aa", E).style.width = w + "px";
+    mt.style.height = h + "px"; mt.style.width = w + "px"; $(".po-aa", z).style.width = w + "px";
     mt.style.setProperty("--k", ((w - 10) / 390).toFixed(4)); }
-  addEventListener("resize", () => { if (PO.ecran === "bienvenue") cadre(); });
+  addEventListener("resize", () => E.querySelectorAll(".po-bienv").forEach(cadre));
   const tween = (ms, f, ease = k => 1 - Math.pow(1 - k, 3)) => new Promise(r => { const t = performance.now(); const p = n => { const k = Math.min(1, (n - t) / ms); f(ease(k)); k < 1 ? requestAnimationFrame(p) : r(); }; requestAnimationFrame(p); });
   function etincelle(site, c) { const x = parseFloat(c.style.left) + c.offsetWidth / 2, y = parseFloat(c.style.top) + c.offsetHeight / 2, b = document.createElement("span");
     b.className = "po-eclat"; b.style.left = x + "px"; b.style.top = y + "px";
@@ -122,19 +165,20 @@
     c.style.opacity = 1;
     im.animate([{ transform: `translate(${dx}px,${dy}px) rotate(${gauche ? -60 : 60}deg) scale(.6)` }, { transform: "none" }], { duration: 750, easing: "cubic-bezier(.2,1.3,.4,1)", fill: "backwards" });
     setTimeout(() => etincelle(site, c), 640); }
-  function boom() { const b = $(".po-bienv .po-btn", E); if (!b || RM()) return; const z = b.parentElement;
+  function boom(z) { const b = $(".po-btn", z); if (!b || RM()) return; const bz = b.parentElement;
     b.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(.97)" }, { transform: "scale(1)" }], { duration: 600, easing: "cubic-bezier(.2,1.5,.4,1)" });
     const C = ["#E0507F", "#A77BD6", "#D9A15E", "#F06A9B", "#C98BD9"];
-    for (let k = 0; k < 16; k++) { const p = document.createElement("span"); p.className = "po-pai"; p.textContent = k % 3 ? "✦" : "•"; p.style.color = C[k % C.length]; z.appendChild(p);
+    for (let k = 0; k < 16; k++) { const p = document.createElement("span"); p.className = "po-pai"; p.textContent = k % 3 ? "✦" : "•"; p.style.color = C[k % C.length]; bz.appendChild(p);
       const a = (k / 16) * Math.PI * 2 + Math.random() * .3, dx = Math.cos(a) * (120 + Math.random() * 40), dy = Math.sin(a) * (44 + Math.random() * 22);
       p.animate([{ transform: "translate(-50%,-50%) translate(0,0) scale(.3) rotate(0)", opacity: 1 }, { transform: `translate(-50%,-50%) translate(${dx * .7}px,${dy * .7}px) scale(1.2) rotate(90deg)`, opacity: 1, offset: .7 },
         { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.5) rotate(180deg)`, opacity: 0 }], { duration: 1100, easing: "ease-out" }).onfinish = () => p.remove(); } }
-  async function bienvenue(n0) {
-    cadre(); requestAnimationFrame(cadre);
-    const ici = () => PO.ecran === "bienvenue" && PO.tour === n0 && E.querySelector(".po-bienv");
+  async function bam(z) {
+    if (!z || z.dataset.anime) return; z.dataset.anime = "1";
+    cadre(z); requestAnimationFrame(() => cadre(z));
+    const ici = () => z.isConnected;
     /* les images d'abord (sinon le BAM tomberait sur un site pas encore là) */
-    await Promise.all([...E.querySelectorAll(".po-bienv img")].map(i => i.decode ? i.decode().catch(() => {}) : null)); if (!ici()) return;
-    const mt = $(".po-mt", E), av = $(".po-av", E), site = $(".po-site", E), aa = $(".po-aa", E), fl = $(".po-flash", E), od = $(".po-onde", E), rf = $(".po-reflet", E);
+    await Promise.all([...z.querySelectorAll("img")].map(i => i.decode ? i.decode().catch(() => {}) : null)); if (!ici()) return;
+    const mt = $(".po-mt", z), av = $(".po-av", z), site = $(".po-site", z), aa = $(".po-aa", z), fl = $(".po-flash", z), od = $(".po-onde", z), rf = $(".po-reflet", z);
     const L = [...site.querySelectorAll(".po-c")].sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top));
     let tour = 0;
     const spectacle = async () => { const t = ++tour, stop = () => !ici() || t !== tour;
@@ -152,32 +196,46 @@
       for (let k = 0; k < L.length; k++) { if (stop()) return; vole(site, L[k], k); await dort(Math.min(80, 900 / L.length)); }
       await dort(200); if (stop()) return;
       rf.classList.remove("on"); void rf.offsetWidth; rf.classList.add("on");
-      await dort(100); if (stop()) return; boom();   /* « elle l'a vu, maintenant crée ton site » */
+      await dort(100); if (stop()) return; boom(z);   /* « elle l'a vu, maintenant crée ton site » */
       await dort(2600); if (stop()) return;
       spectacle(); };
     mt.addEventListener("click", () => spectacle());   /* toucher le téléphone = relancer */
     spectacle();
   }
+  /* « Mon site » tant qu'elle n'a pas de site : le BAM et « Créer mon site ✦ » (remplace le petit iPhone qui changeait de style, creer-site.js) */
+  const si0 = VUES.si;
+  VUES.si = () => { if (!(S.user && !S.site)) return si0();
+    setTimeout(() => bam(E.querySelector(".vue.on .po-bienv")), 0);
+    return `<div class="po po-bienv po-dansvue"><div class="po-titre"><span class="po-k">Ton site de prothésiste</span><h2>Prêt en <em>1 minute.</em></h2>
+      <p class="po-sous"><span>Colle ton lien</span><i>·</i><span>Choisis ton style</span><i>·</i><span>Active ton site</span></p></div>
+      ${scene()}<div class="po-bas"><button class="po-btn nacre" data-po="site-creer">Créer mon site ✦</button></div></div>`; };
 
-  /* ---------- le départ : quel écran, quand personne n'est connecté ---------- */
+  /* ---------- le départ : quand personne n'est connecté, sur téléphone ---------- */
   function depart() {
     const s = lis();
-    if (["abo", "plustard"].includes(s.e)) { PO.connexion = true; return window.ecranConnexion(); }   /* elle a déjà son compte : elle se connecte */
-    if (["mail", "code"].includes(s.e) && window.__po.brouillon()) return montre("mail", 0);
-    let vu = false; try { vu = localStorage.getItem(VU) === "1"; } catch (e) {}
-    montre(vu ? "lien" : "bienvenue", 0);
+    if (s.e === "code" && s.mail) { PO.mode = s.mode || "cree"; return montre("code", 0); }
+    montre("choix", 0);
   }
   const ec0 = window.ecranConnexion;
-  window.ecranConnexion = function (envoye) {
-    if (!envoye && plein() && !PO.connexion) return depart();
-    ec0.apply(this, arguments);
-    /* sur téléphone, « Nouvelle sur Loginail ? » ramène ici (plus vers loginail.fr ni l'ancien « Crée ton compte ») */
-    if (!envoye && plein() && !S.cxNeuve) { E.querySelectorAll(".cx-neuve").forEach(x => x.remove());
-      const p = E.querySelector(".cx [data-a='cx-envoi']"); if (p) p.insertAdjacentHTML("afterend", `<div class="cx-neuve po-neuve"><b>Nouvelle sur Loginail ?</b><br>Ton site est prêt en 1 minute, ton 1er mois est offert.<button data-po="lien">Créer mon site ›</button></div>`); }
-  };
+  window.ecranConnexion = function (envoye) { if (!envoye && plein()) return depart(); return ec0.apply(this, arguments); };
   /* l'appli a peut-être déjà affiché la connexion avant que ce fichier arrive */
-  const tot = () => { if (!S.user && plein() && E.querySelector(".cx") && !E.querySelector("#cx-code") && !PO.connexion && !S.cxNeuve) depart(); };
+  const tot = () => { if (!S.user && plein() && E.querySelector(".cx") && !E.querySelector("#cx-code")) depart(); };
   if (document.readyState === "complete") tot(); else addEventListener("load", tot);
+
+  /* compte créé mais pas encore abonné : avant Apple, son prénom puis son site (l'écran d'abonnement ne vient qu'une fois le site fait) */
+  async function avantAbo() {
+    if (window.__po.brouillon()) return null;
+    try { const { data } = await sb.from("sites").select("slug").maybeSingle(); if (data) return null; } catch (e) {}
+    const s = lis(), md = (S.user && S.user.user_metadata) || {};
+    if (!(s.prenom || md.prenom)) return "prenom";
+    return s.e === "lien" ? "lien" : "enchantee";
+  }
+  const abo0 = window.__abo.ecran;
+  window.__abo.ecran = async function (opt) {
+    S.bloque = true;
+    if (!(opt && opt.simule) && S.user && window.__abo.premiere()) { const k = await avantAbo(); if (k) return montre(k); }
+    return abo0.apply(this, arguments);
+  };
 
   /* ---------- les boutons ---------- */
   E.addEventListener("click", async ev => {
@@ -186,11 +244,18 @@
     if (ai) { const z = $(".po-aide", E), on = !ai.classList.contains("on");
       E.querySelectorAll(".po-grille button").forEach(x => x.classList.toggle("on", on && x === ai)); z.textContent = on ? AIDE[ai.dataset.aide] : ""; z.classList.toggle("on", on);
       if (on) setTimeout(() => z.scrollIntoView({ behavior: "smooth", block: "nearest" }), 320); return; }
-    const b = t.closest("[data-po]"); if (!b) { if (t.closest('[data-a="cx-creer"]') && plein()) { ev.stopImmediatePropagation(); PO.connexion = false; montre("lien"); } return; }
+    const b = t.closest("[data-po]"); if (!b) return;
     const k = b.dataset.po; if (k === "apple-ok") return;   /* l'essai : géré plus bas */
     ev.preventDefault(); ev.stopImmediatePropagation();
-    if (k === "connexion") { PO.connexion = true; S.cxNeuve = false; window.ecranConnexion(); }
-    else if (k === "lien") { PO.connexion = false; S.cxNeuve = false; montre("lien"); }
+    if (k === "cree" || k === "deja") { PO.mode = k; note({ mode: k }); montre("compte"); }
+    else if (k === "choix") montre("choix", -1);
+    else if (k === "compte") montre("compte", -1);
+    else if (k === "apple") { /* pas encore réglé (APPLE = false) */ }
+    else if (k === "envoi" || k === "renvoi") envoi(b, k === "renvoi");
+    else if (k === "prenom-ok") prenomOk(b);
+    else if (k === "lien") { PO.dansAppli = false; montre("lien"); }
+    else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); montre("lien"); }
+    else if (k === "retour-appli") { PO.dansAppli = false; squelette(); rendu(); }
     else if (k === "coller") { const i = $("#po-l", E);
       try { const v = await navigator.clipboard.readText(); if (v && v.trim()) { i.value = v.trim(); i.dispatchEvent(new Event("input")); return; } } catch (e) {}
       i.focus(); $(".po-err", E).textContent = "Reste appuyée dans la case, puis touche « Coller »."; }
@@ -199,60 +264,62 @@
       if (estInsta(l)) { err.textContent = "Instagram ne suffit pas : colle ta fiche Google Maps, ta page Planity ou Booksy, ou ton site."; return; }
       $("#po-l", E).blur(); note({ lien: l, zero: false, erreur: "" }); montre("prepare"); }
     else if (k === "zero") { note({ zero: true, erreur: "" }); montre("prepare"); }
-    else if (k === "mail") montre("mail", -1);
-    else if (k === "envoi" || k === "renvoi") envoi(b, k === "renvoi");
-    else if (k === "valide") valide();
-    else if (k === "abo") { S.bloque = true; ESSAI ? simuleAbo() : window.__abo && window.__abo.ecran(); }
-    else if (k === "plustard") { S.bloque = true; montre("plustard"); S.bloque = true; }
+    else if (k === "abo") { S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran(); }
+    else if (k === "plustard") { montre("plustard"); S.bloque = true; }
     else if (k === "partage") partage();
     else if (k === "fete-x") { S.poFete = ""; rendu(); }
   }, true);
-  E.addEventListener("keydown", ev => { if (ev.key !== "Enter") return; const m = { "po-l": "prepare", "po-m": "envoi", "po-c": "valide" }[ev.target.id]; if (!m) return; ev.preventDefault(); const b = $(`[data-po="${m}"]`, E); if (b && !b.disabled) b.click(); });
+  E.addEventListener("keydown", ev => { if (ev.key !== "Enter") return; const m = { "po-l": "prepare", "po-m": "envoi", "po-p": "prenom-ok" }[ev.target.id]; if (!m) return; ev.preventDefault(); const b = $(`[data-po="${m}"]`, E); if (b && !b.disabled) b.click(); });
 
-  /* ---------- 2 · la création revient : son site, ou une erreur de lien ---------- */
-  addEventListener("message", m => {
+  /* ---------- la création revient : son site, ou une erreur de lien ---------- */
+  addEventListener("message", async m => {
     if (m.origin !== SITEO || !m.data || typeof m.data !== "object" || PO.ecran !== "prepare" || !E.querySelector(".po-pont")) return;
     if (m.data.loginail === "po-erreur") { note({ erreur: String(m.data.erreur || "Ce lien n’a pas marché. Réessaie.") }); montre("lien", -1); return; }
-    if (m.data.loginail === "enregistre" && m.data.br && typeof m.data.br === "object") {
-      try { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(m.data.br)); } catch (e) { console.error(e); } finally { window.__pasSync = 0; }
-      note({ erreur: "" }); montre("mail");
-    }
+    if (m.data.loginail !== "enregistre" || !m.data.br || typeof m.data.br !== "object") return;
+    const s = lis(), b = Object.assign({}, m.data.br); if (s.prenom) { b.prenom = Maj(s.prenom); delete b.prenomDevine; }   /* son vrai prénom, pas celui deviné dans ses avis */
+    try { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (e) { console.error(e); } finally { window.__pasSync = 0; }
+    note({ erreur: "", fait: 1 });
+    if (S.pret) {   /* déjà abonnée (Mon site, sans site) : on range son site tout de suite */
+      E.querySelector(".po-prep").insertAdjacentHTML("beforeend", '<div class="po-range" role="status"><i></i>Je range ton site…</div>');
+      try { await rangeBrouillonOublie(S.user, b); oublie(); await chargeTout(); PO.dansAppli = false; S.onglet = "si"; squelette(); rendu(); dit("Ton site est prêt ✦"); }
+      catch (x) { console.error(x); squelette(); rendu(); dit("Oups, ton site n’a pas pu se ranger. Réessaie."); }
+      return; }
+    S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran();   /* son site est fait : « Mets ton site en ligne » (Apple) */
   });
 
-  /* ---------- 3 · 4 · le compte : e-mail puis code ---------- */
-  /* son site part avec le compte (allégé : sans les photos de prestations ni les images collées) ; il est rangé après le paiement */
-  function leger() { const b = window.__po.brouillon() || {}, d = { ...b }; ["univers", "exempleFictif", "_charmsU"].forEach(k => delete d[k]);
-    if (Array.isArray(d.prestations)) d.prestations = d.prestations.map(({ photosPresta, detail, ...p }) => p);
-    if (Array.isArray(d.photos)) d.photos = d.photos.filter(p => !/^data:/.test(typeof p === "string" ? p : (p && p.url) || ""));
-    return d; }
+  /* ---------- le compte : e-mail, code, prénom ---------- */
   async function envoi(b, re) {
     const s = lis(), m = re ? s.mail : ($("#po-m", E).value || "").trim();
     if (!/^\S+@\S+\.\S+$/.test(m || "")) return dit("Vérifie ton adresse e-mail");
-    const t0 = b.textContent; b.disabled = true; b.textContent = "Envoi…";
-    const br = leger();
-    const { error } = await sb.auth.signInWithOtp({ email: m, options: { shouldCreateUser: true, data: { appli: 1, prenom: br.prenom || undefined, brouillon: br },
+    const t0 = b.textContent; b.disabled = true; b.textContent = re ? "Envoi…" : "Un instant…";
+    const { error } = await sb.auth.signInWithOtp({ email: m, options: { shouldCreateUser: PO.mode === "cree", data: { appli: 1 },
       emailRedirectTo: /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "https://app.loginail.fr/" } });
     b.disabled = false; b.textContent = t0;
-    if (error) return dit(error.status === 429 ? "Attends une minute avant de redemander" : "Oups, réessaie");
+    if (error) return dit(error.status === 429 ? "Attends une minute avant de redemander" : /signups? not allowed|not found|otp_disabled/i.test((error.code || "") + " " + (error.message || "")) ? "Aucun compte avec cette adresse : touche « Créer mon compte »" : "Oups, réessaie");
     note({ mail: m }); if (re) dit("Code renvoyé ✓"); else montre("code");
   }
   let enCours = false;
   async function valide() {
-    const i = $("#po-c", E), c = i ? i.value.replace(/\D/g, "") : "", b = $('[data-po="valide"]', E);
-    if (c.length < 6) return dit("Tape les 6 chiffres du code");
-    if (enCours) return; enCours = true; if (b) { b.disabled = true; b.textContent = "Un instant…"; }
-    note({ e: "abo" });   /* dès maintenant : l'écran d'abonnement sait qu'elle vient de créer son site */
+    const cs = [...E.querySelectorAll("#po-6 input")], c = cs.map(x => x.value).join("");
+    if (c.length < 6 || enCours) return; enCours = true;
     try {
       const { data, error } = await sb.auth.verifyOtp({ email: lis().mail, token: c, type: "email" });
-      if (error || !data.session) { note({ e: "code" }); if (b) { b.disabled = false; b.textContent = "Valider"; } i.value = ""; i.focus(); return dit("Code incorrect ou expiré"); }
-      if (ESSAI) { S.user = data.session.user; S.bloque = true; return simuleAbo(); }
-      demarre(data.session);   /* compte pas encore abonné → modules/abonnement.js montre « Mets ton site en ligne » */
+      if (error || !data.session) { $("#po-6", E).classList.remove("ok"); cs.forEach(x => { x.value = ""; x.classList.remove("plein"); }); cs[0].focus(); return dit("Code incorrect ou expiré"); }
+      note({ e: "prenom" });
+      if (ESSAI) { S.user = data.session.user; S.pret = false; if (PO.mode === "deja") { S.user = null; return demarre(data.session); } S.bloque = true; return montre("prenom"); }
+      demarre(data.session);   /* abonnée : son Accueil ; pas encore abonnée : son prénom, puis son site (window.__abo.ecran ci-dessus) */
     } finally { enCours = false; }
   }
+  async function prenomOk(b) {
+    const p = Maj(($("#po-p", E).value || "").slice(0, 40)); if (!p) return;
+    b.disabled = true; note({ prenom: p });
+    if (!ESSAI) try { await sb.auth.updateUser({ data: { prenom: p } }); } catch (e) { console.error(e); }
+    montre("enchantee");
+  }
 
-  /* ---------- 5 · l'essai (?parcours) : Apple est simulé ---------- */
+  /* ---------- l'essai (?parcours) : Apple est simulé ---------- */
   function simuleAbo() {
-    window.__abo.ecran({ simule: true });
+    abo0({ simule: true });
     const z = E.querySelector(".abt"); if (!z) return;
     z.insertAdjacentHTML("beforeend", `<div class="po-apple"><div class="t">App Store <small>(essai : rien n’est payé)</small></div><div class="l"><span>Loginail · Abonnement</span><span>1 mois gratuit</span></div><div class="l"><span>Ensuite</span><span>49,99 €/mois</span></div><button data-po="apple-ok">S’abonner (Face ID)</button></div>`);
   }
@@ -262,9 +329,10 @@
     else if (ev.target.closest('[data-po="apple-ok"]')) { ev.stopImmediatePropagation(); S.bloque = false; dit("Bienvenue ✦"); S.user = null; demarre({ user: { id: "demo", email: lis().mail || "demo@loginail.fr" } }); }
   }, true);
 
-  /* ---------- 6 · l'Accueil : « Ton site est en ligne ✦ » ---------- */
+  /* ---------- l'Accueil : « Ton site est en ligne ✦ » ---------- */
   document.addEventListener("loginail-pret", () => {
-    const s = lis(); if (!["abo", "code", "mail"].includes(s.e) || !S.user) return;
+    const s = lis(); if (!S.user) return;
+    if (!s.fait) { if (S.site) oublie(); return; }
     oublie();
     if (S.site && S.site.slug) { S.poFete = lienDuSite(S.site); S.onglet = "acc"; rendu(); }
   });
@@ -354,7 +422,7 @@
 #E .po-coller{display:block;width:100%;height:46px;margin-top:10px;border:0;border-radius:14px;background:#F5E6E4;color:#7A1F33;font:500 14px Jost,sans-serif;cursor:pointer}
 #E .po-coller:active{transform:scale(.98)}
 #E .po-err{min-height:0;font-size:13px;color:#A03A4A;line-height:1.4;margin-top:8px}#E .po-err:empty{margin:0}
-#E .po-ou{font-size:12px;color:#8A817A;margin-top:16px}
+#E .po-ou5{font-size:12px;color:#8A817A;margin-top:16px}
 #E .po-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 #E .po-grille button{display:flex;align-items:center;justify-content:center;border:0;background:#fff;border-radius:99px;padding:9px 4px;font:400 13px Jost,sans-serif;color:#1E1C1B;white-space:nowrap;box-shadow:0 0 0 1px #E6DDD6;cursor:pointer;transition:background .15s,color .15s}
 #E .po-grille button.on{background:#2B1D20;color:#fff;box-shadow:none}
@@ -388,6 +456,53 @@
 #E .po-fete small{display:block;font-size:12.5px;opacity:.85;margin-top:6px;line-height:1.4;word-break:break-word}
 #E .po-part{margin-top:12px;border:0;border-radius:99px;background:#fff;color:#2B1D20;font:500 13.5px Jost,sans-serif;padding:10px 16px;cursor:pointer}
 #E .po-x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;line-height:30px;padding:0;cursor:pointer}
+/* le compte (27/11, maquette compte.html?v=b + compte-choix.html : B · Photo en haut) */
+#E .po-b{padding:0;background:#FBF6F3}
+#E .po-photo{position:relative;flex:none;height:150px;background:#E9DCDF url(${IMG}pose.webp) center 28%/cover;overflow:hidden}
+#E .po-photo.grand{height:min(430px,48%)}
+#E .po-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,20,25,.15),rgba(30,20,25,0) 40%,rgba(251,246,243,0) 70%,rgba(251,246,243,.9))}
+#E .po-photo img{position:absolute;z-index:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));animation:poFl2 5s ease-in-out infinite}
+@keyframes poFl2{0%,100%{translate:0 0;rotate:-8deg}50%{translate:0 -8px;rotate:7deg}}
+#E .po-logo.blanc{position:absolute;left:22px;top:max(60px,calc(env(safe-area-inset-top) + 18px));z-index:2;color:#fff}#E .po-logo.blanc i{background:#fff}#E .po-logo.blanc i::after{background:#1E1C1B}
+#E .po-f{flex:1 0 auto;margin-top:-34px;position:relative;z-index:3;background:#FBF6F3;border-radius:30px 30px 0 0;padding:26px 26px calc(26px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;box-shadow:0 -10px 30px -18px rgba(60,30,45,.4)}
+#E .po-f>*{flex-shrink:0}
+#E .po-k{display:block;font:500 10.5px Jost,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#B5475E}
+#E .po .po-n{font:500 36px/1.02 'Cormorant Garamond',Georgia,serif;margin:8px 0 0;letter-spacing:-.01em;background:linear-gradient(100deg,#C9A3B8 0%,#B5475E 30%,#D9A9C6 48%,#9C7BB0 66%,#C97A97 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:poNacre 6s ease-in-out infinite alternate}
+#E .po .po-n em{font-style:italic;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;color:transparent;-webkit-text-fill-color:transparent}
+#E .po-f p{font-size:14px;color:#5F5751}
+#E .po-tete{display:flex;align-items:center;gap:12px;margin:0 0 20px;min-height:38px}
+#E .po-retour{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:#fff;font-size:22px;line-height:36px;color:#2B1D20;box-shadow:0 1px 6px rgba(0,0,0,.08);cursor:pointer;padding:0}
+#E .po-prog3{flex:1;display:flex;gap:5px}#E .po-prog3 i{flex:1;height:4px;border-radius:9px;background:#EADFD9}#E .po-prog3 i.on{background:linear-gradient(90deg,#E79BB8,#C7A2E3)}
+#E .po-btn.blanc{background:#fff;color:#2B1D20;box-shadow:0 0 0 1.5px #EADFD9;margin-top:12px}
+#E .po-btn.apple{display:flex;align-items:center;justify-content:center;gap:8px;background:#1E1C1B;margin-top:20px}#E .po-btn.apple svg{width:17px;height:17px;margin-top:-3px}
+#E .po-ou{display:flex;align-items:center;gap:10px;font-size:12px;color:#A49890;margin:18px 0 0}#E .po-ou::before,#E .po-ou::after{content:"";flex:1;height:1px;background:#EADFD9}
+#E .po-f .po-saisie{border-radius:18px;height:56px;margin-top:22px;box-shadow:0 0 0 1.5px #EADFD9,0 8px 20px -16px rgba(120,60,90,.5)}
+#E .po-f .po-saisie:focus{box-shadow:0 0 0 2px #D9A9C6,0 8px 20px -14px rgba(190,80,140,.5)}
+#E .po-f .po-saisie+.po-btn{margin-top:12px}
+#E .po-f .po-btn{max-width:none;height:56px}
+#E .po-choix .po-bas .po-btn+.po-btn{margin-top:12px}
+#E .po-choix .po-bas{padding-top:18px}
+#E .po-legal{margin:14px 0 0!important;font-size:11.5px!important;color:#8A817A!important;text-align:center;line-height:1.45}#E .po-legal a{text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+#E .po-6{display:flex;gap:8px;margin-top:26px}
+#E .po-6 input{flex:1;min-width:0;height:62px;border:0;border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px #EADFD9;text-align:center;font:500 26px 'Cormorant Garamond',Georgia,serif!important;color:#2B1D20;outline:none;padding:0;transition:box-shadow .2s,transform .2s;-webkit-user-select:text;user-select:text}
+#E .po-6 input:focus{box-shadow:0 0 0 2px #D9A9C6}#E .po-6 input.plein{box-shadow:0 0 0 2px #E79BB8;background:#FFF8FA}
+#E .po-6.ok input{animation:poOkC .5s cubic-bezier(.3,1.6,.5,1) both}#E .po-6.ok input:nth-child(2){animation-delay:.04s}#E .po-6.ok input:nth-child(3){animation-delay:.08s}#E .po-6.ok input:nth-child(4){animation-delay:.12s}#E .po-6.ok input:nth-child(5){animation-delay:.16s}#E .po-6.ok input:nth-child(6){animation-delay:.2s}
+@keyframes poOkC{40%{transform:translateY(-6px) scale(1.06)}}
+#E .po-spam{margin-top:16px!important;font-size:12.5px!important;color:#8A817A!important;text-align:center}
+#E .po-spam button{border:0;background:none;padding:0;font:inherit;color:#6B625C;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* « Enchantée, Marie ✦ » : sur une seule ligne (Marie, 27/11) */
+#E .po-fin{justify-content:center;align-items:center;text-align:center;padding-left:24px;padding-right:24px}
+#E .po-eto{font-size:30px;color:#D9A9C6;animation:poTourne 6s linear infinite;display:inline-block}@keyframes poTourne{to{rotate:360deg}}
+#E .po-fin .po-k{margin-top:14px}
+#E .po .po-une{display:block;width:100%;font-size:44px;white-space:nowrap;margin-top:10px;line-height:1.1;padding-bottom:4px}
+#E .po-fin p{max-width:320px}
+#E .po-fin .po-btn{margin-top:30px}
+#E .po-pai2{position:absolute;pointer-events:none;font-size:22px;z-index:20}
+/* « Mon site » sans site : le BAM dans la vue, au-dessus de la barre du bas */
+#E .po-dansvue{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+#E .po-range{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(251,246,243,.94);font:400 17px Jost,sans-serif;color:#1E1C1B}
+#E .po-range i{width:34px;height:34px;border-radius:50%;border:3px solid #F3C9D4;border-top-color:#B5475E;animation:poTourne .8s linear infinite}
+@media (max-height:620px){#E .po-photo.grand{height:40%}#E .po .po-n{font-size:31px}#E .po-6 input{height:54px}}
 @media (max-height:700px){#E .po-titre{margin-top:10px}#E .po-bienv h2{font-size:33px}#E .po h2{font-size:28px}#E .po-scene{margin-top:8px}#E .po>.po-prog,#E .po-haut{margin-bottom:16px}}
 @media (max-width:360px){#E .po-bienv h2{font-size:31px}#E .po-sous{font-size:11px!important}#E .po-sous i{margin:0 3px}#E .po-grille button{font-size:12px}}
 @media (prefers-reduced-motion:reduce){#E .po.entre,#E .po.entreG,#E .po-sous span,#E .po-sous i,#E .po-flt,#E .po-btn.nacre,#E .po-btn.nacre::after,#E .po-bienv h2{animation:none!important}#E .po-sous span,#E .po-sous i{opacity:1;transform:none}}`;
