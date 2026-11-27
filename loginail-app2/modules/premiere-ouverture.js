@@ -4,7 +4,7 @@
    Maquettes qui font foi : site-perso-d127/idees/creer-dans-appli-2611/compte.html?v=b + compte-choix.html (B · Photo en haut, validée : « on va prendre la B »),
    premiere-ouverture.html (la grille des liens, le BAM), colonne.js (Personnaliser en colonne).
    Sur téléphone (appli iPhone, ou Safari sur téléphone), quand personne n'est connecté :
-   0 · le choix : grande photo de pose + 3 charms, « L'appli des prothésistes / Ton salon, dans ta poche. », « Créer mon compte ✦ » / « J'ai déjà un compte ».
+   0 · le choix : grande photo de pose + 3 charms, « L'appli des prothésistes / titre à choisir (TITRES) », « Créer mon compte ✦ » / « J'ai déjà un compte ».
    1 · son e-mail (« Crée ton compte pro » ou « Contente de te revoir ») → 2 · le code en 6 cases (la suite arrive toute seule).
        « J'ai déjà un compte » : directement son Accueil. « Continuer avec Apple » : toujours affiché (voir apple() plus bas).
    3 · son prénom (écran à part) → 4 · « Enchantée, Marie ✦ » SUR UNE LIGNE (Marie : « Enchantée Marie sur une seule ligne ») + paillettes → « Créer mon site ✦ »
@@ -62,16 +62,20 @@
           <img class="po-av" src="${IMG}avant.webp" alt=""><div class="po-reflet"></div><div class="po-flash"></div></div></div>
       </div></div>`;
 
+  /* 27/11 (Marie : « Ton salon dans ta poche […] ça fait cliché ») : 2 titres à choisir — ?titre=b pour voir le 2e */
+  const TITRES = { a: `<h2 class="po-n">Par une prothésiste,<br><em>pour toi.</em></h2><p>Ton site, ton agenda, tes clientes et tes rappels SMS. 1er mois offert.</p>`,
+    b: `<h2 class="po-n">Ton site, ton agenda,<br><em>tes clientes.</em></h2><p>Et tes rappels SMS, au même endroit. 1er mois offert.</p>` };
+  const TITRE = () => TITRES[(new URLSearchParams(location.search).get("titre") || "a")] || TITRES.a;
+
   /* ---------- les écrans ---------- */
   const H = {
     choix: () => `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
-      <span class="po-k">L’appli des prothésistes</span><h2 class="po-n">Ton salon,<br><em>dans ta poche.</em></h2>
-      <p>Ton site, ton agenda, tes clientes et tes rappels SMS. 1er mois offert.</p>
+      <span class="po-k">L’appli des prothésistes</span>${TITRE()}
       <div class="po-bas"><button class="po-btn nacre" data-po="cree">Créer mon compte ✦</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>${legal}</div></div></div>`,
     compte: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-compte">${photo()}<div class="po-f">
       <div class="po-tete"><button class="po-retour" data-po="choix" aria-label="Retour">‹</button>${cree ? prog3(1) : ""}</div>
       <span class="po-k">${cree ? "Crée ton compte pro" : "Contente de te revoir"}</span><h2 class="po-n">Ton <em>e-mail</em></h2>
-      <p>${cree ? "On t’envoie un code pour créer ton compte. Pas de mot de passe à retenir." : "Le même que d’habitude : on t’envoie un code pour te connecter."}</p>
+      <p>${cree ? "On t’envoie un code pour créer ton compte. Pas de mot de passe à retenir." : "Le même que d’habitude :<br>on t’envoie un code pour te connecter."}</p>
       <button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><div class="po-ou">ou</div>
       <input class="po-saisie" id="po-m" type="email" inputmode="email" enterkeyhint="send" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ton@adresse.fr" value="${esc(s.mail || "")}">
       <button class="po-btn nacre" data-po="envoi"${/^\S+@\S+\.\S+$/.test(s.mail || "") ? "" : " disabled"}>Recevoir mon code ✦</button>
@@ -92,7 +96,8 @@
       <span class="po-eto">✦</span><span class="po-k">✓ Ton compte est créé</span>
       <h2 class="po-n po-une" id="po-une">Enchantée${p ? `, <em>${esc(p)}</em>` : ""} ✦</h2>
       <p>Maintenant, on crée ton site. Il te faut juste ton lien Google Maps ou Planity.</p>
-      <button class="po-btn nacre" data-po="lien">Créer mon site ✦</button></div>`; },
+      <button class="po-btn nacre" data-po="lien">Créer mon site ✦</button>
+      <button class="po-btn blanc" data-po="voir">Voir l’appli d’abord</button></div>`; },
     lien: () => { const s = lis(); return `<div class="po po-lienE">${PO.dansAppli ? '<div class="po-tete"><button class="po-retour" data-po="retour-appli" aria-label="Retour">‹</button></div>' : ""}
       <h2>Colle ton lien</h2><p>Ta fiche Google Maps, ta page sur une plateforme (Planity, Booksy…) ou ton site. On récupère ton nom, tes photos, tes prestations et tes horaires.</p>
       <label class="po-champ"><span aria-hidden="true">🔗</span><input id="po-l" type="url" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Colle ton lien ici" value="${esc(s.lien || "")}"></label>
@@ -226,7 +231,7 @@
 
   /* compte créé mais pas encore abonné : avant Apple, son prénom puis son site (l'écran d'abonnement ne vient qu'une fois le site fait) */
   async function avantAbo() {
-    if (window.__po.brouillon()) return null;
+    if (window.__po.brouillon() || lis().voir) return null;   /* son site est fait, ou elle a choisi « Voir l'appli d'abord » */
     try { const { data } = await sb.from("sites").select("slug").maybeSingle(); if (data) return null; } catch (e) {}
     const s = lis(), md = (S.user && S.user.user_metadata) || {};
     if (!(s.prenom || md.prenom)) return "prenom";
@@ -256,7 +261,9 @@
     else if (k === "envoi" || k === "renvoi") envoi(b, k === "renvoi");
     else if (k === "deja-cree") { PO.mode = "cree"; note({ mode: "cree" }); envoi(b); }
     else if (k === "prenom-ok") prenomOk(b);
-    else if (k === "lien") { PO.dansAppli = false; montre("lien"); }
+    else if (k === "lien") { PO.dansAppli = false; note({ voir: 0 }); montre("lien"); }
+    else if (k === "voir") { note({ voir: 1 }); S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran(); }   /* pas payé = pas d'accès : son mois offert (Apple), puis l'appli */
+    else if (k === "pas-maintenant") { note({ voir: 0 }); montre("enchantee", -1); }
     else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); montre("lien"); }
     else if (k === "retour-appli") { PO.dansAppli = false; squelette(); rendu(); }
     else if (k === "coller") { const i = $("#po-l", E);
@@ -366,7 +373,7 @@
   /* ---------- l'Accueil : « Ton site est en ligne ✦ » ---------- */
   document.addEventListener("loginail-pret", () => {
     const s = lis(); if (!S.user) return;
-    if (!s.fait) { if (S.site) oublie(); return; }
+    if (!s.fait) { if (S.site || s.voir) oublie(); return; }
     oublie();
     if (S.site && S.site.slug) { S.poFete = lienDuSite(S.site); S.onglet = "acc"; rendu(); }
   });
@@ -531,7 +538,7 @@
 #E .po-fin .po-k{margin-top:14px}
 #E .po .po-une{display:block;width:100%;font-size:44px;white-space:nowrap;margin-top:10px;line-height:1.1;padding-bottom:4px}
 #E .po-fin p{max-width:320px}
-#E .po-fin .po-btn{margin-top:30px}
+#E .po-fin .po-btn{margin-top:30px}#E .po-fin .po-btn.blanc{margin-top:12px}
 #E .po-pai2{position:absolute;pointer-events:none;font-size:22px;z-index:20}
 /* « Mon site » sans site : le BAM dans la vue, au-dessus de la barre du bas */
 #E .po-dansvue{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}

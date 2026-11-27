@@ -71,8 +71,10 @@
     /* 27/11 · D128 (Marie : « ok top ») : la 1re fois, c'est la dernière étape de la création de son site : « Mets ton site en ligne »
        (maquette premiere-ouverture.html, étape 6). « Plus tard » = son site reste un brouillon, l'appli reste fermée (modules/premiere-ouverture.js). */
     if (!deja && l.statut !== "impaye") {
+      /* « Voir l'appli d'abord » (Marie, 27/11) : pas encore de site → « Ton 1er mois offert », puis l'appli */
+      const sansSite = !!(window.__po && !window.__po.brouillon() && window.__po.lis().voir);
       const prog = `<div class="po-prog">${[1, 2, 3, 4, 5].map(() => '<i class="on"></i>').join("")}</div>`;
-      E.innerHTML = `<div class="po po-abo abt">${prog}<h2 style="margin-top:22px">Mets ton site<br><em>en ligne</em></h2>
+      E.innerHTML = `<div class="po po-abo abt">${prog}<h2 style="margin-top:22px">${sansSite ? "Découvre<br><em>ton appli.</em>" : "Mets ton site<br><em>en ligne</em>"}</h2>
         <div class="po-prix"><b>${offre ? "1er mois offert" : esc(prix) + " par mois"}</b><span>${offre ? "puis " + esc(prix) + " par mois · " : ""}sans engagement</span></div>
         <div class="po-inclus"><i>✦</i>Ton site, à ton nom<br><i>✦</i>L’agenda et tes réservations en ligne<br><i>✦</i>Les rappels SMS, tes fiches clientes, ta caisse</div>
         <div class="po-bas">${np ? `<button class="po-btn" data-a="abo-acheter">${offre ? "Essayer 1 mois gratuit" : "M’abonner · " + esc(prix) + " par mois"}</button>
@@ -80,7 +82,7 @@
           <button class="po-lien" data-a="abo-restaurer">Restaurer mes achats</button>`
           : `<div class="po-legal" style="font-size:13px;color:#4F4643">L’abonnement se prend dans l’appli Loginail sur ton iPhone. Ouvre-la, connecte-toi avec <b>${esc(S.user.email)}</b> : ton site t’y attend.</div>
           <button class="po-btn" data-a="reessayer" style="margin-top:14px">C’est fait, réessayer</button>`}
-          <button class="po-lien" data-po="plustard">Plus tard (ton site reste un brouillon)</button></div></div>${feuille}`;
+          ${sansSite ? `<button class="po-lien" data-po="pas-maintenant">Pas maintenant</button>` : `<button class="po-lien" data-po="plustard">Plus tard (ton site reste un brouillon)</button>`}</div></div>${feuille}`;
       if (np && !opt.simule && !A.produit) chargeProduit().then(p => { if (p && E.querySelector(".po-abo")) ecran(); });
       return;
     }
