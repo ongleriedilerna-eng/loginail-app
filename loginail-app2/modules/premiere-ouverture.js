@@ -23,6 +23,9 @@
      outil @capacitor-community/apple-sign-in (dépôt loginail-iphone) + Supabase signInWithIdToken. Ailleurs (Safari) ou si ce n'est pas encore réglé :
      « utilise ton adresse e-mail juste en dessous ». Réglages à faire : Apple Developer (Sign In with Apple sur fr.loginail.app) + Supabase › Apple (docs/RAPPELS.md 🍎). */
   const ESSAI = /[?&]parcours/.test(location.search);
+  /* 27/11 (Marie : « tu vas faire comme ils veulent tous autour de la table ») : la version de la table est celle de l'appli ;
+     ?avant montre l'ancienne pour comparer (à retirer quand Marie aura fini ses retouches) */
+  const TABLE = !/[?&]avant/.test(location.search);
   const RM = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
   const lis = () => { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { return {}; } };
   const note = o => { try { localStorage.setItem(CLE, JSON.stringify(Object.assign(lis(), o))); } catch (e) {} };
@@ -69,12 +72,13 @@
   const H = {
     choix: () => `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
       <span class="po-k">L’appli des prothésistes</span>${TITRE()}
-      <div class="po-bas"><button class="po-btn nacre" data-po="cree">Créer mon compte ✦</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>${legal}</div></div></div>`,
+      <div class="po-bas">${TABLE ? `<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><button class="po-btn nacre" data-po="cree" style="margin-top:12px">Continuer avec mon e-mail ✦</button><p class="po-meme">Nouvelle ou déjà inscrite : c’est le même bouton.</p>`
+        : `<button class="po-btn nacre" data-po="cree">Créer mon compte ✦</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>`}${legal}</div></div></div>`,
     compte: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-compte">${photo()}<div class="po-f">
       <div class="po-tete"><button class="po-retour" data-po="choix" aria-label="Retour">‹</button>${cree ? prog3(1) : ""}</div>
-      <span class="po-k">${cree ? "Crée ton compte pro" : "Contente de te revoir"}</span><h2 class="po-n">Ton <em>e-mail</em></h2>
-      <p>${cree ? "On t’envoie un code pour créer ton compte. Pas de mot de passe à retenir." : "Le même que d’habitude :<br>on t’envoie un code pour te connecter."}</p>
-      <button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><div class="po-ou">ou</div>
+      <span class="po-k">${TABLE ? "Ton compte pro" : cree ? "Crée ton compte pro" : "Contente de te revoir"}</span><h2 class="po-n">Ton <em>e-mail</em></h2>
+      <p>${TABLE ? "On t’envoie un code. Pas de mot de passe à retenir." : cree ? "On t’envoie un code pour créer ton compte. Pas de mot de passe à retenir." : "Le même que d’habitude :<br>on t’envoie un code pour te connecter."}</p>
+      ${TABLE ? "" : `<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><div class="po-ou">ou</div>`}
       <input class="po-saisie" id="po-m" type="email" inputmode="email" enterkeyhint="send" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ton@adresse.fr" value="${esc(s.mail || "")}">
       <button class="po-btn nacre" data-po="envoi"${/^\S+@\S+\.\S+$/.test(s.mail || "") ? "" : " disabled"}>Recevoir mon code ✦</button>
       <div class="po-bas">${legal}</div></div></div>`; },
@@ -93,17 +97,20 @@
     enchantee: () => { const p = Maj(lis().prenom || (S.user && S.user.user_metadata && S.user.user_metadata.prenom) || ""); return `<div class="po po-fin">
       <span class="po-eto">✦</span><span class="po-k">✓ Ton compte est créé</span>
       <h2 class="po-n po-une" id="po-une">Enchantée${p ? `, <em>${esc(p)}</em>` : ""} ✦</h2>
-      <p>Maintenant, on crée ton site. Il te faut juste ton lien Google Maps ou Planity.</p>
+      ${TABLE ? `<p>Maintenant, on crée ton site. Il te faut juste ton lien Google Maps ou Planity.</p>
       <button class="po-btn nacre" data-po="lien">Créer mon site ✦</button>
-      <button class="po-btn blanc" data-po="voir">Voir l’appli d’abord</button></div>`; },
-    lien: () => { const s = lis(); return `<div class="po po-lienE">${PO.dansAppli ? '<div class="po-tete"><button class="po-retour" data-po="retour-appli" aria-label="Retour">‹</button></div>' : ""}
-      <h2>Colle ton lien</h2><p>Ta fiche Google Maps, ta page sur une plateforme (Planity, Booksy…) ou ton site. On récupère ton nom, tes photos, tes prestations et tes horaires.</p>
+      <button class="po-lien" data-po="voir">Plus tard · voir l’appli d’abord</button>` : `<p>Maintenant, on crée ton site. Il te faut juste ton lien Google Maps ou Planity.</p>
+      <button class="po-btn nacre" data-po="lien">Créer mon site ✦</button>
+      <button class="po-btn blanc" data-po="voir">Voir l’appli d’abord</button>`}</div>`; },
+    lien: () => { const s = lis(); return `<div class="po po-lienE${TABLE ? " po-lienT" : ""}">${PO.dansAppli ? '<div class="po-tete"><button class="po-retour" data-po="retour-appli" aria-label="Retour">‹</button></div>' : TABLE ? `<div class="po-tete">${prog3(3)}</div>` : ""}
+      ${TABLE ? `<span class="po-k">Ton site · 1 minute</span><h2 class="po-n">Colle ton <em>lien</em></h2><p>Google Maps, Planity, Booksy ou ton site. On récupère ton nom, tes photos, tes prestations et tes horaires.</p>`
+        : `<h2>Colle ton lien</h2><p>Ta fiche Google Maps, ta page sur une plateforme (Planity, Booksy…) ou ton site. On récupère ton nom, tes photos, tes prestations et tes horaires.</p>`}
       <label class="po-champ"><span aria-hidden="true">🔗</span><input id="po-l" type="url" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Colle ton lien ici" value="${esc(s.lien || "")}"></label>
       <button class="po-coller" data-po="coller">Coller depuis le presse-papier</button>
       <div class="po-err" role="alert">${esc(s.erreur || "")}</div>
       <div class="po-ou5">Où trouver ton lien ? Touche :</div>
       <div class="po-grille">${PLAT.map(([k, n]) => `<button data-aide="${k}">${n}</button>`).join("")}</div><div class="po-aide" aria-live="polite"></div>
-      <div class="po-bas"><button class="po-btn" data-po="prepare"${s.lien ? "" : " disabled"}>Continuer</button><button class="po-lien" data-po="zero">Je n’ai pas de lien : je commence de zéro</button></div></div>`; },
+      <div class="po-bas"><button class="po-btn${TABLE ? " nacre" : ""}" data-po="prepare"${s.lien ? "" : " disabled"}>${TABLE ? "Créer mon site ✦" : "Continuer"}</button><button class="po-lien" data-po="zero">Je n’ai pas de lien : je commence de zéro</button></div></div>`; },
     prepare: () => { const s = lis(), q = new URLSearchParams({ p: s.zero ? "zero" : "creer", po: "1", sat: String(sat()), t: Date.now() }); if (s.lien && !s.zero) q.set("lien", s.lien); if (ESSAI) q.set("demo", "1");   /* essai : pas de vraie lecture de lien (payante) */
       return `<div class="po po-prep"><div class="po-pont"><iframe title="On prépare ton site" src="${SITE}appli-pont.html?${q}"></iframe></div></div>`; },
     plustard: () => `<div class="po po-tard"><div class="po-logo"><i></i>LOGINAIL</div>
@@ -345,7 +352,7 @@
       const { data, error } = await sb.auth.verifyOtp({ email: lis().mail, token: c, type: "email" });
       if (error || !data.session) { $("#po-6", E).classList.remove("ok"); cs.forEach(x => { x.value = ""; x.classList.remove("plein"); }); cs[0].focus(); return dit("Code incorrect ou expiré"); }
       note({ e: "prenom" });
-      if (ESSAI) { S.user = data.session.user; S.pret = false; if (PO.mode === "deja") { S.user = null; return demarre(data.session); } S.bloque = true; return montre("prenom"); }
+      if (ESSAI) { S.user = data.session.user; S.pret = false; if (PO.mode === "deja" || (TABLE && /^demo@/i.test(lis().mail || ""))) {   /* essai : demo@… = une pro déjà inscrite */ S.user = null; return demarre(data.session); } S.bloque = true; return montre("prenom"); }
       demarre(data.session);   /* abonnée : son Accueil ; pas encore abonnée : son prénom, puis son site (window.__abo.ecran ci-dessus) */
     } finally { enCours = false; }
   }
@@ -536,13 +543,17 @@
 #E .po-fin .po-k{margin-top:14px}
 #E .po .po-une{display:block;width:100%;font-size:44px;white-space:nowrap;margin-top:10px;line-height:1.1;padding-bottom:4px}
 #E .po-fin p{max-width:320px}
+#E .po-lienT .po-tete{margin-bottom:14px}#E .po-lienT .po-n{font-size:40px}
+@media (max-height:700px){#E .po-b .po-photo.grand{height:40%}#E .po-choix .po-meme{margin-top:8px!important}#E .po-choix .po-bas{padding-top:14px}}
+#E .po-aboT h2.po-n{font-size:40px}
+#E .po-meme{margin:12px 0 0!important;text-align:center;font-size:12.5px!important;color:#8A817A!important}#E .po-fin .po-lien{margin-top:14px}#E .po-frise{margin-top:14px;padding:4px 0 0 2px}#E .po-frise div{position:relative;padding:0 0 12px 26px;font-size:13px;line-height:1.35;color:#4F4643}#E .po-frise div b{display:block;font-weight:500;color:#1E1C1B}#E .po-frise div::before{content:"";position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#E79BB8,#C7A2E3)}#E .po-frise div:not(:last-child)::after{content:"";position:absolute;left:8.5px;top:16px;bottom:0;width:1.5px;background:#EADFD9}
 #E .po-fin .po-btn{margin-top:30px}#E .po-fin .po-btn.blanc{margin-top:12px}
 #E .po-pai2{position:absolute;pointer-events:none;font-size:22px;z-index:20}
 /* « Mon site » sans site : le BAM dans la vue, au-dessus de la barre du bas */
 #E .po-dansvue{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 #E .po-range{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(251,246,243,.94);font:400 17px Jost,sans-serif;color:#1E1C1B}
 #E .po-range i{width:34px;height:34px;border-radius:50%;border:3px solid #F3C9D4;border-top-color:#B5475E;animation:poTourne .8s linear infinite}
-@media (max-height:620px){#E .po-b .po-photo.grand{height:34%}#E .po-choix .po-f{padding-top:20px}#E .po .po-n{font-size:31px}#E .po-6 input{height:54px}}
+@media (max-height:620px){#E .po-b .po-photo.grand{height:30%}#E .po-choix .po-f{padding-top:20px}#E .po .po-n{font-size:31px}#E .po-6 input{height:54px}}
 @media (max-height:700px){#E .po-photo.grand{height:44%}#E .po-titre{margin-top:10px}#E .po-bienv h2{font-size:33px}#E .po h2{font-size:28px}#E .po-scene{margin-top:8px}#E .po>.po-prog,#E .po-haut{margin-bottom:16px}}
 @media (max-width:360px){#E .po-bienv h2{font-size:31px}#E .po-sous{font-size:11px!important}#E .po-sous i{margin:0 3px}#E .po-grille button{font-size:12px}}
 @media (prefers-reduced-motion:reduce){#E .po.entre,#E .po.entreG,#E .po-sous span,#E .po-sous i,#E .po-flt,#E .po-btn.nacre,#E .po-btn.nacre::after,#E .po-bienv h2{animation:none!important}#E .po-sous span,#E .po-sous i{opacity:1;transform:none}}`;

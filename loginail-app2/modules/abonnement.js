@@ -74,10 +74,12 @@
       /* « Voir l'appli d'abord » (Marie, 27/11) : pas encore de site → « Ton 1er mois offert », puis l'appli */
       const sansSite = !!(window.__po && !window.__po.brouillon() && window.__po.lis().voir);
       const prog = `<div class="po-prog">${[1, 2, 3, 4, 5].map(() => '<i class="on"></i>').join("")}</div>`;
-      E.innerHTML = `<div class="po po-abo abt">${prog}<h2 style="margin-top:22px">${sansSite ? "Découvre<br><em>ton appli.</em>" : "Mets ton site<br><em>en ligne</em>"}</h2>
+      const T = !/[?&]avant/.test(location.search);   /* version de la table (27/11) : même titre nacré et même bouton que les autres écrans */
+      E.innerHTML = `<div class="po po-abo abt${T ? " po-aboT" : ""}">${T ? "" : prog}<h2${T ? ' class="po-n"' : ""} style="margin-top:22px">${sansSite ? "Découvre<br><em>ton appli.</em>" : "Mets ton site<br><em>en ligne</em>"}</h2>
         <div class="po-prix"><b>${offre ? "1er mois offert" : esc(prix) + " par mois"}</b><span>${offre ? "puis " + esc(prix) + " par mois · " : ""}sans engagement</span></div>
-        <div class="po-inclus"><i>✦</i>Ton site, à ton nom<br><i>✦</i>L’agenda et tes réservations en ligne<br><i>✦</i>Les rappels SMS, tes fiches clientes, ta caisse</div>
-        <div class="po-bas">${np ? `<button class="po-btn" data-a="abo-acheter">${offre ? "Essayer 1 mois gratuit" : "M’abonner · " + esc(prix) + " par mois"}</button>
+        ${!/[?&]avant/.test(location.search) && offre ? `<div class="po-frise"><div><b>Aujourd’hui</b>Tout est ouvert : ton site, ton agenda, tes clientes.</div><div><b>Dans 28 jours</b>On te prévient par une notification.</div><div><b>Dans 30 jours</b>${esc(prix)} par mois, sauf si tu arrêtes avant. Sans engagement.</div></div>`
+          : `<div class="po-inclus"><i>✦</i>Ton site, à ton nom<br><i>✦</i>L’agenda et tes réservations en ligne<br><i>✦</i>Les rappels SMS, tes fiches clientes, ta caisse</div>`}
+        <div class="po-bas">${np ? `<button class="po-btn${T ? " nacre" : ""}" data-a="abo-acheter">${offre ? "Essayer 1 mois gratuit" : "M’abonner · " + esc(prix) + " par mois"}</button>
           <div class="po-legal">${offre ? `Gratuit pendant 1 mois, puis ${esc(prix)} par mois. ` : ""}L’abonnement se renouvelle tout seul chaque mois, sauf si tu l’arrêtes au moins 24 h avant la fin de la période en cours, dans Réglages › ton nom › Abonnements. Le paiement est prélevé sur ton compte Apple.<br><a data-a="abo-cgu">Conditions d’utilisation</a> · <a data-a="lien2">Confidentialité</a></div>
           <button class="po-lien" data-a="abo-restaurer">Restaurer mes achats</button>`
           : `<div class="po-legal" style="font-size:13px;color:#4F4643">L’abonnement se prend dans l’appli Loginail sur ton iPhone. Ouvre-la, connecte-toi avec <b>${esc(S.user.email)}</b> : ton site t’y attend.</div>
