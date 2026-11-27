@@ -19,8 +19,9 @@
   const SITE = LOC ? "../" : "https://loginail.fr/", SITEO = LOC ? location.origin : "https://loginail.fr";
   const IMG = "loginail-app2/bienvenue/";
   const CLE = "loginail-po";
-  /* « Continuer avec Apple » : TOUJOURS affiché (Marie, 27/11 : « tu ne caches pas, tu mets »). Branché sur la vraie connexion Apple de Supabase ;
-     tant qu'elle n'est pas réglée (chez Apple + dans Supabase, rappel dans docs/RAPPELS.md), le bouton propose gentiment l'e-mail juste en dessous. */
+  /* « Continuer avec Apple » : TOUJOURS affiché (Marie, 27/11 : « tu ne caches pas, tu mets »). Dans l'appli iPhone : la vraie fenêtre Apple (Face ID),
+     outil @capacitor-community/apple-sign-in (dépôt loginail-iphone) + Supabase signInWithIdToken. Ailleurs (Safari) ou si ce n'est pas encore réglé :
+     « utilise ton adresse e-mail juste en dessous ». Réglages à faire : Apple Developer (Sign In with Apple sur fr.loginail.app) + Supabase › Apple (docs/RAPPELS.md 🍎). */
   const ESSAI = /[?&]parcours/.test(location.search);
   const RM = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
   const lis = () => { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { return {}; } };
@@ -311,15 +312,25 @@
     if (ESSAI) { await dort(600); fin(); note({ e: "prenom" }); if (PO.mode === "deja") { S.user = null; return demarre({ user: { id: "demo", email: "demo@loginail.fr" } }); }
       S.user = { id: "demo", email: "demo@loginail.fr", user_metadata: {} }; S.bloque = true; return montre("prenom"); }
     try {
-      /* la connexion Apple est-elle ouverte dans Supabase ? (sinon elle tomberait sur une page d'erreur) */
-      const r = await fetch("https://scfhaombuptmrlkdhcsl.supabase.co/auth/v1/settings", { headers: { apikey: "sb_publishable_lYx1ZH0k3EFrUhZ3v0W8gw_yhGPOhbq" } }).then(x => x.json());
-      if (!(r && r.external && r.external.apple)) throw new Error("apple pas ouvert");
+      /* dans l'appli iPhone : la fenêtre Apple (Face ID), puis Supabase vérifie le jeton d'Apple (réglage : Supabase › Apple › Client IDs = fr.loginail.app) */
+      const SIA = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins && Capacitor.Plugins.SignInWithApple;
+      if (!SIA) throw new Error("pas dans l'appli iPhone");
+      const brut = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, "0")).join("");
+      const hache = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(brut)))].map(x => x.toString(16).padStart(2, "0")).join("");
+      let r; try { r = await SIA.authorize({ clientId: "fr.loginail.app", redirectURI: "https://app.loginail.fr/", scopes: "email name", nonce: hache }); }
+      catch (e) { fin(); if (/cancel|1001/i.test(String(e && (e.message || e.code || e)))) return; throw e; }   /* elle a fermé la fenêtre Apple : rien */
+      const rep = (r && r.response) || {};
+      if (rep.givenName && !lis().prenom) note({ prenom: Maj(rep.givenName) });   /* Apple donne son prénom la 1re fois : l'écran prénom est déjà rempli */
       note({ e: "prenom" });
-      const { error } = await sb.auth.signInWithOAuth({ provider: "apple", options: { redirectTo: /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "https://app.loginail.fr/" } });
-      if (error) throw error;   /* sinon : la page part chez Apple et revient connectée (demarre) */
+      const { data, error } = await sb.auth.signInWithIdToken({ provider: "apple", token: rep.identityToken, nonce: brut });
+      if (error || !data.session) throw error || new Error("pas de session");
+      fin(); demarre(data.session);   /* abonnée : son Accueil ; nouvelle : son prénom, puis son site */
     } catch (e) { console.error(e); fin(); note({ e: "compte" });
+      const ici = !(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
       const z = $(".po-inconnue", E) || ($(".po-ou", E).insertAdjacentHTML("beforebegin", '<div class="po-inconnue" role="status"></div>'), $(".po-inconnue", E));
-      z.innerHTML = "<b>La connexion avec Apple n’est pas encore ouverte.</b> Utilise ton adresse e-mail juste en dessous : c’est aussi rapide."; $("#po-m", E).focus(); }
+      z.innerHTML = ici ? "<b>« Continuer avec Apple » marche dans l’appli iPhone.</b> Ici, utilise ton adresse e-mail juste en dessous : c’est aussi rapide."
+        : "<b>La connexion avec Apple n’a pas marché.</b> Utilise ton adresse e-mail juste en dessous : c’est aussi rapide.";
+      $("#po-m", E).focus(); }
   }
   let enCours = false;
   async function valide() {
