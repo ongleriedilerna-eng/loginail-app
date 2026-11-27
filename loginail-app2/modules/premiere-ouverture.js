@@ -252,6 +252,7 @@
     else if (k === "compte") montre("compte", -1);
     else if (k === "apple") { /* pas encore réglé (APPLE = false) */ }
     else if (k === "envoi" || k === "renvoi") envoi(b, k === "renvoi");
+    else if (k === "deja-cree") { PO.mode = "cree"; note({ mode: "cree" }); envoi(b); }
     else if (k === "prenom-ok") prenomOk(b);
     else if (k === "lien") { PO.dansAppli = false; montre("lien"); }
     else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); montre("lien"); }
@@ -295,7 +296,11 @@
     const { error } = await sb.auth.signInWithOtp({ email: m, options: { shouldCreateUser: PO.mode === "cree", data: { appli: 1 },
       emailRedirectTo: /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "https://app.loginail.fr/" } });
     b.disabled = false; b.textContent = t0;
-    if (error) return dit(error.status === 429 ? "Attends une minute avant de redemander" : /signups? not allowed|not found|otp_disabled/i.test((error.code || "") + " " + (error.message || "")) ? "Aucun compte avec cette adresse : touche « Créer mon compte »" : "Oups, réessaie");
+    if (error) { const inconnue = /signups? not allowed|not found|otp_disabled/i.test((error.code || "") + " " + (error.message || ""));
+      /* « J'ai déjà un compte » avec une adresse inconnue : rien ne bloque, on lui propose de le créer (Marie, 27/11) */
+      if (inconnue && PO.mode === "deja") { const z = $(".po-inconnue", E) || (b.insertAdjacentHTML("afterend", '<div class="po-inconnue" role="alert"></div>'), $(".po-inconnue", E));
+        z.innerHTML = `<b>Tu n’as pas encore de compte avec cette adresse.</b> On le crée ?<button class="po-btn nacre" data-po="deja-cree">Oui, créer mon compte ✦</button>`; return; }
+      return dit(error.status === 429 ? "Attends une minute avant de redemander" : "Oups, réessaie"); }
     note({ mail: m }); if (re) dit("Code renvoyé ✓"); else montre("code");
   }
   let enCours = false;
@@ -488,6 +493,7 @@
 #E .po-6 input:focus{box-shadow:0 0 0 2px #D9A9C6}#E .po-6 input.plein{box-shadow:0 0 0 2px #E79BB8;background:#FFF8FA}
 #E .po-6.ok input{animation:poOkC .5s cubic-bezier(.3,1.6,.5,1) both}#E .po-6.ok input:nth-child(2){animation-delay:.04s}#E .po-6.ok input:nth-child(3){animation-delay:.08s}#E .po-6.ok input:nth-child(4){animation-delay:.12s}#E .po-6.ok input:nth-child(5){animation-delay:.16s}#E .po-6.ok input:nth-child(6){animation-delay:.2s}
 @keyframes poOkC{40%{transform:translateY(-6px) scale(1.06)}}
+#E .po-inconnue{margin-top:14px;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:0 0 0 1.5px #F0D9E2;font-size:14px;line-height:1.45;color:#4F4643;animation:poEntre .35s cubic-bezier(.2,.8,.2,1) both}#E .po-inconnue b{font-weight:500;color:#2B1D20}#E .po-inconnue .po-btn{margin-top:12px;height:50px}
 #E .po-spam{margin-top:16px!important;font-size:12.5px!important;color:#8A817A!important;text-align:center}
 #E .po-spam button{border:0;background:none;padding:0;font:inherit;color:#6B625C;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* « Enchantée, Marie ✦ » : sur une seule ligne (Marie, 27/11) */
@@ -502,8 +508,8 @@
 #E .po-dansvue{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 #E .po-range{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(251,246,243,.94);font:400 17px Jost,sans-serif;color:#1E1C1B}
 #E .po-range i{width:34px;height:34px;border-radius:50%;border:3px solid #F3C9D4;border-top-color:#B5475E;animation:poTourne .8s linear infinite}
-@media (max-height:620px){#E .po-photo.grand{height:40%}#E .po .po-n{font-size:31px}#E .po-6 input{height:54px}}
-@media (max-height:700px){#E .po-titre{margin-top:10px}#E .po-bienv h2{font-size:33px}#E .po h2{font-size:28px}#E .po-scene{margin-top:8px}#E .po>.po-prog,#E .po-haut{margin-bottom:16px}}
+@media (max-height:620px){#E .po-b .po-photo.grand{height:34%}#E .po-choix .po-f{padding-top:20px}#E .po .po-n{font-size:31px}#E .po-6 input{height:54px}}
+@media (max-height:700px){#E .po-photo.grand{height:44%}#E .po-titre{margin-top:10px}#E .po-bienv h2{font-size:33px}#E .po h2{font-size:28px}#E .po-scene{margin-top:8px}#E .po>.po-prog,#E .po-haut{margin-bottom:16px}}
 @media (max-width:360px){#E .po-bienv h2{font-size:31px}#E .po-sous{font-size:11px!important}#E .po-sous i{margin:0 3px}#E .po-grille button{font-size:12px}}
 @media (prefers-reduced-motion:reduce){#E .po.entre,#E .po.entreG,#E .po-sous span,#E .po-sous i,#E .po-flt,#E .po-btn.nacre,#E .po-btn.nacre::after,#E .po-bienv h2{animation:none!important}#E .po-sous span,#E .po-sous i{opacity:1;transform:none}}`;
   document.head.appendChild(st);
