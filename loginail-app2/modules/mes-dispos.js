@@ -181,7 +181,9 @@
     const li = z(".md-liste"), y = li.scrollTop;
     li.innerHTML = grille(); li.scrollTop = y;
     const ok = D.etat === "ok", n = ok ? D.sel.size : 0, T = ok ? semaine().length : 0;
-    z(".md-choisi").textContent = n ? choisies().map(x => `${JR[(x.d.getDay() + 6) % 7]} ${x.d.getDate()} à ${hh(x.t)}`).join("  ·  ") : !ok ? "" : T ? "Touche une heure pour choisir, ou envoie tout" : "Plus rien de libre cette semaine";
+    /* 27/11 soir : les heures choisies peuvent venir de plusieurs semaines ; au-delà de 3, on compte (la ligne ne mange pas la grille) */
+    const nbSem = n ? new Set(choisies().map(x => +lundiDe(x.d))).size : 0;
+    z(".md-choisi").textContent = n > 3 ? `${n} heures choisies${nbSem > 1 ? ", sur " + nbSem + " semaines" : ""}` : n ? choisies().map(x => `${JR[(x.d.getDay() + 6) % 7]} ${x.d.getDate()}${nbSem > 1 ? " " + ab(x.d) : ""} à ${hh(x.t)}`).join("  ·  ") : !ok ? "" : T ? "Touche une heure pour choisir, ou envoie tout" : "Plus rien de libre cette semaine";
     const e = z("[data-md=envoie]");
     e.innerHTML = IC.env + (n ? `Envoyer ${n > 1 ? n + " heures" : "cette heure"}` : "Envoyer toute la semaine");
     e.disabled = !n && !T;
@@ -220,7 +222,9 @@
   function versSemaine(sens) {
     const n = Math.max(0, Math.min(derniere(), D.wk + sens)), sg = z(".md-sg");
     if (n === D.wk) { if (sg) { sg.style.transition = "transform .25s cubic-bezier(.2,.8,.2,1)"; sg.style.transform = ""; } return; }
-    D.wk = n; D.sel.clear(); z(".md-liste").scrollTop = 0; dessine();
+    /* 27/11 soir (Marie : « quand je change de semaine, ça m'enlève ceux de la semaine d'avant ») : les heures touchées restent,
+       d'une semaine à l'autre ; « Envoyer N heures » les envoie toutes, dans l'ordre des jours */
+    D.wk = n; z(".md-liste").scrollTop = 0; dessine();
     const s2 = z(".md-sg"); if (!s2 || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
     s2.style.transition = "none"; s2.style.transform = `translateX(${sens * 40}%)`; s2.style.opacity = "0"; s2.getBoundingClientRect();
     s2.style.transition = "transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s"; s2.style.transform = ""; s2.style.opacity = "";
