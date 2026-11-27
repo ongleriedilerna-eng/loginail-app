@@ -4,7 +4,7 @@
    Maquettes qui font foi : site-perso-d127/idees/creer-dans-appli-2611/compte.html?v=b + compte-choix.html (B · Photo en haut, validée : « on va prendre la B »),
    premiere-ouverture.html (la grille des liens, le BAM), colonne.js (Personnaliser en colonne).
    Sur téléphone (appli iPhone, ou Safari sur téléphone), quand personne n'est connecté :
-   0 · le choix : grande photo de pose + 3 charms, « L'appli des prothésistes / titre à choisir (TITRES) », « Créer mon compte ✦ » / « J'ai déjà un compte ».
+   0 · le choix : grande photo de pose + 3 charms, « L'appli des prothésistes / « Ton site, ton agenda, tes clientes. » », « Créer mon compte ✦ » / « J'ai déjà un compte ».
    1 · son e-mail (« Crée ton compte pro » ou « Contente de te revoir ») → 2 · le code en 6 cases (la suite arrive toute seule).
        « J'ai déjà un compte » : directement son Accueil. « Continuer avec Apple » : toujours affiché (voir apple() plus bas).
    3 · son prénom (écran à part) → 4 · « Enchantée, Marie ✦ » SUR UNE LIGNE (Marie : « Enchantée Marie sur une seule ligne ») + paillettes → « Créer mon site ✦ »
@@ -62,10 +62,8 @@
           <img class="po-av" src="${IMG}avant.webp" alt=""><div class="po-reflet"></div><div class="po-flash"></div></div></div>
       </div></div>`;
 
-  /* 27/11 (Marie : « Ton salon dans ta poche […] ça fait cliché ») : 2 titres à choisir — ?titre=b pour voir le 2e */
-  const TITRES = { a: `<h2 class="po-n">Par une prothésiste,<br><em>pour toi.</em></h2><p>Ton site, ton agenda, tes clientes et tes rappels SMS. 1er mois offert.</p>`,
-    b: `<h2 class="po-n">Ton site, ton agenda,<br><em>tes clientes.</em></h2><p>Et tes rappels SMS, au même endroit. 1er mois offert.</p>` };
-  const TITRE = () => TITRES[(new URLSearchParams(location.search).get("titre") || "a")] || TITRES.a;
+  /* 27/11 (Marie : « Ton salon dans ta poche […] ça fait cliché », puis « B · Site, agenda ») : le titre de l'écran 1 */
+  const TITRE = () => `<h2 class="po-n">Ton site, ton agenda,<br><em>tes clientes.</em></h2><p>Et tes rappels SMS, au même endroit. 1er mois offert.</p>`;
 
   /* ---------- les écrans ---------- */
   const H = {
