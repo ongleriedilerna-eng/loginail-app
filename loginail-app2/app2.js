@@ -718,8 +718,9 @@ const ecranInactif = () => window.__abo.ecran();
 /* 21/11 : filet de sécurité. Si la page d'après l'e-mail (loginail-creer/fin.html) n'a pas rangé son brouillon
    (bug du vrai compte de Marie : le lien l'avait renvoyée sur l'accueil de l'appli), l'appli le range à la connexion.
    Même logique que range() de fin.html ; seulement s'il n'y a pas encore de site. */
-async function rangeBrouillonOublie(user) {
-  const b = user.user_metadata?.brouillon; if (!b || typeof b !== "object" || window.SB_DEMO) return;
+/* 27/11 (D128) : aussi pour « Créer mon site » DANS l'appli (modules/creer-site.js) : le site arrive de Personnaliser (b0), pas de l'e-mail */
+async function rangeBrouillonOublie(user, b0) {
+  const b = b0 || user.user_metadata?.brouillon; if (!b || typeof b !== "object" || (window.SB_DEMO && !b0)) return;
   const { data: deja, error: e0 } = await sb.from("sites").select("slug").maybeSingle(); if (e0 || deja) return;
   const pf = await sb.from("profils").select("nom_salon").eq("id", user.id).maybeSingle();
   if (!pf.data?.nom_salon) { const { error } = await sb.from("profils").update({
@@ -737,7 +738,7 @@ async function rangeBrouillonOublie(user) {
   for (let n = 1; n <= 30; n++) { const slug = (n === 1 ? base : base + "-" + n).padEnd(3, "0");
     const { error } = await sb.from("sites").insert({ pro_id: user.id, slug, donnees: d, en_ligne: true }); if (!error) break;
     if (!/duplicate|unique/i.test(error.message)) throw error; }
-  await sb.auth.updateUser({ data: { brouillon: null } });
+  if (!b0) await sb.auth.updateUser({ data: { brouillon: null } });
 }
 async function demarre(session) {
   if (!session) { S.user = null; ecranConnexion(); return; }
