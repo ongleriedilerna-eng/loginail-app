@@ -722,7 +722,9 @@ const ecranInactif = () => window.__abo.ecran();
    Même logique que range() de fin.html ; seulement s'il n'y a pas encore de site. */
 /* 27/11 (D128) : aussi pour « Créer mon site » DANS l'appli (modules/creer-site.js) : le site arrive de Personnaliser (b0), pas de l'e-mail */
 async function rangeBrouillonOublie(user, b0) {
-  const b = b0 || user.user_metadata?.brouillon; if (!b || typeof b !== "object" || (window.SB_DEMO && !b0)) return;
+  /* 27/11 (D128, « le lien avant le compte ») : son site fait à la 1re ouverture est dans le téléphone, en entier : c'est lui qu'on range (celui du compte est allégé) */
+  const bPo = !b0 && window.__po ? window.__po.brouillon() : null;
+  const b = b0 || bPo || user.user_metadata?.brouillon; if (!b || typeof b !== "object" || (window.SB_DEMO && !b0 && !bPo)) return;
   const { data: deja, error: e0 } = await sb.from("sites").select("slug").maybeSingle(); if (e0 || deja) return;
   const pf = await sb.from("profils").select("nom_salon").eq("id", user.id).maybeSingle();
   if (!pf.data?.nom_salon) { const { error } = await sb.from("profils").update({
@@ -740,7 +742,7 @@ async function rangeBrouillonOublie(user, b0) {
   for (let n = 1; n <= 30; n++) { const slug = (n === 1 ? base : base + "-" + n).padEnd(3, "0");
     const { error } = await sb.from("sites").insert({ pro_id: user.id, slug, donnees: d, en_ligne: true }); if (!error) break;
     if (!/duplicate|unique/i.test(error.message)) throw error; }
-  if (!b0) await sb.auth.updateUser({ data: { brouillon: null } });
+  if (!b0 && !window.SB_DEMO) await sb.auth.updateUser({ data: { brouillon: null } });
 }
 async function demarre(session) {
   if (!session) { S.user = null; ecranConnexion(); return; }
@@ -778,7 +780,7 @@ setInterval(async () => { if (!S.user || document.hidden || E.classList.contains
   document.addEventListener("click", e => { const l = e.target.closest("[data-pont]"); if (!l) return; e.stopPropagation(); ferme();
     const o = document.createElement("div"); o.className = "pont"; o.innerHTML = `<iframe title="Mon site" src="${SITE}appli-pont.html?p=${l.dataset.pont}&t=${Date.now()}"></iframe><button class="pont-x" aria-label="Fermer">×</button>`;
     (document.getElementById("E") || document.body).appendChild(o); o.querySelector(".pont-x").onclick = ferme; }, true);
-  addEventListener("message", m => { if (m.origin !== SITEO || !m.data || typeof m.data !== "object") return;
+  addEventListener("message", m => { if (m.origin !== SITEO || !m.data || typeof m.data !== "object" || document.querySelector(".po-pont")) return;   /* 27/11 (D128) : la 1re ouverture a sa propre création (modules/premiere-ouverture.js) */
     if (m.data.loginail === "pret") { const f = document.querySelector(".pont iframe"); if (f && f.contentWindow === m.source) f.contentWindow.postMessage({ loginail: "brouillon", br: brouillon() || {} }, SITEO); }
     if (m.data.loginail === "enregistre" && m.data.br) { const b = Object.assign(brouillon() || {}, m.data.br); localStorage.setItem("loginail-brouillon", JSON.stringify(b)); ferme(); try { rendu(); } catch (x) {} dit("Mon site est à jour ✓"); } });
 }

@@ -62,12 +62,28 @@
     return A.produit;
   }
 
-  function ecran() {
-    S.bloque = true;
-    const np = NP(), l = A.ligne || {}, deja = !!(l.apple_original_id || ["arrete", "impaye"].includes(l.statut));
+  function ecran(opt) {
+    S.bloque = true; opt = opt || {};
+    const np = NP() || (opt.simule ? {} : null), l = A.ligne || {}, deja = !!(l.apple_original_id || ["arrete", "impaye"].includes(l.statut));
     const prix = (A.produit && A.produit.priceString) || PRIX, offre = !deja && !(A.produit && A.produit.introductoryPrice === null);
     const feuille = '<div class="voile" data-a="fermer"></div><div class="feuille"><div class="poig"></div><div class="fc"></div></div><div class="toast"></div>';
     const bas = `<button class="lien-t" data-a="export">Télécharger mes données</button><button class="lien-t" data-a="suppr">Supprimer mon compte</button><button class="lien-t" data-a="deco">Se déconnecter</button>`;
+    /* 27/11 · D128 (Marie : « ok top ») : la 1re fois, c'est la dernière étape de la création de son site : « Mets ton site en ligne »
+       (maquette premiere-ouverture.html, étape 6). « Plus tard » = son site reste un brouillon, l'appli reste fermée (modules/premiere-ouverture.js). */
+    if (!deja && l.statut !== "impaye") {
+      const prog = `<div class="po-prog">${[1, 2, 3, 4, 5].map(() => '<i class="on"></i>').join("")}</div>`;
+      E.innerHTML = `<div class="po po-abo abt">${prog}<h2 style="margin-top:22px">Mets ton site<br><em>en ligne</em></h2>
+        <div class="po-prix"><b>${offre ? "1er mois offert" : esc(prix) + " par mois"}</b><span>${offre ? "puis " + esc(prix) + " par mois · " : ""}sans engagement</span></div>
+        <div class="po-inclus"><i>✦</i>Ton site, à ton nom<br><i>✦</i>L’agenda et tes réservations en ligne<br><i>✦</i>Les rappels SMS, tes fiches clientes, ta caisse</div>
+        <div class="po-bas">${np ? `<button class="po-btn" data-a="abo-acheter">${offre ? "Essayer 1 mois gratuit" : "M’abonner · " + esc(prix) + " par mois"}</button>
+          <div class="po-legal">${offre ? `Gratuit pendant 1 mois, puis ${esc(prix)} par mois. ` : ""}L’abonnement se renouvelle tout seul chaque mois, sauf si tu l’arrêtes au moins 24 h avant la fin de la période en cours, dans Réglages › ton nom › Abonnements. Le paiement est prélevé sur ton compte Apple.<br><a data-a="abo-cgu">Conditions d’utilisation</a> · <a data-a="lien2">Confidentialité</a></div>
+          <button class="po-lien" data-a="abo-restaurer">Restaurer mes achats</button>`
+          : `<div class="po-legal" style="font-size:13px;color:#4F4643">L’abonnement se prend dans l’appli Loginail sur ton iPhone. Ouvre-la, connecte-toi avec <b>${esc(S.user.email)}</b> : ton site t’y attend.</div>
+          <button class="po-btn" data-a="reessayer" style="margin-top:14px">C’est fait, réessayer</button>`}
+          <button class="po-lien" data-po="plustard">Plus tard (ton site reste un brouillon)</button></div></div>${feuille}`;
+      if (np && !opt.simule && !A.produit) chargeProduit().then(p => { if (p && E.querySelector(".po-abo")) ecran(); });
+      return;
+    }
     if (!np) {   /* navigateur : on ne vend rien ici */
       E.innerHTML = `<div class="vue on"><div class="cx abt"><div class="marque">LOGINAIL</div>
         <h1>${deja ? "Ton abonnement est arrêté." : "Ton compte n’est pas encore actif."}</h1>
