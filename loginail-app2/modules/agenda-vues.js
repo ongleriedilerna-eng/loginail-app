@@ -61,12 +61,17 @@
 #E .av-g.defile>.av-tj,#E .av-g.defile>em{position:sticky;top:0;z-index:3;background:#fff}
 #E .av-tj b{display:block;font-weight:500;font-size:14px}
 #E .av-tj.auj b{color:var(--v-acc,#B5475E)}
+/* 28/11 (D150, Marie : « je vois mal qu'on est à aujourd'hui ») : en Semaine, la case du jour en rose plein + « auj. », sa colonne teintée */
+#E .av-g .av-tj.auj,#E .av-g.defile>.av-tj.auj{margin:2px;height:40px;padding:2px 0;border-radius:11px;background:var(--v-acc,#B5475E);color:#fff;font-weight:600;box-shadow:0 3px 10px rgba(181,71,94,.28)}
+#E .av-g .av-tj.auj b,#E .av-g .av-tj.auj .fer-n{color:#fff}
+#E .av-col.auj{background:rgba(181,71,94,.075)}
 #E .av-col,#E .av-hh{position:relative;min-width:0}
 #E .av-col{border-left:1px solid rgba(30,28,27,.07);cursor:pointer}
 #E .av-col.ferme{background:#F4F1EE}
 #E .av-hh i{position:absolute;right:3px;font:400 10px Jost,sans-serif;color:#7A716B;transform:translateY(-50%)}
 #E .av-col u{position:absolute;left:0;right:0;height:1px;background:rgba(30,28,27,.05);pointer-events:none}
 #E .av-col s{position:absolute;left:0;right:0;height:2px;background:var(--v-acc,#B5475E);pointer-events:none;z-index:2}
+#E .av-col s:before{content:"";position:absolute;left:-1px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--v-acc,#B5475E)}
 #E .av-b{position:absolute;box-sizing:border-box;min-height:12px;margin:0;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:1px 1px 0 2px;border:0;border-radius:6px;background:var(--v-h1,#EFCFD3);color:inherit;font:400 9px/10px Jost,sans-serif;text-align:left;cursor:pointer}
 #E .av-b>span{display:block;flex:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:-.01em}
 #E .av-b>.av-h{text-overflow:clip}
@@ -80,8 +85,9 @@
 #E .av-m{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);padding:8px}
 #E .av-m>small{display:grid;place-items:center;font-size:11px;color:#7A716B}
 #E .av-m button{min-width:0;padding:0;border:0;border-radius:12px;background:none;color:inherit;font:inherit;font-size:15px;line-height:1.1;cursor:pointer}
-#E .av-m button.auj{color:var(--v-acc,#B5475E);font-weight:500}
+#E .av-m button.auj{background:var(--v-acc,#B5475E);color:#fff;font-weight:600;box-shadow:0 3px 10px rgba(181,71,94,.28)}   /* D150 : le jour en rose plein */
 #E .av-m button i{display:block;height:13px;font-style:normal;font-size:10.5px;white-space:nowrap;color:var(--v-acc,#B5475E)}
+#E .av-m button.auj.auj i{color:#fff}
 #E .av-jours{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
 #E .av-jours button{min-height:60px;border:0;border-radius:16px;background:#fff;color:inherit;font:inherit;font-size:12.5px;cursor:pointer}
 #E .av-jours b{display:block;font-size:19px;font-weight:500}
@@ -136,7 +142,7 @@
     const pc = m => ((Math.max(A, Math.min(B, m)) - A) / (B - A) * 100).toFixed(3) + "%", H = [], now = new Date(), mn0 = min(now);
     for (let m = A + 60; m < B; m += 60) H.push(m);
     const traits = H.map(m => `<u data-m="${m}" style="top:${pc(m)}"></u>`).join("");
-    return `<div class="av-z av-g${entre}" data-av-z data-debut="${A}" data-fin="${B}"><em></em>${J.map((j, i) => `<button class="av-tj${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}" aria-label="${JOURS[i]} ${j.getDate()} : ouvrir la journée">${COURT[i].toLowerCase()}.<b>${j.getDate()}</b></button>`).join("")}<div class="av-hh">${H.map(m => `<i data-m="${m}" style="top:${pc(m)}">${m / 60}</i>`).join("")}</div>${J.map((j, i) => `<div class="av-col${HOR[i] === null ? " ferme" : ""}" data-av-j="${iso(j)}">${traits}${memeJour(j, now) && mn0 > A && mn0 < B ? `<s data-m="${mn0}" style="top:${pc(mn0)}"></s>` : ""}${R7[i].map(x => {
+    return `<div class="av-z av-g${entre}" data-av-z data-debut="${A}" data-fin="${B}"><em></em>${J.map((j, i) => `<button class="av-tj${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}" aria-label="${memeJour(j, now) ? "Aujourd’hui, " : ""}${JOURS[i]} ${j.getDate()} : ouvrir la journée">${memeJour(j, now) ? "auj" : COURT[i].toLowerCase()}.<b>${j.getDate()}</b></button>`).join("")}<div class="av-hh">${H.map(m => `<i data-m="${m}" style="top:${pc(m)}">${m / 60}</i>`).join("")}</div>${J.map((j, i) => `<div class="av-col${HOR[i] === null ? " ferme" : ""}${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}">${traits}${memeJour(j, now) && mn0 > A && mn0 < B ? `<s data-m="${mn0}" style="top:${pc(mn0)}"></s>` : ""}${R7[i].map(x => {
       const nom = String(qui(x.r)), quoi = x.r.cliente_id ? titreRdv(x.r) : "", deb = new Date(x.r.debut), cl = (x.r.cliente_id ? "" : " bloc") + (x.r.statut === "fini" ? " fini" : x.r.statut === "absente" ? " abs" : "") + (x.n > 1 ? " etroit" : "");
       return `<button class="av-b${cl}" data-rdv="${esc(x.r.id)}" data-de="${Math.max(A, x.a)}" data-a-min="${Math.min(B, x.b)}"${x.entier ? " data-entier" : ""} aria-label="${esc(`${nom}, ${hm(deb)} – ${hm(new Date(x.r.fin))}${quoi ? ", " + quoi : ""}`)}" style="top:${pc(x.a)};height:calc(${((Math.min(B, x.b) - Math.max(A, x.a)) / (B - A) * 100).toFixed(3)}% - 1px);left:calc(${(x.col / x.n * 100).toFixed(2)}% + 1px);width:calc(${(100 / x.n).toFixed(2)}% - 2px)">${x.entier ? "" : `<span class="av-h">${hm(deb)}</span>`}<span class="av-n${x.r.cliente_id ? "" : " av-p"}">${esc(nom)}</span>${quoi ? `<span class="av-p">${esc(pose(quoi))}</span>` : ""}</button>`; }).join("")}</div>`).join("")}</div>`;
   }
