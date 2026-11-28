@@ -598,7 +598,7 @@
 #E .dsp-vig>i{position:absolute;inset:8px 5px;border-radius:4px;background:rgba(255,255,255,.85);z-index:2}
 @keyframes dspSouffle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(3deg) translateY(-2px)}}
 #E .feuille.dsp-f{max-height:calc(100% - 40px)}
-#E .dsp h3{font:400 30px/1.1 'Italiana','Cormorant Garamond',Georgia,serif;margin:4px 0 0;text-align:center}
+#E .dsp h3{font:650 30px/1.1 'Literata Italique',Georgia,serif;letter-spacing:-.01em;margin:4px 0 0;text-align:center}   /* 28/11 (D148) */
 #E .dsp-resa{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px;font-size:13px;color:var(--gris)}
 #E .dsp-bascule.dsp-petit{margin:0;flex:none;width:200px}#E .dsp-bascule.dsp-petit button{height:32px;font-size:13px}
 #E .dsp-bascule{display:flex;background:color-mix(in srgb,var(--v-rose,#F5E6E4) 70%,#E9E2DC);border-radius:99px;padding:3px;margin:12px 0 14px}

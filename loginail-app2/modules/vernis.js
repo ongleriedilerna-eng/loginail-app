@@ -373,7 +373,7 @@
 /* les titres : écrits normalement, Cormorant pour le grand titre */
 #E .tete{align-items:flex-end;margin-bottom:0;gap:10px}
 #E .tete small{font-size:13px;letter-spacing:0;text-transform:none;color:var(--gris)}
-#E .tete h1{font:400 38px/1.05 'Italiana','Cormorant Garamond',Georgia,serif;margin:2px 0 0;letter-spacing:.01em;color:var(--v-encre)}   /* 16/11 (Marie) : Italiana pour tous les titres */
+#E .tete h1{font:650 38px/1.05 'Literata Italique',Georgia,serif;margin:2px 0 0;letter-spacing:-.01em;color:var(--v-encre)}   /* 28/11 (D148, Marie) : Literata italique (88 % de taille via polices.css) à la place d'Italiana */
 #E .tete h1 em{font-style:normal;color:var(--v-acc)}
 #E .v-btns{display:flex;gap:8px;flex:none}#E .v-cloche{position:relative}#E .v-cloche svg{transform-origin:50% 12%}
 #E .v-badge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--v-acc);color:#fff;font:500 11px/19px Jost,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
@@ -393,7 +393,7 @@
 @media (prefers-reduced-motion:reduce){#E .v-bv,#E .v-bv-it{animation:none}}
 #E .v-cl-liste .v-h{line-height:1.3;font-size:12.5px;white-space:nowrap;width:auto;min-width:54px}
 #E .v-cl-liste .v-annul .v-h{text-decoration:line-through;opacity:.55}#E .v-cl-liste .v-annule{font-size:12.5px;color:#A04A4A}
-#E .v-haut-acc .tete{container-type:inline-size}#E .v-haut-acc .tete h1{white-space:nowrap;font-size:min(38px,calc((100cqw - 112px) / (var(--n, 21) * .48)))}
+#E .v-haut-acc .tete{container-type:inline-size}#E .v-haut-acc .tete h1{white-space:nowrap;font-size:min(38px,calc((100cqw - 112px) / (var(--n, 21) * .56)))}   /* 28/11 (D148) : Literata italique est plus large qu'Italiana (.48 -> .56 par lettre) : le titre ne pousse plus la cloche */
 #E :is(.k,.lab,.lab2,.fi-k,.form label,.noire small,.fi-noire small,.fi-t3 small,.su-t3 small,.su-b2 small,.k-tot span,.rv-note b,.su-auj2 small,.fi-fid .ht small,.abo small,.deco,.btn,.semaine button small,.tete small){text-transform:none!important;letter-spacing:0!important}
 #E .k{font-size:13px;font-weight:400;color:var(--gris);margin:26px 0 10px}
 #E .k a{font-size:13px;color:var(--v-fonce);text-decoration:none}
