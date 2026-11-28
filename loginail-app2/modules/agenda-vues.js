@@ -10,12 +10,12 @@
   /* 27/11 (Marie choisit A) : en Semaine, le mois en grand entre les flèches, les dates dessous */
   { const s2 = document.createElement("style");
     s2.textContent = `#E .nav-sem.av-ng span{text-align:center;line-height:1.1}
-#E .nav-sem.av-ng b{display:block;font:400 30px/1.05 Italiana,'Cormorant Garamond',Georgia,serif;color:var(--v-acc,#B5475E);letter-spacing:.01em}
-#E .nav-sem.av-ng small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--v-fonce,#1E1C1B)}
+#E .nav-sem.av-ng b{display:block;font:500 19px/1.15 Jost,sans-serif;color:var(--v-acc,#B5475E);letter-spacing:.16em;text-transform:uppercase}   /* 28/11 (D148, complément) : le mois s'écrit comme le choix des mois */
+#E .nav-sem.av-ng small{display:block;margin-top:4px;font-size:13px;font-weight:500;color:var(--v-fonce,#1E1C1B)}
 #E .vue[data-p="ag"] .nav-sem>span{cursor:pointer;-webkit-user-select:none;user-select:none;transition:opacity .12s}
 #E .vue[data-p="ag"] .nav-sem>span:active{opacity:.55}
 #E .vue[data-p="ag"] .nav-sem.av-ng>span>b::after,#E .vue[data-p="ag"] .nav-sem:not(.av-ng)>span::after{content:"";display:inline-block;width:11px;height:11px;margin-left:5px;vertical-align:middle;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
-#E .vue[data-p="ag"] .nav-sem.av-ng>span>b::after{width:12px;height:12px;margin-left:6px;vertical-align:.12em}
+#E .vue[data-p="ag"] .nav-sem.av-ng>span>b::after{width:11px;height:11px;margin-left:4px;vertical-align:.1em}
 #E .av-voile{position:absolute;inset:0;z-index:78;background:rgba(246,238,236,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:av-voile .2s ease-out both}
 #E .av-verre{position:absolute;z-index:79;box-sizing:border-box;padding:14px 12px 12px;border-radius:28px;background:#FFFDFC;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.95);box-shadow:0 30px 60px -28px rgba(80,30,40,.45);transform-origin:50% 0;animation:av-verre .22s cubic-bezier(.2,.9,.25,1) both}
 #E .av-verre-an{display:flex;align-items:center;justify-content:space-between;margin:0 2px 6px}
