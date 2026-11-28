@@ -52,7 +52,16 @@
   const bas = () => '<div class="voile" data-a="fermer"></div><div class="feuille"><div class="poig"></div><div class="fc"></div></div><div class="toast"></div>';
   const legal = '<p class="po-legal">En continuant, tu acceptes nos <a data-a="lien3">conditions</a> et notre <a data-a="lien2">politique de confidentialité</a>.</p>';
   const POMME = '<svg viewBox="0 0 17 20" fill="#fff" aria-hidden="true"><path d="M14.1 10.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C4.2 5.1 2.6 6.1 1.7 7.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM11.6 3.4c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>';
-  const photo = grand => `<div class="po-photo${grand ? " grand" : ""}">${grand ? `<span class="po-logo blanc"><i></i>LOGINAIL</span>
+  /* 28/11 (Marie : « enlève le petit logo, mets LOGINAIL au milieu, centré, et « L'appli pensée pour les prothésistes ongulaires », et SMS, rappels, agenda… fais plusieurs versions ») : ?e1=a|b|c */
+  const E1 = (location.search.match(/[?&]e1=(a|b|c)/) || [])[1] || "";
+  const ICO = { site: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
+    agenda: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+    sms: '<svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 10h7"/></svg>' };
+  const PHRASE = `<h2 class="po-n">L’appli pensée pour<br><em>les prothésistes ongulaires.</em></h2>`;
+  const TETE1 = () => E1 === "a" ? `<div class="po-e1"><div class="po-marq"><i></i>LOGINAIL</div>${PHRASE}<div class="po-puces"><span>Ton site</span><span>Agenda</span><span>Clientes</span><span>Rappels SMS</span></div></div>`
+    : E1 === "b" ? `<div class="po-e1">${PHRASE}<p class="po-ligne">Ton site <i>✦</i> Ton agenda <i>✦</i> Tes rappels SMS</p></div>`
+    : `<div class="po-e1"><div class="po-marq"><i></i>LOGINAIL</div>${PHRASE}<div class="po-icos"><span>${ICO.site}Ton site</span><span>${ICO.agenda}Ton agenda</span><span>${ICO.sms}Rappels SMS</span></div></div>`;
+  const photo = grand => `<div class="po-photo${grand ? " grand" : ""}">${grand ? `${E1 === "b" ? '<span class="po-marq blanc"><i></i>LOGINAIL</span>' : E1 ? "" : '<span class="po-logo blanc"><i></i>LOGINAIL</span>'}
     <img src="${IMG}c-coquillenacre.webp" style="right:22px;top:calc(max(56px,env(safe-area-inset-top) + 14px));width:54px" alt=""><img src="${IMG}c-cerisespixel.webp" style="left:30px;bottom:86px;width:46px;animation-delay:-1.8s" alt=""><img src="${IMG}c-bouledisco.webp" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt="">` : ""}</div>`;
   /* la scène « ça vibre et BAM » (Mon site sans site) */
   const scene = () => `<div class="po-scene"><div class="po-aa">
@@ -80,7 +89,7 @@
   /* ---------- les écrans ---------- */
   const H = {
     choix: () => `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
-      <span class="po-k">L’appli des prothésistes</span>${TITRE()}
+      ${TABLE && E1 ? TETE1() : `<span class="po-k">L’appli des prothésistes</span>${TITRE()}`}
       <div class="po-bas">${TABLE ? `<div class="po-mapple"><img class="po-mcerise" src="${IMG}c-cerisedisco-grand.webp" alt=""><button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button></div><button class="po-btn po-mmail" data-po="cree">Continuer avec un e-mail</button>${legal}<p class="po-meme po-mdeja">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p>`
         : `<button class="po-btn nacre" data-po="cree">Créer mon compte ✦</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>${legal}`}</div></div></div>`,
     compte: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-compte">${photo()}<div class="po-f">
@@ -610,6 +619,18 @@
   88%{transform:translate(-1px,-6px) rotate(-4deg)}100%{opacity:1;transform:none}}
 @keyframes poCeriseB{0%,100%{rotate:0deg}50%{rotate:-6deg}}
 @media (max-height:620px){#E .po-mcerise{width:42px}#E .po-choix .po-mapple .po-btn,#E .po-choix .po-mmail{height:48px}#E .po-btn.po-mmail{margin-top:8px}}
-@media (prefers-reduced-motion:reduce){#E .po-mcerise{animation:none;opacity:1}}`;
+@media (prefers-reduced-motion:reduce){#E .po-mcerise{animation:none;opacity:1}}
+/* ?e1 : LOGINAIL au milieu + « L'appli pensée pour les prothésistes ongulaires » + ce qu'il y a dedans */
+#E .po-e1{display:flex;flex-direction:column;align-items:center;text-align:center}
+#E .po-marq{display:flex;align-items:center;gap:10px;font:500 17px Jost,sans-serif;letter-spacing:.38em;padding-left:.38em;color:#1E1C1B}
+#E .po-marq i{width:34px;height:18px;border-radius:99px;background:#1E1C1B;position:relative;flex:none}#E .po-marq i::after{content:"";position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#FBF6F3}
+#E .po-photo .po-marq.blanc{position:absolute;z-index:2;left:0;right:0;bottom:54px;justify-content:center;color:#fff;font-size:19px;text-shadow:0 2px 12px rgba(0,0,0,.35)}#E .po-photo .po-marq.blanc i{background:#fff}#E .po-photo .po-marq.blanc i::after{background:#1E1C1B}
+#E .po-e1 .po-n{text-align:center;font-size:30px;margin-top:12px}#E .po-e1>.po-n:first-child{margin-top:2px}
+#E .po-puces{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}#E .po-puces span{background:#fff;border-radius:99px;padding:5px 12px;font-size:12.5px;color:#4F4643;box-shadow:0 0 0 1px #EADFD9}
+#E .po-e1 .po-ligne{margin-top:12px!important;font-size:13.5px!important;color:#5F5751!important;letter-spacing:.01em}#E .po-ligne i{font-style:normal;color:#C9A3B8;margin:0 5px}
+#E .po-icos{display:flex;justify-content:center;gap:22px;margin-top:14px}#E .po-icos span{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#4F4643}
+#E .po-icos svg{width:42px;height:42px;padding:10px;border-radius:50%;background:#F5E6E4;fill:none;stroke:#B5475E;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;box-sizing:border-box}
+@media (max-height:700px){#E .po-e1 .po-n{font-size:27px}#E .po-icos{margin-top:10px}#E .po-icos svg{width:36px;height:36px;padding:8px}}
+@media (max-height:620px){#E .po-e1 .po-n{font-size:24px;margin-top:8px}#E .po-puces,#E .po-icos{margin-top:8px}#E .po-icos span{font-size:11px}}`;
   document.head.appendChild(st);
 })();
