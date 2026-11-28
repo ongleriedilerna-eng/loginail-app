@@ -112,14 +112,17 @@
       <button class="po-btn nacre" data-po="lien">Créer mon site ✦</button>
       <button class="po-btn blanc" data-po="voir">Voir l’appli d’abord</button>`}</div>`; },
     lien: () => { const s = lis(); return `<div class="po po-lienE${TABLE ? " po-lienT" : ""}">${PO.dansAppli ? '<div class="po-tete"><button class="po-retour" data-po="retour-appli" aria-label="Retour">‹</button></div>' : ""}
-      ${TABLE ? `<span class="po-k">Ton site · 1 minute</span><h2 class="po-n">Colle ton <em>lien</em></h2><p>Google Maps, Planity, Booksy ou ton site. On récupère ton nom, tes photos, tes prestations et tes horaires.</p>`
+      ${TABLE ? `<span class="po-k">${PO.dansAppli ? "Ton site · 1 minute" : "Ton compte · dernière étape"}</span><h2 class="po-n">Colle ton <em>lien</em></h2><p>Google Maps, Planity, Booksy ou ton site. On récupère ton nom, tes photos, tes prestations et tes horaires.</p>`
         : `<h2>Colle ton lien</h2><p>Ta fiche Google Maps, ta page sur une plateforme (Planity, Booksy…) ou ton site. On récupère ton nom, tes photos, tes prestations et tes horaires.</p>`}
       <label class="po-champ"><span aria-hidden="true">🔗</span><input id="po-l" type="url" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Colle ton lien ici" value="${esc(s.lien || (ESSAI ? "https://maps.app.goo.gl/nailsbydrimf" : ""))}"></label>
       <button class="po-coller" data-po="coller">Coller depuis le presse-papier</button>
       <div class="po-err" role="alert">${esc(s.erreur || "")}</div>
       <div class="po-ou5">Où trouver ton lien ? Touche :</div>
       <div class="po-grille">${PLAT.map(([k, n]) => `<button data-aide="${k}">${n}</button>`).join("")}</div><div class="po-aide" aria-live="polite"></div>
-      <div class="po-bas"><button class="po-btn${TABLE ? " nacre" : ""}" data-po="prepare"${s.lien || ESSAI ? "" : " disabled"}>${TABLE ? "Créer mon site ✦" : "Continuer"}</button><button class="po-lien" data-po="zero">Je n’ai pas de lien : je commence de zéro</button>${TABLE && !PO.dansAppli ? '<button class="po-lien po-tard2" data-po="voir">Plus tard · voir l’appli d’abord</button>' : ""}</div></div>`; },
+      <div class="po-bas"><button class="po-btn${TABLE ? " nacre" : ""}" data-po="prepare"${s.lien || ESSAI ? "" : " disabled"}>${TABLE && !PO.dansAppli ? "Créer mon compte ✦" : TABLE ? "Créer mon site ✦" : "Continuer"}</button>${TABLE && !PO.dansAppli
+        /* 28/11 (Marie) : 3 vrais boutons, plus « 2 trucs moches » en liens soulignés */
+        ? '<div class="po-deux"><button class="po-btn blanc" data-po="zero">Je n’ai pas de lien</button><button class="po-btn blanc" data-po="voir">Plus tard</button></div>'
+        : '<button class="po-lien" data-po="zero">Je n’ai pas de lien : je commence de zéro</button>'}</div></div>`; },
     prepare: () => { const s = lis(), q = new URLSearchParams({ p: s.zero ? "zero" : "creer", po: "1", sat: String(sat()), t: Date.now() }); if (s.lien && !s.zero) q.set("lien", s.lien); if (ESSAI) q.set("demo", "1");   /* essai : pas de vraie lecture de lien (payante) */
       return `<div class="po po-prep"><div class="po-pont"><iframe title="On prépare ton site" src="${SITE}appli-pont.html?${q}"></iframe></div></div>`; },
     plustard: () => `<div class="po po-tard"><div class="po-logo"><i></i>LOGINAIL</div>
@@ -578,6 +581,7 @@
 #E .po-lienT .po-tete{margin-bottom:14px}#E .po-lienT{padding-top:max(64px,calc(env(safe-area-inset-top) + 28px))}#E .po-bas .po-tard2{margin-top:2px}#E .po-lienT .po-n{font-size:40px}
 @media (max-height:700px){#E .po-b .po-photo.grand{height:40%}#E .po-choix .po-meme{margin-top:8px!important}#E .po-choix .po-bas{padding-top:14px}}
 #E .po-aboT h2.po-n{font-size:40px}
+#E .po-deux{display:flex;gap:10px;width:100%;margin-top:10px}#E .po-f .po-deux .po-btn,#E .po-deux .po-btn{flex:1;min-width:0;height:48px;margin:0;font-size:14px;padding:0 6px;white-space:nowrap}
 #E .po-cnx{border:0;background:none;padding:4px 2px;font:500 13px Jost,sans-serif;color:#2B1D20;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#E .po-meme{margin:12px 0 0!important;text-align:center;font-size:12.5px!important;color:#8A817A!important}#E .po-fin .po-lien{margin-top:14px}#E .po-frise{margin-top:14px;padding:4px 0 0 2px}#E .po-frise div{position:relative;padding:0 0 12px 26px;font-size:13px;line-height:1.35;color:#4F4643}#E .po-frise div b{display:block;font-weight:500;color:#1E1C1B}#E .po-frise div::before{content:"";position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#E79BB8,#C7A2E3)}#E .po-frise div:not(:last-child)::after{content:"";position:absolute;left:8.5px;top:16px;bottom:0;width:1.5px;background:#EADFD9}
 #E .po-fin .po-btn{margin-top:30px}#E .po-fin .po-btn.blanc{margin-top:12px}
 #E .po-pai2{position:absolute;pointer-events:none;font-size:22px;z-index:20}
