@@ -52,20 +52,7 @@
   const bas = () => '<div class="voile" data-a="fermer"></div><div class="feuille"><div class="poig"></div><div class="fc"></div></div><div class="toast"></div>';
   const legal = '<p class="po-legal">En continuant, tu acceptes nos <a data-a="lien3">conditions</a> et notre <a data-a="lien2">politique de confidentialité</a>.</p>';
   const POMME = '<svg viewBox="0 0 17 20" fill="#fff" aria-hidden="true"><path d="M14.1 10.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C4.2 5.1 2.6 6.1 1.7 7.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM11.6 3.4c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>';
-  /* 28/11 (Marie : « mets pas de photo […] un fond rose pâle et des bocaux qui flottent […] pour la 1re fois, faut que ça soit stylé ») :
-     2 essais sans photo — ?ouv=bocaux (les bocaux LOGINAIL du site qui flottent) et ?ouv=charms (des charms qui flottent autour du logo) */
-  const OUV = (location.search.match(/[?&]ouv=(marque|grille|bocaux3d|bocaux|charms)/) || [])[1] || "";
-  /* [charm, gauche %, haut %, largeur px, rotation, loin (flou) ?, durée s] */
-  const FLOT = {
-    bocaux: [["cerisedisco", 6, 9, 64, -14, 0, 6], ["coeurchrome", 76, 6, 58, 12, 0, 7], ["etoile4", 44, 4, 26, 8, 1, 5], ["perle", 4, 72, 40, 0, 1, 8],
-      ["papilloncyber", 78, 70, 56, -10, 0, 6.5], ["bouledisco", 60, 80, 34, 0, 1, 7.5], ["etoilecristal", 26, 84, 28, -6, 1, 5.5]],
-    charms: [["cerisedisco", 3, 4, 80, -14, 0, 6], ["coeurchrome", 72, 5, 72, 12, 0, 7], ["papilloncyber", 2, 58, 66, -10, 0, 7.5], ["bouledisco", 74, 56, 62, 0, 0, 6.5],
-      ["perle", 50, 74, 40, 0, 0, 5.5], ["noeudcerise", 26, 70, 40, 8, 1, 8], ["etoilecristal", 88, 36, 28, 10, 1, 5], ["sucettecoeur", 48, 6, 30, -18, 1, 6], ["coeurroseclair", 34, 20, 24, 14, 1, 7]],
-    petit: [["cerisedisco", 6, 22, 50, -14, 0, 6], ["coeurchrome", 80, 14, 44, 12, 0, 7], ["etoile4", 50, 18, 22, 8, 1, 5]] };
-  const flot = l => l.map(([n, x, y, w, r, loin, d]) => `<img class="po-fl${loin ? " loin" : ""}" src="${IMG}c-${n}.webp" style="left:${x}%;top:${y}%;width:${w}px;--r:${r}deg;--d:${d}s;animation-delay:-${(x + y) % 5}s" alt="">`).join("");
-  const deco = grand => `<div class="po-photo po-deco${grand ? " grand " + OUV : ""}">${grand ? (OUV === "bocaux3d" ? '<div class="po-b3" aria-label="LOGINAIL en bocaux de verre remplis de charms"></div>' : OUV === "bocaux" ? `${flot(FLOT.bocaux)}<canvas class="po-boc" aria-label="LOGINAIL en bocaux remplis de charms"></canvas>`
-    : `${flot(FLOT.charms)}<span class="po-logo po-gros"><i></i>LOGINAIL</span>`) : flot(FLOT.petit)}</div>`;
-  const photo = grand => OUV === "grille" || OUV === "marque" ? `<div class="po-photo po-mband">${["cerise-amande", "stiletto-nude", "bordeaux-court"].map(n => `<img src="${IMG}g-${n}.webp" alt="">`).join("")}</div>` : OUV ? deco(grand) : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `<span class="po-logo blanc"><i></i>LOGINAIL</span>
+  const photo = grand => `<div class="po-photo${grand ? " grand" : ""}">${grand ? `<span class="po-logo blanc"><i></i>LOGINAIL</span>
     <img src="${IMG}c-coquillenacre.webp" style="right:22px;top:calc(max(56px,env(safe-area-inset-top) + 14px));width:54px" alt=""><img src="${IMG}c-cerisespixel.webp" style="left:30px;bottom:86px;width:46px;animation-delay:-1.8s" alt=""><img src="${IMG}c-bouledisco.webp" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt="">` : ""}</div>`;
   /* la scène « ça vibre et BAM » (Mon site sans site) */
   const scene = () => `<div class="po-scene"><div class="po-aa">
@@ -90,32 +77,9 @@
     if (ESSAI) { S.user = null; return demarre({ user: { id: "demo", email: lis().mail || "demo@loginail.fr" } }); }
     const { data } = await sb.auth.getSession(); S.user = null; demarre(data.session); }
 
-  /* 28/11 (Marie + Lylian : « ça fait trop Claude, on comprend rien, c'est même pas centré », exemple d'une appli d'ongles) : ?ouv=grille —
-     un mur de vraies photos d'ongles (le salon Dilerna de Marie) qui défile doucement, puis TOUT CENTRÉ : le logo, une phrase claire, les boutons */
-  const MURP = [["cerise-amande", "bordeaux-bagues", "french-amande", "chocolat-coffin"], ["stiletto-nude", "bordeaux-stiletto", "ombre-blanc", "beige-coffin"], ["classique", "bordeaux-court", "cerise-amande", "french-amande"]];
-  const LOGOM = '<svg class="po-mlogo" viewBox="0 0 288 130" aria-hidden="true"><rect x="0" y="5" width="225" height="120" rx="60" fill="#1E1C1B"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#1E1C1B"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="#F3EEE8"/></svg>';
-  const MUR = () => `<div class="po po-mur po-choix"><div class="po-mphotos" aria-hidden="true">${MURP.map((c, k) => `<div class="po-mcol c${k}">${c.concat(c).map(n => `<img src="${IMG}g-${n}.webp" alt="">`).join("")}</div>`).join("")}</div>
-    <div class="po-mbas"><div class="po-mmarque">${LOGOM}<span>LOGINAIL</span></div>
-      <h2 class="po-mtitre">L’appli des prothésistes.</h2><p class="po-msous">Ton site, ton agenda, tes clientes et tes rappels SMS, au même endroit.</p>
-      <button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button>
-      <button class="po-btn po-mmail" data-po="cree">Continuer avec un e-mail</button>
-      ${legal}<p class="po-mdeja">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p></div></div>`;
-
-  /* 28/11 · LA proposition (Marie : « la meilleure chose », avec ses idées et celles de Lylian) : ?ouv=marque
-     - Lylian : simple, centré, on comprend tout de suite — le mur de vraies photos d'ongles, une phrase, deux boutons ;
-     - Marie : son identité — le logo-interrupteur qui S'ALLUME (l'ongle glisse), le titre comme loginail.fr et ses posts (noir + mot-clé framboise),
-       et UN seul moment signature : la cerise disco (la mascotte) tombe et se pose sur « Continuer avec Apple » — la cerise sur le gâteau. */
-  const LOGOI = '<svg class="po-ilogo" viewBox="0 0 288 130" aria-hidden="true"><g class="pis"><rect x="0" y="5" width="225" height="120" rx="60"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/></g><g class="pib"><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#1E1C1B"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="#F3EEE8"/></g></svg>';
-  const MARQUE = () => `<div class="po po-mur po-marque po-choix"><div class="po-mphotos" aria-hidden="true">${MURP.map((c, k) => `<div class="po-mcol c${k}">${c.concat(c).map(n => `<img src="${IMG}g-${n}.webp" alt="">`).join("")}</div>`).join("")}</div>
-    <div class="po-mbas"><div class="po-mmarque">${LOGOI}<span>LOGINAIL</span></div>
-      <h2 class="po-mtitre">L’appli des <em>prothésistes</em>.</h2><p class="po-msous">Ton site, ton agenda, tes clientes et tes rappels SMS, au même endroit.</p>
-      <div class="po-mapple"><img class="po-mcerise" src="${IMG}c-cerisedisco-grand.webp" alt=""><button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button></div>
-      <button class="po-btn po-mmail" data-po="cree">Continuer avec un e-mail</button>
-      ${legal}<p class="po-mdeja">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p></div></div>`;
-
   /* ---------- les écrans ---------- */
   const H = {
-    choix: () => OUV === "marque" && TABLE ? MARQUE() : OUV === "grille" && TABLE ? MUR() : `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
+    choix: () => `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
       <span class="po-k">L’appli des prothésistes</span>${TITRE()}
       <div class="po-bas">${TABLE ? `<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><button class="po-btn nacre" data-po="cree" style="margin-top:12px">Créer mon compte ✦</button><p class="po-meme">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p>`
         : `<button class="po-btn nacre" data-po="cree">Créer mon compte ✦</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>`}${legal}</div></div></div>`,
@@ -172,85 +136,14 @@
   function sat() { try { const d = document.createElement("div"); d.style.cssText = "position:fixed;top:0;left:0;height:0;padding-top:env(safe-area-inset-top);visibility:hidden;pointer-events:none";
     document.body.appendChild(d); const v = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return Math.round(v); } catch (e) { return 0; } }
 
-  /* les bocaux LOGINAIL (repris du bas de loginail.fr, 19-20/11) : des lettres en verre remplies de charms ; on touche, ils sautent */
-  const NOMS_B = ["cerisedisco", "ceriseruban", "cerisecoeur", "cerisesrouges", "noeudcerise", "perle", "bouledisco", "coeurchrome", "coeurroseclair", "coeurcristal", "coeurperles",
-    "etoilecristal", "etoile4", "diamant", "sucettecoeur", "bonbon", "papilloncyber", "saturne", "arcencielperles", "fleurivoire", "baguettemagique", "coquillagefrangipanier"];
-  async function bocaux(cv) {
-    if (!cv) return; try { await document.fonts.load("100px BagelBocal"); } catch (e) {}
-    if (!cv.isConnected) return;
-    const ctx = cv.getContext("2d"), DPR = Math.min(2, window.devicePixelRatio || 1), T = "LOGINAIL";
-    const W = Math.min((cv.parentElement.clientWidth || 360) - 36, 380), GAP = Math.max(3, W * .012);
-    const mes = fs => { ctx.font = fs + "px BagelBocal"; return [...T].reduce((s, ch) => s + ctx.measureText(ch).width, 0) + GAP * (T.length - 1); };
-    let FS = 200; while (mes(FS) > W - 4 && FS > 30) FS -= 1;
-    const SY = 1.32; ctx.font = FS + "px BagelBocal";
-    const asc = Math.max(...[...T].map(ch => ctx.measureText(ch).actualBoundingBoxAscent)) * SY + Math.max(6, FS * .12);
-    const BASE = Math.round(asc + FS * .06), H = Math.round(BASE + FS * .24);
-    cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + "px"; cv.style.height = H + "px";
-    const lettres = []; { let x = (W - mes(FS)) / 2; for (const ch of T) { const m = ctx.measureText(ch); lettres.push({ ch, x, y: BASE, w: m.width, top: BASE - m.actualBoundingBoxAscent * SY }); x += m.width + GAP; } }
-    const calque = () => { const c = document.createElement("canvas"); c.width = W * DPR; c.height = H * DPR; const g = c.getContext("2d"); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.font = FS + "px BagelBocal"; return [c, g]; };
-    const lettresEn = (g, how) => lettres.forEach(l => { g.save(); g.translate(l.x, l.y); g.scale(1, SY); g.lineWidth = g.lineWidth / Math.sqrt(SY); g[how](l.ch, 0, 0); g.restore(); });
-    const PAROI = Math.max(4, FS * .075), PM = Math.max(2, FS * .034);
-    const M = document.createElement("canvas"); M.width = W; M.height = H; const m = M.getContext("2d"); m.font = FS + "px BagelBocal"; m.fillStyle = "#000"; lettresEn(m, "fillText");
-    m.globalCompositeOperation = "destination-out"; m.lineWidth = PM * 2; m.lineJoin = "round"; m.strokeStyle = "#000"; lettresEn(m, "strokeText");
-    const A = m.getImageData(0, 0, W, H).data; const dedans = (x, y) => { x |= 0; y |= 0; return x >= 0 && y >= 0 && x < W && y < H && A[(y * W + x) * 4 + 3] > 128; };
-    const libre = (x, y, r) => { if (!dedans(x, y)) return false; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; if (!dedans(x + Math.cos(a) * r, y + Math.sin(a) * r)) return false; } return true; };
-    const [FOND, f] = calque();
-    lettres.forEach(l => { const cx = l.x + l.w / 2, gr = f.createRadialGradient(cx, BASE + FS * .08, 1, cx, BASE + FS * .08, l.w * .62); gr.addColorStop(0, "rgba(120,40,70,.22)"); gr.addColorStop(1, "rgba(120,40,70,0)");
-      f.fillStyle = gr; f.beginPath(); f.ellipse(cx, BASE + FS * .08, l.w * .62, FS * .07, 0, 0, Math.PI * 2); f.fill(); });
-    { const gr = f.createLinearGradient(0, BASE - asc, 0, BASE); gr.addColorStop(0, "rgba(255,255,255,.66)"); gr.addColorStop(1, "rgba(255,240,246,.45)"); f.fillStyle = gr; lettresEn(f, "fillText"); }
-    const [HAUT, h] = calque();
-    h.lineJoin = "round"; h.lineWidth = PAROI * 1.6; h.strokeStyle = "rgba(255,255,255,.66)"; lettresEn(h, "strokeText");
-    h.lineWidth = 1.6; h.strokeStyle = "rgba(255,255,255,.98)"; lettresEn(h, "strokeText");
-    h.lineWidth = 1; h.strokeStyle = "rgba(150,90,110,.35)"; lettresEn(h, "strokeText");
-    { const [R, r] = calque(); lettres.forEach(l => { r.save(); r.translate(l.x + l.w * .24, l.top + FS * .18); r.rotate(-.12);
-        const gr = r.createLinearGradient(-6, 0, 8, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.5, "rgba(255,255,255,.85)"); gr.addColorStop(1, "rgba(255,255,255,0)");
-        r.fillStyle = gr; r.beginPath(); r.roundRect(-FS * .035, 0, FS * .07, (BASE - l.top) * .55, FS * .035); r.fill(); r.restore();
-        r.fillStyle = "rgba(255,255,255,.95)"; r.beginPath(); r.arc(l.x + l.w * .72, l.top + FS * .14, FS * .025, 0, Math.PI * 2); r.fill();
-        const gb = r.createLinearGradient(0, BASE - FS * .16, 0, BASE); gb.addColorStop(0, "rgba(120,40,70,0)"); gb.addColorStop(1, "rgba(120,40,70,.18)"); r.fillStyle = gb; r.fillRect(l.x, BASE - FS * .16, l.w, FS * .16); });
-      r.setTransform(1, 0, 0, 1, 0, 0); r.globalCompositeOperation = "destination-in"; r.drawImage(M, 0, 0, W * DPR, H * DPR); h.drawImage(R, 0, 0, W, H); }
-    const imgs = {}; await Promise.all(NOMS_B.map(n => new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = IMG + "c-" + n + ".webp"; imgs[n] = i; })));
-    if (!cv.isConnected) return;
-    const R0 = Math.max(5, FS * .082), B = []; let essais = 0;
-    while (B.length < 44 && essais < 90000) { essais++; const x = Math.random() * W, y = Math.random() * H, r = R0 * (.78 + Math.random() * .5);
-      if (!libre(x, y, r)) continue; if (B.some(b => Math.hypot(b.x - x, b.y - y) < (b.r + r) * .95)) continue;
-      B.push({ x, y, r, vx: 0, vy: 0, a: Math.random() * 6.28, va: 0, im: imgs[NOMS_B[B.length % NOMS_B.length]] }); }
-    let secousse = 0, t0 = performance.now(), prochaine = 700; const gy = .3, FREIN = .985;
-    function dessine() { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(FOND, 0, 0); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      for (const b of B) { ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); const s = b.r * 2.5; if (b.im.naturalWidth) ctx.drawImage(b.im, -s / 2, -s / 2, s, s); ctx.restore(); }
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(HAUT, 0, 0); }
-    function pas(t) {
-      if (!cv.isConnected) return;
-      if (!RM() && t - t0 > prochaine) { secousse = prochaine === 700 ? 3.2 : 1.4; prochaine = t - t0 + 5200; }   /* ils sautent à l'arrivée, puis un petit sursaut de temps en temps : ça vit */
-      for (const b of B) { b.vy += gy; if (secousse > 0) { b.vx += (Math.random() - .5) * secousse; b.vy += (Math.random() - .5) * secousse - secousse * .25; }
-        b.vx *= FREIN; b.vy *= FREIN;
-        const nx = b.x + b.vx; if (libre(nx, b.y, b.r)) b.x = nx; else { b.vx *= -.35; b.va += b.vy * .02; }
-        const ny = b.y + b.vy; if (libre(b.x, ny, b.r)) b.y = ny; else { b.vy *= -.35; b.vx *= .9; b.va = b.vx / b.r; }
-        b.va = b.va * .9 + (b.vx / b.r) * .1; b.a += b.va; b.va *= .96; }
-      for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const p = B[i], q = B[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, mn = (p.r + q.r) * .92;
-        if (d < mn) { const k = (mn - d) / d / 2, ux = dx * k, uy = dy * k; if (libre(p.x - ux, p.y - uy, p.r)) { p.x -= ux; p.y -= uy; } if (libre(q.x + ux, q.y + uy, q.r)) { q.x += ux; q.y += uy; }
-          const rv = (q.vx - p.vx) * dx / d + (q.vy - p.vy) * dy / d; if (rv < 0) { const im = -rv * .5; p.vx -= im * dx / d; p.vy -= im * dy / d; q.vx += im * dx / d; q.vy += im * dy / d; } } }
-      secousse *= .85; if (secousse < .05) secousse = 0; dessine(); requestAnimationFrame(pas); }
-    const pousse = (e, fo) => { const R = cv.getBoundingClientRect(), k0 = R.width / W, x = (e.clientX - R.left) / k0, y = (e.clientY - R.top) / k0, RAY = FS * .55;
-      for (const b of B) { const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy); if (d > RAY) continue; const k = (1 - d / RAY) * fo, u = d || 1;
-        b.vx += dx / u * k * 5 + (Math.random() - .5) * k * 2; b.vy += dy / u * k * 4 - k * 5; b.va += (Math.random() - .5) * k * .4; } };
-    let appui = false;
-    cv.addEventListener("pointerdown", e => { appui = true; pousse(e, 1.6); });
-    cv.addEventListener("pointermove", e => { if (appui) pousse(e, .35); });
-    addEventListener("pointerup", () => { appui = false; }); addEventListener("pointercancel", () => { appui = false; });
-    cv.classList.add("on"); requestAnimationFrame(pas);
-  }
-
   function montre(k, sens) {
     PO.ecran = k; PO.tour++;
     document.documentElement.classList.remove("cx-ordi");
     S.bloque = !!S.user && !S.pret;   /* compte pas encore abonné : l'appli ne se redessine pas par-dessus */
     E.innerHTML = H[k]() + bas();
-    E.classList.toggle("ouv-grille", (OUV === "grille" || OUV === "marque") && TABLE); E.classList.toggle("ouv-marque", OUV === "marque" && TABLE);
     const el = E.querySelector(".po"); if (el && sens !== 0 && !RM()) el.classList.add(sens < 0 ? "entreG" : "entre");
     if (k === "compte") { const i = $("#po-m", E); i.addEventListener("input", () => { $('[data-po="envoi"]', E).disabled = !/^\S+@\S+\.\S+$/.test(i.value.trim()); }); setTimeout(() => { if (!i.value) i.focus(); }, 420); }
     if (k === "code") code6();
-    if (k === "choix" && OUV === "bocaux") bocaux($(".po-boc", E));
-    if (k === "choix" && OUV === "bocaux3d" && window.__bocaux3d) window.__bocaux3d($(".po-b3", E), IMG, RM());
     if (k === "prenom") { const i = $("#po-p", E); i.addEventListener("input", () => { $('[data-po="prenom-ok"]', E).disabled = !i.value.trim(); }); setTimeout(() => i.focus(), 420); }
     if (k === "enchantee") { uneLigne(); setTimeout(paillettes, 250); }
     if (k === "lien") { const i = $("#po-l", E); i.addEventListener("input", () => { const b = $('[data-po="prepare"]', E); if (b) b.disabled = !i.value.trim(); $(".po-err", E).textContent = ""; }); }
@@ -700,87 +593,6 @@
 @media (max-height:620px){#E .po-b .po-photo.grand{height:30%}#E .po-choix .po-f{padding-top:20px}#E .po .po-n{font-size:31px}#E .po-6 input{height:54px}}
 @media (max-height:700px){#E .po-photo.grand{height:44%}#E .po-titre{margin-top:10px}#E .po-bienv h2{font-size:33px}#E .po h2{font-size:28px}#E .po-scene{margin-top:8px}#E .po>.po-prog,#E .po-haut{margin-bottom:16px}}
 @media (max-width:360px){#E .po-bienv h2{font-size:31px}#E .po-sous{font-size:11px!important}#E .po-sous i{margin:0 3px}#E .po-grille button{font-size:12px}}
-@media (prefers-reduced-motion:reduce){#E .po.entre,#E .po.entreG,#E .po-sous span,#E .po-sous i,#E .po-flt,#E .po-btn.nacre,#E .po-btn.nacre::after,#E .po-bienv h2{animation:none!important}#E .po-sous span,#E .po-sous i{opacity:1;transform:none}}
-/* 28/11 (Marie : « je préfère avant […] une écriture avec la couleur de tes clientes […] et le bouton pareil ») :
-   les titres d'une seule couleur framboise (plus le dégradé de plusieurs couleurs), les boutons de la même framboise */
-#E .po .po-n,#E .po .po-n em,#E .po-bienv h2,#E .po-bienv h2 em{background:none;color:#A03A63;-webkit-text-fill-color:#A03A63;animation:none}
-#E .po-btn.nacre,#E .po-part.nacre{background:#A03A63;animation:none;text-shadow:none;box-shadow:0 12px 26px -12px rgba(160,58,99,.8)}
-/* 28/11 : l'ouverture SANS photo (?ouv=bocaux / ?ouv=charms) — fond rose pâle, charms et bocaux qui flottent */
-#E .po-deco{background:radial-gradient(120% 95% at 50% 35%,#FFF4F8 0%,#FBE4EC 50%,#F4D2DF 100%);overflow:hidden}
-#E .po-deco::after{background:linear-gradient(180deg,rgba(251,246,243,0) 72%,rgba(251,246,243,.7))}
-#E .po-deco::before{content:"";position:absolute;inset:0;background:radial-gradient(2px 2px at 18% 30%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 72% 22%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 84% 62%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 30% 76%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 55% 12%,#fff 50%,transparent 51%);opacity:.9}
-#E .po-deco img.po-fl{position:absolute;z-index:1;rotate:var(--r);filter:drop-shadow(0 12px 14px rgba(120,40,70,.28));animation:poFlot var(--d) ease-in-out infinite}
-#E .po-deco img.po-fl.loin{z-index:0;filter:blur(1.6px) drop-shadow(0 8px 10px rgba(120,40,70,.18));opacity:.8}
-@keyframes poFlot{0%,100%{translate:0 0;transform:rotate(0)}50%{translate:0 -12px;transform:rotate(7deg)}}
-#E .po-boc{position:absolute;z-index:2;left:50%;top:50%;translate:-50% -56%;opacity:0;transition:opacity .5s;animation:poBoc 6s ease-in-out infinite;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#E .po-boc.on{opacity:1}
-@keyframes poBoc{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-10px) rotate(1.2deg)}}
-#E .po-logo.po-gros{position:absolute;z-index:2;left:50%;top:44%;translate:-50% -50%;gap:14px;font:500 22px Jost,sans-serif;letter-spacing:.36em;color:#2B1D20;animation:poBoc 6s ease-in-out infinite}
-#E .po-logo.po-gros i{width:56px;height:30px;background:#2B1D20;box-shadow:0 10px 20px -8px rgba(60,20,40,.5)}#E .po-logo.po-gros i::after{width:24px;height:24px;top:3px;right:3px;background:#FBE4EC}
-@media (max-height:620px){#E .po-b .po-deco.grand{height:31%}#E .po-deco img.po-fl{scale:.7}#E .po-deco img.po-fl.loin{display:none}#E .po-boc{top:60%}#E .po-logo.po-gros{top:56%;font-size:17px;gap:10px}#E .po-logo.po-gros i{width:44px;height:24px}#E .po-logo.po-gros i::after{width:18px;height:18px}}
-@media (prefers-reduced-motion:reduce){#E .po-deco img.po-fl,#E .po-boc,#E .po-logo.po-gros{animation:none}}
-/* 28/11 : l'écran 1 « mur de photos » (?ouv=grille) */
-#E .po-mur{padding:0;background:#FBF6F3;overflow:hidden}
-#E .po-mphotos{position:relative;flex:1 1 0;min-height:120px;display:flex;gap:10px;padding:0 12px;overflow:hidden}
-#E .po-mphotos::before,#E .po-mphotos::after{content:"";position:absolute;left:0;right:0;z-index:2;pointer-events:none}
-#E .po-mphotos::before{top:0;height:max(70px,calc(env(safe-area-inset-top) + 40px));background:linear-gradient(#FBF6F3,rgba(251,246,243,0))}
-#E .po-mphotos::after{bottom:0;height:48%;background:linear-gradient(rgba(251,246,243,0),rgba(251,246,243,.85) 55%,#FBF6F3 80%)}
-#E .po-mcol{flex:1;display:flex;flex-direction:column;gap:10px;animation:poMonte 70s linear infinite}
-#E .po-mcol.c1{margin-top:-60px;animation-name:poDescend;animation-duration:80s}#E .po-mcol.c2{margin-top:-24px;animation-duration:76s}
-#E .po-mcol img{display:block;width:100%;aspect-ratio:1/1.3;object-fit:cover;border-radius:22px;background:#EFE6E2}
-@keyframes poMonte{to{transform:translateY(-50%)}}@keyframes poDescend{from{transform:translateY(-50%)}to{transform:translateY(0)}}
-#E .po-mbas{flex:none;position:relative;z-index:3;margin-top:-34px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px calc(18px + env(safe-area-inset-bottom,0px))}
-#E .po-mmarque{display:flex;align-items:center;gap:10px;font:500 15px Jost,sans-serif;letter-spacing:.34em;padding-left:.34em;color:#1E1C1B}
-#E .po-mlogo{width:40px;height:auto;flex:none}
-#E .po .po-mtitre{font:500 30px/1.1 Jost,sans-serif;letter-spacing:-.025em;color:#1E1C1B;margin:14px 0 0;background:none;-webkit-text-fill-color:#1E1C1B;animation:none;text-align:center}
-#E .po .po-msous{font-size:15px;line-height:1.4;color:#5F5751;margin:10px 0 0;max-width:320px}
-#E .po-mbas .po-btn{max-width:none;height:54px}
-#E .po-mbas .po-btn.apple{margin-top:22px}
-#E .po-btn.po-mmail{margin-top:12px;background:#F3E3E6;color:#2B1D20;box-shadow:none}
-#E .po-mbas .po-legal{margin-top:14px}
-#E .po-mdeja{margin:10px 0 0!important;font-size:14px!important;color:#5F5751!important}#E .po-mdeja .po-cnx{font-weight:500;font-size:14px;text-decoration:none;color:#1E1C1B}
-@media (max-height:620px){#E .po .po-mtitre{font-size:25px;margin-top:10px}#E .po .po-msous{font-size:13.5px}#E .po-mbas .po-btn{height:48px}#E .po-mbas .po-btn.apple{margin-top:14px}#E .po-btn.po-mmail{margin-top:8px}#E .po-mbas{margin-top:-22px}}
-@media (prefers-reduced-motion:reduce){#E .po-mcol{animation:none}}
-#E .po-photo.po-mband{background:#FBF6F3;display:flex;gap:8px;padding:0 12px}#E .po-photo.po-mband img{position:static;flex:1;min-width:0;height:100%;object-fit:cover;border-radius:18px;animation:none;filter:none;rotate:none}
-#E .po-photo.po-mband::after{background:linear-gradient(180deg,rgba(251,246,243,.9),rgba(251,246,243,0) 30%,rgba(251,246,243,0) 60%,rgba(251,246,243,.95))}
-/* le même style simple et centré sur les écrans suivants (e-mail, code, Colle ton lien, mois offert…) */
-#E.ouv-grille .po-f,#E.ouv-grille .po:not(.po-mur):not(.po-prep){text-align:center}
-#E.ouv-grille .po .po-k{align-self:center}
-#E.ouv-grille .po .po-n,#E.ouv-grille .po .po-n em,#E.ouv-grille .po-bienv h2,#E.ouv-grille .po-bienv h2 em{font:500 30px/1.1 Jost,sans-serif;font-style:normal;letter-spacing:-.025em;color:#1E1C1B;-webkit-text-fill-color:#1E1C1B;background:none;animation:none;white-space:normal}
-#E.ouv-grille .po-btn.nacre,#E.ouv-grille .po-part.nacre{background:#1E1C1B;color:#fff;box-shadow:none;text-shadow:none;animation:none}#E.ouv-grille .po-btn.nacre::after{display:none}
-#E.ouv-grille .po-6{justify-content:center}
-/* ---- ?ouv=marque : l'identité Loginail ---- */
-#E .po-marque .po-mcol img{border-radius:26px}
-#E .po-ilogo{width:44px;height:auto;flex:none;overflow:visible}
-#E .po-ilogo .pis{fill:#D9CFCC;animation:poAllume .35s ease-out .75s forwards}
-#E .po-ilogo .pib{transform:translateX(-150px);animation:poGlisse .55s cubic-bezier(.5,1.6,.5,1) .55s forwards}
-@keyframes poAllume{to{fill:#1E1C1B}}@keyframes poGlisse{to{transform:none}}
-#E .po-marque .po-mbas>*{opacity:0;animation:poMonteIn .6s cubic-bezier(.2,.8,.2,1) forwards}
-#E .po-marque .po-mbas>:nth-child(1){animation-delay:.1s}#E .po-marque .po-mbas>:nth-child(2){animation-delay:.25s}#E .po-marque .po-mbas>:nth-child(3){animation-delay:.35s}
-#E .po-marque .po-mbas>:nth-child(4){animation-delay:.45s}#E .po-marque .po-mbas>:nth-child(5){animation-delay:.52s}#E .po-marque .po-mbas>:nth-child(n+6){animation-delay:.6s}
-@keyframes poMonteIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-#E .po-marque .po-mphotos{animation:poFondu 1s ease-out both}@keyframes poFondu{from{opacity:0}to{opacity:1}}
-#E .po .po-marque .po-mtitre,#E .po-marque .po-mtitre{font:600 31px/1.12 Literata,Georgia,serif;letter-spacing:-.02em}
-#E .po-marque .po-mtitre em{font:italic 800 1.06em/1 Literata,Georgia,serif;color:#B03562;-webkit-text-fill-color:#B03562}
-#E .po-mapple{position:relative;width:100%;margin-top:22px}#E .po-mapple .po-btn.apple{margin-top:0;width:100%}
-#E .po-mcerise{position:absolute;z-index:4;right:30px;bottom:calc(100% - 10px);width:50px;pointer-events:none;filter:drop-shadow(0 8px 8px rgba(90,20,45,.3));opacity:0;
-  animation:poCerise 1.5s 1.35s forwards,poCeriseB 4.5s ease-in-out 2.9s infinite;transform-origin:50% 90%}
-@keyframes poCerise{0%{opacity:1;transform:translate(-40px,-330px) rotate(-30deg);animation-timing-function:cubic-bezier(.55,0,.85,.35)}
-  48%{opacity:1;transform:translate(-14px,0) rotate(6deg);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
-  64%{transform:translate(-8px,-26px) rotate(-8deg);animation-timing-function:cubic-bezier(.55,0,.85,.35)}
-  78%{transform:translate(-3px,0) rotate(10deg);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
-  88%{transform:translate(-1px,-6px) rotate(-4deg)}100%{opacity:1;transform:none}}
-@keyframes poCeriseB{0%,100%{rotate:0deg}50%{rotate:-6deg}}
-#E.ouv-marque .po .po-n,#E.ouv-marque .po-bienv h2{font:600 30px/1.12 Literata,Georgia,serif;letter-spacing:-.02em}
-#E.ouv-marque .po .po-n em,#E.ouv-marque .po-bienv h2 em{font:italic 800 1.04em/1 Literata,Georgia,serif;color:#B03562;-webkit-text-fill-color:#B03562}
-@media (max-height:620px){#E .po .po-marque .po-mtitre,#E .po-marque .po-mtitre{font-size:26px}#E .po-mapple{margin-top:14px}#E .po-mcerise{width:42px}}
-@media (prefers-reduced-motion:reduce){#E .po-ilogo .pis,#E .po-ilogo .pib,#E .po-marque .po-mbas>*,#E .po-marque .po-mphotos{animation:none;opacity:1;transform:none;fill:#1E1C1B}#E .po-mcerise{animation:none;opacity:1}}#E.ouv-grille .po-frise{text-align:left}
-/* 28/11 : les bocaux en 3D (?ouv=bocaux3d, modules/bocaux3d.js) */
-#E .po-deco.bocaux3d{background:radial-gradient(90% 70% at 50% 42%,#FFF7FA 0%,#FBE3EC 48%,#F2C9D9 100%)}
-#E .po-b3{position:absolute;inset:0 0 34px;z-index:1;perspective:700px;opacity:0;transition:opacity .6s;touch-action:pan-y}
-#E .po-b3.on{opacity:1}
-#E .po-b3 .po-b3-b{position:absolute;z-index:2;will-change:transform}
-#E .po-b3 .po-b3-c{position:absolute;will-change:transform;pointer-events:none}
-#E .po-b3 .p0{z-index:3}#E .po-b3 .p1{z-index:1;opacity:.92}#E .po-b3 .p2{z-index:0;opacity:.6}`;
+@media (prefers-reduced-motion:reduce){#E .po.entre,#E .po.entreG,#E .po-sous span,#E .po-sous i,#E .po-flt,#E .po-btn.nacre,#E .po-btn.nacre::after,#E .po-bienv h2{animation:none!important}#E .po-sous span,#E .po-sous i{opacity:1;transform:none}}`;
   document.head.appendChild(st);
 })();
