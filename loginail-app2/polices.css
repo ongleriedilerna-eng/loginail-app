@@ -107,3 +107,18 @@
   font-display: block;
   src: url(polices/BagelFatOne-400-latin.woff2) format('woff2');
 }
+/* 28/11 : l'écriture des titres de Loginail (la même que loginail.fr) : Literata, noir + mot-clé en italique framboise */
+@font-face {
+  font-family: 'Literata';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(polices/Literata-600-latin.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Literata';
+  font-style: italic;
+  font-weight: 800;
+  font-display: swap;
+  src: url(polices/Literata-800-italique-latin.woff2) format('woff2');
+}

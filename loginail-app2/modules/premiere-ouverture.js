@@ -54,7 +54,7 @@
   const POMME = '<svg viewBox="0 0 17 20" fill="#fff" aria-hidden="true"><path d="M14.1 10.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C4.2 5.1 2.6 6.1 1.7 7.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM11.6 3.4c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>';
   /* 28/11 (Marie : « mets pas de photo […] un fond rose pâle et des bocaux qui flottent […] pour la 1re fois, faut que ça soit stylé ») :
      2 essais sans photo — ?ouv=bocaux (les bocaux LOGINAIL du site qui flottent) et ?ouv=charms (des charms qui flottent autour du logo) */
-  const OUV = (location.search.match(/[?&]ouv=(grille|bocaux3d|bocaux|charms)/) || [])[1] || "";
+  const OUV = (location.search.match(/[?&]ouv=(marque|grille|bocaux3d|bocaux|charms)/) || [])[1] || "";
   /* [charm, gauche %, haut %, largeur px, rotation, loin (flou) ?, durée s] */
   const FLOT = {
     bocaux: [["cerisedisco", 6, 9, 64, -14, 0, 6], ["coeurchrome", 76, 6, 58, 12, 0, 7], ["etoile4", 44, 4, 26, 8, 1, 5], ["perle", 4, 72, 40, 0, 1, 8],
@@ -65,7 +65,7 @@
   const flot = l => l.map(([n, x, y, w, r, loin, d]) => `<img class="po-fl${loin ? " loin" : ""}" src="${IMG}c-${n}.webp" style="left:${x}%;top:${y}%;width:${w}px;--r:${r}deg;--d:${d}s;animation-delay:-${(x + y) % 5}s" alt="">`).join("");
   const deco = grand => `<div class="po-photo po-deco${grand ? " grand " + OUV : ""}">${grand ? (OUV === "bocaux3d" ? '<div class="po-b3" aria-label="LOGINAIL en bocaux de verre remplis de charms"></div>' : OUV === "bocaux" ? `${flot(FLOT.bocaux)}<canvas class="po-boc" aria-label="LOGINAIL en bocaux remplis de charms"></canvas>`
     : `${flot(FLOT.charms)}<span class="po-logo po-gros"><i></i>LOGINAIL</span>`) : flot(FLOT.petit)}</div>`;
-  const photo = grand => OUV === "grille" ? `<div class="po-photo po-mband">${["cerise-amande", "stiletto-nude", "bordeaux-court"].map(n => `<img src="${IMG}g-${n}.webp" alt="">`).join("")}</div>` : OUV ? deco(grand) : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `<span class="po-logo blanc"><i></i>LOGINAIL</span>
+  const photo = grand => OUV === "grille" || OUV === "marque" ? `<div class="po-photo po-mband">${["cerise-amande", "stiletto-nude", "bordeaux-court"].map(n => `<img src="${IMG}g-${n}.webp" alt="">`).join("")}</div>` : OUV ? deco(grand) : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `<span class="po-logo blanc"><i></i>LOGINAIL</span>
     <img src="${IMG}c-coquillenacre.webp" style="right:22px;top:calc(max(56px,env(safe-area-inset-top) + 14px));width:54px" alt=""><img src="${IMG}c-cerisespixel.webp" style="left:30px;bottom:86px;width:46px;animation-delay:-1.8s" alt=""><img src="${IMG}c-bouledisco.webp" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt="">` : ""}</div>`;
   /* la scène « ça vibre et BAM » (Mon site sans site) */
   const scene = () => `<div class="po-scene"><div class="po-aa">
@@ -101,9 +101,21 @@
       <button class="po-btn po-mmail" data-po="cree">Continuer avec un e-mail</button>
       ${legal}<p class="po-mdeja">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p></div></div>`;
 
+  /* 28/11 · LA proposition (Marie : « la meilleure chose », avec ses idées et celles de Lylian) : ?ouv=marque
+     - Lylian : simple, centré, on comprend tout de suite — le mur de vraies photos d'ongles, une phrase, deux boutons ;
+     - Marie : son identité — le logo-interrupteur qui S'ALLUME (l'ongle glisse), le titre comme loginail.fr et ses posts (noir + mot-clé framboise),
+       et UN seul moment signature : la cerise disco (la mascotte) tombe et se pose sur « Continuer avec Apple » — la cerise sur le gâteau. */
+  const LOGOI = '<svg class="po-ilogo" viewBox="0 0 288 130" aria-hidden="true"><g class="pis"><rect x="0" y="5" width="225" height="120" rx="60"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/></g><g class="pib"><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#1E1C1B"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="#F3EEE8"/></g></svg>';
+  const MARQUE = () => `<div class="po po-mur po-marque po-choix"><div class="po-mphotos" aria-hidden="true">${MURP.map((c, k) => `<div class="po-mcol c${k}">${c.concat(c).map(n => `<img src="${IMG}g-${n}.webp" alt="">`).join("")}</div>`).join("")}</div>
+    <div class="po-mbas"><div class="po-mmarque">${LOGOI}<span>LOGINAIL</span></div>
+      <h2 class="po-mtitre">L’appli des <em>prothésistes</em>.</h2><p class="po-msous">Ton site, ton agenda, tes clientes et tes rappels SMS, au même endroit.</p>
+      <div class="po-mapple"><img class="po-mcerise" src="${IMG}c-cerisedisco-grand.webp" alt=""><button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button></div>
+      <button class="po-btn po-mmail" data-po="cree">Continuer avec un e-mail</button>
+      ${legal}<p class="po-mdeja">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p></div></div>`;
+
   /* ---------- les écrans ---------- */
   const H = {
-    choix: () => OUV === "grille" && TABLE ? MUR() : `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
+    choix: () => OUV === "marque" && TABLE ? MARQUE() : OUV === "grille" && TABLE ? MUR() : `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
       <span class="po-k">L’appli des prothésistes</span>${TITRE()}
       <div class="po-bas">${TABLE ? `<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><button class="po-btn nacre" data-po="cree" style="margin-top:12px">Créer mon compte ✦</button><p class="po-meme">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p>`
         : `<button class="po-btn nacre" data-po="cree">Créer mon compte ✦</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>`}${legal}</div></div></div>`,
@@ -233,7 +245,7 @@
     document.documentElement.classList.remove("cx-ordi");
     S.bloque = !!S.user && !S.pret;   /* compte pas encore abonné : l'appli ne se redessine pas par-dessus */
     E.innerHTML = H[k]() + bas();
-    E.classList.toggle("ouv-grille", OUV === "grille" && TABLE);
+    E.classList.toggle("ouv-grille", (OUV === "grille" || OUV === "marque") && TABLE); E.classList.toggle("ouv-marque", OUV === "marque" && TABLE);
     const el = E.querySelector(".po"); if (el && sens !== 0 && !RM()) el.classList.add(sens < 0 ? "entreG" : "entre");
     if (k === "compte") { const i = $("#po-m", E); i.addEventListener("input", () => { $('[data-po="envoi"]', E).disabled = !/^\S+@\S+\.\S+$/.test(i.value.trim()); }); setTimeout(() => { if (!i.value) i.focus(); }, 420); }
     if (k === "code") code6();
@@ -736,7 +748,33 @@
 #E.ouv-grille .po .po-k{align-self:center}
 #E.ouv-grille .po .po-n,#E.ouv-grille .po .po-n em,#E.ouv-grille .po-bienv h2,#E.ouv-grille .po-bienv h2 em{font:500 30px/1.1 Jost,sans-serif;font-style:normal;letter-spacing:-.025em;color:#1E1C1B;-webkit-text-fill-color:#1E1C1B;background:none;animation:none;white-space:normal}
 #E.ouv-grille .po-btn.nacre,#E.ouv-grille .po-part.nacre{background:#1E1C1B;color:#fff;box-shadow:none;text-shadow:none;animation:none}#E.ouv-grille .po-btn.nacre::after{display:none}
-#E.ouv-grille .po-6{justify-content:center}#E.ouv-grille .po-frise{text-align:left}
+#E.ouv-grille .po-6{justify-content:center}
+/* ---- ?ouv=marque : l'identité Loginail ---- */
+#E .po-marque .po-mcol img{border-radius:26px}
+#E .po-ilogo{width:44px;height:auto;flex:none;overflow:visible}
+#E .po-ilogo .pis{fill:#D9CFCC;animation:poAllume .35s ease-out .75s forwards}
+#E .po-ilogo .pib{transform:translateX(-150px);animation:poGlisse .55s cubic-bezier(.5,1.6,.5,1) .55s forwards}
+@keyframes poAllume{to{fill:#1E1C1B}}@keyframes poGlisse{to{transform:none}}
+#E .po-marque .po-mbas>*{opacity:0;animation:poMonteIn .6s cubic-bezier(.2,.8,.2,1) forwards}
+#E .po-marque .po-mbas>:nth-child(1){animation-delay:.1s}#E .po-marque .po-mbas>:nth-child(2){animation-delay:.25s}#E .po-marque .po-mbas>:nth-child(3){animation-delay:.35s}
+#E .po-marque .po-mbas>:nth-child(4){animation-delay:.45s}#E .po-marque .po-mbas>:nth-child(5){animation-delay:.52s}#E .po-marque .po-mbas>:nth-child(n+6){animation-delay:.6s}
+@keyframes poMonteIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#E .po-marque .po-mphotos{animation:poFondu 1s ease-out both}@keyframes poFondu{from{opacity:0}to{opacity:1}}
+#E .po .po-marque .po-mtitre,#E .po-marque .po-mtitre{font:600 31px/1.12 Literata,Georgia,serif;letter-spacing:-.02em}
+#E .po-marque .po-mtitre em{font:italic 800 1.06em/1 Literata,Georgia,serif;color:#B03562;-webkit-text-fill-color:#B03562}
+#E .po-mapple{position:relative;width:100%;margin-top:22px}#E .po-mapple .po-btn.apple{margin-top:0;width:100%}
+#E .po-mcerise{position:absolute;z-index:4;right:30px;bottom:calc(100% - 10px);width:50px;pointer-events:none;filter:drop-shadow(0 8px 8px rgba(90,20,45,.3));opacity:0;
+  animation:poCerise 1.5s 1.35s forwards,poCeriseB 4.5s ease-in-out 2.9s infinite;transform-origin:50% 90%}
+@keyframes poCerise{0%{opacity:1;transform:translate(-40px,-330px) rotate(-30deg);animation-timing-function:cubic-bezier(.55,0,.85,.35)}
+  48%{opacity:1;transform:translate(-14px,0) rotate(6deg);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  64%{transform:translate(-8px,-26px) rotate(-8deg);animation-timing-function:cubic-bezier(.55,0,.85,.35)}
+  78%{transform:translate(-3px,0) rotate(10deg);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  88%{transform:translate(-1px,-6px) rotate(-4deg)}100%{opacity:1;transform:none}}
+@keyframes poCeriseB{0%,100%{rotate:0deg}50%{rotate:-6deg}}
+#E.ouv-marque .po .po-n,#E.ouv-marque .po-bienv h2{font:600 30px/1.12 Literata,Georgia,serif;letter-spacing:-.02em}
+#E.ouv-marque .po .po-n em,#E.ouv-marque .po-bienv h2 em{font:italic 800 1.04em/1 Literata,Georgia,serif;color:#B03562;-webkit-text-fill-color:#B03562}
+@media (max-height:620px){#E .po .po-marque .po-mtitre,#E .po-marque .po-mtitre{font-size:26px}#E .po-mapple{margin-top:14px}#E .po-mcerise{width:42px}}
+@media (prefers-reduced-motion:reduce){#E .po-ilogo .pis,#E .po-ilogo .pib,#E .po-marque .po-mbas>*,#E .po-marque .po-mphotos{animation:none;opacity:1;transform:none;fill:#1E1C1B}#E .po-mcerise{animation:none;opacity:1}}#E.ouv-grille .po-frise{text-align:left}
 /* 28/11 : les bocaux en 3D (?ouv=bocaux3d, modules/bocaux3d.js) */
 #E .po-deco.bocaux3d{background:radial-gradient(90% 70% at 50% 42%,#FFF7FA 0%,#FBE3EC 48%,#F2C9D9 100%)}
 #E .po-b3{position:absolute;inset:0 0 34px;z-index:1;perspective:700px;opacity:0;transition:opacity .6s;touch-action:pan-y}
