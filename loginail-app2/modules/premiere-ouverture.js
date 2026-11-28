@@ -81,12 +81,12 @@
   const H = {
     choix: () => `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
       <span class="po-k">L’appli des prothésistes</span>${TITRE()}
-      <div class="po-bas">${TABLE ? `<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><button class="po-btn nacre" data-po="cree" style="margin-top:12px">Continuer avec mon e-mail ✦</button><p class="po-meme">Nouvelle ou déjà inscrite : c’est le même bouton.</p>`
+      <div class="po-bas">${TABLE ? `<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><button class="po-btn nacre" data-po="cree" style="margin-top:12px">Créer mon compte ✦</button><p class="po-meme">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p>`
         : `<button class="po-btn nacre" data-po="cree">Créer mon compte ✦</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>`}${legal}</div></div></div>`,
     compte: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-compte">${photo()}<div class="po-f">
       <div class="po-tete"><button class="po-retour" data-po="choix" aria-label="Retour">‹</button>${cree && !TABLE ? prog3(1) : ""}</div>
-      <span class="po-k">${TABLE ? "Ton compte pro" : cree ? "Crée ton compte pro" : "Contente de te revoir"}</span><h2 class="po-n">Ton <em>e-mail</em></h2>
-      <p>${TABLE ? "On t’envoie un code. Pas de mot de passe à retenir." : cree ? "On t’envoie un code pour créer ton compte. Pas de mot de passe à retenir." : "Le même que d’habitude :<br>on t’envoie un code pour te connecter."}</p>
+      <span class="po-k">${TABLE && cree ? "Ton compte pro" : cree ? "Crée ton compte pro" : "Contente de te revoir"}</span><h2 class="po-n">Ton <em>e-mail</em></h2>
+      <p>${TABLE && cree ? "On t’envoie un code. Pas de mot de passe à retenir." : cree ? "On t’envoie un code pour créer ton compte. Pas de mot de passe à retenir." : "Le même que d’habitude :<br>on t’envoie un code pour te connecter."}</p>
       ${TABLE ? "" : `<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><div class="po-ou">ou</div>`}
       <input class="po-saisie" id="po-m" type="email" inputmode="email" enterkeyhint="send" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ton@adresse.fr" value="${esc(s.mail || "")}">
       <button class="po-btn nacre" data-po="envoi"${/^\S+@\S+\.\S+$/.test(s.mail || "") ? "" : " disabled"}>Recevoir mon code ✦</button>
@@ -578,7 +578,7 @@
 #E .po-lienT .po-tete{margin-bottom:14px}#E .po-lienT{padding-top:max(64px,calc(env(safe-area-inset-top) + 28px))}#E .po-bas .po-tard2{margin-top:2px}#E .po-lienT .po-n{font-size:40px}
 @media (max-height:700px){#E .po-b .po-photo.grand{height:40%}#E .po-choix .po-meme{margin-top:8px!important}#E .po-choix .po-bas{padding-top:14px}}
 #E .po-aboT h2.po-n{font-size:40px}
-#E .po-meme{margin:12px 0 0!important;text-align:center;font-size:12.5px!important;color:#8A817A!important}#E .po-fin .po-lien{margin-top:14px}#E .po-frise{margin-top:14px;padding:4px 0 0 2px}#E .po-frise div{position:relative;padding:0 0 12px 26px;font-size:13px;line-height:1.35;color:#4F4643}#E .po-frise div b{display:block;font-weight:500;color:#1E1C1B}#E .po-frise div::before{content:"";position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#E79BB8,#C7A2E3)}#E .po-frise div:not(:last-child)::after{content:"";position:absolute;left:8.5px;top:16px;bottom:0;width:1.5px;background:#EADFD9}
+#E .po-cnx{border:0;background:none;padding:4px 2px;font:500 13px Jost,sans-serif;color:#2B1D20;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#E .po-meme{margin:12px 0 0!important;text-align:center;font-size:12.5px!important;color:#8A817A!important}#E .po-fin .po-lien{margin-top:14px}#E .po-frise{margin-top:14px;padding:4px 0 0 2px}#E .po-frise div{position:relative;padding:0 0 12px 26px;font-size:13px;line-height:1.35;color:#4F4643}#E .po-frise div b{display:block;font-weight:500;color:#1E1C1B}#E .po-frise div::before{content:"";position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#E79BB8,#C7A2E3)}#E .po-frise div:not(:last-child)::after{content:"";position:absolute;left:8.5px;top:16px;bottom:0;width:1.5px;background:#EADFD9}
 #E .po-fin .po-btn{margin-top:30px}#E .po-fin .po-btn.blanc{margin-top:12px}
 #E .po-pai2{position:absolute;pointer-events:none;font-size:22px;z-index:20}
 /* « Mon site » sans site : le BAM dans la vue, au-dessus de la barre du bas */
