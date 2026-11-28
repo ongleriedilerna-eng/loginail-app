@@ -498,8 +498,22 @@
     E.querySelectorAll('.dsp-vues [data-dsp="mode"]').forEach(b => { const on = b.dataset.m === (q.t === "mois" ? "mois" : "sem"); b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
     const s = E.querySelector(".dsp-sem"); if (!s) return; s.querySelector("div").innerHTML = nomQ(q);
     s.querySelector('[data-dsp="sav"]').disabled = !voisin(q, -1); s.querySelector('[data-dsp="sap"]').disabled = !voisin(q, 1); };
-  const puces = () => { const P = prestas(); if (!P.length) return "";
-    return `<div class="dsp-puces" role="tablist" aria-label="Pour quelle prestation ?">${P.map(p => `<button role="tab" data-dsp="presta" data-nom="${esc(p.nom)}" class="${ETAT.p && ETAT.p.nom === p.nom ? "on" : ""}" aria-selected="${!!(ETAT.p && ETAT.p.nom === p.nom)}">${esc(p.nom)}<small>${duree(p.vraie)}</small></button>`).join("")}</div>`; };
+  /* 28/11 nuit (Marie : « Partager mes dispos aussi, mettre comme Mes dispos de l'autre », « Le haut, comme l'Agenda ») :
+     plus de pastilles qui défilent ; « MES DISPOS » en petit, la prestation en majuscules espacées avec la petite flèche ⌄,
+     la durée dessous ; la toucher = la liste des prestations dans un panneau, le reste se floute (comme mes-dispos.js) */
+  const tete = () => { const P = prestas(), p = ETAT.p, seule = P.length < 2;
+    return `<div class="dsp-tete"><h3>Mes dispos</h3>${p ? `<button class="dsp-presta${seule ? " seule" : ""}" data-dsp="pmenu" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"${seule ? " disabled" : ""}><b>${esc(p.nom)}</b></button><span class="dsp-dur">${duree(p.vraie)}</span>` : ""}</div>
+      ${P.length > 1 ? `<div class="dsp-menu" role="listbox" aria-label="Pour quelle prestation ?">${P.map(x => `<button role="option" data-dsp="presta" data-nom="${esc(x.nom)}" class="${p && p.nom === x.nom ? "on" : ""}" aria-selected="${!!(p && p.nom === x.nom)}"><b>${esc(x.nom)}</b><small>${duree(x.vraie)}</small></button>`).join("")}</div>` : ""}`; };
+  const pmenu = on => { const d = E.querySelector(".fc .dsp"); if (!d || d.classList.contains("menu-on") === on) return;
+    const t = d.querySelector(".dsp-tete"), l = d.querySelector(".dsp-menu"); if (!l) return;
+    if (on) l.style.top = t.offsetTop + t.offsetHeight + 4 + "px";
+    d.classList.toggle("menu-on", on); const b = d.querySelector(".dsp-presta"); if (b) b.setAttribute("aria-expanded", on);
+    if (on) { const o = l.querySelector(".on"); if (o) o.scrollIntoView({ block: "nearest" }); } };
+  /* toucher à côté de la liste la ferme, et rien d'autre (pas la fenêtre, pas le bouton touché dessous) */
+  let avale = 0;
+  addEventListener("pointerdown", e => { if (E.querySelector(".fc .dsp.menu-on") && !(e.target.closest && e.target.closest(".dsp-menu,.dsp-presta"))) { e.preventDefault(); e.stopPropagation(); pmenu(false); avale = Date.now(); } }, true);
+  addEventListener("click", e => { if (avale && Date.now() - avale < 700) { avale = 0; e.preventDefault(); e.stopPropagation(); } }, true);
+  addEventListener("keydown", e => { if (e.key === "Escape" && E.querySelector(".fc .dsp.menu-on")) { e.stopPropagation(); pmenu(false); } }, true);
   /* changer de vue : l'image part du côté du doigt, la nouvelle arrive de l'autre côté */
   function versVue(q, sens) {
     const im = E.querySelector(".dsp-apercu img");
@@ -517,8 +531,7 @@
     ETAT.q = { t: "sem", n: Math.max(0, Math.min(NSEM - 1, o.n || 0)) };
     ETAT.p = (o.nom && prestas().find(p => p.nom === o.nom)) || laPresta();
     const u = lien(), c0 = CACHE[cleC(ETAT.q, ETAT.p)];
-    ouvre(`<div class="dsp"><h3>Mes dispos</h3>
-      ${puces()}
+    ouvre(`<div class="dsp">${tete()}
       ${enTete()}
       <div class="dsp-apercu${c0 ? "" : " charge"}" aria-label="Glisse à gauche ou à droite pour changer">${c0 ? apercuHtml(c0) : ""}</div>
       <div class="dsp-resa"><span>Elles réservent</span><div class="dsp-bascule dsp-petit">${[["ligne", "En ligne"], ["insta", "Par Insta"]].map(([m, t]) => `<button data-dsp="resa" data-m="${m}" class="${RESA() === m ? "on" : ""}">${t}</button>`).join("")}</div></div>
@@ -526,7 +539,6 @@
       ${!MEDIA() && peutPartager() ? `<div class="dsp-astuce">Puis touche « Enregistrer l’image »</div>` : ""}
       <div class="dsp-copie${u || RESA() === "insta" ? "" : " non"}" aria-live="polite">${copieTxt(u)}</div></div>`);
     E.querySelector(".feuille").classList.add("dsp-f"); majSem();
-    { const on = E.querySelector(".dsp-puces .on"); if (on) on.scrollIntoView({ block: "nearest", inline: "center" }); }
     if (u && RESA() === "ligne") copie().then(ok => { const m = E.querySelector(".dsp-copie"); if (m && !ok) { m.classList.add("attend"); m.innerHTML = "<i></i>Ton lien sera copié quand tu partageras"; } });
     prepare(ETAT.q).then(() => prechauffe(true, ETAT.p)); }
   /* 26/11 : le rond « Mes dispos » (mes-dispos.js) ouvre la story sur SA semaine et SA prestation */
@@ -552,9 +564,10 @@
     if (k === "mode") { const m = b.dataset.m; if (m === (ETAT.q.t === "mois" ? "mois" : "sem")) return;
       /* Mois → ce mois-ci (ou le suivant si celui-ci finit dans moins de 7 jours) ; Semaine → cette semaine */
       return versVue(m === "mois" ? { t: "mois", n: moisA() } : { t: "sem", n: 0 }, m === "mois" ? 1 : -1); }
-    if (k === "presta") { const p = prestas().find(x => x.nom === b.dataset.nom); if (!p || (ETAT.p && ETAT.p.nom === p.nom)) return; ETAT.p = p; ecrit(CLE_P, p.nom);
+    if (k === "pmenu") return pmenu(!E.querySelector(".fc .dsp.menu-on"));
+    if (k === "presta") { const p = prestas().find(x => x.nom === b.dataset.nom); pmenu(false); if (!p || (ETAT.p && ETAT.p.nom === p.nom)) return; ETAT.p = p; ecrit(CLE_P, p.nom);
       b.parentElement.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); });
-      b.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      const pb = E.querySelector(".dsp-presta b"), du = E.querySelector(".dsp-dur"); if (pb) pb.textContent = p.nom; if (du) du.textContent = duree(p.vraie);
       return prepare(ETAT.q).then(() => prechauffe(true, p)); }
     if (k === "resa") { const m = b.dataset.m; if (m === RESA()) return; ecrit("loginail-dispos-resa", m); b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
       const c = E.querySelector(".dsp-copie"), u = lien(); if (c) { c.classList.toggle("non", !u && m === "ligne"); c.classList.remove("attend"); c.innerHTML = copieTxt(u); }
@@ -598,7 +611,28 @@
 #E .dsp-vig>i{position:absolute;inset:8px 5px;border-radius:4px;background:rgba(255,255,255,.85);z-index:2}
 @keyframes dspSouffle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(3deg) translateY(-2px)}}
 #E .feuille.dsp-f{max-height:calc(100% - 40px)}
-#E .dsp h3{font:650 30px/1.1 'Literata Italique',Georgia,serif;letter-spacing:-.01em;margin:4px 0 0;text-align:center}   /* 28/11 (D148) */
+#E .dsp{position:relative}
+#E .dsp-tete{display:flex;flex-direction:column;align-items:center;text-align:center;padding:2px 34px 0}
+#E .dsp h3{margin:0;font:500 11.5px/1.2 Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);text-align:center}   /* 28/11 nuit : comme le rond « Mes dispos » de l'Agenda */
+#E .dsp-presta{max-width:100%;margin-top:8px;padding:4px;border:0;background:none;cursor:pointer;font:500 19px/1.25 Jost,sans-serif;color:var(--v-acc,#B5475E);letter-spacing:.16em;text-transform:uppercase;text-wrap:balance;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .12s}
+#E .dsp-presta:active{opacity:.55}
+#E .dsp-presta b{font-weight:500}
+#E .dsp-presta b::after{content:"";display:inline-block;width:11px;height:11px;margin-left:4px;vertical-align:.1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s}
+#E .dsp.menu-on .dsp-presta b::after{transform:rotate(180deg)}
+#E .dsp-presta.seule b::after{display:none}
+#E .dsp-presta:disabled{cursor:default;opacity:1}
+#E .dsp-dur{margin-top:2px;font-size:13px;font-weight:500;color:var(--v-fonce)}
+#E .dsp-menu{position:absolute;left:0;right:0;top:90px;z-index:6;max-height:min(62vh,400px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:8px;border-radius:26px;background:#FFFDFC;border:1px solid rgba(255,255,255,.95);box-shadow:0 30px 60px -24px rgba(80,30,40,.45),0 0 0 1px rgba(30,28,27,.05);transform-origin:50% 0;opacity:0;transform:translateY(-8px) scale(.96);visibility:hidden;pointer-events:none;transition:opacity .16s ease-in,transform .16s ease-in,visibility 0s .16s}
+#E .dsp-menu::-webkit-scrollbar{display:none}
+#E .dsp.menu-on .dsp-menu{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .22s cubic-bezier(.2,.9,.25,1),transform .22s cubic-bezier(.2,.9,.25,1)}
+#E .dsp-menu button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 16px;border:0;border-radius:18px;background:none;font:inherit;font-size:15.5px;line-height:1.2;text-align:left;cursor:pointer;transition:background .15s,transform .1s}
+#E .dsp-menu button b{min-width:0;font-weight:500;color:var(--v-fonce)}
+#E .dsp-menu button small{flex:none;font-size:13px;color:#7A716B}
+#E .dsp-menu button.on{background:var(--v-h2,#F6E1E5)}
+#E .dsp-menu button.on b,#E .dsp-menu button.on small{color:var(--v-acc,#B5475E)}
+#E .dsp-menu button:active{transform:scale(.97)}
+#E .dsp>*:not(.dsp-tete):not(.dsp-menu){transition:filter .2s,opacity .2s}
+#E .dsp.menu-on>*:not(.dsp-tete):not(.dsp-menu){filter:blur(3px);opacity:.5;pointer-events:none}
 #E .dsp-resa{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px;font-size:13px;color:var(--gris)}
 #E .dsp-bascule.dsp-petit{margin:0;flex:none;width:200px}#E .dsp-bascule.dsp-petit button{height:32px;font-size:13px}
 #E .dsp-bascule{display:flex;background:color-mix(in srgb,var(--v-rose,#F5E6E4) 70%,#E9E2DC);border-radius:99px;padding:3px;margin:12px 0 14px}
@@ -617,13 +651,7 @@
 #E .dsp-copie{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:#2E6B4F;margin-top:12px;text-align:center}
 #E .dsp-copie i{width:7px;height:7px;border-radius:50%;background:#3D8B66;flex:none}
 #E .dsp-copie.non,#E .dsp-copie.attend{color:var(--gris)}#E .dsp-copie.attend i{background:#C9BFB6}
-#E .dsp-puces{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 4px;padding:2px 16px 4px;scroll-padding:0 16px}
-#E .dsp-puces::-webkit-scrollbar{display:none}
-#E .dsp-puces button{flex:none;display:flex;align-items:center;gap:5px;line-height:1;min-height:40px;padding:0 14px;border:0;border-radius:99px;background:#fff;box-shadow:0 0 0 1px rgba(30,28,27,.12);font:inherit;font-size:14px;color:var(--v-fonce);white-space:nowrap;cursor:pointer;transition:background .18s,color .18s,transform .12s}
-#E .dsp-puces button small{font-size:12px;color:var(--gris);transition:color .18s}
-#E .dsp-puces button.on{background:var(--v-acc);color:#fff;box-shadow:none}
-#E .dsp-puces button.on small{color:rgba(255,255,255,.85)}
-#E .dsp-puces button:active,#E .dsp-sem button:active{transform:scale(.96)}
+#E .dsp-sem button:active{transform:scale(.96)}
 #E .dsp-sem{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px}
 #E .dsp-sem div{text-align:center;line-height:1.15}
 #E .dsp-sem b{display:block;font-size:15.5px;font-weight:500;color:var(--v-fonce)}
@@ -633,7 +661,7 @@
 #E .dsp-vues{margin:10px 0 6px}
 #E .dsp-apercu{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
 #E .dsp-apercu img{-webkit-user-drag:none;will-change:transform}
-@media (max-height:780px){#E .dsp-apercu{width:min(178px,46vw);margin-bottom:12px}#E .dsp h3{font-size:27px}#E .dsp-puces{margin-top:8px}}
+@media (max-height:780px){#E .dsp-apercu{width:min(178px,46vw);margin-bottom:12px}#E .dsp-presta{font-size:17.5px;margin-top:4px}}
 @media (max-height:620px){#E .dsp-apercu{width:min(140px,40vw)}}
 @media (prefers-reduced-motion:reduce){#E .dsp-vig,#E .dsp-apercu img,#E .dsp-apercu.charge::after{animation:none}}`;
   document.head.appendChild(st);
