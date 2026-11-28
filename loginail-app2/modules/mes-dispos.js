@@ -9,7 +9,7 @@
    et (27/11) elles se collent aux rendez-vous déjà pris (voir colle).
    26/11 (Marie : « fais voir aussi les créneaux qui sont pas libres, voir qui y a ») : les rendez-vous pris sont dessinés dans la grille
    (« Léa D. », comme l'agenda ; « Bloqué » pour un créneau bloqué), pour elle seule : jamais un prénom dans le message ni dans la story.
-   28/11 (Marie : « comme quand j'ouvre 2026 avec les mois ») : en haut, la prestation en grand avec la petite flèche ⌄ de « Novembre ⌄ » ;
+   28/11 (Marie : « comme quand j'ouvre 2026 avec les mois ») : en haut, la prestation écrite comme le mois de l'Agenda (majuscules espacées, D148) avec la même petite flèche ⌄ ;
    la toucher ouvre la liste des prestations dans un panneau de verre (le reste se floute), comme le panneau des mois de l'Agenda. */
 (function () {
   const PAS = 30, MARGE = 60, HORIZON = 84, TRANCHE = 28, CLE = "loginail-dispos-presta", H = 38;
@@ -307,14 +307,14 @@
 #E .md h3{margin:0;font:500 11.5px/1.2 Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gris)}
 #E .md-tete .md-pour{margin:4px 0 0!important;font-size:13.5px}
 #E .md button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#E .md-presta{max-width:100%;margin-top:7px;padding:2px 4px!important;font:400 30px/1.05 Italiana,'Cormorant Garamond',Georgia,serif!important;color:var(--v-acc,#B5475E)!important;letter-spacing:.01em;text-wrap:balance;-webkit-user-select:none;user-select:none;transition:opacity .12s}
+#E .md-presta{max-width:100%;margin-top:8px;padding:4px!important;font:500 19px/1.25 Jost,sans-serif!important;color:var(--v-acc,#B5475E)!important;letter-spacing:.16em;text-transform:uppercase;text-wrap:balance;-webkit-user-select:none;user-select:none;transition:opacity .12s}
 #E .md-presta:active{opacity:.55}
-#E .md-presta b{font-weight:400}
-#E .md-presta b::after{content:"";display:inline-block;width:12px;height:12px;margin-left:6px;vertical-align:.12em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s}
+#E .md-presta b{font-weight:500}
+#E .md-presta b::after{content:"";display:inline-block;width:11px;height:11px;margin-left:4px;vertical-align:.1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s}
 #E .md.menu-on .md-presta b::after{transform:rotate(180deg)}
 #E .md-presta.seule b::after{display:none}
 #E .md-presta:disabled{cursor:default;opacity:1}
-#E .md-dur{margin-top:3px;font-size:13px;font-weight:500;color:var(--v-fonce)}
+#E .md-dur{margin-top:2px;font-size:13px;font-weight:500;color:var(--v-fonce)}
 #E .md-dur:empty{display:none}
 #E .md-menu{position:absolute;left:12px;right:12px;top:110px;z-index:6;max-height:min(62%,400px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:8px;border-radius:26px;background:#FFFDFC;border:1px solid rgba(255,255,255,.95);box-shadow:0 30px 60px -24px rgba(80,30,40,.45),0 0 0 1px rgba(30,28,27,.05);transform-origin:50% 0;opacity:0;transform:translateY(-8px) scale(.96);visibility:hidden;pointer-events:none;transition:opacity .16s ease-in,transform .16s ease-in,visibility 0s .16s}
 #E .md-menu::-webkit-scrollbar{display:none}
@@ -377,7 +377,7 @@
 #E .feuille.md-f .fe-x{z-index:8}
 #E .md :is(.md-filtres button,.md-envoi,.md-fl):active{transform:scale(.96)}
 #E .md :is(.md-filtres button,.md-envoi,.md-fl,.md-menu button){transition:color .15s,background .15s,transform .12s}
-@media (max-height:700px){html.plein #E .feuille.md-f{height:calc(100% - 20px);max-height:calc(100% - env(safe-area-inset-top,0px) - 12px)}html.plein #E .md-presta{font-size:26px!important;margin-top:4px}html.plein #E .md-envoi{height:52px}}
+@media (max-height:700px){html.plein #E .feuille.md-f{height:calc(100% - 20px);max-height:calc(100% - env(safe-area-inset-top,0px) - 12px)}html.plein #E .md-presta{font-size:17.5px!important;margin-top:4px}html.plein #E .md-envoi{height:52px}}
 @media (max-height:640px){#E .md-story{min-height:40px;margin-top:2px;font-size:15px!important}#E .md-choisi{min-height:0;margin-bottom:6px;font-size:13px}#E .md-bas{padding-top:8px}#E .md-filtres button{height:38px}}
 @media (max-width:360px){#E .md-filtres{gap:14px}#E .md-filtres button{font-size:14.5px}}
 @media (prefers-reduced-motion:reduce){#E .md button,#E .md-menu,#E .md>*{transition:none!important}}`;
