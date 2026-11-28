@@ -53,7 +53,10 @@
   const legal = '<p class="po-legal">En continuant, tu acceptes nos <a data-a="lien3">conditions</a> et notre <a data-a="lien2">politique de confidentialité</a>.</p>';
   const POMME = '<svg viewBox="0 0 17 20" fill="#fff" aria-hidden="true"><path d="M14.1 10.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C4.2 5.1 2.6 6.1 1.7 7.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM11.6 3.4c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>';
   /* 28/11 (Marie : « enlève le petit logo, mets LOGINAIL au milieu, centré, et « L'appli pensée pour les prothésistes ongulaires », et SMS, rappels, agenda… fais plusieurs versions ») : ?e1=a|b|c */
-  const E1 = (location.search.match(/[?&]e1=(a|b|c|d)/) || [])[1] || "";
+  /* 28/11 (Marie : « on gardera le numéro 2 ») : par défaut, l'écran 1 = « Ton agenda. » où le dernier mot change ; ?e1=photo = l'ancien (la photo) */
+  const E1 = (location.search.match(/[?&]e1=(a|b|c|d|photo)/) || [])[1] || (TABLE ? "m" : "");
+  const MOTS1 = [["Ton", "agenda."], ["Tes", "clientes."], ["Ta", "caisse."], ["Ton", "site."], ["Tes", "rappels SMS."]];   /* le petit mot change aussi (Marie : « parle français ») */
+  const MOTHERO = () => `<div class="po-photo grand po-motc"><div class="po-mc"><div class="po-mct po-mcb">${MOTS1.map(([d, m], k) => `<span class="${k ? "" : "on"}"><i>${d}</i><br>${m}</span>`).join("")}</div><div class="po-mcp">${MOTS1.map((_, k) => `<i class="${k ? "" : "on"}"></i>`).join("")}</div></div></div>`;
   const ICO = { site: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
     agenda: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
     sms: '<svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 10h7"/></svg>' };
@@ -63,11 +66,12 @@
   const VITRINE = () => `<div class="po-photo grand po-vitrine" aria-hidden="true">
       <div class="po-vt g"><img src="${IMG}a-monsite.webp" alt=""></div><div class="po-vt d"><img src="${IMG}a-sms.webp" alt=""></div>
       <div class="po-vt m">${ECRANS.map((n, k) => `<img class="${k ? "" : "on"}" src="${IMG}a-${n}.webp" alt="">`).join("")}</div></div>`;
-  const TETE1 = () => E1 === "d" ? `<div class="po-e1"><div class="po-mot">LOGINAIL</div><h2 class="po-n po-gl">L’appli pensée pour<br><em>les prothésistes ongulaires.</em></h2><div class="po-icos"><span>${ICO.site}Ton site</span><span>${ICO.agenda}Ton agenda</span><span>${ICO.sms}Rappels SMS</span></div></div>`
+  const TETE1 = () => E1 === "m" ? `<div class="po-e1"><div class="po-mot">LOGINAIL</div><h2 class="po-n po-gl">L’appli pensée pour<br><em>les prothésistes ongulaires.</em></h2></div>`
+    : E1 === "d" ? `<div class="po-e1"><div class="po-mot">LOGINAIL</div><h2 class="po-n po-gl">L’appli pensée pour<br><em>les prothésistes ongulaires.</em></h2><div class="po-icos"><span>${ICO.site}Ton site</span><span>${ICO.agenda}Ton agenda</span><span>${ICO.sms}Rappels SMS</span></div></div>`
     : E1 === "a" ? `<div class="po-e1"><div class="po-marq"><i></i>LOGINAIL</div>${PHRASE}<div class="po-puces"><span>Ton site</span><span>Agenda</span><span>Clientes</span><span>Rappels SMS</span></div></div>`
     : E1 === "b" ? `<div class="po-e1">${PHRASE}<p class="po-ligne">Ton site <i>✦</i> Ton agenda <i>✦</i> Tes rappels SMS</p></div>`
     : `<div class="po-e1"><div class="po-marq"><i></i>LOGINAIL</div>${PHRASE}<div class="po-icos"><span>${ICO.site}Ton site</span><span>${ICO.agenda}Ton agenda</span><span>${ICO.sms}Rappels SMS</span></div></div>`;
-  const photo = grand => grand && E1 === "d" ? VITRINE() : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `${E1 === "b" ? '<span class="po-marq blanc"><i></i>LOGINAIL</span>' : E1 ? "" : '<span class="po-logo blanc"><i></i>LOGINAIL</span>'}
+  const photo = grand => E1 === "m" ? (grand ? MOTHERO() : `<div class="po-photo po-motc"></div>`) : grand && E1 === "d" ? VITRINE() : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `${E1 === "b" ? '<span class="po-marq blanc"><i></i>LOGINAIL</span>' : E1 && E1 !== "photo" ? "" : '<span class="po-logo blanc"><i></i>LOGINAIL</span>'}
     <img src="${IMG}c-coquillenacre.webp" style="right:22px;top:calc(max(56px,env(safe-area-inset-top) + 14px));width:54px" alt=""><img src="${IMG}c-cerisespixel.webp" style="left:30px;bottom:86px;width:46px;animation-delay:-1.8s" alt=""><img src="${IMG}c-bouledisco.webp" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt="">` : ""}</div>`;
   /* la scène « ça vibre et BAM » (Mon site sans site) */
   const scene = () => `<div class="po-scene"><div class="po-aa">
@@ -95,7 +99,7 @@
   /* ---------- les écrans ---------- */
   const H = {
     choix: () => `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
-      ${TABLE && E1 ? TETE1() : `<span class="po-k">L’appli des prothésistes</span>${TITRE()}`}
+      ${TABLE && E1 && E1 !== "photo" ? TETE1() : `<span class="po-k">L’appli des prothésistes</span>${TITRE()}`}
       <div class="po-bas">${TABLE ? `<div class="po-mapple"><img class="po-mcerise" src="${IMG}c-cerisedisco-grand.webp" alt=""><button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button></div><button class="po-btn po-mmail" data-po="cree">Continuer avec un e-mail</button>${legal}<p class="po-meme po-mdeja">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p>`
         : `<button class="po-btn nacre" data-po="cree">Créer mon compte ✦</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>${legal}`}</div></div></div>`,
     compte: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-compte">${photo()}<div class="po-f">
@@ -156,9 +160,13 @@
     document.documentElement.classList.remove("cx-ordi");
     S.bloque = !!S.user && !S.pret;   /* compte pas encore abonné : l'appli ne se redessine pas par-dessus */
     E.innerHTML = H[k]() + bas();
+    E.classList.toggle("ouv-m", E1 === "m" && TABLE);
     const el = E.querySelector(".po"); if (el && sens !== 0 && !RM()) el.classList.add(sens < 0 ? "entreG" : "entre");
     if (k === "compte") { const i = $("#po-m", E); i.addEventListener("input", () => { $('[data-po="envoi"]', E).disabled = !/^\S+@\S+\.\S+$/.test(i.value.trim()); }); setTimeout(() => { if (!i.value) i.focus(); }, 420); }
     if (k === "code") code6();
+    if (k === "choix" && E1 === "m" && !RM()) { const S = [...E.querySelectorAll(".po-mcb span")], P = [...E.querySelectorAll(".po-mcp i")]; let i = 0;
+      const t = setInterval(() => { if (!S[0] || !S[0].isConnected) return clearInterval(t); const a = S[i]; a.classList.remove("on"); a.classList.add("sort"); P[i].classList.remove("on");
+        i = (i + 1) % S.length; S[i].classList.remove("sort"); S[i].classList.add("on"); P[i].classList.add("on"); setTimeout(() => a.classList.remove("sort"), 600); }, 1900); }
     if (k === "choix" && E1 === "d") { const L = [...E.querySelectorAll(".po-vt.m img")]; let i = 0; const t = setInterval(() => { if (!L[0] || !L[0].isConnected) return clearInterval(t); L[i].classList.remove("on"); i = (i + 1) % L.length; L[i].classList.add("on"); }, 2600); }
     if (k === "prenom") { const i = $("#po-p", E); i.addEventListener("input", () => { $('[data-po="prenom-ok"]', E).disabled = !i.value.trim(); }); setTimeout(() => i.focus(), 420); }
     if (k === "enchantee") { uneLigne(); setTimeout(paillettes, 250); }
@@ -638,6 +646,18 @@
 #E .po-icos{display:flex;justify-content:center;gap:22px;margin-top:14px}#E .po-icos span{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#4F4643}
 #E .po-icos svg{width:42px;height:42px;padding:10px;border-radius:50%;background:#F5E6E4;fill:none;stroke:#B5475E;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;box-sizing:border-box}
 @media (max-height:700px){#E .po-e1 .po-n{font-size:27px}#E .po-icos{margin-top:10px}#E .po-icos svg{width:36px;height:36px;padding:8px}}
+/* les écrans suivants (e-mail, code…) : titres en Literata italique (D149) */
+#E.ouv-m .po .po-n,#E.ouv-m .po .po-n em,#E.ouv-m .po-bienv h2,#E.ouv-m .po-bienv h2 em{font:italic 800 30px/1.1 Literata,Georgia,serif;letter-spacing:-.01em;background:none;animation:none;color:#1E1C1B;-webkit-text-fill-color:#1E1C1B}
+#E.ouv-m .po .po-n em,#E.ouv-m .po-bienv h2 em{color:#B03562;-webkit-text-fill-color:#B03562}
+/* écran 1 par défaut : « Ton agenda. » (le dernier mot change) */
+#E .po-photo.po-motc{background:radial-gradient(100% 80% at 50% 40%,#FFF6F9 0%,#FBE3EC 55%,#F3CEDC 100%)}#E .po-photo.po-motc::after{display:none}
+#E .po-mc{position:absolute;inset:0 0 34px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#E .po-mct{font:italic 800 46px/1.1 Literata,Georgia,serif;letter-spacing:-.01em;color:#1E1C1B}
+#E .po-mcb{display:block;position:relative;overflow:hidden;width:100%;height:2.3em}#E .po-mcb i{font-style:italic;color:#1E1C1B}
+#E .po-mcb span{position:absolute;left:0;right:0;color:#B03562;opacity:0;transform:translateY(100%);transition:transform .55s cubic-bezier(.5,0,.2,1),opacity .55s}
+#E .po-mcb span.on{opacity:1;transform:none}#E .po-mcb span.sort{opacity:0;transform:translateY(-100%)}
+#E .po-mcp{display:flex;gap:6px;margin-top:14px}#E .po-mcp i{width:6px;height:6px;border-radius:50%;background:#E8C3D1}#E .po-mcp i.on{background:#B03562}
+@media (max-height:700px){#E .po-mct{font-size:40px}}@media (max-height:620px){#E .po-mct{font-size:32px}#E .po-mcp{margin-top:8px}}
 /* ?e1=d : la vitrine de l'appli (3 téléphones, celui du milieu change d'écran) + LOGINAIL écrit + phrase en Literata italique (D149) */
 #E .po-b .po-photo.po-vitrine.grand{height:min(390px,46%)}#E .po-photo.po-vitrine{background:radial-gradient(90% 80% at 50% 45%,#FFF6F9 0%,#FBE3EC 55%,#F3CEDC 100%);overflow:hidden}
 #E .po-photo.po-vitrine::after{background:linear-gradient(180deg,rgba(251,246,243,0) 70%,rgba(251,246,243,.9))}
