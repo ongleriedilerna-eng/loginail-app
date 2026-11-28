@@ -638,7 +638,7 @@
 #E .po-icos{display:flex;justify-content:center;gap:22px;margin-top:14px}#E .po-icos span{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#4F4643}
 #E .po-icos svg{width:42px;height:42px;padding:10px;border-radius:50%;background:#F5E6E4;fill:none;stroke:#B5475E;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;box-sizing:border-box}
 @media (max-height:700px){#E .po-e1 .po-n{font-size:27px}#E .po-icos{margin-top:10px}#E .po-icos svg{width:36px;height:36px;padding:8px}}
-/* ?e1=d : la vitrine de l'appli (3 téléphones, celui du milieu change d'écran) + LOGINAIL écrit + phrase en Gloock */
+/* ?e1=d : la vitrine de l'appli (3 téléphones, celui du milieu change d'écran) + LOGINAIL écrit + phrase en Literata italique (D149) */
 #E .po-b .po-photo.po-vitrine.grand{height:min(390px,46%)}#E .po-photo.po-vitrine{background:radial-gradient(90% 80% at 50% 45%,#FFF6F9 0%,#FBE3EC 55%,#F3CEDC 100%);overflow:hidden}
 #E .po-photo.po-vitrine::after{background:linear-gradient(180deg,rgba(251,246,243,0) 70%,rgba(251,246,243,.9))}
 #E .po-vt{position:absolute;bottom:-60px;left:50%;border-radius:24px;padding:4px;background:#1E1C1B;box-shadow:0 24px 40px -18px rgba(80,20,45,.5);overflow:hidden}
@@ -649,7 +649,7 @@
 #E .po-vt.g{margin-left:-46%;rotate:-9deg;animation:poVtg 7s ease-in-out infinite}#E .po-vt.d{margin-left:12%;rotate:9deg;animation:poVtd 7.5s ease-in-out infinite}
 @keyframes poVt{0%,100%{translate:0 0}50%{translate:0 -8px}}@keyframes poVtg{0%,100%{translate:0 0;rotate:-9deg}50%{translate:0 -10px;rotate:-7deg}}@keyframes poVtd{0%,100%{translate:0 0;rotate:9deg}50%{translate:0 -10px;rotate:7deg}}
 #E .po-e1 .po-icos{margin-top:12px}#E .po-mot{font:500 16px Jost,sans-serif;letter-spacing:.42em;padding-left:.42em;color:#1E1C1B}
-#E .po .po-n.po-gl,#E .po .po-n.po-gl em{font:400 29px/1.06 Gloock,Georgia,serif;letter-spacing:-.01em;background:none;animation:none;-webkit-text-fill-color:currentColor;color:#1E1C1B;font-style:normal}
+#E .po .po-n.po-gl,#E .po .po-n.po-gl em{font:italic 800 28px/1.1 Literata,Georgia,serif;letter-spacing:-.01em;background:none;animation:none;-webkit-text-fill-color:currentColor;color:#1E1C1B;font-style:italic}
 #E .po .po-n.po-gl em{color:#B03562;-webkit-text-fill-color:#B03562}
 @media (max-height:700px){#E .po .po-n.po-gl,#E .po .po-n.po-gl em{font-size:26px}#E .po-b .po-photo.po-vitrine.grand{height:40%}}
 @media (max-height:620px){#E .po .po-n.po-gl,#E .po .po-n.po-gl em{font-size:23px}#E .po-b .po-photo.po-vitrine.grand{height:30%}}
