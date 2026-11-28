@@ -53,7 +53,7 @@
   const legal = '<p class="po-legal">En continuant, tu acceptes nos <a data-a="lien3">conditions</a> et notre <a data-a="lien2">politique de confidentialité</a>.</p>';
   const POMME = '<svg viewBox="0 0 17 20" fill="#fff" aria-hidden="true"><path d="M14.1 10.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C4.2 5.1 2.6 6.1 1.7 7.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM11.6 3.4c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>';
   const photo = grand => `<div class="po-photo${grand ? " grand" : ""}">${grand ? `<span class="po-logo blanc"><i></i>LOGINAIL</span>
-    <img src="${IMG}c-coquillenacre.webp" style="right:22px;top:calc(max(56px,env(safe-area-inset-top) + 14px));width:54px" alt=""><img src="${IMG}c-cerisespixel.webp" style="left:30px;bottom:86px;width:46px;animation-delay:-1.8s" alt=""><img src="${IMG}c-bouledisco.webp" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt="">` : ""}</div>`;
+    <img src="${IMG}c-coquillenacre.webp" style="right:22px;top:calc(max(56px,env(safe-area-inset-top) + 14px));width:54px" alt=""><img src="${IMG}c-cerisedisco.webp" style="left:26px;bottom:82px;width:58px;animation-delay:-1.8s" alt=""><img src="${IMG}c-bouledisco.webp" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt="">` : ""}</div>`;
   /* la scène « ça vibre et BAM » (Mon site sans site) */
   const scene = () => `<div class="po-scene"><div class="po-aa">
         <img class="po-flt" src="${IMG}c-coquillenacre.webp" style="left:-58px;top:12%;width:56px" alt="">
@@ -80,7 +80,7 @@
   /* ---------- les écrans ---------- */
   const H = {
     choix: () => `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
-      <span class="po-k">L’appli des prothésistes</span>${TITRE()}
+      <span class="po-k po-sur"><img src="${IMG}c-cerisedisco.webp" alt="">Pensé par une prothésiste<img src="${IMG}c-noeudcerise.webp" alt=""></span>${TITRE()}
       <div class="po-bas">${TABLE ? `<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><button class="po-btn nacre" data-po="cree" style="margin-top:12px">Créer mon compte ✦</button><p class="po-meme">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p>`
         : `<button class="po-btn nacre" data-po="cree">Créer mon compte ✦</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>`}${legal}</div></div></div>`,
     compte: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-compte">${photo()}<div class="po-f">
@@ -593,6 +593,25 @@
 @media (max-height:620px){#E .po-b .po-photo.grand{height:30%}#E .po-choix .po-f{padding-top:20px}#E .po .po-n{font-size:31px}#E .po-6 input{height:54px}}
 @media (max-height:700px){#E .po-photo.grand{height:44%}#E .po-titre{margin-top:10px}#E .po-bienv h2{font-size:33px}#E .po h2{font-size:28px}#E .po-scene{margin-top:8px}#E .po>.po-prog,#E .po-haut{margin-bottom:16px}}
 @media (max-width:360px){#E .po-bienv h2{font-size:31px}#E .po-sous{font-size:11px!important}#E .po-sous i{margin:0 3px}#E .po-grille button{font-size:12px}}
-@media (prefers-reduced-motion:reduce){#E .po.entre,#E .po.entreG,#E .po-sous span,#E .po-sous i,#E .po-flt,#E .po-btn.nacre,#E .po-btn.nacre::after,#E .po-bienv h2{animation:none!important}#E .po-sous span,#E .po-sous i{opacity:1;transform:none}}`;
+@media (prefers-reduced-motion:reduce){#E .po.entre,#E .po.entreG,#E .po-sous span,#E .po-sous i,#E .po-flt,#E .po-btn.nacre,#E .po-btn.nacre::after,#E .po-bienv h2{animation:none!important}#E .po-sous span,#E .po-sous i{opacity:1;transform:none}}
+/* 28/11 (Marie : « on n'a pas nos couleurs ») : la charte de loginail.fr — rose poudré, framboise, écriture Literata, cerises disco */
+#E div.po:not(.po-prep){background:radial-gradient(130% 60% at 50% 0%,#FBE1EA 0%,#F9E8EA 45%,#F6EFEA 85%)}
+#E div.po.po-b{background:#F6EFEA}
+#E .po-f{background:linear-gradient(180deg,#FBE3EA 0%,#F9E9EA 45%,#F6EFEA 100%)}
+#E .po-photo::after{background:linear-gradient(180deg,rgba(30,20,25,.15),rgba(30,20,25,0) 40%,rgba(251,227,234,0) 70%,rgba(251,227,234,.9))}
+#E .po-k{color:#B03562}
+#E .po h2.po-n,#E .po-bienv h2{font:600 30px/1.12 Literata,Georgia,serif;letter-spacing:-.015em;color:#1E1C1B;background:none;-webkit-text-fill-color:#1E1C1B;animation:none;white-space:normal}
+#E .po h2.po-n em,#E .po-bienv h2 em{font:italic 800 1.22em/1.05 Literata,Georgia,serif;color:#B03562;-webkit-text-fill-color:#B03562}
+#E .po-choix h2.po-n{font-size:min(6.9vw,27px);margin-top:10px}#E .po-choix h2.po-n em{font-size:1.62em;letter-spacing:-.01em}
+#E .po-choix h2.po-n em::after{content:"✦";font-style:normal;font-size:.36em;vertical-align:.95em;margin-left:.12em;color:#E0628C;-webkit-text-fill-color:#E0628C}
+#E .po-sur{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.16em}#E .po-sur img{width:22px;filter:drop-shadow(0 4px 6px rgba(120,40,70,.25))}#E .po-sur img:last-child{width:24px}
+#E .po-btn.nacre{background:linear-gradient(110deg,#B03562,#D4527F 35%,#F08AB0 60%,#D4527F 80%,#B03562);background-size:260% 100%;text-shadow:0 1px 2px rgba(90,20,45,.35);box-shadow:0 12px 26px -12px rgba(176,53,98,.85),inset 0 1px 0 rgba(255,255,255,.35)}
+#E .po-part.nacre{background:linear-gradient(110deg,#B03562,#E0628C 55%,#F08AB0)}
+#E .po-saisie:focus,#E .po-f .po-saisie:focus{box-shadow:0 0 0 2px #E0628C,0 8px 20px -14px rgba(176,53,98,.5)}
+#E .po-6 input{font-family:Literata,Georgia,serif!important;font-weight:600!important;font-size:24px!important}
+#E .po-prog i.on,#E .po-prog3 i.on{background:#B03562}#E .po-range i{border-top-color:#B03562}
+#E .po-frise div::before{background:linear-gradient(135deg,#B03562,#F08AB0)}
+@media (max-height:700px){#E .po h2.po-n,#E .po-bienv h2{font-size:27px}#E .po-choix h2.po-n{font-size:min(6.6vw,25px)}#E .po-photo img[src*=cerisedisco]{width:46px;bottom:56px!important}}
+@media (max-height:620px){#E .po-photo img[src*=cerisedisco]{display:none}}`;
   document.head.appendChild(st);
 })();
