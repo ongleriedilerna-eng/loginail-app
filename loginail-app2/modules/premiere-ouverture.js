@@ -114,12 +114,12 @@
     lien: () => { const s = lis(); return `<div class="po po-lienE${TABLE ? " po-lienT" : ""}">${PO.dansAppli ? '<div class="po-tete"><button class="po-retour" data-po="retour-appli" aria-label="Retour">‹</button></div>' : ""}
       ${TABLE ? `<span class="po-k">Ton site · 1 minute</span><h2 class="po-n">Colle ton <em>lien</em></h2><p>Google Maps, Planity, Booksy ou ton site. On récupère ton nom, tes photos, tes prestations et tes horaires.</p>`
         : `<h2>Colle ton lien</h2><p>Ta fiche Google Maps, ta page sur une plateforme (Planity, Booksy…) ou ton site. On récupère ton nom, tes photos, tes prestations et tes horaires.</p>`}
-      <label class="po-champ"><span aria-hidden="true">🔗</span><input id="po-l" type="url" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Colle ton lien ici" value="${esc(s.lien || "")}"></label>
+      <label class="po-champ"><span aria-hidden="true">🔗</span><input id="po-l" type="url" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Colle ton lien ici" value="${esc(s.lien || (ESSAI ? "https://maps.app.goo.gl/nailsbydrimf" : ""))}"></label>
       <button class="po-coller" data-po="coller">Coller depuis le presse-papier</button>
       <div class="po-err" role="alert">${esc(s.erreur || "")}</div>
       <div class="po-ou5">Où trouver ton lien ? Touche :</div>
       <div class="po-grille">${PLAT.map(([k, n]) => `<button data-aide="${k}">${n}</button>`).join("")}</div><div class="po-aide" aria-live="polite"></div>
-      <div class="po-bas"><button class="po-btn${TABLE ? " nacre" : ""}" data-po="prepare"${s.lien ? "" : " disabled"}>${TABLE ? "Créer mon site ✦" : "Continuer"}</button><button class="po-lien" data-po="zero">Je n’ai pas de lien : je commence de zéro</button>${TABLE && !PO.dansAppli ? '<button class="po-lien po-tard2" data-po="voir">Plus tard · voir l’appli d’abord</button>' : ""}</div></div>`; },
+      <div class="po-bas"><button class="po-btn${TABLE ? " nacre" : ""}" data-po="prepare"${s.lien || ESSAI ? "" : " disabled"}>${TABLE ? "Créer mon site ✦" : "Continuer"}</button><button class="po-lien" data-po="zero">Je n’ai pas de lien : je commence de zéro</button>${TABLE && !PO.dansAppli ? '<button class="po-lien po-tard2" data-po="voir">Plus tard · voir l’appli d’abord</button>' : ""}</div></div>`; },
     prepare: () => { const s = lis(), q = new URLSearchParams({ p: s.zero ? "zero" : "creer", po: "1", sat: String(sat()), t: Date.now() }); if (s.lien && !s.zero) q.set("lien", s.lien); if (ESSAI) q.set("demo", "1");   /* essai : pas de vraie lecture de lien (payante) */
       return `<div class="po po-prep"><div class="po-pont"><iframe title="On prépare ton site" src="${SITE}appli-pont.html?${q}"></iframe></div></div>`; },
     plustard: () => `<div class="po po-tard"><div class="po-logo"><i></i>LOGINAIL</div>
