@@ -116,3 +116,18 @@
   font-display: swap;
   src: url(polices/Literata-800-italique-latin.woff2) format('woff2');
 }
+/* 28/11 : l'écriture des posts Instagram de Marie (sa DA) : DM Serif Display */
+@font-face {
+  font-family: 'DM Serif Display';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(polices/DMSerifDisplay-400-latin.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'DM Serif Display';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(polices/DMSerifDisplay-italique-latin.woff2) format('woff2');
+}
