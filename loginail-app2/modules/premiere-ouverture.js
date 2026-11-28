@@ -52,7 +52,20 @@
   const bas = () => '<div class="voile" data-a="fermer"></div><div class="feuille"><div class="poig"></div><div class="fc"></div></div><div class="toast"></div>';
   const legal = '<p class="po-legal">En continuant, tu acceptes nos <a data-a="lien3">conditions</a> et notre <a data-a="lien2">politique de confidentialité</a>.</p>';
   const POMME = '<svg viewBox="0 0 17 20" fill="#fff" aria-hidden="true"><path d="M14.1 10.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C4.2 5.1 2.6 6.1 1.7 7.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM11.6 3.4c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>';
-  const photo = grand => `<div class="po-photo${grand ? " grand" : ""}">${grand ? `<span class="po-logo blanc"><i></i>LOGINAIL</span>
+  /* 28/11 (Marie : « mets pas de photo […] un fond rose pâle et des bocaux qui flottent […] pour la 1re fois, faut que ça soit stylé ») :
+     2 essais sans photo — ?ouv=bocaux (les bocaux LOGINAIL du site qui flottent) et ?ouv=charms (des charms qui flottent autour du logo) */
+  const OUV = (location.search.match(/[?&]ouv=(bocaux|charms)/) || [])[1] || "";
+  /* [charm, gauche %, haut %, largeur px, rotation, loin (flou) ?, durée s] */
+  const FLOT = {
+    bocaux: [["cerisedisco", 6, 9, 64, -14, 0, 6], ["coeurchrome", 76, 6, 58, 12, 0, 7], ["etoile4", 44, 4, 26, 8, 1, 5], ["perle", 4, 72, 40, 0, 1, 8],
+      ["papilloncyber", 78, 70, 56, -10, 0, 6.5], ["bouledisco", 60, 80, 34, 0, 1, 7.5], ["etoilecristal", 26, 84, 28, -6, 1, 5.5]],
+    charms: [["cerisedisco", 3, 4, 80, -14, 0, 6], ["coeurchrome", 72, 5, 72, 12, 0, 7], ["papilloncyber", 2, 58, 66, -10, 0, 7.5], ["bouledisco", 74, 56, 62, 0, 0, 6.5],
+      ["perle", 50, 74, 40, 0, 0, 5.5], ["noeudcerise", 26, 70, 40, 8, 1, 8], ["etoilecristal", 88, 36, 28, 10, 1, 5], ["sucettecoeur", 48, 6, 30, -18, 1, 6], ["coeurroseclair", 34, 20, 24, 14, 1, 7]],
+    petit: [["cerisedisco", 6, 22, 50, -14, 0, 6], ["coeurchrome", 80, 14, 44, 12, 0, 7], ["etoile4", 50, 18, 22, 8, 1, 5]] };
+  const flot = l => l.map(([n, x, y, w, r, loin, d]) => `<img class="po-fl${loin ? " loin" : ""}" src="${IMG}c-${n}.webp" style="left:${x}%;top:${y}%;width:${w}px;--r:${r}deg;--d:${d}s;animation-delay:-${(x + y) % 5}s" alt="">`).join("");
+  const deco = grand => `<div class="po-photo po-deco${grand ? " grand " + OUV : ""}">${grand ? (OUV === "bocaux" ? `${flot(FLOT.bocaux)}<canvas class="po-boc" aria-label="LOGINAIL en bocaux remplis de charms"></canvas>`
+    : `${flot(FLOT.charms)}<span class="po-logo po-gros"><i></i>LOGINAIL</span>`) : flot(FLOT.petit)}</div>`;
+  const photo = grand => OUV ? deco(grand) : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `<span class="po-logo blanc"><i></i>LOGINAIL</span>
     <img src="${IMG}c-coquillenacre.webp" style="right:22px;top:calc(max(56px,env(safe-area-inset-top) + 14px));width:54px" alt=""><img src="${IMG}c-cerisespixel.webp" style="left:30px;bottom:86px;width:46px;animation-delay:-1.8s" alt=""><img src="${IMG}c-bouledisco.webp" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt="">` : ""}</div>`;
   /* la scène « ça vibre et BAM » (Mon site sans site) */
   const scene = () => `<div class="po-scene"><div class="po-aa">
@@ -136,6 +149,74 @@
   function sat() { try { const d = document.createElement("div"); d.style.cssText = "position:fixed;top:0;left:0;height:0;padding-top:env(safe-area-inset-top);visibility:hidden;pointer-events:none";
     document.body.appendChild(d); const v = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return Math.round(v); } catch (e) { return 0; } }
 
+  /* les bocaux LOGINAIL (repris du bas de loginail.fr, 19-20/11) : des lettres en verre remplies de charms ; on touche, ils sautent */
+  const NOMS_B = ["cerisedisco", "ceriseruban", "cerisecoeur", "cerisesrouges", "noeudcerise", "perle", "bouledisco", "coeurchrome", "coeurroseclair", "coeurcristal", "coeurperles",
+    "etoilecristal", "etoile4", "diamant", "sucettecoeur", "bonbon", "papilloncyber", "saturne", "arcencielperles", "fleurivoire", "baguettemagique", "coquillagefrangipanier"];
+  async function bocaux(cv) {
+    if (!cv) return; try { await document.fonts.load("100px BagelBocal"); } catch (e) {}
+    if (!cv.isConnected) return;
+    const ctx = cv.getContext("2d"), DPR = Math.min(2, window.devicePixelRatio || 1), T = "LOGINAIL";
+    const W = Math.min((cv.parentElement.clientWidth || 360) - 36, 380), GAP = Math.max(3, W * .012);
+    const mes = fs => { ctx.font = fs + "px BagelBocal"; return [...T].reduce((s, ch) => s + ctx.measureText(ch).width, 0) + GAP * (T.length - 1); };
+    let FS = 200; while (mes(FS) > W - 4 && FS > 30) FS -= 1;
+    const SY = 1.32; ctx.font = FS + "px BagelBocal";
+    const asc = Math.max(...[...T].map(ch => ctx.measureText(ch).actualBoundingBoxAscent)) * SY + Math.max(6, FS * .12);
+    const BASE = Math.round(asc + FS * .06), H = Math.round(BASE + FS * .24);
+    cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + "px"; cv.style.height = H + "px";
+    const lettres = []; { let x = (W - mes(FS)) / 2; for (const ch of T) { const m = ctx.measureText(ch); lettres.push({ ch, x, y: BASE, w: m.width, top: BASE - m.actualBoundingBoxAscent * SY }); x += m.width + GAP; } }
+    const calque = () => { const c = document.createElement("canvas"); c.width = W * DPR; c.height = H * DPR; const g = c.getContext("2d"); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.font = FS + "px BagelBocal"; return [c, g]; };
+    const lettresEn = (g, how) => lettres.forEach(l => { g.save(); g.translate(l.x, l.y); g.scale(1, SY); g.lineWidth = g.lineWidth / Math.sqrt(SY); g[how](l.ch, 0, 0); g.restore(); });
+    const PAROI = Math.max(4, FS * .075), PM = Math.max(2, FS * .034);
+    const M = document.createElement("canvas"); M.width = W; M.height = H; const m = M.getContext("2d"); m.font = FS + "px BagelBocal"; m.fillStyle = "#000"; lettresEn(m, "fillText");
+    m.globalCompositeOperation = "destination-out"; m.lineWidth = PM * 2; m.lineJoin = "round"; m.strokeStyle = "#000"; lettresEn(m, "strokeText");
+    const A = m.getImageData(0, 0, W, H).data; const dedans = (x, y) => { x |= 0; y |= 0; return x >= 0 && y >= 0 && x < W && y < H && A[(y * W + x) * 4 + 3] > 128; };
+    const libre = (x, y, r) => { if (!dedans(x, y)) return false; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; if (!dedans(x + Math.cos(a) * r, y + Math.sin(a) * r)) return false; } return true; };
+    const [FOND, f] = calque();
+    lettres.forEach(l => { const cx = l.x + l.w / 2, gr = f.createRadialGradient(cx, BASE + FS * .08, 1, cx, BASE + FS * .08, l.w * .62); gr.addColorStop(0, "rgba(120,40,70,.22)"); gr.addColorStop(1, "rgba(120,40,70,0)");
+      f.fillStyle = gr; f.beginPath(); f.ellipse(cx, BASE + FS * .08, l.w * .62, FS * .07, 0, 0, Math.PI * 2); f.fill(); });
+    { const gr = f.createLinearGradient(0, BASE - asc, 0, BASE); gr.addColorStop(0, "rgba(255,255,255,.66)"); gr.addColorStop(1, "rgba(255,240,246,.45)"); f.fillStyle = gr; lettresEn(f, "fillText"); }
+    const [HAUT, h] = calque();
+    h.lineJoin = "round"; h.lineWidth = PAROI * 1.6; h.strokeStyle = "rgba(255,255,255,.66)"; lettresEn(h, "strokeText");
+    h.lineWidth = 1.6; h.strokeStyle = "rgba(255,255,255,.98)"; lettresEn(h, "strokeText");
+    h.lineWidth = 1; h.strokeStyle = "rgba(150,90,110,.35)"; lettresEn(h, "strokeText");
+    { const [R, r] = calque(); lettres.forEach(l => { r.save(); r.translate(l.x + l.w * .24, l.top + FS * .18); r.rotate(-.12);
+        const gr = r.createLinearGradient(-6, 0, 8, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.5, "rgba(255,255,255,.85)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+        r.fillStyle = gr; r.beginPath(); r.roundRect(-FS * .035, 0, FS * .07, (BASE - l.top) * .55, FS * .035); r.fill(); r.restore();
+        r.fillStyle = "rgba(255,255,255,.95)"; r.beginPath(); r.arc(l.x + l.w * .72, l.top + FS * .14, FS * .025, 0, Math.PI * 2); r.fill();
+        const gb = r.createLinearGradient(0, BASE - FS * .16, 0, BASE); gb.addColorStop(0, "rgba(120,40,70,0)"); gb.addColorStop(1, "rgba(120,40,70,.18)"); r.fillStyle = gb; r.fillRect(l.x, BASE - FS * .16, l.w, FS * .16); });
+      r.setTransform(1, 0, 0, 1, 0, 0); r.globalCompositeOperation = "destination-in"; r.drawImage(M, 0, 0, W * DPR, H * DPR); h.drawImage(R, 0, 0, W, H); }
+    const imgs = {}; await Promise.all(NOMS_B.map(n => new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = IMG + "c-" + n + ".webp"; imgs[n] = i; })));
+    if (!cv.isConnected) return;
+    const R0 = Math.max(5, FS * .082), B = []; let essais = 0;
+    while (B.length < 44 && essais < 90000) { essais++; const x = Math.random() * W, y = Math.random() * H, r = R0 * (.78 + Math.random() * .5);
+      if (!libre(x, y, r)) continue; if (B.some(b => Math.hypot(b.x - x, b.y - y) < (b.r + r) * .95)) continue;
+      B.push({ x, y, r, vx: 0, vy: 0, a: Math.random() * 6.28, va: 0, im: imgs[NOMS_B[B.length % NOMS_B.length]] }); }
+    let secousse = 0, t0 = performance.now(), prochaine = 700; const gy = .3, FREIN = .985;
+    function dessine() { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(FOND, 0, 0); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      for (const b of B) { ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); const s = b.r * 2.5; if (b.im.naturalWidth) ctx.drawImage(b.im, -s / 2, -s / 2, s, s); ctx.restore(); }
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(HAUT, 0, 0); }
+    function pas(t) {
+      if (!cv.isConnected) return;
+      if (!RM() && t - t0 > prochaine) { secousse = prochaine === 700 ? 3.2 : 1.4; prochaine = t - t0 + 5200; }   /* ils sautent à l'arrivée, puis un petit sursaut de temps en temps : ça vit */
+      for (const b of B) { b.vy += gy; if (secousse > 0) { b.vx += (Math.random() - .5) * secousse; b.vy += (Math.random() - .5) * secousse - secousse * .25; }
+        b.vx *= FREIN; b.vy *= FREIN;
+        const nx = b.x + b.vx; if (libre(nx, b.y, b.r)) b.x = nx; else { b.vx *= -.35; b.va += b.vy * .02; }
+        const ny = b.y + b.vy; if (libre(b.x, ny, b.r)) b.y = ny; else { b.vy *= -.35; b.vx *= .9; b.va = b.vx / b.r; }
+        b.va = b.va * .9 + (b.vx / b.r) * .1; b.a += b.va; b.va *= .96; }
+      for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const p = B[i], q = B[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, mn = (p.r + q.r) * .92;
+        if (d < mn) { const k = (mn - d) / d / 2, ux = dx * k, uy = dy * k; if (libre(p.x - ux, p.y - uy, p.r)) { p.x -= ux; p.y -= uy; } if (libre(q.x + ux, q.y + uy, q.r)) { q.x += ux; q.y += uy; }
+          const rv = (q.vx - p.vx) * dx / d + (q.vy - p.vy) * dy / d; if (rv < 0) { const im = -rv * .5; p.vx -= im * dx / d; p.vy -= im * dy / d; q.vx += im * dx / d; q.vy += im * dy / d; } } }
+      secousse *= .85; if (secousse < .05) secousse = 0; dessine(); requestAnimationFrame(pas); }
+    const pousse = (e, fo) => { const R = cv.getBoundingClientRect(), k0 = R.width / W, x = (e.clientX - R.left) / k0, y = (e.clientY - R.top) / k0, RAY = FS * .55;
+      for (const b of B) { const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy); if (d > RAY) continue; const k = (1 - d / RAY) * fo, u = d || 1;
+        b.vx += dx / u * k * 5 + (Math.random() - .5) * k * 2; b.vy += dy / u * k * 4 - k * 5; b.va += (Math.random() - .5) * k * .4; } };
+    let appui = false;
+    cv.addEventListener("pointerdown", e => { appui = true; pousse(e, 1.6); });
+    cv.addEventListener("pointermove", e => { if (appui) pousse(e, .35); });
+    addEventListener("pointerup", () => { appui = false; }); addEventListener("pointercancel", () => { appui = false; });
+    cv.classList.add("on"); requestAnimationFrame(pas);
+  }
+
   function montre(k, sens) {
     PO.ecran = k; PO.tour++;
     document.documentElement.classList.remove("cx-ordi");
@@ -144,6 +225,7 @@
     const el = E.querySelector(".po"); if (el && sens !== 0 && !RM()) el.classList.add(sens < 0 ? "entreG" : "entre");
     if (k === "compte") { const i = $("#po-m", E); i.addEventListener("input", () => { $('[data-po="envoi"]', E).disabled = !/^\S+@\S+\.\S+$/.test(i.value.trim()); }); setTimeout(() => { if (!i.value) i.focus(); }, 420); }
     if (k === "code") code6();
+    if (k === "choix" && OUV === "bocaux") bocaux($(".po-boc", E));
     if (k === "prenom") { const i = $("#po-p", E); i.addEventListener("input", () => { $('[data-po="prenom-ok"]', E).disabled = !i.value.trim(); }); setTimeout(() => i.focus(), 420); }
     if (k === "enchantee") { uneLigne(); setTimeout(paillettes, 250); }
     if (k === "lien") { const i = $("#po-l", E); i.addEventListener("input", () => { const b = $('[data-po="prepare"]', E); if (b) b.disabled = !i.value.trim(); $(".po-err", E).textContent = ""; }); }
@@ -597,6 +679,20 @@
 /* 28/11 (Marie : « je préfère avant […] une écriture avec la couleur de tes clientes […] et le bouton pareil ») :
    les titres d'une seule couleur framboise (plus le dégradé de plusieurs couleurs), les boutons de la même framboise */
 #E .po .po-n,#E .po .po-n em,#E .po-bienv h2,#E .po-bienv h2 em{background:none;color:#A03A63;-webkit-text-fill-color:#A03A63;animation:none}
-#E .po-btn.nacre,#E .po-part.nacre{background:#A03A63;animation:none;text-shadow:none;box-shadow:0 12px 26px -12px rgba(160,58,99,.8)}`;
+#E .po-btn.nacre,#E .po-part.nacre{background:#A03A63;animation:none;text-shadow:none;box-shadow:0 12px 26px -12px rgba(160,58,99,.8)}
+/* 28/11 : l'ouverture SANS photo (?ouv=bocaux / ?ouv=charms) — fond rose pâle, charms et bocaux qui flottent */
+#E .po-deco{background:radial-gradient(120% 95% at 50% 35%,#FFF4F8 0%,#FBE4EC 50%,#F4D2DF 100%);overflow:hidden}
+#E .po-deco::after{background:linear-gradient(180deg,rgba(251,246,243,0) 72%,rgba(251,246,243,.7))}
+#E .po-deco::before{content:"";position:absolute;inset:0;background:radial-gradient(2px 2px at 18% 30%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 72% 22%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 84% 62%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 30% 76%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 55% 12%,#fff 50%,transparent 51%);opacity:.9}
+#E .po-deco img.po-fl{position:absolute;z-index:1;rotate:var(--r);filter:drop-shadow(0 12px 14px rgba(120,40,70,.28));animation:poFlot var(--d) ease-in-out infinite}
+#E .po-deco img.po-fl.loin{z-index:0;filter:blur(1.6px) drop-shadow(0 8px 10px rgba(120,40,70,.18));opacity:.8}
+@keyframes poFlot{0%,100%{translate:0 0;transform:rotate(0)}50%{translate:0 -12px;transform:rotate(7deg)}}
+#E .po-boc{position:absolute;z-index:2;left:50%;top:50%;translate:-50% -56%;opacity:0;transition:opacity .5s;animation:poBoc 6s ease-in-out infinite;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#E .po-boc.on{opacity:1}
+@keyframes poBoc{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-10px) rotate(1.2deg)}}
+#E .po-logo.po-gros{position:absolute;z-index:2;left:50%;top:44%;translate:-50% -50%;gap:14px;font:500 22px Jost,sans-serif;letter-spacing:.36em;color:#2B1D20;animation:poBoc 6s ease-in-out infinite}
+#E .po-logo.po-gros i{width:56px;height:30px;background:#2B1D20;box-shadow:0 10px 20px -8px rgba(60,20,40,.5)}#E .po-logo.po-gros i::after{width:24px;height:24px;top:3px;right:3px;background:#FBE4EC}
+@media (max-height:620px){#E .po-b .po-deco.grand{height:31%}#E .po-deco img.po-fl{scale:.7}#E .po-deco img.po-fl.loin{display:none}#E .po-boc{top:60%}#E .po-logo.po-gros{top:56%;font-size:17px;gap:10px}#E .po-logo.po-gros i{width:44px;height:24px}#E .po-logo.po-gros i::after{width:18px;height:18px}}
+@media (prefers-reduced-motion:reduce){#E .po-deco img.po-fl,#E .po-boc,#E .po-logo.po-gros{animation:none}}`;
   document.head.appendChild(st);
 })();
