@@ -81,8 +81,8 @@
   const H = {
     choix: () => `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
       <span class="po-k">L’appli des prothésistes</span>${TITRE()}
-      <div class="po-bas">${TABLE ? `<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><button class="po-btn nacre" data-po="cree" style="margin-top:12px">Créer mon compte ✦</button><p class="po-meme">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p>`
-        : `<button class="po-btn nacre" data-po="cree">Créer mon compte ✦</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>`}${legal}</div></div></div>`,
+      <div class="po-bas">${TABLE ? `<div class="po-mapple"><img class="po-mcerise" src="${IMG}c-cerisedisco-grand.webp" alt=""><button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button></div><button class="po-btn po-mmail" data-po="cree">Continuer avec un e-mail</button>${legal}<p class="po-meme po-mdeja">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p>`
+        : `<button class="po-btn nacre" data-po="cree">Créer mon compte ✦</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>${legal}`}</div></div></div>`,
     compte: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-compte">${photo()}<div class="po-f">
       <div class="po-tete"><button class="po-retour" data-po="choix" aria-label="Retour">‹</button>${cree && !TABLE ? prog3(1) : ""}</div>
       <span class="po-k">${TABLE && cree ? "Ton compte pro" : cree ? "Crée ton compte pro" : "Contente de te revoir"}</span><h2 class="po-n">Ton <em>e-mail</em></h2>
@@ -593,6 +593,23 @@
 @media (max-height:620px){#E .po-b .po-photo.grand{height:30%}#E .po-choix .po-f{padding-top:20px}#E .po .po-n{font-size:31px}#E .po-6 input{height:54px}}
 @media (max-height:700px){#E .po-photo.grand{height:44%}#E .po-titre{margin-top:10px}#E .po-bienv h2{font-size:33px}#E .po h2{font-size:28px}#E .po-scene{margin-top:8px}#E .po>.po-prog,#E .po-haut{margin-bottom:16px}}
 @media (max-width:360px){#E .po-bienv h2{font-size:31px}#E .po-sous{font-size:11px!important}#E .po-sous i{margin:0 3px}#E .po-grille button{font-size:12px}}
-@media (prefers-reduced-motion:reduce){#E .po.entre,#E .po.entreG,#E .po-sous span,#E .po-sous i,#E .po-flt,#E .po-btn.nacre,#E .po-btn.nacre::after,#E .po-bienv h2{animation:none!important}#E .po-sous span,#E .po-sous i{opacity:1;transform:none}}`;
+@media (prefers-reduced-motion:reduce){#E .po.entre,#E .po.entreG,#E .po-sous span,#E .po-sous i,#E .po-flt,#E .po-btn.nacre,#E .po-btn.nacre::after,#E .po-bienv h2{animation:none!important}#E .po-sous span,#E .po-sous i{opacity:1;transform:none}}
+/* 28/11 (Marie : « remets comme avant » … « ça c'était bien ») : l'écran d'avant, avec le bas gardé de la proposition :
+   la cerise disco tombe et se pose sur « Continuer avec Apple », « Continuer avec un e-mail » en rose pâle, « Déjà inscrite ? Me connecter » */
+#E .po-mapple{position:relative;width:100%;max-width:420px}#E .po-mapple .po-btn.apple{margin-top:0;width:100%}
+#E .po-choix .po-f .po-mapple .po-btn{max-width:none}
+#E .po-btn.po-mmail{margin-top:12px;background:#F3E3E6;color:#2B1D20;box-shadow:none}
+#E .po-choix .po-legal{margin-top:12px}
+#E .po-mdeja{margin:8px 0 0!important;font-size:13.5px!important;color:#5F5751!important}#E .po-mdeja .po-cnx{font-weight:500;font-size:13.5px;text-decoration:none;color:#1E1C1B}
+#E .po-mcerise{position:absolute;z-index:4;right:30px;bottom:calc(100% - 10px);width:50px;pointer-events:none;filter:drop-shadow(0 8px 8px rgba(90,20,45,.3));opacity:0;
+  animation:poCerise 1.5s .9s forwards,poCeriseB 4.5s ease-in-out 2.4s infinite;transform-origin:50% 90%}
+@keyframes poCerise{0%{opacity:1;transform:translate(-40px,-330px) rotate(-30deg);animation-timing-function:cubic-bezier(.55,0,.85,.35)}
+  48%{opacity:1;transform:translate(-14px,0) rotate(6deg);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  64%{transform:translate(-8px,-26px) rotate(-8deg);animation-timing-function:cubic-bezier(.55,0,.85,.35)}
+  78%{transform:translate(-3px,0) rotate(10deg);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  88%{transform:translate(-1px,-6px) rotate(-4deg)}100%{opacity:1;transform:none}}
+@keyframes poCeriseB{0%,100%{rotate:0deg}50%{rotate:-6deg}}
+@media (max-height:620px){#E .po-mcerise{width:42px}#E .po-choix .po-mapple .po-btn,#E .po-choix .po-mmail{height:48px}#E .po-btn.po-mmail{margin-top:8px}}
+@media (prefers-reduced-motion:reduce){#E .po-mcerise{animation:none;opacity:1}}`;
   document.head.appendChild(st);
 })();
