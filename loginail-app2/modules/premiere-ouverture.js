@@ -54,7 +54,7 @@
   const POMME = '<svg viewBox="0 0 17 20" fill="#fff" aria-hidden="true"><path d="M14.1 10.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C4.2 5.1 2.6 6.1 1.7 7.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM11.6 3.4c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>';
   /* 28/11 (Marie : « mets pas de photo […] un fond rose pâle et des bocaux qui flottent […] pour la 1re fois, faut que ça soit stylé ») :
      2 essais sans photo — ?ouv=bocaux (les bocaux LOGINAIL du site qui flottent) et ?ouv=charms (des charms qui flottent autour du logo) */
-  const OUV = (location.search.match(/[?&]ouv=(bocaux3d|bocaux|charms)/) || [])[1] || "";
+  const OUV = (location.search.match(/[?&]ouv=(grille|bocaux3d|bocaux|charms)/) || [])[1] || "";
   /* [charm, gauche %, haut %, largeur px, rotation, loin (flou) ?, durée s] */
   const FLOT = {
     bocaux: [["cerisedisco", 6, 9, 64, -14, 0, 6], ["coeurchrome", 76, 6, 58, 12, 0, 7], ["etoile4", 44, 4, 26, 8, 1, 5], ["perle", 4, 72, 40, 0, 1, 8],
@@ -65,7 +65,7 @@
   const flot = l => l.map(([n, x, y, w, r, loin, d]) => `<img class="po-fl${loin ? " loin" : ""}" src="${IMG}c-${n}.webp" style="left:${x}%;top:${y}%;width:${w}px;--r:${r}deg;--d:${d}s;animation-delay:-${(x + y) % 5}s" alt="">`).join("");
   const deco = grand => `<div class="po-photo po-deco${grand ? " grand " + OUV : ""}">${grand ? (OUV === "bocaux3d" ? '<div class="po-b3" aria-label="LOGINAIL en bocaux de verre remplis de charms"></div>' : OUV === "bocaux" ? `${flot(FLOT.bocaux)}<canvas class="po-boc" aria-label="LOGINAIL en bocaux remplis de charms"></canvas>`
     : `${flot(FLOT.charms)}<span class="po-logo po-gros"><i></i>LOGINAIL</span>`) : flot(FLOT.petit)}</div>`;
-  const photo = grand => OUV ? deco(grand) : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `<span class="po-logo blanc"><i></i>LOGINAIL</span>
+  const photo = grand => OUV === "grille" ? `<div class="po-photo po-mband">${["cerise-amande", "stiletto-nude", "bordeaux-court"].map(n => `<img src="${IMG}g-${n}.webp" alt="">`).join("")}</div>` : OUV ? deco(grand) : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `<span class="po-logo blanc"><i></i>LOGINAIL</span>
     <img src="${IMG}c-coquillenacre.webp" style="right:22px;top:calc(max(56px,env(safe-area-inset-top) + 14px));width:54px" alt=""><img src="${IMG}c-cerisespixel.webp" style="left:30px;bottom:86px;width:46px;animation-delay:-1.8s" alt=""><img src="${IMG}c-bouledisco.webp" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt="">` : ""}</div>`;
   /* la scène « ça vibre et BAM » (Mon site sans site) */
   const scene = () => `<div class="po-scene"><div class="po-aa">
@@ -90,9 +90,20 @@
     if (ESSAI) { S.user = null; return demarre({ user: { id: "demo", email: lis().mail || "demo@loginail.fr" } }); }
     const { data } = await sb.auth.getSession(); S.user = null; demarre(data.session); }
 
+  /* 28/11 (Marie + Lylian : « ça fait trop Claude, on comprend rien, c'est même pas centré », exemple d'une appli d'ongles) : ?ouv=grille —
+     un mur de vraies photos d'ongles (le salon Dilerna de Marie) qui défile doucement, puis TOUT CENTRÉ : le logo, une phrase claire, les boutons */
+  const MURP = [["cerise-amande", "bordeaux-bagues", "french-amande", "chocolat-coffin"], ["stiletto-nude", "bordeaux-stiletto", "ombre-blanc", "beige-coffin"], ["classique", "bordeaux-court", "cerise-amande", "french-amande"]];
+  const LOGOM = '<svg class="po-mlogo" viewBox="0 0 288 130" aria-hidden="true"><rect x="0" y="5" width="225" height="120" rx="60" fill="#1E1C1B"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#1E1C1B"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="#F3EEE8"/></svg>';
+  const MUR = () => `<div class="po po-mur po-choix"><div class="po-mphotos" aria-hidden="true">${MURP.map((c, k) => `<div class="po-mcol c${k}">${c.concat(c).map(n => `<img src="${IMG}g-${n}.webp" alt="">`).join("")}</div>`).join("")}</div>
+    <div class="po-mbas"><div class="po-mmarque">${LOGOM}<span>LOGINAIL</span></div>
+      <h2 class="po-mtitre">L’appli des prothésistes.</h2><p class="po-msous">Ton site, ton agenda, tes clientes et tes rappels SMS, au même endroit.</p>
+      <button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button>
+      <button class="po-btn po-mmail" data-po="cree">Continuer avec un e-mail</button>
+      ${legal}<p class="po-mdeja">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p></div></div>`;
+
   /* ---------- les écrans ---------- */
   const H = {
-    choix: () => `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
+    choix: () => OUV === "grille" && TABLE ? MUR() : `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
       <span class="po-k">L’appli des prothésistes</span>${TITRE()}
       <div class="po-bas">${TABLE ? `<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><button class="po-btn nacre" data-po="cree" style="margin-top:12px">Créer mon compte ✦</button><p class="po-meme">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p>`
         : `<button class="po-btn nacre" data-po="cree">Créer mon compte ✦</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>`}${legal}</div></div></div>`,
@@ -222,6 +233,7 @@
     document.documentElement.classList.remove("cx-ordi");
     S.bloque = !!S.user && !S.pret;   /* compte pas encore abonné : l'appli ne se redessine pas par-dessus */
     E.innerHTML = H[k]() + bas();
+    E.classList.toggle("ouv-grille", OUV === "grille" && TABLE);
     const el = E.querySelector(".po"); if (el && sens !== 0 && !RM()) el.classList.add(sens < 0 ? "entreG" : "entre");
     if (k === "compte") { const i = $("#po-m", E); i.addEventListener("input", () => { $('[data-po="envoi"]', E).disabled = !/^\S+@\S+\.\S+$/.test(i.value.trim()); }); setTimeout(() => { if (!i.value) i.focus(); }, 420); }
     if (k === "code") code6();
@@ -695,6 +707,36 @@
 #E .po-logo.po-gros i{width:56px;height:30px;background:#2B1D20;box-shadow:0 10px 20px -8px rgba(60,20,40,.5)}#E .po-logo.po-gros i::after{width:24px;height:24px;top:3px;right:3px;background:#FBE4EC}
 @media (max-height:620px){#E .po-b .po-deco.grand{height:31%}#E .po-deco img.po-fl{scale:.7}#E .po-deco img.po-fl.loin{display:none}#E .po-boc{top:60%}#E .po-logo.po-gros{top:56%;font-size:17px;gap:10px}#E .po-logo.po-gros i{width:44px;height:24px}#E .po-logo.po-gros i::after{width:18px;height:18px}}
 @media (prefers-reduced-motion:reduce){#E .po-deco img.po-fl,#E .po-boc,#E .po-logo.po-gros{animation:none}}
+/* 28/11 : l'écran 1 « mur de photos » (?ouv=grille) */
+#E .po-mur{padding:0;background:#FBF6F3;overflow:hidden}
+#E .po-mphotos{position:relative;flex:1 1 0;min-height:120px;display:flex;gap:10px;padding:0 12px;overflow:hidden}
+#E .po-mphotos::before,#E .po-mphotos::after{content:"";position:absolute;left:0;right:0;z-index:2;pointer-events:none}
+#E .po-mphotos::before{top:0;height:max(70px,calc(env(safe-area-inset-top) + 40px));background:linear-gradient(#FBF6F3,rgba(251,246,243,0))}
+#E .po-mphotos::after{bottom:0;height:48%;background:linear-gradient(rgba(251,246,243,0),rgba(251,246,243,.85) 55%,#FBF6F3 80%)}
+#E .po-mcol{flex:1;display:flex;flex-direction:column;gap:10px;animation:poMonte 70s linear infinite}
+#E .po-mcol.c1{margin-top:-60px;animation-name:poDescend;animation-duration:80s}#E .po-mcol.c2{margin-top:-24px;animation-duration:76s}
+#E .po-mcol img{display:block;width:100%;aspect-ratio:1/1.3;object-fit:cover;border-radius:22px;background:#EFE6E2}
+@keyframes poMonte{to{transform:translateY(-50%)}}@keyframes poDescend{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+#E .po-mbas{flex:none;position:relative;z-index:3;margin-top:-34px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px calc(18px + env(safe-area-inset-bottom,0px))}
+#E .po-mmarque{display:flex;align-items:center;gap:10px;font:500 15px Jost,sans-serif;letter-spacing:.34em;padding-left:.34em;color:#1E1C1B}
+#E .po-mlogo{width:40px;height:auto;flex:none}
+#E .po .po-mtitre{font:500 30px/1.1 Jost,sans-serif;letter-spacing:-.025em;color:#1E1C1B;margin:14px 0 0;background:none;-webkit-text-fill-color:#1E1C1B;animation:none;text-align:center}
+#E .po .po-msous{font-size:15px;line-height:1.4;color:#5F5751;margin:10px 0 0;max-width:320px}
+#E .po-mbas .po-btn{max-width:none;height:54px}
+#E .po-mbas .po-btn.apple{margin-top:22px}
+#E .po-btn.po-mmail{margin-top:12px;background:#F3E3E6;color:#2B1D20;box-shadow:none}
+#E .po-mbas .po-legal{margin-top:14px}
+#E .po-mdeja{margin:10px 0 0!important;font-size:14px!important;color:#5F5751!important}#E .po-mdeja .po-cnx{font-weight:500;font-size:14px;text-decoration:none;color:#1E1C1B}
+@media (max-height:620px){#E .po .po-mtitre{font-size:25px;margin-top:10px}#E .po .po-msous{font-size:13.5px}#E .po-mbas .po-btn{height:48px}#E .po-mbas .po-btn.apple{margin-top:14px}#E .po-btn.po-mmail{margin-top:8px}#E .po-mbas{margin-top:-22px}}
+@media (prefers-reduced-motion:reduce){#E .po-mcol{animation:none}}
+#E .po-photo.po-mband{background:#FBF6F3;display:flex;gap:8px;padding:0 12px}#E .po-photo.po-mband img{position:static;flex:1;min-width:0;height:100%;object-fit:cover;border-radius:18px;animation:none;filter:none;rotate:none}
+#E .po-photo.po-mband::after{background:linear-gradient(180deg,rgba(251,246,243,.9),rgba(251,246,243,0) 30%,rgba(251,246,243,0) 60%,rgba(251,246,243,.95))}
+/* le même style simple et centré sur les écrans suivants (e-mail, code, Colle ton lien, mois offert…) */
+#E.ouv-grille .po-f,#E.ouv-grille .po:not(.po-mur):not(.po-prep){text-align:center}
+#E.ouv-grille .po .po-k{align-self:center}
+#E.ouv-grille .po .po-n,#E.ouv-grille .po .po-n em,#E.ouv-grille .po-bienv h2,#E.ouv-grille .po-bienv h2 em{font:500 30px/1.1 Jost,sans-serif;font-style:normal;letter-spacing:-.025em;color:#1E1C1B;-webkit-text-fill-color:#1E1C1B;background:none;animation:none;white-space:normal}
+#E.ouv-grille .po-btn.nacre,#E.ouv-grille .po-part.nacre{background:#1E1C1B;color:#fff;box-shadow:none;text-shadow:none;animation:none}#E.ouv-grille .po-btn.nacre::after{display:none}
+#E.ouv-grille .po-6{justify-content:center}#E.ouv-grille .po-frise{text-align:left}
 /* 28/11 : les bocaux en 3D (?ouv=bocaux3d, modules/bocaux3d.js) */
 #E .po-deco.bocaux3d{background:radial-gradient(90% 70% at 50% 42%,#FFF7FA 0%,#FBE3EC 48%,#F2C9D9 100%)}
 #E .po-b3{position:absolute;inset:0 0 34px;z-index:1;perspective:700px;opacity:0;transition:opacity .6s;touch-action:pan-y}
