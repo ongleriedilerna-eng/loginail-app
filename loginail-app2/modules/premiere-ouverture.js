@@ -54,7 +54,7 @@
   const POMME = '<svg viewBox="0 0 17 20" fill="#fff" aria-hidden="true"><path d="M14.1 10.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C4.2 5.1 2.6 6.1 1.7 7.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM11.6 3.4c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>';
   /* 28/11 (Marie : « mets pas de photo […] un fond rose pâle et des bocaux qui flottent […] pour la 1re fois, faut que ça soit stylé ») :
      2 essais sans photo — ?ouv=bocaux (les bocaux LOGINAIL du site qui flottent) et ?ouv=charms (des charms qui flottent autour du logo) */
-  const OUV = (location.search.match(/[?&]ouv=(bocaux|charms)/) || [])[1] || "";
+  const OUV = (location.search.match(/[?&]ouv=(bocaux3d|bocaux|charms)/) || [])[1] || "";
   /* [charm, gauche %, haut %, largeur px, rotation, loin (flou) ?, durée s] */
   const FLOT = {
     bocaux: [["cerisedisco", 6, 9, 64, -14, 0, 6], ["coeurchrome", 76, 6, 58, 12, 0, 7], ["etoile4", 44, 4, 26, 8, 1, 5], ["perle", 4, 72, 40, 0, 1, 8],
@@ -63,7 +63,7 @@
       ["perle", 50, 74, 40, 0, 0, 5.5], ["noeudcerise", 26, 70, 40, 8, 1, 8], ["etoilecristal", 88, 36, 28, 10, 1, 5], ["sucettecoeur", 48, 6, 30, -18, 1, 6], ["coeurroseclair", 34, 20, 24, 14, 1, 7]],
     petit: [["cerisedisco", 6, 22, 50, -14, 0, 6], ["coeurchrome", 80, 14, 44, 12, 0, 7], ["etoile4", 50, 18, 22, 8, 1, 5]] };
   const flot = l => l.map(([n, x, y, w, r, loin, d]) => `<img class="po-fl${loin ? " loin" : ""}" src="${IMG}c-${n}.webp" style="left:${x}%;top:${y}%;width:${w}px;--r:${r}deg;--d:${d}s;animation-delay:-${(x + y) % 5}s" alt="">`).join("");
-  const deco = grand => `<div class="po-photo po-deco${grand ? " grand " + OUV : ""}">${grand ? (OUV === "bocaux" ? `${flot(FLOT.bocaux)}<canvas class="po-boc" aria-label="LOGINAIL en bocaux remplis de charms"></canvas>`
+  const deco = grand => `<div class="po-photo po-deco${grand ? " grand " + OUV : ""}">${grand ? (OUV === "bocaux3d" ? '<div class="po-b3" aria-label="LOGINAIL en bocaux de verre remplis de charms"></div>' : OUV === "bocaux" ? `${flot(FLOT.bocaux)}<canvas class="po-boc" aria-label="LOGINAIL en bocaux remplis de charms"></canvas>`
     : `${flot(FLOT.charms)}<span class="po-logo po-gros"><i></i>LOGINAIL</span>`) : flot(FLOT.petit)}</div>`;
   const photo = grand => OUV ? deco(grand) : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `<span class="po-logo blanc"><i></i>LOGINAIL</span>
     <img src="${IMG}c-coquillenacre.webp" style="right:22px;top:calc(max(56px,env(safe-area-inset-top) + 14px));width:54px" alt=""><img src="${IMG}c-cerisespixel.webp" style="left:30px;bottom:86px;width:46px;animation-delay:-1.8s" alt=""><img src="${IMG}c-bouledisco.webp" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt="">` : ""}</div>`;
@@ -226,6 +226,7 @@
     if (k === "compte") { const i = $("#po-m", E); i.addEventListener("input", () => { $('[data-po="envoi"]', E).disabled = !/^\S+@\S+\.\S+$/.test(i.value.trim()); }); setTimeout(() => { if (!i.value) i.focus(); }, 420); }
     if (k === "code") code6();
     if (k === "choix" && OUV === "bocaux") bocaux($(".po-boc", E));
+    if (k === "choix" && OUV === "bocaux3d" && window.__bocaux3d) window.__bocaux3d($(".po-b3", E), IMG, RM());
     if (k === "prenom") { const i = $("#po-p", E); i.addEventListener("input", () => { $('[data-po="prenom-ok"]', E).disabled = !i.value.trim(); }); setTimeout(() => i.focus(), 420); }
     if (k === "enchantee") { uneLigne(); setTimeout(paillettes, 250); }
     if (k === "lien") { const i = $("#po-l", E); i.addEventListener("input", () => { const b = $('[data-po="prepare"]', E); if (b) b.disabled = !i.value.trim(); $(".po-err", E).textContent = ""; }); }
@@ -693,6 +694,13 @@
 #E .po-logo.po-gros{position:absolute;z-index:2;left:50%;top:44%;translate:-50% -50%;gap:14px;font:500 22px Jost,sans-serif;letter-spacing:.36em;color:#2B1D20;animation:poBoc 6s ease-in-out infinite}
 #E .po-logo.po-gros i{width:56px;height:30px;background:#2B1D20;box-shadow:0 10px 20px -8px rgba(60,20,40,.5)}#E .po-logo.po-gros i::after{width:24px;height:24px;top:3px;right:3px;background:#FBE4EC}
 @media (max-height:620px){#E .po-b .po-deco.grand{height:31%}#E .po-deco img.po-fl{scale:.7}#E .po-deco img.po-fl.loin{display:none}#E .po-boc{top:60%}#E .po-logo.po-gros{top:56%;font-size:17px;gap:10px}#E .po-logo.po-gros i{width:44px;height:24px}#E .po-logo.po-gros i::after{width:18px;height:18px}}
-@media (prefers-reduced-motion:reduce){#E .po-deco img.po-fl,#E .po-boc,#E .po-logo.po-gros{animation:none}}`;
+@media (prefers-reduced-motion:reduce){#E .po-deco img.po-fl,#E .po-boc,#E .po-logo.po-gros{animation:none}}
+/* 28/11 : les bocaux en 3D (?ouv=bocaux3d, modules/bocaux3d.js) */
+#E .po-deco.bocaux3d{background:radial-gradient(90% 70% at 50% 42%,#FFF7FA 0%,#FBE3EC 48%,#F2C9D9 100%)}
+#E .po-b3{position:absolute;inset:0 0 34px;z-index:1;perspective:700px;opacity:0;transition:opacity .6s;touch-action:pan-y}
+#E .po-b3.on{opacity:1}
+#E .po-b3 .po-b3-b{position:absolute;z-index:2;will-change:transform}
+#E .po-b3 .po-b3-c{position:absolute;will-change:transform;pointer-events:none}
+#E .po-b3 .p0{z-index:3}#E .po-b3 .p1{z-index:1;opacity:.92}#E .po-b3 .p2{z-index:0;opacity:.6}`;
   document.head.appendChild(st);
 })();
