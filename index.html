@@ -50,7 +50,11 @@ html.cx-ordi .ecran{width:100%!important;height:100%!important;border-radius:0!i
 .cxo-boite{text-align:center;max-width:560px;width:100%;position:relative;z-index:2;animation:cxoIn .5s cubic-bezier(.2,.8,.2,1) both}
 @keyframes cxoIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .cxo .cxo-k{display:block;text-align:center;font:500 12px Jost;letter-spacing:.22em;text-transform:uppercase;color:#B03562}
-.cxo .serif{font-family:'Abril Fatface',serif;font-weight:400;letter-spacing:-.015em;line-height:1.02}
+.cxo .serif{font-family:'Literata Italique',Georgia,serif;font-weight:650;letter-spacing:-.01em;line-height:1.04}
+/* 28/11 nuit (D149, Marie : « on fait tout avec Literata italique […] pour l'appli quand elle démarre ») : les titres des écrans du début = Literata italique,
+   comme les onglets (D148). 1re ouverture (modules/premiere-ouverture.js, qui pose ses propres styles plus loin : d'où « html #E ») : seule l'écriture change, couleurs et nacré gardés. */
+.cx h1{font-family:'Literata Italique',Georgia,serif;font-weight:650;letter-spacing:-.01em}
+html #E .po h2,html #E .po h2 em,html #E .po-bienv h2,html #E .po .po-n,html #E .po .po-n em,html #E .po-prix b,html #E .po-fete b{font-family:'Literata Italique',Georgia,serif;font-style:normal;font-weight:650;letter-spacing:-.01em}
 .cxo .serif em{font-style:normal;color:#B03562;white-space:nowrap}
 .cxo-boite h1{font-size:clamp(44px,4.8vw,66px);margin:16px 0 0}
 .cxo-boite h1 .l2{display:block;font-size:.46em;margin-top:.45em;color:#B03562}
