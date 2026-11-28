@@ -726,6 +726,11 @@ const ecranInactif = () => window.__abo.ecran();
 async function rangeBrouillonOublie(user, b0) {
   /* 27/11 (D128, « le lien avant le compte ») : son site fait à la 1re ouverture est dans le téléphone, en entier : c'est lui qu'on range (celui du compte est allégé) */
   const bPo = !b0 && window.__po ? window.__po.brouillon() : null;
+  /* 28/11 (gratuit) : elle vient de payer depuis « Mettre mon site en ligne » → son site passe en ligne */
+  const libre = !!(window.__abo && window.__abo.gratuit && window.__abo.gratuit());
+  if (!libre && window.__po && window.__po.veutEnLigne()) { const { data: s0 } = await sb.from("sites").select("slug,en_ligne").maybeSingle();
+    if (s0 && !s0.en_ligne) { const { error } = await sb.from("sites").update({ en_ligne: true }).eq("pro_id", user.id); if (!error) S.poMisEnLigne = true; }
+    window.__po.veutEnLigne(false); if (s0) return; }
   const b = b0 || bPo || user.user_metadata?.brouillon; if (!b || typeof b !== "object" || (window.SB_DEMO && !b0 && !bPo)) return;
   const { data: deja, error: e0 } = await sb.from("sites").select("slug").maybeSingle(); if (e0 || deja) return;
   const pf = await sb.from("profils").select("nom_salon").eq("id", user.id).maybeSingle();
@@ -742,7 +747,7 @@ async function rangeBrouillonOublie(user, b0) {
   const d = { ...b }; delete d.univers; delete d.exempleFictif; delete d._charmsU;
   const base = String(b.nom || b.prenom || "mon-salon").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 34) || "mon-salon";
   for (let n = 1; n <= 30; n++) { const slug = (n === 1 ? base : base + "-" + n).padEnd(3, "0");
-    const { error } = await sb.from("sites").insert({ pro_id: user.id, slug, donnees: d, en_ligne: true }); if (!error) break;
+    const { error } = await sb.from("sites").insert({ pro_id: user.id, slug, donnees: d, en_ligne: !libre }); if (!error) break;
     if (!/duplicate|unique/i.test(error.message)) throw error; }
   if (!b0 && !window.SB_DEMO) await sb.auth.updateUser({ data: { brouillon: null } });
 }

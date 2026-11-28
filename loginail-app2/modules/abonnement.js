@@ -47,12 +47,18 @@
   async function synchroSilencieuse() { const j = await recusDeLiPhone(); if (!j.length) return false; try { const r = await envoie(j); return !!r.actif; } catch (e) { console.error(e); return false; } }
 
   /* utilisée par demarre() : vrai = on ferme l'appli et on montre l'écran d'abonnement */
+  /* 28/11 (Marie : « il faut qu'elles puissent avoir accès à l'application, même si elles n'ont pas encore payé ») : GRATUIT.
+     Pas payé = l'appli est ouverte (agenda, clientes, caisse, son site en brouillon) ; ce qui part chez les clientes
+     (site en ligne, réservations, SMS) demande l'abonnement. ?avant = l'ancienne règle « pas payé = pas d'accès ». */
+  const LIBRE = !/[?&]avant/.test(location.search);
   async function bloque() {
     if (window.SB_DEMO) return false;
     try {
-      if (await actif()) { lisLigne(); return false; }
-      if (NP() && await synchroSilencieuse() && await actif()) { lisLigne(); return false; }
-      await lisLigne(); return true;
+      if (await actif()) { A.paye = true; lisLigne(); return false; }
+      if (NP() && await synchroSilencieuse() && await actif()) { A.paye = true; lisLigne(); return false; }
+      await lisLigne(); A.paye = false;
+      if (LIBRE) return !!(window.__po && await window.__po.aCreer());   /* seulement juste après le compte : « Colle ton lien » */
+      return true;
     } catch (e) { console.error(e); return false; }   /* serveur injoignable : on n'enferme personne dehors (le serveur bloque déjà les écritures) */
   }
 
@@ -148,7 +154,7 @@
     return "";
   }
   window.__abo = {
-    bloque, ecran, envoie,
+    bloque, ecran, envoie, paye: () => !!A.paye,
     /* 27/11 (D128) : 1er abonnement (ni arrêté, ni impayé) → la 1re ouverture passe d'abord par son prénom et son site (modules/premiere-ouverture.js) */
     premiere: () => { const l = A.ligne || {}; return !(l.apple_original_id || ["arrete", "impaye"].includes(l.statut)); },
     ligneReglages: L => NP() ? L("Mon abonnement", esc(texteReglages() || "Gérer dans les réglages Apple"), "abo-gerer") + L("Restaurer mes achats", "", "abo-restaurer", "")

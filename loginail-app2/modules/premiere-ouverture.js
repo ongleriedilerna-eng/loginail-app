@@ -68,6 +68,15 @@
   /* 27/11 (Marie : « Ton salon dans ta poche […] ça fait cliché », puis « B · Site, agenda ») : le titre de l'écran 1 */
   const TITRE = () => `<h2 class="po-n">Ton site, ton agenda,<br><em>tes clientes.</em></h2><p>Et tes rappels SMS, au même endroit. 1er mois offert.</p>`;
 
+  /* 28/11 (Marie) : GRATUIT — l'appli est ouverte sans payer ; payer = mettre son site en ligne (et ce qui part chez les clientes) */
+  const LIBRE = TABLE, PK = "loginail-essai-paye", EK = "loginail-po-enligne";
+  const paye = () => ESSAI ? localStorage.getItem(PK) === "1" : !!(window.__abo && window.__abo.paye && window.__abo.paye());
+  if (window.__abo) window.__abo.gratuit = () => LIBRE && !paye();
+  /* elle entre dans l'appli, sans payer */
+  async function entre() { S.bloque = false;
+    if (ESSAI) { S.user = null; return demarre({ user: { id: "demo", email: lis().mail || "demo@loginail.fr" } }); }
+    const { data } = await sb.auth.getSession(); S.user = null; demarre(data.session); }
+
   /* ---------- les écrans ---------- */
   const H = {
     choix: () => `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
@@ -140,6 +149,8 @@
   window.__po = {
     actif: () => !!E.querySelector(".po"),
     /* son site fait à la 1re ouverture (gardé dans le téléphone) : c'est lui qui est rangé dans son compte après le paiement */
+    aCreer: async () => ["choix", "compte", "code"].includes(PO.ecran) ? await avantAbo() : null,   /* juste après le compte, pas aux ouvertures suivantes */
+    veutEnLigne: v => { try { if (v === false) localStorage.removeItem(EK); else return localStorage.getItem(EK) === "1"; } catch (e) {} return false; },
     brouillon: () => { if (!lis().fait) return null; try { const b = JSON.parse(localStorage.getItem("loginail-brouillon")); return b && b.nom ? b : null; } catch (e) { return null; } },
     montre, lis,
   };
@@ -216,7 +227,8 @@
   }
   /* « Mon site » tant qu'elle n'a pas de site : le BAM et « Créer mon site ✦ » (remplace le petit iPhone qui changeait de style, creer-site.js) */
   const si0 = VUES.si;
-  VUES.si = () => { if (!(S.user && !S.site)) return si0();
+  VUES.si = () => { if (brouillonSeul()) return enHaut(si0(), pret());
+    if (!(S.user && !S.site)) return si0();
     setTimeout(() => bam(E.querySelector(".vue.on .po-bienv")), 0);
     return `<div class="po po-bienv po-dansvue"><div class="po-titre"><span class="po-k">Ton site de prothésiste</span><h2>Prêt en <em>1 minute.</em></h2>
       <p class="po-sous"><span>Colle ton lien</span><i>·</i><span>Choisis ton style</span><i>·</i><span>Active ton site</span></p></div>
@@ -268,6 +280,7 @@
     else if (k === "deja-cree") { PO.mode = "cree"; note({ mode: "cree" }); envoi(b); }
     else if (k === "prenom-ok") prenomOk(b);
     else if (k === "lien") { PO.dansAppli = false; note({ voir: 0 }); montre("lien"); }
+    else if (k === "voir" && LIBRE) { note({ voir: 1 }); entre(); }
     else if (k === "voir") { note({ voir: 1 }); S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran(); }   /* pas payé = pas d'accès : son mois offert (Apple), puis l'appli */
     else if (k === "pas-maintenant") { note({ voir: 0 }); montre(TABLE ? "lien" : "enchantee", -1); }
     else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); montre("lien"); }
@@ -280,7 +293,8 @@
       if (estInsta(l)) { err.textContent = "Instagram ne suffit pas : colle ta fiche Google Maps, ta page Planity ou Booksy, ou ton site."; return; }
       $("#po-l", E).blur(); note({ lien: l, zero: false, erreur: "" }); montre("prepare"); }
     else if (k === "zero") { note({ zero: true, erreur: "" }); montre("prepare"); }
-    else if (k === "abo") { S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran(); }
+    else if (k === "abo") { try { localStorage.setItem(EK, "1"); } catch (e) {} S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran(); }
+    else if (k === "plustard" && LIBRE) { window.__po.veutEnLigne(false); if (S.pret) { S.bloque = false; squelette(); rendu(); } else entre(); }
     else if (k === "plustard") { montre("plustard"); S.bloque = true; }
     else if (k === "partage") partage();
     else if (k === "fete-x") { S.poFete = ""; rendu(); }
@@ -300,6 +314,7 @@
       try { await rangeBrouillonOublie(S.user, b); oublie(); await chargeTout(); PO.dansAppli = false; S.onglet = "si"; squelette(); rendu(); dit("Ton site est prêt ✦"); }
       catch (x) { console.error(x); squelette(); rendu(); dit("Oups, ton site n’a pas pu se ranger. Réessaie."); }
       return; }
+    if (LIBRE) return entre();   /* 28/11 (Marie) : son site est fait → directement son Accueil, sans payer (site en brouillon) */
     S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran();   /* son site est fait : « Mets ton site en ligne » (Apple) */
   });
 
@@ -364,6 +379,14 @@
     montre("enchantee");
   }
 
+  /* gratuit : tout ce qui met son site en ligne (Mon site › Mettre en ligne, la réservation en ligne) passe par le mois offert */
+  E.addEventListener("click", ev => {
+    if (!LIBRE || !S.pret || !window.__abo.gratuit()) return;
+    if (!ev.target.closest('[data-a="site"],[data-a="site-ok"],[data-a="resa-sw"],[data-a="bio"],[data-po="partage"]')) return;   /* + copier le lien : un site pas en ligne ne se partage pas */
+    ev.preventDefault(); ev.stopImmediatePropagation(); try { ferme(); } catch (e) {}
+    try { localStorage.setItem(EK, "1"); } catch (e) {} S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran();
+  }, true);
+
   /* ---------- l'essai (?parcours) : Apple est simulé ---------- */
   function simuleAbo() {
     abo0({ simule: true });
@@ -373,18 +396,25 @@
   E.addEventListener("click", async ev => {
     if (!ESSAI) return;
     if (ev.target.closest('[data-a="abo-acheter"]')) { ev.stopImmediatePropagation(); const a = E.querySelector(".po-apple"); if (a) a.classList.add("on"); }
-    else if (ev.target.closest('[data-po="apple-ok"]')) { ev.stopImmediatePropagation(); S.bloque = false; dit("Bienvenue ✦"); S.user = null; demarre({ user: { id: "demo", email: lis().mail || "demo@loginail.fr" } }); }
+    else if (ev.target.closest('[data-po="apple-ok"]')) { ev.stopImmediatePropagation(); try { localStorage.setItem(PK, "1"); } catch (e) {} S.bloque = false; dit("Bienvenue ✦"); S.user = null; demarre({ user: { id: "demo", email: lis().mail || "demo@loginail.fr" } }); }
   }, true);
 
   /* ---------- l'Accueil : « Ton site est en ligne ✦ » ---------- */
   document.addEventListener("loginail-pret", () => {
     const s = lis(); if (!S.user) return;
+    if (S.poMisEnLigne && S.site && S.site.slug) { S.poMisEnLigne = false; oublie(); S.poFete = lienDuSite(S.site); S.onglet = "acc"; rendu(); return; }
     if (!s.fait) { if (S.site || s.voir) oublie(); return; }
     oublie();
-    if (S.site && S.site.slug) { S.poFete = lienDuSite(S.site); S.onglet = "acc"; rendu(); }
+    if (S.site && S.site.slug && S.site.en_ligne !== false) { S.poFete = lienDuSite(S.site); S.onglet = "acc"; rendu(); }
+    else rendu();
   });
+  /* gratuit : son site est fait mais pas en ligne → la carte qui donne envie de payer, en haut de l'Accueil et de Mon site */
+  const pret = () => `<div class="po-fete po-pret"><b>Ton site est prêt ✦</b><small>Il est en brouillon : toi seule le vois. Mets-le en ligne pour que tes clientes le voient et réservent. 1er mois offert.</small><button class="po-part nacre" data-po="abo">Mettre mon site en ligne ✦</button></div>`;
+  const enHaut = (h, c) => { const f = document.createElement("div"); f.innerHTML = h; const tt = f.querySelector(".tete") || (f.querySelector("h1") && f.querySelector("h1").parentElement);
+    if (tt) tt.insertAdjacentHTML("afterend", c); else f.insertAdjacentHTML("afterbegin", c); return f.innerHTML; };
+  const brouillonSeul = () => LIBRE && S.user && S.site && S.site.en_ligne === false && !paye();
   const acc0 = VUES.acc;
-  VUES.acc = () => { const h = acc0(); if (!S.poFete) return h;
+  VUES.acc = () => { const h = acc0(); if (!S.poFete) return brouillonSeul() ? enHaut(h, pret()) : h;
     const c = `<div class="po-fete"><button class="po-x" data-po="fete-x" aria-label="Fermer">×</button><b>Ton site est en ligne ✦</b><small>${esc(S.poFete.replace(/^https:\/\//, ""))} · tes clientes peuvent réserver.</small><button class="po-part" data-po="partage">Partager mon lien</button></div>`;
     const f = document.createElement("div"); f.innerHTML = h; const tt = f.querySelector(".tete") || (f.querySelector("h1") && f.querySelector("h1").parentElement);
     if (tt) tt.insertAdjacentHTML("afterend", c); else f.insertAdjacentHTML("afterbegin", c); return f.innerHTML; };
@@ -491,7 +521,7 @@
 #E .po-inclus{margin-top:12px;font-size:13.5px;color:#4F4643;line-height:1.8}#E .po-inclus i{font-style:normal;color:#B5475E;margin-right:6px}
 #E .po-tard{text-align:left}#E .po-tard h2{margin-top:26px}
 #E .po-apple{position:absolute;left:0;right:0;bottom:0;z-index:30;background:#F2F2F7;border-radius:16px 16px 0 0;padding:16px 18px calc(24px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);font-family:-apple-system,Helvetica,sans-serif;box-shadow:0 -10px 30px -10px rgba(0,0,0,.3)}
-#E .po-apple.on{transform:none}#E .po-apple .t{font-weight:600;font-size:15px}#E .po-apple .t small{font-weight:400;color:#8A817A;font-size:12px}
+#E .po-apple:not(.on){visibility:hidden;pointer-events:none}#E .po-apple.on{transform:none}#E .po-apple .t{font-weight:600;font-size:15px}#E .po-apple .t small{font-weight:400;color:#8A817A;font-size:12px}
 #E .po-apple .l{display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid #DDD}
 #E .po-apple button{width:100%;height:48px;margin-top:14px;border:0;border-radius:12px;background:#0A84FF;color:#fff;font-size:15px;font-weight:600}
 /* « Nouvelle sur Loginail ? » sur la page de connexion (téléphone) */
@@ -502,6 +532,7 @@
 #E .po-fete b{display:block;font:400 25px/1.1 Italiana,'Cormorant Garamond',Georgia,serif;color:#fff;padding-right:30px}
 #E .po-fete small{display:block;font-size:12.5px;opacity:.85;margin-top:6px;line-height:1.4;word-break:break-word}
 #E .po-part{margin-top:12px;border:0;border-radius:99px;background:#fff;color:#2B1D20;font:500 13.5px Jost,sans-serif;padding:10px 16px;cursor:pointer}
+#E .po-part.nacre{background:linear-gradient(110deg,#E79BB8,#C7A2E3 40%,#F6C6D6 70%,#D894C4);color:#fff;text-shadow:0 1px 3px rgba(120,40,80,.35)}#E .po-pret small{opacity:.9}
 #E .po-x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;line-height:30px;padding:0;cursor:pointer}
 /* le compte (27/11, maquette compte.html?v=b + compte-choix.html : B · Photo en haut) */
 #E .po-b{padding:0;background:#FBF6F3}
