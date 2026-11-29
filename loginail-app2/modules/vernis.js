@@ -134,7 +134,9 @@
       const finie = (der == null || +now >= der) && (ferme != null ? nowM >= ferme : der != null || HO === null);
       if (finie) { const dm = plusJours(new Date(now.getFullYear(), now.getMonth(), now.getDate()), 1), vus = new Map();
         (S.tous || []).concat(S.rdv || []).forEach(r => vus.set(r.id, r));
-        liste = [...vus.values()].filter(r => memeJour(new Date(r.debut), dm) && r.statut !== "annule" && !(window.__estVerrou && __estVerrou(r)))
+        liste = [...vus.values()].filter(r => memeJour(new Date(r.debut), dm) && r.statut !== "annule" && !(window.__estVerrou && __estVerrou(r))
+            /* 29/11 (Marie) : dans « Demain », un simple créneau bloqué ne sert à rien → caché ; un moment avec une note (« seal »…) reste */
+            && (r.cliente_id || ((r.titre || "").trim() && r.titre.trim() !== "Bloqué")))
           .map(r => r.clientes || !r.cliente_id ? r : Object.assign({}, r, { clientes: S.clientes.find(c => c.id === r.cliente_id) })).sort((x, y) => x.debut.localeCompare(y.debut));
         titre = `Demain · ${JOURS[(dm.getDay() + 6) % 7].toLowerCase()} ${dm.getDate()}`; videDemain = !liste.length; } }
     h += `<div class="k">${esc(titre)} <a data-go="ag">Agenda ›</a></div>`;
