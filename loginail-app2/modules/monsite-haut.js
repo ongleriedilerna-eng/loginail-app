@@ -8,9 +8,9 @@
    Chargé après vernis.js et monsite.js. */
 (function () {
   let resume = null;   /* le détail du mois, lu dans la page dessinée par vernis.js */
-  let detail = null;   /* 29/11 : le même détail, dessiné en barres (site en ligne) */
+  let detail = null;   /* 29/11 : le même détail, 3 chiffres centrés (site en ligne) */
 
-  /* 29/11 (Marie choisit « les barres », maquette site/idees/visites-mois-2911.html) : visites → ont voulu réserver → ont réservé,
+  /* 29/11 (Marie : d abord « les barres », puis « B · Centré », maquette site/idees/visites-detail-2911.html) : visites → ont voulu réserver → ont réservé,
      d'où viennent les visites, et la note Google. Les chiffres sont ceux que vernis.js vient d'écrire dans « Ce mois sur ton site ». */
   function barres(ch) {
     const [vis, res, rsv] = [...ch.querySelectorAll(".v-ch-l b")].map(b => parseInt(b.textContent, 10) || 0);
@@ -23,7 +23,8 @@
     const mois = new Date().toLocaleDateString("fr-FR", { month: "long" }), pl = (n, un, plus) => n > 1 ? plus : un;
     const note = b.note ? Math.round(b.note * 10) / 10 : 0, pleines = Math.round(note);
     return `<h3>Ton site ce mois-ci</h3><p class="msh-mois">du 1<sup>er</sup> ${mois} à aujourd’hui</p>
-      <div class="msh-ent"><div class="e1"><b>${vis}</b> ${pl(vis, "visite", "visites")}</div><div class="e2"><b>${res}</b> ${pl(res, "a voulu réserver", "ont voulu réserver")}</div><div class="e3"><b>${rsv}</b> ${pl(rsv, "a réservé", "ont réservé")}</div></div>` +
+      <div class="msh-trois"><div><b>${vis}</b><span>${pl(vis, "visite", "visites")}</span></div><div><b>${res}</b><span>${pl(res, "a voulu réserver", "ont voulu réserver")}</span></div><div class="der"><b>${rsv}</b><span>${pl(rsv, "a réservé", "ont réservé")}</span></div></div>` +
+      (vis && rsv ? `<p class="msh-taux">Environ <em>1 visite sur ${Math.max(1, Math.round(vis / rsv))}</em> devient une réservation</p>` : "") +
       (vis ? `<div class="msh-k">D’où viennent tes visites</div><div class="msh-src">${parts.map(p => `<i style="flex:${p[0]};background:${p[2]}"></i>`).join("")}</div>
       <div class="msh-leg">${parts.map(p => `<span><i style="background:${p[2]}"></i>${esc(p[1])} <b>${p[0]}</b></span>`).join("")}</div>`
         : `<p class="msh-mois msh-vide">Pas encore de visite ce mois-ci.</p>`) +
@@ -107,18 +108,21 @@
 #E .msh span{margin-top:4px;font-size:12.5px;line-height:1.25;color:var(--gris);white-space:nowrap}
 #E .msh span i{font-style:normal;color:var(--v-acc,#B5475E)}
 #E .v-haut-si .v-et{display:none}   /* 29/11 : sans le carré, les petits motifs du haut tombaient sur le chiffre (et jamais d'étoile ✦) */
-/* 29/11 : le détail en barres */
+/* 29/11 : le détail (3 chiffres centrés) */
 #E .msh-b{text-align:center}
 #E .msh-b h3{margin:4px 34px 0;text-align:center}
 #E .msh-mois{margin:4px 0 20px;font-size:14px;color:var(--gris)}
 #E .msh-mois.msh-vide{margin:18px 0 0}
-#E .msh-ent{display:flex;flex-direction:column;align-items:center;gap:8px}
-#E .msh-ent div{height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14.5px;white-space:nowrap;color:var(--v-encre);animation:msh-b .38s cubic-bezier(.2,.8,.2,1) both}
-#E .msh-ent b{font:600 22px/1 'Literata Italique',Georgia,serif;font-variant-numeric:lining-nums}
-#E .msh-ent .e1{width:100%;background:var(--v-rose,#F5E6E4)}
-#E .msh-ent .e2{width:76%;background:var(--v-h1,#F2D7D6);animation-delay:.08s}
-#E .msh-ent .e3{width:52%;min-width:max-content;padding:0 14px;background:var(--v-acc,#B5475E);color:#fff;animation-delay:.16s}
-@keyframes msh-b{from{transform:scaleX(.4);opacity:0}to{transform:none;opacity:1}}
+#E .msh-trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 0}   /* 29/11 (Marie, version « B · Centré », site/idees/visites-detail-2911.html) */
+#E .msh-trois>div{padding:4px 6px;min-width:0}
+#E .msh-trois>div+div{border-left:1px solid var(--v-trait)}
+#E .msh-trois b{display:block;font:600 40px/1 'Literata Italique',Georgia,serif;font-variant-numeric:lining-nums;color:var(--v-encre);animation:msh-n .3s ease-out both}
+#E .msh-trois div:nth-child(2) b{animation-delay:.07s}#E .msh-trois div:nth-child(3) b{animation-delay:.14s}
+#E .msh-trois .der b{color:var(--v-acc,#B5475E)}
+#E .msh-trois span{display:block;margin-top:8px;font-size:14px;line-height:1.3;color:var(--gris);overflow-wrap:break-word}
+@keyframes msh-n{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#E .msh-taux{margin:18px 0 0;font-size:15px;color:var(--v-encre)}
+#E .msh-taux em{font-style:normal;font-weight:500;color:var(--v-acc,#B5475E)}
 #E .msh-k{margin:22px 0 8px;font-size:13px;color:var(--gris)}
 #E .msh-src{display:flex;gap:2px;height:12px;border-radius:9px;overflow:hidden}
 #E .msh-src i{display:block;min-width:4px}
@@ -146,6 +150,6 @@
 #E .psi .ligne .t{min-width:0}
 #E .psi-ic{position:relative;flex:none;width:36px;height:36px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--v-rose,#F5E6E4) center/cover;color:var(--v-acc);font-size:16px;box-shadow:inset 0 0 0 1px rgba(30,28,27,.06)}
 #E .psi-p{font:italic 500 21px/1 'Cormorant Garamond',Georgia,serif}
-@media (prefers-reduced-motion:reduce){#E .msh{transition:none}#E .msh-ent div{animation:none}}`;
+@media (prefers-reduced-motion:reduce){#E .msh{transition:none}#E .msh-trois b{animation:none}}`;
   document.head.appendChild(st);
 })();
