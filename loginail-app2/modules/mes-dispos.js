@@ -407,6 +407,9 @@
 #E .md-boutons{display:flex;gap:8px;align-items:stretch}
 #E .md-story{flex:1;min-width:0;height:56px;white-space:nowrap;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--v-fonce);font-size:16px!important;font-weight:500!important;color:var(--v-fonce)!important;transition:transform .12s,opacity .15s}
 #E .md-story:disabled{opacity:.5}
+/* 29/11 (Marie : « ce n'est pas noir, c'est la couleur qu'elle a choisie pour l'appli ») : les deux boutons dans la couleur de SON appli (vernis.js, 7 teintes) */
+#E .md-boutons .md-envoi{background:var(--v-acc,#B5475E)!important}
+#E .md-boutons .md-story{box-shadow:inset 0 0 0 1.5px var(--v-acc,#B5475E);color:var(--v-acc,#B5475E)!important}
 #E .md-story:active{transform:scale(.94)}
 #E .md-sg{will-change:transform}
 #E .md-filtres{display:flex;justify-content:center;gap:26px;margin:2px 20px 0}
