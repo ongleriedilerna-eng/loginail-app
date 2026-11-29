@@ -61,7 +61,9 @@
   const PRO = ["mur", "notif", "site", "tel3d", "iso", "film", "shop", "orbite", "doux", "bracelet", "inter"].includes(E1);
   const LOGOSW = `<svg viewBox="0 0 288 130" aria-hidden="true"><rect x="0" y="5" width="225" height="120" rx="60" fill="#1E1C1B"/><g class="po-ik"><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#1E1C1B"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="#F3EEE8"/></g></svg>`;
   /* 29/11 (Marie : « le logo comme quand on ouvre l’appli, qui se met en on / off ; quand ça affiche Caisse, ça met ON ») */
-  const INTER = () => `<div class="po-photo grand po-doux"><div class="po-iz"><div class="po-ilogo">${LOGOSW}</div><div class="po-imot">LOGINAIL</div><div class="po-dt po-iw"><span class="po-tw"><span>${FONC[0]}</span></span></div></div></div>`;
+  /* 29/11 (Marie : « en version beaucoup plus professionnelle ») : ?pro = un seul bloc centré (logo, nom, mot, phrase), entrée en douceur, rythme plus net, logo surtout allumé */
+  const PROV = /[?&]pro(&|$)/.test(location.search);
+  const INTER = () => `<div class="po-photo grand po-doux"><div class="po-iz"><div class="po-ilogo">${LOGOSW}</div><div class="po-imot">LOGINAIL</div><div class="po-dt po-iw"><span class="po-tw"><span>${FONC[0]}</span></span></div>${PROV ? `<p class="po-ipour">L’appli pour toutes les prothésistes ongulaires</p>` : ""}</div></div>`;
   const DOUXC = ["o-coeurchrome", "o-noeud", "cerisedisco-grand", "o-etoileargent", "o-coeurperles", "o-strass", "o-noeudperle"];   /* 29/11 (Inès, la table) : de vrais charms d'ongles, pas des coquillages */
   /* 29/11 (Marie : « LOGINAIL en noir et en dessous SITE, AGENDA, CAISSE… qui changent ») */
   const FONC = ["Agenda", "Site internet", "Caisse", "Rappels SMS", "Réservations en ligne", "Carnet clientes", "Liste d’attente", "SMS d’anniversaire", "Carte de fidélité", "Suivi des impayés", "Story de tes dispos", "Rappel URSSAF", "Import de tes clientes"];
@@ -106,7 +108,7 @@
   const GRAND1 = { a: "Tes clientes réservent.<br><em>Toi, tu poses.</em>", b: "Elles réservent<br><em>même la nuit.</em>", c: "Le carnet de ton salon.<br><em>En mieux.</em>", d: "Par une prothésiste.<br><em>Pour les prothésistes.</em>", e: "Le carnet de ton salon.<br><em>En mieux.</em>" };
   /* 29/11 (Marie) : t1=c = « Le carnet de ton salon. En mieux. » + « Il se souvient de tout… » en petit */
   const PETIT1 = { c: "Il se souvient de tout : sa couleur d’il y a 5 mois, son café avec deux sucres, ce qu’elle te doit.", d: ["Agenda", "Clientes", "Caisse", "Site", "Rappels SMS"].map(m => `<span>${m}</span>`).join("<i>·</i>"), e: "Pensée par une prothésiste, pour les prothésistes." };
-  const TETE1 = () => E1 === "doux" || E1 === "bracelet" || E1 === "inter" ? `<div class="po-e1">${E1 === "doux" || E1 === "inter" ? "" : `<div class="po-mot">LOGINAIL</div>`}${E1 === "doux" || E1 === "inter" ? `<p class="po-pour">L’appli pour toutes les prothésistes ongulaires</p>` : `<p class="po-petit po-rang">${["Réservations", "Caisse", "Site", "Rappels SMS"].map(m => `<span>${m}</span>`).join("<i>·</i>")}</p>`}</div>`
+  const TETE1 = () => E1 === "doux" || E1 === "bracelet" || E1 === "inter" ? `<div class="po-e1">${E1 === "doux" || E1 === "inter" ? "" : `<div class="po-mot">LOGINAIL</div>`}${(E1 === "inter" && PROV) ? "" : E1 === "doux" || E1 === "inter" ? `<p class="po-pour">L’appli pour toutes les prothésistes ongulaires</p>` : `<p class="po-petit po-rang">${["Réservations", "Caisse", "Site", "Rappels SMS"].map(m => `<span>${m}</span>`).join("<i>·</i>")}</p>`}</div>`
     : E1 === "orbite" ? `<div class="po-e1"><div class="po-mot">LOGINAIL</div><h2 class="po-n po-gl">Tu n’as pas de<em class="po-tw">${TNP.map((m, k) => `<span class="${k ? "" : "on"}">${m} ?</span>`).join("")}</em><span class="po-ici">Ici, tu l’as.</span></h2><p class="po-petit po-rang">${["Réservations", "Caisse", "Site", "Rappels SMS"].map(m => `<span>${m}</span>`).join("<i>·</i>")}</p></div>`
     : PRO ? `<div class="po-e1"><div class="po-mot po-murm"><img src="${IMG}c-cerisedisco-grand.webp" alt="">LOGINAIL</div>${T1 && T1 !== "0" ? `<h2 class="po-n po-gl">${GRAND1[T1]}</h2><p class="po-petit${T1 === "d" ? " po-rang" : ""}">${PETIT1[T1] || "L’appli des prothésistes ongulaires"}</p>` : `<h2 class="po-n po-gl">L’appli des<br><em>prothésistes ongulaires.</em></h2>`}</div>`
     : E1 === "m" ?`<div class="po-e1"><div class="po-mot">LOGINAIL</div><h2 class="po-n po-gl">L’appli pensée pour<br><em>les prothésistes ongulaires.</em></h2></div>`
@@ -206,9 +208,10 @@
     E.classList.toggle("ouv-m", (E1 === "m" || PRO) && TABLE);
     E.classList.toggle("ouv-mur", PRO && TABLE && !["shop", "orbite", "doux", "bracelet", "inter"].includes(E1));
     E.classList.toggle("ouv-doux", (E1 === "doux" || E1 === "bracelet" || E1 === "inter") && TABLE);
+    E.classList.toggle("ouv-pro", E1 === "inter" && PROV && TABLE);
     if (k === "choix" && E1 === "inter") { const lg = $(".po-ilogo", E), z = $(".po-iw .po-tw span", E); let n = 0;
-      const montre = () => { if (!lg.isConnected) return; z.textContent = FONC[n]; z.classList.remove("out"); void z.offsetWidth; z.classList.add("in"); setTimeout(() => lg.classList.add("on"), 900); };
-      if (RM()) { lg.classList.add("on"); } else { setTimeout(montre, 500); const tour = () => { if (!lg.isConnected) return; lg.classList.remove("on"); z.classList.remove("in"); z.classList.add("out"); setTimeout(() => { n = (n + 1) % FONC.length; montre(); setTimeout(tour, 2600); }, 600); }; setTimeout(tour, 3100); } }
+      const montre = () => { if (!lg.isConnected) return; z.textContent = FONC[n]; z.classList.remove("out"); void z.offsetWidth; z.classList.add("in"); setTimeout(() => lg.classList.add("on"), PROV ? 650 : 900); };
+      if (RM()) { lg.classList.add("on"); } else { setTimeout(montre, PROV ? 900 : 500); const tour = () => { if (!lg.isConnected) return; lg.classList.remove("on"); z.classList.remove("in"); z.classList.add("out"); setTimeout(() => { n = (n + 1) % FONC.length; montre(); setTimeout(tour, PROV ? 2900 : 2600); }, PROV ? 380 : 600); }; setTimeout(tour, PROV ? 3800 : 3100); } }
     E.classList.toggle("ouv-shop", (E1 === "shop" || E1 === "orbite") && TABLE);
     if (k === "choix" && (E1 === "doux" || E1 === "bracelet")) requestAnimationFrame(() => { const tw = $(".po-tw", E); if (!tw) return; const W = tw.clientWidth; let m = 1; tw.querySelectorAll("span").forEach(sp => { const r = document.createRange(); r.selectNodeContents(sp); const w = r.getBoundingClientRect().width; if (w > W) m = Math.min(m, W / w); }); if (m < 1) tw.style.fontSize = Math.floor(m * 100) + "%"; });   /* 29/11 : tous les mots à la même taille */
     E.classList.toggle("mc-glisse", E1 === "doux" && MC === "glisse"); E.classList.toggle("mc-ecrit", E1 === "doux" && MC === "ecrit"); E.classList.toggle("mc-un", E1 === "doux" && MC !== "glisse"); E.classList.toggle("mc-lettres", E1 === "doux" && MC === "lettres"); E.classList.toggle("mc-plume", E1 === "doux" && MC === "plume");
@@ -998,7 +1001,22 @@
 #E .po-imot{margin-top:3cqh;font:500 22px Jost,sans-serif;letter-spacing:.34em;padding-left:.34em;color:#1E1C1B}
 #E .po-dt.po-iw{margin-top:2.2cqh;font-size:min(26px,7cqw);width:100%;text-align:center}#E .po-iw .po-tw{width:100%;margin-left:0;transform:none;height:1.5em;line-height:1.4}
 #E .po-iw .po-tw span{display:block;opacity:0}#E .po-iw .po-tw span.in{animation:poPlume 1.1s cubic-bezier(.45,0,.2,1) both}#E .po-iw .po-tw span.out{animation:poPlumeOut .55s ease-in both}
-@media (prefers-reduced-motion:reduce){#E .po-iw .po-tw span{opacity:1}}#E .po-e1 .po-pour{margin:0!important;font:400 15px/1.4 Jost,sans-serif!important;color:#5F5751!important;letter-spacing:.01em;text-align:center}@media (max-width:370px){#E .po-e1 .po-pour{font-size:13.5px!important}}#E .po-dt2 .po-tw{width:72cqw}
+@media (prefers-reduced-motion:reduce){#E .po-iw .po-tw span{opacity:1}}
+/* version pro */
+#E.ouv-pro .po-iz{padding:0}
+#E.ouv-pro .po-ilogo{animation:poProLogo .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes poProLogo{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+#E.ouv-pro .po-imot,#E.ouv-pro .po-iw,#E.ouv-pro .po-ipour{animation:poProTxt .7s cubic-bezier(.22,1,.36,1) both}
+#E.ouv-pro .po-imot{animation-delay:.35s}#E.ouv-pro .po-iw{animation-delay:.5s}#E.ouv-pro .po-ipour{animation-delay:.6s}
+@keyframes poProTxt{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#E.ouv-pro .po-imot{margin-top:2.6cqh;font-size:20px;letter-spacing:.38em;padding-left:.38em}
+#E.ouv-pro .po-dt.po-iw{margin-top:1.8cqh;font-size:min(28px,7.4cqw)}
+#E.ouv-pro .po-iw .po-tw span.in{animation:poPlume .8s cubic-bezier(.45,0,.2,1) both}#E.ouv-pro .po-iw .po-tw span.out{animation:poPlumeOut .35s ease-in both}
+#E.ouv-pro .po-ilogo svg rect,#E.ouv-pro .po-ilogo svg .po-ik path:first-child{transition:fill .3s ease}#E.ouv-pro .po-ilogo svg .po-ik{transition:transform .45s cubic-bezier(.34,1.4,.64,1)}
+#E .po-ipour{margin:1.4cqh 0 0;font:400 14.5px/1.4 Jost,sans-serif;color:#7A6F69;text-align:center;padding:0 20px}
+#E.ouv-pro .po-gratuit{color:#8A817B!important;font-weight:400!important;font-size:12.5px!important}
+#E.ouv-pro .po-choix .po-bas{padding-top:8px}
+@media (prefers-reduced-motion:reduce){#E.ouv-pro .po-ilogo,#E.ouv-pro .po-imot,#E.ouv-pro .po-iw,#E.ouv-pro .po-ipour{animation:none}}#E .po-e1 .po-pour{margin:0!important;font:400 15px/1.4 Jost,sans-serif!important;color:#5F5751!important;letter-spacing:.01em;text-align:center}@media (max-width:370px){#E .po-e1 .po-pour{font-size:13.5px!important}}#E .po-dt2 .po-tw{width:72cqw}
 /* 29/11 (Marie : « enlève les cerises, mets-la à la place de la perle ») : plus de grande cerise, elle est au milieu du bracelet / dans le cercle */
 /* 29/11 (Lylian) : boutons trop gros par rapport aux autres applis, « En continuant… » sur 2 lignes sans mot tout seul, LOGINAIL trop petit, le visuel trop haut */
 #E .po-lbr{display:none}#E.ouv-doux .po-lbr{display:inline}
