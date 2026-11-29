@@ -57,11 +57,11 @@
   const E1 = (location.search.match(/[?&]e1=(a|b|c|d|photo|mur|notif|site|tel3d|iso|film|m|shop|orbite|doux|bracelet)(?=&|$)/) || [])[1] || (TABLE ? "iso" : "");   /* 29/11 : Marie choisit « A · Par une prothésiste » = l'écran 1 par défaut (?e1=m = l'ancien mot qui change) */
   /* 29/11 (Marie : « pourquoi un mur de photos d'ongles ? c'est une appli pour les pros, pas une onglerie ») : ?e1=notif = les notifications qui arrivent (réservation, rappel…), ?e1=site = son site fait tout seul ; en bas « L'appli des prothésistes ongulaires. » */
   const PRO = ["mur", "notif", "site", "tel3d", "iso", "film", "shop", "orbite", "doux", "bracelet"].includes(E1);
-  const DOUXC = ["o-coeurchrome", "o-noeud", "o-perle", "o-etoileargent", "o-coeurperles", "o-strass", "o-noeudperle"];   /* 29/11 (Inès, la table) : de vrais charms d'ongles, pas des coquillages */
+  const DOUXC = ["o-coeurchrome", "o-noeud", "cerisedisco-grand", "o-etoileargent", "o-coeurperles", "o-strass", "o-noeudperle"];   /* 29/11 (Inès, la table) : de vrais charms d'ongles, pas des coquillages */
   const TNP2 = ["site", "rappels SMS", "réservations en ligne", "caisse"];   /* « fichier clientes » fait administratif (Inès) */
-  const BRAC = [["o-coeurchrome", 9, 26, 15], ["o-noeud", 29, 58, 18], ["o-perle", 50, 72, 23], ["o-etoileargent", 71, 58, 18], ["o-coeurperles", 91, 26, 15]];
-  const BRACELET = () => `<div class="po-photo grand po-doux"><div class="po-bz"><img class="po-bc" src="${IMG}c-cerisedisco-grand.webp" alt=""><div class="po-dt">Tu n’as pas de<span class="po-tw">${TNP2.map((m, k) => `<span class="${k ? "" : "on"}">${m} ?</span>`).join("")}</span><span class="po-ici">Ici, tu l’as.</span></div><div class="po-brc" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M2 18 Q50 118 98 18" fill="none" stroke="#C9A46A" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>${BRAC.map(([n, x, y, w]) => `<div class="po-brk" style="--x:${x}%;--y:${y}%;--w:${w}%"><span><img src="${IMG}c-${n}.webp" alt=""></span></div>`).join("")}</div></div></div>`;
-  const DOUX = () => `<div class="po-photo grand po-doux"><div class="po-dz"><div class="po-dr" aria-hidden="true">${DOUXC.map((n, k) => `<div class="po-dch" style="--a:${k * 360 / DOUXC.length}deg;--w:15cqw"><span><img src="${IMG}c-${n}.webp" alt=""></span></div>`).join("")}</div><div class="po-dc"><img src="${IMG}c-cerisedisco-grand.webp" alt=""><div class="po-dt">Tu n’as pas de<span class="po-tw">${TNP2.map((m, k) => `<span class="${k ? "" : "on"}">${m} ?</span>`).join("")}</span><span class="po-ici">Ici, tu l’as.</span></div></div></div></div>`;
+  const BRAC = [["o-coeurchrome", 9, 26, 15], ["o-noeud", 29, 58, 18], ["cerisedisco-grand", 50, 70, 24], ["o-etoileargent", 71, 58, 18], ["o-coeurperles", 91, 26, 15]];
+  const BRACELET = () => `<div class="po-photo grand po-doux"><div class="po-bz"><div class="po-dt">Tu n’as pas de<span class="po-tw">${TNP2.map((m, k) => `<span class="${k ? "" : "on"}">${m} ?</span>`).join("")}</span><span class="po-ici">Ici, tu l’as.</span></div><div class="po-brc" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M2 18 Q50 118 98 18" fill="none" stroke="#C9A46A" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>${BRAC.map(([n, x, y, w]) => `<div class="po-brk" style="--x:${x}%;--y:${y}%;--w:${w}%"><span><img src="${IMG}c-${n}.webp" alt=""></span></div>`).join("")}</div></div></div>`;
+  const DOUX = () => `<div class="po-photo grand po-doux"><div class="po-dz"><div class="po-dr" aria-hidden="true">${DOUXC.map((n, k) => `<div class="po-dch" style="--a:${k * 360 / DOUXC.length}deg;--w:15cqw"><span><img src="${IMG}c-${n}.webp" alt=""></span></div>`).join("")}</div><div class="po-dc"><div class="po-dt">Tu n’as pas de<span class="po-tw">${TNP2.map((m, k) => `<span class="${k ? "" : "on"}">${m} ?</span>`).join("")}</span><span class="po-ici">Ici, tu l’as.</span></div></div></div></div>`;
   const TNP = ["site", "caisse", "rappels SMS", "réservations en ligne", "fichier clientes"];
   const ORBE = [["c", "bouledisco"], ["t", "a-agenda"], ["c", "coquillagerose"], ["t", "a-monsite"], ["c", "cerisespixel"], ["t", "a-sms"], ["c", "conque"], ["t", "a-fiche"]];
   const ORBI = [["c", "coquillage"], ["c", "huitreperle"], ["c", "ammonite"], ["c", "bateaupapier"], ["c", "coquillenacre"]];
@@ -946,6 +946,7 @@
 #E .po-photo .po-brk img{position:static;display:block;width:100%;filter:drop-shadow(0 6px 8px rgba(150,60,90,.22));animation:none}
 #E .po-brk.brille>span{transform:scale(1.25) translateY(-4px)}#E .po-brk.brille>span::before{opacity:1}
 @media (prefers-reduced-motion:reduce){#E .po-tw.eclat::after{animation:none;opacity:0}}
+/* 29/11 (Marie : « enlève les cerises, mets-la à la place de la perle ») : plus de grande cerise, elle est au milieu du bracelet / dans le cercle */
 /* 29/11 (Lylian) : boutons trop gros par rapport aux autres applis, « En continuant… » sur 2 lignes sans mot tout seul, LOGINAIL trop petit, le visuel trop haut */
 #E .po-lbr{display:none}#E.ouv-doux .po-lbr{display:inline}
 #E.ouv-doux .po-choix .po-mapple .po-btn,#E.ouv-doux .po-choix .po-mmail{height:46px;font-size:15px}
@@ -955,7 +956,7 @@
 #E.ouv-doux .po-e1 .po-petit.po-rang{margin-top:10px!important}
 #E.ouv-doux .po-legal{margin-top:12px!important}
 #E.ouv-doux .po-photo.po-doux{align-items:flex-end;padding-bottom:20px}
-#E.ouv-doux .po-photo.po-doux .po-bz{justify-content:flex-end;height:auto;padding-bottom:4px}
+#E.ouv-doux .po-photo.po-doux .po-bz{justify-content:center;height:100%;padding:12% 0 4px}
 #E .po-iso{height:72%;margin-top:34%}#E .po-act{left:26%!important;top:100%!important;--pz:40px}#E .po-iso.act-a .po-act.aa,#E .po-iso.act-b .po-act.ab{transform:translateX(-50%) translateZ(40px) rotateZ(36deg) rotateX(-56deg)}
 #E .po-b .po-photo.po-3d.grand{height:min(400px,44%)}#E .po-e1 .po-petit{font-size:13.5px!important}
 @media (max-height:700px){#E .po-b .po-photo.po-3d.grand{height:31%}#E .po-e1 .po-petit{font-size:12.5px!important;margin-top:6px!important}#E .po-e1 .po-n{margin-top:8px}}
