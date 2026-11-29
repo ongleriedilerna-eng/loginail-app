@@ -3,14 +3,15 @@
    à qui on n'a jamais demandé d'avis. « Demander » ouvre l'appli Messages de LA PRO avec le texte prêt : c'est elle
    qui envoie. JAMAIS automatique, rien n'est envoyé ni payé par Loginail.
    Une cliente déjà sollicitée (date gardée dans ses notes : « av ») n'est plus jamais reproposée.
-   « Pas ce mois-ci » cache la carte jusqu'au mois suivant. Réglages › Avis Google : interrupteur, lien, texte.
+   La croix × cache la carte jusqu'au mois suivant ; une seule cliente, « Voir plus » pour les autres (Marie, 29/11). Réglages › Avis Google : interrupteur, lien, texte.
    Texte à la cliente au « vous » (D67) ; jamais de réduction ni de cadeau contre un avis (interdit par Google et la loi).
    Rien sur le serveur : réglages dans le compte (user_metadata.avis), comme l'ordre des carrés de la fiche.
    À charger après fiche.js (window.__notes) et vernis.js (dessin de l'Accueil). */
 (function () {
   const st = document.createElement("style");
-  st.textContent = `#E .avg{box-sizing:border-box;width:100%;margin:14px 0 4px;padding:14px 16px 10px;border-radius:20px;background:#fff;color:var(--v-fonce,#1E1C1B);text-align:left}
-#E .avg-h{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+  st.textContent = `#E .avg{box-sizing:border-box;width:100%;margin:14px 0 4px;padding:14px 16px 6px;border-radius:20px;background:#fff;color:var(--v-fonce,#1E1C1B);text-align:left}
+#E .avg-h{display:flex;align-items:center;gap:12px;margin-bottom:4px}#E .avg-h>div{flex:1;min-width:0}
+#E .avg-x{flex:none;align-self:flex-start;width:32px;height:32px;margin:-6px -8px 0 0;border:0;background:none;color:var(--gris,#8A847E);font-size:22px;line-height:1;cursor:pointer;opacity:.75}
 #E .avg-e{flex:none;width:40px;height:40px;border-radius:12px;background:var(--v-rose,#EDE7E0);display:grid;place-items:center;color:var(--v-fonce,#1E1C1B)}
 #E .avg-h b{display:block;font-size:15px;font-weight:500}#E .avg-h small{display:block;font-size:12.5px;color:var(--gris,#8A847E);margin-top:1px}
 #E .avg-l{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(30,28,27,.08);font-size:14px}
@@ -59,12 +60,12 @@
   let TOUT = false;
   function carte() { const o = lit(); if (!o.on || o.ferme === ilya() || !S.user || !N() || !S.tous) return "";
     const L = liste(); if (!L.reste.length && !L.faites.length) return "";
-    const tous = L.reste.concat(L.faites), vus = TOUT ? tous : tous.slice(0, 5), n = L.reste.length, sansLien = !lien();
+    const tous = L.reste.concat(L.faites), vus = TOUT ? tous : tous.slice(0, 1), n = L.reste.length, sansLien = !lien();
     const ligne = c => { const x = L.der[c.id], fait = !!av(c);
       return `<div class="avg-l"><div>${esc(nomCli(c))}<small>${esc(x.t || "Rendez-vous")}${x.n > 1 ? " · " + x.n + " fois" : ""}</small></div>${fait ? `<span class="avg-ok">demandé ✓</span>` : `<button class="avg-b" data-av="dem" data-id="${esc(c.id)}">Demander</button>`}</div>`; };
-    return `<div class="avg"><div class="avg-h"><span class="avg-e">${STAR}</span><div><b>Demande des avis Google</b><small>${n ? (L.reste.length + L.faites.length) + " cliente" + (L.reste.length + L.faites.length > 1 ? "s" : "") + " venue" + (L.reste.length + L.faites.length > 1 ? "s" : "") + " en " + L.mois : "C’est fait pour ce mois-ci ✓"}</small></div></div>
+    return `<div class="avg"><div class="avg-h"><span class="avg-e">${STAR}</span><div><b>Demande des avis Google</b><small>${n ? (L.reste.length + L.faites.length) + " cliente" + (L.reste.length + L.faites.length > 1 ? "s" : "") + " venue" + (L.reste.length + L.faites.length > 1 ? "s" : "") + " en " + L.mois : "C’est fait pour ce mois-ci ✓"}</small></div><button class="avg-x" data-av="ferme" aria-label="Enlever jusqu’au mois prochain">×</button></div>
       ${sansLien ? `<div class="avg-l"><div>Ajoute d’abord le lien de ta fiche Google<small>On le met dans le message à ta place</small></div><button class="avg-b" data-av="reg">Ajouter</button></div>` : vus.map(ligne).join("")}
-      <div class="avg-pied">${tous.length > 5 && !sansLien ? `<button data-av="tout">${TOUT ? "Voir moins" : "Voir les " + (tous.length - 5) + " autres"}</button>` : ""}<button data-av="ferme">${n ? "Pas ce mois-ci" : "Fermer"}</button></div></div>`; }
+      ${tous.length > 1 && !sansLien ? `<div class="avg-pied"><button data-av="tout">${TOUT ? "Voir moins" : "Voir plus (" + (tous.length - 1) + ")"}</button></div>` : ""}</div>`; }
 
   /* la liste des visites (S.tous) arrive après le 1er dessin de l'Accueil : on redessine une fois si la carte a quelque chose à montrer */
   const vis0 = chargeVisites;
