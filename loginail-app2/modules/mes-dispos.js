@@ -53,7 +53,15 @@
     return out;
   }
   window.colleDispos = colle;   /* 27/11 : le « + » › « Quand ? » (plus-quand.js) colle ses heures de la même façon */
-  function LIBRES(jour, dur, occ, hor, now) {
+  /* 29/11 (Marie, « Toutes mes dispos » : « ya 8h 8h30 9h dans mardi 5 ») : sans prestation, on montre TOUTES les heures où elle
+     peut commencer (toutes les 30 min depuis l'ouverture), pas seulement les heures collées bout à bout : 8h, 8h30, 9h avant
+     une cliente à 10h (durée habituelle 1h). Mêmes règles que le site : dans ses horaires, hors pause, rien de pris pendant. */
+  function chaque(ouv, fin, dur, murs, rdv) {
+    const B = murs.concat(rdv), out = [];
+    for (let s = ouv; s + dur <= fin; s += PAS) if (!B.some(z => z[0] < s + dur && z[1] > s)) out.push(s);
+    return out;
+  }
+  function LIBRES(jour, dur, occ, hor, now, tout) {
     const h = hor[(jour.getDay() + 6) % 7];
     if (!ouvert(h)) return [];
     const ouv = enMin(h.d), fin = enMin(h.f), pd = h.pd && h.pf ? enMin(h.pd) : null, pf = pd != null ? enMin(h.pf) : null;
@@ -61,7 +69,7 @@
     const murs = [];
     if (pd != null) murs.push([pd, pf]);
     if (deja > ouv) murs.push([ouv, deja]);
-    return colle(ouv, fin, dur, murs, occ.map(z => [(z[0] - +jour) / 60000, (z[1] - +jour) / 60000]));
+    return (tout ? chaque : colle)(ouv, fin, dur, murs, occ.map(z => [(z[0] - +jour) / 60000, (z[1] - +jour) / 60000]));
   }
   /* 29/11 (Marie : « il faut qu'on puisse avoir toutes les dispos et horaires sans avoir à choisir pose américaine ou autre » ; version B choisie :
      « les heures, comme sur Instagram ») : « Toutes mes dispos », en 1er dans la liste, = les heures libres pour sa durée HABITUELLE
@@ -75,7 +83,7 @@
     auj.setHours(0, 0, 0, 0);
     D.auj = auj; D.L = [];
     const occ = D.dep ? D.occ.filter(o => !(o[2] && o[2].id === D.dep.id)) : D.occ;   /* 29/11 : en « Déplacer », sa propre place compte comme libre */
-    for (let i = 0; i < HORIZON; i++) { const d = plusJours(auj, i); D.L.push({ d, i, t: LIBRES(d, dur(), occ, hor, now) }); }
+    for (let i = 0; i < HORIZON; i++) { const d = plusJours(auj, i); D.L.push({ d, i, t: LIBRES(d, dur(), occ, hor, now, toutes()) }); }
   }
   const cle = (d, t) => +d + ":" + t;
   /* par tranches : au-delà de 1 000 lignes, le serveur ne rend pas tout et une heure prise semblerait libre */
@@ -176,7 +184,7 @@
     if (D.etat === "charge" && !D.pret) return '<p class="md-vide" role="status">Je regarde ton agenda…</p>';
     if (D.etat === "erreur") return '<div class="md-vide" role="alert">Je n’arrive pas à lire ton agenda. Vérifie ta connexion.<button class="md-lien" data-md="encore">Réessayer</button></div>';
     if (!horaires().some(ouvert)) return '<p class="md-vide">Ajoute tes horaires dans Mon site : je te dirai ce qu’il te reste.</p>';
-    const C = colonnes(), l = C[0], f = plusJours(lundi(), 6), [H0, H1] = plage(), hor = horaires(), dm = dur();
+    const C = colonnes(), l = C[0], f = plusJours(lundi(), 6), [H0, H1] = plage(), hor = horaires(), dm = dur(), hb = toutes() ? PAS : Math.max(dm, PAS);   /* « Toutes » : une heure toutes les 30 min → pastilles de 30 min */
     const titre = l.getMonth() === f.getMonth() ? `${l.getDate()} – ${f.getDate()} ${MOIS[f.getMonth()]}` : `${l.getDate()} ${ab(l)} – ${f.getDate()} ${ab(f)}`;
     let g = `<div class="md-st"><button class="md-fl" data-md="sav" ${D.wk <= 0 ? "disabled" : ""} aria-label="Semaine d’avant">‹</button><div><b>${titre}</b><small>${D.wk === 0 ? "cette semaine" : D.wk === 1 ? "semaine prochaine" : "dans " + D.wk + " semaines"}</small></div><button class="md-fl" data-md="sap" ${D.wk >= derniere() ? "disabled" : ""} aria-label="Semaine d’après">›</button></div>`;
     g += `<div class="md-sg"><div class="md-ax">${Array.from({ length: H1 - H0 + 1 }, (_, i) => `<span style="top:${i * H}px">${H0 + i}h</span>`).join("")}</div>`;
@@ -185,7 +193,7 @@
       const T = j ? j.t.filter(garde) : [];
       return `<div class="md-cj${ferme ? " gris" : ""}"><div class="md-cjt${auj ? " auj" : ""}">${auj ? "auj." : JC[(d.getDay() + 6) % 7]}<b>${d.getDate()}</b></div><div class="md-cjc" style="height:${(H1 - H0) * H}px">${Array.from({ length: H1 - H0 }, (_, i) => `<i style="top:${i * H}px"></i>`).join("")}${pris(d, H0, H1)}${T.map(t => {
         const on = D.sel.has(cle(j.d, t));
-        return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${Math.max(dm, PAS) / 60 * H < 20 ? " mini" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}" style="top:${(t / 60 - H0) * H}px;height:${Math.max(dm, PAS) / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}</div></div>`;
+        return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${hb / 60 * H < 20 ? " mini" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}" style="top:${(t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}</div></div>`;
     }).join("") + "</div>";
     return g;
   }
@@ -194,7 +202,8 @@
     const c = li.querySelector(".md-cjc");
     if (!c || !li.clientHeight) return false;
     const [H0, H1] = plage(), haut = c.getBoundingClientRect().top - li.getBoundingClientRect().top + li.scrollTop;
-    const n = Math.max(HMIN, 16 / (Math.max(dur(), PAS) / 60), Math.min(HMAX, Math.floor((li.clientHeight - haut - (parseFloat(getComputedStyle(li).paddingBottom) || 0) - 2) / (H1 - H0) * 2) / 2));
+    /* 29/11 : en « Toutes mes dispos », une heure toutes les 30 min : au moins 44 px l’heure, sinon les pastilles se chevauchent (là, on descend) */
+    const n = Math.max(HMIN, toutes() ? 44 : 16 / (Math.max(dur(), PAS) / 60), Math.min(HMAX, Math.floor((li.clientHeight - haut - (parseFloat(getComputedStyle(li).paddingBottom) || 0) - 2) / (H1 - H0) * 2) / 2));
     if (Math.abs(n - H) < .5) return false;
     H = n; return true;
   }
