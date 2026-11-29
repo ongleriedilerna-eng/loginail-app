@@ -106,8 +106,10 @@ html.plein .ecran{-webkit-user-select:none;user-select:none;-webkit-touch-callou
 .lab2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);margin:12px 0 6px}
 .ecran>.charge{position:absolute;inset:0;height:auto;margin:0;background:none;border-radius:0;overflow:visible;display:grid;place-items:center;font-size:0;color:transparent}
 /* 29/11 (D160, Marie : « le logo allume l'appli ») : l'ouverture = juste le petit logo (pilule + ongle) au centre, sur le crème, rien d'écrit, pas de carré.
-   0–0,3 s il apparaît éteint ; 0,48 s il s'allume UNE seule fois, doucement (l'ongle glisse, sans rebond) ; 1 s l'appli s'ouvre en rond depuis le logo (≈ 1,8 s en tout).
-   Il reste tant que l'appli charge. Animations coupées sur l'iPhone : le logo allumé, sans mouvement. Maquette : site/idees/ouverture-neon-2911.html (idée A). */
+   0–0,3 s il apparaît éteint ; 0,48 s il s'allume UNE seule fois, doucement (l'ongle glisse, sans rebond).
+   29/11 (D163, Marie : « Oui, le fondu ») : plus de rond à la fin. Dès 0,85 s, le logo grossit à peine (×1,06) et s'efface en 0,35 s
+   pendant que l'appli apparaît en fondu (0,35 s) : ≈ 1,2 s en tout. Maquette : site/idees/ouverture-2911/index.html (« B · En fondu »).
+   Il reste tant que l'appli charge. Animations coupées sur l'iPhone : le logo allumé, sans mouvement, puis l'appli d'un coup. */
 .ouv{position:absolute;inset:0;z-index:999;border-radius:inherit;background:#F6F3EF;display:grid;place-items:center;transition:opacity .35s ease,visibility 0s linear .35s}
 .ouv.fin{opacity:0;visibility:hidden;pointer-events:none}
 .ouv .lg{position:relative;width:68px;opacity:0;transform:scale(.9);animation:ouvArrive .3s ease-out forwards}
@@ -119,8 +121,10 @@ html.plein .ecran{-webkit-user-select:none;user-select:none;-webkit-touch-callou
 .ouv .on .int{fill:#F3EEE8}
 .ouv .on .ongle{transform:none}
 @keyframes ouvArrive{to{opacity:1;transform:none}}
-.ecran.ouv-rev{z-index:1000;clip-path:circle(0 at 50% 50%);-webkit-clip-path:circle(0 at 50% 50%);opacity:0}
-.ecran.ouv-rev.ouv-go{clip-path:circle(75% at 50% 50%);-webkit-clip-path:circle(75% at 50% 50%);opacity:1;transition:clip-path .8s cubic-bezier(.4,0,.2,1),-webkit-clip-path .8s cubic-bezier(.4,0,.2,1),opacity .45s ease}
+.ouv .lg svg{transition:transform .35s ease}
+.ouv.fin .lg svg{transform:scale(1.06)}
+.ecran.ouv-cache{opacity:0}
+.ecran.ouv-cache.ouv-go{opacity:1;transition:opacity .35s ease}
 @media (prefers-reduced-motion:reduce){.ouv .lg{animation:none;opacity:1;transform:none}.ouv,.ouv *{transition:none!important}}
 </style>
 <style>/* 22/11 (D80) : le prix final à la caisse */
@@ -134,7 +138,7 @@ html.plein .ecran{-webkit-user-select:none;user-select:none;-webkit-touch-callou
 </head>
 <body>
 <div class="rangee"><div class="tel"><div class="ecran" id="E"><div class="charge">LOGINAIL</div></div><div class="ouv" id="ouv" aria-hidden="true"><div class="lg"><svg viewBox="-24 0 312 130"><rect class="pil" x="0" y="5" width="225" height="120" rx="60"/><g class="ongle"><path class="bord" d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/><path class="int" d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z"/></g></svg></div></div></div></div>
-<script>/* 29/11 (D160) : le logo s'allume une fois (0,48 s), puis l'appli s'ouvre en rond depuis lui (dès 1 s, 0,8 s) ; tant que l'appli charge, le logo reste */(function(){var o=document.getElementById("ouv"),E=document.getElementById("E"),lg=o.querySelector(".lg"),t0=Date.now(),ta,tr,parti=0,doux=matchMedia("(prefers-reduced-motion:reduce)").matches;if(doux)lg.classList.add("on");else setTimeout(function(){lg.classList.add("on")},480);function range(){E.classList.remove("ouv-rev","ouv-go")}function ouvre(){if(parti)return;parti=1;if(doux||getComputedStyle(o).display=="none"){o.classList.add("fin");return}E.classList.add("ouv-rev");void E.offsetWidth;E.classList.add("ouv-go");tr=setTimeout(function(){o.classList.add("fin");tr=setTimeout(range,400)},800)}function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(parti){parti=0;clearTimeout(tr);range();lg.classList.add("on");o.classList.remove("fin")}}else if(!parti){clearTimeout(ta);ta=setTimeout(ouvre,Math.max(0,1000-(Date.now()-t0)))}}new MutationObserver(vu).observe(E,{childList:true});vu()})()</script>
+<script>/* 29/11 (D160 + D163) : le logo s'allume une fois (0,48 s), puis dès 0,85 s il s'efface pendant que l'appli apparaît en fondu (0,35 s) ; tant que l'appli charge, le logo reste */(function(){var o=document.getElementById("ouv"),E=document.getElementById("E"),lg=o.querySelector(".lg"),t0=Date.now(),ta,tr,parti=0,doux=matchMedia("(prefers-reduced-motion:reduce)").matches;if(doux)lg.classList.add("on");else setTimeout(function(){lg.classList.add("on")},480);function range(){E.classList.remove("ouv-cache","ouv-go")}function ouvre(){if(parti)return;parti=1;if(doux||getComputedStyle(o).display=="none"){o.classList.add("fin");return}E.classList.add("ouv-cache");void E.offsetWidth;E.classList.add("ouv-go");o.classList.add("fin");tr=setTimeout(range,400)}function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(parti){parti=0;clearTimeout(tr);range();lg.classList.add("on");o.classList.remove("fin")}}else if(!parti){clearTimeout(ta);ta=setTimeout(ouvre,Math.max(0,850-(Date.now()-t0)))}}new MutationObserver(vu).observe(E,{childList:true});vu()})()</script>
 <script>{const zc=()=>document.documentElement.style.setProperty("--z",Math.min(1,(innerHeight-40)/866,(innerWidth-30)/412).toFixed(3));zc();addEventListener("resize",zc)}</script>
 <script src="loginail-app2/vendor/supabase.js"></script>
 <script src="loginail-app2/vendor/qrcode.min.js"></script>
