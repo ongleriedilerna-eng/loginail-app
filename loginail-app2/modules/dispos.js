@@ -622,17 +622,27 @@
     if (k === "partage") { if (!ETAT.blob) return;
       /* le lien d'abord (pendant que le toucher compte encore), puis le menu Partager du téléphone avec l'image */
       if (RESA() === "ligne") copie().then(ok => { const m = E.querySelector(".dsp-copie"); if (m && ok) { m.classList.remove("attend"); m.innerHTML = "<i></i>Ton lien de réservation est copié"; } });
-      const q = ETAT.q, d = q.t === "sem" ? plusJours(lundiDe(new Date()), 7 * (q.n || 0)) : new Date();
-      const nomF = (q.t === "mois" ? nomMois(q.n) : `${d.getDate()}-${MOIS[d.getMonth()]}`) + (ETAT.p ? "-" + ETAT.p.nom.toLowerCase().replace(/[^a-zà-ÿ0-9]+/g, "-").replace(/^-|-$/g, "") : "");
-      const nom = `mes-dispos-${nomF.normalize("NFD").replace(/[̀-ͯ]/g, "")}.jpg`, M = MEDIA();
-      if (!M) return partageFichier(ETAT.blob, nom, "Image enregistrée ✓");
-      b.disabled = true;
-      enDataUrl(ETAT.blob).then(u => M.savePhoto({ path: u, fileName: nom.replace(/\.jpg$/, "") }))
-        .then(() => dit("Image enregistrée dans tes photos ✓"))
-        .catch(err => { const m = String((err && err.message) || err || "");
-          if (/denied|refus|permission|authori/i.test(m)) dit("Autorise Loginail dans Réglages › Loginail › Photos");
-          else partageFichier(ETAT.blob, nom, "Image enregistrée ✓"); })
-        .finally(() => { b.disabled = false; }); } }, true);
+      b.disabled = true; enregistre(ETAT.blob, ETAT.q, ETAT.p).finally(() => { b.disabled = false; }); } }, true);
+  /* l'image va dans Photos (appli iPhone) ; sinon le menu Partager du téléphone. Sert à « Partager en story » et à « Partager mes dispos » (mes-dispos.js). */
+  function enregistre(blob, q, p, fait) {
+    fait = fait || "Image enregistrée dans tes photos ✓";
+    const d = q.t === "sem" ? plusJours(lundiDe(new Date()), 7 * (q.n || 0)) : new Date();
+    const nomF = (q.t === "mois" ? nomMois(q.n) : `${d.getDate()}-${MOIS[d.getMonth()]}`) + (p ? "-" + p.nom.toLowerCase().replace(/[^a-zà-ÿ0-9]+/g, "-").replace(/^-|-$/g, "") : "");
+    const nom = `mes-dispos-${nomF.normalize("NFD").replace(/[̀-ͯ]/g, "")}.jpg`, M = MEDIA();
+    if (!M) return Promise.resolve(partageFichier(blob, nom, "Image enregistrée ✓"));
+    return enDataUrl(blob).then(u => M.savePhoto({ path: u, fileName: nom.replace(/\.jpg$/, "") }))
+      .then(() => dit(fait))
+      .catch(err => { const m = String((err && err.message) || err || "");
+        if (/denied|refus|permission|authori/i.test(m)) dit("Autorise Loginail dans Réglages › Loginail › Photos");
+        else partageFichier(blob, nom, "Image enregistrée ✓"); }); }
+  /* 29/11 (Marie : « Envoyer mes dispos » ou « Partager mes dispos » ; « partager, ça enregistre dans Photos ») :
+     depuis le panneau « Mes dispos » de l'Agenda, UN toucher = l'image de SA semaine et SA prestation va dans Photos, sans passer par l'aperçu.
+     Le lien de réservation est copié en même temps (dans le toucher), pour le coller sur la story. */
+  window.__dispoEnregistre = async (n, nom) => {
+    const q = { t: "sem", n: Math.max(0, Math.min(NSEM - 1, n || 0)) }, p = (nom && prestas().find(x => x.nom === nom)) || laPresta();
+    const lienCopie = RESA() === "ligne" ? copie() : Promise.resolve(false);
+    const v = await obtenir(q, p), ok = await lienCopie;
+    return enregistre(v.blob, q, p, ok ? "Dans tes photos ✓ Ton lien est copié" : undefined); };
 
   /* ---------- 6 · le bouton, tout en bas de l'Accueil (16/11, Marie : seulement dans l'Accueil, plus dans l'Agenda) ---------- */
   const vAcc = VUES.acc;

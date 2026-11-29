@@ -207,7 +207,7 @@
     const nbSem = n ? new Set(choisies().map(x => +lundiDe(x.d))).size : 0;
     z(".md-choisi").textContent = n > 3 ? `${n} heures choisies${nbSem > 1 ? ", sur " + nbSem + " semaines" : ""}` : n ? choisies().map(x => `${JR[(x.d.getDay() + 6) % 7]} ${x.d.getDate()}${nbSem > 1 ? " " + ab(x.d) : ""} à ${hh(x.t)}`).join("  ·  ") : !ok ? "" : T ? "Touche une heure pour choisir, ou envoie tout" : "Plus rien de libre cette semaine";
     const e = z("[data-md=envoie]");
-    e.innerHTML = IC.env + (n ? `Envoyer ${n > 1 ? n + " heures" : "cette heure"}` : "Envoyer toute la semaine");
+    e.textContent = "Envoyer mes dispos";   /* 29/11 (Marie) : toujours « Envoyer mes dispos » ; les heures choisies sont écrites juste au-dessus */
     e.disabled = !n && !T;
     z("[data-md=noter]").hidden = n !== 1;
     if (D.dep) { const x = choisies()[0], b = z(".md-dep");
@@ -233,7 +233,7 @@
       <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
       <div class="md-filtres"></div>
       <div class="md-liste"></div>
-      <div class="md-bas"><div class="md-ligne"><p class="md-choisi" aria-live="polite"></p><button class="md-noter" data-md="noter" aria-label="Elle a dit oui ? Noter le RDV" hidden>Noter le RDV</button></div><div class="md-boutons"><button class="md-envoi" data-md="envoie"></button><button class="md-story" data-md="story" aria-label="Partager en story">${IC.story}<span>Story</span></button></div></div></div>`);
+      <div class="md-bas"><div class="md-ligne"><p class="md-choisi" aria-live="polite"></p><button class="md-noter" data-md="noter" aria-label="Elle a dit oui ? Noter le RDV" hidden>Noter le RDV</button></div><div class="md-boutons"><button class="md-envoi" data-md="envoie"></button><button class="md-story" data-md="story">Partager mes dispos</button></div></div></div>`);
     if (dep) {   /* 29/11 : « Déplacer » — un seul bouton en bas, et « Une autre heure » pour l'ancienne fenêtre (jour + heure à la main) */
       const m = E.querySelector(".fc .md"); m.classList.add("dep"); m.querySelector("h3").textContent = "Déplacer";
       m.querySelector("h3").insertAdjacentHTML("afterend", `<div class="md-pour"><b>${esc(dep.nom)}</b></div>`);
@@ -247,11 +247,10 @@
     if (verifie()) { dessine(); return dit("Une heure n’est plus libre : regarde à nouveau"); }
     const txt = message(); if (!txt) return;
     const copie = () => {
-      const fait = () => dit("Message copié ✓ Colle-le dans Instagram ou par SMS");
+      const fait = () => dit("Tes dispos sont copiées ✓ Colle-les dans ton message");
       try { navigator.clipboard.writeText(txt).then(fait, () => dit("Je n’arrive pas à copier le message")); } catch (e) { dit("Je n’arrive pas à copier le message"); }
     };
-    /* tout de suite, dans le toucher : sur iPhone, après une attente, on n'a plus le droit d'ouvrir le menu Partager */
-    if (navigator.share) { try { navigator.share({ text: txt }).catch(x => { if (!x || x.name !== "AbortError") copie(); }); return; } catch (e) {} }
+    /* 29/11 (Marie : « envoyer, ça copie-colle juste ») : plus de menu Partager, le message est copié ; elle le colle où elle veut */
     copie();
   }
 
@@ -343,7 +342,8 @@
     menu(false);
     if (k === "encore") return charge();
     if (k === "envoie") return envoyer();
-    if (k === "story") { const p = D.P[D.p]; if (window.__dispoStory) window.__dispoStory(D.wk, p && p.nom); return; }
+    if (k === "story") { const p = D.P[D.p]; if (!window.__dispoEnregistre || b.disabled) return;   /* 29/11 (Marie) : « Partager mes dispos » = l'image de la semaine dans Photos, en un toucher */
+      b.disabled = true; window.__dispoEnregistre(D.wk, p && p.nom).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
     if (k === "noter") return noter();
     if (k === "deplace") return deplace();
     if (k === "choix") { if (+b.dataset.i === D.p) return; D.p = +b.dataset.i; D.sel.clear(); try { localStorage.setItem(CLE, D.P[D.p].nom); } catch (x) {} if (D.etat === "ok") calcule(); }
@@ -405,9 +405,9 @@
 #E .md-bl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 #E .md-bl small{font-size:10.5px;font-weight:400;opacity:.75;line-height:1}
 #E .md-boutons{display:flex;gap:8px;align-items:stretch}
-#E .md-story{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--v-trait);font-size:11.5px!important;font-weight:500!important;line-height:1;color:var(--v-fonce)!important;transition:transform .12s}
+#E .md-story{flex:1;min-width:0;height:56px;white-space:nowrap;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--v-fonce);font-size:16px!important;font-weight:500!important;color:var(--v-fonce)!important;transition:transform .12s,opacity .15s}
+#E .md-story:disabled{opacity:.5}
 #E .md-story:active{transform:scale(.94)}
-#E .md-story svg{width:20px;height:20px}
 #E .md-sg{will-change:transform}
 #E .md-filtres{display:flex;justify-content:center;gap:26px;margin:2px 20px 0}
 #E .md-filtres button{display:flex;align-items:center;gap:6px;height:40px;font-size:15.5px;color:var(--gris);white-space:nowrap}
@@ -453,7 +453,7 @@
 #E .md-lien{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--gris)!important;font-size:14px!important;text-decoration:underline;text-underline-offset:3px}
 #E .md-bas{padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid var(--v-trait)}
 #E .md-choisi{min-height:20px;margin:0 0 8px;text-align:center;font-size:14.5px;line-height:1.3;color:var(--gris)}
-#E .md-envoi{display:block;width:100%;flex:1;min-width:0;height:56px;white-space:nowrap;border-radius:999px;background:var(--v-fonce)!important;color:#fff!important;font-size:17px!important}
+#E .md-envoi{display:block;width:100%;flex:1;min-width:0;height:56px;white-space:nowrap;border-radius:999px;background:var(--v-fonce)!important;color:#fff!important;font-size:16px!important}
 #E .md-envoi svg{width:18px;height:18px;vertical-align:-3px;margin-right:8px}
 #E .md-envoi:disabled{opacity:.35;cursor:default}
 /* 29/11 : « Noter le RDV » sur la ligne de l'heure choisie (avant : une ligne de plus, la grille rapetissait sous le doigt) */
@@ -464,9 +464,9 @@
 #E .feuille.md-f .fe-x{z-index:8}
 #E .md :is(.md-filtres button,.md-envoi,.md-fl):active{transform:scale(.96)}
 #E .md :is(.md-filtres button,.md-envoi,.md-fl,.md-menu button){transition:color .15s,background .15s,transform .12s}
-@media (max-height:700px){html.plein #E .feuille.md-f{height:calc(100% - 20px);max-height:calc(100% - env(safe-area-inset-top,0px) - 12px)}html.plein #E .md-presta{font-size:17.5px!important;margin-top:4px}html.plein #E .md-envoi{height:52px}}
-@media (max-height:640px){html.plein #E .md-envoi{height:50px}#E .md-choisi{min-height:0;margin-bottom:6px;font-size:13px}#E .md-bas{padding-top:8px}#E .md-filtres button{height:38px}}
-@media (max-width:360px){#E .md-envoi{font-size:15.5px!important}#E .md-envoi svg{display:none}#E .md-story{width:56px}#E .md-filtres{gap:14px}#E .md-filtres button{font-size:14.5px}}
+@media (max-height:700px){html.plein #E .feuille.md-f{height:calc(100% - 20px);max-height:calc(100% - env(safe-area-inset-top,0px) - 12px)}html.plein #E .md-presta{font-size:17.5px!important;margin-top:4px}html.plein #E :is(.md-envoi,.md-story){height:52px}}
+@media (max-height:640px){html.plein #E :is(.md-envoi,.md-story){height:50px}#E .md-choisi{min-height:0;margin-bottom:6px;font-size:13px}#E .md-bas{padding-top:8px}#E .md-filtres button{height:38px}}
+@media (max-width:360px){#E :is(.md-envoi,.md-story){font-size:13.5px!important;padding:0 4px!important;letter-spacing:-.1px}#E .md-boutons{gap:6px}#E .md-bas{padding-left:10px;padding-right:10px}#E .md-filtres{gap:14px}#E .md-filtres button{font-size:14.5px}}
 @media (prefers-reduced-motion:reduce){#E .md button,#E .md-menu,#E .md>*{transition:none!important}}`;
   document.head.appendChild(st);
 })();
