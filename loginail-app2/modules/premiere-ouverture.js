@@ -830,6 +830,8 @@
 /* 29/11 (Marie : « mets agenda, caisse, site… en ligne ») */
 #E .po-e1 .po-petit.po-rang{max-width:none;white-space:nowrap;display:flex;justify-content:center;align-items:center;gap:7px;font:500 13px Jost,sans-serif!important;color:#4F4643!important;letter-spacing:.01em;margin-top:12px!important}#E .po-rang i{font-style:normal;font-size:8px;color:#C98AA4}
 @media (max-width:370px){#E .po-e1 .po-petit.po-rang{font-size:11.5px!important;gap:5px}}
+/* 29/11 (Marie : « trop d'espace entre Continuer et le reste ») : le téléphone qui flotte prend la place libre, les boutons suivent le texte */
+#E.ouv-mur .po-choix .po-photo.po-3d.grand{flex:1 1 auto;height:auto!important;min-height:140px}#E.ouv-mur .po-choix .po-f{flex:0 0 auto}#E.ouv-mur .po-choix .po-bas{margin-top:0;padding-top:26px}
 #E .po-iso{height:72%;margin-top:34%}#E .po-act{left:26%!important;top:100%!important;--pz:40px}#E .po-iso.act-a .po-act.aa,#E .po-iso.act-b .po-act.ab{transform:translateX(-50%) translateZ(40px) rotateZ(36deg) rotateX(-56deg)}
 #E .po-b .po-photo.po-3d.grand{height:min(400px,44%)}#E .po-e1 .po-petit{font-size:13.5px!important}
 @media (max-height:700px){#E .po-b .po-photo.po-3d.grand{height:31%}#E .po-e1 .po-petit{font-size:12.5px!important;margin-top:6px!important}#E .po-e1 .po-n{margin-top:8px}}
