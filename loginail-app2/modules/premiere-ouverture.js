@@ -203,9 +203,10 @@
     if (k === "choix" && (E1 === "doux" || E1 === "bracelet")) requestAnimationFrame(() => { const tw = $(".po-tw", E); if (!tw) return; const W = tw.clientWidth; tw.querySelectorAll("span").forEach(sp => { const r = document.createRange(); r.selectNodeContents(sp); const w = r.getBoundingClientRect().width; if (w > W) sp.style.fontSize = Math.floor(W / w * 100) + "%"; }); });
     if (k === "choix" && ["orbite", "doux", "bracelet"].includes(E1) && !RM()) { const S = [...E.querySelectorAll(".po-tw span")], D = [...E.querySelectorAll(".po-dch, .po-brk")], tw = $(".po-tw", E), ce = $(".po-dc img, .po-bc", E); let i = 0, j = 0; const t = setInterval(() => { if (!S[0] || !S[0].isConnected) return clearInterval(t); const a = S[i]; a.classList.remove("on"); a.classList.add("sort"); i = (i + 1) % S.length; S[i].classList.remove("sort"); S[i].classList.add("on"); setTimeout(() => a.classList.remove("sort"), 500);
       /* la table : à chaque mot, un charm répond, la cerise tinte, un éclat traverse le mot */
+      if (E1 === "bracelet") return;   /* 29/11 (Marie : « trop de trucs qui bougent, arrête le fast and furious du bracelet ») : B = seul le mot change, en fondu */
       if (D.length) { const d = D[j++ % D.length]; d.classList.add("brille"); setTimeout(() => d.classList.remove("brille"), 900); }
       if (ce) { ce.classList.remove("tinte"); void ce.offsetWidth; ce.classList.add("tinte"); }
-      if (E1 === "bracelet" && tw) { tw.classList.remove("eclat"); void tw.offsetWidth; tw.classList.add("eclat"); } }, 2400); }
+      if (E1 === "bracelet" && tw) { tw.classList.remove("eclat"); void tw.offsetWidth; tw.classList.add("eclat"); } }, E1 === "bracelet" ? 3000 : 2400); }
     if (k === "choix" && E1 === "iso") { const I = $(".po-iso", E); if (RM()) I.classList.add("act-a"); else { let b = 0; const acte = () => { if (!I || !I.isConnected) return; I.classList.toggle("act-a", !b); I.classList.toggle("act-b", !!b); b = 1 - b; setTimeout(acte, 4800); }; setTimeout(acte, 1100); } }
     if (k === "choix" && E1 === "film") { const F = $(".po-film", E); const tour = () => { if (!F || !F.isConnected) return; F.classList.remove("s1", "s2", "s3", "s4"); if (RM()) return F.classList.add("s4");
       [[1400, "s1"], [2500, "s2"], [3600, "s3"], [5400, "s4"]].forEach(([t, c]) => setTimeout(() => { if (!F.isConnected) return; F.classList.remove("s1", "s2", "s3"); F.classList.add(c); }, t)); setTimeout(tour, 13000); }; tour(); }
@@ -947,6 +948,7 @@
 #E .po-photo .po-brk img{position:static;display:block;width:100%;filter:drop-shadow(0 6px 8px rgba(150,60,90,.22));animation:none}
 #E .po-brk.brille>span{transform:scale(1.25) translateY(-4px)}#E .po-brk.brille>span::before{opacity:1}
 @media (prefers-reduced-motion:reduce){#E .po-tw.eclat::after{animation:none;opacity:0}}
+#E.ouv-doux .po-bz .po-tw span,#E.ouv-doux .po-bz .po-tw span.sort{transform:none;transition:opacity .7s ease}
 /* 29/11 (Marie : « enlève les cerises, mets-la à la place de la perle ») : plus de grande cerise, elle est au milieu du bracelet / dans le cercle */
 /* 29/11 (Lylian) : boutons trop gros par rapport aux autres applis, « En continuant… » sur 2 lignes sans mot tout seul, LOGINAIL trop petit, le visuel trop haut */
 #E .po-lbr{display:none}#E.ouv-doux .po-lbr{display:inline}
