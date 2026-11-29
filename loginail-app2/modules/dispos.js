@@ -360,16 +360,19 @@
     /* 27/11 (Marie : « j'avais écrit Pose américaine en grand, il y a écrit pose américaine avec un p petit ») : la prestation s'écrit
        EXACTEMENT comme elle l'a tapée, sur sa propre ligne sous « Mes dispos » (en italique, couleur du site) */
     if (sem.p) { y += 8 * K * k; cx.font = `500 ${30 * K * k}px 'Cormorant Garamond', Georgia, serif`; cx.fillStyle = t; cx.fillText("Mes dispos", W / 2, y + 28 * K * k); y += 36 * K * k;
-      let fs = 34 * K * k; const f2 = z => `italic 500 ${z}px 'Cormorant Garamond', Georgia, serif`; cx.font = f2(fs);
-      while (fs > 15 * K * k && cx.measureText(sem.p.nom).width > CW - 2 * PADX) { fs -= 2; cx.font = f2(fs); }
-      cx.fillStyle = a; cx.fillText(sem.p.nom, W / 2, y + 32 * K * k); cx.fillStyle = t; }
+      /* 29/11 (Marie : « C », maquettes/ecriture-presta-2911) : la prestation en MAJUSCULES ESPACÉES (Jost), comme la ligne des dates en plus grand ;
+         elle rétrécit si le nom est long. L'espace ajouté après la dernière lettre est compensé pour rester bien au centre. */
+      const nomP = sem.p.nom.toUpperCase(), ls = "letterSpacing" in cx;
+      let fs = 21 * K * k; const f2 = z => { cx.font = `500 ${z}px Jost, sans-serif`; if (ls) cx.letterSpacing = `${.2 * z}px`; };
+      f2(fs); while (fs > 10 * K * k && cx.measureText(nomP).width > CW - 2 * PADX) { fs -= .5 * K; f2(fs); }
+      cx.fillStyle = a; cx.fillText(nomP, W / 2 + (ls ? .1 * fs : 0), y + 29 * K * k); if (ls) cx.letterSpacing = "0px"; cx.fillStyle = t; }
     else { y += 8 * K * k; } if (!sem.p) { let fs = 34 * K * k; const p1 = sem.choix ? "Mes " : "Mes dispos de ", p2 = sem.choix ? "dispos" : "la semaine", f1 = z => `500 ${z}px 'Cormorant Garamond', Georgia, serif`, f2 = z => `italic 500 ${z}px 'Cormorant Garamond', Georgia, serif`;
       const larg = z => { cx.font = f1(z); const w1 = cx.measureText(p1).width; cx.font = f2(z); return [w1, cx.measureText(p2).width]; };
       while (fs > (sem.p ? 15 : 22) * K * k && larg(fs)[0] + larg(fs)[1] > CW - 2 * PADX) fs -= 2;
       const [w1, w2] = larg(fs), x0 = W / 2 - (w1 + w2) / 2; cx.textAlign = "left"; cx.font = f1(fs); cx.fillStyle = t; cx.fillText(p1, x0, y + 32 * K * k); cx.font = f2(fs); cx.fillStyle = a; cx.fillText(p2, x0 + w1, y + 32 * K * k); cx.textAlign = "center"; cx.fillStyle = t; }
     y += (40 + 8) * K * k;
     const j0 = sem.jours[0], j1 = sem.jours[sem.jours.length - 1], quand = !j0 ? "" : j0.d.getMonth() === j1.d.getMonth() ? (j0 === j1 ? `le ${j0.d.getDate()} ${MOIS[j0.d.getMonth()]}` : `du ${j0.d.getDate()} au ${j1.d.getDate()} ${MOIS[j1.d.getMonth()]}`) : `du ${j0.d.getDate()} ${MOIS[j0.d.getMonth()]} au ${j1.d.getDate()} ${MOIS[j1.d.getMonth()]}`;
-    cx.globalAlpha = .65; { const txtQ = (quand + (sem.p ? " · créneaux de " + dureeTxt(sem.p.vraie) : "")).toUpperCase(); let fq = 12 * K * k;
+    cx.globalAlpha = .65; { const txtQ = [quand, sem.p ? "créneaux de " + dureeTxt(sem.p.vraie) : ""].filter(Boolean).join(" · ").toUpperCase();   /* 29/11 : semaine vide → plus de « · » tout seul au début */ let fq = 12 * K * k;
       const larg = () => { cx.font = `400 ${fq}px Jost, sans-serif`; if ("letterSpacing" in cx) cx.letterSpacing = `${.08 * fq}px`; return cx.measureText(txtQ).width; };
       while (fq > 7 * K && larg() > CW - 2 * PADX) fq -= .5 * K; cx.fillText(txtQ, W / 2, y + 11 * K * k); } if ("letterSpacing" in cx) cx.letterSpacing = "0px"; cx.globalAlpha = 1; y += 28 * K * k;
     if (!M.rangs.length) { cx.font = `italic 500 ${18 * K * k}px 'Cormorant Garamond', serif`; cx.globalAlpha = .6; cx.textBaseline = "middle"; cx.fillText("pas de dispo cette semaine ♡", W / 2, y + 22 * K * k); cx.globalAlpha = 1; }
