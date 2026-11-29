@@ -12,7 +12,12 @@
    28/11 (Marie : « comme quand j'ouvre 2026 avec les mois ») : en haut, la prestation écrite comme le mois de l'Agenda (majuscules espacées, D148) avec la même petite flèche ⌄ ;
    la toucher ouvre la liste des prestations dans un panneau de verre (le reste se floute), comme le panneau des mois de l'Agenda. */
 (function () {
-  const PAS = 30, MARGE = 60, HORIZON = 84, TRANCHE = 28, CLE = "loginail-dispos-presta", H = 38;
+  const PAS = 30, MARGE = 60, HORIZON = 84, TRANCHE = 28, CLE = "loginail-dispos-presta";
+  /* 29/11 (Marie : « je veux que tout le calendrier s'affiche, là il n'y a que de 8h à 13h, il faut que je descende pour voir jusqu'à 18h ») :
+     la hauteur d'une heure n'est plus fixe (38 px) : elle se règle pour que TOUTE la journée tienne dans la fenêtre (voir ajuste).
+     Jamais moins de HMIN (sinon les heures deviennent trop petites pour le doigt : là seulement, on descend), jamais plus de HMAX. */
+  const HMIN = 24, HMAX = 46;
+  let H = 38;
   const JR = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"], JC = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
   let D = null;   /* ce que montre la fenêtre */
 
@@ -173,9 +178,18 @@
       const T = j ? j.t.filter(garde) : [];
       return `<div class="md-cj${ferme ? " gris" : ""}"><div class="md-cjt${auj ? " auj" : ""}">${auj ? "auj." : JC[(d.getDay() + 6) % 7]}<b>${d.getDate()}</b></div><div class="md-cjc" style="height:${(H1 - H0) * H}px">${Array.from({ length: H1 - H0 }, (_, i) => `<i style="top:${i * H}px"></i>`).join("")}${pris(d, H0, H1)}${T.map(t => {
         const on = D.sel.has(cle(j.d, t));
-        return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}" style="top:${(t / 60 - H0) * H}px;height:${Math.max(dm, PAS) / 60 * H - 2}px">${hh(t)}${dm >= 60 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}</div></div>`;
+        return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${Math.max(dm, PAS) / 60 * H < 20 ? " mini" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}" style="top:${(t / 60 - H0) * H}px;height:${Math.max(dm, PAS) / 60 * H - 2}px">${hh(t)}${dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}</div></div>`;
     }).join("") + "</div>";
     return g;
+  }
+  /* 29/11 : la place qui reste sous les jours, partagée entre les heures d'ouverture ; vrai = il faut redessiner */
+  function ajuste(li) {
+    const c = li.querySelector(".md-cjc");
+    if (!c || !li.clientHeight) return false;
+    const [H0, H1] = plage(), haut = c.getBoundingClientRect().top - li.getBoundingClientRect().top + li.scrollTop;
+    const n = Math.max(HMIN, 16 / (Math.max(dur(), PAS) / 60), Math.min(HMAX, Math.floor((li.clientHeight - haut - (parseFloat(getComputedStyle(li).paddingBottom) || 0) - 2) / (H1 - H0) * 2) / 2));
+    if (Math.abs(n - H) < .5) return false;
+    H = n; return true;
   }
   function dessine() {
     if (!ouverte()) return;
@@ -188,8 +202,6 @@
       z(".md-dur").textContent = p ? duree(p.duree) : "";
       z(".md-menu").innerHTML = D.P.map((x, i) => `<button role="option" data-md="choix" data-i="${i}" class="${i === D.p ? "on" : ""}" aria-selected="${i === D.p}"><b>${esc(x.nom)}</b><small>${duree(x.duree)}</small></button>`).join(""); }
     z(".md-filtres").innerHTML = FILTRES.map(([i, t, ic]) => `<button data-md="filtre" data-i="${i}" class="${i === D.f ? "on" : ""}" aria-pressed="${i === D.f}">${ic}<span>${t}</span></button>`).join("");
-    const li = z(".md-liste"), y = li.scrollTop;
-    li.innerHTML = grille(); li.scrollTop = y;
     const ok = D.etat === "ok", n = ok ? D.sel.size : 0, T = ok ? semaine().length : 0;
     /* 27/11 soir : les heures choisies peuvent venir de plusieurs semaines ; au-delà de 3, on compte (la ligne ne mange pas la grille) */
     const nbSem = n ? new Set(choisies().map(x => +lundiDe(x.d))).size : 0;
@@ -201,7 +213,13 @@
     if (D.dep) { const x = choisies()[0], b = z(".md-dep");
       z(".md-choisi").textContent = !ok ? "" : x ? "" : T ? "Touche la nouvelle heure" : "Plus rien de libre cette semaine : regarde la suivante ›";
       b.disabled = !x || D.depEnCours; b.textContent = x ? `Déplacer au ${JC[(x.d.getDay() + 6) % 7]} ${x.d.getDate()} ${ab(x.d)} à ${hh(x.t)}` : "Déplacer ici"; }
+    /* 29/11 : la grille en dernier, quand le bas (heures choisies, « Noter le RDV ») a pris sa place : la journée entière tient dans ce qui reste */
+    const li = z(".md-liste"), y = li.scrollTop;
+    li.innerHTML = grille(); if (ajuste(li)) li.innerHTML = grille(); li.scrollTop = y;
   }
+  /* téléphone tourné, barre de Safari qui apparaît : on recalcule la hauteur des heures */
+  let tRe = 0;
+  addEventListener("resize", () => { clearTimeout(tRe); tRe = setTimeout(() => { if (ouverte()) dessine(); }, 120); });
   /* 23/11 : aussi depuis la fiche d'une cliente (fiche.js, bouton « Prendre un rendez-vous ») : UNE heure (toucher une autre la remplace), « Noter le RDV » */
   window.mesDispos = un => { ouvrir(); if (un && D) D.un = true; };
   function ouvrir(cible, dep) {
@@ -215,7 +233,7 @@
       <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
       <div class="md-filtres"></div>
       <div class="md-liste"></div>
-      <div class="md-bas"><p class="md-choisi" aria-live="polite"></p><button class="md-envoi" data-md="envoie"></button><button class="md-story" data-md="story">${IC.story}Partager en story</button><button class="md-noter" data-md="noter" hidden>Elle a dit oui ? Noter le RDV</button></div></div>`);
+      <div class="md-bas"><div class="md-ligne"><p class="md-choisi" aria-live="polite"></p><button class="md-noter" data-md="noter" aria-label="Elle a dit oui ? Noter le RDV" hidden>Noter le RDV</button></div><div class="md-boutons"><button class="md-envoi" data-md="envoie"></button><button class="md-story" data-md="story" aria-label="Partager en story">${IC.story}<span>Story</span></button></div></div></div>`);
     if (dep) {   /* 29/11 : « Déplacer » — un seul bouton en bas, et « Une autre heure » pour l'ancienne fenêtre (jour + heure à la main) */
       const m = E.querySelector(".fc .md"); m.classList.add("dep"); m.querySelector("h3").textContent = "Déplacer";
       m.querySelector("h3").insertAdjacentHTML("afterend", `<div class="md-pour"><b>${esc(dep.nom)}</b></div>`);
@@ -386,34 +404,36 @@
 #E .md.menu-on>.md-filtres,#E .md.menu-on>.md-liste,#E .md.menu-on>.md-bas{filter:blur(3px);opacity:.5;pointer-events:none}
 #E .md-bl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 #E .md-bl small{font-size:10.5px;font-weight:400;opacity:.75;line-height:1}
-#E .md-story{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:6px;font-size:16px!important;font-weight:500!important;color:var(--v-fonce)!important}
-#E .md-story svg{width:19px;height:19px}
+#E .md-boutons{display:flex;gap:8px;align-items:stretch}
+#E .md-story{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--v-trait);font-size:11.5px!important;font-weight:500!important;line-height:1;color:var(--v-fonce)!important;transition:transform .12s}
+#E .md-story:active{transform:scale(.94)}
+#E .md-story svg{width:20px;height:20px}
 #E .md-sg{will-change:transform}
 #E .md-filtres{display:flex;justify-content:center;gap:26px;margin:2px 20px 0}
-#E .md-filtres button{display:flex;align-items:center;gap:6px;height:44px;font-size:15.5px;color:var(--gris);white-space:nowrap}
+#E .md-filtres button{display:flex;align-items:center;gap:6px;height:40px;font-size:15.5px;color:var(--gris);white-space:nowrap}
 #E .md-filtres svg{width:18px;height:18px;flex:none}
 #E .md-filtres .on{color:var(--v-acc);font-weight:500}
 #E .md-filtres .on span{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}
 #E .md-liste{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 12px 10px;border-top:1px solid var(--v-trait);touch-action:pan-y}
 #E .md-liste::-webkit-scrollbar{display:none}
-#E .md-st{display:flex;align-items:center;justify-content:space-between;padding:6px 0 2px}
+#E .md-st{display:flex;align-items:center;justify-content:space-between;padding:2px 0 0}
 #E .md-st div{text-align:center;line-height:1.15}
 #E .md-st b{display:block;font-size:17px;font-weight:500}
 #E .md-st small{color:var(--v-acc);font-size:13px}
-#E .md-fl{width:44px;height:44px;border-radius:50%;font-size:26px!important;line-height:1}
+#E .md-fl{width:42px;height:42px;border-radius:50%;font-size:26px!important;line-height:1}
 #E .md-fl:disabled{opacity:.25;cursor:default}
-#E .md-sg{display:flex;padding-top:4px}
-#E .md-ax{position:relative;flex:none;width:28px;margin-top:44px}
+#E .md-sg{display:flex;padding-top:2px}
+#E .md-ax{position:relative;flex:none;width:28px;margin-top:38px}
 #E .md-ax span{position:absolute;right:4px;transform:translateY(-50%);font-size:11px;color:#9A8F88}
 #E .md-cj{flex:1;min-width:0}
-#E .md-cjt{height:44px;text-align:center;font-size:12px;color:var(--gris);line-height:1.1}
-#E .md-cjt b{display:block;font-size:17px;font-weight:500;color:var(--v-fonce)}
+#E .md-cjt{height:38px;text-align:center;font-size:12px;color:var(--gris);line-height:1.1}
+#E .md-cjt b{display:block;font-size:16px;font-weight:500;color:var(--v-fonce)}
 #E .md-cjt.auj,#E .md-cjt.auj b{color:var(--v-acc)}
 #E .md-cj.gris .md-cjt b{color:#C9BFB9}
 #E .md-cjc{position:relative;border-left:1px solid var(--v-trait)}
 #E .md-cjc i{position:absolute;left:0;right:0;border-top:1px solid rgba(30,28,27,.05)}
 #E .md-cj.gris .md-cjc{background:repeating-linear-gradient(135deg,rgba(30,28,27,.035) 0 6px,transparent 6px 12px)}
-#E .md-bl{position:absolute;left:2px;right:2px;min-height:17px;border-radius:8px;background:var(--v-h1)!important;color:var(--v-acc)!important;font-size:13px!important;font-weight:500!important;font-variant-numeric:tabular-nums;line-height:1;overflow:hidden;transition:background .18s,color .18s,transform .12s}
+#E .md-bl{position:absolute;left:2px;right:2px;min-height:14px;border-radius:8px;background:var(--v-h1)!important;color:var(--v-acc)!important;font-size:13px!important;font-weight:500!important;font-variant-numeric:tabular-nums;line-height:1;overflow:hidden;transition:background .18s,color .18s,transform .12s}
 #E .md-pr{position:absolute;left:2px;right:2px;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 4px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px rgba(30,28,27,.10);color:var(--gris);overflow:hidden;pointer-events:none;line-height:1.05}
 #E .md-pr b{font-size:11.5px;font-weight:500;color:var(--v-fonce);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .md-pr small{font-size:10.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -426,23 +446,27 @@
 #E .md.dep .md-dep:disabled{opacity:.45}
 #E .md.dep>.md-filtres{display:none}#E .md.dep .md-tete{padding-bottom:8px}
 #E .md .md-autre{display:block;width:100%;min-height:44px;margin-top:2px;font-size:15px!important;color:var(--gris)!important;text-decoration:underline;text-underline-offset:3px}
+#E .md-bl.mini{font-size:11.5px!important;border-radius:6px}
 #E .md-bl.on{background:var(--v-acc)!important;color:#fff!important}
 #E .md-bl:active{transform:scale(.96)}
 #E .md-vide{margin:0;padding:28px 8px 8px;color:var(--gris);font-size:14.5px;line-height:1.45;text-align:center}
 #E .md-lien{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--gris)!important;font-size:14px!important;text-decoration:underline;text-underline-offset:3px}
-#E .md-bas{padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 14px);border-top:1px solid var(--v-trait)}
-#E .md-choisi{min-height:20px;margin:0 0 9px;text-align:center;font-size:14.5px;line-height:1.3;color:var(--gris)}
-#E .md-envoi{display:block;width:100%;height:56px;border-radius:999px;background:var(--v-fonce)!important;color:#fff!important;font-size:17px!important}
+#E .md-bas{padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid var(--v-trait)}
+#E .md-choisi{min-height:20px;margin:0 0 8px;text-align:center;font-size:14.5px;line-height:1.3;color:var(--gris)}
+#E .md-envoi{display:block;width:100%;flex:1;min-width:0;height:56px;white-space:nowrap;border-radius:999px;background:var(--v-fonce)!important;color:#fff!important;font-size:17px!important}
 #E .md-envoi svg{width:18px;height:18px;vertical-align:-3px;margin-right:8px}
 #E .md-envoi:disabled{opacity:.35;cursor:default}
-#E .md-noter{display:block;min-height:44px;margin:2px auto -8px;font-size:15px!important;color:var(--gris)!important;text-decoration:underline;text-underline-offset:3px}
+/* 29/11 : « Noter le RDV » sur la ligne de l'heure choisie (avant : une ligne de plus, la grille rapetissait sous le doigt) */
+#E .md-ligne{display:flex;justify-content:center;align-items:baseline;gap:10px;height:20px;margin:0 0 8px}
+#E .md-ligne .md-choisi{margin:0;min-height:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .md-noter{flex:none;padding:12px 2px!important;margin:-12px 0;font-size:14.5px!important;color:var(--gris)!important;text-decoration:underline;text-underline-offset:3px}
 #E .md-noter[hidden]{display:none}
 #E .feuille.md-f .fe-x{z-index:8}
 #E .md :is(.md-filtres button,.md-envoi,.md-fl):active{transform:scale(.96)}
 #E .md :is(.md-filtres button,.md-envoi,.md-fl,.md-menu button){transition:color .15s,background .15s,transform .12s}
 @media (max-height:700px){html.plein #E .feuille.md-f{height:calc(100% - 20px);max-height:calc(100% - env(safe-area-inset-top,0px) - 12px)}html.plein #E .md-presta{font-size:17.5px!important;margin-top:4px}html.plein #E .md-envoi{height:52px}}
-@media (max-height:640px){#E .md-story{min-height:40px;margin-top:2px;font-size:15px!important}#E .md-choisi{min-height:0;margin-bottom:6px;font-size:13px}#E .md-bas{padding-top:8px}#E .md-filtres button{height:38px}}
-@media (max-width:360px){#E .md-filtres{gap:14px}#E .md-filtres button{font-size:14.5px}}
+@media (max-height:640px){html.plein #E .md-envoi{height:50px}#E .md-choisi{min-height:0;margin-bottom:6px;font-size:13px}#E .md-bas{padding-top:8px}#E .md-filtres button{height:38px}}
+@media (max-width:360px){#E .md-envoi{font-size:15.5px!important}#E .md-envoi svg{display:none}#E .md-story{width:56px}#E .md-filtres{gap:14px}#E .md-filtres button{font-size:14.5px}}
 @media (prefers-reduced-motion:reduce){#E .md button,#E .md-menu,#E .md>*{transition:none!important}}`;
   document.head.appendChild(st);
 })();
