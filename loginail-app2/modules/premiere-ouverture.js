@@ -54,11 +54,13 @@
   const POMME = '<svg viewBox="0 0 17 20" fill="#fff" aria-hidden="true"><path d="M14.1 10.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C4.2 5.1 2.6 6.1 1.7 7.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM11.6 3.4c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>';
   /* 28/11 (Marie : « enlève le petit logo, mets LOGINAIL au milieu, centré, et « L'appli pensée pour les prothésistes ongulaires », et SMS, rappels, agenda… fais plusieurs versions ») : ?e1=a|b|c */
   /* 28/11 (Marie : « on gardera le numéro 2 ») : par défaut, l'écran 1 = « Ton agenda. » où le dernier mot change ; ?e1=photo = l'ancien (la photo) */
-  const E1 = (location.search.match(/[?&]e1=(a|b|c|d|photo|mur|notif|site|tel3d|iso|film|m|shop|orbite|doux)(?=&|$)/) || [])[1] || (TABLE ? "iso" : "");   /* 29/11 : Marie choisit « A · Par une prothésiste » = l'écran 1 par défaut (?e1=m = l'ancien mot qui change) */
+  const E1 = (location.search.match(/[?&]e1=(a|b|c|d|photo|mur|notif|site|tel3d|iso|film|m|shop|orbite|doux|bracelet)(?=&|$)/) || [])[1] || (TABLE ? "iso" : "");   /* 29/11 : Marie choisit « A · Par une prothésiste » = l'écran 1 par défaut (?e1=m = l'ancien mot qui change) */
   /* 29/11 (Marie : « pourquoi un mur de photos d'ongles ? c'est une appli pour les pros, pas une onglerie ») : ?e1=notif = les notifications qui arrivent (réservation, rappel…), ?e1=site = son site fait tout seul ; en bas « L'appli des prothésistes ongulaires. » */
-  const PRO = ["mur", "notif", "site", "tel3d", "iso", "film", "shop", "orbite", "doux"].includes(E1);
-  const DOUXC = ["coquillagerose", "huitreperle", "conque", "coquillenacre", "nautile", "coquespirale", "bouledisco"];
-  const TNP2 = ["site", "caisse", "rappels SMS", "fichier clientes"];
+  const PRO = ["mur", "notif", "site", "tel3d", "iso", "film", "shop", "orbite", "doux", "bracelet"].includes(E1);
+  const DOUXC = ["o-coeurchrome", "o-noeud", "o-perle", "o-etoileargent", "o-coeurperles", "o-strass", "o-noeudperle"];   /* 29/11 (Inès, la table) : de vrais charms d'ongles, pas des coquillages */
+  const TNP2 = ["site", "rappels SMS", "réservations en ligne", "caisse"];   /* « fichier clientes » fait administratif (Inès) */
+  const BRAC = [["o-coeurchrome", 9, 26, 15], ["o-noeud", 29, 58, 18], ["o-perle", 50, 72, 23], ["o-etoileargent", 71, 58, 18], ["o-coeurperles", 91, 26, 15]];
+  const BRACELET = () => `<div class="po-photo grand po-doux"><div class="po-bz"><img class="po-bc" src="${IMG}c-cerisedisco-grand.webp" alt=""><div class="po-dt">Tu n’as pas de<span class="po-tw">${TNP2.map((m, k) => `<span class="${k ? "" : "on"}">${m} ?</span>`).join("")}</span><span class="po-ici">Ici, tu l’as.</span></div><div class="po-brc" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M2 18 Q50 118 98 18" fill="none" stroke="#C9A46A" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>${BRAC.map(([n, x, y, w]) => `<div class="po-brk" style="--x:${x}%;--y:${y}%;--w:${w}%"><span><img src="${IMG}c-${n}.webp" alt=""></span></div>`).join("")}</div></div></div>`;
   const DOUX = () => `<div class="po-photo grand po-doux"><div class="po-dz"><div class="po-dr" aria-hidden="true">${DOUXC.map((n, k) => `<div class="po-dch" style="--a:${k * 360 / DOUXC.length}deg;--w:15cqw"><span><img src="${IMG}c-${n}.webp" alt=""></span></div>`).join("")}</div><div class="po-dc"><img src="${IMG}c-cerisedisco-grand.webp" alt=""><div class="po-dt">Tu n’as pas de<span class="po-tw">${TNP2.map((m, k) => `<span class="${k ? "" : "on"}">${m} ?</span>`).join("")}</span><span class="po-ici">Ici, tu l’as.</span></div></div></div></div>`;
   const TNP = ["site", "caisse", "rappels SMS", "réservations en ligne", "fichier clientes"];
   const ORBE = [["c", "bouledisco"], ["t", "a-agenda"], ["c", "coquillagerose"], ["t", "a-monsite"], ["c", "cerisespixel"], ["t", "a-sms"], ["c", "conque"], ["t", "a-fiche"]];
@@ -97,7 +99,7 @@
   const GRAND1 = { a: "Tes clientes réservent.<br><em>Toi, tu poses.</em>", b: "Elles réservent<br><em>même la nuit.</em>", c: "Le carnet de ton salon.<br><em>En mieux.</em>", d: "Par une prothésiste.<br><em>Pour les prothésistes.</em>", e: "Le carnet de ton salon.<br><em>En mieux.</em>" };
   /* 29/11 (Marie) : t1=c = « Le carnet de ton salon. En mieux. » + « Il se souvient de tout… » en petit */
   const PETIT1 = { c: "Il se souvient de tout : sa couleur d’il y a 5 mois, son café avec deux sucres, ce qu’elle te doit.", d: ["Agenda", "Clientes", "Caisse", "Site", "Rappels SMS"].map(m => `<span>${m}</span>`).join("<i>✦</i>"), e: "Pensée par une prothésiste, pour les prothésistes." };
-  const TETE1 = () => E1 === "doux" ? `<div class="po-e1"><div class="po-mot">LOGINAIL</div><p class="po-petit po-rang">${["Réservations", "Caisse", "Site", "Rappels SMS"].map(m => `<span>${m}</span>`).join("<i>✦</i>")}</p></div>`
+  const TETE1 = () => E1 === "doux" || E1 === "bracelet" ? `<div class="po-e1"><div class="po-mot">LOGINAIL</div><p class="po-petit po-rang">${["Réservations", "Caisse", "Site", "Rappels SMS"].map(m => `<span>${m}</span>`).join("<i>✦</i>")}</p></div>`
     : E1 === "orbite" ? `<div class="po-e1"><div class="po-mot">LOGINAIL</div><h2 class="po-n po-gl">Tu n’as pas de<em class="po-tw">${TNP.map((m, k) => `<span class="${k ? "" : "on"}">${m} ?</span>`).join("")}</em><span class="po-ici">Ici, tu l’as.</span></h2><p class="po-petit po-rang">${["Réservations", "Caisse", "Site", "Rappels SMS"].map(m => `<span>${m}</span>`).join("<i>✦</i>")}</p></div>`
     : PRO ? `<div class="po-e1"><div class="po-mot po-murm"><img src="${IMG}c-cerisedisco-grand.webp" alt="">LOGINAIL</div>${T1 && T1 !== "0" ? `<h2 class="po-n po-gl">${GRAND1[T1]}</h2><p class="po-petit${T1 === "d" ? " po-rang" : ""}">${PETIT1[T1] || "L’appli des prothésistes ongulaires"}</p>` : `<h2 class="po-n po-gl">L’appli des<br><em>prothésistes ongulaires.</em></h2>`}</div>`
     : E1 === "m" ?`<div class="po-e1"><div class="po-mot">LOGINAIL</div><h2 class="po-n po-gl">L’appli pensée pour<br><em>les prothésistes ongulaires.</em></h2></div>`
@@ -105,7 +107,7 @@
     : E1 === "a" ? `<div class="po-e1"><div class="po-marq"><i></i>LOGINAIL</div>${PHRASE}<div class="po-puces"><span>Ton site</span><span>Agenda</span><span>Clientes</span><span>Rappels SMS</span></div></div>`
     : E1 === "b" ? `<div class="po-e1">${PHRASE}<p class="po-ligne">Ton site <i>✦</i> Ton agenda <i>✦</i> Tes rappels SMS</p></div>`
     : `<div class="po-e1"><div class="po-marq"><i></i>LOGINAIL</div>${PHRASE}<div class="po-icos"><span>${ICO.site}Ton site</span><span>${ICO.agenda}Ton agenda</span><span>${ICO.sms}Rappels SMS</span></div></div>`;
-  const photo = grand => PRO ? (grand ? (E1 === "doux" ? DOUX() : E1 === "orbite" ? ORBITE() : E1 === "shop" ? SHOP() : E1 === "film" ? FILM() : E1 === "tel3d" ? TEL3D() : E1 === "iso" ? ISO() : E1 === "notif" ? NOTIFHERO() : E1 === "site" ? SITEHERO() : MUR()) : `<div class="po-photo po-motc"></div>`) : E1 === "m" ?(grand ? MOTHERO() : `<div class="po-photo po-motc"></div>`) : grand && E1 === "d" ? VITRINE() : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `${E1 === "b" ? '<span class="po-marq blanc"><i></i>LOGINAIL</span>' : E1 && E1 !== "photo" ? "" : '<span class="po-logo blanc"><i></i>LOGINAIL</span>'}
+  const photo = grand => PRO ? (grand ? (E1 === "bracelet" ? BRACELET() : E1 === "doux" ? DOUX() : E1 === "orbite" ? ORBITE() : E1 === "shop" ? SHOP() : E1 === "film" ? FILM() : E1 === "tel3d" ? TEL3D() : E1 === "iso" ? ISO() : E1 === "notif" ? NOTIFHERO() : E1 === "site" ? SITEHERO() : MUR()) : `<div class="po-photo po-motc"></div>`) : E1 === "m" ?(grand ? MOTHERO() : `<div class="po-photo po-motc"></div>`) : grand && E1 === "d" ? VITRINE() : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `${E1 === "b" ? '<span class="po-marq blanc"><i></i>LOGINAIL</span>' : E1 && E1 !== "photo" ? "" : '<span class="po-logo blanc"><i></i>LOGINAIL</span>'}
     <img src="${IMG}c-coquillenacre.webp" style="right:22px;top:calc(max(56px,env(safe-area-inset-top) + 14px));width:54px" alt=""><img src="${IMG}c-cerisespixel.webp" style="left:30px;bottom:86px;width:46px;animation-delay:-1.8s" alt=""><img src="${IMG}c-bouledisco.webp" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt="">` : ""}</div>`;
   /* la scène « ça vibre et BAM » (Mon site sans site) */
   const scene = () => `<div class="po-scene"><div class="po-aa">
@@ -195,10 +197,14 @@
     S.bloque = !!S.user && !S.pret;   /* compte pas encore abonné : l'appli ne se redessine pas par-dessus */
     E.innerHTML = H[k]() + bas();
     E.classList.toggle("ouv-m", (E1 === "m" || PRO) && TABLE);
-    E.classList.toggle("ouv-mur", PRO && TABLE && E1 !== "shop" && E1 !== "orbite" && E1 !== "doux");
-    E.classList.toggle("ouv-doux", E1 === "doux" && TABLE);
+    E.classList.toggle("ouv-mur", PRO && TABLE && !["shop", "orbite", "doux", "bracelet"].includes(E1));
+    E.classList.toggle("ouv-doux", (E1 === "doux" || E1 === "bracelet") && TABLE);
     E.classList.toggle("ouv-shop", (E1 === "shop" || E1 === "orbite") && TABLE);
-    if (k === "choix" && (E1 === "orbite" || E1 === "doux") && !RM()) { const S = [...E.querySelectorAll(".po-tw span")]; let i = 0; const t = setInterval(() => { if (!S[0] || !S[0].isConnected) return clearInterval(t); const a = S[i]; a.classList.remove("on"); a.classList.add("sort"); i = (i + 1) % S.length; S[i].classList.remove("sort"); S[i].classList.add("on"); setTimeout(() => a.classList.remove("sort"), 500); }, 1800); }
+    if (k === "choix" && ["orbite", "doux", "bracelet"].includes(E1) && !RM()) { const S = [...E.querySelectorAll(".po-tw span")], D = [...E.querySelectorAll(".po-dch, .po-brk")], tw = $(".po-tw", E), ce = $(".po-dc img, .po-bc", E); let i = 0, j = 0; const t = setInterval(() => { if (!S[0] || !S[0].isConnected) return clearInterval(t); const a = S[i]; a.classList.remove("on"); a.classList.add("sort"); i = (i + 1) % S.length; S[i].classList.remove("sort"); S[i].classList.add("on"); setTimeout(() => a.classList.remove("sort"), 500);
+      /* la table : à chaque mot, un charm répond, la cerise tinte, un éclat traverse le mot */
+      if (D.length) { const d = D[j++ % D.length]; d.classList.add("brille"); setTimeout(() => d.classList.remove("brille"), 900); }
+      if (ce) { ce.classList.remove("tinte"); void ce.offsetWidth; ce.classList.add("tinte"); }
+      if (E1 === "bracelet" && tw) { tw.classList.remove("eclat"); void tw.offsetWidth; tw.classList.add("eclat"); } }, 2400); }
     if (k === "choix" && E1 === "iso") { const I = $(".po-iso", E); if (RM()) I.classList.add("act-a"); else { let b = 0; const acte = () => { if (!I || !I.isConnected) return; I.classList.toggle("act-a", !b); I.classList.toggle("act-b", !!b); b = 1 - b; setTimeout(acte, 4800); }; setTimeout(acte, 1100); } }
     if (k === "choix" && E1 === "film") { const F = $(".po-film", E); const tour = () => { if (!F || !F.isConnected) return; F.classList.remove("s1", "s2", "s3", "s4"); if (RM()) return F.classList.add("s4");
       [[1400, "s1"], [2500, "s2"], [3600, "s3"], [5400, "s4"]].forEach(([t, c]) => setTimeout(() => { if (!F.isConnected) return; F.classList.remove("s1", "s2", "s3"); F.classList.add(c); }, t)); setTimeout(tour, 13000); }; tour(); }
@@ -915,6 +921,31 @@
 #E.ouv-doux .po-e1 .po-petit.po-rang{margin-top:8px!important;font-size:12px!important;color:#7A6F69!important}
 #E.ouv-doux .po-choix .po-bas{margin-top:0;padding-top:20px}
 @media (prefers-reduced-motion:reduce){#E .po-dr,#E .po-dch>span,#E .po-photo .po-dc img{animation:none}}
+/* 29/11 (la table) : A « le charm qui répond » (?e1=doux) : à chaque mot, un charm du cercle grossit et brille, la cerise tinte ; B « le bracelet » (?e1=bracelet) : grande cerise, la phrase, 5 charms sur un fil doré, un éclat traverse le mot */
+#E .po-dch>span{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+#E .po-dch>span::before{content:"";position:absolute;inset:-25%;border-radius:50%;background:radial-gradient(circle,rgba(255,170,200,.75),rgba(255,170,200,0) 65%);opacity:0;transition:opacity .5s}
+#E .po-dch>span{position:relative}
+#E .po-dch.brille>span{transform:scale(1.28)}#E .po-dch.brille>span::before{opacity:1}
+#E .po-dch.brille img{animation:poBrille .7s ease-out}
+@keyframes poBrille{0%{filter:drop-shadow(0 6px 8px rgba(150,60,90,.18)) brightness(1)}40%{filter:drop-shadow(0 6px 12px rgba(220,90,140,.45)) brightness(1.25)}100%{filter:drop-shadow(0 6px 8px rgba(150,60,90,.18)) brightness(1)}}
+#E .po-dc img.tinte,#E .po-bc.tinte{animation:poTinte .7s cubic-bezier(.34,1.56,.64,1)}
+@keyframes poTinte{0%{transform:rotate(0)}30%{transform:rotate(-9deg)}65%{transform:rotate(5deg)}100%{transform:rotate(0)}}
+#E .po-photo.po-doux .po-bz{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%;height:100%}
+#E .po-photo .po-bc{position:static;width:min(120px,26cqh);filter:drop-shadow(0 14px 18px rgba(150,60,90,.28));transform-origin:50% 0;animation:none;margin-bottom:2cqh}
+#E .po-bz .po-dt{font-size:min(28px,7.2cqw)}
+#E .po-bz .po-dt .po-ici{font-size:min(20px,5.2cqw)}
+#E .po-bz .po-tw{width:94cqw}
+#E .po-tw::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.9) 50%,rgba(255,255,255,0) 65%);background-size:300% 100%;background-position:120% 0;opacity:0;pointer-events:none}
+#E .po-tw.eclat::after{opacity:1;animation:poEclat .7s ease-out forwards}
+@keyframes poEclat{to{background-position:-30% 0}}
+#E .po-brc{position:relative;width:min(300px,80cqw);height:min(86px,20cqh);margin-top:3cqh}
+#E .po-brc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#E .po-brk{position:absolute;width:var(--w);transform:translate(-50%,-50%);left:var(--x);top:var(--y)}
+#E .po-brk>span{display:block;position:relative;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+#E .po-brk>span::before{content:"";position:absolute;inset:-25%;border-radius:50%;background:radial-gradient(circle,rgba(255,170,200,.75),rgba(255,170,200,0) 65%);opacity:0;transition:opacity .5s}
+#E .po-photo .po-brk img{position:static;display:block;width:100%;filter:drop-shadow(0 6px 8px rgba(150,60,90,.22));animation:none}
+#E .po-brk.brille>span{transform:scale(1.25) translateY(-4px)}#E .po-brk.brille>span::before{opacity:1}
+@media (prefers-reduced-motion:reduce){#E .po-tw.eclat::after{animation:none;opacity:0}}
 #E .po-iso{height:72%;margin-top:34%}#E .po-act{left:26%!important;top:100%!important;--pz:40px}#E .po-iso.act-a .po-act.aa,#E .po-iso.act-b .po-act.ab{transform:translateX(-50%) translateZ(40px) rotateZ(36deg) rotateX(-56deg)}
 #E .po-b .po-photo.po-3d.grand{height:min(400px,44%)}#E .po-e1 .po-petit{font-size:13.5px!important}
 @media (max-height:700px){#E .po-b .po-photo.po-3d.grand{height:31%}#E .po-e1 .po-petit{font-size:12.5px!important;margin-top:6px!important}#E .po-e1 .po-n{margin-top:8px}}
