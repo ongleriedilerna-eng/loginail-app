@@ -63,6 +63,8 @@
   /* 29/11 (Marie : « le logo comme quand on ouvre l’appli, qui se met en on / off ; quand ça affiche Caisse, ça met ON ») */
   /* 29/11 (Marie : « en version beaucoup plus professionnelle ») : ?pro = un seul bloc centré (logo, nom, mot, phrase), entrée en douceur, rythme plus net, logo surtout allumé */
   /* 29/11 soir (Marie : « remplace le titre par uniquement les trucs, en file indienne : caisse, agenda… ») : ?e1=photo = les fonctions défilent à la file */
+  /* 29/11 soir (Marie : « j’aime pas le logo en haut à gauche, il faut réfléchir où on le met ») : ?logo=carte (centré en haut de la carte, par défaut) / ?logo=photo (en blanc, centré en bas de la photo) */
+  const LG = (location.search.match(/[?&]logo=(carte|photo)/) || [])[1] || "carte";
   const FILE = () => { const t = FONC.map(m => `<span>${m}</span><i>·</i>`).join(""); return `<div class="po-file" aria-label="${FONC.join(", ")}"><div>${t}${t}</div></div>`; };
   const PROV = !/[?&]sanspro(&|$)/.test(location.search);   /* 29/11 soir : Marie choisit la version pro = par défaut (?sanspro = l’ancienne) */
   const INTER = () => `<div class="po-photo grand po-doux"><div class="po-iz"><div class="po-ilogo">${LOGOSW}</div><div class="po-imot">LOGINAIL</div><div class="po-dt po-iw"><span class="po-tw"><span>${FONC[0]}</span></span></div>${PROV ? `<p class="po-ipour">L’appli pour toutes les prothésistes ongulaires</p>` : ""}</div></div>`;
@@ -118,7 +120,7 @@
     : E1 === "a" ? `<div class="po-e1"><div class="po-marq"><i></i>LOGINAIL</div>${PHRASE}<div class="po-puces"><span>Ton site</span><span>Agenda</span><span>Clientes</span><span>Rappels SMS</span></div></div>`
     : E1 === "b" ? `<div class="po-e1">${PHRASE}<p class="po-ligne">Ton site <i>·</i> Ton agenda <i>·</i> Tes rappels SMS</p></div>`
     : `<div class="po-e1"><div class="po-marq"><i></i>LOGINAIL</div>${PHRASE}<div class="po-icos"><span>${ICO.site}Ton site</span><span>${ICO.agenda}Ton agenda</span><span>${ICO.sms}Rappels SMS</span></div></div>`;
-  const photo = grand => PRO ? (grand ? (E1 === "inter" ? INTER() : E1 === "bracelet" ? BRACELET() : E1 === "doux" ? DOUX() : E1 === "orbite" ? ORBITE() : E1 === "shop" ? SHOP() : E1 === "film" ? FILM() : E1 === "tel3d" ? TEL3D() : E1 === "iso" ? ISO() : E1 === "notif" ? NOTIFHERO() : E1 === "site" ? SITEHERO() : MUR()) : `<div class="po-photo po-motc"></div>`) : E1 === "m" ?(grand ? MOTHERO() : `<div class="po-photo po-motc"></div>`) : grand && E1 === "d" ? VITRINE() : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `${E1 === "b" ? '<span class="po-marq blanc"><i></i>LOGINAIL</span>' : E1 && E1 !== "photo" ? "" : '<span class="po-logo blanc"><i></i>LOGINAIL</span>'}
+  const photo = grand => PRO ? (grand ? (E1 === "inter" ? INTER() : E1 === "bracelet" ? BRACELET() : E1 === "doux" ? DOUX() : E1 === "orbite" ? ORBITE() : E1 === "shop" ? SHOP() : E1 === "film" ? FILM() : E1 === "tel3d" ? TEL3D() : E1 === "iso" ? ISO() : E1 === "notif" ? NOTIFHERO() : E1 === "site" ? SITEHERO() : MUR()) : `<div class="po-photo po-motc"></div>`) : E1 === "m" ?(grand ? MOTHERO() : `<div class="po-photo po-motc"></div>`) : grand && E1 === "d" ? VITRINE() : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `${E1 === "b" || (E1 === "photo" && TABLE && LG === "photo") ? '<span class="po-marq blanc"><i></i>LOGINAIL</span>' : (E1 && E1 !== "photo") || (E1 === "photo" && TABLE) ? "" : '<span class="po-logo blanc"><i></i>LOGINAIL</span>'}
     <img src="${IMG}c-coquillenacre.webp" style="right:22px;top:calc(max(56px,env(safe-area-inset-top) + 14px));width:54px" alt=""><img src="${IMG}c-cerisespixel.webp" style="left:30px;bottom:86px;width:46px;animation-delay:-1.8s" alt=""><img src="${IMG}c-bouledisco.webp" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt="">` : ""}</div>`;
   /* la scène « ça vibre et BAM » (Mon site sans site) */
   const scene = () => `<div class="po-scene"><div class="po-aa">
@@ -146,7 +148,7 @@
   /* ---------- les écrans ---------- */
   const H = {
     choix: () => `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
-      ${TABLE && E1 && E1 !== "photo" ? TETE1() : TABLE && E1 === "photo" ? `<span class="po-k">L’appli des prothésistes</span>${FILE()}` : `<span class="po-k">L’appli des prothésistes</span>${TITRE()}`}
+      ${TABLE && E1 && E1 !== "photo" ? TETE1() : TABLE && E1 === "photo" ? `${LG === "carte" ? `<div class="po-clogo">${LOGOSW}<span>LOGINAIL</span></div>` : `<span class="po-k">L’appli des prothésistes</span>`}${FILE()}` : `<span class="po-k">L’appli des prothésistes</span>${TITRE()}`}
       <div class="po-bas">${TABLE ? `<div class="po-mapple">${PRO || E1 === "photo" ? "" : `<img class="po-mcerise" src="${IMG}c-cerisedisco-grand.webp" alt="">`}<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button></div><button class="po-btn po-mmail" data-po="cree">Continuer avec un e-mail</button>${PRO || E1 === "photo" ? `<p class="po-gratuit">Appli gratuite · sans carte bancaire</p>` : ""}${legal}<p class="po-meme po-mdeja">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p>`
         : `<button class="po-btn nacre" data-po="cree">Créer mon compte</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>${legal}`}</div></div></div>`,
     compte: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-compte">${photo()}<div class="po-f">
@@ -1031,6 +1033,7 @@
 #E .po-file>div{display:flex;width:max-content;white-space:nowrap;animation:poFile 48s linear infinite}
 #E .po-file span{font:italic 800 30px/1.3 Literata,Georgia,serif;color:#B03562}#E .po-file i{font-style:normal;font:400 26px/1.3 Jost,sans-serif;color:#D9A7B9;margin:0 14px}
 @keyframes poFile{to{transform:translateX(-50%)}}
+#E .po-clogo{display:flex;align-items:center;justify-content:center;gap:12px;font:500 19px Jost,sans-serif;letter-spacing:.36em;color:#1E1C1B}#E .po-clogo span{padding-left:.36em}#E .po-clogo svg{width:44px;height:auto}#E .po-clogo + .po-file{margin-top:16px}
 @media (max-height:700px){#E .po-file span{font-size:26px}#E .po-file{margin-top:8px}}
 @media (prefers-reduced-motion:reduce){#E .po-file>div{animation:none}}#E .po-e1 .po-pour{margin:0!important;font:400 15px/1.4 Jost,sans-serif!important;color:#5F5751!important;letter-spacing:.01em;text-align:center}@media (max-width:370px){#E .po-e1 .po-pour{font-size:13.5px!important}}#E .po-dt2 .po-tw{width:72cqw}
 /* 29/11 (Marie : « enlève les cerises, mets-la à la place de la perle ») : plus de grande cerise, elle est au milieu du bracelet / dans le cercle */
