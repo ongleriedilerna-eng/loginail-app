@@ -623,7 +623,7 @@
       /* le lien d'abord (pendant que le toucher compte encore), puis le menu Partager du téléphone avec l'image */
       if (RESA() === "ligne") copie().then(ok => { const m = E.querySelector(".dsp-copie"); if (m && ok) { m.classList.remove("attend"); m.innerHTML = "<i></i>Ton lien de réservation est copié"; } });
       b.disabled = true; enregistre(ETAT.blob, ETAT.q, ETAT.p).finally(() => { b.disabled = false; }); } }, true);
-  /* l'image va dans Photos (appli iPhone) ; sinon le menu Partager du téléphone. Sert à « Partager en story » et à « Partager mes dispos » (mes-dispos.js). */
+  /* l'image va dans Photos (appli iPhone) ; sinon le menu Partager du téléphone. Sert à « Partager en story » et à « Enregistrer l’image » (mes-dispos.js). */
   function enregistre(blob, q, p, fait) {
     fait = fait || "Image enregistrée dans tes photos ✓";
     const d = q.t === "sem" ? plusJours(lundiDe(new Date()), 7 * (q.n || 0)) : new Date();

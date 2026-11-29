@@ -207,7 +207,7 @@
     const nbSem = n ? new Set(choisies().map(x => +lundiDe(x.d))).size : 0;
     z(".md-choisi").textContent = n > 3 ? `${n} heures choisies${nbSem > 1 ? ", sur " + nbSem + " semaines" : ""}` : n ? choisies().map(x => `${JR[(x.d.getDay() + 6) % 7]} ${x.d.getDate()}${nbSem > 1 ? " " + ab(x.d) : ""} à ${hh(x.t)}`).join("  ·  ") : !ok ? "" : T ? "Touche une heure pour choisir, ou envoie tout" : "Plus rien de libre cette semaine";
     const e = z("[data-md=envoie]");
-    e.textContent = "Envoyer mes dispos";   /* 29/11 (Marie) : toujours « Envoyer mes dispos » ; les heures choisies sont écrites juste au-dessus */
+    e.textContent = "Copier mes dispos";   /* 29/11 (Marie, version 1) : le bouton dit ce qu'il fait ; les heures choisies sont écrites juste au-dessus */
     e.disabled = !n && !T;
     z("[data-md=noter]").hidden = n !== 1;
     if (D.dep) { const x = choisies()[0], b = z(".md-dep");
@@ -233,7 +233,7 @@
       <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
       <div class="md-filtres"></div>
       <div class="md-liste"></div>
-      <div class="md-bas"><div class="md-ligne"><p class="md-choisi" aria-live="polite"></p><button class="md-noter" data-md="noter" aria-label="Elle a dit oui ? Noter le RDV" hidden>Noter le RDV</button></div><div class="md-boutons"><button class="md-envoi" data-md="envoie"></button><button class="md-story" data-md="story">Partager mes dispos</button></div></div></div>`);
+      <div class="md-bas"><div class="md-ligne"><p class="md-choisi" aria-live="polite"></p><button class="md-noter" data-md="noter" aria-label="Elle a dit oui ? Noter le RDV" hidden>Noter le RDV</button></div><div class="md-boutons"><button class="md-envoi" data-md="envoie"></button><button class="md-story" data-md="story">Enregistrer l’image</button></div></div></div>`);
     if (dep) {   /* 29/11 : « Déplacer » — un seul bouton en bas, et « Une autre heure » pour l'ancienne fenêtre (jour + heure à la main) */
       const m = E.querySelector(".fc .md"); m.classList.add("dep"); m.querySelector("h3").textContent = "Déplacer";
       m.querySelector("h3").insertAdjacentHTML("afterend", `<div class="md-pour"><b>${esc(dep.nom)}</b></div>`);
@@ -250,7 +250,7 @@
       const fait = () => dit("Tes dispos sont copiées ✓ Colle-les dans ton message");
       try { navigator.clipboard.writeText(txt).then(fait, () => dit("Je n’arrive pas à copier le message")); } catch (e) { dit("Je n’arrive pas à copier le message"); }
     };
-    /* 29/11 (Marie : « envoyer, ça copie-colle juste ») : plus de menu Partager, le message est copié ; elle le colle où elle veut */
+    /* 29/11 (Marie : « envoyer, ça copie-colle juste » ; bouton « Copier mes dispos ») : plus de menu Partager, le message est copié ; elle le colle où elle veut */
     copie();
   }
 
@@ -342,7 +342,7 @@
     menu(false);
     if (k === "encore") return charge();
     if (k === "envoie") return envoyer();
-    if (k === "story") { const p = D.P[D.p]; if (!window.__dispoEnregistre || b.disabled) return;   /* 29/11 (Marie) : « Partager mes dispos » = l'image de la semaine dans Photos, en un toucher */
+    if (k === "story") { const p = D.P[D.p]; if (!window.__dispoEnregistre || b.disabled) return;   /* 29/11 (Marie) : « Enregistrer l’image » = l'image de la semaine dans Photos, en un toucher */
       b.disabled = true; window.__dispoEnregistre(D.wk, p && p.nom).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
     if (k === "noter") return noter();
     if (k === "deplace") return deplace();
