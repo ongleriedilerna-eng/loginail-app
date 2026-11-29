@@ -9,6 +9,7 @@
   const hFin = d => d.getHours() + " h" + (d.getMinutes() ? " " + p2(d.getMinutes()) : "");   /* 18 h, 18 h 30 */
   const lit = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const ecrit = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  document.addEventListener("input", e => { const t = e.target; if (t && t.id === "c-no") { t.style.height = "50px"; t.style.height = Math.min(150, Math.max(50, t.scrollHeight + 2)) + "px"; } });   /* 29/11 : la note grandit quand on écrit */
   const dom = h => { const t = document.createElement("template"); t.innerHTML = h; return t.content; };
   const enTexte = f => { const d = document.createElement("div"); d.appendChild(f); return d.innerHTML; };
   const svg = (d, w) => `<svg viewBox="0 0 24 24" width="${w || 18}" height="${w || 18}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -429,7 +430,10 @@
 #E .toast{background:var(--v-fonce);border-radius:14px}
 #E .feuille{background:var(--v-c)}
 #E .feuille:has(.fi-sw){height:100%}   /* 18/11 (Marie) : la fiche d'une cliente s'ouvre tout de suite en grand (avant : petite, puis elle grandissait quand l'historique arrivait) */
-#E .feuille h3{font:500 28px/1.1 'Cormorant Garamond',Georgia,serif;letter-spacing:0}
+#E .feuille h3{font:650 28px/1.1 'Literata Italique',Georgia,serif;letter-spacing:-.01em}   /* 29/11 (D149, Marie : « Nouvelle cliente, l'écriture me plaît pas ») : titres des fiches en Literata italique, comme les titres des onglets */
+/* 29/11 (Marie : « je veux que Ajouter soit visible, la note plus petite ») : la note fait 1 ligne et grandit quand on écrit ; le bouton Ajouter / Enregistrer reste toujours visible en bas */
+#E .fc #c-no{height:50px;min-height:50px;max-height:150px;overflow-y:auto}
+#E .fc [data-a="cli-ok"]{position:sticky;bottom:-56px;z-index:3;margin-top:24px;box-shadow:0 0 0 10px var(--v-c),0 -10px 12px 4px var(--v-c)}
 #E .chip.on,#E .su-puces button.on,#E .fi-puces button.on{background:var(--v-fonce)!important;color:#fff!important}
 /* les pastilles « en ligne » : texte un peu plus foncé pour bien se lire */
 #E .en-ligne,#E .v-pastille{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--v-rose)!important;color:color-mix(in srgb,var(--v-acc) 74%,#000)!important;font-size:11px;font-style:normal;font-weight:400;vertical-align:1px}
