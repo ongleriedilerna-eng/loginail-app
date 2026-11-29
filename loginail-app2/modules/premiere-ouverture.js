@@ -58,9 +58,10 @@
   /* 29/11 (Marie : « pourquoi un mur de photos d'ongles ? c'est une appli pour les pros, pas une onglerie ») : ?e1=notif = les notifications qui arrivent (réservation, rappel…), ?e1=site = son site fait tout seul ; en bas « L'appli des prothésistes ongulaires. » */
   const PRO = ["mur", "notif", "site", "tel3d", "iso"].includes(E1);
   /* 29/11 (Marie : « les notifs c'est éclaté… un truc 3D avec un agenda, un mockup design de fou ») : ?e1=tel3d = l'iPhone en 3D avec l'agenda, un rendez-vous sort de l'écran ; ?e1=iso = vue éclatée, le téléphone couché, les rendez-vous flottent au-dessus */
-  const RDV3 = (n, h, p, c = "") => `<div class="po-r3 ${c}"><b>${n}</b><span>${h} · ${p}</span></div>`;
-  const TEL3D = () => `<div class="po-photo grand po-3d" aria-hidden="true"><div class="po-scn"><div class="po-ph po-pha"><div class="po-phs"><img src="${IMG}a-agenda.webp" alt=""></div>${RDV3("Clara Girard", "12:15", "Pose gel", "po-pop")}</div></div></div>`;
-  const ISO = () => `<div class="po-photo grand po-3d" aria-hidden="true"><div class="po-scn"><div class="po-iso"><div class="po-ph po-phb"><div class="po-phs"><img src="${IMG}a-semaine.webp" alt=""></div></div>${RDV3("Inès M.", "09:00", "1re pose gel", "f1")}${RDV3("Sarah B.", "14:00", "Remplissage", "f2")}${RDV3("Jade M.", "17:15", "Semi-permanent", "f3")}</div></div></div>`;
+  const RDV3 = (n, h, p, c = "", t = "") => `<div class="po-r3 ${c}"><i class="po-av">${n[0]}</i><div class="po-r3t"><b>${n}</b><span>${h} · ${p}</span></div>${t ? `<em class="po-tag">${t}</em>` : ""}</div>`;
+  const PHONE = (img, extra = "", c = "") => `<div class="po-ph ${c}"><div class="po-phs"><img src="${IMG}${img}.webp" alt=""><i class="po-dyn"></i><i class="po-glare"></i></div>${extra}</div>`;
+  const TEL3D = () => `<div class="po-photo grand po-3d" aria-hidden="true"><i class="po-halo"></i><div class="po-scn">${PHONE("a-agenda", RDV3("Clara Girard", "12:15", "Pose gel", "po-pop", "Nouvelle"), "po-pha")}</div></div>`;
+  const ISO = () => `<div class="po-photo grand po-3d" aria-hidden="true"><i class="po-halo"></i><div class="po-scn"><div class="po-iso"><i class="po-sol"></i>${PHONE("a-semaine", "", "po-phb")}${RDV3("Inès M.", "09:00", "1re pose gel", "f1", "Nouvelle")}${RDV3("Sarah B.", "14:00", "Remplissage", "f2", "SMS envoyé")}${RDV3("Jade M.", "17:15", "Semi-permanent", "f3")}<div class="po-gain f4"><b>420 €</b><span>aujourd’hui · 11 rendez-vous</span></div></div></div></div>`;
   const NOTIFS = [["Nouvelle réservation", "Léa · Pose gel · samedi 14 h", "maintenant"], ["Rappel envoyé", "Inès vient demain à 10 h 30", "il y a 5 min"], ["Réservée à 2 h 14", "Sarah · Remplissage · lundi 11 h", "cette nuit"], ["Nouvelle réservation", "Camille · Semi-permanent · jeudi 9 h", "il y a 1 h"]];
   const NOTIF = n => `<div class="po-nt"><i class="po-ni"><img src="${IMG}c-cerisedisco-grand.webp" alt=""></i><div class="po-nx"><b>${n[0]}</b><span>${n[1]}</span></div><em>${n[2]}</em></div>`;
   const NOTIFHERO = () => `<div class="po-photo grand po-notif" aria-hidden="true"><div class="po-nl">${NOTIF(NOTIFS[0])}</div></div>`;
@@ -751,6 +752,32 @@
 #E .po-isoc{position:absolute;left:62%;top:4%;width:30%;transform:translateZ(150px) rotateZ(36deg) rotateX(-56deg);transform-origin:50% 100%;filter:drop-shadow(0 10px 10px rgba(90,25,50,.3));animation:none}
 @media (max-height:700px){#E .po-b .po-photo.po-3d.grand{height:35%}#E .po-r3{padding:6px 9px 6px 11px}#E .po-r3 b{font-size:12px}#E .po-r3 span{font-size:10.5px}}
 @media (max-height:620px){#E .po-b .po-photo.po-3d.grand{height:29%}#E .po-iso .po-r3{padding:4px 7px 4px 8px;border-radius:8px}#E .po-iso .po-r3 b{font-size:9.5px}#E .po-iso .po-r3 span{font-size:8px}}
-@media (prefers-reduced-motion:reduce){#E .po-pha,#E .po-pop,#E .po-iso .po-r3{animation:none}}`;
+@media (prefers-reduced-motion:reduce){#E .po-pha,#E .po-pop,#E .po-iso .po-r3{animation:none}}
+/* 29/11 (Marie : « améliore encore le design, beau et effet waouh ») : vrai iPhone (titane, île, reflet), halo, ombre au sol ; les rendez-vous SORTENT de l'agenda un par un, puis flottent */
+#E .po-halo{position:absolute;left:50%;top:50%;width:120%;aspect-ratio:1;transform:translate(-50%,-46%);background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,236,243,.5) 45%,rgba(255,255,255,0) 72%);pointer-events:none}
+#E .po-ph{background:linear-gradient(135deg,#9B8E8A 0%,#3A3432 14%,#1E1C1B 40%,#2B2725 70%,#8C807C 100%);padding:2.4%}
+#E .po-phs{position:relative;box-shadow:0 0 0 1.5px #0C0B0B}
+#E .po-dyn{position:absolute;left:35%;top:1.6%;width:30%;height:3.3%;border-radius:99px;background:#0C0B0B}
+#E .po-glare{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 62%);background-size:300% 100%;background-position:120% 0;animation:poGlare 1.8s 1.6s ease-in-out both;pointer-events:none}
+@keyframes poGlare{to{background-position:-60% 0}}
+#E .po-pha{box-shadow:1px 1px 0 #7d726f,2px 2px 0 #5b5250,3px 3px 0 #403937,4px 4px 0 #2d2927,5px 5px 0 #221f1d,30px 40px 46px -10px rgba(110,30,60,.38)}
+#E .po-iso{animation:poIsoIn 1.2s cubic-bezier(.2,.9,.25,1) both}
+@keyframes poIsoIn{from{opacity:0;transform:rotateX(64deg) rotateZ(-24deg) translateZ(-120px)}to{opacity:1;transform:rotateX(56deg) rotateZ(-36deg)}}
+#E .po-phb{box-shadow:-1px 1px 0 #8a7f7c,-2px 2px 0 #6a605d,-3px 3px 0 #4a4341,-4px 4px 0 #35302e,-5px 5px 0 #2a2624,-6px 6px 0 #211e1c}
+#E .po-sol{position:absolute;inset:6% -4% -6% 8%;border-radius:18%;background:rgba(120,35,70,.32);filter:blur(22px);transform:translateZ(-2px)}
+#E .po-r3{flex-direction:row;align-items:center;gap:9px;padding:8px 12px 8px 8px;border:1px solid rgba(255,255,255,.95);border-radius:16px;background:rgba(255,255,255,.92);box-shadow:0 18px 30px -12px rgba(110,30,60,.5),0 2px 6px rgba(110,30,60,.08)}
+#E .po-r3 .po-av{position:relative;left:auto;top:auto;flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#D9658F,#B03562);color:#fff;font:500 13px Jost,sans-serif;font-style:normal}
+#E .po-r3t{display:flex;flex-direction:column;line-height:1.2}
+#E .po-tag{margin-left:4px;padding:3px 8px;border-radius:99px;background:#FBE3EC;color:#B03562;font:500 10.5px Jost,sans-serif;font-style:normal}
+#E .po-iso .po-r3,#E .po-iso .po-gain{opacity:0;transform:translateZ(0);animation:poLeve 1s var(--d) cubic-bezier(.2,1.25,.4,1) forwards,poFlot 5s calc(var(--d) + 1s) ease-in-out infinite alternate}
+#E .po-iso .f1{--d:.9s}#E .po-iso .f2{--d:1.25s}#E .po-iso .f3{--d:1.6s}
+@keyframes poLeve{from{opacity:0;transform:translateZ(0)}to{opacity:1;transform:translateZ(var(--z))}}
+@keyframes poFlot{from{opacity:1;transform:translateZ(var(--z))}to{opacity:1;transform:translateZ(calc(var(--z) + 16px))}}
+#E .po-gain{position:absolute;--z:160px;--d:2s;left:8%;top:-16%;display:flex;flex-direction:column;align-items:flex-start;padding:9px 14px;border-radius:16px;background:#1E1C1B;color:#fff;box-shadow:0 20px 34px -12px rgba(40,10,25,.6);white-space:nowrap}
+#E .po-gain b{font:italic 800 22px/1 Literata,Georgia,serif}#E .po-gain span{font:400 10.5px Jost,sans-serif;color:#E9D3DC;margin-top:3px}
+#E .po-pop{left:-30%;top:26%}
+@media (max-height:700px){#E .po-av{width:22px;height:22px;font-size:10px}#E .po-tag{display:none}#E .po-gain b{font-size:17px}#E .po-gain{padding:6px 10px}}
+@media (max-height:620px){#E .po-gain{display:none}#E .po-av{display:none}}
+@media (prefers-reduced-motion:reduce){#E .po-iso,#E .po-glare{animation:none}#E .po-iso .po-r3,#E .po-iso .po-gain{animation:none;opacity:1;transform:translateZ(var(--z))}}`;
   document.head.appendChild(st);
 })();
