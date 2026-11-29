@@ -546,7 +546,7 @@
       return `<button role="option" data-dsp="mchoix" data-n="${n}" class="${on ? "on" : ""}" aria-selected="${on}"><b>${cap(MOIS[d.getMonth()])}</b>${d.getFullYear() !== an0 ? `<small>${d.getFullYear()}</small>` : ""}</button>`; }).join(""); };
   const majSem = () => { const q = ETAT.q;
     E.querySelectorAll('.dsp-vues [data-dsp="mode"]').forEach(b => { const on = b.dataset.m === modeDe(q); b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
-    const s = E.querySelector(".dsp-sem"); if (!s) return; s.querySelector(".dsp-moisb").innerHTML = nomQ(q);
+    const s = E.querySelector(".dsp-sem"); if (!s) return; s.querySelector(".dsp-moisb").innerHTML = nomQ(q); s.classList.toggle("choix", q.t === "choix");
     s.querySelector('[data-dsp="sav"]').disabled = !voisin(q, -1); s.querySelector('[data-dsp="sap"]').disabled = !voisin(q, 1); };
   /* 28/11 nuit (Marie : « Partager mes dispos aussi, mettre comme Mes dispos de l'autre », « Le haut, comme l'Agenda ») :
      plus de pastilles qui défilent ; « MES DISPOS » en petit, la prestation en majuscules espacées avec la petite flèche ⌄,
@@ -747,6 +747,7 @@
 #E .dsp-sem .dsp-moisb:active{transform:scale(.97);opacity:.6}
 #E .dsp-moisb b::after{content:"";display:inline-block;width:9px;height:9px;margin-left:5px;vertical-align:.12em;background:currentColor;opacity:.7;transition:transform .2s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 #E .dsp.mm .dsp-moisb b::after{transform:rotate(180deg)}
+#E .dsp-sem.choix .dsp-moisb b::after{display:none}#E .dsp-sem.choix .dsp-moisb{pointer-events:none}
 #E .dsp-mm{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-height:none}
 #E .dsp-mm button{flex-direction:column;justify-content:center;align-items:center;gap:1px;min-height:54px;padding:6px 2px;text-align:center}
 #E .dsp-mm button small{font-size:11.5px}
