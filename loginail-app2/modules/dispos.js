@@ -25,7 +25,10 @@
   const JC = ["Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam.", "Dim."];
 
   /* ---------- 1 · les places libres (horaires d'ouverture − rendez-vous) ---------- */
-  const donnees = () => (S.site && S.site.donnees) || brouillon() || {};
+  /* 29/11 (Marie : « Partager mes dispos ne change pas quand je change le fond ») : ce qu'elle vient de choisir (le brouillon du téléphone)
+     passe avant la copie déjà partie en ligne, comme site() plus bas. Avant, l'image gardée en mémoire restait l'ancienne
+     tant que l'envoi n'était pas fini (et pour toujours s'il ratait). */
+  const donnees = () => Object.assign({}, S.site && S.site.donnees, brouillon());
   const horaires = () => donnees().horaires || [];
   /* la prestation la plus courte (au moins 30 min : c'est le pas du site de réservation) */
   /* 21/11 soir : la durée HABITUELLE (médiane), plus la plus courte — sinon « 9h, 9h30, 10h… » pour une seule cliente */
