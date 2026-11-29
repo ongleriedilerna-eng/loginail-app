@@ -62,7 +62,7 @@
   const LOGOSW = `<svg viewBox="0 0 288 130" aria-hidden="true"><rect x="0" y="5" width="225" height="120" rx="60" fill="#1E1C1B"/><g class="po-ik"><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#1E1C1B"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="#F3EEE8"/></g></svg>`;
   /* 29/11 (Marie : « le logo comme quand on ouvre l’appli, qui se met en on / off ; quand ça affiche Caisse, ça met ON ») */
   /* 29/11 (Marie : « en version beaucoup plus professionnelle ») : ?pro = un seul bloc centré (logo, nom, mot, phrase), entrée en douceur, rythme plus net, logo surtout allumé */
-  const PROV = /[?&]pro(&|$)/.test(location.search);
+  const PROV = !/[?&]sanspro(&|$)/.test(location.search);   /* 29/11 soir : Marie choisit la version pro = par défaut (?sanspro = l’ancienne) */
   const INTER = () => `<div class="po-photo grand po-doux"><div class="po-iz"><div class="po-ilogo">${LOGOSW}</div><div class="po-imot">LOGINAIL</div><div class="po-dt po-iw"><span class="po-tw"><span>${FONC[0]}</span></span></div>${PROV ? `<p class="po-ipour">L’appli pour toutes les prothésistes ongulaires</p>` : ""}</div></div>`;
   const DOUXC = ["o-coeurchrome", "o-noeud", "cerisedisco-grand", "o-etoileargent", "o-coeurperles", "o-strass", "o-noeudperle"];   /* 29/11 (Inès, la table) : de vrais charms d'ongles, pas des coquillages */
   /* 29/11 (Marie : « LOGINAIL en noir et en dessous SITE, AGENDA, CAISSE… qui changent ») */
