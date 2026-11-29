@@ -43,8 +43,9 @@
   /* le message pour la cliente (au « vous ») */
   function message(c, proch) {
     const an = new Date().getFullYear(), prenom = String(c.prenom || "").trim(), salon = String((S.profil && S.profil.nom_salon) || "").trim();
-    const ligne = r => { const x = new Date(r.debut), p = presta(r);
-      return `${JL[(x.getDay() + 6) % 7]} ${jn(x)} ${MOIS[x.getMonth()]}${x.getFullYear() !== an ? " " + x.getFullYear() : ""} à ${hh(x)}${p ? " (" + p + ")" : ""}`; };
+    /* 29/11 (Marie) : juste les dates, jamais « (Pose américaine) » entre parenthèses */
+    const ligne = r => { const x = new Date(r.debut);
+      return `${JL[(x.getDay() + 6) % 7]} ${jn(x)} ${MOIS[x.getMonth()]}${x.getFullYear() !== an ? " " + x.getFullYear() : ""} à ${hh(x)}`; };
     const bonjour = prenom && prenom[0] !== "@" ? `Bonjour ${prenom},` : "Bonjour,", chez = salon ? " chez " + salon : "";
     if (proch.length === 1) return `${bonjour} votre prochain rendez-vous${chez} : ${ligne(proch[0])}.\nÀ bientôt !`;
     return `${bonjour} voici vos prochains rendez-vous${chez} :\n${proch.map(r => "• " + ligne(r)).join("\n")}\nÀ bientôt !`;
