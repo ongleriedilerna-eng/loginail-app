@@ -331,11 +331,14 @@
     const pwF = k => Math.max(pw("10H00", k), ...sem.jours.flatMap(j => ligneJour(j).map(t2 => pw(t2, k))));
     const parLigne = k => Math.max(1, Math.min(3, Math.floor((zoneP(k) + gapP(k)) / (pwF(k) + gapP(k)))));   /* 3 par ligne : 2 lignes de 3, bien carré */
     const hautRang = (li, k) => (44 + (Math.max(1, Math.ceil(li.h.length / parLigne(k))) - 1) * 32) * K * k;
+    /* 29/11 (Marie : « ça m'a mis jeudi 11 janvier au lieu de lundi 11 janvier » : c'était le 11 FÉVRIER, rien ne le disait) :
+       quand les jours sont sur plusieurs mois, le mois s'écrit en petit sous chaque numéro (« 11 » puis « févr. ») */
+    const jA = sem.jours[0], jZ = sem.jours[sem.jours.length - 1], MM = jA && (jA.d.getMonth() !== jZ.d.getMonth() || jA.d.getFullYear() !== jZ.d.getFullYear()) ? 14 : 0;
     const mise = k => { const N = nomLignes(k), rangs = sem.jours.map(j => ({ lab: JC[j.i] + " " + j.d.getDate(), h: ligneJour(j) }));
       const tete = 26 * K * k + N.l.length * N.fs * 1.05 + (8 + 40 + 8 + 14 + 14 + (sem.p ? 36 : 0)) * K * k;
       /* 21/11 nuit : d'autres mises en page à comparer (« loginail-dispos-style » : A lignes, B colonnes, C cartes, D liste chic) */
       const nj = rangs.length, nl = li => Math.max(1, Math.ceil(li.h.length / 3)), nH = Math.max(1, ...rangs.map(li => li.h.length));
-      const c0 = !nj ? 44 * K * k : STY === "B" ? Math.ceil(nj / 7) * (30 + 38 + Math.max(2, nH) * RG + 14) * K * k : STY === "C" ? Math.ceil(nj / 2) * (30 + 2 * 21 + 12 + 8) * K * k : STY === "D" ? rangs.reduce((s2, li) => s2 + (16 + nl(li) * 21 + 8) * K * k, 0) : rangs.reduce((s2, li) => s2 + hautRang(li, k), 0);
+      const c0 = !nj ? 44 * K * k : STY === "B" ? Math.ceil(nj / 7) * (30 + 38 + MM + Math.max(2, nH) * RG + 14) * K * k : STY === "C" ? Math.ceil(nj / 2) * (30 + 2 * 21 + 12 + 8) * K * k : STY === "D" ? rangs.reduce((s2, li) => s2 + (16 + nl(li) * 21 + 8) * K * k, 0) : rangs.reduce((s2, li) => s2 + hautRang(li, k), 0);
       const corps = c0 + 12 * K * k + 26 * K * k; return { N, rangs, tete, CH: tete + corps }; };
     let k = 1, M = mise(1); for (let n = 0; n < 12 && TOP + M.CH > CB_MAX && k > .6; n++) { k = Math.max(.6, k * (CB_MAX - TOP) / M.CH - .005); M = mise(k); }
     /* la carte remplit de 235 à BAS : elle grandit (jusqu'à × 1,4), puis les colonnes s'allongent pour finir pile en bas */
@@ -373,14 +376,15 @@
     const fontH = z => POLICE_H().replace("{f}", z), jr = li => sem.jours[M.rangs.indexOf(li)];
     if (STY === "B" && M.rangs.length) {   /* B · colonnes : un jour = une colonne, les heures les unes sous les autres */
       /* 29/11 : plus de 7 jours (des heures choisies sur plusieurs semaines) → les colonnes passent sur 2 lignes ou plus (une semaine = toujours 1 ligne) */
-      const R = Math.ceil(M.rangs.length / 7), n = Math.ceil(M.rangs.length / R), g = 6 * K * k, ecR = 8 * K * k, cwB = (CW - 2 * PADX - (n - 1) * g) / n, hB = (30 + 38 + Math.max(2, Math.max(1, ...M.rangs.map(li => li.h.length))) * RG + 6) * K * k + EXTRA / R, PAS = RG * K * k + EXTRA / R / Math.max(2, ...M.rangs.map(li => li.h.length));
+      const R = Math.ceil(M.rangs.length / 7), n = Math.ceil(M.rangs.length / R), g = 6 * K * k, ecR = 8 * K * k, cwB = (CW - 2 * PADX - (n - 1) * g) / n, hB = (30 + 38 + MM + Math.max(2, Math.max(1, ...M.rangs.map(li => li.h.length))) * RG + 6) * K * k + EXTRA / R, PAS = RG * K * k + EXTRA / R / Math.max(2, ...M.rangs.map(li => li.h.length));
       const y0B = y;
       let fh = 20 * K * k; cx.font = fontH(fh); while (fh > 7 * K && Math.max(...M.rangs.flatMap(li => li.h.map(h => largeurFixe(cx, h).w))) > cwB - 6 * K * k) { fh -= .5 * K; cx.font = fontH(fh); }
       M.rangs.forEach((li, c0) => { const c = c0 % n; y = y0B + Math.floor(c0 / n) * (hB + ecR); const x = X + PADX + c * (cwB + g), mx = x + cwB / 2, j = jr(li), plein = !li.h.length; cx.fillStyle = pil; if (plein) cx.globalAlpha = .45; rond(cx, x, y, cwB, hB, 14 * K * k); cx.fill(); cx.globalAlpha = 1;   /* 27/11 : un jour complet, case plus pâle */
         cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = t; cx.globalAlpha = .6; cx.font = `500 ${10 * K * k}px Jost, sans-serif`; cx.fillText(JC[j.i].replace(".", "").toUpperCase(), mx, y + 16 * K * k); cx.globalAlpha = 1;
         cx.fillStyle = a; if (plein) cx.globalAlpha = .45; cx.font = `500 ${24 * K * k}px 'Cormorant Garamond', Georgia, serif`; cx.fillText(String(j.d.getDate()), mx, y + 43 * K * k); cx.globalAlpha = 1;
-        cx.fillStyle = t; cx.font = fontH(fh); if (plein) complet(cx, mx, y + 82 * K * k, K * k, a, fgC, "c", cwB - 10 * K * k);
-        li.h.forEach((h, i) => { cx.fillStyle = t; cx.font = fontH(fh); ecritFixe(cx, h, mx, y + 82 * K * k + i * PAS, "center"); }); });
+        if (MM) { cx.fillStyle = a; cx.globalAlpha = plein ? .4 : .85; cx.font = `italic 500 ${13 * K * k}px 'Cormorant Garamond', Georgia, serif`; cx.fillText(MOISC[j.d.getMonth()], mx, y + 62 * K * k); cx.globalAlpha = 1; }
+        cx.fillStyle = t; cx.font = fontH(fh); if (plein) complet(cx, mx, y + (82 + MM) * K * k, K * k, a, fgC, "c", cwB - 10 * K * k);
+        li.h.forEach((h, i) => { cx.fillStyle = t; cx.font = fontH(fh); ecritFixe(cx, h, mx, y + (82 + MM) * K * k + i * PAS, "center"); }); });
       y = y0B + R * hB + (R - 1) * ecR; }
     else if (STY === "C" && M.rangs.length) {   /* C · cartes : 2 jours par rangée, chaque jour sa petite carte, heures en 3 colonnes */
       const g = 8 * K * k, cwC = (CW - 2 * PADX - g) / 2, hC = (30 + 2 * 21 + 12) * K * k;
