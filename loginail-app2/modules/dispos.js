@@ -335,7 +335,7 @@
       const tete = 26 * K * k + N.l.length * N.fs * 1.05 + (8 + 40 + 8 + 14 + 14 + (sem.p ? 36 : 0)) * K * k;
       /* 21/11 nuit : d'autres mises en page à comparer (« loginail-dispos-style » : A lignes, B colonnes, C cartes, D liste chic) */
       const nj = rangs.length, nl = li => Math.max(1, Math.ceil(li.h.length / 3)), nH = Math.max(1, ...rangs.map(li => li.h.length));
-      const c0 = !nj ? 44 * K * k : STY === "B" ? (30 + 38 + Math.max(2, nH) * RG + 14) * K * k : STY === "C" ? Math.ceil(nj / 2) * (30 + 2 * 21 + 12 + 8) * K * k : STY === "D" ? rangs.reduce((s2, li) => s2 + (16 + nl(li) * 21 + 8) * K * k, 0) : rangs.reduce((s2, li) => s2 + hautRang(li, k), 0);
+      const c0 = !nj ? 44 * K * k : STY === "B" ? Math.ceil(nj / 7) * (30 + 38 + Math.max(2, nH) * RG + 14) * K * k : STY === "C" ? Math.ceil(nj / 2) * (30 + 2 * 21 + 12 + 8) * K * k : STY === "D" ? rangs.reduce((s2, li) => s2 + (16 + nl(li) * 21 + 8) * K * k, 0) : rangs.reduce((s2, li) => s2 + hautRang(li, k), 0);
       const corps = c0 + 12 * K * k + 26 * K * k; return { N, rangs, tete, CH: tete + corps }; };
     let k = 1, M = mise(1); for (let n = 0; n < 12 && TOP + M.CH > CB_MAX && k > .6; n++) { k = Math.max(.6, k * (CB_MAX - TOP) / M.CH - .005); M = mise(k); }
     /* la carte remplit de 235 à BAS : elle grandit (jusqu'à × 1,4), puis les colonnes s'allongent pour finir pile en bas */
@@ -360,7 +360,7 @@
       let fs = 34 * K * k; const f2 = z => `italic 500 ${z}px 'Cormorant Garamond', Georgia, serif`; cx.font = f2(fs);
       while (fs > 15 * K * k && cx.measureText(sem.p.nom).width > CW - 2 * PADX) { fs -= 2; cx.font = f2(fs); }
       cx.fillStyle = a; cx.fillText(sem.p.nom, W / 2, y + 32 * K * k); cx.fillStyle = t; }
-    else { y += 8 * K * k; } if (!sem.p) { let fs = 34 * K * k; const p1 = "Mes dispos de ", p2 = "la semaine", f1 = z => `500 ${z}px 'Cormorant Garamond', Georgia, serif`, f2 = z => `italic 500 ${z}px 'Cormorant Garamond', Georgia, serif`;
+    else { y += 8 * K * k; } if (!sem.p) { let fs = 34 * K * k; const p1 = sem.choix ? "Mes " : "Mes dispos de ", p2 = sem.choix ? "dispos" : "la semaine", f1 = z => `500 ${z}px 'Cormorant Garamond', Georgia, serif`, f2 = z => `italic 500 ${z}px 'Cormorant Garamond', Georgia, serif`;
       const larg = z => { cx.font = f1(z); const w1 = cx.measureText(p1).width; cx.font = f2(z); return [w1, cx.measureText(p2).width]; };
       while (fs > (sem.p ? 15 : 22) * K * k && larg(fs)[0] + larg(fs)[1] > CW - 2 * PADX) fs -= 2;
       const [w1, w2] = larg(fs), x0 = W / 2 - (w1 + w2) / 2; cx.textAlign = "left"; cx.font = f1(fs); cx.fillStyle = t; cx.fillText(p1, x0, y + 32 * K * k); cx.font = f2(fs); cx.fillStyle = a; cx.fillText(p2, x0 + w1, y + 32 * K * k); cx.textAlign = "center"; cx.fillStyle = t; }
@@ -372,14 +372,16 @@
     if (!M.rangs.length) { cx.font = `italic 500 ${18 * K * k}px 'Cormorant Garamond', serif`; cx.globalAlpha = .6; cx.textBaseline = "middle"; cx.fillText("pas de dispo cette semaine ♡", W / 2, y + 22 * K * k); cx.globalAlpha = 1; }
     const fontH = z => POLICE_H().replace("{f}", z), jr = li => sem.jours[M.rangs.indexOf(li)];
     if (STY === "B" && M.rangs.length) {   /* B · colonnes : un jour = une colonne, les heures les unes sous les autres */
-      const n = M.rangs.length, g = 6 * K * k, cwB = (CW - 2 * PADX - (n - 1) * g) / n, hB = (30 + 38 + Math.max(2, Math.max(1, ...M.rangs.map(li => li.h.length))) * RG + 6) * K * k + EXTRA, PAS = RG * K * k + EXTRA / Math.max(2, ...M.rangs.map(li => li.h.length));
+      /* 29/11 : plus de 7 jours (des heures choisies sur plusieurs semaines) → les colonnes passent sur 2 lignes ou plus (une semaine = toujours 1 ligne) */
+      const R = Math.ceil(M.rangs.length / 7), n = Math.ceil(M.rangs.length / R), g = 6 * K * k, ecR = 8 * K * k, cwB = (CW - 2 * PADX - (n - 1) * g) / n, hB = (30 + 38 + Math.max(2, Math.max(1, ...M.rangs.map(li => li.h.length))) * RG + 6) * K * k + EXTRA / R, PAS = RG * K * k + EXTRA / R / Math.max(2, ...M.rangs.map(li => li.h.length));
+      const y0B = y;
       let fh = 20 * K * k; cx.font = fontH(fh); while (fh > 7 * K && Math.max(...M.rangs.flatMap(li => li.h.map(h => largeurFixe(cx, h).w))) > cwB - 6 * K * k) { fh -= .5 * K; cx.font = fontH(fh); }
-      M.rangs.forEach((li, c) => { const x = X + PADX + c * (cwB + g), mx = x + cwB / 2, j = jr(li), plein = !li.h.length; cx.fillStyle = pil; if (plein) cx.globalAlpha = .45; rond(cx, x, y, cwB, hB, 14 * K * k); cx.fill(); cx.globalAlpha = 1;   /* 27/11 : un jour complet, case plus pâle */
+      M.rangs.forEach((li, c0) => { const c = c0 % n; y = y0B + Math.floor(c0 / n) * (hB + ecR); const x = X + PADX + c * (cwB + g), mx = x + cwB / 2, j = jr(li), plein = !li.h.length; cx.fillStyle = pil; if (plein) cx.globalAlpha = .45; rond(cx, x, y, cwB, hB, 14 * K * k); cx.fill(); cx.globalAlpha = 1;   /* 27/11 : un jour complet, case plus pâle */
         cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = t; cx.globalAlpha = .6; cx.font = `500 ${10 * K * k}px Jost, sans-serif`; cx.fillText(JC[j.i].replace(".", "").toUpperCase(), mx, y + 16 * K * k); cx.globalAlpha = 1;
         cx.fillStyle = a; if (plein) cx.globalAlpha = .45; cx.font = `500 ${24 * K * k}px 'Cormorant Garamond', Georgia, serif`; cx.fillText(String(j.d.getDate()), mx, y + 43 * K * k); cx.globalAlpha = 1;
         cx.fillStyle = t; cx.font = fontH(fh); if (plein) complet(cx, mx, y + 82 * K * k, K * k, a, fgC, "c", cwB - 10 * K * k);
         li.h.forEach((h, i) => { cx.fillStyle = t; cx.font = fontH(fh); ecritFixe(cx, h, mx, y + 82 * K * k + i * PAS, "center"); }); });
-      y += hB; }
+      y = y0B + R * hB + (R - 1) * ecR; }
     else if (STY === "C" && M.rangs.length) {   /* C · cartes : 2 jours par rangée, chaque jour sa petite carte, heures en 3 colonnes */
       const g = 8 * K * k, cwC = (CW - 2 * PADX - g) / 2, hC = (30 + 2 * 21 + 12) * K * k;
       M.rangs.forEach((li, i) => { const x = X + PADX + (i % 2) * (cwC + g), yy = y + Math.floor(i / 2) * (hC + g), j = jr(li); cx.fillStyle = pil; rond(cx, x, yy, cwC, hC, 16 * K * k); cx.fill();
@@ -482,18 +484,28 @@
   const moisA = () => { const d = new Date(), fin = new Date(d.getFullYear(), d.getMonth() + 1, 1), auj = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     return Math.round((fin - auj) / 864e5) < 7 ? 1 : 0; };
   const memeQ = (a, b) => !!a && !!b && a.t === b.t && (a.n || 0) === (b.n || 0);
-  const cleC = (q, p) => q.t + (q.n || 0) + "|" + (p ? p.nom + "|" + p.duree : "");
-  const charge = (q, p) => q.t === "mois" ? mois(q.n, p) : semaine(q.n, p);
+  /* 29/11 (Marie : « quand je clique sur Partager en story, c'est uniquement les horaires que j'ai cliqués ») :
+     q = { t: "choix" } = seulement les heures touchées dans « Mes dispos » (ETAT.choix : [{ d, t }], t en minutes depuis minuit),
+     rangées par jour, même sur plusieurs semaines ; une seule heure = l'image « Nouvelle dispo » (dessineUne). */
+  const cleChoix = () => (ETAT.choix || []).map(x => +x.d + ":" + x.t).join(",");
+  const cleC = (q, p) => q.t + (q.t === "choix" ? cleChoix() : q.n || 0) + "|" + (p ? p.nom + "|" + p.duree : "");
+  const choixSem = p => { const G = new Map();
+    (ETAT.choix || []).forEach(x => { const d = new Date(x.d.getFullYear(), x.d.getMonth(), x.d.getDate()), c = +d;
+      if (!G.has(c)) G.set(c, { d, i: (d.getDay() + 6) % 7, libres: [] }); G.get(c).libres.push(x.t); });
+    const jours = [...G.values()].sort((a, b) => a.d - b.d); jours.forEach(j => j.libres.sort((a, b) => a - b));
+    return Promise.resolve({ lun: lundiDe(jours.length ? jours[0].d : new Date()), p, jours, choix: true }); };
+  const charge = (q, p) => q.t === "choix" ? choixSem(p) : q.t === "mois" ? mois(q.n, p) : semaine(q.n, p);
   const signe = sem => JSON.stringify(sem.jours.map(j => [+j.d, j.ferme ? 1 : 0, j.libres])) + "|" + RESA() + "|" + JSON.stringify(donnees());
   async function fabrique(q, p) { const k = cleC(q, p), sem = await charge(q, p), s = signe(sem), avant = CACHE[k];
     if (avant && avant.sig === s) return avant;
-    const c = await dessine(sem), blob = await new Promise((ok, ko) => { try { c.toBlob(b => b ? ok(b) : ko(new Error("vide")), "image/jpeg", .93); } catch (e) { ko(e); } });
+    const j1 = sem.choix && sem.jours.length === 1 && sem.jours[0].libres.length === 1 ? sem.jours[0] : null;
+    const c = j1 ? await dessineUne(new Date(j1.d.getFullYear(), j1.d.getMonth(), j1.d.getDate(), 0, j1.libres[0])) : await dessine(sem), blob = await new Promise((ok, ko) => { try { c.toBlob(b => b ? ok(b) : ko(new Error("vide")), "image/jpeg", .93); } catch (e) { ko(e); } });
     const v = { blob, url: URL.createObjectURL(blob), sig: s };
     if (avant) setTimeout(() => URL.revokeObjectURL(avant.url), 20000);
     return (CACHE[k] = v); }
   const obtenir = (q, p) => { const k = cleC(q, p); return EN_COURS[k] || (EN_COURS[k] = fabrique(q, p).finally(() => { delete EN_COURS[k]; })); };
   /* la vue d'à côté (glisser l'image, ou ‹ ›) ; null au bout */
-  const voisin = (q, d) => {
+  const voisin = (q, d) => { if (q.t === "choix") return null;
     const n = (q.n || 0) + d, max = q.t === "sem" ? NSEM - 1 : NMOIS; return n < 0 || n > max ? null : { t: q.t, n }; };
   let dernierPrechauffe = 0;
   /* l'image affichée et ses voisines, pour la prestation choisie, se préparent pendant qu'elle regarde l'Accueil */
@@ -518,16 +530,22 @@
   const nomSem = n => { const l = plusJours(lundiDe(new Date()), 7 * n), f = plusJours(l, 6);
     const t = l.getMonth() === f.getMonth() ? `${l.getDate()} – ${f.getDate()} ${MOIS[f.getMonth()]}` : `${l.getDate()} ${MOISC[l.getMonth()]} – ${f.getDate()} ${MOISC[f.getMonth()]}`;
     return `<b>${t}</b><small>${n === 0 ? "cette semaine" : n === 1 ? "semaine prochaine" : "dans " + n + " semaines"}</small>`; };
-  const nomQ = q => q.t === "sem" ? nomSem(q.n || 0) : q.t === "mois" ? `<b>${nomMoisAn(q.n)}</b><small>${q.n === 0 ? "ce mois-ci" : q.n === 1 ? "le mois prochain" : "dans " + q.n + " mois"}</small>` : "";
+  /* les heures choisies : « 2 – 4 décembre · 4 heures choisies » */
+  const nbH = n => n > 1 ? n + " heures" : "1 heure";
+  const nomChoix = () => { const L = ETAT.choix || [], a = L[0] && L[0].d, z = L.length && L[L.length - 1].d; if (!a) return "";
+    const t = memeJour(a, z) ? `${a.getDate()} ${MOIS[a.getMonth()]}` : a.getMonth() === z.getMonth() ? `${a.getDate()} – ${z.getDate()} ${MOIS[z.getMonth()]}` : `${a.getDate()} ${MOISC[a.getMonth()]} – ${z.getDate()} ${MOISC[z.getMonth()]}`;
+    return `<b>${t}</b><small>${L.length > 1 ? nbH(L.length) + " choisies" : "l’heure choisie"}</small>`; };
+  const modeDe = q => q.t === "mois" ? "mois" : q.t === "choix" ? "choix" : "sem";
+  const nomQ = q => q.t === "choix" ? nomChoix() : q.t === "sem" ? nomSem(q.n || 0) : q.t === "mois" ? `<b>${nomMoisAn(q.n)}</b><small>${q.n === 0 ? "ce mois-ci" : q.n === 1 ? "le mois prochain" : "dans " + q.n + " mois"}</small>` : "";
   /* 29/11 : toucher le nom (« Janvier 2027 » ou la semaine) ouvre les 12 mois d'un coup, pour aller direct au mois voulu sans taper 10 fois sur › */
-  const enTete = () => `<div class="dsp-bascule dsp-vues" role="tablist" aria-label="Semaine ou mois ?"><button role="tab" data-dsp="mode" data-m="sem">Semaine</button><button role="tab" data-dsp="mode" data-m="mois">Mois</button></div>
+  const enTete = () => `<div class="dsp-bascule dsp-vues" role="tablist" aria-label="Semaine ou mois ?">${ETAT.choix ? `<button role="tab" data-dsp="mode" data-m="choix">${nbH(ETAT.choix.length)}</button>` : ""}<button role="tab" data-dsp="mode" data-m="sem">Semaine</button><button role="tab" data-dsp="mode" data-m="mois">Mois</button></div>
       <div class="dsp-sem"><button data-dsp="sav" aria-label="Avant">‹</button><button class="dsp-moisb" data-dsp="mmenu" aria-haspopup="listbox" aria-expanded="false" aria-label="Choisir le mois"></button><button data-dsp="sap" aria-label="Après">›</button></div>
       <div class="dsp-menu dsp-mm" role="listbox" aria-label="Quel mois ?"></div>`;
   const mmHtml = () => { const q = ETAT.q, cur = q.t === "mois" ? q.n || 0 : moisDeSem(q.n || 0), an0 = new Date().getFullYear();
     return Array.from({ length: NMOIS + 1 }, (_, n) => { const d = debMois(n), on = n === cur;
       return `<button role="option" data-dsp="mchoix" data-n="${n}" class="${on ? "on" : ""}" aria-selected="${on}"><b>${cap(MOIS[d.getMonth()])}</b>${d.getFullYear() !== an0 ? `<small>${d.getFullYear()}</small>` : ""}</button>`; }).join(""); };
   const majSem = () => { const q = ETAT.q;
-    E.querySelectorAll('.dsp-vues [data-dsp="mode"]').forEach(b => { const on = b.dataset.m === (q.t === "mois" ? "mois" : "sem"); b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+    E.querySelectorAll('.dsp-vues [data-dsp="mode"]').forEach(b => { const on = b.dataset.m === modeDe(q); b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
     const s = E.querySelector(".dsp-sem"); if (!s) return; s.querySelector(".dsp-moisb").innerHTML = nomQ(q);
     s.querySelector('[data-dsp="sav"]').disabled = !voisin(q, -1); s.querySelector('[data-dsp="sap"]').disabled = !voisin(q, 1); };
   /* 28/11 nuit (Marie : « Partager mes dispos aussi, mettre comme Mes dispos de l'autre », « Le haut, comme l'Agenda ») :
@@ -568,8 +586,10 @@
     setTimeout(go, 150); }
   function feuille(o) {
     o = o || {}; ecrit("loginail-dispos-vu", "1"); ETAT.blob = null;
-    /* depuis le rond « Mes dispos » de l'Agenda : SA semaine */
-    ETAT.q = { t: "sem", n: Math.max(0, Math.min(NSEM - 1, o.n || 0)) };
+    /* depuis le rond « Mes dispos » de l'Agenda : SA semaine ; 29/11 : et si elle a touché des heures, seulement celles-là */
+    ETAT.n0 = Math.max(0, Math.min(NSEM - 1, o.n || 0));
+    ETAT.choix = o.choix && o.choix.length ? o.choix.map(x => ({ d: new Date(x.d), t: +x.t })).sort((a, b) => a.d - b.d || a.t - b.t) : null;
+    ETAT.q = ETAT.choix ? { t: "choix" } : { t: "sem", n: ETAT.n0 };
     ETAT.p = (o.nom && prestas().find(p => p.nom === o.nom)) || laPresta();
     const u = lien(), c0 = CACHE[cleC(ETAT.q, ETAT.p)];
     ouvre(`<div class="dsp">${tete()}
@@ -583,7 +603,7 @@
     if (u && RESA() === "ligne") copie().then(ok => { const m = E.querySelector(".dsp-copie"); if (m && !ok) { m.classList.add("attend"); m.innerHTML = "<i></i>Ton lien sera copié quand tu partageras"; } });
     prepare(ETAT.q).then(() => prechauffe(true, ETAT.p)); }
   /* 26/11 : le rond « Mes dispos » (mes-dispos.js) ouvre la story sur SA semaine et SA prestation */
-  window.__dispoStory = (n, nom) => feuille({ n: n || 0, nom });
+  window.__dispoStory = (n, nom, choix) => feuille({ n: n || 0, nom, choix });
   /* 19/11 : « ?dispos=1 » ouvre directement « Mes dispos » (pour montrer les versions à Marie) */
   if (/[?&]dispos=1/.test(location.search)) document.addEventListener("loginail-pret", () => setTimeout(() => { try { feuille(); } catch (e) {} }, 1500), { once: true });
   /* l'appli ferme la feuille : on enlève notre marque */
@@ -602,11 +622,12 @@
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-dsp]"); if (!b) return; e.stopPropagation(); const k = b.dataset.dsp;
     if (k === "ouvre") return feuille();
     if (k === "sav" || k === "sap") { const d = k === "sap" ? 1 : -1; return versVue(voisin(ETAT.q, d), d); }
-    if (k === "mode") { const m = b.dataset.m; if (m === (ETAT.q.t === "mois" ? "mois" : "sem")) return;
-      /* Mois → ce mois-ci (ou le suivant si celui-ci finit dans moins de 7 jours) ; Semaine → cette semaine */
-      return versVue(m === "mois" ? { t: "mois", n: moisA() } : { t: "sem", n: 0 }, m === "mois" ? 1 : -1); }
+    if (k === "mode") { const m = b.dataset.m, m0 = modeDe(ETAT.q); if (m === m0) return; const ORD = ["choix", "sem", "mois"];
+      /* Mois → ce mois-ci (ou le suivant si celui-ci finit dans moins de 7 jours) ; Semaine → cette semaine
+         (29/11 : en venant des heures choisies, la semaine qu'elle regardait) ; « 4 heures » → ses heures choisies */
+      return versVue(m === "choix" ? { t: "choix" } : m === "mois" ? { t: "mois", n: moisA() } : { t: "sem", n: m0 === "choix" ? ETAT.n0 || 0 : 0 }, ORD.indexOf(m) > ORD.indexOf(m0) ? 1 : -1); }
     if (k === "pmenu") { const d = E.querySelector(".fc .dsp"); return pmenu(!(d && d.classList.contains("menu-on") && !d.classList.contains("mm"))); }
-    if (k === "mmenu") { const d = E.querySelector(".fc .dsp"); return mmenu(!(d && d.classList.contains("mm"))); }
+    if (k === "mmenu") { if (ETAT.q.t === "choix") return; const d = E.querySelector(".fc .dsp"); return mmenu(!(d && d.classList.contains("mm"))); }
     if (k === "mchoix") { const n = +b.dataset.n || 0, q0 = ETAT.q; pmenu(false);
       /* en Mois : ce mois-là ; en Semaine : la 1re semaine de ce mois-là */
       const q = q0.t === "mois" ? { t: "mois", n } : { t: "sem", n: semDeMois(n) };
@@ -614,6 +635,8 @@
     if (k === "presta") { const p = prestas().find(x => x.nom === b.dataset.nom); pmenu(false); if (!p || (ETAT.p && ETAT.p.nom === p.nom)) return; ETAT.p = p; ecrit(CLE_P, p.nom);
       b.parentElement.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); });
       const pb = E.querySelector(".dsp-presta b"), du = E.querySelector(".dsp-dur"); if (pb) pb.textContent = p.nom; if (du) du.textContent = duree(p.vraie);
+      /* 29/11 : les heures choisies l'étaient pour l'autre prestation (sa durée) : on les oublie, retour à la semaine qu'elle regardait */
+      if (ETAT.choix) { ETAT.choix = null; const tb = E.querySelector('.dsp-vues [data-m="choix"]'); if (tb) tb.remove(); if (ETAT.q.t === "choix") ETAT.q = { t: "sem", n: ETAT.n0 || 0 }; majSem(); }
       return prepare(ETAT.q).then(() => prechauffe(true, p)); }
     if (k === "resa") { const m = b.dataset.m; if (m === RESA()) return; ecrit("loginail-dispos-resa", m); b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
       const c = E.querySelector(".dsp-copie"), u = lien(); if (c) { c.classList.toggle("non", !u && m === "ligne"); c.classList.remove("attend"); c.innerHTML = copieTxt(u); }
@@ -627,7 +650,8 @@
   function enregistre(blob, q, p, fait) {
     fait = fait || "Image enregistrée dans tes photos ✓";
     const d = q.t === "sem" ? plusJours(lundiDe(new Date()), 7 * (q.n || 0)) : new Date();
-    const nomF = (q.t === "mois" ? nomMois(q.n) : `${d.getDate()}-${MOIS[d.getMonth()]}`) + (p ? "-" + p.nom.toLowerCase().replace(/[^a-zà-ÿ0-9]+/g, "-").replace(/^-|-$/g, "") : "");
+    const c0 = q.t === "choix" && ETAT.choix ? ETAT.choix[0].d : null;
+    const nomF = (c0 ? `${nbH(ETAT.choix.length).replace(" ", "-")}-${c0.getDate()}-${MOIS[c0.getMonth()]}` : q.t === "mois" ? nomMois(q.n) : `${d.getDate()}-${MOIS[d.getMonth()]}`) + (p ? "-" + p.nom.toLowerCase().replace(/[^a-zà-ÿ0-9]+/g, "-").replace(/^-|-$/g, "") : "");
     const nom = `mes-dispos-${nomF.normalize("NFD").replace(/[̀-ͯ]/g, "")}.jpg`, M = MEDIA();
     if (!M) return Promise.resolve(partageFichier(blob, nom, "Image enregistrée ✓"));
     return enDataUrl(blob).then(u => M.savePhoto({ path: u, fileName: nom.replace(/\.jpg$/, "") }))
@@ -636,10 +660,13 @@
         if (/denied|refus|permission|authori/i.test(m)) dit("Autorise Loginail dans Réglages › Loginail › Photos");
         else partageFichier(blob, nom, "Image enregistrée ✓"); }); }
   /* 29/11 (Marie : « Envoyer mes dispos » ou « Partager mes dispos » ; « partager, ça enregistre dans Photos ») :
-     depuis le panneau « Mes dispos » de l'Agenda, UN toucher = l'image de SA semaine et SA prestation va dans Photos, sans passer par l'aperçu.
+     depuis le panneau « Mes dispos » de l'Agenda (bouton « Enregistrer l’image »), UN toucher = l'image de SA semaine et SA prestation va dans Photos, sans passer par l'aperçu.
      Le lien de réservation est copié en même temps (dans le toucher), pour le coller sur la story. */
-  window.__dispoEnregistre = async (n, nom) => {
-    const q = { t: "sem", n: Math.max(0, Math.min(NSEM - 1, n || 0)) }, p = (nom && prestas().find(x => x.nom === nom)) || laPresta();
+  /* 29/11 (Marie : « oui, fais-le ») : si elle a touché des heures, l'image n'a QUE ces heures (1 heure = « Nouvelle dispo ») ; sinon toute la semaine */
+  window.__dispoEnregistre = async (n, nom, choix) => {
+    const p = (nom && prestas().find(x => x.nom === nom)) || laPresta();
+    ETAT.choix = choix && choix.length ? choix.map(x => ({ d: new Date(x.d), t: +x.t })).sort((a, b) => a.d - b.d || a.t - b.t) : null;
+    const q = ETAT.choix ? { t: "choix" } : { t: "sem", n: Math.max(0, Math.min(NSEM - 1, n || 0)) };
     const lienCopie = RESA() === "ligne" ? copie() : Promise.resolve(false);
     const v = await obtenir(q, p), ok = await lienCopie;
     return enregistre(v.blob, q, p, ok ? "Dans tes photos ✓ Ton lien est copié" : undefined); };
