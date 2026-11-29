@@ -8,6 +8,27 @@
    Chargé après vernis.js et monsite.js. */
 (function () {
   let resume = null;   /* le détail du mois, lu dans la page dessinée par vernis.js */
+  let detail = null;   /* 29/11 : le même détail, dessiné en barres (site en ligne) */
+
+  /* 29/11 (Marie choisit « les barres », maquette site/idees/visites-mois-2911.html) : visites → ont voulu réserver → ont réservé,
+     d'où viennent les visites, et la note Google. Les chiffres sont ceux que vernis.js vient d'écrire dans « Ce mois sur ton site ». */
+  function barres(ch) {
+    const [vis, res, rsv] = [...ch.querySelectorAll(".v-ch-l b")].map(b => parseInt(b.textContent, 10) || 0);
+    const src = [], txt = ((ch.querySelector(".v-ch-s") || {}).textContent || "");
+    txt.replace(/(\d+) venues? (?:de |d’)([^·]+)/g, (m, n, nom) => { src.push([+n, nom.trim()]); return m; });
+    const autres = Math.max(0, vis - src.reduce((t, x) => t + x[0], 0));
+    const coul = ["var(--v-acc,#B5475E)", "var(--v-acc,#B5475E);opacity:.45"];   /* Google en plein, Instagram plus clair, le reste en rose pâle */
+    const parts = src.map((x, i) => [x[0], x[1], coul[i] || coul[1]]).concat(autres ? [[autres, "Autres", "var(--v-h1,#F2D7D6)"]] : []);
+    let b = {}; try { b = brouillon() || {}; } catch (e) {}
+    const mois = new Date().toLocaleDateString("fr-FR", { month: "long" }), pl = (n, un, plus) => n > 1 ? plus : un;
+    const note = b.note ? Math.round(b.note * 10) / 10 : 0, pleines = Math.round(note);
+    return `<h3>Ton site ce mois-ci</h3><p class="msh-mois">du 1<sup>er</sup> ${mois} à aujourd’hui</p>
+      <div class="msh-ent"><div class="e1"><b>${vis}</b> ${pl(vis, "visite", "visites")}</div><div class="e2"><b>${res}</b> ${pl(res, "a voulu réserver", "ont voulu réserver")}</div><div class="e3"><b>${rsv}</b> ${pl(rsv, "a réservé", "ont réservé")}</div></div>` +
+      (vis ? `<div class="msh-k">D’où viennent tes visites</div><div class="msh-src">${parts.map(p => `<i style="flex:${p[0]};background:${p[2]}"></i>`).join("")}</div>
+      <div class="msh-leg">${parts.map(p => `<span><i style="background:${p[2]}"></i>${esc(p[1])} <b>${p[0]}</b></span>`).join("")}</div>`
+        : `<p class="msh-mois msh-vide">Pas encore de visite ce mois-ci.</p>`) +
+      (note ? `<div class="msh-g"><em aria-hidden="true">${"★".repeat(pleines)}<s>${"★".repeat(5 - pleines)}</s></em> <b>${note.toFixed(1).replace(".", ",")}</b> sur Google${b.nbAvis ? " · " + b.nbAvis + " avis" : ""}</div>` : "");
+  }
 
   /* 26/11 : les 4 lignes de « Personnaliser mon site » (les mêmes écritures que monsite.js) */
   const POLN = { elegante: ["Élégante", "Italiana"], manuscrite: ["Manuscrite", "'Great Vibes'"], ronde: ["Ronde", "'Bagel Fat One'"], retro: ["Rétro", "'Abril Fatface'"], calligraphie: ["Calligraphie", "'Pinyon Script'"], parisienne: ["Parisienne", "Parisienne"], chic: ["Chic", "'Playfair Display'"], luxe: ["Luxe", "Cinzel"], surf: ["Surf", "Pacifico"], seventies: ["Seventies", "Shrikhand"], bulle: ["Bulle", "'Rubik Bubbles'"], bonbon: ["Bonbon", "'Cherry Bomb One'"], y2k: ["Y2K", "Monoton"], gothique: ["Gothique", "UnifrakturMaguntia"], feutre: ["Feutre", "'Permanent Marker'"], moderne: ["Moderne", "Jost"], relief: ["Relief", "'Bungee Shade'"], pixel: ["Pixel", "Silkscreen"], artdeco: ["Art déco", "Fascinate"], graffiti: ["Graffiti", "'Sedgwick Ave Display'"], fondue: ["Fondue", "'Climate Crisis'"], cinema: ["Cinéma", "Limelight"], feminine: ["Féminine", "'Yeseva One'"], pinup: ["Pin-up", "'Lily Script One'"], couture: ["Couture", "Gloock"], arrondie: ["Arrondie", "Righteous"], douce: ["Douce", "Corben"], gala: ["Gala", "Playball"] };
@@ -36,14 +57,16 @@
     const style = f.querySelector('.liste .ligne[data-ms2="nouveau"]');
     if (style) { const l = style.closest(".liste"), k = l.previousElementSibling; if (k && k.classList.contains("k")) k.remove(); l.remove(); }
     /* 1 · les chiffres montent en haut à droite */
-    const ch = f.querySelector(".v-chemin"), ci = f.querySelector(".v-chiffres");
+    const ch = f.querySelector(".v-chemin"), ci = f.querySelector(".v-chiffres"); detail = null;
     resume = ch || ci ? (ci ? ci.outerHTML : "") + (ch ? ch.outerHTML : "") : null;
     let gros = null, petit = "";
     if (ch) { const b = ch.querySelector(".v-ch-l b"), s = ch.querySelector(".v-ch-l span"); gros = b && b.textContent; petit = s ? s.textContent + " ce mois" : ""; }
     else if (ci) { const b = ci.querySelector("b"), s = ci.querySelector("span"); gros = b && b.textContent; petit = s ? s.textContent : ""; }
     if (ch) ch.remove();
     if (ci) ci.remove();
-    if (te && gros != null) te.insertAdjacentHTML("beforeend", `<button class="msh" data-msh aria-label="${esc(gros + " " + petit)} : voir le détail"><b>${esc(gros)}</b><span>${esc(petit)}</span></button>`);
+    /* 29/11 (Marie, maquette site/idees/visites-mois-2911.html, version 1 : « avoir un carré, c'est moche ») : plus de cadre, le chiffre en couleur et une petite flèche */
+    if (ch) detail = barres(ch);
+    if (te && gros != null) te.insertAdjacentHTML("beforeend", `<button class="msh" data-msh aria-label="${esc(gros + " " + petit)} : voir le détail"><b>${esc(gros)}</b><span>${esc(petit)} <i aria-hidden="true">›</i></span></button>`);
     /* 4 · 26/11 (Marie) : le gros bouton devient « Personnaliser mon site », rangé comme « Mon contenu » : 4 lignes,
        chacune ouvre directement SA partie (appli-pont.html ?p=entete|fond|ecriture → le bon onglet de Personnaliser ; charms → la pose des charms) */
     const gb = f.querySelector('.btn[data-ms2="nouveau"]');
@@ -55,7 +78,7 @@
   let enchaine = false;
   addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-msh]");
-    if (b) { e.preventDefault(); e.stopPropagation(); if (resume) ouvre(`<h3>Mon site ce mois</h3><div class="msh-detail">${resume}</div>`); return; }
+    if (b) { e.preventDefault(); e.stopPropagation(); if (detail) ouvre(`<div class="msh-b">${detail}</div>`); else if (resume) ouvre(`<h3>Mon site ce mois</h3><div class="msh-detail">${resume}</div>`); return; }
     const p = e.target.closest && e.target.closest('[data-ms2="nouveau"]');
     if (p) enchaine = p.dataset.v === "perso";
   }, true);
@@ -78,10 +101,33 @@
 
   const st = document.createElement("style");
   st.textContent = `#E .vue[data-p="si"] .tete{align-items:flex-end}
-#E .msh{flex:none;display:flex;flex-direction:column;align-items:flex-end;max-width:46%;min-height:44px;margin:0 0 2px;padding:6px 12px;border:1px solid var(--v-trait);border-radius:16px;background:#fff;color:inherit;font:inherit;text-align:right;cursor:pointer;transition:transform .12s}
+#E .msh{flex:none;display:flex;flex-direction:column;align-items:flex-end;max-width:46%;min-height:44px;margin:0 0 2px;padding:4px 0 2px 10px;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font:inherit;text-align:right;cursor:pointer;transition:transform .12s;-webkit-tap-highlight-color:transparent}
 #E .msh:active{transform:scale(.96)}
-#E .msh b{font:500 22px/1.05 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;color:var(--v-encre)}
-#E .msh span{font-size:11.5px;line-height:1.25;color:var(--gris)}
+#E .msh b{font:600 30px/1 'Literata Italique',Georgia,serif;font-variant-numeric:lining-nums;color:var(--v-acc,#B5475E)}
+#E .msh span{margin-top:4px;font-size:12.5px;line-height:1.25;color:var(--gris);white-space:nowrap}
+#E .msh span i{font-style:normal;color:var(--v-acc,#B5475E)}
+#E .v-haut-si .v-et{display:none}   /* 29/11 : sans le carré, les petits motifs du haut tombaient sur le chiffre (et jamais d'étoile ✦) */
+/* 29/11 : le détail en barres */
+#E .msh-b{text-align:center}
+#E .msh-b h3{margin:4px 34px 0;text-align:center}
+#E .msh-mois{margin:4px 0 20px;font-size:14px;color:var(--gris)}
+#E .msh-mois.msh-vide{margin:18px 0 0}
+#E .msh-ent{display:flex;flex-direction:column;align-items:center;gap:8px}
+#E .msh-ent div{height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14.5px;white-space:nowrap;color:var(--v-encre);animation:msh-b .38s cubic-bezier(.2,.8,.2,1) both}
+#E .msh-ent b{font:600 22px/1 'Literata Italique',Georgia,serif;font-variant-numeric:lining-nums}
+#E .msh-ent .e1{width:100%;background:var(--v-rose,#F5E6E4)}
+#E .msh-ent .e2{width:76%;background:var(--v-h1,#F2D7D6);animation-delay:.08s}
+#E .msh-ent .e3{width:52%;min-width:max-content;padding:0 14px;background:var(--v-acc,#B5475E);color:#fff;animation-delay:.16s}
+@keyframes msh-b{from{transform:scaleX(.4);opacity:0}to{transform:none;opacity:1}}
+#E .msh-k{margin:22px 0 8px;font-size:13px;color:var(--gris)}
+#E .msh-src{display:flex;gap:2px;height:12px;border-radius:9px;overflow:hidden}
+#E .msh-src i{display:block;min-width:4px}
+#E .msh-leg{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;margin-top:9px;font-size:13px;color:var(--gris)}
+#E .msh-leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+#E .msh-leg b{font-weight:500;color:var(--v-encre)}
+#E .msh-g{margin:22px 0 4px;font-size:14px;color:var(--gris)}
+#E .msh-g em{font-style:normal;color:#E0A42E;letter-spacing:1px}#E .msh-g s{text-decoration:none;color:rgba(30,28,27,.15)}
+#E .msh-g b{font:600 18px 'Literata Italique',Georgia,serif;color:var(--v-encre)}
 #E .msh-detail{margin-top:12px}
 #E .msh-detail .v-chiffres{margin:0 0 10px}
 #E .psi-gros{display:flex;align-items:center;gap:14px;width:100%;margin:16px 0 0;border:0;border-radius:24px;padding:18px;background:var(--v-h2,#F6E1E5);color:var(--v-acc,#B5475E);border:1px solid rgba(255,255,255,.8);text-align:left;font:inherit;cursor:pointer;box-shadow:0 14px 30px -22px rgba(181,71,94,.6);transition:transform .12s;-webkit-tap-highlight-color:transparent}
@@ -100,6 +146,6 @@
 #E .psi .ligne .t{min-width:0}
 #E .psi-ic{position:relative;flex:none;width:36px;height:36px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--v-rose,#F5E6E4) center/cover;color:var(--v-acc);font-size:16px;box-shadow:inset 0 0 0 1px rgba(30,28,27,.06)}
 #E .psi-p{font:italic 500 21px/1 'Cormorant Garamond',Georgia,serif}
-@media (prefers-reduced-motion:reduce){#E .msh{transition:none}}`;
+@media (prefers-reduced-motion:reduce){#E .msh{transition:none}#E .msh-ent div{animation:none}}`;
   document.head.appendChild(st);
 })();
