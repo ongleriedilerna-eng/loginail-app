@@ -327,7 +327,7 @@
        rangées en colonnes (2e ligne si besoin), jamais de « + N autres » */
     const STY = "B",   /* 21/11 nuit : Marie choisit B (colonnes) ; A, C, D gardés ici au cas où */ JL = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
     const RG = 28;   /* 29/11 (B) : plus de durée sous chaque heure */
-    const ligneJour = j => j.libres.slice(0, 6).map(hTxt), gapP = k => 5 * K * k, zoneP = k => CW - 2 * PADX - 66 * K * k - 8 * K * k;
+    const ligneJour = j => j.fins ? j.libres.slice(0, 3).flatMap(t => [hTxt(t), "~" + hTxt(j.fins[t])]) : j.libres.slice(0, 6).map(hTxt), gapP = k => 5 * K * k, zoneP = k => CW - 2 * PADX - 66 * K * k - 8 * K * k;
     const pwF = k => Math.max(pw("10H00", k), ...sem.jours.flatMap(j => ligneJour(j).map(t2 => pw(t2, k))));
     const parLigne = k => Math.max(1, Math.min(3, Math.floor((zoneP(k) + gapP(k)) / (pwF(k) + gapP(k)))));   /* 3 par ligne : 2 lignes de 3, bien carré */
     const hautRang = (li, k) => (44 + (Math.max(1, Math.ceil(li.h.length / parLigne(k))) - 1) * 32) * K * k;
@@ -375,12 +375,13 @@
       /* 29/11 : plus de 7 jours (des heures choisies sur plusieurs semaines) → les colonnes passent sur 2 lignes ou plus (une semaine = toujours 1 ligne) */
       const R = Math.ceil(M.rangs.length / 7), n = Math.ceil(M.rangs.length / R), g = 6 * K * k, ecR = 8 * K * k, cwB = (CW - 2 * PADX - (n - 1) * g) / n, hB = (30 + 38 + Math.max(2, Math.max(1, ...M.rangs.map(li => li.h.length))) * RG + 6) * K * k + EXTRA / R, PAS = RG * K * k + EXTRA / R / Math.max(2, ...M.rangs.map(li => li.h.length));
       const y0B = y;
-      let fh = 20 * K * k; cx.font = fontH(fh); while (fh > 7 * K && Math.max(...M.rangs.flatMap(li => li.h.map(h => largeurFixe(cx, h).w))) > cwB - 6 * K * k) { fh -= .5 * K; cx.font = fontH(fh); }
+      let fh = 20 * K * k; cx.font = fontH(fh); while (fh > 7 * K && Math.max(...M.rangs.flatMap(li => li.h.map(h => largeurFixe(cx, h.replace("~", "")).w))) > cwB - 6 * K * k) { fh -= .5 * K; cx.font = fontH(fh); }
       M.rangs.forEach((li, c0) => { const c = c0 % n; y = y0B + Math.floor(c0 / n) * (hB + ecR); const x = X + PADX + c * (cwB + g), mx = x + cwB / 2, j = jr(li), plein = !li.h.length; cx.fillStyle = pil; if (plein) cx.globalAlpha = .45; rond(cx, x, y, cwB, hB, 14 * K * k); cx.fill(); cx.globalAlpha = 1;   /* 27/11 : un jour complet, case plus pâle */
         cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = t; cx.globalAlpha = .6; cx.font = `500 ${10 * K * k}px Jost, sans-serif`; cx.fillText(JC[j.i].replace(".", "").toUpperCase(), mx, y + 16 * K * k); cx.globalAlpha = 1;
         cx.fillStyle = a; if (plein) cx.globalAlpha = .45; cx.font = `500 ${24 * K * k}px 'Cormorant Garamond', Georgia, serif`; cx.fillText(String(j.d.getDate()), mx, y + 43 * K * k); cx.globalAlpha = 1;
         cx.fillStyle = t; cx.font = fontH(fh); if (plein) complet(cx, mx, y + 82 * K * k, K * k, a, fgC, "c", cwB - 10 * K * k);
-        li.h.forEach((h, i) => { cx.fillStyle = t; cx.font = fontH(fh); ecritFixe(cx, h, mx, y + 82 * K * k + i * PAS, "center"); }); });
+        li.h.forEach((h, i) => { cx.fillStyle = t; cx.font = fontH(fh); const fin = h[0] === "~"; if (fin) cx.globalAlpha = .5;   /* 29/11 : « Toutes mes dispos » : la fin du moment, plus pâle, sous son début */
+          ecritFixe(cx, fin ? h.slice(1) : h, mx, y + 82 * K * k + i * PAS - (fin ? PAS * .35 : 0), "center"); cx.globalAlpha = 1; }); });
       y = y0B + R * hB + (R - 1) * ecR; }
     else if (STY === "C" && M.rangs.length) {   /* C · cartes : 2 jours par rangée, chaque jour sa petite carte, heures en 3 colonnes */
       const g = 8 * K * k, cwC = (CW - 2 * PADX - g) / 2, hC = (30 + 2 * 21 + 12) * K * k;
@@ -487,18 +488,20 @@
   /* 29/11 (Marie : « quand je clique sur Partager en story, c'est uniquement les horaires que j'ai cliqués ») :
      q = { t: "choix" } = seulement les heures touchées dans « Mes dispos » (ETAT.choix : [{ d, t }], t en minutes depuis minuit),
      rangées par jour, même sur plusieurs semaines ; une seule heure = l'image « Nouvelle dispo » (dessineUne). */
-  const cleChoix = () => (ETAT.choix || []).map(x => +x.d + ":" + x.t).join(",");
+  const cleChoix = () => (ETAT.choix || []).map(x => +x.d + ":" + x.t + (x.f != null ? "-" + x.f : "")).join(",");
   const cleC = (q, p) => q.t + (q.t === "choix" ? cleChoix() : q.n || 0) + "|" + (p ? p.nom + "|" + p.duree : "");
   const choixSem = p => { const G = new Map();
     (ETAT.choix || []).forEach(x => { const d = new Date(x.d.getFullYear(), x.d.getMonth(), x.d.getDate()), c = +d;
-      if (!G.has(c)) G.set(c, { d, i: (d.getDay() + 6) % 7, libres: [] }); G.get(c).libres.push(x.t); });
+      if (!G.has(c)) G.set(c, { d, i: (d.getDay() + 6) % 7, libres: [] }); G.get(c).libres.push(x.t); if (x.f != null) (G.get(c).fins = G.get(c).fins || {})[x.t] = x.f; });
     const jours = [...G.values()].sort((a, b) => a.d - b.d); jours.forEach(j => j.libres.sort((a, b) => a - b));
+    /* 29/11 (« Toutes mes dispos ») : des moments entiers, « 09H00 » puis « 12H30 » dessous */
+    if (jours.some(j => j.fins)) return Promise.resolve({ lun: lundiDe(jours.length ? jours[0].d : new Date()), p: null, jours, choix: true, plages: true });
     return Promise.resolve({ lun: lundiDe(jours.length ? jours[0].d : new Date()), p, jours, choix: true }); };
   const charge = (q, p) => q.t === "choix" ? choixSem(p) : q.t === "mois" ? mois(q.n, p) : semaine(q.n, p);
-  const signe = sem => JSON.stringify(sem.jours.map(j => [+j.d, j.ferme ? 1 : 0, j.libres])) + "|" + RESA() + "|" + JSON.stringify(donnees());
+  const signe = sem => JSON.stringify(sem.jours.map(j => [+j.d, j.ferme ? 1 : 0, j.libres, j.fins || 0])) + "|" + RESA() + "|" + JSON.stringify(donnees());
   async function fabrique(q, p) { const k = cleC(q, p), sem = await charge(q, p), s = signe(sem), avant = CACHE[k];
     if (avant && avant.sig === s) return avant;
-    const j1 = sem.choix && sem.jours.length === 1 && sem.jours[0].libres.length === 1 ? sem.jours[0] : null;
+    const j1 = sem.choix && !sem.plages && sem.jours.length === 1 && sem.jours[0].libres.length === 1 ? sem.jours[0] : null;
     const c = j1 ? await dessineUne(new Date(j1.d.getFullYear(), j1.d.getMonth(), j1.d.getDate(), 0, j1.libres[0])) : await dessine(sem), blob = await new Promise((ok, ko) => { try { c.toBlob(b => b ? ok(b) : ko(new Error("vide")), "image/jpeg", .93); } catch (e) { ko(e); } });
     const v = { blob, url: URL.createObjectURL(blob), sig: s };
     if (avant) setTimeout(() => URL.revokeObjectURL(avant.url), 20000);
@@ -664,8 +667,8 @@
      Le lien de réservation est copié en même temps (dans le toucher), pour le coller sur la story. */
   /* 29/11 (Marie : « oui, fais-le ») : si elle a touché des heures, l'image n'a QUE ces heures (1 heure = « Nouvelle dispo ») ; sinon toute la semaine */
   window.__dispoEnregistre = async (n, nom, choix) => {
-    const p = (nom && prestas().find(x => x.nom === nom)) || laPresta();
-    ETAT.choix = choix && choix.length ? choix.map(x => ({ d: new Date(x.d), t: +x.t })).sort((a, b) => a.d - b.d || a.t - b.t) : null;
+    const p = nom === "*toutes" ? null : (nom && prestas().find(x => x.nom === nom)) || laPresta();   /* 29/11 : « Toutes mes dispos » = sans prestation */
+    ETAT.choix = choix && choix.length ? choix.map(x => ({ d: new Date(x.d), t: +x.t, f: x.f != null ? +x.f : undefined })).sort((a, b) => a.d - b.d || a.t - b.t) : null;
     const q = ETAT.choix ? { t: "choix" } : { t: "sem", n: Math.max(0, Math.min(NSEM - 1, n || 0)) };
     const lienCopie = RESA() === "ligne" ? copie() : Promise.resolve(false);
     const v = await obtenir(q, p), ok = await lienCopie;
