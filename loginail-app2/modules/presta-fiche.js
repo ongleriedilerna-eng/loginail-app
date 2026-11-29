@@ -76,7 +76,7 @@
     const d = String(p.detail || "").slice(0, K.MAX);
     return `<div class="pf-lab"><span>C’est quoi ? · facultatif</span><em data-pf-n>${d.length} / ${K.MAX}</em></div>
       <textarea class="pf-texte" data-pf-texte maxlength="${K.MAX}" placeholder="En une phrase, ce que ta cliente va avoir.">${K.esc(d)}</textarea>
-      <button type="button" class="pf-magie" data-pf-prop><i>✦</i><span>${d.trim() ? "Une autre idée" : "Écris-le pour moi"}</span></button>
+      <button type="button" class="pf-magie" data-pf-prop><i><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></i><span>${d.trim() ? "Une autre idée" : "Écris-le pour moi"}</span></button>
       <div class="pf-phl"><div class="pf-lab"><span>Photos · facultatif, ${K.MAX_PHOTOS} au plus</span></div><div class="pf-photos">${vignettes()}</div></div><input type="file" accept="image/*" multiple hidden data-pf-file>
       <div class="pf-vu1">Ta cliente verra : <b data-pf-vn>${K.esc(p.nom || "Ta prestation")}</b> · <span data-pf-vp>${K.esc(p.nom ? K.meta({ ...p, duree: +p.duree || 60 }) : "")}</span></div>`;
   }

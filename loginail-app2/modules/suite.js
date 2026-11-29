@@ -715,7 +715,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
   new MutationObserver(() => {
     /* le petit texte « C'est fini ajoute aussi 1 point » : en grand, juste au-dessus du bouton */
     const n = E.querySelector(".fc .rv-fid-n:not(.gros)"), fini = E.querySelector('.fc [data-s="fini"]');
-    if (n && fini) { n.classList.add("gros"); n.innerHTML = "✦ En touchant « C’est fini », <b>1 point</b> de fidélité s’ajoute tout seul sur sa fiche";   /* 22/11 (Marie : « sinon, on ne comprend pas ») */ fini.parentNode.insertBefore(n, fini); }
+    if (n && fini) { n.classList.add("gros"); n.innerHTML = "En touchant « C’est fini », <b>1 point</b> de fidélité s’ajoute tout seul sur sa fiche";   /* 22/11 (Marie : « sinon, on ne comprend pas ») */ fini.parentNode.insertBefore(n, fini); }
     /* sous « Une photo de la pose ? » : envoyer sa carte de fidélité */
     const z = E.querySelector(".fc .ph-bloc[data-rdv]"); if (z && !E.querySelector(".fc .ph-carte") && window.__fid && __fid.on()) { const c = S.clientes.find(x => x.id === z.dataset.cliPh);
       if (c && c.telephone) { const v = __fid.etat(c); z.insertAdjacentHTML("afterend", `<div class="ph-carte"><span>Sa carte de fidélité · <b class="fp">${v.fait}</b>/${v.f.n}</span><button data-ph="carte" data-cli="${c.id}">Envoyer <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div>`);

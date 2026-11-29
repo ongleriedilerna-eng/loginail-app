@@ -1,5 +1,5 @@
 /* ===== 16/11 (Marie, décision D19) : le dessin « Vernis » de toute l'appli =====
-   Haut rosé avec étoiles ✦, Cormorant pour les titres, heures et prix, une couleur d'accent au choix (7 teintes, ronds « Duos »),
+   Haut rosé avec paillettes (plus d'étoile ✦ depuis D159), Cormorant pour les titres, heures et prix, une couleur d'accent au choix (7 teintes, ronds « Duos »),
    un seul bouton foncé par zone, barre du bas collée en bas, plus aucun petit titre en majuscules espacées.
    Ce fichier est chargé EN DERNIER : il reprend ce que dessinent les autres modules et ne change que le dessin
    (les mêmes boutons, les mêmes gestes, les mêmes données). Il remplace « Mon appli à mes couleurs » (couleurs.js, supprimé). */
@@ -61,9 +61,9 @@
   /* « Mon site » n'a plus le fond du site derrière tout l'écran : c'est le haut rosé partout (ou le bandeau ci-dessus) */
   msFond = function () { E.classList.remove("ms-f"); };
 
-  /* ---------- 3 · le haut de chaque écran : quelques étoiles ✦ ---------- */
+  /* ---------- 3 · le haut de chaque écran : quelques paillettes rondes (D159 : plus d'étoile ✦) ---------- */
   const ET = { acc: [[-6, 58, 13], [58, 52, 9], [70, 8, 11]], ag: [[2, 150, 10]], cl: [[-4, 104, 10], [26, 150, 7]], si: [[0, 40, 14], [38, 84, 9]], re: [[0, 40, 14], [36, 84, 9]] };
-  const etoiles = p => (ET[p] || []).map(([t, r, s]) => `<span class="v-et" aria-hidden="true" style="top:${t}px;right:${r}px;font-size:${s}px">✦</span>`).join("");
+  const etoiles = p => (ET[p] || []).map(([t, r, s]) => `<span class="v-et" aria-hidden="true" style="top:${t + s / 3}px;right:${r + s / 3}px;width:${Math.round(s / 2.2)}px;height:${Math.round(s / 2.2)}px"></span>`).join("");
   const enHaut = (f, p, noeuds) => { const w = document.createElement("div"); w.className = "v-haut v-haut-" + p; const l = noeuds.filter(Boolean); if (!l.length) return;
     l[0].before(w); w.insertAdjacentHTML("beforeend", etoiles(p)); l.forEach(n => w.appendChild(n)); };
 
@@ -98,7 +98,7 @@
   const IC_BV = { moi: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>', horloge: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
     cadeau: '<path d="M5 11h14v9H5zM4 8h16v3H4zM12 8v12M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/>', cloche: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20h4"/>' };
   const bienvenue = () => { if (!S.user || bvVue()) return ""; const calme = bvAnime; bvAnime = true;
-    return `<div class="v-bv${calme ? " calme" : ""}" role="region" aria-label="Bienvenue"><div class="v-bv-t">Bienvenue chez <em>toi</em> ✦</div><p>Ici, c’est ta journée. Chaque fois que tu ouvres l’appli, tu trouves :</p>${BV.map(([i, t, s]) => `<div class="v-bv-it"><span class="v-ico">${svg(IC_BV[i], 17)}</span><div>${t}<small>${s}</small></div></div>`).join("")}<button class="v-bv-ok" data-v-bv>C’est noté</button></div>`; };
+    return `<div class="v-bv${calme ? " calme" : ""}" role="region" aria-label="Bienvenue"><div class="v-bv-t">Bienvenue chez <em>toi</em></div><p>Ici, c’est ta journée. Chaque fois que tu ouvres l’appli, tu trouves :</p>${BV.map(([i, t, s]) => `<div class="v-bv-it"><span class="v-ico">${svg(IC_BV[i], 17)}</span><div>${t}<small>${s}</small></div></div>`).join("")}<button class="v-bv-ok" data-v-bv>C’est noté</button></div>`; };
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-v-bv]"); if (!b) return; e.stopPropagation(); e.preventDefault();
     ecrit(bvCle(), "vue"); if (S.user) { S.user.user_metadata = Object.assign({}, S.user.user_metadata, { bienvenue_vue: true });
       try { if (sb.auth && sb.auth.updateUser) sb.auth.updateUser({ data: { bienvenue_vue: true } }).catch(() => {}); } catch (x) {} }
@@ -312,7 +312,7 @@
     if (fsw && fsw.classList.contains("on")) { const n = Math.max(1, +((f.querySelector(".fi-pas b") || {}).textContent || 10)), perso = ((f.querySelector("#fi-cad") || {}).value || "").trim();
       const cad = perso || ((f.querySelector(".fi-puces .on") || {}).textContent || "votre cadeau"), fait = Math.max(1, Math.min(6, n - 1)), reste = n - fait;
       const salon = S.profil.nom_salon || (brouillon() || {}).nom || "Mon salon";
-      fsw.closest(".ligne").insertAdjacentHTML("afterend", `<div class="v-fid"><div class="v-fid-carte"><div class="v-fid-t"><span>${esc(salon)}</span><span aria-hidden="true">✦</span></div>
+      fsw.closest(".ligne").insertAdjacentHTML("afterend", `<div class="v-fid"><div class="v-fid-carte"><div class="v-fid-t"><span>${esc(salon)}</span><span aria-hidden="true">💅</span></div>
         <div class="v-fid-p${n > 12 ? " serre" : ""}" style="grid-template-columns:repeat(${n},1fr)">${Array.from({ length: n }, (_, i) => `<i${i < fait ? ' class="ok"' : ""}></i>`).join("")}</div>
         <div class="v-fid-b">${fait} sur ${n} · encore ${reste} visite${reste > 1 ? "s" : ""} pour ${esc(cad)}</div></div><div class="v-fid-leg">Exemple : la carte que voit ta cliente</div></div>`); }
     enHaut(f, "re", [te]);
@@ -363,7 +363,7 @@
 #E .v-haut{position:relative;padding-bottom:24px}
 #E .v-haut+.k{margin-top:8px}
 #E .hors:not(.on){visibility:hidden}
-#E .v-et{position:absolute;color:var(--v-acc);opacity:.55;line-height:1;pointer-events:none;z-index:0}
+#E .v-et{position:absolute;background:var(--v-acc);border-radius:50%;opacity:.45;line-height:1;pointer-events:none;z-index:0}
 #E .v-haut>*:not(.v-et){position:relative;z-index:1}
 #E .v-ban{position:absolute;left:0;right:0;top:0;height:calc(max(62px,env(safe-area-inset-top) + 40px) + 96px);overflow:hidden;z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
 #E .v-ban .f100,#E .v-ban .tuile{position:absolute!important;inset:0;width:100%!important;height:100%!important;border-radius:0!important}

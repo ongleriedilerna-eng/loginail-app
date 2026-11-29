@@ -103,7 +103,7 @@ function cxOrdi(envoye) {
        <p class="intro">Entre ton adresse mail : on t’envoie un code pour te connecter. Pas de mot de passe à retenir.</p>
        <div class="cxo-f"><input id="cx-mail" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr"><button class="cxo-cta" data-a="cx-envoi">Recevoir mon code <span>→</span></button></div>
        <div class="cxo-coches"><span>Sans mot de passe</span><span>Sur ordinateur et téléphone</span><span>Tes données protégées</span></div>
-       ${essai ? "" : `<div class="cxo-neuve"><span class="et">✦</span><div><b>Pas encore de compte ?</b><br><small>Il se crée avec ton site, en 1 minute.</small></div><a href="https://loginail.fr/loginail-creer/index.html">Créer mon site →</a></div>`}`;
+       ${essai ? "" : `<div class="cxo-neuve"><span class="et" aria-hidden="true">💅</span><div><b>Pas encore de compte ?</b><br><small>Il se crée avec ton site, en 1 minute.</small></div><a href="https://loginail.fr/loginail-creer/index.html">Créer mon site →</a></div>`}`;
   return `<div class="cxo"><div class="cxo-barre"><a class="cxo-marque" href="https://loginail.fr/"><img src="loginail-app2/icone-appli.svg" alt="">LOGINAIL</a><a class="cxo-retour" href="https://loginail.fr/">← Retour au site</a></div>
     <div class="cxo-scene">${charms}
       <div class="cxo-bulle" style="left:3%;top:27%;rotate:-3deg"><i>◷</i><div><b>Léa · demain 10 h</b><span>Pose américaine</span></div></div>

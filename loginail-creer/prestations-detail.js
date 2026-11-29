@@ -118,7 +118,7 @@
   const pretDe = nom => { const n = plat(nom); return n ? PRETS.find(x => plat(x.nom) === n) || PRETS.find(x => x.re.test(n)) : null; };
   const estPlus = p => !!p && (p.famille === "plus" || (p.famille !== "presta" && estPlusNom(p.nom)));
   const estDepose = p => { const n = plat(p && p.nom); return /depose|retrait/.test(n) && !/ repose/.test(n.replace("sans repose", "")); };
-  const emo = p => (p && p.emo) || (pretDe(p && p.nom) || {}).emo || "✦";
+  const emo = p => (p && p.emo) || (pretDe(p && p.nom) || {}).emo || "💅";   /* D159 : plus d'étoile ✦ */
   const parOngle = p => !!p && (p.parOngle != null ? !!p.parOngle : /par ongle|\/ ?ongle/.test(plat(p.nom)) || !!(estPlusNom(p.nom) && (pretDe(p.nom) || {}).parOngle));
   /* « Strass et bijoux ×3 » : le nom et le nombre d'ongles, dans le titre d'un rendez-vous */
   const morceaux = titre => String(titre || "").split(" + ").map(s => s.trim()).filter(Boolean).map(s => { const m = s.match(/^(.*?)\s*×\s*(\d+)$/); return m ? { nom: m[1], n: +m[2] } : { nom: s, n: 1 }; });

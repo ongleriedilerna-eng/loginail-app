@@ -87,12 +87,10 @@
     f.querySelectorAll(".v-bv").forEach(x => x.remove());   /* l'ancien carré de bienvenue */
     const ancien = [...f.querySelectorAll(".k")].find(k => /Pour bien démarrer/.test(k.textContent));   /* l'ancien « Pour bien démarrer » */
     if (ancien) { const c = ancien.nextElementSibling; if (c && c.classList.contains("su-carte")) c.remove(); ancien.remove(); }
-    if (!pasFaits()) {   /* un premier jour simple */
-      const ca = [...f.querySelectorAll(".k")].find(k => /Ma caisse/.test(k.textContent)); if (ca) { const n = ca.nextElementSibling; if (n) n.remove(); ca.remove(); }
-      f.querySelectorAll(".dsp-ouvre").forEach(x => x.remove());
-    }
-    const t = f.querySelector(".tete"); const z = document.createElement("div"); z.innerHTML = carte();
-    if (t) t.after(z.firstElementChild); else f.prepend(z.firstElementChild);
+    if (!pasFaits()) f.querySelectorAll(".dsp-ouvre").forEach(x => x.remove());   /* un premier jour simple */
+    /* 29/11 (D159, Marie : « ça fait trop d'arriver sur l'application et d'avoir directement tout ça dans l'accueil ») :
+       plus de carte « Pour bien démarrer, choisis tes réglages » avec ses Oui / Non. L'Accueil gratuit = Aujourd'hui, Mon site, Ma caisse (pro.js) ;
+       les réglages vivent dans Réglages (« Avec Loginail Pro » pour ce qui est Pro). carte() reste ici, plus affichée. */
     return f.innerHTML;
   };
 

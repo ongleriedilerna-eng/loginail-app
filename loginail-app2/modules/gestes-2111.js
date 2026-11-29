@@ -70,7 +70,7 @@
     return l; };
   let vtAnime = false;
   const carteVerif = () => { if (!S.user || !S.site || vtFini()) return ""; const fait = vtEtat().k || [], L = VT(), n = L.filter(x => fait.includes(x[0])).length, calme = vtAnime; vtAnime = true;
-    return `<div class="v-bv vt${calme ? " calme" : ""}" role="region" aria-label="Vérifie ton site"><div class="v-bv-t">Vérifie ton <em>site</em> ✦</div>
+    return `<div class="v-bv vt${calme ? " calme" : ""}" role="region" aria-label="Vérifie ton site"><div class="v-bv-t">Vérifie ton <em>site</em></div>
       <p>Il s’est rempli tout seul. Tes clientes réservent avec ces infos : prends 2 minutes pour voir si tout est juste.</p>
       <div class="vt-bar"><i style="width:${Math.round(n / L.length * 100)}%"></i></div><small class="vt-n">${n} sur ${L.length} vérifié${n > 1 ? "s" : ""}</small>
       ${L.map(([k, t, s]) => `<button class="vt-it${fait.includes(k) ? " fait" : ""}" data-vt="${k}" ${k === "voir" ? `data-href="${esc(lienSite())}" data-neuf` : `data-a="${k}"`}><span class="vt-c">✓</span><div>${t}<small>${esc(s)}</small></div><span class="vt-fl">›</span></button>`).join("")}
