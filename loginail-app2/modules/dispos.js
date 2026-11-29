@@ -459,9 +459,17 @@
      À l'ouverture et à chaque onglet, l'image est déjà là : tout s'affiche d'un coup, sans rond qui tourne.
      En même temps on relit ses rendez-vous : si une place a changé, l'image est redessinée et remplacée sans clignoter. */
   const CACHE = {}, EN_COURS = {};
-  const NSEM = 12, NMOIS = 2;   /* 12 semaines : ce que le site accepte ; donc 3 mois au plus (ce mois-ci, le suivant, celui d'après) */
+  /* 29/11 (Marie : « je veux avoir dans 3 mois, 4 mois… montrer mes dispos quand je veux et le mois que je veux ») :
+     12 mois (ce mois-ci + les 11 suivants, comme « + » › « Quand ? ») et les semaines qui vont avec ; avant : 3 mois, 12 semaines */
+  const NSEM = 52, NMOIS = 11;
   const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
-  const nomMois = n => { const d = new Date(); return MOIS[new Date(d.getFullYear(), d.getMonth() + n, 1).getMonth()]; };
+  const debMois = n => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + n, 1); };
+  const nomMois = n => MOIS[debMois(n).getMonth()];
+  /* « Janvier 2027 » : l'année seulement quand ce n'est plus celle-ci */
+  const nomMoisAn = n => { const d = debMois(n); return cap(MOIS[d.getMonth()]) + (d.getFullYear() !== new Date().getFullYear() ? " " + d.getFullYear() : ""); };
+  /* le mois d'une semaine (celui de son jeudi), et la semaine qui ouvre un mois */
+  const moisDeSem = n => { const j = plusJours(lundiDe(new Date()), 7 * n + 3), t = new Date(); return (j.getFullYear() - t.getFullYear()) * 12 + j.getMonth() - t.getMonth(); };
+  const semDeMois = n => n <= 0 ? 0 : Math.max(0, Math.min(NSEM - 1, Math.round((lundiDe(plusJours(debMois(n), 3)) - lundiDe(new Date())) / (7 * 864e5))));
   /* « Mois » ouvre ce mois-ci, ou le suivant si celui-ci finit dans moins de 7 jours */
   const moisA = () => { const d = new Date(), fin = new Date(d.getFullYear(), d.getMonth() + 1, 1), auj = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     return Math.round((fin - auj) / 864e5) < 7 ? 1 : 0; };
@@ -502,12 +510,17 @@
   const nomSem = n => { const l = plusJours(lundiDe(new Date()), 7 * n), f = plusJours(l, 6);
     const t = l.getMonth() === f.getMonth() ? `${l.getDate()} – ${f.getDate()} ${MOIS[f.getMonth()]}` : `${l.getDate()} ${MOISC[l.getMonth()]} – ${f.getDate()} ${MOISC[f.getMonth()]}`;
     return `<b>${t}</b><small>${n === 0 ? "cette semaine" : n === 1 ? "semaine prochaine" : "dans " + n + " semaines"}</small>`; };
-  const nomQ = q => q.t === "sem" ? nomSem(q.n || 0) : q.t === "mois" ? `<b>${cap(nomMois(q.n))}</b><small>${q.n === 0 ? "ce mois-ci" : q.n === 1 ? "le mois prochain" : "dans 2 mois"}</small>` : "";
+  const nomQ = q => q.t === "sem" ? nomSem(q.n || 0) : q.t === "mois" ? `<b>${nomMoisAn(q.n)}</b><small>${q.n === 0 ? "ce mois-ci" : q.n === 1 ? "le mois prochain" : "dans " + q.n + " mois"}</small>` : "";
+  /* 29/11 : toucher le nom (« Janvier 2027 » ou la semaine) ouvre les 12 mois d'un coup, pour aller direct au mois voulu sans taper 10 fois sur › */
   const enTete = () => `<div class="dsp-bascule dsp-vues" role="tablist" aria-label="Semaine ou mois ?"><button role="tab" data-dsp="mode" data-m="sem">Semaine</button><button role="tab" data-dsp="mode" data-m="mois">Mois</button></div>
-      <div class="dsp-sem"><button data-dsp="sav" aria-label="Avant">‹</button><div></div><button data-dsp="sap" aria-label="Après">›</button></div>`;
+      <div class="dsp-sem"><button data-dsp="sav" aria-label="Avant">‹</button><button class="dsp-moisb" data-dsp="mmenu" aria-haspopup="listbox" aria-expanded="false" aria-label="Choisir le mois"></button><button data-dsp="sap" aria-label="Après">›</button></div>
+      <div class="dsp-menu dsp-mm" role="listbox" aria-label="Quel mois ?"></div>`;
+  const mmHtml = () => { const q = ETAT.q, cur = q.t === "mois" ? q.n || 0 : moisDeSem(q.n || 0), an0 = new Date().getFullYear();
+    return Array.from({ length: NMOIS + 1 }, (_, n) => { const d = debMois(n), on = n === cur;
+      return `<button role="option" data-dsp="mchoix" data-n="${n}" class="${on ? "on" : ""}" aria-selected="${on}"><b>${cap(MOIS[d.getMonth()])}</b>${d.getFullYear() !== an0 ? `<small>${d.getFullYear()}</small>` : ""}</button>`; }).join(""); };
   const majSem = () => { const q = ETAT.q;
     E.querySelectorAll('.dsp-vues [data-dsp="mode"]').forEach(b => { const on = b.dataset.m === (q.t === "mois" ? "mois" : "sem"); b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
-    const s = E.querySelector(".dsp-sem"); if (!s) return; s.querySelector("div").innerHTML = nomQ(q);
+    const s = E.querySelector(".dsp-sem"); if (!s) return; s.querySelector(".dsp-moisb").innerHTML = nomQ(q);
     s.querySelector('[data-dsp="sav"]').disabled = !voisin(q, -1); s.querySelector('[data-dsp="sap"]').disabled = !voisin(q, 1); };
   /* 28/11 nuit (Marie : « Partager mes dispos aussi, mettre comme Mes dispos de l'autre », « Le haut, comme l'Agenda ») :
      plus de pastilles qui défilent ; « MES DISPOS » en petit, la prestation en majuscules espacées avec la petite flèche ⌄,
@@ -515,14 +528,23 @@
   const tete = () => { const P = prestas(), p = ETAT.p, seule = P.length < 2;
     return `<div class="dsp-tete"><h3>Mes dispos</h3>${p ? `<button class="dsp-presta${seule ? " seule" : ""}" data-dsp="pmenu" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"${seule ? " disabled" : ""}><b>${esc(p.nom)}</b></button><span class="dsp-dur">${duree(p.vraie)}</span>` : ""}</div>
       ${P.length > 1 ? `<div class="dsp-menu" role="listbox" aria-label="Pour quelle prestation ?">${P.map(x => `<button role="option" data-dsp="presta" data-nom="${esc(x.nom)}" class="${p && p.nom === x.nom ? "on" : ""}" aria-selected="${!!(p && p.nom === x.nom)}"><b>${esc(x.nom)}</b><small>${duree(x.vraie)}</small></button>`).join("")}</div>` : ""}`; };
-  const pmenu = on => { const d = E.querySelector(".fc .dsp"); if (!d || d.classList.contains("menu-on") === on) return;
-    const t = d.querySelector(".dsp-tete"), l = d.querySelector(".dsp-menu"); if (!l) return;
-    if (on) l.style.top = t.offsetTop + t.offsetHeight + 4 + "px";
-    d.classList.toggle("menu-on", on); const b = d.querySelector(".dsp-presta"); if (b) b.setAttribute("aria-expanded", on);
-    if (on) { const o = l.querySelector(".on"); if (o) o.scrollIntoView({ block: "nearest" }); } };
+  /* pmenu(true) : la liste des prestations ; pmenu(false) : ferme la liste ouverte, quelle qu'elle soit */
+  const pmenu = on => { const d = E.querySelector(".fc .dsp"); if (!d) return;
+    const t = d.querySelector(".dsp-tete"), l = d.querySelector(".dsp-menu:not(.dsp-mm)"), b = d.querySelector(".dsp-presta"), mb = d.querySelector(".dsp-moisb");
+    if (mb) mb.setAttribute("aria-expanded", "false");
+    if (!on || !l) { d.classList.remove("menu-on", "mm"); if (b) b.setAttribute("aria-expanded", "false"); return; }
+    l.style.top = t.offsetTop + t.offsetHeight + 4 + "px";
+    d.classList.remove("mm"); d.classList.add("menu-on"); if (b) b.setAttribute("aria-expanded", "true");
+    const o = l.querySelector(".on"); if (o) o.scrollIntoView({ block: "nearest" }); };
+  /* 29/11 : le panneau des 12 mois, sous le nom du mois (même verre que la liste des prestations, le reste flouté) */
+  const mmenu = on => { const d = E.querySelector(".fc .dsp"); if (!d) return; const l = d.querySelector(".dsp-mm"), s = d.querySelector(".dsp-sem"), mb = d.querySelector(".dsp-moisb");
+    if (!on || !l || !s) return pmenu(false);
+    const b = d.querySelector(".dsp-presta"); if (b) b.setAttribute("aria-expanded", "false");
+    l.innerHTML = mmHtml(); l.style.top = s.offsetTop + s.offsetHeight + 2 + "px";
+    d.classList.add("mm", "menu-on"); if (mb) mb.setAttribute("aria-expanded", "true"); };
   /* toucher à côté de la liste la ferme, et rien d'autre (pas la fenêtre, pas le bouton touché dessous) */
   let avale = 0;
-  addEventListener("pointerdown", e => { if (E.querySelector(".fc .dsp.menu-on") && !(e.target.closest && e.target.closest(".dsp-menu,.dsp-presta"))) { e.preventDefault(); e.stopPropagation(); pmenu(false); avale = Date.now(); } }, true);
+  addEventListener("pointerdown", e => { if (E.querySelector(".fc .dsp.menu-on") && !(e.target.closest && e.target.closest(".dsp-menu,.dsp-presta,.dsp-moisb"))) { e.preventDefault(); e.stopPropagation(); pmenu(false); avale = Date.now(); } }, true);
   addEventListener("click", e => { if (avale && Date.now() - avale < 700) { avale = 0; e.preventDefault(); e.stopPropagation(); } }, true);
   addEventListener("keydown", e => { if (e.key === "Escape" && E.querySelector(".fc .dsp.menu-on")) { e.stopPropagation(); pmenu(false); } }, true);
   /* changer de vue : l'image part du côté du doigt, la nouvelle arrive de l'autre côté */
@@ -575,7 +597,12 @@
     if (k === "mode") { const m = b.dataset.m; if (m === (ETAT.q.t === "mois" ? "mois" : "sem")) return;
       /* Mois → ce mois-ci (ou le suivant si celui-ci finit dans moins de 7 jours) ; Semaine → cette semaine */
       return versVue(m === "mois" ? { t: "mois", n: moisA() } : { t: "sem", n: 0 }, m === "mois" ? 1 : -1); }
-    if (k === "pmenu") return pmenu(!E.querySelector(".fc .dsp.menu-on"));
+    if (k === "pmenu") { const d = E.querySelector(".fc .dsp"); return pmenu(!(d && d.classList.contains("menu-on") && !d.classList.contains("mm"))); }
+    if (k === "mmenu") { const d = E.querySelector(".fc .dsp"); return mmenu(!(d && d.classList.contains("mm"))); }
+    if (k === "mchoix") { const n = +b.dataset.n || 0, q0 = ETAT.q; pmenu(false);
+      /* en Mois : ce mois-là ; en Semaine : la 1re semaine de ce mois-là */
+      const q = q0.t === "mois" ? { t: "mois", n } : { t: "sem", n: semDeMois(n) };
+      return versVue(q, (q.n || 0) > (q0.n || 0) ? 1 : -1); }
     if (k === "presta") { const p = prestas().find(x => x.nom === b.dataset.nom); pmenu(false); if (!p || (ETAT.p && ETAT.p.nom === p.nom)) return; ETAT.p = p; ecrit(CLE_P, p.nom);
       b.parentElement.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); });
       const pb = E.querySelector(".dsp-presta b"), du = E.querySelector(".dsp-dur"); if (pb) pb.textContent = p.nom; if (du) du.textContent = duree(p.vraie);
@@ -671,6 +698,15 @@
 #E .dsp-sem small{color:var(--v-acc);font-size:12.5px}
 #E .dsp-sem button{width:44px;height:44px;border:0;border-radius:50%;background:none;font:inherit;font-size:26px;line-height:1;color:var(--v-fonce);cursor:pointer;transition:opacity .2s,transform .12s}
 #E .dsp-sem button:disabled{opacity:.22;cursor:default}
+#E .dsp-sem .dsp-moisb{flex:1;min-width:0;width:auto;height:auto;min-height:44px;padding:3px 6px;border-radius:14px;font-size:inherit;text-align:center;line-height:1.15;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#E .dsp-sem .dsp-moisb:active{transform:scale(.97);opacity:.6}
+#E .dsp-moisb b::after{content:"";display:inline-block;width:9px;height:9px;margin-left:5px;vertical-align:.12em;background:currentColor;opacity:.7;transition:transform .2s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#E .dsp.mm .dsp-moisb b::after{transform:rotate(180deg)}
+#E .dsp-mm{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-height:none}
+#E .dsp-mm button{flex-direction:column;justify-content:center;align-items:center;gap:1px;min-height:54px;padding:6px 2px;text-align:center}
+#E .dsp-mm button small{font-size:11.5px}
+#E .dsp.menu-on.mm .dsp-menu:not(.dsp-mm),#E .dsp.menu-on:not(.mm) .dsp-mm{opacity:0;visibility:hidden;pointer-events:none;transition:none}
+#E .dsp.menu-on.mm>.dsp-sem{filter:none;opacity:1;pointer-events:auto}
 #E .dsp-vues{margin:10px 0 6px}
 #E .dsp-apercu{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
 #E .dsp-apercu img{-webkit-user-drag:none;will-change:transform}
