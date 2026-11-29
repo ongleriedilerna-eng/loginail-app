@@ -56,6 +56,8 @@
   /* 28/11 (Marie : « on gardera le numéro 2 ») : par défaut, l'écran 1 = « Ton agenda. » où le dernier mot change ; ?e1=photo = l'ancien (la photo) */
   const E1 = (location.search.match(/[?&]e1=(a|b|c|d|photo|mur|notif|site|tel3d|iso|film|m|shop|orbite|doux|bracelet)(?=&|$)/) || [])[1] || (TABLE ? "doux" : "");   /* 29/11 soir : Marie préfère « en rond » = écran 1 par défaut */   /* 29/11 : Marie choisit « A · Par une prothésiste » = l'écran 1 par défaut (?e1=m = l'ancien mot qui change) */
   /* 29/11 (Marie : « pourquoi un mur de photos d'ongles ? c'est une appli pour les pros, pas une onglerie ») : ?e1=notif = les notifications qui arrivent (réservation, rappel…), ?e1=site = son site fait tout seul ; en bas « L'appli des prothésistes ongulaires. » */
+  /* 29/11 (Marie : « j’aime pas la manière dont ça change ») : ?mc=glisse (le mot monte doucement, par défaut) ou ?mc=ecrit (il s’écrit lettre par lettre) */
+  const MC = (location.search.match(/[?&]mc=(glisse|ecrit)/) || [])[1] || "glisse";
   const PRO = ["mur", "notif", "site", "tel3d", "iso", "film", "shop", "orbite", "doux", "bracelet"].includes(E1);
   const DOUXC = ["o-coeurchrome", "o-noeud", "cerisedisco-grand", "o-etoileargent", "o-coeurperles", "o-strass", "o-noeudperle"];   /* 29/11 (Inès, la table) : de vrais charms d'ongles, pas des coquillages */
   /* 29/11 (Marie : « LOGINAIL en noir et en dessous SITE, AGENDA, CAISSE… qui changent ») */
@@ -202,8 +204,11 @@
     E.classList.toggle("ouv-mur", PRO && TABLE && !["shop", "orbite", "doux", "bracelet"].includes(E1));
     E.classList.toggle("ouv-doux", (E1 === "doux" || E1 === "bracelet") && TABLE);
     E.classList.toggle("ouv-shop", (E1 === "shop" || E1 === "orbite") && TABLE);
-    if (k === "choix" && (E1 === "doux" || E1 === "bracelet")) requestAnimationFrame(() => { const tw = $(".po-tw", E); if (!tw) return; const W = tw.clientWidth; tw.querySelectorAll("span").forEach(sp => { const r = document.createRange(); r.selectNodeContents(sp); const w = r.getBoundingClientRect().width; if (w > W) sp.style.fontSize = Math.floor(W / w * 100) + "%"; }); });
-    if (k === "choix" && ["orbite", "doux", "bracelet"].includes(E1) && !RM()) { const S = [...E.querySelectorAll(".po-tw span")], D = [...E.querySelectorAll(".po-dch, .po-brk")], tw = $(".po-tw", E), ce = $(".po-dc img, .po-bc", E); let i = 0, j = 0; const t = setInterval(() => { if (!S[0] || !S[0].isConnected) return clearInterval(t); const a = S[i]; a.classList.remove("on"); a.classList.add("sort"); i = (i + 1) % S.length; S[i].classList.remove("sort"); S[i].classList.add("on"); setTimeout(() => a.classList.remove("sort"), 500);
+    if (k === "choix" && (E1 === "doux" || E1 === "bracelet")) requestAnimationFrame(() => { const tw = $(".po-tw", E); if (!tw) return; const W = tw.clientWidth; let m = 1; tw.querySelectorAll("span").forEach(sp => { const r = document.createRange(); r.selectNodeContents(sp); const w = r.getBoundingClientRect().width; if (w > W) m = Math.min(m, W / w); }); if (m < 1) tw.style.fontSize = Math.floor(m * 100) + "%"; });   /* 29/11 : tous les mots à la même taille */
+    E.classList.toggle("mc-glisse", E1 === "doux" && MC === "glisse"); E.classList.toggle("mc-ecrit", E1 === "doux" && MC === "ecrit");
+    if (k === "choix" && E1 === "doux" && MC === "ecrit" && !RM()) { const S = [...E.querySelectorAll(".po-tw span")], M = S.map(x => x.textContent), z = S[0]; let i = 0; const tape = (txt, n, fin) => { if (!z.isConnected) return; z.textContent = txt.slice(0, n); if (n < txt.length) setTimeout(() => tape(txt, n + 1, fin), 55); else fin(); }, efface = (fin) => { if (!z.isConnected) return; if (z.textContent.length) { z.textContent = z.textContent.slice(0, -1); setTimeout(() => efface(fin), 28); } else fin(); };
+      const tour = () => { if (!z.isConnected) return; efface(() => { i = (i + 1) % M.length; setTimeout(() => tape(M[i], 1, () => setTimeout(tour, 2200)), 200); }); }; setTimeout(tour, 2600); }
+    else if (k === "choix" && ["orbite", "doux", "bracelet"].includes(E1) && !RM()) { const S = [...E.querySelectorAll(".po-tw span")], D = [...E.querySelectorAll(".po-dch, .po-brk")], tw = $(".po-tw", E), ce = $(".po-dc img, .po-bc", E); let i = 0, j = 0; const t = setInterval(() => { if (!S[0] || !S[0].isConnected) return clearInterval(t); const a = S[i]; a.classList.remove("on"); a.classList.add("sort"); i = (i + 1) % S.length; S[i].classList.remove("sort"); S[i].classList.add("on"); setTimeout(() => a.classList.remove("sort"), 500);
       /* la table : à chaque mot, un charm répond, la cerise tinte, un éclat traverse le mot */
       if (E1 === "bracelet" || E1 === "doux") return;   /* 29/11 (Marie : « que ça bouge, mais tranquille ; je préfère en rond ») : le rond tourne doucement, le mot change en fondu, rien d’autre */   /* 29/11 (Marie : « trop de trucs qui bougent, arrête le fast and furious du bracelet ») : B = seul le mot change, en fondu */
       if (D.length) { const d = D[j++ % D.length]; d.classList.add("brille"); setTimeout(() => d.classList.remove("brille"), 900); }
@@ -952,7 +957,10 @@
 @media (prefers-reduced-motion:reduce){#E .po-tw.eclat::after{animation:none;opacity:0}}
 #E.ouv-doux .po-tw span,#E.ouv-doux .po-tw span.sort{transform:none;transition:opacity .7s ease}
 #E .po-dlogo{font:500 9cqw/1 Jost,sans-serif;letter-spacing:.24em;padding-left:.24em;color:#1E1C1B}
-#E .po-dt.po-dt2{margin-top:4cqw;font-size:6cqw}#E .po-e1 .po-pour{margin:0!important;font:400 15px/1.4 Jost,sans-serif!important;color:#5F5751!important;letter-spacing:.01em;text-align:center}@media (max-width:370px){#E .po-e1 .po-pour{font-size:13.5px!important}}#E .po-dt2 .po-tw{width:72cqw}
+#E .po-dt.po-dt2{margin-top:4cqw;font-size:6cqw}
+#E.mc-glisse .po-dc .po-tw span{opacity:0;transform:translateY(80%);transition:opacity .9s ease,transform .9s cubic-bezier(.22,1,.36,1)}#E.mc-glisse .po-dc .po-tw span.on{opacity:1;transform:none}#E.mc-glisse .po-dc .po-tw span.sort{opacity:0;transform:translateY(-80%)}
+#E.mc-ecrit .po-dc .po-tw span{display:none}#E.mc-ecrit .po-dc .po-tw span:first-child{display:block;opacity:1;transform:none;transition:none}#E.mc-ecrit .po-dc .po-tw span:first-child::after{content:"";display:inline-block;width:1.5px;height:.9em;margin-left:2px;vertical-align:-.08em;background:#B03562;animation:poCurseur 1s steps(1) infinite}
+@keyframes poCurseur{50%{opacity:0}}#E .po-e1 .po-pour{margin:0!important;font:400 15px/1.4 Jost,sans-serif!important;color:#5F5751!important;letter-spacing:.01em;text-align:center}@media (max-width:370px){#E .po-e1 .po-pour{font-size:13.5px!important}}#E .po-dt2 .po-tw{width:72cqw}
 /* 29/11 (Marie : « enlève les cerises, mets-la à la place de la perle ») : plus de grande cerise, elle est au milieu du bracelet / dans le cercle */
 /* 29/11 (Lylian) : boutons trop gros par rapport aux autres applis, « En continuant… » sur 2 lignes sans mot tout seul, LOGINAIL trop petit, le visuel trop haut */
 #E .po-lbr{display:none}#E.ouv-doux .po-lbr{display:inline}
@@ -962,7 +970,7 @@
 #E.ouv-doux .po-mot{font-size:21px;letter-spacing:.36em;padding-left:.36em}
 #E.ouv-doux .po-e1 .po-petit.po-rang{margin-top:10px!important}
 #E.ouv-doux .po-legal{margin-top:12px!important}
-#E.ouv-doux .po-photo.po-doux{align-items:flex-end;padding-bottom:20px}
+#E.ouv-doux .po-photo.po-doux{align-items:center;padding-bottom:0}   /* 29/11 (Marie : « le rond plus au milieu ») */
 #E.ouv-doux .po-photo.po-doux .po-bz{justify-content:center;height:100%;padding:12% 0 4px}
 #E .po-iso{height:72%;margin-top:34%}#E .po-act{left:26%!important;top:100%!important;--pz:40px}#E .po-iso.act-a .po-act.aa,#E .po-iso.act-b .po-act.ab{transform:translateX(-50%) translateZ(40px) rotateZ(36deg) rotateX(-56deg)}
 #E .po-b .po-photo.po-3d.grand{height:min(400px,44%)}#E .po-e1 .po-petit{font-size:13.5px!important}
