@@ -145,7 +145,7 @@
   const H = {
     choix: () => `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
       ${TABLE && E1 && E1 !== "photo" ? TETE1() : `<span class="po-k">L’appli des prothésistes</span>${TITRE()}`}
-      <div class="po-bas">${TABLE ? `<div class="po-mapple">${PRO ? "" : `<img class="po-mcerise" src="${IMG}c-cerisedisco-grand.webp" alt="">`}<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button></div><button class="po-btn po-mmail" data-po="cree">Continuer avec un e-mail</button>${PRO ? `<p class="po-gratuit">Appli gratuite · sans carte bancaire</p>` : ""}${legal}<p class="po-meme po-mdeja">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p>`
+      <div class="po-bas">${TABLE ? `<div class="po-mapple">${PRO || E1 === "photo" ? "" : `<img class="po-mcerise" src="${IMG}c-cerisedisco-grand.webp" alt="">`}<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button></div><button class="po-btn po-mmail" data-po="cree">Continuer avec un e-mail</button>${PRO || E1 === "photo" ? `<p class="po-gratuit">Appli gratuite · sans carte bancaire</p>` : ""}${legal}<p class="po-meme po-mdeja">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p>`
         : `<button class="po-btn nacre" data-po="cree">Créer mon compte</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>${legal}`}</div></div></div>`,
     compte: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-compte">${photo()}<div class="po-f">
       <div class="po-tete"><button class="po-retour" data-po="choix" aria-label="Retour">‹</button>${cree && !TABLE ? prog3(1) : ""}</div>
@@ -209,6 +209,7 @@
     E.classList.toggle("ouv-mur", PRO && TABLE && !["shop", "orbite", "doux", "bracelet", "inter"].includes(E1));
     E.classList.toggle("ouv-doux", (E1 === "doux" || E1 === "bracelet" || E1 === "inter") && TABLE);
     E.classList.toggle("ouv-pro", E1 === "inter" && PROV && TABLE);
+    E.classList.toggle("ouv-bas", E1 === "photo" && TABLE);   /* 29/11 soir (Marie) : la toute première version en haut + le bas d’aujourd’hui */
     if (k === "choix" && E1 === "inter") { const lg = $(".po-ilogo", E), z = $(".po-iw .po-tw span", E); let n = 0;
       const montre = () => { if (!lg.isConnected) return; z.textContent = FONC[n]; z.classList.remove("out"); void z.offsetWidth; z.classList.add("in"); setTimeout(() => lg.classList.add("on"), PROV ? 650 : 900); };
       if (RM()) { lg.classList.add("on"); } else { setTimeout(montre, PROV ? 900 : 500); const tour = () => { if (!lg.isConnected) return; lg.classList.remove("on"); z.classList.remove("in"); z.classList.add("out"); setTimeout(() => { n = (n + 1) % FONC.length; montre(); setTimeout(tour, PROV ? 2900 : 2600); }, PROV ? 380 : 600); }; setTimeout(tour, PROV ? 3800 : 3100); } }
@@ -1016,7 +1017,14 @@
 #E .po-ipour{margin:1.4cqh 0 0;font:400 14.5px/1.4 Jost,sans-serif;color:#7A6F69;text-align:center;padding:0 20px}
 #E.ouv-pro .po-gratuit{color:#8A817B!important;font-weight:400!important;font-size:12.5px!important}
 #E.ouv-pro .po-choix .po-bas{padding-top:8px}
-@media (prefers-reduced-motion:reduce){#E.ouv-pro .po-ilogo,#E.ouv-pro .po-imot,#E.ouv-pro .po-iw,#E.ouv-pro .po-ipour{animation:none}}#E .po-e1 .po-pour{margin:0!important;font:400 15px/1.4 Jost,sans-serif!important;color:#5F5751!important;letter-spacing:.01em;text-align:center}@media (max-width:370px){#E .po-e1 .po-pour{font-size:13.5px!important}}#E .po-dt2 .po-tw{width:72cqw}
+@media (prefers-reduced-motion:reduce){#E.ouv-pro .po-ilogo,#E.ouv-pro .po-imot,#E.ouv-pro .po-iw,#E.ouv-pro .po-ipour{animation:none}}
+/* ?e1=photo : le bas d'aujourd'hui sous la toute première version */
+#E.ouv-bas .po-lbr{display:inline}
+#E.ouv-bas .po-choix .po-mapple .po-btn,#E.ouv-bas .po-choix .po-mmail{height:46px;font-size:15px}
+#E.ouv-bas .po-choix .po-bas .po-btn+.po-btn,#E.ouv-bas .po-choix .po-mmail{margin-top:10px}
+#E.ouv-bas .po-choix .po-mapple,#E.ouv-bas .po-choix .po-mmail{max-width:330px}
+#E.ouv-bas .po-legal{margin-top:12px!important}
+#E.ouv-bas .po-gratuit{color:#8A817B!important;font-weight:400!important;font-size:12.5px!important}#E .po-e1 .po-pour{margin:0!important;font:400 15px/1.4 Jost,sans-serif!important;color:#5F5751!important;letter-spacing:.01em;text-align:center}@media (max-width:370px){#E .po-e1 .po-pour{font-size:13.5px!important}}#E .po-dt2 .po-tw{width:72cqw}
 /* 29/11 (Marie : « enlève les cerises, mets-la à la place de la perle ») : plus de grande cerise, elle est au milieu du bracelet / dans le cercle */
 /* 29/11 (Lylian) : boutons trop gros par rapport aux autres applis, « En continuant… » sur 2 lignes sans mot tout seul, LOGINAIL trop petit, le visuel trop haut */
 #E .po-lbr{display:none}#E.ouv-doux .po-lbr{display:inline}
