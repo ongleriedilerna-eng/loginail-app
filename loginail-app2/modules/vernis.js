@@ -435,6 +435,10 @@
 #E .fc #c-no{height:50px;min-height:50px;max-height:150px;overflow-y:auto}
 #E .fc [data-a="cli-ok"]{position:sticky;bottom:-56px;z-index:3;margin-top:24px;box-shadow:0 0 0 10px var(--v-c),0 -10px 12px 4px var(--v-c)}
 #E .chip.on,#E .su-puces button.on,#E .fi-puces button.on{background:var(--v-fonce)!important;color:#fff!important}
+/* 29/11 (Marie) : « Fermer mon salon » écrit comme le mois de l'Agenda (D148) ; « Vacances » choisi et « Fermer ce jour » dans la couleur de l'appli, plus en noir */
+#E .feuille h3.cg-t{font:500 19px/1.25 Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--v-acc,#B5475E);margin:4px 34px 6px;text-wrap:balance}
+#E .su-puces.cg-p button.on{background:var(--v-acc,#B5475E)!important}
+#E .btn.cg-b{background:var(--v-acc,#B5475E)}
 /* les pastilles « en ligne » : texte un peu plus foncé pour bien se lire */
 #E .en-ligne,#E .v-pastille{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--v-rose)!important;color:color-mix(in srgb,var(--v-acc) 74%,#000)!important;font-size:11px;font-style:normal;font-weight:400;vertical-align:1px}
 #E .noire{border-radius:24px}
@@ -510,7 +514,7 @@
 #E .semaine button b{font:500 22px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;color:var(--v-encre)}
 #E .semaine button i{width:4px;height:4px;margin-top:3px;background:transparent}
 #E .semaine button.plein i{background:var(--v-acc);opacity:.6}
-#E .semaine button.on{background:var(--v-fonce)}
+#E .semaine button.on{background:var(--v-acc,#B5475E)}   /* 29/11 (Marie) : le jour choisi dans la couleur de l'appli, plus en noir */
 #E .semaine button.on small{color:rgba(255,255,255,.7)}#E .semaine button.on b{color:#fff}#E .semaine button.on i{background:#fff;opacity:1}
 #E .semaine button.fj{opacity:1}#E .semaine button.fj b{color:#C9BFB6;text-decoration:none}
 #E .vue.on[data-p="ag"]{display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
@@ -581,7 +585,7 @@
 @media (min-width:1000px) and (orientation:landscape){html.plein #E .vue[data-p="ag"]>.pap{margin-left:-34px;margin-right:-34px;box-shadow:0 -1px 0 #E9E5E2,16px 0 0 #fff}}
 #E .v-now{position:absolute;left:46px;right:0;height:0;border-top:1.5px solid var(--v-acc);z-index:1;pointer-events:none}
 #E .v-now:before{content:"";position:absolute;left:-4px;top:-4.5px;width:7px;height:7px;border-radius:50%;background:var(--v-acc)}
-#E .v-fab{position:absolute;z-index:69;right:max(20px,calc((100% - 560px)/2 + 20px));bottom:calc(max(24px,env(safe-area-inset-bottom)) + 78px);width:42px;height:42px;border-radius:50%;border:0;background:var(--v-fonce);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 14px 30px -12px rgba(42,27,30,.6);transition:transform .12s;animation:vFab .3s cubic-bezier(.3,1.4,.5,1)}
+#E .v-fab{position:absolute;z-index:69;right:max(20px,calc((100% - 560px)/2 + 20px));bottom:calc(max(24px,env(safe-area-inset-bottom)) + 78px);width:42px;height:42px;border-radius:50%;border:0;background:var(--v-acc,#B5475E);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 14px 30px -12px color-mix(in srgb,var(--v-acc,#B5475E) 75%,#000);transition:transform .12s;animation:vFab .3s cubic-bezier(.3,1.4,.5,1)}
 #E .v-fab[hidden]{display:none}
 /* 22/11 (Marie) : le « + » à la taille des ronds du haut ; le doigt garde une zone plus large */
 #E .v-fab:before{content:"";position:absolute;inset:-5px;border-radius:50%}
