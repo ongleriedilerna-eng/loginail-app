@@ -209,6 +209,23 @@
 
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest(".fc [data-rdv], .fc [data-a='decaler']"); if (!a || !RDV) return; const id = a.dataset.rdv || a.dataset.id; if (S.rdv.some(x => x.id === id)) return;
     const r = RDV.find(x => x.id === id), c = S.clientes.find(x => x.id === ID); if (r) S.rdv.push(Object.assign({}, r, { clientes: c ? { id: c.id, prenom: c.prenom, nom: c.nom, telephone: c.telephone } : null })); }, true);
+  /* 29/11 (Marie : « quand on clique sur Voir, un gros carré s'affiche avec une croix, on enlève la croix et il n'y a plus rien ») :
+     un rendez-vous ouvert DEPUIS la fiche (Voir, Déplacer, une ligne de l'historique) se referme sur la fiche de la cliente, à la même place,
+     que ce soit par la croix, en touchant à côté ou en tirant vers le bas. Le rendez-vous arrive de la droite, la fiche revient de la gauche. */
+  let RETOUR = null, doigt = false, feAvant = false;
+  const calmeF = matchMedia("(prefers-reduced-motion:reduce)");
+  const glisse = d => { const f = $(".feuille .fc", E); if (f && f.animate && !calmeF.matches) f.animate([{ transform: `translateX(${d * 28}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" }); };
+  function retour() { const R = RETOUR; RETOUR = null; if (!S.clientes.some(x => x.id === R.id)) return ferme();
+    ID = R.id; ONG = R.ong; SAISIE = null; OUV = null; montre(); const z = $(".feuille", E); if (z) z.scrollTop = R.y; glisse(-1); chargeRdv(); }
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest(".fc [data-rdv], .fc [data-a='decaler']"); if (!a || !$(".fc .fi-sw", E)) return;
+    const z = $(".feuille", E); RETOUR = { id: ID, ong: ONG, y: z ? z.scrollTop : 0 }; setTimeout(() => { if (RETOUR && E.classList.contains("fe") && !$(".fc .fi-sw", E)) glisse(1); }); }, true);
+  document.addEventListener("click", e => { if (!RETOUR || !E.classList.contains("fe") || $(".fc .fi-sw", E) || $("#c-p", E)) return;
+    const x = e.target.closest && e.target.closest('[data-a="fermer"], .voile'); if (!x) return; e.stopPropagation(); e.preventDefault(); const a = document.activeElement; if (a && a.blur) a.blur(); retour(); }, true);
+  /* la feuille se ferme PENDANT que le doigt glisse (app2.js, touchmove) : « doigt » ne vaut vrai que le temps de ce mouvement */
+  addEventListener("touchmove", () => { doigt = true; setTimeout(() => { doigt = false; }); }, { capture: true, passive: true });
+  /* tirer la feuille vers le bas (ou toute autre fermeture) : si c'est le doigt, on revient à la fiche ; sinon (Déplacer qui part dans l'agenda…) on oublie */
+  new MutationObserver(() => { const fe = E.classList.contains("fe"); if (fe === feAvant) return; feAvant = fe; if (fe || !RETOUR) return; if (doigt) retour(); else RETOUR = null; })
+    .observe(E, { attributes: true, attributeFilter: ["class"] });
   /* 23/11 (Marie : « on cale ses rdv direct ») : depuis la fiche, « Prendre un rendez-vous » ouvre Mes dispos ;
      « Noter le RDV » ouvre le formulaire avec son nom déjà écrit (seulement si on vient bien de Mes dispos ouvert depuis sa fiche) */
   let POUR = null; const nouveau0 = feuilleNouveau;
@@ -216,7 +233,7 @@
     const i = p && $("#n-cli", E); if (i) { i.value = nomCli(p); i.dispatchEvent(new Event("change", { bubbles: true })); } };
   window.__ficheId = () => ID;   /* 24/11 : la fiche ouverte (modules/temps-plus.js) */
   const formulaire = feuilleCliente;   /* le formulaire d'origine (nom, téléphone, anniversaire) */
-  feuilleCliente = function (id) { if (!id) return formulaire(id); ID = id; ONG = "fiche"; RDV = null; TOUT = false; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
+  feuilleCliente = function (id) { if (!id) return formulaire(id); RETOUR = null; ID = id; ONG = "fiche"; RDV = null; TOUT = false; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
 
   document.addEventListener("click", async e => { const a = e.target.closest && e.target.closest("[data-fi]"); if (!a) return; e.stopPropagation(); const k = a.dataset.fi, c = S.clientes.find(x => x.id === ID);
     if (k === "ong") { if (RANGE) finRange(); ONG = a.dataset.o; SAISIE = null; OUV = null; montre(); }
