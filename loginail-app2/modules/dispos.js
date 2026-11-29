@@ -298,7 +298,7 @@
     await Promise.all([chargeFonds(), chargePolices()]);
     { const nom = Object.assign({}, S.site && S.site.donnees, brouillon()).fond; if (nom && !(window.F100 && F100.idx[nom] != null)) await fondsDuSite(); }
     const s = site(), c = document.createElement("canvas"); c.width = W; c.height = H; const cx = c.getContext("2d");
-    await Promise.all([`60px ${s.pol[0]}`, `500 40px 'Cormorant Garamond'`, `600 40px 'Cormorant Garamond'`, `400 40px Italiana`, `400 12px Jost`, `500 12px Jost`, POLICE_H().replace("{f}", 40)].map(f => document.fonts.load(f, s.nom + "Mes dispos 0123456789hH♡").catch(() => {})));
+    await Promise.all([`60px ${s.pol[0]}`, `500 40px 'Cormorant Garamond'`, `600 40px 'Cormorant Garamond'`, `400 40px Italiana`, `300 12px Jost`, `400 12px Jost`, `500 12px Jost`, POLICE_H().replace("{f}", 40)].map(f => document.fonts.load(f, s.nom + "Mes dispos 0123456789hH♡").catch(() => {})));
     await fond(cx, s);
     /* les couleurs de la carte : claire sur un fond clair, sombre sur un fond foncé */
     const t = s.sombre ? "#F3F0EC" : melange(s.acc, "#1E1C1B", .45), a = s.sombre ? melange(s.acc, "#FFFFFF", .7) : s.acc,
@@ -359,7 +359,9 @@
     /* 21/11 nuit (Marie) : « Mes dispos de la semaine », « la semaine » en italique dans la couleur du site (comme « décembre » sur le mois) */
     /* 27/11 (Marie : « j'avais écrit Pose américaine en grand, il y a écrit pose américaine avec un p petit ») : la prestation s'écrit
        EXACTEMENT comme elle l'a tapée, sur sa propre ligne sous « Mes dispos » (en italique, couleur du site) */
-    if (sem.p) { y += 8 * K * k; cx.font = `500 ${30 * K * k}px 'Cormorant Garamond', Georgia, serif`; cx.fillStyle = t; cx.fillText("Mes dispos", W / 2, y + 28 * K * k); y += 36 * K * k;
+    /* 29/11 (Marie : « Mes dispos, cette écriture me gêne » → « C », maquettes/ecriture-mesdispos-2911) : petites majuscules fines (Jost 300), espacées, discrètes */
+    if (sem.p) { y += 8 * K * k; { const lsM = "letterSpacing" in cx, zM = 12.5 * K * k; cx.font = `300 ${zM}px Jost, sans-serif`; if (lsM) cx.letterSpacing = `${.32 * zM}px`;
+        cx.fillStyle = t; cx.globalAlpha = .8; cx.fillText("MES DISPOS", W / 2 + (lsM ? .16 * zM : 0), y + 26 * K * k); cx.globalAlpha = 1; if (lsM) cx.letterSpacing = "0px"; } y += 36 * K * k;
       /* 29/11 (Marie : « C », maquettes/ecriture-presta-2911) : la prestation en MAJUSCULES ESPACÉES (Jost), comme la ligne des dates en plus grand ;
          elle rétrécit si le nom est long. L'espace ajouté après la dernière lettre est compensé pour rester bien au centre. */
       const nomP = sem.p.nom.toUpperCase(), ls = "letterSpacing" in cx;
