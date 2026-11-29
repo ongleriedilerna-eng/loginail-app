@@ -57,7 +57,7 @@
   const E1 = (location.search.match(/[?&]e1=(a|b|c|d|photo|mur|notif|site|tel3d|iso|film|m|shop|orbite|doux|bracelet)(?=&|$)/) || [])[1] || (TABLE ? "doux" : "");   /* 29/11 soir : Marie préfère « en rond » = écran 1 par défaut */   /* 29/11 : Marie choisit « A · Par une prothésiste » = l'écran 1 par défaut (?e1=m = l'ancien mot qui change) */
   /* 29/11 (Marie : « pourquoi un mur de photos d'ongles ? c'est une appli pour les pros, pas une onglerie ») : ?e1=notif = les notifications qui arrivent (réservation, rappel…), ?e1=site = son site fait tout seul ; en bas « L'appli des prothésistes ongulaires. » */
   /* 29/11 (Marie : « j’aime pas la manière dont ça change ») : ?mc=glisse (le mot monte doucement, par défaut) ou ?mc=ecrit (il s’écrit lettre par lettre) */
-  const MC = (location.search.match(/[?&]mc=(glisse|ecrit|lettres|plume)/) || [])[1] || "glisse";   /* + lettres (les lettres arrivent une à une, en douceur) et plume (le mot se dévoile de gauche à droite, comme écrit à la main) */
+  const MC = (location.search.match(/[?&]mc=(glisse|ecrit|lettres|plume)/) || [])[1] || "plume";   /* 29/11 soir : Marie choisit D (écrit comme à la main) = par défaut */   /* + lettres (les lettres arrivent une à une, en douceur) et plume (le mot se dévoile de gauche à droite, comme écrit à la main) */
   const PRO = ["mur", "notif", "site", "tel3d", "iso", "film", "shop", "orbite", "doux", "bracelet"].includes(E1);
   const DOUXC = ["o-coeurchrome", "o-noeud", "cerisedisco-grand", "o-etoileargent", "o-coeurperles", "o-strass", "o-noeudperle"];   /* 29/11 (Inès, la table) : de vrais charms d'ongles, pas des coquillages */
   /* 29/11 (Marie : « LOGINAIL en noir et en dessous SITE, AGENDA, CAISSE… qui changent ») */
