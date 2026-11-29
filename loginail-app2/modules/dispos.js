@@ -623,6 +623,8 @@
 @keyframes dspSouffle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(3deg) translateY(-2px)}}
 #E .feuille.dsp-f{max-height:calc(100% - 40px)}
 #E .dsp{position:relative}
+/* 29/11 (Marie : « encore le même souci ») : le haut « MES DISPOS / prestation » passait par-dessus la croix × : la toucher ne fermait pas (comme mes-dispos.js) */
+#E .feuille.dsp-f .fe-x{z-index:8}
 #E .dsp-tete{display:flex;flex-direction:column;align-items:center;text-align:center;padding:2px 34px 0}
 #E .dsp h3{margin:0;font:500 11.5px/1.2 Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);text-align:center}   /* 28/11 nuit : comme le rond « Mes dispos » de l'Agenda */
 #E .dsp-presta{max-width:100%;margin-top:8px;padding:4px;border:0;background:none;cursor:pointer;font:500 19px/1.25 Jost,sans-serif;color:var(--v-acc,#B5475E);letter-spacing:.16em;text-transform:uppercase;text-wrap:balance;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .12s}
