@@ -65,7 +65,7 @@
   /* 29/11 soir (Marie : « remplace le titre par uniquement les trucs, en file indienne : caisse, agenda… ») : ?e1=photo = les fonctions défilent à la file */
   /* 29/11 soir (Marie : « j’aime pas le logo en haut à gauche, il faut réfléchir où on le met ») : ?logo=carte (centré en haut de la carte, par défaut) / ?logo=photo (en blanc, centré en bas de la photo) */
   /* 29/11 soir (Marie : « pas le logo + le nom ; il y a un vide de fou ; une idée de fou ») : la photo prend toute la place libre (plus de vide) ; ?carte=geant (LOGINAIL en très grand + la file, par défaut) / ?carte=files (LOGINAIL + 2 files qui se croisent) */
-  const CT = (location.search.match(/[?&]carte=(geant|files)/) || [])[1] || "geant";
+  const CT = (location.search.match(/[?&]carte=(geant|files|seul|surphoto|couv|lettres|nacre)/) || [])[1] || "seul";   /* 29/11 soir (Marie : « j’aime la A (géant) mais pas réservation en ligne, SMS… ; enlève les 3 charms ; 5 idées ») : 1 seul · 2 surphoto · 3 couv · 4 lettres · 5 nacre */
   const LG = (location.search.match(/[?&]logo=(carte|photo)/) || [])[1] || "carte";
   const FILE = (inv) => { const L = inv ? [...FONC.slice(6), ...FONC.slice(0, 6)] : FONC; const t = L.map(m => `<span>${m}</span><i>·</i>`).join(""); return `<div class="po-file${inv ? " inv" : ""}" aria-label="${FONC.join(", ")}"><div>${t}${t}</div></div>`; };
   const PROV = !/[?&]sanspro(&|$)/.test(location.search);   /* 29/11 soir : Marie choisit la version pro = par défaut (?sanspro = l’ancienne) */
@@ -122,8 +122,8 @@
     : E1 === "a" ? `<div class="po-e1"><div class="po-marq"><i></i>LOGINAIL</div>${PHRASE}<div class="po-puces"><span>Ton site</span><span>Agenda</span><span>Clientes</span><span>Rappels SMS</span></div></div>`
     : E1 === "b" ? `<div class="po-e1">${PHRASE}<p class="po-ligne">Ton site <i>·</i> Ton agenda <i>·</i> Tes rappels SMS</p></div>`
     : `<div class="po-e1"><div class="po-marq"><i></i>LOGINAIL</div>${PHRASE}<div class="po-icos"><span>${ICO.site}Ton site</span><span>${ICO.agenda}Ton agenda</span><span>${ICO.sms}Rappels SMS</span></div></div>`;
-  const photo = grand => PRO ? (grand ? (E1 === "inter" ? INTER() : E1 === "bracelet" ? BRACELET() : E1 === "doux" ? DOUX() : E1 === "orbite" ? ORBITE() : E1 === "shop" ? SHOP() : E1 === "film" ? FILM() : E1 === "tel3d" ? TEL3D() : E1 === "iso" ? ISO() : E1 === "notif" ? NOTIFHERO() : E1 === "site" ? SITEHERO() : MUR()) : `<div class="po-photo po-motc"></div>`) : E1 === "m" ?(grand ? MOTHERO() : `<div class="po-photo po-motc"></div>`) : grand && E1 === "d" ? VITRINE() : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `${E1 === "b" || (E1 === "photo" && TABLE && LG === "photo") ? '<span class="po-marq blanc"><i></i>LOGINAIL</span>' : (E1 && E1 !== "photo") || (E1 === "photo" && TABLE) ? "" : '<span class="po-logo blanc"><i></i>LOGINAIL</span>'}
-    <img src="${IMG}c-coquillenacre.webp" style="right:22px;top:calc(max(56px,env(safe-area-inset-top) + 14px));width:54px" alt=""><img src="${IMG}c-cerisespixel.webp" style="left:30px;bottom:86px;width:46px;animation-delay:-1.8s" alt=""><img src="${IMG}c-bouledisco.webp" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt="">` : ""}</div>`;
+  const photo = grand => PRO ? (grand ? (E1 === "inter" ? INTER() : E1 === "bracelet" ? BRACELET() : E1 === "doux" ? DOUX() : E1 === "orbite" ? ORBITE() : E1 === "shop" ? SHOP() : E1 === "film" ? FILM() : E1 === "tel3d" ? TEL3D() : E1 === "iso" ? ISO() : E1 === "notif" ? NOTIFHERO() : E1 === "site" ? SITEHERO() : MUR()) : `<div class="po-photo po-motc"></div>`) : E1 === "m" ?(grand ? MOTHERO() : `<div class="po-photo po-motc"></div>`) : grand && E1 === "d" ? VITRINE() : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `${E1 === "b" || (E1 === "photo" && TABLE && LG === "photo") ? '<span class="po-marq blanc"><i></i>LOGINAIL</span>' : (E1 && E1 !== "photo") || (E1 === "photo" && TABLE) ? "" : '<span class="po-logo blanc"><i></i>LOGINAIL</span>'}${E1 === "photo" && TABLE && (CT === "surphoto" || CT === "couv") ? `<div class="po-pnom ${CT}">LOGINAIL${CT === "couv" ? `<small>L’appli pour toutes les prothésistes ongulaires</small>` : ""}</div>` : ""}${E1 === "photo" && TABLE ? "" : `
+    <img src="${IMG}c-coquillenacre.webp" style="right:22px;top:calc(max(56px,env(safe-area-inset-top) + 14px));width:54px" alt=""><img src="${IMG}c-cerisespixel.webp" style="left:30px;bottom:86px;width:46px;animation-delay:-1.8s" alt=""><img src="${IMG}c-bouledisco.webp" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt="">`}` : ""}</div>`;
   /* la scène « ça vibre et BAM » (Mon site sans site) */
   const scene = () => `<div class="po-scene"><div class="po-aa">
         <img class="po-flt" src="${IMG}c-coquillenacre.webp" style="left:-58px;top:12%;width:56px" alt="">
@@ -150,7 +150,7 @@
   /* ---------- les écrans ---------- */
   const H = {
     choix: () => `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
-      ${TABLE && E1 && E1 !== "photo" ? TETE1() : TABLE && E1 === "photo" ? `${CT === "geant" ? `<div class="po-cnom">LOGINAIL</div>${FILE()}` : CT === "files" ? `<div class="po-cnom2">LOGINAIL</div>${FILE()}${FILE(1)}` : LG === "carte" ? `<div class="po-clogo">${LOGOSW}<span>LOGINAIL</span></div>${FILE()}` : `<span class="po-k">L’appli des prothésistes</span>${FILE()}`}` : `<span class="po-k">L’appli des prothésistes</span>${TITRE()}`}
+      ${TABLE && E1 && E1 !== "photo" ? TETE1() : TABLE && E1 === "photo" ? `${["seul", "lettres", "nacre"].includes(CT) ? `<div class="po-cnom ${CT}">${CT === "lettres" ? [..."LOGINAIL"].map((c, k) => `<i style="animation-delay:${.15 + k * .09}s">${c}</i>`).join("") : "LOGINAIL"}</div><p class="po-ctag">L’appli pour toutes les prothésistes ongulaires</p>` : CT === "surphoto" ? `<p class="po-ctag seule">L’appli pour toutes les prothésistes ongulaires</p>` : CT === "couv" ? "" : CT === "geant" ? `<div class="po-cnom">LOGINAIL</div>${FILE()}` : CT === "files" ? `<div class="po-cnom2">LOGINAIL</div>${FILE()}${FILE(1)}` : LG === "carte" ? `<div class="po-clogo">${LOGOSW}<span>LOGINAIL</span></div>${FILE()}` : `<span class="po-k">L’appli des prothésistes</span>${FILE()}`}` : `<span class="po-k">L’appli des prothésistes</span>${TITRE()}`}
       <div class="po-bas">${TABLE ? `<div class="po-mapple">${PRO || E1 === "photo" ? "" : `<img class="po-mcerise" src="${IMG}c-cerisedisco-grand.webp" alt="">`}<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button></div><button class="po-btn po-mmail" data-po="cree">Continuer avec un e-mail</button>${PRO || E1 === "photo" ? `<p class="po-gratuit">Appli gratuite · sans carte bancaire</p>` : ""}${legal}<p class="po-meme po-mdeja">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p>`
         : `<button class="po-btn nacre" data-po="cree">Créer mon compte</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>${legal}`}</div></div></div>`,
     compte: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-compte">${photo()}<div class="po-f">
@@ -1045,6 +1045,18 @@
 #E .po-cnom2 + .po-file{margin-top:10px}
 #E .po-file.inv{margin-top:2px}#E .po-file.inv>div{animation-direction:reverse;animation-duration:56s}
 #E .po-file.inv span{font:400 26px/1.3 Jost,sans-serif;font-style:normal;color:transparent;-webkit-text-stroke:1px #B03562}
+/* 5 idées autour de LOGINAIL en géant */
+#E .po-ctag{margin:10px 0 0!important;font:400 14.5px/1.4 Jost,sans-serif!important;color:#7A6F69!important;text-align:center}
+#E .po-ctag.seule{margin:0!important}
+#E .po-cnom.lettres i{display:inline-block;font-style:normal;opacity:0;transform:translateY(14px);animation:poLettre .7s cubic-bezier(.22,1,.36,1) forwards}
+#E .po-cnom.nacre{background:linear-gradient(100deg,#1E1C1B 0%,#1E1C1B 40%,#E9C9D6 48%,#FFFFFF 50%,#E9C9D6 52%,#1E1C1B 60%,#1E1C1B 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;animation:poNacre 2.4s .6s ease-in-out both,poNacre 2.4s 6s ease-in-out infinite}
+@keyframes poNacre{from{background-position:100% 0}to{background-position:0 0}}
+#E .po-pnom{position:absolute;z-index:2;left:0;right:0;text-align:center;color:#fff;font:500 min(46px,11.6vw)/1 Jost,sans-serif;letter-spacing:.16em;padding-left:.16em;text-shadow:0 2px 18px rgba(0,0,0,.3)}
+#E .po-pnom.surphoto{bottom:46px}
+#E .po-pnom.couv{top:max(58px,calc(env(safe-area-inset-top) + 16px))}
+#E .po-pnom small{display:block;margin-top:10px;font:400 14px/1.4 Jost,sans-serif;letter-spacing:.02em;padding:0 20px}
+#E.ouv-bas .po-photo.grand::after{background:linear-gradient(180deg,rgba(30,20,25,.28),rgba(30,20,25,0) 30%,rgba(30,20,25,0) 60%,rgba(30,20,25,.25) 88%,rgba(251,246,243,.9))}
+@media (prefers-reduced-motion:reduce){#E .po-cnom.lettres i{animation:none;opacity:1;transform:none}#E .po-cnom.nacre{animation:none;color:#1E1C1B;background:none}}
 @media (max-height:700px){#E.ouv-bas .po-choix .po-f{padding-top:16px}#E .po-cnom{font-size:min(38px,10vw)}#E .po-file.inv span{font-size:22px}}
 @media (max-height:700px){#E .po-file span{font-size:26px}#E .po-file{margin-top:8px}}
 @media (prefers-reduced-motion:reduce){#E .po-file>div{animation:none}}#E .po-e1 .po-pour{margin:0!important;font:400 15px/1.4 Jost,sans-serif!important;color:#5F5751!important;letter-spacing:.01em;text-align:center}@media (max-width:370px){#E .po-e1 .po-pour{font-size:13.5px!important}}#E .po-dt2 .po-tw{width:72cqw}
