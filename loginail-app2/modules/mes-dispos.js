@@ -397,8 +397,8 @@
 #E .md.menu-on .md-presta b::after{transform:rotate(180deg)}
 #E .md-presta.seule b::after{display:none}
 #E .md-presta:disabled{cursor:default;opacity:1}
-#E .md-dur{margin-top:2px;font-size:13px;font-weight:500;color:var(--v-fonce)}
-#E .md-dur:empty{display:none}
+/* 29/11 (Marie : « pas besoin de toutes mes heures libres ou 1h30 dessous, ça prend de la place ») : plus de ligne sous la prestation, l'agenda est plus grand (la durée reste dans le menu des prestations) */
+#E .md-dur{display:none!important}
 #E .md-menu{position:absolute;left:12px;right:12px;top:110px;z-index:6;max-height:min(62%,400px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:8px;border-radius:26px;background:#FFFDFC;border:1px solid rgba(255,255,255,.95);box-shadow:0 30px 60px -24px rgba(80,30,40,.45),0 0 0 1px rgba(30,28,27,.05);transform-origin:50% 0;opacity:0;transform:translateY(-8px) scale(.96);visibility:hidden;pointer-events:none;transition:opacity .16s ease-in,transform .16s ease-in,visibility 0s .16s}
 #E .md-menu::-webkit-scrollbar{display:none}
 #E .md.menu-on .md-menu{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .22s cubic-bezier(.2,.9,.25,1),transform .22s cubic-bezier(.2,.9,.25,1)}
@@ -413,7 +413,7 @@
 #E .md-bl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 #E .md-bl small{font-size:10.5px;font-weight:400;opacity:.75;line-height:1}
 #E .md-boutons{display:flex;gap:8px;align-items:stretch}
-#E .md-story{flex:1;min-width:0;height:56px;white-space:nowrap;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--v-fonce);font-size:16px!important;font-weight:500!important;color:var(--v-fonce)!important;transition:transform .12s,opacity .15s}
+#E .md-story{flex:1;min-width:0;height:46px;white-space:nowrap;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--v-fonce);font-size:15px!important;font-weight:500!important;color:var(--v-fonce)!important;transition:transform .12s,opacity .15s}
 #E .md-story:disabled{opacity:.5}
 /* 29/11 (Marie : « ce n'est pas noir, c'est la couleur qu'elle a choisie pour l'appli ») : les deux boutons dans la couleur de SON appli (vernis.js, 7 teintes) */
 #E .md-boutons .md-envoi{background:var(--v-acc,#B5475E)!important}
@@ -465,7 +465,8 @@
 #E .md-lien{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--gris)!important;font-size:14px!important;text-decoration:underline;text-underline-offset:3px}
 #E .md-bas{padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid var(--v-trait)}
 #E .md-choisi{min-height:20px;margin:0 0 8px;text-align:center;font-size:14.5px;line-height:1.3;color:var(--gris)}
-#E .md-envoi{display:block;width:100%;flex:1;min-width:0;height:56px;white-space:nowrap;border-radius:999px;background:var(--v-fonce)!important;color:#fff!important;font-size:16px!important}
+#E .md-envoi{display:block;width:100%;flex:1;min-width:0;height:46px;white-space:nowrap;border-radius:999px;background:var(--v-fonce)!important;color:#fff!important;font-size:15px!important}
+/* 29/11 (Marie : « fais-les un peu plus petits, le planning est plus grand et moins tassé ») : Copier / Enregistrer l'image 56 → 46 px */
 #E .md-envoi svg{width:18px;height:18px;vertical-align:-3px;margin-right:8px}
 #E .md-envoi:disabled{opacity:.35;cursor:default}
 /* 29/11 : « Noter le RDV » sur la ligne de l'heure choisie (avant : une ligne de plus, la grille rapetissait sous le doigt) */
@@ -476,8 +477,8 @@
 #E .feuille.md-f .fe-x{z-index:8}
 #E .md :is(.md-filtres button,.md-envoi,.md-fl):active{transform:scale(.96)}
 #E .md :is(.md-filtres button,.md-envoi,.md-fl,.md-menu button){transition:color .15s,background .15s,transform .12s}
-@media (max-height:700px){html.plein #E .feuille.md-f{height:calc(100% - 20px);max-height:calc(100% - env(safe-area-inset-top,0px) - 12px)}html.plein #E .md-presta{font-size:17.5px!important;margin-top:4px}html.plein #E :is(.md-envoi,.md-story){height:52px}}
-@media (max-height:640px){html.plein #E :is(.md-envoi,.md-story){height:50px}#E .md-choisi{min-height:0;margin-bottom:6px;font-size:13px}#E .md-bas{padding-top:8px}#E .md-filtres button{height:38px}}
+@media (max-height:700px){html.plein #E .feuille.md-f{height:calc(100% - 20px);max-height:calc(100% - env(safe-area-inset-top,0px) - 12px)}html.plein #E .md-presta{font-size:17.5px!important;margin-top:4px}html.plein #E :is(.md-envoi,.md-story){height:44px}}
+@media (max-height:640px){html.plein #E :is(.md-envoi,.md-story){height:42px}#E .md-choisi{min-height:0;margin-bottom:6px;font-size:13px}#E .md-bas{padding-top:8px}#E .md-filtres button{height:38px}}
 @media (max-width:360px){#E :is(.md-envoi,.md-story){font-size:13.5px!important;padding:0 4px!important;letter-spacing:-.1px}#E .md-boutons{gap:6px}#E .md-bas{padding-left:10px;padding-right:10px}#E .md-filtres{gap:14px}#E .md-filtres button{font-size:14.5px}}
 @media (prefers-reduced-motion:reduce){#E .md button,#E .md-menu,#E .md>*{transition:none!important}}`;
   document.head.appendChild(st);
