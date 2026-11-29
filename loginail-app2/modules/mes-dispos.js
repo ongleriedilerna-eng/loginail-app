@@ -55,7 +55,8 @@
     const now = new Date(), auj = new Date(now), hor = horaires();
     auj.setHours(0, 0, 0, 0);
     D.auj = auj; D.L = [];
-    for (let i = 0; i < HORIZON; i++) { const d = plusJours(auj, i); D.L.push({ d, i, t: LIBRES(d, dur(), D.occ, hor, now) }); }
+    const occ = D.dep ? D.occ.filter(o => !(o[2] && o[2].id === D.dep.id)) : D.occ;   /* 29/11 : en « Déplacer », sa propre place compte comme libre */
+    for (let i = 0; i < HORIZON; i++) { const d = plusJours(auj, i); D.L.push({ d, i, t: LIBRES(d, dur(), occ, hor, now) }); }
   }
   const cle = (d, t) => +d + ":" + t;
   /* par tranches : au-delà de 1 000 lignes, le serveur ne rend pas tout et une heure prise semblerait libre */
@@ -147,7 +148,8 @@
       const de = Math.max(A, (a - a0) / 6e4), fi = Math.min(B, (b - a0) / 6e4);
       if (fi <= de) return "";
       const h = (fi - de) / 60 * H - 2, nom = quiC(r), bloc = !r.cliente_id, court = !bloc && r.clientes && r.clientes.prenom ? r.clientes.prenom : nom;   /* la colonne est étroite : le prénom seul */
-      return `<div class="md-pr${bloc ? " bloc" : ""}${h < 30 ? " bas" : ""}" aria-label="${esc(`Pris : ${nom}, ${hh(Math.round((a - a0) / 6e4))} – ${hh(Math.round((b - a0) / 6e4))}`)}" style="top:${(de / 60 - H0) * H}px;height:${Math.max(h, 15)}px"><b>${esc(court)}</b>${h >= 30 ? `<small>${hh(Math.round((a - a0) / 6e4))}</small>` : ""}</div>`;
+      const ici = D.dep && r.id === D.dep.id;   /* 29/11 : le rendez-vous qu'on déplace, en pointillés (« avant ») */
+      return `<div class="md-pr${bloc && !ici ? " bloc" : ""}${ici ? " ici" : ""}${h < 30 ? " bas" : ""}" aria-label="${esc(`${ici ? "Sa place actuelle" : "Pris"} : ${nom}, ${hh(Math.round((a - a0) / 6e4))} – ${hh(Math.round((b - a0) / 6e4))}`)}" style="top:${(de / 60 - H0) * H}px;height:${Math.max(h, 15)}px"><b>${esc(court)}</b>${h >= 30 ? `<small>${ici ? "avant" : hh(Math.round((a - a0) / 6e4))}</small>` : ""}</div>`;
     }).join("");
   }
   function grille() {
@@ -188,13 +190,17 @@
     e.innerHTML = IC.env + (n ? `Envoyer ${n > 1 ? n + " heures" : "cette heure"}` : "Envoyer toute la semaine");
     e.disabled = !n && !T;
     z("[data-md=noter]").hidden = n !== 1;
+    if (D.dep) { const x = choisies()[0], b = z(".md-dep");
+      z(".md-choisi").textContent = !ok ? "" : x ? "" : T ? "Touche la nouvelle heure" : "Plus rien de libre cette semaine : regarde la suivante ›";
+      b.disabled = !x || D.depEnCours; b.textContent = x ? `Déplacer au ${JC[(x.d.getDay() + 6) % 7]} ${x.d.getDate()} ${ab(x.d)} à ${hh(x.t)}` : "Déplacer ici"; }
   }
   /* 23/11 : aussi depuis la fiche d'une cliente (fiche.js, bouton « Prendre un rendez-vous ») : UNE heure (toucher une autre la remplace), « Noter le RDV » */
   window.mesDispos = un => { ouvrir(); if (un && D) D.un = true; };
-  function ouvrir(cible) {
-    const P = prestations();
+  function ouvrir(cible, dep) {
+    const P = dep ? [{ i: -1, nom: dep.titre, duree: dep.dur }] : prestations();
     let garde0 = null; try { garde0 = localStorage.getItem(CLE); } catch (e) {}
     D = { P, p: P.length ? Math.max(0, P.findIndex(p => p.nom === garde0)) : -1, f: 0, wk: 0, sel: new Map(), L: [], occ: [], auj: new Date(new Date().setHours(0, 0, 0, 0)), etat: "charge", pret: false, lecture: 0 };
+    if (dep) { D.dep = dep; D.un = true; }
     /* 27/11 : la semaine regardée dans l'Agenda (pas avant cette semaine, pas après les 84 jours) ; sinon, cette semaine */
     if (cible) { D.wk = Math.max(0, Math.min(derniere(), Math.round((+lundiDe(new Date(cible)) - +lundi0()) / (7 * 864e5)))); D.cible = true; }
     ouvre(`<div class="md"><div class="md-tete"><h3>Mes dispos</h3><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><span class="md-dur"></span></div>
@@ -202,6 +208,11 @@
       <div class="md-filtres"></div>
       <div class="md-liste"></div>
       <div class="md-bas"><p class="md-choisi" aria-live="polite"></p><button class="md-envoi" data-md="envoie"></button><button class="md-story" data-md="story">${IC.story}Partager en story</button><button class="md-noter" data-md="noter" hidden>Elle a dit oui ? Noter le RDV</button></div></div>`);
+    if (dep) {   /* 29/11 : « Déplacer » — un seul bouton en bas, et « Une autre heure » pour l'ancienne fenêtre (jour + heure à la main) */
+      const m = E.querySelector(".fc .md"); m.classList.add("dep"); m.querySelector("h3").textContent = "Déplacer";
+      m.querySelector("h3").insertAdjacentHTML("afterend", `<div class="md-pour"><b>${esc(dep.nom)}</b></div>`);
+      m.querySelector(".md-bas").insertAdjacentHTML("beforeend", `<button class="md-envoi md-dep" data-md="deplace" disabled>Déplacer ici</button><button class="md-autre" data-a="decaler" data-id="${esc(dep.id)}" data-dep-main>Une autre heure</button>`);
+    }
     charge();
   }
 
@@ -255,6 +266,39 @@
     if (p) setTimeout(() => { const b = E.querySelector(`.fc .chips [data-np="${p.i}"], .fc .pr-z [data-np="${p.i}"]`); if (b && !b.classList.contains("on")) b.click(); }, 0);
   }
 
+  /* ---------- 29/11 (Marie : « quand on clique sur Déplacer, il faut que l'agenda s'ouvre, comme quand on appuie sur Mes dispos ») ----------
+     « Déplacer » (fenêtre du rendez-vous, fiche cliente, créneau bloqué) ouvre Mes dispos sur la semaine du rendez-vous :
+     les heures libres pour SA durée (sa place actuelle compte comme libre, dessinée en pointillés), les autres rendez-vous dessinés.
+     Une heure touchée → « Déplacer au jeu. 4 déc. à 10h » ; même vérification « déjà pris » que l'ancienne fenêtre.
+     « Une autre heure » rouvre l'ancienne fenêtre (jour + heure à la main, même hors de ses horaires). */
+  async function deplace() {
+    const x = choisies()[0], d = D; if (!x || !d.dep || d.depEnCours) return;
+    const r = (S.rdv || []).find(y => y.id === d.dep.id); if (!r) return dit("Je ne retrouve plus ce rendez-vous");
+    const deb = new Date(x.d); deb.setHours(0, x.t, 0, 0);
+    const fin = new Date(+deb + d.dep.dur * 6e4), j0 = new Date(deb); j0.setHours(0, 0, 0, 0);
+    d.depEnCours = true; dessine();
+    const lache = m => { d.depEnCours = false; if (D === d && ouverte()) dessine(); if (m) dit(m); };
+    const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut").lt("debut", plusJours(j0, 1).toISOString()).gt("fin", j0.toISOString());
+    if (e1 || !autres) return lache("Pas de réseau : réessaie dans un instant");
+    if (autres.some(y => y.id !== r.id && y.statut !== "annule" && new Date(y.debut) < fin && new Date(y.fin) > deb)) { charge(); return lache("Cette heure vient d’être prise : choisis-en une autre"); }
+    const { error } = await sb.from("rendez_vous").update({ debut: deb.toISOString(), fin: fin.toISOString() }).eq("id", r.id);
+    if (error) { lache(); return oups(error); }
+    /* dans l'Agenda, il se met sur le nouveau jour : elle voit le rendez-vous à sa nouvelle place (ailleurs, rien ne bouge) */
+    if (S.onglet === "ag") { S.jour = new Date(j0); S.lundi = lundiDe(j0); S.papY = null; }
+    try { await chargeSemaine(); } catch (e) {}
+    try { chargeVisites(); } catch (e) {}
+    d.depEnCours = false; ferme(); rendu(); dit(`Rendez-vous déplacé au ${nomJour(x.d)} à ${hh(x.t)} ✓`);
+  }
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest('[data-a="decaler"]'); if (!a || a.hasAttribute("data-dep-main")) return;
+    /* chargé après fiche.js : son écouteur a déjà mis le rendez-vous de la fiche dans S.rdv */
+    const r = (S.rdv || []).find(y => y.id === a.dataset.id); if (!r) return;
+    if (!horaires().some(ouvert)) return;   /* sans horaires, pas d'heures libres à montrer : l'ancienne fenêtre */
+    e.preventDefault(); e.stopPropagation();
+    const dur = Math.max(PAS, Math.round((new Date(r.fin) - new Date(r.debut)) / 6e4)) || 60;
+    ouvrir(new Date(r.debut) < new Date() ? new Date() : new Date(r.debut), { id: r.id, dur, nom: nomRdv(r), titre: titreRdv(r) || (r.cliente_id ? "Rendez-vous" : "Créneau bloqué") });
+  }, true);
+
   /* la liste des prestations : un panneau de verre sous la prestation, le reste flouté (comme le panneau des mois) */
   const menu = on => { const m = E.querySelector(".fc .md"); if (!m || m.classList.contains("menu-on") === on) return; const t = z(".md-tete"), l = z(".md-menu"); if (on && t && l) l.style.top = t.offsetTop + t.offsetHeight + 4 + "px"; m.classList.toggle("menu-on", on);
     const b = z(".md-presta"); if (b) b.setAttribute("aria-expanded", on); if (on) { const o = z(".md-menu .on"); if (o) o.scrollIntoView({ block: "nearest" }); } };
@@ -275,6 +319,7 @@
     if (k === "envoie") return envoyer();
     if (k === "story") { const p = D.P[D.p]; if (window.__dispoStory) window.__dispoStory(D.wk, p && p.nom); return; }
     if (k === "noter") return noter();
+    if (k === "deplace") return deplace();
     if (k === "choix") { if (+b.dataset.i === D.p) return; D.p = +b.dataset.i; D.sel.clear(); try { localStorage.setItem(CLE, D.P[D.p].nom); } catch (x) {} if (D.etat === "ok") calcule(); }
     if (k === "filtre") { const i = +b.dataset.i; D.f = D.f === i ? 0 : i; D.sel.clear(); }
     if (k === "sav" || k === "sap") return versSemaine(k === "sap" ? 1 : -1);
@@ -367,6 +412,12 @@
 #E .md-pr.bloc{background:repeating-linear-gradient(135deg,rgba(30,28,27,.06) 0 5px,rgba(255,255,255,.7) 5px 10px);box-shadow:none}
 #E .md-pr.bloc b{font-weight:400;color:var(--gris)}
 #E .md-pr.bas{flex-direction:row;align-items:center}
+#E .md-pr.ici{background:none;box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--v-acc,#B5475E) 60%,transparent);color:var(--v-acc,#B5475E)}
+#E .md-pr.ici b{color:var(--v-acc,#B5475E)}
+#E .md.dep .md-envoi:not(.md-dep),#E .md.dep .md-story,#E .md.dep .md-noter{display:none!important}
+#E .md.dep .md-dep:disabled{opacity:.45}
+#E .md.dep>.md-filtres{display:none}#E .md.dep .md-tete{padding-bottom:8px}
+#E .md .md-autre{display:block;width:100%;min-height:44px;margin-top:2px;font-size:15px!important;color:var(--gris)!important;text-decoration:underline;text-underline-offset:3px}
 #E .md-bl.on{background:var(--v-acc)!important;color:#fff!important}
 #E .md-bl:active{transform:scale(.96)}
 #E .md-vide{margin:0;padding:28px 8px 8px;color:var(--gris);font-size:14.5px;line-height:1.45;text-align:center}
