@@ -54,16 +54,17 @@
   const POMME = '<svg viewBox="0 0 17 20" fill="#fff" aria-hidden="true"><path d="M14.1 10.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C4.2 5.1 2.6 6.1 1.7 7.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM11.6 3.4c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>';
   /* 28/11 (Marie : « enlève le petit logo, mets LOGINAIL au milieu, centré, et « L'appli pensée pour les prothésistes ongulaires », et SMS, rappels, agenda… fais plusieurs versions ») : ?e1=a|b|c */
   /* 28/11 (Marie : « on gardera le numéro 2 ») : par défaut, l'écran 1 = « Ton agenda. » où le dernier mot change ; ?e1=photo = l'ancien (la photo) */
-  const E1 = (location.search.match(/[?&]e1=(a|b|c|d|photo|mur|notif|site|tel3d|iso)/) || [])[1] || (TABLE ? "m" : "");
+  const E1 = (location.search.match(/[?&]e1=(a|b|c|d|photo|mur|notif|site|tel3d|iso|film)/) || [])[1] || (TABLE ? "m" : "");
   /* 29/11 (Marie : « pourquoi un mur de photos d'ongles ? c'est une appli pour les pros, pas une onglerie ») : ?e1=notif = les notifications qui arrivent (réservation, rappel…), ?e1=site = son site fait tout seul ; en bas « L'appli des prothésistes ongulaires. » */
-  const PRO = ["mur", "notif", "site", "tel3d", "iso"].includes(E1);
+  const PRO = ["mur", "notif", "site", "tel3d", "iso", "film"].includes(E1);
   /* 29/11 (Marie : « les notifs c'est éclaté… un truc 3D avec un agenda, un mockup design de fou ») : ?e1=tel3d = l'iPhone en 3D avec l'agenda, un rendez-vous sort de l'écran ; ?e1=iso = vue éclatée, le téléphone couché, les rendez-vous flottent au-dessus */
   const RDV3 = (n, h, p, c = "", t = "") => `<div class="po-r3 ${c}"><i class="po-av">${n[0]}</i><div class="po-r3t"><b>${n}</b><span>${h} · ${p}</span></div>${t ? `<em class="po-tag">${t}</em>` : ""}</div>`;
   const PHONE = (img, extra = "", c = "") => `<div class="po-ph ${c}"><div class="po-phs"><img src="${IMG}${img}.webp" alt=""><i class="po-dyn"></i><i class="po-glare"></i></div>${extra}</div>`;
   const TEL3D = () => `<div class="po-photo grand po-3d" aria-hidden="true"><i class="po-halo"></i><div class="po-scn">${PHONE("a-agenda", RDV3("Clara Girard", "12:15", "Pose gel", "po-pop", "Nouvelle"), "po-pha")}</div></div>`;
+  const FILM = () => `<div class="po-photo grand po-3d po-film" aria-hidden="true"><i class="po-halo"></i><div class="po-scn"><div class="po-ph po-phf"><div class="po-phs"><img class="po-ag" src="${IMG}a-agenda.webp" alt=""><div class="po-lock"><b>9:41</b><span>samedi 29 novembre</span></div><i class="po-dyn"></i><i class="po-glare"></i></div>${NOTIFS.slice(0, 3).map((n, k) => NOTIF(n, "po-fn n" + (k + 1))).join("")}${RDV3("Clara Girard", "12:15", "Pose gel", "po-pop", "Nouvelle")}<div class="po-gain"><b>420 €</b><span>aujourd’hui · 11 rendez-vous</span></div></div></div></div>`;
   const ISO = () => `<div class="po-photo grand po-3d" aria-hidden="true"><i class="po-halo"></i><div class="po-scn"><div class="po-iso"><i class="po-sol"></i>${PHONE("a-semaine", "", "po-phb")}${RDV3("Inès M.", "09:00", "1re pose gel", "f1", "Nouvelle")}${RDV3("Sarah B.", "14:00", "Remplissage", "f2", "SMS envoyé")}${RDV3("Jade M.", "17:15", "Semi-permanent", "f3")}<div class="po-gain f4"><b>420 €</b><span>aujourd’hui · 11 rendez-vous</span></div></div></div></div>`;
   const NOTIFS = [["Nouvelle réservation", "Léa · Pose gel · samedi 14 h", "maintenant"], ["Rappel envoyé", "Inès vient demain à 10 h 30", "il y a 5 min"], ["Réservée à 2 h 14", "Sarah · Remplissage · lundi 11 h", "cette nuit"], ["Nouvelle réservation", "Camille · Semi-permanent · jeudi 9 h", "il y a 1 h"]];
-  const NOTIF = n => `<div class="po-nt"><i class="po-ni"><img src="${IMG}c-cerisedisco-grand.webp" alt=""></i><div class="po-nx"><b>${n[0]}</b><span>${n[1]}</span></div><em>${n[2]}</em></div>`;
+  const NOTIF = (n, c = "") => `<div class="po-nt ${c}"><i class="po-ni"><img src="${IMG}c-cerisedisco-grand.webp" alt=""></i><div class="po-nx"><b>${n[0]}</b><span>${n[1]}</span></div><em>${n[2]}</em></div>`;
   const NOTIFHERO = () => `<div class="po-photo grand po-notif" aria-hidden="true"><div class="po-nl">${NOTIF(NOTIFS[0])}</div></div>`;
   const SITEHERO = () => `<div class="po-photo grand po-psite" aria-hidden="true"><div class="po-stel"><img src="${IMG}apres.webp" alt=""></div><span class="po-spill">Ton lien Planity ou Google <b>→</b> ton site, tout seul</span></div>`;
   /* 29/11 (la table : « on ne montre rien ») : ?e1=mur = un mur des vraies photos d'ongles de Marie qui glisse lentement (seul mouvement), cerise immobile à côté de LOGINAIL, « Appli gratuite » ; rien sur le bouton Apple */
@@ -82,7 +83,7 @@
       <div class="po-vt g"><img src="${IMG}a-monsite.webp" alt=""></div><div class="po-vt d"><img src="${IMG}a-sms.webp" alt=""></div>
       <div class="po-vt m">${ECRANS.map((n, k) => `<img class="${k ? "" : "on"}" src="${IMG}a-${n}.webp" alt="">`).join("")}</div></div>`;
   /* 29/11 (Marie : « écris en plus petit L'appli des prothésistes ongulaires, et une idée de ce que je peux écrire à la place ? ») : ?t1=a|b = un grand titre, la phrase en petit dessous */
-  const T1 = (location.search.match(/[?&]t1=(a|b|0)/) || [])[1] || (E1 === "tel3d" || E1 === "iso" ? "a" : "");
+  const T1 = (location.search.match(/[?&]t1=(a|b|0)/) || [])[1] || (E1 === "tel3d" || E1 === "iso" || E1 === "film" ? "a" : "");
   const GRAND1 = { a: "Tes clientes réservent.<br><em>Toi, tu poses.</em>", b: "Elles réservent<br><em>même la nuit.</em>" };
   const TETE1 = () => PRO ? `<div class="po-e1"><div class="po-mot po-murm"><img src="${IMG}c-cerisedisco-grand.webp" alt="">LOGINAIL</div>${T1 && T1 !== "0" ? `<h2 class="po-n po-gl">${GRAND1[T1]}</h2><p class="po-petit">L’appli des prothésistes ongulaires</p>` : `<h2 class="po-n po-gl">L’appli des<br><em>prothésistes ongulaires.</em></h2>`}</div>`
     : E1 === "m" ?`<div class="po-e1"><div class="po-mot">LOGINAIL</div><h2 class="po-n po-gl">L’appli pensée pour<br><em>les prothésistes ongulaires.</em></h2></div>`
@@ -90,7 +91,7 @@
     : E1 === "a" ? `<div class="po-e1"><div class="po-marq"><i></i>LOGINAIL</div>${PHRASE}<div class="po-puces"><span>Ton site</span><span>Agenda</span><span>Clientes</span><span>Rappels SMS</span></div></div>`
     : E1 === "b" ? `<div class="po-e1">${PHRASE}<p class="po-ligne">Ton site <i>✦</i> Ton agenda <i>✦</i> Tes rappels SMS</p></div>`
     : `<div class="po-e1"><div class="po-marq"><i></i>LOGINAIL</div>${PHRASE}<div class="po-icos"><span>${ICO.site}Ton site</span><span>${ICO.agenda}Ton agenda</span><span>${ICO.sms}Rappels SMS</span></div></div>`;
-  const photo = grand => PRO ? (grand ? (E1 === "tel3d" ? TEL3D() : E1 === "iso" ? ISO() : E1 === "notif" ? NOTIFHERO() : E1 === "site" ? SITEHERO() : MUR()) : `<div class="po-photo po-motc"></div>`) : E1 === "m" ?(grand ? MOTHERO() : `<div class="po-photo po-motc"></div>`) : grand && E1 === "d" ? VITRINE() : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `${E1 === "b" ? '<span class="po-marq blanc"><i></i>LOGINAIL</span>' : E1 && E1 !== "photo" ? "" : '<span class="po-logo blanc"><i></i>LOGINAIL</span>'}
+  const photo = grand => PRO ? (grand ? (E1 === "film" ? FILM() : E1 === "tel3d" ? TEL3D() : E1 === "iso" ? ISO() : E1 === "notif" ? NOTIFHERO() : E1 === "site" ? SITEHERO() : MUR()) : `<div class="po-photo po-motc"></div>`) : E1 === "m" ?(grand ? MOTHERO() : `<div class="po-photo po-motc"></div>`) : grand && E1 === "d" ? VITRINE() : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `${E1 === "b" ? '<span class="po-marq blanc"><i></i>LOGINAIL</span>' : E1 && E1 !== "photo" ? "" : '<span class="po-logo blanc"><i></i>LOGINAIL</span>'}
     <img src="${IMG}c-coquillenacre.webp" style="right:22px;top:calc(max(56px,env(safe-area-inset-top) + 14px));width:54px" alt=""><img src="${IMG}c-cerisespixel.webp" style="left:30px;bottom:86px;width:46px;animation-delay:-1.8s" alt=""><img src="${IMG}c-bouledisco.webp" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt="">` : ""}</div>`;
   /* la scène « ça vibre et BAM » (Mon site sans site) */
   const scene = () => `<div class="po-scene"><div class="po-aa">
@@ -181,6 +182,8 @@
     E.innerHTML = H[k]() + bas();
     E.classList.toggle("ouv-m", (E1 === "m" || PRO) && TABLE);
     E.classList.toggle("ouv-mur", PRO && TABLE);
+    if (k === "choix" && E1 === "film") { const F = $(".po-film", E); const tour = () => { if (!F || !F.isConnected) return; F.classList.remove("s1", "s2", "s3", "s4"); if (RM()) return F.classList.add("s4");
+      [[1400, "s1"], [2500, "s2"], [3600, "s3"], [5400, "s4"]].forEach(([t, c]) => setTimeout(() => { if (!F.isConnected) return; F.classList.remove("s1", "s2", "s3"); F.classList.add(c); }, t)); setTimeout(tour, 13000); }; tour(); }
     if (k === "choix" && E1 === "notif" && !RM()) { const L = $(".po-nl", E); let i = 1; const t = setInterval(() => { if (!L || !L.isConnected) return clearInterval(t);
       L.insertAdjacentHTML("afterbegin", NOTIF(NOTIFS[i])); i = (i + 1) % NOTIFS.length; const n = L.children; if (n.length > 3) { const v = n[n.length - 1]; v.classList.add("part"); setTimeout(() => v.remove(), 500); } }, 2400); }
     const el = E.querySelector(".po"); if (el && sens !== 0 && !RM()) el.classList.add(sens < 0 ? "entreG" : "entre");
@@ -778,6 +781,30 @@
 #E .po-pop{left:-30%;top:26%}
 @media (max-height:700px){#E .po-av{width:22px;height:22px;font-size:10px}#E .po-tag{display:none}#E .po-gain b{font-size:17px}#E .po-gain{padding:6px 10px}}
 @media (max-height:620px){#E .po-gain{display:none}#E .po-av{display:none}}
-@media (prefers-reduced-motion:reduce){#E .po-iso,#E .po-glare{animation:none}#E .po-iso .po-r3,#E .po-iso .po-gain{animation:none;opacity:1;transform:translateZ(var(--z))}}`;
+@media (prefers-reduced-motion:reduce){#E .po-iso,#E .po-glare{animation:none}#E .po-iso .po-r3,#E .po-iso .po-gain{animation:none;opacity:1;transform:translateZ(var(--z))}}
+/* 29/11 ?e1=film (Marie : « le téléphone arrive, il y a des notifs de prise de rdv et de rappel, et après… ») : 1 le téléphone arrive, 2 les notifications sortent de l'écran une par une, 3 elles rentrent dans l'agenda, le rendez-vous et « 420 € » sortent, puis ça recommence */
+#E .po-phf{margin-top:7%;transform:rotateX(8deg) rotateY(-16deg) rotateZ(3deg);box-shadow:1px 1px 0 #7d726f,2px 2px 0 #5b5250,3px 3px 0 #403937,4px 4px 0 #2d2927,5px 5px 0 #221f1d,30px 40px 46px -10px rgba(110,30,60,.38);animation:poArrive 1.2s cubic-bezier(.2,.9,.25,1) both}
+@keyframes poArrive{from{transform:translateY(120%) rotateX(48deg) rotateY(-30deg) rotateZ(8deg)}to{transform:rotateX(8deg) rotateY(-16deg) rotateZ(3deg)}}
+#E .po-lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:16%;background:radial-gradient(120% 70% at 50% 0%,#FFF1F6 0%,#F6C9DA 55%,#E4A2BC 100%);transition:opacity .7s}
+#E .po-lock b{font:italic 800 34px/1 Literata,Georgia,serif;color:#fff;text-shadow:0 2px 10px rgba(120,30,60,.25)}#E .po-lock span{font:500 8.5px Jost,sans-serif;color:#fff;margin-top:4px;letter-spacing:.04em}
+#E .po-lock img{position:absolute;left:50%;bottom:10%;width:34%;margin-left:-17%;filter:drop-shadow(0 6px 8px rgba(120,30,60,.3));animation:none}
+#E .po-phf .po-ag{position:absolute;left:0;top:0;opacity:0;transition:opacity .7s}
+#E .po-film.s4 .po-ag{opacity:1}#E .po-film.s4 .po-lock{opacity:0}
+#E .po-film .po-fn{position:absolute;left:50%;width:270px;margin-left:-135px!important;margin:0;padding:8px 11px;gap:9px;background:rgba(255,255,255,.96);opacity:0;transform:translateZ(0) translateY(-30px) scale(.9);transition:opacity .45s,transform .6s cubic-bezier(.2,1.3,.4,1);animation:none}
+#E .po-fn.n1{top:27%}#E .po-fn.n2{top:44%}#E .po-fn.n3{top:61%}#E .po-fn .po-nx b,#E .po-fn .po-nx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#E .po-fn .po-nx b{font-size:13px}#E .po-fn .po-nx span{font-size:12px}#E .po-fn .po-ni{width:32px;height:32px;border-radius:9px}#E .po-fn .po-ni img{width:22px}
+#E .po-film.s1 .n1,#E .po-film.s2 .n1,#E .po-film.s2 .n2,#E .po-film.s3 .n1,#E .po-film.s3 .n2,#E .po-film.s3 .n3{opacity:1;transform:translateZ(70px)}
+#E .po-film.s4 .po-fn{opacity:0;transform:translateZ(0) scale(.4);transition:opacity .5s,transform .6s cubic-bezier(.5,0,.8,.4)}
+#E .po-film.s4 .n2{transition-delay:.08s}#E .po-film.s4 .n3{transition-delay:.16s}
+#E .po-film .po-pop,#E .po-film .po-gain{animation:none;opacity:0;transform:translateZ(var(--zz)) scale(.6)}#E .po-film .po-pop{--zz:80px}#E .po-film .po-gain{--zz:110px}
+#E .po-film .po-pop{left:-26%;top:30%}#E .po-film .po-gain{left:auto;right:-22%;top:62%;--z:0px}
+#E .po-film.s4 .po-pop{animation:poSort .7s .7s cubic-bezier(.2,1.4,.4,1) forwards}#E .po-film.s4 .po-gain{animation:poSort .7s 1.2s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes poSort{from{opacity:0;transform:translateZ(var(--zz)) scale(.6)}to{opacity:1;transform:translateZ(var(--zz)) scale(1)}}
+#E .po-fn em{display:none}#E .po-3d .po-phs{transform:translateZ(0)}
+#E .po-film .po-fn.n1,#E .po-film .po-fn.n2,#E .po-film .po-fn.n3{display:flex}
+@media (max-height:700px){#E .po-film .po-fn{width:232px;margin-left:-116px!important}#E .po-film .po-fn.n3{display:none}#E .po-fn.n1{top:24%}#E .po-fn.n2{top:50%}}
+@media (max-height:620px){#E .po-film .po-fn.n2{display:none}#E .po-film .po-fn{width:200px;margin-left:-100px!important}#E .po-lock b{font-size:18px}#E .po-lock span{display:none}}
+@media (max-height:700px){#E .po-fn.n3{display:none}#E .po-fn.n2{top:52%}#E .po-fn .po-nx b{font-size:11.5px}#E .po-fn .po-nx span{font-size:10.5px}#E .po-fn{padding:7px 9px;gap:7px}#E .po-fn .po-ni{width:26px;height:26px;border-radius:7px}#E .po-fn .po-ni img{width:18px}#E .po-fn em{display:none}#E .po-lock b{font-size:24px}}
+@media (max-height:620px){#E .po-fn.n2{display:none}}
+@media (prefers-reduced-motion:reduce){#E .po-phf{animation:none}}`;
   document.head.appendChild(st);
 })();
