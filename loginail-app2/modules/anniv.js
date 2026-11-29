@@ -7,8 +7,11 @@
   const salon=()=>{try{return (S.profil&&S.profil.nom_salon)||"ton salon"}catch(_){return "ton salon"}};
   const rempli=m=>m.replace(/\{pr[ée]nom\}/gi,"Léa").replace(/\{salon\}/gi,salon()).replace(/[\p{Extended_Pictographic}‍️]/gu,"").replace(/\s+/g," ").trim();   /* les émojis ne passent pas en SMS : le serveur les enlève */
   /* comme le serveur : l'expéditeur est « Loginail », donc sans le nom du salon dans le texte, on l'ajoute à la fin */
-  const signe=ex=>{const s=salon();return ex&&!ex.toLowerCase().includes(s.toLowerCase())&&[...(ex+" - "+s)].length<=160?ex+" - "+s:ex};
-  const compte=t=>{const r=rempli(t),n=[...r].length,ex=signe(r);return {ex,n:n>160?n:[...ex].length,trop:n>160}};
+  /* 29/11 (loi) : le SMS d’anniversaire est commercial → le serveur ajoute toujours « STOP au » + le numéro court de Brevo (5 chiffres) à la fin.
+     Il prend 14 caractères : il en reste 146 pour le message. Si la cliente répond STOP, la case est décochée dans sa fiche. */
+  const STOP=" STOP au 36xxx",MAX=160-STOP.length;
+  const signe=ex=>{const s=salon();return ex&&!ex.toLowerCase().includes(s.toLowerCase())&&[...(ex+" - "+s)].length<=MAX?ex+" - "+s:ex};
+  const compte=t=>{const r=rempli(t),n=[...r].length,ex=signe(r)+STOP;return {ex,n:n>MAX?n+STOP.length:[...ex].length,trop:n>MAX}};
   /* 24/11 (Marie, maquette anniv-resa) : un interrupteur pour tout couper (profils.anniv_off, sql/41) ; la fonction sms le respecte */
   const coupe=()=>!!(S.profil&&S.profil.anniv_off);
   { const st=document.createElement("style");st.textContent=`#E .an-msg{transition:opacity .25s}#E .an-msg.off{opacity:.35;pointer-events:none}
@@ -25,6 +28,7 @@
     <div class="an-msg${coupe()?" off":""}"><div class="lab2">Ton message</div><textarea class="rp-t" id="an-m" maxlength="200">${esc(m)}</textarea>
     <div class="rp-tags">${["{prénom}","{salon}"].map(t=>`<button type="button" data-an="tag" data-t="${t}">+ ${t==="{salon}"?"nom du salon":"prénom"}</button>`).join("")}</div>
     <div class="sous" style="font-size:12px;text-align:left;margin-top:6px">Les mots entre { } changent tout seuls : le prénom de chaque cliente, le nom de ton salon. Les émojis ne passent pas dans un SMS : ils sont enlevés.</div>
+    <div class="sous" style="font-size:12px;text-align:left;margin-top:6px">« STOP au 36… » s’ajoute tout seul à la fin : la loi l’impose. Si ta cliente répond STOP, elle ne reçoit plus ton SMS d’anniversaire.</div>
     <div class="lab2">Exemple : ce que reçoit Léa</div><div class="rp-apercu" id="an-ap">${esc(c.ex)}</div><div class="rp-n${c.trop?" trop":""}" id="an-n">${c.n} / 160 caractères${c.trop?" · trop long : raccourcis":""}</div>
     <button class="btn" data-an="ok" style="margin-top:14px"${c.trop||!m.trim()?" disabled":""}>Enregistrer</button>
     <button class="lien-t" data-an="def" style="display:block;margin:10px auto 0">Remettre le message de Loginail</button>
