@@ -54,7 +54,7 @@
   const POMME = '<svg viewBox="0 0 17 20" fill="#fff" aria-hidden="true"><path d="M14.1 10.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C4.2 5.1 2.6 6.1 1.7 7.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM11.6 3.4c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>';
   /* 28/11 (Marie : « enlève le petit logo, mets LOGINAIL au milieu, centré, et « L'appli pensée pour les prothésistes ongulaires », et SMS, rappels, agenda… fais plusieurs versions ») : ?e1=a|b|c */
   /* 28/11 (Marie : « on gardera le numéro 2 ») : par défaut, l'écran 1 = « Ton agenda. » où le dernier mot change ; ?e1=photo = l'ancien (la photo) */
-  const E1 = (location.search.match(/[?&]e1=(a|b|c|d|photo|mur|notif|site|tel3d|iso|film|m|shop|orbite|doux|bracelet)(?=&|$)/) || [])[1] || (TABLE ? "iso" : "");   /* 29/11 : Marie choisit « A · Par une prothésiste » = l'écran 1 par défaut (?e1=m = l'ancien mot qui change) */
+  const E1 = (location.search.match(/[?&]e1=(a|b|c|d|photo|mur|notif|site|tel3d|iso|film|m|shop|orbite|doux|bracelet)(?=&|$)/) || [])[1] || (TABLE ? "doux" : "");   /* 29/11 soir : Marie préfère « en rond » = écran 1 par défaut */   /* 29/11 : Marie choisit « A · Par une prothésiste » = l'écran 1 par défaut (?e1=m = l'ancien mot qui change) */
   /* 29/11 (Marie : « pourquoi un mur de photos d'ongles ? c'est une appli pour les pros, pas une onglerie ») : ?e1=notif = les notifications qui arrivent (réservation, rappel…), ?e1=site = son site fait tout seul ; en bas « L'appli des prothésistes ongulaires. » */
   const PRO = ["mur", "notif", "site", "tel3d", "iso", "film", "shop", "orbite", "doux", "bracelet"].includes(E1);
   const DOUXC = ["o-coeurchrome", "o-noeud", "cerisedisco-grand", "o-etoileargent", "o-coeurperles", "o-strass", "o-noeudperle"];   /* 29/11 (Inès, la table) : de vrais charms d'ongles, pas des coquillages */
@@ -203,10 +203,10 @@
     if (k === "choix" && (E1 === "doux" || E1 === "bracelet")) requestAnimationFrame(() => { const tw = $(".po-tw", E); if (!tw) return; const W = tw.clientWidth; tw.querySelectorAll("span").forEach(sp => { const r = document.createRange(); r.selectNodeContents(sp); const w = r.getBoundingClientRect().width; if (w > W) sp.style.fontSize = Math.floor(W / w * 100) + "%"; }); });
     if (k === "choix" && ["orbite", "doux", "bracelet"].includes(E1) && !RM()) { const S = [...E.querySelectorAll(".po-tw span")], D = [...E.querySelectorAll(".po-dch, .po-brk")], tw = $(".po-tw", E), ce = $(".po-dc img, .po-bc", E); let i = 0, j = 0; const t = setInterval(() => { if (!S[0] || !S[0].isConnected) return clearInterval(t); const a = S[i]; a.classList.remove("on"); a.classList.add("sort"); i = (i + 1) % S.length; S[i].classList.remove("sort"); S[i].classList.add("on"); setTimeout(() => a.classList.remove("sort"), 500);
       /* la table : à chaque mot, un charm répond, la cerise tinte, un éclat traverse le mot */
-      if (E1 === "bracelet") return;   /* 29/11 (Marie : « trop de trucs qui bougent, arrête le fast and furious du bracelet ») : B = seul le mot change, en fondu */
+      if (E1 === "bracelet" || E1 === "doux") return;   /* 29/11 (Marie : « que ça bouge, mais tranquille ; je préfère en rond ») : le rond tourne doucement, le mot change en fondu, rien d’autre */   /* 29/11 (Marie : « trop de trucs qui bougent, arrête le fast and furious du bracelet ») : B = seul le mot change, en fondu */
       if (D.length) { const d = D[j++ % D.length]; d.classList.add("brille"); setTimeout(() => d.classList.remove("brille"), 900); }
       if (ce) { ce.classList.remove("tinte"); void ce.offsetWidth; ce.classList.add("tinte"); }
-      if (E1 === "bracelet" && tw) { tw.classList.remove("eclat"); void tw.offsetWidth; tw.classList.add("eclat"); } }, E1 === "bracelet" ? 3000 : 2400); }
+      if (E1 === "bracelet" && tw) { tw.classList.remove("eclat"); void tw.offsetWidth; tw.classList.add("eclat"); } }, E1 === "bracelet" || E1 === "doux" ? 3000 : 2400); }
     if (k === "choix" && E1 === "iso") { const I = $(".po-iso", E); if (RM()) I.classList.add("act-a"); else { let b = 0; const acte = () => { if (!I || !I.isConnected) return; I.classList.toggle("act-a", !b); I.classList.toggle("act-b", !!b); b = 1 - b; setTimeout(acte, 4800); }; setTimeout(acte, 1100); } }
     if (k === "choix" && E1 === "film") { const F = $(".po-film", E); const tour = () => { if (!F || !F.isConnected) return; F.classList.remove("s1", "s2", "s3", "s4"); if (RM()) return F.classList.add("s4");
       [[1400, "s1"], [2500, "s2"], [3600, "s3"], [5400, "s4"]].forEach(([t, c]) => setTimeout(() => { if (!F.isConnected) return; F.classList.remove("s1", "s2", "s3"); F.classList.add(c); }, t)); setTimeout(tour, 13000); }; tour(); }
@@ -948,7 +948,7 @@
 #E .po-photo .po-brk img{position:static;display:block;width:100%;filter:drop-shadow(0 6px 8px rgba(150,60,90,.22));animation:none}
 #E .po-brk.brille>span{transform:scale(1.25) translateY(-4px)}#E .po-brk.brille>span::before{opacity:1}
 @media (prefers-reduced-motion:reduce){#E .po-tw.eclat::after{animation:none;opacity:0}}
-#E.ouv-doux .po-bz .po-tw span,#E.ouv-doux .po-bz .po-tw span.sort{transform:none;transition:opacity .7s ease}
+#E.ouv-doux .po-tw span,#E.ouv-doux .po-tw span.sort{transform:none;transition:opacity .7s ease}
 /* 29/11 (Marie : « enlève les cerises, mets-la à la place de la perle ») : plus de grande cerise, elle est au milieu du bracelet / dans le cercle */
 /* 29/11 (Lylian) : boutons trop gros par rapport aux autres applis, « En continuant… » sur 2 lignes sans mot tout seul, LOGINAIL trop petit, le visuel trop haut */
 #E .po-lbr{display:none}#E.ouv-doux .po-lbr{display:inline}
