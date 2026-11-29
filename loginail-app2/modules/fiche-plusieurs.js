@@ -26,7 +26,10 @@
 .fp-ap.on{grid-template-rows:1fr}
 .fp-bulle{margin-top:9px;background:#fff;border-radius:16px 16px 16px 4px;padding:11px 13px;font-size:13.5px;line-height:1.45;white-space:pre-line;text-align:left;box-shadow:0 0 0 1px rgba(30,28,27,.08)}
 .fp-bulle small{display:block;font-size:12px;opacity:.6;margin-bottom:4px}
-@media (prefers-reduced-motion:reduce){.fp-pts i,.fp-ap{transition:none}}`;
+/* 29/11 (Marie : « un petit effet quand je clique, comme Apple ») : la carte s'enfonce sous le doigt puis revient avec un petit rebond */
+.fi-noire.fp-sem{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .45s cubic-bezier(.25,1.5,.45,1),filter .3s ease}
+.fi-noire.fp-sem.fp-appui{transform:scale(.96);filter:brightness(1.18);transition:transform .14s cubic-bezier(.2,.8,.3,1),filter .14s ease}
+@media (prefers-reduced-motion:reduce){.fp-pts i,.fp-ap{transition:none}.fi-noire.fp-sem,.fi-noire.fp-sem.fp-appui{transform:none;transition:filter .15s}}`;
   document.head.appendChild(st);
 
   const IC_COP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
@@ -51,7 +54,7 @@
     if (!proch || !proch.length) return "";
     const n = proch.length;
     const carte = (r, i) => { const x = new Date(r.debut), p = presta(r), reste = n - 1 - i;
-      return `<div class="fi-noire">${reste > 0 ? `<button class="fp-plus" data-fp-va="${i + 1}" aria-label="Voir le rendez-vous d'après (encore ${reste})">+${reste}</button>` : ""}<small>${i ? "Ensuite" : "Prochain rendez-vous"}</small><b class="fi-jour">${JOURS[(x.getDay() + 6) % 7]} ${jn(x)} ${MOIS[x.getMonth()]}${x.getFullYear() !== new Date().getFullYear() ? " " + x.getFullYear() : ""}</b><span class="fi-h">à ${hh(x)}${p ? " · " + esc(p) : ""}</span>
+      return `<div class="fi-noire fp-sem" data-fp-sem="${esc(r.debut)}" data-fp-id="${esc(r.id)}" role="link" aria-label="Ouvrir l’agenda sur la semaine du ${JOURS[(x.getDay() + 6) % 7]} ${jn(x)} ${MOIS[x.getMonth()]}">${reste > 0 ? `<button class="fp-plus" data-fp-va="${i + 1}" aria-label="Voir le rendez-vous d'après (encore ${reste})">+${reste}</button>` : ""}<small>${i ? "Ensuite" : "Prochain rendez-vous"}</small><b class="fi-jour">${JOURS[(x.getDay() + 6) % 7]} ${jn(x)} ${MOIS[x.getMonth()]}${x.getFullYear() !== new Date().getFullYear() ? " " + x.getFullYear() : ""}</b><span class="fi-h">à ${hh(x)}${p ? " · " + esc(p) : ""}</span>
         <div class="fi-bts"><button data-a="decaler" data-id="${r.id}">Déplacer</button><button data-rdv="${r.id}">Voir</button></div></div>`; };
     TXT = message(c, proch);
     let h = n > 1 ? `<div class="fp-car" aria-label="Ses ${n} rendez-vous prévus">${proch.map(carte).join("")}</div><div class="fp-pts" aria-hidden="true">${proch.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : carte(proch[0], 0);
@@ -70,6 +73,25 @@
   }
   function vieux(t) { try { const a = document.createElement("textarea"); a.value = t; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;top:0;left:0;opacity:0";
     document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length); const ok = document.execCommand("copy"); a.remove(); return ok; } catch (e) { return false; } }
+
+  /* 29/11 : toucher la carte (pas ses boutons) = l'agenda s'ouvre sur la semaine de ce rendez-vous (modules/agenda-vues.js) */
+  let appui = null, t0 = 0, x0 = 0, y0 = 0, pos0 = null;
+  const carteSous = t => t && t.closest && !t.closest("button") ? t.closest(".fc .fp-sem") : null;
+  const lache = () => { const c = appui; appui = null; if (!c) return; const reste = Math.max(0, 130 - (Date.now() - t0)); setTimeout(() => c.classList.remove("fp-appui"), reste); };
+  /* où sont la rangée et la fiche au moment de l'appui : si l'une des deux défile vraiment, c'est un glissé, pas un toucher */
+  const pos = c => { const car = c.closest(".fp-car"), f = c.closest(".feuille"); return [car ? car.scrollLeft : 0, f ? f.scrollTop : 0]; };
+  addEventListener("pointerdown", e => { const c = carteSous(e.target); if (!c) return; appui = c; t0 = Date.now(); x0 = e.clientX; y0 = e.clientY; pos0 = pos(c); c.classList.add("fp-appui"); }, true);
+  addEventListener("pointermove", e => { if (appui && Math.hypot(e.clientX - x0, e.clientY - y0) > 9) lache(); }, true);
+  ["pointerup", "pointercancel"].forEach(n => addEventListener(n, lache, true));
+  /* (la carte qui rétrécit fait elle-même un petit « scroll » dans Safari : on ne lâche que si ça a bougé pour de vrai) */
+  addEventListener("scroll", () => { if (!appui) return; const p = pos(appui); if (Math.abs(p[0] - pos0[0]) > 6 || Math.abs(p[1] - pos0[1]) > 6) lache(); }, true);
+  let part = false;
+  addEventListener("click", e => {
+    const c = carteSous(e.target); if (!c || !window.__agSemaineDu) return;
+    e.preventDefault(); e.stopPropagation(); if (part) return; part = true;
+    c.classList.add("fp-appui");   /* même un toucher très court se voit */
+    setTimeout(async () => { try { await window.__agSemaineDu(c.dataset.fpSem, c.dataset.fpId); } finally { part = false; c.classList.remove("fp-appui"); } }, Math.max(60, 150 - (Date.now() - t0)));
+  }, true);
 
   let minu = null;
   addEventListener("click", e => {

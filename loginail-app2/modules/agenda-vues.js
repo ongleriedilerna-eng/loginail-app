@@ -299,6 +299,36 @@
     catch (e) { console.error(e); S.jour = avant.jour; S.lundi = avant.lundi; passe(avant.mode); dit("Pas de réseau : réessaie dans un instant"); }
     occupe = false; rendu();
   }
+  /* 29/11 (Marie : « sur une fiche cliente, je clique sur le bloc jeudi 14 janvier, ça m'ouvre la semaine de son rdv ») :
+     appelé par la carte noire de la fiche (modules/fiche-plusieurs.js). La semaine est chargée AVANT de fermer la fiche (pas d'agenda vide),
+     puis l'agenda s'ouvre en Semaine et la case du rendez-vous s'allume une fois pour qu'on la trouve tout de suite. */
+  const calme = matchMedia("(prefers-reduced-motion:reduce)");
+  function allume(id) {
+    const b = id && [...E.querySelectorAll('.vue.on[data-p="ag"] .av-b[data-rdv]')].find(x => x.dataset.rdv === id); if (!b) return;
+    const g = b.closest(".av-g.defile");
+    if (g) { const rb = b.getBoundingClientRect(), rg = g.getBoundingClientRect(); g.scrollTop += rb.top - rg.top - (rg.height - rb.height) / 2; }
+    if (calme.matches || !b.animate) return;
+    const acc = getComputedStyle(b).getPropertyValue("--v-acc").trim() || "#B5475E";
+    b.style.zIndex = 4;
+    b.animate([{ transform: "scale(1)", boxShadow: `0 0 0 0 ${acc}` }, { transform: "scale(1.14)", boxShadow: `0 0 0 2.5px ${acc}`, offset: .3 },
+      { transform: "scale(1)", boxShadow: `0 0 0 2px ${acc}`, offset: .6 }, { transform: "scale(1)", boxShadow: `0 0 0 2px transparent` }],
+      { duration: 1300, delay: 220, easing: "cubic-bezier(.3,.7,.3,1)" }).finished.then(() => { b.style.zIndex = ""; }, () => {});
+  }
+  window.__agSemaineDu = async (debut, id) => {
+    if (occupe) return false;
+    occupe = true;
+    const j = new Date(debut); j.setHours(0, 0, 0, 0);
+    const avant = { jour: S.jour, lundi: S.lundi }, lundi = lundiDe(j);
+    S.jour = j; S.lundi = lundi;
+    try { if (+lundi !== +avant.lundi) await chargeSemaine(); }
+    catch (e) { console.error(e); S.jour = avant.jour; S.lundi = avant.lundi; occupe = false; dit("Pas de réseau : réessaie dans un instant"); return false; }
+    occupe = false;
+    passe("semaine"); moisVu = null; entre = " av-arrive"; menu(false); panneau(false);
+    S.onglet = "ag"; S.papY = null; ferme(); rendu();
+    const v = E.querySelector(".vue.on"); if (v) v.scrollTop = 0;
+    allume(id);
+    return true;
+  };
   function tourne(d) {
     entre = " av-g" + d;
     if (mode === "mois") { const m = leMois(); moisVu = new Date(m.getFullYear(), m.getMonth() + d, 1); return rendu(); }
