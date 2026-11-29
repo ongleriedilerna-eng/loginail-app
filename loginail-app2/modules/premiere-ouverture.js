@@ -76,7 +76,10 @@
   const VITRINE = () => `<div class="po-photo grand po-vitrine" aria-hidden="true">
       <div class="po-vt g"><img src="${IMG}a-monsite.webp" alt=""></div><div class="po-vt d"><img src="${IMG}a-sms.webp" alt=""></div>
       <div class="po-vt m">${ECRANS.map((n, k) => `<img class="${k ? "" : "on"}" src="${IMG}a-${n}.webp" alt="">`).join("")}</div></div>`;
-  const TETE1 = () => PRO ? `<div class="po-e1"><div class="po-mot po-murm"><img src="${IMG}c-cerisedisco-grand.webp" alt="">LOGINAIL</div><h2 class="po-n po-gl">L’appli des<br><em>prothésistes ongulaires.</em></h2></div>`
+  /* 29/11 (Marie : « écris en plus petit L'appli des prothésistes ongulaires, et une idée de ce que je peux écrire à la place ? ») : ?t1=a|b = un grand titre, la phrase en petit dessous */
+  const T1 = (location.search.match(/[?&]t1=(a|b)/) || [])[1] || "";
+  const GRAND1 = { a: "Tes clientes réservent.<br><em>Toi, tu poses.</em>", b: "Elles réservent<br><em>même la nuit.</em>" };
+  const TETE1 = () => PRO ? `<div class="po-e1"><div class="po-mot po-murm"><img src="${IMG}c-cerisedisco-grand.webp" alt="">LOGINAIL</div>${T1 ? `<h2 class="po-n po-gl">${GRAND1[T1]}</h2><p class="po-petit">L’appli des prothésistes ongulaires</p>` : `<h2 class="po-n po-gl">L’appli des<br><em>prothésistes ongulaires.</em></h2>`}</div>`
     : E1 === "m" ?`<div class="po-e1"><div class="po-mot">LOGINAIL</div><h2 class="po-n po-gl">L’appli pensée pour<br><em>les prothésistes ongulaires.</em></h2></div>`
     : E1 === "d" ? `<div class="po-e1"><div class="po-mot">LOGINAIL</div><h2 class="po-n po-gl">L’appli pensée pour<br><em>les prothésistes ongulaires.</em></h2><div class="po-icos"><span>${ICO.site}Ton site</span><span>${ICO.agenda}Ton agenda</span><span>${ICO.sms}Rappels SMS</span></div></div>`
     : E1 === "a" ? `<div class="po-e1"><div class="po-marq"><i></i>LOGINAIL</div>${PHRASE}<div class="po-puces"><span>Ton site</span><span>Agenda</span><span>Clientes</span><span>Rappels SMS</span></div></div>`
@@ -720,6 +723,8 @@
 @keyframes poSite{0%,15%{transform:translateY(0)}85%,100%{transform:translateY(-18%)}}
 @media (max-height:700px){#E .po-b .po-photo.po-notif.grand,#E .po-b .po-photo.po-psite.grand{height:33%}#E .po-nl{margin-top:0}#E .po-nt:nth-child(3){display:none}#E .po-stel{width:min(150px,40%)}#E .po-photo.po-psite{padding-top:16px}}
 @media (max-height:620px){#E .po-b .po-photo.po-notif.grand,#E .po-b .po-photo.po-psite.grand{height:28%}#E .po-nt:nth-child(2){display:none}#E .po-stel{width:min(120px,36%)}#E .po-spill{font-size:11px;margin-bottom:8px}}
-@media (prefers-reduced-motion:reduce){#E .po-stel img,#E .po-nt{animation:none}}`;
+@media (prefers-reduced-motion:reduce){#E .po-stel img,#E .po-nt{animation:none}}
+#E .po-e1 .po-petit{margin:10px 0 0!important;font:400 14px Jost,sans-serif!important;color:#8A817B!important;letter-spacing:.02em}
+@media (max-height:620px){#E .po-e1 .po-petit{margin-top:6px!important;font-size:12.5px!important}}`;
   document.head.appendChild(st);
 })();
