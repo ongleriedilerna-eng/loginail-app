@@ -2,7 +2,7 @@
    Flèche sur « Agenda » → Jour / Semaine / Mois. Maquette : maquettes/agenda-vues-2211/b.html.
    22/11 (Marie : « il n'y a que le prénom ») : chaque case de la semaine dit l'heure, le prénom et la pose.
    Pour que ça tienne, les heures chargées sont plus hautes que les heures vides (voir repartit) ; on ne descend que si la semaine est trop pleine.
-   La semaine et le mois n'ont pas de .pap : glisser la journée et déplacer un rendez-vous restent des gestes du mode Jour. */
+   La semaine et le mois n'ont pas de .pap : ils glissent avec leur propre geste (en bas de ce fichier), pareil que la journée. */
 (function () {
   const CLE = "loginail-agenda-vue", MODES = [["jour", "Jour"], ["semaine", "Semaine"], ["mois", "Mois"]];
   let mode = localStorage.getItem(CLE); if (!MODES.some(m => m[0] === mode)) mode = "jour";
@@ -155,7 +155,7 @@
     try {
       const { data, error } = await sb.from("rendez_vous").select("id,cliente_id,debut,statut").gte("debut", m.toISOString()).lt("debut", new Date(m.getFullYear(), m.getMonth() + 1, 1).toISOString());
       if (error) throw error;
-      LU[k].l = data || []; if (mode === "mois" && S.onglet === "ag") rendu();
+      LU[k].l = data || []; if (mode === "mois" && S.onglet === "ag") { if (G || finit) aRefaire = true; else rendu(); }
     } catch (e) { console.error(e); }
   }
   function leMois() {
@@ -453,33 +453,131 @@
   }, true);
   addEventListener("keydown", e => { if (e.key === "Escape" && E.querySelector(".av-menu")) menu(false); });
 
-  /* glisser dans la grille ou sur « Du … au … » : la semaine (ou le mois) d'après, d'avant */
-  let G = null;
-  document.addEventListener("touchstart", e => {
-    G = null;
-    if (mode === "jour" || S.onglet !== "ag" || occupe || E.classList.contains("fe") || S.moisOuvert || e.touches.length !== 1 || !e.target.closest) return;
-    if (!e.target.closest('.vue.on[data-p="ag"] [data-av-z],.vue.on[data-p="ag"] .nav-sem')) return;
-    if (e.target.closest(".nav-sem")) e.stopPropagation();   /* sinon le glissé de la bande des jours (cachée ici) le prend */
-    G = { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, t: Date.now(), z: E.querySelector(".vue.on [data-av-z]"), on: false };
-  }, { capture: true, passive: true });
-  document.addEventListener("touchmove", e => {
-    if (!G) return;
-    const dx = e.touches[0].clientX - G.x, dy = e.touches[0].clientY - G.y;
-    if (!G.on) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; if (Math.abs(dy) >= Math.abs(dx)) { G = null; return; } G.on = true; }
-    if (e.cancelable) e.preventDefault();
-    e.stopPropagation(); G.dx = dx;
-    if (G.z) { G.z.style.animation = "none"; G.z.style.transition = "none"; G.z.style.transform = `translateX(${dx}px)`; G.z.style.opacity = Math.max(.35, 1 - Math.abs(dx) / 420); }
-  }, { capture: true, passive: false });
-  const lache = e => {
-    if (!G) return;
-    const g = G; G = null; if (!g.on) return;
-    avale = Date.now();
-    const oui = e.type !== "touchcancel" && (Math.abs(g.dx) > 55 || (Math.abs(g.dx) > 18 && Date.now() - g.t < 250));
-    if (g.z) { g.z.style.transition = "transform .2s ease-out,opacity .2s"; g.z.style.transform = oui ? `translateX(${g.dx < 0 ? -60 : 60}px)` : ""; g.z.style.opacity = oui ? ".25" : ""; }
-    /* 28/11 (Marie : « je veux que le mois, il glisse comme semaine ») : en Semaine, on voit l'ancienne semaine partir, puis la nouvelle arriver
-       (le temps de la charger). En Mois, le mois d'après coupait le départ : on laisse partir l'ancien mois (0,2 s) avant d'afficher le suivant. */
-    if (oui) { const d = g.dx < 0 ? 1 : -1; if (mode === "mois") { occupe = true; setTimeout(() => { occupe = false; tourne(d); }, 200); } else tourne(d); }
+  /* glisser dans la grille ou sur le mois écrit en haut : la semaine (ou le mois) d'après, d'avant.
+     29/11 (Marie : « quand on swipe par semaine l'agenda, que ça fasse comme jour au final, pareil pour mois ») :
+     comme la journée (jour-glisse.js), la grille suit le doigt, la voisine est collée à côté, et un coup de pouce rapide suffit.
+     La semaine voisine est dessinée avec ce que le téléphone connaît déjà, puis relue dans le coffre. */
+  const ECART = 12, calmeG = matchMedia("(prefers-reduced-motion:reduce)");
+  let G = null, finit = null, partiel = false, sur = null, demande = 0, aRefaire = false;
+  const deplace = (el, x, trans) => { el.style.animation = "none"; el.style.transition = trans || "none"; el.style.transform = `translateX(${x}px)`; };
+  const voisin = (z, d) => {
+    let h, lundi = null, rdv = null; const e0 = entre; entre = "";
+    if (mode === "mois") { const m = leMois(), m0 = moisVu; moisVu = new Date(m.getFullYear(), m.getMonth() + d, 1); try { h = calendrier(); } finally { moisVu = m0; } }
+    else {
+      lundi = plusJours(S.lundi, 7 * d); const f = plusJours(lundi, 7), avant = { lundi: S.lundi, rdv: S.rdv };
+      rdv = (S.tous || []).filter(r => new Date(r.debut) >= lundi && new Date(r.debut) < f).map(r => Object.assign({}, r, { clientes: r.clientes || (S.clientes || []).find(c => c.id === r.cliente_id) }));
+      try { S.lundi = lundi; S.rdv = rdv; h = grille(); } finally { Object.assign(S, avant); }
+    }
+    entre = e0;
+    const t = document.createElement("div"); t.innerHTML = h; const el = t.firstElementChild;
+    el.removeAttribute("data-av-z"); el.classList.add("av-voisin"); el.setAttribute("aria-hidden", "true");
+    Object.assign(el.style, { position: "absolute", margin: "0", left: z.offsetLeft + "px", top: z.offsetTop + "px", width: z.offsetWidth + "px", height: z.offsetHeight + "px" });
+    z.after(el);
+    if (el.hasAttribute("data-debut")) { repartit(el, z.offsetHeight); const g0 = z.classList.contains("defile") && el.classList.contains("defile"); el.scrollTop = g0 ? z.scrollTop : 0; }
+    return { el, lundi, rdv };
   };
-  document.addEventListener("touchend", lache, true);
-  document.addEventListener("touchcancel", lache, true);
+  const range = g => { E.querySelectorAll(".av-voisin").forEach(x => x.remove()); if (g && g.vue) g.vue.style.overflowX = g.ox || ""; };
+
+  const debutG = (x, y, cible, quand) => {
+    G = null;
+    if (!cible.closest) return;
+    let ici = !!cible.closest('.vue.on[data-p="ag"] [data-av-z],.vue.on[data-p="ag"] .nav-sem');
+    /* pendant la fin du glissé, le doigt tombe sur la voisine (qu'on ne peut pas toucher) : c'est bien la grille qu'elle reprend */
+    if (!ici && finit && cible.closest('.vue.on[data-p="ag"]')) { const v = E.querySelector('.vue.on[data-p="ag"] .av-voisin'), r = v && v.getBoundingClientRect(); ici = !!r && y >= r.top && y <= r.bottom; }
+    if (finit) finit();   /* elle reprend pendant que la semaine finit de glisser : on y est tout de suite, et on repart de là */
+    if (!ici || mode === "jour" || S.onglet !== "ag" || occupe || E.classList.contains("fe") || S.moisOuvert) return;
+    const z = E.querySelector('.vue.on[data-p="ag"] [data-av-z]'); if (!z) return;
+    G = { x0: x, x1: x, y0: y, t0: quand, z, vue: z.closest(".vue"), on: false, dx: 0, ech: 1, v: {}, pts: [[x, quand]] };
+    return true;
+  };
+  const suitG = (x, y, e) => {
+    if (!G) return;
+    if (!G.on) {
+      const cote = Math.abs(x - G.x0), haut = Math.abs(y - G.y0);
+      if (cote < 8 && haut < 8) return;
+      if (haut >= cote || E.querySelector(".sg-tient") || !G.z.isConnected) { G = null; return; }   /* elle fait défiler les heures, ou déplace un rendez-vous */
+      G.on = true;
+      G.ech = innerWidth >= 700 ? +getComputedStyle(document.documentElement).getPropertyValue("--z") || 1 : 1;   /* le téléphone dessiné sur ordinateur est réduit */
+      G.pas = G.z.offsetWidth + ECART; G.ox = G.vue.style.overflowX; G.vue.style.overflowX = "hidden";
+    }
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    G.pts.push([x, e.timeStamp]); if (G.pts.length > 6) G.pts.shift();
+    G.x1 = x;
+    const dx = (x - G.x0) / G.ech, d = dx < 0 ? 1 : -1;
+    G.dx = dx;
+    if (!G.v[d]) G.v[d] = voisin(G.z, d);
+    deplace(G.z, dx);
+    [1, -1].forEach(s => { const n = G.v[s]; if (!n) return; n.el.style.visibility = s === d ? "" : "hidden"; deplace(n.el, dx + s * G.pas); });
+  };
+  const lacheG = (annule, quand) => {
+    if (!G) return;
+    const g = G; G = null;
+    if (!g.on) { if (aRefaire) setTimeout(() => { if (aRefaire && !G && !finit) { aRefaire = false; rendu(); } }, 350); return; }   /* d'abord son toucher, ensuite le dessin */
+    avale = Date.now();
+    /* les mêmes règles que la journée : la distance du pouce, ou un petit coup rapide (durées = l'heure du doigt) */
+    const t = quand == null ? g.pts[g.pts.length - 1][1] : quand, pts = g.pts.filter(p => t - p[1] < 110), a = pts[0], b = pts[pts.length - 1];
+    const vit = a && b && b[1] > a[1] ? (b[0] - a[0]) / g.ech / (b[1] - a[1]) : 0, d = g.dx < 0 ? 1 : -1, loin = Math.abs(g.dx);
+    const va = !annule && (loin > Math.min(72, g.pas * .22) ? vit * d < .3 : loin > 18 && (-vit * d > .4 || (vit * d <= 0 && t - g.t0 < 250)));
+    if (va && !g.v[d]) { g.v[d] = voisin(g.z, d); deplace(g.v[d].el, g.dx + d * g.pas); g.v[d].el.offsetWidth; }
+    if (va) g.v[d].el.style.visibility = "";
+    const but = va ? -d * g.pas : 0, ms = calmeG.matches ? 1 : Math.max(150, Math.min(320, Math.abs(but - g.dx) / Math.max(Math.abs(vit), .9) * 2.4));
+    const trans = `transform ${ms}ms cubic-bezier(.22,.8,.28,1)`;
+    deplace(g.z, but, trans);
+    [1, -1].forEach(s => { if (g.v[s]) deplace(g.v[s].el, but + s * g.pas, trans); });
+    let minuteur;
+    finit = () => {
+      clearTimeout(minuteur); finit = null; range(g);
+      if (!va) { g.z.style.transition = ""; g.z.style.transform = ""; g.z.style.animation = ""; if (aRefaire) { aRefaire = false; rendu(); } return; }
+      if (mode === "mois") { const m = leMois(); moisVu = new Date(m.getFullYear(), m.getMonth() + d, 1); }
+      else {
+        if (!partiel) sur = { jour: S.jour, lundi: S.lundi, rdv: S.rdv };   /* dernière semaine vraiment lue : on y revient s'il n'y a pas de réseau */
+        S.jour = plusJours(S.jour, 7 * d); S.lundi = g.v[d].lundi; S.rdv = g.v[d].rdv; partiel = true;
+      }
+      entre = ""; aRefaire = false; rendu();
+      E.querySelectorAll('.vue.on[data-p="ag"] .nav-sem').forEach(x => x.classList.add(d > 0 ? "sa-d" : "sa-g"));   /* le nom du mois arrive du bon côté */
+      if (mode !== "mois") recharge();
+    };
+    minuteur = setTimeout(() => finit && finit(), ms);
+  };
+  const recharge = async () => {
+    const moi = ++demande, lundi = +S.lundi;
+    try { await chargeSemaine(); }
+    catch (e) {
+      console.error(e);
+      if (moi !== demande || +S.lundi !== lundi || !sur) return;
+      if (finit) finit(); G = null; range();
+      Object.assign(S, sur); partiel = false; sur = null; rendu(); dit("Pas de réseau : réessaie dans un instant"); return;
+    }
+    if (moi !== demande || +S.lundi !== lundi) return;
+    partiel = false; sur = null;
+    if (G || finit) aRefaire = true; else rendu();   /* pas de nouveau dessin sous son doigt */
+  };
+
+  document.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) { if (G) lacheG(true); return; }
+    const cible = e.target;
+    if (!debutG(e.touches[0].clientX, e.touches[0].clientY, cible, e.timeStamp)) return;
+    if (cible.closest && cible.closest(".nav-sem")) e.stopPropagation();   /* sinon le glissé de la bande des jours (cachée ici) le prend */
+    /* la semaine touchée vient d'être redessinée (elle a repris en route) : ses touchers n'arrivent plus à la page, on les écoute sur elle */
+    if (!cible.isConnected) {
+      cible.addEventListener("touchmove", ev => suitG(ev.touches[0].clientX, ev.touches[0].clientY, ev), { passive: false });
+      cible.addEventListener("touchend", ev => lacheG(false, ev.timeStamp), { once: true });
+      cible.addEventListener("touchcancel", () => lacheG(true), { once: true });
+    }
+  }, { capture: true, passive: true });
+  document.addEventListener("touchmove", e => suitG(e.touches[0].clientX, e.touches[0].clientY, e), { capture: true, passive: false });
+  document.addEventListener("touchend", e => lacheG(false, e.timeStamp), true);
+  document.addEventListener("touchcancel", () => lacheG(true), true);
+  /* sur ordinateur, à la souris (comme la journée) */
+  document.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && !e.button) debutG(e.clientX, e.clientY, e.target, e.timeStamp); }, true);
+  document.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && e.buttons && G) suitG(e.clientX, e.clientY, e); }, { capture: true, passive: false });
+  document.addEventListener("pointerup", e => { if (e.pointerType === "mouse") lacheG(false, e.timeStamp); }, true);
+  /* semaine pas encore relue : une fiche incomplète (sans acompte) ferait encaisser trop */
+  addEventListener("click", e => {
+    if (partiel && mode === "semaine" && S.onglet === "ag" && e.target.closest && e.target.closest('.vue.on[data-p="ag"] [data-rdv]')) { e.stopPropagation(); e.preventDefault(); dit("Un instant, la semaine arrive…"); }
+  }, true);
+  { const s3 = document.createElement("style");
+    s3.textContent = `#E .av-voisin{pointer-events:none;animation:none!important;z-index:1}`;
+    document.head.appendChild(s3); }
 })();
