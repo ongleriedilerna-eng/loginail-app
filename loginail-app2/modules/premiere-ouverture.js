@@ -50,7 +50,7 @@
     ["nautile", 281, 44, 103, 29], ["telephonecoquillage", 268, 143, 66, -14], ["coquillagerose", 328, 576, 47, -9], ["huitreouverte", -4, 550, 74, 6], ["bateaupapier", 138, 740, 113, 0]];
   const prog3 = n => `<div class="po-prog3">${[1, 2, 3].map(k => `<i${k <= n ? ' class="on"' : ""}></i>`).join("")}</div>`;
   const bas = () => '<div class="voile" data-a="fermer"></div><div class="feuille"><div class="poig"></div><div class="fc"></div></div><div class="toast"></div>';
-  const legal = '<p class="po-legal">En continuant, tu acceptes nos <a data-a="lien3">conditions</a> et notre <a data-a="lien2">politique de confidentialité</a>.</p>';
+  const legal = '<p class="po-legal">En continuant, tu acceptes nos <a data-a="lien3">conditions</a><br class="po-lbr"> et notre <a data-a="lien2">politique de confidentialité</a>.</p>';
   const POMME = '<svg viewBox="0 0 17 20" fill="#fff" aria-hidden="true"><path d="M14.1 10.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C4.2 5.1 2.6 6.1 1.7 7.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM11.6 3.4c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>';
   /* 28/11 (Marie : « enlève le petit logo, mets LOGINAIL au milieu, centré, et « L'appli pensée pour les prothésistes ongulaires », et SMS, rappels, agenda… fais plusieurs versions ») : ?e1=a|b|c */
   /* 28/11 (Marie : « on gardera le numéro 2 ») : par défaut, l'écran 1 = « Ton agenda. » où le dernier mot change ; ?e1=photo = l'ancien (la photo) */
@@ -946,6 +946,16 @@
 #E .po-photo .po-brk img{position:static;display:block;width:100%;filter:drop-shadow(0 6px 8px rgba(150,60,90,.22));animation:none}
 #E .po-brk.brille>span{transform:scale(1.25) translateY(-4px)}#E .po-brk.brille>span::before{opacity:1}
 @media (prefers-reduced-motion:reduce){#E .po-tw.eclat::after{animation:none;opacity:0}}
+/* 29/11 (Lylian) : boutons trop gros par rapport aux autres applis, « En continuant… » sur 2 lignes sans mot tout seul, LOGINAIL trop petit, le visuel trop haut */
+#E .po-lbr{display:none}#E.ouv-doux .po-lbr{display:inline}
+#E.ouv-doux .po-choix .po-mapple .po-btn,#E.ouv-doux .po-choix .po-mmail{height:46px;font-size:15px}
+#E.ouv-doux .po-choix .po-bas .po-btn+.po-btn,#E.ouv-doux .po-choix .po-mmail{margin-top:10px}
+#E.ouv-doux .po-choix .po-mapple,#E.ouv-doux .po-choix .po-mmail{max-width:330px}
+#E.ouv-doux .po-mot{font-size:21px;letter-spacing:.36em;padding-left:.36em}
+#E.ouv-doux .po-e1 .po-petit.po-rang{margin-top:10px!important}
+#E.ouv-doux .po-legal{margin-top:12px!important}
+#E.ouv-doux .po-photo.po-doux{align-items:flex-end;padding-bottom:20px}
+#E.ouv-doux .po-photo.po-doux .po-bz{justify-content:flex-end;height:auto;padding-bottom:4px}
 #E .po-iso{height:72%;margin-top:34%}#E .po-act{left:26%!important;top:100%!important;--pz:40px}#E .po-iso.act-a .po-act.aa,#E .po-iso.act-b .po-act.ab{transform:translateX(-50%) translateZ(40px) rotateZ(36deg) rotateX(-56deg)}
 #E .po-b .po-photo.po-3d.grand{height:min(400px,44%)}#E .po-e1 .po-petit{font-size:13.5px!important}
 @media (max-height:700px){#E .po-b .po-photo.po-3d.grand{height:31%}#E .po-e1 .po-petit{font-size:12.5px!important;margin-top:6px!important}#E .po-e1 .po-n{margin-top:8px}}
