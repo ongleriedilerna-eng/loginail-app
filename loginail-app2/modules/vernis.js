@@ -188,7 +188,7 @@
     if (v.proch) { const d = new Date(v.proch), q = memeJour(d, now) ? "aujourd’hui " + hh(d) : "prochain rendez-vous le " + jourCourt(v.proch); return n ? n + " · " + q : q.charAt(0).toUpperCase() + q.slice(1); }
     if (!v.n) return "Pas encore venue";
     const mois = Math.floor((now - new Date(v.der)) / (30.44 * 864e5)); if (mois >= 2) return `Dernière visite il y a ${mois} mois`;
-    return n + (v.n >= FIDELE ? " · fidèle ✦" : ""); };
+    return n + (v.n >= FIDELE ? " · fidèle" : ""); };
   const vCl = VUES.cl;
   VUES.cl = () => { const tous = S.clientes, g = GARDE[S.tri]; let h;
     if (g) { S.clientes = tous.filter(g);
