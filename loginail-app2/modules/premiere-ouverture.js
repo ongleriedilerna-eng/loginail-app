@@ -57,7 +57,7 @@
   const E1 = (location.search.match(/[?&]e1=(a|b|c|d|photo|mur|notif|site|tel3d|iso|film|m|shop|orbite|doux|bracelet)(?=&|$)/) || [])[1] || (TABLE ? "doux" : "");   /* 29/11 soir : Marie préfère « en rond » = écran 1 par défaut */   /* 29/11 : Marie choisit « A · Par une prothésiste » = l'écran 1 par défaut (?e1=m = l'ancien mot qui change) */
   /* 29/11 (Marie : « pourquoi un mur de photos d'ongles ? c'est une appli pour les pros, pas une onglerie ») : ?e1=notif = les notifications qui arrivent (réservation, rappel…), ?e1=site = son site fait tout seul ; en bas « L'appli des prothésistes ongulaires. » */
   /* 29/11 (Marie : « j’aime pas la manière dont ça change ») : ?mc=glisse (le mot monte doucement, par défaut) ou ?mc=ecrit (il s’écrit lettre par lettre) */
-  const MC = (location.search.match(/[?&]mc=(glisse|ecrit)/) || [])[1] || "glisse";
+  const MC = (location.search.match(/[?&]mc=(glisse|ecrit|lettres|plume)/) || [])[1] || "glisse";   /* + lettres (les lettres arrivent une à une, en douceur) et plume (le mot se dévoile de gauche à droite, comme écrit à la main) */
   const PRO = ["mur", "notif", "site", "tel3d", "iso", "film", "shop", "orbite", "doux", "bracelet"].includes(E1);
   const DOUXC = ["o-coeurchrome", "o-noeud", "cerisedisco-grand", "o-etoileargent", "o-coeurperles", "o-strass", "o-noeudperle"];   /* 29/11 (Inès, la table) : de vrais charms d'ongles, pas des coquillages */
   /* 29/11 (Marie : « LOGINAIL en noir et en dessous SITE, AGENDA, CAISSE… qui changent ») */
@@ -205,8 +205,12 @@
     E.classList.toggle("ouv-doux", (E1 === "doux" || E1 === "bracelet") && TABLE);
     E.classList.toggle("ouv-shop", (E1 === "shop" || E1 === "orbite") && TABLE);
     if (k === "choix" && (E1 === "doux" || E1 === "bracelet")) requestAnimationFrame(() => { const tw = $(".po-tw", E); if (!tw) return; const W = tw.clientWidth; let m = 1; tw.querySelectorAll("span").forEach(sp => { const r = document.createRange(); r.selectNodeContents(sp); const w = r.getBoundingClientRect().width; if (w > W) m = Math.min(m, W / w); }); if (m < 1) tw.style.fontSize = Math.floor(m * 100) + "%"; });   /* 29/11 : tous les mots à la même taille */
-    E.classList.toggle("mc-glisse", E1 === "doux" && MC === "glisse"); E.classList.toggle("mc-ecrit", E1 === "doux" && MC === "ecrit");
-    if (k === "choix" && E1 === "doux" && MC === "ecrit" && !RM()) { const S = [...E.querySelectorAll(".po-tw span")], M = S.map(x => x.textContent), z = S[0]; let i = 0; const tape = (txt, n, fin) => { if (!z.isConnected) return; z.textContent = txt.slice(0, n); if (n < txt.length) setTimeout(() => tape(txt, n + 1, fin), 55); else fin(); }, efface = (fin) => { if (!z.isConnected) return; if (z.textContent.length) { z.textContent = z.textContent.slice(0, -1); setTimeout(() => efface(fin), 28); } else fin(); };
+    E.classList.toggle("mc-glisse", E1 === "doux" && MC === "glisse"); E.classList.toggle("mc-ecrit", E1 === "doux" && MC === "ecrit"); E.classList.toggle("mc-un", E1 === "doux" && MC !== "glisse"); E.classList.toggle("mc-lettres", E1 === "doux" && MC === "lettres"); E.classList.toggle("mc-plume", E1 === "doux" && MC === "plume");
+    if (k === "choix" && E1 === "doux" && (MC === "lettres" || MC === "plume") && !RM()) { const S = [...E.querySelectorAll(".po-tw span")], M = S.map(x => x.textContent), z = S[0]; let i = 0;
+      const pose = t => { z.classList.remove("out", "in"); if (MC === "lettres") z.innerHTML = [...t].map((c, n) => `<i style="animation-delay:${n * 45}ms">${c === " " ? "&nbsp;" : c}</i>`).join(""); else z.textContent = t; void z.offsetWidth; z.classList.add("in"); };
+      pose(M[0]); const tour = () => { if (!z.isConnected) return; z.classList.add("out"); setTimeout(() => { if (!z.isConnected) return; i = (i + 1) % M.length; pose(M[i]); setTimeout(tour, 2800); }, 650); }; setTimeout(tour, 2800); }
+    if (k === "choix" && E1 === "doux" && (MC === "lettres" || MC === "plume")) {}
+    else if (k === "choix" && E1 === "doux" && MC === "ecrit" && !RM()) { const S = [...E.querySelectorAll(".po-tw span")], M = S.map(x => x.textContent), z = S[0]; let i = 0; const tape = (txt, n, fin) => { if (!z.isConnected) return; z.textContent = txt.slice(0, n); if (n < txt.length) setTimeout(() => tape(txt, n + 1, fin), 55); else fin(); }, efface = (fin) => { if (!z.isConnected) return; if (z.textContent.length) { z.textContent = z.textContent.slice(0, -1); setTimeout(() => efface(fin), 28); } else fin(); };
       const tour = () => { if (!z.isConnected) return; efface(() => { i = (i + 1) % M.length; setTimeout(() => tape(M[i], 1, () => setTimeout(tour, 2200)), 200); }); }; setTimeout(tour, 2600); }
     else if (k === "choix" && ["orbite", "doux", "bracelet"].includes(E1) && !RM()) { const S = [...E.querySelectorAll(".po-tw span")], D = [...E.querySelectorAll(".po-dch, .po-brk")], tw = $(".po-tw", E), ce = $(".po-dc img, .po-bc", E); let i = 0, j = 0; const t = setInterval(() => { if (!S[0] || !S[0].isConnected) return clearInterval(t); const a = S[i]; a.classList.remove("on"); a.classList.add("sort"); i = (i + 1) % S.length; S[i].classList.remove("sort"); S[i].classList.add("on"); setTimeout(() => a.classList.remove("sort"), 500);
       /* la table : à chaque mot, un charm répond, la cerise tinte, un éclat traverse le mot */
@@ -960,7 +964,16 @@
 #E .po-dt.po-dt2{margin-top:4cqw;font-size:6cqw}
 #E.mc-glisse .po-dc .po-tw span{opacity:0;transform:translateY(80%);transition:opacity .9s ease,transform .9s cubic-bezier(.22,1,.36,1)}#E.mc-glisse .po-dc .po-tw span.on{opacity:1;transform:none}#E.mc-glisse .po-dc .po-tw span.sort{opacity:0;transform:translateY(-80%)}
 #E.mc-ecrit .po-dc .po-tw span{display:none}#E.mc-ecrit .po-dc .po-tw span:first-child{display:block;opacity:1;transform:none;transition:none}#E.mc-ecrit .po-dc .po-tw span:first-child::after{content:"";display:inline-block;width:1.5px;height:.9em;margin-left:2px;vertical-align:-.08em;background:#B03562;animation:poCurseur 1s steps(1) infinite}
-@keyframes poCurseur{50%{opacity:0}}#E .po-e1 .po-pour{margin:0!important;font:400 15px/1.4 Jost,sans-serif!important;color:#5F5751!important;letter-spacing:.01em;text-align:center}@media (max-width:370px){#E .po-e1 .po-pour{font-size:13.5px!important}}#E .po-dt2 .po-tw{width:72cqw}
+@keyframes poCurseur{50%{opacity:0}}
+#E.mc-un .po-dc .po-tw span{display:none}#E.mc-un .po-dc .po-tw span:first-child{display:block;opacity:1;transform:none;transition:none}
+#E.mc-lettres .po-dc .po-tw span:first-child i{display:inline-block;font-style:inherit;opacity:0;transform:translateY(.35em);animation:poLettre .5s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes poLettre{to{opacity:1;transform:none}}
+#E.mc-lettres .po-dc .po-tw span:first-child.out i{opacity:1;transform:none;animation:poLettreOut .4s ease-in forwards;animation-delay:0s!important}
+@keyframes poLettreOut{to{opacity:0;transform:translateY(-.3em)}}
+#E.mc-plume .po-dc .po-tw span:first-child.in{animation:poPlume 1.1s cubic-bezier(.45,0,.2,1) both}
+#E.mc-plume .po-dc .po-tw span:first-child.out{animation:poPlumeOut .6s ease-in both}
+@keyframes poPlume{from{clip-path:inset(0 100% 0 0);opacity:.2}to{clip-path:inset(0 0 0 0);opacity:1}}
+@keyframes poPlumeOut{from{clip-path:inset(0 0 0 0);opacity:1}to{clip-path:inset(0 0 0 100%);opacity:0}}#E .po-e1 .po-pour{margin:0!important;font:400 15px/1.4 Jost,sans-serif!important;color:#5F5751!important;letter-spacing:.01em;text-align:center}@media (max-width:370px){#E .po-e1 .po-pour{font-size:13.5px!important}}#E .po-dt2 .po-tw{width:72cqw}
 /* 29/11 (Marie : « enlève les cerises, mets-la à la place de la perle ») : plus de grande cerise, elle est au milieu du bracelet / dans le cercle */
 /* 29/11 (Lylian) : boutons trop gros par rapport aux autres applis, « En continuant… » sur 2 lignes sans mot tout seul, LOGINAIL trop petit, le visuel trop haut */
 #E .po-lbr{display:none}#E.ouv-doux .po-lbr{display:inline}
