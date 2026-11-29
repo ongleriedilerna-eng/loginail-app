@@ -827,7 +827,7 @@
 #E .po-iso.act-a .po-act.aa,#E .po-iso.act-b .po-act.ab{opacity:1;transform:translateX(-50%) translateZ(190px) rotateZ(36deg) rotateX(-56deg)}
 @media (max-height:700px){#E .po-act{font-size:10.5px;padding:5px 10px}}
 @media (prefers-reduced-motion:reduce){#E .po-iso{animation:none}}
-#E .po-iso{height:76%;margin-top:22%}#E .po-act{left:62%!important;top:104%!important;--pz:40px}#E .po-iso.act-a .po-act.aa,#E .po-iso.act-b .po-act.ab{transform:translateX(-50%) translateZ(40px) rotateZ(36deg) rotateX(-56deg)}
+#E .po-iso{height:72%;margin-top:34%}#E .po-act{left:26%!important;top:100%!important;--pz:40px}#E .po-iso.act-a .po-act.aa,#E .po-iso.act-b .po-act.ab{transform:translateX(-50%) translateZ(40px) rotateZ(36deg) rotateX(-56deg)}
 #E .po-b .po-photo.po-3d.grand{height:min(400px,44%)}#E .po-e1 .po-petit{font-size:13.5px!important}
 @media (max-height:700px){#E .po-b .po-photo.po-3d.grand{height:31%}#E .po-e1 .po-petit{font-size:12.5px!important;margin-top:6px!important}#E .po-e1 .po-n{margin-top:8px}}
 @media (max-height:620px){#E .po-b .po-photo.po-3d.grand{height:24%}#E .po-e1 .po-petit{font-size:11.5px!important}}`;
