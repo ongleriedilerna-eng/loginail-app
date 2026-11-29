@@ -116,9 +116,9 @@
   /* ---------- les notes ---------- */
   /* s = [{q, r}] : r = "oui" / "non" (Oui/Non), le choix, ou le texte (métier) ; {r} sans q = écrit à la main (ligne ✦).
      Les anciennes réponses écrites à la main sous une question (avant le 21/11 : « Oui, mariée ») deviennent des lignes ✦. */
-  const litNotes = c => { const t = c.notes || ""; let o = null; if (t[0] === "{") try { o = JSON.parse(t); } catch (e) {} if (!o || !o.v) return { t, s: [], fp: 0, d: [] };
+  const litNotes = c => { const t = c.notes || ""; let o = null; if (t[0] === "{") try { o = JSON.parse(t); } catch (e) {} if (!o || !o.v) return { t, s: [], fp: 0, d: [], av: "" };
     const s = []; (o.s || []).forEach(x => { if (!x || !x.r) return; const q = x.q && Qde(x.q); if (q && valide(q, x.r)) { if (!s.some(y => y.q === x.q)) s.push({ q: x.q, r: x.r }); } else s.push({ r: String(x.r) }); });
-    return { t: o.t || "", s, fp: +o.fp || 0, d: Array.isArray(o.d) ? o.d.filter(x => x && +x.m > 0) : [] }; };   /* 24/11 : d = ce qu'elle doit (modules/dettes.js) */
+    return { t: o.t || "", s, fp: +o.fp || 0, d: Array.isArray(o.d) ? o.d.filter(x => x && +x.m > 0) : [], av: typeof o.av === "string" ? o.av : "" }; };   /* 29/11 (D158) : av = date où on lui a demandé un avis Google (modules/avis.js) */   /* 24/11 : d = ce qu'elle doit (modules/dettes.js) */
   window.__fiParler = c => { const s = litNotes(c).s, x = s.find(x => PARLER[x.q] && x.r !== "non"); return x ? PARLER[x.q] : "Demande-lui ce qu’elle a fait de beau ces derniers temps."; };
 
   /* ---------- l'ordre des carrés : rangé par elle, gardé dans son COMPTE (user_metadata.fiche_ordre), vaut pour toutes ses clientes ---------- */
@@ -131,7 +131,7 @@
   const carres = c => { const s = litNotes(c).s, ord = litOrdre() || QS.map(q => q[0]), pos = k => { const i = ord.indexOf(k); return i < 0 ? 900 + QS.findIndex(q => q[0] === k) : i; };
     const a = s.filter(x => x.q).sort((x, y) => pos(x.q) - pos(y.q)).map(x => { const q = Qde(x.q); return { id: x.q, ic: x.q, non: q[2] === "on" && x.r === "non", t: motCarre(q, x.r), v: x.r }; });
     s.forEach((x, i) => { if (!x.q) a.push({ id: "L" + i, ic: "autre", t: x.r, v: x.r, libre: true }); }); return a; };
-  async function ecritNotes(id, o) { const c0 = S.clientes.find(x => x.id === id), fp = o.fp != null ? o.fp : (c0 ? litNotes(c0).fp : 0), d = o.d || (c0 ? litNotes(c0).d : []); const notes = (o.s.length || fp || d.length) ? JSON.stringify(Object.assign({ v: 1, t: o.t, s: o.s, fp }, d.length ? { d } : {})) : (o.t || null); const c = S.clientes.find(x => x.id === id); if (c) c.notes = notes;
+  async function ecritNotes(id, o) { const c0 = S.clientes.find(x => x.id === id), fp = o.fp != null ? o.fp : (c0 ? litNotes(c0).fp : 0), d = o.d || (c0 ? litNotes(c0).d : []), av = o.av != null ? o.av : (c0 ? litNotes(c0).av : ""); const notes = (o.s.length || fp || d.length || av) ? JSON.stringify(Object.assign({ v: 1, t: o.t, s: o.s, fp }, d.length ? { d } : {}, av ? { av } : {})) : (o.t || null); const c = S.clientes.find(x => x.id === id); if (c) c.notes = notes;
     const { error } = await sb.from("clientes").update({ notes }).eq("id", id); if (error) dit("Pas enregistré, réessaie"); return !error; }
   window.__notes = { lit: c => litNotes(c), ecrit: (id, o) => ecritNotes(id, o), montre: () => { if (ONG === "fiche" && E.classList.contains("fe") && $(".fi-sw", E)) montre(true); } };
 
