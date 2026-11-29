@@ -141,11 +141,12 @@
   const nomJour = d => `${JOURS[(d.getDay() + 6) % 7].toLowerCase()} ${d.getDate() === 1 ? "1er" : d.getDate()} ${MOIS[d.getMonth()]}`;
   const choisies = () => [...D.sel.values()].sort((a, b) => a.d - b.d || a.t - b.t);
   function message() {
-    const l = D.sel.size ? choisies() : semaine(), G = new Map(), p = D.P[D.p];
+    const l = D.sel.size ? choisies() : semaine(), G = new Map();
     if (!l.length) return "";
     l.forEach(({ d, t }) => { const k = nomJour(d); G.set(k, (G.get(k) || []).concat(hh(t))); });
     const lignes = [...G].map(([j, h]) => `• ${j} à ${h.length > 1 ? h.slice(0, -1).join(", ") + " ou " + h[h.length - 1] : h[0]}`);
-    return `Bonjour ! ${p && !p.toutes ? `Pour « ${p.nom} », il` : "Il"} me reste :\n${lignes.join("\n")}\n${l.length > 1 ? "Qu’est-ce qui vous arrange ?" : "Est-ce que ça vous va ?"}`;
+    /* 29/11 (Marie) : le message envoyé = juste les dates, jamais le nom de la prestation */
+    return `Bonjour ! Il me reste :\n${lignes.join("\n")}\n${l.length > 1 ? "Qu’est-ce qui vous arrange ?" : "Est-ce que ça vous va ?"}`;
   }
 
   /* ---------- 6 · la fenêtre ---------- */
