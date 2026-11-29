@@ -54,7 +54,7 @@
   const POMME = '<svg viewBox="0 0 17 20" fill="#fff" aria-hidden="true"><path d="M14.1 10.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C4.2 5.1 2.6 6.1 1.7 7.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM11.6 3.4c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>';
   /* 28/11 (Marie : « enlève le petit logo, mets LOGINAIL au milieu, centré, et « L'appli pensée pour les prothésistes ongulaires », et SMS, rappels, agenda… fais plusieurs versions ») : ?e1=a|b|c */
   /* 28/11 (Marie : « on gardera le numéro 2 ») : par défaut, l'écran 1 = « Ton agenda. » où le dernier mot change ; ?e1=photo = l'ancien (la photo) */
-  const E1 = (location.search.match(/[?&]e1=(a|b|c|d|photo|mur|notif|site|tel3d|iso|film)/) || [])[1] || (TABLE ? "m" : "");
+  const E1 = (location.search.match(/[?&]e1=(a|b|c|d|photo|mur|notif|site|tel3d|iso|film|m)/) || [])[1] || (TABLE ? "iso" : "");   /* 29/11 : Marie choisit « A · Par une prothésiste » = l'écran 1 par défaut (?e1=m = l'ancien mot qui change) */
   /* 29/11 (Marie : « pourquoi un mur de photos d'ongles ? c'est une appli pour les pros, pas une onglerie ») : ?e1=notif = les notifications qui arrivent (réservation, rappel…), ?e1=site = son site fait tout seul ; en bas « L'appli des prothésistes ongulaires. » */
   const PRO = ["mur", "notif", "site", "tel3d", "iso", "film"].includes(E1);
   /* 29/11 (Marie : « les notifs c'est éclaté… un truc 3D avec un agenda, un mockup design de fou ») : ?e1=tel3d = l'iPhone en 3D avec l'agenda, un rendez-vous sort de l'écran ; ?e1=iso = vue éclatée, le téléphone couché, les rendez-vous flottent au-dessus */
@@ -83,7 +83,7 @@
       <div class="po-vt g"><img src="${IMG}a-monsite.webp" alt=""></div><div class="po-vt d"><img src="${IMG}a-sms.webp" alt=""></div>
       <div class="po-vt m">${ECRANS.map((n, k) => `<img class="${k ? "" : "on"}" src="${IMG}a-${n}.webp" alt="">`).join("")}</div></div>`;
   /* 29/11 (Marie : « écris en plus petit L'appli des prothésistes ongulaires, et une idée de ce que je peux écrire à la place ? ») : ?t1=a|b = un grand titre, la phrase en petit dessous */
-  const T1 = (location.search.match(/[?&]t1=(a|b|c|d|e|0)/) || [])[1] || (E1 === "iso" ? "c" : E1 === "tel3d" || E1 === "film" ? "a" : "");
+  const T1 = (location.search.match(/[?&]t1=(a|b|c|d|e|0)/) || [])[1] || (E1 === "iso" ? "d" : E1 === "tel3d" || E1 === "film" ? "a" : "");
   const GRAND1 = { a: "Tes clientes réservent.<br><em>Toi, tu poses.</em>", b: "Elles réservent<br><em>même la nuit.</em>", c: "Le carnet de ton salon.<br><em>En mieux.</em>", d: "Par une prothésiste.<br><em>Pour les prothésistes.</em>", e: "Le carnet de ton salon.<br><em>En mieux.</em>" };
   /* 29/11 (Marie) : t1=c = « Le carnet de ton salon. En mieux. » + « Il se souvient de tout… » en petit */
   const PETIT1 = { c: "Il se souvient de tout : sa couleur d’il y a 5 mois, son café avec deux sucres, ce qu’elle te doit.", d: "Agenda, clientes, site, rappels SMS : tout ton salon dans une appli.", e: "Pensée par une prothésiste, pour les prothésistes." };
