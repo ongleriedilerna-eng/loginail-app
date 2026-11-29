@@ -241,7 +241,8 @@
     const haut = (k, n) => { const N = nom(k); return { N, CH: 18 * K * k + N.l.length * N.fs * 1.05 + (6 + 32 + 14 + 14) * K * k + rangs * (chDe(n) + 4) * K * k + (12 + 13 + 8 + 18 + 14) * K * k }; };
     let LIG = 4; while (LIG > 4 && TOP + haut(1, LIG).CH > CB_MAX) LIG--;
     let k = 1, L = haut(1, LIG); for (let n = 0; n < 12 && TOP + L.CH > CB_MAX && k > .6; n++) { k = Math.max(.6, k * (CB_MAX - TOP) / L.CH - .005); L = haut(k, LIG); }
-    TOP = Math.max(200, 250 + (1330 - (L.CH + 41 * K)) / 2);   /* 21/11 nuit (Marie : « un grand fond avec rien ») : carte + « réserve ici » centrées dans la zone visible d'Instagram */
+    /* 29/11 (Marie, version B) : comme la semaine, la carte va de 235 à 1585 px (elle grandit jusqu'à × 1,35) ; « réserve ici » tout en bas (1640) */
+    TOP = 235; for (let n = 0; n < 14; n++) { const kk = Math.min(1.35, Math.max(.6, k * (1585 - TOP) / L.CH)); if (Math.abs(kk - k) < .003) break; k = kk; L = haut(k, LIG); }
     const CH = L.CH, CB = TOP + CH;
     cx.save(); cx.shadowColor = "rgba(30,20,22,.28)"; cx.shadowBlur = 40; cx.shadowOffsetY = 18; cx.fillStyle = carte; rond(cx, X, TOP, CW, CH, 26 * K); cx.fill(); cx.restore();
     cx.textAlign = "center"; cx.textBaseline = "alphabetic"; let y = TOP + 18 * K * k; cx.font = police(L.N.fs); cx.fillStyle = a;
@@ -280,7 +281,7 @@
     if (!c1) { etoileSur(cx, X + 4 * K, TOP - 4 * K, 30 * K); etoileSur(cx, X + 22 * K, TOP - 22 * K, 14 * K); } if (!c2) { etoileSur(cx, W - X - 4 * K, TOP - 2 * K, 24 * K); etoileSur(cx, W - X - 22 * K, TOP - 20 * K, 12 * K); }
     /* « réserve ici : » en petit à gauche, sous la carte : elle pose son lien (le sticker d'Instagram) juste à côté */
     /* (Marie) la pilule en BLANC comme la carte, écriture de la carte */
-    { cx.font = `400 ${11 * K}px Jost, sans-serif`; const ici = RESA() === "insta" ? TXT_INSTA : "réserve ici :", tw = cx.measureText(ici).width, pw = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = Math.min(CB + 16 * K, 1500);
+    { cx.font = `400 ${11 * K}px Jost, sans-serif`; const ici = RESA() === "insta" ? TXT_INSTA : "réserve ici :", tw = cx.measureText(ici).width, pw = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = 1640;
       cx.save(); cx.shadowColor = "rgba(30,20,22,.22)"; cx.shadowBlur = 24; cx.shadowOffsetY = 8; cx.fillStyle = carte; rond(cx, px, py, pw, ph, ph / 2); cx.fill(); cx.restore();
       cx.fillStyle = t; cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillText(ici, px + 12 * K, py + ph / 2 + 1); }
     return c; }
@@ -298,7 +299,11 @@
     /* la mise en page (en px de l'image 1080 × 1920) : rien d'important dans les 250 px du haut ni les 340 px du bas (barres d'Instagram)
        carte de 270 à 1250 au plus · « réserve ici ↓ » à 1272 · place vide pour l'autocollant « Lien » · signature qui finit à 1575 */
     let TOP = 220; const CB_MAX = 1457, Y_ICI = 1272, Y_SIG = 1575 - 27 * K;
-    const X = 26 * K, CW = W - 2 * X, PADX = 22 * K;
+    /* 29/11 (Marie : « le carré est trop petit, pas assez lisible », version B) : carte presque bord à bord, de 235 à 1585 px,
+       tout grandit pour la remplir ; « réserve ici » descendu tout en bas (1640) ; plus de « 45 min » sous chaque heure
+       (déjà écrit en haut : « créneaux de 45 min ») → des heures plus grosses. */
+    const BAS = 1585, Y_RESA = 1640;
+    const X = 11 * K, CW = W - 2 * X, PADX = 16 * K;
     const police = (k, fs) => `400 ${fs}px ${s.pol[0]}, 'Great Vibes', cursive`;
     /* le nom : il rétrécit, puis passe sur 2 lignes s'il est très long */
     const nomLignes = k => { const max = CW - 2 * PADX; let fs = 34 * K * k * s.pol[1]; cx.font = police(k, fs);
@@ -313,7 +318,7 @@
     /* 21/11 nuit (Marie : « pas de + 2 autres ») : comme le mois — 6 heures au plus, en pastilles TOUTES de la même largeur,
        rangées en colonnes (2e ligne si besoin), jamais de « + N autres » */
     const STY = "B",   /* 21/11 nuit : Marie choisit B (colonnes) ; A, C, D gardés ici au cas où */ JL = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
-    const RG = sem.p ? 38 : 28;   /* 26/11 : avec la durée écrite sous chaque heure (« 1h30 »), une heure prend plus de place */
+    const RG = 28;   /* 29/11 (B) : plus de durée sous chaque heure */
     const ligneJour = j => j.libres.slice(0, 6).map(hTxt), gapP = k => 5 * K * k, zoneP = k => CW - 2 * PADX - 66 * K * k - 8 * K * k;
     const pwF = k => Math.max(pw("10H00", k), ...sem.jours.flatMap(j => ligneJour(j).map(t2 => pw(t2, k))));
     const parLigne = k => Math.max(1, Math.min(3, Math.floor((zoneP(k) + gapP(k)) / (pwF(k) + gapP(k)))));   /* 3 par ligne : 2 lignes de 3, bien carré */
@@ -325,8 +330,12 @@
       const c0 = !nj ? 44 * K * k : STY === "B" ? (30 + 38 + Math.max(2, nH) * RG + 14) * K * k : STY === "C" ? Math.ceil(nj / 2) * (30 + 2 * 21 + 12 + 8) * K * k : STY === "D" ? rangs.reduce((s2, li) => s2 + (16 + nl(li) * 21 + 8) * K * k, 0) : rangs.reduce((s2, li) => s2 + hautRang(li, k), 0);
       const corps = c0 + 12 * K * k + 26 * K * k; return { N, rangs, tete, CH: tete + corps }; };
     let k = 1, M = mise(1); for (let n = 0; n < 12 && TOP + M.CH > CB_MAX && k > .6; n++) { k = Math.max(.6, k * (CB_MAX - TOP) / M.CH - .005); M = mise(k); }
-    TOP = Math.max(200, 250 + (1330 - (M.CH + 41 * K)) / 2);   /* 21/11 nuit (Marie : « un grand fond avec rien ») : carte + « réserve ici » centrées dans la zone visible d'Instagram */
-    const CH = M.CH, CB = TOP + CH;
+    /* la carte remplit de 235 à BAS : elle grandit (jusqu'à × 1,4), puis les colonnes s'allongent pour finir pile en bas */
+    /* sans aucune dispo : la petite carte au milieu, comme avant (une grande carte presque vide ferait triste) */
+    const VIDE = !M.rangs.length;
+    if (VIDE) TOP = Math.max(200, 250 + (1330 - (M.CH + 41 * K)) / 2);
+    else { TOP = 235; for (let n = 0; n < 14; n++) { const kk = Math.min(1.4, Math.max(.6, k * (BAS - TOP) / M.CH)); if (Math.abs(kk - k) < .003) break; k = kk; M = mise(k); } }
+    const EXTRA = VIDE ? 0 : Math.max(0, BAS - TOP - M.CH), CH = M.CH + EXTRA, CB = TOP + CH;
     /* les 2 charms de son site, posés de travers comme sur la maquette (en haut à gauche, en bas à droite) */
     const charm = async (n, x, y, w, r) => { try { const im = await img(base() + "charms/" + n + ".png").catch(() => img(SITE + "charms/" + n + ".webp")).catch(() => img(SITE + "charms/" + n + ".png")), h = w * im.naturalHeight / im.naturalWidth; cx.save(); cx.translate(x + w / 2, y + h / 2); cx.rotate(r * Math.PI / 180);
         cx.shadowColor = "rgba(0,0,0,.25)"; cx.shadowBlur = 8 * K; cx.shadowOffsetY = 6 * K; cx.drawImage(im, -w / 2, -h / 2, w, h); cx.restore(); return true; } catch (e) { return false; } };
@@ -355,14 +364,13 @@
     if (!M.rangs.length) { cx.font = `italic 500 ${18 * K * k}px 'Cormorant Garamond', serif`; cx.globalAlpha = .6; cx.textBaseline = "middle"; cx.fillText("pas de dispo cette semaine ♡", W / 2, y + 22 * K * k); cx.globalAlpha = 1; }
     const fontH = z => POLICE_H().replace("{f}", z), jr = li => sem.jours[M.rangs.indexOf(li)];
     if (STY === "B" && M.rangs.length) {   /* B · colonnes : un jour = une colonne, les heures les unes sous les autres */
-      const n = M.rangs.length, g = 6 * K * k, cwB = (CW - 2 * PADX - (n - 1) * g) / n, hB = (30 + 38 + Math.max(2, Math.max(1, ...M.rangs.map(li => li.h.length))) * RG + 6) * K * k;
-      let fh = 14 * K * k; cx.font = fontH(fh); while (fh > 7 * K && Math.max(...M.rangs.flatMap(li => li.h.map(h => largeurFixe(cx, h).w))) > cwB - 8 * K * k) { fh -= .5 * K; cx.font = fontH(fh); }
+      const n = M.rangs.length, g = 6 * K * k, cwB = (CW - 2 * PADX - (n - 1) * g) / n, hB = (30 + 38 + Math.max(2, Math.max(1, ...M.rangs.map(li => li.h.length))) * RG + 6) * K * k + EXTRA, PAS = RG * K * k + EXTRA / Math.max(2, ...M.rangs.map(li => li.h.length));
+      let fh = 20 * K * k; cx.font = fontH(fh); while (fh > 7 * K && Math.max(...M.rangs.flatMap(li => li.h.map(h => largeurFixe(cx, h).w))) > cwB - 6 * K * k) { fh -= .5 * K; cx.font = fontH(fh); }
       M.rangs.forEach((li, c) => { const x = X + PADX + c * (cwB + g), mx = x + cwB / 2, j = jr(li), plein = !li.h.length; cx.fillStyle = pil; if (plein) cx.globalAlpha = .45; rond(cx, x, y, cwB, hB, 14 * K * k); cx.fill(); cx.globalAlpha = 1;   /* 27/11 : un jour complet, case plus pâle */
         cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = t; cx.globalAlpha = .6; cx.font = `500 ${10 * K * k}px Jost, sans-serif`; cx.fillText(JC[j.i].replace(".", "").toUpperCase(), mx, y + 16 * K * k); cx.globalAlpha = 1;
         cx.fillStyle = a; if (plein) cx.globalAlpha = .45; cx.font = `500 ${24 * K * k}px 'Cormorant Garamond', Georgia, serif`; cx.fillText(String(j.d.getDate()), mx, y + 43 * K * k); cx.globalAlpha = 1;
         cx.fillStyle = t; cx.font = fontH(fh); if (plein) complet(cx, mx, y + 82 * K * k, K * k, a, fgC, "c", cwB - 10 * K * k);
-        li.h.forEach((h, i) => { cx.fillStyle = t; cx.font = fontH(fh); ecritFixe(cx, h, mx, y + (82 + i * RG) * K * k, "center");
-          if (sem.p) { cx.globalAlpha = .55; cx.font = `400 ${Math.min(9.5 * K * k, fh * .7)}px Jost, sans-serif`; cx.fillText(dureeTxt(sem.p.vraie), mx, y + (82 + i * RG + 14) * K * k); cx.globalAlpha = 1; } }); });
+        li.h.forEach((h, i) => { cx.fillStyle = t; cx.font = fontH(fh); ecritFixe(cx, h, mx, y + 82 * K * k + i * PAS, "center"); }); });
       y += hB; }
     else if (STY === "C" && M.rangs.length) {   /* C · cartes : 2 jours par rangée, chaque jour sa petite carte, heures en 3 colonnes */
       const g = 8 * K * k, cwC = (CW - 2 * PADX - g) / 2, hC = (30 + 2 * 21 + 12) * K * k;
@@ -391,7 +399,7 @@
     /* la pastille « réserve ici ↓ » au-dessus de la place vide pour l'autocollant « Lien », puis la signature (toujours là, non désactivable) */
     /* 21/11 nuit (Marie) : comme le mois — « loginail.fr » en petit dans la carte, pilule BLANCHE à gauche, plus de signature en bas */
     cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = t; cx.globalAlpha = .55; cx.font = `400 ${11 * K * k}px Jost, sans-serif`; cx.fillText("loginail.fr", W / 2, CB - 18 * K * k); cx.globalAlpha = 1;
-    { cx.font = `400 ${11 * K}px Jost, sans-serif`; const ici = RESA() === "insta" ? TXT_INSTA : "réserve ici :", tw = cx.measureText(ici).width, pw2 = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = Math.min(CB + 16 * K, 1500);
+    { cx.font = `400 ${11 * K}px Jost, sans-serif`; const ici = RESA() === "insta" ? TXT_INSTA : "réserve ici :", tw = cx.measureText(ici).width, pw2 = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = VIDE ? Math.min(CB + 16 * K, 1500) : Y_RESA;
       cx.save(); cx.shadowColor = "rgba(30,20,22,.22)"; cx.shadowBlur = 24; cx.shadowOffsetY = 8; cx.fillStyle = carte; rond(cx, px, py, pw2, ph, ph / 2); cx.fill(); cx.restore();
       cx.fillStyle = t; cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillText(ici, px + 12 * K, py + ph / 2 + 1); }
     return c; }
