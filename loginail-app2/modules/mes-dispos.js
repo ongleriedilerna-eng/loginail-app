@@ -34,8 +34,16 @@
       const n = Math.floor((sN - s0) / pas) + 1;
       for (let k = 0; k < n; k++) out.push(d && !g ? sN - (n - 1 - k) * pas : s0 + k * pas);
     };
-    let cur = ouv, g = 0;
-    B.forEach(z => { if (z[0] > cur) range(cur, z[0], g, z[2]); if (z[1] > cur) { cur = z[1]; g = z[2]; } else if (z[1] === cur && z[2]) g = 1; });
+    /* 29/11 (Marie : « 8h-14h d'affilée, Léana à 16h45, pose américaine : tu me proposes 14h, la logique c'est 15h ») :
+       après 4 h ou plus de clientes d'affilée (moins de 30 min entre deux = d'affilée), si une cliente arrive ensuite,
+       les heures se collent à CELLE D'APRÈS (15h → 16h45) : la pro souffle après sa grosse matinée. Sinon, rien ne change. */
+    const LONGUE = 240;
+    let cur = ouv, g = 0, deb = ouv;
+    B.forEach(z => {
+      if (z[0] > cur) range(cur, z[0], g && !(z[2] && cur - deb >= LONGUE), z[2]);
+      if (z[1] > cur) { if (!(g && z[2] && z[0] - cur < PAS)) deb = z[0]; cur = z[1]; g = z[2]; }
+      else if (z[1] === cur && z[2]) { if (!g) deb = z[0]; g = 1; }
+    });
     if (fin > cur) range(cur, fin, g, 0);
     return out;
   }
