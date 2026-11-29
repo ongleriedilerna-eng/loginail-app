@@ -4,13 +4,13 @@
    Maquettes qui font foi : site-perso-d127/idees/creer-dans-appli-2611/compte.html?v=b + compte-choix.html (B · Photo en haut, validée : « on va prendre la B »),
    premiere-ouverture.html (la grille des liens, le BAM), colonne.js (Personnaliser en colonne).
    Sur téléphone (appli iPhone, ou Safari sur téléphone), quand personne n'est connecté :
-   0 · le choix : grande photo de pose + 3 charms, « L'appli des prothésistes / « Ton site, ton agenda, tes clientes. » », « Créer mon compte ✦ » / « J'ai déjà un compte ».
+   0 · le choix : grande photo de pose + 3 charms, « L'appli des prothésistes / « Ton site, ton agenda, tes clientes. » », « Créer mon compte » / « J'ai déjà un compte ».
    1 · son e-mail (« Crée ton compte pro » ou « Contente de te revoir ») → 2 · le code en 6 cases (la suite arrive toute seule).
        « J'ai déjà un compte » : directement son Accueil. « Continuer avec Apple » : toujours affiché (voir apple() plus bas).
-   3 · son prénom (écran à part) → 4 · « Enchantée, Marie ✦ » SUR UNE LIGNE (Marie : « Enchantée Marie sur une seule ligne ») + paillettes → « Créer mon site ✦ »
+   3 · son prénom (écran à part) → 4 · « Enchantée, Marie » SUR UNE LIGNE (Marie : « Enchantée Marie sur une seule ligne ») + paillettes → « Créer mon site »
    5 · Colle ton lien (« Où trouver ton lien ? » en 2 rangées de 3) → 6 · la VRAIE création de loginail.fr, puis Personnaliser en « écran + colonne à droite »
    7 · Mets ton site en ligne = abonnement Apple, 1er mois offert (modules/abonnement.js), ou « Plus tard » (brouillon, appli fermée : pas payé = pas d'accès)
-   8 · l'Accueil : « Ton site est en ligne ✦ ».
+   8 · l'Accueil : « Ton site est en ligne ».
    Le « ça vibre et BAM » n'ouvre plus l'appli (Marie : « ça va être quand elle clique sur Mon site ») : c'est l'écran « Mon site » tant qu'elle n'a pas de site.
    Le compte existe dès le code, mais rien n'est écrit sur le serveur avant le paiement (il refuse) : son site reste dans le téléphone jusque-là.
    Sur ordinateur : rien de tout ça (pas de version ordinateur), seulement la connexion. ?parcours = essai sans e-mail ni paiement (Apple simulé). */
@@ -98,14 +98,14 @@
   const T1 = (location.search.match(/[?&]t1=(a|b|c|d|e|0)/) || [])[1] || (E1 === "iso" || E1 === "shop" ? "d" : E1 === "tel3d" || E1 === "film" ? "a" : "");
   const GRAND1 = { a: "Tes clientes réservent.<br><em>Toi, tu poses.</em>", b: "Elles réservent<br><em>même la nuit.</em>", c: "Le carnet de ton salon.<br><em>En mieux.</em>", d: "Par une prothésiste.<br><em>Pour les prothésistes.</em>", e: "Le carnet de ton salon.<br><em>En mieux.</em>" };
   /* 29/11 (Marie) : t1=c = « Le carnet de ton salon. En mieux. » + « Il se souvient de tout… » en petit */
-  const PETIT1 = { c: "Il se souvient de tout : sa couleur d’il y a 5 mois, son café avec deux sucres, ce qu’elle te doit.", d: ["Agenda", "Clientes", "Caisse", "Site", "Rappels SMS"].map(m => `<span>${m}</span>`).join("<i>✦</i>"), e: "Pensée par une prothésiste, pour les prothésistes." };
-  const TETE1 = () => E1 === "doux" || E1 === "bracelet" ? `<div class="po-e1"><div class="po-mot">LOGINAIL</div><p class="po-petit po-rang">${["Réservations", "Caisse", "Site", "Rappels SMS"].map(m => `<span>${m}</span>`).join("<i>✦</i>")}</p></div>`
-    : E1 === "orbite" ? `<div class="po-e1"><div class="po-mot">LOGINAIL</div><h2 class="po-n po-gl">Tu n’as pas de<em class="po-tw">${TNP.map((m, k) => `<span class="${k ? "" : "on"}">${m} ?</span>`).join("")}</em><span class="po-ici">Ici, tu l’as.</span></h2><p class="po-petit po-rang">${["Réservations", "Caisse", "Site", "Rappels SMS"].map(m => `<span>${m}</span>`).join("<i>✦</i>")}</p></div>`
+  const PETIT1 = { c: "Il se souvient de tout : sa couleur d’il y a 5 mois, son café avec deux sucres, ce qu’elle te doit.", d: ["Agenda", "Clientes", "Caisse", "Site", "Rappels SMS"].map(m => `<span>${m}</span>`).join("<i>·</i>"), e: "Pensée par une prothésiste, pour les prothésistes." };
+  const TETE1 = () => E1 === "doux" || E1 === "bracelet" ? `<div class="po-e1"><div class="po-mot">LOGINAIL</div><p class="po-petit po-rang">${["Réservations", "Caisse", "Site", "Rappels SMS"].map(m => `<span>${m}</span>`).join("<i>·</i>")}</p></div>`
+    : E1 === "orbite" ? `<div class="po-e1"><div class="po-mot">LOGINAIL</div><h2 class="po-n po-gl">Tu n’as pas de<em class="po-tw">${TNP.map((m, k) => `<span class="${k ? "" : "on"}">${m} ?</span>`).join("")}</em><span class="po-ici">Ici, tu l’as.</span></h2><p class="po-petit po-rang">${["Réservations", "Caisse", "Site", "Rappels SMS"].map(m => `<span>${m}</span>`).join("<i>·</i>")}</p></div>`
     : PRO ? `<div class="po-e1"><div class="po-mot po-murm"><img src="${IMG}c-cerisedisco-grand.webp" alt="">LOGINAIL</div>${T1 && T1 !== "0" ? `<h2 class="po-n po-gl">${GRAND1[T1]}</h2><p class="po-petit${T1 === "d" ? " po-rang" : ""}">${PETIT1[T1] || "L’appli des prothésistes ongulaires"}</p>` : `<h2 class="po-n po-gl">L’appli des<br><em>prothésistes ongulaires.</em></h2>`}</div>`
     : E1 === "m" ?`<div class="po-e1"><div class="po-mot">LOGINAIL</div><h2 class="po-n po-gl">L’appli pensée pour<br><em>les prothésistes ongulaires.</em></h2></div>`
     : E1 === "d" ? `<div class="po-e1"><div class="po-mot">LOGINAIL</div><h2 class="po-n po-gl">L’appli pensée pour<br><em>les prothésistes ongulaires.</em></h2><div class="po-icos"><span>${ICO.site}Ton site</span><span>${ICO.agenda}Ton agenda</span><span>${ICO.sms}Rappels SMS</span></div></div>`
     : E1 === "a" ? `<div class="po-e1"><div class="po-marq"><i></i>LOGINAIL</div>${PHRASE}<div class="po-puces"><span>Ton site</span><span>Agenda</span><span>Clientes</span><span>Rappels SMS</span></div></div>`
-    : E1 === "b" ? `<div class="po-e1">${PHRASE}<p class="po-ligne">Ton site <i>✦</i> Ton agenda <i>✦</i> Tes rappels SMS</p></div>`
+    : E1 === "b" ? `<div class="po-e1">${PHRASE}<p class="po-ligne">Ton site <i>·</i> Ton agenda <i>·</i> Tes rappels SMS</p></div>`
     : `<div class="po-e1"><div class="po-marq"><i></i>LOGINAIL</div>${PHRASE}<div class="po-icos"><span>${ICO.site}Ton site</span><span>${ICO.agenda}Ton agenda</span><span>${ICO.sms}Rappels SMS</span></div></div>`;
   const photo = grand => PRO ? (grand ? (E1 === "bracelet" ? BRACELET() : E1 === "doux" ? DOUX() : E1 === "orbite" ? ORBITE() : E1 === "shop" ? SHOP() : E1 === "film" ? FILM() : E1 === "tel3d" ? TEL3D() : E1 === "iso" ? ISO() : E1 === "notif" ? NOTIFHERO() : E1 === "site" ? SITEHERO() : MUR()) : `<div class="po-photo po-motc"></div>`) : E1 === "m" ?(grand ? MOTHERO() : `<div class="po-photo po-motc"></div>`) : grand && E1 === "d" ? VITRINE() : `<div class="po-photo${grand ? " grand" : ""}">${grand ? `${E1 === "b" ? '<span class="po-marq blanc"><i></i>LOGINAIL</span>' : E1 && E1 !== "photo" ? "" : '<span class="po-logo blanc"><i></i>LOGINAIL</span>'}
     <img src="${IMG}c-coquillenacre.webp" style="right:22px;top:calc(max(56px,env(safe-area-inset-top) + 14px));width:54px" alt=""><img src="${IMG}c-cerisespixel.webp" style="left:30px;bottom:86px;width:46px;animation-delay:-1.8s" alt=""><img src="${IMG}c-bouledisco.webp" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt="">` : ""}</div>`;
@@ -137,14 +137,14 @@
     choix: () => `<div class="po po-b po-choix">${photo(true)}<div class="po-f">
       ${TABLE && E1 && E1 !== "photo" ? TETE1() : `<span class="po-k">L’appli des prothésistes</span>${TITRE()}`}
       <div class="po-bas">${TABLE ? `<div class="po-mapple">${PRO ? "" : `<img class="po-mcerise" src="${IMG}c-cerisedisco-grand.webp" alt="">`}<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button></div><button class="po-btn po-mmail" data-po="cree">Continuer avec un e-mail</button>${PRO ? `<p class="po-gratuit">Appli gratuite · sans carte bancaire</p>` : ""}${legal}<p class="po-meme po-mdeja">Déjà inscrite ? <button class="po-cnx" data-po="deja">Me connecter</button></p>`
-        : `<button class="po-btn nacre" data-po="cree">Créer mon compte ✦</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>${legal}`}</div></div></div>`,
+        : `<button class="po-btn nacre" data-po="cree">Créer mon compte</button><button class="po-btn blanc" data-po="deja">J’ai déjà un compte</button>${legal}`}</div></div></div>`,
     compte: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-compte">${photo()}<div class="po-f">
       <div class="po-tete"><button class="po-retour" data-po="choix" aria-label="Retour">‹</button>${cree && !TABLE ? prog3(1) : ""}</div>
       <span class="po-k">${TABLE && cree ? "Ton compte pro" : cree ? "Crée ton compte pro" : "Contente de te revoir"}</span><h2 class="po-n">Ton <em>e-mail</em></h2>
       <p>${TABLE && cree ? "On t’envoie un code. Pas de mot de passe à retenir." : cree ? "On t’envoie un code pour créer ton compte. Pas de mot de passe à retenir." : "Le même que d’habitude :<br>on t’envoie un code pour te connecter."}</p>
       ${TABLE ? "" : `<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><div class="po-ou">ou</div>`}
       <input class="po-saisie" id="po-m" type="email" inputmode="email" enterkeyhint="send" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ton@adresse.fr" value="${esc(s.mail || "")}">
-      <button class="po-btn nacre" data-po="envoi"${/^\S+@\S+\.\S+$/.test(s.mail || "") ? "" : " disabled"}>Recevoir mon code ✦</button>
+      <button class="po-btn nacre" data-po="envoi"${/^\S+@\S+\.\S+$/.test(s.mail || "") ? "" : " disabled"}>Recevoir mon code</button>
       <div class="po-bas">${legal}</div></div></div>`; },
     code: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-code">${photo()}<div class="po-f">
       <div class="po-tete"><button class="po-retour" data-po="compte" aria-label="Retour">‹</button>${cree && !TABLE ? prog3(1) : ""}</div>
@@ -159,12 +159,12 @@
       <input class="po-saisie" id="po-p" enterkeyhint="next" autocomplete="given-name" autocapitalize="words" placeholder="Ton prénom" value="${esc(s.prenom || "")}">
       <button class="po-btn nacre" data-po="prenom-ok"${(s.prenom || "").trim() ? "" : " disabled"}>Continuer</button></div></div>`; },
     enchantee: () => { const p = Maj(lis().prenom || (S.user && S.user.user_metadata && S.user.user_metadata.prenom) || ""); return `<div class="po po-fin">
-      <span class="po-eto">✦</span><span class="po-k">✓ Ton compte est créé</span>
-      <h2 class="po-n po-une" id="po-une">Enchantée${p ? `, <em>${esc(p)}</em>` : ""} ✦</h2>
+      <span class="po-eto">•</span><span class="po-k">✓ Ton compte est créé</span>
+      <h2 class="po-n po-une" id="po-une">Enchantée${p ? `, <em>${esc(p)}</em>` : ""}</h2>
       ${TABLE ? `<p>Maintenant, on crée ton site. Il te faut juste ton lien Google Maps ou Planity.</p>
-      <button class="po-btn nacre" data-po="lien">Créer mon site ✦</button>
+      <button class="po-btn nacre" data-po="lien">Créer mon site</button>
       <button class="po-lien" data-po="voir">Plus tard · voir l’appli d’abord</button>` : `<p>Maintenant, on crée ton site. Il te faut juste ton lien Google Maps ou Planity.</p>
-      <button class="po-btn nacre" data-po="lien">Créer mon site ✦</button>
+      <button class="po-btn nacre" data-po="lien">Créer mon site</button>
       <button class="po-btn blanc" data-po="voir">Voir l’appli d’abord</button>`}</div>`; },
     lien: () => { const s = lis(); return `<div class="po po-lienE${TABLE ? " po-lienT" : ""}">${PO.dansAppli ? '<div class="po-tete"><button class="po-retour" data-po="retour-appli" aria-label="Retour">‹</button></div>' : TABLE ? '<div class="po-tete po-passe"><button class="po-passer" data-po="voir">Passer</button></div>' : ""}
       ${TABLE ? `<span class="po-k">${PO.dansAppli ? "Ton site · 1 minute" : "Ton compte · dernière étape"}</span><h2 class="po-n">Colle ton <em>lien</em></h2><p>Google Maps, Planity, Booksy ou ton site. On récupère ton nom, tes photos, tes prestations et tes horaires.</p>`
@@ -174,7 +174,7 @@
       <div class="po-err" role="alert">${esc(s.erreur || "")}</div>
       <div class="po-ou5">Où trouver ton lien ? Touche :</div>
       <div class="po-grille">${PLAT.map(([k, n]) => `<button data-aide="${k}">${n}</button>`).join("")}</div><div class="po-aide" aria-live="polite"></div>
-      <div class="po-bas"><button class="po-btn${TABLE ? " nacre" : ""}" data-po="prepare"${s.lien || ESSAI ? "" : " disabled"}>${TABLE && !PO.dansAppli ? "Créer mon compte ✦" : TABLE ? "Créer mon site ✦" : "Continuer"}</button>${TABLE && !PO.dansAppli
+      <div class="po-bas"><button class="po-btn${TABLE ? " nacre" : ""}" data-po="prepare"${s.lien || ESSAI ? "" : " disabled"}>${TABLE && !PO.dansAppli ? "Créer mon compte" : TABLE ? "Créer mon site" : "Continuer"}</button>${TABLE && !PO.dansAppli
         /* 28/11 (Marie : « fais comme toutes les applications ») : « Passer » en haut à droite, « Je n'ai pas de lien » en petit sous le bouton */
         ? '<button class="po-lien" data-po="zero">Je n’ai pas de lien</button>'
         : '<button class="po-lien" data-po="zero">Je n’ai pas de lien : je commence de zéro</button>'}</div></div>`; },
@@ -183,7 +183,7 @@
     plustard: () => `<div class="po po-tard"><div class="po-logo"><i></i>LOGINAIL</div>
       <h2>Ton site <em>t’attend.</em></h2><p>Il est gardé dans ton compte, en brouillon. Tes clientes le verront dès que tu le mets en ligne.</p>
       <div class="po-prix"><b>1er mois offert</b><span>puis 49,99 € par mois · sans engagement</span></div>
-      <div class="po-bas"><button class="po-btn nacre" data-po="abo">Mettre mon site en ligne ✦</button>
+      <div class="po-bas"><button class="po-btn nacre" data-po="abo">Mettre mon site en ligne</button>
         <button class="po-lien" data-a="deco">Se déconnecter</button><button class="po-lien" data-a="suppr">Supprimer mon compte</button></div></div>`,
   };
 
@@ -231,12 +231,12 @@
     montre, lis,
   };
 
-  /* « Enchantée, Marie ✦ » sur UNE ligne : l'écriture rapetisse si le prénom est long */
+  /* « Enchantée, Marie » sur UNE ligne : l'écriture rapetisse si le prénom est long */
   function uneLigne() { const h = $("#po-une", E); if (!h) return; let f = 44; h.style.fontSize = f + "px";
     while (h.scrollWidth > h.clientWidth + 1 && f > 22) { f -= 1; h.style.fontSize = f + "px"; } }
   function paillettes() { const z = $(".po-fin", E); if (!z || RM()) return; const C = ["#E0507F", "#A77BD6", "#D9A15E", "#F06A9B", "#C98BD9"], r = $("#po-une", E).getBoundingClientRect(), R = E.getBoundingClientRect();
     const cx = r.left - R.left + r.width / 2, cy = r.top - R.top + r.height / 2;
-    for (let k = 0; k < 20; k++) { const s = document.createElement("span"); s.className = "po-pai2"; s.textContent = k % 3 ? "✦" : "•"; s.style.color = C[k % 5]; s.style.left = cx + "px"; s.style.top = cy + "px"; E.appendChild(s);
+    for (let k = 0; k < 20; k++) { const s = document.createElement("span"); s.className = "po-pai2"; s.textContent = k % 3 ? "•" : "•"; s.style.color = C[k % 5]; s.style.left = cx + "px"; s.style.top = cy + "px"; E.appendChild(s);
       const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 110;
       s.animate([{ transform: "translate(-50%,-50%) scale(.3)", opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px),calc(-50% + ${Math.sin(a) * d}px)) scale(1.1) rotate(160deg)`, opacity: 0 }], { duration: 1200 + Math.random() * 400, easing: "cubic-bezier(.15,.8,.3,1)" }).onfinish = () => s.remove(); } }
   /* le code en 6 cases : on avance tout seul, le code collé (ou proposé par l'iPhone) se répartit, la suite arrive toute seule */
@@ -259,7 +259,7 @@
   const tween = (ms, f, ease = k => 1 - Math.pow(1 - k, 3)) => new Promise(r => { const t = performance.now(); const p = n => { const k = Math.min(1, (n - t) / ms); f(ease(k)); k < 1 ? requestAnimationFrame(p) : r(); }; requestAnimationFrame(p); });
   function etincelle(site, c) { const x = parseFloat(c.style.left) + c.offsetWidth / 2, y = parseFloat(c.style.top) + c.offsetHeight / 2, b = document.createElement("span");
     b.className = "po-eclat"; b.style.left = x + "px"; b.style.top = y + "px";
-    b.innerHTML = Array.from({ length: 6 }, (_, k) => `<i style="--a:${k * 60}deg">✦</i>`).join(""); site.appendChild(b); setTimeout(() => b.remove(), 700); }
+    b.innerHTML = Array.from({ length: 6 }, (_, k) => `<i style="--a:${k * 60}deg">•</i>`).join(""); site.appendChild(b); setTimeout(() => b.remove(), 700); }
   function vole(site, c, k) { const im = c.firstElementChild, gauche = parseFloat(c.style.left) < 180, dx = gauche ? -260 : 260, dy = -160 - (k % 3) * 60;
     c.style.opacity = 1;
     im.animate([{ transform: `translate(${dx}px,${dy}px) rotate(${gauche ? -60 : 60}deg) scale(.6)` }, { transform: "none" }], { duration: 750, easing: "cubic-bezier(.2,1.3,.4,1)", fill: "backwards" });
@@ -267,7 +267,7 @@
   function boom(z) { const b = $(".po-btn", z); if (!b || RM()) return; const bz = b.parentElement;
     b.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(.97)" }, { transform: "scale(1)" }], { duration: 600, easing: "cubic-bezier(.2,1.5,.4,1)" });
     const C = ["#E0507F", "#A77BD6", "#D9A15E", "#F06A9B", "#C98BD9"];
-    for (let k = 0; k < 16; k++) { const p = document.createElement("span"); p.className = "po-pai"; p.textContent = k % 3 ? "✦" : "•"; p.style.color = C[k % C.length]; bz.appendChild(p);
+    for (let k = 0; k < 16; k++) { const p = document.createElement("span"); p.className = "po-pai"; p.textContent = k % 3 ? "•" : "•"; p.style.color = C[k % C.length]; bz.appendChild(p);
       const a = (k / 16) * Math.PI * 2 + Math.random() * .3, dx = Math.cos(a) * (120 + Math.random() * 40), dy = Math.sin(a) * (44 + Math.random() * 22);
       p.animate([{ transform: "translate(-50%,-50%) translate(0,0) scale(.3) rotate(0)", opacity: 1 }, { transform: `translate(-50%,-50%) translate(${dx * .7}px,${dy * .7}px) scale(1.2) rotate(90deg)`, opacity: 1, offset: .7 },
         { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.5) rotate(180deg)`, opacity: 0 }], { duration: 1100, easing: "ease-out" }).onfinish = () => p.remove(); } }
@@ -301,14 +301,14 @@
     mt.addEventListener("click", () => spectacle());   /* toucher le téléphone = relancer */
     spectacle();
   }
-  /* « Mon site » tant qu'elle n'a pas de site : le BAM et « Créer mon site ✦ » (remplace le petit iPhone qui changeait de style, creer-site.js) */
+  /* « Mon site » tant qu'elle n'a pas de site : le BAM et « Créer mon site » (remplace le petit iPhone qui changeait de style, creer-site.js) */
   const si0 = VUES.si;
   VUES.si = () => { if (brouillonSeul()) return enHaut(si0(), pret());
     if (!(S.user && !S.site)) return si0();
     setTimeout(() => bam(E.querySelector(".vue.on .po-bienv")), 0);
     return `<div class="po po-bienv po-dansvue"><div class="po-titre"><span class="po-k">Ton site de prothésiste</span><h2>Prêt en <em>1 minute.</em></h2>
       <p class="po-sous"><span>Colle ton lien</span><i>·</i><span>Choisis ton style</span><i>·</i><span>Active ton site</span></p></div>
-      ${scene()}<div class="po-bas"><button class="po-btn nacre" data-po="site-creer">Créer mon site ✦</button></div></div>`; };
+      ${scene()}<div class="po-bas"><button class="po-btn nacre" data-po="site-creer">Créer mon site</button></div></div>`; };
 
   /* ---------- le départ : quand personne n'est connecté, sur téléphone ---------- */
   function depart() {
@@ -387,7 +387,7 @@
     note({ erreur: "", fait: 1 });
     if (S.pret) {   /* déjà abonnée (Mon site, sans site) : on range son site tout de suite */
       E.querySelector(".po-prep").insertAdjacentHTML("beforeend", '<div class="po-range" role="status"><i></i>Je range ton site…</div>');
-      try { await rangeBrouillonOublie(S.user, b); oublie(); await chargeTout(); PO.dansAppli = false; S.onglet = "si"; squelette(); rendu(); dit("Ton site est prêt ✦"); }
+      try { await rangeBrouillonOublie(S.user, b); oublie(); await chargeTout(); PO.dansAppli = false; S.onglet = "si"; squelette(); rendu(); dit("Ton site est prêt"); }
       catch (x) { console.error(x); squelette(); rendu(); dit("Oups, ton site n’a pas pu se ranger. Réessaie."); }
       return; }
     if (LIBRE) return entre();   /* 28/11 (Marie) : son site est fait → directement son Accueil, sans payer (site en brouillon) */
@@ -405,7 +405,7 @@
     if (error) { const inconnue = /signups? not allowed|not found|otp_disabled/i.test((error.code || "") + " " + (error.message || ""));
       /* « J'ai déjà un compte » avec une adresse inconnue : rien ne bloque, on lui propose de le créer (Marie, 27/11) */
       if (inconnue && PO.mode === "deja") { const z = $(".po-inconnue", E) || (b.insertAdjacentHTML("afterend", '<div class="po-inconnue" role="alert"></div>'), $(".po-inconnue", E));
-        z.innerHTML = `<b>Tu n’as pas encore de compte avec cette adresse.</b> On le crée ?<button class="po-btn nacre" data-po="deja-cree">Oui, créer mon compte ✦</button>`; return; }
+        z.innerHTML = `<b>Tu n’as pas encore de compte avec cette adresse.</b> On le crée ?<button class="po-btn nacre" data-po="deja-cree">Oui, créer mon compte</button>`; return; }
       return dit(error.status === 429 ? "Attends une minute avant de redemander" : "Oups, réessaie"); }
     note({ mail: m }); if (re) dit("Code renvoyé ✓"); else montre("code");
   }
@@ -472,10 +472,10 @@
   E.addEventListener("click", async ev => {
     if (!ESSAI) return;
     if (ev.target.closest('[data-a="abo-acheter"]')) { ev.stopImmediatePropagation(); const a = E.querySelector(".po-apple"); if (a) a.classList.add("on"); }
-    else if (ev.target.closest('[data-po="apple-ok"]')) { ev.stopImmediatePropagation(); try { localStorage.setItem(PK, "1"); } catch (e) {} S.bloque = false; dit("Bienvenue ✦"); S.user = null; demarre({ user: { id: "demo", email: lis().mail || "demo@loginail.fr" } }); }
+    else if (ev.target.closest('[data-po="apple-ok"]')) { ev.stopImmediatePropagation(); try { localStorage.setItem(PK, "1"); } catch (e) {} S.bloque = false; dit("Bienvenue"); S.user = null; demarre({ user: { id: "demo", email: lis().mail || "demo@loginail.fr" } }); }
   }, true);
 
-  /* ---------- l'Accueil : « Ton site est en ligne ✦ » ---------- */
+  /* ---------- l'Accueil : « Ton site est en ligne » ---------- */
   document.addEventListener("loginail-pret", () => {
     const s = lis(); if (!S.user) return;
     if (S.poMisEnLigne && S.site && S.site.slug) { S.poMisEnLigne = false; oublie(); S.poFete = lienDuSite(S.site); S.onglet = "acc"; rendu(); return; }
@@ -485,13 +485,13 @@
     else rendu();
   });
   /* gratuit : son site est fait mais pas en ligne → la carte qui donne envie de payer, en haut de l'Accueil et de Mon site */
-  const pret = () => `<div class="po-fete po-pret"><b>Ton site est prêt ✦</b><small>Il est en brouillon : toi seule le vois. Mets-le en ligne pour que tes clientes le voient et réservent. 1er mois offert.</small><button class="po-part nacre" data-po="abo">Mettre mon site en ligne ✦</button></div>`;
+  const pret = () => `<div class="po-fete po-pret"><b>Ton site est prêt</b><small>Il est en brouillon : toi seule le vois. Mets-le en ligne pour que tes clientes le voient et réservent. 1er mois offert.</small><button class="po-part nacre" data-po="abo">Mettre mon site en ligne</button></div>`;
   const enHaut = (h, c) => { const f = document.createElement("div"); f.innerHTML = h; const tt = f.querySelector(".tete") || (f.querySelector("h1") && f.querySelector("h1").parentElement);
     if (tt) tt.insertAdjacentHTML("afterend", c); else f.insertAdjacentHTML("afterbegin", c); return f.innerHTML; };
   const brouillonSeul = () => LIBRE && S.user && S.site && S.site.en_ligne === false && !paye();
   const acc0 = VUES.acc;
   VUES.acc = () => { const h = acc0(); if (!S.poFete) return brouillonSeul() ? enHaut(h, pret()) : h;
-    const c = `<div class="po-fete"><button class="po-x" data-po="fete-x" aria-label="Fermer">×</button><b>Ton site est en ligne ✦</b><small>${esc(S.poFete.replace(/^https:\/\//, ""))} · tes clientes peuvent réserver.</small><button class="po-part" data-po="partage">Partager mon lien</button></div>`;
+    const c = `<div class="po-fete"><button class="po-x" data-po="fete-x" aria-label="Fermer">×</button><b>Ton site est en ligne</b><small>${esc(S.poFete.replace(/^https:\/\//, ""))} · tes clientes peuvent réserver.</small><button class="po-part" data-po="partage">Partager mon lien</button></div>`;
     const f = document.createElement("div"); f.innerHTML = h; const tt = f.querySelector(".tete") || (f.querySelector("h1") && f.querySelector("h1").parentElement);
     if (tt) tt.insertAdjacentHTML("afterend", c); else f.insertAdjacentHTML("afterbegin", c); return f.innerHTML; };
   async function partage() { const u = S.poFete || (S.site && lienDuSite(S.site)); if (!u) return;
@@ -603,7 +603,7 @@
 /* « Nouvelle sur Loginail ? » sur la page de connexion (téléphone) */
 #E .po-neuve{margin-top:26px;border-radius:18px;background:#fff;padding:14px 16px;font-size:13.5px;line-height:1.5;text-align:left}
 #E .po-neuve b{font-weight:500}#E .po-neuve button{display:block;margin-top:8px;padding:0;border:0;background:none;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;color:inherit;cursor:pointer}
-/* 6 · l'Accueil : « Ton site est en ligne ✦ » */
+/* 6 · l'Accueil : « Ton site est en ligne » */
 #E .po-fete{position:relative;margin:14px 0 6px;border-radius:22px;padding:18px 18px 16px;background:linear-gradient(155deg,#2B1D20,#5A2A36 60%,#8E3A52);color:#fff;box-shadow:0 22px 40px -24px rgba(43,29,32,.9);animation:poEntre .45s cubic-bezier(.2,.8,.2,1) both}
 #E .po-fete b{display:block;font:400 25px/1.1 Italiana,'Cormorant Garamond',Georgia,serif;color:#fff;padding-right:30px}
 #E .po-fete small{display:block;font-size:12.5px;opacity:.85;margin-top:6px;line-height:1.4;word-break:break-word}
@@ -645,7 +645,7 @@
 #E .po-inconnue{margin-top:14px;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:0 0 0 1.5px #F0D9E2;font-size:14px;line-height:1.45;color:#4F4643;animation:poEntre .35s cubic-bezier(.2,.8,.2,1) both}#E .po-inconnue b{font-weight:500;color:#2B1D20}#E .po-inconnue .po-btn{margin-top:12px;height:50px}
 #E .po-spam{margin-top:16px!important;font-size:12.5px!important;color:#8A817A!important;text-align:center}
 #E .po-spam button{border:0;background:none;padding:0;font:inherit;color:#6B625C;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-/* « Enchantée, Marie ✦ » : sur une seule ligne (Marie, 27/11) */
+/* « Enchantée, Marie » : sur une seule ligne (Marie, 27/11) */
 #E .po-fin{justify-content:center;align-items:center;text-align:center;padding-left:24px;padding-right:24px}
 #E .po-eto{font-size:30px;color:#D9A9C6;animation:poTourne 6s linear infinite;display:inline-block}@keyframes poTourne{to{rotate:360deg}}
 #E .po-fin .po-k{margin-top:14px}
@@ -849,7 +849,7 @@
 @media (max-height:700px){#E .po-act{font-size:10.5px;padding:5px 10px}}
 @media (prefers-reduced-motion:reduce){#E .po-iso{animation:none}}
 /* 29/11 (Marie : « mets agenda, caisse, site… en ligne ») */
-#E .po-e1 .po-petit.po-rang{max-width:none;white-space:nowrap;display:flex;justify-content:center;align-items:center;gap:7px;font:500 13px Jost,sans-serif!important;color:#4F4643!important;letter-spacing:.01em;margin-top:12px!important}#E .po-rang i{font-style:normal;font-size:8px;color:#C98AA4}
+#E .po-e1 .po-petit.po-rang{max-width:none;white-space:nowrap;display:flex;justify-content:center;align-items:center;gap:7px;font:500 13px Jost,sans-serif!important;color:#4F4643!important;letter-spacing:.01em;margin-top:12px!important}#E .po-rang i{font-style:normal;font-size:14px;color:#C98AA4}
 @media (max-width:370px){#E .po-e1 .po-petit.po-rang{font-size:11.5px!important;gap:5px}}
 /* 29/11 (Marie : « trop d'espace entre Continuer et le reste ») : le téléphone qui flotte prend la place libre, les boutons suivent le texte */
 #E.ouv-mur .po-choix .po-photo.po-3d.grand{flex:1 1 auto;height:auto!important;min-height:140px}#E.ouv-mur .po-choix .po-f{flex:0 0 auto}#E.ouv-mur .po-choix .po-bas{margin-top:0;padding-top:26px}
