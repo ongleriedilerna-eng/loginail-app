@@ -185,6 +185,14 @@
     /* 22/11 (Marie) : en tout petit sous « Agenda », la vue où elle est */
     h1.innerHTML = '<button class="av-titre" data-av="menu" aria-haspopup="menu" aria-expanded="false"><span>Agenda</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' + `<small class="av-mode">${MODES.find(m => m[0] === mode)[1]}</small></button>`;
     const ns = f.querySelector(".nav-sem>span"); if (ns) { ns.setAttribute("role", "button"); ns.setAttribute("aria-haspopup", "dialog"); ns.title = "Choisir un mois"; }   /* 28/11 : toucher = tous les mois */
+    /* 30/11 (Marie : « en semaine c'est joli, il y a marqué décembre comme j'aime ; en mois et en jour, non ») :
+       les 3 vues écrivent le mois pareil, en grand entre les flèches (comme le choix des mois), le détail en petit dessous. */
+    const majM = d => MOIS[d.getMonth()].replace(/^./, c => c.toUpperCase());
+    const dates7 = L => { const F = plusJours(L, 6); return L.getMonth() === F.getMonth() ? `${L.getDate()} – ${F.getDate()} ${MOISC[F.getMonth()]}` : `${L.getDate()} ${MOISC[L.getMonth()]} – ${F.getDate()} ${MOISC[F.getMonth()]}`; };
+    if (mode === "jour") {   /* le mois du jour choisi (lundi 30 novembre = NOVEMBRE), la semaine de la bande dessous */
+      const nj = f.querySelector(".nav-sem"), sp = nj && nj.querySelector("span");
+      if (sp) { const fe = sp.querySelector(".v-ferme"); nj.classList.add("av-ng"); sp.innerHTML = `<b>${majM(S.jour)}</b><small>${dates7(S.lundi)}${fe ? fe.outerHTML : ""}</small>`; }
+    }
     const pap = f.querySelector(".pap"); if (mode === "jour" || !pap) return f.innerHTML;
     f.querySelector(".semaine")?.classList.add("av-cache");
     f.querySelector(".nav-sem .v-ferme")?.remove();   /* en semaine et en mois, ça ne parle pas d'un seul jour */
@@ -206,7 +214,7 @@
       const sm = t.querySelector("small"); if (sm) sm.textContent = MOIS[m.getMonth()].replace(/^./, c => c.toUpperCase()) + " " + m.getFullYear();
       if (k) k.textContent = "Touche un jour pour l’ouvrir";
       if (nav) {
-        nav.querySelector("span").textContent = MOIS[m.getMonth()].replace(/^./, c => c.toUpperCase()) + " " + m.getFullYear();
+        nav.classList.add("av-ng"); nav.querySelector("span").innerHTML = `<b>${majM(m)}</b><small>${m.getFullYear()}</small>`;   /* 30/11 : comme la semaine */
         nav.querySelectorAll("button").forEach((b, i) => { b.removeAttribute("data-a"); b.dataset.avMois = i ? 1 : -1; b.setAttribute("aria-label", i ? "Mois d’après" : "Mois d’avant"); });
       }
     }
