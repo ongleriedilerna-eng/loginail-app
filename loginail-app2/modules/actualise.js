@@ -22,6 +22,10 @@
   const SEUIL = 72, TENU = 64, PAGES = ["acc", "ag", "cl", "si", "re"];
   /* la hauteur de la barre de l'heure de l'iPhone (on ne met pas la roue dessous) */
   const HAUT = () => { const m = document.createElement("div"); m.style.cssText = "position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top)"; E.appendChild(m); const h = parseFloat(getComputedStyle(m).paddingTop) || 0; m.remove(); return h; };
+  let doigtPose = false;
+  addEventListener("pointerdown", () => { doigtPose = true; }, true);
+  addEventListener("pointerup", () => { doigtPose = false; }, true);
+  addEventListener("pointercancel", () => { doigtPose = false; }, true);
   let sh = 0, roue = null, vue = null, y0 = null, x0 = 0, dy = 0, tire = false, enCours = false, dernier = Date.now();
   const R = () => { if (!roue || !roue.isConnected) { roue = document.createElement("div"); roue.className = "roue"; roue.innerHTML = TRAITS; E.appendChild(roue); } return roue; };
   /* la page descend de « d » pixels ; la roue reste au milieu de la bande rose qui apparaît */
@@ -46,6 +50,8 @@
       else { const [cl] = await Promise.all([sb.from("clientes").select("*").order("prenom"), chargeSemaine()]); if (cl && !cl.error && cl.data) S.clientes = cl.data; await chargeVisites(); await rafraichitSite(); }
       dernier = Date.now();
       const a = document.activeElement;   /* on ne redessine pas sous ses doigts : ni feuille ouverte, ni recherche en cours */
+      /* 01/12 : jamais sous un doigt posé (le toucher en cours serait perdu : « je clique, ça ne fait rien ») */
+      if (doigtPose) await new Promise(r => { const f = () => { removeEventListener("pointerup", f, true); removeEventListener("pointercancel", f, true); setTimeout(r, 60); }; addEventListener("pointerup", f, true); addEventListener("pointercancel", f, true); setTimeout(f, 1500); });
       if (libre() && !(a && a.matches && a.matches("input,textarea,select"))) { const v = E.querySelector(".vue.on"), y = v ? v.scrollTop : 0; rendu(); const v2 = E.querySelector(".vue.on"); if (v2) v2.scrollTop = y; }
     } catch (e) { if (!silence) dit("Pas de connexion, réessaie dans un instant"); }
     enCours = false;
@@ -80,6 +86,10 @@
   /* retour dans l'appli : on recharge en silence (au plus une fois toutes les 20 s) */
   const retour = () => { if (!document.hidden && S.user && Date.now() - dernier > 20000) actualise(true); };
   document.addEventListener("visibilitychange", retour);
-  window.addEventListener("focus", retour);
+  /* 01/12 : une page ouverte DANS l'appli (création du site, Personnaliser) prend le focus ; au retour, le 1er toucher le rend à l'appli :
+     ce n'est pas « revenir dans l'appli », on ne recharge pas (sinon l'écran se redessinait sous le doigt et le bouton ne marchait pas) */
+  let sortie = 0;
+  window.addEventListener("blur", () => { setTimeout(() => { const a = document.activeElement; sortie = a && a.tagName === "IFRAME" ? 0 : Date.now(); }, 0); });
+  window.addEventListener("focus", () => { if (!sortie) return; sortie = 0; retour(); });
   try { window.Capacitor?.Plugins?.App?.addListener?.("appStateChange", s => { if (s && s.isActive) retour(); }); } catch (e) {}
 }

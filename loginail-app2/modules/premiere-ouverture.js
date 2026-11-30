@@ -156,7 +156,10 @@
 
   /* 28/11 (Marie) : GRATUIT — l'appli est ouverte sans payer ; payer = mettre son site en ligne (et ce qui part chez les clientes) */
   const LIBRE = TABLE, PK = "loginail-essai-paye", EK = "loginail-po-enligne";
-  const paye = () => ESSAI ? localStorage.getItem(PK) === "1" : !!(window.__abo && window.__abo.paye && window.__abo.paye());
+  /* 01/12 (rassemblement avec D159) : Pro = l'écran « Passe à Loginail Pro » de modules/pro.js ; un achat fait là compte aussi ici */
+  const proEst = () => { try { return !!(window.LP_PRO && window.LP_PRO.est()); } catch (e) { return false; } };
+  const paye = () => proEst() || (ESSAI ? localStorage.getItem(PK) === "1" : !!(window.__abo && window.__abo.paye && window.__abo.paye()));
+  const versPro = () => { if (!window.LP_PRO) return false; try { localStorage.setItem(EK, "1"); } catch (e) {} window.LP_PRO.ouvre(); return true; };
   if (window.__abo) window.__abo.gratuit = () => LIBRE && !paye();
   /* elle entre dans l'appli, sans payer */
   async function entre() { S.bloque = false;
@@ -416,6 +419,7 @@
       if (estInsta(l)) { err.textContent = "Instagram ne suffit pas : colle ta fiche Google Maps, ta page Planity ou Booksy, ou ton site."; return; }
       $("#po-l", E).blur(); note({ lien: l, zero: false, erreur: "" }); montre("prepare"); }
     else if (k === "zero") { note({ zero: true, erreur: "" }); montre("prepare"); }
+    else if (k === "abo" && versPro()) return;
     else if (k === "abo") { try { localStorage.setItem(EK, "1"); } catch (e) {} S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran(); }
     else if (k === "plustard" && LIBRE) { window.__po.veutEnLigne(false); if (S.pret) { S.bloque = false; squelette(); rendu(); } else entre(); }
     else if (k === "plustard") { montre("plustard"); S.bloque = true; }
@@ -507,6 +511,7 @@
     if (!LIBRE || !S.pret || !window.__abo.gratuit()) return;
     if (!ev.target.closest('[data-a="site"],[data-a="site-ok"],[data-a="resa-sw"],[data-a="bio"],[data-po="partage"]')) return;   /* + copier le lien : un site pas en ligne ne se partage pas */
     ev.preventDefault(); ev.stopImmediatePropagation(); try { ferme(); } catch (e) {}
+    if (versPro()) return;
     try { localStorage.setItem(EK, "1"); } catch (e) {} S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran();
   }, true);
 
@@ -537,7 +542,7 @@
     if (tt) tt.insertAdjacentHTML("afterend", c); else f.insertAdjacentHTML("afterbegin", c); return f.innerHTML; };
   const brouillonSeul = () => LIBRE && S.user && S.site && S.site.en_ligne === false && !paye();
   const acc0 = VUES.acc;
-  VUES.acc = () => { const h = acc0(); if (!S.poFete) return brouillonSeul() ? enHaut(h, pret()) : h;
+  VUES.acc = () => { const h = acc0(); if (!S.poFete) return brouillonSeul() && !window.LP_PRO ? enHaut(h, pret()) : h;   /* D159 : l’Accueil a déjà « Mon site · Brouillon · Le mettre en ligne › » */
     const c = `<div class="po-fete"><button class="po-x" data-po="fete-x" aria-label="Fermer">×</button><b>Ton site est en ligne</b><small>${esc(S.poFete.replace(/^https:\/\//, ""))} · tes clientes peuvent réserver.</small><button class="po-part" data-po="partage">Partager mon lien</button></div>`;
     const f = document.createElement("div"); f.innerHTML = h; const tt = f.querySelector(".tete") || (f.querySelector("h1") && f.querySelector("h1").parentElement);
     if (tt) tt.insertAdjacentHTML("afterend", c); else f.insertAdjacentHTML("afterbegin", c); return f.innerHTML; };
