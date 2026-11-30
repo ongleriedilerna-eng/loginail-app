@@ -182,6 +182,9 @@
     const f = document.createElement("div"); f.innerHTML = h0;
     const t = f.querySelector(".tete"), h1 = t && t.querySelector("h1"); if (!h1) return h0;
     t.classList.add("av-tete");
+    /* 30/11 (Marie : « ça sert vraiment qu'en haut il y ait écrit Novembre 2026 ? moi je pense que non ») : le petit mois au-dessus de la pilule
+       redisait ce qui est écrit en grand juste dessous (NOVEMBRE entre les flèches) → enlevé, dans les 3 vues. */
+    t.querySelector(":scope>div>small")?.remove();
     /* 30/11 (D167, Marie : « Je garde B ») : le titre dit la vue (Jour, Semaine ou Mois), dans une pilule blanche avec la flèche
        (avant : « Agenda » + la vue en tout petit dessous, personne ne comprenait qu'on pouvait changer). Maquette : site/idees/agenda-titre-3011.html (B). */
     h1.innerHTML = `<button class="av-titre" data-av="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Vue ${MODES.find(m => m[0] === mode)[1]}, changer de vue"><span>${MODES.find(m => m[0] === mode)[1]}</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
@@ -204,15 +207,12 @@
          le mois de la semaine (celui du jeudi : 30 nov. → 6 déc. = décembre) écrit en grand entre les flèches, les dates dessous. */
       const L = S.lundi, F = plusJours(L, 6), J = plusJours(L, 3), nomM = MOIS[J.getMonth()].replace(/^./, c => c.toUpperCase());
       const dates = L.getMonth() === F.getMonth() ? `${L.getDate()} – ${F.getDate()} ${MOISC[F.getMonth()]}` : `${L.getDate()} ${MOISC[L.getMonth()]} – ${F.getDate()} ${MOISC[F.getMonth()]}`;
-      const sm = t.querySelector("small"); if (sm && !sm.classList.contains("av-mode")) sm.textContent = nomM + " " + J.getFullYear();
       if (k) k.textContent = n ? `${n} rendez-vous cette semaine` : "Aucun rendez-vous cette semaine";
       if (nav) { nav.classList.add("av-ng"); nav.querySelector("span").innerHTML = `<b>${nomM}</b><small>${dates}</small>`; }
       pap.outerHTML = grille();
     } else {
       pap.outerHTML = calendrier();
       const m = leMois();
-      /* 24/11 (Marie) : le petit titre au-dessus d'« Agenda » suit le mois affiché (il restait sur « Novembre 2026 » en décembre) */
-      const sm = t.querySelector("small"); if (sm) sm.textContent = MOIS[m.getMonth()].replace(/^./, c => c.toUpperCase()) + " " + m.getFullYear();
       if (k) k.textContent = "Touche un jour pour l’ouvrir";
       if (nav) {
         nav.classList.add("av-ng"); nav.querySelector("span").innerHTML = `<b>${majM(m)}</b><small>${m.getFullYear()}</small>`;   /* 30/11 : comme la semaine */
