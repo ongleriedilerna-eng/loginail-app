@@ -125,7 +125,7 @@ function ecranConnexion(envoye) {
     ${envoye ? (/[?&]parcours/.test(location.search) ? `<h1>Ceci est un essai.</h1><div class="ok">Aucun e-mail n’est envoyé ici. Tape <b>6 chiffres au hasard</b> pour entrer et voir l’appli d’une nouvelle prothésiste.</div>` : `<h1>Regarde tes e-mails.</h1><div class="ok">Nous venons d’envoyer un e-mail à <b>${esc(envoye)}</b>. ${S.cxNeuve ? "Tape le code à 6 chiffres qu’il contient." : "Le code est dans son titre."}</div>`) + `
       <input id="cx-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Le code" style="text-align:center;letter-spacing:.3em;font-size:20px" data-mail="${esc(envoye)}">
       <button class="btn" data-a="cx-code">Me connecter</button><button class="lien-t" data-a="cx-retour">Changer d’adresse</button>`
-    : S.cxNeuve ? `<h1>Crée ton compte.</h1><p>Ton 1er mois est offert. Entre ton adresse e-mail : on t’envoie un code pour entrer, sans mot de passe.</p>
+    : S.cxNeuve ? `<h1>Crée ton compte.</h1><p>L’appli est gratuite. Entre ton adresse e-mail : on t’envoie un code pour entrer, sans mot de passe.</p>
       <input id="cx-mail" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr"><button class="btn" data-a="cx-envoi">Recevoir mon code</button>
       <button class="lien-t" data-a="cx-deja">J’ai déjà un compte</button>`
     : `<h1>Ton espace pro.</h1><p>Entre ton adresse e-mail : on t’envoie un code pour te connecter, sans mot de passe.</p>

@@ -9,7 +9,7 @@
        « J'ai déjà un compte » : directement son Accueil. « Continuer avec Apple » : toujours affiché (voir apple() plus bas).
    3 · son prénom (écran à part) → 4 · « Enchantée, Marie » SUR UNE LIGNE (Marie : « Enchantée Marie sur une seule ligne ») + paillettes → « Créer mon site »
    5 · Colle ton lien (« Où trouver ton lien ? » en 2 rangées de 3) → 6 · la VRAIE création de loginail.fr, puis Personnaliser en « écran + colonne à droite »
-   7 · Mets ton site en ligne = abonnement Apple, 1er mois offert (modules/abonnement.js), ou « Plus tard » (brouillon, appli fermée : pas payé = pas d'accès)
+   7 · Mets ton site en ligne = abonnement Apple, 49,99 € par mois sans engagement (modules/abonnement.js, D154 : plus de mois offert) ; l'appli reste gratuite (D140)
    8 · l'Accueil : « Ton site est en ligne ».
    Le « ça vibre et BAM » n'ouvre plus l'appli (Marie : « ça va être quand elle clique sur Mon site ») : c'est l'écran « Mon site » tant qu'elle n'a pas de site.
    Le compte existe dès le code, mais rien n'est écrit sur le serveur avant le paiement (il refuse) : son site reste dans le téléphone jusque-là.
@@ -152,7 +152,7 @@
       </div></div>`;
 
   /* 27/11 (Marie : « Ton salon dans ta poche […] ça fait cliché », puis « B · Site, agenda ») : le titre de l'écran 1 */
-  const TITRE = () => `<h2 class="po-n">Ton site, ton agenda,<br><em>tes clientes.</em></h2><p>Et tes rappels SMS, au même endroit. 1er mois offert.</p>`;
+  const TITRE = () => `<h2 class="po-n">Ton site, ton agenda,<br><em>tes clientes.</em></h2><p>Et tes rappels SMS, au même endroit.</p>`;
 
   /* 28/11 (Marie) : GRATUIT — l'appli est ouverte sans payer ; payer = mettre son site en ligne (et ce qui part chez les clientes) */
   const LIBRE = TABLE, PK = "loginail-essai-paye", EK = "loginail-po-enligne";
@@ -213,7 +213,7 @@
       return `<div class="po po-prep"><div class="po-pont"><iframe title="On prépare ton site" src="${SITE}appli-pont.html?${q}"></iframe></div></div>`; },
     plustard: () => `<div class="po po-tard"><div class="po-logo"><i></i>LOGINAIL</div>
       <h2>Ton site <em>t’attend.</em></h2><p>Il est gardé dans ton compte, en brouillon. Tes clientes le verront dès que tu le mets en ligne.</p>
-      <div class="po-prix"><b>1er mois offert</b><span>puis 49,99 € par mois · sans engagement</span></div>
+      <div class="po-prix"><b>49,99 € par mois</b><span>sans engagement</span></div>
       <div class="po-bas"><button class="po-btn nacre" data-po="abo">Mettre mon site en ligne</button>
         <button class="po-lien" data-a="deco">Se déconnecter</button><button class="po-lien" data-a="suppr">Supprimer mon compte</button></div></div>`,
   };
@@ -404,7 +404,7 @@
     else if (k === "prenom-ok") prenomOk(b);
     else if (k === "lien") { PO.dansAppli = false; note({ voir: 0 }); montre("lien"); }
     else if (k === "voir" && LIBRE) { note({ voir: 1 }); entre(); }
-    else if (k === "voir") { note({ voir: 1 }); S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran(); }   /* pas payé = pas d'accès : son mois offert (Apple), puis l'appli */
+    else if (k === "voir") { note({ voir: 1 }); S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran(); }   /* ancienne règle (?avant) : l’abonnement d’abord */
     else if (k === "pas-maintenant") { note({ voir: 0 }); montre(TABLE ? "lien" : "enchantee", -1); }
     else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); montre("lien"); }
     else if (k === "retour-appli") { PO.dansAppli = false; squelette(); rendu(); }
@@ -502,7 +502,7 @@
     montre("enchantee");
   }
 
-  /* gratuit : tout ce qui met son site en ligne (Mon site › Mettre en ligne, la réservation en ligne) passe par le mois offert */
+  /* gratuit : tout ce qui met son site en ligne (Mon site › Mettre en ligne, la réservation en ligne) passe par l’abonnement (D140, D154) */
   E.addEventListener("click", ev => {
     if (!LIBRE || !S.pret || !window.__abo.gratuit()) return;
     if (!ev.target.closest('[data-a="site"],[data-a="site-ok"],[data-a="resa-sw"],[data-a="bio"],[data-po="partage"]')) return;   /* + copier le lien : un site pas en ligne ne se partage pas */
@@ -514,7 +514,7 @@
   function simuleAbo() {
     abo0({ simule: true });
     const z = E.querySelector(".abt"); if (!z) return;
-    z.insertAdjacentHTML("beforeend", `<div class="po-apple"><div class="t">App Store <small>(essai : rien n’est payé)</small></div><div class="l"><span>Loginail · Abonnement</span><span>1 mois gratuit</span></div><div class="l"><span>Ensuite</span><span>49,99 €/mois</span></div><button data-po="apple-ok">S’abonner (Face ID)</button></div>`);
+    z.insertAdjacentHTML("beforeend", `<div class="po-apple"><div class="t">App Store <small>(essai : rien n’est payé)</small></div><div class="l"><span>Loginail · Abonnement</span><span>49,99 €/mois</span></div><button data-po="apple-ok">S’abonner (Face ID)</button></div>`);
   }
   E.addEventListener("click", async ev => {
     if (!ESSAI) return;
@@ -532,7 +532,7 @@
     else rendu();
   });
   /* gratuit : son site est fait mais pas en ligne → la carte qui donne envie de payer, en haut de l'Accueil et de Mon site */
-  const pret = () => `<div class="po-fete po-pret"><b>Ton site est prêt</b><small>Il est en brouillon : toi seule le vois. Mets-le en ligne pour que tes clientes le voient et réservent. 1er mois offert.</small><button class="po-part nacre" data-po="abo">Mettre mon site en ligne</button></div>`;
+  const pret = () => `<div class="po-fete po-pret"><b>Ton site est prêt</b><small>Il est en brouillon : toi seule le vois. Mets-le en ligne pour que tes clientes le voient et réservent.</small><button class="po-part nacre" data-po="abo">Mettre mon site en ligne</button></div>`;
   const enHaut = (h, c) => { const f = document.createElement("div"); f.innerHTML = h; const tt = f.querySelector(".tete") || (f.querySelector("h1") && f.querySelector("h1").parentElement);
     if (tt) tt.insertAdjacentHTML("afterend", c); else f.insertAdjacentHTML("afterbegin", c); return f.innerHTML; };
   const brouillonSeul = () => LIBRE && S.user && S.site && S.site.en_ligne === false && !paye();

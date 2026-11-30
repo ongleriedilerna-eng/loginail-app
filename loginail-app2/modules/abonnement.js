@@ -71,7 +71,7 @@
   function ecran(opt) {
     S.bloque = true; opt = opt || {};
     const np = NP() || (opt.simule ? {} : null), l = A.ligne || {}, deja = !!(l.apple_original_id || ["arrete", "impaye"].includes(l.statut));
-    const prix = (A.produit && A.produit.priceString) || PRIX, offre = !deja && !(A.produit && A.produit.introductoryPrice === null);
+    const prix = (A.produit && A.produit.priceString) || PRIX, offre = false;   /* 29/11 (D154) : plus de mois offert ; l’appli gratuite sert d’essai */
     const feuille = '<div class="voile" data-a="fermer"></div><div class="feuille"><div class="poig"></div><div class="fc"></div></div><div class="toast"></div>';
     const bas = `<button class="lien-t" data-a="export">Télécharger mes données</button><button class="lien-t" data-a="suppr">Supprimer mon compte</button><button class="lien-t" data-a="deco">Se déconnecter</button>`;
     /* 27/11 · D128 (Marie : « ok top ») : la 1re fois, c'est la dernière étape de la création de son site : « Mets ton site en ligne »
@@ -84,7 +84,7 @@
       E.innerHTML = `<div class="po po-abo abt${T ? " po-aboT" : ""}">${T ? "" : prog}<h2${T ? ' class="po-n"' : ""} style="margin-top:22px">${sansSite ? "Découvre<br><em>ton appli.</em>" : "Mets ton site<br><em>en ligne</em>"}</h2>
         <div class="po-prix"><b>${offre ? "1er mois offert" : esc(prix) + " par mois"}</b><span>${offre ? "puis " + esc(prix) + " par mois · " : ""}sans engagement</span></div>
         ${!/[?&]avant/.test(location.search) && offre ? `<div class="po-frise"><div><b>Aujourd’hui</b>Tout est ouvert : ton site, ton agenda, tes clientes.</div><div><b>Dans 28 jours</b>Tu peux arrêter en 2 touches dans les réglages de ton iPhone.</div><div><b>Dans 30 jours</b>${esc(prix)} par mois, sauf si tu arrêtes avant. Sans engagement.</div></div>`
-          : `<div class="po-inclus"><i>✦</i>Ton site, à ton nom<br><i>✦</i>L’agenda et tes réservations en ligne<br><i>✦</i>Les rappels SMS, tes fiches clientes, ta caisse</div>`}
+          : `<div class="po-inclus"><i>·</i>Ton site en ligne, vu par tes clientes<br><i>·</i>Tes réservations 24 h/24<br><i>·</i>Tes rappels SMS illimités</div><p class="po-gratuits" style="margin:12px 0 0;font-size:13.5px;color:#5F5751;text-align:center">Le prix d’une pose. L’agenda, tes clientes et ta caisse restent gratuits.</p>`}
         <div class="po-bas">${np ? `<button class="po-btn${T ? " nacre" : ""}" data-a="abo-acheter">${offre ? "Essayer 1 mois gratuit" : "M’abonner · " + esc(prix) + " par mois"}</button>
           <div class="po-legal">${offre ? `Gratuit pendant 1 mois, puis ${esc(prix)} par mois. ` : ""}L’abonnement se renouvelle tout seul chaque mois, sauf si tu l’arrêtes au moins 24 h avant la fin de la période en cours, dans Réglages › ton nom › Abonnements. Le paiement est prélevé sur ton compte Apple.<br><a data-a="abo-cgu">Conditions d’utilisation</a> · <a data-a="lien2">Confidentialité</a></div>
           <button class="po-lien" data-a="abo-restaurer">Restaurer mes achats</button>`
@@ -103,9 +103,9 @@
     }
     const impaye = l.statut === "impaye";
     E.innerHTML = `<div class="vue on"><div class="cx abt"><div class="marque">LOGINAIL</div>
-      <h1>${impaye ? "Ton paiement n’est pas passé." : deja ? "Ton abonnement est arrêté." : "Ton 1er mois est offert."}</h1>
+      <h1>${impaye ? "Ton paiement n’est pas passé." : deja ? "Ton abonnement est arrêté." : "Mets ton site en ligne."}</h1>
       <p>${impaye ? "Apple n’a pas réussi à prélever ton abonnement. Vérifie ton moyen de paiement : tout revient dès que c’est réglé." : deja ? "Reprends quand tu veux : ton site, ton agenda et tes clientes t’attendent." : "Ton site, ton agenda, tes clientes et tes rappels SMS, au même endroit. Rien à écrire."}</p>
-      <div class="abt-pts"><div><i>✦</i>Sans engagement : tu arrêtes quand tu veux</div><div><i>✦</i>0 % de commission sur tes rendez-vous</div><div><i>✦</i>Paiement simple par ton compte Apple</div></div>
+      <div class="abt-pts"><div><i>·</i>Sans engagement : tu arrêtes quand tu veux</div><div><i>·</i>0 % de commission sur tes rendez-vous</div><div><i>·</i>Paiement simple par ton compte Apple</div></div>
       ${impaye ? `<button class="btn" data-a="abo-gerer">Vérifier mon paiement</button>` : `<button class="btn" data-a="abo-acheter">${offre ? "Commencer mon mois offert" : "Me réabonner · " + esc(prix) + " par mois"}</button>`}
       <div class="abt-prix">${offre ? `<b>Gratuit pendant 1 mois, puis ${esc(prix)} par mois.</b> ` : `<b>${esc(prix)} par mois.</b> `}L’abonnement se renouvelle tout seul chaque mois, sauf si tu l’arrêtes au moins 24 h avant la fin de la période en cours, dans Réglages › ton nom › Abonnements. Le paiement est prélevé sur ton compte Apple.</div>
       <button class="lien-t" data-a="abo-restaurer">Restaurer mes achats</button>
@@ -128,7 +128,7 @@
         let t; try { t = await np.purchaseProduct({ productIdentifier: PRODUIT, productType: "subs", appAccountToken: S.user.id }); }
         catch (e) { const m = String(e && (e.message || e)); if (/cancel/i.test(m)) return; if (/pending/i.test(m)) return dit("Achat en attente de validation"); throw e; }
         const r = await envoie([t && t.jwsRepresentation]);
-        if (r.actif) { dit("Bienvenue ✦"); const { data } = await sb.auth.getSession(); S.user = null; return demarre(data.session); }
+        if (r.actif) { dit("Bienvenue"); const { data } = await sb.auth.getSession(); S.user = null; return demarre(data.session); }
         if (r.code === "deja_utilise") return dit("Cet abonnement Apple sert déjà à un autre compte Loginail");
         return dit("L’achat n’est pas encore confirmé : touche « Restaurer mes achats » dans un instant");
       }
