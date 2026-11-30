@@ -423,6 +423,11 @@
 #E .v-rondb svg{width:20px;height:20px}
 #E .v-ronds{display:flex;gap:8px;position:relative;flex:none}
 #E .ai-b{width:42px;height:42px;box-shadow:0 6px 16px -10px rgba(120,40,55,.5);color:var(--v-fonce)}
+/* 30/11 (Marie : « les ronds sont trop gros ») : Accueil (cloche, ?) et Agenda (Fermer mon salon, Mes dispos) = 36 px, la même taille ;
+   le doigt garde une zone de 44 px (::before invisible). Les ronds de Clientes ne changent pas. */
+#E .v-haut-acc .ai-b,#E .av-tete .v-ronds .v-rondb{width:36px;height:36px;position:relative}
+#E .v-haut-acc .ai-b svg,#E .av-tete .v-ronds .v-rondb svg{width:18px;height:18px}
+#E .v-haut-acc .ai-b::before,#E .av-tete .v-ronds .v-rondb::before{content:"";position:absolute;inset:-4px;border-radius:50%}
 /* la barre du bas : collée en bas, fond flouté, l'onglet choisi en brun foncé */
 #E .ong.o1{left:0!important;right:0!important;bottom:0!important;height:auto;min-height:84px;border-radius:0;padding:8px max(6px,calc((100% - 560px)/2)) max(24px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--v-c) 88%,transparent)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:none;border-top:1px solid var(--v-trait);transform:none!important;opacity:1!important;align-items:flex-start}
 #E .ong.o1 button{height:52px;border-radius:12px;background:none!important;color:var(--gris);font-size:10.5px;letter-spacing:0;gap:4px;transition:color .2s}

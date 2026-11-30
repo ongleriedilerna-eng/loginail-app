@@ -35,6 +35,14 @@
 #E .jc-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
 #E .jc-sw.on{background:var(--v-fonce,#1E1C1B)}#E .jc-sw.on::after{transform:translateX(18px)}
 #E .jc-note{margin:12px 4px 0;font-size:12.5px;line-height:1.4;color:#776D64;text-align:center}
+#E .js-l{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+#E .js-j{position:relative;width:44px;height:58px;border-radius:14px;border:1px solid #E9DFD9;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;font:inherit;color:var(--v-fonce,#1E1C1B);cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .12s}
+#E .js-j small{font-size:11px;color:#8A817B}#E .js-j b{font-weight:500;font-size:17px;line-height:1.1}
+#E .js-j svg{position:absolute;top:-6px;right:-6px;width:18px;height:18px;padding:3px;border-radius:50%;background:#fff;color:var(--v-fonce,#1E1C1B);box-shadow:0 2px 6px -2px rgba(0,0,0,.25)}
+#E .js-j.on{background:var(--v-fonce,#1E1C1B);border-color:var(--v-fonce,#1E1C1B);color:#fff}#E .js-j.on small{color:rgba(255,255,255,.7)}
+#E .js-j:active{transform:scale(.94)}
+#E .js-aide{font-size:12.5px;color:#776D64;text-align:center;margin-bottom:2px}
+@media (max-width:350px){#E .js-l{gap:4px}#E .js-j{width:38px;height:52px}}
 @keyframes jc-in{from{opacity:0;transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){#E .jc.pop,#E .jc-sw,#E .jc-sw::after{animation:none;transition:none}}`;
   document.head.appendChild(st);
@@ -156,6 +164,26 @@
     if (v.length) { const { error } = await sb.from("rendez_vous").delete().in("id", v.map(r => r.id)); if (error) throw error; }
     VER = VER.filter(r => !v.includes(r));
   }
+  let SEL = new Set();
+  const plur = (l, mot) => l.length === 1 ? `${mot} ${jourCourt(l[0])}` : `${mot} ces ${l.length} jours`;
+  function semMot(w, aF, aO) {
+    if (aF.length && aO.length) return "Enregistrer";
+    if (aF.length) return aF.length === w.ouverts.length && !w.fermes.length && aF.length > 1 ? "Fermer ma semaine" : plur(aF, "Fermer");
+    if (aO.length) return aO.length === w.jours.length && aO.length > 1 ? "Rouvrir ma semaine" : plur(aO, "Rouvrir");
+    return "";
+  }
+  function semFeuille(maj) {
+    const w = semaine(), L = S.lundi, F = plusJours(L, 6), dates = `${L.getDate()}${L.getMonth() === F.getMonth() ? "" : " " + MC[L.getMonth()]} au ${F.getDate()} ${MC[F.getMonth()]}`;
+    const aF = w.ouverts.filter(j => SEL.has(j.toDateString())), aO = w.fermes.filter(j => !SEL.has(j.toDateString())), mot = semMot(w, aF, aO);
+    const nb = w.jours.filter(j => SEL.has(j.toDateString())).length, qui = w.n ? `<li><span>✓</span>${w.n > 1 ? "Tes clientes gardent leur" : "Ta cliente garde son"} rendez-vous</li>` : "";
+    const pj = w.jours.map(j => { const on = SEL.has(j.toDateString()); return `<button class="js-j${on ? " on" : ""}" data-jc="sem-j" data-j="${j.toDateString()}" aria-pressed="${on}"><small>${JRS[(j.getDay() + 6) % 7].slice(0, 3).toLowerCase()}.</small><b>${j.getDate()}</b>${on ? CAD_F : ""}</button>`; }).join("");
+    const html = `<h3>${w.ferme ? "Ta semaine est fermée" : w.fermes.length ? "Ta semaine" : "Fermer ta semaine&nbsp;?"}</h3><div class="sous">Du ${esc(dates)} · ${w.n ? cl(w.n) : "personne pour l’instant"}</div>
+      <div class="js-l">${pj}</div><div class="js-aide">Touche un jour pour le fermer ou le rouvrir</div>
+      <ul class="jc-l">${qui}<li><span>🔒</span>${nb ? `Ton site ne prend plus personne ${nb === 1 ? "ce jour-là" : "ces jours-là"}` : "Ton site prend des rendez-vous toute la semaine"}</li><li><span>＋</span>Toi, tu peux toujours ajouter quelqu’un</li></ul>
+      <button class="btn" data-jc="sem-ok" style="margin-top:16px;width:100%"${mot ? "" : " disabled"}>${esc(mot || "Rien à changer")}</button><button class="btn clair" data-a="fermer" style="margin-top:8px;width:100%">${w.fermes.length ? "Laisser comme ça" : "Laisser ouverte"}</button>`;
+    const fe = document.querySelector("#E .feuille"), sc = fe ? fe.scrollTop : 0;
+    ouvre(html); if (maj && fe) fe.scrollTop = sc;
+  }
 
   /* ---------- Réglages › Réservation en ligne › Clientes par jour, au maximum ---------- */
   let R = null;   /* { max, parJour, jours[7] } pendant qu'elle règle */
@@ -201,23 +229,23 @@
     if (k === "j") { R.jours[+a.dataset.i] = pas(R.jours[+a.dataset.i], +a.dataset.d); return reglage(); }
     if (k === "pj") { R.parJour = !R.parJour; if (R.parJour && R.jours.every(x => x == null) && R.max != null) R.jours = Array(7).fill(R.max); return reglage(); }
     if (k === "ok") return enregistre(a);
-    if (k === "rond-sem") { const w = semaine(), L = S.lundi, F = plusJours(L, 6), dates = `${L.getDate()}${L.getMonth() === F.getMonth() ? "" : " " + MC[L.getMonth()]} au ${F.getDate()} ${MC[F.getMonth()]}`;
-      const qui = w.n ? `<li><span>✓</span>${w.n > 1 ? "Tes clientes gardent leur" : "Ta cliente garde son"} rendez-vous</li>` : "";
-      if (w.ferme) return ouvre(`<h3>Ta semaine est fermée</h3><div class="sous">Du ${esc(dates)} : ton site ne prend plus personne</div>
-        <ul class="jc-l">${qui}<li><span>＋</span>Toi, tu peux toujours ajouter quelqu’un</li></ul>
-        <button class="btn" data-jc="sem-rouvre" style="margin-top:16px;width:100%">Rouvrir ma semaine</button><button class="btn clair" data-a="fermer" style="margin-top:8px;width:100%">Laisser fermée</button>`);
-      return ouvre(`<h3>Fermer ta semaine ?</h3><div class="sous">Du ${esc(dates)} · ${w.n ? cl(w.n) : "personne pour l’instant"}</div>
-        <ul class="jc-l">${qui}<li><span>🔒</span>Ton site ne prend plus personne ${esc(du(w.jours))}</li>${w.fermes.length ? `<li><span>·</span>Déjà fermé : ${esc(w.fermes.map(jourCourt).join(", "))}</li>` : ""}<li><span>＋</span>Toi, tu peux toujours ajouter quelqu’un</li></ul>
-        <button class="btn" data-jc="sem-ok" style="margin-top:16px;width:100%">Fermer ma semaine</button><button class="btn clair" data-a="fermer" style="margin-top:8px;width:100%">Laisser ouverte</button>`); }
-    if (k === "sem-ok" || k === "sem-rouvre") {
+    /* 30/11 (Marie : « quand je suis sur semaine, si je clique sur un jour, je peux fermer que ce jour, ou quelques jours ») :
+       la fenêtre montre les jours de la semaine en pastilles ; touchée = fermée. Au départ : les jours déjà fermés,
+       ou tous si rien n'est fermé (un toucher sur le bouton = toute la semaine, comme avant). */
+    if (k === "rond-sem") { const w = semaine(); SEL = new Set((w.fermes.length ? w.fermes : w.jours).map(j => j.toDateString())); return semFeuille(); }
+    if (k === "sem-j") { const d = a.dataset.j; SEL.has(d) ? SEL.delete(d) : SEL.add(d); return semFeuille(true); }
+    if (k === "sem-ok") {
       if (occupe) return;
+      const w = semaine(), aF = w.ouverts.filter(j => SEL.has(j.toDateString())), aO = w.fermes.filter(j => !SEL.has(j.toDateString()));
+      if (!aF.length && !aO.length) return ferme();
       occupe = true; a.disabled = true;
-      const w = semaine();
-      try { if (k === "sem-ok") await fermerSem(w.ouverts); else await rouvrirSem(w.jours); }
+      try { await fermerSem(aF); await rouvrirSem(aO); }
       catch (err) { console.error(err); a.disabled = false; occupe = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
       occupe = false; ferme();
       try { await chargeSemaine(); } catch (err) { console.error(err); }
-      rendu(); return dit(k === "sem-ok" ? "Semaine fermée ✓" : "Semaine rouverte ✓");
+      const m = semMot(w, aF, aO), J1 = l => { const t = jourCourt(l[0]); return t.charAt(0).toUpperCase() + t.slice(1); };
+      rendu(); return dit((m === "Enregistrer" ? "C’est enregistré" : m === "Fermer ma semaine" ? "Semaine fermée" : m === "Rouvrir ma semaine" ? "Semaine rouverte"
+        : aF.length ? (aF.length === 1 ? `${J1(aF)} fermé` : `${aF.length} jours fermés`) : (aO.length === 1 ? `${J1(aO)} rouvert` : `${aO.length} jours rouverts`)) + " ✓");
     }
     const j = debutJ(S.jour), nom = `${JRS[(j.getDay() + 6) % 7].toLowerCase()} ${j.getDate()}`;
     if (k === "rond") { const e = etat(j), Nom = nom.charAt(0).toUpperCase() + nom.slice(1);
