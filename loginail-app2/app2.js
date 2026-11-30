@@ -24,7 +24,23 @@ const I = {
   lo: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>',
   tel: '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
   msg: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>' };
-const ONG = [["acc", "Accueil"], ["ag", "Agenda"], ["cl", "Clientes"], ["si", "Mon site"], ["re", "Réglages"]];
+/* 30/11 (D174, Marie : « plus comme Apple, plus rond ») : les icônes de la barre du bas, traits ronds ; l'onglet choisi montre la version PLEINE (.ic-p), les autres le trait (.ic-t). Clientes = 2 personnes. */
+const T = 'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"';
+const P = 'fill="currentColor" fill-rule="evenodd"';
+const ICO_BAS = {
+  acc: [`<path ${T} d="M4 10.4 11.1 4.5a1.4 1.4 0 0 1 1.8 0L20 10.4V19a2 2 0 0 1-2 2h-3.3v-5a1 1 0 0 0-1-1h-3.4a1 1 0 0 0-1 1v5H6a2 2 0 0 1-2-2z"/>`,
+        `<path ${P} d="M4 10.4 11.1 4.5a1.4 1.4 0 0 1 1.8 0L20 10.4V19a2 2 0 0 1-2 2h-3.3v-5a1 1 0 0 0-1-1h-3.4a1 1 0 0 0-1 1v5H6a2 2 0 0 1-2-2z"/>`],
+  ag:  [`<g ${T}><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 9.8h17M8 3v3.6M16 3v3.6"/></g><g fill="currentColor"><circle cx="8.3" cy="13.6" r="1.1"/><circle cx="12" cy="13.6" r="1.1"/><circle cx="15.7" cy="13.6" r="1.1"/><circle cx="8.3" cy="17" r="1.1"/><circle cx="12" cy="17" r="1.1"/></g>`,
+        `<path ${P} d="M7.5 5V3.6a.95.95 0 0 1 1.9 0V5h5.2V3.6a.95.95 0 0 1 1.9 0V5h.5a4 4 0 0 1 4 4v7.5a4 4 0 0 1-4 4h-10a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zM4.5 10.4v6.1a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-6.1z M8.3 12.5a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 1 0 0-2.2z M12 12.5a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 1 0 0-2.2z M15.7 12.5a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 1 0 0-2.2z M8.3 15.9a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 1 0 0-2.2z M12 15.9a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 1 0 0-2.2z"/>`],
+  cl:  [`<g ${T}><circle cx="9" cy="8.6" r="3.3"/><path d="M3.2 19.6c.6-3.4 3-5.3 5.8-5.3s5.2 1.9 5.8 5.3"/><path d="M15.4 5.6a3 3 0 0 1 0 5.8M17.4 14.6c1.8.6 3 2.2 3.4 4.6"/></g>`,
+        `<g ${P}><circle cx="9" cy="8.6" r="3.6"/><path d="M2.6 19.3c.6-3.6 3.2-5.7 6.4-5.7s5.8 2.1 6.4 5.7a1.1 1.1 0 0 1-1.1 1.3H3.7a1.1 1.1 0 0 1-1.1-1.3z"/><path d="M15.6 5.1a3.6 3.6 0 0 1 0 7c-.6.1-.9-.6-.5-1a4.6 4.6 0 0 0 0-5c-.4-.4-.1-1.1.5-1z M17.6 14c2.2.6 3.6 2.4 4 5.1a1.1 1.1 0 0 1-1.1 1.4h-2.2c.4-2.4-.3-4.6-1.6-6-.3-.3 0-.6.9-.5z"/></g>`],
+  si:  [`<g ${T}><rect x="6.3" y="2.6" width="11.4" height="18.8" rx="3.3"/><path d="M10.6 18h2.8"/></g>`,
+        `<path ${P} d="M9.6 2.6h4.8a3.3 3.3 0 0 1 3.3 3.3v12.2a3.3 3.3 0 0 1-3.3 3.3H9.6a3.3 3.3 0 0 1-3.3-3.3V5.9a3.3 3.3 0 0 1 3.3-3.3z M10.6 17.1a.9.9 0 0 0 0 1.8h2.8a.9.9 0 0 0 0-1.8z"/>`],
+  re:  [`<g ${T}><path d="M12.2 2.8h-.4a1.8 1.8 0 0 0-1.8 1.8v.2a1.8 1.8 0 0 1-.9 1.5l-.4.2a1.8 1.8 0 0 1-1.8 0l-.2-.1a1.8 1.8 0 0 0-2.4.7l-.2.3a1.8 1.8 0 0 0 .7 2.4l.2.1a1.8 1.8 0 0 1 .9 1.6v.5a1.8 1.8 0 0 1-.9 1.6l-.2.1a1.8 1.8 0 0 0-.7 2.4l.2.3a1.8 1.8 0 0 0 2.4.7l.2-.1a1.8 1.8 0 0 1 1.8 0l.4.2a1.8 1.8 0 0 1 .9 1.5v.2a1.8 1.8 0 0 0 1.8 1.8h.4a1.8 1.8 0 0 0 1.8-1.8v-.2a1.8 1.8 0 0 1 .9-1.5l.4-.2a1.8 1.8 0 0 1 1.8 0l.2.1a1.8 1.8 0 0 0 2.4-.7l.2-.3a1.8 1.8 0 0 0-.7-2.4l-.2-.1a1.8 1.8 0 0 1-.9-1.6v-.5a1.8 1.8 0 0 1 .9-1.6l.2-.1a1.8 1.8 0 0 0 .7-2.4l-.2-.3a1.8 1.8 0 0 0-2.4-.7l-.2.1a1.8 1.8 0 0 1-1.8 0l-.4-.2a1.8 1.8 0 0 1-.9-1.5v-.2a1.8 1.8 0 0 0-1.8-1.8z"/><circle cx="12" cy="12" r="2.8"/></g>`,
+        `<path ${P} d="M12.2 2.8h-.4a1.8 1.8 0 0 0-1.8 1.8v.2a1.8 1.8 0 0 1-.9 1.5l-.4.2a1.8 1.8 0 0 1-1.8 0l-.2-.1a1.8 1.8 0 0 0-2.4.7l-.2.3a1.8 1.8 0 0 0 .7 2.4l.2.1a1.8 1.8 0 0 1 .9 1.6v.5a1.8 1.8 0 0 1-.9 1.6l-.2.1a1.8 1.8 0 0 0-.7 2.4l.2.3a1.8 1.8 0 0 0 2.4.7l.2-.1a1.8 1.8 0 0 1 1.8 0l.4.2a1.8 1.8 0 0 1 .9 1.5v.2a1.8 1.8 0 0 0 1.8 1.8h.4a1.8 1.8 0 0 0 1.8-1.8v-.2a1.8 1.8 0 0 1 .9-1.5l.4-.2a1.8 1.8 0 0 1 1.8 0l.2.1a1.8 1.8 0 0 0 2.4-.7l.2-.3a1.8 1.8 0 0 0-.7-2.4l-.2-.1a1.8 1.8 0 0 1-.9-1.6v-.5a1.8 1.8 0 0 1 .9-1.6l.2-.1a1.8 1.8 0 0 0 .7-2.4l-.2-.3a1.8 1.8 0 0 0-2.4-.7l-.2.1a1.8 1.8 0 0 1-1.8 0l-.4-.2a1.8 1.8 0 0 1-.9-1.5v-.2a1.8 1.8 0 0 0-1.8-1.8z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"/>`]
+};
+const icoBas = k => `<svg class="ic-t" viewBox="0 0 24 24" aria-hidden="true">${ICO_BAS[k][0]}</svg><svg class="ic-p" viewBox="0 0 24 24" aria-hidden="true">${ICO_BAS[k][1]}</svg>`;
+const ONG = [["acc", "Accueil"], ["ag", "Planning"], ["cl", "Clientes"], ["si", "Mon site"], ["re", "Réglages"]];
 const S = { user: null, profil: {}, prestations: [], clientes: [], rdv: [], site: null, onglet: "acc", lundi: lundiDe(new Date()), jour: new Date(), cherche: "", vis: {}, tri: (() => { try { return localStorage.getItem("loginail-tri") || "az"; } catch (e) { return "az"; } })() };
 let OUV = 8 * 60, FERM = 20 * 60; const R = 30;
 /* les modules « Mon site » de la démo (style, contenu, photos, légal…) s'appuient sur ces trois-là */
@@ -56,7 +72,7 @@ addEventListener("pagehide", () => { if (_aEnvoyer) envoieSite(); }); /* l'agend
 /* ---------- le squelette (comme la démo) ---------- */
 function squelette() {
   E.innerHTML = ONG.map(o => `<div class="vue" data-p="${o[0]}"></div>`).join("")
-    + `<nav class="ong o1">${ONG.map(o => `<button data-go="${o[0]}">${I[o[0]]}<span>${o[1]}</span></button>`).join("")}</nav>`
+    + `<nav class="ong o1">${ONG.map(o => `<button data-go="${o[0]}">${icoBas(o[0])}<span>${o[1]}</span></button>`).join("")}</nav>`
     + '<div class="voile" data-a="fermer"></div><div class="feuille"><div class="poig"></div><div class="fc"></div></div><div class="toast"></div>';
 }
 /* 13/11 (Apple) : sur iPhone, un fichier ne se télécharge pas : on l'ouvre avec « Partager » (Enregistrer dans Fichiers, Mail…) */
@@ -105,7 +121,7 @@ function cxOrdi(envoye) {
        <p class="intro">Tu as déjà un compte ? Entre ton adresse mail : on t’envoie un code pour te connecter. Pas de mot de passe à retenir.</p>
        <div class="cxo-f"><input id="cx-mail" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr"><button class="cxo-cta" data-a="cx-envoi">Recevoir mon code <span>→</span></button></div>
        <div class="cxo-coches"><span>Sans mot de passe</span><span>Tes données protégées</span></div>
-       ${essai ? "" : `<div class="cxo-neuve"><span class="et">✦</span><div><b>Pas encore de compte ?</b><br><small>Il se crée dans l’appli iPhone, en 1 minute.</small></div><a class="cxo-as" href="https://loginail.fr/loginail-creer/telecharger.html"><img src="https://loginail.fr/loginail-site/badge-app-store-fr.svg" alt="Télécharger dans l’App Store" width="135" height="43"></a></div>`}`;
+       ${essai ? "" : `<div class="cxo-neuve"><span class="et">💅</span><div><b>Pas encore de compte ?</b><br><small>Il se crée dans l’appli iPhone, en 1 minute.</small></div><a class="cxo-as" href="https://loginail.fr/loginail-creer/telecharger.html"><img src="https://loginail.fr/loginail-site/badge-app-store-fr.svg" alt="Télécharger dans l’App Store" width="135" height="43"></a></div>`}`;
   return `<div class="cxo"><div class="cxo-barre"><a class="cxo-marque" href="https://loginail.fr/"><img src="loginail-app2/icone-appli.svg" alt="">LOGINAIL</a><a class="cxo-retour" href="https://loginail.fr/">← Retour au site</a></div>
     <div class="cxo-scene">${charms}
       <div class="cxo-bulle" style="left:3%;top:27%;rotate:-3deg"><i>◷</i><div><b>Léa · demain 10 h</b><span>Pose américaine</span></div></div>
@@ -215,7 +231,7 @@ function vueAccueil() {
   if (proch) { const d = new Date(proch.debut), mn = Math.round((d - maint) / 60000);
     h += `<div class="noire prochain" data-rdv="${proch.id}"><small>Prochain rendez-vous</small><div class="l1"><b>${hm(d)}</b><span>${mn > 0 ? "dans " + (mn >= 60 ? duree(mn) : mn + " min") : "en cours"}</span></div><div class="nom">${esc(nomRdv(proch))}</div><div class="pr">${esc(titreRdv(proch))}${proch.prix ? " · " + euros(proch.prix) : ""}</div>
       <div class="bts">${proch.clientes?.telephone ? `<button data-href="tel:${esc(proch.clientes.telephone.replace(/\s/g, ""))}">Appeler</button><button data-href="sms:${esc(proch.clientes.telephone.replace(/\s/g, ""))}">Message</button>` : ""}</div></div>`; }
-  h += `<div class="k">Aujourd’hui · ${auj.length} rendez-vous <a data-go="ag">Agenda</a></div>`;
+  h += `<div class="k">Aujourd’hui · ${auj.length} rendez-vous <a data-go="ag">Planning</a></div>`;
   h += auj.length ? `<div class="carte">${auj.slice(0, S.accTout ? 999 : 5).map(ligneRdv).join("")}${auj.length > 5 ? `<button class="acc-plus" data-su="acc-plus">${S.accTout ? "Voir moins" : "Voir les " + (auj.length - 5) + " autres rendez-vous"}</button>` : ""}</div>`
     : `<div class="blanche vide2"><div class="t"><b>Pas de rendez-vous aujourd’hui</b><span>Les réservations de ton site arrivent ici toutes seules.</span></div><button class="pil noir" data-a="nouveau">Ajouter</button></div>`;
   return h;
@@ -241,7 +257,7 @@ function vueAgenda() {
   /* 13/11 (Marie) : une demi-heure de marge avant et après ses horaires (9h-18h → 8h30-18h30), c'est plus joli */ OUV = hor && hor.d ? Math.floor(mn(hor.d) / 30) * 30 - 30 : heuresAgenda()[0] * 60; FERM = hor && hor.f ? Math.ceil(mn(hor.f) / 30) * 30 + 30 : heuresAgenda()[1] * 60;
   duJ.forEach(r => { const a = new Date(r.debut), b = new Date(r.fin); if (b - a > 20 * 3600000) return; OUV = Math.min(OUV, Math.floor((a.getHours() * 60 + a.getMinutes()) / 60) * 60); FERM = Math.max(FERM, Math.ceil((b.getHours() * 60 + b.getMinutes()) / 60) * 60); });
   const rond = "width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;padding:0";
-  let h = tete("Agenda", `${MOIS[j.getMonth()]} ${j.getFullYear()}`, `<div style="display:flex;gap:8px;position:relative"><button data-a="mois" aria-label="Voir le mois" style="${rond};background:#fff"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="5.5" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><button data-a="nouveau" aria-label="Nouveau rendez-vous" style="${rond};background:var(--noir,#1E1C1B);color:#fff;font-size:26px;font-weight:300;line-height:1">+</button>${S.moisOuvert ? calMois() : ""}</div>`);
+  let h = tete("Planning", `${MOIS[j.getMonth()]} ${j.getFullYear()}`, `<div style="display:flex;gap:8px;position:relative"><button data-a="mois" aria-label="Voir le mois" style="${rond};background:#fff"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="5.5" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><button data-a="nouveau" aria-label="Nouveau rendez-vous" style="${rond};background:var(--noir,#1E1C1B);color:#fff;font-size:26px;font-weight:300;line-height:1">+</button>${S.moisOuvert ? calMois() : ""}</div>`);
   /* 22/11 (Marie) : « Fermé ce jour » s'écrit dans cette ligne (vernis.js), plus de bloc qui pousse les heures */
   h += `<div class="nav-sem"${fermeJ ? " data-ferme" : ""}><button data-a="sem" data-n="-7" aria-label="Semaine d’avant">‹</button><span>Du ${L.getDate()} ${MOIS[L.getMonth()]} au ${F.getDate()} ${MOIS[F.getMonth()]}</span><button data-a="sem" data-n="7" aria-label="Semaine d’après">›</button></div>`;
   h += '<div class="semaine">' + [0, 1, 2, 3, 4, 5, 6].map(i => { const d = plusJours(L, i), n = S.rdv.filter(r => memeJour(new Date(r.debut), d) && r.statut !== "annule").length;

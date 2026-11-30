@@ -458,10 +458,20 @@
     const pk = t.closest('[data-su="n-pick"]'); if (pk) { e.stopPropagation(); e.preventDefault(); const inp = E.querySelector("#n-cli"); if (inp) { inp.value = pk.dataset.n; inp.dispatchEvent(new Event("change", { bubbles: true })); } E.querySelector("#n-sug").innerHTML = ""; return; }
     if (t.closest('[data-su="acc-plus"]')) { e.stopPropagation(); e.preventDefault(); S.accTout = !S.accTout; rendu(); } }, true);
   /* « Mon site » : écran d'attente propre jusqu'à ce que la page soit prête */
-  new MutationObserver(() => document.querySelectorAll(".ms2-grand").forEach(o => { if (o._att) return; o._att = 1; const f = o.querySelector("iframe"); if (!f) return;
-    const a = document.createElement("div"); a.className = "ms2-att"; a.innerHTML = `<i><svg viewBox="0 0 200 200"><rect width="200" height="200" rx="44" fill="#1E1C1B"/><g transform="translate(26 70) scale(.52)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#F3EEE8"/><g class="ongle"><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#F3EEE8"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="#1E1C1B"/></g></g></svg></i><span>Un instant…</span>`; o.appendChild(a);
-    const part = () => setTimeout(() => a.classList.add("parti"), 650); f.addEventListener("load", part); setTimeout(() => a.classList.add("parti"), 9000); }))
+  /* 30/11 (Marie : « je veux mon chargement nouveau […] qu'il change de couleur, un peu pumpy, avec des charms », version « A · Pluie de charms »,
+     maquette site/idees/chargement-perso-3011/) : plus l'ancien carré noir « UN INSTANT… » (ni les 2 écrans d'attente qui suivaient).
+     Personnaliser = le logo de l'ouverture (D160) qui s'allume, change de vernis en rebondissant, et des charms qui jaillissent ;
+     il reste jusqu'à ce que le studio dise « je suis prêt » (personnaliser.html, message studio-pret), 15 s au plus.
+     Voir mon site = le même logo qui change de couleur, sans charms. modules/charge-perso.js */
+  const ORIG = /^https?:$/.test(location.protocol) && location.hostname !== "app.loginail.fr" ? location.origin : "https://loginail.fr";
+  new MutationObserver(() => document.querySelectorAll(".ms2-grand").forEach(o => { if (o._att) return; o._att = 1; const f = o.querySelector("iframe"); if (!f || !window.lgnCharge) return;
+    const studio = o.classList.contains("ms2-pont"), t0 = Date.now();
+    const c = lgnCharge(o, studio ? "A" : "L");
+    const part = () => { if (o._parti) return; o._parti = 1; setTimeout(() => c.stop(), Math.max(0, (studio ? 2400 : 1300) - (Date.now() - t0))); };   /* 30/11 soir (Marie) : le studio s'ouvre quand quelques charms sont sortis (≈ 7 à 2,4 s) */
+    if (studio) { o._lgc = part; setTimeout(part, 15000); } else { f.addEventListener("load", () => setTimeout(part, 650)); setTimeout(part, 9000); } }))
     .observe(document.body, { childList: true, subtree: true });
+  addEventListener("message", m => { if (m.origin !== ORIG || !m.data || m.data.loginail !== "studio-pret") return;
+    document.querySelectorAll(".ms2-pont").forEach(o => { const f = o.querySelector("iframe"); if (o._lgc && f && f.contentWindow === m.source) setTimeout(o._lgc, 250); }); });
 })();
 
 /* ===== 13/11 (Marie) : le rappel de la veille se modifie (160 caractères au plus) · la caisse s'active ou s'arrête depuis l'accueil ===== */
@@ -715,7 +725,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
   new MutationObserver(() => {
     /* le petit texte « C'est fini ajoute aussi 1 point » : en grand, juste au-dessus du bouton */
     const n = E.querySelector(".fc .rv-fid-n:not(.gros)"), fini = E.querySelector('.fc [data-s="fini"]');
-    if (n && fini) { n.classList.add("gros"); n.innerHTML = "✦ En touchant « C’est fini », <b>1 point</b> de fidélité s’ajoute tout seul sur sa fiche";   /* 22/11 (Marie : « sinon, on ne comprend pas ») */ fini.parentNode.insertBefore(n, fini); }
+    if (n && fini) { n.classList.add("gros"); n.innerHTML = "En touchant « C’est fini », <b>1 point</b> de fidélité s’ajoute tout seul sur sa fiche";   /* 22/11 (Marie : « sinon, on ne comprend pas ») */ fini.parentNode.insertBefore(n, fini); }
     /* sous « Une photo de la pose ? » : envoyer sa carte de fidélité */
     const z = E.querySelector(".fc .ph-bloc[data-rdv]"); if (z && !E.querySelector(".fc .ph-carte") && window.__fid && __fid.on()) { const c = S.clientes.find(x => x.id === z.dataset.cliPh);
       if (c && c.telephone) { const v = __fid.etat(c); z.insertAdjacentHTML("afterend", `<div class="ph-carte"><span>Sa carte de fidélité · <b class="fp">${v.fait}</b>/${v.f.n}</span><button data-ph="carte" data-cli="${c.id}">Envoyer <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div>`);

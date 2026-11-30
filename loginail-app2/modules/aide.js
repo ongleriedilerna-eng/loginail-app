@@ -28,8 +28,8 @@ label.btn{display:flex!important;align-items:center;justify-content:center}
   /* les réponses toutes prêtes (aussi utilisées si le serveur ne répond pas) */
   const FAQ = [
     [/importer|r[ée]cup[ée]rer|mes clientes|contacts|fichier|planity|excel/i, "Pour récupérer tes clientes : Réglages › Importer mes clientes.\n\nDepuis ton iPhone : ouvre Contacts, reste appuyée sur une liste, puis « Exporter » et « Enregistrer dans Fichiers ». Reviens dans Loginail et choisis ce fichier.\n\nDepuis une autre appli de réservation : demande-lui l’export de tes clientes. Elle doit te le donner, ce sont tes données."],
-    [/vacances|cong[ée]|fermer|ferm[ée]/i, "Pour fermer ton salon (vacances, formation) : Agenda › le rond barré en haut › choisis du… au…. Ces jours-là, plus personne ne peut réserver."],
-    [/bloquer|pause|cr[ée]neau/i, "Pour bloquer un créneau : Agenda › touche l’heure › « Bloquer ce créneau ». Choisis la durée, ou « Autre… » pour l’heure de fin que tu veux."],
+    [/vacances|cong[ée]|fermer|ferm[ée]/i, "Pour fermer ton salon (vacances, formation) : Planning › le rond barré en haut › choisis du… au…. Ces jours-là, plus personne ne peut réserver."],
+    [/bloquer|pause|cr[ée]neau/i, "Pour bloquer un créneau : Planning › touche l’heure › « Bloquer ce créneau ». Choisis la durée, ou « Autre… » pour l’heure de fin que tu veux."],
     [/d[ée]caler|d[ée]placer|changer.*heure/i, "Pour décaler un rendez-vous : touche-le › « Décaler », choisis le jour et l’heure. Dans l’agenda, tu peux aussi rester appuyée dessus et le faire glisser."],
     [/fid[ée]lit[ée]/i, "La carte de fidélité s’allume dans Réglages › Carte de fidélité. Choisis le nombre de visites et le cadeau. Chaque rendez-vous terminé compte une visite."],
     [/sms|rappel/i, "La veille au soir, chaque cliente qui a rendez-vous reçoit un SMS de rappel. Il faut son numéro de portable dans sa fiche. Réglages › Rappel la veille pour voir le message."],
@@ -43,7 +43,7 @@ label.btn{display:flex!important;align-items:center;justify-content:center}
     ["Comment fermer mon salon pour les vacances ?", FAQ[1][1]],
     ["Comment bloquer un créneau ?", FAQ[2][1]],
     ["Comment décaler un rendez-vous ?", FAQ[3][1]],
-    ["Comment ajouter un rendez-vous ?", "Agenda › le « + » en haut, ou touche directement l’heure voulue › « Nouveau rendez-vous ». Choisis la cliente (ou « + Nouvelle cliente »), la prestation, puis Enregistrer."],
+    ["Comment ajouter un rendez-vous ?", "Planning › le « + » en haut, ou touche directement l’heure voulue › « Nouveau rendez-vous ». Choisis la cliente (ou « + Nouvelle cliente »), la prestation, puis Enregistrer."],
     ["Comment ajouter une cliente ?", "Clientes › « Ajouter une cliente ». Seul le prénom est obligatoire. Tu peux aussi la créer directement en prenant un rendez-vous."],
     ["Comment marche la carte de fidélité ?", FAQ[4][1]],
     ["Comment marche le SMS de rappel ?", FAQ[5][1]],

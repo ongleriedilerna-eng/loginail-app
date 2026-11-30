@@ -28,12 +28,12 @@
     <div class="cs-scene"><div class="cs-halo"></div>
       <img class="cs-flot" src="${L}charms-mini/fraiseperle.webp?q=256" style="left:calc(50% - 132px);top:14%" alt=""><img class="cs-flot" src="${L}charms-mini/coeurchrome.webp?q=256" style="right:calc(50% - 130px);top:56%;animation-delay:-2s" alt="">
       ${mini(true)}</div>
-    <button class="cs-go" data-cs="creer">Créer mon site ✦</button><div class="cs-sous">Tu pourras tout changer après</div></div>`;
+    <button class="cs-go" data-cs="creer">Créer mon site</button><div class="cs-sous">Tu pourras tout changer après</div></div>`;
   const si0 = VUES.si;
   VUES.si = () => sansSite() ? ecranSite() : si0();
 
   /* ---------- 2 · l'Accueil, sans site : la carte « Étape 1 » tout en haut ---------- */
-  const carte = () => `<div class="cs-invite"><div class="cs-t"><div class="cs-k">ÉTAPE 1</div><h3>Ton site t’attend</h3><p>1 minute, rien à écrire. Tes clientes réservent dessus, jour et nuit.</p><button data-go="si">Créer mon site ✦</button></div>${mini(false)}</div>`;
+  const carte = () => `<div class="cs-invite"><div class="cs-t"><div class="cs-k">ÉTAPE 1</div><h3>Ton site t’attend</h3><p>1 minute, rien à écrire. Tes clientes réservent dessus, jour et nuit.</p><button data-go="si">Créer mon site</button></div>${mini(false)}</div>`;
   const acc0 = VUES.acc;
   VUES.acc = () => { const h = acc0(); if (!sansSite()) return h;
     const f = document.createElement("div"); f.innerHTML = h;
@@ -69,7 +69,7 @@
       const b = Object.assign(brouillon() || {}, m.data.br); localStorage.setItem("loginail-brouillon", JSON.stringify(b));
       await rangeBrouillonOublie(S.user, b);
       await chargeTout(); S.onglet = "si"; fermeC(); rendu();
-      dit("Ton site est prêt ✦");
+      dit("Ton site est prêt");
     } catch (x) { console.error(x); fermeC(); rendu(); dit("Oups, ton site n’a pas pu se ranger. Réessaie."); }
     range = false;
   });

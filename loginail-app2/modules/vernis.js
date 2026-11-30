@@ -63,7 +63,7 @@
 
   /* ---------- 3 · le haut de chaque écran : quelques étoiles ✦ ---------- */
   const ET = { acc: [[-6, 58, 13], [58, 52, 9], [70, 8, 11]], ag: [[2, 150, 10]], cl: [[-4, 104, 10], [26, 150, 7]], si: [[0, 40, 14], [38, 84, 9]], re: [[0, 40, 14], [36, 84, 9]] };
-  const etoiles = p => (ET[p] || []).map(([t, r, s]) => `<span class="v-et" aria-hidden="true" style="top:${t}px;right:${r}px;font-size:${s}px">✦</span>`).join("");
+  const etoiles = p => "";   /* 30/11 (Marie) : jamais d'étoile ✦ (symbole d'une appli concurrente) */
   const enHaut = (f, p, noeuds) => { const w = document.createElement("div"); w.className = "v-haut v-haut-" + p; const l = noeuds.filter(Boolean); if (!l.length) return;
     l[0].before(w); w.insertAdjacentHTML("beforeend", etoiles(p)); l.forEach(n => w.appendChild(n)); };
 
@@ -98,7 +98,7 @@
   const IC_BV = { moi: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>', horloge: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
     cadeau: '<path d="M5 11h14v9H5zM4 8h16v3H4zM12 8v12M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/>', cloche: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20h4"/>' };
   const bienvenue = () => { if (!S.user || bvVue()) return ""; const calme = bvAnime; bvAnime = true;
-    return `<div class="v-bv${calme ? " calme" : ""}" role="region" aria-label="Bienvenue"><div class="v-bv-t">Bienvenue chez <em>toi</em> ✦</div><p>Ici, c’est ta journée. Chaque fois que tu ouvres l’appli, tu trouves :</p>${BV.map(([i, t, s]) => `<div class="v-bv-it"><span class="v-ico">${svg(IC_BV[i], 17)}</span><div>${t}<small>${s}</small></div></div>`).join("")}<button class="v-bv-ok" data-v-bv>C’est noté</button></div>`; };
+    return `<div class="v-bv${calme ? " calme" : ""}" role="region" aria-label="Bienvenue"><div class="v-bv-t">Bienvenue chez <em>toi</em></div><p>Ici, c’est ta journée. Chaque fois que tu ouvres l’appli, tu trouves :</p>${BV.map(([i, t, s]) => `<div class="v-bv-it"><span class="v-ico">${svg(IC_BV[i], 17)}</span><div>${t}<small>${s}</small></div></div>`).join("")}<button class="v-bv-ok" data-v-bv>C’est noté</button></div>`; };
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-v-bv]"); if (!b) return; e.stopPropagation(); e.preventDefault();
     ecrit(bvCle(), "vue"); if (S.user) { S.user.user_metadata = Object.assign({}, S.user.user_metadata, { bienvenue_vue: true });
       try { if (sb.auth && sb.auth.updateUser) sb.auth.updateUser({ data: { bienvenue_vue: true } }).catch(() => {}); } catch (x) {} }
@@ -139,7 +139,7 @@
             && (r.cliente_id || ((r.titre || "").trim() && r.titre.trim() !== "Bloqué")))
           .map(r => r.clientes || !r.cliente_id ? r : Object.assign({}, r, { clientes: S.clientes.find(c => c.id === r.cliente_id) })).sort((x, y) => x.debut.localeCompare(y.debut));
         titre = `Demain · ${JOURS[(dm.getDay() + 6) % 7].toLowerCase()} ${dm.getDate()}`; videDemain = !liste.length; } }
-    h += `<div class="k">${esc(titre)} <a data-go="ag">Agenda ›</a></div>`;
+    h += `<div class="k">${esc(titre)} <a data-go="ag">Planning ›</a></div>`;
     if (videDemain) h += `<div class="blanche vide2"><div class="t"><b>Pas de rendez-vous demain</b><span>Les réservations de ton site arrivent ici toutes seules.</span></div></div>`;
     else if (liste.length) { const auj = liste, L = S.accTout ? auj : auj.slice(0, 5);
       h += `<div class="liste v-liste">${L.map(r => { const d = new Date(r.debut), passe = new Date(r.fin) <= now || r.statut === "fini" || r.statut === "absente";
@@ -314,7 +314,7 @@
     if (fsw && fsw.classList.contains("on")) { const n = Math.max(1, +((f.querySelector(".fi-pas b") || {}).textContent || 10)), perso = ((f.querySelector("#fi-cad") || {}).value || "").trim();
       const cad = perso || ((f.querySelector(".fi-puces .on") || {}).textContent || "votre cadeau"), fait = Math.max(1, Math.min(6, n - 1)), reste = n - fait;
       const salon = S.profil.nom_salon || (brouillon() || {}).nom || "Mon salon";
-      fsw.closest(".ligne").insertAdjacentHTML("afterend", `<div class="v-fid"><div class="v-fid-carte"><div class="v-fid-t"><span>${esc(salon)}</span><span aria-hidden="true">✦</span></div>
+      fsw.closest(".ligne").insertAdjacentHTML("afterend", `<div class="v-fid"><div class="v-fid-carte"><div class="v-fid-t"><span>${esc(salon)}</span></div>
         <div class="v-fid-p${n > 12 ? " serre" : ""}" style="grid-template-columns:repeat(${n},1fr)">${Array.from({ length: n }, (_, i) => `<i${i < fait ? ' class="ok"' : ""}></i>`).join("")}</div>
         <div class="v-fid-b">${fait} sur ${n} · encore ${reste} visite${reste > 1 ? "s" : ""} pour ${esc(cad)}</div></div><div class="v-fid-leg">Exemple : la carte que voit ta cliente</div></div>`); }
     enHaut(f, "re", [te]);
@@ -378,6 +378,7 @@
 #E .tete small{font-size:13px;letter-spacing:0;text-transform:none;color:var(--gris)}
 #E .tete h1{font:650 38px/1.05 'Literata Italique',Georgia,serif;margin:2px 0 0;letter-spacing:-.01em;color:var(--v-encre)}   /* 28/11 (D148, Marie) : Literata italique (88 % de taille via polices.css) à la place d'Italiana */
 #E .tete h1 em{font-style:normal;color:var(--v-acc)}
+#E .v-haut-acc .tete h1 em{color:inherit}   /* 29/11 (D165, Marie : « je voulais qu'il soit noir, pas qu'il change de couleur ») : la date de l'Accueil reste foncée, dans toutes les couleurs */
 #E .v-btns{display:flex;gap:8px;flex:none}#E .v-cloche{position:relative}#E .v-cloche svg{transform-origin:50% 12%}
 #E .v-badge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--v-acc);color:#fff;font:500 11px/19px Jost,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
 #E .v-cloche.sonne svg{animation:v-sonne .9s .35s ease-in-out 2}
@@ -396,7 +397,13 @@
 @media (prefers-reduced-motion:reduce){#E .v-bv,#E .v-bv-it{animation:none}}
 #E .v-cl-liste .v-h{line-height:1.3;font-size:12.5px;white-space:nowrap;width:auto;min-width:54px}
 #E .v-cl-liste .v-annul .v-h{text-decoration:line-through;opacity:.55}#E .v-cl-liste .v-annule{font-size:12.5px;color:#A04A4A}
-#E .v-haut-acc .tete{container-type:inline-size}#E .v-haut-acc .tete h1{white-space:nowrap;font-size:min(38px,calc((100cqw - 112px) / (var(--n, 21) * .56)))}   /* 28/11 (D148) : Literata italique est plus large qu'Italiana (.48 -> .56 par lettre) : le titre ne pousse plus la cloche */
+#E .v-haut-acc .tete{container-type:inline-size}#E .v-haut-acc .tete h1{white-space:nowrap;font-size:min(38px,calc((100cqw - 104px) / (var(--n, 21) * .56)))}
+/* 29/11 (Marie : « la cloche et le point d'interrogation plus petits, l'un au-dessus de l'autre, pas à côté ») : 34 px, en colonne ;
+   la date gagne la place d'un bouton (100cqw - 50px au lieu de - 112px) */
+/* 01/12 (Marie : « au final, la cloche et le ? côte à côte, et de la même taille que les autres ronds ») : on remet en ligne, taille normale (42 px comme Agenda, Clientes…) */
+#E .v-haut-acc .v-btns{flex-direction:row;gap:8px;align-self:flex-start}
+#E .v-haut-acc .v-btns .ai-b{width:40px;height:40px}   /* comme les ronds de Clientes */
+#E .v-haut-acc .v-badge{top:-5px;right:-6px;min-width:16px;height:16px;padding:0 4px;font-size:10px;line-height:16px}   /* 28/11 (D148) : Literata italique est plus large qu'Italiana (.48 -> .56 par lettre) : le titre ne pousse plus la cloche */
 #E :is(.k,.lab,.lab2,.fi-k,.form label,.noire small,.fi-noire small,.fi-t3 small,.su-t3 small,.su-b2 small,.k-tot span,.rv-note b,.su-auj2 small,.fi-fid .ht small,.abo small,.deco,.btn,.semaine button small,.tete small){text-transform:none!important;letter-spacing:0!important}
 #E .k{font-size:13px;font-weight:400;color:var(--gris);margin:26px 0 10px}
 #E .k a{font-size:13px;color:var(--v-fonce);text-decoration:none}
@@ -429,6 +436,15 @@
 #E .ong.o1 button.on{color:var(--v-fonce)}
 #E .ong.o1 svg{width:24px;height:24px;stroke-width:1.5}
 #E .ong.o1 button.on svg{stroke-width:1.9}
+/* 30/11 (D174, Marie : « B · Capsule ») : la barre du bas = une capsule arrondie qui flotte, l'onglet choisi dans une pastille rose ;
+   fond PLEIN (le texte se voyait à travers une capsule transparente). Maquette : site/idees/icones-bas-3011.html */
+#E .ong.o1{left:max(12px,calc((100% - 560px)/2))!important;right:max(12px,calc((100% - 560px)/2))!important;bottom:max(16px,env(safe-area-inset-bottom))!important;min-height:0;padding:5px;border-radius:34px;border:1px solid rgba(255,255,255,.75);border-top:1px solid rgba(255,255,255,.75);background:#FBF8F5!important;box-shadow:0 18px 36px -18px rgba(60,30,35,.45),inset 0 1px 0 rgba(255,255,255,.8);align-items:center}
+#E .ong.o1 button{height:56px;border-radius:28px;font-size:10px;font-weight:500;gap:3px;transition:background .25s,color .2s,transform .12s}
+#E .ong.o1 button.on{background:color-mix(in srgb,var(--v-acc,#B5475E) 16%,#fff)!important;font-weight:600}
+#E .ong.o1 button:active{transform:scale(.94)}
+#E .ong.o1 svg.ic-t,#E .ong.o1 svg.ic-p{width:24px;height:24px;stroke:none;fill:none}
+#E .ong.o1 svg.ic-p,#E .ong.o1 button.on svg.ic-t{display:none}
+#E .ong.o1 button.on svg.ic-p{display:block}
 #E .toast{background:var(--v-fonce);border-radius:14px}
 #E .feuille{background:var(--v-c)}
 #E .feuille:has(.fi-sw){height:100%}   /* 18/11 (Marie) : la fiche d'une cliente s'ouvre tout de suite en grand (avant : petite, puis elle grandissait quand l'historique arrivait) */
@@ -482,6 +498,7 @@
 #E .v-chiffres div{padding:0 4px;min-width:0}
 #E .v-chiffres div+div{border-left:1px solid var(--v-trait);padding-left:16px}
 #E .v-chiffres b{display:block;font:500 28px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;white-space:nowrap}
+#E .vue[data-p="acc"] .v-chiffres b{font:500 clamp(15px,4.9vw,19px)/30px Jost,sans-serif;letter-spacing:.16em;color:var(--v-acc)}@media(max-width:359px){#E .vue[data-p="acc"] .v-chiffres b{letter-spacing:.05em}}   /* 30/11 (D168, Marie : « c'est la numéro 1 ») : les 3 chiffres de l'Accueil comme le mois NOVEMBRE de l'Agenda */
 #E .v-chiffres span{font-size:12.5px;color:var(--gris)}
 #E .v-maint{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid var(--v-trait);font-size:15px;cursor:pointer}
 #E .v-pulse{width:8px;height:8px;border-radius:50%;background:#3D8B66;box-shadow:0 0 0 4px rgba(61,139,102,.15);flex:none;animation:vPulse 2s ease-in-out infinite}
@@ -556,6 +573,22 @@
 #E .fc .chips.ch-dur .chip{align-items:center;text-align:center;padding:9px 2px;white-space:nowrap}
 #E .vue[data-p="ag"] .tete h1{font-size:30px}
 #E .vue[data-p="ag"] .tete small{font-size:12px}
+/* 30/11 (Marie : « réglages, mon site, clientes, agenda et la date d'aujourd'hui pas à la même taille […] toujours à la même taille, c'est plus élégant ») :
+   UNE seule taille pour les 5 titres, celle où la date la plus longue (« Dimanche 30 novembre ») tient à côté de la cloche ; au plus 30 px. Même chose pour la petite ligne au-dessus (12 px). */
+#E .tete{container-type:inline-size}
+#E .vue[data-p] .tete h1,#E .vue[data-p] .v-haut-acc .tete h1,#E .vue[data-p] .av-tete h1{font-size:min(30px,calc((100cqw - 46px) / 11.8))!important}
+#E .vue[data-p] .tete small,#E .vue[data-p="si"] .tete .v-enligne{font-size:12px!important}
+/* 30/11 (Marie : « lundi 30 novembre est plus bas que Agenda, Clientes ; Mon site un peu plus bas… ») : le titre au MÊME endroit sur les 5 écrans.
+   Avant, il se calait en bas des ronds de droite (cloche + ? empilés sur l'Accueil) : il descendait selon l'écran. Maintenant il se cale en haut ;
+   la petite ligne fait toujours 14 px de haut ; l'Accueil (pas de petite ligne, D165) garde sa place vide pour que la date tombe pile au même endroit. */
+#E .vue[data-p] .tete>div:first-child{align-self:flex-start}
+#E .vue[data-p] .tete small{height:14px;line-height:14px;overflow:visible;white-space:nowrap}
+#E .vue[data-p] .v-haut-acc .tete>div:first-child{padding-top:14px}
+#E .vue[data-p] .v-haut-acc .tete{position:relative}#E .vue[data-p] .v-haut-acc .v-btns{position:absolute;top:6px;right:0}   /* la cloche et le ? ne poussent plus rien : la ligne sous la date reste collée à la date */
+#E .vue[data-p] .v-haut-acc .tete>div:first-child{padding-right:100px}
+#E .vue[data-p] .v-haut-acc .tete h1{font-size:min(30px,calc((100cqw - 46px) / 11.8),calc((100cqw - 100px) / (var(--n, 21) * .58)))!important}   /* 01/12 : même taille que les autres titres ; seulement une date longue sur petit téléphone rétrécit pour ne pas toucher la cloche */
+#E .vue[data-p] .pj-l1{font-size:clamp(12px,calc((100vw - 96px) / 19.4),16.5px)}   /* la ligne sous la date s'arrête avant le rond « ? » */
+#E .vue[data-p] .v-haut-acc .tete{min-height:50px}#E .vue[data-p="acc"]:has(.pj-l1) .v-haut-acc .tete{min-height:0}   /* Accueil normal : les cartes restent sous la cloche et le ? ; 1er jour : la ligne colle à la date */
 #E .vue[data-p="ag"] .v-haut{padding-bottom:10px}
 #E .vue[data-p="ag"] .nav-sem{margin:8px 0 4px;font-size:12px}
 #E .vue[data-p="ag"] .nav-sem button{width:30px;height:30px;font-size:14px}
