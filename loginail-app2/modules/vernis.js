@@ -563,6 +563,11 @@
 #E .fc .chips.ch-dur .chip{align-items:center;text-align:center;padding:9px 2px;white-space:nowrap}
 #E .vue[data-p="ag"] .tete h1{font-size:30px}
 #E .vue[data-p="ag"] .tete small{font-size:12px}
+/* 30/11 (Marie : « réglages, mon site, clientes, agenda et la date d'aujourd'hui pas à la même taille […] toujours à la même taille, c'est plus élégant ») :
+   UNE seule taille pour les 5 titres, celle où la date la plus longue (« Dimanche 30 novembre ») tient à côté de la cloche ; au plus 30 px. Même chose pour la petite ligne au-dessus (12 px). */
+#E .tete{container-type:inline-size}
+#E .vue[data-p] .tete h1,#E .vue[data-p] .v-haut-acc .tete h1,#E .vue[data-p] .av-tete h1{font-size:min(30px,calc((100cqw - 46px) / 11.8))!important}
+#E .vue[data-p] .tete small,#E .vue[data-p="si"] .tete .v-enligne{font-size:12px!important}
 #E .vue[data-p="ag"] .v-haut{padding-bottom:10px}
 #E .vue[data-p="ag"] .nav-sem{margin:8px 0 4px;font-size:12px}
 #E .vue[data-p="ag"] .nav-sem button{width:30px;height:30px;font-size:14px}
