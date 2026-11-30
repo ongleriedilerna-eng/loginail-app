@@ -67,11 +67,15 @@
 #E .fr-ligne{display:flex;align-items:center;gap:10px;min-height:52px;font-size:15px}
 #E .fr-ligne b{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere;line-height:1.25}
 #E .fr-ligne .fr-px{flex:none;color:var(--noir,#1E1C1B)}
-#E .fr-rond{flex:none;width:34px;height:34px;margin:0;padding:0;border:0;border-radius:50%;background:var(--v-fonce,#1E1C1B);color:#fff;font:inherit;font-size:21px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:transform .28s cubic-bezier(.2,.85,.25,1),background .2s;-webkit-tap-highlight-color:transparent;position:relative}
-#E .fr-rond::after{content:"";position:absolute;inset:-6px}
-#E .fr-rond:active{transform:scale(.9)}
-#E .fr-box.ouvert .fr-rond{transform:rotate(45deg);background:#8A8079}
-#E .fr-ex{display:flex;align-items:center;gap:10px;min-height:32px;padding-right:44px;font-size:14px;animation:pr-ap .25s ease both}
+/* 30/11 (Marie, version A choisie : « le petit plus, il est pas beau ») : plus de gros rond noir ; une petite pilule claire « + Ajouter »,
+   ouverte = fond rose et le + tourne en × (maquette idee-plus-3011.html) */
+#E .fr-rond{flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;width:88px;height:34px;margin:0;padding:0 4px;border:1px solid rgba(30,28,27,.16);border-radius:99px;background:#fff;color:var(--v-fonce,#1E1C1B);font:inherit;font-size:13.5px;line-height:1;white-space:nowrap;cursor:pointer;transition:background .2s,border-color .2s,transform .12s;-webkit-tap-highlight-color:transparent}
+#E .fr-rond svg{flex:none;width:15px;height:15px;transition:transform .28s cubic-bezier(.2,.85,.25,1)}
+#E .fr-rond::after{content:"";position:absolute;inset:-6px -2px}
+#E .fr-rond:active{transform:scale(.95)}
+#E .fr-box.ouvert .fr-rond{background:var(--v-rose,#F4E3E3);border-color:transparent}
+#E .fr-box.ouvert .fr-rond svg{transform:rotate(45deg)}
+#E .fr-ex{display:flex;align-items:center;gap:10px;min-height:32px;padding-right:98px;font-size:14px;animation:pr-ap .25s ease both}
 #E .fr-ex span{flex:1;min-width:0;overflow-wrap:anywhere}
 #E .fr-ex .em{flex:none;font-size:15px}
 #E .fr-ex b{flex:none;font-weight:400}
@@ -321,7 +325,7 @@
     const l = P(), u = usages(), I = l.map((p, i) => i).filter(i => LP.estPlus(l[i])).sort((a, c) => u[c] - u[a] || a - c); if (!I.length) return;
     FX = { r, plus: {}, ordre: [] }; const b = baseDe(r), p0 = prixDe(b.prix);
     const z = document.createElement("div"); z.className = "fr-box";
-    z.innerHTML = `<div class="fr-ligne"><b>${esc(b.titre || titreRdv(r) || "Rendez-vous")}</b><span class="fr-px">${p0 == null ? "" : esc(montant(p0))}</span><button type="button" class="fr-rond" aria-expanded="false" aria-label="Elle a pris autre chose ?">+</button></div>`
+    z.innerHTML = `<div class="fr-ligne"><b>${esc(b.titre || titreRdv(r) || "Rendez-vous")}</b><span class="fr-px">${p0 == null ? "" : esc(montant(p0))}</span><button type="button" class="fr-rond" aria-expanded="false" aria-label="Elle a pris autre chose ?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button></div>`
       + `<div class="fr-tir"><div><div class="fr-dedans"><p class="fr-q">Elle a pris autre chose ?</p><div class="pr-cases" id="pr-plus-f">${I.map(i => casePlus(l[i], i, false)).join("")}</div></div></div></div>`;
     (en || fini).before(z);   /* puis remontée sous « Modifier / Déplacer », au-dessus de la fidélité (maquette D, voir plus bas) */
     const bas = document.createElement("div"); bas.className = "fr-bas"; bas.innerHTML = '<div class="fr-lignes" aria-live="polite"></div><div class="fr-btns"></div>';
