@@ -569,6 +569,16 @@
 #E .tete{container-type:inline-size}
 #E .vue[data-p] .tete h1,#E .vue[data-p] .v-haut-acc .tete h1,#E .vue[data-p] .av-tete h1{font-size:min(30px,calc((100cqw - 46px) / 11.8))!important}
 #E .vue[data-p] .tete small,#E .vue[data-p="si"] .tete .v-enligne{font-size:12px!important}
+/* 30/11 (Marie : « lundi 30 novembre est plus bas que Agenda, Clientes ; Mon site un peu plus bas… ») : le titre au MÊME endroit sur les 5 écrans.
+   Avant, il se calait en bas des ronds de droite (cloche + ? empilés sur l'Accueil) : il descendait selon l'écran. Maintenant il se cale en haut ;
+   la petite ligne fait toujours 14 px de haut ; l'Accueil (pas de petite ligne, D165) garde sa place vide pour que la date tombe pile au même endroit. */
+#E .vue[data-p] .tete>div:first-child{align-self:flex-start}
+#E .vue[data-p] .tete small{height:14px;line-height:14px;overflow:visible;white-space:nowrap}
+#E .vue[data-p] .v-haut-acc .tete>div:first-child{padding-top:14px}
+#E .vue[data-p] .v-haut-acc .tete{position:relative}#E .vue[data-p] .v-haut-acc .v-btns{position:absolute;top:0;right:0}   /* la cloche et le ? ne poussent plus rien : la ligne sous la date reste collée à la date */
+#E .vue[data-p] .v-haut-acc .tete>div:first-child{padding-right:46px}
+#E .vue[data-p] .pj-l1{font-size:clamp(12px,calc((100vw - 96px) / 19.4),16.5px)}   /* la ligne sous la date s'arrête avant le rond « ? » */
+#E .vue[data-p] .v-haut-acc .tete{min-height:76px}#E .vue[data-p="acc"]:has(.pj-l1) .v-haut-acc .tete{min-height:0}   /* Accueil normal : les cartes restent sous la cloche et le ? ; 1er jour : la ligne colle à la date */
 #E .vue[data-p="ag"] .v-haut{padding-bottom:10px}
 #E .vue[data-p="ag"] .nav-sem{margin:8px 0 4px;font-size:12px}
 #E .vue[data-p="ag"] .nav-sem button{width:30px;height:30px;font-size:14px}
