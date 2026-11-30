@@ -346,7 +346,7 @@
   }
   /* 28/11 (Marie choisit « le verre », écriture 2 · Majuscules ; maquette maquettes/agenda-sauter-mois-2811/ecriture) :
      un panneau de verre sous le mois, l'année entière d'un coup d'œil, ‹ › pour changer d'année, le nombre de rendez-vous sous chaque mois. */
-  let anP = 0;   /* 30/11 (Marie) : les années vont de l’an dernier à cette année + 4 (5 ans), ça avance tout seul chaque 1er janvier */
+  let anP = 0;
   function rdvParMois(an) {
     const par = new Map(), N = {};
     (S.tous || []).concat(S.rdv || []).forEach(r => par.set(r.id, r));
@@ -363,7 +363,7 @@
       const passe = anP < A || (anP === A && m < auj.getMonth()), on = anP === vu.getFullYear() && m === vu.getMonth(), ce = anP === A && m === auj.getMonth();
       return `<button data-av-aller="${anP}-${m}" class="${passe ? "passe" : ""}${on ? " on" : ""}${ce ? " auj" : ""}"${on ? ' aria-current="true"' : ""}>${esc(x)}<small>${N[m] ? N[m] + " rdv" : ""}</small></button>`;
     }).join("");
-    E.insertAdjacentHTML("beforeend", `<div class="av-voile" data-av-voile></div><div class="av-verre" role="dialog" aria-label="Choisir un mois" style="left:${(r.left - e.left) / ech}px;width:${r.width / ech}px;top:${(r.bottom - e.top) / ech + 4}px"><div class="av-verre-an"><button data-av-an="-1" aria-label="Année d’avant"${anP <= A - 1 ? " disabled" : ""}>‹</button><b>${anP}</b><button data-av-an="1" aria-label="Année d’après"${anP >= A + 4 ? " disabled" : ""}>›</button></div><div class="av-verre-g">${g}</div></div>`);
+    E.insertAdjacentHTML("beforeend", `<div class="av-voile" data-av-voile></div><div class="av-verre" role="dialog" aria-label="Choisir un mois" style="left:${(r.left - e.left) / ech}px;width:${r.width / ech}px;top:${(r.bottom - e.top) / ech + 4}px"><div class="av-verre-an"><button data-av-an="-1" aria-label="Année d’avant"${anP <= A - 1 ? " disabled" : ""}>‹</button><b>${anP}</b><button data-av-an="1" aria-label="Année d’après"${anP >= A + 2 ? " disabled" : ""}>›</button></div><div class="av-verre-g">${g}</div></div>`);
   }
   addEventListener("scroll", () => { if (E.querySelector(".av-verre")) panneau(false); }, true);
   addEventListener("resize", () => panneau(false));

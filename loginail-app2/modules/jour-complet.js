@@ -43,6 +43,12 @@
 #E .js-j:active{transform:scale(.94)}
 #E .js-aide{font-size:12.5px;color:#776D64;text-align:center;margin-bottom:2px}
 @media (max-width:350px){#E .js-l{gap:4px}#E .js-j{width:38px;height:52px}}
+/* 30/11 (Marie : « les ronds sont trop gros… est-ce que les ronds d'Accueil et d'Agenda ont la même taille ? ») : en haut de l'Agenda (Fermer mon salon, Mes dispos)
+   = 34 px, comme la cloche et le « ? » de l'Accueil (D165, branche accueil-cloche-date-2911) ; le doigt garde une zone de 44 px. Clientes ne change pas. */
+#E .av-tete .v-ronds .v-rondb{width:34px;height:34px;min-width:34px!important;position:relative}
+@media (max-width:350px){#E .av-tete .v-ronds .v-rondb{width:34px;height:34px}}
+#E .av-tete .v-ronds .v-rondb svg{width:17px;height:17px}
+#E .av-tete .v-ronds .v-rondb::before{content:"";position:absolute;inset:-5px;border-radius:50%}
 @keyframes jc-in{from{opacity:0;transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){#E .jc.pop,#E .jc-sw,#E .jc-sw::after{animation:none;transition:none}}`;
   document.head.appendChild(st);
