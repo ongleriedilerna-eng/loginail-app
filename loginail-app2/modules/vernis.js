@@ -139,7 +139,7 @@
             && (r.cliente_id || ((r.titre || "").trim() && r.titre.trim() !== "Bloqué")))
           .map(r => r.clientes || !r.cliente_id ? r : Object.assign({}, r, { clientes: S.clientes.find(c => c.id === r.cliente_id) })).sort((x, y) => x.debut.localeCompare(y.debut));
         titre = `Demain · ${JOURS[(dm.getDay() + 6) % 7].toLowerCase()} ${dm.getDate()}`; videDemain = !liste.length; } }
-    h += `<div class="k">${esc(titre)} <a data-go="ag">Agenda ›</a></div>`;
+    h += `<div class="k">${esc(titre)} <a data-go="ag">Planning ›</a></div>`;
     if (videDemain) h += `<div class="blanche vide2"><div class="t"><b>Pas de rendez-vous demain</b><span>Les réservations de ton site arrivent ici toutes seules.</span></div></div>`;
     else if (liste.length) { const auj = liste, L = S.accTout ? auj : auj.slice(0, 5);
       h += `<div class="liste v-liste">${L.map(r => { const d = new Date(r.debut), passe = new Date(r.fin) <= now || r.statut === "fini" || r.statut === "absente";
