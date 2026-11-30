@@ -102,6 +102,13 @@
     if (!E.querySelector(".ong")) return;
     if (!ROND || !ROND.isConnected) { ROND = document.createElement("button"); ROND.className = "jc-rond"; ROND.dataset.jc = "rond"; E.appendChild(ROND); }
     const j = debutJ(S.jour), auj = debutJ(new Date()), jourVue = S.onglet === "ag" && !!E.querySelector(".vue.on .pap"), e = jourVue ? etat(j) : null;
+    /* 29/11 (Marie : « fermer ma journée, laisser ouverte : je veux la même chose quand je suis sur semaine ») */
+    if (S.onglet === "ag" && E.querySelector(".vue.on .av-g")) {
+      const w = semaine(); ROND.hidden = !w.jours.length; if (ROND.hidden) return;
+      ROND.classList.toggle("ferme", w.ferme); ROND.innerHTML = w.ferme ? CAD_F : CAD_O;
+      ROND.dataset.jc = "rond-sem"; ROND.setAttribute("aria-label", w.ferme ? "Semaine fermée" : "Fermer ma semaine"); return;
+    }
+    ROND.dataset.jc = "rond";
     ROND.hidden = !jourVue || j < auj || (e.k === "ouvert" && horaireFerme(j));
     if (ROND.hidden) return;
     const f = e.k !== "ouvert";
@@ -126,6 +133,28 @@
     const l = VER.filter(r => r.titre === FERME && memeJour(new Date(r.debut), j));
     for (const r of l) { const { error } = await sb.from("rendez_vous").delete().eq("id", r.id); if (error) throw error; }
     VER = VER.filter(r => !l.includes(r));
+  }
+
+  /* ---------- 29/11 : la semaine entière (vue Semaine) ----------
+     Les jours qui comptent : d'aujourd'hui à dimanche, sauf ceux déjà fermés dans ses horaires. Fermée = tous ces jours fermés. */
+  const MC = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  function semaine() {
+    const auj = debutJ(new Date()), J = [0, 1, 2, 3, 4, 5, 6].map(i => plusJours(S.lundi, i)).filter(j => j >= auj && !horaireFerme(j));
+    const fermes = J.filter(j => verrouDe(j, FERME)), n = J.reduce((t, j) => t + nbDe(j), 0);
+    return { jours: J, fermes, ouverts: J.filter(j => !verrouDe(j, FERME)), n, ferme: !!J.length && fermes.length === J.length };
+  }
+  const jourCourt = j => `${JRS[(j.getDay() + 6) % 7].toLowerCase()} ${j.getDate()}`;
+  const du = l => l.length === 1 ? `le ${jourCourt(l[0])}` : `du ${jourCourt(l[0])} au ${jourCourt(l[l.length - 1])}`;
+  async function fermerSem(l) {
+    if (!l.length) return;
+    const { data, error } = await sb.from("rendez_vous").insert(l.map(j => ({ cliente_id: null, titre: FERME, debut: debutJ(j).toISOString(), fin: plusJours(debutJ(j), 1).toISOString(), prix: null }))).select();
+    if (error) throw error;
+    (data || []).forEach(r => VER.push(r));
+  }
+  async function rouvrirSem(l) {
+    const v = VER.filter(r => r.titre === FERME && l.some(j => memeJour(new Date(r.debut), j)));
+    if (v.length) { const { error } = await sb.from("rendez_vous").delete().in("id", v.map(r => r.id)); if (error) throw error; }
+    VER = VER.filter(r => !v.includes(r));
   }
 
   /* ---------- Réglages › Réservation en ligne › Clientes par jour, au maximum ---------- */
@@ -172,6 +201,24 @@
     if (k === "j") { R.jours[+a.dataset.i] = pas(R.jours[+a.dataset.i], +a.dataset.d); return reglage(); }
     if (k === "pj") { R.parJour = !R.parJour; if (R.parJour && R.jours.every(x => x == null) && R.max != null) R.jours = Array(7).fill(R.max); return reglage(); }
     if (k === "ok") return enregistre(a);
+    if (k === "rond-sem") { const w = semaine(), L = S.lundi, F = plusJours(L, 6), dates = `${L.getDate()}${L.getMonth() === F.getMonth() ? "" : " " + MC[L.getMonth()]} au ${F.getDate()} ${MC[F.getMonth()]}`;
+      const qui = w.n ? `<li><span>✓</span>${w.n > 1 ? "Tes clientes gardent leur" : "Ta cliente garde son"} rendez-vous</li>` : "";
+      if (w.ferme) return ouvre(`<h3>Ta semaine est fermée</h3><div class="sous">Du ${esc(dates)} : ton site ne prend plus personne</div>
+        <ul class="jc-l">${qui}<li><span>＋</span>Toi, tu peux toujours ajouter quelqu’un</li></ul>
+        <button class="btn" data-jc="sem-rouvre" style="margin-top:16px;width:100%">Rouvrir ma semaine</button><button class="btn clair" data-a="fermer" style="margin-top:8px;width:100%">Laisser fermée</button>`);
+      return ouvre(`<h3>Fermer ta semaine ?</h3><div class="sous">Du ${esc(dates)} · ${w.n ? cl(w.n) : "personne pour l’instant"}</div>
+        <ul class="jc-l">${qui}<li><span>🔒</span>Ton site ne prend plus personne ${esc(du(w.jours))}</li>${w.fermes.length ? `<li><span>·</span>Déjà fermé : ${esc(w.fermes.map(jourCourt).join(", "))}</li>` : ""}<li><span>＋</span>Toi, tu peux toujours ajouter quelqu’un</li></ul>
+        <button class="btn" data-jc="sem-ok" style="margin-top:16px;width:100%">Fermer ma semaine</button><button class="btn clair" data-a="fermer" style="margin-top:8px;width:100%">Laisser ouverte</button>`); }
+    if (k === "sem-ok" || k === "sem-rouvre") {
+      if (occupe) return;
+      occupe = true; a.disabled = true;
+      const w = semaine();
+      try { if (k === "sem-ok") await fermerSem(w.ouverts); else await rouvrirSem(w.jours); }
+      catch (err) { console.error(err); a.disabled = false; occupe = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
+      occupe = false; ferme();
+      try { await chargeSemaine(); } catch (err) { console.error(err); }
+      rendu(); return dit(k === "sem-ok" ? "Semaine fermée ✓" : "Semaine rouverte ✓");
+    }
     const j = debutJ(S.jour), nom = `${JRS[(j.getDay() + 6) % 7].toLowerCase()} ${j.getDate()}`;
     if (k === "rond") { const e = etat(j), Nom = nom.charAt(0).toUpperCase() + nom.slice(1);
       if (e.k === "ferme") return ouvre(`<h3>${esc(Nom)} est fermé</h3><div class="sous">Ton site ne prend plus personne ce jour-là</div><div class="jc-etat">${pts(e)}${cl(e.n)}${e.max != null ? " sur " + e.max : ""}. Toi, tu peux toujours ajouter quelqu’un.</div>

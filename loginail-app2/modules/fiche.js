@@ -116,9 +116,9 @@
   /* ---------- les notes ---------- */
   /* s = [{q, r}] : r = "oui" / "non" (Oui/Non), le choix, ou le texte (métier) ; {r} sans q = écrit à la main (ligne ✦).
      Les anciennes réponses écrites à la main sous une question (avant le 21/11 : « Oui, mariée ») deviennent des lignes ✦. */
-  const litNotes = c => { const t = c.notes || ""; let o = null; if (t[0] === "{") try { o = JSON.parse(t); } catch (e) {} if (!o || !o.v) return { t, s: [], fp: 0, d: [] };
+  const litNotes = c => { const t = c.notes || ""; let o = null; if (t[0] === "{") try { o = JSON.parse(t); } catch (e) {} if (!o || !o.v) return { t, s: [], fp: 0, d: [], av: "" };
     const s = []; (o.s || []).forEach(x => { if (!x || !x.r) return; const q = x.q && Qde(x.q); if (q && valide(q, x.r)) { if (!s.some(y => y.q === x.q)) s.push({ q: x.q, r: x.r }); } else s.push({ r: String(x.r) }); });
-    return { t: o.t || "", s, fp: +o.fp || 0, d: Array.isArray(o.d) ? o.d.filter(x => x && +x.m > 0) : [] }; };   /* 24/11 : d = ce qu'elle doit (modules/dettes.js) */
+    return { t: o.t || "", s, fp: +o.fp || 0, d: Array.isArray(o.d) ? o.d.filter(x => x && +x.m > 0) : [], av: typeof o.av === "string" ? o.av : "" }; };   /* 29/11 (D158) : av = date où on lui a demandé un avis Google (modules/avis.js) */   /* 24/11 : d = ce qu'elle doit (modules/dettes.js) */
   window.__fiParler = c => { const s = litNotes(c).s, x = s.find(x => PARLER[x.q] && x.r !== "non"); return x ? PARLER[x.q] : "Demande-lui ce qu’elle a fait de beau ces derniers temps."; };
 
   /* ---------- l'ordre des carrés : rangé par elle, gardé dans son COMPTE (user_metadata.fiche_ordre), vaut pour toutes ses clientes ---------- */
@@ -131,7 +131,7 @@
   const carres = c => { const s = litNotes(c).s, ord = litOrdre() || QS.map(q => q[0]), pos = k => { const i = ord.indexOf(k); return i < 0 ? 900 + QS.findIndex(q => q[0] === k) : i; };
     const a = s.filter(x => x.q).sort((x, y) => pos(x.q) - pos(y.q)).map(x => { const q = Qde(x.q); return { id: x.q, ic: x.q, non: q[2] === "on" && x.r === "non", t: motCarre(q, x.r), v: x.r }; });
     s.forEach((x, i) => { if (!x.q) a.push({ id: "L" + i, ic: "autre", t: x.r, v: x.r, libre: true }); }); return a; };
-  async function ecritNotes(id, o) { const c0 = S.clientes.find(x => x.id === id), fp = o.fp != null ? o.fp : (c0 ? litNotes(c0).fp : 0), d = o.d || (c0 ? litNotes(c0).d : []); const notes = (o.s.length || fp || d.length) ? JSON.stringify(Object.assign({ v: 1, t: o.t, s: o.s, fp }, d.length ? { d } : {})) : (o.t || null); const c = S.clientes.find(x => x.id === id); if (c) c.notes = notes;
+  async function ecritNotes(id, o) { const c0 = S.clientes.find(x => x.id === id), fp = o.fp != null ? o.fp : (c0 ? litNotes(c0).fp : 0), d = o.d || (c0 ? litNotes(c0).d : []), av = o.av != null ? o.av : (c0 ? litNotes(c0).av : ""); const notes = (o.s.length || fp || d.length || av) ? JSON.stringify(Object.assign({ v: 1, t: o.t, s: o.s, fp }, d.length ? { d } : {}, av ? { av } : {})) : (o.t || null); const c = S.clientes.find(x => x.id === id); if (c) c.notes = notes;
     const { error } = await sb.from("clientes").update({ notes }).eq("id", id); if (error) dit("Pas enregistré, réessaie"); return !error; }
   window.__notes = { lit: c => litNotes(c), ecrit: (id, o) => ecritNotes(id, o), montre: () => { if (ONG === "fiche" && E.classList.contains("fe") && $(".fi-sw", E)) montre(true); } };
 
@@ -152,12 +152,15 @@
     const now = new Date().toISOString(), ok = RDV.filter(r => r.statut !== "annule"), proch = ok.filter(r => r.fin >= now && r.statut === "prevu").sort((a, b) => a.debut.localeCompare(b.debut)), hist = ok.filter(r => r.fin < now || r.statut === "fini" || r.statut === "absente");
     const venues = hist.filter(r => r.statut !== "absente"), e = etatFid(venues.length + litNotes(c).fp), d = x => new Date(x), jj = x => `${JOURS3[d(x).getDay()]} ${jourCourt(x)}`;
     let h = "";
-    if (proch[0]) { const x = d(proch[0].debut), pn = (proch[0].prestations && proch[0].prestations.nom) || proch[0].titre;
+    /* 27/11 (Marie, version A) : plusieurs rendez-vous = cartes qu'on glisse + « Envoyer ses rendez-vous » (modules/fiche-plusieurs.js) */
+    if (proch[0] && window.__prochFiche) h += window.__prochFiche(c, proch);
+    else if (proch[0]) { const x = d(proch[0].debut), pn = (proch[0].prestations && proch[0].prestations.nom) || proch[0].titre;
       h += `<div class="fi-noire"><small>Prochain rendez-vous</small><b class="fi-jour">${JOURS[(x.getDay() + 6) % 7]} ${x.getDate()} ${MOIS[x.getMonth()]}</b><span class="fi-h">à ${x.getHours()}h${String(x.getMinutes()).padStart(2, "0")}${pn ? " · " + esc(pn) : ""}</span>
         <div class="fi-bts"><button data-a="decaler" data-id="${proch[0].id}">Déplacer</button><button data-rdv="${proch[0].id}">Voir</button></div></div>`; }
     else h += `<div class="fi-carte"><div class="fi-lg"><div>Pas de rendez-vous prévu<span>${venues.length ? "Sa dernière visite : " + jourCourt(venues[0].debut) : "Elle n’est pas encore venue"}</span></div></div></div>`;
-    if (proch.length > 1) h += `<div class="sous" style="text-align:left;margin:8px 2px 0">Et aussi : ${proch.slice(1, 3).map(r => jj(r.debut) + " à " + hm(d(r.debut))).join(" · ")}</div>`;
+    if (proch.length > 1 && !window.__prochFiche) h += `<div class="sous" style="text-align:left;margin:8px 2px 0">Et aussi : ${proch.slice(1, 3).map(r => jj(r.debut) + " à " + hm(d(r.debut))).join(" · ")}</div>`;
     h += `<button class="fi-prdv" data-fi="prdv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M12 12.5v5M9.5 15h5"/></svg>Prendre un rendez-vous</button>`;
+    if (window.__suivantFiche) h += window.__suivantFiche(c, RDV);   /* 27/11 (Marie, version A) : « Le suivant » sous « Prendre un rendez-vous » (modules/le-suivant.js) */
     if (window.__detteFiche) h += window.__detteFiche(c);   /* 24/11 soir (Marie) : « Elle me doit » sous « Prendre un rendez-vous » */
     h += `<div class="fi-t3"><div><small>Visites</small><b>${venues.length}</b></div>${e.f.on ? `<div><small>Fidélité</small><b>${e.fait} <em>/ ${e.f.n}</em></b></div>` : ""}<div><small>Dernière</small><b>${venues.length ? jourCourt(venues[0].debut) : "—"}</b></div></div>`;
     if (window.__annulFiche) h += window.__annulFiche(c, RDV);   /* 24/11 : annulations au dernier moment (modules/annulations.js) */
@@ -206,6 +209,23 @@
 
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest(".fc [data-rdv], .fc [data-a='decaler']"); if (!a || !RDV) return; const id = a.dataset.rdv || a.dataset.id; if (S.rdv.some(x => x.id === id)) return;
     const r = RDV.find(x => x.id === id), c = S.clientes.find(x => x.id === ID); if (r) S.rdv.push(Object.assign({}, r, { clientes: c ? { id: c.id, prenom: c.prenom, nom: c.nom, telephone: c.telephone } : null })); }, true);
+  /* 29/11 (Marie : « quand on clique sur Voir, un gros carré s'affiche avec une croix, on enlève la croix et il n'y a plus rien ») :
+     un rendez-vous ouvert DEPUIS la fiche (Voir, Déplacer, une ligne de l'historique) se referme sur la fiche de la cliente, à la même place,
+     que ce soit par la croix, en touchant à côté ou en tirant vers le bas. Le rendez-vous arrive de la droite, la fiche revient de la gauche. */
+  let RETOUR = null, doigt = false, feAvant = false;
+  const calmeF = matchMedia("(prefers-reduced-motion:reduce)");
+  const glisse = d => { const f = $(".feuille .fc", E); if (f && f.animate && !calmeF.matches) f.animate([{ transform: `translateX(${d * 28}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" }); };
+  function retour() { const R = RETOUR; RETOUR = null; if (!S.clientes.some(x => x.id === R.id)) return ferme();
+    ID = R.id; ONG = R.ong; SAISIE = null; OUV = null; montre(); const z = $(".feuille", E); if (z) z.scrollTop = R.y; glisse(-1); chargeRdv(); }
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest(".fc [data-rdv], .fc [data-a='decaler']"); if (!a || !$(".fc .fi-sw", E)) return;
+    const z = $(".feuille", E); RETOUR = { id: ID, ong: ONG, y: z ? z.scrollTop : 0 }; setTimeout(() => { if (RETOUR && E.classList.contains("fe") && !$(".fc .fi-sw", E)) glisse(1); }); }, true);
+  document.addEventListener("click", e => { if (!RETOUR || !E.classList.contains("fe") || $(".fc .fi-sw", E) || $("#c-p", E)) return;
+    const x = e.target.closest && e.target.closest('[data-a="fermer"], .voile'); if (!x) return; e.stopPropagation(); e.preventDefault(); const a = document.activeElement; if (a && a.blur) a.blur(); retour(); }, true);
+  /* la feuille se ferme PENDANT que le doigt glisse (app2.js, touchmove) : « doigt » ne vaut vrai que le temps de ce mouvement */
+  addEventListener("touchmove", () => { doigt = true; setTimeout(() => { doigt = false; }); }, { capture: true, passive: true });
+  /* tirer la feuille vers le bas (ou toute autre fermeture) : si c'est le doigt, on revient à la fiche ; sinon (Déplacer qui part dans l'agenda…) on oublie */
+  new MutationObserver(() => { const fe = E.classList.contains("fe"); if (fe === feAvant) return; feAvant = fe; if (fe || !RETOUR) return; if (doigt) retour(); else RETOUR = null; })
+    .observe(E, { attributes: true, attributeFilter: ["class"] });
   /* 23/11 (Marie : « on cale ses rdv direct ») : depuis la fiche, « Prendre un rendez-vous » ouvre Mes dispos ;
      « Noter le RDV » ouvre le formulaire avec son nom déjà écrit (seulement si on vient bien de Mes dispos ouvert depuis sa fiche) */
   let POUR = null; const nouveau0 = feuilleNouveau;
@@ -213,7 +233,7 @@
     const i = p && $("#n-cli", E); if (i) { i.value = nomCli(p); i.dispatchEvent(new Event("change", { bubbles: true })); } };
   window.__ficheId = () => ID;   /* 24/11 : la fiche ouverte (modules/temps-plus.js) */
   const formulaire = feuilleCliente;   /* le formulaire d'origine (nom, téléphone, anniversaire) */
-  feuilleCliente = function (id) { if (!id) return formulaire(id); ID = id; ONG = "fiche"; RDV = null; TOUT = false; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
+  feuilleCliente = function (id) { if (!id) return formulaire(id); RETOUR = null; ID = id; ONG = "fiche"; RDV = null; TOUT = false; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
 
   document.addEventListener("click", async e => { const a = e.target.closest && e.target.closest("[data-fi]"); if (!a) return; e.stopPropagation(); const k = a.dataset.fi, c = S.clientes.find(x => x.id === ID);
     if (k === "ong") { if (RANGE) finRange(); ONG = a.dataset.o; SAISIE = null; OUV = null; montre(); }

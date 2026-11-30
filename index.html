@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Loginail">
 <link rel="icon" href="loginail-app2/icone-appli.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="loginail-app2/icone.png?v=2">
-<link href="loginail-app2/polices.css?v=1711sc" rel="stylesheet">
+<link href="loginail-app2/polices.css?v=2811lit" rel="stylesheet">
 <link href="loginail-site/polices-sites.css" rel="stylesheet">
 <link href="loginail-app2/demo.css?v=1711sc" rel="stylesheet">
 <style>
@@ -50,7 +50,11 @@ html.cx-ordi .ecran{width:100%!important;height:100%!important;border-radius:0!i
 .cxo-boite{text-align:center;max-width:560px;width:100%;position:relative;z-index:2;animation:cxoIn .5s cubic-bezier(.2,.8,.2,1) both}
 @keyframes cxoIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .cxo .cxo-k{display:block;text-align:center;font:500 12px Jost;letter-spacing:.22em;text-transform:uppercase;color:#B03562}
-.cxo .serif{font-family:'Abril Fatface',serif;font-weight:400;letter-spacing:-.015em;line-height:1.02}
+.cxo .serif{font-family:'Literata Italique',Georgia,serif;font-weight:650;letter-spacing:-.01em;line-height:1.04}
+/* 28/11 nuit (D149, Marie : « on fait tout avec Literata italique […] pour l'appli quand elle démarre ») : les titres des écrans du début = Literata italique,
+   comme les onglets (D148). 1re ouverture (modules/premiere-ouverture.js, qui pose ses propres styles plus loin : d'où « html #E ») : seule l'écriture change, couleurs et nacré gardés. */
+.cx h1{font-family:'Literata Italique',Georgia,serif;font-weight:650;letter-spacing:-.01em}
+html #E .po h2,html #E .po h2 em,html #E .po-bienv h2,html #E .po .po-n,html #E .po .po-n em,html #E .po-prix b,html #E .po-fete b{font-family:'Literata Italique',Georgia,serif;font-style:normal;font-weight:650;letter-spacing:-.01em}
 .cxo .serif em{font-style:normal;color:#B03562;white-space:nowrap}
 .cxo-boite h1{font-size:clamp(44px,4.8vw,66px);margin:16px 0 0}
 .cxo-boite h1 .l2{display:block;font-size:.46em;margin-top:.45em;color:#B03562}
@@ -80,7 +84,7 @@ html.cx-ordi .toast{z-index:50}
 html.cx-direct .ouv{display:none!important}html.cx-ordi .ecran>.charge{display:none!important}
 @media (prefers-reduced-motion:reduce){.cxo-ch,.cxo-bulle,.cxo-boite{animation:none}}
 /* l'encoche et la barre du bas de l'iPhone */
-html.plein .vue{padding-top:max(62px,calc(env(safe-area-inset-top) + 40px))}
+html.plein .vue{padding-top:max(62px,calc(env(safe-area-inset-top) + 40px))}   /* 28/11 (Marie : « c'était mieux quand c'était baissé ») : on redescend de 20 px (montés le 27/11) */
 html.plein .ong.o1{bottom:calc(14px + env(safe-area-inset-bottom))}
 html.plein .toast{top:calc(60px + env(safe-area-inset-top))}
 html.plein .feuille{max-height:calc(100% - env(safe-area-inset-top) - 30px)}
@@ -101,22 +105,27 @@ html.plein .ecran{-webkit-user-select:none;user-select:none;-webkit-touch-callou
 .champ{width:100%;height:46px;border-radius:14px;border:1px solid rgba(30,28,27,.12);background:#fff;padding:0 14px;font:inherit;font-size:15px;margin-bottom:8px}
 .lab2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);margin:12px 0 6px}
 .ecran>.charge{position:absolute;inset:0;height:auto;margin:0;background:none;border-radius:0;overflow:visible;display:grid;place-items:center;font-size:0;color:transparent}
-/* 12/11 (Marie) : l'ouverture de l'appli — le logo qui arrive, « Loginail » qui s'écrit, une petite étoile. Très court (1,5 s), puis ça s'efface. */
+/* 29/11 (D160, Marie : « le logo allume l'appli ») : l'ouverture = juste le petit logo (pilule + ongle) au centre, sur le crème, rien d'écrit, pas de carré.
+   0–0,3 s il apparaît éteint ; 0,48 s il s'allume UNE seule fois, doucement (l'ongle glisse, sans rebond).
+   29/11 (D163, Marie : « Oui, le fondu ») : plus de rond à la fin. Dès 0,85 s, le logo grossit à peine (×1,06) et s'efface en 0,35 s
+   pendant que l'appli apparaît en fondu (0,35 s) : ≈ 1,2 s en tout. Maquette : site/idees/ouverture-2911/index.html (« B · En fondu »).
+   Il reste tant que l'appli charge. Animations coupées sur l'iPhone : le logo allumé, sans mouvement, puis l'appli d'un coup. */
 .ouv{position:absolute;inset:0;z-index:999;border-radius:inherit;background:#F6F3EF;display:grid;place-items:center;transition:opacity .35s ease,visibility 0s linear .35s}
 .ouv.fin{opacity:0;visibility:hidden;pointer-events:none}
-.ouv>div{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:-6%}
-.ouv .lg{position:relative;width:84px;height:84px;animation:ouvLogo .55s cubic-bezier(.3,1.6,.5,1) both}
-.ouv .lg svg{display:block;width:100%;height:100%}
-.ouv .lg .ongle{animation:ouvOngle .5s cubic-bezier(.3,1.4,.5,1) .3s both;transform-box:fill-box;transform-origin:center}
-.ouv .et{position:absolute;right:-12px;top:-12px;font-size:20px;line-height:1;color:#1E1C1B;animation:ouvEt .9s ease .55s both}
-.ouv .mot{display:flex;font:400 19px/1 Jost,Helvetica,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#1E1C1B;padding-left:.34em}
-.ouv .mot span{opacity:0;animation:ouvL .32s ease forwards}
-@keyframes ouvLogo{from{opacity:0;transform:scale(.55) rotate(-8deg)}to{opacity:1;transform:none}}
-@keyframes ouvOngle{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
-@keyframes ouvEt{0%{opacity:0;transform:scale(.2) rotate(-40deg)}45%{opacity:1;transform:scale(1.25) rotate(8deg)}100%{opacity:1;transform:scale(1)}}
-@keyframes ouvL{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
-@keyframes ouvFin{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){.ouv,.ouv *{animation-duration:.01s!important;animation-delay:0s!important}}
+.ouv .lg{position:relative;width:68px;opacity:0;transform:scale(.9);animation:ouvArrive .3s ease-out forwards}
+.ouv .lg svg{display:block;width:100%;overflow:visible}
+.ouv .pil,.ouv .bord{fill:#DDD5D0;transition:fill .4s ease}
+.ouv .int{fill:#fff;transition:fill .4s ease}
+.ouv .ongle{transform:translateX(-150px);transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.ouv .on .pil,.ouv .on .bord{fill:#1E1C1B}
+.ouv .on .int{fill:#F3EEE8}
+.ouv .on .ongle{transform:none}
+@keyframes ouvArrive{to{opacity:1;transform:none}}
+.ouv .lg svg{transition:transform .35s ease}
+.ouv.fin .lg svg{transform:scale(1.06)}
+.ecran.ouv-cache{opacity:0}
+.ecran.ouv-cache.ouv-go{opacity:1;transition:opacity .35s ease}
+@media (prefers-reduced-motion:reduce){.ouv .lg{animation:none;opacity:1;transform:none}.ouv,.ouv *{transition:none!important}}
 </style>
 <style>/* 22/11 (D80) : le prix final à la caisse */
 #E .k-final{position:relative;width:200px;max-width:100%;margin:4px auto 0}
@@ -128,62 +137,67 @@ html.plein .ecran{-webkit-user-select:none;user-select:none;-webkit-touch-callou
 </style>
 </head>
 <body>
-<div class="rangee"><div class="tel"><div class="ecran" id="E"><div class="charge">LOGINAIL</div></div><div class="ouv" id="ouv" aria-hidden="true"><div><div class="lg"><svg viewBox="0 0 200 200"><rect width="200" height="200" rx="44" fill="#1E1C1B"/><g transform="translate(26 70) scale(.52)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#F3EEE8"/><g class="ongle"><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#F3EEE8"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="#1E1C1B"/></g></g></svg><span class="et">✦</span></div><div class="mot"><span style="animation-delay:0.42s">L</span><span style="animation-delay:0.49s">o</span><span style="animation-delay:0.56s">g</span><span style="animation-delay:0.63s">i</span><span style="animation-delay:0.70s">n</span><span style="animation-delay:0.77s">a</span><span style="animation-delay:0.84s">i</span><span style="animation-delay:0.91s">l</span></div></div></div></div></div>
-<script>/* l'ouverture reste tant que l'appli charge (1,5 s au moins), puis s'efface */(function(){var o=document.getElementById("ouv"),E=document.getElementById("E"),t0=Date.now(),t;function vu(){var c=E.querySelector(":scope>.charge");clearTimeout(t);if(c)o.classList.remove("fin");else t=setTimeout(function(){o.classList.add("fin")},Math.max(0,1500-(Date.now()-t0)))}new MutationObserver(vu).observe(E,{childList:true});vu()})()</script>
+<div class="rangee"><div class="tel"><div class="ecran" id="E"><div class="charge">LOGINAIL</div></div><div class="ouv" id="ouv" aria-hidden="true"><div class="lg"><svg viewBox="-24 0 312 130"><rect class="pil" x="0" y="5" width="225" height="120" rx="60"/><g class="ongle"><path class="bord" d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/><path class="int" d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z"/></g></svg></div></div></div></div>
+<script>/* 29/11 (D160 + D163) : le logo s'allume une fois (0,48 s), puis dès 0,85 s il s'efface pendant que l'appli apparaît en fondu (0,35 s) ; tant que l'appli charge, le logo reste */(function(){var o=document.getElementById("ouv"),E=document.getElementById("E"),lg=o.querySelector(".lg"),t0=Date.now(),ta,tr,parti=0,doux=matchMedia("(prefers-reduced-motion:reduce)").matches;if(doux)lg.classList.add("on");else setTimeout(function(){lg.classList.add("on")},480);function range(){E.classList.remove("ouv-cache","ouv-go")}function ouvre(){if(parti)return;parti=1;if(doux||getComputedStyle(o).display=="none"){o.classList.add("fin");return}E.classList.add("ouv-cache");void E.offsetWidth;E.classList.add("ouv-go");o.classList.add("fin");tr=setTimeout(range,400)}function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(parti){parti=0;clearTimeout(tr);range();lg.classList.add("on");o.classList.remove("fin")}}else if(!parti){clearTimeout(ta);ta=setTimeout(ouvre,Math.max(0,850-(Date.now()-t0)))}}new MutationObserver(vu).observe(E,{childList:true});vu()})()</script>
 <script>{const zc=()=>document.documentElement.style.setProperty("--z",Math.min(1,(innerHeight-40)/866,(innerWidth-30)/412).toFixed(3));zc();addEventListener("resize",zc)}</script>
 <script src="loginail-app2/vendor/supabase.js"></script>
 <script src="loginail-app2/vendor/qrcode.min.js"></script>
 <script src="loginail-app2/demo-salon.js?v=2211d80"></script>
 <script src="loginail-creer/prestations-detail.js?v=2311tout"></script>
-<script src="loginail-app2/app2.js?v=2711po"></script>
+<script src="loginail-app2/app2.js?v=3011po"></script>
 <script src="loginail-app2/modules/ronds.js?v=1711sc"></script>
-<script src="loginail-app2/modules/monsite.js?v=2611dp"></script>
+<script src="loginail-app2/modules/monsite.js?v=2911x"></script>
 <script src="loginail-app2/modules/photos.js?v=2111tu"></script>
 <script src="loginail-app2/modules/presta-fiche.js?v=2411d"></script>
 <script src="loginail-app2/modules/contenu.js?v=2511d121"></script>
 <script src="loginail-app2/modules/legal.js?v=2411fa"></script>
 <script src="loginail-app2/modules/importer.js?v=2211imp"></script>
 <script src="loginail-app2/modules/anniv.js?v=2411off"></script>
-<script src="loginail-app2/modules/fiche.js?v=2411rond"></script>
-<script src="loginail-app2/modules/suite.js?v=2511cd"></script>
+<script src="loginail-app2/modules/fiche.js?v=2911ret"></script>
+<script src="loginail-app2/modules/fiche-plusieurs.js?v=2911sp"></script>
+<script src="loginail-app2/modules/suite.js?v=2911x"></script>
 <script src="loginail-app2/modules/aide.js?v=2611dp"></script>
-<script src="loginail-app2/modules/rdv.js?v=2511cl"></script>
-<script src="loginail-app2/modules/vernis.js?v=2511ph1"></script>
+<script src="loginail-app2/modules/rdv.js?v=2711eb"></script>
+<script src="loginail-app2/modules/vernis.js?v=2911dem"></script>
 <script src="loginail-app2/modules/epingle.js?v=2211ret"></script>
-<script src="loginail-app2/modules/dispos.js?v=2611dp"></script>
+<script src="loginail-app2/modules/dispos.js?v=2911maj2"></script>
 <script src="loginail-app2/modules/numeros.js?v=2111num"></script>
 <script src="loginail-app2/modules/attente.js?v=2211ret"></script>
 <script src="loginail-app2/modules/pause.js?v=2111pm"></script>
 <script src="loginail-app2/modules/avant-partage.js?v=2211ret"></script>
 <script src="loginail-app2/modules/actualise.js?v=2511fh"></script>
-<script src="loginail-app2/modules/gestes-2111.js?v=2211lu"></script>
+<script src="loginail-app2/modules/gestes-2111.js?v=2811gl"></script>
 <script src="loginail-app2/modules/liste-unique.js?v=2211lu3"></script>
 <script src="loginail-app2/modules/nouvelle.js?v=2211ret"></script>
 <script src="loginail-app2/modules/prestations.js?v=2511d121"></script>
 <script src="loginail-app2/modules/durees-rdv.js?v=2411d"></script>
 <script src="loginail-app2/modules/supprimer-rdv.js?v=2411d"></script>
 <script src="loginail-app2/modules/retours-2211.js?v=2311tout"></script>
-<script src="loginail-app2/modules/plus-quand.js?v=2511pq4"></script>
-<script src="loginail-app2/modules/agenda-vues.js?v=2511v73"></script>
+<script src="loginail-app2/modules/plus-quand.js?v=2911ag"></script>
+<script src="loginail-app2/modules/agenda-vues.js?v=2911sg"></script>
 <script src="loginail-app2/modules/semaine-glisse.js?v=2411jc"></script>
 <script src="loginail-app2/modules/ajout-rapide.js?v=2411nuit"></script>
 <script src="loginail-app2/modules/dettes.js?v=2611v77"></script>
-<script src="loginail-app2/modules/jour-complet.js?v=2411nuit"></script>
+<script src="loginail-app2/modules/jour-complet.js?v=2911fs"></script>
 <script src="loginail-app2/modules/resa-coupee.js?v=2411rc"></script>
 <script src="loginail-app2/modules/annulations.js?v=2411an2"></script>
 <script src="loginail-app2/modules/frais-annul.js?v=2411fa"></script>
 <script src="loginail-app2/modules/jour-glisse.js?v=2211jg4"></script>
 <script src="loginail-app2/modules/rappel-legal.js?v=2411fa"></script>
-<script src="loginail-app2/modules/mes-dispos.js?v=2611pr"></script>
+<script src="loginail-app2/modules/mes-dispos.js?v=2911th"></script>
 <script src="loginail-app2/modules/rappel-sms.js?v=2211rs"></script>
-<script src="loginail-app2/modules/monsite-haut.js?v=2611v77"></script>
+<script src="loginail-app2/modules/monsite-haut.js?v=2911cen"></script>
 <script src="loginail-app2/modules/prestations-rdv.js?v=2511v73"></script>
 <script src="loginail-app2/modules/temps-plus.js?v=2411e"></script>
 <script src="loginail-app2/modules/aujourdhui.js?v=2411d118"></script>
 <script src="loginail-app2/modules/premier-jour.js?v=2511d119b"></script>
 <script src="loginail-app2/modules/feries.js?v=2511v73"></script>
 <script src="loginail-app2/modules/reviennent.js?v=2511v73"></script>
-<script src="loginail-app2/modules/urssaf.js?v=2611v77"></script>
+<script src="loginail-app2/modules/le-suivant.js?v=2711sv2"></script>
+<script src="loginail-app2/modules/urssaf.js?v=2711d131x"></script>
+<script src="loginail-app2/modules/verre.js?v=2811vr"></script>
+<script src="loginail-app2/modules/avis.js?v=2911d158b"></script>
+<script src="loginail-app2/modules/fiche-nom.js?v=2911fn"></script>
 <script src="loginail-app2/modules/abonnement.js?v=2711compte"></script>
 <script src="loginail-app2/modules/creer-site.js?v=2711d128"></script>
 <script src="loginail-app2/modules/premiere-ouverture.js?v=2711compte"></script>

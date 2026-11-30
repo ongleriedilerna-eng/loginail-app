@@ -129,7 +129,7 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
     o.querySelector(".ms2-x").onclick=()=>ferme(e)};
   /* 09/11 : les pages de loginail.fr (cartes à glisser, personnalisation, présentoir) s'ouvrent par-dessus l'appli ; on leur passe le site, elles le renvoient modifié */
   const LOCAL=/^https?:$/.test(location.protocol)&&location.hostname!=="app.loginail.fr",SITE=LOCAL?"../":"https://loginail.fr/",SITEO=LOCAL?location.origin:"https://loginail.fr";
-  const ouvre=(e,v)=>{let o=e.querySelector(".ms2-grand");if(o)o.remove();o=document.createElement("div");o.className="ms2-grand";
+  const ouvre=(e,v)=>{let o=e.querySelector(".ms2-grand");if(o)o.remove();o=document.createElement("div");o.className="ms2-grand ms2-pont";
     o.innerHTML=`<iframe title="Mon site" src="${SITE}appli-pont.html?p=${v}&t=${Date.now()}"></iframe><button class="ms2-x" aria-label="Fermer">×</button>`;e.appendChild(o);
     o.querySelector(".ms2-x").onclick=()=>ferme(e)};
   addEventListener("message",m=>{if(m.origin!==SITEO||!m.data||typeof m.data!=="object")return;

@@ -1,15 +1,23 @@
 /* ===== 24/11 (Marie, D111 : « pour l'instant, on met la version G ») : le rond « Mes dispos », refait en SEMAINE =====
    Remplace la liste du 22/11 (D106). Maquette qui fait foi : maquettes/dispos-refonte-2311/g.html.
    La semaine comme l'agenda : colonnes de jours, heures libres en blocs à leur vraie place, ‹ › pour changer de semaine,
-   filtres Matin / Après-midi / Sur mesure (on retouche pour enlever), rien de coché d'avance,
+   filtres Matin / Après-midi (28/11, Marie : « enlève le sur-mesure, il sert à rien »), rien de coché d'avance,
    UN bouton « Envoyer toute la semaine » ou « Envoyer N heures » → menu Partager du téléphone (SMS, WhatsApp, Instagram).
    RÈGLE : jamais une heure que le site refuserait. Le calcul suit loginail-creer/resa-simu.js (creneaux) et reserver() :
    pas de 30 min depuis l'ouverture, dans ses horaires, hors pause, 1 h de marge aujourd'hui, aucun chevauchement, 84 jours (le site en accepte 92).
-   Si l'un des deux change, changer LIBRES ici. En plus, comme « Partager mes dispos » : deux heures proposées ne se chevauchent pas.
+   Si l'un des deux change, changer LIBRES ici. En plus, comme « Partager mes dispos » : deux heures proposées ne se chevauchent pas,
+   et (27/11) elles se collent aux rendez-vous déjà pris (voir colle).
    26/11 (Marie : « fais voir aussi les créneaux qui sont pas libres, voir qui y a ») : les rendez-vous pris sont dessinés dans la grille
-   (« Léa D. », comme l'agenda ; « Bloqué » pour un créneau bloqué), pour elle seule : jamais un prénom dans le message ni dans la story. */
+   (« Léa D. », comme l'agenda ; « Bloqué » pour un créneau bloqué), pour elle seule : jamais un prénom dans le message ni dans la story.
+   28/11 (Marie : « comme quand j'ouvre 2026 avec les mois ») : en haut, la prestation écrite comme le mois de l'Agenda (majuscules espacées, D148) avec la même petite flèche ⌄ ;
+   la toucher ouvre la liste des prestations dans un panneau de verre (le reste se floute), comme le panneau des mois de l'Agenda. */
 (function () {
-  const PAS = 30, MARGE = 60, HORIZON = 84, TRANCHE = 28, CLE = "loginail-dispos-presta", H = 38;
+  const PAS = 30, MARGE = 60, HORIZON = 84, TRANCHE = 28, CLE = "loginail-dispos-presta";
+  /* 29/11 (Marie : « je veux que tout le calendrier s'affiche, là il n'y a que de 8h à 13h, il faut que je descende pour voir jusqu'à 18h ») :
+     la hauteur d'une heure n'est plus fixe (38 px) : elle se règle pour que TOUTE la journée tienne dans la fenêtre (voir ajuste).
+     Jamais moins de HMIN (sinon les heures deviennent trop petites pour le doigt : là seulement, on descend), jamais plus de HMAX. */
+  const HMIN = 24, HMAX = 46;
+  let H = 38;
   const JR = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"], JC = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
   let D = null;   /* ce que montre la fenêtre */
 
@@ -17,28 +25,65 @@
   const enMin = t => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
   const horaires = () => ((S.site && S.site.donnees) || brouillon() || {}).horaires || [];
   const ouvert = h => !!(h && h.d && h.f);
-  function LIBRES(jour, dur, occ, hor, now) {
-    const h = hor[(jour.getDay() + 6) % 7];
-    if (!ouvert(h)) return [];
-    const fin = enMin(h.f), pd = h.pd && h.pf ? enMin(h.pd) : null, pf = pd != null ? enMin(h.pf) : null;
-    const deja = memeJour(jour, now) ? now.getHours() * 60 + now.getMinutes() + MARGE : -1, out = [];
-    let apres = -1;
-    for (let t = enMin(h.d); t + dur <= fin; t += PAS) {
-      if (pd != null && t < pf && t + dur > pd) continue;
-      if (t < deja || t < apres) continue;
-      const a = new Date(jour); a.setHours(0, t, 0, 0);
-      const b = +a + dur * 60000;
-      if (occ.some(z => +a < z[1] && b > z[0])) continue;
-      out.push(t); apres = t + dur;
-    }
+  /* 27/11 (Marie : « quelqu'un de 10h à midi, pose américaine 1h30 : ça me met 8h, alors que le mieux c'est 8h30 ») :
+     les heures libres se COLLENT aux rendez-vous, pour ne pas laisser de trou. Dans chaque moment libre :
+     un rendez-vous juste APRÈS (et rien de pris juste avant) → les heures finissent pile quand il commence (8h30 → 10h) ;
+     sinon → elles commencent pile à la fin de ce qui précède (12h → 13h30). Toujours sur le pas de 30 min depuis l'ouverture :
+     le site accepte donc chaque heure. Même calcul dans dispos.js (la story) : si l'un change, changer l'autre. */
+  function colle(ouv, fin, dur, murs, rdv) {
+    const B = murs.map(z => [z[0], z[1], 0]).concat(rdv.map(z => [z[0], z[1], 1])).filter(z => z[1] > ouv && z[0] < fin).sort((x, y) => x[0] - y[0]);
+    const pas = Math.ceil(dur / PAS) * PAS, out = [];
+    const range = (a, b, g, d) => {
+      const s0 = ouv + Math.ceil((a - ouv) / PAS) * PAS, sN = ouv + Math.floor((b - dur - ouv) / PAS) * PAS;
+      if (sN < s0) return;
+      const n = Math.floor((sN - s0) / pas) + 1;
+      for (let k = 0; k < n; k++) out.push(d && !g ? sN - (n - 1 - k) * pas : s0 + k * pas);
+    };
+    /* 29/11 (Marie : « 8h-14h d'affilée, Léana à 16h45, pose américaine : tu me proposes 14h, la logique c'est 15h ») :
+       après 4 h ou plus de clientes d'affilée (moins de 30 min entre deux = d'affilée), si une cliente arrive ensuite,
+       les heures se collent à CELLE D'APRÈS (15h → 16h45) : la pro souffle après sa grosse matinée. Sinon, rien ne change. */
+    const LONGUE = 240;
+    let cur = ouv, g = 0, deb = ouv;
+    B.forEach(z => {
+      if (z[0] > cur) range(cur, z[0], g && !(z[2] && cur - deb >= LONGUE), z[2]);
+      if (z[1] > cur) { if (!(g && z[2] && z[0] - cur < PAS)) deb = z[0]; cur = z[1]; g = z[2]; }
+      else if (z[1] === cur && z[2]) { if (!g) deb = z[0]; g = 1; }
+    });
+    if (fin > cur) range(cur, fin, g, 0);
     return out;
   }
-  const dur = () => { const p = D.P[D.p]; return (p && p.duree) || 60; };
+  window.colleDispos = colle;   /* 27/11 : le « + » › « Quand ? » (plus-quand.js) colle ses heures de la même façon */
+  /* 29/11 (Marie, « Toutes mes dispos » : « ya 8h 8h30 9h dans mardi 5 ») : sans prestation, on montre TOUTES les heures où elle
+     peut commencer (toutes les 30 min depuis l'ouverture), pas seulement les heures collées bout à bout : 8h, 8h30, 9h avant
+     une cliente à 10h (durée habituelle 1h). Mêmes règles que le site : dans ses horaires, hors pause, rien de pris pendant. */
+  function chaque(ouv, fin, dur, murs, rdv) {
+    const B = murs.concat(rdv), out = [];
+    for (let s = ouv; s + dur <= fin; s += PAS) if (!B.some(z => z[0] < s + dur && z[1] > s)) out.push(s);
+    return out;
+  }
+  function LIBRES(jour, dur, occ, hor, now, tout) {
+    const h = hor[(jour.getDay() + 6) % 7];
+    if (!ouvert(h)) return [];
+    const ouv = enMin(h.d), fin = enMin(h.f), pd = h.pd && h.pf ? enMin(h.pd) : null, pf = pd != null ? enMin(h.pf) : null;
+    const deja = memeJour(jour, now) ? now.getHours() * 60 + now.getMinutes() + MARGE : -1;
+    const murs = [];
+    if (pd != null) murs.push([pd, pf]);
+    if (deja > ouv) murs.push([ouv, deja]);
+    return (tout ? chaque : colle)(ouv, fin, dur, murs, occ.map(z => [(z[0] - +jour) / 60000, (z[1] - +jour) / 60000]));
+  }
+  /* 29/11 (Marie : « il faut qu'on puisse avoir toutes les dispos et horaires sans avoir à choisir pose américaine ou autre » ; version B choisie :
+     « les heures, comme sur Instagram ») : « Toutes mes dispos », en 1er dans la liste, = les heures libres pour sa durée HABITUELLE
+     (la médiane de ses prestations, au moins 30 min) : exactement le même calcul que la story sans prestation (dureeMin dans dispos.js). */
+  const TOUTES = "*toutes";   /* gardé dans loginail-dispos-presta (jamais le nom d'une vraie prestation) */
+  const habituelle = () => { const l = prestasDispo().map(p => +p.duree).filter(x => x > 0).sort((a, b) => a - b); return Math.max(PAS, l.length ? l[Math.floor(l.length / 2)] : 60); };
+  const toutes = () => !!(D && D.P[D.p] && D.P[D.p].toutes);
+  const dur = () => { const p = D.P[D.p]; return p && p.toutes ? habituelle() : (p && p.duree) || 60; };
   function calcule() {
     const now = new Date(), auj = new Date(now), hor = horaires();
     auj.setHours(0, 0, 0, 0);
     D.auj = auj; D.L = [];
-    for (let i = 0; i < HORIZON; i++) { const d = plusJours(auj, i); D.L.push({ d, i, t: LIBRES(d, dur(), D.occ, hor, now) }); }
+    const occ = D.dep ? D.occ.filter(o => !(o[2] && o[2].id === D.dep.id)) : D.occ;   /* 29/11 : en « Déplacer », sa propre place compte comme libre */
+    for (let i = 0; i < HORIZON; i++) { const d = plusJours(auj, i); D.L.push({ d, i, t: LIBRES(d, dur(), occ, hor, now, toutes()) }); }
   }
   const cle = (d, t) => +d + ":" + t;
   /* par tranches : au-delà de 1 000 lignes, le serveur ne rend pas tout et une heure prise semblerait libre */
@@ -67,7 +112,7 @@
       if (D !== d || n !== d.lecture) return;
       d.occ = occ; d.etat = "ok"; calcule(); verifie();
       /* à l'ouverture : si plus rien de libre cette semaine, on montre la suivante */
-      if (!d.pret) { d.pret = true; if (!semaine().length && d.L.some(j => j.i >= 7 - (d.auj.getDay() + 6) % 7 && j.t.length)) d.wk = 1; }
+      if (!d.pret) { d.pret = true; if (!d.cible && !semaine().length && d.L.some(j => j.i >= 7 - (d.auj.getDay() + 6) % 7 && j.t.length)) d.wk = 1; }
     } catch (e) {
       if (D !== d || n !== d.lecture) return;
       console.error(e); d.etat = "erreur";   /* sans agenda à jour, on ne propose rien */
@@ -75,13 +120,9 @@
     dessine();
   }
 
-  /* ---------- 2 · les filtres : Matin, Après-midi, Sur mesure (« Quand est-elle libre ? ») ---------- */
-  const dansReg = (t, d) => D.reg.some(r => r.j.includes((d.getDay() + 6) % 7) && t >= r.a && t + dur() <= r.b);   /* l'heure tient ENTIÈRE dans un moment */
-  const garde = (t, d) => !D.f || (D.f === 1 ? t < 720 : D.f === 2 ? t >= 720 : dansReg(t, d));
+  /* ---------- 2 · les filtres : Matin, Après-midi (« Sur mesure » enlevé le 28/11 : Marie, « il sert à rien ») ---------- */
+  const garde = t => !D.f || (D.f === 1 ? t < 720 : t >= 720);
   const hh = m => Math.floor(m / 60) + "h" + (m % 60 ? String(m % 60).padStart(2, "0") : "");
-  const nomsJours = l => { const t = [...l].sort((a, b) => a - b); return t.length > 2 && t[t.length - 1] - t[0] === t.length - 1 ? `${JR[t[0]]}–${JR[t[t.length - 1]]}` : t.map(i => JR[i]).join(", "); };
-  const resume = () => D.reg.filter(r => r.j.length).map(r => `${nomsJours(r.j)} ${hh(r.a)}–${hh(r.b)}`).join(" · ") || "rien de noté";
-  const momentNeuf = () => ({ j: horaires().map((h, i) => ouvert(h) ? i : -1).filter(i => i >= 0), a: 540, b: 1140 });
 
   /* ---------- 3 · la semaine affichée ---------- */
   const lundi0 = () => plusJours(D.auj, -((D.auj.getDay() + 6) % 7));
@@ -91,7 +132,7 @@
   const colonnes = () => { const L = [], l = lundi(); for (let i = 0; i < (dimanche() ? 7 : 6); i++) L.push(plusJours(l, i)); return L; };
   const jourL = d => D.L[Math.round((d - D.auj) / 864e5)];
   /* toutes les heures libres de la semaine affichée, filtre compris */
-  const semaine = () => colonnes().flatMap(d => { const j = jourL(d); return j ? j.t.filter(t => garde(t, d)).map(t => ({ d: j.d, t })) : []; });
+  const semaine = () => colonnes().flatMap(d => { const j = jourL(d); return j ? j.t.filter(garde).map(t => ({ d: j.d, t })) : []; });
   const plage = () => {
     const H0 = [], H1 = []; horaires().forEach(h => { if (ouvert(h)) { H0.push(Math.floor(enMin(h.d) / 60)); H1.push(Math.ceil(enMin(h.f) / 60)); } });
     return H0.length ? [Math.min(...H0), Math.max(...H1)] : [9, 19];
@@ -108,11 +149,12 @@
   const nomJour = d => `${JOURS[(d.getDay() + 6) % 7].toLowerCase()} ${d.getDate() === 1 ? "1er" : d.getDate()} ${MOIS[d.getMonth()]}`;
   const choisies = () => [...D.sel.values()].sort((a, b) => a.d - b.d || a.t - b.t);
   function message() {
-    const l = D.sel.size ? choisies() : semaine(), G = new Map(), p = D.P[D.p];
+    const l = D.sel.size ? choisies() : semaine(), G = new Map();
     if (!l.length) return "";
     l.forEach(({ d, t }) => { const k = nomJour(d); G.set(k, (G.get(k) || []).concat(hh(t))); });
     const lignes = [...G].map(([j, h]) => `• ${j} à ${h.length > 1 ? h.slice(0, -1).join(", ") + " ou " + h[h.length - 1] : h[0]}`);
-    return `Bonjour ! ${p ? `Pour « ${p.nom} », il` : "Il"} me reste :\n${lignes.join("\n")}\n${l.length > 1 ? "Qu’est-ce qui vous arrange ?" : "Est-ce que ça vous va ?"}`;
+    /* 29/11 (Marie) : le message envoyé = juste les dates, jamais le nom de la prestation */
+    return `Bonjour ! Il me reste :\n${lignes.join("\n")}\n${l.length > 1 ? "Qu’est-ce qui vous arrange ?" : "Est-ce que ça vous va ?"}`;
   }
 
   /* ---------- 6 · la fenêtre ---------- */
@@ -123,9 +165,8 @@
     env: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>',
     sol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
     lune: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h18M6.5 17a5.5 5.5 0 0 1 11 0M12 6.5v2M5 9.5l1.4 1.4M19 9.5l-1.4 1.4"/></svg>',
-    story: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg>',
-    crayon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>' };
-  const FILTRES = [[1, "Matin", IC.sol], [2, "Après-midi", IC.lune], [3, "Sur mesure", IC.crayon]];
+    story: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg>' };
+  const FILTRES = [[1, "Matin", IC.sol], [2, "Après-midi", IC.lune]];
   const ab = d => MOISC[d.getMonth()];
   /* 26/11 : les rendez-vous de ce jour, à leur vraie place, sous les heures libres (qui ne les chevauchent jamais) */
   const quiC = r => (r.clientes ? (r.clientes.prenom ? r.clientes.prenom + ((r.clientes.nom || "").trim() ? " " + r.clientes.nom.trim()[0].toUpperCase() + "." : "") : nomCli(r.clientes)) : "") || (r.cliente_id ? "Cliente" : (r.titre || "Bloqué"));
@@ -135,64 +176,86 @@
       const de = Math.max(A, (a - a0) / 6e4), fi = Math.min(B, (b - a0) / 6e4);
       if (fi <= de) return "";
       const h = (fi - de) / 60 * H - 2, nom = quiC(r), bloc = !r.cliente_id, court = !bloc && r.clientes && r.clientes.prenom ? r.clientes.prenom : nom;   /* la colonne est étroite : le prénom seul */
-      return `<div class="md-pr${bloc ? " bloc" : ""}${h < 30 ? " bas" : ""}" aria-label="${esc(`Pris : ${nom}, ${hh(Math.round((a - a0) / 6e4))} – ${hh(Math.round((b - a0) / 6e4))}`)}" style="top:${(de / 60 - H0) * H}px;height:${Math.max(h, 15)}px"><b>${esc(court)}</b>${h >= 30 ? `<small>${hh(Math.round((a - a0) / 6e4))}</small>` : ""}</div>`;
+      const ici = D.dep && r.id === D.dep.id;   /* 29/11 : le rendez-vous qu'on déplace, en pointillés (« avant ») */
+      return `<div class="md-pr${bloc && !ici ? " bloc" : ""}${ici ? " ici" : ""}${h < 30 ? " bas" : ""}" aria-label="${esc(`${ici ? "Sa place actuelle" : "Pris"} : ${nom}, ${hh(Math.round((a - a0) / 6e4))} – ${hh(Math.round((b - a0) / 6e4))}`)}" style="top:${(de / 60 - H0) * H}px;height:${Math.max(h, 15)}px"><b>${esc(court)}</b>${h >= 30 ? `<small>${ici ? "avant" : hh(Math.round((a - a0) / 6e4))}</small>` : ""}</div>`;
     }).join("");
   }
   function grille() {
     if (D.etat === "charge" && !D.pret) return '<p class="md-vide" role="status">Je regarde ton agenda…</p>';
     if (D.etat === "erreur") return '<div class="md-vide" role="alert">Je n’arrive pas à lire ton agenda. Vérifie ta connexion.<button class="md-lien" data-md="encore">Réessayer</button></div>';
     if (!horaires().some(ouvert)) return '<p class="md-vide">Ajoute tes horaires dans Mon site : je te dirai ce qu’il te reste.</p>';
-    const C = colonnes(), l = C[0], f = plusJours(lundi(), 6), [H0, H1] = plage(), hor = horaires(), dm = dur();
+    const C = colonnes(), l = C[0], f = plusJours(lundi(), 6), [H0, H1] = plage(), hor = horaires(), dm = dur(), hb = toutes() ? PAS : Math.max(dm, PAS);   /* « Toutes » : une heure toutes les 30 min → pastilles de 30 min */
     const titre = l.getMonth() === f.getMonth() ? `${l.getDate()} – ${f.getDate()} ${MOIS[f.getMonth()]}` : `${l.getDate()} ${ab(l)} – ${f.getDate()} ${ab(f)}`;
     let g = `<div class="md-st"><button class="md-fl" data-md="sav" ${D.wk <= 0 ? "disabled" : ""} aria-label="Semaine d’avant">‹</button><div><b>${titre}</b><small>${D.wk === 0 ? "cette semaine" : D.wk === 1 ? "semaine prochaine" : "dans " + D.wk + " semaines"}</small></div><button class="md-fl" data-md="sap" ${D.wk >= derniere() ? "disabled" : ""} aria-label="Semaine d’après">›</button></div>`;
     g += `<div class="md-sg"><div class="md-ax">${Array.from({ length: H1 - H0 + 1 }, (_, i) => `<span style="top:${i * H}px">${H0 + i}h</span>`).join("")}</div>`;
     g += C.map(d => {
       const j = jourL(d), ferme = !j || !ouvert(hor[(d.getDay() + 6) % 7]), auj = memeJour(d, D.auj);
-      const T = j ? j.t.filter(t => garde(t, d)) : [];
+      const T = j ? j.t.filter(garde) : [];
       return `<div class="md-cj${ferme ? " gris" : ""}"><div class="md-cjt${auj ? " auj" : ""}">${auj ? "auj." : JC[(d.getDay() + 6) % 7]}<b>${d.getDate()}</b></div><div class="md-cjc" style="height:${(H1 - H0) * H}px">${Array.from({ length: H1 - H0 }, (_, i) => `<i style="top:${i * H}px"></i>`).join("")}${pris(d, H0, H1)}${T.map(t => {
         const on = D.sel.has(cle(j.d, t));
-        return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}" style="top:${(t / 60 - H0) * H}px;height:${Math.max(dm, PAS) / 60 * H - 2}px">${hh(t)}${dm >= 60 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}</div></div>`;
+        return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${hb / 60 * H < 20 ? " mini" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}" style="top:${(t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}</div></div>`;
     }).join("") + "</div>";
     return g;
   }
+  /* 29/11 : la place qui reste sous les jours, partagée entre les heures d'ouverture ; vrai = il faut redessiner */
+  function ajuste(li) {
+    const c = li.querySelector(".md-cjc");
+    if (!c || !li.clientHeight) return false;
+    const [H0, H1] = plage(), haut = c.getBoundingClientRect().top - li.getBoundingClientRect().top + li.scrollTop;
+    /* 29/11 : en « Toutes mes dispos », une heure toutes les 30 min : au moins 44 px l’heure, sinon les pastilles se chevauchent (là, on descend) */
+    const n = Math.max(HMIN, toutes() ? 44 : 16 / (Math.max(dur(), PAS) / 60), Math.min(HMAX, Math.floor((li.clientHeight - haut - (parseFloat(getComputedStyle(li).paddingBottom) || 0) - 2) / (H1 - H0) * 2) / 2));
+    if (Math.abs(n - H) < .5) return false;
+    H = n; return true;
+  }
   function dessine() {
     if (!ouverte()) return;
-    /* 26/11 (Marie : « sur mesure, pose américaine… faudrait plutôt mettre ça en avant ») : les prestations en puces, toujours visibles */
-    const pu = z(".md-puces");
-    if (pu && pu.dataset.p !== String(D.p)) { pu.dataset.p = D.p;
-      pu.innerHTML = D.P.length ? D.P.map((x, i) => `<button role="tab" data-md="choix" data-i="${i}" class="${i === D.p ? "on" : ""}" aria-selected="${i === D.p}">${esc(x.nom)}<small>${duree(x.duree)}</small></button>`).join("") : '<span class="md-pt">Pour un trou d’une heure</span>';
-      const on = pu.querySelector(".on"); if (on) on.scrollIntoView({ block: "nearest", inline: "center" }); }
+    /* 28/11 (Marie) : la prestation en grand avec la petite flèche (comme « Novembre ⌄ ») ; la toucher = la liste de verre */
+    const pb = z(".md-presta");
+    if (pb && pb.dataset.p !== String(D.p)) { pb.dataset.p = D.p;
+      const p = D.P[D.p], seule = D.P.length < 2;
+      pb.innerHTML = `<b>${esc(p ? p.nom : "Pour un trou d’une heure")}</b>`;
+      pb.disabled = seule; pb.classList.toggle("seule", seule);
+      z(".md-dur").textContent = p ? (p.toutes ? "toutes mes heures libres" : duree(p.duree)) : "";
+      z(".md-menu").innerHTML = D.P.map((x, i) => `<button role="option" data-md="choix" data-i="${i}" class="${i === D.p ? "on" : ""}${x.toutes ? " tt" : ""}" aria-selected="${i === D.p}"><b>${esc(x.nom)}</b><small>${x.toutes ? "sans prestation" : duree(x.duree)}</small></button>`).join(""); }
     z(".md-filtres").innerHTML = FILTRES.map(([i, t, ic]) => `<button data-md="filtre" data-i="${i}" class="${i === D.f ? "on" : ""}" aria-pressed="${i === D.f}">${ic}<span>${t}</span></button>`).join("");
-    z(".md-resume").innerHTML = D.f === 3 ? `<span>Elle est libre : ${resume()}</span><button data-md="regles">Modifier</button>` : "";
-    const li = z(".md-liste"), y = li.scrollTop;
-    li.innerHTML = grille(); li.scrollTop = y;
     const ok = D.etat === "ok", n = ok ? D.sel.size : 0, T = ok ? semaine().length : 0;
-    z(".md-choisi").textContent = n ? choisies().map(x => `${JR[(x.d.getDay() + 6) % 7]} ${x.d.getDate()} à ${hh(x.t)}`).join("  ·  ") : !ok ? "" : T ? "Touche une heure pour choisir, ou envoie tout" : "Plus rien de libre cette semaine";
+    /* 27/11 soir : les heures choisies peuvent venir de plusieurs semaines ; au-delà de 3, on compte (la ligne ne mange pas la grille) */
+    const nbSem = n ? new Set(choisies().map(x => +lundiDe(x.d))).size : 0;
+    z(".md-choisi").textContent = n > 3 ? `${n} heures choisies${nbSem > 1 ? ", sur " + nbSem + " semaines" : ""}` : n ? choisies().map(x => `${JR[(x.d.getDay() + 6) % 7]} ${x.d.getDate()}${nbSem > 1 ? " " + ab(x.d) : ""} à ${hh(x.t)}`).join("  ·  ") : !ok ? "" : T ? "Touche une heure pour choisir, ou envoie tout" : "Plus rien de libre cette semaine";
     const e = z("[data-md=envoie]");
-    e.innerHTML = IC.env + (n ? `Envoyer ${n > 1 ? n + " heures" : "cette heure"}` : "Envoyer toute la semaine");
+    e.textContent = "Copier mes dispos";   /* 29/11 (Marie, version 1) : le bouton dit ce qu'il fait ; les heures choisies sont écrites juste au-dessus */
     e.disabled = !n && !T;
     z("[data-md=noter]").hidden = n !== 1;
-    if (z(".md-regles.on")) regles();
+    if (D.dep) { const x = choisies()[0], b = z(".md-dep");
+      z(".md-choisi").textContent = !ok ? "" : x ? "" : T ? "Touche la nouvelle heure" : "Plus rien de libre cette semaine : regarde la suivante ›";
+      b.disabled = !x || D.depEnCours; b.textContent = x ? `Déplacer au ${JC[(x.d.getDay() + 6) % 7]} ${x.d.getDate()} ${ab(x.d)} à ${hh(x.t)}` : "Déplacer ici"; }
+    /* 29/11 : la grille en dernier, quand le bas (heures choisies, « Noter le RDV ») a pris sa place : la journée entière tient dans ce qui reste */
+    const li = z(".md-liste"), y = li.scrollTop;
+    li.innerHTML = grille(); if (ajuste(li)) li.innerHTML = grille(); li.scrollTop = y;
   }
-  /* « Quand est-elle libre ? » : les jours, puis les heures ; plusieurs moments possibles */
-  function regles() {
-    const opt = v => { let o = ""; for (let t = 420; t <= 1320; t += 30) o += `<option value="${t}"${t === v ? " selected" : ""}>${hh(t)}</option>`; return o; };
-    z(".md-rl").innerHTML = D.reg.map((r, n) => `<div class="md-regle"><div class="md-jj">${JR.map((t, i) => `<button data-md="rj" data-n="${n}" data-i="${i}" class="${r.j.includes(i) ? "on" : ""}" aria-pressed="${r.j.includes(i)}" aria-label="${JOURS[i]}">${t[0]}</button>`).join("")}</div>
-      <div class="md-hh">de <select data-n="${n}" data-c="a" aria-label="à partir de">${opt(r.a)}</select> à <select data-n="${n}" data-c="b" aria-label="jusqu’à">${opt(r.b)}</select>${D.reg.length > 1 ? `<button class="md-suppr" data-md="rx" data-n="${n}" aria-label="Enlever ce moment">×</button>` : ""}</div></div>`).join("")
-      + '<button class="md-ajout" data-md="ajout">+ Ajouter un autre moment</button>';
-  }
+  /* téléphone tourné, barre de Safari qui apparaît : on recalcule la hauteur des heures */
+  let tRe = 0;
+  addEventListener("resize", () => { clearTimeout(tRe); tRe = setTimeout(() => { if (ouverte()) dessine(); }, 120); });
   /* 23/11 : aussi depuis la fiche d'une cliente (fiche.js, bouton « Prendre un rendez-vous ») : UNE heure (toucher une autre la remplace), « Noter le RDV » */
   window.mesDispos = un => { ouvrir(); if (un && D) D.un = true; };
-  function ouvrir() {
-    const P = prestations();
+  function ouvrir(cible, dep) {
+    /* 29/11 (Marie) : « Toutes mes dispos » en premier, sans prestation ; c'est le choix de départ (sinon la dernière choisie est gardée) */
+    const P = dep ? [{ i: -1, nom: dep.titre, duree: dep.dur }] : [{ i: -2, nom: "Toutes mes dispos", duree: 0, toutes: true }].concat(prestations());
     let garde0 = null; try { garde0 = localStorage.getItem(CLE); } catch (e) {}
-    D = { P, p: P.length ? Math.max(0, P.findIndex(p => p.nom === garde0)) : -1, f: 0, reg: [momentNeuf()], wk: 0, sel: new Map(), L: [], occ: [], auj: new Date(new Date().setHours(0, 0, 0, 0)), etat: "charge", pret: false, lecture: 0 };
-    ouvre(`<div class="md"><h3>Mes dispos</h3>
-      <div class="md-puces" role="tablist" aria-label="Pour quelle prestation ?"></div>
-      <div class="md-filtres"></div><div class="md-resume"></div>
+    D = { P, p: P.length ? Math.max(0, P.findIndex(p => (p.toutes ? TOUTES : p.nom) === garde0)) : -1, f: 0, wk: 0, sel: new Map(), L: [], occ: [], auj: new Date(new Date().setHours(0, 0, 0, 0)), etat: "charge", pret: false, lecture: 0 };
+    if (dep) { D.dep = dep; D.un = true; }
+    /* 27/11 : la semaine regardée dans l'Agenda (pas avant cette semaine, pas après les 84 jours) ; sinon, cette semaine */
+    if (cible) { D.wk = Math.max(0, Math.min(derniere(), Math.round((+lundiDe(new Date(cible)) - +lundi0()) / (7 * 864e5)))); D.cible = true; }
+    ouvre(`<div class="md"><div class="md-tete"><h3>Mes dispos</h3><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><span class="md-dur"></span></div>
+      <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
+      <div class="md-filtres"></div>
       <div class="md-liste"></div>
-      <div class="md-bas"><p class="md-choisi" aria-live="polite"></p><button class="md-envoi" data-md="envoie"></button><button class="md-story" data-md="story">${IC.story}Partager en story</button><button class="md-noter" data-md="noter" hidden>Elle a dit oui ? Noter le RDV</button></div>
-      <div class="md-regles" role="dialog" aria-label="Quand est-elle libre ?"><div class="md-rh"><h4>Quand est-elle libre ?</h4><p>Note ce qu’elle t’a dit : les jours, puis les heures.</p></div><div class="md-rl md-liste"></div><div class="md-rb"><button class="md-envoi" data-md="voir">Voir ses créneaux</button></div></div></div>`);
+      <div class="md-bas"><div class="md-ligne"><p class="md-choisi" aria-live="polite"></p><button class="md-noter" data-md="noter" aria-label="Elle a dit oui ? Noter le RDV" hidden>Noter le RDV</button></div><div class="md-boutons"><button class="md-envoi" data-md="envoie"></button><button class="md-story" data-md="story">Enregistrer l’image</button></div></div></div>`);
+    if (dep) {   /* 29/11 : « Déplacer » — un seul bouton en bas, et « Une autre heure » pour l'ancienne fenêtre (jour + heure à la main) */
+      const m = E.querySelector(".fc .md"); m.classList.add("dep"); m.querySelector("h3").textContent = "Déplacer";
+      m.querySelector("h3").insertAdjacentHTML("afterend", `<div class="md-pour"><b>${esc(dep.nom)}</b></div>`);
+      m.querySelector(".md-bas").insertAdjacentHTML("beforeend", `<button class="md-envoi md-dep" data-md="deplace" disabled>Déplacer ici</button><button class="md-autre" data-a="decaler" data-id="${esc(dep.id)}" data-dep-main>Une autre heure</button>`);
+    }
     charge();
   }
 
@@ -201,11 +264,10 @@
     if (verifie()) { dessine(); return dit("Une heure n’est plus libre : regarde à nouveau"); }
     const txt = message(); if (!txt) return;
     const copie = () => {
-      const fait = () => dit("Message copié ✓ Colle-le dans Instagram ou par SMS");
+      const fait = () => dit("Tes dispos sont copiées ✓ Colle-les dans ton message");
       try { navigator.clipboard.writeText(txt).then(fait, () => dit("Je n’arrive pas à copier le message")); } catch (e) { dit("Je n’arrive pas à copier le message"); }
     };
-    /* tout de suite, dans le toucher : sur iPhone, après une attente, on n'a plus le droit d'ouvrir le menu Partager */
-    if (navigator.share) { try { navigator.share({ text: txt }).catch(x => { if (!x || x.name !== "AbortError") copie(); }); return; } catch (e) {} }
+    /* 29/11 (Marie : « envoyer, ça copie-colle juste » ; bouton « Copier mes dispos ») : plus de menu Partager, le message est copié ; elle le colle où elle veut */
     copie();
   }
 
@@ -213,13 +275,15 @@
   function versSemaine(sens) {
     const n = Math.max(0, Math.min(derniere(), D.wk + sens)), sg = z(".md-sg");
     if (n === D.wk) { if (sg) { sg.style.transition = "transform .25s cubic-bezier(.2,.8,.2,1)"; sg.style.transform = ""; } return; }
-    D.wk = n; D.sel.clear(); z(".md-liste").scrollTop = 0; dessine();
+    /* 27/11 soir (Marie : « quand je change de semaine, ça m'enlève ceux de la semaine d'avant ») : les heures touchées restent,
+       d'une semaine à l'autre ; « Envoyer N heures » les envoie toutes, dans l'ordre des jours */
+    D.wk = n; z(".md-liste").scrollTop = 0; dessine();
     const s2 = z(".md-sg"); if (!s2 || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
     s2.style.transition = "none"; s2.style.transform = `translateX(${sens * 40}%)`; s2.style.opacity = "0"; s2.getBoundingClientRect();
     s2.style.transition = "transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s"; s2.style.transform = ""; s2.style.opacity = "";
   }
   { let x0 = null, y0 = 0, dx = 0, hor = null, pid = null;
-    E.addEventListener("pointerdown", e => { if (!ouverte() || !e.target.closest || !e.target.closest(".md .md-liste") || e.target.closest(".md-regles")) return; x0 = e.clientX; y0 = e.clientY; dx = 0; hor = null; pid = e.pointerId; }, true);
+    E.addEventListener("pointerdown", e => { if (!ouverte() || !e.target.closest || !e.target.closest(".md .md-liste") || E.querySelector(".md.menu-on")) return; x0 = e.clientX; y0 = e.clientY; dx = 0; hor = null; pid = e.pointerId; }, true);
     E.addEventListener("pointermove", e => { if (x0 == null || e.pointerId !== pid) return; dx = e.clientX - x0; const dy = e.clientY - y0;
       if (hor == null && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) hor = Math.abs(dx) > Math.abs(dy) * 1.2;
       if (!hor) return; e.preventDefault(); const sg = z(".md-sg"), bord = (D.wk <= 0 && dx > 0) || (D.wk >= derniere() && dx < 0) ? .3 : 1;
@@ -241,10 +305,45 @@
     if (D !== d || !ouverte()) return;
     pasDeux = Date.now();
     feuilleNouveau(x.t);
-    if (p) setTimeout(() => { const b = E.querySelector(`.fc .chips [data-np="${p.i}"], .fc .pr-z [data-np="${p.i}"]`); if (b && !b.classList.contains("on")) b.click(); }, 0);
+    if (p && !p.toutes) setTimeout(() => { const b = E.querySelector(`.fc .chips [data-np="${p.i}"], .fc .pr-z [data-np="${p.i}"]`); if (b && !b.classList.contains("on")) b.click(); }, 0);
   }
 
-  const menu = on => { const m = z(".md-menu"); if (m) m.classList.toggle("on", on); };
+  /* ---------- 29/11 (Marie : « quand on clique sur Déplacer, il faut que l'agenda s'ouvre, comme quand on appuie sur Mes dispos ») ----------
+     « Déplacer » (fenêtre du rendez-vous, fiche cliente, créneau bloqué) ouvre Mes dispos sur la semaine du rendez-vous :
+     les heures libres pour SA durée (sa place actuelle compte comme libre, dessinée en pointillés), les autres rendez-vous dessinés.
+     Une heure touchée → « Déplacer au jeu. 4 déc. à 10h » ; même vérification « déjà pris » que l'ancienne fenêtre.
+     « Une autre heure » rouvre l'ancienne fenêtre (jour + heure à la main, même hors de ses horaires). */
+  async function deplace() {
+    const x = choisies()[0], d = D; if (!x || !d.dep || d.depEnCours) return;
+    const r = (S.rdv || []).find(y => y.id === d.dep.id); if (!r) return dit("Je ne retrouve plus ce rendez-vous");
+    const deb = new Date(x.d); deb.setHours(0, x.t, 0, 0);
+    const fin = new Date(+deb + d.dep.dur * 6e4), j0 = new Date(deb); j0.setHours(0, 0, 0, 0);
+    d.depEnCours = true; dessine();
+    const lache = m => { d.depEnCours = false; if (D === d && ouverte()) dessine(); if (m) dit(m); };
+    const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut").lt("debut", plusJours(j0, 1).toISOString()).gt("fin", j0.toISOString());
+    if (e1 || !autres) return lache("Pas de réseau : réessaie dans un instant");
+    if (autres.some(y => y.id !== r.id && y.statut !== "annule" && new Date(y.debut) < fin && new Date(y.fin) > deb)) { charge(); return lache("Cette heure vient d’être prise : choisis-en une autre"); }
+    const { error } = await sb.from("rendez_vous").update({ debut: deb.toISOString(), fin: fin.toISOString() }).eq("id", r.id);
+    if (error) { lache(); return oups(error); }
+    /* dans l'Agenda, il se met sur le nouveau jour : elle voit le rendez-vous à sa nouvelle place (ailleurs, rien ne bouge) */
+    if (S.onglet === "ag") { S.jour = new Date(j0); S.lundi = lundiDe(j0); S.papY = null; }
+    try { await chargeSemaine(); } catch (e) {}
+    try { chargeVisites(); } catch (e) {}
+    d.depEnCours = false; ferme(); rendu(); dit(`Rendez-vous déplacé au ${nomJour(x.d)} à ${hh(x.t)} ✓`);
+  }
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest('[data-a="decaler"]'); if (!a || a.hasAttribute("data-dep-main")) return;
+    /* chargé après fiche.js : son écouteur a déjà mis le rendez-vous de la fiche dans S.rdv */
+    const r = (S.rdv || []).find(y => y.id === a.dataset.id); if (!r) return;
+    if (!horaires().some(ouvert)) return;   /* sans horaires, pas d'heures libres à montrer : l'ancienne fenêtre */
+    e.preventDefault(); e.stopPropagation();
+    const dur = Math.max(PAS, Math.round((new Date(r.fin) - new Date(r.debut)) / 6e4)) || 60;
+    ouvrir(new Date(r.debut) < new Date() ? new Date() : new Date(r.debut), { id: r.id, dur, nom: nomRdv(r), titre: titreRdv(r) || (r.cliente_id ? "Rendez-vous" : "Créneau bloqué") });
+  }, true);
+
+  /* la liste des prestations : un panneau de verre sous la prestation, le reste flouté (comme le panneau des mois) */
+  const menu = on => { const m = E.querySelector(".fc .md"); if (!m || m.classList.contains("menu-on") === on) return; const t = z(".md-tete"), l = z(".md-menu"); if (on && t && l) l.style.top = t.offsetTop + t.offsetHeight + 4 + "px"; m.classList.toggle("menu-on", on);
+    const b = z(".md-presta"); if (b) b.setAttribute("aria-expanded", on); if (on) { const o = z(".md-menu .on"); if (o) o.scrollIntoView({ block: "nearest" }); } };
   addEventListener("click", e => {
     if (!e.target.closest) return;
     /* un double toucher sur « Noter le RDV » tombait sur « Enregistrer » de la fenêtre suivante : créneau bloqué sans cliente */
@@ -254,24 +353,18 @@
     const k = b.dataset.md;
     if (k === "ouvre" && E.querySelector(".vue.on .calm,.av-menu")) return;   /* toucher ailleurs ferme d'abord le calendrier ou le menu */
     e.preventDefault(); e.stopPropagation();
-    if (k === "ouvre") return ouvrir();
+    if (k === "ouvre") return ouvrir(S.jour || S.lundi);   /* 27/11 (Marie) : depuis l'Agenda, Mes dispos ouvre LA semaine qu'elle regarde */
     if (!ouverte()) return;
-    if (k === "presta") return menu(!z(".md-menu.on"));
+    if (k === "presta") return menu(!E.querySelector(".fc .md.menu-on"));
     menu(false);
     if (k === "encore") return charge();
     if (k === "envoie") return envoyer();
-    if (k === "story") { const p = D.P[D.p]; if (window.__dispoStory) window.__dispoStory(D.wk, p && p.nom); return; }
+    if (k === "story") { const p = D.P[D.p]; if (!window.__dispoEnregistre || b.disabled) return;   /* 29/11 (Marie) : « Enregistrer l’image » = l'image dans Photos, en un toucher ; avec les heures touchées seulement, sinon toute la semaine */
+      b.disabled = true; window.__dispoEnregistre(D.wk, p && (p.toutes ? TOUTES : p.nom), D.sel.size ? choisies() : null).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
     if (k === "noter") return noter();
-    if (k === "regles") { regles(); return z(".md-regles").classList.add("on"); }
-    if (k === "choix") { if (+b.dataset.i === D.p) return; D.p = +b.dataset.i; D.sel.clear(); try { localStorage.setItem(CLE, D.P[D.p].nom); } catch (x) {} if (D.etat === "ok") calcule(); }
-    if (k === "filtre") {
-      const i = +b.dataset.i; D.f = D.f === i ? 0 : i; D.sel.clear();
-      if (D.f === 3) { dessine(); regles(); return z(".md-regles").classList.add("on"); }
-    }
-    if (k === "voir") { z(".md-regles").classList.remove("on"); D.sel.clear(); }
-    if (k === "ajout") { D.reg.push(momentNeuf()); regles(); const l = z(".md-rl"); l.scrollTop = l.scrollHeight; return; }
-    if (k === "rj") { const r = D.reg[+b.dataset.n], i = +b.dataset.i; r.j = r.j.includes(i) ? r.j.filter(x => x !== i) : r.j.concat(i); return regles(); }
-    if (k === "rx") { D.reg.splice(+b.dataset.n, 1); return regles(); }
+    if (k === "deplace") return deplace();
+    if (k === "choix") { if (+b.dataset.i === D.p) return; D.p = +b.dataset.i; D.sel.clear(); try { localStorage.setItem(CLE, D.P[D.p].toutes ? TOUTES : D.P[D.p].nom); } catch (x) {} if (D.etat === "ok") calcule(); }
+    if (k === "filtre") { const i = +b.dataset.i; D.f = D.f === i ? 0 : i; D.sel.clear(); }
     if (k === "sav" || k === "sap") return versSemaine(k === "sap" ? 1 : -1);
     if (k === "heure") { if (Date.now() - glisse < 350) return;
       const d = D.L[+b.dataset.j].d, t = +b.dataset.t, c = cle(d, t);
@@ -279,11 +372,7 @@
     }
     dessine();
   }, true);
-  addEventListener("change", e => {
-    const s = e.target.closest && e.target.closest(".md-regle select"); if (!s || !ouverte()) return;
-    const r = D.reg[+s.dataset.n]; r[s.dataset.c] = +s.value;
-    if (r.b <= r.a) { if (s.dataset.c === "a") r.b = Math.min(1320, r.a + 60); else r.a = Math.max(420, r.b - 60); regles(); }
-  }, true);
+  addEventListener("keydown", e => { if (e.key === "Escape" && E.querySelector(".fc .md.menu-on")) { e.stopPropagation(); menu(false); } }, true);
   /* elle revient d'Instagram : une cliente a pu réserver entre-temps */
   document.addEventListener("visibilitychange", () => { if (!document.hidden && ouverte()) charge(); });
 
@@ -306,99 +395,100 @@
 #E .feuille.md-f>.fc{flex:1;min-height:0;display:flex;flex-direction:column}
 #E .md{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 #E .md>:not(.md-liste){flex:none}
-#E .md h3{margin:4px 58px 0 20px;font:400 30px/1.1 'Italiana','Cormorant Garamond',Georgia,serif;text-align:left}
+#E .md-tete{display:flex;flex-direction:column;align-items:center;padding:4px 52px 2px;text-align:center}
+#E .md h3{margin:0;font:500 11.5px/1.2 Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gris)}
+#E .md-tete .md-pour{margin:4px 0 0!important;font-size:13.5px}
 #E .md button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#E .md-presta{display:flex;align-items:center;gap:6px;width:calc(100% - 40px);min-height:50px;margin:8px 20px 0;padding:6px 0 10px!important;border-bottom:1px solid var(--v-fonce)!important;text-align:left;font-size:17.5px!important;color:var(--gris)!important}
-#E .md-presta b{font-weight:500;color:var(--v-fonce);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-#E .md-presta i{font-style:normal;font-size:16px;color:var(--v-acc);white-space:nowrap}
-#E .md-presta svg{flex:none;width:16px;height:16px;margin-left:auto;color:var(--v-fonce)}
-#E .md-presta:disabled{cursor:default}
-#E .md-menu{position:absolute;left:14px;right:14px;top:104px;z-index:5;max-height:60%;overflow-y:auto;padding:6px;border-radius:18px;background:#fff;box-shadow:0 12px 32px rgba(42,27,30,.18);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .18s,transform .18s}
-#E .md-menu.on{opacity:1;transform:none;pointer-events:auto}
-#E .md-menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 12px;border-radius:12px;font-size:15px;text-align:left}
-#E .md-menu button span{flex:none;color:var(--gris);font-size:13.5px}
-#E .md-menu .on{background:var(--v-rose);font-weight:500}
-#E .md-puces{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:10px 0 0;padding:2px 20px 4px;scroll-padding:0 20px}
-#E .md-puces::-webkit-scrollbar{display:none}
-#E .md-puces button{flex:none;display:flex;align-items:center;gap:5px;line-height:1;min-height:42px;padding:0 15px!important;border-radius:99px;background:#fff!important;box-shadow:0 0 0 1px rgba(30,28,27,.12);font-size:15px!important;color:var(--v-fonce)!important;white-space:nowrap;transition:background .18s,color .18s,transform .12s}
-#E .md-puces button small{font-size:12.5px;color:var(--gris);transition:color .18s}
-#E .md-puces button.on{background:var(--v-acc)!important;color:#fff!important;box-shadow:none}
-#E .md-puces button.on small{color:rgba(255,255,255,.85)}
-#E .md-puces button:active{transform:scale(.96)}
-#E .md-pt{font-size:15px;color:var(--gris);padding:10px 0}
+#E .md-presta{max-width:100%;margin-top:8px;padding:4px!important;font:500 19px/1.25 Jost,sans-serif!important;color:var(--v-acc,#B5475E)!important;letter-spacing:.16em;text-transform:uppercase;text-wrap:balance;-webkit-user-select:none;user-select:none;transition:opacity .12s}
+#E .md-presta:active{opacity:.55}
+#E .md-presta b{font-weight:500}
+#E .md-presta b::after{content:"";display:inline-block;width:11px;height:11px;margin-left:4px;vertical-align:.1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s}
+#E .md.menu-on .md-presta b::after{transform:rotate(180deg)}
+#E .md-presta.seule b::after{display:none}
+#E .md-presta:disabled{cursor:default;opacity:1}
+/* 29/11 (Marie : « pas besoin de toutes mes heures libres ou 1h30 dessous, ça prend de la place ») : plus de ligne sous la prestation, l'agenda est plus grand (la durée reste dans le menu des prestations) */
+#E .md-dur{display:none!important}
+#E .md-menu{position:absolute;left:12px;right:12px;top:110px;z-index:6;max-height:min(62%,400px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:8px;border-radius:26px;background:#FFFDFC;border:1px solid rgba(255,255,255,.95);box-shadow:0 30px 60px -24px rgba(80,30,40,.45),0 0 0 1px rgba(30,28,27,.05);transform-origin:50% 0;opacity:0;transform:translateY(-8px) scale(.96);visibility:hidden;pointer-events:none;transition:opacity .16s ease-in,transform .16s ease-in,visibility 0s .16s}
+#E .md-menu::-webkit-scrollbar{display:none}
+#E .md.menu-on .md-menu{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .22s cubic-bezier(.2,.9,.25,1),transform .22s cubic-bezier(.2,.9,.25,1)}
+#E .md-menu button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 16px!important;border-radius:18px;font-size:15.5px!important;line-height:1.2;text-align:left;transition:background .15s,transform .1s}
+#E .md-menu button b{min-width:0;font-weight:500;color:var(--v-fonce)}
+#E .md-menu button small{flex:none;font-size:13px;color:#7A716B}
+#E .md-menu button.on{background:var(--v-h2,#F6E1E5)}
+#E .md-menu button.on b,#E .md-menu button.on small{color:var(--v-acc,#B5475E)}
+#E .md-menu button:active{transform:scale(.97)}
+#E .md>.md-filtres,#E .md>.md-liste,#E .md>.md-bas{transition:filter .2s,opacity .2s}
+#E .md.menu-on>.md-filtres,#E .md.menu-on>.md-liste,#E .md.menu-on>.md-bas{filter:blur(3px);opacity:.5;pointer-events:none}
 #E .md-bl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 #E .md-bl small{font-size:10.5px;font-weight:400;opacity:.75;line-height:1}
-#E .md-story{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:6px;font-size:16px!important;font-weight:500!important;color:var(--v-fonce)!important}
-#E .md-story svg{width:19px;height:19px}
+#E .md-boutons{display:flex;gap:8px;align-items:stretch}
+#E .md-story{flex:1;min-width:0;height:46px;white-space:nowrap;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--v-fonce);font-size:15px!important;font-weight:500!important;color:var(--v-fonce)!important;transition:transform .12s,opacity .15s}
+#E .md-story:disabled{opacity:.5}
+/* 29/11 (Marie : « ce n'est pas noir, c'est la couleur qu'elle a choisie pour l'appli ») : les deux boutons dans la couleur de SON appli (vernis.js, 7 teintes) */
+#E .md-boutons .md-envoi{background:var(--v-acc,#B5475E)!important}
+#E .md-boutons .md-story{box-shadow:inset 0 0 0 1.5px var(--v-acc,#B5475E);color:var(--v-acc,#B5475E)!important}
+#E .md-story:active{transform:scale(.94)}
 #E .md-sg{will-change:transform}
-#E .md-filtres{display:flex;gap:22px;margin:4px 20px 0}
-#E .md-filtres button{display:flex;align-items:center;gap:6px;height:44px;font-size:15.5px;color:var(--gris);white-space:nowrap}
+#E .md-filtres{display:flex;justify-content:center;gap:26px;margin:2px 20px 0}
+#E .md-filtres button{display:flex;align-items:center;gap:6px;height:40px;font-size:15.5px;color:var(--gris);white-space:nowrap}
 #E .md-filtres svg{width:18px;height:18px;flex:none}
 #E .md-filtres .on{color:var(--v-acc);font-weight:500}
 #E .md-filtres .on span{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}
-#E .md-resume{display:flex;align-items:center;gap:8px;margin:0 20px;font-size:14.5px;color:#4F4643;line-height:1.3}
-#E .md-resume:empty{display:none}
-#E .md-resume span{flex:1;min-width:0}
-#E .md-resume button{flex:none;height:44px;padding:0 4px;color:var(--v-acc);font-weight:500;text-decoration:underline;text-underline-offset:3px}
 #E .md-liste{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 12px 10px;border-top:1px solid var(--v-trait);touch-action:pan-y}
 #E .md-liste::-webkit-scrollbar{display:none}
-#E .md-st{display:flex;align-items:center;justify-content:space-between;padding:6px 0 2px}
+#E .md-st{display:flex;align-items:center;justify-content:space-between;padding:2px 0 0}
 #E .md-st div{text-align:center;line-height:1.15}
 #E .md-st b{display:block;font-size:17px;font-weight:500}
 #E .md-st small{color:var(--v-acc);font-size:13px}
-#E .md-fl{width:44px;height:44px;border-radius:50%;font-size:26px!important;line-height:1}
+#E .md-fl{width:42px;height:42px;border-radius:50%;font-size:26px!important;line-height:1}
 #E .md-fl:disabled{opacity:.25;cursor:default}
-#E .md-sg{display:flex;padding-top:4px}
-#E .md-ax{position:relative;flex:none;width:28px;margin-top:44px}
+#E .md-sg{display:flex;padding-top:2px}
+#E .md-ax{position:relative;flex:none;width:28px;margin-top:38px}
 #E .md-ax span{position:absolute;right:4px;transform:translateY(-50%);font-size:11px;color:#9A8F88}
 #E .md-cj{flex:1;min-width:0}
-#E .md-cjt{height:44px;text-align:center;font-size:12px;color:var(--gris);line-height:1.1}
-#E .md-cjt b{display:block;font-size:17px;font-weight:500;color:var(--v-fonce)}
+#E .md-cjt{height:38px;text-align:center;font-size:12px;color:var(--gris);line-height:1.1}
+#E .md-cjt b{display:block;font-size:16px;font-weight:500;color:var(--v-fonce)}
 #E .md-cjt.auj,#E .md-cjt.auj b{color:var(--v-acc)}
 #E .md-cj.gris .md-cjt b{color:#C9BFB9}
 #E .md-cjc{position:relative;border-left:1px solid var(--v-trait)}
 #E .md-cjc i{position:absolute;left:0;right:0;border-top:1px solid rgba(30,28,27,.05)}
 #E .md-cj.gris .md-cjc{background:repeating-linear-gradient(135deg,rgba(30,28,27,.035) 0 6px,transparent 6px 12px)}
-#E .md-bl{position:absolute;left:2px;right:2px;min-height:17px;border-radius:8px;background:var(--v-h1)!important;color:var(--v-acc)!important;font-size:13px!important;font-weight:500!important;font-variant-numeric:tabular-nums;line-height:1;overflow:hidden;transition:background .18s,color .18s,transform .12s}
+#E .md-bl{position:absolute;left:2px;right:2px;min-height:14px;border-radius:8px;background:var(--v-h1)!important;color:var(--v-acc)!important;font-size:13px!important;font-weight:500!important;font-variant-numeric:tabular-nums;line-height:1;overflow:hidden;transition:background .18s,color .18s,transform .12s}
 #E .md-pr{position:absolute;left:2px;right:2px;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 4px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px rgba(30,28,27,.10);color:var(--gris);overflow:hidden;pointer-events:none;line-height:1.05}
 #E .md-pr b{font-size:11.5px;font-weight:500;color:var(--v-fonce);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .md-pr small{font-size:10.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #E .md-pr.bloc{background:repeating-linear-gradient(135deg,rgba(30,28,27,.06) 0 5px,rgba(255,255,255,.7) 5px 10px);box-shadow:none}
 #E .md-pr.bloc b{font-weight:400;color:var(--gris)}
 #E .md-pr.bas{flex-direction:row;align-items:center}
+#E .md-pr.ici{background:none;box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--v-acc,#B5475E) 60%,transparent);color:var(--v-acc,#B5475E)}
+#E .md-pr.ici b{color:var(--v-acc,#B5475E)}
+#E .md.dep .md-envoi:not(.md-dep),#E .md.dep .md-story,#E .md.dep .md-noter{display:none!important}
+#E .md.dep .md-dep:disabled{opacity:.45}
+#E .md.dep>.md-filtres{display:none}#E .md.dep .md-tete{padding-bottom:8px}
+#E .md .md-autre{display:block;width:100%;min-height:44px;margin-top:2px;font-size:15px!important;color:var(--gris)!important;text-decoration:underline;text-underline-offset:3px}
+#E .md-menu button.tt b{color:var(--v-acc,#B5475E)}
+#E .md-bl.mini{font-size:11.5px!important;border-radius:6px}
 #E .md-bl.on{background:var(--v-acc)!important;color:#fff!important}
 #E .md-bl:active{transform:scale(.96)}
 #E .md-vide{margin:0;padding:28px 8px 8px;color:var(--gris);font-size:14.5px;line-height:1.45;text-align:center}
 #E .md-lien{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--gris)!important;font-size:14px!important;text-decoration:underline;text-underline-offset:3px}
-#E .md-bas{padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 14px);border-top:1px solid var(--v-trait)}
-#E .md-choisi{min-height:20px;margin:0 0 9px;text-align:center;font-size:14.5px;line-height:1.3;color:var(--gris)}
-#E .md-envoi{display:block;width:100%;height:56px;border-radius:999px;background:var(--v-fonce)!important;color:#fff!important;font-size:17px!important}
+#E .md-bas{padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid var(--v-trait)}
+#E .md-choisi{min-height:20px;margin:0 0 8px;text-align:center;font-size:14.5px;line-height:1.3;color:var(--gris)}
+#E .md-envoi{display:block;width:100%;flex:1;min-width:0;height:46px;white-space:nowrap;border-radius:999px;background:var(--v-fonce)!important;color:#fff!important;font-size:15px!important}
+/* 29/11 (Marie : « fais-les un peu plus petits, le planning est plus grand et moins tassé ») : Copier / Enregistrer l'image 56 → 46 px */
 #E .md-envoi svg{width:18px;height:18px;vertical-align:-3px;margin-right:8px}
 #E .md-envoi:disabled{opacity:.35;cursor:default}
-#E .md-noter{display:block;min-height:44px;margin:2px auto -8px;font-size:15px!important;color:var(--gris)!important;text-decoration:underline;text-underline-offset:3px}
+/* 29/11 : « Noter le RDV » sur la ligne de l'heure choisie (avant : une ligne de plus, la grille rapetissait sous le doigt) */
+#E .md-ligne{display:flex;justify-content:center;align-items:baseline;gap:10px;height:20px;margin:0 0 8px}
+#E .md-ligne .md-choisi{margin:0;min-height:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .md-noter{flex:none;padding:12px 2px!important;margin:-12px 0;font-size:14.5px!important;color:var(--gris)!important;text-decoration:underline;text-underline-offset:3px}
 #E .md-noter[hidden]{display:none}
-#E .md-regles{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;border-radius:28px 28px 0 0;background:var(--v-c);transform:translateY(102%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.7,.2,1),visibility 0s .32s}
-#E .md-regles.on{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.7,.2,1)}
 #E .feuille.md-f .fe-x{z-index:8}
-#E .md-pour{margin:3px 58px 0 20px!important}
-#E .md-rh{flex:none;padding:8px 58px 6px 20px}
-#E .md-rh h4{margin:0;font:400 28px/1.05 'Italiana','Cormorant Garamond',Georgia,serif}
-#E .md-rh p{margin:6px 0 0;color:var(--gris);font-size:14.5px}
-#E .md-rl{padding:4px 20px;border-top:0}
-#E .md-regle{padding:14px 0;border-bottom:1px solid var(--v-trait)}
-#E .md-jj{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-#E .md-jj button{height:44px;border-radius:12px;border:1px solid rgba(30,28,27,.14)!important;font-size:16px!important;font-weight:500!important;color:var(--gris)!important;transition:background .18s,color .18s}
-#E .md-jj button.on{background:var(--v-fonce)!important;border-color:var(--v-fonce)!important;color:#fff!important}
-#E .md-hh{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:16px}
-#E .md-hh select{height:44px;padding:0 10px;border:1px solid rgba(30,28,27,.14);border-radius:12px;background:#fff;font:500 17px Jost,sans-serif;color:var(--v-fonce);-webkit-appearance:none;appearance:none}
-#E .md-suppr{width:44px;height:44px;margin-left:auto;border-radius:50%;font-size:22px!important;color:var(--gris)!important}
-#E .md-ajout{display:block;width:100%;height:50px;margin-top:6px;font-size:16px!important;font-weight:500!important;color:var(--v-acc)!important;text-align:left}
-#E .md-rb{flex:none;padding:12px 20px calc(env(safe-area-inset-bottom,0px) + 14px);border-top:1px solid var(--v-trait)}
-#E .md :is(.md-filtres button,.md-envoi,.md-fl,.md-jj button,.md-menu button):active{transform:scale(.96)}
+#E .md :is(.md-filtres button,.md-envoi,.md-fl):active{transform:scale(.96)}
 #E .md :is(.md-filtres button,.md-envoi,.md-fl,.md-menu button){transition:color .15s,background .15s,transform .12s}
-@media (max-height:700px){html.plein #E .feuille.md-f{height:calc(100% - 20px);max-height:calc(100% - env(safe-area-inset-top,0px) - 12px)}html.plein #E .md h3{font-size:26px}html.plein #E .md-presta{min-height:46px}html.plein #E .md-envoi{height:52px}}
-@media (max-height:640px){#E .md-story{min-height:40px;margin-top:2px;font-size:15px!important}#E .md-choisi{min-height:0;margin-bottom:6px;font-size:13px}#E .md-bas{padding-top:8px}#E .md-puces{margin-top:6px}#E .md-puces button{min-height:38px}#E .md-filtres button{height:38px}}
-@media (max-width:360px){#E .md-filtres{gap:14px}#E .md-filtres button{font-size:14.5px}}
-@media (prefers-reduced-motion:reduce){#E .md button,#E .md-regles,#E .md-menu{transition:none!important}}`;
+@media (max-height:700px){html.plein #E .feuille.md-f{height:calc(100% - 20px);max-height:calc(100% - env(safe-area-inset-top,0px) - 12px)}html.plein #E .md-presta{font-size:17.5px!important;margin-top:4px}html.plein #E :is(.md-envoi,.md-story){height:44px}}
+@media (max-height:640px){html.plein #E :is(.md-envoi,.md-story){height:42px}#E .md-choisi{min-height:0;margin-bottom:6px;font-size:13px}#E .md-bas{padding-top:8px}#E .md-filtres button{height:38px}}
+@media (max-width:360px){#E :is(.md-envoi,.md-story){font-size:13.5px!important;padding:0 4px!important;letter-spacing:-.1px}#E .md-boutons{gap:6px}#E .md-bas{padding-left:10px;padding-right:10px}#E .md-filtres{gap:14px}#E .md-filtres button{font-size:14.5px}}
+@media (prefers-reduced-motion:reduce){#E .md button,#E .md-menu,#E .md>*{transition:none!important}}`;
   document.head.appendChild(st);
 })();

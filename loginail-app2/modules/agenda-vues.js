@@ -2,11 +2,40 @@
    Flèche sur « Agenda » → Jour / Semaine / Mois. Maquette : maquettes/agenda-vues-2211/b.html.
    22/11 (Marie : « il n'y a que le prénom ») : chaque case de la semaine dit l'heure, le prénom et la pose.
    Pour que ça tienne, les heures chargées sont plus hautes que les heures vides (voir repartit) ; on ne descend que si la semaine est trop pleine.
-   La semaine et le mois n'ont pas de .pap : glisser la journée et déplacer un rendez-vous restent des gestes du mode Jour. */
+   La semaine et le mois n'ont pas de .pap : ils glissent avec leur propre geste (en bas de ce fichier), pareil que la journée. */
 (function () {
   const CLE = "loginail-agenda-vue", MODES = [["jour", "Jour"], ["semaine", "Semaine"], ["mois", "Mois"]];
   let mode = localStorage.getItem(CLE); if (!MODES.some(m => m[0] === mode)) mode = "jour";
   let moisVu = null, jourVu = "", entre = "", occupe = false, avale = 0;
+  /* 27/11 (Marie choisit A) : en Semaine, le mois en grand entre les flèches, les dates dessous */
+  { const s2 = document.createElement("style");
+    s2.textContent = `#E .nav-sem.av-ng span{text-align:center;line-height:1.1}
+#E .nav-sem.av-ng b{display:block;font:500 19px/1.15 Jost,sans-serif;color:var(--v-acc,#B5475E);letter-spacing:.16em;text-transform:uppercase}   /* 28/11 (D148, complément) : le mois s'écrit comme le choix des mois */
+#E .nav-sem.av-ng small{display:block;margin-top:4px;font-size:13px;font-weight:500;color:var(--v-fonce,#1E1C1B)}
+#E .vue[data-p="ag"] .nav-sem>span{cursor:pointer;-webkit-user-select:none;user-select:none;transition:opacity .12s}
+#E .vue[data-p="ag"] .nav-sem>span:active{opacity:.55}
+#E .vue[data-p="ag"] .nav-sem.av-ng>span>b::after,#E .vue[data-p="ag"] .nav-sem:not(.av-ng)>span::after{content:"";display:inline-block;width:11px;height:11px;margin-left:5px;vertical-align:middle;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#E .vue[data-p="ag"] .nav-sem.av-ng>span>b::after{width:11px;height:11px;margin-left:4px;vertical-align:.1em}
+#E .av-voile{position:absolute;inset:0;z-index:78;background:rgba(246,238,236,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:av-voile .2s ease-out both}
+#E .av-verre{position:absolute;z-index:79;box-sizing:border-box;padding:14px 12px 12px;border-radius:28px;background:#FFFDFC;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.95);box-shadow:0 30px 60px -28px rgba(80,30,40,.45);transform-origin:50% 0;animation:av-verre .22s cubic-bezier(.2,.9,.25,1) both}
+#E .av-verre-an{display:flex;align-items:center;justify-content:space-between;margin:0 2px 6px}
+#E .av-verre-an b{font:500 15px Jost,sans-serif;letter-spacing:.08em}
+#E .av-verre-an button{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(30,28,27,.05);color:var(--v-fonce,#1E1C1B);font-size:18px;cursor:pointer}
+#E .av-verre-an button:disabled{opacity:.25;cursor:default}
+#E .av-verre-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#E .av-verre-g button{position:relative;min-width:0;height:60px;padding:0 2px;border:0;border-radius:20px;background:none;color:var(--v-fonce,#1E1C1B);font:500 12.5px/1 Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:background .15s,transform .1s}
+#E .av-verre-g button:active{transform:scale(.95)}
+#E .av-verre-g button small{display:block;height:12px;margin-top:7px;font:400 10.5px/12px Jost,sans-serif;letter-spacing:.02em;text-transform:none;color:#7A716B}
+#E .av-verre-g button.passe{color:#B9B0AA}
+#E .av-verre-g button.on{background:var(--v-h2,#F6E1E5);color:var(--v-acc,#B5475E)}
+#E .av-verre-g button.on small{color:var(--v-acc,#B5475E)}
+#E .av-verre-g button.auj:not(.on):after{content:"";position:absolute;left:50%;top:9px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--v-acc,#B5475E)}
+@media (max-width:350px){#E .av-verre-g button{font-size:11px;letter-spacing:.1em}}
+@media (max-height:700px){#E .av-verre-g button{height:50px}#E .av-verre-g button small{margin-top:5px}#E .av-verre{padding-top:10px}}
+@keyframes av-voile{from{opacity:0}}
+@keyframes av-verre{from{opacity:0;transform:translateY(-8px) scale(.96)}}
+@media (prefers-reduced-motion:reduce){#E .av-voile,#E .av-verre{animation:none}}`;
+    document.head.appendChild(s2); }
 
   const st = document.createElement("style");
   st.textContent = `#E .av-titre{display:inline-grid;grid-template-columns:auto auto;align-items:center;justify-items:start;column-gap:5px;text-align:left;min-height:44px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
@@ -32,12 +61,17 @@
 #E .av-g.defile>.av-tj,#E .av-g.defile>em{position:sticky;top:0;z-index:3;background:#fff}
 #E .av-tj b{display:block;font-weight:500;font-size:14px}
 #E .av-tj.auj b{color:var(--v-acc,#B5475E)}
+/* 28/11 (D150, Marie : « je vois mal qu'on est à aujourd'hui ») : en Semaine, la case du jour en rose plein + « auj. », sa colonne teintée */
+#E .av-g .av-tj.auj,#E .av-g.defile>.av-tj.auj{margin:2px;height:40px;padding:2px 0;border-radius:11px;background:var(--v-acc,#B5475E);color:#fff;font-weight:600;box-shadow:0 3px 10px rgba(181,71,94,.28)}
+#E .av-g .av-tj.auj b,#E .av-g .av-tj.auj .fer-n{color:#fff}
+#E .av-col.auj{background:rgba(181,71,94,.075)}
 #E .av-col,#E .av-hh{position:relative;min-width:0}
 #E .av-col{border-left:1px solid rgba(30,28,27,.07);cursor:pointer}
 #E .av-col.ferme{background:#F4F1EE}
 #E .av-hh i{position:absolute;right:3px;font:400 10px Jost,sans-serif;color:#7A716B;transform:translateY(-50%)}
 #E .av-col u{position:absolute;left:0;right:0;height:1px;background:rgba(30,28,27,.05);pointer-events:none}
 #E .av-col s{position:absolute;left:0;right:0;height:2px;background:var(--v-acc,#B5475E);pointer-events:none;z-index:2}
+#E .av-col s:before{content:"";position:absolute;left:-1px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--v-acc,#B5475E)}
 #E .av-b{position:absolute;box-sizing:border-box;min-height:12px;margin:0;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:1px 1px 0 2px;border:0;border-radius:6px;background:var(--v-h1,#EFCFD3);color:inherit;font:400 9px/10px Jost,sans-serif;text-align:left;cursor:pointer}
 #E .av-b>span{display:block;flex:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:-.01em}
 #E .av-b>.av-h{text-overflow:clip}
@@ -51,8 +85,9 @@
 #E .av-m{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);padding:8px}
 #E .av-m>small{display:grid;place-items:center;font-size:11px;color:#7A716B}
 #E .av-m button{min-width:0;padding:0;border:0;border-radius:12px;background:none;color:inherit;font:inherit;font-size:15px;line-height:1.1;cursor:pointer}
-#E .av-m button.auj{color:var(--v-acc,#B5475E);font-weight:500}
+#E .av-m button.auj{background:var(--v-acc,#B5475E);color:#fff;font-weight:600;box-shadow:0 3px 10px rgba(181,71,94,.28)}   /* D150 : le jour en rose plein */
 #E .av-m button i{display:block;height:13px;font-style:normal;font-size:10.5px;white-space:nowrap;color:var(--v-acc,#B5475E)}
+#E .av-m button.auj.auj i{color:#fff}
 #E .av-jours{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
 #E .av-jours button{min-height:60px;border:0;border-radius:16px;background:#fff;color:inherit;font:inherit;font-size:12.5px;cursor:pointer}
 #E .av-jours b{display:block;font-size:19px;font-weight:500}
@@ -107,7 +142,7 @@
     const pc = m => ((Math.max(A, Math.min(B, m)) - A) / (B - A) * 100).toFixed(3) + "%", H = [], now = new Date(), mn0 = min(now);
     for (let m = A + 60; m < B; m += 60) H.push(m);
     const traits = H.map(m => `<u data-m="${m}" style="top:${pc(m)}"></u>`).join("");
-    return `<div class="av-z av-g${entre}" data-av-z data-debut="${A}" data-fin="${B}"><em></em>${J.map((j, i) => `<button class="av-tj${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}" aria-label="${JOURS[i]} ${j.getDate()} : ouvrir la journée">${COURT[i].toLowerCase()}.<b>${j.getDate()}</b></button>`).join("")}<div class="av-hh">${H.map(m => `<i data-m="${m}" style="top:${pc(m)}">${m / 60}</i>`).join("")}</div>${J.map((j, i) => `<div class="av-col${HOR[i] === null ? " ferme" : ""}" data-av-j="${iso(j)}">${traits}${memeJour(j, now) && mn0 > A && mn0 < B ? `<s data-m="${mn0}" style="top:${pc(mn0)}"></s>` : ""}${R7[i].map(x => {
+    return `<div class="av-z av-g${entre}" data-av-z data-debut="${A}" data-fin="${B}"><em></em>${J.map((j, i) => `<button class="av-tj${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}" aria-label="${memeJour(j, now) ? "Aujourd’hui, " : ""}${JOURS[i]} ${j.getDate()} : ouvrir la journée">${memeJour(j, now) ? "auj" : COURT[i].toLowerCase()}.<b>${j.getDate()}</b></button>`).join("")}<div class="av-hh">${H.map(m => `<i data-m="${m}" style="top:${pc(m)}">${m / 60}</i>`).join("")}</div>${J.map((j, i) => `<div class="av-col${HOR[i] === null ? " ferme" : ""}${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}">${traits}${memeJour(j, now) && mn0 > A && mn0 < B ? `<s data-m="${mn0}" style="top:${pc(mn0)}"></s>` : ""}${R7[i].map(x => {
       const nom = String(qui(x.r)), quoi = x.r.cliente_id ? titreRdv(x.r) : "", deb = new Date(x.r.debut), cl = (x.r.cliente_id ? "" : " bloc") + (x.r.statut === "fini" ? " fini" : x.r.statut === "absente" ? " abs" : "") + (x.n > 1 ? " etroit" : "");
       return `<button class="av-b${cl}" data-rdv="${esc(x.r.id)}" data-de="${Math.max(A, x.a)}" data-a-min="${Math.min(B, x.b)}"${x.entier ? " data-entier" : ""} aria-label="${esc(`${nom}, ${hm(deb)} – ${hm(new Date(x.r.fin))}${quoi ? ", " + quoi : ""}`)}" style="top:${pc(x.a)};height:calc(${((Math.min(B, x.b) - Math.max(A, x.a)) / (B - A) * 100).toFixed(3)}% - 1px);left:calc(${(x.col / x.n * 100).toFixed(2)}% + 1px);width:calc(${(100 / x.n).toFixed(2)}% - 2px)">${x.entier ? "" : `<span class="av-h">${hm(deb)}</span>`}<span class="av-n${x.r.cliente_id ? "" : " av-p"}">${esc(nom)}</span>${quoi ? `<span class="av-p">${esc(pose(quoi))}</span>` : ""}</button>`; }).join("")}</div>`).join("")}</div>`;
   }
@@ -120,7 +155,7 @@
     try {
       const { data, error } = await sb.from("rendez_vous").select("id,cliente_id,debut,statut").gte("debut", m.toISOString()).lt("debut", new Date(m.getFullYear(), m.getMonth() + 1, 1).toISOString());
       if (error) throw error;
-      LU[k].l = data || []; if (mode === "mois" && S.onglet === "ag") rendu();
+      LU[k].l = data || []; if (mode === "mois" && S.onglet === "ag") { if (G || finit) aRefaire = true; else rendu(); }
     } catch (e) { console.error(e); }
   }
   function leMois() {
@@ -149,13 +184,20 @@
     t.classList.add("av-tete");
     /* 22/11 (Marie) : en tout petit sous « Agenda », la vue où elle est */
     h1.innerHTML = '<button class="av-titre" data-av="menu" aria-haspopup="menu" aria-expanded="false"><span>Agenda</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' + `<small class="av-mode">${MODES.find(m => m[0] === mode)[1]}</small></button>`;
+    const ns = f.querySelector(".nav-sem>span"); if (ns) { ns.setAttribute("role", "button"); ns.setAttribute("aria-haspopup", "dialog"); ns.title = "Choisir un mois"; }   /* 28/11 : toucher = tous les mois */
     const pap = f.querySelector(".pap"); if (mode === "jour" || !pap) return f.innerHTML;
     f.querySelector(".semaine")?.classList.add("av-cache");
     f.querySelector(".nav-sem .v-ferme")?.remove();   /* en semaine et en mois, ça ne parle pas d'un seul jour */
     const k = [...f.querySelectorAll(".k")].find(x => /rendez-vous/.test(x.textContent)), nav = f.querySelector(".nav-sem");
     if (mode === "semaine") {
       const fin = plusJours(S.lundi, 7), n = S.rdv.filter(r => r.cliente_id && r.statut !== "annule" && new Date(r.debut) >= S.lundi && new Date(r.debut) < fin).length;
-      if (k) k.textContent = `Ma semaine · ${n} rendez-vous`;
+      /* 27/11 (Marie : « j'avais pas capté que c'est la semaine de décembre », « il faut écrire le mois en grand, pas ma semaine ») :
+         le mois de la semaine (celui du jeudi : 30 nov. → 6 déc. = décembre) écrit en grand entre les flèches, les dates dessous. */
+      const L = S.lundi, F = plusJours(L, 6), J = plusJours(L, 3), nomM = MOIS[J.getMonth()].replace(/^./, c => c.toUpperCase());
+      const dates = L.getMonth() === F.getMonth() ? `${L.getDate()} – ${F.getDate()} ${MOISC[F.getMonth()]}` : `${L.getDate()} ${MOISC[L.getMonth()]} – ${F.getDate()} ${MOISC[F.getMonth()]}`;
+      const sm = t.querySelector("small"); if (sm && !sm.classList.contains("av-mode")) sm.textContent = nomM + " " + J.getFullYear();
+      if (k) k.textContent = n ? `${n} rendez-vous cette semaine` : "Aucun rendez-vous cette semaine";
+      if (nav) { nav.classList.add("av-ng"); nav.querySelector("span").innerHTML = `<b>${nomM}</b><small>${dates}</small>`; }
       pap.outerHTML = grille();
     } else {
       pap.outerHTML = calendrier();
@@ -257,10 +299,84 @@
     catch (e) { console.error(e); S.jour = avant.jour; S.lundi = avant.lundi; passe(avant.mode); dit("Pas de réseau : réessaie dans un instant"); }
     occupe = false; rendu();
   }
+  /* 29/11 (Marie : « sur une fiche cliente, je clique sur le bloc jeudi 14 janvier, ça m'ouvre la semaine de son rdv ») :
+     appelé par la carte noire de la fiche (modules/fiche-plusieurs.js). La semaine est chargée AVANT de fermer la fiche (pas d'agenda vide),
+     puis l'agenda s'ouvre en Semaine et la case du rendez-vous s'allume une fois pour qu'on la trouve tout de suite. */
+  const calme = matchMedia("(prefers-reduced-motion:reduce)");
+  function allume(id) {
+    const b = id && [...E.querySelectorAll('.vue.on[data-p="ag"] .av-b[data-rdv]')].find(x => x.dataset.rdv === id); if (!b) return;
+    const g = b.closest(".av-g.defile");
+    if (g) { const rb = b.getBoundingClientRect(), rg = g.getBoundingClientRect(); g.scrollTop += rb.top - rg.top - (rg.height - rb.height) / 2; }
+    if (calme.matches || !b.animate) return;
+    const acc = getComputedStyle(b).getPropertyValue("--v-acc").trim() || "#B5475E";
+    b.style.zIndex = 4;
+    b.animate([{ transform: "scale(1)", boxShadow: `0 0 0 0 ${acc}` }, { transform: "scale(1.14)", boxShadow: `0 0 0 2.5px ${acc}`, offset: .3 },
+      { transform: "scale(1)", boxShadow: `0 0 0 2px ${acc}`, offset: .6 }, { transform: "scale(1)", boxShadow: `0 0 0 2px transparent` }],
+      { duration: 1300, delay: 220, easing: "cubic-bezier(.3,.7,.3,1)" }).finished.then(() => { b.style.zIndex = ""; }, () => {});
+  }
+  window.__agSemaineDu = async (debut, id) => {
+    if (occupe) return false;
+    occupe = true;
+    const j = new Date(debut); j.setHours(0, 0, 0, 0);
+    const avant = { jour: S.jour, lundi: S.lundi }, lundi = lundiDe(j);
+    S.jour = j; S.lundi = lundi;
+    try { if (+lundi !== +avant.lundi) await chargeSemaine(); }
+    catch (e) { console.error(e); S.jour = avant.jour; S.lundi = avant.lundi; occupe = false; dit("Pas de réseau : réessaie dans un instant"); return false; }
+    occupe = false;
+    passe("semaine"); moisVu = null; entre = " av-arrive"; menu(false); panneau(false);
+    S.onglet = "ag"; S.papY = null; ferme(); rendu();
+    const v = E.querySelector(".vue.on"); if (v) v.scrollTop = 0;
+    allume(id);
+    return true;
+  };
   function tourne(d) {
     entre = " av-g" + d;
     if (mode === "mois") { const m = leMois(); moisVu = new Date(m.getFullYear(), m.getMonth() + d, 1); return rendu(); }
     va(plusJours(S.jour, 7 * d));
+  }
+
+  /* 28/11 (Marie : « je suis le 23/29 novembre et je dois aller jusqu'en février, ça fait loin ») :
+     toucher le mois écrit au milieu (« ‹ Novembre › », ou les dates en Jour et en Mois) ouvre tous les mois ; un mois touché = on y est.
+     2 touches au lieu de 10. Maquette : maquettes/agenda-sauter-mois-2811. */
+  const NOM_M = d => MOIS[d.getMonth()].replace(/^./, c => c.toUpperCase());
+  function moisRegarde() {
+    if (mode === "mois") return leMois();
+    if (mode === "semaine") { const J = plusJours(S.lundi, 3); return new Date(J.getFullYear(), J.getMonth(), 1); }   /* le mois du jeudi, comme le titre */
+    return new Date(S.jour.getFullYear(), S.jour.getMonth(), 1);
+  }
+  /* 28/11 (Marie choisit « le verre », écriture 2 · Majuscules ; maquette maquettes/agenda-sauter-mois-2811/ecriture) :
+     un panneau de verre sous le mois, l'année entière d'un coup d'œil, ‹ › pour changer d'année, le nombre de rendez-vous sous chaque mois. */
+  let anP = 0;
+  function rdvParMois(an) {
+    const par = new Map(), N = {};
+    (S.tous || []).concat(S.rdv || []).forEach(r => par.set(r.id, r));
+    par.forEach(r => { if (!r.cliente_id || r.statut === "annule") return; const d = new Date(r.debut); if (d.getFullYear() === an) N[d.getMonth()] = (N[d.getMonth()] || 0) + 1; });
+    return N;
+  }
+  function panneau(ouvrir) {
+    E.querySelectorAll(".av-verre,.av-voile").forEach(x => x.remove());
+    const nav = E.querySelector('.vue.on[data-p="ag"] .nav-sem'); if (!ouvrir || !nav) return;
+    if (ouvrir === true) anP = moisRegarde().getFullYear();
+    const auj = new Date(), vu = moisRegarde(), N = rdvParMois(anP), A = auj.getFullYear();
+    const r = nav.getBoundingClientRect(), e = E.getBoundingClientRect(), ech = e.width / E.offsetWidth || 1;
+    const g = MOIS.map((x, m) => {
+      const passe = anP < A || (anP === A && m < auj.getMonth()), on = anP === vu.getFullYear() && m === vu.getMonth(), ce = anP === A && m === auj.getMonth();
+      return `<button data-av-aller="${anP}-${m}" class="${passe ? "passe" : ""}${on ? " on" : ""}${ce ? " auj" : ""}"${on ? ' aria-current="true"' : ""}>${esc(x)}<small>${N[m] ? N[m] + " rdv" : ""}</small></button>`;
+    }).join("");
+    E.insertAdjacentHTML("beforeend", `<div class="av-voile" data-av-voile></div><div class="av-verre" role="dialog" aria-label="Choisir un mois" style="left:${(r.left - e.left) / ech}px;width:${r.width / ech}px;top:${(r.bottom - e.top) / ech + 4}px"><div class="av-verre-an"><button data-av-an="-1" aria-label="Année d’avant"${anP <= A - 1 ? " disabled" : ""}>‹</button><b>${anP}</b><button data-av-an="1" aria-label="Année d’après"${anP >= A + 2 ? " disabled" : ""}>›</button></div><div class="av-verre-g">${g}</div></div>`);
+  }
+  addEventListener("scroll", () => { if (E.querySelector(".av-verre")) panneau(false); }, true);
+  addEventListener("resize", () => panneau(false));
+  addEventListener("keydown", e => { if (e.key === "Escape" && E.querySelector(".av-verre")) panneau(false); });
+  function allerAuMois(an, mo) {
+    const auj = new Date(), ici = an === auj.getFullYear() && mo === auj.getMonth();
+    entre = " av-arrive";
+    if (mode === "mois") { moisVu = new Date(an, mo, 1); return rendu(); }
+    /* ce mois-ci : on revient à aujourd'hui. Sinon le 1er du mois ; en Semaine, si le 1er tombe un vendredi, samedi ou dimanche,
+       sa semaine porterait le nom du mois d'avant : on prend le lundi d'après (le titre dit bien le mois choisi). */
+    let j = ici ? auj : new Date(an, mo, 1);
+    if (!ici && mode === "semaine" && [5, 6, 0].includes(j.getDay())) j = plusJours(lundiDe(j), 7);
+    S.papY = null; va(j);
   }
 
   /* 22/11 (Marie : « j'appuie à 15 h, ça me remet sur Jour ») : l'heure touchée dans une colonne de la semaine.
@@ -297,6 +413,7 @@
     const t = e.target; if (!t.closest) return;
     const ouvert = E.querySelector(".av-menu");
     if (ouvert && !t.closest(".av-menu")) { e.preventDefault(); e.stopPropagation(); return menu(false); }
+    if (E.querySelector(".av-verre") && !t.closest(".av-verre,[data-av-voile]")) panneau(false);   /* un autre onglet, un autre bouton : le verre se range */
     if (S.onglet !== "ag") return;
     if (Date.now() - avale < 400 && t.closest("[data-av-z],.nav-sem")) { e.preventDefault(); e.stopPropagation(); return; }
     const stop = () => { e.preventDefault(); e.stopPropagation(); };
@@ -310,6 +427,12 @@
       stop(); S.jour = new Date(t.closest("[data-av-choisi]").dataset.avChoisi); return feuilleNouveau(null);
     }
     const m = t.closest("[data-av-mois]"); if (m) { stop(); return tourne(+m.dataset.avMois); }
+    const al = t.closest("[data-av-aller]");
+    if (al) { stop(); panneau(false); const [an, mo] = al.dataset.avAller.split("-").map(Number); return allerAuMois(an, mo); }
+    const y = t.closest("[data-av-an]"); if (y) { stop(); if (!y.disabled) { anP += +y.dataset.avAn; panneau("annee"); } return; }
+    if (t.closest("[data-av-voile]")) { stop(); return panneau(false); }
+    if (t.closest(".av-verre")) { stop(); return; }
+    if (t.closest('.vue.on[data-p="ag"] .nav-sem>span')) { stop(); return panneau(!E.querySelector(".av-verre")); }
     /* une heure vide de la semaine : on ajoute, sans quitter la semaine (la date en haut ouvre toujours la journée) */
     const touche = colonneTouchee(e);
     if (touche) {
@@ -330,31 +453,131 @@
   }, true);
   addEventListener("keydown", e => { if (e.key === "Escape" && E.querySelector(".av-menu")) menu(false); });
 
-  /* glisser dans la grille ou sur « Du … au … » : la semaine (ou le mois) d'après, d'avant */
-  let G = null;
-  document.addEventListener("touchstart", e => {
-    G = null;
-    if (mode === "jour" || S.onglet !== "ag" || occupe || E.classList.contains("fe") || S.moisOuvert || e.touches.length !== 1 || !e.target.closest) return;
-    if (!e.target.closest('.vue.on[data-p="ag"] [data-av-z],.vue.on[data-p="ag"] .nav-sem')) return;
-    if (e.target.closest(".nav-sem")) e.stopPropagation();   /* sinon le glissé de la bande des jours (cachée ici) le prend */
-    G = { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, t: Date.now(), z: E.querySelector(".vue.on [data-av-z]"), on: false };
-  }, { capture: true, passive: true });
-  document.addEventListener("touchmove", e => {
-    if (!G) return;
-    const dx = e.touches[0].clientX - G.x, dy = e.touches[0].clientY - G.y;
-    if (!G.on) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; if (Math.abs(dy) >= Math.abs(dx)) { G = null; return; } G.on = true; }
-    if (e.cancelable) e.preventDefault();
-    e.stopPropagation(); G.dx = dx;
-    if (G.z) { G.z.style.animation = "none"; G.z.style.transition = "none"; G.z.style.transform = `translateX(${dx}px)`; G.z.style.opacity = Math.max(.35, 1 - Math.abs(dx) / 420); }
-  }, { capture: true, passive: false });
-  const lache = e => {
-    if (!G) return;
-    const g = G; G = null; if (!g.on) return;
-    avale = Date.now();
-    const oui = e.type !== "touchcancel" && (Math.abs(g.dx) > 55 || (Math.abs(g.dx) > 18 && Date.now() - g.t < 250));
-    if (g.z) { g.z.style.transition = "transform .2s ease-out,opacity .2s"; g.z.style.transform = oui ? `translateX(${g.dx < 0 ? -60 : 60}px)` : ""; g.z.style.opacity = oui ? ".25" : ""; }
-    if (oui) tourne(g.dx < 0 ? 1 : -1);
+  /* glisser dans la grille ou sur le mois écrit en haut : la semaine (ou le mois) d'après, d'avant.
+     29/11 (Marie : « quand on swipe par semaine l'agenda, que ça fasse comme jour au final, pareil pour mois ») :
+     comme la journée (jour-glisse.js), la grille suit le doigt, la voisine est collée à côté, et un coup de pouce rapide suffit.
+     La semaine voisine est dessinée avec ce que le téléphone connaît déjà, puis relue dans le coffre. */
+  const ECART = 12, calmeG = matchMedia("(prefers-reduced-motion:reduce)");
+  let G = null, finit = null, partiel = false, sur = null, demande = 0, aRefaire = false;
+  const deplace = (el, x, trans) => { el.style.animation = "none"; el.style.transition = trans || "none"; el.style.transform = `translateX(${x}px)`; };
+  const voisin = (z, d) => {
+    let h, lundi = null, rdv = null; const e0 = entre; entre = "";
+    if (mode === "mois") { const m = leMois(), m0 = moisVu; moisVu = new Date(m.getFullYear(), m.getMonth() + d, 1); try { h = calendrier(); } finally { moisVu = m0; } }
+    else {
+      lundi = plusJours(S.lundi, 7 * d); const f = plusJours(lundi, 7), avant = { lundi: S.lundi, rdv: S.rdv };
+      rdv = (S.tous || []).filter(r => new Date(r.debut) >= lundi && new Date(r.debut) < f).map(r => Object.assign({}, r, { clientes: r.clientes || (S.clientes || []).find(c => c.id === r.cliente_id) }));
+      try { S.lundi = lundi; S.rdv = rdv; h = grille(); } finally { Object.assign(S, avant); }
+    }
+    entre = e0;
+    const t = document.createElement("div"); t.innerHTML = h; const el = t.firstElementChild;
+    el.removeAttribute("data-av-z"); el.classList.add("av-voisin"); el.setAttribute("aria-hidden", "true");
+    Object.assign(el.style, { position: "absolute", margin: "0", left: z.offsetLeft + "px", top: z.offsetTop + "px", width: z.offsetWidth + "px", height: z.offsetHeight + "px" });
+    z.after(el);
+    if (el.hasAttribute("data-debut")) { repartit(el, z.offsetHeight); const g0 = z.classList.contains("defile") && el.classList.contains("defile"); el.scrollTop = g0 ? z.scrollTop : 0; }
+    return { el, lundi, rdv };
   };
-  document.addEventListener("touchend", lache, true);
-  document.addEventListener("touchcancel", lache, true);
+  const range = g => { E.querySelectorAll(".av-voisin").forEach(x => x.remove()); if (g && g.vue) g.vue.style.overflowX = g.ox || ""; };
+
+  const debutG = (x, y, cible, quand) => {
+    G = null;
+    if (!cible.closest) return;
+    let ici = !!cible.closest('.vue.on[data-p="ag"] [data-av-z],.vue.on[data-p="ag"] .nav-sem');
+    /* pendant la fin du glissé, le doigt tombe sur la voisine (qu'on ne peut pas toucher) : c'est bien la grille qu'elle reprend */
+    if (!ici && finit && cible.closest('.vue.on[data-p="ag"]')) { const v = E.querySelector('.vue.on[data-p="ag"] .av-voisin'), r = v && v.getBoundingClientRect(); ici = !!r && y >= r.top && y <= r.bottom; }
+    if (finit) finit();   /* elle reprend pendant que la semaine finit de glisser : on y est tout de suite, et on repart de là */
+    if (!ici || mode === "jour" || S.onglet !== "ag" || occupe || E.classList.contains("fe") || S.moisOuvert) return;
+    const z = E.querySelector('.vue.on[data-p="ag"] [data-av-z]'); if (!z) return;
+    G = { x0: x, x1: x, y0: y, t0: quand, z, vue: z.closest(".vue"), on: false, dx: 0, ech: 1, v: {}, pts: [[x, quand]] };
+    return true;
+  };
+  const suitG = (x, y, e) => {
+    if (!G) return;
+    if (!G.on) {
+      const cote = Math.abs(x - G.x0), haut = Math.abs(y - G.y0);
+      if (cote < 8 && haut < 8) return;
+      if (haut >= cote || E.querySelector(".sg-tient") || !G.z.isConnected) { G = null; return; }   /* elle fait défiler les heures, ou déplace un rendez-vous */
+      G.on = true;
+      G.ech = innerWidth >= 700 ? +getComputedStyle(document.documentElement).getPropertyValue("--z") || 1 : 1;   /* le téléphone dessiné sur ordinateur est réduit */
+      G.pas = G.z.offsetWidth + ECART; G.ox = G.vue.style.overflowX; G.vue.style.overflowX = "hidden";
+    }
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    G.pts.push([x, e.timeStamp]); if (G.pts.length > 6) G.pts.shift();
+    G.x1 = x;
+    const dx = (x - G.x0) / G.ech, d = dx < 0 ? 1 : -1;
+    G.dx = dx;
+    if (!G.v[d]) G.v[d] = voisin(G.z, d);
+    deplace(G.z, dx);
+    [1, -1].forEach(s => { const n = G.v[s]; if (!n) return; n.el.style.visibility = s === d ? "" : "hidden"; deplace(n.el, dx + s * G.pas); });
+  };
+  const lacheG = (annule, quand) => {
+    if (!G) return;
+    const g = G; G = null;
+    if (!g.on) { if (aRefaire) setTimeout(() => { if (aRefaire && !G && !finit) { aRefaire = false; rendu(); } }, 350); return; }   /* d'abord son toucher, ensuite le dessin */
+    avale = Date.now();
+    /* les mêmes règles que la journée : la distance du pouce, ou un petit coup rapide (durées = l'heure du doigt) */
+    const t = quand == null ? g.pts[g.pts.length - 1][1] : quand, pts = g.pts.filter(p => t - p[1] < 110), a = pts[0], b = pts[pts.length - 1];
+    const vit = a && b && b[1] > a[1] ? (b[0] - a[0]) / g.ech / (b[1] - a[1]) : 0, d = g.dx < 0 ? 1 : -1, loin = Math.abs(g.dx);
+    const va = !annule && (loin > Math.min(72, g.pas * .22) ? vit * d < .3 : loin > 18 && (-vit * d > .4 || (vit * d <= 0 && t - g.t0 < 250)));
+    if (va && !g.v[d]) { g.v[d] = voisin(g.z, d); deplace(g.v[d].el, g.dx + d * g.pas); g.v[d].el.offsetWidth; }
+    if (va) g.v[d].el.style.visibility = "";
+    const but = va ? -d * g.pas : 0, ms = calmeG.matches ? 1 : Math.max(150, Math.min(320, Math.abs(but - g.dx) / Math.max(Math.abs(vit), .9) * 2.4));
+    const trans = `transform ${ms}ms cubic-bezier(.22,.8,.28,1)`;
+    deplace(g.z, but, trans);
+    [1, -1].forEach(s => { if (g.v[s]) deplace(g.v[s].el, but + s * g.pas, trans); });
+    let minuteur;
+    finit = () => {
+      clearTimeout(minuteur); finit = null; range(g);
+      if (!va) { g.z.style.transition = ""; g.z.style.transform = ""; g.z.style.animation = ""; if (aRefaire) { aRefaire = false; rendu(); } return; }
+      if (mode === "mois") { const m = leMois(); moisVu = new Date(m.getFullYear(), m.getMonth() + d, 1); }
+      else {
+        if (!partiel) sur = { jour: S.jour, lundi: S.lundi, rdv: S.rdv };   /* dernière semaine vraiment lue : on y revient s'il n'y a pas de réseau */
+        S.jour = plusJours(S.jour, 7 * d); S.lundi = g.v[d].lundi; S.rdv = g.v[d].rdv; partiel = true;
+      }
+      entre = ""; aRefaire = false; rendu();
+      E.querySelectorAll('.vue.on[data-p="ag"] .nav-sem').forEach(x => x.classList.add(d > 0 ? "sa-d" : "sa-g"));   /* le nom du mois arrive du bon côté */
+      if (mode !== "mois") recharge();
+    };
+    minuteur = setTimeout(() => finit && finit(), ms);
+  };
+  const recharge = async () => {
+    const moi = ++demande, lundi = +S.lundi;
+    try { await chargeSemaine(); }
+    catch (e) {
+      console.error(e);
+      if (moi !== demande || +S.lundi !== lundi || !sur) return;
+      if (finit) finit(); G = null; range();
+      Object.assign(S, sur); partiel = false; sur = null; rendu(); dit("Pas de réseau : réessaie dans un instant"); return;
+    }
+    if (moi !== demande || +S.lundi !== lundi) return;
+    partiel = false; sur = null;
+    if (G || finit) aRefaire = true; else rendu();   /* pas de nouveau dessin sous son doigt */
+  };
+
+  document.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) { if (G) lacheG(true); return; }
+    const cible = e.target;
+    if (!debutG(e.touches[0].clientX, e.touches[0].clientY, cible, e.timeStamp)) return;
+    if (cible.closest && cible.closest(".nav-sem")) e.stopPropagation();   /* sinon le glissé de la bande des jours (cachée ici) le prend */
+    /* la semaine touchée vient d'être redessinée (elle a repris en route) : ses touchers n'arrivent plus à la page, on les écoute sur elle */
+    if (!cible.isConnected) {
+      cible.addEventListener("touchmove", ev => suitG(ev.touches[0].clientX, ev.touches[0].clientY, ev), { passive: false });
+      cible.addEventListener("touchend", ev => lacheG(false, ev.timeStamp), { once: true });
+      cible.addEventListener("touchcancel", () => lacheG(true), { once: true });
+    }
+  }, { capture: true, passive: true });
+  document.addEventListener("touchmove", e => suitG(e.touches[0].clientX, e.touches[0].clientY, e), { capture: true, passive: false });
+  document.addEventListener("touchend", e => lacheG(false, e.timeStamp), true);
+  document.addEventListener("touchcancel", () => lacheG(true), true);
+  /* sur ordinateur, à la souris (comme la journée) */
+  document.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && !e.button) debutG(e.clientX, e.clientY, e.target, e.timeStamp); }, true);
+  document.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && e.buttons && G) suitG(e.clientX, e.clientY, e); }, { capture: true, passive: false });
+  document.addEventListener("pointerup", e => { if (e.pointerType === "mouse") lacheG(false, e.timeStamp); }, true);
+  /* semaine pas encore relue : une fiche incomplète (sans acompte) ferait encaisser trop */
+  addEventListener("click", e => {
+    if (partiel && mode === "semaine" && S.onglet === "ag" && e.target.closest && e.target.closest('.vue.on[data-p="ag"] [data-rdv]')) { e.stopPropagation(); e.preventDefault(); dit("Un instant, la semaine arrive…"); }
+  }, true);
+  { const s3 = document.createElement("style");
+    s3.textContent = `#E .av-voisin{pointer-events:none;animation:none!important;z-index:1}`;
+    document.head.appendChild(s3); }
 })();

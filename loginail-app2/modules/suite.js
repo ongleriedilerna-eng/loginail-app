@@ -91,10 +91,10 @@
   let CG = { raison: "Vacances" };
   const iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
   const feuilleConges = () => { const j = S.jour, d = CG.du || iso(j), f = CG.au || d, n = Math.max(1, Math.round((new Date(f) - new Date(d)) / 864e5) + 1);
-    ouvre(`<h3>Fermer mon salon</h3><div class="sous">Ces jours-là sont bloqués dans ton agenda.</div>
-      <div class="su-puces">${["Vacances", "Jour off", "Formation"].map(x => `<button data-su="cg-r" data-r="${x}" class="${CG.raison === x ? "on" : ""}">${x}</button>`).join("")}</div>
+    ouvre(`<h3 class="cg-t">Fermer mon salon</h3><div class="sous">Ces jours-là sont bloqués dans ton agenda.</div>
+      <div class="su-puces cg-p">${["Vacances", "Jour off", "Formation"].map(x => `<button data-su="cg-r" data-r="${x}" class="${CG.raison === x ? "on" : ""}">${x}</button>`).join("")}</div>
       <div class="lab2">Du</div><input class="champ su-champ" id="cg-du" type="date" value="${d}"><div class="lab2">Au</div><input class="champ su-champ" id="cg-au" type="date" value="${f}">
-      <button class="btn" data-su="cg-ok" style="margin-top:16px">Fermer ${n > 1 ? "ces " + n + " jours" : "ce jour"}</button>
+      <button class="btn cg-b" data-su="cg-ok" style="margin-top:16px">Fermer ${n > 1 ? "ces " + n + " jours" : "ce jour"}</button>
       <div class="sous" style="margin-top:10px;font-size:12px">Pour rouvrir un jour : touche le bloc « Fermé » dans l’agenda, puis « Annuler le rendez-vous ».</div>`); };
   const ag0 = VUES.ag;
   VUES.ag = () => { const h = ag0().replace(/<strong>00:00 – 23:59<\/strong> /g, ""), rep = '<button data-a="mois"';
@@ -416,6 +416,9 @@
 .anv a,.anv button{flex:none;border:0;background:var(--acc,#1E1C1B);color:#fff;border-radius:99px;padding:8px 13px;font:inherit;font-size:12.5px;text-decoration:none}
 .ms2-grand{padding-top:env(safe-area-inset-top);box-sizing:border-box}
 .ms2-x{top:calc(env(safe-area-inset-top) + 10px)!important;right:12px!important;width:40px!important;height:40px!important;background:#fff!important;color:#1E1C1B!important;box-shadow:0 8px 20px -8px rgba(0,0,0,.45);font-size:24px!important;line-height:40px!important;z-index:5!important}
+/* 29/11 (Marie : « encore le même souci » dans Partager mes dispos) : dans Personnaliser, la croix cachait « J'ai fini » ; la toucher fermait SANS enregistrer
+   (le nouveau fond n'arrivait ni dans l'appli, ni sur le site, ni dans la story). La croix passe à gauche, sous LOGINAIL, à côté du téléphone (place vide). */
+.ms2-pont .ms2-x{right:auto!important;left:12px!important;top:calc(env(safe-area-inset-top) + 58px)!important}
 .ms2-att{position:absolute;inset:0;z-index:4;background:#F6F3EF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .35s}
 .ms2-att.parti{opacity:0;pointer-events:none}
 .ms2-att i{width:62px;height:62px;display:block;animation:ms2p 1.1s ease-in-out infinite}.ms2-att i svg{width:100%;height:100%;display:block}

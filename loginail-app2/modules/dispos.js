@@ -25,7 +25,10 @@
   const JC = ["Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam.", "Dim."];
 
   /* ---------- 1 · les places libres (horaires d'ouverture − rendez-vous) ---------- */
-  const donnees = () => (S.site && S.site.donnees) || brouillon() || {};
+  /* 29/11 (Marie : « Partager mes dispos ne change pas quand je change le fond ») : ce qu'elle vient de choisir (le brouillon du téléphone)
+     passe avant la copie déjà partie en ligne, comme site() plus bas. Avant, l'image gardée en mémoire restait l'ancienne
+     tant que l'envoi n'était pas fini (et pour toujours s'il ratait). */
+  const donnees = () => Object.assign({}, S.site && S.site.donnees, brouillon());
   const horaires = () => donnees().horaires || [];
   /* la prestation la plus courte (au moins 30 min : c'est le pas du site de réservation) */
   /* 21/11 soir : la durée HABITUELLE (médiane), plus la plus courte — sinon « 9h, 9h30, 10h… » pour une seule cliente */
@@ -42,6 +45,30 @@
   }
   const laPresta = () => { const P = prestas(), g = lit(CLE_P, ""); return P.find(p => p.nom === g) || P[0] || null; };
   const dureeTxt = m => m >= 60 ? Math.floor(m / 60) + "h" + (m % 60 ? String(m % 60).padStart(2, "0") : "") : m + " min";
+  /* 27/11 (Marie : « 10h-midi pris, pose américaine 1h30 : ça met 8h au lieu de 8h30 ») : les heures se collent aux rendez-vous.
+     Copie exacte de colle() dans mes-dispos.js : si l'une change, changer l'autre. */
+  function colle(ouv, fin, dur, murs, rdv) {
+    const B = murs.map(z => [z[0], z[1], 0]).concat(rdv.map(z => [z[0], z[1], 1])).filter(z => z[1] > ouv && z[0] < fin).sort((x, y) => x[0] - y[0]);
+    const pas = Math.ceil(dur / PAS) * PAS, out = [];
+    const range = (a, b, g, d) => {
+      const s0 = ouv + Math.ceil((a - ouv) / PAS) * PAS, sN = ouv + Math.floor((b - dur - ouv) / PAS) * PAS;
+      if (sN < s0) return;
+      const n = Math.floor((sN - s0) / pas) + 1;
+      for (let k = 0; k < n; k++) out.push(d && !g ? sN - (n - 1 - k) * pas : s0 + k * pas);
+    };
+    /* 29/11 (Marie : « 8h-14h d'affilée, Léana à 16h45, pose américaine : tu me proposes 14h, la logique c'est 15h ») :
+       après 4 h ou plus de clientes d'affilée (moins de 30 min entre deux = d'affilée), si une cliente arrive ensuite,
+       les heures se collent à CELLE D'APRÈS (15h → 16h45) : la pro souffle après sa grosse matinée. Sinon, rien ne change. */
+    const LONGUE = 240;
+    let cur = ouv, g = 0, deb = ouv;
+    B.forEach(z => {
+      if (z[0] > cur) range(cur, z[0], g && !(z[2] && cur - deb >= LONGUE), z[2]);
+      if (z[1] > cur) { if (!(g && z[2] && z[0] - cur < PAS)) deb = z[0]; cur = z[1]; g = z[2]; }
+      else if (z[1] === cur && z[2]) { if (!g) deb = z[0]; g = 1; }
+    });
+    if (fin > cur) range(cur, fin, g, 0);
+    return out;
+  }
   /* une période (une semaine ou un mois) : pour chaque jour, ouvert ou fermé, et ses places libres */
   async function periode(de, a, dur0) {
     /* on ne demande que l'heure de début, de fin, l'état et s'il y a une cliente (pour reconnaître les congés) : jamais le nom ni la prestation */
@@ -58,15 +85,12 @@
       const occ = pris.map(r => [(new Date(r.debut) - d) / 60000, (new Date(r.fin) - d) / 60000, !r.cliente_id]);   /* en minutes depuis minuit de ce jour (marche aussi pour les congés de plusieurs jours) */
       /* congés : un moment bloqué (sans cliente) couvre toute la journée → comme fermé */
       if (occ.some(z => z[2] && z[0] <= debut && z[1] >= finJ)) { jours.push({ d, i, ferme: true, conges: true, libres: [] }); continue; }
-      const libres = [];
-      if (!passe) for (let t = debut; t + dur <= finJ; t += PAS) {
-        if (pd != null && pf != null && t < pf && t + dur > pd) continue;
-        if (t < deja) continue;
-        if (occ.some(z => t < z[1] && t + dur > z[0])) continue;
-        /* deux places proposées ne se chevauchent jamais (sinon 9h, 9h30, 10h… pour une seule cliente) */
-        if (libres.length && t < libres[libres.length - 1] + Math.ceil(dur / PAS) * PAS) continue;
-        libres.push(t);
-      }
+      /* deux places proposées ne se chevauchent jamais (sinon 9h, 9h30, 10h… pour une seule cliente)
+         et (27/11) elles se collent aux rendez-vous pris : même calcul que colle() dans mes-dispos.js */
+      const murs = [];
+      if (pd != null && pf != null) murs.push([pd, pf]);
+      if (deja > debut) murs.push([debut, deja]);
+      const libres = passe ? [] : colle(debut, finJ, dur, murs, occ.map(z => [z[0], z[1]]));
       jours.push({ d, i, passe, libres });
     }
     return jours;
@@ -77,9 +101,11 @@
     return { lun, p, jours: (await periode(lun, plusJours(lun, 7), p && p.duree)).filter(j => !j.ferme && !j.passe) };
   }
   /* le mois suivant : tous les jours (le calendrier montre aussi les jours fermés, très effacés) */
-  async function mois() {
-    const n = new Date(), de = new Date(n.getFullYear(), n.getMonth() + 1, 1), a = new Date(n.getFullYear(), n.getMonth() + 2, 1);
-    return { mois: de.getMonth(), an: de.getFullYear(), jours: await periode(de, a) };
+  /* 27/11 (Marie : « partager mes dispos du mois, ou celles du mois prochain ») : un mois au choix (0 = ce mois-ci), pour la prestation choisie ;
+     les jours déjà passés sont pâles, comme les jours fermés */
+  async function mois(n, p) {
+    const t = new Date(), de = new Date(t.getFullYear(), t.getMonth() + (n || 0), 1), a = new Date(t.getFullYear(), t.getMonth() + (n || 0) + 1, 1);
+    return { mois: de.getMonth(), an: de.getFullYear(), p, jours: await periode(de, a, p && p.duree) };
   }
 
   /* ---------- 2 · le site de la pro : fond, écriture du nom, couleur, charms ---------- */
@@ -91,10 +117,23 @@
     if (!document.querySelector('script[src*="fonds-100.js"]')) { const sc = document.createElement("script"); sc.src = "https://loginail.fr/loginail-site/fonds-100.js"; sc.onerror = () => res(); document.head.appendChild(sc); }
     setTimeout(res, 6000); });
   let polOk = null;
-  const chargePolices = () => polOk || (polOk = new Promise(res => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "loginail-site/polices-sites.css";
+  const chargePolices = () => polOk || (polOk = Promise.all([new Promise(res => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "loginail-site/polices-sites.css";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     const st = document.createElement("style"); st.textContent = ["BagelFatOne-400-latin|Bagel Fat One", "PermanentMarker-400-latin|Permanent Marker"].map(x => { const [f, n] = x.split("|"); return `@font-face{font-family:'${n}';font-display:swap;src:url(loginail-site/polices/${f}.woff2) format('woff2')}`; }).join("");
-    document.head.appendChild(st); setTimeout(res, 3000); }));
+    document.head.appendChild(st); setTimeout(res, 3000); }), polSite()]));
+  /* 27/11 (Marie : « l'écriture de mon site ne change pas dans mes dispos ») : la story ne connaissait que les 16 écritures ci-dessus,
+     le site en a une centaine (Pin-up, Féminine… dans les 10 de Personnaliser, D127) : les autres retombaient sur « Manuscrite ».
+     On lit donc la liste et les polices du site EN LIGNE (loginail.fr les autorise, gratuit) : une écriture ajoutée au site marche ici aussi.
+     Sans réseau : la liste ci-dessus. */
+  let PL = null, plOk = null;
+  const polSite = () => plOk || (plOk = fetch("https://loginail.fr/loginail-site/options-site.js").then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => {
+      const o = {}; t.replace(/\["([a-z0-9]+)","[^"]*","([^"]+)",\s*([\d.]+),\s*"([^"]*)"\]/g, (m, c, f, k, src) => { o[c] = [f, +k, src]; });
+      if (!Object.keys(o).length) throw new Error("liste vide");
+      const sur = "https://loginail.fr/loginail-site/", st = document.createElement("style");
+      st.textContent = Object.values(o).filter(x => x[2].indexOf("loc:") === 0).map(x => `@font-face{font-family:${x[0]};font-display:swap;src:url(${sur}polices/${x[2].slice(4)}.woff2) format('woff2')}`).join("");
+      document.head.appendChild(st);
+      return new Promise(res => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = sur + "polices-sites.css"; l.onload = l.onerror = () => res(); document.head.appendChild(l); setTimeout(res, 3000); }).then(() => { PL = o; });
+    }).catch(e => { console.warn("écritures du site", e); plOk = null; }));
   /* les fonds récents ne sont pas tous dans la copie rangée avec l'appli : on lit alors ceux du site (loginail.fr les autorise, gratuit) */
   const SITE = "https://loginail.fr/loginail-site/";
   let FD = null, FDok = null;
@@ -105,9 +144,10 @@
   const leFond = nom => { if (!nom) return null;
     if (window.F100 && F100.idx[nom] != null) { const i = F100.idx[nom]; return { html: F100.tuile(i), base: base(), sombre: !!FONDS100.f[i][2] }; }
     const x = FDok && FDok.f.find(y => y[0] === nom); return x ? { html: x[1], base: SITE, sombre: !!x[2] } : null; };
-  const site = () => { const b = donnees(), fd = leFond(b.fond);
+  /* 27/11 : ce qu'elle vient de choisir dans Personnaliser (le brouillon) passe avant la copie lue au démarrage */
+  const site = () => { const b = Object.assign({}, S.site && S.site.donnees, brouillon()), fd = leFond(b.fond);
     const sombre = b.mode === "nuit" || !!(fd && fd.sombre);
-    const pol = POL[b.police] || POL.manuscrite, acc = COUL[b.nomc] || COUL[b.couleur] || getComputedStyle(document.documentElement).getPropertyValue("--v-acc").trim() || "#B5475E";
+    const pol = (PL && PL[b.police] && PL[b.police].slice(0, 2)) || POL[b.police] || POL.manuscrite, acc = COUL[b.nomc] || COUL[b.couleur] || getComputedStyle(document.documentElement).getPropertyValue("--v-acc").trim() || "#B5475E";
     const charms = [...new Set((b.stickers || []).map(c => c && c.n).filter(n => n && n !== "__etoile"))].slice(0, 2);
     return { nom: b.nom || S.profil.nom_salon || "Mon salon", fond: fd, sombre, pol, acc, charms }; };
 
@@ -171,6 +211,15 @@
       try { if (/gradient\(/.test(c)) degrade(cx, c, W, H); else if (/^url\(/.test(c)) await image(cx, c, t, pos, W, H, s.fond.base); } catch (e) { console.warn("fond", e); } } }
 
   /* ---------- 4 · la story « Carnet » ---------- */
+  /* 27/11 (Marie : « quand c'est complet, j'aime pas la manière dont c'est écrit ») : avant, « complet » en italique pâle, perdu dans la case.
+     28/11 : Marie choisit A (contre un tampon de travers) : une étiquette pleine, couleur du site, « COMPLET » en capitales espacées.
+     x = centre (al « c ») ou bord gauche (al « g ») ; z = échelle ; a = couleur du site ; fg = texte sur l'étiquette ; max = largeur de la case */
+  const complet = (cx, x, y, z, a, fg, al, max) => { cx.save(); cx.textAlign = "center"; cx.textBaseline = "middle"; const ls = "letterSpacing" in cx, mot = "COMPLET";
+    const larg = q => { cx.font = `500 ${10.5 * q}px Jost, sans-serif`; if (ls) cx.letterSpacing = `${1.4 * q}px`; return cx.measureText(mot).width + 20 * q; };
+    if (max) while (z > .5 && larg(z) > max) z *= .94;   /* une case étroite (le mois) : l'étiquette rétrécit pour tenir dedans */
+    const w = larg(z), h = 24 * z, x0 = al === "g" ? x : x - w / 2;
+    cx.fillStyle = a; rond(cx, x0, y - h / 2, w, h, h / 2); cx.fill(); cx.fillStyle = fg; cx.fillText(mot, x0 + w / 2 + (ls ? .7 * z : 0), y + 1);
+    if (ls) cx.letterSpacing = "0px"; cx.restore(); };
   const rond = (cx, x, y, w, h, r) => { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); };
   const pilule = (cx, txt, cxm, y, gras, t0 = 12, fondA = .58) => { const q = t0 / 12; cx.font = `400 ${t0 * K}px Jost, sans-serif`; let w = 0; txt.forEach((t, i) => { cx.font = `${i === txt.length - 1 && gras ? 500 : 400} ${t0 * K}px Jost, sans-serif`; w += cx.measureText(t).width; });
     const pw = w + 26 * K * q, ph = 27 * K * q, x = cxm - pw / 2; cx.fillStyle = `rgba(30,20,22,${fondA})`; rond(cx, x, y, pw, ph, ph / 2); cx.fill();
@@ -187,7 +236,7 @@
   const etoileSur = (cx, x, y, sz) => { cx.save(); cx.font = `${sz}px 'Cormorant Garamond', serif`; cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.shadowColor = "rgba(0,0,0,.3)"; cx.shadowBlur = 12; cx.fillText("✦", x, y); cx.restore(); };
   async function dessineMois(cx, c, s, per, col) {
     /* 21/11 nuit (Marie : « 2 heures ça suffit pas », « on agrandit le calendrier ») : carte plus large et plus haute, jusqu'à 5 heures par jour */
-    const { t, a, carte, pil } = col, CB_MAX = 1457; let TOP = 220; const X = 14 * K, CW = W - 2 * X, PX = 10 * K;
+    const { t, a, carte, pil, fgC } = col, CB_MAX = 1457; let TOP = 220; const X = 14 * K, CW = W - 2 * X, PX = 10 * K;
     const nomM = MOIS[per.mois], dec = (new Date(per.an, per.mois, 1).getDay() + 6) % 7, rangs = Math.ceil((dec + per.jours.length) / 7);
     const total = per.jours.reduce((n, j) => n + j.libres.length, 0);
     const astuce = !total ? "tout est déjà pris ce mois-ci ♡" : per.mois === 11 ? "les fêtes partent vite ♡" : "réserve vite ta place ♡";
@@ -200,7 +249,8 @@
     const haut = (k, n) => { const N = nom(k); return { N, CH: 18 * K * k + N.l.length * N.fs * 1.05 + (6 + 32 + 14 + 14) * K * k + rangs * (chDe(n) + 4) * K * k + (12 + 13 + 8 + 18 + 14) * K * k }; };
     let LIG = 4; while (LIG > 4 && TOP + haut(1, LIG).CH > CB_MAX) LIG--;
     let k = 1, L = haut(1, LIG); for (let n = 0; n < 12 && TOP + L.CH > CB_MAX && k > .6; n++) { k = Math.max(.6, k * (CB_MAX - TOP) / L.CH - .005); L = haut(k, LIG); }
-    TOP = Math.max(200, 250 + (1330 - (L.CH + 41 * K)) / 2);   /* 21/11 nuit (Marie : « un grand fond avec rien ») : carte + « réserve ici » centrées dans la zone visible d'Instagram */
+    /* 29/11 (Marie, version B) : comme la semaine, la carte va de 235 à 1585 px (elle grandit jusqu'à × 1,35) ; « réserve ici » tout en bas (1640) */
+    TOP = 235; for (let n = 0; n < 14; n++) { const kk = Math.min(1.35, Math.max(.6, k * (1585 - TOP) / L.CH)); if (Math.abs(kk - k) < .003) break; k = kk; L = haut(k, LIG); }
     const CH = L.CH, CB = TOP + CH;
     cx.save(); cx.shadowColor = "rgba(30,20,22,.28)"; cx.shadowBlur = 40; cx.shadowOffsetY = 18; cx.fillStyle = carte; rond(cx, X, TOP, CW, CH, 26 * K); cx.fill(); cx.restore();
     cx.textAlign = "center"; cx.textBaseline = "alphabetic"; let y = TOP + 18 * K * k; cx.font = police(L.N.fs); cx.fillStyle = a;
@@ -216,9 +266,9 @@
     ["L", "M", "M", "J", "V", "S", "D"].forEach((l, i) => cx.fillText(l, xc(i) + cw / 2, y + 6 * K * k)); cx.globalAlpha = 1; y += 14 * K * k;
     const MAXH = () => Math.max(largeurFixe(cx, "10H00").w, ...per.jours.flatMap(j => j.libres.slice(0, 4).map(m => largeurFixe(cx, hMois(m)).w)));
     per.jours.forEach((j, n) => { const p = dec + n, cl = p % 7, rg = Math.floor(p / 7), x = xc(cl), yy = y + rg * (ch + 4 * K * k), mx = x + cw / 2, nb = j.libres.length;
-      if (j.ferme) { cx.globalAlpha = .18; cx.fillStyle = t; cx.font = `400 ${15 * K * k}px Jost, sans-serif`; cx.fillText(String(j.d.getDate()), mx, yy + 11 * K * k); cx.globalAlpha = 1; return; }
-      if (!nb) { cx.globalAlpha = .35; cx.fillStyle = t; cx.font = `400 ${15 * K * k}px Jost, sans-serif`; cx.fillText(String(j.d.getDate()), mx, yy + 11 * K * k);
-        cx.font = `400 ${9 * K * k}px Jost, sans-serif`; cx.fillText("complet", mx, yy + 28 * K * k); cx.globalAlpha = 1; return; }
+      if (j.ferme || j.passe) { cx.globalAlpha = .18; cx.fillStyle = t; cx.font = `400 ${15 * K * k}px Jost, sans-serif`; cx.fillText(String(j.d.getDate()), mx, yy + 11 * K * k); cx.globalAlpha = 1; return; }
+      if (!nb) { cx.globalAlpha = .4; cx.fillStyle = t; cx.font = `400 ${15 * K * k}px Jost, sans-serif`; cx.fillText(String(j.d.getDate()), mx, yy + 11 * K * k); cx.globalAlpha = 1;
+        complet(cx, mx, yy + 32 * K * k, K * k, a, fgC, "c", cw - 8 * K * k); return; }
       cx.fillStyle = pil; rond(cx, x, yy, cw, ch, 12 * K * k); cx.fill();
       cx.fillStyle = t; cx.font = `500 ${15 * K * k}px Jost, sans-serif`; cx.fillText(String(j.d.getDate()), mx, yy + 11 * K * k);
       /* 21/11 soir (Marie : « afficher le nombre de places, c'est débile ») : les HEURES libres, comme les grands plannings : 10h, 14h30 +2 */
@@ -231,7 +281,7 @@
       hs.forEach((h, i) => ecritFixe(cx, h, x1, yy + (25.5 + i * 13) * K * k, "left")); cx.textAlign = "center"; });
     y += rangs * (ch + 4 * K * k) - 4 * K * k + 12 * K * k;
     /* la légende et la petite phrase */
-    cx.fillStyle = t; cx.globalAlpha = .7; cx.font = `400 ${11 * K * k}px Jost, sans-serif`; cx.fillText("en couleur = les heures encore libres   ·   pâle = complet", W / 2, y + 7 * K * k); cx.globalAlpha = 1; y += (13 + 8) * K * k;
+    cx.fillStyle = t; cx.globalAlpha = .7; cx.font = `400 ${11 * K * k}px Jost, sans-serif`; cx.fillText(per.p ? `en couleur = les heures libres pour ${dureeTxt(per.p.vraie)}` : "en couleur = les heures encore libres", W / 2, y + 7 * K * k); cx.globalAlpha = 1; y += (13 + 8) * K * k;
     /* 21/11 nuit (Marie) : plus de « les fêtes partent vite » : à la place, juste « loginail.fr » (et plus de signature en bas) */
     cx.globalAlpha = .55; cx.font = `400 ${11 * K * k}px Jost, sans-serif`; cx.fillText("loginail.fr", W / 2, y + 9 * K * k); cx.globalAlpha = 1;
     /* les 2 charms (en haut, de chaque côté) ; sans charm, des étoiles ✦ */
@@ -239,25 +289,29 @@
     if (!c1) { etoileSur(cx, X + 4 * K, TOP - 4 * K, 30 * K); etoileSur(cx, X + 22 * K, TOP - 22 * K, 14 * K); } if (!c2) { etoileSur(cx, W - X - 4 * K, TOP - 2 * K, 24 * K); etoileSur(cx, W - X - 22 * K, TOP - 20 * K, 12 * K); }
     /* « réserve ici : » en petit à gauche, sous la carte : elle pose son lien (le sticker d'Instagram) juste à côté */
     /* (Marie) la pilule en BLANC comme la carte, écriture de la carte */
-    { cx.font = `400 ${11 * K}px Jost, sans-serif`; const ici = RESA() === "insta" ? TXT_INSTA : "réserve ici :", tw = cx.measureText(ici).width, pw = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = Math.min(CB + 16 * K, 1500);
+    { cx.font = `400 ${11 * K}px Jost, sans-serif`; const ici = RESA() === "insta" ? TXT_INSTA : "réserve ici :", tw = cx.measureText(ici).width, pw = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = 1640;
       cx.save(); cx.shadowColor = "rgba(30,20,22,.22)"; cx.shadowBlur = 24; cx.shadowOffsetY = 8; cx.fillStyle = carte; rond(cx, px, py, pw, ph, ph / 2); cx.fill(); cx.restore();
       cx.fillStyle = t; cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillText(ici, px + 12 * K, py + ph / 2 + 1); }
     return c; }
 
   async function dessine(sem) {
     await Promise.all([chargeFonds(), chargePolices()]);
-    { const nom = donnees().fond; if (nom && !(window.F100 && F100.idx[nom] != null)) await fondsDuSite(); }
+    { const nom = Object.assign({}, S.site && S.site.donnees, brouillon()).fond; if (nom && !(window.F100 && F100.idx[nom] != null)) await fondsDuSite(); }
     const s = site(), c = document.createElement("canvas"); c.width = W; c.height = H; const cx = c.getContext("2d");
-    await Promise.all([`60px ${s.pol[0]}`, `500 40px 'Cormorant Garamond'`, `600 40px 'Cormorant Garamond'`, `400 40px Italiana`, `400 12px Jost`, `500 12px Jost`, POLICE_H().replace("{f}", 40)].map(f => document.fonts.load(f, s.nom + "Mes dispos 0123456789hH♡").catch(() => {})));
+    await Promise.all([`60px ${s.pol[0]}`, `500 40px 'Cormorant Garamond'`, `600 40px 'Cormorant Garamond'`, `400 40px Italiana`, `300 12px Jost`, `400 12px Jost`, `500 12px Jost`, POLICE_H().replace("{f}", 40)].map(f => document.fonts.load(f, s.nom + "Mes dispos 0123456789hH♡").catch(() => {})));
     await fond(cx, s);
     /* les couleurs de la carte : claire sur un fond clair, sombre sur un fond foncé */
     const t = s.sombre ? "#F3F0EC" : melange(s.acc, "#1E1C1B", .45), a = s.sombre ? melange(s.acc, "#FFFFFF", .7) : s.acc,
-      carte = s.sombre ? "rgba(18,18,20,.82)" : "rgba(255,250,248,.93)", pil = s.sombre ? "rgba(255,255,255,.13)" : melange(s.acc, "#FFFFFF", .85), trait = s.sombre ? "rgba(255,255,255,.14)" : "rgba(30,28,27,.10)";
-    if (sem.mois != null) return dessineMois(cx, c, s, sem, { t, a, carte, pil });
+      carte = s.sombre ? "rgba(18,18,20,.82)" : "rgba(255,250,248,.93)", pil = s.sombre ? "rgba(255,255,255,.13)" : melange(s.acc, "#FFFFFF", .85), trait = s.sombre ? "rgba(255,255,255,.14)" : "rgba(30,28,27,.10)", fgC = s.sombre ? "#1E1C1B" : "#FFFFFF";
+    if (sem.mois != null) return dessineMois(cx, c, s, sem, { t, a, carte, pil, fgC });
     /* la mise en page (en px de l'image 1080 × 1920) : rien d'important dans les 250 px du haut ni les 340 px du bas (barres d'Instagram)
        carte de 270 à 1250 au plus · « réserve ici ↓ » à 1272 · place vide pour l'autocollant « Lien » · signature qui finit à 1575 */
     let TOP = 220; const CB_MAX = 1457, Y_ICI = 1272, Y_SIG = 1575 - 27 * K;
-    const X = 26 * K, CW = W - 2 * X, PADX = 22 * K;
+    /* 29/11 (Marie : « le carré est trop petit, pas assez lisible », version B) : carte presque bord à bord, de 235 à 1585 px,
+       tout grandit pour la remplir ; « réserve ici » descendu tout en bas (1640) ; plus de « 45 min » sous chaque heure
+       (déjà écrit en haut : « créneaux de 45 min ») → des heures plus grosses. */
+    const BAS = 1585, Y_RESA = 1640;
+    const X = 11 * K, CW = W - 2 * X, PADX = 16 * K;
     const police = (k, fs) => `400 ${fs}px ${s.pol[0]}, 'Great Vibes', cursive`;
     /* le nom : il rétrécit, puis passe sur 2 lignes s'il est très long */
     const nomLignes = k => { const max = CW - 2 * PADX; let fs = 34 * K * k * s.pol[1]; cx.font = police(k, fs);
@@ -272,20 +326,27 @@
     /* 21/11 nuit (Marie : « pas de + 2 autres ») : comme le mois — 6 heures au plus, en pastilles TOUTES de la même largeur,
        rangées en colonnes (2e ligne si besoin), jamais de « + N autres » */
     const STY = "B",   /* 21/11 nuit : Marie choisit B (colonnes) ; A, C, D gardés ici au cas où */ JL = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
-    const RG = sem.p ? 38 : 28;   /* 26/11 : avec la durée écrite sous chaque heure (« 1h30 »), une heure prend plus de place */
+    const RG = 28;   /* 29/11 (B) : plus de durée sous chaque heure */
     const ligneJour = j => j.libres.slice(0, 6).map(hTxt), gapP = k => 5 * K * k, zoneP = k => CW - 2 * PADX - 66 * K * k - 8 * K * k;
     const pwF = k => Math.max(pw("10H00", k), ...sem.jours.flatMap(j => ligneJour(j).map(t2 => pw(t2, k))));
     const parLigne = k => Math.max(1, Math.min(3, Math.floor((zoneP(k) + gapP(k)) / (pwF(k) + gapP(k)))));   /* 3 par ligne : 2 lignes de 3, bien carré */
     const hautRang = (li, k) => (44 + (Math.max(1, Math.ceil(li.h.length / parLigne(k))) - 1) * 32) * K * k;
+    /* 29/11 (Marie : « ça m'a mis jeudi 11 janvier au lieu de lundi 11 janvier » : c'était le 11 FÉVRIER, rien ne le disait) :
+       quand les jours sont sur plusieurs mois, le mois s'écrit en petit sous chaque numéro (« 11 » puis « févr. ») */
+    const jA = sem.jours[0], jZ = sem.jours[sem.jours.length - 1], MM = jA && (jA.d.getMonth() !== jZ.d.getMonth() || jA.d.getFullYear() !== jZ.d.getFullYear()) ? 14 : 0;
     const mise = k => { const N = nomLignes(k), rangs = sem.jours.map(j => ({ lab: JC[j.i] + " " + j.d.getDate(), h: ligneJour(j) }));
-      const tete = 26 * K * k + N.l.length * N.fs * 1.05 + (8 + 40 + 8 + 14 + 14) * K * k;
+      const tete = 26 * K * k + N.l.length * N.fs * 1.05 + (8 + 40 + 8 + 14 + 14 + (sem.p ? 36 : 0)) * K * k;
       /* 21/11 nuit : d'autres mises en page à comparer (« loginail-dispos-style » : A lignes, B colonnes, C cartes, D liste chic) */
       const nj = rangs.length, nl = li => Math.max(1, Math.ceil(li.h.length / 3)), nH = Math.max(1, ...rangs.map(li => li.h.length));
-      const c0 = !nj ? 44 * K * k : STY === "B" ? (30 + 38 + Math.max(2, nH) * RG + 14) * K * k : STY === "C" ? Math.ceil(nj / 2) * (30 + 2 * 21 + 12 + 8) * K * k : STY === "D" ? rangs.reduce((s2, li) => s2 + (16 + nl(li) * 21 + 8) * K * k, 0) : rangs.reduce((s2, li) => s2 + hautRang(li, k), 0);
+      const c0 = !nj ? 44 * K * k : STY === "B" ? Math.ceil(nj / 7) * (30 + 38 + MM + Math.max(2, nH) * RG + 14) * K * k : STY === "C" ? Math.ceil(nj / 2) * (30 + 2 * 21 + 12 + 8) * K * k : STY === "D" ? rangs.reduce((s2, li) => s2 + (16 + nl(li) * 21 + 8) * K * k, 0) : rangs.reduce((s2, li) => s2 + hautRang(li, k), 0);
       const corps = c0 + 12 * K * k + 26 * K * k; return { N, rangs, tete, CH: tete + corps }; };
     let k = 1, M = mise(1); for (let n = 0; n < 12 && TOP + M.CH > CB_MAX && k > .6; n++) { k = Math.max(.6, k * (CB_MAX - TOP) / M.CH - .005); M = mise(k); }
-    TOP = Math.max(200, 250 + (1330 - (M.CH + 41 * K)) / 2);   /* 21/11 nuit (Marie : « un grand fond avec rien ») : carte + « réserve ici » centrées dans la zone visible d'Instagram */
-    const CH = M.CH, CB = TOP + CH;
+    /* la carte remplit de 235 à BAS : elle grandit (jusqu'à × 1,4), puis les colonnes s'allongent pour finir pile en bas */
+    /* sans aucune dispo : la petite carte au milieu, comme avant (une grande carte presque vide ferait triste) */
+    const VIDE = !M.rangs.length;
+    if (VIDE) TOP = Math.max(200, 250 + (1330 - (M.CH + 41 * K)) / 2);
+    else { TOP = 235; for (let n = 0; n < 14; n++) { const kk = Math.min(1.4, Math.max(.6, k * (BAS - TOP) / M.CH)); if (Math.abs(kk - k) < .003) break; k = kk; M = mise(k); } }
+    const EXTRA = VIDE ? 0 : Math.max(0, BAS - TOP - M.CH), CH = M.CH + EXTRA, CB = TOP + CH;
     /* les 2 charms de son site, posés de travers comme sur la maquette (en haut à gauche, en bas à droite) */
     const charm = async (n, x, y, w, r) => { try { const im = await img(base() + "charms/" + n + ".png").catch(() => img(SITE + "charms/" + n + ".webp")).catch(() => img(SITE + "charms/" + n + ".png")), h = w * im.naturalHeight / im.naturalWidth; cx.save(); cx.translate(x + w / 2, y + h / 2); cx.rotate(r * Math.PI / 180);
         cx.shadowColor = "rgba(0,0,0,.25)"; cx.shadowBlur = 8 * K; cx.shadowOffsetY = 6 * K; cx.drawImage(im, -w / 2, -h / 2, w, h); cx.restore(); return true; } catch (e) { return false; } };
@@ -296,45 +357,58 @@
     let y = TOP + 26 * K * k; cx.font = police(k, M.N.fs); cx.fillStyle = a;
     M.N.l.forEach(l => { y += M.N.fs * 1.05; cx.fillText(l, W / 2, y - M.N.fs * .18); });
     /* 21/11 nuit (Marie) : « Mes dispos de la semaine », « la semaine » en italique dans la couleur du site (comme « décembre » sur le mois) */
-    y += 8 * K * k; { let fs = 34 * K * k; const p1 = sem.p ? "Mes dispos " : "Mes dispos de ", p2 = sem.p ? sem.p.nom.charAt(0).toLowerCase() + sem.p.nom.slice(1) : "la semaine", f1 = z => `500 ${z}px 'Cormorant Garamond', Georgia, serif`, f2 = z => `italic 500 ${z}px 'Cormorant Garamond', Georgia, serif`;
+    /* 27/11 (Marie : « j'avais écrit Pose américaine en grand, il y a écrit pose américaine avec un p petit ») : la prestation s'écrit
+       EXACTEMENT comme elle l'a tapée, sur sa propre ligne sous « Mes dispos » (en italique, couleur du site) */
+    /* 29/11 (Marie : « Mes dispos, cette écriture me gêne » → « C », maquettes/ecriture-mesdispos-2911) : petites majuscules fines (Jost 300), espacées, discrètes */
+    if (sem.p) { y += 8 * K * k; { const lsM = "letterSpacing" in cx, zM = 12.5 * K * k; cx.font = `300 ${zM}px Jost, sans-serif`; if (lsM) cx.letterSpacing = `${.32 * zM}px`;
+        cx.fillStyle = t; cx.globalAlpha = .8; cx.fillText("MES DISPOS", W / 2 + (lsM ? .16 * zM : 0), y + 26 * K * k); cx.globalAlpha = 1; if (lsM) cx.letterSpacing = "0px"; } y += 36 * K * k;
+      /* 29/11 (Marie : « C », maquettes/ecriture-presta-2911) : la prestation en MAJUSCULES ESPACÉES (Jost), comme la ligne des dates en plus grand ;
+         elle rétrécit si le nom est long. L'espace ajouté après la dernière lettre est compensé pour rester bien au centre. */
+      const nomP = sem.p.nom.toUpperCase(), ls = "letterSpacing" in cx;
+      let fs = 21 * K * k; const f2 = z => { cx.font = `500 ${z}px Jost, sans-serif`; if (ls) cx.letterSpacing = `${.2 * z}px`; };
+      f2(fs); while (fs > 10 * K * k && cx.measureText(nomP).width > CW - 2 * PADX) { fs -= .5 * K; f2(fs); }
+      cx.fillStyle = a; cx.fillText(nomP, W / 2 + (ls ? .1 * fs : 0), y + 29 * K * k); if (ls) cx.letterSpacing = "0px"; cx.fillStyle = t; }
+    else { y += 8 * K * k; } if (!sem.p) { let fs = 34 * K * k; const p1 = sem.choix ? "Mes " : "Mes dispos de ", p2 = sem.choix ? "dispos" : "la semaine", f1 = z => `500 ${z}px 'Cormorant Garamond', Georgia, serif`, f2 = z => `italic 500 ${z}px 'Cormorant Garamond', Georgia, serif`;
       const larg = z => { cx.font = f1(z); const w1 = cx.measureText(p1).width; cx.font = f2(z); return [w1, cx.measureText(p2).width]; };
       while (fs > (sem.p ? 15 : 22) * K * k && larg(fs)[0] + larg(fs)[1] > CW - 2 * PADX) fs -= 2;
       const [w1, w2] = larg(fs), x0 = W / 2 - (w1 + w2) / 2; cx.textAlign = "left"; cx.font = f1(fs); cx.fillStyle = t; cx.fillText(p1, x0, y + 32 * K * k); cx.font = f2(fs); cx.fillStyle = a; cx.fillText(p2, x0 + w1, y + 32 * K * k); cx.textAlign = "center"; cx.fillStyle = t; }
     y += (40 + 8) * K * k;
     const j0 = sem.jours[0], j1 = sem.jours[sem.jours.length - 1], quand = !j0 ? "" : j0.d.getMonth() === j1.d.getMonth() ? (j0 === j1 ? `le ${j0.d.getDate()} ${MOIS[j0.d.getMonth()]}` : `du ${j0.d.getDate()} au ${j1.d.getDate()} ${MOIS[j1.d.getMonth()]}`) : `du ${j0.d.getDate()} ${MOIS[j0.d.getMonth()]} au ${j1.d.getDate()} ${MOIS[j1.d.getMonth()]}`;
-    cx.globalAlpha = .65; { const txtQ = (quand + (sem.p ? " · créneaux de " + dureeTxt(sem.p.vraie) : "")).toUpperCase(); let fq = 12 * K * k;
+    cx.globalAlpha = .65; { const txtQ = [quand, sem.p ? "créneaux de " + dureeTxt(sem.p.vraie) : ""].filter(Boolean).join(" · ").toUpperCase();   /* 29/11 : semaine vide → plus de « · » tout seul au début */ let fq = 12 * K * k;
       const larg = () => { cx.font = `400 ${fq}px Jost, sans-serif`; if ("letterSpacing" in cx) cx.letterSpacing = `${.08 * fq}px`; return cx.measureText(txtQ).width; };
       while (fq > 7 * K && larg() > CW - 2 * PADX) fq -= .5 * K; cx.fillText(txtQ, W / 2, y + 11 * K * k); } if ("letterSpacing" in cx) cx.letterSpacing = "0px"; cx.globalAlpha = 1; y += 28 * K * k;
     if (!M.rangs.length) { cx.font = `italic 500 ${18 * K * k}px 'Cormorant Garamond', serif`; cx.globalAlpha = .6; cx.textBaseline = "middle"; cx.fillText("pas de dispo cette semaine ♡", W / 2, y + 22 * K * k); cx.globalAlpha = 1; }
     const fontH = z => POLICE_H().replace("{f}", z), jr = li => sem.jours[M.rangs.indexOf(li)];
     if (STY === "B" && M.rangs.length) {   /* B · colonnes : un jour = une colonne, les heures les unes sous les autres */
-      const n = M.rangs.length, g = 6 * K * k, cwB = (CW - 2 * PADX - (n - 1) * g) / n, hB = (30 + 38 + Math.max(2, Math.max(1, ...M.rangs.map(li => li.h.length))) * RG + 6) * K * k;
-      let fh = 14 * K * k; cx.font = fontH(fh); while (fh > 7 * K && Math.max(...M.rangs.flatMap(li => li.h.map(h => largeurFixe(cx, h).w))) > cwB - 8 * K * k) { fh -= .5 * K; cx.font = fontH(fh); }
-      M.rangs.forEach((li, c) => { const x = X + PADX + c * (cwB + g), mx = x + cwB / 2, j = jr(li); cx.fillStyle = pil; rond(cx, x, y, cwB, hB, 14 * K * k); cx.fill();
+      /* 29/11 : plus de 7 jours (des heures choisies sur plusieurs semaines) → les colonnes passent sur 2 lignes ou plus (une semaine = toujours 1 ligne) */
+      const R = Math.ceil(M.rangs.length / 7), n = Math.ceil(M.rangs.length / R), g = 6 * K * k, ecR = 8 * K * k, cwB = (CW - 2 * PADX - (n - 1) * g) / n, hB = (30 + 38 + MM + Math.max(2, Math.max(1, ...M.rangs.map(li => li.h.length))) * RG + 6) * K * k + EXTRA / R, PAS = RG * K * k + EXTRA / R / Math.max(2, ...M.rangs.map(li => li.h.length));
+      const y0B = y;
+      let fh = 20 * K * k; cx.font = fontH(fh); while (fh > 7 * K && Math.max(...M.rangs.flatMap(li => li.h.map(h => largeurFixe(cx, h).w))) > cwB - 6 * K * k) { fh -= .5 * K; cx.font = fontH(fh); }
+      M.rangs.forEach((li, c0) => { const c = c0 % n; y = y0B + Math.floor(c0 / n) * (hB + ecR); const x = X + PADX + c * (cwB + g), mx = x + cwB / 2, j = jr(li), plein = !li.h.length; cx.fillStyle = pil; if (plein) cx.globalAlpha = .45; rond(cx, x, y, cwB, hB, 14 * K * k); cx.fill(); cx.globalAlpha = 1;   /* 27/11 : un jour complet, case plus pâle */
         cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = t; cx.globalAlpha = .6; cx.font = `500 ${10 * K * k}px Jost, sans-serif`; cx.fillText(JC[j.i].replace(".", "").toUpperCase(), mx, y + 16 * K * k); cx.globalAlpha = 1;
-        cx.fillStyle = a; cx.font = `500 ${24 * K * k}px 'Cormorant Garamond', Georgia, serif`; cx.fillText(String(j.d.getDate()), mx, y + 43 * K * k);
-        cx.fillStyle = t; cx.font = fontH(fh); if (!li.h.length) { cx.globalAlpha = .5; cx.font = `italic 500 ${13 * K * k}px 'Cormorant Garamond', serif`; cx.fillText("complet", mx, y + 82 * K * k); cx.globalAlpha = 1; }
-        li.h.forEach((h, i) => { cx.fillStyle = t; cx.font = fontH(fh); ecritFixe(cx, h, mx, y + (82 + i * RG) * K * k, "center");
-          if (sem.p) { cx.globalAlpha = .55; cx.font = `400 ${Math.min(9.5 * K * k, fh * .7)}px Jost, sans-serif`; cx.fillText(dureeTxt(sem.p.vraie), mx, y + (82 + i * RG + 14) * K * k); cx.globalAlpha = 1; } }); });
-      y += hB; }
+        cx.fillStyle = a; if (plein) cx.globalAlpha = .45; cx.font = `500 ${24 * K * k}px 'Cormorant Garamond', Georgia, serif`; cx.fillText(String(j.d.getDate()), mx, y + 43 * K * k); cx.globalAlpha = 1;
+        if (MM) { cx.fillStyle = a; cx.globalAlpha = plein ? .4 : .85; cx.font = `italic 500 ${13 * K * k}px 'Cormorant Garamond', Georgia, serif`; cx.fillText(MOISC[j.d.getMonth()], mx, y + 62 * K * k); cx.globalAlpha = 1; }
+        cx.fillStyle = t; cx.font = fontH(fh); if (plein) complet(cx, mx, y + (82 + MM) * K * k, K * k, a, fgC, "c", cwB - 10 * K * k);
+        li.h.forEach((h, i) => { cx.fillStyle = t; cx.font = fontH(fh); ecritFixe(cx, h, mx, y + (82 + MM) * K * k + i * PAS, "center"); }); });
+      y = y0B + R * hB + (R - 1) * ecR; }
     else if (STY === "C" && M.rangs.length) {   /* C · cartes : 2 jours par rangée, chaque jour sa petite carte, heures en 3 colonnes */
       const g = 8 * K * k, cwC = (CW - 2 * PADX - g) / 2, hC = (30 + 2 * 21 + 12) * K * k;
       M.rangs.forEach((li, i) => { const x = X + PADX + (i % 2) * (cwC + g), yy = y + Math.floor(i / 2) * (hC + g), j = jr(li); cx.fillStyle = pil; rond(cx, x, yy, cwC, hC, 16 * K * k); cx.fill();
         cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillStyle = a; cx.font = `italic 500 ${17 * K * k}px 'Cormorant Garamond', Georgia, serif`; cx.fillText(JL[j.i] + " " + j.d.getDate(), x + 12 * K * k, yy + 17 * K * k);
         cx.fillStyle = t; let fh = 12.5 * K * k; cx.font = fontH(fh); const col = (cwC - 24 * K * k) / 3; while (fh > 7 * K && Math.max(0, ...li.h.map(h => largeurFixe(cx, h).w)) > col - 4 * K * k) { fh -= .5 * K; cx.font = fontH(fh); }
-        if (!li.h.length) { cx.globalAlpha = .5; cx.font = `italic 500 ${14 * K * k}px 'Cormorant Garamond', serif`; cx.fillText("complet ♡", x + 12 * K * k, yy + 48 * K * k); cx.globalAlpha = 1; }
+        if (!li.h.length) complet(cx, x + 12 * K * k, yy + 48 * K * k, K * k, a, fgC, "g");
         li.h.forEach((h, q) => ecritFixe(cx, h, x + 12 * K * k + (q % 3) * col, yy + (44 + Math.floor(q / 3) * 21) * K * k, "left")); });
       y += Math.ceil(M.rangs.length / 2) * (hC + g); }
     else if (STY === "D" && M.rangs.length) {   /* D · liste chic : le jour en italique à gauche, les heures en texte (sans pastille), 3 par ligne, bien en colonnes */
       M.rangs.forEach(li => { const j = jr(li), n = Math.max(1, Math.ceil(li.h.length / 3)), hD = (16 + n * 21 + 8) * K * k; cx.fillStyle = trait; cx.fillRect(X + PADX, y, CW - 2 * PADX, 3);
         cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillStyle = a; cx.font = `italic 500 ${19 * K * k}px 'Cormorant Garamond', Georgia, serif`; cx.fillText(JL[j.i] + " " + j.d.getDate(), X + PADX, y + 26 * K * k);
         const x0 = X + PADX + 110 * K * k, col = (CW - 2 * PADX - 110 * K * k) / 3; cx.fillStyle = t; cx.font = fontH(14 * K * k);
-        if (!li.h.length) { cx.globalAlpha = .5; cx.font = `italic 500 ${16 * K * k}px 'Cormorant Garamond', serif`; cx.fillText("complet ♡", x0, y + 26 * K * k); cx.globalAlpha = 1; }
+        if (!li.h.length) complet(cx, x0, y + 26 * K * k, K * k, a, fgC, "g");
         li.h.forEach((h, q) => ecritFixe(cx, h, x0 + (q % 3) * col, y + (26 + Math.floor(q / 3) * 21) * K * k, "left")); y += hD; }); }
     else M.rangs.forEach(li => { cx.fillStyle = trait; cx.fillRect(X + PADX, y, CW - 2 * PADX, 3); const mil = y + 22 * K * k;
       cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillStyle = t; cx.font = `500 ${13.5 * K * k}px Jost, sans-serif`; cx.fillText(li.lab, X + PADX, mil);
       const x0 = X + PADX + 66 * K * k + 8 * K * k, w = pwF(k), n = parLigne(k);
-      if (!li.h.length) { cx.globalAlpha = .5; cx.font = `italic 500 ${16 * K * k}px 'Cormorant Garamond', serif`; cx.fillText("complet ♡", x0, mil); cx.globalAlpha = 1; }
+      if (!li.h.length) complet(cx, x0, mil, K * k, a, fgC, "g");
       li.h.forEach((txt, i) => { const x = x0 + (i % n) * (w + gapP(k)), my = mil + Math.floor(i / n) * 32 * K * k, ph = 26 * K * k; cx.fillStyle = pil; rond(cx, x, my - ph / 2, w, ph, ph / 2); cx.fill();
         cx.fillStyle = t; cx.textAlign = "center"; cx.font = /^\d/.test(txt) ? POLICE_H().replace("{f}", 13 * K * k) : `500 ${13 * K * k}px Jost, sans-serif`; ecritFixe(cx, txt, x + w / 2, my + 1, "center"); });
       y += hautRang(li, k); });
@@ -344,7 +418,7 @@
     /* la pastille « réserve ici ↓ » au-dessus de la place vide pour l'autocollant « Lien », puis la signature (toujours là, non désactivable) */
     /* 21/11 nuit (Marie) : comme le mois — « loginail.fr » en petit dans la carte, pilule BLANCHE à gauche, plus de signature en bas */
     cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = t; cx.globalAlpha = .55; cx.font = `400 ${11 * K * k}px Jost, sans-serif`; cx.fillText("loginail.fr", W / 2, CB - 18 * K * k); cx.globalAlpha = 1;
-    { cx.font = `400 ${11 * K}px Jost, sans-serif`; const ici = RESA() === "insta" ? TXT_INSTA : "réserve ici :", tw = cx.measureText(ici).width, pw2 = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = Math.min(CB + 16 * K, 1500);
+    { cx.font = `400 ${11 * K}px Jost, sans-serif`; const ici = RESA() === "insta" ? TXT_INSTA : "réserve ici :", tw = cx.measureText(ici).width, pw2 = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = VIDE ? Math.min(CB + 16 * K, 1500) : Y_RESA;
       cx.save(); cx.shadowColor = "rgba(30,20,22,.22)"; cx.shadowBlur = 24; cx.shadowOffsetY = 8; cx.fillStyle = carte; rond(cx, px, py, pw2, ph, ph / 2); cx.fill(); cx.restore();
       cx.fillStyle = t; cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillText(ici, px + 12 * K, py + ph / 2 + 1); }
     return c; }
@@ -354,7 +428,7 @@
   const JLONG = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
   async function dessineUne(deb) {
     await Promise.all([chargeFonds(), chargePolices()]);
-    { const nom = donnees().fond; if (nom && !(window.F100 && F100.idx[nom] != null)) await fondsDuSite().catch(() => {}); }
+    { const nom = Object.assign({}, S.site && S.site.donnees, brouillon()).fond; if (nom && !(window.F100 && F100.idx[nom] != null)) await fondsDuSite().catch(() => {}); }
     const s = site(), c = document.createElement("canvas"); c.width = W; c.height = H; const cx = c.getContext("2d");
     try { await Promise.all([`60px ${s.pol[0]}`, `500 40px 'Cormorant Garamond'`, `italic 500 40px 'Cormorant Garamond'`, `400 12px Jost`, `500 12px Jost`].map(f => document.fonts.load(f, s.nom + "Nouvelle dispo 0123456789H décembre"))); } catch (e) {}
     await fond(cx, s);
@@ -396,125 +470,222 @@
   /* ---------- 5 · la feuille d'aperçu ---------- */
   const lien = () => S.site && S.site.en_ligne && S.site.slug ? lienDuSite(S.site) : "";
   const copie = () => { const u = lien(); if (!u) return Promise.resolve(false); try { return navigator.clipboard.writeText(u).then(() => true, () => false); } catch (e) { return Promise.resolve(false); } };
-  let ETAT = { n: 0, p: null, blob: null, url: "", jeton: 0 };
+  /* 27/11 (Marie : « il n'y a plus semaine ou mois », version B choisie) : « Semaine | Mois », puis ‹ › (ou glisser l'image)
+     pour changer de semaine ou de mois. Ce qu'on montre = q : { t: "sem", n } (0 = cette semaine) ou { t: "mois", n } (0 = ce mois-ci). */
+  let ETAT = { q: { t: "sem", n: 0 }, p: null, blob: null, url: "", jeton: 0 };
   /* 19/11 (Marie : « le carré met du temps à s'afficher », « à chaque onglet ça se ferme, ça se rouvre ») :
-     les 3 images (cette semaine, la suivante, le mois) sont préparées À L'AVANCE pendant qu'elle est sur l'Accueil.
+     les images sont préparées À L'AVANCE pendant qu'elle est sur l'Accueil.
      À l'ouverture et à chaque onglet, l'image est déjà là : tout s'affiche d'un coup, sans rond qui tourne.
      En même temps on relit ses rendez-vous : si une place a changé, l'image est redessinée et remplacée sans clignoter. */
   const CACHE = {}, EN_COURS = {};
-  /* 26/11 (Marie) : les semaines se glissent (comme le rond « Mes dispos » : 12 semaines, ce que le site accepte) ; plus d'onglet du mois */
-  const NSEM = 12;
-  const cleC = (n, p) => n + "|" + (p ? p.nom + "|" + p.duree : "");
+  /* 29/11 (Marie : « je veux avoir dans 3 mois, 4 mois… montrer mes dispos quand je veux et le mois que je veux ») :
+     12 mois (ce mois-ci + les 11 suivants, comme « + » › « Quand ? ») et les semaines qui vont avec ; avant : 3 mois, 12 semaines */
+  const NSEM = 52, NMOIS = 11;
+  const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+  const debMois = n => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + n, 1); };
+  const nomMois = n => MOIS[debMois(n).getMonth()];
+  /* « Janvier 2027 » : l'année seulement quand ce n'est plus celle-ci */
+  const nomMoisAn = n => { const d = debMois(n); return cap(MOIS[d.getMonth()]) + (d.getFullYear() !== new Date().getFullYear() ? " " + d.getFullYear() : ""); };
+  /* le mois d'une semaine (celui de son jeudi), et la semaine qui ouvre un mois */
+  const moisDeSem = n => { const j = plusJours(lundiDe(new Date()), 7 * n + 3), t = new Date(); return (j.getFullYear() - t.getFullYear()) * 12 + j.getMonth() - t.getMonth(); };
+  const semDeMois = n => n <= 0 ? 0 : Math.max(0, Math.min(NSEM - 1, Math.round((lundiDe(plusJours(debMois(n), 3)) - lundiDe(new Date())) / (7 * 864e5))));
+  /* « Mois » ouvre ce mois-ci, ou le suivant si celui-ci finit dans moins de 7 jours */
+  const moisA = () => { const d = new Date(), fin = new Date(d.getFullYear(), d.getMonth() + 1, 1), auj = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    return Math.round((fin - auj) / 864e5) < 7 ? 1 : 0; };
+  const memeQ = (a, b) => !!a && !!b && a.t === b.t && (a.n || 0) === (b.n || 0);
+  /* 29/11 (Marie : « quand je clique sur Partager en story, c'est uniquement les horaires que j'ai cliqués ») :
+     q = { t: "choix" } = seulement les heures touchées dans « Mes dispos » (ETAT.choix : [{ d, t }], t en minutes depuis minuit),
+     rangées par jour, même sur plusieurs semaines ; une seule heure = l'image « Nouvelle dispo » (dessineUne). */
+  const cleChoix = () => (ETAT.choix || []).map(x => +x.d + ":" + x.t).join(",");
+  const cleC = (q, p) => q.t + (q.t === "choix" ? cleChoix() : q.n || 0) + "|" + (p ? p.nom + "|" + p.duree : "");
+  const choixSem = p => { const G = new Map();
+    (ETAT.choix || []).forEach(x => { const d = new Date(x.d.getFullYear(), x.d.getMonth(), x.d.getDate()), c = +d;
+      if (!G.has(c)) G.set(c, { d, i: (d.getDay() + 6) % 7, libres: [] }); G.get(c).libres.push(x.t); });
+    const jours = [...G.values()].sort((a, b) => a.d - b.d); jours.forEach(j => j.libres.sort((a, b) => a - b));
+    return Promise.resolve({ lun: lundiDe(jours.length ? jours[0].d : new Date()), p, jours, choix: true }); };
+  const charge = (q, p) => q.t === "choix" ? choixSem(p) : q.t === "mois" ? mois(q.n, p) : semaine(q.n, p);
   const signe = sem => JSON.stringify(sem.jours.map(j => [+j.d, j.ferme ? 1 : 0, j.libres])) + "|" + RESA() + "|" + JSON.stringify(donnees());
-  async function fabrique(n, p) { const k = cleC(n, p), sem = await semaine(n, p), s = signe(sem), avant = CACHE[k];
+  async function fabrique(q, p) { const k = cleC(q, p), sem = await charge(q, p), s = signe(sem), avant = CACHE[k];
     if (avant && avant.sig === s) return avant;
-    const c = await dessine(sem), blob = await new Promise((ok, ko) => { try { c.toBlob(b => b ? ok(b) : ko(new Error("vide")), "image/jpeg", .93); } catch (e) { ko(e); } });
+    const j1 = sem.choix && sem.jours.length === 1 && sem.jours[0].libres.length === 1 ? sem.jours[0] : null;
+    const c = j1 ? await dessineUne(new Date(j1.d.getFullYear(), j1.d.getMonth(), j1.d.getDate(), 0, j1.libres[0])) : await dessine(sem), blob = await new Promise((ok, ko) => { try { c.toBlob(b => b ? ok(b) : ko(new Error("vide")), "image/jpeg", .93); } catch (e) { ko(e); } });
     const v = { blob, url: URL.createObjectURL(blob), sig: s };
     if (avant) setTimeout(() => URL.revokeObjectURL(avant.url), 20000);
     return (CACHE[k] = v); }
-  const obtenir = (n, p) => { const k = cleC(n, p); return EN_COURS[k] || (EN_COURS[k] = fabrique(n, p).finally(() => { delete EN_COURS[k]; })); };
+  const obtenir = (q, p) => { const k = cleC(q, p); return EN_COURS[k] || (EN_COURS[k] = fabrique(q, p).finally(() => { delete EN_COURS[k]; })); };
+  /* la vue d'à côté (glisser l'image, ou ‹ ›) ; null au bout */
+  const voisin = (q, d) => { if (q.t === "choix") return null;
+    const n = (q.n || 0) + d, max = q.t === "sem" ? NSEM - 1 : NMOIS; return n < 0 || n > max ? null : { t: q.t, n }; };
   let dernierPrechauffe = 0;
-  /* l'image de cette semaine et de la suivante, pour la prestation choisie, se préparent pendant qu'elle regarde l'Accueil */
+  /* l'image affichée et ses voisines, pour la prestation choisie, se préparent pendant qu'elle regarde l'Accueil */
   const prechauffe = (force, p0) => { if (!S.user || (!force && Date.now() - dernierPrechauffe < 60000)) return; dernierPrechauffe = Date.now();
-    const p = p0 === undefined ? laPresta() : p0, n0 = ETAT.n || 0;
-    obtenir(n0, p).catch(() => {}).then(() => obtenir(Math.min(NSEM - 1, n0 + 1), p)).catch(() => {}).then(() => n0 > 0 && obtenir(n0 - 1, p)).catch(() => {}); };
+    const p = p0 === undefined ? laPresta() : p0, q0 = ETAT.q, L = [q0, voisin(q0, 1), voisin(q0, -1)].filter(Boolean);
+    L.reduce((pr, q) => pr.then(() => obtenir(q, p)).catch(() => {}), Promise.resolve()); };
   const peutPartager = () => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([""], "a.jpg", { type: "image/jpeg" })] })); } catch (e) { return false; } };
   /* 19/11 : dans l'appli iPhone, l'image va DIRECTEMENT dans Photos (outil @capacitor-community/media) ; sinon le menu Partager */
   const MEDIA = () => { try { return Capacitor.isNativePlatform() && Capacitor.Plugins.Media && Capacitor.Plugins.Media.savePhoto ? Capacitor.Plugins.Media : null; } catch (e) { return null; } };
   const enDataUrl = blob => new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = ko; f.readAsDataURL(blob); });
   const apercuHtml = v => `<img src="${v.url}" alt="Aperçu de ma story : mes dispos" draggable="false">`;
-  async function prepare(n) {
-    const j = ++ETAT.jeton, p = ETAT.p, deja = CACHE[cleC(n, p)];
+  async function prepare(q) {
+    const j = ++ETAT.jeton, p = ETAT.p, deja = CACHE[cleC(q, p)];
     const montre = v => { ETAT.blob = v.blob; ETAT.url = v.url; const zz = E.querySelector(".dsp-apercu"); if (zz) { const im = zz.querySelector("img");
         if (im) { if (im.getAttribute("src") !== v.url) im.src = v.url; } else zz.innerHTML = apercuHtml(v); zz.classList.remove("charge"); }
       const b = E.querySelector('[data-dsp="partage"]'); if (b) b.disabled = false; };
     if (deja) montre(deja); else { const z = E.querySelector(".dsp-apercu"); if (z) z.classList.add("charge"); const b = E.querySelector('[data-dsp="partage"]'); if (b) b.disabled = true; }
-    try { const v = await obtenir(n, p); if (j === ETAT.jeton) montre(v); }
+    try { const v = await obtenir(q, p); if (j === ETAT.jeton) montre(v); }
     catch (e) { console.error(e); if (j === ETAT.jeton && !deja) { const zz = E.querySelector(".dsp-apercu"); if (zz) { zz.classList.remove("charge"); zz.innerHTML = '<span class="dsp-oups">Oups, l’image n’a pas pu se faire.<br>Réessaie.</span>'; } } } }
   const copieTxt = u => RESA() === "insta" ? "<i></i>Tes clientes t’écriront en message privé" : u ? "<i></i>Ton lien de réservation est copié" : "Mets ton site en ligne pour avoir ton lien de réservation";
-  /* le nom de la semaine : « cette semaine · 23 – 29 novembre » */
+  /* le nom de ce qu'on montre : « 23 – 29 novembre · cette semaine », « Décembre · le mois prochain » */
   const nomSem = n => { const l = plusJours(lundiDe(new Date()), 7 * n), f = plusJours(l, 6);
     const t = l.getMonth() === f.getMonth() ? `${l.getDate()} – ${f.getDate()} ${MOIS[f.getMonth()]}` : `${l.getDate()} ${MOISC[l.getMonth()]} – ${f.getDate()} ${MOISC[f.getMonth()]}`;
     return `<b>${t}</b><small>${n === 0 ? "cette semaine" : n === 1 ? "semaine prochaine" : "dans " + n + " semaines"}</small>`; };
-  const majSem = () => { const s = E.querySelector(".dsp-sem"); if (!s) return; s.querySelector("div").innerHTML = nomSem(ETAT.n);
-    s.querySelector('[data-dsp="sav"]').disabled = ETAT.n <= 0; s.querySelector('[data-dsp="sap"]').disabled = ETAT.n >= NSEM - 1; };
-  const puces = () => { const P = prestas(); if (!P.length) return "";
-    return `<div class="dsp-puces" role="tablist" aria-label="Pour quelle prestation ?">${P.map(p => `<button role="tab" data-dsp="presta" data-nom="${esc(p.nom)}" class="${ETAT.p && ETAT.p.nom === p.nom ? "on" : ""}" aria-selected="${!!(ETAT.p && ETAT.p.nom === p.nom)}">${esc(p.nom)}<small>${duree(p.vraie)}</small></button>`).join("")}</div>`; };
-  /* changer de semaine : l'image part du côté du doigt, la nouvelle arrive de l'autre côté */
-  function versSemaine(n, sens) {
-    n = Math.max(0, Math.min(NSEM - 1, n)); const im = E.querySelector(".dsp-apercu img");
-    if (n === ETAT.n) { if (im) { im.style.transition = "transform .25s cubic-bezier(.2,.8,.2,1)"; im.style.transform = ""; } return; }
-    ETAT.n = n; majSem();
-    const go = () => { prepare(n).then(() => prechauffe(true, ETAT.p)); const i2 = E.querySelector(".dsp-apercu img"); if (!i2) return;
+  /* les heures choisies : « 2 – 4 décembre · 4 heures choisies » */
+  const nbH = n => n > 1 ? n + " heures" : "1 heure";
+  const nomChoix = () => { const L = ETAT.choix || [], a = L[0] && L[0].d, z = L.length && L[L.length - 1].d; if (!a) return "";
+    const t = memeJour(a, z) ? `${a.getDate()} ${MOIS[a.getMonth()]}` : a.getMonth() === z.getMonth() ? `${a.getDate()} – ${z.getDate()} ${MOIS[z.getMonth()]}` : `${a.getDate()} ${MOISC[a.getMonth()]} – ${z.getDate()} ${MOISC[z.getMonth()]}`;
+    return `<b>${t}</b><small>${L.length > 1 ? nbH(L.length) + " choisies" : "l’heure choisie"}</small>`; };
+  const modeDe = q => q.t === "mois" ? "mois" : q.t === "choix" ? "choix" : "sem";
+  const nomQ = q => q.t === "choix" ? nomChoix() : q.t === "sem" ? nomSem(q.n || 0) : q.t === "mois" ? `<b>${nomMoisAn(q.n)}</b><small>${q.n === 0 ? "ce mois-ci" : q.n === 1 ? "le mois prochain" : "dans " + q.n + " mois"}</small>` : "";
+  /* 29/11 : toucher le nom (« Janvier 2027 » ou la semaine) ouvre les 12 mois d'un coup, pour aller direct au mois voulu sans taper 10 fois sur › */
+  const enTete = () => `<div class="dsp-bascule dsp-vues" role="tablist" aria-label="Semaine ou mois ?">${ETAT.choix ? `<button role="tab" data-dsp="mode" data-m="choix">${nbH(ETAT.choix.length)}</button>` : ""}<button role="tab" data-dsp="mode" data-m="sem">Semaine</button><button role="tab" data-dsp="mode" data-m="mois">Mois</button></div>
+      <div class="dsp-sem"><button data-dsp="sav" aria-label="Avant">‹</button><button class="dsp-moisb" data-dsp="mmenu" aria-haspopup="listbox" aria-expanded="false" aria-label="Choisir le mois"></button><button data-dsp="sap" aria-label="Après">›</button></div>
+      <div class="dsp-menu dsp-mm" role="listbox" aria-label="Quel mois ?"></div>`;
+  const mmHtml = () => { const q = ETAT.q, cur = q.t === "mois" ? q.n || 0 : moisDeSem(q.n || 0), an0 = new Date().getFullYear();
+    return Array.from({ length: NMOIS + 1 }, (_, n) => { const d = debMois(n), on = n === cur;
+      return `<button role="option" data-dsp="mchoix" data-n="${n}" class="${on ? "on" : ""}" aria-selected="${on}"><b>${cap(MOIS[d.getMonth()])}</b>${d.getFullYear() !== an0 ? `<small>${d.getFullYear()}</small>` : ""}</button>`; }).join(""); };
+  const majSem = () => { const q = ETAT.q;
+    E.querySelectorAll('.dsp-vues [data-dsp="mode"]').forEach(b => { const on = b.dataset.m === modeDe(q); b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+    const s = E.querySelector(".dsp-sem"); if (!s) return; s.querySelector(".dsp-moisb").innerHTML = nomQ(q); s.classList.toggle("choix", q.t === "choix");
+    s.querySelector('[data-dsp="sav"]').disabled = !voisin(q, -1); s.querySelector('[data-dsp="sap"]').disabled = !voisin(q, 1); };
+  /* 28/11 nuit (Marie : « Partager mes dispos aussi, mettre comme Mes dispos de l'autre », « Le haut, comme l'Agenda ») :
+     plus de pastilles qui défilent ; « MES DISPOS » en petit, la prestation en majuscules espacées avec la petite flèche ⌄,
+     la durée dessous ; la toucher = la liste des prestations dans un panneau, le reste se floute (comme mes-dispos.js) */
+  const tete = () => { const P = prestas(), p = ETAT.p, seule = P.length < 2;
+    return `<div class="dsp-tete"><h3>Mes dispos</h3>${p ? `<button class="dsp-presta${seule ? " seule" : ""}" data-dsp="pmenu" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"${seule ? " disabled" : ""}><b>${esc(p.nom)}</b></button><span class="dsp-dur">${duree(p.vraie)}</span>` : ""}</div>
+      ${P.length > 1 ? `<div class="dsp-menu" role="listbox" aria-label="Pour quelle prestation ?">${P.map(x => `<button role="option" data-dsp="presta" data-nom="${esc(x.nom)}" class="${p && p.nom === x.nom ? "on" : ""}" aria-selected="${!!(p && p.nom === x.nom)}"><b>${esc(x.nom)}</b><small>${duree(x.vraie)}</small></button>`).join("")}</div>` : ""}`; };
+  /* pmenu(true) : la liste des prestations ; pmenu(false) : ferme la liste ouverte, quelle qu'elle soit */
+  const pmenu = on => { const d = E.querySelector(".fc .dsp"); if (!d) return;
+    const t = d.querySelector(".dsp-tete"), l = d.querySelector(".dsp-menu:not(.dsp-mm)"), b = d.querySelector(".dsp-presta"), mb = d.querySelector(".dsp-moisb");
+    if (mb) mb.setAttribute("aria-expanded", "false");
+    if (!on || !l) { d.classList.remove("menu-on", "mm"); if (b) b.setAttribute("aria-expanded", "false"); return; }
+    l.style.top = t.offsetTop + t.offsetHeight + 4 + "px";
+    d.classList.remove("mm"); d.classList.add("menu-on"); if (b) b.setAttribute("aria-expanded", "true");
+    const o = l.querySelector(".on"); if (o) o.scrollIntoView({ block: "nearest" }); };
+  /* 29/11 : le panneau des 12 mois, sous le nom du mois (même verre que la liste des prestations, le reste flouté) */
+  const mmenu = on => { const d = E.querySelector(".fc .dsp"); if (!d) return; const l = d.querySelector(".dsp-mm"), s = d.querySelector(".dsp-sem"), mb = d.querySelector(".dsp-moisb");
+    if (!on || !l || !s) return pmenu(false);
+    const b = d.querySelector(".dsp-presta"); if (b) b.setAttribute("aria-expanded", "false");
+    l.innerHTML = mmHtml(); l.style.top = s.offsetTop + s.offsetHeight + 2 + "px";
+    d.classList.add("mm", "menu-on"); if (mb) mb.setAttribute("aria-expanded", "true"); };
+  /* toucher à côté de la liste la ferme, et rien d'autre (pas la fenêtre, pas le bouton touché dessous) */
+  let avale = 0;
+  addEventListener("pointerdown", e => { if (E.querySelector(".fc .dsp.menu-on") && !(e.target.closest && e.target.closest(".dsp-menu,.dsp-presta,.dsp-moisb"))) { e.preventDefault(); e.stopPropagation(); pmenu(false); avale = Date.now(); } }, true);
+  addEventListener("click", e => { if (avale && Date.now() - avale < 700) { avale = 0; e.preventDefault(); e.stopPropagation(); } }, true);
+  addEventListener("keydown", e => { if (e.key === "Escape" && E.querySelector(".fc .dsp.menu-on")) { e.stopPropagation(); pmenu(false); } }, true);
+  /* changer de vue : l'image part du côté du doigt, la nouvelle arrive de l'autre côté */
+  function versVue(q, sens) {
+    const im = E.querySelector(".dsp-apercu img");
+    if (!q || memeQ(q, ETAT.q)) { if (im) { im.style.transition = "transform .25s cubic-bezier(.2,.8,.2,1)"; im.style.transform = ""; } return; }
+    ETAT.q = q; majSem();
+    const go = () => { prepare(q).then(() => prechauffe(true, ETAT.p)); const i2 = E.querySelector(".dsp-apercu img"); if (!i2) return;
       i2.style.transition = "none"; i2.style.transform = `translateX(${sens * 70}%)`; i2.style.opacity = "0"; i2.getBoundingClientRect();
       i2.style.transition = "transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s"; i2.style.transform = ""; i2.style.opacity = ""; };
-    if (!im || matchMedia("(prefers-reduced-motion:reduce)").matches) return go();
+    if (!im || !sens || matchMedia("(prefers-reduced-motion:reduce)").matches) return go();
     im.style.transition = "transform .16s ease-in,opacity .16s"; im.style.transform = `translateX(${-sens * 70}%)`; im.style.opacity = "0";
     setTimeout(go, 150); }
   function feuille(o) {
-    o = o || {}; ecrit("loginail-dispos-vu", "1"); ETAT.n = Math.max(0, Math.min(NSEM - 1, o.n || 0)); ETAT.blob = null;
+    o = o || {}; ecrit("loginail-dispos-vu", "1"); ETAT.blob = null;
+    /* depuis le rond « Mes dispos » de l'Agenda : SA semaine ; 29/11 : et si elle a touché des heures, seulement celles-là */
+    ETAT.n0 = Math.max(0, Math.min(NSEM - 1, o.n || 0));
+    ETAT.choix = o.choix && o.choix.length ? o.choix.map(x => ({ d: new Date(x.d), t: +x.t })).sort((a, b) => a.d - b.d || a.t - b.t) : null;
+    ETAT.q = ETAT.choix ? { t: "choix" } : { t: "sem", n: ETAT.n0 };
     ETAT.p = (o.nom && prestas().find(p => p.nom === o.nom)) || laPresta();
-    const u = lien(), c0 = CACHE[cleC(ETAT.n, ETAT.p)];
-    ouvre(`<div class="dsp"><h3>Mes dispos</h3>
-      ${puces()}
-      <div class="dsp-sem"><button data-dsp="sav" aria-label="Semaine d’avant">‹</button><div></div><button data-dsp="sap" aria-label="Semaine d’après">›</button></div>
-      <div class="dsp-apercu${c0 ? "" : " charge"}" aria-label="Glisse à gauche ou à droite pour changer de semaine">${c0 ? apercuHtml(c0) : ""}</div>
+    const u = lien(), c0 = CACHE[cleC(ETAT.q, ETAT.p)];
+    ouvre(`<div class="dsp">${tete()}
+      ${enTete()}
+      <div class="dsp-apercu${c0 ? "" : " charge"}" aria-label="Glisse à gauche ou à droite pour changer">${c0 ? apercuHtml(c0) : ""}</div>
       <div class="dsp-resa"><span>Elles réservent</span><div class="dsp-bascule dsp-petit">${[["ligne", "En ligne"], ["insta", "Par Insta"]].map(([m, t]) => `<button data-dsp="resa" data-m="${m}" class="${RESA() === m ? "on" : ""}">${t}</button>`).join("")}</div></div>
       <button class="btn dsp-btn" data-dsp="partage"${c0 ? "" : " disabled"}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>Partager en story</button>
       ${!MEDIA() && peutPartager() ? `<div class="dsp-astuce">Puis touche « Enregistrer l’image »</div>` : ""}
       <div class="dsp-copie${u || RESA() === "insta" ? "" : " non"}" aria-live="polite">${copieTxt(u)}</div></div>`);
     E.querySelector(".feuille").classList.add("dsp-f"); majSem();
-    { const on = E.querySelector(".dsp-puces .on"); if (on) on.scrollIntoView({ block: "nearest", inline: "center" }); }
     if (u && RESA() === "ligne") copie().then(ok => { const m = E.querySelector(".dsp-copie"); if (m && !ok) { m.classList.add("attend"); m.innerHTML = "<i></i>Ton lien sera copié quand tu partageras"; } });
-    prepare(ETAT.n).then(() => prechauffe(true, ETAT.p)); }
+    prepare(ETAT.q).then(() => prechauffe(true, ETAT.p)); }
   /* 26/11 : le rond « Mes dispos » (mes-dispos.js) ouvre la story sur SA semaine et SA prestation */
-  window.__dispoStory = (n, nom) => feuille({ n, nom });
+  window.__dispoStory = (n, nom, choix) => feuille({ n: n || 0, nom, choix });
   /* 19/11 : « ?dispos=1 » ouvre directement « Mes dispos » (pour montrer les versions à Marie) */
   if (/[?&]dispos=1/.test(location.search)) document.addEventListener("loginail-pret", () => setTimeout(() => { try { feuille(); } catch (e) {} }, 1500), { once: true });
   /* l'appli ferme la feuille : on enlève notre marque */
   new MutationObserver(() => { if (!E.classList.contains("fe")) { const f = E.querySelector(".feuille.dsp-f"); if (f) f.classList.remove("dsp-f"); } }).observe(E, { attributes: true, attributeFilter: ["class"] });
-  /* glisser l'image à gauche / à droite = la semaine d'après / d'avant (l'image suit le doigt) */
+  /* glisser l'image à gauche / à droite = la vue d'après / d'avant (l'image suit le doigt) */
   { let x0 = null, y0 = 0, dx = 0, hor = null, pid = null;
     const im = () => E.querySelector(".dsp-apercu img");
     E.addEventListener("pointerdown", e => { const z = e.target.closest && e.target.closest(".dsp-apercu"); if (!z || !im()) return; x0 = e.clientX; y0 = e.clientY; dx = 0; hor = null; pid = e.pointerId; }, true);
     E.addEventListener("pointermove", e => { if (x0 == null || e.pointerId !== pid) return; dx = e.clientX - x0; const dy = e.clientY - y0;
       if (hor == null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) hor = Math.abs(dx) > Math.abs(dy);
-      if (!hor) return; e.preventDefault(); const bord = (ETAT.n <= 0 && dx > 0) || (ETAT.n >= NSEM - 1 && dx < 0) ? .3 : 1, i = im();
+      if (!hor) return; e.preventDefault(); const bord = !voisin(ETAT.q, dx > 0 ? -1 : 1) ? .3 : 1, i = im();
       if (i) { i.style.transition = "none"; i.style.transform = `translateX(${dx * bord}px) rotate(${dx * bord / 60}deg)`; } }, { capture: true, passive: false });
     const fin = e => { if (x0 == null || (e && e.pointerId !== pid)) return; const d = dx, h = hor; x0 = null;
-      if (!h) return; if (d < -50) versSemaine(ETAT.n + 1, 1); else if (d > 50) versSemaine(ETAT.n - 1, -1); else versSemaine(ETAT.n, 0); };
+      if (!h) return; if (d < -50) versVue(voisin(ETAT.q, 1), 1); else if (d > 50) versVue(voisin(ETAT.q, -1), -1); else versVue(null, 0); };
     E.addEventListener("pointerup", fin, true); E.addEventListener("pointercancel", fin, true); }
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-dsp]"); if (!b) return; e.stopPropagation(); const k = b.dataset.dsp;
     if (k === "ouvre") return feuille();
-    if (k === "sav" || k === "sap") return versSemaine(ETAT.n + (k === "sap" ? 1 : -1), k === "sap" ? 1 : -1);
-    if (k === "presta") { const p = prestas().find(x => x.nom === b.dataset.nom); if (!p || (ETAT.p && ETAT.p.nom === p.nom)) return; ETAT.p = p; ecrit(CLE_P, p.nom);
+    if (k === "sav" || k === "sap") { const d = k === "sap" ? 1 : -1; return versVue(voisin(ETAT.q, d), d); }
+    if (k === "mode") { const m = b.dataset.m, m0 = modeDe(ETAT.q); if (m === m0) return; const ORD = ["choix", "sem", "mois"];
+      /* Mois → ce mois-ci (ou le suivant si celui-ci finit dans moins de 7 jours) ; Semaine → cette semaine
+         (29/11 : en venant des heures choisies, la semaine qu'elle regardait) ; « 4 heures » → ses heures choisies */
+      return versVue(m === "choix" ? { t: "choix" } : m === "mois" ? { t: "mois", n: moisA() } : { t: "sem", n: m0 === "choix" ? ETAT.n0 || 0 : 0 }, ORD.indexOf(m) > ORD.indexOf(m0) ? 1 : -1); }
+    if (k === "pmenu") { const d = E.querySelector(".fc .dsp"); return pmenu(!(d && d.classList.contains("menu-on") && !d.classList.contains("mm"))); }
+    if (k === "mmenu") { if (ETAT.q.t === "choix") return; const d = E.querySelector(".fc .dsp"); return mmenu(!(d && d.classList.contains("mm"))); }
+    if (k === "mchoix") { const n = +b.dataset.n || 0, q0 = ETAT.q; pmenu(false);
+      /* en Mois : ce mois-là ; en Semaine : la 1re semaine de ce mois-là */
+      const q = q0.t === "mois" ? { t: "mois", n } : { t: "sem", n: semDeMois(n) };
+      return versVue(q, (q.n || 0) > (q0.n || 0) ? 1 : -1); }
+    if (k === "presta") { const p = prestas().find(x => x.nom === b.dataset.nom); pmenu(false); if (!p || (ETAT.p && ETAT.p.nom === p.nom)) return; ETAT.p = p; ecrit(CLE_P, p.nom);
       b.parentElement.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); });
-      b.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-      return prepare(ETAT.n).then(() => prechauffe(true, p)); }
+      const pb = E.querySelector(".dsp-presta b"), du = E.querySelector(".dsp-dur"); if (pb) pb.textContent = p.nom; if (du) du.textContent = duree(p.vraie);
+      /* 29/11 : les heures choisies l'étaient pour l'autre prestation (sa durée) : on les oublie, retour à la semaine qu'elle regardait */
+      if (ETAT.choix) { ETAT.choix = null; const tb = E.querySelector('.dsp-vues [data-m="choix"]'); if (tb) tb.remove(); if (ETAT.q.t === "choix") ETAT.q = { t: "sem", n: ETAT.n0 || 0 }; majSem(); }
+      return prepare(ETAT.q).then(() => prechauffe(true, p)); }
     if (k === "resa") { const m = b.dataset.m; if (m === RESA()) return; ecrit("loginail-dispos-resa", m); b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
       const c = E.querySelector(".dsp-copie"), u = lien(); if (c) { c.classList.toggle("non", !u && m === "ligne"); c.classList.remove("attend"); c.innerHTML = copieTxt(u); }
       if (m === "ligne" && u) copie();
-      prepare(ETAT.n); setTimeout(() => prechauffe(true, ETAT.p), 1500); return; }
+      prepare(ETAT.q); setTimeout(() => prechauffe(true, ETAT.p), 1500); return; }
     if (k === "partage") { if (!ETAT.blob) return;
       /* le lien d'abord (pendant que le toucher compte encore), puis le menu Partager du téléphone avec l'image */
       if (RESA() === "ligne") copie().then(ok => { const m = E.querySelector(".dsp-copie"); if (m && ok) { m.classList.remove("attend"); m.innerHTML = "<i></i>Ton lien de réservation est copié"; } });
-      const d = plusJours(lundiDe(new Date()), 7 * ETAT.n), nomF = `${d.getDate()}-${MOIS[d.getMonth()]}` + (ETAT.p ? "-" + ETAT.p.nom.toLowerCase().replace(/[^a-zà-ÿ0-9]+/g, "-").replace(/^-|-$/g, "") : "");
-      const nom = `mes-dispos-${nomF.normalize("NFD").replace(/[\u0300-\u036f]/g, "")}.jpg`, M = MEDIA();
-      if (!M) return partageFichier(ETAT.blob, nom, "Image enregistrée ✓");
-      b.disabled = true;
-      enDataUrl(ETAT.blob).then(u => M.savePhoto({ path: u, fileName: nom.replace(/\.jpg$/, "") }))
-        .then(() => dit("Image enregistrée dans tes photos ✓"))
-        .catch(err => { const m = String((err && err.message) || err || "");
-          if (/denied|refus|permission|authori/i.test(m)) dit("Autorise Loginail dans Réglages › Loginail › Photos");
-          else partageFichier(ETAT.blob, nom, "Image enregistrée ✓"); })
-        .finally(() => { b.disabled = false; }); } }, true);
+      b.disabled = true; enregistre(ETAT.blob, ETAT.q, ETAT.p).finally(() => { b.disabled = false; }); } }, true);
+  /* l'image va dans Photos (appli iPhone) ; sinon le menu Partager du téléphone. Sert à « Partager en story » et à « Enregistrer l’image » (mes-dispos.js). */
+  function enregistre(blob, q, p, fait) {
+    fait = fait || "Image enregistrée dans tes photos ✓";
+    const d = q.t === "sem" ? plusJours(lundiDe(new Date()), 7 * (q.n || 0)) : new Date();
+    const c0 = q.t === "choix" && ETAT.choix ? ETAT.choix[0].d : null;
+    const nomF = (c0 ? `${nbH(ETAT.choix.length).replace(" ", "-")}-${c0.getDate()}-${MOIS[c0.getMonth()]}` : q.t === "mois" ? nomMois(q.n) : `${d.getDate()}-${MOIS[d.getMonth()]}`) + (p ? "-" + p.nom.toLowerCase().replace(/[^a-zà-ÿ0-9]+/g, "-").replace(/^-|-$/g, "") : "");
+    const nom = `mes-dispos-${nomF.normalize("NFD").replace(/[̀-ͯ]/g, "")}.jpg`, M = MEDIA();
+    if (!M) return Promise.resolve(partageFichier(blob, nom, "Image enregistrée ✓"));
+    return enDataUrl(blob).then(u => M.savePhoto({ path: u, fileName: nom.replace(/\.jpg$/, "") }))
+      .then(() => dit(fait))
+      .catch(err => { const m = String((err && err.message) || err || "");
+        if (/denied|refus|permission|authori/i.test(m)) dit("Autorise Loginail dans Réglages › Loginail › Photos");
+        else partageFichier(blob, nom, "Image enregistrée ✓"); }); }
+  /* 29/11 (Marie : « Envoyer mes dispos » ou « Partager mes dispos » ; « partager, ça enregistre dans Photos ») :
+     depuis le panneau « Mes dispos » de l'Agenda (bouton « Enregistrer l’image »), UN toucher = l'image de SA semaine et SA prestation va dans Photos, sans passer par l'aperçu.
+     Le lien de réservation est copié en même temps (dans le toucher), pour le coller sur la story. */
+  /* 29/11 (Marie : « oui, fais-le ») : si elle a touché des heures, l'image n'a QUE ces heures (1 heure = « Nouvelle dispo ») ; sinon toute la semaine */
+  window.__dispoEnregistre = async (n, nom, choix) => {
+    const p = nom === "*toutes" ? null : (nom && prestas().find(x => x.nom === nom)) || laPresta();   /* 29/11 : « Toutes mes dispos » (mes-dispos.js) = sans prestation, durée habituelle */
+    ETAT.choix = choix && choix.length ? choix.map(x => ({ d: new Date(x.d), t: +x.t })).sort((a, b) => a.d - b.d || a.t - b.t) : null;
+    const q = ETAT.choix ? { t: "choix" } : { t: "sem", n: Math.max(0, Math.min(NSEM - 1, n || 0)) };
+    const lienCopie = RESA() === "ligne" ? copie() : Promise.resolve(false);
+    const v = await obtenir(q, p), ok = await lienCopie;
+    return enregistre(v.blob, q, p, ok ? "Dans tes photos ✓ Ton lien est copié" : undefined); };
 
   /* ---------- 6 · le bouton, tout en bas de l'Accueil (16/11, Marie : seulement dans l'Accueil, plus dans l'Agenda) ---------- */
   const vAcc = VUES.acc;
   VUES.acc = () => { const h = vAcc(); setTimeout(() => prechauffe(false), 1200);   /* 19/11 : les images se préparent pendant qu'elle regarde l'Accueil */
     const neuf = lit("loginail-dispos-vu", "") !== "1", s = (() => { try { return site(); } catch (e) { return { fond: null }; } })();
     const vig = s.fond ? `<span class="dsp-vig f100" aria-hidden="true">${s.fond.base === SITE ? s.fond.html.replace(/url\((?!['"]?(data:|https?:))(['"]?)/g, "url($2" + SITE) : s.fond.html}<i></i></span>` : '<span class="dsp-vig" aria-hidden="true"><i></i></span>';
-    return h + `<button class="dsp-ouvre" data-dsp="ouvre">${neuf ? '<span class="dsp-neuf">nouveau</span>' : ""}${vig}<span class="dsp-t"><b>Partager mes dispos</b><small>Ta story de la semaine, prête en 1 clic</small></span><span class="dsp-fl" aria-hidden="true">›</span></button>`; };
+    return h + `<button class="dsp-ouvre" data-dsp="ouvre">${neuf ? '<span class="dsp-neuf">nouveau</span>' : ""}${vig}<span class="dsp-t"><b>Partager mes dispos</b><small>Ta story de la semaine ou du mois, en 1 clic</small></span><span class="dsp-fl" aria-hidden="true">›</span></button>`; };
   /* la vignette montre son fond : on charge les fonds une fois, puis on redessine l'accueil s'il est ouvert */
   chargeFonds().then(() => { if (S.onglet === "acc" && E.querySelector(".ong") && !E.classList.contains("fe")) try { rendu(); } catch (e) {} });
 
@@ -532,7 +703,30 @@
 #E .dsp-vig>i{position:absolute;inset:8px 5px;border-radius:4px;background:rgba(255,255,255,.85);z-index:2}
 @keyframes dspSouffle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(3deg) translateY(-2px)}}
 #E .feuille.dsp-f{max-height:calc(100% - 40px)}
-#E .dsp h3{font:400 30px/1.1 'Italiana','Cormorant Garamond',Georgia,serif;margin:4px 0 0;text-align:center}
+#E .dsp{position:relative}
+/* 29/11 (Marie : « encore le même souci ») : le haut « MES DISPOS / prestation » passait par-dessus la croix × : la toucher ne fermait pas (comme mes-dispos.js) */
+#E .feuille.dsp-f .fe-x{z-index:8}
+#E .dsp-tete{display:flex;flex-direction:column;align-items:center;text-align:center;padding:2px 34px 0}
+#E .dsp h3{margin:0;font:500 11.5px/1.2 Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);text-align:center}   /* 28/11 nuit : comme le rond « Mes dispos » de l'Agenda */
+#E .dsp-presta{max-width:100%;margin-top:8px;padding:4px;border:0;background:none;cursor:pointer;font:500 19px/1.25 Jost,sans-serif;color:var(--v-acc,#B5475E);letter-spacing:.16em;text-transform:uppercase;text-wrap:balance;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .12s}
+#E .dsp-presta:active{opacity:.55}
+#E .dsp-presta b{font-weight:500}
+#E .dsp-presta b::after{content:"";display:inline-block;width:11px;height:11px;margin-left:4px;vertical-align:.1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s}
+#E .dsp.menu-on .dsp-presta b::after{transform:rotate(180deg)}
+#E .dsp-presta.seule b::after{display:none}
+#E .dsp-presta:disabled{cursor:default;opacity:1}
+#E .dsp-dur{margin-top:2px;font-size:13px;font-weight:500;color:var(--v-fonce)}
+#E .dsp-menu{position:absolute;left:0;right:0;top:90px;z-index:6;max-height:min(62vh,400px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:8px;border-radius:26px;background:#FFFDFC;border:1px solid rgba(255,255,255,.95);box-shadow:0 30px 60px -24px rgba(80,30,40,.45),0 0 0 1px rgba(30,28,27,.05);transform-origin:50% 0;opacity:0;transform:translateY(-8px) scale(.96);visibility:hidden;pointer-events:none;transition:opacity .16s ease-in,transform .16s ease-in,visibility 0s .16s}
+#E .dsp-menu::-webkit-scrollbar{display:none}
+#E .dsp.menu-on .dsp-menu{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .22s cubic-bezier(.2,.9,.25,1),transform .22s cubic-bezier(.2,.9,.25,1)}
+#E .dsp-menu button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 16px;border:0;border-radius:18px;background:none;font:inherit;font-size:15.5px;line-height:1.2;text-align:left;cursor:pointer;transition:background .15s,transform .1s}
+#E .dsp-menu button b{min-width:0;font-weight:500;color:var(--v-fonce)}
+#E .dsp-menu button small{flex:none;font-size:13px;color:#7A716B}
+#E .dsp-menu button.on{background:var(--v-h2,#F6E1E5)}
+#E .dsp-menu button.on b,#E .dsp-menu button.on small{color:var(--v-acc,#B5475E)}
+#E .dsp-menu button:active{transform:scale(.97)}
+#E .dsp>*:not(.dsp-tete):not(.dsp-menu){transition:filter .2s,opacity .2s}
+#E .dsp.menu-on>*:not(.dsp-tete):not(.dsp-menu){filter:blur(3px);opacity:.5;pointer-events:none}
 #E .dsp-resa{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px;font-size:13px;color:var(--gris)}
 #E .dsp-bascule.dsp-petit{margin:0;flex:none;width:200px}#E .dsp-bascule.dsp-petit button{height:32px;font-size:13px}
 #E .dsp-bascule{display:flex;background:color-mix(in srgb,var(--v-rose,#F5E6E4) 70%,#E9E2DC);border-radius:99px;padding:3px;margin:12px 0 14px}
@@ -551,22 +745,27 @@
 #E .dsp-copie{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:#2E6B4F;margin-top:12px;text-align:center}
 #E .dsp-copie i{width:7px;height:7px;border-radius:50%;background:#3D8B66;flex:none}
 #E .dsp-copie.non,#E .dsp-copie.attend{color:var(--gris)}#E .dsp-copie.attend i{background:#C9BFB6}
-#E .dsp-puces{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 4px;padding:2px 16px 4px;scroll-padding:0 16px}
-#E .dsp-puces::-webkit-scrollbar{display:none}
-#E .dsp-puces button{flex:none;display:flex;align-items:center;gap:5px;line-height:1;min-height:40px;padding:0 14px;border:0;border-radius:99px;background:#fff;box-shadow:0 0 0 1px rgba(30,28,27,.12);font:inherit;font-size:14px;color:var(--v-fonce);white-space:nowrap;cursor:pointer;transition:background .18s,color .18s,transform .12s}
-#E .dsp-puces button small{font-size:12px;color:var(--gris);transition:color .18s}
-#E .dsp-puces button.on{background:var(--v-acc);color:#fff;box-shadow:none}
-#E .dsp-puces button.on small{color:rgba(255,255,255,.85)}
-#E .dsp-puces button:active,#E .dsp-sem button:active{transform:scale(.96)}
+#E .dsp-sem button:active{transform:scale(.96)}
 #E .dsp-sem{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px}
 #E .dsp-sem div{text-align:center;line-height:1.15}
 #E .dsp-sem b{display:block;font-size:15.5px;font-weight:500;color:var(--v-fonce)}
 #E .dsp-sem small{color:var(--v-acc);font-size:12.5px}
 #E .dsp-sem button{width:44px;height:44px;border:0;border-radius:50%;background:none;font:inherit;font-size:26px;line-height:1;color:var(--v-fonce);cursor:pointer;transition:opacity .2s,transform .12s}
 #E .dsp-sem button:disabled{opacity:.22;cursor:default}
+#E .dsp-sem .dsp-moisb{flex:1;min-width:0;width:auto;height:auto;min-height:44px;padding:3px 6px;border-radius:14px;font-size:inherit;text-align:center;line-height:1.15;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#E .dsp-sem .dsp-moisb:active{transform:scale(.97);opacity:.6}
+#E .dsp-moisb b::after{content:"";display:inline-block;width:9px;height:9px;margin-left:5px;vertical-align:.12em;background:currentColor;opacity:.7;transition:transform .2s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#E .dsp.mm .dsp-moisb b::after{transform:rotate(180deg)}
+#E .dsp-sem.choix .dsp-moisb b::after{display:none}#E .dsp-sem.choix .dsp-moisb{pointer-events:none}
+#E .dsp-mm{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-height:none}
+#E .dsp-mm button{flex-direction:column;justify-content:center;align-items:center;gap:1px;min-height:54px;padding:6px 2px;text-align:center}
+#E .dsp-mm button small{font-size:11.5px}
+#E .dsp.menu-on.mm .dsp-menu:not(.dsp-mm),#E .dsp.menu-on:not(.mm) .dsp-mm{opacity:0;visibility:hidden;pointer-events:none;transition:none}
+#E .dsp.menu-on.mm>.dsp-sem{filter:none;opacity:1;pointer-events:auto}
+#E .dsp-vues{margin:10px 0 6px}
 #E .dsp-apercu{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
 #E .dsp-apercu img{-webkit-user-drag:none;will-change:transform}
-@media (max-height:780px){#E .dsp-apercu{width:min(178px,46vw);margin-bottom:12px}#E .dsp h3{font-size:27px}#E .dsp-puces{margin-top:8px}}
+@media (max-height:780px){#E .dsp-apercu{width:min(178px,46vw);margin-bottom:12px}#E .dsp-presta{font-size:17.5px;margin-top:4px}}
 @media (max-height:620px){#E .dsp-apercu{width:min(140px,40vw)}}
 @media (prefers-reduced-motion:reduce){#E .dsp-vig,#E .dsp-apercu img,#E .dsp-apercu.charge::after{animation:none}}`;
   document.head.appendChild(st);

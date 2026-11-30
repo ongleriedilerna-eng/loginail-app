@@ -9,6 +9,7 @@
   const hFin = d => d.getHours() + " h" + (d.getMinutes() ? " " + p2(d.getMinutes()) : "");   /* 18 h, 18 h 30 */
   const lit = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const ecrit = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  document.addEventListener("input", e => { const t = e.target; if (t && t.id === "c-no") { t.style.height = "50px"; t.style.height = Math.min(150, Math.max(50, t.scrollHeight + 2)) + "px"; } });   /* 29/11 : la note grandit quand on écrit */
   const dom = h => { const t = document.createElement("template"); t.innerHTML = h; return t.content; };
   const enTexte = f => { const d = document.createElement("div"); d.appendChild(f); return d.innerHTML; };
   const svg = (d, w) => `<svg viewBox="0 0 24 24" width="${w || 18}" height="${w || 18}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -133,7 +134,9 @@
       const finie = (der == null || +now >= der) && (ferme != null ? nowM >= ferme : der != null || HO === null);
       if (finie) { const dm = plusJours(new Date(now.getFullYear(), now.getMonth(), now.getDate()), 1), vus = new Map();
         (S.tous || []).concat(S.rdv || []).forEach(r => vus.set(r.id, r));
-        liste = [...vus.values()].filter(r => memeJour(new Date(r.debut), dm) && r.statut !== "annule" && !(window.__estVerrou && __estVerrou(r)))
+        liste = [...vus.values()].filter(r => memeJour(new Date(r.debut), dm) && r.statut !== "annule" && !(window.__estVerrou && __estVerrou(r))
+            /* 29/11 (Marie) : dans « Demain », un simple créneau bloqué ne sert à rien → caché ; un moment avec une note (« seal »…) reste */
+            && (r.cliente_id || ((r.titre || "").trim() && r.titre.trim() !== "Bloqué")))
           .map(r => r.clientes || !r.cliente_id ? r : Object.assign({}, r, { clientes: S.clientes.find(c => c.id === r.cliente_id) })).sort((x, y) => x.debut.localeCompare(y.debut));
         titre = `Demain · ${JOURS[(dm.getDay() + 6) % 7].toLowerCase()} ${dm.getDate()}`; videDemain = !liste.length; } }
     h += `<div class="k">${esc(titre)} <a data-go="ag">Agenda ›</a></div>`;
@@ -187,7 +190,7 @@
     if (v.proch) { const d = new Date(v.proch), q = memeJour(d, now) ? "aujourd’hui " + hh(d) : "prochain rendez-vous le " + jourCourt(v.proch); return n ? n + " · " + q : q.charAt(0).toUpperCase() + q.slice(1); }
     if (!v.n) return "Pas encore venue";
     const mois = Math.floor((now - new Date(v.der)) / (30.44 * 864e5)); if (mois >= 2) return `Dernière visite il y a ${mois} mois`;
-    return n + (v.n >= FIDELE ? " · fidèle ✦" : ""); };
+    return n + (v.n >= FIDELE ? " · fidèle" : ""); };
   const vCl = VUES.cl;
   VUES.cl = () => { const tous = S.clientes, g = GARDE[S.tri]; let h;
     if (g) { S.clientes = tous.filter(g);
@@ -373,7 +376,7 @@
 /* les titres : écrits normalement, Cormorant pour le grand titre */
 #E .tete{align-items:flex-end;margin-bottom:0;gap:10px}
 #E .tete small{font-size:13px;letter-spacing:0;text-transform:none;color:var(--gris)}
-#E .tete h1{font:400 38px/1.05 'Italiana','Cormorant Garamond',Georgia,serif;margin:2px 0 0;letter-spacing:.01em;color:var(--v-encre)}   /* 16/11 (Marie) : Italiana pour tous les titres */
+#E .tete h1{font:650 38px/1.05 'Literata Italique',Georgia,serif;margin:2px 0 0;letter-spacing:-.01em;color:var(--v-encre)}   /* 28/11 (D148, Marie) : Literata italique (88 % de taille via polices.css) à la place d'Italiana */
 #E .tete h1 em{font-style:normal;color:var(--v-acc)}
 #E .v-btns{display:flex;gap:8px;flex:none}#E .v-cloche{position:relative}#E .v-cloche svg{transform-origin:50% 12%}
 #E .v-badge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--v-acc);color:#fff;font:500 11px/19px Jost,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
@@ -393,7 +396,7 @@
 @media (prefers-reduced-motion:reduce){#E .v-bv,#E .v-bv-it{animation:none}}
 #E .v-cl-liste .v-h{line-height:1.3;font-size:12.5px;white-space:nowrap;width:auto;min-width:54px}
 #E .v-cl-liste .v-annul .v-h{text-decoration:line-through;opacity:.55}#E .v-cl-liste .v-annule{font-size:12.5px;color:#A04A4A}
-#E .v-haut-acc .tete{container-type:inline-size}#E .v-haut-acc .tete h1{white-space:nowrap;font-size:min(38px,calc((100cqw - 112px) / (var(--n, 21) * .48)))}
+#E .v-haut-acc .tete{container-type:inline-size}#E .v-haut-acc .tete h1{white-space:nowrap;font-size:min(38px,calc((100cqw - 112px) / (var(--n, 21) * .56)))}   /* 28/11 (D148) : Literata italique est plus large qu'Italiana (.48 -> .56 par lettre) : le titre ne pousse plus la cloche */
 #E :is(.k,.lab,.lab2,.fi-k,.form label,.noire small,.fi-noire small,.fi-t3 small,.su-t3 small,.su-b2 small,.k-tot span,.rv-note b,.su-auj2 small,.fi-fid .ht small,.abo small,.deco,.btn,.semaine button small,.tete small){text-transform:none!important;letter-spacing:0!important}
 #E .k{font-size:13px;font-weight:400;color:var(--gris);margin:26px 0 10px}
 #E .k a{font-size:13px;color:var(--v-fonce);text-decoration:none}
@@ -429,8 +432,15 @@
 #E .toast{background:var(--v-fonce);border-radius:14px}
 #E .feuille{background:var(--v-c)}
 #E .feuille:has(.fi-sw){height:100%}   /* 18/11 (Marie) : la fiche d'une cliente s'ouvre tout de suite en grand (avant : petite, puis elle grandissait quand l'historique arrivait) */
-#E .feuille h3{font:500 28px/1.1 'Cormorant Garamond',Georgia,serif;letter-spacing:0}
+#E .feuille h3{font:650 28px/1.1 'Literata Italique',Georgia,serif;letter-spacing:-.01em}   /* 29/11 (D149, Marie : « Nouvelle cliente, l'écriture me plaît pas ») : titres des fiches en Literata italique, comme les titres des onglets */
+/* 29/11 (Marie : « je veux que Ajouter soit visible, la note plus petite ») : la note fait 1 ligne et grandit quand on écrit ; le bouton Ajouter / Enregistrer reste toujours visible en bas */
+#E .fc #c-no{height:50px;min-height:50px;max-height:150px;overflow-y:auto}
+#E .fc [data-a="cli-ok"]{position:sticky;bottom:-56px;z-index:3;margin-top:24px;box-shadow:0 0 0 10px var(--v-c),0 -10px 12px 4px var(--v-c)}
 #E .chip.on,#E .su-puces button.on,#E .fi-puces button.on{background:var(--v-fonce)!important;color:#fff!important}
+/* 29/11 (Marie) : « Fermer mon salon » écrit comme le mois de l'Agenda (D148) ; « Vacances » choisi et « Fermer ce jour » dans la couleur de l'appli, plus en noir */
+#E .feuille h3.cg-t{font:500 19px/1.25 Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--v-acc,#B5475E);margin:4px 34px 6px;text-wrap:balance}
+#E .su-puces.cg-p button.on{background:var(--v-acc,#B5475E)!important}
+#E .btn.cg-b{background:var(--v-acc,#B5475E)}
 /* les pastilles « en ligne » : texte un peu plus foncé pour bien se lire */
 #E .en-ligne,#E .v-pastille{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--v-rose)!important;color:color-mix(in srgb,var(--v-acc) 74%,#000)!important;font-size:11px;font-style:normal;font-weight:400;vertical-align:1px}
 #E .noire{border-radius:24px}
@@ -506,7 +516,7 @@
 #E .semaine button b{font:500 22px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;color:var(--v-encre)}
 #E .semaine button i{width:4px;height:4px;margin-top:3px;background:transparent}
 #E .semaine button.plein i{background:var(--v-acc);opacity:.6}
-#E .semaine button.on{background:var(--v-fonce)}
+#E .semaine button.on{background:var(--v-acc,#B5475E)}   /* 29/11 (Marie) : le jour choisi dans la couleur de l'appli, plus en noir */
 #E .semaine button.on small{color:rgba(255,255,255,.7)}#E .semaine button.on b{color:#fff}#E .semaine button.on i{background:#fff;opacity:1}
 #E .semaine button.fj{opacity:1}#E .semaine button.fj b{color:#C9BFB6;text-decoration:none}
 #E .vue.on[data-p="ag"]{display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
@@ -577,7 +587,7 @@
 @media (min-width:1000px) and (orientation:landscape){html.plein #E .vue[data-p="ag"]>.pap{margin-left:-34px;margin-right:-34px;box-shadow:0 -1px 0 #E9E5E2,16px 0 0 #fff}}
 #E .v-now{position:absolute;left:46px;right:0;height:0;border-top:1.5px solid var(--v-acc);z-index:1;pointer-events:none}
 #E .v-now:before{content:"";position:absolute;left:-4px;top:-4.5px;width:7px;height:7px;border-radius:50%;background:var(--v-acc)}
-#E .v-fab{position:absolute;z-index:69;right:max(20px,calc((100% - 560px)/2 + 20px));bottom:calc(max(24px,env(safe-area-inset-bottom)) + 78px);width:42px;height:42px;border-radius:50%;border:0;background:var(--v-fonce);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 14px 30px -12px rgba(42,27,30,.6);transition:transform .12s;animation:vFab .3s cubic-bezier(.3,1.4,.5,1)}
+#E .v-fab{position:absolute;z-index:69;right:max(20px,calc((100% - 560px)/2 + 20px));bottom:calc(max(24px,env(safe-area-inset-bottom)) + 78px);width:42px;height:42px;border-radius:50%;border:0;background:var(--v-acc,#B5475E);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 14px 30px -12px color-mix(in srgb,var(--v-acc,#B5475E) 75%,#000);transition:transform .12s;animation:vFab .3s cubic-bezier(.3,1.4,.5,1)}
 #E .v-fab[hidden]{display:none}
 /* 22/11 (Marie) : le « + » à la taille des ronds du haut ; le doigt garde une zone plus large */
 #E .v-fab:before{content:"";position:absolute;inset:-5px;border-radius:50%}
