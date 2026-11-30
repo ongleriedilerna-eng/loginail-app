@@ -24,6 +24,22 @@ const I = {
   lo: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>',
   tel: '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
   msg: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>' };
+/* 30/11 (D174, Marie : « plus comme Apple, plus rond ») : les icônes de la barre du bas, traits ronds ; l'onglet choisi montre la version PLEINE (.ic-p), les autres le trait (.ic-t). Clientes = 2 personnes. */
+const T = 'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"';
+const P = 'fill="currentColor" fill-rule="evenodd"';
+const ICO_BAS = {
+  acc: [`<path ${T} d="M4 10.4 11.1 4.5a1.4 1.4 0 0 1 1.8 0L20 10.4V19a2 2 0 0 1-2 2h-3.3v-5a1 1 0 0 0-1-1h-3.4a1 1 0 0 0-1 1v5H6a2 2 0 0 1-2-2z"/>`,
+        `<path ${P} d="M4 10.4 11.1 4.5a1.4 1.4 0 0 1 1.8 0L20 10.4V19a2 2 0 0 1-2 2h-3.3v-5a1 1 0 0 0-1-1h-3.4a1 1 0 0 0-1 1v5H6a2 2 0 0 1-2-2z"/>`],
+  ag:  [`<g ${T}><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 9.8h17M8 3v3.6M16 3v3.6"/></g><g fill="currentColor"><circle cx="8.3" cy="13.6" r="1.1"/><circle cx="12" cy="13.6" r="1.1"/><circle cx="15.7" cy="13.6" r="1.1"/><circle cx="8.3" cy="17" r="1.1"/><circle cx="12" cy="17" r="1.1"/></g>`,
+        `<path ${P} d="M7.5 5V3.6a.95.95 0 0 1 1.9 0V5h5.2V3.6a.95.95 0 0 1 1.9 0V5h.5a4 4 0 0 1 4 4v7.5a4 4 0 0 1-4 4h-10a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zM4.5 10.4v6.1a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-6.1z M8.3 12.5a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 1 0 0-2.2z M12 12.5a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 1 0 0-2.2z M15.7 12.5a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 1 0 0-2.2z M8.3 15.9a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 1 0 0-2.2z M12 15.9a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 1 0 0-2.2z"/>`],
+  cl:  [`<g ${T}><circle cx="9" cy="8.6" r="3.3"/><path d="M3.2 19.6c.6-3.4 3-5.3 5.8-5.3s5.2 1.9 5.8 5.3"/><path d="M15.4 5.6a3 3 0 0 1 0 5.8M17.4 14.6c1.8.6 3 2.2 3.4 4.6"/></g>`,
+        `<g ${P}><circle cx="9" cy="8.6" r="3.6"/><path d="M2.6 19.3c.6-3.6 3.2-5.7 6.4-5.7s5.8 2.1 6.4 5.7a1.1 1.1 0 0 1-1.1 1.3H3.7a1.1 1.1 0 0 1-1.1-1.3z"/><path d="M15.6 5.1a3.6 3.6 0 0 1 0 7c-.6.1-.9-.6-.5-1a4.6 4.6 0 0 0 0-5c-.4-.4-.1-1.1.5-1z M17.6 14c2.2.6 3.6 2.4 4 5.1a1.1 1.1 0 0 1-1.1 1.4h-2.2c.4-2.4-.3-4.6-1.6-6-.3-.3 0-.6.9-.5z"/></g>`],
+  si:  [`<g ${T}><rect x="6.3" y="2.6" width="11.4" height="18.8" rx="3.3"/><path d="M10.6 18h2.8"/></g>`,
+        `<path ${P} d="M9.6 2.6h4.8a3.3 3.3 0 0 1 3.3 3.3v12.2a3.3 3.3 0 0 1-3.3 3.3H9.6a3.3 3.3 0 0 1-3.3-3.3V5.9a3.3 3.3 0 0 1 3.3-3.3z M10.6 17.1a.9.9 0 0 0 0 1.8h2.8a.9.9 0 0 0 0-1.8z"/>`],
+  re:  [`<g ${T}><path d="M12.2 2.8h-.4a1.8 1.8 0 0 0-1.8 1.8v.2a1.8 1.8 0 0 1-.9 1.5l-.4.2a1.8 1.8 0 0 1-1.8 0l-.2-.1a1.8 1.8 0 0 0-2.4.7l-.2.3a1.8 1.8 0 0 0 .7 2.4l.2.1a1.8 1.8 0 0 1 .9 1.6v.5a1.8 1.8 0 0 1-.9 1.6l-.2.1a1.8 1.8 0 0 0-.7 2.4l.2.3a1.8 1.8 0 0 0 2.4.7l.2-.1a1.8 1.8 0 0 1 1.8 0l.4.2a1.8 1.8 0 0 1 .9 1.5v.2a1.8 1.8 0 0 0 1.8 1.8h.4a1.8 1.8 0 0 0 1.8-1.8v-.2a1.8 1.8 0 0 1 .9-1.5l.4-.2a1.8 1.8 0 0 1 1.8 0l.2.1a1.8 1.8 0 0 0 2.4-.7l.2-.3a1.8 1.8 0 0 0-.7-2.4l-.2-.1a1.8 1.8 0 0 1-.9-1.6v-.5a1.8 1.8 0 0 1 .9-1.6l.2-.1a1.8 1.8 0 0 0 .7-2.4l-.2-.3a1.8 1.8 0 0 0-2.4-.7l-.2.1a1.8 1.8 0 0 1-1.8 0l-.4-.2a1.8 1.8 0 0 1-.9-1.5v-.2a1.8 1.8 0 0 0-1.8-1.8z"/><circle cx="12" cy="12" r="2.8"/></g>`,
+        `<path ${P} d="M12.2 2.8h-.4a1.8 1.8 0 0 0-1.8 1.8v.2a1.8 1.8 0 0 1-.9 1.5l-.4.2a1.8 1.8 0 0 1-1.8 0l-.2-.1a1.8 1.8 0 0 0-2.4.7l-.2.3a1.8 1.8 0 0 0 .7 2.4l.2.1a1.8 1.8 0 0 1 .9 1.6v.5a1.8 1.8 0 0 1-.9 1.6l-.2.1a1.8 1.8 0 0 0-.7 2.4l.2.3a1.8 1.8 0 0 0 2.4.7l.2-.1a1.8 1.8 0 0 1 1.8 0l.4.2a1.8 1.8 0 0 1 .9 1.5v.2a1.8 1.8 0 0 0 1.8 1.8h.4a1.8 1.8 0 0 0 1.8-1.8v-.2a1.8 1.8 0 0 1 .9-1.5l.4-.2a1.8 1.8 0 0 1 1.8 0l.2.1a1.8 1.8 0 0 0 2.4-.7l.2-.3a1.8 1.8 0 0 0-.7-2.4l-.2-.1a1.8 1.8 0 0 1-.9-1.6v-.5a1.8 1.8 0 0 1 .9-1.6l.2-.1a1.8 1.8 0 0 0 .7-2.4l-.2-.3a1.8 1.8 0 0 0-2.4-.7l-.2.1a1.8 1.8 0 0 1-1.8 0l-.4-.2a1.8 1.8 0 0 1-.9-1.5v-.2a1.8 1.8 0 0 0-1.8-1.8z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"/>`]
+};
+const icoBas = k => `<svg class="ic-t" viewBox="0 0 24 24" aria-hidden="true">${ICO_BAS[k][0]}</svg><svg class="ic-p" viewBox="0 0 24 24" aria-hidden="true">${ICO_BAS[k][1]}</svg>`;
 const ONG = [["acc", "Accueil"], ["ag", "Planning"], ["cl", "Clientes"], ["si", "Mon site"], ["re", "Réglages"]];
 const S = { user: null, profil: {}, prestations: [], clientes: [], rdv: [], site: null, onglet: "acc", lundi: lundiDe(new Date()), jour: new Date(), cherche: "", vis: {}, tri: (() => { try { return localStorage.getItem("loginail-tri") || "az"; } catch (e) { return "az"; } })() };
 let OUV = 8 * 60, FERM = 20 * 60; const R = 30;
@@ -56,7 +72,7 @@ addEventListener("pagehide", () => { if (_aEnvoyer) envoieSite(); }); /* l'agend
 /* ---------- le squelette (comme la démo) ---------- */
 function squelette() {
   E.innerHTML = ONG.map(o => `<div class="vue" data-p="${o[0]}"></div>`).join("")
-    + `<nav class="ong o1">${ONG.map(o => `<button data-go="${o[0]}">${I[o[0]]}<span>${o[1]}</span></button>`).join("")}</nav>`
+    + `<nav class="ong o1">${ONG.map(o => `<button data-go="${o[0]}">${icoBas(o[0])}<span>${o[1]}</span></button>`).join("")}</nav>`
     + '<div class="voile" data-a="fermer"></div><div class="feuille"><div class="poig"></div><div class="fc"></div></div><div class="toast"></div>';
 }
 /* 13/11 (Apple) : sur iPhone, un fichier ne se télécharge pas : on l'ouvre avec « Partager » (Enregistrer dans Fichiers, Mail…) */

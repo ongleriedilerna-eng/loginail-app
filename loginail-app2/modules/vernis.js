@@ -436,6 +436,15 @@
 #E .ong.o1 button.on{color:var(--v-fonce)}
 #E .ong.o1 svg{width:24px;height:24px;stroke-width:1.5}
 #E .ong.o1 button.on svg{stroke-width:1.9}
+/* 30/11 (D174, Marie : « B · Capsule ») : la barre du bas = une capsule arrondie qui flotte, l'onglet choisi dans une pastille rose ;
+   fond PLEIN (le texte se voyait à travers une capsule transparente). Maquette : site/idees/icones-bas-3011.html */
+#E .ong.o1{left:max(12px,calc((100% - 560px)/2))!important;right:max(12px,calc((100% - 560px)/2))!important;bottom:max(16px,env(safe-area-inset-bottom))!important;min-height:0;padding:5px;border-radius:34px;border:1px solid rgba(255,255,255,.75);border-top:1px solid rgba(255,255,255,.75);background:#FBF8F5!important;box-shadow:0 18px 36px -18px rgba(60,30,35,.45),inset 0 1px 0 rgba(255,255,255,.8);align-items:center}
+#E .ong.o1 button{height:56px;border-radius:28px;font-size:10px;font-weight:500;gap:3px;transition:background .25s,color .2s,transform .12s}
+#E .ong.o1 button.on{background:color-mix(in srgb,var(--v-acc,#B5475E) 16%,#fff)!important;font-weight:600}
+#E .ong.o1 button:active{transform:scale(.94)}
+#E .ong.o1 svg.ic-t,#E .ong.o1 svg.ic-p{width:24px;height:24px;stroke:none;fill:none}
+#E .ong.o1 svg.ic-p,#E .ong.o1 button.on svg.ic-t{display:none}
+#E .ong.o1 button.on svg.ic-p{display:block}
 #E .toast{background:var(--v-fonce);border-radius:14px}
 #E .feuille{background:var(--v-c)}
 #E .feuille:has(.fi-sw){height:100%}   /* 18/11 (Marie) : la fiche d'une cliente s'ouvre tout de suite en grand (avant : petite, puis elle grandissait quand l'historique arrivait) */
