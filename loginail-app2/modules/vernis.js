@@ -489,6 +489,7 @@
 #E .v-chiffres div{padding:0 4px;min-width:0}
 #E .v-chiffres div+div{border-left:1px solid var(--v-trait);padding-left:16px}
 #E .v-chiffres b{display:block;font:500 28px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;white-space:nowrap}
+#E .vue[data-p="acc"] .v-chiffres b{font:500 clamp(15px,4.9vw,19px)/30px Jost,sans-serif;letter-spacing:.16em;color:var(--v-acc)}@media(max-width:359px){#E .vue[data-p="acc"] .v-chiffres b{letter-spacing:.05em}}   /* 30/11 (D168, Marie : « c'est la numéro 1 ») : les 3 chiffres de l'Accueil comme le mois NOVEMBRE de l'Agenda */
 #E .v-chiffres span{font-size:12.5px;color:var(--gris)}
 #E .v-maint{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid var(--v-trait);font-size:15px;cursor:pointer}
 #E .v-pulse{width:8px;height:8px;border-radius:50%;background:#3D8B66;box-shadow:0 0 0 4px rgba(61,139,102,.15);flex:none;animation:vPulse 2s ease-in-out infinite}
