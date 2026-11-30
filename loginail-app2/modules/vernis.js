@@ -378,6 +378,7 @@
 #E .tete small{font-size:13px;letter-spacing:0;text-transform:none;color:var(--gris)}
 #E .tete h1{font:650 38px/1.05 'Literata Italique',Georgia,serif;margin:2px 0 0;letter-spacing:-.01em;color:var(--v-encre)}   /* 28/11 (D148, Marie) : Literata italique (88 % de taille via polices.css) à la place d'Italiana */
 #E .tete h1 em{font-style:normal;color:var(--v-acc)}
+#E .v-haut-acc .tete h1 em{color:inherit}   /* 29/11 (D165, Marie : « je voulais qu'il soit noir, pas qu'il change de couleur ») : la date de l'Accueil reste foncée, dans toutes les couleurs */
 #E .v-btns{display:flex;gap:8px;flex:none}#E .v-cloche{position:relative}#E .v-cloche svg{transform-origin:50% 12%}
 #E .v-badge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--v-acc);color:#fff;font:500 11px/19px Jost,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
 #E .v-cloche.sonne svg{animation:v-sonne .9s .35s ease-in-out 2}
@@ -396,7 +397,13 @@
 @media (prefers-reduced-motion:reduce){#E .v-bv,#E .v-bv-it{animation:none}}
 #E .v-cl-liste .v-h{line-height:1.3;font-size:12.5px;white-space:nowrap;width:auto;min-width:54px}
 #E .v-cl-liste .v-annul .v-h{text-decoration:line-through;opacity:.55}#E .v-cl-liste .v-annule{font-size:12.5px;color:#A04A4A}
-#E .v-haut-acc .tete{container-type:inline-size}#E .v-haut-acc .tete h1{white-space:nowrap;font-size:min(38px,calc((100cqw - 112px) / (var(--n, 21) * .56)))}   /* 28/11 (D148) : Literata italique est plus large qu'Italiana (.48 -> .56 par lettre) : le titre ne pousse plus la cloche */
+#E .v-haut-acc .tete{container-type:inline-size}#E .v-haut-acc .tete h1{white-space:nowrap;font-size:min(38px,calc((100cqw - 50px) / (var(--n, 21) * .56)))}
+/* 29/11 (Marie : « la cloche et le point d'interrogation plus petits, l'un au-dessus de l'autre, pas à côté ») : 34 px, en colonne ;
+   la date gagne la place d'un bouton (100cqw - 50px au lieu de - 112px) */
+#E .v-haut-acc .v-btns{flex-direction:column;gap:6px;align-self:flex-start}
+#E .v-haut-acc .v-btns .ai-b{width:34px;height:34px;font-size:15px}
+#E .v-haut-acc .v-cloche svg{width:17px;height:17px}
+#E .v-haut-acc .v-badge{top:-5px;right:-6px;min-width:16px;height:16px;padding:0 4px;font-size:10px;line-height:16px}   /* 28/11 (D148) : Literata italique est plus large qu'Italiana (.48 -> .56 par lettre) : le titre ne pousse plus la cloche */
 #E :is(.k,.lab,.lab2,.fi-k,.form label,.noire small,.fi-noire small,.fi-t3 small,.su-t3 small,.su-b2 small,.k-tot span,.rv-note b,.su-auj2 small,.fi-fid .ht small,.abo small,.deco,.btn,.semaine button small,.tete small){text-transform:none!important;letter-spacing:0!important}
 #E .k{font-size:13px;font-weight:400;color:var(--gris);margin:26px 0 10px}
 #E .k a{font-size:13px;color:var(--v-fonce);text-decoration:none}
