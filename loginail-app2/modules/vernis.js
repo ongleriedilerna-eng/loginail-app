@@ -397,12 +397,12 @@
 @media (prefers-reduced-motion:reduce){#E .v-bv,#E .v-bv-it{animation:none}}
 #E .v-cl-liste .v-h{line-height:1.3;font-size:12.5px;white-space:nowrap;width:auto;min-width:54px}
 #E .v-cl-liste .v-annul .v-h{text-decoration:line-through;opacity:.55}#E .v-cl-liste .v-annule{font-size:12.5px;color:#A04A4A}
-#E .v-haut-acc .tete{container-type:inline-size}#E .v-haut-acc .tete h1{white-space:nowrap;font-size:min(38px,calc((100cqw - 50px) / (var(--n, 21) * .56)))}
+#E .v-haut-acc .tete{container-type:inline-size}#E .v-haut-acc .tete h1{white-space:nowrap;font-size:min(38px,calc((100cqw - 104px) / (var(--n, 21) * .56)))}
 /* 29/11 (Marie : « la cloche et le point d'interrogation plus petits, l'un au-dessus de l'autre, pas à côté ») : 34 px, en colonne ;
    la date gagne la place d'un bouton (100cqw - 50px au lieu de - 112px) */
-#E .v-haut-acc .v-btns{flex-direction:column;gap:6px;align-self:flex-start}
-#E .v-haut-acc .v-btns .ai-b{width:34px;height:34px;font-size:15px}
-#E .v-haut-acc .v-cloche svg{width:17px;height:17px}
+/* 01/12 (Marie : « au final, la cloche et le ? côte à côte, et de la même taille que les autres ronds ») : on remet en ligne, taille normale (42 px comme Agenda, Clientes…) */
+#E .v-haut-acc .v-btns{flex-direction:row;gap:8px;align-self:flex-start}
+#E .v-haut-acc .v-btns .ai-b{width:40px;height:40px}   /* comme les ronds de Clientes */
 #E .v-haut-acc .v-badge{top:-5px;right:-6px;min-width:16px;height:16px;padding:0 4px;font-size:10px;line-height:16px}   /* 28/11 (D148) : Literata italique est plus large qu'Italiana (.48 -> .56 par lettre) : le titre ne pousse plus la cloche */
 #E :is(.k,.lab,.lab2,.fi-k,.form label,.noire small,.fi-noire small,.fi-t3 small,.su-t3 small,.su-b2 small,.k-tot span,.rv-note b,.su-auj2 small,.fi-fid .ht small,.abo small,.deco,.btn,.semaine button small,.tete small){text-transform:none!important;letter-spacing:0!important}
 #E .k{font-size:13px;font-weight:400;color:var(--gris);margin:26px 0 10px}
@@ -575,10 +575,11 @@
 #E .vue[data-p] .tete>div:first-child{align-self:flex-start}
 #E .vue[data-p] .tete small{height:14px;line-height:14px;overflow:visible;white-space:nowrap}
 #E .vue[data-p] .v-haut-acc .tete>div:first-child{padding-top:14px}
-#E .vue[data-p] .v-haut-acc .tete{position:relative}#E .vue[data-p] .v-haut-acc .v-btns{position:absolute;top:0;right:0}   /* la cloche et le ? ne poussent plus rien : la ligne sous la date reste collée à la date */
-#E .vue[data-p] .v-haut-acc .tete>div:first-child{padding-right:46px}
+#E .vue[data-p] .v-haut-acc .tete{position:relative}#E .vue[data-p] .v-haut-acc .v-btns{position:absolute;top:6px;right:0}   /* la cloche et le ? ne poussent plus rien : la ligne sous la date reste collée à la date */
+#E .vue[data-p] .v-haut-acc .tete>div:first-child{padding-right:100px}
+#E .vue[data-p] .v-haut-acc .tete h1{font-size:min(30px,calc((100cqw - 46px) / 11.8),calc((100cqw - 100px) / (var(--n, 21) * .58)))!important}   /* 01/12 : même taille que les autres titres ; seulement une date longue sur petit téléphone rétrécit pour ne pas toucher la cloche */
 #E .vue[data-p] .pj-l1{font-size:clamp(12px,calc((100vw - 96px) / 19.4),16.5px)}   /* la ligne sous la date s'arrête avant le rond « ? » */
-#E .vue[data-p] .v-haut-acc .tete{min-height:76px}#E .vue[data-p="acc"]:has(.pj-l1) .v-haut-acc .tete{min-height:0}   /* Accueil normal : les cartes restent sous la cloche et le ? ; 1er jour : la ligne colle à la date */
+#E .vue[data-p] .v-haut-acc .tete{min-height:50px}#E .vue[data-p="acc"]:has(.pj-l1) .v-haut-acc .tete{min-height:0}   /* Accueil normal : les cartes restent sous la cloche et le ? ; 1er jour : la ligne colle à la date */
 #E .vue[data-p="ag"] .v-haut{padding-bottom:10px}
 #E .vue[data-p="ag"] .nav-sem{margin:8px 0 4px;font-size:12px}
 #E .vue[data-p="ag"] .nav-sem button{width:30px;height:30px;font-size:14px}
