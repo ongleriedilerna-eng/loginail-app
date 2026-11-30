@@ -38,10 +38,10 @@
     document.head.appendChild(s2); }
 
   const st = document.createElement("style");
-  st.textContent = `#E .av-titre{display:inline-grid;grid-template-columns:auto auto;align-items:center;justify-items:start;column-gap:5px;text-align:left;min-height:44px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
-#E .av-titre svg{flex:none;width:13px;height:13px;transition:transform .2s}
+  st.textContent = `#E .av-titre{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin:2px 0 0;padding:3px 14px 5px 16px;border:0;border-radius:999px;background:#fff;box-shadow:0 2px 10px -4px rgba(0,0,0,.25);color:inherit;font:inherit;font-size:.87em;line-height:1.1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+#E .av-titre:active{transform:scale(.96)}
+#E .av-titre svg{flex:none;width:14px;height:14px;transition:transform .2s}
 #E .av-titre[aria-expanded=true] svg{transform:rotate(180deg)}
-#E .av-titre small.av-mode{grid-column:1/-1;display:block;margin-top:1px;font:400 12px/15px Jost,sans-serif;color:var(--gris)}
 #E .av-tete .v-ronds{margin-bottom:11px}
 #E .av-tete .su-auj2{padding:0 11px!important;font-size:13px!important}
 #E .av-tete .su-auj2 svg{display:none}
@@ -182,8 +182,9 @@
     const f = document.createElement("div"); f.innerHTML = h0;
     const t = f.querySelector(".tete"), h1 = t && t.querySelector("h1"); if (!h1) return h0;
     t.classList.add("av-tete");
-    /* 22/11 (Marie) : en tout petit sous « Agenda », la vue où elle est */
-    h1.innerHTML = '<button class="av-titre" data-av="menu" aria-haspopup="menu" aria-expanded="false"><span>Agenda</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' + `<small class="av-mode">${MODES.find(m => m[0] === mode)[1]}</small></button>`;
+    /* 30/11 (D167, Marie : « Je garde B ») : le titre dit la vue (Jour, Semaine ou Mois), dans une pilule blanche avec la flèche
+       (avant : « Agenda » + la vue en tout petit dessous, personne ne comprenait qu'on pouvait changer). Maquette : site/idees/agenda-titre-3011.html (B). */
+    h1.innerHTML = `<button class="av-titre" data-av="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Vue ${MODES.find(m => m[0] === mode)[1]}, changer de vue"><span>${MODES.find(m => m[0] === mode)[1]}</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
     const ns = f.querySelector(".nav-sem>span"); if (ns) { ns.setAttribute("role", "button"); ns.setAttribute("aria-haspopup", "dialog"); ns.title = "Choisir un mois"; }   /* 28/11 : toucher = tous les mois */
     /* 30/11 (Marie : « en semaine c'est joli, il y a marqué décembre comme j'aime ; en mois et en jour, non ») :
        les 3 vues écrivent le mois pareil, en grand entre les flèches (comme le choix des mois), le détail en petit dessous. */
