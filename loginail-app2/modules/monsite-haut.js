@@ -3,8 +3,7 @@
        le toucher ouvre le détail. Sous le gros bouton « Personnaliser mon site », on arrive directement à « Mon contenu ».
    2 · « Changer de style », « Personnaliser » et « Mes charms » disparaissent : ils doublaient le gros bouton
        (appli-pont.html envoie déjà « style » sur la même page que « perso »).
-   3 · Les charms ne sont pas perdus : quand elle enregistre « Personnaliser mon site », la pose des charms s'ouvre juste après
-       (même page qu'avant, charms-presentoir.html), et la croix permet de passer. Aucune page du site n'est changée.
+   3 · (30/11 : enlevé) après « Personnaliser mon site », la pose des charms ne s'ouvre plus : les charms sont dans le studio (D135).
    Chargé après vernis.js et monsite.js. */
 (function () {
   let resume = null;   /* le détail du mois, lu dans la page dessinée par vernis.js */
@@ -75,30 +74,13 @@
     const d = document.createElement("div"); d.appendChild(f); return d.innerHTML;
   };
 
-  /* 3 · après « Personnaliser mon site », la pose des charms */
-  let enchaine = false;
+  /* 3 · 30/11 (Marie : « quand j'appuie sur J'ai fini, ça me fait Mon site est à jour, ça me refait l'écran de chargement et ensuite
+     ça me remet dans la création, il faut que je réappuie encore sur J'ai fini ») : on N'ouvre PLUS la pose des charms après
+     « Personnaliser mon site ». Les charms sont maintenant DANS le studio (D135, 5e bouton) : « J'ai fini » = on revient sur Mon site, c'est tout. */
   addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-msh]");
     if (b) { e.preventDefault(); e.stopPropagation(); if (detail) ouvre(`<div class="msh-b">${detail}</div>`); else if (resume) ouvre(`<h3>Mon site ce mois</h3><div class="msh-detail">${resume}</div>`); return; }
-    const p = e.target.closest && e.target.closest('[data-ms2="nouveau"]');
-    if (p) enchaine = p.dataset.v === "perso";
   }, true);
-  const suite = () => {
-    if (!enchaine) return;
-    enchaine = false;
-    setTimeout(() => {   /* monsite.js vient de fermer la page et de redessiner « Mon site » */
-      if (S.onglet !== "si" || E.querySelector(".ms2-grand")) return;
-      const b = document.createElement("button"); b.hidden = true; b.dataset.ms2 = "nouveau"; b.dataset.v = "charms";
-      E.appendChild(b); b.click(); b.remove();
-      dit("Ton site est à jour ✓ Pose tes charms, ou ferme avec ×");
-    }, 450);
-  };
-  /* seulement loginail.fr (ou ce serveur, en essai sur l'ordinateur), comme monsite.js */
-  const SITEO = /^https?:$/.test(location.protocol) && location.hostname !== "app.loginail.fr" ? location.origin : "https://loginail.fr";
-  addEventListener("message", m => {
-    const d = m.data;
-    if (d === "loginail-site-enregistre" || (m.origin === SITEO && d && typeof d === "object" && d.loginail === "enregistre" && d.br)) suite();
-  });
 
   const st = document.createElement("style");
   st.textContent = `#E .vue[data-p="si"] .tete{align-items:flex-end}
