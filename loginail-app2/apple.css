@@ -42,7 +42,7 @@ html #E .v-haut-acc>.tete{order:0}
 html #E .v-haut-acc>.fdj{order:1}
 html #E .v-haut-acc>.v-prochain{order:2}
 html #E .v-haut-acc>*{order:3}
-html #E .v-haut-acc>.tete{order:0}html #E .v-haut-acc>.fdj{order:1}html #E .v-haut-acc>.v-prochain{order:2}
+html #E .v-haut-acc>.tete{order:0}html #E .v-haut-acc>.fdj{order:1}html #E .v-haut-acc>:is(.pj,.v-prochain){order:2}
 
 /* 7 · Accueil du 1er jour : une seule phrase (« Pour bien démarrer, choisis tes réglages ↓ ») */
 html #E .pj>.pj-l1+.k,html #E .pj-mod{display:none}
