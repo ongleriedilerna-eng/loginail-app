@@ -23,3 +23,33 @@ html #E .liste>.ligne[data-a]:has(.sw:active,button:active){background-color:tra
 @media (prefers-reduced-motion:reduce){
   html #E .sw,html #E .sw:after,html #E .liste>.ligne[data-a]{transition:none}
 }
+
+/* ===== 01/12, 2e passe (Marie : « je vois pas ce qui a changé » → le vrai ménage, celui qui se voit) =====
+   Règle Apple : un fond calme, une seule sorte de carte, la chose importante en premier. */
+
+/* 4 · fond calme : plus de nuage rose en haut de chaque écran (la couleur choisie reste sur les boutons et les icônes) */
+html #E .vue{background:var(--v-c,#FBF8F5)!important}
+
+/* 5 · une seule sorte de carte : blanche, arrondie, sans ombre ni pointillés */
+html #E :is(.v-prochain,.v-bv,.anh,.rv2-p,.avg,.v-maint,.v-cr,.at-ac,.dsp-ouvre,.rl,.liste,.blanche){box-shadow:none!important}
+html #E :is(.v-maint,.v-cr,.rv2-p,.dsp-ouvre,.liste){border-color:transparent!important}
+html #E .v-cr{background:#fff!important;border:0!important}
+html #E .anh{background:#fff!important}
+
+/* 6 · Accueil : la prochaine cliente tout de suite sous la date, les rappels (SIRET, site, anniversaire) après */
+html #E .v-haut-acc{display:flex;flex-direction:column}
+html #E .v-haut-acc>.tete{order:0}
+html #E .v-haut-acc>.fdj{order:1}
+html #E .v-haut-acc>.v-prochain{order:2}
+html #E .v-haut-acc>*{order:3}
+html #E .v-haut-acc>.tete{order:0}html #E .v-haut-acc>.fdj{order:1}html #E .v-haut-acc>.v-prochain{order:2}
+
+/* 7 · Accueil du 1er jour : une seule phrase (« Pour bien démarrer, choisis tes réglages ↓ ») */
+html #E .pj>.pj-l1+.k,html #E .pj-mod{display:none}
+html #E .pj-rg{margin-top:14px}
+
+/* 8 · Planning : moins de lignes avant le premier rendez-vous */
+html #E .v-haut-ag .nav-sem small{display:none}
+html #E .vue:has(.v-haut-ag) .d118-k{color:var(--gris,#776D64)!important;font-weight:400!important}
+html #E .v-haut-ag .nav-sem b{text-transform:none!important;letter-spacing:-.01em!important;color:var(--v-fonce,#2A1B1E)!important;font-weight:600!important}
+html #E .vue:has(.v-haut-ag) .d118-k{display:none!important}
