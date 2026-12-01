@@ -728,13 +728,12 @@ h3 .lap{font-size:11px;vertical-align:4px}
     if (n && fini) { n.classList.add("gros"); n.innerHTML = "En touchant « C’est fini », <b>1 point</b> de fidélité s’ajoute tout seul sur sa fiche";   /* 22/11 (Marie : « sinon, on ne comprend pas ») */ fini.parentNode.insertBefore(n, fini); }
     /* sous « Une photo de la pose ? » : envoyer sa carte de fidélité */
     const z = E.querySelector(".fc .ph-bloc[data-rdv]"); if (z && !E.querySelector(".fc .ph-carte") && window.__fid && __fid.on()) { const c = S.clientes.find(x => x.id === z.dataset.cliPh);
-      if (c && c.telephone) { const v = __fid.etat(c); z.insertAdjacentHTML("afterend", `<div class="ph-carte"><span>Sa carte de fidélité · <b class="fp">${v.fait}</b>/${v.f.n}</span><button data-ph="carte" data-cli="${c.id}">Envoyer <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div>`);
-        setTimeout(async () => { try { await chargeVisites(); } catch (x) {} const b = E.querySelector(".fc .ph-carte .fp"); if (b) b.textContent = __fid.etat(c).fait; }, 900); } }
+      if (c && c.telephone) { const v = __fid.etat(c); z.insertAdjacentHTML("afterend", `<div class="ph-carte"><div class="t">Sa carte de fidélité<small><b class="fp">${v.fait}</b> sur ${v.f.n}</small>${window.__carteFid ? __carteFid.mini(v.fait, v.f.n) : ""}</div><button data-ph="carte" data-cli="${c.id}">Envoyer <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div>`);
+        setTimeout(async () => { try { await chargeVisites(); } catch (x) {} const b = E.querySelector(".fc .ph-carte .fp"); if (b) { const w = __fid.etat(c); b.textContent = w.fait; const mi = E.querySelector(".fc .ph-carte .cf-mini"); if (mi && window.__carteFid) mi.outerHTML = __carteFid.mini(w.fait, w.f.n); } }, 900); } }
   }).observe(E, { childList: true, subtree: true });
+  /* 01/12 (D183) : « Envoyer » = l'image de sa carte + le texte (vouvoiement), par le menu de partage de l'iPhone (modules/cartes.js) */
   document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest('[data-ph="carte"]'); if (!b) return; e.stopPropagation(); e.preventDefault();
-    try { await chargeVisites(); } catch (x) {} const c = S.clientes.find(x => x.id === b.dataset.cli); if (!c) return; const v = __fid.etat(c), salon = (S.profil && S.profil.nom_salon) || "";
-    const txt = v.pret ? `Bonjour ${c.prenom || ""}, merci pour votre visite ! Votre carte de fidélité est complète : ${v.f.cadeau} à votre prochain rendez-vous. ${salon}` : `Bonjour ${c.prenom || ""}, merci pour votre visite ! Votre carte de fidélité : ${v.fait} sur ${v.f.n}. Encore ${v.reste} visite${v.reste > 1 ? "s" : ""} avant votre cadeau (${v.f.cadeau}). ${salon}`;
-    location.href = `sms:${tel(c.telephone)}&body=${encodeURIComponent(txt.trim())}`; }, true);
+    const c = S.clientes.find(x => x.id === b.dataset.cli); if (c && window.__carteFid) __carteFid.envoie(c, true, b); }, true);
   /* la semaine suit le doigt, puis la nouvelle arrive du bon côté.
      17/11 (Marie) : un seul code décide (avant, deux codes avec des règles différentes : la semaine pouvait partir sans être remplacée → chiffres invisibles) ;
      dès que le doigt part sur le côté, la page ne défile plus (avant, elle descendait jusqu'en bas de l'agenda). */

@@ -62,7 +62,7 @@
     if (r.statut === "prevu") { duo += `<button class="btn clair" data-a="decaler" data-id="${r.id}" aria-label="Déplacer le rendez-vous">Déplacer</button>`; const pd = document.querySelector('.fc .petits [data-a="decaler"]'); if (pd) pd.remove(); }
     if (duo) x += `<div class="rv-duo">${duo}</div>`;
     { const c = r.cliente_id && S.clientes.find(y => y.id === r.cliente_id); if (c && window.__fid && __fid.on() && r.statut !== "annule") { const e = __fid.etat(c);
-      x += `<div class="rv-fid"><span>Fidélité · <b>${e.fait}</b> sur ${e.f.n}${e.pret ? ` · carte complète : ${esc(e.f.cadeau)}` : ""}</span><button data-rv="fid-plus" data-id="${r.id}">+ 1 point</button></div>${r.statut === "prevu" ? `<div class="rv-fid-n">« C’est fini » ajoute aussi 1 point tout seul.</div>` : ""}`; } }
+      x += `<div class="rv-fid"><div class="t">Fidélité<small>${e.pret ? "Carte complète : " + esc(e.f.cadeau) : `${e.fait} sur ${e.f.n}`}</small>${window.__carteFid ? __carteFid.mini(e.fait, e.f.n) : ""}</div><button data-rv="fid-plus" data-id="${r.id}" aria-label="Ajouter 1 visite">+ 1</button></div>${r.statut === "prevu" ? `<div class="rv-fid-n">« C’est fini » ajoute aussi 1 point tout seul.</div>` : ""}`; } }
     z.insertAdjacentHTML("afterend", x); }).observe(document.body, { childList: true, subtree: true });
 
   /* 24/11 (Marie, D113) : « Horaire » 10:00 → 11:30 avec − / + (15 min) : une cliente plus lente garde son vrai temps.
@@ -189,13 +189,12 @@
 /* ===== 13/11 (Marie, idée B) : « + 1 point » de fidélité dans le rendez-vous ===== */
 (function () {
   const st = document.createElement("style");
-  st.textContent = `.rv-fid{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:16px;padding:11px 12px 11px 14px;font-size:14px;margin-top:12px}
-.rv-fid b{font-weight:500}.rv-fid button{flex:none;border:0;background:var(--acc,#1E1C1B);color:#fff;border-radius:99px;padding:8px 13px;font:inherit;font-size:12.5px}
+  st.textContent = `/* 01/12 (D183) : le dessin de .rv-fid est dans modules/cartes.js */
 .rv-fid-n{font-size:12px;opacity:.6;margin:6px 2px 0;text-align:left}`;
   document.head.appendChild(st);
   document.addEventListener("click", async e => { const a = e.target.closest && e.target.closest('[data-rv="fid-plus"]'); if (!a) return; e.stopPropagation(); e.preventDefault();
     const r = S.rdv.find(x => x.id === a.dataset.id), c = r && S.clientes.find(y => y.id === r.cliente_id); if (!c) return; a.disabled = true;
     await __fid.plus(c); const ev = __fid.etat(c), z = a.closest(".rv-fid");
-    if (z) z.querySelector("span").innerHTML = `Fidélité · <b>${ev.fait}</b> sur ${ev.f.n}${ev.pret ? ` · carte complète : ${esc(ev.f.cadeau)}` : ""}`;
+    if (z) z.querySelector(".t").innerHTML = `Fidélité<small>${ev.pret ? "Carte complète : " + esc(ev.f.cadeau) : `${ev.fait} sur ${ev.f.n}`}</small>${window.__carteFid ? __carteFid.mini(ev.fait, ev.f.n, true) : ""}`;   /* 01/12 (D183) : le rond qui se remplit apparaît en douceur */
     a.disabled = false; dit(ev.pret ? `Carte complète ! ${ev.f.cadeau} pour ${c.prenom || "elle"}` : `+1 point · ${ev.fait} sur ${ev.f.n}`); }, true);
 })();

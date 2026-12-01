@@ -1,0 +1,413 @@
+/* ===== 01/12 (Marie) : LA CARTE DE FIDÉLITÉ « E · les ronds, en doux » (D183) et LA CARTE CADEAU « A · couleur pleine » (D182) =====
+   Maquette qui fait foi : maquettes/fidelite-cadeau-0112/index.html.
+   1 · Fidélité : UNE seule carte, partout la même (Réglages, fiche cliente, rendez-vous, image envoyée à la cliente) :
+       carte blanche, nom du salon en Literata italique, petits ronds fins ; une visite faite = rose pâle + petit point ; le dernier = le cadeau
+       (dessiné en trait fin) ; « 6 visites sur 10 » et en gris « Encore 4 avant votre cadeau : −10 € ». Plus d'étoile ✦, plus de dégradé.
+       Un rond qui se remplit apparaît en douceur (0,5 s ; rien si l'iPhone demande moins d'animations).
+       « Envoyer sa carte » = l'IMAGE de la carte + le texte (vouvoiement), par le menu de partage de l'iPhone.
+   2 · Carte cadeau (Loginail Pro, Marie 01/12) : Réglages › Fidélité › « Carte cadeau ». Créer (montant, pour, de la part de, durée, payée par),
+       numéro donné tout seul ; l'image = la carte + les conditions que la loi demande ; la vente s'écrit dans la caisse du jour (un ticket) ;
+       le jour J, « Utiliser » ouvre « Encaisser » avec la carte déduite : le rendez-vous n'est pas compté une 2e fois ; le reste est gardé.
+       Table Supabase « cartes_cadeaux » (serveur/sql/48-cartes-cadeaux.sql), chaque pro ne voit que les siennes.
+   Pas Pro : elle voit la carte d'exemple à ses couleurs et « Activer Pro ». */
+(function () {
+  const st = document.createElement("style");
+  st.textContent = `
+#E .cf{background:#fff;border-radius:16px;padding:22px 20px 20px;text-align:center;color:#1E1C1B}
+#E .cf-salon{font:500 19px/1.2 'Literata Italique',Georgia,serif;overflow-wrap:anywhere}
+#E .cf-eti{font-size:12px;color:#776D64;margin-top:2px;font-weight:300}
+#E .cf-rang{display:grid;grid-template-columns:repeat(var(--cf-col,5),22px);justify-content:center;gap:14px 16px;margin:18px 0 16px}
+#E .cf-rang.long{gap:12px 12px}
+#E .cf-p{width:22px;height:22px;border-radius:50%;border:1px solid #E4DCD5;display:grid;place-items:center;transition:background .4s,border-color .4s}
+#E .cf-rang.long .cf-p{width:20px;height:20px}
+#E .cf-p.ok{background:var(--v-rose,#F5E6E4);border-color:color-mix(in srgb,var(--v-acc,#B5475E) 30%,var(--v-rose,#F5E6E4))}
+#E .cf-p.ok:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--v-acc,#B5475E);opacity:.75}
+#E .cf-p.cad{border-color:color-mix(in srgb,var(--v-acc,#B5475E) 45%,#fff)}
+#E .cf-p.cad svg{width:13px;height:13px;stroke:var(--v-acc,#B5475E);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#E .cf-p.cad.ok:before{display:none}
+#E .cf-p.pop{animation:cfDoux .5s ease-out}
+@keyframes cfDoux{0%{transform:scale(.7);opacity:.3}100%{transform:scale(1);opacity:1}}
+#E .cf-txt{font-size:14.5px;font-weight:400}#E .cf-txt small{display:block;font-size:12.5px;color:#776D64;font-weight:300;margin-top:3px}
+#E .cf.petite{padding:16px 16px 14px}#E .cf.petite .cf-rang{margin:12px 0 10px}
+#E .cf-leg{text-align:center;font-size:12.5px;color:#776D64;margin:8px 0 14px}
+#E .cf-mini{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#E .cf-mini i{width:11px;height:11px;border-radius:50%;border:1px solid #E4DCD5;position:relative;transition:background .35s}
+#E .cf-mini.serre{gap:3px;flex-wrap:nowrap}#E .cf-mini.serre i{width:9px;height:9px;flex:none}
+#E .cf-mini i.ok{background:var(--v-rose,#F5E6E4);border-color:color-mix(in srgb,var(--v-acc,#B5475E) 35%,var(--v-rose,#F5E6E4))}
+#E .cf-mini i.ok:after{content:"";position:absolute;inset:0;margin:auto;width:3px;height:3px;border-radius:50%;background:var(--v-acc,#B5475E)}
+#E .cf-mini i.pop{animation:cfDoux .5s ease-out}
+#E .cf-env{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;margin-top:10px;border:0;border-radius:14px;background:var(--v-acc,#B5475E);color:#fff;font:inherit;font-size:16px;font-weight:500;cursor:pointer}
+#E .cf-env svg,#E .cc-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* le rendez-vous : « Fidélité · 6 sur 10 » + petits ronds + « + 1 » */
+#E .rv-fid{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14.5px}
+#E .rv-fid .t{flex:1;min-width:0;text-align:left}#E .rv-fid .t small{display:block;color:#776D64;font-size:12.5px}
+#E .rv-fid button{flex:none;height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--v-rose,#F5E6E4);color:var(--v-acc,#B5475E);font:inherit;font-weight:500;font-size:14px;cursor:pointer}
+#E .ph-carte .t{flex:1;min-width:0;text-align:left}#E .ph-carte .t small{display:block;color:#776D64;font-size:12.5px}
+/* ---------- la carte cadeau ---------- */
+#E .cc-carte{aspect-ratio:1.586;border-radius:16px;background:var(--v-acc,#B5475E);color:#fff;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;text-align:left}
+#E .cc-carte .h{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+#E .cc-carte .m{font:400 46px/1 'Literata Italique',Georgia,serif;margin-top:4px}
+#E .cc-carte .pq{font-size:13.5px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#E .cc-carte .b{display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;gap:8px}
+#E .cc-carte .b>span:last-child{opacity:.85;text-align:right;white-space:nowrap}
+#E .cc-carte .b .salon{font:400 15px 'Literata Italique',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#E .cc-carte .cercle{position:absolute;right:-60px;top:-60px;width:190px;height:190px;border-radius:50%;border:1px solid rgba(255,255,255,.22)}
+#E .cc-carte .cercle+.cercle{right:-30px;top:-30px;width:130px;height:130px}
+#E .cc-carte .us{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.55);animation:ccFondu .3s}
+#E .cc-carte .us span{border:2px solid #1E1C1B;color:#1E1C1B;padding:6px 14px;border-radius:8px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:14px;transform:rotate(-8deg);background:#fff}
+@keyframes ccFondu{from{opacity:0}}
+#E .cc-img{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #ECE6E1}
+#E .cc-img .cc-carte{border-radius:0}
+#E .cc-cond{padding:10px 14px 12px;font-size:10.5px;line-height:1.45;color:#4A4440;text-align:left}#E .cc-cond b{font-weight:500;color:#1E1C1B}
+#E .cc-leg{text-align:center;font-size:12.5px;color:#776D64;margin:8px 0 2px}
+#E .cc-k{font-size:12.5px;color:#776D64;margin:18px 4px 7px;text-align:left}
+#E .cc-bl{background:#fff;border-radius:14px;overflow:hidden;text-align:left}
+#E .cc-l{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid #ECE6E1;min-height:48px;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+#E .cc-bl>.cc-l:first-child{border-top:0}
+#E .cc-l .pc{width:44px;height:28px;border-radius:5px;background:var(--v-acc,#B5475E);flex:none}
+#E .cc-l .t{flex:1;min-width:0;font-size:14.5px}#E .cc-l .t small{display:block;color:#776D64;font-size:12.5px}
+#E .cc-l .e{font-weight:500;font-size:15px;white-space:nowrap}
+#E .cc-l.fin{opacity:.5}
+#E .cc-l .v{color:#776D64;font-size:14.5px;white-space:nowrap}
+#E .cc-vide{padding:14px;font-size:13.5px;color:#776D64}
+#E .cc-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--v-acc,#B5475E);color:#fff;font:inherit;font-size:16px;font-weight:500;cursor:pointer;padding:0 14px}
+#E .cc-btn.clair{background:#fff;color:var(--v-acc,#B5475E)}
+#E .cc-btn+.cc-btn{margin-top:8px}
+#E .cc-btn[disabled]{opacity:.45}
+#E .cc-puces{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
+#E .cc-puces button{padding:7px 13px;border-radius:20px;border:1px solid #ECE6E1;background:#fff;font:inherit;font-size:14px;color:inherit;cursor:pointer}
+#E .cc-puces button.on{background:var(--v-acc,#B5475E);border-color:var(--v-acc,#B5475E);color:#fff}
+#E .cc-champ{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid #ECE6E1;font-size:15px}
+#E .cc-champ:first-child{border-top:0}
+#E .cc-champ label{width:104px;flex:none;color:#776D64;font-size:14px}
+#E .cc-champ input{flex:1;border:0;font:inherit;font-size:16px;background:none;outline:none;min-width:0;padding:0;color:#1E1C1B}
+#E .cc-loi{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#776D64;padding:10px 14px;border-top:1px solid #ECE6E1;text-align:left}
+#E .cc-loi:first-child{border-top:0}
+#E .cc-loi svg{stroke:var(--v-acc,#B5475E);width:16px;height:16px;margin-top:1px;flex:none;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#E .cc-retour{display:inline-flex;align-items:center;gap:2px;border:0;background:none;color:var(--v-acc,#B5475E);font:inherit;font-size:15px;padding:4px 0;margin:0 0 4px;cursor:pointer}
+#E .cc-retour svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* « Encaisser » : payer avec une carte cadeau */
+#E .k-cc{margin-top:12px;background:#fff;border-radius:14px;overflow:hidden;text-align:left}
+#E .k-cc .cc-l{cursor:pointer}
+#E .k-cc-ouvre{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;min-height:44px;border:1px dashed color-mix(in srgb,var(--v-acc,#B5475E) 45%,#fff);border-radius:14px;background:none;color:var(--v-acc,#B5475E);font:inherit;font-size:14.5px;cursor:pointer}
+#E .k-cc-ouvre svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#E .k-cc-a{display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:14.5px}
+#E .k-cc-a .t{flex:1;min-width:0}#E .k-cc-a .t small{display:block;color:#776D64;font-size:12.5px}
+#E .k-cc-a b{font-weight:500;white-space:nowrap}
+#E .k-cc-a button{border:0;background:none;color:#776D64;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px}
+@media (prefers-reduced-motion:reduce){#E .cf-p.pop,#E .cf-mini i.pop,#E .cc-carte .us{animation:none}#E .cf-p,#E .cf-mini i{transition:none}}`;
+  document.head.appendChild(st);
+
+  const esc2 = s => (typeof esc === "function" ? esc(s) : String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
+  const IC = {
+    cad: '<rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M12 9v11.5M3.5 13h17M12 9c-1.6-3.6-5.6-3.6-5.6-1.2S10.4 9 12 9zm0 0c1.6-3.6 5.6-3.6 5.6-1.2S13.6 9 12 9z"/>',
+    env: '<path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/>', photo: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-5-5-9 8.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', ret: '<path d="M15 5l-7 7 7 7"/>'
+  };
+  const sv = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const nomSalon = () => (S.profil && S.profil.nom_salon) || ((S.site && S.site.donnees && S.site.donnees.nom) || "") || "Mon salon";
+  const doux = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+  const couleur = (k, d) => { try { const v = getComputedStyle(E).getPropertyValue(k).trim(); return v || d; } catch (e) { return d; } };
+
+  /* =====================================================================================
+     1 · LA CARTE DE FIDÉLITÉ
+     ===================================================================================== */
+  const colonnes = n => n <= 10 ? 5 : n <= 16 ? 8 : 10;
+  const phrase = (fait, n, cadeau, pret) => pret ? { a: "Carte complète", b: "Votre cadeau : " + cadeau }
+    : { a: `${fait} visite${fait > 1 ? "s" : ""} sur ${n}`, b: `Encore ${n - fait} avant votre cadeau : ${cadeau}` };
+  /* o = { salon, n, fait, cadeau, pret, petite, pop } */
+  function carteFid(o) {
+    const n = Math.max(1, +o.n || 10), fait = Math.max(0, Math.min(n, +o.fait || 0)), pret = !!o.pret || fait >= n, p = phrase(fait, n, o.cadeau || "votre cadeau", pret);
+    const pts = Array.from({ length: n }, (_, i) => { const der = i === n - 1; return `<i class="cf-p${i < fait ? " ok" : ""}${der ? " cad" : ""}${o.pop && i === fait - 1 && !doux() ? " pop" : ""}">${der ? sv(IC.cad) : ""}</i>`; }).join("");
+    return `<div class="cf${o.petite ? " petite" : ""}"><div class="cf-salon">${esc2(o.salon || nomSalon())}</div><div class="cf-eti">Carte de fidélité</div>
+      <div class="cf-rang${n > 10 ? " long" : ""}" style="--cf-col:${colonnes(n)}">${pts}</div><div class="cf-txt">${esc2(p.a)}<small>${esc2(p.b)}</small></div></div>`;
+  }
+  const miniFid = (fait, n, pop) => `<div class="cf-mini${n > 8 ? " serre" : ""}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < fait ? "ok" : ""}${pop && i === fait - 1 && !doux() ? " pop" : ""}"></i>`).join("")}</div>`;
+  /* la carte d'une cliente (état de __fid, fiche.js) */
+  const deCliente = (c, plus) => { const e = __fid.etat(c); return Object.assign({ salon: nomSalon(), n: e.f.n, fait: e.fait, cadeau: e.f.cadeau, pret: e.pret }, plus || {}); };
+  window.__carteFid = { html: carteFid, mini: miniFid, deCliente };
+
+  /* ---------- l'image de la carte (pour le message à la cliente) ---------- */
+  async function polices() { try { await Promise.all(["500 19px 'Literata Italique'", "400 46px 'Literata Italique'", "300 12px Jost", "400 15px Jost", "500 15px Jost"].map(f => document.fonts.load(f))); } catch (e) {} }
+  const rr = (x, a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
+  const coupe = (x, t, l) => { if (x.measureText(t).width <= l) return t; while (t.length > 1 && x.measureText(t + "…").width > l) t = t.slice(0, -1); return t + "…"; };
+  const lignes = (x, t, l) => { const m = String(t).split(" "), out = []; let c = ""; m.forEach(w => { const e = c ? c + " " + w : w; if (x.measureText(e).width > l && c) { out.push(c); c = w; } else c = e; }); if (c) out.push(c); return out; };
+  /* le petit paquet cadeau (le même dessin que dans la page), en trait fin */
+  const CAD_D = (IC.cad.match(/<path d="([^"]+)"/) || [])[1];
+  const cadeauPath = (x, cx, cy, s, coul) => { x.save(); x.translate(cx - s / 2, cy - s / 2); x.scale(s / 24, s / 24); x.strokeStyle = coul; x.lineWidth = 1.5 * 24 / s * .62; x.lineCap = "round"; x.lineJoin = "round";
+    rr(x, 3.5, 9, 17, 11.5, 1.5); x.stroke(); try { x.stroke(new Path2D(CAD_D)); } catch (e) {} x.restore(); };
+  async function imageFid(o) {
+    await polices();
+    const W = 340, n = Math.max(1, +o.n || 10), col = colonnes(n), lg = Math.ceil(n / col), d = n > 10 ? 20 : 22, gx = n > 10 ? 12 : 16, gy = n > 10 ? 12 : 14, H = 22 + 24 + 18 + 18 + lg * d + (lg - 1) * gy + 16 + 20 + 20 + 22, k = 3;
+    const cv = document.createElement("canvas"); cv.width = W * k; cv.height = H * k; const x = cv.getContext("2d"); x.scale(k, k);
+    const acc = couleur("--v-acc", "#B5475E"), rose = couleur("--v-rose", "#F5E6E4");
+    x.fillStyle = "#fff"; rr(x, 0, 0, W, H, 16); x.fill(); x.textAlign = "center"; x.textBaseline = "alphabetic";
+    let y = 22 + 19; x.fillStyle = "#1E1C1B"; x.font = "500 19px 'Literata Italique', Georgia, serif"; x.fillText(coupe(x, o.salon || nomSalon(), W - 40), W / 2, y);
+    y += 18; x.fillStyle = "#776D64"; x.font = "300 12px Jost, sans-serif"; x.fillText("Carte de fidélité", W / 2, y);
+    y += 18; const fait = Math.min(n, +o.fait || 0), larg = col * d + (col - 1) * gx, x0 = (W - larg) / 2;
+    for (let i = 0; i < n; i++) { const c = i % col, l = Math.floor(i / col), cx = x0 + c * (d + gx) + d / 2, cy = y + l * (d + gy) + d / 2, ok = i < fait, der = i === n - 1;
+      x.beginPath(); x.arc(cx, cy, d / 2 - .5, 0, 7); if (ok) { x.fillStyle = rose; x.fill(); } x.lineWidth = 1; x.strokeStyle = der ? mix(acc, "#ffffff", .45) : ok ? mix(acc, rose, .3) : "#E4DCD5"; x.stroke();
+      if (der) cadeauPath(x, cx, cy, 13, acc); else if (ok) { x.beginPath(); x.arc(cx, cy, 3, 0, 7); x.globalAlpha = .75; x.fillStyle = acc; x.fill(); x.globalAlpha = 1; } }
+    y += lg * d + (lg - 1) * gy + 16 + 15; const p = phrase(fait, n, o.cadeau || "votre cadeau", !!o.pret || fait >= n);
+    x.fillStyle = "#1E1C1B"; x.font = "400 15px Jost, sans-serif"; x.fillText(coupe(x, p.a, W - 30), W / 2, y);
+    y += 20; x.fillStyle = "#776D64"; x.font = "300 12.5px Jost, sans-serif"; x.fillText(coupe(x, p.b, W - 30), W / 2, y);
+    return await new Promise(r => cv.toBlob(b => r(b), "image/png"));
+  }
+  function mix(a, b, t) { const h = s => { s = s.replace("#", ""); if (s.length === 3) s = s.split("").map(c => c + c).join(""); return [0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16)); };
+    try { const A = h(a), B = h(b); return "rgb(" + A.map((v, i) => Math.round(v * t + B[i] * (1 - t))).join(",") + ")"; } catch (e) { return a; } }
+
+  /* ---------- partager : l'image + le texte (menu de partage de l'iPhone) ; sinon le SMS en texte comme avant ---------- */
+  async function partageImage(blob, nomFichier, texte, repliSms) {
+    try { const f = new File([blob], nomFichier, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share(texte ? { files: [f], text: texte } : { files: [f] }); return true; } }
+    catch (e) { if (e && e.name === "AbortError") return true; console.warn(e); }
+    if (repliSms) { location.href = repliSms; return true; }
+    if (typeof partageFichier === "function") { partageFichier(blob, nomFichier, "Image enregistrée ✓"); return true; }
+    return false;
+  }
+  const texteFid = (c, e, merci) => { const s = nomSalon();
+    return (e.pret ? `Bonjour ${c.prenom || ""}, ${merci ? "merci pour votre visite ! " : ""}votre carte de fidélité est complète : ${e.f.cadeau} à votre prochain rendez-vous. À bientôt ! ${s}`
+      : `Bonjour ${c.prenom || ""}, ${merci ? "merci pour votre visite ! V" : "v"}oici votre carte de fidélité : ${e.fait} visite${e.fait > 1 ? "s" : ""} sur ${e.f.n}. Encore ${e.reste} avant votre cadeau (${e.f.cadeau}). À bientôt ! ${s}`).replace(/\s+/g, " ").trim(); };
+  const telSms = t => String(t || "").replace(/[^\d+]/g, "");
+  async function envoieFid(c, merci, bouton) {
+    if (!c || !window.__fid) return; const av = bouton && bouton.innerHTML; if (bouton) { bouton.disabled = true; bouton.textContent = "Un instant…"; }
+    try { if (typeof chargeVisites === "function") { try { await chargeVisites(); } catch (x) {} }
+      const e = __fid.etat(c), txt = texteFid(c, e, merci), b = await imageFid(deCliente(c));
+      await partageImage(b, "carte-de-fidelite.png", txt, c.telephone ? `sms:${telSms(c.telephone)}&body=${encodeURIComponent(txt)}` : null); }
+    catch (x) { console.error(x); dit("Oups, l’image ne s’est pas faite. Réessaie."); }
+    if (bouton && bouton.isConnected) { bouton.disabled = false; bouton.innerHTML = av; } }
+  window.__carteFid.envoie = envoieFid; window.__carteFid.image = imageFid;
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-cf-envoie]"); if (!b) return; e.stopPropagation(); e.preventDefault();
+    const c = S.clientes.find(x => x.id === b.dataset.cfEnvoie); envoieFid(c, b.hasAttribute("data-merci"), b); }, true);
+
+  /* =====================================================================================
+     2 · LA CARTE CADEAU
+     ===================================================================================== */
+  const PRO = () => !!(window.LP_PRO && LP_PRO.est());
+  const G = { liste: null, charge: null, erreur: false };
+  const euro = n => { const v = Math.round((+n || 0) * 100) / 100; return (Number.isInteger(v) ? String(v) : v.toFixed(2).replace(".", ",")) + " €"; };
+  const num = c => String(c.numero || 0).padStart(4, "0");
+  const dateFr = d => { const x = typeof d === "string" ? new Date(d.length === 10 ? d + "T12:00:00" : d) : d; return String(x.getDate()).padStart(2, "0") + "/" + String(x.getMonth() + 1).padStart(2, "0") + "/" + x.getFullYear(); };
+  const isoJour = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const plusMois = (d, m) => { const x = new Date(d.getFullYear(), d.getMonth() + m, d.getDate()); return x; };
+  const expiree = c => c.valable_jusqu && c.valable_jusqu < isoJour(new Date());
+  const enCours = c => +c.reste > 0 && !expiree(c);
+  const MOY = { especes: "Espèces", carte: "Carte", virement: "Virement" };
+  async function charge(force) {
+    if (G.liste && !force) return G.liste; if (G.charge && !force) return G.charge;
+    G.charge = (async () => { try { const { data, error } = await sb.from("cartes_cadeaux").select("*").order("numero", { ascending: false }); if (error) throw error; G.liste = data || []; G.erreur = false; }
+      catch (e) { console.warn(e); G.liste = G.liste || []; G.erreur = true; } G.charge = null; return G.liste; })();
+    return G.charge; }
+
+  /* la carte, à ses couleurs */
+  function carteCad(c, montrerUs) {
+    const reste = c.reste != null ? +c.reste : +c.montant, entame = reste < +c.montant && reste > 0;
+    return `<div class="cc-carte"><i class="cercle"></i><i class="cercle"></i><div><div class="h"><span>Carte cadeau</span><span>n° ${c.numero ? num(c) : "····"}</span></div>
+      <div class="m">${euro(c.montant)}</div><div class="pq">Pour ${esc2(c.pour || "…")}${c.de ? " · de la part de " + esc2(c.de) : ""}</div></div>
+      <div class="b"><span class="salon">${esc2(nomSalon())}</span><span>${entame ? `Reste ${euro(reste)}<br>` : "Valable jusqu'au<br>"}${c.valable_jusqu ? dateFr(c.valable_jusqu) : ""}</span></div>
+      ${montrerUs && !enCours(c) ? `<div class="us"><span>${+c.reste > 0 ? "Expirée" : "Utilisée"}</span></div>` : ""}</div>`;
+  }
+  /* ce qui est écrit sous la carte (la loi) : nom, adresse, téléphone du salon pris dans les Réglages */
+  const adresseSalon = () => { const lg = typeof legal === "function" ? legal() : {}, t = (S.profil && S.profil.telephone) || ((S.site && S.site.donnees && (S.site.donnees.telephone || S.site.donnees.tel)) || "");
+    return [lg.adresse, t].filter(Boolean).join(" · "); };
+  const condTexte = c => ({ titre: `Carte cadeau n° ${num(c)} · ${euro(c.montant)} sur toutes les prestations de ${nomSalon()}.`,
+    corps: `Faite le ${dateFr(c.faite_le || new Date())}, valable jusqu'au ${dateFr(c.valable_jusqu)} inclus. À utiliser sur rendez-vous, en une ou plusieurs fois : le reste est gardé sur la carte jusqu'à cette date ; si la prestation coûte plus, la différence est à payer. Ni remboursable, ni échangeable contre de l'argent.`,
+    salon: nomSalon(), adr: adresseSalon() });
+  const conditions = c => { const t = condTexte(c); return `<div class="cc-cond"><b>${esc2(t.titre)}</b> ${esc2(t.corps)} <b>${esc2(t.salon)}</b>${t.adr ? " · " + esc2(t.adr) : ""}</div>`; };
+  const imageCadHtml = c => `<div class="cc-img">${carteCad(c)}${conditions(c)}</div>`;
+
+  /* l'image envoyée : la carte + les conditions */
+  async function imageCad(c) {
+    await polices();
+    const W = 340, Hc = Math.round(W / 1.586), k = 3, acc = couleur("--v-acc", "#B5475E"), t = condTexte(c);
+    /* les mots des conditions, chacun avec sa graisse (titre et nom du salon en plus foncé), rangés en lignes */
+    const m = document.createElement("canvas").getContext("2d"), mots = [];
+    [[t.titre, 1], [t.corps, 0], [t.salon, 1], [t.adr ? "· " + t.adr : "", 0]].forEach(([s, g]) => String(s).split(" ").filter(Boolean).forEach(w => mots.push({ w, g })));
+    const L = []; let cur = [], lw = 0;
+    mots.forEach(o => { m.font = (o.g ? "500" : "400") + " 10.5px Jost, sans-serif"; const ww = m.measureText(o.w + " ").width; if (lw + m.measureText(o.w).width > W - 28 && cur.length) { L.push(cur); cur = []; lw = 0; } o.lx = lw; cur.push(o); lw += ww; });
+    if (cur.length) L.push(cur);
+    const Hk = 10 + L.length * 15.2 + 12, H = Hc + Hk;
+    const cv = document.createElement("canvas"); cv.width = W * k; cv.height = H * k; const x = cv.getContext("2d"); x.scale(k, k);
+    x.save(); rr(x, 0, 0, W, H, 16); x.clip(); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.fillStyle = acc; x.fillRect(0, 0, W, Hc);
+    x.strokeStyle = "rgba(255,255,255,.22)"; x.lineWidth = 1; x.beginPath(); x.arc(W + 60 - 95, -60 + 95, 95, 0, 7); x.stroke(); x.beginPath(); x.arc(W + 30 - 65, -30 + 65, 65, 0, 7); x.stroke();
+    x.fillStyle = "#fff"; x.textBaseline = "alphabetic"; x.globalAlpha = .8; x.font = "400 10.5px Jost, sans-serif"; if ("letterSpacing" in x) x.letterSpacing = "1.5px";
+    x.textAlign = "left"; x.fillText("CARTE CADEAU", 18, 28); x.textAlign = "right"; x.fillText("N° " + num(c), W - 18, 28); if ("letterSpacing" in x) x.letterSpacing = "0px"; x.globalAlpha = 1;
+    x.textAlign = "left"; x.font = "400 46px 'Literata Italique', Georgia, serif"; x.fillText(euro(c.montant), 18, 80);
+    x.font = "400 13.5px Jost, sans-serif"; x.fillText(coupe(x, "Pour " + (c.pour || "") + (c.de ? " · de la part de " + c.de : ""), W - 36), 18, 102);
+    x.font = "400 15px 'Literata Italique', Georgia, serif"; x.fillText(coupe(x, nomSalon(), W / 2), 18, Hc - 16);
+    x.textAlign = "right"; x.globalAlpha = .85; x.font = "400 11px Jost, sans-serif"; x.fillText("Valable jusqu'au", W - 18, Hc - 30); x.fillText(dateFr(c.valable_jusqu), W - 18, Hc - 16); x.globalAlpha = 1;
+    /* les conditions : le titre et le nom du salon en plus foncé */
+    x.textAlign = "left"; let y = Hc + 10 + 11;
+    L.forEach(l => { l.forEach(o => { x.font = (o.g ? "500" : "400") + " 10.5px Jost, sans-serif"; x.fillStyle = o.g ? "#1E1C1B" : "#4A4440"; x.fillText(o.w, 14 + o.lx, y); }); y += 15.2; });
+    x.restore(); x.strokeStyle = "#ECE6E1"; x.lineWidth = 1; rr(x, .5, .5, W - 1, H - 1, 16); x.stroke();
+    return await new Promise(r => cv.toBlob(b => r(b), "image/png"));
+  }
+  const texteCad = c => `Bonjour ${c.pour || ""}, voici votre carte cadeau de ${euro(c.montant)}${c.de ? " de la part de " + c.de : ""}, valable jusqu'au ${dateFr(c.valable_jusqu)} chez ${nomSalon()}. Réservez quand vous voulez !`.replace(/\s+/g, " ");
+
+  /* ---------- les écrans (dans la fenêtre du bas) ---------- */
+  let VUE = { e: "liste", id: null }, N = null;
+  const retour = (vers, txt) => `<button class="cc-retour" data-cc="${vers}">${sv(IC.ret)}${txt}</button>`;
+  const exemple = () => ({ montant: 50, reste: 50, pour: "Léa", de: "Julien", numero: 7, valable_jusqu: isoJour(plusMois(new Date(), 12)) });
+  const ligneCarte = c => { const fin = !enCours(c), r = +c.reste;
+    return `<button class="cc-l${fin ? " fin" : ""}" data-cc="ouvre" data-id="${c.id}"><span class="pc"></span><div class="t">${esc2(c.pour || "—")}${c.de ? " · de " + esc2(c.de) : ""}<small>${fin ? (r > 0 ? "Expirée le " + dateFr(c.valable_jusqu) : "Utilisée" + (c.utilisee_le ? " le " + dateFr(c.utilisee_le) : "")) : (r < +c.montant ? `Reste ${euro(r)} · ` : "") + "jusqu'au " + dateFr(c.valable_jusqu)} · n° ${num(c)}</small></div><span class="e">${euro(c.montant)}</span></button>`; };
+  function ecranListe() {
+    const pro = PRO(), L = G.liste || [], cours = L.filter(enCours), fins = L.filter(c => !enCours(c));
+    return `<h3>Carte cadeau</h3><div class="sous">Tes clientes l’offrent, tu l’encaisses tout de suite.</div>${carteCad(exemple())}<p class="cc-leg">Ta carte, à tes couleurs</p>
+      ${pro ? `<div style="margin-top:14px"><button class="cc-btn" data-cc="creer">${sv(IC.plus)}Créer une carte cadeau</button></div>
+        ${G.liste == null ? `<div class="cc-vide">Un instant…</div>` : G.erreur && !L.length ? `<div class="cc-k">Mes cartes</div><div class="cc-bl"><div class="cc-vide">Tes cartes ne se chargent pas. Vérifie ta connexion et réessaie.</div></div>`
+        : `<div class="cc-k">En cours</div><div class="cc-bl">${cours.length ? cours.map(ligneCarte).join("") : `<div class="cc-vide">Aucune pour l’instant.</div>`}</div>
+          ${fins.length ? `<div class="cc-k">Utilisées</div><div class="cc-bl">${fins.slice(0, 30).map(ligneCarte).join("")}</div>` : ""}`}`
+      : `<div style="margin-top:14px"><button class="cc-btn" data-pro-ouvre>Créer mes cartes avec Loginail Pro</button></div>
+        <p class="cc-leg">Montant, numéro, date limite et conditions de la loi s’écrivent tout seuls. La vente s’écrit dans ta caisse.</p>`}`;
+  }
+  function ecranCreer() {
+    const n = N, fin = isoJour(plusMois(new Date(), n.duree)), apercu = Object.assign({}, n, { valable_jusqu: fin, reste: n.montant });
+    return `${retour("liste", "Carte cadeau")}<h3>Nouvelle carte</h3><div id="cc-apercu" style="margin-top:10px">${carteCad(apercu)}</div>
+      <div class="cc-k">Le montant</div><div class="cc-bl"><div class="cc-puces">${[30, 50, 80].map(m => `<button data-cc="m" data-m="${m}" class="${!n.autre && n.montant === m ? "on" : ""}">${m} €</button>`).join("")}<button data-cc="autre" class="${n.autre ? "on" : ""}">Autre</button></div>
+        ${n.autre ? `<div class="cc-champ"><label for="cc-mt">Montant</label><input id="cc-mt" inputmode="decimal" autocomplete="off" placeholder="Ex. 65" value="${n.montant ? String(n.montant).replace(".", ",") : ""}"><span>€</span></div>` : ""}</div>
+      <div class="cc-k">Pour qui</div><div class="cc-bl">
+        <div class="cc-champ"><label for="cc-pour">Pour</label><input id="cc-pour" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Son prénom" value="${esc2(n.pour)}"></div>
+        <div class="cc-champ"><label for="cc-de">De la part de</label><input id="cc-de" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Facultatif" value="${esc2(n.de)}"></div></div>
+      <div class="cc-k">Valable</div><div class="cc-bl"><div class="cc-puces">${[[6, "6 mois"], [12, "1 an"], [24, "2 ans"]].map(d => `<button data-cc="duree" data-d="${d[0]}" class="${n.duree === d[0] ? "on" : ""}">${d[1]}</button>`).join("")}</div>
+        <div class="cc-champ" style="border-top:1px solid #ECE6E1"><label>Jusqu’au</label><span style="flex:1">${dateFr(fin)}</span></div></div>
+      <div class="cc-k">Payée par</div><div class="cc-bl"><div class="cc-puces">${Object.keys(MOY).map(k => `<button data-cc="paye" data-p="${k}" class="${n.paye === k ? "on" : ""}">${MOY[k]}</button>`).join("")}</div></div>
+      <p class="cc-leg" style="text-align:left;margin:8px 4px">Elle s’écrit toute seule dans ta caisse d’aujourd’hui.</p>
+      <div style="margin-top:12px"><button class="cc-btn" data-cc="cree">Créer la carte</button></div>`;
+  }
+  function ecranPrete(c) {
+    return `${retour("liste", "Carte cadeau")}<h3>C’est prêt</h3><div style="margin-top:10px">${imageCadHtml(c)}</div><p class="cc-leg">L’image que reçoit ${esc2(c.pour || "la cliente")}, conditions comprises</p>
+      <div style="margin-top:14px"><button class="cc-btn" data-cc="envoie" data-id="${c.id}">${sv(IC.env)}Envoyer</button><button class="cc-btn clair" data-cc="enreg" data-id="${c.id}">${sv(IC.photo)}Enregistrer l’image</button></div>
+      <div class="cc-k">Ce que la loi demande</div><div class="cc-bl">${["Montant et numéro", "Date où elle est faite + date limite", "Nom, adresse et téléphone du salon", "Conditions écrites (reste, différence, pas remboursable)", `Vente notée dans ta caisse (${(MOY[c.paye_par] || "").toLowerCase()}, ${euro(c.montant)})`].map(t => `<div class="cc-loi">${sv(IC.ok)}${t}</div>`).join("")}</div>
+      ${adresseSalon() ? "" : `<p class="cc-leg" style="color:#A04A4A">Ajoute l’adresse et le téléphone de ton salon dans « Mon salon » : la loi demande qu’ils soient écrits.</p>`}`;
+  }
+  /* les rendez-vous d'aujourd'hui pas encore encaissés (pour « Utiliser ») ; ceux de la cliente qui porte ce prénom en premier */
+  const aPayerAuj = c => { const auj = new Date(), p = String(c.pour || "").trim().toLowerCase();
+    return (S.rdv || []).filter(r => memeJour(new Date(r.debut), auj) && r.statut !== "annule" && r.statut !== "absente" && !(typeof ticketDe === "function" && ticketDe(r)))
+      .sort((a, b) => { const pa = String((a.clientes && a.clientes.prenom) || "").toLowerCase() === p ? 0 : 1, pb = String((b.clientes && b.clientes.prenom) || "").toLowerCase() === p ? 0 : 1; return pa - pb || a.debut.localeCompare(b.debut); }); };
+  const hm2 = d => d.getHours() + "h" + String(d.getMinutes()).padStart(2, "0");
+  function ecranCarte(c) {
+    const r = +c.reste, ok = enCours(c), us = c.utilisations || [], rdvs = ok && typeof CAISSE === "function" && CAISSE() ? aPayerAuj(c).slice(0, 4) : [];
+    return `${retour("liste", "Carte cadeau")}<h3>${esc2(c.pour || "Carte")} · ${euro(c.montant)}</h3><div style="margin-top:10px">${carteCad(c, true)}</div>
+      <div class="cc-k">La carte</div><div class="cc-bl">
+        <div class="cc-l" style="cursor:default"><div class="t">Reste sur la carte</div><span class="v" style="color:#1E1C1B;font-weight:500">${euro(r)}</span></div>
+        <div class="cc-l" style="cursor:default"><div class="t">Valable jusqu’au</div><span class="v">${dateFr(c.valable_jusqu)}</span></div>
+        <div class="cc-l" style="cursor:default"><div class="t">Numéro</div><span class="v">${num(c)}</span></div>
+        <div class="cc-l" style="cursor:default"><div class="t">Payée le ${dateFr(c.faite_le || c.cree_le)}</div><span class="v">${MOY[c.paye_par] || ""}</span></div></div>
+      ${ok ? `<div style="margin-top:16px">${rdvs.map(x => { const p = +x.prix || 0, u = Math.min(r, p || r); return `<button class="cc-btn" data-cc="utiliser" data-id="${c.id}" data-rdv="${x.id}">${sv(IC.ok)}Utiliser ${euro(u)}</button><p class="cc-leg" style="margin-bottom:10px">${esc2(typeof nomRdv === "function" ? nomRdv(x) : "")} · ${hm2(new Date(x.debut))} · ${esc2(typeof titreRdv === "function" ? titreRdv(x) : "")}</p>`; }).join("")}
+        <div class="cc-k" style="margin-top:${rdvs.length ? 6 : 0}px">${rdvs.length ? "Ou un autre montant" : "Utiliser la carte"}</div><div class="cc-bl"><div class="cc-champ"><label for="cc-u">Montant</label><input id="cc-u" inputmode="decimal" autocomplete="off" placeholder="${String(Math.min(r, 45)).replace(".", ",")}"><span>€</span></div></div>
+        <button class="cc-btn${rdvs.length ? " clair" : ""}" style="margin-top:8px" data-cc="utiliser-m" data-id="${c.id}">Utiliser ce montant</button>
+        ${r < +c.montant ? `<p class="cc-leg">Il reste ${euro(r)} pour la prochaine fois.</p>` : ""}</div>`
+      : `<p class="cc-leg" style="margin-top:14px">${r > 0 ? "La date limite est passée : l’argent reste au salon, rien à rembourser." : "Plus rien sur la carte : elle est dans « Utilisées »."}</p>`}
+      ${us.length ? `<div class="cc-k">Utilisée</div><div class="cc-bl">${us.slice().reverse().map(u => `<div class="cc-l" style="cursor:default"><div class="t">${dateFr(u.le)}<small>${u.ticket ? "Ticket n° " + esc2(u.ticket) : "À la main"}${u.qui ? " · " + esc2(u.qui) : ""}</small></div><span class="v">− ${euro(u.montant)}</span></div>`).join("")}</div>
+        <div style="margin-top:10px"><button class="cc-btn clair" data-cc="annule" data-id="${c.id}">Annuler la dernière utilisation (erreur)</button></div>` : ""}
+      <div style="margin-top:10px"><button class="cc-btn clair" data-cc="prete" data-id="${c.id}">${sv(IC.env)}Renvoyer l’image</button></div>`;
+  }
+  function montre() {
+    const c = VUE.id && (G.liste || []).find(x => x.id === VUE.id);
+    const h = VUE.e === "creer" ? ecranCreer() : VUE.e === "prete" && c ? ecranPrete(c) : VUE.e === "carte" && c ? ecranCarte(c) : ecranListe();
+    ouvre(`<div class="cc-ecran">${h}</div>`); }
+  async function ouvreCadeau() { VUE = { e: "liste", id: null }; montre(); if (PRO()) { await charge(true); if (E.querySelector(".fc .cc-ecran") && VUE.e === "liste") montre(); } }
+  window.__carteCadeau = { ouvre: ouvreCadeau, charge, image: imageCad, liste: () => G.liste };
+
+  /* ---------- créer ---------- */
+  async function cree(bouton) {
+    const n = N; if (!PRO()) return LP_PRO && LP_PRO.ouvre();
+    if (!(+n.montant > 0) || +n.montant >= 10000) { dit("Écris le montant de la carte"); const i = document.getElementById("cc-mt"); if (i) i.focus(); return; }
+    if (!String(n.pour || "").trim()) { dit("Écris pour qui est la carte"); const i = document.getElementById("cc-pour"); if (i) i.focus(); return; }
+    bouton.disabled = true; bouton.textContent = "Un instant…";
+    try {
+      await charge(true); if (G.erreur) throw new Error("liste");
+      const auj = new Date(), base = { montant: Math.round(+n.montant * 100) / 100, reste: Math.round(+n.montant * 100) / 100, pour: n.pour.trim().slice(0, 24), de: (n.de || "").trim().slice(0, 24) || null,
+        faite_le: isoJour(auj), valable_jusqu: isoJour(plusMois(auj, n.duree)), paye_par: n.paye, utilisations: [] };
+      let c = null, essai = 0;
+      while (!c && essai < 3) { essai++; const numero = (G.liste || []).reduce((m, x) => Math.max(m, +x.numero || 0), 0) + essai;
+        const { data, error } = await sb.from("cartes_cadeaux").insert(Object.assign({ numero }, base)).select().single();
+        if (error) { if (String(error.code) === "23505") { await charge(true); continue; } throw error; } c = data; }
+      if (!c) throw new Error("numero");
+      /* la vente dans la caisse du jour (un ticket : compte pour le livre des recettes et l'Urssaf le jour où elle est payée) */
+      try { const lg = typeof legal === "function" ? legal() : {}; const { data: numero, error: e1 } = await sb.rpc("prochain_numero"); if (e1) throw e1;
+        const details = Object.assign({}, lg, { cliente: "Carte cadeau pour " + c.pour, date_presta: auj.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }),
+          lignes: [{ nom: "Carte cadeau n° " + num(c), prix: +c.montant, qte: 1 }], carte_cadeau: { id: c.id, numero: num(c) } });
+        const { data: t, error } = await sb.from("tickets").insert({ rendez_vous_id: null, numero, total: +c.montant, acompte_deduit: 0, paye_au_salon: +c.montant, moyen: c.paye_par, details }).select().single();
+        if (error) throw error; S.tickets = [t].concat(S.tickets || []); c.ticket_id = t.id; await sb.from("cartes_cadeaux").update({ ticket_id: t.id }).eq("id", c.id); }
+      catch (x) { console.error(x); dit("Carte créée, mais la vente n’est pas dans ta caisse : réessaie depuis Ma caisse"); }
+      G.liste = [c].concat((G.liste || []).filter(x => x.id !== c.id)); VUE = { e: "prete", id: c.id }; N = null; montre();
+      try { if (typeof rendu === "function") rendu(); } catch (x) {}
+    } catch (x) { console.error(x); dit("Pas enregistré, réessaie"); if (bouton.isConnected) { bouton.disabled = false; bouton.textContent = "Créer la carte"; } }
+  }
+  /* ---------- utiliser (à la main) / annuler / l'utilisation venue d'« Encaisser » ---------- */
+  async function enregistre(c, maj) { const { error } = await sb.from("cartes_cadeaux").update(maj).eq("id", c.id); if (error) { dit("Pas enregistré, réessaie"); return false; } Object.assign(c, maj); return true; }
+  async function utilise(c, montant, info) {
+    const m = Math.round(Math.min(+c.reste, montant) * 100) / 100; if (!(m > 0)) return false;
+    const reste = Math.round((+c.reste - m) * 100) / 100, us = (c.utilisations || []).concat([Object.assign({ le: new Date().toISOString(), montant: m }, info || {})]);
+    return enregistre(c, { reste, utilisations: us, utilisee_le: reste <= 0 ? new Date().toISOString() : null }); }
+  async function annule(c) { const us = (c.utilisations || []).slice(), u = us.pop(); if (!u) return;
+    if (await enregistre(c, { reste: Math.round((+c.reste + +u.montant) * 100) / 100, utilisations: us, utilisee_le: null })) dit(u.ticket ? `C’est remis sur la carte. Le ticket n° ${u.ticket} reste dans ta caisse.` : "C’est remis sur la carte ✓"); }
+
+  /* « Encaisser » (app2.js) : payer tout ou partie avec une carte cadeau ; le ticket ne compte que ce qui est payé ce jour-là */
+  let PRE = null, CHOIX = false;
+  window.__ccEnc = {
+    pre: () => { const c = PRE; PRE = null; CHOIX = false; return c; },
+    ligne: r => {
+      if (!PRO()) return ""; if (G.liste == null) { charge().then(() => { const z = document.getElementById("k-cc"); if (z && K.r === r) z.innerHTML = __ccEnc.ligne(r); }); return ""; }
+      const cours = G.liste.filter(enCours); if (!K.cc && !cours.length) return "";
+      if (K.cc) return `<div class="k-cc"><div class="k-cc-a"><div class="t">Carte cadeau n° ${num(K.cc)}<small>Pour ${esc2(K.cc.pour || "")} · reste ${euro(K.cc.reste)} dessus</small></div><b data-k-cc></b><button type="button" data-cc="k-enleve">Enlever</button></div>
+        <div class="k-cc-a" style="border-top:1px solid #ECE6E1"><div class="t">Reste à payer</div><b data-k-reste></b></div></div>`;
+      if (!CHOIX) return `<button type="button" class="k-cc-ouvre" data-cc="k-choix">${sv(IC.cad)}Payer avec une carte cadeau</button>`;
+      const p = String((r.clientes && r.clientes.prenom) || "").toLowerCase(), tri = cours.slice().sort((a, b) => (String(a.pour).toLowerCase() === p ? 0 : 1) - (String(b.pour).toLowerCase() === p ? 0 : 1));
+      return `<div class="k-cc">${tri.slice(0, 8).map(c => `<button type="button" class="cc-l" data-cc="k-prend" data-id="${c.id}"><span class="pc"></span><div class="t">${esc2(c.pour)}${c.de ? " · de " + esc2(c.de) : ""}<small>n° ${num(c)} · jusqu’au ${dateFr(c.valable_jusqu)}</small></div><span class="e">${euro(c.reste)}</span></button>`).join("")}</div>`;
+    },
+    utilise: async (c, montant, r, t) => { if (!c || !(montant > 0)) return; const v = (G.liste || []).find(x => x.id === c.id) || c;
+      await utilise(v, montant, { ticket: t && t.numero, rdv: r && r.id, qui: typeof nomRdv === "function" && r ? nomRdv(r) : "" }); }
+  };
+  const redessineK = () => { const z = document.getElementById("k-cc"); if (z && K.r) z.innerHTML = __ccEnc.ligne(K.r); if (typeof majFinal === "function") majFinal(); };
+
+  /* ---------- les touchers ---------- */
+  document.addEventListener("click", async e => {
+    const a = e.target.closest && e.target.closest("[data-cc]"); if (!a) return; e.stopPropagation(); e.preventDefault();
+    const k = a.dataset.cc, c = a.dataset.id && (G.liste || []).find(x => x.id === a.dataset.id);
+    if (k === "ouvre-reglages") return ouvreCadeau();
+    if (k === "liste") { VUE = { e: "liste", id: null }; return montre(); }
+    if (k === "creer") { N = { montant: 50, autre: false, pour: "", de: "", duree: 12, paye: "especes" }; VUE = { e: "creer", id: null }; return montre(); }
+    if (k === "m") { N.montant = +a.dataset.m; N.autre = false; return montre(); }
+    if (k === "autre") { N.autre = true; N.montant = 0; montre(); const i = document.getElementById("cc-mt"); if (i) i.focus(); return; }
+    if (k === "duree") { N.duree = +a.dataset.d; return montre(); }
+    if (k === "paye") { N.paye = a.dataset.p; E.querySelectorAll('[data-cc="paye"]').forEach(b => b.classList.toggle("on", b === a)); return; }
+    if (k === "cree") return cree(a);
+    if (k === "ouvre" && c) { VUE = { e: "carte", id: c.id }; return montre(); }
+    if (k === "prete" && c) { VUE = { e: "prete", id: c.id }; return montre(); }
+    if ((k === "envoie" || k === "enreg") && c) { const av = a.innerHTML; a.disabled = true; a.textContent = "Un instant…";
+      try { const b = await imageCad(c); await partageImage(b, `carte-cadeau-${num(c)}.png`, k === "envoie" ? texteCad(c) : "", null); if (k === "enreg" && navigator.canShare) dit("Touche « Enregistrer l’image » pour la garder dans tes Photos"); }
+      catch (x) { console.error(x); dit("Oups, l’image ne s’est pas faite. Réessaie."); }
+      if (a.isConnected) { a.disabled = false; a.innerHTML = av; } return; }
+    if (k === "utiliser" && c) { const r = (S.rdv || []).find(x => x.id === a.dataset.rdv); if (!r || typeof feuilleEncaisser !== "function") return; PRE = c; feuilleEncaisser(r.id); return; }
+    if (k === "utiliser-m" && c) { const i = document.getElementById("cc-u"), v = +String((i && i.value) || "").replace(/[\s€]/g, "").replace(",", ".");
+      if (!(v > 0)) { dit("Écris le montant à enlever de la carte"); if (i) i.focus(); return; }
+      if (v > +c.reste) { dit(`Il ne reste que ${euro(c.reste)} sur la carte`); return; }
+      a.disabled = true; if (await utilise(c, v)) { dit(+c.reste > 0 ? `− ${euro(v)} · il reste ${euro(c.reste)}` : "Carte utilisée en entier ✓"); } montre(); return; }
+    if (k === "annule" && c) { a.disabled = true; await annule(c); return montre(); }
+    if (k === "k-choix") { CHOIX = true; return redessineK(); }
+    if (k === "k-prend" && c) { K.cc = c; CHOIX = false; return redessineK(); }
+    if (k === "k-enleve") { K.cc = null; CHOIX = false; return redessineK(); }
+  }, true);
+  document.addEventListener("input", e => { const t = e.target; if (!N || !t.id || !t.id.startsWith("cc-")) return;
+    if (t.id === "cc-mt") N.montant = +String(t.value).replace(/[\s€]/g, "").replace(",", ".") || 0; else if (t.id === "cc-pour") N.pour = t.value; else if (t.id === "cc-de") N.de = t.value; else return;
+    const z = document.getElementById("cc-apercu"); if (z) z.innerHTML = carteCad(Object.assign({}, N, { valable_jusqu: isoJour(plusMois(new Date(), N.duree)), reste: N.montant })); });
+
+  /* =====================================================================================
+     3 · LES RÉGLAGES : la carte de fidélité (au-dessus de ses réglages) + la ligne « Carte cadeau »
+     ===================================================================================== */
+  const ICC = '<span class="s5-ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + IC.cad + "</svg></span>";
+  const CADENAS = '<svg viewBox="0 0 12 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="1.3" y="5.6" width="9.4" height="6.6" rx="2"/><path d="M3.4 5.6V4a2.6 2.6 0 0 1 5.2 0v1.6"/></svg>';
+  const re0 = VUES.re;
+  VUES.re = () => { const h = re0(), f = document.createElement("div"); f.innerHTML = h; const sw = f.querySelector('[data-fi="fid-on"]'), liste = sw && sw.closest(".liste"); if (!liste) return h;
+    if (sw.classList.contains("on")) { const n = Math.max(1, +((liste.querySelector(".fi-pas b") || {}).textContent || 10)), perso = ((liste.querySelector("#fi-cad") || {}).value || "").trim();
+      const cad = perso || ((liste.querySelector(".fi-puces .on") || {}).textContent || "votre cadeau"), fait = Math.max(1, Math.min(6, n - 1));
+      liste.insertAdjacentHTML("beforebegin", `<div class="cf-reglage">${carteFid({ salon: nomSalon(), n, fait, cadeau: cad })}<p class="cf-leg">Ce que voit ta cliente</p></div>`); }
+    const pro = PRO();
+    liste.insertAdjacentHTML("beforeend", `<div class="ligne cc-reg" data-cc="ouvre-reglages" role="button">${ICC}<div class="t">Carte cadeau<span>${pro ? "Créer, envoyer, utiliser tes cartes" : "Tes clientes l’offrent, tu l’encaisses"}</span></div>${pro ? '<span class="fl" style="opacity:.4">›</span>' : `<span class="pro-cad">${CADENAS}Pro</span>`}</div>`);
+    return f.innerHTML; };
+  const st2 = document.createElement("style");
+  st2.textContent = `#E .cc-reg{cursor:pointer}#E .cc-reg .s5-ic{background:var(--v-rose,#F5E6E4);color:var(--v-acc,#B5475E)}#E .cf-reglage{margin:0 0 12px}`;
+  document.head.appendChild(st2);
+})();

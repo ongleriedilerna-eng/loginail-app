@@ -310,13 +310,7 @@
     const ajIc = (sel, d) => { const b = f.querySelector(sel), l = b && b.closest(".ligne"); if (l && !l.querySelector(".s5-ic")) l.insertAdjacentHTML("afterbegin", `<span class="s5-ic">${svg(d, 17)}</span>`); };
     ajIc('[data-su="ag-hor"]', IC.horloge); ajIc('[data-su="notif-sw"]', IC.cloche);
     const sup = f.querySelector('.ligne[data-a="suppr"]'); if (sup) sup.classList.add("v-danger");
-    const fsw = f.querySelector('[data-fi="fid-on"]');
-    if (fsw && fsw.classList.contains("on")) { const n = Math.max(1, +((f.querySelector(".fi-pas b") || {}).textContent || 10)), perso = ((f.querySelector("#fi-cad") || {}).value || "").trim();
-      const cad = perso || ((f.querySelector(".fi-puces .on") || {}).textContent || "votre cadeau"), fait = Math.max(1, Math.min(6, n - 1)), reste = n - fait;
-      const salon = S.profil.nom_salon || (brouillon() || {}).nom || "Mon salon";
-      fsw.closest(".ligne").insertAdjacentHTML("afterend", `<div class="v-fid"><div class="v-fid-carte"><div class="v-fid-t"><span>${esc(salon)}</span></div>
-        <div class="v-fid-p${n > 12 ? " serre" : ""}" style="grid-template-columns:repeat(${n},1fr)">${Array.from({ length: n }, (_, i) => `<i${i < fait ? ' class="ok"' : ""}></i>`).join("")}</div>
-        <div class="v-fid-b">${fait} sur ${n} · encore ${reste} visite${reste > 1 ? "s" : ""} pour ${esc(cad)}</div></div><div class="v-fid-leg">Exemple : la carte que voit ta cliente</div></div>`); }
+    /* 01/12 (D183) : la carte de fidélité d'exemple (« E · les ronds, en doux ») est posée par modules/cartes.js (plus de carte foncée ni d'étoile) */
     enHaut(f, "re", [te]);
     return enTexte(f); };
   document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-v-t]");

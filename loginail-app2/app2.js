@@ -500,12 +500,15 @@ let K = {};
 const prixBouge = r => { if (prixDe(r.prix) == null) return true; const t = String(titreRdv(r) || "").split(" + ");
   return prestasDuSite().some(p => t.includes(p.nom) && LOGI_PRESTA.type(p) !== "fixe"); };
 const finalDe = () => { const s = String($("#k-prix", E)?.value || "").replace(/[\s€]/g, "").replace(",", "."); return /^\d+(\.\d{1,2})?$/.test(s) ? +s : null; };
-const aPayer = (r, f) => Math.round(Math.max(0, (f || 0) - (r.acompte_paye ? +r.acompte || 0 : 0)) * 100) / 100;
+/* 01/12 (D182) : payé en partie (ou en entier) avec une carte cadeau (modules/cartes.js) : déjà encaissée le jour où elle a été vendue, on ne la compte pas une 2e fois */
+const ccDe = (r, f) => K.cc ? Math.round(Math.min(+K.cc.reste || 0, Math.max(0, (f || 0) - (r.acompte_paye ? +r.acompte || 0 : 0))) * 100) / 100 : 0;
+const aPayer = (r, f) => Math.round(Math.max(0, (f || 0) - (r.acompte_paye ? +r.acompte || 0 : 0) - ccDe(r, f)) * 100) / 100;
 const ecritEuros = n => euros(n) || "0 €";
 function majFinal() {
   const r = K.r, f = finalDe(); if (!r || !$("#k-prix", E)) return;
   E.querySelectorAll("[data-k-total]").forEach(x => { x.textContent = ecritEuros(f || 0); });
   E.querySelectorAll("[data-k-reste]").forEach(x => { x.textContent = ecritEuros(aPayer(r, f)); });
+  E.querySelectorAll("[data-k-cc]").forEach(x => { x.textContent = "− " + ecritEuros(ccDe(r, f)); });
   $('[data-a="encaisser-ok"]', E).textContent = f == null ? "Écris le prix final" : "Encaisser " + ecritEuros(aPayer(r, f));
 }
 document.addEventListener("input", e => { if (e.target.id === "k-prix") majFinal(); });
@@ -514,13 +517,14 @@ document.addEventListener("click", e => { const b = e.target.closest?.("[data-kp
   i.value = b.dataset.kp === "depart" ? String(prixDe(K.r.prix) ?? "").replace(".", ",") : String(Math.round(((finalDe() || 0) + +b.dataset.kp) * 100) / 100).replace(".", ",");
   majFinal(); }, true);
 function feuilleEncaisser(id) {
-  const r = S.rdv.find(x => x.id === id); if (!r) return; K = { r, moyen: "especes", envoi: "qr" };
+  const r = S.rdv.find(x => x.id === id); if (!r) return; K = { r, moyen: "especes", envoi: "qr", cc: window.__ccEnc ? __ccEnc.pre() : null };
   const reste = resteDe(r), d = new Date(r.debut), lg = legal();
   ouvre(`<h3>Encaisser</h3><div class="sous">${esc(nomRdv(r))} · ${esc(titreRdv(r))}</div>
     <div class="lab2" style="text-align:center"><label for="k-prix">Prix final</label></div>
     <div class="k-final"><input id="k-prix" inputmode="decimal" autocomplete="off" value="${String(prixDe(r.prix) ?? "").replace(".", ",")}" placeholder="0"><span>€</span></div>
     <div class="k-plus">${[5, 10, 15].map(n => `<button type="button" data-kp="${n}">+ ${n} €</button>`).join("")}${prixDe(r.prix) == null ? "" : '<button type="button" data-kp="depart">Prix de départ</button>'}</div>
     ${r.acompte_paye && +r.acompte ? `<div class="k-reste"><span>Acompte déjà payé : ${euros(+r.acompte)}</span><span>Reste : <b data-k-reste>${ecritEuros(reste)}</b></span></div>` : ""}
+    <div id="k-cc">${window.__ccEnc ? __ccEnc.ligne(r) : ""}</div>
     <div class="lab2" style="text-align:center">Elle paie</div><div class="pc-g" style="justify-content:center">${MOYENS.map(m => `<button class="chip${m[0] === "especes" ? " on" : ""}" data-km="${m[0]}">${m[1]}</button>`).join("")}</div>
     <div class="lab2">Son ticket <button data-a="voir-ticket" style="float:right;border:0;background:none;font:inherit;font-size:11px;letter-spacing:0;text-transform:none;text-decoration:underline;cursor:pointer;color:var(--noir)">Voir son ticket ›</button></div>
     <div class="nt-papier" id="k-pap" hidden><div class="nt-h"><div><b>${esc(lg.salon)}</b><span>${esc(lg.adresse)}</span></div><div class="nt-n">Ticket n° (à l’encaissement)<span>${d.toLocaleDateString("fr-FR")}</span></div></div>
@@ -529,16 +533,19 @@ function feuilleEncaisser(id) {
       <div class="nt-pied">${lg.tvaNon ? "TVA non applicable, art. 293 B du CGI · " : ""}${lg.siret ? "SIRET " + esc(lg.siret) : '<span style="color:#A04A4A">SIRET à compléter dans Mon site</span>'}</div></div>
     <button class="btn" data-a="encaisser-ok" style="margin-top:16px">${prixDe(r.prix) == null ? "Écris le prix final" : "Encaisser " + ecritEuros(reste)}</button>
     <div style="text-align:center;font-size:12.5px;color:#776D64;margin-top:10px;line-height:1.45">Ensuite, elle scanne le QR code : son ticket arrive sur son téléphone.</div>`);
+  if (K.cc) majFinal();
 }
 async function encaisser(total) {
-  const r = K.r, reste = aPayer(r, total), lg = legal(), d = new Date(r.debut);
+  const r = K.r, reste = aPayer(r, total), cc = ccDe(r, total), lg = legal(), d = new Date(r.debut);
   /* le rendez-vous prend le prix final : le bilan et la fiche de la cliente disent comme le ticket */
   /* 23/11 (D109) : les petits plus ajoutés à la fin du rendez-vous changent aussi son titre (modules/prestations-rdv.js) */
   if (prixDe(r.prix) !== total || r._neuf) { const { error } = await sb.from("rendez_vous").update(r._neuf ? { prix: total, titre: r.titre } : { prix: total }).eq("id", r.id); if (error) return oups(error); r.prix = total; delete r._neuf; r._d109 = null; }
   const { data: numero, error: e1 } = await sb.rpc("prochain_numero"); if (e1) return oups(e1);
   const details = Object.assign(lg, { cliente: nomRdv(r), date_presta: d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), lignes: window.__lignesTicket ? __lignesTicket(r, total) : [{ nom: titreRdv(r) || "Prestation", prix: total, qte: 1 }] });
-  const { data: t, error } = await sb.from("tickets").insert({ rendez_vous_id: r.id, numero, total, acompte_deduit: r.acompte_paye ? +r.acompte || 0 : 0, paye_au_salon: reste, moyen: K.moyen, envoye_par: K.envoi, details }).select().single();
+  if (cc > 0) { details.lignes = details.lignes.concat([{ nom: "Payé avec la carte cadeau n° " + String(K.cc.numero).padStart(4, "0") + " (déjà encaissée)", prix: -cc, qte: 1 }]); details.carte_cadeau = { id: K.cc.id, numero: String(K.cc.numero).padStart(4, "0"), montant: cc }; }
+  const { data: t, error } = await sb.from("tickets").insert({ rendez_vous_id: r.id, numero, total: Math.round((total - cc) * 100) / 100, acompte_deduit: r.acompte_paye ? +r.acompte || 0 : 0, paye_au_salon: reste, moyen: K.moyen, envoye_par: K.envoi, details }).select().single();
   if (error) return oups(error);
+  if (cc > 0 && window.__ccEnc) await __ccEnc.utilise(K.cc, cc, r, t);
   if (r.statut === "prevu") await sb.from("rendez_vous").update({ statut: "fini" }).eq("id", r.id);
   await chargeSemaine(); chargeVisites(); rendu();
   if (K.envoi === "qr") return montreQR(t);
