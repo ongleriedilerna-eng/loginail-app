@@ -36,6 +36,17 @@
     if (de(".sw")) tic("choix");
   }, true);
 
+  /* 4 · la barre du bas rapetisse quand on descend, revient quand on remonte ou en haut de l'écran (01/12, Marie) */
+  let y0 = 0;
+  document.addEventListener("scroll", e => {
+    const v = e.target; if (!v || !v.classList || !v.classList.contains("vue") || !v.classList.contains("on")) return;
+    const y = v.scrollTop, d = y - y0; y0 = y;
+    if (y < 30 || d < -6) E.classList.remove("bas-petit");
+    else if (d > 6) E.classList.add("bas-petit");
+  }, true);
+  /* en changeant d'onglet, la barre redevient normale */
+  addEventListener("click", e => { const ch = e.composedPath ? e.composedPath() : []; if (ch.some(n => n && n.classList && n.classList.contains("ong"))) { E.classList.remove("bas-petit"); y0 = 0; } }, true);
+
   /* le « ✓ » d'un enregistrement réussi = un tic de réussite */
   if (typeof dit === "function") { const d0 = dit; dit = function (m) { if (/✓/.test(String(m || ""))) tic("succes"); return d0.apply(this, arguments); }; }
 })();

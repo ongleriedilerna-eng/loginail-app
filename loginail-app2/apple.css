@@ -78,3 +78,44 @@ html #E{transition:background-color .45s ease}html #E.fe{background-color:#14121
   html #E.fe>.vue.on,html #E.fe>.ong{transform:none}
   html #E :is(button,[role=button],a,[data-a],[data-go],[data-rdv],[data-c]):not(.sw):active{transform:none}
 }
+
+/* ===== 01/12, 4e passe (Marie : « le Décembre 2026 quand on clique sur le petit plus, il est pas beau ») =====
+   « Quand ? » façon Calendrier de l'iPhone : un seul titre, la prestation en minuscules dans une pastille,
+   le mois à gauche avec deux flèches simples, plus de jours barrés, plus de capitales espacées. */
+html #E .feuille .pq-tete{align-items:center;padding:0 40px 14px}
+html #E .feuille .pq h3{font:italic 600 26px/1.15 Literata,Georgia,serif;letter-spacing:-.01em;text-transform:none;color:var(--v-fonce,#2A1B1E)}
+html #E .feuille .pq-presta{margin-top:10px;padding:7px 14px;border-radius:999px;background:var(--v-rose,#F5E6E4);font:500 15px/1.25 Jost,sans-serif;letter-spacing:0;text-transform:none;color:var(--v-acc,#B5475E)}
+html #E .feuille .pq-dur{margin-top:6px;font-size:13px;font-weight:400;color:var(--gris,#776D64)}
+html #E .feuille .pq-racc{flex-wrap:nowrap;overflow-x:auto;margin:0 -24px 14px;padding:0 24px}
+html #E .feuille .pq-racc button{height:34px;padding:0 14px;border:0;background:#fff;font-size:14px}
+html #E .feuille .pq-racc button.on{background:var(--v-acc,#B5475E);color:#fff;border:0}
+html #E .feuille .pq-phrase{font-size:16px;font-weight:500;color:var(--v-fonce,#2A1B1E);margin:0 0 12px}
+html #E .feuille .pq-mois{margin:0 0 6px;padding-left:4px}
+html #E .feuille .pq-mois b{order:-1;margin-right:auto;font:italic 600 21px/1.2 Literata,Georgia,serif;letter-spacing:-.01em;color:var(--v-acc,#B5475E)}
+html #E .feuille .pq-mois button{width:36px;height:36px;border:0;background:none;font-size:24px;color:var(--v-acc,#B5475E)}
+html #E .feuille .pq-mois button[disabled]{opacity:.25}
+html #E .feuille .pq-g{background:#fff;border-radius:20px;padding:8px 6px 10px}
+html #E .feuille .pq-g .e{font-size:11px;font-weight:500;opacity:1;color:#A39A93}
+html #E .feuille .pq-d{width:40px;height:40px;font-size:17px}
+html #E .feuille .pq-d.complet{text-decoration:none;opacity:.28}
+html #E .feuille .pq-d.libre::after{width:4px;height:4px;margin-left:-2px;bottom:4px;opacity:.7}
+html #E .feuille .pq-d.auj{box-shadow:none;color:var(--v-acc,#B5475E);font-weight:600}
+html #E .feuille .pq-d.choisi{color:#fff;font-weight:600}
+html #E .feuille .pq-lab{text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;opacity:1;color:var(--gris,#776D64);margin:16px 0 8px}
+html #E .feuille .pq-h button{height:42px;border-radius:999px;border:0;background:#fff;font-size:15px}
+html #E .feuille .pq-autre{opacity:1;text-decoration:none;color:var(--v-acc,#B5475E);font-weight:500}
+
+html #E .feuille .pq-h button:is(.sug,.on){background:var(--v-acc,#B5475E);color:#fff}
+
+/* 12 · « Ajouter » d'une nouvelle cliente : à la couleur choisie pour l'appli (rose si l'appli est rose ; elle suit quand on change) */
+html #E .feuille .btn[data-a="cli-ok"]{background:var(--v-acc,#B5475E);color:#fff}
+
+/* 13 · la barre du bas : normale en haut de l'écran, plus petite quand on descend, elle revient quand on remonte (comme Safari sur iPhone) */
+html #E .ong.o1{transition:left .45s cubic-bezier(.3,.8,.25,1),right .45s cubic-bezier(.3,.8,.25,1),padding .45s cubic-bezier(.3,.8,.25,1),bottom .45s cubic-bezier(.3,.8,.25,1),transform .45s cubic-bezier(.2,.7,.2,1)}
+html #E .ong.o1 button{transition:height .45s cubic-bezier(.3,.8,.25,1),gap .45s,font-size .3s,background .25s,color .2s,transform .12s}
+html #E .ong.o1 button span{transition:opacity .2s,max-height .45s cubic-bezier(.3,.8,.25,1);max-height:16px;overflow:hidden}
+html #E.bas-petit .ong.o1{left:max(56px,calc((100% - 300px)/2))!important;right:max(56px,calc((100% - 300px)/2))!important;padding:4px!important}
+html #E.bas-petit .ong.o1 button{height:40px;gap:0}
+html #E.bas-petit .ong.o1 button span{opacity:0;max-height:0}
+html #E.bas-petit .ong.o1 svg{width:21px;height:21px}
+@media (prefers-reduced-motion:reduce){html #E .ong.o1,html #E .ong.o1 button,html #E .ong.o1 button span{transition:none}}
