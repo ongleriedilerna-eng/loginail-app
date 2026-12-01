@@ -1,7 +1,7 @@
 /* ===== 19/11 (Marie, version A) : la LISTE D'ATTENTE dans l'Agenda.
    Sous le jour choisi, une pastille « 3 en attente ce jour-là » (seulement s'il y a des clientes en attente).
    On la touche : la fiche « En attente » avec, pour chaque cliente, sa prestation, quand elle s'est inscrite, SMS et Appeler.
-   Lecture seule (sql/23 : la pro lit sa liste ; les e-mails « une place s'est libérée » partent tout seuls, fonction « attente »).
+   Lecture ici (sql/23 : la pro lit sa liste ; 02/12, D187 : elle en ajoute depuis Clientes, modules/attente-pro.js ; les e-mails « une place s'est libérée » partent tout seuls, fonction « attente »).
    RGPD : prénom, téléphone, e-mail seulement ; tout s'efface quand le jour est passé. ===== */
 (function () {
   const st = document.createElement("style");
@@ -41,12 +41,16 @@
   /* la liste : relue à l'ouverture de l'Agenda (au plus toutes les 30 s) et quand l'appli revient au premier plan */
   let ATT = [], lu = 0, enCours = false;
   const charge = async (force) => { if (enCours || typeof sb === "undefined" || !sb || !S.user || (!force && Date.now() - lu < 30000)) return; enCours = true;
-    try { const { data, error } = await sb.from("liste_attente").select("id,jour,prenom,telephone,email,presta,duree,cree_le").gte("jour", ymd(new Date())).order("cree_le");
+    try { const lit = cols => sb.from("liste_attente").select(cols).gte("jour", ymd(new Date())).order("cree_le");
+      /* 02/12 (D187) : + origine (site / pro) et la fiche de la cliente ; tant que le SQL 49 n'est pas passé, on relit sans */
+      let { data, error } = await lit("id,jour,prenom,telephone,email,presta,duree,cree_le,origine,cliente_id");
+      if (error) ({ data, error } = await lit("id,jour,prenom,telephone,email,presta,duree,cree_le"));
       if (error) throw error; const avant = JSON.stringify(ATT); ATT = data || []; lu = Date.now();
-      if (JSON.stringify(ATT) !== avant && (S.onglet === "ag" || S.onglet === "acc") && S.pret && !E.classList.contains("fe")) rendu(); }
+      if (JSON.stringify(ATT) !== avant && (S.onglet === "ag" || S.onglet === "acc" || S.onglet === "cl") && S.pret && !E.classList.contains("fe")) rendu(); }
     catch (e) { console.warn("liste d'attente", e); } finally { enCours = false; } };
   const duJour = d => ATT.filter(a => a.jour === ymd(d));
   document.addEventListener("loginail-pret", () => charge(true));
+  window.__att = { liste: () => ATT, charge, ymd };   /* 02/12 (D187) : la liste d'attente dans Clientes (modules/attente-pro.js) */
   document.addEventListener("visibilitychange", () => { if (!document.hidden) charge(true); });
 
   /* la pastille, juste sous « Jeudi 19 · 1 rendez-vous · 45 € » */
@@ -58,7 +62,7 @@
   const fiche = (j = S.jour) => { const l = duJour(j), salon = (S.profil && S.profil.nom_salon) || "votre prothésiste";
     const quand = `${JOURS[(j.getDay() + 6) % 7]} ${j.getDate()} ${MOIS[j.getMonth()]}`;
     if (!l.length) return ouvre(`<h3>En attente</h3><div class="sous">${quand}<br>Plus personne n’attend ce jour-là.</div>`);
-    ouvre(`<h3>En attente</h3><div class="sous">${quand}<br>Elles reçoivent un e-mail si un rendez-vous est annulé.</div>
+    ouvre(`<h3>En attente</h3><div class="sous">${quand}<br>Elles sont prévenues si un rendez-vous est annulé.</div>
       <div class="at-carte">${l.map(a => { const t = num(a.telephone), txt = encodeURIComponent(`Bonjour ${a.prenom}, c’est ${salon}. Une place s’est libérée ${quand.toLowerCase()} pour votre ${(a.presta || "rendez-vous").toLowerCase()}. Elle vous intéresse ?`);
         return `<div class="at-p"><div class="at-l" ${t ? 'data-at="perso" role="button" aria-expanded="false"' : ""}><div class="at-av">${esc((a.prenom || "?").trim().charAt(0).toUpperCase())}</div><div class="at-tx"><b>${esc(a.prenom || "")}</b><span>${esc([a.presta, duree(a.duree)].filter(Boolean).join(" · "))}${a.cree_le ? " · " + inscrite(a.cree_le) : ""}</span></div>${t ? '<span class="at-fl">›</span>' : ""}</div>${t ? `<div class="at-act"><div><a class="at-b2 cl" href="sms:${t}?&body=${txt}">${SMS}Proposer la place</a><a class="at-b2" href="tel:${t}">${TEL}Appeler</a></div></div>` : ""}</div>`; }).join("")}</div>`); };
   /* 19/11 (Marie) : sur l'Accueil aussi, une carte « En attente d'une place » (seulement s'il y a quelqu'un), jour par jour ; on touche un jour → la même fiche */

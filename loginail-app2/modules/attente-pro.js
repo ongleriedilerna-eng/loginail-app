@@ -1,0 +1,172 @@
+/* ===== 02/12 (D187, Marie : « on doit les mettre dans "clientes" en haut, genre tu mets un logo liste d'attente », puis « Je garde C ») =====
+   Maquette qui fait foi : maquettes/attente-pro-0212/clientes.html, téléphone « VERSION C ».
+   1. Écran Clientes : un rond rose clair avec un sablier, à gauche des ronds du titre, et un petit chiffre rose
+      (le nombre de clientes en attente à partir d'aujourd'hui). Personne en attente : le rond reste, sans chiffre.
+   2. On le touche : l'écran « Liste d'attente » (‹ Clientes pour revenir), rangé par jour ; chaque cliente avec sa prestation,
+      l'étiquette « par le site » ou « ajoutée par toi », et « Proposer la place » (SMS) / « Appeler ».
+   3. « Mettre une cliente en attente » : une feuille avec la cliente (choisie dans le carnet), un ou plusieurs jours
+      (les jours complets marqués « complet »), la prestation ; « Mettre en attente » grisé tant qu'il manque quelque chose.
+      Une ligne par jour choisi dans liste_attente (origine « pro », cliente_id) : serveur/sql/49-attente-pro.sql.
+      Les clientes ajoutées par la pro sont prévenues par SMS quand une place se libère (fonction « attente », abonnement D140).
+   La liste elle-même est lue par modules/attente.js (pastille de l'Agenda, carte de l'Accueil) : window.__att.
+   RGPD : prénom, téléphone, e-mail seulement ; tout s'efface quand le jour est passé (comme avant). ===== */
+(function () {
+  const A = window.__att; if (!A || typeof VUES === "undefined") return;
+  const st = document.createElement("style");
+  st.textContent = `
+#E .v-ronds .at-rond{position:relative;background:var(--v-rose,#FBEAEE);color:var(--v-acc,#B5475E);box-shadow:none}
+#E .at-rond i{position:absolute;top:-4px;right:-4px;font-style:normal;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--v-acc,#B5475E);color:#fff;font:600 11px/16px Jost,sans-serif;text-align:center;border:2px solid var(--v-fond,#F7F2EE);animation:atPop .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes atPop{from{transform:scale(.4);opacity:0}}
+.at-ecran.at-in{animation:atIn .28s cubic-bezier(.2,.8,.2,1)}.at-ecran.at-out{animation:atOut .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes atIn{from{transform:translateX(28px);opacity:0}}@keyframes atOut{from{transform:translateX(-28px);opacity:0}}
+.at-ret{border:0;background:none;color:#776D64;font:400 15px Jost,sans-serif;padding:6px 0;margin:-6px 0 2px;cursor:pointer;-webkit-tap-highlight-color:transparent}.at-ret:active{opacity:.5}
+.at-ecran .tete{margin-bottom:16px}
+.at-ecran .at-carte{margin-top:0}
+.at-badge{font:400 10.5px Jost,sans-serif;padding:3px 8px;border-radius:999px;background:#F3EEEA;color:#776D64;white-space:nowrap;flex:none}.at-badge.moi{background:var(--v-rose,#FBEAEE);color:var(--v-acc,#B5475E)}
+.at-mini{display:flex;gap:8px;padding:0 0 12px 45px}.at-mini a{flex:1;min-width:0;height:38px;border-radius:19px;background:#F3EEEA;color:#2A1B1E;display:flex;align-items:center;justify-content:center;gap:6px;font:500 12.5px Jost,sans-serif;text-decoration:none;white-space:nowrap;transition:transform .12s}.at-mini a.n{background:#2A1B1E;color:#fff}.at-mini a:active{transform:scale(.96)}.at-mini svg{width:14px;height:14px;flex:none}
+.at-vide{text-align:center;color:#776D64;font-size:12.5px;line-height:1.5;margin:16px 10px 0}.at-vide b{display:block;color:#2A1B1E;font-weight:500;font-size:14px;margin-bottom:2px}
+.at-f .lab2{margin:14px 2px 8px}
+.at-f .cherche{margin:0 0 8px}
+.at-cl{background:#fff;border-radius:18px;padding:2px 14px}
+.at-ch{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid rgba(30,28,27,.08);cursor:pointer;-webkit-tap-highlight-color:transparent;width:100%;border-left:0;border-right:0;border-top:0;background:none;font:inherit;color:inherit;text-align:left}.at-ch:last-child{border-bottom:0}
+.at-ch .at-av{transition:background .15s,color .15s}.at-ch.on .at-av{background:var(--v-acc,#B5475E);color:#fff}.at-ch[disabled]{opacity:.45;cursor:default}
+.at-ch .ok{margin-left:auto;color:var(--v-acc,#B5475E);font-size:16px;opacity:0;transition:opacity .15s}.at-ch.on .ok{opacity:1}
+.at-cl .rien{padding:12px 0;font-size:13px;color:#776D64}
+.at-sem{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.at-sj{background:#fff;border:0;border-radius:14px;padding:7px 0 6px;font:400 11px Jost,sans-serif;color:#776D64;cursor:pointer;transition:background .15s,color .15s,transform .12s;-webkit-tap-highlight-color:transparent;line-height:1.25}
+.at-sj b{display:block;font:500 16px Jost,sans-serif;color:#2A1B1E}.at-sj:active{transform:scale(.94)}
+.at-sj small{display:block;font-size:9px;color:var(--v-acc,#B5475E);height:11px}
+.at-sj.on{background:#2A1B1E;color:#fff}.at-sj.on b{color:#fff}.at-sj.on small{color:#f3c9d3}
+.at-chips{display:flex;flex-wrap:wrap;gap:7px}
+.at-chip{padding:8px 13px;border-radius:999px;background:#fff;border:0;font:400 13px Jost,sans-serif;color:#2A1B1E;cursor:pointer;transition:background .15s,color .15s,transform .12s;-webkit-tap-highlight-color:transparent;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.at-chip:active{transform:scale(.95)}.at-chip.on{background:#2A1B1E;color:#fff}
+.at-f .btn[disabled]{opacity:.35;pointer-events:none}
+.at-f .at-note{justify-content:center;text-align:center;margin-top:10px}
+@media (prefers-reduced-motion:reduce){.at-ecran.at-in,.at-ecran.at-out,#E .at-rond i{animation:none}}`;
+  document.head.appendChild(st);
+
+  const SAB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v3.5a5 5 0 0 0 2.2 4.1L12 12l2.8-1.4A5 5 0 0 0 17 6.5V3M7 21v-3.5a5 5 0 0 1 2.2-4.1L12 12l2.8 1.4a5 5 0 0 1 2.2 4.1V21"/></svg>';
+  const TEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
+  const SMS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  const ymd = A.ymd, num = t => String(t || "").replace(/[^\d+]/g, ""), chiffres = t => String(t || "").replace(/\D/g, "");
+  const deDate = s => { const [a, m, d] = s.split("-").map(Number); return new Date(a, m - 1, d); };
+  const COURTS = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
+  const nomJour = d => `${JOURS[(d.getDay() + 6) % 7]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
+  const cliDe = a => a.cliente_id && (S.clientes || []).find(c => c.id === a.cliente_id);
+  const nomDe = a => { const c = cliDe(a); return c ? nomCli(c) : (a.prenom || ""); };
+  const qui = a => a.cliente_id || chiffres(a.telephone) || a.id;
+  const combien = () => new Set(A.liste().map(qui)).size;   /* des personnes, pas des lignes : Léa sur 2 jours = 1 cliente */
+  const pluriel = n => n + " cliente" + (n > 1 ? "s" : "");
+
+  /* ---------- 1. le rond sablier dans le titre de Clientes ---------- */
+  let VU = false, anim = "";
+  const rond = () => { const n = combien();
+    return `<button class="v-rondb at-rond" data-atp="voir" aria-label="Liste d’attente : ${n ? pluriel(n) + " en attente" : "personne en attente"}">${SAB}${n ? `<i>${n > 99 ? "99+" : n}</i>` : ""}</button>`; };
+  const cl0 = VUES.cl;
+  VUES.cl = () => { A.charge(); if (VU) return ecran();
+    let h = cl0(); const r = rond();
+    if (h.includes('<div class="v-ronds">')) h = h.replace('<div class="v-ronds">', '<div class="v-ronds">' + r);
+    else { const i = h.indexOf("</h1></div>"); if (i >= 0) h = h.slice(0, i + 11) + `<div class="v-ronds">${r}</div>` + h.slice(i + 11); }
+    if (anim === "out") { anim = ""; h = `<div class="at-ecran at-out">${h}</div>`; }
+    return h; };
+
+  /* ---------- 2. l'écran « Liste d'attente » ---------- */
+  function ecran() {
+    const L = A.liste(), n = combien(), salon = (S.profil && S.profil.nom_salon) || "votre prothésiste";
+    const jours = [...new Set(L.map(a => a.jour))].sort();
+    const bloc = a => { const t = num(a.telephone), d = deDate(a.jour), nom = nomDe(a), moi = a.origine === "pro";
+      const txt = encodeURIComponent(`Bonjour ${String(a.prenom || nom).trim().split(" ")[0]}, c’est ${salon}. Une place s’est libérée ${nomJour(d).toLowerCase()} pour votre ${(a.presta || "rendez-vous").toLowerCase()}. Elle vous intéresse ?`);
+      return `<div class="at-p at-ouv"><div class="at-l"><div class="at-av">${esc((nom || "?").replace(/^@+/, "").trim().charAt(0).toUpperCase())}</div><div class="at-tx"><b>${esc(nom)}</b><span>${esc(a.presta || "Une prestation")}</span></div><span class="at-badge${moi ? " moi" : ""}">${moi ? "ajoutée par toi" : "par le site"}</span></div>`
+        + (t ? `<div class="at-mini"><a class="n" href="sms:${t}?&body=${txt}">${SMS}Proposer la place</a><a href="tel:${t}">${TEL}Appeler</a></div>` : "") + "</div>"; };
+    const cls = "vue-at at-ecran" + (anim === "in" ? " at-in" : ""); anim = "";
+    return `<div class="${cls}"><button class="at-ret" data-atp="retour">‹ Clientes</button>`
+      + tete("Liste d’attente", n ? pluriel(n) + " en attente" : "Personne en attente")
+      + `<button class="btn" data-atp="ajout" style="width:100%;margin-top:10px">Mettre une cliente en attente</button>`
+      + jours.map(j => `<div class="k">${esc(nomJour(deDate(j)))}</div><div class="at-carte">${L.filter(a => a.jour === j).map(bloc).join("")}</div>`).join("")
+      + `<p class="at-vide">${L.length ? "" : "<b>Personne n’attend pour l’instant.</b>"}Les clientes de ton site s’inscrivent toutes seules quand un jour est complet. Celles qui t’appellent ou t’écrivent, tu les ajoutes ici.</p></div>`;
+  }
+  const montre = (vu) => { VU = vu; anim = vu ? "in" : "out"; rendu();
+    const v = E.querySelector('.vue[data-p="cl"]'); if (v) v.scrollTop = 0; window.scrollTo(0, 0); };
+
+  /* ---------- 3. la feuille « Mettre une cliente en attente » ---------- */
+  const F = { c: null, j: new Set(), p: null, q: "" };
+  const hor = j => { const h = (S.site && S.site.donnees && S.site.donnees.horaires) || (typeof brouillon === "function" && (brouillon() || {}).horaires) || null;
+    if (!Array.isArray(h) || h.length !== 7) return { d: "09:00", f: "19:00" }; return h[(j.getDay() + 6) % 7]; };
+  const mn = t => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || "")); return m ? +m[1] * 60 + +m[2] : null; };
+  /* complet = plus aucun trou assez long pour la plus courte de ses prestations (ou la journée fermée / au maximum) */
+  const complet = (j, h) => { if (typeof window.__jourComplet === "function" && window.__jourComplet(j)) return true;
+    let a = mn(h.d) ?? 540; const b = mn(h.f) ?? 1140, pd = mn(h.pd), pf = mn(h.pf);
+    if (memeJour(j, new Date())) { const n = new Date(); a = Math.max(a, n.getHours() * 60 + n.getMinutes()); }
+    const pris = [...new Map([...(S.rdv || []), ...(S.tous || [])].map(r => [r.id, r])).values()]
+      .filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), j)).map(r => { const d = new Date(r.debut), f = new Date(r.fin); return [d.getHours() * 60 + d.getMinutes(), memeJour(f, j) ? f.getHours() * 60 + f.getMinutes() : 1440]; });
+    if (pd != null && pf != null && pf > pd) pris.push([pd, pf]);
+    pris.sort((x, y) => x[0] - y[0]);
+    const duree = Math.min(...prestasDispo().map(p => +p.duree || 60), 60) || 30;
+    let t = a, trou = 0; for (const [d, f] of pris) { if (d > t) trou = Math.max(trou, Math.min(d, b) - t); t = Math.max(t, f); if (t >= b) break; }
+    if (t < b) trou = Math.max(trou, b - t);
+    return trou < duree; };
+  const lesJours = () => { const out = [], auj = new Date(); auj.setHours(12, 0, 0, 0);
+    for (let k = 0; k < 60 && out.length < 12; k++) { const j = plusJours(auj, k), h = hor(j); if (!h) continue; out.push({ j, cle: ymd(j), plein: complet(j, h) }); }
+    return out; };
+  const avecNum = c => chiffres(c.telephone).length >= 10;
+  const listeCli = () => { const plat = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const q = plat(F.q.trim()).replace(/^@+/, ""); let L = (S.clientes || []).slice();
+    if (q) L = L.filter(c => plat(nomCli(c)).includes(q) || (/\d/.test(q) && chiffres(c.telephone).includes(chiffres(q))));
+    else L.sort((x, y) => (avecNum(y) - avecNum(x)) || String(y.cree_le || "").localeCompare(String(x.cree_le || "")));
+    const choisie = F.c && (S.clientes || []).find(c => c.id === F.c);
+    L = L.slice(0, 5); if (choisie && !L.includes(choisie)) L.unshift(choisie);
+    if (!L.length) return `<div class="rien">${q ? "Personne avec ce nom." : "Pas encore de clientes dans ton carnet."}</div>`;
+    return L.map(c => `<button class="at-ch${F.c === c.id ? " on" : ""}" data-atc="${esc(c.id)}"${avecNum(c) ? "" : " disabled"}><div class="at-av">${esc((String(c.prenom || "").replace(/^@+/, "") || "?")[0].toUpperCase())}</div><div class="at-tx"><b>${esc(nomCli(c))}</b><span>${esc(avecNum(c) ? c.telephone : "Pas de numéro : ajoute-le dans sa fiche")}</span></div><span class="ok">✓</span></button>`).join(""); };
+  const verif = () => { const b = E.querySelector('.fc [data-atp="ok"]'); if (b) b.disabled = !(F.c && F.j.size && F.p != null); };
+  function feuille() {
+    F.c = null; F.j = new Set(); F.p = null; F.q = "";
+    const P = prestasDispo();
+    ouvre(`<div class="at-f"><h3>Mettre en attente</h3>
+      <div class="lab2">La cliente</div>
+      <label class="cherche">${I.lo}<input id="atp-q" type="search" placeholder="Rechercher une cliente" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" style="border:0;background:none;font:inherit;font-size:16px;flex:1;outline:none;min-width:0"></label>
+      <div class="at-cl">${listeCli()}</div>
+      <div class="lab2">Le ou les jours</div>
+      <div class="at-sem">${lesJours().map(x => `<button class="at-sj" data-atj="${x.cle}" aria-pressed="false" aria-label="${esc(nomJour(x.j))}${x.plein ? ", complet" : ""}">${COURTS[(x.j.getDay() + 6) % 7]}<b>${x.j.getDate()}</b><small>${x.plein ? "complet" : ""}</small></button>`).join("")}</div>
+      <div class="lab2">La prestation</div>
+      <div class="at-chips">${P.length ? P.map((p, i) => `<button class="at-chip" data-atpr="${i}">${esc(p.nom)}</button>`).join("") : `<button class="at-chip" data-atpr="-1">Un rendez-vous</button>`}</div>
+      <button class="btn" data-atp="ok" disabled style="width:100%;margin-top:18px">Mettre en attente</button>
+      <p class="at-note">Elle reçoit un SMS dès qu’une place se libère.</p></div>`);
+  }
+  let envoi = false;
+  async function enregistre() {
+    if (envoi) return; const c = (S.clientes || []).find(x => x.id === F.c); if (!c || !F.j.size || F.p == null) return;
+    const P = prestasDispo(), p = P[F.p] || { nom: "Rendez-vous", duree: 60 };
+    const deja = new Set(A.liste().filter(a => a.cliente_id === c.id || chiffres(a.telephone) === chiffres(c.telephone)).map(a => a.jour));
+    const jours = [...F.j].sort().filter(j => !deja.has(j));
+    const prenom = String(c.prenom || "").replace(/^@+/, "").trim() || nomCli(c);
+    if (!jours.length) { ferme(); dit(`${prenom} attend déjà ce${F.j.size > 1 ? "s" : ""} jour${F.j.size > 1 ? "s" : ""}-là`); return; }
+    envoi = true; const b = E.querySelector('.fc [data-atp="ok"]'); if (b) { b.disabled = true; b.textContent = "Un instant…"; }
+    try {
+      const lignes = jours.map(j => ({ pro_id: S.user.id, jour: j, prenom: prenom.slice(0, 60), telephone: String(c.telephone).slice(0, 30), email: c.email || null,
+        presta: String(p.nom || "").slice(0, 120), duree: +p.duree || 60, origine: "pro", cliente_id: c.id }));
+      const { error } = await sb.from("liste_attente").insert(lignes);
+      if (error) { console.error(error); if (b) { b.disabled = false; b.textContent = "Mettre en attente"; }
+        return dit(/origine|cliente_id|policy|row-level|column/i.test(error.message || "") ? "Pas encore possible : la liste d’attente se met à jour" : "Oups, ça n’a pas marché. Réessaie."); }
+      ferme(); dit(`${prenom} est en attente`);
+      await A.charge(true); rendu();
+    } catch (e) { oups(e); if (b) { b.disabled = false; b.textContent = "Mettre en attente"; } }
+    finally { envoi = false; }
+  }
+
+  /* ---------- les touchers ---------- */
+  document.addEventListener("click", e => { const t = e.target; if (!t.closest) return;
+    const go = t.closest("[data-go]"); if (go && VU) { VU = false; anim = ""; return; }   /* on retouche un onglet : on revient à la racine */
+    const a = t.closest("[data-atp]"), c = t.closest("[data-atc]"), j = t.closest("[data-atj]"), p = t.closest("[data-atpr]");
+    if (!a && !c && !j && !p) return; e.stopPropagation(); e.preventDefault();
+    if (c) { if (c.disabled) return; F.c = F.c === c.dataset.atc ? null : c.dataset.atc; E.querySelectorAll(".fc .at-ch").forEach(x => x.classList.toggle("on", x.dataset.atc === F.c)); return verif(); }
+    if (j) { const k = j.dataset.atj; F.j.has(k) ? F.j.delete(k) : F.j.add(k); j.classList.toggle("on", F.j.has(k)); j.setAttribute("aria-pressed", F.j.has(k)); return verif(); }
+    if (p) { const i = +p.dataset.atpr; F.p = F.p === i ? null : i; E.querySelectorAll(".fc .at-chip").forEach(x => x.classList.toggle("on", +x.dataset.atpr === F.p)); return verif(); }
+    const k = a.dataset.atp;
+    if (k === "voir") { montre(true); A.charge(true); }
+    else if (k === "retour") montre(false);
+    else if (k === "ajout") feuille();
+    else if (k === "ok") enregistre();
+  }, true);
+  document.addEventListener("input", e => { if (e.target.id !== "atp-q") return; F.q = e.target.value; const z = E.querySelector(".fc .at-cl"); if (z) z.innerHTML = listeCli(); });
+  window.__attPro = { ecranOuvert: () => VU };   /* pour les essais */
+})();
