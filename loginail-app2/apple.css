@@ -51,7 +51,6 @@ html #E .pj-rg{margin-top:14px}
 /* 8 · Planning : moins de lignes avant le premier rendez-vous */
 html #E .v-haut-ag .nav-sem small{display:none}
 html #E .vue:has(.v-haut-ag) .d118-k{color:var(--gris,#776D64)!important;font-weight:400!important}
-html #E .v-haut-ag .nav-sem b{text-transform:none!important;letter-spacing:-.01em!important;color:var(--v-fonce,#2A1B1E)!important;font-weight:600!important}
 html #E .vue:has(.v-haut-ag) .d118-k{display:none!important}
 
 /* ===== 01/12, 3e passe (Marie : « les clics d'Apple ») : ce qui se passe sous le doigt ===== */
