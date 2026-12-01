@@ -53,3 +53,29 @@ html #E .v-haut-ag .nav-sem small{display:none}
 html #E .vue:has(.v-haut-ag) .d118-k{color:var(--gris,#776D64)!important;font-weight:400!important}
 html #E .v-haut-ag .nav-sem b{text-transform:none!important;letter-spacing:-.01em!important;color:var(--v-fonce,#2A1B1E)!important;font-weight:600!important}
 html #E .vue:has(.v-haut-ag) .d118-k{display:none!important}
+
+/* ===== 01/12, 3e passe (Marie : « les clics d'Apple ») : ce qui se passe sous le doigt ===== */
+
+/* 9 · changer d'onglet = instantané, comme sur l'iPhone (plus de fondu qui monte) ; l'icône touchée rebondit */
+html #E .vue.on{animation:none}
+@keyframes ap-rebond{0%{transform:scale(1)}30%{transform:scale(.82)}65%{transform:scale(1.12)}100%{transform:scale(1)}}
+html #E .ong button.rebond svg{animation:ap-rebond .42s cubic-bezier(.3,.7,.3,1)}
+
+/* 10 · tout ce qui se touche réagit tout de suite : un peu plus sombre et un tout petit peu plus petit, puis revient en douceur */
+html #E :is(button,[role=button],a,[data-a],[data-go],[data-rdv],[data-c]):not(.sw):not(.pap *):not(:disabled){-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.3,.7,.3,1),opacity .25s ease}
+html #E :is(button,[role=button],a,[data-go],[data-rdv],[data-c]):not(.sw):not(.ong button):not(.pap *):not(:disabled):active{transform:scale(.96);opacity:.72;transition:none}
+html #E .ong button:active{opacity:.6;transition:none}
+html #E .liste>.ligne[data-a]:active{transform:none;opacity:1}
+
+/* 11 · une fenêtre qui monte du bas : l'écran derrière recule un peu et s'arrondit, comme sur l'iPhone */
+html #E>.vue,html #E>.ong{transition:transform .45s cubic-bezier(.2,.7,.2,1),border-radius .45s cubic-bezier(.2,.7,.2,1);transform-origin:50% 100%}
+html #E.fe>.vue.on{transform:scale(.93) translateY(-6px);border-radius:22px;overflow:hidden}
+html #E.fe>.ong{transform:scale(.93) translateY(-6px)}
+html #E{transition:background-color .45s ease}html #E.fe{background-color:#141211}   /* derrière l'écran qui recule : du noir, comme sur l'iPhone */
+
+/* moins d'animations demandé dans l'iPhone : pas de rebond, pas de recul */
+@media (prefers-reduced-motion:reduce){
+  html #E .ong button.rebond svg{animation:none}
+  html #E.fe>.vue.on,html #E.fe>.ong{transform:none}
+  html #E :is(button,[role=button],a,[data-a],[data-go],[data-rdv],[data-c]):not(.sw):active{transform:none}
+}
