@@ -15,7 +15,7 @@
   const st = document.createElement("style");
   st.textContent = `
 #E .v-ronds .at-rond{position:relative;background:var(--v-rose,#FBEAEE);color:var(--v-acc,#B5475E);box-shadow:none}
-#E .at-rond i{position:absolute;top:-4px;right:-4px;font-style:normal;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--v-acc,#B5475E);color:#fff;font:600 11px/16px Jost,sans-serif;text-align:center;border:2px solid var(--v-fond,#F7F2EE);animation:atPop .3s cubic-bezier(.2,.8,.2,1)}
+#E .at-rond i{position:absolute;top:-7px;right:-8px;font-style:normal;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:var(--v-acc,#B5475E);color:#fff;font:600 10.5px/14px Jost,sans-serif;text-align:center;border:2px solid var(--v-fond,#F7F2EE);animation:atPop .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes atPop{from{transform:scale(.4);opacity:0}}
 .at-ecran.at-in{animation:atIn .28s cubic-bezier(.2,.8,.2,1)}.at-ecran.at-out{animation:atOut .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes atIn{from{transform:translateX(28px);opacity:0}}@keyframes atOut{from{transform:translateX(-28px);opacity:0}}
