@@ -53,11 +53,11 @@
   };
   let SA = null;   /* la saisie : { c, pour, v } */
   function saisie() {
-    const c = SA.c, r = derniere(c), d = r ? `${titreRdv(Object.assign({ clientes: c }, r)) || "Son rendez-vous"} du ${court(r.debut)}` : null;
+    const c = SA.c, r = SA.r || derniere(c), d = r ? `${titreRdv(Object.assign({ clientes: c }, r)) || "Son rendez-vous"} du ${court(r.debut)}` : null;
     if (!SA.pour) SA.pour = d || "Autre chose";
-    ouvre(`<h3>${esc(prenom(c))} te doit</h3><div class="dt-mt"><input data-dt-m inputmode="decimal" placeholder="0" value="${esc(SA.v || (r && prixDe(r.prix) != null && !SA.touche ? String(prixDe(r.prix)).replace(".", ",") : ""))}" aria-label="Montant en euros" autocomplete="off"><span>€</span></div>
+    ouvre(`<h3>${esc(prenom(c))} te doit</h3><div class="dt-mt"><input data-dt-m inputmode="decimal" placeholder="0" value="${esc(SA.v || (r && prixDe(r.prix) != null && !SA.touche ? String(Math.max(0, prixDe(r.prix) - (SA.r && r.acompte_paye ? +r.acompte || 0 : 0))).replace(".", ",") : ""))}" aria-label="Montant en euros" autocomplete="off"><span>€</span></div>
       <div class="dt-pq">${[d, "Autre chose"].filter(Boolean).map(p => `<button data-dt="pour" data-p="${esc(p)}" class="${p === SA.pour ? "on" : ""}">${esc(p)}</button>`).join("")}</div>
-      <button class="btn" data-dt="ok" style="margin-top:18px;width:100%">C’est noté</button><button class="dt-plus petit" data-dt="retour" style="margin:10px auto 0">Retour à sa fiche</button>`);
+      <button class="btn" data-dt="ok" style="margin-top:18px;width:100%">${SA.r ? "C’est noté · rendez-vous fini" : "C’est noté"}</button><button class="dt-plus petit" data-dt="retour" style="margin:10px auto 0">${SA.r ? "Retour au rendez-vous" : "Retour à sa fiche"}</button>`);
   }
   async function change(c, f) {
     const o = N().lit(c); o.d = f(o.d.slice()); const ok = await N().ecrit(c.id, o);
@@ -85,11 +85,14 @@
     if (k === "voir") { VOIR = !VOIR; return rendu(); }
     if (k === "ajout") { const c = S.clientes.find(x => x.id === a.dataset.c); if (!c) return; SA = { c }; return saisie(); }
     if (k === "pour" && SA) { SA.pour = a.dataset.p; SA.v = E.querySelector("[data-dt-m]")?.value || ""; SA.touche = true; return saisie(); }
-    if (k === "retour" && SA) { const c = SA.c; SA = null; return feuilleCliente(c.id); }
+    if (k === "retour" && SA) { const c = SA.c, r = SA.r; SA = null; return r ? feuilleRdv(r.id) : feuilleCliente(c.id); }
     if (k === "ok" && SA) {
       const m = montant(E.querySelector("[data-dt-m]")?.value); if (m == null) { E.querySelector("[data-dt-m]")?.focus(); return dit("Écris combien elle te doit"); }
       const c = SA.c, pour = SA.pour === "Autre chose" ? "" : SA.pour; a.disabled = true;
       if (!(await change(c, l => l.concat({ m, q: pour, j: new Date().toISOString().slice(0, 10) })))) { a.disabled = false; return; }
+      /* 01/12 (Marie) : depuis la fin du rendez-vous → on revient au rendez-vous et on le termine (« C'est fini » : fidélité, le suivant…) */
+      if (SA.r) { const id = SA.r.id; SA = null; feuilleRdv(id); rendu(); dit(`Noté : ${prenom(c)} te doit ${eu(m)}`);
+        const fin = E.querySelector(`.fc [data-a="statut"][data-s="fini"][data-id="${id}"]`); if (fin) setTimeout(() => fin.click(), 350); return; }
       SA = null; feuilleCliente(c.id); rendu(); return dit(`Noté : ${prenom(c)} te doit ${eu(m)}`);
     }
     if (k === "paye") {
@@ -141,13 +144,21 @@
   st3.textContent = `#E .dt-bas{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 10px 8px 12px;border-radius:14px;background:#F7E9EC;animation:dt-in .22s ease-out}
 #E .dt-bas>span{flex:1;min-width:0;font-size:14px;color:#9A5B62;line-height:1.3}#E .dt-bas>span b{font-weight:500}#E .dt-bas>span small{display:block;font-size:12px;color:#776D64;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .dt-bas button{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid rgba(30,28,27,.15);background:#fff;color:#4F4643;font:inherit;font-size:13px;cursor:pointer;transition:transform .12s}
-#E .dt-bas button:active{transform:scale(.95)}`;
+#E .dt-bas button:active{transform:scale(.95)}
+#E .dt-plt{display:block;margin:10px auto 0;padding:8px 14px;border:0;background:none;font:inherit;font-size:13.5px;color:#9A5B62;text-decoration:underline;text-underline-offset:3px;cursor:pointer;transition:transform .12s}
+#E .dt-plt:active{transform:scale(.96)}`;
   document.head.appendChild(st3);
   const basDette = () => {
     const btns = E.querySelector(".fc .fr-btns"); if (!btns) return;
     const id = (btns.querySelector("[data-id]") || {}).dataset?.id, r = id && ((S.rdv || []).find(x => x.id === id) || (S.cloche || []).find(x => x.id === id));
     const c = cliDe(r), l = c && r.statut !== "annule" ? dettes(c) : [], ex = E.querySelector(".fc .dt-bas");
-    if (!l.length) { if (ex) ex.remove(); return; }
+    if (!l.length) { if (ex) ex.remove();
+      /* 01/12 (Marie : « quand elle me doit de l'argent, si jamais elle paye la prochaine fois, quand on met fini le rdv ») */
+      const px = E.querySelector(".fc .dt-plt"), ok = c && r.statut === "prevu" && prixDe(r.prix);
+      if (!ok) { if (px) px.remove(); return; }
+      if (!px) btns.insertAdjacentHTML("afterend", `<button class="dt-plt" data-dtplt="${esc(r.id)}">Elle te paiera la prochaine fois ?</button>`);
+      return; }
+    { const px = E.querySelector(".fc .dt-plt"); if (px) px.remove(); }
     const pour = l.map(d => d.q).filter(Boolean).join(" · "), h = `<span>💸 Elle te doit aussi <b>${esc(eu(total(l)))}</b>${pour ? `<small>${esc(pour)}</small>` : ""}</span><button data-dtall="${esc(c.id)}">Payé</button>`;
     if (ex) { if (ex._h !== h) { ex.innerHTML = h; ex._h = h; } return; }
     const d = document.createElement("div"); d.className = "dt-bas"; d.innerHTML = h; d._h = h; btns.parentElement.insertBefore(d, btns);
@@ -158,6 +169,10 @@
     if (!(await change(c, () => []))) { b.disabled = false; return; }
     E.querySelectorAll(".fc .dt-ban, .fc .dt-bas").forEach(x => x.remove());
     rendu(); dit(`${prenom(c)} t’a payé ${eu(total(l))} ✓`); }, true);
+
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-dtplt]"); if (!b) return; e.stopPropagation(); e.preventDefault();
+    const r = (S.rdv || []).find(x => x.id === b.dataset.dtplt) || (S.cloche || []).find(x => x.id === b.dataset.dtplt), c = cliDe(r); if (!c) return;
+    SA = { c, r, pour: `${titreRdv(Object.assign({ clientes: c }, r)) || "Son rendez-vous"} du ${court(r.debut)}` }; saisie(); }, true);
 
   document.addEventListener("input", e => { if (e.target.matches && e.target.matches("[data-dt-m]") && SA) { SA.v = e.target.value; SA.touche = true; } });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches("[data-dt-m]")) { e.preventDefault(); E.querySelector('[data-dt="ok"]')?.click(); } });

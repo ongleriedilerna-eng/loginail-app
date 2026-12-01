@@ -25,7 +25,9 @@
 .sv-l{display:flex;align-items:center;gap:10px;padding:11px 2px}.sv-l+.sv-l{border-top:1px solid rgba(30,28,27,.08)}
 .sv-l>div{flex:1;min-width:0;font-size:14.5px}.sv-l>div span{display:block;font-size:12.5px;color:#8A847E;margin-top:1px}.sv-l>div span.v{color:var(--v-acc,#B5475E)}
 .sv-l button{flex:none;border:0;border-radius:999px;padding:9px 16px;background:#1E1C1B;color:#fff;font:inherit;font-size:13px;cursor:pointer;transition:transform .12s,opacity .15s}
-.sv-l button:active{transform:scale(.95)}.sv-l button:disabled{opacity:.5}
+.sv-l button:active{transform:scale(.95)}
+.sv-l button.sv-voir{background:#fff;color:#1E1C1B;border:1px solid rgba(30,28,27,.18)}
+.sv-hors>div span{color:#9A5B62}.sv-l button:disabled{opacity:.5}
 .sv-ok{display:flex;align-items:center;gap:10px;margin-top:8px;border-radius:18px;background:#E6F1E7;color:#2F6B3A;padding:12px 14px;font-size:14px;text-align:left;animation:sv-pop .28s cubic-bezier(.2,.8,.2,1)}
 .sv-ok button{margin-left:auto;flex:none;border:0;background:none;padding:4px 0 4px 8px;font:inherit;font-size:13px;color:#8A847E;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @keyframes sv-pop{from{opacity:0;transform:scale(.96)}}
@@ -82,11 +84,17 @@
     const sous = `${sem} semaine${sem > 1 ? "s" : ""} après le ${d0.getDate() === 1 ? "1er" : d0.getDate()} ${M3[d0.getMonth()]}${sem === RY.sem && RY.sur ? " · son rythme" : ""}`;
     const titre = c1 ? `Le suivant : ${court(c1)} · ${hh(c1)}` : `Le suivant dans ${sem} semaine${sem > 1 ? "s" : ""}`;
     const s2 = c1 ? (pourquoi(c1) ? " · " + pourquoi(c1) : "") : " · rien de libre, touche pour changer";
+    /* 01/12 (Marie : « le créneau hors horaire, je peux cliquer dessus, comme ça je le vois bien ») : le même jour, à la même heure,
+       en premier dans la liste avec sa raison ; hors horaires, pause, fermé ou férié → « Quand même » (c'est elle qui décide) ;
+       déjà pris ou complet → « Voir » ouvre l'agenda sur ce jour-là */
+    const xI = new Date(ideal); xI.setHours(d0.getHours(), d0.getMinutes(), 0, 0);
+    const idealL = raison ? `<div class="sv-l sv-hors"><div>${court(xI)} à ${hh(xI)}<span>${raison}</span></div>${/déjà pris|complet/.test(raison)
+      ? `<button class="sv-voir" data-sv="voir" data-d="${xI.toISOString()}">Voir</button>` : `<button class="sv-voir" data-sv="note" data-d="${xI.toISOString()}">Quand même</button>`}</div>` : "";
     const ch = [...new Set([2, 3, 4, 5, RY.sem, sem])].sort((a, b) => a - b).slice(0, 6);
     return `<div id="sv-bloc"><button class="sv-b${ETAT.ouvert ? " on" : ""}" data-sv="ouvre" aria-expanded="${ETAT.ouvert}"><span class="sv-ic">${IC}</span><span><b>${titre}</b><small>${sous}${s2}</small></span><span class="sv-fl">›</span></button>
       <div class="sv-o${ETAT.ouvert ? " on" : ""}"><div><div class="sv-p"><p class="sv-q">Dans combien de semaines ?</p>
         <div class="sv-pu">${ch.map(n => `<button data-sv="sem" data-n="${n}" class="${n === sem ? "on" : ""}">${n} sem.${n === RY.sem && RY.sur ? "<i>son rythme</i>" : ""}</button>`).join("")}</div>
-        <div style="margin-top:6px">${cs.length ? cs.map(x => { const p = pourquoi(x); return `<div class="sv-l"><div>${court(x)} à ${hh(x)}<span class="${p ? "" : "v"}">${p || "même jour, même heure"}</span></div><button data-sv="note" data-d="${x.toISOString()}">Noter</button></div>`; }).join("")
+        <div style="margin-top:6px">${idealL}${cs.length ? cs.map(x => { const p = pareil(x) ? "" : memeJ(x, ideal) ? "même jour, autre heure" : "autre jour";   /* la raison est déjà sur la 1re ligne */ return `<div class="sv-l"><div>${court(x)} à ${hh(x)}<span class="${p ? "" : "v"}">${p || "même jour, même heure"}</span></div><button data-sv="note" data-d="${x.toISOString()}">Noter</button></div>`; }).join("")
           : `<div class="sv-l"><div>Rien de libre cette semaine-là<span>Choisis une autre semaine, ou « Prendre un rendez-vous ».</span></div></div>`}</div></div></div></div></div>`; }
   window.__suivantFiche = (c, rdvs) => { try { return bloc(c, rdvs); } catch (e) { console.error(e); return ""; } };
 
@@ -106,6 +114,7 @@
   document.addEventListener("click", async e => { const a = e.target.closest && e.target.closest("[data-sv]"); if (!a) return; e.stopPropagation(); const k = a.dataset.sv;
     if (k === "ouvre") { ETAT.ouvert = !ETAT.ouvert; redessine(); }
     else if (k === "sem") { ETAT.sem = +a.dataset.n; redessine(); }
+    else if (k === "voir" && window.__agSemaineDu) { a.disabled = true; await window.__agSemaineDu(a.dataset.d); a.disabled = false; }
     else if (k === "note" && BASE) { const r = BASE, deb = new Date(a.dataset.d), fin = new Date(+deb + (new Date(r.fin) - new Date(r.debut))), id = ETAT.id;
       E.querySelectorAll('[data-sv="note"]').forEach(b => b.disabled = true); a.textContent = "…";
       /* on revérifie au dernier moment (une réservation en ligne a pu arriver entre-temps) */
