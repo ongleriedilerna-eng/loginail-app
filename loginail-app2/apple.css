@@ -110,12 +110,20 @@ html #E .feuille .pq-h button:is(.sug,.on){background:var(--v-acc,#B5475E);color
 /* 12 · « Ajouter » d'une nouvelle cliente : à la couleur choisie pour l'appli (rose si l'appli est rose ; elle suit quand on change) */
 html #E .feuille .btn[data-a="cli-ok"]{background:var(--v-acc,#B5475E);color:#fff}
 
-/* 13 · la barre du bas : normale en haut de l'écran, plus petite quand on descend, elle revient quand on remonte (comme Safari sur iPhone) */
-html #E .ong.o1{transition:left .45s cubic-bezier(.3,.8,.25,1),right .45s cubic-bezier(.3,.8,.25,1),padding .45s cubic-bezier(.3,.8,.25,1),bottom .45s cubic-bezier(.3,.8,.25,1),transform .45s cubic-bezier(.2,.7,.2,1)}
-html #E .ong.o1 button{transition:height .45s cubic-bezier(.3,.8,.25,1),gap .45s,font-size .3s,background .25s,color .2s,transform .12s}
-html #E .ong.o1 button span{transition:opacity .2s,max-height .45s cubic-bezier(.3,.8,.25,1);max-height:16px;overflow:hidden}
-html #E.bas-petit .ong.o1{left:max(56px,calc((100% - 300px)/2))!important;right:max(56px,calc((100% - 300px)/2))!important;padding:4px!important}
-html #E.bas-petit .ong.o1 button{height:40px;gap:0}
+/* 13 · la barre du bas (D185, Marie 01/12 : « E · la pastille glisse ») : normale en haut de l'écran, plus fine quand on descend
+   (les mots s'effacent), elle revient quand on remonte ; la pastille rose GLISSE d'un onglet à l'autre (modules/apple.js, partie 4) */
+html #E .ong.o1{transition:left .35s cubic-bezier(.2,.8,.2,1),right .35s cubic-bezier(.2,.8,.2,1),padding .35s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.7,.2,1)}
+html #E .ong.o1 button{transition:height .35s cubic-bezier(.2,.8,.2,1),gap .35s,background .25s,color .2s,transform .12s}
+html #E .ong.o1 button span{display:block;transition:opacity .2s,max-height .3s cubic-bezier(.2,.8,.2,1);max-height:16px;overflow:hidden}
+html #E.bas-petit .ong.o1{left:max(40px,calc((100% - 560px)/2))!important;right:max(40px,calc((100% - 560px)/2))!important;padding:4px!important}
+html #E.bas-petit .ong.o1 button{height:42px;gap:0}
 html #E.bas-petit .ong.o1 button span{opacity:0;max-height:0}
-html #E.bas-petit .ong.o1 svg{width:21px;height:21px}
-@media (prefers-reduced-motion:reduce){html #E .ong.o1,html #E .ong.o1 button,html #E .ong.o1 button span{transition:none}}
+html #E .ong.o1.a-glisse button,html #E .ong.o1.a-glisse button.on{background:none!important;position:relative;z-index:1}
+html #E .ong.o1 .glisse{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:0;border-radius:28px;pointer-events:none;
+  background:color-mix(in srgb,var(--v-acc,#B5475E) 16%,#fff);
+  transition:left .45s cubic-bezier(.3,1.3,.5,1),width .45s cubic-bezier(.3,1.3,.5,1),top .35s cubic-bezier(.2,.8,.2,1),bottom .35s cubic-bezier(.2,.8,.2,1)}
+html #E.bas-petit .ong.o1 .glisse{top:4px;bottom:4px}
+html #E .ong.o1 .glisse.net{transition:none}
+html #E>.v-fab,html #E>.jc-rond{transition:translate .35s cubic-bezier(.2,.8,.2,1)}
+html #E.bas-petit>.v-fab,html #E.bas-petit>.jc-rond{translate:0 18px}
+@media (prefers-reduced-motion:reduce){html #E .ong.o1,html #E .ong.o1 button,html #E .ong.o1 button span,html #E .ong.o1 .glisse,html #E>.v-fab,html #E>.jc-rond{transition:none}}

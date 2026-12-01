@@ -36,16 +36,39 @@
     if (de(".sw")) tic("choix");
   }, true);
 
-  /* 4 · la barre du bas rapetisse quand on descend, revient quand on remonte ou en haut de l'écran (01/12, Marie) */
-  let y0 = 0;
+  /* 4 · la barre du bas (D185) : plus fine quand on descend (dans n'importe quel bloc qui défile de l'écran, ex. la vue Jour),
+         revient quand on remonte, en haut de l'écran ou en touchant un onglet ; la pastille rose glisse vers l'onglet choisi */
+  const y0 = new WeakMap();
   document.addEventListener("scroll", e => {
-    const v = e.target; if (!v || !v.classList || !v.classList.contains("vue") || !v.classList.contains("on")) return;
-    const y = v.scrollTop, d = y - y0; y0 = y;
-    if (y < 30 || d < -6) E.classList.remove("bas-petit");
-    else if (d > 6) E.classList.add("bas-petit");
+    const v = e.target; if (!v || !v.closest || !E.contains(v) || v.closest(".ong,.feuille,.voile")) return;
+    const y = v.scrollTop, d = y - (y0.get(v) || 0);
+    if (y < 30) { E.classList.remove("bas-petit"); y0.set(v, y); return; }
+    if (d > 6) { E.classList.add("bas-petit"); y0.set(v, y); }
+    else if (d < -10) { E.classList.remove("bas-petit"); y0.set(v, y); }
   }, true);
-  /* en changeant d'onglet, la barre redevient normale */
-  addEventListener("click", e => { const ch = e.composedPath ? e.composedPath() : []; if (ch.some(n => n && n.classList && n.classList.contains("ong"))) { E.classList.remove("bas-petit"); y0 = 0; } }, true);
+  addEventListener("click", e => { const ch = e.composedPath ? e.composedPath() : []; if (ch.some(n => n && n.classList && n.classList.contains("ong"))) E.classList.remove("bas-petit"); }, true);
+
+  let nav = null, g = null;
+  const place = () => {
+    if (!nav || !g) return;
+    const b = nav.querySelector("button.on"); if (!b) { g.style.opacity = "0"; return; }
+    const l = b.offsetLeft + "px", w = b.offsetWidth + "px";
+    if (g.style.left !== l) g.style.left = l;
+    if (g.style.width !== w) g.style.width = w;
+    g.style.opacity = "";
+  };
+  const ro = window.ResizeObserver ? new ResizeObserver(place) : null;
+  const mo = new MutationObserver(() => { if (nav && !nav.contains(g)) suivre(); else place(); });   /* onglets redessinés : on repose la pastille */
+  const suivre = () => {
+    const n = E.querySelector(":scope>.ong.o1"); if (!n || n === nav && n.contains(g)) return;
+    nav = n; mo.disconnect(); if (ro) ro.disconnect();
+    g = document.createElement("i"); g.className = "glisse net"; nav.prepend(g); nav.classList.add("a-glisse");
+    place(); void g.offsetWidth; g.classList.remove("net");   /* 1re fois : posée sans glisser */
+    mo.observe(nav, { attributes: true, attributeFilter: ["class"], subtree: true, childList: true });
+    if (ro) { ro.observe(nav); nav.querySelectorAll("button").forEach(b => ro.observe(b)); }
+  };
+  new MutationObserver(suivre).observe(E, { childList: true });
+  suivre();
 
   /* le « ✓ » d'un enregistrement réussi = un tic de réussite */
   if (typeof dit === "function") { const d0 = dit; dit = function (m) { if (/✓/.test(String(m || ""))) tic("succes"); return d0.apply(this, arguments); }; }
