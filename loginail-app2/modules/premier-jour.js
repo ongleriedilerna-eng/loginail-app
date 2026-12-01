@@ -14,7 +14,7 @@
 #E .pj-rg{border-radius:20px;background:#fff}
 #E .pj-rg>div{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #F1ECE7}
 #E .pj-rg>div:last-child{border:0}
-#E .pj-ic{flex:none;width:34px;height:34px;border-radius:11px;background:var(--v-rose,#F5E6E4);display:grid;place-items:center;font-size:16px}
+#E .pj-ic{flex:none;width:34px;height:34px;border-radius:11px;background:var(--v-rose,#F5E6E4);color:var(--v-acc,#B5475E);display:grid;place-items:center}
 #E .pj-t{flex:1;min-width:0}#E .pj-t b{display:block;font-weight:400;font-size:14.5px;line-height:1.25}#E .pj-t small{display:block;font-size:12px;color:#776D64;margin-top:2px;line-height:1.3}
 #E .pj-on{flex:none;display:flex;padding:3px;border-radius:99px;background:#F1ECE7}
 #E .pj-on button{height:30px;padding:0 12px;border:0;border-radius:99px;background:none;font:inherit;font-size:13px;color:#6B625C;cursor:pointer;transition:background .15s,color .15s}
@@ -48,16 +48,27 @@
   const resaOn = () => !(window.__resaCoupee && window.__resaCoupee());
   const MONTANTS = ["10 €", "15 €", "20 €", "30 %"], FRAIS = ["10 €", "15 €", "20 €", "25 €", "30 €"], CADEAUX = ["−10 €", "−20 %", "Nail art offert"];
 
+  /* 01/12 (Marie, audit Apple Design) : des icônes fines, les mêmes que dans Réglages, à la place des émojis */
+  const svg = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const IC = {
+    resa: svg('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+    carte: svg('<rect x="3" y="6" width="18" height="12.5" rx="2.5"/><path d="M3 10.5h18M7 15h3"/>'),
+    bulle: svg('<path d="M5 5h14v10H9l-4 4z"/>'),
+    coeur: svg('<path d="M12 19.5s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.4-7.5 10-7.5 10z"/>'),
+    gateau: svg('<path d="M4.5 20h15v-6.5a2 2 0 0 0-2-2h-11a2 2 0 0 0-2 2z"/><path d="M4.5 15.5c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0M12 11.5V8M12 5.5v.01"/>'),
+    horloge: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    sablier: svg('<path d="M7 3.5h10M7 20.5h10M8 3.5c0 4.5 8 4.5 8 8.5s-8 4-8 8.5M16 3.5c0 4.5-8 4.5-8 8.5s8 4 8 8.5"/>') };
+
   /* les 7 réglages : [clé, icône, titre, est-ce oui ?, phrase] */
   const L = () => { const r = regles(), f = fid(), p = S.profil || {};
     return [
-      S.site ? ["resa", "🗓️", "Réservation en ligne", resaOn(), resaOn() ? "Tes clientes réservent sur ton site, jour et nuit" : "Coupée · ton site montre comment te contacter"] : null,
-      ["acompte", "💳", "Acompte à la réservation", !!r.acompte, r.acompte ? `${r.montant}, déduit du prix le jour J` : "Pas d’acompte"],
-      ["rappel", "💬", "Rappel SMS la veille", !p.rappel_off, !p.rappel_off ? "Envoyé tout seul vers 18 h · moins de lapins" : "Pas de rappel"],
-      ["fid", "💖", "Carte de fidélité", !!f.on, f.on ? `Cadeau ${f.cadeau} toutes les ${f.n} visites` : "Pas de carte"],
-      ["anniv", "🎂", "SMS d’anniversaire", !p.anniv_off, !p.anniv_off ? "Aux clientes qui ont dit oui" : "Pas de SMS d’anniversaire"],
-      ["hor", "🕘", "Mon agenda suit mes horaires", localStorage.getItem("loginail-agenda-horaires") === "oui", localStorage.getItem("loginail-agenda-horaires") === "oui" ? "Il montre tes heures d’ouverture" : "Il montre toute la journée"],
-      ["frais", "⏳", "Frais si elle annule trop tard", /\d/.test(r.frais || ""), /\d/.test(r.frais || "") ? `${r.frais} si elle annule tard ou ne vient pas` : "Pas de frais"],
+      S.site ? ["resa", IC.resa, "Réservation en ligne", resaOn(), resaOn() ? "Tes clientes réservent sur ton site, jour et nuit" : "Coupée · ton site montre comment te contacter"] : null,
+      ["acompte", IC.carte, "Acompte à la réservation", !!r.acompte, r.acompte ? `${r.montant}, déduit du prix le jour J` : "Pas d’acompte"],
+      ["rappel", IC.bulle, "Rappel SMS la veille", !p.rappel_off, !p.rappel_off ? "Envoyé tout seul vers 18 h · moins de lapins" : "Pas de rappel"],
+      ["fid", IC.coeur, "Carte de fidélité", !!f.on, f.on ? `Cadeau ${f.cadeau} toutes les ${f.n} visites` : "Pas de carte"],
+      ["anniv", IC.gateau, "SMS d’anniversaire", !p.anniv_off, !p.anniv_off ? "Aux clientes qui ont dit oui" : "Pas de SMS d’anniversaire"],
+      ["hor", IC.horloge, "Mon agenda suit mes horaires", localStorage.getItem("loginail-agenda-horaires") === "oui", localStorage.getItem("loginail-agenda-horaires") === "oui" ? "Il montre tes heures d’ouverture" : "Il montre toute la journée"],
+      ["frais", IC.sablier, "Frais si elle annule trop tard", /\d/.test(r.frais || ""), /\d/.test(r.frais || "") ? `${r.frais} si elle annule tard ou ne vient pas` : "Pas de frais"],
     ].filter(Boolean); };
   const choix = k => { const r = regles(), f = fid();
     if (k === "acompte") return `<div class="pj-ch">${MONTANTS.map(m => `<button data-pjc="montant" data-v="${m}" class="${r.montant === m ? "on" : ""}">${m}</button>`).join("")}</div>`;
@@ -73,7 +84,7 @@
     return `<div class="pj"><div class="pj-l1">Pour bien démarrer, <b>choisis tes réglages</b> ↓</div>
       <div class="k">Mon salon, à ma façon</div><div class="pj-mod">Tu pourras toujours tout modifier dans Réglages.</div>
       <div class="pj-rg">${L().map(([k, ic, t, on, d]) => `<div><span class="pj-ic" aria-hidden="true">${ic}</span><span class="pj-t"><b>${t}</b><small>${esc(d)}</small></span>
-        <span class="pj-on" role="group" aria-label="${t}"><button data-pjs="${k}" data-o="1" class="${on ? "on" : ""}" aria-pressed="${on}">Oui</button><button data-pjs="${k}" data-o="0" class="${on ? "" : "on non"}" aria-pressed="${!on}">Non</button></span>${on ? choix(k) : ""}</div>`).join("")}</div>
+        <button class="sw pj-sw${on ? " on" : ""}" data-pjs="${k}" data-o="${on ? 0 : 1}" role="switch" aria-checked="${on}" aria-label="${t}"></button>${on ? choix(k) : ""}</div>`).join("")}</div>
       <div class="k">Ensuite · ${fait} sur ${P.length}</div>
       <div class="pj-et">${P.map(([t, ok, a]) => `<button ${ok ? 'class="fait" disabled' : a}><span class="c">✓</span><span>${t}</span>${ok ? "" : "<i>›</i>"}</button>`).join("")}</div>
       <button class="btn pj-ok" data-pjok>C’est bon, c’est mon salon</button></div>`;
@@ -111,7 +122,7 @@
       else ecritBr(b => { b.regles = Object.assign({}, regles(), { [k]: v }); });
       rendu(); return dit("C’est noté ✓"); }
     const k = s.dataset.pjs, oui = s.dataset.o === "1", av = L().find(x => x[0] === k); if (!av || av[3] === oui || occupe) return;
-    occupe = true;
+    occupe = true; if (k !== "resa") { s.classList.toggle("on", oui); s.setAttribute("aria-checked", oui); }   /* 01/12 : il bascule au toucher, sans attendre */
     try {
       if (k === "resa") { const b = document.createElement("button"); b.dataset.a = "resa-sw"; b.hidden = true; E.appendChild(b); b.click(); b.remove(); return; }   /* resa-coupee.js : Non → « comment te contacter ? » */
       if (k === "acompte") ecritBr(b => { b.regles = Object.assign({}, regles(), { acompte: oui }); });
@@ -121,7 +132,7 @@
       if (k === "rappel" || k === "anniv") {
         const col = k === "rappel" ? "rappel_off" : "anniv_off";
         const { data, error } = await sb.from("profils").update({ [col]: !oui }).eq("id", S.user.id).select().single();
-        if (error) { console.error(error); return dit(new RegExp(col).test(error.message || "") ? "Pas encore disponible : réessaie après la mise à jour" : "Oups, ça n’a pas marché. Réessaie."); }
+        if (error) { console.error(error); rendu(); return dit(new RegExp(col).test(error.message || "") ? "Pas encore disponible : réessaie après la mise à jour" : "Oups, ça n’a pas marché. Réessaie."); }
         S.profil = data || Object.assign(S.profil || {}, { [col]: !oui });
       }
       rendu(); dit(oui ? "Oui ✓" : "Non, c’est noté");

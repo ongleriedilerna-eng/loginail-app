@@ -68,7 +68,7 @@
   const ORDRE=[0,2,3,5,1,4];
   const PAGED=()=>{const b=lit();return tete("Mon site","En ligne")
     +`<div class="ms2-apercu" data-ms2="voir"><iframe tabindex="-1" title="Mon site"></iframe><span class="ms2-direct">● En direct</span></div>`
-    +`<div class="ms2-d-aide">👇 Touche, ton site change tout de suite</div>`
+    +`<div class="ms2-d-aide">Touche, ton site change tout de suite</div>`
     +`<div class="lab">Partir d’un univers</div><div class="ms2-p ms2-univ">${ORDRE.map(i=>`<button data-ms2="univ" data-v="${i}" data-u="${UNIV[i][0]}"${UNIV[i][0]===b.univers?' class="on"':""}>${UNIV[i][0]}</button>`).join("")}</div>`
     +`<div class="lab">La forme</div><div class="ms2-p">${FORMES.map(f=>`<button data-ms2="style" data-v="${f[0]}"${f[0]===forme(b)?' class="on"':""}>${f[1]}</button>`).join("")}</div>`
     +`<div class="lab">Couleur</div><div class="ms2-dots">${COUL.slice(0,9).map(c=>`<button data-ms2="couleur" data-v="${c[0]}" style="background:${c[1]}"${c[0]===b.couleur?' class="on"':""}></button>`).join("")}</div>`

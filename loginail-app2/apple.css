@@ -1,0 +1,25 @@
+/* ===== 01/12 (Marie, audit Apple Design : « l'appli fait trop codée par Claude ») =====
+   Chargé en DERNIER. Ne change aucune couleur ni aucun écran validé : seulement la façon dont les choses
+   répondent au doigt, comme sur un iPhone.
+   1 · L'interrupteur : la taille et le geste de l'iPhone (51 × 31, la pastille s'étire quand on appuie).
+   2 · Une ligne de liste s'éclaire dès que le doigt la touche (pas au moment où il se lève), sur toute la largeur.
+   3 · Moins d'animations demandé dans l'iPhone : tout ça devient immédiat. */
+
+/* 1 · interrupteur */
+html #E .sw{width:51px;height:31px;border-radius:16px;transition:background-color .25s ease}
+html #E .sw:after{top:2px;left:2px;width:27px;height:27px;border-radius:14px;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);
+  transition:transform .3s cubic-bezier(.3,.7,.2,1),width .2s ease}
+html #E .sw.on:after{left:2px;transform:translateX(20px)}
+html #E .sw:active:after{width:33px}
+html #E .sw.on:active:after{transform:translateX(14px)}
+
+/* 2 · lignes de liste : éclairées au toucher, sur toute la largeur de la carte */
+html #E .liste{overflow:hidden}
+html #E .liste>.ligne[data-a]{transition:background-color .25s ease,box-shadow .25s ease}
+html #E .liste>.ligne[data-a]:active{transition:none;background-color:rgba(30,28,27,.05);box-shadow:-18px 0 0 rgba(30,28,27,.05),18px 0 0 rgba(30,28,27,.05)}
+html #E .liste>.ligne[data-a]:has(.sw:active,button:active){background-color:transparent;box-shadow:none}
+
+/* 3 · moins d'animations */
+@media (prefers-reduced-motion:reduce){
+  html #E .sw,html #E .sw:after,html #E .liste>.ligne[data-a]{transition:none}
+}
