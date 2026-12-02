@@ -124,24 +124,51 @@
     Q.html = html; ouvre(html);
     const f = E.querySelector(".feuille"); if (f) f.scrollTop = y;
   }
+  /* 03/12 (Marie : « le bug de Quand ? est encore là ») : la correction du 02/12 se fiait à S.tous, qui ne garde que 1 000 rendez-vous
+     (les plus anciens d'abord) : chez une vraie pro, les rendez-vous À VENIR manquaient → « Lundi à 9 h, 6 heures », puis le serveur
+     répondait et la fenêtre sautait à « 11 h 30, 2 heures » en rétrécissant. Maintenant « Quand ? » garde SA PROPRE lecture des
+     rendez-vous à venir (les 92 prochains jours), relue en fond dès que l'agenda est relu (ouverture, chaque enregistrement).
+     À l'ouverture : lecture prête → bon jour et bonnes heures tout de suite ; sinon on attend la lecture AVANT d'ouvrir (jamais du faux). */
+  const AV = { occ: null, de: 0, a: 0, cours: null };
+  function avance() {
+    if (typeof sb === "undefined" || !S.user) return Promise.resolve(null);
+    const de = auj0(), a = plusJours(de, D_ABORD);
+    const p = lit(de, a).then(o => { if (AV.cours === p) { AV.occ = o; AV.de = +de; AV.a = +a; } return o; }, () => null)
+      .finally(() => { if (AV.cours === p) AV.cours = null; });
+    return AV.cours = p;
+  }
+  const ch0 = window.chargeSemaine;
+  if (typeof ch0 === "function") window.chargeSemaine = async function () { const r = await ch0.apply(this, arguments); avance(); return r; };
   async function ouvrir(depart) {
     const a = auj0(); let d = new Date(depart || S.jour || a); d.setHours(0, 0, 0, 0); if (d < a) d = a;
     const P = prestations(); let g = ""; try { g = localStorage.getItem(CLE_P) || ""; } catch (e) {}
     Q = { jour: d, mois: new Date(d.getFullYear(), d.getMonth(), 1), occ: null, rc: null, h: null, P, p: Math.max(0, P.findIndex(p => p.nom === g)) };
     const q = Q, a0 = plusJours(a, D_ABORD), a1 = finMois(Q.mois), jusqua = a1 > a0 ? a1 : a0;
-    /* 02/12 (Marie, vidéo : la fenêtre s'ouvrait sur « Samedi 20 », tout gris, puis sautait au lundi 22 et grandissait) :
-       elle s'ouvre DIRECTEMENT sur le bon jour, avec les rendez-vous déjà en mémoire (S.tous : tout l'agenda, S.rdv : la semaine) ;
-       l'agenda relu sur le serveur ne fait que confirmer — il ne redessine que si quelque chose a vraiment changé. */
-    const enMem = (S.tous || []).concat(S.rdv || []).filter(r => r.statut !== "annule" && r.debut && r.fin).map(r => [+new Date(r.debut), +new Date(r.fin)]);
-    if (S.tous) { q.occ = enMem; q.lu = jusqua; place(); }
-    dessine();
-    let serveur = null;
-    try { serveur = await lit(a, jusqua); } catch (e) {}
-    if (Q !== q || !E.querySelector(".pq")) return;
-    if (serveur) { q.occ = serveur; q.lu = jusqua; }
-    else if (!q.occ) { q.occ = enMem; q.lu = plusJours(a, 7); }   /* sans connexion ni mémoire : seulement la semaine déjà lue */
-    place();
-    dessine();
+    const pret = () => AV.occ && AV.de === +a && AV.a >= +jusqua;
+    /* rien de prêt (appli tout juste ouverte, réseau lent) : le « + » respire doucement pendant la lecture, pour montrer qu'il a entendu */
+    const fab = !pret() && document.querySelector('[data-a="nouveau"]:not([hidden])'); if (fab) fab.classList.add("pq-attend");
+    if (!pret() && AV.cours && jusqua <= a0) await AV.cours;   /* une lecture est déjà en route : on l'attend */
+    if (Q !== q) { if (fab) fab.classList.remove("pq-attend"); return; }
+    let frais = false;
+    if (pret()) { q.occ = AV.occ; q.lu = jusqua; }
+    else {
+      let o = null; try { o = await lit(a, jusqua); } catch (e) {}
+      if (fab) fab.classList.remove("pq-attend");
+      if (Q !== q) return;
+      if (o) { q.occ = o; q.lu = jusqua; frais = true; if (jusqua <= a0) { AV.occ = o; AV.de = +a; AV.a = +a0; } }
+      else {   /* sans connexion : la mémoire, mais seulement la semaine déjà lue (jamais un jour montré libre par erreur) */
+        q.occ = (S.tous || []).concat(S.rdv || []).filter(r => r.statut !== "annule" && r.debut && r.fin).map(r => [+new Date(r.debut), +new Date(r.fin)]);
+        q.lu = plusJours(a, 7);
+      }
+    }
+    if (fab) fab.classList.remove("pq-attend");
+    place(); dessine();
+    if (frais) return;
+    /* relu en fond : ne redessine que si quelque chose a vraiment changé (une réservation en ligne arrivée entre-temps) */
+    let o = null; try { o = await lit(a, jusqua); } catch (e) {}
+    if (!o || Q !== q || !E.querySelector(".pq")) return;
+    q.occ = o; q.lu = jusqua; if (jusqua <= a0) { AV.occ = o; AV.de = +a; AV.a = +a0; }
+    place(); dessine();
   }
   /* le jour montré : celui demandé s'il a de la place, sinon le 1er jour libre après ; l'heure en rose reste celle touchée si elle est encore libre */
   function place() {
@@ -268,6 +295,9 @@
 @keyframes pqh{from{opacity:0;transform:translateY(5px)}}
 .pq-vide{font-size:14px;opacity:.6;padding:10px 0}
 .pq-autre{display:block;margin:12px auto 0;background:none;border:0;font:inherit;font-size:14px;opacity:.7;text-decoration:underline;cursor:pointer;color:inherit}
+.pq-attend{animation:pqat 1s ease-in-out infinite alternate}
+@keyframes pqat{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.pq-attend{animation:none;opacity:.6}}
 [data-pq-date]{cursor:pointer;transition:transform .12s}[data-pq-date]:active{transform:scale(.95)}
 .pq-fl{width:10px!important;height:10px!important;opacity:.5}`;
   document.head.appendChild(st);
