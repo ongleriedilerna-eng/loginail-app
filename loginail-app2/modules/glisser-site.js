@@ -32,7 +32,7 @@
 #E.gl-si>.gi-bande{display:none!important}
 #E.gl-si .psi-gros{display:none!important}
 /* pendant le geste, le panneau EST le doigt : aucune transition de l'appli ne doit le retarder */
-#E.gl-tire>.vue.gl-vue,#E.gl-tire>nav.ong{transition:none!important}
+#E.gl-tire>.vue.gl-vue,#E.gl-tire>nav.ong,#E.gl-net>.vue.gl-vue{transition:none!important}
 #gl-poignee{position:absolute;left:50%;top:calc(var(--gl-h,277px) + 9px);width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(30,28,27,.16);z-index:2;pointer-events:none;display:none}
 #E.gl-si #gl-poignee{display:block}
 #E.gl-si.gl-haut #gl-poignee{top:calc(var(--gl-top,90px) + 9px)}
@@ -70,6 +70,9 @@
   /* ---- son site, derrière (loginail.fr, le studio de Personnaliser) ---- */
   let fr = null, pret = false, brVu = "", vuGeste = false;
   const brouillonTxt = () => { try { return localStorage.getItem("loginail-brouillon") || ""; } catch (e) { return ""; } };
+  /* 03/12 : en essai local (localhost, lien Wi-Fi), l'appli et le site partagent la même mémoire : le site y réécrit le brouillon en démarrant,
+     et l'appli croyait que la pro avait changé son site → elle rechargeait tout (2 chargements, ~3 s figées). En ligne, les deux sont séparés. */
+  const change = () => !LOCAL && brouillonTxt() !== brVu;
   const photo = () => { try { const b = brouillon() || {}, p = (b.photos || [])[b.principale || 0]; return p && p.url ? String(p.url) : ""; } catch (e) { return ""; } };
   function charge() {
     pret = false; scene.classList.remove("gl-vu");
@@ -145,12 +148,14 @@
   }
   const elastique = (d, dim, c = .55) => (d * dim * c) / (dim + c * Math.abs(d));
   const projette = (v, dec = .994) => (v / 1000) * dec / (1 - dec);
-  const libere = () => { if (E.classList.contains("gl-haut")) { E.classList.remove("gl-haut"); rend(p); } };
+  /* passer de « posé en haut » (top) à « suit le doigt » (décalage) : même place à l'écran, sans transition entre les deux (sinon petit saut) */
+  const net = f => { E.classList.add("gl-net"); f(); requestAnimationFrame(() => requestAnimationFrame(() => E.classList.remove("gl-net"))); };
+  const libere = () => { if (E.classList.contains("gl-haut")) net(() => { E.classList.remove("gl-haut"); rend(p); }); };
   function va(vers, v) { if (anim) anim.stop(); libere();
     anim = ressort({ de: p, vers, vitesse: (v || 0) / COURSE, response: .42, amorti: Math.abs(v || 0) > 600 ? .86 : 1, maj: rend,
       fin: () => { anim = null; if (vers === 1 && !ouvert) montreOutils();
-        if (vers === 0) { rend(0); E.classList.remove("gl-tire"); }
-        if (vers === PH) { E.classList.add("gl-haut"); rend(PH); } } }); }
+        if (vers === 0) net(() => { rend(0); E.classList.remove("gl-tire"); });
+        if (vers === PH) net(() => { E.classList.add("gl-haut"); rend(PH); }); } }); }
 
   /* ---- le geste : tirer le panneau (sa liste tout en haut) ou son site ; vers le bas ou vers le haut ; suit le doigt 1:1 ---- */
   let p0 = 0;
@@ -202,13 +207,13 @@
     const v = vue(), b = brouillon();
     const on = !!(v && S.onglet === "si" && b && b.nom && S.site);
     if (on !== actif) { actif = on; E.classList.toggle("gl-si", on);
-      if (on) { pose(); mesure(); if (!fr || (brouillonTxt() !== brVu && !ouvert)) charge(); }
+      if (on) { pose(); mesure(); if (!fr || (change() && !ouvert)) charge(); }
       else { if (ouvert) { envoie({ loginail: "g-annule" }); cacheOutils(); } if (anim) anim.stop(); E.classList.remove("gl-haut"); rend(0); E.classList.remove("gl-tire"); } }
     if (on) { if (!v.classList.contains("gl-vue")) v.classList.add("gl-vue");
       if (p && !anim) rend(p);   /* l'appli a redessiné un morceau (barre, page) pendant que c'est ouvert : on remet tout à sa place */
       if (vueTiree !== v) { vueTiree = v; tirer(v); }
       /* elle a changé son site ailleurs dans l'appli (prestations, photos…) : on relit son site derrière, au calme */
-      if (!ouvert && p <= 0 && fr && pret && brouillonTxt() !== brVu) charge(); }
+      if (!ouvert && p <= 0 && fr && pret && change()) charge(); }
     E.querySelectorAll(":scope>.vue.gl-vue").forEach(x => { if (x !== v || !on) { x.classList.remove("gl-vue"); x.style.transform = ""; } });
   }
   let raf = 0;
