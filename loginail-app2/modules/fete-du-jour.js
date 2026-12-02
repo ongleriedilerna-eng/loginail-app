@@ -74,7 +74,7 @@
     const pr = c => String(c.prenom).trim(), double = c => elles.filter(x => plat(pr(x)) === plat(pr(c))).length > 1;
     const nomv = c => pr(c) + (double(c) && c.nom ? " " + String(c.nom).trim()[0].toUpperCase() + "." : "");
     const qui = elles.slice(0, 2).map(c => `<b data-cli="${c.id}">${esc(nomv(c))}</b>`).join(", ") + (elles.length > 2 ? ` <b data-go="cl">+ ${elles.length - 2}</b>` : "");
-    const ligne = `<div class="fdj"><i aria-hidden="true">🌷</i><span>Bonne fête aux ${esc(nom)}${elles.length ? " · " + qui : ""}</span></div>`;
+    const ligne = `<div class="fdj"><span>Bonne fête aux ${esc(nom)}${elles.length ? " · " + qui : ""}</span></div>`;
     /* juste sous la date (après l'en-tête « tete ») */
     const f = document.createElement("div"); f.innerHTML = h; const t = f.querySelector(".tete");
     if (!t) return ligne + h;

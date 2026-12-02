@@ -11,7 +11,7 @@
 #E .rs small{display:block;font-size:12.5px;line-height:1.35;color:var(--gris);overflow-wrap:anywhere}
 #E .rs-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #E .rs-b>*{box-sizing:border-box;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:0;border-radius:99px;background:var(--v-rose);color:var(--v-fonce);font:inherit;font-size:13px;text-decoration:none;white-space:nowrap;cursor:pointer}
-#E .rs-b>a{background:var(--v-fonce);color:#fff}
+#E .rs-b>a{background:var(--v-acc,#B5475E);color:#fff}
 #E .rs-b>*:active{opacity:.6}`;
   document.head.appendChild(st);
 

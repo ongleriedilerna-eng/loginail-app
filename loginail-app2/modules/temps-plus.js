@@ -8,7 +8,7 @@
   const st = document.createElement("style");
   st.textContent = `.tpl-ch{display:flex;gap:6px;background:#fff;border-radius:999px;padding:4px}
 .tpl-ch button{flex:1 1 0;min-width:0;height:40px;border:0;border-radius:999px;background:none;font:inherit;font-size:13.5px;color:var(--v-fonce,#1E1C1B);white-space:nowrap;transition:background .18s,color .18s}
-.tpl-ch button.on{background:var(--v-fonce,#1E1C1B);color:#fff}
+.tpl-ch button.on{background:var(--v-acc,#B5475E);color:#fff}
 .tpl-note{margin:7px 4px 0;font-size:12.5px;line-height:1.4;color:var(--v-doux,#8A847E);text-align:left}`;
   document.head.appendChild(st);
   const PLUS = [0, 15, 30, 45];

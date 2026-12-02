@@ -38,7 +38,7 @@
   /* les anciennes règles des modules (boutons noirs, var(--acc), var(--noir)) prennent le brun foncé de la teinte */
   const poseTeinte = () => { const t = teinte(), s = document.documentElement.style;
     ["c", "rose", "acc", "fonce", "h1", "h2"].forEach(k => s.setProperty("--v-" + k, t[k]));
-    s.setProperty("--noir", t.fonce); s.setProperty("--creme", t.c); s.setProperty("--acc", t.fonce); s.setProperty("--gris", t.doux || "#776D64"); s.setProperty("--v-doux", t.doux || "#776D64");
+    s.setProperty("--noir", t.fonce); s.setProperty("--creme", t.c); s.setProperty("--acc", t.acc); s.setProperty("--gris", t.doux || "#776D64"); s.setProperty("--v-doux", t.doux || "#776D64");
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t.h2; };
   poseTeinte();
 
@@ -387,7 +387,7 @@
 #E .v-bv-it{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:14px;line-height:1.3;animation:vBvVient .35s ease both}
 #E .v-bv-it small{display:block;font-size:12px;color:var(--v-doux,#776D64);margin-top:1px}#E .v-bv .v-ico{width:34px;height:34px;border-radius:11px}
 #E .v-bv-it:nth-of-type(1){animation-delay:.45s}#E .v-bv-it:nth-of-type(2){animation-delay:.55s}#E .v-bv-it:nth-of-type(3){animation-delay:.65s}#E .v-bv-it:nth-of-type(4){animation-delay:.75s}
-#E .v-bv-ok{display:block;width:100%;height:44px;border-radius:14px;border:0;background:var(--v-fonce);color:#fff;font:inherit;font-size:14px;margin-top:12px;cursor:pointer;transition:transform .12s}#E .v-bv-ok:active{transform:scale(.97)}
+#E .v-bv-ok{display:block;width:100%;height:44px;border-radius:14px;border:0;background:var(--v-acc,#B5475E);color:#fff;font:inherit;font-size:14px;margin-top:12px;cursor:pointer;transition:transform .12s}#E .v-bv-ok:active{transform:scale(.97)}
 #E .v-bv.calme,#E .v-bv.calme .v-bv-it{animation:none}
 #E .v-bv.parti{opacity:0;transform:scale(.96);max-height:0!important;margin:0;padding-top:0;padding-bottom:0}
 @keyframes vBvMonte{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes vBvVient{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
@@ -415,15 +415,15 @@
 #E .s5-ic svg,#E .v-ico svg{width:18px;height:18px}
 #E .blanche{border-radius:20px;border:1px solid var(--v-trait)}
 /* boutons : un seul foncé par zone, arrondis 14 px, écrits normalement */
-#E .btn{height:48px;border-radius:14px;background:var(--v-fonce);color:#fff;font-size:15px;font-weight:400}
+#E .btn{height:48px;border-radius:14px;background:var(--v-acc,#B5475E);color:#fff;font-size:15px;font-weight:400}
 #E .btn.clair{background:var(--v-rose);color:var(--v-fonce)}
-#E .sw{background:#D9D2CB}#E .sw.on{background:var(--v-fonce)}
+#E .sw{background:#D9D2CB}#E .sw.on{background:var(--v-acc,#B5475E)}
 #E .v-btn{height:44px;border-radius:14px;border:0;background:var(--v-rose);color:var(--v-fonce);font:inherit;font-size:14px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .12s}
-#E .v-btn.plein{background:var(--v-fonce);color:#fff}
+#E .v-btn.plein{background:var(--v-acc,#B5475E);color:#fff}
 #E .v-btn.petit{height:36px;padding:0 14px;font-size:13px;margin-left:auto;flex:none}
 #E :is(.v-btn,.btn,.v-rondb,.v-cr,.v-fab,.v-filtres button,.v-ronds-t button):active{transform:scale(.96)}
 #E .v-rondb{width:42px;height:42px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;padding:0;flex:none;color:var(--v-fonce);box-shadow:0 6px 16px -10px rgba(120,40,55,.5);cursor:pointer;transition:transform .12s}
-#E .v-rondb.plein{background:var(--v-fonce);color:#fff}
+#E .v-rondb.plein{background:var(--v-acc,#B5475E);color:#fff}
 #E .v-rondb svg{width:20px;height:20px}
 #E .v-ronds{display:flex;gap:8px;position:relative;flex:none}
 #E .ai-b{width:42px;height:42px;box-shadow:0 6px 16px -10px rgba(120,40,55,.5);color:var(--v-fonce)}
@@ -442,14 +442,14 @@
 #E .ong.o1 svg.ic-t,#E .ong.o1 svg.ic-p{width:24px;height:24px;stroke:none;fill:none}
 #E .ong.o1 svg.ic-p,#E .ong.o1 button.on svg.ic-t{display:none}
 #E .ong.o1 button.on svg.ic-p{display:block}
-#E .toast{background:var(--v-fonce);border-radius:14px}
+#E .toast{background:var(--v-acc,#B5475E);border-radius:14px}
 #E .feuille{background:var(--v-c)}
 #E .feuille:has(.fi-sw){height:100%}   /* 18/11 (Marie) : la fiche d'une cliente s'ouvre tout de suite en grand (avant : petite, puis elle grandissait quand l'historique arrivait) */
 #E .feuille h3{font:650 28px/1.1 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em}   /* 29/11 (D149, Marie : « Nouvelle cliente, l'écriture me plaît pas ») : titres des fiches en Literata italique, comme les titres des onglets */
 /* 29/11 (Marie : « je veux que Ajouter soit visible, la note plus petite ») : la note fait 1 ligne et grandit quand on écrit ; le bouton Ajouter / Enregistrer reste toujours visible en bas */
 #E .fc #c-no{height:50px;min-height:50px;max-height:150px;overflow-y:auto}
 #E .fc [data-a="cli-ok"]{position:sticky;bottom:-56px;z-index:3;margin-top:24px;box-shadow:0 0 0 10px var(--v-c),0 -10px 12px 4px var(--v-c)}
-#E .chip.on,#E .su-puces button.on,#E .fi-puces button.on{background:var(--v-fonce)!important;color:#fff!important}
+#E .chip.on,#E .su-puces button.on,#E .fi-puces button.on{background:var(--v-acc,#B5475E)!important;color:#fff!important}
 /* 29/11 (Marie) : « Fermer mon salon » écrit comme le mois de l'Agenda (D148) ; « Vacances » choisi et « Fermer ce jour » dans la couleur de l'appli, plus en noir */
 #E .feuille h3.cg-t{font:500 19px/1.25 Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--v-acc,#B5475E);margin:4px 34px 6px;text-wrap:balance}
 #E .su-puces.cg-p button.on{background:var(--v-acc,#B5475E)!important}
@@ -518,7 +518,7 @@
 #E .v-x{flex:none;border:0;background:none;color:var(--gris);font-size:18px;padding:4px 0 4px 6px;cursor:pointer;opacity:.7}
 #E .acc-plus{color:var(--gris);text-decoration:none;padding:10px 0 12px;border-top:1px solid var(--v-trait)}
 #E .acc-caisse{background:#fff;border:1px solid var(--v-trait);border-radius:20px;margin-top:26px}
-#E .acc-caisse .pil.noir{background:var(--v-fonce)!important;border-radius:12px!important}
+#E .acc-caisse .pil.noir{background:var(--v-acc,#B5475E)!important;border-radius:12px!important}
 #E .vide2{display:flex;align-items:center;gap:12px}
 /* ----- Agenda ----- */
 #E .nav-sem{margin:18px 0 12px;font-size:13px;color:var(--gris)}
@@ -637,7 +637,7 @@
 /* 17/11 (Marie) : le calendrier du mois et le menu de tri passaient SOUS la bande des jours, les rendez-vous et les filtres (ils étaient enfermés au niveau 1) ; le mois n'est plus transparent */
 #E .v-haut>.tete,#E .v-haut>.v-cherche{z-index:40!important}#E .calm{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 24px 60px -18px rgba(30,28,27,.45)!important}
 #E .v-filtres button{flex:none;height:34px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.75);border:1px solid var(--v-trait);font:inherit;font-size:13px;color:inherit;cursor:pointer;transition:background .2s,color .2s}
-#E .v-filtres button.on{background:var(--v-fonce);color:#fff;border-color:var(--v-fonce)}
+#E .v-filtres button.on{background:var(--v-acc,#B5475E);color:#fff;border-color:var(--v-fonce)}
 #E .vue[data-p="cl"] .v-groupe{margin-right:14px}
 #E .v-lettre{font:500 20px LoginailTitre,Jost,sans-serif;color:var(--v-acc);margin:14px 0 6px 2px}
 #E .v-groupe:first-of-type .v-lettre{margin-top:4px}
@@ -682,7 +682,7 @@
 #E .fi-in{border:1px solid var(--v-trait);border-radius:14px;background:#fff;padding:10px 14px}
 #E .vue[data-p="re"] .ligne:is([data-s5="plusieurs"],[data-a="export"],[data-a="suppr"],[data-a="lien"],[data-a="lien2"],[data-a="deco"]) .s5-ic{display:none}
 #E .v-fid{padding:2px 0 14px}
-#E .v-fid-carte{border-radius:18px;padding:14px 16px;background:linear-gradient(135deg,var(--v-fonce),color-mix(in srgb,var(--v-fonce) 70%,var(--v-acc)));color:#fff}
+#E .v-fid-carte{border-radius:18px;padding:14px 16px;background:linear-gradient(135deg,var(--v-acc,#B5475E),color-mix(in srgb,var(--v-acc,#B5475E) 70%,var(--v-acc)));color:#fff}
 #E .v-fid-t{display:flex;justify-content:space-between;gap:10px;font:500 17px LoginailTitre,Jost,sans-serif}
 #E .v-fid-p{display:grid;gap:6px;margin:12px 0 10px}#E .v-fid-p.serre{gap:3px}
 #E .v-fid-p i{aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.45);transition:background .2s}
@@ -727,7 +727,7 @@ function annivHaut(now, salon) {
 #E .anh-g{flex:none;width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:21px;box-shadow:0 4px 10px -6px rgba(120,40,55,.4)}
 #E .anh-t{flex:1;min-width:0;padding-top:2px}#E .anh-t b{display:block;font-weight:500;font-size:15px;line-height:1.25;overflow-wrap:anywhere}#E .anh-t small{display:block;font-size:12.5px;color:var(--v-doux,#776D64);margin-top:3px}
 #E .anh-es{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-#E .anh-e{height:32px;padding:0 14px;border-radius:999px;background:var(--v-fonce,#1E1C1B);color:#fff;font-size:13px;display:inline-flex;align-items:center;text-decoration:none}
+#E .anh-e{height:32px;padding:0 14px;border-radius:999px;background:var(--v-acc,#B5475E);color:#fff;font-size:13px;display:inline-flex;align-items:center;text-decoration:none}
 #E .anh-x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:none;color:#9A9089;font-size:20px;line-height:1;padding:0;cursor:pointer;display:grid;place-items:center}
 #E .anh-x:active{background:rgba(30,28,27,.06)}
 #E .anh.part{opacity:0;transform:translateY(-6px) scale(.98)}

@@ -45,7 +45,7 @@
 .ms2-apercu .ms2-en{position:absolute;left:0;right:0;bottom:16px;z-index:2;text-align:center;color:rgba(255,255,255,.9);font-size:10px;letter-spacing:.24em;text-transform:uppercase}
 .ms2-p{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 6px}.ms2-p::-webkit-scrollbar{display:none}
 .ms2-p button{flex:none;border:0;border-radius:99px;padding:9px 13px;background:#fff;font-size:13px;box-shadow:0 0 0 1px rgba(30,28,27,.1);cursor:pointer}
-.ms2-p button.on{background:var(--acc,#1E1C1B);color:#fff;box-shadow:none}
+.ms2-p button.on{background:var(--acc,#B5475E);color:#fff;box-shadow:none}
 .ms2-dots{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;padding:4px 2px}
 .ms2-dots button{aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .ms2-dots button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #1E1C1B}

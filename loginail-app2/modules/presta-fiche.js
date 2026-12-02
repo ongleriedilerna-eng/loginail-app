@@ -8,7 +8,7 @@
   st.textContent = `#E .pf-types{display:flex;gap:6px}
 #E .pf-types button{flex:1;min-width:0;height:44px;padding:0 4px;border:1px solid rgba(30,28,27,.12);border-radius:99px;background:#fff;color:inherit;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer;transition:background .18s,color .18s,transform .12s}
 #E .pf-types button:active{transform:scale(.97)}
-#E .pf-types button.on{background:var(--v-fonce,#1E1C1B);color:#fff;border-color:transparent}
+#E .pf-types button.on{background:var(--v-acc,#B5475E);color:#fff;border-color:transparent}
 #E .pf-prix{margin-top:10px}
 #E .pf-prix[hidden],#E .pf-propose[hidden],#E .pf-plus[hidden]{display:none!important}
 #E .pf-lab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 0 5px;font-size:12px;color:var(--v-doux,#776D64);text-align:left}
@@ -20,7 +20,7 @@
 #E .pf-ph,#E .pf-plus{position:relative;flex:none;width:64px;height:64px;box-sizing:border-box}
 #E .pf-ph img{width:100%;height:100%;object-fit:cover;border-radius:13px}
 #E .pf-ph button{position:absolute;right:-13px;top:-13px;width:38px;height:38px;border:0;padding:0;background:none;display:grid;place-items:center;cursor:pointer}
-#E .pf-ph button i{width:22px;height:22px;border-radius:50%;background:var(--v-fonce,#1E1C1B);color:#fff;font:normal 400 14px/22px Jost,sans-serif;text-align:center}
+#E .pf-ph button i{width:22px;height:22px;border-radius:50%;background:var(--v-acc,#B5475E);color:#fff;font:normal 400 14px/22px Jost,sans-serif;text-align:center}
 #E .pf-plus{border:1.5px dashed rgba(30,28,27,.3);border-radius:13px;background:none;color:inherit;font:inherit;font-size:24px;cursor:pointer}
 #E .pf-vu{margin-top:14px;padding:11px 13px;border-radius:16px;background:var(--v-rose,#F5E6E4);text-align:left}
 #E .pf-vu>small{display:block;font-size:11.5px;color:var(--v-doux,#776D64);margin-bottom:4px}
@@ -38,7 +38,7 @@
 #E .pf-ligne{display:flex;gap:8px;align-items:stretch}
 #E .pf-ligne .pf-types{flex:1;min-width:0;gap:0;padding:3px;border:1px solid rgba(30,28,27,.12);border-radius:14px;background:#fff;box-sizing:border-box;height:44px}
 #E .pf-ligne .pf-types button{height:36px;border:0;border-radius:11px;font-size:12.5px;background:none}
-#E .pf-ligne .pf-types button.on{background:var(--v-fonce,#1E1C1B)}
+#E .pf-ligne .pf-types button.on{background:var(--v-acc,#B5475E)}
 #E .pf-ligne .pf-prix{margin:0;flex:none;width:104px;position:relative}
 #E .pf-ligne .pf-prix input{width:100%;height:44px;box-sizing:border-box;padding:0 26px 0 12px;border:1px solid rgba(30,28,27,.12);border-radius:14px;background:#fff;color:inherit;font:inherit;font-size:16px}
 #E .pf-ligne .pf-prix span{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--v-doux,#776D64);pointer-events:none}

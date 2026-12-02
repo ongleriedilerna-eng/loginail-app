@@ -51,7 +51,7 @@
 #E .lu-ch button:active{transform:scale(.97)}
 #E .lu-ch button small{display:block;font-size:11.5px;opacity:.65;margin-bottom:2px}
 #E .lu-ch .lu-deux{grid-column:1/-1;min-height:44px;font-size:13px}
-#E .lu-ch button.on{background:var(--v-fonce,#1E1C1B);color:#fff;border-color:transparent}`;
+#E .lu-ch button.on{background:var(--v-acc,#B5475E);color:#fff;border-color:transparent}`;
   document.head.appendChild(st);
 
   const bandeau = n => `<button class="lu-info" data-lu="voir"><span>${n} prestation${n > 1 ? "s" : ""} à vérifier<small>Tes deux anciennes listes ne disaient pas pareil</small></span><b>Choisir ›</b></button>`;

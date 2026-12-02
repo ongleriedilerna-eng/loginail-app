@@ -85,7 +85,7 @@
 #E .pw-fini h2{font-size:36px;margin-bottom:10px}
 #E .pw-fini p{margin:0 0 28px;color:var(--v-doux,#776D64);font-size:15px;line-height:1.55}
 #E .pw-fini .pw-achat{max-width:320px}
-#E .pw-inter{display:block;width:74px;height:42px;border-radius:99px;background:var(--v-fonce,#1E1C1B);position:relative;margin:0 auto 24px}
+#E .pw-inter{display:block;width:74px;height:42px;border-radius:99px;background:var(--v-acc,#B5475E);position:relative;margin:0 auto 24px}
 #E .pw-inter::after{content:"";position:absolute;left:5px;top:5px;width:32px;height:32px;border-radius:50%;background:#6B625C;animation:pw-allume .6s .25s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes pw-allume{from{transform:none;background:#6B625C}to{transform:translateX(32px);background:#FBF6F3}}
 @media (prefers-reduced-motion:reduce){#E .pw,#E .pw.part{animation:none}#E .pw-inter::after{animation:none;transform:translateX(32px);background:#FBF6F3}}`;

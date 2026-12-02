@@ -28,7 +28,7 @@
 #E .rv2-c .q{font-size:12.5px;color:var(--v-doux,#776D64);margin:3px 0 12px}#E .rv2-c .q em{font-style:normal;color:var(--v-acc,#B5475E)}#E .rv2-c .q em.r{color:${ROUGE}}
 #E .rv2-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #E .rv2-b button{height:44px;border-radius:14px;border:0;background:var(--v-rose,#F5E6E4);color:var(--v-fonce,#1E1C1B);font:inherit;font-size:14px;cursor:pointer;transition:transform .12s}
-#E .rv2-b button:active{transform:scale(.97)}#E .rv2-b .plein{background:var(--v-fonce,#1E1C1B);color:#fff}
+#E .rv2-b button:active{transform:scale(.97)}#E .rv2-b .plein{background:var(--v-acc,#B5475E);color:#fff}
 @media (prefers-reduced-motion:reduce){#E .rv2-o,#E .rv2-p,#E .rv2-b button{transition:none}}`;
   document.head.appendChild(st);
 

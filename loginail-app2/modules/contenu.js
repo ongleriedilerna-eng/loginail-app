@@ -15,7 +15,7 @@
 #E .cs-ong{position:relative;display:flex;background:#fff;border-radius:999px;padding:4px;margin:14px 0 4px}
 #E .cs-ong button{position:relative;z-index:1;flex:1;border:0;background:none;border-radius:999px;padding:11px 0;font:inherit;font-size:13.5px;font-weight:500;color:var(--v-doux,#8A847E);cursor:pointer;transition:color .2s}
 #E .cs-ong button.on{color:#fff}#E .cs-ong button small{font-size:11.5px;font-weight:400;opacity:.75;margin-left:5px}
-#E .cs-ong i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--v-fonce,#1E1C1B);transition:transform .26s cubic-bezier(.3,.7,.2,1)}
+#E .cs-ong i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--v-acc,#B5475E);transition:transform .26s cubic-bezier(.3,.7,.2,1)}
 #E .cs-ong[data-cur="plus"] i{transform:translateX(100%)}
 @media (prefers-reduced-motion:reduce){#E .cs-ong i{transition:none}}
 #E .fc:has(.cs-ong[data-cur="presta"]) :is([data-cs-sec="plus"],[data-cs-sec="prets"]),#E .fc:has(.cs-ong[data-cur="plus"]) [data-cs-sec="presta"]{display:none!important}
@@ -34,11 +34,11 @@
 #E .fc:has(.cs-fam) .form{margin-top:10px!important}
 #E .cs-fam{display:flex;gap:0;margin-top:8px;padding:3px;border:1px solid rgba(30,28,27,.12);border-radius:14px;background:#fff;height:42px;box-sizing:border-box}
 #E .cs-fam button{flex:1;min-width:0;height:34px;border:0;border-radius:11px;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer;transition:background .2s,color .2s}
-#E .cs-fam button.on{background:var(--v-fonce,#1E1C1B);color:#fff}
+#E .cs-fam button.on{background:var(--v-acc,#B5475E);color:#fff}
 #E .cs-ongle{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;margin:6px 0 0;padding:0 2px;border:0;background:none;color:inherit;font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
 #E .cs-ongle[hidden]{display:none}#E .cs-ongle small{font-size:12px;color:var(--v-doux,#776D64)}
 #E .cs-ongle i{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(30,28,27,.35);box-sizing:border-box;display:grid;place-items:center}
-#E .cs-ongle.on i{background:var(--v-fonce,#1E1C1B);border-color:transparent}#E .cs-ongle.on i::after{content:"✓";color:#fff;font-size:13px;font-style:normal}
+#E .cs-ongle.on i{background:var(--v-acc,#B5475E);border-color:transparent}#E .cs-ongle.on i::after{content:"✓";color:#fff;font-size:13px;font-style:normal}
 .cs-sup{display:block;width:100%;margin-top:9px;border:0;background:none;color:#A04A4A;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 /* 24/11 (Marie, version A) : le carré de l'emoji d'un petit plus — elle choisit le sien */
 #E .cs-nl{display:flex;align-items:center;gap:10px}#E .cs-nl>label{flex:1;min-width:0}#E .cs-nl>label.cs-emo{flex:none}

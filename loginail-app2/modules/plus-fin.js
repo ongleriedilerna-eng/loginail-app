@@ -96,7 +96,15 @@ html body #E .vue[data-p="re"] .pro-carte.vf-pro{display:grid!important;grid-tem
 #E .pro-carte.vf-pro p{display:none!important}
 #E .pro-carte.vf-pro .pro-prix{grid-column:2;margin:1px 0 0!important;font-size:13px!important;color:var(--gris,#857b72)!important}
 #E .pro-carte.vf-pro .pro-b{grid-column:3;grid-row:1/3;width:auto!important;margin:0!important;padding:7px 14px!important;background:${ACC}!important;color:#fff!important;font:500 14px Jost,system-ui,sans-serif!important}
-#E .pro-carte.vf-pro>:not(h3,p,.pro-prix,.pro-b,.vf-pro-ic){grid-column:1/-1}
+#E .pro-carte.vf-pro>:not(h3,p,.pro-prix,.pro-b,.vf-pro-ic,.pro-gere){grid-column:1/-1}
+/* 03/12 (Marie) : « Tu es Pro · gérer mon abonnement » était écrit en blanc sur la carte devenue blanche (invisible) ; la carte ne passe plus par le rose */
+html body #E .vue[data-p="re"] .pro-carte{transition:none!important}
+html body #E .vue[data-p="re"] .pro-carte:not(.vf-pro){visibility:hidden}
+/* 03/12 (Marie : « enlève le noir, mets du bleu, du rose… ») : l'onglet choisi en bas, « Jour ▾ » et les numéros des jours prennent la couleur de l'appli */
+html body #E nav.ong button.on,html body #E nav.ong button.on svg{color:${ACC}!important}
+html body #E .av-titre{color:${ACC}!important}
+html body #E .semaine button:not(.on):not(.jc-off) b{color:${ACC}!important}
+#E .pro-carte.vf-pro .pro-gere{grid-column:2;margin:1px 0 0!important;padding:0!important;text-align:left;font:400 13.5px/1.3 Jost,system-ui,sans-serif!important;color:${ACC}!important}
 
 /* 7 · le bas de la liste s'efface sous la barre */
 #E .vf-bas{position:absolute;left:0;right:0;bottom:0;height:130px;z-index:65;pointer-events:none;opacity:0;transition:opacity .25s;

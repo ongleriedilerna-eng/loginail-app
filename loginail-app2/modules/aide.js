@@ -13,12 +13,12 @@ label.btn{display:flex!important;align-items:center;justify-content:center}
 .ai-b{width:46px;height:46px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;padding:0;font:500 19px/1 Jost,sans-serif;color:var(--v-fonce,#1E1C1B);box-shadow:0 6px 16px -10px rgba(0,0,0,.35)}
 .ai-fil{display:flex;flex-direction:column;gap:8px;margin-top:14px;text-align:left}
 .ai-m{max-width:86%;border-radius:18px;padding:11px 14px;font-size:14px;line-height:1.5;white-space:pre-line}
-.ai-m.elle{align-self:flex-end;background:var(--v-fonce,#1E1C1B);color:#fff;border-bottom-right-radius:6px}
+.ai-m.elle{align-self:flex-end;background:var(--v-acc,#B5475E);color:#fff;border-bottom-right-radius:6px}
 .ai-m.lui{align-self:flex-start;background:#fff;border-bottom-left-radius:6px}
 .ai-m.att{opacity:.6}
 .ai-sug{display:flex;flex-direction:column;gap:6px;margin-top:12px}.ai-sug button{border:0;border-radius:14px;background:#fff;padding:11px 14px;font:inherit;font-size:13.5px;text-align:left;color:var(--v-fonce,#1E1C1B)}
 .ai-z{display:flex;gap:8px;margin-top:14px}.ai-z input{flex:1;min-width:0;border:0;border-radius:999px;background:#fff;padding:13px 16px;font:inherit;font-size:16px;outline:none}
-.ai-z button{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--v-fonce,#1E1C1B);color:#fff;font-size:18px;padding:0}`;
+.ai-z button{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--v-acc,#B5475E);color:#fff;font-size:18px;padding:0}`;
   document.head.appendChild(st);
 
   /* prénom et nom sur une ligne, dans la fiche « Nouvelle cliente » */

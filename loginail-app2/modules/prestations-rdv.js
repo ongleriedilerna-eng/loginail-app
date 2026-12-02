@@ -24,7 +24,7 @@
 #E .pr-ca .em{font-size:20px;line-height:1}
 #E .pr-ca b{display:block;font-weight:400;font-size:14.5px;line-height:1.2;overflow-wrap:anywhere}
 #E .pr-ca small{display:block;margin-top:2px;font-size:12px;color:var(--v-doux,#776D64)}
-#E .pr-ca.on{background:var(--v-fonce,#1E1C1B);border-color:var(--v-fonce,#1E1C1B);color:#fff}
+#E .pr-ca.on{background:var(--v-acc,#B5475E);border-color:var(--v-fonce,#1E1C1B);color:#fff}
 #E .pr-ca.on small{color:rgba(255,255,255,.7)}
 #E .pr-cpt{display:none;position:absolute;right:7px;top:7px;align-items:center;gap:2px}
 #E .pr-ca.on .pr-cpt{display:flex}
@@ -93,7 +93,7 @@
 #E .fr-q{margin:0 0 10px;font-size:15px;font-weight:500;color:var(--noir,#1E1C1B)}
 #E #pr-plus-f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #E #pr-plus-f .pr-ca{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;row-gap:4px;min-height:52px;height:100%;padding:7px 10px;border-radius:16px;background:var(--v-c,#FBF8F5)}
-#E #pr-plus-f .pr-ca.on{background:var(--v-fonce,#1E1C1B)}
+#E #pr-plus-f .pr-ca.on{background:var(--v-acc,#B5475E)}
 #E #pr-plus-f .pr-ca .em{grid-row:1/3;font-size:17px}
 #E #pr-plus-f .pr-ca>span:last-child{grid-column:2;grid-row:1}
 #E #pr-plus-f .pr-ca b{font-size:14px;line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:none}
@@ -265,7 +265,7 @@
   { const st2 = document.createElement("style"); st2.textContent = `#E .nc-conf{margin:0 0 10px;padding:12px 14px;border-radius:16px;background:var(--v-h2,#F7E9EC);text-align:left;animation:pr-ap .2s ease both}
 #E .nc-conf b{display:block;font-weight:500;font-size:14.5px;color:var(--v-acc,#9A5B62)}#E .nc-conf small{display:block;margin-top:2px;font-size:12.5px;color:var(--v-doux,#776D64);line-height:1.35;overflow-wrap:anywhere}
 #E .nc-conf div{display:flex;gap:8px;margin-top:10px}#E .nc-conf button{flex:1;height:42px;border-radius:99px;border:1px solid rgba(30,28,27,.14);background:#fff;color:inherit;font:inherit;font-size:14px;cursor:pointer}
-#E .nc-conf button.oui{background:var(--v-fonce,#1E1C1B);color:#fff;border-color:transparent}`; document.head.appendChild(st2); }
+#E .nc-conf button.oui{background:var(--v-acc,#B5475E);color:#fff;border-color:transparent}`; document.head.appendChild(st2); }
   const hmC = d => `${d.getHours()}h${String(d.getMinutes()).padStart(2, "0")}`.replace("h00", "h");
   window.__demandeCreneau = (gene, deb, fin) => {
     const fc = E.querySelector(".feuille .fc"), ok = fc && fc.querySelector('[data-a="nouveau-ok"]'); if (!ok) return dit("Ce créneau est déjà pris");

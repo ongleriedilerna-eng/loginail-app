@@ -19,14 +19,14 @@
   const st = document.createElement("style");
   st.textContent = `
 #E .vt{margin-top:14px}
-#E .vt-bar{height:4px;border-radius:2px;background:color-mix(in srgb,var(--v-fonce,#1E1C1B) 10%,transparent);overflow:hidden;margin:2px 0 6px}
+#E .vt-bar{height:4px;border-radius:2px;background:color-mix(in srgb,var(--v-acc,#B5475E) 10%,transparent);overflow:hidden;margin:2px 0 6px}
 #E .vt-bar i{display:block;height:100%;border-radius:2px;background:var(--v-acc,#1E1C1B);transition:width .45s cubic-bezier(.22,1,.36,1)}
 #E .vt-n{display:block;font-size:11.5px;color:var(--v-doux,#776D64);margin-bottom:4px}
 #E .vt-it{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid rgba(30,28,27,.06);background:none;padding:10px 0;font:inherit;font-size:14px;line-height:1.3;text-align:left;color:inherit;cursor:pointer;transition:transform .12s}
 #E .vt-it:active{transform:scale(.98)}
 #E .vt-it small{display:block;font-size:12px;color:var(--v-doux,#776D64);margin-top:1px}
 #E .vt-c{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--v-fonce,#1E1C1B) 30%,transparent);transition:background .25s,color .25s,box-shadow .25s,transform .25s}
-#E .vt-it.fait .vt-c{background:var(--v-fonce,#1E1C1B);color:#fff;box-shadow:none}
+#E .vt-it.fait .vt-c{background:var(--v-acc,#B5475E);color:#fff;box-shadow:none}
 #E .vt-it.fait>div{opacity:.5}
 #E .vt-it.coche .vt-c{animation:vtPop .35s cubic-bezier(.34,1.56,.64,1)}
 #E .vt-fl{margin-left:auto;opacity:.35;font-size:18px}
@@ -188,7 +188,7 @@
     calMois = function () { const h = cal0(), R = tous();
       const out = h.replace(/<button data-a="mois-j" data-d="([^"]+)" style="([^"]*)">(\d+)(?:<i[^>]*>auj\.<\/i>)?<\/button>/g, (m, d, sty, n) => { const p = places(new Date(d), R); let tot = p.pris + p.libres, on = p.pris;
         if (tot > 10) { on = Math.round(on / tot * 10); tot = 10; }
-        const sel = /background:var(--v-fonce,#1E1C1B)/.test(sty), s2 = sty.replace(/display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1\.05/, "") + ";display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1";
+        const sel = /background:var(--v-acc,#B5475E)/.test(sty), s2 = sty.replace(/display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1\.05/, "") + ";display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1";
         return `<button data-a="mois-j" data-d="${d}" class="cm-j${sel ? " sel" : ""}" style="${s2.replace("justify-content:center;line-height:1", "justify-content:flex-start;padding-top:9px;line-height:1")}">${n}<span class="cm-pts" aria-hidden="true">${Array.from({ length: tot }, (_, i) => `<i class="cm-p${i < on ? " on" : ""}"></i>`).join("")}</span></button>`; });
       return out.replace(/<\/div><\/div>\s*$/, `</div><div class="cm-leg"><span><i class="cm-p on"></i>pris</span><span><i class="cm-p"></i>libre</span></div></div>`); }; }
 })();

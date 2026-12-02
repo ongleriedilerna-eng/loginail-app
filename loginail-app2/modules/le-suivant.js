@@ -20,11 +20,11 @@
 .sv-p{background:#fff;border-radius:20px;padding:14px 14px 6px;margin-top:8px;text-align:left}
 .sv-q{font-size:12.5px;color:var(--v-doux,#8A847E);margin:0 0 12px}
 .sv-pu{display:flex;gap:6px}.sv-pu button{flex:1;min-width:0;border:0;border-radius:999px;padding:9px 0;background:#F3EEE8;color:var(--v-fonce,#1E1C1B);font:inherit;font-size:13px;cursor:pointer;position:relative;transition:background .15s,color .15s}
-.sv-pu button.on{background:var(--v-fonce,#1E1C1B);color:#fff}
+.sv-pu button.on{background:var(--v-acc,#B5475E);color:#fff}
 .sv-pu button i{position:absolute;left:50%;top:-9px;transform:translateX(-50%);font-style:normal;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;background:var(--v-acc,#B5475E);color:#fff;border-radius:6px;padding:1px 5px;white-space:nowrap}
 .sv-l{display:flex;align-items:center;gap:10px;padding:11px 2px}.sv-l+.sv-l{border-top:1px solid rgba(30,28,27,.08)}
 .sv-l>div{flex:1;min-width:0;font-size:14.5px}.sv-l>div span{display:block;font-size:12.5px;color:var(--v-doux,#8A847E);margin-top:1px}.sv-l>div span.v{color:var(--v-acc,#B5475E)}
-.sv-l button{flex:none;border:0;border-radius:999px;padding:9px 16px;background:var(--v-fonce,#1E1C1B);color:#fff;font:inherit;font-size:13px;cursor:pointer;transition:transform .12s,opacity .15s}
+.sv-l button{flex:none;border:0;border-radius:999px;padding:9px 16px;background:var(--v-acc,#B5475E);color:#fff;font:inherit;font-size:13px;cursor:pointer;transition:transform .12s,opacity .15s}
 .sv-l button:active{transform:scale(.95)}
 .sv-l button.sv-voir{background:#fff;color:var(--v-fonce,#1E1C1B);border:1px solid rgba(30,28,27,.18)}
 .sv-hors>div span{color:var(--v-acc,#9A5B62)}.sv-l button:disabled{opacity:.5}

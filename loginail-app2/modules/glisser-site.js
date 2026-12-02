@@ -52,7 +52,7 @@
 #E.gl-ouvert:not(.gl-plein) .gl-barre button{pointer-events:auto}
 .gl-barre button:active{transform:scale(.94)}
 .gl-barre .gl-x{width:40px;padding:0;font-size:22px;line-height:40px}
-.gl-barre .gl-ok{padding:0 18px;background:var(--v-fonce,#1E1C1B);color:#fff}
+.gl-barre .gl-ok{padding:0 18px;background:var(--v-acc,#B5475E);color:#fff}
 @media (prefers-reduced-motion:reduce){#gl-bulle svg{animation:none}}`;
   document.head.insertAdjacentHTML("beforeend", `<style id="glisser-site">${CSS}</style>`);
 

@@ -5,7 +5,7 @@
 (function () {
   const st = document.createElement("style");
   st.textContent = `.pap .pr.abs{background:repeating-linear-gradient(135deg,#F1ECE6 0 6px,#E9E2DA 6px 12px)!important;opacity:.75}
-.pap .pr .tagx{display:inline-block;margin-left:6px;border-radius:999px;background:var(--v-fonce,#1E1C1B);color:#fff;padding:1px 7px;font-size:10px;font-weight:500;letter-spacing:.04em;vertical-align:1px}
+.pap .pr .tagx{display:inline-block;margin-left:6px;border-radius:999px;background:var(--v-acc,#B5475E);color:#fff;padding:1px 7px;font-size:10px;font-weight:500;letter-spacing:.04em;vertical-align:1px}
 .rv-tot{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--v-doux,#6B625C)}
 .rv-note{margin-top:12px;border-radius:14px;background:#fff;padding:10px 13px;font-size:13.5px;line-height:1.45;text-align:left}.rv-note b{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--v-doux,#8A847E);font-weight:500;margin-bottom:3px}
 #E .fc .rv-duo{display:flex;gap:8px;margin-top:12px}
