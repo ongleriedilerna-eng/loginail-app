@@ -1,0 +1,167 @@
+/* Loginail · D189 (02/12, Marie : « je valide », puis « Rose clair ») : Clientes, Mon site, Réglages « plus fins », façon Réglages de l'iPhone.
+   Maquette : site/idees/fin-0212/index.html (téléphone « Plus fin », icônes « Rose clair »). Réglé avec les compétences apple-design et gestures.
+   Chargé en DERNIER. Rien ne change dans ce que les lignes ouvrent : on ne touche qu'au dessin ; les nouveaux boutons de Mon site
+   appuient sur les vrais boutons de l'appli (gardés, cachés).
+   1 · Titres en Literata italique 600 (au lieu de 800), 34 px.
+   2 · Listes : lignes de 52 px, ronds des clientes 34 px, trait très fin entre deux lignes (décalé après l'icône), plus d'ombres ;
+       une valeur courte (« 8 prestations », « Ajoutée »…) passe à droite, en gris, avant le chevron.
+   3 · Icônes carrées 30 px ROSE CLAIR (dessin rose) ; seul le carré « Pro » reste rose foncé (D165 : le foncé, c'est ce qui se touche).
+   4 · Clientes : ronds du haut au même style (verre), seul le « + » en rose ; recherche en champ gris sans ombre, le tri dedans à droite.
+   5 · Mon site : photo du site (pastille « Brouillon · toi seule le vois »), puis « Mettre en ligne » + « Voir » côte à côte ;
+       « Réservations en ligne » en une ligne ; « Le look de mon site » en liste ; plus de grande carte foncée ni de dégradé.
+   6 · Réglages : Loginail Pro en une seule ligne (carré Pro, prix, « Activer »).
+   7 · Le bas de la liste s'efface en douceur sous la barre. */
+(function () {
+  if (typeof E === "undefined" || !E) return;
+  const ACC = "var(--v-acc,#B5475E)", PALE = "var(--v-rose,#F5E6E4)";
+  const V3 = ':is([data-p="cl"],[data-p="si"],[data-p="re"])';
+  const CSS = `
+/* 1 · l'écriture des titres en 600 (fichier fixe : la variable s'affiche maigre dans Safari, cf. polices.css) ; même taille que « Literata Italique » (88 %) */
+@font-face{font-family:'Literata Fin';font-style:normal;font-weight:600;font-display:block;size-adjust:88%;src:url(loginail-app2/polices/Literata-600-italique-latin-ext.woff) format('woff');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Literata Fin';font-style:normal;font-weight:600;font-display:block;size-adjust:88%;src:url(loginail-app2/polices/Literata-600-italique-latin.woff) format('woff');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* 1 · titres */
+html body #E .vue${V3} .v-haut .tete h1{font:600 34px/1.05 'Literata Fin','Literata Italique',Georgia,serif!important;letter-spacing:-.01em}
+html body #E .vue${V3} .v-haut .tete small{font-size:13px;color:var(--gris,#857b72)}
+
+/* 2 · listes façon Réglages de l'iPhone */
+html body #E .vue${V3} .liste{padding:0!important;border-radius:14px!important;overflow:hidden;box-shadow:none!important;border:.5px solid rgba(255,255,255,.9)!important;
+  background:rgba(255,255,255,.62)!important}
+html body #E .vue${V3} .liste>:is(.ligne,.cli){min-height:52px;padding:7px 14px!important;gap:12px;border:0!important;position:relative;box-sizing:border-box}
+html body #E .vue${V3} .liste>:is(.ligne,.cli)+:is(.ligne,.cli)::before{content:"";position:absolute;top:0;right:0;left:58px;border-top:.5px solid rgba(30,28,27,.12);pointer-events:none}
+html body #E .vue${V3} .liste>.ligne:not(:has(>.s5-ic,>.v-ico))+:is(.ligne,.cli)::before,
+html body #E .vue${V3} .liste>.ligne+.ligne:not(:has(>.s5-ic,>.v-ico))::before{left:14px}
+html body #E .vue${V3} .liste>:is(.ligne,.cli) .t{padding:0!important;font-size:16.5px!important;line-height:1.25;min-width:0}
+html body #E .vue${V3} .liste>:is(.ligne,.cli) .t>b{font-size:16.5px!important;font-weight:400}
+html body #E .vue${V3} .liste>:is(.ligne,.cli) .t>span{font-size:13px!important;line-height:1.3;margin-top:1px;color:var(--gris,#857b72)}
+/* une valeur courte : à droite, en gris, avant le chevron */
+html body #E .vue${V3} .liste>.ligne .t.vf-droite{display:flex;align-items:center;justify-content:space-between;gap:10px}
+html body #E .vue${V3} .liste>.ligne .t.vf-droite>span{margin:0;font-size:15px!important;white-space:nowrap;flex:none}
+html body #E .vue${V3} .liste .fl{color:#c2b9b1!important;font-size:17px!important;margin-left:auto}
+html body #E .vue${V3} .cli .av{width:34px!important;height:34px!important;font:500 12px Jost,system-ui,sans-serif!important;letter-spacing:.03em;flex:none}
+html body #E .vue${V3} .k{font-size:13px!important;letter-spacing:.01em!important;text-transform:none!important;color:var(--gris,#857b72)!important;margin:22px 16px 6px!important;font-weight:400}
+html body #E .vue[data-p="cl"] .v-lettre{font:500 13px Jost,system-ui,sans-serif!important;color:${ACC};margin:14px 16px 4px!important}
+
+/* les 7 couleurs de l'appli : dans la carte, avec une marge, et plus petites sur un petit téléphone */
+html body #E .vue[data-p="re"] .v-teinte .v-ronds-t{box-sizing:border-box;width:100%;padding:2px 14px 12px 14px;display:flex;justify-content:space-between;gap:6px}
+html body #E .vue[data-p="re"] .v-teinte .v-ronds-t button{flex:0 1 auto;width:min(34px,calc((100% - 36px) / 7))!important;height:auto!important;aspect-ratio:1;min-width:0}
+/* 3 · icônes carrées 30 px, rose clair */
+html body #E .vue${V3} :is(.s5-ic,.v-ico){width:30px!important;height:30px!important;border-radius:8px!important;background:${PALE}!important;color:${ACC}!important}
+html body #E .vue${V3} :is(.s5-ic,.v-ico) svg{width:17px!important;height:17px!important}
+
+/* 4 · Clientes : ronds du haut, recherche grise avec le tri dedans */
+html body #E .vue[data-p="cl"] .v-rondb.plein{background:${ACC}!important;color:#fff!important;border-color:rgba(255,255,255,.3)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 4px 12px color-mix(in srgb,${ACC} 30%,transparent)!important}
+html body #E .vue[data-p="cl"] .v-cherche{position:relative}
+html body #E .vue[data-p="cl"] label.cherche{height:36px!important;border-radius:11px!important;background:rgba(118,110,100,.11)!important;border:0!important;box-shadow:none!important;
+  padding:0 44px 0 10px!important;gap:8px;color:var(--gris,#857b72)}
+html body #E .vue[data-p="cl"] label.cherche svg{width:16px;height:16px}
+html body #E .vue[data-p="cl"] label.cherche input{font-size:16px!important}
+html body #E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"]{position:absolute!important;right:2px;top:50%;margin-top:-17px;background:none!important;border:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:${ACC}!important}
+
+/* 5 · Mon site */
+html body #E .vue[data-p="si"].vf-si :is(.po-fete,.psi-gros,.msh,.v-apercu .v-bas,.v-apercu .v-nomsite){display:none!important}
+html body #E .vue[data-p="si"] .v-apercu{border-radius:16px!important;overflow:hidden;position:relative;box-shadow:0 6px 20px color-mix(in srgb,${ACC} 10%,transparent)!important;border:0!important;padding:0!important;background:none!important}
+html body #E .vue[data-p="si"] .v-apercu .v-img{height:150px!important;border-radius:0!important}
+#E .vf-etat{position:absolute;top:10px;left:10px;z-index:2;font:500 12px Jost,system-ui,sans-serif;padding:5px 10px;border-radius:99px;color:#1E1C1B;pointer-events:none;
+  background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#E .vf-duo{display:flex;gap:8px;margin:10px 0 0}
+#E .vf-duo button{display:flex;align-items:center;justify-content:center;height:50px;border-radius:99px;font:500 16.5px Jost,system-ui,sans-serif;cursor:pointer;flex:1;border:0}
+#E .vf-duo .vf-1{color:#fff;background:${ACC};box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 8px 20px color-mix(in srgb,${ACC} 28%,transparent)}
+#E .vf-duo .vf-2{flex:0 0 42%;background:rgba(255,255,255,.7);color:${ACC};border:.5px solid rgba(255,255,255,.9)}
+#E .vf-duo .vf-2:only-child{flex:1}
+#E .vf-chiffre{font:italic 600 21px 'Literata Italique',Literata,Georgia,serif;font-style:normal;color:${ACC}}
+
+/* 6 · Réglages : Loginail Pro en une ligne */
+html body #E .vue[data-p="re"] .pro-carte.vf-pro{display:grid!important;grid-template-columns:44px 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left!important;
+  padding:12px 14px!important;margin:6px 0 4px!important;border-radius:14px!important;background:rgba(255,255,255,.62)!important;border:.5px solid rgba(255,255,255,.9);color:#1E1C1B!important;box-shadow:none!important}
+#E .pro-carte.vf-pro .vf-pro-ic{grid-row:1/3;width:44px;height:44px;border-radius:12px;background:${ACC};color:#fff;display:grid;place-items:center;font:italic 650 15px 'Literata Italique',Georgia,serif;font-style:normal}
+#E .pro-carte.vf-pro h3{grid-column:2;margin:0!important;font:400 16.5px/1.25 Jost,system-ui,sans-serif!important;color:#1E1C1B}
+#E .pro-carte.vf-pro p{display:none!important}
+#E .pro-carte.vf-pro .pro-prix{grid-column:2;margin:1px 0 0!important;font-size:13px!important;color:var(--gris,#857b72)!important}
+#E .pro-carte.vf-pro .pro-b{grid-column:3;grid-row:1/3;width:auto!important;margin:0!important;padding:7px 14px!important;background:${ACC}!important;color:#fff!important;font:500 14px Jost,system-ui,sans-serif!important}
+#E .pro-carte.vf-pro>:not(h3,p,.pro-prix,.pro-b,.vf-pro-ic){grid-column:1/-1}
+
+/* 7 · le bas de la liste s'efface sous la barre */
+#E .vf-bas{position:absolute;left:0;right:0;bottom:0;height:130px;z-index:65;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:linear-gradient(transparent,color-mix(in srgb,var(--v-c,#F6F3EF) 92%,transparent));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
+#E.vf-bas-on .vf-bas{opacity:1}
+#E.fe .vf-bas{opacity:0}
+@media (prefers-reduced-transparency:reduce){
+  html body #E .vue${V3} .liste,html body #E .vue[data-p="re"] .pro-carte.vf-pro{background:#fff!important}
+  #E .vf-bas{-webkit-backdrop-filter:none;backdrop-filter:none}
+}`;
+  document.head.insertAdjacentHTML("beforeend", `<style id="plus-fin">${CSS}</style>`);
+
+  const appuie = sel => () => { const b = E.querySelector(sel); if (b) b.click(); };
+  const CHEV = '<span class="fl" aria-hidden="true">›</span>';
+  const SVG = d => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const IC = { entete: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18"/>', fond: '<path d="M14 4l6 6-8 8H6v-6z"/>',
+    aa: '<path d="M4 18l4.5-12L13 18M6 14h5M16 18v-5.5a2.5 2.5 0 0 1 5 0V18M16 15.5h5"/>', charm: '<path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/>',
+    resa: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/>' };
+
+  /* 2 · valeurs courtes à droite (sans déplacer le texte : on marque seulement la ligne) */
+  function droites(v) {
+    v.querySelectorAll(".liste>.ligne>.t").forEach(t => {
+      const s = t.querySelector(":scope>span"); if (!s || t.querySelector(":scope>select,:scope>input")) return;
+      const txt = s.textContent.trim(), b = (t.firstChild && t.firstChild.nodeType === 3 ? t.firstChild.textContent : "").trim();
+      t.classList.toggle("vf-droite", txt.length > 0 && txt.length <= 14 && b.length <= 24 && !/\n/.test(txt) && !s.getAttribute("style"));
+    });
+  }
+  /* 5 · Mon site */
+  function monSite(v) {
+    if (v.querySelector(".vf-duo")) return;
+    const ap = v.querySelector(".v-apercu"); if (!ap) return;
+    v.classList.add("vf-si");
+    const brouillon = /pas encore en ligne/i.test((v.querySelector(".v-haut .tete small") || {}).textContent || "");
+    const etat = document.createElement("span"); etat.className = "vf-etat"; etat.textContent = brouillon ? "Brouillon · toi seule le vois" : "En ligne";
+    ap.appendChild(etat);
+    const enLigne = v.querySelector(".po-fete button");
+    const duo = document.createElement("div"); duo.className = "vf-duo";
+    duo.innerHTML = (enLigne ? `<button class="vf-1" type="button">Mettre en ligne</button>` : "") + `<button class="vf-2" type="button">${enLigne ? "Voir" : "Voir mon site"}</button>`;
+    if (enLigne) duo.querySelector(".vf-1").onclick = () => enLigne.click();
+    duo.querySelector(".vf-2").onclick = () => { const i = v.querySelector(".v-apercu [data-ms2='voir']"); if (i) i.click(); };
+    ap.after(duo);
+    let bloc = "";
+    const msh = v.querySelector(".msh");
+    if (msh) { const n = (msh.querySelector("b") || {}).textContent || "0";
+      bloc += `<div class="k">Ce mois</div><div class="liste"><div class="ligne vf-resa" role="button"><span class="v-ico">${SVG(IC.resa)}</span><div class="t">Réservations en ligne</div><span class="vf-chiffre">${n}</span>${CHEV}</div></div>`; }
+    if (v.querySelector(".psi-gros")) bloc += `<div class="k">Le look de mon site</div><div class="liste">`
+      + [["En-tête", IC.entete], ["Fond", IC.fond], ["Écriture", IC.aa], ["Charms", IC.charm]].map(([n, d]) => `<div class="ligne vf-look" role="button"><span class="v-ico">${SVG(d)}</span><div class="t">${n}</div>${CHEV}</div>`).join("") + `</div>`;
+    const haut = v.querySelector(".v-haut");
+    (haut || duo).insertAdjacentHTML("afterend", `<div class="vf-blocs">${bloc}</div>`);
+    const b = v.querySelector(".vf-blocs");
+    b.querySelectorAll(".vf-resa").forEach(l => l.onclick = () => msh.click());
+    b.querySelectorAll(".vf-look").forEach(l => l.onclick = () => { const p = v.querySelector(".psi-gros"); if (p) p.click(); });
+  }
+  /* 6 · Réglages : Loginail Pro en une ligne */
+  function pro(v) {
+    const c = v.querySelector(".pro-carte"); if (!c || c.classList.contains("vf-pro")) return;
+    c.classList.add("vf-pro"); c.insertAdjacentHTML("afterbegin", '<span class="vf-pro-ic" aria-hidden="true">Pro</span>');
+    const b = c.querySelector(".pro-b"); if (b && b.textContent.trim() === "Activer Pro") b.textContent = "Activer";
+  }
+  let raf = 0;
+  const passe = () => {
+    raf = 0;
+    const v = E.querySelector(":scope>.vue.on"); if (!v) return;
+    const p = v.dataset.p;
+    if (p === "si") monSite(v);
+    if (p === "re") pro(v);
+    if (p === "cl" || p === "si" || p === "re") droites(v);
+    bas();
+  };
+  new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(passe); }).observe(E, { childList: true, subtree: true });
+  passe();
+
+  /* 7 · le bas qui s'efface (seulement quand il y a de quoi défiler dessous) */
+  const voile = document.createElement("div"); voile.className = "vf-bas"; voile.setAttribute("aria-hidden", "true");
+  function bas() {
+    if (!voile.isConnected) E.appendChild(voile);
+    const v = E.querySelector(":scope>.vue.on");
+    const on = !!v && /^(cl|si|re)$/.test(v.dataset.p) && v.scrollHeight - v.scrollTop - v.clientHeight > 4;
+    E.classList.toggle("vf-bas-on", on);
+  }
+  document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("vue")) bas(); }, true);
+  addEventListener("resize", bas);
+})();
