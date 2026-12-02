@@ -3,7 +3,8 @@
    1. Écran Clientes : un rond rose clair avec un sablier, à gauche des ronds du titre, et un petit chiffre rose
       (le nombre de clientes en attente à partir d'aujourd'hui). Personne en attente : le rond reste, sans chiffre.
    2. On le touche : l'écran « Liste d'attente » (‹ Clientes pour revenir), rangé par jour ; chaque cliente avec sa prestation,
-      l'étiquette « par le site » ou « ajoutée par toi », et « Proposer la place » (SMS) / « Appeler ».
+      l'étiquette « par le site » ou « ajoutée par toi », et 3 petits ronds en verre : Message (SMS « une place s'est libérée »), Appeler,
+      Instagram (ses messages privés, si son Instagram est dans sa fiche) — 02/12, Marie : « A · petits ronds », couleur de l'appli + verre (D186).
    3. « Mettre une cliente en attente » : une feuille avec la cliente (choisie dans le carnet), un ou plusieurs jours
       (les jours complets marqués « complet »), la prestation ; « Mettre en attente » grisé tant qu'il manque quelque chose.
       Une ligne par jour choisi dans liste_attente (origine « pro », cliente_id) : serveur/sql/49-attente-pro.sql.
@@ -30,7 +31,7 @@
   box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -2px 6px rgba(80,10,25,.22),0 10px 22px -6px color-mix(in srgb,var(--v-acc,#B5475E) 55%,transparent);
   transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s;-webkit-tap-highlight-color:transparent}
 .at-gros:active{transform:scale(.97)}.at-gros[disabled]{opacity:.35;pointer-events:none}
-/* A · trois petits ronds en verre à droite de la cliente */
+/* 02/12 (Marie : « A · petits ronds ») : Message, Appeler, Instagram = trois petits ronds en verre à droite de la cliente */
 .at-ronds{display:flex;gap:7px;flex:none}
 .at-rv{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--v-acc,#B5475E);text-decoration:none;
   border:1px solid rgba(255,255,255,.9);background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--v-acc,#B5475E) 10%,#fff));
@@ -38,13 +39,7 @@
   transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s;-webkit-tap-highlight-color:transparent}
 .at-rv:active{transform:scale(1.14)}.at-rv svg{width:17px;height:17px}
 .at-tx .at-badge{display:inline-block;margin-top:4px}
-/* B · une rangée de pilules en verre sous la cliente */
-.at-pils{display:flex;gap:7px;padding:0 0 12px 45px}
-.at-pv{flex:1;min-width:0;height:36px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:5px;font:500 12px Jost,sans-serif;color:var(--v-acc,#B5475E);text-decoration:none;white-space:nowrap;
-  border:1px solid rgba(255,255,255,.9);background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--v-acc,#B5475E) 12%,#fff));
-  box-shadow:inset 0 1px 1px #fff,0 5px 12px -5px color-mix(in srgb,var(--v-acc,#B5475E) 45%,transparent);transition:transform .35s cubic-bezier(.3,1.6,.5,1);-webkit-tap-highlight-color:transparent}
-.at-pv:active{transform:scale(1.06)}.at-pv svg{width:15px;height:15px;flex:none}
-@media (max-width:350px){.at-rv{width:34px;height:34px}.at-ronds{gap:5px}.at-pils{padding-left:0}}
+@media (max-width:350px){.at-rv{width:34px;height:34px}.at-ronds{gap:5px}}
 .at-vide{text-align:center;color:#776D64;font-size:12.5px;line-height:1.5;margin:16px 10px 0}.at-vide b{display:block;color:#2A1B1E;font-weight:500;font-size:14px;margin-bottom:2px}
 .at-f .lab2{margin:14px 2px 8px}
 .at-f .cherche{margin:0 0 8px}
@@ -63,15 +58,13 @@
 .at-chip:active{transform:scale(.95)}.at-chip.on{background:var(--v-acc,#B5475E);color:#fff}
 .at-f .btn[disabled]{opacity:.35;pointer-events:none}
 .at-f .at-note{justify-content:center;text-align:center;margin-top:10px}
-@media (prefers-reduced-motion:reduce){.at-ecran.at-in,.at-ecran.at-out,#E .at-rond i{animation:none}.at-gros,.at-rv,.at-pv,.at-sj,.at-chip{transition:none}}`;
+@media (prefers-reduced-motion:reduce){.at-ecran.at-in,.at-ecran.at-out,#E .at-rond i{animation:none}.at-gros,.at-rv,.at-sj,.at-chip{transition:none}}`;
   document.head.appendChild(st);
 
   const SAB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v3.5a5 5 0 0 0 2.2 4.1L12 12l2.8-1.4A5 5 0 0 0 17 6.5V3M7 21v-3.5a5 5 0 0 1 2.2-4.1L12 12l2.8 1.4a5 5 0 0 1 2.2 4.1V21"/></svg>';
   const TEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
   const SMS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
   const IG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>';
-  /* 02/12 : deux façons de montrer les contacts, à comparer (Marie choisit) : ?atv=A (3 petits ronds) ou ?atv=B (3 pilules) */
-  const VERS = (/[?&]atv=B(&|$)/.test(location.search)) ? "B" : "A";
   const ymd = A.ymd, num = t => String(t || "").replace(/[^\d+]/g, ""), chiffres = t => String(t || "").replace(/\D/g, "");
   const deDate = s => { const [a, m, d] = s.split("-").map(Number); return new Date(a, m - 1, d); };
   const COURTS = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
@@ -105,8 +98,6 @@
       const liens = [t && [`sms:${t}?&body=${txt}`, SMS, "Message", "Lui proposer la place par SMS"], t && [`tel:${t}`, TEL, "Appeler", "L’appeler"],
         ig && [`https://ig.me/m/${encodeURIComponent(ig)}`, IG, "Instagram", "Lui écrire sur Instagram"]].filter(Boolean);
       const av = `<div class="at-av">${esc((nom || "?").replace(/^@+/, "").trim().charAt(0).toUpperCase())}</div>`;
-      if (VERS === "B") return `<div class="at-p"><div class="at-l">${av}<div class="at-tx"><b>${esc(nom)}</b><span>${esc(a.presta || "Une prestation")}</span></div>${badge}</div>`
-        + (liens.length ? `<div class="at-pils">${liens.map(l => `<a class="at-pv" href="${l[0]}"${l[2] === "Instagram" ? ' target="_blank" rel="noopener"' : ""} aria-label="${l[3]}">${l[1]}${l[2]}</a>`).join("")}</div>` : "") + "</div>";
       return `<div class="at-p"><div class="at-l">${av}<div class="at-tx"><b>${esc(nom)}</b><span>${esc(a.presta || "Une prestation")}</span>${badge}</div>`
         + `<div class="at-ronds">${liens.map(l => `<a class="at-rv" href="${l[0]}"${l[2] === "Instagram" ? ' target="_blank" rel="noopener"' : ""} aria-label="${l[3]}">${l[1]}</a>`).join("")}</div></div></div>`; };
     const cls = "vue-at at-ecran" + (anim === "in" ? " at-in" : ""); anim = "";
