@@ -22,7 +22,8 @@
 .at-p{border-bottom:1px solid rgba(30,28,27,.08)}.at-p:last-child{border-bottom:0}.at-p .at-l{border-bottom:0}
 .at-p [data-at="perso"]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .at-fl{color:var(--v-acc,#B5475E);font-size:18px;transition:transform .18s;flex:none}.at-p.at-ouv .at-fl{transform:rotate(90deg)}
-.at-act{display:grid;grid-template-rows:0fr;transition:grid-template-rows .2s cubic-bezier(.2,.8,.2,1)}.at-act>div{overflow:hidden;display:flex;gap:10px;padding:0 0 0 45px}
+.at-act{display:grid;grid-template-rows:0fr;transition:grid-template-rows .2s cubic-bezier(.2,.8,.2,1)}.at-act>div{overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:0 0 0 45px}.at-ligne{display:flex;gap:10px}
+.at-ret{align-self:center;height:36px;padding:0 14px;border:0;border-radius:999px;background:none;font:500 13.5px Jost,sans-serif;color:var(--v-doux,#776D64);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,transform .1s}.at-ret:active{transform:scale(.96)}.at-ret.sur{background:#FBE9E9;color:#B3261E}
 .at-p.at-ouv .at-act{grid-template-rows:1fr}.at-p.at-ouv .at-act>div{padding-bottom:12px}
 .at-b2{flex:1;height:40px;border-radius:20px;background:var(--v-acc,#B5475E);color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font:500 13.5px Jost,sans-serif;text-decoration:none}.at-b2.cl{background:#F3EEEA;color:var(--v-fonce,#2A1B1E)}.at-b2 svg{width:15px;height:15px}.at-b2:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.at-act,.at-fl{transition:none}}
@@ -64,7 +65,8 @@
     if (!l.length) return ouvre(`<h3>En attente</h3><div class="sous">${quand}<br>Plus personne n’attend ce jour-là.</div>`);
     ouvre(`<h3>En attente</h3><div class="sous">${quand}<br>Elles sont prévenues si un rendez-vous est annulé.</div>
       <div class="at-carte">${l.map(a => { const t = num(a.telephone), txt = encodeURIComponent(`Bonjour ${a.prenom}, c’est ${salon}. Une place s’est libérée ${quand.toLowerCase()} pour votre ${(a.presta || "rendez-vous").toLowerCase()}. Elle vous intéresse ?`);
-        return `<div class="at-p"><div class="at-l" ${t ? 'data-at="perso" role="button" aria-expanded="false"' : ""}><div class="at-av">${esc((a.prenom || "?").trim().charAt(0).toUpperCase())}</div><div class="at-tx"><b>${esc(a.prenom || "")}</b><span>${esc([a.presta, duree(a.duree)].filter(Boolean).join(" · "))}${a.cree_le ? " · " + inscrite(a.cree_le) : ""}</span></div>${t ? '<span class="at-fl">›</span>' : ""}</div>${t ? `<div class="at-act"><div><a class="at-b2 cl" href="sms:${t}?&body=${txt}">${SMS}Proposer la place</a><a class="at-b2" href="tel:${t}">${TEL}Appeler</a></div></div>` : ""}</div>`; }).join("")}</div>`); };
+        /* 03/12 (Marie : « comment enlever une cliente de la liste d'attente ? ») : « Retirer » sous ses boutons, même sans téléphone */
+        return `<div class="at-p"><div class="at-l" data-at="perso" role="button" aria-expanded="false"><div class="at-av">${esc((a.prenom || "?").trim().charAt(0).toUpperCase())}</div><div class="at-tx"><b>${esc(a.prenom || "")}</b><span>${esc([a.presta, duree(a.duree)].filter(Boolean).join(" · "))}${a.cree_le ? " · " + inscrite(a.cree_le) : ""}</span></div><span class="at-fl">›</span></div><div class="at-act"><div>${t ? `<span class="at-ligne"><a class="at-b2 cl" href="sms:${t}?&body=${txt}">${SMS}Proposer la place</a><a class="at-b2" href="tel:${t}">${TEL}Appeler</a></span>` : ""}<button class="at-ret" data-at-ret="${esc(String(a.id))}" data-j="${ymd(j)}">Retirer de la liste</button></div></div></div>`; }).join("")}</div>`); };
   /* 19/11 (Marie) : sur l'Accueil aussi, une carte « En attente d'une place » (seulement s'il y a quelqu'un), jour par jour ; on touche un jour → la même fiche */
   const deDate = s => { const [a, m, d] = s.split("-").map(Number); return new Date(a, m - 1, d); };
   const acc0 = VUES.acc;
@@ -78,5 +80,15 @@
   document.addEventListener("click", e => { const p = e.target.closest && e.target.closest('[data-at="perso"]'); if (!p) return; e.stopPropagation(); e.preventDefault();
     const bloc = p.parentElement, ouv = !bloc.classList.contains("at-ouv"); bloc.parentElement.querySelectorAll(".at-p.at-ouv").forEach(x => { x.classList.remove("at-ouv"); x.firstElementChild.setAttribute("aria-expanded", "false"); });
     if (ouv) { bloc.classList.add("at-ouv"); p.setAttribute("aria-expanded", "true"); } }, true);
+  /* « Retirer de la liste » : 1er toucher → « Oui, retirer Léa ? » (rouge, 3 s) ; 2e toucher → effacée (le serveur l'autorise : sql/23, « moi-efface ») */
+  let sur = null;
+  document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-at-ret]"); if (!b) return; e.stopPropagation(); e.preventDefault();
+    const id = b.dataset.atRet, a = ATT.find(x => String(x.id) === id); if (!a) return;
+    if (!b.classList.contains("sur")) { if (sur) clearTimeout(sur.t); b.classList.add("sur"); b.textContent = `Oui, retirer ${a.prenom || "cette cliente"}`;
+      sur = { b, t: setTimeout(() => { b.classList.remove("sur"); b.textContent = "Retirer de la liste"; sur = null; }, 3000) }; return; }
+    if (sur) clearTimeout(sur.t); sur = null; b.disabled = true;
+    try { const { error } = await sb.from("liste_attente").delete().eq("id", a.id); if (error) throw error;
+      ATT = ATT.filter(x => x !== a); dit(`${a.prenom || "Elle"} n’est plus en attente`); fiche(deDate(b.dataset.j)); }
+    catch (x) { b.disabled = false; b.classList.remove("sur"); b.textContent = "Retirer de la liste"; dit("Pas de connexion : réessaie"); } }, true);
   document.addEventListener("click", e => { const t = e.target, b = t.closest && t.closest('[data-at="voir"]'); if (!b) return; e.stopPropagation(); e.preventDefault(); fiche(b.dataset.j ? deDate(b.dataset.j) : S.jour); charge(true); }, true);
 })();
