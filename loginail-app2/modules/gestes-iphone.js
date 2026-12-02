@@ -1,0 +1,343 @@
+/* Loginail · D188 (02/12, Marie : « Les 3 », puis « Oui, avec en ligne ») : 3 gestes de l'iPhone. Maquette : site/idees/gestes-apple-0212.html.
+   Réglages suivis : compétences « apple-design » et « gestures » (Marie : « Il faut l'utiliser »).
+   1 · RETOUR EN GLISSANT DU BORD GAUCHE sur toute fenêtre ouverte par-dessus l'écran (fiche cliente, fiche RDV, Mon salon…) :
+       la fenêtre suit le doigt 1 pour 1 (là où on l'a attrapée) ; l'écran de derrière revient en même temps (il se redresse et s'éclaircit,
+       calculé à partir de la même position : jamais en décalage) ; on lâche après 35 % de la largeur OU d'un geste rapide → retour, sinon elle revient.
+       Au lâcher, un ressort part à la vitesse du doigt ; on peut la rattraper en plein vol. Petite barre rose qui clignote au bord les 3 premières fois.
+   2 · GRAND TITRE QUI RÉTRÉCIT (Accueil, Clientes, Mon site, Réglages) : quand le grand titre passe sous le haut de l'écran, il réapparaît en petit,
+       au milieu d'une bande floutée ; le fondu suit le défilement (pas un interrupteur). Planning : le titre ne quitte jamais l'écran (seules les heures défilent).
+   3 · APPUI LONG (0,45 s) SUR UN RENDEZ-VOUS : « tic », écran flouté, la carte se soulève, menu Appeler / Envoyer un SMS / Déplacer / Annuler le rendez-vous
+       (ce sont les boutons qui existent déjà dans l'appli). Bouger le doigt avant 0,45 s = rien. Dans le Planning, si on bouge APRÈS l'ouverture,
+       le menu se referme et le rendez-vous suit le doigt (glisser pour déplacer, comme avant). Toucher à côté (ou Échap) = fermer.
+       Sur une CLIENTE : le menu qui existait (Épingler · Modifier · Supprimer, modules/epingle.js) prend le même dessin, avec Appeler / SMS en plus.
+   « Réduire les animations » : le doigt est toujours suivi (c'est elle qui bouge), mais au lâcher plus de ressort : un court fondu. */
+(function () {
+  if (typeof E === "undefined" || !E) return;
+  const doux = matchMedia("(prefers-reduced-motion: reduce)");
+  const tic2 = g => { try { window.tic && window.tic(g); } catch (e) {} };
+  const zoomDe = () => { const r = E.getBoundingClientRect(); return E.offsetWidth ? r.width / E.offsetWidth : 1; };
+  const borne = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  const CSS = `
+/* 1 · la barre du bord */
+#E .gi-indice{position:absolute;left:5px;top:50%;width:4px;height:64px;margin-top:-32px;border-radius:4px;background:color-mix(in srgb,var(--v-acc,#B5475E) 45%,transparent);
+  z-index:90;pointer-events:none;opacity:0;animation:gi-indice 2.2s .45s ease-in-out 2}
+@keyframes gi-indice{0%,100%{opacity:0;transform:translateX(0)}30%{opacity:1}60%{opacity:1;transform:translateX(12px)}}
+/* 2 · la bande du haut */
+#E .gi-bande{position:absolute;left:0;right:0;top:0;z-index:60;height:max(52px,calc(env(safe-area-inset-top,0px) + 44px));display:flex;align-items:flex-end;justify-content:center;
+  padding-bottom:11px;box-sizing:border-box;pointer-events:none;opacity:0;
+  background:color-mix(in srgb,var(--v-c,#F6F3EF) 72%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:1px solid rgba(30,28,27,.06)}
+#E .gi-bande span{font:italic 600 17px/1.2 'Literata Italique',Literata,Georgia,serif;letter-spacing:-.01em;color:var(--v-fonce,#1E1C1B);max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E.fe .gi-bande{opacity:0!important}
+/* 3 · le menu de l'appui long (rendez-vous) et celui des clientes (epingle.js) : même dessin */
+.gi-voile,.ep-voile{position:fixed;inset:0;z-index:300;background:rgba(246,243,239,.32)!important;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+  animation:gi-voile .22s ease-out both}
+@keyframes gi-voile{from{opacity:0}}
+.gi-carte{position:fixed;z-index:301;margin:0!important;pointer-events:none;transform-origin:center;box-shadow:0 18px 40px rgba(120,60,70,.24)!important;
+  transition:transform .4s cubic-bezier(.25,1.25,.5,1),opacity .2s;background-color:#fff}
+.gi-menu,.ep-menu{position:fixed;z-index:302!important;width:250px;max-width:calc(100vw - 32px);border-radius:16px!important;padding:0!important;overflow:hidden;
+  background:rgba(255,255,255,.94)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:0 12px 40px rgba(0,0,0,.18)!important;font-family:Jost,system-ui,sans-serif;
+  animation:gi-menu .32s cubic-bezier(.25,1.2,.5,1) both}
+@keyframes gi-menu{from{opacity:0;transform:scale(.5)}}
+.gi-menu button,.ep-menu button{display:flex!important;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid rgba(30,28,27,.08)!important;
+  border-radius:0!important;background:none;font:400 16px Jost,system-ui,sans-serif!important;color:#1E1C1B;padding:13px 16px!important;text-align:left;cursor:pointer}
+.ep-menu button{flex-direction:row-reverse}
+.gi-menu button:first-child,.ep-menu .ep-nom+button{border-top:0!important}
+.gi-menu button:active,.ep-menu button:active{background:rgba(0,0,0,.05)!important}
+.gi-menu button svg,.ep-menu button svg{flex:none;width:19px;height:19px}
+.gi-menu .gi-sep{height:7px;background:rgba(0,0,0,.05)}
+.gi-menu button.rouge,.ep-menu button.rouge{color:#C0392B!important}
+.ep-menu .ep-nom{padding:10px 16px 6px!important;font-size:12.5px}
+html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+#E [data-rdv].gi-presse{transform:scale(.97);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#E .gi-leve{visibility:hidden}
+@media (prefers-reduced-motion:reduce){
+  #E .gi-indice{animation:none;opacity:.8;transition:opacity .4s}
+  .gi-voile,.ep-voile,.gi-menu,.ep-menu{animation-name:gi-voile!important;animation-duration:.15s!important}
+  .gi-carte{transition:none}
+  #E [data-rdv].gi-presse{transform:none}
+}
+@media (prefers-reduced-transparency:reduce){
+  #E .gi-bande{background:var(--v-c,#F6F3EF);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .gi-voile,.ep-voile{background:rgba(246,243,239,.9)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .gi-menu,.ep-menu{background:#fff!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+}`;
+  document.head.insertAdjacentHTML("beforeend", `<style id="gestes-iphone">${CSS}</style>`);
+
+  /* ---------- un ressort (compétence apple-design : « réponse » + « amorti ») qui part de la position et de la vitesse actuelles ---------- */
+  function ressort(x0, cible, v0, { amorti = 1, reponse = 0.32 }, image, fin) {
+    const k = Math.pow(2 * Math.PI / reponse, 2), c = 4 * Math.PI * amorti / reponse;
+    let x = x0, v = v0, t = performance.now(), id = 0, fini = false;
+    const pas = now => {
+      let dt = Math.min(0.1, (now - t) / 1000); t = now;   /* le ressort suit l'horloge, même si une image arrive en retard */
+      while (dt > 0) { const h = Math.min(dt, 1 / 240); v += (-k * (x - cible) - c * v) * h; x += v * h; dt -= h; }
+      if (Math.abs(x - cible) < 0.4 && Math.abs(v) < 8) { x = cible; image(x); fini = true; return fin && fin(); }
+      image(x); id = requestAnimationFrame(pas);
+    };
+    id = requestAnimationFrame(pas);
+    return { stop: () => { cancelAnimationFrame(id); fini = true; }, x: () => x, v: () => v, fini: () => fini };
+  }
+  /* la vitesse au lâcher : les derniers mouvements (≈ 80 ms), pas seulement le dernier */
+  const vitesse = h => { const n = h.length; if (n < 2) return 0; const a = h.find(p => h[n - 1].t - p.t <= 80) || h[0], b = h[n - 1]; return b.t > a.t ? (b.x - a.x) / (b.t - a.t) * 1000 : 0; };
+
+  /* ================= 1 · retour en glissant du bord gauche ================= */
+  const BORD = 24;
+  let B = null, R = null;          /* B : le doigt ; R : le ressort en cours */
+  const pieces = () => ({ f: E.querySelector(".feuille"), voile: E.querySelector(":scope>.voile"), vue: E.querySelector(":scope>.vue.on"), ong: E.querySelector(":scope>.ong") });
+  const largeur = () => E.offsetWidth || 393;
+  /* une seule position → tout le reste en découle (la fenêtre, le voile, l'écran de derrière) */
+  function pose(x) {
+    const { f, voile, vue, ong } = pieces(); if (!f) return;
+    const p = borne(x / largeur(), 0, 1), verre = E.classList.contains("fe-verre");
+    f.style.transition = "none"; f.style.transform = verre ? `translateX(${x}px) translateY(-50%)` : `translateX(${x}px)`;
+    if (voile) { voile.style.transition = "none"; voile.style.opacity = String(1 - p); }
+    const fond = `scale(${0.93 + 0.07 * p}) translateY(${-6 * (1 - p)}px)`;
+    if (vue) { vue.style.transition = "none"; vue.style.transform = fond; vue.style.borderRadius = 22 * (1 - p) + "px"; }
+    if (ong) { ong.style.transition = "none"; ong.style.transform = fond; }
+  }
+  function nettoie() {
+    const { f, voile, vue, ong } = pieces();
+    [voile, vue, ong].forEach(el => { if (el) { el.style.transition = "none"; el.style.transform = ""; el.style.opacity = ""; el.style.borderRadius = ""; } });
+    if (f) { f.style.transition = "none"; f.style.transform = ""; }
+    void E.offsetWidth;
+    [f, voile, vue, ong].forEach(el => { if (el) el.style.transition = ""; });
+  }
+  function lache(v) {
+    const W = largeur(), x = B.x, va = v;
+    B = null; document.documentElement.classList.remove("gi-tenu");
+    const part = x > W * 0.35 || (va > 500 && x > 8);   /* loin, ou un geste rapide */
+    if (doux.matches) {   /* réduire les animations : pas de ressort, un court fondu */
+      if (part) { const { f } = pieces(); if (f) { f.style.transition = "opacity .18s"; f.style.opacity = "0"; } setTimeout(() => { ferme(); requestAnimationFrame(() => { nettoie(); const g = pieces().f; if (g) g.style.opacity = ""; }); }, 180); }
+      else nettoie();
+      return;
+    }
+    if (part) {
+      R = ressort(x, W + 24, Math.max(va, 600), { amorti: 1, reponse: 0.3 }, pose, () => {
+        R = null; pose(W + 24);
+        ferme();                                   /* la fenêtre est déjà sortie : on la range sans qu'elle redescende */
+        requestAnimationFrame(nettoie);
+      });
+    } else {
+      /* retour : rapide, sans rebond (rien n'a été lancé) */
+      R = ressort(x, 0, va, { amorti: 1, reponse: 0.28 }, pose, () => { R = null; nettoie(); });
+    }
+  }
+  const dansFeuille = t => t && t.closest && t.closest(".feuille") && E.contains(t);
+  function debutBord(x, y, cible, e) {
+    if (!E.classList.contains("fe") || !dansFeuille(cible)) return false;
+    const z = zoomDe(), gx = (x - E.getBoundingClientRect().left) / z;
+    if (R && !R.fini()) {   /* rattrapée en plein vol : on repart de là où elle est */
+      const x0 = R.x(); R.stop(); R = null;
+      B = { x0: x, y0: y, base: x0, x: x0, on: true, h: [{ x: x0, t: performance.now() }] };
+      document.documentElement.classList.add("gi-tenu"); return true;
+    }
+    if (gx > BORD) return false;
+    B = { x0: x, y0: y, base: 0, x: 0, on: false, h: [] }; return false;
+  }
+  function bougeBord(x, y, e) {
+    if (!B) return;
+    const z = zoomDe(), dx = (x - B.x0) / z, dy = (y - B.y0) / z;
+    if (!B.on) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { B = null; return; }   /* elle fait défiler la fenêtre */
+      if (dx < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      B.on = true; B.x0 = x; document.documentElement.classList.add("gi-tenu");    /* à partir d'ici, plus de saut : on part de 0 */
+      const i = E.querySelector(".gi-indice"); if (i) i.remove();
+    }
+    if (e.cancelable) e.preventDefault(); e.stopPropagation();
+    const brut = B.base + (x - B.x0) / z;
+    B.x = brut < 0 ? -Math.sqrt(-brut) * 2 : brut;   /* trop à gauche : ça résiste (élastique) */
+    B.h.push({ x: B.x, t: performance.now() }); if (B.h.length > 8) B.h.shift();
+    pose(B.x);
+  }
+  function finBord(e) {
+    if (!B) return; if (!B.on) { B = null; return; }
+    if (e && e.cancelable) e.preventDefault(); if (e) e.stopPropagation();
+    lache(vitesse(B.h));
+  }
+  /* au doigt (iPhone) : sur la fenêtre, en premier, pour passer avant « glisser vers le bas pour fermer » et les autres gestes */
+  addEventListener("touchstart", e => { if (e.touches.length !== 1) { B = null; return; } const t = e.touches[0]; if (debutBord(t.clientX, t.clientY, e.target, e)) e.stopPropagation(); }, { capture: true, passive: true });
+  addEventListener("touchmove", e => { if (B) bougeBord(e.touches[0].clientX, e.touches[0].clientY, e); }, { capture: true, passive: false });
+  addEventListener("touchend", finBord, { capture: true, passive: false });
+  addEventListener("touchcancel", () => { if (B && B.on) lache(0); B = null; }, true);
+  /* à la souris (ordinateur) */
+  addEventListener("mousedown", e => { if (!e.button) debutBord(e.clientX, e.clientY, e.target, e); }, true);
+  addEventListener("mousemove", e => { if (B) bougeBord(e.clientX, e.clientY, e); }, true);
+  addEventListener("mouseup", e => { if (B && B.on) { finBord(e); avaleClic = Date.now(); } else B = null; }, true);
+  let avaleClic = 0;
+  addEventListener("click", e => { if (Date.now() - avaleClic < 400) { e.stopPropagation(); e.preventDefault(); avaleClic = 0; } }, true);
+
+  /* la petite barre rose, les 3 premières fois qu'une fenêtre s'ouvre */
+  let etaitOuverte = false;
+  new MutationObserver(() => {
+    const ouverte = E.classList.contains("fe");
+    if (ouverte && !etaitOuverte) {
+      let n = 0; try { n = +localStorage.getItem("loginail-bord-vu") || 0; } catch (x) {}
+      if (n < 3 && E.querySelector(".feuille")) {
+        try { localStorage.setItem("loginail-bord-vu", n + 1); } catch (x) {}
+        const i = document.createElement("i"); i.className = "gi-indice"; E.appendChild(i);
+        if (doux.matches) requestAnimationFrame(() => { i.style.opacity = ".8"; setTimeout(() => { i.style.opacity = "0"; }, 1600); });
+        setTimeout(() => i.remove(), 5400);
+      }
+    }
+    if (!ouverte) E.querySelectorAll(".gi-indice").forEach(i => i.remove());
+    etaitOuverte = ouverte;
+  }).observe(E, { attributes: true, attributeFilter: ["class"] });
+
+  /* ================= 2 · le grand titre qui rétrécit ================= */
+  const bande = document.createElement("div"); bande.className = "gi-bande"; bande.setAttribute("aria-hidden", "true"); bande.innerHTML = "<span></span>";
+  const metBande = () => { if (!bande.isConnected) E.appendChild(bande); };
+  let vueT = null, h1 = null, rafT = 0;
+  const titre = () => {
+    rafT = 0; metBande();
+    const v = E.querySelector(":scope>.vue.on");
+    if (!v || v.dataset.p === "ag") { bande.style.opacity = "0"; return; }
+    if (v !== vueT || !h1 || !v.contains(h1)) { vueT = v; h1 = v.querySelector("h1"); bande.firstChild.textContent = h1 ? h1.textContent.replace(/\s+/g, " ").trim() : ""; }
+    if (!h1) { bande.style.opacity = "0"; return; }
+    const bas = h1.getBoundingClientRect().bottom - E.getBoundingClientRect().top, z = zoomDe(), hb = bande.offsetHeight * z;
+    /* 0 tant que le grand titre se voit ; 1 quand il est passé sous la bande (sur 22 px de défilement : le fondu suit le doigt) */
+    const p = borne((hb + 6 * z - bas) / (22 * z), 0, 1);
+    bande.style.opacity = p.toFixed(3);
+    bande.firstChild.style.transform = `translateY(${(6 * (1 - p)).toFixed(1)}px)`;
+  };
+  const demande = () => { if (!rafT) rafT = requestAnimationFrame(titre); };
+  document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("vue")) demande(); }, true);
+  new MutationObserver(demande).observe(E, { childList: true });
+  addEventListener("click", e => { if (e.target.closest && e.target.closest(".ong")) setTimeout(demande, 60); }, true);
+  addEventListener("resize", demande);
+  demande();
+
+  /* ================= 3 · l'appui long ================= */
+  const TENIR = 450, BOUGE = 10;
+  const SVG = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const IC = {
+    tel: SVG('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),
+    sms: SVG('<path d="M4 5h16v11H9l-5 4z"/>'),
+    dep: SVG('<path d="M4 12h16M15 7l5 5-5 5M9 7L4 12l5 5"/>'),
+    ann: SVG('<path d="M6 6l12 12M18 6L6 18"/>')
+  };
+  /* la copie d'une carte, avec le dessin qu'elle a à sa place (ses styles viennent souvent de l'écran autour : « .pap .pr ») */
+  const SAUF = /^(transition|animation|visibility|transform|translate|scale|rotate|will-change|cursor|pointer-events|-webkit-user-select|user-select)/;
+  function copie(el) {
+    const c = el.cloneNode(true), src = [el, ...el.querySelectorAll("*")], dst = [c, ...c.querySelectorAll("*")];
+    src.forEach((n, i) => { const d = dst[i]; if (!d || !d.style) return; const cs = getComputedStyle(n); let t = "";
+      for (let k = 0; k < cs.length; k++) { const nom = cs[k]; if (SAUF.test(nom) || (i === 0 && /^(position|left|top|right|bottom|inset|margin|z-index|width|height|zoom)/.test(nom))) continue; t += nom + ":" + cs.getPropertyValue(nom) + ";"; }
+      d.setAttribute("style", t); d.removeAttribute("class"); d.removeAttribute("data-rdv"); d.removeAttribute("data-cli"); d.removeAttribute("id"); });
+    const z = zoomDe(), rc = el.getBoundingClientRect();
+    Object.assign(c.style, { position: "fixed", left: rc.left / z + "px", top: rc.top / z + "px", width: el.offsetWidth + "px", height: el.offsetHeight + "px", margin: "0", zoom: z, transform: "none", boxSizing: "border-box" });
+    if (getComputedStyle(el).backgroundColor === "rgba(0, 0, 0, 0)") c.style.backgroundColor = "#fff";
+    c.classList.add("gi-carte"); return c;
+  }
+  let A = null, M = null, avale = 0;   /* A : le doigt posé ; M : le menu ouvert */
+  const rdvDe = el => { const id = el && el.dataset.rdv; return id ? ((S.rdv || []).find(x => x.id === id) || (S.cloche || []).find(x => x.id === id)) : null; };
+  const cibleRdv = t => {
+    const el = t && t.closest && t.closest("[data-rdv]"); if (!el || !E.contains(el) || el.closest(".ong,.gi-menu")) return null;
+    const r = rdvDe(el); if (!r || !r.cliente_id) return null;   /* les créneaux bloqués (vacances…) gardent leur propre fiche */
+    const tel = r.clientes && r.clientes.telephone, prevu = r.statut === "prevu";
+    return tel || prevu ? el : null;
+  };
+  const stopA = () => { if (!A) return; clearTimeout(A.t); A.el.classList.remove("gi-presse"); A = null; };
+  const lien = h => { const a = document.createElement("a"); a.href = h; a.style.display = "none"; document.body.appendChild(a); a.click(); a.remove(); };
+  function ferme3(vite) {
+    if (!M) return; const m = M; M = null;
+    document.documentElement.classList.remove("gi-tenu");
+    if (vite || doux.matches) { m.voile.remove(); m.menu.remove(); m.carte.remove(); m.el.classList.remove("gi-leve"); return; }
+    m.voile.style.transition = m.menu.style.transition = "opacity .18s"; m.voile.style.opacity = m.menu.style.opacity = "0";
+    m.carte.style.transform = "scale(1)";
+    setTimeout(() => { m.voile.remove(); m.menu.remove(); m.carte.remove(); m.el.classList.remove("gi-leve"); }, 200);
+  }
+  function ouvre3(el, x, y) {
+    const r = rdvDe(el); if (!r) return; ferme3(true);
+    tic2("moyen"); avale = Date.now();
+    document.documentElement.classList.add("gi-tenu"); const s = getSelection && getSelection(); if (s) s.removeAllRanges();
+    el.classList.remove("gi-presse");
+    const z = zoomDe(), rc = el.getBoundingClientRect();
+    const voile = document.createElement("div"); voile.className = "gi-voile";
+    /* la carte soulevée : une copie posée exactement sur l'originale (même taille, même zoom), qui grossit un peu */
+    const carte = copie(el);
+    const tel = r.clientes && r.clientes.telephone ? String(r.clientes.telephone).replace(/\s/g, "") : "", prevu = r.statut === "prevu";
+    const menu = document.createElement("div"); menu.className = "gi-menu"; menu.setAttribute("role", "menu");
+    menu.innerHTML = (tel ? `<button data-gi="tel" role="menuitem">Appeler${IC.tel}</button><button data-gi="sms" role="menuitem">Envoyer un SMS${IC.sms}</button>` : "")
+      + (prevu ? `<button data-gi="dep" role="menuitem">Déplacer${IC.dep}</button><div class="gi-sep"></div><button data-gi="ann" class="rouge" role="menuitem">Annuler le rendez-vous${IC.ann}</button>` : "");
+    document.body.append(voile, carte, menu);
+    el.classList.add("gi-leve");
+    /* le menu sort de la carte (sous elle, ou au-dessus s'il n'y a pas la place) */
+    const h = menu.offsetHeight, w = menu.offsetWidth, sous = rc.bottom + 12 + h < innerHeight - 20;
+    menu.style.top = (sous ? rc.bottom + 12 : Math.max(16, rc.top - 12 - h)) + "px";
+    menu.style.left = borne(rc.left, 16, innerWidth - w - 16) + "px";
+    menu.style.transformOrigin = (sous ? "top " : "bottom ") + (rc.left + 40 - parseFloat(menu.style.left)) + "px";
+    if (!doux.matches) requestAnimationFrame(() => { carte.style.transform = "scale(1.04)"; });
+    M = { el, voile, menu, carte, r, x, y, tel };
+    voile.addEventListener("click", e => { e.stopPropagation(); ferme3(); });
+    menu.addEventListener("click", e => {
+      const b = e.target.closest("[data-gi]"); if (!b) return; e.stopPropagation();
+      const k = b.dataset.gi, id = r.id; ferme3(true);
+      if (k === "tel") return lien("tel:" + tel);
+      if (k === "sms") return lien("sms:" + tel);
+      /* Déplacer / Annuler : on ouvre la fiche du rendez-vous et on touche le vrai bouton (tout ce qui existe derrière reste pareil : frais, « qui annule ? »…) */
+      if (typeof feuilleRdv === "function") feuilleRdv(id);
+      setTimeout(() => {
+        const sel = k === "dep" ? `.feuille [data-a="decaler"][data-id="${id}"]` : `.feuille [data-a="statut"][data-s="annule"][data-id="${id}"]`;
+        const bt = E.querySelector(sel) || E.querySelector(k === "dep" ? '.feuille [data-a="decaler"]' : '.feuille [data-s="annule"]');
+        if (bt) bt.click();
+      }, 80);
+    });
+  }
+  const debutA = (t, x, y) => {
+    if (M || E.classList.contains("fe") && !(t.closest && t.closest(".feuille"))) return;
+    const el = cibleRdv(t); if (!el) return;
+    stopA(); el.classList.add("gi-presse");
+    A = { el, x, y, t: setTimeout(() => { const a = A; A = null; if (a && a.el.isConnected) ouvre3(a.el, a.x, a.y); }, TENIR) };
+  };
+  const bougeA = (x, y) => {
+    if (A && Math.hypot(x - A.x, y - A.y) > BOUGE) stopA();   /* bouger avant 0,45 s = on n'ouvre pas (elle fait défiler, ou glisse la journée) */
+    /* menu ouvert dans le Planning et le doigt part : le menu se ferme, le rendez-vous suit le doigt (déplacer, comme avant) */
+    else if (M && M.x != null && Math.hypot(x - M.x, y - M.y) > BOUGE && M.el.closest(".pap,.av-g") && (M.el.classList.contains("su-tient") || M.el.classList.contains("sg-tient"))) ferme3(true);
+  };
+  const finA = () => { stopA(); if (M) { M.x = M.y = null; } };
+  addEventListener("touchstart", e => { if (e.touches.length === 1) debutA(e.target, e.touches[0].clientX, e.touches[0].clientY); else stopA(); }, { capture: true, passive: true });
+  addEventListener("touchmove", e => bougeA(e.touches[0].clientX, e.touches[0].clientY), { capture: true, passive: true });
+  addEventListener("touchend", finA, true); addEventListener("touchcancel", finA, true);
+  addEventListener("mousedown", e => { if (!e.button) debutA(e.target, e.clientX, e.clientY); }, true);
+  addEventListener("mousemove", e => { if (A || M) bougeA(e.clientX, e.clientY); }, true);
+  addEventListener("mouseup", finA, true);
+  document.addEventListener("scroll", () => stopA(), true);
+  /* le doigt qui se lève après l'appui long n'ouvre pas la fiche ; pas de menu « Copier » de l'iPhone */
+  addEventListener("click", e => { if (avale && Date.now() - avale < 900 && !(e.target.closest && e.target.closest(".gi-menu,.gi-voile"))) { e.stopPropagation(); e.preventDefault(); avale = 0; } }, true);
+  addEventListener("contextmenu", e => { if (e.target.closest && (e.target.closest("#E [data-rdv]") || e.target.closest(".gi-menu,.gi-voile"))) e.preventDefault(); }, true);
+  addEventListener("keydown", e => { if (e.key === "Escape" && M) ferme3(); });
+  /* un nouveau dessin de l'écran sous le menu : la carte d'origine a changé, on referme proprement */
+  new MutationObserver(() => { if (M && !M.el.isConnected) ferme3(true); }).observe(E, { childList: true, subtree: true });
+
+  /* ---------- sur une cliente : le menu d'epingle.js prend le même dessin, avec Appeler / SMS en plus, et la ligne se soulève ---------- */
+  let CL = null;
+  new MutationObserver(ms => {
+    for (const m of ms) {
+      for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList.contains("ep-menu")) habilleEp(n);
+      for (const n of m.removedNodes) if (n.nodeType === 1 && n.classList.contains("ep-menu") && CL) { CL.carte.remove(); CL.el.classList.remove("gi-leve"); CL = null; }
+    }
+  }).observe(document.body, { childList: true });
+  function habilleEp(menu) {
+    tic2("moyen");
+    const b0 = menu.querySelector("[data-ep]"), id = b0 && b0.dataset.id, c = id && (S.clientes || []).find(x => x.id === id);
+    const tel = c && c.telephone ? String(c.telephone).replace(/\s/g, "") : "";
+    if (tel) {
+      const nom = menu.querySelector(".ep-nom");
+      (nom || menu.firstChild).insertAdjacentHTML(nom ? "afterend" : "beforebegin", `<button data-gi-cl="tel">${IC.tel}Appeler</button><button data-gi-cl="sms">${IC.sms}Envoyer un SMS</button>`);
+      menu.querySelectorAll("[data-gi-cl]").forEach(b => b.addEventListener("click", e => {
+        e.stopPropagation(); const v = document.querySelector(".ep-voile"); if (v) v.click(); else menu.remove();
+        lien((b.dataset.giCl === "tel" ? "tel:" : "sms:") + tel);
+      }));
+    }
+    /* la ligne de la cliente se soulève au-dessus du flou */
+    const el = id && [...E.querySelectorAll(`.vue.on .cli[data-cli="${id}"]`)].find(x => x.getBoundingClientRect().height > 0 && x.getBoundingClientRect().top < innerHeight);
+    if (!el) return;
+    el.classList.remove("ep-tenu"); const rc = el.getBoundingClientRect(), carte = copie(el); carte.style.backgroundColor = "#fff"; carte.style.borderRadius = "14px";
+    menu.before(carte); el.classList.add("gi-leve"); CL = { carte, el };
+    /* le menu reste juste sous (ou au-dessus de) la ligne, sans la cacher */
+    const h = menu.offsetHeight, sous = rc.bottom + 10 + h < innerHeight - 20;
+    menu.style.top = (sous ? rc.bottom + 10 : Math.max(16, rc.top - 10 - h)) + "px";
+    if (!doux.matches) requestAnimationFrame(() => { carte.style.transform = "scale(1.03)"; });
+  }
+})();

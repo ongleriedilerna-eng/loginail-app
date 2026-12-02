@@ -45,15 +45,16 @@ html body #E :is(.v-btns .ai-b,.v-rondb,.vue[data-p="cl"] [data-a="tri-menu"]):n
   box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px color-mix(in srgb,${ACC} 12%,transparent),0 6px 16px color-mix(in srgb,${ACC} 14%,transparent)!important}
 html body #E :is(.v-btns .ai-b,.v-rondb,.vue[data-p="cl"] [data-a="tri-menu"]).plein{
   box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -2px 4px rgba(0,0,0,.2),0 6px 16px color-mix(in srgb,${ACC} 18%,transparent)!important}
-html body #E :is(.v-btns .ai-b,.v-rondb,.vue[data-p="cl"] [data-a="tri-menu"]){transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s!important;opacity:1!important}
-html body #E :is(.v-btns .ai-b,.v-rondb,.vue[data-p="cl"] [data-a="tri-menu"]):is(:active,.vb-appui){transform:scale(1.14)!important;opacity:1!important;transition:transform .35s cubic-bezier(.3,1.6,.5,1)!important}
+/* compétence apple-design : la réponse est immédiate à l'appui (0,12 s), le retour se pose en douceur, sans rebond (rien n'a été lancé) */
+html body #E :is(.v-btns .ai-b,.v-rondb,.vue[data-p="cl"] [data-a="tri-menu"]){transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .3s!important;opacity:1!important}
+html body #E :is(.v-btns .ai-b,.v-rondb,.vue[data-p="cl"] [data-a="tri-menu"]):is(:active,.vb-appui){transform:scale(1.14)!important;opacity:1!important;transition:transform .12s ease-out,box-shadow .12s!important}
 
 /* 1 · interrupteurs à la forme de l'iPhone */
 html body #E .sw{width:64px!important;height:28px!important;min-width:64px;border-radius:99px!important;background:#E3DDD7;touch-action:pan-y;transition:background-color .25s ease!important;transform:none!important;opacity:1!important}
 html body #E .sw.on{background:${ACC}!important}
 html body #E .sw:after{top:2px!important;left:2px!important;width:38px!important;height:24px!important;border-radius:99px!important;transform:none!important;background:#fff;
   border:1px solid transparent;box-sizing:border-box;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.08)!important;
-  transition:left .45s cubic-bezier(.3,1.5,.45,1),width .3s cubic-bezier(.3,1.5,.45,1),height .3s cubic-bezier(.3,1.5,.45,1),top .3s cubic-bezier(.3,1.5,.45,1),background-color .2s,box-shadow .2s,border-color .2s!important}
+  transition:left .42s cubic-bezier(.3,1.25,.5,1),width .28s cubic-bezier(.3,1.25,.5,1),height .28s cubic-bezier(.3,1.25,.5,1),top .28s cubic-bezier(.3,1.25,.5,1),background-color .2s,box-shadow .2s,border-color .2s!important}
 html body #E .sw.on:after{left:24px!important}
 html body #E .sw:active:after{width:38px!important}
 /* doigt posé : la loupe de verre, plus grande que le rail */
@@ -64,6 +65,8 @@ html body #E .sw.vb-tenu.on:after{left:16px!important}
 /* en glissant : la loupe suit le côté vers lequel va le doigt */
 html body #E .sw.vb-tenu.vb-vers-on:after{left:16px!important}
 html body #E .sw.vb-tenu.vb-vers-off:after{left:-4px!important}
+/* en glissant, la loupe suit le doigt 1 pour 1 (compétence « gestures ») : pas de transition sur sa place tant que le doigt est là */
+html body #E .sw.vb-tenu.vb-suit:after{left:var(--vb-x,-4px)!important;transition:width .28s,height .28s,top .28s,background-color .2s,box-shadow .2s!important}
 html body #E .sw.vb-tenu.vb-vers-on{background:${ACC}!important}
 html body #E .sw.vb-tenu.vb-vers-off{background:#E3DDD7!important}
 /* l'écran est redessiné après le changement : le rond repart de l'ancienne place, sans transition, puis glisse */
@@ -93,6 +96,13 @@ html body #E .vb-btn .vb-coche path{stroke-dasharray:20;stroke-dashoffset:20}
 html body #E .vb-btn.vb-ok .vb-coche path{animation:vb-trace .35s .05s forwards ease-out}
 @keyframes vb-trace{to{stroke-dashoffset:0}}
 
+/* « Réduire la transparence » de l'iPhone : le verre devient plein */
+@media (prefers-reduced-transparency:reduce){
+  html body #E .vue :is(.liste,.v-prochain,.anh,.avg,.at-ac,.pro-site,.dsp-ouvre,.rl,.v-apercu,.cf,.v-cr,.v-maint,.rv2-p,.pap,label.cherche,.blanche){background:#fff!important}
+  html body #E .ong.o1{background:var(--v-c,#F6F3EF)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+  html body #E :is(.v-btns .ai-b,.v-rondb,.vue[data-p="cl"] [data-a="tri-menu"]):not(.plein){background:#fff!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+  html body #E .sw.vb-tenu:after{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
 @media (prefers-reduced-motion:reduce){
   html body #E .sw,html body #E .sw:after,html body #E .vb-btn,html body #E .vb-btn .vb-o,
   html body #E :is(.v-btns .ai-b,.v-rondb,.vue[data-p="cl"] [data-a="tri-menu"]){transition:none!important}
@@ -107,17 +117,20 @@ html body #E .vb-btn.vb-ok .vb-coche path{animation:vb-trace .35s .05s forwards 
   const cle = s => [...s.attributes].filter(a => /^(data-|aria-label|id)/.test(a.name) && !/^aria-(pressed|checked)$/.test(a.name) && a.name !== "data-o").map(a => a.name + "=" + a.value).join("|");
   let T = null;          /* le doigt posé : { s, x0, bouge, vers } */
   let suivi = null;      /* après un changement : { cle, avant, fin } → si l'interrupteur est redessiné, il glisse depuis l'ancienne place */
-  const lache = s => { if (!s) return; setTimeout(() => s.classList.remove("vb-tenu", "vb-vers-on", "vb-vers-off"), doux.matches ? 0 : 160); };
+  const lache = s => { if (!s) return; s.classList.remove("vb-suit"); s.style.removeProperty("--vb-x"); setTimeout(() => s.classList.remove("vb-tenu", "vb-vers-on", "vb-vers-off"), doux.matches ? 0 : 160); };
   E.addEventListener("pointerdown", e => {
     const s = e.target.closest && e.target.closest(".sw"); if (!s || s.disabled || (e.button && e.button !== 0)) return;
-    T = { s, x0: e.clientX, y0: e.clientY, bouge: false, vers: null };
+    T = { s, x0: e.clientX, y0: e.clientY, bouge: false, vers: null, l0: s.classList.contains("on") ? 16 : -4, z: (s.getBoundingClientRect().width / (s.offsetWidth || 64)) || 1 };
     if (!doux.matches) s.classList.add("vb-tenu");
   }, true);
   addEventListener("pointermove", e => {
     if (!T) return; const dx = e.clientX - T.x0, dy = e.clientY - T.y0;
     if (!T.bouge && Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { lache(T.s); T = null; return; }   /* elle fait défiler l'écran */
-    if (Math.abs(dx) > 8) {
-      T.bouge = true; T.vers = dx > 0;
+    if (T.bouge || Math.abs(dx) > 8) {
+      if (!T.bouge) { T.bouge = true; T.x0 = e.clientX; }   /* départ sans saut, une fois la direction claire */
+      const l = Math.max(-4, Math.min(16, T.l0 + (e.clientX - T.x0) / T.z));
+      T.s.style.setProperty("--vb-x", l + "px"); T.s.classList.add("vb-suit");
+      T.vers = l > 6;   /* au-delà du milieu : l'autre côté */
       T.s.classList.toggle("vb-vers-on", T.vers); T.s.classList.toggle("vb-vers-off", !T.vers);
     }
   }, true);

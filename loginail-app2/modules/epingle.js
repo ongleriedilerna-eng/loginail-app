@@ -92,7 +92,7 @@
   const racine = document.documentElement, sansBleu = () => { const s = getSelection(); if (s) s.removeAllRanges(); };
   const stop = () => { clearTimeout(T); T = null; if (LIGNE) LIGNE.classList.remove("ep-tenu"); if (!document.querySelector(".ep-menu")) racine.classList.remove("ep-appui"); };
   const debut = (el, x, y) => { stop(); racine.classList.add("ep-appui"); sansBleu(); LIGNE = el; X0 = x; Y0 = y; el.classList.add("ep-tenu");
-    T = setTimeout(() => { T = null; el.classList.remove("ep-tenu"); BLOQUE = Date.now(); OUVERT = true; sansBleu(); try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} menu(el); }, 480); };
+    T = setTimeout(() => { T = null; el.classList.remove("ep-tenu"); BLOQUE = Date.now(); OUVERT = true; sansBleu(); try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} menu(el); }, 450); };   /* 02/12 (D188) : 0,45 s, comme l'appui long des rendez-vous (gestes-iphone.js) */
   const ligne = t => t && t.closest && t.closest('.vue[data-p="cl"] .cli[data-cli]');
   document.addEventListener("touchstart", e => { OUVERT = false; BLOQUE = 0; const el = ligne(e.target); if (!el || e.touches.length > 1) return; debut(el, e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
   document.addEventListener("touchmove", e => { if (T && (Math.abs(e.touches[0].clientX - X0) > 8 || Math.abs(e.touches[0].clientY - Y0) > 8)) stop(); }, { passive: true });
