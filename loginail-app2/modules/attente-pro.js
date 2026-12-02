@@ -37,6 +37,8 @@
 .at-rv:active{background:color-mix(in srgb,var(--v-acc,#B5475E) 22%,#fff)}.at-rv svg{width:17px;height:17px}
 .at-tx .at-badge{display:inline-block;margin-top:4px}
 @media (max-width:350px){.at-rv{width:32px}}
+/* les cartes de la liste, en verre comme celles de Clientes (D186, modules/boutons-verre.js) */
+html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 6px 20px color-mix(in srgb,var(--v-acc,#B5475E) 7%,transparent)}
 .at-vide{text-align:center;color:#776D64;font-size:12.5px;line-height:1.5;margin:16px 10px 0}.at-vide b{display:block;color:#2A1B1E;font-weight:500;font-size:14px;margin-bottom:2px}
 .at-f .lab2{margin:14px 2px 8px}
 .at-f .cherche{margin:0 0 8px}
