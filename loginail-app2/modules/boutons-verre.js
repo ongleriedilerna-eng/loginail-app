@@ -78,13 +78,17 @@ html body #E .sw[disabled]{opacity:.55!important}
 /* le doigt garde une zone de 44 px */
 html body #E .sw:before{content:"";position:absolute;inset:-8px -4px}
 
-/* 2 · « Enregistrer » qui répond : bouton bombé (reflet en haut) + ••• puis ✓ Enregistré */
+/* 2 · « Enregistrer » qui répond : 03/12 (Marie : « ça fait vibe Apple des années 2010 », version A choisie) : PILULE PLEINE,
+   plate, bien ronde, couleur de l'appli, lettres 17 px 600 (plus de dégradé, de reflet ni d'ombre) ; à l'appui : un peu plus foncée + 0,97 ; puis ••• et ✓ Enregistré */
 html body #E .vb-btn{position:relative;overflow:hidden;
-  background:linear-gradient(180deg,color-mix(in srgb,${ACC} 88%,#fff),${ACC} 55%,color-mix(in srgb,${ACC} 86%,#000))!important;color:#fff!important;
-  border:1px solid rgba(255,255,255,.35)!important;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -2px 6px rgba(80,10,25,.25),0 10px 24px color-mix(in srgb,${ACC} 32%,transparent)!important;
-  transition:transform .35s cubic-bezier(.3,1.6,.5,1)!important}
-html body #E .vb-btn:active{transform:scale(.97)!important;opacity:1!important}
+  background:${ACC}!important;color:#fff!important;border:0!important;box-shadow:none!important;border-radius:999px!important;
+  height:52px!important;font:600 17px/1 Jost,sans-serif!important;letter-spacing:.01em!important;
+  transition:transform .22s cubic-bezier(.2,.9,.25,1),background-color .12s!important}
+html body #E .vb-btn:active{transform:scale(.97)!important;opacity:1!important;background:color-mix(in srgb,${ACC} 86%,#000)!important;transition-duration:.08s!important}
+html body #E .vb-btn:disabled{opacity:.4!important}
+/* la barre du bas de « Nouveau rendez-vous » : plus de trait au-dessus, la liste s'efface doucement derrière */
+html body #E .pr-bas{border-top:0!important;background:linear-gradient(to top,var(--v-c,#FBF8F5) 78%,color-mix(in srgb,var(--v-c,#FBF8F5) 0%,transparent))!important}
+html body #E .pr-bas .vb-btn{margin:0 0 10px!important}
 html body #E .vb-btn.vb-att,html body #E .vb-btn.vb-ok{color:transparent!important;pointer-events:none;opacity:1!important}
 html body #E .vb-btn .vb-o{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font:inherit;pointer-events:none;
   transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1)}
