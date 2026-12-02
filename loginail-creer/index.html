@@ -216,7 +216,7 @@ const W = r[4], H = Math.sqrt(r[6] ** 2 - r[5] ** 2), S = r[3], BAS = S + W, CY 
 const ONGLE = `M0 ${-H} A${r[6]} ${r[6]} 0 0 1 ${W} 0 L${W} ${S} A${r[4]} ${r[4]} 0 0 1 ${-W} ${S} L${-W} 0 A${r[6]} ${r[6]} 0 0 1 0 ${-H}Z`;
 const ongle = (c, x, y, k, a = 0, extra = "") => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k}) translate(0 ${-CY})"><path d="${ONGLE}" fill="${c}" ${extra}/></g>`;
 const PW = 150, PHt = PW / PHI;
-const LOGO = `<svg class="logo" viewBox="0 -2 330 72" aria-label="Loginail"><g transform="scale(.5)"><rect x="0" y="5" width="225" height="120" rx="60" fill="${NOIR}"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="${NOIR}"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="${BLANC}"/></g>
+const LOGO = `<svg class="logo" viewBox="0 -2 330 72" aria-label="Loginail"><g transform="scale(.5)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#B03562"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#B03562"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="${BLANC}"/></g>
   <text x="160" y="42" font-family="Jost,sans-serif" font-weight="300" font-size="22" letter-spacing="9" fill="${NOIR}">LOGINAIL</text></svg>`;
 document.querySelectorAll("[data-logo]").forEach(d => d.outerHTML = LOGO);
 const SW = `<svg class="sw" viewBox="-80 -50 160 100" aria-hidden="true"><rect x="${-PW / 2}" y="${-PHt / 2}" width="${PW}" height="${PHt}" rx="${PHt / 2}" fill="none" stroke="${NOIR}" stroke-width="5"/>

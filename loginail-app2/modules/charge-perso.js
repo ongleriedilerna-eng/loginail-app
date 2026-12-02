@@ -16,8 +16,8 @@
 (function () {
   const CH = "https://loginail.fr/loginail-site/charms-mini/";
   const CHARMS = ["cerises", "noeudrose", "coeurchrome", "papillonroseverre", "vernis", "fraisegloss", "bouledisco-rose", "perle", "lunenacre", "fleurcerisier", "coeurgeleerose", "cristallilas"];
-  /* les vernis : noir de l'appli, framboise, rose dragée, lilas, nude, bordeaux */
-  const VERNIS = [["#1E1C1B", "#F3EEE8"], ["#B5475E", "#FBEAEE"], ["#E58FA8", "#FFF1F5"], ["#9C86CF", "#F1ECFA"], ["#C8977A", "#FBF2EC"], ["#7E1F33", "#F6E6EA"]];
+  /* les vernis : framboise de l'appli (02/12 : le logo est framboise partout, il commence par là), rose dragée, lilas, nude, bordeaux */
+  const VERNIS = [["#B03562", "#FBEFF3"], ["#E58FA8", "#FFF1F5"], ["#9C86CF", "#F1ECFA"], ["#C8977A", "#FBF2EC"], ["#7E1F33", "#F6E6EA"]];
   const LOGO = '<svg viewBox="-24 0 312 130"><rect class="pil" x="0" y="5" width="225" height="120" rx="60"/><g class="ongle"><path class="bord" d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/><path class="int" d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z"/></g></svg>';
   const css = `.lgc{position:absolute;inset:0;z-index:4;background:#F6F3EF;overflow:hidden;transition:opacity .5s ease,visibility 0s linear .5s}
 .lgc.parti{opacity:0;visibility:hidden;pointer-events:none}
