@@ -24,6 +24,27 @@
 .at-ecran .at-carte{margin-top:0}
 .at-badge{font:400 10.5px Jost,sans-serif;padding:3px 8px;border-radius:999px;background:#F3EEEA;color:#776D64;white-space:nowrap;flex:none}.at-badge.moi{background:var(--v-rose,#FBEAEE);color:var(--v-acc,#B5475E)}
 .at-mini{display:flex;gap:8px;padding:0 0 12px 45px}.at-mini a{flex:1;min-width:0;height:38px;border-radius:19px;background:#F3EEEA;color:#2A1B1E;display:flex;align-items:center;justify-content:center;gap:6px;font:500 12.5px Jost,sans-serif;text-decoration:none;white-space:nowrap;transition:transform .12s}.at-mini a.n{background:#2A1B1E;color:#fff}.at-mini a:active{transform:scale(.96)}.at-mini svg{width:14px;height:14px;flex:none}
+/* 02/12 (Marie : « la couleur, faudra que tu refasses », « le design Apple » D186) : le grand bouton rose bombé, en verre */
+.at-gros{position:relative;width:100%;height:50px;border-radius:99px;border:1px solid rgba(255,255,255,.35);color:#fff;font:500 15.5px Jost,sans-serif;cursor:pointer;margin-top:10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.08)),var(--v-acc,#B5475E);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -2px 6px rgba(80,10,25,.22),0 10px 22px -6px color-mix(in srgb,var(--v-acc,#B5475E) 55%,transparent);
+  transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s;-webkit-tap-highlight-color:transparent}
+.at-gros:active{transform:scale(.97)}.at-gros[disabled]{opacity:.35;pointer-events:none}
+/* A · trois petits ronds en verre à droite de la cliente */
+.at-ronds{display:flex;gap:7px;flex:none}
+.at-rv{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--v-acc,#B5475E);text-decoration:none;
+  border:1px solid rgba(255,255,255,.9);background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--v-acc,#B5475E) 10%,#fff));
+  box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px color-mix(in srgb,var(--v-acc,#B5475E) 18%,transparent),0 5px 12px -4px color-mix(in srgb,var(--v-acc,#B5475E) 40%,transparent);
+  transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s;-webkit-tap-highlight-color:transparent}
+.at-rv:active{transform:scale(1.14)}.at-rv svg{width:17px;height:17px}
+.at-tx .at-badge{display:inline-block;margin-top:4px}
+/* B · une rangée de pilules en verre sous la cliente */
+.at-pils{display:flex;gap:7px;padding:0 0 12px 45px}
+.at-pv{flex:1;min-width:0;height:36px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:5px;font:500 12px Jost,sans-serif;color:var(--v-acc,#B5475E);text-decoration:none;white-space:nowrap;
+  border:1px solid rgba(255,255,255,.9);background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--v-acc,#B5475E) 12%,#fff));
+  box-shadow:inset 0 1px 1px #fff,0 5px 12px -5px color-mix(in srgb,var(--v-acc,#B5475E) 45%,transparent);transition:transform .35s cubic-bezier(.3,1.6,.5,1);-webkit-tap-highlight-color:transparent}
+.at-pv:active{transform:scale(1.06)}.at-pv svg{width:15px;height:15px;flex:none}
+@media (max-width:350px){.at-rv{width:34px;height:34px}.at-ronds{gap:5px}.at-pils{padding-left:0}}
 .at-vide{text-align:center;color:#776D64;font-size:12.5px;line-height:1.5;margin:16px 10px 0}.at-vide b{display:block;color:#2A1B1E;font-weight:500;font-size:14px;margin-bottom:2px}
 .at-f .lab2{margin:14px 2px 8px}
 .at-f .cherche{margin:0 0 8px}
@@ -36,18 +57,21 @@
 .at-sj{background:#fff;border:0;border-radius:14px;padding:7px 0 6px;font:400 11px Jost,sans-serif;color:#776D64;cursor:pointer;transition:background .15s,color .15s,transform .12s;-webkit-tap-highlight-color:transparent;line-height:1.25}
 .at-sj b{display:block;font:500 16px Jost,sans-serif;color:#2A1B1E}.at-sj:active{transform:scale(.94)}
 .at-sj small{display:block;font-size:9px;color:var(--v-acc,#B5475E);height:11px}
-.at-sj.on{background:#2A1B1E;color:#fff}.at-sj.on b{color:#fff}.at-sj.on small{color:#f3c9d3}
+.at-sj.on{background:var(--v-acc,#B5475E);color:#fff}.at-sj.on b{color:#fff}.at-sj.on small{color:#fff;opacity:.85}
 .at-chips{display:flex;flex-wrap:wrap;gap:7px}
 .at-chip{padding:8px 13px;border-radius:999px;background:#fff;border:0;font:400 13px Jost,sans-serif;color:#2A1B1E;cursor:pointer;transition:background .15s,color .15s,transform .12s;-webkit-tap-highlight-color:transparent;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.at-chip:active{transform:scale(.95)}.at-chip.on{background:#2A1B1E;color:#fff}
+.at-chip:active{transform:scale(.95)}.at-chip.on{background:var(--v-acc,#B5475E);color:#fff}
 .at-f .btn[disabled]{opacity:.35;pointer-events:none}
 .at-f .at-note{justify-content:center;text-align:center;margin-top:10px}
-@media (prefers-reduced-motion:reduce){.at-ecran.at-in,.at-ecran.at-out,#E .at-rond i{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.at-ecran.at-in,.at-ecran.at-out,#E .at-rond i{animation:none}.at-gros,.at-rv,.at-pv,.at-sj,.at-chip{transition:none}}`;
   document.head.appendChild(st);
 
   const SAB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v3.5a5 5 0 0 0 2.2 4.1L12 12l2.8-1.4A5 5 0 0 0 17 6.5V3M7 21v-3.5a5 5 0 0 1 2.2-4.1L12 12l2.8 1.4a5 5 0 0 1 2.2 4.1V21"/></svg>';
   const TEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
   const SMS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  const IG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>';
+  /* 02/12 : deux façons de montrer les contacts, à comparer (Marie choisit) : ?atv=A (3 petits ronds) ou ?atv=B (3 pilules) */
+  const VERS = (/[?&]atv=B(&|$)/.test(location.search)) ? "B" : "A";
   const ymd = A.ymd, num = t => String(t || "").replace(/[^\d+]/g, ""), chiffres = t => String(t || "").replace(/\D/g, "");
   const deDate = s => { const [a, m, d] = s.split("-").map(Number); return new Date(a, m - 1, d); };
   const COURTS = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
@@ -76,12 +100,19 @@
     const jours = [...new Set(L.map(a => a.jour))].sort();
     const bloc = a => { const t = num(a.telephone), d = deDate(a.jour), nom = nomDe(a), moi = a.origine === "pro";
       const txt = encodeURIComponent(`Bonjour ${String(a.prenom || nom).trim().split(" ")[0]}, c’est ${salon}. Une place s’est libérée ${nomJour(d).toLowerCase()} pour votre ${(a.presta || "rendez-vous").toLowerCase()}. Elle vous intéresse ?`);
-      return `<div class="at-p at-ouv"><div class="at-l"><div class="at-av">${esc((nom || "?").replace(/^@+/, "").trim().charAt(0).toUpperCase())}</div><div class="at-tx"><b>${esc(nom)}</b><span>${esc(a.presta || "Une prestation")}</span></div><span class="at-badge${moi ? " moi" : ""}">${moi ? "ajoutée par toi" : "par le site"}</span></div>`
-        + (t ? `<div class="at-mini"><a class="n" href="sms:${t}?&body=${txt}">${SMS}Proposer la place</a><a href="tel:${t}">${TEL}Appeler</a></div>` : "") + "</div>"; };
+      const c = cliDe(a), ig = c && typeof igPropre === "function" ? igPropre(c.instagram) : "";
+      const badge = `<span class="at-badge${moi ? " moi" : ""}">${moi ? "ajoutée par toi" : "par le site"}</span>`;
+      const liens = [t && [`sms:${t}?&body=${txt}`, SMS, "Message", "Lui proposer la place par SMS"], t && [`tel:${t}`, TEL, "Appeler", "L’appeler"],
+        ig && [`https://ig.me/m/${encodeURIComponent(ig)}`, IG, "Instagram", "Lui écrire sur Instagram"]].filter(Boolean);
+      const av = `<div class="at-av">${esc((nom || "?").replace(/^@+/, "").trim().charAt(0).toUpperCase())}</div>`;
+      if (VERS === "B") return `<div class="at-p"><div class="at-l">${av}<div class="at-tx"><b>${esc(nom)}</b><span>${esc(a.presta || "Une prestation")}</span></div>${badge}</div>`
+        + (liens.length ? `<div class="at-pils">${liens.map(l => `<a class="at-pv" href="${l[0]}"${l[2] === "Instagram" ? ' target="_blank" rel="noopener"' : ""} aria-label="${l[3]}">${l[1]}${l[2]}</a>`).join("")}</div>` : "") + "</div>";
+      return `<div class="at-p"><div class="at-l">${av}<div class="at-tx"><b>${esc(nom)}</b><span>${esc(a.presta || "Une prestation")}</span>${badge}</div>`
+        + `<div class="at-ronds">${liens.map(l => `<a class="at-rv" href="${l[0]}"${l[2] === "Instagram" ? ' target="_blank" rel="noopener"' : ""} aria-label="${l[3]}">${l[1]}</a>`).join("")}</div></div></div>`; };
     const cls = "vue-at at-ecran" + (anim === "in" ? " at-in" : ""); anim = "";
     return `<div class="${cls}"><button class="at-ret" data-atp="retour">‹ Clientes</button>`
       + tete("Liste d’attente", n ? pluriel(n) + " en attente" : "Personne en attente")
-      + `<button class="btn" data-atp="ajout" style="width:100%;margin-top:10px">Mettre une cliente en attente</button>`
+      + `<button class="at-gros" data-atp="ajout">Mettre une cliente en attente</button>`
       + jours.map(j => `<div class="k">${esc(nomJour(deDate(j)))}</div><div class="at-carte">${L.filter(a => a.jour === j).map(bloc).join("")}</div>`).join("")
       + `<p class="at-vide">${L.length ? "" : "<b>Personne n’attend pour l’instant.</b>"}Les clientes de ton site s’inscrivent toutes seules quand un jour est complet. Celles qui t’appellent ou t’écrivent, tu les ajoutes ici.</p></div>`;
   }
@@ -129,7 +160,7 @@
       <div class="at-sem">${lesJours().map(x => `<button class="at-sj" data-atj="${x.cle}" aria-pressed="false" aria-label="${esc(nomJour(x.j))}${x.plein ? ", complet" : ""}">${COURTS[(x.j.getDay() + 6) % 7]}<b>${x.j.getDate()}</b><small>${x.plein ? "complet" : ""}</small></button>`).join("")}</div>
       <div class="lab2">La prestation</div>
       <div class="at-chips">${P.length ? P.map((p, i) => `<button class="at-chip" data-atpr="${i}">${esc(p.nom)}</button>`).join("") : `<button class="at-chip" data-atpr="-1">Un rendez-vous</button>`}</div>
-      <button class="btn" data-atp="ok" disabled style="width:100%;margin-top:18px">Mettre en attente</button>
+      <button class="at-gros" data-atp="ok" disabled style="margin-top:18px">Mettre en attente</button>
       <p class="at-note">Elle reçoit un SMS dès qu’une place se libère.</p></div>`);
   }
   let envoi = false;
