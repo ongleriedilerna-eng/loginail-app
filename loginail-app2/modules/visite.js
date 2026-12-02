@@ -15,18 +15,20 @@
   const IMG = "loginail-app2/visite/";
   const Q = location.search;
   const FORCE = /[?&]visite\b/.test(Q), TOI_DIRECT = /[?&]visite=toi\b/.test(Q);
+  /* ?parcours (l'essai) : rien n'est retenu, comme le salon d'essai (on peut la revoir en rechargeant) */
+  const MEM = /[?&]parcours/.test(Q) ? (() => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); } }; })() : localStorage;
   const RM = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
   const uid = () => (S.user && S.user.id) || "";
   const CLE = () => "loginail-visite-" + uid();
-  const vue = () => !!(S.user && S.user.user_metadata && S.user.user_metadata.visite_vue) || (() => { try { return !!localStorage.getItem(CLE()); } catch (e) { return false; } })();
+  const vue = () => !!(S.user && S.user.user_metadata && S.user.user_metadata.visite_vue) || (() => { try { return !!MEM.getItem(CLE()); } catch (e) { return false; } })();
   const marque = () => {
-    try { localStorage.setItem(CLE(), String(Date.now())); } catch (e) {}
+    try { MEM.setItem(CLE(), String(Date.now())); } catch (e) {}
     if (!S.user || window.SB_DEMO) return;
     S.user.user_metadata = Object.assign({}, S.user.user_metadata, { visite_vue: true });
     try { sb.auth.updateUser({ data: { visite_vue: true } }).catch(() => {}); } catch (e) {}
   };
   /* « Revoir la visite » reste sur l'Accueil ses 7 premiers jours */
-  const recente = () => { try { const t = +localStorage.getItem(CLE()); return t > 1 && Date.now() - t < 7 * 864e5; } catch (e) { return false; } };
+  const recente = () => { try { const t = +MEM.getItem(CLE()); return t > 1 && Date.now() - t < 7 * 864e5; } catch (e) { return false; } };
   const neuve = () => !(S.clientes || []).length && !((S.tous || []).concat(S.rdv || [])).some(r => r.cliente_id);
 
   /* ---------- les dates de la fausse page : celles d'aujourd'hui (rien ne doit sembler figé) ---------- */
@@ -449,7 +451,7 @@
     if (!S.user || V || S.bloque) return;
     if (FORCE) { marque(); setTimeout(() => ouvre(TOI_DIRECT), 200); return; }
     if (vue()) return;
-    if (!neuve()) { try { localStorage.setItem(CLE(), "1"); } catch (e) {} return; }   /* une pro qui a déjà ses clientes : jamais (et pas de « Revoir ») */
+    if (!neuve()) { try { MEM.setItem(CLE(), "1"); } catch (e) {} return; }   /* une pro qui a déjà ses clientes : jamais (et pas de « Revoir ») */
     marque(); setTimeout(() => ouvre(false), 200);
   });
   window.__visite = { ouvre, ferme: () => ferme(false) };
