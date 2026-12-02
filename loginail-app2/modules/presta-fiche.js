@@ -11,7 +11,7 @@
 #E .pf-types button.on{background:var(--v-fonce,#1E1C1B);color:#fff;border-color:transparent}
 #E .pf-prix{margin-top:10px}
 #E .pf-prix[hidden],#E .pf-propose[hidden],#E .pf-plus[hidden]{display:none!important}
-#E .pf-lab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 0 5px;font-size:12px;color:#776D64;text-align:left}
+#E .pf-lab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 0 5px;font-size:12px;color:var(--v-doux,#776D64);text-align:left}
 #E .pf-lab em{font-style:normal}
 #E textarea.pf-texte{display:block;box-sizing:border-box;width:100%;height:96px;margin:0;padding:10px 13px;border:1px solid rgba(30,28,27,.12);border-radius:14px;background:#fff;color:inherit;font:inherit;font-size:16px;line-height:1.35;resize:none;outline:0}
 #E .pf-propose{display:block;width:100%;margin-top:6px;padding:9px 12px;border:0;border-radius:14px;background:var(--v-rose,#F5E6E4);color:inherit;font:inherit;font-size:12.5px;line-height:1.35;text-align:left;cursor:pointer}
@@ -23,7 +23,7 @@
 #E .pf-ph button i{width:22px;height:22px;border-radius:50%;background:var(--v-fonce,#1E1C1B);color:#fff;font:normal 400 14px/22px Jost,sans-serif;text-align:center}
 #E .pf-plus{border:1.5px dashed rgba(30,28,27,.3);border-radius:13px;background:none;color:inherit;font:inherit;font-size:24px;cursor:pointer}
 #E .pf-vu{margin-top:14px;padding:11px 13px;border-radius:16px;background:var(--v-rose,#F5E6E4);text-align:left}
-#E .pf-vu>small{display:block;font-size:11.5px;color:#776D64;margin-bottom:4px}
+#E .pf-vu>small{display:block;font-size:11.5px;color:var(--v-doux,#776D64);margin-bottom:4px}
 #E .pf-vu>b{display:block;font-weight:500;font-size:14px;overflow-wrap:anywhere}
 #E .pf-vu>span{display:block;font-size:13px;margin-top:2px}
 #E .pf-vu>div{display:flex;gap:10px;margin-top:5px}
@@ -41,13 +41,13 @@
 #E .pf-ligne .pf-types button.on{background:var(--v-fonce,#1E1C1B)}
 #E .pf-ligne .pf-prix{margin:0;flex:none;width:104px;position:relative}
 #E .pf-ligne .pf-prix input{width:100%;height:44px;box-sizing:border-box;padding:0 26px 0 12px;border:1px solid rgba(30,28,27,.12);border-radius:14px;background:#fff;color:inherit;font:inherit;font-size:16px}
-#E .pf-ligne .pf-prix span{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:15px;color:#776D64;pointer-events:none}
+#E .pf-ligne .pf-prix span{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--v-doux,#776D64);pointer-events:none}
 #E .fc:has(.pf-ligne) .chips.ch-dur{gap:6px!important}
 #E .fc:has(.pf-ligne) .chips.ch-dur .chip{min-height:0!important;height:38px;padding:0 2px!important;border-radius:12px!important;font-size:13px!important;justify-content:center}
 #E .fc:has(.pf-ligne) textarea.pf-texte{height:62px;padding:8px 12px}
 #E .pf-magie{display:inline-flex;align-items:center;gap:6px;margin-top:7px;height:32px;padding:0 13px 0 10px;border:0;border-radius:16px;background:var(--v-rose,#F5E6E4);color:#8a2f50;font:inherit;font-size:13px;cursor:pointer;transition:transform .12s}
 #E .pf-magie:active{transform:scale(.96)}
-#E .pf-magie i{font-style:normal;color:#B03562;font-size:14px;display:inline-block;transition:transform .25s}
+#E .pf-magie i{font-style:normal;color:var(--v-acc,#B03562);font-size:14px;display:inline-block;transition:transform .25s}
 #E .pf-magie.tourne i{transform:rotate(72deg) scale(1.15)}
 #E textarea.pf-texte.ecrit{animation:pf-ecrit .35s ease-out}
 @keyframes pf-ecrit{from{color:transparent}}
@@ -55,7 +55,7 @@
 #E .pf-phl .pf-lab{margin:0!important}
 #E .pf-phl .pf-photos{padding:0;gap:8px}
 #E .pf-phl .pf-ph,#E .pf-phl .pf-plus{width:42px;height:42px;font-size:20px}
-#E .pf-vu1{margin-top:12px;font-size:12px;color:#776D64;text-align:center;line-height:1.4;overflow-wrap:anywhere}
+#E .pf-vu1{margin-top:12px;font-size:12px;color:var(--v-doux,#776D64);text-align:center;line-height:1.4;overflow-wrap:anywhere}
 #E .pf-vu1 b{color:var(--noir,#1E1C1B);font-weight:500}
 #E .fc:has(.pf-ligne) [data-cs-ok="presta"]{margin-top:12px!important}
 @media (prefers-reduced-motion:reduce){#E textarea.pf-texte.ecrit,#E .pf-magie i{animation:none;transition:none}}`;

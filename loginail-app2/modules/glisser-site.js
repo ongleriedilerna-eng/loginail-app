@@ -48,11 +48,11 @@
 #E.gl-ouvert .gl-barre{opacity:1}
 #E.gl-ouvert.gl-plein .gl-barre{opacity:0}
 .gl-barre button{pointer-events:none;height:40px;border:0;border-radius:22px;background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
-  font:500 14.5px Jost,system-ui,sans-serif;color:#1E1C1B;box-shadow:0 4px 14px -8px rgba(0,0,0,.4);transition:transform .1s ease-out;cursor:pointer}
+  font:500 14.5px Jost,system-ui,sans-serif;color:var(--v-fonce,#1E1C1B);box-shadow:0 4px 14px -8px rgba(0,0,0,.4);transition:transform .1s ease-out;cursor:pointer}
 #E.gl-ouvert:not(.gl-plein) .gl-barre button{pointer-events:auto}
 .gl-barre button:active{transform:scale(.94)}
 .gl-barre .gl-x{width:40px;padding:0;font-size:22px;line-height:40px}
-.gl-barre .gl-ok{padding:0 18px;background:#1E1C1B;color:#fff}
+.gl-barre .gl-ok{padding:0 18px;background:var(--v-fonce,#1E1C1B);color:#fff}
 @media (prefers-reduced-motion:reduce){#gl-bulle svg{animation:none}}`;
   document.head.insertAdjacentHTML("beforeend", `<style id="glisser-site">${CSS}</style>`);
 

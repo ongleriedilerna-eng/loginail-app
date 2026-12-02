@@ -16,8 +16,8 @@
   st.textContent = `#E .jc{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:9px 14px;border-radius:16px;background:rgba(255,255,255,.72);font-size:13.5px;color:#4F4643;text-align:left}
 #E .jc>span{flex:1;min-width:0}
 #E .jc .pts{flex:none;display:flex;gap:4px}#E .jc .pts i{width:8px;height:8px;border-radius:50%;background:#E6DCD6}#E .jc .pts i.on{background:#C98A97}
-#E .jc button{flex:none;border:0;background:none;padding:6px 0;font:inherit;font-size:13px;color:#9A5B62;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-#E .jc.ferme{background:#F3ECEA}#E .jc.ferme svg{flex:none;width:15px;height:15px;color:#9A5B62}
+#E .jc button{flex:none;border:0;background:none;padding:6px 0;font:inherit;font-size:13px;color:var(--v-acc,#9A5B62);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#E .jc.ferme{background:var(--v-h2,#F3ECEA)}#E .jc.ferme svg{flex:none;width:15px;height:15px;color:var(--v-acc,#9A5B62)}
 #E .jc.pop{animation:jc-in .25s ease-out}
 #E .pap.jc-ferme .pl{background-image:repeating-linear-gradient(135deg,rgba(30,28,27,.045) 0 6px,transparent 6px 12px)}
 #E .semaine button.on.jc-off{background:#CDC6C0!important}#E .semaine button.on.jc-off b{color:#fff}
@@ -27,21 +27,21 @@
 #E .jc-re{margin-top:12px;border-radius:18px;background:#fff;text-align:left}
 #E .jc-re>div,#E .jc-re>button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid #F1ECE7;background:none;font:inherit;font-size:14.5px;color:inherit;text-align:left}
 #E .jc-re>:last-child{border-bottom:0}
-#E .jc-re small{display:block;font-size:12px;color:#776D64;margin-top:1px}
+#E .jc-re small{display:block;font-size:12px;color:var(--v-doux,#776D64);margin-top:1px}
 #E .jc-pas{flex:none;display:flex;align-items:center;gap:10px}
 #E .jc-pas button{width:36px;height:36px;border-radius:50%;border:1px solid #E9DFD9;background:#fff;font:inherit;font-size:18px;line-height:1;color:inherit;cursor:pointer}
 #E .jc-pas b{min-width:28px;text-align:center;font-weight:500;font-size:16px}
 #E .jc-sw{flex:none;width:46px;height:28px;border-radius:99px;background:#D9D0C9;position:relative;transition:background .2s}
 #E .jc-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
 #E .jc-sw.on{background:var(--v-fonce,#1E1C1B)}#E .jc-sw.on::after{transform:translateX(18px)}
-#E .jc-note{margin:12px 4px 0;font-size:12.5px;line-height:1.4;color:#776D64;text-align:center}
+#E .jc-note{margin:12px 4px 0;font-size:12.5px;line-height:1.4;color:var(--v-doux,#776D64);text-align:center}
 #E .js-l{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
 #E .js-j{position:relative;width:44px;height:58px;border-radius:14px;border:1px solid #E9DFD9;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;font:inherit;color:var(--v-fonce,#1E1C1B);cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .12s}
 #E .js-j small{font-size:11px;color:#8A817B}#E .js-j b{font-weight:500;font-size:17px;line-height:1.1}
 #E .js-j svg{position:absolute;top:-6px;right:-6px;width:18px;height:18px;padding:3px;border-radius:50%;background:#fff;color:var(--v-fonce,#1E1C1B);box-shadow:0 2px 6px -2px rgba(0,0,0,.25)}
 #E .js-j.on{background:var(--v-fonce,#1E1C1B);border-color:var(--v-fonce,#1E1C1B);color:#fff}#E .js-j.on small{color:rgba(255,255,255,.7)}
 #E .js-j:active{transform:scale(.94)}
-#E .js-aide{font-size:12.5px;color:#776D64;text-align:center;margin-bottom:2px}
+#E .js-aide{font-size:12.5px;color:var(--v-doux,#776D64);text-align:center;margin-bottom:2px}
 @media (max-width:350px){#E .js-l{gap:4px}#E .js-j{width:38px;height:52px}}
 /* 30/11 (Marie : « les ronds sont trop gros… est-ce que les ronds d'Accueil et d'Agenda ont la même taille ? ») : en haut de l'Agenda (Fermer mon salon, Mes dispos)
    = 34 px, comme la cloche et le « ? » de l'Accueil (D165, branche accueil-cloche-date-2911) ; le doigt garde une zone de 44 px. Clientes ne change pas. */
@@ -107,7 +107,7 @@
 @media (max-width:350px){#E .jc-rond{width:36px;height:36px;right:calc(max(20px,calc((100% - 560px)/2 + 20px)) + 46px)}#E .jc-rond svg{width:17px;height:17px}#E .jc-rond:before{inset:-6px}}
 #E .jc-etat{margin-top:12px;padding:12px 14px;border-radius:16px;background:#fff;font-size:14px;line-height:1.45;text-align:left;color:#4F4643}
 #E .jc-etat .pts{display:flex;gap:4px;margin-bottom:6px}#E .jc-etat .pts i{width:9px;height:9px;border-radius:50%;background:#E6DCD6}#E .jc-etat .pts i.on{background:#C98A97}
-#E .jc-lien{display:block;margin:12px auto 0;border:0;background:none;font:inherit;font-size:13px;color:#6B625C;text-decoration:underline;text-underline-offset:3px;cursor:pointer}`;
+#E .jc-lien{display:block;margin:12px auto 0;border:0;background:none;font:inherit;font-size:13px;color:var(--v-doux,#6B625C);text-decoration:underline;text-underline-offset:3px;cursor:pointer}`;
   document.head.appendChild(st2);
   const CAD_O = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/></svg>';
   const CAD_F = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';

@@ -78,10 +78,10 @@ html body #E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"]{position:absolute!
 html body #E .vue[data-p="si"].vf-si :is(.po-fete,.msh,.v-apercu .v-bas,.v-apercu .v-nomsite){display:none!important}
 html body #E .vue[data-p="si"] .v-apercu{border-radius:16px!important;overflow:hidden;position:relative;box-shadow:0 6px 20px color-mix(in srgb,${ACC} 10%,transparent)!important;border:0!important;padding:0!important;background:none!important}
 html body #E .vue[data-p="si"] .v-apercu .v-img{height:150px!important;border-radius:0!important}
-#E .vf-etat{position:absolute;top:10px;left:10px;z-index:2;font:500 12px Jost,system-ui,sans-serif;padding:5px 10px;border-radius:99px;color:#1E1C1B;pointer-events:none;
+#E .vf-etat{position:absolute;top:10px;left:10px;z-index:2;font:500 12px Jost,system-ui,sans-serif;padding:5px 10px;border-radius:99px;color:var(--v-fonce,#1E1C1B);pointer-events:none;
   background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #E .vf-duo{display:flex;gap:8px;margin:12px 0 0}#E .vf-duo:empty{display:none}
-#E .vf-voir{position:absolute;right:10px;bottom:10px;z-index:2;font:500 14px Jost,system-ui,sans-serif;color:#1E1C1B;padding:8px 14px;border-radius:99px;border:.5px solid rgba(255,255,255,.8);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);cursor:pointer;transition:transform .1s ease-out}
+#E .vf-voir{position:absolute;right:10px;bottom:10px;z-index:2;font:500 14px Jost,system-ui,sans-serif;color:var(--v-fonce,#1E1C1B);padding:8px 14px;border-radius:99px;border:.5px solid rgba(255,255,255,.8);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);cursor:pointer;transition:transform .1s ease-out}
 #E .vf-voir:active{transform:scale(.97)}
 @media (prefers-reduced-transparency:reduce){#E .vf-voir{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 #E .vf-duo button{display:flex;align-items:center;justify-content:center;height:50px;border-radius:99px;font:500 16.5px Jost,system-ui,sans-serif;cursor:pointer;flex:1;border:0}
@@ -90,9 +90,9 @@ html body #E .vue[data-p="si"] .v-apercu .v-img{height:150px!important;border-ra
 
 /* 6 · Réglages : Loginail Pro en une ligne */
 html body #E .vue[data-p="re"] .pro-carte.vf-pro{display:grid!important;grid-template-columns:44px 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left!important;
-  padding:12px 14px!important;margin:6px 0 4px!important;border-radius:14px!important;background:rgba(255,255,255,.62)!important;border:.5px solid rgba(255,255,255,.9);color:#1E1C1B!important;box-shadow:none!important}
+  padding:12px 14px!important;margin:6px 0 4px!important;border-radius:14px!important;background:rgba(255,255,255,.62)!important;border:.5px solid rgba(255,255,255,.9);color:var(--v-fonce,#1E1C1B)!important;box-shadow:none!important}
 #E .pro-carte.vf-pro .vf-pro-ic{grid-row:1/3;width:44px;height:44px;border-radius:12px;background:${ACC};color:#fff;display:grid;place-items:center;font:italic 650 15px LoginailTitre,Jost,sans-serif;font-style:normal}
-#E .pro-carte.vf-pro h3{grid-column:2;margin:0!important;font:400 16.5px/1.25 Jost,system-ui,sans-serif!important;color:#1E1C1B}
+#E .pro-carte.vf-pro h3{grid-column:2;margin:0!important;font:400 16.5px/1.25 Jost,system-ui,sans-serif!important;color:var(--v-fonce,#1E1C1B)}
 #E .pro-carte.vf-pro p{display:none!important}
 #E .pro-carte.vf-pro .pro-prix{grid-column:2;margin:1px 0 0!important;font-size:13px!important;color:var(--gris,#857b72)!important}
 #E .pro-carte.vf-pro .pro-b{grid-column:3;grid-row:1/3;width:auto!important;margin:0!important;padding:7px 14px!important;background:${ACC}!important;color:#fff!important;font:500 14px Jost,system-ui,sans-serif!important}

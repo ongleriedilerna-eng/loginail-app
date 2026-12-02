@@ -27,17 +27,18 @@
   /* ---------- 1 · les 7 couleurs de l'appli (ronds « Duos ») ---------- */
   const T = [
     { id: "rose", nom: "Rose vernis", c: "#FBF8F5", rose: "#F5E6E4", acc: "#B5475E", fonce: "#2A1B1E", h1: "#F2D7D6", h2: "#F7ECEA" },
+    /* 02/12 nuit (Marie : « mets d'abord Rose vernis, après Ciel, après les autres ») : Ciel doux en 2e choix ; l'identité n'est pas encore décidée */
+    { id: "ciel", nom: "Ciel", c: "#F8FBFE", rose: "#E6F1FB", acc: "#2F4C7A", fonce: "#1F2B40", h1: "#D7EAFA", h2: "#EEF6FD", doux: "#6E7A8E" },
     { id: "graphite", nom: "Graphite", c: "#F7F7F8", rose: "#E6E7EA", acc: "#4A4E55", fonce: "#1B1D21", h1: "#D9DBE0", h2: "#EEEFF2" },
     { id: "nude", nom: "Nude", c: "#FAF7F3", rose: "#F0E6DC", acc: "#8C5F45", fonce: "#2B2420", h1: "#EADBCB", h2: "#F5EDE4" },
     { id: "sauge", nom: "Sauge", c: "#F7F8F4", rose: "#E4EBE1", acc: "#4F6E55", fonce: "#1F2A22", h1: "#D6E2D3", h2: "#EEF2EB" },
     { id: "lavande", nom: "Lavande", c: "#F9F8FB", rose: "#ECE6F3", acc: "#76589A", fonce: "#241E2C", h1: "#DED3EC", h2: "#F2EDF7" },
-    { id: "terracotta", nom: "Terracotta", c: "#FBF7F4", rose: "#F4E3DA", acc: "#A4502F", fonce: "#2E1C15", h1: "#EFD3C4", h2: "#F7EAE2" },
-    { id: "bleunuit", nom: "Bleu nuit", c: "#F7F8FA", rose: "#E3E8F1", acc: "#3B5583", fonce: "#161E2E", h1: "#D3DCEB", h2: "#EDF1F7" }];
+    { id: "terracotta", nom: "Terracotta", c: "#FBF7F4", rose: "#F4E3DA", acc: "#A4502F", fonce: "#2E1C15", h1: "#EFD3C4", h2: "#F7EAE2" }];   /* 02/12 (Marie) : Bleu nuit enlevé (« trop de couleurs ») */
   const teinte = () => T.find(t => t.id === lit("loginail-appli-teinte", "rose")) || T[0];
   /* les anciennes règles des modules (boutons noirs, var(--acc), var(--noir)) prennent le brun foncé de la teinte */
   const poseTeinte = () => { const t = teinte(), s = document.documentElement.style;
     ["c", "rose", "acc", "fonce", "h1", "h2"].forEach(k => s.setProperty("--v-" + k, t[k]));
-    s.setProperty("--noir", t.fonce); s.setProperty("--creme", t.c); s.setProperty("--acc", t.fonce); s.setProperty("--gris", "#776D64");
+    s.setProperty("--noir", t.fonce); s.setProperty("--creme", t.c); s.setProperty("--acc", t.fonce); s.setProperty("--gris", t.doux || "#776D64"); s.setProperty("--v-doux", t.doux || "#776D64");
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t.h2; };
   poseTeinte();
 
@@ -354,7 +355,7 @@
   /* ---------- 10 · le dessin ---------- */
   const st = document.createElement("style");
   st.textContent = `
-:root{--v-trait:rgba(30,28,27,.09);--v-encre:#1E1C1B}
+:root{--v-trait:rgba(30,28,27,.09);--v-encre:var(--v-fonce,#1E1C1B)}
 .ecran#E{background:var(--v-c)}
 /* le haut rosé : peint sur la page elle-même, il défile avec elle */
 #E .vue{background:radial-gradient(470px 330px at 88% 0,var(--v-h1),transparent 70%) no-repeat,linear-gradient(180deg,var(--v-h2) 0,var(--v-c) 380px) 0 0/100% 380px no-repeat;background-color:var(--v-c);background-attachment:local,local}
@@ -382,9 +383,9 @@
 @media (prefers-reduced-motion:reduce){#E .v-cloche.sonne svg{animation:none}}
 #E .v-bv{position:relative;z-index:1;background:#fff;border-radius:24px;padding:20px 18px 16px;margin:18px 0 4px;box-shadow:0 18px 40px -26px color-mix(in srgb,var(--v-acc) 70%,#000);overflow:hidden;transition:opacity .22s ease,transform .22s ease,max-height .3s ease .12s,margin .3s ease .12s,padding .3s ease .12s;animation:vBvMonte .45s cubic-bezier(.2,.8,.2,1) .15s both}
 #E .v-bv-t{font:500 26px/1.1 LoginailTitre,Jost,sans-serif;color:var(--v-fonce)}#E .v-bv-t em{font-style:italic;color:var(--v-acc)}
-#E .v-bv p{font-size:13.5px;color:#776D64;margin:6px 0 12px;line-height:1.45}
+#E .v-bv p{font-size:13.5px;color:var(--v-doux,#776D64);margin:6px 0 12px;line-height:1.45}
 #E .v-bv-it{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:14px;line-height:1.3;animation:vBvVient .35s ease both}
-#E .v-bv-it small{display:block;font-size:12px;color:#776D64;margin-top:1px}#E .v-bv .v-ico{width:34px;height:34px;border-radius:11px}
+#E .v-bv-it small{display:block;font-size:12px;color:var(--v-doux,#776D64);margin-top:1px}#E .v-bv .v-ico{width:34px;height:34px;border-radius:11px}
 #E .v-bv-it:nth-of-type(1){animation-delay:.45s}#E .v-bv-it:nth-of-type(2){animation-delay:.55s}#E .v-bv-it:nth-of-type(3){animation-delay:.65s}#E .v-bv-it:nth-of-type(4){animation-delay:.75s}
 #E .v-bv-ok{display:block;width:100%;height:44px;border-radius:14px;border:0;background:var(--v-fonce);color:#fff;font:inherit;font-size:14px;margin-top:12px;cursor:pointer;transition:transform .12s}#E .v-bv-ok:active{transform:scale(.97)}
 #E .v-bv.calme,#E .v-bv.calme .v-bv-it{animation:none}
@@ -632,7 +633,7 @@
 #E .v-filtres{display:flex;gap:8px;margin:14px -22px 0;padding:0 22px;overflow-x:auto;scrollbar-width:none}
 #E .v-filtres::-webkit-scrollbar{display:none}
 #E .v-ig{font-weight:400;font-size:.86em;color:var(--v-gris,#8A847E)}
-#E .v-total{margin:22px 26px 8px 6px;text-align:center;font-size:13px;line-height:1.45;color:#8A847E}
+#E .v-total{margin:22px 26px 8px 6px;text-align:center;font-size:13px;line-height:1.45;color:var(--v-doux,#8A847E)}
 /* 17/11 (Marie) : le calendrier du mois et le menu de tri passaient SOUS la bande des jours, les rendez-vous et les filtres (ils étaient enfermés au niveau 1) ; le mois n'est plus transparent */
 #E .v-haut>.tete,#E .v-haut>.v-cherche{z-index:40!important}#E .calm{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 24px 60px -18px rgba(30,28,27,.45)!important}
 #E .v-filtres button{flex:none;height:34px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.75);border:1px solid var(--v-trait);font:inherit;font-size:13px;color:inherit;cursor:pointer;transition:background .2s,color .2s}
@@ -724,7 +725,7 @@ function annivHaut(now, salon) {
 { const st = document.createElement("style"); st.textContent = `
 #E .anh{position:relative;display:flex;align-items:flex-start;gap:12px;margin-top:18px;padding:13px 40px 13px 13px;border-radius:20px;background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--v-rose) 55%,#fff));box-shadow:0 14px 32px -26px rgba(120,40,55,.5);cursor:pointer;animation:anhIn .35s cubic-bezier(.2,.9,.3,1) both;transition:opacity .25s,transform .25s}
 #E .anh-g{flex:none;width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:21px;box-shadow:0 4px 10px -6px rgba(120,40,55,.4)}
-#E .anh-t{flex:1;min-width:0;padding-top:2px}#E .anh-t b{display:block;font-weight:500;font-size:15px;line-height:1.25;overflow-wrap:anywhere}#E .anh-t small{display:block;font-size:12.5px;color:#776D64;margin-top:3px}
+#E .anh-t{flex:1;min-width:0;padding-top:2px}#E .anh-t b{display:block;font-weight:500;font-size:15px;line-height:1.25;overflow-wrap:anywhere}#E .anh-t small{display:block;font-size:12.5px;color:var(--v-doux,#776D64);margin-top:3px}
 #E .anh-es{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 #E .anh-e{height:32px;padding:0 14px;border-radius:999px;background:var(--v-fonce,#1E1C1B);color:#fff;font-size:13px;display:inline-flex;align-items:center;text-decoration:none}
 #E .anh-x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:none;color:#9A9089;font-size:20px;line-height:1;padding:0;cursor:pointer;display:grid;place-items:center}

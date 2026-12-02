@@ -546,7 +546,7 @@ function feuilleEncaisser(id) {
       ${r.acompte_paye && +r.acompte ? `<div class="nt-l nt-g"><span>Acompte déjà payé</span><b>− ${euros(+r.acompte)}</b></div>` : ""}<div class="nt-l nt-g"><span>Payé au salon</span><b data-k-reste>${ecritEuros(reste)}</b></div>
       <div class="nt-pied">${lg.tvaNon ? "TVA non applicable, art. 293 B du CGI · " : ""}${lg.siret ? "SIRET " + esc(lg.siret) : '<span style="color:#A04A4A">SIRET à compléter dans Mon site</span>'}</div></div>
     <button class="btn" data-a="encaisser-ok" style="margin-top:16px">${prixDe(r.prix) == null ? "Écris le prix final" : "Encaisser " + ecritEuros(reste)}</button>
-    <div style="text-align:center;font-size:12.5px;color:#776D64;margin-top:10px;line-height:1.45">Ensuite, elle scanne le QR code : son ticket arrive sur son téléphone.</div>`);
+    <div style="text-align:center;font-size:12.5px;color:var(--v-doux,#776D64);margin-top:10px;line-height:1.45">Ensuite, elle scanne le QR code : son ticket arrive sur son téléphone.</div>`);
   if (K.cc) majFinal();
 }
 async function encaisser(total) {

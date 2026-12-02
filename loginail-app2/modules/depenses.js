@@ -55,15 +55,15 @@
   const st = document.createElement("style");
   st.textContent = `
 #E .dp-reste{text-align:center;padding:20px 16px 14px}
-#E .dp-reste>small{display:block;font-size:13px;color:#8A847E}
-#E .dp-gros{font:300 42px/1.1 Jost,-apple-system,sans-serif;color:#1E1C1B;margin:6px 0 12px;font-variant-numeric:tabular-nums}
-#E .dp-gros.moins{color:#8A847E}
+#E .dp-reste>small{display:block;font-size:13px;color:var(--v-doux,#8A847E)}
+#E .dp-gros{font:300 42px/1.1 Jost,-apple-system,sans-serif;color:var(--v-fonce,#1E1C1B);margin:6px 0 12px;font-variant-numeric:tabular-nums}
+#E .dp-gros.moins{color:var(--v-doux,#8A847E)}
 #E .dp-recu{border-top:1px solid rgba(30,28,27,.08);padding-top:6px;text-align:left}
-#E .dp-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;font-size:14px;color:#1E1C1B}
+#E .dp-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;font-size:14px;color:var(--v-fonce,#1E1C1B)}
 #E .dp-r b{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
 #E .dp-r span small{display:block;font-size:11.5px;color:var(--v-acc,#B5475E);margin-top:1px}
 #E .dp-r.touche{cursor:pointer}
-#E .dp-pt{display:block;font-size:12px;color:#8A847E;margin-top:8px;line-height:1.4}
+#E .dp-pt{display:block;font-size:12px;color:var(--v-doux,#8A847E);margin-top:8px;line-height:1.4}
 #E .dp-rassure{display:block;font-size:12.5px;color:#4F4643;background:var(--v-rose,#F5E6E4);border-radius:12px;padding:9px 11px;margin-top:10px;line-height:1.4;text-align:left}
 #E .dp-b{display:block;width:100%;margin:10px 0 0;border:0;border-radius:99px;padding:15px 18px;background:var(--v-acc,#B5475E);color:#fff;font:500 15px Jost,-apple-system,sans-serif;cursor:pointer;transition:transform .12s,opacity .2s}
 #E .dp-b:active{transform:scale(.97)}
@@ -71,40 +71,40 @@
 #E .dp-b.clair{background:#fff;color:var(--v-acc,#B5475E);border:1px solid var(--v-acc,#B5475E)}
 #E .dp-k{font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--v-acc,#B5475E);margin:18px 2px 8px;text-align:left}
 #E .dp-cat{margin:6px 0 12px}
-#E .dp-cat div{display:flex;justify-content:space-between;font-size:14px;color:#1E1C1B}
+#E .dp-cat div{display:flex;justify-content:space-between;font-size:14px;color:var(--v-fonce,#1E1C1B)}
 #E .dp-cat b{font-weight:500}
 #E .dp-barre{height:6px;border-radius:3px;background:rgba(30,28,27,.07);margin-top:6px;overflow:hidden}
 #E .dp-barre i{display:block;height:100%;border-radius:3px;background:var(--v-acc,#B5475E)}
 #E .dp-l{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(30,28,27,.08);cursor:pointer}
 #E .dp-l:last-child{border-bottom:0}
 #E .dp-ic{flex:none;width:34px;height:34px;border-radius:50%;background:var(--v-rose,#F5E6E4);display:grid;place-items:center;font-size:15px}
-#E .dp-l .t{flex:1;min-width:0;font-size:15px;color:#1E1C1B}
-#E .dp-l .t span{display:block;font-size:12px;color:#8A847E;margin-top:1px}
+#E .dp-l .t{flex:1;min-width:0;font-size:15px;color:var(--v-fonce,#1E1C1B)}
+#E .dp-l .t span{display:block;font-size:12px;color:var(--v-doux,#8A847E);margin-top:1px}
 #E .dp-l em{font-style:normal;font-weight:500;font-size:15px;white-space:nowrap}
-#E .dp-vide{font-size:13px;color:#8A847E;text-align:center;padding:14px 0}
+#E .dp-vide{font-size:13px;color:var(--v-doux,#8A847E);text-align:center;padding:14px 0}
 #E .dp-lock{text-align:center;padding:20px 16px;margin-top:10px}
 #E .dp-lock b{display:block;font-weight:500;font-size:16px;margin:10px 0 4px}
-#E .dp-lock p{font-size:13px;color:#8A847E;line-height:1.45;margin:0}
+#E .dp-lock p{font-size:13px;color:var(--v-doux,#8A847E);line-height:1.45;margin:0}
 #E .dp-cad{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:var(--v-rose,#F5E6E4);color:var(--v-acc,#B5475E);font-size:12px;font-weight:500}
 #E .dp-cad svg{width:11px;height:12px}
 #E .dp-feu{text-align:center}
-#E .dp-mt{font:300 46px/1.15 Jost,-apple-system,sans-serif;color:#1E1C1B;margin:8px 0 12px;font-variant-numeric:tabular-nums}
+#E .dp-mt{font:300 46px/1.15 Jost,-apple-system,sans-serif;color:var(--v-fonce,#1E1C1B);margin:8px 0 12px;font-variant-numeric:tabular-nums}
 #E .dp-mt.vide{color:#CFC7C0}
 #E .dp-cats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px}
-#E .dp-cats button{border:1px solid rgba(30,28,27,.12);border-radius:99px;background:#fff;padding:8px 12px;font:14px Jost,-apple-system,sans-serif;color:#1E1C1B;cursor:pointer;transition:background .15s,color .15s}
+#E .dp-cats button{border:1px solid rgba(30,28,27,.12);border-radius:99px;background:#fff;padding:8px 12px;font:14px Jost,-apple-system,sans-serif;color:var(--v-fonce,#1E1C1B);cursor:pointer;transition:background .15s,color .15s}
 #E .dp-cats button.on{background:var(--v-acc,#B5475E);border-color:var(--v-acc,#B5475E);color:#fff}
 #E .dp-pave{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
-#E .dp-pave button{border:0;border-radius:14px;background:#fff;padding:10px 0;font:400 22px Jost,-apple-system,sans-serif;color:#1E1C1B;cursor:pointer;transition:background .1s}
+#E .dp-pave button{border:0;border-radius:14px;background:#fff;padding:10px 0;font:400 22px Jost,-apple-system,sans-serif;color:var(--v-fonce,#1E1C1B);cursor:pointer;transition:background .1s}
 #E .dp-pave button:active{background:var(--v-rose,#F5E6E4)}
 #E .dp-bas{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
-#E .dp-ph,#E .dp-jour,#E .dp-rep{position:relative;display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(30,28,27,.12);border-radius:14px;padding:8px 11px;font:13px Jost,-apple-system,sans-serif;color:#1E1C1B;background:#fff;cursor:pointer;overflow:hidden;transition:background .15s,color .15s}
+#E .dp-ph,#E .dp-jour,#E .dp-rep{position:relative;display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(30,28,27,.12);border-radius:14px;padding:8px 11px;font:13px Jost,-apple-system,sans-serif;color:var(--v-fonce,#1E1C1B);background:#fff;cursor:pointer;overflow:hidden;transition:background .15s,color .15s}
 #E .dp-ph{border:1px dashed var(--v-acc,#B5475E);color:var(--v-acc,#B5475E);background:none}
 #E .dp-ph.ok,#E .dp-rep.on{border-style:solid;border-color:var(--v-acc,#B5475E);background:var(--v-rose,#F5E6E4);color:var(--v-acc,#B5475E)}
 #E .dp-ph input,#E .dp-jour input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 #E .dp-img{display:block;max-width:100%;max-height:300px;margin:12px auto;border-radius:14px}
 #E .dp-sup{display:block;margin:12px auto 0;border:0;background:none;color:#A33;font:14px Jost,-apple-system,sans-serif;padding:8px;cursor:pointer}
 #E .dp-stop{display:block;margin:12px auto 0;border:0;background:none;color:var(--v-acc,#B5475E);font:14px Jost,-apple-system,sans-serif;padding:8px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-#E .dp-tx{display:flex;align-items:center;gap:10px;width:100%;margin:6px 0 0;padding:13px 14px;border:1px solid rgba(30,28,27,.1);border-radius:16px;background:#fff;font:14px Jost,-apple-system,sans-serif;color:#1E1C1B;text-align:left;cursor:pointer}
+#E .dp-tx{display:flex;align-items:center;gap:10px;width:100%;margin:6px 0 0;padding:13px 14px;border:1px solid rgba(30,28,27,.1);border-radius:16px;background:#fff;font:14px Jost,-apple-system,sans-serif;color:var(--v-fonce,#1E1C1B);text-align:left;cursor:pointer}
 #E .dp-tx b{margin-left:auto;font-weight:500;white-space:nowrap}
 #E .dp-tx.on{border-color:var(--v-acc,#B5475E);box-shadow:0 0 0 1px var(--v-acc,#B5475E)}
 #E .dp-tx i{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(30,28,27,.25)}
@@ -115,11 +115,11 @@
 /* 02/12 : même « verre » que les autres cartes de l’Accueil (D186, boutons-verre.js) */
 html body #E .vue .dp-acc{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 6px 20px color-mix(in srgb,var(--v-acc,#B5475E) 7%,transparent)}
 #E .dp-acc b{display:block;font-weight:500;font-size:15px;color:var(--v-acc,#B5475E)}
-#E .dp-acc span{display:block;font-size:12px;color:#8A847E;margin-top:1px}
+#E .dp-acc span{display:block;font-size:12px;color:var(--v-doux,#8A847E);margin-top:1px}
 #E .dp-acc i{font-style:normal;color:var(--v-acc,#B5475E);font-size:18px}
 #E .dp-urs{display:flex;align-items:center;gap:12px;margin-top:10px;padding:14px 16px;background:var(--v-rose,#F5E6E4);cursor:pointer;text-align:left}
 #E .dp-urs div{flex:1;min-width:0}
-#E .dp-urs b{display:block;font-weight:500;font-size:16px;color:#1E1C1B}
+#E .dp-urs b{display:block;font-weight:500;font-size:16px;color:var(--v-fonce,#1E1C1B)}
 #E .dp-urs span{display:block;font-size:12.5px;color:#6F6560;margin-top:2px;line-height:1.35}
 #E .dp-urs i{font-style:normal;color:var(--v-acc,#B5475E);font-size:18px}
 #E .dp-voir{display:block;margin:14px auto 4px;border:0;background:none;font:500 14px Jost,-apple-system,sans-serif;color:var(--v-acc,#B5475E);padding:8px 12px;cursor:pointer}
@@ -157,7 +157,7 @@ html body #E .vue .dp-acc{background:rgba(255,255,255,.58);border:1px solid rgba
       <span class="dp-pt" style="margin-top:-4px">une fois l’URSSAF et tes dépenses enlevées</span>
       ${prevu > 0 ? `<span class="dp-rassure">Avec tes rendez-vous déjà pris, tu arrives à environ <b style="font-weight:500">${eu(fin)}</b> à la fin du mois.</span>`
         : c.reste < 0 ? `<span class="dp-rassure">C’est normal en début de mois : tes dépenses sont déjà comptées, tes rendez-vous vont le remplir.</span>` : ""}
-      ${av.g || av.d ? `<span class="dp-pt">Le mois dernier : <b style="font-weight:500;color:#1E1C1B">${eu(av.reste)}</b> pour toi</span>` : ""}`;
+      ${av.g || av.d ? `<span class="dp-pt">Le mois dernier : <b style="font-weight:500;color:var(--v-fonce,#1E1C1B)">${eu(av.reste)}</b> pour toi</span>` : ""}`;
     const urs = taux() ? `<div class="su-carte dp-urs" data-dep-bloc data-dep="taux" role="button"><div><b>Garde ${eu(Math.max(0, c.u))} pour l’URSSAF</b><span>Mets-les de côté : tu les paieras à ta déclaration.</span></div><i aria-hidden="true">›</i></div>`
       : `<button class="dp-stop" data-dep-bloc data-dep="taux" style="margin-top:4px">L’URSSAF n’est pas comptée · changer</button>`;
     carte.insertAdjacentHTML("afterend", urs + `<button class="dp-b" data-dep-bloc data-dep="ajoute">+ J’ai dépensé</button><button class="dp-voir" data-dep-bloc data-dep="det">${D.det ? "Cacher le détail" : "Voir le détail"} <span>${D.det ? "‹" : "›"}</span></button>`);

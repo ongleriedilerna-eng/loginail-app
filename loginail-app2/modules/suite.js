@@ -3,13 +3,13 @@
    S.tous = tous les rendez-vous du salon (chargé par chargeVisites dans app2.js). */
 (function () {
   const st = document.createElement("style");
-  st.textContent = `.su-t3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0;text-align:left}.su-t3 div{background:#fff;border-radius:16px;padding:11px 12px}.su-t3 small{display:block;font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#8A847E;margin-bottom:4px}.su-t3 b{font-size:17px;font-weight:500}.su-t3 b em{font-style:normal;font-size:12px;font-weight:400;color:#8A847E}
-.su-carte{background:#fff;border-radius:20px;padding:4px 16px;text-align:left}.su-lg{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(30,28,27,.08);font-size:14px}.su-lg:last-child{border-bottom:0}.su-lg>div{flex:1;min-width:0}.su-lg>div span{display:block;font-size:12px;color:#8A847E;margin-top:2px}
-.su-b{flex:none;border:0;background:none;padding:8px 0 8px 8px;font:inherit;font-size:13px;font-weight:500;color:#1E1C1B;white-space:nowrap}
-.su-puces{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}.su-puces button{border:0;border-radius:999px;background:#fff;padding:10px 14px;font:inherit;font-size:13px;color:#1E1C1B}.su-puces button.on{background:#1E1C1B;color:#fff}
+  st.textContent = `.su-t3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0;text-align:left}.su-t3 div{background:#fff;border-radius:16px;padding:11px 12px}.su-t3 small{display:block;font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--v-doux,#8A847E);margin-bottom:4px}.su-t3 b{font-size:17px;font-weight:500}.su-t3 b em{font-style:normal;font-size:12px;font-weight:400;color:var(--v-doux,#8A847E)}
+.su-carte{background:#fff;border-radius:20px;padding:4px 16px;text-align:left}.su-lg{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(30,28,27,.08);font-size:14px}.su-lg:last-child{border-bottom:0}.su-lg>div{flex:1;min-width:0}.su-lg>div span{display:block;font-size:12px;color:var(--v-doux,#8A847E);margin-top:2px}
+.su-b{flex:none;border:0;background:none;padding:8px 0 8px 8px;font:inherit;font-size:13px;font-weight:500;color:var(--v-fonce,#1E1C1B);white-space:nowrap}
+.su-puces{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}.su-puces button{border:0;border-radius:999px;background:#fff;padding:10px 14px;font:inherit;font-size:13px;color:var(--v-fonce,#1E1C1B)}.su-puces button.on{background:var(--v-fonce,#1E1C1B);color:#fff}
 /* 23/11 (Marie) : « Bloquer » = 6 choix, 3 et 3 */.su-puces.bl-3x3{display:grid;grid-template-columns:repeat(3,1fr)}.su-puces.bl-3x3 button{padding:10px 4px;white-space:nowrap}.su-puces.bl-3x3 .bl-tj{grid-column:1/-1}#E .feuille h3.bl-t{padding:0 38px}
-.su-gros{font-size:32px;line-height:1;font-weight:400}.su-b2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;text-align:left}.su-b2 div{background:#fff;border-radius:18px;padding:14px}.su-b2 small{display:block;font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#8A847E;margin-bottom:6px}.su-b2 b{font-size:20px;font-weight:500}
-.su-rel{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px;border:0;border-radius:18px;background:#fff;padding:14px 16px;font:inherit;font-size:14px;text-align:left;color:#1E1C1B}.su-rel span{font-size:12px;color:#8A847E;display:block;margin-top:2px}
+.su-gros{font-size:32px;line-height:1;font-weight:400}.su-b2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;text-align:left}.su-b2 div{background:#fff;border-radius:18px;padding:14px}.su-b2 small{display:block;font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--v-doux,#8A847E);margin-bottom:6px}.su-b2 b{font-size:20px;font-weight:500}
+.su-rel{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px;border:0;border-radius:18px;background:#fff;padding:14px 16px;font:inherit;font-size:14px;text-align:left;color:var(--v-fonce,#1E1C1B)}.su-rel span{font-size:12px;color:var(--v-doux,#8A847E);display:block;margin-top:2px}
 .su-champ{width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block;font-size:16px}
 .pap .pr.su-tient{z-index:9;box-shadow:0 14px 28px -10px rgba(0,0,0,.45)!important;opacity:.95;transition:none}`;
   document.head.appendChild(st);
@@ -26,7 +26,7 @@
   VUES.acc = () => { let h = acc0(); const now = new Date(), auj = S.rdv.filter(r => memeJour(new Date(r.debut), now) && bon(r)).sort((a, b) => a.debut.localeCompare(b.debut)), o = ouvert(now);
     let bloc = "";
     { const pas = [["Ajouter mes prestations et mes prix", prestasDispo().length > 0, 'data-a="prestas"'], ["Créer mon site", !!S.site, 'data-go="si"'], ["Ajouter ma première cliente", S.clientes.length > 0, 'data-a="cli-nouv"'], ["Noter mon premier rendez-vous", tous().some(r => r.cliente_id) || S.rdv.some(r => r.cliente_id), 'data-a="nouveau"']], fait = pas.filter(x => x[1]).length;
-      if (fait < pas.length) bloc += `<div class="k">Pour bien démarrer · ${fait} sur ${pas.length}</div><div class="su-carte">${pas.map(x => `<div class="su-lg" ${x[1] ? "" : x[2]} style="${x[1] ? "opacity:.45" : "cursor:pointer"}"><span style="flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;${x[1] ? "background:#1E1C1B;color:#fff" : "border:1.5px solid rgba(30,28,27,.3)"}">${x[1] ? "✓" : ""}</span><div>${x[0]}</div>${x[1] ? "" : '<span style="opacity:.5">›</span>'}</div>`).join("")}</div>`; }
+      if (fait < pas.length) bloc += `<div class="k">Pour bien démarrer · ${fait} sur ${pas.length}</div><div class="su-carte">${pas.map(x => `<div class="su-lg" ${x[1] ? "" : x[2]} style="${x[1] ? "opacity:.45" : "cursor:pointer"}"><span style="flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;${x[1] ? "background:var(--v-fonce,#1E1C1B);color:#fff" : "border:1.5px solid rgba(30,28,27,.3)"}">${x[1] ? "✓" : ""}</span><div>${x[0]}</div>${x[1] ? "" : '<span style="opacity:.5">›</span>'}</div>`).join("")}</div>`; }
     if (auj.length) { const tot = auj.filter(r => r.statut !== "absente").reduce((s, r) => s + (+r.prix || 0), 0), fin = new Date(Math.max(...auj.map(r => +new Date(r.fin))));
       bloc += `<div class="su-t3"><div><small>Aujourd’hui</small><b>${auj.length} <em>rdv</em></b></div><div><small>Prévu</small><b>${Math.round(tot)} <em>€</em></b></div><div><small>Fini à</small><b>${hh(fin)}</b></div></div>`; }
     if (o) { const mn = now.getHours() * 60 + now.getMinutes(), trous = []; let c = Math.max(o[0], Math.ceil(mn / 15) * 15);
@@ -48,7 +48,7 @@
     return h.replace(rep, rep + `<button class="su-rel" data-su="relance"><div>À relancer<span>${l.length} cliente${l.length > 1 ? "s" : ""} pas revenue${l.length > 1 ? "s" : ""} depuis ${SEM} semaines</span></div><span style="font-size:16px;margin:0">›</span></button>`); };
   const feuilleRelance = () => { const l = aRelancer(), V = S.vis || {};
     ouvre(`<h3>À relancer</h3><div class="sous">Pas revenues depuis ${SEM} semaines, et sans rendez-vous prévu. « Lui écrire » ouvre tes Messages avec un texte tout prêt.</div>
-      <div class="su-carte" style="margin-top:14px">${l.length ? l.map(c => `<div class="su-lg"><div data-cli="${c.id}">${esc(nomCli(c))}<span>Pas venue depuis ${depuis(V[c.id].der)}</span></div>${c.telephone ? `<button class="su-b" data-href="sms:${tel(c.telephone)}?&body=${encodeURIComponent(texte(c))}">Lui écrire</button>` : `<span style="font-size:12px;color:#8A847E">Pas de numéro</span>`}</div>`).join("") : `<div class="su-lg"><div>Personne à relancer<span>Toutes tes clientes sont revenues ou ont un rendez-vous.</span></div></div>`}</div>
+      <div class="su-carte" style="margin-top:14px">${l.length ? l.map(c => `<div class="su-lg"><div data-cli="${c.id}">${esc(nomCli(c))}<span>Pas venue depuis ${depuis(V[c.id].der)}</span></div>${c.telephone ? `<button class="su-b" data-href="sms:${tel(c.telephone)}?&body=${encodeURIComponent(texte(c))}">Lui écrire</button>` : `<span style="font-size:12px;color:var(--v-doux,#8A847E)">Pas de numéro</span>`}</div>`).join("") : `<div class="su-lg"><div>Personne à relancer<span>Toutes tes clientes sont revenues ou ont un rendez-vous.</span></div></div>`}</div>
       <button class="su-rel" data-su="msg" style="background:none;padding:14px 2px"><div>Changer mon message<span>Le texte envoyé quand tu touches « Lui écrire »</span></div><span style="font-size:16px;margin:0">›</span></button>`); };
   const feuilleMsg = () => ouvre(`<h3>Mon message de relance</h3><div class="sous">{prénom} devient le prénom de la cliente, {salon} le nom de ton salon, {lien} l’adresse de ton site.</div>
     <textarea class="msg" id="su-msg" style="height:150px;margin-top:12px">${esc(litMsg())}</textarea><button class="btn" data-su="msg-ok" style="margin-top:12px">Enregistrer</button><button class="lien-t" data-su="msg-def">Remettre le message d’origine</button>`);
@@ -58,7 +58,7 @@
     const entre = (a, b) => tous().filter(r => bon(r) && new Date(r.debut) >= a && new Date(r.debut) < b), fait = l => l.filter(r => r.statut !== "absente" && new Date(r.fin) <= now), som = l => Math.round(l.reduce((s, r) => s + (+r.prix || 0), 0));
     const mois = entre(m0, m1), gm = som(fait(mois)), gp = som(fait(entre(p0, m0))), d = gm - gp;
     ouvre(`<h3>Mon bilan</h3><div class="sous" style="text-transform:capitalize">${MOIS[now.getMonth()]} ${now.getFullYear()}</div>
-      <div class="su-carte" style="padding:18px 16px;margin-top:14px"><div class="su-gros">${gm} €</div><div style="font-size:13px;color:#8A847E;margin-top:8px">${fait(mois).length} rendez-vous faits ce mois-ci${gp ? " · " + Math.abs(d) + " € de " + (d >= 0 ? "plus" : "moins") + " que le mois dernier" : ""}</div></div>
+      <div class="su-carte" style="padding:18px 16px;margin-top:14px"><div class="su-gros">${gm} €</div><div style="font-size:13px;color:var(--v-doux,#8A847E);margin-top:8px">${fait(mois).length} rendez-vous faits ce mois-ci${gp ? " · " + Math.abs(d) + " € de " + (d >= 0 ? "plus" : "moins") + " que le mois dernier" : ""}</div></div>
       <div class="su-b2"><div><small>Cette semaine</small><b>${som(fait(entre(l0, l1)))} €</b></div><div><small>Encore prévu ce mois</small><b>${som(mois.filter(r => new Date(r.fin) > now && r.statut === "prevu"))} €</b></div>
         <div><small>Nouvelles clientes</small><b>${S.clientes.filter(c => c.cree_le && new Date(c.cree_le) >= m0).length}</b></div><div><small>Pas venues</small><b>${mois.filter(r => r.statut === "absente").length}</b></div>
         <div><small>Réservé en ligne</small><b>${mois.filter(r => r.source === "en_ligne").length}</b></div><div><small>À relancer</small><b>${aRelancer().length}</b></div></div>
@@ -190,7 +190,7 @@
 #E .feuille h3.s5-date{font-size:24px;margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .feuille .s5-ap{text-align:center;font-size:13px;color:var(--gris);margin-top:2px}#E .feuille .s5-ap:empty{display:none}
 .s5-quarts{display:flex;gap:7px;margin-top:14px}
-.s5-quarts button{flex:1;min-width:0;height:42px;border-radius:999px;border:1px solid rgba(30,28,27,.14);background:#fff;font:inherit;font-size:15px;font-weight:500;color:#1E1C1B;padding:0;font-variant-numeric:tabular-nums;transition:transform .1s,background .15s,color .15s;-webkit-tap-highlight-color:transparent}
+.s5-quarts button{flex:1;min-width:0;height:42px;border-radius:999px;border:1px solid rgba(30,28,27,.14);background:#fff;font:inherit;font-size:15px;font-weight:500;color:var(--v-fonce,#1E1C1B);padding:0;font-variant-numeric:tabular-nums;transition:transform .1s,background .15s,color .15s;-webkit-tap-highlight-color:transparent}
 .s5-quarts button:active{transform:scale(.94)}
 .s5-quarts button.on{background:var(--v-fonce,#1E1C1B);color:#fff;border-color:var(--v-fonce,#1E1C1B)}`; document.head.appendChild(st); }
   window.__feuilleCreneau = feuilleCreneau;   /* 22/11 : la même fenêtre quand on touche une heure en vue Semaine (agenda-vues.js) */
@@ -223,20 +223,20 @@
   const dessin = h => h.replace(/(<div class="ligne[^"]*"[^>]*>)(<div class="t">)([^<]+)/g, (tout, a, b, titre) => { const i = IC.find(x => titre.trim().indexOf(x[0]) === 0); return i ? a + sv(i[1]) + b + titre : tout; });
   const re1 = VUES.re; VUES.re = () => dessin(re1());
   const st = document.createElement("style");
-  st.textContent = `.s5-ic{flex:none;width:34px;height:34px;border-radius:11px;background:#EDE7E0;display:grid;place-items:center;margin-right:12px;color:#1E1C1B}.vue[data-p="re"] .ligne{display:flex;align-items:center}.vue[data-p="re"] .ligne>.t{flex:1;min-width:0}
+  st.textContent = `.s5-ic{flex:none;width:34px;height:34px;border-radius:11px;background:#EDE7E0;display:grid;place-items:center;margin-right:12px;color:var(--v-fonce,#1E1C1B)}.vue[data-p="re"] .ligne{display:flex;align-items:center}.vue[data-p="re"] .ligne>.t{flex:1;min-width:0}
 .s5-ou{margin:18px 0 8px;font-size:13px;color:#8A817A;text-align:center}
 .s5-srcs{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}
-.s5-srcs button{display:flex;align-items:center;gap:7px;height:38px;padding:0 13px;border-radius:999px;background:#fff;border:1px solid rgba(30,28,27,.12);font:inherit;font-size:13.5px;color:#1E1C1B;transition:transform .12s,border-color .2s,background .2s,color .2s}
-.s5-srcs button:active{transform:scale(.96)}.s5-srcs button.on{background:#1E1C1B;border-color:#1E1C1B;color:#fff}
+.s5-srcs button{display:flex;align-items:center;gap:7px;height:38px;padding:0 13px;border-radius:999px;background:#fff;border:1px solid rgba(30,28,27,.12);font:inherit;font-size:13.5px;color:var(--v-fonce,#1E1C1B);transition:transform .12s,border-color .2s,background .2s,color .2s}
+.s5-srcs button:active{transform:scale(.96)}.s5-srcs button.on{background:var(--v-fonce,#1E1C1B);border-color:#1E1C1B;color:#fff}
 .s5-srcs i{width:8px;height:8px;border-radius:50%;flex:none}.s5-srcs button.on i{background:#fff!important}.s5-srcs svg{width:13px;height:13px;flex:none}
 .s5-aide.on{margin-top:12px;padding:6px;border-radius:18px;background:#F6F3EF}
 .s5-gestes{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px;text-align:left}
-.s5-gestes li{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:14px;font-size:14px;line-height:1.4;color:#1E1C1B;animation:s5In .28s cubic-bezier(.2,.8,.2,1) both}
-.s5-gestes li b{font-weight:500}.s5-gestes li i{flex:none;width:22px;height:22px;border-radius:50%;background:#1E1C1B;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:500;font-style:normal}
-.s5-ecrire{display:block;width:calc(100% - 12px);margin:4px 6px 6px;height:42px;border-radius:999px;border:1px solid #1E1C1B;background:#fff;font:inherit;font-size:14px;color:#1E1C1B}
+.s5-gestes li{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:14px;font-size:14px;line-height:1.4;color:var(--v-fonce,#1E1C1B);animation:s5In .28s cubic-bezier(.2,.8,.2,1) both}
+.s5-gestes li b{font-weight:500}.s5-gestes li i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--v-fonce,#1E1C1B);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:500;font-style:normal}
+.s5-ecrire{display:block;width:calc(100% - 12px);margin:4px 6px 6px;height:42px;border-radius:999px;border:1px solid #1E1C1B;background:#fff;font:inherit;font-size:14px;color:var(--v-fonce,#1E1C1B)}
 @keyframes s5In{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){.s5-gestes li{animation:none}}
-.s5-plus{display:block;width:100%;border:0;background:none;margin-top:8px;padding:6px;font:inherit;font-size:13px;color:#6B625C;text-decoration:underline;text-underline-offset:3px}`;
+.s5-plus{display:block;width:100%;border:0;background:none;margin-top:8px;padding:6px;font:inherit;font-size:13px;color:var(--v-doux,#6B625C);text-decoration:underline;text-underline-offset:3px}`;
   document.head.appendChild(st);
   /* les lignes ajoutées après coup (SMS d'anniversaire) */
   new MutationObserver(() => document.querySelectorAll('.vue[data-p="re"] .ligne').forEach(l => { if (l.querySelector(".s5-ic")) return; const t = l.querySelector(".t"); if (!t || !t.firstChild) return; const i = IC.find(x => (t.firstChild.textContent || "").trim().indexOf(x[0]) === 0); if (i) l.insertAdjacentHTML("afterbegin", sv(i[1])); })).observe(document.body, { childList: true, subtree: true });
@@ -338,7 +338,7 @@
 /* ===== 13/11 (Marie, essai sur iPhone) : « Réservé en ligne » en noir · le mois se change en glissant · la barre du bas rétrécit quand on descend ===== */
 (function () {
   const st = document.createElement("style");
-  st.textContent = `.en-ligne{background:#1E1C1B!important;color:#fff!important}.pr.ligne-en{box-shadow:inset 3px 0 0 #1E1C1B!important}
+  st.textContent = `.en-ligne{background:var(--v-fonce,#1E1C1B)!important;color:#fff!important}.pr.ligne-en{box-shadow:inset 3px 0 0 #1E1C1B!important}
 .ong.o1{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s;transform-origin:50% 100%}.ong.o1.mini{transform:scale(.8);opacity:.94}`;
   document.head.appendChild(st);
   /* le mois : glisser à gauche = mois d'après, à droite = mois d'avant.
@@ -413,13 +413,13 @@
 .n-sug button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#fff;border-radius:12px;padding:7px 10px;font:inherit;font-size:14px;text-align:left;color:inherit}
 .n-sug button i{flex:none;width:26px;height:26px;border-radius:50%;background:#EFE9E2;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:500}
 .n-sug button span{margin-left:auto;font-size:12px;opacity:.5}
-.acc-plus{display:block;width:100%;border:0;background:none;padding:12px 0 4px;font:inherit;font-size:13.5px;text-decoration:underline;text-underline-offset:3px;color:#6B625C}
+.acc-plus{display:block;width:100%;border:0;background:none;padding:12px 0 4px;font:inherit;font-size:13.5px;text-decoration:underline;text-underline-offset:3px;color:var(--v-doux,#6B625C)}
 .anv{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px 14px;margin:0 0 10px}
 .anv .ic{flex:none;width:38px;height:38px;border-radius:50%;background:var(--acc,#1E1C1B);color:#fff;display:grid;place-items:center}
 .anv .t{flex:1;min-width:0;font-size:14px;line-height:1.3}.anv .t span{display:block;font-size:12px;opacity:.6;margin-top:2px}
 .anv a,.anv button{flex:none;border:0;background:var(--acc,#1E1C1B);color:#fff;border-radius:99px;padding:8px 13px;font:inherit;font-size:12.5px;text-decoration:none}
 .ms2-grand{padding-top:env(safe-area-inset-top);box-sizing:border-box}
-.ms2-x{top:calc(env(safe-area-inset-top) + 10px)!important;right:12px!important;width:40px!important;height:40px!important;background:#fff!important;color:#1E1C1B!important;box-shadow:0 8px 20px -8px rgba(0,0,0,.45);font-size:24px!important;line-height:40px!important;z-index:5!important}
+.ms2-x{top:calc(env(safe-area-inset-top) + 10px)!important;right:12px!important;width:40px!important;height:40px!important;background:#fff!important;color:var(--v-fonce,#1E1C1B)!important;box-shadow:0 8px 20px -8px rgba(0,0,0,.45);font-size:24px!important;line-height:40px!important;z-index:5!important}
 /* 29/11 (Marie : « encore le même souci » dans Partager mes dispos) : dans Personnaliser, la croix cachait « J'ai fini » ; la toucher fermait SANS enregistrer
    (le nouveau fond n'arrivait ni dans l'appli, ni sur le site, ni dans la story). La croix passe à gauche, sous LOGINAIL, à côté du téléphone (place vide). */
 .ms2-pont .ms2-x{right:auto!important;left:12px!important;top:calc(env(safe-area-inset-top) + 58px)!important}
@@ -550,7 +550,7 @@
   const st = document.createElement("style");
   st.textContent = `.lap{display:inline-flex;align-items:center;gap:4px;margin-left:7px;padding:2px 8px;border-radius:99px;background:#F6E3E1;color:#9A2E25;font-size:10.5px;font-weight:500;font-style:normal;letter-spacing:.02em;vertical-align:2px;white-space:nowrap}
 h3 .lap{font-size:11px;vertical-align:4px}
-.hors{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 34px);z-index:200;transform:translate(-50%,-60px);transition:transform .3s;display:flex;align-items:center;gap:7px;background:#fff;color:#1E1C1B;border-radius:99px;padding:6px 13px 6px 11px;font-size:12px;letter-spacing:.02em;white-space:nowrap;box-shadow:0 6px 18px -8px rgba(0,0,0,.35)}
+.hors{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 34px);z-index:200;transform:translate(-50%,-60px);transition:transform .3s;display:flex;align-items:center;gap:7px;background:#fff;color:var(--v-fonce,#1E1C1B);border-radius:99px;padding:6px 13px 6px 11px;font-size:12px;letter-spacing:.02em;white-space:nowrap;box-shadow:0 6px 18px -8px rgba(0,0,0,.35)}
 .hors.on{transform:translate(-50%,0)}.hors i{flex:none;width:7px;height:7px;border-radius:50%;background:#E5484D}.ecran.horsl .toast{top:calc(env(safe-area-inset-top) + 72px)!important}.ecran.horsl .vue{padding-top:calc(max(62px, env(safe-area-inset-top) + 40px) + 34px)!important;transition:padding-top .3s}`;
   document.head.appendChild(st);
   /* combien de fois elle n'est pas venue */
@@ -585,9 +585,9 @@ h3 .lap{font-size:11px;vertical-align:4px}
 .ph-vue .pv-p{flex:none;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:0 16px;box-sizing:border-box;overflow:hidden}
 .ph-vue .pv-p img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;min-height:0;border-radius:16px;object-fit:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .ph-vue .pv-bas{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .2s}
-.ph-vue .pv-enr{display:flex;align-items:center;gap:8px;border:0;background:#fff;color:#1E1C1B;border-radius:99px;padding:12px 20px;font:inherit;font-size:14px;margin-top:6px;transition:transform .12s}.ph-vue .pv-enr:active{transform:scale(.96)}
+.ph-vue .pv-enr{display:flex;align-items:center;gap:8px;border:0;background:#fff;color:var(--v-fonce,#1E1C1B);border-radius:99px;padding:12px 20px;font:inherit;font-size:14px;margin-top:6px;transition:transform .12s}.ph-vue .pv-enr:active{transform:scale(.96)}
 .ph-vue .pv-pts{display:flex;gap:6px;justify-content:center;height:6px}.ph-vue .pv-pts i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35);transition:background .2s,transform .2s}.ph-vue .pv-pts i.on{background:#fff;transform:scale(1.15)}
-.ph-vue .x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#1E1C1B;font-size:24px;line-height:40px;padding:0}
+.ph-vue .x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:var(--v-fonce,#1E1C1B);font-size:24px;line-height:40px;padding:0}
 .ph-vue .d{font-size:12.5px;color:rgba(255,255,255,.7)}.ph-vue .n{position:absolute;top:calc(env(safe-area-inset-top) + 22px);left:50%;transform:translateX(-50%);color:#fff;font-size:13px;letter-spacing:.08em}
 .ph-vue .sup{margin-top:2px;border:0;background:none;color:#F2A8A2;font:inherit;font-size:13.5px;text-decoration:underline;text-underline-offset:3px}`;
   document.head.appendChild(st);
@@ -671,7 +671,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
 
 /* ===== 13/11 (Marie) : dans l'agenda d'aujourd'hui, l'heure en cours (14h entre 14h00 et 14h59) en plus gras ===== */
 (function () {
-  const st = document.createElement("style"); st.textContent = `.pap .pl span.maint{font-weight:600;color:#1E1C1B;opacity:1}`; document.head.appendChild(st);
+  const st = document.createElement("style"); st.textContent = `.pap .pl span.maint{font-weight:600;color:var(--v-fonce,#1E1C1B);opacity:1}`; document.head.appendChild(st);
   const marque = () => { const v = E.querySelector('.vue.on[data-p="ag"]'); if (!v) return; const now = new Date(), m = now.getHours() * 60;
     v.querySelectorAll(".pap .pl span.maint").forEach(s => { if (!memeJour(S.jour, now) || +s.parentElement.dataset.m !== m) s.classList.remove("maint"); });
     if (!memeJour(S.jour, now)) return; const s = v.querySelector(`.pap .pl[data-m="${m}"] span`); if (s && !s.classList.contains("maint")) s.classList.add("maint"); };
@@ -727,11 +727,11 @@ h3 .lap{font-size:11px;vertical-align:4px}
    « Envoyer à … sa carte de fidélité » sous la photo · la semaine suit le doigt ===== */
 (function () {
   const st = document.createElement("style");
-  st.textContent = `.ecran input[type=time],.ecran input[type=date]{color:#1E1C1B!important;-webkit-text-fill-color:#1E1C1B}
+  st.textContent = `.ecran input[type=time],.ecran input[type=date]{color:var(--v-fonce,#1E1C1B)!important;-webkit-text-fill-color:#1E1C1B}
 .n-plus{flex:none;width:50px;height:50px;border-radius:50%;border:0;background:var(--acc,#1E1C1B);color:#fff;padding:0;display:grid;place-items:center}
 .n-plus.on{background:#fff;color:var(--acc,#1E1C1B);box-shadow:inset 0 0 0 1.5px var(--acc,#1E1C1B)}
-.rv-fid-n.gros{display:block;text-align:center;font-size:13px!important;opacity:1!important;color:#6B625C;margin:12px 0 0!important;line-height:1.35;text-wrap:balance;overflow-wrap:anywhere}
-.rv-fid-n.gros b{font-weight:500;color:#1E1C1B}
+.rv-fid-n.gros{display:block;text-align:center;font-size:13px!important;opacity:1!important;color:var(--v-doux,#6B625C);margin:12px 0 0!important;line-height:1.35;text-wrap:balance;overflow-wrap:anywhere}
+.rv-fid-n.gros b{font-weight:500;color:var(--v-fonce,#1E1C1B)}
 .ph-carte{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;border-radius:20px;padding:10px 10px 10px 16px;background:#fff;font-size:14px}.ph-carte b{font-weight:500}
 .ph-carte button{flex:none;border:0;border-radius:99px;background:var(--acc,#1E1C1B);color:#fff;padding:10px 16px;font:inherit;font-size:13px;display:flex;align-items:center;gap:6px}
 .semaine,.nav-sem{touch-action:pan-y}.semaine.suit{transition:none!important}.semaine.glisse{transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .34s}`;
@@ -798,12 +798,12 @@ h3 .lap{font-size:11px;vertical-align:4px}
 (function () {
   const st = document.createElement("style");
   st.textContent = `.an-conf{margin-top:14px;border-radius:20px;background:#fff;padding:16px 16px 14px;text-align:center;animation:anConf .22s cubic-bezier(.2,.8,.2,1)}
-.an-conf b{display:block;font-weight:500;font-size:16px;color:#1E1C1B}.an-conf span{display:block;font-size:13px;color:#6B625C;margin-top:4px;line-height:1.4}
+.an-conf b{display:block;font-weight:500;font-size:16px;color:var(--v-fonce,#1E1C1B)}.an-conf span{display:block;font-size:13px;color:var(--v-doux,#6B625C);margin-top:4px;line-height:1.4}
 .an-conf .an-bts{display:flex;gap:8px;margin-top:14px}.an-conf .an-bts button{flex:1;border:0;border-radius:99px;padding:13px 10px;font:inherit;font-size:14px}
 .an-conf .an-bts+.an-bts{margin-top:8px}
 .an-conf .an-bts.an-col{flex-direction:column;gap:8px}.an-conf .an-bts.an-col button{flex:none;width:100%}
 .an-conf span .an-sans{color:#A04A4A;font-weight:500}
-.an-conf .an-oui{background:#A04A4A;color:#fff}.an-conf .an-non{background:#F3EEE9;color:#1E1C1B}
+.an-conf .an-oui{background:#A04A4A;color:#fff}.an-conf .an-non{background:#F3EEE9;color:var(--v-fonce,#1E1C1B)}
 @keyframes anConf{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}`;
   document.head.appendChild(st);
   document.addEventListener("click", e => { const t = e.target; if (!t.closest) return;
@@ -838,9 +838,9 @@ function libreDuo() {
     <button type="button" data-lb="story">${SV('<rect x="5" y="3" width="14" height="18" rx="4"/><circle cx="12" cy="12" r="3.2"/>')}Partager en story</button></div>`);
 }
 { const st = document.createElement("style"); st.textContent = `
-#E .lb-ou{margin:14px 0 8px;text-align:center;font-size:12px;color:#776D64}
+#E .lb-ou{margin:14px 0 8px;text-align:center;font-size:12px;color:var(--v-doux,#776D64)}
 #E .lb-duo{display:flex;gap:8px;animation:lbIn .25s ease-out both}
-#E .lb-duo button{flex:1;min-width:0;height:46px;border-radius:999px;border:1px solid rgba(30,28,27,.14);background:#fff;color:#1E1C1B;font:inherit;font-size:13.5px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 8px;white-space:nowrap;cursor:pointer;transition:transform .1s;-webkit-tap-highlight-color:transparent}
+#E .lb-duo button{flex:1;min-width:0;height:46px;border-radius:999px;border:1px solid rgba(30,28,27,.14);background:#fff;color:var(--v-fonce,#1E1C1B);font:inherit;font-size:13.5px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 8px;white-space:nowrap;cursor:pointer;transition:transform .1s;-webkit-tap-highlight-color:transparent}
 #E .lb-duo button:active{transform:scale(.95)}
 @keyframes lbIn{from{opacity:0;transform:translateY(6px)}}`; document.head.appendChild(st); }
 document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-lb]"); if (!b) return; e.stopPropagation(); e.preventDefault();

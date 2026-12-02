@@ -9,7 +9,7 @@
 #E .dm-r>div{text-align:center;min-width:0}
 #E .dm-r>div+div{border-left:1px solid rgba(30,28,27,.08)}
 #E .dm-r b{display:block;font:650 24px/1.1 LoginailTitre,Jost,sans-serif;color:var(--v-encre,#1E1C1B);white-space:nowrap}
-#E .dm-r span{display:block;margin-top:4px;font-size:12.5px;color:#8A847E}
+#E .dm-r span{display:block;margin-top:4px;font-size:12.5px;color:var(--v-doux,#8A847E)}
 @keyframes dm-in{from{opacity:0;transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){#E .dm-r{animation:none}}`;
   document.head.appendChild(st);

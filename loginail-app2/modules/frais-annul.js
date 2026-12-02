@@ -4,8 +4,8 @@
    · Un rendez-vous annulé a « Remettre le rendez-vous » (si la place est encore libre) ; remis = ses frais s'enlèvent. Idem « Remettre comme prévu » après « Pas venue ». */
 (function () {
   const st = document.createElement("style");
-  st.textContent = `#E .fa-box{margin-top:12px;padding:13px 14px;border-radius:18px;background:#F7E9EC;text-align:left}
-#E .fa-box b{display:block;font-weight:500;color:#9A5B62;font-size:15px}#E .fa-box small{display:block;font-size:12.5px;color:#776D64;margin-top:3px;line-height:1.4}`;
+  st.textContent = `#E .fa-box{margin-top:12px;padding:13px 14px;border-radius:18px;background:var(--v-h2,#F7E9EC);text-align:left}
+#E .fa-box b{display:block;font-weight:500;color:var(--v-acc,#9A5B62);font-size:15px}#E .fa-box small{display:block;font-size:12.5px;color:var(--v-doux,#776D64);margin-top:3px;line-height:1.4}`;
   document.head.appendChild(st);
   const MC = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
   const court = d => `${d.getDate()} ${MC[d.getMonth()]}`;

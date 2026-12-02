@@ -42,7 +42,7 @@
   animation:gi-menu .32s cubic-bezier(.25,1.2,.5,1) both}
 @keyframes gi-menu{from{opacity:0;transform:scale(.5)}}
 .gi-menu button,.ep-menu button{display:flex!important;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid rgba(30,28,27,.08)!important;
-  border-radius:0!important;background:none;font:400 16px Jost,system-ui,sans-serif!important;color:#1E1C1B;padding:13px 16px!important;text-align:left;cursor:pointer}
+  border-radius:0!important;background:none;font:400 16px Jost,system-ui,sans-serif!important;color:var(--v-fonce,#1E1C1B);padding:13px 16px!important;text-align:left;cursor:pointer}
 .ep-menu button{flex-direction:row-reverse}
 .gi-menu button:first-child,.ep-menu .ep-nom+button{border-top:0!important}
 .gi-menu button:active,.ep-menu button:active{background:rgba(0,0,0,.05)!important}
