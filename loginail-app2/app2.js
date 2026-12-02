@@ -87,6 +87,15 @@ const ouvre = h => { $(".feuille .fc", E).innerHTML = '<button class="fe-x" data
 /* 21/11 (Marie, iPhone : « j'ai ajouté une cliente, je ne peux plus aller sur Clientes ») : sur iPhone, toucher « Ajouter » ne quitte pas la case
    où on écrivait ; la fenêtre partait avec la case encore active (clavier, écran décalé, touchers à côté). On quitte la case et on remet l'écran en place. */
 const ecranEnPlace = () => setTimeout(() => { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; if (window.scrollX || window.scrollY) window.scrollTo(0, 0); }, 120);
+/* 02/12 (Marie : « quand je ferme Modifier, je veux être de retour sur le rendez-vous, pas que ça ferme tout ») :
+   une fenêtre ouverte DEPUIS une autre porte un petit repère <i data-retour="rdv:…"> ou "cli:…" ; la croix, le voile ou le glissé vers le bas
+   ramènent alors à la fenêtre d'avant au lieu de tout fermer. */
+function fermeOuRetour() {
+  const m = E.classList.contains("fe") && $(".feuille .fc [data-retour]", E), v = m ? String(m.dataset.retour).split(":") : [];
+  if (v[0] === "rdv" && (S.rdv || []).concat(S.cloche || []).some(x => x.id === v[1])) return feuilleRdv(v[1]);
+  if (v[0] === "cli" && (S.clientes || []).some(c => c.id === v[1])) return feuilleCliente(v[1]);
+  ferme();
+}
 const ferme = () => { const a = document.activeElement; if (a && a.closest && a.closest(".feuille") && a.blur) a.blur(); E.classList.remove("fe"); ecranEnPlace(); };
 if (matchMedia("(pointer:coarse)").matches) document.addEventListener("focusout", ecranEnPlace);
 /* 21/11 (Marie) : quand on part sur une autre appli (Insta…) et qu'on revient, le clavier ne se rouvre plus tout seul par-dessus ce qu'on écrivait */
@@ -188,25 +197,30 @@ const suppGarde = () => { try { localStorage.setItem("loginail-a-suppr", JSON.st
 function suppLater(id, quand) { SUPP[id] = quand; suppGarde(); suppPasse(); }
 async function suppPasse() { for (const id of Object.keys(SUPP)) { if (Date.now() < SUPP[id]) { setTimeout(suppPasse, SUPP[id] - Date.now() + 500); continue; }
   try { const { error } = await sb.from("rendez_vous").delete().eq("id", id); if (!error) { delete SUPP[id]; suppGarde(); } } catch (e) {} } }
+/* 02/12 : relire la semaine sans faire attendre (après un enregistrement déjà montré à l'écran) */
+function relitDerriere() { return chargeSemaine().then(() => { chargeVisites(); rendu(); }).catch(e => console.warn(e)); }
+/* 02/12 (Marie : « l'appli met du temps, je mets du temps à enregistrer ») : avant, les 4 lectures partaient l'une APRÈS l'autre
+   (4 allers-retours avec le serveur à chaque enregistrement) ; maintenant elles partent toutes en même temps (1 seul temps d'attente). */
 async function chargeSemaine() {
-  const de = S.lundi, a = plusJours(S.lundi, 7);
-  const { data, error } = await sb.from("rendez_vous").select("*, clientes(id,prenom,nom,telephone), prestations(id,nom)")
-    .gte("debut", de.toISOString()).lt("debut", a.toISOString()).order("debut");
-  if (+de !== +S.lundi) return;   /* 22/11 : la réponse d'une semaine déjà quittée n'écrase pas celle affichée */
-  if (error) throw error; S.rdv = (data || []).filter(r => !SUPP[r.id]); if (Object.keys(SUPP).length) suppPasse();
+  const de = S.lundi, a = plusJours(S.lundi, 7), sel = "*, clientes(id,prenom,nom,telephone), prestations(id,nom)";
   /* 25/11 (Marie : « 2 fois, l'accueil ne mettait ni la prochaine cliente ni celle en cours ») : S.rdv ne contenait que la semaine
      affichée dans l'Agenda. Si elle avait regardé une autre semaine (ou le dimanche → « Demain »), aujourd'hui n'y était pas et
      l'accueil était vide. On ajoute donc toujours aujourd'hui et demain (l'agenda trie par jour : ça ne change rien à ce qu'il montre). */
-  const j0 = new Date(); j0.setHours(0, 0, 0, 0); const j2 = plusJours(j0, 2);
-  if (j0 < de || j2 > a) { const r = await sb.from("rendez_vous").select("*, clientes(id,prenom,nom,telephone), prestations(id,nom)").gte("debut", j0.toISOString()).lt("debut", j2.toISOString()).order("debut");
-    if (!r.error) { const deja = new Set(S.rdv.map(x => x.id)); S.rdv = S.rdv.concat((r.data || []).filter(x => !SUPP[x.id] && !deja.has(x.id))); } }
+  const j0 = new Date(); j0.setHours(0, 0, 0, 0); const j2 = plusJours(j0, 2), horsSemaine = j0 < de || j2 > a;
   /* 16/11 : la cloche de l'accueil (réservations en ligne et annulations des clientes depuis hier), quelle que soit la semaine du rendez-vous */
-  try { const hier = new Date(Date.now() - 864e5).toISOString(), sel = "*, clientes(id,prenom,nom,telephone), prestations(id,nom)";
-    const [a, b] = await Promise.all([sb.from("rendez_vous").select(sel).eq("source", "en_ligne").gt("cree_le", hier), sb.from("rendez_vous").select(sel).eq("statut", "annule").gt("annule_le", hier)]);
-    S.cloche = [...((a && a.data) || []), ...((b && b.data) || [])]; } catch (e) {}
-  const d0 = new Date(); d0.setDate(1); d0.setMonth(d0.getMonth() - 1); d0.setHours(0, 0, 0, 0);
-  const t = await sb.from("tickets").select("*").gte("cree_le", d0.toISOString()).order("cree_le", { ascending: false });
-  S.tickets = t.data || [];
+  const hier = new Date(Date.now() - 864e5).toISOString(), d0 = new Date(); d0.setDate(1); d0.setMonth(d0.getMonth() - 1); d0.setHours(0, 0, 0, 0);
+  const sur = p => Promise.resolve(p).catch(e => ({ error: e }));
+  const [sem, auj, cA, cB, t] = await Promise.all([
+    sb.from("rendez_vous").select(sel).gte("debut", de.toISOString()).lt("debut", a.toISOString()).order("debut"),
+    horsSemaine ? sur(sb.from("rendez_vous").select(sel).gte("debut", j0.toISOString()).lt("debut", j2.toISOString()).order("debut")) : null,
+    sur(sb.from("rendez_vous").select(sel).eq("source", "en_ligne").gt("cree_le", hier)),
+    sur(sb.from("rendez_vous").select(sel).eq("statut", "annule").gt("annule_le", hier)),
+    sur(sb.from("tickets").select("*").gte("cree_le", d0.toISOString()).order("cree_le", { ascending: false }))]);
+  if (+de !== +S.lundi) return;   /* 22/11 : la réponse d'une semaine déjà quittée n'écrase pas celle affichée */
+  if (sem.error) throw sem.error; S.rdv = (sem.data || []).filter(r => !SUPP[r.id]); if (Object.keys(SUPP).length) suppPasse();
+  if (auj && !auj.error) { const deja = new Set(S.rdv.map(x => x.id)); S.rdv = S.rdv.concat((auj.data || []).filter(x => !SUPP[x.id] && !deja.has(x.id))); }
+  S.cloche = [...((cA && cA.data) || []), ...((cB && cB.data) || [])];
+  S.tickets = (t && t.data) || [];
 }
 /* 22/11 (Marie : « oui, une seule ») : dès qu'elle a un site, SA liste (celle que les clientes réservent) sert partout : Réglages, agenda, Mon site.
    L'ancienne table « prestations » ne sert plus que sans site, et à garder le lien des rendez-vous (modules/liste-unique.js). */
@@ -626,7 +640,7 @@ E.addEventListener("change", ev => { if (ev.target.id !== "ph-in") return; const
   E.addEventListener("pointermove", ev => { if (ev.target.closest(".idx") && (ev.buttons || ev.pointerType === "touch")) vers(ev); }); }
 { let fy = null, fx = 0;
   E.addEventListener("touchstart", ev => { const f = ev.target.closest(".feuille"); fy = f && E.classList.contains("fe") && f.scrollTop <= 0 && !ev.target.closest("input,textarea,select,.idx,.md-liste") ? ev.touches[0].clientY : null; fx = ev.touches[0].clientX; }, { passive: true });
-  E.addEventListener("touchmove", ev => { if (fy == null) return; const dy = ev.touches[0].clientY - fy, dx = Math.abs(ev.touches[0].clientX - fx); if (dy > 90 && dy > dx * 1.5) { fy = null; ferme(); } else if (dy < -10) fy = null; }, { passive: true }); }
+  E.addEventListener("touchmove", ev => { if (fy == null) return; const dy = ev.touches[0].clientY - fy, dx = Math.abs(ev.touches[0].clientX - fx); if (dy > 90 && dy > dx * 1.5) { fy = null; fermeOuRetour(); } else if (dy < -10) fy = null; }, { passive: true }); }
 /* 21/11 : une seule mise à jour par image, même si elle tape vite ; la case n'est plus refaite (voir garde) */
 let _rc = 0; E.addEventListener("input", ev => { if (ev.target.id === "cherche") { S.cherche = ev.target.value; if (_rc) return; _rc = requestAnimationFrame(() => { _rc = 0; rendu(); const i = $("#cherche", E); if (i && document.activeElement !== i) { const pos = i.value.length; i.focus(); i.setSelectionRange(pos, pos); } }); } });
 E.addEventListener("click", async ev => {
@@ -643,7 +657,7 @@ E.addEventListener("click", async ev => {
   const a = t.closest("[data-a]"); if (!a) return; const k = a.dataset.a;
   try {
     if (k.startsWith("ms-") && MSF[k]) return ouvre(MSF[k](a));
-    if (k === "fermer") ferme();
+    if (k === "fermer") fermeOuRetour();
     else if (k === "cx-envoi") { const m = $("#cx-mail", E).value.trim(); if (!/^\S+@\S+\.\S+$/.test(m)) return dit("Vérifie ton adresse e-mail");
       if (m.toLowerCase() === "demo@loginail.fr" && !/[?&]parcours/.test(location.search)) { try { localStorage.setItem("loginail-demo", "1"); } catch (x) {} location.reload(); return; }   /* 12/11 : le salon de démonstration (aucun e-mail envoyé) */
       a.disabled = true; a.textContent = "Envoi…"; const neuve = !!S.cxNeuve && appliIphone();
@@ -672,11 +686,13 @@ E.addEventListener("click", async ev => {
       if (gene.length && !window.__forceCreneau) return window.__demandeCreneau ? window.__demandeCreneau(gene, deb, fin) : dit("Ce créneau est déjà pris");
       window.__forceCreneau = false;
       const { error } = await sb.from("rendez_vous").insert({ cliente_id: cli?.id || null, prestation_id: p?.id || null, titre: cli ? (p?.nom || null) : (saisie || "Bloqué"), debut: deb.toISOString(), fin: fin.toISOString(), prix: p?.prix ?? null, note: (cli && $("#n-note", E) && $("#n-note", E).value.trim()) || null });
-      if (error) return oups(error); ferme(); await chargeSemaine(); rendu(); dit(tp ? `Rendez-vous enregistré ✓ · + ${tp} min pour ${cli.prenom || "elle"}` : "Rendez-vous enregistré ✓"); }
+      if (error) return oups(error); ferme(); await chargeSemaine(); rendu(); chargeVisites(); dit(tp ? `Rendez-vous enregistré ✓ · + ${tp} min pour ${cli.prenom || "elle"}` : "Rendez-vous enregistré ✓"); }
     else if (k === "statut") { const { error } = await sb.from("rendez_vous").update(a.dataset.par === "cliente_salon" ? { statut: a.dataset.s, annule_par: "cliente_salon" } : { statut: a.dataset.s }).eq("id", a.dataset.id); if (error) return oups(error);
       const r0 = (S.rdv || []).concat(S.tous || []).find(x => x.id === a.dataset.id), c0 = r0 && r0.cliente_id && (S.clientes || []).find(x => x.id === r0.cliente_id);
       const annul = !c0 || new Date(r0.debut) < new Date() ? "Rendez-vous annulé" : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((c0.email || "").trim()) ? "Annulé · la cliente reçoit un e-mail dans 1 minute" : "Annulé · pense à prévenir la cliente (pas d’e-mail)";
-      ferme(); await chargeSemaine(); chargeVisites(); rendu(); dit({ fini: "C’est noté ✓", absente: "Marquée pas venue", annule: annul, prevu: "Remis comme prévu" }[a.dataset.s]); }
+      /* 02/12 : on montre tout de suite le nouvel état, la relecture du serveur se fait derrière (plus d'attente) */
+      if (r0) { r0.statut = a.dataset.s; if (a.dataset.s === "annule") r0.annule_le = new Date().toISOString(); }
+      ferme(); rendu(); dit({ fini: "C’est noté ✓", absente: "Marquée pas venue", annule: annul, prevu: "Remis comme prévu" }[a.dataset.s]); relitDerriere(); }
     /* 17/11 (Marie) : rendez-vous annulé → « Supprimer le créneau » : il disparaît de l'agenda.
        Si la pro vient d'annuler et que l'e-mail « Rendez-vous annulé » n'est pas encore parti (il part 1 minute après), on attend 2 minutes avant d'effacer pour de bon. */
     else if (k === "rdv-suppr") { const id = a.dataset.id, r0 = (S.rdv || []).concat(S.cloche || []).find(x => x.id === id);
@@ -706,7 +722,8 @@ E.addEventListener("click", async ev => {
       a.disabled = true; const { data: autres } = await sb.from("rendez_vous").select("id,debut,fin,statut").gte("debut", j0.toISOString()).lt("debut", j1.toISOString());
       if ((autres || []).some(x => x.id !== r.id && x.statut !== "annule" && new Date(x.debut) < fin && new Date(x.fin) > deb)) { a.disabled = false; return dit("Ce créneau est déjà pris"); }
       const { error } = await sb.from("rendez_vous").update({ debut: deb.toISOString(), fin: fin.toISOString() }).eq("id", r.id); if (error) { a.disabled = false; return oups(error); }
-      await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit("Rendez-vous décalé ✓"); }
+      r.debut = deb.toISOString(); r.fin = fin.toISOString();   /* 02/12 : montré tout de suite, relu derrière */
+      ferme(); rendu(); dit("Rendez-vous décalé ✓"); relitDerriere(); }
     else if (k === "cli-nouv") feuilleCliente(null);
     else if (k === "cli-ok") { const v = { prenom: majMots($("#c-p", E).value.trim()), nom: majMots($("#c-n", E).value.trim()) || null, telephone: $("#c-t", E).value.trim() || null, email: $("#c-e", E).value.trim() || null, anniversaire: $("#c-a", E).value || null, notes: $("#c-no", E).value.trim() || null, ok_sms_anniv: !!($("#c-oka", E) && $("#c-oka", E).checked), instagram: igPropre($("#c-ig", E) && $("#c-ig", E).value) || null };
       if (!v.prenom && v.instagram) v.prenom = "@" + v.instagram;   /* 21/11 : une cliente venue par Insta, sans prénom connu */

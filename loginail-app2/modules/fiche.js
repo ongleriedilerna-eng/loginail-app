@@ -218,7 +218,8 @@
     ID = R.id; ONG = R.ong; SAISIE = null; OUV = null; montre(); const z = $(".feuille", E); if (z) z.scrollTop = R.y; glisse(-1); chargeRdv(); }
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest(".fc [data-rdv], .fc [data-a='decaler']"); if (!a || !$(".fc .fi-sw", E)) return;
     const z = $(".feuille", E); RETOUR = { id: ID, ong: ONG, y: z ? z.scrollTop : 0 }; setTimeout(() => { if (RETOUR && E.classList.contains("fe") && !$(".fc .fi-sw", E)) glisse(1); }); }, true);
-  document.addEventListener("click", e => { if (!RETOUR || !E.classList.contains("fe") || $(".fc .fi-sw", E) || $("#c-p", E)) return;
+  /* 02/12 : une fenêtre qui a son propre retour (Modifier → le rendez-vous, app2.js fermeOuRetour) le garde */
+  document.addEventListener("click", e => { if (!RETOUR || !E.classList.contains("fe") || $(".fc .fi-sw", E) || $("#c-p", E) || $(".fc [data-retour]", E)) return;
     const x = e.target.closest && e.target.closest('[data-a="fermer"], .voile'); if (!x) return; e.stopPropagation(); e.preventDefault(); const a = document.activeElement; if (a && a.blur) a.blur(); retour(); }, true);
   /* la feuille se ferme PENDANT que le doigt glisse (app2.js, touchmove) : « doigt » ne vaut vrai que le temps de ce mouvement */
   addEventListener("touchmove", () => { doigt = true; setTimeout(() => { doigt = false; }); }, { capture: true, passive: true });

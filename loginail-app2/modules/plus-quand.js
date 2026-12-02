@@ -117,22 +117,36 @@
     const p = laPresta(), seule = Q.P.length < 2;
     const tete = p ? `<button class="pq-presta${seule ? " seule" : ""}" data-pq-menu aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"${seule ? " disabled" : ""}><b>${esc(p.nom)}</b></button><span class="pq-dur">${duree(p.duree)}</span>` : "";
     const menu = seule ? "" : `<div class="pq-menu" role="listbox" aria-label="Pour quelle prestation ?">${Q.P.map((x, k) => `<button role="option" data-pq-p="${k}"${k === Q.p ? ' class="on" aria-selected="true"' : ' aria-selected="false"'}><b>${esc(x.nom)}</b><small>${duree(x.duree)}</small></button>`).join("")}</div>`;
-    ouvre(`<div class="pq${p ? "" : " sans-p"}"><div class="pq-tete"><h3>Quand ?</h3>${tete}</div>${menu}<div class="pq-corps"><div class="pq-racc">${RACC.map(([k, t]) => `<button data-pq-rc="${k}"${Q.rc === k ? ' class="on"' : ""}>${t}</button>`).join("")}</div>
-      <div class="pq-phrase">${phrase()}</div>${calendrier()}<div id="pq-hz">${heures()}</div></div></div>`);
+    const html = `<div class="pq${p ? "" : " sans-p"}"><div class="pq-tete"><h3>Quand ?</h3>${tete}</div>${menu}<div class="pq-corps"><div class="pq-racc">${RACC.map(([k, t]) => `<button data-pq-rc="${k}"${Q.rc === k ? ' class="on"' : ""}>${t}</button>`).join("")}</div>
+      <div class="pq-phrase">${phrase()}</div>${calendrier()}<div id="pq-hz">${heures()}</div></div></div>`;
+    /* 02/12 : rien n'a changé (l'agenda relu dit la même chose) → on ne redessine pas : sinon les heures refont leur petite entrée */
+    if (Q.html === html && E.querySelector(".feuille .pq")) return;
+    Q.html = html; ouvre(html);
     const f = E.querySelector(".feuille"); if (f) f.scrollTop = y;
   }
   async function ouvrir(depart) {
     const a = auj0(); let d = new Date(depart || S.jour || a); d.setHours(0, 0, 0, 0); if (d < a) d = a;
     const P = prestations(); let g = ""; try { g = localStorage.getItem(CLE_P) || ""; } catch (e) {}
     Q = { jour: d, mois: new Date(d.getFullYear(), d.getMonth(), 1), occ: null, rc: null, h: null, P, p: Math.max(0, P.findIndex(p => p.nom === g)) };
-    dessine();
     const q = Q, a0 = plusJours(a, D_ABORD), a1 = finMois(Q.mois), jusqua = a1 > a0 ? a1 : a0;
-    try { q.occ = await lit(a, jusqua); q.lu = jusqua; }
-    catch (e) { q.occ = (S.rdv || []).filter(r => r.statut !== "annule").map(r => [+new Date(r.debut), +new Date(r.fin)]); q.lu = plusJours(a, 7); }   /* sans connexion : seulement la semaine déjà en mémoire */
-    if (Q !== q || !E.querySelector(".pq")) return;
-    const L = libres(Q.jour); if (!(L && L.length)) Q.jour = cherche(Q.jour, () => true) || Q.jour;
-    Q.mois = new Date(Q.jour.getFullYear(), Q.jour.getMonth(), 1); Q.h = (libres(Q.jour) || [])[0] ?? null;
+    /* 02/12 (Marie, vidéo : la fenêtre s'ouvrait sur « Samedi 20 », tout gris, puis sautait au lundi 22 et grandissait) :
+       elle s'ouvre DIRECTEMENT sur le bon jour, avec les rendez-vous déjà en mémoire (S.tous : tout l'agenda, S.rdv : la semaine) ;
+       l'agenda relu sur le serveur ne fait que confirmer — il ne redessine que si quelque chose a vraiment changé. */
+    const enMem = (S.tous || []).concat(S.rdv || []).filter(r => r.statut !== "annule" && r.debut && r.fin).map(r => [+new Date(r.debut), +new Date(r.fin)]);
+    if (S.tous) { q.occ = enMem; q.lu = jusqua; place(); }
     dessine();
+    let serveur = null;
+    try { serveur = await lit(a, jusqua); } catch (e) {}
+    if (Q !== q || !E.querySelector(".pq")) return;
+    if (serveur) { q.occ = serveur; q.lu = jusqua; }
+    else if (!q.occ) { q.occ = enMem; q.lu = plusJours(a, 7); }   /* sans connexion ni mémoire : seulement la semaine déjà lue */
+    place();
+    dessine();
+  }
+  /* le jour montré : celui demandé s'il a de la place, sinon le 1er jour libre après ; l'heure en rose reste celle touchée si elle est encore libre */
+  function place() {
+    const L = libres(Q.jour); if (!(L && L.length)) { const d = cherche(Q.jour, () => true); if (d) { Q.jour = d; Q.mois = new Date(d.getFullYear(), d.getMonth(), 1); } }   /* le mois ne bouge que si le jour change */
+    const H = libres(Q.jour) || []; if (!H.includes(Q.h)) Q.h = H[0] ?? null;
   }
   window.plusQuand = ouvrir;
   async function vers(jour, m) {

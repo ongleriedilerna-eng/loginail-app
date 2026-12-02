@@ -120,7 +120,7 @@
       <div class="lab2">Horaire</div><div id="rv-hor"></div>
       <div class="lab2">Prix</div><input class="champ" id="rv-prix" inputmode="decimal" value="${r.prix ?? t.prix ?? ""}" style="font-size:16px;width:100%;box-sizing:border-box">
       <div class="lab2">Note <small style="text-transform:none;letter-spacing:0;opacity:.6">facultatif</small></div><textarea class="msg" id="rv-note" style="height:80px" placeholder="Par exemple : veut du rouge, 10 minutes de retard la dernière fois">${esc(r.note || "")}</textarea>
-      <div class="rv-bas"><button class="btn" data-rv="ok">Enregistrer</button></div>`); cliZone(false); horaire(); };
+      <div class="rv-bas"><button class="btn" data-rv="ok">Enregistrer</button></div><i hidden data-retour="rdv:${esc(r.id)}"></i>`); cliZone(false); horaire(); };
 
   document.addEventListener("click", async e => { const a = e.target.closest && e.target.closest("[data-rv],[data-rvp]"); if (!a) return; e.stopPropagation();
     if (a.dataset.rvp != null) { const i = +a.dataset.rvp, k = MD.sel.indexOf(i); if (k >= 0) MD.sel.splice(k, 1); else MD.sel.push(i); a.classList.toggle("on", k < 0); const p = document.querySelector("#rv-prix"); if (p && MD.sel.length) p.value = somme(MD.sel).prix; MD.dur = prevue(); horaire(true); return; }
@@ -144,7 +144,12 @@
       let { error } = await sb.from("rendez_vous").update(Object.assign({}, v, { note: note || null })).eq("id", r0.id);
       if (error && /note/.test(error.message || "")) { ({ error } = await sb.from("rendez_vous").update(v).eq("id", r0.id)); if (!error) dit("Enregistré (la note sera disponible bientôt)"); }
       if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
-      await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit(autre ? `Rendez-vous modifié ✓ · maintenant pour ${autre.prenom || nomCli(autre)}` : "Rendez-vous modifié ✓"); } }, true);
+      /* 02/12 (Marie : « quand je ferme Modifier, je veux revenir sur le rendez-vous » + « je mets du temps à enregistrer ») :
+         le rendez-vous est mis à jour tout de suite à l'écran, on revient sur SA fenêtre, et la relecture du serveur se fait derrière. */
+      Object.assign(r0, v, { note: note || null }); if (autre) r0.clientes = { id: autre.id, prenom: autre.prenom, nom: autre.nom, telephone: autre.telephone };
+      if (t) r0.prestations = { id: v.prestation_id, nom: t.nom };
+      MD = null; feuilleRdv(r0.id); rendu(); dit(autre ? `Rendez-vous modifié ✓ · maintenant pour ${autre.prenom || nomCli(autre)}` : "Rendez-vous modifié ✓");
+      if (typeof relitDerriere === "function") relitDerriere(); else { chargeSemaine().then(rendu); chargeVisites(); } } }, true);
 
   /* 3 · l'agenda : « Pas venue » et « Annulé » écrits sur le rendez-vous ; la note en petit */
   const ag0 = VUES.ag;
