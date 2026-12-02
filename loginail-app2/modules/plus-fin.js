@@ -51,13 +51,28 @@ html body #E .vue${V3} :is(.s5-ic,.v-ico) svg{width:17px!important;height:17px!i
 /* 4 · Clientes : ronds du haut, recherche grise avec le tri dedans */
 html body #E .vue[data-p="cl"] .v-rondb.plein{background:${ACC}!important;color:#fff!important;border-color:rgba(255,255,255,.3)!important;
   box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 4px 12px color-mix(in srgb,${ACC} 30%,transparent)!important}
-html body #E .vue[data-p="cl"] .v-cherche{position:relative}
-html body #E .vue[data-p="cl"] label.cherche{height:36px!important;border-radius:11px!important;background:rgba(118,110,100,.11)!important;border:0!important;box-shadow:none!important;
-  padding:0 44px 0 10px!important;gap:8px;color:var(--gris,#857b72)}
-html body #E .vue[data-p="cl"] label.cherche svg{width:16px;height:16px}
-html body #E .vue[data-p="cl"] label.cherche input{font-size:16px!important}
-html body #E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"]{position:absolute!important;right:2px;top:50%;margin-top:-17px;background:none!important;border:0!important;box-shadow:none!important;
+/* 02/12, 9 h 16 (Marie, capture des Réglages d'iOS 26 : « en haut, elle ne bouge pas, mais elle doit être ronde ») :
+   la recherche = une pilule de verre ronde, qui reste collée en haut sous la bande du petit titre (D188) ; la liste passe dessous.
+   Le haut de Clientes « s'ouvre » (display:contents) pour que la recherche puisse rester collée à l'écran qui défile, et pas à son petit bloc. */
+html body #E .vue[data-p="cl"] .v-haut-cl{display:contents}
+html body #E .vue[data-p="cl"] .v-cherche{position:sticky!important;top:calc(max(52px,env(safe-area-inset-top,0px) + 44px) - 62px);z-index:50!important;
+  margin:14px -22px 12px!important;padding:8px 22px!important;background:transparent;transition:background-color .2s}
+/* (collée = mesurée depuis le contenu de l'écran : on enlève sa marge du haut, 62 px, ou plus sous l'encoche de l'iPhone) */
+html.plein body #E .vue[data-p="cl"] .v-cherche{top:calc(max(52px,env(safe-area-inset-top,0px) + 44px) - max(62px,env(safe-area-inset-top,0px) + 40px))}
+html body #E .vue[data-p="cl"].vf-colle label.cherche{background:rgba(255,255,255,.92)!important}
+html body #E .vue[data-p="cl"].vf-colle .v-cherche{background:color-mix(in srgb,var(--v-c,#F6F3EF) 88%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:.5px solid rgba(30,28,27,.06)}
+#E.vf-cl-colle .gi-bande{border-bottom-color:transparent}
+:is(html body #E .vue[data-p="cl"],#E .pr-haut) label.cherche{height:44px!important;border-radius:999px!important;background:rgba(255,255,255,.72)!important;border:.5px solid rgba(255,255,255,.9)!important;
+  box-shadow:0 2px 10px rgba(120,60,70,.08)!important;-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);
+  padding:0 48px 0 16px!important;gap:8px;color:var(--gris,#857b72)}
+#E .pr-haut label.cherche{padding-right:16px!important}
+:is(html body #E .vue[data-p="cl"],#E .pr-haut) label.cherche svg{width:17px;height:17px;flex:none}
+:is(html body #E .vue[data-p="cl"],#E .pr-haut) label.cherche input{font-size:16px!important}
+html body #E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"]{position:absolute!important;right:28px;top:50%;margin-top:-17px;background:none!important;border:0!important;box-shadow:none!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:${ACC}!important}
+@media (prefers-reduced-transparency:reduce){:is(html body #E .vue[data-p="cl"],#E .pr-haut) label.cherche{background:#fff!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+  html body #E .vue[data-p="cl"].vf-colle .v-cherche{background:var(--v-c,#F6F3EF);-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 /* 5 · Mon site */
 html body #E .vue[data-p="si"].vf-si :is(.po-fete,.psi-gros,.msh,.v-apercu .v-bas,.v-apercu .v-nomsite){display:none!important}
@@ -160,6 +175,10 @@ html body #E .vue[data-p="re"] .pro-carte.vf-pro{display:grid!important;grid-tem
     const v = E.querySelector(":scope>.vue.on");
     const on = !!v && /^(cl|si|re)$/.test(v.dataset.p) && v.scrollHeight - v.scrollTop - v.clientHeight > 4;
     E.classList.toggle("vf-bas-on", on);
+    /* la recherche de Clientes est collée en haut : son fond devient la suite de la bande du petit titre */
+    const c = v && v.dataset.p === "cl" && v.querySelector(".v-cherche"), b = E.querySelector(".gi-bande");
+    const colle = !!c && v.scrollTop > 0 && c.getBoundingClientRect().top - E.getBoundingClientRect().top <= (b ? b.getBoundingClientRect().height : 52) + 1;
+    if (v) v.classList.toggle("vf-colle", colle); E.classList.toggle("vf-cl-colle", colle);
   }
   document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("vue")) bas(); }, true);
   addEventListener("resize", bas);
