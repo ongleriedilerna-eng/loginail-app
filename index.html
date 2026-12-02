@@ -11,11 +11,11 @@
 <meta name="apple-mobile-web-app-title" content="Loginail">
 <link rel="icon" href="loginail-app2/icone-appli.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="loginail-app2/icone.png?v=2">
-<link rel="preload" href="loginail-app2/polices/LiterataItalique-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link href="loginail-app2/polices.css?v=0112blk" rel="stylesheet">
+<link rel="preload" href="loginail-app2/polices/Unbounded-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link href="loginail-app2/polices.css?v=typo0212" rel="stylesheet">
 <link href="loginail-site/polices-sites.css" rel="stylesheet">
 <link href="loginail-app2/demo.css?v=1711sc" rel="stylesheet">
-<link href="loginail-app2/apple.css?v=0112gl" rel="stylesheet">
+<link href="loginail-app2/apple.css?v=typo0212" rel="stylesheet">
 <style>
 /* la vraie appli : un téléphone sur l'ordinateur, plein écran sur téléphone */
 .rangee{padding:20px 16px}
@@ -52,11 +52,11 @@ html.cx-ordi .ecran{width:100%!important;height:100%!important;border-radius:0!i
 .cxo-boite{text-align:center;max-width:560px;width:100%;position:relative;z-index:2;animation:cxoIn .5s cubic-bezier(.2,.8,.2,1) both}
 @keyframes cxoIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .cxo .cxo-k{display:block;text-align:center;font:500 12px Jost;letter-spacing:.22em;text-transform:uppercase;color:#B03562}
-.cxo .serif{font-family:'Literata Italique',Georgia,serif;font-weight:650;letter-spacing:-.01em;line-height:1.04}
+.cxo .serif{font-family:Unbounded,Jost,sans-serif;font-weight:650;letter-spacing:-.01em;line-height:1.04}
 /* 28/11 nuit (D149, Marie : « on fait tout avec Literata italique […] pour l'appli quand elle démarre ») : les titres des écrans du début = Literata italique,
    comme les onglets (D148). 1re ouverture (modules/premiere-ouverture.js, qui pose ses propres styles plus loin : d'où « html #E ») : seule l'écriture change, couleurs et nacré gardés. */
-.cx h1{font-family:'Literata Italique',Georgia,serif;font-weight:650;letter-spacing:-.01em}
-html #E .po h2,html #E .po h2 em,html #E .po-bienv h2,html #E .po .po-n,html #E .po .po-n em,html #E .po-prix b,html #E .po-fete b{font-family:'Literata Italique',Georgia,serif;font-style:normal;font-weight:650;letter-spacing:-.01em}
+.cx h1{font-family:Unbounded,Jost,sans-serif;font-weight:650;letter-spacing:-.01em}
+html #E .po h2,html #E .po h2 em,html #E .po-bienv h2,html #E .po .po-n,html #E .po .po-n em,html #E .po-prix b,html #E .po-fete b{font-family:Unbounded,Jost,sans-serif;font-style:normal;font-weight:650;letter-spacing:-.01em}
 .cxo .serif em{font-style:normal;color:#B03562;white-space:nowrap}
 .cxo-boite h1{font-size:clamp(44px,4.8vw,66px);margin:16px 0 0}
 .cxo-boite h1 .l2{display:block;font-size:.46em;margin-top:.45em;color:#B03562}
@@ -165,12 +165,12 @@ html.plein .ecran{-webkit-user-select:none;user-select:none;-webkit-touch-callou
 <script src="loginail-app2/modules/charge-perso.js?v=0212lf"></script>
 <script src="loginail-app2/modules/suite.js?v=0212fr"></script>
 <script src="loginail-app2/modules/aide.js?v=0112ins"></script>
-<script src="loginail-app2/modules/rdv.js?v=0212fr"></script>
-<script src="loginail-app2/modules/vernis.js?v=0212pd"></script>
+<script src="loginail-app2/modules/rdv.js?v=typo0212"></script>
+<script src="loginail-app2/modules/vernis.js?v=typo0212"></script>
 <script src="loginail-app2/modules/epingle.js?v=0212g"></script>
 <script src="loginail-app2/modules/dispos.js?v=0112ins"></script>
 <script src="loginail-app2/modules/numeros.js?v=2111num"></script>
-<script src="loginail-app2/modules/attente.js?v=0212att"></script>
+<script src="loginail-app2/modules/attente.js?v=typo0212"></script>
 <script src="loginail-app2/modules/pause.js?v=2111pm"></script>
 <script src="loginail-app2/modules/avant-partage.js?v=2211ret"></script>
 <script src="loginail-app2/modules/actualise.js?v=0312g"></script>
@@ -194,7 +194,7 @@ html.plein .ecran{-webkit-user-select:none;user-select:none;-webkit-touch-callou
 <script src="loginail-app2/modules/rappel-legal.js?v=2411fa"></script>
 <script src="loginail-app2/modules/mes-dispos.js?v=0112ins"></script>
 <script src="loginail-app2/modules/rappel-sms.js?v=2211rs"></script>
-<script src="loginail-app2/modules/monsite-haut.js?v=0112ins"></script>
+<script src="loginail-app2/modules/monsite-haut.js?v=typo0212"></script>
 <script src="loginail-app2/modules/prestations-rdv.js?v=0212fr"></script>
 <script src="loginail-app2/modules/temps-plus.js?v=2411e"></script>
 <script src="loginail-app2/modules/aujourdhui.js?v=2411d118"></script>
@@ -202,26 +202,27 @@ html.plein .ecran{-webkit-user-select:none;user-select:none;-webkit-touch-callou
 <script src="loginail-app2/modules/feries.js?v=2511v73"></script>
 <script src="loginail-app2/modules/reviennent.js?v=2511v73"></script>
 <script src="loginail-app2/modules/le-suivant.js?v=0112hh"></script>
-<script src="loginail-app2/modules/urssaf.js?v=2711d131x"></script>
+<script src="loginail-app2/modules/urssaf.js?v=typo0212"></script>
 <script src="loginail-app2/modules/verre.js?v=2811vr"></script>
 <script src="loginail-app2/modules/avis.js?v=2911d158b"></script>
 <script src="loginail-app2/modules/fiche-nom.js?v=2911fn"></script>
 <script src="loginail-app2/modules/fete-du-jour.js?v=0112ins"></script>
 <script src="loginail-app2/modules/abonnement.js?v=0112ins"></script>
-<script src="loginail-app2/modules/creer-site.js?v=0112ins"></script>
-<script src="loginail-app2/modules/premiere-ouverture.js?v=0212lf"></script>
-<script src="loginail-app2/modules/pro.js?v=0212proC"></script>
+<script src="loginail-app2/modules/creer-site.js?v=typo0212"></script>
+<script src="loginail-app2/modules/premiere-ouverture.js?v=typo0212"></script>
+<script src="loginail-app2/modules/pro.js?v=typo0212"></script>
 <script src="loginail-app2/modules/apple.js?v=0212fr"></script>
 <script src="loginail-app2/modules/cartes.js?v=0112cc"></script>
-<script src="loginail-app2/modules/accueil-0112.js?v=0112acc"></script>
+<script src="loginail-app2/modules/accueil-0112.js?v=typo0212"></script>
 <script src="loginail-app2/modules/ronds-taille.js?v=0212r"></script>
 <script src="loginail-app2/modules/attente-pro.js?v=0212att3"></script>
 <script src="loginail-app2/modules/boutons-verre.js?v=0212g"></script>
 <script src="loginail-app2/modules/depenses.js?v=0212dep"></script>
-<script src="loginail-app2/modules/gestes-iphone.js?v=0212g"></script>
+<script src="loginail-app2/modules/gestes-iphone.js?v=typo0212"></script>
 <script src="loginail-app2/modules/barre-doigt.js?v=0212bd"></script>
-<script src="loginail-app2/modules/plus-fin.js?v=0212proC"></script>
+<script src="loginail-app2/modules/plus-fin.js?v=typo0212"></script>
 <script src="loginail-app2/modules/glisser-site.js?v=0312j"></script>
+<script src="loginail-app2/modules/typo-ciel.js?v=typo0212"></script>
 
 </body>
 </html>

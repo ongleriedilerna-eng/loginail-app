@@ -372,7 +372,7 @@
 /* les titres : écrits normalement, Cormorant pour le grand titre */
 #E .tete{align-items:flex-end;margin-bottom:0;gap:10px}
 #E .tete small{font-size:13px;letter-spacing:0;text-transform:none;color:var(--gris)}
-#E .tete h1{font:650 38px/1.05 'Literata Italique',Georgia,serif;margin:2px 0 0;letter-spacing:-.01em;color:var(--v-encre)}   /* 28/11 (D148, Marie) : Literata italique (88 % de taille via polices.css) à la place d'Italiana */
+#E .tete h1{font:650 38px/1.05 Unbounded,Jost,sans-serif;margin:2px 0 0;letter-spacing:-.01em;color:var(--v-encre)}   /* 28/11 (D148, Marie) : Literata italique (88 % de taille via polices.css) à la place d'Italiana */
 #E .tete h1 em{font-style:normal;color:var(--v-acc)}
 #E .v-haut-acc .tete h1 em{color:inherit}   /* 29/11 (D165, Marie : « je voulais qu'il soit noir, pas qu'il change de couleur ») : la date de l'Accueil reste foncée, dans toutes les couleurs */
 #E .v-btns{display:flex;gap:8px;flex:none}#E .v-cloche{position:relative}#E .v-cloche svg{transform-origin:50% 12%}
@@ -381,7 +381,7 @@
 @keyframes v-sonne{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-11deg)}45%{transform:rotate(7deg)}60%{transform:rotate(-4deg)}75%{transform:rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){#E .v-cloche.sonne svg{animation:none}}
 #E .v-bv{position:relative;z-index:1;background:#fff;border-radius:24px;padding:20px 18px 16px;margin:18px 0 4px;box-shadow:0 18px 40px -26px color-mix(in srgb,var(--v-acc) 70%,#000);overflow:hidden;transition:opacity .22s ease,transform .22s ease,max-height .3s ease .12s,margin .3s ease .12s,padding .3s ease .12s;animation:vBvMonte .45s cubic-bezier(.2,.8,.2,1) .15s both}
-#E .v-bv-t{font:500 26px/1.1 'Cormorant Garamond',Georgia,serif;color:var(--v-fonce)}#E .v-bv-t em{font-style:italic;color:var(--v-acc)}
+#E .v-bv-t{font:500 26px/1.1 Unbounded,Jost,sans-serif;color:var(--v-fonce)}#E .v-bv-t em{font-style:italic;color:var(--v-acc)}
 #E .v-bv p{font-size:13.5px;color:#776D64;margin:6px 0 12px;line-height:1.45}
 #E .v-bv-it{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:14px;line-height:1.3;animation:vBvVient .35s ease both}
 #E .v-bv-it small{display:block;font-size:12px;color:#776D64;margin-top:1px}#E .v-bv .v-ico{width:34px;height:34px;border-radius:11px}
@@ -444,7 +444,7 @@
 #E .toast{background:var(--v-fonce);border-radius:14px}
 #E .feuille{background:var(--v-c)}
 #E .feuille:has(.fi-sw){height:100%}   /* 18/11 (Marie) : la fiche d'une cliente s'ouvre tout de suite en grand (avant : petite, puis elle grandissait quand l'historique arrivait) */
-#E .feuille h3{font:650 28px/1.1 'Literata Italique',Georgia,serif;letter-spacing:-.01em}   /* 29/11 (D149, Marie : « Nouvelle cliente, l'écriture me plaît pas ») : titres des fiches en Literata italique, comme les titres des onglets */
+#E .feuille h3{font:650 28px/1.1 Unbounded,Jost,sans-serif;letter-spacing:-.01em}   /* 29/11 (D149, Marie : « Nouvelle cliente, l'écriture me plaît pas ») : titres des fiches en Literata italique, comme les titres des onglets */
 /* 29/11 (Marie : « je veux que Ajouter soit visible, la note plus petite ») : la note fait 1 ligne et grandit quand on écrit ; le bouton Ajouter / Enregistrer reste toujours visible en bas */
 #E .fc #c-no{height:50px;min-height:50px;max-height:150px;overflow-y:auto}
 #E .fc [data-a="cli-ok"]{position:sticky;bottom:-56px;z-index:3;margin-top:24px;box-shadow:0 0 0 10px var(--v-c),0 -10px 12px 4px var(--v-c)}
@@ -466,18 +466,18 @@
 #E .v-rond .p{fill:none;stroke:color-mix(in srgb,var(--v-acc) 62%,#fff);stroke-width:4.5;stroke-linecap:round;transition:stroke .6s}
 #E .v-rond .bl{fill:#fff;stroke:color-mix(in srgb,var(--v-acc) 62%,#fff);stroke-width:2.4;transition:stroke .6s}
 #E .v-rond .t{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
-#E .v-rond .t b{font:500 29px/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums}#E .v-rond .t b.h{font-size:23px}#E .v-rond .t small{display:block;font-size:11px;color:var(--gris);margin-top:2px}#E .v-rond .t small:empty{display:none}
+#E .v-rond .t b{font:500 29px/1 Unbounded,Jost,sans-serif;font-variant-numeric:lining-nums}#E .v-rond .t b.h{font-size:23px}#E .v-rond .t small{display:block;font-size:11px;color:var(--gris);margin-top:2px}#E .v-rond .t small:empty{display:none}
 #E .v-rond.vite .p,#E .v-rond.vite .bl{stroke:#E58A8A}#E .v-rond.vite{animation:vRond 2.4s ease-in-out infinite}
 @keyframes vRond{50%{transform:scale(1.03)}}
 @media (prefers-reduced-motion:reduce){#E .v-rond.vite{animation:none}}
 #E .v-prochain .v-cli{padding-right:4px}
 #E .v-lab{font-size:12.5px;color:var(--gris)}
 #E .v-grand{display:flex;align-items:baseline;gap:10px;margin:2px 0 12px}
-#E .v-grand b{font:500 52px/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums}
+#E .v-grand b{font:500 52px/1 Unbounded,Jost,sans-serif;font-variant-numeric:lining-nums}
 #E .v-grand span{font-size:13px;color:var(--v-acc)}
 #E .v-cli{display:flex;align-items:center;gap:12px;font-size:15px}
 #E .v-cli small,#E .v-maint small{display:block;font-size:13px;color:var(--gris)}
-#E .v-av{width:42px;height:42px;border-radius:50%;background:var(--v-rose);color:var(--v-acc);display:grid;place-items:center;font:500 18px 'Cormorant Garamond',Georgia,serif;flex:none}
+#E .v-av{width:42px;height:42px;border-radius:50%;background:var(--v-rose);color:var(--v-acc);display:grid;place-items:center;font:500 18px Unbounded,Jost,sans-serif;flex:none}
 #E .v-av.petit{width:34px;height:34px;font-size:15px}
 #E .v-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 #E .v-annonce{background:var(--v-rose);border-radius:16px;padding:12px 14px;margin:0 0 22px;font-size:14px}
@@ -488,12 +488,12 @@
 #E .v-chemin{background:#fff;border:1px solid var(--v-trait);border-radius:18px;padding:12px 14px 11px;margin:4px 0 6px}
 #E .v-ch-k{font-size:12px;color:var(--gris);margin-bottom:6px}
 #E .v-ch-l{display:flex;align-items:flex-start;gap:6px}#E .v-ch-l>div{flex:1;min-width:0}
-#E .v-ch-l b{display:block;font:500 22px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;color:var(--v-encre)}#E .v-ch-l span{display:block;font-size:11.5px;color:var(--gris);line-height:1.3}
+#E .v-ch-l b{display:block;font:500 22px/1.1 Unbounded,Jost,sans-serif;font-variant-numeric:lining-nums;color:var(--v-encre)}#E .v-ch-l span{display:block;font-size:11.5px;color:var(--gris);line-height:1.3}
 #E .v-ch-l i{font-style:normal;color:var(--v-acc);opacity:.6;padding-top:3px}
 #E .v-ch-s{font-size:11.5px;color:var(--gris);margin-top:7px;border-top:1px solid var(--v-trait);padding-top:7px}#E .v-chiffres.v-c1{grid-template-columns:1fr}
 #E .v-chiffres div{padding:0 4px;min-width:0}
 #E .v-chiffres div+div{border-left:1px solid var(--v-trait);padding-left:16px}
-#E .v-chiffres b{display:block;font:500 28px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;white-space:nowrap}
+#E .v-chiffres b{display:block;font:500 28px/1.1 Unbounded,Jost,sans-serif;font-variant-numeric:lining-nums;white-space:nowrap}
 #E .vue[data-p="acc"] .v-chiffres b{font:500 clamp(15px,4.9vw,19px)/30px Jost,sans-serif;letter-spacing:.16em;color:var(--v-acc)}@media(max-width:359px){#E .vue[data-p="acc"] .v-chiffres b{letter-spacing:.05em}}   /* 30/11 (D168, Marie : « c'est la numéro 1 ») : les 3 chiffres de l'Accueil comme le mois NOVEMBRE de l'Agenda */
 #E .v-chiffres span{font-size:12.5px;color:var(--gris)}
 #E .v-maint{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid var(--v-trait);font-size:15px;cursor:pointer}
@@ -526,7 +526,7 @@
 #E .semaine{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0}
 #E .semaine button{width:auto;height:auto;padding:8px 0 10px;border-radius:16px;gap:2px;background:none;color:inherit;transition:background .2s}
 #E .semaine button small{font-size:11.5px;color:var(--gris)}
-#E .semaine button b{font:500 22px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;color:var(--v-encre)}
+#E .semaine button b{font:500 22px/1.1 Unbounded,Jost,sans-serif;font-variant-numeric:lining-nums;color:var(--v-encre)}
 #E .semaine button i{width:4px;height:4px;margin-top:3px;background:transparent}
 #E .semaine button.plein i{background:var(--v-acc);opacity:.6}
 #E .semaine button.on{background:var(--v-acc,#B5475E)}   /* 29/11 (Marie) : le jour choisi dans la couleur de l'appli, plus en noir */
@@ -638,11 +638,11 @@
 #E .v-filtres button{flex:none;height:34px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.75);border:1px solid var(--v-trait);font:inherit;font-size:13px;color:inherit;cursor:pointer;transition:background .2s,color .2s}
 #E .v-filtres button.on{background:var(--v-fonce);color:#fff;border-color:var(--v-fonce)}
 #E .vue[data-p="cl"] .v-groupe{margin-right:14px}
-#E .v-lettre{font:500 20px 'Cormorant Garamond',Georgia,serif;color:var(--v-acc);margin:14px 0 6px 2px}
+#E .v-lettre{font:500 20px Unbounded,Jost,sans-serif;color:var(--v-acc);margin:14px 0 6px 2px}
 #E .v-groupe:first-of-type .v-lettre{margin-top:4px}
 #E .v-liste{padding:2px 16px}
 #E .cli{border-bottom-color:var(--v-trait);font-size:15px}
-#E .cli .av{background:var(--v-rose);color:var(--v-acc);font:500 16px 'Cormorant Garamond',Georgia,serif}
+#E .cli .av{background:var(--v-rose);color:var(--v-acc);font:500 16px Unbounded,Jost,sans-serif}
 #E .cli b{font-size:15px}
 #E .cli span{font-size:12.5px;color:var(--gris)}
 #E .cli .fl{margin-left:auto;color:#C4BAB1;font-size:18px;font-style:normal}
@@ -661,7 +661,7 @@
 #E .v-img{height:190px;background:var(--v-rose) center/cover;position:relative;cursor:pointer}
 #E .v-img:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.5))}
 #E .v-img.sans:after{display:none}
-#E .v-nomsite{position:absolute;left:16px;right:16px;bottom:12px;z-index:2;color:#fff;font:600 30px/1.05 'Cormorant Garamond',Georgia,serif;text-shadow:0 1px 12px rgba(0,0,0,.25);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#E .v-nomsite{position:absolute;left:16px;right:16px;bottom:12px;z-index:2;color:#fff;font:600 30px/1.05 Unbounded,Jost,sans-serif;text-shadow:0 1px 12px rgba(0,0,0,.25);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #E .v-img.sans .v-nomsite{color:var(--v-fonce);text-shadow:none}
 #E .v-bas{display:flex;align-items:center;gap:10px;padding:14px 16px;font-size:15px}
 #E .v-voir{cursor:pointer;flex:1;min-width:0}
@@ -675,14 +675,14 @@
 #E .v-ronds-t button{width:32px;height:32px;flex:none;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.06);transition:box-shadow .2s,transform .12s}
 #E .v-ronds-t button.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--v-fonce)}
 #E .v-danger .t{color:#A04A4A}
-#E .fi-pas b{font:500 22px 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;min-width:24px;text-align:center}
+#E .fi-pas b{font:500 22px Unbounded,Jost,sans-serif;font-variant-numeric:lining-nums tabular-nums;min-width:24px;text-align:center}
 #E .fi-pas button{background:var(--v-rose)!important;color:var(--v-fonce)!important;border:0!important}
 #E .fi-puces button{border-radius:99px;border:1px solid var(--v-trait);background:#fff;height:34px;padding:0 14px;font-size:13px}
 #E .fi-in{border:1px solid var(--v-trait);border-radius:14px;background:#fff;padding:10px 14px}
 #E .vue[data-p="re"] .ligne:is([data-s5="plusieurs"],[data-a="export"],[data-a="suppr"],[data-a="lien"],[data-a="lien2"],[data-a="deco"]) .s5-ic{display:none}
 #E .v-fid{padding:2px 0 14px}
 #E .v-fid-carte{border-radius:18px;padding:14px 16px;background:linear-gradient(135deg,var(--v-fonce),color-mix(in srgb,var(--v-fonce) 70%,var(--v-acc)));color:#fff}
-#E .v-fid-t{display:flex;justify-content:space-between;gap:10px;font:500 17px 'Cormorant Garamond',Georgia,serif}
+#E .v-fid-t{display:flex;justify-content:space-between;gap:10px;font:500 17px Unbounded,Jost,sans-serif}
 #E .v-fid-p{display:grid;gap:6px;margin:12px 0 10px}#E .v-fid-p.serre{gap:3px}
 #E .v-fid-p i{aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.45);transition:background .2s}
 #E .v-fid-p i.ok{background:var(--v-rose);border-color:var(--v-rose)}

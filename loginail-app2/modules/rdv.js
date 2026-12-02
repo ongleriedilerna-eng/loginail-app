@@ -12,7 +12,7 @@
 #E .fc .rv-duo .btn{flex:1 1 0;width:auto;min-width:0;height:46px;margin:0;border-radius:999px;white-space:nowrap}
 .fc .fiche-t h3[data-cli]{cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .rv-hor{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 11px 11px 16px;border-radius:18px;background:#fff;border:1px solid rgba(30,28,27,.1)}
-.rv-hor b{display:block;font:400 26px/1.1 'Italiana','Cormorant Garamond',Georgia,serif;white-space:nowrap}
+.rv-hor b{display:block;font:400 26px/1.1 Unbounded,Jost,sans-serif;white-space:nowrap}
 .rv-hor b i{font-style:normal;opacity:.45;margin:0 3px}
 .rv-hor b span{display:inline-block}.rv-hor b span.pop{animation:rvpop .28s ease-out}
 @keyframes rvpop{0%{transform:translateY(6px);opacity:.2}}

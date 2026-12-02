@@ -13,7 +13,7 @@
 .at-carte{background:#fff;border-radius:20px;padding:2px 14px;margin-top:14px;text-align:left}
 .at-l{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid rgba(30,28,27,.08)}
 .at-l:last-child{border-bottom:0}
-.at-av{width:34px;height:34px;border-radius:50%;background:var(--v-rose,#FBEAEE);color:var(--v-acc,#B5475E);display:grid;place-items:center;font:400 15px "Cormorant Garamond",serif;flex:none}
+.at-av{width:34px;height:34px;border-radius:50%;background:var(--v-rose,#FBEAEE);color:var(--v-acc,#B5475E);display:grid;place-items:center;font:400 15px Unbounded,Jost,sans-serif;flex:none}
 .at-tx{flex:1;min-width:0}.at-tx b{display:block;font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at-tx span{display:block;font-size:12px;color:#776D64;line-height:1.4}
 .at-bt{width:36px;height:36px;border-radius:50%;border:0;background:#2A1B1E;color:#fff;display:grid;place-items:center;flex:none;text-decoration:none}
 .at-bt.cl{background:#F3EEEA;color:#2A1B1E}

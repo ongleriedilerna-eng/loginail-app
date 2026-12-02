@@ -83,7 +83,7 @@ html #E{transition:background-color .45s ease}html #E.fe{background-color:#14121
    « Quand ? » façon Calendrier de l'iPhone : un seul titre, la prestation en minuscules dans une pastille,
    le mois à gauche avec deux flèches simples, plus de jours barrés, plus de capitales espacées. */
 html #E .feuille .pq-tete{align-items:center;padding:0 40px 14px}
-html #E .feuille .pq h3{font:italic 600 26px/1.15 Literata,Georgia,serif;letter-spacing:-.01em;text-transform:none;color:var(--v-fonce,#2A1B1E)}
+html #E .feuille .pq h3{font:italic 600 26px/1.15 Unbounded,Jost,sans-serif;letter-spacing:-.01em;text-transform:none;color:var(--v-fonce,#2A1B1E)}
 html #E .feuille .pq-presta{margin-top:10px;padding:7px 14px;border-radius:999px;background:var(--v-rose,#F5E6E4);font:500 15px/1.25 Jost,sans-serif;letter-spacing:0;text-transform:none;color:var(--v-acc,#B5475E)}
 html #E .feuille .pq-dur{margin-top:6px;font-size:13px;font-weight:400;color:var(--gris,#776D64)}
 html #E .feuille .pq-racc{flex-wrap:nowrap;overflow-x:auto;margin:0 -24px 14px;padding:0 24px}
@@ -91,7 +91,7 @@ html #E .feuille .pq-racc button{height:34px;padding:0 14px;border:0;background:
 html #E .feuille .pq-racc button.on{background:var(--v-acc,#B5475E);color:#fff;border:0}
 html #E .feuille .pq-phrase{font-size:16px;font-weight:500;color:var(--v-fonce,#2A1B1E);margin:0 0 12px}
 html #E .feuille .pq-mois{margin:0 0 6px;padding-left:4px}
-html #E .feuille .pq-mois b{order:-1;margin-right:auto;font:italic 600 21px/1.2 Literata,Georgia,serif;letter-spacing:-.01em;color:var(--v-acc,#B5475E)}
+html #E .feuille .pq-mois b{order:-1;margin-right:auto;font:italic 600 21px/1.2 Unbounded,Jost,sans-serif;letter-spacing:-.01em;color:var(--v-acc,#B5475E)}
 html #E .feuille .pq-mois button{width:36px;height:36px;border:0;background:none;font-size:24px;color:var(--v-acc,#B5475E)}
 html #E .feuille .pq-mois button[disabled]{opacity:.25}
 html #E .feuille .pq-g{background:#fff;border-radius:20px;padding:8px 6px 10px}
