@@ -3,7 +3,7 @@
    1. Écran Clientes : un rond rose clair avec un sablier, à gauche des ronds du titre, et un petit chiffre rose
       (le nombre de clientes en attente à partir d'aujourd'hui). Personne en attente : le rond reste, sans chiffre.
    2. On le touche : l'écran « Liste d'attente » (‹ Clientes pour revenir), rangé par jour ; chaque cliente avec sa prestation,
-      l'étiquette « par le site » ou « ajoutée par toi », et 3 petits ronds en verre : Message (SMS « une place s'est libérée »), Appeler,
+      l'étiquette « par le site » ou « ajoutée par toi », et Message (SMS « une place s'est libérée »), Appeler,
       Instagram (ses messages privés, si son Instagram est dans sa fiche) — 02/12, Marie : « A · petits ronds », couleur de l'appli + verre (D186).
    3. « Mettre une cliente en attente » : une feuille avec la cliente (choisie dans le carnet), un ou plusieurs jours
       (les jours complets marqués « complet »), la prestation ; « Mettre en attente » grisé tant qu'il manque quelque chose.
@@ -24,32 +24,19 @@
 .at-ecran .tete{margin-bottom:16px}
 .at-ecran .at-carte{margin-top:0}
 .at-badge{font:400 10.5px Jost,sans-serif;padding:3px 8px;border-radius:999px;background:#F3EEEA;color:#776D64;white-space:nowrap;flex:none}.at-badge.moi{background:var(--v-rose,#FBEAEE);color:var(--v-acc,#B5475E)}
-.at-mini{display:flex;gap:8px;padding:0 0 12px 45px}.at-mini a{flex:1;min-width:0;height:38px;border-radius:19px;background:#F3EEEA;color:#2A1B1E;display:flex;align-items:center;justify-content:center;gap:6px;font:500 12.5px Jost,sans-serif;text-decoration:none;white-space:nowrap;transition:transform .12s}.at-mini a.n{background:#2A1B1E;color:#fff}.at-mini a:active{transform:scale(.96)}.at-mini svg{width:14px;height:14px;flex:none}
-/* 02/12 (Marie : « la couleur, faudra que tu refasses », « le design Apple » D186) : le grand bouton rose bombé, en verre */
-.at-gros{position:relative;width:100%;height:50px;border-radius:99px;border:1px solid rgba(255,255,255,.35);color:#fff;font:500 15.5px Jost,sans-serif;cursor:pointer;margin-top:10px;
-  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.08)),var(--v-acc,#B5475E);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -2px 6px rgba(80,10,25,.22),0 10px 22px -6px color-mix(in srgb,var(--v-acc,#B5475E) 55%,transparent);
-  transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s;-webkit-tap-highlight-color:transparent}
-.at-gros:active{transform:scale(.97)}.at-gros[disabled]{opacity:.35;pointer-events:none}
-/* 02/12 (Marie : « A · petits ronds ») : Message, Appeler, Instagram = trois petits ronds en verre à droite de la cliente */
-.at-ronds{display:flex;gap:7px;flex:none}
-.at-rv{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--v-acc,#B5475E);text-decoration:none;
-  border:1px solid rgba(255,255,255,.9);background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--v-acc,#B5475E) 10%,#fff));
-  box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px color-mix(in srgb,var(--v-acc,#B5475E) 18%,transparent),0 5px 12px -4px color-mix(in srgb,var(--v-acc,#B5475E) 40%,transparent);
-  transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s;-webkit-tap-highlight-color:transparent}
-.at-rv:active{transform:scale(1.14)}.at-rv svg{width:17px;height:17px}
+/* 02/12 soir (Marie : « c'est pas beau, on peut faire mieux », puis « B · teinté ») : sobre, façon iPhone d'aujourd'hui, sans dégradé ni ombre.
+   Un seul bouton plein par écran (« Mettre en attente » dans la feuille) ; le reste en rose pâle, comme les ronds des prénoms. */
+.at-gros{width:100%;height:50px;border:0;border-radius:14px;background:var(--v-acc,#B5475E);color:#fff;font:500 16px Jost,sans-serif;cursor:pointer;margin-top:10px;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s cubic-bezier(.23,1,.32,1),opacity .12s;-webkit-tap-highlight-color:transparent}
+.at-gros:active{transform:scale(.98);opacity:.8}.at-gros[disabled]{opacity:.35;pointer-events:none}
+.vue .at-gros{background:color-mix(in srgb,var(--v-acc,#B5475E) 12%,#fff);color:var(--v-acc,#B5475E)}
+.vue .at-gros::before{content:"+";font:300 24px/1 Jost,sans-serif;margin-top:-2px}
+/* Message, Appeler, Instagram : réunis dans une petite pilule rose pâle, à droite de la cliente */
+.at-ronds{display:flex;flex:none;padding:2px;border-radius:99px;background:color-mix(in srgb,var(--v-acc,#B5475E) 10%,#fff)}
+.at-rv{width:36px;height:34px;border-radius:99px;display:grid;place-items:center;color:var(--v-acc,#B5475E);text-decoration:none;transition:background .12s;-webkit-tap-highlight-color:transparent}
+.at-rv:active{background:color-mix(in srgb,var(--v-acc,#B5475E) 22%,#fff)}.at-rv svg{width:17px;height:17px}
 .at-tx .at-badge{display:inline-block;margin-top:4px}
-@media (max-width:350px){.at-rv{width:34px;height:34px}.at-ronds{gap:5px}}
-/* 02/12 soir (Marie : « c'est pas beau, on peut faire mieux ») : 2 dessins plus sobres, façon iPhone d'aujourd'hui, à comparer (?atb=A ou ?atb=B) */
-html.atb-A .at-gros,html.atb-B .fc .at-gros{background:var(--v-acc,#B5475E);border:0;border-radius:14px;box-shadow:none;font:500 16px Jost,sans-serif;transition:transform .12s cubic-bezier(.23,1,.32,1),opacity .12s}
-html.atb-A .at-gros:active,html.atb-B .at-gros:active{transform:scale(.98);opacity:.8}
-html.atb-A .at-rv{width:36px;height:36px;border:0;box-shadow:none;background:color-mix(in srgb,var(--v-acc,#B5475E) 12%,#fff);transition:transform .12s cubic-bezier(.23,1,.32,1)}
-html.atb-A .at-rv:active{transform:scale(.9)}
-html.atb-B .vue .at-gros{background:color-mix(in srgb,var(--v-acc,#B5475E) 12%,#fff);color:var(--v-acc,#B5475E);border:0;border-radius:14px;box-shadow:none;font:500 16px Jost,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s cubic-bezier(.23,1,.32,1),opacity .12s}
-html.atb-B .vue .at-gros::before{content:"+";font:300 24px/1 Jost,sans-serif;margin-top:-2px}
-html.atb-B .at-ronds{gap:0;padding:2px;border-radius:99px;background:color-mix(in srgb,var(--v-acc,#B5475E) 10%,#fff)}
-html.atb-B .at-rv{width:36px;height:34px;border:0;box-shadow:none;background:none;border-radius:99px;transition:background .12s}
-html.atb-B .at-rv:active{background:color-mix(in srgb,var(--v-acc,#B5475E) 22%,#fff);transform:none}
+@media (max-width:350px){.at-rv{width:32px}}
 .at-vide{text-align:center;color:#776D64;font-size:12.5px;line-height:1.5;margin:16px 10px 0}.at-vide b{display:block;color:#2A1B1E;font-weight:500;font-size:14px;margin-bottom:2px}
 .at-f .lab2{margin:14px 2px 8px}
 .at-f .cherche{margin:0 0 8px}
@@ -75,7 +62,6 @@ html.atb-B .at-rv:active{background:color-mix(in srgb,var(--v-acc,#B5475E) 22%,#
   const TEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
   const SMS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
   const IG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>';
-  { const m = /[?&]atb=([AB])/.exec(location.search); document.documentElement.classList.add("atb-" + (m ? m[1] : "A")); }   /* 02/12 soir : à comparer, puis on garde un seul dessin */
   const ymd = A.ymd, num = t => String(t || "").replace(/[^\d+]/g, ""), chiffres = t => String(t || "").replace(/\D/g, "");
   const deDate = s => { const [a, m, d] = s.split("-").map(Number); return new Date(a, m - 1, d); };
   const COURTS = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
