@@ -144,10 +144,7 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
   addEventListener("message",m=>{if(m.data==="loginail-site-enregistre"){document.querySelectorAll(".ecran").forEach(ferme);try{dit("Mon site est à jour ✓")}catch(_){}}});
   st.textContent+=`.ms2-grand{position:absolute;inset:0;z-index:95;background:#F6F3EF;animation:monte .3s both}.ms2-grand iframe{width:100%;height:100%;border:0;display:block}
 .ms2-x{position:absolute;top:14px;right:14px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(30,28,27,.82);color:#fff;font-size:22px;line-height:38px;padding:0;cursor:pointer}`;
-  document.addEventListener("click",ev=>{const nv=ev.target.closest('[data-ms2="nouveau"]');if(nv&&!DEMO){ev.stopPropagation();
-    /* 02/12 soir (D195) : « Personnaliser mon site » = son site se pose en carte avec les 5 ronds (modules/glisser-site.js) ; l'ancien Personnaliser reste par « Tous les réglages › » */
-    if(nv.dataset.v==="perso"&&!nv.dataset.ancien&&window.GLISSER&&GLISSER.ouvre())return;
-    ouvre(nv.closest(".ecran"),nv.dataset.v);return}
+  document.addEventListener("click",ev=>{const nv=ev.target.closest('[data-ms2="nouveau"]');if(nv&&!DEMO){ev.stopPropagation();ouvre(nv.closest(".ecran"),nv.dataset.v);return}
     const gg=ev.target.closest('[data-ms2="grand"],[data-ms2="voir"]');if(gg){ev.stopPropagation();grand(gg.closest(".ecran"),gg.dataset.ms2==="grand",gg.dataset.v);return}
     const x=ev.target.closest("[data-ms2]");if(!x)return;ev.stopPropagation();const k=x.dataset.ms2,v=x.dataset.v,b=lit();
     if(k==="univ"){const u=UNIV[+v],q=new URLSearchParams(u[1]);b.style=+q.get("style");b.epure=false;b.coffin=false;b.arrondi=false;b.couleur=q.get("couleur");b.mode=q.get("mode");b.fond=q.get("fond")||"";b.police=q.get("police");b.paillettes=q.get("paillettes");b.charms=(q.get("charm")||"").split(",").filter(Boolean);b.univers=u[0];b._charmsU=b.charms.slice()}
