@@ -123,7 +123,7 @@
     poignee.style.transform = ty ? `translateY(${ty.toFixed(2)}px)` : "";
     if (nav) { nav.style.translate = c ? `0 ${(c * 120).toFixed(1)}px` : ""; nav.style.opacity = c ? String(Math.max(0, 1 - c * 1.4)) : ""; }
     /* la photo d'attente prend la place de la carte (la vraie carte est dessinée par loginail.fr, au même rythme) */
-    const zO = Math.max(.25, Math.min(s0 * .9, (H - Math.round(Math.max(230, Math.min(330, H * .42))) - (W < 341 ? 76 : 82) - 12 - HAUTO) / CARTE_H));
+    const zO = Math.max(.25, Math.min(s0 * .9, (H - Math.round(Math.max(230, Math.min(330, H * .42))) - (W < 341 ? 68 : 72) - 12 - HAUTO) / CARTE_H));
     const zC = s0 * 1.10, z = zC + (zO - zC) * c, y = -18 * (1 - c) + HAUTO * c;
     carte.style.transform = `translate(${((W - 390 * z) / 2).toFixed(2)}px,${y.toFixed(2)}px) scale(${z.toFixed(4)})`;
     carte.style.borderRadius = (26 * c / z).toFixed(1) + "px";
