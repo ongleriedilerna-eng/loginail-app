@@ -93,7 +93,7 @@
   /* ---------- 2 · glisser le pouce sur la barre du bas ---------- */
   let nx = null, ny = 0, nt = 0, nBouge = false;
   const vueOn = () => E.querySelector(".vue.on");
-  E.addEventListener("touchstart", e => { const o = e.target.closest && e.target.closest(".ong.o1"); nx = o && e.touches.length === 1 && !E.classList.contains("fe") ? e.touches[0].clientX : null; if (nx == null) return; ny = e.touches[0].clientY; nt = Date.now(); nBouge = false; }, { passive: true });
+  E.addEventListener("touchstart", e => { const o = e.target.closest && e.target.closest(".ong.o1"); nx = o && !window.__barreDoigt && e.touches.length === 1 && !E.classList.contains("fe")  /* 02/12 : barre-doigt.js fait la bulle qui suit le doigt */ ? e.touches[0].clientX : null; if (nx == null) return; ny = e.touches[0].clientY; nt = Date.now(); nBouge = false; }, { passive: true });
   E.addEventListener("touchmove", e => { if (nx == null) return; const dx = e.touches[0].clientX - nx, dy = e.touches[0].clientY - ny;
     if (!nBouge) { if (Math.abs(dx) < 8) return; if (Math.abs(dy) > Math.abs(dx)) { nx = null; return; } nBouge = true; }
     if (e.cancelable) e.preventDefault();

@@ -50,7 +50,7 @@
 
   let nav = null, g = null;
   const place = () => {
-    if (!nav || !g) return;
+    if (!nav || !g || nav.classList.contains("bd-leve")) return;   /* 02/12 : le doigt tient la bulle (barre-doigt.js) */
     const b = nav.querySelector("button.on"); if (!b) { g.style.opacity = "0"; return; }
     const l = b.offsetLeft + "px", w = b.offsetWidth + "px";
     if (g.style.left !== l) g.style.left = l;
