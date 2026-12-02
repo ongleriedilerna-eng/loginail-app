@@ -7,7 +7,7 @@
        une valeur courte (« 8 prestations », « Ajoutée »…) passe à droite, en gris, avant le chevron.
    3 · Icônes carrées 30 px ROSE CLAIR (dessin rose) ; seul le carré « Pro » reste rose foncé (D165 : le foncé, c'est ce qui se touche).
    4 · Clientes : ronds du haut au même style (verre), seul le « + » en rose ; recherche en champ gris sans ombre, le tri dedans à droite.
-   5 · Mon site : photo du site (pastille « Brouillon · toi seule le vois »), puis « Mettre en ligne » + « Voir » côte à côte ;
+   5 · Mon site : photo du site (pastille « Brouillon · toi seule le vois », « Voir mon site › » posé dessus), puis « Mettre mon site en ligne » en grand (brouillon seulement, D191) ;
        « Réservations en ligne » en une ligne ; le grand carré « Personnaliser mon site » (un seul clic, Marie 02/12 soir) ; plus de grande carte foncée ni de dégradé.
    6 · Réglages : Loginail Pro en une seule ligne (carré Pro, prix, « Activer »).
    7 · Le bas de la liste s'efface en douceur sous la barre. */
@@ -80,11 +80,12 @@ html body #E .vue[data-p="si"] .v-apercu{border-radius:16px!important;overflow:h
 html body #E .vue[data-p="si"] .v-apercu .v-img{height:150px!important;border-radius:0!important}
 #E .vf-etat{position:absolute;top:10px;left:10px;z-index:2;font:500 12px Jost,system-ui,sans-serif;padding:5px 10px;border-radius:99px;color:#1E1C1B;pointer-events:none;
   background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-#E .vf-duo{display:flex;gap:8px;margin:10px 0 0}
+#E .vf-duo{display:flex;gap:8px;margin:12px 0 0}#E .vf-duo:empty{display:none}
+#E .vf-voir{position:absolute;right:10px;bottom:10px;z-index:2;font:500 14px Jost,system-ui,sans-serif;color:#1E1C1B;padding:8px 14px;border-radius:99px;border:.5px solid rgba(255,255,255,.8);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);cursor:pointer;transition:transform .1s ease-out}
+#E .vf-voir:active{transform:scale(.97)}
+@media (prefers-reduced-transparency:reduce){#E .vf-voir{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 #E .vf-duo button{display:flex;align-items:center;justify-content:center;height:50px;border-radius:99px;font:500 16.5px Jost,system-ui,sans-serif;cursor:pointer;flex:1;border:0}
 #E .vf-duo .vf-1{color:#fff;background:${ACC};box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 8px 20px color-mix(in srgb,${ACC} 28%,transparent)}
-#E .vf-duo .vf-2{flex:0 0 42%;background:rgba(255,255,255,.7);color:${ACC};border:.5px solid rgba(255,255,255,.9)}
-#E .vf-duo .vf-2:only-child{flex:1}
 #E .vf-chiffre{font:italic 600 21px 'Literata Italique',Literata,Georgia,serif;font-style:normal;color:${ACC}}
 
 /* 6 · Réglages : Loginail Pro en une ligne */
@@ -133,10 +134,12 @@ html body #E .vue[data-p="re"] .pro-carte.vf-pro{display:grid!important;grid-tem
     const etat = document.createElement("span"); etat.className = "vf-etat"; etat.textContent = brouillon ? "Brouillon · toi seule le vois" : "En ligne";
     ap.appendChild(etat);
     const enLigne = v.querySelector(".po-fete button");
+    /* 02/12 soir (D191, Marie : version « A ») : « Voir mon site › » est posé sur la photo ; dessous, en brouillon seulement, le grand « Mettre mon site en ligne » */
+    const voir = document.createElement("button"); voir.type = "button"; voir.className = "vf-voir"; voir.textContent = "Voir mon site ›";
+    voir.onclick = e => { e.stopPropagation(); const i = v.querySelector(".v-apercu [data-ms2='voir']"); if (i) i.click(); };
+    ap.appendChild(voir);
     const duo = document.createElement("div"); duo.className = "vf-duo";
-    duo.innerHTML = (enLigne ? `<button class="vf-1" type="button">Mettre en ligne</button>` : "") + `<button class="vf-2" type="button">${enLigne ? "Voir" : "Voir mon site"}</button>`;
-    if (enLigne) duo.querySelector(".vf-1").onclick = () => enLigne.click();
-    duo.querySelector(".vf-2").onclick = () => { const i = v.querySelector(".v-apercu [data-ms2='voir']"); if (i) i.click(); };
+    if (enLigne) { duo.innerHTML = `<button class="vf-1" type="button">Mettre mon site en ligne</button>`; duo.querySelector(".vf-1").onclick = () => enLigne.click(); }
     ap.after(duo);
     let bloc = "";
     const msh = v.querySelector(".msh");

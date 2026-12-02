@@ -66,9 +66,14 @@
 #E .pw h2 em{color:var(--v-acc,#B5475E);font-style:normal}
 #E .pw-prix b{display:block;white-space:nowrap;font:650 min(32px,8.4vw)/1.15 'Literata Italique',Georgia,serif;color:#1E1C1B}
 #E .pw-prix span{display:block;margin-top:2px;font-size:14px;color:#776D64}
-#E .pw-inc{margin-top:24px;border-top:1px solid rgba(30,28,27,.1)}
-#E .pw-inc div{padding:12px 0;border-bottom:1px solid rgba(30,28,27,.1);font-size:16px;line-height:1.4}
-#E .pw-pose{margin:16px 0 0;font-size:14px;line-height:1.5;color:#776D64}
+/* 02/12 soir (D191, Marie : « La C ») : les 5 choses du Pro, chacune avec son icône rose clair et une petite phrase */
+#E .pw-inc{margin-top:24px;display:flex;flex-direction:column;gap:16px}
+#E .pw-inc>div{display:flex;align-items:center;gap:13px}
+#E .pw-ic{flex:none;width:32px;height:32px;border-radius:9px;background:var(--v-rose,#F5E6E4);color:var(--v-acc,#B5475E);display:grid;place-items:center}
+#E .pw-ic svg{width:18px;height:18px}
+#E .pw-inc b{display:block;font-weight:500;font-size:16px;line-height:1.3;color:#1E1C1B}
+#E .pw-inc small{display:block;font-size:13.5px;line-height:1.35;color:#776D64;margin-top:1px}
+#E .pw-pose{margin:20px 0 0;font-size:14px;line-height:1.5;color:#776D64}
 #E .pw-esp{flex:1;min-height:22px}
 #E .pw-achat{display:block;width:100%;border:0;border-radius:99px;padding:16px 18px;background:var(--v-acc,#B5475E);color:#fff;font:500 15.5px Jost,-apple-system,sans-serif;cursor:pointer;transition:transform .12s}
 #E .pw-achat[disabled]{opacity:.6}
@@ -166,15 +171,17 @@
   };
 
   /* ---------- l'écran « Passe à Loginail Pro » ---------- */
+  /* 02/12 soir (D191, maquette site/idees/pro-0212 « C ») : les 5 choses du Pro (site, réservations, SMS, cartes cadeaux D184, dépenses D172) */
+  const CINQ = '<div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span><b>Ton site en ligne</b><small>Tes clientes te trouvent et voient tes ongles</small></span></div><div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></span><span><b>Tes réservations 24 h/24</b><small>Même pendant que tu poses</small></span></div><div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10H10l-4 3.5v-3.5H4z"/></svg></span><span><b>Tes rappels SMS illimités</b><small>Moins de lapins</small></span></div><div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M3.5 13h17M12 9v11.5M12 9c-1.5-4-6-4-5-1.2.6 1.2 5 1.2 5 1.2zm0 0c1.5-4 6-4 5-1.2-.6 1.2-5 1.2-5 1.2z"/></svg></span><span><b>Tes cartes cadeaux</b><small>De l’argent en plus, sans travail en plus</small></span></div><div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V7M15 20v-5M20 20V4"/></svg></span><span><b>Tes dépenses</b><small>Ce qu’il te reste vraiment, chaque mois</small></span></div>';
   const couche = () => E.querySelector(":scope>.pw");
   const fermePw = () => { const c = couche(); if (!c) return; c.classList.add("part"); setTimeout(() => c.remove(), matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 200); };
   function ecranPro() {
     const c = couche() || document.createElement("div");
     c.className = "pw"; c.setAttribute("role", "dialog"); c.setAttribute("aria-modal", "true"); c.setAttribute("aria-label", "Passe à Loginail Pro");
     c.innerHTML = `<div class="pw-d"><h2>Passe à<br><em>Loginail Pro</em></h2>
-      <div class="pw-prix"><b>${esc(prix())} par mois</b><span>sans engagement</span></div>
-      <div class="pw-inc"><div>Ton site en ligne, vu par tes clientes</div><div>Tes réservations 24 h/24</div><div>Tes rappels SMS illimités</div></div>
-      <p class="pw-pose">Le prix d’une pose. L’agenda, tes clientes et ta caisse restent gratuits.</p>
+      <div class="pw-prix"><b>${esc(prix())} par mois</b><span>sans engagement · le prix d’une pose</span></div>
+      <div class="pw-inc">${CINQ}</div>
+      <p class="pw-pose">L’agenda, tes clientes et ta caisse restent gratuits.</p>
       <div class="pw-esp"></div>
       <button class="pw-achat" data-pro-achat>Activer Pro · ${esc(prix())} par mois</button>
       <div class="pw-legal">L’abonnement se renouvelle tout seul chaque mois, sauf si tu l’arrêtes au moins 24 h avant la fin de la période en cours, dans Réglages › ton nom › Abonnements. Le paiement est prélevé sur ton compte Apple. <a data-a="lien3">Conditions</a> · <a data-a="lien2">Confidentialité</a></div>
