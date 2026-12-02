@@ -129,7 +129,7 @@
   const fr0 = feuilleRdv;
   feuilleRdv = function (id) { const v = fr0.apply(this, arguments);
     try { const r = S.rdv.find(x => x.id === id) || (S.cloche || []).find(x => x.id === id), c = cliDe(r), l = c ? dettes(c) : [], z = E.querySelector(".fc .fiche-t");
-      if (l.length && z && r.statut !== "annule") z.insertAdjacentHTML("afterend", l.map((d, i) => `<div class="dt-ban"><span>💸</span><div><b>Elle te doit ${esc(eu(+d.m))}</b><small>${esc(d.q || "")}${d.j ? (d.q ? " · " : "") + "noté le " + court(d.j) : ""}</small></div><button data-dtb="${i}" data-c="${esc(c.id)}">Elle m’a payé</button></div>`).join("")); } catch (e) { console.error(e); }
+      if (l.length && z && r.statut !== "annule") z.insertAdjacentHTML("afterend", l.map((d, i) => `<div class="dt-ban"><span>💸</span><div><b>À récupérer : ${esc(eu(+d.m))}</b><small>${esc(d.q || "")}${d.j ? (d.q ? " · " : "") + "noté le " + court(d.j) : ""}</small></div><button data-dtb="${i}" data-c="${esc(c.id)}">Elle m’a payé</button></div>`).join("")); } catch (e) { console.error(e); }
     return v; };
   document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-dtb]"); if (!b) return; e.stopPropagation(); e.preventDefault();
     const c = S.clientes.find(x => x.id === b.dataset.c), i = +b.dataset.dtb, x = c && dettes(c)[i]; if (!x) return; b.disabled = true;
@@ -145,7 +145,7 @@
 #E .dt-bas>span{flex:1;min-width:0;font-size:14px;color:#9A5B62;line-height:1.3}#E .dt-bas>span b{font-weight:500}#E .dt-bas>span small{display:block;font-size:12px;color:#776D64;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .dt-bas button{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid rgba(30,28,27,.15);background:#fff;color:#4F4643;font:inherit;font-size:13px;cursor:pointer;transition:transform .12s}
 #E .dt-bas button:active{transform:scale(.95)}
-#E .dt-plt{display:block;margin:10px auto 0;padding:8px 14px;border:0;background:none;font:inherit;font-size:13.5px;color:#9A5B62;text-decoration:underline;text-underline-offset:3px;cursor:pointer;transition:transform .12s}
+#E .dt-plt{display:block;margin:0 auto 6px;padding:8px 14px;border:0;background:none;font:inherit;font-size:13.5px;color:#9A5B62;text-decoration:underline;text-underline-offset:3px;cursor:pointer;transition:transform .12s}
 #E .dt-plt:active{transform:scale(.96)}`;
   document.head.appendChild(st3);
   const basDette = () => {
@@ -156,10 +156,11 @@
       /* 01/12 (Marie : « quand elle me doit de l'argent, si jamais elle paye la prochaine fois, quand on met fini le rdv ») */
       const px = E.querySelector(".fc .dt-plt"), ok = c && r.statut === "prevu" && prixDe(r.prix);
       if (!ok) { if (px) px.remove(); return; }
-      if (!px) btns.insertAdjacentHTML("afterend", `<button class="dt-plt" data-dtplt="${esc(r.id)}">Elle te paiera la prochaine fois ?</button>`);
+      /* 02/12 (Marie : « met pas "elle" paiera la prochaine, t'as des clients hommes aussi » + « au-dessus de "C'est fini" ») */
+      if (!px) btns.insertAdjacentHTML("beforebegin", `<button class="dt-plt" data-dtplt="${esc(r.id)}">À payer la prochaine fois ?</button>`);
       return; }
     { const px = E.querySelector(".fc .dt-plt"); if (px) px.remove(); }
-    const pour = l.map(d => d.q).filter(Boolean).join(" · "), h = `<span>💸 Elle te doit aussi <b>${esc(eu(total(l)))}</b>${pour ? `<small>${esc(pour)}</small>` : ""}</span><button data-dtall="${esc(c.id)}">Payé</button>`;
+    const pour = l.map(d => d.q).filter(Boolean).join(" · "), h = `<span>💸 À récupérer aussi : <b>${esc(eu(total(l)))}</b>${pour ? `<small>${esc(pour)}</small>` : ""}</span><button data-dtall="${esc(c.id)}">Payé</button>`;
     if (ex) { if (ex._h !== h) { ex.innerHTML = h; ex._h = h; } return; }
     const d = document.createElement("div"); d.className = "dt-bas"; d.innerHTML = h; d._h = h; btns.parentElement.insertBefore(d, btns);
   };

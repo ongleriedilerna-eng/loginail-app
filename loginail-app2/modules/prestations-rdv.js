@@ -40,10 +40,15 @@
 #E .pr-cherche:focus{border-color:var(--v-fonce,#1E1C1B)}
 #E .pr-ouvert .pr-cherche{display:block}
 #E .pr-note{margin:10px 2px 0;font-size:12px;line-height:1.4;color:#776D64}
-#E .pr-ap{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s cubic-bezier(.2,.85,.25,1),opacity .3s}
-#E .pr-ap.vu{grid-template-rows:1fr;opacity:1}
+/* 02/12 (Marie : « après avoir cliqué sur Pose américaine, Enregistrer descend car ça met "Et avec ça ?" ») : la place de « Et avec ça ? »
+   est prise dès l'ouverture ; avant la pose il est seulement pâle et ne se touche pas → rien ne bouge sous le doigt */
+#E .pr-ap{opacity:.35;pointer-events:none;transition:opacity .2s}
+#E .pr-ap.vu{opacity:1;pointer-events:auto}
 #E .pr-ap>div{overflow:hidden;min-height:0}
-#E .pr-ap:not(.vu) .pr-ca{visibility:hidden}
+#E .pr-note-b{display:block;margin:14px auto 0;padding:6px 12px;border:0;background:none;font:inherit;font-size:13.5px;color:var(--gris,#8A847E);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#E .pr-note-z[hidden]{display:none}
+#E .pr-bas .pr-tot{height:20px;overflow:hidden}#E .pr-bas .pr-tot span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .pr-bas .btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .pr-der{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 4px;padding:11px 14px;border:0;border-radius:18px;background:var(--v-rose,#F5E6E4);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:transform .12s,box-shadow .2s;animation:pr-ap .25s ease both}
 #E .pr-der[hidden]{display:none}
 #E .pr-der:active{transform:scale(.98)}
@@ -55,7 +60,7 @@
 #E .pr-bas{position:sticky;bottom:calc(-1 * (env(safe-area-inset-bottom,0px) + 22px));z-index:3;margin:14px -24px 0;padding:12px 24px calc(env(safe-area-inset-bottom,0px) + 22px);background:var(--v-c,#FBF8F5);border-top:1px solid rgba(30,28,27,.08)}
 #E .pr-bas .btn{margin:0!important;width:100%}
 #E .pr-tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:20px;margin-bottom:8px;font-size:13.5px;color:#776D64}
-#E .pr-tot:empty{display:none}
+#E .pr-tot:empty{visibility:hidden}   /* 02/12 : la ligne garde sa place (rien ne bouge quand on choisit) */
 #E .pr-tot span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #E .pr-tot b{flex:none;display:inline-block;font-weight:500;font-size:16px;color:var(--noir,#1E1C1B);transition:transform .2s}
 #E .pr-tot b.saute,#E .fr-bas .btn.saute{transform:scale(1.15)}
@@ -208,12 +213,15 @@
       <div class="pr-cases">${poses.concat(deps).map(i => `<button type="button" class="pr-ca sans" data-pr="${i}" data-np="${i}"><span><b>${esc(l[i].nom)}</b><small class="px"></small></span></button>`).join("")}</div>` : "")
       + `<div class="pr-ap${B.length ? "" : " vu"}"><div>${blocPlus("Et avec ça ?", "facultatif", "pr-plus-n").replace('class="pr-lab"', 'class="pr-lab" style="margin-top:20px"')}</div></div>`
       /* 25/11 (Marie) : une note pour CE rendez-vous, sous « Et avec ça ? » (la même que « Modifier › Note », visible dans la fiche du RDV) */
-      + `<div class="pr-lab" style="margin-top:20px"><b>Une note ?</b><span>facultatif</span></div><textarea class="msg" id="n-note" rows="2" style="font-size:16px;height:64px;width:100%;box-sizing:border-box" placeholder="Par exemple : veut du rouge, ongle cassé à refaire"></textarea>`;
+      /* 02/12 (Marie : « la note doit être plus en bas, pas forcément visible directement ») : un petit lien « + Ajouter une note » */
+      + `<button type="button" class="pr-note-b" data-prnote>+ Ajouter une note</button><div class="pr-note-z" hidden><div class="pr-lab" style="margin-top:16px"><b>Une note</b><span>facultatif</span></div><textarea class="msg" id="n-note" rows="2" style="font-size:16px;height:64px;width:100%;box-sizing:border-box" placeholder="Par exemple : veut du rouge, ongle cassé à refaire"></textarea></div>`;
     if (lab && lab.classList.contains("lab2")) lab.remove();
     chips.replaceWith(z);
     if (ok) { const bas = document.createElement("div"); bas.className = "pr-bas"; bas.innerHTML = '<div class="pr-tot" aria-live="polite"></div>'; ok.replaceWith(bas); bas.appendChild(ok); }
     majNouveau(fc); pourCliente();
   }
+  addEventListener("click", e => { const b = e.target.closest && e.target.closest("#E [data-prnote]"); if (!b) return; e.stopPropagation(); e.preventDefault();
+    const z = b.nextElementSibling; b.remove(); if (!z) return; z.hidden = false; const t = z.querySelector("textarea"); if (t) t.focus(); }, true);
   /* « Comme la dernière fois » : ce qu'elle a pris la fois d'avant, en un geste */
   let tourD = 0;
   async function pourCliente() {
@@ -325,8 +333,8 @@
     const l = P(), u = usages(), I = l.map((p, i) => i).filter(i => LP.estPlus(l[i])).sort((a, c) => u[c] - u[a] || a - c); if (!I.length) return;
     FX = { r, plus: {}, ordre: [] }; const b = baseDe(r), p0 = prixDe(b.prix);
     const z = document.createElement("div"); z.className = "fr-box";
-    z.innerHTML = `<div class="fr-ligne"><b>${esc(b.titre || titreRdv(r) || "Rendez-vous")}</b><span class="fr-px">${p0 == null ? "" : esc(montant(p0))}</span><button type="button" class="fr-rond" aria-expanded="false" aria-label="Elle a pris autre chose ?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button></div>`
-      + `<div class="fr-tir"><div><div class="fr-dedans"><p class="fr-q">Elle a pris autre chose ?</p><div class="pr-cases" id="pr-plus-f">${I.map(i => casePlus(l[i], i, false)).join("")}</div></div></div></div>`;
+    z.innerHTML = `<div class="fr-ligne"><b>${esc(b.titre || titreRdv(r) || "Rendez-vous")}</b><span class="fr-px">${p0 == null ? "" : esc(montant(p0))}</span><button type="button" class="fr-rond" aria-expanded="false" aria-label="Autre chose en plus ?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button></div>`
+      + `<div class="fr-tir"><div><div class="fr-dedans"><p class="fr-q">Autre chose en plus ?</p><div class="pr-cases" id="pr-plus-f">${I.map(i => casePlus(l[i], i, false)).join("")}</div></div></div></div>`;
     (en || fini).before(z);   /* puis remontée sous « Modifier / Déplacer », au-dessus de la fidélité (maquette D, voir plus bas) */
     const bas = document.createElement("div"); bas.className = "fr-bas"; bas.innerHTML = '<div class="fr-lignes" aria-live="polite"></div><div class="fr-btns"></div>';
     fc.appendChild(bas);
@@ -342,17 +350,28 @@
     const v = fr0.apply(this, arguments); try { poseFin(id); } catch (x) { console.error(x); } return v; };
   /* le petit texte de fidélité (suite.js le met au-dessus de « C'est fini ») reste dans la page, pas dans la barre du bas */
   new MutationObserver(() => { const n = E.querySelector(".fr-bas .rv-fid-n"), b = n && E.querySelector(".fr-bas"); if (b) b.before(n);
+    /* 02/12 (Marie : « Pas venue et Annuler le rdv doivent être sous "C'est fini" ») : la petite ligne passe dans la barre du bas, sous les boutons */
+    { const bas = E.querySelector(".fc .fr-bas"), bt = bas && bas.querySelector(".fr-btns"), pt = bt && E.querySelector(".fc > .petits");
+      if (pt && bt.nextElementSibling !== pt) bt.after(pt); }
     /* D120 : la carte de la pose vient sous « Modifier / Déplacer » (rdv.js les pose juste après) et au-dessus de la fidélité */
     const c = E.querySelector(".fc .fr-box"); if (!c) return; const f = E.querySelector(".fc .rv-fid"), d = E.querySelector(".fc .rv-duo");
     if (f && f.previousElementSibling !== c) f.before(c); else if (!f && d && d.nextElementSibling !== c) d.after(c); }).observe(E, { childList: true, subtree: true });
 
   /* toucher un petit plus ; « Encaisser » et « C'est fini » emportent les petits plus (sur window : avant app2.js, rdv.js et suite.js) */
+  /* 02/12 (Marie : « quand je clique sur la prestation, je veux pouvoir modifier directement au lieu de cliquer sur Modifier ») :
+     toucher la ligne de la prestation (ou l'heure · prestation · prix sous le nom) ouvre « Modifier le rendez-vous » */
+  addEventListener("click", e => { const t = e.target; if (!t.closest) return;
+    const l = t.closest("#E .fc .fr-box .fr-ligne, #E .fc .fiche-t .sous"); if (!l || t.closest(".fr-rond,button,a")) return;
+    const m = E.querySelector('.fc [data-rv="modifier"]'); if (!m) return; e.stopPropagation(); e.preventDefault(); m.click(); }, true);
+  { const st = document.createElement("style"); st.textContent = `#E .fc .fr-box .fr-ligne b,#E .fc .fiche-t .sous{cursor:pointer}
+#E .fc .fr-box .fr-ligne b{text-decoration:underline;text-decoration-color:rgba(30,28,27,.25);text-decoration-thickness:1px;text-underline-offset:4px}
+#E .fr-bas .petits{margin:6px 0 0}`; document.head.appendChild(st); }
   let rejoue = false;
   addEventListener("click", async e => {
     const t = e.target; if (!t.closest || !FX) return; const fc = t.closest(".feuille .fc"); if (!fc || !fc.querySelector(".fr-box")) return;
     const rond = t.closest(".fr-box .fr-rond");
     if (rond) { e.stopPropagation(); e.preventDefault(); const box = rond.closest(".fr-box"), o = box.classList.toggle("ouvert");
-      rond.setAttribute("aria-expanded", o); rond.setAttribute("aria-label", o ? "Fermer" : "Elle a pris autre chose ?");
+      rond.setAttribute("aria-expanded", o); rond.setAttribute("aria-label", o ? "Fermer" : "Autre chose en plus ?");
       /* ouvert : on montre la liste entière si elle passe sous les boutons du bas */
       if (o) setTimeout(() => { if (!box.isConnected || !box.classList.contains("ouvert")) return; const f = box.closest(".feuille"), bas = fc.querySelector(".fr-bas"); if (!f || !bas) return;
         const trop = box.getBoundingClientRect().bottom - bas.getBoundingClientRect().top + 12; if (trop > 0) f.scrollBy({ top: Math.min(trop, box.getBoundingClientRect().top - f.getBoundingClientRect().top - 8), behavior: "smooth" }); }, 360);

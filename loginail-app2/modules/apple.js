@@ -8,8 +8,12 @@
 (function () {
   const H = () => { const c = window.Capacitor; return c && c.isNativePlatform && c.isNativePlatform() && c.Plugins && c.Plugins.Haptics; };
   const doux = matchMedia("(prefers-reduced-motion: reduce)");
+  /* 02/12 (Marie : « enlève le truc qui vibre, ça sert à rien, y a pas ça dans les autres applis de réservation ») : plus aucune vibration,
+     ni le « tic » d'Apple ni les petites vibrations des gestes (navigator.vibrate). Pour les remettre : SANS_VIBRER = false. */
+  const SANS_VIBRER = true;
+  if (SANS_VIBRER) try { Object.defineProperty(navigator, "vibrate", { value: () => false, configurable: true }); } catch (e) {}
   window.tic = function (genre) {
-    const h = H(); if (!h) return;
+    const h = H(); if (!h || SANS_VIBRER) return;
     try {
       if (genre === "succes") h.notification({ type: "SUCCESS" });
       else if (genre === "choix") h.selectionChanged ? (h.selectionStart && h.selectionStart(), h.selectionChanged(), h.selectionEnd && h.selectionEnd()) : h.impact({ style: "LIGHT" });
