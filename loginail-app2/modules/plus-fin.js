@@ -8,7 +8,7 @@
    3 · Icônes carrées 30 px ROSE CLAIR (dessin rose) ; seul le carré « Pro » reste rose foncé (D165 : le foncé, c'est ce qui se touche).
    4 · Clientes : ronds du haut au même style (verre), seul le « + » en rose ; recherche en champ gris sans ombre, le tri dedans à droite.
    5 · Mon site : photo du site (pastille « Brouillon · toi seule le vois »), puis « Mettre en ligne » + « Voir » côte à côte ;
-       « Réservations en ligne » en une ligne ; « Le look de mon site » en liste ; plus de grande carte foncée ni de dégradé.
+       « Réservations en ligne » en une ligne ; le grand carré « Personnaliser mon site » (un seul clic, Marie 02/12 soir) ; plus de grande carte foncée ni de dégradé.
    6 · Réglages : Loginail Pro en une seule ligne (carré Pro, prix, « Activer »).
    7 · Le bas de la liste s'efface en douceur sous la barre. */
 (function () {
@@ -75,7 +75,7 @@ html body #E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"]{position:absolute!
   html body #E .vue[data-p="cl"].vf-colle .v-cherche{background:var(--v-c,#F6F3EF);-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 /* 5 · Mon site */
-html body #E .vue[data-p="si"].vf-si :is(.po-fete,.psi-gros,.msh,.v-apercu .v-bas,.v-apercu .v-nomsite){display:none!important}
+html body #E .vue[data-p="si"].vf-si :is(.po-fete,.msh,.v-apercu .v-bas,.v-apercu .v-nomsite){display:none!important}
 html body #E .vue[data-p="si"] .v-apercu{border-radius:16px!important;overflow:hidden;position:relative;box-shadow:0 6px 20px color-mix(in srgb,${ACC} 10%,transparent)!important;border:0!important;padding:0!important;background:none!important}
 html body #E .vue[data-p="si"] .v-apercu .v-img{height:150px!important;border-radius:0!important}
 #E .vf-etat{position:absolute;top:10px;left:10px;z-index:2;font:500 12px Jost,system-ui,sans-serif;padding:5px 10px;border-radius:99px;color:#1E1C1B;pointer-events:none;
@@ -142,13 +142,12 @@ html body #E .vue[data-p="re"] .pro-carte.vf-pro{display:grid!important;grid-tem
     const msh = v.querySelector(".msh");
     if (msh) { const n = (msh.querySelector("b") || {}).textContent || "0";
       bloc += `<div class="k">Ce mois</div><div class="liste"><div class="ligne vf-resa" role="button"><span class="v-ico">${SVG(IC.resa)}</span><div class="t">Réservations en ligne</div><span class="vf-chiffre">${n}</span>${CHEV}</div></div>`; }
-    if (v.querySelector(".psi-gros")) bloc += `<div class="k">Le look de mon site</div><div class="liste">`
-      + [["En-tête", IC.entete], ["Fond", IC.fond], ["Écriture", IC.aa], ["Charms", IC.charm]].map(([n, d]) => `<div class="ligne vf-look" role="button"><span class="v-ico">${SVG(d)}</span><div class="t">${n}</div>${CHEV}</div>`).join("") + `</div>`;
     const haut = v.querySelector(".v-haut");
     (haut || duo).insertAdjacentHTML("afterend", `<div class="vf-blocs">${bloc}</div>`);
     const b = v.querySelector(".vf-blocs");
     b.querySelectorAll(".vf-resa").forEach(l => l.onclick = () => msh.click());
-    b.querySelectorAll(".vf-look").forEach(l => l.onclick = () => { const p = v.querySelector(".psi-gros"); if (p) p.click(); });
+    /* 02/12 soir (Marie : « je préférais avant… un seul clic Personnaliser mon site ») : le grand carré rose revient, juste sous « Mettre en ligne / Voir » */
+    const gros = v.querySelector(".psi-gros"); if (gros) duo.after(gros);
   }
   /* 6 · Réglages : Loginail Pro en une ligne */
   function pro(v) {
