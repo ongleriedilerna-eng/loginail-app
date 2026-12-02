@@ -152,7 +152,6 @@ html body #E .vue[data-p="re"] .pro-carte.vf-pro{display:grid!important;grid-tem
     bas();
   };
   new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(passe); }).observe(E, { childList: true, subtree: true });
-  passe();
 
   /* 7 · le bas qui s'efface (seulement quand il y a de quoi défiler dessous) */
   const voile = document.createElement("div"); voile.className = "vf-bas"; voile.setAttribute("aria-hidden", "true");
@@ -164,4 +163,5 @@ html body #E .vue[data-p="re"] .pro-carte.vf-pro{display:grid!important;grid-tem
   }
   document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("vue")) bas(); }, true);
   addEventListener("resize", bas);
+  passe();   /* 02/12 : appelé ici (après « voile ») : avant, il plantait au chargement (« Cannot access 'voile' before initialization ») et la fin ne se posait pas */
 })();
