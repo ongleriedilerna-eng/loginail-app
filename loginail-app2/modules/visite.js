@@ -6,17 +6,18 @@
    1 · une FAUSSE page de l'appli, déjà remplie (Clara, Léa, Sarah, Camille… : rien n'est jamais enregistré), l'écran assombri sauf la partie expliquée,
        on touche n'importe où pour avancer ; à la fin, on arrive sur SON Accueil.
    2 · 02/12 (Marie) : la fausse page est faite avec les VRAIS morceaux de l'appli d'aujourd'hui (mêmes classes, même barre du bas recopiée
-       de la vraie) : la carte « Prochaine cliente » est la vraie carte blanche (plus de carte noire), Planning, fiche « Notes », Mon site, Réglages.
-       « Ton site, tu le décores » et « Tes dispos en story » : 2 idées chacune (?vsite=a|b, ?vstory=a|b), Marie choisit.
+       de la vraie) : carte « Prochaine cliente » blanche (plus de carte noire), Planning EN SEMAINE (« on se projette mieux »),
+       fiche « Notes » qui se remplit sous le doigt + la vraie carte de fidélité, Mon site, Réglages.
+       « Ton site, tu le décores » : le studio d'avant (même forme), avec en plus En-tête · Fond · Écriture · Charms.
+       « Tes dispos en story » : l'appli → « Partager en story » → le menu de partage → un faux Instagram où la story est postée → une réservation arrive.
        « Ajoute ta 1re cliente » (« À toi ») : ENLEVÉ (Marie 02/12 : « on va pas le mettre »).
    Rien n'est touché dans premiere-ouverture.js (D170) : on attend « loginail-pret » (son Accueil est chargé).
    Essais : ?parcours (nouvelle pro, salon d'essai vide) ; ?visite = la montrer quand même ; ?visite=6 = commencer à l'étape 6. */
 (function () {
-  const IMG = "loginail-app2/bienvenue/";
+  const IMG = "loginail-app2/bienvenue/", VIMG = "loginail-app2/visite/";
   const FOND = "https://loginail.fr/loginail-site/fonds-img/n08.webp";
   const Q = location.search;
   const FORCE = /[?&]visite\b/.test(Q), DEPART = Math.max(1, +((Q.match(/[?&]visite=(\d)/) || [])[1] || 1)) - 1;
-  const VSITE = (Q.match(/[?&]vsite=([ab])/) || [])[1] || "a", VSTORY = (Q.match(/[?&]vstory=([ab])/) || [])[1] || "a";
   /* ?parcours (l'essai) : rien n'est retenu, comme le salon d'essai (on peut la revoir en rechargeant) */
   const MEM = /[?&]parcours/.test(Q) ? (() => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); } }; })() : localStorage;
   const RM = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -40,65 +41,84 @@
   const auj = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
   const plus = (d, k) => { const x = new Date(d); x.setDate(x.getDate() + k); return x; };
   const jn = d => d.getDate() === 1 ? "1er" : d.getDate();
+  const hm = m => Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
+
+  /* ---------- le studio « Mon site » : ce qu'on peut changer ---------- */
+  const FORMES = [["Ovale", "ellipse(50% 50% at 50% 50%)"], ["Arche", "inset(0 round 50% 50% 8% 8%)"], ["Rond", "circle(50% at 50% 50%)"], ["Carré", "inset(0 round 14%)"]];
+  const FONDS = [["Rose", "linear-gradient(170deg,#FBE3EC,#F6BFD3)"], ["Cœurs", `url(${FOND}) center/cover #EAC6B9`], ["Vichy", "repeating-conic-gradient(#F2C9D4 0 25%,#FFF7F9 0 50%) 0 0/12px 12px"], ["Lilas", "linear-gradient(170deg,#F1E8FA,#CDB8EA)"]];
+  const ECRIS = [["Douce", "italic 400 13px 'Literata Italique',Georgia,serif"], ["Chic", "italic 800 13px 'Literata Italique',Georgia,serif"], ["Fine", "500 15px 'Cormorant Garamond',Georgia,serif"], ["Moderne", "500 12px Jost,sans-serif"]];
+  const CHARMS = ["coeurchrome", "cerises-roses", "noeudperle", "fraise", "coeurlilas", "coeurperles", "noeud", "boule8"];
 
   /* ---------- le style : seulement ce que la vraie appli n'a pas (le reste = ses vraies classes) ---------- */
   const st = document.createElement("style");
   st.textContent = `
-#E .vis{--fr:#B5475E;--gris:#776D64;position:absolute;inset:0;z-index:400;overflow:hidden;font-family:Jost,system-ui,sans-serif;font-size:16px;line-height:normal;color:#2A1B1E;text-align:left;-webkit-font-smoothing:antialiased;background:#FBF8F5;animation:vis-fondu .3s ease both}
+#E .vis{--fr:#B5475E;--gris:#776D64;--rose:#F5E6E4;position:absolute;inset:0;z-index:400;overflow:hidden;font-family:Jost,system-ui,sans-serif;font-size:16px;line-height:normal;color:#2A1B1E;text-align:left;-webkit-font-smoothing:antialiased;background:#FBF8F5;animation:vis-fondu .3s ease both}
 #E .vis *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 #E .vis.vz-part{animation:vis-part .3s ease both}
 @keyframes vis-part{to{opacity:0}}
 @keyframes vis-fondu{from{opacity:0}}
-#E .vis-main{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:max(62px,calc(env(safe-area-inset-top) + 40px)) 22px 60vh;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;
+#E .vis-main{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:max(62px,calc(env(safe-area-inset-top) + 40px)) 22px 60vh;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;transition:transform .5s cubic-bezier(.2,.8,.2,1);
  background:radial-gradient(260px 200px at 88% 3%,rgba(181,71,94,.3),transparent 70%),radial-gradient(240px 230px at 0% 42%,rgba(214,142,148,.45),transparent 70%),radial-gradient(300px 250px at 100% 96%,rgba(181,71,94,.2),transparent 70%),#FBF8F5}
 #E .vis-main::-webkit-scrollbar{display:none}
 #E .vis .vz-page{display:none}#E .vis .vz-page.vz-on{display:block;animation:vis-fondu .3s ease both}
-#E .vis nav.ong{z-index:5}
-/* Planning : la nuit, la réservation arrive */
-#E .vis .vz-notif{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.92);border-radius:18px;padding:10px 12px;margin:10px 0 12px;box-shadow:0 10px 26px -12px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;transform:translateY(-14px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+#E .vis nav.ong{z-index:5;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#E .vis .vz-doigt{position:absolute;z-index:3;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(181,71,94,.35);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.2);transition:left .42s cubic-bezier(.3,.8,.2,1),top .42s cubic-bezier(.3,.8,.2,1),opacity .2s,transform .12s;pointer-events:none;opacity:0}
+#E .vis .vz-doigt.vz-tape{transform:scale(.78)}
+#E .vis .vz-appui{transform:scale(.93)!important}
+/* une notification Loginail (comme l'iPhone) */
+#E .vis .vz-notif{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.94);border-radius:18px;padding:10px 12px;margin:10px 0 12px;box-shadow:0 10px 26px -12px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;transform:translateY(-14px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
 #E .vis .vz-notif.vz-vu{opacity:1;transform:none}
 #E .vis .vz-logo{flex:none;width:36px;height:36px;border-radius:10px;background:var(--fr);color:#fff;display:grid;place-items:center;font:italic 600 19px 'Literata Italique',Georgia,serif}
-#E .vis .vz-t{flex:1;min-width:0}#E .vis .vz-t small{display:block;font-size:11px;color:var(--gris);letter-spacing:.04em}#E .vis .vz-t b{display:block;font-size:14px;font-weight:500}#E .vis .vz-t span{display:block;font-size:12.5px;color:#4F4643}
-#E .vis .pap .pr.vz-lea{transition:opacity .4s,transform .45s cubic-bezier(.2,.8,.2,1)}#E .vis .pap .pr.vz-lea.vz-cache2{opacity:0;transform:scale(.94)}
+#E .vis .vz-t{flex:1;min-width:0}#E .vis .vz-t small{display:block;font-size:11px;color:var(--gris);letter-spacing:.04em}#E .vis .vz-t b{display:block;font-size:14px;font-weight:500;color:#1E1C1B}#E .vis .vz-t span{display:block;font-size:12.5px;color:#4F4643}
+/* Planning en semaine : la réservation de la nuit */
+#E .vis .av-b.vz-lea{background:#fff;box-shadow:inset 0 0 0 1.5px var(--fr);transition:opacity .4s,transform .5s cubic-bezier(.3,1.4,.5,1);z-index:2}
+#E .vis .av-b.vz-lea .av-p{color:var(--fr);font-weight:500}
+#E .vis .av-b.vz-lea.vz-cache2{opacity:0;transform:scale(.6)}
 #E .vis .vz-l3 .ligne{transition:opacity .35s,transform .4s cubic-bezier(.2,.8,.2,1)}#E .vis .vz-l3 .ligne.vz-cache2{opacity:0;transform:translateY(8px)}
-#E .vis .vz-ic{flex:none;width:30px;height:30px;border-radius:9px;background:#F5E6E4;color:var(--fr);display:grid;place-items:center;margin-right:12px}#E .vis .vz-ic svg{width:17px;height:17px}
-/* fiche : ses réponses */
-#E .vis .vz-rep{flex:none;font-size:14px;color:#2A1B1E}
+#E .vis .vz-ic{flex:none;width:30px;height:30px;border-radius:9px;background:var(--rose);color:var(--fr);display:grid;place-items:center;margin-right:12px}#E .vis .vz-ic svg{width:17px;height:17px}
+/* fiche : elle se remplit sous le doigt */
+#E .vis [data-e="e-notes"]{position:relative}
+#E .vis .vz-rep{flex:none;font-size:14px;color:#2A1B1E;min-width:10px;text-align:right;transition:transform .12s}
+#E .vis .vz-rep.vz-tape::after{content:"";display:inline-block;width:1.5px;height:15px;margin-left:1px;vertical-align:-2px;background:var(--fr);animation:vis-cur .8s steps(1) infinite}
+@keyframes vis-cur{50%{opacity:0}}
+#E .vis .vz-sous{display:block;font-size:12.5px;color:var(--fr)}
+#E .vis .vz-sous.vz-tape::after{content:"";display:inline-block;width:1.5px;height:13px;margin-left:1px;vertical-align:-2px;background:var(--fr);animation:vis-cur .8s steps(1) infinite}
+#E .vis .fi-on button{transition:background .2s,color .2s,box-shadow .2s,transform .12s}
+#E .vis .fi-on button.vz-oui{background:#fff;color:#1E1C1B;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+#E .vis .vz-puces{display:flex;gap:6px;padding:0 0 0 42px;max-height:0;opacity:0;overflow:hidden;transition:max-height .35s cubic-bezier(.2,.8,.2,1),opacity .25s,padding .35s}
+#E .vis .vz-puces.vz-ouvert{max-height:50px;opacity:1;padding-bottom:12px}
+#E .vis .vz-puces span{padding:6px 12px;border-radius:99px;background:#F4EEEA;font-size:13px;color:#2A1B1E;transition:background .2s,color .2s,transform .12s}
+#E .vis .vz-puces span.vz-on{background:#2A1B1E;color:#fff}
 #E .vis .vz-sms{background:#E9E9EB;border-radius:18px 18px 18px 4px;padding:11px 14px;font-size:14px;line-height:1.4;color:#1E1C1B}
 #E .vis .vz-ok{font-size:12.5px;color:#3B8A5A;margin:6px 2px 0}
-/* Mon site · idée A : 4 touchers */
-#E .vis .vz-deco{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.8);border-radius:24px;padding:14px 12px 12px;box-shadow:inset 0 1px 0 #fff,0 6px 20px rgba(181,71,94,.07);margin-top:12px}
-#E .vis .vz-mtel{position:relative;width:150px;height:250px;margin:0 auto;border-radius:26px;background:#1E1C1B;padding:5px;box-shadow:0 18px 30px -18px rgba(60,20,30,.5)}
-#E .vis .vz-ms{position:relative;width:100%;height:100%;border-radius:21px;overflow:hidden;background:#F2EFEC}
-#E .vis .vz-ms-f{position:absolute;inset:0;background:url(${FOND}) center/cover #EAC6B9;opacity:0;transition:opacity .6s}
-#E .vis .vz-ms.vz-f .vz-ms-f{opacity:1}
-#E .vis .vz-ms-ph{position:absolute;left:14%;right:14%;top:9%;height:46%;overflow:hidden;border-radius:6px;transition:border-radius .5s cubic-bezier(.3,.8,.2,1),box-shadow .5s,left .5s,right .5s}
-#E .vis .vz-ms-ph img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
-#E .vis .vz-ms.vz-h .vz-ms-ph{border-radius:999px 999px 14px 14px;left:18%;right:18%;box-shadow:0 0 0 3px #fff,0 8px 16px -6px rgba(0,0,0,.35)}
-#E .vis .vz-ms-c{position:absolute;left:9%;right:9%;top:60%;background:rgba(255,255,255,.78);border-radius:12px;padding:7px 4px 8px;text-align:center}
-#E .vis .vz-ms-c small{display:block;font-size:5.5px;letter-spacing:.14em;color:#8A817A}
-#E .vis .vz-ms-c b{display:block;margin-top:3px;font:500 12px Jost,sans-serif;color:#2A1B1E;white-space:nowrap}
-#E .vis .vz-ms.vz-t2 .vz-ms-c b{font:italic 800 13px 'Literata Italique',Georgia,serif;color:#8E2347}
-#E .vis .vz-ms-r{display:block;margin:6px auto 0;width:70%;font-size:6.5px;letter-spacing:.12em;color:#fff;background:#2A1B1E;border-radius:99px;padding:4px 0;transition:background .4s}
-#E .vis .vz-ms.vz-t2 .vz-ms-r{background:#B5475E}
-#E .vis .vz-ms-ch img{position:absolute;width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3));animation:vis-pose .45s cubic-bezier(.3,1.6,.5,1) both}
+/* Mon site : le studio (la forme d'avant) + En-tête · Fond · Écriture · Charms */
+#E .vis .vz-studio{background:linear-gradient(#F6E9EA,#F3ECE8);border-radius:24px;padding:10px 10px 0;overflow:hidden;margin-top:10px}
+#E .vis .vz-st-haut{display:flex;justify-content:space-between;align-items:center;padding:0 4px 8px}
+#E .vis .vz-st-logo{font-size:11px;letter-spacing:.3em;font-weight:500}#E .vis .vz-st-fini{background:#1E1C1B;color:#fff;font-size:11.5px;padding:5px 11px;border-radius:99px}
+#E .vis .vz-st-tel{width:172px;height:262px;margin:0 auto;border-radius:26px;background:#111;padding:5px}
+#E .vis .vz-ms{position:relative;width:100%;height:100%;border-radius:21px;overflow:hidden}
+#E .vis .vz-ms-fond,#E .vis .vz-ms-fond2{position:absolute;inset:0;transition:opacity .5s}
+#E .vis .vz-ms-menu{position:absolute;top:9%;right:8%;width:16%;aspect-ratio:1;border-radius:50%;background:#C8325E;z-index:1}
+#E .vis .vz-ms-ovale{position:absolute;left:16%;top:9%;width:68%;height:52%;object-fit:cover;object-position:center 30%;transition:clip-path .5s cubic-bezier(.3,.8,.2,1)}
+#E .vis .vz-ms-carte{position:absolute;left:8%;right:8%;top:64%;background:rgba(255,255,255,.62);border-radius:10px;padding:4% 3%;text-align:center}
+#E .vis .vz-ms-carte small{display:block;font-size:6px;letter-spacing:.14em;color:#B4567A}
+#E .vis .vz-ms-carte b{display:block;white-space:nowrap;color:#8E2347;margin-top:2px;transition:opacity .18s}
+#E .vis .vz-poses img{position:absolute;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3));animation:vis-pose .45s cubic-bezier(.3,1.6,.5,1) both;z-index:2}
 @keyframes vis-pose{from{transform:scale(0) rotate(-20deg);opacity:0}}
-#E .vis .vz-4{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
-#E .vis .vz-4 span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 7px;border-radius:14px;font-size:11.5px;color:#4F4643;transition:background .25s,transform .15s}
-#E .vis .vz-4 span i{width:30px;height:30px;border-radius:9px;background:#F5E6E4;color:var(--fr);display:grid;place-items:center;font:italic 600 13px 'Literata Italique',Georgia,serif}#E .vis .vz-4 span i svg{width:16px;height:16px}
-#E .vis .vz-4 span.vz-on{background:#fff;color:#2A1B1E;box-shadow:0 4px 12px -6px rgba(181,71,94,.35)}
-#E .vis .vz-appui{transform:scale(.92)!important}
-#E .vis .vz-doigt{position:absolute;z-index:3;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(181,71,94,.35);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.2);transition:left .45s cubic-bezier(.3,.8,.2,1),top .45s cubic-bezier(.3,.8,.2,1),opacity .2s;pointer-events:none}
-/* Mon site · idée B : avant / après */
-#E .vis .vz-aa{position:relative;height:min(52vh,400px);aspect-ratio:390/874;margin:0 auto;border-radius:28px;background:#1E1C1B;padding:5px;box-shadow:0 18px 30px -18px rgba(60,20,30,.5)}
-#E .vis .vz-aa-in{position:relative;width:100%;height:100%;border-radius:23px;overflow:hidden}
-#E .vis .vz-aa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
-#E .vis .vz-aa .vz-av{clip-path:inset(0 calc(100% - var(--x,100%)) 0 0)}
-#E .vis .vz-aa .vz-tr{position:absolute;top:0;bottom:0;left:var(--x,100%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.3)}
-#E .vis .vz-aa .vz-tr b{position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25);display:grid;place-items:center;font-size:13px;color:#2A1B1E;letter-spacing:-1px}
-#E .vis .vz-aa .vz-et{position:absolute;top:10px;font-size:11px;padding:3px 9px;border-radius:99px;background:rgba(30,28,27,.75);color:#fff;transition:opacity .3s}
-#E .vis .vz-aa .vz-et.g{left:10px}#E .vis .vz-aa .vz-et.d{right:10px;background:var(--fr)}
-/* La story */
+#E .vis .vz-st-feuille{position:relative;margin:-26px -10px 0;background:#fff;border-radius:22px 22px 0 0;padding:8px 12px 12px;text-align:center;box-shadow:0 -6px 20px -10px rgba(0,0,0,.15);z-index:3}
+#E .vis .vz-st-poignee{display:block;width:34px;height:4px;border-radius:9px;background:#E3DBD5;margin:0 auto 8px}
+#E .vis .vz-st-ong{display:flex;background:#F4EEEA;border-radius:99px;padding:3px;margin-bottom:8px}
+#E .vis .vz-st-ong span{flex:1;padding:5px 0;border-radius:99px;font-size:11.5px;color:#6B625C;transition:background .2s,color .2s,transform .12s}
+#E .vis .vz-st-ong span.vz-on{background:#fff;color:#1E1C1B;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+#E .vis .vz-st-grille{display:none;grid-template-columns:repeat(4,1fr);gap:6px;height:102px;align-content:start}
+#E .vis .vz-st-grille.vz-on{display:grid;animation:vis-fondu .2s ease both}
+#E .vis .vz-st-grille i{height:48px;border-radius:12px;display:grid;place-items:center;position:relative;font-style:normal;transition:background .2s,transform .15s}
+#E .vis .vz-st-grille i img{width:38px;height:38px;object-fit:contain}
+#E .vis .vz-st-grille.vz-g4 i{height:102px;align-content:center;gap:6px;font-size:11px;color:#4F4643}
+#E .vis .vz-st-grille.vz-g4 i>b{width:40px;height:54px;border-radius:9px;display:block}
+#E .vis .vz-st-grille.vz-g4 i>b.vz-aa{display:grid;place-items:center;color:#8E2347;background:#FBF4F2}
+#E .vis .vz-st-grille i.vz-on{background:var(--rose)}#E .vis .vz-st-grille i.vz-on::after{content:"";position:absolute;top:4px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--fr)}
+/* La story : l'appli, le menu de partage, puis un faux Instagram */
 #E .vis .vz-sto{position:relative;margin-top:22px}
 #E .vis .vz-sto .dsp-ouvre{margin:0;width:100%;text-align:left;transition:transform .12s}
 #E .vis .vz-sv{width:36px;height:50px;flex:none;border-radius:8px;background:url(${FOND}) center/cover #EAC6B9;box-shadow:0 0 0 2px #fff}
@@ -111,19 +131,47 @@
 #E .vis .vz-col{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:7px}
 #E .vis .vz-col>div{background:rgba(214,190,196,.35);border-radius:6px;padding:4px 0 5px;min-height:74px}
 #E .vis .vz-col small{display:block;font-size:5px;letter-spacing:.1em;color:#8A817A}#E .vis .vz-col u{display:block;text-decoration:none;font-size:8.5px;color:#6E1E33;margin-bottom:2px}
-#E .vis .vz-col i{display:block;font-style:normal;font-size:7.5px;line-height:1.45;color:#2A1B1E;transition:opacity .25s,transform .3s cubic-bezier(.3,1.5,.5,1)}
-#E .vis .vz-col i.vz-cache2{opacity:0;transform:scale(.4)}
+#E .vis .vz-col i{display:block;font-style:normal;font-size:7.5px;line-height:1.45;color:#2A1B1E}
 #E .vis .vz-img-l{position:absolute;left:0;right:0;bottom:4.5%;text-align:center;font-size:5.5px;color:#6E1E33}
-#E .vis .vz-insta{position:absolute;inset:0;pointer-events:none}
-#E .vis .vz-insta i{position:absolute;top:6px;left:8px;right:8px;height:2px;border-radius:2px;background:rgba(255,255,255,.45);overflow:hidden;opacity:0;transition:opacity .3s}
-#E .vis .vz-insta i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
-#E .vis .vz-insta.vz-on i{opacity:1}#E .vis .vz-insta.vz-on i::after{transform:scaleX(1);transition:transform 4s linear}
-#E .vis .vz-insta b{position:absolute;top:13px;left:9px;display:flex;align-items:center;gap:4px;font-size:7.5px;font-weight:500;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4);opacity:0;transition:opacity .3s}
-#E .vis .vz-insta b::before{content:"";width:13px;height:13px;border-radius:50%;background:#B5475E;box-shadow:0 0 0 1.5px #fff}
-#E .vis .vz-insta.vz-on b{opacity:1}
 #E .vis .vz-partage{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin-top:12px;border-radius:16px;background:#2A1B1E;color:#fff;font-size:15px;transition:transform .12s}#E .vis .vz-partage svg{width:18px;height:18px}
-#E .vis .vz-ss{text-align:center;font-size:12.5px;color:var(--gris);margin-top:8px;min-height:16px}
-#E .vis .vz-notif.vz-n2{position:absolute;left:0;right:0;top:-10px;margin:0;z-index:2}
+#E .vis .vz-pf{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#F2F2F4;border-radius:22px 22px 0 0;padding:8px 16px max(22px,env(safe-area-inset-bottom));box-shadow:0 -10px 30px -12px rgba(0,0,0,.3);transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#E .vis .vz-pf.vz-ouvert{transform:none}
+#E .vis .vz-pf>small{display:block;text-align:center;font-size:13px;font-weight:500;color:#1E1C1B;margin:2px 0 12px}
+#E .vis .vz-pf-l{position:relative;display:flex;justify-content:space-around}
+#E .vis .vz-pf-l span{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:#3A3533;transition:transform .12s}
+#E .vis .vz-pf-l span i{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;color:#fff}#E .vis .vz-pf-l span i svg{width:26px;height:26px}
+#E .vis .vz-ig{position:absolute;inset:0;z-index:7;background:#0B0A0A;transform:translateX(102%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#E .vis.vz-igon .vz-ig{transform:none}
+#E .vis.vz-igon .vis-main,#E .vis.vz-igon nav.ong,#E .vis.vz-igon .vz-pf{transform:translateX(-28%)}
+#E .vis .vz-ig-in{position:absolute;left:50%;top:max(34px,calc(env(safe-area-inset-top) + 12px));transform:translateX(-50%)}
+#E .vis .vz-ig .vz-img{margin:0;box-shadow:none;border-radius:14px}
+#E .vis .vz-ig-ed{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
+#E .vis .vz-ig-ed b{position:absolute;top:8px;left:10px;color:#fff;font:300 24px/1 Jost,sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+#E .vis .vz-ig-ed span{position:absolute;top:10px;right:10px;display:flex;gap:8px}
+#E .vis .vz-ig-ed span i{width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;font:italic 600 12px 'Literata Italique',Georgia,serif}#E .vis .vz-ig-ed span i svg{width:15px;height:15px}
+#E .vis .vz-ig.vz-poste .vz-ig-ed{opacity:0}
+#E .vis .vz-img .vz-insta{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}
+#E .vis .vz-ig.vz-poste .vz-insta{opacity:1}
+#E .vis .vz-insta>i{position:absolute;top:5px;left:7px;right:7px;height:2px;border-radius:2px;background:rgba(255,255,255,.45);overflow:hidden}
+#E .vis .vz-insta>i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
+#E .vis .vz-ig.vz-poste .vz-insta>i::after{transform:scaleX(1);transition:transform 5s linear}
+#E .vis .vz-insta>b{position:absolute;top:11px;left:8px;display:flex;align-items:center;gap:4px;font-size:7.5px;font-weight:500;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+#E .vis .vz-insta>b::before{content:"";width:13px;height:13px;border-radius:50%;background:url(${VIMG}fille.jpg) center/cover;box-shadow:0 0 0 1.5px #fff}
+#E .vis .vz-insta>b small{font-weight:400;opacity:.85}
+#E .vis .vz-ig-bas{position:relative;display:flex;align-items:center;gap:8px;margin-top:10px;height:40px}
+#E .vis .vz-ig-bas>span{display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:99px;font-size:12.5px;white-space:nowrap;transition:transform .12s}
+#E .vis .vz-ig-p1{background:#fff;color:#111}#E .vis .vz-ig-p1 i{width:20px;height:20px;border-radius:50%;background:url(${VIMG}fille.jpg) center/cover}
+#E .vis .vz-ig-p2{background:rgba(255,255,255,.14);color:#fff}
+#E .vis .vz-ig-msg,#E .vis .vz-ig-coeur{display:none!important}
+#E .vis .vz-ig-msg{flex:1;border:1px solid rgba(255,255,255,.45);color:rgba(255,255,255,.8)}
+#E .vis .vz-ig-coeur{color:#fff;width:36px;justify-content:center;padding:0!important}#E .vis .vz-ig-coeur svg{width:24px;height:24px}
+#E .vis .vz-ig.vz-poste .vz-ig-p1,#E .vis .vz-ig.vz-poste .vz-ig-p2{display:none}
+#E .vis .vz-ig.vz-poste .vz-ig-msg,#E .vis .vz-ig.vz-poste .vz-ig-coeur{display:flex!important}
+#E .vis .vz-vues{position:absolute;left:10px;bottom:10px;font-size:10px;color:#fff;background:rgba(0,0,0,.4);padding:3px 8px;border-radius:99px;opacity:0;transition:opacity .3s}
+#E .vis .vz-vues.vz-vu{opacity:1}
+#E .vis .vz-coeurs i{position:absolute;bottom:30px;font-style:normal;font-size:20px;color:#FF4D6D;animation:vis-monte 1.6s ease-out both;pointer-events:none}
+@keyframes vis-monte{from{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1;transform:translate(-4px,-20px) scale(1.1)}to{opacity:0;transform:translate(var(--dx,-10px),-150px) scale(.9)}}
+#E .vis .vz-notif.vz-n3{position:absolute;left:-14px;right:-14px;top:-6px;margin:0;z-index:4}
 /* Réglages */
 #E .vis .vz-reg .sw{flex:none;pointer-events:none}
 /* le noir autour, la bulle */
@@ -134,8 +182,9 @@
 #E .vis-bulle.vz-entre h2,#E .vis-bulle.vz-entre p{animation:vis-entre .4s cubic-bezier(.2,.8,.2,1) both}#E .vis-bulle.vz-entre p{animation-delay:.06s}
 @keyframes vis-entre{from{opacity:0;transform:translateY(10px)}}
 #E .vis-revoir{display:block;margin:14px auto 0;border:0;background:none;font:inherit;font-size:13px;color:#776D64;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-@media (max-height:700px){#E .vis .vz-mtel{width:122px;height:204px;border-radius:22px}#E .vis .vz-ms{border-radius:18px}#E .vis .vz-ms-c b{font-size:10px}#E .vis .vz-ms.vz-t2 .vz-ms-c b{font-size:11px}#E .vis .vz-ms-ch img{width:28px;height:28px}#E .vis .vz-img{width:136px}#E .vis .vz-col>div{min-height:60px}#E .vis .vz-col i{font-size:6.5px}#E .vis .vz-aa{height:min(46vh,400px)}}
-@media (max-height:600px){#E .vis-bulle h2{font-size:23px}#E .vis .vz-img{width:116px}}
+@media (max-height:700px){#E .vis .vz-ms-carte small{font-size:4.5px}#E .vis .vz-ms-carte b{zoom:.75}#E .vis .vz-st-tel{width:118px;height:178px;border-radius:20px;padding:4px}#E .vis .vz-ms{border-radius:16px}#E .vis .vz-poses img{width:30px;height:30px}#E .vis .vz-st-grille{height:86px}#E .vis .vz-st-grille i{height:40px}#E .vis .vz-st-grille i img{width:32px;height:32px}#E .vis .vz-st-grille.vz-g4 i{height:86px}#E .vis .vz-st-grille.vz-g4 i>b{width:34px;height:46px}#E .vis .vz-st-feuille{margin-top:-18px}#E .vis .vz-img{width:136px}#E .vis .vz-col>div{min-height:60px}#E .vis .vz-col i{font-size:6.5px}}
+@media (max-height:640px){#E .vis .vz-reg .ligne:nth-child(3),#E .vis .vz-reg .ligne:nth-child(4){display:none}}
+@media (max-height:600px){#E .vis-bulle h2{font-size:23px}#E .vis .vz-img{width:116px}#E .vis .vz-st-haut{display:none}#E .vis .vz-studio{padding-top:8px}#E .vis .vz-st-tel{width:96px;height:146px}}
 @media (prefers-reduced-motion:reduce){#E .vis *,#E .vis{transition:none!important;animation:none!important}}`;
   document.head.appendChild(st);
 
@@ -148,15 +197,16 @@
     metier: SV('<rect x="3.5" y="7.5" width="17" height="12" rx="3"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/>'),
     animal: SV('<circle cx="7" cy="10" r="1.8"/><circle cx="17" cy="10" r="1.8"/><circle cx="10" cy="6" r="1.8"/><circle cx="14" cy="6" r="1.8"/><path d="M12 12.5c-3 0-5 3.4-5 5.2 0 1.6 1.6 2 3 1.5.8-.3 1.3-.4 2-.4s1.2.1 2 .4c1.4.5 3-.1 3-1.5 0-1.8-2-5.2-5-5.2z"/>'),
     tasse: SV('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M9 3.5v2.5M12.5 3.5v2.5"/>'),
-    entete: SV('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16"/>'),
-    fond: SV('<path d="M12 4c3 4 6 6.6 6 10a6 6 0 0 1-12 0c0-3.4 3-6 6-10z"/>'),
-    charm: SV('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
     acompte: SV('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18M7 15h3"/>'),
-    sms: SV('<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5z"/>'),
     sablier: SV('<path d="M7 3.5h10M7 20.5h10M8 3.5c0 4 8 5 8 8.5s-8 4.5-8 8.5M16 3.5c0 4-8 5-8 8.5s8 4.5 8 8.5"/>'),
     cadeau: SV('<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17M12 9v11M12 9c-1.5-3.5-5.5-3.5-5.5-1.2C6.5 9 9 9 12 9zm0 0c1.5-3.5 5.5-3.5 5.5-1.2C17.5 9 15 9 12 9z"/>'),
     gateau: SV('<path d="M4.5 20.5h15v-6a2 2 0 0 0-2-2h-11a2 2 0 0 0-2 2zM4.5 16c2.5 1.6 4.5-1.6 7.5 0s5 1.6 7.5 0M12 12.5V9M12 6.6c.9-1 .9-2 0-3.1-.9 1.1-.9 2.1 0 3.1z"/>'),
     partage: SV('<path d="M12 3.5v11M8 7.5l4-4 4 4M6 11.5v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6"/>'),
+    photo: SV('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".9" fill="currentColor"/>'),
+    copie: SV('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
+    tel: SV('<path d="M5 4.5h3l1.5 4-2 1.3a11 11 0 0 0 6.7 6.7l1.3-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6.5a2 2 0 0 1 2-2z"/>'),
+    coeur: SV('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
+    musique: SV('<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>'),
   };
 
   /* ---------- la barre du bas : celle de la vraie appli, recopiée (même dessin, même capsule qui glisse) ---------- */
@@ -179,30 +229,65 @@
   }
   const rv = (l, nom, j, p) => `<div class="rv2-p" role="listitem"><span class="rv2-rd"><svg viewBox="0 0 50 50" aria-hidden="true"><circle class="f" cx="25" cy="25" r="23"></circle><circle class="v" cx="25" cy="25" r="23" stroke-dasharray="${(144.5 * p).toFixed(1)} 144.5"></circle></svg><span class="rv2-av">${l}</span></span><b>${nom}</b><small>dans ${j} j</small></div>`;
   const ligne = (ic, t, s, fin) => `<div class="ligne"><span class="vz-ic">${ic}</span><div class="t">${t}<span>${s}</span></div>${fin || ""}</div>`;
+  /* sa carte de fidélité, en une ligne : les petits ronds de la vraie appli (cartes.js), « 4 visites sur 10 » */
+  const carteFid = (fait, pop) => { let r = ""; try { r = window.__carteFid ? __carteFid.mini(fait, 10, pop) : ""; } catch (e) {}
+    return `<div class="fi-lg"><span class="fi-ic2">${IC.cadeau}</span><div class="fi-qq">Carte de fidélité<small class="vz-sous" style="color:#776D64">${fait} visites sur 10</small></div>${r}</div>`; };
+
+  /* ---------- le Planning en semaine (même dessin que agenda-vues.js) ---------- */
+  const SEM = [
+    [[645, 75, "Inès M.", "Rempli. gel"], [840, 75, "Sarah B.", "Rempli. gel"], [930, 75, "Lina R.", "Rempli. gel"]],
+    [[540, 75, "Jade M.", "Rempli. gel"], [645, 75, "Camille L.", "Rempli. gel"], [840, 75, "Manon G.", "Rempli. gel"], [1035, 60, "Emma P.", "Semi mains"]],
+    [[540, 75, "Clara G.", "Rempli. gel"], [870, 45, "Anaïs R.", "Semi mains"], [1035, 60, "Chloé F.", "Semi mains"]],
+    [[540, 75, "Nina D.", "Rempli. gel"], [840, 45, "Diane B.", "Semi mains"], [930, 45, "Elsa L.", "Semi mains"], [1035, 60, "Eva F.", "Semi mains"]],
+    [[645, 45, "Fanny M.", "Semi mains"], [840, 45, "Gaëlle B.", "Semi mains"], [930, 45, "Hélène G.", "Semi mains"]],
+    [[540, 45, "Inaya F.", "Semi mains"], [645, 45, "Julie A.", "Semi mains"], [840, 45, "Kenza C.", "Semi mains"], [1035, 30, "Laura R.", "French"]]];
+  const H0 = 540, H1 = 1140;   /* 9 h → 19 h ; 0,45 px la minute (0,24 sur les petits écrans) */
+  let KM = .45;
+  function semaine(dL) {
+    const lun = plus(dL, -((dL.getDay() + 6) % 7)), iL = (dL.getDay() + 6) % 7, y = m => ((m - H0) * KM).toFixed(1), H = (H1 - H0) * KM;
+    const blocs = k => {
+      let L = (SEM[k] || []).slice(); if (k === iL) L = L.filter(([m, d]) => m + d <= 600 || m >= 675);
+      let h = L.map(([m, d, n, p]) => `<span class="av-b" style="top:${y(m)}px;height:${(d * KM - 2).toFixed(1)}px;left:1px;width:calc(100% - 2px)"><span class="av-h">${hm(m)}</span><span class="av-n">${n}</span><span class="av-p">${p}</span></span>`).join("");
+      if (k === iL) h += `<span class="av-b vz-lea" style="top:${y(600)}px;height:${(75 * KM - 2).toFixed(1)}px;left:1px;width:calc(100% - 2px)"><span class="av-h">10:00</span><span class="av-n">Léa M.</span><span class="av-p">en ligne</span></span>`;
+      return { h, n: L.length + (k === iL ? 1 : 0) };
+    };
+    let tj = "", cols = "", hh = "", n = 0;
+    for (let m = H0; m <= H1 - 60; m += 60) hh += `<i style="top:${y(m)}px">${m / 60}</i>`;
+    const lignes = Array.from({ length: (H1 - H0) / 60 }, (_, i) => `<u style="top:${y(H0 + i * 60)}px"></u>`).join("");
+    for (let k = 0; k < 7; k++) {
+      const d = plus(lun, k), au = +d === +auj(), b = k < 6 ? blocs(k) : { h: "", n: 0 }; n += b.n;
+      tj += `<span class="av-tj${au ? " auj" : ""}">${au ? "auj." : JC[d.getDay()]}<b>${d.getDate()}</b></span>`;
+      cols += `<div class="av-col${au ? " auj" : ""}${k === 6 ? " ferme" : ""}">${k < 6 ? lignes : ""}${b.h}</div>`;
+    }
+    return { n, lun, fin: plus(lun, 6), html: `<div class="av-z av-g" style="height:${44 + H}px;grid-template-rows:44px ${H}px"><em></em>${tj}<div class="av-hh">${hh}</div>${cols}</div>` };
+  }
 
   /* ---------- la fausse page : les vrais morceaux de l'appli, déjà remplis ---------- */
   function fausse() {
-    const a = auj(), dem = plus(a, 1), lun = plus(a, -((a.getDay() + 6) % 7));
-    const titre = `${Gd(JL[a.getDay()])} ${jn(a)} ${ML[a.getMonth()]}`;
-    const sem = [0, 1, 2, 3, 4, 5, 6].map(k => { const d = plus(lun, k), on = +d === +dem, au = +d === +a;
-      return `<button tabindex="-1" class="${k < 6 ? "plein" : "fj"}${on ? " on" : ""}${au ? " d118-auj" : ""}"><small>${au ? "auj." : JC[d.getDay()]}</small><b>${d.getDate()}</b><i></i></button>`; }).join("");
-    const fin = plus(lun, 6), mois = Gd(ML[dem.getMonth()]);
-    const pl = Array.from({ length: 10 }, (_, k) => { const m = 480 + k * 30; return `<div class="pl${m % 60 ? "" : " plein"}">${m % 60 ? "" : `<span>${m / 60}h</span>`}</div>`; }).join("");
-    const top = m => (m - 480) * 2 / 3;
+    const a = auj();
+    KM = (document.getElementById("E").offsetHeight || innerHeight) < 640 ? .24 : .45;
+    let dL = plus(a, 1); if (dL.getDay() === 0) dL = plus(dL, 1);   /* la réservation de la nuit : le prochain jour ouvert */
+    const titre = `${Gd(JL[a.getDay()])} ${jn(a)} ${ML[a.getMonth()]}`, W = semaine(dL);
     /* la story : ses 4 prochains jours et des heures libres */
     const jours = [1, 2, 3, 4].map(k => plus(a, k)), HS = [["10H00", "11H30", "16H30"], ["09H00", "14H00"], ["10H30", "12H00", "15H00", "17H30"], ["11H00", "14H30"]];
     const img = `<div class="vz-img"><div class="vz-img-p"><b>Nails by Drimf</b><small>MES DISPOS</small><em>CETTE SEMAINE</em>
       <div class="vz-col">${jours.map((d, i) => `<div><small>${JC[d.getDay()].replace(".", "").toUpperCase()}</small><u>${d.getDate()}</u>${HS[i].map(h => `<i>${h}</i>`).join("")}</div>`).join("")}</div></div>
-      <div class="vz-img-l">Réserve sur mon site</div><div class="vz-insta"><i></i><b>nailsbydrimf</b></div></div>`;
-    const fid = (window.__carteFid && __carteFid.html) ? (() => { try { return __carteFid.html({ salon: "Nails by Drimf", n: 10, fait: 4, cadeau: "−10 €", petite: true }); } catch (e) { return ""; } })() : "";
-    const site = VSITE === "b"
-      ? `<div class="vz-deco"><div class="vz-aa"><div class="vz-aa-in"><img src="${IMG}apres.webp" alt=""><img class="vz-av" src="${IMG}avant.webp" alt=""><span class="vz-et g">Avant</span><span class="vz-et d">Ton site</span><i class="vz-tr"><b>‹ ›</b></i></div></div></div>`
-      : `<div class="vz-deco"><div class="vz-mtel"><div class="vz-ms"><i class="vz-ms-f"></i><div class="vz-ms-ph"><img src="${IMG}pose.webp" alt=""></div>
-          <div class="vz-ms-c"><small>PROTHÉSISTE ONGULAIRE · MARSEILLE</small><b>Nails by Drimf</b><span class="vz-ms-r">RÉSERVER</span></div><div class="vz-ms-ch"></div></div></div>
-         <div class="vz-4"><span data-k="h"><i>${IC.entete}</i>En-tête</span><span data-k="f"><i>${IC.fond}</i>Fond</span><span data-k="t"><i>Aa</i>Écriture</span><span data-k="c"><i>${IC.charm}</i>Charms</span><b class="vz-doigt" style="opacity:0"></b></div></div>`;
-    const story = `<div class="vz-sto"><div class="vz-notif vz-n2"><span class="vz-logo">L</span><span class="vz-t"><small>LOGINAIL · À L’INSTANT</small><b>Nouvelle réservation</b><span>Inès · ${JL[jours[2].getDay()]} 10 h 30 · grâce à ta story</span></span></div>
+      <div class="vz-img-l">Réserve sur mon site</div><div class="vz-insta"><i></i><b>nailsbydrimf <small>à l’instant</small></b></div></div>`;
+    const tuile = (f, k, i) => `<i data-v="${i}"${i === 0 ? ' class="vz-on"' : ""}>${f(k)}${k[0]}</i>`;
+    const studio = `<div class="vz-studio">
+      <div class="vz-st-haut"><span class="vz-st-logo">LOGINAIL</span><span class="vz-st-fini">J’ai fini</span></div>
+      <div class="vz-st-tel"><div class="vz-ms"><i class="vz-ms-fond" style="background:${FONDS[0][1]}"></i><i class="vz-ms-fond2" style="opacity:0"></i><i class="vz-ms-menu"></i><img class="vz-ms-ovale" src="${VIMG}fille.jpg" alt="" style="clip-path:${FORMES[0][1]}">
+        <div class="vz-ms-carte"><small>PROTHÉSISTE ONGULAIRE · MARSEILLE</small><b style="font:${ECRIS[0][1]}">Nails by Drimf</b></div><div class="vz-poses"></div></div></div>
+      <div class="vz-st-feuille"><i class="vz-st-poignee"></i>
+       <div class="vz-st-ong"><span data-o="h">En-tête</span><span data-o="f">Fond</span><span data-o="t">Écriture</span><span data-o="c" class="vz-on">Charms</span></div>
+       <div class="vz-st-grille vz-g4" data-g="h">${FORMES.map((k, i) => tuile(k => `<b style="background:url(${VIMG}fille.jpg) center 30%/cover;clip-path:${k[1]}"></b>`, k, i)).join("")}</div>
+       <div class="vz-st-grille vz-g4" data-g="f">${FONDS.map((k, i) => tuile(k => `<b style="background:${k[1]}"></b>`, k, i)).join("")}</div>
+       <div class="vz-st-grille vz-g4" data-g="t">${ECRIS.map((k, i) => tuile(k => `<b class="vz-aa" style="font:${k[1]};font-size:21px">Aa</b>`, k, i)).join("")}</div>
+       <div class="vz-st-grille vz-on" data-g="c">${CHARMS.map(c => `<i><img src="${VIMG}charms/${c}.png" alt=""></i>`).join("")}</div>
+       <b class="vz-doigt"></b></div></div>`;
+    const story = `<div class="vz-sto">
       <div class="dsp-ouvre"><span class="vz-sv" aria-hidden="true"></span><span class="dsp-t"><b>Partager mes dispos</b><small>Ta story de la semaine ou du mois, en 1 clic</small></span><span class="dsp-fl" aria-hidden="true">›</span></div>
-      ${img}<div class="vz-partage">${IC.partage}Partager en story</div><div class="vz-ss"></div><b class="vz-doigt" style="opacity:0"></b></div>`;
+      ${img}<div class="vz-partage">${IC.partage}Partager en story</div><b class="vz-doigt"></b></div>`;
     return `<div class="vis-main">
  <section class="vz-page" data-p="acc">
   <div class="v-haut v-haut-acc"><div class="tete"><div><h1 style="--n:${titre.length}">${Gd(JL[a.getDay()])} <em>${jn(a)} ${ML[a.getMonth()]}</em></h1></div></div></div>
@@ -214,14 +299,10 @@
   <div class="rv2-l" role="list">${rv("I", "Inès M.", 5, .8)}${rv("C", "Camille L.", 6, .7)}${rv("M", "Manon R.", 2, .95)}</div>
  </section>
  <section class="vz-page" data-p="ag">
-  <div class="v-haut v-haut-ag"><div class="tete av-tete"><div><h1><span class="av-titre"><span>Jour</span></span></h1></div></div>
-   <div class="nav-sem av-ng"><button tabindex="-1">‹</button><span><b>${mois}</b><small>${lun.getDate()} ${ML[lun.getMonth()].slice(0, 4)}. – ${fin.getDate()} ${ML[fin.getMonth()].slice(0, 4)}.</small></span><button tabindex="-1">›</button></div>
-   <div class="semaine">${sem}</div></div>
-  <div data-e="e-nuit"><div class="vz-notif vz-n1"><span class="vz-logo">L</span><span class="vz-t"><small>LOGINAIL · CETTE NUIT, 23:14</small><b>Nouvelle réservation sur ton site</b><span>Léa · Remplissage · ${JL[dem.getDay()]} 10 h</span></span></div>
-   <div class="pap" style="--plh:20px">${pl}
-    <div class="pr" style="top:${top(540)}px;height:${top(600) - top(540) - 2}px"><b> Clara Girard</b><span><strong>9:00 – 10:00</strong> · Pose gel</span></div>
-    <div class="pr ligne-en vz-lea" style="top:${top(600)}px;height:${top(675) - top(600) - 2}px"><b> Léa Morel<em class="en-ligne">en ligne</em></b><span><strong>10:00 – 11:15</strong> · Remplissage · acompte 15 €</span></div>
-    <div class="pr v-une" style="top:${top(720)}px;height:28px"><b> Inès Martin</b><span><strong>12:00</strong> · Semi-permanent</span></div></div></div>
+  <div class="v-haut v-haut-ag"><div class="tete av-tete"><div><h1><span class="av-titre"><span>Semaine</span></span></h1></div></div>
+   <div class="nav-sem av-ng"><button tabindex="-1">‹</button><span><b>${Gd(ML[dL.getMonth()])}</b><small>${W.lun.getDate()} ${ML[W.lun.getMonth()].slice(0, 4)}. – ${W.fin.getDate()} ${ML[W.fin.getMonth()].slice(0, 4)}.</small></span><button tabindex="-1">›</button></div></div>
+  <div class="k">${W.n} rendez-vous cette semaine</div>
+  <div data-e="e-nuit"><div class="vz-notif vz-n1"><span class="vz-logo">L</span><span class="vz-t"><small>LOGINAIL · CETTE NUIT, 23:14</small><b>Nouvelle réservation sur ton site</b><span>Léa · Remplissage · ${JL[dL.getDay()]} 10 h</span></span></div>${W.html}</div>
   <div data-e="e-att"><div class="k">Samedi, une cliente annule</div>
    <div class="liste vz-l3">${ligne(IC.annule, "Clara annule samedi 14 h", "la veille au soir")}${ligne(IC.msg, "Sarah est prévenue", "elle attendait une place")}${ligne(IC.ok, "Sarah réserve", "ta journée reste pleine")}</div></div>
  </section>
@@ -229,44 +310,53 @@
   <div class="fi-haut fi-d"><div class="fi-g"><h3 class="fi-nom">Camille Leroy</h3><small>06 12 34 56 78</small></div></div>
   <div class="fi-sw"><button tabindex="-1">Fiche</button><button tabindex="-1" class="on">Notes</button></div>
   <div data-e="e-notes"><div class="fi-k" style="margin-top:4px">Sa vie</div><div class="fi-carte">
-    <div class="fi-lg"><span class="fi-ic2">${IC.metier}</span><div class="fi-qq">Son métier&nbsp;?</div><span class="vz-rep">Infirmière</span></div>
-    <div class="fi-lg"><span class="fi-ic2">${IC.animal}</span><div class="fi-qq">Un animal&nbsp;?</div><span class="vz-rep">Un chat, Mochi</span></div>
-    <div class="fi-lg"><span class="fi-ic2">${IC.tasse}</span><div class="fi-qq">Elle boit quoi&nbsp;?</div><span class="vz-rep">Café, sans sucre</span></div></div>
-   ${fid ? `<div class="fi-k">Sa carte de fidélité</div>${fid}` : ""}</div>
+    <div class="fi-lg"><span class="fi-ic2">${IC.metier}</span><div class="fi-qq">Son métier&nbsp;?</div><span class="vz-rep" data-r="m"></span></div>
+    <div class="fi-lg"><span class="fi-ic2">${IC.animal}</span><div class="fi-qq">Un animal&nbsp;?<small class="vz-sous" data-r="a2"></small></div><span class="fi-on"><button tabindex="-1" data-r="a">Oui</button><button tabindex="-1">Non</button></span></div>
+    <div class="fi-lg"><span class="fi-ic2">${IC.tasse}</span><div class="fi-qq">Elle boit quoi&nbsp;?</div><span class="vz-rep" data-r="b"></span></div>
+    <div class="vz-puces"><span>Thé</span><span data-r="cafe">Café</span><span>Eau</span><span>Rien</span></div></div>
+   <div class="fi-carte vz-fid" style="margin-top:10px">${carteFid(4)}</div><b class="vz-doigt"></b></div>
   <div data-e="e-sms"><div class="fi-k">Son rappel, la veille à 18 h</div>
    <div class="vz-sms">Bonjour Camille ! Votre rendez-vous est demain à 10 h chez Nails by Drimf, 8 rue des Vernis-Roses, Marseille. À demain !</div><div class="vz-ok">✓ Parti tout seul</div></div>
  </section>
  <section class="vz-page" data-p="si">
   <div class="v-haut v-haut-si"><div class="tete"><div><small>Pas encore en ligne</small><h1>Mon site</h1></div></div></div>
-  <div data-e="e-site">${site}</div>
+  <div data-e="e-site">${studio}</div>
   <div data-e="e-story">${story}</div>
  </section>
  <section class="vz-page" data-p="re">
   <div class="v-haut v-haut-re"><div class="tete"><div><h1>Réglages</h1></div></div></div>
   <div data-e="e-reg"><div class="k">Mes règles</div><div class="liste vz-reg">
    ${ligne(IC.acompte, "Acompte à la réservation", "15 €, déduit le jour J", '<span class="sw on"></span>')}
-   ${ligne(IC.sms, "Rappel SMS la veille", "Il part tout seul vers 18 h", '<span class="sw on"></span>')}
+   ${ligne(IC.msg, "Rappel SMS la veille", "Il part tout seul vers 18 h", '<span class="sw on"></span>')}
    ${ligne(IC.sablier, "Frais si elle annule tard", "20 € si elle ne vient pas", '<span class="sw on"></span>')}
    ${ligne(IC.cadeau, "Carte de fidélité", "Un cadeau à la 10e visite", '<span class="sw on"></span>')}
    ${ligne(IC.gateau, "SMS d’anniversaire", "Aux clientes qui ont dit oui", '<span class="sw vz-anniv"></span>')}</div></div>
  </section>
-</div>${barre()}<div class="vis-trou"></div><div class="vis-capte" role="button" aria-label="Suite"></div><div class="vis-bulle" aria-live="polite"><h2></h2><p></p></div>`;
+</div>${barre()}
+<div class="vz-pf" data-e="e-pf"><small>Partager</small><div class="vz-pf-l">
+  <span data-a="ig"><i style="background:linear-gradient(135deg,#F5B26B,#D9466F 55%,#8A3AB9)">${IC.photo}</i>Instagram</span>
+  <span><i style="background:#34C759">${IC.msg}</i>Messages</span><span><i style="background:#27C25C">${IC.tel}</i>WhatsApp</span>
+  <span><i style="background:#E4E1DE;color:#2A1B1E">${IC.copie}</i>Copier</span><b class="vz-doigt"></b></div></div>
+<div class="vz-ig"><div class="vz-ig-in" data-e="e-ig">
+  <div class="vz-notif vz-n3"><span class="vz-logo">L</span><span class="vz-t"><small>LOGINAIL · À L’INSTANT</small><b>Nouvelle réservation</b><span>Inès · ${JL[jours[2].getDay()]} 10 h 30 · grâce à ta story</span></span></div>
+  <div class="vz-ig-c" style="position:relative">${img}<div class="vz-ig-ed"><b>×</b><span><i>Aa</i><i>${IC.musique}</i><i>${IC.coeur}</i></span></div><span class="vz-vues">Vue par 23 personnes</span><div class="vz-coeurs"></div></div>
+  <div class="vz-ig-bas"><span class="vz-ig-p1"><i></i>Ta story</span><span class="vz-ig-p2">Amies proches</span><span class="vz-ig-msg">Envoyer un message</span><span class="vz-ig-coeur">${IC.coeur}</span></div>
+  <b class="vz-doigt"></b></div></div>
+<div class="vis-trou"></div><div class="vis-capte" role="button" aria-label="Suite"></div><div class="vis-bulle" aria-live="polite"><h2></h2><p></p></div>`;
   }
 
   /* ---------- les 8 étapes : [page, partie, titre, phrase] ---------- */
   const ET = [
     ["acc", "e-jour", "Ta journée", "Ici, ta prochaine cliente et ce que tu vas gagner."],
-    ["ag", "e-nuit", "Elle réserve, même la nuit", "Ici, la réservation arrive toute seule dans ton planning."],
+    ["ag", "e-nuit", "Elle réserve, même la nuit", "Ici, la réservation arrive toute seule dans ta semaine."],
     ["ag", "e-att", "Une cliente annule ?", "Ici, celle qui attendait est prévenue tout de suite."],
-    ["cl", "e-notes", "Tu te souviens de tout", "Ici, ses petits secrets et sa carte de fidélité."],
+    ["cl", "e-notes", "Tu te souviens de tout", "Son métier, son chat, son café : un toucher, c’est noté."],
     ["cl", "e-sms", "Plus de lapins", "Ici, le SMS de rappel part tout seul la veille."],
-    ["si", "e-site", "Ton site, tu le décores",
-      VSITE === "b" ? "Ta page de réservation devient ton site, à ton image." : "En-tête, fond, écriture, charms : un toucher, et ça change."],
-    ["si", "e-story", "Tes dispos en story",
-      VSTORY === "b" ? "Tes heures libres s’écrivent toutes seules. Un toucher : c’est partagé." : "Un toucher : ta story part sur Instagram, et elles réservent."],
+    ["si", "e-site", "Ton site, tu le décores", "En-tête, fond, écriture, charms : touche, ça change sur ton site."],
+    ["si", "e-story", "Tes dispos en story", "Un toucher : ta story part sur Instagram, et elles réservent."],
     ["re", "e-reg", "Tes règles", "Ici, acompte, rappels, fidélité : tu choisis."]].map(e => e.map(s => s.replace(/ ([:?!])/g, " $1")));
 
-  let V = null;   /* la visite ouverte : { o (le calque), n (l'étape), mins (minuteurs de l'étape), boucle + raf (Mon site) } */
+  let V = null;   /* la visite ouverte : { o (le calque), n (l'étape), cible (partie éclairée si autre que celle de l'étape), mins, boucle } */
   const q = s => V.o.querySelector(s), qa = s => [...V.o.querySelectorAll(s)];
   const tard = (ms, f) => V.mins.push(setTimeout(() => { if (V) f(); }, ms));
   const zoom = () => { const r = V.o.getBoundingClientRect(); return r.width / (V.o.offsetWidth || r.width) || 1; };   /* sur ordinateur, le faux téléphone peut être réduit */
@@ -280,78 +370,101 @@
   function vise(id) { const m = q(".vis-main"), r = q(`[data-e="${id}"]`).getBoundingClientRect(), mr = m.getBoundingClientRect(); m.scrollTop += (r.top - mr.top) / zoom() - 70; }
   function place() {
     if (!V || V.n < 0) return;
-    const z = zoom(), O = V.o.getBoundingClientRect(), r0 = q(`[data-e="${ET[V.n][1]}"]`).getBoundingClientRect();
+    const z = zoom(), O = V.o.getBoundingClientRect(), r0 = q(`[data-e="${V.cible || ET[V.n][1]}"]`).getBoundingClientRect();
     const r = { left: (r0.left - O.left) / z, top: (r0.top - O.top) / z, width: r0.width / z, height: r0.height / z }; r.bottom = r.top + r.height;
-    const m = 8, H = V.o.offsetHeight, trou = q(".vis-trou"), bulle = q(".vis-bulle"), bas = 100;
+    const m = 8, H = V.o.offsetHeight, trou = q(".vis-trou"), bulle = q(".vis-bulle"), bas = V.o.classList.contains("vz-igon") || V.cible === "e-pf" ? 16 : 100;
     Object.assign(trou.style, { left: r.left - m + "px", top: r.top - m + "px", width: r.width + 2 * m + "px", height: r.height + 2 * m + "px" });
     const bh = bulle.offsetHeight, dessous = H - (r.bottom + m + 22) - bh - bas, dessus = r.top - m - 22 - bh - 12;
     let y = (dessous >= 0 || dessous >= dessus) ? r.bottom + m + 22 : r.top - m - bh - 22; y = Math.max(14, Math.min(y, H - bh - bas)); bulle.style.top = y + "px";
   }
-  /* le doigt : il va au centre d'un élément (coordonnées dans son bloc) */
-  const doigt = (d, el, bloc) => { const r = el.getBoundingClientRect(), b = bloc.getBoundingClientRect(), z = zoom(); d.style.left = (r.left - b.left + r.width / 2) / z + "px"; d.style.top = (r.top - b.top + r.height / 2) / z + "px"; d.style.opacity = 1; };
+  /* le doigt : il va au centre d'un élément (coordonnées dans le bloc qui le contient), puis il appuie */
+  const va = (d, el) => { const bloc = d.offsetParent || d.parentNode, r = el.getBoundingClientRect(), b = bloc.getBoundingClientRect(), z = zoom(); d.style.left = (r.left - b.left + r.width / 2) / z + "px"; d.style.top = (r.top - b.top + r.height / 2) / z + "px"; d.style.opacity = 1; };
+  const appuie = (d, el, t, f) => { tard(t, () => va(d, el)); tard(t + 430, () => { d.classList.add("vz-tape"); el.classList.add("vz-appui"); }); tard(t + 560, () => { d.classList.remove("vz-tape"); el.classList.remove("vz-appui"); if (f) f(); }); };
+  const tape = (el, mot, t, pas) => { el.classList.add("vz-tape"); [...mot].forEach((c, i) => tard(t + i * (pas || 55), () => { el.textContent += c; })); tard(t + mot.length * (pas || 55) + 300, () => el.classList.remove("vz-tape")); };
   const surSite = () => !!q('.vz-page[data-p="si"].vz-on');
 
-  /* Mon site · idée A : le doigt touche En-tête, Fond, Écriture, Charms : le petit site change à chaque fois ; puis on recommence */
-  function siteA() {
-    const ms = q(".vz-ms"), Q4 = q(".vz-4"), D = q(".vz-4 .vz-doigt"), CH = q(".vz-ms-ch");
-    const POSE = [["c-o-coeurchrome", 4, 50], ["c-o-noeudperle", 70, 4], ["c-o-perle", 78, 46], ["c-o-coeurperles", 6, 3]];
-    const touche = (k, f) => { const s = Q4.querySelector(`[data-k="${k}"]`); doigt(D, s, Q4);
-      setTimeout(() => { if (!V) return; s.classList.add("vz-appui"); setTimeout(() => s.classList.remove("vz-appui"), 140); Q4.querySelectorAll("span").forEach(x => x.classList.toggle("vz-on", x === s)); f(); }, 480); };
+  /* Mon site : le doigt touche En-tête → une forme, Fond → les cœurs, Écriture → une autre, Charms → 3 charms ; puis on recommence */
+  function studio() {
+    const F = q(".vz-st-feuille"), D = F.querySelector(".vz-doigt"), MS = q(".vz-ms"), PO = q(".vz-poses"), OV = MS.querySelector(".vz-ms-ovale"), F2 = MS.querySelector(".vz-ms-fond2"), NM = MS.querySelector(".vz-ms-carte b");
+    const onglet = o => { F.querySelectorAll(".vz-st-ong span").forEach(s => s.classList.toggle("vz-on", s.dataset.o === o)); F.querySelectorAll(".vz-st-grille").forEach(g => g.classList.toggle("vz-on", g.dataset.g === o)); };
+    const choix = (g, i) => F.querySelectorAll(`[data-g="${g}"] i`).forEach((x, k) => x.classList.toggle("vz-on", k === i));
+    const met = { h: i => { OV.style.clipPath = FORMES[i][1]; },
+      f: i => { F2.style.background = FONDS[i][1]; F2.style.opacity = 1; },
+      t: i => { NM.style.opacity = 0; setTimeout(() => { NM.style.font = ECRIS[i][1]; NM.style.opacity = 1; }, 180); } };
+    const PLACES = [[2, 8], [66, 14], [0, 42], [68, 40]];
+    const PAS = [["o", "h"], ["h", 1], ["o", "f"], ["f", 1], ["o", "t"], ["t", 1], ["o", "c"], ["c", 1], ["c", 0], ["c", 6]];
     const tour = () => {
       if (!V) return;
       if (!surSite()) { V.boucle = setTimeout(tour, 400); return; }
-      ms.classList.remove("vz-h", "vz-f", "vz-t2"); CH.innerHTML = ""; Q4.querySelectorAll("span").forEach(x => x.classList.remove("vz-on"));
-      const pas = [
-        () => touche("h", () => ms.classList.add("vz-h")),
-        () => touche("f", () => ms.classList.add("vz-f")),
-        () => touche("t", () => ms.classList.add("vz-t2")),
-        () => touche("c", () => POSE.forEach(([n, x, y], i) => setTimeout(() => { if (!V) return; const im = document.createElement("img"); im.src = IMG + n + ".webp"; im.alt = ""; im.style.left = x + "%"; im.style.top = y + "%"; CH.appendChild(im); }, i * 160)))];
-      pas.forEach((f, i) => setTimeout(() => V && f(), 300 + i * 1300));
-      V.boucle = setTimeout(tour, 300 + pas.length * 1300 + 2200);
-    };
-    tour();
-  }
-  /* Mon site · idée B : le trait glisse de droite à gauche : sa page de réservation grise devient son site */
-  function siteB() {
-    const A = q(".vz-aa"), g = q(".vz-et.g"), d = q(".vz-et.d");
-    const tour = () => {
-      if (!V) return;
-      if (!surSite()) { V.boucle = setTimeout(tour, 400); return; }
-      const t0 = performance.now(); A.style.setProperty("--x", "100%");
-      const pas = now => { if (!V) return; const u = Math.min(1, Math.max(0, (now - t0 - 700) / 1800)), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, x = 100 - 100 * e;
-        A.style.setProperty("--x", x + "%"); g.style.opacity = x > 25 ? 1 : 0; A.querySelector(".vz-tr").style.opacity = x > 3 && x < 97 ? 1 : 0; d.style.opacity = x < 75 ? 1 : 0; if (u < 1) V.raf = requestAnimationFrame(pas); };
-      V.raf = requestAnimationFrame(pas); V.boucle = setTimeout(tour, 5200);
+      /* tout revient comme au début */
+      onglet("c"); choix("h", 0); choix("f", 0); choix("t", 0); F.querySelectorAll('[data-g="c"] i').forEach(x => x.classList.remove("vz-on"));
+      OV.style.clipPath = FORMES[0][1]; F2.style.opacity = 0; NM.style.font = ECRIS[0][1]; PO.innerHTML = "";
+      let k = 0, nc = 0;
+      const suite = () => {
+        if (!V) return;
+        if (!surSite()) { V.boucle = setTimeout(tour, 400); return; }
+        if (k >= PAS.length) { D.style.opacity = 0; V.boucle = setTimeout(tour, 2200); return; }
+        const [g, v] = PAS[k++], el = g === "o" ? F.querySelector(`.vz-st-ong [data-o="${v}"]`) : F.querySelectorAll(`[data-g="${g}"] i`)[v];
+        va(D, el);
+        V.boucle = setTimeout(() => {
+          if (!V) return; D.classList.add("vz-tape"); el.classList.add("vz-appui");
+          setTimeout(() => { D.classList.remove("vz-tape"); el.classList.remove("vz-appui"); }, 130);
+          if (g === "o") onglet(v);
+          else if (g === "c") { el.classList.add("vz-on"); const im = document.createElement("img"); im.src = el.querySelector("img").src; im.alt = ""; im.style.left = PLACES[nc][0] + "%"; im.style.top = PLACES[nc][1] + "%"; PO.appendChild(im); nc++; }
+          else { choix(g, v); met[g](v); }
+          V.boucle = setTimeout(suite, g === "o" ? 420 : 620);
+        }, 470);
+      };
+      V.boucle = setTimeout(suite, 300);
     };
     tour();
   }
 
+  /* la story : on sort de l'appli → Instagram (et on y revient quand on change d'étape) */
+  function finIG() {
+    V.o.classList.remove("vz-igon"); V.cible = null;
+    q(".vz-ig").classList.remove("vz-poste"); q(".vz-pf").classList.remove("vz-ouvert"); q(".vz-vues").classList.remove("vz-vu"); q(".vz-n3").classList.remove("vz-vu"); q(".vz-coeurs").innerHTML = "";
+    qa(".vz-doigt").forEach(d => { if (!d.closest(".vz-st-feuille")) d.style.opacity = 0; });
+  }
   const JOUE = {
     "e-nuit": () => { const no = q(".vz-n1"), le = q(".vz-lea"); no.classList.remove("vz-vu"); le.classList.add("vz-cache2");
       tard(400, () => no.classList.add("vz-vu")); tard(1500, () => le.classList.remove("vz-cache2")); [700, 1700].forEach(t => tard(t, place)); },
     "e-att": () => { const L = qa(".vz-l3 .ligne"); L.forEach(x => x.classList.add("vz-cache2")); L.forEach((x, i) => tard(250 + i * 650, () => x.classList.remove("vz-cache2"))); },
+    /* Tu te souviens de tout : le doigt écrit son métier, dit « oui » au chat, choisit son café ; sa carte de fidélité gagne un rond */
+    "e-notes": () => {
+      const Z = q('[data-e="e-notes"]'), D = Z.querySelector(".vz-doigt"), m = q('[data-r="m"]'), oui = q('[data-r="a"]'), a2 = q('[data-r="a2"]'), b = q('[data-r="b"]'), pu = q(".vz-puces"), ca = q('[data-r="cafe"]'), fid = q(".vz-fid");
+      m.className = "vz-rep fi-li"; m.textContent = "Écrire"; oui.classList.remove("vz-oui"); a2.textContent = ""; b.className = "vz-rep fi-li"; b.textContent = "Choisir"; pu.classList.remove("vz-ouvert"); ca.classList.remove("vz-on"); fid.innerHTML = carteFid(4); D.style.opacity = 0;
+      appuie(D, m, 250, () => { m.className = "vz-rep"; m.textContent = ""; tape(m, "Infirmière", 80); });
+      appuie(D, oui, 1500, () => { oui.classList.add("vz-oui"); tape(a2, "Un chat, Mochi", 120); });
+      appuie(D, b, 2900, () => { pu.classList.add("vz-ouvert"); setTimeout(place, 360); });
+      appuie(D, ca, 3700, () => { ca.classList.add("vz-on"); });
+      tard(4500, () => { pu.classList.remove("vz-ouvert"); b.className = "vz-rep"; b.textContent = "Café, sans sucre"; D.style.opacity = 0; setTimeout(place, 360); });
+      tard(5100, () => { fid.innerHTML = carteFid(5, true); place(); });
+    },
     "e-reg": () => { const s = q(".vz-anniv"); s.classList.remove("on"); tard(900, () => s.classList.add("on")); },
-    /* La story · idée A : le doigt touche « Partager mes dispos », l'image sort ; « Partager en story » ; elle devient une story ; une réservation arrive.
-       La story · idée B : l'image sort vide, ses heures libres s'écrivent toutes seules, puis le doigt touche « Partager en story ». */
+    /* Tes dispos en story : « Partager mes dispos » → l'image → « Partager en story » → le menu de partage → Instagram → « Ta story » → postée → une réservation */
     "e-story": () => {
-      const bo = q(".vz-sto"), btn = q(".vz-sto .dsp-ouvre"), im = q(".vz-img"), pa = q(".vz-partage"), D = q(".vz-sto .vz-doigt"), ins = q(".vz-insta"), n2 = q(".vz-n2"), ss = q(".vz-ss"), H = qa(".vz-col i");
-      im.classList.add("vz-cache2"); ins.classList.remove("vz-on"); n2.classList.remove("vz-vu"); ss.textContent = ""; D.style.opacity = 0; H.forEach(h => h.classList.toggle("vz-cache2", VSTORY === "b"));
-      const appui = (el, t) => { tard(t, () => doigt(D, el, bo)); tard(t + 380, () => el.classList.add("vz-appui")); tard(t + 520, () => el.classList.remove("vz-appui")); };
-      appui(btn, 150); tard(700, () => { im.classList.remove("vz-cache2"); D.style.opacity = 0; });
+      const bo = q(".vz-sto"), D = bo.querySelector(".vz-doigt"), im = bo.querySelector(".vz-img"), pf = q(".vz-pf"), Dp = pf.querySelector(".vz-doigt"), ig = q(".vz-ig"), Di = ig.querySelector(".vz-doigt");
+      im.classList.add("vz-cache2");
+      /* la taille de la story dans Instagram : la plus grande qui laisse la place à la phrase */
+      const W = V.o.offsetWidth, H = V.o.offsetHeight, cw = Math.round(Math.max(120, Math.min(W * .62, 240, (H - 250) * 9 / 16)));
+      ig.querySelector(".vz-ig-c .vz-img").style.zoom = cw / 160; ig.querySelector(".vz-ig-in").style.width = cw + "px";
+      appuie(D, bo.querySelector(".dsp-ouvre"), 150, () => { im.classList.remove("vz-cache2"); D.style.opacity = 0; });
       tard(800, () => vise("e-story")); [900, 1300].forEach(t => tard(t, place));
-      if (VSTORY === "b") {
-        H.forEach((h, i) => tard(1100 + i * 140, () => h.classList.remove("vz-cache2")));
-        const t = 1100 + H.length * 140 + 300; appui(pa, t); tard(t + 560, () => { D.style.opacity = 0; ins.classList.add("vz-on"); ss.textContent = "Partagée sur Instagram ✓"; });
-      } else {
-        appui(pa, 1200); tard(1760, () => { D.style.opacity = 0; ins.classList.add("vz-on"); ss.textContent = "Ta story est en ligne"; });
-        tard(3000, () => n2.classList.add("vz-vu"));
-      }
+      appuie(D, bo.querySelector(".vz-partage"), 1400, () => { D.style.opacity = 0; pf.classList.add("vz-ouvert"); V.cible = "e-pf"; [80, 500].forEach(t => tard(t, place)); });
+      appuie(Dp, pf.querySelector('[data-a="ig"]'), 2400, () => { Dp.style.opacity = 0; V.o.classList.add("vz-igon"); V.cible = "e-ig"; [80, 560].forEach(t => tard(t, place)); });
+      appuie(Di, ig.querySelector(".vz-ig-p1"), 3700, () => { Di.style.opacity = 0; ig.classList.add("vz-poste"); });
+      tard(4700, () => q(".vz-vues").classList.add("vz-vu"));
+      [4600, 4900, 5200, 5500, 5800].forEach((t, i) => tard(t, () => { const h = document.createElement("i"); h.textContent = "♥"; h.style.setProperty("--dx", (i % 2 ? 14 : -18) + "px"); h.style.right = (12 + i * 5) + "px"; q(".vz-coeurs").appendChild(h); }));
+      tard(5900, () => q(".vz-n3").classList.add("vz-vu"));
     } };
   function etape(i) {
     const avant = V.n >= 0 ? ET[V.n][0] : null; V.n = i; const [p, id, t, tx] = ET[i], m = q(".vis-main");
+    V.mins.forEach(clearTimeout); V.mins = []; finIG();
     if (p !== avant) { montre(p); m.style.scrollBehavior = "auto"; m.scrollTop = 0; m.style.scrollBehavior = ""; }
     const b = q(".vis-bulle"); b.querySelector("h2").textContent = t; b.querySelector("p").textContent = tx; b.classList.remove("vz-entre"); void b.offsetWidth; b.classList.add("vz-entre");
     vise(id);
-    V.mins.forEach(clearTimeout); V.mins = []; if (JOUE[id]) JOUE[id]();
+    if (JOUE[id]) JOUE[id]();
     place(); setTimeout(place, 350);
   }
 
@@ -360,16 +473,16 @@
     if (V || !document.getElementById("E")) return;
     const o = document.createElement("div"); o.className = "vis"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "La visite de l’appli");
     o.innerHTML = fausse(); E.appendChild(o);
-    V = { o, n: -1, mins: [], boucle: 0, raf: 0 };
+    V = { o, n: -1, cible: null, mins: [], boucle: 0 };
     Object.assign(q(".vis-trou").style, { left: "50%", top: "50%", width: "2px", height: "2px" });
     q(".vis-capte").onclick = () => { if (!V || V.n < 0) return; V.n < ET.length - 1 ? etape(V.n + 1) : ferme(); };   /* elle touche n'importe où : ça avance ; après la 8e, son Accueil */
     q(".vis-main").addEventListener("scroll", place, { passive: true });
     addEventListener("resize", place);
-    (VSITE === "b" ? siteB : siteA)();
+    studio();
     etape(Math.min(ET.length - 1, depart || 0));
   }
   function ferme() {
-    if (!V) return; const o = V.o; V.mins.forEach(clearTimeout); clearTimeout(V.boucle); cancelAnimationFrame(V.raf); removeEventListener("resize", place); V = null;
+    if (!V) return; const o = V.o; V.mins.forEach(clearTimeout); clearTimeout(V.boucle); removeEventListener("resize", place); V = null;
     S.onglet = "acc";
     const fin = () => o.remove();
     if (RM()) fin(); else { o.classList.add("vz-part"); setTimeout(fin, 300); }
