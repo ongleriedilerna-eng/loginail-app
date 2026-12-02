@@ -130,7 +130,10 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
   /* 09/11 : les pages de loginail.fr (cartes à glisser, personnalisation, présentoir) s'ouvrent par-dessus l'appli ; on leur passe le site, elles le renvoient modifié */
   const LOCAL=/^https?:$/.test(location.protocol)&&location.hostname!=="app.loginail.fr",SITE=LOCAL?"../":"https://loginail.fr/",SITEO=LOCAL?location.origin:"https://loginail.fr";
   const ouvre=(e,v)=>{let o=e.querySelector(".ms2-grand");if(o)o.remove();o=document.createElement("div");o.className="ms2-grand ms2-pont";
-    o.innerHTML=`<iframe title="Mon site" src="${SITE}appli-pont.html?p=${v}&t=${Date.now()}"></iframe><button class="ms2-x" aria-label="Fermer">×</button>`;e.appendChild(o);
+    o.innerHTML=`<iframe title="Mon site"></iframe><button class="ms2-x" aria-label="Fermer">×</button>`;e.appendChild(o);
+    /* 02/12 (Marie : « que l'animation démarre plus vite ») : le studio occupe tout le téléphone en se chargeant ; on le lance 0,2 s après,
+       pour que le logo et les premiers charms soient déjà partis (ils continuent ensuite tout seuls) */
+    const fr=o.querySelector("iframe"),src=`${SITE}appli-pont.html?p=${v}&t=${Date.now()}`;requestAnimationFrame(()=>setTimeout(()=>{if(fr.isConnected)fr.src=src},200));
     o.querySelector(".ms2-x").onclick=()=>ferme(e)};
   addEventListener("message",m=>{if(m.origin!==SITEO||!m.data||typeof m.data!=="object")return;
     if(m.data.loginail==="pret"){const f=[...document.querySelectorAll(".ms2-grand iframe")].find(x=>x.contentWindow===m.source);if(f)f.contentWindow.postMessage({loginail:"brouillon",br:lit()},SITEO)}

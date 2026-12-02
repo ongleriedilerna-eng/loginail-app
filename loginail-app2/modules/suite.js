@@ -419,6 +419,14 @@
 /* 29/11 (Marie : « encore le même souci » dans Partager mes dispos) : dans Personnaliser, la croix cachait « J'ai fini » ; la toucher fermait SANS enregistrer
    (le nouveau fond n'arrivait ni dans l'appli, ni sur le site, ni dans la story). La croix passe à gauche, sous LOGINAIL, à côté du téléphone (place vide). */
 .ms2-pont .ms2-x{right:auto!important;left:12px!important;top:calc(env(safe-area-inset-top) + 58px)!important}
+/* 02/12 (Marie : « la croix en haut à gauche ») : le studio n'a plus LOGINAIL en haut → la croix monte à sa place, à la hauteur de « J'ai fini » (même taille, 40 px),
+   en verre comme sur iPhone, et elle réagit dès que le doigt se pose */
+.ms2-pont .ms2-x{top:calc(env(safe-area-inset-top) + 9px)!important;background:rgba(255,255,255,.72)!important;-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 8px 18px -10px rgba(0,0,0,.45)!important;font-size:0!important;display:grid;place-items:center;transition:transform .1s ease-out;-webkit-tap-highlight-color:transparent}
+.ms2-pont .ms2-x::before{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;background:linear-gradient(45deg,transparent calc(50% - .9px),#1E1C1B 0 calc(50% + .9px),transparent 0),linear-gradient(-45deg,transparent calc(50% - .9px),#1E1C1B 0 calc(50% + .9px),transparent 0)}
+.ms2-pont .ms2-x:active{transform:scale(.9)}
+.ms2-pont .ms2-x{transition:transform .1s ease-out,opacity .2s ease}.ms2-pont.sansX .ms2-x{opacity:0;pointer-events:none}
+@media (prefers-reduced-transparency:reduce){.ms2-pont .ms2-x{background:#fff!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 .ms2-att{position:absolute;inset:0;z-index:4;background:#F6F3EF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .35s}
 .ms2-att.parti{opacity:0;pointer-events:none}
 .ms2-att i{width:62px;height:62px;display:block;animation:ms2p 1.1s ease-in-out infinite}.ms2-att i svg{width:100%;height:100%;display:block}
@@ -467,9 +475,12 @@
   new MutationObserver(() => document.querySelectorAll(".ms2-grand").forEach(o => { if (o._att) return; o._att = 1; const f = o.querySelector("iframe"); if (!f || !window.lgnCharge) return;
     const studio = o.classList.contains("ms2-pont"), t0 = Date.now();
     const c = lgnCharge(o, studio ? "A" : "L");
-    const part = () => { if (o._parti) return; o._parti = 1; setTimeout(() => c.stop(), Math.max(0, (studio ? 2400 : 1300) - (Date.now() - t0))); };   /* 30/11 soir (Marie) : le studio s'ouvre quand quelques charms sont sortis (≈ 7 à 2,4 s) */
+    const part = () => { if (o._parti) return; o._parti = 1; setTimeout(() => c.stop(), Math.max(0, (studio ? 1500 : 1000) - (Date.now() - t0)));   /* 02/12 (Marie : « que ça démarre plus vite ») : 2,4 s → 1,5 s */ };   /* 30/11 soir (Marie) : le studio s'ouvre quand quelques charms sont sortis (≈ 7 à 2,4 s) */
     if (studio) { o._lgc = part; setTimeout(part, 15000); } else { f.addEventListener("load", () => setTimeout(part, 650)); setTimeout(part, 9000); } }))
     .observe(document.body, { childList: true, subtree: true });
+  /* 02/12 : « Ta photo » (plein écran dans le studio) a son propre « Annuler » en haut à gauche → la croix s'efface le temps qu'il est ouvert */
+  addEventListener("message", m => { if (m.origin !== ORIG || !m.data || m.data.loginail !== "croix") return;
+    document.querySelectorAll(".ms2-pont").forEach(o => { const f = o.querySelector("iframe"); if (f && f.contentWindow === m.source) o.classList.toggle("sansX", !m.data.vue); }); });
   addEventListener("message", m => { if (m.origin !== ORIG || !m.data || m.data.loginail !== "studio-pret") return;
     document.querySelectorAll(".ms2-pont").forEach(o => { const f = o.querySelector("iframe"); if (o._lgc && f && f.contentWindow === m.source) setTimeout(o._lgc, 250); }); });
 })();
