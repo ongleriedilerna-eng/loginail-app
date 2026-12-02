@@ -69,7 +69,9 @@
 .gl-tuile em{position:relative;font-style:normal;font-size:11.5px;background:rgba(255,255,255,.88);border-radius:9px;padding:2px 8px;margin:0 4px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 8px)}
 .gl-tuile .gl-f{position:absolute;inset:0;background-color:#eee}
 .gl-tuile .gl-sv{position:absolute;inset:8px 8px 30px;display:flex;align-items:center;justify-content:center}
-.gl-tuile .gl-sv svg{height:100%;width:auto;max-width:100%}
+.gl-tuile .gl-sv svg{height:100%;width:auto;max-width:100%;overflow:visible;filter:drop-shadow(0 3px 5px rgba(0,0,0,.18))}
+.gl-rond .r.gl-re{background:#F6EFEC}.gl-rond .r.gl-re svg{width:auto;height:78%;max-height:78%;overflow:visible}
+.gl-rond .r .gl-ch0{width:70%;height:70%;object-fit:contain;filter:grayscale(1);opacity:.35}
 .gl-tuile .gl-aa{position:absolute;inset:0 0 24px;display:flex;align-items:center;justify-content:center;font-size:32px;line-height:1;color:#2B2220}
 .gl-tuile .gl-chs{position:absolute;inset:8px 6px 28px;display:flex;align-items:center;justify-content:center}
 .gl-tuile .gl-chs img{width:38%;margin:0 -4%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.15))}
@@ -232,16 +234,26 @@
 
   /* ce qu'elle a, dans chaque rond */
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  /* 03/12 (Marie : « Oui, corrige », les cases En-tête montraient toutes la même icône de téléphone) : un VRAI petit aperçu =
+     la forme de l'en-tête (le même dessin que sur son site, FORMES_PHOTO.clip, case 398 × 474) découpée dans SA photo principale */
+  let nAp = 0;
+  const apercu = o => { if (!o.clip) return o.svg || ""; const id = "gl-c" + (++nAp), ph = photo();
+    const img = ph ? `<image href="${esc(ph)}" x="0" y="0" width="398" height="474" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`
+      : `<rect width="398" height="474" fill="#D8C3BC" clip-path="url(#${id})"/>`;
+    return `<svg viewBox="14 14 370 418" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><clipPath id="${id}"><path d="${esc(o.clip)}"/></clipPath></defs>${img}</svg>`; };
   const trouve = (k, v) => (L && L[k === "charms" ? "charms" : k] || []).find(o => o.k === v);
   function majRonds() {
     const r = k => ronds.querySelector(`[data-k="${k}"] .r`);
     if (!L) { RONDS.forEach(([k]) => { r(k).innerHTML = ""; r(k).style.background = "#fff"; }); }
     else {
-      const e = trouve("entete", ET.entete) || L.entete[0]; r("entete").innerHTML = e ? e.svg : "";
+      /* 03/12 (Marie : « Oui, corrige ») : le rond montre SON en-tête (la forme avec sa photo), pas l'icône de téléphone */
+      const e = trouve("entete", ET.entete) || L.entete[0]; r("entete").innerHTML = e ? apercu(e) : ""; r("entete").classList.add("gl-re");
       const f = trouve("fond", ET.fond); r("fond").innerHTML = f ? `<i class="gl-rf" style="position:absolute;inset:0;border-radius:50%;${esc(f.css)}"></i>` : ""; r("fond").style.position = "relative";
       const c = trouve("couleur", ET.couleur); r("couleur").innerHTML = ""; r("couleur").style.background = c && c.c ? c.c : "conic-gradient(from 200deg,#F2B8A6,#D9C6EE,#C9D9C4,#F7E08A,#F2B8A6)";
       const w = trouve("ecriture", ET.ecriture); r("ecriture").innerHTML = `<span style="font-family:${esc(w ? w.fam : "Georgia")},Georgia,serif;font-size:22px;line-height:1;color:#2B2220">Aa</span>`;
-      r("charms").innerHTML = ET.premierCharm ? `<img src="${esc(ET.premierCharm)}" alt="">` : '<span style="font-size:20px;color:#b8aea6">∅</span>';
+      /* pas de charm : un petit charm grisé (plus le « ∅ ») */
+      const ch0 = (L.charms.find(c => c.im && c.im.length) || { im: [] }).im[0];
+      r("charms").innerHTML = ET.premierCharm ? `<img src="${esc(ET.premierCharm)}" alt="">` : ch0 ? `<img class="gl-ch0" src="${esc(ch0)}" alt="Aucun">` : '<span style="font-size:11px;color:#857b72">Aucun</span>';
     }
     ronds.querySelectorAll(".gl-rond").forEach(x => x.classList.toggle("on", x.dataset.k === cat));
   }
@@ -250,7 +262,7 @@
   /* le tiroir : les vrais choix, en grille de 3 */
   let vois = null;
   const tuile = (k, o) => {
-    if (k === "entete") return `<div class="gl-sv">${o.svg}</div><em>${esc(o.n)}</em>`;
+    if (k === "entete") return `<div class="gl-sv">${apercu(o)}</div><em>${esc(o.n)}</em>`;
     if (k === "fond") return `<i class="gl-f" data-css="${esc(o.css)}"></i><em>${esc(o.n)}</em>`;
     if (k === "couleur") return o.c ? `<i class="gl-f" style="background:${esc(o.c)}"></i><em>${esc(o.n)}</em>` : `<i class="gl-f"></i><em>${esc(o.n)}</em>`;
     if (k === "ecriture") return `<span class="gl-aa" style="font-family:${esc(o.fam)},Georgia,serif">Aa</span><em>${esc(o.n)}</em>`;
