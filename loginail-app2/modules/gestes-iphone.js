@@ -28,7 +28,7 @@
   padding-bottom:11px;box-sizing:border-box;pointer-events:none;opacity:0;
   background:color-mix(in srgb,var(--v-c,#F6F3EF) 72%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
   border-bottom:1px solid rgba(30,28,27,.06)}
-#E .gi-bande span{font:italic 600 17px/1.2 Unbounded,Jost,sans-serif,Unbounded,Jost,sans-serif;letter-spacing:-.01em;color:var(--v-fonce,#1E1C1B);max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .gi-bande span{font:italic 600 17px/1.2 LoginailTitre,Jost,sans-serif,LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:var(--v-fonce,#1E1C1B);max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E.fe .gi-bande{opacity:0!important}
 /* 3 · le menu de l'appui long (rendez-vous) et celui des clientes (epingle.js) : même dessin */
 .gi-voile,.ep-voile{position:fixed;inset:0;z-index:300;background:rgba(246,243,239,.32)!important;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);

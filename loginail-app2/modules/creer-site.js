@@ -100,8 +100,8 @@
 #E .cs-notif span{font-size:6.6px;line-height:1.25;color:#1E1C1B;text-align:left}#E .cs-notif em{display:block;font-style:normal;color:#6B625C}
 #E .cs-plein{position:absolute;inset:0;background:radial-gradient(130% 60% at 50% 4%,#F3C9D4 0%,#F8E3E8 38%,#FBF6F3 70%);padding:max(56px,calc(env(safe-area-inset-top) + 30px)) 22px calc(112px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden}
 #E .cs-kick{font-size:11px;letter-spacing:.24em;color:#B5475E}
-#E .cs-h{font:400 34px/1.05 Unbounded,Jost,sans-serif!important;margin:6px 0 0!important;padding:0!important;border:0!important;color:#1E1C1B!important;text-transform:none!important;letter-spacing:0!important;display:block!important}
-#E .cs-h em{font-style:italic;font-family:Unbounded,Jost,sans-serif;font-weight:500;color:#B5475E;white-space:nowrap}
+#E .cs-h{font:400 34px/1.05 LoginailTitre,Jost,sans-serif!important;margin:6px 0 0!important;padding:0!important;border:0!important;color:#1E1C1B!important;text-transform:none!important;letter-spacing:0!important;display:block!important}
+#E .cs-h em{font-style:italic;font-family:LoginailTitre,Jost,sans-serif;font-weight:500;color:#B5475E;white-space:nowrap}
 #E .cs-scene{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;margin:14px 0}
 #E .cs-scene .cs-mt{transform-origin:50% 50%}
 #E .cs-halo{position:absolute;left:50%;top:50%;width:280px;height:280px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 65%)}
@@ -116,7 +116,7 @@
 #E .cs-invite{position:relative;margin:14px 0 6px;border-radius:26px;overflow:hidden;background:linear-gradient(155deg,#2B1D20,#5A2A36 60%,#8E3A52);color:#fff;padding:18px 14px 16px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 22px 40px -24px rgba(43,29,32,.9)}
 #E .cs-invite .cs-t{flex:1;min-width:0;text-align:left}
 #E .cs-k{font-size:10px;letter-spacing:.22em;opacity:.75}
-#E .cs-invite h3{font:400 28px/1.05 Unbounded,Jost,sans-serif;margin:6px 0 0;color:#fff}
+#E .cs-invite h3{font:400 28px/1.05 LoginailTitre,Jost,sans-serif;margin:6px 0 0;color:#fff}
 #E .cs-invite p{font-size:13px;line-height:1.35;opacity:.85;margin:6px 0 12px;color:#fff}
 #E .cs-invite button{border:0;border-radius:99px;background:#fff;color:#2B1D20;font:500 14px Jost,sans-serif;padding:11px 15px;cursor:pointer;white-space:nowrap}
 #E .cs-invite button:active{transform:scale(.97)}

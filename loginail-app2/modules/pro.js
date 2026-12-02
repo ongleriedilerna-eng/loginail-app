@@ -36,7 +36,7 @@
   const st = document.createElement("style");
   st.textContent = `
 #E .pro-carte{margin:6px 0 4px;border-radius:24px;padding:24px 22px 22px;background:var(--v-acc,#B5475E);color:#fff;text-align:center;transition:background .3s}
-#E .pro-carte h3{margin:0;font:650 27px/1.15 Unbounded,Jost,sans-serif;letter-spacing:-.01em}
+#E .pro-carte h3{margin:0;font:650 27px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em}
 #E .pro-carte p{margin:8px 0 0;font-size:15px;line-height:1.5}
 #E .pro-carte .pro-prix{margin-top:6px;font-size:13px;color:rgba(255,255,255,.78)}
 #E .pro-carte .pro-b{display:block;width:100%;margin-top:18px;border:0;border-radius:99px;padding:15px 18px;background:#fff;color:var(--v-acc,#B5475E);font:500 15px Jost,-apple-system,sans-serif;cursor:pointer;transition:transform .12s}
@@ -57,14 +57,14 @@
 #E .pro-past{display:inline-block;margin-top:7px;font-size:11px;padding:3px 9px;border-radius:99px;background:var(--v-rose,#F5E6E4);color:var(--v-acc,#B5475E)}
 #E .pro-lien{display:block;margin-top:8px;padding:2px 0;border:0;background:none;font:13.5px Jost,-apple-system,sans-serif;color:var(--v-acc,#B5475E);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #E .pro-caisse{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:16px 18px;border-radius:22px;background:#fff;cursor:pointer;font-size:15px}
-#E .pro-caisse b{font:650 24px Unbounded,Jost,sans-serif;white-space:nowrap}
+#E .pro-caisse b{font:650 24px LoginailTitre,Jost,sans-serif;white-space:nowrap}
 #E .pw{position:absolute;inset:0;z-index:85;background:var(--v-c,#FBF8F5);display:flex;flex-direction:column;animation:pw-in .3s cubic-bezier(.2,.7,.2,1)}
 #E .pw.part{animation:pw-out .2s ease-in forwards}
 @keyframes pw-in{from{transform:translateY(40px);opacity:0}}@keyframes pw-out{to{transform:translateY(30px);opacity:0}}
 #E .pw-d{flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:calc(64px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));scrollbar-width:none}
-#E .pw h2{margin:0 0 18px;font:650 33px/1.12 Unbounded,Jost,sans-serif;letter-spacing:-.01em;color:#1E1C1B}
+#E .pw h2{margin:0 0 18px;font:650 33px/1.12 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:#1E1C1B}
 #E .pw h2 em{color:var(--v-acc,#B5475E);font-style:normal}
-#E .pw-prix b{display:block;white-space:nowrap;font:650 min(32px,8.4vw)/1.15 Unbounded,Jost,sans-serif;color:#1E1C1B}
+#E .pw-prix b{display:block;white-space:nowrap;font:650 min(32px,8.4vw)/1.15 LoginailTitre,Jost,sans-serif;color:#1E1C1B}
 #E .pw-prix span{display:block;margin-top:2px;font-size:14px;color:#776D64}
 /* 02/12 soir (D191, Marie : « La C ») : les 5 choses du Pro, chacune avec son icône rose clair et une petite phrase */
 #E .pw-inc{margin-top:24px;display:flex;flex-direction:column;gap:16px}

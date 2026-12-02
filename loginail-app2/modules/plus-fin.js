@@ -20,7 +20,7 @@
 @font-face{font-family:'Literata Fin';font-style:normal;font-weight:600;font-display:block;size-adjust:88%;src:url(loginail-app2/polices/Literata-600-italique-latin-ext.woff) format('woff');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Literata Fin';font-style:normal;font-weight:600;font-display:block;size-adjust:88%;src:url(loginail-app2/polices/Literata-600-italique-latin.woff) format('woff');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* 1 · titres */
-html body #E .vue${V3} .v-haut .tete h1{font:600 34px/1.05 Unbounded,Jost,sans-serif!important;letter-spacing:-.01em}
+html body #E .vue${V3} .v-haut .tete h1{font:600 34px/1.05 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.01em}
 html body #E .vue${V3} .v-haut .tete small{font-size:13px;color:var(--gris,#857b72)}
 
 /* 2 · listes façon Réglages de l'iPhone */
@@ -86,12 +86,12 @@ html body #E .vue[data-p="si"] .v-apercu .v-img{height:150px!important;border-ra
 @media (prefers-reduced-transparency:reduce){#E .vf-voir{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 #E .vf-duo button{display:flex;align-items:center;justify-content:center;height:50px;border-radius:99px;font:500 16.5px Jost,system-ui,sans-serif;cursor:pointer;flex:1;border:0}
 #E .vf-duo .vf-1{color:#fff;background:${ACC};box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 8px 20px color-mix(in srgb,${ACC} 28%,transparent)}
-#E .vf-chiffre{font:italic 600 21px Unbounded,Jost,sans-serif,Unbounded,Jost,sans-serif;font-style:normal;color:${ACC}}
+#E .vf-chiffre{font:italic 600 21px LoginailTitre,Jost,sans-serif,LoginailTitre,Jost,sans-serif;font-style:normal;color:${ACC}}
 
 /* 6 · Réglages : Loginail Pro en une ligne */
 html body #E .vue[data-p="re"] .pro-carte.vf-pro{display:grid!important;grid-template-columns:44px 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left!important;
   padding:12px 14px!important;margin:6px 0 4px!important;border-radius:14px!important;background:rgba(255,255,255,.62)!important;border:.5px solid rgba(255,255,255,.9);color:#1E1C1B!important;box-shadow:none!important}
-#E .pro-carte.vf-pro .vf-pro-ic{grid-row:1/3;width:44px;height:44px;border-radius:12px;background:${ACC};color:#fff;display:grid;place-items:center;font:italic 650 15px Unbounded,Jost,sans-serif;font-style:normal}
+#E .pro-carte.vf-pro .vf-pro-ic{grid-row:1/3;width:44px;height:44px;border-radius:12px;background:${ACC};color:#fff;display:grid;place-items:center;font:italic 650 15px LoginailTitre,Jost,sans-serif;font-style:normal}
 #E .pro-carte.vf-pro h3{grid-column:2;margin:0!important;font:400 16.5px/1.25 Jost,system-ui,sans-serif!important;color:#1E1C1B}
 #E .pro-carte.vf-pro p{display:none!important}
 #E .pro-carte.vf-pro .pro-prix{grid-column:2;margin:1px 0 0!important;font-size:13px!important;color:var(--gris,#857b72)!important}
