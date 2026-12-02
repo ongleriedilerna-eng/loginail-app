@@ -64,6 +64,7 @@
 #E .vis nav.ong{z-index:5;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 #E .vis .vz-doigt{position:absolute;z-index:3;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(181,71,94,.35);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.2);transition:left .42s cubic-bezier(.3,.8,.2,1),top .42s cubic-bezier(.3,.8,.2,1),opacity .2s,transform .12s;pointer-events:none;opacity:0}
 #E .vis .vz-doigt.vz-tape{transform:scale(.78)}
+#E .vis .vz-doigt{display:none!important}   /* 02/12 (Marie) : « le doigt rose, il sert à rien » : on ne voit que ce qui s'enfonce sous le toucher */
 #E .vis .vz-appui{transform:scale(.93)!important}
 /* une notification Loginail (comme l'iPhone) */
 #E .vis .vz-notif{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.94);border-radius:18px;padding:10px 12px;margin:10px 0 12px;box-shadow:0 10px 26px -12px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;transform:translateY(-14px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
