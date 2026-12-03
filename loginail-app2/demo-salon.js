@@ -38,7 +38,7 @@
     prestations: prestations.map((p, i) => ({ nom: p.nom, prix: p.prix, duree: p.duree_min, photo: P + (i % 5 + 1) + ".webp" })),
     apropos: { toilettes: false, parking: { freeParkingLot: true }, paiement: { acceptsCashOnly: true }, accessibilite: {}, animaux: null, enfants: false },
     site: "", prestationsTrouvees: true, tarifsVerifies: true, insta: "", presentation: "Moi, c’est Chloé ! Prothésiste ongulaire à Marseille, j’adore les cerises, le rouge et les ongles qui brillent. Je vous reçois dans mon petit salon, sur rendez-vous.",
-    principale: 0, salon: 6, style: 1, couleur: "cerise", mode: "jour", exempleFictif: true, quiPhoto: P + "portrait.webp", adresseCachee: true, police: "seventies", nomc: "rougefonce", vif: "cerise", fond: "Cœurs chrome rubis sur fond ivoire" };
+    principale: 0, salon: 6, style: 1, couleur: "cerise", mode: "jour", exempleFictif: true, quiPhoto: P + "portrait.webp", adresseCachee: true, police: "seventies", nomc: "bleunuit", vif: "cerise", fond: "Nœuds bleus" };   /* 03/12 (Marie : « l'intérieur de Partager mes dispos, un truc bleu ciel », choisit les nœuds) */
   /* 14/11 : Elsa a déjà ses 3 prochains rendez-vous (dans 3, 7 et 11 semaines) */
   [21, 49, 77].forEach(n => { const c = clientes[13], p = prestations[2], deb = jour(n, 15, 30); rendez_vous.push({ id: "r" + (++k), cliente_id: c.id, prestation_id: p.id, titre: p.nom, debut: iso(deb), fin: iso(new Date(deb.getTime() + p.duree_min * 60000)), prix: p.prix, statut: "prevu", source: null, acompte: null, cree_le: iso(jour(-1, 10)) }); });
   /* 16/11 : la cloche — une réservation en ligne pour la semaine prochaine, et un rendez-vous annulé par la cliente avec le lien de son e-mail */
