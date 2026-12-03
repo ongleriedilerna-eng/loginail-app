@@ -45,9 +45,10 @@
 
   /* ---------- le studio « Mon site » : ce qu'on peut changer ---------- */
   const FORMES = [["Ovale", "ellipse(50% 50% at 50% 50%)"], ["Arche", "inset(0 round 50% 50% 8% 8%)"], ["Rond", "circle(50% at 50% 50%)"], ["Carré", "inset(0 round 14%)"]];
-  const FONDS = [["Rose", "linear-gradient(170deg,#FBE3EC,#F6BFD3)"], ["Nœuds", `url(${FOND}) center/cover #E6F0FA`], ["Vichy", "repeating-conic-gradient(#F2C9D4 0 25%,#FFF7F9 0 50%) 0 0/12px 12px"], ["Lilas", "linear-gradient(170deg,#F1E8FA,#CDB8EA)"]];
+  /* 03/12 (Marie : « Ton site, tu le décores : faut plus que ce soit rose ») : fonds et charms en bleu ciel, le site d'exemple part des nœuds bleus */
+  const FONDS = [["Nœuds", `url(${FOND}) center/cover #E6F0FA`], ["Ciel", "linear-gradient(170deg,#EEF6FD,#BFDDF6)"], ["Vichy", "repeating-conic-gradient(#CFE3F6 0 25%,#F7FBFF 0 50%) 0 0/12px 12px"], ["Satin", "url(https://loginail.fr/loginail-site/fonds-img/n169.webp) center/cover #8ECBF0"]];
   const ECRIS = [["Douce", "italic 400 13px 'Literata Italique',Georgia,serif"], ["Chic", "italic 800 13px 'Literata Italique',Georgia,serif"], ["Fine", "500 15px 'Cormorant Garamond',Georgia,serif"], ["Moderne", "500 12px Jost,sans-serif"]];
-  const CHARMS = ["coeurchrome", "cerises-roses", "noeudperle", "fraise", "coeurlilas", "coeurperles", "noeud", "boule8"];
+  const CHARMS = ["macaronbleu", "coeurchrome", "noeudnacre", "papillonbleu", "hippocampebleu", "glacealeaubleue", "noeudargent", "couronnebleue"];
 
   /* ---------- le style : seulement ce que la vraie appli n'a pas (le reste = ses vraies classes) ---------- */
   const st = document.createElement("style");
@@ -100,25 +101,25 @@
 #E .vis .vz-st-tel{width:172px;height:262px;margin:0 auto;border-radius:26px;background:#111;padding:5px}
 #E .vis .vz-ms{position:relative;width:100%;height:100%;border-radius:21px;overflow:hidden}
 #E .vis .vz-ms-fond,#E .vis .vz-ms-fond2{position:absolute;inset:0;transition:opacity .5s}
-#E .vis .vz-ms-menu{position:absolute;top:9%;right:8%;width:16%;aspect-ratio:1;border-radius:50%;background:#C8325E;z-index:1}
+#E .vis .vz-ms-menu{position:absolute;top:9%;right:8%;width:16%;aspect-ratio:1;border-radius:50%;background:#2F4C7A;z-index:1}
 #E .vis .vz-ms-ovale{position:absolute;left:16%;top:9%;width:68%;height:52%;object-fit:cover;object-position:center 30%;transition:clip-path .5s cubic-bezier(.3,.8,.2,1)}
 #E .vis .vz-ms-carte{position:absolute;left:8%;right:8%;top:64%;background:rgba(255,255,255,.62);border-radius:10px;padding:4% 3%;text-align:center}
-#E .vis .vz-ms-carte small{display:block;font-size:6px;letter-spacing:.14em;color:#B4567A}
-#E .vis .vz-ms-carte b{display:block;white-space:nowrap;color:#8E2347;margin-top:2px;transition:opacity .18s}
+#E .vis .vz-ms-carte small{display:block;font-size:6px;letter-spacing:.14em;color:#6E8BB5}
+#E .vis .vz-ms-carte b{display:block;white-space:nowrap;color:#1F2E5C;margin-top:2px;transition:opacity .18s}
 #E .vis .vz-poses img{position:absolute;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3));animation:vis-pose .45s cubic-bezier(.3,1.6,.5,1) both;z-index:2}
 @keyframes vis-pose{from{transform:scale(0) rotate(-20deg);opacity:0}}
 #E .vis .vz-st-feuille{position:relative;margin:-26px -10px 0;background:#fff;border-radius:22px 22px 0 0;padding:8px 12px 12px;text-align:center;box-shadow:0 -6px 20px -10px rgba(0,0,0,.15);z-index:3}
 #E .vis .vz-st-poignee{display:block;width:34px;height:4px;border-radius:9px;background:var(--v-h1,#E3DBD5);margin:0 auto 8px}
 #E .vis .vz-st-ong{display:flex;background:var(--rose);border-radius:99px;padding:3px;margin-bottom:8px}
-#E .vis .vz-st-ong span{flex:1;padding:5px 0;border-radius:99px;font-size:11.5px;color:#6B625C;transition:background .2s,color .2s,transform .12s}
+#E .vis .vz-st-ong span{flex:1;padding:5px 0;border-radius:99px;font-size:11.5px;color:var(--gris);transition:background .2s,color .2s,transform .12s}
 #E .vis .vz-st-ong span.vz-on{background:#fff;color:#1E1C1B;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 #E .vis .vz-st-grille{display:none;grid-template-columns:repeat(4,1fr);gap:6px;height:102px;align-content:start}
 #E .vis .vz-st-grille.vz-on{display:grid;animation:vis-fondu .2s ease both}
 #E .vis .vz-st-grille i{height:48px;border-radius:12px;display:grid;place-items:center;position:relative;font-style:normal;transition:background .2s,transform .15s}
 #E .vis .vz-st-grille i img{width:38px;height:38px;object-fit:contain}
-#E .vis .vz-st-grille.vz-g4 i{height:102px;align-content:center;gap:6px;font-size:11px;color:#4F4643}
+#E .vis .vz-st-grille.vz-g4 i{height:102px;align-content:center;gap:6px;font-size:11px;color:var(--fo)}
 #E .vis .vz-st-grille.vz-g4 i>b{width:40px;height:54px;border-radius:9px;display:block}
-#E .vis .vz-st-grille.vz-g4 i>b.vz-aa{display:grid;place-items:center;color:#8E2347;background:#FBF4F2}
+#E .vis .vz-st-grille.vz-g4 i>b.vz-aa{display:grid;place-items:center;color:#1F2E5C;background:#EEF5FC}
 #E .vis .vz-st-grille i.vz-on{background:var(--rose)}#E .vis .vz-st-grille i.vz-on::after{content:"";position:absolute;top:4px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--fr)}
 /* La story : l'appli, le menu de partage, puis un faux Instagram */
 #E .vis .vz-sto{position:relative;margin-top:22px}
