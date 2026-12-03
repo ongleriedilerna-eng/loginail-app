@@ -41,7 +41,7 @@
   }
   async function recusDeLiPhone() {
     const np = NP(); if (!np) return [];
-    try { const { purchases } = await np.getPurchases(); return (purchases || []).filter(p => p.productIdentifier === PRODUIT && p.jwsRepresentation).map(p => p.jwsRepresentation); } catch (e) { console.error(e); return []; }
+    try { const { purchases } = await np.getPurchases(); return (purchases || []).filter(p => /^fr\.loginail\.abonnement\./.test(p.productIdentifier || "") && p.jwsRepresentation).map(p => p.jwsRepresentation); } catch (e) { console.error(e); return []; }
   }
   /* sans rien demander : les reçus déjà dans l'iPhone (renouvellement, réinstallation) */
   async function synchroSilencieuse() { const j = await recusDeLiPhone(); if (!j.length) return false; try { const r = await envoie(j); return !!r.actif; } catch (e) { console.error(e); return false; } }
@@ -170,5 +170,5 @@
   document.addEventListener("visibilitychange", retour);
   try { window.Capacitor?.Plugins?.App?.addListener?.("appStateChange", s => { if (s && s.isActive) retour(); }); } catch (e) {}
   /* un renouvellement arrive pendant que l'appli est ouverte : on le passe au serveur */
-  try { const np = NP(); if (np && np.addListener) np.addListener("transactionUpdated", t => { if (S.user && t && t.productIdentifier === PRODUIT && t.jwsRepresentation) envoie([t.jwsRepresentation]).catch(() => {}); }); } catch (e) {}
+  try { const np = NP(); if (np && np.addListener) np.addListener("transactionUpdated", t => { if (S.user && t && /^fr\.loginail\.abonnement\./.test(t.productIdentifier || "") && t.jwsRepresentation) envoie([t.jwsRepresentation]).catch(() => {}); }); } catch (e) {}
 })();

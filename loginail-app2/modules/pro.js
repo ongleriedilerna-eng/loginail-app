@@ -14,14 +14,21 @@
    · Plus AUCUNE étoile ✦ (symbole d'une appli concurrente).
    Le blocage côté serveur (D140 : pas Pro = pas de site en ligne) n'est PAS ici. */
 (function () {
-  const PRODUIT = "fr.loginail.abonnement.mensuel", PRIX0 = "49,99 €";
+  /* 03/12 (D200, D208) : au mois (choisi d'office) OU à l'année, 7 jours gratuits par Apple pour un 1er abonnement.
+     Produits créés le 03/12 dans App Store Connect (groupe « Loginail Plus ») ; la fonction apple-abonnement accepte les deux. */
+  const PRODUITS = { mois: "fr.loginail.abonnement.mensuel", an: "fr.loginail.abonnement.annuel" };
+  const PRIX0 = { mois: "49,99 €", an: "509,99 €" };
+  const estLoginail = id => id === PRODUITS.mois || id === PRODUITS.an;
   const NP = () => { try { return window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins && Capacitor.Plugins.NativePurchases || null; } catch (e) { return null; } };
-  const P = { ligne: null, lu: false, charge: false, produit: null, occupe: false };
+  const P = { ligne: null, lu: false, charge: false, produits: {}, choix: "mois", occupe: false };
   const lit = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const ecrit = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   const demo = () => !!window.SB_DEMO;
   const est = () => demo() ? lit("loginail-demo-pro", "") === "1" : !!(P.ligne && (P.ligne.offert === true || P.ligne.statut === "essai" || P.ligne.statut === "actif"));
-  const prix = () => (P.produit && P.produit.priceString) || PRIX0;
+  const prix = (k = "mois") => (P.produits[k] && P.produits[k].priceString) || PRIX0[k];
+  /* un seul essai par compte Apple (Apple le refuse de toute façon) : si elle a déjà eu un abonnement, on ne le promet pas */
+  const essaiPossible = () => !(P.ligne && (P.ligne.apple_original_id || ["arrete", "impaye"].includes(P.ligne.statut)));
+  const parQuoi = k => k === "an" ? "par an" : "par mois";
 
   /* ---------- l'abonnement (lu une fois au démarrage, puis après un achat) ---------- */
   async function lisLigne() {
@@ -73,6 +80,22 @@
 #E .pw-ic svg{width:18px;height:18px}
 #E .pw-inc b{display:block;font-weight:500;font-size:16px;line-height:1.3;color:var(--v-fonce,#1E1C1B)}
 #E .pw-inc small{display:block;font-size:13.5px;line-height:1.35;color:var(--v-doux,#776D64);margin-top:1px}
+/* 03/12 (D200) : au mois / à l'année, deux lignes à cocher (la ligne choisie prend la couleur de son appli) */
+#E .pw-choix{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+#E .pw-ch{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:18px;border:1.5px solid var(--v-ligne,#E9E1DA);background:#fff;text-align:left;font:15px Jost,-apple-system,sans-serif;color:var(--v-fonce,#1E1C1B);cursor:pointer;transition:transform .1s ease-out,border-color .2s}
+#E .pw-ch:active{transform:scale(.98)}
+#E .pw-ch[aria-checked="true"]{border-color:var(--v-acc,#B5475E)}
+#E .pw-rond{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--v-ligne,#D9CFC7);display:grid;place-items:center;transition:border-color .2s}
+#E .pw-ch[aria-checked="true"] .pw-rond{border-color:var(--v-acc,#B5475E)}
+#E .pw-ch[aria-checked="true"] .pw-rond::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--v-acc,#B5475E)}
+#E .pw-ch .t{flex:1;min-width:0}
+#E .pw-ch b{display:block;font-weight:500;font-size:16px}
+#E .pw-ch small{display:block;font-size:13px;color:var(--v-doux,#776D64);margin-top:1px}
+#E .pw-ch .pw-px{flex:none;text-align:right;font-weight:500;white-space:nowrap}
+#E .pw-eco{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;background:var(--v-rose,#F5E6E4);color:var(--v-acc,#B5475E);font-size:12px;font-weight:500;vertical-align:1px}
+#E .pro-fin{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:22px;background:var(--v-rose,#F5E6E4);color:var(--v-fonce,#1E1C1B);font-size:14.5px;line-height:1.45;cursor:pointer}
+#E .pro-fin b{font-weight:500}
+#E .pro-fin span.l{color:var(--v-acc,#B5475E);white-space:nowrap}
 #E .pw-pose{margin:20px 0 0;font-size:14px;line-height:1.5;color:var(--v-doux,#776D64)}
 #E .pw-esp{flex:1;min-height:22px}
 #E .pw-achat{display:block;width:100%;border:0;border-radius:99px;padding:16px 18px;background:var(--v-acc,#B5475E);color:#fff;font:500 15.5px Jost,-apple-system,sans-serif;cursor:pointer;transition:transform .12s}
@@ -114,7 +137,7 @@
   function carte() {
     if (est()) return `<div class="pro-carte est"><h3>Loginail Plus</h3><button class="pro-gere" data-pro-gerer>Tu as Loginail Plus · gérer mon abonnement ›</button></div>`;
     return `<div class="pro-carte"><h3>Loginail Plus</h3><p>Ton site en ligne, tes réservations<br>et tes rappels SMS.</p>
-      <div class="pro-prix">7 jours gratuits, puis ${esc(prix())} par mois</div><button class="pro-b" data-pro-ouvre>Activer</button></div>`;
+      <div class="pro-prix">${essaiPossible() ? `7 jours gratuits, puis ${esc(prix())} par mois` : `${esc(prix())} par mois`} · sans engagement</div><button class="pro-b" data-pro-ouvre>Activer</button></div>`;
   }
 
   /* ---------- Réglages ---------- */
@@ -159,6 +182,17 @@
     f.querySelectorAll('[data-su="acc-caisse"]').forEach(s => { const l = s.closest(".liste"), a = s.closest(".acc-caisse");
       if (l) { const k = l.previousElementSibling; if (k && k.classList.contains("k")) k.remove(); l.remove(); } else if (a) a.remove(); });
     if (!pro) f.querySelectorAll('[data-su="notif-oui"]').forEach(s => { const a = s.closest(".acc-caisse"); if (a) a.remove(); });
+    /* 03/12 (D208, garde-fou) : « Ton essai finit dans 2 jours » (seulement si elle n'a pas déjà arrêté) */
+    const l = P.ligne;
+    if (l && l.statut === "essai" && l.essai_fin && !l.arret_prevu && !l.offert) {
+      const reste = Math.ceil((new Date(l.essai_fin) - Date.now()) / 864e5);
+      if (reste >= 0 && reste <= 2) {
+        const an = l.apple_produit === PRODUITS.an, quand = reste <= 0 ? "aujourd’hui" : reste === 1 ? "demain" : "dans 2 jours";
+        const tete = f.querySelector(".v-haut") || f.querySelector(".tete");
+        const bloc = `<div class="pro-fin" data-pro-gerer role="button"><div><b>Ton essai finit ${quand}.</b> Ensuite ${esc(prix(an ? "an" : "mois"))} ${parQuoi(an ? "an" : "mois")}, sans engagement. <span class="l">Gérer ›</span></div></div>`;
+        if (tete) tete.insertAdjacentHTML("afterend", bloc); else f.insertAdjacentHTML("afterbegin", bloc);
+      }
+    }
     /* Mon site : tant qu'il n'est pas en ligne */
     const b = br(), s = S.site, nom = b.nom || (S.profil && S.profil.nom_salon) || "Mon site";
     let add = "";
@@ -175,21 +209,28 @@
   const CINQ = '<div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span><b>Ton site en ligne</b><small>Tes clientes te trouvent et voient tes ongles</small></span></div><div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></span><span><b>Tes réservations 24 h/24</b><small>Même pendant que tu poses</small></span></div><div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10H10l-4 3.5v-3.5H4z"/></svg></span><span><b>Tes rappels SMS illimités</b><small>Moins de lapins</small></span></div><div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M3.5 13h17M12 9v11.5M12 9c-1.5-4-6-4-5-1.2.6 1.2 5 1.2 5 1.2zm0 0c1.5-4 6-4 5-1.2-.6 1.2-5 1.2-5 1.2z"/></svg></span><span><b>Tes cartes cadeaux</b><small>De l’argent en plus, sans travail en plus</small></span></div><div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V7M15 20v-5M20 20V4"/></svg></span><span><b>Tes dépenses</b><small>Ce qu’il te reste vraiment, chaque mois</small></span></div>';
   const couche = () => E.querySelector(":scope>.pw");
   const fermePw = () => { const c = couche(); if (!c) return; c.classList.add("part"); setTimeout(() => c.remove(), matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 200); };
-  function ecranPro() {
+  function ecranPro(garde) {
+    if (!garde) P.choix = "mois";   /* D200 : « au mois » choisi d'office à chaque ouverture */
     const c = couche() || document.createElement("div");
     c.className = "pw"; c.setAttribute("role", "dialog"); c.setAttribute("aria-modal", "true"); c.setAttribute("aria-label", "Passe à Loginail Plus");
+    const k = P.choix, essai = essaiPossible(), periode = k === "an" ? "chaque année" : "chaque mois";
+    const ligneChoix = (q, titre, sous) => `<button class="pw-ch" role="radio" aria-checked="${k === q}" data-pro-choix="${q}"><span class="pw-rond" aria-hidden="true"></span><span class="t"><b>${titre}</b><small>${sous}</small></span><span class="pw-px">${esc(prix(q))}</span></button>`;
     c.innerHTML = `<div class="pw-d"><h2>Passe à<br><em>Loginail Plus</em></h2>
-      <div class="pw-prix"><b>7 jours gratuits</b><span>puis ${esc(prix())} par mois · sans engagement · le prix d’une pose</span></div>
+      <div class="pw-prix">${essai ? `<b>7 jours gratuits</b><span>puis ${esc(prix(k))} ${parQuoi(k)} · sans engagement</span>` : `<b>${esc(prix(k))} ${parQuoi(k)}</b><span>sans engagement</span>`}</div>
+      <div class="pw-choix" role="radiogroup" aria-label="Au mois ou à l’année">
+        ${ligneChoix("mois", "Au mois", "Le prix d’une pose")}
+        ${ligneChoix("an", `À l’année<span class="pw-eco">−15 %</span>`, "Soit 42,50 € par mois")}
+      </div>
       <div class="pw-inc">${CINQ}</div>
       <p class="pw-pose">L’agenda, tes clientes et ta caisse restent gratuits.</p>
       <div class="pw-esp"></div>
-      <button class="pw-achat" data-pro-achat>Essayer 7 jours gratuits</button>
-      <div class="pw-legal">7 jours gratuits pour un 1er abonnement, puis ${esc(prix())} par mois. L’abonnement se renouvelle tout seul chaque mois, sauf si tu l’arrêtes au moins 24 h avant la fin de la période en cours, dans Réglages › ton nom › Abonnements. Le paiement est prélevé sur ton compte Apple. <a data-a="lien3">Conditions</a> · <a data-a="lien2">Confidentialité</a></div>
+      <button class="pw-achat" data-pro-achat>${essai ? "Essayer 7 jours gratuits" : "M’abonner"}</button>
+      <div class="pw-legal">${essai ? `7 jours gratuits pour un 1er abonnement, puis ${esc(prix(k))} ${parQuoi(k)}.` : `${esc(prix(k))} ${parQuoi(k)}.`} L’abonnement se renouvelle tout seul ${periode}, sauf si tu l’arrêtes au moins 24 h avant la fin de la période en cours, dans Réglages › ton nom › Abonnements. Le paiement est prélevé sur ton compte Apple. <a data-a="lien3">Conditions</a> · <a data-a="lien2">Confidentialité</a></div>
       <button class="pw-lien" data-pro-restaurer>Restaurer mes achats</button>
       <button class="pw-lien gris" data-pro-ferme>Plus tard</button></div>`;
     if (!c.isConnected) E.appendChild(c);
     c.querySelector(".pw-d").scrollTop = 0;
-    if (NP() && !P.produit) chargeProduit().then(p => { if (p && couche() && couche().querySelector("[data-pro-achat]")) ecranPro(); });
+    if (NP() && !P.produits.mois) chargeProduit().then(p => { if (p && couche() && couche().querySelector("[data-pro-achat]")) ecranPro(true); });
   }
   function ecranFini() {
     const c = couche(); if (!c) return; const enLigne = !!(S.site && S.site.en_ligne), aSite = !!(S.site || br().nom);
@@ -199,9 +240,10 @@
     try { rendu(); } catch (e) {}
   }
   async function chargeProduit() {
-    const np = NP(); if (!np || P.produit) return P.produit;
-    try { const { products } = await np.getProducts({ productIdentifiers: [PRODUIT], productType: "subs" }); P.produit = (products || [])[0] || null; } catch (e) { console.error(e); }
-    return P.produit;
+    const np = NP(); if (!np || P.produits.mois) return P.produits.mois;
+    try { const { products } = await np.getProducts({ productIdentifiers: [PRODUITS.mois, PRODUITS.an], productType: "subs" });
+      (products || []).forEach(p => { if (p.identifier === PRODUITS.mois || p.productIdentifier === PRODUITS.mois) P.produits.mois = p; if (p.identifier === PRODUITS.an || p.productIdentifier === PRODUITS.an) P.produits.an = p; }); } catch (e) { console.error(e); }
+    return P.produits.mois;
   }
   async function envoie(jws) {
     jws = (jws || []).filter(Boolean); if (!jws.length) return { actif: false };
@@ -211,14 +253,15 @@
   }
   async function recus() {
     const np = NP(); if (!np) return [];
-    try { const { purchases } = await np.getPurchases(); return (purchases || []).filter(p => p.productIdentifier === PRODUIT && p.jwsRepresentation).map(p => p.jwsRepresentation); } catch (e) { console.error(e); return []; }
+    try { const { purchases } = await np.getPurchases(); return (purchases || []).filter(p => estLoginail(p.productIdentifier) && p.jwsRepresentation).map(p => p.jwsRepresentation); } catch (e) { console.error(e); return []; }
   }
 
   /* ---------- les touchers ---------- */
   document.addEventListener("click", async e => {
     const t = e.target; if (!t.closest) return;
-    const a = t.closest("[data-pro-ouvre],[data-pro-ligne],[data-pro-ferme],[data-pro-achat],[data-pro-restaurer],[data-pro-gerer],[data-pro-site],[data-pro-sw]"); if (!a) return;
+    const a = t.closest("[data-pro-choix],[data-pro-ouvre],[data-pro-ligne],[data-pro-ferme],[data-pro-achat],[data-pro-restaurer],[data-pro-gerer],[data-pro-site],[data-pro-sw]"); if (!a) return;
     e.stopPropagation(); e.preventDefault();
+    if (a.hasAttribute("data-pro-choix")) { if (P.choix !== a.dataset.proChoix) { const d = a.closest(".pw-d"), y = d ? d.scrollTop : 0; P.choix = a.dataset.proChoix; ecranPro(true); const d2 = couche() && couche().querySelector(".pw-d"); if (d2) d2.scrollTop = y; } return; }
     if (a.hasAttribute("data-pro-ouvre")) return ecranPro();
     if (a.hasAttribute("data-pro-ligne")) { if (!est()) return ecranPro(); return typeof feuilleSite === "function" && feuilleSite(); }
     if (a.hasAttribute("data-pro-ferme")) return fermePw();
@@ -247,7 +290,7 @@
       if (!np) return dit("Pour activer Loginail Plus, ouvre l’appli Loginail sur ton iPhone");
       const t0 = a.textContent; P.occupe = true; a.disabled = true; a.textContent = "Un instant…";
       try {
-        let tr; try { tr = await np.purchaseProduct({ productIdentifier: PRODUIT, productType: "subs", appAccountToken: S.user.id }); }
+        let tr; try { tr = await np.purchaseProduct({ productIdentifier: PRODUITS[P.choix] || PRODUITS.mois, productType: "subs", appAccountToken: S.user.id }); }
         catch (x) { const m = String(x && (x.message || x)); if (/cancel/i.test(m)) return; if (/pending/i.test(m)) return dit("Achat en attente de validation"); throw x; }
         const r = await envoie([tr && tr.jwsRepresentation]);
         if (r.actif) { await lisLigne(); return ecranFini(); }
@@ -274,6 +317,6 @@
   }, true);
 
   /* un renouvellement arrive pendant que l'appli est ouverte : on le passe au serveur */
-  try { const np = NP(); if (np && np.addListener) np.addListener("transactionUpdated", t => { if (S.user && t && t.productIdentifier === PRODUIT && t.jwsRepresentation) envoie([t.jwsRepresentation]).then(() => lisLigne()).catch(() => {}); }); } catch (e) {}
-  window.LP_PRO = { est, ouvre: ecranPro };
+  try { const np = NP(); if (np && np.addListener) np.addListener("transactionUpdated", t => { if (S.user && t && estLoginail(t.productIdentifier) && t.jwsRepresentation) envoie([t.jwsRepresentation]).then(() => lisLigne()).catch(() => {}); }); } catch (e) {}
+  window.LP_PRO = { est, ouvre: ecranPro, _ligne: l => { P.ligne = l; P.lu = P.charge = true; } };   /* _ligne : pour les essais automatiques seulement */
 })();
