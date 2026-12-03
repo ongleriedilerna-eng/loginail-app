@@ -1,4 +1,4 @@
-/* ===== D176 : « LA VISITE » (8 étapes) — validée par Marie le 01/12 ; refaite le 02/12 sur l'appli d'aujourd'hui =====
+/* ===== D176 : « LA VISITE » (9 étapes) — validée par Marie le 01/12 ; refaite le 02/12 sur l'appli d'aujourd'hui =====
    Maquette d'origine (phrases, ordre) : site/idees/accueil-1er-jour-2911/visite.html.
    Marie (30/11) : « il faut qu'elle se projette », « fais comme si elle était bête ».
    Quand : juste après l'inscription (1re page D170 → e-mail ou Apple → code → son Accueil), UNE fois :
@@ -106,6 +106,24 @@
 #E .vis .vz-sms::after{content:"";position:absolute;left:-8px;bottom:0;width:8px;height:16px;background:#fff;border-bottom-right-radius:9px}
 #E .vis .vz-msg.vz-m2 .vz-sms{opacity:1;transform:none}
 #E .vis .vz-msg .vz-ok{opacity:0;transition:opacity .3s;font:500 12px system-ui,-apple-system,sans-serif;color:#3B8A5A;margin:8px 2px 0}#E .vis .vz-msg.vz-m3 .vz-ok{opacity:1}
+#E .vis .vz-mdw{position:relative;height:260px}
+#E .vis .vz-md,#E .vis .vz-conv{position:absolute;inset:0;background:#fff;border-radius:22px;padding:14px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+#E .vis .vz-conv{opacity:0;transform:translateX(40px);padding:10px 12px}
+#E .vis .vz-mdw.vz-c2 .vz-md{opacity:0;transform:translateX(-40px)}#E .vis .vz-mdw.vz-c2 .vz-conv{opacity:1;transform:none}
+#E .vis .vz-md-h{display:flex;align-items:baseline;justify-content:space-between}#E .vis .vz-md-h b{font:700 19px LoginailTitre,Jost,sans-serif;color:var(--fo)}#E .vis .vz-md-h span{font-size:13px;color:var(--gris)}
+#E .vis .vz-md-c{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+#E .vis .vz-md-c>div{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
+#E .vis .vz-md-c small{font-size:12.5px;color:var(--gris);margin-bottom:2px}
+#E .vis .vz-md-c span{padding:8px 0;border-radius:12px;background:var(--rose);font-size:15px;color:var(--fo);transition:background .2s,color .2s,transform .12s}
+#E .vis .vz-md-c span.vz-on{background:var(--fr);color:#fff}
+#E .vis .vz-md-b{padding:11px 0;border-radius:99px;background:var(--fr);color:#fff;text-align:center;font-size:15px;transition:transform .12s}
+#E .vis .vz-md-t{position:absolute;left:50%;bottom:62px;transform:translateX(-50%) translateY(8px);padding:7px 14px;border-radius:99px;background:rgba(20,22,30,.86);color:#fff;font-size:13px;white-space:nowrap;opacity:0;transition:opacity .25s,transform .3s}
+#E .vis .vz-md.vz-cp .vz-md-t{opacity:1;transform:translateX(-50%)}
+#E .vis .vz-bl,#E .vis .vz-gr{max-width:82%;border-radius:20px;padding:9px 13px;font:400 14.5px/1.35 system-ui,-apple-system,sans-serif;margin-top:10px;opacity:0;transform:scale(.9);transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1)}
+#E .vis .vz-bl{margin-left:auto;background:#0A84FF;color:#fff;transform-origin:100% 100%}
+#E .vis .vz-gr{background:#E9E9EB;color:#000;transform-origin:0 100%}
+#E .vis .vz-conv.vz-b1 .vz-bl,#E .vis .vz-conv.vz-b2 .vz-gr{opacity:1;transform:none}
+@media (max-width:340px){#E .vis .vz-mdw{height:300px}#E .vis .vz-bl,#E .vis .vz-gr{font-size:13px}}
 #E .vis .vz-at{background:#fff;border-radius:22px;padding:16px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
 #E .vis .vz-at-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}#E .vis .vz-at-h b{font:700 20px LoginailTitre,Jost,sans-serif;color:var(--fo)}#E .vis .vz-at-h span{font-size:13px;color:var(--gris)}
 #E .vis .vz-at-slot{position:relative;height:58px;border-radius:16px;background:var(--rose);overflow:hidden}
@@ -361,6 +379,13 @@
     <div class="vz-at-slot"><div class="vz-at-p vz-clara"><span class="vz-av">C</span><b>Clara</b><small>a annulé</small></div><div class="vz-at-p vz-sarah"><span class="vz-av">S</span><b>Sarah</b><small>prend sa place</small></div></div>
     <div class="vz-at-l"><small>Ta liste d’attente</small><span class="vz-chip vz-chip-s">Sarah</span><span class="vz-chip">Inès</span><span class="vz-chip">Manon</span></div>
     <div class="vz-at-ok">✓ Ta journée reste pleine</div></div></div>
+  <div data-e="e-md"><div class="vz-mdw">
+    <div class="vz-md"><div class="vz-md-h"><b>Mes dispos</b><span>Cette semaine</span></div>
+     <div class="vz-md-c">${jours.slice(1, 4).map((d, i) => `<div><small>${Gd(JC[d.getDay()].replace(".", ""))} ${d.getDate()}</small>${HS[i + 1].slice(0, 3).map(h => `<span data-h="${i}-${h}">${h.replace("H", ":")}</span>`).join("")}</div>`).join("")}</div>
+     <div class="vz-md-b">Copier mes dispos</div><div class="vz-md-t">Tes dispos sont copiées ✓</div></div>
+    <div class="vz-conv"><div class="vz-msg-h"><span class="vz-msg-av">C</span><b>Camille</b><small>SMS</small></div>
+     <div class="vz-bl">Bonjour ! Il me reste :<br>• ${JL[jours[1].getDay()]} à 9:00 ou 14:00<br>• ${JL[jours[2].getDay()]} à 10:30<br>Qu’est-ce qui vous arrange ?</div>
+     <div class="vz-gr">${Gd(JL[jours[1].getDay()])} 14 h, parfait pour moi !</div></div></div></div>
  </section>
  <section class="vz-page" data-p="cl">
   <div class="fi-haut fi-d"><div class="fi-g"><h3 class="fi-nom">Camille Leroy</h3><small>06 12 34 56 78</small></div></div>
@@ -410,7 +435,7 @@
 <div class="vis-trou"></div><div class="vis-capte" role="button" aria-label="Suite"></div><div class="vis-bulle" aria-live="polite"><h2></h2><p></p></div>`;
   }
 
-  /* ---------- les 8 étapes : [page, partie, titre, phrase] ---------- */
+  /* ---------- les 9 étapes : [page, partie, titre, phrase] ---------- */
   const ET = [
     ["acc", "e-jour", "Ta journée", "Ici, ta prochaine cliente et ce que tu vas gagner."],
     ["ag", "e-nuit", "Avec ton site, elle réserve la nuit", "La réservation arrive toute seule dans ta semaine."],
@@ -419,6 +444,7 @@
     ["cl", "e-sms", "Plus de lapins", "La veille, le SMS de rappel part tout seul."],
     ["si", "e-site", "Ton site, tu le décores", "En-tête, fond, écriture, charms : touche, ça change sur ton site."],
     ["si", "e-story", "Tes dispos en story", "Un toucher : ta story part sur Instagram, et elles réservent."],
+    ["ag", "e-md", "Tes dispos par message", "Tu touches tes heures libres…"],
     ["re", "e-reg", "Tes règles", "Ici, acompte, rappels, fidélité : tu choisis."]].map(e => e.map(s => s.replace(/ ([:?!])/g, " $1")));
 
   let V = null;   /* la visite ouverte : { o (le calque), n (l'étape), cible (partie éclairée si autre que celle de l'étape), mins, boucle } */
@@ -444,7 +470,7 @@
   }
   /* le doigt : il va au centre d'un élément (coordonnées dans le bloc qui le contient), puis il appuie */
   const va = (d, el) => { const bloc = d.offsetParent || d.parentNode, r = el.getBoundingClientRect(), b = bloc.getBoundingClientRect(), z = zoom(); d.style.left = (r.left - b.left + r.width / 2) / z + "px"; d.style.top = (r.top - b.top + r.height / 2) / z + "px"; d.style.opacity = 1; };
-  const appuie = (d, el, t, f) => { tard(t, () => va(d, el)); tard(t + 430, () => { d.classList.add("vz-tape"); el.classList.add("vz-appui"); }); tard(t + 560, () => { d.classList.remove("vz-tape"); el.classList.remove("vz-appui"); if (f) f(); }); };
+  const appuie = (d, el, t, f) => { if (d) tard(t, () => va(d, el)); tard(t + 430, () => { if (d) d.classList.add("vz-tape"); el.classList.add("vz-appui"); }); tard(t + 560, () => { if (d) d.classList.remove("vz-tape"); el.classList.remove("vz-appui"); if (f) f(); }); };
   const tape = (el, mot, t, pas) => { el.classList.add("vz-tape"); [...mot].forEach((c, i) => tard(t + i * (pas || 55), () => { el.textContent += c; })); tard(t + mot.length * (pas || 55) + 300, () => el.classList.remove("vz-tape")); };
   const surSite = () => !!q('.vz-page[data-p="si"].vz-on');
 
@@ -495,6 +521,18 @@
     "e-nuit": () => { const no = q(".vz-n1"), le = q(".vz-lea"); no.classList.remove("vz-vu"); le.classList.add("vz-cache2");
       tard(400, () => no.classList.add("vz-vu")); tard(1500, () => le.classList.remove("vz-cache2")); [700, 1700].forEach(t => tard(t, place)); },
     "e-att": () => { const A = q(".vz-at"); A.className = "vz-at"; tard(700, () => A.classList.add("vz-a1")); tard(1700, () => A.classList.add("vz-a2")); tard(2700, () => A.classList.add("vz-a3")); },
+    "e-md": () => {
+      const W = q(".vz-mdw"), M = q(".vz-md"), C = q(".vz-conv"), B = M.querySelector(".vz-md-b"), K = M.querySelectorAll(".vz-md-c span");
+      W.className = "vz-mdw"; M.className = "vz-md"; C.className = "vz-conv"; K.forEach(x => x.classList.remove("vz-on")); B.textContent = "Copier mes dispos";
+      const dit = t => tard(t[0], () => { const b = q(".vis-bulle p"); b.style.transition = "opacity .18s"; b.style.opacity = 0; tard(180, () => { b.textContent = t[1].replace(/ ([:?!])/g, " $1"); b.style.opacity = 1; }); });
+      [[3300, "…tu les copies…"], [5000, "…tu les colles dans ton message."], [7600, "Elle répond, et tu notes son rendez-vous."]].forEach(dit);
+      const ch = [M.querySelector('[data-h="0-09H00"]'), M.querySelector('[data-h="0-14H00"]'), M.querySelector('[data-h="1-10H30"]')];
+      ch.forEach((c, i) => c && appuie(null, c, 700 + i * 750, () => { c.classList.add("vz-on"); B.textContent = `Copier ${i + 1} heure${i ? "s" : ""}`; }));
+      appuie(null, B, 3600, () => M.classList.add("vz-cp"));
+      tard(5100, () => W.classList.add("vz-c2"));
+      tard(6000, () => C.classList.add("vz-b1"));
+      tard(7900, () => C.classList.add("vz-b2"));
+    },
     "e-sms": () => { const M = q(".vz-msg"); M.className = "vz-msg"; tard(400, () => M.classList.add("vz-m1")); tard(1500, () => M.classList.add("vz-m2")); tard(2200, () => M.classList.add("vz-m3")); },
     /* Tu te souviens de tout : le doigt écrit son métier, dit « oui » au chat, choisit son café ; sa carte de fidélité gagne un rond */
     "e-notes": () => {
