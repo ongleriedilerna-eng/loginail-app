@@ -1887,6 +1887,7 @@ const BR=(()=>{try{
     b.univers=u.nom;try{localStorage.setItem("loginail-brouillon",JSON.stringify(b))}catch(_){}}}catch(_){}}return b}}catch(e){return null}})();
 if(!BR)location.replace("index.html"+location.search);
 else{
+  BR.photos=BR.photos||[];
   const ordre=BR.photos.map((_,i)=>i);if(BR.principale>0){ordre.splice(BR.principale,1);ordre.unshift(BR.principale)}
   const n=BR.photos.length,g=i=>n?"g"+(i%n):"vide";
   ordre.forEach((k,i)=>PH["g"+i]=BR.photos[k].url);
