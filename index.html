@@ -154,6 +154,12 @@ html #E #po-6 input{box-shadow:0 0 0 1.5px #D5DFEC}
 html #E .po i.on{background:#2F4C7A}html #E .po-f i:not(.on){background:#DCE6F2}
 html #E .po-coller{background:#E6F1FB;color:#1F2B40}
 html #E .po-retour,html #E .po-logo:not(.blanc){color:#1C2B4B}html #E .po-logo:not(.blanc) i{background:#1C2B4B}
+/* 03/12 (Marie : « c'est dommage qu'il y ait du noir », version A gardée) : les grands titres en bleu nuit, plus d'ombre grise en haut des écrans ;
+   seul le bouton « Continuer avec Apple » reste noir (règle d'Apple : noir ou blanc, et le noir fait s'inscrire plus vite). */
+html #E .po h2,html #E .po .po-n,html #E .po .po-une{color:#1C2B4B!important;-webkit-text-fill-color:#1C2B4B}
+html #E .po h2 em,html #E .po .po-n em{-webkit-text-fill-color:#2F4C7A!important}
+html #E .po-cnx,html #E .po button:not(.po-btn){color:#1F2B40}
+html #E .po-photo::after{display:none}
 html #E .po-eto{color:#A9C6E8}
 html #E:has(.po) .toast{background:#2F4C7A}   /* les petits messages (« Code envoyé »…) pendant la 1re ouverture */
 html #E .po-dch>span::before{background:radial-gradient(circle,rgba(169,198,232,.75),rgba(169,198,232,0) 65%)}   /* la lueur derrière un charm du rond : bleue */
