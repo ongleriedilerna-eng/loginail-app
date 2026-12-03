@@ -86,7 +86,7 @@
   st.textContent = `#E .vue[data-p="si"] .tete{align-items:flex-end}
 #E .msh{flex:none;display:flex;flex-direction:column;align-items:flex-end;max-width:46%;min-height:44px;margin:0 0 2px;padding:4px 0 2px 10px;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font:inherit;text-align:right;cursor:pointer;transition:transform .12s;-webkit-tap-highlight-color:transparent}
 #E .msh:active{transform:scale(.96)}
-#E .msh b{font:600 30px/1 'Literata Italique',Georgia,serif;font-variant-numeric:lining-nums;color:var(--v-acc,#B5475E)}
+#E .msh b{font:600 30px/1 LoginailTitre,Jost,sans-serif;font-variant-numeric:lining-nums;color:var(--v-acc,#B5475E)}
 #E .msh span{margin-top:4px;font-size:12.5px;line-height:1.25;color:var(--gris);white-space:nowrap}
 #E .msh span i{font-style:normal;color:var(--v-acc,#B5475E)}
 #E .v-haut-si .v-et{display:none}   /* 29/11 : sans le carré, les petits motifs du haut tombaient sur le chiffre (et jamais d'étoile ✦) */
@@ -98,7 +98,7 @@
 #E .msh-trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 0}   /* 29/11 (Marie, version « B · Centré », site/idees/visites-detail-2911.html) */
 #E .msh-trois>div{padding:4px 6px;min-width:0}
 #E .msh-trois>div+div{border-left:1px solid var(--v-trait)}
-#E .msh-trois b{display:block;font:600 40px/1 'Literata Italique',Georgia,serif;font-variant-numeric:lining-nums;color:var(--v-encre);animation:msh-n .3s ease-out both}
+#E .msh-trois b{display:block;font:600 40px/1 LoginailTitre,Jost,sans-serif;font-variant-numeric:lining-nums;color:var(--v-encre);animation:msh-n .3s ease-out both}
 #E .msh-trois div:nth-child(2) b{animation-delay:.07s}#E .msh-trois div:nth-child(3) b{animation-delay:.14s}
 #E .msh-trois .der b{color:var(--v-acc,#B5475E)}
 #E .msh-trois span{display:block;margin-top:8px;font-size:14px;line-height:1.3;color:var(--gris);overflow-wrap:break-word}
@@ -113,16 +113,16 @@
 #E .msh-leg b{font-weight:500;color:var(--v-encre)}
 #E .msh-g{margin:22px 0 4px;font-size:14px;color:var(--gris)}
 #E .msh-g em{font-style:normal;color:#E0A42E;letter-spacing:1px}#E .msh-g s{text-decoration:none;color:rgba(30,28,27,.15)}
-#E .msh-g b{font:600 18px 'Literata Italique',Georgia,serif;color:var(--v-encre)}
+#E .msh-g b{font:600 18px LoginailTitre,Jost,sans-serif;color:var(--v-encre)}
 #E .msh-detail{margin-top:12px}
 #E .msh-detail .v-chiffres{margin:0 0 10px}
 #E .psi-gros{display:flex;align-items:center;gap:14px;width:100%;margin:16px 0 0;border:0;border-radius:24px;padding:18px;background:var(--v-h2,#F6E1E5);color:var(--v-acc,#B5475E);border:1px solid rgba(255,255,255,.8);text-align:left;font:inherit;cursor:pointer;box-shadow:0 14px 30px -22px rgba(181,71,94,.6);transition:transform .12s;-webkit-tap-highlight-color:transparent}
 #E .psi-gros:active{transform:scale(.97)}
 #E .psi-ics{flex:none;display:grid;grid-template-columns:repeat(2,22px);gap:4px}
 #E .psi-mi{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:#fff;color:var(--v-acc,#B5475E)}
-#E .psi-mi.psi-p{font:italic 500 13px/1 'Cormorant Garamond',Georgia,serif}
+#E .psi-mi.psi-p{font:italic 500 13px/1 LoginailTitre,Jost,sans-serif}
 #E .psi-gt{min-width:0}
-#E .psi-gt b{display:block;font:400 23px/1.05 'Cormorant Garamond',Georgia,serif;color:var(--v-fonce,#2A1F1F);white-space:nowrap}
+#E .psi-gt b{display:block;font:400 23px/1.05 LoginailTitre,Jost,sans-serif;color:var(--v-fonce,#2A1F1F);white-space:nowrap}
 #E .psi-gt small{display:block;margin-top:3px;font-size:12.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .psi-fl{margin-left:auto;font-size:22px;opacity:.8}
 @media (max-width:340px){#E .psi-gros{gap:10px;padding:16px 14px}#E .psi-gt b{font-size:21px}#E .psi-gt small{font-size:11.5px;white-space:normal}}
@@ -131,7 +131,7 @@
 #E .psi .ligne .t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .psi .ligne .t{min-width:0}
 #E .psi-ic{position:relative;flex:none;width:36px;height:36px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--v-rose,#F5E6E4) center/cover;color:var(--v-acc);font-size:16px;box-shadow:inset 0 0 0 1px rgba(30,28,27,.06)}
-#E .psi-p{font:italic 500 21px/1 'Cormorant Garamond',Georgia,serif}
+#E .psi-p{font:italic 500 21px/1 LoginailTitre,Jost,sans-serif}
 @media (prefers-reduced-motion:reduce){#E .msh{transition:none}#E .msh-trois b{animation:none}}`;
   document.head.appendChild(st);
 })();

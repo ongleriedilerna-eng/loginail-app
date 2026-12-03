@@ -12,9 +12,9 @@
 #E .rc-ch button.on{border-color:var(--v-fonce,#1E1C1B)}
 #E .rc-ch button[disabled]{opacity:.45;cursor:default}
 #E .rc-ch .c{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(30,28,27,.3);display:grid;place-items:center;font-size:13px;font-style:normal;color:transparent}
-#E .rc-ch button.on .c{background:var(--v-fonce,#1E1C1B);border-color:transparent;color:#fff}
+#E .rc-ch button.on .c{background:var(--v-acc,#B5475E);border-color:transparent;color:#fff}
 #E .rc-ch .ic{flex:none;font-size:18px}
-#E .rc-ch .t{flex:1;min-width:0}#E .rc-ch b{display:block;font-weight:500;font-size:14.5px}#E .rc-ch small{display:block;font-size:12.5px;color:#776D64;overflow-wrap:anywhere}
+#E .rc-ch .t{flex:1;min-width:0}#E .rc-ch b{display:block;font-weight:500;font-size:14.5px}#E .rc-ch small{display:block;font-size:12.5px;color:var(--v-doux,#776D64);overflow-wrap:anywhere}
 #E .rc-l[data-rc]{cursor:pointer}`;
   document.head.appendChild(st);
 

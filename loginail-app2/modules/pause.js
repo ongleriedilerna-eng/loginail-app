@@ -4,7 +4,7 @@
    toucher l'heure et noter un rendez-vous (c'est elle qui décide). Le site, « Mes dispos » et « Encore libre » ne proposent pas la pause. ===== */
 (function () {
   const st = document.createElement("style");
-  st.textContent = `.v-pause{position:absolute;left:56px;right:12px;border-radius:12px;background:repeating-linear-gradient(135deg,#F3EEEA 0 8px,#FBF8F5 8px 16px);display:flex;align-items:center;justify-content:center;font:500 12.5px Jost,sans-serif;color:#8A847E;z-index:1;pointer-events:none;overflow:hidden;white-space:nowrap}`;
+  st.textContent = `.v-pause{position:absolute;left:56px;right:12px;border-radius:12px;background:repeating-linear-gradient(135deg,#F3EEEA 0 8px,#FBF8F5 8px 16px);display:flex;align-items:center;justify-content:center;font:500 12.5px Jost,sans-serif;color:var(--v-doux,#8A847E);z-index:1;pointer-events:none;overflow:hidden;white-space:nowrap}`;
   document.head.appendChild(st);
   const mn = t => +String(t).slice(0, 2) * 60 + +String(t).slice(3, 5);
   const hm = m => Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");

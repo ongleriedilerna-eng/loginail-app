@@ -13,9 +13,9 @@
 .cs-h.ferme .cs-hr{display:none}.cs-p{background:#fff;border-radius:16px;margin-top:12px;padding:12px 14px;text-align:left}.cs-p .r{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}.cs-p .r span{display:block;font-size:12px;color:var(--gris);margin-top:2px}.cs-p .cs-hr{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--gris);margin-top:10px}.cs-p .cs-hr input{flex:1;min-width:0;border:0;border-radius:10px;background:#F4F0EB;padding:8px 9px;font:inherit;font-size:14px;color:var(--noir)}.cs-p:not(.on) .cs-hr{display:none}.cs-h .cs-f{font-size:12px;color:var(--gris)}
 /* 25/11 (Marie, D121) : deux onglets « Prestations · Petits plus », le même interrupteur que « Fiche · Notes » */
 #E .cs-ong{position:relative;display:flex;background:#fff;border-radius:999px;padding:4px;margin:14px 0 4px}
-#E .cs-ong button{position:relative;z-index:1;flex:1;border:0;background:none;border-radius:999px;padding:11px 0;font:inherit;font-size:13.5px;font-weight:500;color:#8A847E;cursor:pointer;transition:color .2s}
+#E .cs-ong button{position:relative;z-index:1;flex:1;border:0;background:none;border-radius:999px;padding:11px 0;font:inherit;font-size:13.5px;font-weight:500;color:var(--v-doux,#8A847E);cursor:pointer;transition:color .2s}
 #E .cs-ong button.on{color:#fff}#E .cs-ong button small{font-size:11.5px;font-weight:400;opacity:.75;margin-left:5px}
-#E .cs-ong i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:#1E1C1B;transition:transform .26s cubic-bezier(.3,.7,.2,1)}
+#E .cs-ong i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--v-acc,#B5475E);transition:transform .26s cubic-bezier(.3,.7,.2,1)}
 #E .cs-ong[data-cur="plus"] i{transform:translateX(100%)}
 @media (prefers-reduced-motion:reduce){#E .cs-ong i{transition:none}}
 #E .fc:has(.cs-ong[data-cur="presta"]) :is([data-cs-sec="plus"],[data-cs-sec="prets"]),#E .fc:has(.cs-ong[data-cur="plus"]) [data-cs-sec="presta"]{display:none!important}
@@ -23,8 +23,8 @@
 #E .fc:has(.cs-ong) [data-cs-sec="presta"]>.cs-sp,#E .fc:has(.cs-ong) [data-cs-sec="plus"]>.cs-sp{margin-top:12px}
 #E .cs-fam[hidden]{display:none}
 #E .cs-sec{text-align:left}#E .cs-sec .liste{margin-top:0!important}
-#E .cs-st{margin:18px 2px 2px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#776D64}
-#E .cs-sp{margin:0 2px 8px;font-size:12.5px;line-height:1.4;color:#776D64}
+#E .cs-st{margin:18px 2px 2px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--v-doux,#776D64)}
+#E .cs-sp{margin:0 2px 8px;font-size:12.5px;line-height:1.4;color:var(--v-doux,#776D64)}
 #E .ligne.cs-pl{gap:10px}#E .cs-em{flex:none;width:24px;font-size:18px;text-align:center}
 #E .cs-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 #E .cs-pill{position:relative;min-width:0;min-height:78px;padding:10px 4px 9px;border:1px solid rgba(30,28,27,.1);border-radius:16px;background:#fff;color:inherit;font:inherit;font-size:12.5px;line-height:1.2;cursor:pointer;transition:transform .12s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}#E .cs-pill .e{font-size:24px;line-height:1}#E .cs-pill .n{display:block;max-width:100%;overflow-wrap:anywhere}#E .cs-pill .p{position:absolute;top:5px;right:7px;font-size:13px;color:var(--v-acc,#9A5B62);opacity:.75}#E .cs-pill:active{transform:scale(.95)}
@@ -34,25 +34,25 @@
 #E .fc:has(.cs-fam) .form{margin-top:10px!important}
 #E .cs-fam{display:flex;gap:0;margin-top:8px;padding:3px;border:1px solid rgba(30,28,27,.12);border-radius:14px;background:#fff;height:42px;box-sizing:border-box}
 #E .cs-fam button{flex:1;min-width:0;height:34px;border:0;border-radius:11px;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer;transition:background .2s,color .2s}
-#E .cs-fam button.on{background:var(--v-fonce,#1E1C1B);color:#fff}
+#E .cs-fam button.on{background:var(--v-acc,#B5475E);color:#fff}
 #E .cs-ongle{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;margin:6px 0 0;padding:0 2px;border:0;background:none;color:inherit;font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
-#E .cs-ongle[hidden]{display:none}#E .cs-ongle small{font-size:12px;color:#776D64}
+#E .cs-ongle[hidden]{display:none}#E .cs-ongle small{font-size:12px;color:var(--v-doux,#776D64)}
 #E .cs-ongle i{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(30,28,27,.35);box-sizing:border-box;display:grid;place-items:center}
-#E .cs-ongle.on i{background:var(--v-fonce,#1E1C1B);border-color:transparent}#E .cs-ongle.on i::after{content:"✓";color:#fff;font-size:13px;font-style:normal}
+#E .cs-ongle.on i{background:var(--v-acc,#B5475E);border-color:transparent}#E .cs-ongle.on i::after{content:"✓";color:#fff;font-size:13px;font-style:normal}
 .cs-sup{display:block;width:100%;margin-top:9px;border:0;background:none;color:#A04A4A;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 /* 24/11 (Marie, version A) : le carré de l'emoji d'un petit plus — elle choisit le sien */
 #E .cs-nl{display:flex;align-items:center;gap:10px}#E .cs-nl>label{flex:1;min-width:0}#E .cs-nl>label.cs-emo{flex:none}
 #E .cs-emo{flex:none;position:relative;width:52px;height:52px;border-radius:14px;background:#fff;border:1.5px dashed rgba(201,107,138,.7);display:grid;place-items:center;font-size:27px;line-height:1;padding:0;color:inherit;cursor:pointer;transition:transform .15s}
 #E .cs-emo:active{transform:scale(.92)}#E .cs-emo i{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:#C96B8A;color:#fff;font-size:11px;font-style:normal;display:grid;place-items:center;border:2px solid var(--creme,#FBF8F6)}
 #E .cs-emo.pop{animation:csPop .35s ease-out}@keyframes csPop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
-#E .cs-emo-aide{display:block;font-size:12.5px;color:var(--v-acc,#9A5B62);font-weight:500;margin:7px 0 0 2px;cursor:pointer}#E .cs-emo-aide small{font-weight:400;color:#776D64;font-size:11.5px}
+#E .cs-emo-aide{display:block;font-size:12.5px;color:var(--v-acc,#9A5B62);font-weight:500;margin:7px 0 0 2px;cursor:pointer}#E .cs-emo-aide small{font-weight:400;color:var(--v-doux,#776D64);font-size:11.5px}
 #E .cs-emo-in{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font-size:16px;color:transparent;caret-color:transparent;background:none;cursor:pointer}
 #E .cs-emo:focus-within{border-style:solid;box-shadow:0 0 0 3px color-mix(in srgb,#C96B8A 22%,transparent)}
 #E .fc:has([data-cs-fam="presta"].on) :is(.cs-emo,.cs-emo-aide){display:none}
 #E .cs-ev{position:absolute;inset:0;background:rgba(20,18,17,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:90}#E .cs-ev.on{opacity:1;pointer-events:auto}
 #E .cs-ep{position:absolute;left:0;right:0;bottom:0;z-index:91;background:var(--creme,#FBF8F6);border-radius:26px 26px 0 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1)}
 #E .cs-ep.on{transform:none}#E .cs-ep .poig{width:40px;height:5px;border-radius:3px;background:rgba(30,28,27,.2);margin:0 auto 10px}
-#E .cs-ep h4{margin:0 0 4px;font-size:16px}#E .cs-ep p{margin:0 0 10px;font-size:12.5px;color:#776D64}
+#E .cs-ep h4{margin:0 0 4px;font-size:16px}#E .cs-ep p{margin:0 0 10px;font-size:12.5px;color:var(--v-doux,#776D64)}
 #E .cs-eg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 #E .cs-eg button{aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:12px;background:#fff;font-size:22px;line-height:1;cursor:pointer;transition:transform .12s}
 #E .cs-eg button:active{transform:scale(.85)}#E .cs-eg button.on{outline:2px solid #C96B8A}

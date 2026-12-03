@@ -13,7 +13,7 @@
   const st = document.createElement("style");
   st.textContent = `
 #E .pr-z{text-align:left}
-#E .pr-lab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 2px 8px;font-size:12.5px;color:#776D64;text-transform:none;letter-spacing:0}
+#E .pr-lab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 2px 8px;font-size:12.5px;color:var(--v-doux,#776D64);text-transform:none;letter-spacing:0}
 #E .pr-lab b{font-weight:500;font-size:15px;color:var(--noir,#1E1C1B)}
 #E .pr-cases{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 /* 25/11 (Marie, idée A) : nombre impair → la dernière prend toute la ligne, en plus fin (nom et prix sur une ligne) */
@@ -23,8 +23,8 @@
 #E .pr-ca:active{transform:scale(.96)}
 #E .pr-ca .em{font-size:20px;line-height:1}
 #E .pr-ca b{display:block;font-weight:400;font-size:14.5px;line-height:1.2;overflow-wrap:anywhere}
-#E .pr-ca small{display:block;margin-top:2px;font-size:12px;color:#776D64}
-#E .pr-ca.on{background:var(--v-fonce,#1E1C1B);border-color:var(--v-fonce,#1E1C1B);color:#fff}
+#E .pr-ca small{display:block;margin-top:2px;font-size:12px;color:var(--v-doux,#776D64)}
+#E .pr-ca.on{background:var(--v-acc,#B5475E);border-color:var(--v-fonce,#1E1C1B);color:#fff}
 #E .pr-ca.on small{color:rgba(255,255,255,.7)}
 #E .pr-cpt{display:none;position:absolute;right:7px;top:7px;align-items:center;gap:2px}
 #E .pr-ca.on .pr-cpt{display:flex}
@@ -39,7 +39,7 @@
 #E .pr-cherche{display:none;box-sizing:border-box;width:100%;height:42px;margin:2px 0 10px;padding:0 12px;border:1px solid rgba(30,28,27,.12);border-radius:12px;background:#fff;color:inherit;font:inherit;font-size:16px;outline:0}
 #E .pr-cherche:focus{border-color:var(--v-fonce,#1E1C1B)}
 #E .pr-ouvert .pr-cherche{display:block}
-#E .pr-note{margin:10px 2px 0;font-size:12px;line-height:1.4;color:#776D64}
+#E .pr-note{margin:10px 2px 0;font-size:12px;line-height:1.4;color:var(--v-doux,#776D64)}
 /* 02/12 (Marie : « après avoir cliqué sur Pose américaine, Enregistrer descend car ça met "Et avec ça ?" ») : la place de « Et avec ça ? »
    est prise dès l'ouverture ; avant la pose il est seulement pâle et ne se touche pas → rien ne bouge sous le doigt */
 #E .pr-ap{opacity:.35;pointer-events:none;transition:opacity .2s}
@@ -54,12 +54,12 @@
 #E .pr-der:active{transform:scale(.98)}
 #E .pr-der i{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:16px}
 #E .pr-der b{display:block;font-weight:500;font-size:14.5px}
-#E .pr-der small{display:block;font-size:12.5px;color:#776D64;overflow-wrap:anywhere}
+#E .pr-der small{display:block;font-size:12.5px;color:var(--v-doux,#776D64);overflow-wrap:anywhere}
 #E .pr-der.fait{box-shadow:0 0 0 2px var(--v-fonce,#1E1C1B)}
 /* le total et le bouton restent collés en bas */
 #E .pr-bas{position:sticky;bottom:calc(-1 * (env(safe-area-inset-bottom,0px) + 22px));z-index:3;margin:14px -24px 0;padding:12px 24px calc(env(safe-area-inset-bottom,0px) + 22px);background:var(--v-c,#FBF8F5);border-top:1px solid rgba(30,28,27,.08)}
 #E .pr-bas .btn{margin:0!important;width:100%}
-#E .pr-tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:20px;margin-bottom:8px;font-size:13.5px;color:#776D64}
+#E .pr-tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:20px;margin-bottom:8px;font-size:13.5px;color:var(--v-doux,#776D64)}
 #E .pr-tot:empty{visibility:hidden}   /* 02/12 : la ligne garde sa place (rien ne bouge quand on choisit) */
 #E .pr-tot span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #E .pr-tot b{flex:none;display:inline-block;font-weight:500;font-size:16px;color:var(--noir,#1E1C1B);transition:transform .2s}
@@ -93,7 +93,7 @@
 #E .fr-q{margin:0 0 10px;font-size:15px;font-weight:500;color:var(--noir,#1E1C1B)}
 #E #pr-plus-f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #E #pr-plus-f .pr-ca{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;row-gap:4px;min-height:52px;height:100%;padding:7px 10px;border-radius:16px;background:var(--v-c,#FBF8F5)}
-#E #pr-plus-f .pr-ca.on{background:var(--v-fonce,#1E1C1B)}
+#E #pr-plus-f .pr-ca.on{background:var(--v-acc,#B5475E)}
 #E #pr-plus-f .pr-ca .em{grid-row:1/3;font-size:17px}
 #E #pr-plus-f .pr-ca>span:last-child{grid-column:2;grid-row:1}
 #E #pr-plus-f .pr-ca b{font-size:14px;line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:none}
@@ -102,7 +102,7 @@
 #E #pr-plus-f .pr-cpt u{width:28px;height:28px;font-size:16px}
 #E .fr-bas{position:sticky;bottom:calc(-1 * (env(safe-area-inset-bottom,0px) + 22px));z-index:3;margin:14px -24px 0;padding:10px 24px calc(env(safe-area-inset-bottom,0px) + 22px);background:var(--v-c,#FBF8F5);box-shadow:0 -10px 20px -14px rgba(30,28,27,.25)}
 #E .feuille:has(.fr-bas){padding-bottom:0!important}
-#E .fr-l{display:flex;justify-content:space-between;gap:10px;padding:3px 4px;font-size:13.5px;color:#776D64}
+#E .fr-l{display:flex;justify-content:space-between;gap:10px;padding:3px 4px;font-size:13.5px;color:var(--v-doux,#776D64)}
 #E .fr-l span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #E .fr-l b{flex:none;font-weight:500}
 #E .fr-l.plus{color:var(--noir,#1E1C1B)}
@@ -262,10 +262,10 @@
   addEventListener("scrollend", e => { if (e.target.classList && e.target.classList.contains("feuille")) DEF.fin = 0; }, true);
 
   /* 25/11 : « Tu veux ajouter ce rendez-vous quand même ? » quand l'heure tombe sur un créneau bloqué ou déjà pris (app2.js, nouveau-ok) */
-  { const st2 = document.createElement("style"); st2.textContent = `#E .nc-conf{margin:0 0 10px;padding:12px 14px;border-radius:16px;background:#F7E9EC;text-align:left;animation:pr-ap .2s ease both}
-#E .nc-conf b{display:block;font-weight:500;font-size:14.5px;color:#9A5B62}#E .nc-conf small{display:block;margin-top:2px;font-size:12.5px;color:#776D64;line-height:1.35;overflow-wrap:anywhere}
+  { const st2 = document.createElement("style"); st2.textContent = `#E .nc-conf{margin:0 0 10px;padding:12px 14px;border-radius:16px;background:var(--v-h2,#F7E9EC);text-align:left;animation:pr-ap .2s ease both}
+#E .nc-conf b{display:block;font-weight:500;font-size:14.5px;color:var(--v-acc,#9A5B62)}#E .nc-conf small{display:block;margin-top:2px;font-size:12.5px;color:var(--v-doux,#776D64);line-height:1.35;overflow-wrap:anywhere}
 #E .nc-conf div{display:flex;gap:8px;margin-top:10px}#E .nc-conf button{flex:1;height:42px;border-radius:99px;border:1px solid rgba(30,28,27,.14);background:#fff;color:inherit;font:inherit;font-size:14px;cursor:pointer}
-#E .nc-conf button.oui{background:var(--v-fonce,#1E1C1B);color:#fff;border-color:transparent}`; document.head.appendChild(st2); }
+#E .nc-conf button.oui{background:var(--v-acc,#B5475E);color:#fff;border-color:transparent}`; document.head.appendChild(st2); }
   const hmC = d => `${d.getHours()}h${String(d.getMinutes()).padStart(2, "0")}`.replace("h00", "h");
   window.__demandeCreneau = (gene, deb, fin) => {
     const fc = E.querySelector(".feuille .fc"), ok = fc && fc.querySelector('[data-a="nouveau-ok"]'); if (!ok) return dit("Ce créneau est déjà pris");

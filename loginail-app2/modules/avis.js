@@ -16,7 +16,7 @@
 #E .avg-h b{display:block;font-size:15px;font-weight:500}#E .avg-h small{display:block;font-size:12.5px;color:var(--gris,#8A847E);margin-top:1px}
 #E .avg-l{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(30,28,27,.08);font-size:14px}
 #E .avg-l>div{flex:1;min-width:0;overflow-wrap:anywhere}#E .avg-l small{display:block;font-size:12px;color:var(--gris,#8A847E);margin-top:1px}
-#E .avg-b{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:99px;background:var(--v-fonce,#1E1C1B);color:#fff;font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:transform .12s}
+#E .avg-b{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:99px;background:var(--v-acc,#B5475E);color:#fff;font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:transform .12s}
 #E .avg-b:active{transform:scale(.95)}
 #E .avg-ok{flex:none;font-size:12.5px;color:var(--gris,#8A847E)}
 #E .avg-pied{display:flex;justify-content:center;gap:18px;padding-top:4px}

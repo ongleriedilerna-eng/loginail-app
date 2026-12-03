@@ -20,7 +20,7 @@
 @font-face{font-family:'Literata Fin';font-style:normal;font-weight:600;font-display:block;size-adjust:88%;src:url(loginail-app2/polices/Literata-600-italique-latin-ext.woff) format('woff');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Literata Fin';font-style:normal;font-weight:600;font-display:block;size-adjust:88%;src:url(loginail-app2/polices/Literata-600-italique-latin.woff) format('woff');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* 1 · titres */
-html body #E .vue${V3} .v-haut .tete h1{font:600 34px/1.05 'Literata Fin','Literata Italique',Georgia,serif!important;letter-spacing:-.01em}
+html body #E .vue${V3} .v-haut .tete h1{font:600 34px/1.05 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.01em}
 html body #E .vue${V3} .v-haut .tete small{font-size:13px;color:var(--gris,#857b72)}
 
 /* 2 · listes façon Réglages de l'iPhone */
@@ -78,25 +78,33 @@ html body #E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"]{position:absolute!
 html body #E .vue[data-p="si"].vf-si :is(.po-fete,.msh,.v-apercu .v-bas,.v-apercu .v-nomsite){display:none!important}
 html body #E .vue[data-p="si"] .v-apercu{border-radius:16px!important;overflow:hidden;position:relative;box-shadow:0 6px 20px color-mix(in srgb,${ACC} 10%,transparent)!important;border:0!important;padding:0!important;background:none!important}
 html body #E .vue[data-p="si"] .v-apercu .v-img{height:150px!important;border-radius:0!important}
-#E .vf-etat{position:absolute;top:10px;left:10px;z-index:2;font:500 12px Jost,system-ui,sans-serif;padding:5px 10px;border-radius:99px;color:#1E1C1B;pointer-events:none;
+#E .vf-etat{position:absolute;top:10px;left:10px;z-index:2;font:500 12px Jost,system-ui,sans-serif;padding:5px 10px;border-radius:99px;color:var(--v-fonce,#1E1C1B);pointer-events:none;
   background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #E .vf-duo{display:flex;gap:8px;margin:12px 0 0}#E .vf-duo:empty{display:none}
-#E .vf-voir{position:absolute;right:10px;bottom:10px;z-index:2;font:500 14px Jost,system-ui,sans-serif;color:#1E1C1B;padding:8px 14px;border-radius:99px;border:.5px solid rgba(255,255,255,.8);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);cursor:pointer;transition:transform .1s ease-out}
+#E .vf-voir{position:absolute;right:10px;bottom:10px;z-index:2;font:500 14px Jost,system-ui,sans-serif;color:var(--v-fonce,#1E1C1B);padding:8px 14px;border-radius:99px;border:.5px solid rgba(255,255,255,.8);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);cursor:pointer;transition:transform .1s ease-out}
 #E .vf-voir:active{transform:scale(.97)}
 @media (prefers-reduced-transparency:reduce){#E .vf-voir{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 #E .vf-duo button{display:flex;align-items:center;justify-content:center;height:50px;border-radius:99px;font:500 16.5px Jost,system-ui,sans-serif;cursor:pointer;flex:1;border:0}
 #E .vf-duo .vf-1{color:#fff;background:${ACC};box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 8px 20px color-mix(in srgb,${ACC} 28%,transparent)}
-#E .vf-chiffre{font:italic 600 21px 'Literata Italique',Literata,Georgia,serif;font-style:normal;color:${ACC}}
+#E .vf-chiffre{font:italic 600 21px LoginailTitre,Jost,sans-serif,LoginailTitre,Jost,sans-serif;font-style:normal;color:${ACC}}
 
 /* 6 · Réglages : Loginail Pro en une ligne */
 html body #E .vue[data-p="re"] .pro-carte.vf-pro{display:grid!important;grid-template-columns:44px 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left!important;
-  padding:12px 14px!important;margin:6px 0 4px!important;border-radius:14px!important;background:rgba(255,255,255,.62)!important;border:.5px solid rgba(255,255,255,.9);color:#1E1C1B!important;box-shadow:none!important}
-#E .pro-carte.vf-pro .vf-pro-ic{grid-row:1/3;width:44px;height:44px;border-radius:12px;background:${ACC};color:#fff;display:grid;place-items:center;font:italic 650 15px 'Literata Italique',Georgia,serif;font-style:normal}
-#E .pro-carte.vf-pro h3{grid-column:2;margin:0!important;font:400 16.5px/1.25 Jost,system-ui,sans-serif!important;color:#1E1C1B}
+  padding:12px 14px!important;margin:6px 0 4px!important;border-radius:14px!important;background:rgba(255,255,255,.62)!important;border:.5px solid rgba(255,255,255,.9);color:var(--v-fonce,#1E1C1B)!important;box-shadow:none!important}
+#E .pro-carte.vf-pro .vf-pro-ic{grid-row:1/3;width:44px;height:44px;border-radius:12px;background:${ACC};color:#fff;display:grid;place-items:center;font:italic 650 15px LoginailTitre,Jost,sans-serif;font-style:normal}
+#E .pro-carte.vf-pro h3{grid-column:2;margin:0!important;font:400 16.5px/1.25 Jost,system-ui,sans-serif!important;color:var(--v-fonce,#1E1C1B)}
 #E .pro-carte.vf-pro p{display:none!important}
 #E .pro-carte.vf-pro .pro-prix{grid-column:2;margin:1px 0 0!important;font-size:13px!important;color:var(--gris,#857b72)!important}
 #E .pro-carte.vf-pro .pro-b{grid-column:3;grid-row:1/3;width:auto!important;margin:0!important;padding:7px 14px!important;background:${ACC}!important;color:#fff!important;font:500 14px Jost,system-ui,sans-serif!important}
-#E .pro-carte.vf-pro>:not(h3,p,.pro-prix,.pro-b,.vf-pro-ic){grid-column:1/-1}
+#E .pro-carte.vf-pro>:not(h3,p,.pro-prix,.pro-b,.vf-pro-ic,.pro-gere){grid-column:1/-1}
+/* 03/12 (Marie) : « Tu es Pro · gérer mon abonnement » était écrit en blanc sur la carte devenue blanche (invisible) ; la carte ne passe plus par le rose */
+html body #E .vue[data-p="re"] .pro-carte{transition:none!important}
+html body #E .vue[data-p="re"] .pro-carte:not(.vf-pro){visibility:hidden}
+/* 03/12 (Marie : « enlève le noir, mets du bleu, du rose… ») : l'onglet choisi en bas, « Jour ▾ » et les numéros des jours prennent la couleur de l'appli */
+html body #E nav.ong button.on,html body #E nav.ong button.on svg{color:${ACC}!important}
+html body #E .av-titre{color:${ACC}!important}
+html body #E .semaine button:not(.on):not(.jc-off) b{color:${ACC}!important}
+#E .pro-carte.vf-pro .pro-gere{grid-column:2;margin:1px 0 0!important;padding:0!important;text-align:left;font:400 13.5px/1.3 Jost,system-ui,sans-serif!important;color:${ACC}!important}
 
 /* 7 · le bas de la liste s'efface sous la barre */
 #E .vf-bas{position:absolute;left:0;right:0;bottom:0;height:130px;z-index:65;pointer-events:none;opacity:0;transition:opacity .25s;

@@ -474,7 +474,7 @@
 #E .md-lien{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--gris)!important;font-size:14px!important;text-decoration:underline;text-underline-offset:3px}
 #E .md-bas{padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid var(--v-trait)}
 #E .md-choisi{min-height:20px;margin:0 0 8px;text-align:center;font-size:14.5px;line-height:1.3;color:var(--gris)}
-#E .md-envoi{display:block;width:100%;flex:1;min-width:0;height:46px;white-space:nowrap;border-radius:999px;background:var(--v-fonce)!important;color:#fff!important;font-size:15px!important}
+#E .md-envoi{display:block;width:100%;flex:1;min-width:0;height:46px;white-space:nowrap;border-radius:999px;background:var(--v-acc,#B5475E)!important;color:#fff!important;font-size:15px!important}
 /* 29/11 (Marie : « fais-les un peu plus petits, le planning est plus grand et moins tassé ») : Copier / Enregistrer l'image 56 → 46 px */
 #E .md-envoi svg{width:18px;height:18px;vertical-align:-3px;margin-right:8px}
 #E .md-envoi:disabled{opacity:.35;cursor:default}

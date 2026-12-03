@@ -7,7 +7,7 @@
   const MIN_VISITES = 2, OUBLIEE = 120, MONTRE = 3, MAX = 6;
   const st = document.createElement("style");
   st.textContent = `#E .ar-t{display:flex;align-items:baseline;justify-content:space-between;margin:20px 2px 8px}
-#E .ar-t b{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#776D64;font-weight:400}
+#E .ar-t b{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--v-doux,#776D64);font-weight:400}
 #E .ar-t small{font-size:12px;color:#9A918A}
 #E .ar{display:flex;flex-direction:column;gap:8px}
 #E .ar-c{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:18px;background:#fff;border:1px solid transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,transform .12s}
@@ -15,9 +15,9 @@
 #E .ar-c .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--v-rose,#F5E6E4);color:var(--v-acc,#B5475E);font-weight:500;font-size:16px}
 #E .ar-c .tx{flex:1;min-width:0}
 #E .ar-c .tx b{display:block;font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#E .ar-c .tx span{display:block;font-size:12.5px;line-height:1.3;color:#776D64;margin-top:1px;overflow-wrap:anywhere}
+#E .ar-c .tx span{display:block;font-size:12.5px;line-height:1.3;color:var(--v-doux,#776D64);margin-top:1px;overflow-wrap:anywhere}
 #E .ar-c .tx em{font-style:normal;color:var(--v-acc,#B5475E)}
-#E .ar-c .plus{flex:none;width:34px;height:34px;border-radius:50%;background:var(--v-fonce,#1E1C1B);color:#fff;display:grid;place-items:center;font-size:20px;line-height:1;transition:transform .2s,background .2s}
+#E .ar-c .plus{flex:none;width:34px;height:34px;border-radius:50%;background:var(--v-acc,#B5475E);color:#fff;display:grid;place-items:center;font-size:20px;line-height:1;transition:transform .2s,background .2s}
 #E .ar-c.on{border-color:var(--v-fonce,#1E1C1B)}
 #E .ar-c.on .plus{transform:rotate(45deg);background:var(--v-acc,#B5475E)}
 #E .ar-c.non{opacity:.55}
@@ -26,7 +26,7 @@
 #E .ar-ok.on{grid-template-rows:1fr}
 #E .ar-ok p{margin:2px 4px 0;padding:10px 12px;border-radius:14px;background:var(--v-rose,#F5E6E4);font-size:13px;line-height:1.4;text-align:left}
 #E .ar-ok .btn{height:46px;margin:8px 0 4px;font-size:14.5px;width:100%}
-#E .ar-voir{display:block;margin:10px auto 0;border:0;background:none;font:inherit;font-size:13px;color:#6B625C;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#E .ar-voir{display:block;margin:10px auto 0;border:0;background:none;font:inherit;font-size:13px;color:var(--v-doux,#6B625C);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #E .ar-note{margin:12px 4px 0;font-size:12px;line-height:1.4;color:#8A817A;text-align:center}
 @media (prefers-reduced-motion:reduce){#E .ar-ok,#E .ar-c .plus{transition:none}}`;
   document.head.appendChild(st);

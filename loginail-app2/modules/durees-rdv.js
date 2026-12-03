@@ -7,7 +7,7 @@
   const st = document.createElement("style");
   st.textContent = `.dr-l{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:12px 14px;border:0;border-radius:18px;background:#fff;color:var(--noir);font:inherit;text-align:left;cursor:pointer}
 .dr-l i{flex:none;box-sizing:border-box;width:22px;height:22px;border:1.5px solid rgba(30,28,27,.3);border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;color:transparent;transition:background .15s,color .15s}
-.dr-l.on i{background:var(--noir);border-color:var(--noir);color:#fff}
+.dr-l.on i{background:var(--v-acc,#B5475E);border-color:var(--noir);color:#fff}
 .dr-l span{flex:1;min-width:0;overflow-wrap:anywhere}
 .dr-l b{display:block;font-size:15px;font-weight:500}
 .dr-l small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:var(--gris)}

@@ -197,11 +197,11 @@
   const liste = v => v.map(([qui, quoi]) => `<li><b>${esc(qui)}</b><span>${esc(quoi)}</span></li>`).join("");
 
   const st = document.createElement("style");
-  st.textContent = `.imp-bilan:empty{display:none}.imp-bilan{margin-top:10px;font-size:13px;line-height:1.4;color:#6B625C;text-align:left}
-.imp-bilan summary{cursor:pointer;padding:8px 0;color:#1E1C1B}
+  st.textContent = `.imp-bilan:empty{display:none}.imp-bilan{margin-top:10px;font-size:13px;line-height:1.4;color:var(--v-doux,#6B625C);text-align:left}
+.imp-bilan summary{cursor:pointer;padding:8px 0;color:var(--v-fonce,#1E1C1B)}
 .imp-liste{list-style:none;margin:0;padding:0;text-align:left}
 .imp-liste li{padding:9px 0;border-bottom:1px solid rgba(30,28,27,.08);font-size:14px;line-height:1.35;overflow-wrap:anywhere}
-.imp-liste b{display:block;font-weight:500}.imp-liste span{color:#6B625C;font-size:13px}`;
+.imp-liste b{display:block;font-weight:500}.imp-liste span{color:var(--v-doux,#6B625C);font-size:13px}`;
   document.head.appendChild(st);
 
   addEventListener("input", e => {

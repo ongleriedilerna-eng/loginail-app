@@ -136,7 +136,7 @@
 #E .urs-bas{display:flex;background:color-mix(in srgb,var(--v-rose,#F5E6E4) 70%,#E9E2DC);border-radius:99px;padding:3px;margin:12px 0 4px}
 #E .urs-bas button{flex:1;height:36px;border:0;border-radius:99px;background:none;font:inherit;font-size:13.5px;color:var(--gris);cursor:pointer;transition:background .2s,color .2s}
 #E .urs-bas button.on{background:#fff;color:var(--v-fonce,#1E1C1B);box-shadow:0 2px 8px -4px rgba(0,0,0,.3)}
-#E .urs-gros{font:500 46px/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;text-align:center;margin:16px 0 4px}
+#E .urs-gros{font:500 46px/1 LoginailTitre,Jost,sans-serif;font-variant-numeric:lining-nums;text-align:center;margin:16px 0 4px}
 #E .urs-voir{display:flex;align-items:center;justify-content:center;gap:7px;width:200px;height:56px;margin:16px auto 4px;border:0;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(30,28,27,.07);font:inherit;font-size:14px;color:#4F4643;cursor:pointer;transition:transform .12s}
 #E .urs-voir:active{transform:scale(.97)}
 #E .urs-montre{animation:urs-in .25s ease-out}

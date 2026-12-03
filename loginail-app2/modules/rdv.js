@@ -5,14 +5,14 @@
 (function () {
   const st = document.createElement("style");
   st.textContent = `.pap .pr.abs{background:repeating-linear-gradient(135deg,#F1ECE6 0 6px,#E9E2DA 6px 12px)!important;opacity:.75}
-.pap .pr .tagx{display:inline-block;margin-left:6px;border-radius:999px;background:#1E1C1B;color:#fff;padding:1px 7px;font-size:10px;font-weight:500;letter-spacing:.04em;vertical-align:1px}
-.rv-tot{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:#6B625C}
-.rv-note{margin-top:12px;border-radius:14px;background:#fff;padding:10px 13px;font-size:13.5px;line-height:1.45;text-align:left}.rv-note b{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8A847E;font-weight:500;margin-bottom:3px}
+.pap .pr .tagx{display:inline-block;margin-left:6px;border-radius:999px;background:var(--v-acc,#B5475E);color:#fff;padding:1px 7px;font-size:10px;font-weight:500;letter-spacing:.04em;vertical-align:1px}
+.rv-tot{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--v-doux,#6B625C)}
+.rv-note{margin-top:12px;border-radius:14px;background:#fff;padding:10px 13px;font-size:13.5px;line-height:1.45;text-align:left}.rv-note b{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--v-doux,#8A847E);font-weight:500;margin-bottom:3px}
 #E .fc .rv-duo{display:flex;gap:8px;margin-top:12px}
 #E .fc .rv-duo .btn{flex:1 1 0;width:auto;min-width:0;height:46px;margin:0;border-radius:999px;white-space:nowrap}
 .fc .fiche-t h3[data-cli]{cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .rv-hor{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 11px 11px 16px;border-radius:18px;background:#fff;border:1px solid rgba(30,28,27,.1)}
-.rv-hor b{display:block;font:400 26px/1.1 'Italiana','Cormorant Garamond',Georgia,serif;white-space:nowrap}
+.rv-hor b{display:block;font:400 26px/1.1 LoginailTitre,Jost,sans-serif;white-space:nowrap}
 .rv-hor b i{font-style:normal;opacity:.45;margin:0 3px}
 .rv-hor b span{display:inline-block}.rv-hor b span.pop{animation:rvpop .28s ease-out}
 @keyframes rvpop{0%{transform:translateY(6px);opacity:.2}}
@@ -156,7 +156,7 @@
   VUES.ag = () => { let h = ag0(); S.rdv.forEach(r => { const re = new RegExp(`(<div class="pr[^"]*)("[^>]*data-rdv="${r.id}"[^>]*>)([\\s\\S]*?)(</b>)`);
       if (r.statut === "absente") h = h.replace(re, (m, a, b, c, d) => a + ' abs' + b + c + '<em class="tagx">Pas venue</em>' + d);
       else if (r.statut === "annule" && r.cliente_id) h = h.replace(re, (m, a, b, c, d) => a + b + c + '<em class="tagx" style="background:#8A847E">Annulé</em>' + d);
-      else if (r.statut === "fini") h = h.replace(re, (m, a, b, c, d) => a + b + c + '<em class="tagx" style="background:#E3DBD2;color:#1E1C1B">Fini</em>' + d); }); return h; };
+      else if (r.statut === "fini") h = h.replace(re, (m, a, b, c, d) => a + b + c + '<em class="tagx" style="background:#E3DBD2;color:var(--v-fonce,#1E1C1B)">Fini</em>' + d); }); return h; };
 
   /* 4 · congés : rouvrir des jours fermés d'un coup */
   new MutationObserver(() => { const b = document.querySelector('.fc [data-su="cg-ok"]'); if (!b || document.querySelector(".fc .rv-ferm")) return;

@@ -40,7 +40,8 @@
   const relache = () => { const v = vue; pose(0, true); R().style.opacity = 0;
     setTimeout(() => { if (v && !tire) { v.classList.remove("tire-r", "tire-x"); v.style.removeProperty("--tire"); } R().classList.remove("tourne"); }, 450); };
   const enHaut = t => { for (let n = t; n && n !== E; n = n.parentElement) if (n.scrollTop > 0) return false; return true; };
-  const libre = () => S.user && PAGES.includes(S.onglet) && !E.classList.contains("fe") && !E.querySelector(".feuille.on,.voile.on,.pont") && E.querySelector(".vue.on");
+  /* 03/12 (D195) : sur Mon site, tirer vers le bas = personnaliser son site (glisser-site.js) ; les deux gestes ensemble faisaient tout ramer */
+  const libre = () => S.user && PAGES.includes(S.onglet) && !E.classList.contains("fe") && !E.classList.contains("gl-si") && !E.querySelector(".feuille.on,.voile.on,.pont") && E.querySelector(".vue.on");
 
   /* recharge, puis redessine en gardant la place */
   async function actualise(silence) {

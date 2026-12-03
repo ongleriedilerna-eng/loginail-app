@@ -68,7 +68,7 @@
 .ep-menu{position:fixed;z-index:301;left:22px;right:22px;max-width:280px;background:#fff;border-radius:18px;padding:6px;box-shadow:0 22px 50px -18px rgba(0,0,0,.45);animation:epm .2s cubic-bezier(.2,.85,.25,1) both;transform-origin:top left}
 @keyframes epm{from{opacity:0;transform:scale(.92)}}
 .ep-menu .ep-nom{font-size:12.5px;color:#8A817A;padding:8px 12px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ep-menu button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;padding:12px;border-radius:12px;font:inherit;font-size:15px;color:#1E1C1B;text-align:left}
+.ep-menu button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;padding:12px;border-radius:12px;font:inherit;font-size:15px;color:var(--v-fonce,#1E1C1B);text-align:left}
 /* 22/11 (Marie : écran bleu « Copier · Traduire · Partager ») : le voile et le menu sont posés dans body, hors de .ecran qui coupe la sélection ;
    l'iPhone sélectionnait donc tout l'écran. On la coupe sur eux, sur la liste, et partout tant que le doigt ou le menu est là. */
 .cli,.cli *,.ep-voile,.ep-menu,.ep-menu *,.sup-fond,.sup-fond *,html.ep-appui,html.ep-appui *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}

@@ -13,7 +13,7 @@
   { const st=document.createElement("style");st.textContent=`#E .an-msg{transition:opacity .25s}#E .an-msg.off{opacity:.35;pointer-events:none}
 #E .an-carte{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 4px;padding:13px 14px;border:0;border-radius:20px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer}
 #E .an-carte .g{flex:none;width:44px;height:44px;border-radius:50%;background:var(--v-rose,#F5E6E4);display:grid;place-items:center;font-size:22px}
-#E .an-carte>div{flex:1;min-width:0}#E .an-carte b{display:block;font-weight:500;font-size:15.5px;overflow-wrap:anywhere}#E .an-carte small{display:block;font-size:13px;color:#776D64;margin-top:2px}
+#E .an-carte>div{flex:1;min-width:0}#E .an-carte b{display:block;font-weight:500;font-size:15.5px;overflow-wrap:anywhere}#E .an-carte small{display:block;font-size:13px;color:var(--v-doux,#776D64);margin-top:2px}
 #E .an-carte .fl{flex:none;color:#B5AEA8}`;document.head.appendChild(st); }
   window.__annivCoupe=coupe;
   const ligne=()=>`<div class="ligne sa-ligne" data-a="ms-anniv"><div class="t">SMS d’anniversaire<span>${coupe()?"Coupés":"Aux clientes qui ont dit oui"}</span></div><span class="fl">›</span></div>`;

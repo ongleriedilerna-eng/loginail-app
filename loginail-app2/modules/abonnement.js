@@ -20,8 +20,8 @@
 #E .abt-pts{margin:16px 0 20px;padding:4px 16px;border-radius:20px;background:#fff}
 #E .abt-pts div{display:flex;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid #F1ECE7;font-size:14.5px;line-height:1.35}
 #E .abt-pts div:last-child{border:0}#E .abt-pts i{font-style:normal;color:var(--v-acc,#B5475E)}
-#E .abt-prix{margin:12px 2px 0;font-size:12.5px;line-height:1.55;color:#6B625C}
-#E .abt-prix b{font-weight:500;color:#1E1C1B}
+#E .abt-prix{margin:12px 2px 0;font-size:12.5px;line-height:1.55;color:var(--v-doux,#6B625C)}
+#E .abt-prix b{font-weight:500;color:var(--v-fonce,#1E1C1B)}
 #E .abt-liens{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:16px;font-size:12px;opacity:.75}
 #E .abt-liens a{text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #E .abt .lien-t{display:block;margin:14px auto 0}

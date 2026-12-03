@@ -8,28 +8,28 @@
 (function () {
   const st = document.createElement("style");
   st.textContent = `
-.sv-b{width:100%;margin-top:8px;border:0;border-radius:22px;background:var(--v-rose,#F5E6E4);color:#1E1C1B;font:inherit;text-align:left;padding:11px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:transform .12s}
+.sv-b{width:100%;margin-top:8px;border:0;border-radius:22px;background:var(--v-rose,#F5E6E4);color:var(--v-fonce,#1E1C1B);font:inherit;text-align:left;padding:11px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:transform .12s}
 .sv-b:active{transform:scale(.97)}
 .sv-ic{flex:none;width:38px;height:38px;border-radius:50%;background:#fff;color:var(--v-acc,#B5475E);display:grid;place-items:center}
 .sv-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .sv-b>span:nth-child(2){flex:1;min-width:0}
 .sv-b b{display:block;font-size:15px;font-weight:500;line-height:1.25}
 .sv-b small{display:block;font-size:12.5px;color:var(--v-acc,#B5475E);margin-top:2px;line-height:1.3}
-.sv-fl{flex:none;font-size:18px;color:#8A847E;transition:transform .24s cubic-bezier(.2,.8,.2,1)}.sv-b.on .sv-fl{transform:rotate(90deg)}
+.sv-fl{flex:none;font-size:18px;color:var(--v-doux,#8A847E);transition:transform .24s cubic-bezier(.2,.8,.2,1)}.sv-b.on .sv-fl{transform:rotate(90deg)}
 .sv-o{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s cubic-bezier(.2,.8,.2,1)}.sv-o>div{overflow:hidden}.sv-o.on{grid-template-rows:1fr}
 .sv-p{background:#fff;border-radius:20px;padding:14px 14px 6px;margin-top:8px;text-align:left}
-.sv-q{font-size:12.5px;color:#8A847E;margin:0 0 12px}
-.sv-pu{display:flex;gap:6px}.sv-pu button{flex:1;min-width:0;border:0;border-radius:999px;padding:9px 0;background:#F3EEE8;color:#1E1C1B;font:inherit;font-size:13px;cursor:pointer;position:relative;transition:background .15s,color .15s}
-.sv-pu button.on{background:#1E1C1B;color:#fff}
+.sv-q{font-size:12.5px;color:var(--v-doux,#8A847E);margin:0 0 12px}
+.sv-pu{display:flex;gap:6px}.sv-pu button{flex:1;min-width:0;border:0;border-radius:999px;padding:9px 0;background:#F3EEE8;color:var(--v-fonce,#1E1C1B);font:inherit;font-size:13px;cursor:pointer;position:relative;transition:background .15s,color .15s}
+.sv-pu button.on{background:var(--v-acc,#B5475E);color:#fff}
 .sv-pu button i{position:absolute;left:50%;top:-9px;transform:translateX(-50%);font-style:normal;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;background:var(--v-acc,#B5475E);color:#fff;border-radius:6px;padding:1px 5px;white-space:nowrap}
 .sv-l{display:flex;align-items:center;gap:10px;padding:11px 2px}.sv-l+.sv-l{border-top:1px solid rgba(30,28,27,.08)}
-.sv-l>div{flex:1;min-width:0;font-size:14.5px}.sv-l>div span{display:block;font-size:12.5px;color:#8A847E;margin-top:1px}.sv-l>div span.v{color:var(--v-acc,#B5475E)}
-.sv-l button{flex:none;border:0;border-radius:999px;padding:9px 16px;background:#1E1C1B;color:#fff;font:inherit;font-size:13px;cursor:pointer;transition:transform .12s,opacity .15s}
+.sv-l>div{flex:1;min-width:0;font-size:14.5px}.sv-l>div span{display:block;font-size:12.5px;color:var(--v-doux,#8A847E);margin-top:1px}.sv-l>div span.v{color:var(--v-acc,#B5475E)}
+.sv-l button{flex:none;border:0;border-radius:999px;padding:9px 16px;background:var(--v-acc,#B5475E);color:#fff;font:inherit;font-size:13px;cursor:pointer;transition:transform .12s,opacity .15s}
 .sv-l button:active{transform:scale(.95)}
-.sv-l button.sv-voir{background:#fff;color:#1E1C1B;border:1px solid rgba(30,28,27,.18)}
-.sv-hors>div span{color:#9A5B62}.sv-l button:disabled{opacity:.5}
+.sv-l button.sv-voir{background:#fff;color:var(--v-fonce,#1E1C1B);border:1px solid rgba(30,28,27,.18)}
+.sv-hors>div span{color:var(--v-acc,#9A5B62)}.sv-l button:disabled{opacity:.5}
 .sv-ok{display:flex;align-items:center;gap:10px;margin-top:8px;border-radius:18px;background:#E6F1E7;color:#2F6B3A;padding:12px 14px;font-size:14px;text-align:left;animation:sv-pop .28s cubic-bezier(.2,.8,.2,1)}
-.sv-ok button{margin-left:auto;flex:none;border:0;background:none;padding:4px 0 4px 8px;font:inherit;font-size:13px;color:#8A847E;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sv-ok button{margin-left:auto;flex:none;border:0;background:none;padding:4px 0 4px 8px;font:inherit;font-size:13px;color:var(--v-doux,#8A847E);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @keyframes sv-pop{from{opacity:0;transform:scale(.96)}}
 @media (prefers-reduced-motion:reduce){.sv-ok{animation:none}.sv-o,.sv-b,.sv-fl,.sv-l button{transition:none}}`;
   document.head.appendChild(st);

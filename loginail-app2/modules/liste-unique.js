@@ -41,17 +41,17 @@
 
   const st = document.createElement("style");
   st.textContent = `#E .lu-info{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0;border:0;border-radius:18px;background:var(--v-rose,#F5E6E4);color:inherit;padding:13px 14px;font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer}
-#E .lu-info span{flex:1;min-width:0}#E .lu-info small{display:block;font-size:12px;color:#776D64;margin-top:2px}
+#E .lu-info span{flex:1;min-width:0}#E .lu-info small{display:block;font-size:12px;color:var(--v-doux,#776D64);margin-top:2px}
 #E .lu-info b{flex:none;font-weight:500;color:var(--v-fonce,#1E1C1B)}
 #E .lu-c{background:#fff;border-radius:18px;padding:12px;margin-top:10px;text-align:left}
 #E .lu-n{font-size:14.5px;line-height:1.3;margin:0 2px 9px;overflow-wrap:anywhere}
-#E .lu-n small{display:block;font-size:12px;color:#776D64;margin-top:2px}
+#E .lu-n small{display:block;font-size:12px;color:var(--v-doux,#776D64);margin-top:2px}
 #E .lu-ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #E .lu-ch button{border:1px solid rgba(30,28,27,.12);border-radius:14px;background:#fff;color:inherit;padding:9px 8px;font:inherit;font-size:13.5px;line-height:1.3;text-align:center;transition:background .18s,color .18s,transform .12s}
 #E .lu-ch button:active{transform:scale(.97)}
 #E .lu-ch button small{display:block;font-size:11.5px;opacity:.65;margin-bottom:2px}
 #E .lu-ch .lu-deux{grid-column:1/-1;min-height:44px;font-size:13px}
-#E .lu-ch button.on{background:var(--v-fonce,#1E1C1B);color:#fff;border-color:transparent}`;
+#E .lu-ch button.on{background:var(--v-acc,#B5475E);color:#fff;border-color:transparent}`;
   document.head.appendChild(st);
 
   const bandeau = n => `<button class="lu-info" data-lu="voir"><span>${n} prestation${n > 1 ? "s" : ""} à vérifier<small>Tes deux anciennes listes ne disaient pas pareil</small></span><b>Choisir ›</b></button>`;

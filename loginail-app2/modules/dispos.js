@@ -740,7 +740,7 @@
 #E .dsp-oups{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;font-size:13px;color:var(--gris)}
 @keyframes dspArrive{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 @keyframes dspTourne{to{transform:rotate(360deg)}}
-#E .dsp-btn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--v-fonce);transition:opacity .2s,transform .12s}
+#E .dsp-btn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--v-acc,#B5475E);transition:opacity .2s,transform .12s}
 #E .dsp-btn:disabled{opacity:.55}
 #E .dsp-copie{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:#2E6B4F;margin-top:12px;text-align:center}
 #E .dsp-copie i{width:7px;height:7px;border-radius:50%;background:#3D8B66;flex:none}

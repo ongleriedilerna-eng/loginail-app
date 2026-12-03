@@ -27,17 +27,18 @@
   /* ---------- 1 · les 7 couleurs de l'appli (ronds « Duos ») ---------- */
   const T = [
     { id: "rose", nom: "Rose vernis", c: "#FBF8F5", rose: "#F5E6E4", acc: "#B5475E", fonce: "#2A1B1E", h1: "#F2D7D6", h2: "#F7ECEA" },
+    /* 02/12 nuit (Marie : « mets d'abord Rose vernis, après Ciel, après les autres ») : Ciel doux en 2e choix ; l'identité n'est pas encore décidée */
+    { id: "ciel", nom: "Ciel", c: "#F8FBFE", rose: "#E6F1FB", acc: "#2F4C7A", fonce: "#1F2B40", h1: "#D7EAFA", h2: "#EEF6FD", doux: "#6E7A8E" },
     { id: "graphite", nom: "Graphite", c: "#F7F7F8", rose: "#E6E7EA", acc: "#4A4E55", fonce: "#1B1D21", h1: "#D9DBE0", h2: "#EEEFF2" },
     { id: "nude", nom: "Nude", c: "#FAF7F3", rose: "#F0E6DC", acc: "#8C5F45", fonce: "#2B2420", h1: "#EADBCB", h2: "#F5EDE4" },
     { id: "sauge", nom: "Sauge", c: "#F7F8F4", rose: "#E4EBE1", acc: "#4F6E55", fonce: "#1F2A22", h1: "#D6E2D3", h2: "#EEF2EB" },
     { id: "lavande", nom: "Lavande", c: "#F9F8FB", rose: "#ECE6F3", acc: "#76589A", fonce: "#241E2C", h1: "#DED3EC", h2: "#F2EDF7" },
-    { id: "terracotta", nom: "Terracotta", c: "#FBF7F4", rose: "#F4E3DA", acc: "#A4502F", fonce: "#2E1C15", h1: "#EFD3C4", h2: "#F7EAE2" },
-    { id: "bleunuit", nom: "Bleu nuit", c: "#F7F8FA", rose: "#E3E8F1", acc: "#3B5583", fonce: "#161E2E", h1: "#D3DCEB", h2: "#EDF1F7" }];
+    { id: "terracotta", nom: "Terracotta", c: "#FBF7F4", rose: "#F4E3DA", acc: "#A4502F", fonce: "#2E1C15", h1: "#EFD3C4", h2: "#F7EAE2" }];   /* 02/12 (Marie) : Bleu nuit enlevé (« trop de couleurs ») */
   const teinte = () => T.find(t => t.id === lit("loginail-appli-teinte", "rose")) || T[0];
   /* les anciennes règles des modules (boutons noirs, var(--acc), var(--noir)) prennent le brun foncé de la teinte */
   const poseTeinte = () => { const t = teinte(), s = document.documentElement.style;
     ["c", "rose", "acc", "fonce", "h1", "h2"].forEach(k => s.setProperty("--v-" + k, t[k]));
-    s.setProperty("--noir", t.fonce); s.setProperty("--creme", t.c); s.setProperty("--acc", t.fonce); s.setProperty("--gris", "#776D64");
+    s.setProperty("--noir", t.fonce); s.setProperty("--creme", t.c); s.setProperty("--acc", t.acc); s.setProperty("--gris", t.doux || "#776D64"); s.setProperty("--v-doux", t.doux || "#776D64");
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t.h2; };
   poseTeinte();
 
@@ -354,7 +355,7 @@
   /* ---------- 10 · le dessin ---------- */
   const st = document.createElement("style");
   st.textContent = `
-:root{--v-trait:rgba(30,28,27,.09);--v-encre:#1E1C1B}
+:root{--v-trait:rgba(30,28,27,.09);--v-encre:var(--v-fonce,#1E1C1B)}
 .ecran#E{background:var(--v-c)}
 /* le haut rosé : peint sur la page elle-même, il défile avec elle */
 #E .vue{background:radial-gradient(470px 330px at 88% 0,var(--v-h1),transparent 70%) no-repeat,linear-gradient(180deg,var(--v-h2) 0,var(--v-c) 380px) 0 0/100% 380px no-repeat;background-color:var(--v-c);background-attachment:local,local}
@@ -372,7 +373,7 @@
 /* les titres : écrits normalement, Cormorant pour le grand titre */
 #E .tete{align-items:flex-end;margin-bottom:0;gap:10px}
 #E .tete small{font-size:13px;letter-spacing:0;text-transform:none;color:var(--gris)}
-#E .tete h1{font:650 38px/1.05 'Literata Italique',Georgia,serif;margin:2px 0 0;letter-spacing:-.01em;color:var(--v-encre)}   /* 28/11 (D148, Marie) : Literata italique (88 % de taille via polices.css) à la place d'Italiana */
+#E .tete h1{font:650 38px/1.05 LoginailTitre,Jost,sans-serif;margin:2px 0 0;letter-spacing:-.01em;color:var(--v-encre)}   /* 28/11 (D148, Marie) : Literata italique (88 % de taille via polices.css) à la place d'Italiana */
 #E .tete h1 em{font-style:normal;color:var(--v-acc)}
 #E .v-haut-acc .tete h1 em{color:inherit}   /* 29/11 (D165, Marie : « je voulais qu'il soit noir, pas qu'il change de couleur ») : la date de l'Accueil reste foncée, dans toutes les couleurs */
 #E .v-btns{display:flex;gap:8px;flex:none}#E .v-cloche{position:relative}#E .v-cloche svg{transform-origin:50% 12%}
@@ -381,12 +382,12 @@
 @keyframes v-sonne{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-11deg)}45%{transform:rotate(7deg)}60%{transform:rotate(-4deg)}75%{transform:rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){#E .v-cloche.sonne svg{animation:none}}
 #E .v-bv{position:relative;z-index:1;background:#fff;border-radius:24px;padding:20px 18px 16px;margin:18px 0 4px;box-shadow:0 18px 40px -26px color-mix(in srgb,var(--v-acc) 70%,#000);overflow:hidden;transition:opacity .22s ease,transform .22s ease,max-height .3s ease .12s,margin .3s ease .12s,padding .3s ease .12s;animation:vBvMonte .45s cubic-bezier(.2,.8,.2,1) .15s both}
-#E .v-bv-t{font:500 26px/1.1 'Cormorant Garamond',Georgia,serif;color:var(--v-fonce)}#E .v-bv-t em{font-style:italic;color:var(--v-acc)}
-#E .v-bv p{font-size:13.5px;color:#776D64;margin:6px 0 12px;line-height:1.45}
+#E .v-bv-t{font:500 26px/1.1 LoginailTitre,Jost,sans-serif;color:var(--v-fonce)}#E .v-bv-t em{font-style:italic;color:var(--v-acc)}
+#E .v-bv p{font-size:13.5px;color:var(--v-doux,#776D64);margin:6px 0 12px;line-height:1.45}
 #E .v-bv-it{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:14px;line-height:1.3;animation:vBvVient .35s ease both}
-#E .v-bv-it small{display:block;font-size:12px;color:#776D64;margin-top:1px}#E .v-bv .v-ico{width:34px;height:34px;border-radius:11px}
+#E .v-bv-it small{display:block;font-size:12px;color:var(--v-doux,#776D64);margin-top:1px}#E .v-bv .v-ico{width:34px;height:34px;border-radius:11px}
 #E .v-bv-it:nth-of-type(1){animation-delay:.45s}#E .v-bv-it:nth-of-type(2){animation-delay:.55s}#E .v-bv-it:nth-of-type(3){animation-delay:.65s}#E .v-bv-it:nth-of-type(4){animation-delay:.75s}
-#E .v-bv-ok{display:block;width:100%;height:44px;border-radius:14px;border:0;background:var(--v-fonce);color:#fff;font:inherit;font-size:14px;margin-top:12px;cursor:pointer;transition:transform .12s}#E .v-bv-ok:active{transform:scale(.97)}
+#E .v-bv-ok{display:block;width:100%;height:44px;border-radius:14px;border:0;background:var(--v-acc,#B5475E);color:#fff;font:inherit;font-size:14px;margin-top:12px;cursor:pointer;transition:transform .12s}#E .v-bv-ok:active{transform:scale(.97)}
 #E .v-bv.calme,#E .v-bv.calme .v-bv-it{animation:none}
 #E .v-bv.parti{opacity:0;transform:scale(.96);max-height:0!important;margin:0;padding-top:0;padding-bottom:0}
 @keyframes vBvMonte{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes vBvVient{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
@@ -414,15 +415,15 @@
 #E .s5-ic svg,#E .v-ico svg{width:18px;height:18px}
 #E .blanche{border-radius:20px;border:1px solid var(--v-trait)}
 /* boutons : un seul foncé par zone, arrondis 14 px, écrits normalement */
-#E .btn{height:48px;border-radius:14px;background:var(--v-fonce);color:#fff;font-size:15px;font-weight:400}
+#E .btn{height:48px;border-radius:14px;background:var(--v-acc,#B5475E);color:#fff;font-size:15px;font-weight:400}
 #E .btn.clair{background:var(--v-rose);color:var(--v-fonce)}
-#E .sw{background:#D9D2CB}#E .sw.on{background:var(--v-fonce)}
+#E .sw{background:#D9D2CB}#E .sw.on{background:var(--v-acc,#B5475E)}
 #E .v-btn{height:44px;border-radius:14px;border:0;background:var(--v-rose);color:var(--v-fonce);font:inherit;font-size:14px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .12s}
-#E .v-btn.plein{background:var(--v-fonce);color:#fff}
+#E .v-btn.plein{background:var(--v-acc,#B5475E);color:#fff}
 #E .v-btn.petit{height:36px;padding:0 14px;font-size:13px;margin-left:auto;flex:none}
 #E :is(.v-btn,.btn,.v-rondb,.v-cr,.v-fab,.v-filtres button,.v-ronds-t button):active{transform:scale(.96)}
 #E .v-rondb{width:42px;height:42px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;padding:0;flex:none;color:var(--v-fonce);box-shadow:0 6px 16px -10px rgba(120,40,55,.5);cursor:pointer;transition:transform .12s}
-#E .v-rondb.plein{background:var(--v-fonce);color:#fff}
+#E .v-rondb.plein{background:var(--v-acc,#B5475E);color:#fff}
 #E .v-rondb svg{width:20px;height:20px}
 #E .v-ronds{display:flex;gap:8px;position:relative;flex:none}
 #E .ai-b{width:42px;height:42px;box-shadow:0 6px 16px -10px rgba(120,40,55,.5);color:var(--v-fonce)}
@@ -441,14 +442,14 @@
 #E .ong.o1 svg.ic-t,#E .ong.o1 svg.ic-p{width:24px;height:24px;stroke:none;fill:none}
 #E .ong.o1 svg.ic-p,#E .ong.o1 button.on svg.ic-t{display:none}
 #E .ong.o1 button.on svg.ic-p{display:block}
-#E .toast{background:var(--v-fonce);border-radius:14px}
+#E .toast{background:var(--v-acc,#B5475E);border-radius:14px}
 #E .feuille{background:var(--v-c)}
 #E .feuille:has(.fi-sw){height:100%}   /* 18/11 (Marie) : la fiche d'une cliente s'ouvre tout de suite en grand (avant : petite, puis elle grandissait quand l'historique arrivait) */
-#E .feuille h3{font:650 28px/1.1 'Literata Italique',Georgia,serif;letter-spacing:-.01em}   /* 29/11 (D149, Marie : « Nouvelle cliente, l'écriture me plaît pas ») : titres des fiches en Literata italique, comme les titres des onglets */
+#E .feuille h3{font:650 28px/1.1 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em}   /* 29/11 (D149, Marie : « Nouvelle cliente, l'écriture me plaît pas ») : titres des fiches en Literata italique, comme les titres des onglets */
 /* 29/11 (Marie : « je veux que Ajouter soit visible, la note plus petite ») : la note fait 1 ligne et grandit quand on écrit ; le bouton Ajouter / Enregistrer reste toujours visible en bas */
 #E .fc #c-no{height:50px;min-height:50px;max-height:150px;overflow-y:auto}
 #E .fc [data-a="cli-ok"]{position:sticky;bottom:-56px;z-index:3;margin-top:24px;box-shadow:0 0 0 10px var(--v-c),0 -10px 12px 4px var(--v-c)}
-#E .chip.on,#E .su-puces button.on,#E .fi-puces button.on{background:var(--v-fonce)!important;color:#fff!important}
+#E .chip.on,#E .su-puces button.on,#E .fi-puces button.on{background:var(--v-acc,#B5475E)!important;color:#fff!important}
 /* 29/11 (Marie) : « Fermer mon salon » écrit comme le mois de l'Agenda (D148) ; « Vacances » choisi et « Fermer ce jour » dans la couleur de l'appli, plus en noir */
 #E .feuille h3.cg-t{font:500 19px/1.25 Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--v-acc,#B5475E);margin:4px 34px 6px;text-wrap:balance}
 #E .su-puces.cg-p button.on{background:var(--v-acc,#B5475E)!important}
@@ -466,18 +467,18 @@
 #E .v-rond .p{fill:none;stroke:color-mix(in srgb,var(--v-acc) 62%,#fff);stroke-width:4.5;stroke-linecap:round;transition:stroke .6s}
 #E .v-rond .bl{fill:#fff;stroke:color-mix(in srgb,var(--v-acc) 62%,#fff);stroke-width:2.4;transition:stroke .6s}
 #E .v-rond .t{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
-#E .v-rond .t b{font:500 29px/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums}#E .v-rond .t b.h{font-size:23px}#E .v-rond .t small{display:block;font-size:11px;color:var(--gris);margin-top:2px}#E .v-rond .t small:empty{display:none}
+#E .v-rond .t b{font:500 29px/1 LoginailTitre,Jost,sans-serif;font-variant-numeric:lining-nums}#E .v-rond .t b.h{font-size:23px}#E .v-rond .t small{display:block;font-size:11px;color:var(--gris);margin-top:2px}#E .v-rond .t small:empty{display:none}
 #E .v-rond.vite .p,#E .v-rond.vite .bl{stroke:#E58A8A}#E .v-rond.vite{animation:vRond 2.4s ease-in-out infinite}
 @keyframes vRond{50%{transform:scale(1.03)}}
 @media (prefers-reduced-motion:reduce){#E .v-rond.vite{animation:none}}
 #E .v-prochain .v-cli{padding-right:4px}
 #E .v-lab{font-size:12.5px;color:var(--gris)}
 #E .v-grand{display:flex;align-items:baseline;gap:10px;margin:2px 0 12px}
-#E .v-grand b{font:500 52px/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums}
+#E .v-grand b{font:500 52px/1 LoginailTitre,Jost,sans-serif;font-variant-numeric:lining-nums}
 #E .v-grand span{font-size:13px;color:var(--v-acc)}
 #E .v-cli{display:flex;align-items:center;gap:12px;font-size:15px}
 #E .v-cli small,#E .v-maint small{display:block;font-size:13px;color:var(--gris)}
-#E .v-av{width:42px;height:42px;border-radius:50%;background:var(--v-rose);color:var(--v-acc);display:grid;place-items:center;font:500 18px 'Cormorant Garamond',Georgia,serif;flex:none}
+#E .v-av{width:42px;height:42px;border-radius:50%;background:var(--v-rose);color:var(--v-acc);display:grid;place-items:center;font:500 18px LoginailTitre,Jost,sans-serif;flex:none}
 #E .v-av.petit{width:34px;height:34px;font-size:15px}
 #E .v-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 #E .v-annonce{background:var(--v-rose);border-radius:16px;padding:12px 14px;margin:0 0 22px;font-size:14px}
@@ -488,12 +489,12 @@
 #E .v-chemin{background:#fff;border:1px solid var(--v-trait);border-radius:18px;padding:12px 14px 11px;margin:4px 0 6px}
 #E .v-ch-k{font-size:12px;color:var(--gris);margin-bottom:6px}
 #E .v-ch-l{display:flex;align-items:flex-start;gap:6px}#E .v-ch-l>div{flex:1;min-width:0}
-#E .v-ch-l b{display:block;font:500 22px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;color:var(--v-encre)}#E .v-ch-l span{display:block;font-size:11.5px;color:var(--gris);line-height:1.3}
+#E .v-ch-l b{display:block;font:500 22px/1.1 LoginailTitre,Jost,sans-serif;font-variant-numeric:lining-nums;color:var(--v-encre)}#E .v-ch-l span{display:block;font-size:11.5px;color:var(--gris);line-height:1.3}
 #E .v-ch-l i{font-style:normal;color:var(--v-acc);opacity:.6;padding-top:3px}
 #E .v-ch-s{font-size:11.5px;color:var(--gris);margin-top:7px;border-top:1px solid var(--v-trait);padding-top:7px}#E .v-chiffres.v-c1{grid-template-columns:1fr}
 #E .v-chiffres div{padding:0 4px;min-width:0}
 #E .v-chiffres div+div{border-left:1px solid var(--v-trait);padding-left:16px}
-#E .v-chiffres b{display:block;font:500 28px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;white-space:nowrap}
+#E .v-chiffres b{display:block;font:500 28px/1.1 LoginailTitre,Jost,sans-serif;font-variant-numeric:lining-nums;white-space:nowrap}
 #E .vue[data-p="acc"] .v-chiffres b{font:500 clamp(15px,4.9vw,19px)/30px Jost,sans-serif;letter-spacing:.16em;color:var(--v-acc)}@media(max-width:359px){#E .vue[data-p="acc"] .v-chiffres b{letter-spacing:.05em}}   /* 30/11 (D168, Marie : « c'est la numéro 1 ») : les 3 chiffres de l'Accueil comme le mois NOVEMBRE de l'Agenda */
 #E .v-chiffres span{font-size:12.5px;color:var(--gris)}
 #E .v-maint{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid var(--v-trait);font-size:15px;cursor:pointer}
@@ -517,7 +518,7 @@
 #E .v-x{flex:none;border:0;background:none;color:var(--gris);font-size:18px;padding:4px 0 4px 6px;cursor:pointer;opacity:.7}
 #E .acc-plus{color:var(--gris);text-decoration:none;padding:10px 0 12px;border-top:1px solid var(--v-trait)}
 #E .acc-caisse{background:#fff;border:1px solid var(--v-trait);border-radius:20px;margin-top:26px}
-#E .acc-caisse .pil.noir{background:var(--v-fonce)!important;border-radius:12px!important}
+#E .acc-caisse .pil.noir{background:var(--v-acc,#B5475E)!important;border-radius:12px!important}
 #E .vide2{display:flex;align-items:center;gap:12px}
 /* ----- Agenda ----- */
 #E .nav-sem{margin:18px 0 12px;font-size:13px;color:var(--gris)}
@@ -526,7 +527,7 @@
 #E .semaine{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0}
 #E .semaine button{width:auto;height:auto;padding:8px 0 10px;border-radius:16px;gap:2px;background:none;color:inherit;transition:background .2s}
 #E .semaine button small{font-size:11.5px;color:var(--gris)}
-#E .semaine button b{font:500 22px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;color:var(--v-encre)}
+#E .semaine button b{font:500 22px/1.1 LoginailTitre,Jost,sans-serif;font-variant-numeric:lining-nums;color:var(--v-encre)}
 #E .semaine button i{width:4px;height:4px;margin-top:3px;background:transparent}
 #E .semaine button.plein i{background:var(--v-acc);opacity:.6}
 #E .semaine button.on{background:var(--v-acc,#B5475E)}   /* 29/11 (Marie) : le jour choisi dans la couleur de l'appli, plus en noir */
@@ -632,17 +633,17 @@
 #E .v-filtres{display:flex;gap:8px;margin:14px -22px 0;padding:0 22px;overflow-x:auto;scrollbar-width:none}
 #E .v-filtres::-webkit-scrollbar{display:none}
 #E .v-ig{font-weight:400;font-size:.86em;color:var(--v-gris,#8A847E)}
-#E .v-total{margin:22px 26px 8px 6px;text-align:center;font-size:13px;line-height:1.45;color:#8A847E}
+#E .v-total{margin:22px 26px 8px 6px;text-align:center;font-size:13px;line-height:1.45;color:var(--v-doux,#8A847E)}
 /* 17/11 (Marie) : le calendrier du mois et le menu de tri passaient SOUS la bande des jours, les rendez-vous et les filtres (ils étaient enfermés au niveau 1) ; le mois n'est plus transparent */
 #E .v-haut>.tete,#E .v-haut>.v-cherche{z-index:40!important}#E .calm{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 24px 60px -18px rgba(30,28,27,.45)!important}
 #E .v-filtres button{flex:none;height:34px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.75);border:1px solid var(--v-trait);font:inherit;font-size:13px;color:inherit;cursor:pointer;transition:background .2s,color .2s}
-#E .v-filtres button.on{background:var(--v-fonce);color:#fff;border-color:var(--v-fonce)}
+#E .v-filtres button.on{background:var(--v-acc,#B5475E);color:#fff;border-color:var(--v-fonce)}
 #E .vue[data-p="cl"] .v-groupe{margin-right:14px}
-#E .v-lettre{font:500 20px 'Cormorant Garamond',Georgia,serif;color:var(--v-acc);margin:14px 0 6px 2px}
+#E .v-lettre{font:500 20px LoginailTitre,Jost,sans-serif;color:var(--v-acc);margin:14px 0 6px 2px}
 #E .v-groupe:first-of-type .v-lettre{margin-top:4px}
 #E .v-liste{padding:2px 16px}
 #E .cli{border-bottom-color:var(--v-trait);font-size:15px}
-#E .cli .av{background:var(--v-rose);color:var(--v-acc);font:500 16px 'Cormorant Garamond',Georgia,serif}
+#E .cli .av{background:var(--v-rose);color:var(--v-acc);font:500 16px LoginailTitre,Jost,sans-serif}
 #E .cli b{font-size:15px}
 #E .cli span{font-size:12.5px;color:var(--gris)}
 #E .cli .fl{margin-left:auto;color:#C4BAB1;font-size:18px;font-style:normal}
@@ -661,7 +662,7 @@
 #E .v-img{height:190px;background:var(--v-rose) center/cover;position:relative;cursor:pointer}
 #E .v-img:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.5))}
 #E .v-img.sans:after{display:none}
-#E .v-nomsite{position:absolute;left:16px;right:16px;bottom:12px;z-index:2;color:#fff;font:600 30px/1.05 'Cormorant Garamond',Georgia,serif;text-shadow:0 1px 12px rgba(0,0,0,.25);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#E .v-nomsite{position:absolute;left:16px;right:16px;bottom:12px;z-index:2;color:#fff;font:600 30px/1.05 LoginailTitre,Jost,sans-serif;text-shadow:0 1px 12px rgba(0,0,0,.25);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #E .v-img.sans .v-nomsite{color:var(--v-fonce);text-shadow:none}
 #E .v-bas{display:flex;align-items:center;gap:10px;padding:14px 16px;font-size:15px}
 #E .v-voir{cursor:pointer;flex:1;min-width:0}
@@ -675,14 +676,14 @@
 #E .v-ronds-t button{width:32px;height:32px;flex:none;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.06);transition:box-shadow .2s,transform .12s}
 #E .v-ronds-t button.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--v-fonce)}
 #E .v-danger .t{color:#A04A4A}
-#E .fi-pas b{font:500 22px 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;min-width:24px;text-align:center}
+#E .fi-pas b{font:500 22px LoginailTitre,Jost,sans-serif;font-variant-numeric:lining-nums tabular-nums;min-width:24px;text-align:center}
 #E .fi-pas button{background:var(--v-rose)!important;color:var(--v-fonce)!important;border:0!important}
 #E .fi-puces button{border-radius:99px;border:1px solid var(--v-trait);background:#fff;height:34px;padding:0 14px;font-size:13px}
 #E .fi-in{border:1px solid var(--v-trait);border-radius:14px;background:#fff;padding:10px 14px}
 #E .vue[data-p="re"] .ligne:is([data-s5="plusieurs"],[data-a="export"],[data-a="suppr"],[data-a="lien"],[data-a="lien2"],[data-a="deco"]) .s5-ic{display:none}
 #E .v-fid{padding:2px 0 14px}
-#E .v-fid-carte{border-radius:18px;padding:14px 16px;background:linear-gradient(135deg,var(--v-fonce),color-mix(in srgb,var(--v-fonce) 70%,var(--v-acc)));color:#fff}
-#E .v-fid-t{display:flex;justify-content:space-between;gap:10px;font:500 17px 'Cormorant Garamond',Georgia,serif}
+#E .v-fid-carte{border-radius:18px;padding:14px 16px;background:linear-gradient(135deg,var(--v-acc,#B5475E),color-mix(in srgb,var(--v-acc,#B5475E) 70%,var(--v-acc)));color:#fff}
+#E .v-fid-t{display:flex;justify-content:space-between;gap:10px;font:500 17px LoginailTitre,Jost,sans-serif}
 #E .v-fid-p{display:grid;gap:6px;margin:12px 0 10px}#E .v-fid-p.serre{gap:3px}
 #E .v-fid-p i{aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.45);transition:background .2s}
 #E .v-fid-p i.ok{background:var(--v-rose);border-color:var(--v-rose)}
@@ -724,9 +725,9 @@ function annivHaut(now, salon) {
 { const st = document.createElement("style"); st.textContent = `
 #E .anh{position:relative;display:flex;align-items:flex-start;gap:12px;margin-top:18px;padding:13px 40px 13px 13px;border-radius:20px;background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--v-rose) 55%,#fff));box-shadow:0 14px 32px -26px rgba(120,40,55,.5);cursor:pointer;animation:anhIn .35s cubic-bezier(.2,.9,.3,1) both;transition:opacity .25s,transform .25s}
 #E .anh-g{flex:none;width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:21px;box-shadow:0 4px 10px -6px rgba(120,40,55,.4)}
-#E .anh-t{flex:1;min-width:0;padding-top:2px}#E .anh-t b{display:block;font-weight:500;font-size:15px;line-height:1.25;overflow-wrap:anywhere}#E .anh-t small{display:block;font-size:12.5px;color:#776D64;margin-top:3px}
+#E .anh-t{flex:1;min-width:0;padding-top:2px}#E .anh-t b{display:block;font-weight:500;font-size:15px;line-height:1.25;overflow-wrap:anywhere}#E .anh-t small{display:block;font-size:12.5px;color:var(--v-doux,#776D64);margin-top:3px}
 #E .anh-es{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-#E .anh-e{height:32px;padding:0 14px;border-radius:999px;background:var(--v-fonce,#1E1C1B);color:#fff;font-size:13px;display:inline-flex;align-items:center;text-decoration:none}
+#E .anh-e{height:32px;padding:0 14px;border-radius:999px;background:var(--v-acc,#B5475E);color:#fff;font-size:13px;display:inline-flex;align-items:center;text-decoration:none}
 #E .anh-x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:none;color:#9A9089;font-size:20px;line-height:1;padding:0;cursor:pointer;display:grid;place-items:center}
 #E .anh-x:active{background:rgba(30,28,27,.06)}
 #E .anh.part{opacity:0;transform:translateY(-6px) scale(.98)}
