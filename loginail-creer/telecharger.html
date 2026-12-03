@@ -2,22 +2,50 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Loginail · Télécharger mon appli</title>
-<meta name="theme-color" content="#F6F3EF">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link href="polices.css" rel="stylesheet">
+<meta name="theme-color" content="#F8FBFE">
+<link rel="icon" href="https://loginail.fr/loginail-site/ciel/icone-ciel.svg">
+<link rel="apple-touch-icon" href="https://loginail.fr/loginail-site/ciel/icone-ciel.png">
 <style>
-@font-face{font-family:'Abril Fatface';src:url(../loginail-site/polices/AbrilFatface-400-latin.woff2) format('woff2')}
-body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#F6F3EF;color:#1E1C1B;font-family:Jost,sans-serif}
-h1{margin:0;font:400 clamp(30px,11vw,48px)/1.05 'Abril Fatface',serif}
-h1 em{font-style:normal;color:#B03562}
-a{margin-top:18px;padding:10px;color:inherit;font-size:15px;text-underline-offset:3px}
+/* Copie de loginail-site/loginail-creer/telecharger.html (images prises sur loginail.fr). 27/11 (Marie : « je préfère que ce soit plus joli, avec des charms ») : même lien qu'avant, plus joli.
+   03/12 : identité Ciel (D198, D202) : fond blanc ciel, icône Ciel, titre General Sans 700 bleu nuit, un mot surligné jaune, charms argent et bleus. */
+@font-face{font-family:Titre;font-weight:700;src:url(../loginail-app2/polices/GeneralSans-700.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Jost;font-weight:400;src:url(../loginail-site/polices/Jost-400-latin.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Jost;font-weight:500;src:url(../loginail-site/polices/Jost-500-latin.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:hidden;
+  background:#F8FBFE;color:#1C2B4B;font:400 16px/1.5 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased;touch-action:manipulation}
+.icone{position:relative;width:104px;height:104px;border-radius:26px;background:#C8E6FC;display:grid;place-items:center;box-shadow:0 26px 44px -18px rgba(28,43,75,.45);animation:arrive .7s cubic-bezier(.2,.8,.2,1) both}
+.icone img{width:104px;height:104px;border-radius:26px}
+.icone::before,.icone::after{content:"";position:absolute;inset:-10px;border-radius:34px;border:2px solid #8EC5EE;opacity:0;animation:onde 2s ease-out infinite}
+.icone::after{animation-delay:1s}
+@keyframes onde{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.35);opacity:0}}
+@keyframes arrive{from{opacity:0;transform:translateY(16px) scale(.9)}}
+h1{margin-top:26px;font:700 clamp(30px,9vw,44px)/1.1 Titre,Jost,sans-serif;letter-spacing:-.02em;color:#1C2B4B;animation:arrive .7s .1s cubic-bezier(.2,.8,.2,1) both}
+h1 em{font-style:normal;background:#FFEBA3;border-radius:99px;padding:0 .24em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+p{margin-top:10px;color:#5A6B85;font-size:16.5px;animation:arrive .7s .2s cubic-bezier(.2,.8,.2,1) both}
+.points{display:inline-flex;gap:5px;margin-left:2px}
+.points i{width:6px;height:6px;border-radius:50%;background:#1C2B4B;animation:pt 1.2s infinite}
+.points i:nth-child(2){animation-delay:.2s}.points i:nth-child(3){animation-delay:.4s}
+@keyframes pt{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+a#lien{display:inline-block;margin-top:28px;line-height:0;border-radius:12px;text-decoration:none;box-shadow:0 18px 34px -16px rgba(28,43,75,.55);animation:arrive .7s .3s cubic-bezier(.2,.8,.2,1) both}
+.ch{position:fixed;pointer-events:none;filter:drop-shadow(0 10px 12px rgba(28,43,75,.2));animation:fl 6s ease-in-out infinite}
+@keyframes fl{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@media (prefers-reduced-motion:reduce){.icone,.icone::before,.icone::after,h1,p,a#lien,.ch,.points i{animation:none}}
+a#lien img{display:block;height:57px;width:auto}
 </style>
 </head>
 <body>
-<h1>Ton <em>appli</em>…</h1>
-<a id="lien" href="https://apps.apple.com/fr/iphone/search?term=Loginail">Ouvrir l’App Store</a>
+<img class="ch" src="https://loginail.fr/loginail-site/charms-mini/coeurchrome.webp" alt="" style="width:64px;left:8%;top:12%;rotate:-12deg">
+<img class="ch" src="https://loginail.fr/loginail-site/charms-mini/lunechrome.webp" alt="" style="width:58px;right:8%;top:18%;rotate:10deg;animation-delay:-2s">
+<img class="ch" src="https://loginail.fr/loginail-site/charms-mini/noeudargent.webp" alt="" style="width:56px;left:10%;bottom:14%;rotate:6deg;animation-delay:-4s">
+<img class="ch" src="https://loginail.fr/loginail-site/charms-mini/perle.webp" alt="" style="width:40px;right:12%;bottom:20%;animation-delay:-3s">
+<div class="icone"><img src="https://loginail.fr/loginail-site/ciel/icone-ciel.svg" alt="Loginail"></div>
+<h1>Ton <em>appli</em> arrive</h1>
+<p>On t’emmène sur l’App Store<span class="points" aria-hidden="true"><i></i><i></i><i></i></span></p>
+<a id="lien" href="https://apps.apple.com/fr/iphone/search?term=Loginail"><img src="https://loginail.fr/loginail-site/badge-app-store-fr.svg" alt="Télécharger dans l’App Store" width="180" height="57"></a>
 <script>
 /* D85 (Marie : « j'ai pas à le recoder ») : ce lien se règle TOUT SEUL.
    On demande à Apple si fr.loginail.app est publiée : oui → sa fiche ; pas encore, ou Apple muet → recherche « Loginail ».

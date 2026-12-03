@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Loginail · Ton espace</title>
-<meta name="theme-color" content="#F6F3EF">
+<meta name="theme-color" content="#F8FBFE">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link href="polices.css" rel="stylesheet">
 <style>
@@ -13,10 +13,10 @@
    21/11 (D69, maquette idees/espace-pret-d.html) : écran #pret dans l'esprit de la page 1 « Un lien suffit. » :
    titre Abril avec le mot en rose, pastilles blanches qui se cochent une à une, bouton noir juste dessous, carte
    « 1er mois offert », étoiles ✦. Toute la page au « tu » (D67). */
-:root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--fond:#F6F3EF;--noir:#1E1C1B;--muted:#6B625C;--surface:#FBF9F6;color-scheme:light}
+:root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--fond:#F8FBFE;--noir:#1C2B4B;--muted:#5A6B85;--surface:#FFFFFF;color-scheme:light}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:#E7E2DC;font-family:Jost,sans-serif;color:var(--noir);-webkit-font-smoothing:antialiased;overflow:hidden}
+body{background:#EEF3F9;font-family:Jost,sans-serif;color:var(--noir);-webkit-font-smoothing:antialiased;overflow:hidden}
 #tel{max-width:480px;height:100vh;height:100dvh;margin:0 auto;position:relative;overflow:hidden;background:var(--fond);display:flex;flex-direction:column;padding:calc(var(--sat) + 26px) 24px calc(var(--sab) + 22px)}
 .logo{width:104px;align-self:flex-start;flex:none}
 .centre{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
@@ -27,15 +27,15 @@ p{margin:12px 0 0;font:300 15px/1.6 Jost,sans-serif;color:var(--muted)}
 .recap div::before{content:"";flex:none;width:12px;height:7px;border-left:1.4px solid;border-bottom:1.4px solid;transform:rotate(-45deg) translateY(-3px)}
 .go{display:block;width:100%;border:0;border-radius:999px;padding:18px;background:var(--noir);color:var(--fond);font:500 13px Jost,sans-serif;letter-spacing:.2em;text-align:center;text-decoration:none;cursor:pointer}
 /* écran « Tout est prêt » (D69) */
-@font-face{font-family:'Abril Fatface';src:url(../loginail-site/polices/AbrilFatface-400-latin.woff2) format('woff2')}
-#pret{align-items:center;justify-content:flex-start;padding-top:max(0px,calc((100dvh - 600px)/2));--rose:#B5475E;--rosé:#F7E9EA;--doux:#8A817A;--pop:cubic-bezier(.3,1.5,.5,1)}
+@font-face{font-family:Titre;font-style:normal;font-weight:100 900;src:url(../loginail-app2/polices/GeneralSans-700.woff2) format("woff2");font-display:swap}
+#pret{align-items:center;justify-content:flex-start;padding-top:max(0px,calc((100dvh - 600px)/2));--rose:#1C2B4B;--rosé:#EEF6FD;--doux:#8794A8;--pop:cubic-bezier(.3,1.5,.5,1)}
 .etape{margin:0 0 14px;font:400 13px Jost,sans-serif;color:var(--doux);animation:monte .5s both}
-#pret h1{white-space:nowrap;font:400 clamp(30px,11vw,48px)/1.02 'Abril Fatface',serif;letter-spacing:-.01em;animation:monte .5s .08s both}
-#pret h1 em{font-style:normal;color:#B03562;position:relative}
-#pret h1 .st{position:absolute;right:-.42em;top:-.08em;font-size:.36em;color:#E99AB6;animation:scint 2.6s ease-in-out infinite}
-.sous{margin:14px auto 0;min-height:3em;max-width:30ch;font:400 16px/1.5 Jost,sans-serif;color:#5F5751;animation:monte .5s .16s both}
+#pret h1{white-space:nowrap;font:700 clamp(28px,10vw,44px)/1.08 Titre,Jost,sans-serif;letter-spacing:-.02em;animation:monte .5s .08s both}
+#pret h1 em{font-style:normal;background:#FFEBA3;border-radius:99px;padding:0 .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;position:relative}
+#pret h1 .st{position:absolute;right:-.42em;top:-.08em;font-size:.36em;color:#8EC5EE;animation:scint 2.6s ease-in-out infinite}
+.sous{margin:14px auto 0;min-height:3em;max-width:30ch;font:400 16px/1.5 Jost,sans-serif;color:#5A6B85;animation:monte .5s .16s both}
 .pastilles{margin-top:24px;min-height:142px;align-self:stretch;align-content:flex-start;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.pastille{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px 0 10px;border-radius:999px;background:#fff;border:1px solid rgba(30,28,27,.1);font:400 15px Jost,sans-serif;
+.pastille{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px 0 10px;border-radius:999px;background:#fff;border:1px solid rgba(28,43,75,.1);font:400 15px Jost,sans-serif;
   color:var(--doux);opacity:0;transform:scale(.85);animation:pose .3s var(--pop) forwards;transition:color .2s}
 .pastille.ok{color:var(--noir)}
 .rang-site{flex:0 0 100%;min-width:0;display:flex;justify-content:center}   /* sa ligne à elle : la vraie adresse arrive sans rien pousser */
@@ -46,7 +46,7 @@ p{margin:12px 0 0;font:300 15px/1.6 Jost,sans-serif;color:var(--muted)}
 .ouvre{margin-top:26px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:58px;border-radius:999px;background:var(--noir);color:var(--fond);font:500 17px Jost,sans-serif;text-decoration:none;cursor:pointer;animation:monte .4s both;transition:transform .15s}
 .ouvre:active{transform:scale(.97)}
 .ouvre svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;fill:none}
-.cadeau{margin-top:22px;display:inline-flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;background:#fff;border-radius:18px;transform:rotate(-3deg);box-shadow:0 14px 30px -16px rgba(30,28,27,.35);text-align:left;animation:monte .4s .12s both}
+.cadeau{margin-top:22px;display:inline-flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;background:#fff;border-radius:18px;transform:rotate(-3deg);box-shadow:0 14px 30px -16px rgba(28,43,75,.35);text-align:left;animation:monte .4s .12s both}
 .cadeau i{width:42px;height:42px;border-radius:12px;background:var(--rosé);display:grid;place-items:center;font-style:normal}
 .cadeau b{display:block;font:600 15px Jost,sans-serif}.cadeau span{font:400 12px Jost,sans-serif;color:var(--doux)}
 /* D81 : « Presque prêt… » et « Tout est prêt » = le MÊME écran, rien ne bouge ; les pastilles se cochent quand c'est vraiment rangé */
@@ -58,7 +58,7 @@ p{margin:12px 0 0;font:300 15px/1.6 Jost,sans-serif;color:var(--muted)}
 .meme{margin-top:9px;font:400 13px/1.35 Jost,sans-serif;color:var(--doux);animation:monte .4s .05s both}
 .second{margin-top:4px;padding:10px;font:400 15px/1.2 Jost,sans-serif;color:var(--noir);text-decoration:underline;text-underline-offset:3px;animation:monte .4s .08s both}
 #pret .cadeau{margin-top:12px}
-.etoile{position:absolute;color:#E99AB6;pointer-events:none;animation:scint 3s ease-in-out infinite}
+.etoile{position:absolute;color:#8EC5EE;pointer-events:none;animation:scint 3s ease-in-out infinite}
 @keyframes monte{from{opacity:0;transform:translateY(12px)}}
 @keyframes pose{to{opacity:1;transform:none}}
 @keyframes coche{to{stroke-dashoffset:0}}
@@ -69,7 +69,7 @@ p{margin:12px 0 0;font:300 15px/1.6 Jost,sans-serif;color:var(--muted)}
 html.cadre{--sat:54px;--sab:20px}
 html.cadre body{display:flex;align-items:center;justify-content:center;min-height:100vh}
 html.cadre #pret{padding-top:137px}
-html.cadre #tel{width:402px;height:874px;max-width:none;border-radius:55px;margin:0;box-shadow:0 0 0 12px #1b1b1d,0 0 0 14px #3a3a3c,0 40px 80px -30px rgba(30,28,27,.55);zoom:var(--z,1);flex:none}
+html.cadre #tel{width:402px;height:874px;max-width:none;border-radius:55px;margin:0;box-shadow:0 0 0 12px #1b1b1d,0 0 0 14px #3a3a3c,0 40px 80px -30px rgba(28,43,75,.55);zoom:var(--z,1);flex:none}
 .c-barre{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:4px 34px 0 46px;font:600 16px -apple-system,system-ui,sans-serif;z-index:95;pointer-events:none}
 .c-barre svg{height:12px;margin-left:6px;fill:currentColor}
 .c-ile{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:126px;height:37px;border-radius:19px;background:#000;z-index:96;pointer-events:none}
@@ -107,7 +107,7 @@ const PHI = (1 + Math.sqrt(5)) / 2, r = [0, 1, 2, 3, 4, 5, 6].map(i => 10 * PHI 
 const W = r[4], H = Math.sqrt(r[6] ** 2 - r[5] ** 2), S = r[3], CY = (S + W - H) / 2;
 const ONGLE = `M0 ${-H} A${r[6]} ${r[6]} 0 0 1 ${W} 0 L${W} ${S} A${r[4]} ${r[4]} 0 0 1 ${-W} ${S} L${-W} 0 A${r[6]} ${r[6]} 0 0 1 0 ${-H}Z`;
 const PW = 150, PHt = PW / PHI;
-document.getElementById("logo").innerHTML = `<g transform="scale(.5)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#B03562"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#B03562"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="#F3EEE8"/></g><text x="160" y="42" font-family="Jost,sans-serif" font-weight="300" font-size="22" letter-spacing="9" fill="#1E1C1B">LOGINAIL</text>`;
+document.getElementById("logo").innerHTML = `<g transform="scale(.5)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#1C2B4B"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#1C2B4B"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="#F8FBFE"/></g><text x="160" y="42" font-family="Titre,Jost,sans-serif" font-weight="700" font-size="25" letter-spacing=".5" fill="#1C2B4B">LOGINAIL</text>`;
 
 const $ = id => document.getElementById(id);
 const coffre = supabase.createClient("https://scfhaombuptmrlkdhcsl.supabase.co", "sb_publishable_lYx1ZH0k3EFrUhZ3v0W8gw_yhGPOhbq");

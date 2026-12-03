@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Loginail · Créer mon site</title>
-<meta name="theme-color" content="#F6F3EF">
+<meta name="theme-color" content="#F8FBFE">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link href="polices.css" rel="stylesheet">
 <style>
+@font-face{font-family:Titre;font-style:normal;font-weight:100 900;src:url(../loginail-app2/polices/GeneralSans-700.woff2) format("woff2");font-display:swap}
 /* Création du site en 3 étapes : 1. coller le lien (ou tout écrire soi-même), 2. le chargement (L2, les ongles
    s'écrivent comme un mot de passe), 3. « Il manque N choses » (I1, une ligne par chose, l'interrupteur s'allume).
    Ensuite « Votre site est prêt » (pret.html). Identité Épure : Jost, noir doux, blanc cassé, toujours en clair. */
-:root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--fond:#F6F3EF;--noir:#1E1C1B;--greige:#CFC6BC;--muted:#6B625C;--surface:#FBF9F6;--ligne:rgba(30,28,27,.12);color-scheme:light}
+:root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--fond:#F8FBFE;--noir:#1C2B4B;--greige:#C9D6E6;--muted:#5A6B85;--surface:#FFFFFF;--ligne:rgba(28,43,75,.12);color-scheme:light}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:#E7E2DC;font-family:Jost,sans-serif;color:var(--noir);-webkit-font-smoothing:antialiased;overflow:hidden}
+body{background:#EEF3F9;font-family:Jost,sans-serif;color:var(--noir);-webkit-font-smoothing:antialiased;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #tel{max-width:480px;height:100vh;height:100dvh;margin:0 auto;position:relative;overflow:hidden;background:var(--fond)}
@@ -28,7 +29,7 @@ h1{margin:34px 0 0;font:200 34px/1.12 Jost,sans-serif;letter-spacing:-.01em}
 .go{width:100%;border:0;border-radius:999px;padding:18px;background:var(--noir);color:var(--fond);font:500 13px Jost,sans-serif;letter-spacing:.2em}
 .go:disabled{opacity:.35;cursor:default}
 .passer{border:0;background:none;font:300 14px Jost,sans-serif;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:6px}
-.champ{width:100%;min-width:0;border:1px solid rgba(30,28,27,.25);border-radius:999px;padding:14px 18px;background:#fff;font:300 16px Jost,sans-serif;color:var(--noir);outline:none}
+.champ{width:100%;min-width:0;border:1px solid rgba(28,43,75,.25);border-radius:999px;padding:14px 18px;background:#fff;font:300 16px Jost,sans-serif;color:var(--noir);outline:none}
 .champ:focus{border-color:var(--noir)}
 .ajouter{border:0;border-radius:999px;padding:14px 20px;background:var(--noir);color:var(--fond);font:500 12px Jost,sans-serif;letter-spacing:.16em;white-space:nowrap}
 .saisie{display:flex;gap:8px;margin-top:12px}
@@ -83,16 +84,16 @@ h1{margin:34px 0 0;font:200 34px/1.12 Jost,sans-serif;letter-spacing:-.01em}
 .fait .sw .bout{transform:translateX(var(--dx))}
 /* prestations */
 .puces{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
-.puces button{border:1px solid rgba(30,28,27,.22);background:#fff;border-radius:999px;padding:8px 13px;font:300 13.5px Jost,sans-serif}
+.puces button{border:1px solid rgba(28,43,75,.22);background:#fff;border-radius:999px;padding:8px 13px;font:300 13.5px Jost,sans-serif}
 .puces button.pris{background:var(--noir);color:var(--fond);border-color:var(--noir)}
 .pr{display:grid;grid-template-columns:1fr 78px;gap:6px;margin-top:10px;padding:10px;background:#fff;border-radius:18px}
 .pr .champ{padding:10px 12px;font-size:15px;border-radius:12px}
 .pr .nomp{grid-column:1/-1}
-.pr select{border:1px solid rgba(30,28,27,.25);border-radius:12px;background:#fff;padding:10px;font:300 15px Jost,sans-serif}
+.pr select{border:1px solid rgba(28,43,75,.25);border-radius:12px;background:#fff;padding:10px;font:300 15px Jost,sans-serif}
 .pr .enl{border:0;background:none;font:300 13px Jost,sans-serif;color:var(--muted);text-decoration:underline;justify-self:end;grid-column:1/-1;padding:2px}
 .prix{position:relative}.prix::after{content:"€";position:absolute;right:12px;top:50%;transform:translateY(-50%);font:300 15px Jost,sans-serif;color:var(--muted)}
 .prix .champ{padding-right:26px}
-.autre{border:1px dashed rgba(30,28,27,.35);background:none;border-radius:999px;padding:11px;width:100%;margin-top:10px;font:300 14px Jost,sans-serif}
+.autre{border:1px dashed rgba(28,43,75,.35);background:none;border-radius:999px;padding:11px;width:100%;margin-top:10px;font:300 14px Jost,sans-serif}
 .valider{width:100%;margin-top:12px;padding:15px}
 .pastille{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;border:0;background:#fff;border-radius:999px;padding:12px 18px;font:300 15px Jost,sans-serif;text-align:left;cursor:pointer}
 .pastille b{font-weight:400;font-size:13.5px;color:var(--muted);white-space:nowrap}
@@ -110,14 +111,14 @@ h1{margin:34px 0 0;font:200 34px/1.12 Jost,sans-serif;letter-spacing:-.01em}
 .phx img{width:100%;height:100%;object-fit:cover;display:block}
 .phx button.sel{outline-color:var(--noir)}
 .phx button.sel::after{content:"✓";position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--noir);color:var(--fond);font:400 12px/22px Jost,sans-serif;text-align:center}
-.aucune{width:100%;margin-top:8px;border:1px solid rgba(30,28,27,.22);background:#fff;border-radius:999px;padding:11px;font:300 14px Jost,sans-serif;cursor:pointer}
+.aucune{width:100%;margin-top:8px;border:1px solid rgba(28,43,75,.22);background:#fff;border-radius:999px;padding:11px;font:300 14px Jost,sans-serif;cursor:pointer}
 .aucune.sel{background:var(--noir);color:var(--fond);border-color:var(--noir)}
 /* horaires */
 .jr{display:grid;grid-template-columns:86px 46px 1fr;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--ligne)}
 .jr:last-of-type{border-bottom:0}
 .jr b{font:300 15px Jost,sans-serif}
 .jr .h{display:flex;align-items:center;gap:6px;font:300 13px Jost,sans-serif;color:var(--muted)}
-.jr .h input{width:100%;min-width:0;border:1px solid rgba(30,28,27,.25);border-radius:10px;padding:7px 6px;background:#fff;font:300 14px Jost,sans-serif}
+.jr .h input{width:100%;min-width:0;border:1px solid rgba(28,43,75,.25);border-radius:10px;padding:7px 6px;background:#fff;font:300 14px Jost,sans-serif}
 .jr .h.ferme{visibility:hidden}
 .mini{width:44px;height:26px;border-radius:13px;border:1.4px solid var(--noir);background:none;position:relative;padding:0}
 .mini i{position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:var(--noir);transition:transform .3s,background .3s}
@@ -125,7 +126,7 @@ h1{margin:34px 0 0;font:200 34px/1.12 Jost,sans-serif;letter-spacing:-.01em}
 /* photos */
 .ph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
 .ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
-.ph label{aspect-ratio:1;border:1px dashed rgba(30,28,27,.35);border-radius:12px;display:grid;place-items:center;font:300 26px Jost,sans-serif;color:var(--muted);cursor:pointer}
+.ph label{aspect-ratio:1;border:1px dashed rgba(28,43,75,.35);border-radius:12px;display:grid;place-items:center;font:300 26px Jost,sans-serif;color:var(--muted);cursor:pointer}
 .ph input{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -133,11 +134,11 @@ h1{margin:34px 0 0;font:200 34px/1.12 Jost,sans-serif;letter-spacing:-.01em}
 html.cadre{--sat:54px;--sab:20px}
 /* Vos photos : en plein écran, comme son site (2A) */
 #manque.tarifs .ligne .haut{display:none}
-#photosPlein{padding:0;background:#1E1C1B;overflow:hidden}
+#photosPlein{padding:0;background:#1C2B4B;overflow:hidden}
 .pp-piste{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab}
 .pp-piste::-webkit-scrollbar{display:none}
-.pp-diapo{flex:none;width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;background:#cfc6bc center/cover}
-.pp-vide{display:grid;place-items:center;text-align:center;font:400 24px/1.3 Italiana,serif;color:var(--muted);background:#E7E2DC;padding-bottom:180px}
+.pp-diapo{flex:none;width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;background:#C9D6E6 center/cover}
+.pp-vide{display:grid;place-items:center;text-align:center;font:400 24px/1.3 Italiana,serif;color:var(--muted);background:#EEF3F9;padding-bottom:180px}
 .pp-voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.32),rgba(0,0,0,0) 20%,rgba(0,0,0,0) 38%,rgba(0,0,0,.72));pointer-events:none}
 .pp-etape{position:absolute;top:calc(var(--sat) + 14px);left:0;right:0;text-align:center;color:#fff;font:400 10.5px Jost,sans-serif;letter-spacing:.28em;text-transform:uppercase;pointer-events:none}
 .pp-fermer{position:absolute;top:calc(var(--sat) + 2px);right:12px;width:40px;height:40px;border:0;background:none;padding:9px;cursor:pointer}
@@ -158,7 +159,7 @@ html.cadre{--sat:54px;--sab:20px}
 .pp-pills .pp-noir{background:var(--noir);color:var(--fond);font:400 11.5px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase}
 .pp-sans{align-self:center;border:0;background:none;color:#fff;font:300 13px Jost,sans-serif;text-decoration:underline;text-underline-offset:4px;opacity:.9;padding:2px;cursor:pointer}
 html.cadre body{display:flex;align-items:center;justify-content:center;min-height:100vh}
-html.cadre #tel{width:402px;height:874px;max-width:none;border-radius:55px;margin:0;box-shadow:0 0 0 12px #1b1b1d,0 0 0 14px #3a3a3c,0 40px 80px -30px rgba(30,28,27,.55);zoom:var(--z,1);flex:none}
+html.cadre #tel{width:402px;height:874px;max-width:none;border-radius:55px;margin:0;box-shadow:0 0 0 12px #1b1b1d,0 0 0 14px #3a3a3c,0 40px 80px -30px rgba(28,43,75,.55);zoom:var(--z,1);flex:none}
 .c-barre{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:4px 34px 0 46px;font:600 16px -apple-system,system-ui,sans-serif;z-index:95;pointer-events:none}
 .c-barre svg{height:12px;margin-left:6px;fill:currentColor}
 .c-ile{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:126px;height:37px;border-radius:19px;background:#000;z-index:96;pointer-events:none}
@@ -210,14 +211,14 @@ const FONCTION = "https://scfhaombuptmrlkdhcsl.supabase.co/functions/v1/lire-fic
 const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjZmhhb21idXB0bXJsa2RoY3NsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2MTg0NzQsImV4cCI6MjEwOTE5NDQ3NH0.CYfWbG_UmTsqCeRDyab6HN5oZKveoiFlNMZcMYkYYjc";
 
 /* ---------- le logo et l'ongle (cercles d'or) ---------- */
-const PHI = (1 + Math.sqrt(5)) / 2, NOIR = "#1E1C1B", BLANC = "#F6F3EF";
+const PHI = (1 + Math.sqrt(5)) / 2, NOIR = "#1C2B4B", BLANC = "#F8FBFE";
 const r = [0, 1, 2, 3, 4, 5, 6].map(i => 10 * PHI ** i);
 const W = r[4], H = Math.sqrt(r[6] ** 2 - r[5] ** 2), S = r[3], BAS = S + W, CY = (BAS - H) / 2;
 const ONGLE = `M0 ${-H} A${r[6]} ${r[6]} 0 0 1 ${W} 0 L${W} ${S} A${r[4]} ${r[4]} 0 0 1 ${-W} ${S} L${-W} 0 A${r[6]} ${r[6]} 0 0 1 0 ${-H}Z`;
 const ongle = (c, x, y, k, a = 0, extra = "") => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k}) translate(0 ${-CY})"><path d="${ONGLE}" fill="${c}" ${extra}/></g>`;
 const PW = 150, PHt = PW / PHI;
-const LOGO = `<svg class="logo" viewBox="0 -2 330 72" aria-label="Loginail"><g transform="scale(.5)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#B03562"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#B03562"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="${BLANC}"/></g>
-  <text x="160" y="42" font-family="Jost,sans-serif" font-weight="300" font-size="22" letter-spacing="9" fill="${NOIR}">LOGINAIL</text></svg>`;
+const LOGO = `<svg class="logo" viewBox="0 -2 330 72" aria-label="Loginail"><g transform="scale(.5)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#1C2B4B"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#1C2B4B"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="${BLANC}"/></g>
+  <text x="160" y="42" font-family="Titre,Jost,sans-serif" font-weight="700" font-size="25" letter-spacing=".5" fill="${NOIR}">LOGINAIL</text></svg>`;
 document.querySelectorAll("[data-logo]").forEach(d => d.outerHTML = LOGO);
 const SW = `<svg class="sw" viewBox="-80 -50 160 100" aria-hidden="true"><rect x="${-PW / 2}" y="${-PHt / 2}" width="${PW}" height="${PHt}" rx="${PHt / 2}" fill="none" stroke="${NOIR}" stroke-width="5"/>
   <rect class="plein" x="${-PW / 2}" y="${-PHt / 2}" width="${PW}" height="${PHt}" rx="${PHt / 2}" fill="${NOIR}"/>
