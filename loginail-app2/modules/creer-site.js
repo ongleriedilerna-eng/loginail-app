@@ -18,10 +18,16 @@
     { photo: L + "univers-photos/cerise/1.webp", police: "400 19px 'Cherry Bomb One',cursive", coul: "#B5475E", carte: "#FFF4F6", txt: "#7A1F33", fond: "radial-gradient(circle at 25% 35%,#fff 0 2.4px,transparent 3px) 0 0/14px 14px,#F7C9D5", ch: [["cerisedisco", "6%", "36%"], ["noeudgelee", "70%", "40%"]] },
     { photo: L + "univers-photos/baddie/1.webp", police: "400 20px 'UnifrakturMaguntia',serif", coul: "#1E1C1B", carte: "rgba(20,18,20,.88)", txt: "#F3E9EC", fond: "repeating-linear-gradient(45deg,#1E1C1B 0 6px,#2A2628 6px 12px)", ch: [["araignee", "8%", "34%"], ["lunegothique", "68%", "38%"]], sombre: 1 },
     { photo: L + "univers-photos/bling/1.webp", police: "italic 500 19px 'Playfair Display',serif", coul: "#8A6A3E", carte: "#FBF7F1", txt: "#5A4630", fond: "linear-gradient(160deg,#EFE4D6,#D9C6AE)", ch: [["perle", "6%", "36%"], ["coeurchrome", "70%", "40%"]] }];
+  /* 03/12 (Marie : « le fond, il doit être bleu […] un faux truc bleu, que tout soit bleu ») : sur la carte de l'Accueil, 3 sites bleu ciel et argent */
+  const NB = "https://loginail.fr/loginail-site/fonds-img/noeuds-bleus.webp";
+  const CIEL = [
+    { photo: "loginail-app2/visite/fille.jpg", police: "italic 500 19px 'Playfair Display',serif", coul: "#1F2E5C", carte: "#F7FBFF", txt: "#1F2E5C", fond: `url(${NB}) center/cover #E6F0FA`, res: "#2F4C7A", ch: [["macaronbleu", "6%", "36%"], ["papillonbleu", "70%", "40%"]] },
+    { photo: L + "univers-photos/chrome/1.webp", police: "400 19px 'Cherry Bomb One',cursive", coul: "#2F4C7A", carte: "#FFFFFF", txt: "#1F2E5C", fond: "repeating-conic-gradient(#CFE3F6 0 25%,#F7FBFF 0 50%) 0 0/12px 12px", res: "#2F4C7A", ch: [["coeurchrome", "6%", "36%"], ["noeudnacre", "70%", "40%"]] },
+    { photo: L + "univers-photos/cristal/1.webp", police: "italic 500 19px 'Playfair Display',serif", coul: "#2F4C7A", carte: "#F7FBFF", txt: "#1F2E5C", fond: "linear-gradient(170deg,#EEF6FD,#BFDDF6)", res: "#1F2E5C", ch: [["noeudnacre", "6%", "36%"], ["macaronbleu", "70%", "40%"]] }];
   const look = (x, i) => `<div class="cs-look${i ? "" : " on"}"><div class="cs-photo" style="background-image:url('${x.photo}')"></div><div class="cs-bas" style="background:${x.fond}"></div>
-    <div class="cs-carte" style="background:${x.carte};color:${x.txt}"><div class="cs-pro">PROTHÉSISTE ONGULAIRE</div><div class="cs-nom" style="font:${x.police};color:${x.sombre ? "#F3E9EC" : x.coul}">Ton salon</div><div class="cs-av">★★★★★ 5,0 · 48 avis</div><div class="cs-res" style="background:${x.sombre ? "#B5475E" : x.coul}">RÉSERVER</div></div>
+    <div class="cs-carte" style="background:${x.carte};color:${x.txt}"><div class="cs-pro">PROTHÉSISTE ONGULAIRE</div><div class="cs-nom" style="font:${x.police};color:${x.sombre ? "#F3E9EC" : x.coul}">Ton salon</div><div class="cs-av">★★★★★ 5,0 · 48 avis</div><div class="cs-res" style="background:${x.res || (x.sombre ? "#B5475E" : x.coul)}">RÉSERVER</div></div>
     ${x.ch.map(([n, l, t], k) => `<img class="cs-ch" src="${L}charms-mini/${n}.webp?q=256" style="left:${l};top:${t};animation-delay:-${k * 1.3}s" alt="">`).join("")}</div>`;
-  const mini = notif => `<div class="cs-mt"><div class="cs-ec" data-cs-mini><div class="cs-di"></div>${LOOKS.map(look).join("")}${notif ? '<div class="cs-notif"><b>✓</b><span>Nouvelle réservation<em>Léa · samedi 14 h · Pose gel</em></span></div>' : ""}</div></div>`;
+  const mini = (notif, jeu) => `<div class="cs-mt"><div class="cs-ec" data-cs-mini><div class="cs-di"></div>${(jeu || LOOKS).map(look).join("")}${notif ? '<div class="cs-notif"><b>✓</b><span>Nouvelle réservation<em>Léa · samedi 14 h · Pose gel</em></span></div>' : ""}</div></div>`;
 
   /* ---------- 1 · Mon site, sans site ---------- */
   const ecranSite = () => `<div class="cs-plein"><div class="cs-kick">TON SITE</div><div class="cs-h" role="heading" aria-level="2">Ton site, prêt en<br><em>1 minute</em></div>
@@ -33,7 +39,7 @@
   VUES.si = () => sansSite() ? ecranSite() : si0();
 
   /* ---------- 2 · l'Accueil, sans site : la carte « Étape 1 » tout en haut ---------- */
-  const carte = () => `<div class="cs-invite"><div class="cs-t"><div class="cs-k">ÉTAPE 1</div><h3>Ton site t’attend</h3><p>1 minute, rien à écrire. Tes clientes réservent dessus, jour et nuit.</p><button data-go="si">Créer mon site</button></div>${mini(false)}</div>`;
+  const carte = () => `<div class="cs-invite"><div class="cs-t"><div class="cs-k">ÉTAPE 1</div><h3>Ton site t’attend</h3><p>1 minute, rien à écrire. Tes clientes réservent dessus, jour et nuit.</p><button data-go="si">Créer mon site</button></div>${mini(false, CIEL)}</div>`;
   const acc0 = VUES.acc;
   VUES.acc = () => { const h = acc0(); if (!sansSite()) return h;
     const f = document.createElement("div"); f.innerHTML = h;
@@ -113,12 +119,12 @@
 #E .cs-go::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);animation:csBrille 3.2s ease-in-out infinite}
 @keyframes csBrille{0%,60%{left:-50%}100%{left:120%}}
 #E .cs-sous{flex:none;font-size:13px;color:#8A817A;margin-top:9px}
-#E .cs-invite{position:relative;margin:14px 0 6px;border-radius:26px;overflow:hidden;background:linear-gradient(155deg,#2B1D20,#5A2A36 60%,#8E3A52);color:#fff;padding:18px 14px 16px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 22px 40px -24px rgba(43,29,32,.9)}
+#E .cs-invite{position:relative;margin:14px 0 6px;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#E6F1FB,#C9DFF4);color:#1F2B40;padding:18px 14px 16px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 22px 40px -26px rgba(31,43,64,.55)}
 #E .cs-invite .cs-t{flex:1;min-width:0;text-align:left}
-#E .cs-k{font-size:10px;letter-spacing:.22em;opacity:.75}
-#E .cs-invite h3{font:400 28px/1.05 LoginailTitre,Jost,sans-serif;margin:6px 0 0;color:#fff}
-#E .cs-invite p{font-size:13px;line-height:1.35;opacity:.85;margin:6px 0 12px;color:#fff}
-#E .cs-invite button{border:0;border-radius:99px;background:#fff;color:#2B1D20;font:500 14px Jost,sans-serif;padding:11px 15px;cursor:pointer;white-space:nowrap}
+#E .cs-k{font-size:10px;letter-spacing:.22em;color:#2F4C7A}
+#E .cs-invite h3{font:400 28px/1.05 LoginailTitre,Jost,sans-serif;margin:6px 0 0;color:#1F2B40}
+#E .cs-invite p{font-size:13px;line-height:1.35;margin:6px 0 12px;color:#3B4A63}
+#E .cs-invite button{border:0;border-radius:99px;background:#2F4C7A;color:#fff;font:500 14px Jost,sans-serif;padding:11px 15px;cursor:pointer;white-space:nowrap}
 #E .cs-invite button:active{transform:scale(.97)}
 #E .cs-invite .cs-mt{width:98px;height:212px;border-radius:21px;padding:4px;transform:rotate(6deg);margin-right:-4px}
 #E .cs-invite .cs-ec{border-radius:17px}#E .cs-invite .cs-nom{font-size:13px!important}#E .cs-invite .cs-carte{left:5px;right:5px;padding:7px 4px 6px}#E .cs-invite .cs-pro{font-size:4.2px}#E .cs-invite .cs-ch{width:24px}#E .cs-invite .cs-di{width:30px;height:9px;top:4px}
