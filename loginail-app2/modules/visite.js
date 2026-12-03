@@ -488,20 +488,23 @@
       /* la taille de la story dans Instagram : la plus grande qui laisse la place à la phrase */
       const W = V.o.offsetWidth, H = V.o.offsetHeight, cw = Math.round(Math.max(120, Math.min(W * .62, 240, (H - 250) * 9 / 16)));
       ig.querySelector(".vz-ig-c .vz-img").style.zoom = cw / 160; ig.querySelector(".vz-ig-in").style.width = cw + "px";
-      appuie(D, bo.querySelector(".dsp-ouvre"), 150, () => { im.classList.remove("vz-cache2"); D.style.opacity = 0; });
-      tard(800, () => vise("e-story")); [900, 1300].forEach(t => tard(t, place));
-      appuie(D, bo.querySelector(".vz-partage"), 1400, () => { D.style.opacity = 0; pf.classList.add("vz-ouvert"); V.cible = "e-pf"; [80, 500].forEach(t => tard(t, place)); });
-      appuie(Dp, pf.querySelector('[data-a="ig"]'), 2400, () => { Dp.style.opacity = 0; V.o.classList.add("vz-igon"); V.cible = "e-ig"; [80, 560].forEach(t => tard(t, place)); });
-      appuie(Di, ig.querySelector(".vz-ig-p1"), 3700, () => { Di.style.opacity = 0; ig.classList.add("vz-poste"); });
-      tard(4700, () => q(".vz-vues").classList.add("vz-vu"));
-      [4600, 4900, 5200, 5500, 5800].forEach((t, i) => tard(t, () => { const h = document.createElement("i"); h.textContent = "♥"; h.style.setProperty("--dx", (i % 2 ? 14 : -18) + "px"); h.style.right = (12 + i * 5) + "px"; q(".vz-coeurs").appendChild(h); }));
-      tard(5900, () => q(".vz-n3").classList.add("vz-vu"));
+      /* 03/12 (Marie : « ça va un peu trop vite, on n'a pas le temps de comprendre ») : deux fois plus lent, et la bulle dit chaque geste */
+      const dit = t => tard(t[0], () => { const b = q(".vis-bulle p"); b.style.transition = "opacity .18s"; b.style.opacity = 0; tard(180, () => { b.textContent = t[1].replace(/ ([:?!])/g, " $1"); b.style.opacity = 1; }); });
+      [[1900, "1. Tu touches « Partager en story »."], [4300, "2. Tu choisis Instagram."], [6700, "3. Tu la postes."], [8600, "Elles la voient…"], [10600, "…et elles réservent !"]].forEach(dit);
+      appuie(D, bo.querySelector(".dsp-ouvre"), 500, () => { im.classList.remove("vz-cache2"); D.style.opacity = 0; });
+      tard(1300, () => vise("e-story")); [1400, 1800].forEach(t => tard(t, place));
+      appuie(D, bo.querySelector(".vz-partage"), 2900, () => { D.style.opacity = 0; pf.classList.add("vz-ouvert"); V.cible = "e-pf"; [80, 500].forEach(t => tard(t, place)); });
+      appuie(Dp, pf.querySelector('[data-a="ig"]'), 5300, () => { Dp.style.opacity = 0; V.o.classList.add("vz-igon"); V.cible = "e-ig"; [80, 560].forEach(t => tard(t, place)); });
+      appuie(Di, ig.querySelector(".vz-ig-p1"), 7600, () => { Di.style.opacity = 0; ig.classList.add("vz-poste"); });
+      tard(8800, () => q(".vz-vues").classList.add("vz-vu"));
+[8700, 9100, 9500, 9900, 10300].forEach((t, i) => tard(t, () => { const h = document.createElement("i"); h.textContent = "♥"; h.style.setProperty("--dx", (i % 2 ? 14 : -18) + "px"); h.style.right = (12 + i * 5) + "px"; q(".vz-coeurs").appendChild(h); }));
+      tard(10600, () => q(".vz-n3").classList.add("vz-vu"));
     } };
   function etape(i) {
     const avant = V.n >= 0 ? ET[V.n][0] : null; V.n = i; const [p, id, t, tx] = ET[i], m = q(".vis-main");
     V.mins.forEach(clearTimeout); V.mins = []; finIG();
     if (p !== avant) { montre(p); m.style.scrollBehavior = "auto"; m.scrollTop = 0; m.style.scrollBehavior = ""; }
-    const b = q(".vis-bulle"); b.querySelector("h2").textContent = t; b.querySelector("p").textContent = tx; b.classList.remove("vz-entre"); void b.offsetWidth; b.classList.add("vz-entre");
+    const b = q(".vis-bulle"); b.querySelector("h2").textContent = t; b.querySelector("p").textContent = tx; b.querySelector("p").style.opacity = ""; b.classList.remove("vz-entre"); void b.offsetWidth; b.classList.add("vz-entre");
     vise(id);
     if (JOUE[id]) JOUE[id]();
     place(); setTimeout(place, 350);
