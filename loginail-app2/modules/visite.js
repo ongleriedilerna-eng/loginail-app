@@ -92,7 +92,34 @@
 #E .vis .vz-puces.vz-ouvert{max-height:50px;opacity:1;padding-bottom:12px}
 #E .vis .vz-puces span{padding:6px 12px;border-radius:99px;background:var(--rose);font-size:13px;color:var(--fo);transition:background .2s,color .2s,transform .12s}
 #E .vis .vz-puces span.vz-on{background:var(--fr);color:#fff}
-#E .vis .vz-sms{background:#E9E9EB;border-radius:18px 18px 18px 4px;padding:11px 14px;font-size:14px;line-height:1.4;color:#1E1C1B}
+#E .vis .vz-msg{background:#fff;border-radius:22px;padding:12px 14px 14px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
+#E .vis .vz-msg-h{display:flex;flex-direction:column;align-items:center;gap:3px;padding-bottom:10px;border-bottom:1px solid #EEEEF0}
+#E .vis .vz-msg-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(#A6AFBB,#858E9B);color:#fff;display:grid;place-items:center;font:500 20px system-ui,-apple-system,sans-serif}
+#E .vis .vz-msg-h b{font:500 13px system-ui,-apple-system,sans-serif;color:#1E1C1B}#E .vis .vz-msg-h small{font-size:11px;color:#8E8E93}
+#E .vis .vz-msg-d{text-align:center;font:500 11px system-ui,-apple-system,sans-serif;color:#8E8E93;margin:10px 0 8px}
+#E .vis .vz-msg-tape{display:none;width:58px;height:36px;border-radius:18px;background:#E9E9EB;align-items:center;justify-content:center;gap:4px}
+#E .vis .vz-msg-tape i{width:7px;height:7px;border-radius:50%;background:#9A9AA0;animation:vis-pt 1s infinite}#E .vis .vz-msg-tape i:nth-child(2){animation-delay:.15s}#E .vis .vz-msg-tape i:nth-child(3){animation-delay:.3s}
+@keyframes vis-pt{0%,60%,100%{opacity:.35}30%{opacity:1}}
+#E .vis .vz-msg.vz-m1 .vz-msg-tape{display:flex}#E .vis .vz-msg.vz-m2 .vz-msg-tape{display:none}
+#E .vis .vz-sms{position:relative;max-width:86%;background:#E9E9EB;border-radius:20px;padding:9px 13px;font:400 15px/1.35 system-ui,-apple-system,sans-serif;color:#000;opacity:0;transform:scale(.9);transform-origin:0 100%;transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1)}
+#E .vis .vz-sms::before{content:"";position:absolute;left:-5px;bottom:0;width:16px;height:16px;background:#E9E9EB;border-bottom-right-radius:14px}
+#E .vis .vz-sms::after{content:"";position:absolute;left:-8px;bottom:0;width:8px;height:16px;background:#fff;border-bottom-right-radius:9px}
+#E .vis .vz-msg.vz-m2 .vz-sms{opacity:1;transform:none}
+#E .vis .vz-msg .vz-ok{opacity:0;transition:opacity .3s;font:500 12px system-ui,-apple-system,sans-serif;color:#3B8A5A;margin:8px 2px 0}#E .vis .vz-msg.vz-m3 .vz-ok{opacity:1}
+#E .vis .vz-at{background:#fff;border-radius:22px;padding:16px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
+#E .vis .vz-at-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}#E .vis .vz-at-h b{font:700 20px LoginailTitre,Jost,sans-serif;color:var(--fo)}#E .vis .vz-at-h span{font-size:13px;color:var(--gris)}
+#E .vis .vz-at-slot{position:relative;height:58px;border-radius:16px;background:var(--rose);overflow:hidden}
+#E .vis .vz-at-p{position:absolute;inset:0;display:flex;align-items:center;gap:10px;padding:0 14px;transition:opacity .45s,transform .55s cubic-bezier(.3,1.2,.5,1)}
+#E .vis .vz-at-p b{font-size:17px;font-weight:500;color:var(--fo)}#E .vis .vz-at-p small{margin-left:auto;font-size:13.5px;color:var(--gris);transition:color .3s}
+#E .vis .vz-av{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--fr);display:grid;place-items:center;font-size:15px;font-weight:500;flex:none}
+#E .vis .vz-clara small{opacity:0}#E .vis .vz-at.vz-a1 .vz-clara small{opacity:1;color:#C0392B}#E .vis .vz-at.vz-a1 .vz-clara b{text-decoration:line-through;text-decoration-color:#C0392B}
+#E .vis .vz-sarah{opacity:0;transform:translateY(60px)}
+#E .vis .vz-at.vz-a2 .vz-clara{opacity:0;transform:translateY(-40px)}#E .vis .vz-at.vz-a2 .vz-sarah{opacity:1;transform:none}
+#E .vis .vz-at-l{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:14px}#E .vis .vz-at-l small{width:100%;font-size:13px;color:var(--gris);margin-bottom:2px}
+#E .vis .vz-chip{padding:6px 12px;border-radius:99px;background:var(--rose);font-size:14px;color:var(--fo);transition:opacity .4s,transform .45s,max-width .45s,padding .45s,margin .45s;max-width:120px;overflow:hidden;white-space:nowrap}
+#E .vis .vz-chip-s{background:var(--fr);color:#fff}
+#E .vis .vz-at.vz-a2 .vz-chip-s{opacity:0;transform:translateY(-30px);max-width:0;padding-left:0;padding-right:0;margin-right:-6px}
+#E .vis .vz-at-ok{margin-top:12px;font-size:14px;font-weight:500;color:#3B8A5A;opacity:0;transition:opacity .35s}#E .vis .vz-at.vz-a3 .vz-at-ok{opacity:1}
 #E .vis .vz-ok{font-size:12.5px;color:#3B8A5A;margin:6px 2px 0}
 /* Mon site : le studio (la forme d'avant) + En-tête · Fond · Écriture · Charms */
 #E .vis .vz-studio{background:linear-gradient(var(--v-h1,#F6E9EA),var(--v-h2,#F3ECE8));border-radius:24px;padding:10px 10px 0;overflow:hidden;margin-top:10px}
@@ -307,8 +334,11 @@
    <div class="nav-sem av-ng"><button tabindex="-1">‹</button><span><b>${Gd(ML[dL.getMonth()])}</b><small>${W.lun.getDate()} ${ML[W.lun.getMonth()].slice(0, 4)}. – ${W.fin.getDate()} ${ML[W.fin.getMonth()].slice(0, 4)}.</small></span><button tabindex="-1">›</button></div></div>
   <div class="k">${W.n} rendez-vous cette semaine</div>
   <div data-e="e-nuit"><div class="vz-notif vz-n1"><span class="vz-logo">L</span><span class="vz-t"><small>LOGINAIL · CETTE NUIT, 23:14</small><b>Nouvelle réservation sur ton site</b><span>Léa · Remplissage · ${JL[dL.getDay()]} 10 h</span></span></div>${W.html}</div>
-  <div data-e="e-att"><div class="k">Samedi, une cliente annule</div>
-   <div class="liste vz-l3">${ligne(IC.annule, "Clara annule samedi 14 h", "la veille au soir")}${ligne(IC.msg, "Sarah est prévenue", "elle attendait une place")}${ligne(IC.ok, "Sarah réserve", "ta journée reste pleine")}</div></div>
+  <div data-e="e-att"><div class="vz-at">
+    <div class="vz-at-h"><b>Samedi 14:00</b><span>Remplissage</span></div>
+    <div class="vz-at-slot"><div class="vz-at-p vz-clara"><span class="vz-av">C</span><b>Clara</b><small>a annulé</small></div><div class="vz-at-p vz-sarah"><span class="vz-av">S</span><b>Sarah</b><small>prend sa place</small></div></div>
+    <div class="vz-at-l"><small>Ta liste d’attente</small><span class="vz-chip vz-chip-s">Sarah</span><span class="vz-chip">Inès</span><span class="vz-chip">Manon</span></div>
+    <div class="vz-at-ok">✓ Ta journée reste pleine</div></div></div>
  </section>
  <section class="vz-page" data-p="cl">
   <div class="fi-haut fi-d"><div class="fi-g"><h3 class="fi-nom">Camille Leroy</h3><small>06 12 34 56 78</small></div></div>
@@ -319,8 +349,12 @@
     <div class="fi-lg"><span class="fi-ic2">${IC.tasse}</span><div class="fi-qq">Elle boit quoi&nbsp;?</div><span class="vz-rep" data-r="b"></span></div>
     <div class="vz-puces"><span>Thé</span><span data-r="cafe">Café</span><span>Eau</span><span>Rien</span></div></div>
    <div class="fi-carte vz-fid" style="margin-top:10px">${carteFid(4)}</div><b class="vz-doigt"></b></div>
-  <div data-e="e-sms"><div class="fi-k">Son rappel, la veille à 18 h</div>
-   <div class="vz-sms">Bonjour Camille ! Votre rendez-vous est demain à 10 h chez Nails by Drimf, 8 rue des Vernis-Roses, Marseille. À demain !</div><div class="vz-ok">✓ Parti tout seul</div></div>
+  <div data-e="e-sms"><div class="vz-msg">
+    <div class="vz-msg-h"><span class="vz-msg-av">N</span><b>Nails by Drimf</b><small>SMS</small></div>
+    <div class="vz-msg-d">Hier à 18:00</div>
+    <div class="vz-msg-tape"><i></i><i></i><i></i></div>
+    <div class="vz-sms">Bonjour Camille ! Votre rendez-vous est demain à 10 h chez Nails by Drimf, 8 rue des Vernis-Roses, Marseille. À demain !</div>
+    <div class="vz-ok">Parti tout seul, sans toi</div></div></div>
  </section>
  <section class="vz-page" data-p="si">
   <div class="v-haut v-haut-si"><div class="tete"><div><small>Pas encore en ligne</small><h1>Mon site</h1></div></div></div>
@@ -352,10 +386,10 @@
   /* ---------- les 8 étapes : [page, partie, titre, phrase] ---------- */
   const ET = [
     ["acc", "e-jour", "Ta journée", "Ici, ta prochaine cliente et ce que tu vas gagner."],
-    ["ag", "e-nuit", "Elle réserve, même la nuit", "Ici, la réservation arrive toute seule dans ta semaine."],
-    ["ag", "e-att", "Une cliente annule ?", "Ici, celle qui attendait est prévenue tout de suite."],
+    ["ag", "e-nuit", "Avec ton site, elle réserve la nuit", "La réservation arrive toute seule dans ta semaine."],
+    ["ag", "e-att", "Ta liste d’attente", "Une cliente annule ? Celle qui attendait prend sa place."],
     ["cl", "e-notes", "Tu te souviens de tout", "Son métier, son chat, son café : un toucher, c’est noté."],
-    ["cl", "e-sms", "Plus de lapins", "Ici, le SMS de rappel part tout seul la veille."],
+    ["cl", "e-sms", "Plus de lapins", "La veille, le SMS de rappel part tout seul."],
     ["si", "e-site", "Ton site, tu le décores", "En-tête, fond, écriture, charms : touche, ça change sur ton site."],
     ["si", "e-story", "Tes dispos en story", "Un toucher : ta story part sur Instagram, et elles réservent."],
     ["re", "e-reg", "Tes règles", "Ici, acompte, rappels, fidélité : tu choisis."]].map(e => e.map(s => s.replace(/ ([:?!])/g, " $1")));
@@ -433,7 +467,8 @@
   const JOUE = {
     "e-nuit": () => { const no = q(".vz-n1"), le = q(".vz-lea"); no.classList.remove("vz-vu"); le.classList.add("vz-cache2");
       tard(400, () => no.classList.add("vz-vu")); tard(1500, () => le.classList.remove("vz-cache2")); [700, 1700].forEach(t => tard(t, place)); },
-    "e-att": () => { const L = qa(".vz-l3 .ligne"); L.forEach(x => x.classList.add("vz-cache2")); L.forEach((x, i) => tard(250 + i * 650, () => x.classList.remove("vz-cache2"))); },
+    "e-att": () => { const A = q(".vz-at"); A.className = "vz-at"; tard(700, () => A.classList.add("vz-a1")); tard(1700, () => A.classList.add("vz-a2")); tard(2700, () => A.classList.add("vz-a3")); },
+    "e-sms": () => { const M = q(".vz-msg"); M.className = "vz-msg"; tard(400, () => M.classList.add("vz-m1")); tard(1500, () => M.classList.add("vz-m2")); tard(2200, () => M.classList.add("vz-m3")); },
     /* Tu te souviens de tout : le doigt écrit son métier, dit « oui » au chat, choisit son café ; sa carte de fidélité gagne un rond */
     "e-notes": () => {
       const Z = q('[data-e="e-notes"]'), D = Z.querySelector(".vz-doigt"), m = q('[data-r="m"]'), oui = q('[data-r="a"]'), a2 = q('[data-r="a2"]'), b = q('[data-r="b"]'), pu = q(".vz-puces"), ca = q('[data-r="cafe"]'), fid = q(".vz-fid");
