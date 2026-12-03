@@ -130,9 +130,18 @@
 #E .vis .vz-at-p{position:absolute;inset:0;display:flex;align-items:center;gap:10px;padding:0 14px;transition:opacity .45s,transform .55s cubic-bezier(.3,1.2,.5,1)}
 #E .vis .vz-at-p b{font-size:17px;font-weight:500;color:var(--fo)}#E .vis .vz-at-p small{margin-left:auto;font-size:13.5px;color:var(--gris);transition:color .3s}
 #E .vis .vz-av{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--fr);display:grid;place-items:center;font-size:15px;font-weight:500;flex:none}
-#E .vis .vz-clara small{opacity:0}#E .vis .vz-at.vz-a1 .vz-clara small{opacity:1;color:#C0392B}#E .vis .vz-at.vz-a1 .vz-clara b{text-decoration:line-through;text-decoration-color:#C0392B}
+#E .vis .vz-clara small{opacity:0}#E .vis .vz-at.vz-a1 .vz-clara small{opacity:0}#E .vis .vz-at.vz-a1 .vz-clara b{text-decoration:line-through;text-decoration-color:var(--fo)}
 #E .vis .vz-sarah{opacity:0;transform:translateY(60px)}
-#E .vis .vz-at.vz-a2 .vz-clara{opacity:0;transform:translateY(-40px)}#E .vis .vz-at.vz-a2 .vz-sarah{opacity:1;transform:none}
+/* 03/12 soir (Marie : « un gros tampon ANNULÉ », « prendre sa place : plus visible, plus sympa ») */
+#E .vis .vz-at-slot{height:66px;transition:background .5s}
+#E .vis .vz-tampon{position:absolute;right:14px;top:50%;z-index:2;padding:4px 12px;border:3px solid var(--fo);border-radius:8px;color:var(--fo);font:800 20px/1 Jost,sans-serif;letter-spacing:.12em;opacity:0;transform:translateY(-50%) rotate(-12deg) scale(2.4);pointer-events:none}
+#E .vis .vz-at.vz-a1 .vz-tampon{opacity:.9;transform:translateY(-50%) rotate(-12deg) scale(1);transition:opacity .12s,transform .28s cubic-bezier(.4,1.6,.6,1)}
+#E .vis .vz-at.vz-a1 .vz-clara{opacity:.45}
+#E .vis .vz-at.vz-a2 .vz-tampon{opacity:0;transform:translateY(-90%) rotate(-12deg) scale(1);transition:opacity .35s,transform .45s}
+#E .vis .vz-at.vz-a2 .vz-at-slot{background:#DFF3E6}
+#E .vis .vz-sarah small{padding:5px 11px;border-radius:99px;background:#fff;color:#2E7D4F!important;font-weight:500}
+#E .vis .vz-sarah .vz-av{background:#2E7D4F;color:#fff}
+#E .vis .vz-at.vz-a2 .vz-clara{opacity:0;transform:translateY(-40px)}#E .vis .vz-at.vz-a2 .vz-sarah{opacity:1;transform:none;transition:opacity .3s,transform .6s cubic-bezier(.3,1.5,.5,1)}
 #E .vis .vz-at-l{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:14px}#E .vis .vz-at-l small{width:100%;font-size:13px;color:var(--gris);margin-bottom:2px}
 #E .vis .vz-chip{padding:6px 12px;border-radius:99px;background:var(--rose);font-size:14px;color:var(--fo);transition:opacity .4s,transform .45s,max-width .45s,padding .45s,margin .45s;max-width:120px;overflow:hidden;white-space:nowrap}
 #E .vis .vz-chip-s{background:var(--fr);color:#fff}
@@ -378,7 +387,7 @@
   <div data-e="e-nuit"><div class="vz-notif vz-n1"><span class="vz-logo">L</span><span class="vz-t"><small>LOGINAIL · CETTE NUIT, 23:14</small><b>Nouvelle réservation sur ton site</b><span>Léa · Remplissage · ${JL[dL.getDay()]} 10 h</span></span></div>${W.html}</div>
   <div data-e="e-att"><div class="vz-at">
     <div class="vz-at-h"><b>Samedi 14:00</b><span>Remplissage</span></div>
-    <div class="vz-at-slot"><div class="vz-at-p vz-clara"><span class="vz-av">C</span><b>Clara</b><small>a annulé</small></div><div class="vz-at-p vz-sarah"><span class="vz-av">S</span><b>Sarah</b><small>prend sa place</small></div></div>
+    <div class="vz-at-slot"><div class="vz-at-p vz-clara"><span class="vz-av">C</span><b>Clara</b><small>a annulé</small></div><span class="vz-tampon">ANNULÉ</span><div class="vz-at-p vz-sarah"><span class="vz-av">S</span><b>Sarah</b><small>prend sa place</small></div></div>
     <div class="vz-at-l"><small>Ta liste d’attente</small><span class="vz-chip vz-chip-s">Sarah</span><span class="vz-chip">Inès</span><span class="vz-chip">Manon</span></div>
     <div class="vz-at-ok">✓ Ta journée reste pleine</div></div></div>
   <div data-e="e-md"><div class="vz-mdw">
@@ -522,7 +531,7 @@
   const JOUE = {
     "e-nuit": () => { const no = q(".vz-n1"), le = q(".vz-lea"); no.classList.remove("vz-vu"); le.classList.add("vz-cache2");
       tard(400, () => no.classList.add("vz-vu")); tard(1500, () => le.classList.remove("vz-cache2")); [700, 1700].forEach(t => tard(t, place)); },
-    "e-att": () => { const A = q(".vz-at"); A.className = "vz-at"; tard(700, () => A.classList.add("vz-a1")); tard(1700, () => A.classList.add("vz-a2")); tard(2700, () => A.classList.add("vz-a3")); },
+    "e-att": () => { const A = q(".vz-at"); A.className = "vz-at"; tard(700, () => A.classList.add("vz-a1")); tard(2200, () => A.classList.add("vz-a2")); tard(3100, () => A.classList.add("vz-a3")); },
     "e-md": () => {
       const W = q(".vz-mdw"), M = q(".vz-md"), C = q(".vz-conv"), B = M.querySelector(".vz-md-b"), K = M.querySelectorAll(".vz-md-c span");
       W.className = "vz-mdw"; M.className = "vz-md"; C.className = "vz-conv"; K.forEach(x => x.classList.remove("vz-on")); B.textContent = "Copier mes dispos";
