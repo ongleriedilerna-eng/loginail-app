@@ -1,6 +1,6 @@
 /* ===== 02/12 nuit (D199) · LA NOUVELLE ÉCRITURE SEULE (Marie : « met uniquement en ligne notre nouvelle typographie ») =====
    Chargé EN DERNIER. Ne change QUE l'écriture, pas les couleurs (elles restent celles choisies par la pro) :
-   - titres en Unbounded (voir polices.css), plus petits : titre du haut 18 px partout (même taille sur tous les onglets), sur une ligne, sans 2e mot en couleur ;
+   - titres en LoginailTitre = General Sans 700 depuis le 03/12, D202 (voir polices.css ; avant : Unbounded), plus petits : titre du haut 18 px partout (même taille sur tous les onglets), sur une ligne, sans 2e mot en couleur ;
    - titres des fenêtres 17 px ; heure en grand d'un rendez-vous en LoginailTitre ; chiffres et lettres des ronds en Jost 500.
    Repris tel quel de la version Ciel (branche produit/ciel-0212, ciel.js), sans le jaune ni le logo. */
 (function () {
@@ -20,6 +20,9 @@ html #E .feuille .pq-mois b{font-size:17px!important}
 #E .pw h2{font-size:20px!important}
 #E .rv-hor b{font:700 20px/1.1 LoginailTitre,Jost,sans-serif!important}
 .at-av,#E .psi-mi.psi-p,#E .psi-gt b,#E .psi-p,#E .po-prix b,#E .po-6 input,#E .urs-gros,#E .v-rond .t b,#E .v-grand b,#E .v-av,#E .v-ch-l b,#E .v-chiffres b,
-#E .semaine button b,#E .v-lettre,#E .cli .av,#E .fi-pas b,#E .v-fid-t,#E .vf-chiffre,#E .msh b,#E .msh-trois b,#E .msh-g b{font-family:Jost,sans-serif!important;font-weight:500!important;font-style:normal!important}`;
+#E .semaine button b,#E .v-lettre,#E .cli .av,#E .fi-pas b,#E .v-fid-t,#E .vf-chiffre,#E .msh b,#E .msh-trois b,#E .msh-g b{font-family:Jost,sans-serif!important;font-weight:500!important;font-style:normal!important}
+/* 03/12 (D202) : le nom LOGINAIL de la 1re ouverture en General Sans 700, majuscules, droit (avant : Jost 500 très espacé). Tailles : même largeur qu'avant. */
+#E .po-mot,#E .po-imot,#E .po-hmot{font-family:LoginailTitre,Jost,sans-serif!important;font-weight:700!important;font-style:normal!important;letter-spacing:-.01em!important;padding-left:0!important;margin-right:0!important}
+#E .po-mot{font-size:22px!important}#E.ouv-doux .po-mot{font-size:28px!important}#E .po-imot{font-size:28px!important}#E.ouv-pro .po-imot{font-size:26px!important}#E .po-hmot{font-size:20px!important}`;
   const s = document.createElement("style"); s.id = "typo-ciel-css"; s.textContent = css; document.head.appendChild(s);
 })();
