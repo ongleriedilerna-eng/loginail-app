@@ -32,7 +32,8 @@
   };
   /* « Revoir la visite » reste sur l'Accueil ses 7 premiers jours */
   const recente = () => { try { const t = +MEM.getItem(CLE()); return t > 1 && Date.now() - t < 7 * 864e5; } catch (e) { return false; } };
-  const neuve = () => !(S.clientes || []).length && !((S.tous || []).concat(S.rdv || [])).some(r => r.cliente_id);
+  /* 03/12 : les « Cliente d'exemple » (exemples.js) ne comptent pas */
+  const neuve = () => !(S.clientes || []).some(c => !c.exemple) && !((S.tous || []).concat(S.rdv || [])).some(r => r.cliente_id && !r.exemple);
 
   /* ---------- les dates de la fausse page : celles d'aujourd'hui (rien ne doit sembler figé) ---------- */
   const JL = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], JC = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];

@@ -16,7 +16,7 @@
   const acc0 = VUES.acc;
   VUES.acc = () => { const h = acc0();
     try { const maint = new Date(), vu = {}, l = [];
-      (S.rdv || []).filter(r => r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), maint))
+      (S.rdv || []).filter(r => r.cliente_id && !r.exemple && r.statut !== "annule" && memeJour(new Date(r.debut), maint))
         .sort((a, b) => new Date(a.debut) - new Date(b.debut))
         .forEach(r => { if (vu[r.cliente_id]) return; vu[r.cliente_id] = 1;
           const c = (S.clientes || []).find(x => x.id === r.cliente_id) || r.clientes;
