@@ -691,7 +691,7 @@
 
   const st = document.createElement("style");
   st.textContent = `
-#E .dsp-ouvre{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin:26px 0 8px;padding:12px 14px;border-radius:18px;background:#fff;border:1px solid color-mix(in srgb,var(--v-acc) 35%,transparent);box-shadow:0 14px 30px -20px rgba(120,40,55,.55);font:inherit;text-align:left;color:inherit;cursor:pointer;transition:transform .12s}
+#E .dsp-ouvre{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin:26px 0 8px;padding:12px 14px;border-radius:18px;background:#fff;border:1px solid color-mix(in srgb,var(--v-acc) 35%,transparent);box-shadow:0 14px 30px -20px color-mix(in srgb,var(--v-fonce,#2A1B1E) 55%,transparent);font:inherit;text-align:left;color:inherit;cursor:pointer;transition:transform .12s}
 #E .dsp-ouvre:active{transform:scale(.98)}
 #E .dsp-ouvre .dsp-t{flex:1;min-width:0}
 #E .dsp-ouvre b{display:block;font-weight:500;font-size:15px;color:var(--v-encre,#1E1C1B)}
