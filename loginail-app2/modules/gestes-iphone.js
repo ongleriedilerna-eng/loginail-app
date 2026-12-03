@@ -168,22 +168,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   let avaleClic = 0;
   addEventListener("click", e => { if (Date.now() - avaleClic < 400) { e.stopPropagation(); e.preventDefault(); avaleClic = 0; } }, true);
 
-  /* la petite barre rose, les 3 premières fois qu'une fenêtre s'ouvre */
-  let etaitOuverte = false;
-  new MutationObserver(() => {
-    const ouverte = E.classList.contains("fe");
-    if (ouverte && !etaitOuverte) {
-      let n = 0; try { n = +localStorage.getItem("loginail-bord-vu") || 0; } catch (x) {}
-      if (n < 3 && E.querySelector(".feuille")) {
-        try { localStorage.setItem("loginail-bord-vu", n + 1); } catch (x) {}
-        const i = document.createElement("i"); i.className = "gi-indice"; E.appendChild(i);
-        if (doux.matches) requestAnimationFrame(() => { i.style.opacity = ".8"; setTimeout(() => { i.style.opacity = "0"; }, 1600); });
-        setTimeout(() => i.remove(), 5400);
-      }
-    }
-    if (!ouverte) E.querySelectorAll(".gi-indice").forEach(i => i.remove());
-    etaitOuverte = ouverte;
-  }).observe(E, { attributes: true, attributeFilter: ["class"] });
+  /* 03/12 (Marie : « le trait pour swipe à droite, il sert à rien, pour fermer elle baisse son doigt ») : plus de petite barre au bord gauche ; le geste reste */
 
   /* ================= 2 · le grand titre qui rétrécit ================= */
   const bande = document.createElement("div"); bande.className = "gi-bande"; bande.setAttribute("aria-hidden", "true"); bande.innerHTML = "<span></span>";
