@@ -97,6 +97,7 @@
 #E .vis .vz-msg-av{width:44px;height:44px;border-radius:50%;background:var(--v-h1,#D7EAFA);color:var(--fr);font-weight:600;display:grid;place-items:center;font:500 20px system-ui,-apple-system,sans-serif}
 #E .vis .vz-msg-h b{font:500 13px system-ui,-apple-system,sans-serif;color:#1E1C1B}#E .vis .vz-msg-h small{font-size:11px;color:#8E8E93}
 #E .vis .vz-msg-d{text-align:center;font:600 11.5px system-ui,-apple-system,sans-serif;letter-spacing:.04em;color:var(--fo);margin:12px 0 10px}
+#E .vis .vz-msg .vz-msg-d{opacity:0;transition:opacity .3s}#E .vis .vz-msg.vz-m1 .vz-msg-d{opacity:1}
 @media (max-width:360px){#E .vis .vz-msg-d{font-size:10px;letter-spacing:.02em;white-space:nowrap}}
 #E .vis .vz-msg-tape{display:none;width:58px;height:36px;border-radius:18px;background:#E9E9EB;align-items:center;justify-content:center;gap:4px}
 #E .vis .vz-msg-tape i{width:7px;height:7px;border-radius:50%;background:#9A9AA0;animation:vis-pt 1s infinite}#E .vis .vz-msg-tape i:nth-child(2){animation-delay:.15s}#E .vis .vz-msg-tape i:nth-child(3){animation-delay:.3s}
