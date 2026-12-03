@@ -193,6 +193,28 @@
 #E .vis .vz-ig-p1{background:#fff;color:#111}#E .vis .vz-ig-p1 i{width:20px;height:20px;border-radius:50%;background:url(${VIMG}fille.jpg) center/cover}
 #E .vis .vz-ig-p2{background:rgba(255,255,255,.14);color:#fff}
 #E .vis .vz-ig-msg,#E .vis .vz-ig-coeur{display:none!important}
+#E .vis .vz-ig-c{overflow:hidden;border-radius:14px;width:max-content;margin:0 auto}
+#E .vis .vz-lien{position:absolute;left:50%;bottom:9%;transform:translateX(-50%) scale(.6);opacity:0;display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:9px;background:#fff;color:#2F6FEB;font:600 12px system-ui,-apple-system,sans-serif;letter-spacing:.02em;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:opacity .3s,transform .45s cubic-bezier(.3,1.5,.5,1);z-index:3}
+#E .vis .vz-lien svg{width:14px;height:14px}
+#E .vis .vz-lien.vz-appui{transform:translateX(-50%) scale(.92)!important}
+#E .vis .vz-ig.vz-cli .vz-lien{opacity:1;transform:translateX(-50%) scale(1)}
+#E .vis .vz-cote{position:absolute;top:46px;z-index:4;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:99px;background:#fff;color:#111;font:600 11.5px system-ui,-apple-system,sans-serif;white-space:nowrap;opacity:0;transition:opacity .35s}
+#E .vis .vz-ig.vz-cli .vz-cote{opacity:1}
+#E .vis .vz-resa{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#fff;border-radius:16px 16px 14px 14px;padding:8px 12px 14px;text-align:center;transform:translateY(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1);font-family:Jost,system-ui,sans-serif;color:#1F2E5C}
+#E .vis .vz-ig.vz-rs .vz-resa{transform:none}
+#E .vis .vz-resa-p{display:block;width:30px;height:4px;border-radius:9px;background:#DDE3EA;margin:0 auto 8px}
+#E .vis .vz-resa>small{display:block;font-size:10px;color:#8A93A3}
+#E .vis .vz-resa>b{display:block;font:700 18px LoginailTitre,Jost,sans-serif;margin-top:4px}
+#E .vis .vz-resa-q{display:block;font-size:12px;color:#6E7A8E;margin-top:2px}
+#E .vis .vz-resa-h{display:flex;gap:8px;justify-content:center;margin:12px 0}
+#E .vis .vz-resa-h span{flex:1;max-width:84px;padding:9px 0;border-radius:12px;background:#EEF4FB;font-size:15px;transition:background .2s,color .2s,transform .12s}
+#E .vis .vz-resa-h span.vz-on{background:#1F2E5C;color:#fff}
+#E .vis .vz-resa-btn{padding:11px 0;border-radius:99px;background:#1F2E5C;color:#fff;font-size:14.5px;opacity:.35;transition:opacity .25s,transform .12s}
+#E .vis .vz-resa.vz-pret .vz-resa-btn{opacity:1}
+#E .vis .vz-resa-ok{position:absolute;inset:0;border-radius:inherit;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;opacity:0;transition:opacity .3s}
+#E .vis .vz-resa-ok em{width:44px;height:44px;border-radius:50%;background:#34C759;color:#fff;display:grid;place-items:center;font-style:normal;font-size:22px;transform:scale(.4);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+#E .vis .vz-resa-ok b{font:700 17px LoginailTitre,Jost,sans-serif}#E .vis .vz-resa-ok small{font-size:12px;color:#6E7A8E}
+#E .vis .vz-resa.vz-fait .vz-resa-ok{opacity:1}#E .vis .vz-resa.vz-fait .vz-resa-ok em{transform:none}
 #E .vis .vz-ig-msg{flex:1;border:1px solid rgba(255,255,255,.45);color:rgba(255,255,255,.8)}
 #E .vis .vz-ig-coeur{color:#fff;width:36px;justify-content:center;padding:0!important}#E .vis .vz-ig-coeur svg{width:24px;height:24px}
 #E .vis .vz-ig.vz-poste .vz-ig-p1,#E .vis .vz-ig.vz-poste .vz-ig-p2{display:none}
@@ -201,7 +223,7 @@
 #E .vis .vz-vues.vz-vu{opacity:1}
 #E .vis .vz-coeurs i{position:absolute;bottom:30px;font-style:normal;font-size:20px;color:#FF4D6D;animation:vis-monte 1.6s ease-out both;pointer-events:none}
 @keyframes vis-monte{from{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1;transform:translate(-4px,-20px) scale(1.1)}to{opacity:0;transform:translate(var(--dx,-10px),-150px) scale(.9)}}
-#E .vis .vz-notif.vz-n3{position:absolute;left:-14px;right:-14px;top:-6px;margin:0;z-index:4}
+#E .vis .vz-notif.vz-n3{position:absolute;left:-14px;right:-14px;top:-6px;margin:0;z-index:8}
 /* Réglages */
 #E .vis .vz-reg .sw{flex:none;pointer-events:none}
 /* le noir autour, la bulle */
@@ -232,7 +254,7 @@
     sablier: SV('<path d="M7 3.5h10M7 20.5h10M8 3.5c0 4 8 5 8 8.5s-8 4.5-8 8.5M16 3.5c0 4-8 5-8 8.5s8 4.5 8 8.5"/>'),
     cadeau: SV('<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17M12 9v11M12 9c-1.5-3.5-5.5-3.5-5.5-1.2C6.5 9 9 9 12 9zm0 0c1.5-3.5 5.5-3.5 5.5-1.2C17.5 9 15 9 12 9z"/>'),
     gateau: SV('<path d="M4.5 20.5h15v-6a2 2 0 0 0-2-2h-11a2 2 0 0 0-2 2zM4.5 16c2.5 1.6 4.5-1.6 7.5 0s5 1.6 7.5 0M12 12.5V9M12 6.6c.9-1 .9-2 0-3.1-.9 1.1-.9 2.1 0 3.1z"/>'),
-    partage: SV('<path d="M12 3.5v11M8 7.5l4-4 4 4M6 11.5v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6"/>'),
+    lien: SV('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'), partage: SV('<path d="M12 3.5v11M8 7.5l4-4 4 4M6 11.5v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6"/>'),
     photo: SV('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".9" fill="currentColor"/>'),
     copie: SV('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
     tel: SV('<path d="M5 4.5h3l1.5 4-2 1.3a11 11 0 0 0 6.7 6.7l1.3-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6.5a2 2 0 0 1 2-2z"/>'),
@@ -376,8 +398,13 @@
   <span><i style="background:#34C759">${IC.msg}</i>Messages</span><span><i style="background:#27C25C">${IC.tel}</i>WhatsApp</span>
   <span><i style="background:#E4E1DE;color:#2A1B1E">${IC.copie}</i>Copier</span><b class="vz-doigt"></b></div></div>
 <div class="vz-ig"><div class="vz-ig-in" data-e="e-ig">
-  <div class="vz-notif vz-n3"><span class="vz-logo">L</span><span class="vz-t"><small>LOGINAIL · À L’INSTANT</small><b>Nouvelle réservation</b><span>Inès · ${JL[jours[2].getDay()]} 10 h 30 · grâce à ta story</span></span></div>
-  <div class="vz-ig-c" style="position:relative">${img}<div class="vz-ig-ed"><b>×</b><span><i>Aa</i><i>${IC.musique}</i><i>${IC.coeur}</i></span></div><span class="vz-vues">Vue par 23 personnes</span><div class="vz-coeurs"></div></div>
+  <div class="vz-notif vz-n3"><span class="vz-logo">L</span><span class="vz-t"><small>LOGINAIL · À L’INSTANT</small><b>Nouvelle réservation</b><span>Inès · ${JL[jours[1].getDay()]} 14 h · grâce à ta story</span></span></div>
+  <div class="vz-ig-c" style="position:relative">${img}<div class="vz-ig-ed"><b>×</b><span><i>Aa</i><i>${IC.musique}</i><i>${IC.coeur}</i></span></div><span class="vz-vues">Vue par 23 personnes</span><div class="vz-coeurs"></div>
+    <span class="vz-lien">${IC.lien}RÉSERVER</span>
+    <div class="vz-resa"><i class="vz-resa-p"></i><small>loginail.fr · Nails by Drimf</small><b>${Gd(JL[jours[1].getDay()])} ${jours[1].getDate()}</b><span class="vz-resa-q">Remplissage · 1 h 15</span>
+     <div class="vz-resa-h"><span>09:00</span><span data-h="1">14:00</span></div><div class="vz-resa-btn">Réserver</div>
+     <div class="vz-resa-ok"><em>✓</em><b>C’est réservé !</b><small>${Gd(JL[jours[1].getDay()])} ${jours[1].getDate()} à 14:00</small></div></div>
+    <span class="vz-cote">Côté cliente</span></div>
   <div class="vz-ig-bas"><span class="vz-ig-p1"><i></i>Ta story</span><span class="vz-ig-p2">Amies proches</span><span class="vz-ig-msg">Envoyer un message</span><span class="vz-ig-coeur">${IC.coeur}</span></div>
   <b class="vz-doigt"></b></div></div>
 <div class="vis-trou"></div><div class="vis-capte" role="button" aria-label="Suite"></div><div class="vis-bulle" aria-live="polite"><h2></h2><p></p></div>`;
@@ -461,7 +488,7 @@
   /* la story : on sort de l'appli → Instagram (et on y revient quand on change d'étape) */
   function finIG() {
     V.o.classList.remove("vz-igon"); V.cible = null;
-    q(".vz-ig").classList.remove("vz-poste"); q(".vz-pf").classList.remove("vz-ouvert"); q(".vz-vues").classList.remove("vz-vu"); q(".vz-n3").classList.remove("vz-vu"); q(".vz-coeurs").innerHTML = "";
+    q(".vz-ig").classList.remove("vz-poste", "vz-cli", "vz-rs"); { const R = q(".vz-resa"); R.classList.remove("vz-pret", "vz-fait"); R.querySelectorAll(".vz-on").forEach(x => x.classList.remove("vz-on")); } q(".vz-pf").classList.remove("vz-ouvert"); q(".vz-vues").classList.remove("vz-vu"); q(".vz-n3").classList.remove("vz-vu"); q(".vz-coeurs").innerHTML = "";
     qa(".vz-doigt").forEach(d => { if (!d.closest(".vz-st-feuille")) d.style.opacity = 0; });
   }
   const JOUE = {
@@ -490,15 +517,20 @@
       ig.querySelector(".vz-ig-c .vz-img").style.zoom = cw / 160; ig.querySelector(".vz-ig-in").style.width = cw + "px";
       /* 03/12 (Marie : « ça va un peu trop vite, on n'a pas le temps de comprendre ») : deux fois plus lent, et la bulle dit chaque geste */
       const dit = t => tard(t[0], () => { const b = q(".vis-bulle p"); b.style.transition = "opacity .18s"; b.style.opacity = 0; tard(180, () => { b.textContent = t[1].replace(/ ([:?!])/g, " $1"); b.style.opacity = 1; }); });
-      [[1900, "1. Tu touches « Partager en story »."], [4300, "2. Tu choisis Instagram."], [6700, "3. Tu la postes."], [8600, "Elles la voient…"], [10600, "…et elles réservent !"]].forEach(dit);
+      /* 03/12 (Marie : « tu peux faire mieux ») : après la story, on passe CÔTÉ CLIENTE : elle touche « Réserver », choisit son heure, c'est réservé → la pro reçoit la réservation */
+      [[1900, "1. Tu touches « Partager en story »."], [4100, "2. Tu choisis Instagram."], [6100, "3. Tu la postes."], [8300, "4. Ta cliente la voit et touche « Réserver »."], [10900, "5. Elle choisit son heure…"], [13700, "…et c’est dans ton agenda. Sans rien faire !"]].forEach(dit);
       appuie(D, bo.querySelector(".dsp-ouvre"), 500, () => { im.classList.remove("vz-cache2"); D.style.opacity = 0; });
       tard(1300, () => vise("e-story")); [1400, 1800].forEach(t => tard(t, place));
       appuie(D, bo.querySelector(".vz-partage"), 2900, () => { D.style.opacity = 0; pf.classList.add("vz-ouvert"); V.cible = "e-pf"; [80, 500].forEach(t => tard(t, place)); });
-      appuie(Dp, pf.querySelector('[data-a="ig"]'), 5300, () => { Dp.style.opacity = 0; V.o.classList.add("vz-igon"); V.cible = "e-ig"; [80, 560].forEach(t => tard(t, place)); });
-      appuie(Di, ig.querySelector(".vz-ig-p1"), 7600, () => { Di.style.opacity = 0; ig.classList.add("vz-poste"); });
-      tard(8800, () => q(".vz-vues").classList.add("vz-vu"));
-[8700, 9100, 9500, 9900, 10300].forEach((t, i) => tard(t, () => { const h = document.createElement("i"); h.textContent = "♥"; h.style.setProperty("--dx", (i % 2 ? 14 : -18) + "px"); h.style.right = (12 + i * 5) + "px"; q(".vz-coeurs").appendChild(h); }));
-      tard(10600, () => q(".vz-n3").classList.add("vz-vu"));
+      appuie(Dp, pf.querySelector('[data-a="ig"]'), 4900, () => { Dp.style.opacity = 0; V.o.classList.add("vz-igon"); V.cible = "e-ig"; [80, 560].forEach(t => tard(t, place)); });
+      appuie(Di, ig.querySelector(".vz-ig-p1"), 6900, () => { Di.style.opacity = 0; ig.classList.add("vz-poste"); });
+      tard(7700, () => q(".vz-vues").classList.add("vz-vu"));
+      tard(8300, () => ig.classList.add("vz-cli"));
+      const R = ig.querySelector(".vz-resa"), H1 = R.querySelector('[data-h="1"]');
+      appuie(Di, ig.querySelector(".vz-lien"), 9400, () => ig.classList.add("vz-rs"));
+      appuie(Di, H1, 11300, () => { H1.classList.add("vz-on"); R.classList.add("vz-pret"); });
+      appuie(Di, R.querySelector(".vz-resa-btn"), 12500, () => R.classList.add("vz-fait"));
+      tard(13700, () => { ig.classList.remove("vz-cli"); q(".vz-n3").classList.add("vz-vu"); });
     } };
   function etape(i) {
     const avant = V.n >= 0 ? ET[V.n][0] : null; V.n = i; const [p, id, t, tx] = ET[i], m = q(".vis-main");
