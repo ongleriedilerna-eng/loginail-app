@@ -96,7 +96,8 @@
 #E .vis .vz-msg-h{display:flex;flex-direction:column;align-items:center;gap:3px;padding-bottom:10px;border-bottom:1px solid #EEEEF0}
 #E .vis .vz-msg-av{width:44px;height:44px;border-radius:50%;background:var(--v-h1,#D7EAFA);color:var(--fr);font-weight:600;display:grid;place-items:center;font:500 20px system-ui,-apple-system,sans-serif}
 #E .vis .vz-msg-h b{font:500 13px system-ui,-apple-system,sans-serif;color:#1E1C1B}#E .vis .vz-msg-h small{font-size:11px;color:#8E8E93}
-#E .vis .vz-msg-d{text-align:center;font:500 12.5px system-ui,-apple-system,sans-serif;color:var(--gris);margin:12px 0 10px}
+#E .vis .vz-msg-d{text-align:center;font:600 11.5px system-ui,-apple-system,sans-serif;letter-spacing:.04em;color:var(--fo);margin:12px 0 10px}
+@media (max-width:360px){#E .vis .vz-msg-d{font-size:10px;letter-spacing:.02em;white-space:nowrap}}
 #E .vis .vz-msg-tape{display:none;width:58px;height:36px;border-radius:18px;background:#E9E9EB;align-items:center;justify-content:center;gap:4px}
 #E .vis .vz-msg-tape i{width:7px;height:7px;border-radius:50%;background:#9A9AA0;animation:vis-pt 1s infinite}#E .vis .vz-msg-tape i:nth-child(2){animation-delay:.15s}#E .vis .vz-msg-tape i:nth-child(3){animation-delay:.3s}
 @keyframes vis-pt{0%,60%,100%{opacity:.35}30%{opacity:1}}
@@ -409,7 +410,7 @@
    <div class="fi-carte vz-fid" style="margin-top:10px">${carteFid(4)}</div><b class="vz-doigt"></b></div>
   <div data-e="e-sms"><div class="vz-msg">
     <div class="vz-msg-h"><span class="vz-msg-av">N</span><b>Nails by Drimf</b><small>SMS</small></div>
-    <div class="vz-msg-d">La veille de son rendez-vous, 18:00</div>
+    <div class="vz-msg-d">RAPPEL AUTOMATIQUE LA VEILLE DU RDV</div>
     <div class="vz-msg-tape"><i></i><i></i><i></i></div>
     <div class="vz-sms">Bonjour Camille ! Votre rendez-vous est demain à 10 h chez Nails by Drimf, 8 rue des Vernis-Roses, Marseille. À demain !</div>
     <div class="vz-ok">✓ Parti tout seul, sans toi</div></div></div>
