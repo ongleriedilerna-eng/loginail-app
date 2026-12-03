@@ -141,8 +141,8 @@ html body #E .vue .dp-acc{background:rgba(255,255,255,.58);border:1px solid rgba
     if (!carte.dataset.dpAvant) carte.dataset.dpAvant = carte.innerHTML;
     if (!pro()) { /* gratuit : Mon bilan comme avant + la carte cadenas */
       carte.innerHTML = carte.dataset.dpAvant;
-      carte.insertAdjacentHTML("afterend", `<div class="su-carte dp-lock" data-dep-bloc><span class="dp-cad">${CAD} Pro</span><b>Ce qu’il te reste vraiment</b>
-        <p>Combien mettre de côté pour l’URSSAF, tes dépenses (produits, loyer…), et ce qu’il te reste pour toi, chaque mois.</p><button class="dp-b" data-dep="pro">Passer à Loginail Pro</button></div>`);
+      carte.insertAdjacentHTML("afterend", `<div class="su-carte dp-lock" data-dep-bloc><span class="dp-cad">${CAD} Plus</span><b>Ce qu’il te reste vraiment</b>
+        <p>Combien mettre de côté pour l’URSSAF, tes dépenses (produits, loyer…), et ce qu’il te reste pour toi, chaque mois.</p><button class="dp-b" data-dep="pro">Passer à Loginail Plus</button></div>`);
       return;
     }
     /* D178 (Marie, 01/12 : « simple, efficace… une prothésiste qui va dans le bilan a une question ») :

@@ -112,9 +112,9 @@
   const allume = k => { const r = regles(), p = S.profil || {}; return k === "rappel" ? !p.rappel_off : k === "anniv" ? !p.anniv_off : k === "acompte" ? !!r.acompte : false; };
 
   function carte() {
-    if (est()) return `<div class="pro-carte est"><h3>Loginail Pro</h3><button class="pro-gere" data-pro-gerer>Tu es Pro · gérer mon abonnement ›</button></div>`;
-    return `<div class="pro-carte"><h3>Loginail Pro</h3><p>Ton site en ligne, tes réservations<br>et tes rappels SMS.</p>
-      <div class="pro-prix">${esc(prix())} par mois · sans engagement</div><button class="pro-b" data-pro-ouvre>Activer Pro</button></div>`;
+    if (est()) return `<div class="pro-carte est"><h3>Loginail Plus</h3><button class="pro-gere" data-pro-gerer>Tu as Loginail Plus · gérer mon abonnement ›</button></div>`;
+    return `<div class="pro-carte"><h3>Loginail Plus</h3><p>Ton site en ligne, tes réservations<br>et tes rappels SMS.</p>
+      <div class="pro-prix">7 jours gratuits, puis ${esc(prix())} par mois</div><button class="pro-b" data-pro-ouvre>Activer</button></div>`;
   }
 
   /* ---------- Réglages ---------- */
@@ -130,11 +130,11 @@
     const rcL = f.querySelector('[data-rc="moyens"]');
     let lignes = "";
     LIGNES().forEach(([k, t, s]) => {
-      if (!pro) { lignes += `<div class="ligne pro-l" data-pro-ouvre role="button" aria-label="${t} : avec Loginail Pro">${ic(IC[k])}<div class="t">${t}<span>${esc(s)}</span></div><span class="pro-cad">${CAD}Pro</span></div>`; return; }
+      if (!pro) { lignes += `<div class="ligne pro-l" data-pro-ouvre role="button" aria-label="${t} : avec Loginail Plus">${ic(IC[k])}<div class="t">${t}<span>${esc(s)}</span></div><span class="pro-cad">${CAD}Plus</span></div>`; return; }
       if (k === "resa") { lignes += `<div class="ligne pro-l" data-pro-resa>${ic(IC[k])}</div>`; return; }
       lignes += `<div class="ligne pro-l">${ic(IC[k])}<div class="t">${t}<span>${esc(s)}</span></div><button class="sw${allume(k) ? " on" : ""}" data-pro-sw="${k}" aria-label="${t}" aria-pressed="${allume(k)}"></button></div>`;
     });
-    const bloc = `<div class="k">Avec Loginail Pro</div><div class="liste pro-liste">${lignes}</div>`;
+    const bloc = `<div class="k">Avec Loginail Plus</div><div class="liste pro-liste">${lignes}</div>`;
     const kSalon = K("Mon salon"), apres = sec(kSalon) || kSalon;
     if (apres) apres.insertAdjacentHTML("afterend", bloc); else f.insertAdjacentHTML("beforeend", bloc);
     const place = f.querySelector("[data-pro-resa]");
@@ -177,14 +177,14 @@
   const fermePw = () => { const c = couche(); if (!c) return; c.classList.add("part"); setTimeout(() => c.remove(), matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 200); };
   function ecranPro() {
     const c = couche() || document.createElement("div");
-    c.className = "pw"; c.setAttribute("role", "dialog"); c.setAttribute("aria-modal", "true"); c.setAttribute("aria-label", "Passe à Loginail Pro");
-    c.innerHTML = `<div class="pw-d"><h2>Passe à<br><em>Loginail Pro</em></h2>
-      <div class="pw-prix"><b>${esc(prix())} par mois</b><span>sans engagement · le prix d’une pose</span></div>
+    c.className = "pw"; c.setAttribute("role", "dialog"); c.setAttribute("aria-modal", "true"); c.setAttribute("aria-label", "Passe à Loginail Plus");
+    c.innerHTML = `<div class="pw-d"><h2>Passe à<br><em>Loginail Plus</em></h2>
+      <div class="pw-prix"><b>7 jours gratuits</b><span>puis ${esc(prix())} par mois · sans engagement · le prix d’une pose</span></div>
       <div class="pw-inc">${CINQ}</div>
       <p class="pw-pose">L’agenda, tes clientes et ta caisse restent gratuits.</p>
       <div class="pw-esp"></div>
-      <button class="pw-achat" data-pro-achat>Activer Pro · ${esc(prix())} par mois</button>
-      <div class="pw-legal">L’abonnement se renouvelle tout seul chaque mois, sauf si tu l’arrêtes au moins 24 h avant la fin de la période en cours, dans Réglages › ton nom › Abonnements. Le paiement est prélevé sur ton compte Apple. <a data-a="lien3">Conditions</a> · <a data-a="lien2">Confidentialité</a></div>
+      <button class="pw-achat" data-pro-achat>Essayer 7 jours gratuits</button>
+      <div class="pw-legal">7 jours gratuits pour un 1er abonnement, puis ${esc(prix())} par mois. L’abonnement se renouvelle tout seul chaque mois, sauf si tu l’arrêtes au moins 24 h avant la fin de la période en cours, dans Réglages › ton nom › Abonnements. Le paiement est prélevé sur ton compte Apple. <a data-a="lien3">Conditions</a> · <a data-a="lien2">Confidentialité</a></div>
       <button class="pw-lien" data-pro-restaurer>Restaurer mes achats</button>
       <button class="pw-lien gris" data-pro-ferme>Plus tard</button></div>`;
     if (!c.isConnected) E.appendChild(c);
@@ -193,7 +193,7 @@
   }
   function ecranFini() {
     const c = couche(); if (!c) return; const enLigne = !!(S.site && S.site.en_ligne), aSite = !!(S.site || br().nom);
-    c.innerHTML = `<div class="pw-fini"><span class="pw-inter" aria-hidden="true"></span><h2>Tu es <em>Pro</em></h2>
+    c.innerHTML = `<div class="pw-fini"><span class="pw-inter" aria-hidden="true"></span><h2>Tu as <em>Loginail Plus</em></h2>
       <p>${enLigne ? "Ton site est en ligne.<br>Tes clientes peuvent réserver,<br>les rappels SMS partent tout seuls." : "Les rappels SMS partent tout seuls.<br>Plus qu’une chose : mettre ton site en ligne."}</p>
       ${enLigne || !aSite ? `<button class="pw-achat" data-pro-ferme>C’est parti</button>` : `<button class="pw-achat" data-pro-site>Mettre mon site en ligne</button>`}</div>`;
     try { rendu(); } catch (e) {}
@@ -244,7 +244,7 @@
     const np = NP();
     if (a.hasAttribute("data-pro-achat")) {
       if (demo()) { ecrit("loginail-demo-pro", "1"); demoSite(); return ecranFini(); }
-      if (!np) return dit("Pour activer Pro, ouvre l’appli Loginail sur ton iPhone");
+      if (!np) return dit("Pour activer Loginail Plus, ouvre l’appli Loginail sur ton iPhone");
       const t0 = a.textContent; P.occupe = true; a.disabled = true; a.textContent = "Un instant…";
       try {
         let tr; try { tr = await np.purchaseProduct({ productIdentifier: PRODUIT, productType: "subs", appAccountToken: S.user.id }); }

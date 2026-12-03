@@ -257,7 +257,7 @@
         ${G.liste == null ? `<div class="cc-vide">Un instant…</div>` : G.erreur && !L.length ? `<div class="cc-k">Mes cartes</div><div class="cc-bl"><div class="cc-vide">Tes cartes ne se chargent pas. Vérifie ta connexion et réessaie.</div></div>`
         : `<div class="cc-k">En cours</div><div class="cc-bl">${cours.length ? cours.map(ligneCarte).join("") : `<div class="cc-vide">Aucune pour l’instant.</div>`}</div>
           ${fins.length ? `<div class="cc-k">Utilisées</div><div class="cc-bl">${fins.slice(0, 30).map(ligneCarte).join("")}</div>` : ""}`}`
-      : `<div style="margin-top:14px"><button class="cc-btn" data-pro-ouvre>Créer mes cartes avec Loginail Pro</button></div>
+      : `<div style="margin-top:14px"><button class="cc-btn" data-pro-ouvre>Créer mes cartes avec Loginail Plus</button></div>
         <p class="cc-leg">Montant, numéro, date limite et conditions de la loi s’écrivent tout seuls. La vente s’écrit dans ta caisse.</p>`}`;
   }
   function ecranCreer() {
@@ -405,7 +405,7 @@
       const cad = perso || ((liste.querySelector(".fi-puces .on") || {}).textContent || "votre cadeau"), fait = Math.max(1, Math.min(6, n - 1));
       liste.insertAdjacentHTML("beforebegin", `<div class="cf-reglage">${carteFid({ salon: nomSalon(), n, fait, cadeau: cad })}<p class="cf-leg">Ce que voit ta cliente</p></div>`); }
     const pro = PRO();
-    liste.insertAdjacentHTML("beforeend", `<div class="ligne cc-reg" data-cc="ouvre-reglages" role="button">${ICC}<div class="t">Carte cadeau<span>${pro ? "Créer, envoyer, utiliser tes cartes" : "Tes clientes l’offrent, tu l’encaisses"}</span></div>${pro ? '<span class="fl" style="opacity:.4">›</span>' : `<span class="pro-cad">${CADENAS}Pro</span>`}</div>`);
+    liste.insertAdjacentHTML("beforeend", `<div class="ligne cc-reg" data-cc="ouvre-reglages" role="button">${ICC}<div class="t">Carte cadeau<span>${pro ? "Créer, envoyer, utiliser tes cartes" : "Tes clientes l’offrent, tu l’encaisses"}</span></div>${pro ? '<span class="fl" style="opacity:.4">›</span>' : `<span class="pro-cad">${CADENAS}Plus</span>`}</div>`);
     return f.innerHTML; };
   const st2 = document.createElement("style");
   st2.textContent = `#E .cc-reg{cursor:pointer}#E .cc-reg .s5-ic{background:var(--v-rose,#F5E6E4);color:var(--v-acc,#B5475E)}#E .cf-reglage{margin:0 0 12px}`;

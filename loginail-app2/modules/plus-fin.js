@@ -163,8 +163,8 @@ html body #E .semaine button:not(.on):not(.jc-off) b{color:${ACC}!important}
   /* 6 · Réglages : Loginail Pro en une ligne */
   function pro(v) {
     const c = v.querySelector(".pro-carte"); if (!c || c.classList.contains("vf-pro")) return;
-    c.classList.add("vf-pro"); c.insertAdjacentHTML("afterbegin", '<span class="vf-pro-ic" aria-hidden="true">Pro</span>');
-    const b = c.querySelector(".pro-b"); if (b && b.textContent.trim() === "Activer Pro") b.textContent = "Activer";
+    c.classList.add("vf-pro"); c.insertAdjacentHTML("afterbegin", '<span class="vf-pro-ic" aria-hidden="true">Plus</span>');
+    const b = c.querySelector(".pro-b"); if (b && /Activer/.test(b.textContent)) b.textContent = "Activer";
   }
   let raf = 0;
   const passe = () => {
