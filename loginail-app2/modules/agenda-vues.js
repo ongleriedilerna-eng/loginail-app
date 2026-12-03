@@ -64,7 +64,7 @@
 /* 28/11 (D150, Marie : « je vois mal qu'on est à aujourd'hui ») : en Semaine, la case du jour en rose plein + « auj. », sa colonne teintée */
 #E .av-g .av-tj.auj,#E .av-g.defile>.av-tj.auj{margin:2px;height:40px;padding:2px 0;border-radius:11px;background:var(--v-acc,#B5475E);color:#fff;font-weight:600;box-shadow:0 3px 10px rgba(181,71,94,.28)}
 #E .av-g .av-tj.auj b,#E .av-g .av-tj.auj .fer-n{color:#fff}
-#E .av-col.auj{background:rgba(181,71,94,.075)}
+#E .av-col.auj{background:color-mix(in srgb,var(--v-acc,#B5475E) 7.5%,transparent)}   /* 03/12 (Marie) : en Ciel, la colonne du jour était rose */
 #E .av-col,#E .av-hh{position:relative;min-width:0}
 #E .av-col{border-left:1px solid rgba(30,28,27,.07);cursor:pointer}
 #E .av-col.ferme{background:#F4F1EE}
