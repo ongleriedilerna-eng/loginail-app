@@ -133,8 +133,18 @@
         ${G.length > 1 ? `<button class="lien-t" data-vc="un">Rouvrir seulement le ${JOURS[(d.getDay() + 6) % 7].toLowerCase()} ${jj(d)}</button>` : ""}<div class="vc-z"></div>`); }
     const a = new Date(r.debut), b = new Date(r.fin);
     ouvre(`<h3>Créneau bloqué</h3><div class="sous">${JOURS[(a.getDay() + 6) % 7]} ${jj(a)} · ${hm(a)} – ${hm(b)}${r.titre && r.titre !== "Bloqué" ? " · " + esc(r.titre) : ""}</div>
-      <button class="btn clair" data-a="decaler" data-id="${r.id}" style="margin-top:16px">Déplacer ce créneau</button>
+      <button class="btn clair" data-vc="modif" style="margin-top:16px">Modifier</button>
+      <button class="btn clair" data-a="decaler" data-id="${r.id}" style="margin-top:8px">Déplacer ce créneau</button>
       <button class="btn" data-vc="suppr" style="margin-top:8px">Débloquer ce créneau</button><div class="vc-z"></div>`); };
+  /* 03/12 (Marie : « il n'y a pas marqué modifier ») : changer ce qu'elle a écrit et les heures du créneau bloqué */
+  const hIn = d => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  const feuilleModif = () => { const r = VC.r, a = new Date(r.debut), b = new Date(r.fin), txt = r.titre && r.titre !== "Bloqué" ? r.titre : "";
+    const st = 'font-size:16px;width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block';
+    ouvre(`<h3>Modifier ce créneau</h3><div class="sous">${JOURS[(a.getDay() + 6) % 7]} ${jj(a)}</div>
+      <div class="lab2">Pourquoi ? <small style="text-transform:none;letter-spacing:0;opacity:.6">facultatif</small></div><input class="champ" id="vc-n" maxlength="40" placeholder="Pause, médecin, formation…" value="${esc(txt)}" style="${st}">
+      <div class="lab2">De</div><input class="champ" id="vc-de" type="time" step="300" value="${hIn(a)}" style="${st}">
+      <div class="lab2">Jusqu’à</div><input class="champ" id="vc-a" type="time" step="300" value="${hIn(b)}" style="${st}">
+      <button class="btn" data-vc="modif-ok" style="margin-top:16px">Enregistrer</button>`); };
   const confirme = (titre, sous, oui) => { const z = E.querySelector(".fc .vc-z"); if (!z) return;
     z.innerHTML = `<div class="an-conf vc-conf"><b>${titre}</b><span>${sous}</span><div class="an-bts"><button class="an-non" data-vc="non">Non</button><button class="an-oui" data-vc="${oui}">Oui, supprimer</button></div></div>`;
     z.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
@@ -149,6 +159,15 @@
     const a = t.closest("[data-vc]"); if (!a || !VC) return; e.stopPropagation(); e.preventDefault(); const k = a.dataset.vc, m = motsDe(VC.r), G = VC.G;
     if (k === "non") { const z = E.querySelector(".fc .vc-z"); if (z) z.innerHTML = ""; return; }
     if (k === "deplacer") return feuilleDeplacer();
+    if (k === "modif") return feuilleModif();
+    if (k === "modif-ok") { const r = VC.r, note = (E.querySelector("#vc-n").value || "").trim(), h = id => (E.querySelector(id).value || "").split(":").map(Number);
+      const [h1, m1] = h("#vc-de"), [h2, m2] = h("#vc-a"); if (isNaN(h1) || isNaN(h2)) return dit("Vérifie les deux heures");
+      const deb = new Date(r.debut); deb.setHours(h1, m1 || 0, 0, 0); const fin = new Date(r.debut); fin.setHours(h2, m2 || 0, 0, 0);
+      if (!(fin > deb)) return dit("L’heure de fin doit être après " + hTxt(h1 * 60 + (m1 || 0)));
+      if (tous().some(x => x.id !== r.id && x.cliente_id && x.statut !== "annule" && new Date(x.debut) < fin && new Date(x.fin) > deb)) return dit("Il y a déjà un rendez-vous à cette heure-là");
+      a.disabled = true; const ch = { titre: note || "Bloqué", debut: deb.toISOString(), fin: fin.toISOString() };
+      const { error } = await sb.from("rendez_vous").update(ch).eq("id", r.id); if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
+      if (S.tous) S.tous = S.tous.map(x => x.id === r.id ? Object.assign({}, x, ch) : x); await recharge(); ferme(); rendu(); return dit("Créneau modifié ✓"); }
     if (k === "suppr") return estFerme(VC.r) ? confirme(`Supprimer ${m.le} ?`, `${periodeTxt(G)} : ces jours redeviennent ouverts, tes clientes pourront réserver.`, "suppr-ok") : confirme("Débloquer ce créneau ?", "Tes clientes pourront de nouveau réserver à cette heure-là.", "suppr-ok");
     if (k === "un") return confirme(`Rouvrir ce jour-là ?`, `Le reste de ${m.mon.replace(/^(mes|mon|ma) /, s => ({ "mes ": "tes ", "mon ": "ton ", "ma ": "ta " })[s])} ne bouge pas.`, "un-ok");
     if (k === "suppr-ok" || k === "un-ok") { const ids = k === "un-ok" ? [VC.r.id] : G.map(x => x.id); a.disabled = true;
