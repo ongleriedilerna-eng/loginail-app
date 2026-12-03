@@ -52,13 +52,13 @@
   /* ---------- le style : seulement ce que la vraie appli n'a pas (le reste = ses vraies classes) ---------- */
   const st = document.createElement("style");
   st.textContent = `
-#E .vis{--fr:#B5475E;--gris:#776D64;--rose:#F5E6E4;position:absolute;inset:0;z-index:400;overflow:hidden;font-family:Jost,system-ui,sans-serif;font-size:16px;line-height:normal;color:#2A1B1E;text-align:left;-webkit-font-smoothing:antialiased;background:#FBF8F5;animation:vis-fondu .3s ease both}
+#E .vis{--fr:var(--v-acc,#B5475E);--gris:var(--v-doux,#776D64);--rose:var(--v-rose,#F5E6E4);--fo:var(--v-fonce,#2A1B1E);position:absolute;inset:0;z-index:400;overflow:hidden;font-family:Jost,system-ui,sans-serif;font-size:16px;line-height:normal;color:var(--fo);text-align:left;-webkit-font-smoothing:antialiased;background:var(--v-c,#FBF8F5);animation:vis-fondu .3s ease both}
 #E .vis *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 #E .vis.vz-part{animation:vis-part .3s ease both}
 @keyframes vis-part{to{opacity:0}}
 @keyframes vis-fondu{from{opacity:0}}
 #E .vis-main{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:max(62px,calc(env(safe-area-inset-top) + 40px)) 22px 60vh;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;transition:transform .5s cubic-bezier(.2,.8,.2,1);
- background:radial-gradient(260px 200px at 88% 3%,rgba(181,71,94,.3),transparent 70%),radial-gradient(240px 230px at 0% 42%,rgba(214,142,148,.45),transparent 70%),radial-gradient(300px 250px at 100% 96%,rgba(181,71,94,.2),transparent 70%),#FBF8F5}
+ background:radial-gradient(260px 200px at 88% 3%,var(--v-h1,#F2D7D6),transparent 70%),radial-gradient(240px 230px at 0% 42%,var(--v-rose,#F5E6E4),transparent 70%),radial-gradient(300px 250px at 100% 96%,var(--v-h1,#F2D7D6),transparent 70%),var(--v-c,#FBF8F5)}
 #E .vis-main::-webkit-scrollbar{display:none}
 #E .vis .vz-page{display:none}#E .vis .vz-page.vz-on{display:block;animation:vis-fondu .3s ease both}
 #E .vis nav.ong{z-index:5;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
@@ -72,6 +72,7 @@
 #E .vis .vz-logo{flex:none;width:36px;height:36px;border-radius:10px;background:var(--fr);color:#fff;display:grid;place-items:center;font:700 19px LoginailTitre,Jost,sans-serif}
 #E .vis .vz-t{flex:1;min-width:0}#E .vis .vz-t small{display:block;font-size:11px;color:var(--gris);letter-spacing:.04em}#E .vis .vz-t b{display:block;font-size:14px;font-weight:500;color:#1E1C1B}#E .vis .vz-t span{display:block;font-size:12.5px;color:#4F4643}
 /* Planning en semaine : la réservation de la nuit */
+#E .vis .av-col.auj{background:color-mix(in srgb,var(--v-acc,#B5475E) 8%,transparent)}
 #E .vis .av-b.vz-lea{background:#fff;box-shadow:inset 0 0 0 1.5px var(--fr);transition:opacity .4s,transform .5s cubic-bezier(.3,1.4,.5,1);z-index:2}
 #E .vis .av-b.vz-lea .av-p{color:var(--fr);font-weight:500}
 #E .vis .av-b.vz-lea.vz-cache2{opacity:0;transform:scale(.6)}
@@ -79,7 +80,7 @@
 #E .vis .vz-ic{flex:none;width:30px;height:30px;border-radius:9px;background:var(--rose);color:var(--fr);display:grid;place-items:center;margin-right:12px}#E .vis .vz-ic svg{width:17px;height:17px}
 /* fiche : elle se remplit sous le doigt */
 #E .vis [data-e="e-notes"]{position:relative}
-#E .vis .vz-rep{flex:none;font-size:14px;color:#2A1B1E;min-width:10px;text-align:right;transition:transform .12s}
+#E .vis .vz-rep{flex:none;font-size:14px;color:var(--fo);min-width:10px;text-align:right;transition:transform .12s}
 #E .vis .vz-rep.vz-tape::after{content:"";display:inline-block;width:1.5px;height:15px;margin-left:1px;vertical-align:-2px;background:var(--fr);animation:vis-cur .8s steps(1) infinite}
 @keyframes vis-cur{50%{opacity:0}}
 #E .vis .vz-sous{display:block;font-size:12.5px;color:var(--fr)}
@@ -88,14 +89,14 @@
 #E .vis .fi-on button.vz-oui{background:#fff;color:#1E1C1B;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 #E .vis .vz-puces{display:flex;gap:6px;padding:0 0 0 42px;max-height:0;opacity:0;overflow:hidden;transition:max-height .35s cubic-bezier(.2,.8,.2,1),opacity .25s,padding .35s}
 #E .vis .vz-puces.vz-ouvert{max-height:50px;opacity:1;padding-bottom:12px}
-#E .vis .vz-puces span{padding:6px 12px;border-radius:99px;background:#F4EEEA;font-size:13px;color:#2A1B1E;transition:background .2s,color .2s,transform .12s}
-#E .vis .vz-puces span.vz-on{background:#2A1B1E;color:#fff}
+#E .vis .vz-puces span{padding:6px 12px;border-radius:99px;background:var(--rose);font-size:13px;color:var(--fo);transition:background .2s,color .2s,transform .12s}
+#E .vis .vz-puces span.vz-on{background:var(--fr);color:#fff}
 #E .vis .vz-sms{background:#E9E9EB;border-radius:18px 18px 18px 4px;padding:11px 14px;font-size:14px;line-height:1.4;color:#1E1C1B}
 #E .vis .vz-ok{font-size:12.5px;color:#3B8A5A;margin:6px 2px 0}
 /* Mon site : le studio (la forme d'avant) + En-tête · Fond · Écriture · Charms */
-#E .vis .vz-studio{background:linear-gradient(#F6E9EA,#F3ECE8);border-radius:24px;padding:10px 10px 0;overflow:hidden;margin-top:10px}
+#E .vis .vz-studio{background:linear-gradient(var(--v-h1,#F6E9EA),var(--v-h2,#F3ECE8));border-radius:24px;padding:10px 10px 0;overflow:hidden;margin-top:10px}
 #E .vis .vz-st-haut{display:flex;justify-content:space-between;align-items:center;padding:0 4px 8px}
-#E .vis .vz-st-logo{font:700 14px LoginailTitre,Jost,sans-serif;letter-spacing:-.01em}#E .vis .vz-st-fini{background:#1E1C1B;color:#fff;font-size:11.5px;padding:5px 11px;border-radius:99px}
+#E .vis .vz-st-logo{font:700 14px LoginailTitre,Jost,sans-serif;letter-spacing:-.01em}#E .vis .vz-st-fini{background:var(--fr);color:#fff;font-size:11.5px;padding:5px 11px;border-radius:99px}
 #E .vis .vz-st-tel{width:172px;height:262px;margin:0 auto;border-radius:26px;background:#111;padding:5px}
 #E .vis .vz-ms{position:relative;width:100%;height:100%;border-radius:21px;overflow:hidden}
 #E .vis .vz-ms-fond,#E .vis .vz-ms-fond2{position:absolute;inset:0;transition:opacity .5s}
@@ -107,8 +108,8 @@
 #E .vis .vz-poses img{position:absolute;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3));animation:vis-pose .45s cubic-bezier(.3,1.6,.5,1) both;z-index:2}
 @keyframes vis-pose{from{transform:scale(0) rotate(-20deg);opacity:0}}
 #E .vis .vz-st-feuille{position:relative;margin:-26px -10px 0;background:#fff;border-radius:22px 22px 0 0;padding:8px 12px 12px;text-align:center;box-shadow:0 -6px 20px -10px rgba(0,0,0,.15);z-index:3}
-#E .vis .vz-st-poignee{display:block;width:34px;height:4px;border-radius:9px;background:#E3DBD5;margin:0 auto 8px}
-#E .vis .vz-st-ong{display:flex;background:#F4EEEA;border-radius:99px;padding:3px;margin-bottom:8px}
+#E .vis .vz-st-poignee{display:block;width:34px;height:4px;border-radius:9px;background:var(--v-h1,#E3DBD5);margin:0 auto 8px}
+#E .vis .vz-st-ong{display:flex;background:var(--rose);border-radius:99px;padding:3px;margin-bottom:8px}
 #E .vis .vz-st-ong span{flex:1;padding:5px 0;border-radius:99px;font-size:11.5px;color:#6B625C;transition:background .2s,color .2s,transform .12s}
 #E .vis .vz-st-ong span.vz-on{background:#fff;color:#1E1C1B;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 #E .vis .vz-st-grille{display:none;grid-template-columns:repeat(4,1fr);gap:6px;height:102px;align-content:start}
@@ -134,7 +135,7 @@
 #E .vis .vz-col small{display:block;font-size:5px;letter-spacing:.1em;color:#8A817A}#E .vis .vz-col u{display:block;text-decoration:none;font-size:8.5px;color:#6E1E33;margin-bottom:2px}
 #E .vis .vz-col i{display:block;font-style:normal;font-size:7.5px;line-height:1.45;color:#2A1B1E}
 #E .vis .vz-img-l{position:absolute;left:0;right:0;bottom:4.5%;text-align:center;font-size:5.5px;color:#6E1E33}
-#E .vis .vz-partage{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin-top:12px;border-radius:16px;background:#2A1B1E;color:#fff;font-size:15px;transition:transform .12s}#E .vis .vz-partage svg{width:18px;height:18px}
+#E .vis .vz-partage{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin-top:12px;border-radius:99px;background:var(--fr);color:#fff;font-size:15px;transition:transform .12s}#E .vis .vz-partage svg{width:18px;height:18px}
 #E .vis .vz-pf{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#F2F2F4;border-radius:22px 22px 0 0;padding:8px 16px max(22px,env(safe-area-inset-bottom));box-shadow:0 -10px 30px -12px rgba(0,0,0,.3);transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 #E .vis .vz-pf.vz-ouvert{transform:none}
 #E .vis .vz-pf>small{display:block;text-align:center;font-size:13px;font-weight:500;color:#1E1C1B;margin:2px 0 12px}
@@ -182,7 +183,7 @@
 #E .vis-bulle h2{font:700 23px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;text-wrap:balance;margin:0;color:#fff}#E .vis-bulle p{text-wrap:balance;font-size:15.5px;margin:6px 0 0;line-height:1.4;opacity:.92}
 #E .vis-bulle.vz-entre h2,#E .vis-bulle.vz-entre p{animation:vis-entre .4s cubic-bezier(.2,.8,.2,1) both}#E .vis-bulle.vz-entre p{animation-delay:.06s}
 @keyframes vis-entre{from{opacity:0;transform:translateY(10px)}}
-#E .vis-revoir{display:block;margin:14px auto 0;border:0;background:none;font:inherit;font-size:13px;color:#776D64;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#E .vis-revoir{display:block;margin:14px auto 0;border:0;background:none;font:inherit;font-size:13px;color:#776D64;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--v-doux,#776D64)}
 @media (max-height:700px){#E .vis .vz-ms-carte small{font-size:4.5px}#E .vis .vz-ms-carte b{zoom:.75}#E .vis .vz-st-tel{width:118px;height:178px;border-radius:20px;padding:4px}#E .vis .vz-ms{border-radius:16px}#E .vis .vz-poses img{width:30px;height:30px}#E .vis .vz-st-grille{height:86px}#E .vis .vz-st-grille i{height:40px}#E .vis .vz-st-grille i img{width:32px;height:32px}#E .vis .vz-st-grille.vz-g4 i{height:86px}#E .vis .vz-st-grille.vz-g4 i>b{width:34px;height:46px}#E .vis .vz-st-feuille{margin-top:-18px}#E .vis .vz-img{width:136px}#E .vis .vz-col>div{min-height:60px}#E .vis .vz-col i{font-size:6.5px}}
 @media (max-height:640px){#E .vis .vz-reg .ligne:nth-child(3),#E .vis .vz-reg .ligne:nth-child(4){display:none}}
 @media (max-height:640px){#E .vis-bulle h2{font-size:19px}#E .vis-bulle p{font-size:14px}}
