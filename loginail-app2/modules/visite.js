@@ -15,7 +15,7 @@
    Essais : ?parcours (nouvelle pro, salon d'essai vide) ; ?visite = la montrer quand même ; ?visite=6 = commencer à l'étape 6. */
 (function () {
   const IMG = "loginail-app2/bienvenue/", VIMG = "loginail-app2/visite/";
-  const FOND = "https://loginail.fr/loginail-site/fonds-img/n08.webp";
+  const FOND = "https://loginail.fr/loginail-site/fonds-img/noeuds-bleus.webp";
   const Q = location.search;
   const FORCE = /[?&]visite\b/.test(Q), DEPART = Math.max(1, +((Q.match(/[?&]visite=(\d)/) || [])[1] || 1)) - 1;
   /* ?parcours (l'essai) : rien n'est retenu, comme le salon d'essai (on peut la revoir en rechargeant) */
@@ -45,7 +45,7 @@
 
   /* ---------- le studio « Mon site » : ce qu'on peut changer ---------- */
   const FORMES = [["Ovale", "ellipse(50% 50% at 50% 50%)"], ["Arche", "inset(0 round 50% 50% 8% 8%)"], ["Rond", "circle(50% at 50% 50%)"], ["Carré", "inset(0 round 14%)"]];
-  const FONDS = [["Rose", "linear-gradient(170deg,#FBE3EC,#F6BFD3)"], ["Cœurs", `url(${FOND}) center/cover #EAC6B9`], ["Vichy", "repeating-conic-gradient(#F2C9D4 0 25%,#FFF7F9 0 50%) 0 0/12px 12px"], ["Lilas", "linear-gradient(170deg,#F1E8FA,#CDB8EA)"]];
+  const FONDS = [["Rose", "linear-gradient(170deg,#FBE3EC,#F6BFD3)"], ["Nœuds", `url(${FOND}) center/cover #E6F0FA`], ["Vichy", "repeating-conic-gradient(#F2C9D4 0 25%,#FFF7F9 0 50%) 0 0/12px 12px"], ["Lilas", "linear-gradient(170deg,#F1E8FA,#CDB8EA)"]];
   const ECRIS = [["Douce", "italic 400 13px 'Literata Italique',Georgia,serif"], ["Chic", "italic 800 13px 'Literata Italique',Georgia,serif"], ["Fine", "500 15px 'Cormorant Garamond',Georgia,serif"], ["Moderne", "500 12px Jost,sans-serif"]];
   const CHARMS = ["coeurchrome", "cerises-roses", "noeudperle", "fraise", "coeurlilas", "coeurperles", "noeud", "boule8"];
 
@@ -123,18 +123,18 @@
 /* La story : l'appli, le menu de partage, puis un faux Instagram */
 #E .vis .vz-sto{position:relative;margin-top:22px}
 #E .vis .vz-sto .dsp-ouvre{margin:0;width:100%;text-align:left;transition:transform .12s}
-#E .vis .vz-sv{width:36px;height:50px;flex:none;border-radius:8px;background:url(${FOND}) center/cover #EAC6B9;box-shadow:0 0 0 2px #fff}
-#E .vis .vz-img{position:relative;width:160px;aspect-ratio:9/16;margin:14px auto 0;border-radius:16px;overflow:hidden;background:url(${FOND}) center/cover #EAC6B9;box-shadow:0 14px 30px -16px rgba(80,30,40,.55);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+#E .vis .vz-sv{width:36px;height:50px;flex:none;border-radius:8px;background:url(${FOND}) center/cover #E6F0FA;box-shadow:0 0 0 2px #fff}
+#E .vis .vz-img{position:relative;width:160px;aspect-ratio:9/16;margin:14px auto 0;border-radius:16px;overflow:hidden;background:url(${FOND}) center/cover #E6F0FA;box-shadow:0 14px 30px -16px rgba(31,46,92,.45);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
 #E .vis .vz-img.vz-cache2{opacity:0;transform:translateY(16px) scale(.94)}
-#E .vis .vz-img-p{position:absolute;left:8%;right:8%;top:13%;bottom:13%;background:rgba(255,250,248,.9);border-radius:10px;padding:9px 6px 6px;text-align:center}
-#E .vis .vz-img-p>b{display:block;font:italic 800 13px 'Literata Italique',Georgia,serif;color:#6E1E33;white-space:nowrap}
-#E .vis .vz-img-p>small{display:block;font-size:5.5px;letter-spacing:.2em;color:#8A817A;margin-top:4px}
-#E .vis .vz-img-p>em{display:block;font-style:normal;font-size:6.5px;letter-spacing:.14em;color:#6E1E33;margin-top:3px}
+#E .vis .vz-img-p{position:absolute;left:8%;right:8%;top:13%;bottom:13%;background:rgba(255,255,255,.86);border-radius:10px;padding:9px 6px 6px;text-align:center}
+#E .vis .vz-img-p>b{display:block;font:italic 800 13px 'Literata Italique',Georgia,serif;color:#1F2E5C;white-space:nowrap}
+#E .vis .vz-img-p>small{display:block;font-size:5.5px;letter-spacing:.2em;color:#6E7A8E;margin-top:4px}
+#E .vis .vz-img-p>em{display:block;font-style:normal;font-size:6.5px;letter-spacing:.14em;color:#1F2E5C;margin-top:3px}
 #E .vis .vz-col{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:7px}
-#E .vis .vz-col>div{background:rgba(214,190,196,.35);border-radius:6px;padding:4px 0 5px;min-height:74px}
-#E .vis .vz-col small{display:block;font-size:5px;letter-spacing:.1em;color:#8A817A}#E .vis .vz-col u{display:block;text-decoration:none;font-size:8.5px;color:#6E1E33;margin-bottom:2px}
+#E .vis .vz-col>div{background:rgba(214,230,246,.6);border-radius:6px;padding:4px 0 5px;min-height:74px}
+#E .vis .vz-col small{display:block;font-size:5px;letter-spacing:.1em;color:#6E7A8E}#E .vis .vz-col u{display:block;text-decoration:none;font-size:8.5px;color:#1F2E5C;margin-bottom:2px}
 #E .vis .vz-col i{display:block;font-style:normal;font-size:7.5px;line-height:1.45;color:#2A1B1E}
-#E .vis .vz-img-l{position:absolute;left:0;right:0;bottom:4.5%;text-align:center;font-size:5.5px;color:#6E1E33}
+#E .vis .vz-img-l{position:absolute;left:0;right:0;bottom:4.5%;text-align:center;font-size:5.5px;color:#1F2E5C}
 #E .vis .vz-partage{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin-top:12px;border-radius:99px;background:var(--fr);color:#fff;font-size:15px;transition:transform .12s}#E .vis .vz-partage svg{width:18px;height:18px}
 #E .vis .vz-pf{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#F2F2F4;border-radius:22px 22px 0 0;padding:8px 16px max(22px,env(safe-area-inset-bottom));box-shadow:0 -10px 30px -12px rgba(0,0,0,.3);transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 #E .vis .vz-pf.vz-ouvert{transform:none}
