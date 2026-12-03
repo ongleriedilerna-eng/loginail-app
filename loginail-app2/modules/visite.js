@@ -69,7 +69,7 @@
 /* une notification Loginail (comme l'iPhone) */
 #E .vis .vz-notif{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.94);border-radius:18px;padding:10px 12px;margin:10px 0 12px;box-shadow:0 10px 26px -12px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;transform:translateY(-14px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
 #E .vis .vz-notif.vz-vu{opacity:1;transform:none}
-#E .vis .vz-logo{flex:none;width:36px;height:36px;border-radius:10px;background:var(--fr);color:#fff;display:grid;place-items:center;font:italic 600 19px 'Literata Italique',Georgia,serif}
+#E .vis .vz-logo{flex:none;width:36px;height:36px;border-radius:10px;background:var(--fr);color:#fff;display:grid;place-items:center;font:700 19px LoginailTitre,Jost,sans-serif}
 #E .vis .vz-t{flex:1;min-width:0}#E .vis .vz-t small{display:block;font-size:11px;color:var(--gris);letter-spacing:.04em}#E .vis .vz-t b{display:block;font-size:14px;font-weight:500;color:#1E1C1B}#E .vis .vz-t span{display:block;font-size:12.5px;color:#4F4643}
 /* Planning en semaine : la réservation de la nuit */
 #E .vis .av-b.vz-lea{background:#fff;box-shadow:inset 0 0 0 1.5px var(--fr);transition:opacity .4s,transform .5s cubic-bezier(.3,1.4,.5,1);z-index:2}
@@ -95,7 +95,7 @@
 /* Mon site : le studio (la forme d'avant) + En-tête · Fond · Écriture · Charms */
 #E .vis .vz-studio{background:linear-gradient(#F6E9EA,#F3ECE8);border-radius:24px;padding:10px 10px 0;overflow:hidden;margin-top:10px}
 #E .vis .vz-st-haut{display:flex;justify-content:space-between;align-items:center;padding:0 4px 8px}
-#E .vis .vz-st-logo{font-size:11px;letter-spacing:.3em;font-weight:500}#E .vis .vz-st-fini{background:#1E1C1B;color:#fff;font-size:11.5px;padding:5px 11px;border-radius:99px}
+#E .vis .vz-st-logo{font:700 14px LoginailTitre,Jost,sans-serif;letter-spacing:-.01em}#E .vis .vz-st-fini{background:#1E1C1B;color:#fff;font-size:11.5px;padding:5px 11px;border-radius:99px}
 #E .vis .vz-st-tel{width:172px;height:262px;margin:0 auto;border-radius:26px;background:#111;padding:5px}
 #E .vis .vz-ms{position:relative;width:100%;height:100%;border-radius:21px;overflow:hidden}
 #E .vis .vz-ms-fond,#E .vis .vz-ms-fond2{position:absolute;inset:0;transition:opacity .5s}
@@ -179,13 +179,14 @@
 #E .vis-trou{position:absolute;z-index:10;border-radius:24px;box-shadow:0 0 0 1000px rgba(24,20,20,.76);pointer-events:none;transition:all .45s cubic-bezier(.3,.8,.2,1)}
 #E .vis-capte{position:absolute;inset:0;z-index:10;cursor:pointer}
 #E .vis-bulle{position:absolute;z-index:11;left:24px;right:24px;text-align:center;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55);transition:top .45s cubic-bezier(.3,.8,.2,1);pointer-events:none}
-#E .vis-bulle h2{font:italic 600 26px/1.2 'Literata Italique',Georgia,serif;letter-spacing:-.01em;text-wrap:balance;margin:0;color:#fff}#E .vis-bulle p{text-wrap:balance;font-size:15.5px;margin:6px 0 0;line-height:1.4;opacity:.92}
+#E .vis-bulle h2{font:700 23px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;text-wrap:balance;margin:0;color:#fff}#E .vis-bulle p{text-wrap:balance;font-size:15.5px;margin:6px 0 0;line-height:1.4;opacity:.92}
 #E .vis-bulle.vz-entre h2,#E .vis-bulle.vz-entre p{animation:vis-entre .4s cubic-bezier(.2,.8,.2,1) both}#E .vis-bulle.vz-entre p{animation-delay:.06s}
 @keyframes vis-entre{from{opacity:0;transform:translateY(10px)}}
 #E .vis-revoir{display:block;margin:14px auto 0;border:0;background:none;font:inherit;font-size:13px;color:#776D64;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media (max-height:700px){#E .vis .vz-ms-carte small{font-size:4.5px}#E .vis .vz-ms-carte b{zoom:.75}#E .vis .vz-st-tel{width:118px;height:178px;border-radius:20px;padding:4px}#E .vis .vz-ms{border-radius:16px}#E .vis .vz-poses img{width:30px;height:30px}#E .vis .vz-st-grille{height:86px}#E .vis .vz-st-grille i{height:40px}#E .vis .vz-st-grille i img{width:32px;height:32px}#E .vis .vz-st-grille.vz-g4 i{height:86px}#E .vis .vz-st-grille.vz-g4 i>b{width:34px;height:46px}#E .vis .vz-st-feuille{margin-top:-18px}#E .vis .vz-img{width:136px}#E .vis .vz-col>div{min-height:60px}#E .vis .vz-col i{font-size:6.5px}}
 @media (max-height:640px){#E .vis .vz-reg .ligne:nth-child(3),#E .vis .vz-reg .ligne:nth-child(4){display:none}}
-@media (max-height:600px){#E .vis-bulle h2{font-size:23px}#E .vis .vz-img{width:116px}#E .vis .vz-st-haut{display:none}#E .vis .vz-studio{padding-top:8px}#E .vis .vz-st-tel{width:96px;height:146px}}
+@media (max-height:640px){#E .vis-bulle h2{font-size:19px}#E .vis-bulle p{font-size:14px}}
+@media (max-height:600px){#E .vis-bulle h2{font-size:18px}#E .vis .vz-img{width:116px}#E .vis .vz-st-haut{display:none}#E .vis .vz-studio{padding-top:8px}#E .vis .vz-st-tel{width:96px;height:146px}}
 @media (prefers-reduced-motion:reduce){#E .vis *,#E .vis{transition:none!important;animation:none!important}}`;
   document.head.appendChild(st);
 
@@ -373,7 +374,7 @@
     if (!V || V.n < 0) return;
     const z = zoom(), O = V.o.getBoundingClientRect(), r0 = q(`[data-e="${V.cible || ET[V.n][1]}"]`).getBoundingClientRect();
     const r = { left: (r0.left - O.left) / z, top: (r0.top - O.top) / z, width: r0.width / z, height: r0.height / z }; r.bottom = r.top + r.height;
-    const m = 8, H = V.o.offsetHeight, trou = q(".vis-trou"), bulle = q(".vis-bulle"), bas = V.o.classList.contains("vz-igon") || V.cible === "e-pf" ? 16 : 100;
+    const m = 8, H = V.o.offsetHeight, trou = q(".vis-trou"), bulle = q(".vis-bulle"), bas = V.o.classList.contains("vz-igon") || V.cible === "e-pf" ? 16 : (V.o.offsetHeight < 600 ? 74 : 100);
     Object.assign(trou.style, { left: r.left - m + "px", top: r.top - m + "px", width: r.width + 2 * m + "px", height: r.height + 2 * m + "px" });
     const bh = bulle.offsetHeight, dessous = H - (r.bottom + m + 22) - bh - bas, dessus = r.top - m - 22 - bh - 12;
     let y = (dessous >= 0 || dessous >= dessus) ? r.bottom + m + 22 : r.top - m - bh - 22; y = Math.max(14, Math.min(y, H - bh - bas)); bulle.style.top = y + "px";
