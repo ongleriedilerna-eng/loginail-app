@@ -86,6 +86,16 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
     if (anim === "out") { anim = ""; h = `<div class="at-ecran at-out">${h}</div>`; }
     return h; };
 
+  /* ---------- 1 bis. 03/12 (Marie : « en attente ce jour-là, je le veux pas là, un sablier en rond à droite ; là ça baisse le calendrier ») ----------
+     Agenda : la pastille sous les jours (modules/attente.js) devient le même rond sablier, à gauche des ronds du haut,
+     avec le nombre de clientes en attente CE jour-là. On le touche : la fiche du jour (data-at="voir", attente.js). */
+  const ag0 = VUES.ag;
+  VUES.ag = () => { let h = ag0(); const m = h.match(/<button class="at-pil"[\s\S]*?<\/button>/);
+    if (!m || !h.includes('<div class="v-ronds">')) return h;
+    const n = +((m[0].match(/<i>(\d+)<\/i>/) || [])[1] || 0); if (!n) return h;
+    const r = `<button class="v-rondb at-rond" data-at="voir" aria-label="${pluriel(n)} en attente ce jour-là">${SAB}<i>${n > 99 ? "99+" : n}</i></button>`;
+    return h.replace(m[0], "").replace('<div class="v-ronds">', '<div class="v-ronds">' + r); };
+
   /* ---------- 2. l'écran « Liste d'attente » ---------- */
   function ecran() {
     const L = A.liste(), n = combien(), salon = (S.profil && S.profil.nom_salon) || "votre prothésiste";
