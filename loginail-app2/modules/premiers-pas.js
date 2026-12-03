@@ -29,7 +29,7 @@
   const PASSE = k => `<button class="pp-pas" data-pp="${k}">Je n’en ai pas encore</button>`;
   const P = [
     ["Importe tes clientes", "Depuis Planity, Treatwell, ton téléphone ou un fichier. Rien à retaper.", `<button class="pp-b" data-s5="plusieurs">Importer mes clientes</button>${PASSE("pas1")}`, "Tes clientes sont là"],
-    ["Note tes rendez-vous déjà prévus", "Ceux de ton ancien agenda : tout est au même endroit, les rappels SMS partent tout seuls.", `<button class="pp-b" data-a="recopie">Recopier mes rendez-vous</button>${PASSE("pas2")}`, "Tes rendez-vous sont là"],
+    ["Note tes rendez-vous déjà prévus", "Ceux de ton ancien agenda : tout est au même endroit, les rappels SMS partent tout seuls.", `<button class="pp-b" data-a="recopie">Dicter mes rendez-vous</button>${PASSE("pas2")}`, "Tes rendez-vous sont là"],
     ["Crée ton site", "1 minute, rien à écrire. Tes clientes réservent dessus, jour et nuit.", `<button class="pp-b" data-go="si">Créer mon site</button>`, "Ton site est prêt"]];
   const carte = () => {
     const f = etat(), n = f.filter(Boolean).length;
