@@ -140,6 +140,24 @@ html #E .po-dt .po-tw,html #E.ouv-doux .po-dc .po-dt .po-tw{color:#2F4C7A}
 html #E.ouv-doux .po-phr b{color:#2F4C7A!important}
 html #E.ouv-doux .po-btn.po-mmail{background:#E6F1FB;color:#1F2B40}
 html #E.ouv-doux .po-hmot{color:#1C2B4B}
+/* 03/12 (Marie : « on change tout ») : les écrans suivants de la 1re ouverture en Ciel aussi (e-mail, code, prénom, Enchantée, lien, Ton site t'attend) :
+   fond blanc ciel, bande du haut bleu très clair sans halo, mots qui ressortent et petits titres en bleu #2F4C7A, bouton principal en pilule bleue pleine
+   (au lieu du nacré rose-lilas), champs entourés de bleu, logo bleu nuit. La page de création du site (loginail-creer) est déjà en Ciel. */
+html #E .po,html #E .po-f,html #E .po-fin{background:#F8FBFE;color:#1F2B40}
+html #E .po-f{box-shadow:0 -10px 30px -18px rgba(28,43,75,.35)}
+html #E .po-photo.po-motc{background:#E6F1FB}
+html #E .po em,html #E .po .po-k,html #E .po-prix b{color:#2F4C7A!important;-webkit-text-fill-color:#2F4C7A!important}
+html #E .po-btn.nacre{background:#2F4C7A;animation:none;text-shadow:none;box-shadow:0 12px 24px -14px rgba(28,43,75,.6)}
+html #E .po-btn.nacre:active{background:#243C61}
+html #E .po-saisie{box-shadow:0 0 0 2px #A9C6E8,0 8px 20px -14px rgba(47,76,122,.45)!important}
+html #E #po-6 input{box-shadow:0 0 0 1.5px #D5DFEC}
+html #E .po i.on{background:#2F4C7A}html #E .po-f i:not(.on){background:#DCE6F2}
+html #E .po-coller{background:#E6F1FB;color:#1F2B40}
+html #E .po-retour,html #E .po-logo:not(.blanc){color:#1C2B4B}html #E .po-logo:not(.blanc) i{background:#1C2B4B}
+html #E .po-eto{color:#A9C6E8}
+html #E:has(.po) .toast{background:#2F4C7A}   /* les petits messages (« Code envoyé »…) pendant la 1re ouverture */
+html #E .po-dch>span::before{background:radial-gradient(circle,rgba(169,198,232,.75),rgba(169,198,232,0) 65%)}   /* la lueur derrière un charm du rond : bleue */
+html #E .po-pai2{color:#2F4C7A!important}html #E .po-pai2:nth-of-type(2n){color:#9CC3EA!important}
 .ecran.ouv-cache{opacity:0}
 .ecran.ouv-cache.ouv-go{opacity:1;transition:opacity .35s ease}
 @media (prefers-reduced-motion:reduce){.ouv .lg{animation:none;opacity:1;transform:none}.ouv,.ouv *{transition:none!important}}
