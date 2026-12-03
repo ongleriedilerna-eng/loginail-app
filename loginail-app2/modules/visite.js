@@ -211,6 +211,8 @@
 #E .vis .vz-ig-p1{background:#fff;color:#111}#E .vis .vz-ig-p1 i{width:20px;height:20px;border-radius:50%;background:url(${VIMG}fille.jpg) center/cover}
 #E .vis .vz-ig-p2{background:rgba(255,255,255,.14);color:#fff}
 #E .vis .vz-ig-msg,#E .vis .vz-ig-coeur{display:none!important}
+#E .vis .vz-sto-t{position:absolute;left:50%;bottom:58px;transform:translateX(-50%) translateY(8px);padding:8px 14px;border-radius:99px;background:rgba(20,22,30,.86);color:#fff;font-size:13px;white-space:nowrap;opacity:0;transition:opacity .25s,transform .3s;z-index:3}
+#E .vis .vz-sto.vz-enr .vz-sto-t{opacity:1;transform:translateX(-50%)}
 #E .vis .vz-ig-c{overflow:hidden;border-radius:14px;width:max-content;margin:0 auto}
 #E .vis .vz-lien{position:absolute;left:50%;bottom:9%;transform:translateX(-50%) scale(.6);opacity:0;display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:9px;background:#fff;color:#2F6FEB;font:600 12px system-ui,-apple-system,sans-serif;letter-spacing:.02em;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:opacity .3s,transform .45s cubic-bezier(.3,1.5,.5,1);z-index:3}
 #E .vis .vz-lien svg{width:14px;height:14px}
@@ -358,7 +360,7 @@
        <b class="vz-doigt"></b></div></div>`;
     const story = `<div class="vz-sto">
       <div class="dsp-ouvre"><span class="vz-sv" aria-hidden="true"></span><span class="dsp-t"><b>Partager mes dispos</b><small>Ta story de la semaine ou du mois, en 1 clic</small></span><span class="dsp-fl" aria-hidden="true">›</span></div>
-      ${img}<div class="vz-partage">${IC.partage}Partager en story</div><b class="vz-doigt"></b></div>`;
+      ${img}<div class="vz-partage">${IC.partage}Partager en story</div><div class="vz-sto-t">Image enregistrée dans tes photos ✓</div><b class="vz-doigt"></b></div>`;
     return `<div class="vis-main">
  <section class="vz-page" data-p="acc">
   <div class="v-haut v-haut-acc"><div class="tete"><div><h1 style="--n:${titre.length}">${Gd(JL[a.getDay()])} <em>${jn(a)} ${ML[a.getMonth()]}</em></h1></div></div></div>
@@ -443,7 +445,7 @@
     ["cl", "e-notes", "Tu te souviens de tout", "Son métier, son chat, son café : un toucher, c’est noté."],
     ["cl", "e-sms", "Plus de lapins", "La veille, le SMS de rappel part tout seul."],
     ["si", "e-site", "Ton site, tu le décores", "En-tête, fond, écriture, charms : touche, ça change sur ton site."],
-    ["si", "e-story", "Tes dispos en story", "Un toucher dans l’appli : ta story est sur Instagram."],
+    ["si", "e-story", "Tes dispos en story", "Un toucher : l’image de ta story est enregistrée."],
     ["ag", "e-md", "Tes dispos par message", "Tu touches tes heures libres…"],
     ["re", "e-reg", "Tes règles", "Ici, acompte, rappels, fidélité : tu choisis."]].map(e => e.map(s => s.replace(/ ([:?!])/g, " $1")));
 
@@ -514,7 +516,7 @@
   /* la story : on sort de l'appli → Instagram (et on y revient quand on change d'étape) */
   function finIG() {
     V.o.classList.remove("vz-igon"); V.cible = null;
-    q(".vz-ig").classList.remove("vz-poste", "vz-cli", "vz-rs"); { const R = q(".vz-resa"); R.classList.remove("vz-pret", "vz-fait"); R.querySelectorAll(".vz-on").forEach(x => x.classList.remove("vz-on")); } q(".vz-pf").classList.remove("vz-ouvert"); q(".vz-vues").classList.remove("vz-vu"); q(".vz-n3").classList.remove("vz-vu"); q(".vz-coeurs").innerHTML = "";
+    q(".vz-ig").classList.remove("vz-poste", "vz-cli", "vz-rs"); q(".vz-sto").classList.remove("vz-enr"); { const R = q(".vz-resa"); R.classList.remove("vz-pret", "vz-fait"); R.querySelectorAll(".vz-on").forEach(x => x.classList.remove("vz-on")); } q(".vz-pf").classList.remove("vz-ouvert"); q(".vz-vues").classList.remove("vz-vu"); q(".vz-n3").classList.remove("vz-vu"); q(".vz-coeurs").innerHTML = "";
     qa(".vz-doigt").forEach(d => { if (!d.closest(".vz-st-feuille")) d.style.opacity = 0; });
   }
   const JOUE = {
@@ -525,13 +527,13 @@
       const W = q(".vz-mdw"), M = q(".vz-md"), C = q(".vz-conv"), B = M.querySelector(".vz-md-b"), K = M.querySelectorAll(".vz-md-c span");
       W.className = "vz-mdw"; M.className = "vz-md"; C.className = "vz-conv"; K.forEach(x => x.classList.remove("vz-on")); B.textContent = "Copier mes dispos";
       const dit = t => tard(t[0], () => { const b = q(".vis-bulle p"); b.style.transition = "opacity .18s"; b.style.opacity = 0; tard(180, () => { b.textContent = t[1].replace(/ ([:?!])/g, " $1"); b.style.opacity = 1; }); });
-      [[3300, "…tu les copies…"], [5000, "…tu les colles dans ton message."], [7600, "Elle répond, et tu notes son rendez-vous."]].forEach(dit);
+      [[1900, "…tu les copies…"], [3500, "…tu les colles dans ton message."], [6000, "Elle répond, et tu notes son rendez-vous."]].forEach(dit);
       const ch = [M.querySelector('[data-h="0-09H00"]'), M.querySelector('[data-h="0-14H00"]'), M.querySelector('[data-h="1-10H30"]')];
-      ch.forEach((c, i) => c && appuie(null, c, 700 + i * 750, () => { c.classList.add("vz-on"); B.textContent = `Copier ${i + 1} heure${i ? "s" : ""}`; }));
-      appuie(null, B, 3600, () => M.classList.add("vz-cp"));
-      tard(5100, () => W.classList.add("vz-c2"));
-      tard(6000, () => C.classList.add("vz-b1"));
-      tard(7900, () => C.classList.add("vz-b2"));
+      ch.forEach((c, i) => c && appuie(null, c, 300 + i * 300, () => { c.classList.add("vz-on"); B.textContent = `Copier ${i + 1} heure${i ? "s" : ""}`; }));
+      appuie(null, B, 2000, () => M.classList.add("vz-cp"));
+      tard(3500, () => W.classList.add("vz-c2"));
+      tard(4300, () => C.classList.add("vz-b1"));
+      tard(6200, () => C.classList.add("vz-b2"));
     },
     "e-sms": () => { const M = q(".vz-msg"); M.className = "vz-msg"; tard(400, () => M.classList.add("vz-m1")); tard(1500, () => M.classList.add("vz-m2")); tard(2200, () => M.classList.add("vz-m3")); },
     /* Tu te souviens de tout : le doigt écrit son métier, dit « oui » au chat, choisit son café ; sa carte de fidélité gagne un rond */
@@ -556,16 +558,18 @@
       /* 03/12 soir (Marie : « plus court et plus compréhensible : directement le carré Instagram, envoyer un message, le cœur ») :
          on arrive directement sur la story postée, puis CÔTÉ CLIENTE : « Réserver », son heure, c'est réservé → la pro reçoit la réservation */
       const dit = t => tard(t[0], () => { const b = q(".vis-bulle p"); b.style.transition = "opacity .18s"; b.style.opacity = 0; tard(180, () => { b.textContent = t[1].replace(/ ([:?!])/g, " $1"); b.style.opacity = 1; }); });
-      im.classList.remove("vz-cache2");
-      V.o.classList.add("vz-igon"); ig.classList.add("vz-poste"); V.cible = "e-ig"; [80, 560].forEach(t => tard(t, place));
-      tard(700, () => q(".vz-vues").classList.add("vz-vu"));
-      [[1500, "Ta cliente la voit et touche « Réserver »…"], [3500, "…elle choisit son heure…"], [5800, "…et c’est dans ton agenda. Sans rien faire !"]].forEach(dit);
-      tard(1500, () => ig.classList.add("vz-cli"));
+      /* 03/12 soir (Marie : « il faut quand même qu'il y ait "enregistré l'image" ») : comme la vraie appli, « Partager en story » enregistre l'image dans ses photos */
+      im.classList.remove("vz-cache2"); bo.classList.remove("vz-enr");
+      appuie(null, bo.querySelector(".vz-partage"), 700, () => bo.classList.add("vz-enr"));
+      tard(2300, () => { bo.classList.remove("vz-enr"); V.o.classList.add("vz-igon"); ig.classList.add("vz-poste"); V.cible = "e-ig"; [80, 560].forEach(t => tard(t, place)); });
+      tard(3000, () => q(".vz-vues").classList.add("vz-vu"));
+      [[2300, "Tu la postes sur Instagram."], [3700, "Ta cliente la voit et touche « Réserver »…"], [5700, "…elle choisit son heure…"], [8000, "…et c’est dans ton agenda. Sans rien faire !"]].forEach(dit);
+      tard(3700, () => ig.classList.add("vz-cli"));
       const R = ig.querySelector(".vz-resa"), H1 = R.querySelector('[data-h="1"]');
-      appuie(null, ig.querySelector(".vz-lien"), 2300, () => ig.classList.add("vz-rs"));
-      appuie(null, H1, 3800, () => { H1.classList.add("vz-on"); R.classList.add("vz-pret"); });
-      appuie(null, R.querySelector(".vz-resa-btn"), 4800, () => R.classList.add("vz-fait"));
-      tard(5800, () => { ig.classList.remove("vz-cli"); q(".vz-n3").classList.add("vz-vu"); });
+      appuie(null, ig.querySelector(".vz-lien"), 4500, () => ig.classList.add("vz-rs"));
+      appuie(null, H1, 6000, () => { H1.classList.add("vz-on"); R.classList.add("vz-pret"); });
+      appuie(null, R.querySelector(".vz-resa-btn"), 7000, () => R.classList.add("vz-fait"));
+      tard(8000, () => { ig.classList.remove("vz-cli"); q(".vz-n3").classList.add("vz-vu"); });
     } };
   function etape(i) {
     const avant = V.n >= 0 ? ET[V.n][0] : null; V.n = i; const [p, id, t, tx] = ET[i], m = q(".vis-main");
