@@ -34,10 +34,13 @@
     { id: "sauge", nom: "Sauge", c: "#F7F8F4", rose: "#E4EBE1", acc: "#4F6E55", fonce: "#1F2A22", h1: "#D6E2D3", h2: "#EEF2EB" },
     { id: "lavande", nom: "Lavande", c: "#F9F8FB", rose: "#ECE6F3", acc: "#76589A", fonce: "#241E2C", h1: "#DED3EC", h2: "#F2EDF7" },
     { id: "terracotta", nom: "Terracotta", c: "#FBF7F4", rose: "#F4E3DA", acc: "#A4502F", fonce: "#2E1C15", h1: "#EFD3C4", h2: "#F7EAE2" }];   /* 02/12 (Marie) : Bleu nuit enlevé (« trop de couleurs ») */
+  /* 03/12 (Marie : « le 1 d'avant ») : en Ciel, vue Semaine un peu plus foncée ; jour fermé bleuté au lieu de beige ; colonne du jour bleue */
+  Object.assign(T.find(t => t.id === "ciel"), { s1: "#C6E0F7", s2: "#E2EDF9", ferme: "#EEF2F7", auj: "rgba(47,76,122,.06)" });
   const teinte = () => T.find(t => t.id === lit("loginail-appli-teinte", "rose")) || T[0];
   /* les anciennes règles des modules (boutons noirs, var(--acc), var(--noir)) prennent le brun foncé de la teinte */
   const poseTeinte = () => { const t = teinte(), s = document.documentElement.style;
     ["c", "rose", "acc", "fonce", "h1", "h2"].forEach(k => s.setProperty("--v-" + k, t[k]));
+    ["s1", "s2", "ferme", "auj"].forEach(k => t[k] ? s.setProperty("--v-" + k, t[k]) : s.removeProperty("--v-" + k));   /* vue Semaine : seulement en Ciel ; les autres couleurs gardent h1 / h2 */
     s.setProperty("--noir", t.fonce); s.setProperty("--creme", t.c); s.setProperty("--acc", t.acc); s.setProperty("--gris", t.doux || "#776D64"); s.setProperty("--v-doux", t.doux || "#776D64");
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t.h2; };
   poseTeinte();

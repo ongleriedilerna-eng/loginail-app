@@ -62,30 +62,30 @@
 #E .av-tj b{display:block;font-weight:500;font-size:14px}
 #E .av-tj.auj b{color:var(--v-acc,#B5475E)}
 /* 28/11 (D150, Marie : « je vois mal qu'on est à aujourd'hui ») : en Semaine, la case du jour en rose plein + « auj. », sa colonne teintée */
-#E .av-g .av-tj.auj,#E .av-g.defile>.av-tj.auj{margin:2px;height:40px;padding:2px 0;border-radius:11px;background:var(--v-acc,#B5475E);color:#fff;font-weight:600;box-shadow:0 3px 10px rgba(181,71,94,.28)}
+#E .av-g .av-tj.auj,#E .av-g.defile>.av-tj.auj{margin:2px;height:40px;padding:2px 0;border-radius:11px;background:var(--v-acc,#B5475E);color:#fff;font-weight:600;box-shadow:0 3px 10px color-mix(in srgb,var(--v-acc,#B5475E) 28%,transparent)}
 #E .av-g .av-tj.auj b,#E .av-g .av-tj.auj .fer-n{color:#fff}
-#E .av-col.auj{background:color-mix(in srgb,var(--v-acc,#B5475E) 7.5%,transparent)}   /* 03/12 (Marie) : en Ciel, la colonne du jour était rose */
+#E .av-col.auj{background:var(--v-auj,color-mix(in srgb,var(--v-acc,#B5475E) 7.5%,transparent))}   /* 03/12 (Marie) : en Ciel, la colonne du jour était rose */
 #E .av-col,#E .av-hh{position:relative;min-width:0}
 #E .av-col{border-left:1px solid rgba(30,28,27,.07);cursor:pointer}
-#E .av-col.ferme{background:#F4F1EE}
+#E .av-col.ferme{background:var(--v-ferme,#F4F1EE)}   /* 03/12 : en Ciel #EEF2F7 (vernis.js) */
 #E .av-hh i{position:absolute;right:3px;font:400 10px Jost,sans-serif;color:#7A716B;transform:translateY(-50%)}
 #E .av-col u{position:absolute;left:0;right:0;height:1px;background:rgba(30,28,27,.05);pointer-events:none}
 #E .av-col s{position:absolute;left:0;right:0;height:2px;background:var(--v-acc,#B5475E);pointer-events:none;z-index:2}
 #E .av-col s:before{content:"";position:absolute;left:-1px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--v-acc,#B5475E)}
-#E .av-b{position:absolute;box-sizing:border-box;min-height:12px;margin:0;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:1px 1px 0 2px;border:0;border-radius:6px;background:var(--v-h1,#EFCFD3);color:inherit;font:400 9px/10px Jost,sans-serif;text-align:left;cursor:pointer}
+#E .av-b{position:absolute;box-sizing:border-box;min-height:12px;margin:0;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:1px 1px 0 2px;border:0;border-radius:6px;background:var(--v-s1,var(--v-h1,#EFCFD3));color:inherit;font:400 9px/10px Jost,sans-serif;text-align:left;cursor:pointer}
 #E .av-b>span{display:block;flex:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:-.01em}
 #E .av-b>.av-h{text-overflow:clip}
 #E .av-b>.av-n{font-weight:500;font-size:9.6px}
 #E .av-b>.av-p{font-size:8.8px}
 #E .av-b.bloc{background:#E6E0DA}
-#E .av-b.fini{background:var(--v-h2,#F8EBED);color:#51474A}
+#E .av-b.fini{background:var(--v-s2,var(--v-h2,#F8EBED));color:#51474A}
 #E .av-b.bloc.fini{background:#EEEAE6}
 #E .av-b.etroit{padding:1px 0 0 1px}
 #E .av-b.abs{background:repeating-linear-gradient(135deg,#F1ECE6 0 5px,#E9E2DA 5px 10px)}
 #E .av-m{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);padding:8px}
 #E .av-m>small{display:grid;place-items:center;font-size:11px;color:#7A716B}
 #E .av-m button{min-width:0;padding:0;border:0;border-radius:12px;background:none;color:inherit;font:inherit;font-size:15px;line-height:1.1;cursor:pointer}
-#E .av-m button.auj{background:var(--v-acc,#B5475E);color:#fff;font-weight:600;box-shadow:0 3px 10px rgba(181,71,94,.28)}   /* D150 : le jour en rose plein */
+#E .av-m button.auj{background:var(--v-acc,#B5475E);color:#fff;font-weight:600;box-shadow:0 3px 10px color-mix(in srgb,var(--v-acc,#B5475E) 28%,transparent)}   /* D150 : le jour en rose plein */
 #E .av-m button i{display:block;height:13px;font-style:normal;font-size:10.5px;white-space:nowrap;color:var(--v-acc,#B5475E)}
 #E .av-m button.auj.auj i{color:#fff}
 #E .av-jours{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
