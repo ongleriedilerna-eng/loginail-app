@@ -330,8 +330,9 @@
       if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); } await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit(BL.tj ? (genes.length ? "Journée bloquée ✓ Tes rendez-vous restent" : "Journée bloquée ✓") : BL.fj ? (genes.length ? "Bloqué jusqu’au soir ✓ Tes rendez-vous restent" : "Bloqué jusqu’au soir ✓") : "Créneau bloqué ✓"); }
     else if (k === "plusieurs") feuillePlusieurs();
     else if (k === "pl-ok") { const deja = new Set(S.clientes.map(c => nomCli(c).toLowerCase())), igDeja = new Set(S.clientes.map(c => c.instagram).filter(Boolean)), l = lis(E.querySelector("#s5-liste").value).filter((c, i, t) => !deja.has(nomCli(c).toLowerCase()) && !(c.instagram && igDeja.has(c.instagram)) && t.findIndex(x => nomCli(x).toLowerCase() === nomCli(c).toLowerCase()) === i); if (!l.length) return dit("Ces clientes sont déjà dans ta liste"); a.disabled = true; a.textContent = "Un instant…";
-      const { error } = await sb.from("clientes").insert(l); if (error) { a.disabled = false; a.textContent = "Ajouter"; return dit("Oups, ça n’a pas marché. Réessaie."); }
-      const { data } = await sb.from("clientes").select("*").order("prenom"); S.clientes = data || []; brEcrit(""); ferme(); rendu(); dit(l.length > 1 ? l.length + " clientes ajoutées ✓" : "Cliente ajoutée ✓"); }
+      const { data: neuves, error } = await sb.from("clientes").insert(l).select(); if (error) { a.disabled = false; a.textContent = "Ajouter"; return dit("Oups, ça n’a pas marché. Réessaie."); }
+      const { data, error: e2 } = await sb.from("clientes").select("*").order("prenom"); if (!e2 && data) S.clientes = data; else S.clientes = S.clientes.concat(neuves || []);   /* 04/12 (T-46) : jamais vidée si la relecture rate */
+      brEcrit(""); ferme(); rendu(); dit(l.length > 1 ? l.length + " clientes ajoutées ✓" : "Cliente ajoutée ✓"); }
   }, true);
 })();
 
