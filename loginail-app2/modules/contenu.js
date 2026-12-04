@@ -101,7 +101,7 @@
     <button class="btn" data-cs-ok="presta" data-i="${i}" style="width:100%;margin-top:10px">Enregistrer</button>
     ${i>=0?`<button class="cs-sup" data-cs-sup="${i}">Supprimer ${LP.estPlus(p)?"ce petit plus":"cette prestation"}</button>`:""}`};
   /* --- Horaires --- */
-  MSF["ms-horaires"]=()=>{const h=lit().horaires||Array(7).fill(null),hp=h.find(x=>x&&x.pd&&x.pf);/* 21/11 (Marie) : « Je ferme le midi », une pause pour tous les jours ouverts */return croix+`<h3>Horaires</h3><div class="sous">Ils s’affichent sur ton site</div>
+  MSF["ms-horaires"]=()=>{const h=lit().horaires||Array(7).fill(null),hp=h.find(x=>x&&x.pd&&x.pf);/* 21/11 (Marie) : « Je ferme le midi », une pause pour tous les jours ouverts */return croix+`<h3>Mes horaires</h3><div class="sous">Tes clientes réservent seulement dans ces heures</div>
     <div class="cs-p${hp?" on":""}" data-cs-midi><div class="r"><div>Je ferme le midi<span>Pas de réservation pendant la pause</span></div><button class="sw${hp?" on":""}" data-cs-psw aria-label="Je ferme le midi"></button></div><div class="cs-hr">Pause de<input type="time" data-cs-pd value="${hp?hp.pd:"12:00"}">à<input type="time" data-cs-pf value="${hp?hp.pf:"14:00"}"></div></div>
     <div class="liste" style="margin-top:12px;padding:0">${JOURS.map((j,i)=>{const x=h[i];return `<div class="cs-h${x?"":" ferme"}" data-cs-j="${i}"><b>${j}</b><span style="display:flex;align-items:center;gap:8px">${x?"":'<span class="cs-f">Fermé</span>'}<button class="sw${x?" on":""}" data-cs-sw></button></span>
       <div class="cs-hr">De<input type="time" data-cs-de value="${x?x.d:"09:00"}">à<input type="time" data-cs-a value="${x?x.f:"18:00"}"></div></div>`}).join("")}</div>
@@ -122,7 +122,8 @@
     <button class="btn" data-cs-ok="apropos" style="width:100%;margin-top:12px">Enregistrer</button>`};
   /* --- après chaque enregistrement : la page Mon site et l'aperçu se mettent à jour --- */
   const toast=(e,t)=>{const z=e&&e.querySelector(".toast");if(!z)return;z.textContent=t;z.classList.add("on");clearTimeout(z._t);z._t=setTimeout(()=>z.classList.remove("on"),1900)};
-  const apres=(e,t)=>{document.querySelectorAll('.vue[data-p="si"]').forEach(vu=>{const y=vu.scrollTop;vu.innerHTML=MS.rgk();vu.scrollTop=y});
+  /* 04/12 (R-08) : on redessine l'écran Mon site d'AUJOURD'HUI (VUES.si, v9), plus l'ancien (MS.rgk : « Modifier mon site », « Mon style »…) */
+  const apres=(e,t)=>{document.querySelectorAll('.vue.on[data-p="si"]').forEach(vu=>{const y=vu.scrollTop;vu.innerHTML=VUES.si();vu.scrollTop=y});
     document.querySelectorAll(".ms2-apercu iframe").forEach(f=>{f.src="loginail-creer/pret.html?public&appli="+Date.now()});
     if(e)e.classList.remove("fe");toast(e,t)};
   document.addEventListener("input",e=>{const t=e.target;if(!t.matches)return;
@@ -181,7 +182,7 @@
     if(k==="adresse"){fc.querySelectorAll("[data-cs-k]").forEach(i=>b[i.dataset.csK]=i.value.trim());b.acces=b.acces||{};fc.querySelectorAll("[data-cs-a]").forEach(i=>{const v=i.value.trim();if(v)b.acces[i.dataset.csA]=v;else delete b.acces[i.dataset.csA]});
       b.adresseCachee=fc.querySelector("[data-cs-cache]").classList.contains("on")}
     if(k==="apropos")b.presentation=fc.querySelector("[data-cs-txt]").value.trim();
-    if(!ecrit(b))return;apres(e,"Enregistré ✓ · ton site est à jour")},true);
+    if(!ecrit(b))return;apres(e,k==="horaires"?"Horaires enregistrés":"Enregistré ✓ · ton site est à jour")},true);
   /* les petits résumés sous chaque ligne de « Mon contenu » */
   const resume=()=>{const b=lit();const h=b.horaires||[];const ouv=h.filter(Boolean).length;
     const R={"ms-presta":(b.prestations||[]).length+" prestations","ms-horaires":ouv?ouv+" jours ouverts"+(h[0]?" · "+h[0].d+" – "+h[0].f:""):"À remplir","ms-adresse":b.adresseCachee?(b.ville||"")+" · adresse cachée":[b.rue,b.ville].filter(Boolean).join(", ")||"À remplir","ms-apropos":b.presentation?"Ton texte est en ligne":"À remplir"};
