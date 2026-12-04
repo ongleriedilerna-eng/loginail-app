@@ -491,4 +491,17 @@ html.v9 .v9-pr-fin{display:flex;flex-direction:column;gap:8px;margin-top:18px;pa
 html.v9 .v9-pr-fin button{height:46px;border-radius:23px;border:0;background:#f3f4f6;color:inherit;font:500 16px Jost,sans-serif}
 html.v9 .v9-pr-fin button.oui{background:#e7f6ec;color:#1c7a3e;font-weight:600}
 `;
+
+  /* ---------- 04/12 (Marie : « ajoute les ») : coins « à la Apple » (squircle) ----------
+     Seulement sur les cartes, fenêtres et carrés arrondis ; les ronds et les pilules restent ronds.
+     Un téléphone qui ne connaît pas corner-shape garde simplement l'arrondi normal. */
+  st.textContent += `
+@supports (corner-shape: squircle){
+html.v9 body #E .vue :is(.liste,.v-prochain,.anh,.avg,.rl,.v-apercu,.cf,.v-cr,.v-maint,.blanche,.at-carte),
+html.v9 #E :is(.v9-liste,.v9-ic,.v9-compte,.pro-carte,.cartes,.carte),
+html.v9 #E .vue[data-p="ag"] .pap .pr, html.v9 body #E .vue label.cherche,
+html.v9 #E .fc.v9-fc :is(.fi-noire,.fp-env,.fi-prdv,.sv-b,.dt-plus,.dt-l,.dt-ban), html.v9 #E .fc.v9-fc :is(.fp-env,.fi-prdv)>svg,
+html.v9 #E .feuille, html.v9 .v9-pr-m, html.v9 #E .ep-menu, html.v9 #E .av-menu
+{corner-shape:squircle}
+}`;
 })();
