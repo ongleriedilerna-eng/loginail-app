@@ -52,6 +52,7 @@ label.btn{display:flex!important;align-items:center;justify-content:center}
     ["Comment relancer une cliente qui ne revient pas ?", "Clientes › « À relancer » : ce sont les clientes pas revenues depuis 6 semaines. « Lui écrire » ouvre tes Messages avec un texte tout prêt. Tu peux changer ce texte dans Réglages › Mon message de relance."],
     ["Comment voir ce que j’ai gagné ?", "Réglages › Mon bilan : ce mois-ci, cette semaine, ce qui est encore prévu, tes nouvelles clientes."],
   ];
+  window.__aideQR = QR;   /* 05/12 (egal-accueil.js) : la fenêtre de la maquette (questions qui s'ouvrent) relit les mêmes réponses */
   let FIL = [];
   const dessine = () => { const z = document.querySelector(".fc .ai-fil"); if (!z) return; z.innerHTML = FIL.map(m => `<div class="ai-m ${m.role === "user" ? "elle" : "lui"}">${esc(m.content)}</div>`).join("");
     const f = document.querySelector(".feuille"); if (f && FIL.length) f.scrollTop = f.scrollHeight; };
