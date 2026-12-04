@@ -1,0 +1,494 @@
+/* ===== 04/12 (D210, Marie : « on garde la version 9 », « Coder la v9 d'abord ») · L'APPLI « VERSION 9 » =====
+   Maquette : site/idees/apple-2027-0312/index.html (téléphone « Version 9 », SANS le verre).
+   Chargé EN DERNIER. Ne change QUE l'apparence et la place des choses : les données, le serveur, Loginail Plus, les SMS,
+   les réservations, Mes dispos, Fermer mon salon gardent leur code (chaque bouton garde ses data-… d'avant, les clics passent par
+   les mêmes écouteurs). Les couleurs restent celles choisies par la pro (Couleur de mon appli) :
+   nuit = --v-fonce, bleu = --v-acc, pastille = --v-rose, fond = --v-c, gris = --v-doux. */
+(function () {
+  document.documentElement.classList.add("v9");
+  const ICO = {
+    coeur: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    gateau: '<path d="M4 21h16M5 21v-7h14v7M8 14v-3M12 14v-3M16 14v-3M8 8V7M12 8V6M16 8V7"/>',
+    etoile: '<path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16.2 6.6 19.2l1.3-6-4.5-4 6-.6z"/>',
+    doc: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    agenda: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    sablier: '<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',
+    dispos: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-5"/>',
+    bilan: '<path d="M4 20h16M7 16v-5M12 16V8M17 16v-8"/>',
+    chev: '<path d="M9 6l6 6-6 6"/>',
+    billet: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'
+  };
+  const svg = (k, t) => `<svg viewBox="0 0 24 24" width="${t || 18}" height="${t || 18}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+  const CHEV = `<span class="v9-chev">${svg("chev", 16)}</span>`;
+  const dom = h => { const f = document.createElement("div"); f.innerHTML = h; return f; };
+  const hFin = d => d.getMinutes() ? `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}` : `${d.getHours()} h`;   /* « 10 h 45 », « 18 h » */
+
+  /* ---------- le style (valeurs de la maquette) ---------- */
+  const css = `
+html.v9{--n9-fond:var(--v-c,#F8FBFE);--n9-nuit:var(--v-fonce,#1F2B40);--n9-bleu:var(--v-acc,#2F4C7A);--n9-past:var(--v-rose,#E6F1FB);--n9-gris:var(--v-doux,#6E7A8E);--n9-ciel:var(--v-h1,#D7EAFA);--n9-trait:rgba(31,43,64,.08);--n9-ressort:cubic-bezier(.2,.9,.3,1)}
+/* pas de verre, pas de taches de couleur derrière (D210) : un fond uni, des cartes blanches pleines */
+html.v9 body #E .vue{background:var(--n9-fond)!important}
+html.v9 body #E .vue :is(.liste,.v-prochain,.anh,.avg,.at-ac,.pro-site,.dsp-ouvre,.rl,.v-apercu,.cf,.v-cr,.v-maint,.blanche){background:#fff!important;border:0!important;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.v9 body #E .vue .pap{background:none!important;border:0!important;box-shadow:none!important}
+html.v9 body #E .vue label.cherche{background:rgba(31,43,64,.06)!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;height:40px!important;border-radius:12px!important}
+/* l'en-tête : les boutons ronds en haut à droite, le grand titre dessous, à gauche (Accueil, Clientes, Réglages) */
+html.v9 body #E .vue[data-p]:is([data-p="acc"],[data-p="cl"],[data-p="re"]) .v-haut>.tete{display:flex;flex-direction:column-reverse;align-items:stretch;gap:6px}
+html.v9 body #E .vue[data-p] .v-haut>.tete>:is(.v-btns,.v-ronds){align-self:flex-end;display:flex;gap:10px;position:static!important;transform:none!important}
+html.v9 body #E .vue[data-p] .v-haut .tete h1{font-family:LoginailTitre,Jost,sans-serif!important;font-weight:700!important;font-size:34px!important;line-height:1.08!important;letter-spacing:-.02em!important;color:var(--n9-nuit)!important;white-space:normal!important}
+html.v9 body #E .vue[data-p] .v-haut .tete h1 em{font-style:normal;color:inherit!important}
+html.v9 body #E .vue[data-p] .v-haut .tete small{display:block!important;order:2;font:400 16px Jost,sans-serif!important;color:var(--n9-gris)!important;margin-top:6px!important;text-transform:none!important;letter-spacing:0!important}
+html.v9 body #E .vue[data-p]:is([data-p="cl"],[data-p="re"]) .v-haut .tete>div:first-child{display:flex;flex-direction:column}
+html.v9 body #E .vue[data-p] .v-haut .tete>div:first-child h1{order:1}
+html.v9 body #E .vue[data-p="re"] .v-haut .tete small{display:none}
+html.v9 #E :is(.v-btns .ai-b,.v-rondb){width:40px!important;height:40px!important;min-width:40px}
+html.v9 #E :is(.v-btns .ai-b,.v-rondb) svg{width:20px;height:20px}
+/* ---------- Accueil ---------- */
+html.v9 #E .vue[data-p="acc"] .v-haut{padding-bottom:0}
+html.v9 #E .v9-h2{display:flex;justify-content:space-between;align-items:baseline;font:500 20px Jost,sans-serif;letter-spacing:-.01em;color:var(--n9-nuit);margin:30px 4px 10px}
+html.v9 #E .v9-h2 small{font:400 15px Jost,sans-serif;color:var(--n9-gris);letter-spacing:0}
+html.v9 #E .v9-liste{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 1px 2px rgba(28,43,75,.04)}
+html.v9 #E .v9-r{position:relative;overflow:hidden}
+html.v9 #E .v9-av{position:relative;display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:60px;background:#fff;cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .15s,transform .32s var(--n9-ressort);touch-action:pan-y;text-align:left}
+html.v9 #E .v9-av:active{background:#F1F5FA;transition:none}
+html.v9 #E .v9-r+.v9-r .v9-av::before{content:"";position:absolute;top:0;left:64px;right:0;border-top:.5px solid var(--n9-trait)}
+html.v9 #E .v9-ic{width:34px;height:34px;border-radius:10px;background:var(--n9-past);display:grid;place-items:center;flex:none;color:var(--n9-bleu)}
+html.v9 #E .v9-tx{flex:1;min-width:0}
+html.v9 #E .v9-tx b{display:block;font:500 16px/1.25 Jost,sans-serif;color:var(--n9-nuit)}
+html.v9 #E .v9-tx span{display:block;font:400 14px/1.3 Jost,sans-serif;color:var(--n9-gris);margin-top:2px}
+html.v9 #E .v9-val{font:400 15px Jost,sans-serif;color:var(--n9-gris);flex:none}
+html.v9 #E .v9-chev{color:#B4BDCA;flex:none;display:grid}
+html.v9 #E .v9-agir{flex:none;border:0;background:var(--n9-past);color:var(--n9-bleu);font:500 15px Jost,sans-serif;border-radius:16px;padding:7px 14px;cursor:pointer;text-decoration:none;transition:transform .12s ease-out}
+html.v9 #E .v9-agir:active{transform:scale(.94)}
+html.v9 #E .v9-enl{position:absolute;top:0;bottom:0;right:0;width:96px;border:0;background:#E5484D;color:#fff;font:500 15px Jost,sans-serif;cursor:pointer;visibility:hidden}
+html.v9 #E .v9-r.ouvre .v9-enl{visibility:visible}
+html.v9 #E .v9-r .v9-cache{display:none!important}
+html.v9 #E .v9-astuce{font:400 13px Jost,sans-serif;color:var(--n9-gris);padding:8px 8px 0}
+/* la carte « Ta prochaine cliente » */
+html.v9 #E .v-prochain{background:#fff!important;border-radius:26px!important;padding:20px 20px 18px!important;box-shadow:0 1px 2px rgba(28,43,75,.04),0 8px 24px -12px rgba(28,43,75,.12)!important;margin-top:22px!important;color:var(--n9-nuit)}
+html.v9 #E .v-prochain .v-lab{font:500 15px Jost,sans-serif!important;color:var(--n9-gris)!important;letter-spacing:0!important;text-transform:none!important}
+html.v9 #E .v-prochain .v-grand b{font:300 44px/1 Jost,sans-serif!important;letter-spacing:-.02em!important;color:var(--n9-nuit)!important}
+html.v9 #E .v-prochain .v-cli .v-av{width:44px;height:44px;border-radius:50%;background:var(--n9-ciel);color:var(--n9-nuit);font:500 17px Jost,sans-serif!important}
+html.v9 #E .v-prochain .v-cli>div{font:500 19px Jost,sans-serif;color:var(--n9-nuit)}
+html.v9 #E .v-prochain .v-cli small{font:400 15px Jost,sans-serif;color:var(--n9-gris)}
+html.v9 #E .v-prochain .v-actions .v-btn{height:44px;border-radius:22px;font:500 16px Jost,sans-serif;background:var(--n9-past);color:var(--n9-nuit);border:0}
+html.v9 #E .v-prochain .v-actions .v-btn.plein{background:var(--n9-nuit);color:#fff}
+html.v9 #E .v-prochain .v-chiffres{display:flex;margin:18px 0 0!important;padding:14px 0 0!important;border-top:.5px solid var(--n9-trait);background:none!important;box-shadow:none!important;border-radius:0!important}
+html.v9 #E .v-prochain .v-chiffres>div{flex:1;background:none!important;padding:0!important;box-shadow:none!important;text-align:left}
+html.v9 #E .v-prochain .v-chiffres b{display:block;font:500 22px Jost,sans-serif!important;letter-spacing:-.02em;color:var(--n9-nuit)}
+html.v9 #E .v-prochain .v-chiffres span{font:400 13px Jost,sans-serif;color:var(--n9-gris)}
+html.v9 body #E .vue[data-p="acc"] .v-haut .tete h1{white-space:nowrap!important;font-size:min(34px,calc((100vw - 44px) / (var(--n,19) * .64)))!important}
+html.v9 #E .vue[data-p="acc"] .rv2-k{display:flex;justify-content:space-between;align-items:baseline;margin:30px 4px 10px!important;padding:0!important}
+html.v9 #E .vue[data-p="acc"] .rv2-k b{font:500 20px Jost,sans-serif!important;letter-spacing:-.01em;color:var(--n9-nuit)!important;text-transform:none!important}
+html.v9 #E .vue[data-p="acc"] .rv2-k small{font:400 15px Jost,sans-serif!important;color:var(--n9-gris)!important;text-transform:none!important;letter-spacing:0!important}
+html.v9 body #E .vue[data-p="acc"] .rv2-p{background:none!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.v9 #E .vue[data-p="acc"] .rv2-p b{font:500 14px Jost,sans-serif;color:var(--n9-nuit)}
+html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:var(--n9-gris)}
+`;
+  const st = document.createElement("style"); st.id = "v9-css"; st.textContent = css; document.head.appendChild(st);
+
+  /* ---------- Accueil ---------- */
+  let AVIS = "";   /* le détail « Demande des avis Google » (cartes d'avant), ouvert dans une fenêtre qui monte du bas */
+  const ligne = o => `<div class="v9-r"${o.x ? " data-v9x" : ""}><div class="v9-av"${o.attr || ""} role="button" tabindex="0"><span class="v9-ic">${svg(o.ic)}</span><div class="v9-tx"><b>${o.t}</b>${o.s ? `<span>${o.s}</span>` : ""}</div>${o.fin || ""}</div>${o.x ? `<button class="v9-enl" data-v9="enlever">Enlever</button>${o.x}` : ""}</div>`;
+  const acc0 = VUES.acc;
+  VUES.acc = () => {
+    const h = acc0(); let f;
+    try { f = dom(h); } catch (e) { return h; }
+    try {
+      const q = s => f.querySelector(s), enleve = el => { if (!el) return; const p = el.previousElementSibling; if (p && p.classList.contains("k")) p.remove(); el.remove(); };
+      const faire = [];
+      /* la fête du jour : SEULEMENT si une de ses clientes porte ce prénom */
+      const fdj = q(".fdj");
+      if (fdj) { const ids = [...fdj.querySelectorAll("b[data-cli]")].map(b => b.dataset.cli), cl = ids.map(id => (S.clientes || []).find(c => c.id === id)).filter(Boolean);
+        if (cl.length) { const pr = cl.map(c => esc(String(c.prenom || "").replace(/^@+/, "").trim())), n = cl.length;
+          faire.push(ligne({ ic: "coeur", t: `C’est la fête de ${pr.length > 1 ? pr.slice(0, -1).join(", ") + " et " + pr[pr.length - 1] : pr[0]}`, s: n === 1 ? `${esc(nomCli(cl[0]))}, une de tes clientes` : `${n} de tes clientes`, attr: ` data-cli="${cl[0].id}"`, fin: `<button class="v9-agir" data-cli="${cl[0].id}">Écrire</button>` })); }
+        fdj.remove(); }
+      /* les anniversaires (anniv.js) */
+      f.querySelectorAll(".anh").forEach(a => { const b = a.querySelector(".anh-t>b"), sm = a.querySelector(".anh-t>small"), e = a.querySelector(".anh-e"), x = a.querySelector(".anh-x");
+        let t = b ? b.textContent.replace(/^Aujourd’hui, c’est l’anniversaire/, "Anniversaire") : "Anniversaire";
+        faire.push(ligne({ ic: "gateau", t: esc(t), s: sm ? esc(sm.textContent) : "", attr: ` data-a="${a.dataset.a || "ms-anniv"}"`, fin: e ? `<a class="v9-agir" href="${esc(e.getAttribute("href"))}">Écrire</a>` : "", x: x ? (x.classList.add("v9-cache"), x.outerHTML) : "" }));
+        a.remove(); });
+      /* les avis Google (avis.js) : une ligne ; le détail dans une fenêtre */
+      const avg = q(".avg");
+      if (avg) { const b = avg.querySelector(".avg-h b"), sm = avg.querySelector(".avg-h small"), x = avg.querySelector(".avg-x"); const c = avg.cloneNode(true); c.querySelector(".avg-h")?.remove(); AVIS = c.innerHTML;
+        faire.push(ligne({ ic: "etoile", t: esc(b ? b.textContent : "Demande des avis Google"), s: sm ? esc(sm.textContent) : "", attr: ' data-v9="avis"', fin: CHEV, x: x ? (x.classList.add("v9-cache"), x.outerHTML) : "" }));
+        avg.remove(); }
+      /* le nom et le SIRET (rappel-legal.js) */
+      const rl = q(".rl");
+      if (rl) { const b = rl.querySelector("b"), sm = rl.querySelector("small");
+        faire.push(ligne({ ic: "doc", t: "Ton nom et ton SIRET", s: sm ? esc(sm.textContent) : "", attr: ` data-a="${rl.dataset.a || "ms-legal"}"`, fin: CHEV }));
+        rl.remove(); }
+      /* la carte « Ta prochaine cliente » : la journée (4 rendez-vous, 150 €, fin) DANS la carte */
+      const pc = q(".v-prochain"), ch = q(".v-chiffres");
+      if (pc && ch) pc.appendChild(ch);
+      if (pc) { const g = pc.querySelector(".v-grand b"); if (g && /^\d{1,2}:\d{2}$/.test(g.textContent.trim())) { const [hh, mm] = g.textContent.trim().split(":"); g.textContent = +mm ? `${+hh} h ${mm}` : `${+hh} h`; }
+        const lab = pc.querySelector(".v-lab"); if (lab && /^Prochaine? (cliente|rendez-vous)$/i.test(lab.textContent.trim())) lab.textContent = "Ta prochaine cliente";
+        const av = pc.querySelector(".v-cli .v-av"), r = (S.rdv || []).find(x => x.id === pc.dataset.rdv);
+        if (av && r && r.clientes) av.textContent = ((String(r.clientes.prenom || "").replace(/^@+/, "")[0] || "") + (String(r.clientes.nom || "")[0] || "")).toUpperCase() || av.textContent; }
+      /* ce qui n'est plus sur l'Accueil (Marie, v9) : les places libres, la liste du jour (dans le Planning), Mon site (son onglet) */
+      enleve(q(".v-creneaux")); enleve(q(".v-liste")); enleve(q(".pro-site"));
+      /* « En attente d'une place », « Mon bilan », « Partager mes dispos » deviennent des raccourcis */
+      const at = q(".at-ac"), nAtt = at ? [...at.querySelectorAll(".at-l i")].reduce((s, i) => s + (+i.textContent || 0), 0) : 0, qui = at ? [...at.querySelectorAll(".at-tx span")].map(s => s.textContent).join(", ").split(", ") : [];
+      enleve(at);
+      const dp = q(".dp-acc"), dsp = q(".dsp-ouvre");
+      if (dp) dp.remove(); if (dsp) dsp.remove();
+      /* « Demain » */
+      const dem = plusJours(new Date(new Date().setHours(0, 0, 0, 0)), 1), rd = (S.rdv || []).filter(r => r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), dem)).sort((a, b) => new Date(a.debut) - new Date(b.debut));
+      const demain = ligne({ ic: "agenda", t: `${JOURS[(dem.getDay() + 6) % 7]} ${dem.getDate()} ${MOIS[dem.getMonth()]}`, s: rd.length ? `${rd.length} cliente${rd.length > 1 ? "s" : ""}, de ${hFin(new Date(rd[0].debut))} à ${hFin(new Date(Math.max(...rd.map(r => +new Date(r.fin)))))}` : "Personne pour l’instant", attr: ` data-v9="demain" data-d="${dem.toISOString()}"`, fin: CHEV });
+      const racc = [ligne({ ic: "dispos", t: "Partager mes dispos", s: "Ta story de la semaine ou du mois, en 1 clic", attr: ' data-v9="dispos"', fin: CHEV })];
+      if (at) racc.push(ligne({ ic: "sablier", t: "En attente d’une place", s: esc(qui.length > 1 ? qui.slice(0, -1).join(", ") + " et " + qui[qui.length - 1] : qui[0] || ""), attr: ' data-atp="voir"', fin: `<span class="v9-val">${nAtt}</span>${CHEV}` }));
+      if (dp) racc.push(ligne({ ic: "bilan", t: "Mon bilan", s: "Ce que tu as gagné ce mois-ci", attr: ' data-su="bilan"', fin: CHEV }));
+      /* on range : la carte, À faire, Elles devraient revenir (déjà là), Demain, Raccourcis */
+      const haut = q(".v-haut");
+      let bloc = faire.length ? `<div class="v9-h2">À faire <small>${faire.length}</small></div><div class="v9-liste" data-v9-glisse>${faire.join("")}</div>${f.querySelector("[data-v9x]") || faire.some(x => x.includes("data-v9x")) ? '<p class="v9-astuce">Glisse une ligne vers la gauche pour l’enlever.</p>' : ""}` : "";
+      if (haut) haut.insertAdjacentHTML("afterend", bloc); else f.insertAdjacentHTML("afterbegin", bloc);
+      const rv = q(".rv2-o") || q(".rv2-l"), apres = `<div class="v9-h2">Demain</div><div class="v9-liste">${demain}</div><div class="v9-h2">Raccourcis</div><div class="v9-liste">${racc.join("")}</div>`;
+      if (rv) rv.insertAdjacentHTML("afterend", apres); else { const fin = f.querySelector(".v9-liste:last-of-type") || haut; if (fin) fin.insertAdjacentHTML("afterend", apres); else f.insertAdjacentHTML("beforeend", apres); }
+      f.querySelectorAll(".rv2-p small").forEach(x => { x.textContent = x.textContent.replace(/(\d+) j$/, (m, n) => n + (n === "1" ? " jour" : " jours")); });
+      /* « Toute la journée Planning › » restait seul */
+      f.querySelectorAll(".k").forEach(k => { if (!k.nextElementSibling || k.nextElementSibling.classList.contains("k") || k.nextElementSibling.classList.contains("v9-h2")) k.remove(); });
+      return f.innerHTML;
+    } catch (e) { console.error(e); return h; }
+  };
+
+  /* ---------- Planning ---------- */
+  const BILLET = `<i class="v9-billet" title="Elle te doit de l’argent" aria-label="Elle te doit de l’argent">${svg("billet", 12)}</i>`;
+  const hFr = t => t.replace(/\b(\d{1,2}):(\d{2})\b/g, (m, h, mn) => +mn ? `${+h} h ${mn}` : `${+h} h`);
+  const ag0 = VUES.ag;
+  VUES.ag = () => {
+    const h = ag0(); let f;
+    try { f = dom(h); } catch (e) { return h; }
+    try {
+      /* jamais d'argent dans le planning : le montant à récupérer devient un petit billet, l'acompte et le total du jour s'en vont */
+      f.querySelectorAll(".dt-rap").forEach(b => { const p = b.previousSibling; if (p && p.nodeType === 3) p.textContent = p.textContent.replace(/\s·\s$/, ""); const pr = b.closest(".pr"), n = pr && pr.querySelector(":scope > b"); b.remove(); if (n && !n.querySelector(".v9-billet")) n.insertAdjacentHTML("beforeend", BILLET); });
+      f.querySelectorAll(".dt-ag").forEach(b => { b.outerHTML = BILLET; });
+      f.querySelectorAll(".pr > span, .pr > b").forEach(s => { s.innerHTML = s.innerHTML.replace(/\s·\sacompte\s[\d.,]+\s€/g, ""); });
+      /* « 9:00 – 10:15 · Pose gel » → « 9 h, Pose gel » (comme la maquette : l'heure du début) */
+      f.querySelectorAll(".pr strong").forEach(s => { const t = s.textContent.split(/\s[–-]\s/)[0]; s.textContent = hFr(t); const n = s.nextSibling; if (n && n.nodeType === 3) n.textContent = n.textContent.replace(/^\s·\s/, ", "); });
+      f.querySelectorAll(".pap .pl span").forEach(s => { s.textContent = s.textContent.replace(/^(\d+)h$/, "$1 h"); });
+      /* la prochaine cliente du jour en foncé */
+      const now = Date.now(), suiv = (S.rdv || []).filter(r => r.cliente_id && r.statut === "prevu" && memeJour(new Date(r.debut), new Date()) && +new Date(r.debut) > now).sort((a, b) => new Date(a.debut) - new Date(b.debut))[0];
+      if (suiv) { const el = f.querySelector(`.pr[data-rdv="${suiv.id}"]`); if (el) el.classList.add("v9-suiv"); }
+      /* les jours : L M M J V S D */
+      f.querySelectorAll(".semaine button[data-jour] small").forEach(s => { const d = new Date(s.parentNode.dataset.jour); s.textContent = "LMMJVSD"[(d.getDay() + 6) % 7]; });
+      /* la ligne du jour : « Vendredi 4 décembre » à gauche, « 4 clientes » à droite */
+      const k = f.querySelector(".pap") && (f.querySelector(".k.d118-k") || [...f.querySelectorAll(".k")].find(x => /rendez-vous|cliente/.test(x.textContent)));
+      if (k) { const j = S.jour, n = (S.rdv || []).filter(r => r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), j)).length;
+        k.className = "v9-jour"; k.innerHTML = `<b>${JOURS[(j.getDay() + 6) % 7]} ${j.getDate()} ${MOIS[j.getMonth()]}</b><span>${n ? n + " cliente" + (n > 1 ? "s" : "") : "Personne"}</span>`; }
+      return f.innerHTML;
+    } catch (e) { console.error(e); return h; }
+  };
+  st.textContent += `
+/* ---------- Planning ---------- */
+html.v9 #E .vue[data-p="ag"] .av-titre{height:40px;border-radius:20px;padding:0 12px 0 16px;display:inline-flex;align-items:center;gap:6px;font:500 16px Jost,sans-serif!important;letter-spacing:0!important;color:var(--n9-nuit)!important;background:#fff;box-shadow:0 2px 10px rgba(28,43,75,.08)}
+html.v9 #E .vue[data-p="ag"] .av-titre svg{width:12px;height:12px}
+html.v9 body #E .vue[data-p="ag"] .v-haut .tete h1{font-size:16px!important;line-height:1!important}
+html.v9 #E .vue[data-p="ag"] .nav-sem{justify-content:flex-start;margin:6px 0 0}
+html.v9 #E .vue[data-p="ag"] .nav-sem>button{display:none}
+html.v9 #E .vue[data-p="ag"] .nav-sem>span{text-align:left;flex:1}
+html.v9 #E .vue[data-p="ag"] .nav-sem.av-ng b,html.v9 #E .vue[data-p="ag"] .nav-sem>span>b{font:700 34px/1.08 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;color:var(--n9-nuit)!important}
+html.v9 #E .vue[data-p="ag"] .nav-sem.av-ng>span>b::after,html.v9 #E .vue[data-p="ag"] .nav-sem:not(.av-ng)>span::after{display:none!important}
+html.v9 #E .vue[data-p="ag"] .nav-sem small{display:none!important}
+html.v9 #E .vue[data-p="ag"] .semaine{background:none!important;box-shadow:none!important;padding:12px 0 0!important}
+html.v9 #E .vue[data-p="ag"] .semaine button{background:none!important;box-shadow:none!important;border-radius:0!important;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--n9-nuit)!important}
+html.v9 #E .vue[data-p="ag"] .semaine button small{font:500 13px Jost,sans-serif!important;color:var(--n9-gris)!important;text-transform:none!important;opacity:1!important}
+html.v9 #E .vue[data-p="ag"] .semaine button b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:500 19px Jost,sans-serif!important;color:var(--n9-nuit)!important;margin:0!important;transition:background .2s,color .2s}
+html.v9 #E .vue[data-p="ag"] .semaine button.d118-auj b{color:var(--n9-bleu)!important}
+html.v9 #E .vue[data-p="ag"] .semaine button:is(.jc-off,.fj) b{color:#B4BDCA!important}
+html.v9 #E .vue[data-p="ag"] .semaine button.on b{background:var(--n9-nuit)!important;color:#fff!important}
+html.v9 #E .vue[data-p="ag"] .semaine button i{width:5px!important;height:5px!important;border-radius:50%;background:transparent!important}
+html.v9 #E .vue[data-p="ag"] .semaine button.plein i{background:#B4BDCA!important}
+html.v9 #E .vue[data-p="ag"] .v9-jour{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 4px}
+html.v9 #E .vue[data-p="ag"] .v9-jour b{font:500 20px Jost,sans-serif;letter-spacing:-.01em;color:var(--n9-nuit)}
+html.v9 #E .vue[data-p="ag"] .v9-jour span{font:400 15px Jost,sans-serif;color:var(--n9-gris)}
+html.v9 #E .vue[data-p="ag"] .pap{background:none!important;box-shadow:none!important}
+html.v9 #E .vue[data-p="ag"] .pap .pl span{font:400 12px Jost,sans-serif!important;color:#98A2B3!important}
+html.v9 #E .vue[data-p="ag"] .pap .pr{border-radius:12px!important;background:var(--n9-past)!important;border:0!important;box-shadow:none!important;padding:7px 10px 0 14px!important}
+html.v9 #E .vue[data-p="ag"] .pap .pr::before{content:"";position:absolute;left:5px;top:7px;bottom:7px;width:3px;border-radius:2px;background:var(--n9-bleu)}
+html.v9 #E .vue[data-p="ag"] .pap .pr>b{font:500 15px/1.2 Jost,sans-serif!important;color:var(--n9-nuit)!important}
+html.v9 #E .vue[data-p="ag"] .pap .pr>span{font:400 13px/1.3 Jost,sans-serif!important;color:var(--n9-gris)!important}
+html.v9 #E .vue[data-p="ag"] .pap .pr strong{font-weight:400!important;color:inherit!important}
+html.v9 #E .vue[data-p="ag"] .pap .pr.v9-suiv{background:var(--n9-bleu)!important}
+html.v9 #E .vue[data-p="ag"] .pap .pr.v9-suiv::before{background:var(--n9-ciel)}
+html.v9 #E .vue[data-p="ag"] .pap .pr.v9-suiv>b{color:#fff!important}
+html.v9 #E .vue[data-p="ag"] .pap .pr.v9-suiv>span{color:rgba(255,255,255,.78)!important}
+html.v9 #E .vue[data-p="ag"] .pap .pr .en-ligne{display:none}
+html.v9 #E .v9-billet{display:inline-grid;place-items:center;width:20px;height:14px;border-radius:4px;background:var(--n9-bleu);color:#fff;margin-left:6px;vertical-align:1px;font-style:normal}
+html.v9 #E .v9-suiv .v9-billet{background:#fff;color:var(--n9-bleu)}
+html.v9 #E .av-b .v9-billet{position:absolute;top:2px;right:2px;margin:0;width:15px;height:11px;border-radius:3px}
+html.v9 #E .av-b .v9-billet svg{width:9px;height:9px}
+`;
+
+  /* ---------- Mon site : l'aperçu en petit rectangle, « Mettre mon site en ligne », « Personnaliser mon site » dessous ---------- */
+  const PARTAGE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>';
+  const si0 = VUES.si;
+  VUES.si = () => {
+    const h = si0(); let f;
+    try { f = dom(h); } catch (e) { return h; }
+    try {
+      const te = f.querySelector(".v-haut .tete"), ap = f.querySelector(".v-apercu");
+      if (!te || !ap) return h;
+      const enL = !!(S.site && S.site.en_ligne), sm = te.querySelector("small");
+      if (sm) sm.textContent = enL ? "En ligne, tes clientes réservent" : "Brouillon, toi seule le vois";
+      const msh = te.querySelector(".msh"); if (msh) msh.remove();
+      te.insertAdjacentHTML("beforeend", `<div class="v-ronds"><button class="v-rondb" data-a="bio" aria-label="Partager mon site">${PARTAGE}</button></div>`);
+      const b = brouillon() || {}, slug = (S.site && S.site.slug) || (b.nom ? enSlug(b.nom) : "");
+      const bas = ap.querySelector(".v-bas"); if (bas) bas.insertAdjacentHTML("afterbegin", `<div class="v9-adr">${slug ? "loginail.fr/" + esc(slug) : ""}</div>`);
+      const ps = f.querySelector(".psi-gros"); if (ps) { ps.classList.add("v9-perso"); ps.innerHTML = "Personnaliser mon site"; if (!enL) ps.insertAdjacentHTML("afterend", '<p class="v9-sous">Tes clientes pourront réserver toutes seules.</p>'); }
+      f.querySelectorAll(".k").forEach(k => { if (k.textContent.trim() === "Mon contenu") k.textContent = "Ce que voient tes clientes"; });
+      return f.innerHTML;
+    } catch (e) { console.error(e); return h; }
+  };
+  st.textContent += `
+/* ---------- Mon site ---------- */
+html.v9 body #E .vue[data-p="si"] .v-haut>.tete{display:flex;flex-direction:column-reverse;align-items:stretch;gap:6px}
+html.v9 body #E .vue[data-p="si"] .v-haut .tete>div:first-child{display:flex;flex-direction:column}
+html.v9 #E .vue[data-p="si"] .v-apercu{height:150px!important;min-height:0!important;border-radius:24px!important;overflow:hidden;position:relative;margin-top:20px!important;padding:0!important;box-shadow:0 14px 34px -14px rgba(28,43,75,.35)!important}
+html.v9 #E .vue[data-p="si"] .v-apercu .v-img{position:absolute!important;inset:0!important;height:auto!important;border-radius:0!important;background-size:cover!important;background-position:center!important}
+html.v9 #E .vue[data-p="si"] .v-apercu::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(14,19,32,.7));pointer-events:none}
+html.v9 body #E .vue[data-p="si"].vf-si .v-apercu .v-nomsite{display:block!important;position:absolute!important;left:16px!important;right:90px!important;bottom:36px!important;top:auto!important;z-index:2;font:700 21px/1.1 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em;color:#fff!important;text-align:left!important;text-shadow:none!important;transform:none!important}
+html.v9 body #E .vue[data-p="si"].vf-si .v-apercu .v-bas{display:block!important;position:absolute!important;left:16px;right:90px;bottom:14px;z-index:2;background:none!important;padding:0!important;pointer-events:none}
+html.v9 #E .vue[data-p="si"] .v-apercu .v-voir{display:none!important}
+html.v9 #E .vue[data-p="si"] .v9-adr{font:400 14px Jost,sans-serif;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v9 #E .vue[data-p="si"] .v-apercu .vf-etat{display:none!important}
+html.v9 #E .vue[data-p="si"] .v-apercu .vf-voir{position:absolute!important;right:16px!important;bottom:14px!important;left:auto!important;top:auto!important;z-index:3;height:36px;padding:0 14px!important;border-radius:18px!important;background:rgba(255,255,255,.28)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff!important;font:500 15px Jost,sans-serif!important;border:0!important;box-shadow:inset 0 .5px 0 rgba(255,255,255,.6)!important}
+html.v9 #E .vue[data-p="si"] .vf-duo{margin-top:16px!important;display:block!important}
+html.v9 #E .vue[data-p="si"] .vf-duo .vf-1{width:100%;height:54px!important;border-radius:27px!important;background:var(--n9-nuit)!important;color:#fff!important;font:500 17px Jost,sans-serif!important;box-shadow:none!important}
+html.v9 #E .vue[data-p="si"] .psi-gros.v9-perso{display:block!important;width:100%;height:54px!important;min-height:0!important;margin-top:10px!important;padding:0!important;border-radius:27px!important;background:#fff!important;color:var(--n9-bleu)!important;font:500 17px Jost,sans-serif!important;text-align:center!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--n9-bleu) 25%,transparent)!important;border:0!important}
+html.v9 #E .vue[data-p="si"] .v9-sous{text-align:center;font:400 14px Jost,sans-serif;color:var(--n9-gris);padding:10px 20px 0;margin:0}
+/* les titres des listes (Mon site, Réglages) */
+html.v9 #E .vue:is([data-p="si"],[data-p="re"]) .k{font:500 20px Jost,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--n9-nuit)!important;margin:30px 4px 10px!important;padding:0!important;opacity:1!important}
+`;
+
+  /* ---------- Réglages : son compte tout en haut, puis l'encadré Loginail Plus ---------- */
+  const re0 = VUES.re;
+  VUES.re = () => {
+    const h = re0(); let f;
+    try { f = dom(h); } catch (e) { return h; }
+    try {
+      const haut = f.querySelector(".v-haut"); if (!haut) return h;
+      const p = S.profil || {}, pr = String(p.prenom || "").trim(), salon = [p.nom_salon, p.ville].filter(Boolean).join(", ");
+      haut.insertAdjacentHTML("afterend", `<div class="v9-compte" data-a="salon" role="button" tabindex="0"><div class="v9-init">${esc((pr[0] || (S.user && S.user.email || "?")[0] || "?").toUpperCase())}</div><div class="v9-tx"><b>${esc(pr || "Mon salon")}</b><span>${esc(salon || (S.user && S.user.email) || "")}</span></div>${CHEV}</div>`);
+      return f.innerHTML;
+    } catch (e) { console.error(e); return h; }
+  };
+  st.textContent += `
+/* ---------- fiche cliente ---------- */
+html.v9 #E .fc.v9-fc .fi-haut{display:flex;align-items:flex-start;gap:10px}
+html.v9 #E .fc.v9-fc .fi-nom{font:700 24px/1.15 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;color:var(--n9-nuit)!important;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+html.v9 #E .fc.v9-fc .fi-g>small{font:400 15px Jost,sans-serif!important;color:var(--n9-gris)!important;letter-spacing:0!important;margin-top:3px;display:block}
+html.v9 #E .v9-crayon{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--n9-past);color:var(--n9-nuit);display:inline-grid;place-items:center;padding:0;cursor:pointer;transition:transform .12s}
+html.v9 #E .v9-crayon:active{transform:scale(.9)}
+html.v9 #E .v9-fa{display:flex;gap:10px;margin:12px 0 0}
+html.v9 #E .v9-fa button{flex:1;height:44px;border:0;border-radius:22px;background:var(--n9-past);color:var(--n9-nuit);font:500 15px Jost,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform .12s}
+html.v9 #E .v9-fa button:active{transform:scale(.96)}
+html.v9 #E .fc.v9-fc .fi-sw{background:#fff!important;border-radius:22px!important;padding:4px!important;box-shadow:0 1px 2px rgba(28,43,75,.05)!important;margin-top:14px}
+html.v9 #E .fc.v9-fc .fi-sw button{height:38px!important;border-radius:18px!important;font:500 15px Jost,sans-serif!important;color:var(--n9-nuit)!important;background:none!important}
+html.v9 #E .fc.v9-fc .fi-sw button.on{background:var(--n9-nuit)!important;color:#fff!important}
+html.v9 #E .fc.v9-fc .fi-noire{background:var(--n9-nuit)!important;border-radius:24px!important;padding:18px 18px 16px!important;color:#fff}
+html.v9 #E .fc.v9-fc .fi-noire small{font:400 14px Jost,sans-serif!important;color:rgba(255,255,255,.7)!important}
+html.v9 #E .fc.v9-fc .fi-noire .fi-jour{display:block;font:300 30px/1.1 Jost,sans-serif!important;letter-spacing:-.01em!important;color:#fff!important;margin-top:6px}
+html.v9 #E .fc.v9-fc .fi-noire .fi-h{display:block;font:400 15px Jost,sans-serif!important;color:rgba(255,255,255,.85)!important;margin-top:4px}
+html.v9 #E .fc.v9-fc .fi-noire .fi-bts button{height:42px!important;border:0!important;border-radius:21px!important;background:rgba(255,255,255,.16)!important;color:#fff!important;font:500 15px Jost,sans-serif!important}
+html.v9 #E .fc.v9-fc :is(.fp-env,.fi-prdv,.sv-b){display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;width:100%;margin:10px 0 0!important;border:0!important;border-radius:18px!important;background:#fff!important;padding:12px 14px!important;font:500 16px Jost,sans-serif!important;color:var(--n9-nuit)!important;text-align:left;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;min-height:58px;height:auto!important}
+html.v9 #E .fc.v9-fc :is(.fp-env,.fi-prdv)>svg{flex:none;width:34px!important;height:34px!important;padding:8px;border-radius:10px;background:var(--n9-past);color:var(--n9-bleu);box-sizing:border-box}
+html.v9 #E .fc.v9-fc .sv-b{background:var(--n9-past)!important}
+html.v9 #E .fc.v9-fc .dt-plus{border:0!important;height:auto!important;margin-top:8px!important;padding:8px 14px!important;justify-content:flex-start!important;color:var(--n9-bleu)!important;font:500 15px Jost,sans-serif!important;background:none!important}
+html.v9 #E .fc.v9-fc .fi-k{font:500 20px Jost,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--n9-nuit)!important;margin:26px 4px 10px!important}
+html.v9 #E .fc.v9-fc:not(.v9-notes) #tpl{display:none!important}
+html.v9 #E .fc.v9-notes #tpl{margin:6px 0 4px}
+html.v9 #E .fc.v9-fc .tpl-ch button.on{background:var(--n9-nuit)!important;color:#fff!important}
+
+/* ---------- Réglages ---------- */
+html.v9 #E .v9-compte{display:flex;align-items:center;gap:14px;margin-top:20px;padding:14px 16px;background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(28,43,75,.04);cursor:pointer;transition:background .15s}
+html.v9 #E .v9-compte:active{background:#F1F5FA}
+html.v9 #E .v9-init{width:60px;height:60px;border-radius:50%;background:var(--n9-ciel);display:grid;place-items:center;font:500 24px Jost,sans-serif;color:var(--n9-nuit);flex:none}
+html.v9 #E .v9-compte .v9-tx b{display:block;font:500 16px/1.25 Jost,sans-serif;color:var(--n9-nuit)}
+html.v9 #E .v9-compte .v9-tx span{display:block;font:400 14px/1.3 Jost,sans-serif;color:var(--n9-gris);margin-top:2px}
+html.v9 body #E .vue[data-p="re"] .pro-carte.v9-plus{visibility:visible!important;display:block!important;margin-top:16px!important;border-radius:26px!important;padding:22px 20px 20px!important;background:linear-gradient(160deg,color-mix(in srgb,var(--n9-ciel) 45%,#fff),var(--n9-ciel))!important;border:0!important;box-shadow:none!important;text-align:left!important}
+html.v9 body #E .pro-carte.v9-plus .vf-pro-ic{display:none!important}
+html.v9 body #E .pro-carte.v9-plus h3{font:700 24px LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;color:var(--n9-nuit)!important;margin:0!important}
+html.v9 body #E .vue .pro-carte.v9-plus p{display:block!important;font:400 15px/1.4 Jost,sans-serif!important;color:#33405A!important;margin:6px 0 0!important}
+html.v9 body #E .pro-carte.v9-plus .pro-prix{font:500 15px Jost,sans-serif!important;color:var(--n9-nuit)!important;margin-top:12px!important}
+html.v9 body #E .pro-carte.v9-plus .pro-b{position:static!important;display:block!important;margin-top:14px!important;width:100%!important;height:48px!important;border:0!important;border-radius:24px!important;background:var(--n9-nuit)!important;color:#fff!important;font:500 16px Jost,sans-serif!important;transform:none!important}
+`;
+
+  /* ---------- ce que d'autres fichiers posent APRÈS l'affichage (plus-fin.js : la carte Loginail Plus, « Voir mon site ») ---------- */
+  const TEL = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+  const BULLE = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg>';
+  const CRAYON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>';
+  function fiche9() {
+    const fc = E.querySelector(".fc"), ha = fc && fc.querySelector(":scope>.fi-haut"); if (!ha) return;
+    const notes = !!fc.querySelector('.fi-sw [data-o="notes"].on');
+    fc.classList.add("v9-fc"); fc.classList.toggle("v9-notes", notes);
+    if (!ha.dataset.v9) {
+      ha.dataset.v9 = "1";
+      const g = ha.querySelector(".fi-g"), nom = g && g.querySelector(".fi-nom"), mod = ha.querySelector('[data-fi="modifier"]');
+      if (nom && mod) { mod.className = "v9-crayon"; mod.innerHTML = CRAYON; nom.appendChild(mod); }
+      const id = window.__ficheId && window.__ficheId(), n = id && S.vis && S.vis[id] ? S.vis[id].n || 0 : 0, sm = g && g.querySelector(":scope>small");
+      if (sm) sm.textContent = n ? n + " visite" + (n > 1 ? "s" : "") : "Pas encore venue";
+      const tel = ha.querySelector('.fi-carre [data-href^="tel:"]'), sms = ha.querySelector('.fi-carre [data-href^="sms:"]');
+      if (tel || sms) ha.insertAdjacentHTML("afterend", `<div class="v9-fa">${tel ? `<button data-href="${esc(tel.dataset.href)}">${TEL}Appeler</button>` : ""}${sms ? `<button data-href="${esc(sms.dataset.href)}">${BULLE}Message</button>` : ""}</div>`);
+      const ca = ha.querySelector(".fi-carre"); if (ca) ca.remove();
+    }
+    const fh = fc.querySelector(".fi-noire .fi-h"); if (fh && /\d:\d\d|\s·\s/.test(fh.textContent)) fh.textContent = hFr(fh.textContent.replace(/(\d{1,2})h(\d{2})/g, "$1:$2")).replace(/\s·\s/g, ", ");
+    if (notes) {   /* « Le temps qu'il lui faut » tout en haut de Notes (temps-plus.js le pose après .fi-t3) */
+      const sw = fc.querySelector(":scope>.fi-sw"); if (sw && !fc.querySelector(".fi-t3")) sw.insertAdjacentHTML("afterend", '<div class="fi-t3 v9-ancre" hidden></div>');
+      return;
+    }
+    /* Fiche : « À récupérer » tout en haut, puis le prochain rendez-vous, ses boutons, puis fidélité, visites, poses ; « Ce que je sais » en bas */
+    if (fc.dataset.v9r === String(fc.childElementCount)) return;
+    const sw = fc.querySelector(":scope>.fi-sw"); if (!sw) return;
+    let apres = sw;
+    const mets = el => { if (el && el.parentNode === fc && el !== apres) { apres.after(el); apres = el; } else if (el && el.parentNode === fc) apres = el; };
+    fc.querySelectorAll(":scope>.dt-l, :scope>.dt-ban").forEach(mets);
+    const fidK = [...fc.querySelectorAll(":scope>.fi-k")].find(k => /fidélité/i.test(k.textContent)), cf = fc.querySelector(":scope>.cf"), cfe = fc.querySelector(":scope>.cf-env");
+    const t3 = fc.querySelector(":scope>.fi-t3"), an = fc.querySelector(":scope>.an-ok, :scope>.an-ko"), ph = fc.querySelector(":scope>.ph-bloc");
+    const dt = fc.querySelector(":scope>.dt-plus");
+    if (dt && fidK) { fidK.before(dt); }
+    if (fidK && cf) { let a = dt || fidK.previousElementSibling; [fidK, cf, cfe, t3, an, ph].forEach(x => { if (x && x.parentNode === fc && a) { a.after(x); a = x; } }); }
+    fc.dataset.v9r = String(fc.childElementCount);
+  }
+  function apres9() {
+    raf9 = 0;
+    try { fiche9(); } catch (e) { console.error(e); }
+    const v = E.querySelector(":scope>.vue.on"); if (!v) return;
+    if (v.dataset.p === "si") { const vo = v.querySelector(".v-apercu .vf-voir"); if (vo && vo.textContent !== "Voir") vo.textContent = "Voir"; }
+    if (v.dataset.p === "re") { const pc = v.querySelector(".pro-carte"); if (pc && !pc.classList.contains("v9-plus")) {
+      pc.classList.add("v9-plus"); const bt = pc.querySelector(".pro-b"), px = pc.querySelector(".pro-prix"), pp = pc.querySelector("p");
+      if (bt && px && /7 jours gratuits/.test(px.textContent) && /Activer/.test(bt.textContent)) {
+        if (pp) pp.textContent = "Ton site en ligne, les réservations, les rappels par SMS et les cartes cadeaux.";
+        px.textContent = "49,99 € par mois, sans engagement"; bt.textContent = "Essayer 7 jours gratuits"; } } }
+  }
+  let raf9 = 0;
+  new MutationObserver(() => { if (!raf9) raf9 = requestAnimationFrame(apres9); }).observe(E, { childList: true, subtree: true });
+
+  /* ---------- Clientes : rester appuyée → le menu a aussi « Liste d'attente » (elle s'ouvre avec la cliente déjà choisie) ---------- */
+  const SAB = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO.sablier + "</svg>";
+  new MutationObserver(() => {
+    const m = document.querySelector(".ep-menu"); if (!m || m.querySelector("[data-v9ep]")) return;
+    const s = m.querySelector('[data-ep="suppr"]'), id = s && s.dataset.id; if (!s || !id) return;
+    s.insertAdjacentHTML("beforebegin", `<button data-v9ep="att" data-id="${esc(id)}">${SAB}Liste d’attente</button>`);
+  }).observe(document.body, { childList: true });
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-v9ep]"); if (!b) return; e.stopPropagation(); e.preventDefault();
+    const id = b.dataset.id, c = (S.clientes || []).find(x => x.id === id);
+    document.querySelectorAll(".ep-voile,.ep-menu").forEach(x => x.remove()); document.querySelectorAll(".ep-appui").forEach(x => x.classList.remove("ep-appui"));
+    const x = document.createElement("button"); x.dataset.atp = "ajout"; x.hidden = true; E.appendChild(x); x.click(); x.remove();
+    setTimeout(() => { const q = E.querySelector("#atp-q"); if (q && c) { q.value = nomCli(c); q.dispatchEvent(new Event("input", { bubbles: true })); }
+      const ch = E.querySelector(`.fc [data-atc="${CSS.escape(id)}"]`); if (ch && !ch.classList.contains("on")) ch.click(); }, 60);
+  }, true);
+
+  /* ---------- les clics de la v9 (les autres gardent leurs écouteurs d'avant) ---------- */
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-v9]"); if (!b || !E.contains(b)) return;
+    const k = b.dataset.v9;
+    if (k === "enlever") { e.stopPropagation(); const r = b.closest(".v9-r"), x = r && r.querySelector(".v9-cache"); if (x) { r.style.height = r.offsetHeight + "px"; r.offsetHeight; r.style.transition = "height .3s cubic-bezier(.2,.9,.3,1),opacity .2s"; r.style.height = "0px"; r.style.opacity = "0"; setTimeout(() => x.click(), 280); } return; }
+    if (b.closest(".v9-r.ouvre")) { e.stopPropagation(); ferme9(b.closest(".v9-r")); return; }
+    if (k === "avis") { ouvre(`<h3>Demande des avis Google</h3><div class="avg v9-avis">${AVIS}</div>`); return; }
+    if (k === "demain") { const d = new Date(b.dataset.d), L = lundiDe(d); S.jour = d; S.onglet = "ag"; if (+L !== +S.lundi) { S.lundi = L; chargeSemaine().then(() => rendu()).catch(console.warn); } rendu(); const v = E.querySelector(".vue.on"); if (v) v.scrollTop = 0; return; }
+    if (k === "dispos") { menuDispos(b); return; }
+  }, true);
+
+  /* « Partager mes dispos » : Cette semaine / Ce mois-ci / Je choisis (= Mes dispos) */
+  function menuDispos() {
+    ouvre(`<h3>Partager mes dispos</h3><div class="sous">Ta story Instagram, prête en 1 clic</div><div class="v9-liste v9-dm">
+      ${ligne({ ic: "agenda", t: "Cette semaine", s: "Les places libres de la semaine", attr: ' data-v9d="sem"', fin: CHEV })}
+      ${ligne({ ic: "agenda", t: "Ce mois-ci", s: "Les places libres du mois", attr: ' data-v9d="mois"', fin: CHEV })}
+      ${ligne({ ic: "dispos", t: "Je choisis", s: "Je touche les heures à proposer", attr: ' data-v9d="choix"', fin: CHEV })}</div>`);
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-v9d]"); if (!b) return; e.stopPropagation();
+    const k = b.dataset.v9d; ferme();
+    setTimeout(() => {
+      if (k === "choix") { const x = document.createElement("button"); x.dataset.md = "ouvre"; x.hidden = true; E.appendChild(x); x.click(); x.remove(); return; }
+      if (typeof window.__dispoStory !== "function") return;
+      window.__dispoStory(0);
+      if (k === "mois") setTimeout(() => { const m = E.querySelector('.fc [data-dsp="mode"][data-m="mois"]') || [...E.querySelectorAll(".fc [data-m]")].find(x => x.dataset.m === "mois"); if (m) m.click(); }, 60);
+    }, 320);
+  }, true);
+
+  /* ---------- glisser une ligne de « À faire » vers la gauche pour l'enlever (suit le doigt, s'ouvre ou se referme selon l'élan) ---------- */
+  const OUV = -96; let G = null;
+  const ferme9 = r => { const a = r.querySelector(".v9-av"); a.style.transition = ""; a.style.transform = ""; setTimeout(() => r.classList.remove("ouvre"), 320); };
+  E.addEventListener("pointerdown", e => {
+    const a = e.target.closest && e.target.closest("[data-v9-glisse] .v9-r[data-v9x] .v9-av"); if (!a || e.button) return;
+    document.querySelectorAll("#E .v9-r.ouvre").forEach(r => { if (!r.contains(a)) ferme9(r); });
+    const r = a.parentNode, x0 = r.classList.contains("ouvre") ? OUV : 0;
+    G = { a, r, x: e.clientX, y: e.clientY, x0, dx: x0, sens: 0, h: [[e.clientX, e.timeStamp]] };
+  }, { passive: true });
+  E.addEventListener("pointermove", e => {
+    if (!G) return; const dx = e.clientX - G.x, dy = e.clientY - G.y;
+    if (!G.sens) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; G.sens = Math.abs(dx) > Math.abs(dy) ? "x" : "y"; if (G.sens === "x") { try { G.a.setPointerCapture(e.pointerId); } catch (x) {} G.r.classList.add("ouvre"); G.a.style.transition = "none"; } }
+    if (G.sens !== "x") return;
+    let v = G.x0 + dx; if (v > 0) v = v * .25; if (v < OUV * 1.6) v = OUV * 1.6 + (v - OUV * 1.6) * .25;   /* un peu de résistance aux bords */
+    G.dx = v; G.a.style.transform = `translateX(${v}px)`; G.h.push([e.clientX, e.timeStamp]); if (G.h.length > 5) G.h.shift();
+  }, { passive: true });
+  const lache = () => {
+    if (!G) return; const g = G; G = null; if (g.sens !== "x") return;
+    const [p0, p1] = [g.h[0], g.h[g.h.length - 1]], vit = p1[1] > p0[1] ? (p1[0] - p0[0]) / (p1[1] - p0[1]) * 1000 : 0;
+    const fin = g.dx + (vit / 1000) * .99 / (1 - .99);   /* là où l'élan l'emmène */
+    g.a.style.transition = ""; const ouvert = fin < OUV / 2;
+    g.a.style.transform = ouvert ? `translateX(${OUV}px)` : ""; if (!ouvert) setTimeout(() => g.r.classList.remove("ouvre"), 320);
+    const mange = ev => { ev.stopPropagation(); ev.preventDefault(); }; g.a.addEventListener("click", mange, { capture: true, once: true }); setTimeout(() => g.a.removeEventListener("click", mange, { capture: true }), 50);
+  };
+  E.addEventListener("pointerup", lache); E.addEventListener("pointercancel", lache);
+
+  /* ---------- Liste d'attente : « Proposer » (v9) ----------
+     Sur chaque personne en attente : un bouton « Proposer » qui ouvre une fenêtre
+     avec le message modifiable, « Lui envoyer » (SMS), Instagram (copie) / L'appeler,
+     puis « Elle a dit oui » (nouveau rendez-vous), « Proposer à la suivante », « Elle a dit non ». */
+  const PROP = { i: -1 };
+  const ajoutePropose = () => {
+    document.querySelectorAll(".at-ecran .at-p").forEach((p, i) => {
+      if (p.querySelector(".v9-prop")) return;
+      const tx = p.querySelector(".at-tx"); if (!tx || !p.querySelector(".at-rv")) return;
+      tx.insertAdjacentHTML("beforeend", `<button class="v9-prop" data-v9p="${i}">Proposer</button>`);
+    });
+  };
+  new MutationObserver(() => requestAnimationFrame(ajoutePropose)).observe(E, { childList: true, subtree: true });
+  const propose = i => {
+    const L = [...document.querySelectorAll(".at-ecran .at-p")]; const p = L[i]; if (!p) { ferme(); dit && dit("Plus personne dans la liste"); return; }
+    PROP.i = i;
+    const nom = (p.querySelector(".at-tx b") || {}).textContent || "", presta = (p.querySelector(".at-tx span") || {}).textContent || "";
+    const liens = [...p.querySelectorAll(".at-rv")].map(a => a.getAttribute("href"));
+    const sms = liens.find(h => /^sms:/.test(h)), tel = liens.find(h => /^tel:/.test(h)), ig = liens.find(h => /ig\.me/.test(h));
+    let msg = ""; if (sms) { const m = /body=(.*)$/.exec(sms); try { msg = m ? decodeURIComponent(m[1]) : ""; } catch (x) { msg = ""; } }
+    const num = sms ? sms.replace(/^sms:/, "").split("?")[0] : "";
+    PROP.num = num; PROP.ig = ig;
+    ouvre(`<div class="v9-pr"><h3>Proposer la place à ${esc(nom)}</h3><p class="v9-pr-s">${esc(presta)}</p>`
+      + `<label class="v9-pr-k">Ton message</label><textarea class="v9-pr-m" rows="5">${esc(msg)}</textarea>`
+      + (num ? `<a class="v9-pr-env" data-v9pe href="sms:${esc(num)}?&body=${encodeURIComponent(msg)}">Lui envoyer</a>` : `<p class="v9-pr-s">Pas de numéro pour elle.</p>`)
+      + `<div class="v9-pr-2">${ig ? `<button data-v9pa="ig">Instagram</button>` : ""}${tel ? `<a href="${esc(tel)}">L'appeler</a>` : ""}</div>`
+      + `<div class="v9-pr-fin"><button class="oui" data-v9pa="oui">Elle a dit oui : je note le rendez-vous</button>`
+      + `<button data-v9pa="suiv">Proposer à la suivante</button><button data-v9pa="non">Elle a dit non</button></div></div>`);
+  };
+  document.addEventListener("input", e => {
+    if (!e.target.matches || !e.target.matches(".v9-pr-m")) return;
+    const a = document.querySelector("[data-v9pe]"); if (a) a.href = `sms:${PROP.num}?&body=${encodeURIComponent(e.target.value)}`;
+  });
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-v9p],[data-v9pa]"); if (!b) return;
+    if (b.dataset.v9p != null) { e.preventDefault(); e.stopPropagation(); propose(+b.dataset.v9p); return; }
+    const a = b.dataset.v9pa; e.preventDefault(); e.stopPropagation();
+    if (a === "ig") { const t = (document.querySelector(".v9-pr-m") || {}).value || "";
+      try { navigator.clipboard.writeText(t); } catch (x) {}
+      dit && dit("Message copié, colle-le dans Instagram"); if (PROP.ig) window.open(PROP.ig, "_blank", "noopener"); return; }
+    if (a === "suiv") { propose(PROP.i + 1); return; }
+    if (a === "non") { ferme(); return; }
+    if (a === "oui") { ferme(); S.onglet = "ag"; rendu();
+      setTimeout(() => { const n = E.querySelector('[data-a="nouveau"]'); if (n) n.click(); }, 80); }
+  }, true);
+  st.textContent += `
+html.v9 .v9-prop{margin-top:8px;align-self:flex-start;height:32px;padding:0 16px;border-radius:16px;border:0;background:var(--n9-nuit,#1d2433);color:#fff;font:600 14px Jost,sans-serif}
+html.v9 .v9-pr h3{font:700 22px LoginailTitre,Jost,sans-serif;margin:4px 34px 2px 0;line-height:1.15;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:left}
+html.v9 .v9-pr-s{color:#6b7280;margin:0 0 14px;font-size:15px}
+html.v9 .v9-pr-k{display:block;font-size:13px;color:#6b7280;margin-bottom:6px}
+html.v9 .v9-pr-m{width:100%;box-sizing:border-box;border:1px solid #e5e7eb;border-radius:14px;padding:12px;font:400 16px Jost,sans-serif;resize:vertical;background:#fff}
+html.v9 .v9-pr-env{display:flex;align-items:center;justify-content:center;height:52px;margin:12px 0 10px;border-radius:26px;background:var(--n9-nuit,#1d2433);color:#fff;font:600 17px Jost,sans-serif;text-decoration:none}
+html.v9 .v9-pr-2{display:flex;gap:10px}
+html.v9 .v9-pr-2>*{flex:1;display:flex;align-items:center;justify-content:center;height:46px;border-radius:23px;border:1px solid #e5e7eb;background:#fff;color:inherit;font:500 16px Jost,sans-serif;text-decoration:none}
+html.v9 .v9-pr-fin{display:flex;flex-direction:column;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid #eef0f3}
+html.v9 .v9-pr-fin button{height:46px;border-radius:23px;border:0;background:#f3f4f6;color:inherit;font:500 16px Jost,sans-serif}
+html.v9 .v9-pr-fin button.oui{background:#e7f6ec;color:#1c7a3e;font-weight:600}
+`;
+})();
