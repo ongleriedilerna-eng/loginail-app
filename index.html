@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script>/* 13/11 (Apple) : sur un écran tactile (iPhone, iPad) ou dans l'appli emballée, l'appli prend tout l'écran — le faux téléphone ne sert que sur ordinateur */if(matchMedia("(hover:none) and (pointer:coarse)").matches||!/^https?:$/.test(location.protocol)||/[?&]plein/.test(location.search))document.documentElement.classList.add("plein");</script>
 <script>/* 19/11 (Marie) : sur ordinateur, sans connexion en cours, on ouvre DIRECTEMENT « Contente de te revoir » : ni faux téléphone vide, ni logo qui s'écrit avant */try{if(!document.documentElement.classList.contains("plein")&&/^https?:$/.test(location.protocol)&&!localStorage.getItem("sb-scfhaombuptmrlkdhcsl-auth-token")&&!localStorage.getItem("loginail-demo")&&!/access_token|[?&]code=|token_hash/.test(location.href))document.documentElement.classList.add("cx-ordi","cx-direct")}catch(e){}</script>
+<script>/* 04/12 (Marie : « le truc qui part en l'air, il faut que ce soit tout le temps la même couleur que l'application qu'elle a choisie ») : le logo d'ouverture et son fond prennent la couleur de l'appli (Réglages › Couleur de mon appli), Ciel si rien n'est choisi */(function(){try{var T={rose:["#FBF8F5","#EBD3D2","#2A1B1E"],ciel:["#F8FBFE","#D5DFEC","#1C2B4B"],graphite:["#F7F7F8","#D9DBE0","#1B1D21"],nude:["#FAF7F3","#E3D3C3","#2B2420"],sauge:["#F7F8F4","#D2DECF","#1F2A22"],lavande:["#F9F8FB","#DACFE8","#241E2C"],terracotta:["#FBF7F4","#EACDBE","#2E1C15"]},t=T[localStorage.getItem("loginail-appli-teinte")]||T.ciel,d=document.documentElement.style;d.setProperty("--ouv-fond",t[0]);d.setProperty("--ouv-eteint",t[1]);d.setProperty("--ouv-allume",t[2])}catch(e){}})()</script>
 <title>Loginail · Espace pro</title>
 <meta name="theme-color" content="#F8FBFE">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -116,24 +117,24 @@ html.plein .ecran{-webkit-user-select:none;user-select:none;-webkit-touch-callou
    l'ongle bascule avec un ressort Apple (amortissement 0,8, réponse 0,4 s : un tout petit rebond d'interrupteur) ;
    au départ, s'il y a « LOGINAIL » en haut de l'écran qui arrive, le logo y monte en rétrécissant et s'y fond (ressort 1,0 / 0,4 s, sans rebond).
    Maquette validée : site-tel/ouverture-rose.html (3e téléphone). */
-.ouv{position:absolute;inset:0;z-index:999;border-radius:inherit;background:#F8FBFE;display:grid;place-items:center;transition:opacity .35s ease,visibility 0s linear .35s}
+.ouv{position:absolute;inset:0;z-index:999;border-radius:inherit;background:var(--ouv-fond,#F8FBFE);display:grid;place-items:center;transition:opacity .35s ease,visibility 0s linear .35s}
 .ouv.fin{opacity:0;visibility:hidden;pointer-events:none}
 .ouv .lg{position:relative;width:68px;opacity:0;transform:scale(.9);animation:ouvArrive .3s ease-out forwards}
 .ouv .lg svg{display:block;width:100%;overflow:visible}
-.ouv .pil,.ouv .bord{fill:#D5DFEC}
+.ouv .pil,.ouv .bord{fill:var(--ouv-eteint,#D5DFEC)}
 .ouv .int{fill:#fff}
 .ouv .ongle{transform:translateX(-150px);transition:transform .45s cubic-bezier(.4,0,.2,1);transition:transform .51s linear(0,0.018,0.065,0.131,0.208,0.291,0.376,0.459,0.538,0.611,0.677,0.736,0.788,0.833,0.871,0.903,0.93,0.952,0.969,0.983,0.994,1.001,1.007,1.011,1.013,1.015,1.015,1.015,1.014,1.013,1.012,1.011,1.01,1.008,1.007,1.006,1.005,1.004,1.003,1.003,1)}
-.ouv .on .pil,.ouv .on .bord{fill:#1C2B4B;transition:fill .4s ease}   /* 03/12 : la transition seulement à l'allumage (avant, le logo partait du noir à la 1re image) */
-.ouv .on .int{fill:#F8FBFE;transition:fill .4s ease}
+.ouv .on .pil,.ouv .on .bord{fill:var(--ouv-allume,#1C2B4B);transition:fill .4s ease}   /* 03/12 : la transition seulement à l'allumage (avant, le logo partait du noir à la 1re image) */
+.ouv .on .int{fill:var(--ouv-fond,#F8FBFE);transition:fill .4s ease}
 .ouv .on .ongle{transform:none}
 @keyframes ouvArrive{to{opacity:1;transform:none}}
 .ouv .lg svg{transition:transform .35s ease}
 .ouv.fin .lg svg{transform:scale(1.06)}
-.ouv.monte.fin{opacity:1;background-color:rgba(248,251,254,0);transition:background-color .35s ease,visibility 0s linear .54s}
+.ouv.monte.fin{opacity:1;background-color:transparent;transition:background-color .35s ease,visibility 0s linear .54s}
 /* 03/12 (Marie : « quand j'ouvre l'appli, il y a encore le fond rose ; on veut du bleu ») : identité Ciel (D198) — fond blanc ciel #F8FBFE uni du début à la fin,
    logo bleu nuit #1C2B4B (éteint : bleu gris clair). Le mouvement ne change pas : l'ongle bascule, puis le logo monte sur « LOGINAIL » et s'y fond.
    La 1re page (premiere-ouverture.js, écran « doux ») passe aussi en Ciel, sinon le logo bleu monterait sur du rose : fond uni sans halo, mots et bouton e-mail en bleu. */
-html.plein,html.plein body{background:#F8FBFE}   /* le tout 1er instant, avant que l'appli se dessine : blanc ciel, jamais crème */
+html.plein,html.plein body{background:var(--ouv-fond,#F8FBFE)}   /* le tout 1er instant, avant que l'appli se dessine : blanc ciel, jamais crème */
 html #E.ouv-doux .po-choix,html #E.ouv-doux .po-choix .po-f,html #E .po-photo.po-doux{background:#F8FBFE}
 html #E .po-dz::before{border-color:rgba(47,76,122,.16)}
 html #E .po-dt .po-tw,html #E.ouv-doux .po-dc .po-dt .po-tw{color:#2F4C7A}
@@ -262,7 +263,7 @@ html #E .po-pai2{color:#2F4C7A!important}html #E .po-pai2:nth-of-type(2n){color:
 <!-- 04/12 (D210, v9) : Mon site redevient simple (aperçu en petit rectangle + 2 boutons) : le téléphone 3D (monsite-3d.js) n est plus chargé -->
 <script src="loginail-app2/modules/typo-ciel.js?v=gs0312"></script>
 <script src="loginail-app2/modules/visite.js?v=0312ex"></script>
-<script src="loginail-app2/modules/v9.js?v=v90412b"></script>
+<script src="loginail-app2/modules/v9.js?v=v90412c"></script>
 
 </body>
 </html>

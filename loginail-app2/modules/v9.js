@@ -76,7 +76,7 @@ html.v9 #E .v-prochain .v-chiffres{display:flex;margin:18px 0 0!important;paddin
 html.v9 #E .v-prochain .v-chiffres>div{flex:1;background:none!important;padding:0!important;box-shadow:none!important;text-align:left}
 html.v9 #E .v-prochain .v-chiffres b{display:block;font:500 22px Jost,sans-serif!important;letter-spacing:-.02em;color:var(--n9-nuit)}
 html.v9 #E .v-prochain .v-chiffres span{font:400 13px Jost,sans-serif;color:var(--n9-gris)}
-html.v9 body #E .vue[data-p="acc"] .v-haut .tete h1{white-space:nowrap!important;font-size:min(34px,calc((100vw - 44px) / (var(--n,19) * .64)))!important}
+html.v9 body #E .vue[data-p="acc"] .v-haut .tete h1{white-space:nowrap!important;font-size:min(26px,calc((100vw - 44px) / (var(--n,19) * .64)))!important}
 html.v9 #E .vue[data-p="acc"] .rv2-k{display:flex;justify-content:space-between;align-items:baseline;margin:30px 4px 10px!important;padding:0!important}
 html.v9 #E .vue[data-p="acc"] .rv2-k b{font:500 20px Jost,sans-serif!important;letter-spacing:-.01em;color:var(--n9-nuit)!important;text-transform:none!important}
 html.v9 #E .vue[data-p="acc"] .rv2-k small{font:400 15px Jost,sans-serif!important;color:var(--n9-gris)!important;text-transform:none!important;letter-spacing:0!important}
@@ -173,7 +173,7 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
       /* la ligne du jour : « Vendredi 4 décembre » à gauche, « 4 clientes » à droite */
       const k = f.querySelector(".pap") && (f.querySelector(".k.d118-k") || [...f.querySelectorAll(".k")].find(x => /rendez-vous|cliente/.test(x.textContent)));
       if (k) { const j = S.jour, n = (S.rdv || []).filter(r => r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), j)).length;
-        k.className = "v9-jour"; k.innerHTML = `<b>${JOURS[(j.getDay() + 6) % 7]} ${j.getDate()} ${MOIS[j.getMonth()]}</b><span>${n ? n + " cliente" + (n > 1 ? "s" : "") : "Personne"}</span>`; }
+        k.className = "k v9-jour"; k.innerHTML = `<b>${JOURS[(j.getDay() + 6) % 7]} ${j.getDate()} ${MOIS[j.getMonth()]}</b><span>${n ? n + " cliente" + (n > 1 ? "s" : "") : "Personne"}</span>`; }
       return f.innerHTML;
     } catch (e) { console.error(e); return h; }
   };
@@ -185,21 +185,21 @@ html.v9 body #E .vue[data-p="ag"] .v-haut .tete h1{font-size:16px!important;line
 html.v9 #E .vue[data-p="ag"] .nav-sem{justify-content:flex-start;margin:6px 0 0}
 html.v9 #E .vue[data-p="ag"] .nav-sem>button{display:none}
 html.v9 #E .vue[data-p="ag"] .nav-sem>span{text-align:left;flex:1}
-html.v9 #E .vue[data-p="ag"] .nav-sem.av-ng b,html.v9 #E .vue[data-p="ag"] .nav-sem>span>b{font:700 34px/1.08 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;color:var(--n9-nuit)!important}
+html.v9 #E .vue[data-p="ag"] .nav-sem.av-ng b,html.v9 #E .vue[data-p="ag"] .nav-sem>span>b{font:700 26px/1.08 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;color:var(--n9-nuit)!important}
 html.v9 #E .vue[data-p="ag"] .nav-sem.av-ng>span>b::after,html.v9 #E .vue[data-p="ag"] .nav-sem:not(.av-ng)>span::after{display:none!important}
 html.v9 #E .vue[data-p="ag"] .nav-sem small{display:none!important}
 html.v9 #E .vue[data-p="ag"] .semaine{background:none!important;box-shadow:none!important;padding:12px 0 0!important}
 html.v9 #E .vue[data-p="ag"] .semaine button{background:none!important;box-shadow:none!important;border-radius:0!important;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--n9-nuit)!important}
 html.v9 #E .vue[data-p="ag"] .semaine button small{font:500 13px Jost,sans-serif!important;color:var(--n9-gris)!important;text-transform:none!important;opacity:1!important}
-html.v9 #E .vue[data-p="ag"] .semaine button b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:500 19px Jost,sans-serif!important;color:var(--n9-nuit)!important;margin:0!important;transition:background .2s,color .2s}
+html.v9 #E .vue[data-p="ag"] .semaine button b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:500 16px Jost,sans-serif!important;color:var(--n9-nuit)!important;margin:0!important;transition:background .2s,color .2s}
 html.v9 #E .vue[data-p="ag"] .semaine button.d118-auj b{color:var(--n9-bleu)!important}
 html.v9 #E .vue[data-p="ag"] .semaine button:is(.jc-off,.fj) b{color:#B4BDCA!important}
 html.v9 #E .vue[data-p="ag"] .semaine button.on b{background:var(--n9-nuit)!important;color:#fff!important}
 html.v9 #E .vue[data-p="ag"] .semaine button i{width:5px!important;height:5px!important;border-radius:50%;background:transparent!important}
 html.v9 #E .vue[data-p="ag"] .semaine button.plein i{background:#B4BDCA!important}
-html.v9 #E .vue[data-p="ag"] .v9-jour{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 4px}
-html.v9 #E .vue[data-p="ag"] .v9-jour b{font:500 20px Jost,sans-serif;letter-spacing:-.01em;color:var(--n9-nuit)}
-html.v9 #E .vue[data-p="ag"] .v9-jour span{font:400 15px Jost,sans-serif;color:var(--n9-gris)}
+html.v9 body #E .vue[data-p="ag"] .k.v9-jour{text-transform:none;letter-spacing:0;padding:0;background:none;border:0;display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 4px}
+html.v9 body #E .vue[data-p="ag"] .k.v9-jour b{font:500 17px Jost,sans-serif;letter-spacing:-.01em;color:var(--n9-nuit)}
+html.v9 body #E .vue[data-p="ag"] .k.v9-jour span{font:400 15px Jost,sans-serif;color:var(--n9-gris)}
 html.v9 #E .vue[data-p="ag"] .pap{background:none!important;box-shadow:none!important}
 html.v9 #E .vue[data-p="ag"] .pap .pl span{font:400 12px Jost,sans-serif!important;color:#98A2B3!important}
 html.v9 #E .vue[data-p="ag"] .pap .pr{border-radius:12px!important;background:var(--n9-past)!important;border:0!important;box-shadow:none!important;padding:7px 10px 0 14px!important}
@@ -503,5 +503,11 @@ html.v9 #E .vue[data-p="ag"] .pap .pr, html.v9 body #E .vue label.cherche,
 html.v9 #E .fc.v9-fc :is(.fi-noire,.fp-env,.fi-prdv,.sv-b,.dt-plus,.dt-l,.dt-ban), html.v9 #E .fc.v9-fc :is(.fp-env,.fi-prdv)>svg,
 html.v9 #E .feuille, html.v9 .v9-pr-m, html.v9 #E .ep-menu, html.v9 #E .av-menu
 {corner-shape:squircle}
-}`;
+}
+html.v9 body #E .vue.jg-voisine{background:none!important}
+/* 04/12 (Marie : « les dates sont trop grandes, et quand je descends ça coupe ») : la bande du haut qui apparaît en descendant est pleine, sans verre :
+   plus rien ne passe à moitié dessous ; le titre arrive seulement quand le grand titre est parti */
+html.v9 body #E .gi-bande{background:var(--n9-fond,#F8FBFE)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.v9 #E .vue[data-p="ag"] .pap{padding-top:10px!important}   /* 04/12 : la 1re heure (« 7 h ») n'est plus coupée en haut des heures */
+html.v9 body #E .gi-bande span{font:600 17px/1.2 LoginailTitre,Jost,sans-serif!important;font-style:normal!important;color:var(--n9-nuit)!important}   /* 04/12 (Marie : « un trait blanc quand on passe dans les jours ») : la journée voisine reste transparente, comme avant */`;
 })();
