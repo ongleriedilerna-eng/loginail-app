@@ -112,9 +112,10 @@
   const COUL = { noir: "#1E1C1B", choco: "#4A3226", marine: "#24344F", taupe: "#5E5149", greige: "#5F574F", beige: "#6B5A43", peche: "#7A5444", sauge: "#4F5A45", sable: "#80633F", nude: "#8A6656", lin: "#6E6253", rose: "#9A5D6B", bleup: "#4F6F93", lilas: "#7B62A8", jaune: "#6A4E1C", menthe: "#3D7A66", abricot: "#B05E3A", ciel: "#2F7BA0", rosep: "#B4587A", poudre: "#9C6B66", framboise: "#A8325A", lavande: "#6A50B0", pechep: "#B8673E", corail: "#C0503A", cerise: "#A01C2E", bordeaux: "#6E1A2C", rougefonce: "#6A1016", rouille: "#8E3B1E", moutarde: "#8A6512", fuchsia: "#B3125F", kaki: "#5E5E3A", sapin: "#2F5A45", anthracite: "#3A3D42", cobalt: "#2F4FC0", bleunuit: "#1F2E5C", prune: "#5E2E54", terracotta: "#A24E2E", caramel: "#8E5A26", vanille: "#8A7230", olive: "#5C5E2A", emeraude: "#1A6648", turquoise: "#237A78", perle: "#55565E", verttendre: "#6B8560", vertdeau: "#4F8574", glycine: "#7A5A8C", lilaspoudre: "#8A6A86", nacre: "#9A6E70", cremedoree: "#8A6B3E", miel: "#8E6420", feuillage: "#6A6E45", mousse: "#5E7454" };
   /* les écritures du nom (les mêmes que loginail-site/options-site.js) : [famille, taille] */
   const POL = { elegante: ["Italiana", 1], manuscrite: ["'Great Vibes'", 1.15], ronde: ["'Bagel Fat One'", .8], retro: ["'Abril Fatface'", .82], calligraphie: ["'Pinyon Script'", 1.05], parisienne: ["Parisienne", 1.05], chic: ["'Playfair Display'", .88], luxe: ["Cinzel", .78], surf: ["Pacifico", .85], seventies: ["Shrikhand", .82], bulle: ["'Rubik Bubbles'", .85], bonbon: ["'Cherry Bomb One'", .85], y2k: ["Monoton", .72], gothique: ["UnifrakturMaguntia", .95], feutre: ["'Permanent Marker'", .85], moderne: ["Jost", .9] };
-  const base = () => { const s = document.querySelector('script[src*="fonds-100.js"]'); return s ? s.src.replace(/[^/]*(\?.*)?$/, "") : new URL("loginail-site/", location.href).href; };
+  const base = () => { const s = document.querySelector('script[src*="fonds-100.js"]'); return s ? s.src.replace(/[^/]*(\?.*)?$/, "") : window.__F100_BASE || new URL("loginail-site/", location.href).href; };
+  /* 04/12 (T-52) : les fonds de loginail.fr lus dans une boîte fermée (fix-donnees-memoire.js), plus exécutés dans l'appli */
   const chargeFonds = () => new Promise(res => { if (window.F100) return res(); addEventListener("f100", () => res(), { once: true });
-    if (!document.querySelector('script[src*="fonds-100.js"]')) { const sc = document.createElement("script"); sc.src = "https://loginail.fr/loginail-site/fonds-100.js"; sc.onerror = () => res(); document.head.appendChild(sc); }
+    if (window.__chargeF100) __chargeF100().then(() => res()); else res();
     setTimeout(res, 6000); });
   let polOk = null;
   const chargePolices = () => polOk || (polOk = Promise.all([new Promise(res => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "loginail-site/polices-sites.css";
@@ -137,10 +138,8 @@
   /* les fonds récents ne sont pas tous dans la copie rangée avec l'appli : on lit alors ceux du site (loginail.fr les autorise, gratuit) */
   const SITE = "https://loginail.fr/loginail-site/";
   let FD = null, FDok = null;
-  const fondsDuSite = () => FD || (FD = fetch(SITE + "fonds-100.js").then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => {
-      const l = t.split("\n").find(x => x.indexOf("window.FONDS100=") === 0), w = {};
-      new Function("window", "document", l.replace("window.FONDS100=", "var FONDS100=window.FONDS100="))(w, { currentScript: { src: SITE + "fonds-100.js" } });
-      return (FDok = w.FONDS100); }).catch(e => { console.warn("fonds du site", e); FD = null; return null; }));
+  /* 04/12 (T-52) : avant, ce fichier était exécuté ici avec « new Function » ; maintenant les fonds viennent de la boîte fermée (données seulement) */
+  const fondsDuSite = () => FD || (FD = (window.__chargeF100 ? __chargeF100() : Promise.resolve(false)).then(ok => { if (!ok || !window.FONDS100) { FD = null; return null; } return (FDok = window.FONDS100); }));
   const leFond = nom => { if (!nom) return null;
     if (window.F100 && F100.idx[nom] != null) { const i = F100.idx[nom]; return { html: F100.tuile(i), base: base(), sombre: !!FONDS100.f[i][2] }; }
     const x = FDok && FDok.f.find(y => y[0] === nom); return x ? { html: x[1], base: SITE, sombre: !!x[2] } : null; };
@@ -687,12 +686,13 @@
 
   /* ---------- 6 · le bouton, tout en bas de l'Accueil (16/11, Marie : seulement dans l'Accueil, plus dans l'Agenda) ---------- */
   const vAcc = VUES.acc;
-  VUES.acc = () => { const h = vAcc(); setTimeout(() => prechauffe(false), 1200);   /* 19/11 : les images se préparent pendant qu'elle regarde l'Accueil */
+  VUES.acc = () => { const h = vAcc(); setTimeout(() => { if (window.F100) prechauffe(false); }, 1200);   /* 04/12 (T-30) : préparée d'avance seulement si les fonds sont déjà là (plus 2,77 Mo au 1er écran) */   /* 19/11 : les images se préparent pendant qu'elle regarde l'Accueil */
     const neuf = lit("loginail-dispos-vu", "") !== "1", s = (() => { try { return site(); } catch (e) { return { fond: null }; } })();
     const vig = s.fond ? `<span class="dsp-vig f100" aria-hidden="true">${s.fond.base === SITE ? s.fond.html.replace(/url\((?!['"]?(data:|https?:))(['"]?)/g, "url($2" + SITE) : s.fond.html}<i></i></span>` : '<span class="dsp-vig" aria-hidden="true"><i></i></span>';
     return h + `<button class="dsp-ouvre" data-dsp="ouvre">${neuf ? '<span class="dsp-neuf">nouveau</span>' : ""}${vig}<span class="dsp-t"><b>Partager mes dispos</b><small>Ta story de la semaine ou du mois, en 1 clic</small></span><span class="dsp-fl" aria-hidden="true">›</span></button>`; };
   /* la vignette montre son fond : on charge les fonds une fois, puis on redessine l'accueil s'il est ouvert */
-  chargeFonds().then(() => { if (S.onglet === "acc" && E.querySelector(".ong") && !E.classList.contains("fe")) try { rendu(); } catch (e) {} });
+  /* 04/12 (T-30) : plus chargés dès l'ouverture ; quand les fonds arrivent (Mon site, Partager mes dispos), l'Accueil se redessine */
+  addEventListener("f100", () => { if (S.onglet === "acc" && E.querySelector(".ong") && !E.classList.contains("fe")) try { rendu(); } catch (e) {} });
 
   const st = document.createElement("style");
   st.textContent = `

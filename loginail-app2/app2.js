@@ -170,7 +170,7 @@ async function chargeTout() {
     sb.from("clientes").select("*").order("prenom"),
     sb.from("sites").select("slug,en_ligne,maj,donnees").maybeSingle()]);
   if (p.error || pr.error || cl.error) throw p.error || pr.error || cl.error;
-  S.profil = p.data || {}; S.prestations = pr.data || []; S.clientes = cl.data || []; S.site = st.data || null;
+  S.profil = p.data || {}; S.prestations = pr.data || []; S.clientes = cl.data || []; if (!st.error) S.site = st.data || null;   /* 04/12 (T-46) : une lecture du site ratée ne fait plus croire « pas de site » */
   if (!_aEnvoyer && version === _version && S.site && S.site.donnees && S.site.donnees.nom) { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(S.site.donnees)); window.__pasSync = 0; }
   await chargeSemaine(); chargeVisites();
 }
@@ -184,7 +184,18 @@ async function rafraichitSite() {
   if (data.donnees && data.donnees.nom) { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(data.donnees)); window.__pasSync = 0; }
 }
 /* 12/11 (Marie) : pour chaque cliente — combien de fois elle est venue, sa dernière visite, son prochain rendez-vous */
-async function chargeVisites() { try { const { data } = await sb.from("rendez_vous").select("id,cliente_id,prestation_id,titre,debut,fin,prix,statut,source,cree_le"); S.tous = data || []; const m = {}, n = new Date().toISOString();
+/* 04/12 (T-50) : le serveur rend 1 000 lignes au plus par demande ; on lit page par page (1 000 à la fois) jusqu'au bout.
+   fabrique = () => la demande (sans range) ; rend { data, error } comme une demande normale. */
+async function toutLire(fabrique) {
+  const q0 = fabrique(); if (!q0 || typeof q0.range !== "function") return await q0;   /* salon d'essai : tout d'un coup */
+  const PAGE = 1000, tout = [];
+  for (let i = 0; i < 500; i++) {
+    const { data, error } = await (i ? fabrique() : q0).order("id", { ascending: true }).range(i * PAGE, i * PAGE + PAGE - 1);
+    if (error) return { data: null, error }; tout.push(...(data || [])); if (!data || data.length < PAGE) break; }
+  return { data: tout, error: null };
+}
+/* 04/12 (T-50) : par pages, plus rien de coupé ; (T-46) une lecture ratée garde les chiffres d'avant au lieu de tout remettre à zéro */
+async function chargeVisites() { try { const { data, error } = await toutLire(() => sb.from("rendez_vous").select("id,cliente_id,prestation_id,titre,debut,fin,prix,statut,source,cree_le")); if (error || !data) return; S.tous = data; const m = {}, n = new Date().toISOString();
     (data || []).forEach(r => { if (!r.cliente_id || r.statut === "annule" || r.statut === "absente") return; const v = m[r.cliente_id] || (m[r.cliente_id] = { n: 0, der: "", proch: "" });
       if (r.fin < n || r.statut === "fini") { v.n++; if (r.debut > v.der) v.der = r.debut; } else if (!v.proch || r.debut < v.proch) v.proch = r.debut; });
     S.vis = m; if (S.onglet === "cl" && E.querySelector(".ong") && !E.querySelector(".feuille.on,.voile.on")) rendu(); } catch (e) {} }
@@ -201,8 +212,9 @@ async function suppPasse() { for (const id of Object.keys(SUPP)) { if (Date.now(
 function relitDerriere() { return chargeSemaine().then(() => { chargeVisites(); rendu(); }).catch(e => console.warn(e)); }
 /* 02/12 (Marie : « l'appli met du temps, je mets du temps à enregistrer ») : avant, les 4 lectures partaient l'une APRÈS l'autre
    (4 allers-retours avec le serveur à chaque enregistrement) ; maintenant elles partent toutes en même temps (1 seul temps d'attente). */
+let SEQ_SEM = 0;
 async function chargeSemaine() {
-  const de = S.lundi, a = plusJours(S.lundi, 7), sel = "*, clientes(id,prenom,nom,telephone), prestations(id,nom)";
+  const n0 = ++SEQ_SEM, de = S.lundi, a = plusJours(S.lundi, 7), sel = "*, clientes(id,prenom,nom,telephone), prestations(id,nom)";
   /* 25/11 (Marie : « 2 fois, l'accueil ne mettait ni la prochaine cliente ni celle en cours ») : S.rdv ne contenait que la semaine
      affichée dans l'Agenda. Si elle avait regardé une autre semaine (ou le dimanche → « Demain »), aujourd'hui n'y était pas et
      l'accueil était vide. On ajoute donc toujours aujourd'hui et demain (l'agenda trie par jour : ça ne change rien à ce qu'il montre). */
@@ -218,11 +230,12 @@ async function chargeSemaine() {
     sur(sb.from("rendez_vous").select(sel).eq("source", "en_ligne").gt("cree_le", hier)),
     sur(sb.from("rendez_vous").select(sel).eq("statut", "annule").gt("annule_le", hier)),
     sur(sb.from("tickets").select("*").gte("cree_le", d0.toISOString()).order("cree_le", { ascending: false }))]);
+  if (n0 !== SEQ_SEM) return;   /* 04/12 (T-55) : une réponse plus vieille qu'une relecture partie après elle est ignorée (la plus récente gagne) */
   if (+de !== +S.lundi) return;   /* 22/11 : la réponse d'une semaine déjà quittée n'écrase pas celle affichée */
   if (sem.error) throw sem.error; S.rdv = (sem.data || []).filter(r => !SUPP[r.id]); if (Object.keys(SUPP).length) suppPasse();
   if (auj && !auj.error) { const deja = new Set(S.rdv.map(x => x.id)); S.rdv = S.rdv.concat((auj.data || []).filter(x => !SUPP[x.id] && !deja.has(x.id))); }
   S.cloche = [...((cA && cA.data) || []), ...((cB && cB.data) || [])];
-  S.tickets = (t && t.data) || [];
+  if (t && !t.error && t.data) S.tickets = t.data; else if (!S.tickets) S.tickets = [];   /* 04/12 (T-46) : jamais vidé par une lecture ratée */
 }
 /* 22/11 (Marie : « oui, une seule ») : dès qu'elle a un site, SA liste (celle que les clientes réservent) sert partout : Réglages, agenda, Mon site.
    L'ancienne table « prestations » ne sert plus que sans site, et à garder le lien des rendez-vous (modules/liste-unique.js). */
@@ -344,7 +357,7 @@ function vueReglages() {
 }
 async function exporteDonnees() {
   const t = ["profils", "prestations", "clientes", "rendez_vous", "tickets", "sites"], out = { exporte_le: new Date().toISOString(), compte: S.user.email };
-  for (const n of t) { const { data, error } = await sb.from(n).select("*"); if (error) return oups(error); out[n] = data; }
+  for (const n of t) { const { data, error } = await toutLire(() => sb.from(n).select("*")); if (error) return oups(error); out[n] = data; }   /* 04/12 (T-50) : par pages, l'export est complet */
   partageFichier(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }), "mes-donnees-loginail-" + new Date().toISOString().slice(0, 10) + ".json", "Tes données sont téléchargées ✓");
 }
 function feuilleSuppr() {
@@ -381,8 +394,7 @@ function msFond() {
   if (E.dataset.msFond === fo && E.querySelector(":scope>.fond-site")) return;
   const pose = () => { const i = window.F100 && F100.idx[fo]; if (i == null) { E.classList.remove("ms-f"); return; } F100.poseFond(document, i, false); E.dataset.msFond = fo; };
   if (window.F100) return pose();
-  if (!F100P) F100P = new Promise(r => { addEventListener("f100", r, { once: true }); const sc = document.createElement("script");
-    sc.src = ((/^https?:$/.test(location.protocol) && location.hostname !== "app.loginail.fr") ? "../" : "https://loginail.fr/") + "loginail-site/fonds-100.js"; sc.onerror = r; document.head.appendChild(sc); });
+  if (!F100P) F100P = window.__chargeF100 ? __chargeF100() : Promise.resolve(false);   /* 04/12 (T-52) : les fonds de loginail.fr lus dans une boîte fermée (fix-donnees-memoire.js), plus exécutés dans l'appli */
   F100P.then(pose);
 }
 
@@ -555,24 +567,57 @@ function feuilleEncaisser(id) {
     <div style="text-align:center;font-size:12.5px;color:var(--v-doux,#776D64);margin-top:10px;line-height:1.45">Ensuite, elle scanne le QR code : son ticket arrive sur son téléphone.</div>`);
   if (K.cc) majFinal();
 }
+/* 04/12 (T-47) : encaisser sans laisser l'argent « dans le vide ». Le serveur ne sait pas encore tout faire d'un coup (proposition :
+   une seule fonction serveur « encaisser », voir docs/preuves/v10-audit-0412/corrections-donnees.md). En attendant, côté téléphone :
+   1) on regarde d'abord si ce rendez-vous a déjà un ticket tout frais (un essai d'avant coupé par le réseau) : on le reprend, jamais 2 tickets ;
+   2) le ticket (l'argent) est écrit en premier ; un numéro pris en même temps par un autre téléphone est redemandé ;
+   3) la carte cadeau est débitée à partir de son solde RELU sur le serveur, une seule fois par ticket ;
+   4) le passage à « fini » est vérifié ; chaque envoi raté pour cause de réseau est réessayé une fois ;
+   5) s'il reste quelque chose à faire, elle le lit clairement, et toucher « Encaisser » à nouveau finit le travail sans doublon. */
+const sansReseau = e => !!e && !e.code && /fetch|network|load failed|réseau|internet|timeout|abort/i.test(String(e.message || e));
+async function deuxFois(f) { let r; try { r = await f(); } catch (e) { r = { data: null, error: e }; }
+  if (r && r.error && sansReseau(r.error)) { await new Promise(o => setTimeout(o, 900)); try { r = await f(); } catch (e) { r = { data: null, error: e }; } }
+  return r; }
 async function encaisser(total) {
-  const r = K.r, reste = aPayer(r, total), cc = ccDe(r, total), lg = legal(), d = new Date(r.debut);
-  /* le rendez-vous prend le prix final : le bilan et la fiche de la cliente disent comme le ticket */
-  /* 23/11 (D109) : les petits plus ajoutés à la fin du rendez-vous changent aussi son titre (modules/prestations-rdv.js) */
-  if (prixDe(r.prix) !== total || r._neuf) { const { error } = await sb.from("rendez_vous").update(r._neuf ? { prix: total, titre: r.titre } : { prix: total }).eq("id", r.id); if (error) return oups(error); r.prix = total; delete r._neuf; r._d109 = null; }
-  const { data: numero, error: e1 } = await sb.rpc("prochain_numero"); if (e1) return oups(e1);
-  const details = Object.assign(lg, { cliente: nomRdv(r), date_presta: d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), lignes: window.__lignesTicket ? __lignesTicket(r, total) : [{ nom: titreRdv(r) || "Prestation", prix: total, qte: 1 }] });
-  if (cc > 0) { details.lignes = details.lignes.concat([{ nom: "Payé avec la carte cadeau n° " + String(K.cc.numero).padStart(4, "0") + " (déjà encaissée)", prix: -cc, qte: 1 }]); details.carte_cadeau = { id: K.cc.id, numero: String(K.cc.numero).padStart(4, "0"), montant: cc }; }
-  const { data: t, error } = await sb.from("tickets").insert({ rendez_vous_id: r.id, numero, total: Math.round((total - cc) * 100) / 100, acompte_deduit: r.acompte_paye ? +r.acompte || 0 : 0, paye_au_salon: reste, moyen: K.moyen, envoye_par: K.envoi, details }).select().single();
-  if (error) return oups(error);
-  if (cc > 0 && window.__ccEnc) await __ccEnc.utilise(K.cc, cc, r, t);
-  if (r.statut === "prevu") await sb.from("rendez_vous").update({ statut: "fini" }).eq("id", r.id);
-  await chargeSemaine(); chargeVisites(); rendu();
-  if (K.envoi === "qr") return montreQR(t);
+  const r = K.r, reste = aPayer(r, total), lg = legal(), d = new Date(r.debut); let cc = ccDe(r, total);
+  /* 1) déjà un ticket pour ce rendez-vous, fait il y a moins de 15 minutes ? = l'essai d'avant a été coupé : on le reprend */
+  const dej = await deuxFois(() => sb.from("tickets").select("*").eq("rendez_vous_id", r.id).gte("cree_le", new Date(Date.now() - 15 * 60000).toISOString()).order("cree_le", { ascending: false }).limit(1));
+  if (dej.error) return dit("Pas de réseau : rien n’est encaissé. Réessaie.");
+  let t = (dej.data || [])[0] || null; const repris = !!t;
+  if (!t) {
+    /* le rendez-vous prend le prix final : le bilan et la fiche de la cliente disent comme le ticket */
+    /* 23/11 (D109) : les petits plus ajoutés à la fin du rendez-vous changent aussi son titre (modules/prestations-rdv.js) */
+    if (prixDe(r.prix) !== total || r._neuf) { const { error } = await deuxFois(() => sb.from("rendez_vous").update(r._neuf ? { prix: total, titre: r.titre } : { prix: total }).eq("id", r.id)); if (error) return oups(error); r.prix = total; delete r._neuf; r._d109 = null; }
+    const details = Object.assign(lg, { cliente: nomRdv(r), date_presta: d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), lignes: window.__lignesTicket ? __lignesTicket(r, total) : [{ nom: titreRdv(r) || "Prestation", prix: total, qte: 1 }] });
+    if (cc > 0) { details.lignes = details.lignes.concat([{ nom: "Payé avec la carte cadeau n° " + String(K.cc.numero).padStart(4, "0") + " (déjà encaissée)", prix: -cc, qte: 1 }]); details.carte_cadeau = { id: K.cc.id, numero: String(K.cc.numero).padStart(4, "0"), montant: cc }; }
+    /* 2) le ticket : son numéro est redemandé si un autre téléphone vient de prendre le même (règle « un numéro = un ticket » du serveur) */
+    let error = null;
+    for (let i = 0; i < 3 && !t; i++) {
+      const n = await deuxFois(() => sb.rpc("prochain_numero")); if (n.error) return oups(n.error);
+      const ins = await deuxFois(() => sb.from("tickets").insert({ rendez_vous_id: r.id, numero: n.data, total: Math.round((total - cc) * 100) / 100, acompte_deduit: r.acompte_paye ? +r.acompte || 0 : 0, paye_au_salon: reste, moyen: K.moyen, envoye_par: K.envoi, details }).select().single());
+      error = ins.error; t = ins.data || null;
+      if (error && error.code !== "23505") break;
+      /* coupure juste après l'envoi : le ticket a pu arriver quand même → on le relit au lieu d'en refaire un */
+      if (error && sansReseau(error)) { const re = await deuxFois(() => sb.from("tickets").select("*").eq("rendez_vous_id", r.id).eq("numero", n.data).limit(1)); t = (re.data || [])[0] || null; }
+    }
+    if (!t) return error && sansReseau(error) ? dit("Pas de réseau : rien n’est encaissé. Réessaie.") : oups(error || new Error("ticket"));
+  }
+  const aFaire = [];
+  /* 3) la carte cadeau (celle notée sur le ticket : la même si on reprend un essai coupé) */
+  const ccT = t.details && t.details.carte_cadeau; if (ccT) cc = +ccT.montant || 0;
+  if (cc > 0 && window.__ccEnc) { const c = (K.cc && (!ccT || K.cc.id === ccT.id)) ? K.cc : { id: ccT.id, numero: ccT.numero };
+    let ok = false; try { ok = await __ccEnc.utilise(c, cc, r, t); } catch (e) { console.error(e); } if (ok === false) aFaire.push("la carte cadeau n’est pas débitée"); }
+  /* 4) le rendez-vous passe à « fini » (vérifié) */
+  if (r.statut === "prevu" || repris) { const f = await deuxFois(() => sb.from("rendez_vous").update({ statut: "fini" }).eq("id", r.id).select("id"));
+    if (f.error || !(f.data || []).length) aFaire.push("le rendez-vous n’est pas encore marqué fini"); else r.statut = "fini"; }
+  try { await chargeSemaine(); } catch (e) { console.warn(e); } chargeVisites(); rendu();
+  /* 5) ce qui reste à faire, dit clairement (toucher « Encaisser » à nouveau finit sans refaire de ticket) */
+  const reste2 = aFaire.length ? `Ticket n° ${t.numero} enregistré ✓ mais ${aFaire.join(" et ")} : touche Encaisser à nouveau` : "";
+  if (K.envoi === "qr") { montreQR(t); if (reste2) dit(reste2); else if (repris) dit(`Déjà encaissé : ticket n° ${t.numero} ✓`); return; }
   const mail = S.clientes.find(c => c.id === r.cliente_id)?.email || "";
   const corps = `Bonjour ${r.clientes?.prenom || ""},\n\nVoici votre ticket n° ${t.numero} :\n${TICKET_URL(t.id)}\n\nMerci et à bientôt !\n${lg.salon}`;
   location.href = `mailto:${encodeURIComponent(mail)}?subject=${encodeURIComponent("Votre ticket · " + lg.salon)}&body=${encodeURIComponent(corps)}`;
-  ferme(); dit("Encaissé ✓ · ton e-mail s’ouvre");
+  ferme(); dit(reste2 || "Encaissé ✓ · ton e-mail s’ouvre");
 }
 function montreQR(t) {
   let svg = ""; try { const q = qrcode(0, "M"); q.addData(TICKET_URL(t.id)); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) {}
@@ -608,11 +653,11 @@ async function livreDesRecettes(an, mois /* null = toute l'année */) {
   const de = new Date(an, mois == null ? 0 : mois, 1), a = mois == null ? new Date(an + 1, 0, 1) : new Date(an, mois + 1, 1);
   const nomP = mois == null ? "l’année " + an : MOIS[mois] + " " + an;
   dit("Un instant…");
-  const { data, error } = await sb.from("tickets").select("*").gte("cree_le", de.toISOString()).lt("cree_le", a.toISOString()).order("cree_le", { ascending: true });
+  const { data, error } = await toutLire(() => sb.from("tickets").select("*").gte("cree_le", de.toISOString()).lt("cree_le", a.toISOString()).order("cree_le", { ascending: true }));   /* 04/12 (T-50) : plus de 1 000 tickets = toutes les pages */
   if (error) return oups(error);
   const L = (data || []).slice().sort((x, y) => new Date(x.cree_le) - new Date(y.cree_le));
   if (!L.length) return dit(`Rien d’encaissé pour ${nomP}`);
-  const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"', n = v => String(Math.round((+v || 0) * 100) / 100).replace(".", ",");
+  const q = v => '"' + String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"',   /* 04/12 (T-57) : un nom qui commence par = + - @ ne devient jamais une formule dans Excel */ n = v => String(Math.round((+v || 0) * 100) / 100).replace(".", ",");
   const lignes = [["Date", "Ticket", "Cliente", "Prestation", "Montant", "Mode de règlement"].map(q).join(";")]
     .concat(L.map(t => [new Date(t.cree_le).toLocaleDateString("fr-FR"), t.numero, t.details?.cliente, (t.details?.lignes || []).map(l => l.nom).join(" + "), n(t.total), (NOM_MOYEN[t.moyen] || "") + (+t.acompte_deduit ? " (dont acompte en ligne " + n(t.acompte_deduit) + ")" : "")].map(q).join(";")))
     .concat([["", "", "", "Total", n(L.reduce((s, t) => s + (+t.total || 0), 0)), ""].map(q).join(";")]);
@@ -649,6 +694,8 @@ E.addEventListener("change", ev => { if (ev.target.id !== "ph-in") return; const
   E.addEventListener("touchmove", ev => { if (fy == null) return; const dy = ev.touches[0].clientY - fy, dx = Math.abs(ev.touches[0].clientX - fx); if (dy > 90 && dy > dx * 1.5) { fy = null; fermeOuRetour(); } else if (dy < -10) fy = null; }, { passive: true }); }
 /* 21/11 : une seule mise à jour par image, même si elle tape vite ; la case n'est plus refaite (voir garde) */
 let _rc = 0; E.addEventListener("input", ev => { if (ev.target.id === "cherche") { S.cherche = ev.target.value; if (_rc) return; _rc = requestAnimationFrame(() => { _rc = 0; rendu(); const i = $("#cherche", E); if (i && document.activeElement !== i) { const pos = i.value.length; i.focus(); i.setSelectionRange(pos, pos); } }); } });
+/* 04/12 (T-45) : les boutons d'app2.js protégés du double toucher (__unSeul, modules/fix-donnees-memoire.js) ; « encaisser-ok » se protège déjà lui-même */
+const GARDE_1 = new Set(["nouveau-ok", "cli-ok", "presta-ok", "presta-suppr", "statut", "rdv-suppr", "decaler-ok", "site-ok", "salon-ok", "caisse-sw", "resa-sw", "export", "livre-dl"]);
 E.addEventListener("click", async ev => {
   const t = ev.target;
   const hr = t.closest("[data-href]"); if (hr) { if (hr.hasAttribute("data-neuf")) window.open(hr.dataset.href, "_blank", "noopener"); else location.href = hr.dataset.href; return; }
@@ -661,6 +708,8 @@ E.addEventListener("click", async ev => {
   const km = t.closest("[data-km]"); if (km) { km.parentElement.querySelectorAll(".chip").forEach(b => b.classList.toggle("on", b === km)); K.moyen = km.dataset.km; return; }
   const ke = t.closest("[data-ke]"); if (ke) { ke.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === ke)); K.envoi = ke.dataset.ke; return; }
   const a = t.closest("[data-a]"); if (!a) return; const k = a.dataset.a;
+  /* 04/12 (T-45, C-05) : les boutons qui enregistrent ne comptent qu'un toucher jusqu'à la réponse du serveur (grisés, « Un instant… ») */
+  const unSeul = GARDE_1.has(k) && window.__unSeul ? __unSeul(a) : undefined; if (unSeul === null) return;
   try {
     if (k.startsWith("ms-") && MSF[k]) return ouvre(MSF[k](a));
     if (k === "fermer") fermeOuRetour();
@@ -692,7 +741,8 @@ E.addEventListener("click", async ev => {
       if (gene.length && !window.__forceCreneau) return window.__demandeCreneau ? window.__demandeCreneau(gene, deb, fin) : dit("Ce créneau est déjà pris");
       window.__forceCreneau = false;
       const { error } = await sb.from("rendez_vous").insert({ cliente_id: cli?.id || null, prestation_id: p?.id || null, titre: cli ? (p?.nom || null) : (saisie || "Bloqué"), debut: deb.toISOString(), fin: fin.toISOString(), prix: p?.prix ?? null, note: (cli && $("#n-note", E) && $("#n-note", E).value.trim()) || null });
-      if (error) return oups(error); ferme(); await chargeSemaine(); rendu(); chargeVisites(); dit(tp ? `Rendez-vous enregistré ✓ · + ${tp} min pour ${cli.prenom || "elle"}` : "Rendez-vous enregistré ✓"); }
+      if (error) return oups(error); ferme(); try { await chargeSemaine(); } catch (x) { console.warn(x); }   /* 04/12 : le rendez-vous EST noté ; une relecture ratée ne dit plus « Oups » (qui faisait réessayer = doublon) */
+      rendu(); chargeVisites(); dit(tp ? `Rendez-vous enregistré ✓ · + ${tp} min pour ${cli.prenom || "elle"}` : "Rendez-vous enregistré ✓"); }
     else if (k === "statut") { const { error } = await sb.from("rendez_vous").update(a.dataset.par === "cliente_salon" ? { statut: a.dataset.s, annule_par: "cliente_salon" } : { statut: a.dataset.s }).eq("id", a.dataset.id); if (error) return oups(error);
       const r0 = (S.rdv || []).concat(S.tous || []).find(x => x.id === a.dataset.id), c0 = r0 && r0.cliente_id && (S.clientes || []).find(x => x.id === r0.cliente_id);
       const annul = !c0 || new Date(r0.debut) < new Date() ? "Rendez-vous annulé" : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((c0.email || "").trim()) ? "Annulé · la cliente reçoit un e-mail dans 1 minute" : "Annulé · pense à prévenir la cliente (pas d’e-mail)";
@@ -734,8 +784,13 @@ E.addEventListener("click", async ev => {
     else if (k === "cli-ok") { const v = { prenom: majMots($("#c-p", E).value.trim()), nom: majMots($("#c-n", E).value.trim()) || null, telephone: $("#c-t", E).value.trim() || null, email: $("#c-e", E).value.trim() || null, anniversaire: $("#c-a", E).value || null, notes: $("#c-no", E).value.trim() || null, ok_sms_anniv: !!($("#c-oka", E) && $("#c-oka", E).checked), instagram: igPropre($("#c-ig", E) && $("#c-ig", E).value) || null };
       if (!v.prenom && v.instagram) v.prenom = "@" + v.instagram;   /* 21/11 : une cliente venue par Insta, sans prénom connu */
       if (!v.prenom) return dit("Écris au moins son prénom ou son Instagram"); const id = a.dataset.id;
-      const { error } = id ? await sb.from("clientes").update(v).eq("id", id) : await sb.from("clientes").insert(v); if (error) return oups(error);
-      const { data } = await sb.from("clientes").select("*").order("prenom"); S.clientes = data || []; rendu(); if (id) feuilleCliente(id); else ferme(); dit("C’est enregistré ✓"); }
+      /* 04/12 (T-48) : la case « Notes » cachée (ou pas touchée) ne réécrit plus le bloc des notes : une dette ou un point de fidélité noté entre-temps reste */
+      { const tn = $("#c-no", E); if (id && tn && (tn.style.display === "none" || tn.value === tn.defaultValue)) delete v.notes; }
+      const { data: ligne, error } = id ? await sb.from("clientes").update(v).eq("id", id).select().maybeSingle() : await sb.from("clientes").insert(v).select().single(); if (error) return oups(error);
+      /* 04/12 (T-46) : si la relecture rate, on garde la liste d'avant (+ la fiche qu'on vient d'enregistrer) au lieu de tout vider */
+      const { data, error: e2 } = await sb.from("clientes").select("*").order("prenom");
+      if (!e2 && data) S.clientes = data; else if (ligne) { const i = S.clientes.findIndex(c => c.id === ligne.id); if (i < 0) S.clientes.push(ligne); else S.clientes[i] = Object.assign({}, S.clientes[i], ligne); }
+      rendu(); if (id) feuilleCliente(id); else ferme(); dit("C’est enregistré ✓"); }
     else if (k === "site") feuilleSite();
     else if (k === "site-ok") { const b = brouillon(), slug = enSlug($("#site-slug", E).value); if (!b) return dit("Crée d’abord ton site"); if (slug.length < 3) return dit("Au moins 3 lettres");
       const d = Object.assign({}, b); delete d.univers; delete d.exempleFictif; delete d._charmsU;
@@ -752,7 +807,8 @@ E.addEventListener("click", async ev => {
       let error = await range();
       if (error && error.code === "23502" && v.prix === null) { v.prix = 0; error = await range(); }   /* 22/11 : cet ancien écran (sans site) marche aussi si la colonne refuse le vide (sql/01 : not null) */
       if (error) return oups(error);
-      const { data } = await sb.from("prestations").select("*").order("ordre").order("cree_le"); S.prestations = data || []; feuillePrestas(); rendu(); dit("C’est enregistré ✓"); }
+      const { data, error: e2 } = await sb.from("prestations").select("*").order("ordre").order("cree_le"); if (!e2 && data) S.prestations = data;   /* 04/12 (T-46) : une relecture ratée ne vide plus la liste */
+      feuillePrestas(); rendu(); dit("C’est enregistré ✓"); }
     else if (k === "presta-suppr") { const { error } = await sb.from("prestations").delete().eq("id", a.dataset.id); if (error) return oups(error);
       S.prestations = S.prestations.filter(p => p.id !== a.dataset.id); feuillePrestas(); rendu(); }
     else if (k === "encaisser") feuilleEncaisser(a.dataset.id);
@@ -764,7 +820,7 @@ E.addEventListener("click", async ev => {
     else if (k === "caisse-sw") { const on = !CAISSE(); const { data, error } = await sb.from("profils").update({ caisse_active: on }).eq("id", S.user.id).select().single(); if (error) return oups(error); S.profil = data; feuilleCaisse(); rendu(); dit(on ? "Caisse activée" : "Caisse arrêtée · tes tickets sont gardés"); }
     else if (k === "livre") feuilleLivre();
     else if (k === "livre-an") { LIVRE.an = +a.dataset.y; feuilleLivre(); }
-    else if (k === "livre-dl") livreDesRecettes(+a.dataset.y, a.dataset.m == null ? null : +a.dataset.m);
+    else if (k === "livre-dl") await livreDesRecettes(+a.dataset.y, a.dataset.m == null ? null : +a.dataset.m);
     else if (k === "ph-ajout") $("#ph-in", E).click();
     else if (k === "ph-x") { const b = brouillon() || {}, i = +a.dataset.i; b.photos.splice(i, 1); if (b.salon != null && b.salon > i) b.salon--; if (b.principale != null && b.principale >= b.photos.length) b.principale = 0;
       localStorage.setItem("loginail-brouillon", JSON.stringify(b)); ouvre(MSF["ms-photos"]()); rendu(); dit("Photo enlevée"); }
@@ -783,7 +839,7 @@ E.addEventListener("click", async ev => {
     /* 26/11 (Marie : « se déconnecter, faut un "vous voulez vraiment vous déconnecter ?" ») : on demande d'abord (au « tu », D67) */
     else if (k === "deco" && S.user && $(".feuille .fc", E)) ouvre(`<h3>Tu veux vraiment te déconnecter ?</h3><div class="sous">Tes rendez-vous et tes clientes restent bien enregistrés.</div><button class="btn" data-a="fermer" style="width:100%;margin-top:18px">Rester connectée</button><button class="btn clair" data-a="deco-oui" style="width:100%;margin-top:8px">Me déconnecter</button>`);   /* 04/12 (R-37) : le bouton plein = rester */
     else if (k === "deco" || k === "deco-oui") { if (k === "deco-oui") ferme(); await sb.auth.signOut(); S.user = null; ecranConnexion(); }
-  } catch (e) { oups(e); }
+  } catch (e) { oups(e); } finally { if (unSeul) unSeul(); }
 });
 
 /* ---------- démarrage ---------- */

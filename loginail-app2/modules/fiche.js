@@ -131,8 +131,34 @@
   const carres = c => { const s = litNotes(c).s, ord = litOrdre() || QS.map(q => q[0]), pos = k => { const i = ord.indexOf(k); return i < 0 ? 900 + QS.findIndex(q => q[0] === k) : i; };
     const a = s.filter(x => x.q).sort((x, y) => pos(x.q) - pos(y.q)).map(x => { const q = Qde(x.q); return { id: x.q, ic: x.q, non: q[2] === "on" && x.r === "non", t: motCarre(q, x.r), v: x.r }; });
     s.forEach((x, i) => { if (!x.q) a.push({ id: "L" + i, ic: "autre", t: x.r, v: x.r, libre: true }); }); return a; };
-  async function ecritNotes(id, o) { const c0 = S.clientes.find(x => x.id === id), fp = o.fp != null ? o.fp : (c0 ? litNotes(c0).fp : 0), d = o.d || (c0 ? litNotes(c0).d : []), av = o.av != null ? o.av : (c0 ? litNotes(c0).av : ""); const notes = (o.s.length || fp || d.length || av) ? JSON.stringify(Object.assign({ v: 1, t: o.t, s: o.s, fp }, d.length ? { d } : {}, av ? { av } : {})) : (o.t || null); const c = S.clientes.find(x => x.id === id); if (c) c.notes = notes;
-    const { error } = await sb.from("clientes").update({ notes }).eq("id", id); if (error) dit("Pas enregistré, réessaie"); return !error; }
+  /* 04/12 (T-48) : avant, le bloc des notes (réponses, points de fidélité « fp », dettes « d », avis demandé « av ») était réécrit en entier
+     depuis la copie du téléphone : un 2e téléphone ou une relecture au mauvais moment effaçait une dette ou un point, sans rien dire.
+     Maintenant : 1) une seule écriture à la fois par cliente ; 2) juste avant d'écrire, on RELIT ses notes sur le serveur ;
+     3) on n'applique que CE QUI A CHANGÉ ici (réponse ajoutée / modifiée / enlevée, points en plus ou en moins, dette ajoutée / enlevée)
+     sur la version du serveur ; 4) si l'envoi rate, l'écran revient comme avant et elle le lit. (La vraie solution, v10 : des cases à part dans la base.) */
+  const versTexte = x => (x.s.length || x.fp || x.d.length || x.av) ? JSON.stringify(Object.assign({ v: 1, t: x.t, s: x.s, fp: x.fp }, x.d.length ? { d: x.d } : {}, x.av ? { av: x.av } : {})) : (x.t || null);
+  const cleS = x => x.q ? "q:" + x.q : "r:" + x.r, jsn = x => JSON.stringify(x);
+  function fusionne(base, voulu, serv) {
+    const s = serv.s.slice(), ou = k => s.findIndex(x => cleS(x) === k), B = new Map(base.s.map(x => [cleS(x), x])), V = new Map(voulu.s.map(x => [cleS(x), x]));
+    B.forEach((x, k) => { if (!V.has(k)) { const i = ou(k); if (i >= 0) s.splice(i, 1); } });   /* enlevée ici */
+    V.forEach((x, k) => { const b = B.get(k); if (b && jsn(b) === jsn(x)) return; const i = ou(k); if (i >= 0) s[i] = x; else s.push(x); });   /* ajoutée ou changée ici */
+    const Bd = new Set(base.d.map(jsn)), Vd = new Set(voulu.d.map(jsn));
+    const d = serv.d.filter(x => !(Bd.has(jsn(x)) && !Vd.has(jsn(x)))).concat(voulu.d.filter(x => !Bd.has(jsn(x)) && !serv.d.some(y => jsn(y) === jsn(x))));
+    return { t: voulu.t !== base.t ? voulu.t : serv.t, s, fp: Math.max(0, serv.fp + (voulu.fp - base.fp)), d, av: voulu.av !== base.av ? voulu.av : serv.av };
+  }
+  const FILE_NOTES = {};
+  async function ecritNotes(id, o) {
+    const c0 = S.clientes.find(x => x.id === id), base = litNotes(c0 || { notes: null }), avant = c0 ? c0.notes : null;
+    const voulu = { t: o.t || "", s: o.s || [], fp: o.fp != null ? +o.fp || 0 : base.fp, d: o.d || base.d, av: o.av != null ? o.av : base.av }, montre0 = versTexte(voulu);
+    if (c0) c0.notes = montre0;   /* tout de suite à l'écran */
+    const tour = (FILE_NOTES[id] || Promise.resolve()).then(async () => {
+      let notes = montre0, error = null;
+      try { const r = await sb.from("clientes").select("notes").eq("id", id).maybeSingle(); if (!r.error && r.data) notes = versTexte(fusionne(base, voulu, litNotes(r.data)));
+        ({ error } = await sb.from("clientes").update({ notes }).eq("id", id)); } catch (e) { error = e; }
+      const c = S.clientes.find(x => x.id === id);
+      if (error) { if (c && c.notes === montre0) c.notes = avant; dit("Pas enregistré, réessaie"); try { window.__notes && __notes.montre(); } catch (e) {} return false; }
+      if (c && c.notes === montre0) c.notes = notes; return true; });
+    FILE_NOTES[id] = tour.catch(() => false); return tour; }
   /* 04/12 (v9, Marie : la maquette partout) : « Préciser, si tu veux (facultatif) » sous un Oui, gardé quand on quitte la case */
   document.addEventListener("change", e => { const i = e.target; if (!i.classList || !i.classList.contains("fi-pr")) return; const c = S.clientes.find(x => x.id === ID); if (!c) return;
     const o = litNotes(c), x = o.s.find(y => y.q === i.dataset.q); if (!x) return; const v = i.value.trim().slice(0, 80); if (v) x.p = v; else delete x.p; ecritNotes(ID, o); });
