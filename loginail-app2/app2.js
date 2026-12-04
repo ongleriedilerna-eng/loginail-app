@@ -293,7 +293,11 @@ function vueClientes() {
   /* 21/11 (Marie) : « manon » trouve aussi « Manön », « @manon.nails » et « manon_nails » (sans majuscules, sans accents, sans points) */
   const plat = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(), serre = s => plat(s).replace(/[^a-z0-9]/g, "");
   const qp = plat(q).replace(/^@+/, ""), qs = serre(q), qt = q.replace(/[\s.\-]/g, "");
-  let L = S.clientes.filter(c => !q || plat(nomCli(c)).includes(qp) || (qs && (serre(nomCli(c)).includes(qs) || serre(c.instagram).includes(qs))) || (/\d/.test(qt) && (c.telephone || "").replace(/[\s.\-]/g, "").includes(qt)));
+  /* 04/12 (C-13) : chaque mot cherché séparément, dans n'importe quel ordre (« moreau inès ») ; « +33 6… » trouve « 06… » */
+  const mots = qp.split(/\s+/).filter(Boolean), qn = qt.replace(/^\+33|^0033/, "0").replace(/[^\d]/g, "");
+  let L = S.clientes.filter(c => !q || plat(nomCli(c)).includes(qp) || (mots.length > 1 && mots.every(m => plat(nomCli(c) + " " + (c.instagram || "")).includes(m))) || (qs && (serre(nomCli(c)).includes(qs) || serre(c.instagram).includes(qs))) || (/\d/.test(qt) && (c.telephone || "").replace(/[\s.\-]/g, "").includes(qt)) || (qn.length >= 4 && /^[\d\s.+\-()]+$/.test(q) && (c.telephone || "").replace(/^\+33|^0033/, "0").replace(/\D/g, "").includes(qn)));
+  /* 04/12 (C-15) : A à Z à la française (accents ignorés), le prénom puis le nom */
+  if (S.tri === "az") { const fr = new Intl.Collator("fr", { sensitivity: "base" }); L = L.slice().sort((x, y) => fr.compare(String(x.prenom || "").replace(/^@+/, ""), String(y.prenom || "").replace(/^@+/, "")) || fr.compare(x.nom || "", y.nom || "")); }
   if (S.tri === "vues") L = L.slice().sort((x, y) => (v(y).der || "").localeCompare(v(x).der || ""));
   else if (S.tri === "proch") L = L.slice().sort((x, y) => (v(x).proch || "9").localeCompare(v(y).proch || "9"));
   else if (S.tri === "neuves") L = L.slice().sort((x, y) => (y.cree_le || "").localeCompare(x.cree_le || ""));
@@ -311,7 +315,7 @@ function vueClientes() {
       const lettres = Object.keys(G).sort((x, y) => x === "#" ? 1 : y === "#" ? -1 : x.localeCompare(y));
       return `<div class="k">Toutes mes clientes</div><div class="carte" style="margin-right:16px">${lettres.map(l => G[l].map((c, i) => i ? ligne(c) : ligne(c).replace('<div class="cli"', `<div class="cli" id="L-${l === "#" ? "0" : l}"`)).join("")).join("")}</div>`
         + ""; })()
-    ?? (`<div class="blanche vide"><b>${q ? "Personne avec ce nom" : "Pas encore de clientes"}</b><span>${q ? "Essaie un autre nom." : "Elles s’ajoutent toutes seules quand elles réservent sur ton site."}</span></div>`));
+    ?? (`<div class="blanche vide"><b>${q ? "Personne ne correspond" : "Pas encore de clientes"}</b><span>${q ? "Essaie un autre nom ou un autre numéro." : "Elles s’ajoutent toutes seules quand elles réservent sur ton site."}</span></div>`));
 }
 
 function vueSite() {

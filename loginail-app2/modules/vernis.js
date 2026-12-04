@@ -255,7 +255,9 @@
   const brancheIdx = ix => { const va = y => { const sp = [...ix.children]; if (!sp.length) return; const r = ix.getBoundingClientRect(), i = Math.max(0, Math.min(sp.length - 1, Math.floor((y - r.top) / (r.height / sp.length))));
       const l = sp[i].dataset.l, cs = cibles(), cle = z => z === "#" ? "[" : z, vu = E.querySelector(".vue.on");
       const ci = cs.find(z => z.l === l) || (E.querySelector('.vue.on[data-p="cl"] .v-groupe') ? cs.find(z => cle(z.l) >= cle(l)) || cs[cs.length - 1] : null);
-      if (ci && vu) vu.scrollTop += ci.el.getBoundingClientRect().top - vu.getBoundingClientRect().top - 70;
+      /* 04/12 (C-17) : la lettre s'arrête juste sous la recherche qui reste collée en haut (avant : 70 px, la lettre passait dessous) */
+      if (ci && vu) { vu.scrollTop += ci.el.getBoundingClientRect().top - vu.getBoundingClientRect().top - 70;
+        const col = vu.querySelector(".v-cherche"); if (col && getComputedStyle(col).position === "sticky") { const bas = col.getBoundingClientRect().bottom + 8; if (ci.el.getBoundingClientRect().top < bas) vu.scrollTop -= bas - ci.el.getBoundingClientRect().top; } }
       sp.forEach((s, k) => s.classList.toggle("on", k === i)); };
     const fin = () => [...ix.children].forEach(s => s.classList.remove("on"));
     ix.addEventListener("touchstart", e => { e.preventDefault(); va(e.touches[0].clientY); }, { passive: false });
