@@ -98,9 +98,18 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
       const faire = [];
       /* la fête du jour : SEULEMENT si une de ses clientes porte ce prénom */
       const fdj = q(".fdj");
-      if (fdj) { const ids = [...fdj.querySelectorAll("b[data-cli]")].map(b => b.dataset.cli), cl = ids.map(id => (S.clientes || []).find(c => c.id === id)).filter(Boolean);
-        if (cl.length) { const pr = cl.map(c => esc(String(c.prenom || "").replace(/^@+/, "").trim())), n = cl.length;
-          faire.push(ligne({ ic: "coeur", t: `C’est la fête de ${pr.length > 1 ? pr.slice(0, -1).join(", ") + " et " + pr[pr.length - 1] : pr[0]}`, s: n === 1 ? `${esc(nomCli(cl[0]))}, une de tes clientes` : `${n} de tes clientes`, attr: ` data-cli="${cl[0].id}"`, fin: `<button class="v9-agir" data-cli="${cl[0].id}">Écrire</button>` })); }
+      /* 04/12 (corrections A-09) : TOUTES ses clientes fêtées (fete-du-jour.js les donne dans data-ids ; avant, seulement les 2 premières),
+         « la fête des Barbara », le bon nombre ; « Écrire » ouvre Messages (une seule) ou la liste (plusieurs, fix-accueil.js) ; la ligne s'enlève en glissant */
+      if (fdj) { const ids = fdj.dataset.ids ? fdj.dataset.ids.split(",") : [...fdj.querySelectorAll("b[data-cli]")].map(b => b.dataset.cli), cl = ids.map(id => (S.clientes || []).find(c => c.id === id)).filter(Boolean);
+        let vu = ""; try { vu = localStorage.getItem("loginail-fdj-vu") || ""; } catch (x) {}
+        const auj = new Date(), jour = auj.getFullYear() + "-" + (auj.getMonth() + 1) + "-" + auj.getDate();
+        if (cl.length && vu !== jour) { const pr = [...new Set(cl.map(c => String(c.prenom || "").replace(/^@+/, "").trim()))], n = cl.length, de = x => /^[aeiouyhàâéèêîïôûœ]/i.test(x) ? "d’" + x : "de " + x;
+          const tel = n === 1 && String(cl[0].telephone || "").replace(/\s/g, ""), salon = (S.profil && S.profil.nom_salon) || "";
+          const sms = tel ? `sms:${tel}&body=${encodeURIComponent(`Bonne fête ${pr[0]} ! Très belle journée${salon ? " de la part de " + salon : ""}.`)}` : "";
+          const titre = pr.length === 1 ? (n > 1 ? `C’est la fête des ${pr[0]}` : `C’est la fête ${de(pr[0])}`) : pr.length === 2 ? `C’est la fête ${de(pr[0])} et ${pr[1]}` : `C’est la fête de ${n} clientes`;
+          faire.push(ligne({ ic: "coeur", t: esc(titre), s: n === 1 ? `${esc(nomCli(cl[0]))}, une de tes clientes` : `${n} de tes clientes`, attr: n === 1 ? ` data-cli="${cl[0].id}"` : ` data-facc="fete" data-ids="${esc(cl.map(c => c.id).join(","))}"`,
+            fin: sms ? `<a class="v9-agir" href="${esc(sms)}">Écrire</a>` : n === 1 ? `<button class="v9-agir" data-cli="${cl[0].id}">Écrire</button>` : `<button class="v9-agir" data-facc="fete" data-ids="${esc(cl.map(c => c.id).join(","))}">Écrire</button>`,
+            x: `<button class="v9-cache" data-facc="fdj-x" hidden></button>` })); }
         fdj.remove(); }
       /* les anniversaires (anniv.js) */
       f.querySelectorAll(".anh").forEach(a => { const b = a.querySelector(".anh-t>b"), sm = a.querySelector(".anh-t>small"), e = a.querySelector(".anh-e"), x = a.querySelector(".anh-x");
@@ -119,7 +128,7 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
         rl.remove(); }
       /* la carte « Ta prochaine cliente » : la journée (4 rendez-vous, 150 €, fin) DANS la carte */
       const pc = q(".v-prochain"), ch = q(".v-chiffres");
-      if (pc && ch) pc.appendChild(ch);
+      if (pc && ch) pc.appendChild(ch); else if (ch) ch.remove();   /* 04/12 (corrections A-02) : sans carte, les chiffres ne restent pas seuls en bas */
       if (pc) { const g = pc.querySelector(".v-grand b"); if (g && /^\d{1,2}:\d{2}$/.test(g.textContent.trim())) { const [hh, mm] = g.textContent.trim().split(":"); g.textContent = +mm ? `${+hh} h ${mm}` : `${+hh} h`; }
         const lab = pc.querySelector(".v-lab"); if (lab && /^Prochaine? (cliente|rendez-vous)$/i.test(lab.textContent.trim())) lab.textContent = "Ta prochaine cliente";
         const av = pc.querySelector(".v-cli .v-av"), r = (S.rdv || []).find(x => x.id === pc.dataset.rdv);
@@ -133,16 +142,23 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
       if (dp) dp.remove(); if (dsp) dsp.remove();
       /* « Demain » */
       const dem = plusJours(new Date(new Date().setHours(0, 0, 0, 0)), 1), rd = (S.rdv || []).filter(r => r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), dem)).sort((a, b) => new Date(a.debut) - new Date(b.debut));
-      const demain = ligne({ ic: "agenda", t: `${JOURS[(dem.getDay() + 6) % 7]} ${dem.getDate()} ${MOIS[dem.getMonth()]}`, s: rd.length ? `${rd.length} cliente${rd.length > 1 ? "s" : ""}, de ${hFin(new Date(rd[0].debut))} à ${hFin(new Date(Math.max(...rd.map(r => +new Date(r.fin)))))}` : "Personne pour l’instant", attr: ` data-v9="demain" data-d="${dem.toISOString()}"`, fin: CHEV });
-      const racc = [ligne({ ic: "dispos", t: "Partager mes dispos", s: "Ta story de la semaine ou du mois, en 1 clic", attr: ' data-v9="dispos"', fin: CHEV })];
+      /* 04/12 (corrections A-15) : demain fermé (ses horaires) et personne → « Demain, tu es fermée », puis son prochain jour ouvert */
+      let titreDem = "Demain", dem2 = dem, rd2 = rd;
+      { const HO = ((S.site && S.site.donnees && S.site.donnees.horaires) || ((typeof brouillon === "function" && brouillon()) || {}).horaires || []), ouvert = d => { const h = HO[(d.getDay() + 6) % 7]; return !HO.length || !!(h && h.d && h.f); };
+        if (!rd.length && HO.length && !ouvert(dem)) { const tous = new Map(); (S.tous || []).concat(S.rdv || []).forEach(r => tous.set(r.id, r));
+          for (let i = 1; i <= 14; i++) { const d = plusJours(dem, i), l = [...tous.values()].filter(r => r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), d)).sort((a, b) => new Date(a.debut) - new Date(b.debut));
+            if (l.length || ouvert(d)) { titreDem = "Demain, tu es fermée"; dem2 = d; rd2 = l; break; } } } }
+      const demain = rd2 !== rd ? ligne({ ic: "agenda", t: `${JOURS[(dem2.getDay() + 6) % 7]} ${dem2.getDate()} ${MOIS[dem2.getMonth()]}`, s: rd2.length ? `${rd2.length} cliente${rd2.length > 1 ? "s" : ""}, de ${hFin(new Date(rd2[0].debut))} à ${hFin(new Date(Math.max(...rd2.map(r => +new Date(r.fin)))))}` : "Personne pour l’instant", attr: ` data-v9="demain" data-d="${dem2.toISOString()}"`, fin: CHEV })
+        : ligne({ ic: "agenda", t: `${JOURS[(dem.getDay() + 6) % 7]} ${dem.getDate()} ${MOIS[dem.getMonth()]}`, s: rd.length ? `${rd.length} cliente${rd.length > 1 ? "s" : ""}, de ${hFin(new Date(rd[0].debut))} à ${hFin(new Date(Math.max(...rd.map(r => +new Date(r.fin)))))}` : "Personne pour l’instant", attr: ` data-v9="demain" data-d="${dem.toISOString()}"`, fin: CHEV });
+      const racc = [ligne({ ic: "dispos", t: "Partager mes dispos", s: "Ta story de la semaine ou du mois",   /* 04/12 (corrections A-38) : on ne « clique » pas sur un téléphone */ attr: ' data-v9="dispos"', fin: CHEV })];
       if (at) racc.push(ligne({ ic: "sablier", t: "En attente d’une place", s: esc(qui.length > 1 ? qui.slice(0, -1).join(", ") + " et " + qui[qui.length - 1] : qui[0] || ""), attr: ' data-atp="voir"', fin: `<span class="v9-val">${nAtt}</span>${CHEV}` }));
-      if (dp) racc.push(ligne({ ic: "bilan", t: "Mon bilan", s: "Ce que tu as gagné ce mois-ci", attr: ' data-su="bilan"', fin: CHEV }));
+      if (dp) racc.push(ligne({ ic: "bilan", t: "Mon bilan", s: esc((dp.querySelector("span") || {}).textContent || "Ce que tu as gagné ce mois-ci"),   /* 04/12 (corrections A-26) : le texte de depenses.js (avec Plus : « Pour toi ce mois-ci : 432 € ») */ attr: ' data-su="bilan"', fin: CHEV }));
       /* on range : la carte, À faire, Elles devraient revenir (déjà là), Demain, Raccourcis */
       const haut = q(".v-haut");
       let bloc = faire.length ? `<div class="v9-h2">À faire <small>${faire.length}</small></div><div class="v9-liste" data-v9-glisse>${faire.join("")}</div>${f.querySelector("[data-v9x]") || faire.some(x => x.includes("data-v9x")) ? '<p class="v9-astuce">Glisse une ligne vers la gauche pour l’enlever.</p>' : ""}` : "";
       if (haut) haut.insertAdjacentHTML("afterend", bloc); else f.insertAdjacentHTML("afterbegin", bloc);
-      const rv = q(".rv2-o") || q(".rv2-l"), apres = `<div class="v9-h2">Demain</div><div class="v9-liste">${demain}</div><div class="v9-h2">Raccourcis</div><div class="v9-liste">${racc.join("")}</div>`;
-      if (rv) rv.insertAdjacentHTML("afterend", apres); else { const fin = f.querySelector(".v9-liste:last-of-type") || haut; if (fin) fin.insertAdjacentHTML("afterend", apres); else f.insertAdjacentHTML("beforeend", apres); }
+      const rv = q(".rv2-o") || q(".rv2-l"), apres = `<div class="v9-h2">${titreDem}</div><div class="v9-liste">${demain}</div><div class="v9-h2">Raccourcis</div><div class="v9-liste">${racc.join("")}</div>`;
+      if (rv) rv.insertAdjacentHTML("afterend", apres); else { const fin = f.querySelector(".v9-astuce") || f.querySelector("[data-v9-glisse]") || haut;   /* 04/12 (corrections A-13) : « :last-of-type » ne trouvait rien */ if (fin) fin.insertAdjacentHTML("afterend", apres); else f.insertAdjacentHTML("beforeend", apres); }
       f.querySelectorAll(".rv2-p small").forEach(x => { x.textContent = x.textContent.replace(/(\d+) j$/, (m, n) => n + (n === "1" ? " jour" : " jours")); });
       /* « Toute la journée Planning › » restait seul */
       f.querySelectorAll(".k").forEach(k => { if (!k.nextElementSibling || k.nextElementSibling.classList.contains("k") || k.nextElementSibling.classList.contains("v9-h2")) k.remove(); });

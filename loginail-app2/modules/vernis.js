@@ -78,20 +78,22 @@
   const CLOCHE = `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.1 2.1 0 0 0 4 0"/></svg>`;
   /* 16/11 (Marie) : la cloche montre aussi les rendez-vous annulés par les clientes (lien de l'e-mail de confirmation).
      Elle lit S.cloche (chargé à part, toutes semaines confondues) + S.rdv. Chaque ligne = un évènement { r, t (sa date), annul }. */
-  const clocheListe = now => { const h = plusJours(now, -1), m = new Map(); [...S.rdv, ...(S.cloche || [])].forEach(r => m.set(r.id, r)); const L = [];
+  /* 04/12 (corrections A-17) : la cloche montre ce qui est arrivé depuis sa dernière visite (au moins les dernières 24 h, au plus 14 jours) */
+  const clocheDepuis = now => { let vu = 0; try { vu = +new Date(localStorage.getItem("loginail-cloche-vu") || 0) || 0; } catch (x) {} return new Date(Math.max(+now - 14 * 864e5, Math.min(+now - 864e5, vu))); };
+  const clocheListe = now => { const h = clocheDepuis(now), m = new Map(); [...S.rdv, ...(S.cloche || [])].forEach(r => m.set(r.id, r)); const L = [];
     m.forEach(r => { if (r.statut === "annule" && r.annule_par === "cliente" && r.annule_le && new Date(r.annule_le) > h) L.push({ r, t: r.annule_le, annul: true });
       else if (r.source === "en_ligne" && r.cree_le && new Date(r.cree_le) > h) L.push({ r, t: r.cree_le, annul: false }); });
     return L.sort((a, b) => String(b.t).localeCompare(String(a.t))); };
   const clocheVu = () => { try { return new Date(localStorage.getItem("loginail-cloche-vu") || 0); } catch (x) { return new Date(0); } };
-  const ilya = d => { const m = Math.max(1, Math.round((Date.now() - d) / 60000)); return m < 60 ? `il y a ${m} min` : `il y a ${Math.round(m / 60)} h`; };
+  const ilya = d => { const m = Math.max(1, Math.round((Date.now() - d) / 60000)); return m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} jour${Math.round(m / 1440) > 1 ? "s" : ""}`; };
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-v-cloche]"); if (!b) return; e.stopPropagation();
-    try { localStorage.setItem("loginail-cloche-vu", new Date().toISOString()); } catch (x) {}
     b.classList.remove("sonne"); const bd = b.querySelector(".v-badge"); if (bd) bd.remove(); b.setAttribute("aria-label", "Réservations en ligne");
-    const L = clocheListe(new Date());
-    ouvre(`<h3>Réservations en ligne</h3><div class="sous">Depuis hier</div>` + (L.length
+    const n0 = new Date(), L = clocheListe(n0), dp = clocheDepuis(n0), hier = +n0 - dp < 864e5 + 6e4;
+    try { localStorage.setItem("loginail-cloche-vu", n0.toISOString()); } catch (x) {}
+    ouvre(`<h3>Réservations en ligne</h3><div class="sous">${hier ? "Depuis hier" : "Depuis " + JOURS[(dp.getDay() + 6) % 7].toLowerCase() + " " + dp.getDate() + " " + MOIS[dp.getMonth()]}</div>` + (L.length
       ? `<div class="liste v-liste v-cl-liste">${L.map(({ r, t, annul }) => { const d = new Date(r.debut);
           return `<div class="v-l${annul ? " v-annul" : ""}" data-rdv="${r.id}"><span class="v-h">${JOURS[(d.getDay() + 6) % 7].slice(0, 3).toLowerCase()}. ${d.getDate()}<br>${hh(d)}</span><div class="v-t">${esc(nomRdv(r))}<small>${annul ? `a annulé ${ilya(new Date(t))}${titreRdv(r) ? " · " + esc(titreRdv(r)) : ""}` : `${esc(titreRdv(r))}${titreRdv(r) ? " · " : ""}réservé ${ilya(new Date(t))}`}</small></div>${annul ? `<span class="v-p v-annule">Annulé</span>` : r.prix ? `<span class="v-p">${euros(r.prix)}</span>` : ""}</div>`; }).join("")}</div>`
-      : `<div class="blanche vide"><b>Rien de nouveau</b><span>Aucune réservation ni annulation depuis hier.</span></div>`)); }, true);
+      : `<div class="blanche vide"><b>Rien de nouveau</b><span>Aucune réservation ni annulation ${hier ? "depuis hier" : "depuis ta dernière visite"}.</span></div>`)); }, true);
 
   /* 21/11 (Marie, D68) : le carré de bienvenue, version A. Seulement tant qu'elle n'a pas appuyé sur « C'est noté » :
      mémorisé dans son compte (user_metadata.bienvenue_vue, donc aussi sur un 2e appareil) + dans le téléphone pour aller vite. */
@@ -118,8 +120,12 @@
     const ici = cli.find(r => new Date(r.debut) <= now && new Date(r.fin) > now && r.statut === "prevu");
     const proch0 = cli.find(r => r !== ici && new Date(r.fin) > now && new Date(r.debut) > now && r.statut === "prevu");
     /* 04/12 (v9, Marie : la maquette partout) : la carte reste toujours là ; journée finie (plus personne aujourd'hui) → la 1re cliente du prochain jour */
-    const futur = !proch0 ? S.rdv.filter(r => r.cliente_id && r.statut === "prevu" && new Date(r.debut) > now && !memeJour(new Date(r.debut), now)).sort((a, b) => a.debut.localeCompare(b.debut))[0] : null;
-    const proch = proch0 || futur, jourF = futur ? S.rdv.filter(r => r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), new Date(futur.debut))).sort((a, b) => a.debut.localeCompare(b.debut)) : null;
+    /* 04/12 (corrections A-01) : S.rdv ne garde que la semaine affichée + aujourd'hui et demain ; le samedi soir (ou avant un jour de repos, des vacances),
+       la prochaine cliente est plus loin → on cherche aussi dans S.tous (tous ses rendez-vous, sans la fiche cliente : on la remet depuis S.clientes) */
+    const tousF = (() => { const m = new Map(); (S.tous || []).forEach(r => m.set(r.id, r)); (S.rdv || []).forEach(r => m.set(r.id, r));
+      return [...m.values()].map(r => r.clientes || !r.cliente_id ? r : Object.assign({}, r, { clientes: (S.clientes || []).find(c => c.id === r.cliente_id) || null })); })();
+    const futur = !proch0 ? tousF.filter(r => r.cliente_id && r.statut === "prevu" && new Date(r.debut) > now && !memeJour(new Date(r.debut), now)).sort((a, b) => a.debut.localeCompare(b.debut))[0] : null;
+    const proch = proch0 || futur, jourF = futur ? tousF.filter(r => r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), new Date(futur.debut))).sort((a, b) => a.debut.localeCompare(b.debut)) : null;
     const nouv = clocheListe(now), vu = clocheVu(), nonvu = nouv.filter(x => new Date(x.t) > vu).length;
     let h = `<div class="v-haut v-haut-acc">${etoiles("acc")}<div class="tete"><div><h1 style="--n:${(JOURS[(now.getDay() + 6) % 7] + " " + now.getDate() + " " + MOIS[now.getMonth()]).length}">${JOURS[(now.getDay() + 6) % 7]} <em>${now.getDate()} ${MOIS[now.getMonth()]}</em></h1></div><div class="v-btns"><button class="ai-b v-cloche${nonvu ? " sonne" : ""}" data-v-cloche aria-label="Réservations en ligne${nonvu ? " : " + nonvu + " nouvelle" + (nonvu > 1 ? "s" : "") : ""}">${CLOCHE}${nonvu ? `<span class="v-badge">${nonvu}</span>` : ""}</button>${ai ? ai.outerHTML : ""}</div></div>`;
     h += bienvenue();

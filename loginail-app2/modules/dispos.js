@@ -679,6 +679,11 @@
     const lienCopie = RESA() === "ligne" ? copie() : Promise.resolve(false);
     const v = await obtenir(q, p), ok = await lienCopie;
     return enregistre(v.blob, q, p, ok ? "Dans tes photos ✓ Ton lien est copié" : undefined); };
+  /* 04/12 (corrections A-07 / A-21) : « Partager mes dispos » (v9-clientes.js) montre en aperçu L'IMAGE qui part (même fabrique, même cache),
+     et partage le mois sans repasser par l'ancienne fenêtre. t = "sem" ou "mois", n = 0 (cette semaine / ce mois) ou 1 (la suivante) */
+  window.__dispoImage = (t, n) => obtenir({ t, n: n || 0 }, laPresta());
+  window.__dispoPartage = async (t, n) => { const q = { t, n: n || 0 }, p = laPresta(), lc = RESA() === "ligne" ? copie() : Promise.resolve(false);
+    const v = await obtenir(q, p), ok = await lc; return enregistre(v.blob, q, p, ok ? "Dans tes photos ✓ Ton lien est copié" : undefined); };
 
   /* ---------- 6 · le bouton, tout en bas de l'Accueil (16/11, Marie : seulement dans l'Accueil, plus dans l'Agenda) ---------- */
   const vAcc = VUES.acc;
