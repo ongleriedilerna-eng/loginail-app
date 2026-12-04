@@ -101,7 +101,10 @@
 #E .pw-achat{display:block;width:100%;border:0;border-radius:99px;padding:16px 18px;background:var(--v-acc,#B5475E);color:#fff;font:500 15.5px Jost,-apple-system,sans-serif;cursor:pointer;transition:transform .12s}
 #E .pw-achat[disabled]{opacity:.6}
 #E .pw-legal{margin-top:12px;font-size:11.5px;line-height:1.5;color:var(--v-doux,#776D64);text-align:center}
-#E .pw-legal a{text-decoration:underline;text-underline-offset:2px;cursor:pointer;color:inherit}
+#E .pw-legal a{text-decoration:underline;text-underline-offset:2px;cursor:pointer;color:inherit;display:inline-block;padding:12px 10px;font-size:13px}
+#E .pw-x{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(30,28,27,.07);color:var(--v-fonce,#1E1C1B);font:300 26px/1 Jost,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0}
+#E .pw-d>.pw-achat{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1;flex:none;box-shadow:0 0 0 12px var(--v-c,#FBF8F5)}
+#E .pw-lien{min-height:44px}
 #E .pw-lien{display:block;margin:10px auto 0;padding:6px 10px;border:0;background:none;font:14px Jost,-apple-system,sans-serif;color:var(--v-fonce,#1E1C1B);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #E .pw-lien.gris{color:var(--v-doux,#776D64);margin-top:2px}
 #E .pw-fini{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px 28px calc(30px + env(safe-area-inset-bottom))}
@@ -135,7 +138,7 @@
   const allume = k => { const r = regles(), p = S.profil || {}; return k === "rappel" ? !p.rappel_off : k === "anniv" ? !p.anniv_off : k === "acompte" ? !!r.acompte : false; };
 
   function carte() {
-    if (est()) return `<div class="pro-carte est"><h3>Loginail Plus</h3><button class="pro-gere" data-pro-gerer>Tu as Loginail Plus · gérer mon abonnement ›</button></div>`;
+    if (est()) return `<div class="pro-carte est"><h3>Tu as Loginail Plus</h3><button class="pro-gere" data-pro-gerer>Gérer mon abonnement</button></div>`;   /* 04/12 (R-16) : sans « · » ni flèche */
     return `<div class="pro-carte"><h3>Loginail Plus</h3><p>Ton site en ligne, tes réservations<br>et tes rappels SMS.</p>
       <div class="pro-prix">${essaiPossible() ? `7 jours gratuits, puis ${esc(prix())} par mois` : `${esc(prix())} par mois`} · sans engagement</div><button class="pro-b" data-pro-ouvre>Activer</button></div>`;
   }
@@ -189,7 +192,7 @@
       if (reste >= 0 && reste <= 2) {
         const an = l.apple_produit === PRODUITS.an, quand = reste <= 0 ? "aujourd’hui" : reste === 1 ? "demain" : "dans 2 jours";
         const tete = f.querySelector(".v-haut") || f.querySelector(".tete");
-        const bloc = `<div class="pro-fin" data-pro-gerer role="button"><div><b>Ton essai finit ${quand}.</b> Ensuite ${esc(prix(an ? "an" : "mois"))} ${parQuoi(an ? "an" : "mois")}, sans engagement. <span class="l">Gérer ›</span></div></div>`;
+        const bloc = `<div class="pro-fin" data-pro-gerer role="button"><div><b>Ton essai finit ${quand}.</b> Ensuite ${esc(prix(an ? "an" : "mois"))} ${parQuoi(an ? "an" : "mois")}${an ? ". Tu arrêtes le renouvellement quand tu veux" : ", sans engagement"}. <span class="l">Gérer ›</span></div></div>`;
         if (tete) tete.insertAdjacentHTML("afterend", bloc); else f.insertAdjacentHTML("afterbegin", bloc);
       }
     }
@@ -215,8 +218,11 @@
     c.className = "pw"; c.setAttribute("role", "dialog"); c.setAttribute("aria-modal", "true"); c.setAttribute("aria-label", "Passe à Loginail Plus");
     const k = P.choix, essai = essaiPossible(), periode = k === "an" ? "chaque année" : "chaque mois";
     const ligneChoix = (q, titre, sous) => `<button class="pw-ch" role="radio" aria-checked="${k === q}" data-pro-choix="${q}"><span class="pw-rond" aria-hidden="true"></span><span class="t"><b>${titre}</b><small>${sous}</small></span><span class="pw-px">${esc(prix(q))}</span></button>`;
-    c.innerHTML = `<div class="pw-d"><h2>Passe à<br><em>Loginail Plus</em></h2>
-      <div class="pw-prix">${essai ? `<b>7 jours gratuits</b><span>puis ${esc(prix(k))} ${parQuoi(k)} · sans engagement</span>` : `<b>${esc(prix(k))} ${parQuoi(k)}</b><span>sans engagement</span>`}</div>
+    /* 04/12 (R-34) : « sans engagement » seulement pour le mois ; à l'année on paie un an d'un coup.
+       (R-33) : une croix en haut, toujours visible, et le bouton d'achat reste collé en bas de l'écran. */
+    const apres = k === "an" ? "soit 15 % de moins" : "sans engagement";
+    c.innerHTML = `<button class="pw-x" data-pro-ferme aria-label="Fermer">×</button><div class="pw-d"><h2>Passe à<br><em>Loginail Plus</em></h2>
+      <div class="pw-prix">${essai ? `<b>7 jours gratuits</b><span>puis ${esc(prix(k))} ${parQuoi(k)}, ${apres}</span>` : `<b>${esc(prix(k))} ${parQuoi(k)}</b><span>${apres === "sans engagement" ? "Sans engagement" : "Soit 15 % de moins qu’au mois"}</span>`}</div>
       <div class="pw-choix" role="radiogroup" aria-label="Au mois ou à l’année">
         ${ligneChoix("mois", "Au mois", "Le prix d’une pose")}
         ${ligneChoix("an", `À l’année<span class="pw-eco">−15 %</span>`, "Soit 42,50 € par mois")}
@@ -225,7 +231,7 @@
       <p class="pw-pose">L’agenda, tes clientes et ta caisse restent gratuits.</p>
       <div class="pw-esp"></div>
       <button class="pw-achat" data-pro-achat>${essai ? "Essayer 7 jours gratuits" : "M’abonner"}</button>
-      <div class="pw-legal">${essai ? `7 jours gratuits pour un 1er abonnement, puis ${esc(prix(k))} ${parQuoi(k)}.` : `${esc(prix(k))} ${parQuoi(k)}.`} L’abonnement se renouvelle tout seul ${periode}, sauf si tu l’arrêtes au moins 24 h avant la fin de la période en cours, dans Réglages › ton nom › Abonnements. Le paiement est prélevé sur ton compte Apple. <a data-a="lien3">Conditions</a> · <a data-a="lien2">Confidentialité</a></div>
+      <div class="pw-legal">${essai ? `7 jours gratuits pour un 1er abonnement, puis ${esc(prix(k))} ${parQuoi(k)}.` : `${esc(prix(k))} ${parQuoi(k)}.`} L’abonnement se renouvelle tout seul ${periode}, sauf si tu l’arrêtes au moins 24 h avant la fin de la période en cours, dans les réglages de ton iPhone (ton nom, puis Abonnements). Le paiement est prélevé sur ton compte Apple.<br><a data-a="lien3">Conditions</a> <a data-a="lien2">Confidentialité</a></div>
       <button class="pw-lien" data-pro-restaurer>Restaurer mes achats</button>
       <button class="pw-lien gris" data-pro-ferme>Plus tard</button></div>`;
     if (!c.isConnected) E.appendChild(c);

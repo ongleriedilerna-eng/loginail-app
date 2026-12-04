@@ -6,6 +6,7 @@
 (function () {
   if (!document.documentElement.classList.contains("v9")) return;
   const P = {"palette": "<path d=\"M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.5-1-2 0-3s2.5 0 4-1 3-3 3-5c0-4-4-7-9-7z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1\"/><circle cx=\"11\" cy=\"7.5\" r=\"1\"/><circle cx=\"15.5\" cy=\"8.5\" r=\"1\"/>", "fond": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><path d=\"M3 9h18\"/>", "salon": "<path d=\"M3 10l9-6 9 6M5 9v11h14V9M10 20v-6h4v6\"/>", "liste": "<path d=\"M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01\"/>", "horloge": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "agenda": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18\"/>", "message": "<path d=\"M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z\"/>", "euro": "<path d=\"M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h9\"/>", "gateau": "<path d=\"M4 21h16M5 21v-7h14v7M8 14v-3M12 14v-3M16 14v-3M8 8V7M12 8V6M16 8V7\"/>", "cadeau": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"5\" rx=\"1\"/><path d=\"M5 13v8h14v-8M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zM12 8s2-5 4.5-3.5S15 8 12 8z\"/>", "carte": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"3\"/><path d=\"M2.5 10h19M6 15h4\"/>", "etoile": "<path d=\"M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16.2 6.6 19.2l1.3-6-4.5-4 6-.6z\"/>", "bilan": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "caisse": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"2.5\"/><circle cx=\"12\" cy=\"12.5\" r=\"2.5\"/><path d=\"M6 9.5h.01M18 15.5h.01\"/>", "relance": "<path d=\"M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4\"/>", "urssaf": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4M16 3v4M12 13v3M12 18.5h.01\"/>", "import": "<path d=\"M12 3v12M7 10l5 5 5-5M4 21h16\"/>", "dl": "<path d=\"M12 3v12M7 10l5 5 5-5M4 21h16\"/>", "poubelle": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14\"/>", "bulle": "<path d=\"M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5M12 8h.01\"/>", "cadenas": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "photo": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><circle cx=\"9\" cy=\"10\" r=\"2\"/><path d=\"M21 16l-5-5-9 9\"/>", "coeur": "<path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\"/>", "lieu": "<path d=\"M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>", "lien": "<path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/>", "balance": "<path d=\"M12 4v16M7 20h10M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z\"/>"};
+  P.cloche = '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>';   /* 04/12 (R-14) */
   const ico = (n, t) => `<svg width="${t || 18}" height="${t || 18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n] || ""}</svg>`;
   const CHEV = '<svg class="v9l-chev" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l6 6-6 6"/></svg>';
   const dom = h => { const t = document.createElement("template"); t.innerHTML = h; return t.content; };
@@ -40,6 +41,10 @@
 
   const B = () => { try { return (typeof brouillon === "function" && brouillon()) || (S.site && S.site.donnees) || {}; } catch (x) { return {}; } };
   const jours = b => { const n = (b.horaires || []).filter(Boolean).length; return n ? n + " jour" + (n > 1 ? "s" : "") : "À remplir"; };
+  /* 04/12 (R-10) : le résumé des horaires, écrit « 9 h – 18 h » (jamais « 09:00 ») */
+  const hh = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] + " h" + (m[2] === "00" ? "" : " " + m[2]) : ""; };
+  const resumeH = b => { const h = (b.horaires || []).filter(x => x && x.d && x.f); if (!h.length) return "";
+    return h.every(x => x.d === h[0].d && x.f === h[0].f) ? hh(h[0].d) + " – " + hh(h[0].f) : "Pas les mêmes heures chaque jour"; };
   const nbPresta = () => { try { return String(prestasDispo().length); } catch (x) { return String((B().prestations || []).length); } };
   /* ---------- RÉGLAGES ---------- */
   const NOMS = { rose: "Rose vernis", ciel: "Ciel", graphite: "Graphite", nude: "Nude", sauge: "Sauge", lavande: "Lavande", terracotta: "Terracotta" };
@@ -61,18 +66,32 @@
     const fidS = fidOn && /\bon\b/.test(fidOn.className) ? (txt(fidOn.closest(".ligne") && fidOn.closest(".ligne").querySelector(".t span")) || "Un cadeau après quelques visites") : "Éteinte";
     const nb = (sel, re) => { const el = q(sel); const m = el && re.exec(txt(el.closest(".ligne") || el)); return m ? m[1] : ""; };
     const agSw = q('[data-su="ag-hor"]'), agL = agSw && agSw.closest(".ligne"), agMes = q("select[data-ag]") && q("select[data-ag]").closest(".ligne");
-    const plusL = [...f.querySelectorAll(".ligne[data-pro-ouvre], [data-cc]")].map(el => { prends(el); const t = txt(el.querySelector(".t") ? el.querySelector(".t").firstChild : el).replace(/Plus$/, "").trim();
-      const ic = /Réservation/.test(t) ? "globe" : /Rappel SMS/.test(t) ? "message" : /Acompte/.test(t) ? "euro" : /anniversaire/i.test(t) ? "gateau" : "cadeau";
-      const SS = { globe: "Tes clientes réservent sur ton site", message: "Moins de lapins", euro: "15 €, déduit du prix le jour J", gateau: "Aux clientes qui ont dit oui", cadeau: "Tes clientes l’offrent, tu l’encaisses" };
-      return ligne({ ico: ic, t: t || txt(el).replace(/Plus$/, ""), s: sousDe(el) || SS[ic], at: attrs(el), plus: true }); });
+    /* 04/12 (R-01, R-02) : « Heures de mon agenda ». La ligne garde le nom « ag-h » : retours-2211.js en a besoin pour enregistrer le choix
+       (sans lui, chaque choix faisait une erreur et rien n'était gardé). Les heures s'écrivent « 9 h ». */
+    const agendaH = l => { const de = l.querySelector('[data-ag="de"]'), a = l.querySelector('[data-ag="a"]'); if (!de || !a) return "";
+      return `<div class="v9l fixe v9l-mes ag-h"><div class="v9l-ico">${ico("horloge")}</div><div class="v9l-txt"><b>Heures de mon agenda</b><span>Seulement pour toi, tes clientes ne voient pas ce réglage</span></div><div class="ag-sel"><span>De</span>${de.outerHTML}<span>à</span>${a.outerHTML}</div></div>`; };
+    /* 04/12 (R-13) : abonnée, les 4 interrupteurs qu'elle paie (pro.js) restent là, sans cadenas ; gratuite, les lignes « Plus » ouvrent l'écran Loginail Plus */
+    const plusEls = [...new Set([...f.querySelectorAll(".pro-liste > .ligne, .ligne[data-pro-ouvre], [data-cc]")])];
+    const plusL = plusEls.map(el => { prends(el); const sw = el.querySelector("button.sw"); if (sw) prends(sw);
+      const t = txt(el.querySelector(".t") ? el.querySelector(".t").firstChild : el).replace(/Plus$/, "").trim();
+      const ic = /Réservation/.test(t) ? "globe" : /Rappel SMS/.test(t) ? "message" : /Acompte/.test(t) ? "euro" : /anniversaire/i.test(t) ? "gateau" : /cadeau/i.test(t) ? "cadeau" : "info";
+      const SS = { globe: "Tes clientes réservent sur ton site", message: "Moins de lapins", euro: "15 €, déduit du prix le jour J", gateau: "Aux clientes qui ont dit oui", cadeau: "Tes clientes l’offrent, tu l’encaisses", info: "" };
+      const verrou = el.hasAttribute("data-pro-ouvre") || !!el.querySelector(".pro-cad");
+      if (sw) return ligne({ ico: ic, t: t || txt(el), s: sousDe(el) || SS[ic], inter: inter(sw), fixe: 1 });
+      return ligne({ ico: ic, t: t || txt(el).replace(/Plus$/, ""), s: sousDe(el) || SS[ic], at: attrs(el), plus: verrou }); });
+    /* abonnée : ce qui se règle derrière ces interrupteurs (avant, rangé dans « Autres réglages », et le SMS d'anniversaire n'était nulle part) */
+    if (q("[data-pro-sw]")) plusL.push(L('[data-a="ms-bon"]', { ico: "euro", t: "Acompte, retard, annulation" }), L('[data-a="sms-info"]', { ico: "message", t: "Mon message de rappel", s: "Voir le message et recevoir un essai" }),
+      ligne({ ico: "gateau", t: "Mon SMS d’anniversaire", s: "Le message envoyé le jour J", at: ' data-a="ms-anniv"' }), L(".ligne[data-jc]", { ico: "agenda", t: "Clientes par jour, au maximum" }));
     const groupes = [
       groupe("Mon appli", [ligne({ ico: "palette", t: "Couleur de mon appli", val: NOMS[teinte] || "Ciel", at: ' data-v9f="couleur"' }),
-        q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", s: "Le fond de mon site au-dessus de l’agenda", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : ""]),
+        q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", s: "Le fond de mon site au-dessus de l’agenda", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : "",
+        /* 04/12 (R-14) : sur iPhone, l'interrupteur des notifications (suite.js) n'était plus repris */
+        q('[data-su="notif-sw"]') ? ligne({ ico: "cloche", t: "Notifications", s: "Être prévenue quand une cliente réserve", inter: inter(prends(q('[data-su="notif-sw"]'))), fixe: 1 }) : ""]),
       groupe("Mon salon", [L('[data-a="salon"].ligne, .ligne[data-a="salon"]', { ico: "salon", t: "Mon salon", s: [S.profil && S.profil.prenom, S.profil && S.profil.nom_salon, S.profil && S.profil.ville].filter(Boolean).join(", ") }),
         L('[data-a="prestas"]', { ico: "liste", t: "Mes prestations", s: "", val: nbPresta() }),
-        L('[data-rt="horaires"]', { ico: "horloge", t: "Mes horaires", s: "", val: jours(B()) }),
-        agSw ? ligne({ ico: "agenda", t: "L’agenda suit mes horaires", s: agMes ? "Non : mes heures à moi" : "", inter: inter(prends(agSw)), fixe: 1 }) : "",
-        agMes ? (prends(agMes), `<div class="v9l fixe v9l-mes">${agMes.innerHTML}</div>`) : ""]),
+        L('[data-rt="horaires"]', { ico: "horloge", t: "Mes horaires", s: resumeH(B()), val: jours(B()) }),
+        agSw ? ligne({ ico: "agenda", t: "L’agenda suit mes horaires", s: agMes ? "Non : les heures choisies dessous" : "Oui : tes heures d’ouverture", inter: inter(prends(agSw)), fixe: 1 }) : "",
+        agMes ? (prends(agMes), agendaH(agMes)) : ""]),
       groupe("Avec Loginail Plus", plusL),
       groupe("Fidélité et avis", [fidOn ? ligne({ ico: "carte", t: "Carte de fidélité", s: fidS, at: ' data-v9f="fid"' }) : "",
         (avOn || sec["Avis Google"]) ? ligne({ ico: "etoile", t: "Avis Google", s: avOn && /\bon\b/.test(avOn.className) ? "Tu demandes des avis chaque mois" : "Ajoute le lien de ta fiche Google", at: ' data-v9f="avis"' }) : ""]),
@@ -81,7 +100,11 @@
         q('[data-urs="re-sw"]') ? ligne({ ico: "urssaf", t: "Rappel URSSAF", s: "Quelques jours avant ta déclaration", inter: inter(prends(q('[data-urs="re-sw"]'))), fixe: 1 }) : ""]),
       groupe("Mes données", [L('[data-s5="plusieurs"]', { ico: "import", t: "Importer mes clientes", s: "Depuis mes contacts ou un fichier" }), L('[data-a="export"]', { ico: "dl", t: "Télécharger mes données" }),
         L('[data-a="suppr"]', { ico: "poubelle", t: "Supprimer mon compte", s: "" })]),
-      groupe("Aide", [L('[data-a="aide"]', { ico: "bulle", t: "Besoin d’aide ?", s: "Écrire à Loginail sur WhatsApp" }), L('[data-a="lien"]', { ico: "info", t: "Mentions légales", s: "" }), L('[data-a="lien2"]', { ico: "cadenas", t: "Confidentialité", s: "" })])
+      groupe("Aide et compte", [L('[data-a="aide"]', { ico: "bulle", t: "Besoin d’aide ?", s: "Écrire à Loginail sur WhatsApp" }),
+        /* 04/12 (R-36) : sur iPhone, « Mon abonnement » et « Restaurer mes achats » (abonnement.js) ici, plus dans « Autres réglages » ; Apple les demande */
+        L('[data-a="abo-gerer"]', { ico: "carte", t: "Mon abonnement" }), L('[data-a="abo-restaurer"]', { ico: "relance", t: "Restaurer mes achats", s: "" }),
+        L('[data-a="lien"]', { ico: "info", t: "Mentions légales", s: "" }), L('[data-a="lien2"]', { ico: "cadenas", t: "Confidentialité", s: "" }),
+        ligne({ ico: "info", t: "Conditions d’abonnement", at: ' data-a="lien3"' })])
     ];
     /* ce que la maquette n'a pas prévu mais qui marche aujourd'hui : on le garde, tout en bas */
     const fid = new Set([...(sec["Fidélité"] || []), ...(sec["Avis Google"] || [])].flatMap(n => [n, ...n.querySelectorAll("*")]));
@@ -107,15 +130,16 @@
       q('[data-ms2="nouveau"]') ? ligne({ ico: "palette", t: "Mon look", s: "En-tête, fond, écriture, charms", at: attrs(q('[data-ms2="nouveau"]')) }) : "",
       L('[data-a="ms-presta"]', { ico: "liste", t: "Prestations", s: "", val: String((b.prestations || []).length) }),
       L('[data-a="ms-photos"]', { ico: "photo", t: "Mes photos", s: "", val: String((b.photos || []).length || "") }),
-      L('[data-a="ms-salon"]', { ico: "salon", t: "Mon salon", s: "La photo de ton salon" }),
+      L('[data-a="ms-salon"]', { ico: "salon", t: "Photo de mon salon", s: "Celle de ton salon, sur ton site" }),   /* 04/12 (R-22) : « Mon salon » voulait dire autre chose dans Réglages */
       L('[data-a="ms-apropos"]', { ico: "coeur", t: "À propos de moi", s: String(b.presentation || "À remplir").slice(0, 70) }),
       L('[data-a="ms-photo"]', { ico: "photo", t: "Ma photo", s: "Celle qui se voit sur ton site" })];
     const ville = b.ville || "À remplir";
     const infos = [
-      L('[data-a="ms-horaires"]', { ico: "horloge", t: "Horaires", s: "", val: jours(b) }),
+      L('[data-a="ms-horaires"]', { ico: "horloge", t: "Mes horaires", s: resumeH(b), val: jours(b) }),
       L('[data-a="ms-adresse"]', { ico: "lieu", t: "Adresse", s: "", val: ville }),
-      L('[data-a="ms-bon"]', { ico: "euro", t: "Acompte et annulation", s: "Retard, annulation, acompte" }),
-      L('[data-a="site"]', { ico: "lien", t: "Mon adresse web", s: slug ? "loginail.fr/" + slug : sousDe(q('[data-a="site"]')) }),
+      L('[data-a="ms-bon"]', { ico: "euro", t: "Acompte, retard, annulation", s: "Montrés à ta cliente avant qu’elle réserve" }),
+      /* 04/12 (R-17) : l'adresse prévue, et quand elle marchera (avant, « Pas encore en ligne » puis l'écran Loginail Plus sans explication) */
+      L('[data-a="site"]', { ico: "lien", t: "Mon adresse web", s: (slug || b.nom ? "loginail.fr/" + (slug || enSlug(b.nom)) : "") + (S.site && S.site.en_ligne ? "" : (slug || b.nom ? ", " : "") + "elle marche dès que ton site est en ligne") }),
       ligne({ ico: "balance", t: "Mes infos légales", at: ' data-a="ms-legal"' })];
     const par = k1.parentNode, enfants = [...par.children], i0 = enfants.indexOf(k1);
     enfants.slice(i0).forEach(n => n.remove());
@@ -385,9 +409,9 @@ html.v9 #E :is(.v9l-sw,.v9sh) .sw.on{background:var(--n9-bleu,#2F4C7A)!important
 html.v9 #E :is(.v9l-sw,.v9sh) .sw::before{display:none!important}
 html.v9 #E :is(.v9l-sw,.v9sh) .sw::after{content:""!important;display:block!important;position:absolute!important;top:2px!important;left:2px!important;width:38px!important;height:24px!important;border-radius:99px!important;background:#fff!important;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.08)!important;transform:none!important;transition:left .25s cubic-bezier(.3,1.2,.5,1)!important}
 html.v9 #E :is(.v9l-sw,.v9sh) .sw.on::after{left:24px!important}
-html.v9 #E .v9l-mes{padding-left:64px;gap:10px}
-html.v9 #E .v9l-mes .t{flex:1;font:400 15px Jost,sans-serif;color:var(--n9-gris,#6E7A8E)}
-html.v9 #E .v9l-mes select{font:500 15px Jost,sans-serif;border:0;background:#F1F5FA;border-radius:10px;padding:6px 8px;color:var(--n9-nuit,#1C2B4B)}
+html.v9 #E .v9l-mes{flex-wrap:wrap;gap:10px 14px}
+html.v9 #E .v9l-mes .ag-sel{flex:1 0 100%;display:flex;align-items:center;gap:10px;padding:2px 0 4px 48px;font:400 15px Jost,sans-serif;color:var(--n9-gris,#6E7A8E)}
+html.v9 #E .v9l-mes select{flex:1;min-width:0;height:44px;font:500 16px Jost,sans-serif;border:0;background:var(--n9-past,#E6F1FB);border-radius:12px;padding:0 12px;color:var(--n9-nuit,#1C2B4B);text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none;cursor:pointer}
 html.v9 #E .v9l-deco{display:block;margin:28px auto 8px;border:0;background:none;font:500 16px Jost,sans-serif;color:var(--n9-bleu,#2F4C7A);padding:10px 20px}
 html.v9 #E .v9sh h3{font:700 22px/1.15 LoginailTitre,Jost,sans-serif;margin:4px 40px 2px 0;color:var(--n9-nuit,#1C2B4B);text-align:left}
 html.v9 #E .v9sh-s{color:var(--n9-gris,#6E7A8E);margin:0 0 16px;font-size:15px}
