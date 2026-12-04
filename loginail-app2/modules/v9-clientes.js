@@ -57,6 +57,7 @@ html.v9 #E .v9-gros:active{transform:scale(.97)}
 html.v9 #E .v9-gros[disabled]{opacity:.45}
 html.v9 #E .v9-gros.clair{margin-top:10px;background:#fff;color:var(--n9-bleu);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--n9-bleu) 25%,transparent)}
 @media (max-width:350px){html.v9 #E .v9-seg button{font-size:13.5px}html.v9 #E .feuille .v9s-tete h3{font-size:22px!important}html.v9 #E .v9a-prop{padding:0 11px;font-size:14px}}
+html.v9 #E .v9-story.fa-img{padding:0;position:relative}html.v9 #E .v9-story.fa-img>:not(img){display:none}html.v9 #E .v9-story.fa-img>img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}   /* 04/12 (corrections A-07) */
 @media (max-height:620px){html.v9 #E .v9-story{width:170px}html.v9 #E .v9-story .st-t{font-size:18px}}
 
 /* ===== Clientes ===== */
@@ -212,6 +213,11 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
         : `<p>${q === "mois" ? "Plus de place libre ce mois-ci." : "Plus de place libre cette semaine."}</p>`;
     }
     z.querySelectorAll("[data-v9da]").forEach(b => { b.disabled = !r || (b.dataset.v9da === "msg" && !r.jours.some(x => x.t.length)); });
+    /* 04/12 (corrections A-07) : l'aperçu devient L'IMAGE qui part (dispos.js) ; le texte ci-dessus ne sert qu'en attendant */
+    const sto = z.querySelector(".v9-story"); if (sto) { sto.classList.remove("fa-img"); const im0 = sto.querySelector(":scope>img"); if (im0) im0.remove(); }
+    if (r && sto && typeof window.__dispoImage === "function") { const jt = DP.jeton;
+      window.__dispoImage(q === "mois" ? "mois" : "sem", r.n || 0).then(v => { if (jt !== DP.jeton || DP.q !== q || !sto.isConnected || !v || !v.url) return;
+        sto.insertAdjacentHTML("beforeend", `<img src="${v.url}" alt="Aperçu de ta story" draggable="false">`); sto.classList.add("fa-img"); }).catch(console.warn); }
   }
   function choisitQ(q) {
     DP.q = q; const z = E.querySelector(".fc .v9dp"); if (!z) return;
@@ -224,10 +230,10 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
   }
   function ouvreDispos() {
     const u = lien().replace(/^https?:\/\//, "");
-    ouvre(`<div class="v9s v9dp"><div class="v9s-tete"><h3>Partager mes dispos</h3><p>Ta story Instagram, en 1 clic</p></div>
+    ouvre(`<div class="v9s v9dp"><div class="v9s-tete"><h3>Partager mes dispos</h3><p>Ta story Instagram</p></div>
       <div class="v9-seg" role="tablist" aria-label="Quelles dispos ?"><span class="v9-pouce"></span><button role="tab" data-v9dq="sem">Cette semaine</button><button role="tab" data-v9dq="mois">Ce mois-ci</button><button role="tab" data-v9dq="choix">Je choisis</button></div>
       <div class="v9-story" aria-label="Aperçu de ta story"><div class="st-n">${esc(nomSalon())}</div><div class="st-t"></div><div class="st-j"></div><div class="st-b">${u ? "Réserve sur " + esc(u) : "Réserve en message privé"}</div></div>
-      <button class="v9-gros" data-v9da="story">Partager en story</button><button class="v9-gros clair" data-v9da="msg">Envoyer par message</button></div>`);
+      <button class="v9-gros" data-v9da="story">Partager en story</button><button class="v9-gros clair" data-v9da="msg">Copier le message</button></div>`);
     choisitQ("sem");
   }
   /* « Envoyer par message » : le texte est copié, elle le colle où elle veut (comme « Copier mes dispos », mes-dispos.js ; au « vous », D67 ; jamais un nom) */
@@ -236,6 +242,8 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
     const nj = d => `${JOURS[(d.getDay() + 6) % 7].toLowerCase()} ${d.getDate() === 1 ? "1er" : d.getDate()} ${MOIS[d.getMonth()]}`;
     const L = r.jours.filter(j => j.t.length).map(j => { const h = j.t.map(hM); return `• ${nj(j.d)} à ${h.length > 1 ? h.slice(0, -1).join(", ") + " ou " + h[h.length - 1] : h[0]}`; });
     if (!L.length) return "";
+    /* 04/12 (corrections A-20) : le mois entier faisait 24 lignes ; on garde les 6 premiers jours */
+    if (L.length > 6) { L.splice(6); L.push("• et d’autres places dans le mois"); }
     const n = r.jours.reduce((s, j) => s + j.t.length, 0), u = enLigne() ? lien() : "";
     return `Bonjour ! Il me reste :\n${L.join("\n")}\n${n > 1 ? "Qu’est-ce qui vous arrange ?" : "Est-ce que ça vous va ?"}${u ? "\nVous pouvez aussi réserver ici : " + u : ""}`;
   }
@@ -248,6 +256,9 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
       window.__dispoEnregistre(r.n || 0).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; });
       return;
     }
+    /* 04/12 (corrections A-21) : le mois part directement (la même image que l'aperçu), sans l'ancienne fenêtre « MES DISPOS » */
+    if (typeof window.__dispoPartage === "function") { b.disabled = true;
+      return window.__dispoPartage("mois", r.n || 0).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); }
     if (typeof window.__dispoStory !== "function") return;
     window.__dispoStory(0);
     setTimeout(() => {

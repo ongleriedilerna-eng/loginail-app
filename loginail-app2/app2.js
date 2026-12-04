@@ -208,7 +208,9 @@ async function chargeSemaine() {
      l'accueil était vide. On ajoute donc toujours aujourd'hui et demain (l'agenda trie par jour : ça ne change rien à ce qu'il montre). */
   const j0 = new Date(); j0.setHours(0, 0, 0, 0); const j2 = plusJours(j0, 2), horsSemaine = j0 < de || j2 > a;
   /* 16/11 : la cloche de l'accueil (réservations en ligne et annulations des clientes depuis hier), quelle que soit la semaine du rendez-vous */
-  const hier = new Date(Date.now() - 864e5).toISOString(), d0 = new Date(); d0.setDate(1); d0.setMonth(d0.getMonth() - 1); d0.setHours(0, 0, 0, 0);
+  /* 04/12 (corrections A-17) : depuis sa dernière visite de la cloche (au moins 24 h, au plus 14 jours), comme la cloche de l'Accueil (vernis.js) */
+  let vuC = 0; try { vuC = +new Date(localStorage.getItem("loginail-cloche-vu") || 0) || 0; } catch (x) {}
+  const hier = new Date(Math.max(Date.now() - 14 * 864e5, Math.min(Date.now() - 864e5, vuC))).toISOString(), d0 = new Date(); d0.setDate(1); d0.setMonth(d0.getMonth() - 1); d0.setHours(0, 0, 0, 0);
   const sur = p => Promise.resolve(p).catch(e => ({ error: e }));
   const [sem, auj, cA, cB, t] = await Promise.all([
     sb.from("rendez_vous").select(sel).gte("debut", de.toISOString()).lt("debut", a.toISOString()).order("debut"),
