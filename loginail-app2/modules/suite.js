@@ -122,9 +122,12 @@
     else if (k === "cg-r") { CG.du = $("#cg-du", E).value; CG.au = $("#cg-au", E).value; CG.raison = a.dataset.r; feuilleConges(); }
     else if (k === "cg-ok") { const d = $("#cg-du", E).value, f = $("#cg-au", E).value; if (!d || !f || f < d) return dit("Vérifie les deux dates"); const n = Math.round((new Date(f) - new Date(d)) / 864e5) + 1; if (n > 60) return dit("60 jours au maximum");
       const jours = []; for (let i = 0; i < n; i++) { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() + i); const y = new Date(x); y.setHours(23, 59, 0, 0); jours.push({ cliente_id: null, prestation_id: null, titre: "Fermé · " + CG.raison, debut: x.toISOString(), fin: y.toISOString(), prix: null }); }
+      /* P-58 (04/12) : un jour déjà fermé ne l'est pas une 2e fois (avant : 2 blocs « Fermé », à rouvrir 2 fois) */
+      const dejaF = x => prisLe(new Date(x.debut)).some(r => !r.cliente_id && /^Fermé/.test(r.titre || "")), deja = jours.filter(dejaF).length;
+      if (deja === jours.length) return dit(n > 1 ? "Ces jours sont déjà fermés" : "Ce jour est déjà fermé"); for (let i = jours.length - 1; i >= 0; i--) if (dejaF(jours[i])) jours.splice(i, 1);
       const pris = jours.filter(x => prisLe(new Date(x.debut)).some(r => r.cliente_id)).length; if (pris) return dit(pris > 1 ? "Il y a déjà des rendez-vous ces jours-là : décale-les d’abord" : "Il y a déjà des rendez-vous ce jour-là : décale-les d’abord");
       a.disabled = true; const { error } = await sb.from("rendez_vous").insert(jours); if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
-      await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit(n > 1 ? n + " jours fermés ✓" : "Jour fermé ✓"); }
+      await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit((jours.length > 1 ? jours.length + " jours fermés ✓" : "Jour fermé ✓") + (deja ? ` (${deja} ${deja > 1 ? "l’étaient" : "l’était"} déjà)` : "")); }
   }, true);
   document.addEventListener("change", e => { if (e.target.id === "cg-du" || e.target.id === "cg-au") { CG.du = $("#cg-du", E).value; CG.au = $("#cg-au", E).value; if (CG.au < CG.du) CG.au = CG.du; feuilleConges(); } });
 

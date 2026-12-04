@@ -450,10 +450,9 @@
       S.jour = jour; S.papY = null;
       return window.__feuilleCreneau ? window.__feuilleCreneau(m) : feuilleNouveau(m);
     }
-    if (mode !== "jour" && !E.classList.contains("fe") && t.closest('[data-a="nouveau"]')) {
+    if (mode === "semaine" && !E.classList.contains("fe") && t.closest('[data-a="nouveau"]')) {   /* P-27 : en Mois, le « + » ouvre « Nouveau rendez-vous » (plus-quand.js) */
       /* le « + » ne devine pas le jour : il serait parti sur le dernier jour regardé */
       stop();
-      if (mode === "mois") return dit("Touche d’abord le jour");
       return ouvre(`<h3>Quel jour ?</h3><div class="sous">Pour ton nouveau rendez-vous</div><div class="av-jours">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = plusJours(S.lundi, i); return `<button data-av-choisi="${iso(d)}">${COURT[i].toLowerCase()}.<b>${d.getDate()}</b></button>`; }).join("")}</div>`);
     }
     if (t.closest("[data-rdv]")) return;
