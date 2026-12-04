@@ -108,6 +108,8 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
     /* C-24 : « Prendre un rendez-vous » depuis la fiche : la croix revient à sa fiche */
     if (POUR && fc.querySelector(".md-pour") && !fc.querySelector("[data-retour]")) fc.insertAdjacentHTML("beforeend", `<i data-retour="cli:${esc(POUR)}" hidden></i>`);
     if (!fc.querySelector(".fi-haut")) return;
+    /* C-20 : le titre de la fiche d'une cliente qui n'a que son Instagram : « @manon.nails_13 », sans parenthèses (fiche.js, titreNom) */
+    const tn = fc.querySelector(".fi-nom"); if (tn) tn.childNodes.forEach(n => { if (n.nodeType === 3 && /^\(@[^)]*\)$/.test(n.textContent.trim())) n.textContent = n.textContent.trim().slice(1, -1); });
     const id = window.__ficheId && window.__ficheId(), c = id && (S.clientes || []).find(x => x.id === id);
     /* C-08 : « Ses poses » : v9-ecrans.js avait remplacé le compteur (.nb) par un texte fixe ; suite.js ne le retrouvait plus.
        On redonne la marque « nb » au petit texte : suite.js le remet à jour à chaque ajout et chaque suppression. */
@@ -131,8 +133,63 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
       if (!bon) B.forEach(x => vis.before(x));
     }
   };
+  /* ---------- La liste des clientes ---------- */
+  const MOISC_L = MOIS_L;
+  const liste = () => {
+    const v = E.querySelector('.vue.on[data-p="cl"]');
+    if (v) {
+      /* C-18 : en petit écran, « Rechercher une c… » coupé → « Rechercher » ; « … prochain rendez-vous le 8 déc. » coupé → la date d'abord */
+      const i = v.querySelector("#cherche"), ph = innerWidth < 360 ? "Rechercher" : "Rechercher une cliente"; if (i && i.placeholder !== ph) i.placeholder = ph;
+      v.querySelectorAll(".cli[data-cli] .t>span").forEach(sp => { const m = /^(\d+ visites?) · prochain rendez-vous le (.+)$/.exec(sp.textContent); if (m) sp.textContent = `Rendez-vous le ${m[2]}, ${m[1]}`;
+        else if (/^Prochain rendez-vous le /.test(sp.textContent)) sp.textContent = sp.textContent.replace(/^Prochain rendez-vous le /, "Rendez-vous le "); });
+      /* C-20 : une cliente qui n'a que son Instagram : « @manon.nails_13 », sans parenthèses */
+      v.querySelectorAll(".cli[data-cli] .t>b").forEach(b => { const ig = b.querySelector(".v-ig"); if (ig && b.childNodes.length === 1 && /^\(@.*\)$/.test(ig.textContent)) ig.textContent = ig.textContent.slice(1, -1); });
+      /* C-14 : dans le tri « Anniversaire ce mois », sa date (et « Aujourd'hui ») au lieu de « A réservé en ligne » */
+      if (S.tri === "anniv") { const auj = new Date();
+        v.querySelectorAll(".cli[data-cli]").forEach(r => { const c = (S.clientes || []).find(x => x.id === r.dataset.cli), sp = r.querySelector(".t>span"); if (!c || !sp || !c.anniversaire) return;
+          const d = new Date(String(c.anniversaire).slice(0, 10) + "T12:00"); if (isNaN(d)) return;
+          const t = d.getDate() === auj.getDate() && d.getMonth() === auj.getMonth() ? "Anniversaire aujourd’hui" : `Anniversaire le ${d.getDate() === 1 ? "1er" : d.getDate()} ${MOISC_L[d.getMonth()]}`;
+          if (sp.textContent !== t) sp.textContent = t; }); }
+    }
+    /* C-27 : la liste d'attente ne prévient personne toute seule par SMS : c'est la pro qui propose la place (« Proposer ») */
+    const sous = E.querySelector(".fc .v9att .v9s-tete p"); if (sous && /^On les prévient/.test(sous.textContent)) sous.textContent = "Tu leur proposes la place dès qu’elle se libère";
+  };
+  /* ---------- C-25 : « Payé » d'une dette : « Annuler » pendant 5 secondes (un doigt qui glisse = plus de dette oubliée) ---------- */
+  const st2 = document.createElement("style");
+  st2.textContent = `#E .fx-annul{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:95;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 18px;border-radius:26px;background:var(--n9-nuit,#1C2B4B);color:#fff;font:400 15px Jost,sans-serif;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);animation:fxMontre .2s ease both}
+#E .fx-annul span{flex:1;min-width:0}
+#E .fx-annul button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;font:600 15px Jost,sans-serif;cursor:pointer}`;
+  document.head.appendChild(st2);
+  addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest('[data-dt="paye"]'); if (!a || !window.__notes) return;
+    const c = (S.clientes || []).find(x => x.id === a.dataset.c); if (!c) return; const i = +a.dataset.i, l0 = window.__notes.lit(c).d || [], x = l0[i]; if (!x) return;
+    const garde = JSON.parse(JSON.stringify(x)), n0 = l0.length, t0 = Date.now();
+    const att = setInterval(() => { const n = (window.__notes.lit(c).d || []).length; if (n >= n0 && Date.now() - t0 < 4000) return; clearInterval(att); if (n >= n0) return;
+      E.querySelectorAll(".fx-annul").forEach(z => z.remove()); const t = E.querySelector(".toast"); if (t) t.classList.remove("on");
+      const z = document.createElement("div"); z.className = "fx-annul"; z.setAttribute("role", "status");
+      z.innerHTML = `<span>${esc(c.prenom || nomCli(c))} t’a payé ${esc(String(garde.m).replace(".", ","))} € ✓</span><button type="button">Annuler</button>`; E.appendChild(z);
+      const fin = setTimeout(() => z.remove(), 5000);
+      z.querySelector("button").onclick = async ev => { ev.stopPropagation(); clearTimeout(fin); z.remove();
+        try { const o = window.__notes.lit(c); o.d = o.d || []; o.d.splice(Math.min(i, o.d.length), 0, garde); await window.__notes.ecrit(c.id, o); window.__notes.montre(); rendu(); dit("Annulé : la dette est revenue"); }
+        catch (x2) { dit("Pas de connexion : réessaie"); } }; }, 150);
+  }, true);
+
+  /* ---------- C-28 : « Mes notes libres » s'enregistrent toutes seules 1 seconde après la dernière lettre (avant : seulement en quittant la case) ---------- */
+  let tLibre = 0;
+  document.addEventListener("input", e => { const t = e.target; if (t.id !== "fi-libre" || !window.__notes || !window.__ficheId) return; clearTimeout(tLibre);
+    const id = window.__ficheId(); tLibre = setTimeout(() => { const c = (S.clientes || []).find(x => x.id === id); if (!c || !t.isConnected) return;
+      const o = window.__notes.lit(c), v = t.value.trim(); if (v !== o.t) { o.t = v; window.__notes.ecrit(id, o); } }, 1000); }, true);
+
+  /* ---------- C-26 : « Supprimer Inès ? » dit aussi l'argent qu'elle doit encore (il part avec sa fiche) ---------- */
+  new MutationObserver(() => { const f = document.querySelector(".sup-fond[data-id]:not([data-fx])"); if (!f || !window.__notes) return; f.dataset.fx = "1";
+    const c = (S.clientes || []).find(x => x.id === f.dataset.id), p = f.querySelector(".sup-boite p"); if (!c || !p) return;
+    const tot = (window.__notes.lit(c).d || []).reduce((s, x) => s + (+x.m || 0), 0);
+    if (tot > 0) p.insertAdjacentHTML("afterend", `<p>Elle te doit encore ${(Math.round(tot * 100) % 100 ? tot.toFixed(2).replace(".", ",") : String(Math.round(tot)))} € : c’est effacé aussi.</p>`); }).observe(document.body, { childList: true });
+
+  /* C-14 : le tri choisi ne reste plus pour toujours : à chaque ouverture de l'appli, on repart de « A à Z » (toutes les clientes) */
+  try { S.tri = "az"; } catch (e) {}
   let raf = 0;
-  new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; try { passe(); } catch (e) { console.error(e); } }); }).observe(E, { childList: true, subtree: true });
+  new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; try { liste(); passe(); } catch (e) { console.error(e); } }); }).observe(E, { childList: true, subtree: true });
 
   /* C-02 : « Voir les 4 autres questions » : on les montre avec un petit glissé (gestes-2111.js enlève « fi-cache ») */
   addEventListener("click", e => { const pl = e.target.closest && e.target.closest(".fc .fi-plus"); if (!pl) return; const c = pl.closest(".fi-carte"); if (c) c.querySelectorAll(":scope>.fi-lg.fi-cache").forEach(x => x.classList.add("fx-montre")); }, true);
