@@ -51,7 +51,7 @@
     const fc = E.querySelector(".feuille .fc"), haut = fc && fc.querySelector(".pr-haut"); if (!haut) return;
     const mots = plat(q).split(" ").filter(Boolean), lignes = [...fc.querySelectorAll(LIGNE)];
     /* 25/11 (D121) : avec les onglets « Prestations · Petits plus », c'est l'onglet qui trie */
-    const ong = fc.querySelector(".cs-ong"), choix = ong ? (ong.dataset.cur === "plus" ? "art" : "presta") : choixMenu;
+    const ong = fc.querySelector(".cs-ong"), choix = ong ? (ong.dataset.cur === "plus" ? "art" : ong.dataset.cur === "tout" ? "tout" : "presta") : choixMenu;   /* 04/12 (v9) : « Tout » comme la maquette */
     let vues = 0, ailleurs = 0, fin = null;
     lignes.forEach(l => {
       const t = l.querySelector(".t"), nom = t && t.firstChild && t.firstChild.nodeType === 3 ? t.firstChild.textContent : "";

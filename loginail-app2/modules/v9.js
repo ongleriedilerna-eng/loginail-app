@@ -34,7 +34,7 @@ html.v9 body #E .vue label.cherche{background:rgba(31,43,64,.06)!important;borde
 /* l'en-tête : les boutons ronds en haut à droite, le grand titre dessous, à gauche (Accueil, Clientes, Réglages) */
 html.v9 body #E .vue[data-p]:is([data-p="acc"],[data-p="cl"],[data-p="re"]) .v-haut>.tete{display:flex;flex-direction:column-reverse;align-items:stretch;gap:6px}
 html.v9 body #E .vue[data-p] .v-haut>.tete>:is(.v-btns,.v-ronds){align-self:flex-end;display:flex;gap:10px;position:static!important;transform:none!important}
-html.v9 body #E .vue[data-p] .v-haut .tete h1{font-family:LoginailTitre,Jost,sans-serif!important;font-weight:700!important;font-size:34px!important;line-height:1.08!important;letter-spacing:-.02em!important;color:var(--n9-nuit)!important;white-space:normal!important}
+html.v9 body #E .vue[data-p] .v-haut .tete h1{font-family:LoginailTitre,Jost,sans-serif!important;font-weight:700!important;font-size:28px!important;line-height:1.15!important;letter-spacing:-.02em!important;color:var(--n9-nuit)!important;white-space:normal!important}
 html.v9 body #E .vue[data-p] .v-haut .tete h1 em{font-style:normal;color:inherit!important}
 html.v9 body #E .vue[data-p] .v-haut .tete small{display:block!important;order:2;font:400 16px Jost,sans-serif!important;color:var(--n9-gris)!important;margin-top:6px!important;text-transform:none!important;letter-spacing:0!important}
 html.v9 body #E .vue[data-p]:is([data-p="cl"],[data-p="re"]) .v-haut .tete>div:first-child{display:flex;flex-direction:column}
@@ -76,7 +76,7 @@ html.v9 #E .v-prochain .v-chiffres{display:flex;margin:18px 0 0!important;paddin
 html.v9 #E .v-prochain .v-chiffres>div{flex:1;background:none!important;padding:0!important;box-shadow:none!important;text-align:left}
 html.v9 #E .v-prochain .v-chiffres b{display:block;font:500 22px Jost,sans-serif!important;letter-spacing:-.02em;color:var(--n9-nuit)}
 html.v9 #E .v-prochain .v-chiffres span{font:400 13px Jost,sans-serif;color:var(--n9-gris)}
-html.v9 body #E .vue[data-p="acc"] .v-haut .tete h1{white-space:nowrap!important;font-size:min(26px,calc((100vw - 44px) / (var(--n,19) * .64)))!important}
+html.v9 body #E .vue[data-p="acc"] .v-haut .tete h1{white-space:nowrap!important;font-size:min(28px,calc((100vw - 44px) / (var(--n,19) * .64)))!important}
 html.v9 #E .vue[data-p="acc"] .rv2-k{display:flex;justify-content:space-between;align-items:baseline;margin:30px 4px 10px!important;padding:0!important}
 html.v9 #E .vue[data-p="acc"] .rv2-k b{font:500 20px Jost,sans-serif!important;letter-spacing:-.01em;color:var(--n9-nuit)!important;text-transform:none!important}
 html.v9 #E .vue[data-p="acc"] .rv2-k small{font:400 15px Jost,sans-serif!important;color:var(--n9-gris)!important;text-transform:none!important;letter-spacing:0!important}
@@ -185,7 +185,7 @@ html.v9 body #E .vue[data-p="ag"] .v-haut .tete h1{font-size:16px!important;line
 html.v9 #E .vue[data-p="ag"] .nav-sem{justify-content:flex-start;margin:6px 0 0}
 html.v9 #E .vue[data-p="ag"] .nav-sem>button{display:none}
 html.v9 #E .vue[data-p="ag"] .nav-sem>span{text-align:left;flex:1}
-html.v9 #E .vue[data-p="ag"] .nav-sem.av-ng b,html.v9 #E .vue[data-p="ag"] .nav-sem>span>b{font:700 26px/1.08 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;color:var(--n9-nuit)!important}
+html.v9 #E .vue[data-p="ag"] .nav-sem.av-ng b,html.v9 #E .vue[data-p="ag"] .nav-sem>span>b{font:700 28px/1.15 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;color:var(--n9-nuit)!important}
 html.v9 #E .vue[data-p="ag"] .nav-sem.av-ng>span>b::after,html.v9 #E .vue[data-p="ag"] .nav-sem:not(.av-ng)>span::after{display:none!important}
 html.v9 #E .vue[data-p="ag"] .nav-sem small{display:none!important}
 html.v9 #E .vue[data-p="ag"] .semaine{background:none!important;box-shadow:none!important;padding:12px 0 0!important}
@@ -274,7 +274,7 @@ html.v9 #E .vue:is([data-p="si"],[data-p="re"]) .k{font:500 20px Jost,sans-serif
   st.textContent += `
 /* ---------- fiche cliente ---------- */
 html.v9 #E .fc.v9-fc .fi-haut{display:flex;align-items:flex-start;gap:10px}
-html.v9 #E .fc.v9-fc .fi-nom{font:700 24px/1.15 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;color:var(--n9-nuit)!important;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+html.v9 #E .fc.v9-fc .fi-nom{font:700 24px/1.3 LoginailTitre,Jost,sans-serif!important;overflow:visible!important;padding-bottom:2px;text-overflow:clip!important;letter-spacing:-.02em!important;text-transform:none!important;color:var(--n9-nuit)!important;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 html.v9 #E .fc.v9-fc .fi-g>small{font:400 15px Jost,sans-serif!important;color:var(--n9-gris)!important;letter-spacing:0!important;margin-top:3px;display:block}
 html.v9 #E .v9-crayon{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--n9-past);color:var(--n9-nuit);display:inline-grid;place-items:center;padding:0;cursor:pointer;transition:transform .12s}
 html.v9 #E .v9-crayon:active{transform:scale(.9)}
