@@ -116,20 +116,24 @@
     const libres = [...f.querySelectorAll('[data-su="libre"]')].map(b => ({ m: b.dataset.m, t: ((b.parentElement.querySelector("div") || {}).firstChild || {}).textContent || "" }));
     const auj = S.rdv.filter(r => memeJour(new Date(r.debut), now) && r.statut !== "annule").sort((a, b) => a.debut.localeCompare(b.debut)), cli = auj.filter(r => r.cliente_id);
     const ici = cli.find(r => new Date(r.debut) <= now && new Date(r.fin) > now && r.statut === "prevu");
-    const proch = cli.find(r => r !== ici && new Date(r.fin) > now && new Date(r.debut) > now && r.statut === "prevu");
+    const proch0 = cli.find(r => r !== ici && new Date(r.fin) > now && new Date(r.debut) > now && r.statut === "prevu");
+    /* 04/12 (v9, Marie : la maquette partout) : la carte reste toujours là ; journée finie (plus personne aujourd'hui) → la 1re cliente du prochain jour */
+    const futur = !proch0 ? S.rdv.filter(r => r.cliente_id && r.statut === "prevu" && new Date(r.debut) > now && !memeJour(new Date(r.debut), now)).sort((a, b) => a.debut.localeCompare(b.debut))[0] : null;
+    const proch = proch0 || futur, jourF = futur ? S.rdv.filter(r => r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), new Date(futur.debut))).sort((a, b) => a.debut.localeCompare(b.debut)) : null;
     const nouv = clocheListe(now), vu = clocheVu(), nonvu = nouv.filter(x => new Date(x.t) > vu).length;
     let h = `<div class="v-haut v-haut-acc">${etoiles("acc")}<div class="tete"><div><h1 style="--n:${(JOURS[(now.getDay() + 6) % 7] + " " + now.getDate() + " " + MOIS[now.getMonth()]).length}">${JOURS[(now.getDay() + 6) % 7]} <em>${now.getDate()} ${MOIS[now.getMonth()]}</em></h1></div><div class="v-btns"><button class="ai-b v-cloche${nonvu ? " sonne" : ""}" data-v-cloche aria-label="Réservations en ligne${nonvu ? " : " + nonvu + " nouvelle" + (nonvu > 1 ? "s" : "") : ""}">${CLOCHE}${nonvu ? `<span class="v-badge">${nonvu}</span>` : ""}</button>${ai ? ai.outerHTML : ""}</div></div>`;
     h += bienvenue();
     h += annivHaut(now, salon);
     if (proch) { const d = new Date(proch.debut), mn = Math.round((d - now) / 60000), tel = (proch.clientes && proch.clientes.telephone || "").replace(/\s/g, "");
       /* 02/12 (Marie) : « Première cliente » avant le 1er rendez-vous du jour, « Dernière cliente » pour le dernier, « Cliente du jour » s'il n'y en a qu'une (les annulés ne comptent pas) */
-      const lab = cli.length === 1 ? "Cliente du jour" : proch === cli[0] ? "Première cliente" : proch === cli[cli.length - 1] ? "Dernière cliente" : "Prochaine cliente";
-      h += `<div class="v-prochain" data-rdv="${proch.id}"><div class="v-lab">${lab}</div><div class="v-grand"><b>${hh(d)}</b></div><div class="v-rond" data-debut="${esc(proch.debut)}" data-depuis="${new Date(Math.max(...cli.filter(r => r !== proch && r.statut !== "annule" && new Date(r.fin) <= d).map(r => +new Date(r.fin)), +d - 2 * 3600000)).toISOString()}" aria-label="dans ${mn >= 60 ? duree(mn) : mn + " min"}"><svg viewBox="0 0 100 100" aria-hidden="true"><g class="tr">${Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 2 * Math.PI, s = Math.sin(a), c = Math.cos(a), r2 = i % 6 ? 41.5 : 39.8; return `<line class="${i % 6 ? "" : "g"}" x1="${(50 + 45 * s).toFixed(2)}" y1="${(50 - 45 * c).toFixed(2)}" x2="${(50 + r2 * s).toFixed(2)}" y2="${(50 - r2 * c).toFixed(2)}"/>`; }).join("")}</g><path class="p"/><circle class="bl" r="3.6"/></svg><div class="t"><b></b><small></small></div></div>
+      const dm = new Date(now); dm.setDate(dm.getDate() + 1);
+      const lab = futur ? (memeJour(d, dm) ? "Demain, ta 1re cliente" : `${JOURS[(d.getDay() + 6) % 7]} ${d.getDate()}, ta 1re cliente`) : cli.length === 1 ? "Cliente du jour" : proch === cli[0] ? "Première cliente" : proch === cli[cli.length - 1] ? "Dernière cliente" : "Prochaine cliente";
+      h += `<div class="v-prochain${futur ? " v-demain" : ""}" data-rdv="${proch.id}"><div class="v-lab">${lab}</div><div class="v-grand"><b>${hh(d)}</b></div><div class="v-rond" data-debut="${esc(proch.debut)}" data-depuis="${new Date(Math.max(...cli.filter(r => r !== proch && r.statut !== "annule" && new Date(r.fin) <= d).map(r => +new Date(r.fin)), +d - 2 * 3600000)).toISOString()}" aria-label="dans ${mn >= 60 ? duree(mn) : mn + " min"}"><svg viewBox="0 0 100 100" aria-hidden="true"><g class="tr">${Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 2 * Math.PI, s = Math.sin(a), c = Math.cos(a), r2 = i % 6 ? 41.5 : 39.8; return `<line class="${i % 6 ? "" : "g"}" x1="${(50 + 45 * s).toFixed(2)}" y1="${(50 - 45 * c).toFixed(2)}" x2="${(50 + r2 * s).toFixed(2)}" y2="${(50 - r2 * c).toFixed(2)}"/>`; }).join("")}</g><path class="p"/><circle class="bl" r="3.6"/></svg><div class="t"><b></b><small></small></div></div>
         <div class="v-cli"><span class="v-av">${esc(((proch.clientes && proch.clientes.prenom) || nomRdv(proch) || "?")[0].toUpperCase())}</span><div>${esc(nomRdv(proch))}<small>${esc(titreRdv(proch))}${proch.prix ? " · " + euros(proch.prix) : ""}</small></div></div>
         ${tel ? `<div class="v-actions"><button class="v-btn" data-href="tel:${esc(tel)}">Appeler</button><button class="v-btn plein" data-href="sms:${esc(tel)}">Message</button></div>` : ""}</div>`; }
     h += "</div>";
-    if (cli.length) { const tot = cli.filter(r => r.statut !== "absente").reduce((s, r) => s + (+r.prix || 0), 0), fin = new Date(Math.max(...cli.map(r => +new Date(r.fin))));
-      h += `<div class="v-chiffres"><div><b>${cli.length}</b><span>rendez-vous</span></div><div><b>${euros(Math.round(tot)) || "0 €"}</b><span>prévus</span></div><div><b>${hFin(fin)}</b><span>fin de journée</span></div></div>`; }
+    { const cj = jourF || cli; if (cj.length) { const tot = cj.filter(r => r.statut !== "absente").reduce((s, r) => s + (+r.prix || 0), 0), fin = new Date(Math.max(...cj.map(r => +new Date(r.fin))));
+      h += `<div class="v-chiffres"><div><b>${cj.length}</b><span>rendez-vous</span></div><div><b>${euros(Math.round(tot)) || "0 €"}</b><span>prévus</span></div><div><b>${hFin(fin)}</b><span>fin de journée</span></div></div>`; } }
     if (dem) { const c = dem.nextElementSibling; h += dem.outerHTML + (c ? c.outerHTML : ""); }
     if (ici) h += `<div class="k">En ce moment au salon</div><div class="v-maint" data-rdv="${ici.id}"><span class="v-pulse"></span><div>${esc(nomRdv(ici))}<small>${esc(titreRdv(ici))}</small></div><div class="v-jq">jusqu’à<br>${hh(new Date(ici.fin))}</div></div>`;
     if (libres.length) h += `<div class="k">Encore libre aujourd’hui</div><div class="v-creneaux">${libres.map(l => `<button class="v-cr" data-su="libre" data-m="${l.m}"><b>${esc(l.t.replace(/(\d+)h(\d\d)/g, "$1:$2"))}</b><span>+ Rendez-vous</span></button>`).join("")}</div>`;
@@ -463,6 +467,7 @@
 #E .noire{border-radius:24px}
 
 /* ----- Accueil ----- */
+#E .v-prochain.v-demain .v-rond{display:none}
 #E .v-prochain{background:#fff;border-radius:24px;padding:20px;margin-top:20px;box-shadow:0 18px 40px -26px rgba(120,40,55,.45);cursor:pointer;position:relative}
 /* 25/11 (Marie, idée A) : le grand rond du temps qui reste avant la prochaine cliente ; plein à 1 h ou plus, il se vide ; sous 10 min, rouge et il bat */
 #E .v-rond{position:absolute;top:18px;right:18px;width:88px;height:88px;pointer-events:none}
