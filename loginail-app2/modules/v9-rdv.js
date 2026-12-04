@@ -98,6 +98,7 @@
     const nom = V.cli.trim();
     if (!nom) { const z = pq.querySelector(".v9r-cli"); if (z) { z.classList.remove("secoue"); void z.offsetWidth; z.classList.add("secoue"); } const i = pq.querySelector("#n-cli"); if (i) i.focus(); return; }
     const j = jourChoisi(pq); if (!j || V.h == null) return;
+    if (!laCliente(nom) && window.__fixCliente && window.__fixCliente(pq, nom)) return;   /* P-36 (fix-planning.js) : des clientes ressemblent → « Laquelle ? » avant de créer */
     const p = prestaDe(nomPresta(pq)), m = V.h, deb = new Date(j); deb.setHours(0, m, 0, 0);
     const j0 = new Date(j); j0.setHours(0, 0, 0, 0);
     V.enCours = true; const t0 = b.textContent; b.textContent = "Un instant…"; b.classList.add("eteint");

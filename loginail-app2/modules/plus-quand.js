@@ -204,8 +204,9 @@
     const t = e.target; if (!t || !t.closest) return;
     const plus = t.closest('[data-a="nouveau"]');
     if (plus && !t.closest(".feuille")) {
-      if (S.onglet === "ag" && localStorage.getItem("loginail-agenda-vue") === "mois") return;   /* vue Mois : « Touche d'abord le jour » reste */
-      stop(e); ouvrir(S.jour); return;
+      /* P-27 (04/12) : en Mois aussi (avant : « Touche d'abord le jour ») ; un jour passé regardé → aujourd'hui */
+      const mo = S.onglet === "ag" && localStorage.getItem("loginail-agenda-vue") === "mois", a0 = new Date(); a0.setHours(0, 0, 0, 0);
+      stop(e); ouvrir(mo && S.jour < a0 ? new Date() : S.jour); return;
     }
     if (t.closest("[data-pq-date]")) { stop(e); ouvrir(N && N.jour); return; }
     if (!Q || !t.closest(".pq")) return;
