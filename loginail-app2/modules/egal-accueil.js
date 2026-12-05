@@ -86,7 +86,7 @@
      du rendez-vous appartiennent à d'autres écrans : on n'y touche pas). */
   const JC2 = ["Dim.", "Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam."], MC = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
   const LOUPE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>';
-  const MIENNES = /^(Réservations en ligne|L’assistante Loginail|Demande des avis Google|Avis Google|Anniversaire|\d+ anniversaires|C’est la fête|La fête du jour)/;
+  const MIENNES = /^(Réservations en ligne|L’assistante Loginail|Besoin d’aide \?|Demande des avis Google|Avis Google|Anniversaire|\d+ anniversaires|C’est la fête|La fête du jour)/;
   const accOn = () => { const v = E.querySelector(":scope>.vue.on"); return !!v && v.dataset.p === "acc"; };
   const sansAcc = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const presta = t => String(t || "").replace(/\s+-\s+(\S)/g, (m, l) => ", " + l.toLowerCase());
@@ -107,17 +107,13 @@
     l.outerHTML = `<div class="v9-liste eg-liste">${L.join("")}</div>`;
     if (sous && (n || a)) sous.textContent = [n ? `${n} nouvelle${n > 1 ? "s" : ""}` : "", a ? `${a} annulée${a > 1 ? "s" : ""}` : ""].filter(Boolean).join(", ");
   }
-  /* « ? » : l'assistante de la maquette (on cherche, les questions s'ouvrent, « Écrire sur WhatsApp ») ; mêmes réponses qu'avant (aide.js) */
+  /* « ? » : 05/12 (Marie : « on met directement Écrire sur WhatsApp ») : plus de questions toutes prêtes, une vraie personne répond.
+     Le message est déjà écrit avec son prénom et son salon (comme « Besoin d’aide ? » de la maquette v9). */
   function aide(fc) {
-    const QR = window.__aideQR; if (!QR || !QR.length) return;
     const x = fc.querySelector(":scope>.fe-x");
-    fc.innerHTML = `<h3>L’assistante Loginail</h3><div class="sous">Pose ta question, elle te répond tout de suite</div>
-      <label class="eg-cherche"><span>${LOUPE}</span><input type="search" data-eg-aide placeholder="Par exemple : bloquer un créneau" autocomplete="off" enterkeyhint="search" aria-label="Pose ta question"></label>
-      <div class="eg-h2">Les questions qu’on pose souvent</div>
-      <div class="eg-faq">${QR.map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join("")}</div>
-      <p class="eg-astuce eg-rien" hidden>Pas de question qui ressemble.</p>
-      <p class="eg-astuce">Pas trouvé ? Une vraie personne te répond.</p>
-      <button class="eg-gros clair" data-ai="autre">Écrire sur WhatsApp</button>`;
+    fc.innerHTML = `<h3>Besoin d’aide ?</h3><div class="sous">On te répond vite, sur WhatsApp</div>
+      <div class="eg-msg eg-aide-msg">${esc(window.__aideMsg ? window.__aideMsg() : "Bonjour Loginail, j’ai une question :")}</div>
+      <button class="eg-gros" data-ai="autre">Écrire sur WhatsApp</button>`;
     if (x) fc.prepend(x);
   }
   document.addEventListener("input", e => { const i = e.target; if (!i || !i.matches || !i.matches("#E .fc [data-eg-aide]")) return;
@@ -261,6 +257,7 @@ html.v9 body #E .feuille.eg-f .eg-champ label{display:block;font:400 13px Jost,s
 html.v9 body #E .feuille.eg-f .eg-champ input{display:block;width:100%;box-sizing:border-box;border:0!important;outline:0;background:none!important;box-shadow:none!important;font:400 17px Jost,sans-serif;color:var(--n9-nuit);padding:3px 0 2px!important;margin:0!important;height:auto!important;border-radius:0!important}
 html.v9 body #E .feuille.eg-f .eg-champ input::placeholder{color:#8B95A6}
 html.v9 body #E .feuille.eg-f .eg-msg{display:block;width:100%;box-sizing:border-box;min-height:136px;border:0!important;outline:0;resize:none;background:#fff!important;border-radius:22px 22px 22px 6px!important;padding:14px 16px!important;font:400 16px/1.45 Jost,sans-serif!important;color:var(--n9-nuit)!important;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;margin:0!important}
+html.v9 body #E .feuille.eg-f .eg-aide-msg{min-height:0;margin-top:14px!important}
 /* la bande du haut (quand on descend) : Jost 500 17 px, comme la maquette */
 html.v9 body #E:has(>.vue.on[data-p="acc"])>.gi-bande span{font:500 17px/1.2 Jost,sans-serif!important}
 @media (prefers-reduced-motion:reduce){${A} .eg-rond .eg-v{transition:none}}

@@ -52,6 +52,10 @@ label.btn{display:flex!important;align-items:center;justify-content:center}
     ["Comment relancer une cliente qui ne revient pas ?", "Clientes › « À relancer » : ce sont les clientes pas revenues depuis 6 semaines. « Lui écrire » ouvre tes Messages avec un texte tout prêt. Tu peux changer ce texte dans Réglages › Mon message de relance."],
     ["Comment voir ce que j’ai gagné ?", "Réglages › Mon bilan : ce mois-ci, cette semaine, ce qui est encore prévu, tes nouvelles clientes."],
   ];
+  /* 05/12 : le message WhatsApp déjà écrit, avec son prénom et son salon quand on les a */
+  const msgAide = () => { const p = (S.profil && S.profil.prenom || "").trim(), n = (S.profil && S.profil.nom_salon || "").trim();
+    return p ? `Bonjour, je suis ${p}${n ? " de " + n : ""}, j’ai une question sur Loginail :` : "Bonjour Loginail, j’ai une question :"; };
+  window.__aideMsg = msgAide;
   window.__aideQR = QR;   /* 05/12 (egal-accueil.js) : la fenêtre de la maquette (questions qui s'ouvrent) relit les mêmes réponses */
   let FIL = [];
   const dessine = () => { const z = document.querySelector(".fc .ai-fil"); if (!z) return; z.innerHTML = FIL.map(m => `<div class="ai-m ${m.role === "user" ? "elle" : "lui"}">${esc(m.content)}</div>`).join("");
@@ -64,10 +68,10 @@ label.btn{display:flex!important;align-items:center;justify-content:center}
     const l = document.querySelector(".fc .ai-l"); if (l) l.innerHTML = liste(); const f = document.querySelector(".feuille"), m = document.querySelectorAll(".fc .ai-m"); if (f && m.length > 1) f.scrollTop = m[m.length - 2].offsetTop - 20; }
   const acc0 = VUES.acc;
   VUES.acc = () => { const h = acc0(), i = h.indexOf("</h1></div>"); if (i < 0) return h; const j = i + "</h1></div>".length;
-    return h.slice(0, j) + `<button class="ai-b" data-ai="ouvrir" aria-label="L’assistante Loginail"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.1 2.6c-.8.4-1.3 1.1-1.3 2v.6"/><circle cx="12" cy="17.6" r=".6" fill="currentColor" stroke="none"/></svg></button>` + h.slice(j); };
+    return h.slice(0, j) + `<button class="ai-b" data-ai="ouvrir" aria-label="Besoin d’aide ?"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.1 2.6c-.8.4-1.3 1.1-1.3 2v.6"/><circle cx="12" cy="17.6" r=".6" fill="currentColor" stroke="none"/></svg></button>` + h.slice(j); };
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-ai]"); if (!a) return; e.stopPropagation(); const k = a.dataset.ai;
     if (k === "ouvrir") feuilleAide(); else if (k === "sug") demande(a.textContent.trim());
-    else if (k === "autre") window.open("https://wa.me/33745266189?text=" + encodeURIComponent("Bonjour Loginail, j’ai une question : "), "_blank", "noopener"); }, true);
+    else if (k === "autre") window.open("https://wa.me/33745266189?text=" + encodeURIComponent(msgAide() + " "), "_blank", "noopener"); }, true);
 })();
 
 /* ===== 13/11 (Marie) : Clientes — importer par l'icône du haut ; les lettres A-Z posées à part, comme sur l'iPhone ===== */
