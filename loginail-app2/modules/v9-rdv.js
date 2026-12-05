@@ -57,8 +57,27 @@
     hs.forEach(b => { const on = +b.dataset.v9rH === V.h; b.classList.toggle("choisi", on); b.setAttribute("aria-pressed", on); });
     const ph = pq.querySelector(".pq-phrase");
     if (ph && j) ph.innerHTML = V.h != null ? `${grand(JC[j.getDay()])} ${j.getDate()} ${MC[j.getMonth()]} à ${hDit(V.h)}` : `${grand(JC[j.getDay()])} ${j.getDate()} ${MC[j.getMonth()]} : plus de place`;
-    const lab = pq.querySelector(".pq-lab"); if (lab && j) lab.textContent = `Libre le ${JC[j.getDay()]} ${j.getDate()} ${MC[j.getMonth()]}`;
+    /* 05/12 (Marie) : toucher un jour montre SA journée : les clientes déjà là en cases bleues (heure + prénom), entre les heures libres en vert (heure + « libre »), toutes les cases pareilles */
+    const lab = pq.querySelector(".pq-lab"); if (lab && j) lab.textContent = `Ton ${JL[j.getDay()]} ${j.getDate()} ${MC[j.getMonth()]}`;
+    pris(pq, j);
     majBouton(pq);
+  }
+  const JL = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  function pris(pq, j) {
+    pq.querySelectorAll(".v9r-pris").forEach(x => x.remove());
+    if (!j) return;
+    const j1 = +j + 864e5, L = (S.tous || []).filter(r => r.statut !== "annule" && +new Date(r.debut) >= +j && +new Date(r.debut) < j1).sort((a, b) => a.debut < b.debut ? -1 : 1);
+    if (!L.length) return;
+    let h = pq.querySelector(".pq-h");
+    if (!h) { const v = pq.querySelector(".pq-vide"); if (!v) return; h = document.createElement("div"); h.className = "pq-h"; v.before(h); }
+    const bt = [...h.querySelectorAll("[data-v9r-h]")];
+    L.forEach(r => {
+      const d = new Date(r.debut), m = d.getHours() * 60 + d.getMinutes(), c = r.cliente_id && (S.clientes || []).find(x => x.id === r.cliente_id);
+      const qui = c ? String(c.prenom || "").replace(/^@+/, "").trim() || nomCli(c) : (r.titre || "Pris");
+      const s = document.createElement("span"); s.className = "v9r-pris"; s.setAttribute("aria-label", `${hDit(m)}, ${qui}, déjà pris`);
+      s.innerHTML = `<b>${hDit(m)}</b><small>${esc(qui)}</small>`;
+      const apres = bt.find(b => +b.dataset.v9rH > m); apres ? h.insertBefore(s, apres) : h.appendChild(s);
+    });
   }
   function majBouton(pq) {
     const b = pq.querySelector("[data-v9r-ok]"); if (!b) return;
@@ -265,6 +284,17 @@ html.v9 #E .feuille .pq-d.choisi::after{background:#fff}
 html.v9 #E .feuille .pq-g.filtre .pq-d:not(.garde):not(.choisi){opacity:.35}
 html.v9 #E .feuille .pq-lab{margin:10px 2px 8px;font:500 12px Jost,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#3F8A5F;opacity:1}
 html.v9 #E .feuille .pq-h{display:flex;flex-wrap:wrap;gap:8px}
+/* 05/12 (Marie) : cases toutes pareilles, 4 par ligne ; vert = libre, bleu = déjà prise ; le bouton « Noter » collé en bas (il ne bouge plus d'un jour à l'autre) */
+html.v9 #E .feuille .pq .pq-h{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+html.v9 #E .feuille .pq .pq-h>button,html.v9 #E .feuille .pq .pq-h>.v9r-pris{width:100%;max-width:none;min-width:0;height:52px;margin:0;padding:0 4px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box;font:600 15px/1.15 Jost,sans-serif;white-space:nowrap;overflow:hidden}
+html.v9 #E .feuille .pq .pq-h>button::after{content:"libre";font:400 12px/1.2 Jost,sans-serif;opacity:.8}
+html.v9 #E .feuille .pq .pq-h>.v9r-pris{background:var(--n9-ciel,#C8E6FC);color:var(--n9-nuit,#1C2B4B);cursor:default}
+html.v9 #E .feuille .pq .pq-h>.v9r-pris b{font:600 15px/1.15 Jost,sans-serif}
+html.v9 #E .feuille .pq .pq-h>.v9r-pris small{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:400 12px/1.2 Jost,sans-serif}
+html.v9 #E .feuille .pq .pq-corps{padding-bottom:96px}
+html.v9 #E .feuille .pq [data-v9r-ok]{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:auto;margin:0;z-index:5;box-shadow:0 8px 24px -8px rgba(28,43,75,.45)}
+html.v9 #E .feuille .pq::after{content:"";position:fixed;left:0;right:0;bottom:0;height:96px;background:linear-gradient(color-mix(in srgb,var(--n9-fond,#F8FBFE) 0%,transparent),var(--n9-fond,#F8FBFE) 45%);pointer-events:none;z-index:4}
+@media (max-width:359px){html.v9 #E .feuille .pq .pq-h{grid-template-columns:repeat(3,minmax(0,1fr))}}
 html.v9 #E .feuille .pq-h button{flex:1 0 auto;min-width:60px;max-width:calc(25% - 6px);height:36px;padding:0 10px;border:0;border-radius:14px;background:${VERT_F};color:${VERT_T};font:400 14.5px Jost,sans-serif;white-space:nowrap;animation:none}
 html.v9 #E .feuille .pq-h button.choisi{background:${VERT};color:#fff}
 html.v9 #E .feuille .pq-vide{font:400 14px Jost,sans-serif;color:var(--n9-gris);opacity:1}
