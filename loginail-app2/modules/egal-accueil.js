@@ -3,7 +3,7 @@
    Ne change que le dessin et les textes fixes : chaque bouton garde ses data-… et ses écouteurs d'avant.
    1 · la page : cartes à 16 px du bord, titres à 20 px, grand titre « Jeudi 3 décembre » en 34 px (comme la maquette, il passe à la ligne s'il le faut)
    2 · la carte « Ta prochaine cliente » : toujours ce titre ; l'heure et le rond sur la même ligne ; le rond de la maquette (anneau simple)
-       qui dit « 25 min » ; plus loin dans la journée « 2 h / 15 min » ; un autre jour « 4 / demain » (jamais « 8h59 »)
+       qui dit « 25 min » ; plus loin dans la journée « 2 h 15 » sur une ligne (05/12) ; un autre jour « 4 / demain » (jamais « 8h59 »)
    3 · « À faire », « Elles devraient revenir », « Demain », « Raccourcis » : les tailles et les textes de la maquette */
 (function () {
   if (typeof VUES === "undefined" || !VUES.acc) return;
@@ -21,7 +21,8 @@
     }
     if (mn < 60) return { b: String(mn), s: "min", lab: "dans " + mn + " min" };
     const h = Math.floor(mn / 60), m = mn % 60;
-    return { b: h + " h", s: m ? m + " min" : "", lab: "dans " + h + " h" + (m ? " " + m : "") };
+    /* 05/12 (Marie : « il y a marqué 2 heures et en bas 22 minutes, il faut l'écrire d'une seule traite ») : « 2 h 22 » sur une ligne, rien dessous */
+    return { b: h + " h" + (m ? " " + String(m).padStart(2, "0") : ""), s: "", lab: "dans " + h + " h" + (m ? " " + String(m).padStart(2, "0") : "") };
   }
   const hFr = d => d.getMinutes() ? `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}` : `${d.getHours()} h`;
   function metRonds() {
@@ -35,6 +36,8 @@
       if (b.textContent !== t.b) b.textContent = t.b;
       if (s.textContent !== t.s) s.textContent = t.s;
       b.classList.toggle("eg-long", t.b.length > 3);
+      b.classList.toggle("eg-hm", t.b.length > 4);   /* « 2 h 22 » : un peu plus petit pour tenir dans l'anneau */
+      b.classList.toggle("eg-hm2", t.b.length > 6);   /* « 12 h 05 » : encore un peu plus petit */
       v.setAttribute("stroke-dashoffset", (TOUR * (1 - f)).toFixed(1));
       r.classList.toggle("eg-vite", !autre && deb - now <= 600000);   /* 10 min avant : l'anneau passe au rouge (de l'appli, pas dans la maquette) */
       r.setAttribute("aria-label", t.lab);
@@ -179,6 +182,8 @@ ${A} .eg-rond .eg-v{stroke:var(--n9-bleu);stroke-linecap:round;transition:stroke
 ${A} .eg-rond.eg-vite .eg-v{stroke:#E5484D}
 ${A} .eg-rond b{position:relative;font:500 26px/1 Jost,sans-serif!important;color:var(--n9-nuit);letter-spacing:-.02em;font-variant-numeric:lining-nums;white-space:nowrap}
 ${A} .eg-rond b.eg-long{font-size:22px!important}
+${A} .eg-rond b.eg-hm{font-size:19px!important;letter-spacing:-.02em}
+${A} .eg-rond b.eg-hm2{font-size:16px!important}
 ${A} .eg-rond span{position:relative;font:400 12px/1.1 Jost,sans-serif;color:var(--n9-gris);white-space:nowrap}
 ${A} .eg-rond span:empty{display:none}
 ${A} .v-prochain .v-cli{display:flex;align-items:center;gap:12px;margin-top:14px!important}
