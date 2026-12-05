@@ -113,14 +113,16 @@ ${FO} .v9m-g:first-child{margin-top:0!important}
 ${FO} .eg-h2{display:flex;align-items:baseline;justify-content:space-between;font:500 20px Jost,sans-serif;letter-spacing:-.01em;color:#1F2B40;padding:30px 4px 10px}
 ${FO} .eg-h2 small{font:400 15px Jost,sans-serif;color:var(--n9-gris);letter-spacing:0}
 ${FO} .eg-h2+.v9m-g{margin-top:0!important}
-/* l'accord SMS d'anniversaire : un interrupteur, comme la maquette */
-${FO} .v9m-ok{display:flex!important;align-items:center!important;gap:12px!important;padding:12px 16px!important;min-height:64px;box-sizing:border-box}
+/* l'accord SMS d'anniversaire : 05/12 (Marie : « quand je l'active, il n'y a rien qui se passe », « la pilule est bizarre »)
+   → le VRAI interrupteur de l'appli (le même que « Carte de fidélité » : loupe sous le doigt, petit tic, on peut le glisser) ;
+   la case à cocher reste cachée derrière, c'est elle qu'on enregistre. */
+${FO} .v9m-ok{display:flex!important;flex-wrap:wrap;align-items:center!important;gap:12px!important;padding:12px 16px!important;min-height:64px;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 ${FO} .v9m-ok .eg-t{flex:1;min-width:0;font:400 16px/1.25 Jost,sans-serif;color:#1F2B40}
 ${FO} .v9m-ok .eg-t{width:auto!important}${FO} .v9m-ok .eg-t small{display:block;text-indent:0;padding:0!important;margin-left:0!important;font:400 13px/1.3 Jost,sans-serif;color:var(--n9-gris);margin-top:2px}
-${FO} .v9m-ok input[type=checkbox]{order:2;-webkit-appearance:none;appearance:none;width:64px!important;height:28px!important;margin:0;border-radius:99px;background:#E3E8EF;position:relative;flex:none;cursor:pointer;transition:background-color .2s}
-${FO} .v9m-ok input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:38px;height:24px;border-radius:99px;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.08);transition:left .32s cubic-bezier(.2,.9,.25,1.15)}
-${FO} .v9m-ok input[type=checkbox]:checked{background:var(--n9-bleu)}
-${FO} .v9m-ok input[type=checkbox]:checked::after{left:24px}
+${FO} .v9m-ok input[type=checkbox]{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;margin:0!important;pointer-events:none}
+${FO} .v9m-ok>.v9l-sw{order:2;flex:none!important;margin-left:auto!important}
+${FO} .v9m-ok>.eg-date{order:3;flex:0 0 100%!important;margin:-4px 0 0!important;font:400 13px/1.35 Jost,sans-serif!important;color:var(--n9-bleu,#2F4C7A)!important}
+${FO} .v9m-ok>.eg-date[hidden]{display:none!important}
 /* Notes : un titre et une grande case blanche */
 ${FO} .fc>.lab2{font:500 20px Jost,sans-serif!important;letter-spacing:-.01em;color:#1F2B40!important;padding:30px 4px 10px!important;margin:0!important;text-transform:none!important}
 ${FO} #c-no{display:block;width:100%;box-sizing:border-box;min-height:92px;border:0!important;border-radius:22px!important;background:#fff!important;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;padding:14px 16px!important;font:400 16px/1.4 Jost,sans-serif!important;color:#1F2B40;resize:none}
@@ -198,7 +200,14 @@ html.v9 #E .eg-imp .eg-chev{flex:none;width:9px;height:15px;margin-right:2px;bac
     fc.querySelectorAll(".fi-qq").forEach(q => { const f = q.firstChild; if (f && f.nodeType === 3 && /^Son métier\s*\?$/.test(f.textContent.trim())) f.textContent = "Son métier"; });
   }
   function formulaire() {
-    const fc = E.querySelector(".feuille>.fc.v9-mod"); if (!fc || fc.dataset.eg) return;
+    const fc = E.querySelector(".feuille>.fc.v9-mod"); if (!fc) return;
+    /* 05/12 : l'accord SMS d'anniversaire est habillé À CHAQUE passage (avant, seulement au 1er : s'il passait avant que
+       v9-ecrans.js range la ligne, elle gardait l'ancien texte « Lui envoyer un SMS… (elle est d'accord) » et une pilule bancale) */
+    const ok = fc.querySelector(".v9m-ok");
+    if (ok && !ok.querySelector(".eg-t")) { [...ok.childNodes].forEach(n => { if (n.nodeType === 3) n.remove(); });
+      ok.insertAdjacentHTML("afterbegin", '<span class="eg-t">SMS pour son anniversaire<small>Elle est d’accord pour le recevoir</small></span>'); }
+    if (ok) interrupteur(ok, fc);
+    if (fc.dataset.eg) return;
     fc.dataset.eg = "1";
     const neuve = !(fc.querySelector('[data-a="cli-ok"]') || {}).dataset?.id;
     const p = fc.querySelector("#c-p"), t = fc.querySelector("#c-t");
@@ -206,10 +215,20 @@ html.v9 #E .eg-imp .eg-chev{flex:none;width:9px;height:15px;margin-right:2px;bac
     if (t && !t.placeholder) t.placeholder = "Pour ses rappels";
     const g = fc.querySelectorAll(".v9m-g");
     if (neuve && g[1] && !fc.querySelector(".eg-h2")) g[1].insertAdjacentHTML("beforebegin", '<div class="eg-h2">En plus<small>facultatif</small></div>');
-    const ok = fc.querySelector(".v9m-ok");
-    if (ok && !ok.querySelector(".eg-t")) { [...ok.childNodes].forEach(n => { if (n.nodeType === 3) n.remove(); });
-      ok.insertAdjacentHTML("afterbegin", '<span class="eg-t">SMS pour son anniversaire<small>Elle est d’accord pour le recevoir</small></span>'); }
     if (!neuve) { const b = fc.querySelector('[data-a="cli-ok"]'); if (b && !fc.querySelector(".eg-retour")) b.insertAdjacentHTML("afterend", `<button type="button" class="eg-retour" data-eg-retour="${b.dataset.id}">Revenir à sa fiche</button>`); }
+  }
+  /* SMS d'anniversaire : le vrai interrupteur (.sw) branché sur la case cachée #c-oka */
+  function interrupteur(ok, fc) {
+    const cb = ok.querySelector("#c-oka"); if (!cb || ok.querySelector(".sw")) return;
+    ok.insertAdjacentHTML("beforeend", '<span class="v9l-sw"><button type="button" class="sw" role="switch" aria-label="SMS pour son anniversaire"></button></span><span class="eg-date" hidden>Ajoute sa date d’anniversaire juste au-dessus, sinon le SMS ne peut pas partir.</span>');
+    const sw = ok.querySelector(".sw"), aide = ok.querySelector(".eg-date"), an = fc.querySelector("#c-a");
+    const montre = () => { sw.classList.toggle("on", cb.checked); sw.setAttribute("aria-checked", cb.checked); aide.hidden = !(cb.checked && an && !an.value); };
+    let parSw = false;
+    sw.addEventListener("click", e => { e.preventDefault(); parSw = true; cb.checked = !cb.checked; cb.dispatchEvent(new Event("change", { bubbles: true })); parSw = false; });
+    /* toucher la phrase bascule aussi (la case est dans l'étiquette) : même « tic » que l'interrupteur */
+    cb.addEventListener("change", () => { if (!parSw && window.tic) try { tic("choix"); } catch (_) {} montre(); });
+    if (an) { an.addEventListener("input", montre); an.addEventListener("change", montre); }
+    montre();
   }
   function proposer() {
     const pr = E.querySelector(".feuille .v9-pr"); if (!pr || pr.dataset.eg) return;
