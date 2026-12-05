@@ -395,7 +395,7 @@
 #E .v-avecban>*:not(.v-ban){position:relative;z-index:1}
 #E .v-avecban>.v-haut{z-index:5}   /* 18/11 (bug de Marie) : avec le fond en haut, le mois et le menu de tri passaient sous la liste des heures */
 #E .v-avecban .v-et{display:none}
-#E .v-avecban .tete>div:first-child{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px;padding:8px 14px 6px;margin-left:-6px}
+/* 05/12 (Marie : « un carré qui se forme derrière, ça sert à rien ») : plus de boîte blanche floutée derrière le titre quand le fond est affiché */
 /* les titres : écrits normalement, Cormorant pour le grand titre */
 #E .tete{align-items:flex-end;margin-bottom:0;gap:10px}
 #E .tete small{font-size:13px;letter-spacing:0;text-transform:none;color:var(--gris)}
