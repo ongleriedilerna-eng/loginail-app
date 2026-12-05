@@ -65,6 +65,9 @@
 #E .dp-r.touche{cursor:pointer}
 #E .dp-pt{display:block;font-size:12px;color:var(--v-doux,#8A847E);margin-top:8px;line-height:1.4}
 #E .dp-rassure{display:block;font-size:12.5px;color:#4F4643;background:var(--v-rose,#F5E6E4);border-radius:12px;padding:9px 11px;margin-top:10px;line-height:1.4;text-align:left}
+/* 05/12 (Marie : « le euro à la fin et après "à la fin du mois", c'est pas joli ») : la phrase d'abord, le chiffre seul en dessous, en grand */
+#E .dp-rassure.dp-fin{text-align:center;padding:11px 12px 12px;text-wrap:balance}
+#E .dp-fin b{display:block;font:400 26px/1.15 Jost,-apple-system,sans-serif;color:var(--v-fonce,#1E1C1B);margin-top:4px;font-variant-numeric:tabular-nums}
 #E .dp-b{display:block;width:100%;margin:10px 0 0;border:0;border-radius:99px;padding:15px 18px;background:var(--v-acc,#B5475E);color:#fff;font:500 15px Jost,-apple-system,sans-serif;cursor:pointer;transition:transform .12s,opacity .2s}
 #E .dp-b:active{transform:scale(.97)}
 #E .dp-b:disabled{opacity:.35}
@@ -155,7 +158,7 @@ html body #E .vue .dp-acc{background:rgba(255,255,255,.58);border:1px solid rgba
     carte.classList.add("dp-reste"); carte.style.padding = "";
     carte.innerHTML = `<small>Pour toi ce mois-ci</small><div class="dp-gros${c.reste < 0 ? " moins" : ""}">${eu(c.reste)}</div>
       <span class="dp-pt" style="margin-top:-4px">une fois l’URSSAF et tes dépenses enlevées</span>
-      ${prevu > 0 ? `<span class="dp-rassure">Avec tes rendez-vous déjà pris, tu arrives à environ <b style="font-weight:500">${eu(fin)}</b> à la fin du mois.</span>`
+      ${prevu > 0 ? `<span class="dp-rassure dp-fin">Avec tes rendez-vous déjà pris, à la fin du mois tu arrives à environ<b>${eu(fin)}</b></span>`
         : c.reste < 0 ? `<span class="dp-rassure">C’est normal en début de mois : tes dépenses sont déjà comptées, tes rendez-vous vont le remplir.</span>` : ""}
       ${av.g || av.d ? `<span class="dp-pt">Le mois dernier : <b style="font-weight:500;color:var(--v-fonce,#1E1C1B)">${eu(av.reste)}</b> pour toi</span>` : ""}`;
     const urs = taux() ? `<div class="su-carte dp-urs" data-dep-bloc data-dep="taux" role="button"><div><b>Garde ${eu(Math.max(0, c.u))} pour l’URSSAF</b><span>Mets-les de côté : tu les paieras à ta déclaration.</span></div><i aria-hidden="true">›</i></div>`
