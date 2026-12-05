@@ -66,19 +66,23 @@ html #E :is(button,[role=button],a,[data-go],[data-rdv],[data-c]):not(.sw):not(.
 html #E .ong button:active{opacity:.6;transition:none}
 html #E .liste>.ligne[data-a]:active{transform:none;opacity:1}
 
-/* 11 · une fenêtre qui monte du bas (D217, Marie 05/12 : « on va juste faire le flou du début ») :
-   l'écran derrière ne recule plus (le « carré noir » est enlevé) ; il reste en place, flouté sous un voile clair,
-   le même verre que « Fermer mon salon » / « Mes dispos ». La fenêtre monte du bas comme avant, avec une ombre douce. */
-html #E>.vue,html #E>.ong{transition:transform .45s cubic-bezier(.2,.7,.2,1);transform-origin:50% 100%}
-html #E .voile{background:rgba(246,238,236,.5);-webkit-backdrop-filter:blur(8px) saturate(1.15);backdrop-filter:blur(8px) saturate(1.15)}
-html #E:not(.fe-verre) .voile{transition:opacity .3s ease!important}   /* fondu .3 s (la partie 10 « tout ce qui se touche » le remettait à .25 s) ; les carrés verre gardent le leur */
+/* 11 · une fenêtre qui monte du bas (D217, Marie 05/12 : « Oui, c'est ça ») : l'écran derrière recule un peu et s'arrondit,
+   comme sur l'iPhone, avec une ombre douce dessous ; autour, plus de noir : la couleur claire de l'appli ;
+   par-dessus, un voile clair flouté (aussi pour « Fermer mon salon » et « Mes dispos », Marie : « Fermer mon salon aussi »). */
+html #E>.vue,html #E>.ong{transition:transform .45s cubic-bezier(.2,.7,.2,1),border-radius .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s ease;transform-origin:50% 100%}
+html #E.fe>.vue.on{transform:scale(.93) translateY(-6px);border-radius:22px;overflow:hidden;box-shadow:0 18px 44px -18px rgba(28,43,75,.35)}
+html #E.fe>.ong{transform:scale(.93) translateY(-6px)}
+html #E{transition:background-color .45s ease}html #E.fe{background-color:#F8FBFE}   /* derrière l'écran qui recule : clair (avant : noir #141211) */
+/* #E#E : passe devant verre.js (carrés verre), v9-planning.js (.v9-cg, Fermer mon salon), v9-rdv.js (.v9-md, Mes dispos) et la partie 10 (fondu) */
+html body #E#E .voile{background:rgba(246,238,236,.5)!important;-webkit-backdrop-filter:blur(8px) saturate(1.15)!important;backdrop-filter:blur(8px) saturate(1.15)!important;transition:opacity .3s ease!important}
 html #E .feuille{box-shadow:0 -12px 40px -16px rgba(80,30,40,.28)}
 /* « Réduire la transparence » demandé dans l'iPhone : voile presque opaque, sans flou */
-@media (prefers-reduced-transparency:reduce){html #E .voile{background:rgba(246,238,236,.9);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce){html body #E#E .voile{background:rgba(246,238,236,.9)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 
-/* moins d'animations demandé dans l'iPhone : pas de rebond */
+/* moins d'animations demandé dans l'iPhone : pas de rebond, pas de recul */
 @media (prefers-reduced-motion:reduce){
   html #E .ong button.rebond svg{animation:none}
+  html #E.fe>.vue.on,html #E.fe>.ong{transform:none}
   html #E :is(button,[role=button],a,[data-a],[data-go],[data-rdv],[data-c]):not(.sw):active{transform:none}
 }
 
