@@ -12,6 +12,10 @@
      sinon il laissait une bande rose en haut ; il reste en place et le contenu glisse dessus */
   #E .vue.tire-x>.v-ban{translate:none}
   #E .vue.tire-r>*{transition:translate .42s cubic-bezier(.2,.9,.25,1)}
+  /* 05/12 (Marie : le trou s'ouvrait au milieu de Clientes) : le haut de Clientes est une boîte « ouverte » (display:contents, plus-fin.js)
+     qui ne peut pas descendre elle-même : on fait descendre ce qu'il y a dedans (titre, ronds, recherche) avec le reste */
+  #E .vue[data-p="cl"].tire-x>.v-haut-cl>*{translate:0 var(--tire,0px)}
+  #E .vue[data-p="cl"].tire-r>.v-haut-cl>*{transition:translate .42s cubic-bezier(.2,.9,.25,1)}
   .roue{position:absolute;left:50%;top:0;z-index:60;width:28px;height:28px;margin-left:-14px;pointer-events:none;opacity:0}
   .roue i{position:absolute;left:12.5px;top:0;width:3px;height:8.5px;border-radius:2px;background:var(--v-acc,#B5475E);transform-origin:1.5px 14px;opacity:0}
   .roue.tourne i{animation:roue-t .8s linear infinite}
