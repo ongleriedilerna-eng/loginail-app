@@ -72,7 +72,7 @@ ${CL} .su-rel{position:relative}
 html.v9 #E .v-idx{padding:6px 4px!important}
 html.v9 #E .v-idx span{font-size:11px!important;width:18px!important}
 html.v9 #E .v-idx span.x{opacity:1!important;color:#C2C9D4!important}
-@media (min-height:700px){html.v9 #E .v-idx{margin-top:-13px!important}}
+/* 05/12 : plus de « margin-top:-13px » : il remontait l alphabet ; vernis.js le pose au milieu de la liste qu on voit */
 /* le petit titre quand on descend : Jost 500 17 px (maquette) */
 html.v9 body #E:has(>.vue.on[data-p="cl"])>.gi-bande span{font:500 17px Jost,sans-serif!important;letter-spacing:0!important}
 /* l'appui long : l'ordre et le dessin de la maquette */

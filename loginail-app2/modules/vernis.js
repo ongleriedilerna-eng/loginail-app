@@ -270,12 +270,22 @@
     const cs = cibles(), on = !!v && cs.length > 0; IXV.hidden = !on; if (!on) return;
     const ls = [...new Set(cs.map(z => z.l))], tout = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").concat(ls.includes("#") ? ["#"] : []), cle = ls.sort().join("");
     if (IXV.dataset.k !== cle) { IXV.dataset.k = cle; IXV.innerHTML = tout.map(l => `<span data-l="${l}"${ls.includes(l) ? "" : ' class="x"'}>${l}</span>`).join(""); }
-    /* 18/11 (Marie : « tout en haut, A et B sont sur “Anniversaire ce mois” ») : les lettres restent au milieu de la place libre
-       entre les filtres (quand on est tout en haut) et la barre du bas ; elles ne bougent pas quand on fait défiler, et se serrent si l'écran est petit */
-    const er = E.getBoundingClientRect(), fl = v.querySelector(".v-filtres"), o = E.querySelector(".ong");
-    const haut = fl ? fl.getBoundingClientRect().bottom + v.scrollTop - er.top + 10 : 120, bas = (o ? o.getBoundingClientRect().top : er.bottom) - er.top - 10;
-    const n = IXV.children.length || 1, lh = Math.max(9, Math.min(15, (bas - haut - 16) / n));
-    IXV.style.top = Math.round((haut + bas) / 2) + "px"; IXV.style.setProperty("--lh", lh.toFixed(1) + "px"); };
+    placeIdx(); };
+  /* 05/12 (Marie : « l'alphabet commence trop haut ; sur l'iPhone il est tout le temps au milieu ») : avant, on se repérait sur une rangée
+     de filtres qui n'existe plus, donc A touchait la recherche. Maintenant, comme les Contacts de l'iPhone : les lettres sont au milieu
+     de la liste qu'on VOIT, entre le bas de la recherche (ou la petite barre du titre quand on a défilé) et la barre du bas.
+     Elles suivent le haut qui rétrécit pendant qu'on défile (sans retard), puis ne bougent plus. Leur taille reste la même
+     (calculée tout en haut, là où il y a le moins de place) ; elles se serrent seulement si l'écran est petit. */
+  const placeIdx = () => { if (!IXV || IXV.hidden || !IXV.isConnected) return; const v = E.querySelector('.vue.on[data-p="cl"]'); if (!v) return;
+    const er = E.getBoundingClientRect(), z = er.height / (E.offsetHeight || er.height) || 1, c = v.querySelector(".v-cherche"), b = E.querySelector(".gi-bande"), o = E.querySelector(".ong");
+    const bande = b ? b.getBoundingClientRect().height / z : 52, bas = ((o ? o.getBoundingClientRect().top : er.bottom) - er.top) / z - 10;
+    const cb = c ? (c.getBoundingClientRect().bottom - er.top) / z : bande, haut = Math.max(cb, bande) + 10;
+    const n = IXV.children.length || 1;
+    if (v.scrollTop < 2 || !IXV._lh || IXV._n !== n) { IXV._n = n; IXV._lh = Math.max(9, Math.min(15, (bas - Math.max(c ? (c.getBoundingClientRect().bottom - er.top) / z + v.scrollTop : bande, bande) - 10 - 16) / n)); }
+    IXV.style.top = Math.round((haut + bas) / 2) + "px"; IXV.style.setProperty("--lh", IXV._lh.toFixed(1) + "px"); };
+  let rafIdx = 0;
+  document.addEventListener("scroll", e => { const t = e.target; if (t && t.classList && t.classList.contains("vue") && t.dataset.p === "cl" && !rafIdx) rafIdx = requestAnimationFrame(() => { rafIdx = 0; placeIdx(); }); }, true);
+  addEventListener("resize", () => requestAnimationFrame(placeIdx));
 
   /* 18/11 : les visites du mois de son site (une lecture toutes les 5 minutes au plus) */
   let VIS = null, VIS_T = 0;
