@@ -185,9 +185,18 @@
 
   /* ---------- A-19 : la croix des fenêtres reste en haut à droite quand on descend dans une longue fenêtre ---------- */
   window.__feXFixe = true;
-  document.addEventListener("scroll", e => { const f = e.target; if (!f || !f.classList || !f.classList.contains("feuille")) return;
-    const x = f.querySelector(":scope>.fc>.fe-x"); if (!x || getComputedStyle(x).position !== "absolute") return;
-    x.style.transform = f.scrollTop > 0 ? `translateY(${f.scrollTop}px)` : ""; x.style.zIndex = "9"; }, true);
+  /* 05/12 (Marie : « quand je clique sur Oui ou Non dans les notes, la croix saute, elle descend ») : deux causes.
+     1) on la poussait avec « transform », que apple.css fait glisser en 0,25 s sur TOUS les boutons : elle traînait derrière le doigt ;
+        maintenant c'est « translate » (une autre propriété, pas animée) : elle reste collée, et l'appui (transform: scale) marche toujours.
+     2) un Oui / Non redessine la fenêtre : la nouvelle croix naissait tout en haut, puis redescendait ; maintenant elle est remise
+        à sa place AVANT que l'écran ne se dessine (dès que le contenu de la fenêtre change). */
+  const colle = f => { const x = f.querySelector(":scope>.fc>.fe-x"); if (!x) return;
+    if (f.scrollTop <= 0 && !x.style.translate) return;
+    if (getComputedStyle(x).position !== "absolute") { x.style.translate = ""; return; }
+    x.style.translate = f.scrollTop > 0 ? `0 ${f.scrollTop}px` : ""; x.style.zIndex = "9"; };
+  document.addEventListener("scroll", e => { const f = e.target; if (f && f.classList && f.classList.contains("feuille")) colle(f); }, true);
+  new MutationObserver(ms => { const vus = new Set(); ms.forEach(m => { const f = m.target.closest && m.target.closest(".feuille"); if (f && !vus.has(f)) { vus.add(f); colle(f); } }); })
+    .observe(E, { childList: true, subtree: true });
 
   /* ---------- A-24 : Mes infos légales gardent ce qu'elle a tapé tant que ce n'est pas enregistré ---------- */
   const BROU = {};
@@ -199,6 +208,8 @@
   /* ---------- le dessin (rien de nouveau : les valeurs de la v9) ---------- */
   const st = document.createElement("style");
   st.textContent = `
+/* 05/12 : une fenêtre redessinée (Oui / Non des notes…) remet elle-même sa position ; le recalage automatique de Safari la faisait sauter de ~190 px */
+html #E .feuille{overflow-anchor:none}
 html.v9 #E .pro-fin.fa-haut{margin-top:14px}
 html #E .v-haut-acc>.pro-fin.fa-haut{order:1}html #E .v-haut-acc>.fa-maint{order:2}   /* apple.css range la carte en « order:2 » et le reste en 3 */
 html.v9 #E .v-maint{border-radius:22px!important}

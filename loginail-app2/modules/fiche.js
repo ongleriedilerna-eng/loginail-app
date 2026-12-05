@@ -232,7 +232,13 @@
   document.addEventListener("click", e => { if (!MODIF || !E.classList.contains("fe")) return; const x = e.target.closest && e.target.closest('[data-a="fermer"], .voile'); if (!x) return;
     if (!$("#c-p", E)) { MODIF = false; return; } e.stopPropagation(); e.preventDefault(); const a = document.activeElement; if (a && a.blur) a.blur(); montre(); }, true);
   function montre(garde) { MODIF = false; const c = S.clientes.find(x => x.id === ID); if (!c) return ferme(); const z = $(".feuille", E), y = garde && z ? z.scrollTop : 0;
-    ouvre(tete(c) + (ONG === "fiche" ? pageFiche(c) : pageNotes(c))); nomTient(); if (z && garde) z.scrollTop = y; const r = $("#fi-rep", E); if (r) r.focus(); }
+    ouvre(tete(c) + (ONG === "fiche" ? pageFiche(c) : pageNotes(c))); nomTient(); if (z && garde) { z.scrollTop = y; if (z.scrollTop < y - 1) rattrape(z, y); } const r = $("#fi-rep", E); if (r) r.focus(); }
+  /* 05/12 (Marie : « en bas des notes, ça saute ») : le haut de la fiche et ses cartes sont ajoutés une image plus tard (v9) ;
+     tant qu'ils manquent, la fenêtre est trop courte pour revenir à sa place. On la remet dès qu'elle a grandi, avant que l'écran ne s'affiche. */
+  function rattrape(z, y) { if (!window.ResizeObserver) return; const fc = $(".fc", z); if (!fc) return; let fini = false;
+    const ro = new ResizeObserver(() => { if (fini) return; z.scrollTop = y; z.dispatchEvent(new Event("scroll")); if (z.scrollTop >= y - 1) stop(); });   /* « scroll » : la croix suit dans la même image (fix-accueil.js) */
+    const stop = () => { fini = true; ro.disconnect(); z.removeEventListener("touchstart", stop); };
+    ro.observe(fc); z.addEventListener("touchstart", stop, { passive: true }); setTimeout(stop, 600); }
   async function chargeRdv() { const id = ID; const { data } = await sb.from("rendez_vous").select("*, prestations(id,nom)").eq("cliente_id", id).order("debut", { ascending: false }); if (ID !== id) return; RDV = data || []; if (ONG === "fiche" && E.classList.contains("fe") && $(".fi-sw", E)) montre(true); }
 
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest(".fc [data-rdv], .fc [data-a='decaler']"); if (!a || !RDV) return; const id = a.dataset.rdv || a.dataset.id; if (S.rdv.some(x => x.id === id)) return;
