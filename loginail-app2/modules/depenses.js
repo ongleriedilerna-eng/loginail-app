@@ -64,6 +64,17 @@
 #E .dp-r span small{display:block;font-size:11.5px;color:var(--v-acc,#B5475E);margin-top:1px}
 #E .dp-r.touche{cursor:pointer}
 #E .dp-pt{display:block;font-size:12px;color:var(--v-doux,#8A847E);margin-top:8px;line-height:1.4}
+#E .dp-cases{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px}
+#E .dp-cases>div{background:var(--v-rose,#F5E6E4);border-radius:14px;padding:10px 8px 11px;text-align:center}
+#E .dp-cases span{display:block;font-size:12px;color:var(--v-doux,#8A847E)}
+#E .dp-cases b{display:block;font:400 24px/1.2 Jost,-apple-system,sans-serif;color:var(--v-fonce,#1E1C1B);margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#E .dp-cases b.moins{color:var(--v-doux,#8A847E)}
+#E .dp-cases small{display:block;font-size:11px;color:var(--v-doux,#8A847E);margin-top:2px}
+#E .dp-reste>small.dp-tot{margin-top:16px;text-wrap:balance}
+#E .dp-der{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid rgba(30,28,27,.08);margin-top:12px;padding-top:11px;font-size:13.5px;color:var(--v-doux,#8A847E);text-align:left}
+#E .dp-der small{display:block;font-size:11px;margin-top:1px}
+#E .dp-der b{font-weight:500;color:var(--v-fonce,#1E1C1B);white-space:nowrap;font-variant-numeric:tabular-nums}
+#E .dp-der b.moins{color:var(--v-doux,#8A847E)}
 #E .dp-rassure{display:block;font-size:12.5px;color:#4F4643;background:var(--v-rose,#F5E6E4);border-radius:12px;padding:9px 11px;margin-top:10px;line-height:1.4;text-align:left}
 #E .dp-b{display:block;width:100%;margin:10px 0 0;border:0;border-radius:99px;padding:15px 18px;background:var(--v-acc,#B5475E);color:#fff;font:500 15px Jost,-apple-system,sans-serif;cursor:pointer;transition:transform .12s,opacity .2s}
 #E .dp-b:active{transform:scale(.97)}
@@ -153,9 +164,16 @@ html body #E .vue .dp-acc{background:rgba(255,255,255,.58);border:1px solid rgba
     const prevu = Math.round((S.tous || []).filter(r => r.cliente_id && r.statut === "prevu" && new Date(r.fin) > now && new Date(r.debut) < m1).reduce((s, r) => s + (+r.prix || 0), 0));
     const fin = Math.round((c.g + prevu) * (1 - taux() / 100) - c.d);
     carte.classList.add("dp-reste"); carte.style.padding = "";
-    carte.innerHTML = `<small>Pour toi ce mois-ci</small><div class="dp-gros${c.reste < 0 ? " moins" : ""}">${eu(c.reste)}</div>
-      <span class="dp-pt" style="margin-top:-4px">une fois l’URSSAF et tes dépenses enlevées</span>
-      ${c.reste < 0 ? `<span class="dp-rassure">C’est normal en début de mois : tes dépenses sont déjà comptées, tes rendez-vous vont le remplir.</span>` : ""}`;
+    /* 05/12 (Marie : « un vrai bilan : ce que tu as déjà, ce que tu peux encore avoir, le mois dernier… des détails, mais surtout de la simplicité ») :
+       2 cases (déjà / encore à venir), puis le total de fin de mois en grand, puis le mois dernier. Tout compté « pour toi » (D177). */
+    const vient = Math.max(0, fin - c.reste);
+    carte.innerHTML = `<small>Pour toi ce mois-ci</small>
+      <div class="dp-cases"><div><span>Déjà</span><b${c.reste < 0 ? ' class="moins"' : ""}>${eu(c.reste)}</b><small>rendez-vous faits</small></div>
+        <div><span>Encore à venir</span><b>${vient ? "+ " + eu(vient) : "0 €"}</b><small>${prevu > 0 ? "rendez-vous pris" : "aucun rendez-vous pris"}</small></div></div>
+      ${c.reste < 0 && !prevu ? `<span class="dp-rassure">C’est normal en début de mois : tes dépenses sont déjà comptées, tes rendez-vous vont le remplir.</span>` : ""}
+      <small class="dp-tot">Avec tes rendez-vous déjà pris, tu arrives à environ</small><div class="dp-gros${fin < 0 ? " moins" : ""}">${eu(fin)}</div>
+      <span class="dp-pt" style="margin-top:-6px">à la fin du mois, une fois l’URSSAF et tes dépenses enlevées</span>
+      ${av.g || av.d ? `<div class="dp-der"><span>Le mois dernier</span><b>${eu(av.reste)} pour toi</b></div>` : ""}`;
     const urs = taux() ? `<div class="su-carte dp-urs" data-dep-bloc data-dep="taux" role="button"><div><b>Garde ${eu(Math.max(0, c.u))} pour l’URSSAF</b><span>Mets-les de côté : tu les paieras à ta déclaration.</span></div><i aria-hidden="true">›</i></div>`
       : `<button class="dp-stop" data-dep-bloc data-dep="taux" style="margin-top:4px">L’URSSAF n’est pas comptée · changer</button>`;
     carte.insertAdjacentHTML("afterend", urs + `<button class="dp-b" data-dep-bloc data-dep="ajoute">+ J’ai dépensé</button><button class="dp-voir" data-dep-bloc data-dep="det">${D.det ? "Cacher le détail" : "Voir le détail"} <span>${D.det ? "‹" : "›"}</span></button>`);
@@ -170,7 +188,7 @@ html body #E .vue .dp-acc{background:rgba(255,255,255,.58);border:1px solid rgba
         <div class="dp-r"><span>Gagné</span><b>${eu(c.g)}</b></div>
         <div class="dp-r touche" data-dep="taux"><span>URSSAF à garder<small>${taux() ? "environ " + tauxTexte() + " · changer ›" : "pas comptée · changer ›"}</small></span><b>${c.u ? "− " + eu(c.u) : "0 €"}</b></div>
         <div class="dp-r"><span>Dépensé</span><b>${c.d ? "− " + eu(c.d) : "0 €"}</b></div>
-        <div class="dp-r" style="border-top:1px solid rgba(30,28,27,.08);margin-top:4px;padding-top:10px"><span>Pour toi</span><b>${eu(c.reste)}</b></div>${prevu > 0 ? `<div class="dp-r"><span>À la fin du mois<small style="color:var(--v-doux,#8A847E)">avec tes rendez-vous déjà pris</small></span><b>environ ${eu(fin)}</b></div>` : ""}${av.g || av.d ? `<div class="dp-r"><span>Le mois dernier</span><b>${eu(av.reste)}</b></div>` : ""}</div>${pt ? `<span class="dp-pt">${pt}</span>` : ""}</div>`;
+        <div class="dp-r" style="border-top:1px solid rgba(30,28,27,.08);margin-top:4px;padding-top:10px"><span>Pour toi</span><b>${eu(c.reste)}</b></div></div>${pt ? `<span class="dp-pt">${pt}</span>` : ""}</div>`;
     if (parCat.length) add += `<div class="dp-k" data-dep-bloc>Où part mon argent</div><div class="su-carte" data-dep-bloc style="padding:10px 16px">${parCat.map(([k, m]) => `<div class="dp-cat"><div><span>${k[2]} ${k[1]}</span><b>${eu2(m)}</b></div><div class="dp-barre"><i style="width:${Math.max(3, Math.round(m / tot * 100))}%"></i></div></div>`).join("")}</div>`;
     add += `<div class="dp-k" data-dep-bloc>Mes dépenses du mois</div><div class="su-carte" data-dep-bloc>${lignes(mois.slice(0, 40), m0)}</div><div class="dp-k" data-dep-bloc>Mon mois</div>`;
     det.insertAdjacentHTML("afterbegin", add);
