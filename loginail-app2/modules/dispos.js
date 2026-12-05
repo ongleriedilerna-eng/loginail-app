@@ -151,7 +151,12 @@
     return { nom: b.nom || S.profil.nom_salon || "Mon salon", fond: fd, sombre, pol, acc, charms }; };
 
   /* ---------- 3 · dessiner le fond de son site dans l'image (les fonds sont des couleurs, dégradés, motifs ou photos) ---------- */
-  const img = src => new Promise((ok, ko) => { const i = new Image(); if (/^https?:/.test(src) && !src.startsWith(location.origin)) i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = ko; i.src = src; });
+  const img0 = src => new Promise((ok, ko) => { const i = new Image(); if (/^https?:/.test(src) && !src.startsWith(location.origin)) i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = ko; i.src = src; });
+  /* 05/12 : les photos de fonds et les charms (loginail.fr) gardées en mémoire : une photo de fond (jusqu'à 500 Ko) n'est plus retéléchargée
+     à chaque image (semaine, mois, voisines) ; 8 au plus */
+  const IMGS = new Map();
+  const img = src => { if (!/^https?:/.test(src)) return img0(src); if (IMGS.has(src)) return IMGS.get(src);
+    const p = img0(src); IMGS.set(src, p); p.catch(() => IMGS.delete(src)); if (IMGS.size > 8) IMGS.delete(IMGS.keys().next().value); return p; };
   const coupe = (s, sep) => { const r = []; let n = 0, cur = ""; for (const c of s) { if (c === "(") n++; if (c === ")") n--; if (c === sep && !n) { r.push(cur.trim()); cur = ""; } else cur += c; } if (cur.trim()) r.push(cur.trim()); return r; };
   /* les arrêts de couleur d'un dégradé : [couleur, position (0-1 ou px)] ; 05/12 : « 0 » sans unité aussi (rayures et vichy : « rgba(…) 0 14px »), avant la couleur entière était refusée */
   const arrets = (l, long) => { const out = [];
@@ -216,7 +221,8 @@
   const AVEC_OBJETS = h => /<(i|span|div|b|em|svg|img|p)\b/i.test(h.replace(/^\s*<div class="tuile[^>]*>/, ""));
   const FIGE = ["top", "left", "right", "bottom", "width", "height", "margin-top", "margin-left", "transform", "translate", "rotate", "scale", "opacity", "filter", "background-position", "background-size", "color"];
   let policesFond = null;
-  /* les écritures des fonds à mots (MY NAILS ARE BETTER…) : une photo de fond ne voit pas les polices de l'appli, on les glisse dedans */
+  /* les écritures des fonds à mots (MY NAILS ARE BETTER…) : une photo de fond ne voit pas les polices de l'appli, on les glisse dedans
+     (seulement pour un fond qui a des mots) */
   const polFond = css => policesFond || (policesFond = Promise.all((css.match(/@font-face\s*\{[^}]*\}/g) || []).map(async r => {
       const u = (r.match(/url\((['"]?)([^'")]+)\1\)/) || [])[2]; if (!u || /^data:/.test(u)) return r;
       try { const b = await (await fetch(/^https?:/.test(u) ? u : base() + u)).blob(); const d = await new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = ko; f.readAsDataURL(b); });
@@ -238,7 +244,7 @@
         e.style.setProperty("animation", "none", "important"); e.style.setProperty("transition", "none", "important"); });
       /* le fond lui-même est déjà dessiné : ici, seulement les objets */
       t.style.setProperty("background", "none", "important"); t.style.setProperty("box-shadow", "none", "important");
-      const st = document.createElement("style"); st.textContent = (await polFond(css)) + css.replace(/@font-face\s*\{[^}]*\}/g, "") + "*{animation:none!important;transition:none!important}";
+      const st = document.createElement("style"); st.textContent = (t.textContent.trim() ? await polFond(css) : "") + css.replace(/@font-face\s*\{[^}]*\}/g, "") + "*{animation:none!important;transition:none!important}";
       const page = document.createElement("div"); page.className = "f100"; page.style.cssText = `position:relative;width:${w}px;height:${h}px;overflow:hidden;transform:scale(${K});transform-origin:0 0`;   /* × 3 ici : Safari n'agrandit pas un « foreignObject » par le viewBox */
       page.appendChild(st); page.appendChild(t);
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${new XMLSerializer().serializeToString(page)}</foreignObject></svg>`;
