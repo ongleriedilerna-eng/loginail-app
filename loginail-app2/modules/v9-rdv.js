@@ -208,7 +208,6 @@
 html.v9 #E .feuille.v9r-f{top:auto!important;height:calc(100% - max(54px, env(safe-area-inset-top,0px) + 10px))!important;max-height:none!important;border-radius:28px 28px 0 0!important;background:var(--n9-fond)!important}
 html.v9 #E .feuille.v9r-f>.poig{width:38px;height:5px;border-radius:3px;background:rgba(31,43,64,.18)}
 /* Mes dispos : plus le carré de verre (verre.js), une feuille qui monte du bas */
-html.v9 body #E.v9-md .voile{background:rgba(10,16,30,.42)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.v9 body #E.v9-md .feuille{left:0!important;right:0!important;top:auto!important;bottom:0!important;height:calc(100% - max(54px, env(safe-area-inset-top,0px) + 10px))!important;max-height:none!important;border:0!important;border-radius:28px 28px 0 0!important;background:var(--n9-fond)!important;box-shadow:0 -8px 30px rgba(10,16,30,.12)!important;padding:12px 0 0!important;opacity:1!important}
 html.v9 body #E.v9-md.fe .feuille{transform:none!important;pointer-events:auto!important;transition:none!important;animation:v9r-monte .42s cubic-bezier(.2,.9,.3,1) backwards!important}
 html.v9 body #E.v9-md:not(.fe) .feuille{transform:translateY(105%)!important;pointer-events:none!important;animation:none!important;transition:transform .32s cubic-bezier(.3,.7,.3,1)!important}

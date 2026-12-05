@@ -106,7 +106,6 @@ html.v9 body #E .vue[data-p="ag"] .av-m.v9-m .v9m-pts i{display:block!important;
 @media (prefers-reduced-motion:reduce){html.v9 body #E .vue[data-p="ag"] .av-m.v9-m>button[data-av-j]{transition:none}}
 
 /* ---------- Bloquer : « Fermer mon salon » monte du bas (maquette .feuille + .fs) ---------- */
-html.v9 body #E.v9-cg .voile{background:rgba(10,16,30,.42)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.v9 body #E.v9-cg .feuille{left:0!important;right:0!important;top:auto!important;bottom:0!important;height:auto!important;max-height:calc(100% - 30px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
   border:0!important;border-radius:28px 28px 0 0!important;background:var(--n9-fond,#F8FBFE)!important;box-shadow:0 -8px 30px rgba(10,16,30,.12)!important;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 60px)!important;opacity:1!important}
 html.v9 body #E.v9-cg.fe .feuille{transform:none!important;pointer-events:auto!important;transition:none!important;animation:v9cg-monte .42s cubic-bezier(.2,.9,.3,1) backwards!important}
