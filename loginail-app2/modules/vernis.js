@@ -28,7 +28,7 @@
   const T = [
     { id: "rose", nom: "Rose vernis", c: "#FBF8F5", rose: "#F5E6E4", acc: "#B5475E", fonce: "#2A1B1E", h1: "#F2D7D6", h2: "#F7ECEA" },
     /* 02/12 nuit (Marie : « mets d'abord Rose vernis, après Ciel, après les autres ») : Ciel doux en 2e choix ; l'identité n'est pas encore décidée */
-    { id: "ciel", nom: "Ciel", c: "#F8FBFE", rose: "#E6F1FB", acc: "#2F4C7A", fonce: "#1F2B40", h1: "#D7EAFA", h2: "#EEF6FD", doux: "#6E7A8E" },
+    { id: "ciel", nom: "Ciel", c: "#F8FBFE", rose: "#E6F1FB", acc: "#2F4C7A", fonce: "#1C2B4B", h1: "#C8E6FC", h2: "#EEF6FD", doux: "#6E7A8E" },
     { id: "graphite", nom: "Graphite", c: "#F7F7F8", rose: "#E6E7EA", acc: "#4A4E55", fonce: "#1B1D21", h1: "#D9DBE0", h2: "#EEEFF2" },
     { id: "nude", nom: "Nude", c: "#FAF7F3", rose: "#F0E6DC", acc: "#8C5F45", fonce: "#2B2420", h1: "#EADBCB", h2: "#F5EDE4" },
     { id: "sauge", nom: "Sauge", c: "#F7F8F4", rose: "#E4EBE1", acc: "#4F6E55", fonce: "#1F2A22", h1: "#D6E2D3", h2: "#EEF2EB" },
