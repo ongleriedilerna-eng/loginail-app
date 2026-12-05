@@ -731,6 +731,8 @@
   /* 04/12 (corrections A-07 / A-21) : « Partager mes dispos » (v9-clientes.js) montre en aperçu L'IMAGE qui part (même fabrique, même cache),
      et partage le mois sans repasser par l'ancienne fenêtre. t = "sem" ou "mois", n = 0 (cette semaine / ce mois) ou 1 (la suivante) */
   window.__dispoImage = (t, n) => obtenir({ t, n: n || 0 }, laPresta());
+  /* 05/12 (Marie : « des dispos qui sont toutes bleues ») : l'image déjà faite, tout de suite (sans relire l'agenda) ; null si pas encore faite */
+  window.__dispoImageDeja = (t, n) => CACHE[cleC({ t, n: n || 0 }, laPresta())] || null;
   window.__dispoPartage = async (t, n) => { const q = { t, n: n || 0 }, p = laPresta(), lc = RESA() === "ligne" ? copie() : Promise.resolve(false);
     const v = await obtenir(q, p), ok = await lc; return enregistre(v.blob, q, p, ok ? "Dans tes photos ✓ Ton lien est copié" : undefined); };
 

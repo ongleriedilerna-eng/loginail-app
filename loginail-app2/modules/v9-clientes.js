@@ -58,6 +58,13 @@ html.v9 #E .v9-gros[disabled]{opacity:.45}
 html.v9 #E .v9-gros.clair{margin-top:10px;background:#fff;color:var(--n9-bleu);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--n9-bleu) 25%,transparent)}
 @media (max-width:350px){html.v9 #E .v9-seg button{font-size:13.5px}html.v9 #E .feuille .v9s-tete h3{font-size:22px!important}html.v9 #E .v9a-prop{padding:0 11px;font-size:14px}}
 html.v9 #E .v9-story.fa-img{padding:0;position:relative}html.v9 #E .v9-story.fa-img>:not(img){display:none}html.v9 #E .v9-story.fa-img>img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}   /* 04/12 (corrections A-07) */
+/* 05/12 (Marie : « des dispos toutes bleues ») : plus de fausse story bleue en attendant l'image ; l'image arrive en fondu sur l'ancienne */
+html.v9 #E .v9-story{position:relative}
+html.v9 #E .v9-story.fa-img>img{position:absolute;inset:0;opacity:0;transition:opacity .22s ease-out}
+html.v9 #E .v9-story.fa-img>img.on{opacity:1}
+html.v9 #E .v9-story.vieille>img{filter:saturate(.85) brightness(1.04)}
+html.v9 #E .v9-story.attend{background:#E9EDF2;animation:v9pulse 1s ease-in-out infinite alternate}
+html.v9 #E .v9-story.attend:not(.fa-img)>*{visibility:hidden}
 @media (max-height:620px){html.v9 #E .v9-story{width:170px}html.v9 #E .v9-story .st-t{font-size:18px}}
 
 /* ===== Clientes ===== */
@@ -139,7 +146,7 @@ html.v9 #E .fc.v9-notes #fi-libre{display:block;width:100%;box-sizing:border-box
 html.v9 body #E .vue[data-p="re"] .v-haut>.tete small{display:none!important}
 html.v9 body #E .vue[data-p="re"] .v-haut>.tete::after{content:"";display:block;height:40px}
 html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
-@media (prefers-reduced-motion:reduce){html.v9 #E .v9-seg .v9-pouce,html.v9 #E .v9-story .st-j.charge div{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){html.v9 #E .v9-seg .v9-pouce,html.v9 #E .v9-story .st-j.charge div,html.v9 #E .v9-story.attend,html.v9 #E .v9-story.fa-img>img{transition:none;animation:none}}
 `;
   document.head.appendChild(st);
 
@@ -181,7 +188,7 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
   }
   /* « Ce mois-ci » : celui-ci, ou le suivant s'il finit dans moins de 7 jours (comme dispos.js) */
   const moisN = () => { const d = new Date(), fin = new Date(d.getFullYear(), d.getMonth() + 1, 1), auj = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return Math.round((fin - auj) / 864e5) < 7 ? 1 : 0; };
-  const DP = { q: "sem", n: 0, jours: null, jeton: 0, cache: {} };
+  const DP = { q: "sem", n: 0, jours: null, jeton: 0, cache: {}, nVu: {} };
   async function chargeQ(q) {
     if (q === "mois") { const t = new Date(), m = moisN(), de = new Date(t.getFullYear(), t.getMonth() + m, 1); return { n: m, de, jours: await libres(de, new Date(t.getFullYear(), t.getMonth() + m + 1, 1)) }; }
     /* la semaine : celle-ci ; plus rien de libre → la suivante (l'image partagée suit la même) */
@@ -213,19 +220,44 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
         : `<p>${q === "mois" ? "Plus de place libre ce mois-ci." : "Plus de place libre cette semaine."}</p>`;
     }
     z.querySelectorAll("[data-v9da]").forEach(b => { b.disabled = !r || (b.dataset.v9da === "msg" && !r.jours.some(x => x.t.length)); });
-    /* 04/12 (corrections A-07) : l'aperçu devient L'IMAGE qui part (dispos.js) ; le texte ci-dessus ne sert qu'en attendant */
-    const sto = z.querySelector(".v9-story"); if (sto) { sto.classList.remove("fa-img"); const im0 = sto.querySelector(":scope>img"); if (im0) im0.remove(); }
-    if (r && sto && typeof window.__dispoImage === "function") { const jt = DP.jeton;
-      window.__dispoImage(q === "mois" ? "mois" : "sem", r.n || 0).then(v => { if (jt !== DP.jeton || DP.q !== q || !sto.isConnected || !v || !v.url) return;
-        sto.insertAdjacentHTML("beforeend", `<img src="${v.url}" alt="Aperçu de ta story" draggable="false">`); sto.classList.add("fa-img"); }).catch(console.warn); }
+    /* 04/12 (corrections A-07) : l'aperçu = L'IMAGE qui part (dispos.js).
+       05/12 (Marie : « quand je clique, des dispos qui sont toutes bleues ») : on ne montre plus jamais la fausse story bleue d'attente.
+       L'image déjà faite s'affiche tout de suite ; sinon l'image d'avant reste jusqu'à ce que la nouvelle soit prête (fondu) ;
+       la toute première fois, un simple carton clair. Le texte bleu ne sert plus que si l'image ne peut pas se faire. */
+    const sto = z.querySelector(".v9-story"); if (!sto) return;
+    if (typeof window.__dispoImage !== "function") { sto.classList.remove("attend"); return; }
+    const jt = DP.jeton, t0 = q === "mois" ? "mois" : "sem"; if (sto._q !== q) { sto._q = q; const on = sto.querySelector(":scope>img:last-of-type"); sto._u = on ? on.dataset.u : ""; }
+    const nG = r ? r.n || 0 : DP.nVu[q] != null ? DP.nVu[q] : q === "mois" ? moisN() : 0;   /* r pas encore lu : on devine (la dernière fois, sinon ce mois-ci / cette semaine) */
+    const deja = typeof window.__dispoImageDeja === "function" ? window.__dispoImageDeja(t0, nG) : null;
+    if (deja) montreImage(sto, deja, jt, q);
+    else if (!sto.querySelector(":scope>img")) sto.classList.add("attend");
+    else sto.classList.add("vieille");
+    window.__dispoImage(t0, nG).then(v => montreImage(sto, v, jt, q)).catch(e => { console.warn(e); if (jt === DP.jeton) sto.classList.remove("attend", "vieille"); });
   }
+  /* l'image arrive en fondu par-dessus l'ancienne, puis l'ancienne s'en va */
+  function montreImage(sto, v, jt, q) {
+    if (jt !== DP.jeton || DP.q !== q || !sto.isConnected || !v || !v.url) return;
+    if (sto._u === v.url) { if (sto.querySelector(":scope>img.on")) sto.classList.remove("attend", "vieille"); return; }   /* déjà là, ou déjà en route */
+    sto._u = v.url;
+    const im = new Image(); im.alt = "Aperçu de ta story"; im.draggable = false; im.dataset.u = v.url; im.src = v.url;
+    const pose = () => { if (jt !== DP.jeton || DP.q !== q || !sto.isConnected || sto._u !== v.url) return;
+      const vieux = [...sto.querySelectorAll(":scope>img")];
+      sto.appendChild(im); sto.classList.add("fa-img"); sto.classList.remove("attend", "vieille");
+      if (!vieux.length || reduit()) { im.classList.add("on"); vieux.forEach(x => x.remove()); return; }
+      requestAnimationFrame(() => requestAnimationFrame(() => im.classList.add("on")));
+      setTimeout(() => vieux.forEach(x => x.remove()), 260); };
+    (im.decode ? im.decode() : Promise.resolve()).then(pose, pose);
+  }
+  const reduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   function choisitQ(q) {
     DP.q = q; const z = E.querySelector(".fc .v9dp"); if (!z) return;
     const s = z.querySelector(".v9-seg"); s.classList.toggle("p1", q === "mois"); s.classList.remove("p2");
     s.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.v9dq === q));
-    dessineStory();
     const j = ++DP.jeton;
-    chargeQ(q).then(r => { DP.cache[q] = r; if (j === DP.jeton) dessineStory(); })
+    dessineStory();
+    chargeQ(q).then(r => { DP.cache[q] = r; DP.nVu[q] = r.n || 0; if (j === DP.jeton) dessineStory();
+      /* 05/12 : l'autre (semaine ↔ mois) se prépare tout de suite, pour qu'elle s'affiche d'un coup quand elle touche */
+      if (typeof window.__dispoImage === "function") { const o = q === "mois" ? "sem" : "mois"; setTimeout(() => { window.__dispoImage(o, DP.nVu[o] != null ? DP.nVu[o] : o === "mois" ? moisN() : 0).catch(() => {}); }, 300); } })
       .catch(e => { console.error(e); if (j !== DP.jeton) return; const st0 = E.querySelector(".fc .v9dp .st-j"); if (st0 && !DP.cache[q]) { st0.classList.remove("charge"); st0.innerHTML = "<p>Je n’arrive pas à lire ton agenda. Vérifie ta connexion.</p>"; } });
   }
   function ouvreDispos() {

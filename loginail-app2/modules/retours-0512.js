@@ -24,10 +24,14 @@ html.v9 body #E>.jc-rond.ferme{color:var(--n9-nuit,#1C2B4B)!important}
 
 /* 2 · glisser pour effacer */
 html.v9 #E .v9att .v9a-liste{position:relative}
-html.v9 #E .v9att .v9a-l{background:#fff;z-index:1;touch-action:pan-y;will-change:transform;transition:transform .32s cubic-bezier(.2,.8,.2,1),background .15s}
-html.v9 #E .v9att .v9a-l.r5-tenu{background:#F1F5FA;transition:transform .32s cubic-bezier(.2,.8,.2,1),background .3s}
+/* 05/12 (Marie : « ça glisse pas comme sur iPhone ») : la ligne suit le doigt puis un ressort qui garde l'élan (JS, plus de transition) ;
+   le rouge remplit tout l'espace découvert, « Effacer » colle au bord de la ligne ; glisser jusqu'au bout efface d'un coup */
+html.v9 #E .v9att .v9a-l{background:#fff;z-index:1;touch-action:pan-y;will-change:transform;transition:background .15s}
+html.v9 #E .v9att .v9a-l.r5-tenu{background:#F1F5FA;transition:background .3s}
 html.v9 #E .v9att .v9a-l.r5-part{transition:height .26s ease,min-height .26s ease,padding .26s ease,opacity .2s;overflow:hidden;opacity:0}
-html.v9 #E .r5-eff{position:absolute;right:0;z-index:0;display:flex;align-items:center;justify-content:center;gap:6px;width:96px;border:0;padding:0;background:#E5484D;color:#fff;font:500 15px Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.v9 #E .r5-eff{position:absolute;right:0;z-index:0;display:flex;align-items:center;justify-content:flex-start;width:0;overflow:hidden;border:0;padding:0;background:#E5484D;color:#fff;font:500 15px Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.v9 #E .r5-eff>span{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;width:96px;height:100%;will-change:transform}
+html.v9 #E .r5-eff.r5-fin{transition:height .26s ease,top .26s ease}
 html.v9 #E .r5-eff:active{background:#C93A3F}
 .ep-menu [data-r5m="prop"]{order:1}.ep-menu [data-r5m="eff"]{order:2}
 
@@ -70,49 +74,76 @@ html.v9 #E .r5-on button.on{background:var(--n9-nuit,#1C2B4B);color:#fff}
   async function efface(i, ligne) {
     const a = triee()[i]; if (!a) return;
     if (ligne && !reduit()) { ligne.style.height = ligne.offsetHeight + "px"; ligne.getBoundingClientRect(); ligne.classList.add("r5-part"); ligne.style.height = "0px"; ligne.style.minHeight = "0px"; ligne.style.paddingTop = ligne.style.paddingBottom = "0px"; }
-    E.querySelectorAll(".r5-eff").forEach(x => x.remove());
+    E.querySelectorAll(".r5-eff").forEach(x => { if (ligne && x === ligne._b && !reduit()) { x.classList.add("r5-fin"); x.style.height = "0px"; x.style.top = (parseFloat(x.style.top) || 0) + "px"; setTimeout(() => x.remove(), 280); } else x.remove(); });
     try {
       const { error } = await sb.from("liste_attente").delete().eq("id", a.id); if (error) throw error;
       try { await window.__att.charge(true); } catch (_) {}
       vibre("succes");
       setTimeout(() => { if (E.querySelector(".fc .v9att")) rouvre(); rendu && rendu(); dit(`${prenomDe(a)} n’est plus en attente`); }, ligne && !reduit() ? 240 : 0);
     } catch (x) {
-      if (ligne) { ligne.classList.remove("r5-part"); ligne.style.height = ligne.style.minHeight = ligne.style.paddingTop = ligne.style.paddingBottom = ""; ligne.style.transform = ""; }
+      if (ligne) { arrete(ligne); ligne._x = 0; ligne._b = null; ligne.classList.remove("r5-part", "r5-ouv"); ligne.style.height = ligne.style.minHeight = ligne.style.paddingTop = ligne.style.paddingBottom = ""; ligne.style.transform = ""; }
       dit("Pas de connexion : réessaie");
     }
   }
 
-  /* --- glisser --- */
+  /* --- glisser (05/12, v2 : comme l'iPhone) ---
+     Le doigt posé : la ligne EST le doigt (1:1). Le doigt levé : un ressort part avec la vitesse du doigt.
+     Chaque ligne a son propre rouge (deux lignes qui bougent en même temps ne se volent pas le bouton). */
   const OUV = -96; let G = null, MANGE = 0;
-  const bouton = l => { const liste = l.parentElement; let b = liste.querySelector(".r5-eff");
-    if (!b) { liste.insertAdjacentHTML("beforeend", `<button type="button" class="r5-eff">${POUB}Effacer</button>`); b = liste.querySelector(".r5-eff"); }
-    b.style.top = l.offsetTop + "px"; b.style.height = l.offsetHeight + "px"; b.dataset.i = l.dataset.v9a; b.setAttribute("aria-label", "Effacer " + ((l.querySelector(".v9a-tx b") || {}).textContent || "") + " de la liste");
-    return b; };
-  const referme = (l, vite) => { if (!l) return; l.style.transition = vite ? "none" : ""; l.style.transform = ""; l.classList.remove("r5-ouv");
-    setTimeout(() => { if (!E.querySelector(".v9att .v9a-l.r5-ouv")) E.querySelectorAll(".r5-eff").forEach(x => x.remove()); }, vite ? 0 : 320); };
+  const K = 380, C = 2 * Math.sqrt(380) * .82;   /* ressort : à peine un rebond (≈ 0,15) */
+  const large = l => l.offsetWidth || 340, loin = l => -Math.max(170, large(l) * .6);   /* au-delà : on efface en lâchant */
+  const bouton = l => { if (l._b && l._b.isConnected) return l._b; const liste = l.parentElement;
+    liste.insertAdjacentHTML("beforeend", `<button type="button" class="r5-eff"><span>${POUB}Effacer</span></button>`);
+    const b = liste.lastElementChild; b.style.top = l.offsetTop + "px"; b.style.height = l.offsetHeight + "px"; b.dataset.i = l.dataset.v9a;
+    b.setAttribute("aria-label", "Effacer " + ((l.querySelector(".v9a-tx b") || {}).textContent || "") + " de la liste");
+    return (l._b = b); };
+  /* la ligne et son rouge bougent ensemble : le rouge = l'espace découvert ; « Effacer » reste à droite tant qu'il est caché, puis suit le bord de la ligne */
+  const pose = (l, x) => { l._x = x; l.style.transform = x ? `translateX(${x}px)` : ""; const b = l._b; if (!b) return;
+    const w = Math.min(large(l), Math.max(0, -x)); b.style.width = w + "px"; b.firstElementChild.style.transform = w < 96 ? `translateX(${w - 96}px)` : ""; };
+  const arrete = l => { if (l && l._raf) cancelAnimationFrame(l._raf); if (l) l._raf = 0; };
+  function ressort(l, cible, v0, fin) {
+    arrete(l); let x = l._x || 0, v = v0 || 0, t0 = performance.now();
+    if (reduit()) { pose(l, cible); if (fin) fin(); return; }
+    const pas = t => { let dt = Math.min(.05, (t - t0) / 1000); t0 = t;
+      while (dt > 0) { const h = Math.min(.004, dt); v += (-K * (x - cible) - C * v) * h; x += v * h; dt -= h; }
+      if (Math.abs(x - cible) < .4 && Math.abs(v) < 10) { l._raf = 0; pose(l, cible); if (fin) fin(); return; }
+      pose(l, x); l._raf = requestAnimationFrame(pas); };
+    l._raf = requestAnimationFrame(pas);
+  }
+  const range = l => { if (!l) return; const b = l._b; l._b = null; if (b) b.remove(); l.style.transform = ""; l._x = 0; };
+  const referme = (l, vite, v0) => { if (!l) return; l.classList.remove("r5-ouv"); if (vite) { arrete(l); range(l); return; } ressort(l, 0, v0, () => range(l)); };
   const ligneAtt = t => t && t.closest && t.closest(".fc .v9att .v9a-l[data-v9a]");
   E.addEventListener("pointerdown", e => {
     if (e.button) return; const l = ligneAtt(e.target);
     E.querySelectorAll(".v9att .v9a-l.r5-ouv").forEach(x => { if (x !== l) referme(x); });
-    if (!l || e.target.closest(".r5-eff")) return;
-    const x0 = l.classList.contains("r5-ouv") ? OUV : 0;
-    G = { l, x: e.clientX, y: e.clientY, x0, dx: x0, sens: 0, h: [[e.clientX, e.timeStamp]] };
+    if (!l || e.target.closest(".r5-eff") || l.classList.contains("r5-part")) return;
+    arrete(l);   /* rattrapée en plein vol : elle repart d'où elle est */
+    G = { l, x: e.clientX, y: e.clientY, x0: l._x || 0, dx: l._x || 0, sens: 0, loin: false, h: [[e.clientX, e.timeStamp]] };
   }, { passive: true });
   E.addEventListener("pointermove", e => {
     if (!G) return; const dx = e.clientX - G.x, dy = e.clientY - G.y;
     if (!G.sens) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; G.sens = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
-      if (G.sens === "x") { annuleAppui(); try { G.l.setPointerCapture(e.pointerId); } catch (_) {} bouton(G.l); G.l.style.transition = "none"; } }
+      if (G.sens === "x") { annuleAppui(); try { G.l.setPointerCapture(e.pointerId); } catch (_) {} bouton(G.l); G.x = e.clientX - (G.dx - G.x0); }   /* pas de saut de 8 px au départ */
+      else if (!G.x0) { G = null; return; } }
     if (G.sens !== "x") return;
-    let v = G.x0 + dx; if (v > 0) v *= .2; if (v < OUV * 1.5) v = OUV * 1.5 + (v - OUV * 1.5) * .25;   /* un peu de résistance aux bords */
-    G.dx = v; G.l.style.transform = `translateX(${v}px)`; G.h.push([e.clientX, e.timeStamp]); if (G.h.length > 5) G.h.shift();
+    const W = large(G.l), raw = G.x0 + (e.clientX - G.x);
+    let v = raw; if (v > 0) v = v * .2; if (v < -W) v = -W + (v + W) * .25;   /* résistance aux bords */
+    const lo = v < loin(G.l); if (lo !== G.loin) { G.loin = lo; vibre(lo ? "moyen" : "choix"); }
+    G.dx = v; pose(G.l, v); G.h.push([e.clientX, e.timeStamp]); if (G.h.length > 6) G.h.shift();
   }, { passive: true });
-  const lache = () => {
-    if (!G) return; const g = G; G = null; if (g.sens !== "x") return;
-    const [p0, p1] = [g.h[0], g.h[g.h.length - 1]], vit = p1[1] > p0[1] ? (p1[0] - p0[0]) / (p1[1] - p0[1]) : 0;   /* px par ms */
-    const fin = g.dx + vit * 160;   /* là où l'élan l'emmène */
-    g.l.style.transition = "";
-    if (fin < OUV / 2) { g.l.style.transform = `translateX(${OUV}px)`; g.l.classList.add("r5-ouv"); vibre(); } else referme(g.l);
+  const lache = e => {
+    if (!G) return; const g = G; G = null;
+    if (g.sens !== "x") return;
+    const h = g.h.filter(p => p[1] >= g.h[g.h.length - 1][1] - 100), [p0, p1] = [h[0], h[h.length - 1]];
+    let vit = p1[1] > p0[1] ? (p1[0] - p0[0]) / (p1[1] - p0[1]) * 1000 : 0;   /* px par seconde */
+    if (e && e.type === "pointercancel") vit = 0;
     MANGE = Date.now();   /* le doigt levé après un glissé n'ouvre pas « Proposer » */
+    if (g.loin && vit < 300) {   /* tout au bout : on efface, la ligne file à gauche */
+      g.l.classList.add("r5-ouv"); const W = large(g.l);
+      ressort(g.l, -W - 20, Math.min(vit, -600), () => {}); setTimeout(() => efface(+g.l.dataset.v9a, g.l), reduit() ? 0 : 170); return; }
+    const fin = g.dx + vit * .16;   /* là où l'élan l'emmène */
+    if (fin < OUV / 2) { if (!g.l.classList.contains("r5-ouv")) vibre(); g.l.classList.add("r5-ouv"); ressort(g.l, OUV, vit); }
+    else referme(g.l, false, vit);
   };
   E.addEventListener("pointerup", lache); E.addEventListener("pointercancel", lache);
 
