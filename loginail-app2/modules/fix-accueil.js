@@ -210,6 +210,9 @@
   st.textContent = `
 /* 05/12 : une fenêtre redessinée (Oui / Non des notes…) remet elle-même sa position ; le recalage automatique de Safari la faisait sauter de ~190 px */
 html #E .feuille{overflow-anchor:none}
+/* 05/12 (Marie : « la croix n'est pas en plein milieu du rond ») : le X dessiné (::before) et l'ancien « × » en texte invisible
+   se rangeaient l'un au-dessus de l'autre dans le rond → X 6 px trop haut, dans toutes les fenêtres. Le X est posé au centre exact. */
+html #E .fe-x::before{position:absolute!important;inset:0!important;margin:auto!important}
 html.v9 #E .pro-fin.fa-haut{margin-top:14px}
 html #E .v-haut-acc>.pro-fin.fa-haut{order:1}html #E .v-haut-acc>.fa-maint{order:2}   /* apple.css range la carte en « order:2 » et le reste en 3 */
 html.v9 #E .v-maint{border-radius:22px!important}
