@@ -153,9 +153,9 @@
   /* ---------- 3 · dessiner le fond de son site dans l'image (les fonds sont des couleurs, dégradés, motifs ou photos) ---------- */
   const img = src => new Promise((ok, ko) => { const i = new Image(); if (/^https?:/.test(src) && !src.startsWith(location.origin)) i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = ko; i.src = src; });
   const coupe = (s, sep) => { const r = []; let n = 0, cur = ""; for (const c of s) { if (c === "(") n++; if (c === ")") n--; if (c === sep && !n) { r.push(cur.trim()); cur = ""; } else cur += c; } if (cur.trim()) r.push(cur.trim()); return r; };
-  /* les arrêts de couleur d'un dégradé : [couleur, position (0-1 ou px)] */
+  /* les arrêts de couleur d'un dégradé : [couleur, position (0-1 ou px)] ; 05/12 : « 0 » sans unité aussi (rayures et vichy : « rgba(…) 0 14px »), avant la couleur entière était refusée */
   const arrets = (l, long) => { const out = [];
-    l.forEach(a => { const m = a.match(/^(.*?)((?:\s+-?[\d.]+(?:%|px))*)$/); const c = m[1].trim(), ps = (m[2].match(/-?[\d.]+(?:%|px)/g) || []).map(p => p.endsWith("%") ? parseFloat(p) / 100 : parseFloat(p) * K / long);
+    l.forEach(a => { const m = a.match(/^(.*?)((?:\s+(?:-?[\d.]+(?:%|px)|0))*)$/); const c = m[1].trim(), ps = m[2].trim().split(/\s+/).filter(Boolean).map(p => p.endsWith("%") ? parseFloat(p) / 100 : parseFloat(p) * K / long);
       if (!ps.length) out.push([c, null]); ps.forEach(p => out.push([c, p])); });
     if (out.length && out[0][1] == null) out[0][1] = 0; if (out.length && out[out.length - 1][1] == null) out[out.length - 1][1] = 1;
     for (let i = 1; i < out.length; i++) if (out[i][1] == null) { let j = i; while (out[j][1] == null) j++; const a = out[i - 1][1], b = out[j][1]; for (let k = i; k < j; k++) out[k][1] = a + (b - a) * (k - i + 1) / (j - i + 1); }
@@ -207,7 +207,47 @@
     const couches = P["background-image"] && P["background-image"] !== "none" ? coupe(P["background-image"], ",").reverse() : [];
     const tailles = coupe(P["background-size"] || "auto", ",").reverse(), pos = (P["background-position"] || "").trim();
     for (let n = 0; n < couches.length; n++) { const c = couches[n], t = tailles[n] || tailles[0];
-      try { if (/gradient\(/.test(c)) degrade(cx, c, W, H); else if (/^url\(/.test(c)) await image(cx, c, t, pos, W, H, s.fond.base); } catch (e) { console.warn("fond", e); } } }
+      try { if (/gradient\(/.test(c)) degrade(cx, c, W, H); else if (/^url\(/.test(c)) await image(cx, c, t, pos, W, H, s.fond.base); } catch (e) { console.warn("fond", e); } }
+    await objets(cx, s); }
+  /* 05/12 (Marie : « le fond de Partager mes dispos ne suit pas le fond de mon site ») : les 77 fonds « qui bougent » (cerises qui tombent,
+     paillettes, nœuds qui flottent, aura…) sont faits de petits objets posés sur le fond ; l'image n'en gardait que la couleur unie.
+     Maintenant : on pose le fond en vrai (caché, à la taille du téléphone 360 × 640), on fige les objets là où ils sont à cet instant,
+     et on les photographie par-dessus le fond déjà dessiné. Si le téléphone refuse la photo, l'image reste comme avant (fond sans objets). */
+  const AVEC_OBJETS = h => /<(i|span|div|b|em|svg|img|p)\b/i.test(h.replace(/^\s*<div class="tuile[^>]*>/, ""));
+  const FIGE = ["top", "left", "right", "bottom", "width", "height", "margin-top", "margin-left", "transform", "translate", "rotate", "scale", "opacity", "filter", "background-position", "background-size", "color"];
+  let policesFond = null;
+  /* les écritures des fonds à mots (MY NAILS ARE BETTER…) : une photo de fond ne voit pas les polices de l'appli, on les glisse dedans */
+  const polFond = css => policesFond || (policesFond = Promise.all((css.match(/@font-face\s*\{[^}]*\}/g) || []).map(async r => {
+      const u = (r.match(/url\((['"]?)([^'")]+)\1\)/) || [])[2]; if (!u || /^data:/.test(u)) return r;
+      try { const b = await (await fetch(/^https?:/.test(u) ? u : base() + u)).blob(); const d = await new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = ko; f.readAsDataURL(b); });
+        return r.replace(u, d); } catch (e) { return ""; } })).then(l => l.join("")));
+  async function objets(cx, s) {
+    const html = s.fond && s.fond.html; if (!html || !AVEC_OBJETS(html)) return;
+    const css = String((window.FONDS100 && FONDS100.css) || (FDok && FDok.css) || ""); if (!css) return;
+    const w = W / K, h = H / K, boite = document.createElement("div");
+    boite.className = "f100"; boite.setAttribute("aria-hidden", "true");
+    boite.style.cssText = `position:fixed;left:${-3 * w}px;top:0;width:${w}px;height:${h}px;overflow:hidden;pointer-events:none`;
+    boite.innerHTML = html; const t = boite.firstElementChild; if (!t) return;
+    t.style.setProperty("width", "100%", "important"); t.style.setProperty("height", "100%", "important"); t.style.setProperty("border-radius", "0", "important");
+    (document.body || document.documentElement).appendChild(boite);
+    try {
+      await new Promise(ok => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 120); });   /* écran caché : pas d’image suivante, on n’attend pas */
+      /* chaque objet garde la place, la taille et l'angle qu'il a à cet instant (lu d'abord pour tous, puis écrit) */
+      const els = [t, ...t.querySelectorAll("*")], vus = els.map(e => { const c = getComputedStyle(e); return FIGE.map(p => [p, c.getPropertyValue(p)]); });
+      els.forEach((e, i) => { vus[i].forEach(([p, v]) => { if (v) e.style.setProperty(p, v, "important"); });
+        e.style.setProperty("animation", "none", "important"); e.style.setProperty("transition", "none", "important"); });
+      /* le fond lui-même est déjà dessiné : ici, seulement les objets */
+      t.style.setProperty("background", "none", "important"); t.style.setProperty("box-shadow", "none", "important");
+      const st = document.createElement("style"); st.textContent = (await polFond(css)) + css.replace(/@font-face\s*\{[^}]*\}/g, "") + "*{animation:none!important;transition:none!important}";
+      const page = document.createElement("div"); page.className = "f100"; page.style.cssText = `position:relative;width:${w}px;height:${h}px;overflow:hidden;transform:scale(${K});transform-origin:0 0`;   /* × 3 ici : Safari n'agrandit pas un « foreignObject » par le viewBox */
+      page.appendChild(st); page.appendChild(t);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${new XMLSerializer().serializeToString(page)}</foreignObject></svg>`;
+      const im = await img("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
+      const tmp = document.createElement("canvas"); tmp.width = W; tmp.height = H; const tx = tmp.getContext("2d"); tx.drawImage(im, 0, 0, W, H);
+      tx.getImageData(0, 0, 1, 1);   /* lève une erreur si le téléphone a « sali » la photo (l'image ne pourrait plus partir) : on garde alors le fond seul */
+      cx.drawImage(tmp, 0, 0);
+    } catch (e) { console.warn("objets du fond", e); }
+    finally { boite.remove(); } }
 
   /* ---------- 4 · la story « Carnet » ---------- */
   /* 27/11 (Marie : « quand c'est complet, j'aime pas la manière dont c'est écrit ») : avant, « complet » en italique pâle, perdu dans la case.
