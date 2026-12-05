@@ -174,7 +174,7 @@ html.v9 body #E .feuille.v9r-nr .pq-mois b{font:700 13.5px LoginailTitre,Jost,sa
     const h3 = fc.querySelector(":scope>h3"); if (!h3 || h3.dataset.eg) return; h3.dataset.eg = "1";
     h3.classList.remove("fx-h3c"); h3.textContent = "En attente d’une place";
     const so = fc.querySelector(":scope>.sous"), vide = !fc.querySelector(".at-carte");
-    if (so) so.textContent = vide ? "Plus personne n’attend ce jour-là." : "On les prévient dès qu’une place se libère";
+    if (so) so.textContent = vide ? "Plus personne n’attend ce jour-là." : "Tu leur proposes la place dès qu’elle se libère";
     fc.querySelectorAll(".at-p").forEach(p => {
       const j = p.querySelector("[data-j]"), sp = p.querySelector(".at-tx span"), fl = p.querySelector(".at-fl");
       if (sp && j && !sp.dataset.eg) { sp.dataset.eg = "1"; sp.title = sp.textContent.trim().replace(/\s·\s/g, ", ");   /* tout le détail (avec « inscrite hier ») reste au survol / lecteur d'écran */
