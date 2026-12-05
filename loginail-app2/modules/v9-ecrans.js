@@ -312,7 +312,8 @@ html.v9 #E .v9-ar .ar>div>.ar-ok{display:none}
 html.v9 #E .v9-ar>.ar-ok p{background:var(--n9-past,#E6F1FB)}
 html.v9 #E .v9-ar>.ar-ok .btn{background:var(--n9-nuit,#1C2B4B);color:#fff;border-radius:26px}
 html.v9 #E .v9-ar .ar-note{font-size:12.5px;color:var(--n9-gris,#6E7A8E)}
-html.v9 #E .vue :is(.v-ronds,.v-btns)>button.v9-bulle{width:40px!important;height:40px!important;border-radius:50%!important;border:0!important;background:#fff!important;color:var(--n9-nuit,#1C2B4B)!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 2px 10px rgba(28,43,75,.08)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;display:grid!important;place-items:center;position:relative;padding:0!important;transition:transform .12s ease-out}
+/* 05/12 (Marie : « les ronds en mode transparent, juste les ronds, pas quand on clique dessus ») : tous les ronds du haut transparents comme ceux du Planning (Fermer mon salon, Mes dispos) */
+html.v9 #E .vue :is(.v-ronds,.v-btns)>button.v9-bulle{width:40px!important;height:40px!important;border-radius:50%!important;border:0!important;background:rgba(255,255,255,.7)!important;color:var(--n9-nuit,#1C2B4B)!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 2px 10px rgba(28,43,75,.08)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;display:grid!important;place-items:center;position:relative;padding:0!important;transition:transform .12s ease-out}
 html.v9 #E .vue :is(.v-ronds,.v-btns)>button.v9-bulle:active{transform:scale(.9)}
 html.v9 #E .vue :is(.v-ronds,.v-btns)>button.v9-bulle>svg{width:20px!important;height:20px!important}
 html.v9 #E .vue :is(.v-ronds,.v-btns)>button.v9-bulle::before,html.v9 #E .vue :is(.v-ronds,.v-btns)>button.v9-bulle::after{display:none!important}
