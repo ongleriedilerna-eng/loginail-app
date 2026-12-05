@@ -340,8 +340,8 @@ html.v9 body #E .pro-carte.v9-plus .pro-b{position:static!important;display:bloc
       ha.dataset.v9 = "1";
       const g = ha.querySelector(".fi-g"), nom = g && g.querySelector(".fi-nom"), mod = ha.querySelector('[data-fi="modifier"]');
       if (nom && mod) { mod.className = "v9-crayon"; mod.innerHTML = CRAYON; nom.appendChild(mod); }
-      const id = window.__ficheId && window.__ficheId(), n = id && S.vis && S.vis[id] ? S.vis[id].n || 0 : 0, sm = g && g.querySelector(":scope>small");
-      if (sm) sm.textContent = n ? n + " visite" + (n > 1 ? "s" : "") : "Pas encore venue";
+      /* 05/12 (Marie) : plus de « 4 visites » sous le nom : le nombre de visites est déjà en bas de la fiche */
+      const sm = g && g.querySelector(":scope>small"); if (sm) sm.remove();
       const tel = ha.querySelector('.fi-carre [data-href^="tel:"]'), sms = ha.querySelector('.fi-carre [data-href^="sms:"]');
       if (tel || sms) ha.insertAdjacentHTML("afterend", `<div class="v9-fa">${tel ? `<button data-href="${esc(tel.dataset.href)}">${TEL}Appeler</button>` : ""}${sms ? `<button data-href="${esc(sms.dataset.href)}">${BULLE}Message</button>` : ""}</div>`);
       const ca = ha.querySelector(".fi-carre"); if (ca) ca.remove();
