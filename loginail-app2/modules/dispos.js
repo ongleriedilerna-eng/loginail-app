@@ -433,7 +433,7 @@
     await fond(cx, s);
     const t = s.sombre ? "#F3F0EC" : melange(s.acc, "#1E1C1B", .45), a = s.sombre ? melange(s.acc, "#FFFFFF", .7) : s.acc,
       carte = s.sombre ? "rgba(18,18,20,.82)" : "rgba(255,250,248,.93)", pil = s.sombre ? "rgba(255,255,255,.13)" : melange(s.acc, "#FFFFFF", .85);
-    const X = 40 * K, CW = W - 2 * X, PADX = 22 * K, CH = 300 * K, TOP = Math.round(250 + (1330 - CH - 41 * K) / 2), CB = TOP + CH;
+    const X = 40 * K, CW = W - 2 * X, PADX = 22 * K, CH = (tit && tit[2] ? 336 : 300) * K, TOP = Math.round(250 + (1330 - CH - 41 * K) / 2), CB = TOP + CH;
     cx.save(); cx.shadowColor = "rgba(30,20,22,.28)"; cx.shadowBlur = 40; cx.shadowOffsetY = 18; cx.fillStyle = carte; rond(cx, X, TOP, CW, CH, 26 * K); cx.fill(); cx.restore();
     const etoile = (x, y, sz) => { cx.save(); cx.font = `${sz}px 'Cormorant Garamond', serif`; cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.shadowColor = "rgba(0,0,0,.3)"; cx.shadowBlur = 12; /* 30/11 : jamais d'étoile ✦ */ cx.restore(); };
     etoile(X + 4 * K, TOP - 4 * K, 30 * K); etoile(X + 22 * K, TOP - 22 * K, 14 * K); etoile(W - X - 4 * K, CB + 2 * K, 24 * K); etoile(W - X + 12 * K, CB + 22 * K, 12 * K);
@@ -446,6 +446,10 @@
     y += 52 * K; { const f1 = `500 ${38 * K}px 'Cormorant Garamond', Georgia, serif`, f2 = `italic 500 ${38 * K}px 'Cormorant Garamond', Georgia, serif`, p1 = tit ? tit[0] : "Nouvelle ", p2 = tit ? tit[1] : "dispo";
       cx.font = f1; const w1 = cx.measureText(p1).width; cx.font = f2; const w2 = cx.measureText(p2).width, x0 = W / 2 - (w1 + w2) / 2;
       cx.textAlign = "left"; cx.font = f1; cx.fillStyle = t; cx.fillText(p1, x0, y); cx.font = f2; cx.fillStyle = a; cx.fillText(p2, x0 + w1, y); cx.textAlign = "center"; }
+    /* 05/12 (Marie : « une place libérée juste pour du semi : faut écrire ce que c'était ») : la prestation, en majuscules espacées (comme Mes dispos, 29/11) ; jamais le prénom */
+    if (tit && tit[2]) { y += 38 * K; let pf = 14 * K; const pz = z => { cx.font = `500 ${z}px Jost, sans-serif`; if ("letterSpacing" in cx) cx.letterSpacing = `${.14 * z}px`; }, txt = String(tit[2]).trim().toUpperCase(); pz(pf);
+      while (cx.measureText(txt).width > CW - 2 * PADX && pf > 9 * K) { pf -= K / 2; pz(pf); }
+      cx.fillStyle = a; cx.textAlign = "center"; cx.fillText(txt, W / 2, y); if ("letterSpacing" in cx) cx.letterSpacing = "0px"; y -= 4 * K; }
     /* le jour */
     y += 40 * K; cx.globalAlpha = .7; cx.fillStyle = t; cx.font = `400 ${13 * K}px Jost, sans-serif`; if ("letterSpacing" in cx) cx.letterSpacing = `${.1 * 13 * K}px`;
     cx.fillText(`${JLONG[deb.getDay()]} ${deb.getDate()} ${MOIS[deb.getMonth()]}`.toUpperCase(), W / 2, y); if ("letterSpacing" in cx) cx.letterSpacing = "0px"; cx.globalAlpha = 1;

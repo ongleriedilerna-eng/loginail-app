@@ -13,6 +13,7 @@
   st.textContent = `#E .pl-c{margin:14px 0 6px;padding:16px 16px 12px;border-radius:22px;background:#fff;text-align:center;animation:pl-in .32s cubic-bezier(.2,.8,.2,1)}
 #E .pl-c b{display:block;font:650 19px/1.2 LoginailTitre,Jost,sans-serif;color:var(--v-encre,#1E1C1B)}
 #E .pl-c .q{display:block;margin-top:5px;font-size:15px;color:var(--v-encre,#1E1C1B)}
+#E .pl-c .p{display:block;margin-top:2px;font-size:14px;color:var(--v-acc,#9A5B62)}
 #E .pl-c small{display:block;margin-top:2px;font-size:12.5px;color:var(--v-doux,#8A847E)}
 #E .pl-c .pl-b{display:block;width:100%;margin-top:12px;padding:13px;border:0;border-radius:99px;background:var(--v-acc,#9A5B62);color:#fff;font:500 15px Jost,sans-serif;cursor:pointer;transition:transform .1s ease-out;-webkit-tap-highlight-color:transparent}
 #E .pl-c .pl-b:active{transform:scale(.97)}
@@ -57,12 +58,15 @@
   const qui = r => { const c = r.clientes || (S.clientes || []).find(x => x.id === r.cliente_id) || {}, p = String(c.prenom || "").trim().split(" ")[0];
     return r.annule_par === "pro" ? `Tu as annulé ${p ? "le rendez-vous de " + html(p) : "ce rendez-vous"}` : `${p ? html(p) : "Ta cliente"} a annulé`; };
 
+  /* 05/12 (Marie) : ce qui était réservé sur cette place (« une place libérée juste pour du semi ») : le titre du rendez-vous (avec ses petits plus), sinon la prestation */
+  const presta = r => String(r.titre || (r.prestations && r.prestations.nom) || ((S.prestations || []).find(x => x.id === r.prestation_id) || {}).nom || "").trim();
+
   const acc0 = VUES.acc;
   VUES.acc = () => {
     const h = acc0();
     let r = null; try { r = laPlace(); } catch (e) {}
     if (!r) return h;
-    const carte = `<div class="pl-c"><b>Une place s’est libérée</b><span class="q">${quand(new Date(r.debut))}</span><small>${qui(r)} ${ilYa(new Date(r.annule_le))}</small>
+    const carte = `<div class="pl-c"><b>Une place s’est libérée</b><span class="q">${quand(new Date(r.debut))}</span>${presta(r) ? `<span class="p">${html(presta(r))}</span>` : ""}<small>${qui(r)} ${ilYa(new Date(r.annule_le))}</small>
       <button class="pl-b" data-pl="ouvre" data-id="${html(r.id)}">Partager en story</button><button class="pl-non" data-pl="non" data-id="${html(r.id)}">Pas cette fois</button></div>`;
     try { const f = document.createElement("div"); f.innerHTML = h;
       const ici = f.querySelector(".v-haut + .v9-h2") || f.querySelector(".v9-h2") || f.querySelector(".dm-r");   /* sous le haut de l'Accueil, avant « À faire » */
@@ -72,7 +76,7 @@
 
   const TIT = ["Place ", "libérée"];
   const IMG = {};
-  const image = deb => { const k = +deb; return IMG[k] || (IMG[k] = window.__dispoUne.dessine(deb, TIT).then(c => new Promise((ok, ko) => c.toBlob(b => b ? ok(URL.createObjectURL(b)) : ko(new Error("vide")), "image/jpeg", .93))).catch(e => { delete IMG[k]; throw e; })); };
+  const image = (deb, p) => { const k = +deb + "|" + (p || ""); return IMG[k] || (IMG[k] = window.__dispoUne.dessine(deb, TIT.concat(p || [])).then(c => new Promise((ok, ko) => c.toBlob(b => b ? ok(URL.createObjectURL(b)) : ko(new Error("vide")), "image/jpeg", .93))).catch(e => { delete IMG[k]; throw e; })); };
   const lienOk = () => { let insta = false; try { insta = localStorage.getItem("loginail-dispos-resa") === "insta"; } catch (e) {} return !insta && !!(S.site && S.site.en_ligne && S.site.slug); };
 
   function feuille(r) {
@@ -84,12 +88,12 @@
       <button class="go">Enregistrer mon image</button><button class="ferme">Plus tard</button>`;
     (document.getElementById("E") || document.body).append(v, f);
     requestAnimationFrame(() => requestAnimationFrame(() => { v.classList.add("on"); f.classList.add("on"); }));
-    image(deb).then(u => { const ap = f.querySelector(".ap"); if (ap) ap.innerHTML = `<img src="${u}" alt="Ma story : place libérée ${html(quand(deb))}">`; }).catch(() => {});
+    image(deb, presta(r)).then(u => { const ap = f.querySelector(".ap"); if (ap) ap.innerHTML = `<img src="${u}" alt="Ma story : place libérée ${html(quand(deb))}">`; }).catch(() => {});
     const ferme = () => { v.classList.remove("on"); f.classList.remove("on"); setTimeout(() => { v.remove(); f.remove(); }, 430); };
     v.onclick = ferme; f.querySelector(".ferme").onclick = ferme;
     const go = f.querySelector(".go");
     go.onclick = async () => { if (go.disabled) return; go.disabled = true;
-      try { await window.__dispoUne.partage(deb, TIT); marqueVue(r.id); ferme(); rendu(); }
+      try { await window.__dispoUne.partage(deb, TIT.concat(presta(r) || [])); marqueVue(r.id); ferme(); rendu(); }
       catch (e) { go.disabled = false; try { dit("L’image n’a pas pu être enregistrée. Réessaie."); } catch (x) {} } };
   }
 
@@ -102,6 +106,6 @@
   }, true);
 
   /* l'image se prépare pendant qu'elle regarde l'Accueil : la feuille s'ouvre avec l'image déjà là */
-  setInterval(() => { try { if (S.onglet === "acc" || document.querySelector("#E .pl-c")) { const r = laPlace(); if (r) image(new Date(r.debut)).catch(() => {}); } } catch (e) {} }, 4000);
+  setInterval(() => { try { if (S.onglet === "acc" || document.querySelector("#E .pl-c")) { const r = laPlace(); if (r) image(new Date(r.debut), presta(r)).catch(() => {}); } } catch (e) {} }, 4000);
   try { if (typeof rendu === "function" && S.user) rendu(); } catch (e) {}
 })();
