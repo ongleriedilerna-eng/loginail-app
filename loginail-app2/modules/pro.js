@@ -38,6 +38,20 @@
   /* salon d'essai : gratuit = site en brouillon, Pro = site en ligne (comme pour une vraie pro) */
   const demoSite = () => { if (demo() && S.site) S.site.en_ligne = est(); };
   const charge = () => { demoSite(); if (P.charge || !S.user) return; P.charge = true; lisLigne().then(() => { if (est() && S.pret !== false) try { rendu(); } catch (e) {} }); };
+  /* 05/12 (Marie, iPhone : « dans Réglages, Mon salon et Tu as Loginail Plus, ça saute ») : avant, l'abonnement n'était lu qu'APRÈS
+     le 1er affichage de l'Accueil. Si elle allait vite dans Réglages, elle voyait d'abord la version gratuite (« Essayer 7 jours », cadenas),
+     puis tout se redessinait en « Tu as Loginail Plus » et l'écran sautait. Maintenant il est lu au démarrage, en même temps que ses
+     clientes et son agenda (sans les ralentir) : le 1er affichage est déjà le bon. Réseau très lent : on n’attend pas plus de 2,5 s. */
+  const ct0 = window.chargeTout;
+  if (typeof ct0 === "function") window.chargeTout = async function () {
+    const u = S.user && S.user.id;
+    if (!u || P.qui === u) return ct0.apply(this, arguments);
+    P.qui = u; P.ligne = null; P.lu = false; P.charge = true;   /* une autre pro sur le même téléphone : on relit le sien */
+    const l = lisLigne().then(() => { if (est() && S.pret) try { rendu(); } catch (e) {} });   /* lu après l'affichage (réseau lent) : comme avant */
+    const r = await ct0.apply(this, arguments);
+    await Promise.race([l, new Promise(ok => setTimeout(ok, 2500))]);
+    return r;
+  };
 
   /* ---------- le dessin ---------- */
   const st = document.createElement("style");
