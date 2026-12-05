@@ -170,9 +170,9 @@ html body #E .vue .dp-acc{background:rgba(255,255,255,.58);border:1px solid rgba
     carte.innerHTML = `<small>Pour toi ce mois-ci</small>
       <div class="dp-cases"><div><span>Déjà</span><b${c.reste < 0 ? ' class="moins"' : ""}>${eu(c.reste)}</b><small>rendez-vous faits</small></div>
         <div><span>Encore à venir</span><b>${vient ? "+ " + eu(vient) : "0 €"}</b><small>${prevu > 0 ? "rendez-vous pris" : "aucun rendez-vous pris"}</small></div></div>
-      ${c.reste < 0 && !prevu ? `<span class="dp-rassure">C’est normal en début de mois : tes dépenses sont déjà comptées, tes rendez-vous vont le remplir.</span>` : ""}
-      <small class="dp-tot">Avec tes rendez-vous déjà pris, tu arrives à environ</small><div class="dp-gros${fin < 0 ? " moins" : ""}">${eu(fin)}</div>
-      <span class="dp-pt" style="margin-top:-6px">à la fin du mois, une fois l’URSSAF et tes dépenses enlevées</span>
+      ${fin < 0 ? `<span class="dp-rassure">C’est normal en début de mois : tes dépenses sont déjà comptées, tes rendez-vous vont le remplir.</span>` : ""}
+      <small class="dp-tot">${prevu > 0 ? "Avec tes rendez-vous déjà pris, tu arrives à environ" : "Pour l’instant, à la fin du mois"}</small><div class="dp-gros${fin < 0 ? " moins" : ""}">${eu(fin)}</div>
+      <span class="dp-pt" style="margin-top:-6px">${prevu > 0 ? "à la fin du mois, " : ""}une fois l’URSSAF et tes dépenses enlevées</span>
       ${av.g || av.d ? `<div class="dp-der"><span>Le mois dernier</span><b>${eu(av.reste)} pour toi</b></div>` : ""}`;
     const urs = taux() ? `<div class="su-carte dp-urs" data-dep-bloc data-dep="taux" role="button"><div><b>Garde ${eu(Math.max(0, c.u))} pour l’URSSAF</b><span>Mets-les de côté : tu les paieras à ta déclaration.</span></div><i aria-hidden="true">›</i></div>`
       : `<button class="dp-stop" data-dep-bloc data-dep="taux" style="margin-top:4px">L’URSSAF n’est pas comptée · changer</button>`;
