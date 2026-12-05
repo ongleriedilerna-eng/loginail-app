@@ -1,5 +1,7 @@
 /* ===== 12/11 (Marie) La fiche cliente en deux onglets : « Fiche » (prochain rendez-vous, visites, fidélité, historique) et « Notes »
    (ce que je sais / pas encore). Le formulaire (nom, téléphone…) passe derrière le petit crayon. + la fidélité dans les Réglages. =====
+   05/12 (D215, Marie : « Je garde A ») : plus d'onglets. Une seule fiche ; les notes s'écrivent dans « Modifier » (le crayon),
+   sous « SMS pour son anniversaire » (bloc « Ses notes ») ; « Compléter ses notes », sous « Ce que je sais sur elle », y descend tout seul.
    Les notes sont rangées dans la colonne « notes » de la cliente : du texte simple, ou {v:1,t:"texte libre",s:[{q,r}]} quand il y a des « je sais ». */
 (function () {
   const st = document.createElement("style");
@@ -54,6 +56,20 @@
 .fi-prdv:active{transform:scale(.97);background:#F3EEE8}
 .fi-prdv svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #E .md-pour{margin:3px 58px 0 24px;font-size:14px;color:var(--v-fonce,#1E1C1B)}#E .md-pour b{font-weight:600}`;
+  /* 05/12 (D215) : la pilule « Fiche / Notes » n'est plus dessinée ; .fi-sw reste, vide et caché, comme repère « la fiche est ouverte »
+     (v9.js range la fiche après lui, d'autres modules le cherchent). Bouton « Compléter ses notes » ; bloc « Ses notes » dans Modifier
+     (#mod-notes : 3 « # » pour passer devant les règles v9 qui cachent « Le temps qu'il lui faut » hors de l'ancien onglet Notes). */
+  st.textContent += `
+#E .fc>.fi-sw[hidden]{display:none!important}
+html.v9 #E .fc.v9-fc>.v9-fa{margin-bottom:6px}
+html.v9 #E .fc .mn-bt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin:10px 0 0;border:0;border-radius:23px;background:var(--n9-past,#E6F1FB);color:var(--n9-nuit,#1C2B4B);font:500 15px Jost,sans-serif;cursor:pointer;transition:transform .1s ease-out}
+html.v9 #E .fc .mn-bt:active{transform:scale(.97)}
+html.v9 #E .fc .mn-bt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.v9 #E #mod-notes{margin-top:6px}
+html.v9 #E #mod-notes .fi-k.mn-titre{font:700 22px LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;color:var(--n9-nuit,#1C2B4B)!important;margin:26px 4px 2px!important}
+html.v9 #E #mod-notes #tpl{display:block!important;margin-top:4px}
+html.v9 #E #mod-notes .tpl-ch button.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff!important}
+html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:90px;border:0;border-radius:18px;background:#fff;padding:12px 14px;font:400 16px Jost,sans-serif}`;
   document.head.appendChild(st);
 
   const IC = { tel: '<svg viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" fill="none" stroke="#1E1C1B" stroke-width="1.6" stroke-linejoin="round"/></svg>',
@@ -151,18 +167,25 @@
     const c0 = S.clientes.find(x => x.id === id), base = litNotes(c0 || { notes: null }), avant = c0 ? c0.notes : null;
     const voulu = { t: o.t || "", s: o.s || [], fp: o.fp != null ? +o.fp || 0 : base.fp, d: o.d || base.d, av: o.av != null ? o.av : base.av }, montre0 = versTexte(voulu);
     if (c0) c0.notes = montre0;   /* tout de suite à l'écran */
+    caseCachee(id, montre0);
     const tour = (FILE_NOTES[id] || Promise.resolve()).then(async () => {
       let notes = montre0, error = null;
       try { const r = await sb.from("clientes").select("notes").eq("id", id).maybeSingle(); if (!r.error && r.data) notes = versTexte(fusionne(base, voulu, litNotes(r.data)));
         ({ error } = await sb.from("clientes").update({ notes }).eq("id", id)); } catch (e) { error = e; }
       const c = S.clientes.find(x => x.id === id);
-      if (error) { if (c && c.notes === montre0) c.notes = avant; dit("Pas enregistré, réessaie"); try { window.__notes && __notes.montre(); } catch (e) {} return false; }
-      if (c && c.notes === montre0) c.notes = notes; return true; });
+      if (error) { if (c && c.notes === montre0) { c.notes = avant; caseCachee(id, avant); } dit("Pas enregistré, réessaie"); try { window.__notes && __notes.montre(); } catch (e) {} return false; }
+      if (c && c.notes === montre0) { c.notes = notes; caseCachee(id, notes); } return true; });
     FILE_NOTES[id] = tour.catch(() => false); return tour; }
   /* 04/12 (v9, Marie : la maquette partout) : « Préciser, si tu veux (facultatif) » sous un Oui, gardé quand on quitte la case */
   document.addEventListener("change", e => { const i = e.target; if (!i.classList || !i.classList.contains("fi-pr")) return; const c = S.clientes.find(x => x.id === ID); if (!c) return;
     const o = litNotes(c), x = o.s.find(y => y.q === i.dataset.q); if (!x) return; const v = i.value.trim().slice(0, 80); if (v) x.p = v; else delete x.p; ecritNotes(ID, o); });
-  window.__notes = { lit: c => litNotes(c), ecrit: (id, o) => ecritNotes(id, o), montre: () => { if (ONG === "fiche" && E.classList.contains("fe") && $(".fi-sw", E)) montre(true); } };
+  /* 05/12 (D215) : dans « Modifier », l'ancienne case « Notes » (#c-no) est cachée mais existe encore : elle suit les notes À JOUR,
+     valeur ET valeur d'origine. Ainsi « Enregistrer » (app2.js cli-ok) la voit « pas touchée » et n'envoie pas les notes :
+     il ne remet jamais d'anciennes notes par-dessus ce qu'elle vient de répondre (chaque réponse part déjà toute seule). */
+  function caseCachee(id, txt) { if (!MODIF || id !== ID) return; const cn = $("#c-no", E), ok = $('[data-a="cli-ok"]', E); if (!cn || !ok || ok.dataset.id !== id) return;
+    cn.value = cn.defaultValue = txt || ""; cn.style.display = "none"; }
+  window.__notes = { lit: c => litNotes(c), ecrit: (id, o) => ecritNotes(id, o),
+    montre: () => { if (!E.classList.contains("fe")) return; if (MODIF && $("#mod-notes", E)) redessineMod(); else if ($(".fi-sw", E)) montre(true); } };
 
   /* ---------- la fiche ---------- */
   let ID = null, ONG = "fiche", RDV = null, TOUT = false, SAISIE = null, OUV = null, RANGE = false, TOUS = false, DRAG = null, ORD = null, VUS = new Set();
@@ -176,7 +199,7 @@
     ${c.telephone ? `<button class="fi-rond" data-href="tel:${tel(c.telephone)}" aria-label="Appeler">${IC.tel}</button><button class="fi-rond" data-href="sms:${tel(c.telephone)}" aria-label="Envoyer un message">${IC.msg}</button>` : ""}
     ${c.instagram ? `<button class="fi-rond" data-href="https://www.instagram.com/${encodeURIComponent(c.instagram)}/" data-neuf aria-label="Son Instagram">${IC.insta}</button>` : ""}
     <button class="fi-rond" data-fi="modifier" aria-label="Modifier la fiche">${IC.crayon}</button></div></div>
-    <div class="fi-sw"><button data-fi="ong" data-o="fiche" class="${ONG === "fiche" ? "on" : ""}">Fiche</button><button data-fi="ong" data-o="notes" class="${ONG === "notes" ? "on" : ""}">Notes</button></div>`;
+    <div class="fi-sw" hidden></div>`;   /* 05/12 (D215) : plus de pilule « Fiche / Notes » ; le repère reste (voir les styles) */
   function pageFiche(c) { if (!RDV) return `<div class="sous" style="padding:30px 0">Un instant…</div>`;
     const now = new Date().toISOString(), ok = RDV.filter(r => r.statut !== "annule"), proch = ok.filter(r => r.fin >= now && r.statut === "prevu").sort((a, b) => a.debut.localeCompare(b.debut)), hist = ok.filter(r => r.fin < now || r.statut === "fini" || r.statut === "absente");
     const venues = hist.filter(r => r.statut !== "absente"), e = etatFid(venues.length + litNotes(c).fp), d = x => new Date(x), jj = x => `${JOURS3[d(x).getDay()]} ${jourCourt(x)}`;
@@ -206,9 +229,10 @@
     const ca = vus.map(it => { const neuf = !VUS.has(it.id + "|" + it.v); VUS.add(it.id + "|" + it.v);
       return `<div class="fi-ca${it.non ? " non" : ""}${DRAG === it.id ? " tenu" : ""}" data-ca="${esc(it.id)}"${it.libre ? " data-libre" : ""} style="${neuf && !RANGE ? "" : "animation:none"}"><span class="fi-ic2">${pic(it.ic)}</span><b>${esc(it.t)}</b></div>`; }).join("");
     const titre = `<div class="fi-k fi-sais">Ce que je sais${ca && tout.some(x => !x.libre) ? `<button class="fi-ranger" data-fi="ranger">${RANGE ? "OK" : "Ranger"}</button>` : ""}</div>`;
-    if (!ca) return titre + `<div class="fi-cc" style="font-size:12.5px;color:var(--v-doux,#8A847E);padding:14px">Rien pour l’instant : réponds dans Notes.</div>`;
+    if (!ca) return titre + `<div class="fi-cc" style="font-size:12.5px;color:var(--v-doux,#8A847E);padding:14px">Rien pour l’instant.</div>` + MN_BT;
     const rond = tout.length > 10 && !RANGE ? `<div class="fi-bas"><button class="fi-rplus" data-fi="tous" aria-label="${TOUS ? "Voir moins" : "Voir le reste"}">${TOUS ? "−" : "+"}</button></div>` : "";
-    return titre + `<div class="fi-cc"><div class="fi-carres${RANGE ? " range" : ""}">${ca}</div>${rond}</div>${RANGE ? `<div class="fi-astuce">Fais glisser les carrés où tu veux. Ton ordre vaut pour toutes tes clientes.</div>` : ""}`; }
+    return titre + `<div class="fi-cc"><div class="fi-carres${RANGE ? " range" : ""}">${ca}</div>${rond}</div>${RANGE ? `<div class="fi-astuce">Fais glisser les carrés où tu veux. Ton ordre vaut pour toutes tes clientes.</div>` : MN_BT}`; }
+  const MN_BT = `<button class="mn-bt" data-fi="modnotes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>Compléter ses notes</button>`;
   /* redessine seulement les carrés (pendant qu'elle range : la feuille ne bouge pas) */
   const redessineSais = () => { const z = $("#fi-sais", E), c = S.clientes.find(x => x.id === ID); if (z && c) z.innerHTML = blocSais(c); };
   /* l'onglet Notes : seulement les questions, d'un doigt (D72) */
@@ -231,8 +255,22 @@
   let MODIF = false;
   document.addEventListener("click", e => { if (!MODIF || !E.classList.contains("fe")) return; const x = e.target.closest && e.target.closest('[data-a="fermer"], .voile'); if (!x) return;
     if (!$("#c-p", E)) { MODIF = false; return; } e.stopPropagation(); e.preventDefault(); const a = document.activeElement; if (a && a.blur) a.blur(); montre(); }, true);
-  function montre(garde) { MODIF = false; const c = S.clientes.find(x => x.id === ID); if (!c) return ferme(); const z = $(".feuille", E), y = garde && z ? z.scrollTop : 0;
-    ouvre(tete(c) + (ONG === "fiche" ? pageFiche(c) : pageNotes(c))); nomTient(); if (z && garde) { z.scrollTop = y; if (z.scrollTop < y - 1) rattrape(z, y); } const r = $("#fi-rep", E); if (r) r.focus(); }
+  /* montre(true) pendant « Modifier » (une réponse touchée) : seul le bloc « Ses notes » est redessiné, on reste à la même place */
+  function montre(garde) { if (MODIF && garde && $("#mod-notes", E)) return redessineMod();
+    MODIF = false; const c = S.clientes.find(x => x.id === ID); if (!c) return ferme(); const z = $(".feuille", E), y = garde && z ? z.scrollTop : 0;
+    ouvre(tete(c) + pageFiche(c)); nomTient(); if (z && garde) { z.scrollTop = y; if (z.scrollTop < y - 1) rattrape(z, y); } const r = $("#fi-rep", E); if (r) r.focus(); }
+  /* 05/12 (D215) : « Ses notes » dans « Modifier », sous « SMS pour son anniversaire » (v9-ecrans.js habille le formulaire, puis on ajoute
+     le bloc à la fin). La case cachée .fi-t3 sert d'ancre à temps-plus.js : « Le temps qu'il lui faut » se pose juste après, en haut. */
+  let ALLER = false;
+  const blocMod = c => `<div class="fi-k mn-titre">Ses notes</div><div class="fi-t3 v9-ancre" hidden></div>` + pageNotes(c);
+  function redessineMod() { const z = $("#mod-notes", E), c = S.clientes.find(x => x.id === ID); if (!z || !c) return; z.innerHTML = blocMod(c); const r = $("#fi-rep", E); if (r) r.focus(); }
+  function modifier() { formulaire(ID); MODIF = true; caseCachee(ID, (S.clientes.find(x => x.id === ID) || {}).notes);
+    const l = $("#c-no", E), l2 = l && l.previousElementSibling; if (l2 && l2.classList.contains("lab2")) l2.style.display = "none"; }
+  new MutationObserver(() => { if (!MODIF) return; const f = E.querySelector(".fc.v9-mod .form[data-v9m]"), ok = $('[data-a="cli-ok"]', E); if (!f || !ok || ok.dataset.id !== ID || $("#mod-notes", E)) return;
+    const c = S.clientes.find(x => x.id === ID); if (!c) return;
+    f.insertAdjacentHTML("beforeend", `<div id="mod-notes" class="mn">${blocMod(c)}</div>`);
+    if (ALLER) { ALLER = false; requestAnimationFrame(() => { const z = $("#mod-notes", E), fe = $(".feuille", E); if (z && fe) fe.scrollTo({ top: z.getBoundingClientRect().top - fe.getBoundingClientRect().top + fe.scrollTop - 12, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }); } })
+    .observe(E, { childList: true, subtree: true });
   /* 05/12 (Marie : « en bas des notes, ça saute ») : le haut de la fiche et ses cartes sont ajoutés une image plus tard (v9) ;
      tant qu'ils manquent, la fenêtre est trop courte pour revenir à sa place. On la remet dès qu'elle a grandi, avant que l'écran ne s'affiche. */
   function rattrape(z, y) { if (!window.ResizeObserver) return; const fc = $(".fc", z); if (!fc) return; let fini = false;
@@ -259,7 +297,11 @@
   /* la feuille se ferme PENDANT que le doigt glisse (app2.js, touchmove) : « doigt » ne vaut vrai que le temps de ce mouvement */
   addEventListener("touchmove", () => { doigt = true; setTimeout(() => { doigt = false; }); }, { capture: true, passive: true });
   /* tirer la feuille vers le bas (ou toute autre fermeture) : si c'est le doigt, on revient à la fiche ; sinon (Déplacer qui part dans l'agenda…) on oublie */
-  new MutationObserver(() => { const fe = E.classList.contains("fe"); if (fe === feAvant) return; feAvant = fe; if (fe || !RETOUR) return; if (doigt) retour(); else RETOUR = null; })
+  /* 05/12 (D215) : pareil pour « Modifier » : tirée vers le bas, elle revient sur la fiche (ses notes viennent d'y être écrites) ;
+     fermée autrement (Enregistrer, Supprimer…), on oublie « Modifier » (sinon « Nouvelle cliente » recevrait ses notes) */
+  new MutationObserver(() => { const fe = E.classList.contains("fe"); if (fe === feAvant) return; feAvant = fe; if (fe) return;
+    if (MODIF) { MODIF = false; ALLER = false; if (doigt && !RETOUR && S.clientes.some(x => x.id === ID)) { montre(); glisse(-1); } return; }
+    if (!RETOUR) return; if (doigt) retour(); else RETOUR = null; })
     .observe(E, { attributes: true, attributeFilter: ["class"] });
   /* 23/11 (Marie : « on cale ses rdv direct ») : depuis la fiche, « Prendre un rendez-vous » ouvre Mes dispos ;
      « Noter le RDV » ouvre le formulaire avec son nom déjà écrit (seulement si on vient bien de Mes dispos ouvert depuis sa fiche) */
@@ -271,8 +313,7 @@
   feuilleCliente = function (id) { if (!id) return formulaire(id); RETOUR = null; ID = id; ONG = "fiche"; RDV = null; TOUT = false; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
 
   document.addEventListener("click", async e => { const a = e.target.closest && e.target.closest("[data-fi]"); if (!a) return; e.stopPropagation(); const k = a.dataset.fi, c = S.clientes.find(x => x.id === ID);
-    if (k === "ong") { if (RANGE) finRange(); ONG = a.dataset.o; SAISIE = null; OUV = null; montre(); }
-    else if (k === "prdv") { if (!c || !window.mesDispos) return; POUR = c.id; window.mesDispos(true);
+    if (k === "prdv") { if (!c || !window.mesDispos) return; POUR = c.id; window.mesDispos(true);
       const t = $(".fc .md h3", E); if (t) t.insertAdjacentHTML("afterend", `<div class="md-pour">Pour <b>${esc(titreNom(c))}</b></div>`); }
     else if (k === "tout") { TOUT = true; montre(true); }
     else if (k === "ouv") { OUV = OUV === a.dataset.q ? null : a.dataset.q; SAISIE = null; montre(true); }
@@ -282,7 +323,8 @@
       if ((Qde(q) || [])[2] === "ch") OUV = null; ecritNotes(ID, o); montre(true); }
     else if (k === "tous") { TOUS = !TOUS; redessineSais(); }
     else if (k === "ranger") { if (RANGE) finRange(); else { RANGE = true; redessineSais(); } }
-    else if (k === "modifier") { formulaire(ID); MODIF = true; const t = $("#c-no", E); if (t) { t.value = (c && c.notes) || ""; t.style.display = "none"; const l = t.previousElementSibling; if (l && l.classList.contains("lab2")) l.style.display = "none"; } }
+    /* « Compléter ses notes » : ouvre « Modifier » et descend tout seul jusqu'à « Ses notes » */
+    else if (k === "modnotes" || k === "modifier") { if (RANGE) finRange(); SAISIE = null; OUV = null; ALLER = k === "modnotes"; modifier(); }
     else if (k === "sais") { SAISIE = a.dataset.q; OUV = null; montre(true); }
     else if (k === "ok" && c) { const v = ($("#fi-rep", E).value || "").trim(), q = a.dataset.q, o = litNotes(c);
       if (q === "+") { if (!v) { SAISIE = null; return montre(true); } o.s.push({ r: v }); }
@@ -294,6 +336,14 @@
     else if (k === "fid-n") { const f = litFid(); f.n = Math.max(3, Math.min(20, f.n + +a.dataset.d)); ecritFid(f); rendu(); }
     else if (k === "fid-c") { const f = litFid(); f.cadeau = a.dataset.c; ecritFid(f); rendu(); }
   }, true);
+  /* 05/12 (D215) : « Enregistrer » dans Modifier juste après avoir écrit une note (sans toucher OK, clavier encore ouvert sur iPhone) :
+     on garde d'abord ce qui est écrit, on attend que ses notes soient parties, PUIS on enregistre (app2.js relit les clientes :
+     sinon elle pourrait relire les notes d'avant et la fiche montrerait l'ancienne version). */
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-a="cli-ok"]'); if (!b || !MODIF || b.dataset.id !== ID || b.dataset.attend) return;
+    const a = document.activeElement; if (a && a.blur && E.contains(a)) a.blur();   /* « Mes notes libres » et « Préciser » s'enregistrent en perdant le doigt */
+    const r = $("#mod-notes #fi-rep", E), okR = r && r.value.trim() && r.parentElement.querySelector('[data-fi="ok"]'); if (okR) okR.click();
+    const f = FILE_NOTES[ID]; if (!f) return; e.stopPropagation(); e.preventDefault(); b.dataset.attend = "1";
+    f.then(() => { if (b.isConnected) b.click(); delete b.dataset.attend; }); }, true);
   /* ---------- Ranger : appui long (ou bouton Ranger), on prend le carré, il suit le doigt, les autres glissent, il se pose ---------- */
   const lesCa = () => [...E.querySelectorAll("#fi-sais .fi-ca")], caDe = id => lesCa().find(x => x.dataset.ca === id);
   const idsVus = () => lesCa().map(x => x.dataset.ca);
