@@ -6,7 +6,8 @@
   /* 05/12 (Marie : « version Apple, ça serait comment l'effet du rond ? ») : comme le « tirer pour actualiser » de l'iPhone (Mail, Messages…) :
      1 · la page résiste de plus en plus (le vrai élastique d'Apple : x·D·0,55 / (D + 0,55·x)), sans plafond dur ;
      2 · le rond est GRIS (comme l'iPhone), ses traits apparaissent un par un, il se pose en haut de la bande et n'y bouge plus ;
-     3 · le chargement part DÈS qu'on dépasse le seuil, doigt encore posé (on n'attend pas qu'elle lâche) ;
+     3 · le rond se met à tourner DÈS qu'on dépasse le seuil, doigt encore posé (c'est décidé, même si elle remonte un peu) ;
+         le chargement lui-même part au lâcher : l'appli redessine l'écran en rechargeant, sous le doigt ça perdait le geste ;
      4 · au lâcher, la page revient avec un ressort qui garde l'élan du doigt (sans rebond) ; on peut la rattraper en plein vol ;
      5 · fini : le rond rétrécit et s'efface, la page remonte. Pas de vibration (Marie, 02/12). « Réduire les animations » : pas de ressort. */
   const N = 8, TRAITS = `<b>${Array.from({ length: N }, (_, i) => `<i style="transform:rotate(${i * 360 / N}deg)"></i>`).join("")}</b>`;
@@ -34,7 +35,7 @@
   addEventListener("pointerdown", () => { doigtPose = true; }, true);
   addEventListener("pointerup", () => { doigtPose = false; }, true);
   addEventListener("pointercancel", () => { doigtPose = false; }, true);
-  let sh = 0, roue = null, vue = null, y0 = null, x0 = 0, raw0 = 0, cur = 0, tire = false, attrape = false, charge = false, enCours = false, dernier = Date.now(), ancre = 0, pts = [], ressort = null;
+  let sh = 0, roue = null, vue = null, y0 = null, x0 = 0, raw0 = 0, cur = 0, tire = false, attrape = false, charge = false, lancee = false, enCours = false, dernier = Date.now(), ancre = 0, pts = [], ressort = null;
   const R = () => { if (!roue || !roue.isConnected) { roue = document.createElement("div"); roue.className = "roue"; roue.innerHTML = TRAITS; E.appendChild(roue); } return roue; };
   /* l'élastique d'Apple, et son inverse (pour reprendre la page en plein vol sans saut) */
   const D = () => (vue && vue.clientHeight) || innerHeight, C = .55;
@@ -65,12 +66,13 @@
     const a = l[0], b = l[l.length - 1]; return b[0] > a[0] ? (b[1] - a[1]) / ((b[0] - a[0]) / 1000) : 0; };
   const enHaut = t => { for (let n = t; n && n !== E; n = n.parentElement) if (n.scrollTop > 0) return false; return true; };
   const libre = () => S.user && PAGES.includes(S.onglet) && !E.classList.contains("fe") && !E.classList.contains("gl-si") && !E.querySelector(".feuille.on,.voile.on,.pont") && E.querySelector(".vue.on");
-  /* le chargement part dès le seuil ; il tourne au moins 0,6 s ; à la fin, le rond rétrécit et la page remonte (si le doigt est levé) */
+  /* au seuil : le rond tourne (c'est décidé) ; au lâcher : on recharge, au moins 0,6 s ; à la fin, le rond rétrécit et la page remonte */
+  const arme = () => { charge = true; lancee = false; R().classList.remove("part"); R().style.opacity = 1; R().classList.add("tourne"); };
   async function lance() {
-    charge = true; R().classList.add("tourne"); const t0 = Date.now();
+    lancee = true; const t0 = Date.now();
     await actualise(false);
     await new Promise(r => setTimeout(r, Math.max(0, 600 - (Date.now() - t0))));
-    charge = false; R().classList.add("part");
+    charge = false; lancee = false; R().classList.add("part");
     setTimeout(() => { if (!charge) R().classList.remove("tourne"); }, 260);
     if (!tire) va(0, 0);
   }
@@ -105,12 +107,12 @@
     if (!tire && !attrape) { if (d <= 2 || dx > d) { if (d < -2 || dx > 8) y0 = null; return; } if (!enHaut(ev.target)) { y0 = null; return; } }
     tire = true; if (ev.cancelable) ev.preventDefault();
     cur = rb(raw0 + d); pose(cur); pts.push([performance.now(), cur]); if (pts.length > 8) pts.shift();
-    if (!charge) { traits(Math.min(1, cur / SEUIL)); if (cur >= SEUIL && !enCours) lance(); }
+    if (!charge) { traits(Math.min(1, cur / SEUIL)); if (cur >= SEUIL && !enCours) arme(); }
   }, { passive: false });
   const fin = () => {
     if (y0 == null && !tire) return; const etait = tire || attrape; y0 = null; tire = false; attrape = false; if (!etait) return;
     const v = vitesse();
-    if (charge) va(TENU, v);   /* ça charge : la page reste un peu descendue, le rond tourne */
+    if (charge) { va(TENU, v); if (!lancee) lance(); }   /* ça charge : la page reste un peu descendue, le rond tourne */
     else { if (!R().classList.contains("tourne")) R().style.opacity = 0; va(0, v); }
   };
   E.addEventListener("touchend", fin, { passive: true });
