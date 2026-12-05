@@ -425,7 +425,7 @@
   /* ---------- 24/11 nuit (Marie : « quand je clique sur un créneau… un "partager ma dispo" qui enregistre l'image "nouvelle dispo mardi 16 décembre à 10h30" ») ----------
      Une seule heure, aux couleurs et au fond de son site, comme « Mes dispos de la semaine ». Toucher → l'image part dans Photos (appli iPhone) ou le menu Partager. */
   const JLONG = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-  async function dessineUne(deb) {
+  async function dessineUne(deb, tit) {   /* 05/12 : tit = [début, fin en italique] (ex. « Place », « libérée » : modules/place-liberee.js) ; sans tit = « Nouvelle dispo » */
     await Promise.all([chargeFonds(), chargePolices()]);
     { const nom = Object.assign({}, S.site && S.site.donnees, brouillon()).fond; if (nom && !(window.F100 && F100.idx[nom] != null)) await fondsDuSite().catch(() => {}); }
     const s = site(), c = document.createElement("canvas"); c.width = W; c.height = H; const cx = c.getContext("2d");
@@ -443,7 +443,7 @@
     while (cx.measureText(s.nom).width > CW - 2 * PADX && fs > 14 * K) { fs -= 2; cx.font = pol(fs); }
     let y = TOP + 26 * K + fs * .85; cx.fillStyle = a; cx.fillText(s.nom, W / 2, y);
     /* « Nouvelle dispo » (dispo en italique, couleur du site) */
-    y += 52 * K; { const f1 = `500 ${38 * K}px 'Cormorant Garamond', Georgia, serif`, f2 = `italic 500 ${38 * K}px 'Cormorant Garamond', Georgia, serif`, p1 = "Nouvelle ", p2 = "dispo";
+    y += 52 * K; { const f1 = `500 ${38 * K}px 'Cormorant Garamond', Georgia, serif`, f2 = `italic 500 ${38 * K}px 'Cormorant Garamond', Georgia, serif`, p1 = tit ? tit[0] : "Nouvelle ", p2 = tit ? tit[1] : "dispo";
       cx.font = f1; const w1 = cx.measureText(p1).width; cx.font = f2; const w2 = cx.measureText(p2).width, x0 = W / 2 - (w1 + w2) / 2;
       cx.textAlign = "left"; cx.font = f1; cx.fillStyle = t; cx.fillText(p1, x0, y); cx.font = f2; cx.fillStyle = a; cx.fillText(p2, x0 + w1, y); cx.textAlign = "center"; }
     /* le jour */
@@ -458,10 +458,10 @@
       cx.fillStyle = t; cx.textAlign = "left"; cx.fillText(ici, px + 12 * K, py + ph / 2 + 1); }
     return c;
   }
-  window.__dispoUne = { dessine: dessineUne, partage: async deb => {
-    const c = await dessineUne(deb), blob = await new Promise((ok, ko) => { try { c.toBlob(b => b ? ok(b) : ko(new Error("vide")), "image/jpeg", .93); } catch (e) { ko(e); } });
+  window.__dispoUne = { dessine: dessineUne, partage: async (deb, tit) => {
+    const c = await dessineUne(deb, tit), blob = await new Promise((ok, ko) => { try { c.toBlob(b => b ? ok(b) : ko(new Error("vide")), "image/jpeg", .93); } catch (e) { ko(e); } });
     if (RESA() === "ligne") copie();
-    const nom = `nouvelle-dispo-${deb.getDate()}-${MOIS[deb.getMonth()]}-${deb.getHours()}h${String(deb.getMinutes()).padStart(2, "0")}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "") + ".jpg", M = MEDIA();
+    const nom = `${tit ? "place-liberee" : "nouvelle-dispo"}-${deb.getDate()}-${MOIS[deb.getMonth()]}-${deb.getHours()}h${String(deb.getMinutes()).padStart(2, "0")}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "") + ".jpg", M = MEDIA();
     if (!M) return partageFichier(blob, nom, "Image enregistrée ✓");
     try { await M.savePhoto({ path: await enDataUrl(blob), fileName: nom.replace(/\.jpg$/, "") }); dit("Image enregistrée dans tes photos ✓"); }
     catch (err) { const m = String((err && err.message) || err || ""); if (/denied|refus|permission|authori/i.test(m)) dit("Autorise Loginail dans Réglages › Loginail › Photos"); else partageFichier(blob, nom, "Image enregistrée ✓"); } } };
