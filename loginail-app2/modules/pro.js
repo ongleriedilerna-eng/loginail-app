@@ -79,7 +79,7 @@
 #E .pro-lien{display:block;margin-top:8px;padding:2px 0;border:0;background:none;font:13.5px Jost,-apple-system,sans-serif;color:var(--v-acc,#B5475E);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #E .pro-caisse{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:16px 18px;border-radius:22px;background:#fff;cursor:pointer;font-size:15px}
 #E .pro-caisse b{font:650 24px LoginailTitre,Jost,sans-serif;white-space:nowrap}
-#E .pw{position:absolute;inset:0;z-index:85;background:var(--v-c,#FBF8F5);display:flex;flex-direction:column;animation:pw-in .3s cubic-bezier(.2,.7,.2,1)}
+#E .pw{position:absolute;inset:0;z-index:85;background:var(--v-c,#F4EFEB);display:flex;flex-direction:column;animation:pw-in .3s cubic-bezier(.2,.7,.2,1)}
 #E .pw.part{animation:pw-out .2s ease-in forwards}
 @keyframes pw-in{from{transform:translateY(40px);opacity:0}}@keyframes pw-out{to{transform:translateY(30px);opacity:0}}
 #E .pw-d{flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:calc(64px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));scrollbar-width:none}
@@ -117,7 +117,7 @@
 #E .pw-legal{margin-top:12px;font-size:11.5px;line-height:1.5;color:var(--v-doux,#776D64);text-align:center}
 #E .pw-legal a{text-decoration:underline;text-underline-offset:2px;cursor:pointer;color:inherit;display:inline-block;padding:12px 10px;font-size:13px}
 #E .pw-x{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(30,28,27,.07);color:var(--v-fonce,#1E1C1B);font:300 26px/1 Jost,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0}
-#E .pw-d>.pw-achat{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1;flex:none;box-shadow:0 0 0 12px var(--v-c,#FBF8F5)}
+#E .pw-d>.pw-achat{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1;flex:none;box-shadow:0 0 0 12px var(--v-c,#F4EFEB)}
 #E .pw-lien{min-height:44px}
 #E .pw-lien{display:block;margin:10px auto 0;padding:6px 10px;border:0;background:none;font:14px Jost,-apple-system,sans-serif;color:var(--v-fonce,#1E1C1B);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #E .pw-lien.gris{color:var(--v-doux,#776D64);margin-top:2px}

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script>/* 13/11 (Apple) : sur un écran tactile (iPhone, iPad) ou dans l'appli emballée, l'appli prend tout l'écran — le faux téléphone ne sert que sur ordinateur */if(matchMedia("(hover:none) and (pointer:coarse)").matches||!/^https?:$/.test(location.protocol)||/[?&]plein/.test(location.search))document.documentElement.classList.add("plein");</script>
 <script>/* 19/11 (Marie) : sur ordinateur, sans connexion en cours, on ouvre DIRECTEMENT « Contente de te revoir » : ni faux téléphone vide, ni logo qui s'écrit avant */try{if(!document.documentElement.classList.contains("plein")&&/^https?:$/.test(location.protocol)&&!localStorage.getItem("sb-scfhaombuptmrlkdhcsl-auth-token")&&!localStorage.getItem("loginail-demo")&&!/access_token|[?&]code=|token_hash/.test(location.href))document.documentElement.classList.add("cx-ordi","cx-direct")}catch(e){}</script>
-<script>/* 04/12 (Marie : « le truc qui part en l'air, il faut que ce soit tout le temps la même couleur que l'application qu'elle a choisie ») : le logo d'ouverture et son fond prennent la couleur de l'appli (Réglages › Couleur de mon appli), Ciel si rien n'est choisi */(function(){try{var T={rose:["#FBF8F5","#EBD3D2","#2A1B1E"],ciel:["#F8FBFE","#D5DFEC","#1C2B4B"],graphite:["#F7F7F8","#D9DBE0","#1B1D21"],nude:["#FAF7F3","#E3D3C3","#2B2420"],sauge:["#F7F8F4","#D2DECF","#1F2A22"],lavande:["#F9F8FB","#DACFE8","#241E2C"],terracotta:["#FBF7F4","#EACDBE","#2E1C15"]},t=T[localStorage.getItem("loginail-appli-teinte")]||T.ciel,d=document.documentElement.style;d.setProperty("--ouv-fond",t[0]);d.setProperty("--ouv-eteint",t[1]);d.setProperty("--ouv-allume",t[2])}catch(e){}})()</script>
+<script>/* 04/12 (Marie : « le truc qui part en l'air, il faut que ce soit tout le temps la même couleur que l'application qu'elle a choisie ») : le logo d'ouverture et son fond prennent la couleur de l'appli (Réglages › Couleur de mon appli), Ciel si rien n'est choisi */(function(){try{var T={rose:["#F4EFEB","#EBD3D2","#2A1B1E"],ciel:["#EEF3F8","#D5DFEC","#1C2B4B"],graphite:["#EFEFF1","#D9DBE0","#1B1D21"],nude:["#F3EEE8","#E3D3C3","#2B2420"],sauge:["#EFF1EC","#D2DECF","#1F2A22"],lavande:["#F2F0F5","#DACFE8","#241E2C"],terracotta:["#F4EEEA","#EACDBE","#2E1C15"]},t=T[localStorage.getItem("loginail-appli-teinte")]||T.ciel,d=document.documentElement.style;d.setProperty("--ouv-fond",t[0]);d.setProperty("--ouv-eteint",t[1]);d.setProperty("--ouv-allume",t[2])}catch(e){}})()</script>
 <title>Loginail · Espace pro</title>
-<meta name="theme-color" content="#F8FBFE">
+<meta name="theme-color" content="#EEF3F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Loginail">
 <link rel="icon" href="loginail-app2/icone-appli.svg" type="image/svg+xml">
@@ -16,7 +16,7 @@
 <link href="loginail-app2/polices.css?v=gs0312" rel="stylesheet">
 <link href="loginail-site/polices-sites.css" rel="stylesheet">
 <link href="loginail-app2/demo.css?v=1711sc" rel="stylesheet">
-<link href="loginail-app2/apple.css?v=recul0512" rel="stylesheet">
+<link href="loginail-app2/apple.css?v=0512f" rel="stylesheet">
 <style>
 /* la vraie appli : un téléphone sur l'ordinateur, plein écran sur téléphone */
 .rangee{padding:20px 16px}
@@ -117,7 +117,7 @@ html.plein .ecran{-webkit-user-select:none;user-select:none;-webkit-touch-callou
    l'ongle bascule avec un ressort Apple (amortissement 0,8, réponse 0,4 s : un tout petit rebond d'interrupteur) ;
    au départ, s'il y a « LOGINAIL » en haut de l'écran qui arrive, le logo y monte en rétrécissant et s'y fond (ressort 1,0 / 0,4 s, sans rebond).
    Maquette validée : site-tel/ouverture-rose.html (3e téléphone). */
-.ouv{position:absolute;inset:0;z-index:999;border-radius:inherit;background:var(--ouv-fond,#F8FBFE);display:grid;place-items:center;transition:opacity .35s ease,visibility 0s linear .35s}
+.ouv{position:absolute;inset:0;z-index:999;border-radius:inherit;background:var(--ouv-fond,#EEF3F8);display:grid;place-items:center;transition:opacity .35s ease,visibility 0s linear .35s}
 .ouv.fin{opacity:0;visibility:hidden;pointer-events:none}
 .ouv .lg{position:relative;width:68px;opacity:0;transform:scale(.9);animation:ouvArrive .3s ease-out forwards}
 .ouv .lg svg{display:block;width:100%;overflow:visible}
@@ -125,17 +125,17 @@ html.plein .ecran{-webkit-user-select:none;user-select:none;-webkit-touch-callou
 .ouv .int{fill:#fff}
 .ouv .ongle{transform:translateX(-150px);transition:transform .45s cubic-bezier(.4,0,.2,1);transition:transform .51s linear(0,0.018,0.065,0.131,0.208,0.291,0.376,0.459,0.538,0.611,0.677,0.736,0.788,0.833,0.871,0.903,0.93,0.952,0.969,0.983,0.994,1.001,1.007,1.011,1.013,1.015,1.015,1.015,1.014,1.013,1.012,1.011,1.01,1.008,1.007,1.006,1.005,1.004,1.003,1.003,1)}
 .ouv .on .pil,.ouv .on .bord{fill:var(--ouv-allume,#1C2B4B);transition:fill .4s ease}   /* 03/12 : la transition seulement à l'allumage (avant, le logo partait du noir à la 1re image) */
-.ouv .on .int{fill:var(--ouv-fond,#F8FBFE);transition:fill .4s ease}
+.ouv .on .int{fill:var(--ouv-fond,#EEF3F8);transition:fill .4s ease}
 .ouv .on .ongle{transform:none}
 @keyframes ouvArrive{to{opacity:1;transform:none}}
 .ouv .lg svg{transition:transform .35s ease}
 .ouv.fin .lg svg{transform:scale(1.06)}
 .ouv.monte.fin{opacity:1;background-color:transparent;transition:background-color .35s ease,visibility 0s linear .54s}
-/* 03/12 (Marie : « quand j'ouvre l'appli, il y a encore le fond rose ; on veut du bleu ») : identité Ciel (D198) — fond blanc ciel #F8FBFE uni du début à la fin,
+/* 03/12 (Marie : « quand j'ouvre l'appli, il y a encore le fond rose ; on veut du bleu ») : identité Ciel (D198) — fond blanc ciel #EEF3F8 uni du début à la fin,
    logo bleu nuit #1C2B4B (éteint : bleu gris clair). Le mouvement ne change pas : l'ongle bascule, puis le logo monte sur « LOGINAIL » et s'y fond.
    La 1re page (premiere-ouverture.js, écran « doux ») passe aussi en Ciel, sinon le logo bleu monterait sur du rose : fond uni sans halo, mots et bouton e-mail en bleu. */
-html.plein,html.plein body{background:var(--ouv-fond,#F8FBFE)}   /* le tout 1er instant, avant que l'appli se dessine : blanc ciel, jamais crème */
-html #E.ouv-doux .po-choix,html #E.ouv-doux .po-choix .po-f,html #E .po-photo.po-doux{background:#F8FBFE}
+html.plein,html.plein body{background:var(--ouv-fond,#EEF3F8)}   /* le tout 1er instant, avant que l'appli se dessine : blanc ciel, jamais crème */
+html #E.ouv-doux .po-choix,html #E.ouv-doux .po-choix .po-f,html #E .po-photo.po-doux{background:#EEF3F8}
 html #E .po-dz::before{border-color:rgba(47,76,122,.16)}
 html #E .po-dt .po-tw,html #E.ouv-doux .po-dc .po-dt .po-tw{color:#2F4C7A}
 html #E.ouv-doux .po-phr b{color:#2F4C7A!important}
@@ -144,7 +144,7 @@ html #E.ouv-doux .po-hmot{color:#1C2B4B}
 /* 03/12 (Marie : « on change tout ») : les écrans suivants de la 1re ouverture en Ciel aussi (e-mail, code, prénom, Enchantée, lien, Ton site t'attend) :
    fond blanc ciel, bande du haut bleu très clair sans halo, mots qui ressortent et petits titres en bleu #2F4C7A, bouton principal en pilule bleue pleine
    (au lieu du nacré rose-lilas), champs entourés de bleu, logo bleu nuit. La page de création du site (loginail-creer) est déjà en Ciel. */
-html #E .po,html #E .po-f,html #E .po-fin{background:#F8FBFE;color:#1F2B40}
+html #E .po,html #E .po-f,html #E .po-fin{background:#EEF3F8;color:#1F2B40}
 html #E .po-f{box-shadow:0 -10px 30px -18px rgba(28,43,75,.35)}
 html #E .po-photo.po-motc{background:#E6F1FB}
 html #E .po em,html #E .po .po-k,html #E .po-prix b{color:#2F4C7A!important;-webkit-text-fill-color:#2F4C7A!important}
@@ -177,6 +177,16 @@ html #E .po-pai2{color:#2F4C7A!important}html #E .po-pai2:nth-of-type(2n){color:
 #E .k-plus button{height:44px;padding:0 13px;border:1px solid rgba(30,28,27,.12);border-radius:99px;background:#fff;color:inherit;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
 #E .k-reste{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin:10px 0;padding:10px 13px;border-radius:14px;background:var(--v-rose,#F5E6E4);font-size:13px}
 </style>
+<style id="d219-fond">/* 05/12 (Marie, D219) : fond de l'appli à peine plus foncé ; ce qui était bleu pâle posé sur le fond passe en blanc pour ressortir */
+html.v9 body #E#E .rv2-rd circle.f{stroke:#fff!important}
+html.v9 body #E#E .pap .pr{background:#fff!important}
+html.v9 body #E#E .pap .pr.eg-passe{opacity:1!important}
+html.v9 body #E#E .pap .pr.eg-passe>*{opacity:.5}
+html.v9 body #E#E .v9r-ch{background:#fff!important}
+html.v9 body #E#E .pq-presta{background:#fff!important}
+html.v9 body #E#E .v9-m .v9-sel:not(.auj) b{background:#fff!important}
+html.v9 body #E#E .pro-carte{background:linear-gradient(160deg,#fff 45%,color-mix(in srgb,var(--n9-ciel) 70%,#fff))!important}
+</style>
 </head>
 <body>
 <div class="rangee"><div class="tel"><div class="ecran" id="E"><div class="charge">LOGINAIL</div></div><div class="ouv" id="ouv" aria-hidden="true"><div class="lg"><svg viewBox="-24 0 312 130"><rect class="pil" x="0" y="5" width="225" height="120" rx="60"/><g class="ongle"><path class="bord" d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/><path class="int" d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z"/></g></svg></div></div></div></div>
@@ -202,8 +212,8 @@ html #E .po-pai2{color:#2F4C7A!important}html #E .po-pai2:nth-of-type(2n){color:
 <script src="loginail-app2/modules/charge-perso.js?v=0212lf"></script>
 <script src="loginail-app2/modules/suite.js?v=r0412a"></script>
 <script src="loginail-app2/modules/aide.js?v=wa0512"></script>
-<script src="loginail-app2/modules/rdv.js?v=coul0312"></script>
-<script src="loginail-app2/modules/vernis.js?v=carre0512"></script>
+<script src="loginail-app2/modules/rdv.js?v=0512f"></script>
+<script src="loginail-app2/modules/vernis.js?v=0512f"></script>
 <script src="loginail-app2/modules/epingle.js?v=cielrond0212b"></script>
 <script src="loginail-app2/modules/dispos.js?v=dsp0512b"></script>
 <script src="loginail-app2/modules/numeros.js?v=ex0312"></script>
@@ -225,14 +235,14 @@ html #E .po-pai2{color:#2F4C7A!important}html #E .po-pai2:nth-of-type(2n){color:
 <script src="loginail-app2/modules/dettes.js?v=coul0312"></script>
 <script src="loginail-app2/modules/jour-complet.js?v=coul0312"></script>
 <script src="loginail-app2/modules/resa-coupee.js?v=coul0312"></script>
-<script src="loginail-app2/modules/annulations.js?v=cielrond0212b"></script>
+<script src="loginail-app2/modules/annulations.js?v=0512f"></script>
 <script src="loginail-app2/modules/frais-annul.js?v=cielrond0212b"></script>
 <script src="loginail-app2/modules/jour-glisse.js?v=2211jg4"></script>
 <script src="loginail-app2/modules/rappel-legal.js?v=2411fa"></script>
 <script src="loginail-app2/modules/mes-dispos.js?v=jc0312"></script>
 <script src="loginail-app2/modules/rappel-sms.js?v=coul0312"></script>
 <script src="loginail-app2/modules/monsite-haut.js?v=typo0212e"></script>
-<script src="loginail-app2/modules/prestations-rdv.js?v=coul0312"></script>
+<script src="loginail-app2/modules/prestations-rdv.js?v=0512f"></script>
 <script src="loginail-app2/modules/temps-plus.js?v=coul0312"></script>
 <script src="loginail-app2/modules/aujourdhui.js?v=2411d118"></script>
 <script src="loginail-app2/modules/premier-jour.js?v=coul0312"></script>
@@ -247,15 +257,15 @@ html #E .po-pai2{color:#2F4C7A!important}html #E .po-pai2:nth-of-type(2n){color:
 <script src="loginail-app2/modules/abonnement.js?v=plus0312b"></script>
 <script src="loginail-app2/modules/creer-site.js?v=pp0312"></script>
 <script src="loginail-app2/modules/premiers-pas.js?v=dc0312"></script>
-<script src="loginail-app2/modules/rdv-dicte.js?v=dc0312b"></script>
+<script src="loginail-app2/modules/rdv-dicte.js?v=0512f"></script>
 <script src="loginail-app2/modules/premiere-ouverture.js?v=typo0212e"></script>
-<script src="loginail-app2/modules/pro.js?v=salon0512"></script>
+<script src="loginail-app2/modules/pro.js?v=0512g"></script>
 <script src="loginail-app2/modules/apple.js?v=0212fr"></script>
 <script src="loginail-app2/modules/cartes.js?v=plus0312"></script>
 <script src="loginail-app2/modules/accueil-0112.js?v=cielrond0212b"></script>
 <script src="loginail-app2/modules/ronds-taille.js?v=0212r"></script>
 <script src="loginail-app2/modules/attente-pro.js?v=att0512"></script>
-<script src="loginail-app2/modules/boutons-verre.js?v=pil0312"></script>
+<script src="loginail-app2/modules/boutons-verre.js?v=0512f"></script>
 <script src="loginail-app2/modules/depenses.js?v=bilan0512"></script>
 <script src="loginail-app2/modules/gestes-iphone.js?v=sb0312"></script>
 <script src="loginail-app2/modules/barre-doigt.js?v=0212bd"></script>
@@ -263,11 +273,11 @@ html #E .po-pai2{color:#2F4C7A!important}html #E .po-pai2:nth-of-type(2n){color:
 <!-- 04/12 (D210, v9) : ni « tirer vers le bas = personnaliser » (glisser-site.js) : le bouton « Personnaliser mon site » revient sous « Mettre mon site en ligne » -->
 <!-- 04/12 (D210, v9) : Mon site redevient simple (aperçu en petit rectangle + 2 boutons) : le téléphone 3D (monsite-3d.js) n est plus chargé -->
 <script src="loginail-app2/modules/typo-ciel.js?v=gs0312"></script>
-<script src="loginail-app2/modules/visite.js?v=notes0512"></script>
-<script src="loginail-app2/modules/v9.js?v=r0512v"></script>
-<script src="loginail-app2/modules/v9-ecrans.js?v=ronds0512"></script>
-<script src="loginail-app2/modules/v9-planning.js?v=flou0512"></script>
-<script src="loginail-app2/modules/v9-rdv.js?v=flou0512"></script>
+<script src="loginail-app2/modules/visite.js?v=0512f"></script>
+<script src="loginail-app2/modules/v9.js?v=0512f"></script>
+<script src="loginail-app2/modules/v9-ecrans.js?v=0512f"></script>
+<script src="loginail-app2/modules/v9-planning.js?v=0512f"></script>
+<script src="loginail-app2/modules/v9-rdv.js?v=0512f"></script>
 <script src="loginail-app2/modules/v9-clientes.js?v=dsp0512b"></script>
 <script src="loginail-app2/modules/fix-accueil.js?v=croix0512"></script>
 <script src="loginail-app2/modules/fix-clientes.js?v=anniv0512c"></script>
@@ -275,9 +285,9 @@ html #E .po-pai2{color:#2F4C7A!important}html #E .po-pai2:nth-of-type(2n){color:
 <script src="loginail-app2/modules/fix-donnees.js?v=r0412a"></script>
 <script src="loginail-app2/modules/egal-accueil.js?v=wa0512"></script>
 <script src="loginail-app2/modules/egal-site-reglages.js?v=croix0512b"></script>
-<script src="loginail-app2/modules/egal-clientes.js?v=idx0512"></script>
-<script src="loginail-app2/modules/egal-planning.js?v=egal0512"></script>
-<script src="loginail-app2/modules/fix-planning.js?v=r0412a"></script>
+<script src="loginail-app2/modules/egal-clientes.js?v=0512f"></script>
+<script src="loginail-app2/modules/egal-planning.js?v=0512f"></script>
+<script src="loginail-app2/modules/fix-planning.js?v=0512f"></script>
 <script src="loginail-app2/modules/place-liberee.js?v=pl0512b"></script>
 <script src="loginail-app2/modules/place-attente.js?v=pa0512"></script>
 

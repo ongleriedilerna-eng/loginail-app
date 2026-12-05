@@ -86,7 +86,7 @@
 #E .fc .rv-cl-g{display:block;margin:7px 2px 0 auto;padding:2px 0;border:0;background:none;font:inherit;font-size:12.5px;color:var(--gris,#8A847E);text-decoration:underline;text-underline-offset:3px}
 @keyframes rvcl{from{opacity:0;transform:translateY(3px)}}
 /* 27/11 (Marie : « je modifie l'heure et le bouton Enregistrer se met en bas, on le voit plus ») : Enregistrer reste collé en bas de la feuille, toujours visible */
-#E .fc .rv-bas{position:sticky;bottom:0;z-index:3;margin:14px -24px 0;padding:10px 24px calc(env(safe-area-inset-bottom,0px) + 22px);background:var(--v-c,#FBF8F5);box-shadow:0 -10px 20px -14px rgba(30,28,27,.25)}
+#E .fc .rv-bas{position:sticky;bottom:0;z-index:3;margin:14px -24px 0;padding:10px 24px calc(env(safe-area-inset-bottom,0px) + 22px);background:var(--v-c,#F4EFEB);box-shadow:0 -10px 20px -14px rgba(30,28,27,.25)}
 #E .fc .rv-bas .btn{margin:0!important;width:100%}
 #E .feuille:has(.rv-bas){padding-bottom:0!important}`; document.head.appendChild(st); }
   const iniC = c => ((String(c.prenom || "").replace(/^@+/, ""))[0] || "") + ((c.nom || "")[0] || "");

@@ -10,7 +10,7 @@
 #E .an-l>div{flex:1;min-width:0}#E .an-l b{display:block;font-weight:500;font-size:14.5px;line-height:1.3}#E .an-l small{display:block;font-size:12.5px;color:var(--v-doux,#776D64);margin-top:1px}
 #E .an-l .fl{flex:none;color:#B5AEA8;transition:transform .2s}#E .an-l[aria-expanded=true] .fl{transform:rotate(90deg)}
 #E .an-det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.2,.8,.2,1)}#E .an-det.on{grid-template-rows:1fr}#E .an-det>div{overflow:hidden}
-#E .an-det p{display:flex;justify-content:space-between;gap:10px;margin:6px 4px 0;padding:9px 12px;border-radius:12px;background:#FBF8F5;font-size:13px}
+#E .an-det p{display:flex;justify-content:space-between;gap:10px;margin:6px 4px 0;padding:9px 12px;border-radius:12px;background:#F4EFEB;font-size:13px}
 #E .an-det em{font-style:normal;color:var(--v-acc,#9A5B62);text-align:right}
 #E .an-ok{margin-top:10px;padding:11px 14px;border-radius:18px;background:#fff;font-size:13.5px;color:#4F6B4A;text-align:left}
 @media (prefers-reduced-motion:reduce){#E .an-det,#E .an-l .fl{transition:none}}`;

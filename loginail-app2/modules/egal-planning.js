@@ -21,7 +21,7 @@ ${AG} .v-ronds{gap:10px!important;margin:0!important;align-self:center!important
 ${AG} .v-ronds>button.v-rondb{width:40px!important;height:40px!important;background:rgba(255,255,255,.7)!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 2px 10px rgba(28,43,75,.08)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 /* le petit chiffre du sablier (maquette .rond .nb) */
 ${AG} .v-ronds>button.v-rondb>i{position:absolute!important;top:-3px!important;right:-3px!important;left:auto!important;min-width:18px!important;height:18px!important;padding:0 5px!important;box-sizing:border-box;border-radius:9px!important;
-  background:#5B7AAA!important;color:#fff!important;font:500 11px/18px Jost,sans-serif!important;font-style:normal!important;text-align:center;box-shadow:0 0 0 2px var(--n9-fond,#F8FBFE)!important}
+  background:#5B7AAA!important;color:#fff!important;font:500 11px/18px Jost,sans-serif!important;font-style:normal!important;text-align:center;box-shadow:0 0 0 2px var(--n9-fond,#EEF3F8)!important}
 
 /* ===== « Décembre » (maquette h1 : 34 px, juste sous les ronds) ===== */
 ${AG} .nav-sem{margin:6px 0 0!important;min-height:0!important}

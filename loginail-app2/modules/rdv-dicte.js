@@ -11,7 +11,7 @@
   const VIDES = new Set("de du la le les des et avec pour chez a au aux rdv rendez vous puis ensuite apres une un madame mme mlle cliente clientes h heure heures sur en the l d s y elle il ok alors donc ca qui".split(" "));
   const st = document.createElement("style");
   st.textContent = `
-#E .dc{position:absolute;inset:0;z-index:80;background:var(--creme,#F8FBFE);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .42s cubic-bezier(.32,.72,0,1)}
+#E .dc{position:absolute;inset:0;z-index:80;background:var(--creme,#EEF3F8);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .42s cubic-bezier(.32,.72,0,1)}
 #E .dc.on{transform:none}
 #E .dc-h{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 0}
 #E .dc-h button{height:34px;border:0;background:none;font:inherit;font-size:16px;color:var(--v-acc,#2F4C7A);padding:0 4px;cursor:pointer}
@@ -26,7 +26,7 @@
 #E .dc-micro{position:absolute;left:16px;bottom:12px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gris,#6E7A8E);pointer-events:none}
 #E .dc-micro svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round}
 #E .dc-ex{display:block;margin:14px auto 0;border:0;background:none;font:inherit;font-size:14px;color:var(--v-acc,#2F4C7A);cursor:pointer}
-#E .dc-b{position:absolute;left:0;right:0;bottom:0;padding:22px 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:linear-gradient(to bottom,transparent,var(--creme,#F8FBFE) 22px);transition:opacity .2s}
+#E .dc-b{position:absolute;left:0;right:0;bottom:0;padding:22px 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:linear-gradient(to bottom,transparent,var(--creme,#EEF3F8) 22px);transition:opacity .2s}
 #E .dc-b .btn{width:100%;height:52px;transition:opacity .2s,transform .1s}
 #E .dc-b .btn:active{transform:scale(.98)}
 #E .dc-b .btn:disabled{opacity:1;background:#C3CCDA;color:#fff}

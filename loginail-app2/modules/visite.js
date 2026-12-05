@@ -54,13 +54,13 @@
   /* ---------- le style : seulement ce que la vraie appli n'a pas (le reste = ses vraies classes) ---------- */
   const st = document.createElement("style");
   st.textContent = `
-#E .vis{--fr:var(--v-acc,#B5475E);--gris:var(--v-doux,#776D64);--rose:var(--v-rose,#F5E6E4);--fo:var(--v-fonce,#2A1B1E);position:absolute;inset:0;z-index:400;overflow:hidden;font-family:Jost,system-ui,sans-serif;font-size:16px;line-height:normal;color:var(--fo);text-align:left;-webkit-font-smoothing:antialiased;background:var(--v-c,#FBF8F5);animation:vis-fondu .3s ease both}
+#E .vis{--fr:var(--v-acc,#B5475E);--gris:var(--v-doux,#776D64);--rose:var(--v-rose,#F5E6E4);--fo:var(--v-fonce,#2A1B1E);position:absolute;inset:0;z-index:400;overflow:hidden;font-family:Jost,system-ui,sans-serif;font-size:16px;line-height:normal;color:var(--fo);text-align:left;-webkit-font-smoothing:antialiased;background:var(--v-c,#F4EFEB);animation:vis-fondu .3s ease both}
 #E .vis *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 #E .vis.vz-part{animation:vis-part .3s ease both}
 @keyframes vis-part{to{opacity:0}}
 @keyframes vis-fondu{from{opacity:0}}
 #E .vis-main{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:max(62px,calc(env(safe-area-inset-top) + 40px)) 22px 60vh;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;transition:transform .5s cubic-bezier(.2,.8,.2,1);
- background:radial-gradient(260px 200px at 88% 3%,var(--v-h1,#F2D7D6),transparent 70%),radial-gradient(240px 230px at 0% 42%,var(--v-rose,#F5E6E4),transparent 70%),radial-gradient(300px 250px at 100% 96%,var(--v-h1,#F2D7D6),transparent 70%),var(--v-c,#FBF8F5)}
+ background:radial-gradient(260px 200px at 88% 3%,var(--v-h1,#F2D7D6),transparent 70%),radial-gradient(240px 230px at 0% 42%,var(--v-rose,#F5E6E4),transparent 70%),radial-gradient(300px 250px at 100% 96%,var(--v-h1,#F2D7D6),transparent 70%),var(--v-c,#F4EFEB)}
 #E .vis-main::-webkit-scrollbar{display:none}
 #E .vis .vz-page{display:none}#E .vis .vz-page.vz-on{display:block;animation:vis-fondu .3s ease both}
 #E .vis nav.ong{z-index:5;transition:transform .5s cubic-bezier(.2,.8,.2,1)}

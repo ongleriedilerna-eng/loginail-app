@@ -23,7 +23,7 @@ html.v9 #E .vue[data-p="ag"] .semaine{grid-template-columns:repeat(7,minmax(0,1f
 html.v9 #E .vue[data-p="ag"] .semaine button{min-width:0!important}
 @media (max-width:350px){html.v9 #E .vue[data-p="ag"] .semaine{gap:0!important}html.v9 #E .vue[data-p="ag"] .semaine button b{width:36px!important;height:36px!important;font-size:15px!important}}
 /* P-07 / P-08 : deux rendez-vous en même temps = côte à côte, un fin bord blanc entre les deux */
-html.v9 #E .vue[data-p="ag"] .pap .pr.fixp-col{box-shadow:0 0 0 1.5px var(--n9-fond,#F8FBFE)!important;padding-right:6px!important}
+html.v9 #E .vue[data-p="ag"] .pap .pr.fixp-col{box-shadow:0 0 0 1.5px var(--n9-fond,#EEF3F8)!important;padding-right:6px!important}
 html.v9 #E .vue[data-p="ag"] .pap .pr.fixp-col>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 /* P-10 : sur un jour fermé, le mot « Fermé » suit l'écran au lieu de rester en haut du bloc */
 html.v9 #E .vue[data-p="ag"] .pap .pr.fixp-ferme{overflow:visible}

@@ -87,7 +87,7 @@ html body #E .vb-btn{position:relative;overflow:hidden;
 html body #E .vb-btn:active{transform:scale(.97)!important;opacity:1!important;background:color-mix(in srgb,${ACC} 86%,#000)!important;transition-duration:.08s!important}
 html body #E .vb-btn:disabled{opacity:.4!important}
 /* la barre du bas de « Nouveau rendez-vous » : plus de trait au-dessus, la liste s'efface doucement derrière */
-html body #E .pr-bas{border-top:0!important;background:linear-gradient(to top,var(--v-c,#FBF8F5) 78%,color-mix(in srgb,var(--v-c,#FBF8F5) 0%,transparent))!important}
+html body #E .pr-bas{border-top:0!important;background:linear-gradient(to top,var(--v-c,#F4EFEB) 78%,color-mix(in srgb,var(--v-c,#F4EFEB) 0%,transparent))!important}
 html body #E .pr-bas .vb-btn{margin:0 0 10px!important}
 html body #E .vb-btn.vb-att,html body #E .vb-btn.vb-ok{color:transparent!important;pointer-events:none;opacity:1!important}
 html body #E .vb-btn .vb-o{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font:inherit;pointer-events:none;

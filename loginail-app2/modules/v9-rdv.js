@@ -292,7 +292,7 @@ html.v9 #E .feuille .pq .pq-h>.v9r-pris b{font:600 15px/1.15 Jost,sans-serif}
 html.v9 #E .feuille .pq .pq-h>.v9r-pris small{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:400 12px/1.2 Jost,sans-serif}
 html.v9 #E .feuille .pq .pq-corps{padding-bottom:96px}
 html.v9 #E .feuille .pq [data-v9r-ok]{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:auto;margin:0;z-index:5;box-shadow:0 8px 24px -8px rgba(28,43,75,.45)}
-html.v9 #E .feuille .pq::after{content:"";position:fixed;left:0;right:0;bottom:0;height:96px;background:linear-gradient(color-mix(in srgb,var(--n9-fond,#F8FBFE) 0%,transparent),var(--n9-fond,#F8FBFE) 45%);pointer-events:none;z-index:4}
+html.v9 #E .feuille .pq::after{content:"";position:fixed;left:0;right:0;bottom:0;height:96px;background:linear-gradient(color-mix(in srgb,var(--n9-fond,#EEF3F8) 0%,transparent),var(--n9-fond,#EEF3F8) 45%);pointer-events:none;z-index:4}
 @media (max-width:359px){html.v9 #E .feuille .pq .pq-h{grid-template-columns:repeat(3,minmax(0,1fr))}}
 html.v9 #E .feuille .pq-h button{flex:1 0 auto;min-width:60px;max-width:calc(25% - 6px);height:36px;padding:0 10px;border:0;border-radius:14px;background:${VERT_F};color:${VERT_T};font:400 14.5px Jost,sans-serif;white-space:nowrap;animation:none}
 html.v9 #E .feuille .pq-h button.choisi{background:${VERT};color:#fff}

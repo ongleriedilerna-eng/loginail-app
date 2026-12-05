@@ -25,7 +25,7 @@
 
   /* ---------- le style (valeurs de la maquette) ---------- */
   const css = `
-html.v9{--n9-fond:var(--v-c,#F8FBFE);--n9-nuit:var(--v-fonce,#1F2B40);--n9-bleu:var(--v-acc,#2F4C7A);--n9-past:var(--v-rose,#E6F1FB);--n9-gris:var(--v-doux,#6E7A8E);--n9-ciel:var(--v-h1,#D7EAFA);--n9-trait:rgba(31,43,64,.08);--n9-ressort:cubic-bezier(.2,.9,.3,1)}
+html.v9{--n9-fond:var(--v-c,#EEF3F8);--n9-nuit:var(--v-fonce,#1F2B40);--n9-bleu:var(--v-acc,#2F4C7A);--n9-past:var(--v-rose,#E6F1FB);--n9-gris:var(--v-doux,#6E7A8E);--n9-ciel:var(--v-h1,#D7EAFA);--n9-trait:rgba(31,43,64,.08);--n9-ressort:cubic-bezier(.2,.9,.3,1)}
 /* pas de verre, pas de taches de couleur derrière (D210) : un fond uni, des cartes blanches pleines */
 html.v9 body #E .vue{background:var(--n9-fond)!important}
 html.v9 body #E .vue :is(.liste,.v-prochain,.anh,.avg,.at-ac,.pro-site,.dsp-ouvre,.rl,.v-apercu,.cf,.v-cr,.v-maint,.blanche){background:#fff!important;border:0!important;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -523,7 +523,7 @@ html.v9 #E .feuille, html.v9 .v9-pr-m, html.v9 #E .ep-menu, html.v9 #E .av-menu
 html.v9 body #E .vue.jg-voisine{background:none!important}
 /* 04/12 (Marie : « les dates sont trop grandes, et quand je descends ça coupe ») : la bande du haut qui apparaît en descendant est pleine, sans verre :
    plus rien ne passe à moitié dessous ; le titre arrive seulement quand le grand titre est parti */
-html.v9 body #E .gi-bande{background:var(--n9-fond,#F8FBFE)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.v9 body #E .gi-bande{background:var(--n9-fond,#EEF3F8)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.v9 #E .vue[data-p="ag"] .pap{padding-top:10px!important}   /* 04/12 : la 1re heure (« 7 h ») n'est plus coupée en haut des heures */
 html.v9 body #E .gi-bande span{font:600 17px/1.2 LoginailTitre,Jost,sans-serif!important;font-style:normal!important;color:var(--n9-nuit)!important}   /* 04/12 (Marie : « un trait blanc quand on passe dans les jours ») : la journée voisine reste transparente, comme avant */`;
 })();

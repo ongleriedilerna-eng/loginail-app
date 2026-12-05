@@ -88,7 +88,7 @@ ${FI} .fe-x::before,${FO} .fe-x::before,html.v9 #E .feuille:has(.eg-imp) .fe-x::
 
 /* ================= FICHE ================= */
 /* le haut (nom, crayon, « 1 visite ») reste en place quand on descend, comme la maquette */
-html.v9 #E .fc.v9-fc>.fi-haut{position:sticky!important;top:-12px;z-index:6;background:var(--n9-fond,#F8FBFE);margin:-12px -16px 0!important;padding:22px 64px 8px 20px!important}
+html.v9 #E .fc.v9-fc>.fi-haut{position:sticky!important;top:-12px;z-index:6;background:var(--n9-fond,#EEF3F8);margin:-12px -16px 0!important;padding:22px 64px 8px 20px!important}
 html.v9 #E .fc.v9-fc>.fi-haut h3{font-size:20px!important;line-height:1.3!important;padding:0!important}
 html.v9 #E .fc.v9-fc>.fi-haut small{margin-top:2px!important;color:var(--n9-gris)!important;font:400 15px Jost,sans-serif!important}
 ${FI} .fe-x{top:36px!important}

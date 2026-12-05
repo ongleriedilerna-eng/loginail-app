@@ -28,7 +28,7 @@ html #E .liste>.ligne[data-a]:has(.sw:active,button:active){background-color:tra
    Règle Apple : un fond calme, une seule sorte de carte, la chose importante en premier. */
 
 /* 4 · fond calme : plus de nuage rose en haut de chaque écran (la couleur choisie reste sur les boutons et les icônes) */
-html #E .vue{background:var(--v-c,#FBF8F5)!important}
+html #E .vue{background:var(--v-c,#F4EFEB)!important}
 
 /* 5 · une seule sorte de carte : blanche, arrondie, sans ombre ni pointillés */
 html #E :is(.v-prochain,.v-bv,.anh,.rv2-p,.avg,.v-maint,.v-cr,.at-ac,.dsp-ouvre,.rl,.liste,.blanche){box-shadow:none!important}
@@ -72,7 +72,7 @@ html #E .liste>.ligne[data-a]:active{transform:none;opacity:1}
 html #E>.vue,html #E>.ong{transition:transform .45s cubic-bezier(.2,.7,.2,1),border-radius .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s ease;transform-origin:50% 100%}
 html #E.fe>.vue.on{transform:scale(.93) translateY(-6px);border-radius:22px;overflow:hidden;box-shadow:0 18px 44px -18px rgba(28,43,75,.35)}
 html #E.fe>.ong{transform:scale(.93) translateY(-6px)}
-html #E{transition:background-color .45s ease}html #E.fe{background-color:#F8FBFE}   /* derrière l'écran qui recule : clair (avant : noir #141211) */
+html #E{transition:background-color .45s ease}html #E.fe{background-color:#EEF3F8}   /* derrière l'écran qui recule : clair (avant : noir #141211) */
 /* !important : passe devant verre.js (carrés verre) et la partie 10 (fondu) ; le voile sombre de v9-planning.js (.v9-cg, Fermer mon salon) et v9-rdv.js (.v9-md, Mes dispos) est enlevé */
 html body #E .voile{background:rgba(246,238,236,.5)!important;-webkit-backdrop-filter:blur(8px) saturate(1.15)!important;backdrop-filter:blur(8px) saturate(1.15)!important;transition:opacity .3s ease!important}
 html #E .feuille{box-shadow:0 -12px 40px -16px rgba(80,30,40,.28)}
