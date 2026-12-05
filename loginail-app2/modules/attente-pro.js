@@ -11,6 +11,10 @@
       Les clientes ajoutées par la pro sont prévenues par SMS quand une place se libère (fonction « attente », abonnement D140).
    La liste elle-même est lue par modules/attente.js (pastille de l'Agenda, carte de l'Accueil) : window.__att.
    RGPD : prénom, téléphone, e-mail seulement ; tout s'efface quand le jour est passé (comme avant). ===== */
+/* 05/12 (Marie, D211) : « Mettre en attente » = la cliente → la prestation → le ou les jours. La cliente : 3 proposées au plus,
+   venues il y a 3 à 5 semaines sans rendez-vous à venir ; les autres se replient une fois choisie. La prestation : une ligne
+   « Choisir la prestation ⌄ » dont la liste s'ouvre VERS LE HAUT. Les jours « complet » se calculent avec SA durée.
+   Maquette qui fait foi : maquettes/attente-ordre-0512/. */
 (function () {
   const A = window.__att; if (!A || typeof VUES === "undefined") return;
   const st = document.createElement("style");
@@ -46,18 +50,16 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
 .at-ch{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid rgba(30,28,27,.08);cursor:pointer;-webkit-tap-highlight-color:transparent;width:100%;border-left:0;border-right:0;border-top:0;background:none;font:inherit;color:inherit;text-align:left}.at-ch:last-child{border-bottom:0}
 .at-ch .at-av{transition:background .15s,color .15s}.at-ch.on .at-av{background:var(--v-acc,#B5475E);color:#fff}.at-ch[disabled]{opacity:.45;cursor:default}
 .at-ch .ok{margin-left:auto;color:var(--v-acc,#B5475E);font-size:16px;opacity:0;transition:opacity .15s}.at-ch.on .ok{opacity:1}
-.at-cl .rien{padding:12px 0;font-size:13px;color:var(--v-doux,#776D64)}
+.at-cl:empty{display:none}.at-cl .rien{padding:12px 0;font-size:13px;color:var(--v-doux,#776D64)}
 .at-sem{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .at-sj{background:#fff;border:0;border-radius:14px;padding:7px 0 6px;font:400 11px Jost,sans-serif;color:var(--v-doux,#776D64);cursor:pointer;transition:background .15s,color .15s,transform .12s;-webkit-tap-highlight-color:transparent;line-height:1.25}
 .at-sj b{display:block;font:500 16px Jost,sans-serif;color:var(--v-fonce,#2A1B1E)}.at-sj:active{transform:scale(.94)}
 .at-sj small{display:block;font-size:9px;color:var(--v-acc,#B5475E);height:11px}
 .at-sj.on{background:var(--v-acc,#B5475E);color:#fff}.at-sj.on b{color:#fff}.at-sj.on small{color:#fff;opacity:.85}
-.at-chips{display:flex;flex-wrap:wrap;gap:7px}
-.at-chip{padding:8px 13px;border-radius:999px;background:#fff;border:0;font:400 13px Jost,sans-serif;color:var(--v-fonce,#2A1B1E);cursor:pointer;transition:background .15s,color .15s,transform .12s;-webkit-tap-highlight-color:transparent;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.at-chip:active{transform:scale(.95)}.at-chip.on{background:var(--v-acc,#B5475E);color:#fff}
 .at-f .btn[disabled]{opacity:.35;pointer-events:none}
 .at-f .at-note{justify-content:center;text-align:center;margin-top:10px}
-@media (prefers-reduced-motion:reduce){.at-ecran.at-in,.at-ecran.at-out,#E .at-rond i{animation:none}.at-gros,.at-rv,.at-sj,.at-chip{transition:none}}`;
+.at-mn{position:relative}.at-mb{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:10px 14px 10px 16px;border:0;border-radius:18px;background:#fff;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out}.at-mb:active{transform:scale(.98)}.at-mb .at-tx{flex:1;min-width:0}.at-mb b{display:block;font-weight:500;font-size:15.5px;line-height:1.25;color:var(--v-doux,#776D64)}.at-mn.choisi .at-mb b{color:var(--v-fonce,#2A1B1E)}.at-mb .at-tx>span{display:block;font-size:12.5px;color:var(--v-doux,#776D64)}.at-mb .at-tx>span:empty{display:none}.at-mb .at-fl{flex:none;color:var(--v-acc,#B5475E);transition:transform .28s cubic-bezier(.2,.8,.2,1)}.at-mn.ouvert .at-fl{transform:rotate(180deg)}.at-bu{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:5;max-height:300px;overflow:auto;padding:4px 14px;border-radius:18px;background:#fff;box-shadow:0 14px 40px rgba(28,20,24,.18),0 0 0 1px rgba(30,28,27,.05);transform-origin:50% 100%;transform:scale(.92) translateY(6px);opacity:0;pointer-events:none;transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .18s}.at-mn.ouvert .at-bu{transform:none;opacity:1;pointer-events:auto}.at-mn.bas .at-bu{bottom:auto;top:calc(100% + 6px);transform-origin:50% 0;transform:scale(.92) translateY(-6px)}.at-mn.bas.ouvert .at-bu{transform:none}.at-bo{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border:0;border-bottom:1px solid rgba(30,28,27,.08);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.at-bo:last-child{border-bottom:0}.at-bo:active{opacity:.6}.at-bo .at-tx{flex:1;min-width:0}.at-bo b{display:block;font-weight:500;font-size:15px}.at-bo .at-tx span{display:block;font-size:12.5px;color:var(--v-doux,#776D64)}.at-bo .ok{color:var(--v-acc,#B5475E);opacity:0}.at-bo.on .ok{opacity:1}.at-bo.on b{color:var(--v-acc,#B5475E)}@media (prefers-reduced-motion:reduce){.at-bu,.at-mb .at-fl{transition:opacity .15s}}.at-ch{max-height:70px;overflow:hidden;transition:max-height .32s cubic-bezier(.2,.8,.2,1),opacity .22s,padding .32s cubic-bezier(.2,.8,.2,1)}.at-cl.choisi .at-ch:not(.on){max-height:0;padding:0;opacity:0;border-bottom-width:0}.at-cl.choisi .at-ch.on{border-bottom:0}
+@media (prefers-reduced-motion:reduce){.at-ecran.at-in,.at-ecran.at-out,#E .at-rond i{animation:none}.at-gros,.at-rv,.at-sj,}`;
   document.head.appendChild(st);
 
   const SAB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v3.5a5 5 0 0 0 2.2 4.1L12 12l2.8-1.4A5 5 0 0 0 17 6.5V3M7 21v-3.5a5 5 0 0 1 2.2-4.1L12 12l2.8 1.4a5 5 0 0 1 2.2 4.1V21"/></svg>';
@@ -125,30 +127,36 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
     if (!Array.isArray(h) || h.length !== 7) return { d: "09:00", f: "19:00" }; return h[(j.getDay() + 6) % 7]; };
   const mn = t => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || "")); return m ? +m[1] * 60 + +m[2] : null; };
   /* complet = plus aucun trou assez long pour la plus courte de ses prestations (ou la journée fermée / au maximum) */
-  const complet = (j, h) => { if (typeof window.__jourComplet === "function" && window.__jourComplet(j)) return true;
+  const complet = (j, h, dch) => { if (typeof window.__jourComplet === "function" && window.__jourComplet(j)) return true;
     let a = mn(h.d) ?? 540; const b = mn(h.f) ?? 1140, pd = mn(h.pd), pf = mn(h.pf);
     if (memeJour(j, new Date())) { const n = new Date(); a = Math.max(a, n.getHours() * 60 + n.getMinutes()); }
     const pris = [...new Map([...(S.rdv || []), ...(S.tous || [])].map(r => [r.id, r])).values()]
       .filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), j)).map(r => { const d = new Date(r.debut), f = new Date(r.fin); return [d.getHours() * 60 + d.getMinutes(), memeJour(f, j) ? f.getHours() * 60 + f.getMinutes() : 1440]; });
     if (pd != null && pf != null && pf > pd) pris.push([pd, pf]);
     pris.sort((x, y) => x[0] - y[0]);
-    const duree = Math.min(...prestasDispo().map(p => +p.duree || 60), 60) || 30;
+    const duree = dch || Math.min(...prestasDispo().map(p => +p.duree || 60), 60) || 30;
     let t = a, trou = 0; for (const [d, f] of pris) { if (d > t) trou = Math.max(trou, Math.min(d, b) - t); t = Math.max(t, f); if (t >= b) break; }
     if (t < b) trou = Math.max(trou, b - t);
     return trou < duree; };
   const lesJours = () => { const out = [], auj = new Date(); auj.setHours(12, 0, 0, 0);
-    for (let k = 0; k < 60 && out.length < 12; k++) { const j = plusJours(auj, k), h = hor(j); if (!h) continue; out.push({ j, cle: ymd(j), plein: complet(j, h) }); }
+    for (let k = 0; k < 60 && out.length < 12; k++) { const j = plusJours(auj, k), h = hor(j); if (!h) continue; out.push({ j, cle: ymd(j), plein: complet(j, h, F.p != null && prestasDispo()[F.p] ? +prestasDispo()[F.p].duree || 60 : 0) }); }
     return out; };
   const avecNum = c => chiffres(c.telephone).length >= 10;
   const listeCli = () => { const plat = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
     const q = plat(F.q.trim()).replace(/^@+/, ""); let L = (S.clientes || []).slice();
     if (q) L = L.filter(c => plat(nomCli(c)).includes(q) || (/\d/.test(q) && chiffres(c.telephone).includes(chiffres(q))));
-    else L.sort((x, y) => (avecNum(y) - avecNum(x)) || String(y.cree_le || "").localeCompare(String(x.cree_le || "")));
+    else { const V = S.vis || {}, now = Date.now(), sem = d => (now - +new Date(d)) / (7 * 864e5);
+      L = L.filter(c => { const v = V[c.id]; if (!v || !v.der || v.proch || !avecNum(c)) return false; const w = sem(v.der); return w >= 3 && w <= 5; })
+        .sort((x, y) => V[x.id].der.localeCompare(V[y.id].der)); }
     const choisie = F.c && (S.clientes || []).find(c => c.id === F.c);
-    L = L.slice(0, 5); if (choisie && !L.includes(choisie)) L.unshift(choisie);
-    if (!L.length) return `<div class="rien">${q ? "Personne avec ce nom." : "Pas encore de clientes dans ton carnet."}</div>`;
-    return L.map(c => `<button class="at-ch${F.c === c.id ? " on" : ""}" data-atc="${esc(c.id)}"${avecNum(c) ? "" : " disabled"}><div class="at-av">${esc((String(c.prenom || "").replace(/^@+/, "") || "?")[0].toUpperCase())}</div><div class="at-tx"><b>${esc(nomCli(c))}</b><span>${esc(avecNum(c) ? c.telephone : "Pas de numéro : ajoute-le dans sa fiche")}</span></div><span class="ok">✓</span></button>`).join(""); };
+    L = L.slice(0, 3); if (choisie && !L.includes(choisie)) L.unshift(choisie);
+    if (!L.length) return q ? `<div class="rien">Personne avec ce nom.</div>` : "";
+    const venue = c => { const v = (S.vis || {})[c.id]; if (q || !v || !v.der) return c.telephone; const w = Math.round((Date.now() - +new Date(v.der)) / (7 * 864e5)); return `Venue il y a ${w} semaines`; };
+    return L.map(c => `<button class="at-ch${F.c === c.id ? " on" : ""}" data-atc="${esc(c.id)}"${avecNum(c) ? "" : " disabled"}><div class="at-av">${esc((String(c.prenom || "").replace(/^@+/, "") || "?")[0].toUpperCase())}</div><div class="at-tx"><b>${esc(nomCli(c))}</b><span>${esc(avecNum(c) ? venue(c) : "Pas de numéro : ajoute-le dans sa fiche")}</span></div><span class="ok">✓</span></button>`).join(""); };
   const verif = () => { const b = E.querySelector('.fc [data-atp="ok"]'); if (b) b.disabled = !(F.c && F.j.size && F.p != null); };
+  const dureeTx = m => duree(+m || 60);
+  const prixTx = p => p.prix != null ? ', ' + euros(p.prix) : '';
+  const FLC = '<svg class="at-fl" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   function feuille() {
     F.c = null; F.j = new Set(); F.p = null; F.q = "";
     const P = prestasDispo();
@@ -156,10 +164,10 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
       <div class="lab2">La cliente</div>
       <label class="cherche">${I.lo}<input id="atp-q" type="search" placeholder="Rechercher une cliente" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" style="border:0;background:none;font:inherit;font-size:16px;flex:1;outline:none;min-width:0"></label>
       <div class="at-cl">${listeCli()}</div>
+      <div class="lab2">La prestation</div>
+      <div class="at-mn"><button class="at-mb" data-atmn type="button" aria-expanded="false"><span class="at-tx"><b>Choisir la prestation</b><span></span></span>${FLC}</button><div class="at-bu" role="listbox">${P.length ? P.map((p, i) => `<button class="at-bo" data-atpr="${i}" role="option" aria-selected="false"><span class="at-tx"><b>${esc(p.nom)}</b><span>${dureeTx(p.duree)}${prixTx(p)}</span></span><span class="ok">✓</span></button>`).join("") : `<button class="at-bo" data-atpr="-1"><span class="at-tx"><b>Un rendez-vous</b></span></button>`}</div></div>
       <div class="lab2">Le ou les jours</div>
       <div class="at-sem">${lesJours().map(x => `<button class="at-sj" data-atj="${x.cle}" aria-pressed="false" aria-label="${esc(nomJour(x.j))}${x.plein ? ", complet" : ""}">${COURTS[(x.j.getDay() + 6) % 7]}<b>${x.j.getDate()}</b><small>${x.plein ? "complet" : ""}</small></button>`).join("")}</div>
-      <div class="lab2">La prestation</div>
-      <div class="at-chips">${P.length ? P.map((p, i) => `<button class="at-chip" data-atpr="${i}">${esc(p.nom)}</button>`).join("") : `<button class="at-chip" data-atpr="-1">Un rendez-vous</button>`}</div>
       <button class="at-gros" data-atp="ok" disabled style="margin-top:18px">Mettre en attente</button>
       <p class="at-note">Elle reçoit un SMS dès qu’une place se libère.</p></div>`);
   }
@@ -189,15 +197,22 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
     const go = t.closest("[data-go]"); if (go && VU) { VU = false; anim = ""; return; }   /* on retouche un onglet : on revient à la racine */
     const a = t.closest("[data-atp]"), c = t.closest("[data-atc]"), j = t.closest("[data-atj]"), p = t.closest("[data-atpr]");
     if (!a && !c && !j && !p) return; e.stopPropagation(); e.preventDefault();
-    if (c) { if (c.disabled) return; F.c = F.c === c.dataset.atc ? null : c.dataset.atc; E.querySelectorAll(".fc .at-ch").forEach(x => x.classList.toggle("on", x.dataset.atc === F.c)); return verif(); }
+    if (c) { if (c.disabled) return; F.c = F.c === c.dataset.atc ? null : c.dataset.atc; E.querySelectorAll(".fc .at-ch").forEach(x => x.classList.toggle("on", x.dataset.atc === F.c)); const cl = E.querySelector(".fc .at-cl"); if (cl) { let z = cl.parentElement; while (z && z !== document.body && getComputedStyle(z).overflowY === "visible") z = z.parentElement; if (z && z !== document.body && !z.style.minHeight) z.style.minHeight = z.getBoundingClientRect().height + "px"; cl.classList.toggle("choisi", !!F.c); } return verif(); }
     if (j) { const k = j.dataset.atj; F.j.has(k) ? F.j.delete(k) : F.j.add(k); j.classList.toggle("on", F.j.has(k)); j.setAttribute("aria-pressed", F.j.has(k)); return verif(); }
-    if (p) { const i = +p.dataset.atpr; F.p = F.p === i ? null : i; E.querySelectorAll(".fc .at-chip").forEach(x => x.classList.toggle("on", +x.dataset.atpr === F.p)); return verif(); }
+    if (p) { const i = +p.dataset.atpr; F.p = F.p === i ? null : i;
+      E.querySelectorAll(".fc [data-atpr]").forEach(x => { const on = +x.dataset.atpr === F.p; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); });
+      const mn = E.querySelector(".fc .at-mn"); if (mn) { const P2 = prestasDispo(), q = P2[F.p]; mn.classList.remove("ouvert"); mn.querySelector("[data-atmn]").setAttribute("aria-expanded", "false"); mn.classList.toggle("choisi", !!q); mn.querySelector(".at-mb b").textContent = q ? q.nom : "Choisir la prestation"; mn.querySelector(".at-mb .at-tx>span").textContent = q ? dureeTx(q.duree) + prixTx(q) : ""; }
+      const L = lesJours(); E.querySelectorAll(".fc .at-sj").forEach(b => { const x = L.find(y => y.cle === b.dataset.atj); if (!x) return; const sm = b.querySelector("small"), t = x.plein ? "complet" : ""; if (sm && sm.textContent !== t) { sm.textContent = t; sm.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 }); } });
+      return verif(); }
     const k = a.dataset.atp;
     if (k === "voir") { montre(true); A.charge(true); }
     else if (k === "retour") montre(false);
     else if (k === "ajout") feuille();
     else if (k === "ok") enregistre();
   }, true);
+  document.addEventListener("click", e => { const t = e.target; if (!t.closest) return; const m = t.closest("[data-atmn]"), mn = E.querySelector(".fc .at-mn"); if (!mn) return;
+    if (m) { e.stopPropagation(); e.preventDefault(); const o = !mn.classList.contains("ouvert"); if (o) { const bu = mn.querySelector(".at-bu"), t0 = performance.now(); const place = () => { let z = mn.parentElement; while (z && z !== document.body && getComputedStyle(z).overflowY === "visible") z = z.parentElement; const zr = (z || document.body).getBoundingClientRect(), r = m.getBoundingClientRect(), haut = r.top - Math.max(zr.top, 0) - 12, bas = Math.min(zr.bottom, innerHeight) - r.bottom - 12; const enBas = haut < 160 && bas > haut; mn.classList.toggle("bas", enBas); bu.style.maxHeight = Math.max(120, Math.min(320, enBas ? bas : haut)) + "px"; if (mn.classList.contains("ouvert") && performance.now() - t0 < 700) requestAnimationFrame(place); }; place(); } mn.classList.toggle("ouvert", o); m.setAttribute("aria-expanded", o); return; }
+    if (!t.closest(".at-bu")) mn.classList.remove("ouvert"); }, true);
   document.addEventListener("input", e => { if (e.target.id !== "atp-q") return; F.q = e.target.value; const z = E.querySelector(".fc .at-cl"); if (z) z.innerHTML = listeCli(); });
   window.__attPro = { ecranOuvert: () => VU };   /* pour les essais */
 })();
