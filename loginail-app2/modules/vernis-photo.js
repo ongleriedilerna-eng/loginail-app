@@ -25,7 +25,10 @@
   const hex = (r, g, b) => "#" + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
 
   const st = document.createElement("style");
-  st.textContent = `.vp-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  st.textContent = `/* 05/12 (Marie : croix en double) : la croix des photos = un X dessiné, plus la lettre « × » */
+.vp-t [data-a="ph-x"]{font-size:0!important;color:#fff!important}
+.vp-t [data-a="ph-x"]::before{content:"";position:absolute;inset:0;margin:auto;width:10px;height:10px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.vp-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .vp-t{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#EFEAE4;cursor:pointer}
 .vp-t img{width:100%;height:100%;object-fit:cover;display:block}
 .vp-t .vp-d{position:absolute;left:6px;bottom:6px;width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
