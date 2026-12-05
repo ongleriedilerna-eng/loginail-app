@@ -125,8 +125,8 @@ ${FO} .v9m-ok>.eg-date{order:3;flex:0 0 100%!important;margin:-4px 0 0!important
 ${FO} .v9m-ok>.eg-date[hidden]{display:none!important}
 /* 05/12 (Marie : « on veut du rapide ») : l'anniversaire se TAPE, jour · mois · année, clavier de chiffres, on passe tout seul à la case suivante */
 ${FO} .v9m-l .eg-dn{flex:1;min-width:0;display:flex;align-items:center;gap:4px}
-${FO} .v9m-l .eg-dn input.eg-d{flex:none!important;width:2.4ch!important;padding:14px 0!important;text-align:center!important;font:400 16px/1.3 Jost,sans-serif!important;font-variant-numeric:tabular-nums}
-${FO} .v9m-l .eg-dn input.eg-d.eg-a{width:4.6ch!important}
+${FO} .v9m-l .eg-dn input.eg-d{flex:none!important;width:3ch!important;padding:14px 0!important;text-align:center!important;font:400 16px/1.3 Jost,sans-serif!important;font-variant-numeric:tabular-nums}
+${FO} .v9m-l .eg-dn input.eg-d.eg-a{width:5.2ch!important}
 ${FO} .v9m-l .eg-dn i{font-style:normal;color:#A9B2C0;font:400 16px Jost,sans-serif}
 ${FO} .v9m-l input#c-a.eg-cache{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;padding:0!important;pointer-events:none;flex:none!important}
 /* Notes : un titre et une grande case blanche */
