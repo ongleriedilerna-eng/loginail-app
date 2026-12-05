@@ -201,15 +201,17 @@ html.v9 #E .eg-imp .eg-chev{flex:none;width:9px;height:15px;margin-right:2px;bac
   }
   function formulaire() {
     const fc = E.querySelector(".feuille>.fc.v9-mod"); if (!fc) return;
-    /* 05/12 : l'accord SMS d'anniversaire est habillé À CHAQUE passage (avant, seulement au 1er : s'il passait avant que
-       v9-ecrans.js range la ligne, elle gardait l'ancien texte « Lui envoyer un SMS… (elle est d'accord) » et une pilule bancale) */
+    /* 05/12 : l'accord SMS d'anniversaire est vérifié À CHAQUE passage (avant : habillé une seule fois → l'ancien texte
+       « Lui envoyer un SMS… (elle est d'accord) » et une pilule bancale revenaient dès la 2e ouverture) */
     const ok = fc.querySelector(".v9m-ok");
     if (ok && !ok.querySelector(".eg-t")) { [...ok.childNodes].forEach(n => { if (n.nodeType === 3) n.remove(); });
       ok.insertAdjacentHTML("afterbegin", '<span class="eg-t">SMS pour son anniversaire<small>Elle est d’accord pour le recevoir</small></span>'); }
     if (ok) interrupteur(ok, fc);
-    if (fc.dataset.eg) return;
-    fc.dataset.eg = "1";
-    const neuve = !(fc.querySelector('[data-a="cli-ok"]') || {}).dataset?.id;
+    /* la marque « déjà fait » va sur le bouton Enregistrer, recréé à chaque ouverture : la boîte .fc, elle, sert à toutes
+       les fenêtres (ouvre() ne change que son contenu) → avec la marque sur .fc, seule la 1re ouverture était habillée */
+    const okb = fc.querySelector('[data-a="cli-ok"]'); if (!okb || okb.dataset.eg) return;
+    okb.dataset.eg = "1";
+    const neuve = !okb.dataset.id;
     const p = fc.querySelector("#c-p"), t = fc.querySelector("#c-t");
     if (p && !p.placeholder) p.placeholder = "Obligatoire";
     if (t && !t.placeholder) t.placeholder = "Pour ses rappels";
