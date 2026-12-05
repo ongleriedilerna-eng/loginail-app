@@ -123,6 +123,12 @@ ${FO} .v9m-ok input[type=checkbox]{position:absolute!important;opacity:0!importa
 ${FO} .v9m-ok>.v9l-sw{order:2;flex:none!important;margin-left:auto!important}
 ${FO} .v9m-ok>.eg-date{order:3;flex:0 0 100%!important;margin:-4px 0 0!important;font:400 13px/1.35 Jost,sans-serif!important;color:var(--n9-bleu,#2F4C7A)!important}
 ${FO} .v9m-ok>.eg-date[hidden]{display:none!important}
+/* 05/12 (Marie : « on veut du rapide ») : l'anniversaire se TAPE, jour · mois · année, clavier de chiffres, on passe tout seul à la case suivante */
+${FO} .v9m-l .eg-dn{flex:1;min-width:0;display:flex;align-items:center;gap:4px}
+${FO} .v9m-l .eg-dn input.eg-d{flex:none!important;width:2.4ch!important;padding:14px 0!important;text-align:center!important;font:400 16px/1.3 Jost,sans-serif!important;font-variant-numeric:tabular-nums}
+${FO} .v9m-l .eg-dn input.eg-d.eg-a{width:4.6ch!important}
+${FO} .v9m-l .eg-dn i{font-style:normal;color:#A9B2C0;font:400 16px Jost,sans-serif}
+${FO} .v9m-l input#c-a.eg-cache{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;padding:0!important;pointer-events:none;flex:none!important}
 /* Notes : un titre et une grande case blanche */
 ${FO} .fc>.lab2{font:500 20px Jost,sans-serif!important;letter-spacing:-.01em;color:#1F2B40!important;padding:30px 4px 10px!important;margin:0!important;text-transform:none!important}
 ${FO} #c-no{display:block;width:100%;box-sizing:border-box;min-height:92px;border:0!important;border-radius:22px!important;background:#fff!important;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;padding:14px 16px!important;font:400 16px/1.4 Jost,sans-serif!important;color:#1F2B40;resize:none}
@@ -207,6 +213,7 @@ html.v9 #E .eg-imp .eg-chev{flex:none;width:9px;height:15px;margin-right:2px;bac
     if (ok && !ok.querySelector(".eg-t")) { [...ok.childNodes].forEach(n => { if (n.nodeType === 3) n.remove(); });
       ok.insertAdjacentHTML("afterbegin", '<span class="eg-t">SMS pour son anniversaire<small>Elle est d’accord pour le recevoir</small></span>'); }
     if (ok) interrupteur(ok, fc);
+    dateRapide(fc);
     /* la marque « déjà fait » va sur le bouton Enregistrer, recréé à chaque ouverture : la boîte .fc, elle, sert à toutes
        les fenêtres (ouvre() ne change que son contenu) → avec la marque sur .fc, seule la 1re ouverture était habillée */
     const okb = fc.querySelector('[data-a="cli-ok"]'); if (!okb || okb.dataset.eg) return;
@@ -218,6 +225,49 @@ html.v9 #E .eg-imp .eg-chev{flex:none;width:9px;height:15px;margin-right:2px;bac
     const g = fc.querySelectorAll(".v9m-g");
     if (neuve && g[1] && !fc.querySelector(".eg-h2")) g[1].insertAdjacentHTML("beforebegin", '<div class="eg-h2">En plus<small>facultatif</small></div>');
     if (!neuve) { const b = fc.querySelector('[data-a="cli-ok"]'); if (b && !fc.querySelector(".eg-retour")) b.insertAdjacentHTML("afterend", `<button type="button" class="eg-retour" data-eg-retour="${b.dataset.id}">Revenir à sa fiche</button>`); }
+  }
+  /* Anniversaire : 3 petites cases à taper (JJ MM AAAA) à la place de la roue de l'iPhone ; la vraie case #c-a reste derrière
+     (c'est elle qu'on enregistre et que fix-clientes vérifie) : « 1995-02-05 », vide, ou « ? » si la date n'est pas complète */
+  function dateRapide(fc) {
+    const an = fc.querySelector("#c-a"); if (!an || an.dataset.dr || !an.closest(".v9m-l")) return;
+    an.dataset.dr = "1";
+    const v0 = /^(\d{4})-(\d{2})-(\d{2})/.exec(an.value || "");
+    an.type = "text"; an.readOnly = true; an.tabIndex = -1; an.classList.add("eg-cache");
+    const box = document.createElement("div"); box.className = "eg-dn";
+    box.innerHTML = '<input class="eg-d eg-j" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="JJ" aria-label="Jour" autocomplete="off"><i>/</i>'
+      + '<input class="eg-d eg-m" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="MM" aria-label="Mois" autocomplete="off"><i>/</i>'
+      + '<input class="eg-d eg-a" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="AAAA" aria-label="Année" autocomplete="off">';
+    an.before(box);
+    const [j, m, a] = box.querySelectorAll("input");
+    if (v0) { j.value = v0[3]; m.value = v0[2]; a.value = v0[1]; }
+    /* année en 2 chiffres : 95 → 1995, 05 → 2005 */
+    const annee = y => y.length === 4 ? +y : y.length === 2 ? (+y <= new Date().getFullYear() % 100 ? 2000 : 1900) + +y : 0;
+    const compose = () => {
+      const jj = +j.value, mm = +m.value, aa = annee(a.value);
+      let v = "";
+      if (j.value || m.value || a.value) {
+        const d = new Date(aa, mm - 1, jj);
+        v = jj && mm && aa && d.getDate() === jj && d.getMonth() === mm - 1 ? `${aa}-${String(mm).padStart(2, "0")}-${String(jj).padStart(2, "0")}` : "?";
+      }
+      if (an.value !== v) { an.value = v; an.dispatchEvent(new Event("input", { bubbles: true })); an.dispatchEvent(new Event("change", { bubbles: true })); }
+    };
+    const suite = n => { n.focus(); try { n.select(); } catch (_) {} };
+    const garde = i => { const c = i.value.replace(/\D/g, ""); if (c !== i.value) i.value = c; };
+    j.addEventListener("input", () => {
+      /* coller « 05/02/1995 » d'un coup */
+      const t = /^(\d{1,2})\D+(\d{1,2})\D+(\d{2,4})$/.exec(j.value.trim());
+      if (t) { j.value = t[1].padStart(2, "0"); m.value = t[2].padStart(2, "0"); a.value = t[3]; compose(); return a.focus(); }
+      garde(j); if (j.value.length === 2 || +j.value > 3) { if (j.value.length === 1) j.value = "0" + j.value; suite(m); } compose(); });
+    m.addEventListener("input", () => { garde(m); if (m.value.length === 2 || +m.value > 1) { if (m.value.length === 1) m.value = "0" + m.value; suite(a); } compose(); });
+    a.addEventListener("input", () => { garde(a); compose(); });
+    a.addEventListener("blur", () => { if (a.value.length === 2) { a.value = String(annee(a.value)); compose(); } });
+    [j, m].forEach(i => i.addEventListener("blur", () => { if (i.value.length === 1 && +i.value) { i.value = "0" + i.value; compose(); } }));
+    /* effacer dans une case vide → on revient à la précédente */
+    m.addEventListener("keydown", e => { if (e.key === "Backspace" && !m.value) { e.preventDefault(); j.focus(); } });
+    a.addEventListener("keydown", e => { if (e.key === "Backspace" && !a.value) { e.preventDefault(); m.focus(); } });
+    /* toucher le mot « Anniversaire » ou une barre : on va à la 1re case vide */
+    const lab = box.closest("label");
+    if (lab) lab.addEventListener("click", e => { if (e.target.closest(".eg-dn input")) return; e.preventDefault(); (j.value ? m.value ? a : m : j).focus(); });
   }
   /* SMS d'anniversaire : le vrai interrupteur (.sw) branché sur la case cachée #c-oka */
   function interrupteur(ok, fc) {

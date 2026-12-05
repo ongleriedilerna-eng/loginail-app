@@ -58,7 +58,7 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
     let pb = null;
     if (t && t.value.trim()) { const n = numero(t.value); if (n === null) { erreur(t, "Ce n’est pas un numéro de téléphone (par exemple 06 12 34 56 78)"); pb = pb || t; } else if (n !== t.value) t.value = n; }
     if (m && m.value.trim()) { m.value = m.value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m.value)) { erreur(m, "Ce n’est pas une adresse e-mail (par exemple emma@gmail.com)"); pb = pb || m; } }
-    if (an && an.value) { const d = new Date(an.value + "T12:00:00"), auj = new Date(); if (isNaN(d) || d > auj || d.getFullYear() < 1900) { erreur(an, d > auj ? "Cette date est dans le futur" : "Vérifie l’année"); pb = pb || an; } }
+    if (an && an.value) { const d = new Date(an.value + "T12:00:00"), auj = new Date(); if (isNaN(d) || d > auj || d.getFullYear() < 1900) { erreur(an, isNaN(d) ? "Vérifie la date : jour, mois, année (par exemple 05 02 1995)" : d > auj ? "Cette date est dans le futur" : "Vérifie l’année"); pb = pb || an; } }
     if (pb) { ev.preventDefault(); ev.stopImmediatePropagation(); dit("Vérifie la case en rouge"); try { pb.focus({ preventScroll: true }); } catch (x) {} pb.scrollIntoView({ block: "center", behavior: "smooth" }); return true; }
     /* ---------- C-11 : même prénom + nom, ou même numéro : « Zoé Roussel existe déjà » (seulement pour une NOUVELLE cliente) ---------- */
     if (a.dataset.id || FORCE) { FORCE = false; return false; }
