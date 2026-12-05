@@ -1,0 +1,254 @@
+/* ===== 05/12 (Marie : « tu m'as toujours pas mis la maquette v9 comme je la vois dans mon téléphone ») · egal-clientes =====
+   La zone CLIENTES rendue IDENTIQUE à la maquette maquettes/v9-apple-2027-0312/index.html?seul :
+   liste, recherche, tri, appui long, fiche (Fiche / Notes), Nouvelle cliente, Modifier, liste d'attente, Proposer, Importer.
+   Ce fichier ne change que le dessin et les textes fixes : chaque bouton garde ses data-… (mêmes écouteurs), le serveur ne bouge pas.
+   Rappel : LoginailTitre = General Sans avec size-adjust 120 % → un titre de la maquette en 24 px s'écrit ici 20 px. */
+(function () {
+  if (!document.documentElement.classList.contains("v9") || typeof E === "undefined" || !E) return;
+
+  /* les icônes de la maquette (mêmes traits) */
+  const P = {
+    plus: '<path d="M12 5v14M5 12h14"/>', coeur: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    agenda: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    palette: '<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.5-1-2 0-3s2.5 0 4-1 3-3 3-5c0-4-4-7-9-7z"/><circle cx="7.5" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/>',
+    relance: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/>', tel: '<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+    message: '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/>', doc: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>'
+  };
+  const ic = (n, t, w) => `<svg width="${t || 18}" height="${t || 18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+  /* le chevron de la maquette (9 × 15) et sa coche, en masque CSS (prend la couleur du texte) */
+  const M_CHEV = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 15'%3E%3Cpath d='M1.5 1.5l6 6-6 6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`;
+  const M_COCHE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`;
+  const M_RELANCE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`;
+  const CL = 'html.v9 body #E .vue[data-p="cl"]';
+  const FI = "html.v9 #E .feuille:has(>.fc.v9-fc)", FO = "html.v9 #E .feuille:has(>.fc.v9-mod)";
+  /* la croix ronde grise de la maquette (36 px, en haut à droite) */
+  const CROIX = `{position:absolute!important;top:22px!important;right:16px!important;left:auto!important;width:36px!important;height:36px!important;min-width:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(31,43,64,.07)!important;color:var(--n9-nuit)!important;box-shadow:none!important;font-size:0!important;display:grid!important;place-items:center!important;z-index:7}`;
+  const CROIX2 = `{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}`;
+
+  const st = document.createElement("style");
+  st.id = "egal-clientes-css";
+  st.textContent = `
+/* ================= LISTE ================= */
+/* la recherche ne colle plus en haut (la maquette la laisse partir avec la liste) ; grise, 40 px, coins 12 */
+${CL} .v-cherche,${CL}.vf-colle .v-cherche{position:relative!important;top:auto!important;margin-top:20px!important;margin-bottom:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:0!important}
+${CL} label.cherche,${CL}.vf-colle label.cherche{height:40px!important;border-radius:12px!important;background:rgba(31,43,64,.06)!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0 12px!important;gap:10px!important;color:var(--n9-gris)!important}
+${CL} label.cherche svg{width:16px!important;height:16px!important}
+${CL} label.cherche input{font:400 17px Jost,sans-serif!important;color:#1F2B40!important}
+${CL} label.cherche input::placeholder{color:var(--n9-gris);opacity:1}
+/* le rond de tri : À CÔTÉ de la recherche (10 px), en verre blanc */
+${CL} .v-cherche>[data-a="tri-menu"]{position:relative!important;right:auto!important;left:auto!important;top:auto!important;margin:0!important;background:rgba(255,255,255,.7)!important;color:var(--n9-nuit)!important;
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 1px 3px rgba(28,43,75,.12),0 4px 12px -6px rgba(28,43,75,.25)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important}
+${CL} .v-cherche>[data-a="tri-menu"] svg{width:20px;height:20px}
+/* le menu « Trier mes clientes » : sous le rond, aligné à droite, titre gris, pas de fond sur le choix, la coche à droite */
+${CL} .v-cherche>.tris{right:44px!important;left:auto!important;top:56px!important;width:250px!important;min-width:0!important;box-sizing:border-box;border-radius:18px!important;padding:6px!important;
+  background:rgba(255,255,255,.95)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 18px 40px -10px rgba(28,43,75,.3),0 0 0 .5px rgba(28,43,75,.08)!important;
+  transform-origin:calc(100% - 20px) 0;animation:egMenu .3s cubic-bezier(.2,.9,.25,1.1) both}
+@keyframes egMenu{from{opacity:0;transform:scale(.6)}}
+${CL} .v-cherche>.tris::before{content:"Trier mes clientes";display:block;font:400 13px Jost,sans-serif;color:var(--n9-gris);padding:8px 12px 4px}
+${CL} .v-cherche>.tris button{background:none!important;padding:11px 12px!important;font:400 17px Jost,sans-serif!important;color:#1F2B40!important;border-radius:12px!important}
+${CL} .v-cherche>.tris button:active{background:rgba(31,43,64,.06)!important}
+${CL} .v-cherche>.tris button>span{font-size:0!important;width:16px;height:16px;flex:none}
+${CL} .v-cherche>.tris button>span:not(:empty){background:currentColor;-webkit-mask:${M_COCHE} center/contain no-repeat;mask:${M_COCHE} center/contain no-repeat}
+/* les lignes : nom en 500, chevron de la maquette */
+${CL} .cli .t b{font-weight:500!important}
+${CL} .cli .fl svg{display:none!important}
+${CL} .cli .fl{width:9px!important;height:15px!important;margin-right:2px!important;color:#B4BDCA!important}
+${CL} .cli .fl::before{content:"";width:9px;height:15px;background:currentColor;-webkit-mask:${M_CHEV} center/contain no-repeat;mask:${M_CHEV} center/contain no-repeat}
+${CL} .cli .v9c-epi svg{width:15px;height:15px}
+/* « 1 lapin » et « Nouvelle » : dans la petite ligne grise, comme la maquette (plus de pilule, plus d'anneau) */
+${CL} .cli .t b>:is(em.lap,em.nv){display:none!important}
+${CL} .cli.neuve .av{box-shadow:none!important}
+${CL} .cli.neuve .t span.enl{color:var(--n9-gris)!important}
+/* « À relancer » (pas dans la maquette) : une ligne blanche de la liste, avec son rond */
+${CL} .su-rel{display:flex!important;align-items:center!important;gap:14px!important;width:auto!important;margin:12px 14px 0 -6px!important;min-height:64px;box-sizing:border-box;padding:12px 14px 12px 16px!important;border:0!important;border-radius:22px!important;background:#fff!important;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;text-align:left;color:var(--n9-nuit)!important}
+${CL} .su-rel::before{content:"";flex:none;width:40px;height:40px;border-radius:50%;background:var(--n9-ciel) no-repeat center/18px;
+  -webkit-mask:none;box-shadow:none}
+${CL} .su-rel>div{flex:1;min-width:0;font:500 16px/1.25 Jost,sans-serif!important;color:#1F2B40!important}
+${CL} .su-rel>div span{display:block;font:400 14px/1.3 Jost,sans-serif!important;color:var(--n9-gris)!important;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${CL} .su-rel>span:not(.eg-ic){font-size:0!important;width:9px;height:15px;flex:none;margin-right:2px!important;background:#B4BDCA;-webkit-mask:${M_CHEV} center/contain no-repeat;mask:${M_CHEV} center/contain no-repeat}
+${CL} .su-rel .eg-ic{position:absolute;left:27px;top:50%;margin-top:-9px;color:var(--n9-nuit);display:grid}
+${CL} .su-rel{position:relative}
+/* l'alphabet à droite : 11 px, lettres absentes en gris clair */
+html.v9 #E .v-idx{padding:6px 4px!important}
+html.v9 #E .v-idx span{font-size:11px!important;width:18px!important}
+html.v9 #E .v-idx span.x{opacity:1!important;color:#C2C9D4!important}
+@media (min-height:700px){html.v9 #E .v-idx{margin-top:-13px!important}}
+/* le petit titre quand on descend : Jost 500 17 px (maquette) */
+html.v9 body #E:has(>.vue.on[data-p="cl"])>.gi-bande span{font:500 17px Jost,sans-serif!important;letter-spacing:0!important}
+/* l'appui long : l'ordre et le dessin de la maquette */
+.ep-menu{display:flex!important;flex-direction:column;width:236px!important;max-width:236px!important;background:rgba(255,255,255,.96)!important;border-radius:16px!important;box-shadow:0 18px 40px -10px rgba(28,43,75,.3),0 0 0 .5px rgba(28,43,75,.08)!important}
+.ep-menu .ep-nom{order:0;color:var(--n9-gris,#6E7A8E)!important;padding:9px 16px 6px!important}
+.ep-menu [data-gi-cl="tel"]{order:1}.ep-menu [data-gi-cl="sms"]{order:2}.ep-menu [data-ep="pin"]{order:3}.ep-menu [data-v9ep="att"]{order:4}.ep-menu [data-ep="modif"]{order:5}.ep-menu [data-ep="suppr"]{order:6}
+.ep-menu button{padding:12px 16px!important}
+
+/* ================= LES FENÊTRES DE LA ZONE : marges de 16 px, titre à 20 px du bord, croix grise ================= */
+${FI},${FO}{padding-left:16px!important;padding-right:16px!important}
+${FI} .fe-x,${FO} .fe-x,html.v9 #E .feuille:has(.eg-imp) .fe-x,html.v9 #E .feuille:has(.v9-pr) .fe-x${CROIX}
+${FI} .fe-x::before,${FO} .fe-x::before,html.v9 #E .feuille:has(.eg-imp) .fe-x::before,html.v9 #E .feuille:has(.v9-pr) .fe-x::before${CROIX2}
+
+/* ================= FICHE ================= */
+/* le haut (nom, crayon, « 1 visite ») reste en place quand on descend, comme la maquette */
+html.v9 #E .fc.v9-fc>.fi-haut{position:sticky!important;top:-12px;z-index:6;background:var(--n9-fond,#F8FBFE);margin:-12px -16px 0!important;padding:22px 64px 8px 20px!important}
+html.v9 #E .fc.v9-fc>.fi-haut h3{font-size:20px!important;line-height:1.3!important;padding:0!important}
+html.v9 #E .fc.v9-fc>.fi-haut small{margin-top:2px!important;color:var(--n9-gris)!important;font:400 15px Jost,sans-serif!important}
+${FI} .fe-x{top:36px!important}
+html.v9 #E .fc.v9-fc .v9-fa{margin-top:14px!important}
+/* « Le suivant » : chevron de la maquette */
+html.v9 #E .fc.v9-fc .sv-b .sv-fl{font-size:0!important;width:9px;height:15px;flex:none;margin-right:4px;background:#9AA6B8;-webkit-mask:${M_CHEV} center/contain no-repeat;mask:${M_CHEV} center/contain no-repeat}
+/* « Elle me doit quelque chose » : le + de la maquette, 16 px */
+html.v9 #E .fc.v9-fc .dt-plus{display:flex!important;align-items:center;gap:12px;width:100%;margin:4px 0 0!important;padding:8px 14px!important;font:500 16px Jost,sans-serif!important;color:var(--n9-bleu)!important;background:none!important;border:0!important;text-align:left}
+html.v9 #E .fc.v9-fc .dt-plus svg{flex:none}
+/* « Aucune annulation au dernier moment » : une ligne blanche avec son cœur */
+html.v9 #E .fc.v9-fc .an-ok{display:flex;align-items:center;gap:12px;margin-top:10px!important;padding:12px 14px!important;border-radius:18px!important;background:#fff!important;box-shadow:0 1px 2px rgba(28,43,75,.04);font:400 15.5px Jost,sans-serif!important;color:#1F2B40!important}
+html.v9 #E .fc.v9-fc .an-ok .eg-ic{flex:none;width:32px;height:32px;border-radius:10px;background:var(--n9-past);color:var(--n9-nuit);display:grid;place-items:center}
+html.v9 #E .fc.v9-fc .eg-astuce{font:400 14px/1.4 Jost,sans-serif;color:var(--n9-gris);margin:4px 4px 0}
+/* Notes : « + 15 » choisi → la phrase de la maquette */
+html.v9 #E .fc.v9-notes .fi-carte>.fi-lg.fi-cache{display:flex!important}
+html.v9 #E .fc.v9-notes .eg-cache{display:none!important}
+
+/* ================= NOUVELLE CLIENTE / MODIFIER ================= */
+${FO} .fc>h3{font:700 20px/1.3 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;margin:10px 52px 12px 4px!important;text-align:left!important}
+${FO} .v9m-g{margin-top:12px!important}
+${FO} .v9m-g:first-child{margin-top:0!important}
+${FO} .eg-h2{display:flex;align-items:baseline;justify-content:space-between;font:500 20px Jost,sans-serif;letter-spacing:-.01em;color:#1F2B40;padding:30px 4px 10px}
+${FO} .eg-h2 small{font:400 15px Jost,sans-serif;color:var(--n9-gris);letter-spacing:0}
+${FO} .eg-h2+.v9m-g{margin-top:0!important}
+/* l'accord SMS d'anniversaire : un interrupteur, comme la maquette */
+${FO} .v9m-ok{display:flex!important;align-items:center!important;gap:12px!important;padding:12px 16px!important;min-height:64px;box-sizing:border-box}
+${FO} .v9m-ok .eg-t{flex:1;min-width:0;font:400 16px/1.25 Jost,sans-serif;color:#1F2B40}
+${FO} .v9m-ok .eg-t{width:auto!important}${FO} .v9m-ok .eg-t small{display:block;text-indent:0;padding:0!important;margin-left:0!important;font:400 13px/1.3 Jost,sans-serif;color:var(--n9-gris);margin-top:2px}
+${FO} .v9m-ok input[type=checkbox]{order:2;-webkit-appearance:none;appearance:none;width:64px!important;height:28px!important;margin:0;border-radius:99px;background:#E3E8EF;position:relative;flex:none;cursor:pointer;transition:background-color .2s}
+${FO} .v9m-ok input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:38px;height:24px;border-radius:99px;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.08);transition:left .32s cubic-bezier(.2,.9,.25,1.15)}
+${FO} .v9m-ok input[type=checkbox]:checked{background:var(--n9-bleu)}
+${FO} .v9m-ok input[type=checkbox]:checked::after{left:24px}
+/* Notes : un titre et une grande case blanche */
+${FO} .fc>.lab2{font:500 20px Jost,sans-serif!important;letter-spacing:-.01em;color:#1F2B40!important;padding:30px 4px 10px!important;margin:0!important;text-transform:none!important}
+${FO} #c-no{display:block;width:100%;box-sizing:border-box;min-height:92px;border:0!important;border-radius:22px!important;background:#fff!important;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;padding:14px 16px!important;font:400 16px/1.4 Jost,sans-serif!important;color:#1F2B40;resize:none}
+${FO} #c-no::placeholder{color:#A9B2C0}
+${FO} .v9m-l input::placeholder{color:#A9B2C0!important;opacity:1}
+${FO} [data-a="cli-ok"]{height:54px!important;border-radius:27px!important;font:500 17px Jost,sans-serif!important;margin-top:16px!important}
+${FO} .eg-retour{display:block;margin:-14px auto 0;position:relative;z-index:2;border:0;background:none;font:400 15px Jost,sans-serif;color:var(--n9-gris);cursor:pointer;padding:6px 12px}
+
+/* ================= LISTE D'ATTENTE / PROPOSER / IMPORTER ================= */
+html.v9 #E .feuille .v9s-tete h3{font-size:20px!important;line-height:1.3!important}
+html.v9 #E .feuille .v9s-tete{padding-top:10px!important}
+html.v9 #E .feuille:has(.v9att) .v9a-plus{margin-top:14px!important}
+html.v9 #E .feuille:has(.v9-pr){height:calc(100% - 54px)!important;max-height:none!important;padding-left:16px!important;padding-right:16px!important}
+html.v9 #E .v9-pr h3{font:700 20px/1.3 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;margin:10px 52px 0 4px!important}
+html.v9 #E .v9-pr-s{font:400 15px Jost,sans-serif!important;color:var(--n9-gris)!important;margin:3px 52px 16px 4px!important}
+html.v9 #E .v9-pr-k{display:none!important}
+html.v9 #E .v9-pr-m{display:block;border:0!important;border-radius:18px!important;background:#fff!important;padding:12px 14px!important;min-height:102px;font:400 15px/1.4 Jost,sans-serif!important;color:#1F2B40;resize:none!important;box-shadow:none!important}
+html.v9 #E .v9-pr-env{height:54px!important;border-radius:27px!important;margin:22px 0 0!important;font:500 17px Jost,sans-serif!important;gap:8px;background:var(--n9-nuit)!important}
+html.v9 #E .v9-pr-2{margin-top:10px!important}
+html.v9 #E .v9-pr-2>*{height:44px!important;border-radius:22px!important;border:0!important;background:#fff!important;color:var(--n9-nuit)!important;font:500 15px Jost,sans-serif!important;gap:7px;text-decoration:none}
+html.v9 #E .v9-pr-fin{border-top:.5px solid var(--n9-trait,#E6EBF2)!important;margin-top:22px!important;padding-top:18px!important}
+html.v9 #E .v9-pr-fin button{height:46px!important;border-radius:23px!important;background:#fff!important;color:var(--n9-nuit)!important;font:500 15.5px Jost,sans-serif!important}
+html.v9 #E .v9-pr-fin button.oui{height:54px!important;border-radius:27px!important;background:var(--n9-nuit)!important;color:#fff!important;font:500 17px Jost,sans-serif!important}
+html.v9 #E .v9-pr-fin button[data-v9pa="non"]{background:none!important;color:var(--n9-gris)!important;font:400 15px Jost,sans-serif!important;height:auto!important;padding:6px 12px}
+html.v9 #E .feuille:has(.eg-imp){height:auto!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)!important}
+/* Importer : d'abord le choix (contacts / fichier), comme la maquette */
+html.v9 #E .eg-imp .v9a-l .v9a-av{border-radius:10px;width:34px;height:34px;background:var(--n9-past)}
+html.v9 #E .eg-imp .v9a-l::before{left:62px!important}
+html.v9 #E .eg-imp .eg-chev{flex:none;width:9px;height:15px;margin-right:2px;background:#B4BDCA;-webkit-mask:${M_CHEV} center/contain no-repeat;mask:${M_CHEV} center/contain no-repeat}
+@media (max-width:350px){html.v9 #E .feuille .v9s-tete h3,html.v9 #E .v9-pr h3,${FO} .fc>h3{font-size:19px!important}}
+@media (prefers-reduced-motion:reduce){${CL} .v-cherche>.tris{animation:none}}
+`;
+  document.head.appendChild(st);
+
+  /* ---------- les textes et petits morceaux posés après chaque affichage ---------- */
+  const h1 = m => { const h = Math.floor(m / 60), n = m % 60; return h + " h" + (n ? " " + String(n).padStart(2, "0") : ""); };
+  const heures = s => s.replace(/(\d{1,2})[h:](\d{2})\b/g, (x, a, b) => h1(+a * 60 + +b));
+  function liste() {
+    const v = E.querySelector('.vue.on[data-p="cl"]'); if (!v) return;
+    v.querySelectorAll(".cli[data-cli]").forEach(r => {
+      const sp = r.querySelector(".t>span"); if (!sp) return;
+      let t = sp.textContent, t0 = t;
+      if (r.classList.contains("neuve") && /^A réservé en ligne/.test(t)) t = "Nouvelle, a réservé en ligne";
+      t = t.replace(/\s·\s/g, ", ");
+      if (/^Aujourd’hui \d/.test(t) || /^Demain \d/.test(t)) t = t.replace(/^(Aujourd’hui|Demain) /, "$1, ");
+      t = heures(t);
+      const lap = r.querySelector(".t b>em.lap");
+      if (lap && !r.dataset.egLap) { r.dataset.egLap = "1"; t += ", " + lap.textContent.trim(); }
+      if (t !== t0) sp.textContent = t;
+    });
+    const rel = v.querySelector(".su-rel"); if (rel && !rel.querySelector(".eg-ic")) rel.insertAdjacentHTML("afterbegin", `<span class="eg-ic">${ic("relance", 18)}</span>`);
+  }
+  function fiche() {
+    const fc = E.querySelector(".feuille>.fc.v9-fc"); if (!fc) return;
+    const sv = fc.querySelector(".sv-b b"); if (sv) { const t = heures(sv.textContent.replace(/\s·\s/g, ", ")); if (t !== sv.textContent) sv.textContent = t; }
+    const sm = fc.querySelector(".sv-b small"); if (sm) { const m = /^(\d+) semaines? après/.exec(sm.textContent); if (m) sm.textContent = `Dans ${m[1]} semaine${+m[1] > 1 ? "s" : ""}, son rythme`; }
+    fc.querySelectorAll(".sv-l>div").forEach(d => { const f = d.firstChild; if (f && f.nodeType === 3) { const t = heures(f.textContent); if (t !== f.textContent) f.textContent = t; } });
+    const dt = fc.querySelector(".dt-plus"); if (dt && !dt.querySelector("svg")) { const f = dt.firstChild; if (f && f.nodeType === 3) f.textContent = f.textContent.replace(/^[＋+]\s*/, ""); dt.insertAdjacentHTML("afterbegin", ic("plus", 18, 2)); }
+    const an = fc.querySelector(".an-ok"); if (an && !an.querySelector(".eg-ic")) { an.textContent = an.textContent.replace(/^✓\s*/, ""); an.insertAdjacentHTML("afterbegin", `<span class="eg-ic">${ic("coeur", 17)}</span>`); }
+    fc.querySelectorAll(".fi-t3 small").forEach(s => { if (s.textContent === "pas encore venue") { s.textContent = "pour l’instant"; const b = s.parentElement.querySelector("b"); if (b && b.textContent.trim() === "—") b.textContent = "Jamais venue"; } });
+    const vis = fc.querySelector(".fi-carte.v9-vis"); if (vis && !vis.querySelector("[data-rdv]") && /Rien pour l’instant/.test(vis.textContent)) vis.outerHTML = '<p class="eg-astuce">Pas encore venue.</p>';
+    if (fc.classList.contains("v9-notes")) notes(fc);
+  }
+  const PIC = { "Sa vie": "coeur", "Son rendez-vous": "agenda", "Ses ongles": "palette" };
+  function notes(fc) {
+    /* les icônes de la maquette : une par groupe (cœur, agenda, palette) */
+    fc.querySelectorAll(".fi-k").forEach(k => { const g = PIC[k.textContent.trim().replace(/^./, c => c.toUpperCase())] || PIC[Object.keys(PIC).find(x => x.toLowerCase() === k.textContent.trim().toLowerCase())];
+      const c = k.nextElementSibling; if (!g || !c || !c.classList.contains("fi-carte")) return;
+      c.querySelectorAll(".fi-ic2").forEach(i => { if (i.dataset.eg !== g) { i.dataset.eg = g; i.innerHTML = ic(g, 17); } }); });
+    /* toutes les questions visibles (la maquette n'a pas « Voir les 4 autres questions ») */
+    fc.querySelectorAll(".fi-plus").forEach(b => { if (/^Voir les/.test(b.textContent.trim())) b.classList.add("eg-cache"); });
+    /* « + 15 » choisi : « Ses rendez-vous durent 15 minutes de plus, tout seuls. » */
+    const on = fc.querySelector("#tpl .tpl-ch button.on"), no = fc.querySelector("#tpl .tpl-note");
+    if (on && no) { const m = +on.dataset.tp || 0, t = m ? `Ses rendez-vous durent ${m} minutes de plus, tout seuls.` : "Si elle a besoin de plus de temps, ses rendez-vous s’allongent tout seuls."; if (no.textContent !== t) no.textContent = t; }
+    fc.querySelectorAll(".fi-qq").forEach(q => { const f = q.firstChild; if (f && f.nodeType === 3 && /^Son métier\s*\?$/.test(f.textContent.trim())) f.textContent = "Son métier"; });
+  }
+  function formulaire() {
+    const fc = E.querySelector(".feuille>.fc.v9-mod"); if (!fc || fc.dataset.eg) return;
+    fc.dataset.eg = "1";
+    const neuve = !(fc.querySelector('[data-a="cli-ok"]') || {}).dataset?.id;
+    const p = fc.querySelector("#c-p"), t = fc.querySelector("#c-t");
+    if (p && !p.placeholder) p.placeholder = "Obligatoire";
+    if (t && !t.placeholder) t.placeholder = "Pour ses rappels";
+    const g = fc.querySelectorAll(".v9m-g");
+    if (neuve && g[1] && !fc.querySelector(".eg-h2")) g[1].insertAdjacentHTML("beforebegin", '<div class="eg-h2">En plus<small>facultatif</small></div>');
+    const ok = fc.querySelector(".v9m-ok");
+    if (ok && !ok.querySelector(".eg-t")) { [...ok.childNodes].forEach(n => { if (n.nodeType === 3) n.remove(); });
+      ok.insertAdjacentHTML("afterbegin", '<span class="eg-t">SMS pour son anniversaire<small>Elle est d’accord pour le recevoir</small></span>'); }
+    if (!neuve) { const b = fc.querySelector('[data-a="cli-ok"]'); if (b && !fc.querySelector(".eg-retour")) b.insertAdjacentHTML("afterend", `<button type="button" class="eg-retour" data-eg-retour="${b.dataset.id}">Revenir à sa fiche</button>`); }
+  }
+  function proposer() {
+    const pr = E.querySelector(".feuille .v9-pr"); if (!pr || pr.dataset.eg) return;
+    pr.dataset.eg = "1";
+    const h = pr.querySelector("h3"), m = h && /^Proposer la place à (.+)$/.exec(h.textContent.trim());
+    if (m) h.textContent = "Une place pour " + m[1];
+    const s = pr.querySelector(".v9-pr-s"); if (s && !/^Elle attend/.test(s.textContent)) s.textContent = "Elle attend : " + s.textContent.trim().toLowerCase();
+    const env = pr.querySelector(".v9-pr-env"); if (env && !env.querySelector("svg")) env.insertAdjacentHTML("afterbegin", ic("message", 18));
+    pr.querySelectorAll(".v9-pr-2 a[href^='tel:']").forEach(a => { if (!a.querySelector("svg")) a.insertAdjacentHTML("afterbegin", ic("tel", 17)); });
+  }
+  let raf = 0;
+  const tout = () => { raf = 0; try { liste(); fiche(); formulaire(); proposer(); } catch (e) { console.error(e); } };
+  new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(tout); }).observe(E, { childList: true, subtree: true, characterData: true });
+  tout();
+
+  /* ---------- « Revenir à sa fiche » (Modifier) ---------- */
+  addEventListener("click", e => {
+    const r = e.target.closest && e.target.closest("[data-eg-retour]"); if (!r) return;
+    e.stopPropagation(); e.preventDefault();
+    if (typeof feuilleCliente === "function" && r.dataset.egRetour) feuilleCliente(r.dataset.egRetour);
+  }, true);
+
+  /* ---------- Importer : d'abord « Depuis mes contacts » / « Depuis un fichier » (maquette), puis l'écran d'import de toujours ---------- */
+  let passe = false;
+  const ligneImp = (k, i, t, s) => `<div class="v9a-l" data-eg-imp="${k}" role="button" tabindex="0"><div class="v9a-av">${ic(i, 18)}</div><div class="v9a-tx"><b>${t}</b>${s ? `<span>${s}</span>` : ""}</div><span class="eg-chev"></span></div>`;
+  addEventListener("click", e => {
+    const t = e.target; if (!t.closest) return;
+    const b = t.closest('.vue[data-p="cl"] [data-s5="plusieurs"]');
+    if (b && !passe && typeof ouvre === "function") {
+      e.stopPropagation(); e.preventDefault();
+      ouvre(`<div class="v9s eg-imp"><div class="v9s-tete"><h3>Importer mes clientes</h3><p>Elles arrivent dans Clientes</p></div><div class="v9a-liste">`
+        + ligneImp("contacts", "tel", "Depuis mes contacts") + ligneImp("fichier", "doc", "Depuis un fichier", "Planity, Excel ou autre") + `</div></div>`);
+      return;
+    }
+    const l = t.closest(".fc .eg-imp [data-eg-imp]");
+    if (l) { e.stopPropagation(); e.preventDefault();
+      const k = l.dataset.egImp, o = E.querySelector('.vue[data-p="cl"] [data-s5="plusieurs"]'); if (!o) return;
+      passe = true; try { o.click(); } finally { passe = false; }
+      if (k === "contacts") setTimeout(() => { const c = E.querySelector('.fc [data-s5i="contacts"]'); if (c) c.click(); }, 60);
+    }
+  }, true);
+})();
