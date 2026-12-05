@@ -403,7 +403,6 @@
  </section>
  <section class="vz-page" data-p="cl">
   <div class="fi-haut fi-d"><div class="fi-g"><h3 class="fi-nom">Camille Leroy</h3><small>06 12 34 56 78</small></div></div>
-  <div class="fi-sw"><button tabindex="-1">Fiche</button><button tabindex="-1" class="on">Notes</button></div>
   <div data-e="e-notes"><div class="fi-k" style="margin-top:4px">Sa vie</div><div class="fi-carte">
     <div class="fi-lg"><span class="fi-ic2">${IC.metier}</span><div class="fi-qq">Son métier&nbsp;?</div><span class="vz-rep" data-r="m"></span></div>
     <div class="fi-lg"><span class="fi-ic2">${IC.animal}</span><div class="fi-qq">Un animal&nbsp;?<small class="vz-sous" data-r="a2"></small></div><span class="fi-on"><button tabindex="-1" data-r="a">Oui</button><button tabindex="-1">Non</button></span></div>
