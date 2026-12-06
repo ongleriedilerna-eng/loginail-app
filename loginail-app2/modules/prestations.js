@@ -15,6 +15,9 @@
   const st = document.createElement("style");
   st.textContent = `#E .feuille:has(.pr-haut){height:100%}
 #E .pr-haut{position:sticky;top:-12px;z-index:2;margin:4px -24px 0;padding:12px 24px 10px;background:var(--v-c,var(--creme))}
+/* 06/12 (Marie : « mes prestations, ça doit que aller en haut et en bas ») : la fenêtre a 16 px de bord (et plus 24) → le haut dépassait de 8 px et tout glissait à gauche et à droite */
+html.v9 #E .pr-haut{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+#E .feuille:has(.pr-haut){overflow-x:hidden;overscroll-behavior-x:none}
 #E .pr-haut+.liste{margin-top:2px!important}
 #E .pr-rang{position:relative;display:flex;align-items:center;gap:8px}
 #E .pr-haut>.btn.pr-plus{display:block;width:100%!important;height:44px;min-height:44px;margin:8px 0 0!important;padding:0 16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}

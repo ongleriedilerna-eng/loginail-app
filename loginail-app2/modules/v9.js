@@ -316,9 +316,10 @@ html.v9 #E .fc.v9-notes #tpl{margin:6px 0 4px}
 html.v9 #E .fc.v9-fc .tpl-ch button.on{background:var(--n9-nuit)!important;color:#fff!important}
 
 /* ---------- Réglages ---------- */
-html.v9 #E .v9-compte{display:flex;align-items:center;gap:14px;margin-top:20px;padding:14px 16px;background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(28,43,75,.04);cursor:pointer;transition:background .15s}
+html.v9 #E .v9-compte{display:flex;align-items:center;gap:14px;margin-top:20px;padding:12px 16px;min-height:60px;box-sizing:border-box;background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(28,43,75,.04);cursor:pointer;transition:background .15s}
 html.v9 #E .v9-compte:active{background:#F1F5FA}
-html.v9 #E .v9-init{width:60px;height:60px;border-radius:50%;background:var(--n9-ciel);display:grid;place-items:center;font:500 24px Jost,sans-serif;color:var(--n9-nuit);flex:none}
+/* 06/12 (Marie : « Mon salon est super grand comparé aux autres, ça sert à rien ; plus petit, l’écriture plus fine, comme les autres ») : même taille qu’une ligne de Réglages */
+html.v9 #E .v9-init{width:34px;height:34px;border-radius:50%;background:var(--n9-ciel);display:grid;place-items:center;font:400 16px Jost,sans-serif;color:var(--n9-nuit);flex:none}
 html.v9 #E .v9-compte .v9-tx b{display:block;font:500 16px/1.25 Jost,sans-serif;color:var(--n9-nuit)}
 html.v9 #E .v9-compte .v9-tx span{display:block;font:400 14px/1.3 Jost,sans-serif;color:var(--n9-gris);margin-top:2px}
 html.v9 body #E .vue[data-p="re"] .pro-carte.v9-plus{visibility:visible!important;display:block!important;margin-top:16px!important;border-radius:26px!important;padding:22px 20px 20px!important;background:linear-gradient(160deg,color-mix(in srgb,var(--n9-ciel) 45%,#fff),var(--n9-ciel))!important;border:0!important;box-shadow:none!important;text-align:left!important}

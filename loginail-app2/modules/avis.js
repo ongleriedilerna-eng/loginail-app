@@ -89,12 +89,14 @@
       if (vis < MAXV && cache.length && !bx.classList.contains("avg-tout")) { const c = cache[0]; c.classList.remove("avg-cache"); c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" }); }
       const reste = bx.querySelectorAll(".avg-l.avg-cache").length, v = bx.querySelector(".avg-voir");
       if (v) { if (reste) v.textContent = `Voir plus (${reste})`; else v.remove(); }
-      if (!bx.querySelector('[data-av="dem"]')) { const pas = bx.querySelector(".avg-pas"); if (pas) pas.outerHTML = '<span class="avg-fait">C’est fait pour ce soir ✓</span>'; } };
+      /* 06/12 (Marie : « faut pas qu'il y ait écrit que c'est envoyé, juste qu'il n'y ait plus la cliente ») : plus de « C'est fait pour ce soir ✓ » ;
+         la dernière envoyée → la fenêtre se ferme et la ligne « Demande des avis Google » s'en va de l'Accueil */
+      if (!bx.querySelector('[data-av="dem"]') && bx.closest(".feuille")) ferme(); };
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !l.animate) return fin();
     const h = l.getBoundingClientRect().height; l.style.overflow = "hidden";
     l.animate([{ height: h + "px", opacity: 1 }, { height: "0px", opacity: 0, paddingTop: "0px", paddingBottom: "0px" }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" }).onfinish = fin; }
   function carte() { const o = lit(); if (!o.on || o.ferme === ilya() || !S.user || !N() || !S.tous) return "";
-    const L = liste(); if (L.encore || !L.cl.length) return "";
+    const L = liste(); if (L.encore || !L.reste.length) return "";   /* 06/12 : plus personne à qui demander → rien du tout (avant : « C'est fait pour ce soir ✓ ») */
     const n = L.reste.length, sansLien = !lien();
     /* 06/12 (Marie : « il faut celles qui sont venues, genre max 5 clientes et après "voir plus", et que ça s'enlève quand on a cliqué sur envoyer ») :
        seulement celles à qui on n'a pas encore demandé, les 5 plus récentes ; les autres derrière « Voir plus » ; « Envoyer » touché → la ligne s'en va */
