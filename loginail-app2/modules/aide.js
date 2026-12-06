@@ -68,7 +68,10 @@ label.btn{display:flex!important;align-items:center;justify-content:center}
     const l = document.querySelector(".fc .ai-l"); if (l) l.innerHTML = liste(); const f = document.querySelector(".feuille"), m = document.querySelectorAll(".fc .ai-m"); if (f && m.length > 1) f.scrollTop = m[m.length - 2].offsetTop - 20; }
   const acc0 = VUES.acc;
   VUES.acc = () => { const h = acc0(), i = h.indexOf("</h1></div>"); if (i < 0) return h; const j = i + "</h1></div>".length;
-    return h.slice(0, j) + `<button class="ai-b" data-ai="ouvrir" aria-label="Besoin d’aide ?"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.1 2.6c-.8.4-1.3 1.1-1.3 2v.6"/><circle cx="12" cy="17.6" r=".6" fill="currentColor" stroke="none"/></svg></button>` + h.slice(j); };
+    /* 06/12 (Marie : « à la place du besoin d'aide, on met Partager mes dispos, comme ça il est directement là-haut ») :
+       le rond « ? » de l'Accueil devient le rond « Partager mes dispos » (même fenêtre que la ligne de l'Accueil, v9-clientes.js) ;
+       l'aide reste dans Réglages › Besoin d'aide. */
+    return h.slice(0, j) + `<button class="ai-b" data-v9="dispos" aria-label="Partager mes dispos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></button>` + h.slice(j); };
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-ai]"); if (!a) return; e.stopPropagation(); const k = a.dataset.ai;
     if (k === "ouvrir") feuilleAide(); else if (k === "sug") demande(a.textContent.trim());
     else if (k === "autre") window.open("https://wa.me/33745266189?text=" + encodeURIComponent(msgAide() + " "), "_blank", "noopener"); }, true);
