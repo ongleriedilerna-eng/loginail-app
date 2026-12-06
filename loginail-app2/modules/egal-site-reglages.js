@@ -112,9 +112,12 @@ ${F} .fc .liste{border:0!important;border-radius:22px!important;box-shadow:0 1px
     return `<div class="eg-ap"><div class="eg-ap-t">${JOURS[j.getDay()]} ${j.getDate()} ${MOIS[j.getMonth()]}</div><div class="eg-ap-c">${ini ? `<div class="eg-ap-i">${echappe(ini)}</div>` : ""}<div><b>${d ? hFin(d) : "Ta journée"}</b><span>${nom ? echappe(nom + (pr ? ", " + pr : "")) : "Ta prochaine cliente se verra ici"}</span></div></div><div class="eg-ap-b"><i></i><i></i></div></div>`;
   };
   const NOMS_SALON = { "s-p": "Prénom", "s-s": "Salon", "s-v": "Ville", "s-t": "Téléphone" };
+  /* 06/12 (Marie : « quand il n'y a pas une info, il faut écrire quelque chose, pour qu'elle comprenne qu'elle peut écrire ») : un texte gris dans chaque case vide */
+  const AIDE_SALON = { "s-p": "Ton prénom", "s-s": "Nom de ton salon", "s-v": "Ta ville", "s-t": "Ton numéro" };
   let PAGE_COUL = { de: 0, vers: null, t: 0 };   /* 06/12 : la page de ronds où elle est (Couleur de mon appli) */
   const retouche = () => {
-    const fc = E.querySelector(".feuille .fc"); if (!fc || !E.querySelector(':scope>.vue.on:is([data-p="si"],[data-p="re"])')) return;
+    const fc = E.querySelector(".feuille .fc"); if (fc) fc.classList.toggle("eg-salon", !!fc.querySelector(".form #s-p"));   /* voir « Mon salon » plus bas */
+    if (!fc || !E.querySelector(':scope>.vue.on:is([data-p="si"],[data-p="re"])')) return;
     const coul = fc.querySelector('.v9sh[data-v9sh="couleur"]');
     if (coul && !coul.querySelector(".eg-ap")) { const pal = coul.querySelector(".v9sh-pal"); if (pal) { pal.insertAdjacentHTML("beforebegin", apercu()); pal.insertAdjacentHTML("afterend", '<p class="eg-astuce">Toute l’appli change tout de suite, regarde derrière. Ton site garde ses propres couleurs.</p>');
       /* 06/12 (Marie : « il faut qu'elle puisse voir, il faut que le carré soit toujours là ») : avec 21 couleurs, le titre et l'aperçu restent en haut, seuls les ronds défilent dessous */
@@ -156,10 +159,13 @@ ${F} .fc .liste{border:0!important;border-radius:22px!important;box-shadow:0 1px
     }
     const chP = fc.querySelector('input[placeholder="Rechercher une prestation"]'); if (chP) chP.placeholder = "Rechercher";   /* maquette */
     const sp = fc.querySelector(".form #s-p");
-    if (sp && !fc.classList.contains("eg-salon")) {
-      fc.classList.add("eg-salon");
+    /* 06/12 : la fenêtre (.fc) sert à toutes les feuilles ; avant, « eg-salon » y restait collé après la 1re ouverture → à la 2e ouverture de Mon salon, plus de noms courts ni de « Ce que voient tes clientes »
+       (titre collé sur la carte), et les autres feuilles prenaient son habillage. Maintenant la marque est sur la case, et la classe suit la feuille ouverte. */
+    if (sp && !sp.dataset.egSalon) {
+      sp.dataset.egSalon = "1";
       Object.keys(NOMS_SALON).forEach(id => { const i = fc.querySelector("#" + id), l = i && i.closest("label"); if (!l) return;
-        const t = [...l.childNodes].find(x => x.nodeType === 3 && x.textContent.trim()); if (t) t.textContent = NOMS_SALON[id]; });
+        const t = [...l.childNodes].find(x => x.nodeType === 3 && x.textContent.trim()); if (t) t.textContent = NOMS_SALON[id];
+        if (!i.placeholder) i.placeholder = AIDE_SALON[id]; });
       const h = fc.querySelector(":scope>h3"); if (h && !h.nextElementSibling.classList.contains("sous")) h.insertAdjacentHTML("afterend", '<div class="sous">Ce que voient tes clientes</div>');
     }
   };
@@ -202,6 +208,7 @@ ${F} .fc.eg-salon .form label+label::before{content:"";position:absolute;top:0;l
 ${F} .fc.eg-salon .form label:has(#s-v){order:3}${F} .fc.eg-salon .form label:has(#s-t){order:4}
 ${F} .fc.eg-salon .form input{height:50px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;border-radius:0!important;font:400 16px Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40)!important}
 ${F} .fc.eg-salon>.vb-btn{margin-top:16px!important}
+${F} .fc.eg-salon .form input::placeholder{color:var(--n9-gris,#6E7A8E)!important;opacity:.75!important}
 /* « Mes horaires » : petites cases grises « de … à … » (maquette), les heures restent écrites « 9 h » (règle Loginail) */
 ${F} .fc :is(.cs-h[data-cs-j],.cs-p) .cs-hr{text-transform:lowercase;gap:10px!important}
 ${F} .fc :is(.cs-h[data-cs-j],.cs-p) .cs-hr :is(input,select){flex:0 0 92px!important;height:34px!important;line-height:34px!important;border-radius:10px!important;background:rgba(31,43,64,.06)!important;font:400 16px Jost,sans-serif!important}
