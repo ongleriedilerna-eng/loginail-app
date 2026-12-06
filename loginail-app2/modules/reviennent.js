@@ -17,11 +17,11 @@
 #E .rv2-rd{display:block;position:relative;width:50px;height:50px;margin:0 auto 6px}
 #E .rv2-rd svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 #E .rv2-rd circle{fill:none;stroke-width:3.5}#E .rv2-rd .f{stroke:var(--v-rose,#F1E4E6)}#E .rv2-rd .v{stroke:var(--v-acc,#B5475E);stroke-linecap:round}
-#E .rv2-p.retard .v{stroke:${ROUGE}}
+#E .rv2-p.retard .v{stroke:var(--n9-nuit,var(--v-fonce,#1C2B4B))}   /* 06/12 (Marie : « c'est quoi ce truc rouge, c'est pas beau ») : en retard = rond plein de la couleur de l'appli, plus de rouge */
 #E .rv2-av{position:absolute;inset:6px;border-radius:50%;display:grid;place-items:center;background:var(--v-rose,#F5E6E4);color:var(--v-acc,#B5475E);font-size:17px;font-weight:500}
 #E .rv2-p b{display:block;font-weight:400;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .rv2-p small{display:block;font-size:11.5px;color:var(--v-acc,#B5475E);margin-top:1px;white-space:nowrap}
-#E .rv2-p.retard small{color:${ROUGE}}
+#E .rv2-p.retard small{color:var(--n9-gris,var(--v-doux,#6E7A8E))}
 #E .rv2-o{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s cubic-bezier(.2,.8,.2,1)}#E .rv2-o>div{overflow:hidden}#E .rv2-o.on{grid-template-rows:1fr}
 #E .rv2-c{margin:6px 0 16px;background:#fff;border-radius:20px;padding:14px 16px;text-align:left}
 #E .rv2-c p{margin:0;font-size:14px;line-height:1.35}#E .rv2-c p b{font-weight:500}

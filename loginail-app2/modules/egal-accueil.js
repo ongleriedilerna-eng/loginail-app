@@ -68,7 +68,10 @@
         const dd = r.dataset.deb ? new Date(r.dataset.deb) : null, now = new Date();
         if (dd && !isNaN(dd) && !memeJour(dd, now)) { const dm = new Date(now); dm.setDate(dm.getDate() + 1);
           if (lab) lab.textContent = "Ta prochaine cliente, " + (memeJour(dd, dm) ? "demain" : JC[dd.getDay()] + " " + dd.getDate());
-          pc.classList.add("eg-autre-jour"); }
+          pc.classList.add("eg-autre-jour");
+          /* 06/12 (Marie : « à droite ça fait vide », puis « A · calendrier ») : à la place du rond, une petite page de calendrier « LUN. / 7 » */
+          const cal = document.createElement("div"); cal.className = "eg-cal"; cal.setAttribute("aria-hidden", "true");
+          cal.innerHTML = `<i>${["DIM.", "LUN.", "MAR.", "MER.", "JEU.", "VEN.", "SAM."][dd.getDay()]}</i><b>${dd.getDate()}</b>`; haut.appendChild(cal); }
         else { r.setAttribute("role", "img"); r.innerHTML = anneau(); haut.appendChild(r); }
         pc.prepend(haut);
         /* « Pose gel, remplissage, 45 € » */
@@ -199,6 +202,9 @@ ${A} .v-prochain .eg-haut>div:first-child{min-width:0}
 ${A} .v-prochain .v-lab{display:block;padding:0!important;margin:0!important}
 ${A} .v-prochain .v-grand{margin:6px 0 0!important;padding:0!important}
 ${A} .v-prochain .v-grand b{font:300 44px/1 Jost,sans-serif!important;letter-spacing:-.02em!important;display:block}
+${A} .eg-cal{flex:none;width:64px;margin-left:auto;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--n9-trait),0 6px 16px -8px rgba(28,43,75,.25);text-align:center}
+${A} .eg-cal i{display:block;font:600 11.5px/1 Jost,sans-serif;letter-spacing:.06em;font-style:normal;color:#fff;background:var(--n9-bleu);padding:6px 0 5px}
+${A} .eg-cal b{display:block;font:500 30px/1 Jost,sans-serif;color:var(--n9-nuit);padding:7px 0 9px}
 ${A} .eg-rond{position:relative;width:78px;height:78px;flex:none;display:grid;place-items:center;align-content:center;pointer-events:none}
 ${A} .eg-rond svg{position:absolute;inset:0;width:100%;height:100%}
 ${A} .eg-rond circle{fill:none;stroke-width:5}
