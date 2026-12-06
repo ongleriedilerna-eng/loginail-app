@@ -160,6 +160,18 @@ html.v9 #E .eg-imp .v9a-l::before{left:62px!important}
 html.v9 #E .eg-imp .eg-chev{flex:none;width:9px;height:15px;margin-right:2px;background:#B4BDCA;-webkit-mask:${M_CHEV} center/contain no-repeat;mask:${M_CHEV} center/contain no-repeat}
 @media (max-width:350px){html.v9 #E .feuille .v9s-tete h3,html.v9 #E .v9-pr h3,${FO} .fc>h3{font-size:19px!important}}
 @media (prefers-reduced-motion:reduce){${CL} .v-cherche>.tris{animation:none}}
+/* 06/12 (Marie : « les clientes, c'est écrit un peu trop gros ») : liste plus fine — nom 15, ligne du dessous 13, rond 36 */
+${CL} .cli{min-height:56px!important;padding:9px 14px 9px 16px!important;gap:12px!important}
+${CL} .cli+.cli::before{left:64px!important}
+${CL} .cli .av{width:36px!important;height:36px!important;font-size:13px!important}
+${CL} .cli .t b{font-size:15px!important;line-height:1.25!important}
+${CL} .cli .t span{font-size:13px!important;margin-top:1px!important}
+${CL} .su-rel{width:calc(100% - 8px)!important;min-width:0!important;min-height:56px!important;padding:9px 14px 9px 16px!important;gap:12px!important}
+${CL} .su-rel::before{width:36px!important;height:36px!important}
+${CL} .su-rel .eg-ic{left:25px!important}
+${CL} .su-rel>div{font-size:15px!important}
+${CL} .su-rel>div span{font-size:13px!important;margin-top:1px!important}
+${CL} .v-lettre{font-size:14px!important;margin-top:16px!important;margin-bottom:6px!important}
 `;
   document.head.appendChild(st);
 
