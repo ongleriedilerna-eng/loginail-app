@@ -49,9 +49,15 @@
   const reduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- les données (les vraies : S.clientes, S.tous, S.rdv, prestasDispo()) ---------- */
+  /* 06/12 (Marie : « quand je tape son prénom, ça met du temps ») : la liste est faite UNE fois par dessin (avant : refaite des centaines de fois,
+     pour chaque jour, chaque cliente trouvée…) ; elle se refait toute seule au dessin suivant */
+  let cacheRdv = null;
   function tousRdv() {
+    if (cacheRdv) return cacheRdv;
     const m = new Map(); (S.tous || []).concat(S.rdv || []).forEach(r => r && r.id && m.set(r.id, r));
-    return [...m.values()].filter(r => r.statut !== "annule");
+    cacheRdv = [...m.values()].filter(r => r.statut !== "annule");
+    Promise.resolve().then(() => { cacheRdv = null; });
+    return cacheRdv;
   }
   const horaires = () => { try { return ((S.site && S.site.donnees) || (typeof brouillon === "function" && brouillon()) || {}).horaires || []; } catch (e) { return []; } };
   /* les heures d'un jour : null = fermé (horaires, congés) ou passé */
@@ -182,9 +188,14 @@
     const c = V.cli;
     if (c) return `<div class="nr-sous"><b>La cliente</b></div>
       <div class="nr-res nr-ap"><span class="nr-rond">${esc((prenomDe(c)[0] || "?").toUpperCase())}</span><b>${esc(c.neuve ? c.nom : nomCli(c))}<small>${esc(sousCliente(c))}</small></b><button type="button" class="nr-lien" data-nr="autre-cli">Changer</button></div>`;
+    return `<div class="nr-sous"><b>La cliente</b></div>
+      <label class="nr-champ">${ico.loupe}<input id="nr-cli" type="text" placeholder="Tape son prénom" value="${esc(V.cherche)}" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Ta cliente"></label>
+      <div class="nr-cli-l">${clientesTrouvees()}</div>`;
+  }
+  /* 06/12 : seulement ce qui est sous le champ ; à chaque lettre tapée, on ne redessine QUE ça (le champ et le clavier ne bougent plus) */
+  function clientesTrouvees() {
     const q = sansAcc(V.cherche);
-    let h = `<div class="nr-sous"><b>La cliente</b></div>
-      <label class="nr-champ">${ico.loupe}<input id="nr-cli" type="text" placeholder="Tape son prénom" value="${esc(V.cherche)}" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Ta cliente"></label>`;
+    let h = "";
     if (q) {
       const res = (S.clientes || []).filter(x => sansAcc(nomCli(x)).split(/[\s-]+/).some(m => m.startsWith(q)) || sansAcc(nomCli(x)).startsWith(q))
         .sort((a, b) => nomCli(a).localeCompare(nomCli(b))).slice(0, 5);
@@ -283,7 +294,11 @@
     const nr = fiche(); if (!nr || !V) return;
     const corps = nr.querySelector(".nr-corps"), sc = E.querySelector(".feuille"), haut = sc ? sc.scrollTop : 0;
     let h = blocCliente() + blocPresta();
-    if (V.depart === "heure" && !V.rouvre && V.jour && V.heure != null) h += `<div class="nr-sous"><b>Quand</b></div><div class="nr-res">${ico.cal}<b>${esc(court(V.jour))} à ${hDit(V.heure)}<small>l’heure que tu as touchée</small></b><button type="button" class="nr-lien" data-nr="rouvre">Changer</button></div>`;
+    /* 06/12 (Marie : « quand je clique déjà sur le jour, ça sert à rien de l'ouvrir en grand ») : le jour et l'heure sont déjà choisis →
+       la fenêtre prend seulement la hauteur de ce qu'elle contient (comme la liste d'attente vide) ; « Changer » → elle redevient grande */
+    const petite = V.depart === "heure" && !V.rouvre && V.jour && V.heure != null;
+    if (sc) sc.classList.toggle("nr-court", !!petite);
+    if (petite) h += `<div class="nr-sous"><b>Quand</b></div><div class="nr-res">${ico.cal}<b>${esc(court(V.jour))} à ${hDit(V.heure)}<small>l’heure que tu as touchée</small></b><button type="button" class="nr-lien" data-nr="rouvre">Changer</button></div>`;
     else h += blocJours() + blocJournee();
     corps.innerHTML = h;
     nr.querySelector(".nr-bas").innerHTML = bas();
@@ -424,7 +439,7 @@
   }, true);
   document.addEventListener("input", e => {
     if (!V) return;
-    if (e.target.id === "nr-cli") { V.cherche = e.target.value; dessine(true); }
+    if (e.target.id === "nr-cli") { V.cherche = e.target.value; const l = fiche() && fiche().querySelector(".nr-cli-l"); if (l) l.innerHTML = clientesTrouvees(); else dessine(true); }
     else if (e.target.id === "nr-cherche-p") { V.q = e.target.value; const l = fiche() && fiche().querySelector(".nr-tl"); if (l) l.innerHTML = listeTout(); }
   });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && (e.target.id === "nr-cli" || e.target.id === "nr-cherche-p")) { e.preventDefault(); e.target.blur(); } });
@@ -439,6 +454,7 @@
   const st = document.createElement("style"); st.id = "nouveau-rdv-css";
   st.textContent = `
 #E .feuille.nr-f{top:auto!important;height:calc(100% - max(46px, env(safe-area-inset-top,0px) + 8px))!important;max-height:none!important;border-radius:28px 28px 0 0!important;background:var(--n9-fond,#F8FBFE)!important;padding:8px 16px 0!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+#E .feuille.nr-f.nr-court{height:auto!important;max-height:calc(100% - max(46px, env(safe-area-inset-top,0px) + 8px))!important}
 #E .feuille.nr-f::-webkit-scrollbar{display:none}
 #E .feuille.nr-f>.poig{width:38px;height:5px;border-radius:3px;background:rgba(31,43,64,.18)}
 #E .feuille.nr-f .fe-x{width:34px!important;height:34px!important;top:22px!important;right:16px!important;border-radius:50%!important;border:0!important;background:var(--n9-past,#E6F1FB)!important;box-shadow:none!important;color:var(--n9-nuit,#1C2B4B)!important;font-size:0!important;display:grid;place-items:center;z-index:8}
