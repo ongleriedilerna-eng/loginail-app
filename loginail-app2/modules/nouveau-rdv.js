@@ -7,7 +7,8 @@
    · Prestation : grille 2 colonnes, rien de choisi d'avance sauf son habituelle (« habituelle »). Choisie → la grille se range :
      « Prestation : Remplissage », « 1 h 15 · 45 € » + « Changer » (ni cadre ni logo) ; les petits plus en 3 cases dessous.
      D223 : 1 prestation → choisie toute seule, pas de « Changer » ; 2 à 6 → toutes (nombre impair : la dernière sur toute la largeur) ;
-     plus de 6 → les 5 les plus faites (3 derniers mois) + « Voir les N → » (toutes, rangées Mains / Pieds / Dépose / Autres, avec recherche).
+     plus de 6 → les 5 les plus faites (3 derniers mois) + « Autres prestations » : touchée, les autres s'ajoutent DANS la grille, sur place
+     (Marie, 06/12, D231 : « il faut pas que ça s'ouvre dans une autre page, ça fait des clics pour rien » ; remplace « Voir les N → » et sa page à part).
    · Jour : « Autre date » en 1re case, puis lun. → sam. ; flèches ‹ › ; glisser le doigt sur les jours = semaine suivante / d'avant
      (suit le doigt, résiste vers le passé) ; « x libres » / « complet » ; la semaine de son retour s'affiche seule, son jour marqué « retour ».
    · Heure : toute la journée en grille de 4, libres en vert (heures collées aux rendez-vous, comme « Mes dispos »), déjà prises en bleu avec le prénom ;
@@ -196,10 +197,10 @@
     return h;
   }
 
-  function visibles() {   /* D223 : toutes si ≤ 6 ; sinon l'habituelle + les plus faites + « Voir les N → » */
+  function visibles() {   /* D223 : toutes si ≤ 6 ; sinon l'habituelle + les plus faites + « Autres prestations » (D231 : la grille se déplie sur place) */
     const N = compte(), L = P(), hb = V.cli && habituelleDe(V.cli), h = hb ? hb.i : null;
     const tous = bases().slice().sort((a, b) => (N[L[b].nom] || 0) - (N[L[a].nom] || 0) || a - b);
-    if (tous.length <= MAX) return { liste: h != null ? [h].concat(tous.filter(i => i !== h)) : tous, voir: false, h };
+    if (tous.length <= MAX || V.deplie) return { liste: h != null ? [h].concat(tous.filter(i => i !== h)) : tous, voir: false, h };
     let top = tous.slice(0, GARDE);
     if (h != null) top = [h].concat(top.filter(i => i !== h)).slice(0, GARDE);
     if (V.p != null && !top.includes(V.p)) top = [V.p].concat(top).slice(0, GARDE);
@@ -214,10 +215,10 @@
     if (V.p != null && !V.prestaOuverte) return `<div class="nr-sous nr-pt-t nr-ap"><b>Prestation : <strong>${esc(L[V.p].nom)}</strong></b><span>${esc(dur(duree()))} · ${esc(euro(prix()))}${n > 1 ? '<button type="button" class="nr-lien" data-nr="presta-change">Changer</button>' : ""}</span></div>${petits}`;
     if (!n) return petits;
     const { liste, voir, h } = visibles(), cases = liste.map(i => ({ i })); if (voir) cases.push({ voir: true });
-    return `<div class="nr-sous"><b>La prestation</b><span>${n > MAX ? n + " au total" : ""}</span></div>
+    return `<div class="nr-sous"><b>La prestation</b><span></span></div>
       <div class="nr-grille">${cases.map((x, k) => { const large = k === cases.length - 1 && cases.length % 2 === 1 ? " large" : "";
-        if (x.voir) return `<button type="button" class="nr-case voir${large}" data-nr="voir">Voir les ${n} →</button>`;
-        return `<button type="button" class="nr-case${V.p === x.i ? " on" : ""}${large}" data-nr="presta" data-i="${x.i}">${esc(L[x.i].nom)}${h === x.i ? '<span class="nr-hab">habituelle</span>' : ""}</button>`; }).join("")}</div>${petits}`;
+        if (x.voir) return `<button type="button" class="nr-case voir${large}" data-nr="voir">Autres prestations</button>`;
+        return `<button type="button" class="nr-case${V.p === x.i ? " on" : ""}${large}${V.vientDeDeplier && k >= GARDE ? " nr-ap" : ""}" data-nr="presta" data-i="${x.i}">${esc(L[x.i].nom)}${h === x.i ? '<span class="nr-hab">habituelle</span>' : ""}</button>`; }).join("")}</div>${petits}`;
   }
 
   function blocJours() {
@@ -396,7 +397,7 @@
     if (a === "autre-cli") { V.cli = null; V.cherche = ""; dessine(true); return; }
     if (a === "presta-change") { V.prestaOuverte = true; dessine(); return; }
     if (a === "presta" || a === "choisit") { V.prestaFixe = false; V.p = i; V.plus = []; V.prestaOuverte = false; V.tout = false; sortHeure(); dessine(); return; }
-    if (a === "voir") { V.tout = true; V.q = ""; const c = nr.querySelector("#nr-cherche-p"); if (c) c.value = ""; dessine(); return; }
+    if (a === "voir") { V.deplie = true; V.vientDeDeplier = true; dessine(); V.vientDeDeplier = false; return; }   /* D231 : sur place, pas de page à part */
     if (a === "ferme-tout") { V.tout = false; dessine(); return; }
     if (a === "plus") { V.plus = V.plus.includes(i) ? V.plus.filter(x => x !== i) : V.plus.concat(i); sortHeure(); dessine(); return; }
     if (a === "sem") { changeSemaine(+b.dataset.v); return; }
