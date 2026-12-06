@@ -94,17 +94,25 @@
   }
   window.actualiseAppli = actualise;
 
+  /* 06/12 (Marie, Clientes : « je scrolle, ça se charge bizarrement ») : comme l'iPhone, on ne recharge que sur un VRAI geste de tirer :
+     1 · pas juste après un défilement : si la liste vient d'arriver en haut en glissant (élan), le geste suivant fait défiler, il ne recharge pas ;
+     2 · le doigt doit d'abord descendre franchement (10 px) : un doigt qui « roule » en se posant ne bloque plus la liste ;
+     3 · le doigt remonte au-dessus de son départ : on lâche le geste (rien ne tourne). */
+  const PENTE = 10, CALME = 400; let defile = 0;
+  document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("vue")) defile = performance.now(); }, true);
   E.addEventListener("touchstart", ev => {
     y0 = null; tire = false; attrape = false; if (ev.touches.length > 1 || !libre()) return;
     if (ev.target.closest("input,textarea,select,.idx,.tris,.calm,iframe") || !enHaut(ev.target)) return;
+    if (cur <= .3 && performance.now() - defile < CALME) return;   /* la liste bougeait encore à l'instant : c'est un défilement */
     if (cur <= .3 && enCours) return;   /* rechargement silencieux en cours (retour dans l'appli) : on ne tire pas par-dessus */
     vue = E.querySelector(".vue.on"); sh = HAUT();
     if (cur > .3) { stop(); attrape = true; raw0 = inv(cur); } else { raw0 = 0; cur = 0; mesureAncre(); }   /* rattrapée en plein vol : on repart d'où elle est */
     y0 = ev.touches[0].clientY; x0 = ev.touches[0].clientX; pts = [];
   }, { passive: true });
   E.addEventListener("touchmove", ev => {
-    if (y0 == null) return; const d = ev.touches[0].clientY - y0, dx = Math.abs(ev.touches[0].clientX - x0);
-    if (!tire && !attrape) { if (d <= 2 || dx > d) { if (d < -2 || dx > 8) y0 = null; return; } if (!enHaut(ev.target)) { y0 = null; return; } }
+    if (y0 == null) return; let d = ev.touches[0].clientY - y0; const dx = Math.abs(ev.touches[0].clientX - x0);
+    if (!tire && !attrape) { if (d <= PENTE || dx > d) { if (d < -2 || dx > 8) y0 = null; return; } if (!enHaut(ev.target) || performance.now() - defile < CALME) { y0 = null; return; } y0 += PENTE; d -= PENTE; }   /* on part de là : pas de saut */
+    else if (!attrape && !charge && d < -2) { y0 = null; tire = false; cur = 0; pose(0); R().style.opacity = 0; return; }   /* remonte au-dessus du départ : on lâche */
     tire = true; if (ev.cancelable) ev.preventDefault();
     cur = rb(raw0 + d); pose(cur); pts.push([performance.now(), cur]); if (pts.length > 8) pts.shift();
     if (!charge) { traits(Math.min(1, cur / SEUIL)); if (cur >= SEUIL && !enCours) arme(); }
