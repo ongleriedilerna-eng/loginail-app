@@ -137,7 +137,23 @@
   const sansPoints = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) { if (!/\s·\s/.test(n.nodeValue)) continue; const q = n.parentNode && n.parentNode.closest && n.parentNode.closest(".q");
       n.nodeValue = q ? presta(n.nodeValue.replace(/\s·\s(\S)/g, (m, l) => ", " + l.toLowerCase())) : n.nodeValue.replace(/\s·\s/g, ", "); } };
+  /* 06/12 (Marie : « dans Accueil, c'est beaucoup trop bas… il faut que tout soit au même niveau que Décembre, Clientes et Réglages ») :
+     la date tient sur UNE ligne, comme les titres des autres onglets ; seulement si elle est trop longue pour l'écran, elle rétrécit juste ce qu'il faut */
+  const TT = 28.33;
+  const uneLigne = () => {
+    const h = E.querySelector(':scope>.vue.on[data-p="acc"] .v-haut .tete h1'); if (!h) return;
+    /* la place : la largeur de l'écran moins ses marges (16 px de chaque côté + 4 px des titres) ; le titre ne doit jamais l'élargir */
+    const v = h.closest(".vue"), cs = getComputedStyle(v);
+    const dispo = Math.floor(v.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4), cle = h.textContent + "|" + dispo;
+    if (dispo <= 0 || h.dataset.egL === cle) return;
+    h.style.removeProperty("font-size"); h.style.removeProperty("line-height");
+    const r = document.createRange(); r.selectNodeContents(h);
+    const besoin = Math.ceil(r.getBoundingClientRect().width), t = besoin > dispo ? Math.floor(TT * dispo / besoin * 10) / 10 : 0;
+    if (t) { h.style.setProperty("font-size", t + "px", "important"); h.style.setProperty("line-height", (t * 1.296).toFixed(1) + "px", "important"); }
+    h.dataset.egL = cle;
+  };
   const traite = () => {
+    uneLigne();
     E.querySelectorAll(':scope>.vue.on[data-p="acc"] .rv2-o .rv2-c').forEach(sansPoints);
     const f = E.querySelector(".feuille"), fc = f && f.querySelector(".fc"); if (!fc) return;
     const h3 = fc.querySelector(":scope>h3"), t = h3 ? h3.textContent.trim() : "", a = E.classList.contains("fe") && accOn() && MIENNES.test(t) && !fc.querySelector(".v9s");
@@ -150,6 +166,10 @@
     fc.dataset.egVu = t + fc.childElementCount;
   };
   new MutationObserver(() => { try { traite(); } catch (e) { console.error(e); } }).observe(E, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  /* l'écriture des titres arrive un peu après l'ouverture, et le téléphone peut tourner : on remesure */
+  const remesure = () => { const h = E.querySelector('.vue[data-p="acc"] .v-haut .tete h1'); if (h) delete h.dataset.egL; uneLigne(); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(remesure);
+  addEventListener("resize", remesure);
 
   /* ---------- le dessin (valeurs de la maquette v9) ---------- */
   const A = 'html.v9 body #E .vue[data-p="acc"]';
@@ -157,10 +177,10 @@
   st.textContent = `
 /* 1 · la page : cartes à 16 px, titres à 20 px (la maquette) */
 ${A}{padding-left:16px!important;padding-right:16px!important}
-${A} .v-haut .tete>div:first-child{padding:0 0 0 4px!important;min-width:0;flex:1 1 100%}
+${A} .v-haut .tete>div:first-child{padding:0 0 0 4px!important;min-width:0;max-width:100%;flex:1 1 100%}
 /* LoginailTitre = General Sans grossie de 120 % (polices.css) : 28,33 px ici = 34 px de la maquette */
-${A} .v-haut .tete h1{font:700 28.33px/36.72px LoginailTitre,Jost,sans-serif!important;letter-spacing:-.68px!important;white-space:normal!important;margin:0!important;padding:2px 0 0!important;color:var(--n9-nuit)!important}
-${A} .v-haut .tete h1 em{font:inherit!important;color:inherit!important;white-space:normal!important;display:inline!important}
+${A} .v-haut .tete h1{font:700 28.33px/36.72px LoginailTitre,Jost,sans-serif!important;letter-spacing:-.68px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;margin:0!important;padding:2px 0 0!important;color:var(--n9-nuit)!important}
+${A} .v-haut .tete h1 em{font:inherit!important;color:inherit!important;white-space:nowrap!important;display:inline!important}
 ${A} .v-haut .tete{margin-top:-2px!important}
 ${A} .v-haut .tete>.v-btns{margin-right:4px}
 /* 2 · la carte « Ta prochaine cliente » */
