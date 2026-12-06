@@ -159,12 +159,22 @@
 
   /* ---------- 6 · la fenêtre ---------- */
   const z = q => E.querySelector(".fc .md " + q);
+  const enPage = () => !!E.querySelector(".fc .md.page");
+  /* 06/12 : la semaine regardée, écrite sous le grand titre (comme « 3 rendez-vous cette semaine » dans le Planning) */
+  function periode() {
+    const l = lundi(), f = plusJours(l, dimanche() ? 6 : 5), q = D.wk === 0 ? "Cette semaine" : D.wk === 1 ? "La semaine prochaine" : "Dans " + D.wk + " semaines";
+    return `${q}, du ${l.getDate() === 1 ? "1er" : l.getDate()}${l.getMonth() === f.getMonth() ? "" : " " + ab(l)} au ${f.getDate() === 1 ? "1er" : f.getDate()} ${ab(f)}`;
+  }
   const ouverte = () => !!(D && E.classList.contains("fe") && E.querySelector(".fc .md"));
   const IC = {
     chev: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>',
     env: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>',
     sol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
     lune: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h18M6.5 17a5.5 5.5 0 0 1 11 0M12 6.5v2M5 9.5l1.4 1.4M19 9.5l-1.4 1.4"/></svg>',
+    copie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 8.5V6.5a3 3 0 0 0-3-3h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h2"/></svg>',
+    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v2a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-2"/></svg>',
+    mois: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 9.8h17M8 3v3.6M16 3v3.6M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/></svg>',
+    enleve: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
     story: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg>' };
   const FILTRES = [[1, "Matin", IC.sol], [2, "Après-midi", IC.lune]];
   const ab = d => MOISC[d.getMonth()];
@@ -187,7 +197,7 @@
     const C = colonnes(), l = C[0], f = plusJours(lundi(), 6), [H0, H1] = plage(), hor = horaires(), dm = dur(), hb = toutes() ? PAS : Math.max(dm, PAS);   /* « Toutes » : une heure toutes les 30 min → pastilles de 30 min */
     const titre = l.getMonth() === f.getMonth() ? `${l.getDate()} – ${f.getDate()} ${MOIS[f.getMonth()]}` : `${l.getDate()} ${ab(l)} – ${f.getDate()} ${ab(f)}`;
     let g = `<div class="md-st"><button class="md-fl" data-md="sav" ${D.wk <= 0 ? "disabled" : ""} aria-label="Semaine d’avant">‹</button><div><b>${titre}</b><small>${D.wk === 0 ? "cette semaine" : D.wk === 1 ? "semaine prochaine" : "dans " + D.wk + " semaines"}</small></div><button class="md-fl" data-md="sap" ${D.wk >= derniere() ? "disabled" : ""} aria-label="Semaine d’après">›</button></div>`;
-    g += `<div class="md-sg"><div class="md-ax">${Array.from({ length: H1 - H0 + 1 }, (_, i) => `<span style="top:${i * H}px">${H0 + i}h</span>`).join("")}</div>`;
+    g += `<div class="md-sg"><div class="md-ax">${Array.from({ length: H1 - H0 + 1 }, (_, i) => `<span style="top:${i * H}px">${H0 + i}${enPage() ? "" : "h"}</span>`).join("")}</div>`;
     g += C.map(d => {
       const j = jourL(d), ferme = !j || !ouvert(hor[(d.getDay() + 6) % 7]), auj = memeJour(d, D.auj);
       const T = j ? j.t.filter(garde) : [];
@@ -203,7 +213,7 @@
     if (!c || !li.clientHeight) return false;
     const [H0, H1] = plage(), haut = c.getBoundingClientRect().top - li.getBoundingClientRect().top + li.scrollTop;
     /* 29/11 : en « Toutes mes dispos », une heure toutes les 30 min : au moins 44 px l’heure, sinon les pastilles se chevauchent (là, on descend) */
-    const n = Math.max(HMIN, toutes() ? 44 : 16 / (Math.max(dur(), PAS) / 60), Math.min(HMAX, Math.floor((li.clientHeight - haut - (parseFloat(getComputedStyle(li).paddingBottom) || 0) - 2) / (H1 - H0) * 2) / 2));
+    const n = Math.max(HMIN, toutes() ? 44 : 16 / (Math.max(dur(), PAS) / 60), Math.min(enPage() ? 64 : HMAX, Math.floor((li.clientHeight - haut - (parseFloat(getComputedStyle(li).paddingBottom) || 0) - 2) / (H1 - H0) * 2) / 2));
     if (Math.abs(n - H) < .5) return false;
     H = n; return true;
   }
@@ -225,8 +235,16 @@
     const e = z("[data-md=envoie]");
     /* 06/12 (Marie : « j'aime les deux boutons en bas avec partager ma semaine et tout mon mois », « partager ces heures », « les chiffres du nombre d'heures ne servent à rien ») :
        rien de touché = « Partager ma semaine » + « Tout mon mois » ; des heures touchées = « Partager ces heures » + « Tout enlever » */
+    const pg = enPage();
+    if (pg) {   /* 06/12 : la barre du bas (icône + mot), comme les onglets */
+      const c = z("[data-md=copie]"); c.querySelector("span").textContent = n ? (n === 1 ? "Copier cette heure" : "Copier ces heures") : "Copier mes dispos"; c.disabled = !n && !T;
+      const m = z("[data-md=story]"), mt = n ? "Tout enlever" : "Tout mon mois";
+      if (m.dataset.t !== mt) { m.dataset.t = mt; m.innerHTML = (n ? IC.enleve : IC.mois) + `<span>${mt}</span>`; }
+      if (!n && ok) z(".md-choisi").textContent = periode();
+    } else {
     e.textContent = n ? (n === 1 ? "Partager cette heure" : "Partager ces heures") : "Partager ma semaine";
-    { const m = z("[data-md=story]"); if (m) m.textContent = n ? "Tout enlever" : "Tout mon mois"; }   /* 29/11 (Marie, version 1) : le bouton dit ce qu'il fait ; les heures choisies sont écrites juste au-dessus */
+    { const m = z("[data-md=story]"); if (m) m.textContent = n ? "Tout enlever" : "Tout mon mois"; }
+    }   /* 29/11 (Marie, version 1) : le bouton dit ce qu'il fait ; les heures choisies sont écrites juste au-dessus */
     e.disabled = !n && !T;
     z("[data-md=noter]").hidden = n !== 1;
     if (D.dep) { const x = choisies()[0], b = z(".md-dep");
@@ -240,8 +258,8 @@
   let tRe = 0;
   addEventListener("resize", () => { clearTimeout(tRe); tRe = setTimeout(() => { if (ouverte()) dessine(); }, 120); });
   /* 23/11 : aussi depuis la fiche d'une cliente (fiche.js, bouton « Prendre un rendez-vous ») : UNE heure (toucher une autre la remplace), « Noter le RDV » */
-  window.mesDispos = un => { ouvrir(); if (un && D) { D.un = true; const h = E.querySelector(".fc .md h3"); if (h) { h.textContent = "Mes dispos"; h.classList.remove("md-titre"); } } };
-  function ouvrir(cible, dep) {
+  window.mesDispos = un => { ouvrir(null, null, !!un); if (un && D) { D.un = true; const h = E.querySelector(".fc .md h3"); if (h) { h.textContent = "Mes dispos"; h.classList.remove("md-titre"); } } };
+  function ouvrir(cible, dep, un) {
     /* 29/11 (Marie) : « Toutes mes dispos » en premier, sans prestation ; c'est le choix de départ (sinon la dernière choisie est gardée) */
     const P = dep ? [{ i: -1, nom: dep.titre, duree: dep.dur }] : [{ i: -2, nom: "Toutes mes dispos", duree: 0, toutes: true }].concat(prestations());
     let garde0 = null; try { garde0 = localStorage.getItem(CLE); } catch (e) {}
@@ -249,7 +267,16 @@
     if (dep) { D.dep = dep; D.un = true; }
     /* 27/11 : la semaine regardée dans l'Agenda (pas avant cette semaine, pas après les 84 jours) ; sinon, cette semaine */
     if (cible) { D.wk = Math.max(0, Math.min(derniere(), Math.round((+lundiDe(new Date(cible)) - +lundi0()) / (7 * 864e5)))); D.cible = true; }
-    ouvre(`<div class="md"><div class="md-tete"><h3 class="md-titre">Partager mes dispos</h3><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><span class="md-dur"></span></div>
+    /* 06/12 (Marie : « il faut que ça s'ouvre exactement comme le planning ; en bas, au lieu d'avoir accueil, planning, clientes, il y a marqué copier mes dispos, enregistrer l'image et le reste ») :
+       depuis l'Accueil et le Planning, « Partager mes dispos » est une PAGE entière dessinée comme le Planning (pilule en haut à gauche, grand titre, la semaine dans la carte blanche),
+       et la barre du bas porte les actions à la place des onglets. La fiche cliente (« Prendre un rendez-vous ») et « Déplacer » gardent la fenêtre. */
+    const page = !dep && !un;
+    if (page) ouvre(`<div class="md page"><div class="md-tete"><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><h3 class="md-titre">Partager mes dispos</h3><span class="md-dur"></span><div class="md-ligne"><p class="md-choisi" aria-live="polite"></p><button class="md-noter" data-md="noter" aria-label="Elle a dit oui ? Noter le RDV" hidden>Noter le RDV</button></div></div>
+      <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
+      <div class="md-filtres"></div>
+      <div class="md-liste"></div>
+      <nav class="md-barre" aria-label="Partager"><button data-md="copie">${IC.copie}<span>Copier mes dispos</span></button><button data-md="envoie">${IC.image}<span>Enregistrer l’image</span></button><button data-md="story">${IC.mois}<span>Tout mon mois</span></button></nav></div>`);
+    else ouvre(`<div class="md"><div class="md-tete"><h3 class="md-titre">Partager mes dispos</h3><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><span class="md-dur"></span></div>
       <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
       <div class="md-filtres"></div>
       <div class="md-liste"></div>
@@ -347,7 +374,7 @@
   }, true);
 
   /* la liste des prestations : un panneau de verre sous la prestation, le reste flouté (comme le panneau des mois) */
-  const menu = on => { const m = E.querySelector(".fc .md"); if (!m || m.classList.contains("menu-on") === on) return; const t = z(".md-tete"), l = z(".md-menu"); if (on && t && l) l.style.top = t.offsetTop + t.offsetHeight + 4 + "px"; m.classList.toggle("menu-on", on);
+  const menu = on => { const m = E.querySelector(".fc .md"); if (!m || m.classList.contains("menu-on") === on) return; const t = z(".md-tete"), l = z(".md-menu"); if (on && t && l) { const pb = z(".md-presta"); l.style.top = (m.classList.contains("page") && pb ? pb.offsetTop + pb.offsetHeight + 8 : t.offsetTop + t.offsetHeight + 4) + "px"; } m.classList.toggle("menu-on", on);
     const b = z(".md-presta"); if (b) b.setAttribute("aria-expanded", on); if (on) { const o = z(".md-menu .on"); if (o) o.scrollIntoView({ block: "nearest" }); } };
   addEventListener("click", e => {
     if (!e.target.closest) return;
@@ -363,6 +390,7 @@
     if (k === "presta") return menu(!E.querySelector(".fc .md.menu-on"));
     menu(false);
     if (k === "encore") return charge();
+    if (k === "copie") { if (!b.disabled) envoyer(); return; }
     /* 06/12 : « Partager ma semaine » / « Partager ces heures » = l'image (la semaine regardée, ou seulement les heures touchées) */
     if (k === "envoie") { const p = D.P[D.p]; if (!window.__dispoEnregistre || b.disabled) return;
       b.disabled = true; window.__dispoEnregistre(D.wk, p && (p.toutes ? TOUTES : p.nom), D.sel.size ? choisies() : null).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
@@ -397,8 +425,9 @@
   /* la fenêtre garde sa forme jusqu'à ce qu'une autre prenne sa place (sinon elle saute en se fermant) */
   new MutationObserver(() => {
     const f = E.querySelector(".feuille"); if (!f) return;
-    const on = !!f.querySelector(".fc>.md");
+    const on = !!f.querySelector(".fc>.md"), pg = !!f.querySelector(".fc>.md.page");
     if (f.classList.contains("md-f") !== on) f.classList.toggle("md-f", on);
+    if (f.classList.contains("md-page") !== pg) f.classList.toggle("md-page", pg);
   }).observe(E, { childList: true, subtree: true });
 
   const st = document.createElement("style");
@@ -504,6 +533,47 @@ html.v9 #E .feuille .md h3.md-titre,html.v9 #E .feuille.v9r-f .md h3.md-titre{fo
 @media (max-height:700px){html.plein #E .feuille.md-f{height:calc(100% - 20px);max-height:calc(100% - env(safe-area-inset-top,0px) - 12px)}html.plein #E .md-presta{font-size:17.5px!important;margin-top:4px}html.plein #E :is(.md-envoi,.md-story){height:44px}}
 @media (max-height:640px){html.plein #E :is(.md-envoi,.md-story){height:42px}#E .md-choisi{min-height:0;margin-bottom:6px;font-size:13px}#E .md-bas{padding-top:8px}#E .md-filtres button{height:38px}}
 @media (max-width:360px){#E :is(.md-envoi,.md-story){font-size:13.5px!important;padding:0 4px!important;letter-spacing:-.1px}#E .md-boutons{gap:6px}#E .md-bas{padding-left:10px;padding-right:10px}#E .md-filtres{gap:14px}#E .md-filtres button{font-size:14.5px}}
-@media (prefers-reduced-motion:reduce){#E .md button,#E .md-menu,#E .md>*{transition:none!important}}`;
+@media (prefers-reduced-motion:reduce){#E .md button,#E .md-menu,#E .md>*{transition:none!important}}
+/* ---------- 06/12 : la PAGE « Partager mes dispos », dessinée comme le Planning ---------- */
+html body #E#E .feuille.md-f.md-page{top:0!important;height:100%!important;max-height:100%!important;border-radius:0!important;box-shadow:none!important;padding:0!important;background:var(--fond-appli,#EEF3F8)}
+html body #E#E .feuille.md-page>.poig{display:none!important}
+html body #E#E .feuille.md-page .fe-x{top:max(62px,calc(env(safe-area-inset-top,0px) + 40px))!important;right:22px!important;width:40px!important;height:40px!important;background:rgba(255,255,255,.7)!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 2px 10px rgba(28,43,75,.08)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--n9-nuit,#1C2B4B)!important}
+html body #E#E .md.page{padding-top:max(62px,calc(env(safe-area-inset-top,0px) + 40px))}
+html body #E#E .md.page .md-tete{align-items:flex-start;text-align:left;padding:0 22px 0}
+html body #E#E .md.page .md-presta{margin:0;height:40px;max-width:calc(100% - 56px);display:flex;align-items:center;padding:0 12px 0 16px!important;border-radius:20px;background:rgba(255,255,255,.7)!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 2px 10px rgba(28,43,75,.08);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:500 16px/1 Jost,sans-serif!important;letter-spacing:0;text-transform:none;color:var(--n9-nuit,#1C2B4B)!important;white-space:nowrap}
+html body #E#E .md.page .md-presta b{overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;min-width:0}
+html body #E#E .md.page .md-presta b::after{width:12px;height:12px;margin-left:6px;flex:none}
+html body #E#E .feuille .md.page h3.md-titre{margin:14px 0 0;font:700 28px/37px LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;white-space:nowrap}
+@media (max-width:350px){html body #E#E .feuille .md.page h3.md-titre{font-size:24px!important;line-height:32px!important}}
+html body #E#E .md.page .md-presta.seule{visibility:hidden}
+html body #E#E .md.page .md-ligne{justify-content:flex-start;height:auto;min-height:21px;margin:2px 0 12px;width:100%;gap:12px}
+html body #E#E .md.page .md-choisi{font-size:14px;color:#6E7A8E;text-align:left}
+html body #E#E .md.page .md-noter{color:var(--v-acc,#1C2B4B)!important;font-weight:500}
+html body #E#E .md.page>.md-filtres{display:none}
+html body #E#E .md.page .md-menu{left:22px;right:auto;width:min(320px,calc(100% - 44px));transform-origin:0 0}
+html body #E#E .md.page .md-liste{margin:0 12px calc(env(safe-area-inset-bottom,0px) + 90px);padding:0 3px 5px 0;background:#fff;border:.8px solid rgba(30,28,27,.07);border-radius:22px;box-shadow:0 1px 0 rgba(31,43,64,.04)}
+html body #E#E .md.page .md-st{display:none}
+html body #E#E .md.page .v9r-leg{display:none}
+html body #E#E .md.page .md-ligne.v9r-indice .md-choisi{display:block}
+html body #E#E .md.page .md-sg{padding:0;background:none;border-radius:0}
+html body #E#E .md.page .md-ax{width:26px;margin-top:54px}
+html body #E#E .md.page .md-ax span{right:3px;font-size:11px;color:#98A2B3}
+html body #E#E .md.page .md-cjt{border-bottom:0;height:54px;padding-top:4px;font-size:11.5px;line-height:13.8px;color:#6E7A8E}
+html body #E#E .md.page .md-cjt b{display:grid;place-items:center;width:28px;height:28px;margin:2px auto 0;border-radius:50%;font:500 16px/28px Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
+html body #E#E .md.page .md-cjt.auj{color:#6E7A8E}
+html body #E#E .md.page .md-cjt.auj b{background:var(--n9-nuit,#1C2B4B);color:#fff}
+html body #E#E .md.page .md-cj.gris .md-cjt b{color:#C3CAD5}
+html body #E#E .md.page .md-cjc{border-left:0}
+html body #E#E .md.page .md-cj+.md-cj .md-cjc{border-left:1px solid rgba(30,28,27,.05)}
+html body #E#E .md.page .md-pr{border-radius:10px;background:#F3F5F8;box-shadow:none}
+html body #E#E .md.page .md-bl{border-radius:10px!important}
+html body #E#E .md-barre{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:7;display:flex;height:62px;padding:6px;box-sizing:border-box;border-radius:31px;background:rgba(255,255,255,.82);border:.8px solid rgba(0,0,0,.08);box-shadow:0 8px 28px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.04);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
+html body #E#E .md-barre button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:25px;color:var(--n9-nuit,#1C2B4B);transition:background .15s,transform .12s,opacity .15s}
+html body #E#E .md-barre svg{width:22px;height:22px;flex:none}
+html body #E#E .md-barre span{font-size:11.5px;font-weight:500;line-height:1.1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html body #E#E .md-barre button:active{background:rgba(28,43,75,.07);transform:scale(.95)}
+html body #E#E .md-barre button:disabled{opacity:.35;cursor:default}
+html body #E#E .md.page.menu-on>.md-barre{filter:blur(3px);opacity:.5;pointer-events:none;transition:filter .2s,opacity .2s}
+@media (max-width:360px){html body #E#E .md-barre{left:12px;right:12px}html body #E#E .md-barre button{padding:0 2px}html body #E#E .md-barre span{font-size:10px;letter-spacing:-.1px}}`;
   document.head.appendChild(st);
 })();
