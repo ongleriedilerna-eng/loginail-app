@@ -1,0 +1,46 @@
+/* Loginail · 06/12 (Marie, vidéo de la barre d'Instagram sur iOS 26 : « notre barre en bas avec Clientes, Accueil, Site etc. doit être comme celle-ci »).
+   La barre du bas comme celle d'Instagram :
+   1 · seulement les icônes, plus de mots dessous (les mots restent lus par VoiceOver, cachés à l'œil) ;
+   2 · une pilule de verre blanc bien givré, posée au-dessus de la page, qui garde TOUJOURS la même taille (plus de barre qui rétrécit en descendant) ;
+   3 · l'onglet ouvert = une pastille grise allongée derrière l'icône, et l'icône pleine ; les autres icônes restent foncées, au trait ;
+   4 · la pastille glisse d'un onglet à l'autre (geste du doigt de barre-doigt.js gardé).
+   Chargé en DERNIER : ne change que le dessin de la barre. */
+(function () {
+  const E = document.getElementById("E"); if (!E) return;
+  const ENCRE = "var(--v-encre,var(--noir,#1C2B4B))";   /* le bleu nuit des titres */
+  const B = "html body #E nav.ong.o1.o1";
+  const st = document.createElement("style");
+  st.id = "barre-insta";
+  st.textContent = `
+/* 2 · la pilule de verre : même taille partout, même quand on descend dans la page */
+${B},html body #E.bas-petit nav.ong.o1.o1{left:max(18px,calc((100% - 520px)/2))!important;right:max(18px,calc((100% - 520px)/2))!important;
+  height:62px!important;padding:6px!important;border-radius:31px!important;gap:0!important;
+  background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(24px) saturate(180%)!important;backdrop-filter:blur(24px) saturate(180%)!important;
+  border:.5px solid rgba(0,0,0,.08)!important;box-shadow:0 8px 28px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.04)!important}
+html.plein body #E nav.ong.o1.o1{bottom:calc(10px + env(safe-area-inset-bottom))!important}
+
+/* 1 · les icônes seules, foncées, un peu plus grandes */
+${B} button,html body #E.bas-petit nav.ong.o1.o1 button{height:50px!important;gap:0!important;padding:0!important;color:${ENCRE}!important;background:none!important;border-radius:25px!important}
+${B} button span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;opacity:1!important;max-height:none!important}
+${B} button svg{width:27px!important;height:27px!important}
+
+/* 3 · la pastille grise allongée derrière l'onglet ouvert (plus de bulle ronde avec ombre) */
+${B} .glisse,html body #E.bas-petit nav.ong.o1.o1 .glisse{top:6px!important;bottom:6px!important;border-radius:25px!important;
+  background:rgba(0,0,0,.075)!important;border:0!important;box-shadow:none!important}
+/* 4 · en glissant, la pastille devient une goutte de verre transparente qui s'étire un peu, comme sur Instagram */
+@keyframes bi-goutte{0%{transform:none}35%{transform:scale(1.14,1.1);background:rgba(255,255,255,.35);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.1),0 6px 18px rgba(0,0,0,.12)}100%{transform:none}}
+${B} .glisse.vb-loupe{animation:bi-goutte .45s cubic-bezier(.2,.8,.2,1)!important}
+/* doigt posé sur la barre (barre-doigt.js) : la goutte de verre, sans couleur */
+${B}.bd-leve .glisse{background:rgba(255,255,255,.45)!important;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.1),0 8px 22px rgba(0,0,0,.14)!important}
+${B}.bd-leve button.bd-sous{color:${ENCRE}!important}
+
+/* « Réduire la transparence » de l'iPhone : barre blanche pleine */
+@media (prefers-reduced-transparency:reduce){${B}{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (prefers-reduced-motion:reduce){${B} .glisse.vb-loupe{animation:none!important}}`;
+  /* toujours le dernier style de la page, pour passer après les autres modules */
+  const pose = () => { if (document.head.lastElementChild !== st) document.head.appendChild(st); };
+  pose(); addEventListener("load", pose); setTimeout(pose, 1500);
+  /* les mots cachés à l'œil restent le nom du bouton pour VoiceOver */
+  const nomme = () => E.querySelectorAll(":scope>nav.ong button[data-go]").forEach(b => { if (!b.hasAttribute("aria-label")) { const s = b.querySelector("span"); if (s) b.setAttribute("aria-label", s.textContent.trim()); } });
+  new MutationObserver(nomme).observe(E, { childList: true }); nomme();
+})();
