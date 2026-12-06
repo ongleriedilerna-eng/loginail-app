@@ -307,7 +307,8 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
   addEventListener("click", e => {
     const t = e.target; if (!t.closest) return;
     const o = t.closest('[data-v9="dispos"]');
-    if (o && E.contains(o)) { e.stopPropagation(); e.preventDefault(); ouvreDispos(); return; }
+    /* 06/12 (Marie : « le partager mes dispos, on le fait exactement comme mes dispos ») : l'Accueil ouvre l'écran Mes dispos (semaine, heures à toucher, « Partager ma semaine » / « Tout mon mois ») */
+    if (o && E.contains(o)) { e.stopPropagation(); e.preventDefault(); if (window.mesDispos) window.mesDispos(); else ouvreDispos(); return; }
     const q = t.closest("[data-v9dq]");
     if (q) { e.stopPropagation(); e.preventDefault(); const k = q.dataset.v9dq;
       if (k === "choix") { const s = E.querySelector(".fc .v9dp .v9-seg"); if (s) { s.classList.remove("p1"); s.classList.add("p2"); }

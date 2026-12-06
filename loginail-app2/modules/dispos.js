@@ -733,7 +733,7 @@
   window.__dispoImage = (t, n) => obtenir({ t, n: n || 0 }, laPresta());
   /* 05/12 (Marie : « des dispos qui sont toutes bleues ») : l'image déjà faite, tout de suite (sans relire l'agenda) ; null si pas encore faite */
   window.__dispoImageDeja = (t, n) => CACHE[cleC({ t, n: n || 0 }, laPresta())] || null;
-  window.__dispoPartage = async (t, n) => { const q = { t, n: n || 0 }, p = laPresta(), lc = RESA() === "ligne" ? copie() : Promise.resolve(false);
+  window.__dispoPartage = async (t, n) => { const q = { t, n: n || 0 }, p = lit(CLE_P, "") === "*toutes" ? null : laPresta(),   /* 06/12 : « Tout mon mois » depuis Mes dispos suit « Toutes mes dispos » */ lc = RESA() === "ligne" ? copie() : Promise.resolve(false);
     const v = await obtenir(q, p), ok = await lc; return enregistre(v.blob, q, p, ok ? "Dans tes photos ✓ Ton lien est copié" : undefined); };
 
   /* ---------- 6 · le bouton, tout en bas de l'Accueil (16/11, Marie : seulement dans l'Accueil, plus dans l'Agenda) ---------- */

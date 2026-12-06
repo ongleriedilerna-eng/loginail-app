@@ -221,9 +221,12 @@
     const ok = D.etat === "ok", n = ok ? D.sel.size : 0, T = ok ? semaine().length : 0;
     /* 27/11 soir : les heures choisies peuvent venir de plusieurs semaines ; au-delà de 3, on compte (la ligne ne mange pas la grille) */
     const nbSem = n ? new Set(choisies().map(x => +lundiDe(x.d))).size : 0;
-    z(".md-choisi").textContent = n > 3 ? `${n} heures choisies${nbSem > 1 ? ", sur " + nbSem + " semaines" : ""}` : n ? choisies().map(x => `${JR[(x.d.getDay() + 6) % 7]} ${x.d.getDate()}${nbSem > 1 ? " " + ab(x.d) : ""} à ${hh(x.t)}`).join("  ·  ") : !ok ? "" : T ? "Touche une heure pour choisir, ou envoie tout" : "Plus rien de libre cette semaine";
+    z(".md-choisi").textContent = n > 3 ? `${n} heures choisies${nbSem > 1 ? ", sur " + nbSem + " semaines" : ""}` : n ? choisies().map(x => `${JR[(x.d.getDay() + 6) % 7]} ${x.d.getDate()}${nbSem > 1 ? " " + ab(x.d) : ""} à ${hh(x.t)}`).join("  ·  ") : !ok ? "" : T ? "Touche des heures pour en partager quelques-unes" : "Plus rien de libre cette semaine";
     const e = z("[data-md=envoie]");
-    e.textContent = "Copier mes dispos";   /* 29/11 (Marie, version 1) : le bouton dit ce qu'il fait ; les heures choisies sont écrites juste au-dessus */
+    /* 06/12 (Marie : « j'aime les deux boutons en bas avec partager ma semaine et tout mon mois », « partager ces heures », « les chiffres du nombre d'heures ne servent à rien ») :
+       rien de touché = « Partager ma semaine » + « Tout mon mois » ; des heures touchées = « Partager ces heures » + « Tout enlever » */
+    e.textContent = n ? (n === 1 ? "Partager cette heure" : "Partager ces heures") : "Partager ma semaine";
+    { const m = z("[data-md=story]"); if (m) m.textContent = n ? "Tout enlever" : "Tout mon mois"; }   /* 29/11 (Marie, version 1) : le bouton dit ce qu'il fait ; les heures choisies sont écrites juste au-dessus */
     e.disabled = !n && !T;
     z("[data-md=noter]").hidden = n !== 1;
     if (D.dep) { const x = choisies()[0], b = z(".md-dep");
@@ -237,7 +240,7 @@
   let tRe = 0;
   addEventListener("resize", () => { clearTimeout(tRe); tRe = setTimeout(() => { if (ouverte()) dessine(); }, 120); });
   /* 23/11 : aussi depuis la fiche d'une cliente (fiche.js, bouton « Prendre un rendez-vous ») : UNE heure (toucher une autre la remplace), « Noter le RDV » */
-  window.mesDispos = un => { ouvrir(); if (un && D) D.un = true; };
+  window.mesDispos = un => { ouvrir(); if (un && D) { D.un = true; const h = E.querySelector(".fc .md h3"); if (h) { h.textContent = "Mes dispos"; h.classList.remove("md-titre"); } } };
   function ouvrir(cible, dep) {
     /* 29/11 (Marie) : « Toutes mes dispos » en premier, sans prestation ; c'est le choix de départ (sinon la dernière choisie est gardée) */
     const P = dep ? [{ i: -1, nom: dep.titre, duree: dep.dur }] : [{ i: -2, nom: "Toutes mes dispos", duree: 0, toutes: true }].concat(prestations());
@@ -246,13 +249,13 @@
     if (dep) { D.dep = dep; D.un = true; }
     /* 27/11 : la semaine regardée dans l'Agenda (pas avant cette semaine, pas après les 84 jours) ; sinon, cette semaine */
     if (cible) { D.wk = Math.max(0, Math.min(derniere(), Math.round((+lundiDe(new Date(cible)) - +lundi0()) / (7 * 864e5)))); D.cible = true; }
-    ouvre(`<div class="md"><div class="md-tete"><h3>Mes dispos</h3><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><span class="md-dur"></span></div>
+    ouvre(`<div class="md"><div class="md-tete"><h3 class="md-titre">Partager mes dispos</h3><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><span class="md-dur"></span></div>
       <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
       <div class="md-filtres"></div>
       <div class="md-liste"></div>
       <div class="md-bas"><div class="md-ligne"><p class="md-choisi" aria-live="polite"></p><button class="md-noter" data-md="noter" aria-label="Elle a dit oui ? Noter le RDV" hidden>Noter le RDV</button></div><div class="md-boutons"><button class="md-envoi" data-md="envoie"></button><button class="md-story" data-md="story">Enregistrer l’image</button></div></div></div>`);
     if (dep) {   /* 29/11 : « Déplacer » — un seul bouton en bas, et « Une autre heure » pour l'ancienne fenêtre (jour + heure à la main) */
-      const m = E.querySelector(".fc .md"); m.classList.add("dep"); m.querySelector("h3").textContent = "Déplacer";
+      const m = E.querySelector(".fc .md"); m.classList.add("dep"); m.querySelector("h3").textContent = "Déplacer"; m.querySelector("h3").classList.remove("md-titre");
       m.querySelector("h3").insertAdjacentHTML("afterend", `<div class="md-pour"><b>${esc(dep.nom)}</b></div>`);
       m.querySelector(".md-bas").insertAdjacentHTML("beforeend", `<button class="md-envoi md-dep" data-md="deplace" disabled>Déplacer ici</button><button class="md-autre" data-a="decaler" data-id="${esc(dep.id)}" data-dep-main>Une autre heure</button>`);
     }
@@ -360,7 +363,15 @@
     if (k === "presta") return menu(!E.querySelector(".fc .md.menu-on"));
     menu(false);
     if (k === "encore") return charge();
-    if (k === "envoie") return envoyer();
+    /* 06/12 : « Partager ma semaine » / « Partager ces heures » = l'image (la semaine regardée, ou seulement les heures touchées) */
+    if (k === "envoie") { const p = D.P[D.p]; if (!window.__dispoEnregistre || b.disabled) return;
+      b.disabled = true; window.__dispoEnregistre(D.wk, p && (p.toutes ? TOUTES : p.nom), D.sel.size ? choisies() : null).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
+    /* 06/12 : « Tout enlever » quand des heures sont touchées ; sinon « Tout mon mois » = l'image du mois de la semaine regardée (ce mois-ci ou le suivant) */
+    if (k === "story" && D.sel.size) { D.sel.clear(); return dessine(); }
+    if (k === "story") { const p = D.P[D.p]; if (!window.__dispoPartage || b.disabled) return;
+      try { localStorage.setItem(CLE, p && p.toutes ? TOUTES : p ? p.nom : ""); } catch (x) {}
+      const j = plusJours(lundi(), 3), a0 = new Date(), mo = (j.getFullYear() - a0.getFullYear()) * 12 + j.getMonth() - a0.getMonth();
+      b.disabled = true; window.__dispoPartage("mois", Math.max(0, Math.min(1, mo))).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
     if (k === "story") { const p = D.P[D.p]; if (!window.__dispoEnregistre || b.disabled) return;   /* 29/11 (Marie) : « Enregistrer l’image » = l'image dans Photos, en un toucher ; avec les heures touchées seulement, sinon toute la semaine */
       b.disabled = true; window.__dispoEnregistre(D.wk, p && (p.toutes ? TOUTES : p.nom), D.sel.size ? choisies() : null).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
     if (k === "noter") return noter();
@@ -397,6 +408,8 @@
 #E .feuille.md-f>.fc{flex:1;min-height:0;display:flex;flex-direction:column}
 #E .md{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 #E .md>:not(.md-liste){flex:none}
+html.v9 #E .feuille .md h3.md-titre,html.v9 #E .feuille.v9r-f .md h3.md-titre{font:700 20px/1.2 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;color:var(--n9-nuit)!important}
+@media (max-width:350px){html.v9 #E .feuille .md h3.md-titre,html.v9 #E .feuille.v9r-f .md h3.md-titre{font-size:17px!important;white-space:nowrap}}
 #E .md-tete{display:flex;flex-direction:column;align-items:center;padding:4px 52px 2px;text-align:center}
 #E .md h3{margin:0;font:500 11.5px/1.2 Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gris)}
 #E .md-tete .md-pour{margin:4px 0 0!important;font-size:13.5px}
