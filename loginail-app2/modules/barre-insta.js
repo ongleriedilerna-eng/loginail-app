@@ -1,7 +1,8 @@
 /* Loginail · 06/12 (Marie, vidéo de la barre d'Instagram sur iOS 26 : « notre barre en bas avec Clientes, Accueil, Site etc. doit être comme celle-ci »).
    La barre du bas comme celle d'Instagram :
    1 · seulement les icônes, plus de mots dessous (les mots restent lus par VoiceOver, cachés à l'œil) ;
-   2 · une pilule de verre blanc bien givré, posée au-dessus de la page, qui garde TOUJOURS la même taille (plus de barre qui rétrécit en descendant) ;
+   2 · une pilule de verre blanc bien givré, posée au-dessus de la page ; quand on descend, TOUTE la barre rapetisse (−16 %, les 5 icônes et la pastille gardées,
+       comme Instagram) ; elle reprend sa taille quand on remonte ou qu'on la touche (Marie, 06/12 : « il se met pas en petit et grand… alors que sur l'appli, oui ») ;
    3 · l'onglet ouvert = une pastille grise allongée derrière l'icône, et l'icône pleine ; les autres icônes restent foncées, au trait ;
    4 · la pastille glisse d'un onglet à l'autre (geste du doigt de barre-doigt.js gardé).
    Chargé en DERNIER : ne change que le dessin de la barre. */
@@ -12,11 +13,14 @@
   const st = document.createElement("style");
   st.id = "barre-insta";
   st.textContent = `
-/* 2 · la pilule de verre : même taille partout, même quand on descend dans la page */
+/* 2 · la pilule de verre ; elle garde son dessin, seule sa taille change en descendant (voir plus bas) */
 ${B},html body #E.bas-petit nav.ong.o1.o1{left:max(18px,calc((100% - 520px)/2))!important;right:max(18px,calc((100% - 520px)/2))!important;
   height:62px!important;padding:6px!important;border-radius:31px!important;gap:0!important;
   background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(24px) saturate(180%)!important;backdrop-filter:blur(24px) saturate(180%)!important;
-  border:.5px solid rgba(0,0,0,.08)!important;box-shadow:0 8px 28px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.04)!important}
+  border:.5px solid rgba(0,0,0,.08)!important;box-shadow:0 8px 28px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.04)!important;
+  transform-origin:50% 100%!important;transition:transform .42s cubic-bezier(.2,.8,.2,1)!important}
+/* en descendant : toute la barre rapetisse d'un coup, posée sur son bord du bas ; en remontant elle regrandit */
+html body #E.bas-petit:not(.fe) nav.ong.o1.o1{transform:scale(.84) translateY(4px)!important}
 html.plein body #E nav.ong.o1.o1{bottom:calc(10px + env(safe-area-inset-bottom))!important}
 
 /* 1 · les icônes seules, foncées, un peu plus grandes */
@@ -36,7 +40,7 @@ ${B}.bd-leve button.bd-sous{color:${ENCRE}!important}
 
 /* « Réduire la transparence » de l'iPhone : barre blanche pleine */
 @media (prefers-reduced-transparency:reduce){${B}{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
-@media (prefers-reduced-motion:reduce){${B} .glisse.vb-loupe{animation:none!important}}`;
+@media (prefers-reduced-motion:reduce){${B}{transition:none!important}${B} .glisse.vb-loupe{animation:none!important}}`;
   /* toujours le dernier style de la page, pour passer après les autres modules */
   const pose = () => { if (document.head.lastElementChild !== st) document.head.appendChild(st); };
   pose(); addEventListener("load", pose); setTimeout(pose, 1500);
