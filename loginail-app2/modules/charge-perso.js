@@ -6,7 +6,7 @@
    Allumage à 0,2 s comme l'ouverture.
    (Si les couleurs ou durées de l'ouverture changent dans index.html, changer aussi ici.)
    06/12, 2e retour (Marie : « mélanger les deux », « beaucoup plus court », puis « on prend Éclat, mais moins rapide ») —
-   maquette site/idees/chargement-perso-0612 (version 1 · Éclat) : au moment où l'ongle bascule, 8 charms (roses, bleus, chrome)
+   maquette site/idees/chargement-perso-0612 (version 1 · Éclat) : au moment où l'ongle bascule, 8 charms chromés
    éclatent tout autour du logo, en douceur (1,1 s), puis la sortie de l'ouverture. Départ possible dès 1 s (suite.js) ;
    si le studio est lent, le logo reste allumé et grossit un peu une fois par seconde.
    lgnCharge(boite) → { el, stop() } ; le 2e argument : « A » = avec charms, « L » = le logo seul. */
@@ -15,7 +15,7 @@
   /* le ressort Apple de l'ouverture (amortissement 0,8 : un tout petit rebond d'interrupteur) */
   const RESSORT = "linear(0,0.018,0.065,0.131,0.208,0.291,0.376,0.459,0.538,0.611,0.677,0.736,0.788,0.833,0.871,0.903,0.93,0.952,0.969,0.983,0.994,1.001,1.007,1.011,1.013,1.015,1.015,1.015,1.014,1.013,1.012,1.011,1.01,1.008,1.007,1.006,1.005,1.004,1.003,1.003,1)";
   const CH = "https://loginail.fr/loginail-site/charms-mini/";
-  const CHARMS = ["noeudrose", "papillonbleu", "coeurchrome", "cerises", "bouledisco-bleue", "coeurgeleerose", "perle", "etoilebleuciel"];
+  const CHARMS = ["coeurchrome", "etincellechrome", "rubanchrome", "bullechrome", "coeurchromemou", "couronnechrome", "fleurchrome", "etoilechrome"];   /* 06/12 (Marie : « plutôt des charms chromés ») : que de l’argenté, girly */
   CHARMS.forEach(n => { const i = new Image(); i.decoding = "async"; i.src = CH + n + ".webp"; });   /* les images partent tout de suite : elles sont là à l'éclat */
   const DOUX = "cubic-bezier(.2,.8,.2,1)";   /* sans rebond */
   const css = `.lgo{position:absolute;inset:0;z-index:4;border-radius:inherit;background:#EEF3F8;display:grid;place-items:center;transition:background-color .25s ease}
