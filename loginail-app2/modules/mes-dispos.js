@@ -203,7 +203,7 @@
       const T = j ? j.t.filter(garde) : [];
       return `<div class="md-cj${ferme ? " gris" : ""}"><div class="md-cjt${auj ? " auj" : ""}">${auj ? "auj." : JC[(d.getDay() + 6) % 7]}<b>${d.getDate()}</b></div><div class="md-cjc" style="height:${(H1 - H0) * H}px">${Array.from({ length: H1 - H0 }, (_, i) => `<i style="top:${i * H}px"></i>`).join("")}${pris(d, H0, H1)}${T.map(t => {
         const on = D.sel.has(cle(j.d, t));
-        return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${hb / 60 * H < 20 ? " mini" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}" style="top:${(t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}</div></div>`;
+        return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${hb / 60 * H < 20 ? " mini" : ""}${hb / 60 * H < 15 ? " micro" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}" style="top:${(t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}</div></div>`;
     }).join("") + "</div>";
     return g;
   }
@@ -213,7 +213,10 @@
     if (!c || !li.clientHeight) return false;
     const [H0, H1] = plage(), haut = c.getBoundingClientRect().top - li.getBoundingClientRect().top + li.scrollTop;
     /* 29/11 : en « Toutes mes dispos », une heure toutes les 30 min : au moins 44 px l’heure, sinon les pastilles se chevauchent (là, on descend) */
-    const n = Math.max(HMIN, toutes() ? 44 : 16 / (Math.max(dur(), PAS) / 60), Math.min(enPage() ? 64 : HMAX, Math.floor((li.clientHeight - haut - (parseFloat(getComputedStyle(li).paddingBottom) || 0) - 2) / (H1 - H0) * 2) / 2));
+    /* 06/12 (Marie : « ça sert à rien que ça bouge le calendrier, hormis quand je swipe pour la prochaine semaine ») :
+       plus de minimum qui obligeait à descendre (44 px en « Toutes », HMIN ailleurs) : la journée tient TOUJOURS dans la place,
+       même sur un petit iPhone ; le calendrier ne défile plus du tout, seul le glisser de côté (semaine suivante) le fait bouger. */
+    const n = Math.max(10, Math.min(enPage() ? 64 : HMAX, Math.floor((li.clientHeight - haut - (parseFloat(getComputedStyle(li).paddingBottom) || 0) - 2) / (H1 - H0) * 2) / 2));
     if (Math.abs(n - H) < .5) return false;
     H = n; return true;
   }
@@ -478,7 +481,10 @@ html.v9 #E .feuille .md h3.md-titre,html.v9 #E .feuille.v9r-f .md h3.md-titre{fo
 #E .md-filtres svg{width:18px;height:18px;flex:none}
 #E .md-filtres .on{color:var(--v-acc);font-weight:500}
 #E .md-filtres .on span{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}
-#E .md-liste{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 12px 10px;border-top:1px solid var(--v-trait);touch-action:pan-y}
+#E .md-liste{flex:1;min-height:0;overflow:hidden;overscroll-behavior:none;scrollbar-width:none;padding:0 12px 10px;border-top:1px solid var(--v-trait);touch-action:none}
+/* 06/12 : petites pastilles (petit iPhone, « Toutes mes dispos ») : elles ne se chevauchent plus et le texte tient dedans */
+#E .md-bl.mini{min-height:0!important}
+#E .md-bl.micro{font-size:10px!important;border-radius:5px}
 #E .md-liste::-webkit-scrollbar{display:none}
 #E .md-st{display:flex;align-items:center;justify-content:space-between;padding:2px 0 0}
 #E .md-st div{text-align:center;line-height:1.15}
