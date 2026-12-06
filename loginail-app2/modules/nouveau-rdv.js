@@ -289,6 +289,28 @@
     if (V.autreHeure) h += `<div class="nr-minutes nr-ap">${toutes.map(m => `<button type="button" class="${V.heure === m ? "on" : ""}" data-nr="heure" data-m="${m}">${hDit(m)}</button>`).join("")}</div>`;
     return h;
   }
+  /* 06/12 (Marie : « quand il y a marqué le nom de la cliente, je m'attends à mieux ») : 2 essais à comparer, &nr=1 ou &nr=2 dans l'adresse */
+  const ESSAI = (location.search.match(/[?&]nr=(\d)/) || [])[1] || "";
+  const nbVisites = c => c && !c.neuve ? visites(c).length : 0;
+  const JL = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], MLc = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  const nomPlein = c => c.neuve ? c.nom : nomCli(c);
+  const rondDe = c => esc(((c.neuve ? c.nom : prenomDe(c))[0] || "?").toUpperCase());
+  /* essai 1 : un seul résumé, comme un billet ; on touche une ligne pour la changer */
+  function carteResume(petite) {
+    const c = V.cli, p = laP(), n = nbVisites(c);
+    const qui = c.neuve ? "nouvelle cliente" : [n ? (n === 1 ? "1re visite faite" : n + " visites") : "", sousCliente(c)].filter(Boolean).join(", ");
+    let h = `<div class="nr-billet nr-ap"><button type="button" class="nr-bl qui" data-nr="autre-cli"><span class="nr-rond">${rondDe(c)}</span><span class="t"><b>${esc(nomPlein(c))}</b><small>${esc(qui)}</small></span>${ico.dr}</button>`;
+    if (p && !V.prestaOuverte) h += `<button type="button" class="nr-bl" data-nr="presta-change"><span class="t"><small>Prestation</small><b>${esc(titre())}</b><small>${esc(dur(duree()))}, ${esc(euro(prix()))}</small></span>${ico.dr}</button>`;
+    if (petite) { const f = V.heure + duree(); h += `<button type="button" class="nr-bl" data-nr="rouvre"><span class="t"><small>Quand</small><b>${JL[V.jour.getDay()]} ${V.jour.getDate()} ${MLc[V.jour.getMonth()]}, ${hDit(V.heure)}</b><small>jusqu’à ${hDit(f)}</small></span>${ico.dr}</button>`; }
+    return h + `</div>`;
+  }
+  /* essai 2 : la cliente en grand au milieu (comme une fiche contact), sa note, et les prestations toujours visibles */
+  function profil() {
+    const c = V.cli, n = nbVisites(c), note = !c.neuve && c.notes ? String(c.notes) : "";
+    const qui = c.neuve ? "nouvelle cliente" : [n ? (n === 1 ? "1re visite faite" : n + "e rendez-vous") : "", sousCliente(c)].filter(Boolean).join(", ");
+    return `<div class="nr-profil nr-ap"><span class="nr-rond">${rondDe(c)}</span><b>${esc(nomPlein(c))}</b><small>${esc(qui)}</small>${note ? `<p>${esc(note)}</p>` : ""}<button type="button" class="nr-lien" data-nr="autre-cli">Changer de cliente</button></div>`;
+  }
+
   function bas() {
     if (V.perso) return basPerso();
     const ok = V.cli && (V.p != null || !bases().length) && V.jour && V.heure != null;
@@ -296,7 +318,7 @@
     const t = !V.cli ? "Choisis la cliente" : V.p == null && bases().length ? "Choisis la prestation" : !V.jour ? "Choisis le jour" : V.heure == null ? "Choisis l’heure" : "";
     if (!ok) return `<button type="button" class="nr-noter attend" data-nr="noter" aria-disabled="true">${t}</button>`;
     const nom = V.cli.neuve ? String(V.cli.nom).split(" ")[0] : prenomDe(V.cli), p = laP();
-    return `<button type="button" class="nr-noter" data-nr="noter">${V.enCours ? "Un instant…" : "Noter le rendez-vous"}<small>${esc([nom, p && p.nom, court(V.jour) + " à " + hDit(V.heure)].filter(Boolean).join(" · "))}</small></button>`;
+    return `<button type="button" class="nr-noter" data-nr="noter">${V.enCours ? "Un instant…" : "Noter le rendez-vous"}${ESSAI === "1" ? "" : `<small>${esc([nom, p && p.nom, court(V.jour) + " à " + hDit(V.heure)].filter(Boolean).join(" · "))}</small>`}</button>`;
   }
   function basPerso() {
     const tj = V.pd === "jour", ok = V.pd != null && V.jour && (tj || V.heure != null);
@@ -316,12 +338,17 @@
   function dessine(focus) {
     const nr = fiche(); if (!nr || !V) return;
     const corps = nr.querySelector(".nr-corps"), sc = E.querySelector(".feuille"), haut = sc ? sc.scrollTop : 0;
-    let h = blocCliente() + (V.perso ? "" : blocPresta());
+    const petite0 = V.depart === "heure" && !V.rouvre && V.jour && V.heure != null;
+    let h;
+    if (ESSAI === "1" && V.cli && !V.perso) h = carteResume(petite0) + (laP() && !V.prestaOuverte ? blocPresta().replace(/^[\s\S]*?(<div class="nr-petits)/, "$1").replace(/^<div class="nr-sous[\s\S]*$/, "") : blocPresta());
+    else if (ESSAI === "2" && V.cli && !V.perso) { const o = V.prestaOuverte; V.prestaOuverte = true; h = profil() + blocPresta(); V.prestaOuverte = o; }
+    else h = blocCliente() + (V.perso ? "" : blocPresta());
     /* 06/12 (Marie : « quand je clique déjà sur le jour, ça sert à rien de l'ouvrir en grand ») : le jour et l'heure sont déjà choisis →
        la fenêtre prend seulement la hauteur de ce qu'elle contient (comme la liste d'attente vide) ; « Changer » → elle redevient grande */
     const petite = V.depart === "heure" && !V.rouvre && V.jour && V.heure != null;
     if (sc) sc.classList.toggle("nr-court", !!petite);
-    if (petite) h += `<div class="nr-sous"><b>Quand</b></div><div class="nr-res">${ico.cal}<b>${esc(court(V.jour))} à ${hDit(V.heure)}<small>l’heure que tu as touchée</small></b><button type="button" class="nr-lien" data-nr="rouvre">Changer</button></div>`;
+    if (petite && ESSAI === "1" && V.cli && !V.perso) {}
+    else if (petite) h += `<div class="nr-sous"><b>Quand</b></div><div class="nr-res">${ico.cal}<b>${esc(court(V.jour))} à ${hDit(V.heure)}<small>l’heure que tu as touchée</small></b><button type="button" class="nr-lien" data-nr="rouvre">Changer</button></div>`;
     else h += blocJours() + blocJournee();
     corps.innerHTML = h;
     nr.querySelector(".nr-bas").innerHTML = bas();
@@ -445,9 +472,9 @@
     const fi = t.closest('#E .fc [data-fi="prdv"]');
     if (fi) { const id = window.__ficheId && window.__ficheId(), c = id != null && (S.clientes || []).find(x => x.id === id); if (!c) return;
       stop(e); return ouvrir("plus", null, null, { cli: c }); }
-    const s5 = t.closest('#E .feuille [data-s5="rdv"]');
+    const s5 = t.closest('#E .feuille [data-s5="rdv"], #E .feuille [data-s5="perso"]');
     if (s5) { const q = E.querySelector('.feuille [data-s5="quart"].on'), m = q ? +q.dataset.m : null; if (m == null) return;
-      stop(e); return ouvrir("heure", S.jour, m); }
+      stop(e); ouvrir("heure", S.jour, m); if (s5.dataset.s5 === "perso") { V.perso = true; dessine(); } return; }
     const nr = t.closest("#E .nr"); if (!nr || !V) return;
     const b = t.closest("[data-nr]"); if (!b) return;
     stop(e); if (b.disabled) return;
@@ -554,6 +581,21 @@
 #E .nr-durees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#E .nr-durees .nr-case{text-align:center;padding:8px 4px;line-height:1.15;display:grid;place-items:center}
 #E .nr-rond.nr-rp{background:var(--n9-nuit,#1C2B4B);color:#fff}#E .nr-rond.nr-rp svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-perso-l{margin-top:10px}#E .nr-perso-l button{font-weight:500}#E .nr-quoi{margin-top:8px}#E .nr-quoi svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#E .nr-billet{background:#fff;border-radius:18px;overflow:hidden}
+#E .nr-bl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-top:1px solid var(--n9-trait,#E3EAF2);min-height:56px}
+#E .nr-bl:first-child{border-top:0}#E .nr-bl:active{background:var(--n9-fond,#EEF3F8)}
+#E .nr-bl .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+#E .nr-bl b{font:500 16px/1.25 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}#E .nr-bl.qui b{font-size:18px}
+#E .nr-bl small{font-size:12.5px;color:var(--n9-gris,#7A8699);line-height:1.3}
+#E .nr-bl>svg{width:16px;height:16px;flex:none;fill:none;stroke:#B9C3D0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#E .nr-bl.qui .nr-rond{width:44px;height:44px;font-size:17px}
+#E .nr-billet+.nr-petits{margin-top:8px}
+#E .nr-profil{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 10px 4px}
+#E .nr-profil .nr-rond{width:68px;height:68px;font-size:26px;margin-bottom:8px}
+#E .nr-profil b{font:500 21px/1.2 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
+#E .nr-profil small{font-size:13px;color:var(--n9-gris,#7A8699);margin-top:3px}
+#E .nr-profil p{margin:10px 0 0;background:#fff;border-radius:14px;padding:9px 14px;font-size:14px;line-height:1.35;color:var(--n9-nuit,#1C2B4B);max-width:100%}
+#E .nr-profil .nr-lien{margin-top:8px;font-size:13px}
 #E .nr-case.voir{background:var(--n9-past,#E6F1FB)!important;color:var(--n9-bleu,#2F4C7A);font-weight:500;text-align:center}
 #E .nr-hab{position:absolute;top:-7px;right:8px;background:${VERT_F};color:${VERT};font-size:10px;font-weight:500;border-radius:999px;padding:1px 6px;line-height:1.4}
 #E .nr-ligne .nr-hab{position:static;margin-left:6px;display:inline-block}
