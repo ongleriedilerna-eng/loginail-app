@@ -250,7 +250,7 @@ html.v9 #E .av-b .v9-billet svg{width:9px;height:9px}
       te.insertAdjacentHTML("beforeend", `<div class="v-ronds"><button class="v-rondb" data-a="bio" aria-label="Partager mon site">${PARTAGE}</button></div>`);
       const b = brouillon() || {}, slug = (S.site && S.site.slug) || (b.nom ? enSlug(b.nom) : "");
       const bas = ap.querySelector(".v-bas"); if (bas) bas.insertAdjacentHTML("afterbegin", `<div class="v9-adr">${slug ? "loginail.fr/" + esc(slug) : ""}</div>`);
-      const ps = f.querySelector(".psi-gros"); if (ps) { ps.classList.add("v9-perso"); ps.innerHTML = "Personnaliser mon site"; if (!enL) ps.insertAdjacentHTML("afterend", '<p class="v9-sous">Tes clientes pourront réserver toutes seules.</p>'); }
+      const ps = f.querySelector(".psi-gros"); if (ps) { ps.classList.add("v9-perso"); ps.innerHTML = "Personnaliser mon look";   /* 06/12 (Marie) : « mon look », plus « mon site » */ if (!enL) ps.insertAdjacentHTML("afterend", '<p class="v9-sous">Tes clientes pourront réserver toutes seules.</p>'); }
       f.querySelectorAll(".k").forEach(k => { if (k.textContent.trim() === "Mon contenu") k.textContent = "Ce que voient tes clientes"; });
       return f.innerHTML;
     } catch (e) { console.error(e); return h; }

@@ -127,7 +127,7 @@
     const nb = (sel, re) => { const m = q(sel) && re.exec(txt(q(sel))); return m ? m[1] : ""; };
     const slug = (S.site && S.site.slug) || (S.profil && S.profil.slug) || "", b = B();
     const voient = [
-      q('[data-ms2="nouveau"]') ? ligne({ ico: "palette", t: "Mon look", s: "En-tête, fond, écriture, charms", at: attrs(q('[data-ms2="nouveau"]')) }) : "",
+      /* 06/12 (Marie) : plus de ligne « Mon look » ici, elle ne servait à rien : le gros bouton « Personnaliser mon look » au-dessus fait la même chose */
       L('[data-a="ms-presta"]', { ico: "liste", t: "Prestations", s: "", val: String((b.prestations || []).length) }),
       L('[data-a="ms-photos"]', { ico: "photo", t: "Mes photos", s: "", val: String((b.photos || []).length || "") }),
       L('[data-a="ms-salon"]', { ico: "salon", t: "Photo de mon salon", s: "Celle de ton salon, sur ton site" }),   /* 04/12 (R-22) : « Mon salon » voulait dire autre chose dans Réglages */
