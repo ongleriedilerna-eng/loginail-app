@@ -323,7 +323,7 @@ html.v9 #E .v9-compte .v9-tx span{display:block;font:400 14px/1.3 Jost,sans-seri
 html.v9 body #E .vue[data-p="re"] .pro-carte.v9-plus{visibility:visible!important;display:block!important;margin-top:16px!important;border-radius:26px!important;padding:22px 20px 20px!important;background:linear-gradient(160deg,color-mix(in srgb,var(--n9-ciel) 45%,#fff),var(--n9-ciel))!important;border:0!important;box-shadow:none!important;text-align:left!important}
 html.v9 body #E .pro-carte.v9-plus .vf-pro-ic{display:none!important}
 html.v9 body #E .pro-carte.v9-plus h3{font:700 24px LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;color:var(--n9-nuit)!important;margin:0!important}
-html.v9 body #E .vue .pro-carte.v9-plus p{display:block!important;font:400 15px/1.4 Jost,sans-serif!important;color:#33405A!important;margin:6px 0 0!important}
+html.v9 body #E .vue .pro-carte.v9-plus p{display:block!important;font:400 15px/1.4 Jost,sans-serif!important;color:color-mix(in srgb,var(--n9-nuit,#1F2B40) 90%,#fff)!important;margin:6px 0 0!important}
 html.v9 body #E .pro-carte.v9-plus .pro-prix{font:500 15px Jost,sans-serif!important;color:var(--n9-nuit)!important;margin-top:12px!important}
 html.v9 body #E .pro-carte.v9-plus .pro-b{position:static!important;display:block!important;margin-top:14px!important;width:100%!important;height:48px!important;border:0!important;border-radius:24px!important;background:var(--n9-nuit)!important;color:#fff!important;font:500 16px Jost,sans-serif!important;transform:none!important}
 `;

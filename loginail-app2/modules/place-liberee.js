@@ -24,7 +24,7 @@
 #E .pl-f{position:absolute;left:0;right:0;bottom:0;z-index:9001;max-height:calc(100% - 24px);overflow-y:auto;box-sizing:border-box;padding:10px 18px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#FBF8F5;text-align:center;transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.9,.25,1);font-family:Jost,sans-serif}
 #E .pl-f.on{transform:none}
 #E .pl-f .poignee{width:38px;height:5px;margin:0 auto 12px;border-radius:9px;background:rgba(30,28,27,.16)}
-#E .pl-f h3{margin:0 0 12px;font:650 18px LoginailTitre,Jost,sans-serif;color:#1E1C1B}
+#E .pl-f h3{margin:0 0 12px;font:650 18px LoginailTitre,Jost,sans-serif;color:var(--v-fonce,#1E1C1B)}
 #E .pl-f .ap{width:min(58vw,230px);aspect-ratio:9/16;margin:0 auto;border-radius:16px;overflow:hidden;background:#EEE7E2;box-shadow:0 10px 30px rgba(30,20,22,.18)}
 #E .pl-f .ap img{display:block;width:100%;height:100%;object-fit:cover}
 #E .pl-f .ok{margin:12px 6px 0;font-size:13.5px;line-height:1.4;color:#4F6B4A}

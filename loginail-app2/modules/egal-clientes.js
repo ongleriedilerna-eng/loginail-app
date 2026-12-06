@@ -33,7 +33,7 @@
 ${CL} .v-cherche,${CL}.vf-colle .v-cherche{position:relative!important;top:auto!important;margin-top:20px!important;margin-bottom:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:0!important}
 ${CL} label.cherche,${CL}.vf-colle label.cherche{height:40px!important;border-radius:12px!important;background:rgba(31,43,64,.06)!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0 12px!important;gap:10px!important;color:var(--n9-gris)!important}
 ${CL} label.cherche svg{width:16px!important;height:16px!important}
-${CL} label.cherche input{font:400 17px Jost,sans-serif!important;color:#1F2B40!important}
+${CL} label.cherche input{font:400 17px Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40)!important}
 ${CL} label.cherche input::placeholder{color:var(--n9-gris);opacity:1}
 /* le rond de tri : À CÔTÉ de la recherche (10 px), en verre blanc */
 ${CL} .v-cherche>[data-a="tri-menu"]{position:relative!important;right:auto!important;left:auto!important;top:auto!important;margin:0!important;background:rgba(255,255,255,.7)!important;color:var(--n9-nuit)!important;
@@ -45,7 +45,7 @@ ${CL} .v-cherche>.tris{right:44px!important;left:auto!important;top:56px!importa
   transform-origin:calc(100% - 20px) 0;animation:egMenu .3s cubic-bezier(.2,.9,.25,1.1) both}
 @keyframes egMenu{from{opacity:0;transform:scale(.6)}}
 ${CL} .v-cherche>.tris::before{content:"Trier mes clientes";display:block;font:400 13px Jost,sans-serif;color:var(--n9-gris);padding:8px 12px 4px}
-${CL} .v-cherche>.tris button{background:none!important;padding:11px 12px!important;font:400 17px Jost,sans-serif!important;color:#1F2B40!important;border-radius:12px!important}
+${CL} .v-cherche>.tris button{background:none!important;padding:11px 12px!important;font:400 17px Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40)!important;border-radius:12px!important}
 ${CL} .v-cherche>.tris button:active{background:rgba(31,43,64,.06)!important}
 ${CL} .v-cherche>.tris button>span{font-size:0!important;width:16px;height:16px;flex:none}
 ${CL} .v-cherche>.tris button>span:not(:empty){background:currentColor;-webkit-mask:${M_COCHE} center/contain no-repeat;mask:${M_COCHE} center/contain no-repeat}
@@ -63,7 +63,7 @@ ${CL} .cli.neuve .t span.enl{color:var(--n9-gris)!important}
 ${CL} .su-rel{display:flex!important;align-items:center!important;gap:14px!important;width:auto!important;margin:12px 14px 0 -6px!important;min-height:64px;box-sizing:border-box;padding:12px 14px 12px 16px!important;border:0!important;border-radius:22px!important;background:#fff!important;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;text-align:left;color:var(--n9-nuit)!important}
 ${CL} .su-rel::before{content:"";flex:none;width:40px;height:40px;border-radius:50%;background:var(--n9-ciel) no-repeat center/18px;
   -webkit-mask:none;box-shadow:none}
-${CL} .su-rel>div{flex:1;min-width:0;font:500 16px/1.25 Jost,sans-serif!important;color:#1F2B40!important}
+${CL} .su-rel>div{flex:1;min-width:0;font:500 16px/1.25 Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40)!important}
 ${CL} .su-rel>div span{display:block;font:400 14px/1.3 Jost,sans-serif!important;color:var(--n9-gris)!important;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${CL} .su-rel>span:not(.eg-ic){font-size:0!important;width:9px;height:15px;flex:none;margin-right:2px!important;background:#B4BDCA;-webkit-mask:${M_CHEV} center/contain no-repeat;mask:${M_CHEV} center/contain no-repeat}
 ${CL} .su-rel .eg-ic{position:absolute;left:27px;top:50%;margin-top:-9px;color:var(--n9-nuit);display:grid}
@@ -99,7 +99,7 @@ html.v9 #E .fc.v9-fc .sv-b .sv-fl{font-size:0!important;width:9px;height:15px;fl
 html.v9 #E .fc.v9-fc .dt-plus{display:flex!important;align-items:center;gap:12px;width:100%;margin:4px 0 0!important;padding:8px 14px!important;font:500 16px Jost,sans-serif!important;color:var(--n9-bleu)!important;background:none!important;border:0!important;text-align:left}
 html.v9 #E .fc.v9-fc .dt-plus svg{flex:none}
 /* « Aucune annulation au dernier moment » : une ligne blanche avec son cœur */
-html.v9 #E .fc.v9-fc .an-ok{display:flex;align-items:center;gap:12px;margin-top:10px!important;padding:12px 14px!important;border-radius:18px!important;background:#fff!important;box-shadow:0 1px 2px rgba(28,43,75,.04);font:400 15.5px Jost,sans-serif!important;color:#1F2B40!important}
+html.v9 #E .fc.v9-fc .an-ok{display:flex;align-items:center;gap:12px;margin-top:10px!important;padding:12px 14px!important;border-radius:18px!important;background:#fff!important;box-shadow:0 1px 2px rgba(28,43,75,.04);font:400 15.5px Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40)!important}
 html.v9 #E .fc.v9-fc .an-ok .eg-ic{flex:none;width:32px;height:32px;border-radius:10px;background:var(--n9-past);color:var(--n9-nuit);display:grid;place-items:center}
 html.v9 #E .fc.v9-fc .eg-astuce{font:400 14px/1.4 Jost,sans-serif;color:var(--n9-gris);margin:4px 4px 0}
 /* Notes : « + 15 » choisi → la phrase de la maquette */
@@ -110,14 +110,14 @@ html.v9 #E .fc.v9-notes .eg-cache{display:none!important}
 ${FO} .fc>h3{font:700 20px/1.3 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;margin:10px 52px 12px 4px!important;text-align:left!important}
 ${FO} .v9m-g{margin-top:12px!important}
 ${FO} .v9m-g:first-child{margin-top:0!important}
-${FO} .eg-h2{display:flex;align-items:baseline;justify-content:space-between;font:500 20px Jost,sans-serif;letter-spacing:-.01em;color:#1F2B40;padding:30px 4px 10px}
+${FO} .eg-h2{display:flex;align-items:baseline;justify-content:space-between;font:500 20px Jost,sans-serif;letter-spacing:-.01em;color:var(--n9-nuit,#1F2B40);padding:30px 4px 10px}
 ${FO} .eg-h2 small{font:400 15px Jost,sans-serif;color:var(--n9-gris);letter-spacing:0}
 ${FO} .eg-h2+.v9m-g{margin-top:0!important}
 /* l'accord SMS d'anniversaire : 05/12 (Marie : « quand je l'active, il n'y a rien qui se passe », « la pilule est bizarre »)
    → le VRAI interrupteur de l'appli (le même que « Carte de fidélité » : loupe sous le doigt, petit tic, on peut le glisser) ;
    la case à cocher reste cachée derrière, c'est elle qu'on enregistre. */
 ${FO} .v9m-ok{display:flex!important;flex-wrap:wrap;align-items:center!important;gap:12px!important;padding:12px 16px!important;min-height:64px;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
-${FO} .v9m-ok .eg-t{flex:1;min-width:0;font:400 16px/1.25 Jost,sans-serif;color:#1F2B40}
+${FO} .v9m-ok .eg-t{flex:1;min-width:0;font:400 16px/1.25 Jost,sans-serif;color:var(--n9-nuit,#1F2B40)}
 ${FO} .v9m-ok .eg-t{width:auto!important}${FO} .v9m-ok .eg-t small{display:block;text-indent:0;padding:0!important;margin-left:0!important;font:400 13px/1.3 Jost,sans-serif;color:var(--n9-gris);margin-top:2px}
 ${FO} .v9m-ok input[type=checkbox]{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;margin:0!important;pointer-events:none}
 ${FO} .v9m-ok>.v9l-sw{order:2;flex:none!important;margin-left:auto!important}
@@ -130,8 +130,8 @@ ${FO} .v9m-l .eg-dn input.eg-d.eg-a{width:5.2ch!important}
 ${FO} .v9m-l .eg-dn i{font-style:normal;color:#A9B2C0;font:400 16px Jost,sans-serif}
 ${FO} .v9m-l input#c-a.eg-cache{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;padding:0!important;pointer-events:none;flex:none!important}
 /* Notes : un titre et une grande case blanche */
-${FO} .fc>.lab2{font:500 20px Jost,sans-serif!important;letter-spacing:-.01em;color:#1F2B40!important;padding:30px 4px 10px!important;margin:0!important;text-transform:none!important}
-${FO} #c-no{display:block;width:100%;box-sizing:border-box;min-height:92px;border:0!important;border-radius:22px!important;background:#fff!important;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;padding:14px 16px!important;font:400 16px/1.4 Jost,sans-serif!important;color:#1F2B40;resize:none}
+${FO} .fc>.lab2{font:500 20px Jost,sans-serif!important;letter-spacing:-.01em;color:var(--n9-nuit,#1F2B40)!important;padding:30px 4px 10px!important;margin:0!important;text-transform:none!important}
+${FO} #c-no{display:block;width:100%;box-sizing:border-box;min-height:92px;border:0!important;border-radius:22px!important;background:#fff!important;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;padding:14px 16px!important;font:400 16px/1.4 Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40);resize:none}
 ${FO} #c-no::placeholder{color:#A9B2C0}
 ${FO} .v9m-l input::placeholder{color:#A9B2C0!important;opacity:1}
 ${FO} [data-a="cli-ok"]{height:54px!important;border-radius:27px!important;font:500 17px Jost,sans-serif!important;margin-top:16px!important}
@@ -145,7 +145,7 @@ html.v9 #E .feuille:has(.v9-pr){height:calc(100% - 54px)!important;max-height:no
 html.v9 #E .v9-pr h3{font:700 20px/1.3 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;margin:10px 52px 0 4px!important}
 html.v9 #E .v9-pr-s{font:400 15px Jost,sans-serif!important;color:var(--n9-gris)!important;margin:3px 52px 16px 4px!important}
 html.v9 #E .v9-pr-k{display:none!important}
-html.v9 #E .v9-pr-m{display:block;border:0!important;border-radius:18px!important;background:#fff!important;padding:12px 14px!important;min-height:102px;font:400 15px/1.4 Jost,sans-serif!important;color:#1F2B40;resize:none!important;box-shadow:none!important}
+html.v9 #E .v9-pr-m{display:block;border:0!important;border-radius:18px!important;background:#fff!important;padding:12px 14px!important;min-height:102px;font:400 15px/1.4 Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40);resize:none!important;box-shadow:none!important}
 html.v9 #E .v9-pr-env{height:54px!important;border-radius:27px!important;margin:22px 0 0!important;font:500 17px Jost,sans-serif!important;gap:8px;background:var(--n9-nuit)!important}
 html.v9 #E .v9-pr-2{margin-top:10px!important}
 html.v9 #E .v9-pr-2>*{height:44px!important;border-radius:22px!important;border:0!important;background:#fff!important;color:var(--n9-nuit)!important;font:500 15px Jost,sans-serif!important;gap:7px;text-decoration:none}

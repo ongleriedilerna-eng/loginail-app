@@ -26,14 +26,15 @@
 
   /* ---------- 1 · les 7 couleurs de l'appli (ronds « Duos ») ---------- */
   const T = [
-    { id: "rose", nom: "Rose vernis", c: "#F4EFEB", rose: "#F5E6E4", acc: "#B5475E", fonce: "#2A1B1E", h1: "#F2D7D6", h2: "#F7ECEA" },
+    { id: "rose", nom: "Rose vernis", c: "#F4EFEB", rose: "#F5E6E4", acc: "#B5475E", fonce: "#4B202B", h1: "#F2D7D6", h2: "#F7ECEA", doux: "#7B656B" },
     /* 02/12 nuit (Marie : « mets d'abord Rose vernis, après Ciel, après les autres ») : Ciel doux en 2e choix ; l'identité n'est pas encore décidée */
     { id: "ciel", nom: "Ciel", c: "#EEF3F8", rose: "#E6F1FB", acc: "#2F4C7A", fonce: "#1C2B4B", h1: "#C8E6FC", h2: "#EEF6FD", doux: "#6E7A8E" },
-    { id: "graphite", nom: "Graphite", c: "#EFEFF1", rose: "#E6E7EA", acc: "#4A4E55", fonce: "#1B1D21", h1: "#D9DBE0", h2: "#EEEFF2" },
-    { id: "nude", nom: "Nude", c: "#F3EEE8", rose: "#F0E6DC", acc: "#8C5F45", fonce: "#2B2420", h1: "#EADBCB", h2: "#F5EDE4" },
-    { id: "sauge", nom: "Sauge", c: "#EFF1EC", rose: "#E4EBE1", acc: "#4F6E55", fonce: "#1F2A22", h1: "#D6E2D3", h2: "#EEF2EB" },
-    { id: "lavande", nom: "Lavande", c: "#F2F0F5", rose: "#ECE6F3", acc: "#76589A", fonce: "#241E2C", h1: "#DED3EC", h2: "#F2EDF7" },
-    { id: "terracotta", nom: "Terracotta", c: "#F4EEEA", rose: "#F4E3DA", acc: "#A4502F", fonce: "#2E1C15", h1: "#EFD3C4", h2: "#F7EAE2" }];   /* 02/12 (Marie) : Bleu nuit enlevé (« trop de couleurs ») */
+    { id: "graphite", nom: "Graphite", c: "#EFEFF1", rose: "#E6E7EA", acc: "#4A4E55", fonce: "#262A31", h1: "#D9DBE0", h2: "#EEEFF2", doux: "#686E78" },
+    { id: "nude", nom: "Nude", c: "#F3EEE8", rose: "#F0E6DC", acc: "#8C5F45", fonce: "#442B1D", h1: "#EADBCB", h2: "#F5EDE4", doux: "#78685E" },
+    { id: "sauge", nom: "Sauge", c: "#EFF1EC", rose: "#E4EBE1", acc: "#4F6E55", fonce: "#1E3827", h1: "#D6E2D3", h2: "#EEF2EB", doux: "#637468" },
+    { id: "lavande", nom: "Lavande", c: "#F2F0F5", rose: "#ECE6F3", acc: "#76589A", fonce: "#38224F", h1: "#DED3EC", h2: "#F2EDF7", doux: "#756A81" },
+    { id: "terracotta", nom: "Terracotta", c: "#F4EEEA", rose: "#F4E3DA", acc: "#A4502F", fonce: "#4E2618", h1: "#EFD3C4", h2: "#F7EAE2", doux: "#79645D" }];   /* 02/12 (Marie) : Bleu nuit enlevé (« trop de couleurs ») */
+  /* 06/12 (Marie : « tout ce qui est écrit en noir, sur violet, il faut que ce soit violet très très foncé ; nude, marron très très foncé ; pareil pour le reste ») : chaque couleur a son noir dans sa teinte (comme le bleu nuit de Ciel) et son gris assorti (doux) */
   /* 03/12 (Marie : « le 1 d'avant ») : en Ciel, vue Semaine un peu plus foncée ; jour fermé bleuté au lieu de beige ; colonne du jour bleue */
   Object.assign(T.find(t => t.id === "ciel"), { s1: "#C6E0F7", s2: "#E2EDF9", ferme: "#EEF2F7", auj: "rgba(47,76,122,.06)" });
   /* 03/12 (Marie : « l'appli, elle est en bleu ») : Ciel par défaut ; celle qui a choisi une couleur la garde */

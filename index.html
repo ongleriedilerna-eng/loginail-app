@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script>/* 13/11 (Apple) : sur un écran tactile (iPhone, iPad) ou dans l'appli emballée, l'appli prend tout l'écran — le faux téléphone ne sert que sur ordinateur */if(matchMedia("(hover:none) and (pointer:coarse)").matches||!/^https?:$/.test(location.protocol)||/[?&]plein/.test(location.search))document.documentElement.classList.add("plein");</script>
 <script>/* 19/11 (Marie) : sur ordinateur, sans connexion en cours, on ouvre DIRECTEMENT « Contente de te revoir » : ni faux téléphone vide, ni logo qui s'écrit avant */try{if(!document.documentElement.classList.contains("plein")&&/^https?:$/.test(location.protocol)&&!localStorage.getItem("sb-scfhaombuptmrlkdhcsl-auth-token")&&!localStorage.getItem("loginail-demo")&&!/access_token|[?&]code=|token_hash/.test(location.href))document.documentElement.classList.add("cx-ordi","cx-direct")}catch(e){}</script>
-<script>/* 04/12 (Marie : « le truc qui part en l'air, il faut que ce soit tout le temps la même couleur que l'application qu'elle a choisie ») : le logo d'ouverture et son fond prennent la couleur de l'appli (Réglages › Couleur de mon appli), Ciel si rien n'est choisi */(function(){try{var T={rose:["#F4EFEB","#EBD3D2","#2A1B1E"],ciel:["#EEF3F8","#D5DFEC","#1C2B4B"],graphite:["#EFEFF1","#D9DBE0","#1B1D21"],nude:["#F3EEE8","#E3D3C3","#2B2420"],sauge:["#EFF1EC","#D2DECF","#1F2A22"],lavande:["#F2F0F5","#DACFE8","#241E2C"],terracotta:["#F4EEEA","#EACDBE","#2E1C15"]},t=T[localStorage.getItem("loginail-appli-teinte")]||T.ciel,d=document.documentElement.style;d.setProperty("--ouv-fond",t[0]);d.setProperty("--ouv-eteint",t[1]);d.setProperty("--ouv-allume",t[2])}catch(e){}})()</script>
+<script>/* 04/12 (Marie : « le truc qui part en l'air, il faut que ce soit tout le temps la même couleur que l'application qu'elle a choisie ») : le logo d'ouverture et son fond prennent la couleur de l'appli (Réglages › Couleur de mon appli), Ciel si rien n'est choisi */(function(){try{var T={rose:["#F4EFEB","#EBD3D2","#4B202B"],ciel:["#EEF3F8","#D5DFEC","#1C2B4B"],graphite:["#EFEFF1","#D9DBE0","#262A31"],nude:["#F3EEE8","#E3D3C3","#442B1D"],sauge:["#EFF1EC","#D2DECF","#1E3827"],lavande:["#F2F0F5","#DACFE8","#38224F"],terracotta:["#F4EEEA","#EACDBE","#4E2618"]},t=T[localStorage.getItem("loginail-appli-teinte")]||T.ciel,d=document.documentElement.style;d.setProperty("--ouv-fond",t[0]);d.setProperty("--ouv-eteint",t[1]);d.setProperty("--ouv-allume",t[2])}catch(e){}})()</script>
 <title>Loginail · Espace pro</title>
 <meta name="theme-color" content="#EEF3F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -213,7 +213,7 @@ html.v9 body #E#E .pro-carte{background:linear-gradient(160deg,#fff 45%,color-mi
 <script src="loginail-app2/modules/suite.js?v=r0412a"></script>
 <script src="loginail-app2/modules/aide.js?v=wa0512"></script>
 <script src="loginail-app2/modules/rdv.js?v=0512f"></script>
-<script src="loginail-app2/modules/vernis.js?v=0512f"></script>
+<script src="loginail-app2/modules/vernis.js?v=0612t"></script>
 <script src="loginail-app2/modules/epingle.js?v=cielrond0212b"></script>
 <script src="loginail-app2/modules/dispos.js?v=dsp0512b"></script>
 <script src="loginail-app2/modules/numeros.js?v=ex0312"></script>
@@ -274,7 +274,7 @@ html.v9 body #E#E .pro-carte{background:linear-gradient(160deg,#fff 45%,color-mi
 <!-- 04/12 (D210, v9) : Mon site redevient simple (aperçu en petit rectangle + 2 boutons) : le téléphone 3D (monsite-3d.js) n est plus chargé -->
 <script src="loginail-app2/modules/typo-ciel.js?v=gs0312"></script>
 <script src="loginail-app2/modules/visite.js?v=0512f"></script>
-<script src="loginail-app2/modules/v9.js?v=0512f"></script>
+<script src="loginail-app2/modules/v9.js?v=0612t"></script>
 <script src="loginail-app2/modules/v9-ecrans.js?v=0512f"></script>
 <script src="loginail-app2/modules/v9-planning.js?v=0512f"></script>
 <script src="loginail-app2/modules/v9-rdv.js?v=0512f"></script>
@@ -285,10 +285,10 @@ html.v9 body #E#E .pro-carte{background:linear-gradient(160deg,#fff 45%,color-mi
 <script src="loginail-app2/modules/fix-donnees.js?v=r0412a"></script>
 <script src="loginail-app2/modules/egal-accueil.js?v=wa0512"></script>
 <script src="loginail-app2/modules/egal-site-reglages.js?v=croix0512b"></script>
-<script src="loginail-app2/modules/egal-clientes.js?v=0512f"></script>
+<script src="loginail-app2/modules/egal-clientes.js?v=0612t"></script>
 <script src="loginail-app2/modules/egal-planning.js?v=0512f"></script>
 <script src="loginail-app2/modules/fix-planning.js?v=0512f"></script>
-<script src="loginail-app2/modules/place-liberee.js?v=pl0512b"></script>
+<script src="loginail-app2/modules/place-liberee.js?v=0612t"></script>
 <script src="loginail-app2/modules/place-attente.js?v=pa0512"></script>
 
 <script src="loginail-app2/modules/vernis-photo.js?v=croix0512b"></script>
