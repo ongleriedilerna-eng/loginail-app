@@ -156,7 +156,10 @@
     uneLigne();
     E.querySelectorAll(':scope>.vue.on[data-p="acc"] .rv2-o .rv2-c').forEach(sansPoints);
     const f = E.querySelector(".feuille"), fc = f && f.querySelector(".fc"); if (!fc) return;
-    const h3 = fc.querySelector(":scope>h3"), t = h3 ? h3.textContent.trim() : "", a = E.classList.contains("fe") && accOn() && MIENNES.test(t) && !fc.querySelector(".v9s");
+    const h3 = fc.querySelector(":scope>h3"), t = h3 ? h3.textContent.trim() : "", aideT = t === "L’assistante Loginail" || t === "Besoin d’aide ?",
+      /* 06/12 (Marie : « on avait dit qu'on mettait le WhatsApp directement ») : le « ? » est maintenant dans Réglages,
+         la fenêtre « Besoin d'aide ? » (WhatsApp direct, sans questions) doit aussi s'y appliquer, pas seulement sur l'Accueil */
+      a = E.classList.contains("fe") && (accOn() || aideT) && MIENNES.test(t) && !fc.querySelector(".v9s");
     f.classList.toggle("eg-f", a); if (!a || fc.dataset.egVu === t + fc.childElementCount) return;
     if (t === "Réservations en ligne") cloche(fc);
     else if (t === "L’assistante Loginail" && fc.querySelector(".ai-l")) aide(fc);
