@@ -112,10 +112,38 @@ ${F} .fc .liste{border:0!important;border-radius:22px!important;box-shadow:0 1px
     return `<div class="eg-ap"><div class="eg-ap-t">${JOURS[j.getDay()]} ${j.getDate()} ${MOIS[j.getMonth()]}</div><div class="eg-ap-c">${ini ? `<div class="eg-ap-i">${echappe(ini)}</div>` : ""}<div><b>${d ? hFin(d) : "Ta journée"}</b><span>${nom ? echappe(nom + (pr ? ", " + pr : "")) : "Ta prochaine cliente se verra ici"}</span></div></div><div class="eg-ap-b"><i></i><i></i></div></div>`;
   };
   const NOMS_SALON = { "s-p": "Prénom", "s-s": "Salon", "s-v": "Ville", "s-t": "Téléphone" };
+  let PAGE_COUL = { de: 0, vers: null, t: 0 };   /* 06/12 : la page de ronds où elle est (Couleur de mon appli) */
   const retouche = () => {
     const fc = E.querySelector(".feuille .fc"); if (!fc || !E.querySelector(':scope>.vue.on:is([data-p="si"],[data-p="re"])')) return;
     const coul = fc.querySelector('.v9sh[data-v9sh="couleur"]');
-    if (coul && !coul.querySelector(".eg-ap")) { const pal = coul.querySelector(".v9sh-pal"); if (pal) { pal.insertAdjacentHTML("beforebegin", apercu()); pal.insertAdjacentHTML("afterend", '<p class="eg-astuce">Toute l’appli change tout de suite, regarde derrière. Ton site garde ses propres couleurs.</p>'); } }
+    if (coul && !coul.querySelector(".eg-ap")) { const pal = coul.querySelector(".v9sh-pal"); if (pal) { pal.insertAdjacentHTML("beforebegin", apercu()); pal.insertAdjacentHTML("afterend", '<p class="eg-astuce">Toute l’appli change tout de suite, regarde derrière. Ton site garde ses propres couleurs.</p>');
+      /* 06/12 (Marie : « il faut qu'elle puisse voir, il faut que le carré soit toujours là ») : avec 21 couleurs, le titre et l'aperçu restent en haut, seuls les ronds défilent dessous */
+      const haut = [coul.querySelector(":scope>h3"), coul.querySelector(":scope>.v9sh-s"), coul.querySelector(":scope>.eg-ap")].filter(Boolean);
+      if (haut.length) { const h = document.createElement("div"); h.className = "eg-haut"; haut[0].before(h); haut.forEach(x => h.appendChild(x)); } } }
+    /* 06/12 (Marie : « il faudrait que je mette 4 et 4 et qu'il y ait un point avec un trait et un point, pour voir les autres, pour que ça reste sur une page petite ») :
+       les ronds par pages de 8 (2 lignes de 4) qu'on fait glisser ; dessous, un trait pour la page ouverte et un point pour chaque autre */
+    const palP = coul && coul.querySelector(".v9sh-pal");
+    if (palP && !palP.querySelector(".eg-page")) {
+      const ronds = [...palP.children], pages = [];
+      for (let i = 0; i < ronds.length; i += 8) { const pg = document.createElement("div"); pg.className = "eg-page"; ronds.slice(i, i + 8).forEach(x => pg.appendChild(x)); palP.appendChild(pg); pages.push(pg); }
+      coul.querySelectorAll(".eg-points").forEach(x => x.remove());
+      if (pages.length > 1) {
+        const pts = document.createElement("div"); pts.className = "eg-points";
+        pts.innerHTML = pages.map((_, i) => `<button type="button" aria-label="Couleurs, page ${i + 1} sur ${pages.length}"></button>`).join("");
+        palP.after(pts);
+        const marque = () => { const n = Math.round(palP.scrollLeft / Math.max(1, palP.clientWidth)); [...pts.children].forEach((b, i) => { b.classList.toggle("on", i === n); b.setAttribute("aria-current", i === n ? "true" : "false"); });
+          if (!PAGE_COUL.vers || Date.now() - PAGE_COUL.t > 900) PAGE_COUL = { de: n, vers: null, t: Date.now() }; };
+        palP.addEventListener("scroll", marque, { passive: true });
+        pts.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; e.stopPropagation();
+          const de = Math.round(palP.scrollLeft / Math.max(1, palP.clientWidth)), vers = [...pts.children].indexOf(b); PAGE_COUL = { de, vers, t: Date.now() }; glisse(vers); });
+        const glisse = n => palP.scrollTo({ left: n * palP.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        /* la fenêtre se redessine après chaque toucher : on reste sur la page où elle était (et on finit le glissé commencé) ; sinon on ouvre sur la page de sa couleur */
+        const recent = Date.now() - PAGE_COUL.t < 4000, sa = Math.max(0, pages.findIndex(p => p.querySelector(".v9sh-c.on")));
+        const ici = recent ? Math.min(pages.length - 1, PAGE_COUL.de) : sa, but = recent && PAGE_COUL.vers != null ? PAGE_COUL.vers : null;
+        palP.scrollLeft = ici * palP.clientWidth;
+        requestAnimationFrame(() => { palP.scrollLeft = ici * palP.clientWidth; if (but != null && but !== ici) { PAGE_COUL.t = Date.now(); glisse(but); } else marque(); });
+      }
+    }
     /* « Mon message de relance » : petit texte « Pour les clientes pas revenues », les 3 boutons « + son prénom… », l'explication dessous (maquette) */
     const msg = fc.querySelector("textarea#su-msg");
     if (msg && !fc.querySelector(".eg-mots")) {
@@ -138,6 +166,7 @@ ${F} .fc .liste{border:0!important;border-radius:22px!important;box-shadow:0 1px
   if (typeof E !== "undefined" && E) new MutationObserver(retouche).observe(E, { childList: true, subtree: true });
   st.textContent += `
 ${F} .eg-ap{border-radius:24px;background:var(--n9-past,#E6F1FB);padding:14px 14px 12px;margin:0 0 12px}
+${F} .eg-haut{position:sticky;top:-12px;z-index:2;background:var(--v-c,#EEF3F8);margin-top:-12px;padding-top:12px}
 ${F} .eg-ap-t{font:700 17px LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;color:var(--n9-nuit,#1F2B40)}
 ${F} .eg-ap-c{margin-top:10px;background:#fff;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px}
 ${F} .eg-ap-c b{display:block;font:700 22px/1 LoginailTitre,Jost,sans-serif;color:var(--n9-nuit,#1F2B40);letter-spacing:-.03em}
@@ -151,7 +180,14 @@ ${F} .v9sh-pal [data-v-t]{background-image:none!important;color:transparent!impo
 ${F} .v9sh-c.on [data-v-t]{box-shadow:0 0 0 2.5px #fff,0 0 0 4px var(--n9-nuit,#1F2B40)!important}
 ${F} .v9sh-pal [data-v-t]>*,${F} .v9sh-pal [data-v-t]::before,${F} .v9sh-pal [data-v-t]::after{display:none!important}
 ${F} .v9sh-pal [data-v-t="ciel"]{background-color:#7FB6E8!important}${F} .v9sh-pal [data-v-t="nuit"]{background-color:#1E2A55!important}${F} .v9sh-pal [data-v-t="lagon"]{background-color:#1D6F6C!important}${F} .v9sh-pal [data-v-t="sauge"]{background-color:#4F6E55!important}${F} .v9sh-pal [data-v-t="kaki"]{background-color:#5F5B3A!important}${F} .v9sh-pal [data-v-t="sable"]{background-color:#8F7A58!important}${F} .v9sh-pal [data-v-t="terracotta"]{background-color:#A4502F!important}${F} .v9sh-pal [data-v-t="mandarine"]{background-color:#D9601C!important}${F} .v9sh-pal [data-v-t="rouge"]{background-color:#C0202E!important}${F} .v9sh-pal [data-v-t="cerise"]{background-color:#A8173A!important}${F} .v9sh-pal [data-v-t="bordeaux"]{background-color:#7E2236!important}${F} .v9sh-pal [data-v-t="poudre"]{background-color:#B9707F!important}${F} .v9sh-pal [data-v-t="bonbon"]{background-color:#D64A8A!important}${F} .v9sh-pal [data-v-t="fuchsia"]{background-color:#B8185A!important}${F} .v9sh-pal [data-v-t="lilas"]{background-color:#9268B0!important}${F} .v9sh-pal [data-v-t="mauve"]{background-color:#8E6088!important}${F} .v9sh-pal [data-v-t="prune"]{background-color:#6A2A55!important}${F} .v9sh-pal [data-v-t="aubergine"]{background-color:#4B1F4A!important}${F} .v9sh-pal [data-v-t="taupe"]{background-color:#7A6A60!important}${F} .v9sh-pal [data-v-t="chocolat"]{background-color:#4A2A1E!important}${F} .v9sh-pal [data-v-t="graphite"]{background-color:#4A4E55!important}
-${F} .v9sh-pal{grid-template-columns:repeat(3,1fr)!important}
+${F} .v9sh-pal.v9sh-pal{display:flex!important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding:16px 0 14px!important;gap:0!important}
+${F} .v9sh-pal::-webkit-scrollbar{display:none}
+${F} .eg-page{flex:0 0 100%;box-sizing:border-box;padding:0 6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 2px;justify-items:center;align-content:start;scroll-snap-align:start;scroll-snap-stop:always}
+${F} .eg-page .v9sh-c{min-width:0;max-width:100%}${F} .eg-page .v9sh-c span{display:block;text-align:center;line-height:1.15;font-size:12px!important;white-space:nowrap;letter-spacing:-.01em}
+${F} .eg-points{display:flex;justify-content:center;align-items:center;margin:8px 0 0}
+${F} .eg-points button{width:16px;height:24px;border:0;padding:0;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:width .3s cubic-bezier(.2,.8,.2,1)}
+${F} .eg-points button::after{content:"";width:8px;height:8px;border-radius:4px;background:rgba(31,43,64,.2);transition:width .3s cubic-bezier(.2,.8,.2,1),background-color .3s}
+${F} .eg-points button.on{width:32px}${F} .eg-points button.on::after{width:22px;background:var(--n9-nuit,#1F2B40)}
 ${F} .v9sh-c span{color:var(--n9-nuit,#1F2B40)!important;font-size:13px!important}
 ${F} .eg-mots{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 ${F} .eg-mots button{border:0;border-radius:16px;background:var(--n9-past,#E6F1FB);color:var(--n9-nuit,#1F2B40);font:400 14px Jost,sans-serif;padding:7px 12px;cursor:pointer}
