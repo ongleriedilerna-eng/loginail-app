@@ -32,7 +32,7 @@ html body #E .vue[data-p="re"][data-p] .v-haut.v-haut-re>.tete>.v-btns.ai-haut.a
   const FAQ = [
     [/importer|r[ée]cup[ée]rer|mes clientes|contacts|fichier|planity|excel/i, "Pour récupérer tes clientes : Réglages › Importer mes clientes.\n\nDepuis ton iPhone : ouvre Contacts, reste appuyée sur une liste, puis « Exporter » et « Enregistrer dans Fichiers ». Reviens dans Loginail et choisis ce fichier.\n\nDepuis une autre appli de réservation : demande-lui l’export de tes clientes. Elle doit te le donner, ce sont tes données."],
     [/vacances|cong[ée]|fermer|ferm[ée]/i, "Pour fermer ton salon (vacances, formation) : Planning › le rond barré en haut › choisis du… au…. Ces jours-là, plus personne ne peut réserver."],
-    [/bloquer|pause|cr[ée]neau/i, "Pour bloquer un créneau : Planning › touche l’heure › « Bloquer ce créneau ». Choisis la durée, ou « Autre… » pour l’heure de fin que tu veux."],
+    [/bloquer|pause|cr[ée]neau/i, "Pour garder un moment pour toi : Planning › touche l’heure › « Nouveau rendez-vous » › « Rendez-vous perso » (sous tes clientes). Écris ce que c’est et choisis combien de temps : personne ne pourra réserver à ce moment-là."],
     [/d[ée]caler|d[ée]placer|changer.*heure/i, "Pour décaler un rendez-vous : touche-le › « Décaler », choisis le jour et l’heure. Dans l’agenda, tu peux aussi rester appuyée dessus et le faire glisser."],
     [/fid[ée]lit[ée]/i, "La carte de fidélité s’allume dans Réglages › Carte de fidélité. Choisis le nombre de visites et le cadeau. Chaque rendez-vous terminé compte une visite."],
     [/sms|rappel/i, "La veille au soir, chaque cliente qui a rendez-vous reçoit un SMS de rappel. Il faut son numéro de portable dans sa fiche. Réglages › Rappel la veille pour voir le message."],

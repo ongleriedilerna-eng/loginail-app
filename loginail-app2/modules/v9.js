@@ -228,6 +228,11 @@ html.v9 #E .vue[data-p="ag"] .pap .pr.v9-suiv{background:var(--n9-bleu)!importan
 html.v9 #E .vue[data-p="ag"] .pap .pr.v9-suiv::before{background:var(--n9-ciel)}
 html.v9 #E .vue[data-p="ag"] .pap .pr.v9-suiv>b{color:#fff!important}
 html.v9 #E .vue[data-p="ag"] .pap .pr.v9-suiv>span{color:rgba(255,255,255,.78)!important}
+html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme){background:var(--n9-nuit)!important}
+html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme)::before{background:rgba(255,255,255,.35)}
+html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme)>b{color:#fff!important}
+html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme)>span{color:rgba(255,255,255,.72)!important}
+html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme) strong{color:rgba(255,255,255,.72)!important}
 html.v9 #E .vue[data-p="ag"] .pap .pr .en-ligne{display:none}
 html.v9 #E .v9-billet{display:inline-grid;place-items:center;width:20px;height:14px;border-radius:4px;background:var(--n9-bleu);color:#fff;margin-left:6px;vertical-align:1px;font-style:normal}
 html.v9 #E .v9-suiv .v9-billet{background:#fff;color:var(--n9-bleu)}

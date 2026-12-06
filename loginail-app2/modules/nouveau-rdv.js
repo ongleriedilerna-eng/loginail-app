@@ -31,7 +31,9 @@
     cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
     ga: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     dr: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
-    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    perso: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.3-3.4 4-5 7-5s5.7 1.6 7 5"/></svg>',
+    crayon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'
   };
   const hDit = m => Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "");
   const dur = m => m < 60 ? m + " min" : hDit(m);
@@ -148,7 +150,7 @@
   function neuf(depart, jour, m) {
     const a0 = auj0(); let lundi = lundiDe(a0); if (pj(lundi, 5) < a0) lundi = pj(lundi, 7);   /* dimanche : la semaine qui vient */
     V = { depart, cli: null, cherche: "", p: null, plus: [], prestaOuverte: false, lundi, jour: null, heure: null, cal: false, calMois: null,
-      autreHeure: false, rouvre: false, conflit: false, enCours: false, tout: false, q: "", note: "", apres: null };
+      autreHeure: false, rouvre: false, conflit: false, enCours: false, tout: false, q: "", note: "", apres: null, perso: false, pd: null, quoi: "" };
     if (depart === "heure" && jour) { V.jour = jourDe(jour); V.heure = m; V.lundi = lundiDe(V.jour); }
     const b = bases(); if (b.length === 1) V.p = b[0];   /* D223 : une seule prestation → choisie toute seule */
   }
@@ -178,13 +180,14 @@
     V.note = o.note || ""; V.apres = typeof o.apres === "function" ? o.apres : null;
   }
   const laP = () => V.p == null ? null : P()[V.p];
-  const duree = () => { const p = laP(); return p ? (+p.duree || 60) + V.plus.reduce((t, i) => t + (+(P()[i] || {}).duree || 0), 0) : 60; };
+  const duree = () => { if (V.perso) return typeof V.pd === "number" ? V.pd : 30; const p = laP(); return p ? (+p.duree || 60) + V.plus.reduce((t, i) => t + (+(P()[i] || {}).duree || 0), 0) : 60; };
   const prix = () => { const p = laP(); if (!p) return null; const l = [p].concat(V.plus.map(i => P()[i])); return l.every(x => x.prix == null) ? null : l.reduce((t, x) => t + (+x.prix || 0), 0); };
   const titre = () => { const p = laP(); return p ? [p].concat(V.plus.map(i => P()[i])).map(x => x.nom).join(" + ") : null; };
   const heureOk = () => V.jour && V.heure != null && (libres(V.jour, duree(), true) || []).includes(V.heure);
 
   /* ---------- le dessin ---------- */
   function blocCliente() {
+    if (V.perso) return blocPerso();
     const c = V.cli;
     if (c) return `<div class="nr-sous"><b>La cliente</b></div>
       <div class="nr-res nr-ap"><span class="nr-rond">${esc((prenomDe(c)[0] || "?").toUpperCase())}</span><b>${esc(c.neuve ? c.nom : nomCli(c))}<small>${esc(sousCliente(c))}</small></b><button type="button" class="nr-lien" data-nr="autre-cli">Changer</button></div>`;
@@ -205,7 +208,19 @@
       const L = devraient();
       if (L.length) h += `<div class="nr-propose"><span class="nr-pt">Devraient<br>revenir :</span>${L.map(x => `<button type="button" data-nr="cli" data-id="${esc(x.c.id)}">${esc(prenomDe(x.c))}<em>${x.r.reste < 0 ? "retard" : esc(dateCourte(x.r.attendu))}</em></button>`).join("")}${"<span></span>".repeat(3 - L.length)}</div>`;
     }
+    /* 06/12 (Marie) : « Bloquer ce créneau » devient un rendez-vous perso, ici, sous les clientes */
+    h += `<div class="nr-trouvees nr-perso-l"><button type="button" data-nr="perso"><span class="nr-rond nr-rp">${ico.perso}</span><span class="nr-nom">Rendez-vous perso</span><small>pause, médecin…</small></button></div>`;
     return h;
+  }
+  /* le rendez-vous perso : ce que c'est (facultatif) + combien de temps */
+  const DUREES = [[30, "30 min"], [60, "1 h"], [90, "1 h 30"], [120, "2 h"], ["soir", "Jusqu’au soir"], ["jour", "Toute la journée"]];
+  const pdNom = () => (DUREES.find(x => x[0] === V.pd) || [0, ""])[1];
+  function blocPerso() {
+    return `<div class="nr-sous"><b>Rendez-vous perso</b></div>
+      <div class="nr-res nr-ap"><span class="nr-rond nr-rp">${ico.perso}</span><b>Pour toi<small>personne ne pourra réserver</small></b><button type="button" class="nr-lien" data-nr="autre-cli">Changer</button></div>
+      <label class="nr-champ nr-quoi">${ico.crayon}<input id="nr-quoi" type="text" maxlength="40" placeholder="C’est quoi ? (facultatif)" value="${esc(V.quoi)}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="C’est quoi ?"></label>
+      <div class="nr-sous"><b>Combien de temps</b></div>
+      <div class="nr-durees">${DUREES.map(x => `<button type="button" class="nr-case${V.pd === x[0] ? " on" : ""}" data-nr="pd" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
   }
 
   function visibles() {   /* D223 : toutes si ≤ 6 ; sinon l'habituelle + les plus faites + « Autres prestations » (D231 : la grille se déplie sur place) */
@@ -257,6 +272,7 @@
     return `<div class="nr-cal nr-ap">${["L", "M", "M", "J", "V", "S", "D"].map(j => `<span class="nr-cj">${j}</span>`).join("")}${h}</div>`;
   }
   function blocJournee() {
+    if (V.perso && V.pd === "jour") return V.jour ? `<div class="nr-sous"><b>L’heure · ${esc(court(V.jour))}</b></div><div class="nr-vide">Toute la journée, de l’ouverture à la fermeture.</div>` : `<div class="nr-sous"><b>L’heure</b></div><div class="nr-vide">Touche un jour.</div>`;
     if (!V.jour) return `<div class="nr-sous"><b>L’heure</b></div><div class="nr-vide">Touche un jour : toute sa journée s’affiche ici.</div>`;
     const H = heuresDu(V.jour), lib = (libres(V.jour, duree()) || []).slice();
     if (V.heure != null && !lib.includes(V.heure) && heureOk()) lib.push(V.heure);
@@ -274,12 +290,19 @@
     return h;
   }
   function bas() {
+    if (V.perso) return basPerso();
     const ok = V.cli && (V.p != null || !bases().length) && V.jour && V.heure != null;
     if (V.conflit) return `<div class="nr-q"><b>Cette heure vient d’être prise.</b><span>Tu veux noter ce rendez-vous quand même ?</span><div><button type="button" data-nr="conflit-non">Non</button><button type="button" class="oui" data-nr="conflit-oui">Oui, le noter</button></div></div>`;
     const t = !V.cli ? "Choisis la cliente" : V.p == null && bases().length ? "Choisis la prestation" : !V.jour ? "Choisis le jour" : V.heure == null ? "Choisis l’heure" : "";
     if (!ok) return `<button type="button" class="nr-noter attend" data-nr="noter" aria-disabled="true">${t}</button>`;
     const nom = V.cli.neuve ? String(V.cli.nom).split(" ")[0] : prenomDe(V.cli), p = laP();
     return `<button type="button" class="nr-noter" data-nr="noter">${V.enCours ? "Un instant…" : "Noter le rendez-vous"}<small>${esc([nom, p && p.nom, court(V.jour) + " à " + hDit(V.heure)].filter(Boolean).join(" · "))}</small></button>`;
+  }
+  function basPerso() {
+    const tj = V.pd === "jour", ok = V.pd != null && V.jour && (tj || V.heure != null);
+    if (V.conflit) return `<div class="nr-q"><b>Cette heure vient d’être prise.</b><span>Tu veux le noter quand même ?</span><div><button type="button" data-nr="conflit-non">Non</button><button type="button" class="oui" data-nr="conflit-oui">Oui, le noter</button></div></div>`;
+    if (!ok) return `<button type="button" class="nr-noter attend" data-nr="noter" aria-disabled="true">${V.pd == null ? "Choisis combien de temps" : !V.jour ? "Choisis le jour" : "Choisis l’heure"}</button>`;
+    return `<button type="button" class="nr-noter" data-nr="noter">${V.enCours ? "Un instant…" : "Noter le rendez-vous perso"}<small>${esc([V.quoi.trim() || "Perso", court(V.jour) + (tj ? "" : " à " + hDit(V.heure)), pdNom().toLowerCase()].join(" · "))}</small></button>`;
   }
   function listeTout() {
     const L = P(), q = sansAcc(V.q), hb = V.cli && habituelleDe(V.cli), N = compte();
@@ -293,7 +316,7 @@
   function dessine(focus) {
     const nr = fiche(); if (!nr || !V) return;
     const corps = nr.querySelector(".nr-corps"), sc = E.querySelector(".feuille"), haut = sc ? sc.scrollTop : 0;
-    let h = blocCliente() + blocPresta();
+    let h = blocCliente() + (V.perso ? "" : blocPresta());
     /* 06/12 (Marie : « quand je clique déjà sur le jour, ça sert à rien de l'ouvrir en grand ») : le jour et l'heure sont déjà choisis →
        la fenêtre prend seulement la hauteur de ce qu'elle contient (comme la liste d'attente vide) ; « Changer » → elle redevient grande */
     const petite = V.depart === "heure" && !V.rouvre && V.jour && V.heure != null;
@@ -354,8 +377,33 @@
   document.addEventListener("pointerup", lache); document.addEventListener("pointercancel", lache);
 
   /* ---------- « Noter le rendez-vous » (comme « Enregistrer » d'avant : cliente retrouvée ou créée, temps en plus, « déjà pris » vérifié juste avant) ---------- */
+  /* le rendez-vous perso = un moment sans cliente (comme l'ancien « Bloquer ») : la réservation en ligne ne le propose jamais */
+  async function noterPerso(force) {
+    const H = heuresDu(V.jour), j0 = jourDe(V.jour), a = m => new Date(+j0 + m * 6e4);
+    if (!H) return dit("Ce jour-là est fermé");
+    const tj = V.pd === "jour", d = tj ? H.d0 : V.heure, f = typeof V.pd === "number" ? V.heure + V.pd : H.f > d ? H.f : 24 * 60 - 1;
+    V.enCours = true; V.conflit = false; dessine();
+    const lache = msg => { V.enCours = false; dessine(); if (msg) dit(msg); };
+    try {
+      const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut").lt("debut", pj(j0, 1).toISOString()).gt("fin", j0.toISOString());
+      if (e1 || !autres) return lache("Pas de réseau : réessaie dans un instant");
+      const deb = a(d), fin = a(f), genes = autres.filter(y => y.statut !== "annule" && new Date(y.debut) < fin && new Date(y.fin) > deb).sort((x, y) => new Date(x.debut) - new Date(y.debut));
+      let morceaux = [[deb, fin]];
+      if (genes.length && typeof V.pd === "number" && !force) { V.enCours = false; V.conflit = true; dessine(); return; }
+      /* jusqu'au soir / toute la journée : seulement les trous ; les rendez-vous déjà pris restent */
+      if (genes.length && typeof V.pd !== "number") { morceaux = []; let c = deb; genes.forEach(r => { const x = new Date(r.debut), y = new Date(r.fin); if (x > c) morceaux.push([c, x]); if (y > c) c = y; }); if (fin > c) morceaux.push([c, fin]); morceaux = morceaux.filter(m => m[1] - m[0] >= 5 * 6e4); if (!morceaux.length) return lache("Ta journée est déjà pleine"); }
+      const titre = V.quoi.trim() || "Perso";
+      const { error } = await sb.from("rendez_vous").insert(morceaux.map(m => ({ cliente_id: null, prestation_id: null, titre, debut: m[0].toISOString(), fin: m[1].toISOString(), prix: null })));
+      if (error) { lache(); return oups(error); }
+      V = null; ferme(); S.jour = new Date(j0); S.lundi = lundiDe(j0); S.papY = null;
+      try { await chargeSemaine(); } catch (x) {}
+      rendu(); try { chargeVisites(); } catch (x) {}
+      dit(genes.length && morceaux.length > 1 ? "Rendez-vous perso noté ✓ Tes rendez-vous restent" : "Rendez-vous perso noté ✓");
+    } catch (x) { console.error(x); lache("Oups, ce n’est pas enregistré. Réessaie."); }
+  }
   async function noter(force) {
     if (V.enCours) return;
+    if (V.perso) return noterPerso(force);
     const p = laP(), deb = new Date(V.jour); deb.setHours(0, V.heure, 0, 0);
     const j0 = jourDe(V.jour); V.enCours = true; V.conflit = false; dessine();
     const lache = msg => { V.enCours = false; dessine(); if (msg) dit(msg); };
@@ -409,7 +457,9 @@
       choisitCli(c); sortHeure(); dessine(); return;
     }
     if (a === "nouvelle") { const nom = V.cherche.trim(); if (!nom) return; V.cli = { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) }; V.cherche = ""; dessine(); return; }
-    if (a === "autre-cli") { V.cli = null; V.cherche = ""; dessine(true); return; }
+    if (a === "autre-cli") { V.cli = null; V.cherche = ""; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(true); return; }
+    if (a === "perso") { V.perso = true; V.cli = null; V.cherche = ""; dessine(); const q = nr.querySelector("#nr-quoi"); if (q) q.focus({ preventScroll: true }); return; }
+    if (a === "pd") { const v = b.dataset.v; V.pd = /^\d+$/.test(v) ? +v : v; V.conflit = false; if (V.pd !== "jour") sortHeure(); dessine(); return; }
     if (a === "presta-change") { V.prestaOuverte = true; dessine(); return; }
     if (a === "presta" || a === "choisit") { V.prestaFixe = false; V.p = i; V.plus = []; V.prestaOuverte = false; V.tout = false; sortHeure(); dessine(); return; }
     if (a === "voir") { V.deplie = true; V.vientDeDeplier = true; dessine(); V.vientDeDeplier = false; return; }   /* D231 : sur place, pas de page à part */
@@ -432,7 +482,7 @@
     if (a === "conflit-non") { V.conflit = false; V.heure = null; dessine(); return; }
     if (a === "conflit-oui") { noter(true); return; }
     if (a === "noter") {
-      if (b.classList.contains("attend")) { const z = nr.querySelector(!V.cli ? ".nr-champ,.nr-res" : V.p == null ? ".nr-grille" : !V.jour ? ".nr-bande" : ".nr-journee");
+      if (b.classList.contains("attend")) { const z = nr.querySelector(V.perso ? (V.pd == null ? ".nr-durees" : !V.jour ? ".nr-bande" : ".nr-journee") : !V.cli ? ".nr-champ,.nr-res" : V.p == null ? ".nr-grille" : !V.jour ? ".nr-bande" : ".nr-journee");
         if (z) { z.classList.remove("nr-secoue"); void z.offsetWidth; z.classList.add("nr-secoue"); z.scrollIntoView({ block: "center", behavior: reduit() ? "auto" : "smooth" }); } return; }
       noter(false); return;
     }
@@ -440,9 +490,10 @@
   document.addEventListener("input", e => {
     if (!V) return;
     if (e.target.id === "nr-cli") { V.cherche = e.target.value; const l = fiche() && fiche().querySelector(".nr-cli-l"); if (l) l.innerHTML = clientesTrouvees(); else dessine(true); }
+    else if (e.target.id === "nr-quoi") { V.quoi = e.target.value; const nb = fiche() && fiche().querySelector(".nr-bas"); if (nb) nb.innerHTML = bas(); }
     else if (e.target.id === "nr-cherche-p") { V.q = e.target.value; const l = fiche() && fiche().querySelector(".nr-tl"); if (l) l.innerHTML = listeTout(); }
   });
-  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && (e.target.id === "nr-cli" || e.target.id === "nr-cherche-p")) { e.preventDefault(); e.target.blur(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && (e.target.id === "nr-cli" || e.target.id === "nr-quoi" || e.target.id === "nr-cherche-p")) { e.preventDefault(); e.target.blur(); } });
   /* la feuille garde sa forme tant que la fiche est là ; fermée → on oublie tout */
   const obs = new MutationObserver(() => { const f = E.querySelector(".feuille"); if (!f) return; const on = !!f.querySelector(".fc > .nr");
     if (f.classList.contains("nr-f") !== on) f.classList.toggle("nr-f", on); if (!on && V && !E.classList.contains("fe")) V = null; });
@@ -500,6 +551,9 @@
 #E .nr-case{position:relative;background:#fff!important;border-radius:12px;padding:10px 12px;font-size:14px;text-align:left;line-height:1.2;min-height:44px;overflow-wrap:anywhere}
 #E .nr-case.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff}
 #E .nr-case.large{grid-column:1/-1}
+#E .nr-durees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#E .nr-durees .nr-case{text-align:center;padding:8px 4px;line-height:1.15;display:grid;place-items:center}
+#E .nr-rond.nr-rp{background:var(--n9-nuit,#1C2B4B);color:#fff}#E .nr-rond.nr-rp svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#E .nr-perso-l{margin-top:10px}#E .nr-perso-l button{font-weight:500}#E .nr-quoi{margin-top:8px}#E .nr-quoi svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-case.voir{background:var(--n9-past,#E6F1FB)!important;color:var(--n9-bleu,#2F4C7A);font-weight:500;text-align:center}
 #E .nr-hab{position:absolute;top:-7px;right:8px;background:${VERT_F};color:${VERT};font-size:10px;font-weight:500;border-radius:999px;padding:1px 6px;line-height:1.4}
 #E .nr-ligne .nr-hab{position:static;margin-left:6px;display:inline-block}

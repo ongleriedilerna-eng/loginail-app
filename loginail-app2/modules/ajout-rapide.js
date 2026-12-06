@@ -83,11 +83,11 @@
 
   /* la fenêtre « 10h · Nouveau rendez-vous · Bloquer » vient de s'ouvrir : on ajoute la liste dessous */
   new MutationObserver(() => {
-    const fc = E.querySelector(".feuille .fc"); if (!fc || fc.querySelector(".ar-z") || !fc.querySelector("#s5-h") || !fc.querySelector('[data-s5="bloquer"]')) return;
+    const fc = E.querySelector(".feuille .fc"); if (!fc || fc.querySelector(".ar-z") || !fc.querySelector("#s5-h") || !fc.querySelector('[data-s5="rdv"]')) return;
     const j = new Date(S.jour); j.setHours(0, 0, 0, 0);
     L = liste(j); ouvert = -1; tous = false;
     if (!L.length) return;
-    (fc.querySelector("[data-s5p]") || fc.querySelector('[data-s5="bloquer"]')).insertAdjacentHTML("afterend", '<div class="ar-z"></div>');
+    (fc.querySelector("[data-s5p]") || fc.querySelector('[data-s5="rdv"]')).insertAdjacentHTML("afterend", '<div class="ar-z"></div>');
     redessine();
   }).observe(E, { childList: true, subtree: true });
 

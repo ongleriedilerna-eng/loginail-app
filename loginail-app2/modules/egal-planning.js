@@ -95,6 +95,7 @@ ${AG} .av-g .av-b>.av-h{font:400 9.5px/1.18 Jost,sans-serif!important;color:var(
 ${AG} .av-g .av-b>.av-n{font:500 10px/1.15 Jost,sans-serif!important;color:var(--n9-nuit)!important}
 ${AG} .av-g .av-b>.av-p{font:400 9.5px/1.18 Jost,sans-serif!important;color:var(--n9-gris)!important}
 ${AG} .av-g .av-b.bloc{background:repeating-linear-gradient(135deg,#ECEEF1 0 6px,#F7F8FA 6px 12px)!important}
+html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso{background:var(--n9-nuit,#1F2B40)!important;color:#fff!important}html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso *{color:#fff!important}
 ${AG} .av-g .av-b.eg-passe{opacity:.55!important}
 ${AG} .av-g .av-b.eg-suiv{background:var(--n9-bleu)!important}
 ${AG} .av-g .av-b.eg-suiv>span{color:#fff!important}
