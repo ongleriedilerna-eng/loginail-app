@@ -11,6 +11,9 @@ label.btn{display:flex!important;align-items:center;justify-content:center}
 .form .duo2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form .duo2 label{min-width:0}.form .duo2 input{width:100%;box-sizing:border-box}
 /* l'assistante */
 .ai-b{width:46px;height:46px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;padding:0;font:500 19px/1 Jost,sans-serif;color:var(--v-fonce,#1E1C1B);box-shadow:0 6px 16px -10px rgba(0,0,0,.35)}
+/* 06/12 : le « ? » en haut de Réglages, à la place exacte qu'il avait sur l'Accueil (60 px du haut, 20 px du bord droit) ; il ne pousse pas le titre */
+html body #E .vue[data-p="re"] .v-haut.v-haut-re>.tete{position:relative}
+html body #E .vue[data-p="re"][data-p] .v-haut.v-haut-re>.tete>.v-btns.ai-haut.ai-haut{position:absolute!important;top:-2px!important;right:0!important;margin:0 4px 0 0!important}
 .ai-fil{display:flex;flex-direction:column;gap:8px;margin-top:14px;text-align:left}
 .ai-m{max-width:86%;border-radius:18px;padding:11px 14px;font-size:14px;line-height:1.5;white-space:pre-line}
 .ai-m.elle{align-self:flex-end;background:var(--v-acc,#B5475E);color:#fff;border-bottom-right-radius:6px}
@@ -72,6 +75,11 @@ label.btn{display:flex!important;align-items:center;justify-content:center}
        le rond « ? » de l'Accueil devient le rond « Partager mes dispos » (même fenêtre que la ligne de l'Accueil, v9-clientes.js) ;
        l'aide reste dans Réglages › Besoin d'aide. */
     return h.slice(0, j) + `<button class="ai-b" data-v9="dispos" aria-label="Partager mes dispos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></button>` + h.slice(j); };
+  /* 06/12 (Marie : « le besoin d'aide, uniquement dans Réglages, en haut, exactement au même endroit ») : le « ? » quitte l'Accueil
+     et se pose en haut à droite de Réglages, là où il était sur l'Accueil (même rond, même hauteur) */
+  const re0 = VUES.re;
+  VUES.re = () => { const h = re0(), i = h.indexOf("</h1></div>"); if (i < 0) return h; const j = i + "</h1></div>".length;
+    return h.slice(0, j) + `<div class="v-btns ai-haut"><button class="ai-b" data-ai="ouvrir" aria-label="Besoin d’aide ?"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.1 2.6c-.8.4-1.3 1.1-1.3 2v.6"/><circle cx="12" cy="17.6" r=".6" fill="currentColor" stroke="none"/></svg></button></div>` + h.slice(j); };
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-ai]"); if (!a) return; e.stopPropagation(); const k = a.dataset.ai;
     if (k === "ouvrir") feuilleAide(); else if (k === "sug") demande(a.textContent.trim());
     else if (k === "autre") window.open("https://wa.me/33745266189?text=" + encodeURIComponent(msgAide() + " "), "_blank", "noopener"); }, true);
