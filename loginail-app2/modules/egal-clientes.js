@@ -19,6 +19,7 @@
   const M_CHEV = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 15'%3E%3Cpath d='M1.5 1.5l6 6-6 6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`;
   const M_COCHE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`;
   const M_RELANCE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`;
+  const M_BILLET = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='6.5' width='18' height='11' rx='2.5' fill='none' stroke='black' stroke-width='1.8'/%3E%3Ccircle cx='12' cy='12' r='2.4' fill='none' stroke='black' stroke-width='1.8'/%3E%3C/svg%3E")`;
   const CL = 'html.v9 body #E .vue[data-p="cl"]';
   const FI = "html.v9 #E .feuille:has(>.fc.v9-fc)", FO = "html.v9 #E .feuille:has(>.fc.v9-mod)";
   /* la croix ronde grise de la maquette (36 px, en haut à droite) */
@@ -172,6 +173,26 @@ ${CL} .su-rel .eg-ic{left:25px!important}
 ${CL} .su-rel>div{font-size:15px!important}
 ${CL} .su-rel>div span{font-size:13px!important;margin-top:1px!important}
 ${CL} .v-lettre{font-size:14px!important;margin-top:16px!important;margin-bottom:6px!important}
+/* 06/12 (Marie : « ça n'est pas droit aligné », « À récupérer » décalé) : UN bord à gauche et UN bord à droite pour tout l'écran,
+   ceux des listes (la place de l'alphabet reste à droite) : titre, ronds du haut, recherche, tri, À récupérer, À relancer, lettres, listes */
+${CL} .v-haut-cl>.tete{margin-left:-6px!important;margin-right:14px!important}
+${CL} .v-cherche{padding-left:16px!important;padding-right:36px!important}
+${CL} .v-lettre{margin-left:0!important}
+${CL} :is(.su-rel,.dt-qd){width:calc(100% - 8px)!important;min-width:0!important}
+${CL} :is(.su-rel,.dt-qd,.dt-li){margin-left:-6px!important;margin-right:14px!important}
+/* « À récupérer » dessiné comme « À relancer » : ligne blanche 56 px, rond avec un billet, montant puis flèche (tournée quand la liste est ouverte) */
+${CL} .dt-qd{position:relative;box-sizing:border-box;min-height:56px;margin-top:12px!important;margin-bottom:0!important;padding:9px 14px 9px 16px!important;gap:12px!important;border-radius:22px!important;background:#fff!important;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;color:var(--n9-nuit)!important}
+${CL} .dt-qd::before{width:36px!important;height:36px!important;border-radius:50%!important;background:var(--n9-ciel)!important}
+${CL} .dt-qd::after{content:"";position:absolute;left:25px;top:50%;width:18px;height:18px;margin-top:-9px;background:var(--n9-nuit);-webkit-mask:${M_BILLET} center/contain no-repeat;mask:${M_BILLET} center/contain no-repeat}
+${CL} .dt-qd>div{min-width:0}
+${CL} .dt-qd b{font:500 15px/1.25 Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40)!important}
+${CL} .dt-qd small{display:block;font:400 13px/1.3 Jost,sans-serif!important;color:var(--n9-gris)!important;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${CL} .dt-qd em{display:flex;align-items:center;gap:12px;flex:none;font:500 15px Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40)!important}
+${CL} .dt-qd em::after{content:"";width:9px;height:15px;margin-right:2px;background:#B4BDCA;-webkit-mask:${M_CHEV} center/contain no-repeat;mask:${M_CHEV} center/contain no-repeat;transition:rotate .2s ease}
+${CL} .dt-qd[aria-expanded="true"] em::after{rotate:90deg}
+${CL} .dt-li{margin-top:8px!important;border-radius:22px!important;box-shadow:0 1px 2px rgba(28,43,75,.04)}
+${CL} .dt-li>div{padding:10px 14px 10px 16px!important;gap:12px!important}
+@media (prefers-reduced-motion:reduce){${CL} .dt-qd em::after{transition:none}}
 `;
   document.head.appendChild(st);
 
