@@ -184,10 +184,16 @@
       await recharge(); ferme(); rendu(); dit(m.raison === "Vacances" ? "Vacances déplacées ✓" : "C’est déplacé ✓"); } }, true);
 
   /* ---------- 4 · la nouvelle semaine arrive du bon côté (glisser, ou flèches ‹ ›) ---------- */
-  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('.vue.on .nav-sem [data-a="sem"]'); if (b) window.__semArr = { t: Date.now(), d: +b.dataset.n > 0 ? 1 : -1, fleche: true }; }, true);
+  /* 06/12 (Marie : « le mois bouge ») : en vue Semaine, le mois écrit est celui du jeudi ; avec les flèches il ne glisse
+     que s'il change (décembre → janvier), comme au glissé du doigt (agenda-vues.js). Vues Jour et Mois : inchangées. */
+  const moisJeudi = () => { try { return S.lundi ? plusJours(S.lundi, 3).getMonth() : null; } catch (e) { return null; } };
+  const enSemaine = () => lit("loginail-agenda-vue", "jour") === "semaine";
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('.vue.on .nav-sem [data-a="sem"]'); if (b) window.__semArr = { t: Date.now(), d: +b.dataset.n > 0 ? 1 : -1, fleche: true, mois: enSemaine() ? moisJeudi() : null }; }, true);
   const ag0 = VUES.ag;
   VUES.ag = () => { let h = ag0(); const a = window.__semArr; if (!a || Date.now() - a.t > 1500) return h; window.__semArr = null; const c = a.d > 0 ? "sa-d" : "sa-g";
-    h = h.replace('class="nav-sem"', `class="nav-sem ${c}"`).replace(/class="pap/, `class="${c} pap`);
+    const memeMois = a.fleche && a.mois != null && enSemaine() && moisJeudi() === a.mois;
+    if (!memeMois) h = h.replace('class="nav-sem"', `class="nav-sem ${c}"`);
+    h = h.replace(/class="pap/, `class="${c} pap`);
     if (a.fleche) h = h.replace('class="semaine"', `class="semaine ${c}"`);
     return h; };
 
