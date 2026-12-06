@@ -207,7 +207,10 @@
       <button class="btn" data-s5="bl-ok" style="margin-top:16px">Bloquer</button>`);
 
   /* 24/11 nuit (Marie) : « Partager cette dispo » → l'image « Nouvelle dispo · mardi 16 décembre · 10H30 » (dispos.js) */
-  { const st = document.createElement("style"); st.textContent = `#E .s5-part{display:flex;align-items:center;justify-content:center;gap:8px}`; document.head.appendChild(st); }
+  { const st = document.createElement("style"); st.textContent = `#E .s5-part{display:flex;align-items:center;justify-content:center;gap:8px}
+/* 06/12 (Marie) : « Rendez-vous perso » écrit en bleu, « Partager cette dispo » en blanc */
+html body #E#E .feuille .btn[data-s5="perso"]{color:var(--n9-bleu,#2F4C7A)!important;font-weight:500}
+html body #E#E .feuille .btn.s5-part{background:#fff!important;box-shadow:none!important}`; document.head.appendChild(st); }
   document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-s5p]"); if (!b) return; e.stopPropagation(); e.preventDefault();
     if (b.disabled || !window.__dispoUne) return; const q = E.querySelector('.fc [data-s5="quart"].on'), m = q ? +q.dataset.m : BL.m, d = new Date(S.jour); d.setHours(0, m, 0, 0);
     const avant = b.innerHTML; b.disabled = true; b.textContent = "Un instant…";
