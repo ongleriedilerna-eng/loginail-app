@@ -174,10 +174,12 @@ ${CL} .su-rel>div{font-size:15px!important}
 ${CL} .su-rel>div span{font-size:13px!important;margin-top:1px!important}
 ${CL} .v-lettre{font-size:14px!important;margin-top:16px!important;margin-bottom:6px!important}
 /* 06/12 (Marie : « ça n'est pas droit aligné », « À récupérer » décalé) : UN bord à gauche et UN bord à droite pour tout l'écran,
-   ceux des listes (la place de l'alphabet reste à droite) : titre, ronds du haut, recherche, tri, À récupérer, À relancer, lettres, listes */
+   ceux des listes (la place de l'alphabet reste à droite) : titre, ronds du haut, recherche, tri, À récupérer, À relancer, lettres, listes
+   (comme les autres onglets : les cartes à 16, les textes posés dessus — titre, nombre, lettres — 4 px plus loin, à 20) */
 ${CL} .v-haut-cl>.tete{margin-left:-6px!important;margin-right:14px!important}
 ${CL} .v-cherche{padding-left:16px!important;padding-right:36px!important}
-${CL} .v-lettre{margin-left:0!important}
+${CL} .v-haut-cl>.tete>div:first-child{padding-left:4px!important}
+${CL} .v-lettre{margin-left:4px!important}
 ${CL} :is(.su-rel,.dt-qd){width:calc(100% - 8px)!important;min-width:0!important}
 ${CL} :is(.su-rel,.dt-qd,.dt-li){margin-left:-6px!important;margin-right:14px!important}
 /* « À récupérer » dessiné comme « À relancer » : ligne blanche 56 px, rond avec un billet, montant puis flèche (tournée quand la liste est ouverte) */
