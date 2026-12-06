@@ -33,6 +33,7 @@
     dr: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     perso: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.3-3.4 4-5 7-5s5.7 1.6 7 5"/></svg>',
+    cadenas: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>',
     crayon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'
   };
   const hDit = m => Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "");
@@ -306,15 +307,13 @@
     return `<div class="nr-billet nr-quand nr-ap"><button type="button" class="nr-bl" data-nr="rouvre"><span class="nr-cal">${ico.cal}</span><span class="t"><small>Quand</small><b>${JL[V.jour.getDay()]} ${V.jour.getDate()} ${MLc[V.jour.getMonth()]}, ${hDit(V.heure)}</b><small>jusqu’à ${hDit(f)}</small></span>${ico.dr}</button></div>`;
   }
 
-  const MODE = (location.search.match(/[?&]perso=([ab])/) || [])[1] || "a";
+  /* 06/12 (Marie : « faut plus simple pour le perso, mets juste une icône quelque part ») : un petit cadenas rond en haut, à côté du titre */
   function entete() {
     const t = fiche() && fiche().querySelector(":scope > .nr-tete"); if (!t) return;
-    if (MODE === "a") { t.querySelector("h3").textContent = "Nouveau rendez-vous";
-      let g = fiche().querySelector(":scope > .nr-seg"); if (!g) { t.insertAdjacentHTML("afterend", '<div class="nr-seg" role="tablist"><button type="button" data-nr="mode-cli" role="tab">Une cliente</button><button type="button" data-nr="mode-perso" role="tab">Perso</button></div>'); g = fiche().querySelector(":scope > .nr-seg"); }
-      g.classList.toggle("perso", !!V.perso); g.children[0].setAttribute("aria-selected", !V.perso); g.children[1].setAttribute("aria-selected", !!V.perso); return; }
-    t.querySelector("h3").textContent = V.perso ? "Rendez-vous perso" : "Nouveau rendez-vous";
-    let b = t.querySelector(".nr-pb"); if (!b) { t.querySelector("h3").insertAdjacentHTML("afterend", '<button type="button" class="nr-pb"></button>'); b = t.querySelector(".nr-pb"); }
-    b.dataset.nr = V.perso ? "mode-cli" : "mode-perso"; b.textContent = V.perso ? "Une cliente" : "Perso"; b.classList.toggle("retour", !!V.perso);
+    { t.querySelector("h3").textContent = V.perso ? "Rendez-vous perso" : "Nouveau rendez-vous";
+      let b = t.querySelector(".nr-ic"); if (!b) { t.insertAdjacentHTML("beforeend", `<button type="button" class="nr-ic">${ico.cadenas}</button>`); b = t.querySelector(".nr-ic"); }
+      b.dataset.nr = V.perso ? "mode-cli" : "mode-perso"; b.classList.toggle("on", !!V.perso); b.setAttribute("aria-pressed", !!V.perso);
+      b.setAttribute("aria-label", V.perso ? "Revenir à un rendez-vous de cliente" : "Rendez-vous perso"); return; }
   }
 
   function bas() {
@@ -598,15 +597,9 @@
 #E .nr-billet+.nr-petits,#E .nr-billet+.nr-billet,#E .nr-petits+.nr-billet{margin-top:8px}
 #E .nr-quand .nr-cal{width:44px;height:44px;border-radius:50%;background:var(--n9-past,#E6F1FB);display:grid;place-items:center;flex:none}
 #E .nr-quand .nr-cal svg{width:20px;height:20px;fill:none;stroke:var(--n9-bleu,#2F4C7A);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#E .nr-seg{display:grid;grid-template-columns:1fr 1fr;position:relative;background:rgba(31,43,64,.07);border-radius:12px;padding:3px;margin:10px 0 4px}
-#E .nr-seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:9px;background:#fff;box-shadow:0 1px 3px rgba(31,43,64,.14);transition:transform .32s cubic-bezier(.32,.72,0,1)}
-#E .nr-seg.perso::before{transform:translateX(100%);background:var(--n9-nuit,#1C2B4B)}
-#E .nr-seg button{position:relative;z-index:1;height:36px;font:500 15px Jost,sans-serif;color:var(--n9-gris,#6E7A8E);transition:color .2s}
-#E .nr-seg button[aria-selected="true"]{color:var(--n9-nuit,#1C2B4B)}#E .nr-seg.perso button[aria-selected="true"]{color:#fff}
-@media (prefers-reduced-motion: reduce){#E .nr-seg::before{transition:none}}
-#E .nr-pb{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 11px;border-radius:999px;background:var(--n9-nuit,#1C2B4B);color:#fff;font:500 14px Jost,sans-serif;flex:none;margin-left:8px}
-#E .nr-pb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#E .nr-pb.retour{background:#fff;color:var(--n9-nuit,#1C2B4B);padding:0 14px}
+#E .nr .nr-ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--n9-past,#E6F1FB)!important;color:var(--n9-bleu,#2F4C7A)!important;padding:0!important;flex:none;margin-left:8px;transition:background .2s,color .2s,transform .1s}
+#E .nr-ic:active{transform:scale(.92)}#E .nr .nr-ic.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff!important}
+#E .nr .nr-ic svg{width:17px!important;height:17px!important;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-case.voir{background:var(--n9-past,#E6F1FB)!important;color:var(--n9-bleu,#2F4C7A);font-weight:500;text-align:center}
 #E .nr-hab{position:absolute;top:-7px;right:8px;background:${VERT_F};color:${VERT};font-size:10px;font-weight:500;border-radius:999px;padding:1px 6px;line-height:1.4}
 #E .nr-ligne .nr-hab{position:static;margin-left:6px;display:inline-block}
