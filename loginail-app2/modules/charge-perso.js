@@ -2,8 +2,8 @@
    06/12 (Marie : « l'animation est trop longue, les couleurs ça va pas, il faut la même que quand on vient d'ouvrir l'application ») :
    plus la « pluie de charms » ni les vernis qui changent. C'est maintenant EXACTEMENT l'ouverture de l'appli (index.html, #ouv, D160 + Ciel D198) :
    fond blanc ciel #EEF3F8, le logo arrive en bleu gris clair, l'ongle bascule avec un petit ressort et le logo s'allume en bleu nuit #1C2B4B ;
-   quand le studio est prêt, le logo s'efface sur place (06/12 : il ne monte plus en haut) pendant que le fond s'efface.
-   Mêmes durées que l'ouverture accélérée du 06/12 : allumage à 0,2 s, le logo s’efface en 0,32 s.
+   quand le studio est prêt, tout part ensemble en devenant flou (fin « Rangement doux », voir plus bas).
+   Allumage à 0,2 s comme l'ouverture.
    (Si les couleurs ou durées de l'ouverture changent dans index.html, changer aussi ici.)
    06/12, 2e retour (Marie : « mélanger les deux », « beaucoup plus court », puis « on prend Éclat, mais moins rapide ») —
    maquette site/idees/chargement-perso-0612 (version 1 · Éclat) : au moment où l'ongle bascule, 8 charms (roses, bleus, chrome)
@@ -60,13 +60,19 @@
     }
     return { el: o, stop() {
       if (fini) return; fini = 1; clearTimeout(tOn); lg.classList.add("on"); if (resp) resp.cancel();
-      if (!calme) {
-        /* 06/12 (Marie : « il faut pas qu'il aille en l'air, il faut qu'il s'efface comme les autres ») : le logo ne monte plus,
-           il s'efface sur place comme les charms (descend à peine et rétrécit un peu) pendant que le fond ciel s'efface */
-        lg.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(6px) scale(.92)" }], { duration: 320, easing: "ease-in-out", fill: "forwards" });
-      }
-      o.classList.add("parti");
-      setTimeout(() => o.remove(), 700);   /* les derniers charms finissent de s'effacer par-dessus le studio */
+      if (calme) { o.classList.add("parti"); setTimeout(() => o.remove(), 300); return; }
+      /* 06/12, la fin « B · Rangement doux » (Marie : « il faut pas qu'il aille en l'air », « il n'y a pas tout qui part d'un coup »,
+         pas le « pop » où tout s'allume et s'éteint, « quand il se floute, quand il s'atténue, c'est bien » ;
+         maquette site/idees/chargement-perso-0612/sorties2.html) : TOUT part en même temps, en 0,45 s —
+         le fond ciel, le logo et les charms deviennent flous et transparents ensemble, et les charms glissent doucement vers le logo. */
+      const D = 450, EASE = "cubic-bezier(.4,0,.2,1)";
+      o.style.pointerEvents = "none";
+      o.querySelectorAll(".lgo-ch").forEach(ch => { const st = getComputedStyle(ch), m = st.transform, op = st.opacity;   /* repart d'où il est, à son opacité du moment */
+        ch.getAnimations().forEach(a => a.cancel()); ch.style.opacity = op;
+        ch.animate([{ transform: m, filter: "blur(0px)" }, { transform: "scale(.4)", filter: "blur(7px)" }], { duration: D, easing: EASE, fill: "forwards" }); });
+      lg.animate([{ filter: "blur(0px)" }, { filter: "blur(7px)", transform: "scale(.94)" }], { duration: D, easing: EASE, fill: "forwards", composite: "add" });
+      o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D, easing: EASE, fill: "forwards" });
+      setTimeout(() => o.remove(), D + 30);
     } };
   };
 })();
