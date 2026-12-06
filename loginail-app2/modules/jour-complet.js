@@ -111,23 +111,24 @@
   document.head.appendChild(st2);
   const CAD_O = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/></svg>';
   const CAD_F = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-  let ROND = null;
+  /* 06/12 (Marie) : plus de cadenas flottant à côté du « + » (la flèche retour d'aujourdhui.js prend sa place).
+     Le cadenas remplace l'icône ⊘ de « Fermer mon salon » en haut de l'agenda. Un appui : en vue Jour = fermer ce jour,
+     en vue Semaine = les pastilles de la semaine ; dans les deux, « Fermer plusieurs jours » = les congés (suite.js).
+     Rond foncé + cadenas fermé quand le jour (ou la semaine) est fermé. data-v9b : les bulles v9 ne remettent pas l'icône ⊘. */
+  const PLUS = `<button class="btn clair" data-su="conges" data-plus="1" style="margin-top:8px;width:100%">Fermer plusieurs jours</button>`;
+  const stc = document.createElement("style");
+  stc.textContent = `#E [data-su="conges"].jc-cad-f,html.v9 body #E .vue :is(.v-ronds,.v-btns)>button.v9-bulle.jc-cad-f[data-su="conges"]{background:var(--n9-nuit,var(--v-fonce,#1C2B4B))!important;color:#fff!important}`;
+  document.head.appendChild(stc);
   const majRond = () => {
     if (!E.querySelector(".ong")) return;
-    if (!ROND || !ROND.isConnected) { ROND = document.createElement("button"); ROND.className = "jc-rond"; ROND.dataset.jc = "rond"; E.appendChild(ROND); }
-    const j = debutJ(S.jour), auj = debutJ(new Date()), jourVue = S.onglet === "ag" && !!E.querySelector(".vue.on .pap"), e = jourVue ? etat(j) : null;
-    /* 29/11 (Marie : « fermer ma journée, laisser ouverte : je veux la même chose quand je suis sur semaine ») */
-    if (S.onglet === "ag" && E.querySelector(".vue.on .av-g")) {
-      const w = semaine(); ROND.hidden = !w.jours.length; if (ROND.hidden) return;
-      ROND.classList.toggle("ferme", w.ferme); ROND.innerHTML = w.ferme ? CAD_F : CAD_O;
-      ROND.dataset.jc = "rond-sem"; ROND.setAttribute("aria-label", w.ferme ? "Semaine fermée" : "Fermer ma semaine"); return;
-    }
-    ROND.dataset.jc = "rond";
-    ROND.hidden = !jourVue || j < auj || (e.k === "ouvert" && horaireFerme(j));
-    if (ROND.hidden) return;
-    const f = e.k !== "ouvert";
-    ROND.classList.toggle("ferme", f); ROND.innerHTML = f ? CAD_F : CAD_O;
-    ROND.setAttribute("aria-label", f ? (e.k === "ferme" ? "Journée fermée" : "Journée complète") : "Fermer ma journée");
+    const j = debutJ(S.jour), auj = debutJ(new Date()), jourVue = S.onglet === "ag" && !!E.querySelector(".vue.on .pap");
+    let mode = "", f = false, lab = "Fermer mon salon";
+    if (S.onglet === "ag" && E.querySelector(".vue.on .av-g")) { const w = semaine(); if (w.jours.length) { mode = "rond-sem"; f = w.ferme; lab = f ? "Semaine fermée" : "Fermer ma semaine ou mon salon"; } }
+    else if (jourVue && j >= auj) { const e = etat(j); if (!(e.k === "ouvert" && horaireFerme(j))) { mode = "rond"; f = e.k !== "ouvert"; lab = f ? (e.k === "ferme" ? "Journée fermée" : "Journée complète") : "Fermer ma journée ou mon salon"; } }
+    E.querySelectorAll('[data-su="conges"]:not([data-plus])').forEach(cg => {
+      cg.dataset.v9b = "1"; cg.classList.add("v9-bulle"); cg.classList.remove("plein");
+      cg.classList.toggle("jc-cad-f", f); cg.innerHTML = f ? CAD_F : CAD_O; cg.dataset.jcMode = mode; cg.setAttribute("aria-label", lab);
+    });
   };
   const rr0 = rendu; rendu = function () { const v = rr0.apply(this, arguments); try { majRond(); } catch (x) { console.error(x); } return v; };
   addEventListener("resize", () => { try { majRond(); } catch (x) {} });
@@ -186,7 +187,7 @@
     const html = `<h3>${w.ferme ? "Ta semaine est fermée" : w.fermes.length ? "Ta semaine" : "Fermer ta semaine&nbsp;?"}</h3><div class="sous">Du ${esc(dates)} · ${w.n ? cl(w.n) : "personne pour l’instant"}</div>
       <div class="js-l">${pj}</div><div class="js-aide">Touche un jour pour le fermer ou le rouvrir</div>
       <ul class="jc-l">${qui}<li><span>🔒</span>${nb ? `Ton site ne prend plus personne ${nb === 1 ? "ce jour-là" : "ces jours-là"}` : "Ton site prend des rendez-vous toute la semaine"}</li><li><span>＋</span>Toi, tu peux toujours ajouter quelqu’un</li></ul>
-      <button class="btn" data-jc="sem-ok" style="margin-top:16px;width:100%"${mot ? "" : " disabled"}>${esc(mot || "Rien à changer")}</button><button class="btn clair" data-a="fermer" style="margin-top:8px;width:100%">${w.fermes.length ? "Laisser comme ça" : "Laisser ouverte"}</button>`;
+      <button class="btn" data-jc="sem-ok" style="margin-top:16px;width:100%"${mot ? "" : " disabled"}>${esc(mot || "Rien à changer")}</button>${PLUS}`;
     const fe = document.querySelector("#E .feuille"), sc = fe ? fe.scrollTop : 0;
     ouvre(html); if (maj && fe) fe.scrollTop = sc;
   }
@@ -227,9 +228,10 @@
   }
 
   document.addEventListener("click", async e => {
-    const a = e.target.closest && e.target.closest("[data-jc]"); if (!a) return;
+    const cg = e.target.closest && e.target.closest('[data-su="conges"]:not([data-plus])');
+    const a = cg ? (cg.dataset.jcMode ? cg : null) : e.target.closest && e.target.closest("[data-jc]"); if (!a) return;   /* cadenas sans mode (jour passé…) = droit aux congés */
     e.stopPropagation(); e.preventDefault();
-    const k = a.dataset.jc;
+    const k = a === cg ? cg.dataset.jcMode : a.dataset.jc;
     if (k === "reglage") { R = null; return reglage(); }
     if (k === "m") { R.max = pas(R.max, +a.dataset.d); return reglage(); }
     if (k === "j") { R.jours[+a.dataset.i] = pas(R.jours[+a.dataset.i], +a.dataset.d); return reglage(); }
@@ -256,12 +258,12 @@
     const j = debutJ(S.jour), nom = `${JRS[(j.getDay() + 6) % 7].toLowerCase()} ${j.getDate()}`;
     if (k === "rond") { const e = etat(j), Nom = nom.charAt(0).toUpperCase() + nom.slice(1);
       if (e.k === "ferme") return ouvre(`<h3>${esc(Nom)} est fermé</h3><div class="sous">Ton site ne prend plus personne ce jour-là</div><div class="jc-etat">${pts(e)}${cl(e.n)}${e.max != null ? " sur " + e.max : ""}. Toi, tu peux toujours ajouter quelqu’un.</div>
-        <button class="btn" data-jc="rouvre" style="margin-top:16px;width:100%">Rouvrir ma journée</button><button class="btn clair" data-a="fermer" style="margin-top:8px;width:100%">Laisser fermée</button>`);
+        <button class="btn" data-jc="rouvre" style="margin-top:16px;width:100%">Rouvrir ma journée</button>${PLUS}`);
       if (e.k === "complet") return ouvre(`<h3>${esc(Nom)} est complet</h3><div class="sous">Tu as atteint ton maximum</div><div class="jc-etat">${pts(e)}Ta journée contient ${cl(e.n)}${e.max != null ? " sur " + e.max : ""} : ton site ne prend plus personne. Toi, tu peux toujours ajouter quelqu’un.</div>
-        <button class="btn" data-jc="reglage" style="margin-top:16px;width:100%">Changer mon maximum</button><button class="btn clair" data-a="fermer" style="margin-top:8px;width:100%">C’est bon</button>`);
+        <button class="btn" data-jc="reglage" style="margin-top:16px;width:100%">Changer mon maximum</button>${PLUS}`);
       return ouvre(`<h3>Fermer ${esc(nom)} ?</h3><div class="sous">${e.max != null ? `Ta journée contient ${cl(e.n)} sur ${e.max}` : e.n ? `Ta journée contient ${cl(e.n)}` : "Personne pour l’instant"}</div>
         <div class="jc-etat">${pts(e)}Si tu la fermes, ${e.n ? (e.n > 1 ? "tes clientes gardent leur rendez-vous" : "ta cliente garde son rendez-vous") + ", " : ""}ton site ne prend plus personne ce jour-là. Toi, tu peux toujours ajouter quelqu’un.</div>
-        <button class="btn" data-jc="ferme-ok" style="margin-top:16px;width:100%">Fermer ma journée</button><button class="btn clair" data-a="fermer" style="margin-top:8px;width:100%">Laisser ouverte</button>
+        <button class="btn" data-jc="ferme-ok" style="margin-top:16px;width:100%">Fermer ma journée</button>${PLUS}
         <button class="jc-lien" data-jc="reglage">${e.max != null ? "Changer mon maximum de clientes" : "Mettre un maximum de clientes par jour"}</button>`); }
     if (k === "ferme") { const n = nbDe(j);
       return ouvre(`<h3>Fermer ${esc(nom)} ?</h3><div class="sous">${n ? `Tu as ${n} cliente${n > 1 ? "s" : ""}` : "Personne pour l’instant"}</div>
