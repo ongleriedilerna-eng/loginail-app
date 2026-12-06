@@ -478,12 +478,13 @@
      maquette site/idees/chargement-perso-3011/) : plus l'ancien carré noir « UN INSTANT… » (ni les 2 écrans d'attente qui suivaient).
      Personnaliser = le logo de l'ouverture (D160) qui s'allume, change de vernis en rebondissant, et des charms qui jaillissent ;
      il reste jusqu'à ce que le studio dise « je suis prêt » (personnaliser.html, message studio-pret), 15 s au plus.
-     Voir mon site = le même logo qui change de couleur, sans charms. modules/charge-perso.js */
+     Voir mon site = le même logo qui change de couleur, sans charms. modules/charge-perso.js
+     06/12 : remplacé par l'animation de l'ouverture de l'appli (logo bleu nuit sur ciel qui s'allume puis monte), pour les deux. */
   const ORIG = /^https?:$/.test(location.protocol) && location.hostname !== "app.loginail.fr" ? location.origin : "https://loginail.fr";
   new MutationObserver(() => document.querySelectorAll(".ms2-grand").forEach(o => { if (o._att) return; o._att = 1; const f = o.querySelector("iframe"); if (!f || !window.lgnCharge) return;
     const studio = o.classList.contains("ms2-pont"), t0 = Date.now();
     const c = lgnCharge(o, studio ? "A" : "L");
-    const part = () => { if (o._parti) return; o._parti = 1; setTimeout(() => c.stop(), Math.max(0, (studio ? 1500 : 1000) - (Date.now() - t0)));   /* 02/12 (Marie : « que ça démarre plus vite ») : 2,4 s → 1,5 s */ };   /* 30/11 soir (Marie) : le studio s'ouvre quand quelques charms sont sortis (≈ 7 à 2,4 s) */
+    const part = () => { if (o._parti) return; o._parti = 1; setTimeout(() => c.stop(), Math.max(0, 500 - (Date.now() - t0)));   /* 02/12 : 2,4 s → 1,5 s ; 06/12 (Marie : « trop longue », même animation que l'ouverture) : 0,5 s au moins, comme l'ouverture */ };   /* 30/11 soir (Marie) : le studio s'ouvre quand quelques charms sont sortis (≈ 7 à 2,4 s) */
     if (studio) { o._lgc = part; setTimeout(part, 15000); } else { f.addEventListener("load", () => setTimeout(part, 650)); setTimeout(part, 9000); } }))
     .observe(document.body, { childList: true, subtree: true });
   /* 02/12 : « Ta photo » (plein écran dans le studio) a son propre « Annuler » en haut à gauche → la croix s'efface le temps qu'il est ouvert */
