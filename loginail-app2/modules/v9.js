@@ -119,7 +119,8 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
       /* les avis Google (avis.js) : une ligne ; le détail dans une fenêtre */
       const avg = q(".avg");
       if (avg) { const b = avg.querySelector(".avg-h b"), sm = avg.querySelector(".avg-h small"), x = avg.querySelector(".avg-x"); const c = avg.cloneNode(true); c.querySelector(".avg-h")?.remove(); AVIS = c.innerHTML;
-        faire.push(ligne({ ic: "etoile", t: esc(b ? b.textContent : "Demande des avis Google"), s: sm ? esc(sm.textContent) : "", attr: ' data-v9="avis"', fin: CHEV, x: x ? (x.classList.add("v9-cache"), x.outerHTML) : "" }));
+        /* 06/12 (D227) : chaque soir, EN PREMIER dans « À faire » */
+        faire.unshift(ligne({ ic: "etoile", t: esc(b ? b.textContent : "Demande des avis Google"), s: sm ? esc(sm.textContent) : "", attr: ' data-v9="avis"', fin: CHEV, x: x ? (x.classList.add("v9-cache"), x.outerHTML) : "" }));
         avg.remove(); }
       /* le nom et le SIRET (rappel-legal.js) */
       const rl = q(".rl");

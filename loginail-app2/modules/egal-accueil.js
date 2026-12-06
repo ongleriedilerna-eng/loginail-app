@@ -122,7 +122,7 @@
     const r = fc.querySelector(".eg-rien"); if (r) r.hidden = !!vu; }, true);
   /* les avis Google : sans lien de fiche, la maquette ouvre directement le réglage (le lien et le message) */
   function avisForm(fc) {
-    const so = fc.querySelector(":scope>.sous"); if (so) so.textContent = "Chaque mois, sur l’Accueil : les clientes du mois d’avant";
+    const so = fc.querySelector(":scope>.sous"); if (so) so.textContent = "Chaque soir, après ta dernière cliente";
     const li = fc.querySelector("#av-lien"), tx = fc.querySelector("#av-tx");
     if (li) { const lab = li.previousElementSibling, ch = document.createElement("div"); ch.className = "eg-champ";
       li.before(ch); const lb = document.createElement("label"); lb.setAttribute("for", "av-lien"); lb.textContent = "Le lien de ta fiche Google"; ch.append(lb, li);
