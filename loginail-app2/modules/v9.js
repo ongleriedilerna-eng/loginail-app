@@ -325,11 +325,9 @@ html.v9 body #E .pro-carte.v9-plus .vf-pro-ic{display:none!important}
 html.v9 body #E .pro-carte.v9-plus h3{font:700 24px LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;color:var(--n9-nuit)!important;margin:0!important}
 html.v9 body #E .vue .pro-carte.v9-plus p{display:block!important;font:400 15px/1.4 Jost,sans-serif!important;color:color-mix(in srgb,var(--n9-nuit,#1F2B40) 90%,#fff)!important;margin:6px 0 0!important}
 html.v9 body #E .pro-carte.v9-plus .pro-prix{font:500 15px Jost,sans-serif!important;color:var(--n9-nuit)!important;margin-top:12px!important}
-/* 06/12 (Marie : « le bouton Tu as Loginail Plus, il faut toujours qu'il soit de la couleur foncée de l'application ») : quand elle a Plus, la carte entière prend la couleur foncée de l'appli (elle suit « Couleur de mon appli ») et toute la carte ouvre « Gérer mon abonnement » */
-html.v9 body #E .vue[data-p="re"] .pro-carte.v9-plus.est{background:var(--n9-nuit)!important;cursor:pointer;transition:transform .12s!important}
-html.v9 body #E .vue[data-p="re"] .pro-carte.v9-plus.est:active{transform:scale(.98)}
-html.v9 body #E .pro-carte.v9-plus.est h3{color:#fff!important}
-html.v9 body #E .pro-carte.v9-plus.est .pro-gere{display:block!important;margin:4px 0 0!important;padding:0!important;font:400 15px/1.3 Jost,sans-serif!important;color:rgba(255,255,255,.78)!important;text-align:left!important}
+/* 06/12 (Marie : « quand elles ont Loginail Plus, ça sert à rien de le mettre ») : avec Plus, plus de grande carte en haut de Réglages ;
+   « Gérer mon abonnement » reste (loi : arrêter un abonnement doit être facile ; Apple aussi) : c'est la 1re ligne de « Avec Loginail Plus » */
+html.v9 body #E#E .vue[data-p="re"] .pro-carte.est{display:none!important}
 html.v9 body #E .pro-carte.v9-plus .pro-b{position:static!important;display:block!important;margin-top:14px!important;width:100%!important;height:48px!important;border:0!important;border-radius:24px!important;background:var(--n9-nuit)!important;color:#fff!important;font:500 16px Jost,sans-serif!important;transform:none!important}
 `;
 
@@ -369,13 +367,25 @@ html.v9 body #E .pro-carte.v9-plus .pro-b{position:static!important;display:bloc
     if (fidK && cf) { let a = dt || fidK.previousElementSibling; [fidK, cf, cfe, t3, an, ph].forEach(x => { if (x && x.parentNode === fc && a) { a.after(x); a = x; } }); }
     fc.dataset.v9r = String(fc.childElementCount);
   }
+  /* Réglages, avec Plus : la ligne « Mon abonnement » (ouvre la gestion de l'abonnement, comme l'ancienne carte) */
+  const CB = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>';
+  const CHEV9 = '<svg class="v9l-chev" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l6 6-6 6"/></svg>';
+  function abo9(v) {
+    const pc = v.querySelector(".pro-carte.est"), l = v.querySelector("[data-v9abo]");
+    if (!pc) { if (l) l.remove(); return; }
+    if (l) return;
+    const k = [...v.querySelectorAll("h2.v9l-k")].find(h => /Avec Loginail Plus/.test(h.textContent)), li = k && k.nextElementSibling;
+    if (!li || !li.classList.contains("v9l-liste")) return;
+    li.insertAdjacentHTML("afterbegin", `<div class="v9l" data-v9abo data-pro-gerer role="button"><div class="v9l-ico">${CB}</div><div class="v9l-txt"><b>Mon abonnement</b><span>Loginail Plus</span></div>${CHEV9}</div>`);
+  }
   function apres9() {
     raf9 = 0;
     try { fiche9(); } catch (e) { console.error(e); }
     const v = E.querySelector(":scope>.vue.on"); if (!v) return;
     if (v.dataset.p === "si") { const vo = v.querySelector(".v-apercu .vf-voir"); if (vo && vo.textContent !== "Voir") vo.textContent = "Voir"; }
+    if (v.dataset.p === "re") abo9(v);
     if (v.dataset.p === "re") { const pc = v.querySelector(".pro-carte"); if (pc && !pc.classList.contains("v9-plus")) {
-      pc.classList.add("v9-plus"); if (pc.classList.contains("est")) { pc.setAttribute("data-pro-gerer", ""); pc.setAttribute("role", "button"); }
+      pc.classList.add("v9-plus");
       const bt = pc.querySelector(".pro-b"), px = pc.querySelector(".pro-prix"), pp = pc.querySelector("p");
       if (bt && px && /7 jours gratuits/.test(px.textContent) && /Activer/.test(bt.textContent)) {
         if (pp) pp.textContent = "Ton site en ligne, les réservations, les rappels par SMS et les cartes cadeaux.";
