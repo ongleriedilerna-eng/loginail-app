@@ -31,6 +31,10 @@ html.v9 #E .feuille:has(.v9s){height:calc(100% - 54px)!important;max-height:none
 html.v9 #E .feuille:has(.v9s) .fe-x{top:22px!important;right:16px!important;width:36px!important;height:36px!important;border-radius:50%!important;background:rgba(31,43,64,.07)!important;color:var(--n9-nuit)!important;box-shadow:none!important;font-size:0!important;display:grid!important;place-items:center!important}
 html.v9 #E .feuille:has(.v9s) .fe-x::before{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
 html.v9 #E .v9s{padding:0 0 24px;text-align:left}
+/* 06/12 (Marie, sur sa capture : « trop vide », puis « Oui, vas-y ») : liste d'attente vide → la fenêtre prend seulement la hauteur de ce qu'elle contient
+   (environ la moitié de l'écran, comme une fenêtre Apple à mi-hauteur) au lieu de tout l'écran */
+html.v9 #E .feuille:has(.v9att .v9a-vide){height:auto!important;max-height:calc(100% - 54px)!important}
+html.v9 #E .v9att:has(.v9a-vide){padding-bottom:0}html.v9 #E .feuille:has(.v9att .v9a-vide){padding-bottom:max(28px,env(safe-area-inset-bottom,0px) + 12px)!important}
 html.v9 #E .v9s-tete{padding:0 64px 6px 20px}
 html.v9 #E .feuille .v9s-tete h3{font:700 24px/1.15 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;color:var(--n9-nuit)!important;margin:0!important;text-align:left!important;white-space:normal!important}
 html.v9 #E .v9s-tete p{font:400 15px/1.3 Jost,sans-serif;color:var(--n9-gris);margin:3px 0 0}
