@@ -479,7 +479,10 @@
     entre = e0;
     const t = document.createElement("div"); t.innerHTML = h; const el = t.firstElementChild;
     el.removeAttribute("data-av-z"); el.classList.add("av-voisin"); el.setAttribute("aria-hidden", "true");
-    Object.assign(el.style, { position: "absolute", margin: "0", left: z.offsetLeft + "px", top: z.offsetTop + "px", width: z.offsetWidth + "px", height: z.offsetHeight + "px" });
+    Object.assign(el.style, { position: "absolute", left: z.offsetLeft + "px", top: z.offsetTop + "px", width: z.offsetWidth + "px", height: z.offsetHeight + "px" });
+    /* 06/12 (Marie : « le carré de la semaine bouge un peu ») : la semaine a une marge de −10 px « !important » (egal-planning.js) ;
+       la voisine la gardait en plus de sa place → elle arrivait 10 px trop à gauche et sautait à la fin du glissé */
+    el.style.setProperty("margin", "0", "important");
     z.after(el);
     if (el.hasAttribute("data-debut")) { repartit(el, z.offsetHeight); const g0 = z.classList.contains("defile") && el.classList.contains("defile"); el.scrollTop = g0 ? z.scrollTop : 0; }
     return { el, lundi, rdv };
@@ -537,13 +540,15 @@
     finit = () => {
       clearTimeout(minuteur); finit = null; range(g);
       if (!va) { g.z.style.transition = ""; g.z.style.transform = ""; g.z.style.animation = ""; if (aRefaire) { aRefaire = false; rendu(); } return; }
+      const nomAvant = mode === "mois" ? null : MOIS[plusJours(S.lundi, 3).getMonth()];   /* le mois écrit en haut (celui du jeudi) */
       if (mode === "mois") { const m = leMois(); moisVu = new Date(m.getFullYear(), m.getMonth() + d, 1); }
       else {
         if (!partiel) sur = { jour: S.jour, lundi: S.lundi, rdv: S.rdv };   /* dernière semaine vraiment lue : on y revient s'il n'y a pas de réseau */
         S.jour = plusJours(S.jour, 7 * d); S.lundi = g.v[d].lundi; S.rdv = g.v[d].rdv; partiel = true;
       }
       entre = ""; aRefaire = false; rendu();
-      E.querySelectorAll('.vue.on[data-p="ag"] .nav-sem').forEach(x => x.classList.add(d > 0 ? "sa-d" : "sa-g"));   /* le nom du mois arrive du bon côté */
+      /* le nom du mois arrive du bon côté ; 06/12 (Marie : « le mois bouge ») : en Semaine, seulement s'il change (décembre → janvier) */
+      if (mode === "mois" || MOIS[plusJours(S.lundi, 3).getMonth()] !== nomAvant) E.querySelectorAll('.vue.on[data-p="ag"] .nav-sem').forEach(x => x.classList.add(d > 0 ? "sa-d" : "sa-g"));
       if (mode !== "mois") recharge();
     };
     minuteur = setTimeout(() => finit && finit(), ms);
