@@ -484,7 +484,7 @@
   new MutationObserver(() => document.querySelectorAll(".ms2-grand").forEach(o => { if (o._att) return; o._att = 1; const f = o.querySelector("iframe"); if (!f || !window.lgnCharge) return;
     const studio = o.classList.contains("ms2-pont"), t0 = Date.now();
     const c = lgnCharge(o, studio ? "A" : "L");
-    const part = () => { if (o._parti) return; o._parti = 1; setTimeout(() => c.stop(), Math.max(0, 500 - (Date.now() - t0)));   /* 02/12 : 2,4 s → 1,5 s ; 06/12 (Marie : « trop longue », même animation que l'ouverture) : 0,5 s au moins, comme l'ouverture */ };   /* 30/11 soir (Marie) : le studio s'ouvre quand quelques charms sont sortis (≈ 7 à 2,4 s) */
+    const part = () => { if (o._parti) return; o._parti = 1; setTimeout(() => c.stop(), Math.max(0, (studio ? 1000 : 500) - (Date.now() - t0)));   /* 02/12 : 2,4 s → 1,5 s ; 06/12 (Marie : « trop longue » puis « Éclat, mais moins rapide ») : 1 s au moins, le temps de voir l’éclat des charms */ };   /* 30/11 soir (Marie) : le studio s'ouvre quand quelques charms sont sortis (≈ 7 à 2,4 s) */
     if (studio) { o._lgc = part; setTimeout(part, 15000); } else { f.addEventListener("load", () => setTimeout(part, 650)); setTimeout(part, 9000); } }))
     .observe(document.body, { childList: true, subtree: true });
   /* 02/12 : « Ta photo » (plein écran dans le studio) a son propre « Annuler » en haut à gauche → la croix s'efface le temps qu'il est ouvert */
