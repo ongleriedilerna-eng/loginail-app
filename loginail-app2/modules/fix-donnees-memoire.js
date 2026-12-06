@@ -18,7 +18,7 @@
   const CASES = ["loginail-brouillon", "loginail-import-brouillon", "loginail-msg-relance", "loginail-fidelite", "loginail-a-suppr",
     "loginail-appli-teinte", "loginail-appli-bandeau", "loginail-appli-couleurs", "loginail-tri", "loginail-agenda-vue", "loginail-agenda-heures",
     "loginail-agenda-horaires", "loginail-dispos-presta", "loginail-dispos-vu", "loginail-dispos-resa", "loginail-urssaf-taux", "loginail-urssaf-vl",
-    "loginail-caisse-choisi", "loginail-cloche-vu", "loginail-anniv-vu", "loginail-notif"];
+    "loginail-caisse-choisi", "loginail-cloche-vu", "loginail-anniv-vu", "loginail-notif", "loginail-ouv-couleurs"];   /* 06/12 : les couleurs du logo d'ouverture (vernis.js) vont avec la couleur du compte */
   const ACTIF = "loginail-compte-actif", TIROIR = id => "loginail-compte:" + id, SANS = "sans-compte", DEMO = "demo";
   /* le salon d'essai : exactement la règle de demo-salon.js */
   const enDemo = () => { try { return /[?&]parcours/.test(location.search) || lit("loginail-demo") === "1" || /[?&]salon-essai\b/.test(location.search); } catch (e) { return false; } };

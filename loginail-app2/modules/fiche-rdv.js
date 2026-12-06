@@ -75,12 +75,16 @@ ${F} .fc>.sous.r5-etat.r5-fini::before{content:"";display:inline-block;width:16p
 ${F} :is([data-a="encaisser"],[data-a="qr-voir"]){order:50;height:56px!important;margin:22px 0 0!important;border-radius:28px!important;font:500 17px Jost,sans-serif!important}
 ${F} [data-a="encaisser"]{background:var(--n9-nuit)!important;color:#fff!important}
 ${F} .fc>.sous:not(.r5-enl):not(.r5-etat){order:49;margin:22px 0 0!important;text-align:center!important;font:400 15px Jost,sans-serif!important;color:var(--n9-gris)!important}
-${F} .fr-btns>[data-s="fini"],${F} .fc>[data-s="fini"]{order:51;height:48px!important;margin:8px 0 0!important;border:0!important;border-radius:24px!important;background:var(--n9-ciel)!important;color:var(--n9-nuit)!important;font:500 15px Jost,sans-serif!important}
+${F} .fr-btns>[data-s="fini"],${F} .fc>[data-s="fini"]{order:53;height:48px!important;margin:8px 0 0!important;border:0!important;border-radius:24px!important;background:var(--n9-ciel)!important;color:var(--n9-nuit)!important;font:500 15px Jost,sans-serif!important}
 ${F} .fc:has([data-dtplt]) [data-a="statut"][data-s="fini"]{grid-column:span 6}
 ${F} .fc:not(:has([data-a="encaisser"])) [data-a="statut"][data-s="fini"]{height:56px!important;margin-top:22px!important;border-radius:28px!important;background:var(--n9-nuit)!important;color:#fff!important;font-size:17px!important}
 ${F} [data-dtplt]{order:52;grid-column:span 6;height:48px!important;margin:8px 0 0!important;padding:0 8px!important;border:0!important;border-radius:24px!important;background:var(--n9-ciel)!important;color:var(--n9-nuit)!important;
   font:500 15px Jost,sans-serif!important;text-decoration:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${F} :is([data-a="encaisser"],[data-s="fini"],[data-dtplt]):active{transform:scale(.97)}
+/* 06/12 (Marie : « C'est fini doit être à droite, et c'est pas droit avec l'autre ») : « Paiera plus tard » à gauche, « C'est fini » à droite,
+   les deux exactement pareils (même boîte, texte centré pareil, même hauteur, même haut) */
+${F} .fc:has([data-dtplt]) :is([data-a="statut"][data-s="fini"],[data-dtplt]){display:flex!important;align-items:center;justify-content:center;align-self:start;box-sizing:border-box!important;width:auto!important;min-height:0!important;height:48px!important;margin:8px 0 0!important;padding:0 8px!important;line-height:1.2!important;vertical-align:top;position:relative!important;top:0!important;transform:none}
+${F} .fc:has([data-dtplt]) :is([data-a="statut"][data-s="fini"],[data-dtplt]):active{transform:scale(.97)}
 
 /* à part, plus bas : pas venue, annuler, supprimer */
 ${F} .petits>*{order:70;display:flex!important;align-items:center;justify-content:flex-start!important;width:100%!important;min-height:52px;margin:0!important;padding:0 16px!important;border:0!important;border-radius:0!important;background:#fff!important;

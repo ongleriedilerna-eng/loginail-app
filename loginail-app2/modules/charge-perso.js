@@ -9,6 +9,9 @@
    maquette site/idees/chargement-perso-0612 (version 1 · Éclat) : au moment où l'ongle bascule, 8 charms chromés
    éclatent tout autour du logo, en douceur (1,1 s), puis la sortie de l'ouverture. Départ possible dès 1 s (suite.js) ;
    si le studio est lent, le logo reste allumé et grossit un peu une fois par seconde.
+   06/12 (Marie : « les charms avec du bleu, faut changer le bleu et que ça aille avec toutes les couleurs, et si on rajoute des couleurs un jour, faut que ça suive ») :
+   plus aucune couleur écrite ici : le fond, le logo et l'ombre des charms prennent les couleurs de l'appli (--v-c, --v-h1, --v-fonce, posées par vernis.js
+   pour CHAQUE couleur de la liste) ; une couleur ajoutée un jour à la liste suit toute seule. Les charms restent chromés (argent, va avec tout).
    lgnCharge(boite) → { el, stop() } ; le 2e argument : « A » = avec charms, « L » = le logo seul. */
 (function () {
   const LOGO = '<svg viewBox="-24 0 312 130"><rect class="pil" x="0" y="5" width="225" height="120" rx="60"/><g class="ongle"><path class="bord" d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/><path class="int" d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z"/></g></svg>';
@@ -19,19 +22,19 @@
   const TAILLE = [50, 50, 58, 64, 60, 66, 62, 56];   /* en grand, tailles un peu différentes, comme sur la maquette */
   CHARMS.forEach(n => { const i = new Image(); i.decoding = "async"; i.src = CH + n + ".webp"; });   /* les images partent tout de suite : elles sont là à l'éclat */
   const DOUX = "cubic-bezier(.2,.8,.2,1)";   /* sans rebond */
-  const css = `.lgo{position:absolute;inset:0;z-index:4;border-radius:inherit;background:#EEF3F8;display:grid;place-items:center;transition:background-color .25s ease}
+  const css = `.lgo{position:absolute;inset:0;z-index:4;border-radius:inherit;background:var(--v-c,#EEF3F8);display:grid;place-items:center;transition:background-color .25s ease}
 .lgo.parti{background-color:transparent;pointer-events:none}
 .lgo .lg{position:relative;width:68px;opacity:0;transform:scale(.9);animation:lgoArr .2s ease-out forwards}
 .lgo .lg svg{display:block;width:100%;overflow:visible}
-.lgo .pil,.lgo .bord{fill:#D5DFEC}
+.lgo .pil,.lgo .bord{fill:var(--v-h1,#D5DFEC)}
 .lgo .int{fill:#fff}
 .lgo .ongle{transform:translateX(-150px);transition:transform .3s ease-out;transition:transform .3s ${RESSORT}}
-.lgo .on .pil,.lgo .on .bord{fill:#1C2B4B;transition:fill .25s ease}
-.lgo .on .int{fill:#EEF3F8;transition:fill .25s ease}
+.lgo .on .pil,.lgo .on .bord{fill:var(--v-fonce,#1C2B4B);transition:fill .25s ease}
+.lgo .on .int{fill:var(--v-c,#EEF3F8);transition:fill .25s ease}
 .lgo .on .ongle{transform:none}
 .lgo-z{position:absolute;left:50%;top:50%;width:0;height:0}
 .lgo-ch{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;opacity:0;pointer-events:none}
-.lgo-ch img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(28,43,75,.2))}
+.lgo-ch img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 8px 10px color-mix(in srgb,var(--v-fonce,#1C2B4B) 20%,transparent))}
 .lgo .lg{z-index:2}
 @keyframes lgoArr{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.lgo .lg{animation:none;opacity:1;transform:none}.lgo,.lgo *{transition:none!important}.lgo.parti{opacity:0}}`;

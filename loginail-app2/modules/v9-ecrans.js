@@ -136,6 +136,9 @@
     const ville = b.ville || "À remplir";
     const infos = [
       L('[data-a="ms-horaires"]', { ico: "horloge", t: "Mes horaires", s: resumeH(b), val: jours(b) }),
+      /* 06/12 (Marie : « fermer ce jour sert à rien […] si elle veut fermer un jour dans son site, on devrait mettre cette fonctionnalité dans Mon site ») :
+         le cadenas du Planning est enlevé (jour-complet.js) ; fermer des jours (vacances, jour off, formation) se fait ici. Même fenêtre qu'avant (suite.js). */
+      ligne({ ico: "cadenas", t: "Fermer des jours", s: "Vacances, jour off : ton site ne prend personne", at: ' data-su="conges" data-plus="1"' }),
       L('[data-a="ms-adresse"]', { ico: "lieu", t: "Adresse", s: "", val: ville }),
       L('[data-a="ms-bon"]', { ico: "euro", t: "Acompte, retard, annulation", s: "Montrés à ta cliente avant qu’elle réserve" }),
       /* 04/12 (R-17) : l'adresse prévue, et quand elle marchera (avant, « Pas encore en ligne » puis l'écran Loginail Plus sans explication) */

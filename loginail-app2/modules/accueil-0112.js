@@ -31,18 +31,9 @@
       const num = f.querySelector(".num-c");
       if (num) { const apres = f.querySelector(".v-chiffres") || f.querySelector(".v-haut-acc"); if (apres && apres.parentNode === f) apres.after(num); }
 
-      /* 3 · demain : à quelle heure je commence, combien de clientes */
-      const kd = [...f.querySelectorAll(".k")].find(k => /^Demain ·/.test(k.textContent.trim()));
-      if (kd) {
-        const now = new Date(), dm = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), vus = new Map();
-        (S.tous || []).concat(S.rdv || []).forEach(r => vus.set(r.id, r));
-        const l = [...vus.values()].filter(r => r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), dm)).sort((a, b) => a.debut.localeCompare(b.debut));
-        if (l.length) {
-          const deb = new Date(l[0].debut), fin = new Date(Math.max(...l.map(r => +new Date(r.fin)))), n = new Set(l.map(r => r.cliente_id)).size;
-          kd.insertAdjacentHTML("afterend", `<div class="dm-r" aria-label="Demain : tu commences à ${hT(deb)}, ${n} cliente${n > 1 ? "s" : ""}, tu finis à ${hT(fin)}">
-            <div><b>${hT(deb)}</b><span>tu commences</span></div><div><b>${n}</b><span>cliente${n > 1 ? "s" : ""}</span></div><div><b>${hT(fin)}</b><span>tu finis</span></div></div>`);
-        }
-      }
+      /* 3 · (06/12, Marie : « ça sert à rien d'avoir le nombre de rdv, l'argent et la fin de journée en haut si en bas il y a "tu commences",
+         "deux clientes" et "tu finis » ») : la ligne « 9 h 00 tu commences · 4 clientes · 18 h 00 tu finis » est enlevée ; les chiffres restent en haut,
+         dans la carte « Ta prochaine cliente », et « Demain » garde sa ligne « 4 clientes, de 9 h à 18 h ». */
       return f.innerHTML;
     } catch (e) { console.error(e); return h; }
   };

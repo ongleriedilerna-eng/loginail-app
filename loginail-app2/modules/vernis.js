@@ -59,7 +59,10 @@
     ["c", "rose", "acc", "fonce", "h1", "h2"].forEach(k => s.setProperty("--v-" + k, t[k]));
     ["s1", "s2", "ferme", "auj"].forEach(k => t[k] ? s.setProperty("--v-" + k, t[k]) : s.removeProperty("--v-" + k));   /* vue Semaine : seulement en Ciel ; les autres couleurs gardent h1 / h2 */
     s.setProperty("--noir", t.fonce); s.setProperty("--creme", t.c); s.setProperty("--acc", t.acc); s.setProperty("--gris", t.doux || "#776D64"); s.setProperty("--v-doux", t.doux || "#776D64");
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t.h2; };
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t.h2;
+    /* 06/12 (Marie : « si on rajoute des couleurs un jour, faut que ça suive ») : les 3 couleurs du logo d'ouverture gardées dans le téléphone ;
+       index.html les lit en premier (avant sa propre liste) : une couleur ajoutée un jour à T suit toute seule, sans rien écrire ailleurs */
+    try { localStorage.setItem("loginail-ouv-couleurs", JSON.stringify([t.c, t.h1, t.fonce])); } catch (e) {} };
   poseTeinte();
 
   /* ---------- 2 · « Afficher mon fond en haut » : le fond de son site en bandeau, en haut des écrans (jamais derrière l'agenda) ---------- */

@@ -63,7 +63,13 @@
         const r = document.createElement("div"); r.className = "eg-rond";
         if (vr) { r.dataset.deb = vr.dataset.debut || ""; r.dataset.dep = vr.dataset.depuis || ""; r.setAttribute("aria-label", vr.getAttribute("aria-label") || ""); vr.remove(); }
         else { const x = (S.rdv || []).concat(S.tous || []).find(y => y.id === pc.dataset.rdv); if (x) r.dataset.deb = x.debut; }
-        r.setAttribute("role", "img"); r.innerHTML = anneau(); haut.appendChild(r);
+        /* 06/12 (Marie : « si c'est demain, faut pas le rond avec écrit 7 demain ») : un autre jour, pas de rond ; le jour se dit dans le titre,
+           « Ta prochaine cliente, demain » (ou « …, mardi 8 »), l'heure en grand dessous comme d'habitude */
+        const dd = r.dataset.deb ? new Date(r.dataset.deb) : null, now = new Date();
+        if (dd && !isNaN(dd) && !memeJour(dd, now)) { const dm = new Date(now); dm.setDate(dm.getDate() + 1);
+          if (lab) lab.textContent = "Ta prochaine cliente, " + (memeJour(dd, dm) ? "demain" : JC[dd.getDay()] + " " + dd.getDate());
+          pc.classList.add("eg-autre-jour"); }
+        else { r.setAttribute("role", "img"); r.innerHTML = anneau(); haut.appendChild(r); }
         pc.prepend(haut);
         /* « Pose gel, remplissage, 45 € » */
         pc.querySelectorAll(".v-cli small").forEach(s => { s.textContent = s.textContent.replace(/\s+-\s+(\S)/g, (m, l) => ", " + l.toLowerCase()); });

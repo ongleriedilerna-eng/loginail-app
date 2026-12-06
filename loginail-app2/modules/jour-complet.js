@@ -118,6 +118,9 @@
   const PLUS = `<button class="btn clair" data-su="conges" data-plus="1" style="margin-top:8px;width:100%">Fermer plusieurs jours</button>`;
   const stc = document.createElement("style");
   stc.textContent = `#E [data-su="conges"].jc-cad-f,html.v9 body #E .vue :is(.v-ronds,.v-btns)>button.v9-bulle.jc-cad-f[data-su="conges"]{background:var(--n9-nuit,var(--v-fonce,#1C2B4B))!important;color:#fff!important}`;
+  /* 06/12 (Marie : « fermer ce jour sert à rien », c'est pour le site) : plus de cadenas en haut du Planning ; « Fermer des jours » est dans Mon site
+     (v9-ecrans.js). Un jour déjà fermé se rouvre toujours en le touchant dans le planning. Le maximum de clientes par jour reste dans Réglages. */
+  stc.textContent += `html body #E .vue[data-p="ag"] :is(.v-ronds,.v-btns,div)>button[data-su="conges"]:not([data-plus]),html.v9 body #E .vue[data-p="ag"] [data-su="conges"]:not([data-plus]){display:none!important}`;
   document.head.appendChild(stc);
   const majRond = () => {
     if (!E.querySelector(".ong")) return;

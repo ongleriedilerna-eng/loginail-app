@@ -26,6 +26,9 @@
 #E textarea.avg-tx{width:100%;box-sizing:border-box;height:150px;min-height:150px;padding-top:12px;padding-bottom:12px;resize:none;line-height:1.45;font:inherit;font-size:15px}
 #E .avg-loi{font-size:12px;line-height:1.45;color:var(--gris,#8A847E);margin:10px 2px 0;text-align:left}
 #E .avg>.avg-l:first-child{border-top:0}
+#E .avg-l.avg-cache{display:none}
+#E .avg-voir{display:block;width:100%;min-height:44px;margin:0;padding:10px 0;border:0;border-top:1px solid rgba(30,28,27,.08);background:none;font:500 14px Jost,sans-serif;color:var(--n9-bleu,var(--v-acc,#2F4C7A));cursor:pointer}
+#E .avg-voir:active{opacity:.6}
 #E .avg-fait{display:block;text-align:center;margin:14px 0 6px;font:500 17px Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
 #E .avg-note{font:400 13px/1.45 Jost,sans-serif;color:var(--n9-gris,#6B7590);margin:10px 4px 0}
 #E .avg-pas{display:block;margin:2px auto 0;border:0;background:none;font:400 15px Jost,sans-serif;color:var(--n9-gris,#6B7590);cursor:pointer;padding:8px 12px;min-height:44px}
@@ -72,18 +75,33 @@
     (S.tous || []).forEach(r => { if (!r.cliente_id || !ok(r) || !fini(r, n)) return; const d = new Date(r.debut); if (d < d1 || d >= t1) return;
       const x = der[r.cliente_id] || (der[r.cliente_id] = { d: "", t: "" }); if (r.debut > x.d) { x.d = r.debut; x.t = r.titre || ""; } });
     /* jamais sollicitée, ou sollicitée ce soir (elle reste affichée en « Envoyé ✓ ») */
-    const cl = S.clientes.filter(c => der[c.id] && tel(c.telephone).length >= 6 && (!av(c) || av(c) === auj)).sort((a, b) => der[a.id].d.localeCompare(der[b.id].d));
-    const reste = cl.filter(c => !av(c)), p = reste[0] && new Date(der[reste[0].id].d), hier = new Date(+t0 - 864e5);
+    const cl = S.clientes.filter(c => der[c.id] && tel(c.telephone).length >= 6 && (!av(c) || av(c) === auj)).sort((a, b) => der[b.id].d.localeCompare(der[a.id].d));   /* 06/12 : la plus récente en haut */
+    const reste = cl.filter(c => !av(c)), p = reste.length && new Date(der[reste[reste.length - 1].id].d), hier = new Date(+t0 - 864e5);
     const depuis = !p || p >= t0 ? "aujourd’hui" : p >= hier ? "depuis hier" : "depuis " + JOURS[p.getDay()];
     return { cl, reste, der, encore, depuis, auj }; }
 
+  const MAXV = 5;
+  const plusBtn = k => k > 0 ? `<button class="avg-voir" data-av="plus">Voir plus (${k})</button>` : "";
+  /* la ligne envoyée se replie et s'en va ; une cachée prend sa place ; plus personne : « C'est fait pour ce soir ✓ » */
+  function enleveLigne(bx, l) {
+    const fin = () => { l.remove(); if (!bx) return;
+      const vis = bx.querySelectorAll(".avg-l:not(.avg-cache)").length, cache = [...bx.querySelectorAll(".avg-l.avg-cache")];
+      if (vis < MAXV && cache.length && !bx.classList.contains("avg-tout")) { const c = cache[0]; c.classList.remove("avg-cache"); c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" }); }
+      const reste = bx.querySelectorAll(".avg-l.avg-cache").length, v = bx.querySelector(".avg-voir");
+      if (v) { if (reste) v.textContent = `Voir plus (${reste})`; else v.remove(); }
+      if (!bx.querySelector('[data-av="dem"]')) { const pas = bx.querySelector(".avg-pas"); if (pas) pas.outerHTML = '<span class="avg-fait">C’est fait pour ce soir ✓</span>'; } };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !l.animate) return fin();
+    const h = l.getBoundingClientRect().height; l.style.overflow = "hidden";
+    l.animate([{ height: h + "px", opacity: 1 }, { height: "0px", opacity: 0, paddingTop: "0px", paddingBottom: "0px" }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" }).onfinish = fin; }
   function carte() { const o = lit(); if (!o.on || o.ferme === ilya() || !S.user || !N() || !S.tous) return "";
     const L = liste(); if (L.encore || !L.cl.length) return "";
     const n = L.reste.length, sansLien = !lien();
-    const ligne = c => { const x = L.der[c.id], fait = av(c) === L.auj;
-      return `<div class="avg-l"><div>${esc(nomCli(c))}<small>${esc(x.t || "Rendez-vous")}</small></div>${fait ? `<span class="avg-ok">Envoyé ✓</span>` : `<button class="avg-b" data-av="dem" data-id="${esc(c.id)}">Envoyer</button>`}</div>`; };
+    /* 06/12 (Marie : « il faut celles qui sont venues, genre max 5 clientes et après "voir plus", et que ça s'enlève quand on a cliqué sur envoyer ») :
+       seulement celles à qui on n'a pas encore demandé, les 5 plus récentes ; les autres derrière « Voir plus » ; « Envoyer » touché → la ligne s'en va */
+    const ligne = (c, k) => { const x = L.der[c.id];
+      return `<div class="avg-l${k >= MAXV ? " avg-cache" : ""}"><div>${esc(nomCli(c))}<small>${esc(x.t || "Rendez-vous")}</small></div><button class="avg-b" data-av="dem" data-id="${esc(c.id)}">Envoyer</button></div>`; };
     /* sans lien de fiche Google : toucher la ligne ouvre directement le réglage (egal-accueil.js), comme avant */
-    const corps = (sansLien && n ? `<div class="avg-l"><div>Ajoute d’abord le lien de ta fiche Google<small>On le met dans le message à ta place</small></div><button class="avg-b" data-av="reg">Ajouter</button></div>` : L.cl.map(ligne).join("")) + `<p class="avg-note">Tes Messages s’ouvrent avec le texte prêt : tu n’as plus qu’à l’envoyer.</p>`
+    const corps = (sansLien && n ? `<div class="avg-l"><div>Ajoute d’abord le lien de ta fiche Google<small>On le met dans le message à ta place</small></div><button class="avg-b" data-av="reg">Ajouter</button></div>` : L.reste.map(ligne).join("") + plusBtn(n - MAXV)) + `<p class="avg-note">Tes Messages s’ouvrent avec le texte prêt : tu n’as plus qu’à l’envoyer.</p>`
       + (n ? `<button class="avg-pas" data-av="ferme">Pas ce soir</button>` : `<span class="avg-fait">C’est fait pour ce soir ✓</span>`);
     return `<div class="avg"><div class="avg-h"><span class="avg-e">${STAR}</span><div><b>Demande des avis Google</b><small>${n ? n + " cliente" + (n > 1 ? "s" : "") + " " + L.depuis : "C’est fait pour ce soir ✓"}</small></div><button class="avg-x" data-av="ferme" aria-label="Pas ce soir">×</button></div>${corps}</div>`; }
 
@@ -125,10 +143,11 @@
       if (!lien()) return feuille();
       const url = `sms:${t}&body=${encodeURIComponent(message(c))}`, o = N().lit(c); o.av = ilya();
       /* la ligne devient « Envoyé ✓ » sans fermer la fenêtre ; la dernière : « C'est fait pour ce soir ✓ » */
-      const bx = b.closest(".avg"); b.outerHTML = '<span class="avg-ok">Envoyé ✓</span>'; REDESSINE = true;
-      if (bx && !bx.querySelector('[data-av="dem"]')) { const pas = bx.querySelector(".avg-pas"); if (pas) pas.outerHTML = '<span class="avg-fait">C’est fait pour ce soir ✓</span>'; }
+      const bx = b.closest(".avg"), l = b.closest(".avg-l"); b.disabled = true; REDESSINE = true;
+      if (l) enleveLigne(bx, l);
       N().ecrit(c.id, o).then(ok => { if (ok && S.onglet === "acc" && !E.classList.contains("fe")) { const v = E.querySelector(".vue.on"), y = v ? v.scrollTop : 0; rendu(); const v2 = E.querySelector(".vue.on"); if (v2) v2.scrollTop = y; } });
       location.href = url; }
+    else if (k === "plus") { const bx = b.closest(".avg"); if (bx) { bx.classList.add("avg-tout"); bx.querySelectorAll(".avg-l.avg-cache").forEach(l => { l.classList.remove("avg-cache"); l.animate([{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" }); }); } b.remove(); }
     else if (k === "ferme") { ecrit({ ferme: ilya() }); if (b.closest(".feuille")) ferme(); rendu(); dit("À demain soir ✓"); }
     else if (k === "on") { const o = ecrit({ on: !lit().on }); b.classList.toggle("on", o.on); rendu(); }
     else if (k === "reg") feuille();

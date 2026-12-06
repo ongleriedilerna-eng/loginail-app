@@ -45,6 +45,7 @@
 html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 6px 20px color-mix(in srgb,var(--v-acc,#B5475E) 7%,transparent)}
 .at-vide{text-align:center;color:var(--v-doux,#776D64);font-size:12.5px;line-height:1.5;margin:16px 10px 0}.at-vide b{display:block;color:var(--v-fonce,#2A1B1E);font-weight:500;font-size:14px;margin-bottom:2px}
 .at-f .lab2{margin:14px 2px 8px}
+.at-f .at-pr-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.at-f .at-pr-t b{font-weight:500}.at-f .at-pr-t>span:last-child{white-space:nowrap;color:var(--n9-gris,#7A8699)}
 .at-f .cherche{margin:0 0 8px}
 .at-cl{background:#fff;border-radius:18px;padding:2px 14px}
 .at-ch{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid rgba(30,28,27,.08);cursor:pointer;-webkit-tap-highlight-color:transparent;width:100%;border-left:0;border-right:0;border-top:0;background:none;font:inherit;color:inherit;text-align:left}.at-ch:last-child{border-bottom:0}
@@ -157,15 +158,23 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
   const dureeTx = m => duree(+m || 60);
   const prixTx = p => p.prix != null ? ', ' + euros(p.prix) : '';
   const FLC = '<svg class="at-fl" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  /* 06/12 (Marie : « le choix de la prestation ça va pas ») : plus de liste qui s'ouvre vers le haut (elle passait sous le titre, illisible).
+     La même grille que la fiche « Nouveau rendez-vous » (D223) : 2 colonnes, une case par prestation ; choisie → « Prestation : … » + « Changer ».
+     Une seule prestation : choisie toute seule. */
+  const prestaHtml = () => { const P = prestasDispo();
+    if (!P.length) return `<div class="lab2">La prestation</div><div class="nr-grille"><button type="button" class="nr-case large${F.p === -1 ? " on" : ""}" data-atpr="-1">Un rendez-vous</button></div>`;
+    const q = F.p != null ? P[F.p] : null;
+    if (q && !F.pO) return `<div class="lab2 at-pr-t nr-ap"><span>Prestation : <b>${esc(q.nom)}</b></span><span>${esc(dureeTx(q.duree) + prixTx(q))}${P.length > 1 ? '<button type="button" class="nr-lien" data-atpc>Changer</button>' : ""}</span></div>`;
+    return `<div class="lab2">La prestation</div><div class="nr-grille${F.pO ? " nr-ap" : ""}">${P.map((p, i) => `<button type="button" class="nr-case${F.p === i ? " on" : ""}${i === P.length - 1 && P.length % 2 === 1 ? " large" : ""}" data-atpr="${i}" aria-pressed="${F.p === i}">${esc(p.nom)}</button>`).join("")}</div>`; };
+  const redessinePresta = () => { const z = E.querySelector(".fc .at-pr"); if (z) z.innerHTML = prestaHtml(); };
   function feuille() {
-    F.c = null; F.j = new Set(); F.p = null; F.q = "";
-    const P = prestasDispo();
+    F.c = null; F.j = new Set(); F.q = ""; F.pO = false;
+    const P = prestasDispo(); F.p = P.length === 1 ? 0 : null;
     ouvre(`<div class="at-f"><h3>Mettre en attente</h3>
       <div class="lab2">La cliente</div>
       <label class="cherche">${I.lo}<input id="atp-q" type="search" placeholder="Rechercher une cliente" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" style="border:0;background:none;font:inherit;font-size:16px;flex:1;outline:none;min-width:0"></label>
       <div class="at-cl">${listeCli()}</div>
-      <div class="lab2">La prestation</div>
-      <div class="at-mn"><button class="at-mb" data-atmn type="button" aria-expanded="false"><span class="at-tx"><b>Choisir la prestation</b><span></span></span>${FLC}</button><div class="at-bu" role="listbox">${P.length ? P.map((p, i) => `<button class="at-bo" data-atpr="${i}" role="option" aria-selected="false"><span class="at-tx"><b>${esc(p.nom)}</b><span>${dureeTx(p.duree)}${prixTx(p)}</span></span><span class="ok">✓</span></button>`).join("") : `<button class="at-bo" data-atpr="-1"><span class="at-tx"><b>Un rendez-vous</b></span></button>`}</div></div>
+      <div class="nr at-pr">${prestaHtml()}</div>
       <div class="lab2">Le ou les jours</div>
       <div class="at-sem">${lesJours().map(x => `<button class="at-sj" data-atj="${x.cle}" aria-pressed="false" aria-label="${esc(nomJour(x.j))}${x.plein ? ", complet" : ""}">${COURTS[(x.j.getDay() + 6) % 7]}<b>${x.j.getDate()}</b><small>${x.plein ? "complet" : ""}</small></button>`).join("")}</div>
       <button class="at-gros" data-atp="ok" disabled style="margin-top:18px">Mettre en attente</button>
@@ -195,13 +204,12 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
   /* ---------- les touchers ---------- */
   document.addEventListener("click", e => { const t = e.target; if (!t.closest) return;
     const go = t.closest("[data-go]"); if (go && VU) { VU = false; anim = ""; return; }   /* on retouche un onglet : on revient à la racine */
-    const a = t.closest("[data-atp]"), c = t.closest("[data-atc]"), j = t.closest("[data-atj]"), p = t.closest("[data-atpr]");
-    if (!a && !c && !j && !p) return; e.stopPropagation(); e.preventDefault();
+    const a = t.closest("[data-atp]"), c = t.closest("[data-atc]"), j = t.closest("[data-atj]"), p = t.closest("[data-atpr]"), pc = t.closest("[data-atpc]");
+    if (!a && !c && !j && !p && !pc) return; e.stopPropagation(); e.preventDefault();
+    if (pc) { F.pO = true; redessinePresta(); return; }
     if (c) { if (c.disabled) return; F.c = F.c === c.dataset.atc ? null : c.dataset.atc; E.querySelectorAll(".fc .at-ch").forEach(x => x.classList.toggle("on", x.dataset.atc === F.c)); const cl = E.querySelector(".fc .at-cl"); if (cl) { let z = cl.parentElement; while (z && z !== document.body && getComputedStyle(z).overflowY === "visible") z = z.parentElement; if (z && z !== document.body && !z.style.minHeight) z.style.minHeight = z.getBoundingClientRect().height + "px"; cl.classList.toggle("choisi", !!F.c); } return verif(); }
     if (j) { const k = j.dataset.atj; F.j.has(k) ? F.j.delete(k) : F.j.add(k); j.classList.toggle("on", F.j.has(k)); j.setAttribute("aria-pressed", F.j.has(k)); return verif(); }
-    if (p) { const i = +p.dataset.atpr; F.p = F.p === i ? null : i;
-      E.querySelectorAll(".fc [data-atpr]").forEach(x => { const on = +x.dataset.atpr === F.p; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); });
-      const mn = E.querySelector(".fc .at-mn"); if (mn) { const P2 = prestasDispo(), q = P2[F.p]; mn.classList.remove("ouvert"); mn.querySelector("[data-atmn]").setAttribute("aria-expanded", "false"); mn.classList.toggle("choisi", !!q); mn.querySelector(".at-mb b").textContent = q ? q.nom : "Choisir la prestation"; mn.querySelector(".at-mb .at-tx>span").textContent = q ? dureeTx(q.duree) + prixTx(q) : ""; }
+    if (p) { F.p = +p.dataset.atpr; F.pO = false; redessinePresta();
       const L = lesJours(); E.querySelectorAll(".fc .at-sj").forEach(b => { const x = L.find(y => y.cle === b.dataset.atj); if (!x) return; const sm = b.querySelector("small"), t = x.plein ? "complet" : ""; if (sm && sm.textContent !== t) { sm.textContent = t; sm.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 }); } });
       return verif(); }
     const k = a.dataset.atp;
