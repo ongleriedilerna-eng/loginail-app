@@ -351,8 +351,8 @@
   const vRe = VUES.re;
   VUES.re = () => { const f = dom(vRe()), t = teinte(), te = f.querySelector(".tete");
     const premier = [...f.children].find(x => x.classList.contains("k"));
-    const mon = dom(`<div class="k">Mon appli</div><div class="liste"><div class="ligne v-teinte"><span class="s5-ic">${svg(IC.goutte, 17)}</span><div class="t">Couleur de mon appli<span>${t.nom}</span></div>
-      <div class="v-ronds-t" role="radiogroup" aria-label="Couleur de mon appli">${T.map(x => `<button role="radio" data-v-t="${x.id}" aria-checked="${x.id === t.id}" aria-label="${x.nom}" title="${x.nom}" class="${x.id === t.id ? "on" : ""}" style="background:linear-gradient(135deg,${x.rose} 50%,${x.acc} 50%)"></button>`).join("")}</div></div>
+    const mon = dom(`<div class="k">Mon appli</div><div class="liste"><div class="ligne v-teinte"><span class="s5-ic">${svg(IC.goutte, 17)}</span><div class="t">Nuancier de mon appli<span>${t.nom}</span></div>
+      <div class="v-ronds-t" role="radiogroup" aria-label="Nuancier de mon appli">${T.map(x => `<button role="radio" data-v-t="${x.id}" aria-checked="${x.id === t.id}" aria-label="${x.nom}" title="${x.nom}" class="${x.id === t.id ? "on" : ""}" style="background:linear-gradient(135deg,${x.rose} 50%,${x.acc} 50%)"></button>`).join("")}</div></div>
       <div class="ligne"><span class="s5-ic">${svg(IC.fond, 17)}</span><div class="t">Afficher mon fond en haut<span>Le fond de mon site au-dessus de l’agenda</span></div><button class="sw${ban() ? " on" : ""}" data-v-ban aria-label="Afficher mon fond en haut"></button></div></div>`);
     if (premier) premier.before(mon); else f.appendChild(mon);
     const ajIc = (sel, d) => { const b = f.querySelector(sel), l = b && b.closest(".ligne"); if (l && !l.querySelector(".s5-ic")) l.insertAdjacentHTML("afterbegin", `<span class="s5-ic">${svg(d, 17)}</span>`); };

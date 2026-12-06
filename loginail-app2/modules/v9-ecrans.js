@@ -59,7 +59,7 @@
     const L = (sel, o) => { const el = prends(q(sel)); if (!el) return ""; const lg = el.closest(".ligne") || el; return ligne(Object.assign({ at: attrs(el), s: sousDe(lg) }, o)); };
     let teinte = "ciel"; try { teinte = localStorage.getItem("loginail-appli-teinte") || "ciel"; teinte = {"rose": "poudre", "lavande": "lilas", "nude": "sable"}[teinte] || teinte; } catch (x) {}
     const pal = q("[data-v-t]") && q("[data-v-t]").parentNode;
-    FEN.couleur = ["Couleur de mon appli", "Elle change seulement pour toi", pal ? `<div class="v9sh-pal">${[...pal.querySelectorAll("[data-v-t]")].map(b => `<div class="v9sh-c${b.dataset.vT === teinte ? " on" : ""}">${b.outerHTML}<span>${NOMS[b.dataset.vT] || ""}</span></div>`).join("")}</div>` : ""];
+    FEN.couleur = ["Nuancier de mon appli", "Il change seulement pour toi", pal ? `<div class="v9sh-pal">${[...pal.querySelectorAll("[data-v-t]")].map(b => `<div class="v9sh-c${b.dataset.vT === teinte ? " on" : ""}">${b.outerHTML}<span>${NOMS[b.dataset.vT] || ""}</span></div>`).join("")}</div>` : ""];
     FEN.fid = ["Carte de fidélité", "", html("Fidélité")];
     FEN.avis = ["Avis Google", "", html("Avis Google")];
     const fidOn = q('[data-fi="fid-on"]'), avOn = q('[data-av="on"]');
@@ -83,7 +83,7 @@
     if (q("[data-pro-sw]")) plusL.push(L('[data-a="ms-bon"]', { ico: "euro", t: "Acompte, retard, annulation" }), L('[data-a="sms-info"]', { ico: "message", t: "Mon message de rappel", s: "Voir le message et recevoir un essai" }),
       ligne({ ico: "gateau", t: "Mon SMS d’anniversaire", s: "Le message envoyé le jour J", at: ' data-a="ms-anniv"' }), L(".ligne[data-jc]", { ico: "agenda", t: "Clientes par jour, au maximum" }));
     const groupes = [
-      groupe("Mon appli", [ligne({ ico: "palette", t: "Couleur de mon appli", val: NOMS[teinte] || "Ciel", at: ' data-v9f="couleur"' }),
+      groupe("Mon appli", [ligne({ ico: "palette", t: "Nuancier de mon appli", val: NOMS[teinte] || "Ciel", at: ' data-v9f="couleur"' }),
         q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", s: "Le fond de mon site au-dessus de l’agenda", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : "",
         /* 04/12 (R-14) : sur iPhone, l'interrupteur des notifications (suite.js) n'était plus repris */
         q('[data-su="notif-sw"]') ? ligne({ ico: "cloche", t: "Notifications", s: "Être prévenue quand une cliente réserve", inter: inter(prends(q('[data-su="notif-sw"]'))), fixe: 1 }) : ""]),
