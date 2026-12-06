@@ -47,7 +47,7 @@
     return h.every(x => x.d === h[0].d && x.f === h[0].f) ? hh(h[0].d) + " – " + hh(h[0].f) : "Pas les mêmes heures chaque jour"; };
   const nbPresta = () => { try { return String(prestasDispo().length); } catch (x) { return String((B().prestations || []).length); } };
   /* ---------- RÉGLAGES ---------- */
-  const NOMS = { rose: "Rose vernis", ciel: "Ciel", graphite: "Graphite", nude: "Nude", sauge: "Sauge", lavande: "Lavande", terracotta: "Terracotta" };
+  const NOMS = { ciel: "Ciel", nuit: "Bleu nuit", lagon: "Lagon", sauge: "Sauge", kaki: "Kaki", sable: "Sable", terracotta: "Terracotta", mandarine: "Mandarine", rouge: "Rouge", cerise: "Cerise", bordeaux: "Bordeaux", poudre: "Rose poudré", bonbon: "Rose bonbon", fuchsia: "Fuchsia", lilas: "Lilas", mauve: "Mauve", prune: "Prune", aubergine: "Aubergine", taupe: "Taupe", chocolat: "Chocolat", graphite: "Graphite" };
   const re1 = VUES.re;
   VUES.re = () => {
     const h = re1(), f = dom(h), k1 = f.querySelector(".k"); if (!k1) return h;
@@ -57,7 +57,7 @@
     [...k1.parentNode.children].slice([...k1.parentNode.children].indexOf(k1)).forEach(n => { if (n.classList.contains("k")) { cur = txt(n); sec[cur] = []; } else if (cur) sec[cur].push(n); });
     const html = t => (sec[t] || []).map(n => n.outerHTML).join("");
     const L = (sel, o) => { const el = prends(q(sel)); if (!el) return ""; const lg = el.closest(".ligne") || el; return ligne(Object.assign({ at: attrs(el), s: sousDe(lg) }, o)); };
-    let teinte = "ciel"; try { teinte = localStorage.getItem("loginail-appli-teinte") || "ciel"; } catch (x) {}
+    let teinte = "ciel"; try { teinte = localStorage.getItem("loginail-appli-teinte") || "ciel"; teinte = {"rose": "poudre", "lavande": "lilas", "nude": "sable"}[teinte] || teinte; } catch (x) {}
     const pal = q("[data-v-t]") && q("[data-v-t]").parentNode;
     FEN.couleur = ["Couleur de mon appli", "Elle change seulement pour toi", pal ? `<div class="v9sh-pal">${[...pal.querySelectorAll("[data-v-t]")].map(b => `<div class="v9sh-c${b.dataset.vT === teinte ? " on" : ""}">${b.outerHTML}<span>${NOMS[b.dataset.vT] || ""}</span></div>`).join("")}</div>` : ""];
     FEN.fid = ["Carte de fidélité", "", html("Fidélité")];

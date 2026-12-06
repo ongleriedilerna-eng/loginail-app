@@ -25,20 +25,35 @@
     globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.7 2.5 14.3 0 17M12 3.5c-2.5 2.7-2.5 14.3 0 17"/>', plus: '<path d="M12 5v14M5 12h14"/>' };
 
   /* ---------- 1 · les 7 couleurs de l'appli (ronds « Duos ») ---------- */
+  /* 06/12 (Marie, D234 : « Tu en gardes 21 », choisies parmi 44 écrans d'Accueil) : 21 couleurs, 3 par ligne ; Rose vernis, Lavande, Nude enlevées */
   const T = [
-    { id: "rose", nom: "Rose vernis", c: "#F4EFEB", rose: "#F5E6E4", acc: "#B5475E", fonce: "#4B202B", h1: "#F2D7D6", h2: "#F7ECEA", doux: "#7B656B" },
-    /* 02/12 nuit (Marie : « mets d'abord Rose vernis, après Ciel, après les autres ») : Ciel doux en 2e choix ; l'identité n'est pas encore décidée */
     { id: "ciel", nom: "Ciel", c: "#EEF3F8", rose: "#E6F1FB", acc: "#2F4C7A", fonce: "#1C2B4B", h1: "#C8E6FC", h2: "#EEF6FD", doux: "#6E7A8E" },
-    { id: "graphite", nom: "Graphite", c: "#EFEFF1", rose: "#E6E7EA", acc: "#4A4E55", fonce: "#262A31", h1: "#D9DBE0", h2: "#EEEFF2", doux: "#686E78" },
-    { id: "nude", nom: "Nude", c: "#F3EEE8", rose: "#F0E6DC", acc: "#8C5F45", fonce: "#442B1D", h1: "#EADBCB", h2: "#F5EDE4", doux: "#78685E" },
+    { id: "nuit", nom: "Bleu nuit", c: "#F3F4F9", rose: "#E5E9F5", acc: "#1E2A55", fonce: "#10162D", h1: "#CBD2EB", h2: "#EDEFF8", doux: "#656A7B" },
+    { id: "lagon", nom: "Lagon", c: "#F3F9F9", rose: "#E5F5F5", acc: "#1D6F6C", fonce: "#0D312F", h1: "#CBEBEA", h2: "#EDF8F8", doux: "#657B7B" },
     { id: "sauge", nom: "Sauge", c: "#EFF1EC", rose: "#E4EBE1", acc: "#4F6E55", fonce: "#1E3827", h1: "#D6E2D3", h2: "#EEF2EB", doux: "#637468" },
-    { id: "lavande", nom: "Lavande", c: "#F2F0F5", rose: "#ECE6F3", acc: "#76589A", fonce: "#38224F", h1: "#DED3EC", h2: "#F2EDF7", doux: "#756A81" },
-    { id: "terracotta", nom: "Terracotta", c: "#F4EEEA", rose: "#F4E3DA", acc: "#A4502F", fonce: "#4E2618", h1: "#EFD3C4", h2: "#F7EAE2", doux: "#79645D" }];   /* 02/12 (Marie) : Bleu nuit enlevé (« trop de couleurs ») */
+    { id: "kaki", nom: "Kaki", c: "#F8F8F4", rose: "#F1F1E9", acc: "#5F5B3A", fonce: "#262417", h1: "#E4E2D3", h2: "#F5F5EF", doux: "#7B7965" },
+    { id: "sable", nom: "Sable", c: "#F8F7F4", rose: "#F1EEE9", acc: "#8F7A58", fonce: "#262017", h1: "#E4DDD3", h2: "#F5F3EF", doux: "#7B7365" },
+    { id: "terracotta", nom: "Terracotta", c: "#F4EEEA", rose: "#F4E3DA", acc: "#A4502F", fonce: "#4E2618", h1: "#EFD3C4", h2: "#F7EAE2", doux: "#79645D" },
+    { id: "mandarine", nom: "Mandarine", c: "#F9F5F3", rose: "#F5EBE5", acc: "#D9601C", fonce: "#31190C", h1: "#EBD7CB", h2: "#F8F1ED", doux: "#7B6D65" },
+    { id: "rouge", nom: "Rouge", c: "#F9F3F3", rose: "#F5E5E7", acc: "#C0202E", fonce: "#310C0F", h1: "#EBCBCE", h2: "#F8EDEE", doux: "#7B6567" },
+    { id: "cerise", nom: "Cerise", c: "#F9F3F4", rose: "#F5E5E9", acc: "#A8173A", fonce: "#310C15", h1: "#EBCBD3", h2: "#F8EDEF", doux: "#7B656A" },
+    { id: "bordeaux", nom: "Bordeaux", c: "#FCF8F8", rose: "#F5E6E8", acc: "#7E2236", fonce: "#2B0F16", h1: "#EDCBD2", h2: "#F8EDEF", doux: "#7B6A6E" },
+    { id: "poudre", nom: "Rose poudré", c: "#F9F3F4", rose: "#F3E7EA", acc: "#B9707F", fonce: "#291418", h1: "#E8CFD4", h2: "#F7EEF0", doux: "#7B656A" },
+    { id: "bonbon", nom: "Rose bonbon", c: "#F9F3F6", rose: "#F5E5EC", acc: "#D64A8A", fonce: "#310C1D", h1: "#EBCBDA", h2: "#F8EDF2", doux: "#7B656F" },
+    { id: "fuchsia", nom: "Fuchsia", c: "#F9F3F6", rose: "#F5E5EC", acc: "#B8185A", fonce: "#310C1B", h1: "#EBCBD8", h2: "#F8EDF1", doux: "#7B656E" },
+    { id: "lilas", nom: "Lilas", c: "#F7F3F9", rose: "#EEE8F3", acc: "#9268B0", fonce: "#201528", h1: "#DDD0E6", h2: "#F3EEF6", doux: "#72657B" },
+    { id: "mauve", nom: "Mauve", c: "#F8F4F7", rose: "#F1EAF0", acc: "#8E6088", fonce: "#251923", h1: "#E2D4E0", h2: "#F5F0F4", doux: "#7B6578" },
+    { id: "prune", nom: "Prune", c: "#F9F3F7", rose: "#F5E5F0", acc: "#6A2A55", fonce: "#2C1123", h1: "#EBCCE1", h2: "#F8EDF4", doux: "#7B6574" },
+    { id: "aubergine", nom: "Aubergine", c: "#F9F3F9", rose: "#F5E6F4", acc: "#4B1F4A", fonce: "#2B122B", h1: "#EACCE9", h2: "#F8EDF7", doux: "#7B657B" },
+    { id: "taupe", nom: "Taupe", c: "#F7F6F5", rose: "#EFEDEB", acc: "#7A6A60", fonce: "#221E1B", h1: "#E0DAD7", h2: "#F4F2F1", doux: "#7B6E65" },
+    { id: "chocolat", nom: "Chocolat", c: "#F9F5F3", rose: "#F5EAE6", acc: "#4A2A1E", fonce: "#2C1912", h1: "#EAD4CC", h2: "#F8F0ED", doux: "#7B6B65" },
+    { id: "graphite", nom: "Graphite", c: "#EFEFF1", rose: "#E6E7EA", acc: "#4A4E55", fonce: "#262A31", h1: "#D9DBE0", h2: "#EEEFF2", doux: "#686E78" }];   /* 02/12 (Marie) : Bleu nuit enlevé (« trop de couleurs ») */
   /* 06/12 (Marie : « tout ce qui est écrit en noir, sur violet, il faut que ce soit violet très très foncé ; nude, marron très très foncé ; pareil pour le reste ») : chaque couleur a son noir dans sa teinte (comme le bleu nuit de Ciel) et son gris assorti (doux) */
   /* 03/12 (Marie : « le 1 d'avant ») : en Ciel, vue Semaine un peu plus foncée ; jour fermé bleuté au lieu de beige ; colonne du jour bleue */
   Object.assign(T.find(t => t.id === "ciel"), { s1: "#C6E0F7", s2: "#E2EDF9", ferme: "#EEF2F7", auj: "rgba(47,76,122,.06)" });
   /* 03/12 (Marie : « l'appli, elle est en bleu ») : Ciel par défaut ; celle qui a choisi une couleur la garde */
-  const teinte = () => T.find(t => t.id === lit("loginail-appli-teinte", "ciel")) || T.find(t => t.id === "ciel");
+  const ANCIENS = {"rose": "poudre", "lavande": "lilas", "nude": "sable"};   /* 06/12 (D234) : celles qui avaient une couleur enlevée passent à la plus proche */
+  const teinte = () => { const id = lit("loginail-appli-teinte", "ciel"); return T.find(t => t.id === (ANCIENS[id] || id)) || T.find(t => t.id === "ciel"); };
   /* les anciennes règles des modules (boutons noirs, var(--acc), var(--noir)) prennent le brun foncé de la teinte */
   const poseTeinte = () => { const t = teinte(), s = document.documentElement.style;
     ["c", "rose", "acc", "fonce", "h1", "h2"].forEach(k => s.setProperty("--v-" + k, t[k]));
