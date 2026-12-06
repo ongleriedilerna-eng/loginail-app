@@ -1,0 +1,531 @@
+/* ===== 06/12 (Marie, D222 + D223 : « Ouais, je valide ») · UNE SEULE FICHE « NOUVEAU RENDEZ-VOUS » =====
+   Maquettes qui font foi : site/idees/fiche-rdv-0612/sans-glisser.html (la fiche entière) et prestations.html, version A « Grille » (D223).
+   Le « + » (partout : Planning, Accueil…) ET « Nouveau rendez-vous » du petit menu d'une heure touchée (Bloquer / Partager restent)
+   ouvrent CETTE fiche. Ordre : la cliente → la prestation → le jour → l'heure.
+   · Cliente : « Tape son prénom » (liste trouvée + « Nouvelle cliente « … » ») ; sans rien tapé : « Devraient revenir : » puis 3 clientes au plus,
+     sur une seule ligne (mêmes règles que reviennent.js). Choisie → une ligne (rond + nom + « devrait revenir vers le … ») + « Changer ».
+   · Prestation : grille 2 colonnes, rien de choisi d'avance sauf son habituelle (« habituelle »). Choisie → la grille se range :
+     « Prestation : Remplissage », « 1 h 15 · 45 € » + « Changer » (ni cadre ni logo) ; les petits plus en 3 cases dessous.
+     D223 : 1 prestation → choisie toute seule, pas de « Changer » ; 2 à 6 → toutes (nombre impair : la dernière sur toute la largeur) ;
+     plus de 6 → les 5 les plus faites (3 derniers mois) + « Voir les N → » (toutes, rangées Mains / Pieds / Dépose / Autres, avec recherche).
+   · Jour : « Autre date » en 1re case, puis lun. → sam. ; flèches ‹ › ; glisser le doigt sur les jours = semaine suivante / d'avant
+     (suit le doigt, résiste vers le passé) ; « x libres » / « complet » ; la semaine de son retour s'affiche seule, son jour marqué « retour ».
+   · Heure : toute la journée en grille de 4, libres en vert (heures collées aux rendez-vous, comme « Mes dispos »), déjà prises en bleu avec le prénom ;
+     « Une autre heure » = toutes les heures possibles au quart d'heure.
+   · Depuis une heure touchée : « lun. 7 déc. à 15 h 30 · l'heure que tu as touchée » + « Changer ».
+   · Bouton du bas : « Choisis la cliente / la prestation / le jour / l'heure », puis « Noter le rendez-vous » + le résumé. Aucun message ne part.
+   Les couleurs suivent la teinte de l'appli (D220 : variables --n9-*). Les autres chemins (fiche cliente, liste d'attente, Mes dispos…) ne changent pas.
+   Chargé JUSTE APRÈS app2.js : son toucher du « + » passe avant celui de plus-quand.js et d'agenda-vues.js. */
+(function () {
+  const J = 864e5, PAS = 30, MAX = 6, GARDE = 5;
+  const JC = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+  const MC = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  const ML = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+  const GROUPES = ["Mains", "Pieds", "Dépose", "Autres"];
+  const ico = {
+    loupe: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
+    ga: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    dr: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+  const hDit = m => Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "");
+  const dur = m => m < 60 ? m + " min" : hDit(m);
+  const court = d => `${JC[d.getDay()]} ${d.getDate()} ${MC[d.getMonth()]}`;
+  const jourDe = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+  const auj0 = () => jourDe(new Date());
+  const pj = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const meme = (a, b) => !!a && !!b && a.toDateString() === b.toDateString();
+  const sansAcc = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  const enMin = t => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
+  const prenomDe = c => String((c && c.prenom) || "").replace(/^@+/, "").trim() || nomCli(c);
+  const LP = () => window.LOGI_PRESTA || null;
+  const estPlus = p => { const l = LP(); return !!(l && l.estPlus && l.estPlus(p)); };
+  const euro = n => n == null ? "sur devis" : euros(n);
+  const reduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- les données (les vraies : S.clientes, S.tous, S.rdv, prestasDispo()) ---------- */
+  function tousRdv() {
+    const m = new Map(); (S.tous || []).concat(S.rdv || []).forEach(r => r && r.id && m.set(r.id, r));
+    return [...m.values()].filter(r => r.statut !== "annule");
+  }
+  const horaires = () => { try { return ((S.site && S.site.donnees) || (typeof brouillon === "function" && brouillon()) || {}).horaires || []; } catch (e) { return []; } };
+  /* les heures d'un jour : null = fermé (horaires, congés) ou passé */
+  function heuresDu(jour) {
+    if (jour < auj0()) return null;
+    const hor = horaires(), h = hor[(jour.getDay() + 6) % 7];
+    if (hor.length && !(h && h.d && h.f)) return null;
+    const d0 = h && h.d ? enMin(h.d) : 9 * 60, f = h && h.f ? enMin(h.f) : 19 * 60;
+    const pd = h && h.pd && h.pf ? enMin(h.pd) : null, pf = pd != null ? enMin(h.pf) : null;
+    const now = new Date(), deja = meme(jour, now) ? now.getHours() * 60 + now.getMinutes() : -1;
+    const j1 = +jour + J, occ = [], pris = [];
+    tousRdv().forEach(r => { const a = +new Date(r.debut), b = +new Date(r.fin); if (b <= +jour || a >= j1) return;
+      const z = [(a - jour) / 6e4, (b - jour) / 6e4]; occ.push(z); if (a >= +jour) pris.push({ r, m: z[0], f: z[1] }); });
+    /* « Fermer mon salon » / « Journée fermée » : un blocage sans cliente qui couvre toute la journée */
+    if (tousRdv().some(r => !r.cliente_id && +new Date(r.debut) <= +jour + d0 * 6e4 && +new Date(r.fin) >= +jour + f * 6e4)) return null;
+    if (deja >= f) return null;
+    return { d0, f, pd, pf, deja, occ, pris };
+  }
+  /* les heures libres pour cette durée : collées aux rendez-vous (comme « Mes dispos ») ; toutes = chaque quart d'heure possible */
+  function libres(jour, duree, toutes) {
+    const H = heuresDu(jour); if (!H) return null;
+    const murs = []; if (H.pd != null) murs.push([H.pd, H.pf]); if (H.deja > H.d0) murs.push([H.d0, H.deja]);
+    const bloque = (t, d) => murs.concat(H.occ).some(z => t < z[1] && t + d > z[0]);
+    if (!toutes && window.colleDispos) return window.colleDispos(H.d0, H.f, Math.max(PAS, duree), murs, H.occ).filter(t => !bloque(t, duree));
+    const out = []; for (let t = H.d0; t + duree <= H.f; t += toutes ? 15 : PAS) if (!bloque(t, duree)) out.push(t);
+    return out;
+  }
+
+  /* la cliente : son rythme, son habituelle, son retour (même règle que « Elles devraient revenir », reviennent.js) */
+  function visites(c) { const now = new Date(); return tousRdv().filter(r => r.cliente_id === c.id && r.statut !== "absente" && new Date(r.debut) < now).sort((a, b) => a.debut.localeCompare(b.debut)); }
+  function retourDe(c) {
+    if (!c || !c.id) return null;
+    const now = new Date(), a0 = auj0();
+    if (tousRdv().some(r => r.cliente_id === c.id && r.statut === "prevu" && new Date(r.fin) > now)) return null;   /* elle a déjà son rendez-vous */
+    const v = visites(c); if (v.length < 2) return null;
+    const ec = v.slice(1).map((r, i) => Math.round((new Date(r.debut) - new Date(v[i].debut)) / J)).filter(x => x >= 5).slice(-4).sort((a, b) => a - b);
+    if (!ec.length) return null;
+    const ry = ec[Math.floor(ec.length / 2)], d0 = jourDe(v[v.length - 1].debut), dep = Math.round((a0 - d0) / J);
+    if (dep > Math.max(120, ry * 2.5)) return null;
+    const attendu = new Date(+d0 + ry * J); attendu.setHours(0, 0, 0, 0);
+    /* le jour marqué « retour » : le 1er jour ouvert à partir du jour prévu (un dimanche → le lundi) */
+    let jour = attendu < a0 ? a0 : attendu; for (let k = 0; k < 14 && !heuresDu(jour); k++) jour = pj(jour, 1);
+    return { attendu, jour, reste: ry - dep };
+  }
+  function devraient() {
+    return (S.clientes || []).map(c => ({ c, r: retourDe(c) })).filter(x => x.r && x.r.reste <= 7)
+      .sort((a, b) => a.r.reste - b.r.reste || String(a.c.prenom).localeCompare(String(b.c.prenom))).slice(0, 3);
+  }
+  const dateCourte = d => `${d.getDate() === 1 ? "1er" : d.getDate()} ${MC[d.getMonth()]}`;
+  function sousCliente(c) {
+    if (!c) return "";
+    if (c.neuve) return "nouvelle cliente";
+    const r = retourDe(c); if (!r) return "";
+    return r.reste < 0 ? "en retard" : r.reste === 0 ? "devrait revenir aujourd’hui" : "devrait revenir vers le " + dateCourte(r.attendu);
+  }
+
+  /* les prestations : bases (dans la grille) et petits plus (jamais dans la grille) */
+  const P = () => (typeof prestasDispo === "function" ? prestasDispo() : []) || [];
+  const bases = () => P().map((p, i) => i).filter(i => !estPlus(P()[i]));
+  const plusL = () => P().map((p, i) => i).filter(i => estPlus(P()[i]));
+  function compte() {   /* combien de fois chaque prestation, ces 3 derniers mois */
+    const N = {}, depuis = Date.now() - 92 * J, l = LP();
+    tousRdv().forEach(r => { if (!r.cliente_id || !r.titre || +new Date(r.debut) < depuis) return;
+      (l && l.morceaux ? l.morceaux(r.titre).map(m => m.nom) : [r.titre]).forEach(n => N[n] = (N[n] || 0) + 1); });
+    return N;
+  }
+  const morceaux = t => { const l = LP(); return l && l.morceaux ? l.morceaux(t) : [{ nom: String(t || ""), n: 1 }]; };
+  function habituelleDe(c) {   /* la base la plus prise parmi ses 5 dernières visites (à égalité : la plus récente) ; ses petits plus de la dernière fois */
+    if (!c || !c.id) return null;
+    const L = P(), idx = new Map(L.map((p, k) => [String(p.nom), k])), v = visites(c).slice(-5).reverse(), N = new Map();
+    v.forEach((r, rang) => morceaux(r.titre).forEach(m => { const k = idx.get(m.nom); if (k != null && !estPlus(L[k])) { const x = N.get(k) || { n: 0, rang }; x.n++; N.set(k, x); } }));
+    if (!N.size) return null;
+    const k = [...N.entries()].sort((a, b) => b[1].n - a[1].n || a[1].rang - b[1].rang)[0][0];
+    const der = v.find(r => morceaux(r.titre).some(m => idx.get(m.nom) === k));
+    const plus = der ? morceaux(der.titre).map(m => idx.get(m.nom)).filter(i => i != null && estPlus(L[i])) : [];
+    return { i: k, plus };
+  }
+  function groupe(p) {
+    const l = LP(), n = sansAcc(p && p.nom);
+    if (/pied/.test(n)) return "Pieds";
+    if ((l && l.estDepose && l.estDepose(p)) || /depose|retrait/.test(n)) return "Dépose";
+    if (/main|gel|semi|capsul|pose|remplissage|chablon|manucure|rallong|americaine|acryl|polygel|french|vernis/.test(n)) return "Mains";
+    return "Autres";
+  }
+
+  /* ---------- l'état de la fiche ---------- */
+  let V = null;
+  function neuf(depart, jour, m) {
+    const a0 = auj0(); let lundi = lundiDe(a0); if (pj(lundi, 5) < a0) lundi = pj(lundi, 7);   /* dimanche : la semaine qui vient */
+    V = { depart, cli: null, cherche: "", p: null, plus: [], prestaOuverte: false, lundi, jour: null, heure: null, cal: false, calMois: null,
+      autreHeure: false, rouvre: false, conflit: false, enCours: false, tout: false, q: "" };
+    if (depart === "heure" && jour) { V.jour = jourDe(jour); V.heure = m; V.lundi = lundiDe(V.jour); }
+    const b = bases(); if (b.length === 1) V.p = b[0];   /* D223 : une seule prestation → choisie toute seule */
+  }
+  const laP = () => V.p == null ? null : P()[V.p];
+  const duree = () => { const p = laP(); return p ? (+p.duree || 60) + V.plus.reduce((t, i) => t + (+(P()[i] || {}).duree || 0), 0) : 60; };
+  const prix = () => { const p = laP(); if (!p) return null; const l = [p].concat(V.plus.map(i => P()[i])); return l.every(x => x.prix == null) ? null : l.reduce((t, x) => t + (+x.prix || 0), 0); };
+  const titre = () => { const p = laP(); return p ? [p].concat(V.plus.map(i => P()[i])).map(x => x.nom).join(" + ") : null; };
+  const heureOk = () => V.jour && V.heure != null && (libres(V.jour, duree(), true) || []).includes(V.heure);
+
+  /* ---------- le dessin ---------- */
+  function blocCliente() {
+    const c = V.cli;
+    if (c) return `<div class="nr-sous"><b>La cliente</b></div>
+      <div class="nr-res nr-ap"><span class="nr-rond">${esc((prenomDe(c)[0] || "?").toUpperCase())}</span><b>${esc(c.neuve ? c.nom : nomCli(c))}<small>${esc(sousCliente(c))}</small></b><button type="button" class="nr-lien" data-nr="autre-cli">Changer</button></div>`;
+    const q = sansAcc(V.cherche);
+    let h = `<div class="nr-sous"><b>La cliente</b></div>
+      <label class="nr-champ">${ico.loupe}<input id="nr-cli" type="text" placeholder="Tape son prénom" value="${esc(V.cherche)}" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Ta cliente"></label>`;
+    if (q) {
+      const res = (S.clientes || []).filter(x => sansAcc(nomCli(x)).split(/[\s-]+/).some(m => m.startsWith(q)) || sansAcc(nomCli(x)).startsWith(q))
+        .sort((a, b) => nomCli(a).localeCompare(nomCli(b))).slice(0, 5);
+      h += `<div class="nr-trouvees">${res.map(x => { const hb = habituelleDe(x); return `<button type="button" data-nr="cli" data-id="${esc(x.id)}"><span class="nr-rond">${esc((prenomDe(x)[0] || "?").toUpperCase())}</span><span class="nr-nom">${esc(nomCli(x))}</span><small>${hb ? esc(P()[hb.i].nom) : ""}</small></button>`; }).join("")}
+        <button type="button" data-nr="nouvelle"><span class="nr-rond">+</span><span class="nr-nom">Nouvelle cliente « ${esc(V.cherche.trim())} »</span></button></div>`;
+    } else {
+      const L = devraient();
+      if (L.length) h += `<div class="nr-propose"><span class="nr-pt">Devraient<br>revenir :</span>${L.map(x => `<button type="button" data-nr="cli" data-id="${esc(x.c.id)}">${esc(prenomDe(x.c))}<em>${x.r.reste < 0 ? "retard" : esc(dateCourte(x.r.attendu))}</em></button>`).join("")}${"<span></span>".repeat(3 - L.length)}</div>`;
+    }
+    return h;
+  }
+
+  function visibles() {   /* D223 : toutes si ≤ 6 ; sinon l'habituelle + les plus faites + « Voir les N → » */
+    const N = compte(), L = P(), hb = V.cli && habituelleDe(V.cli), h = hb ? hb.i : null;
+    const tous = bases().slice().sort((a, b) => (N[L[b].nom] || 0) - (N[L[a].nom] || 0) || a - b);
+    if (tous.length <= MAX) return { liste: h != null ? [h].concat(tous.filter(i => i !== h)) : tous, voir: false, h };
+    let top = tous.slice(0, GARDE);
+    if (h != null) top = [h].concat(top.filter(i => i !== h)).slice(0, GARDE);
+    if (V.p != null && !top.includes(V.p)) top = [V.p].concat(top).slice(0, GARDE);
+    return { liste: top, voir: true, h };
+  }
+  function blocPresta() {
+    const L = P(), n = bases().length;
+    if (!L.length) return `<div class="nr-sous"><b>La prestation</b></div><div class="nr-vide">Ajoute tes prestations dans Réglages.</div>`;
+    const NC = compte(), pl = plusL().slice().sort((a, b) => (NC[L[b].nom] || 0) - (NC[L[a].nom] || 0) || a - b).slice(0, 3);
+    V.plus.forEach(i => { if (!pl.includes(i)) pl.push(i); });
+    const petits = V.p != null && pl.length ? `<div class="nr-petits nr-ap">${pl.map(i => `<button type="button" class="nr-pe${V.plus.includes(i) ? " on" : ""}" data-nr="plus" data-i="${i}" aria-pressed="${V.plus.includes(i)}">+ ${esc(String(L[i].nom).replace(/\s*\(par ongle\)/i, ""))}<em>${L[i].prix != null ? esc(euros(L[i].prix)) : ""}</em></button>`).join("")}</div>` : "";
+    if (V.p != null && !V.prestaOuverte) return `<div class="nr-sous nr-pt-t nr-ap"><b>Prestation : <strong>${esc(L[V.p].nom)}</strong></b><span>${esc(dur(duree()))} · ${esc(euro(prix()))}${n > 1 ? '<button type="button" class="nr-lien" data-nr="presta-change">Changer</button>' : ""}</span></div>${petits}`;
+    if (!n) return petits;
+    const { liste, voir, h } = visibles(), cases = liste.map(i => ({ i })); if (voir) cases.push({ voir: true });
+    return `<div class="nr-sous"><b>La prestation</b><span>${n > MAX ? n + " au total" : ""}</span></div>
+      <div class="nr-grille">${cases.map((x, k) => { const large = k === cases.length - 1 && cases.length % 2 === 1 ? " large" : "";
+        if (x.voir) return `<button type="button" class="nr-case voir${large}" data-nr="voir">Voir les ${n} →</button>`;
+        return `<button type="button" class="nr-case${V.p === x.i ? " on" : ""}${large}" data-nr="presta" data-i="${x.i}">${esc(L[x.i].nom)}${h === x.i ? '<span class="nr-hab">habituelle</span>' : ""}</button>`; }).join("")}</div>${petits}`;
+  }
+
+  function blocJours() {
+    const r = V.cli && retourDe(V.cli), ret = r ? r.jour : null;
+    const lundi = V.lundi, jours = [0, 1, 2, 3, 4, 5].map(k => pj(lundi, k)), fin = jours[5];
+    const t = lundi.getMonth() === fin.getMonth() ? `${lundi.getDate()} – ${fin.getDate()} ${MC[fin.getMonth()]}` : `${lundi.getDate()} ${MC[lundi.getMonth()]} – ${fin.getDate()} ${MC[fin.getMonth()]}`;
+    return `<div class="nr-sous"><b>Le jour</b><span class="nr-sem"><button type="button" data-nr="sem" data-v="-1" aria-label="Semaine d’avant"${peutReculer() ? "" : " disabled"}>${ico.ga}</button><span>${t}</span><button type="button" data-nr="sem" data-v="1" aria-label="Semaine suivante">${ico.dr}</button></span></div>
+      <div class="nr-bande"><button type="button" class="nr-j autre${V.cal ? " on" : ""}" data-nr="cal" aria-expanded="${V.cal}">${ico.cal}Autre<br>date</button>${jours.map(d => carteJour(d, ret)).join("")}</div>
+      <div class="nr-indice">fais glisser pour changer de semaine</div>${V.cal ? calendrier() : ""}`;
+  }
+  function carteJour(d, ret) {
+    const L = libres(d, duree()), n = L ? L.length : 0, ferme = !L, r = meme(d, ret);
+    const quoi = ferme ? (d < auj0() ? "passé" : "fermé") : n ? n + " libre" + (n > 1 ? "s" : "") : "complet";
+    return `<button type="button" class="nr-j${meme(d, V.jour) ? " on" : ""}${!ferme && !n ? " plein" : ""}${r ? " retour" : ""}" data-nr="jour" data-t="${+d}"${ferme ? " disabled" : ""} aria-label="${esc(court(d))}, ${quoi}">${r ? '<span class="nr-marque">retour</span>' : ""}<small>${JC[d.getDay()]}</small><b>${d.getDate()}</b><i>${quoi}</i></button>`;
+  }
+  function calendrier() {
+    const a0 = auj0(), m0 = V.calMois || new Date(V.lundi.getFullYear(), V.lundi.getMonth(), 1), premier = new Date(a0.getFullYear(), a0.getMonth(), 1);
+    let h = "";
+    [0, 1].forEach(k => { const m = new Date(m0.getFullYear(), m0.getMonth() + k, 1), an = m.getFullYear(), mo = m.getMonth();
+      h += `<span class="nr-cm">${k === 0 ? `<button type="button" data-nr="cal-m" data-v="-1" aria-label="Mois d’avant"${m0 > premier ? "" : " disabled"}>${ico.ga}</button>` : "<i></i>"}${ML[mo]} ${an}${k === 0 ? `<button type="button" data-nr="cal-m" data-v="1" aria-label="Mois d’après">${ico.dr}</button>` : "<i></i>"}</span>`;
+      const dec = (new Date(an, mo, 1).getDay() + 6) % 7, nb = new Date(an, mo + 1, 0).getDate();
+      for (let i = 0; i < dec; i++) h += '<span class="nr-cc v"></span>';
+      for (let n = 1; n <= nb; n++) { const d = new Date(an, mo, n), L = libres(d, duree()), ok = L && L.length;
+        h += `<button type="button" class="nr-cc${ok ? "" : " off"}${meme(d, V.jour) ? " on" : ""}${meme(d, a0) ? " auj" : ""}" data-nr="jour" data-t="${+d}"${ok ? "" : " disabled"}>${n}</button>`; } });
+    return `<div class="nr-cal nr-ap">${["L", "M", "M", "J", "V", "S", "D"].map(j => `<span class="nr-cj">${j}</span>`).join("")}${h}</div>`;
+  }
+  function blocJournee() {
+    if (!V.jour) return `<div class="nr-sous"><b>L’heure</b></div><div class="nr-vide">Touche un jour : toute sa journée s’affiche ici.</div>`;
+    const H = heuresDu(V.jour), lib = (libres(V.jour, duree()) || []).slice();
+    if (V.heure != null && !lib.includes(V.heure) && heureOk()) lib.push(V.heure);
+    const tout = (H ? H.pris : []).map(x => ({ m: x.m, pris: x.r })).concat(lib.map(m => ({ m }))).sort((a, b) => a.m - b.m || (a.pris ? -1 : 1));
+    const nomC = V.cli ? (V.cli.neuve ? String(V.cli.nom).split(" ")[0] : prenomDe(V.cli)) : null;
+    const qui = r => { const c = r.cliente_id && (S.clientes || []).find(x => x.id === r.cliente_id); return c ? prenomDe(c) : String(r.titre || "Pris").replace(/^🔒\s*/, ""); };
+    let h = `<div class="nr-sous"><b>L’heure · ${esc(court(V.jour))}</b><span>${lib.length ? lib.length + " place" + (lib.length > 1 ? "s" : "") + " libre" + (lib.length > 1 ? "s" : "") : "complet"}</span></div>`;
+    h += tout.length ? `<div class="nr-journee nr-ap">${tout.map(t => t.pris
+      ? `<span class="nr-h pris" aria-label="${esc(hDit(t.m))}, ${esc(qui(t.pris))}, déjà pris"><b>${hDit(t.m)}</b><small>${esc(qui(t.pris))}</small></span>`
+      : `<button type="button" class="nr-h libre${V.heure === t.m ? " on" : ""}" data-nr="heure" data-m="${t.m}" aria-pressed="${V.heure === t.m}"><b>${hDit(t.m)}</b><small>${V.heure === t.m && nomC ? esc(nomC) : "libre"}</small></button>`).join("")}</div>
+      <div class="nr-leg"><span><i class="l"></i>libre</span><span><i class="p"></i>déjà prise</span></div>` : `<div class="nr-vide">Rien d’ouvert ce jour-là.</div>`;
+    const toutes = libres(V.jour, duree(), true) || [];
+    if (toutes.length) h += `<button type="button" class="nr-autre-h" data-nr="autre-heure" aria-expanded="${V.autreHeure}">Une autre heure</button>`;
+    if (V.autreHeure) h += `<div class="nr-minutes nr-ap">${toutes.map(m => `<button type="button" class="${V.heure === m ? "on" : ""}" data-nr="heure" data-m="${m}">${hDit(m)}</button>`).join("")}</div>`;
+    return h;
+  }
+  function bas() {
+    const ok = V.cli && (V.p != null || !bases().length) && V.jour && V.heure != null;
+    if (V.conflit) return `<div class="nr-q"><b>Cette heure vient d’être prise.</b><span>Tu veux noter ce rendez-vous quand même ?</span><div><button type="button" data-nr="conflit-non">Non</button><button type="button" class="oui" data-nr="conflit-oui">Oui, le noter</button></div></div>`;
+    const t = !V.cli ? "Choisis la cliente" : V.p == null && bases().length ? "Choisis la prestation" : !V.jour ? "Choisis le jour" : V.heure == null ? "Choisis l’heure" : "";
+    if (!ok) return `<button type="button" class="nr-noter attend" data-nr="noter" aria-disabled="true">${t}</button>`;
+    const nom = V.cli.neuve ? String(V.cli.nom).split(" ")[0] : prenomDe(V.cli), p = laP();
+    return `<button type="button" class="nr-noter" data-nr="noter">${V.enCours ? "Un instant…" : "Noter le rendez-vous"}<small>${esc([nom, p && p.nom, court(V.jour) + " à " + hDit(V.heure)].filter(Boolean).join(" · "))}</small></button>`;
+  }
+  function listeTout() {
+    const L = P(), q = sansAcc(V.q), hb = V.cli && habituelleDe(V.cli), N = compte();
+    const res = bases().filter(i => !q || sansAcc(L[i].nom).split(/[\s\-’']+/).some(m => m.startsWith(q)) || sansAcc(L[i].nom).includes(q));
+    if (!res.length) return `<div class="nr-vide c">Aucune prestation « ${esc(V.q)} »</div>`;
+    return GROUPES.map(g => { const l = res.filter(i => groupe(L[i]) === g).sort((a, b) => (N[L[b].nom] || 0) - (N[L[a].nom] || 0) || a - b); if (!l.length) return "";
+      return `<div class="nr-groupe">${g}</div><div class="nr-liste">${l.map(i => `<button type="button" class="nr-ligne${V.p === i ? " on" : ""}" data-nr="choisit" data-i="${i}"><span class="nom">${esc(L[i].nom)}${hb && hb.i === i ? '<span class="nr-hab">habituelle</span>' : ""}</span><span class="det">${esc(dur(+L[i].duree || 60))} · ${esc(euro(L[i].prix))}</span></button>`).join("")}</div>`; }).join("");
+  }
+
+  const fiche = () => E.querySelector(".feuille .fc > .nr");
+  function dessine(focus) {
+    const nr = fiche(); if (!nr || !V) return;
+    const corps = nr.querySelector(".nr-corps"), sc = E.querySelector(".feuille"), haut = sc ? sc.scrollTop : 0;
+    let h = blocCliente() + blocPresta();
+    if (V.depart === "heure" && !V.rouvre && V.jour && V.heure != null) h += `<div class="nr-sous"><b>Quand</b></div><div class="nr-res">${ico.cal}<b>${esc(court(V.jour))} à ${hDit(V.heure)}<small>l’heure que tu as touchée</small></b><button type="button" class="nr-lien" data-nr="rouvre">Changer</button></div>`;
+    else h += blocJours() + blocJournee();
+    corps.innerHTML = h;
+    nr.querySelector(".nr-bas").innerHTML = bas();
+    const t = nr.querySelector(".nr-tout"); t.classList.toggle("on", V.tout);
+    if (V.tout) t.querySelector(".nr-tl").innerHTML = listeTout();
+    if (sc) sc.scrollTop = haut;
+    if (focus) { const i = nr.querySelector("#nr-cli"); if (i) { i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) {} } }
+  }
+  function ouvrir(depart, jour, m) {
+    neuf(depart, jour, m);
+    ouvre(`<div class="nr"><div class="nr-tete"><h3>Nouveau rendez-vous</h3></div><div class="nr-corps"></div><div class="nr-bas"></div>
+      <div class="nr-tout" aria-hidden="true"><div class="nr-tete"><h3>Toutes les prestations</h3><button type="button" class="nr-x" data-nr="ferme-tout" aria-label="Fermer">${ico.x}</button></div>
+      <label class="nr-champ">${ico.loupe}<input id="nr-cherche-p" type="text" placeholder="Chercher une prestation" autocomplete="off" aria-label="Chercher une prestation"></label><div class="nr-tl"></div></div></div>`);
+    const f = E.querySelector(".feuille"); if (f) f.classList.add("nr-f");
+    dessine();
+  }
+  window.ouvreNouveauRdv = ouvrir;
+
+  /* ---------- la semaine suit le doigt (glisser à gauche = semaine suivante) ---------- */
+  const peutReculer = () => V && pj(V.lundi, -2) >= auj0();   /* le samedi de la semaine d'avant n'est pas passé */
+  function ressort(b) { b.style.transition = "transform .3s cubic-bezier(.2,.9,.25,1.2)"; b.style.transform = "translateX(0)"; }
+  function changeSemaine(sens) {
+    const nr = fiche(), b = nr && nr.querySelector(".nr-bande");
+    if (sens < 0 && !peutReculer()) { if (b) ressort(b); return; }
+    const pose = () => { V.lundi = pj(V.lundi, 7 * sens); V.calMois = null; dessine(); };
+    if (!b || reduit()) return pose();
+    const w = b.offsetWidth + 12;
+    b.style.transition = "transform .18s cubic-bezier(.3,.6,.4,1), opacity .18s ease-in"; b.style.transform = `translateX(${-sens * w}px)`; b.style.opacity = "0";
+    setTimeout(() => { pose(); const nb = fiche() && fiche().querySelector(".nr-bande"); if (!nb) return;
+      nb.style.transition = "none"; nb.style.transform = `translateX(${sens * w}px)`; nb.style.opacity = "0"; void nb.offsetWidth;
+      nb.style.transition = "transform .28s cubic-bezier(.2,.9,.25,1), opacity .2s ease-out"; nb.style.transform = "translateX(0)"; nb.style.opacity = "1"; }, 170);
+  }
+  let G = null;
+  document.addEventListener("pointerdown", e => { const b = e.target.closest && e.target.closest("#E .nr .nr-bande"); if (!b || !V) return;
+    G = { x: e.clientX, y: e.clientY, dx: 0, parti: false, b, id: e.pointerId, hist: [[e.timeStamp, e.clientX]] }; });
+  document.addEventListener("pointermove", e => {
+    if (!G || e.pointerId !== G.id) return;
+    const dx = e.clientX - G.x, dy = e.clientY - G.y;
+    if (!G.parti) { if (Math.abs(dx) < 8) return; if (Math.abs(dy) > Math.abs(dx)) { G = null; return; }
+      G.parti = true; try { G.b.setPointerCapture(e.pointerId); } catch (x) {} G.b.style.transition = "none"; }
+    let x = dx; if (dx > 0 && !peutReculer()) x = dx * 60 / (60 + Math.abs(dx)) * 1.2;   /* résiste : pas de semaine passée */
+    G.dx = dx; G.b.style.transform = `translateX(${x}px)`;
+    G.hist.push([e.timeStamp, e.clientX]); if (G.hist.length > 5) G.hist.shift();
+  });
+  const lache = e => {
+    if (!G || e.pointerId !== G.id) return; const g = G; G = null; if (!g.parti) return;
+    const bloque = ev => { ev.stopPropagation(); ev.preventDefault(); };
+    addEventListener("click", bloque, true); setTimeout(() => removeEventListener("click", bloque, true), 80);
+    const [t0, x0] = g.hist[0], [t1, x1] = g.hist[g.hist.length - 1], v = (x1 - x0) / Math.max(1, t1 - t0), w = g.b.offsetWidth;
+    if (g.dx < -w * .25 || v < -.35) changeSemaine(1); else if (g.dx > w * .25 || v > .35) changeSemaine(-1); else ressort(g.b);
+  };
+  document.addEventListener("pointerup", lache); document.addEventListener("pointercancel", lache);
+
+  /* ---------- « Noter le rendez-vous » (comme « Enregistrer » d'avant : cliente retrouvée ou créée, temps en plus, « déjà pris » vérifié juste avant) ---------- */
+  async function noter(force) {
+    if (V.enCours) return;
+    const p = laP(), deb = new Date(V.jour); deb.setHours(0, V.heure, 0, 0);
+    const j0 = jourDe(V.jour); V.enCours = true; V.conflit = false; dessine();
+    const lache = msg => { V.enCours = false; dessine(); if (msg) dit(msg); };
+    try {
+      let cli = V.cli.neuve ? null : V.cli;
+      let fin = new Date(+deb + duree() * 6e4);
+      const tp = cli && window.plusCliente ? plusCliente(cli) : 0; if (tp) fin = new Date(+fin + tp * 6e4);   /* 24/11 (D114) : son temps en plus */
+      if (!force) {
+        const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut").lt("debut", pj(j0, 1).toISOString()).gt("fin", j0.toISOString());
+        if (e1 || !autres) return lache("Pas de réseau : réessaie dans un instant");
+        if (autres.some(y => y.statut !== "annule" && new Date(y.debut) < fin && new Date(y.fin) > deb)) { V.enCours = false; V.conflit = true; dessine(); return; }
+      }
+      if (!cli) { const mots = String(V.cli.nom).trim().split(/\s+/), prenom = mots.shift();
+        const { data, error } = await sb.from("clientes").insert({ prenom, nom: mots.join(" ") || null, telephone: null }).select().single();
+        if (error) { lache(); return oups(error); } cli = data; S.clientes.push(data); V.cli = data; }
+      const pr = prix();
+      const { error } = await sb.from("rendez_vous").insert({ cliente_id: cli.id, prestation_id: (p && p.id) || null, titre: titre(), debut: deb.toISOString(), fin: fin.toISOString(), prix: pr, note: null });
+      if (error) { lache(); return oups(error); }
+      /* le planning se met sur ce jour : elle voit le rendez-vous à sa place */
+      V.enCours = false; const nom = prenomDe(cli); V = null;
+      ferme(); S.jour = new Date(j0); S.lundi = lundiDe(j0); S.papY = null;
+      try { await chargeSemaine(); } catch (x) {}
+      rendu(); try { chargeVisites(); } catch (x) {}
+      dit(tp ? `Rendez-vous enregistré ✓, + ${tp} min pour ${nom || "elle"}` : "Rendez-vous enregistré ✓");
+    } catch (x) { console.error(x); lache("Oups, ce n’est pas enregistré. Réessaie."); }
+  }
+
+  /* ---------- les touchers ---------- */
+  const stop = e => { e.preventDefault(); e.stopImmediatePropagation(); };
+  const sortHeure = () => { if (V.jour && V.heure != null && V.depart === "plus" && !heureOk()) V.heure = null; if (V.depart === "heure" && V.rouvre && V.heure != null && !heureOk()) V.heure = null; };
+  addEventListener("click", e => {
+    const t = e.target; if (!t || !t.closest) return;
+    /* les deux entrées : le « + » (hors d'une fenêtre) et « Nouveau rendez-vous » du petit menu d'une heure touchée */
+    if (t.closest('[data-a="nouveau"]') && !t.closest(".feuille") && typeof S !== "undefined" && S.user) {
+      stop(e); return ouvrir("plus");
+    }
+    const s5 = t.closest('#E .feuille [data-s5="rdv"]');
+    if (s5) { const q = E.querySelector('.feuille [data-s5="quart"].on'), m = q ? +q.dataset.m : null; if (m == null) return;
+      stop(e); return ouvrir("heure", S.jour, m); }
+    const nr = t.closest("#E .nr"); if (!nr || !V) return;
+    const b = t.closest("[data-nr]"); if (!b) return;
+    stop(e); if (b.disabled) return;
+    const a = b.dataset.nr, i = +b.dataset.i;
+    if (a === "cli") {
+      const c = (S.clientes || []).find(x => String(x.id) === b.dataset.id); if (!c) return;
+      V.cli = c; V.cherche = "";
+      const hb = habituelleDe(c); if (hb && bases().length > 1) { V.p = hb.i; V.plus = hb.plus.slice(); V.prestaOuverte = false; }
+      const r = retourDe(c); if (r && !V.jour) { V.lundi = lundiDe(r.jour); if (pj(V.lundi, 5) < auj0()) V.lundi = pj(V.lundi, 7); }
+      sortHeure(); dessine(); return;
+    }
+    if (a === "nouvelle") { const nom = V.cherche.trim(); if (!nom) return; V.cli = { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) }; V.cherche = ""; dessine(); return; }
+    if (a === "autre-cli") { V.cli = null; V.cherche = ""; dessine(true); return; }
+    if (a === "presta-change") { V.prestaOuverte = true; dessine(); return; }
+    if (a === "presta" || a === "choisit") { V.p = i; V.plus = []; V.prestaOuverte = false; V.tout = false; sortHeure(); dessine(); return; }
+    if (a === "voir") { V.tout = true; V.q = ""; const c = nr.querySelector("#nr-cherche-p"); if (c) c.value = ""; dessine(); return; }
+    if (a === "ferme-tout") { V.tout = false; dessine(); return; }
+    if (a === "plus") { V.plus = V.plus.includes(i) ? V.plus.filter(x => x !== i) : V.plus.concat(i); sortHeure(); dessine(); return; }
+    if (a === "sem") { changeSemaine(+b.dataset.v); return; }
+    if (a === "cal") { V.cal = !V.cal; V.calMois = null; dessine(); return; }
+    if (a === "cal-m") { const m0 = V.calMois || new Date(V.lundi.getFullYear(), V.lundi.getMonth(), 1); V.calMois = new Date(m0.getFullYear(), m0.getMonth() + +b.dataset.v, 1); dessine(); return; }
+    if (a === "jour") {
+      V.jour = new Date(+b.dataset.t); V.lundi = lundiDe(V.jour); V.cal = false; V.calMois = null; V.autreHeure = false;
+      if (!heureOk()) V.heure = null;
+      dessine();
+      const j = nr.querySelector(".nr-journee"), sc = E.querySelector(".feuille");
+      if (j && sc) sc.scrollTo({ top: sc.scrollTop + j.getBoundingClientRect().top - sc.getBoundingClientRect().top - 90, behavior: reduit() ? "auto" : "smooth" });
+      return;
+    }
+    if (a === "heure") { V.heure = +b.dataset.m; if (navigator.vibrate) navigator.vibrate(4); dessine(); return; }
+    if (a === "autre-heure") { V.autreHeure = !V.autreHeure; dessine(); return; }
+    if (a === "rouvre") { V.rouvre = true; if (!heureOk()) V.heure = null; dessine(); return; }
+    if (a === "conflit-non") { V.conflit = false; V.heure = null; dessine(); return; }
+    if (a === "conflit-oui") { noter(true); return; }
+    if (a === "noter") {
+      if (b.classList.contains("attend")) { const z = nr.querySelector(!V.cli ? ".nr-champ,.nr-res" : V.p == null ? ".nr-grille" : !V.jour ? ".nr-bande" : ".nr-journee");
+        if (z) { z.classList.remove("nr-secoue"); void z.offsetWidth; z.classList.add("nr-secoue"); z.scrollIntoView({ block: "center", behavior: reduit() ? "auto" : "smooth" }); } return; }
+      noter(false); return;
+    }
+  }, true);
+  document.addEventListener("input", e => {
+    if (!V) return;
+    if (e.target.id === "nr-cli") { V.cherche = e.target.value; dessine(true); }
+    else if (e.target.id === "nr-cherche-p") { V.q = e.target.value; const l = fiche() && fiche().querySelector(".nr-tl"); if (l) l.innerHTML = listeTout(); }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && (e.target.id === "nr-cli" || e.target.id === "nr-cherche-p")) { e.preventDefault(); e.target.blur(); } });
+  /* la feuille garde sa forme tant que la fiche est là ; fermée → on oublie tout */
+  const obs = new MutationObserver(() => { const f = E.querySelector(".feuille"); if (!f) return; const on = !!f.querySelector(".fc > .nr");
+    if (f.classList.contains("nr-f") !== on) f.classList.toggle("nr-f", on); if (!on && V && !E.classList.contains("fe")) V = null; });
+  const lance = () => { if (typeof E !== "undefined" && E) obs.observe(E, { childList: true, subtree: true }); else setTimeout(lance, 200); };
+  lance();
+
+  /* ---------- le style (valeurs de la maquette ; couleurs de la teinte, D220) ---------- */
+  const VERT = "#2F6B45", VERT_F = "#E4F2E7";
+  const st = document.createElement("style"); st.id = "nouveau-rdv-css";
+  st.textContent = `
+#E .feuille.nr-f{top:auto!important;height:calc(100% - max(46px, env(safe-area-inset-top,0px) + 8px))!important;max-height:none!important;border-radius:28px 28px 0 0!important;background:var(--n9-fond,#F8FBFE)!important;padding:8px 16px 0!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+#E .feuille.nr-f::-webkit-scrollbar{display:none}
+#E .feuille.nr-f>.poig{width:38px;height:5px;border-radius:3px;background:rgba(31,43,64,.18)}
+#E .feuille.nr-f .fe-x{width:34px!important;height:34px!important;top:22px!important;right:16px!important;border-radius:50%!important;border:0!important;background:var(--n9-past,#E6F1FB)!important;box-shadow:none!important;color:var(--n9-nuit,#1C2B4B)!important;font-size:0!important;display:grid;place-items:center;z-index:8}
+#E .feuille.nr-f .fe-x::before{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#E .feuille.nr-f .fe-x:active{transform:scale(.88)}
+#E .nr{text-align:left;color:var(--n9-nuit,#1C2B4B);font-family:Jost,system-ui,sans-serif}
+#E .nr button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,background-color .15s,color .15s}
+#E .nr button:active{transform:scale(.97)}
+#E .nr svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#E .nr-tete{display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:6px 44px 0 2px}
+#E .nr h3{margin:0!important;font:700 21px/1.15 LoginailTitre,"General Sans",Jost,sans-serif!important;letter-spacing:-.015em!important;text-transform:none!important;text-align:left!important;color:var(--n9-nuit,#1C2B4B)!important}
+#E .nr-corps{padding-bottom:8px}
+#E .nr-sous{font-size:12.5px;color:var(--n9-gris,#7A8699);margin:14px 2px 7px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#E .nr-sous b{font-weight:500;color:var(--n9-nuit,#1C2B4B);font-size:14.5px;white-space:nowrap}
+#E .nr-sous>span{text-align:right}
+#E .nr-pt-t b{white-space:normal}#E .nr-pt-t strong{font-weight:500}#E .nr-pt-t>span{white-space:nowrap}
+#E .nr-ap{animation:nr-ap .26s ease-out}
+@keyframes nr-ap{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#E .nr-secoue{animation:nr-sec .35s}
+@keyframes nr-sec{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+#E .nr-lien{font-size:13.5px!important;color:var(--n9-bleu,#2F4C7A)!important;text-decoration:underline;text-underline-offset:3px;padding:6px 2px!important;margin-left:6px;white-space:nowrap}
+#E .nr-rond{width:32px;height:32px;border-radius:50%;background:var(--n9-past,#E6F1FB);display:grid;place-items:center;font-weight:500;font-size:13.5px;flex:none;color:var(--n9-nuit,#1C2B4B)}
+#E .nr-champ{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:0 12px;height:44px;margin:0}
+#E .nr-champ svg{width:16px;height:16px;color:var(--n9-gris,#7A8699);stroke-width:2;flex:none}
+#E .nr-champ input{flex:1;min-width:0;height:100%;border:0!important;outline:0;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;font:400 16px Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);-webkit-appearance:none;appearance:none}
+#E .nr-champ input::placeholder{color:#B9C3D0}
+#E .nr-trouvees{background:#fff;border-radius:14px;margin-top:6px;overflow:hidden}
+#E .nr-trouvees button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border-top:1px solid var(--n9-trait,#E3EAF2);font-size:15px;min-height:46px}
+#E .nr-trouvees button:first-child{border-top:0}
+#E .nr-trouvees .nr-rond{width:28px;height:28px;font-size:13px}
+#E .nr-trouvees .nr-nom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#E .nr-trouvees small{color:var(--n9-gris,#7A8699);font-size:12.5px;white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
+#E .nr-propose{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin-top:8px}
+#E .nr-pt{font-size:12px;color:var(--n9-gris,#7A8699);line-height:1.2;margin:0 2px}
+#E .nr-propose button{background:#fff;border-radius:12px;padding:7px 4px;font-size:14px;text-align:center;line-height:1.2;min-width:0;min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#E .nr-propose em{display:block;font-style:normal;color:var(--n9-gris,#7A8699);font-size:11.5px}
+#E .nr-res{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px}
+#E .nr-res>svg{width:19px;height:19px;color:var(--n9-bleu,#2F4C7A);stroke-width:2;flex:none}
+#E .nr-res>b{flex:1;min-width:0;font-weight:500;font-size:15.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+#E .nr-res>b small{display:block;font-weight:400;font-size:12.5px;color:var(--n9-gris,#7A8699)}
+#E .nr-grille{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#E .nr-case{position:relative;background:#fff!important;border-radius:12px;padding:10px 12px;font-size:14px;text-align:left;line-height:1.2;min-height:44px;overflow-wrap:anywhere}
+#E .nr-case.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff}
+#E .nr-case.large{grid-column:1/-1}
+#E .nr-case.voir{background:var(--n9-past,#E6F1FB)!important;color:var(--n9-bleu,#2F4C7A);font-weight:500;text-align:center}
+#E .nr-hab{position:absolute;top:-7px;right:8px;background:${VERT_F};color:${VERT};font-size:10px;font-weight:500;border-radius:999px;padding:1px 6px;line-height:1.4}
+#E .nr-ligne .nr-hab{position:static;margin-left:6px;display:inline-block}
+#E .nr-petits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+#E .nr-pe{border-radius:12px;padding:8px 4px;font-size:13px;text-align:center;background:var(--n9-past,#E6F1FB)!important;line-height:1.2;min-height:44px;overflow-wrap:anywhere}
+#E .nr-pe em{display:block;font-style:normal;color:var(--n9-gris,#7A8699);font-size:11.5px;margin-top:1px}
+#E .nr-pe.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff}#E .nr-pe.on em{color:rgba(255,255,255,.75)}
+#E .nr-sem{display:flex;align-items:center;gap:6px;color:var(--n9-nuit,#1C2B4B);font-size:13px;white-space:nowrap}
+#E .nr-sem button{width:30px;height:30px;border-radius:50%;background:var(--n9-past,#E6F1FB)!important;display:grid;place-items:center;position:relative}
+#E .nr-sem button::after{content:"";position:absolute;inset:-7px}
+#E .nr-sem button[disabled]{opacity:.35;pointer-events:none}
+#E .nr-sem svg{width:12px;height:12px;stroke-width:2.4}
+#E .nr-bande{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding-top:8px;touch-action:pan-y;-webkit-user-select:none;user-select:none;will-change:transform}
+#E .nr-j{position:relative;background:#fff!important;border-radius:15px;padding:7px 0 6px;text-align:center;line-height:1.15;border:1.5px solid transparent!important;min-width:0}
+#E .nr-j small{display:block;font-size:11px;color:var(--n9-gris,#7A8699)}
+#E .nr-j b{display:block;font-size:17px;font-weight:500}
+#E .nr-j i{display:block;font-style:normal;font-size:9.5px;color:${VERT};margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .nr-j.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff}#E .nr-j.on small,#E .nr-j.on i{color:rgba(255,255,255,.75)}
+#E .nr-j.plein i,#E .nr-j.plein b{color:#B9C3D0}
+#E .nr-j.retour{border-color:#8CC29C!important}
+#E .nr-j[disabled]{opacity:.4;pointer-events:none}#E .nr-j[disabled] i{color:var(--n9-gris,#7A8699)}
+#E .nr-marque{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:${VERT};color:#fff;font-size:9.5px;font-weight:500;border-radius:999px;padding:1px 6px;white-space:nowrap}
+#E .nr-j.autre{background:var(--n9-past,#E6F1FB)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11.5px;line-height:1.15;padding:6px 0}
+#E .nr-j.autre svg{width:17px;height:17px;color:var(--n9-bleu,#2F4C7A);stroke-width:2;margin:0 auto 3px;display:block}
+#E .nr-j.autre.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff}#E .nr-j.autre.on svg{color:#fff}
+#E .nr-indice{font-size:11px;color:#B9C3D0;text-align:center;margin-top:5px}
+#E .nr-cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;text-align:center;background:#fff;border-radius:16px;padding:8px 6px;margin-top:8px}
+#E .nr-cj{font-size:11px;color:var(--n9-gris,#7A8699);padding-bottom:3px}
+#E .nr-cm{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font:600 14px LoginailTitre,"General Sans",Jost,sans-serif;padding:6px 2px 4px}
+#E .nr-cm button,#E .nr-cm i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+#E .nr-cm button{background:var(--n9-past,#E6F1FB)!important}#E .nr-cm button[disabled]{opacity:.3;pointer-events:none}
+#E .nr-cm svg{width:12px;height:12px;stroke-width:2.4}
+#E .nr-cc{height:36px;width:36px;border-radius:50%!important;margin:0 auto;font-size:14px!important;font-weight:500}
+#E .nr-cc.off{color:#C8D0DA!important;pointer-events:none}#E .nr-cc.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff!important}#E .nr-cc.v{visibility:hidden}
+#E .nr-cc.auj{box-shadow:inset 0 0 0 1.5px var(--n9-nuit,#1C2B4B)}
+#E .nr-journee{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#E .nr-h{border-radius:13px;padding:7px 2px 6px;text-align:center;line-height:1.15;min-width:0;min-height:46px;box-sizing:border-box}
+#E .nr-h b{display:block;font-weight:500;font-size:14.5px}
+#E .nr-h small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
+#E .nr-h.pris{background:var(--n9-ciel,#D3E9FB);color:var(--n9-nuit,#3B5878)}
+#E .nr-h.libre{background:${VERT_F}!important;color:${VERT}}
+#E .nr-h.libre.on{background:${VERT}!important;color:#fff}
+#E .nr-leg{display:flex;gap:12px;font-size:11.5px;color:var(--n9-gris,#7A8699);margin:8px 2px 0}
+#E .nr-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#E .nr-leg i.l{background:${VERT_F}}#E .nr-leg i.p{background:var(--n9-ciel,#D3E9FB)}
+#E .nr-autre-h{display:block;margin:10px auto 0;font-size:13.5px!important;color:var(--n9-bleu,#2F4C7A)!important;text-decoration:underline;text-underline-offset:3px;padding:8px 6px!important}
+#E .nr-minutes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+#E .nr-minutes button{background:#fff!important;border-radius:12px;padding:8px 0;font-weight:500;font-size:14px;min-height:40px}
+#E .nr-minutes button.on{background:${VERT}!important;color:#fff}
+#E .nr-vide{font-size:13px;color:var(--n9-gris,#7A8699);padding:6px 2px}#E .nr-vide.c{text-align:center;padding:20px 4px}
+#E .nr-bas{position:sticky;bottom:0;z-index:5;margin:6px -16px 0;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 18px);background:linear-gradient(color-mix(in srgb,var(--n9-fond,#F8FBFE) 0%,transparent),var(--n9-fond,#F8FBFE) 30%)}
+#E .nr-noter{display:block;width:100%;min-height:56px;border-radius:999px;background:var(--n9-nuit,#1C2B4B)!important;color:#fff!important;font-weight:500;font-size:15.5px;padding:6px 18px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 24px -10px rgba(28,43,75,.45)}
+#E .nr-noter small{display:block;font-weight:400;font-size:12.5px;color:rgba(255,255,255,.78);white-space:normal;line-height:1.3}
+#E .nr-noter.attend{background:#C9D3DF!important;box-shadow:none}
+#E .nr-q{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 8px 24px -12px rgba(28,43,75,.35);text-align:center}
+#E .nr-q b{display:block;font-weight:500;font-size:15px}#E .nr-q span{display:block;font-size:13.5px;color:var(--n9-gris,#7A8699);margin-top:2px}
+#E .nr-q div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#E .nr-q button{height:46px;border-radius:23px;background:var(--n9-past,#E6F1FB)!important;font-weight:500}
+#E .nr-q button.oui{background:var(--n9-nuit,#1C2B4B)!important;color:#fff}
+#E .nr-tout{position:fixed;inset:0;z-index:20;background:var(--n9-fond,#F8FBFE);border-radius:28px 28px 0 0;display:flex;flex-direction:column;padding:12px 16px 0;transform:translateY(105%);visibility:hidden;transition:transform .32s cubic-bezier(.32,.72,0,1),visibility 0s .32s}
+#E .nr-tout.on{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.32,.72,0,1),visibility 0s}
+#E .nr-tout .nr-tete{padding-right:0}
+#E .nr-tout h3{font-size:19px!important}
+#E .nr-x{width:34px;height:34px;border-radius:50%;background:var(--n9-past,#E6F1FB)!important;display:grid;place-items:center;flex:none}
+#E .nr-x svg{width:14px;height:14px;stroke-width:2.4}
+#E .nr-tout .nr-champ{margin-top:10px;flex:none}
+#E .nr-tl{flex:1;overflow-y:auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 30px);scrollbar-width:none}
+#E .nr-groupe{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--n9-gris,#7A8699);margin:16px 4px 6px}
+#E .nr-liste{background:#fff;border-radius:16px;overflow:hidden}
+#E .nr-ligne{display:flex;align-items:center;width:100%;text-align:left;padding:11px 14px;border-top:1px solid var(--n9-trait,#E3EAF2)!important;gap:10px;font-size:14.5px;min-height:46px}
+#E .nr-ligne:first-child{border-top:0!important}
+#E .nr-ligne .nom{flex:1;line-height:1.2;min-width:0}
+#E .nr-ligne .det{color:var(--n9-gris,#7A8699);font-size:12.5px;white-space:nowrap}
+#E .nr-ligne.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff}#E .nr-ligne.on .det{color:rgba(255,255,255,.75)}
+@media (max-width:359px){#E .nr h3{font-size:19px!important}#E .nr-bande{gap:3px}#E .nr-j b{font-size:15px}#E .nr-j i{font-size:8.5px}#E .nr-j.autre{font-size:10px}#E .nr-journee{gap:5px}#E .nr-h b{font-size:13.5px}#E .nr-propose button{font-size:13px}#E .nr-sem{font-size:12px;gap:4px}}
+@media (prefers-reduced-motion:reduce){#E .nr-ap,#E .nr-secoue{animation:none}#E .nr-tout,#E .nr-tout.on{transition:none}}`;
+  document.head.appendChild(st);
+})();
