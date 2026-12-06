@@ -242,6 +242,16 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
     if (k === "oui") {
       const c = (a.cliente_id && (S.clientes || []).find(x => x.id === a.cliente_id))
         || (chiffres(a.telephone) && (S.clientes || []).find(x => chiffres(x.telephone) === chiffres(a.telephone))) || null;
+      /* 06/12 (D222 partout) : la nouvelle fiche « Nouveau rendez-vous » (nouveau-rdv.js), avec elle, sa prestation et son jour déjà choisis ;
+         la pro touche l'heure dans la journée. Noté → elle sort de la liste d'attente ; fermée sans noter → elle y reste. */
+      if (window.ouvreNouveauRdv) {
+        const nom = String(a.prenom || "").trim() + (a.nom ? " " + String(a.nom).trim() : "");
+        const cli = c || { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) || "Cliente", tel: a.telephone || null };
+        return window.ouvreNouveauRdv("plus", null, null, { cli, presta: a.presta || null, jourChoisi: a.jour ? deDate(a.jour) : null,
+          note: `Une fois noté, ${prenom} sort de la liste d’attente.`,
+          apres: async () => { try { await enleve(a); setTimeout(() => dit(`${prenom} n’est plus en liste d’attente`), 2300); } catch (x) {} } });
+      }
+      /* (secours : l'ancienne fenêtre, si nouveau-rdv.js n'est pas chargé) */
       S.jour = deDate(a.jour); S.lundi = lundiDe(S.jour);
       try { await chargeSemaine(); } catch (x) {}
       ATTENTE = { a, prenom, jour: a.jour, avant: (S.rdv || []).filter(r => r.statut !== "annule").length, envoye: false };

@@ -304,6 +304,8 @@
     d.noteEnCours = false; rendu();
     if (D !== d || !ouverte()) return;
     pasDeux = Date.now();
+    /* 06/12 (D222 partout) : la nouvelle fiche « Nouveau rendez-vous » (nouveau-rdv.js), ce jour, cette heure et cette prestation déjà choisis */
+    if (window.ouvreNouveauRdv) return window.ouvreNouveauRdv("heure", new Date(x.d), x.t, { presta: p && !p.toutes && p.i >= 0 ? p.i : null });
     feuilleNouveau(x.t);
     if (p && !p.toutes) setTimeout(() => { const b = E.querySelector(`.fc .chips [data-np="${p.i}"], .fc .pr-z [data-np="${p.i}"]`); if (b && !b.classList.contains("on")) b.click(); }, 0);
   }

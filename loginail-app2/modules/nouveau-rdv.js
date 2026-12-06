@@ -14,7 +14,10 @@
      « Une autre heure » = toutes les heures possibles au quart d'heure.
    · Depuis une heure touchée : « lun. 7 déc. à 15 h 30 · l'heure que tu as touchée » + « Changer ».
    · Bouton du bas : « Choisis la cliente / la prestation / le jour / l'heure », puis « Noter le rendez-vous » + le résumé. Aucun message ne part.
-   Les couleurs suivent la teinte de l'appli (D220 : variables --n9-*). Les autres chemins (fiche cliente, liste d'attente, Mes dispos…) ne changent pas.
+   Les couleurs suivent la teinte de l'appli (D220 : variables --n9-*).
+   06/12 (suite de D222 : une seule fiche partout) : la fiche cliente (« Prendre un rendez-vous », et « Lui proposer » de « Elles devraient revenir »),
+   la liste d'attente (« Elle a dit oui ») et Mes dispos (« Noter le RDV ») ouvrent AUSSI cette fiche, déjà remplie :
+   ouvreNouveauRdv(depart, jour, minutes, { cli, presta, jourChoisi, note, apres }) ; voir dejaRempli().
    Chargé JUSTE APRÈS app2.js : son toucher du « + » passe avant celui de plus-quand.js et d'agenda-vues.js. */
 (function () {
   const J = 864e5, PAS = 30, MAX = 6, GARDE = 5;
@@ -138,9 +141,34 @@
   function neuf(depart, jour, m) {
     const a0 = auj0(); let lundi = lundiDe(a0); if (pj(lundi, 5) < a0) lundi = pj(lundi, 7);   /* dimanche : la semaine qui vient */
     V = { depart, cli: null, cherche: "", p: null, plus: [], prestaOuverte: false, lundi, jour: null, heure: null, cal: false, calMois: null,
-      autreHeure: false, rouvre: false, conflit: false, enCours: false, tout: false, q: "" };
+      autreHeure: false, rouvre: false, conflit: false, enCours: false, tout: false, q: "", note: "", apres: null };
     if (depart === "heure" && jour) { V.jour = jourDe(jour); V.heure = m; V.lundi = lundiDe(V.jour); }
     const b = bases(); if (b.length === 1) V.p = b[0];   /* D223 : une seule prestation → choisie toute seule */
+  }
+  /* la cliente choisie : son habituelle (et ses petits plus) se cochent, la semaine de son retour s'ouvre (si aucun jour n'est encore choisi) */
+  function choisitCli(c) {
+    V.cli = c; V.cherche = "";
+    const hb = habituelleDe(c); if (hb && bases().length > 1 && !V.prestaFixe) { V.p = hb.i; V.plus = hb.plus.slice(); V.prestaOuverte = false; }
+    const r = retourDe(c); if (r && !V.jour) { V.lundi = lundiDe(r.jour); if (pj(V.lundi, 5) < auj0()) V.lundi = pj(V.lundi, 7); }
+  }
+  /* une prestation donnée par son numéro (Mes dispos) ou par son nom (liste d'attente : « Remplissage », « remplissage gel »…) */
+  function trouvePresta(x) {
+    if (x == null || x === "") return null;
+    const L = P(); if (typeof x === "number") return x >= 0 && L[x] && !estPlus(L[x]) ? x : null;
+    const q = sansAcc(x).replace(/\s+/g, " "); if (!q) return null;
+    const b = bases(), nom = i => sansAcc(L[i].nom).replace(/\s+/g, " ");
+    const k = b.find(i => nom(i) === q); if (k != null) return k;
+    const k2 = b.find(i => nom(i).includes(q) || q.includes(nom(i))); return k2 != null ? k2 : null;
+  }
+  /* 06/12 : la fiche ouverte depuis la fiche cliente, la liste d'attente ou Mes dispos arrive déjà remplie */
+  function dejaRempli(o) {
+    if (!o) return;
+    if (o.cli) { if (o.cli.neuve) { V.cli = o.cli; V.cherche = ""; } else choisitCli(o.cli); }
+    /* la prestation donnée (Mes dispos : l'heure a été cherchée pour SA durée ; liste d'attente : celle qu'elle attend) reste, même quand on choisit la cliente ensuite */
+    const k = trouvePresta(o.presta); if (k != null) { V.p = k; V.plus = []; V.prestaOuverte = false; V.prestaFixe = true; }
+    if (o.jourChoisi) { const j = jourDe(o.jourChoisi); V.lundi = lundiDe(j); if (pj(V.lundi, 5) < auj0()) V.lundi = pj(V.lundi, 7);
+      if (libres(j, duree())) V.jour = j; }   /* un jour fermé ou passé : seulement sa semaine */
+    V.note = o.note || ""; V.apres = typeof o.apres === "function" ? o.apres : null;
   }
   const laP = () => V.p == null ? null : P()[V.p];
   const duree = () => { const p = laP(); return p ? (+p.duree || 60) + V.plus.reduce((t, i) => t + (+(P()[i] || {}).duree || 0), 0) : 60; };
@@ -258,14 +286,15 @@
     else h += blocJours() + blocJournee();
     corps.innerHTML = h;
     nr.querySelector(".nr-bas").innerHTML = bas();
+    const no = nr.querySelector(".nr-note"); if (no) { no.hidden = !V.note; no.textContent = V.note; }
     const t = nr.querySelector(".nr-tout"); t.classList.toggle("on", V.tout);
     if (V.tout) t.querySelector(".nr-tl").innerHTML = listeTout();
     if (sc) sc.scrollTop = haut;
     if (focus) { const i = nr.querySelector("#nr-cli"); if (i) { i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) {} } }
   }
-  function ouvrir(depart, jour, m) {
-    neuf(depart, jour, m);
-    ouvre(`<div class="nr"><div class="nr-tete"><h3>Nouveau rendez-vous</h3></div><div class="nr-corps"></div><div class="nr-bas"></div>
+  function ouvrir(depart, jour, m, o) {
+    neuf(depart, jour, m); dejaRempli(o);
+    ouvre(`<div class="nr"><div class="nr-tete"><h3>Nouveau rendez-vous</h3></div><p class="nr-note" hidden></p><div class="nr-corps"></div><div class="nr-bas"></div>
       <div class="nr-tout" aria-hidden="true"><div class="nr-tete"><h3>Toutes les prestations</h3><button type="button" class="nr-x" data-nr="ferme-tout" aria-label="Fermer">${ico.x}</button></div>
       <label class="nr-champ">${ico.loupe}<input id="nr-cherche-p" type="text" placeholder="Chercher une prestation" autocomplete="off" aria-label="Chercher une prestation"></label><div class="nr-tl"></div></div></div>`);
     const f = E.querySelector(".feuille"); if (f) f.classList.add("nr-f");
@@ -324,17 +353,18 @@
         if (autres.some(y => y.statut !== "annule" && new Date(y.debut) < fin && new Date(y.fin) > deb)) { V.enCours = false; V.conflit = true; dessine(); return; }
       }
       if (!cli) { const mots = String(V.cli.nom).trim().split(/\s+/), prenom = mots.shift();
-        const { data, error } = await sb.from("clientes").insert({ prenom, nom: mots.join(" ") || null, telephone: null }).select().single();
+        const { data, error } = await sb.from("clientes").insert({ prenom, nom: mots.join(" ") || null, telephone: V.cli.tel || null }).select().single();
         if (error) { lache(); return oups(error); } cli = data; S.clientes.push(data); V.cli = data; }
       const pr = prix();
       const { error } = await sb.from("rendez_vous").insert({ cliente_id: cli.id, prestation_id: (p && p.id) || null, titre: titre(), debut: deb.toISOString(), fin: fin.toISOString(), prix: pr, note: null });
       if (error) { lache(); return oups(error); }
       /* le planning se met sur ce jour : elle voit le rendez-vous à sa place */
-      V.enCours = false; const nom = prenomDe(cli); V = null;
+      V.enCours = false; const nom = prenomDe(cli), apres = V.apres; V = null;
       ferme(); S.jour = new Date(j0); S.lundi = lundiDe(j0); S.papY = null;
       try { await chargeSemaine(); } catch (x) {}
       rendu(); try { chargeVisites(); } catch (x) {}
       dit(tp ? `Rendez-vous enregistré ✓, + ${tp} min pour ${nom || "elle"}` : "Rendez-vous enregistré ✓");
+      if (apres) try { apres(cli); } catch (x) { console.error(x); }
     } catch (x) { console.error(x); lache("Oups, ce n’est pas enregistré. Réessaie."); }
   }
 
@@ -347,6 +377,10 @@
     if (t.closest('[data-a="nouveau"]') && !t.closest(".feuille") && typeof S !== "undefined" && S.user) {
       stop(e); return ouvrir("plus");
     }
+    /* 06/12 : la fiche cliente, « Prendre un rendez-vous » : la cliente est déjà choisie (avant : Mes dispos, puis l'ancienne fenêtre) */
+    const fi = t.closest('#E .fc [data-fi="prdv"]');
+    if (fi) { const id = window.__ficheId && window.__ficheId(), c = id != null && (S.clientes || []).find(x => x.id === id); if (!c) return;
+      stop(e); return ouvrir("plus", null, null, { cli: c }); }
     const s5 = t.closest('#E .feuille [data-s5="rdv"]');
     if (s5) { const q = E.querySelector('.feuille [data-s5="quart"].on'), m = q ? +q.dataset.m : null; if (m == null) return;
       stop(e); return ouvrir("heure", S.jour, m); }
@@ -356,15 +390,12 @@
     const a = b.dataset.nr, i = +b.dataset.i;
     if (a === "cli") {
       const c = (S.clientes || []).find(x => String(x.id) === b.dataset.id); if (!c) return;
-      V.cli = c; V.cherche = "";
-      const hb = habituelleDe(c); if (hb && bases().length > 1) { V.p = hb.i; V.plus = hb.plus.slice(); V.prestaOuverte = false; }
-      const r = retourDe(c); if (r && !V.jour) { V.lundi = lundiDe(r.jour); if (pj(V.lundi, 5) < auj0()) V.lundi = pj(V.lundi, 7); }
-      sortHeure(); dessine(); return;
+      choisitCli(c); sortHeure(); dessine(); return;
     }
     if (a === "nouvelle") { const nom = V.cherche.trim(); if (!nom) return; V.cli = { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) }; V.cherche = ""; dessine(); return; }
     if (a === "autre-cli") { V.cli = null; V.cherche = ""; dessine(true); return; }
     if (a === "presta-change") { V.prestaOuverte = true; dessine(); return; }
-    if (a === "presta" || a === "choisit") { V.p = i; V.plus = []; V.prestaOuverte = false; V.tout = false; sortHeure(); dessine(); return; }
+    if (a === "presta" || a === "choisit") { V.prestaFixe = false; V.p = i; V.plus = []; V.prestaOuverte = false; V.tout = false; sortHeure(); dessine(); return; }
     if (a === "voir") { V.tout = true; V.q = ""; const c = nr.querySelector("#nr-cherche-p"); if (c) c.value = ""; dessine(); return; }
     if (a === "ferme-tout") { V.tout = false; dessine(); return; }
     if (a === "plus") { V.plus = V.plus.includes(i) ? V.plus.filter(x => x !== i) : V.plus.concat(i); sortHeure(); dessine(); return; }
@@ -419,6 +450,7 @@
 #E .nr-tete{display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:6px 44px 0 2px}
 #E .nr h3{margin:0!important;font:700 21px/1.15 LoginailTitre,"General Sans",Jost,sans-serif!important;letter-spacing:-.015em!important;text-transform:none!important;text-align:left!important;color:var(--n9-nuit,#1C2B4B)!important}
 #E .nr-corps{padding-bottom:8px}
+#E .nr-note{margin:2px 2px 0;font-size:13px;line-height:1.3;color:var(--n9-gris,#7A8699)}
 #E .nr-sous{font-size:12.5px;color:var(--n9-gris,#7A8699);margin:14px 2px 7px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 #E .nr-sous b{font-weight:500;color:var(--n9-nuit,#1C2B4B);font-size:14.5px;white-space:nowrap}
 #E .nr-sous>span{text-align:right}
