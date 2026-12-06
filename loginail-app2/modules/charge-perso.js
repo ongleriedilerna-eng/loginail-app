@@ -15,7 +15,8 @@
   /* le ressort Apple de l'ouverture (amortissement 0,8 : un tout petit rebond d'interrupteur) */
   const RESSORT = "linear(0,0.018,0.065,0.131,0.208,0.291,0.376,0.459,0.538,0.611,0.677,0.736,0.788,0.833,0.871,0.903,0.93,0.952,0.969,0.983,0.994,1.001,1.007,1.011,1.013,1.015,1.015,1.015,1.014,1.013,1.012,1.011,1.01,1.008,1.007,1.006,1.005,1.004,1.003,1.003,1)";
   const CH = "https://loginail.fr/loginail-site/charms-mini/";
-  const CHARMS = ["coeurchrome", "etincellechrome", "rubanchrome", "bullechrome", "coeurchromemou", "couronnechrome", "fleurchrome", "etoilechrome"];   /* 06/12 (Marie : « plutôt des charms chromés ») : que de l’argenté, girly */
+  const CHARMS = ["bullechrome", "flammechrome", "coeurchromemou", "noeudargent", "couronnechrome", "croissantchrome", "spiralechrome", "maillonchrome"];   /* 06/12 (Marie : « plutôt des charms chromés », « genre cela » = les charms de la maquette site/idees/entree-0612 « Ton agenda ») */
+  const TAILLE = [50, 50, 58, 64, 60, 66, 62, 56];   /* en grand, tailles un peu différentes, comme sur la maquette */
   CHARMS.forEach(n => { const i = new Image(); i.decoding = "async"; i.src = CH + n + ".webp"; });   /* les images partent tout de suite : elles sont là à l'éclat */
   const DOUX = "cubic-bezier(.2,.8,.2,1)";   /* sans rebond */
   const css = `.lgo{position:absolute;inset:0;z-index:4;border-radius:inherit;background:#EEF3F8;display:grid;place-items:center;transition:background-color .25s ease}
@@ -30,7 +31,7 @@
 .lgo .on .ongle{transform:none}
 .lgo-z{position:absolute;left:50%;top:50%;width:0;height:0}
 .lgo-ch{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;opacity:0;pointer-events:none}
-.lgo-ch img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(28,43,75,.18))}
+.lgo-ch img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(28,43,75,.2))}
 .lgo .lg{z-index:2}
 @keyframes lgoArr{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.lgo .lg{animation:none;opacity:1;transform:none}.lgo,.lgo *{transition:none!important}.lgo.parti{opacity:0}}`;
@@ -47,12 +48,12 @@
     if (!calme && v === "A") {
       /* l'éclat : 8 charms tout autour, ils sortent pendant que l'ongle bascule, ralentissent, puis retombent un peu en s'effaçant */
       const z = o.querySelector(".lgo-z");
-      CHARMS.forEach((n, i) => { const c = document.createElement("div"); c.className = "lgo-ch"; c.innerHTML = `<img alt="" src="${CH + n}.webp">`; z.appendChild(c);
-        const a = i / 8 * Math.PI * 2 + .3, d = 66 + (i % 3) * 18, s = i % 2 ? 1 : -1, x = Math.cos(a) * d, y = Math.sin(a) * d;
+      CHARMS.forEach((n, i) => { const c = document.createElement("div"); c.className = "lgo-ch"; const t = TAILLE[i]; c.style.cssText = `width:${t}px;height:${t}px;margin:${-t / 2}px 0 0 ${-t / 2}px`; c.innerHTML = `<img alt="" src="${CH + n}.webp">`; z.appendChild(c);
+        const a = i / 8 * Math.PI * 2 - Math.PI * .7, s = i % 2 ? 1 : -1, x = Math.cos(a) * (112 + (i % 2) * 8), y = Math.sin(a) * (92 + (i % 3) * 8);   /* en ovale autour du logo, comme la maquette */
         c.animate([{ opacity: 0, transform: "scale(.3)", easing: DOUX },   /* sort vite puis ralentit (0 → 0,5 s) */
-          { opacity: 1, transform: `translate(${x}px,${y}px) rotate(${s * 18}deg) scale(1)`, offset: .45, easing: "ease-in-out" },   /* flotte (0,5 → 0,8 s) */
-          { opacity: 1, transform: `translate(${x * 1.08}px,${y * 1.08 + 6}px) rotate(${s * 24}deg) scale(.97)`, offset: .72, easing: "ease-in" },   /* retombe un peu en s'effaçant */
-          { opacity: 0, transform: `translate(${x * 1.18}px,${y * 1.18 + 18}px) rotate(${s * 30}deg) scale(.85)` }],
+          { opacity: 1, transform: `translate(${x}px,${y}px) rotate(${s * 8}deg) scale(1)`, offset: .45, easing: "ease-in-out" },   /* flotte (0,5 → 0,8 s) */
+          { opacity: 1, transform: `translate(${x * 1.08}px,${y * 1.08 + 6}px) rotate(${s * 11}deg) scale(.97)`, offset: .72, easing: "ease-in" },   /* retombe un peu en s'effaçant */
+          { opacity: 0, transform: `translate(${x * 1.18}px,${y * 1.18 + 18}px) rotate(${s * 14}deg) scale(.85)` }],
           { duration: 1100, delay: 220 + i * 20, easing: "linear", fill: "both" }); });
     }
     if (!calme) {   /* studio lent : le logo reste allumé et « respire » une fois par seconde */
