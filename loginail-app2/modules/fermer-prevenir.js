@@ -32,8 +32,11 @@
       <button class="btn fp-ok" data-fp="ok">${P.site || P.story ? "C’est bon" : "Ne prévenir personne"}</button>`);
   };
   document.addEventListener("loginail-ferme", e => {
-    const ap = document.querySelector(".v-apercu .v-img"), bg = ap && getComputedStyle(ap).backgroundImage;
-    const nom = (document.querySelector(".v-apercu .v-nomsite") || {}).textContent || "Mon salon", adr = ((document.querySelector(".v-apercu .v-bas") || {}).textContent || "").trim();
+    /* 07/12 soir : on ferme depuis le Planning, Mon site n'est pas à l'écran : on lit sa photo et son nom dans l'écran Mon site (sans l'afficher) */
+    let src = document.querySelector(".v-apercu");
+    if (!src) { try { const t = document.createElement("div"); t.innerHTML = VUES.si(); src = t.querySelector(".v-apercu"); } catch (x) {} }
+    const ap = src && src.querySelector(".v-img"), m = ap && /url\([^)]*\)/.exec(ap.getAttribute("style") || ""), bg = m ? m[0] : "";
+    const nom = (src && src.querySelector(".v-nomsite") || {}).textContent || "Mon salon", adr = ((src && src.querySelector(".v-bas") || {}).textContent || "").trim();
     P = { L: e.detail.jours, moment: e.detail.moment, img: bg && bg !== "none" ? bg : "", nom: nom.trim(), adr: S.site && S.site.slug ? "loginail.fr/" + S.site.slug : (adr.match(/loginail\.fr\/[a-z0-9-]+/) || [""])[0], site: true, story: true };
     setTimeout(() => { if (!P) return; const z = E.querySelector(".toast"); if (z) z.classList.remove("on"); feuille(); }, 450);   /* le petit « 6 jours fermés ✓ » s'efface : la fenêtre le redit */
   });
