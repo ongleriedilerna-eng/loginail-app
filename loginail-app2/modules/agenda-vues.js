@@ -101,12 +101,14 @@
   /* 07/12 (Marie) : un rond à 3 traits à côté du mois, le « + » plus petit, le rendez-vous perso moins foncé */
   { const s3 = document.createElement("style");
     s3.textContent = `#E .av-h1-vide{display:none!important}
-html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem>.av-rond{flex:none;display:grid!important;place-items:center;width:40px;height:40px;min-height:0;margin:0 0 0 12px;padding:0;border-radius:50%;background:#fff;box-shadow:0 2px 10px -4px rgba(0,0,0,.25);color:var(--n9-nuit,#1C2B4B)!important;font-size:0;align-self:center}
-#E .vue[data-p="ag"] .nav-sem>.av-rond svg{width:20px;height:20px;transform:none!important}
+/* 07/12 (Marie : « B, en escalier ») : plus de rond blanc, juste 3 traits en escalier, bouton de 44 px pour le doigt */
+html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem>.av-rond{flex:none;display:grid!important;place-items:center;width:44px!important;height:44px!important;min-height:0!important;margin:-2px 0 -2px 4px!important;padding:0!important;border:0!important;border-radius:50%;background:none!important;box-shadow:none!important;color:var(--n9-nuit,#1C2B4B)!important;font-size:0;align-self:center;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
+html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem>.av-rond:active{opacity:.5}
+html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem>.av-rond svg{width:24px!important;height:24px!important;transform:none!important}
 #E .vue[data-p="ag"] .nav-sem>span>b::after{display:none!important}
 html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem>span{flex:0 1 auto!important}
 html.v9 body #E#E#E .vue[data-p="ag"] .av-tete{position:relative;z-index:2;margin-bottom:-46px!important;pointer-events:none}html.v9 body #E#E#E .vue[data-p="ag"] .av-tete .v-ronds{pointer-events:auto}html.v9 body #E#E#E .vue[data-p="ag"] .av-tete+.nav-sem{padding-right:96px;box-sizing:border-box}
-@media (max-width:350px){html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem.av-ng>span>b{font-size:21px!important}html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem>.av-rond{width:36px;height:36px;margin-left:8px}html.v9 body #E#E#E .vue[data-p="ag"] .av-tete+.nav-sem{padding-right:84px}}
+@media (max-width:350px){html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem.av-ng>span>b{font-size:21px!important}html.v9 body #E#E#E .vue[data-p="ag"] .av-tete+.nav-sem{padding-right:84px}}
 #E .av-g.av-g3{grid-template-columns:26px repeat(3,minmax(0,1fr))}
 #E .av-g3 .av-b{padding:3px 4px 0 6px;border-radius:8px;font-size:11px;line-height:13px}
 #E .av-g3 .av-b>.av-n{font-size:12px}#E .av-g3 .av-b>.av-p{font-size:10.5px}
@@ -207,7 +209,7 @@ html.v9 body #E#E#E>.v-fab svg{width:20px!important;height:20px!important}
        (avant : « Agenda » + la vue en tout petit dessous, personne ne comprenait qu'on pouvait changer). Maquette : site/idees/agenda-titre-3011.html (B). */
     /* 07/12 (Marie : « à côté de décembre, un rond avec trois traits, comme Google Agenda ») : plus de pilule « Jour ⌄ » */
     h1.classList.add("av-h1-vide"); h1.innerHTML = "";
-    const ROND = `<button class="av-titre av-rond" data-av="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Vue ${MODES.find(m => m[0] === mode)[1]}, changer de vue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>`;
+    const ROND = `<button class="av-titre av-rond" data-av="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Vue ${MODES.find(m => m[0] === mode)[1]}, changer de vue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16M4 12h11M4 16.5h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>`;
     const ns = f.querySelector(".nav-sem>span"); if (ns) { ns.insertAdjacentHTML("afterend", ROND); ns.setAttribute("role", "button"); ns.setAttribute("aria-haspopup", "dialog"); ns.title = "Choisir un mois"; }   /* 28/11 : toucher = tous les mois */
     /* 30/11 (Marie : « en semaine c'est joli, il y a marqué décembre comme j'aime ; en mois et en jour, non ») :
        les 3 vues écrivent le mois pareil, en grand entre les flèches (comme le choix des mois), le détail en petit dessous. */
