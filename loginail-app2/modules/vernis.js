@@ -25,26 +25,26 @@
     globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.7 2.5 14.3 0 17M12 3.5c-2.5 2.7-2.5 14.3 0 17"/>', plus: '<path d="M12 5v14M5 12h14"/>' };
 
   /* ---------- 1 · les 7 couleurs de l'appli (ronds « Duos ») ---------- */
-  /* 07/12 (Marie : « 32 couleurs pour le nuancier sont faisables ») : + 11 couleurs bien différentes des 21 (Pervenche, Bleu roi, Turquoise, Menthe, Vert sapin, Pistache, Moutarde, Pêche, Corail, Vieux rose, Moka) = 32, 4 pages de 8 */
+  /* 07/12 (Marie : « 32 couleurs pour le nuancier sont faisables ») : + 11 couleurs bien différentes des 21 (Pervenche, Bleu roi, Turquoise, Menthe, Vert sapin, Pistache, Moutarde, Pêche, Corail, Vieux rose, Moka) = 32, 4 pages de 8 ; rangées dans l'ordre du cercle des couleurs, du clair au foncé dans chaque famille (Marie : « range les couleurs par ordre ») */
   /* 06/12 (Marie, D234 : « Tu en gardes 21 », choisies parmi 44 écrans d'Accueil) : 21 couleurs, 3 par ligne ; Rose vernis, Lavande, Nude enlevées */
   const T = [
     { id: "ciel", nom: "Ciel", c: "#EEF3F8", rose: "#E6F1FB", acc: "#2F4C7A", fonce: "#1C2B4B", h1: "#C8E6FC", h2: "#EEF6FD", doux: "#6E7A8E" },
     { id: "pervenche", nom: "Pervenche", c: "#F3F4F9", rose: "#E5E8F5", acc: "#5A6FC4", fonce: "#10162D", h1: "#CBD2EB", h2: "#EDEFF8", doux: "#65697B" },
     { id: "roi", nom: "Bleu roi", c: "#F3F5F9", rose: "#E5EAF5", acc: "#1F4FB8", fonce: "#0C1831", h1: "#CBD5EB", h2: "#EDF0F8", doux: "#656C7B" },
     { id: "nuit", nom: "Bleu nuit", c: "#F3F4F9", rose: "#E5E9F5", acc: "#1E2A55", fonce: "#10162D", h1: "#CBD2EB", h2: "#EDEFF8", doux: "#656A7B" },
-    { id: "lagon", nom: "Lagon", c: "#F3F9F9", rose: "#E5F5F5", acc: "#1D6F6C", fonce: "#0D312F", h1: "#CBEBEA", h2: "#EDF8F8", doux: "#657B7B" },
     { id: "turquoise", nom: "Turquoise", c: "#F3F9F9", rose: "#E5F4F5", acc: "#0E8C93", fonce: "#0C2F31", h1: "#CBEAEB", h2: "#EDF7F8", doux: "#657A7B" },
+    { id: "lagon", nom: "Lagon", c: "#F3F9F9", rose: "#E5F5F5", acc: "#1D6F6C", fonce: "#0D312F", h1: "#CBEBEA", h2: "#EDF8F8", doux: "#657B7B" },
     { id: "menthe", nom: "Menthe", c: "#F3F9F7", rose: "#E5F5EF", acc: "#2E8B6A", fonce: "#0F2E23", h1: "#CBEBE0", h2: "#EDF8F4", doux: "#657B73" },
     { id: "sauge", nom: "Sauge", c: "#EFF1EC", rose: "#E4EBE1", acc: "#4F6E55", fonce: "#1E3827", h1: "#D6E2D3", h2: "#EEF2EB", doux: "#637468" },
-    { id: "sapin", nom: "Vert sapin", c: "#F3F9F6", rose: "#E5F5ED", acc: "#1F5A3D", fonce: "#102E1F", h1: "#CBEBDC", h2: "#EDF8F2", doux: "#657B70" },
     { id: "pistache", nom: "Pistache", c: "#F7F9F3", rose: "#F0F5E5", acc: "#6E8F2E", fonce: "#242E0F", h1: "#E0EBCB", h2: "#F4F8ED", doux: "#747B65" },
+    { id: "sapin", nom: "Vert sapin", c: "#F3F9F6", rose: "#E5F5ED", acc: "#1F5A3D", fonce: "#102E1F", h1: "#CBEBDC", h2: "#EDF8F2", doux: "#657B70" },
     { id: "kaki", nom: "Kaki", c: "#F8F8F4", rose: "#F1F1E9", acc: "#5F5B3A", fonce: "#262417", h1: "#E4E2D3", h2: "#F5F5EF", doux: "#7B7965" },
     { id: "moutarde", nom: "Moutarde", c: "#F9F7F3", rose: "#F5F0E5", acc: "#A97B12", fonce: "#31260C", h1: "#EBE2CB", h2: "#F8F4ED", doux: "#7B7565" },
     { id: "sable", nom: "Sable", c: "#F8F7F4", rose: "#F1EEE9", acc: "#8F7A58", fonce: "#262017", h1: "#E4DDD3", h2: "#F5F3EF", doux: "#7B7365" },
     { id: "peche", nom: "Pêche", c: "#F9F5F3", rose: "#F5EAE5", acc: "#D0784E", fonce: "#30180D", h1: "#EBD6CB", h2: "#F8F0ED", doux: "#7B6C65" },
+    { id: "mandarine", nom: "Mandarine", c: "#F9F5F3", rose: "#F5EBE5", acc: "#D9601C", fonce: "#31190C", h1: "#EBD7CB", h2: "#F8F1ED", doux: "#7B6D65" },
     { id: "corail", nom: "Corail", c: "#F9F4F3", rose: "#F5E8E5", acc: "#C24A35", fonce: "#30120D", h1: "#EBD0CB", h2: "#F8EEED", doux: "#7B6865" },
     { id: "terracotta", nom: "Terracotta", c: "#F4EEEA", rose: "#F4E3DA", acc: "#A4502F", fonce: "#4E2618", h1: "#EFD3C4", h2: "#F7EAE2", doux: "#79645D" },
-    { id: "mandarine", nom: "Mandarine", c: "#F9F5F3", rose: "#F5EBE5", acc: "#D9601C", fonce: "#31190C", h1: "#EBD7CB", h2: "#F8F1ED", doux: "#7B6D65" },
     { id: "rouge", nom: "Rouge", c: "#F9F3F3", rose: "#F5E5E7", acc: "#C0202E", fonce: "#310C0F", h1: "#EBCBCE", h2: "#F8EDEE", doux: "#7B6567" },
     { id: "cerise", nom: "Cerise", c: "#F9F3F4", rose: "#F5E5E9", acc: "#A8173A", fonce: "#310C15", h1: "#EBCBD3", h2: "#F8EDEF", doux: "#7B656A" },
     { id: "bordeaux", nom: "Bordeaux", c: "#FCF8F8", rose: "#F5E6E8", acc: "#7E2236", fonce: "#2B0F16", h1: "#EDCBD2", h2: "#F8EDEF", doux: "#7B6A6E" },

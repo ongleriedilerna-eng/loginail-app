@@ -94,6 +94,9 @@ ${F} .fe-x:active{transform:scale(.88)}
 ${F} .fc>h3,${F} .fc>.v9sh>h3{text-align:left!important;font:700 20px/1.15 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;color:var(--n9-nuit,#1F2B40)!important;padding:0 48px 0 4px!important;margin:0!important}
 ${F} .fc>h3+:is(.sous,p),${F} .v9sh-s{text-align:left!important;font:400 15px Jost,sans-serif!important;color:var(--n9-gris,#6E7A8E)!important;padding:0 48px 0 4px!important;margin:3px 0 14px!important}
 ${F} .fc :is(.vb-btn,.btn.plein){height:54px!important;min-height:54px!important;border-radius:27px!important;background:var(--n9-nuit,#1F2B40)!important;color:#fff!important;font:500 17px Jost,sans-serif!important}
+/* 07/12 (Marie : « il y a trois petites bulles sur le bouton où on clique ») : le blanc forcé ci-dessus laissait « Enregistrer » visible SOUS les ••• puis sous « ✓ Enregistré » (mots mélangés) ;
+   pendant l'enregistrement, le mot se cache : seuls les ••• puis « ✓ Enregistré » se voient (le texte des calques reste blanc) */
+${F} .fc .vb-btn:is(.vb-att,.vb-ok){color:transparent!important}
 ${F} .fc .form label{padding-left:4px}
 ${F} .fc :is(.form input,.form textarea,textarea){border:0!important;border-radius:18px!important;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;background:#fff!important}
 ${F} .fc .liste{border:0!important;border-radius:22px!important;box-shadow:0 1px 2px rgba(28,43,75,.04)!important}
