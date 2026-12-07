@@ -105,7 +105,6 @@ html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem>.av-rond{flex:none;display:grid!i
 #E .vue[data-p="ag"] .nav-sem>.av-rond svg{width:20px;height:20px;transform:none!important}
 #E .vue[data-p="ag"] .nav-sem>span>b::after{display:none!important}
 html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem>span{flex:0 1 auto!important}
-html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem>.av-rond:has(+span){margin:0 12px 0 0}
 html.v9 body #E#E#E .vue[data-p="ag"] .av-tete{position:relative;z-index:2;margin-bottom:-46px!important;pointer-events:none}html.v9 body #E#E#E .vue[data-p="ag"] .av-tete .v-ronds{pointer-events:auto}html.v9 body #E#E#E .vue[data-p="ag"] .av-tete+.nav-sem{padding-right:96px;box-sizing:border-box}
 @media (max-width:350px){html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem.av-ng>span>b{font-size:21px!important}html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem>.av-rond{width:36px;height:36px;margin-left:8px}html.v9 body #E#E#E .vue[data-p="ag"] .av-tete+.nav-sem{padding-right:84px}}
 #E .av-g.av-g3{grid-template-columns:26px repeat(3,minmax(0,1fr))}
@@ -209,8 +208,7 @@ html.v9 body #E#E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso,html.v9 body #E#E#E
     /* 07/12 (Marie : « à côté de décembre, un rond avec trois traits, comme Google Agenda ») : plus de pilule « Jour ⌄ » */
     h1.classList.add("av-h1-vide"); h1.innerHTML = "";
     const ROND = `<button class="av-titre av-rond" data-av="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Vue ${MODES.find(m => m[0] === mode)[1]}, changer de vue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>`;
-    const AVANT07 = `<button class="av-titre" data-av="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Vue ${MODES.find(m => m[0] === mode)[1]}, changer de vue"><span>${MODES.find(m => m[0] === mode)[1]}</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
-    void AVANT07; const ns = f.querySelector(".nav-sem>span"); if (ns) { ns.insertAdjacentHTML(/[?&]rond=avant/.test(location.search) ? "beforebegin" : "afterend", ROND); ns.setAttribute("role", "button"); ns.setAttribute("aria-haspopup", "dialog"); ns.title = "Choisir un mois"; }   /* 28/11 : toucher = tous les mois */
+    const ns = f.querySelector(".nav-sem>span"); if (ns) { ns.insertAdjacentHTML("afterend", ROND); ns.setAttribute("role", "button"); ns.setAttribute("aria-haspopup", "dialog"); ns.title = "Choisir un mois"; }   /* 28/11 : toucher = tous les mois */
     /* 30/11 (Marie : « en semaine c'est joli, il y a marqué décembre comme j'aime ; en mois et en jour, non ») :
        les 3 vues écrivent le mois pareil, en grand entre les flèches (comme le choix des mois), le détail en petit dessous. */
     const majM = d => MOIS[d.getMonth()].replace(/^./, c => c.toUpperCase());
