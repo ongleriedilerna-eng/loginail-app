@@ -18,6 +18,7 @@
   const brou = () => { try { return JSON.parse(localStorage.getItem("loginail-brouillon")) || {}; } catch (e) { return {}; } };
   /* les heures d'ouverture du jour (celles de son site, sinon 9h–18h) */
   const ouvert = d => { const h = (brou().horaires || [])[(d.getDay() + 6) % 7], m = t => +t.slice(0, 2) * 60 + +t.slice(3, 5); return h === null ? null : h && h.d && h.f ? [m(h.d), m(h.f)].concat(h.pd && h.pf ? [m(h.pd), m(h.pf)] : []) : [9 * 60, 18 * 60]; };
+  const prisLe0 = (d, sauf) => prisLe(d, sauf);
   const prisLe = (d, sauf) => S.rdv.concat(tous()).filter((r, i, l) => r.id !== sauf && r.statut !== "annule" && memeJour(new Date(r.debut), d) && l.findIndex(x => x.id === r.id) === i);
   const libre = (deb, fin, sauf) => !prisLe(deb, sauf).some(r => new Date(r.debut) < fin && new Date(r.fin) > deb);
 
@@ -88,14 +89,91 @@
       <button class="btn clair" data-su="plustard" style="margin-top:14px">Plus tard</button>`); };
 
   /* ---------- G · poser des congés ---------- */
-  let CG = { raison: "Vacances" };
+  let CG = { vue: "jour", moment: "jour", sel: new Set() };
   const iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
-  const feuilleConges = () => { const j = S.jour, d = CG.du || iso(j), f = CG.au || d, n = Math.max(1, Math.round((new Date(f) - new Date(d)) / 864e5) + 1);
+  /* 07/12 (Marie) : fermer un jour, une semaine ou un mois, le matin ou l'après-midi. Le matin = jusqu'à 13 h, l'après-midi = dès 13 h.
+     Le bloc s'appelle « Fermé » : le site le voit comme pris (moments_pris), rien à changer côté serveur.
+     07/12 soir (Marie, vidéo de la réglette « Durée » : « en cliquant sur Semaine ça affiche la semaine, on clique sur les jours qu'on veut en off,
+     et le mois aussi ; on peut glisser sur les chiffres ») :
+       Jour = Du / Au ; Semaine = les 7 jours ; Mois = le calendrier du mois. On touche un jour pour le choisir (ou l'enlever),
+       ou on glisse le doigt sur les chiffres : les jours choisis se rejoignent en une pilule qui s'étire, comme la réglette.
+     CG.sel = les jours choisis (AAAA-MM-JJ) ; c'est la même liste dans les 3 vues. Les jours passés et ceux où elle ne travaille jamais ne se choisissent pas. */
+  const CG_MID = 13, horCG = d => ((S.site && S.site.donnees && S.site.donnees.horaires) || (typeof brouillon === "function" && (brouillon() || {}).horaires) || [])[(d.getDay() + 6) % 7];
+  const auj0 = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; };
+  const okCG = x => x >= auj0() && horCG(x) !== null;
+  /* Du / Au → les jours choisis (un seul jour : on le garde même si elle ne travaille pas ce jour-là) */
+  const plageCG = (d, f) => { const L = new Set(); if (!d || !f || f < d) return L; const n = Math.round((new Date(f) - new Date(d)) / 864e5) + 1; if (n > 62) return L;
+    for (let i = 0; i < n; i++) { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() + i); if (n > 1 && horCG(x) === null) continue; L.add(iso(x)); } return L; };
+  const joursCG = () => [...CG.sel].sort().map(s => new Date(s + "T00:00:00"));
+  const bornesCG = x => { const a = new Date(x), b = new Date(x); if (CG.moment === "ap") a.setHours(CG_MID, 0, 0, 0); if (CG.moment === "ma") b.setHours(CG_MID, 0, 0, 0); else b.setHours(23, 59, 0, 0); return [a, b]; };
+  const libCG = n => !n ? "Choisis tes jours" : "Fermer " + (CG.moment === "ma" ? (n > 1 ? "ces " + n + " matins" : "ce matin-là") : CG.moment === "ap" ? (n > 1 ? "ces " + n + " après-midis" : "cet après-midi") : (n > 1 ? "ces " + n + " jours" : "ce jour"));
+  const MOIS_L = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  /* les jours déjà fermés en entier (pour les montrer barrés) */
+  const fermeCG = s => (S.tous || []).concat(S.rdv || []).some(r => r && !r.cliente_id && r.statut !== "annule" && /^Fermé/.test(r.titre || "") && iso(new Date(r.debut)) === s && new Date(r.fin) - new Date(r.debut) >= 20 * 36e5);
+  const grilleCG = () => { const ref = new Date((CG.ref || iso(new Date())) + "T00:00:00"), mois = CG.vue === "mois";
+    let a, nb, titre;
+    if (mois) { const p = new Date(ref.getFullYear(), ref.getMonth(), 1); a = new Date(p); a.setDate(1 - (p.getDay() + 6) % 7); const der = new Date(ref.getFullYear(), ref.getMonth() + 1, 0); nb = Math.ceil(((p.getDay() + 6) % 7 + der.getDate()) / 7) * 7; titre = MOIS_L[ref.getMonth()].replace(/^./, c => c.toUpperCase()) + " " + ref.getFullYear(); }
+    else { a = new Date(ref); a.setDate(a.getDate() - (a.getDay() + 6) % 7); nb = 7; const b = new Date(a); b.setDate(b.getDate() + 6); titre = a.getMonth() === b.getMonth() ? `Du ${a.getDate()} au ${b.getDate()} ${MOIS_L[b.getMonth()]}` : `Du ${a.getDate()} ${MOIS_L[a.getMonth()]} au ${b.getDate()} ${MOIS_L[b.getMonth()]}`; }
+    const t = auj0(), passe = mois ? new Date(ref.getFullYear(), ref.getMonth(), 0) < t : (() => { const b = new Date(a); b.setDate(b.getDate() + 6); return b < t; })();
+    let cases = "";
+    for (let i = 0; i < nb; i++) { const x = new Date(a); x.setDate(a.getDate() + i); const s = iso(x);
+      if (mois && x.getMonth() !== ref.getMonth()) { cases += `<span class="cg-v"></span>`; continue; }
+      const ok = okCG(x), f = fermeCG(s);
+      cases += `<button type="button" class="cg-c${ok ? "" : " non"}${f ? " ferme" : ""}${memeJour(x, t) ? " auj" : ""}" data-cgd="${s}"${ok ? "" : " disabled"} aria-label="${x.getDate()} ${MOIS_L[x.getMonth()]}${f ? ", déjà fermé" : ""}"><b>${x.getDate()}</b></button>`; }
+    return `<div class="cg-cal"><div class="cg-nav"><button type="button" data-su="cg-nav" data-n="-1" aria-label="${mois ? "Mois" : "Semaine"} d’avant"${passe || (mois ? new Date(ref.getFullYear(), ref.getMonth(), 1) <= t : a <= t) ? " disabled" : ""}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>${titre}</b><button type="button" data-su="cg-nav" data-n="1" aria-label="${mois ? "Mois" : "Semaine"} d’après"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <div class="cg-g cg-l">${["L", "M", "M", "J", "V", "S", "D"].map(l => `<i>${l}</i>`).join("")}</div><div class="cg-g cg-jours">${cases}</div></div>`; };
+  /* les jours choisis se rejoignent (même ligne) : une seule pilule, comme la réglette « Durée » */
+  const peintCG = () => { const f = E.querySelector(".feuille"); if (!f) return; const cs = [...f.querySelectorAll(".cg-jours>*")];
+    cs.forEach((c, i) => { const on = !!c.dataset.cgd && CG.sel.has(c.dataset.cgd), col = i % 7;
+      const g = on && col > 0 && cs[i - 1].dataset.cgd && CG.sel.has(cs[i - 1].dataset.cgd), d = on && col < 6 && cs[i + 1] && cs[i + 1].dataset.cgd && CG.sel.has(cs[i + 1].dataset.cgd);
+      c.classList.toggle("on", on); c.classList.toggle("jg", !!g); c.classList.toggle("jd", !!d); if (c.dataset.cgd) c.setAttribute("aria-pressed", on ? "true" : "false"); });
+    const ok = f.querySelector('[data-su="cg-ok"]'), n = CG.sel.size; if (ok) { ok.textContent = libCG(n); ok.disabled = !n; } };
+  const feuilleConges = () => { const j = S.jour, sel = joursCG(), d = CG.du || (sel.length ? iso(sel[0]) : iso(j)), f = CG.au || (sel.length ? iso(sel[sel.length - 1]) : d);
     ouvre(`<h3 class="cg-t">Fermer mon salon</h3><div class="sous">Ces jours-là sont bloqués dans ton agenda.</div>
-      <div class="su-puces cg-p">${["Vacances", "Jour off", "Formation"].map(x => `<button data-su="cg-r" data-r="${x}" class="${CG.raison === x ? "on" : ""}">${x}</button>`).join("")}</div>
-      <div class="lab2">Du</div><input class="champ su-champ" id="cg-du" type="date" value="${d}"><div class="lab2">Au</div><input class="champ su-champ" id="cg-au" type="date" value="${f}">
-      <button class="btn cg-b" data-su="cg-ok" style="margin-top:16px">Fermer ${n > 1 ? "ces " + n + " jours" : "ce jour"}</button>
-      <div class="sous" style="margin-top:10px;font-size:12px">Pour rouvrir un jour : touche le bloc « Fermé » dans l’agenda, puis « Annuler le rendez-vous ».</div>`); };
+      <div class="su-puces cg-p cg-sem">${[["jour", "Jour"], ["sem", "Semaine"], ["mois", "Mois"]].map(([k, x]) => `<button data-su="cg-vue" data-v="${k}" class="${CG.vue === k ? "on" : ""}">${x}</button>`).join("")}</div>
+      ${CG.vue === "jour" ? `<div class="lab2">Du</div><input class="champ su-champ" id="cg-du" type="date" value="${d}"><div class="lab2">Au</div><input class="champ su-champ" id="cg-au" type="date" value="${f}">` : grilleCG()}
+      <div class="lab2">Quel moment ?</div><div class="su-puces cg-p cg-mo">${[["jour", "La journée"], ["ma", "Le matin"], ["ap", "L’après-midi"]].map(([k, x]) => `<button data-su="cg-mo" data-m="${k}" class="${(CG.moment || "jour") === k ? "on" : ""}">${x}</button>`).join("")}</div>
+      <button class="btn cg-b" data-su="cg-ok" style="margin-top:16px">${libCG(CG.sel.size)}</button>
+      <div class="sous" style="margin-top:10px;font-size:12px">Pour rouvrir un jour : touche le bloc « Fermé » dans l’agenda, puis « Annuler le rendez-vous ».</div>`);
+    peintCG(); };
+  /* toucher / glisser sur les chiffres : le 1er jour touché dit si on ajoute ou si on enlève ; tout ce qui est entre lui et le doigt suit */
+  const poseCG = async (jours, deja, a) => { const { error } = await sb.from("rendez_vous").insert(jours); if (error) { if (a) a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
+    CG.attente = null; const fait = jours.length, mot = CG.moment === "ma" ? ["matin fermé", "matins fermés"] : CG.moment === "ap" ? ["après-midi fermé", "après-midis fermés"] : ["Jour fermé", "jours fermés"];
+    const pv = { jours: jours.map(x => { const d = new Date(x.debut); d.setHours(0, 0, 0, 0); return d; }), moment: CG.moment };
+    await chargeSemaine(); chargeVisites(); ferme(); rendu(); document.dispatchEvent(new CustomEvent("loginail-ferme", { detail: pv })); dit((fait > 1 ? fait + " " + mot[1] : mot[0].replace(/^./, c => c.toUpperCase())) + " ✓" + (deja ? ` (${deja} ${deja > 1 ? "l’étaient" : "l’était"} déjà)` : "")); };
+  let DR = null;
+  const sousDoigt = e => { const el = document.elementFromPoint(e.clientX, e.clientY), c = el && el.closest && el.closest(".cg-jours>[data-cgd]"); return c && DR.cs.indexOf(c); };
+  const appliqueCG = i => { if (i == null || i < 0) return; CG.sel = new Set(DR.avant); const [a, b] = DR.a <= i ? [DR.a, i] : [i, DR.a];
+    for (let k = a; k <= b; k++) { const c = DR.cs[k]; if (c.disabled) continue; DR.ajoute ? CG.sel.add(c.dataset.cgd) : CG.sel.delete(c.dataset.cgd); } peintCG(); };
+  document.addEventListener("pointerdown", e => { const c = e.target.closest && e.target.closest(".cg-jours>[data-cgd]"); if (!c || c.disabled) return;
+    e.preventDefault(); e.stopPropagation(); const cs = [...c.parentNode.querySelectorAll(":scope>[data-cgd]")];
+    DR = { cs, a: cs.indexOf(c), ajoute: !CG.sel.has(c.dataset.cgd), avant: new Set(CG.sel), id: e.pointerId }; CG.du = CG.au = null; CG.touche = true; appliqueCG(DR.a); }, true);
+  document.addEventListener("pointermove", e => { if (!DR || e.pointerId !== DR.id) return; e.preventDefault(); appliqueCG(sousDoigt(e)); }, { capture: true, passive: false });
+  const finDR = e => { if (DR && (!e || e.pointerId === DR.id)) DR = null; };
+  document.addEventListener("pointerup", finDR, true); document.addEventListener("pointercancel", finDR, true);
+  /* le doigt sur la grille ne fait ni défiler ni descendre la fenêtre */
+  ["touchstart", "touchmove"].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest(".cg-jours")) { e.stopPropagation(); if (t === "touchmove") e.preventDefault(); } }, { capture: true, passive: false }));
+  { const st = document.createElement("style"); st.id = "cg-cal-css";
+    st.textContent = `#E .feuille .cg-cal{background:#fff;border-radius:18px;padding:10px 10px 12px;margin:0 0 16px;box-shadow:0 1px 2px rgba(28,43,75,.05)}
+#E .feuille .cg-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 6px}
+#E .feuille .cg-nav b{font:500 15px/1.2 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);text-align:center;flex:1}
+#E .feuille .cg-nav button{width:36px;height:36px;border-radius:50%;border:0;background:var(--n9-fond,#EEF3F8);color:var(--n9-nuit,#1C2B4B);display:grid;place-items:center;padding:0;transition:transform .12s ease-out}
+#E .feuille .cg-nav button:active{transform:scale(.9)}#E .feuille .cg-nav button:disabled{opacity:.3}
+#E .feuille .cg-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:0;row-gap:6px}
+#E .feuille .cg-l i{font:500 11px/1 Jost,sans-serif;font-style:normal;text-align:center;color:var(--n9-gris,#6E7A8E);padding:4px 0 6px}
+#E .feuille .cg-jours{touch-action:none;-webkit-user-select:none;user-select:none}
+#E .feuille .cg-c{height:42px;border:0;margin:0;padding:0;background:transparent;border-radius:21px;display:grid;place-items:center;color:var(--n9-nuit,#1C2B4B);font:400 16px/1 Jost,sans-serif;-webkit-tap-highlight-color:transparent;cursor:pointer;transition:background-color .15s ease-out,color .15s ease-out,border-radius .15s ease-out}
+#E .feuille .cg-c b{font-weight:inherit;pointer-events:none}
+#E .feuille .cg-c.auj b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+#E .feuille .cg-c.non{color:var(--n9-gris,#6E7A8E);opacity:.35;cursor:default}
+#E .feuille .cg-c.ferme:not(.on) b{text-decoration:line-through;opacity:.5}
+#E .feuille .cg-c.on{background:var(--n9-nuit,#1C2B4B);color:#fff}
+#E .feuille .cg-c.on.jg{border-top-left-radius:0;border-bottom-left-radius:0}
+#E .feuille .cg-c.on.jd{border-top-right-radius:0;border-bottom-right-radius:0}
+#E .feuille [data-su="cg-ok"]:disabled{opacity:.45}
+@media (max-width:350px){#E .feuille .cg-c{height:38px;font-size:15px}#E .feuille .cg-cal{padding:8px 6px 10px}}
+@media (prefers-reduced-motion:reduce){#E .feuille .cg-c,#E .feuille .cg-nav button{transition:none}}`;
+    document.head.appendChild(st); }
   const ag0 = VUES.ag;
   VUES.ag = () => { const h = ag0().replace(/<strong>00:00 – 23:59<\/strong> /g, ""), rep = '<button data-a="mois"';
     return h.includes(rep) ? h.replace(rep, `<button data-su="conges" aria-label="Fermer mon salon (congés)" style="width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;padding:0;background:#fff"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 17.5l11-11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>` + rep) : h; };
@@ -118,18 +196,41 @@
     else if (k === "rep-ok") { const r = REP.r, deb = new Date(a.dataset.d), fin = new Date(+deb + (new Date(r.fin) - new Date(r.debut))); a.disabled = true;
       const { error } = await sb.from("rendez_vous").insert({ cliente_id: r.cliente_id, prestation_id: r.prestation_id || null, titre: r.titre || titreRdv(r) || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: r.prix ?? null });
       if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); } await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit("Rendez-vous pris ✓"); }
-    else if (k === "conges") { CG = { raison: "Vacances" }; feuilleConges(); }
-    else if (k === "cg-r") { CG.du = $("#cg-du", E).value; CG.au = $("#cg-au", E).value; CG.raison = a.dataset.r; feuilleConges(); }
-    else if (k === "cg-ok") { const d = $("#cg-du", E).value, f = $("#cg-au", E).value; if (!d || !f || f < d) return dit("Vérifie les deux dates"); const n = Math.round((new Date(f) - new Date(d)) / 864e5) + 1; if (n > 60) return dit("60 jours au maximum");
-      const jours = []; for (let i = 0; i < n; i++) { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() + i); const y = new Date(x); y.setHours(23, 59, 0, 0); jours.push({ cliente_id: null, prestation_id: null, titre: "Fermé · " + CG.raison, debut: x.toISOString(), fin: y.toISOString(), prix: null }); }
-      /* P-58 (04/12) : un jour déjà fermé ne l'est pas une 2e fois (avant : 2 blocs « Fermé », à rouvrir 2 fois) */
-      const dejaF = x => prisLe(new Date(x.debut)).some(r => !r.cliente_id && /^Fermé/.test(r.titre || "")), deja = jours.filter(dejaF).length;
-      if (deja === jours.length) return dit(n > 1 ? "Ces jours sont déjà fermés" : "Ce jour est déjà fermé"); for (let i = jours.length - 1; i >= 0; i--) if (dejaF(jours[i])) jours.splice(i, 1);
-      const pris = jours.filter(x => prisLe(new Date(x.debut)).some(r => r.cliente_id)).length; if (pris) return dit(pris > 1 ? "Il y a déjà des rendez-vous ces jours-là : décale-les d’abord" : "Il y a déjà des rendez-vous ce jour-là : décale-les d’abord");
-      a.disabled = true; const { error } = await sb.from("rendez_vous").insert(jours); if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
-      await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit((jours.length > 1 ? jours.length + " jours fermés ✓" : "Jour fermé ✓") + (deja ? ` (${deja} ${deja > 1 ? "l’étaient" : "l’était"} déjà)` : "")); }
+    else if (k === "conges") { /* 07/12 soir : ouvert depuis le Planning, la fenêtre prend sa vue (Jour, Semaine, Mois) et son jour */
+      const v = E.querySelector(".vue.on"), vue = v && v.querySelector(".av-m") ? "mois" : v && v.querySelector(".av-g") ? "sem" : "jour", j0 = S.jour && S.jour >= auj0() ? S.jour : new Date();
+      CG = { vue, moment: "jour", ref: iso(j0), sel: vue === "jour" ? plageCG(iso(j0), iso(j0)) : new Set() }; feuilleConges(); }
+    else if (k === "cg-vue") { CG.vue = a.dataset.v; CG.du = CG.au = null; if (!CG.touche && CG.vue !== "jour") CG.sel = new Set(); if (!CG.touche && CG.vue === "jour") CG.sel = plageCG(iso(S.jour), iso(S.jour)); const s0 = joursCG()[0]; CG.ref = iso(s0 && s0 >= auj0() ? s0 : new Date()); feuilleConges(); }
+    else if (k === "cg-nav") { const r = new Date((CG.ref || iso(new Date())) + "T00:00:00"); if (CG.vue === "mois") r.setMonth(r.getMonth() + +a.dataset.n, 1); else r.setDate(r.getDate() + 7 * +a.dataset.n); CG.ref = iso(r); feuilleConges(); }
+    else if (k === "cg-mo") { CG.moment = a.dataset.m; feuilleConges(); }
+    else if (k === "cg-ok") { const L = joursCG(); if (!L.length) return dit("Choisis d’abord tes jours"); if (L.length > 62) return dit("2 mois au maximum");
+      const jours = L.map(x => { const [deb, fin] = bornesCG(x); return { cliente_id: null, prestation_id: null, titre: "Fermé", debut: deb.toISOString(), fin: fin.toISOString(), prix: null }; });
+      /* ce qui touche le moment choisi (et pas toute la journée) */
+      const touche = (x, r) => new Date(r.debut) < new Date(x.fin) && new Date(r.fin) > new Date(x.debut);
+      /* les jours dans 2 semaines ne sont pas forcément chargés : on demande à la base ce qui est déjà pris (sinon, ce qu'on a en mémoire) */
+      let R = null; try { const q = await sb.from("rendez_vous").select("id,cliente_id,titre,debut,fin,statut,clientes(prenom,nom)").lt("debut", jours[jours.length - 1].fin).gt("fin", jours[0].debut).neq("statut", "annule"); if (!q.error && Array.isArray(q.data)) R = q.data; } catch (x) {}
+      const prisLe = d => R ? R.concat(S.rdv || []).filter((r, i, l) => r.statut !== "annule" && memeJour(new Date(r.debut), d) && l.findIndex(y => y.id === r.id) === i) : prisLe0(d);
+      /* P-58 (04/12) : un moment déjà fermé ne l'est pas une 2e fois (avant : 2 blocs « Fermé », à rouvrir 2 fois) */
+      const dejaF = x => prisLe(new Date(x.debut)).some(r => !r.cliente_id && /^Fermé/.test(r.titre || "") && new Date(r.debut) <= new Date(x.debut) && new Date(r.fin) >= new Date(x.fin)), deja = jours.filter(dejaF).length;
+      if (deja === jours.length) return dit(jours.length > 1 ? "C’est déjà fermé" : "C’est déjà fermé ce jour-là"); for (let i = jours.length - 1; i >= 0; i--) if (dejaF(jours[i])) jours.splice(i, 1);
+      /* 07/12 (Marie : « une fois qu'on appuie sur Fermer ces jours, ça ne fait rien ») : avant, s'il y avait déjà des clientes, un petit message de 2 s
+         disait « décale-les d'abord » et rien ne se passait. Maintenant un vrai écran : qui est déjà prise, et elle choisit
+         (fermer quand même : ses clientes gardent leur rendez-vous, le site ne prend plus personne d'autre ; ou seulement les jours libres ; ou d'autres jours). */
+      const conflits = jours.flatMap(x => prisLe(new Date(x.debut)).filter(r => r.cliente_id && touche(x, r))).filter((r, i, l) => l.findIndex(y => y.id === r.id) === i).sort((x, y) => String(x.debut).localeCompare(String(y.debut)));
+      if (conflits.length) { const libres = jours.filter(x => !conflits.some(r => touche(x, r))); CG.attente = { jours, libres, deja };
+        const nomC = r => { const c = r.clientes || (S.clientes || []).find(x => x.id === r.cliente_id); return c ? nomCli(c) : "Une cliente"; };
+        const quand = r => { const d = new Date(r.debut); return `${JOURS[(d.getDay() + 6) % 7].toLowerCase()} ${d.getDate()} ${MOIS[d.getMonth()]} · ${d.getHours()} h${d.getMinutes() ? " " + p2(d.getMinutes()) : ""}`; };
+        const n = conflits.length;
+        return ouvre(`<h3 class="cg-t">${n > 1 ? n + " clientes ont déjà rendez-vous" : "Une cliente a déjà rendez-vous"}</h3><div class="sous">Ces jours-là, ${n > 1 ? "elles sont" : "elle est"} déjà dans ton planning.</div>
+          <div class="su-carte cg-conf">${conflits.slice(0, 8).map(r => `<div class="su-lg"><div>${esc(nomC(r))}<span>${quand(r)}</span></div></div>`).join("")}${n > 8 ? `<div class="su-lg"><div>Et ${n - 8} de plus</div></div>` : ""}</div>
+          <button class="btn" data-su="cg-force" style="margin-top:16px">Fermer quand même</button>
+          <div class="sous" style="margin-top:8px;font-size:12.5px;text-align:center">${n > 1 ? "Tes clientes gardent leur rendez-vous" : "Ta cliente garde son rendez-vous"}. Ton site ne prend plus personne d’autre.</div>
+          ${libres.length ? `<button class="btn clair" data-su="cg-libres" style="margin-top:12px">Fermer seulement ${libres.length > 1 ? "les " + libres.length + " jours libres" : "le jour libre"}</button>` : ""}
+          <button class="btn clair" data-su="cg-retour" style="margin-top:8px">Choisir d’autres jours</button>`); }
+      a.disabled = true; await poseCG(jours, deja, a); }
+    else if (k === "cg-force" || k === "cg-libres") { const A = CG.attente; if (!A) return; a.disabled = true; await poseCG(k === "cg-force" ? A.jours : A.libres, A.deja, a); }
+    else if (k === "cg-retour") { CG.attente = null; feuilleConges(); }
   }, true);
-  document.addEventListener("change", e => { if (e.target.id === "cg-du" || e.target.id === "cg-au") { CG.du = $("#cg-du", E).value; CG.au = $("#cg-au", E).value; if (CG.au < CG.du) CG.au = CG.du; feuilleConges(); } });
+  document.addEventListener("change", e => { if (e.target.id === "cg-du" || e.target.id === "cg-au") { CG.du = $("#cg-du", E).value; CG.au = $("#cg-au", E).value; if (CG.au < CG.du) CG.au = CG.du; CG.sel = plageCG(CG.du, CG.au); CG.touche = true; feuilleConges(); } });
 
   /* ---------- la semaine coulisse : on glisse à gauche ou à droite sur les jours ---------- */
   /* 17/11 : un seul code pour le geste (plus bas, « la semaine suit le doigt ») ; ici on avale juste le clic qui suit un glissement */

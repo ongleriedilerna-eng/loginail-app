@@ -130,7 +130,7 @@ html.v9 #E .vue[data-p="ag"] .av-g.defile>.av-tj{background:#fff!important}
   /* ---------- P-10 : la ligne du jour dit « Fermé » (pas « Personne ») quand le salon est fermé ce jour-là ---------- */
   const ag0 = VUES.ag;
   VUES.ag = function () { const h = ag0.apply(this, arguments);
-    try { const f = (S.rdv || []).some(r => !r.cliente_id && r.statut !== "annule" && /^Fermé/.test(r.titre || "") && memeJour(new Date(r.debut), S.jour));
+    try { const f = (S.rdv || []).some(r => !r.cliente_id && r.statut !== "annule" && /^Fermé/.test(r.titre || "") && memeJour(new Date(r.debut), S.jour) && new Date(r.fin) - new Date(r.debut) >= 20 * 36e5);
       return f ? h.replace(/(<div class="k v9-jour"><b>[^<]*<\/b><span>)Personne(<\/span>)/, "$1Fermé$2") : h; } catch (e) { return h; } };
 
   /* ---------- après chaque dessin ---------- */
