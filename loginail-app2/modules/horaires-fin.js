@@ -1,18 +1,11 @@
 /* ===== 07/12 (Marie : « enregistrer est en bas, c'est dommage » puis « laisse comme avant, il faut que ce soit plus fin, les lundi, mardi… ») =====
    « Mes horaires » : le bouton Enregistrer reste en bas, mais les 7 jours prennent moins de place, pour qu'il arrive plus vite.
-   ESSAI : 2 façons, choisies par ?hfin=a ou ?hfin=b dans l'adresse (A par défaut).
-   A : le jour, les heures et l'interrupteur sur UNE seule ligne (sur petit iPhone, 2 lignes serrées comme B).
-   B : toujours 2 lignes, mais serrées (moins de blanc, cases d'heure plus basses). */
+   Choix de Marie (07/12, version A) : le jour, les heures (« 9 h – 18 h », sans « de » ni « à ») et l'interrupteur sur UNE seule ligne ;
+   sur petit iPhone (360 px et moins), 2 lignes serrées, sinon l'interrupteur sort de l'écran. */
 (function () {
   const E = document.getElementById("E"); if (!E) return;
-  const m = /[?&]hfin=([ab])/.exec(location.search), mode = m ? m[1] : "a";
-  document.documentElement.classList.add("hfin-" + mode);
+  document.documentElement.classList.add("hfin-a");
   const R = "body #E#E .feuille .fc .cs-h.cs-h[data-cs-j]";
-  /* B, et A sur petit iPhone : 2 lignes serrées */
-  const serre = (p) => `
-${p}${R}{padding:7px 16px 9px!important;row-gap:3px!important}
-${p}${R} .cs-hr{gap:8px!important}
-${p}${R} .cs-hr :is(input,select){height:30px!important;line-height:30px!important;flex:0 0 84px!important;font-size:15px!important}`;
   const st = document.createElement("style");
   st.textContent = `
 /* A : une seule ligne — Lundi · 9 h – 18 h · interrupteur */
@@ -29,7 +22,6 @@ html.hfin-a ${R}.ferme>span{grid-column:2/4;justify-self:end}
   html.hfin-a ${R} .cs-hr{justify-content:flex-start!important;font-size:14px!important;gap:8px!important}
   html.hfin-a ${R} .cs-hr::before{content:none}
   html.hfin-a ${R} .cs-hr :is(input,select){flex:0 0 84px!important;width:84px!important;height:30px!important;line-height:30px!important}
-}
-${serre("html.hfin-b ")}`;
+}`;
   document.head.appendChild(st);
 })();
