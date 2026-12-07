@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script>/* 13/11 (Apple) : sur un écran tactile (iPhone, iPad) ou dans l'appli emballée, l'appli prend tout l'écran — le faux téléphone ne sert que sur ordinateur */if(matchMedia("(hover:none) and (pointer:coarse)").matches||!/^https?:$/.test(location.protocol)||/[?&]plein/.test(location.search))document.documentElement.classList.add("plein");</script>
 <script>/* 19/11 (Marie) : sur ordinateur, sans connexion en cours, on ouvre DIRECTEMENT « Contente de te revoir » : ni faux téléphone vide, ni logo qui s'écrit avant */try{if(!document.documentElement.classList.contains("plein")&&/^https?:$/.test(location.protocol)&&!localStorage.getItem("sb-scfhaombuptmrlkdhcsl-auth-token")&&!localStorage.getItem("loginail-demo")&&!/access_token|[?&]code=|token_hash/.test(location.href))document.documentElement.classList.add("cx-ordi","cx-direct")}catch(e){}</script>
-<script>/* 04/12 (Marie : « le truc qui part en l'air, il faut que ce soit tout le temps la même couleur que l'application qu'elle a choisie ») : le logo d'ouverture et son fond prennent la couleur de l'appli (Réglages › Couleur de mon appli), Ciel si rien n'est choisi */(function(){try{var T={ciel:["#EEF3F8","#C8E6FC","#1C2B4B"],nuit:["#F3F4F9","#CBD2EB","#10162D"],lagon:["#F3F9F9","#CBEBEA","#0D312F"],sauge:["#EFF1EC","#D6E2D3","#1E3827"],kaki:["#F8F8F4","#E4E2D3","#262417"],sable:["#F8F7F4","#E4DDD3","#262017"],terracotta:["#F4EEEA","#EFD3C4","#4E2618"],mandarine:["#F9F5F3","#EBD7CB","#31190C"],rouge:["#F9F3F3","#EBCBCE","#310C0F"],cerise:["#F9F3F4","#EBCBD3","#310C15"],bordeaux:["#FCF8F8","#EDCBD2","#2B0F16"],poudre:["#F9F3F4","#E8CFD4","#291418"],bonbon:["#F9F3F6","#EBCBDA","#310C1D"],fuchsia:["#F9F3F6","#EBCBD8","#310C1B"],lilas:["#F7F3F9","#DDD0E6","#201528"],mauve:["#F8F4F7","#E2D4E0","#251923"],prune:["#F9F3F7","#EBCCE1","#2C1123"],aubergine:["#F9F3F9","#EACCE9","#2B122B"],taupe:["#F7F6F5","#E0DAD7","#221E1B"],chocolat:["#F9F5F3","#EAD4CC","#2C1912"],graphite:["#EFEFF1","#D9DBE0","#262A31"]},A={"rose":"poudre","lavande":"lilas","nude":"sable"},k=localStorage.getItem("loginail-appli-teinte"),t=T[A[k]||k]||T.ciel,d=document.documentElement.style;try{var g=JSON.parse(localStorage.getItem("loginail-ouv-couleurs")||"null");if(g&&g.length===3&&g.every(function(x){return/^#[0-9a-f]{6}$/i.test(x)}))t=g}catch(e){}d.setProperty("--ouv-fond",t[0]);d.setProperty("--ouv-eteint",t[1]);d.setProperty("--ouv-allume",t[2])}catch(e){}})()</script>
+<script>/* 04/12 (Marie : « le truc qui part en l'air, il faut que ce soit tout le temps la même couleur que l'application qu'elle a choisie ») : le logo d'ouverture et son fond prennent la couleur de l'appli (Réglages › Couleur de mon appli), Ciel si rien n'est choisi */(function(){try{var T={ciel:["#EEF3F8","#C8E6FC","#1C2B4B"],nuit:["#F3F4F9","#CBD2EB","#10162D"],lagon:["#F3F9F9","#CBEBEA","#0D312F"],sauge:["#EFF1EC","#D6E2D3","#1E3827"],kaki:["#F8F8F4","#E4E2D3","#262417"],sable:["#F8F7F4","#E4DDD3","#262017"],terracotta:["#F4EEEA","#EFD3C4","#4E2618"],mandarine:["#F9F5F3","#EBD7CB","#31190C"],rouge:["#F9F3F3","#EBCBCE","#310C0F"],cerise:["#F9F3F4","#EBCBD3","#310C15"],bordeaux:["#FCF8F8","#EDCBD2","#2B0F16"],poudre:["#F9F3F4","#E8CFD4","#291418"],bonbon:["#F9F3F6","#EBCBDA","#310C1D"],fuchsia:["#F9F3F6","#EBCBD8","#310C1B"],lilas:["#F7F3F9","#DDD0E6","#201528"],mauve:["#F8F4F7","#E2D4E0","#251923"],prune:["#F9F3F7","#EBCCE1","#2C1123"],aubergine:["#F9F3F9","#EACCE9","#2B122B"],taupe:["#F7F6F5","#E0DAD7","#221E1B"],chocolat:["#F9F5F3","#EAD4CC","#2C1912"],graphite:["#EFEFF1","#D9DBE0","#262A31"],pervenche:["#F3F4F9","#CBD2EB","#10162D"],roi:["#F3F5F9","#CBD5EB","#0C1831"],turquoise:["#F3F9F9","#CBEAEB","#0C2F31"],menthe:["#F3F9F7","#CBEBE0","#0F2E23"],sapin:["#F3F9F6","#CBEBDC","#102E1F"],moutarde:["#F9F7F3","#EBE2CB","#31260C"],peche:["#F9F5F3","#EBD6CB","#30180D"],corail:["#F9F4F3","#EBD0CB","#30120D"],pistache:["#F7F9F3","#E0EBCB","#242E0F"],vieuxrose:["#F8F4F5","#E5D2D5","#271619"],moka:["#FAF7F5","#DECABE","#23150F"]},A={"rose":"poudre","lavande":"lilas","nude":"sable"},k=localStorage.getItem("loginail-appli-teinte"),t=T[A[k]||k]||T.ciel,d=document.documentElement.style;try{var g=JSON.parse(localStorage.getItem("loginail-ouv-couleurs")||"null");if(g&&g.length===3&&g.every(function(x){return/^#[0-9a-f]{6}$/i.test(x)}))t=g}catch(e){}d.setProperty("--ouv-fond",t[0]);d.setProperty("--ouv-eteint",t[1]);d.setProperty("--ouv-allume",t[2])}catch(e){}})()</script>
 <title>Loginail · Espace pro</title>
 <meta name="theme-color" content="#EEF3F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -235,9 +235,9 @@ html body #E#E.ecran.ouv-cache.ouv-go{opacity:1;transition:opacity .25s ease-out
 <script src="loginail-app2/modules/suite.js?v=perso0612l"></script>
 <script src="loginail-app2/modules/aide.js?v=perso0612l"></script>
 <script src="loginail-app2/modules/rdv.js?v=0512f"></script>
-<script src="loginail-app2/modules/vernis.js?v=nu0612"></script>
+<script src="loginail-app2/modules/vernis.js?v=nu0712b"></script>
 <script src="loginail-app2/modules/epingle.js?v=cielrond0212b"></script>
-<script src="loginail-app2/modules/dispos.js?v=pd0612c"></script>
+<script src="loginail-app2/modules/dispos.js?v=dm0712g"></script>
 <script src="loginail-app2/modules/numeros.js?v=ex0312"></script>
 <script src="loginail-app2/modules/attente.js?v=ret0312"></script>
 <script src="loginail-app2/modules/pause.js?v=cielrond0212b"></script>
@@ -261,7 +261,7 @@ html body #E#E.ecran.ouv-cache.ouv-go{opacity:1;transition:opacity .25s ease-out
 <script src="loginail-app2/modules/frais-annul.js?v=cielrond0212b"></script>
 <script src="loginail-app2/modules/jour-glisse.js?v=2211jg4"></script>
 <script src="loginail-app2/modules/rappel-legal.js?v=2411fa"></script>
-<script src="loginail-app2/modules/mes-dispos.js?v=df0612"></script>
+<script src="loginail-app2/modules/mes-dispos.js?v=dm0712g"></script>
 <script src="loginail-app2/modules/rappel-sms.js?v=coul0312"></script>
 <script src="loginail-app2/modules/monsite-haut.js?v=typo0212e"></script>
 <script src="loginail-app2/modules/prestations-rdv.js?v=0512f"></script>
@@ -273,7 +273,7 @@ html body #E#E.ecran.ouv-cache.ouv-go{opacity:1;transition:opacity .25s ease-out
 <script src="loginail-app2/modules/le-suivant.js?v=coul0312"></script>
 <script src="loginail-app2/modules/urssaf.js?v=typo0212e"></script>
 <script src="loginail-app2/modules/verre.js?v=2811vr"></script>
-<script src="loginail-app2/modules/avis.js?v=rpa0612"></script>
+<script src="loginail-app2/modules/avis.js?v=msg0712"></script>
 <script src="loginail-app2/modules/fiche-nom.js?v=2911fn"></script>
 <script src="loginail-app2/modules/fete-du-jour.js?v=r0412a"></script>
 <script src="loginail-app2/modules/abonnement.js?v=plus0312b"></script>
@@ -288,7 +288,7 @@ html body #E#E.ecran.ouv-cache.ouv-go{opacity:1;transition:opacity .25s ease-out
 <script src="loginail-app2/modules/ronds-taille.js?v=0212r"></script>
 <script src="loginail-app2/modules/attente-pro.js?v=ret0612"></script>
 <script src="loginail-app2/modules/boutons-verre.js?v=0512f"></script>
-<script src="loginail-app2/modules/depenses.js?v=bilan0512"></script>
+<script src="loginail-app2/modules/depenses.js?v=sup0712"></script>
 <script src="loginail-app2/modules/gestes-iphone.js?v=sb0312"></script>
 <script src="loginail-app2/modules/barre-doigt.js?v=0212bd"></script>
 <script src="loginail-app2/modules/plus-fin.js?v=plus0312"></script>
@@ -296,8 +296,8 @@ html body #E#E.ecran.ouv-cache.ouv-go{opacity:1;transition:opacity .25s ease-out
 <!-- 04/12 (D210, v9) : Mon site redevient simple (aperçu en petit rectangle + 2 boutons) : le téléphone 3D (monsite-3d.js) n est plus chargé -->
 <script src="loginail-app2/modules/typo-ciel.js?v=gs0312"></script>
 <script src="loginail-app2/modules/visite.js?v=0512f"></script>
-<script src="loginail-app2/modules/v9.js?v=perso0612l"></script>
-<script src="loginail-app2/modules/v9-ecrans.js?v=reg0712"></script>
+<script src="loginail-app2/modules/v9.js?v=num0712"></script>
+<script src="loginail-app2/modules/v9-ecrans.js?v=reg0712b"></script>
 <script src="loginail-app2/modules/v9-planning.js?v=0512f"></script>
 <script src="loginail-app2/modules/v9-rdv.js?v=0512f"></script>
 <script src="loginail-app2/modules/v9-clientes.js?v=ret0612"></script>
@@ -306,7 +306,7 @@ html body #E#E.ecran.ouv-cache.ouv-go{opacity:1;transition:opacity .25s ease-out
 <script src="loginail-app2/modules/fix-reglages.js?v=r0412a"></script>
 <script src="loginail-app2/modules/fix-donnees.js?v=r0412a"></script>
 <script src="loginail-app2/modules/egal-accueil.js?v=ret0612b"></script>
-<script src="loginail-app2/modules/egal-site-reglages.js?v=salon0612"></script>
+<script src="loginail-app2/modules/egal-site-reglages.js?v=nu0712b"></script>
 <script src="loginail-app2/modules/egal-clientes.js?v=0612al2"></script>
 <script src="loginail-app2/modules/egal-planning.js?v=bug0712"></script>
 <script src="loginail-app2/modules/fix-planning.js?v=0512f"></script>
@@ -319,5 +319,6 @@ html body #E#E.ecran.ouv-cache.ouv-go{opacity:1;transition:opacity .25s ease-out
 <script src="loginail-app2/modules/fiche-rdv.js?v=bug0712"></script>
 <script src="loginail-app2/modules/barre-insta.js?v=bi0612b"></script>
 <script src="loginail-app2/modules/croix-bande.js?v=cb0612b"></script>
+<script src="loginail-app2/modules/bulle.js?v=bl0712"></script>
 </body>
 </html>

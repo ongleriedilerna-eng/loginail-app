@@ -47,7 +47,7 @@
     return h.every(x => x.d === h[0].d && x.f === h[0].f) ? hh(h[0].d) + " – " + hh(h[0].f) : "Pas les mêmes heures chaque jour"; };
   const nbPresta = () => { try { return String(prestasDispo().length); } catch (x) { return String((B().prestations || []).length); } };
   /* ---------- RÉGLAGES ---------- */
-  const NOMS = { ciel: "Ciel", nuit: "Bleu nuit", lagon: "Lagon", sauge: "Sauge", kaki: "Kaki", sable: "Sable", terracotta: "Terracotta", mandarine: "Mandarine", rouge: "Rouge", cerise: "Cerise", bordeaux: "Bordeaux", poudre: "Rose poudré", bonbon: "Rose bonbon", fuchsia: "Fuchsia", lilas: "Lilas", mauve: "Mauve", prune: "Prune", aubergine: "Aubergine", taupe: "Taupe", chocolat: "Chocolat", graphite: "Graphite" };
+  const NOMS = { ciel: "Ciel", nuit: "Bleu nuit", lagon: "Lagon", sauge: "Sauge", kaki: "Kaki", sable: "Sable", terracotta: "Terracotta", mandarine: "Mandarine", rouge: "Rouge", cerise: "Cerise", bordeaux: "Bordeaux", poudre: "Rose poudré", bonbon: "Rose bonbon", fuchsia: "Fuchsia", lilas: "Lilas", mauve: "Mauve", prune: "Prune", aubergine: "Aubergine", taupe: "Taupe", chocolat: "Chocolat", graphite: "Graphite", pervenche: "Pervenche", roi: "Bleu roi", turquoise: "Turquoise", menthe: "Menthe", sapin: "Vert sapin", moutarde: "Moutarde", peche: "Pêche", corail: "Corail", pistache: "Pistache", vieuxrose: "Vieux rose", moka: "Moka" };
   const re1 = VUES.re;
   VUES.re = () => {
     const h = re1(), f = dom(h), k1 = f.querySelector(".k"); if (!k1) return h;
