@@ -82,6 +82,17 @@
     /* abonnée : ce qui se règle derrière ces interrupteurs (avant, rangé dans « Autres réglages », et le SMS d'anniversaire n'était nulle part) */
     if (q("[data-pro-sw]")) plusL.push(L('[data-a="ms-bon"]', { ico: "euro", t: "Acompte, retard, annulation" }), L('[data-a="sms-info"]', { ico: "message", t: "Mon message de rappel", s: "Voir le message et recevoir un essai" }),
       ligne({ ico: "gateau", t: "Mon SMS d’anniversaire", s: "Le message envoyé le jour J", at: ' data-a="ms-anniv"' }), L(".ligne[data-jc]", { ico: "agenda", t: "Clientes par jour, au maximum" }));
+    /* 07/12 (Marie : « acompte à la réservation et acompte, retard, annulation, c'est similaire, faut pas qu'ils soient ensemble ? » ; « rappel SMS la veille
+       et mon message de rappel, SMS d'anniversaire et mon SMS d'anniversaire, les deux similaires » ; « carte cadeau et carte fidélité peuvent être à côté ») :
+       chaque réglage juste SOUS son interrupteur, en ligne rattachée (sans pastille, décalée) ; la carte cadeau part à côté de la carte de fidélité. */
+    let cadeau7 = "";
+    { const pris7 = new Set(), pr = re => { const i = plusL.findIndex((h, k) => !pris7.has(k) && re.test(h)); if (i < 0) return ""; pris7.add(i); return plusL[i]; };
+      const sous = h => h ? h.replace('<div class="v9l', '<div class="v9l v9l-sous') : "";
+      const res = pr(/<b>Réservation en ligne/), jc = pr(/<b>Clientes par jour/), ac = pr(/<b>Acompte à la réservation/), bon = pr(/<b>Acompte, retard, annulation/),
+        rs = pr(/<b>Rappel SMS la veille/), mr = pr(/<b>Mon message de rappel/), an = pr(/<b>SMS d’anniversaire/), ma = pr(/<b>Mon SMS d’anniversaire/);
+      cadeau7 = pr(/<b>Carte cadeau/);
+      const reste7 = plusL.filter((h, k) => !pris7.has(k));
+      plusL.splice(0, plusL.length, res, sous(jc), ac, sous(bon), rs, sous(mr), an, sous(ma), ...reste7); }
     const groupes = [
       groupe("Mon appli", [ligne({ ico: "palette", t: "Nuancier de mon appli", val: NOMS[teinte] || "Ciel", at: ' data-v9f="couleur"' }),
         q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", s: "Le fond de mon site au-dessus de l’agenda", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : "",
@@ -93,7 +104,7 @@
         agSw ? ligne({ ico: "agenda", t: "L’agenda suit mes horaires", s: agMes ? "Non : les heures choisies dessous" : "Oui : tes heures d’ouverture", inter: inter(prends(agSw)), fixe: 1 }) : "",
         agMes ? (prends(agMes), agendaH(agMes)) : ""]),
       groupe("Avec Loginail Plus", plusL),
-      groupe("Fidélité et avis", [fidOn ? ligne({ ico: "carte", t: "Carte de fidélité", s: fidS, at: ' data-v9f="fid"' }) : "",
+      groupe(cadeau7 ? "Cartes et avis" : "Fidélité et avis", [cadeau7, fidOn ? ligne({ ico: "carte", t: "Carte de fidélité", s: fidS, at: ' data-v9f="fid"' }) : "",
         (avOn || sec["Avis Google"]) ? ligne({ ico: "etoile", t: "Avis Google", s: avOn && /\bon\b/.test(avOn.className) ? "Tu demandes des avis chaque soir" : "Ajoute le lien de ta fiche Google", at: ' data-v9f="avis"' }) : ""]),
       groupe("Mon activité", [L('[data-su="bilan"]', { ico: "bilan", t: "Mon bilan", s: "Ce que j’ai gagné ce mois-ci" }), L('[data-a="caisse"]', { ico: "caisse", t: "Ma caisse", s: "Ce que j’encaisse" }),
         L('[data-su="msg"]', { ico: "relance", t: "Mon message de relance", s: "Pour les clientes pas revenues" }),
@@ -400,6 +411,11 @@ html.v9 #E .v9l:active{background:#F1F5FA;transition:none}
 html.v9 #E .v9l.fixe{cursor:default}html.v9 #E .v9l.fixe:active{background:#fff}
 html.v9 #E .v9l+.v9l::before{content:"";position:absolute;top:0;left:64px;right:0;border-top:.5px solid rgba(31,43,64,.08)}
 html.v9 #E .v9l-ico{width:34px;height:34px;border-radius:10px;background:var(--n9-past,#E6F1FB);display:grid;place-items:center;flex:none;color:var(--n9-bleu,#2F4C7A)}
+/* 07/12 : la ligne rattachée à l'interrupteur du dessus (ex. « Mon message de rappel » sous « Rappel SMS la veille ») : même retrait que le texte, sans pastille, sans trait au-dessus */
+html.v9 #E .v9l.v9l-sous{min-height:48px;padding-top:4px;padding-bottom:10px}
+html.v9 #E .v9l.v9l-sous .v9l-ico{visibility:hidden;height:0}
+html.v9 #E .v9l.v9l-sous .v9l-txt b{font-weight:400;font-size:15px;color:var(--n9-bleu,#2F4C7A)}
+html.v9 #E .v9l.v9l-sous::before,html.v9 #E .v9l.v9l-sous::after{border-top:0!important;box-shadow:none!important}
 html.v9 #E .v9l-txt{flex:1;min-width:0}
 html.v9 #E .v9l-txt b{display:block;font:500 16px/1.25 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
 html.v9 #E .v9l-txt span{display:block;font:400 14px/1.3 Jost,sans-serif;color:var(--n9-gris,#6E7A8E);margin-top:2px}
