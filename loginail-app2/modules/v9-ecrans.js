@@ -101,7 +101,7 @@
       groupe("Mon salon", [L('[data-a="salon"].ligne, .ligne[data-a="salon"]', { ico: "salon", t: "Mon salon", s: [S.profil && S.profil.prenom, S.profil && S.profil.nom_salon, S.profil && S.profil.ville].filter(Boolean).join(", ") }),
         L('[data-a="prestas"]', { ico: "liste", t: "Mes prestations", s: "", val: nbPresta() }),
         L('[data-rt="horaires"]', { ico: "horloge", t: "Mes horaires", s: resumeH(B()), val: jours(B()) }),
-        agSw ? ligne({ ico: "agenda", t: "L’agenda suit mes horaires", s: agMes ? "Non : les heures choisies dessous" : "Oui : tes heures d’ouverture", inter: inter(prends(agSw)), fixe: 1 }) : "",
+        agSw ? ligne({ ico: "agenda", t: "L’agenda suit mes horaires", s: agSw.classList.contains("on") ? "Oui : tes heures d’ouverture" : "Non : de 7 h à 22 h", inter: inter(prends(agSw)), fixe: 1 }) : "",
         agMes ? (prends(agMes), agendaH(agMes)) : ""]),
       groupe("Avec Loginail Plus", plusL),
       groupe(cadeau7 ? "Cartes et avis" : "Fidélité et avis", [cadeau7, fidOn ? ligne({ ico: "carte", t: "Carte de fidélité", s: fidS, at: ' data-v9f="fid"' }) : "",
