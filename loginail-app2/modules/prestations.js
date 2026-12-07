@@ -6,7 +6,7 @@
   /* la même règle que « Nail art » sur le site des salons (loginail-creer/pret.html, famille) : si elle change là-bas, la changer ici */
   /* 23/11 (D109) : deux familles, « Prestations » et « Petits plus » : la famille enregistrée, sinon la règle du nom (LOGI_PRESTA.estPlus) */
   const LP = window.LOGI_PRESTA;
-  const FILTRES = [["tout", "Tout"], ["presta", "Prestations"], ["art", "Petits plus"]];
+  const FILTRES = [["tout", "Tout"], ["presta", "Prestations"], ["art", "Options"]];
   const famDe = (l, nom) => { const z = l.closest("[data-cs-sec]"); if (z) return z.dataset.csSec === "plus" ? "art" : "presta"; return LP.estPlus({ nom }) ? "art" : "presta"; };
   const LISTE = '.btn[data-cs-p="-1"],.btn[data-a="presta"][data-id=""]', LIGNE = '.ligne[data-cs-p],.ligne[data-a="presta"]';
   /* sans accents, sans majuscules, tirets = espaces */
@@ -66,7 +66,7 @@ html.v9 #E .pr-haut{margin-left:-16px;margin-right:-16px;padding-left:16px;paddi
     if (fin) fin.classList.add("pr-fin");
     haut.querySelector("[data-pr-x]").hidden = !q;
     const plus = haut.querySelector(".pr-plus");
-    if (plus) { const neuf = aAjouter(lignes), mot = neuf ? `+ Ajouter « ${neuf} »` : choix === "art" ? "+ Ajouter un petit plus" : "+ Ajouter une prestation"; if (plus.textContent !== mot) plus.textContent = mot; }
+    if (plus) { const neuf = aAjouter(lignes), mot = neuf ? `+ Ajouter « ${neuf} »` : choix === "art" ? "+ Ajouter une option" : "+ Ajouter une prestation"; if (plus.textContent !== mot) plus.textContent = mot; }
     haut.querySelectorAll("[data-pr-f]").forEach(b => { const on = b.dataset.prF === choix; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     /* le rond devient foncé quand la liste est triée, comme dans Clientes */
     haut.querySelector("[data-pr-tri]").classList.toggle("plein", choix !== "tout");
@@ -81,9 +81,9 @@ html.v9 #E .pr-haut{margin-left:-16px;margin-right:-16px;padding-left:16px;paddi
       vues += pills;
     }
     const rien = fc.querySelector(".pr-rien"); rien.hidden = !!vues; if (vues) return;
-    const ou = choix === "art" ? " dans Petits plus" : choix === "presta" ? " dans Prestations" : "";
-    rien.textContent = mots.length ? `Rien pour « ${q.trim()} »${ou}.` : choix === "art" ? "Pas encore de petit plus dans ta liste." : `Rien${ou}.`;
-    if (mots.length && ailleurs && ong) { const b = document.createElement("button"); b.dataset.csOng = choix === "art" ? "presta" : "plus"; b.textContent = "La voir dans " + (choix === "art" ? "Prestations" : "Petits plus"); rien.appendChild(b); return; }
+    const ou = choix === "art" ? " dans Options" : choix === "presta" ? " dans Prestations" : "";
+    rien.textContent = mots.length ? `Rien pour « ${q.trim()} »${ou}.` : choix === "art" ? "Pas encore d’option dans ta liste." : `Rien${ou}.`;
+    if (mots.length && ailleurs && ong) { const b = document.createElement("button"); b.dataset.csOng = choix === "art" ? "presta" : "plus"; b.textContent = "La voir dans " + (choix === "art" ? "Prestations" : "Options"); rien.appendChild(b); return; }
     if (mots.length && ailleurs) { const b = document.createElement("button"); b.dataset.prF = "tout"; b.textContent = ailleurs > 1 ? `Voir les ${ailleurs} dans Tout` : "La voir dans Tout"; rien.appendChild(b); }
   }
 
@@ -101,7 +101,7 @@ html.v9 #E .pr-haut{margin-left:-16px;margin-right:-16px;padding-left:16px;paddi
     ([...fc.querySelectorAll(".cs-sec")].pop() || liste).insertAdjacentHTML("afterend", '<div class="pr-rien" role="status" hidden></div>');
     const plus = fc.querySelector(LISTE); plus.classList.add("pr-plus"); fc.querySelector(".pr-haut").appendChild(plus);
     const qi = fc.querySelector("[data-pr-q]"); qi.value = q;
-    if (fc.querySelector('.cs-ong[data-cur="plus"]')) { qi.placeholder = "Rechercher un petit plus"; qi.setAttribute("aria-label", qi.placeholder); }
+    if (fc.querySelector('.cs-ong[data-cur="plus"]')) { qi.placeholder = "Rechercher"; qi.setAttribute("aria-label", qi.placeholder); }
     trie();
     feuille().scrollTop = y;   /* après une modification, elle retrouve sa place dans la liste */
   }

@@ -163,8 +163,8 @@ html.v9 #E .vue[data-p="si"] .v-apercu [data-v-partage]{display:none!important}
     /* R-26 : supprimer une prestation demande d'abord */
     const sup = t.closest("[data-cs-sup]");
     if (sup && f.contains(sup)) { if (sup.hasAttribute("data-fx-oui")) return;
-      stop(); const nom = (f.querySelector(":scope>h3") || {}).textContent || "", plus = /petit plus/.test(sup.textContent);
-      question(f, `Supprimer ${nom.trim() ? "« " + nom.trim() + " »" : plus ? "ce petit plus" : "cette prestation"} ?`, "Elle disparaît de ton agenda et de ton site. Tes anciens rendez-vous restent.",
+      stop(); const nom = (f.querySelector(":scope>h3") || {}).textContent || "", plus = /petit plus|cette option/.test(sup.textContent);
+      question(f, `Supprimer ${nom.trim() ? "« " + nom.trim() + " »" : plus ? "cette option" : "cette prestation"} ?`, "Elle disparaît de ton agenda et de ton site. Tes anciens rendez-vous restent.",
         [["reste", "fx-clair", "Annuler"], ["suppr", "fx-rouge", "Supprimer"]], sup);
       return; }
 

@@ -144,7 +144,7 @@
   function blocPlus(titre, sous, id) {
     const l = P(), u = usages(), I = l.map((p, i) => i).filter(i => LP.estPlus(l[i])).sort((a, b) => u[b] - u[a] || a - b);
     if (!I.length) return "";
-    return `<div class="pr-lab"><b>${titre}</b><span>${sous}</span></div><input class="pr-cherche" type="search" placeholder="Chercher : foil, perles, ombré…" aria-label="Chercher un petit plus" autocomplete="off" enterkeyhint="search">
+    return `<div class="pr-lab"><b>${titre}</b><span>${sous}</span></div><input class="pr-cherche" type="search" placeholder="Chercher : foil, perles, ombré…" aria-label="Chercher une option" autocomplete="off" enterkeyhint="search">
       <div class="pr-cases" id="${id}">${I.map((i, k) => casePlus(l[i], i, k > 3)).join("")}</div>${I.length > 4 ? `<button type="button" class="pr-voir">Voir les ${I.length - 4} autre${I.length - 4 > 1 ? "s" : ""}</button>` : ""}
       ${I.some(i => LP.parOngle(l[i])) ? `<p class="pr-note">« / ongle » : touche, puis + ou − pour le nombre d’ongles.</p>` : ""}`;
   }
