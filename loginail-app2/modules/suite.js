@@ -209,7 +209,8 @@
       const pris = jours.filter(x => prisLe(new Date(x.debut)).some(r => r.cliente_id && touche(x, r))).length; if (pris) return dit(pris > 1 ? "Il y a déjà des rendez-vous à ces moments-là : décale-les d’abord" : "Il y a déjà un rendez-vous à ce moment-là : décale-le d’abord");
       a.disabled = true; const { error } = await sb.from("rendez_vous").insert(jours); if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
       const fait = jours.length, mot = CG.moment === "ma" ? ["matin fermé", "matins fermés"] : CG.moment === "ap" ? ["après-midi fermé", "après-midis fermés"] : ["Jour fermé", "jours fermés"];
-      await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit((fait > 1 ? fait + " " + mot[1] : mot[0].replace(/^./, c => c.toUpperCase())) + " ✓" + (deja ? ` (${deja} ${deja > 1 ? "l’étaient" : "l’était"} déjà)` : "")); }
+      const pv = { jours: jours.map(x => { const d = new Date(x.debut); d.setHours(0, 0, 0, 0); return d; }), moment: CG.moment };
+      await chargeSemaine(); chargeVisites(); ferme(); rendu(); document.dispatchEvent(new CustomEvent("loginail-ferme", { detail: pv })); dit((fait > 1 ? fait + " " + mot[1] : mot[0].replace(/^./, c => c.toUpperCase())) + " ✓" + (deja ? ` (${deja} ${deja > 1 ? "l’étaient" : "l’était"} déjà)` : "")); }
   }, true);
   document.addEventListener("change", e => { if (e.target.id === "cg-du" || e.target.id === "cg-au") { CG.du = $("#cg-du", E).value; CG.au = $("#cg-au", E).value; if (CG.au < CG.du) CG.au = CG.du; CG.sel = plageCG(CG.du, CG.au); CG.touche = true; feuilleConges(); } });
 
