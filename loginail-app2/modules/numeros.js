@@ -25,6 +25,6 @@
       if (!l.length) return h;
       const un = l.length === 1;
       return h + `<div class="num-c"><h4>Pense à ${un ? "lui" : "leur"} demander ${un ? "son" : "leur"} numéro</h4><p>Sans numéro, pas de rappel SMS avant le rendez-vous.</p>`
-        + l.map(x => `<div class="num-l" data-cli="${x.id}"><span class="h">${x.h}</span><span class="n">${esc(x.nom)}</span><span class="b">Ajouter ›</span></div>`).join("") + `</div>`;
+        + l.map(x => `<div class="num-l" data-cli="${x.id}" data-num-cli="${x.id}"><span class="h">${x.h}</span><span class="n">${esc(x.nom)}</span><span class="b">Ajouter ›</span></div>`).join("") + `</div>`;
     } catch (e) { return h; } };
 })();

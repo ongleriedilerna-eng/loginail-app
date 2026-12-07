@@ -311,6 +311,13 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   window.__ficheId = () => ID;   /* 24/11 : la fiche ouverte (modules/temps-plus.js) */
   const formulaire = feuilleCliente;   /* le formulaire d'origine (nom, téléphone, anniversaire) */
   feuilleCliente = function (id) { if (!id) return formulaire(id); RETOUR = null; ID = id; ONG = "fiche"; RDV = null; TOUT = false; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
+  /* 07/12 (Marie : « sur Ajouter pour le numéro, faut directement que ça ouvre le numéro de téléphone ») : les « Ajouter » du numéro
+     (Accueil : « Le numéro de … », « Pense à lui demander son numéro ») ouvrent sa fiche DÉJÀ en « Modifier », le curseur dans « Téléphone », clavier ouvert.
+     La case est déplacée par l'habillage (v9-ecrans.js, juste après) : on la reprend aussitôt, dans le même toucher (sinon iPhone n'ouvre pas le clavier). */
+  window.ficheNumero = function (id) { feuilleCliente(id); if (ID !== id) return; ALLER = false; modifier(); if (window.__v9Modif) window.__v9Modif();
+    const vise = () => { const t = $("#c-t", E); if (!t || document.activeElement === t) return; try { t.focus({ preventScroll: true }); } catch (x) { t.focus(); } const n = t.value.length; try { t.setSelectionRange(n, n); } catch (x) {} };
+    vise(); Promise.resolve().then(() => Promise.resolve()).then(vise); requestAnimationFrame(() => { vise(); const t = $("#c-t", E); if (t) t.scrollIntoView({ block: "center" }); }); };
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-num-cli]"); if (!a) return; e.stopPropagation(); e.preventDefault(); window.ficheNumero(a.dataset.numCli); }, true);
 
   document.addEventListener("click", async e => { const a = e.target.closest && e.target.closest("[data-fi]"); if (!a) return; e.stopPropagation(); const k = a.dataset.fi, c = S.clientes.find(x => x.id === ID);
     if (k === "prdv") { if (!c || !window.mesDispos) return; POUR = c.id; window.mesDispos(true);

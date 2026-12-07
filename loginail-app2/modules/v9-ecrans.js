@@ -288,6 +288,7 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
     const sup = fc.querySelector("[data-sup]"); if (sup) sup.removeAttribute("style"), sup.classList.add("v9m-sup");
   };
   new MutationObserver(() => requestAnimationFrame(() => { const fc = E.querySelector(".feuille .fc"); if (fc) { fiche(fc); modifier(fc); } })).observe(E, { childList: true, subtree: true });
+  window.__v9Modif = () => { const fc = E.querySelector(".feuille .fc"); if (fc) { fiche(fc); modifier(fc); } };   /* 07/12 : « Ajouter » le numéro (fiche.js) habille tout de suite, pour garder le curseur dans « Téléphone » */
 
   /* ---------- Mes prestations comme la maquette v9 : recherche + rond « + », Tout / Prestations / Petits plus, le prix à droite ---------- */
   let prFrais = false;
