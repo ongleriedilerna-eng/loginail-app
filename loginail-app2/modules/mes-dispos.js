@@ -73,7 +73,16 @@
     const murs = [];
     if (pd != null) murs.push([pd, pf]);
     if (deja > ouv) murs.push([ouv, deja]);
-    return (tout ? chaque : colle)(ouv, fin, dur, murs, occ.map(z => [(z[0] - +jour) / 60000, (z[1] - +jour) / 60000]));
+    const R = occ.map(z => [(z[0] - +jour) / 60000, (z[1] - +jour) / 60000]), L = (tout ? chaque : colle)(ouv, fin, dur, murs, R);
+    /* 07/12 (Marie : « même si je ferme le midi, c'est pour le site et les résa en ligne ; il faut que dans Planning ET Partager mes dispos
+       il y ait mes dispos entre midi et deux, en vert plus foncé ») : les heures libres PENDANT la pause s'ajoutent, marquées « hors » (L.hors).
+       Le site, lui, ne les propose toujours pas. Même calcul que le reste, mais seulement à l'intérieur de la pause. */
+    L.hors = new Set();
+    if (pd != null && pf > pd) {
+      (tout ? chaque : colle)(pd, Math.min(pf, fin), dur, deja > pd ? [[pd, deja]] : [], R).forEach(t => { if (!L.includes(t)) { L.push(t); L.hors.add(t); } });
+      L.sort((a, b) => a - b);
+    }
+    return L;
   }
   /* 29/11 (Marie : « il faut qu'on puisse avoir toutes les dispos et horaires sans avoir à choisir pose américaine ou autre » ; version B choisie :
      « les heures, comme sur Instagram ») : « Toutes mes dispos », en 1er dans la liste, = les heures libres pour sa durée HABITUELLE
@@ -88,7 +97,7 @@
     auj.setHours(0, 0, 0, 0);
     D.auj = auj; D.L = [];
     const occ = D.dep ? D.occ.filter(o => !(o[2] && o[2].id === D.dep.id)) : D.occ;   /* 29/11 : en « Déplacer », sa propre place compte comme libre */
-    for (let i = 0; i < HORIZON; i++) { const d = plusJours(auj, i); D.L.push({ d, i, t: LIBRES(d, dur(), occ, hor, now, toutes()) }); }
+    for (let i = 0; i < HORIZON; i++) { const d = plusJours(auj, i), t = LIBRES(d, dur(), occ, hor, now, toutes()); D.L.push({ d, i, t, h: t.hors }); }
   }
   const cle = (d, t) => +d + ":" + t;
   /* par tranches : au-delà de 1 000 lignes, le serveur ne rend pas tout et une heure prise semblerait libre */
@@ -207,8 +216,8 @@
       const j = jourL(d), ferme = !j || !ouvert(hor[(d.getDay() + 6) % 7]), auj = memeJour(d, D.auj);
       const T = j ? j.t.filter(garde) : [];
       return `<div class="md-cj${ferme ? " gris" : ""}"><div class="md-cjt${auj ? " auj" : ""}">${auj ? "auj." : JC[(d.getDay() + 6) % 7]}<b>${d.getDate()}</b></div><div class="md-cjc" style="height:${(H1 - H0) * H}px">${Array.from({ length: H1 - H0 }, (_, i) => `<i style="top:${i * H}px"></i>`).join("")}${pris(d, H0, H1)}${T.map(t => {
-        const on = D.sel.has(cle(j.d, t));
-        return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${hb / 60 * H < 20 ? " mini" : ""}${hb / 60 * H < 15 ? " micro" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}" style="top:${(t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}</div></div>`;
+        const on = D.sel.has(cle(j.d, t)), hs = j.h && j.h.has(t);
+        return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${hs ? " md-midi" : ""}${hb / 60 * H < 20 ? " mini" : ""}${hb / 60 * H < 15 ? " micro" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}${hs ? ", pendant ta pause, pas sur le site" : ""}" style="top:${(t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}</div></div>`;
     }).join("") + "</div>";
     return g;
   }
@@ -525,6 +534,9 @@ html body #E#E .md-pr.perso{background:var(--n9-nuit,#1F2B40)!important;box-shad
 #E .md-menu button.tt b{color:var(--v-acc,#B5475E)}
 #E .md-bl.mini{font-size:11.5px!important;border-radius:6px}
 #E .md-bl.on{background:var(--v-acc)!important;color:#fff!important}
+/* 07/12 : pendant la pause du midi (pas sur le site) : vert plus foncé */
+#E .md-bl.md-midi,html.v9 #E .feuille.v9r-f .md-bl.md-midi{background:#A8D5B8!important;color:#1D5034!important}
+#E .md-bl.md-midi.on,html.v9 #E .feuille.v9r-f .md-bl.md-midi.on{background:#1D5034!important;color:#fff!important}
 #E .md-bl:active{transform:scale(.96)}
 #E .md-vide{margin:0;padding:28px 8px 8px;color:var(--gris);font-size:14.5px;line-height:1.45;text-align:center}
 #E .md-lien{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--gris)!important;font-size:14px!important;text-decoration:underline;text-underline-offset:3px}

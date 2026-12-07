@@ -44,7 +44,7 @@ ${AG} .pap{margin-top:-2px!important;padding-left:66px!important;padding-right:1
 ${AG} .pap .pl span{left:-66px!important;width:58px!important;text-align:right!important;font:400 12px Jost,sans-serif!important;color:#98A2B3!important}
 ${AG} .pap .pl span.maint{font-weight:400!important;color:#98A2B3!important}
 /* les rendez-vous (maquette .rdv : de 70 px au bord - 16 px) ; pas de !important : les rendez-vous côte à côte (fix-planning) gardent leur place */
-html.v9 body #E .vue[data-p="ag"] .pap>.pr{left:70px;right:16px}
+html.v9 body #E .vue[data-p="ag"] .pap>:is(.pr,.v-pause){left:70px;right:16px}
 /* passé = pâli (maquette .rdv.passe) */
 ${AG} .pap .pr.eg-passe{opacity:.5!important}
 /* un rendez-vous court = une ligne : l'heure en gris puis le prénom (maquette .rdv.court) */
