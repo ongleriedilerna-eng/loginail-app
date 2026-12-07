@@ -10,10 +10,11 @@
   const st = document.createElement("style");
   st.textContent = `
 /* le rond du haut s'en va, l'ancien « Voir » aussi (remplacé par le rond Voir) */
-${SI} .v-haut .v-ronds{display:none!important}
-/* 06/12 (Marie : « il faut que tout soit au même niveau que Décembre, Clientes et Réglages ») : sans le rond, le titre remontait de 46 px ;
-   on garde la place du rond (40 px + 6 px d'écart) pour que « Mon site » soit à la même hauteur que les autres titres */
-${SI} .v-haut>.tete{padding-top:46px!important}
+/* 07/12 (Marie) : le rond cadenas « Fermer des jours » revient en haut à droite ; seul le rond « partager » reste caché (il est sur la photo) */
+${SI} .v-haut .v-ronds>[data-a="bio"]{display:none!important}
+${SI} .v-haut .v-ronds:not(:has(>.si-cad)){display:none!important}
+/* 06/12 : sans rond, on garde sa place (40 px + 6 px) pour que « Mon site » soit à la même hauteur que les autres titres */
+${SI} .v-haut>.tete:not(:has(.si-cad)){padding-top:46px!important}
 ${SI} .v-apercu .vf-voir{display:none!important}
 /* deux ronds en verre, le mot dessous, en bas à droite de la photo */
 .ps-duo{position:absolute;z-index:4;display:flex;right:12px;bottom:10px;gap:12px}

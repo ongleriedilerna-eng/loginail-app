@@ -147,6 +147,10 @@
     const par = k1.parentNode, enfants = [...par.children], i0 = enfants.indexOf(k1);
     enfants.slice(i0).forEach(n => n.remove());
     par.appendChild(dom(groupe("Ce que voient tes clientes", voient) + groupe("Infos pratiques", infos)));
+    /* 07/12 (Marie : « tu me mets le cadenas pour fermer des jours également en haut, comme les autres, le rond à droite ») :
+       un rond cadenas en haut à droite de Mon site, qui ouvre la même fenêtre que la ligne « Fermer des jours » */
+    const ronds = f.querySelector(".v-haut .v-ronds");
+    if (ronds && !ronds.querySelector('[data-su="conges"]')) ronds.insertAdjacentHTML("beforeend", '<button class="v-rondb si-cad" data-su="conges" data-plus="1" aria-label="Fermer des jours"></button>');
     const d = document.createElement("div"); d.appendChild(f); return d.innerHTML;
   };
 
@@ -183,8 +187,8 @@
 
   /* ---------- les bulles du haut (Marie : « cloche, point d'interrogation, place en attente… je préfère celles de la maquette ») ----------
      Même taille (40 px), blanches, ombre légère, icônes au trait de la maquette (20 px) ; le « ? » écrit ; le + des Clientes blanc comme les autres. */
-  const PB = {"cloche": "<path d=\"M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8\"/><path d=\"M10.3 20a1.9 1.9 0 0 0 3.4 0\"/>", "sablier": "<path d=\"M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9\"/>", "bloquer": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M5.6 5.6l12.8 12.8\"/>", "dispos": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4\"/>", "import": "<path d=\"M12 3v12M7 10l5 5 5-5M4 21h16\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "partage": "<path d=\"M12 3v12M7.5 7.5L12 3l4.5 4.5\"/><path d=\"M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1\"/>", "trier": "<path d=\"M4 7h16M7 12h10M10 17h4\"/>"};
-  const ICB = [['[data-v-cloche]', "cloche"], ['[data-at="voir"],[data-atp="voir"]', "sablier"], ['[data-su="conges"]', "bloquer"], ['[data-md="ouvre"]', "dispos"],
+  const PB = {"cloche": "<path d=\"M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8\"/><path d=\"M10.3 20a1.9 1.9 0 0 0 3.4 0\"/>", "sablier": "<path d=\"M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9\"/>", "bloquer": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M5.6 5.6l12.8 12.8\"/>", "dispos": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4\"/>", "import": "<path d=\"M12 3v12M7 10l5 5 5-5M4 21h16\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "partage": "<path d=\"M12 3v12M7.5 7.5L12 3l4.5 4.5\"/><path d=\"M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1\"/>", "trier": "<path d=\"M4 7h16M7 12h10M10 17h4\"/>", "cadenas": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>"};
+  const ICB = [['[data-v-cloche]', "cloche"], ['[data-at="voir"],[data-atp="voir"]', "sablier"], ['.si-cad[data-su="conges"]', "cadenas"], ['[data-su="conges"]', "bloquer"], ['[data-md="ouvre"]', "dispos"],
     ['[data-s5="plusieurs"]', "import"], ['[data-a="cli-nouv"]', "plus"], ['[data-a="bio"]', "partage"]];
   const bulles = () => {
     E.querySelectorAll(".vue :is(.v-ronds,.v-btns)>button:not([data-v9b])").forEach(b => {

@@ -18,6 +18,7 @@
   const brou = () => { try { return JSON.parse(localStorage.getItem("loginail-brouillon")) || {}; } catch (e) { return {}; } };
   /* les heures d'ouverture du jour (celles de son site, sinon 9h–18h) */
   const ouvert = d => { const h = (brou().horaires || [])[(d.getDay() + 6) % 7], m = t => +t.slice(0, 2) * 60 + +t.slice(3, 5); return h === null ? null : h && h.d && h.f ? [m(h.d), m(h.f)].concat(h.pd && h.pf ? [m(h.pd), m(h.pf)] : []) : [9 * 60, 18 * 60]; };
+  const prisLe0 = (d, sauf) => prisLe(d, sauf);
   const prisLe = (d, sauf) => S.rdv.concat(tous()).filter((r, i, l) => r.id !== sauf && r.statut !== "annule" && memeJour(new Date(r.debut), d) && l.findIndex(x => x.id === r.id) === i);
   const libre = (deb, fin, sauf) => !prisLe(deb, sauf).some(r => new Date(r.debut) < fin && new Date(r.fin) > deb);
 
@@ -88,13 +89,27 @@
       <button class="btn clair" data-su="plustard" style="margin-top:14px">Plus tard</button>`); };
 
   /* ---------- G · poser des congés ---------- */
-  let CG = { raison: "Vacances" };
+  let CG = { raison: "Vacances", moment: "jour" };
   const iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
-  const feuilleConges = () => { const j = S.jour, d = CG.du || iso(j), f = CG.au || d, n = Math.max(1, Math.round((new Date(f) - new Date(d)) / 864e5) + 1);
+  /* 07/12 (Marie : « je veux pouvoir fermer ma semaine […] prendre deux jours ou une après-midi, sur ma semaine ou dans deux semaines ») :
+     en plus de Du / Au, « Toute une semaine » (cette semaine, la suivante, dans 2 semaines) et « Quel moment ? » (la journée, le matin, l'après-midi).
+     Le matin = jusqu'à 13 h, l'après-midi = dès 13 h. Le bloc garde le titre « Fermé · Vacances » : le site le voit comme pris (moments_pris), rien à changer côté serveur.
+     Dans une semaine, les jours où elle ne travaille jamais (horaires) sont sautés : ils sont déjà fermés sur son site. */
+  const CG_MID = 13, horCG = d => ((S.site && S.site.donnees && S.site.donnees.horaires) || (typeof brouillon === "function" && (brouillon() || {}).horaires) || [])[(d.getDay() + 6) % 7];
+  const lundiCG = n => { const x = new Date(); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7 + 7 * n); return x; };
+  const semCG = n => { const l = lundiCG(n), t = new Date(); t.setHours(0, 0, 0, 0); const de = n === 0 && t > l ? t : l, a = new Date(l); a.setDate(a.getDate() + 6); return [iso(de), iso(a)]; };
+  /* les jours (dates) à fermer, et les bornes du moment choisi pour chacun */
+  const joursCG = (d, f) => { const L = []; if (!d || !f || f < d) return L; const n = Math.round((new Date(f) - new Date(d)) / 864e5) + 1; if (n > 60) return L;
+    for (let i = 0; i < n; i++) { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() + i); if (n > 1 && horCG(x) === null) continue; L.push(x); } return L; };
+  const bornesCG = x => { const a = new Date(x), b = new Date(x); if (CG.moment === "ap") a.setHours(CG_MID, 0, 0, 0); if (CG.moment === "ma") b.setHours(CG_MID, 0, 0, 0); else b.setHours(23, 59, 0, 0); return [a, b]; };
+  const libCG = n => CG.moment === "ma" ? (n > 1 ? "ces " + n + " matins" : "ce matin-là") : CG.moment === "ap" ? (n > 1 ? "ces " + n + " après-midis" : "cet après-midi") : (n > 1 ? "ces " + n + " jours" : "ce jour");
+  const feuilleConges = () => { const j = S.jour, d = CG.du || iso(j), f = CG.au || d, n = joursCG(d, f).length || 1, sem = [0, 1, 2].find(k => { const [a, b] = semCG(k); return a === d && b === f; });
     ouvre(`<h3 class="cg-t">Fermer mon salon</h3><div class="sous">Ces jours-là sont bloqués dans ton agenda.</div>
       <div class="su-puces cg-p">${["Vacances", "Jour off", "Formation"].map(x => `<button data-su="cg-r" data-r="${x}" class="${CG.raison === x ? "on" : ""}">${x}</button>`).join("")}</div>
+      <div class="lab2">Toute une semaine</div><div class="su-puces cg-p cg-sem">${["Cette semaine", "La suivante", "Dans 2 sem."].map((x, k) => `<button data-su="cg-sem" data-n="${k}" class="${sem === k ? "on" : ""}">${x}</button>`).join("")}</div>
       <div class="lab2">Du</div><input class="champ su-champ" id="cg-du" type="date" value="${d}"><div class="lab2">Au</div><input class="champ su-champ" id="cg-au" type="date" value="${f}">
-      <button class="btn cg-b" data-su="cg-ok" style="margin-top:16px">Fermer ${n > 1 ? "ces " + n + " jours" : "ce jour"}</button>
+      <div class="lab2">Quel moment ?</div><div class="su-puces cg-p cg-mo">${[["jour", "La journée"], ["ma", "Le matin"], ["ap", "L’après-midi"]].map(([k, x]) => `<button data-su="cg-mo" data-m="${k}" class="${(CG.moment || "jour") === k ? "on" : ""}">${x}</button>`).join("")}</div>
+      <button class="btn cg-b" data-su="cg-ok" style="margin-top:16px">Fermer ${libCG(n)}</button>
       <div class="sous" style="margin-top:10px;font-size:12px">Pour rouvrir un jour : touche le bloc « Fermé » dans l’agenda, puis « Annuler le rendez-vous ».</div>`); };
   const ag0 = VUES.ag;
   VUES.ag = () => { const h = ag0().replace(/<strong>00:00 – 23:59<\/strong> /g, ""), rep = '<button data-a="mois"';
@@ -118,16 +133,25 @@
     else if (k === "rep-ok") { const r = REP.r, deb = new Date(a.dataset.d), fin = new Date(+deb + (new Date(r.fin) - new Date(r.debut))); a.disabled = true;
       const { error } = await sb.from("rendez_vous").insert({ cliente_id: r.cliente_id, prestation_id: r.prestation_id || null, titre: r.titre || titreRdv(r) || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: r.prix ?? null });
       if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); } await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit("Rendez-vous pris ✓"); }
-    else if (k === "conges") { CG = { raison: "Vacances" }; feuilleConges(); }
+    else if (k === "conges") { CG = { raison: "Vacances", moment: "jour" }; feuilleConges(); }
     else if (k === "cg-r") { CG.du = $("#cg-du", E).value; CG.au = $("#cg-au", E).value; CG.raison = a.dataset.r; feuilleConges(); }
-    else if (k === "cg-ok") { const d = $("#cg-du", E).value, f = $("#cg-au", E).value; if (!d || !f || f < d) return dit("Vérifie les deux dates"); const n = Math.round((new Date(f) - new Date(d)) / 864e5) + 1; if (n > 60) return dit("60 jours au maximum");
-      const jours = []; for (let i = 0; i < n; i++) { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() + i); const y = new Date(x); y.setHours(23, 59, 0, 0); jours.push({ cliente_id: null, prestation_id: null, titre: "Fermé · " + CG.raison, debut: x.toISOString(), fin: y.toISOString(), prix: null }); }
-      /* P-58 (04/12) : un jour déjà fermé ne l'est pas une 2e fois (avant : 2 blocs « Fermé », à rouvrir 2 fois) */
-      const dejaF = x => prisLe(new Date(x.debut)).some(r => !r.cliente_id && /^Fermé/.test(r.titre || "")), deja = jours.filter(dejaF).length;
-      if (deja === jours.length) return dit(n > 1 ? "Ces jours sont déjà fermés" : "Ce jour est déjà fermé"); for (let i = jours.length - 1; i >= 0; i--) if (dejaF(jours[i])) jours.splice(i, 1);
-      const pris = jours.filter(x => prisLe(new Date(x.debut)).some(r => r.cliente_id)).length; if (pris) return dit(pris > 1 ? "Il y a déjà des rendez-vous ces jours-là : décale-les d’abord" : "Il y a déjà des rendez-vous ce jour-là : décale-les d’abord");
+    else if (k === "cg-sem") { [CG.du, CG.au] = semCG(+a.dataset.n); feuilleConges(); }
+    else if (k === "cg-mo") { CG.du = $("#cg-du", E).value; CG.au = $("#cg-au", E).value; CG.moment = a.dataset.m; feuilleConges(); }
+    else if (k === "cg-ok") { const d = $("#cg-du", E).value, f = $("#cg-au", E).value; if (!d || !f || f < d) return dit("Vérifie les deux dates"); if (Math.round((new Date(f) - new Date(d)) / 864e5) + 1 > 60) return dit("60 jours au maximum");
+      const L = joursCG(d, f); if (!L.length) return dit("Tu ne travailles pas ces jours-là : ils sont déjà fermés");
+      const jours = L.map(x => { const [deb, fin] = bornesCG(x); return { cliente_id: null, prestation_id: null, titre: "Fermé · " + CG.raison, debut: deb.toISOString(), fin: fin.toISOString(), prix: null }; });
+      /* ce qui touche le moment choisi (et pas toute la journée) */
+      const touche = (x, r) => new Date(r.debut) < new Date(x.fin) && new Date(r.fin) > new Date(x.debut);
+      /* les jours dans 2 semaines ne sont pas forcément chargés : on demande à la base ce qui est déjà pris (sinon, ce qu'on a en mémoire) */
+      let R = null; try { const q = await sb.from("rendez_vous").select("id,cliente_id,titre,debut,fin,statut").lt("debut", jours[jours.length - 1].fin).gt("fin", jours[0].debut).neq("statut", "annule"); if (!q.error && Array.isArray(q.data)) R = q.data; } catch (x) {}
+      const prisLe = d => R ? R.concat(S.rdv || []).filter((r, i, l) => r.statut !== "annule" && memeJour(new Date(r.debut), d) && l.findIndex(y => y.id === r.id) === i) : prisLe0(d);
+      /* P-58 (04/12) : un moment déjà fermé ne l'est pas une 2e fois (avant : 2 blocs « Fermé », à rouvrir 2 fois) */
+      const dejaF = x => prisLe(new Date(x.debut)).some(r => !r.cliente_id && /^Fermé/.test(r.titre || "") && new Date(r.debut) <= new Date(x.debut) && new Date(r.fin) >= new Date(x.fin)), deja = jours.filter(dejaF).length;
+      if (deja === jours.length) return dit(jours.length > 1 ? "C’est déjà fermé" : "C’est déjà fermé ce jour-là"); for (let i = jours.length - 1; i >= 0; i--) if (dejaF(jours[i])) jours.splice(i, 1);
+      const pris = jours.filter(x => prisLe(new Date(x.debut)).some(r => r.cliente_id && touche(x, r))).length; if (pris) return dit(pris > 1 ? "Il y a déjà des rendez-vous à ces moments-là : décale-les d’abord" : "Il y a déjà un rendez-vous à ce moment-là : décale-le d’abord");
       a.disabled = true; const { error } = await sb.from("rendez_vous").insert(jours); if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
-      await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit((jours.length > 1 ? jours.length + " jours fermés ✓" : "Jour fermé ✓") + (deja ? ` (${deja} ${deja > 1 ? "l’étaient" : "l’était"} déjà)` : "")); }
+      const fait = jours.length, mot = CG.moment === "ma" ? ["matin fermé", "matins fermés"] : CG.moment === "ap" ? ["après-midi fermé", "après-midis fermés"] : ["Jour fermé", "jours fermés"];
+      await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit((fait > 1 ? fait + " " + mot[1] : mot[0].replace(/^./, c => c.toUpperCase())) + " ✓" + (deja ? ` (${deja} ${deja > 1 ? "l’étaient" : "l’était"} déjà)` : "")); }
   }, true);
   document.addEventListener("change", e => { if (e.target.id === "cg-du" || e.target.id === "cg-au") { CG.du = $("#cg-du", E).value; CG.au = $("#cg-au", E).value; if (CG.au < CG.du) CG.au = CG.du; feuilleConges(); } });
 
