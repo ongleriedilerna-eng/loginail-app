@@ -137,6 +137,10 @@
       <div class="sous" style="margin-top:10px;font-size:12px">Pour rouvrir un jour : touche le bloc « Fermé » dans l’agenda, puis « Annuler le rendez-vous ».</div>`);
     peintCG(); };
   /* toucher / glisser sur les chiffres : le 1er jour touché dit si on ajoute ou si on enlève ; tout ce qui est entre lui et le doigt suit */
+  const poseCG = async (jours, deja, a) => { const { error } = await sb.from("rendez_vous").insert(jours); if (error) { if (a) a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
+    CG.attente = null; const fait = jours.length, mot = CG.moment === "ma" ? ["matin fermé", "matins fermés"] : CG.moment === "ap" ? ["après-midi fermé", "après-midis fermés"] : ["Jour fermé", "jours fermés"];
+    const pv = { jours: jours.map(x => { const d = new Date(x.debut); d.setHours(0, 0, 0, 0); return d; }), moment: CG.moment };
+    await chargeSemaine(); chargeVisites(); ferme(); rendu(); document.dispatchEvent(new CustomEvent("loginail-ferme", { detail: pv })); dit((fait > 1 ? fait + " " + mot[1] : mot[0].replace(/^./, c => c.toUpperCase())) + " ✓" + (deja ? ` (${deja} ${deja > 1 ? "l’étaient" : "l’était"} déjà)` : "")); };
   let DR = null;
   const sousDoigt = e => { const el = document.elementFromPoint(e.clientX, e.clientY), c = el && el.closest && el.closest(".cg-jours>[data-cgd]"); return c && DR.cs.indexOf(c); };
   const appliqueCG = i => { if (i == null || i < 0) return; CG.sel = new Set(DR.avant); const [a, b] = DR.a <= i ? [DR.a, i] : [i, DR.a];
@@ -201,15 +205,28 @@
       /* ce qui touche le moment choisi (et pas toute la journée) */
       const touche = (x, r) => new Date(r.debut) < new Date(x.fin) && new Date(r.fin) > new Date(x.debut);
       /* les jours dans 2 semaines ne sont pas forcément chargés : on demande à la base ce qui est déjà pris (sinon, ce qu'on a en mémoire) */
-      let R = null; try { const q = await sb.from("rendez_vous").select("id,cliente_id,titre,debut,fin,statut").lt("debut", jours[jours.length - 1].fin).gt("fin", jours[0].debut).neq("statut", "annule"); if (!q.error && Array.isArray(q.data)) R = q.data; } catch (x) {}
+      let R = null; try { const q = await sb.from("rendez_vous").select("id,cliente_id,titre,debut,fin,statut,clientes(prenom,nom)").lt("debut", jours[jours.length - 1].fin).gt("fin", jours[0].debut).neq("statut", "annule"); if (!q.error && Array.isArray(q.data)) R = q.data; } catch (x) {}
       const prisLe = d => R ? R.concat(S.rdv || []).filter((r, i, l) => r.statut !== "annule" && memeJour(new Date(r.debut), d) && l.findIndex(y => y.id === r.id) === i) : prisLe0(d);
       /* P-58 (04/12) : un moment déjà fermé ne l'est pas une 2e fois (avant : 2 blocs « Fermé », à rouvrir 2 fois) */
       const dejaF = x => prisLe(new Date(x.debut)).some(r => !r.cliente_id && /^Fermé/.test(r.titre || "") && new Date(r.debut) <= new Date(x.debut) && new Date(r.fin) >= new Date(x.fin)), deja = jours.filter(dejaF).length;
       if (deja === jours.length) return dit(jours.length > 1 ? "C’est déjà fermé" : "C’est déjà fermé ce jour-là"); for (let i = jours.length - 1; i >= 0; i--) if (dejaF(jours[i])) jours.splice(i, 1);
-      const pris = jours.filter(x => prisLe(new Date(x.debut)).some(r => r.cliente_id && touche(x, r))).length; if (pris) return dit(pris > 1 ? "Il y a déjà des rendez-vous à ces moments-là : décale-les d’abord" : "Il y a déjà un rendez-vous à ce moment-là : décale-le d’abord");
-      a.disabled = true; const { error } = await sb.from("rendez_vous").insert(jours); if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
-      const fait = jours.length, mot = CG.moment === "ma" ? ["matin fermé", "matins fermés"] : CG.moment === "ap" ? ["après-midi fermé", "après-midis fermés"] : ["Jour fermé", "jours fermés"];
-      await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit((fait > 1 ? fait + " " + mot[1] : mot[0].replace(/^./, c => c.toUpperCase())) + " ✓" + (deja ? ` (${deja} ${deja > 1 ? "l’étaient" : "l’était"} déjà)` : "")); }
+      /* 07/12 (Marie : « une fois qu'on appuie sur Fermer ces jours, ça ne fait rien ») : avant, s'il y avait déjà des clientes, un petit message de 2 s
+         disait « décale-les d'abord » et rien ne se passait. Maintenant un vrai écran : qui est déjà prise, et elle choisit
+         (fermer quand même : ses clientes gardent leur rendez-vous, le site ne prend plus personne d'autre ; ou seulement les jours libres ; ou d'autres jours). */
+      const conflits = jours.flatMap(x => prisLe(new Date(x.debut)).filter(r => r.cliente_id && touche(x, r))).filter((r, i, l) => l.findIndex(y => y.id === r.id) === i).sort((x, y) => String(x.debut).localeCompare(String(y.debut)));
+      if (conflits.length) { const libres = jours.filter(x => !conflits.some(r => touche(x, r))); CG.attente = { jours, libres, deja };
+        const nomC = r => { const c = r.clientes || (S.clientes || []).find(x => x.id === r.cliente_id); return c ? nomCli(c) : "Une cliente"; };
+        const quand = r => { const d = new Date(r.debut); return `${JOURS[(d.getDay() + 6) % 7].toLowerCase()} ${d.getDate()} ${MOIS[d.getMonth()]} · ${d.getHours()} h${d.getMinutes() ? " " + p2(d.getMinutes()) : ""}`; };
+        const n = conflits.length;
+        return ouvre(`<h3 class="cg-t">${n > 1 ? n + " clientes ont déjà rendez-vous" : "Une cliente a déjà rendez-vous"}</h3><div class="sous">Ces jours-là, ${n > 1 ? "elles sont" : "elle est"} déjà dans ton planning.</div>
+          <div class="su-carte cg-conf">${conflits.slice(0, 8).map(r => `<div class="su-lg"><div>${esc(nomC(r))}<span>${quand(r)}</span></div></div>`).join("")}${n > 8 ? `<div class="su-lg"><div>Et ${n - 8} de plus</div></div>` : ""}</div>
+          <button class="btn" data-su="cg-force" style="margin-top:16px">Fermer quand même</button>
+          <div class="sous" style="margin-top:8px;font-size:12.5px;text-align:center">${n > 1 ? "Tes clientes gardent leur rendez-vous" : "Ta cliente garde son rendez-vous"}. Ton site ne prend plus personne d’autre.</div>
+          ${libres.length ? `<button class="btn clair" data-su="cg-libres" style="margin-top:12px">Fermer seulement ${libres.length > 1 ? "les " + libres.length + " jours libres" : "le jour libre"}</button>` : ""}
+          <button class="btn clair" data-su="cg-retour" style="margin-top:8px">Choisir d’autres jours</button>`); }
+      a.disabled = true; await poseCG(jours, deja, a); }
+    else if (k === "cg-force" || k === "cg-libres") { const A = CG.attente; if (!A) return; a.disabled = true; await poseCG(k === "cg-force" ? A.jours : A.libres, A.deja, a); }
+    else if (k === "cg-retour") { CG.attente = null; feuilleConges(); }
   }, true);
   document.addEventListener("change", e => { if (e.target.id === "cg-du" || e.target.id === "cg-au") { CG.du = $("#cg-du", E).value; CG.au = $("#cg-au", E).value; if (CG.au < CG.du) CG.au = CG.du; CG.sel = plageCG(CG.du, CG.au); CG.touche = true; feuilleConges(); } });
 
