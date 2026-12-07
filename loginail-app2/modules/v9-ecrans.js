@@ -47,7 +47,7 @@
     return h.every(x => x.d === h[0].d && x.f === h[0].f) ? hh(h[0].d) + " – " + hh(h[0].f) : "Pas les mêmes heures chaque jour"; };
   const nbPresta = () => { try { return String(prestasDispo().length); } catch (x) { return String((B().prestations || []).length); } };
   /* ---------- RÉGLAGES ---------- */
-  const NOMS = { ciel: "Ciel", nuit: "Bleu nuit", lagon: "Lagon", sauge: "Sauge", kaki: "Kaki", sable: "Sable", terracotta: "Terracotta", mandarine: "Mandarine", rouge: "Rouge", cerise: "Cerise", bordeaux: "Bordeaux", poudre: "Rose poudré", bonbon: "Rose bonbon", fuchsia: "Fuchsia", lilas: "Lilas", mauve: "Mauve", prune: "Prune", aubergine: "Aubergine", taupe: "Taupe", chocolat: "Chocolat", graphite: "Graphite" };
+  const NOMS = { ciel: "Ciel", nuit: "Bleu nuit", lagon: "Lagon", sauge: "Sauge", kaki: "Kaki", sable: "Sable", terracotta: "Terracotta", mandarine: "Mandarine", rouge: "Rouge", cerise: "Cerise", bordeaux: "Bordeaux", poudre: "Rose poudré", bonbon: "Rose bonbon", fuchsia: "Fuchsia", lilas: "Lilas", mauve: "Mauve", prune: "Prune", aubergine: "Aubergine", taupe: "Taupe", chocolat: "Chocolat", graphite: "Graphite", pervenche: "Pervenche", roi: "Bleu roi", turquoise: "Turquoise", menthe: "Menthe", sapin: "Vert sapin", moutarde: "Moutarde", peche: "Pêche", corail: "Corail", pistache: "Pistache", vieuxrose: "Vieux rose", moka: "Moka" };
   const re1 = VUES.re;
   VUES.re = () => {
     const h = re1(), f = dom(h), k1 = f.querySelector(".k"); if (!k1) return h;
@@ -82,6 +82,17 @@
     /* abonnée : ce qui se règle derrière ces interrupteurs (avant, rangé dans « Autres réglages », et le SMS d'anniversaire n'était nulle part) */
     if (q("[data-pro-sw]")) plusL.push(L('[data-a="ms-bon"]', { ico: "euro", t: "Acompte, retard, annulation" }), L('[data-a="sms-info"]', { ico: "message", t: "Mon message de rappel", s: "Voir le message et recevoir un essai" }),
       ligne({ ico: "gateau", t: "Mon SMS d’anniversaire", s: "Le message envoyé le jour J", at: ' data-a="ms-anniv"' }), L(".ligne[data-jc]", { ico: "agenda", t: "Clientes par jour, au maximum" }));
+    /* 07/12 (Marie : « acompte à la réservation et acompte, retard, annulation, c'est similaire, faut pas qu'ils soient ensemble ? » ; « rappel SMS la veille
+       et mon message de rappel, SMS d'anniversaire et mon SMS d'anniversaire, les deux similaires » ; « carte cadeau et carte fidélité peuvent être à côté ») :
+       chaque réglage juste SOUS son interrupteur, en ligne rattachée (sans pastille, décalée) ; la carte cadeau part à côté de la carte de fidélité. */
+    let cadeau7 = "";
+    { const pris7 = new Set(), pr = re => { const i = plusL.findIndex((h, k) => !pris7.has(k) && re.test(h)); if (i < 0) return ""; pris7.add(i); return plusL[i]; };
+      const sous = h => h ? h.replace('<div class="v9l', '<div class="v9l v9l-sous') : "";
+      const res = pr(/<b>Réservation en ligne/), jc = pr(/<b>Clientes par jour/), ac = pr(/<b>Acompte à la réservation/), bon = pr(/<b>Acompte, retard, annulation/),
+        rs = pr(/<b>Rappel SMS la veille/), mr = pr(/<b>Mon message de rappel/), an = pr(/<b>SMS d’anniversaire/), ma = pr(/<b>Mon SMS d’anniversaire/);
+      cadeau7 = pr(/<b>Carte cadeau/);
+      const reste7 = plusL.filter((h, k) => !pris7.has(k));
+      plusL.splice(0, plusL.length, res, sous(jc), ac, sous(bon), rs, sous(mr), an, sous(ma), ...reste7); }
     const groupes = [
       groupe("Mon appli", [ligne({ ico: "palette", t: "Nuancier de mon appli", val: NOMS[teinte] || "Ciel", at: ' data-v9f="couleur"' }),
         q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", s: "Le fond de mon site au-dessus de l’agenda", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : "",
@@ -93,7 +104,7 @@
         agSw ? ligne({ ico: "agenda", t: "L’agenda suit mes horaires", s: agMes ? "Non : les heures choisies dessous" : "Oui : tes heures d’ouverture", inter: inter(prends(agSw)), fixe: 1 }) : "",
         agMes ? (prends(agMes), agendaH(agMes)) : ""]),
       groupe("Avec Loginail Plus", plusL),
-      groupe("Fidélité et avis", [fidOn ? ligne({ ico: "carte", t: "Carte de fidélité", s: fidS, at: ' data-v9f="fid"' }) : "",
+      groupe(cadeau7 ? "Cartes et avis" : "Fidélité et avis", [cadeau7, fidOn ? ligne({ ico: "carte", t: "Carte de fidélité", s: fidS, at: ' data-v9f="fid"' }) : "",
         (avOn || sec["Avis Google"]) ? ligne({ ico: "etoile", t: "Avis Google", s: avOn && /\bon\b/.test(avOn.className) ? "Tu demandes des avis chaque soir" : "Ajoute le lien de ta fiche Google", at: ' data-v9f="avis"' }) : ""]),
       groupe("Mon activité", [L('[data-su="bilan"]', { ico: "bilan", t: "Mon bilan", s: "Ce que j’ai gagné ce mois-ci" }), L('[data-a="caisse"]', { ico: "caisse", t: "Ma caisse", s: "Ce que j’encaisse" }),
         L('[data-su="msg"]', { ico: "relance", t: "Mon message de relance", s: "Pour les clientes pas revenues" }),
@@ -138,7 +149,6 @@
       L('[data-a="ms-horaires"]', { ico: "horloge", t: "Mes horaires", s: resumeH(b), val: jours(b) }),
       /* 06/12 (Marie : « fermer ce jour sert à rien […] si elle veut fermer un jour dans son site, on devrait mettre cette fonctionnalité dans Mon site ») :
          le cadenas du Planning est enlevé (jour-complet.js) ; fermer des jours (vacances, jour off, formation) se fait ici. Même fenêtre qu'avant (suite.js). */
-      ligne({ ico: "cadenas", t: "Fermer des jours", s: "Vacances, jour off : ton site ne prend personne", at: ' data-su="conges" data-plus="1"' }),
       L('[data-a="ms-adresse"]', { ico: "lieu", t: "Adresse", s: "", val: ville }),
       L('[data-a="ms-bon"]', { ico: "euro", t: "Acompte, retard, annulation", s: "Montrés à ta cliente avant qu’elle réserve" }),
       /* 04/12 (R-17) : l'adresse prévue, et quand elle marchera (avant, « Pas encore en ligne » puis l'écran Loginail Plus sans explication) */
@@ -147,13 +157,25 @@
     const par = k1.parentNode, enfants = [...par.children], i0 = enfants.indexOf(k1);
     enfants.slice(i0).forEach(n => n.remove());
     par.appendChild(dom(groupe("Ce que voient tes clientes", voient) + groupe("Infos pratiques", infos)));
-    /* 07/12 (Marie : « tu me mets le cadenas pour fermer des jours également en haut, comme les autres, le rond à droite ») :
-       un rond cadenas en haut à droite de Mon site, qui ouvre la même fenêtre que la ligne « Fermer des jours » */
-    const ronds = f.querySelector(".v-haut .v-ronds");
-    if (ronds && !ronds.querySelector('[data-su="conges"]')) ronds.insertAdjacentHTML("beforeend", '<button class="v-rondb si-cad" data-su="conges" data-plus="1" aria-label="Fermer des jours"></button>');
+    /* 07/12 soir (Marie : « le bouton pour fermer les jours ou semaines doit être dans le planning plutôt ») : plus de ligne ni de rond « Fermer des jours » ici ; le rond est en haut du Planning (plus bas) */
     const d = document.createElement("div"); d.appendChild(f); return d.innerHTML;
   };
 
+
+  /* ---------- FERMER DES JOURS (07/12 soir, Marie : « le bouton pour fermer les jours ou semaines doit être dans le planning plutôt ») ----------
+     Un rond cadenas en haut du Planning, avec les autres ronds (avant « Mes dispos ») : il ouvre « Fermer mon salon » (suite.js),
+     déjà sur la vue où elle est (Jour, Semaine ou Mois). L'ancien cadenas de jour-complet.js reste caché. */
+  { const st = document.createElement("style");
+    /* avec 3 ronds (attente, cadenas, dispos), ils touchaient les 3 traits : un peu plus petits et serrés  */
+    const A = 'html.v9 body #E .vue[data-p="ag"] .tete .v-ronds';
+    st.textContent = `${A}:has(>.cg-cad):has(>.at-rond){gap:6px!important}${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb{width:36px!important;height:36px!important;min-width:36px!important}
+${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height:18px!important}
+@media (max-width:350px){${A}:has(>.cg-cad):has(>.at-rond){gap:4px!important}${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb{width:34px!important;height:34px!important;min-width:34px!important}}`;
+    document.head.appendChild(st); }
+  const agF = VUES.ag;
+  VUES.ag = () => { const h = agF(); if (h.includes("cg-cad") || !h.includes('<div class="v-ronds">')) return h;
+    const r = '<button class="v-rondb cg-cad" data-su="conges" data-plus="1" aria-label="Fermer des jours"></button>', m = h.search(/<button[^>]*data-md="ouvre"/);
+    return m >= 0 ? h.slice(0, m) + r + h.slice(m) : h.replace('<div class="v-ronds">', '<div class="v-ronds">' + r); };
 
   /* ---------- PLANNING (Marie : « si on a le rond dans Jour sur les chiffres, je veux le rond aussi dans Semaine et Mois ») ---------- */
   const ag1 = VUES.ag;
@@ -188,7 +210,7 @@
   /* ---------- les bulles du haut (Marie : « cloche, point d'interrogation, place en attente… je préfère celles de la maquette ») ----------
      Même taille (40 px), blanches, ombre légère, icônes au trait de la maquette (20 px) ; le « ? » écrit ; le + des Clientes blanc comme les autres. */
   const PB = {"cloche": "<path d=\"M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8\"/><path d=\"M10.3 20a1.9 1.9 0 0 0 3.4 0\"/>", "sablier": "<path d=\"M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9\"/>", "bloquer": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M5.6 5.6l12.8 12.8\"/>", "dispos": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4\"/>", "import": "<path d=\"M12 3v12M7 10l5 5 5-5M4 21h16\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "partage": "<path d=\"M12 3v12M7.5 7.5L12 3l4.5 4.5\"/><path d=\"M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1\"/>", "trier": "<path d=\"M4 7h16M7 12h10M10 17h4\"/>", "cadenas": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>"};
-  const ICB = [['[data-v-cloche]', "cloche"], ['[data-at="voir"],[data-atp="voir"]', "sablier"], ['.si-cad[data-su="conges"]', "cadenas"], ['[data-su="conges"]', "bloquer"], ['[data-md="ouvre"]', "dispos"],
+  const ICB = [['[data-v-cloche]', "cloche"], ['[data-at="voir"],[data-atp="voir"]', "sablier"], ['.cg-cad[data-su="conges"]', "cadenas"], ['[data-su="conges"]', "bloquer"], ['[data-md="ouvre"]', "dispos"],
     ['[data-s5="plusieurs"]', "import"], ['[data-a="cli-nouv"]', "plus"], ['[data-a="bio"]', "partage"]];
   const bulles = () => {
     E.querySelectorAll(".vue :is(.v-ronds,.v-btns)>button:not([data-v9b])").forEach(b => {
@@ -404,6 +426,11 @@ html.v9 #E .v9l:active{background:#F1F5FA;transition:none}
 html.v9 #E .v9l.fixe{cursor:default}html.v9 #E .v9l.fixe:active{background:#fff}
 html.v9 #E .v9l+.v9l::before{content:"";position:absolute;top:0;left:64px;right:0;border-top:.5px solid rgba(31,43,64,.08)}
 html.v9 #E .v9l-ico{width:34px;height:34px;border-radius:10px;background:var(--n9-past,#E6F1FB);display:grid;place-items:center;flex:none;color:var(--n9-bleu,#2F4C7A)}
+/* 07/12 : la ligne rattachée à l'interrupteur du dessus (ex. « Mon message de rappel » sous « Rappel SMS la veille ») : même retrait que le texte, sans pastille, sans trait au-dessus */
+html.v9 #E .v9l.v9l-sous{min-height:48px;padding-top:4px;padding-bottom:10px}
+html.v9 #E .v9l.v9l-sous .v9l-ico{visibility:hidden;height:0}
+html.v9 #E .v9l.v9l-sous .v9l-txt b{font-weight:400;font-size:15px;color:var(--n9-bleu,#2F4C7A)}
+html.v9 #E .v9l.v9l-sous::before,html.v9 #E .v9l.v9l-sous::after{border-top:0!important;box-shadow:none!important}
 html.v9 #E .v9l-txt{flex:1;min-width:0}
 html.v9 #E .v9l-txt b{display:block;font:500 16px/1.25 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
 html.v9 #E .v9l-txt span{display:block;font:400 14px/1.3 Jost,sans-serif;color:var(--n9-gris,#6E7A8E);margin-top:2px}
