@@ -9,6 +9,7 @@
   /* 07/12 (Marie : « loginail.fr est écrit trop petit, ça ne fait pas assez de pub ») : la marque en grand, dans l'écriture Loginail (General Sans 700,
      LOGINAIL en majuscules, D202), plus foncée ; même place qu'avant, sur les 3 images (semaine, mois, une heure) */
   /* 07/12 suite (Marie : « loginail.fr aussi, la même écriture que L M M et les chiffres, mais plus fin et moins gros ») : Jost 400, espacé */
+  const TITRE_T = 26;   /* 07/12 (Marie : « Mes dispos de janvier et Nouvelle dispo n'ont pas la même typographie ») : UNE taille pour les 3 titres (× K, jamais × k) */
   const MARQUE = (cx, x, y, z) => { z *= .8; cx.save(); cx.globalAlpha = .8; cx.font = `400 ${z}px Jost, sans-serif`; const ls = "letterSpacing" in cx;
     if (ls) cx.letterSpacing = `${.14 * z}px`; cx.fillText("LOGINAIL.FR", x + (ls ? .07 * z : 0), y); cx.restore(); };
   const SIGNATURE = ["mon planning s'est fait tout seul · ", "loginail.fr"];
@@ -296,7 +297,7 @@
       const m = s.nom.split(" "); let best = [s.nom], e = 1e9; for (let i = 1; i < m.length; i++) { const x = [m.slice(0, i).join(" "), m.slice(i).join(" ")], d = Math.max(...x.map(y => cx.measureText(y).width)); if (d < e) { e = d; best = x; } }
       while (Math.max(...best.map(y => cx.measureText(y).width)) > max && fs > 14 * K * k) { fs -= 2; cx.font = police(fs); } return { l: best, fs }; };
     const chDe = n => 19 + n * 13 + 6;   /* 21/11 nuit (Marie : « ça fait pâté ») : plus d'air entre les heures */   /* hauteur d'une case (sans × K) pour n lignes d'heures */
-    const haut = (k, n) => { const N = nom(k); return { N, CH: 18 * K * k + N.l.length * N.fs * 1.05 + (6 + 32 + 14 + 14) * K * k + rangs * (chDe(n) + 4) * K * k + (12 + 13 + 8 + 18 + 14) * K * k }; };
+    const haut = (k, n) => { const N = nom(k); return { N, CH: 18 * K * k + N.l.length * N.fs * 1.05 + (6 + 14 + 14) * K * k + TITRE_T * K + rangs * (chDe(n) + 4) * K * k + (12 + 13 + 8 + 18 + 14) * K * k }; };
     let LIG = 4; while (LIG > 4 && TOP + haut(1, LIG).CH > CB_MAX) LIG--;
     let k = 1, L = haut(1, LIG); for (let n = 0; n < 12 && TOP + L.CH > CB_MAX && k > .6; n++) { k = Math.max(.6, k * (CB_MAX - TOP) / L.CH - .005); L = haut(k, LIG); }
     /* 29/11 (Marie, version B) : comme la semaine, la carte va de 235 à 1585 px (elle grandit jusqu'à × 1,35) ; « réserve ici » tout en bas (1640) */
@@ -308,10 +309,10 @@
     y += 6 * K * k;
     /* « Mes dispos de » + le mois en italique, dans la couleur du site */
     /* 07/12 (Marie : « Mes dispos de décembre, la même écriture que L M M et les chiffres ») : Jost, le mois dans la couleur du site (plus d'italique) */
-    let fT = 27 * K * k; const p1 = "Mes dispos de "; let f1, f2;
-    for (;;) { f1 = f2 = `500 ${fT}px Jost, sans-serif`; cx.font = f1; if (cx.measureText(p1 + nomM).width <= CW - 2 * PX || fT < 16 * K * k) break; fT -= K; }
+    let fT = TITRE_T * K; const p1 = "Mes dispos de "; let f1, f2;
+    for (;;) { f1 = f2 = `500 ${fT}px Jost, sans-serif`; cx.font = f1; if (cx.measureText(p1 + nomM).width <= CW - 2 * PX || fT < 16 * K) break; fT -= K; }
     cx.font = f1; const w1 = cx.measureText(p1).width; cx.font = f2; const w2 = cx.measureText(nomM).width, x0 = W / 2 - (w1 + w2) / 2;
-    cx.textAlign = "left"; cx.font = f1; cx.fillStyle = t; cx.fillText(p1, x0, y + 26 * K * k); cx.font = f2; cx.fillStyle = a; cx.fillText(nomM, x0 + w1, y + 26 * K * k); y += (32 + 14) * K * k;
+    cx.textAlign = "left"; cx.font = f1; cx.fillStyle = t; cx.fillText(p1, x0, y + .82 * TITRE_T * K); cx.font = f2; cx.fillStyle = a; cx.fillText(nomM, x0 + w1, y + .82 * TITRE_T * K); y += TITRE_T * K + 14 * K * k;
     /* le calendrier */
     const gx = 3 * K * k, cw = (CW - 2 * PX - 6 * gx) / 7, ch = chDe(LIG) * K * k, xc = i => X + PX + i * (cw + gx);
     cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = t; cx.globalAlpha = .55; cx.font = `500 ${10.5 * K * k}px Jost, sans-serif`;
@@ -420,7 +421,7 @@
       let fs = 21 * K * k; const f2 = z => { cx.font = `500 ${z}px Jost, sans-serif`; if (ls) cx.letterSpacing = `${.2 * z}px`; };
       f2(fs); while (fs > 10 * K * k && cx.measureText(nomP).width > CW - 2 * PADX) { fs -= .5 * K; f2(fs); }
       cx.fillStyle = a; cx.fillText(nomP, W / 2 + (ls ? .1 * fs : 0), y + 29 * K * k); if (ls) cx.letterSpacing = "0px"; cx.fillStyle = t; }
-    else { y += 8 * K * k; } if (!sem.p) { let fs = 28 * K * k; const p1 = sem.choix ? "Mes " : "Mes dispos de ", p2 = sem.choix ? "dispos" : "la semaine", f1 = z => `500 ${z}px Jost, sans-serif`, f2 = f1;   /* 07/12 : Jost, comme le mois */
+    else { y += 8 * K * k; } if (!sem.p) { let fs = TITRE_T * K; const p1 = sem.choix ? "Mes " : "Mes dispos de ", p2 = sem.choix ? "dispos" : "la semaine", f1 = z => `500 ${z}px Jost, sans-serif`, f2 = f1;   /* 07/12 : Jost, comme le mois */
       const larg = z => { cx.font = f1(z); const w1 = cx.measureText(p1).width; cx.font = f2(z); return [w1, cx.measureText(p2).width]; };
       while (fs > (sem.p ? 15 : 22) * K * k && larg(fs)[0] + larg(fs)[1] > CW - 2 * PADX) fs -= 2;
       const [w1, w2] = larg(fs), x0 = W / 2 - (w1 + w2) / 2; cx.textAlign = "left"; cx.font = f1(fs); cx.fillStyle = t; cx.fillText(p1, x0, y + 32 * K * k); cx.font = f2(fs); cx.fillStyle = a; cx.fillText(p2, x0 + w1, y + 32 * K * k); cx.textAlign = "center"; cx.fillStyle = t; }
@@ -496,7 +497,7 @@
     while (cx.measureText(s.nom).width > CW - 2 * PADX && fs > 14 * K) { fs -= 2; cx.font = pol(fs); }
     let y = TOP + 26 * K + fs * .85; cx.fillStyle = a; cx.fillText(s.nom, W / 2, y);
     /* « Nouvelle dispo » (dispo en italique, couleur du site) */
-    y += 52 * K; { const f1 = `500 ${32 * K}px Jost, sans-serif`, f2 = f1, p1 = tit ? tit[0] : "Nouvelle ", p2 = tit ? tit[1] : "dispo";   /* 07/12 : Jost, comme Mes dispos */
+    y += 52 * K; { const f1 = `500 ${TITRE_T * K}px Jost, sans-serif`, f2 = f1, p1 = tit ? tit[0] : "Nouvelle ", p2 = tit ? tit[1] : "dispo";   /* 07/12 : Jost, comme Mes dispos */
       cx.font = f1; const w1 = cx.measureText(p1).width; cx.font = f2; const w2 = cx.measureText(p2).width, x0 = W / 2 - (w1 + w2) / 2;
       cx.textAlign = "left"; cx.font = f1; cx.fillStyle = t; cx.fillText(p1, x0, y); cx.font = f2; cx.fillStyle = a; cx.fillText(p2, x0 + w1, y); cx.textAlign = "center"; }
     /* 05/12 (Marie : « une place libérée juste pour du semi : faut écrire ce que c'était ») : la prestation, en majuscules espacées (comme Mes dispos, 29/11) ; jamais le prénom */
