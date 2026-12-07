@@ -40,6 +40,11 @@ ${CL} label.cherche input::placeholder{color:var(--n9-gris);opacity:1}
 ${CL} .v-cherche>[data-a="tri-menu"]{position:relative!important;right:auto!important;left:auto!important;top:auto!important;margin:0!important;background:rgba(255,255,255,.7)!important;color:var(--n9-nuit)!important;
   box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 1px 3px rgba(28,43,75,.12),0 4px 12px -6px rgba(28,43,75,.25)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important}
 ${CL} .v-cherche>[data-a="tri-menu"] svg{width:20px;height:20px}
+/* 07/12 (Marie : « le trait pour trier mes clientes, le même que là où il y a Décembre ») : plus de rond blanc, les 3 traits en escalier du Planning
+   (24 px, bouton de 44 px, pâlit quand on le touche) ; quand un tri est choisi, le rond bleu nuit reste pour le dire. Pareil pour trier les prestations. */
+html.v9 body #E#E#E :is(.vue[data-p="cl"] [data-a="tri-menu"],[data-pr-tri]):not(.plein){width:44px!important;height:44px!important;min-width:44px!important;margin:0 -4px 0 -6px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--n9-nuit,#1C2B4B)!important;transform:none!important;-webkit-tap-highlight-color:transparent;transition:opacity .15s!important}
+html.v9 body #E#E#E :is(.vue[data-p="cl"] [data-a="tri-menu"],[data-pr-tri]):not(.plein):active{opacity:.5!important}
+html.v9 body #E#E#E :is(.vue[data-p="cl"] [data-a="tri-menu"],[data-pr-tri]):not(.plein) svg{width:24px!important;height:24px!important}
 /* le menu « Trier mes clientes » : sous le rond, aligné à droite, titre gris, pas de fond sur le choix, la coche à droite */
 ${CL} .v-cherche>.tris{right:44px!important;left:auto!important;top:56px!important;width:250px!important;min-width:0!important;box-sizing:border-box;border-radius:18px!important;padding:6px!important;
   background:rgba(255,255,255,.95)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 18px 40px -10px rgba(28,43,75,.3),0 0 0 .5px rgba(28,43,75,.08)!important;
