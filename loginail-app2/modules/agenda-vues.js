@@ -112,7 +112,7 @@ html.v9 body #E#E#E .vue[data-p="ag"] .av-tete{position:relative;z-index:2;margi
 #E .av-g3 .av-b>.av-n{font-size:12px}#E .av-g3 .av-b>.av-p{font-size:10.5px}
 html.v9 body #E#E#E>.v-fab{width:46px!important;height:46px!important;box-shadow:0 6px 16px -6px rgba(28,43,75,.4)!important}
 html.v9 body #E#E#E>.v-fab svg{width:20px!important;height:20px!important}
-html.v9 body #E#E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso,html.v9 body #E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme){background:color-mix(in srgb,var(--n9-nuit,#1F2B40) 55%,#4F7DC4)!important}`;
+/* :not(.eg-passe) : un perso passé reste pâle (egal-planning.js, 07/12) */html.v9 body #E#E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso:not(.eg-passe),html.v9 body #E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme):not(.eg-passe){background:color-mix(in srgb,var(--n9-nuit,#1F2B40) 55%,#4F7DC4)!important}`;
     document.head.appendChild(s3); }
 
   const min = d => d.getHours() * 60 + d.getMinutes();
