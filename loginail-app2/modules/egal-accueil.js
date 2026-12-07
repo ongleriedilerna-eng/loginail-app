@@ -113,7 +113,7 @@
       let sous2 = "";
       if (r) { const d = new Date(r.debut), t = presta(titreRdv(r)); sous2 = `${JC2[d.getDay()]} ${d.getDate()} ${MC[d.getMonth()]}, ${hFr(d)}${t ? ", " + t : ""}`; }
       return `<div class="v9-r"><div class="v9-av eg-cl${annul ? " eg-annul" : ""}" data-rdv="${esc(id)}" role="button" tabindex="0"><span class="eg-init">${esc(initiales(r, nom))}</span><div class="v9-tx"><b>${esc(nom)}</b>${sous2 ? `<span>${esc(sous2)}</span>` : ""}</div>${annul ? '<span class="v9-val eg-rouge">Annulé</span>' : ""}<span class="v9-chev">${CHEV}</span></div></div>`; });
-    l.outerHTML = `<div class="v9-liste eg-liste">${L.join("")}</div>`;
+    l.outerHTML = `<div class="v9-liste eg-liste eg-cloche">${L.join("")}</div>`;   /* eg-cloche : un appui = le planning (modules/agenda-vues.js, 07/12) */
     if (sous && (n || a)) sous.textContent = [n ? `${n} nouvelle${n > 1 ? "s" : ""}` : "", a ? `${a} annulée${a > 1 ? "s" : ""}` : ""].filter(Boolean).join(", ");
   }
   /* « ? » : 05/12 (Marie : « on met directement Écrire sur WhatsApp ») : plus de questions toutes prêtes, une vraie personne répond.

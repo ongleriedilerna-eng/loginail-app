@@ -78,7 +78,7 @@
     const mes = pr.nextElementSibling, sw = f.querySelector('[data-su="ag-hor"]'), suit = sw && sw.closest(".ligne");
     if (suit) {
       mes.after(suit);
-      if (!sw.classList.contains("on")) {
+      if (false) {   /* 07/12 : « Heures de mon agenda » enlevée (Marie) */
         const [de, a] = heuresAgenda();
         suit.insertAdjacentHTML("afterend", `<div class="ligne ag-h"><div class="t">Mes heures à moi<span>Ton site ne change pas</span></div><div class="ag-sel"><select data-ag="de" aria-label="Début de mon agenda">${options(5, 12, de)}</select>à<select data-ag="a" aria-label="Fin de mon agenda">${options(14, 23, a)}</select></div></div>`);
       }

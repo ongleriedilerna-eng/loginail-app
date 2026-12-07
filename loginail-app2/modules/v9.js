@@ -243,7 +243,10 @@ html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme)::before{bac
 html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme)>b{color:#fff!important}
 html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme)>span{color:rgba(255,255,255,.72)!important}
 html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme) strong{color:rgba(255,255,255,.72)!important}
-html.v9 #E .vue[data-p="ag"] .pap .pr .en-ligne{display:none}
+/* 07/12 (Marie : « un rendez-vous pris en ligne, il faut qu'il soit différent des autres » + « une couleur qui aille à chaque fois qu'elle change de couleur de l'app ») : fond = teinte claire de la couleur de l'appli, étiquette « en ligne » dans son foncé ; suit les 32 couleurs (--v-h1 / --v-fonce) */
+html.v9 body #E#E .vue[data-p="ag"] .pap .pr.ligne-en:not(.v9-suiv):not(.barre){background:color-mix(in srgb,var(--n9-ciel) 55%,#fff)!important;box-shadow:inset 0 0 0 1px var(--n9-ciel)!important}
+html.v9 body #E#E .vue[data-p="ag"] .pap .pr .en-ligne{display:inline-block!important;margin-left:8px!important;padding:2px 8px!important;border-radius:99px!important;background:var(--n9-nuit)!important;color:#fff!important;font:500 11px/1.35 Jost,sans-serif!important;font-style:normal!important;vertical-align:1px!important}
+html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v9-suiv .en-ligne{background:#fff!important;color:var(--n9-nuit)!important}
 html.v9 #E .v9-billet{display:inline-grid;place-items:center;width:20px;height:14px;border-radius:4px;background:var(--n9-bleu);color:#fff;margin-left:6px;vertical-align:1px;font-style:normal}
 html.v9 #E .v9-suiv .v9-billet{background:#fff;color:var(--n9-bleu)}
 html.v9 #E .av-b .v9-billet{position:absolute;top:2px;right:2px;margin:0;width:15px;height:11px;border-radius:3px}
