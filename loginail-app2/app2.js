@@ -407,7 +407,7 @@ function feuilleRdv(id) {
     ${CAISSE() && r.cliente_id && r.statut !== "annule" && r.statut !== "absente" ? (ticketDe(r) ? `<div class="sous" style="text-align:left;margin:12px 0 0">Encaissé ✓ · ticket n° ${esc(ticketDe(r).numero)}</div><button class="btn clair" data-a="qr-voir" data-t="${ticketDe(r).id}" style="margin-top:10px">Revoir son ticket</button>`
       : `<button class="btn" data-a="encaisser" data-id="${r.id}" style="margin-top:16px">Encaisser${prixBouge(r) ? "" : " · " + euros(resteDe(r))}</button>`) : ""}
     ${r.statut === "prevu" ? `<button class="btn${CAISSE() && r.cliente_id ? " clair" : ""}" data-a="statut" data-s="fini" data-id="${r.id}" style="margin-top:${CAISSE() && r.cliente_id ? 8 : 16}px">C’est fini</button>
-    <div class="petits"><button data-a="decaler" data-id="${r.id}">Décaler</button><button data-a="statut" data-s="absente" data-id="${r.id}">Pas venue</button><button data-a="statut" data-s="annule" data-id="${r.id}">Annuler le rendez-vous</button></div>`
+    <div class="petits"><button data-a="decaler" data-id="${r.id}">Décaler</button><button data-a="statut" data-s="absente" data-id="${r.id}">Pas venue</button><button data-a="statut" data-s="annule" data-id="${r.id}">Annuler ${r.cliente_id ? "son" : "le"} rendez-vous</button></div>`
     : `<div class="sous" style="margin-top:14px">${{ fini: "Rendez-vous fini", absente: "Pas venue", annule: "Annulé" }[r.statut]}</div><div class="petits">${r.statut === "annule" ? `<button data-a="rdv-suppr" data-id="${r.id}">Supprimer le créneau</button>` : `<button data-a="statut" data-s="prevu" data-id="${r.id}">Remettre comme prévu</button>`}</div>`}`);
 }
 let N = {};

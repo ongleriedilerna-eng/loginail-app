@@ -71,7 +71,7 @@
     } else if (cas === "en-ligne" || cas === "acompte") {
       titre = cas === "acompte" ? `${elle} a payé un acompte` : `${elle} a réservé en ligne`;
       info = (cas === "acompte" ? "Annule d’abord le rendez-vous, pour appliquer ta règle d’acompte." : `Si tu le supprimes sans rien dire, ${elle} risque de venir. Annule-le d’abord.`) + " Tu pourras le supprimer ensuite.";
-      oui = `<button class="an-oui" data-sr="annuler" data-id="${esc(r.id)}">Annuler le rendez-vous</button>`;
+      oui = `<button class="an-oui" data-sr="annuler" data-id="${esc(r.id)}">Annuler son rendez-vous</button>`;
     } else {
       titre = cas === "ticket" ? "Ce rendez-vous est encaissé" : "Un acompte a été payé";
       info = cas === "ticket" ? "Il a un ticket de caisse : il ne peut pas être supprimé." : "On garde ce rendez-vous : c’est la trace de l’acompte.";
