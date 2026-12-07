@@ -244,7 +244,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     const tel = r.clientes && r.clientes.telephone ? String(r.clientes.telephone).replace(/\s/g, "") : "", prevu = r.statut === "prevu";
     const menu = document.createElement("div"); menu.className = "gi-menu"; menu.setAttribute("role", "menu");
     menu.innerHTML = (tel ? `<button data-gi="tel" role="menuitem">Appeler${IC.tel}</button><button data-gi="sms" role="menuitem">Envoyer un SMS${IC.sms}</button>` : "")
-      + (prevu ? `<button data-gi="dep" role="menuitem">Déplacer${IC.dep}</button><div class="gi-sep"></div><button data-gi="ann" class="rouge" role="menuitem">Annuler le rendez-vous${IC.ann}</button>` : "");
+      + (prevu ? `<button data-gi="dep" role="menuitem">Déplacer${IC.dep}</button><div class="gi-sep"></div><button data-gi="ann" class="rouge" role="menuitem">Annuler ${r.cliente_id ? "son" : "le"} rendez-vous${IC.ann}</button>` : "");
     document.body.append(voile, carte, menu);
     el.classList.add("gi-leve");
     /* le menu sort de la carte (sous elle, ou au-dessus s'il n'y a pas la place) */
