@@ -4,7 +4,7 @@
    Pour que ça tienne, les heures chargées sont plus hautes que les heures vides (voir repartit) ; on ne descend que si la semaine est trop pleine.
    La semaine et le mois n'ont pas de .pap : ils glissent avec leur propre geste (en bas de ce fichier), pareil que la journée. */
 (function () {
-  const CLE = "loginail-agenda-vue", MODES = [["jour", "Jour"], ["semaine", "Semaine"], ["mois", "Mois"]];
+  const CLE = "loginail-agenda-vue", MODES = [["jour", "Jour"], ["3j", "3 jours"], ["semaine", "Semaine"], ["mois", "Mois"]];   /* 07/12 (Marie) : « 3 jours », comme Google Agenda */
   let mode = localStorage.getItem(CLE); if (!MODES.some(m => m[0] === mode)) mode = "jour";
   let moisVu = null, jourVu = "", entre = "", occupe = false, avale = 0;
   /* 27/11 (Marie choisit A) : en Semaine, le mois en grand entre les flèches, les dates dessous */
@@ -98,6 +98,22 @@
 @keyframes av-g-1{from{opacity:.2;transform:translateX(-34px)}}
 @media (prefers-reduced-motion:reduce){#E .av-menu,#E .av-z{animation:none!important;transition:none!important}}`;
   document.head.appendChild(st);
+  /* 07/12 (Marie) : un rond à 3 traits à côté du mois, le « + » plus petit, le rendez-vous perso moins foncé */
+  { const s3 = document.createElement("style");
+    s3.textContent = `#E .av-h1-vide{display:none!important}
+html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem>.av-rond{flex:none;display:grid!important;place-items:center;width:40px;height:40px;min-height:0;margin:0 0 0 12px;padding:0;border-radius:50%;background:#fff;box-shadow:0 2px 10px -4px rgba(0,0,0,.25);color:var(--n9-nuit,#1C2B4B)!important;font-size:0;align-self:center}
+#E .vue[data-p="ag"] .nav-sem>.av-rond svg{width:20px;height:20px;transform:none!important}
+#E .vue[data-p="ag"] .nav-sem>span>b::after{display:none!important}
+html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem>span{flex:0 1 auto!important}
+html.v9 body #E#E#E .vue[data-p="ag"] .av-tete{position:relative;z-index:2;margin-bottom:-46px!important;pointer-events:none}html.v9 body #E#E#E .vue[data-p="ag"] .av-tete .v-ronds{pointer-events:auto}html.v9 body #E#E#E .vue[data-p="ag"] .av-tete+.nav-sem{padding-right:96px;box-sizing:border-box}
+@media (max-width:350px){html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem.av-ng>span>b{font-size:21px!important}html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem>.av-rond{width:36px;height:36px;margin-left:8px}html.v9 body #E#E#E .vue[data-p="ag"] .av-tete+.nav-sem{padding-right:84px}}
+#E .av-g.av-g3{grid-template-columns:26px repeat(3,minmax(0,1fr))}
+#E .av-g3 .av-b{padding:3px 4px 0 6px;border-radius:8px;font-size:11px;line-height:13px}
+#E .av-g3 .av-b>.av-n{font-size:12px}#E .av-g3 .av-b>.av-p{font-size:10.5px}
+html.v9 body #E#E#E>.v-fab{width:46px!important;height:46px!important;box-shadow:0 6px 16px -6px rgba(28,43,75,.4)!important}
+html.v9 body #E#E#E>.v-fab svg{width:20px!important;height:20px!important}
+html.v9 body #E#E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso,html.v9 body #E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme){background:color-mix(in srgb,var(--n9-nuit,#1F2B40) 68%,#fff)!important}`;
+    document.head.appendChild(s3); }
 
   const min = d => d.getHours() * 60 + d.getMinutes();
   /* 25/11 (Marie) : en semaine, le prénom + la 1re lettre du nom (« Léa D. »), pour ne pas confondre deux Léa */
@@ -116,13 +132,15 @@
 
   /* ---------- la semaine ---------- */
   function grille() {
-    const J = [0, 1, 2, 3, 4, 5, 6].map(i => plusJours(S.lundi, i)), HOR = ((brouillon() || (S.site && S.site.donnees) || {}).horaires) || [];
+    const trois = mode === "3j", W = j => (j.getDay() + 6) % 7;
+    const J = trois ? [0, 1, 2].map(i => plusJours(S.jour, i)) : [0, 1, 2, 3, 4, 5, 6].map(i => plusJours(S.lundi, i)), HOR = ((brouillon() || (S.site && S.site.donnees) || {}).horaires) || [];
     let [A, B] = heuresAgenda().map(x => x * 60);
     if (localStorage.getItem("loginail-agenda-horaires") === "oui") {
       const h = HOR.filter(x => x && x.d && x.f), mn = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
       if (h.length) { A = Math.floor(Math.min(...h.map(x => mn(x.d))) / 60) * 60; B = Math.ceil(Math.max(...h.map(x => mn(x.f))) / 60) * 60; }
     }
-    const R7 = J.map(j => S.rdv.filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), j)).map(r => {
+    const SRC = trois ? [...new Map((S.tous || []).concat(S.rdv).map(r => [r.id, Object.assign({}, r, { clientes: r.clientes || (S.clientes || []).find(c => c.id === r.cliente_id) })])).values()] : S.rdv;   /* 3 jours : peut finir sur la semaine d'après */
+    const R7 = J.map(j => SRC.filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), j)).map(r => {
       const d = new Date(r.debut), f = new Date(r.fin), entier = f - d > 20 * 36e5;
       return { r, entier, a: min(d), b: memeJour(d, f) ? min(f) : 1440 };
     }).sort((x, y) => x.a - y.a || y.b - x.b));
@@ -142,7 +160,7 @@
     const pc = m => ((Math.max(A, Math.min(B, m)) - A) / (B - A) * 100).toFixed(3) + "%", H = [], now = new Date(), mn0 = min(now);
     for (let m = A + 60; m < B; m += 60) H.push(m);
     const traits = H.map(m => `<u data-m="${m}" style="top:${pc(m)}"></u>`).join("");
-    return `<div class="av-z av-g${entre}" data-av-z data-debut="${A}" data-fin="${B}"><em></em>${J.map((j, i) => `<button class="av-tj${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}" aria-label="${memeJour(j, now) ? "Aujourd’hui, " : ""}${JOURS[i]} ${j.getDate()} : ouvrir la journée">${memeJour(j, now) ? "auj" : COURT[i].toLowerCase()}.<b>${j.getDate()}</b></button>`).join("")}<div class="av-hh">${H.map(m => `<i data-m="${m}" style="top:${pc(m)}">${m / 60}</i>`).join("")}</div>${J.map((j, i) => `<div class="av-col${HOR[i] === null ? " ferme" : ""}${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}">${traits}${memeJour(j, now) && mn0 > A && mn0 < B ? `<s data-m="${mn0}" style="top:${pc(mn0)}"></s>` : ""}${R7[i].map(x => {
+    return `<div class="av-z av-g${trois ? " av-g3" : ""}${entre}" data-av-z data-debut="${A}" data-fin="${B}"><em></em>${J.map((j, i) => `<button class="av-tj${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}" aria-label="${memeJour(j, now) ? "Aujourd’hui, " : ""}${JOURS[W(j)]} ${j.getDate()} : ouvrir la journée">${memeJour(j, now) ? "auj" : COURT[W(j)].toLowerCase()}.<b>${j.getDate()}</b></button>`).join("")}<div class="av-hh">${H.map(m => `<i data-m="${m}" style="top:${pc(m)}">${m / 60}</i>`).join("")}</div>${J.map((j, i) => `<div class="av-col${HOR[W(j)] === null ? " ferme" : ""}${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}">${traits}${memeJour(j, now) && mn0 > A && mn0 < B ? `<s data-m="${mn0}" style="top:${pc(mn0)}"></s>` : ""}${R7[i].map(x => {
       const nom = String(qui(x.r)), quoi = x.r.cliente_id ? titreRdv(x.r) : "", deb = new Date(x.r.debut), cl = (x.r.cliente_id ? "" : /^Fermé/.test(x.r.titre || "") ? " bloc" : " bloc perso") + (x.r.statut === "fini" ? " fini" : x.r.statut === "absente" ? " abs" : "") + (x.n > 1 ? " etroit" : "");
       return `<button class="av-b${cl}" data-rdv="${esc(x.r.id)}" data-de="${Math.max(A, x.a)}" data-a-min="${Math.min(B, x.b)}"${x.entier ? " data-entier" : ""} aria-label="${esc(`${nom}, ${hm(deb)} – ${hm(new Date(x.r.fin))}${quoi ? ", " + quoi : ""}`)}" style="top:${pc(x.a)};height:calc(${((Math.min(B, x.b) - Math.max(A, x.a)) / (B - A) * 100).toFixed(3)}% - 1px);left:calc(${(x.col / x.n * 100).toFixed(2)}% + 1px);width:calc(${(100 / x.n).toFixed(2)}% - 2px)">${x.entier ? "" : `<span class="av-h">${hm(deb)}</span>`}<span class="av-n${x.r.cliente_id ? "" : " av-p"}">${esc(nom)}</span>${quoi ? `<span class="av-p">${esc(pose(quoi))}</span>` : ""}</button>`; }).join("")}</div>`).join("")}</div>`;
   }
@@ -187,8 +205,11 @@
     t.querySelector(":scope>div>small")?.remove();
     /* 30/11 (D167, Marie : « Je garde B ») : le titre dit la vue (Jour, Semaine ou Mois), dans une pilule blanche avec la flèche
        (avant : « Agenda » + la vue en tout petit dessous, personne ne comprenait qu'on pouvait changer). Maquette : site/idees/agenda-titre-3011.html (B). */
-    h1.innerHTML = `<button class="av-titre" data-av="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Vue ${MODES.find(m => m[0] === mode)[1]}, changer de vue"><span>${MODES.find(m => m[0] === mode)[1]}</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
-    const ns = f.querySelector(".nav-sem>span"); if (ns) { ns.setAttribute("role", "button"); ns.setAttribute("aria-haspopup", "dialog"); ns.title = "Choisir un mois"; }   /* 28/11 : toucher = tous les mois */
+    /* 07/12 (Marie : « à côté de décembre, un rond avec trois traits, comme Google Agenda ») : plus de pilule « Jour ⌄ » */
+    h1.classList.add("av-h1-vide"); h1.innerHTML = "";
+    const ROND = `<button class="av-titre av-rond" data-av="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Vue ${MODES.find(m => m[0] === mode)[1]}, changer de vue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>`;
+    const AVANT07 = `<button class="av-titre" data-av="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Vue ${MODES.find(m => m[0] === mode)[1]}, changer de vue"><span>${MODES.find(m => m[0] === mode)[1]}</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    void AVANT07; const ns = f.querySelector(".nav-sem>span"); if (ns) { ns.insertAdjacentHTML("afterend", ROND); ns.setAttribute("role", "button"); ns.setAttribute("aria-haspopup", "dialog"); ns.title = "Choisir un mois"; }   /* 28/11 : toucher = tous les mois */
     /* 30/11 (Marie : « en semaine c'est joli, il y a marqué décembre comme j'aime ; en mois et en jour, non ») :
        les 3 vues écrivent le mois pareil, en grand entre les flèches (comme le choix des mois), le détail en petit dessous. */
     const majM = d => MOIS[d.getMonth()].replace(/^./, c => c.toUpperCase());
@@ -201,7 +222,16 @@
     f.querySelector(".semaine")?.classList.add("av-cache");
     f.querySelector(".nav-sem .v-ferme")?.remove();   /* en semaine et en mois, ça ne parle pas d'un seul jour */
     const k = [...f.querySelectorAll(".k")].find(x => /rendez-vous/.test(x.textContent)), nav = f.querySelector(".nav-sem");
-    if (mode === "semaine") {
+    if (mode === "3j") {
+      const L = S.jour, F = plusJours(L, 2), fin = plusJours(L, 3);
+      const n = [...new Map((S.tous || []).concat(S.rdv).map(r => [r.id, r])).values()].filter(r => r.cliente_id && r.statut !== "annule" && new Date(r.debut) >= L && new Date(r.debut) < fin).length;
+      if (k) k.textContent = n ? `${n} rendez-vous sur 3 jours` : "Aucun rendez-vous sur ces 3 jours";
+      if (nav) {
+        nav.classList.add("av-ng"); nav.querySelector("span").innerHTML = `<b>${majM(L)}</b><small>${L.getMonth() === F.getMonth() ? `${L.getDate()} – ${F.getDate()} ${MOISC[F.getMonth()]}` : `${L.getDate()} ${MOISC[L.getMonth()]} – ${F.getDate()} ${MOISC[F.getMonth()]}`}</small>`;
+        nav.querySelectorAll(":scope>button:not(.av-rond)").forEach((b, i) => { b.removeAttribute("data-a"); b.dataset.avMois = i ? 1 : -1; b.setAttribute("aria-label", i ? "3 jours d’après" : "3 jours d’avant"); });
+      }
+      pap.outerHTML = grille();
+    } else if (mode === "semaine") {
       const fin = plusJours(S.lundi, 7), n = S.rdv.filter(r => r.cliente_id && r.statut !== "annule" && new Date(r.debut) >= S.lundi && new Date(r.debut) < fin).length;
       /* 27/11 (Marie : « j'avais pas capté que c'est la semaine de décembre », « il faut écrire le mois en grand, pas ma semaine ») :
          le mois de la semaine (celui du jeudi : 30 nov. → 6 déc. = décembre) écrit en grand entre les flèches, les dates dessous. */
@@ -216,7 +246,7 @@
       if (k) k.textContent = "Touche un jour pour l’ouvrir";
       if (nav) {
         nav.classList.add("av-ng"); nav.querySelector("span").innerHTML = `<b>${majM(m)}</b><small>${m.getFullYear()}</small>`;   /* 30/11 : comme la semaine */
-        nav.querySelectorAll("button").forEach((b, i) => { b.removeAttribute("data-a"); b.dataset.avMois = i ? 1 : -1; b.setAttribute("aria-label", i ? "Mois d’après" : "Mois d’avant"); });
+        nav.querySelectorAll(":scope>button:not(.av-rond)").forEach((b, i) => { b.removeAttribute("data-a"); b.dataset.avMois = i ? 1 : -1; b.setAttribute("aria-label", i ? "Mois d’après" : "Mois d’avant"); });
       }
     }
     entre = "";
@@ -294,7 +324,7 @@
     const b = E.querySelector(".vue.on .av-titre"); if (!b) return;
     b.setAttribute("aria-expanded", !!on); if (!on) return;
     const r = b.getBoundingClientRect(), e = E.getBoundingClientRect(), ech = e.width / E.offsetWidth || 1;
-    E.insertAdjacentHTML("beforeend", `<div class="av-menu" role="menu" style="left:${(r.left - e.left) / ech}px;top:${(r.bottom - e.top) / ech + 2}px"><small>Afficher</small>${MODES.map(([k, t]) => `<button data-av="${k}" class="${mode === k ? "on" : ""}" role="menuitemradio" aria-checked="${mode === k}">${t}<span>${mode === k ? "✓" : ""}</span></button>`).join("")}</div>`);
+    E.insertAdjacentHTML("beforeend", `<div class="av-menu" role="menu" style="left:${Math.max(12, Math.min((r.left - e.left) / ech, E.offsetWidth - 232))}px;top:${(r.bottom - e.top) / ech + 2}px"><small>Afficher</small>${MODES.map(([k, t]) => `<button data-av="${k}" class="${mode === k ? "on" : ""}" role="menuitemradio" aria-checked="${mode === k}">${t}<span>${mode === k ? "✓" : ""}</span></button>`).join("")}</div>`);
   }
   const passe = m => { mode = m; try { localStorage.setItem(CLE, m); } catch (e) {} };
 
@@ -341,6 +371,7 @@
   function tourne(d) {
     entre = " av-g" + d;
     if (mode === "mois") { const m = leMois(); moisVu = new Date(m.getFullYear(), m.getMonth() + d, 1); return rendu(); }
+    if (mode === "3j") return va(plusJours(S.jour, 3 * d));
     va(plusJours(S.jour, 7 * d));
   }
 
@@ -472,9 +503,10 @@
     let h, lundi = null, rdv = null; const e0 = entre; entre = "";
     if (mode === "mois") { const m = leMois(), m0 = moisVu; moisVu = new Date(m.getFullYear(), m.getMonth() + d, 1); try { h = calendrier(); } finally { moisVu = m0; } }
     else {
-      lundi = plusJours(S.lundi, 7 * d); const f = plusJours(lundi, 7), avant = { lundi: S.lundi, rdv: S.rdv };
+      const j3 = mode === "3j" ? plusJours(S.jour, 3 * d) : null;   /* 07/12 : en 3 jours, les 3 jours d'après (ou d'avant) */
+      lundi = j3 ? lundiDe(j3) : plusJours(S.lundi, 7 * d); const f = plusJours(lundi, 7), avant = { lundi: S.lundi, rdv: S.rdv, jour: S.jour };
       rdv = (S.tous || []).filter(r => new Date(r.debut) >= lundi && new Date(r.debut) < f).map(r => Object.assign({}, r, { clientes: r.clientes || (S.clientes || []).find(c => c.id === r.cliente_id) }));
-      try { S.lundi = lundi; S.rdv = rdv; h = grille(); } finally { Object.assign(S, avant); }
+      try { S.lundi = lundi; S.rdv = rdv; if (j3) S.jour = j3; h = grille(); } finally { Object.assign(S, avant); }
     }
     entre = e0;
     const t = document.createElement("div"); t.innerHTML = h; const el = t.firstElementChild;
@@ -544,7 +576,7 @@
       if (mode === "mois") { const m = leMois(); moisVu = new Date(m.getFullYear(), m.getMonth() + d, 1); }
       else {
         if (!partiel) sur = { jour: S.jour, lundi: S.lundi, rdv: S.rdv };   /* dernière semaine vraiment lue : on y revient s'il n'y a pas de réseau */
-        S.jour = plusJours(S.jour, 7 * d); S.lundi = g.v[d].lundi; S.rdv = g.v[d].rdv; partiel = true;
+        S.jour = plusJours(S.jour, (mode === "3j" ? 3 : 7) * d); S.lundi = g.v[d].lundi; S.rdv = g.v[d].rdv; partiel = true;
       }
       entre = ""; aRefaire = false; rendu();
       /* le nom du mois arrive du bon côté ; 06/12 (Marie : « le mois bouge ») : en Semaine, seulement s'il change (décembre → janvier) */
