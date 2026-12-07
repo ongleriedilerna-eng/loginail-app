@@ -17,7 +17,7 @@
   /* un jour fermé dans ses horaires (null dans les 7 jours), comme jour-complet.js */
   const horaires = () => { try { const h = (S.site && S.site.donnees && S.site.donnees.horaires) || (typeof brouillon === "function" && (brouillon() || {}).horaires) || []; return Array.isArray(h) && h.length === 7 ? h : null; } catch (x) { return null; } };
   /* un jour de congés posé avec « Fermer mon salon » (bloc sans cliente, titre « Fermé · … ») */
-  const conges = d => (S.tous || []).concat(S.rdv || []).some(r => r && !r.cliente_id && r.statut !== "annule" && /^Fermé/.test(r.titre || "") && meme(new Date(r.debut), d));
+  const conges = d => (S.tous || []).concat(S.rdv || []).some(r => r && !r.cliente_id && r.statut !== "annule" && /^Fermé/.test(r.titre || "") && meme(new Date(r.debut), d) && new Date(r.fin) - new Date(r.debut) >= 20 * 36e5); /* 07/12 : un matin ou un après-midi fermé ne grise pas le jour */
   const nbDe = b => {   /* le nombre de rendez-vous du jour : « 4 rendez-vous » (v9-ecrans.js) ou « 4 rdv » (agenda-vues.js) */
     const i = b.querySelector("i"); if (!i) return 0;
     const t = (i.getAttribute("aria-label") || "") + " " + i.textContent, m = /(\d+)\s*r/.exec(t);
@@ -120,6 +120,10 @@ html.v9 body #E.v9-cg .feuille .v9cg-s{text-align:center!important;font:400 13.5
 html.v9 body #E.v9-cg .feuille .cg-p{display:flex!important;flex-wrap:wrap;gap:8px!important;justify-content:flex-start!important;margin:0 0 14px!important;padding:0!important}
 html.v9 body #E.v9-cg .feuille .cg-p button{flex:none!important;height:40px!important;min-height:0!important;padding:0 15px!important;margin:0!important;border:0!important;border-radius:20px!important;background:#fff!important;color:var(--n9-nuit,#1F2B40)!important;font:400 14px/1 Jost,sans-serif!important;box-shadow:none!important;cursor:pointer;transition:transform .12s ease-out,background .15s,color .15s}
 html.v9 body #E.v9-cg .feuille .cg-p button:active{transform:scale(.95)}
+/* 07/12 : « Toute une semaine » et « Quel moment ? » tiennent sur une ligne, 3 boutons de même largeur */
+html.v9 body #E.v9-cg .feuille .cg-p:is(.cg-sem,.cg-mo){flex-wrap:nowrap!important}
+html.v9 body #E.v9-cg .feuille .cg-p:is(.cg-sem,.cg-mo) button{flex:1 1 0!important;min-width:0!important;padding:0 6px!important;white-space:nowrap}
+@media (max-width:350px){html.v9 body #E.v9-cg .feuille .cg-p:is(.cg-sem,.cg-mo) button{font-size:13px!important;padding:0 4px!important}}
 html.v9 body #E.v9-cg .feuille .cg-p button.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff!important}
 html.v9 body #E.v9-cg .feuille .v9cg-lab{display:block!important;text-align:left!important;font:400 14px/1.3 Jost,sans-serif!important;color:var(--n9-gris,#6E7A8E)!important;text-transform:none!important;letter-spacing:0!important;margin:0 0 6px 2px!important;padding:0!important;opacity:1!important}
 html.v9 body #E.v9-cg .feuille :is(#cg-du,#cg-au){display:block!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;height:50px!important;min-height:0!important;margin:0 0 14px!important;padding:0 14px!important;border:1px solid var(--n9-trait,rgba(31,43,64,.08))!important;border-radius:14px!important;background:#fff!important;box-shadow:none!important;font:400 16px/50px Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40)!important;text-align:left!important;-webkit-appearance:none;appearance:none}

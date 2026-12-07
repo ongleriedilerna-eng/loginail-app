@@ -120,9 +120,10 @@
   const estFerme = r => /^Fermé/.test(r.titre || "");
   const jour0 = x => { const d = new Date(x.debut); d.setHours(0, 0, 0, 0); return +d; };
   const groupe = r => { if (!estFerme(r)) return [r];
-    const L = tous().filter(x => !x.cliente_id && x.titre === r.titre && x.statut !== "annule").sort((a, b) => a.debut.localeCompare(b.debut)), i = L.findIndex(x => x.id === r.id); if (i < 0) return [r];
+    const demi = x => new Date(x.fin) - new Date(x.debut) < 20 * 36e5; if (demi(r)) return [r];
+    const L = tous().filter(x => !x.cliente_id && x.titre === r.titre && x.statut !== "annule" && !demi(x)).sort((a, b) => a.debut.localeCompare(b.debut)), i = L.findIndex(x => x.id === r.id); if (i < 0) return [r];
     let a = i, b = i; while (a > 0 && jour0(L[a]) - jour0(L[a - 1]) <= 864e5 * 1.5) a--; while (b < L.length - 1 && jour0(L[b + 1]) - jour0(L[b]) <= 864e5 * 1.5) b++; return L.slice(a, b + 1); };
-  const periodeTxt = G => { const a = new Date(G[0].debut), b = new Date(G[G.length - 1].debut); return G.length > 1 ? `Du ${a.getMonth() === b.getMonth() ? a.getDate() : jj(a)} au ${jj(b)}` : `Le ${JOURS[(a.getDay() + 6) % 7].toLowerCase()} ${jj(a)}`; };
+  const periodeTxt = G => { const a = new Date(G[0].debut), b = new Date(G[G.length - 1].debut); return G.length > 1 ? `Du ${a.getMonth() === b.getMonth() ? a.getDate() : jj(a)} au ${jj(b)}` : `Le ${JOURS[(a.getDay() + 6) % 7].toLowerCase()} ${jj(a)}` + (new Date(G[0].fin) - a < 20 * 36e5 ? (a.getHours() ? ", l’après-midi" : ", le matin") : ""); };
   const iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
   let VC = null;
   const feuilleBloc = r => { VC = { r, G: groupe(r) };
