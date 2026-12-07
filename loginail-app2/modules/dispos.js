@@ -6,6 +6,10 @@
    Ce fichier est chargé APRÈS vernis.js (il ajoute le bouton sous l'accueil déjà dessiné). */
 (function () {
   const W = 1080, H = 1920, K = 3;                        /* la maquette est dessinée en 360 × 640 : tout × 3 */
+  /* 07/12 (Marie : « loginail.fr est écrit trop petit, ça ne fait pas assez de pub ») : la marque en grand, dans l'écriture Loginail (General Sans 700,
+     LOGINAIL en majuscules, D202), plus foncée ; même place qu'avant, sur les 3 images (semaine, mois, une heure) */
+  const MARQUE = (cx, x, y, z) => { cx.save(); cx.globalAlpha = .88; cx.font = `700 ${z}px LoginailTitre, Jost, sans-serif`; const ls = "letterSpacing" in cx;
+    if (ls) cx.letterSpacing = `${.06 * z}px`; cx.fillText("LOGINAIL.FR", x + (ls ? .03 * z : 0), y); cx.restore(); };
   const SIGNATURE = ["mon planning s'est fait tout seul · ", "loginail.fr"];
   const PAS = 30, MAX = 6;                                 /* les horaires du site de réservation tombent toutes les 30 min ; plus de 6 → « + N autres » */
   const lit = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
@@ -328,7 +332,7 @@
     /* la légende et la petite phrase */
     cx.fillStyle = t; cx.globalAlpha = .7; cx.font = `400 ${11 * K * k}px Jost, sans-serif`; cx.fillText(per.p ? `en couleur = les heures libres pour ${dureeTxt(per.p.vraie)}` : "en couleur = les heures encore libres", W / 2, y + 7 * K * k); cx.globalAlpha = 1; y += (13 + 8) * K * k;
     /* 21/11 nuit (Marie) : plus de « les fêtes partent vite » : à la place, juste « loginail.fr » (et plus de signature en bas) */
-    cx.globalAlpha = .55; cx.font = `400 ${11 * K * k}px Jost, sans-serif`; cx.fillText("loginail.fr", W / 2, y + 9 * K * k); cx.globalAlpha = 1;
+    MARQUE(cx, W / 2, y + 14 * K * k, 17 * K * k);
     /* les 2 charms (en haut, de chaque côté) ; sans charm, des étoiles ✦ */
     const c1 = s.charms[0] && await charmSur(cx, s.charms[0], 10 * K, TOP - 32 * K, 62 * K, -14), c2 = s.charms[1] && await charmSur(cx, s.charms[1], W - 10 * K - 52 * K, TOP - 22 * K, 52 * K, 12);
     if (!c1) { etoileSur(cx, X + 4 * K, TOP - 4 * K, 30 * K); etoileSur(cx, X + 22 * K, TOP - 22 * K, 14 * K); } if (!c2) { etoileSur(cx, W - X - 4 * K, TOP - 2 * K, 24 * K); etoileSur(cx, W - X - 22 * K, TOP - 20 * K, 12 * K); }
@@ -343,7 +347,7 @@
     await Promise.all([chargeFonds(), chargePolices()]);
     { const nom = Object.assign({}, S.site && S.site.donnees, brouillon()).fond; if (nom && !(window.F100 && F100.idx[nom] != null)) await fondsDuSite(); }
     const s = site(), c = document.createElement("canvas"); c.width = W; c.height = H; const cx = c.getContext("2d");
-    await Promise.all([`60px ${s.pol[0]}`, `500 40px 'Cormorant Garamond'`, `600 40px 'Cormorant Garamond'`, `400 40px Italiana`, `300 12px Jost`, `400 12px Jost`, `500 12px Jost`, POLICE_H().replace("{f}", 40)].map(f => document.fonts.load(f, s.nom + "Mes dispos 0123456789hH♡").catch(() => {})));
+    await Promise.all([`700 40px LoginailTitre`, `60px ${s.pol[0]}`, `500 40px 'Cormorant Garamond'`, `600 40px 'Cormorant Garamond'`, `400 40px Italiana`, `300 12px Jost`, `400 12px Jost`, `500 12px Jost`, POLICE_H().replace("{f}", 40)].map(f => document.fonts.load(f, s.nom + "Mes dispos 0123456789hH♡").catch(() => {})));
     await fond(cx, s);
     /* les couleurs de la carte : claire sur un fond clair, sombre sur un fond foncé */
     const t = s.sombre ? "#F3F0EC" : melange(s.acc, "#1E1C1B", .45), a = s.sombre ? melange(s.acc, "#FFFFFF", .7) : s.acc,
@@ -462,7 +466,7 @@
     if (!c1) { etoile(X + 4 * K, TOP - 4 * K, 30 * K); etoile(X + 22 * K, TOP - 22 * K, 14 * K); } if (!c2) { etoile(W - X - 4 * K, CB + 2 * K, 24 * K); etoile(W - X + 12 * K, CB + 22 * K, 12 * K); }
     /* la pastille « réserve ici ↓ » au-dessus de la place vide pour l'autocollant « Lien », puis la signature (toujours là, non désactivable) */
     /* 21/11 nuit (Marie) : comme le mois — « loginail.fr » en petit dans la carte, pilule BLANCHE à gauche, plus de signature en bas */
-    cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = t; cx.globalAlpha = .55; cx.font = `400 ${11 * K * k}px Jost, sans-serif`; cx.fillText("loginail.fr", W / 2, CB - 18 * K * k); cx.globalAlpha = 1;
+    cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = t; MARQUE(cx, W / 2, CB - 22 * K * k, 17 * K * k);
     { cx.font = `400 ${11 * K}px Jost, sans-serif`; const ici = RESA() === "insta" ? TXT_INSTA : "réserve ici :", tw = cx.measureText(ici).width, pw2 = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = VIDE ? Math.min(CB + 16 * K, 1500) : Y_RESA;
       cx.save(); cx.shadowColor = "rgba(30,20,22,.22)"; cx.shadowBlur = 24; cx.shadowOffsetY = 8; cx.fillStyle = carte; rond(cx, px, py, pw2, ph, ph / 2); cx.fill(); cx.restore();
       cx.fillStyle = t; cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillText(ici, px + 12 * K, py + ph / 2 + 1); }
@@ -475,7 +479,7 @@
     await Promise.all([chargeFonds(), chargePolices()]);
     { const nom = Object.assign({}, S.site && S.site.donnees, brouillon()).fond; if (nom && !(window.F100 && F100.idx[nom] != null)) await fondsDuSite().catch(() => {}); }
     const s = site(), c = document.createElement("canvas"); c.width = W; c.height = H; const cx = c.getContext("2d");
-    try { await Promise.all([`60px ${s.pol[0]}`, `500 40px 'Cormorant Garamond'`, `italic 500 40px 'Cormorant Garamond'`, `400 12px Jost`, `500 12px Jost`].map(f => document.fonts.load(f, s.nom + "Nouvelle dispo 0123456789H décembre"))); } catch (e) {}
+    try { await Promise.all([`700 40px LoginailTitre`, `60px ${s.pol[0]}`, `500 40px 'Cormorant Garamond'`, `italic 500 40px 'Cormorant Garamond'`, `400 12px Jost`, `500 12px Jost`].map(f => document.fonts.load(f, s.nom + "Nouvelle dispo 0123456789H décembre"))); } catch (e) {}
     await fond(cx, s);
     const t = s.sombre ? "#F3F0EC" : melange(s.acc, "#1E1C1B", .45), a = s.sombre ? melange(s.acc, "#FFFFFF", .7) : s.acc,
       carte = s.sombre ? "rgba(18,18,20,.82)" : "rgba(255,250,248,.93)", pil = s.sombre ? "rgba(255,255,255,.13)" : melange(s.acc, "#FFFFFF", .85);
@@ -502,7 +506,7 @@
     /* l'heure, en grand dans une pastille */
     y += 26 * K; const hh = hTxt(deb.getHours() * 60 + deb.getMinutes()); cx.font = POLICE_H().replace("{f}", 40 * K); const hw = largeurFixe(cx, hh).w + 56 * K, hph = 74 * K;
     cx.fillStyle = pil; rond(cx, W / 2 - hw / 2, y, hw, hph, hph / 2); cx.fill(); cx.fillStyle = t; cx.textBaseline = "middle"; ecritFixe(cx, hh, W / 2, y + hph / 2 + 2, "center");
-    cx.textBaseline = "middle"; cx.globalAlpha = .55; cx.font = `400 ${11 * K}px Jost, sans-serif`; cx.fillText("loginail.fr", W / 2, CB - 18 * K); cx.globalAlpha = 1;
+    cx.textBaseline = "middle"; cx.fillStyle = t; MARQUE(cx, W / 2, CB - 22 * K, 17 * K);
     { cx.font = `400 ${11 * K}px Jost, sans-serif`; const ici = RESA() === "insta" ? TXT_INSTA : "réserve ici :", tw = cx.measureText(ici).width, pw2 = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = Math.min(CB + 16 * K, 1500);
       cx.save(); cx.shadowColor = "rgba(30,20,22,.22)"; cx.shadowBlur = 24; cx.shadowOffsetY = 8; cx.fillStyle = carte; rond(cx, px, py, pw2, ph, ph / 2); cx.fill(); cx.restore();
       cx.fillStyle = t; cx.textAlign = "left"; cx.fillText(ici, px + 12 * K, py + ph / 2 + 1); }
