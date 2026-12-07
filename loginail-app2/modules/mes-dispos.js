@@ -73,7 +73,16 @@
     const murs = [];
     if (pd != null) murs.push([pd, pf]);
     if (deja > ouv) murs.push([ouv, deja]);
-    return (tout ? chaque : colle)(ouv, fin, dur, murs, occ.map(z => [(z[0] - +jour) / 60000, (z[1] - +jour) / 60000]));
+    const R = occ.map(z => [(z[0] - +jour) / 60000, (z[1] - +jour) / 60000]), L = (tout ? chaque : colle)(ouv, fin, dur, murs, R);
+    /* 07/12 (Marie : « même si je ferme le midi, c'est pour le site et les résa en ligne ; il faut que dans Planning ET Partager mes dispos
+       il y ait mes dispos entre midi et deux, en vert plus foncé ») : les heures libres PENDANT la pause s'ajoutent, marquées « hors » (L.hors).
+       Le site, lui, ne les propose toujours pas. Même calcul que le reste, mais seulement à l'intérieur de la pause. */
+    L.hors = new Set();
+    if (pd != null && pf > pd) {
+      (tout ? chaque : colle)(pd, Math.min(pf, fin), dur, deja > pd ? [[pd, deja]] : [], R).forEach(t => { if (!L.includes(t)) { L.push(t); L.hors.add(t); } });
+      L.sort((a, b) => a - b);
+    }
+    return L;
   }
   /* 29/11 (Marie : « il faut qu'on puisse avoir toutes les dispos et horaires sans avoir à choisir pose américaine ou autre » ; version B choisie :
      « les heures, comme sur Instagram ») : « Toutes mes dispos », en 1er dans la liste, = les heures libres pour sa durée HABITUELLE
@@ -88,7 +97,7 @@
     auj.setHours(0, 0, 0, 0);
     D.auj = auj; D.L = [];
     const occ = D.dep ? D.occ.filter(o => !(o[2] && o[2].id === D.dep.id)) : D.occ;   /* 29/11 : en « Déplacer », sa propre place compte comme libre */
-    for (let i = 0; i < HORIZON; i++) { const d = plusJours(auj, i); D.L.push({ d, i, t: LIBRES(d, dur(), occ, hor, now, toutes()) }); }
+    for (let i = 0; i < HORIZON; i++) { const d = plusJours(auj, i), t = LIBRES(d, dur(), occ, hor, now, toutes()); D.L.push({ d, i, t, h: t.hors }); }
   }
   const cle = (d, t) => +d + ":" + t;
   /* par tranches : au-delà de 1 000 lignes, le serveur ne rend pas tout et une heure prise semblerait libre */
@@ -185,12 +194,18 @@
   const ab = d => MOISC[d.getMonth()];
   /* 26/11 : les rendez-vous de ce jour, à leur vraie place, sous les heures libres (qui ne les chevauchent jamais) */
   const quiC = r => (r.clientes ? (r.clientes.prenom ? r.clientes.prenom + ((r.clientes.nom || "").trim() ? " " + r.clientes.nom.trim()[0].toUpperCase() + "." : "") : nomCli(r.clientes)) : "") || (r.cliente_id ? "Cliente" : (r.titre || "Bloqué"));
+  /* 07/12 soir (Marie : « quand les jours sont fermés, ça me fait tout un trait bleu bizarre ») : un jour fermé (cadenas « 🔒 Journée fermée »,
+     ou « Fermé · … » qui couvre toutes les heures affichées) n'est pas un rendez-vous : pas de trait, la colonne est grisée comme un jour non travaillé.
+     « 🔒 Complet » ne se dessine jamais (les vraies clientes sont déjà là). Une fermeture d'une partie du jour reste hachurée. */
+  const estFerm = r => r && !r.cliente_id && (/^🔒/.test(r.titre || "") || /^Fermé/.test(r.titre || ""));
+  const fermeTout = (d, H0, H1) => { const a0 = +d, A = a0 + H0 * 36e5, B = a0 + H1 * 36e5;
+    return (D.occ || []).some(o => o[2] && estFerm(o[2]) && (/^🔒 Journée/.test(o[2].titre || "") ? o[0] < a0 + 864e5 && o[1] > a0 : o[0] <= A && o[1] >= B)); };
   function pris(d, H0, H1) {
-    const a0 = +d, b0 = a0 + 864e5, A = H0 * 60, B = H1 * 60;
-    return D.occ.filter(o => o[2] && o[0] < b0 && o[1] > a0).map(([a, b, r]) => {
+    const a0 = +d, b0 = a0 + 864e5, A = H0 * 60, B = H1 * 60, tout = fermeTout(d, H0, H1);
+    return D.occ.filter(o => o[2] && o[0] < b0 && o[1] > a0 && !/^🔒/.test(o[2].titre || "") && !(tout && estFerm(o[2]))).map(([a, b, r]) => {
       const de = Math.max(A, (a - a0) / 6e4), fi = Math.min(B, (b - a0) / 6e4);
       if (fi <= de) return "";
-      const h = (fi - de) / 60 * H - 2, nom = quiC(r), bloc = !r.cliente_id, perso = bloc && !/^Fermé/.test(r.titre || ""),   /* 07/12 (Marie : « le dentiste n'est pas dans la couleur du rdv perso ») : comme le Planning (agenda-vues.js) */ court = !bloc && r.clientes && r.clientes.prenom ? r.clientes.prenom : nom;   /* la colonne est étroite : le prénom seul */
+      const h = (fi - de) / 60 * H - 2, nom = quiC(r), bloc = !r.cliente_id, perso = bloc && !estFerm(r),   /* 07/12 (Marie : « le dentiste n'est pas dans la couleur du rdv perso ») : comme le Planning (agenda-vues.js) */ court = !bloc && r.clientes && r.clientes.prenom ? r.clientes.prenom : nom;   /* la colonne est étroite : le prénom seul */
       const ici = D.dep && r.id === D.dep.id;   /* 29/11 : le rendez-vous qu'on déplace, en pointillés (« avant ») */
       return `<div class="md-pr${bloc && !ici ? (perso ? " perso" : " bloc") : ""}${ici ? " ici" : ""}${h < 30 ? " bas" : ""}" aria-label="${esc(`${ici ? "Sa place actuelle" : "Pris"} : ${nom}, ${hh(Math.round((a - a0) / 6e4))} – ${hh(Math.round((b - a0) / 6e4))}`)}" style="top:${(de / 60 - H0) * H}px;height:${Math.max(h, 15)}px"><b>${esc(court)}</b>${h >= 30 ? `<small>${ici ? "avant" : hh(Math.round((a - a0) / 6e4))}</small>` : ""}</div>`;
     }).join("");
@@ -204,11 +219,11 @@
     let g = `<div class="md-st"><button class="md-fl" data-md="sav" ${D.wk <= 0 ? "disabled" : ""} aria-label="Semaine d’avant">‹</button><div><b>${titre}</b><small>${D.wk === 0 ? "cette semaine" : D.wk === 1 ? "semaine prochaine" : "dans " + D.wk + " semaines"}</small></div><button class="md-fl" data-md="sap" ${D.wk >= derniere() ? "disabled" : ""} aria-label="Semaine d’après">›</button></div>`;
     g += `<div class="md-sg"><div class="md-ax">${Array.from({ length: H1 - H0 + 1 }, (_, i) => `<span style="top:${i * H}px">${H0 + i}${enPage() ? "" : "h"}</span>`).join("")}</div>`;
     g += C.map(d => {
-      const j = jourL(d), ferme = !j || !ouvert(hor[(d.getDay() + 6) % 7]), auj = memeJour(d, D.auj);
+      const j = jourL(d), ferme = !j || !ouvert(hor[(d.getDay() + 6) % 7]) || fermeTout(d, H0, H1), auj = memeJour(d, D.auj);
       const T = j ? j.t.filter(garde) : [];
       return `<div class="md-cj${ferme ? " gris" : ""}"><div class="md-cjt${auj ? " auj" : ""}">${auj ? "auj." : JC[(d.getDay() + 6) % 7]}<b>${d.getDate()}</b></div><div class="md-cjc" style="height:${(H1 - H0) * H}px">${Array.from({ length: H1 - H0 }, (_, i) => `<i style="top:${i * H}px"></i>`).join("")}${pris(d, H0, H1)}${T.map(t => {
-        const on = D.sel.has(cle(j.d, t));
-        return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${hb / 60 * H < 20 ? " mini" : ""}${hb / 60 * H < 15 ? " micro" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}" style="top:${(t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}</div></div>`;
+        const on = D.sel.has(cle(j.d, t)), hs = j.h && j.h.has(t);
+        return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${hs ? " md-midi" : ""}${hb / 60 * H < 20 ? " mini" : ""}${hb / 60 * H < 15 ? " micro" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}${hs ? ", pendant ta pause, pas sur le site" : ""}" style="top:${(t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}</div></div>`;
     }).join("") + "</div>";
     return g;
   }
@@ -514,7 +529,7 @@ html.v9 #E .feuille .md h3.md-titre,html.v9 #E .feuille.v9r-f .md h3.md-titre{fo
 #E .md-pr small{font-size:10.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #E .md-pr.bloc{background:repeating-linear-gradient(135deg,rgba(30,28,27,.06) 0 5px,rgba(255,255,255,.7) 5px 10px);box-shadow:none}
 #E .md-pr.bloc b{font-weight:400;color:var(--gris)}
-html body #E#E .md-pr.perso{background:var(--n9-nuit,#1F2B40)!important;box-shadow:none!important;color:#fff!important}html body #E#E .md-pr.perso *{color:#fff!important}
+/* 07/12 soir (Marie : « encore trop foncés ») : bleu très clair, écriture bleu nuit, comme le Planning (agenda-vues.js) */html body #E#E .md-pr.perso{background:#DCE5F3!important;box-shadow:none!important;color:var(--n9-nuit,#1C2B4B)!important}html body #E#E .md-pr.perso *{color:var(--n9-nuit,#1C2B4B)!important}html body #E#E .md-pr.perso span,html body #E#E .md-pr.perso small{opacity:.7}
 #E .md-pr.bas{flex-direction:row;align-items:center}
 #E .md-pr.ici{background:none;box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--v-acc,#B5475E) 60%,transparent);color:var(--v-acc,#B5475E)}
 #E .md-pr.ici b{color:var(--v-acc,#B5475E)}
@@ -525,6 +540,9 @@ html body #E#E .md-pr.perso{background:var(--n9-nuit,#1F2B40)!important;box-shad
 #E .md-menu button.tt b{color:var(--v-acc,#B5475E)}
 #E .md-bl.mini{font-size:11.5px!important;border-radius:6px}
 #E .md-bl.on{background:var(--v-acc)!important;color:#fff!important}
+/* 07/12 : pendant la pause du midi (pas sur le site) : vert plus foncé */
+#E .md-bl.md-midi,html.v9 #E .feuille.v9r-f .md-bl.md-midi{background:#A8D5B8!important;color:#1D5034!important}
+#E .md-bl.md-midi.on,html.v9 #E .feuille.v9r-f .md-bl.md-midi.on{background:#1D5034!important;color:#fff!important}
 #E .md-bl:active{transform:scale(.96)}
 #E .md-vide{margin:0;padding:28px 8px 8px;color:var(--gris);font-size:14.5px;line-height:1.45;text-align:center}
 #E .md-lien{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--gris)!important;font-size:14px!important;text-decoration:underline;text-underline-offset:3px}

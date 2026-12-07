@@ -114,7 +114,7 @@ html.v9 body #E#E#E .vue[data-p="ag"] .av-tete{position:relative;z-index:2;margi
 #E .av-g3 .av-b>.av-n{font-size:12px}#E .av-g3 .av-b>.av-p{font-size:10.5px}
 html.v9 body #E#E#E>.v-fab{width:46px!important;height:46px!important;box-shadow:0 6px 16px -6px rgba(28,43,75,.4)!important}
 html.v9 body #E#E#E>.v-fab svg{width:20px!important;height:20px!important}
-/* :not(.eg-passe) : un perso passé reste pâle (egal-planning.js, 07/12) */html.v9 body #E#E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso:not(.eg-passe),html.v9 body #E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme):not(.eg-passe){background:color-mix(in srgb,var(--n9-nuit,#1F2B40) 55%,#4F7DC4)!important}`;
+/* 07/12 soir (Marie : « les trucs bloqués sont encore trop foncés ») : un créneau bloqué = bleu très clair, écriture bleu nuit (comme Partager mes dispos, mes-dispos.js) ; passé = encore plus pâle */html.v9 body #E#E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso,html.v9 body #E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme){background:#DCE5F3!important;color:var(--n9-nuit,#1C2B4B)!important}html.v9 body #E#E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso *,html.v9 body #E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme)>b,html.v9 body #E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme)>span,html.v9 body #E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme) strong{color:var(--n9-nuit,#1C2B4B)!important}html.v9 body #E#E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso :is(small,.av-p),html.v9 body #E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme)>span,html.v9 body #E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme) strong{opacity:.7}html.v9 body #E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme)::before{background:rgba(28,43,75,.3)!important}html.v9 body #E#E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso.eg-passe,html.v9 body #E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme).eg-passe{background:#EEF2F9!important}html.v9 body #E#E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso.eg-passe *,html.v9 body #E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme).eg-passe>*{opacity:.6}`;
     document.head.appendChild(s3); }
 
   const min = d => d.getHours() * 60 + d.getMinutes();
@@ -369,6 +369,43 @@ html.v9 body #E#E#E>.v-fab svg{width:20px!important;height:20px!important}
     allume(id);
     return true;
   };
+  /* 07/12 (Marie : « je clique sur la réservation de la personne, il faut que ça m'affiche dans mon planning, là où je suis : Jour, Semaine ou Mois ;
+     pas que ça m'ouvre la fiche ») : la cloche « Réservations en ligne » ouvre le planning à la date du rendez-vous, dans la vue qu'elle a choisie,
+     et le rendez-vous (ou le jour, en Mois) s'allume une fois. Une annulation garde sa fiche (le créneau est vide dans le planning). */
+  function allumeIci(r) {
+    const v = E.querySelector('.vue.on[data-p="ag"]'); if (!v) return;
+    const d = new Date(r.debut); d.setHours(0, 0, 0, 0); const cle = iso(d);
+    const b = mode === "mois" ? v.querySelector(`[data-av-j="${cle}"]`) : [...v.querySelectorAll("[data-rdv]")].find(x => x.dataset.rdv === String(r.id) && !x.closest(".fc"));
+    if (!b) return;
+    const g = b.closest(".av-g.defile") || (mode === "jour" ? v : null);
+    if (g && mode !== "mois") { const rb = b.getBoundingClientRect(), rg = g.getBoundingClientRect(); g.scrollTop += rb.top - rg.top - (rg.height - rb.height) / 2; }
+    if (calme.matches || !b.animate) return;
+    const acc = getComputedStyle(b).getPropertyValue("--v-acc").trim() || "#B5475E";
+    b.style.zIndex = 4;
+    b.animate([{ transform: "scale(1)", boxShadow: `0 0 0 0 ${acc}` }, { transform: `scale(${mode === "jour" ? 1.04 : 1.14})`, boxShadow: `0 0 0 2.5px ${acc}`, offset: .3 },
+      { transform: "scale(1)", boxShadow: `0 0 0 2px ${acc}`, offset: .6 }, { transform: "scale(1)", boxShadow: `0 0 0 2px transparent` }],
+      { duration: 1300, delay: 220, easing: "cubic-bezier(.3,.7,.3,1)" }).finished.then(() => { b.style.zIndex = ""; }, () => {});
+  }
+  window.__agVueDu = async r => {
+    if (occupe || !r) return false;
+    occupe = true;
+    const j = new Date(r.debut); j.setHours(0, 0, 0, 0);
+    const avant = { jour: S.jour, lundi: S.lundi }, lundi = lundiDe(j);
+    S.jour = j; S.lundi = lundi;
+    try { if (+lundi !== +avant.lundi) await chargeSemaine(); }
+    catch (e) { console.error(e); S.jour = avant.jour; S.lundi = avant.lundi; occupe = false; dit("Pas de réseau : réessaie dans un instant"); return false; }
+    occupe = false;
+    moisVu = null; entre = " av-arrive"; menu(false); panneau(false);
+    S.onglet = "ag"; S.papY = null; ferme(); rendu();
+    const v = E.querySelector(".vue.on"); if (v) v.scrollTop = 0;
+    requestAnimationFrame(() => allumeIci(r));
+    return true;
+  };
+  addEventListener("click", e => {
+    const l = e.target.closest && e.target.closest(".fc .eg-cloche [data-rdv]:not(.eg-annul), .fc .v-cl-liste .v-l[data-rdv]:not(.v-annul)"); if (!l) return;
+    const id = l.dataset.rdv, r = (S.rdv || []).concat(S.cloche || [], S.tous || []).find(x => String(x.id) === id); if (!r || !r.debut) return;
+    e.stopPropagation(); e.preventDefault(); window.__agVueDu(r);
+  }, true);
   function tourne(d) {
     entre = " av-g" + d;
     if (mode === "mois") { const m = leMois(); moisVu = new Date(m.getFullYear(), m.getMonth() + d, 1); return rendu(); }
