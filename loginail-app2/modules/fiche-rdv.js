@@ -26,6 +26,8 @@ ${F}.r5-grand{height:calc(100% - max(54px, env(safe-area-inset-top,0px) + 10px))
 ${F} .fc{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:8px;align-items:start;text-align:left}
 ${F} :is(.fiche-t,.fiche-t>.ronds,.rv-duo,.fr-bas,.fr-btns,.petits){display:contents!important}
 ${ITEMS}{grid-column:1/-1;order:40}
+/* 07/12 : la croix « qui tient » (croix-bande.js) est aussi rangée par la grille : sans ça elle tombait au milieu, sur « Encaisser ». Toujours la 1re, à droite */
+${F} .fc>.fe-x.cb-tient{order:0!important;grid-column:1/-1;justify-self:end;margin-left:0!important}
 ${F} :is(.rv-ct,.rv-fid-n,.fiche-t .sous){display:none!important}
 ${F} .fr-lignes:not(:has(.fr-l+.fr-l)){display:none!important}
 
@@ -124,6 +126,9 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
     if (!rdv) { if (f && f.classList.contains("r5")) f.classList.remove("r5", "r5-grand"); if (choisi) marque(null); return; }
     if (!f.classList.contains("eg-rdv")) return;   /* egal-planning pose eg-rdv : on attend son tour */
     if (!f.classList.contains("r5")) { f.classList.add("r5"); f.classList.remove("r5-grand"); f.scrollTop = 0; }
+    /* 07/12 (Marie : « supprimer le rdv s'affiche pas, je dois descendre… ça le fait sur Céline et pas sur Morgane ») :
+       si le rendez-vous a plus de lignes que les 2/3 de l'écran, la fenêtre s'ouvre tout de suite en grand : tout se voit, jusqu'à « Supprimer ». */
+    if (!f.classList.contains("r5-grand") && f.scrollHeight > f.clientHeight + 2) { f.style.transition = "none"; f.classList.add("r5-grand"); f.offsetHeight; f.style.transition = ""; }
     if (fe !== f) { fe = f; f.addEventListener("scroll", () => { if (f.classList.contains("r5") && f.scrollTop > 6 && !f.classList.contains("r5-grand")) f.classList.add("r5-grand"); }, { passive: true }); }
 
     const id = (fc.querySelector("[data-id]") || {}).dataset?.id || "";
