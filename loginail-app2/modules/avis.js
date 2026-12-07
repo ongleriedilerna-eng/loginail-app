@@ -23,6 +23,9 @@
 #E .avg-ok{flex:none;font-size:12.5px;color:var(--gris,#8A847E)}
 #E .avg-pied{display:flex;justify-content:center;gap:18px;padding-top:4px}
 #E .avg-pied button{border:0;background:none;padding:8px 2px;font:inherit;font-size:13px;color:var(--gris,#8A847E);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* 07/12 (Marie : « dans ma fiche Google, "le message", c'est trop petit le carré où on écrit ») : avant, la case faisait 46 px (une ligne) dans Réglages ;
+   maintenant elle montre tout le message (au moins 6 lignes) et grandit toute seule quand elle écrit */
+html body #E .fc textarea#av-tx{display:block;width:100%;box-sizing:border-box;height:auto;min-height:178px!important;max-height:none;padding:14px 16px!important;resize:none;overflow:hidden;font:400 16px/1.45 Jost,sans-serif!important;border-radius:18px!important}
 #E textarea.avg-tx{width:100%;box-sizing:border-box;height:150px;min-height:150px;padding-top:12px;padding-bottom:12px;resize:none;line-height:1.45;font:inherit;font-size:15px}
 #E .avg-loi{font-size:12px;line-height:1.45;color:var(--gris,#8A847E);margin:10px 2px 0;text-align:left}
 #E .avg>.avg-l:first-child{border-top:0}
@@ -139,6 +142,10 @@
       <p class="avg-loi">Google et la loi interdisent d’offrir une réduction ou un cadeau contre un avis : ton message ne doit rien promettre en échange.</p>
       <button class="btn" data-av="ok" style="margin-top:14px">Enregistrer</button>${o.texte ? `<button class="lien-t" data-av="def">Remettre le message de départ</button>` : ""}`); }
 
+  /* 07/12 : la case du message grandit avec le texte (on voit toujours tout, sans faire défiler dedans) */
+  const grandit = x => { if (!x || !x.isConnected) return; x.style.height = "auto"; x.style.height = Math.max(178, x.scrollHeight + 2) + "px"; };
+  document.addEventListener("input", e => { if (e.target && e.target.id === "av-tx") grandit(e.target); }, true);
+  if (typeof E !== "undefined" && E) new MutationObserver(() => { const x = E.querySelector(".fc #av-tx"); if (x && !x.dataset.gr) { x.dataset.gr = "1"; requestAnimationFrame(() => grandit(x)); } }).observe(E, { childList: true, subtree: true });
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-av]"); if (!b) return;
     e.stopPropagation(); e.preventDefault(); const k = b.dataset.av;
     if (k === "dem") { const c = S.clientes.find(x => x.id === b.dataset.id); if (!c || !N()) return; const t = tel(c.telephone); if (!t) return dit("Pas de numéro pour elle");

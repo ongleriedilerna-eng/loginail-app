@@ -134,7 +134,14 @@ html body #E .vue .dp-acc{background:rgba(255,255,255,.58);border:1px solid rgba
 #E .dp-urs span{display:block;font-size:12.5px;color:#6F6560;margin-top:2px;line-height:1.35}
 #E .dp-urs i{font-style:normal;color:var(--v-acc,#B5475E);font-size:18px}
 #E .dp-voir{display:block;margin:14px auto 4px;border:0;background:none;font:500 14px Jost,-apple-system,sans-serif;color:var(--v-acc,#B5475E);padding:8px 12px;cursor:pointer}
-#E .dp-det[hidden]{display:none}`;
+#E .dp-det[hidden]{display:none}
+#E .dp-q{display:flex;align-items:center;gap:12px;margin:14px 0 6px;padding:12px 14px;border-radius:16px;background:var(--v-rose,#F5E6E4);text-align:left}
+#E .dp-q div{flex:1;min-width:0}
+#E .dp-q b{display:block;font-weight:500;font-size:15px;color:var(--v-fonce,#1E1C1B)}
+#E .dp-q div span{display:block;font-size:12.5px;color:var(--v-doux,#8A847E);margin-top:1px}
+#E .dp-q em{font-style:normal;font-weight:500;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#E .dp-q .dp-ic{background:#fff}
+#E .dp-b.rouge{background:#B3261E}`;
   document.head.appendChild(st);
   const CAD = '<svg viewBox="0 0 12 13" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="5.5" width="9" height="6.5" rx="1.5"/><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5"/></svg>';
 
@@ -248,11 +255,14 @@ html body #E .vue .dp-acc{background:rgba(255,255,255,.58);border:1px solid rgba
     const d = (D.liste || []).find(x => String(x.id) === String(id)); if (!d) return; const c = cat(d.categorie), j = jourDe(d.jour);
     const m0 = moisDe(new Date()), fini = d.fin && jourDe(d.fin) < moisDe(m0, 1);
     const sous = d.chaque_mois ? `Tous les mois, depuis ${MOIS[j.getMonth()]} ${j.getFullYear()}${fini ? " · dernier mois : " + MOIS[jourDe(d.fin).getMonth()] : ""}` : jourTexte(j);
-    ouvre(`<div class="dp-feu"><h3>${c[2]} ${c[1]}</h3><div class="sous">${sous}</div><div class="dp-mt">− ${eu2(+d.montant)}</div>
+    /* 07/12 (Marie : « si elle clique sur mes dépenses du mois, ça demande si elle veut supprimer, par exemple Matériel ») :
+       toucher une dépense = LA question « Supprimer Matériel ? » tout de suite ; un seul toucher sur « Supprimer » (la question est la confirmation) */
+    ouvre(`<div class="dp-feu"><h3>Supprimer ${c[1].toLowerCase() === "autre" ? "cette dépense" : "« " + c[1] + " »"} ?</h3>
+      <div class="dp-q"><span class="dp-ic" aria-hidden="true">${c[2]}</span><div><b>${c[1]}</b><span>${d.note ? esc(d.note) + " · " : ""}${sous}</span></div><em>− ${eu2(+d.montant)}</em></div>
       <div id="dp-img">${d.photo ? '<div class="dp-vide">Photo du ticket…</div>' : ""}</div>
-      <button class="dp-b clair" data-dep="retour">Retour à Mon bilan</button>
-      ${d.chaque_mois && !fini ? `<button class="dp-stop" data-dep-stop="${esc(d.id)}">Ne plus la compter après ce mois-ci</button>` : ""}
-      <button class="dp-sup" data-dep-sup="${esc(d.id)}">${d.chaque_mois ? "Supprimer (je me suis trompée)" : "Supprimer cette dépense"}</button></div>`);
+      <button class="dp-b rouge" data-dep-sup="${esc(d.id)}" data-sur="1">${d.chaque_mois ? "Oui, la supprimer de tous les mois" : "Oui, supprimer"}</button>
+      ${d.chaque_mois && !fini ? `<button class="dp-b clair" data-dep-stop="${esc(d.id)}">Non, juste l’arrêter après ce mois-ci</button>` : ""}
+      <button class="dp-b clair" data-dep="retour">Non, la garder</button></div>`);
     if (d.photo) try { const { data } = await sb.storage.from("depenses").createSignedUrl(d.photo, 600); const z = E.querySelector("#dp-img");
       if (z) z.innerHTML = data && data.signedUrl ? `<img class="dp-img" src="${esc(data.signedUrl)}" alt="Photo du ticket">` : ""; } catch (x) { console.warn(x); }
   }
