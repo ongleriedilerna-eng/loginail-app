@@ -196,7 +196,9 @@
     else if (k === "rep-ok") { const r = REP.r, deb = new Date(a.dataset.d), fin = new Date(+deb + (new Date(r.fin) - new Date(r.debut))); a.disabled = true;
       const { error } = await sb.from("rendez_vous").insert({ cliente_id: r.cliente_id, prestation_id: r.prestation_id || null, titre: r.titre || titreRdv(r) || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: r.prix ?? null });
       if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); } await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit("Rendez-vous pris ✓"); }
-    else if (k === "conges") { CG = { vue: "jour", moment: "jour", sel: plageCG(iso(S.jour), iso(S.jour)) }; feuilleConges(); }
+    else if (k === "conges") { /* 07/12 soir : ouvert depuis le Planning, la fenêtre prend sa vue (Jour, Semaine, Mois) et son jour */
+      const v = E.querySelector(".vue.on"), vue = v && v.querySelector(".av-m") ? "mois" : v && v.querySelector(".av-g") ? "sem" : "jour", j0 = S.jour && S.jour >= auj0() ? S.jour : new Date();
+      CG = { vue, moment: "jour", ref: iso(j0), sel: vue === "jour" ? plageCG(iso(j0), iso(j0)) : new Set() }; feuilleConges(); }
     else if (k === "cg-vue") { CG.vue = a.dataset.v; CG.du = CG.au = null; if (!CG.touche && CG.vue !== "jour") CG.sel = new Set(); if (!CG.touche && CG.vue === "jour") CG.sel = plageCG(iso(S.jour), iso(S.jour)); const s0 = joursCG()[0]; CG.ref = iso(s0 && s0 >= auj0() ? s0 : new Date()); feuilleConges(); }
     else if (k === "cg-nav") { const r = new Date((CG.ref || iso(new Date())) + "T00:00:00"); if (CG.vue === "mois") r.setMonth(r.getMonth() + +a.dataset.n, 1); else r.setDate(r.getDate() + 7 * +a.dataset.n); CG.ref = iso(r); feuilleConges(); }
     else if (k === "cg-mo") { CG.moment = a.dataset.m; feuilleConges(); }
