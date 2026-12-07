@@ -15,10 +15,10 @@
   /* ---------- le rond : ce qu'il écrit ---------- */
   function texteRond(deb, now) {
     const d = new Date(deb), mn = Math.max(0, Math.round((deb - now) / 60000));
-    if (!memeJour(d, new Date(now))) {   /* un autre jour : la date, et « demain » ou le jour */
-      const dm = new Date(now); dm.setDate(dm.getDate() + 1);
-      return { b: String(d.getDate()), s: memeJour(d, dm) ? "demain" : JC[d.getDay()], lab: (memeJour(d, dm) ? "demain" : JOURS[(d.getDay() + 6) % 7].toLowerCase() + " " + d.getDate()) + " à " + hFr(d) };
-    }
+    /* 07/12 (Marie : « je veux pas "mardi 8", je veux les heures et le temps qu'il reste à côté de la prochaine cliente ») :
+       un autre jour aussi, le rond dit le temps qui reste : « 15 h 20 » jusqu'à 24 h, puis « 2 j » et « 4 h » dessous */
+    if (mn >= 1440) { const j = Math.floor(mn / 1440), hr = Math.floor((mn % 1440) / 60);
+      return { b: j + " j", s: hr ? hr + " h" : "", lab: "dans " + j + (j > 1 ? " jours" : " jour") + (hr ? " et " + hr + " h" : "") + ", " + JC[d.getDay()] + " " + d.getDate() + " à " + hFr(d) }; }
     if (mn < 60) return { b: String(mn), s: "min", lab: "dans " + mn + " min" };
     const h = Math.floor(mn / 60), m = mn % 60;
     /* 05/12 (Marie : « il y a marqué 2 heures et en bas 22 minutes, il faut l'écrire d'une seule traite ») : « 2 h 22 » sur une ligne, rien dessous */
@@ -29,8 +29,8 @@
     const now = Date.now();
     document.querySelectorAll("#E .eg-rond[data-deb]").forEach(r => {
       const deb = +new Date(r.dataset.deb), dep = +new Date(r.dataset.dep || deb - 7200000), t = texteRond(deb, now);
-      const autre = !memeJour(new Date(deb), new Date(now));
-      /* la part de l'anneau : le temps qui reste depuis la fin de la cliente d'avant (sinon 2 h avant) ; un autre jour : anneau plein */
+      const autre = deb - now > 864e5;
+      /* la part de l'anneau : le temps qui reste depuis la fin de la cliente d'avant (sinon 2 h avant) ; plus d'un jour : anneau plein */
       const f = autre ? 1 : Math.max(0, Math.min(1, (deb - now) / Math.max(60000, deb - dep)));
       const b = r.querySelector("b"), s = r.querySelector("span"), v = r.querySelector(".eg-v");
       if (b.textContent !== t.b) b.textContent = t.b;
@@ -65,14 +65,8 @@
         else { const x = (S.rdv || []).concat(S.tous || []).find(y => y.id === pc.dataset.rdv); if (x) r.dataset.deb = x.debut; }
         /* 06/12 (Marie : « si c'est demain, faut pas le rond avec écrit 7 demain ») : un autre jour, pas de rond ; le jour se dit dans le titre,
            « Ta prochaine cliente, demain » (ou « …, mardi 8 »), l'heure en grand dessous comme d'habitude */
-        const dd = r.dataset.deb ? new Date(r.dataset.deb) : null, now = new Date();
-        if (dd && !isNaN(dd) && !memeJour(dd, now)) { const dm = new Date(now); dm.setDate(dm.getDate() + 1);
-          if (lab) lab.textContent = "Ta prochaine cliente, " + (memeJour(dd, dm) ? "demain" : JC[dd.getDay()] + " " + dd.getDate());
-          pc.classList.add("eg-autre-jour");
-          /* 06/12 (Marie : « à droite ça fait vide », puis « A · calendrier ») : à la place du rond, une petite page de calendrier « LUN. / 7 » */
-          const cal = document.createElement("div"); cal.className = "eg-cal"; cal.setAttribute("aria-hidden", "true");
-          cal.innerHTML = `<i>${["DIM.", "LUN.", "MAR.", "MER.", "JEU.", "VEN.", "SAM."][dd.getDay()]}</i><b>${dd.getDate()}</b>`; haut.appendChild(cal); }
-        else { r.setAttribute("role", "img"); r.innerHTML = anneau(); haut.appendChild(r); }
+        /* 07/12 : un autre jour aussi, le rond du temps qui reste (plus de « Ta prochaine cliente, mardi 8 » ni de petit calendrier) */
+        r.setAttribute("role", "img"); r.innerHTML = anneau(); haut.appendChild(r);
         pc.prepend(haut);
         /* « Pose gel, remplissage, 45 € » */
         pc.querySelectorAll(".v-cli small").forEach(s => { s.textContent = s.textContent.replace(/\s+-\s+(\S)/g, (m, l) => ", " + l.toLowerCase()); });

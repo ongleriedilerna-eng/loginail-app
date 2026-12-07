@@ -18,7 +18,11 @@
      Jamais moins de HMIN (sinon les heures deviennent trop petites pour le doigt : là seulement, on descend), jamais plus de HMAX. */
   /* 07/12 (Marie : « jusqu'à 2 mois si on le souhaite, sur 2 mois parfois je suis complète ») : on va jusqu'au bout du mois d'après le suivant
      (le 7 décembre : jusqu'au 28 février), au lieu de 84 jours tout ronds ; « Tout mon mois » suit le mois regardé, jusqu'à celui-là */
-  const HORIZON0 = () => { const a = new Date(); a.setHours(0, 0, 0, 0); return Math.round((new Date(a.getFullYear(), a.getMonth() + 3, 1) - a) / 864e5); };
+  /* 07/12 soir (Marie : « dans 11 semaines, il faut pouvoir aller bien plus loin, au moins 6 mois au total ») : jusqu'au bout du 6e mois
+     (le 7 décembre : jusqu'au 31 mai, 25 semaines) */
+  /* … et jusqu'au dimanche de cette dernière semaine (sinon ses jours du mois d'après sont hachurés) */
+  const HORIZON0 = () => { const a = new Date(); a.setHours(0, 0, 0, 0); const f = new Date(a.getFullYear(), a.getMonth() + 6, 0);
+    f.setDate(f.getDate() + (7 - f.getDay()) % 7); return Math.round((f - a) / 864e5) + 1; };
   let HORIZON = HORIZON0();
   const HMIN = 24, HMAX = 46;
   let H = 38;
@@ -422,7 +426,7 @@
     if (k === "story") { const p = D.P[D.p]; if (!window.__dispoPartage || b.disabled) return;
       try { localStorage.setItem(CLE, p && p.toutes ? TOUTES : p ? p.nom : ""); } catch (x) {}
       const j = plusJours(lundi(), 3), a0 = new Date(), mo = (j.getFullYear() - a0.getFullYear()) * 12 + j.getMonth() - a0.getMonth();
-      b.disabled = true; window.__dispoPartage("mois", Math.max(0, Math.min(2, mo))).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
+      b.disabled = true; window.__dispoPartage("mois", Math.max(0, Math.min(6, mo))).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
     if (k === "story") { const p = D.P[D.p]; if (!window.__dispoEnregistre || b.disabled) return;   /* 29/11 (Marie) : « Enregistrer l’image » = l'image dans Photos, en un toucher ; avec les heures touchées seulement, sinon toute la semaine */
       b.disabled = true; window.__dispoEnregistre(D.wk, p && (p.toutes ? TOUTES : p.nom), D.sel.size ? choisies() : null).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
     if (k === "noter") return noter();
