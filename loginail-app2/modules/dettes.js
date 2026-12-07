@@ -30,6 +30,10 @@
 #E .dt-pq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
 #E .dt-pq button{min-height:38px;padding:6px 13px;border-radius:999px;border:1px solid rgba(30,28,27,.14);background:#fff;font:inherit;font-size:13px;color:inherit;cursor:pointer}
 #E .dt-pq button.on{background:var(--v-acc,#B5475E);color:#fff;border-color:transparent}
+/* 07/12 (Marie : « quand une cliente doit de l'argent ça fait un bug ») : « À récupérer » monte en haut de la fiche (v9.js)
+   mais restait COLLÉE à la carte du rendez-vous dessous. Un vrai espace sous la dernière ligne. */
+#E .fc>.dt-l:not(:has(+ .dt-l)){margin-bottom:12px}
+#E .fc>.dt-l + .dt-l{margin-top:8px}
 @keyframes dt-in{from{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){#E .dt-li{animation:none}}`;
   document.head.appendChild(st);

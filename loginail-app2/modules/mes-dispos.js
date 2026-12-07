@@ -12,10 +12,14 @@
    28/11 (Marie : « comme quand j'ouvre 2026 avec les mois ») : en haut, la prestation écrite comme le mois de l'Agenda (majuscules espacées, D148) avec la même petite flèche ⌄ ;
    la toucher ouvre la liste des prestations dans un panneau de verre (le reste se floute), comme le panneau des mois de l'Agenda. */
 (function () {
-  const PAS = 30, MARGE = 60, HORIZON = 84, TRANCHE = 28, CLE = "loginail-dispos-presta";
+  const PAS = 30, MARGE = 60, TRANCHE = 28, CLE = "loginail-dispos-presta";
   /* 29/11 (Marie : « je veux que tout le calendrier s'affiche, là il n'y a que de 8h à 13h, il faut que je descende pour voir jusqu'à 18h ») :
      la hauteur d'une heure n'est plus fixe (38 px) : elle se règle pour que TOUTE la journée tienne dans la fenêtre (voir ajuste).
      Jamais moins de HMIN (sinon les heures deviennent trop petites pour le doigt : là seulement, on descend), jamais plus de HMAX. */
+  /* 07/12 (Marie : « jusqu'à 2 mois si on le souhaite, sur 2 mois parfois je suis complète ») : on va jusqu'au bout du mois d'après le suivant
+     (le 7 décembre : jusqu'au 28 février), au lieu de 84 jours tout ronds ; « Tout mon mois » suit le mois regardé, jusqu'à celui-là */
+  const HORIZON0 = () => { const a = new Date(); a.setHours(0, 0, 0, 0); return Math.round((new Date(a.getFullYear(), a.getMonth() + 3, 1) - a) / 864e5); };
+  let HORIZON = HORIZON0();
   const HMIN = 24, HMAX = 46;
   let H = 38;
   const JR = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"], JC = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
@@ -80,6 +84,7 @@
   const dur = () => { const p = D.P[D.p]; return p && p.toutes ? habituelle() : (p && p.duree) || 60; };
   function calcule() {
     const now = new Date(), auj = new Date(now), hor = horaires();
+    HORIZON = HORIZON0();
     auj.setHours(0, 0, 0, 0);
     D.auj = auj; D.L = [];
     const occ = D.dep ? D.occ.filter(o => !(o[2] && o[2].id === D.dep.id)) : D.occ;   /* 29/11 : en « Déplacer », sa propre place compte comme libre */
@@ -185,9 +190,9 @@
     return D.occ.filter(o => o[2] && o[0] < b0 && o[1] > a0).map(([a, b, r]) => {
       const de = Math.max(A, (a - a0) / 6e4), fi = Math.min(B, (b - a0) / 6e4);
       if (fi <= de) return "";
-      const h = (fi - de) / 60 * H - 2, nom = quiC(r), bloc = !r.cliente_id, court = !bloc && r.clientes && r.clientes.prenom ? r.clientes.prenom : nom;   /* la colonne est étroite : le prénom seul */
+      const h = (fi - de) / 60 * H - 2, nom = quiC(r), bloc = !r.cliente_id, perso = bloc && !/^Fermé/.test(r.titre || ""),   /* 07/12 (Marie : « le dentiste n'est pas dans la couleur du rdv perso ») : comme le Planning (agenda-vues.js) */ court = !bloc && r.clientes && r.clientes.prenom ? r.clientes.prenom : nom;   /* la colonne est étroite : le prénom seul */
       const ici = D.dep && r.id === D.dep.id;   /* 29/11 : le rendez-vous qu'on déplace, en pointillés (« avant ») */
-      return `<div class="md-pr${bloc && !ici ? " bloc" : ""}${ici ? " ici" : ""}${h < 30 ? " bas" : ""}" aria-label="${esc(`${ici ? "Sa place actuelle" : "Pris"} : ${nom}, ${hh(Math.round((a - a0) / 6e4))} – ${hh(Math.round((b - a0) / 6e4))}`)}" style="top:${(de / 60 - H0) * H}px;height:${Math.max(h, 15)}px"><b>${esc(court)}</b>${h >= 30 ? `<small>${ici ? "avant" : hh(Math.round((a - a0) / 6e4))}</small>` : ""}</div>`;
+      return `<div class="md-pr${bloc && !ici ? (perso ? " perso" : " bloc") : ""}${ici ? " ici" : ""}${h < 30 ? " bas" : ""}" aria-label="${esc(`${ici ? "Sa place actuelle" : "Pris"} : ${nom}, ${hh(Math.round((a - a0) / 6e4))} – ${hh(Math.round((b - a0) / 6e4))}`)}" style="top:${(de / 60 - H0) * H}px;height:${Math.max(h, 15)}px"><b>${esc(court)}</b>${h >= 30 ? `<small>${ici ? "avant" : hh(Math.round((a - a0) / 6e4))}</small>` : ""}</div>`;
     }).join("");
   }
   function grille() {
@@ -241,7 +246,7 @@
     const pg = enPage();
     if (pg) {   /* 06/12 : la barre du bas (icône + mot), comme les onglets */
       const c = z("[data-md=copie]"); c.querySelector("span").textContent = n ? (n === 1 ? "Copier cette heure" : "Copier ces heures") : "Copier mes dispos"; c.disabled = !n && !T;
-      const m = z("[data-md=story]"), mt = n ? "Tout enlever" : "Tout mon mois";
+      const m = z("[data-md=story]"), mt = n ? "Tout enlever" : "Tout " + MOIS[plusJours(lundi(), 3).getMonth()];   /* 07/12 : « Tout janvier » quand elle regarde janvier */
       if (m.dataset.t !== mt) { m.dataset.t = mt; m.innerHTML = (n ? IC.enleve : IC.mois) + `<span>${mt}</span>`; }
       if (!n && ok) z(".md-choisi").textContent = periode();
     } else {
@@ -402,7 +407,7 @@
     if (k === "story") { const p = D.P[D.p]; if (!window.__dispoPartage || b.disabled) return;
       try { localStorage.setItem(CLE, p && p.toutes ? TOUTES : p ? p.nom : ""); } catch (x) {}
       const j = plusJours(lundi(), 3), a0 = new Date(), mo = (j.getFullYear() - a0.getFullYear()) * 12 + j.getMonth() - a0.getMonth();
-      b.disabled = true; window.__dispoPartage("mois", Math.max(0, Math.min(1, mo))).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
+      b.disabled = true; window.__dispoPartage("mois", Math.max(0, Math.min(2, mo))).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
     if (k === "story") { const p = D.P[D.p]; if (!window.__dispoEnregistre || b.disabled) return;   /* 29/11 (Marie) : « Enregistrer l’image » = l'image dans Photos, en un toucher ; avec les heures touchées seulement, sinon toute la semaine */
       b.disabled = true; window.__dispoEnregistre(D.wk, p && (p.toutes ? TOUTES : p.nom), D.sel.size ? choisies() : null).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
     if (k === "noter") return noter();
@@ -509,6 +514,7 @@ html.v9 #E .feuille .md h3.md-titre,html.v9 #E .feuille.v9r-f .md h3.md-titre{fo
 #E .md-pr small{font-size:10.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #E .md-pr.bloc{background:repeating-linear-gradient(135deg,rgba(30,28,27,.06) 0 5px,rgba(255,255,255,.7) 5px 10px);box-shadow:none}
 #E .md-pr.bloc b{font-weight:400;color:var(--gris)}
+html body #E#E .md-pr.perso{background:var(--n9-nuit,#1F2B40)!important;box-shadow:none!important;color:#fff!important}html body #E#E .md-pr.perso *{color:#fff!important}
 #E .md-pr.bas{flex-direction:row;align-items:center}
 #E .md-pr.ici{background:none;box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--v-acc,#B5475E) 60%,transparent);color:var(--v-acc,#B5475E)}
 #E .md-pr.ici b{color:var(--v-acc,#B5475E)}

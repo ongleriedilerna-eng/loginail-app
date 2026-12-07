@@ -630,12 +630,12 @@ function feuilleCaisse() {
   const par = k => L.filter(t => t.moyen === k).reduce((a, t) => a + (+t.paye_au_salon || 0), 0), enl = L.reduce((a, t) => a + (+t.acompte_deduit || 0), 0);
   const auj = L.filter(t => memeJour(new Date(t.cree_le), m));
   ouvre(`<h3>Ma caisse</h3><div class="sous">${MOIS[m.getMonth()]} ${m.getFullYear()}</div>
-    <div class="liste"><div class="ligne"><div class="t">Utiliser la caisse<span>Facultatif · tu l’arrêtes quand tu veux</span></div><button class="sw${CAISSE() ? " on" : ""}" data-a="caisse-sw"></button></div></div>
-    <div class="noire" style="text-align:center;margin-top:12px"><small>Encaissé ce mois-ci</small><div style="font-weight:300;font-size:40px;margin:8px 0 2px">${euros(totalMois()) || "0 €"}</div><small>${L.length} ticket${L.length > 1 ? "s" : ""}</small></div>
+    <div class="liste"><div class="ligne"><div class="t">Utiliser la caisse<span>Facultatif, tu l’arrêtes quand tu veux</span></div><button class="sw${CAISSE() ? " on" : ""}" data-a="caisse-sw"></button></div></div>
+    <div class="noire cs-noire" style="text-align:center;margin-top:12px"><small class="cs-lab">Encaissé ce mois-ci</small><div class="cs-tot">${euros(totalMois()) || "0 €"}</div><small class="cs-lab">${L.length} ticket${L.length > 1 ? "s" : ""}</small></div>
     <div class="liste" style="margin-top:10px">${[["especes", "Espèces"], ["carte", "Carte"], ["virement", "Virement"]].map(x => `<div class="ligne"><div class="t">${x[1]}</div><em>${euros(par(x[0])) || "0 €"}</em></div>`).join("")}<div class="ligne"><div class="t">Acomptes en ligne</div><em>${euros(enl) || "0 €"}</em></div></div>
     <div class="liste" style="margin-top:10px"><div class="ligne"><div class="t">À déclarer à l’URSSAF<span>Le total du mois, prêt pour ta déclaration</span></div><em>${euros(totalMois()) || "0 €"}</em></div></div>
     <button class="btn" data-a="livre" style="margin-top:12px">Télécharger mon livre des recettes</button>
-    <div class="k">Aujourd’hui</div>${auj.length ? `<div class="liste">${auj.map(t => `<div class="ligne" data-a="qr-voir" data-t="${t.id}"><div class="t">${esc(t.details?.cliente || "")}<span>${esc((t.details?.lignes || [])[0]?.nom || "")} · ${NOM_MOYEN[t.moyen] || ""}</span></div><em>${euros(t.total)}</em><span class="fl">›</span></div>`).join("")}</div>` : '<div class="blanche vide"><b>Rien encaissé aujourd’hui</b><span>Les tickets apparaissent ici.</span></div>'}`);
+    <div class="k">Aujourd’hui</div>${auj.length ? `<div class="liste">${auj.map(t => `<div class="ligne" data-a="qr-voir" data-t="${t.id}"><div class="t">${esc(t.details?.cliente || "")}<span>${esc((t.details?.lignes || [])[0]?.nom || "")}, ${NOM_MOYEN[t.moyen] || ""}</span></div><em>${euros(t.total)}</em><span class="fl">›</span></div>`).join("")}</div>` : '<div class="blanche vide"><b>Rien encaissé aujourd’hui</b><span>Les tickets apparaissent ici.</span></div>'}`);
 }
 /* 27/11 (Marie : « ça oui ») : le livre des recettes d'UN MOIS au choix ou de TOUTE L'ANNÉE (avant : le mois en cours seulement,
    alors qu'il faut le garder et que le comptable le demande en janvier). Lu sur le serveur (S.tickets ne garde que 2 mois). */

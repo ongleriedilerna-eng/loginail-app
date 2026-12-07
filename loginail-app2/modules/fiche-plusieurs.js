@@ -11,6 +11,10 @@
   st.textContent = `
 .fp-car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -24px;padding:0 24px;scroll-padding:0 24px;overscroll-behavior-x:contain}
 .fp-car::-webkit-scrollbar{display:none}
+/* 07/12 (Marie, vidéo d'Aldebra : « la fiche cliente bouge trop ») : la feuille a 16 px de bord, pas 24 → la rangée dépassait de 8 px
+   de chaque côté et TOUTE la fiche glissait à gauche et à droite sous le doigt. La rangée suit maintenant le bord, et la fiche ne glisse plus jamais de côté. */
+.feuille .fp-car{margin:0 -16px;padding:0 16px;scroll-padding:0 16px}
+#E .feuille{overflow-x:hidden!important;overscroll-behavior-x:none}
 .fp-car>.fi-noire{flex:0 0 calc(100% - 22px);scroll-snap-align:start;scroll-snap-stop:always;position:relative}
 .fp-plus{position:absolute;top:11px;right:11px;z-index:2;height:28px;min-width:40px;padding:0 10px;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:transform .12s,background .15s}
 .fp-plus:active{transform:scale(.9);background:rgba(255,255,255,.28)}

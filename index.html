@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script>/* 13/11 (Apple) : sur un écran tactile (iPhone, iPad) ou dans l'appli emballée, l'appli prend tout l'écran — le faux téléphone ne sert que sur ordinateur */if(matchMedia("(hover:none) and (pointer:coarse)").matches||!/^https?:$/.test(location.protocol)||/[?&]plein/.test(location.search))document.documentElement.classList.add("plein");</script>
 <script>/* 19/11 (Marie) : sur ordinateur, sans connexion en cours, on ouvre DIRECTEMENT « Contente de te revoir » : ni faux téléphone vide, ni logo qui s'écrit avant */try{if(!document.documentElement.classList.contains("plein")&&/^https?:$/.test(location.protocol)&&!localStorage.getItem("sb-scfhaombuptmrlkdhcsl-auth-token")&&!localStorage.getItem("loginail-demo")&&!/access_token|[?&]code=|token_hash/.test(location.href))document.documentElement.classList.add("cx-ordi","cx-direct")}catch(e){}</script>
-<script>/* 04/12 (Marie : « le truc qui part en l'air, il faut que ce soit tout le temps la même couleur que l'application qu'elle a choisie ») : le logo d'ouverture et son fond prennent la couleur de l'appli (Réglages › Couleur de mon appli), Ciel si rien n'est choisi */(function(){try{var T={ciel:["#EEF3F8","#C8E6FC","#1C2B4B"],nuit:["#F3F4F9","#CBD2EB","#10162D"],lagon:["#F3F9F9","#CBEBEA","#0D312F"],sauge:["#EFF1EC","#D6E2D3","#1E3827"],kaki:["#F8F8F4","#E4E2D3","#262417"],sable:["#F8F7F4","#E4DDD3","#262017"],terracotta:["#F4EEEA","#EFD3C4","#4E2618"],mandarine:["#F9F5F3","#EBD7CB","#31190C"],rouge:["#F9F3F3","#EBCBCE","#310C0F"],cerise:["#F9F3F4","#EBCBD3","#310C15"],bordeaux:["#FCF8F8","#EDCBD2","#2B0F16"],poudre:["#F9F3F4","#E8CFD4","#291418"],bonbon:["#F9F3F6","#EBCBDA","#310C1D"],fuchsia:["#F9F3F6","#EBCBD8","#310C1B"],lilas:["#F7F3F9","#DDD0E6","#201528"],mauve:["#F8F4F7","#E2D4E0","#251923"],prune:["#F9F3F7","#EBCCE1","#2C1123"],aubergine:["#F9F3F9","#EACCE9","#2B122B"],taupe:["#F7F6F5","#E0DAD7","#221E1B"],chocolat:["#F9F5F3","#EAD4CC","#2C1912"],graphite:["#EFEFF1","#D9DBE0","#262A31"]},A={"rose":"poudre","lavande":"lilas","nude":"sable"},k=localStorage.getItem("loginail-appli-teinte"),t=T[A[k]||k]||T.ciel,d=document.documentElement.style;try{var g=JSON.parse(localStorage.getItem("loginail-ouv-couleurs")||"null");if(g&&g.length===3&&g.every(function(x){return/^#[0-9a-f]{6}$/i.test(x)}))t=g}catch(e){}d.setProperty("--ouv-fond",t[0]);d.setProperty("--ouv-eteint",t[1]);d.setProperty("--ouv-allume",t[2])}catch(e){}})()</script>
+<script>/* 04/12 (Marie : « le truc qui part en l'air, il faut que ce soit tout le temps la même couleur que l'application qu'elle a choisie ») : le logo d'ouverture et son fond prennent la couleur de l'appli (Réglages › Couleur de mon appli), Ciel si rien n'est choisi */(function(){try{var T={ciel:["#EEF3F8","#C8E6FC","#1C2B4B"],nuit:["#F3F4F9","#CBD2EB","#10162D"],lagon:["#F3F9F9","#CBEBEA","#0D312F"],sauge:["#EFF1EC","#D6E2D3","#1E3827"],kaki:["#F8F8F4","#E4E2D3","#262417"],sable:["#F8F7F4","#E4DDD3","#262017"],terracotta:["#F4EEEA","#EFD3C4","#4E2618"],mandarine:["#F9F5F3","#EBD7CB","#31190C"],rouge:["#F9F3F3","#EBCBCE","#310C0F"],cerise:["#F9F3F4","#EBCBD3","#310C15"],bordeaux:["#FCF8F8","#EDCBD2","#2B0F16"],poudre:["#F9F3F4","#E8CFD4","#291418"],bonbon:["#F9F3F6","#EBCBDA","#310C1D"],fuchsia:["#F9F3F6","#EBCBD8","#310C1B"],lilas:["#F7F3F9","#DDD0E6","#201528"],mauve:["#F8F4F7","#E2D4E0","#251923"],prune:["#F9F3F7","#EBCCE1","#2C1123"],aubergine:["#F9F3F9","#EACCE9","#2B122B"],taupe:["#F7F6F5","#E0DAD7","#221E1B"],chocolat:["#F9F5F3","#EAD4CC","#2C1912"],graphite:["#EFEFF1","#D9DBE0","#262A31"],pervenche:["#F3F4F9","#CBD2EB","#10162D"],roi:["#F3F5F9","#CBD5EB","#0C1831"],turquoise:["#F3F9F9","#CBEAEB","#0C2F31"],menthe:["#F3F9F7","#CBEBE0","#0F2E23"],sapin:["#F3F9F6","#CBEBDC","#102E1F"],moutarde:["#F9F7F3","#EBE2CB","#31260C"],peche:["#F9F5F3","#EBD6CB","#30180D"],corail:["#F9F4F3","#EBD0CB","#30120D"],pistache:["#F7F9F3","#E0EBCB","#242E0F"],vieuxrose:["#F8F4F5","#E5D2D5","#271619"],moka:["#FAF7F5","#DECABE","#23150F"]},A={"rose":"poudre","lavande":"lilas","nude":"sable"},k=localStorage.getItem("loginail-appli-teinte"),t=T[A[k]||k]||T.ciel,d=document.documentElement.style;try{var g=JSON.parse(localStorage.getItem("loginail-ouv-couleurs")||"null");if(g&&g.length===3&&g.every(function(x){return/^#[0-9a-f]{6}$/i.test(x)}))t=g}catch(e){}d.setProperty("--ouv-fond",t[0]);d.setProperty("--ouv-eteint",t[1]);d.setProperty("--ouv-allume",t[2])}catch(e){}})()</script>
 <title>Loginail · Espace pro</title>
 <meta name="theme-color" content="#EEF3F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -186,18 +186,39 @@ html.v9 body #E#E .v9r-ch{background:#fff!important}
 html.v9 body #E#E .pq-presta{background:#fff!important}
 html.v9 body #E#E .v9-m .v9-sel:not(.auj) b{background:#fff!important}
 html.v9 body #E#E .pro-carte{background:linear-gradient(160deg,#fff 45%,color-mix(in srgb,var(--n9-ciel) 70%,#fff))!important}
+/* 07/12 (Marie : « l'écriture dans ma caisse, faut que ça soit plus gros ; c'est quoi cette typo ? ») : le total en écriture des titres (General Sans, D202),
+   plus le Jost tout fin ; « Encaissé ce mois-ci », le nombre de tickets et les montants à droite plus gros et plus foncés */
+html body #E#E .noire.cs-noire .cs-lab{display:block;font-size:15px!important;opacity:.85}
+html body #E#E .noire.cs-noire .cs-tot{font:700 46px/1.1 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em;margin:10px 0 6px}
+html body #E#E .feuille:has(.cs-noire) .liste .ligne>em{font-style:normal!important;font-size:16px!important;font-weight:500!important;color:var(--n9-nuit,#1C2B4B)!important}
+/* 07/12 (Marie : « quand je clique sur un rdv, faut qu'on comprenne que je peux cliquer sur le prénom ») : une petite flèche › après le nom, comme sur l'iPhone, et le nom pâlit sous le doigt */
+html.v9 body #E .feuille.eg-rdv .fiche-t>div:first-child h3[data-cli]{display:inline-block!important;max-width:100%;box-sizing:border-box;padding-right:20px!important;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .12s ease;background:no-repeat right 2px center/8px 14px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 15'%3E%3Cpath d='M1.5 1.5l6 6-6 6' fill='none' stroke='%236E7A8E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+html.v9 body #E .feuille.eg-rdv .fiche-t>div:first-child h3[data-cli]:active{opacity:.5}
+/* 07/12 (Marie : « l'animation d'ouverture met du temps à monter ; plutôt le on/off comme au début, et LOGINAIL écrit en tout petit, en majuscules comme NOVEMBRE ») :
+   le logo s'allume (l'ongle bascule) et « LOGINAIL » apparaît dessous au même moment ; puis tout part en fondu. Le logo ne monte plus. */
+.ouv{align-content:center;gap:14px;transition:opacity .25s ease-out,visibility 0s linear .25s}
+/* 07/12 soir (Marie : « pas comme l'iPhone ; dès que ça fait le logo, faut que ça s'efface plus vite ») : comme l'écran d'ouverture d'une appli iPhone,
+   rien ne zoome ni ne floute. Le logo est là tout de suite, l'ongle bascule (petit ressort d'interrupteur), « LOGINAIL » apparaît en même temps,
+   et dès que l'ongle a basculé (≈ 0,45 s) tout s'efface en 0,25 s pendant que l'appli apparaît. ≈ 0,7 s en tout. */
+.ouv .lg{animation:ouvArr3 .12s ease-out forwards}
+@keyframes ouvArr3{from{opacity:0}to{opacity:1;transform:none}}
+.ouv .ouv-mot{font:500 11px/1 Jost,sans-serif;letter-spacing:.24em;margin-right:-.24em;color:var(--ouv-allume,#1C2B4B);opacity:0;transition:opacity .2s ease-out}
+.ouv .lg.on+.ouv-mot{opacity:1}
+html .ouv.fin .lg svg{transform:none}
+html body #E#E.ecran.ouv-cache.ouv-go{opacity:1;transition:opacity .25s ease-out,background-color .45s!important}   /* l'ID : une règle « #E{transition:background-color} » écrasait le fondu de l'appli */
+@media (prefers-reduced-motion:reduce){.ouv .lg{animation:none;opacity:1}}
 </style>
 </head>
 <body>
-<div class="rangee"><div class="tel"><div class="ecran" id="E"><div class="charge">LOGINAIL</div></div><div class="ouv" id="ouv" aria-hidden="true"><div class="lg"><svg viewBox="-24 0 312 130"><rect class="pil" x="0" y="5" width="225" height="120" rx="60"/><g class="ongle"><path class="bord" d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/><path class="int" d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z"/></g></svg></div></div></div></div>
-<script>/* 06/12 (Marie : « le truc qui monte en l'air, c'est un peu trop long ») : tout est accéléré, ≈ 0,85 s au lieu de ≈ 1,4 s. Le logo s'allume une fois (0,2 s), puis dès 0,5 s il monte en 0,34 s et s'efface pendant que l'appli apparaît en fondu (0,25 s) ; tant que l'appli charge, le logo reste */(function(){var o=document.getElementById("ouv"),E=document.getElementById("E"),lg=o.querySelector(".lg"),t0=Date.now(),ta,tr,mt,parti=0,doux=matchMedia("(prefers-reduced-motion:reduce)").matches;if(doux)lg.classList.add("on");/* 06/12 : le temps compte à partir du moment où le logo est VRAIMENT à l'écran (avant, sur un réseau lent, il apparaissait et repartait aussitôt) */var peint=0;requestAnimationFrame(function(){peint=1;t0=Date.now();if(!doux&&!lg.classList.contains("on"))setTimeout(function(){lg.classList.add("on")},200);vu()});function range(){E.classList.remove("ouv-cache","ouv-go")}function ouvre(){if(parti||!peint)return;parti=1;if(doux||getComputedStyle(o).display=="none"){o.classList.add("fin");return}var cible=null;[].some.call(E.querySelectorAll("*"),function(x){if(x.children.length||x.textContent.trim()!=="LOGINAIL")return false;var r=x.getBoundingClientRect();if(r.width&&r.top<E.getBoundingClientRect().top+140){cible=r;return true}return false});if(!cible){var er=E.getBoundingClientRect(),pr=document.createElement("div");pr.style.cssText="position:fixed;top:0;width:1px;height:env(safe-area-inset-top,0px)";document.body.appendChild(pr);var sa=pr.offsetHeight;pr.remove();cible={left:er.left+er.width/2-30,width:60,top:er.top+Math.max(28,sa+14),height:24}}/* 03/12 (Marie : « on avait dit que le logo, on le faisait monter en haut […] ça fait plus Apple ») : sans « LOGINAIL » à l'écran (appli déjà connectée → Accueil), le logo monte quand même tout en haut du téléphone et s'y fond */if(cible){var l=lg.getBoundingClientRect();var fin="translate("+(cible.left+cible.width/2-(l.left+l.width/2))+"px,"+(cible.top+cible.height/2-(l.top+l.height/2))+"px) scale(.45)",k=[{opacity:1,transform:"none"},{opacity:0,transform:fin}];try{mt=lg.animate(k,{duration:340,easing:"linear(0,0.019,0.068,0.133,0.207,0.285,0.362,0.435,0.504,0.567,0.624,0.675,0.72,0.76,0.794,0.825,0.851,0.873,0.893,0.909,0.924,0.936,0.946,0.955,0.962,0.968,0.973,0.978,0.981,0.984,0.987,0.989,0.991,0.993,0.994,0.995,0.996,0.996,0.997,0.998,1)",fill:"forwards"})}catch(x){mt=lg.animate(k,{duration:340,easing:"ease-out",fill:"forwards"})}o.classList.add("monte")}E.classList.add("ouv-cache");void E.offsetWidth;E.classList.add("ouv-go");o.classList.add("fin");tr=setTimeout(range,300)}function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(parti){parti=0;clearTimeout(tr);range();lg.classList.add("on");if(mt){mt.cancel();mt=null}o.classList.remove("fin","monte")}}else if(!parti){clearTimeout(ta);ta=setTimeout(ouvre,Math.max(0,500-(Date.now()-t0)))}}new MutationObserver(vu).observe(E,{childList:true});vu()})()</script>
+<div class="rangee"><div class="tel"><div class="ecran" id="E"><div class="charge">LOGINAIL</div></div><div class="ouv" id="ouv" aria-hidden="true"><div class="lg"><svg viewBox="-24 0 312 130"><rect class="pil" x="0" y="5" width="225" height="120" rx="60"/><g class="ongle"><path class="bord" d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/><path class="int" d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z"/></g></svg></div><div class="ouv-mot">LOGINAIL</div></div></div></div>
+<script>/* 06/12 (Marie : « le truc qui monte en l'air, c'est un peu trop long ») : tout est accéléré, ≈ 0,85 s au lieu de ≈ 1,4 s. Le logo s'allume une fois (0,2 s), puis dès 0,5 s il monte en 0,34 s et s'efface pendant que l'appli apparaît en fondu (0,25 s) ; tant que l'appli charge, le logo reste */(function(){var o=document.getElementById("ouv"),E=document.getElementById("E"),lg=o.querySelector(".lg"),t0=Date.now(),ta,tr,mt,parti=0,doux=matchMedia("(prefers-reduced-motion:reduce)").matches;if(doux)lg.classList.add("on");/* 06/12 : le temps compte à partir du moment où le logo est VRAIMENT à l'écran (avant, sur un réseau lent, il apparaissait et repartait aussitôt) */var peint=0;requestAnimationFrame(function(){peint=1;t0=Date.now();if(!doux&&!lg.classList.contains("on"))setTimeout(function(){lg.classList.add("on")},120);vu()});function range(){E.classList.remove("ouv-cache","ouv-go")}function ouvre(){if(parti||!peint)return;parti=1;if(doux||getComputedStyle(o).display=="none"){o.classList.add("fin");return}/* 07/12 (Marie) : le logo ne monte plus, tout part en fondu */E.classList.add("ouv-cache");void E.offsetWidth;E.classList.add("ouv-go");o.classList.add("fin");tr=setTimeout(range,300)}function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(parti){parti=0;clearTimeout(tr);range();lg.classList.add("on");if(mt){mt.cancel();mt=null}o.classList.remove("fin","monte")}}else if(!parti){clearTimeout(ta);ta=setTimeout(ouvre,Math.max(0,450-(Date.now()-t0)))}}new MutationObserver(vu).observe(E,{childList:true});vu()})()</script>
 <script>{const zc=()=>document.documentElement.style.setProperty("--z",Math.min(1,(innerHeight-40)/866,(innerWidth-30)/412).toFixed(3));zc();addEventListener("resize",zc)}</script>
 <script src="loginail-app2/vendor/supabase.js"></script>
 <script src="loginail-app2/vendor/qrcode.min.js"></script>
 <script src="loginail-app2/modules/fix-donnees-memoire.js?v=ret0612"></script>
 <script src="loginail-app2/demo-salon.js?v=r0412a"></script>
 <script src="loginail-creer/prestations-detail.js?v=0112ins"></script>
-<script src="loginail-app2/app2.js?v=clavier0612"></script>
+<script src="loginail-app2/app2.js?v=bug0712"></script>
 <script src="loginail-app2/modules/nouveau-rdv.js?v=perso0612l"></script>
 <script src="loginail-app2/modules/exemples.js?v=ex0312"></script>
 <script src="loginail-app2/modules/ronds.js?v=1711sc"></script>
@@ -209,20 +230,20 @@ html.v9 body #E#E .pro-carte{background:linear-gradient(160deg,#fff 45%,color-mi
 <script src="loginail-app2/modules/importer.js?v=cielrond0212b"></script>
 <script src="loginail-app2/modules/anniv.js?v=cielrond0212b"></script>
 <script src="loginail-app2/modules/fiche.js?v=notes0512"></script>
-<script src="loginail-app2/modules/fiche-plusieurs.js?v=coul0312"></script>
+<script src="loginail-app2/modules/fiche-plusieurs.js?v=bug0712"></script>
 <script src="loginail-app2/modules/charge-perso.js?v=ret0612"></script>
-<script src="loginail-app2/modules/suite.js?v=fer0712h"></script>
+<script src="loginail-app2/modules/suite.js?v=fer0712i"></script>
 <script src="loginail-app2/modules/aide.js?v=perso0612l"></script>
-<script src="loginail-app2/modules/rdv.js?v=fer0712f"></script>
-<script src="loginail-app2/modules/vernis.js?v=nu0612"></script>
+<script src="loginail-app2/modules/rdv.js?v=fer0712i"></script>
+<script src="loginail-app2/modules/vernis.js?v=nu0712b"></script>
 <script src="loginail-app2/modules/epingle.js?v=cielrond0212b"></script>
-<script src="loginail-app2/modules/dispos.js?v=pd0612c"></script>
+<script src="loginail-app2/modules/dispos.js?v=dm0712g"></script>
 <script src="loginail-app2/modules/numeros.js?v=ex0312"></script>
 <script src="loginail-app2/modules/attente.js?v=ret0312"></script>
 <script src="loginail-app2/modules/pause.js?v=cielrond0212b"></script>
 <script src="loginail-app2/modules/avant-partage.js?v=cielrond0212b"></script>
 <script src="loginail-app2/modules/actualise.js?v=cl0612"></script>
-<script src="loginail-app2/modules/gestes-2111.js?v=fer0712f"></script>
+<script src="loginail-app2/modules/gestes-2111.js?v=fer0712i"></script>
 <script src="loginail-app2/modules/liste-unique.js?v=coul0312"></script>
 <script src="loginail-app2/modules/nouvelle.js?v=2211ret"></script>
 <script src="loginail-app2/modules/prestations.js?v=rpa0612"></script>
@@ -230,17 +251,17 @@ html.v9 body #E#E .pro-carte{background:linear-gradient(160deg,#fff 45%,color-mi
 <script src="loginail-app2/modules/supprimer-rdv.js?v=2411d"></script>
 <script src="loginail-app2/modules/retours-2211.js?v=2311tout"></script>
 <script src="loginail-app2/modules/plus-quand.js?v=r0412a"></script>
-<script src="loginail-app2/modules/agenda-vues.js?v=perso0612l"></script>
+<script src="loginail-app2/modules/agenda-vues.js?v=traits0712b"></script>
 <script src="loginail-app2/modules/semaine-glisse.js?v=2411jc"></script>
 <script src="loginail-app2/modules/ajout-rapide.js?v=perso0612l"></script>
-<script src="loginail-app2/modules/dettes.js?v=coul0312"></script>
+<script src="loginail-app2/modules/dettes.js?v=bug0712"></script>
 <script src="loginail-app2/modules/jour-complet.js?v=ret0612"></script>
 <script src="loginail-app2/modules/resa-coupee.js?v=coul0312"></script>
 <script src="loginail-app2/modules/annulations.js?v=0512f"></script>
 <script src="loginail-app2/modules/frais-annul.js?v=cielrond0212b"></script>
 <script src="loginail-app2/modules/jour-glisse.js?v=2211jg4"></script>
 <script src="loginail-app2/modules/rappel-legal.js?v=2411fa"></script>
-<script src="loginail-app2/modules/mes-dispos.js?v=df0612"></script>
+<script src="loginail-app2/modules/mes-dispos.js?v=dm0712g"></script>
 <script src="loginail-app2/modules/rappel-sms.js?v=coul0312"></script>
 <script src="loginail-app2/modules/monsite-haut.js?v=typo0212e"></script>
 <script src="loginail-app2/modules/prestations-rdv.js?v=0512f"></script>
@@ -252,7 +273,7 @@ html.v9 body #E#E .pro-carte{background:linear-gradient(160deg,#fff 45%,color-mi
 <script src="loginail-app2/modules/le-suivant.js?v=coul0312"></script>
 <script src="loginail-app2/modules/urssaf.js?v=typo0212e"></script>
 <script src="loginail-app2/modules/verre.js?v=2811vr"></script>
-<script src="loginail-app2/modules/avis.js?v=rpa0612"></script>
+<script src="loginail-app2/modules/avis.js?v=msg0712"></script>
 <script src="loginail-app2/modules/fiche-nom.js?v=2911fn"></script>
 <script src="loginail-app2/modules/fete-du-jour.js?v=r0412a"></script>
 <script src="loginail-app2/modules/abonnement.js?v=plus0312b"></script>
@@ -267,7 +288,7 @@ html.v9 body #E#E .pro-carte{background:linear-gradient(160deg,#fff 45%,color-mi
 <script src="loginail-app2/modules/ronds-taille.js?v=0212r"></script>
 <script src="loginail-app2/modules/attente-pro.js?v=ret0612"></script>
 <script src="loginail-app2/modules/boutons-verre.js?v=0512f"></script>
-<script src="loginail-app2/modules/depenses.js?v=bilan0512"></script>
+<script src="loginail-app2/modules/depenses.js?v=sup0712"></script>
 <script src="loginail-app2/modules/gestes-iphone.js?v=sb0312"></script>
 <script src="loginail-app2/modules/barre-doigt.js?v=0212bd"></script>
 <script src="loginail-app2/modules/plus-fin.js?v=plus0312"></script>
@@ -275,9 +296,9 @@ html.v9 body #E#E .pro-carte{background:linear-gradient(160deg,#fff 45%,color-mi
 <!-- 04/12 (D210, v9) : Mon site redevient simple (aperçu en petit rectangle + 2 boutons) : le téléphone 3D (monsite-3d.js) n est plus chargé -->
 <script src="loginail-app2/modules/typo-ciel.js?v=gs0312"></script>
 <script src="loginail-app2/modules/visite.js?v=0512f"></script>
-<script src="loginail-app2/modules/v9.js?v=perso0612l"></script>
-<script src="loginail-app2/modules/v9-ecrans.js?v=fer0712f"></script>
-<script src="loginail-app2/modules/v9-planning.js?v=fer0712f"></script>
+<script src="loginail-app2/modules/v9.js?v=num0712"></script>
+<script src="loginail-app2/modules/v9-ecrans.js?v=fer0712i"></script>
+<script src="loginail-app2/modules/v9-planning.js?v=fer0712i"></script>
 <script src="loginail-app2/modules/v9-rdv.js?v=0512f"></script>
 <script src="loginail-app2/modules/v9-clientes.js?v=ret0612"></script>
 <script src="loginail-app2/modules/fix-accueil.js?v=croix0512"></script>
@@ -285,18 +306,19 @@ html.v9 body #E#E .pro-carte{background:linear-gradient(160deg,#fff 45%,color-mi
 <script src="loginail-app2/modules/fix-reglages.js?v=r0412a"></script>
 <script src="loginail-app2/modules/fix-donnees.js?v=r0412a"></script>
 <script src="loginail-app2/modules/egal-accueil.js?v=ret0612b"></script>
-<script src="loginail-app2/modules/egal-site-reglages.js?v=salon0612"></script>
+<script src="loginail-app2/modules/egal-site-reglages.js?v=nu0712b"></script>
 <script src="loginail-app2/modules/egal-clientes.js?v=0612al2"></script>
-<script src="loginail-app2/modules/egal-planning.js?v=perso0612l"></script>
-<script src="loginail-app2/modules/fix-planning.js?v=fer0712f"></script>
+<script src="loginail-app2/modules/egal-planning.js?v=bug0712"></script>
+<script src="loginail-app2/modules/fix-planning.js?v=fer0712i"></script>
 <script src="loginail-app2/modules/place-liberee.js?v=0612t"></script>
 <script src="loginail-app2/modules/place-attente.js?v=pa0512"></script>
 
 <script src="loginail-app2/modules/vernis-photo.js?v=croix0512b"></script>
-<script src="loginail-app2/modules/partager-site.js?v=fer0712f"></script>
+<script src="loginail-app2/modules/partager-site.js?v=fer0712i"></script>
 <script src="loginail-app2/modules/retours-0512.js?v=r5b"></script>
-<script src="loginail-app2/modules/fiche-rdv.js?v=ret0612"></script>
+<script src="loginail-app2/modules/fiche-rdv.js?v=bug0712"></script>
 <script src="loginail-app2/modules/barre-insta.js?v=bi0612b"></script>
 <script src="loginail-app2/modules/croix-bande.js?v=cb0612b"></script>
+<script src="loginail-app2/modules/bulle.js?v=bl0712"></script>
 </body>
 </html>

@@ -97,6 +97,9 @@ ${AG} .av-g .av-b>.av-p{font:400 9.5px/1.18 Jost,sans-serif!important;color:var(
 ${AG} .av-g .av-b.bloc{background:repeating-linear-gradient(135deg,#ECEEF1 0 6px,#F7F8FA 6px 12px)!important}
 html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso{background:var(--n9-nuit,#1F2B40)!important;color:#fff!important}html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso *{color:#fff!important}
 ${AG} .av-g .av-b.eg-passe{opacity:.55!important}
+/* 07/12 (Marie) : le rendez-vous perso passé s'atténue lui aussi : le bleu nuit devient un bleu pâle, comme une cliente passée devient pâle */
+html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc.eg-passe:not(.fixp-ferme),html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso.eg-passe{background:color-mix(in srgb,var(--n9-nuit,#1F2B40) 30%,#fff)!important;transition:background .3s}
+html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc.eg-passe:not(.fixp-ferme)::before{background:rgba(255,255,255,.5)}
 ${AG} .av-g .av-b.eg-suiv{background:var(--n9-bleu)!important}
 ${AG} .av-g .av-b.eg-suiv>span{color:#fff!important}
 ${AG} .av-g .av-b.eg-suiv>.av-p{color:rgba(255,255,255,.8)!important}
@@ -148,15 +151,18 @@ html.v9 body #E .feuille.v9r-nr .pq-mois b{font:700 13.5px LoginailTitre,Jost,sa
 
   /* ---------- passé pâli, prochaine cliente en foncé (maquette etat() : « passe » / « suivant ») ---------- */
   const leRdv = id => (S.rdv || []).concat(S.tous || []).find(r => String(r.id) === String(id));
+  /* 07/12 (Marie : « une fois que le temps est passé pour le rdv perso, il faut qu'il soit atténué de la même manière ») :
+     les rendez-vous des clientes ET les rendez-vous perso pâlissent une fois l'heure de fin passée ; les jours « Fermé » restent comme avant */
+  const pali = r => !!r.cliente_id || !/^Fermé/.test(r.titre || "");
   const marque = () => {
     const v = E.querySelector('.vue.on[data-p="ag"]'); if (!v) return;
     const now = Date.now();
     /* Jour : un rendez-vous fini (l'heure de fin est passée) est pâli */
-    v.querySelectorAll(".pap>.pr[data-rdv]").forEach(x => { const r = leRdv(x.dataset.rdv); x.classList.toggle("eg-passe", !!(r && r.cliente_id && +new Date(r.fin) <= now)); });
+    v.querySelectorAll(".pap>.pr[data-rdv]").forEach(x => { const r = leRdv(x.dataset.rdv); x.classList.toggle("eg-passe", !!(r && pali(r) && +new Date(r.fin) <= now)); });
     /* Semaine : pareil, et la prochaine cliente d'aujourd'hui en foncé */
     const bs = [...v.querySelectorAll(".av-g .av-b[data-rdv]")]; if (!bs.length) return;
     let suiv = null, t = Infinity;
-    bs.forEach(b => { const r = leRdv(b.dataset.rdv); const p = !!(r && r.cliente_id && +new Date(r.fin) <= now); b.classList.toggle("eg-passe", p);
+    bs.forEach(b => { const r = leRdv(b.dataset.rdv); const p = !!(r && pali(r) && +new Date(r.fin) <= now); b.classList.toggle("eg-passe", p);
       if (r && r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), new Date()) && +new Date(r.debut) > now && +new Date(r.debut) < t) { t = +new Date(r.debut); suiv = b; } });
     bs.forEach(b => b.classList.toggle("eg-suiv", b === suiv));
   };

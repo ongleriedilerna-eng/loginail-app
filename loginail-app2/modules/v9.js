@@ -16,7 +16,8 @@
     dispos: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-5"/>',
     bilan: '<path d="M4 20h16M7 16v-5M12 16V8M17 16v-8"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
-    billet: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'
+    billet: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+    tel: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'
   };
   const svg = (k, t) => `<svg viewBox="0 0 24 24" width="${t || 18}" height="${t || 18}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
   const CHEV = `<span class="v9-chev">${svg("chev", 16)}</span>`;
@@ -151,6 +152,15 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
             if (l.length || ouvert(d)) { titreDem = "Demain, tu es fermée"; dem2 = d; rd2 = l; break; } } } }
       const demain = rd2 !== rd ? ligne({ ic: "agenda", t: `${JOURS[(dem2.getDay() + 6) % 7]} ${dem2.getDate()} ${MOIS[dem2.getMonth()]}`, s: rd2.length ? `${rd2.length} cliente${rd2.length > 1 ? "s" : ""}, de ${hFin(new Date(rd2[0].debut))} à ${hFin(new Date(Math.max(...rd2.map(r => +new Date(r.fin)))))}` : "Personne pour l’instant", attr: ` data-v9="demain" data-d="${dem2.toISOString()}"`, fin: CHEV })
         : ligne({ ic: "agenda", t: `${JOURS[(dem.getDay() + 6) % 7]} ${dem.getDate()} ${MOIS[dem.getMonth()]}`, s: rd.length ? `${rd.length} cliente${rd.length > 1 ? "s" : ""}, de ${hFin(new Date(rd[0].debut))} à ${hFin(new Date(Math.max(...rd.map(r => +new Date(r.fin)))))}` : "Personne pour l’instant", attr: ` data-v9="demain" data-d="${dem.toISOString()}"`, fin: CHEV });
+      /* 07/12 (Marie : « pense à leur demander leur numéro ; pour les filles qui ont la version à 49,99, c'est leur rappel auto, donc en haut de "Demain" carrément ») :
+         avec Loginail Plus, chaque cliente de ce jour-là SANS numéro passe EN PREMIER sous « Demain » (sans numéro, pas de SMS la veille) ; un toucher ouvre sa fiche */
+      let numDem = "";
+      try { if (window.LP_PRO && LP_PRO.est()) { const vu = {};
+        numDem = (rd2 || []).filter(r => !r.exemple).map(r => { if (vu[r.cliente_id]) return ""; vu[r.cliente_id] = 1;
+          const c = (S.clientes || []).find(x => x.id === r.cliente_id) || r.clientes;
+          if (!c || String(c.telephone || "").replace(/\D/g, "").length >= 6) return "";
+          const p = String(c.prenom || "").replace(/^@+/, "").trim() || nomCli(c) || "ta cliente";
+          return ligne({ ic: "tel", t: `Le numéro de ${esc(p)}`, s: `${hFin(new Date(r.debut))}, sinon pas de rappel SMS`, attr: ` data-cli="${esc(r.cliente_id)}"`, fin: `<button class="v9-agir" data-cli="${esc(r.cliente_id)}">Ajouter</button>` }); }).join(""); } } catch (x) { console.warn(x); }
       const racc = [ligne({ ic: "dispos", t: "Partager mes dispos", s: "Ta story de la semaine ou du mois",   /* 04/12 (corrections A-38) : on ne « clique » pas sur un téléphone */ attr: ' data-v9="dispos"', fin: CHEV })];
       if (at) racc.push(ligne({ ic: "sablier", t: "En attente d’une place", s: esc(qui.length > 1 ? qui.slice(0, -1).join(", ") + " et " + qui[qui.length - 1] : qui[0] || ""), attr: ' data-atp="voir"', fin: `<span class="v9-val">${nAtt}</span>${CHEV}` }));
       if (dp) racc.push(ligne({ ic: "bilan", t: "Mon bilan", s: esc((dp.querySelector("span") || {}).textContent || "Ce que tu as gagné ce mois-ci"),   /* 04/12 (corrections A-26) : le texte de depenses.js (avec Plus : « Pour toi ce mois-ci : 432 € ») */ attr: ' data-su="bilan"', fin: CHEV }));
@@ -158,7 +168,7 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
       const haut = q(".v-haut");
       let bloc = faire.length ? `<div class="v9-h2">À faire <small>${faire.length}</small></div><div class="v9-liste" data-v9-glisse>${faire.join("")}</div>${f.querySelector("[data-v9x]") || faire.some(x => x.includes("data-v9x")) ? '<p class="v9-astuce">Glisse une ligne vers la gauche pour l’enlever.</p>' : ""}` : "";
       if (haut) haut.insertAdjacentHTML("afterend", bloc); else f.insertAdjacentHTML("afterbegin", bloc);
-      const rv = q(".rv2-o") || q(".rv2-l"), apres = `<div class="v9-h2">${titreDem}</div><div class="v9-liste">${demain}</div><div class="v9-h2">Raccourcis</div><div class="v9-liste">${racc.join("")}</div>`;
+      const rv = q(".rv2-o") || q(".rv2-l"), apres = `<div class="v9-h2">${titreDem}</div><div class="v9-liste">${numDem}${demain}</div><div class="v9-h2">Raccourcis</div><div class="v9-liste">${racc.join("")}</div>`;
       if (rv) rv.insertAdjacentHTML("afterend", apres); else { const fin = f.querySelector(".v9-astuce") || f.querySelector("[data-v9-glisse]") || haut;   /* 04/12 (corrections A-13) : « :last-of-type » ne trouvait rien */ if (fin) fin.insertAdjacentHTML("afterend", apres); else f.insertAdjacentHTML("beforeend", apres); }
       f.querySelectorAll(".rv2-p small").forEach(x => { x.textContent = x.textContent.replace(/(\d+) j$/, (m, n) => n + (n === "1" ? " jour" : " jours")); });
       /* « Toute la journée Planning › » restait seul */
