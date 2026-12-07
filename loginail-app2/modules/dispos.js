@@ -9,6 +9,22 @@
   /* 07/12 (Marie : « loginail.fr est écrit trop petit, ça ne fait pas assez de pub ») : la marque en grand, dans l'écriture Loginail (General Sans 700,
      LOGINAIL en majuscules, D202), plus foncée ; même place qu'avant, sur les 3 images (semaine, mois, une heure) */
   /* 07/12 suite (Marie : « loginail.fr aussi, la même écriture que L M M et les chiffres, mais plus fin et moins gros ») : Jost 400, espacé */
+  /* 07/12 : le haut de TOUTES les images, comme « MES DISPOS / SEMI-PERMANENT MAINS / DU 14 AU 19 DÉCEMBRE · CRÉNEAUX DE 45 MIN » (Marie : « c'est joli, la même partout ») :
+     petit (Jost 300 espacé), grand (Jost 500 espacé, couleur du site), info (Jost 400 espacé). Rend le y d'après. */
+  const ENTETE = (cx, y, k, CW, PADX, t, a, petit, grand, info) => {
+    const ls = "letterSpacing" in cx; cx.textAlign = "center"; cx.textBaseline = "alphabetic"; y += 8 * K * k;
+    if (petit) { const zM = 12.5 * K * k; cx.font = `300 ${zM}px Jost, sans-serif`; if (ls) cx.letterSpacing = `${.32 * zM}px`; cx.fillStyle = t; cx.globalAlpha = .8;
+      cx.fillText(petit.toUpperCase(), W / 2 + (ls ? .16 * zM : 0), y + 26 * K * k); cx.globalAlpha = 1; if (ls) cx.letterSpacing = "0px"; }
+    y += 36 * K * k;
+    const G = String(grand || "").toUpperCase(); let fs = 21 * K * k; const f2 = z => { cx.font = `500 ${z}px Jost, sans-serif`; if (ls) cx.letterSpacing = `${.2 * z}px`; };
+    f2(fs); while (fs > 10 * K * k && cx.measureText(G).width > CW - 2 * PADX) { fs -= .5 * K; f2(fs); }
+    cx.fillStyle = a; cx.fillText(G, W / 2 + (ls ? .1 * fs : 0), y + 29 * K * k); if (ls) cx.letterSpacing = "0px"; cx.fillStyle = t;
+    y += (40 + 8) * K * k;
+    if (info) { const T = info.toUpperCase(); let fq = 12 * K * k; cx.globalAlpha = .65;
+      const larg = () => { cx.font = `400 ${fq}px Jost, sans-serif`; if (ls) cx.letterSpacing = `${.08 * fq}px`; return cx.measureText(T).width; };
+      while (fq > 7 * K && larg() > CW - 2 * PADX) fq -= .5 * K; cx.fillText(T, W / 2, y + 11 * K * k); if (ls) cx.letterSpacing = "0px"; cx.globalAlpha = 1; }
+    return y + 28 * K * k; };
+  const ENTETE_H = 8 + 36 + 48 + 28;   /* sa hauteur (× K × k) */
   const TITRE_T = 26;   /* 07/12 (Marie : « Mes dispos de janvier et Nouvelle dispo n'ont pas la même typographie ») : UNE taille pour les 3 titres (× K, jamais × k) */
   const MARQUE = (cx, x, y, z) => { z *= .8; cx.save(); cx.globalAlpha = .8; cx.font = `400 ${z}px Jost, sans-serif`; const ls = "letterSpacing" in cx;
     if (ls) cx.letterSpacing = `${.14 * z}px`; cx.fillText("LOGINAIL.FR", x + (ls ? .07 * z : 0), y); cx.restore(); };
@@ -297,7 +313,7 @@
       const m = s.nom.split(" "); let best = [s.nom], e = 1e9; for (let i = 1; i < m.length; i++) { const x = [m.slice(0, i).join(" "), m.slice(i).join(" ")], d = Math.max(...x.map(y => cx.measureText(y).width)); if (d < e) { e = d; best = x; } }
       while (Math.max(...best.map(y => cx.measureText(y).width)) > max && fs > 14 * K * k) { fs -= 2; cx.font = police(fs); } return { l: best, fs }; };
     const chDe = n => 19 + n * 13 + 6;   /* 21/11 nuit (Marie : « ça fait pâté ») : plus d'air entre les heures */   /* hauteur d'une case (sans × K) pour n lignes d'heures */
-    const haut = (k, n) => { const N = nom(k); return { N, CH: 18 * K * k + N.l.length * N.fs * 1.05 + (6 + 14 + 14) * K * k + TITRE_T * K + rangs * (chDe(n) + 4) * K * k + (12 + 13 + 8 + 18 + 14) * K * k }; };
+    const haut = (k, n) => { const N = nom(k); return { N, CH: 18 * K * k + N.l.length * N.fs * 1.05 + ENTETE_H * K + 14 * K * k + rangs * (chDe(n) + 4) * K * k + (12 + 13 + 8 + 18 + 14) * K * k }; };
     let LIG = 4; while (LIG > 4 && TOP + haut(1, LIG).CH > CB_MAX) LIG--;
     let k = 1, L = haut(1, LIG); for (let n = 0; n < 12 && TOP + L.CH > CB_MAX && k > .6; n++) { k = Math.max(.6, k * (CB_MAX - TOP) / L.CH - .005); L = haut(k, LIG); }
     /* 29/11 (Marie, version B) : comme la semaine, la carte va de 235 à 1585 px (elle grandit jusqu'à × 1,35) ; « réserve ici » tout en bas (1640) */
@@ -306,13 +322,8 @@
     cx.save(); cx.shadowColor = "rgba(30,20,22,.28)"; cx.shadowBlur = 40; cx.shadowOffsetY = 18; cx.fillStyle = carte; rond(cx, X, TOP, CW, CH, 26 * K); cx.fill(); cx.restore();
     cx.textAlign = "center"; cx.textBaseline = "alphabetic"; let y = TOP + 18 * K * k; cx.font = police(L.N.fs); cx.fillStyle = a;
     L.N.l.forEach(l => { y += L.N.fs * 1.05; cx.fillText(l, W / 2, y - L.N.fs * .18); });
-    y += 6 * K * k;
-    /* « Mes dispos de » + le mois en italique, dans la couleur du site */
-    /* 07/12 (Marie : « Mes dispos de décembre, la même écriture que L M M et les chiffres ») : Jost, le mois dans la couleur du site (plus d'italique) */
-    let fT = TITRE_T * K; const p1 = "Mes dispos de "; let f1, f2;
-    for (;;) { f1 = f2 = `500 ${fT}px Jost, sans-serif`; cx.font = f1; if (cx.measureText(p1 + nomM).width <= CW - 2 * PX || fT < 16 * K) break; fT -= K; }
-    cx.font = f1; const w1 = cx.measureText(p1).width; cx.font = f2; const w2 = cx.measureText(nomM).width, x0 = W / 2 - (w1 + w2) / 2;
-    cx.textAlign = "left"; cx.font = f1; cx.fillStyle = t; cx.fillText(p1, x0, y + .82 * TITRE_T * K); cx.font = f2; cx.fillStyle = a; cx.fillText(nomM, x0 + w1, y + .82 * TITRE_T * K); y += TITRE_T * K + 14 * K * k;
+    /* 07/12 : le même haut que la semaine (ENTETE) : MES DISPOS / JANVIER / [prestation ·] CRÉNEAUX DE 45 MIN */
+    y = ENTETE(cx, y, 1, CW, PX, t, a, "MES DISPOS", nomM, [per.p ? per.p.nom : "", "créneaux de " + dureeTxt(per.p ? per.p.vraie : dureeMin())].filter(Boolean).join(" · "));
     /* le calendrier */
     const gx = 3 * K * k, cw = (CW - 2 * PX - 6 * gx) / 7, ch = chDe(LIG) * K * k, xc = i => X + PX + i * (cw + gx);
     cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = t; cx.globalAlpha = .55; cx.font = `500 ${10.5 * K * k}px Jost, sans-serif`;
@@ -388,7 +399,7 @@
        quand les jours sont sur plusieurs mois, le mois s'écrit en petit sous chaque numéro (« 11 » puis « févr. ») */
     const jA = sem.jours[0], jZ = sem.jours[sem.jours.length - 1], MM = jA && (jA.d.getMonth() !== jZ.d.getMonth() || jA.d.getFullYear() !== jZ.d.getFullYear()) ? 14 : 0;
     const mise = k => { const N = nomLignes(k), rangs = sem.jours.map(j => ({ lab: JC[j.i] + " " + j.d.getDate(), h: ligneJour(j) }));
-      const tete = 26 * K * k + N.l.length * N.fs * 1.05 + (8 + 40 + 8 + 14 + 14 + (sem.p ? 36 : 0)) * K * k;
+      const tete = 26 * K * k + N.l.length * N.fs * 1.05 + (8 + 40 + 8 + 14 + 14 + 36) * K * k;
       /* 21/11 nuit : d'autres mises en page à comparer (« loginail-dispos-style » : A lignes, B colonnes, C cartes, D liste chic) */
       const nj = rangs.length, nl = li => Math.max(1, Math.ceil(li.h.length / 3)), nH = Math.max(1, ...rangs.map(li => li.h.length));
       const c0 = !nj ? 44 * K * k : STY === "B" ? Math.ceil(nj / 7) * (30 + 38 + MM + Math.max(2, nH) * RG + 14) * K * k : STY === "C" ? Math.ceil(nj / 2) * (30 + 2 * 21 + 12 + 8) * K * k : STY === "D" ? rangs.reduce((s2, li) => s2 + (16 + nl(li) * 21 + 8) * K * k, 0) : rangs.reduce((s2, li) => s2 + hautRang(li, k), 0);
@@ -413,23 +424,10 @@
     /* 27/11 (Marie : « j'avais écrit Pose américaine en grand, il y a écrit pose américaine avec un p petit ») : la prestation s'écrit
        EXACTEMENT comme elle l'a tapée, sur sa propre ligne sous « Mes dispos » (en italique, couleur du site) */
     /* 29/11 (Marie : « Mes dispos, cette écriture me gêne » → « C », maquettes/ecriture-mesdispos-2911) : petites majuscules fines (Jost 300), espacées, discrètes */
-    if (sem.p) { y += 8 * K * k; { const lsM = "letterSpacing" in cx, zM = 12.5 * K * k; cx.font = `300 ${zM}px Jost, sans-serif`; if (lsM) cx.letterSpacing = `${.32 * zM}px`;
-        cx.fillStyle = t; cx.globalAlpha = .8; cx.fillText("MES DISPOS", W / 2 + (lsM ? .16 * zM : 0), y + 26 * K * k); cx.globalAlpha = 1; if (lsM) cx.letterSpacing = "0px"; } y += 36 * K * k;
-      /* 29/11 (Marie : « C », maquettes/ecriture-presta-2911) : la prestation en MAJUSCULES ESPACÉES (Jost), comme la ligne des dates en plus grand ;
-         elle rétrécit si le nom est long. L'espace ajouté après la dernière lettre est compensé pour rester bien au centre. */
-      const nomP = sem.p.nom.toUpperCase(), ls = "letterSpacing" in cx;
-      let fs = 21 * K * k; const f2 = z => { cx.font = `500 ${z}px Jost, sans-serif`; if (ls) cx.letterSpacing = `${.2 * z}px`; };
-      f2(fs); while (fs > 10 * K * k && cx.measureText(nomP).width > CW - 2 * PADX) { fs -= .5 * K; f2(fs); }
-      cx.fillStyle = a; cx.fillText(nomP, W / 2 + (ls ? .1 * fs : 0), y + 29 * K * k); if (ls) cx.letterSpacing = "0px"; cx.fillStyle = t; }
-    else { y += 8 * K * k; } if (!sem.p) { let fs = TITRE_T * K; const p1 = sem.choix ? "Mes " : "Mes dispos de ", p2 = sem.choix ? "dispos" : "la semaine", f1 = z => `500 ${z}px Jost, sans-serif`, f2 = f1;   /* 07/12 : Jost, comme le mois */
-      const larg = z => { cx.font = f1(z); const w1 = cx.measureText(p1).width; cx.font = f2(z); return [w1, cx.measureText(p2).width]; };
-      while (fs > (sem.p ? 15 : 22) * K * k && larg(fs)[0] + larg(fs)[1] > CW - 2 * PADX) fs -= 2;
-      const [w1, w2] = larg(fs), x0 = W / 2 - (w1 + w2) / 2; cx.textAlign = "left"; cx.font = f1(fs); cx.fillStyle = t; cx.fillText(p1, x0, y + 32 * K * k); cx.font = f2(fs); cx.fillStyle = a; cx.fillText(p2, x0 + w1, y + 32 * K * k); cx.textAlign = "center"; cx.fillStyle = t; }
-    y += (40 + 8) * K * k;
+    /* 07/12 (Marie : « MES DISPOS / SEMI-PERMANENT MAINS est joli, les autres trop gros, la même écriture partout ; le temps des créneaux partout ») :
+       le même haut sur toutes les images (ENTETE) ; sans prestation : « DE LA SEMAINE » (« À RÉSERVER » pour des heures choisies), créneaux = sa durée habituelle */
     const j0 = sem.jours[0], j1 = sem.jours[sem.jours.length - 1], quand = !j0 ? "" : j0.d.getMonth() === j1.d.getMonth() ? (j0 === j1 ? `le ${j0.d.getDate()} ${MOIS[j0.d.getMonth()]}` : `du ${j0.d.getDate()} au ${j1.d.getDate()} ${MOIS[j1.d.getMonth()]}`) : `du ${j0.d.getDate()} ${MOIS[j0.d.getMonth()]} au ${j1.d.getDate()} ${MOIS[j1.d.getMonth()]}`;
-    cx.globalAlpha = .65; { const txtQ = [quand, sem.p ? "créneaux de " + dureeTxt(sem.p.vraie) : ""].filter(Boolean).join(" · ").toUpperCase();   /* 29/11 : semaine vide → plus de « · » tout seul au début */ let fq = 12 * K * k;
-      const larg = () => { cx.font = `400 ${fq}px Jost, sans-serif`; if ("letterSpacing" in cx) cx.letterSpacing = `${.08 * fq}px`; return cx.measureText(txtQ).width; };
-      while (fq > 7 * K && larg() > CW - 2 * PADX) fq -= .5 * K; cx.fillText(txtQ, W / 2, y + 11 * K * k); } if ("letterSpacing" in cx) cx.letterSpacing = "0px"; cx.globalAlpha = 1; y += 28 * K * k;
+    y = ENTETE(cx, y, k, CW, PADX, t, a, "MES DISPOS", sem.p ? sem.p.nom : sem.choix ? "À réserver" : "De la semaine", [quand, "créneaux de " + dureeTxt(sem.p ? sem.p.vraie : dureeMin())].filter(Boolean).join(" · "));
     if (!M.rangs.length) { cx.font = `italic 500 ${18 * K * k}px 'Cormorant Garamond', serif`; cx.globalAlpha = .6; cx.textBaseline = "middle"; cx.fillText("pas de dispo cette semaine ♡", W / 2, y + 22 * K * k); cx.globalAlpha = 1; }
     const fontH = z => POLICE_H().replace("{f}", z), jr = li => sem.jours[M.rangs.indexOf(li)];
     if (STY === "B" && M.rangs.length) {   /* B · colonnes : un jour = une colonne, les heures les unes sous les autres */
@@ -479,7 +477,7 @@
   /* ---------- 24/11 nuit (Marie : « quand je clique sur un créneau… un "partager ma dispo" qui enregistre l'image "nouvelle dispo mardi 16 décembre à 10h30" ») ----------
      Une seule heure, aux couleurs et au fond de son site, comme « Mes dispos de la semaine ». Toucher → l'image part dans Photos (appli iPhone) ou le menu Partager. */
   const JLONG = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-  async function dessineUne(deb, tit) {   /* 05/12 : tit = [début, fin en italique] (ex. « Place », « libérée » : modules/place-liberee.js) ; sans tit = « Nouvelle dispo » */
+  async function dessineUne(deb, tit, pu) {   /* 07/12 : pu = la prestation choisie (sa durée s'écrit) */   /* 05/12 : tit = [début, fin en italique] (ex. « Place », « libérée » : modules/place-liberee.js) ; sans tit = « Nouvelle dispo » */
     await Promise.all([chargeFonds(), chargePolices()]);
     { const nom = Object.assign({}, S.site && S.site.donnees, brouillon()).fond; if (nom && !(window.F100 && F100.idx[nom] != null)) await fondsDuSite().catch(() => {}); }
     const s = site(), c = document.createElement("canvas"); c.width = W; c.height = H; const cx = c.getContext("2d");
@@ -487,7 +485,7 @@
     await fond(cx, s);
     const t = s.sombre ? "#F3F0EC" : melange(s.acc, "#1E1C1B", .45), a = s.sombre ? melange(s.acc, "#FFFFFF", .7) : s.acc,
       carte = s.sombre ? "rgba(18,18,20,.82)" : "rgba(255,250,248,.93)", pil = s.sombre ? "rgba(255,255,255,.13)" : melange(s.acc, "#FFFFFF", .85);
-    const X = 40 * K, CW = W - 2 * X, PADX = 22 * K, CH = (tit && tit[2] ? 336 : 300) * K, TOP = Math.round(250 + (1330 - CH - 41 * K) / 2), CB = TOP + CH;
+    const X = 40 * K, CW = W - 2 * X, PADX = 22 * K, CH = 330 * K, TOP = Math.round(250 + (1330 - CH - 41 * K) / 2), CB = TOP + CH;
     cx.save(); cx.shadowColor = "rgba(30,20,22,.28)"; cx.shadowBlur = 40; cx.shadowOffsetY = 18; cx.fillStyle = carte; rond(cx, X, TOP, CW, CH, 26 * K); cx.fill(); cx.restore();
     const etoile = (x, y, sz) => { cx.save(); cx.font = `${sz}px 'Cormorant Garamond', serif`; cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.shadowColor = "rgba(0,0,0,.3)"; cx.shadowBlur = 12; /* 30/11 : jamais d'étoile ✦ */ cx.restore(); };
     etoile(X + 4 * K, TOP - 4 * K, 30 * K); etoile(X + 22 * K, TOP - 22 * K, 14 * K); etoile(W - X - 4 * K, CB + 2 * K, 24 * K); etoile(W - X + 12 * K, CB + 22 * K, 12 * K);
@@ -496,19 +494,12 @@
     let fs = 30 * K * s.pol[1]; const pol = z => `400 ${z}px ${s.pol[0]}, 'Great Vibes', cursive`; cx.font = pol(fs);
     while (cx.measureText(s.nom).width > CW - 2 * PADX && fs > 14 * K) { fs -= 2; cx.font = pol(fs); }
     let y = TOP + 26 * K + fs * .85; cx.fillStyle = a; cx.fillText(s.nom, W / 2, y);
-    /* « Nouvelle dispo » (dispo en italique, couleur du site) */
-    y += 52 * K; { const f1 = `500 ${TITRE_T * K}px Jost, sans-serif`, f2 = f1, p1 = tit ? tit[0] : "Nouvelle ", p2 = tit ? tit[1] : "dispo";   /* 07/12 : Jost, comme Mes dispos */
-      cx.font = f1; const w1 = cx.measureText(p1).width; cx.font = f2; const w2 = cx.measureText(p2).width, x0 = W / 2 - (w1 + w2) / 2;
-      cx.textAlign = "left"; cx.font = f1; cx.fillStyle = t; cx.fillText(p1, x0, y); cx.font = f2; cx.fillStyle = a; cx.fillText(p2, x0 + w1, y); cx.textAlign = "center"; }
-    /* 05/12 (Marie : « une place libérée juste pour du semi : faut écrire ce que c'était ») : la prestation, en majuscules espacées (comme Mes dispos, 29/11) ; jamais le prénom */
-    if (tit && tit[2]) { y += 38 * K; let pf = 14 * K; const pz = z => { cx.font = `500 ${z}px Jost, sans-serif`; if ("letterSpacing" in cx) cx.letterSpacing = `${.14 * z}px`; }, txt = String(tit[2]).trim().toUpperCase(); pz(pf);
-      while (cx.measureText(txt).width > CW - 2 * PADX && pf > 9 * K) { pf -= K / 2; pz(pf); }
-      cx.fillStyle = a; cx.textAlign = "center"; cx.fillText(txt, W / 2, y); if ("letterSpacing" in cx) cx.letterSpacing = "0px"; y -= 4 * K; }
-    /* le jour */
-    y += 40 * K; cx.globalAlpha = .7; cx.fillStyle = t; cx.font = `400 ${13 * K}px Jost, sans-serif`; if ("letterSpacing" in cx) cx.letterSpacing = `${.1 * 13 * K}px`;
-    cx.fillText(`${JLONG[deb.getDay()]} ${deb.getDate()} ${MOIS[deb.getMonth()]}`.toUpperCase(), W / 2, y); if ("letterSpacing" in cx) cx.letterSpacing = "0px"; cx.globalAlpha = 1;
+    /* 07/12 : le même haut que les autres images (ENTETE) : NOUVELLE DISPO / prestation (sinon le jour) / le jour · CRÉNEAU DE 45 MIN */
+    { const jour = `${JLONG[deb.getDay()]} ${deb.getDate()} ${MOIS[deb.getMonth()]}`, pres = tit && tit[2] ? String(tit[2]).trim() : pu ? pu.nom : "";
+      const duT = pu ? "créneau de " + dureeTxt(pu.vraie) : !tit ? "créneau de " + dureeTxt(dureeMin()) : "";
+      y = ENTETE(cx, y + 4 * K, 1, CW, PADX, t, a, tit ? tit[0] + tit[1] : "Nouvelle dispo", pres || jour, [pres ? jour : "", duT].filter(Boolean).join(" · ")) - 14 * K; }
     /* l'heure, en grand dans une pastille */
-    y += 26 * K; const hh = hTxt(deb.getHours() * 60 + deb.getMinutes()); cx.font = POLICE_H().replace("{f}", 40 * K); const hw = largeurFixe(cx, hh).w + 56 * K, hph = 74 * K;
+    const hh = hTxt(deb.getHours() * 60 + deb.getMinutes()); cx.font = POLICE_H().replace("{f}", 40 * K); const hw = largeurFixe(cx, hh).w + 56 * K, hph = 74 * K;
     cx.fillStyle = pil; rond(cx, W / 2 - hw / 2, y, hw, hph, hph / 2); cx.fill(); cx.fillStyle = t; cx.textBaseline = "middle"; ecritFixe(cx, hh, W / 2, y + hph / 2 + 2, "center");
     cx.textBaseline = "middle"; cx.fillStyle = t; MARQUE(cx, W / 2, CB - 22 * K, 17 * K);
     { cx.font = `400 ${11 * K}px Jost, sans-serif`; const ici = RESA() === "insta" ? TXT_INSTA : "réserve ici :", tw = cx.measureText(ici).width, pw2 = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = Math.min(CB + 16 * K, 1500);
@@ -565,7 +556,7 @@
   async function fabrique(q, p) { const k = cleC(q, p), sem = await charge(q, p), s = signe(sem), avant = CACHE[k];
     if (avant && avant.sig === s) return avant;
     const j1 = sem.choix && sem.jours.length === 1 && sem.jours[0].libres.length === 1 ? sem.jours[0] : null;
-    const c = j1 ? await dessineUne(new Date(j1.d.getFullYear(), j1.d.getMonth(), j1.d.getDate(), 0, j1.libres[0])) : await dessine(sem), blob = await new Promise((ok, ko) => { try { c.toBlob(b => b ? ok(b) : ko(new Error("vide")), "image/jpeg", .93); } catch (e) { ko(e); } });
+    const c = j1 ? await dessineUne(new Date(j1.d.getFullYear(), j1.d.getMonth(), j1.d.getDate(), 0, j1.libres[0]), null, sem.p) : await dessine(sem), blob = await new Promise((ok, ko) => { try { c.toBlob(b => b ? ok(b) : ko(new Error("vide")), "image/jpeg", .93); } catch (e) { ko(e); } });
     const v = { blob, url: URL.createObjectURL(blob), sig: s };
     if (avant) setTimeout(() => URL.revokeObjectURL(avant.url), 20000);
     return (CACHE[k] = v); }
