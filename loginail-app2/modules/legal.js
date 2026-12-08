@@ -36,7 +36,7 @@
     <div class="sous" style="text-align:left;margin:2px 0 8px;font-size:12px;line-height:1.5">C’est lui qui aide si un souci avec une cliente ne se règle pas entre vous. Note son nom et son site ici, quand tu l’as choisi.</div>
     <div class="form"><label>Nom du médiateur<input data-lg="mediateur" value="${esc(L.mediateur)}" placeholder="Nom du médiateur"></label><label>Son site<input data-lg="mediateurSite" value="${esc(L.mediateurSite)}" placeholder="www.exemple.fr"></label></div>
     <button class="btn" data-lg-ok="legal" style="width:100%;margin-top:14px">Enregistrer</button>`};
-  MSF["ms-bon"]=()=>{const r=regles(lit());return croix+`<h3>Bon à savoir</h3><div class="sous">Tes règles, montrées à la cliente avant qu’elle réserve</div>
+  MSF["ms-bon"]=()=>{const r=regles(lit());return croix+`<h3>Acompte, retard, annulation</h3><div class="sous">Tes règles, montrées à la cliente avant qu’elle réserve</div>
     <div class="liste" style="margin-top:12px"><div class="ligne"><div class="t">Acompte à la réservation<span>Déduit du prix le jour du rendez-vous</span></div><button class="sw${r.acompte?" on":""}" data-lg-sw="acompte"></button></div></div>
     <div class="lab" style="margin-top:12px">Montant de l’acompte</div>${choixMontant(r.montant)}
     <div class="lab" style="margin-top:12px">Retard accepté</div>${puces("retard",["5 min","10 min","15 min"],r.retard)}
