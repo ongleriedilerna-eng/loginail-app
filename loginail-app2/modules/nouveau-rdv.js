@@ -649,7 +649,7 @@
 #E .nr-bas{position:sticky;bottom:0;z-index:5;margin:6px -16px 0;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 18px);background:linear-gradient(color-mix(in srgb,var(--n9-fond,#F8FBFE) 0%,transparent),var(--n9-fond,#F8FBFE) 30%)}
 #E .nr-noter{display:block;width:100%;min-height:56px;border-radius:999px;background:var(--n9-nuit,#1C2B4B)!important;color:#fff!important;font-weight:500;font-size:15.5px;padding:6px 18px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 24px -10px rgba(28,43,75,.45)}
 #E .nr-noter small{display:block;font-weight:400;font-size:12.5px;color:rgba(255,255,255,.78);white-space:normal;line-height:1.3}
-#E .nr-noter.attend{background:#C9D3DF!important;box-shadow:none}
+#E .nr-noter.attend{background:color-mix(in srgb,var(--n9-nuit,#1C2B4B) 22%,#fff)!important;box-shadow:none}
 #E .nr-q{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 8px 24px -12px rgba(28,43,75,.35);text-align:center}
 #E .nr-q b{display:block;font-weight:500;font-size:15px}#E .nr-q span{display:block;font-size:13.5px;color:var(--n9-gris,#7A8699);margin-top:2px}
 #E .nr-q div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
