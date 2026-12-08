@@ -37,9 +37,13 @@
     <div class="form"><label>Nom du médiateur<input data-lg="mediateur" value="${esc(L.mediateur)}" placeholder="Nom du médiateur"></label><label>Son site<input data-lg="mediateurSite" value="${esc(L.mediateurSite)}" placeholder="www.exemple.fr"></label></div>
     <button class="btn" data-lg-ok="legal" style="width:100%;margin-top:14px">Enregistrer</button>`};
   MSF["ms-bon"]=()=>{const r=regles(lit());return croix+`<h3>Bon à savoir</h3><div class="sous">Tes règles, montrées à la cliente avant qu’elle réserve</div>
-    <div class="liste" style="margin-top:12px"><div class="ligne"><div class="t">Acompte à la réservation<span>Déduit du prix le jour du rendez-vous</span></div><button class="sw${r.acompte?" on":""}" data-lg-sw="acompte"></button></div></div>
-    <div class="lab" style="margin-top:12px">Montant de l’acompte</div>${choixMontant(r.montant)}
-    <div class="lab" style="margin-top:12px">Retard accepté</div>${puces("retard",["5 min","10 min","15 min"],r.retard)}
+    <!-- 08/12 (Marie : « l'acompte doit être à part de retard et annulation ») : 2 blocs séparés ; le montant n'apparaît que si l'acompte est mis -->
+    <div class="lg-titre" style="margin:18px 0 10px;font-weight:600;font-size:17px;letter-spacing:0;text-transform:none;color:inherit">Acompte</div>
+    <div class="liste"><div class="ligne"><div class="t">Acompte à la réservation<span>Déduit du prix le jour du rendez-vous</span></div><button class="sw${r.acompte?" on":""}" data-lg-sw="acompte"></button></div></div>
+    <div data-lg-acz${r.acompte?"":" hidden"}><div class="lab" style="margin-top:12px">Montant de l’acompte</div>${choixMontant(r.montant)}</div>
+    <div class="lg-titre" style="margin:26px 0 2px;padding-top:20px;border-top:1px solid rgba(0,0,0,.1);font-weight:600;font-size:17px;letter-spacing:0;text-transform:none;color:inherit">Retard et annulation</div>
+    <div class="sous" style="text-align:left;margin:0 0 4px;font-size:11.5px">Avec ou sans acompte</div>
+    <div class="lab" style="margin-top:8px">Retard accepté</div>${puces("retard",["5 min","10 min","15 min"],r.retard)}
     <div class="lab" style="margin-top:12px">Annulation gratuite jusqu’à</div>${puces("annulation",["24 h avant","48 h avant","72 h avant"],r.annulation)}
     <div class="lab" style="margin-top:12px">Si elle annule plus tard, ou ne vient pas</div>${puces("frais",["Rien","10 €","15 €","20 €","25 €","30 €"],r.frais)}
     <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px">Ces frais s’affichent sur ton site avant qu’elle réserve (obligatoire). Quand elle annule trop tard, l’appli te propose de les noter dans « À récupérer ».</div>
@@ -50,7 +54,7 @@
   document.addEventListener("click",ev=>{const t=ev.target;
     const c=t.closest("[data-lg-c]");if(c){ev.stopPropagation();c.parentElement.querySelectorAll("[data-lg-c]").forEach(x=>x.classList.toggle("on",x===c));
       if(c.parentElement.dataset.lgCh==="montant"){const z=c.parentElement.nextElementSibling,a=c.hasAttribute("data-lg-autre");z.hidden=!a;if(a)z.querySelector("input").focus()}return}
-    const sw=t.closest("[data-lg-sw]");if(sw){ev.stopPropagation();sw.classList.toggle("on");return}
+    const sw=t.closest("[data-lg-sw]");if(sw){ev.stopPropagation();sw.classList.toggle("on");if(sw.dataset.lgSw==="acompte"){const z=sw.closest(".fc")&&sw.closest(".fc").querySelector("[data-lg-acz]");if(z)z.hidden=!sw.classList.contains("on")}return}
     const ok=t.closest("[data-lg-ok]");if(!ok)return;ev.stopPropagation();const fc=ok.closest(".fc"),e=ok.closest(".ecran"),b=lit();
     if(ok.dataset.lgOk==="legal"){const L=b.legal||{};fc.querySelectorAll("[data-lg]").forEach(i=>L[i.dataset.lg]=i.value.trim());L.siret=L.siret.replace(/\s/g,"");L.tvaNon=fc.querySelector('[data-lg-sw="tvaNon"]').classList.contains("on");
       if(L.siret&&!/^\d{14}$/.test(L.siret)){toast(e,"Le SIRET a 14 chiffres");return}b.legal=L}
