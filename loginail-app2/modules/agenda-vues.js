@@ -121,6 +121,26 @@ html.v9 body #E#E#E>.jc-rond{bottom:calc(max(24px,env(safe-area-inset-bottom)) +
 /* 09/12 (D250, Marie : « quand elle change l'application de couleur, il y ait toujours les mêmes couleurs […] clair, foncé et très foncé », choix A) : 3 nuances de la couleur de l'appli (--v-acc), en Jour ET en Semaine : passés = clair (écriture pâle, la case reste pleine : on ne voit pas à travers), clientes à venir = foncé (écriture très foncée), privés (créneaux bloqués) = très foncé (écriture blanche). « Fermé » et annulés pas touchés. Remplace : privés 18 → 32 % (09/12), réservations en ligne blanches (09/12), passés en transparence (egal-planning). La prochaine cliente du jour (v9-suiv, v9.js) n'est plus pleine (elle ressemblait aux privés) : foncé + contour très foncé. En Semaine, une réservation en ligne = petit rond en bas à droite. Même chose dans Partager mes dispos (mes-dispos.js). */html.v9{--rv-clair:color-mix(in srgb,var(--v-acc,#2F4C7A) 10%,#fff);--rv-fonce:color-mix(in srgb,var(--v-acc,#2F4C7A) 60%,#fff);--rv-tres:color-mix(in srgb,var(--v-acc,#2F4C7A) 26%,#fff);--rv-acc:var(--v-acc,#2F4C7A);--rv-txt:var(--v-fonce,#1F2B40);--rv-pale:var(--v-doux,#6E7A8E)}html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr.eg-passe:not(.fixp-ferme):not(.barre),html.v9 body #E#E#E#E .vue[data-p="ag"] .av-g .av-b.eg-passe:not(.bloc:not(.perso)){background:var(--rv-clair)!important;box-shadow:none!important;opacity:1!important;color:var(--rv-pale)!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr.eg-passe:not(.fixp-ferme):not(.barre) :is(b,strong,span,small):not(.en-ligne),html.v9 body #E#E#E#E .vue[data-p="ag"] .av-g .av-b.eg-passe:not(.bloc:not(.perso)) *{color:var(--rv-pale)!important;opacity:1!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr.eg-passe:not(.fixp-ferme):not(.barre)>*{opacity:1!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr.eg-passe:not(.fixp-ferme):not(.barre)::before{background:color-mix(in srgb,var(--rv-pale) 50%,transparent)!important;opacity:1!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .av-g .av-b.eg-passe:not(.bloc:not(.perso))::after{background:color-mix(in srgb,var(--rv-pale) 60%,transparent)!important;box-shadow:none!important;opacity:1!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr:not(.v-bloc):not(.eg-passe):not(.barre),html.v9 body #E#E#E#E .vue[data-p="ag"] .av-g .av-b:not(.bloc):not(.eg-passe){background:var(--rv-fonce)!important;box-shadow:none!important;opacity:1!important;color:var(--rv-txt)!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr:not(.v-bloc):not(.eg-passe):not(.barre) :is(b,strong,span,small):not(.en-ligne),html.v9 body #E#E#E#E .vue[data-p="ag"] .av-g .av-b:not(.bloc):not(.eg-passe) *{color:var(--rv-txt)!important;opacity:1!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr:not(.v-bloc):not(.eg-passe):not(.barre)>*{opacity:1!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr:not(.v-bloc):not(.eg-passe):not(.barre)::before{background:var(--rv-txt)!important;opacity:1!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .av-g .av-b:not(.bloc):not(.eg-passe)::after{background:var(--rv-txt)!important;box-shadow:none!important;opacity:1!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme):not(.eg-passe),html.v9 body #E#E#E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso:not(.eg-passe){background:var(--rv-tres)!important;box-shadow:none!important;opacity:1!important;color:var(--rv-txt)!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme):not(.eg-passe) :is(b,strong,span,small):not(.en-ligne),html.v9 body #E#E#E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso:not(.eg-passe) *{color:var(--rv-txt)!important;opacity:1!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme):not(.eg-passe)>*{opacity:1!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr.v-bloc:not(.fixp-ferme):not(.eg-passe)::before{background:var(--rv-txt)!important;opacity:1!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso:not(.eg-passe)::after{background:var(--rv-txt)!important;box-shadow:none!important;opacity:1!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr.v9-suiv.v9-suiv:not(.v-bloc):not(.eg-passe):not(.barre){box-shadow:inset 0 0 0 2px var(--rv-acc)!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr.v9-suiv .en-ligne{background:var(--n9-nuit,#1C2B4B)!important;color:#fff!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr.v9-suiv .v9-billet{background:var(--n9-bleu,#2F4C7A)!important;color:#fff!important}html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr.v9-suiv .nf-pt{background:var(--n9-bleu,#2F4C7A)!important}html.v9 body #E#E#E .vue[data-p="ag"] .av-g .av-b.av-enl::after{content:"";position:absolute;bottom:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--n9-nuit,#1C2B4B);box-shadow:0 0 0 1.5px #fff;pointer-events:none}`;
     document.head.appendChild(s3); }
 
+  /* 09/12 soir (A) : le dessin de chaque vue, pour le rond et son menu */
+  const CADRE = '<rect x="3.75" y="4.75" width="16.5" height="14.5" rx="3.2"/>';
+  const ICONES = { jour: CADRE + '<rect x="7.4" y="8.6" width="9.2" height="3.4" rx="1.1" fill="currentColor" stroke="none"/>', "3j": CADRE + '<path d="M9.25 4.75v14.5M14.75 4.75v14.5"/>',
+    semaine: CADRE + '<path d="M7.05 4.75v14.5M10.35 4.75v14.5M13.65 4.75v14.5M16.95 4.75v14.5"/>', mois: CADRE + '<path d="M3.75 9.6h16.5M3.75 14.4h16.5M9.25 4.75v14.5M14.75 4.75v14.5"/>' };
+  const icone = (k, t) => `<svg viewBox="0 0 24 24" width="${t}" height="${t}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[k] || ICONES.jour}</svg>`;
+  { const s4 = document.createElement("style");
+    s4.textContent = `html.v9 body #E#E#E#E .vue[data-p="ag"] .tv-rond{flex:none;display:grid!important;place-items:center;width:36px!important;height:36px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;color:var(--n9-nuit,#1C2B4B)!important;background:rgba(255,255,255,.7)!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 2px 10px rgba(28,43,75,.08)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:transform .12s ease-out,background-color .12s ease-out;-webkit-tap-highlight-color:transparent}
+html.v9 body #E#E#E#E .vue[data-p="ag"] .tv-rond:active,html.v9 body #E#E#E#E .vue[data-p="ag"] .tv-rond[aria-expanded="true"]{transform:scale(.92);background:rgba(255,255,255,.95)!important}
+html.v9 body #E#E#E#E .vue[data-p="ag"] .tv-rond svg{width:20px!important;height:20px!important;transform:none!important;opacity:1!important}
+html.v9 body #E .av-menu.tv-menu{width:224px!important;animation:tv-sort .32s cubic-bezier(.22,1,.36,1) both!important}
+html.v9 body #E .av-menu.tv-menu>button{display:grid!important;grid-template-columns:22px 1fr 24px;align-items:center;justify-content:stretch!important;gap:6px;width:100%;padding:0 12px 0 8px!important;text-align:left}
+html.v9 body #E .av-menu.tv-menu>button>.tv-c{grid-column:1;display:grid;place-items:center;opacity:0}
+html.v9 body #E .av-menu.tv-menu>button.on>.tv-c{opacity:1}
+html.v9 body #E .av-menu.tv-menu>button>.tv-t{grid-column:2;font-style:normal;font-size:17px}
+html.v9 body #E .av-menu.tv-menu>button>.tv-i{grid-column:3;display:grid;place-items:center;color:var(--n9-nuit,#1C2B4B);opacity:.85}
+html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
+@keyframes tv-sort{from{opacity:0;transform:scale(.55)}}
+@media (prefers-reduced-motion:reduce){html.v9 body #E .av-menu.tv-menu{animation:tv-fondu .2s ease both!important}@keyframes tv-fondu{from{opacity:0}}}`;
+    document.head.appendChild(s4); }
+
   const min = d => d.getHours() * 60 + d.getMinutes();
   /* 25/11 (Marie) : en semaine, le prénom + la 1re lettre du nom (« Léa D. »), pour ne pas confondre deux Léa */
   const qui = r => (r.clientes ? (r.clientes.prenom ? r.clientes.prenom + ((r.clientes.nom || "").trim() ? " " + r.clientes.nom.trim()[0].toUpperCase() + "." : "") : nomCli(r.clientes)) : r.titre) || "Bloqué";
@@ -214,7 +234,11 @@ html.v9 body #E#E#E>.jc-rond{bottom:calc(max(24px,env(safe-area-inset-bottom)) +
     /* 07/12 (Marie : « à côté de décembre, un rond avec trois traits, comme Google Agenda ») : plus de pilule « Jour ⌄ » */
     h1.classList.add("av-h1-vide"); h1.innerHTML = "";
     const ROND = `<button class="av-titre av-rond" data-av="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Vue ${MODES.find(m => m[0] === mode)[1]}, changer de vue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16M4 12h11M4 16.5h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>`;
-    const ns = f.querySelector(".nav-sem>span"); if (ns) { ns.insertAdjacentHTML("afterend", ROND); ns.setAttribute("role", "button"); ns.setAttribute("aria-haspopup", "dialog"); ns.title = "Choisir un mois"; }   /* 28/11 : toucher = tous les mois */
+    /* 09/12 soir (Marie choisit A, maquette de la session Design « Traits Jour / Semaine / Mois ») : un rond de verre dans le groupe des ronds,
+       à gauche du sablier, même taille que ses voisins ; son dessin montre la vue en cours (Jour, 3 jours, Semaine, Mois) */
+    const RV = `<button class="av-titre tv-rond" data-av="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Vue ${MODES.find(m => m[0] === mode)[1]}, changer de vue">${icone(mode, 21)}</button>`;
+    const ronds = t.querySelector(".v-ronds");
+    const ns = f.querySelector(".nav-sem>span"); if (ns) { if (ronds) ronds.insertAdjacentHTML("afterbegin", RV); else ns.insertAdjacentHTML("afterend", ROND); ns.setAttribute("role", "button"); ns.setAttribute("aria-haspopup", "dialog"); ns.title = "Choisir un mois"; }   /* 28/11 : toucher = tous les mois */
     /* 30/11 (Marie : « en semaine c'est joli, il y a marqué décembre comme j'aime ; en mois et en jour, non ») :
        les 3 vues écrivent le mois pareil, en grand entre les flèches (comme le choix des mois), le détail en petit dessous. */
     const majM = d => MOIS[d.getMonth()].replace(/^./, c => c.toUpperCase());
@@ -318,17 +342,36 @@ html.v9 body #E#E#E>.jc-rond{bottom:calc(max(24px,env(safe-area-inset-bottom)) +
     if (z.hasAttribute("data-debut")) return repartit(z, dispo);
     if (z.style.height !== v) z.style.height = v;
   }
+  /* le rond A : même taille que ses voisins ; le mois rétrécit un peu s'il manque de place (Septembre sur petit iPhone). Une fois par dessin. */
+  function ajusteRond() {
+    /* toujours le premier du groupe (à gauche du sablier, que d'autres modules ajoutent après le dessin) */
+    E.querySelectorAll('.vue[data-p="ag"] .v-ronds>.tv-rond').forEach(x => { if (x.parentElement.firstElementChild !== x) { x.parentElement.prepend(x); x.removeAttribute("data-tv-ok"); } });
+    const b = E.querySelector('.vue.on[data-p="ag"] .tv-rond:not([data-tv-ok])'); if (!b) return;
+    b.setAttribute("data-tv-ok", "");
+    const v = b.closest(".vue"), voisin = [...v.querySelectorAll(".v-ronds>button:not([data-av])")].find(x => getComputedStyle(x).display !== "none"), tl = voisin && voisin.offsetWidth;
+    if (tl) { b.style.setProperty("width", tl + "px", "important"); b.style.setProperty("height", tl + "px", "important"); }
+    const titre = v.querySelector(".nav-sem>span b"); if (!titre || !titre.offsetParent) return;
+    titre.style.removeProperty("font-size");
+    const borne = b.getBoundingClientRect().left - 10;
+    let fs = parseFloat(getComputedStyle(titre).fontSize), n = 0;
+    while (titre.getBoundingClientRect().right > borne && fs > 19 && n++ < 24) { fs -= 1; titre.style.setProperty("font-size", fs + "px", "important"); }
+  }
   new MutationObserver(() => {
-    cale();
+    cale(); ajusteRond();
     if (E.querySelector(".av-menu") && (S.onglet !== "ag" || E.classList.contains("fe"))) menu(false);
   }).observe(E, { childList: true, subtree: true });
-  addEventListener("resize", () => { menu(false); cale(); });
+  addEventListener("resize", () => { menu(false); cale(); E.querySelectorAll("[data-tv-ok]").forEach(x => x.removeAttribute("data-tv-ok")); ajusteRond(); });
 
   function menu(on) {
     E.querySelector(".av-menu")?.remove();
     const b = E.querySelector(".vue.on .av-titre"); if (!b) return;
     b.setAttribute("aria-expanded", !!on); if (!on) return;
     const r = b.getBoundingClientRect(), e = E.getBoundingClientRect(), ech = e.width / E.offsetWidth || 1;
+    if (b.classList.contains("tv-rond")) {   /* A : le menu sort du rond, aligné sous lui par la droite ; coche devant, dessin de la vue derrière */
+      const W = 224, bx = (r.left - e.left) / ech, bw = r.width / ech, left = Math.max(12, Math.min(bx + bw - W + 8, E.offsetWidth - W - 12));
+      const coche = `<i class="tv-c" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>`;
+      return E.insertAdjacentHTML("beforeend", `<div class="av-menu tv-menu" role="menu" style="left:${left}px;top:${(r.bottom - e.top) / ech + 8}px;transform-origin:${bx + bw / 2 - left}px -8px"><small>Afficher</small>${MODES.map(([k, t]) => `<button data-av="${k}" class="${mode === k ? "on" : ""}" role="menuitemradio" aria-checked="${mode === k}">${coche}<em class="tv-t">${t}</em><i class="tv-i" aria-hidden="true">${icone(k, 20)}</i></button>`).join("")}</div>`);
+    }
     E.insertAdjacentHTML("beforeend", `<div class="av-menu" role="menu" style="left:${Math.max(12, Math.min((r.left - e.left) / ech, E.offsetWidth - 232))}px;top:${(r.bottom - e.top) / ech + 2}px"><small>Afficher</small>${MODES.map(([k, t]) => `<button data-av="${k}" class="${mode === k ? "on" : ""}" role="menuitemradio" aria-checked="${mode === k}">${t}<span>${mode === k ? "✓" : ""}</span></button>`).join("")}</div>`);
   }
   const passe = m => { mode = m; try { localStorage.setItem(CLE, m); } catch (e) {} };
