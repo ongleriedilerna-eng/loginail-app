@@ -483,7 +483,7 @@
     const reste = enCours(c) && +c.reste > 0;
     document.body.insertAdjacentHTML("beforeend", `<div class="cc-sup-fond" data-id="${esc2(id)}"><div class="cc-sup-boite" role="alertdialog" aria-modal="true" aria-labelledby="cc-sup-t">
       <b id="cc-sup-t">Effacer la carte de ${esc2(c.pour || "cette cliente")}&nbsp;?</b><p>Carte n° ${num(c)} de ${euro(c.montant)}. La vente reste dans ta caisse.</p>
-      ${reste ? `<p class="rouge">Il reste ${euro(c.reste)} dessus&nbsp;: elle ne pourra plus s’en servir.</p>` : ""}
+      ${reste ? `<p class="rouge">Il reste ${euro(c.reste)} dessus&nbsp;: la carte ne pourra plus servir.</p>` : ""}
       <div class="cc-sup-bts"><button data-ccs="non">Non</button><button data-ccs="oui">Oui, effacer</button></div></div></div>`);
   }
   async function efface(id, bouton) {

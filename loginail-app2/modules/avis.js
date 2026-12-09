@@ -108,7 +108,7 @@ html body #E .fc textarea#av-tx{display:block;width:100%;box-sizing:border-box;h
     /* sans lien de fiche Google : toucher la ligne ouvre directement le réglage (egal-accueil.js), comme avant */
     const corps = (sansLien && n ? `<div class="avg-l"><div>Ajoute d’abord le lien de ta fiche Google<small>On le met dans le message à ta place</small></div><button class="avg-b" data-av="reg">Ajouter</button></div>` : L.reste.map(ligne).join("") + plusBtn(n - MAXV)) + `<p class="avg-note">Tes Messages s’ouvrent avec le texte prêt : tu n’as plus qu’à l’envoyer.</p>`
       + (n ? `<button class="avg-pas" data-av="ferme">Pas ce soir</button>` : `<span class="avg-fait">C’est fait pour ce soir ✓</span>`);
-    return `<div class="avg"><div class="avg-h"><span class="avg-e">${STAR}</span><div><b>Demande des avis Google</b><small>${n ? n + " cliente" + (n > 1 ? "s" : "") + " " + L.depuis : "C’est fait pour ce soir ✓"}</small></div><button class="avg-x" data-av="ferme" aria-label="Pas ce soir">×</button></div>${corps}</div>`; }
+    return `<div class="avg"><div class="avg-h"><span class="avg-e">${STAR}</span><div><b>Demande des avis Google</b><small>${n ? n + " fiche" + (n > 1 ? "s" : "") + " " + L.depuis : "C’est fait pour ce soir ✓"}</small></div><button class="avg-x" data-av="ferme" aria-label="Pas ce soir">×</button></div>${corps}</div>`; }
 
   /* la liste des visites (S.tous) arrive après le 1er dessin de l'Accueil : on redessine une fois si la carte a quelque chose à montrer */
   const vis0 = chargeVisites;
@@ -148,7 +148,7 @@ html body #E .fc textarea#av-tx{display:block;width:100%;box-sizing:border-box;h
   if (typeof E !== "undefined" && E) new MutationObserver(() => { const x = E.querySelector(".fc #av-tx"); if (x && !x.dataset.gr) { x.dataset.gr = "1"; requestAnimationFrame(() => grandit(x)); } }).observe(E, { childList: true, subtree: true });
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-av]"); if (!b) return;
     e.stopPropagation(); e.preventDefault(); const k = b.dataset.av;
-    if (k === "dem") { const c = S.clientes.find(x => x.id === b.dataset.id); if (!c || !N()) return; const t = tel(c.telephone); if (!t) return dit("Pas de numéro pour elle");
+    if (k === "dem") { const c = S.clientes.find(x => x.id === b.dataset.id); if (!c || !N()) return; const t = tel(c.telephone); if (!t) return dit("Pas de numéro dans la fiche");
       if (!lien()) return feuille();
       const url = `sms:${t}&body=${encodeURIComponent(message(c))}`, o = N().lit(c); o.av = ilya();
       /* la ligne devient « Envoyé ✓ » sans fermer la fenêtre ; la dernière : « C'est fait pour ce soir ✓ » */

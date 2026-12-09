@@ -5,7 +5,7 @@
    2. On le touche : l'écran « Liste d'attente » (‹ Clientes pour revenir), rangé par jour ; chaque cliente avec sa prestation,
       l'étiquette « par le site » ou « ajoutée par toi », et Message (SMS « une place s'est libérée »), Appeler,
       Instagram (ses messages privés, si son Instagram est dans sa fiche) — 02/12, Marie : « A · petits ronds », couleur de l'appli + verre (D186).
-   3. « Mettre une cliente en attente » : une feuille avec la cliente (choisie dans le carnet), un ou plusieurs jours
+   3. « Mettre en liste d’attente » : une feuille avec la cliente (choisie dans le carnet), un ou plusieurs jours
       (les jours complets marqués « complet »), la prestation ; « Mettre en attente » grisé tant qu'il manque quelque chose.
       Une ligne par jour choisi dans liste_attente (origine « pro », cliente_id) : serveur/sql/49-attente-pro.sql.
       Les clientes ajoutées par la pro sont prévenues par SMS quand une place se libère (fonction « attente », abonnement D140).
@@ -75,7 +75,7 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
   const nomDe = a => { const c = cliDe(a); return c ? nomCli(c) : (a.prenom || ""); };
   const qui = a => a.cliente_id || chiffres(a.telephone) || a.id;
   const combien = () => new Set(A.liste().map(qui)).size;   /* des personnes, pas des lignes : Léa sur 2 jours = 1 cliente */
-  const pluriel = n => n + " cliente" + (n > 1 ? "s" : "");
+  const pluriel = n => n + " personne" + (n > 1 ? "s" : "");
 
   /* ---------- 1. le rond sablier dans le titre de Clientes ---------- */
   let VU = false, anim = "";
@@ -104,7 +104,7 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
     const L = A.liste(), n = combien(), salon = (S.profil && S.profil.nom_salon) || "votre prothésiste";
     const jours = [...new Set(L.map(a => a.jour))].sort();
     const bloc = a => { const t = num(a.telephone), d = deDate(a.jour), nom = nomDe(a), moi = a.origine === "pro";
-      const txt = encodeURIComponent(`Bonjour ${String(a.prenom || nom).trim().split(" ")[0]}, c’est ${salon}. Une place s’est libérée ${nomJour(d).toLowerCase()} pour votre ${(a.presta || "rendez-vous").toLowerCase()}. Elle vous intéresse ?`);
+      const txt = encodeURIComponent(`Bonjour ${String(a.prenom || nom).trim().split(" ")[0]}, c’est ${salon}. Une place s’est libérée ${nomJour(d).toLowerCase()} pour votre ${(a.presta || "rendez-vous").toLowerCase()}. Cela vous intéresse ?`);
       const c = cliDe(a), ig = c && typeof igPropre === "function" ? igPropre(c.instagram) : "";
       const badge = `<span class="at-badge${moi ? " moi" : ""}">${moi ? "ajoutée par toi" : "par le site"}</span>`;
       const liens = [t && [`sms:${t}?&body=${txt}`, SMS, "Message", "Lui proposer la place par SMS"], t && [`tel:${t}`, TEL, "Appeler", "L’appeler"],
@@ -115,14 +115,14 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
     const cls = "vue-at at-ecran" + (anim === "in" ? " at-in" : ""); anim = "";
     return `<div class="${cls}"><button class="at-ret" data-atp="retour">‹ Clientes</button>`
       + tete("Liste d’attente", n ? pluriel(n) + " en attente" : "Personne en attente")
-      + `<button class="at-gros" data-atp="ajout">Mettre une cliente en attente</button>`
+      + `<button class="at-gros" data-atp="ajout">Mettre en liste d’attente</button>`
       + jours.map(j => `<div class="k">${esc(nomJour(deDate(j)))}</div><div class="at-carte">${L.filter(a => a.jour === j).map(bloc).join("")}</div>`).join("")
       + `<p class="at-vide">${L.length ? "" : "<b>Personne n’attend pour l’instant.</b>"}Les clientes de ton site s’inscrivent toutes seules quand un jour est complet. Celles qui t’appellent ou t’écrivent, tu les ajoutes ici.</p></div>`;
   }
   const montre = (vu) => { VU = vu; anim = vu ? "in" : "out"; rendu();
     const v = E.querySelector('.vue[data-p="cl"]'); if (v) v.scrollTop = 0; window.scrollTo(0, 0); };
 
-  /* ---------- 3. la feuille « Mettre une cliente en attente » ---------- */
+  /* ---------- 3. la feuille « Mettre en liste d’attente » ---------- */
   const F = { c: null, j: new Set(), p: null, q: "" };
   const hor = j => { const h = (S.site && S.site.donnees && S.site.donnees.horaires) || (typeof brouillon === "function" && (brouillon() || {}).horaires) || null;
     if (!Array.isArray(h) || h.length !== 7) return { d: "09:00", f: "19:00" }; return h[(j.getDay() + 6) % 7]; };
@@ -152,7 +152,7 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
     const choisie = F.c && (S.clientes || []).find(c => c.id === F.c);
     L = L.slice(0, 3); if (choisie && !L.includes(choisie)) L.unshift(choisie);
     if (!L.length) return q ? `<div class="rien">Personne avec ce nom.</div>` : "";
-    const venue = c => { const v = (S.vis || {})[c.id]; if (q || !v || !v.der) return c.telephone; const w = Math.round((Date.now() - +new Date(v.der)) / (7 * 864e5)); return `Venue il y a ${w} semaines`; };
+    const venue = c => { const v = (S.vis || {})[c.id]; if (q || !v || !v.der) return c.telephone; const w = Math.round((Date.now() - +new Date(v.der)) / (7 * 864e5)); return `Dernière visite il y a ${w} semaines`; };
     return L.map(c => `<button class="at-ch${F.c === c.id ? " on" : ""}" data-atc="${esc(c.id)}"${avecNum(c) ? "" : " disabled"}><div class="at-av">${esc((String(c.prenom || "").replace(/^@+/, "") || "?")[0].toUpperCase())}</div><div class="at-tx"><b>${esc(nomCli(c))}</b><span>${esc(avecNum(c) ? venue(c) : "Pas de numéro : ajoute-le dans sa fiche")}</span></div><span class="ok">✓</span></button>`).join(""); };
   const verif = () => { const b = E.querySelector('.fc [data-atp="ok"]'); if (b) b.disabled = !(F.c && F.j.size && F.p != null); };
   const dureeTx = m => duree(+m || 60);
@@ -172,13 +172,13 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
     const P = prestasDispo(); F.p = P.length === 1 ? 0 : null;
     ouvre(`<div class="at-f"><h3>Mettre en attente</h3>
       <div class="lab2">La cliente</div>
-      <label class="cherche">${I.lo}<input id="atp-q" type="search" placeholder="Rechercher une cliente" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" style="border:0;background:none;font:inherit;font-size:16px;flex:1;outline:none;min-width:0"></label>
+      <label class="cherche">${I.lo}<input id="atp-q" type="search" placeholder="Rechercher un nom" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" style="border:0;background:none;font:inherit;font-size:16px;flex:1;outline:none;min-width:0"></label>
       <div class="at-cl">${listeCli()}</div>
       <div class="nr at-pr">${prestaHtml()}</div>
       <div class="lab2">Le ou les jours</div>
       <div class="at-sem">${lesJours().map(x => `<button class="at-sj" data-atj="${x.cle}" aria-pressed="false" aria-label="${esc(nomJour(x.j))}${x.plein ? ", complet" : ""}">${COURTS[(x.j.getDay() + 6) % 7]}<b>${x.j.getDate()}</b><small>${x.plein ? "complet" : ""}</small></button>`).join("")}</div>
       <button class="at-gros" data-atp="ok" disabled style="margin-top:18px">Mettre en attente</button>
-      <p class="at-note">Elle reçoit un SMS dès qu’une place se libère.</p></div>`);
+      <p class="at-note">Un SMS part dès qu’une place se libère.</p></div>`);
   }
   let envoi = false;
   async function enregistre() {

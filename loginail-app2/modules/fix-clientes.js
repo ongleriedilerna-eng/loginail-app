@@ -68,7 +68,7 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
     ev.preventDefault(); ev.stopImmediatePropagation();
     const parTel = tel && chiffres(meme.telephone) === tel && !(nom && plat(nomCli(meme)) === nom);
     f.querySelectorAll(".fx-dbl").forEach(x => x.remove());
-    a.insertAdjacentHTML("beforebegin", `<div class="fx-dbl" role="alert"><b>${esc(nomCli(meme))} existe déjà</b><p>${parTel ? "Elle a le même numéro." : "Tu as déjà une cliente avec ce prénom et ce nom."}</p><div><button type="button" data-fx-dbl="voir" data-id="${esc(meme.id)}">Voir sa fiche</button><button type="button" class="fx-p" data-fx-dbl="ajout">Ajouter quand même</button></div></div>`);
+    a.insertAdjacentHTML("beforebegin", `<div class="fx-dbl" role="alert"><b>${esc(nomCli(meme))} existe déjà</b><p>${parTel ? "Même numéro." : "Tu as déjà une fiche avec ce prénom et ce nom."}</p><div><button type="button" data-fx-dbl="voir" data-id="${esc(meme.id)}">Voir sa fiche</button><button type="button" class="fx-p" data-fx-dbl="ajout">Ajouter quand même</button></div></div>`);
     const z = f.querySelector(".fx-dbl"); if (z) z.scrollIntoView({ block: "center", behavior: "smooth" });
     return true;
   };
@@ -101,7 +101,7 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
     /* C-04 : « Nouvelle cliente » (et pas « Modifier sa fiche ») quand on AJOUTE */
     const ok = fc.querySelector(':scope [data-a="cli-ok"]'), h = fc.querySelector(":scope>h3");
     if (ok && h && fc.querySelector("#c-p")) {
-      if (!ok.dataset.id && h.textContent !== "Nouvelle cliente") h.textContent = "Nouvelle cliente";
+      if (!ok.dataset.id && h.textContent !== "Nouvelle fiche") h.textContent = "Nouvelle fiche";
       /* C-24 : la croix de « Modifier » revient à sa fiche (repère lu par fermeOuRetour, app2.js) */
       if (ok.dataset.id && !fc.querySelector("[data-retour]")) fc.insertAdjacentHTML("beforeend", `<i data-retour="cli:${esc(ok.dataset.id)}" hidden></i>`);
     }
@@ -139,7 +139,7 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
     const v = E.querySelector('.vue.on[data-p="cl"]');
     if (v) {
       /* C-18 : en petit écran, « Rechercher une c… » coupé → « Rechercher » ; « … prochain rendez-vous le 8 déc. » coupé → la date d'abord */
-      const i = v.querySelector("#cherche"), ph = innerWidth < 360 ? "Rechercher" : "Rechercher une cliente"; if (i && i.placeholder !== ph) i.placeholder = ph;
+      const i = v.querySelector("#cherche"), ph = innerWidth < 360 ? "Rechercher" : "Rechercher un nom"; if (i && i.placeholder !== ph) i.placeholder = ph;
       v.querySelectorAll(".cli[data-cli] .t>span").forEach(sp => { const m = /^(\d+ visites?) · prochain rendez-vous le (.+)$/.exec(sp.textContent); if (m) sp.textContent = `Rendez-vous le ${m[2]}, ${m[1]}`;
         else if (/^Prochain rendez-vous le /.test(sp.textContent)) sp.textContent = sp.textContent.replace(/^Prochain rendez-vous le /, "Rendez-vous le "); });
       /* C-20 : une cliente qui n'a que son Instagram : « @manon.nails_13 », sans parenthèses */
@@ -184,7 +184,7 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
   new MutationObserver(() => { const f = document.querySelector(".sup-fond[data-id]:not([data-fx])"); if (!f || !window.__notes) return; f.dataset.fx = "1";
     const c = (S.clientes || []).find(x => x.id === f.dataset.id), p = f.querySelector(".sup-boite p"); if (!c || !p) return;
     const tot = (window.__notes.lit(c).d || []).reduce((s, x) => s + (+x.m || 0), 0);
-    if (tot > 0) p.insertAdjacentHTML("afterend", `<p>Elle te doit encore ${(Math.round(tot * 100) % 100 ? tot.toFixed(2).replace(".", ",") : String(Math.round(tot)))} € : c’est effacé aussi.</p>`); }).observe(document.body, { childList: true });
+    if (tot > 0) p.insertAdjacentHTML("afterend", `<p>Reste dû : ${(Math.round(tot * 100) % 100 ? tot.toFixed(2).replace(".", ",") : String(Math.round(tot)))} € : c’est effacé aussi.</p>`); }).observe(document.body, { childList: true });
 
   /* C-14 : le tri choisi ne reste plus pour toujours : à chaque ouverture de l'appli, on repart de « A à Z » (toutes les clientes) */
   try { S.tri = "az"; } catch (e) {}
@@ -233,7 +233,7 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
     const a = laPersonne(); if (!a) { if (k === "oui" || k === "non") { ferme(); } return; }
     const prenom = String(a.prenom || "").trim().split(" ")[0] || "Elle";
     /* C-06 : « Elle a dit non » : je la garde ou je l'enlève ? (2 boutons, puis un petit message) */
-    if (k === "non") return ouvre(`<div class="fx-non"><h3>${esc(prenom)} a dit non</h3><p>Elle attendait ${esc(String(a.presta || "une place").toLowerCase())}. Tu la gardes dans la liste pour une autre place, ou tu l’enlèves ?</p>`
+    if (k === "non") return ouvre(`<div class="fx-non"><h3>${esc(prenom)} a dit non</h3><p>En attente pour ${esc(String(a.presta || "une place").toLowerCase())}. Tu la gardes dans la liste pour une autre place, ou tu l’enlèves ?</p>`
       + `<button type="button" class="fx-p" data-fx-non="garde">La garder dans la liste</button><button type="button" data-fx-non="enleve">L’enlever de la liste</button></div>`);
     if (b.dataset.fxNon === "garde") { rouvreListe(); setTimeout(() => dit(`${prenom} reste dans la liste`), 50); return; }
     if (b.dataset.fxNon === "enleve") { b.disabled = true;

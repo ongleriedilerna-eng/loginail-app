@@ -65,12 +65,12 @@
     if (cas === "oui") {
       titre = `Supprimer le rendez-vous ${de}&nbsp;?`;
       info = "Il disparaît de ton agenda et de sa fiche.";
-      if (futur) info += fort(rappel || `${elle} ne reçoit aucun message.`);
+      if (futur) info += fort(rappel || `Aucun message ne part.`);
       if (attente) info += "<br>Ta liste d’attente sera prévenue qu’une place se libère.";
       oui = `<button class="an-oui" data-sr="oui" data-id="${esc(r.id)}">Oui, supprimer</button>`;
     } else if (cas === "en-ligne" || cas === "acompte") {
-      titre = cas === "acompte" ? `${elle} a payé un acompte` : `${elle} a réservé en ligne`;
-      info = (cas === "acompte" ? "Annule d’abord le rendez-vous, pour appliquer ta règle d’acompte." : `Si tu le supprimes sans rien dire, ${elle} risque de venir. Annule-le d’abord.`) + " Tu pourras le supprimer ensuite.";
+      titre = cas === "acompte" ? `Acompte payé` : `Réservé en ligne`;
+      info = (cas === "acompte" ? "Annule d’abord le rendez-vous, pour appliquer ta règle d’acompte." : `Si tu le supprimes sans rien dire, la personne risque de venir. Annule-le d’abord.`) + " Tu pourras le supprimer ensuite.";
       oui = `<button class="an-oui" data-sr="annuler" data-id="${esc(r.id)}">Annuler son rendez-vous</button>`;
     } else {
       titre = cas === "ticket" ? "Ce rendez-vous est encaissé" : "Un acompte a été payé";

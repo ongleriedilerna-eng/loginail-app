@@ -1,6 +1,6 @@
 /* ===== 24/11 (Marie : « parfois il y a des clientes qui doivent de l'argent… elle me dit je peux te payer la prochaine fois ») =====
    Version 2 en plus doux (maquettes/retours-2411/dette-3.html) :
-   · sur sa fiche : « ＋ Elle me doit quelque chose » → combien, pour quoi → une ligne blanche « À récupérer : 20 € » avec « Payé » ;
+   · sur sa fiche : « ＋ Ajouter une somme due » → combien, pour quoi → une ligne blanche « À récupérer : 20 € » avec « Payé » ;
    · en haut de Clientes : « À récupérer · 2 clientes · 45 € », touche pour voir la liste, « Payé » sur chaque ligne.
    Rangé avec ses notes (clientes.notes, champ d : [{ m: montant, q: pour quoi, j: date }]) : rien à changer sur le serveur, jamais sur le site. */
 (function () {
@@ -53,7 +53,7 @@
   window.__detteFiche = c => {
     const l = dettes(c);
     return l.map((x, i) => `<div class="dt-l"><div><b>À récupérer : ${esc(eu(+x.m))}</b><small>${esc(x.q || "")}${x.j ? (x.q ? " · " : "") + "noté le " + court(x.j) : ""}</small></div><button class="dt-p" data-dt="paye" data-c="${esc(c.id)}" data-i="${i}">Payé</button></div>`).join("")
-      + `<button class="dt-plus${l.length ? " petit" : ""}" data-dt="ajout" data-c="${esc(c.id)}">${l.length ? "Elle me doit autre chose" : "＋ Elle me doit quelque chose"}</button>`;
+      + `<button class="dt-plus${l.length ? " petit" : ""}" data-dt="ajout" data-c="${esc(c.id)}">${l.length ? "Autre somme due" : "＋ Ajouter une somme due"}</button>`;
   };
   let SA = null;   /* la saisie : { c, pour, v } */
   function saisie() {
@@ -91,7 +91,7 @@
     if (k === "pour" && SA) { SA.pour = a.dataset.p; SA.v = E.querySelector("[data-dt-m]")?.value || ""; SA.touche = true; return saisie(); }
     if (k === "retour" && SA) { const c = SA.c, r = SA.r; SA = null; return r ? feuilleRdv(r.id) : feuilleCliente(c.id); }
     if (k === "ok" && SA) {
-      const m = montant(E.querySelector("[data-dt-m]")?.value); if (m == null) { E.querySelector("[data-dt-m]")?.focus(); return dit("Écris combien elle te doit"); }
+      const m = montant(E.querySelector("[data-dt-m]")?.value); if (m == null) { E.querySelector("[data-dt-m]")?.focus(); return dit("Écris la somme due"); }
       const c = SA.c, pour = SA.pour === "Autre chose" ? "" : SA.pour; a.disabled = true;
       if (!(await change(c, l => l.concat({ m, q: pour, j: new Date().toISOString().slice(0, 10) })))) { a.disabled = false; return; }
       /* 01/12 (Marie) : depuis la fin du rendez-vous → on revient au rendez-vous et on le termine (« C'est fini » : fidélité, le suivant…) */
@@ -133,7 +133,7 @@
   const fr0 = feuilleRdv;
   feuilleRdv = function (id) { const v = fr0.apply(this, arguments);
     try { const r = S.rdv.find(x => x.id === id) || (S.cloche || []).find(x => x.id === id), c = cliDe(r), l = c ? dettes(c) : [], z = E.querySelector(".fc .fiche-t");
-      if (l.length && z && r.statut !== "annule") z.insertAdjacentHTML("afterend", l.map((d, i) => `<div class="dt-ban"><span>💸</span><div><b>À récupérer : ${esc(eu(+d.m))}</b><small>${esc(d.q || "")}${d.j ? (d.q ? " · " : "") + "noté le " + court(d.j) : ""}</small></div><button data-dtb="${i}" data-c="${esc(c.id)}">Elle m’a payé</button></div>`).join("")); } catch (e) { console.error(e); }
+      if (l.length && z && r.statut !== "annule") z.insertAdjacentHTML("afterend", l.map((d, i) => `<div class="dt-ban"><span>💸</span><div><b>À récupérer : ${esc(eu(+d.m))}</b><small>${esc(d.q || "")}${d.j ? (d.q ? " · " : "") + "noté le " + court(d.j) : ""}</small></div><button data-dtb="${i}" data-c="${esc(c.id)}">C’est payé</button></div>`).join("")); } catch (e) { console.error(e); }
     return v; };
   document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-dtb]"); if (!b) return; e.stopPropagation(); e.preventDefault();
     const c = S.clientes.find(x => x.id === b.dataset.c), i = +b.dataset.dtb, x = c && dettes(c)[i]; if (!x) return; b.disabled = true;

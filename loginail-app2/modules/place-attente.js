@@ -72,7 +72,7 @@
     let x = null; try { x = laPlace(); } catch (e) {}
     if (!x) return h;
     const p = prenom(x.a.prenom), salon = String((S.profil && S.profil.nom_salon) || "").trim(), moi = prenom(S.profil && S.profil.prenom);
-    const txt = `Bonjour${p ? " " + p : ""} ! ${moi ? "C’est " + moi + (salon ? " de " + salon : "") + ". " : salon ? "C’est " + salon + ". " : ""}Une place est libre ${leJour(x.j)} à ${heure(x.t).replace(" h ", "h")}${x.a.presta ? " pour votre " + String(x.a.presta).trim().toLowerCase() : ""}. Elle vous intéresse ?`;
+    const txt = `Bonjour${p ? " " + p : ""} ! ${moi ? "C’est " + moi + (salon ? " de " + salon : "") + ". " : salon ? "C’est " + salon + ". " : ""}Une place est libre ${leJour(x.j)} à ${heure(x.t).replace(" h ", "h")}${x.a.presta ? " pour votre " + String(x.a.presta).trim().toLowerCase() : ""}. Cela vous intéresse ?`;
     const tel = String(x.a.telephone).replace(/[^\d+]/g, "");
     const bas = x.autres.length ? `${html(et(x.autres))} ${x.autres.length > 1 ? "attendent" : "attend"} aussi ce jour-là` : ref(x.a);
     const carte = `<div class="pl-c pa-c"><b>Tu as une place pour ${html(p || "ta cliente")}</b><span class="q">${leJour(x.j, 1)} à ${heure(x.t)}</span>${x.a.presta ? `<span class="p">${html(String(x.a.presta).trim())}</span>` : ""}<small>${bas}</small>

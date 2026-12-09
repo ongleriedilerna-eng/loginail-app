@@ -220,7 +220,7 @@ html.v9 #E .r5-on button.on{background:var(--n9-nuit,#1C2B4B);color:#fff}
     const l = e.target.closest && e.target.closest(".fc .eg-imp [data-r5-main]"); if (!l) return;
     e.stopPropagation(); e.preventDefault();
     if (typeof feuilleCliente === "function") feuilleCliente(null);
-    else { const b = E.querySelector('.vue[data-p="cl"] [aria-label="Ajouter une cliente"]'); if (b) b.click(); }
+    else { const b = E.querySelector('.vue[data-p="cl"] [aria-label="Ajouter une fiche"]'); if (b) b.click(); }
   }, true);
 
   /* =====================================================================

@@ -2,7 +2,7 @@
    Référence : maquettes/v9-apple-2027-0312/index.html?seul (onglet Accueil). Chargé juste avant fix-planning.js.
    Ne change que le dessin et les textes fixes : chaque bouton garde ses data-… et ses écouteurs d'avant.
    1 · la page : cartes à 16 px du bord, titres à 20 px, grand titre « Jeudi 3 décembre » en 34 px (comme la maquette, il passe à la ligne s'il le faut)
-   2 · la carte « Ta prochaine cliente » : toujours ce titre ; l'heure et le rond sur la même ligne ; le rond de la maquette (anneau simple)
+   2 · la carte « Prochain rendez-vous » : toujours ce titre ; l'heure et le rond sur la même ligne ; le rond de la maquette (anneau simple)
        qui dit « 25 min » ; plus loin dans la journée « 2 h 15 » sur une ligne (05/12) ; un autre jour « 4 / demain » (jamais « 8h59 »)
    3 · « À faire », « Elles devraient revenir », « Demain », « Raccourcis » : les tailles et les textes de la maquette */
 (function () {
@@ -53,19 +53,19 @@
     try { f = document.createElement("div"); f.innerHTML = h; } catch (e) { return h; }
     try {
       const q = s => f.querySelector(s);
-      /* la carte : « Ta prochaine cliente » toujours (la maquette) ; l'heure à gauche, le rond à droite */
+      /* la carte : « Prochain rendez-vous » toujours (la maquette) ; l'heure à gauche, le rond à droite */
       const pc = q(".v-prochain:not(.fa-vide)");
       if (pc) {
         const lab = pc.querySelector(".v-lab"), g = pc.querySelector(".v-grand"), vr = pc.querySelector(".v-rond");
-        if (lab) lab.textContent = "Ta prochaine cliente";
+        if (lab) lab.textContent = "Prochain rendez-vous";
         const haut = document.createElement("div"); haut.className = "eg-haut";
         const gauche = document.createElement("div"); if (lab) gauche.appendChild(lab); if (g) gauche.appendChild(g); haut.appendChild(gauche);
         const r = document.createElement("div"); r.className = "eg-rond";
         if (vr) { r.dataset.deb = vr.dataset.debut || ""; r.dataset.dep = vr.dataset.depuis || ""; r.setAttribute("aria-label", vr.getAttribute("aria-label") || ""); vr.remove(); }
         else { const x = (S.rdv || []).concat(S.tous || []).find(y => y.id === pc.dataset.rdv); if (x) r.dataset.deb = x.debut; }
         /* 06/12 (Marie : « si c'est demain, faut pas le rond avec écrit 7 demain ») : un autre jour, pas de rond ; le jour se dit dans le titre,
-           « Ta prochaine cliente, demain » (ou « …, mardi 8 »), l'heure en grand dessous comme d'habitude */
-        /* 07/12 : un autre jour aussi, le rond du temps qui reste (plus de « Ta prochaine cliente, mardi 8 » ni de petit calendrier) */
+           « Prochain rendez-vous, demain » (ou « …, mardi 8 »), l'heure en grand dessous comme d'habitude */
+        /* 07/12 : un autre jour aussi, le rond du temps qui reste (plus de « Prochain rendez-vous, mardi 8 » ni de petit calendrier) */
         r.setAttribute("role", "img"); r.innerHTML = anneau(); haut.appendChild(r);
         pc.prepend(haut);
         /* « Pose gel, remplissage, 45 € » */
@@ -189,7 +189,7 @@ ${A} .v-haut .tete h1{font:700 28.33px/36.72px LoginailTitre,Jost,sans-serif!imp
 ${A} .v-haut .tete h1 em{font:inherit!important;color:inherit!important;white-space:nowrap!important;display:inline!important}
 ${A} .v-haut .tete{margin-top:-2px!important}
 ${A} .v-haut .tete>.v-btns{margin-right:4px}
-/* 2 · la carte « Ta prochaine cliente » */
+/* 2 · la carte « Prochain rendez-vous » */
 ${A} .v-prochain{margin-top:22px!important}
 ${A} .v-prochain .eg-haut{display:flex;align-items:center;justify-content:space-between;gap:12px}
 ${A} .v-prochain .eg-haut>div:first-child{min-width:0}

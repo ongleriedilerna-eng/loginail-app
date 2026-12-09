@@ -36,7 +36,7 @@
     <div class="sous" style="text-align:left;margin:2px 0 8px;font-size:12px;line-height:1.5">C’est lui qui aide si un souci avec une cliente ne se règle pas entre vous. Note son nom et son site ici, quand tu l’as choisi.</div>
     <div class="form"><label>Nom du médiateur<input data-lg="mediateur" value="${esc(L.mediateur)}" placeholder="Nom du médiateur"></label><label>Son site<input data-lg="mediateurSite" value="${esc(L.mediateurSite)}" placeholder="www.exemple.fr"></label></div>
     <button class="btn" data-lg-ok="legal" style="width:100%;margin-top:14px">Enregistrer</button>`};
-  MSF["ms-bon"]=()=>{const r=regles(lit());return croix+`<h3>Acompte, retard, annulation</h3><div class="sous">Tes règles, montrées à la cliente avant qu’elle réserve</div>
+  MSF["ms-bon"]=()=>{const r=regles(lit());return croix+`<h3>Acompte, retard, annulation</h3><div class="sous">Tes règles, montrées avant chaque réservation</div>
     <!-- 08/12 (Marie : « l'acompte doit être à part de retard et annulation ») : 2 blocs séparés ; le montant n'apparaît que si l'acompte est mis -->
     <div class="lg-titre" style="margin:18px 0 10px;font-weight:600;font-size:17px;letter-spacing:0;text-transform:none;color:inherit">Acompte</div>
     <div class="liste"><div class="ligne"><div class="t">Acompte à la réservation<span>Déduit du prix le jour du rendez-vous</span></div><button class="sw${r.acompte?" on":""}" data-lg-sw="acompte"></button></div></div>
@@ -45,10 +45,10 @@
     <div class="sous" style="text-align:left;margin:0 0 4px;font-size:11.5px">Avec ou sans acompte</div>
     <div class="lab" style="margin-top:8px">Retard accepté</div>${puces("retard",["5 min","10 min","15 min"],r.retard)}
     <div class="lab" style="margin-top:12px">Annulation gratuite jusqu’à</div>${puces("annulation",["24 h avant","48 h avant","72 h avant"],r.annulation)}
-    <div class="lab" style="margin-top:12px">Si elle annule plus tard, ou ne vient pas</div>${puces("frais",["Rien","10 €","15 €","20 €","25 €","30 €"],r.frais)}
-    <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px">Ces frais s’affichent sur ton site avant qu’elle réserve (obligatoire). Quand elle annule trop tard, l’appli te propose de les noter dans « À récupérer ».</div>
+    <div class="lab" style="margin-top:12px">Annulation plus tardive, ou absence</div>${puces("frais",["Rien","10 €","15 €","20 €","25 €","30 €"],r.frais)}
+    <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px">Ces frais s’affichent sur ton site avant chaque réservation (obligatoire). En cas d’annulation trop tardive, l’appli te propose de les noter dans « À récupérer ».</div>
     <div class="lab" style="margin-top:12px">Autre chose à dire <small>facultatif</small></div><textarea class="msg" data-lg-txt style="height:80px" placeholder="Par exemple : venez sans vernis">${esc(r.autre)}</textarea>
-    <div class="sous" style="margin-top:10px;font-size:11.5px">Obligatoire : ces règles sont dans tes conditions de réservation, que la cliente accepte avant de réserver.</div>
+    <div class="sous" style="margin-top:10px;font-size:11.5px">Obligatoire : ces règles sont dans tes conditions de réservation, acceptées avant chaque réservation.</div>
     <button class="btn" data-lg-ok="regles" style="width:100%;margin-top:6px">Enregistrer</button>`};
   /* 09/12 (Marie : « tu mets pas acompte, retard et annulation, tu mets acompte […] retard, elle choisit, annulation, elle choisit […] 3 traits ») :
      3 lignes, 3 petites fenêtres. La fenêtre groupée « ms-bon » reste pour les vieux chemins, mais partout où sa ligne s'affiche, elle devient ces 3 lignes (plus bas). */
@@ -61,9 +61,9 @@
   MSF["ms-annul"]=()=>{const r=regles(lit());return croix+`<h3>Annulation</h3><div class="sous">Montrée à ta cliente avant qu’elle réserve</div>
     <div class="lab" style="margin-top:12px">Annulation gratuite jusqu’à</div>${puces("annulation",["24 h avant","48 h avant","72 h avant"],r.annulation)}
     <div class="lab" style="margin-top:12px">Si elle annule plus tard, ou ne vient pas</div>${puces("frais",["Rien","10 €","15 €","20 €","25 €","30 €"],r.frais)}
-    <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px">Ces frais s’affichent sur ton site avant qu’elle réserve (obligatoire). Quand elle annule trop tard, l’appli te propose de les noter dans « À récupérer ».</div>
+    <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px">Ces frais s’affichent sur ton site avant chaque réservation (obligatoire). En cas d’annulation trop tardive, l’appli te propose de les noter dans « À récupérer ».</div>
     <div class="lab" style="margin-top:12px">Autre chose à dire <small>facultatif</small></div><textarea class="msg" data-lg-txt style="height:80px" placeholder="Par exemple : venez sans vernis">${esc(r.autre)}</textarea>
-    <div class="sous" style="margin-top:10px;font-size:11.5px">Obligatoire : ces règles sont dans tes conditions de réservation, que la cliente accepte avant de réserver.</div>${ENR}`};
+    <div class="sous" style="margin-top:10px;font-size:11.5px">Obligatoire : ces règles sont dans tes conditions de réservation, acceptées avant chaque réservation.</div>${ENR}`};
   const toast=(e,t)=>{const z=e&&e.querySelector(".toast");if(!z)return;z.textContent=t;z.classList.add("on");clearTimeout(z._t);z._t=setTimeout(()=>z.classList.remove("on"),2200)};
   document.addEventListener("click",ev=>{const t=ev.target;
     const c=t.closest("[data-lg-c]");if(c){ev.stopPropagation();c.parentElement.querySelectorAll("[data-lg-c]").forEach(x=>x.classList.toggle("on",x===c));

@@ -35,7 +35,7 @@
     const f = etat(), n = f.filter(Boolean).length;
     if (n === 3) { if (!lit().fini) { bravoIci = true; note("fini"); }
       return `<div class="pp pp-bravo" data-pp-carte><div class="pp-h"><h3>Bravo !</h3>${X}</div><div class="pp-bar"><i style="width:100%"></i></div>
-        <p class="pp-fin">Tes clientes, ton planning et ton site sont prêts. Tout se passe ici maintenant.</p></div>`; }
+        <p class="pp-fin">Ta clientèle, ton planning et ton site sont prêts. Tout se passe ici maintenant.</p></div>`; }
     const act = f.indexOf(false);
     return `<div class="pp" data-pp-carte><div class="pp-h"><h3>Tes 3 premiers pas</h3><span>${n} sur 3</span>${X}</div><div class="pp-bar"><i style="width:${n / 3 * 100}%"></i></div>
       ${P.map(([t, s, b, fini], i) => `<div class="pp-p${f[i] ? " fait" : i === act ? " act" : ""}"><div class="pp-n">${f[i] ? OK : i + 1}</div><div class="pp-c"><b>${f[i] ? fini : t}</b>${i === act ? `<p>${s}</p>${b}` : ""}</div></div>`).join("")}</div>`; };

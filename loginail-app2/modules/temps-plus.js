@@ -16,7 +16,7 @@
   const laCliente = () => { const id = window.__ficheId && __ficheId(); return id && S.clientes.find(x => x.id === id); };
   const bloc = c => { const v = plusCliente(c), p = esc(c.prenom || "elle");
     return `<div class="fi-k">Le temps qu’il lui faut</div><div class="tpl-ch">${PLUS.map(m => `<button data-tp="${m}" class="${v === m ? "on" : ""}">${m ? "+ " + m + " min" : "Normal"}</button>`).join("")}</div>
-      <div class="tpl-note">${v ? `Ses rendez-vous durent ${v} min de plus, aussi quand ${p} réserve sur ton site (elle voit toujours la durée habituelle).` : "Elle prend plus de temps ? Mets-le une fois : ses rendez-vous s’allongent tout seuls."}</div>`; };
+      <div class="tpl-note">${v ? `Ses rendez-vous durent ${v} min de plus, aussi quand ${p} réserve sur ton site (le site montre toujours la durée habituelle).` : "Ses rendez-vous durent plus longtemps ? Mets-le une fois : ses rendez-vous s’allongent tout seuls."}</div>`; };
   const pose = () => { const t = document.querySelector(".fc .fi-t3"), c = laCliente(); if (!t || !c) return;
     let z = document.getElementById("tpl"); if (!z) { t.insertAdjacentHTML("afterend", '<div id="tpl"></div>'); z = document.getElementById("tpl"); }
     z.innerHTML = bloc(c); };

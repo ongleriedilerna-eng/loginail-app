@@ -54,11 +54,11 @@
   function question(r, a) {
     const c = cliDe(r); if (!c) return;
     const m = fraisDe(), d = new Date(r.debut), qui = c.prenom || nomCli(c);
-    Q = { id: r.id, c: c.id, m, q: a.s === "absente" ? `Pas venue le ${court(d)}` : `Annulation tardive du ${court(d)}` };
-    const quand = a.s === "absente" ? `${qui} n’est pas venue` : a.h < 1 ? `${qui} annule moins d’1 h avant` : a.h < 24 ? `${qui} annule ${Math.round(a.h)} h avant` : `${qui} annule ${Math.round(a.h / 24)} jour${a.h >= 48 ? "s" : ""} avant`;
+    Q = { id: r.id, c: c.id, m, q: a.s === "absente" ? `Absence le ${court(d)}` : `Annulation tardive du ${court(d)}` };
+    const quand = a.s === "absente" ? `Absence : ${qui}` : a.h < 1 ? `${qui} annule moins d’1 h avant` : a.h < 24 ? `${qui} annule ${Math.round(a.h)} h avant` : `${qui} annule ${Math.round(a.h / 24)} jour${a.h >= 48 ? "s" : ""} avant`;
     ouvre(`<h3>${esc(quand)}</h3><div class="sous">Ta règle : annulation gratuite jusqu’à ${esc(regles().annulation)}</div>
       <div class="fa-box"><b>Frais : ${eu(m)}</b><small>Ils s’ajoutent à « À récupérer » : sur sa fiche, en haut de Clientes, et sur son prochain rendez-vous.</small></div>
-      <button class="btn" data-fa="oui" style="margin-top:14px;width:100%">Oui, elle me doit ${eu(m)}</button>
+      <button class="btn" data-fa="oui" style="margin-top:14px;width:100%">Oui, ${eu(m)} de frais</button>
       <button class="btn clair" data-fa="non" style="margin-top:8px;width:100%">Pas de frais cette fois</button>`);
   }
   async function enleve(r) {
@@ -86,7 +86,7 @@
     try { const r = rdvDe(id), s = E.querySelector(`.fc [data-a="rdv-suppr"][data-id="${id}"]`);
       if (r && r.statut === "annule" && s && !E.querySelector(".fc [data-fa-remet]")) {
         const p = s.closest(".petits") || s;
-        p.insertAdjacentHTML("beforebegin", `<button class="btn" data-fa-remet data-a="statut" data-s="prevu" data-id="${esc(id)}" style="margin-top:14px;width:100%">Remettre le rendez-vous</button><div class="sous" style="margin-top:6px;font-size:12px">Elle a changé d’avis ? Le rendez-vous revient${(() => { const c = cliDe(r); return c && N() && N().lit(c).d.some(x => x.rdv === id) ? ", et les frais s’enlèvent" : ""; })()}.</div>`);
+        p.insertAdjacentHTML("beforebegin", `<button class="btn" data-fa-remet data-a="statut" data-s="prevu" data-id="${esc(id)}" style="margin-top:14px;width:100%">Remettre le rendez-vous</button><div class="sous" style="margin-top:6px;font-size:12px">Changement d’avis ? Le rendez-vous revient${(() => { const c = cliDe(r); return c && N() && N().lit(c).d.some(x => x.rdv === id) ? ", et les frais s’enlèvent" : ""; })()}.</div>`);
       } } catch (e) { console.error(e); }
     return v;
   };

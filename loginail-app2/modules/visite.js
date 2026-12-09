@@ -406,7 +406,7 @@
   <div data-e="e-notes"><div class="fi-k" style="margin-top:4px">Sa vie</div><div class="fi-carte">
     <div class="fi-lg"><span class="fi-ic2">${IC.metier}</span><div class="fi-qq">Son métier&nbsp;?</div><span class="vz-rep" data-r="m"></span></div>
     <div class="fi-lg"><span class="fi-ic2">${IC.animal}</span><div class="fi-qq">Un animal&nbsp;?<small class="vz-sous" data-r="a2"></small></div><span class="fi-on"><button tabindex="-1" data-r="a">Oui</button><button tabindex="-1">Non</button></span></div>
-    <div class="fi-lg"><span class="fi-ic2">${IC.tasse}</span><div class="fi-qq">Elle boit quoi&nbsp;?</div><span class="vz-rep" data-r="b"></span></div>
+    <div class="fi-lg"><span class="fi-ic2">${IC.tasse}</span><div class="fi-qq">Sa boisson&nbsp;?</div><span class="vz-rep" data-r="b"></span></div>
     <div class="vz-puces"><span>Thé</span><span data-r="cafe">Café</span><span>Eau</span><span>Rien</span></div></div>
    <div class="fi-carte vz-fid" style="margin-top:10px">${carteFid(4)}</div><b class="vz-doigt"></b></div>
   <div data-e="e-sms"><div class="vz-msg">
@@ -426,7 +426,7 @@
   <div data-e="e-reg"><div class="k">Mes règles</div><div class="liste vz-reg">
    ${ligne(IC.acompte, "Acompte à la réservation", "15 €, déduit le jour J", '<span class="sw on"></span>')}
    ${ligne(IC.msg, "Rappel SMS la veille", "Il part tout seul vers 18 h", '<span class="sw on"></span>')}
-   ${ligne(IC.sablier, "Frais si elle annule tard", "20 € si elle ne vient pas", '<span class="sw on"></span>')}
+   ${ligne(IC.sablier, "Frais d’annulation tardive", "20 € en cas d’absence", '<span class="sw on"></span>')}
    ${ligne(IC.cadeau, "Carte de fidélité", "Un cadeau à la 10e visite", '<span class="sw on"></span>')}
    ${ligne(IC.gateau, "SMS d’anniversaire", "Aux clientes qui ont dit oui", '<span class="sw vz-anniv"></span>')}</div></div>
  </section>
@@ -450,8 +450,8 @@
 
   /* ---------- les 9 étapes : [page, partie, titre, phrase] ---------- */
   const ET = [
-    ["acc", "e-jour", "Ta journée", "Ici, ta prochaine cliente et ce que tu vas gagner."],
-    ["ag", "e-nuit", "Avec ton site, elle réserve la nuit", "La réservation arrive toute seule dans ta semaine."],
+    ["acc", "e-jour", "Ta journée", "Ici, ton prochain rendez-vous et ce que tu vas gagner."],
+    ["ag", "e-nuit", "Avec ton site, on réserve même la nuit", "La réservation arrive toute seule dans ta semaine."],
     ["ag", "e-att", "Ta liste d’attente", "Une cliente annule ? Celle qui attendait prend sa place."],
     ["cl", "e-notes", "Tu te souviens de tout", "Son métier, son chat, son café : un toucher, c’est noté."],
     ["cl", "e-sms", "Plus de lapins", "La veille, le SMS de rappel part tout seul."],
@@ -538,7 +538,7 @@
       const W = q(".vz-mdw"), M = q(".vz-md"), C = q(".vz-conv"), B = M.querySelector(".vz-md-b"), K = M.querySelectorAll(".vz-md-c span");
       W.className = "vz-mdw"; M.className = "vz-md"; C.className = "vz-conv"; K.forEach(x => x.classList.remove("vz-on")); B.textContent = "Copier mes dispos";
       const dit = t => tard(t[0], () => { const b = q(".vis-bulle p"); b.style.transition = "opacity .18s"; b.style.opacity = 0; tard(180, () => { b.textContent = t[1].replace(/ ([:?!])/g, " $1"); b.style.opacity = 1; }); });
-      [[1900, "…tu les copies…"], [3500, "…tu les colles dans ton message."], [6000, "Elle répond, et tu notes son rendez-vous."]].forEach(dit);
+      [[1900, "…tu les copies…"], [3500, "…tu les colles dans ton message."], [6000, "Dès la réponse, tu notes le rendez-vous."]].forEach(dit);
       const ch = [M.querySelector('[data-h="0-09H00"]'), M.querySelector('[data-h="0-14H00"]'), M.querySelector('[data-h="1-10H30"]')];
       ch.forEach((c, i) => c && appuie(null, c, 300 + i * 300, () => { c.classList.add("vz-on"); B.textContent = `Copier ${i + 1} heure${i ? "s" : ""}`; }));
       appuie(null, B, 2000, () => M.classList.add("vz-cp"));

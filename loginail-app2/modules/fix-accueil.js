@@ -33,7 +33,7 @@
     const auto = A.filter(a => a.etat !== "main"), main = A.filter(a => a.etat === "main"), n = l => et(l.map(a => prenomDe(a.c)));
     if (off) return "SMS d’anniversaire coupés";
     if (auto.some(a => a.etat === "dim")) return A.length > 1 ? "Pas de SMS le dimanche, écris-leur" : "Pas de SMS le dimanche, écris-lui";
-    if (!auto.length) return A.length > 1 ? "Envoie-leur un petit mot" : "Envoie-lui un petit mot, elle va adorer";
+    if (!auto.length) return A.length > 1 ? "Envoie-leur un petit mot" : "Envoie-lui un petit mot, ça fait toujours plaisir";
     const r = auto.filter(a => a.etat === "recu"), a11 = auto.filter(a => a.etat === "a11"), j = auto.filter(a => a.etat === "jour");
     const t = [];
     if (r.length) t.push(r.length === 1 && A.length === 1 ? "Son SMS est parti" : `SMS parti pour ${n(r)}`);
@@ -94,7 +94,7 @@
         while (n && (n.matches(".vide2, .blanche.vide2, .liste.v-liste, .acc-plus"))) { const s = n.nextElementSibling; n.remove(); n = s; } k.remove(); });
       f.querySelectorAll(".vide2").forEach(x => x.remove());
       /* A-13 : personne de prévu → une carte simple, avec un grand bouton pour noter un rendez-vous */
-      if (!pc && haut && S.user) haut.insertAdjacentHTML("beforeend", `<div class="v-prochain fa-vide"><div class="v-lab">Ta prochaine cliente</div><div class="fa-vide-t">Personne de prévu pour l’instant</div><button class="fa-vide-b" data-a="nouveau">Ajouter un rendez-vous</button></div>`);
+      if (!pc && haut && S.user) haut.insertAdjacentHTML("beforeend", `<div class="v-prochain fa-vide"><div class="v-lab">Prochain rendez-vous</div><div class="fa-vide-t">Personne de prévu pour l’instant</div><button class="fa-vide-b" data-a="nouveau">Ajouter un rendez-vous</button></div>`);
       /* A-23 : la cloche sonne quand une NOUVELLE réservation arrive, pas à chaque fois que l'Accueil se redessine (chaque minute) */
       const cl = q(".v-cloche"), bd = cl && cl.querySelector(".v-badge"), nb = bd ? +bd.textContent || 0 : 0;
       if (derBadge === null || nb > derBadge) sonneJusqua = Date.now() + 3000;

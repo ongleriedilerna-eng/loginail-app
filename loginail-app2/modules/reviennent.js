@@ -62,11 +62,11 @@
 
   let OUV = null, L = [];
   const carte = x => { const c = x.c, t = String(c.telephone || "").replace(/[^\d+]/g, ""), quoi = esc(x.der.titre || (x.der.prestations && x.der.prestations.nom) || "");
-    return `<div class="rv2-c"><p><b>${esc(nomCli(c))}</b> · ${rythme(x.ry)}</p><p class="q">${x.reste < 0 ? `Elle aurait dû revenir le <em class="r">${date(x.attendu)}</em>` : x.reste === 0 ? `Elle devrait revenir <em>aujourd’hui</em>` : `Elle devrait revenir vers le <em>${date(x.attendu)}</em>`}${quoi ? " · " + quoi : ""}</p>
+    return `<div class="rv2-c"><p><b>${esc(nomCli(c))}</b> · ${rythme(x.ry)}</p><p class="q">${x.reste < 0 ? `Visite prévue le <em class="r">${date(x.attendu)}</em>` : x.reste === 0 ? `Prochaine visite <em>aujourd’hui</em>` : `Prochaine visite vers le <em>${date(x.attendu)}</em>`}${quoi ? " · " + quoi : ""}</p>
       <div class="rv2-b"><button data-rv2="rdv" data-id="${esc(c.id)}">Rendez-vous</button>${t ? `<button class="plein" data-href="sms:${esc(t)}?&body=${encodeURIComponent(texte(c))}">Lui écrire</button>` : `<button class="plein" data-rv2="fiche" data-id="${esc(c.id)}">Pas de numéro · sa fiche</button>`}</div></div>`; };
   const bloc = () => { L = liste(); if (!L.length) return ""; if (!L.some(x => x.c.id === OUV)) OUV = null;
     const P = 2 * Math.PI * 23, o = L.find(x => x.c.id === OUV);
-    return `<div class="rv2-k"><b>Elles devraient revenir</b><small>${L.length} cliente${L.length > 1 ? "s" : ""}</small></div>
+    return `<div class="rv2-k"><b>À revoir bientôt</b><small>${L.length} fiche${L.length > 1 ? "s" : ""}</small></div>
       <div class="rv2-l" role="list">${L.map(x => { const pc = Math.max(.06, Math.min(1, x.dep / x.ry)), nom = x.c.prenom + (String(x.c.nom || "").trim() ? " " + x.c.nom.trim()[0].toUpperCase() + "." : "");
         return `<button class="rv2-p${x.reste < 0 ? " retard" : ""}${x.c.id === OUV ? " on" : ""}" data-rv2="p" data-id="${esc(x.c.id)}" role="listitem" aria-expanded="${x.c.id === OUV}" aria-label="${esc(nomCli(x.c))}, ${court(x)}"><span class="rv2-rd"><svg viewBox="0 0 50 50" aria-hidden="true"><circle class="f" cx="25" cy="25" r="23"/><circle class="v" cx="25" cy="25" r="23" stroke-dasharray="${(P * pc).toFixed(1)} ${P.toFixed(1)}"/></svg><span class="rv2-av">${esc((x.c.prenom || "?")[0].toUpperCase())}</span></span><b>${esc(nom)}</b><small>${court(x)}</small></button>`; }).join("")}</div>
       <div class="rv2-o${o ? " on" : ""}"><div>${o ? carte(o) : ""}</div></div>`; };

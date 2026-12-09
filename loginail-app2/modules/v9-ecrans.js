@@ -108,7 +108,7 @@
       groupe(cadeau7 ? "Cartes et avis" : "Fidélité et avis", [cadeau7, fidOn ? ligne({ ico: "carte", t: "Carte de fidélité", s: fidS, at: ' data-v9f="fid"' }) : "",
         (avOn || sec["Avis Google"]) ? ligne({ ico: "etoile", t: "Avis Google", s: avOn && /\bon\b/.test(avOn.className) ? "Tu demandes des avis chaque soir" : "Ajoute le lien de ta fiche Google", at: ' data-v9f="avis"' }) : ""]),
       groupe("Mon activité", [L('[data-su="bilan"]', { ico: "bilan", t: "Mon bilan", s: "Ce que j’ai gagné ce mois-ci" }), L('[data-a="caisse"]', { ico: "caisse", t: "Ma caisse", s: "Ce que j’encaisse" }),
-        L('[data-su="msg"]', { ico: "relance", t: "Mon message de relance", s: "Pour les clientes pas revenues" }),
+        L('[data-su="msg"]', { ico: "relance", t: "Mon message de relance", s: "Pour les fiches sans visite" }),
         q('[data-urs="re-sw"]') ? ligne({ ico: "urssaf", t: "Rappel URSSAF", s: "Quelques jours avant ta déclaration", inter: inter(prends(q('[data-urs="re-sw"]'))), fixe: 1 }) : ""]),
       groupe("Mes données", [L('[data-s5="plusieurs"]', { ico: "import", t: "Importer mes clientes", s: "Depuis mes contacts ou un fichier" }), L('[data-a="export"]', { ico: "dl", t: "Télécharger mes données" }),
         L('[data-a="suppr"]', { ico: "poubelle", t: "Supprimer mon compte", s: "" })]),
@@ -156,9 +156,9 @@
       L('[data-a="ms-horaires"]', { ico: "horloge", t: "Horaires", s: resumeH(b), val: jours(b) }),
       L('[data-a="ms-adresse"]', { ico: "lieu", t: "Adresse", s: "", val: b.ville || "À remplir" })];
     const infos = [
-      L('[data-a="ms-bon"]', { ico: "euro", t: "Acompte, retard, annulation", s: "Montrés à ta cliente avant qu’elle réserve" }),
+      L('[data-a="ms-bon"]', { ico: "euro", t: "Acompte, retard, annulation", s: "Montrés avant chaque réservation" }),
       /* 04/12 (R-17) : l'adresse prévue, et quand elle marchera (avant, « Pas encore en ligne » puis l'écran Loginail Plus sans explication) */
-      L('[data-a="site"]', { ico: "lien", t: "Mon adresse web", s: (slug || b.nom ? "loginail.fr/" + (slug || enSlug(b.nom)) : "") + (S.site && S.site.en_ligne ? "" : (slug || b.nom ? ", " : "") + "elle marche dès que ton site est en ligne") }),
+      L('[data-a="site"]', { ico: "lien", t: "Mon adresse web", s: (slug || b.nom ? "loginail.fr/" + (slug || enSlug(b.nom)) : "") + (S.site && S.site.en_ligne ? "" : (slug || b.nom ? ", " : "") + "l’adresse marche dès que ton site est en ligne") }),
       ligne({ ico: "balance", t: "Mes infos légales", at: ' data-a="ms-legal"' })];
     const par = k1.parentNode, enfants = [...par.children], i0 = enfants.indexOf(k1);
     enfants.slice(i0).forEach(n => n.remove());
@@ -266,7 +266,7 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
     // Les deux chiffres : le chiffre d'abord, le mot dessous
     const t3 = fc.querySelector(".fi-t3:not(.v9-ancre):not([data-v9m])");
     if (t3) { t3.dataset.v9m = "1"; const [a, b] = t3.querySelectorAll(":scope>div"); if (a) { const v = +txt(a.querySelector("b")) || 0; a.querySelector("small").textContent = v > 1 ? "visites" : "visite"; }
-      if (b) { const v = txt(b.querySelector("b")); b.querySelector("small").textContent = v === "—" ? "pas encore venue" : "dernière visite"; } }
+      if (b) { const v = txt(b.querySelector("b")); b.querySelector("small").textContent = v === "—" ? "aucune visite" : "dernière visite"; } }
     // Ses poses : titre + nombre, puis la case « Ajouter la pose » en pointillés et les photos à côté
     const ph = fc.querySelector(".ph-bloc:not([data-v9m])");
     if (ph) { ph.dataset.v9m = "1"; const t = ph.querySelector(".t>div"); if (t) { const nb = t.querySelector(".nb"); const k = nb ? nb.textContent : ""; t.innerHTML = `Ses poses<small>${/aucune/i.test(k) ? "" : k}</small>`; t.className = "v9-ph-t"; }
@@ -276,7 +276,7 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
       if (x === "Historique") { k.textContent = "Ses visites"; const c = k.nextElementSibling; if (c && c.classList.contains("fi-carte")) { c.classList.add("v9-vis");
         c.querySelectorAll(".fi-lg[data-rdv]").forEach(l => { const dv = l.querySelector(":scope>div"); if (dv && dv.firstChild && dv.firstChild.nodeType === 3) dv.firstChild.textContent = jourLong(dv.firstChild.textContent);
           l.insertAdjacentHTML("afterbegin", `<span class="v9m-ic">${ico("agenda", 18)}</span>`); }); } }
-      else if (x === "Ce que je sais") k.textContent = "Ce que je sais sur elle"; });
+      else if (x === "Ce que je sais") k.textContent = "Ce que je sais"; });
   };
   const modifier = fc => {
     const f = fc.querySelector(".form:not([data-v9m])"), ok = fc.querySelector('[data-a="cli-ok"]'); if (!f || !ok || !fc.querySelector("#c-p")) return;
