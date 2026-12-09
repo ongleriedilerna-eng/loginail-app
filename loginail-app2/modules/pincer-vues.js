@@ -1,6 +1,6 @@
 /* ===== 09/12 (Marie : « l'effet qu'on a mis à Jour, qui l'agrandit et le rétrécit : plus on rapetisse, plus ça passe sur 3 jours, 1 semaine, 1 mois ») =====
    Planning : pincer change de vue, comme l'app Photos de l'iPhone (années → mois → jours).
-   - Rapprocher les doigts : Jour (toute la journée tient déjà) → 3 jours → Semaine → Mois. Les écarter : le chemin inverse, jusqu'aux heures qui grandissent.
+   - Rapprocher les doigts : Jour (toute la journée tient déjà) → 3 jours → Semaine → Mois. Les écarter : le chemin inverse, jusqu'au Jour (qui garde sa taille : 09/12 soir, Marie : « pour Jour, faut pas qu'on le fasse bouger en petit ou en grand »).
    - Un seul geste peut tout enchaîner : à chaque marche, la nouvelle vue arrive sous les doigts et continue de les suivre.
    - En écartant, on entre LÀ OÙ SONT LES DOIGTS : le jour touché du mois, la colonne touchée de la semaine.
    - Pendant le geste la vue suit les doigts 1 pour 1 (compétence « gestures ») ; au lâcher, un ressort sans rebond la remet en place.

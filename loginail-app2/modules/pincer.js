@@ -10,7 +10,11 @@
   if (typeof E === "undefined" || !E) return;
   const CLE = "loginail-agenda-heure", MIN_ABS = 20, MAX = 220, doux = matchMedia("(prefers-reduced-motion: reduce)");
   const VUE = '.vue.on[data-p="ag"]:not(.jg-voisine) .pap';
-  const lit = () => { try { const v = +localStorage.getItem(CLE); return v > 0 ? v : 0; } catch (e) { return 0; } };
+  /* 09/12 soir (Marie : « pour Jour, faut pas qu'on le fasse bouger en petit ou en grand ») : la journée garde sa taille ;
+     pincer en Jour sert seulement à passer en 3 jours (pincer-vues.js). La taille qu'elle avait choisie est oubliée. */
+  const FIXE = true;
+  if (FIXE) try { localStorage.removeItem(CLE); } catch (e) {}
+  const lit = () => { if (FIXE) return 0; try { const v = +localStorage.getItem(CLE); return v > 0 ? v : 0; } catch (e) { return 0; } };
   const ecrit = v => { try { localStorage.setItem(CLE, String(Math.round(v * 10) / 10)); } catch (e) {} };
   const num = v => parseFloat(v);
   const ech = () => { const r = E.getBoundingClientRect(); return E.offsetWidth ? r.width / E.offsetWidth : 1; };
@@ -130,6 +134,10 @@
     if (!G) return;
     e.preventDefault(); e.stopImmediatePropagation();   /* ni défilement, ni changement de jour, ni déplacement de rendez-vous pendant qu'elle pince */
     if (e.touches.length < 2) return;
+    if (FIXE) {   /* rien ne bouge ; doigts assez rapprochés → 3 jours, et le même geste continue */
+      if (ecart(e.touches) / G.d0 < .75 && window.__pvVers) { G = null; E.classList.remove("pz-en-cours"); window.__pvVers("3j", e.touches); }
+      return;
+    }
     const B = base(G.p), [a, b] = bornes(G.p, B), y = milieu(e.touches);
     const brut = G.H0 * ecart(e.touches) / G.d0, H = elastique(brut, a, b);
     /* 09/12 (Marie : « plus on rapetisse, plus ça passe sur 3 jours, 1 semaine, 1 mois ») : toute la journée tient déjà à l'écran
@@ -148,7 +156,7 @@
     if (!G) return;
     if (e.touches && e.touches.length) { e.stopImmediatePropagation(); return; }   /* un doigt reste posé : on attend qu'il se lève */
     const p = G.p, y = G.y; G = null; E.classList.remove("pz-en-cours");
-    revient(p, y);
+    if (!FIXE) revient(p, y);
   };
   window.__pzBouge = bouge; window.__pzFin = fin;   /* 09/12 : pincer-vues.js les appelle quand le doigt est posé sur une vue redessinée */
   window.addEventListener("touchend", fin, true);
@@ -162,6 +170,7 @@
     if (!e.ctrlKey) return;
     const p = e.target.closest && e.target.closest(".pap"); if (!p || !p.matches(VUE) || !base(p)) return;
     e.preventDefault(); stop();
+    if (FIXE) { if (e.deltaY > 0 && window.__pvVers) { fW2 += e.deltaY; if (fW2 > 60) { fW2 = 0; window.__pvVers("3j", null); } } else fW2 = 0; return; }
     const B = base(p), [a, b] = bornes(p, B), H = hauteur(p);
     if (H <= a + .5 && e.deltaY > 0 && window.__pvVers) { fW2 += e.deltaY; if (fW2 > 60) { fW2 = 0; clearTimeout(fW); window.__pvVers("3j", null); } return; }   /* 09/12 : toute la journée tient, elle continue → 3 jours */
     fW2 = 0;
