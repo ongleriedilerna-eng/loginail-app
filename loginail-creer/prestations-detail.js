@@ -10,7 +10,7 @@
   const sansPrix = p => p.prix == null || String(p.prix).trim() === "";
   const type = p => sansPrix(p) ? "devis" : p.typePrix === "des" ? "des" : "fixe";
   const mots = l => MOTS[l] || MOTS.fr;
-  const montant = v => { const n = +String(v).replace(",", "."); return (isNaN(n) ? String(v) : String(Math.round(n * 100) / 100).replace(".", ",")) + "\u00a0€"; };
+  const montant = v => { const n = +String(v).replace(",", "."); return (isNaN(n) ? String(v) : (Number.isInteger(Math.round(n * 100) / 100) ? String(Math.round(n)) : (Math.round(n * 100) / 100).toFixed(2).replace(".", ","))) + "\u00a0€"; };
   const prix = (p, l) => { const t = type(p); return t === "devis" ? mots(l)[1] : (t === "des" ? mots(l)[0] + "\u00a0" : "") + montant(p.prix); };
   const duree = m => m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? "\u00a0" + String(m % 60).padStart(2, "0") : ""}`;
   const meta = (p, l) => (+p.duree ? duree(+p.duree) + " · " : "") + prix(p, l);

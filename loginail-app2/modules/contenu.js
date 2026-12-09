@@ -5,7 +5,7 @@
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
   const JOURS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
   const duree=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?" "+String(m%60).padStart(2,"0"):""}`;
-  const prix=p=>p==null||p===""?"Sur devis":`${String(p).replace(".",",")} €`;
+  const prix=p=>{if(p==null||p==="")return "Sur devis";const n=+String(p).replace(",",".");return isFinite(n)?euros(n):`${p} €`;};   /* 09/12 : centimes à 2 chiffres (euros, app2.js) */
   const st=document.createElement("style");st.textContent=`
 .cs-h{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;padding:11px 14px;border-bottom:1px solid rgba(30,28,27,.07)}.cs-h:last-child{border-bottom:0}
 .cs-h b{font-weight:400;font-size:14px}.cs-h .cs-hr{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--gris)}
@@ -62,7 +62,7 @@
   /* --- Prestations et prix --- */
   /* 23/11 (Marie, D109-D110) : deux familles, « Prestations » et « Petits plus », et les petits plus « Déjà écrits pour toi » (il ne reste que le prix) */
   const LP=window.LOGI_PRESTA;
-  const ligneP=(p,i)=>{const plus=LP.estPlus(p);return `<div class="ligne${plus?" cs-pl":""}" data-cs-p="${i}">${plus?`<span class="cs-em" aria-hidden="true">${LP.esc(LP.emo(p))}</span>`:""}<div class="t">${LP.esc(p.nom)}<span>${plus?LP.esc(LP.duree(+p.duree||10)+(LP.parOngle(p)?" · par ongle":"")):LP.esc(LP.meta({...p,duree:+p.duree||60}))}</span></div>${plus?`<em>${LP.type(p)==="devis"?"sur devis":(LP.type(p)==="des"?"dès ":"+")+LP.esc(String(p.prix).replace(".",","))+" €"}</em>`:""}<span class="fl">›</span></div>`};
+  const ligneP=(p,i)=>{const plus=LP.estPlus(p);return `<div class="ligne${plus?" cs-pl":""}" data-cs-p="${i}">${plus?`<span class="cs-em" aria-hidden="true">${LP.esc(LP.emo(p))}</span>`:""}<div class="t">${LP.esc(p.nom)}<span>${plus?LP.esc(LP.duree(+p.duree||10)+(LP.parOngle(p)?" · par ongle":"")):LP.esc(LP.meta({...p,duree:+p.duree||60}))}</span></div>${plus?`<em>${LP.type(p)==="devis"?"sur devis":(LP.type(p)==="des"?"dès ":"+")+LP.esc(prix(p.prix))}</em>`:""}<span class="fl">›</span></div>`};
   let ONG="presta";   /* l'onglet ouvert ; il reste après un enregistrement */
   const ongHtml=(nB,nA)=>`<div class="cs-ong" data-cur="${ONG}" role="tablist" aria-label="Prestations ou options"><i aria-hidden="true"></i><button type="button" role="tab" data-cs-ong="presta" class="${ONG==="presta"?"on":""}" aria-selected="${ONG==="presta"}">Prestations<small>${nB}</small></button><button type="button" role="tab" data-cs-ong="plus" class="${ONG==="plus"?"on":""}" aria-selected="${ONG==="plus"}">Options<small>${nA}</small></button></div>`;
   MSF["ms-presta"]=()=>{const l=lit().prestations||[],I=l.map((p,i)=>i),B=I.filter(i=>!LP.estPlus(l[i])),A=I.filter(i=>LP.estPlus(l[i])),deja=new Set(l.map(p=>LP.plat(p.nom)).concat(A.map(i=>(LP.pretDe(l[i].nom)||{}).nom).filter(Boolean).map(LP.plat))),prets=LP.PRETS.map((x,k)=>k).filter(k=>!deja.has(LP.plat(LP.PRETS[k].nom)));

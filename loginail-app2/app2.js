@@ -7,7 +7,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"], COURT = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const hm = d => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-const euros = n => n == null ? "" : String(Math.round(n * 100) / 100).replace(".", ",") + " €";
+const euros = n => { if (n == null) return ""; const v = Math.round(n * 100) / 100; return (Number.isInteger(v) ? String(v) : v.toFixed(2).replace(".", ",")) + " €"; };   /* 09/12 (Marie : « Oui, corrige ») : les centimes toujours à 2 chiffres, « 640,50 € » et plus « 640,5 € » */
 const duree = m => m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "");
 const plusJours = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const lundiDe = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
@@ -640,14 +640,14 @@ function feuilleCaisse() {
   const auj = L.filter(t => memeJour(new Date(t.cree_le), m));
   ouvre(`<h3>Ma caisse</h3><div class="sous">${MOIS[m.getMonth()]} ${m.getFullYear()}</div>
     <div class="liste"><div class="ligne"><div class="t">Utiliser la caisse<span>Facultatif, tu l’arrêtes quand tu veux</span></div><button class="sw${CAISSE() ? " on" : ""}" data-a="caisse-sw"></button></div></div>
-    <div class="noire cs-noire" style="text-align:center;margin-top:12px"><small class="cs-lab">Encaissé ce mois-ci</small><div class="cs-tot">${euros(totalMois()) || "0 €"}</div><small class="cs-lab">${L.length} ticket${L.length > 1 ? "s" : ""}${montantAvant() ? ", et " + euros(montantAvant()) + " avant Loginail" : ""}</small></div>
+    <div class="noire cs-noire" style="text-align:center;margin-top:12px"><small class="cs-lab">Encaissé ce mois-ci</small><div class="cs-tot">${euros(totalMois()) || "0 €"}</div><small class="cs-lab">${!L.length && montantAvant() ? "Tout vient d’avant Loginail" : L.length + " ticket" + (L.length > 1 ? "s" : "") + (montantAvant() ? ", et " + euros(montantAvant()) + " avant Loginail" : "")}</small></div>
     ${premierMois() && !avantLog() ? `<div class="avl-carte"><b>Tu as commencé Loginail en cours de mois ?</b><span>Ajoute ce que tu avais déjà encaissé depuis le 1er ${MOIS[m.getMonth()]}. Ton total et ta déclaration URSSAF seront justes.</span><button class="btn" data-a="avant">Ajouter ce montant</button><div class="petits"><button data-a="avant-non">Pas besoin</button></div></div>` : ""}
     <div class="liste" style="margin-top:10px">${montantAvant() ? `<div class="ligne" data-a="avant"><div class="t">Avant Loginail<span>Touche pour modifier</span></div><em>${euros(montantAvant())}</em><span class="fl">›</span></div>` : ""}${[["especes", "Espèces"], ["carte", "Carte"], ["virement", "Virement"]].map(x => `<div class="ligne"><div class="t">${x[1]}</div><em>${euros(par(x[0])) || "0 €"}</em></div>`).join("")}<div class="ligne"><div class="t">Acomptes en ligne</div><em>${euros(enl) || "0 €"}</em></div></div>
     <div class="liste" style="margin-top:10px"><div class="ligne"><div class="t">À déclarer à l’URSSAF<span>Le total du mois, prêt pour ta déclaration</span></div><em>${euros(totalMois()) || "0 €"}</em></div></div>
     <button class="btn" data-a="livre" style="margin-top:12px">Télécharger mon livre des recettes</button>
     <div class="k">Aujourd’hui</div>${auj.length ? `<div class="liste">${auj.map(t => `<div class="ligne" data-a="qr-voir" data-t="${t.id}"><div class="t">${esc(t.details?.cliente || "")}<span>${esc((t.details?.lignes || [])[0]?.nom || "")}, ${NOM_MOYEN[t.moyen] || ""}</span></div><em>${euros(t.total)}</em><span class="fl">›</span></div>`).join("")}</div>` : '<div class="blanche vide"><b>Rien encaissé aujourd’hui</b><span>Les tickets apparaissent ici.</span></div>'}`);
 }
-function feuilleAvant() { const a = avantLog(), m = new Date(), v = a && +a.montant ? String(a.montant).replace(".", ",") : "";
+function feuilleAvant() { const a = avantLog(), m = new Date(), v = a && +a.montant ? euros(+a.montant).replace(" €", "") : "";
   ouvre(`<h3>Déjà encaissé avant Loginail</h3><div class="sous">Tout ce que tu as encaissé depuis le 1er ${MOIS[m.getMonth()]}, avant d’utiliser l’appli : espèces, carte et virement.</div>
     <label class="avl-champ"><input id="av-m" inputmode="decimal" autocomplete="off" placeholder="0" value="${v}" aria-label="Montant en euros"><span>€</span></label>
     <div class="sous" style="margin-top:10px">Il s’ajoute à « Encaissé ce mois-ci » et à ta déclaration URSSAF. Il ne crée pas de ticket.</div>
