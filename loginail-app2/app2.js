@@ -524,7 +524,16 @@ const CAISSE = () => S.profil.caisse_active !== false;
 const ticketDe = r => (S.tickets || []).find(t => t.rendez_vous_id === r.id);
 const resteDe = r => Math.max(0, (+r.prix || 0) - (r.acompte_paye ? +r.acompte || 0 : 0));
 const duMois = () => { const m = new Date(); return (S.tickets || []).filter(t => { const d = new Date(t.cree_le); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }); };
-const totalMois = () => duMois().reduce((a, t) => a + (+t.total || 0), 0);
+/* 09/12 (D241, idée de Marie : « une fille qui commence l'appli au milieu du mois ») : « Déjà encaissé avant Loginail ».
+   Un seul montant pour le mois où elle commence ; il s'ajoute au total du mois et à l'URSSAF, il ne fait pas de ticket. */
+const cleMois = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+const avantLog = () => { const a = S.profil.deja_encaisse; return a && a.mois === cleMois(new Date()) ? a : null; };
+const montantAvant = () => +(avantLog()?.montant) || 0;
+/* le même montant pour Mon bilan (suite.js, depenses.js) et la déclaration URSSAF (urssaf.js) : compté si son mois tombe dans [de, a[ */
+function avantEntre(de, a) { const x = S.profil && S.profil.deja_encaisse, m = x && /^(\d{4})-(\d\d)$/.exec(x.mois || ""); if (!m || !(+x.montant > 0)) return 0;
+  const d = new Date(+m[1], +m[2] - 1, 1); return d >= de && d < a ? +x.montant : 0; }
+const premierMois = () => cleMois(new Date(S.profil.cree_le || S.user?.created_at || Date.now())) === cleMois(new Date());
+const totalMois = () => duMois().reduce((a, t) => a + (+t.total || 0), 0) + montantAvant();
 const legal = () => { const D = (S.site && S.site.donnees) || {}, L = D.legal || {};
   return { salon: L.entreprise || D.nom || S.profil.nom_salon || "", nomComplet: L.nomComplet || "", adresse: L.adresse || [D.rue, [D.cp, D.ville].filter(Boolean).join(" ")].filter(Boolean).join(", "), siret: L.siret || "", tvaNon: L.tvaNon !== false }; };
 let K = {};
@@ -631,12 +640,18 @@ function feuilleCaisse() {
   const auj = L.filter(t => memeJour(new Date(t.cree_le), m));
   ouvre(`<h3>Ma caisse</h3><div class="sous">${MOIS[m.getMonth()]} ${m.getFullYear()}</div>
     <div class="liste"><div class="ligne"><div class="t">Utiliser la caisse<span>Facultatif, tu l’arrêtes quand tu veux</span></div><button class="sw${CAISSE() ? " on" : ""}" data-a="caisse-sw"></button></div></div>
-    <div class="noire cs-noire" style="text-align:center;margin-top:12px"><small class="cs-lab">Encaissé ce mois-ci</small><div class="cs-tot">${euros(totalMois()) || "0 €"}</div><small class="cs-lab">${L.length} ticket${L.length > 1 ? "s" : ""}</small></div>
-    <div class="liste" style="margin-top:10px">${[["especes", "Espèces"], ["carte", "Carte"], ["virement", "Virement"]].map(x => `<div class="ligne"><div class="t">${x[1]}</div><em>${euros(par(x[0])) || "0 €"}</em></div>`).join("")}<div class="ligne"><div class="t">Acomptes en ligne</div><em>${euros(enl) || "0 €"}</em></div></div>
+    <div class="noire cs-noire" style="text-align:center;margin-top:12px"><small class="cs-lab">Encaissé ce mois-ci</small><div class="cs-tot">${euros(totalMois()) || "0 €"}</div><small class="cs-lab">${L.length} ticket${L.length > 1 ? "s" : ""}${montantAvant() ? ", et " + euros(montantAvant()) + " avant Loginail" : ""}</small></div>
+    ${premierMois() && !avantLog() ? `<div class="avl-carte"><b>Tu as commencé Loginail en cours de mois ?</b><span>Ajoute ce que tu avais déjà encaissé depuis le 1er ${MOIS[m.getMonth()]}. Ton total et ta déclaration URSSAF seront justes.</span><button class="btn" data-a="avant">Ajouter ce montant</button><div class="petits"><button data-a="avant-non">Pas besoin</button></div></div>` : ""}
+    <div class="liste" style="margin-top:10px">${montantAvant() ? `<div class="ligne" data-a="avant"><div class="t">Avant Loginail<span>Touche pour modifier</span></div><em>${euros(montantAvant())}</em><span class="fl">›</span></div>` : ""}${[["especes", "Espèces"], ["carte", "Carte"], ["virement", "Virement"]].map(x => `<div class="ligne"><div class="t">${x[1]}</div><em>${euros(par(x[0])) || "0 €"}</em></div>`).join("")}<div class="ligne"><div class="t">Acomptes en ligne</div><em>${euros(enl) || "0 €"}</em></div></div>
     <div class="liste" style="margin-top:10px"><div class="ligne"><div class="t">À déclarer à l’URSSAF<span>Le total du mois, prêt pour ta déclaration</span></div><em>${euros(totalMois()) || "0 €"}</em></div></div>
     <button class="btn" data-a="livre" style="margin-top:12px">Télécharger mon livre des recettes</button>
     <div class="k">Aujourd’hui</div>${auj.length ? `<div class="liste">${auj.map(t => `<div class="ligne" data-a="qr-voir" data-t="${t.id}"><div class="t">${esc(t.details?.cliente || "")}<span>${esc((t.details?.lignes || [])[0]?.nom || "")}, ${NOM_MOYEN[t.moyen] || ""}</span></div><em>${euros(t.total)}</em><span class="fl">›</span></div>`).join("")}</div>` : '<div class="blanche vide"><b>Rien encaissé aujourd’hui</b><span>Les tickets apparaissent ici.</span></div>'}`);
 }
+function feuilleAvant() { const a = avantLog(), m = new Date(), v = a && +a.montant ? String(a.montant).replace(".", ",") : "";
+  ouvre(`<h3>Déjà encaissé avant Loginail</h3><div class="sous">Tout ce que tu as encaissé depuis le 1er ${MOIS[m.getMonth()]}, avant d’utiliser l’appli : espèces, carte et virement.</div>
+    <label class="avl-champ"><input id="av-m" inputmode="decimal" autocomplete="off" placeholder="0" value="${v}" aria-label="Montant en euros"><span>€</span></label>
+    <div class="sous" style="margin-top:10px">Il s’ajoute à « Encaissé ce mois-ci » et à ta déclaration URSSAF. Il ne crée pas de ticket.</div>
+    <button class="btn" data-a="avant-ok" style="margin-top:14px">Enregistrer</button>${v ? `<div class="petits"><button data-a="avant-x">Enlever ce montant</button></div>` : ""}`); }
 /* 27/11 (Marie : « ça oui ») : le livre des recettes d'UN MOIS au choix ou de TOUTE L'ANNÉE (avant : le mois en cours seulement,
    alors qu'il faut le garder et que le comptable le demande en janvier). Lu sur le serveur (S.tickets ne garde que 2 mois). */
 const LIVRE = { an: new Date().getFullYear() };
@@ -670,7 +685,15 @@ async function livreDesRecettes(an, mois /* null = toute l'année */) {
 #E .lv-ans button.on{background:#fff;color:var(--v-fonce,#1E1C1B);box-shadow:0 2px 8px -4px rgba(0,0,0,.3)}
 #E .lv-mois{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 #E .lv-mois button{min-height:44px;border-radius:14px;border:1px solid rgba(30,28,27,.12);background:#fff;font:inherit;font-size:14px;color:inherit;cursor:pointer;transition:transform .12s}
-#E .lv-mois button:active{transform:scale(.96)}#E .lv-mois button:disabled{opacity:.35;cursor:default}`;
+#E .lv-mois button:active{transform:scale(.96)}#E .lv-mois button:disabled{opacity:.35;cursor:default}
+#E .avl-carte{display:flex;flex-direction:column;gap:6px;text-align:left;padding:18px 16px 12px;margin-top:10px;background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(28,43,75,.06)}
+#E .avl-carte b{font-size:16px;line-height:1.3}
+#E .avl-carte>span{font-size:14px;line-height:1.45;color:var(--gris,#776D64)}
+#E .avl-carte .btn{margin-top:10px}#E .avl-carte .petits{margin-top:4px}
+#E .avl-champ{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:20px 0 4px;padding:12px 18px;border-radius:20px;background:#fff;border:1px solid rgba(30,28,27,.14)}
+#E .avl-champ:focus-within{border-color:var(--v-acc,#B03562)}
+#E .avl-champ input{width:5ch!important;height:auto!important;border:0!important;background:none!important;box-shadow:none!important;font:inherit;font-size:42px!important;font-weight:600!important;line-height:1.1!important;text-align:right;color:inherit;outline:0;padding:0!important;font-variant-numeric:tabular-nums}
+#E .avl-champ span{font-size:30px;font-weight:500}`;
   document.head.appendChild(st); })();
 
 /* ---------- Photos de mes ongles (réalisations) : ajouter, enlever ---------- */
@@ -695,7 +718,7 @@ E.addEventListener("change", ev => { if (ev.target.id !== "ph-in") return; const
 /* 21/11 : une seule mise à jour par image, même si elle tape vite ; la case n'est plus refaite (voir garde) */
 let _rc = 0; E.addEventListener("input", ev => { if (ev.target.id === "cherche") { S.cherche = ev.target.value; if (_rc) return; _rc = requestAnimationFrame(() => { _rc = 0; rendu(); const i = $("#cherche", E); if (i && document.activeElement !== i) { const pos = i.value.length; i.focus(); i.setSelectionRange(pos, pos); } }); } });
 /* 04/12 (T-45) : les boutons d'app2.js protégés du double toucher (__unSeul, modules/fix-donnees-memoire.js) ; « encaisser-ok » se protège déjà lui-même */
-const GARDE_1 = new Set(["nouveau-ok", "cli-ok", "presta-ok", "presta-suppr", "statut", "rdv-suppr", "decaler-ok", "site-ok", "salon-ok", "caisse-sw", "resa-sw", "export", "livre-dl"]);
+const GARDE_1 = new Set(["nouveau-ok", "cli-ok", "presta-ok", "presta-suppr", "statut", "rdv-suppr", "decaler-ok", "site-ok", "salon-ok", "caisse-sw", "avant-ok", "resa-sw", "export", "livre-dl"]);
 E.addEventListener("click", async ev => {
   const t = ev.target;
   const hr = t.closest("[data-href]"); if (hr) { if (hr.hasAttribute("data-neuf")) window.open(hr.dataset.href, "_blank", "noopener"); else location.href = hr.dataset.href; return; }
@@ -819,6 +842,12 @@ E.addEventListener("click", async ev => {
     else if (k === "qr-voir") { const t = (S.tickets || []).find(x => x.id === a.dataset.t); if (t) montreQR(t); }
     else if (k === "caisse") feuilleCaisse();
     else if (k === "caisse-sw") { const on = !CAISSE(); const { data, error } = await sb.from("profils").update({ caisse_active: on }).eq("id", S.user.id).select().single(); if (error) return oups(error); S.profil = data; feuilleCaisse(); rendu(); dit(on ? "Caisse activée" : "Caisse arrêtée · tes tickets sont gardés"); }
+    else if (k === "avant") feuilleAvant();
+    else if (k === "avant-ok" || k === "avant-x" || k === "avant-non") { const v = { mois: cleMois(new Date()) };
+      if (k === "avant-ok") { const s = String($("#av-m", E)?.value || "").replace(/[\s€]/g, "").replace(",", "."); if (!/^\d+(\.\d{1,2})?$/.test(s) || +s <= 0) { $("#av-m", E)?.focus(); return dit("Écris un montant, par exemple 640"); } v.montant = +s; }
+      else if (k === "avant-non") v.non = true;
+      const { data, error } = await sb.from("profils").update({ deja_encaisse: v }).eq("id", S.user.id).select().single(); if (error) return oups(error); S.profil = data; feuilleCaisse(); rendu();
+      dit(k === "avant-ok" ? "Ajouté à ton total ✓" : k === "avant-x" ? "Montant enlevé" : "C’est noté"); }
     else if (k === "livre") feuilleLivre();
     else if (k === "livre-an") { LIVRE.an = +a.dataset.y; feuilleLivre(); }
     else if (k === "livre-dl") await livreDesRecettes(+a.dataset.y, a.dataset.m == null ? null : +a.dataset.m);
