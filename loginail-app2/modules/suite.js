@@ -288,7 +288,7 @@
     /* 25/11 (Marie, maquette site/idees/idee-creneau-date.html, version C) : en haut, la date en grand ; l'heure n'est que dans les 4 boutons */
     ouvre(`<h3 id="s5-h" class="s5-date">${JOURS[(j.getDay() + 6) % 7]} ${j.getDate()} ${MOIS[j.getMonth()]}</h3><div id="s5-ap" class="s5-ap">${BL.apres ? "juste après " + esc(BL.apres) : ""}</div>
       <div class="s5-quarts">${[0, 15, 30, 45].map(q => `<button data-s5="quart" data-m="${BL.base + q}" class="${BL.base + q === m ? "on" : ""}">${hC(BL.base + q)}</button>`).join("")}</div>
-      <button class="btn" data-s5="rdv" style="margin-top:16px">Nouveau rendez-vous</button><button class="btn clair" data-s5="perso" style="margin-top:8px">Rendez-vous perso</button>
+      <button class="btn s5-nouv" data-s5="rdv" style="margin-top:16px">Nouveau rendez-vous</button>
       <button class="btn clair s5-part" data-s5p style="margin-top:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Partager cette dispo</button>`); };
   { const st = document.createElement("style"); st.textContent = `
 #E .feuille h3.s5-date{font-size:24px;margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -311,7 +311,9 @@
   { const st = document.createElement("style"); st.textContent = `#E .s5-part{display:flex;align-items:center;justify-content:center;gap:8px}
 /* 06/12 (Marie) : « Rendez-vous perso » écrit en bleu, « Partager cette dispo » en blanc */
 html body #E#E .feuille .btn[data-s5="perso"]{color:var(--n9-bleu,#2F4C7A)!important;font-weight:500}
-html body #E#E .feuille .btn.s5-part{background:#fff!important;box-shadow:none!important}`; document.head.appendChild(st); }
+html body #E#E .feuille .btn.s5-part{background:#fff!important;box-shadow:none!important}
+/* 09/12 (Marie : « à la place de Nouveau rendez-vous et Rendez-vous perso […] une pilule qui est longue ») : un seul bouton, en longue pilule ; Cliente / Perso se choisit dedans, avec la pilule à droite du champ (comme depuis le +) */
+html body #E#E .feuille :is(.btn.s5-nouv,.btn.s5-part){border-radius:999px!important}`; document.head.appendChild(st); }
   document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-s5p]"); if (!b) return; e.stopPropagation(); e.preventDefault();
     if (b.disabled || !window.__dispoUne) return; const q = E.querySelector('.fc [data-s5="quart"].on'), m = q ? +q.dataset.m : BL.m, d = new Date(S.jour); d.setHours(0, m, 0, 0);
     const avant = b.innerHTML; b.disabled = true; b.textContent = "Un instant…";
