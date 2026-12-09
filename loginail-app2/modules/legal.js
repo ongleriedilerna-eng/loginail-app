@@ -53,14 +53,14 @@
   /* 09/12 (Marie : « tu mets pas acompte, retard et annulation, tu mets acompte […] retard, elle choisit, annulation, elle choisit […] 3 traits ») :
      3 lignes, 3 petites fenêtres. La fenêtre groupée « ms-bon » reste pour les vieux chemins, mais partout où sa ligne s'affiche, elle devient ces 3 lignes (plus bas). */
   const ENR=`<button class="btn" data-lg-ok="regles" style="width:100%;margin-top:16px">Enregistrer</button>`;
-  MSF["ms-acompte"]=()=>{const r=regles(lit());return croix+`<h3>Acompte</h3><div class="sous">Payé par ta cliente quand elle réserve</div>
+  MSF["ms-acompte"]=()=>{const r=regles(lit());return croix+`<h3>Acompte</h3><div class="sous">Payé au moment de la réservation</div>
     <div class="liste" style="margin-top:12px"><div class="ligne"><div class="t">Acompte à la réservation<span>Déduit du prix le jour du rendez-vous</span></div><button class="sw${r.acompte?" on":""}" data-lg-sw="acompte"></button></div></div>
     <div data-lg-acz${r.acompte?"":" hidden"}><div class="lab" style="margin-top:12px">Montant de l’acompte</div>${choixMontant(r.montant)}</div>${ENR}`};
-  MSF["ms-retard"]=()=>{const r=regles(lit());return croix+`<h3>Retard</h3><div class="sous">Le retard que tu acceptes, montré à ta cliente avant qu’elle réserve</div>
+  MSF["ms-retard"]=()=>{const r=regles(lit());return croix+`<h3>Retard</h3><div class="sous">Le retard que tu acceptes, montré avant chaque réservation</div>
     <div class="lab" style="margin-top:12px">Retard accepté</div>${puces("retard",["5 min","10 min","15 min"],r.retard)}${ENR}`};
-  MSF["ms-annul"]=()=>{const r=regles(lit());return croix+`<h3>Annulation</h3><div class="sous">Montrée à ta cliente avant qu’elle réserve</div>
+  MSF["ms-annul"]=()=>{const r=regles(lit());return croix+`<h3>Annulation</h3><div class="sous">Montrée avant chaque réservation</div>
     <div class="lab" style="margin-top:12px">Annulation gratuite jusqu’à</div>${puces("annulation",["24 h avant","48 h avant","72 h avant"],r.annulation)}
-    <div class="lab" style="margin-top:12px">Si elle annule plus tard, ou ne vient pas</div>${puces("frais",["Rien","10 €","15 €","20 €","25 €","30 €"],r.frais)}
+    <div class="lab" style="margin-top:12px">En cas d’annulation plus tardive ou d’absence</div>${puces("frais",["Rien","10 €","15 €","20 €","25 €","30 €"],r.frais)}
     <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px">Ces frais s’affichent sur ton site avant chaque réservation (obligatoire). En cas d’annulation trop tardive, l’appli te propose de les noter dans « À récupérer ».</div>
     <div class="lab" style="margin-top:12px">Autre chose à dire <small>facultatif</small></div><textarea class="msg" data-lg-txt style="height:80px" placeholder="Par exemple : venez sans vernis">${esc(r.autre)}</textarea>
     <div class="sous" style="margin-top:10px;font-size:11.5px">Obligatoire : ces règles sont dans tes conditions de réservation, acceptées avant chaque réservation.</div>${ENR}`};
