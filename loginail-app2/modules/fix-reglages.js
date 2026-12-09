@@ -102,7 +102,7 @@ html.v9 #E .vue[data-p="si"] .v-apercu [data-v-partage]{display:none!important}
     /* R-37 : un titre centré laisse la place de la croix */
     const h3 = f.querySelector(":scope>h3"); if (h3 && !h3.classList.contains("fx-h3c") && f.querySelector(":scope>.fe-x") && getComputedStyle(h3).textAlign === "center") h3.classList.add("fx-h3c");
     /* R-22 : la fenêtre porte le nom de sa ligne */
-    if (h3 && h3.textContent.trim() === "Bon à savoir") h3.textContent = "Acompte, retard, annulation";
+    /* 08/12 : le titre est posé directement dans legal.js ; « Bon à savoir » est maintenant la fenêtre des toilettes, du parking… (bon-a-savoir.js) */
     /* R-18 : l'adresse web : « loginail.fr/ » devant le champ, et prévenir que l'ancien lien ne marchera plus */
     const sl = f.querySelector("#site-slug");
     if (sl && !sl.hasAttribute("data-fx")) { sl.setAttribute("data-fx", ""); if (h3) h3.textContent = "Mon adresse web";

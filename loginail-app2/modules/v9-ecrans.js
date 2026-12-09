@@ -138,20 +138,24 @@
     const L = (sel, o) => { const el = q(sel); if (!el) return ""; return ligne(Object.assign({ at: attrs(el), s: sousDe(el) }, o)); };
     const nb = (sel, re) => { const m = q(sel) && re.exec(txt(q(sel))); return m ? m[1] : ""; };
     const slug = (S.site && S.site.slug) || (S.profil && S.profil.slug) || "", b = B();
-    /* 09/12 (Marie) : plus de nombre sur Prestations et Mes photos, plus de texte sous « À propos de moi » ni sous « Ma photo » */
-  const voient = [
+    /* 08/12 (Marie : « dans l'ordre du site et les mêmes écritures ») : les lignes suivent les parties du site, avec leurs noms :
+       Mes prestations, Mes réalisations, À propos de moi, Le salon, Avant le rendez-vous, Bon à savoir, Horaires (et l'adresse, sous les horaires sur le site).
+       « Bon à savoir » (toilettes, parking, accès…) et « Avant le rendez-vous » se changent ici (contenu.js). */
+    const sav = b.apropos || {}, nbSav = ["toilettes", "accessibilite", "parking", "paiement", "enfants", "animaux"].filter(k => { const v = sav[k]; return v === true || v === false || (v && typeof v === "object" && Object.values(v).some(x => x === true || x === false)); }).length;
+    const avant = Array.isArray(b.avantRdv) ? b.avantRdv : null;
+    /* 09/12 (Marie) : plus de nombre sur Mes prestations, Mes réalisations, Avant le rendez-vous ; plus de petit texte sous À propos de moi ni Ma photo */
+    const voient = [
       /* 06/12 (Marie) : plus de ligne « Mon look » ici, elle ne servait à rien : le gros bouton « Personnaliser mon look » au-dessus fait la même chose */
-      L('[data-a="ms-presta"]', { ico: "liste", t: "Prestations", s: "" }),
-      L('[data-a="ms-photos"]', { ico: "photo", t: "Mes photos", s: "" }),
-      L('[data-a="ms-salon"]', { ico: "salon", t: "Photo de mon salon", s: "Celle de ton salon, sur ton site" }),   /* 04/12 (R-22) : « Mon salon » voulait dire autre chose dans Réglages */
+      L('[data-a="ms-presta"]', { ico: "liste", t: "Mes prestations", s: "" }),
+      L('[data-a="ms-photos"]', { ico: "photo", t: "Mes réalisations", s: "" }),
       L('[data-a="ms-apropos"]', { ico: "coeur", t: "À propos de moi", s: "" }),
-      L('[data-a="ms-photo"]', { ico: "photo", t: "Ma photo", s: "" })];
-    const ville = b.ville || "À remplir";
+      L('[data-a="ms-photo"]', { ico: "photo", t: "Ma photo", s: "" }),
+      L('[data-a="ms-salon"]', { ico: "salon", t: "Le salon", s: "La photo de ton salon" }),   /* 04/12 (R-22) : plus « Mon salon », qui voulait dire autre chose dans Réglages */
+      ligne({ ico: "liste", t: "Avant le rendez-vous", s: avant && !avant.length ? "Caché sur ton site" : "Tes conseils avant de venir", val: "", at: ' data-a="ms-avant"' }),
+      ligne({ ico: "info", t: "Bon à savoir", s: "Toilettes, parking, accès, paiement", val: nbSav ? "" : "À remplir", fort: !nbSav, at: ' data-a="ms-savoir"' }),
+      L('[data-a="ms-horaires"]', { ico: "horloge", t: "Horaires", s: resumeH(b), val: jours(b) }),
+      L('[data-a="ms-adresse"]', { ico: "lieu", t: "Adresse", s: "", val: b.ville || "À remplir" })];
     const infos = [
-      L('[data-a="ms-horaires"]', { ico: "horloge", t: "Mes horaires", s: resumeH(b), val: jours(b) }),
-      /* 06/12 (Marie : « fermer ce jour sert à rien […] si elle veut fermer un jour dans son site, on devrait mettre cette fonctionnalité dans Mon site ») :
-         le cadenas du Planning est enlevé (jour-complet.js) ; fermer des jours (vacances, jour off, formation) se fait ici. Même fenêtre qu'avant (suite.js). */
-      L('[data-a="ms-adresse"]', { ico: "lieu", t: "Adresse", s: "", val: ville }),
       L('[data-a="ms-bon"]', { ico: "euro", t: "Acompte, retard, annulation", s: "Montrés à ta cliente avant qu’elle réserve" }),
       /* 04/12 (R-17) : l'adresse prévue, et quand elle marchera (avant, « Pas encore en ligne » puis l'écran Loginail Plus sans explication) */
       L('[data-a="site"]', { ico: "lien", t: "Mon adresse web", s: (slug || b.nom ? "loginail.fr/" + (slug || enSlug(b.nom)) : "") + (S.site && S.site.en_ligne ? "" : (slug || b.nom ? ", " : "") + "elle marche dès que ton site est en ligne") }),

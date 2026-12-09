@@ -36,7 +36,7 @@
     <div class="sous" style="text-align:left;margin:2px 0 8px;font-size:12px;line-height:1.5">C’est lui qui aide si un souci avec une cliente ne se règle pas entre vous. Note son nom et son site ici, quand tu l’as choisi.</div>
     <div class="form"><label>Nom du médiateur<input data-lg="mediateur" value="${esc(L.mediateur)}" placeholder="Nom du médiateur"></label><label>Son site<input data-lg="mediateurSite" value="${esc(L.mediateurSite)}" placeholder="www.exemple.fr"></label></div>
     <button class="btn" data-lg-ok="legal" style="width:100%;margin-top:14px">Enregistrer</button>`};
-  MSF["ms-bon"]=()=>{const r=regles(lit());return croix+`<h3>Bon à savoir</h3><div class="sous">Tes règles, montrées à la cliente avant qu’elle réserve</div>
+  MSF["ms-bon"]=()=>{const r=regles(lit());return croix+`<h3>Acompte, retard, annulation</h3><div class="sous">Tes règles, montrées à la cliente avant qu’elle réserve</div>
     <!-- 08/12 (Marie : « l'acompte doit être à part de retard et annulation ») : 2 blocs séparés ; le montant n'apparaît que si l'acompte est mis -->
     <div class="lg-titre" style="margin:18px 0 10px;font-weight:600;font-size:17px;letter-spacing:0;text-transform:none;color:inherit">Acompte</div>
     <div class="liste"><div class="ligne"><div class="t">Acompte à la réservation<span>Déduit du prix le jour du rendez-vous</span></div><button class="sw${r.acompte?" on":""}" data-lg-sw="acompte"></button></div></div>
