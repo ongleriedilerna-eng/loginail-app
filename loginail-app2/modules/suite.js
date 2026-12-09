@@ -45,11 +45,11 @@
   const SEM = 6, aRelancer = () => { const V = S.vis || {}, lim = Date.now() - SEM * 7 * 864e5; return S.clientes.filter(c => { const v = V[c.id]; return v && v.n && !v.proch && v.der && +new Date(v.der) < lim; }).sort((a, b) => V[a.id].der.localeCompare(V[b.id].der)); };
   const depuis = d => { const s = Math.round((Date.now() - +new Date(d)) / (7 * 864e5)); return s >= 9 ? Math.round(s / 4.345) + " mois" : s + " semaines"; };
   const cl0 = VUES.cl;
-  VUES.cl = () => { const h = cl0(), l = aRelancer(), rep = "Ajouter une cliente</button>"; if (!l.length || !h.includes(rep) || S.cherche.trim()) return h;
-    return h.replace(rep, rep + `<button class="su-rel" data-su="relance"><div>À relancer<span>${l.length} cliente${l.length > 1 ? "s" : ""} pas revenue${l.length > 1 ? "s" : ""} depuis ${SEM} semaines</span></div><span style="font-size:16px;margin:0">›</span></button>`); };
+  VUES.cl = () => { const h = cl0(), l = aRelancer(), rep = "Ajouter une fiche</button>"; if (!l.length || !h.includes(rep) || S.cherche.trim()) return h;
+    return h.replace(rep, rep + `<button class="su-rel" data-su="relance"><div>À relancer<span>${l.length} fiche${l.length > 1 ? "s" : ""} sans visite depuis ${SEM} semaines</span></div><span style="font-size:16px;margin:0">›</span></button>`); };
   const feuilleRelance = () => { const l = aRelancer(), V = S.vis || {};
-    ouvre(`<h3>À relancer</h3><div class="sous">Pas revenues depuis ${SEM} semaines, et sans rendez-vous prévu. « Lui écrire » ouvre tes Messages avec un texte tout prêt.</div>
-      <div class="su-carte" style="margin-top:14px">${l.length ? l.map(c => `<div class="su-lg"><div data-cli="${c.id}">${esc(nomCli(c))}<span>Pas venue depuis ${depuis(V[c.id].der)}</span></div>${c.telephone ? `<button class="su-b" data-href="sms:${tel(c.telephone)}?&body=${encodeURIComponent(texte(c))}">Lui écrire</button>` : `<span style="font-size:12px;color:var(--v-doux,#8A847E)">Pas de numéro</span>`}</div>`).join("") : `<div class="su-lg"><div>Personne à relancer<span>Toutes tes clientes sont revenues ou ont un rendez-vous.</span></div></div>`}</div>
+    ouvre(`<h3>À relancer</h3><div class="sous">Sans visite depuis ${SEM} semaines, et sans rendez-vous prévu. « Lui écrire » ouvre tes Messages avec un texte tout prêt.</div>
+      <div class="su-carte" style="margin-top:14px">${l.length ? l.map(c => `<div class="su-lg"><div data-cli="${c.id}">${esc(nomCli(c))}<span>Sans visite depuis ${depuis(V[c.id].der)}</span></div>${c.telephone ? `<button class="su-b" data-href="sms:${tel(c.telephone)}?&body=${encodeURIComponent(texte(c))}">Lui écrire</button>` : `<span style="font-size:12px;color:var(--v-doux,#8A847E)">Pas de numéro</span>`}</div>`).join("") : `<div class="su-lg"><div>Personne à relancer<span>Tout le monde est revenu ou a un rendez-vous.</span></div></div>`}</div>
       <button class="su-rel" data-su="msg" style="background:none;padding:14px 2px"><div>Changer mon message<span>Le texte envoyé quand tu touches « Lui écrire »</span></div><span style="font-size:16px;margin:0">›</span></button>`); };
   const feuilleMsg = () => ouvre(`<h3>Mon message de relance</h3><div class="sous">{prénom} devient le prénom de la cliente, {salon} le nom de ton salon, {lien} l’adresse de ton site.</div>
     <textarea class="msg" id="su-msg" style="height:150px;margin-top:12px">${esc(litMsg())}</textarea><button class="btn" data-su="msg-ok" style="margin-top:12px">Enregistrer</button><button class="lien-t" data-su="msg-def">Remettre le message d’origine</button>`);
@@ -57,16 +57,16 @@
   /* ---------- I · mon bilan ---------- */
   const feuilleBilan = () => { const now = new Date(), m0 = new Date(now.getFullYear(), now.getMonth(), 1), m1 = new Date(now.getFullYear(), now.getMonth() + 1, 1), p0 = new Date(now.getFullYear(), now.getMonth() - 1, 1), l0 = lundiDe(now), l1 = plusJours(l0, 7);
     const entre = (a, b) => tous().filter(r => bon(r) && new Date(r.debut) >= a && new Date(r.debut) < b), fait = l => l.filter(r => r.statut !== "absente" && new Date(r.fin) <= now), som = l => Math.round(l.reduce((s, r) => s + (+r.prix || 0), 0));
-    const mois = entre(m0, m1), gm = som(fait(mois)), gp = som(fait(entre(p0, m0))), d = gm - gp;
+    const mois = entre(m0, m1), av = (typeof avantEntre === "function" ? avantEntre(m0, m1) : 0), gm = som(fait(mois)) + Math.round(av), gp = som(fait(entre(p0, m0))) + Math.round((typeof avantEntre === "function" ? avantEntre(p0, m0) : 0)), d = gm - gp;   /* D241 : + « Déjà encaissé avant Loginail » */
     ouvre(`<h3>Mon bilan</h3><div class="sous" style="text-transform:capitalize">${MOIS[now.getMonth()]} ${now.getFullYear()}</div>
-      <div class="su-carte" style="padding:18px 16px;margin-top:14px"><div class="su-gros">${gm} €</div><div style="font-size:13px;color:var(--v-doux,#8A847E);margin-top:8px">${fait(mois).length} rendez-vous faits ce mois-ci${gp ? " · " + Math.abs(d) + " € de " + (d >= 0 ? "plus" : "moins") + " que le mois dernier" : ""}</div></div>
+      <div class="su-carte" style="padding:18px 16px;margin-top:14px"><div class="su-gros">${gm} €</div><div style="font-size:13px;color:var(--v-doux,#8A847E);margin-top:8px">${fait(mois).length} rendez-vous faits ce mois-ci${av ? ", et " + Math.round(av) + " € avant Loginail" : ""}${gp ? " · " + Math.abs(d) + " € de " + (d >= 0 ? "plus" : "moins") + " que le mois dernier" : ""}</div></div>
       <div class="su-b2"><div><small>Cette semaine</small><b>${som(fait(entre(l0, l1)))} €</b></div><div><small>Encore prévu ce mois</small><b>${som(mois.filter(r => new Date(r.fin) > now && r.statut === "prevu"))} €</b></div>
-        <div><small>Nouvelles clientes</small><b>${S.clientes.filter(c => c.cree_le && new Date(c.cree_le) >= m0).length}</b></div><div><small>Pas venues</small><b>${mois.filter(r => r.statut === "absente").length}</b></div>
+        <div><small>Nouvelles fiches</small><b>${S.clientes.filter(c => c.cree_le && new Date(c.cree_le) >= m0).length}</b></div><div><small>Absences</small><b>${mois.filter(r => r.statut === "absente").length}</b></div>
         <div><small>Réservé en ligne</small><b>${mois.filter(r => r.source === "en_ligne").length}</b></div><div><small>À relancer</small><b>${aRelancer().length}</b></div></div>
       <div class="sous" style="margin-top:12px;font-size:12px">Compté d’après les prix de tes rendez-vous passés (sans les annulés ni les absentes).</div>`); };
   const re0 = VUES.re;
   VUES.re = () => { const h = re0(), rep = '<div class="k">Ma caisse</div>', L = (t, s, a) => `<div class="ligne" data-su="${a}"><div class="t">${t}<span>${s}</span></div><span class="fl">›</span></div>`;
-    const bloc = `<div class="k">Mon activité</div><div class="liste">${L("Mon bilan", "Ce que j’ai gagné ce mois-ci", "bilan")}${L("Mon message de relance", "Pour les clientes pas revenues", "msg")}</div>`;
+    const bloc = `<div class="k">Mon activité</div><div class="liste">${L("Mon bilan", "Ce que j’ai gagné ce mois-ci", "bilan")}${L("Mon message de relance", "Pour les fiches sans visite", "msg")}</div>`;
     return h.includes(rep) ? h.replace(rep, bloc + rep) : h + bloc; };
 
   /* ---------- H · reprendre rendez-vous après « C'est fini » ---------- */
@@ -382,7 +382,7 @@ html body #E#E .feuille .btn.s5-part{background:#fff!important;box-shadow:none!i
   const IMP = {
     planity: { n: "Planity", c: "#1E1C1B", mail: "contact@planity.com", t: ["Écris à <b>contact@planity.com</b> depuis l’adresse mail de ton compte Planity (pas par téléphone : Planity refuse, par sécurité).", "Demande ton <b>fichier clients</b>. Planity te l’envoie par mail, ou active pour toi le bouton <b>Clients › Fichier client › Gestion › Exporter</b>.", "Enregistre le fichier, reviens ici et touche <b>Choisir un fichier</b>."] },
     booksy: { n: "Booksy", c: "#2E7D74", mail: "info.fr@booksy.com", t: ["Écris à Booksy France : <b>info.fr@booksy.com</b>. Kiute, c’est maintenant Booksy : c’est pareil.", "Demande <b>la liste de tes clients en fichier CSV</b>. Booksy te l’envoie par mail.", "Enregistre le fichier, reviens ici et touche <b>Choisir un fichier</b>."] },
-    treatwell: { n: "Treatwell", c: "#E5674A", t: ["Sur un <b>ordinateur</b>, connecte-toi à Treatwell Connect avec le compte <b>propriétaire</b>.", "Onglet <b>Clients</b> en haut, puis <b>Exporter</b> en bas à droite : le fichier se télécharge.", "Sur cet ordinateur, ouvre <b>app.loginail.fr</b>, puis Clientes › Importer › <b>Choisir un fichier</b>."] },
+    treatwell: { n: "Treatwell", c: "#E5674A", t: ["Sur un <b>ordinateur</b>, connecte-toi à Treatwell Connect avec le compte <b>propriétaire</b>.", "Onglet <b>Clients</b> en haut, puis <b>Exporter</b> en bas à droite : le fichier se télécharge.", "Sur cet ordinateur, ouvre <b>app.loginail.fr</b>, puis Clientèle › Importer › <b>Choisir un fichier</b>."] },
     fresha: { n: "Fresha", c: "#6B5CE7", t: ["Dans l’appli Fresha, touche <b>Clients</b> en bas.", "Touche les <b>3 points</b> en haut à droite, puis <b>CSV</b>.", "Enregistre-le dans Fichiers, reviens ici et touche <b>Choisir un fichier</b>."] },
     contacts: { n: "Mes contacts", ic: '<circle cx="8" cy="5.6" r="2.6"/><path d="M3 13.6c.6-2.6 2.6-3.9 5-3.9s4.4 1.3 5 3.9"/>', t: ["Ouvre <b>Contacts</b> sur ton iPhone et touche <b>Listes</b> en haut à gauche.", "Reste appuyée sur une liste (« Tous les contacts », ou une liste « Clientes »), puis touche <b>Exporter</b>.", "<b>Enregistrer dans Fichiers</b>, reviens ici et touche <b>Choisir un fichier</b>."] },
     autre: { n: "Autre appli", ic: '<path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.8 2.8 0 0 1 4 4L11 8.5M9 11.5l-1.2 1.2a2.8 2.8 0 0 1-4-4L5 7.5"/>', t: ["Écris au <b>service client</b> de ton appli de réservation.", "Demande <b>l’export de ton fichier clients</b> (Excel ou CSV). Ce sont tes données : la loi (RGPD) l’oblige à te les donner.", "Enregistre le fichier, reviens ici et touche <b>Choisir un fichier</b>."] } };
@@ -406,11 +406,11 @@ html body #E#E .feuille .btn.s5-part{background:#fff!important;box-shadow:none!i
     const met = t => { const l = /BEGIN:VCARD/i.test(t) ? deVcf(t) : deCsv(t), z = E.querySelector("#s5-liste"); if (!l || !z) return dit("Aucune cliente trouvée dans ce fichier"); z.value = (z.value.trim() ? z.value.trim() + "\n" : "") + l; z.dispatchEvent(new Event("input", { bubbles: true })); dit("Vérifie la liste, puis touche « Ajouter »"); };
     if (/\.xlsx?$/i.test(f.name) || /sheet|excel/i.test(f.type)) { try { const X = await xlsx(), w = X.read(await f.arrayBuffer(), { type: "array" }); met(X.utils.sheet_to_csv(w.Sheets[w.SheetNames[0]], { FS: ";", blankrows: false })); } catch (x) { dit("Ce fichier Excel ne s’ouvre pas. Réessaie avec Internet."); } return; }
     const r = new FileReader(); r.onload = () => met(String(r.result || "")); r.readAsText(f); });
-  const cl1 = VUES.cl; VUES.cl = () => { const h = cl1(), rep = "Ajouter une cliente</button>"; return h.includes(rep) && S.clientes.length < 10 && !S.cherche.trim() ? h.replace(rep, rep + `<button class="s5-plus" data-s5="plusieurs">J’ai déjà des clientes : les importer</button>`) : h; };
+  const cl1 = VUES.cl; VUES.cl = () => { const h = cl1(), rep = "Ajouter une fiche</button>"; return h.includes(rep) && S.clientes.length < 10 && !S.cherche.trim() ? h.replace(rep, rep + `<button class="s5-plus" data-s5="plusieurs">J’ai déjà des clientes : les importer</button>`) : h; };
   const re2 = VUES.re; VUES.re = () => { const h = re2(), rep = '<div class="k">Mes données</div><div class="liste">'; return h.includes(rep) ? h.replace(rep, rep + `<div class="ligne" data-s5="plusieurs">${sv('<path d="M12 20V9M7 13l5-5 5 5M5 4h14"/>')}<div class="t">Importer mes clientes<span>Depuis mes contacts, un fichier ou une photo</span></div><span class="fl">›</span></div>`) : h; };
   document.addEventListener("paste", e => { if (e.target.id !== "s5-liste") return; const t = e.clipboardData && e.clipboardData.getData("text/plain"); if (!t || !/\n/.test(t)) return; e.preventDefault();
     const z = e.target, propre = deColle(t), a = z.selectionStart, b = z.selectionEnd; z.value = z.value.slice(0, a) + propre + z.value.slice(b); z.selectionStart = z.selectionEnd = a + propre.length; z.dispatchEvent(new Event("input", { bubbles: true })); if (propre) dit("Vérifie la liste, puis touche « Ajouter »"); });
-  document.addEventListener("input", e => { if (e.target.id !== "s5-liste") return; brEcrit(e.target.value); const n = lis(e.target.value).length, b = E.querySelector('[data-s5="pl-ok"]'); if (b) { b.disabled = !n; b.textContent = n ? `Ajouter ${n} cliente${n > 1 ? "s" : ""}` : "Ajouter"; } });
+  document.addEventListener("input", e => { if (e.target.id !== "s5-liste") return; brEcrit(e.target.value); const n = lis(e.target.value).length, b = E.querySelector('[data-s5="pl-ok"]'); if (b) { b.disabled = !n; b.textContent = n ? `Ajouter ${n} fiche${n > 1 ? "s" : ""}` : "Ajouter"; } });
 
   document.addEventListener("click", async e => { const t = e.target; if (!t.closest) return;
     /* 13/11 (iPhone) : la fenêtre « 13h · nouveau rendez-vous · bloquer » ne s'ouvre que dans l'Agenda, sur la case vraiment touchée */
@@ -439,7 +439,7 @@ html body #E#E .feuille .btn.s5-part{background:#fff!important;box-shadow:none!i
     else if (k === "pl-ok") { const deja = new Set(S.clientes.map(c => nomCli(c).toLowerCase())), igDeja = new Set(S.clientes.map(c => c.instagram).filter(Boolean)), l = lis(E.querySelector("#s5-liste").value).filter((c, i, t) => !deja.has(nomCli(c).toLowerCase()) && !(c.instagram && igDeja.has(c.instagram)) && t.findIndex(x => nomCli(x).toLowerCase() === nomCli(c).toLowerCase()) === i); if (!l.length) return dit("Ces clientes sont déjà dans ta liste"); a.disabled = true; a.textContent = "Un instant…";
       const { data: neuves, error } = await sb.from("clientes").insert(l).select(); if (error) { a.disabled = false; a.textContent = "Ajouter"; return dit("Oups, ça n’a pas marché. Réessaie."); }
       const { data, error: e2 } = await sb.from("clientes").select("*").order("prenom"); if (!e2 && data) S.clientes = data; else S.clientes = S.clientes.concat(neuves || []);   /* 04/12 (T-46) : jamais vidée si la relecture rate */
-      brEcrit(""); ferme(); rendu(); dit(l.length > 1 ? l.length + " clientes ajoutées ✓" : "Cliente ajoutée ✓"); }
+      brEcrit(""); ferme(); rendu(); dit(l.length > 1 ? l.length + " fiches ajoutées ✓" : "Fiche ajoutée ✓"); }
   }, true);
 })();
 
@@ -572,7 +572,7 @@ html body #E#E .feuille .btn.s5-part{background:#fff!important;box-shadow:none!i
     const gateau = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M5 20v-6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0M12 12V8M12 5.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5z"/></svg>';
     const salon = (S.profil && S.profil.nom_salon) || "votre salon";
     const b = l.map(c => { const tel = (c.telephone || "").replace(/\s/g, ""), txt = encodeURIComponent(`Joyeux anniversaire ${c.prenom || ""} ! Très belle journée de la part de ${salon}.`);
-      return `<div class="anv"><div class="ic">${gateau}</div><div class="t">C’est l’anniversaire de <b>${esc(nomCli(c))}</b><span>${c.ok_sms_anniv ? "Elle reçoit ton SMS d’anniversaire aujourd’hui ✓" : tel ? "Envoie-lui un petit mot, elle va adorer" : "Ajoute son numéro pour lui écrire"}</span></div>${!c.ok_sms_anniv && tel ? `<a href="sms:${esc(tel)}&body=${txt}">Lui écrire</a>` : ""}</div>`; }).join("");
+      return `<div class="anv"><div class="ic">${gateau}</div><div class="t">C’est l’anniversaire de <b>${esc(nomCli(c))}</b><span>${c.ok_sms_anniv ? "SMS d’anniversaire envoyé aujourd’hui ✓" : tel ? "Envoie-lui un petit mot, elle va adorer" : "Ajoute son numéro pour lui écrire"}</span></div>${!c.ok_sms_anniv && tel ? `<a href="sms:${esc(tel)}&body=${txt}">Lui écrire</a>` : ""}</div>`; }).join("");
     for (const rep of ['<div class="su-t3">', '<div class="k">Encore libre', '<div class="k">Aujourd’hui']) if (h.includes(rep)) return h.replace(rep, `<div style="margin-top:4px">${b}</div>` + rep); return h + b; };
   document.addEventListener("click", e => { const t = e.target; if (!t.closest) return;
     const pk = t.closest('[data-su="n-pick"]'); if (pk) { e.stopPropagation(); e.preventDefault(); const inp = E.querySelector("#n-cli"); if (inp) { inp.value = pk.dataset.n; inp.dispatchEvent(new Event("change", { bubbles: true })); } E.querySelector("#n-sug").innerHTML = ""; return; }
@@ -664,7 +664,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
   document.head.appendChild(st);
   /* combien de fois elle n'est pas venue */
   const lapins = id => (S.tous || S.rdv || []).filter(r => r.cliente_id === id && r.statut === "absente").length;
-  const tag = n => `<em class="lap" title="Rendez-vous où elle n’est pas venue">${n > 1 ? n + " lapins" : "1 lapin"}</em>`;
+  const tag = n => `<em class="lap" title="Rendez-vous manqués">${n > 1 ? n + " lapins" : "1 lapin"}</em>`;
   const pose = () => {
     E.querySelectorAll(".vue.on .cli[data-cli]").forEach(l => { if (l.dataset.lap) return; l.dataset.lap = "1"; const n = lapins(l.dataset.cli), b = l.querySelector(".t b"); if (n && b) b.insertAdjacentHTML("beforeend", tag(n)); });
     const fh = E.querySelector(".feuille .fi-haut h3"); if (fh && !fh.dataset.lap) { fh.dataset.lap = "1"; const id = (S.clientes.find(c => nomCli(c) === fh.textContent.trim()) || {}).id; const n = id ? lapins(id) : 0; if (n) fh.insertAdjacentHTML("beforeend", tag(n)); }
@@ -820,7 +820,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
   const t0 = setInterval(() => { if (!S.user || !PN()) return; clearInterval(t0); if (lit() === "oui") activer(); }, 1500);
   /* Réglages : l'interrupteur */
   const re0 = VUES.re; VUES.re = () => { const h = re0(); if (!PN()) return h; const on = lit() === "oui";
-    const l = `<div class="ligne"><div class="t">Être prévenue des réservations<span>Une notification quand une cliente réserve sur ton site</span></div><button class="sw${on ? " on" : ""}" data-su="notif-sw" aria-label="Notifications de réservation"></button></div>`;
+    const l = `<div class="ligne"><div class="t">Être prévenue des réservations<span>Être prévenue quand une réservation est prise</span></div><button class="sw${on ? " on" : ""}" data-su="notif-sw" aria-label="Notifications de réservation"></button></div>`;
     for (const rep of ['<div class="k">Mes réservations</div><div class="liste">', '<div class="k">Mon salon</div><div class="liste">']) if (h.includes(rep)) return h.replace(rep, rep + l); return h; };
   /* l'accueil : une seule fois, on lui propose */
   const acc0 = VUES.acc; VUES.acc = () => { const h = acc0(); if (!PN() || lit()) return h;
@@ -902,7 +902,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
 
 /* ===== 19/11 (Marie) : « Annuler le rendez-vous » demande d'abord « Voulez-vous vraiment annuler ? » (un toucher par erreur prévenait la cliente).
    La question remplace les petits boutons, dans la même fiche ; « Oui, annuler » fait exactement l'annulation d'avant.
-   22/11 (Marie) : rendez-vous à venir avec une cliente → « Annuler le rendez-vous de X ? » + ce qui part, puis « Oui, c’est moi qui annule » / « Oui, c’est elle qui me l’a demandé » = elle a prévenu le salon (annule_par 'cliente_salon', sql/29) :
+   22/11 (Marie) : rendez-vous à venir avec une cliente → « Annuler le rendez-vous de X ? » + ce qui part, puis « Oui, c’est moi qui annule » / « Oui, c’est à sa demande » = elle a prévenu le salon (annule_par 'cliente_salon', sql/29) :
    son e-mail dit « à votre demande », plus « le salon a dû annuler ». ===== */
 (function () {
   const st = document.createElement("style");
@@ -923,11 +923,11 @@ h3 .lap{font-size:11px;vertical-align:4px}
       const futur = d && d > new Date(), mail = c && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((c.email || "").trim());
       const p = (c && String(c.prenom || "").trim()) || "", de = !p ? "de cette cliente" : /^[aeiouyhàâéèêëîïôöùûü]/i.test(p) ? `d’${p}` : `de ${p}`;
       const qui = c && futur, titre = c ? `Annuler le rendez-vous ${esc(de)}&nbsp;?` : "Rouvrir ce créneau ?";
-      const info = !c ? esc(quand) : `${esc(quand)}${futur ? (mail ? "<br>Si tu l’annules, elle recevra un e-mail pour la prévenir." : '<br><strong class="an-sans">Pas d’e-mail dans sa fiche : préviens-la toi-même.</strong>') : ""}`;
+      const info = !c ? esc(quand) : `${esc(quand)}${futur ? (mail ? "<br>Si tu l’annules, un e-mail part pour prévenir." : '<br><strong class="an-sans">Pas d’e-mail dans sa fiche : préviens-la toi-même.</strong>') : ""}`;
       const oui = (mot, par) => `<button class="an-oui" data-a="statut" data-s="annule" data-ok="1" data-par="${par}" data-id="${b.dataset.id}">${mot}</button>`;
       const z = b.closest(".petits") || b; z.style.display = "none";
       z.insertAdjacentHTML("afterend", `<div class="an-conf"><b>${titre}</b><span>${info}</span>${qui
-        ? `<div class="an-bts an-col">${oui("Oui, c’est moi qui annule", "pro")}${oui("Oui, c’est elle qui me l’a demandé", "cliente_salon")}</div><div class="an-bts"><button class="an-non" data-an="non">Non, le garder</button></div>`
+        ? `<div class="an-bts an-col">${oui("Oui, c’est moi qui annule", "pro")}${oui("Oui, c’est à sa demande", "cliente_salon")}</div><div class="an-bts"><button class="an-non" data-an="non">Non, le garder</button></div>`
         : `<div class="an-bts"><button class="an-non" data-an="non">Non, le garder</button>${oui("Oui, annuler", "pro")}</div>`}</div>`);
       /* petit iPhone : la fiche descend pour montrer la question en entier */
       const f = z.closest(".feuille"), q = z.nextElementSibling;
@@ -956,7 +956,7 @@ document.addEventListener("click", async e => { const b = e.target.closest && e.
   const i = document.getElementById("n-h"), [h, m] = ((i && i.value) || "09:00").split(":").map(Number), d = new Date(); d.setHours(h, m, 0, 0);
   if (b.dataset.lb === "msg") {
     /* aux clientes : on les vouvoie (D67) */
-    const salon = (S.profil && S.profil.nom_salon) || "", t = `Bonjour ! Une place vient de se libérer aujourd’hui à ${h}h${m ? String(m).padStart(2, "0") : ""}${salon ? " chez " + salon : ""}. Elle vous intéresse ? 💅`;
+    const salon = (S.profil && S.profil.nom_salon) || "", t = `Bonjour ! Une place vient de se libérer aujourd’hui à ${h}h${m ? String(m).padStart(2, "0") : ""}${salon ? " chez " + salon : ""}. Cela vous intéresse ? 💅`;
     location.href = "sms:" + (/iPhone|iPad|Mac/.test(navigator.userAgent) ? "&" : "?") + "body=" + encodeURIComponent(t); return; }
   if (b.disabled || !window.__dispoUne) return; const avant = b.innerHTML; b.disabled = true; b.textContent = "Un instant…";
   try { await __dispoUne.partage(d); } catch (x) { console.error(x); dit("Oups, l’image ne s’est pas faite. Réessaie."); }

@@ -131,7 +131,7 @@
   const bvCle = () => "loginail-bienvenue-" + ((S.user && S.user.id) || "");
   const bvVue = () => !!(S.user && S.user.user_metadata && S.user.user_metadata.bienvenue_vue) || lit(bvCle(), "") === "vue";
   let bvAnime = false;
-  const BV = [["moi", "Ta prochaine cliente", "l’appeler ou lui écrire en un geste"], ["horloge", "Tes heures encore libres", "un rendez-vous en un appui"],
+  const BV = [["moi", "Prochain rendez-vous", "l’appeler ou lui écrire en un geste"], ["horloge", "Tes heures encore libres", "un rendez-vous en un appui"],
     ["cadeau", "Les anniversaires de tes clientes", "un petit mot qui fait plaisir"], ["cloche", "Les réservations de ton site", "dès qu’une cliente réserve en ligne"]];
   const IC_BV = { moi: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>', horloge: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
     cadeau: '<path d="M5 11h14v9H5zM4 8h16v3H4zM12 8v12M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/>', cloche: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20h4"/>' };
@@ -191,7 +191,7 @@
     if (videDemain) h += `<div class="blanche vide2"><div class="t"><b>Pas de rendez-vous demain</b><span>Les réservations de ton site arrivent ici toutes seules.</span></div></div>`;
     else if (liste.length) { const auj = liste, L = S.accTout ? auj : auj.slice(0, 5);
       h += `<div class="liste v-liste">${L.map(r => { const d = new Date(r.debut), passe = new Date(r.fin) <= now || r.statut === "fini" || r.statut === "absente";
-        return `<div class="v-l${passe ? " passe" : ""}${r.cliente_id ? "" : " bloc"}" data-rdv="${r.id}"><span class="v-h">${hh(d)}</span><div class="v-t">${esc(nomRdv(r))}${r.source === "en_ligne" ? '<span class="v-pastille">en ligne</span>' : ""}<small>${esc(titreRdv(r)) || (r.cliente_id ? "" : "Créneau bloqué")}${r.statut === "absente" ? " · pas venue" : ""}</small></div>${r.prix ? `<span class="v-p">${euros(r.prix)}</span>` : ""}</div>`; }).join("")}
+        return `<div class="v-l${passe ? " passe" : ""}${r.cliente_id ? "" : " bloc"}" data-rdv="${r.id}"><span class="v-h">${hh(d)}</span><div class="v-t">${esc(nomRdv(r))}${r.source === "en_ligne" ? '<span class="v-pastille">en ligne</span>' : ""}<small>${esc(titreRdv(r)) || (r.cliente_id ? "" : "Créneau bloqué")}${r.statut === "absente" ? " · absence" : ""}</small></div>${r.prix ? `<span class="v-p">${euros(r.prix)}</span>` : ""}</div>`; }).join("")}
         ${auj.length > 5 ? `<button class="acc-plus" data-su="acc-plus">${S.accTout ? "Voir moins" : "Voir les " + (auj.length - 5) + " autres rendez-vous"}</button>` : ""}</div>`; }
     else if (vide) h += vide.outerHTML;
     /* 25/11 (Marie) : les anniversaires ne sont plus en bas, ils sont tout en haut, au-dessus de « Prochaine cliente » (voir annivHaut) */
@@ -236,7 +236,7 @@
     anniv: c => !!c.anniversaire && +String(c.anniversaire).slice(5, 7) === new Date().getMonth() + 1 };
   const info = c => { const v = vis(c), now = new Date(), n = v.n ? v.n + " visite" + (v.n > 1 ? "s" : "") : "";
     if (v.proch) { const d = new Date(v.proch), q = memeJour(d, now) ? "aujourd’hui " + hh(d) : "prochain rendez-vous le " + jourCourt(v.proch); return n ? n + " · " + q : q.charAt(0).toUpperCase() + q.slice(1); }
-    if (!v.n) return "Pas encore venue";
+    if (!v.n) return "Aucune visite";
     const mois = Math.floor((now - new Date(v.der)) / (30.44 * 864e5)); if (mois >= 2) return `Dernière visite il y a ${mois} mois`;
     return n + (v.n >= FIDELE ? " · fidèle" : ""); };
   const vCl = VUES.cl;
@@ -246,9 +246,9 @@
       else S.clientes.sort((x, y) => (vis(x).der || "").localeCompare(vis(y).der || "")); }
     try { h = vCl(); } finally { S.clientes = tous; }
     const f = dom(h), te = f.querySelector(".tete");
-    if (te) { const sm = te.querySelector("small"); if (sm) sm.textContent = `${tous.length} cliente${tous.length > 1 ? "s" : ""}`;
+    if (te) { const sm = te.querySelector("small"); if (sm) sm.textContent = `${tous.length} fiche${tous.length > 1 ? "s" : ""}`;
       const z = document.createElement("div"); z.className = "v-ronds"; const imp = te.querySelector('[data-s5="plusieurs"]'); if (imp) { imp.className = "v-rondb"; z.appendChild(imp); }
-      z.insertAdjacentHTML("beforeend", `<button class="v-rondb plein" data-a="cli-nouv" aria-label="Ajouter une cliente">${svg(IC.plus, 20)}</button>`); te.appendChild(z); }
+      z.insertAdjacentHTML("beforeend", `<button class="v-rondb plein" data-a="cli-nouv" aria-label="Ajouter une fiche">${svg(IC.plus, 20)}</button>`); te.appendChild(z); }
     [...f.children].filter(x => x.matches('.btn[data-a="cli-nouv"]')).forEach(b => b.remove());
     const lab = f.querySelector("label.cherche"), row = lab && lab.parentElement;
     if (row) { row.removeAttribute("style"); row.className = "v-cherche"; const tb = row.querySelector('[data-a="tri-menu"]'); if (tb) { tb.removeAttribute("style"); tb.className = "v-rondb" + (S.tri !== "az" ? " plein" : ""); }
@@ -265,12 +265,13 @@
     f.querySelectorAll(".cli[data-cli]").forEach(r => { const c = S.clientes.find(x => x.id === r.dataset.cli), em = r.querySelector(":scope>em");
       if (em) { em.className = "fl"; em.removeAttribute("style"); em.textContent = "›"; }
       if (c && (S.tri === "az" || S.tri === "partie")) { const sp = r.querySelector(".t span"); if (sp) sp.textContent = info(c); }
-      if (c && c.instagram) { const b = r.querySelector(".t b"); if (b && !b.querySelector(".v-ig")) { if (String(c.prenom || "")[0] === "@" && !c.nom) b.innerHTML = ""; /* 21/11 (Marie) : une cliente qui n'a que son Insta : pas de nom, juste « (@manon.nails) », comme les autres */
-        b.insertAdjacentHTML("beforeend", `${b.innerHTML ? " " : ""}<span class="v-ig">(@${esc(c.instagram)})</span>`); } }
+      /* 09/12 (Marie : « ça sert à rien ») : plus d'Insta à côté du nom, et en A à Z plus de petite ligne grise (« Pas encore venue », « 1 visite »…) ;
+         seule « Nouvelle, a réservé en ligne » reste (egal-clientes.js) */
+      if (c && (S.tri === "az" || S.tri === "fid")) r.classList.add("cl-seul");
       if (c && S.tri === "anniv") { const sp = r.querySelector(".t span"), d = new Date(String(c.anniversaire).slice(0, 10) + "T12:00"); if (sp && !isNaN(d)) sp.textContent = "Anniversaire le " + d.getDate() + " " + MOIS[d.getMonth()]; } });
     /* 21/11 (Marie) : tout en bas, combien de clientes en tout, et combien ne sont pas revenues depuis plus de 2 mois */
     if (tous.length && !S.cherche.trim()) { const p = tous.filter(GARDE.partie).length, z = document.createElement("div"); z.className = "v-total";
-      z.textContent = `Tu as ${tous.length} cliente${tous.length > 1 ? "s" : ""} au total` + (p ? `, dont ${p} pas venue${p > 1 ? "s" : ""} depuis plus de 2 mois.` : "."); f.appendChild(z); }
+      z.textContent = `Tu as ${tous.length} fiche${tous.length > 1 ? "s" : ""} au total` + (p ? `, dont ${p} sans visite depuis plus de 2 mois.` : "."); f.appendChild(z); }
     enHaut(f, "cl", [te, row, f.querySelector(".v-filtres")]);
     return enTexte(f); };
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-v-f]"); if (!b) return; e.stopPropagation();
@@ -348,7 +349,7 @@
        Compté sans cookie par le site public (serveur/sql/22-visites.sql) ; ici on lit seulement les chiffres de SON site. */
     if (s && s.en_ligne && pe) { const V = visites(); const c = f.querySelector(".v-chiffres") || pe;
       if (V) { const src = [["google", "Google"], ["instagram", "Instagram"], ["tiktok", "TikTok"], ["facebook", "Facebook"]].map(x => [V.src[x[0]] || 0, x[1]]).filter(x => x[0]).sort((x, y) => y[0] - x[0]).slice(0, 2);
-        c.insertAdjacentHTML("afterend", `<div class="v-chemin"><div class="v-ch-k">Ce mois sur ton site</div><div class="v-ch-l"><div><b>${V.visite}</b><span>visite${V.visite > 1 ? "s" : ""}</span></div><i>›</i><div><b>${V.reserver}</b><span>ont touché « Réserver »</span></div><i>›</i><div><b>${resa}</b><span>réservation${resa > 1 ? "s" : ""}</span></div></div>${V.visite ? (src.length ? `<div class="v-ch-s">dont ${src.map(x => x[0] + " venue" + (x[0] > 1 ? "s" : "") + (/^[AEIOU]/.test(x[1]) ? " d’" : " de ") + x[1]).join(" · ")}</div>` : "") : `<div class="v-ch-s">Les visites se comptent depuis le 18 novembre.</div>`}</div>`); } }
+        c.insertAdjacentHTML("afterend", `<div class="v-chemin"><div class="v-ch-k">Ce mois sur ton site</div><div class="v-ch-l"><div><b>${V.visite}</b><span>visite${V.visite > 1 ? "s" : ""}</span></div><i>›</i><div><b>${V.reserver}</b><span>ont touché « Réserver »</span></div><i>›</i><div><b>${resa}</b><span>réservation${resa > 1 ? "s" : ""}</span></div></div>${V.visite ? (src.length ? `<div class="v-ch-s">dont ${src.map(x => x[0] + " visite" + (x[0] > 1 ? "s" : "") + (/^[AEIOU]/.test(x[1]) ? " d’" : " de ") + x[1]).join(" · ")}</div>` : "") : `<div class="v-ch-s">Les visites se comptent depuis le 18 novembre.</div>`}</div>`); } }
     f.querySelectorAll(".ligne").forEach(l => { const k = l.dataset.v || l.dataset.a; if (LIG[k] && !l.querySelector(".v-ico")) l.insertAdjacentHTML("afterbegin", `<span class="v-ico">${svg(LIG[k])}</span>`);
       if (k === "perso") { const sp = l.querySelector(".t span"); if (sp) sp.textContent = sp.textContent.replace(/^La forme, le fond, les couleurs, l’écriture · /, ""); } });
     enHaut(f, "si", [te, f.querySelector(".v-apercu"), pe]);
@@ -365,7 +366,7 @@
     const premier = [...f.children].find(x => x.classList.contains("k"));
     const mon = dom(`<div class="k">Mon appli</div><div class="liste"><div class="ligne v-teinte"><span class="s5-ic">${svg(IC.goutte, 17)}</span><div class="t">Nuancier de mon appli<span>${t.nom}</span></div>
       <div class="v-ronds-t" role="radiogroup" aria-label="Nuancier de mon appli">${T.map(x => `<button role="radio" data-v-t="${x.id}" aria-checked="${x.id === t.id}" aria-label="${x.nom}" title="${x.nom}" class="${x.id === t.id ? "on" : ""}" style="background:linear-gradient(135deg,${x.rose} 50%,${x.acc} 50%)"></button>`).join("")}</div></div>
-      <div class="ligne"><span class="s5-ic">${svg(IC.fond, 17)}</span><div class="t">Afficher mon fond en haut<span>Le fond de mon site au-dessus de l’agenda</span></div><button class="sw${ban() ? " on" : ""}" data-v-ban aria-label="Afficher mon fond en haut"></button></div></div>`);
+      <div class="ligne"><span class="s5-ic">${svg(IC.fond, 17)}</span><div class="t">Afficher mon fond en haut</div><button class="sw${ban() ? " on" : ""}" data-v-ban aria-label="Afficher mon fond en haut"></button></div></div>`);
     if (premier) premier.before(mon); else f.appendChild(mon);
     const ajIc = (sel, d) => { const b = f.querySelector(sel), l = b && b.closest(".ligne"); if (l && !l.querySelector(".s5-ic")) l.insertAdjacentHTML("afterbegin", `<span class="s5-ic">${svg(d, 17)}</span>`); };
     ajIc('[data-su="ag-hor"]', IC.horloge); ajIc('[data-su="notif-sw"]', IC.cloche);

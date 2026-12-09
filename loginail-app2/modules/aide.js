@@ -46,13 +46,13 @@ html body #E .vue[data-p="re"][data-p] .v-haut.v-haut-re>.tete>.v-btns.ai-haut.a
     ["Comment fermer mon salon pour les vacances ?", FAQ[1][1]],
     ["Comment bloquer un créneau ?", FAQ[2][1]],
     ["Comment décaler un rendez-vous ?", FAQ[3][1]],
-    ["Comment ajouter un rendez-vous ?", "Planning › le « + » en haut, ou touche directement l’heure voulue › « Nouveau rendez-vous ». Choisis la cliente (ou « + Nouvelle cliente »), la prestation, puis Enregistrer."],
-    ["Comment ajouter une cliente ?", "Clientes › « Ajouter une cliente ». Seul le prénom est obligatoire. Tu peux aussi la créer directement en prenant un rendez-vous."],
+    ["Comment ajouter un rendez-vous ?", "Planning › le « + » en haut, ou touche directement l’heure voulue › « Nouveau rendez-vous ». Choisis la fiche (ou « + Nouvelle fiche »), la prestation, puis Enregistrer."],
+    ["Comment ajouter une fiche ?", "Clientèle › « Ajouter une fiche ». Seul le prénom est obligatoire. Tu peux aussi la créer directement en prenant un rendez-vous."],
     ["Comment marche la carte de fidélité ?", FAQ[4][1]],
     ["Comment marche le SMS de rappel ?", FAQ[5][1]],
     ["Comment changer mon site ?", FAQ[6][1]],
     ["Comment changer mes prix ?", FAQ[7][1]],
-    ["Comment relancer une cliente qui ne revient pas ?", "Clientes › « À relancer » : ce sont les clientes pas revenues depuis 6 semaines. « Lui écrire » ouvre tes Messages avec un texte tout prêt. Tu peux changer ce texte dans Réglages › Mon message de relance."],
+    ["Comment relancer une cliente qui ne revient pas ?", "Clientèle › « À relancer » : ce sont les clientes pas revenues depuis 6 semaines. « Lui écrire » ouvre tes Messages avec un texte tout prêt. Tu peux changer ce texte dans Réglages › Mon message de relance."],
     ["Comment voir ce que j’ai gagné ?", "Réglages › Mon bilan : ce mois-ci, cette semaine, ce qui est encore prévu, tes nouvelles clientes."],
   ];
   /* 05/12 : le message WhatsApp déjà écrit, avec son prénom et son salon quand on les a */

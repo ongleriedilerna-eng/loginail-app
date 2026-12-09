@@ -112,7 +112,7 @@ html.v9 body #E .feuille:is(.eg-att,.eg-rdv) .fe-x::before{content:"";width:14px
 html.v9 body #E .feuille:is(.eg-att,.eg-rdv) .fe-x:active{transform:scale(.88)}
 html.v9 body #E .feuille:is(.eg-att,.eg-rdv) .fc h3{font:700 20px/27.6px LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;color:var(--n9-nuit)!important;text-align:left!important;margin:12px 48px 0 4px!important;padding:0!important;text-decoration:none!important;text-transform:none!important}
 
-/* ===== En attente d'une place (maquette FEUILLES.attente : liste blanche, initiales, « Proposer », « Mettre une cliente en attente ») ===== */
+/* ===== En attente d'une place (maquette FEUILLES.attente : liste blanche, initiales, « Proposer », « Mettre en liste d’attente ») ===== */
 html.v9 body #E .feuille.eg-att .fc>.sous{text-align:left!important;font:400 15px/1.35 Jost,sans-serif!important;color:var(--n9-gris)!important;margin:3px 0 0 4px!important;padding:0!important}
 html.v9 body #E .feuille.eg-att .at-carte{margin:12px 0 0!important;padding:0!important;border-radius:22px!important;background:#fff!important;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;overflow:hidden}
 html.v9 body #E .feuille.eg-att .at-p{border:0!important}
@@ -190,7 +190,7 @@ html.v9 body #E .feuille.v9r-nr .pq-mois b{font:700 13.5px LoginailTitre,Jost,sa
       if (fl) fl.outerHTML = '<span class="eg-prop" aria-hidden="true">Proposer</span>';
     });
     sansPoint(fc);
-    if (!fc.querySelector(".eg-att-plus")) fc.insertAdjacentHTML("beforeend", `<button type="button" class="eg-att-plus" data-atp="ajout">${PLUS}Mettre une cliente en attente</button>`);
+    if (!fc.querySelector(".eg-att-plus")) fc.insertAdjacentHTML("beforeend", `<button type="button" class="eg-att-plus" data-atp="ajout">${PLUS}Mettre en liste d’attente</button>`);
   };
   const ficheRdv = fc => {
     const t = fc.querySelector(".fiche-t"); if (!t) return;

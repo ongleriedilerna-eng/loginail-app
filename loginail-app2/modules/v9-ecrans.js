@@ -33,7 +33,7 @@
     if (r && !e.target.closest(".v9l-sw")) { e.preventDefault(); e.stopPropagation(); montre(r.dataset.v9f); return; }
     if (e.target.closest && e.target.closest(".fc .v9sh")) {
       const k = OUV; setTimeout(() => { const sh = E.querySelector(".fc .v9sh"); if (!sh || sh.dataset.v9sh !== k) return;
-        if (S.onglet === "re") VUES.re(); else if (S.onglet === "si") VUES.si();
+        if (S.onglet === "re" || k === "couleur") VUES.re(); else if (S.onglet === "si") VUES.si();   /* 09/12 : le Nuancier peut aussi être ouvert sur l'Accueil (couleur-1er.js) */
         const f = FEN[k], c = E.querySelector(".feuille"), y = c ? c.scrollTop : 0;
         if (f) { sh.innerHTML = `<h3>${f[0]}</h3>${f[1] ? `<p class="v9sh-s">${f[1]}</p>` : ""}${f[2]}`; if (c) c.scrollTop = y; } }, 120);
     }
@@ -95,9 +95,10 @@
       plusL.splice(0, plusL.length, res, sous(jc), ac, sous(bon), rs, sous(mr), an, sous(ma), ...reste7); }
     const groupes = [
       groupe("Mon appli", [ligne({ ico: "palette", t: "Nuancier de mon appli", val: NOMS[teinte] || "Ciel", at: ' data-v9f="couleur"' }),
-        q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", s: "Le fond de mon site au-dessus de l’agenda", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : "",
+        q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : "",
+        /* 09/12 (Marie) : « Mon fond en haut » sans phrase dessous ; Notifications sans le mot « cliente » */
         /* 04/12 (R-14) : sur iPhone, l'interrupteur des notifications (suite.js) n'était plus repris */
-        q('[data-su="notif-sw"]') ? ligne({ ico: "cloche", t: "Notifications", s: "Être prévenue quand une cliente réserve", inter: inter(prends(q('[data-su="notif-sw"]'))), fixe: 1 }) : ""]),
+        q('[data-su="notif-sw"]') ? ligne({ ico: "cloche", t: "Notifications", s: "Être prévenue quand une réservation est prise", inter: inter(prends(q('[data-su="notif-sw"]'))), fixe: 1 }) : ""]),
       groupe("Mon salon", [L('[data-a="salon"].ligne, .ligne[data-a="salon"]', { ico: "salon", t: "Mon salon", s: [S.profil && S.profil.prenom, S.profil && S.profil.nom_salon, S.profil && S.profil.ville].filter(Boolean).join(", ") }),
         L('[data-a="prestas"]', { ico: "liste", t: "Mes prestations", s: "", val: nbPresta() }),
         L('[data-rt="horaires"]', { ico: "horloge", t: "Mes horaires", s: resumeH(B()), val: jours(B()) }),
@@ -107,7 +108,7 @@
       groupe(cadeau7 ? "Cartes et avis" : "Fidélité et avis", [cadeau7, fidOn ? ligne({ ico: "carte", t: "Carte de fidélité", s: fidS, at: ' data-v9f="fid"' }) : "",
         (avOn || sec["Avis Google"]) ? ligne({ ico: "etoile", t: "Avis Google", s: avOn && /\bon\b/.test(avOn.className) ? "Tu demandes des avis chaque soir" : "Ajoute le lien de ta fiche Google", at: ' data-v9f="avis"' }) : ""]),
       groupe("Mon activité", [L('[data-su="bilan"]', { ico: "bilan", t: "Mon bilan", s: "Ce que j’ai gagné ce mois-ci" }), L('[data-a="caisse"]', { ico: "caisse", t: "Ma caisse", s: "Ce que j’encaisse" }),
-        L('[data-su="msg"]', { ico: "relance", t: "Mon message de relance", s: "Pour les clientes pas revenues" }),
+        L('[data-su="msg"]', { ico: "relance", t: "Mon message de relance", s: "Pour les fiches sans visite" }),
         q('[data-urs="re-sw"]') ? ligne({ ico: "urssaf", t: "Rappel URSSAF", s: "Quelques jours avant ta déclaration", inter: inter(prends(q('[data-urs="re-sw"]'))), fixe: 1 }) : ""]),
       groupe("Mes données", [L('[data-s5="plusieurs"]', { ico: "import", t: "Importer mes clientes", s: "Depuis mes contacts ou un fichier" }), L('[data-a="export"]', { ico: "dl", t: "Télécharger mes données" }),
         L('[data-a="suppr"]', { ico: "poubelle", t: "Supprimer mon compte", s: "" })]),
@@ -142,21 +143,22 @@
        « Bon à savoir » (toilettes, parking, accès…) et « Avant le rendez-vous » se changent ici (contenu.js). */
     const sav = b.apropos || {}, nbSav = ["toilettes", "accessibilite", "parking", "paiement", "enfants", "animaux"].filter(k => { const v = sav[k]; return v === true || v === false || (v && typeof v === "object" && Object.values(v).some(x => x === true || x === false)); }).length;
     const avant = Array.isArray(b.avantRdv) ? b.avantRdv : null;
+    /* 09/12 (Marie) : plus de nombre sur Mes prestations, Mes réalisations, Avant le rendez-vous ; plus de petit texte sous À propos de moi ni Ma photo */
     const voient = [
       /* 06/12 (Marie) : plus de ligne « Mon look » ici, elle ne servait à rien : le gros bouton « Personnaliser mon look » au-dessus fait la même chose */
-      L('[data-a="ms-presta"]', { ico: "liste", t: "Mes prestations", s: "", val: String((b.prestations || []).length) }),
-      L('[data-a="ms-photos"]', { ico: "photo", t: "Mes réalisations", s: "", val: String((b.photos || []).length || "") }),
-      L('[data-a="ms-apropos"]', { ico: "coeur", t: "À propos de moi", s: String(b.presentation || "À remplir").slice(0, 70) }),
-      L('[data-a="ms-photo"]', { ico: "photo", t: "Ma photo", s: "Celle qui se voit dans « À propos de moi »" }),
+      L('[data-a="ms-presta"]', { ico: "liste", t: "Mes prestations", s: "" }),
+      L('[data-a="ms-photos"]', { ico: "photo", t: "Mes réalisations", s: "" }),
+      L('[data-a="ms-apropos"]', { ico: "coeur", t: "À propos de moi", s: "" }),
+      L('[data-a="ms-photo"]', { ico: "photo", t: "Ma photo", s: "" }),
       L('[data-a="ms-salon"]', { ico: "salon", t: "Le salon", s: "La photo de ton salon" }),   /* 04/12 (R-22) : plus « Mon salon », qui voulait dire autre chose dans Réglages */
-      ligne({ ico: "liste", t: "Avant le rendez-vous", s: avant && !avant.length ? "Caché sur ton site" : "Tes conseils avant de venir", val: avant ? (avant.length ? String(avant.length) : "") : "4", at: ' data-a="ms-avant"' }),
+      ligne({ ico: "liste", t: "Avant le rendez-vous", s: avant && !avant.length ? "Caché sur ton site" : "Tes conseils avant de venir", val: "", at: ' data-a="ms-avant"' }),
       ligne({ ico: "info", t: "Bon à savoir", s: "Toilettes, parking, accès, paiement", val: nbSav ? "" : "À remplir", fort: !nbSav, at: ' data-a="ms-savoir"' }),
       L('[data-a="ms-horaires"]', { ico: "horloge", t: "Horaires", s: resumeH(b), val: jours(b) }),
       L('[data-a="ms-adresse"]', { ico: "lieu", t: "Adresse", s: "", val: b.ville || "À remplir" })];
     const infos = [
-      L('[data-a="ms-bon"]', { ico: "euro", t: "Acompte, retard, annulation", s: "Montrés à ta cliente avant qu’elle réserve" }),
+      L('[data-a="ms-bon"]', { ico: "euro", t: "Acompte, retard, annulation", s: "Montrés avant chaque réservation" }),
       /* 04/12 (R-17) : l'adresse prévue, et quand elle marchera (avant, « Pas encore en ligne » puis l'écran Loginail Plus sans explication) */
-      L('[data-a="site"]', { ico: "lien", t: "Mon adresse web", s: (slug || b.nom ? "loginail.fr/" + (slug || enSlug(b.nom)) : "") + (S.site && S.site.en_ligne ? "" : (slug || b.nom ? ", " : "") + "elle marche dès que ton site est en ligne") }),
+      L('[data-a="site"]', { ico: "lien", t: "Mon adresse web", s: (slug || b.nom ? "loginail.fr/" + (slug || enSlug(b.nom)) : "") + (S.site && S.site.en_ligne ? "" : (slug || b.nom ? ", " : "") + "l’adresse marche dès que ton site est en ligne") }),
       ligne({ ico: "balance", t: "Mes infos légales", at: ' data-a="ms-legal"' })];
     const par = k1.parentNode, enfants = [...par.children], i0 = enfants.indexOf(k1);
     enfants.slice(i0).forEach(n => n.remove());
@@ -218,7 +220,7 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
 
   /* ---------- les bulles du haut (Marie : « cloche, point d'interrogation, place en attente… je préfère celles de la maquette ») ----------
      Même taille (40 px), blanches, ombre légère, icônes au trait de la maquette (20 px) ; le « ? » écrit ; le + des Clientes blanc comme les autres. */
-  const PB = {"cloche": "<path d=\"M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8\"/><path d=\"M10.3 20a1.9 1.9 0 0 0 3.4 0\"/>", "sablier": "<path d=\"M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9\"/>", "bloquer": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M5.6 5.6l12.8 12.8\"/>", "dispos": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4\"/>", "import": "<path d=\"M12 3v12M7 10l5 5 5-5M4 21h16\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "partage": "<path d=\"M12 3v12M7.5 7.5L12 3l4.5 4.5\"/><path d=\"M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1\"/>", "trier": "<path d=\"M4 7h16M7 12h10M10 17h4\"/>", "cadenas": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>"};
+  const PB = {"cloche": "<path d=\"M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8\"/><path d=\"M10.3 20a1.9 1.9 0 0 0 3.4 0\"/>", "sablier": "<path d=\"M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9\"/>", "bloquer": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M5.6 5.6l12.8 12.8\"/>", "dispos": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4\"/>", "import": "<path d=\"M12 3v12M7 10l5 5 5-5M4 21h16\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "partage": "<path d=\"M12 3v12M7.5 7.5L12 3l4.5 4.5\"/><path d=\"M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1\"/>", "trier": "<path d=\"M4 7.5h16M4 12h11M4 16.5h6\"/>", "cadenas": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>"};
   const ICB = [['[data-v-cloche]', "cloche"], ['[data-at="voir"],[data-atp="voir"]', "sablier"], ['.cg-cad[data-su="conges"]', "cadenas"], ['[data-su="conges"]', "bloquer"], ['[data-md="ouvre"]', "dispos"],
     ['[data-s5="plusieurs"]', "import"], ['[data-a="cli-nouv"]', "plus"], ['[data-a="bio"]', "partage"]];
   const bulles = () => {
@@ -226,7 +228,7 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
       b.dataset.v9b = "1"; b.classList.add("v9-bulle");
       if (b.matches('[data-ai="ouvrir"]')) { const s = b.querySelector("svg"); if (s) s.outerHTML = '<span class="v9-q" aria-hidden="true">?</span>'; return; }
       const m = ICB.find(([sel]) => b.matches(sel)); if (!m) return;
-      const s = b.querySelector("svg"); const n = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PB[m[1]]}</svg>`;
+      const s = b.querySelector("svg"); const n = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="${m[1] === "trier" ? 1.6 : 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PB[m[1]]}</svg>`;   /* 07/12 (Marie) : « trier » = les 3 traits en escalier du Planning, même trait */
       if (s) s.outerHTML = n; else b.insertAdjacentHTML("afterbegin", n);
       b.classList.remove("plein");
     });
@@ -255,7 +257,7 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
     // « Lui envoyer son rendez-vous », comme la maquette
     const env = fc.querySelector(".fp-env:not([data-v9m])");
     if (env) { env.dataset.v9m = "1"; const sv = env.querySelector("svg"); if (sv) sv.outerHTML = `<span class="v9m-ic">${ico("message", 18)}</span>`;
-      const sp = env.querySelector(":scope>span:last-child"); if (sp) sp.innerHTML = "Lui envoyer son rendez-vous<small>Par SMS, avec l’adresse du salon</small>"; }
+      const sp = env.querySelector(":scope>span:last-child"); if (sp) sp.innerHTML = "Lui envoyer son rendez-vous"; }   /* 09/12 (Marie) : plus de « Par SMS, avec l’adresse du salon » */
     // Carte de fidélité compacte : « 3 visites sur 10 », une barre, « Lui envoyer sa carte »
     const cf = fc.querySelector(".cf:not([data-v9m])");
     if (cf) { cf.dataset.v9m = "1"; const pts = cf.querySelectorAll(".cf-p"), n = cf.querySelectorAll(".cf-p.ok").length, tot = pts.length || 10;
@@ -269,7 +271,7 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
     // Les deux chiffres : le chiffre d'abord, le mot dessous
     const t3 = fc.querySelector(".fi-t3:not(.v9-ancre):not([data-v9m])");
     if (t3) { t3.dataset.v9m = "1"; const [a, b] = t3.querySelectorAll(":scope>div"); if (a) { const v = +txt(a.querySelector("b")) || 0; a.querySelector("small").textContent = v > 1 ? "visites" : "visite"; }
-      if (b) { const v = txt(b.querySelector("b")); b.querySelector("small").textContent = v === "—" ? "pas encore venue" : "dernière visite"; } }
+      if (b) { const v = txt(b.querySelector("b")); b.querySelector("small").textContent = v === "—" ? "aucune visite" : "dernière visite"; } }
     // Ses poses : titre + nombre, puis la case « Ajouter la pose » en pointillés et les photos à côté
     const ph = fc.querySelector(".ph-bloc:not([data-v9m])");
     if (ph) { ph.dataset.v9m = "1"; const t = ph.querySelector(".t>div"); if (t) { const nb = t.querySelector(".nb"); const k = nb ? nb.textContent : ""; t.innerHTML = `Ses poses<small>${/aucune/i.test(k) ? "" : k}</small>`; t.className = "v9-ph-t"; }
@@ -279,7 +281,7 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
       if (x === "Historique") { k.textContent = "Ses visites"; const c = k.nextElementSibling; if (c && c.classList.contains("fi-carte")) { c.classList.add("v9-vis");
         c.querySelectorAll(".fi-lg[data-rdv]").forEach(l => { const dv = l.querySelector(":scope>div"); if (dv && dv.firstChild && dv.firstChild.nodeType === 3) dv.firstChild.textContent = jourLong(dv.firstChild.textContent);
           l.insertAdjacentHTML("afterbegin", `<span class="v9m-ic">${ico("agenda", 18)}</span>`); }); } }
-      else if (x === "Ce que je sais") k.textContent = "Ce que je sais sur elle"; });
+      else if (x === "Ce que je sais") k.textContent = "Ce que je sais"; });
   };
   const modifier = fc => {
     const f = fc.querySelector(".form:not([data-v9m])"), ok = fc.querySelector('[data-a="cli-ok"]'); if (!f || !ok || !fc.querySelector("#c-p")) return;
@@ -289,7 +291,7 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
     const row = (lab, id) => { const i = fc.querySelector("#" + id); if (!i) return ""; const l = document.createElement("label"); l.className = "v9m-l"; l.innerHTML = `<span>${lab}</span>`; l.appendChild(i); return l; };
     const g1 = document.createElement("div"), g2 = document.createElement("div"); g1.className = g2.className = "v9m-g";
     [row("Prénom", "c-p"), row("Nom", "c-n"), row("Téléphone", "c-t")].forEach(x => x && g1.appendChild(x));
-    [row("Instagram", "c-ig"), row("E-mail", "c-e"), row("Anniversaire", "c-a")].forEach(x => x && g2.appendChild(x));
+    [row("E-mail", "c-e"), row("Anniversaire", "c-a")].forEach(x => x && g2.appendChild(x));
     f.innerHTML = ""; f.style.marginTop = "0"; f.append(g1, g2);
     const oka = fc.querySelector("#c-oka"); if (oka) { const l = oka.closest("label"); l.removeAttribute("style"); l.className = "v9m-l v9m-ok"; const g3 = document.createElement("div"); g3.className = "v9m-g"; g3.appendChild(l); f.appendChild(g3); }
     const id = ok.dataset.id;
@@ -297,6 +299,9 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
     const sup = fc.querySelector("[data-sup]"); if (sup) sup.removeAttribute("style"), sup.classList.add("v9m-sup");
   };
   new MutationObserver(() => requestAnimationFrame(() => { const fc = E.querySelector(".feuille .fc"); if (fc) { fiche(fc); modifier(fc); } })).observe(E, { childList: true, subtree: true });
+  /* 09/12 (couleur-1er.js) : ouvrir le Nuancier de n'importe quel écran (la liste des couleurs est fabriquée avec Réglages) */
+  window.__nuancier = () => { try { VUES.re(); } catch (x) {} if (!FEN.couleur) return false; montre("couleur"); return true; };
+  window.__v9Modif = () => { const fc = E.querySelector(".feuille .fc"); if (fc) { fiche(fc); modifier(fc); } };   /* 07/12 : « Ajouter » le numéro (fiche.js) habille tout de suite, pour garder le curseur dans « Téléphone » */
 
   /* ---------- Mes prestations comme la maquette v9 : recherche + rond « + », Tout / Prestations / Petits plus, le prix à droite ---------- */
   let prFrais = false;

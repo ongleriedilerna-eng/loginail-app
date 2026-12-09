@@ -37,7 +37,7 @@
   const duree = m => { m = +m || 0; if (!m) return ""; const h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + String(r).padStart(2, "0") : "") : r + " min"; };
   const inscrite = iso => { const d = new Date(iso), n = new Date(); if (isNaN(d)) return "";
     const j = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
-    if (j <= 0) return d.getHours() < 12 ? "inscrite ce matin" : "inscrite aujourd’hui"; if (j === 1) return "inscrite hier"; return `inscrite il y a ${j} jours`; };
+    if (j <= 0) return d.getHours() < 12 ? "en attente depuis ce matin" : "en attente depuis aujourd’hui"; if (j === 1) return "en attente depuis hier"; return `en attente depuis ${j} jours`; };
 
   /* la liste : relue à l'ouverture de l'Agenda (au plus toutes les 30 s) et quand l'appli revient au premier plan */
   let ATT = [], lu = 0, enCours = false;
@@ -57,7 +57,7 @@
   /* la pastille, juste sous « Jeudi 19 · 1 rendez-vous · 45 € » */
   const ag0 = VUES.ag;
   VUES.ag = () => { const h = ag0(); charge(); const l = duJour(S.jour); if (!l.length) return h;
-    const pil = `<button class="at-pil" data-at="voir" aria-label="${l.length} cliente${l.length > 1 ? "s" : ""} en liste d’attente ce jour-là"><i>${l.length}</i>en attente ce jour-là<b>›</b></button>`;
+    const pil = `<button class="at-pil" data-at="voir" aria-label="${l.length} personne${l.length > 1 ? "s" : ""} en liste d’attente ce jour-là"><i>${l.length}</i>en attente ce jour-là<b>›</b></button>`;
     return h.replace(/(<div class="k"[^>]*>[^<]*rendez-vous[^<]*<\/div>)/, "$1" + pil); };
 
   const fiche = (j = S.jour) => { const l = duJour(j), salon = (S.profil && S.profil.nom_salon) || "votre prothésiste";

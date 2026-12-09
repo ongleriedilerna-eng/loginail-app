@@ -49,7 +49,7 @@
   const CACHE = {};
   const prix = r => { const v = typeof prixDe === "function" ? prixDe(r.prix) : parseFloat(String(r.prix || "").replace(",", ".")); return v > 0 ? +v : 0; };
   async function montant(p) {
-    const k = p.r + "|" + +p.de + "|" + (typeof CAISSE === "function" && CAISSE() ? 1 : 0) + "|" + (S.tickets || []).length + "|" + (S.rdv || []).length;   /* un nouveau ticket = on recompte */
+    const k = p.r + "|" + +p.de + "|" + (typeof CAISSE === "function" && CAISSE() ? 1 : 0) + "|" + (S.tickets || []).length + "|" + (S.rdv || []).length + "|" + (typeof avantEntre === "function" ? avantEntre(p.de, p.a) : 0);   /* un nouveau ticket = on recompte */
     if (CACHE[k] && Date.now() - CACHE[k].t < 120000) return CACHE[k];
     const de = p.de.toISOString(), a = p.a.toISOString(), now = AUJ();
     const [t, rv] = await Promise.all([
@@ -61,6 +61,7 @@
     const sansT = faits.filter(r => !vus.has(r.id));
     const v = caisse ? { total: T.reduce((s, x) => s + (+x.total || 0), 0), horsCaisse: sansT.reduce((s, r) => s + prix(r), 0), nHors: sansT.length, caisse }
       : { total: faits.reduce((s, r) => s + prix(r), 0), horsCaisse: 0, nHors: 0, caisse };
+    v.total += (typeof avantEntre === "function" ? avantEntre(p.de, p.a) : 0);   /* D241 : « Déjà encaissé avant Loginail » (le mois où elle a commencé) */
     return (CACHE[k] = Object.assign(v, { t: Date.now() }));
   }
 

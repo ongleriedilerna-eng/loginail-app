@@ -40,7 +40,7 @@ const ICO_BAS = {
         `<path ${P} d="M12.2 2.8h-.4a1.8 1.8 0 0 0-1.8 1.8v.2a1.8 1.8 0 0 1-.9 1.5l-.4.2a1.8 1.8 0 0 1-1.8 0l-.2-.1a1.8 1.8 0 0 0-2.4.7l-.2.3a1.8 1.8 0 0 0 .7 2.4l.2.1a1.8 1.8 0 0 1 .9 1.6v.5a1.8 1.8 0 0 1-.9 1.6l-.2.1a1.8 1.8 0 0 0-.7 2.4l.2.3a1.8 1.8 0 0 0 2.4.7l.2-.1a1.8 1.8 0 0 1 1.8 0l.4.2a1.8 1.8 0 0 1 .9 1.5v.2a1.8 1.8 0 0 0 1.8 1.8h.4a1.8 1.8 0 0 0 1.8-1.8v-.2a1.8 1.8 0 0 1 .9-1.5l.4-.2a1.8 1.8 0 0 1 1.8 0l.2.1a1.8 1.8 0 0 0 2.4-.7l.2-.3a1.8 1.8 0 0 0-.7-2.4l-.2-.1a1.8 1.8 0 0 1-.9-1.6v-.5a1.8 1.8 0 0 1 .9-1.6l.2-.1a1.8 1.8 0 0 0 .7-2.4l-.2-.3a1.8 1.8 0 0 0-2.4-.7l-.2.1a1.8 1.8 0 0 1-1.8 0l-.4-.2a1.8 1.8 0 0 1-.9-1.5v-.2a1.8 1.8 0 0 0-1.8-1.8z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"/>`]
 };
 const icoBas = k => `<svg class="ic-t" viewBox="0 0 24 24" aria-hidden="true">${ICO_BAS[k][0]}</svg><svg class="ic-p" viewBox="0 0 24 24" aria-hidden="true">${ICO_BAS[k][1]}</svg>`;
-const ONG = [["acc", "Accueil"], ["ag", "Planning"], ["cl", "Clientes"], ["si", "Mon site"], ["re", "Réglages"]];
+const ONG = [["acc", "Accueil"], ["ag", "Planning"], ["cl", "Clientèle"], ["si", "Mon site"], ["re", "Réglages"]];
 const S = { user: null, profil: {}, prestations: [], clientes: [], rdv: [], site: null, onglet: "acc", lundi: lundiDe(new Date()), jour: new Date(), cherche: "", vis: {}, tri: (() => { try { return localStorage.getItem("loginail-tri") || "az"; } catch (e) { return "az"; } })() };
 let OUV = 8 * 60, FERM = 20 * 60; const R = 30;
 /* les modules « Mon site » de la démo (style, contenu, photos, légal…) s'appuient sur ces trois-là */
@@ -200,7 +200,7 @@ async function chargeVisites() { try { const { data, error } = await toutLire(()
       if (r.fin < n || r.statut === "fini") { v.n++; if (r.debut > v.der) v.der = r.debut; } else if (!v.proch || r.debut < v.proch) v.proch = r.debut; });
     S.vis = m; if (S.onglet === "cl" && E.querySelector(".ong") && !E.querySelector(".feuille.on,.voile.on")) rendu(); } catch (e) {} }
 /* 21/11 (Marie) : « Pas venues depuis 2 mois » et « Anniversaire ce mois » sont dans le rond (plus de rangée de pilules) */
-const TRIS = [["az", "A à Z"], ["vues", "Vues récemment"], ["proch", "Prochain rendez-vous"], ["neuves", "Ajoutées récemment"], ["partie", "Pas venues depuis 2 mois"], ["anniv", "Anniversaire ce mois"]];
+const TRIS = [["az", "A à Z"], ["vues", "Vues récemment"], ["proch", "Prochain rendez-vous"], ["neuves", "Fiches récentes"], ["partie", "Sans visite depuis 2 mois"], ["anniv", "Anniversaire ce mois"]];
 const MOISC = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."], jourCourt = d => { const x = new Date(d); return x.getDate() + " " + MOISC[x.getMonth()]; };
 /* 17/11 : les créneaux annulés que la pro a supprimés, en attente que l'e-mail de la cliente parte (voir « rdv-suppr ») */
 const SUPP = (() => { try { return JSON.parse(localStorage.getItem("loginail-a-suppr") || "{}"); } catch (e) { return {}; } })();
@@ -265,7 +265,7 @@ function vueAccueil() {
     : `<div class="blanche vide2"><div class="t"><b>Pas de rendez-vous aujourd’hui</b><span>Les réservations de ton site arrivent ici toutes seules.</span></div><button class="pil noir" data-a="nouveau">Ajouter</button></div>`;
   return h;
 }
-const ligneRdv = r => { const d = new Date(r.debut), st = { fini: "fini", absente: "pas venue" }[r.statut];
+const ligneRdv = r => { const d = new Date(r.debut), st = { fini: "fini", absente: "absence" }[r.statut];
   return `<div class="rdv" data-rdv="${r.id}"><div class="h">${hm(d)}</div><div class="t"><b>${esc(nomRdv(r))}${r.source === "en_ligne" ? '<em class="en-ligne">Réservé en ligne</em>' : ""}</b><span>${esc(titreRdv(r))}${r.prix ? " · " + euros(r.prix) : ""}</span></div>${st ? `<em style="font-style:normal;font-size:12px;color:var(--gris)">${st}</em>` : r.acompte ? '<div class="ac"><i></i>acompte</div>' : ""}</div>`; };
 
 /* 12/11 (Marie) : le mois entier, dans un panneau de verre blanc */
@@ -314,21 +314,21 @@ function vueClientes() {
   if (S.tri === "vues") L = L.slice().sort((x, y) => (v(y).der || "").localeCompare(v(x).der || ""));
   else if (S.tri === "proch") L = L.slice().sort((x, y) => (v(x).proch || "9").localeCompare(v(y).proch || "9"));
   else if (S.tri === "neuves") L = L.slice().sort((x, y) => (y.cree_le || "").localeCompare(x.cree_le || ""));
-  const sous = c => { const w = v(c); return S.tri === "vues" ? (w.der ? "Vue le " + jourCourt(w.der) : "Pas encore venue") : S.tri === "proch" ? (w.proch ? "Prochain : " + jourCourt(w.proch) : "Pas de rendez-vous prévu") : S.tri === "neuves" && c.cree_le ? "Ajoutée le " + jourCourt(c.cree_le) : (c.telephone || "Pas de numéro"); };
-  return tete("Clientes", `${S.clientes.length} cliente${S.clientes.length > 1 ? "s" : ""}`)
-    + `<div style="display:flex;gap:8px;align-items:center;position:relative"><label class="cherche" style="flex:1;margin:0">${I.lo}<input id="cherche" value="${esc(S.cherche)}" placeholder="Rechercher une cliente" style="border:0;background:none;font:inherit;font-size:16px;flex:1;outline:none;min-width:0">${S.cherche ? `<button data-a="cherche-x" aria-label="Effacer la recherche" class="cherche-x"><svg viewBox="0 0 24 24" width="9" height="9"><path d="M7 7l10 10M17 7L7 17"/></svg></button>` : ""}</label>
-      <button data-a="tri-menu" aria-label="Trier mes clientes" style="flex:none;width:50px;height:50px;border-radius:50%;border:0;background:${S.tri === "az" ? "#fff" : "var(--noir,#1E1C1B)"};color:${S.tri === "az" ? "inherit" : "#fff"};display:grid;place-items:center;padding:0"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h16M7 12h10M10 17h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  const sous = c => { const w = v(c); return S.tri === "vues" ? (w.der ? "Dernière visite le " + jourCourt(w.der) : "Aucune visite") : S.tri === "proch" ? (w.proch ? "Prochain : " + jourCourt(w.proch) : "Pas de rendez-vous prévu") : S.tri === "neuves" && c.cree_le ? "Fiche créée le " + jourCourt(c.cree_le) : (c.telephone || "Pas de numéro"); };
+  return tete("Clientèle", `${S.clientes.length} fiche${S.clientes.length > 1 ? "s" : ""}`)
+    + `<div style="display:flex;gap:8px;align-items:center;position:relative"><label class="cherche" style="flex:1;margin:0">${I.lo}<input id="cherche" value="${esc(S.cherche)}" placeholder="Rechercher un nom" style="border:0;background:none;font:inherit;font-size:16px;flex:1;outline:none;min-width:0">${S.cherche ? `<button data-a="cherche-x" aria-label="Effacer la recherche" class="cherche-x"><svg viewBox="0 0 24 24" width="9" height="9"><path d="M7 7l10 10M17 7L7 17"/></svg></button>` : ""}</label>
+      <button data-a="tri-menu" aria-label="Trier" style="flex:none;width:50px;height:50px;border-radius:50%;border:0;background:${S.tri === "az" ? "#fff" : "var(--noir,#1E1C1B)"};color:${S.tri === "az" ? "inherit" : "#fff"};display:grid;place-items:center;padding:0"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7.5h16M4 12h11M4 16.5h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       ${S.triOuvert ? `<div class="tris" style="position:absolute;right:0;top:58px;z-index:20;background:#fff;border-radius:18px;padding:6px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45);min-width:230px">${TRIS.map(t => `<button data-a="tri" data-t="${t[0]}" style="display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:${S.tri === t[0] ? "rgba(30,28,27,.06)" : "none"};border-radius:12px;padding:12px 14px;font:inherit;font-size:14.5px;text-align:left">${t[1]}<span>${S.tri === t[0] ? "✓" : ""}</span></button>`).join("")}</div>` : ""}</div>`
-    + `<button class="btn" data-a="cli-nouv" style="width:100%;margin-top:10px">Ajouter une cliente</button>`
+    + `<button class="btn" data-a="cli-nouv" style="width:100%;margin-top:10px">Ajouter une fiche</button>`
     + ((() => { const ligne = c => `<div class="cli" data-cli="${c.id}"><div class="av">${esc((String(c.prenom || "").replace(/^@+/, "") || "?")[0].toUpperCase())}${esc((c.nom || "")[0] || "")}</div><div class="t"><b>${esc(nomCli(c))}</b><span>${esc(sous(c))}</span></div><em style="font-style:normal;font-size:12px;opacity:.6;white-space:nowrap">${v(c).n ? v(c).n + " visite" + (v(c).n > 1 ? "s" : "") + " ›" : "›"}</em></div>`;
       if (!L.length) return null;
       if (S.tri !== "az" || q) return `<div class="k">${q ? "Résultats" : (TRIS.find(t => t[0] === S.tri) || TRIS[0])[1]}</div><div class="carte">${L.map(ligne).join("")}</div>`;
       /* A à Z : une lettre par groupe, et les lettres sur le côté (comme les contacts de l'iPhone) */
       const init = c => { const l = (String(c.prenom || "").replace(/^@+/, "") || "#").normalize("NFD").replace(/[\u0300-\u036f]/g, "")[0].toUpperCase(); return /[A-Z]/.test(l) ? l : "#"; }, G = {}; L.forEach(c => (G[init(c)] = G[init(c)] || []).push(c));
       const lettres = Object.keys(G).sort((x, y) => x === "#" ? 1 : y === "#" ? -1 : x.localeCompare(y));
-      return `<div class="k">Toutes mes clientes</div><div class="carte" style="margin-right:16px">${lettres.map(l => G[l].map((c, i) => i ? ligne(c) : ligne(c).replace('<div class="cli"', `<div class="cli" id="L-${l === "#" ? "0" : l}"`)).join("")).join("")}</div>`
+      return `<div class="k">Toute ma clientèle</div><div class="carte" style="margin-right:16px">${lettres.map(l => G[l].map((c, i) => i ? ligne(c) : ligne(c).replace('<div class="cli"', `<div class="cli" id="L-${l === "#" ? "0" : l}"`)).join("")).join("")}</div>`
         + ""; })()
-    ?? (`<div class="blanche vide"><b>${q ? "Personne ne correspond" : "Pas encore de clientes"}</b><span>${q ? "Essaie un autre nom ou un autre numéro." : "Elles s’ajoutent toutes seules quand elles réservent sur ton site."}</span></div>`));
+    ?? (`<div class="blanche vide"><b>${q ? "Personne ne correspond" : "Pas encore de fiche"}</b><span>${q ? "Essaie un autre nom ou un autre numéro." : "Elles s’ajoutent toutes seules quand elles réservent sur ton site."}</span></div>`));
 }
 
 function vueSite() {
@@ -407,8 +407,8 @@ function feuilleRdv(id) {
     ${CAISSE() && r.cliente_id && r.statut !== "annule" && r.statut !== "absente" ? (ticketDe(r) ? `<div class="sous" style="text-align:left;margin:12px 0 0">Encaissé ✓ · ticket n° ${esc(ticketDe(r).numero)}</div><button class="btn clair" data-a="qr-voir" data-t="${ticketDe(r).id}" style="margin-top:10px">Revoir son ticket</button>`
       : `<button class="btn" data-a="encaisser" data-id="${r.id}" style="margin-top:16px">Encaisser${prixBouge(r) ? "" : " · " + euros(resteDe(r))}</button>`) : ""}
     ${r.statut === "prevu" ? `<button class="btn${CAISSE() && r.cliente_id ? " clair" : ""}" data-a="statut" data-s="fini" data-id="${r.id}" style="margin-top:${CAISSE() && r.cliente_id ? 8 : 16}px">C’est fini</button>
-    <div class="petits"><button data-a="decaler" data-id="${r.id}">Décaler</button><button data-a="statut" data-s="absente" data-id="${r.id}">Pas venue</button><button data-a="statut" data-s="annule" data-id="${r.id}">Annuler ${r.cliente_id ? "son" : "le"} rendez-vous</button></div>`
-    : `<div class="sous" style="margin-top:14px">${{ fini: "Rendez-vous fini", absente: "Pas venue", annule: "Annulé" }[r.statut]}</div><div class="petits">${r.statut === "annule" ? `<button data-a="rdv-suppr" data-id="${r.id}">Supprimer le créneau</button>` : `<button data-a="statut" data-s="prevu" data-id="${r.id}">Remettre comme prévu</button>`}</div>`}`);
+    <div class="petits"><button data-a="decaler" data-id="${r.id}">Décaler</button><button data-a="statut" data-s="absente" data-id="${r.id}">Absence</button><button data-a="statut" data-s="annule" data-id="${r.id}">Annuler ${r.cliente_id ? "son" : "le"} rendez-vous</button></div>`
+    : `<div class="sous" style="margin-top:14px">${{ fini: "Rendez-vous fini", absente: "Absence", annule: "Annulé" }[r.statut]}</div><div class="petits">${r.statut === "annule" ? `<button data-a="rdv-suppr" data-id="${r.id}">Supprimer le créneau</button>` : `<button data-a="statut" data-s="prevu" data-id="${r.id}">Remettre comme prévu</button>`}</div>`}`);
 }
 let N = {};
 function feuilleNouveau(m) {   /* 17/11 (Marie) : d'abord la cliente, puis la prestation, puis l'heure */
@@ -418,7 +418,7 @@ function feuilleNouveau(m) {   /* 17/11 (Marie) : d'abord la cliente, puis la pr
      les prestations sur une seule ligne qui glisse, le bouton dit l'heure de fin. */
   const hh = `${String(Math.floor(N.m / 60)).padStart(2, "0")}:${String(N.m % 60).padStart(2, "0")}`;
   ouvre(`<div class="n-tete"><h3>Nouveau rendez-vous</h3><div class="n-ph"><span class="n-p"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>${COURT[(j.getDay() + 6) % 7]}. ${j.getDate()} ${MOISC[j.getMonth()]}</span><label class="n-p n-ph-h"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="n-h-t">${hh.replace(/^0/, "")}</span><input id="n-h" type="time" value="${hh}" step="900" aria-label="Heure"></label></div></div>
-    <div style="display:flex;gap:8px;align-items:center"><input class="champ" id="n-cli" placeholder="Tape la 1re lettre : A, B, C…" autocomplete="off" autocapitalize="words" style="flex:1;min-width:0;margin:0"><button class="n-plus" data-a="n-neuve" id="n-neuve" aria-label="Nouvelle cliente"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="8" r="3.4"/><path d="M3.8 19c.6-3.4 3.2-5.4 6.2-5.4s5.6 2 6.2 5.4"/><path d="M19 8v6M16 11h6"/></svg></button></div><div id="n-sug" class="n-sug"></div><datalist id="n-cl">${S.clientes.map(c => `<option value="${esc(nomCli(c))}">`).join("")}</datalist>
+    <div style="display:flex;gap:8px;align-items:center"><input class="champ" id="n-cli" placeholder="Tape la 1re lettre : A, B, C…" autocomplete="off" autocapitalize="words" style="flex:1;min-width:0;margin:0"><button class="n-plus" data-a="n-neuve" id="n-neuve" aria-label="Nouvelle fiche"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="8" r="3.4"/><path d="M3.8 19c.6-3.4 3.2-5.4 6.2-5.4s5.6 2 6.2 5.4"/><path d="M19 8v6M16 11h6"/></svg></button></div><div id="n-sug" class="n-sug"></div><datalist id="n-cl">${S.clientes.map(c => `<option value="${esc(nomCli(c))}">`).join("")}</datalist>
     <div id="n-neuve-z" hidden><div class="lab2">Son téléphone <small style="text-transform:none;letter-spacing:0;opacity:.6">facultatif</small></div><input class="champ" id="n-tel" inputmode="tel" placeholder="06 12 34 56 78" autocomplete="off"></div>
     <div class="lab2">Prestation</div><div class="chips n-glisse">${P.map((p, i) => `<button class="chip" data-np="${i}">${esc(p.nom)}<span>${duree(p.duree || 60)}</span></button>`).join("") || '<span class="sous">Ajoute tes prestations dans Réglages</span>'}</div>
     <button class="btn" data-a="nouveau-ok" style="margin-top:16px">Enregistrer</button>`);
@@ -478,11 +478,11 @@ document.addEventListener("click", e => { if (e.target.id === "dc-j" && e.target
 function feuilleCliente(id) {
   const c = id ? S.clientes.find(x => x.id === id) || {} : {};
   const w = id && (S.vis || {})[id];
-  ouvre(`<h3>${id ? esc(nomCli(c)) : "Nouvelle cliente"}</h3>${w && (w.n || w.proch) ? `<div class="sous" style="text-align:left;margin:4px 0 0">${w.n ? w.n + " visite" + (w.n > 1 ? "s" : "") + (w.der ? " · dernière le " + jourCourt(w.der) : "") : "Pas encore venue"}${w.proch ? " · prochain rendez-vous le " + jourCourt(w.proch) : ""}</div>` : ""}<div class="form" style="margin-top:12px">
+  ouvre(`<h3>${id ? esc(nomCli(c)) : "Nouvelle fiche"}</h3>${w && (w.n || w.proch) ? `<div class="sous" style="text-align:left;margin:4px 0 0">${w.n ? w.n + " visite" + (w.n > 1 ? "s" : "") + (w.der ? " · dernière le " + jourCourt(w.der) : "") : "Aucune visite"}${w.proch ? " · prochain rendez-vous le " + jourCourt(w.proch) : ""}</div>` : ""}<div class="form" style="margin-top:12px">
     <label>Prénom<input id="c-p" value="${esc(c.prenom)}" autocomplete="off" autocapitalize="words"></label><label>Nom<input id="c-n" value="${esc(c.nom)}" autocomplete="off" autocapitalize="words"></label>
-    <label>Téléphone<input id="c-t" value="${esc(c.telephone)}" inputmode="tel"></label><label>Instagram<input id="c-ig" value="${c.instagram ? "@" + esc(c.instagram) : ""}" placeholder="@son.compte" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label><label>E-mail<input id="c-e" value="${esc(c.email)}" inputmode="email"></label>
+    <label>Téléphone<input id="c-t" value="${esc(c.telephone)}" inputmode="tel"></label><label>E-mail<input id="c-e" value="${esc(c.email)}" inputmode="email"></label>
     <label><span>Anniversaire <small>facultatif</small></span><input id="c-a" type="date" value="${esc(c.anniversaire || "")}"></label></div>
-    <label style="display:flex;align-items:center;gap:10px;margin:12px 2px 0;font-size:13.5px;text-align:left"><input id="c-oka" type="checkbox" ${c.ok_sms_anniv ? "checked" : ""} style="width:20px;height:20px;flex:none">Lui envoyer un SMS pour son anniversaire (elle est d’accord)</label>
+    <label style="display:flex;align-items:center;gap:10px;margin:12px 2px 0;font-size:13.5px;text-align:left"><input id="c-oka" type="checkbox" ${c.ok_sms_anniv ? "checked" : ""} style="width:20px;height:20px;flex:none">Lui envoyer un SMS pour son anniversaire (accord donné)</label>
     <div class="lab2">Notes</div><textarea class="msg" id="c-no" rows="1" placeholder="Par exemple : aime les formes amande">${esc(c.notes)}</textarea>
     <button class="btn" data-a="cli-ok" data-id="${id || ""}">${id ? "Enregistrer" : "Ajouter"}</button>`);
 }
@@ -524,7 +524,16 @@ const CAISSE = () => S.profil.caisse_active !== false;
 const ticketDe = r => (S.tickets || []).find(t => t.rendez_vous_id === r.id);
 const resteDe = r => Math.max(0, (+r.prix || 0) - (r.acompte_paye ? +r.acompte || 0 : 0));
 const duMois = () => { const m = new Date(); return (S.tickets || []).filter(t => { const d = new Date(t.cree_le); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }); };
-const totalMois = () => duMois().reduce((a, t) => a + (+t.total || 0), 0);
+/* 09/12 (D241, idée de Marie : « une fille qui commence l'appli au milieu du mois ») : « Déjà encaissé avant Loginail ».
+   Un seul montant pour le mois où elle commence ; il s'ajoute au total du mois et à l'URSSAF, il ne fait pas de ticket. */
+const cleMois = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+const avantLog = () => { const a = S.profil.deja_encaisse; return a && a.mois === cleMois(new Date()) ? a : null; };
+const montantAvant = () => +(avantLog()?.montant) || 0;
+/* le même montant pour Mon bilan (suite.js, depenses.js) et la déclaration URSSAF (urssaf.js) : compté si son mois tombe dans [de, a[ */
+function avantEntre(de, a) { const x = S.profil && S.profil.deja_encaisse, m = x && /^(\d{4})-(\d\d)$/.exec(x.mois || ""); if (!m || !(+x.montant > 0)) return 0;
+  const d = new Date(+m[1], +m[2] - 1, 1); return d >= de && d < a ? +x.montant : 0; }
+const premierMois = () => cleMois(new Date(S.profil.cree_le || S.user?.created_at || Date.now())) === cleMois(new Date());
+const totalMois = () => duMois().reduce((a, t) => a + (+t.total || 0), 0) + montantAvant();
 const legal = () => { const D = (S.site && S.site.donnees) || {}, L = D.legal || {};
   return { salon: L.entreprise || D.nom || S.profil.nom_salon || "", nomComplet: L.nomComplet || "", adresse: L.adresse || [D.rue, [D.cp, D.ville].filter(Boolean).join(" ")].filter(Boolean).join(", "), siret: L.siret || "", tvaNon: L.tvaNon !== false }; };
 let K = {};
@@ -564,7 +573,7 @@ function feuilleEncaisser(id) {
       ${r.acompte_paye && +r.acompte ? `<div class="nt-l nt-g"><span>Acompte déjà payé</span><b>− ${euros(+r.acompte)}</b></div>` : ""}<div class="nt-l nt-g"><span>Payé au salon</span><b data-k-reste>${ecritEuros(reste)}</b></div>
       <div class="nt-pied">${lg.tvaNon ? "TVA non applicable, art. 293 B du CGI · " : ""}${lg.siret ? "SIRET " + esc(lg.siret) : '<span style="color:#A04A4A">SIRET à compléter dans Mon site</span>'}</div></div>
     <button class="btn" data-a="encaisser-ok" style="margin-top:16px">${prixDe(r.prix) == null ? "Écris le prix final" : "Encaisser " + ecritEuros(reste)}</button>
-    <div style="text-align:center;font-size:12.5px;color:var(--v-doux,#776D64);margin-top:10px;line-height:1.45">Ensuite, elle scanne le QR code : son ticket arrive sur son téléphone.</div>`);
+    <div style="text-align:center;font-size:12.5px;color:var(--v-doux,#776D64);margin-top:10px;line-height:1.45">Ensuite, un scan du QR code, et le ticket arrive sur le téléphone.</div>`);
   if (K.cc) majFinal();
 }
 /* 04/12 (T-47) : encaisser sans laisser l'argent « dans le vide ». Le serveur ne sait pas encore tout faire d'un coup (proposition :
@@ -621,7 +630,7 @@ async function encaisser(total) {
 }
 function montreQR(t) {
   let svg = ""; try { const q = qrcode(0, "M"); q.addData(TICKET_URL(t.id)); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) {}
-  ouvre(`<h3>Son ticket, si elle le veut</h3><div class="sous">Elle scanne avec l’appareil photo de son téléphone et garde son ticket.<br>Elle n’en veut pas ? Pas de souci, touche « C’est bon ».</div>
+  ouvre(`<h3>Le ticket, si besoin</h3><div class="sous">Un scan avec l’appareil photo du téléphone, et le ticket est gardé.<br>Pas besoin de ticket ? Touche « C’est bon ».</div>
     <div style="width:220px;margin:6px auto 18px;background:#fff;border-radius:18px;padding:12px">${svg}</div>
     <button class="btn" data-a="fermer">C’est bon, encaissé ✓</button>`);
 }
@@ -631,12 +640,18 @@ function feuilleCaisse() {
   const auj = L.filter(t => memeJour(new Date(t.cree_le), m));
   ouvre(`<h3>Ma caisse</h3><div class="sous">${MOIS[m.getMonth()]} ${m.getFullYear()}</div>
     <div class="liste"><div class="ligne"><div class="t">Utiliser la caisse<span>Facultatif, tu l’arrêtes quand tu veux</span></div><button class="sw${CAISSE() ? " on" : ""}" data-a="caisse-sw"></button></div></div>
-    <div class="noire cs-noire" style="text-align:center;margin-top:12px"><small class="cs-lab">Encaissé ce mois-ci</small><div class="cs-tot">${euros(totalMois()) || "0 €"}</div><small class="cs-lab">${L.length} ticket${L.length > 1 ? "s" : ""}</small></div>
-    <div class="liste" style="margin-top:10px">${[["especes", "Espèces"], ["carte", "Carte"], ["virement", "Virement"]].map(x => `<div class="ligne"><div class="t">${x[1]}</div><em>${euros(par(x[0])) || "0 €"}</em></div>`).join("")}<div class="ligne"><div class="t">Acomptes en ligne</div><em>${euros(enl) || "0 €"}</em></div></div>
+    <div class="noire cs-noire" style="text-align:center;margin-top:12px"><small class="cs-lab">Encaissé ce mois-ci</small><div class="cs-tot">${euros(totalMois()) || "0 €"}</div><small class="cs-lab">${L.length} ticket${L.length > 1 ? "s" : ""}${montantAvant() ? ", et " + euros(montantAvant()) + " avant Loginail" : ""}</small></div>
+    ${premierMois() && !avantLog() ? `<div class="avl-carte"><b>Tu as commencé Loginail en cours de mois ?</b><span>Ajoute ce que tu avais déjà encaissé depuis le 1er ${MOIS[m.getMonth()]}. Ton total et ta déclaration URSSAF seront justes.</span><button class="btn" data-a="avant">Ajouter ce montant</button><div class="petits"><button data-a="avant-non">Pas besoin</button></div></div>` : ""}
+    <div class="liste" style="margin-top:10px">${montantAvant() ? `<div class="ligne" data-a="avant"><div class="t">Avant Loginail<span>Touche pour modifier</span></div><em>${euros(montantAvant())}</em><span class="fl">›</span></div>` : ""}${[["especes", "Espèces"], ["carte", "Carte"], ["virement", "Virement"]].map(x => `<div class="ligne"><div class="t">${x[1]}</div><em>${euros(par(x[0])) || "0 €"}</em></div>`).join("")}<div class="ligne"><div class="t">Acomptes en ligne</div><em>${euros(enl) || "0 €"}</em></div></div>
     <div class="liste" style="margin-top:10px"><div class="ligne"><div class="t">À déclarer à l’URSSAF<span>Le total du mois, prêt pour ta déclaration</span></div><em>${euros(totalMois()) || "0 €"}</em></div></div>
     <button class="btn" data-a="livre" style="margin-top:12px">Télécharger mon livre des recettes</button>
     <div class="k">Aujourd’hui</div>${auj.length ? `<div class="liste">${auj.map(t => `<div class="ligne" data-a="qr-voir" data-t="${t.id}"><div class="t">${esc(t.details?.cliente || "")}<span>${esc((t.details?.lignes || [])[0]?.nom || "")}, ${NOM_MOYEN[t.moyen] || ""}</span></div><em>${euros(t.total)}</em><span class="fl">›</span></div>`).join("")}</div>` : '<div class="blanche vide"><b>Rien encaissé aujourd’hui</b><span>Les tickets apparaissent ici.</span></div>'}`);
 }
+function feuilleAvant() { const a = avantLog(), m = new Date(), v = a && +a.montant ? String(a.montant).replace(".", ",") : "";
+  ouvre(`<h3>Déjà encaissé avant Loginail</h3><div class="sous">Tout ce que tu as encaissé depuis le 1er ${MOIS[m.getMonth()]}, avant d’utiliser l’appli : espèces, carte et virement.</div>
+    <label class="avl-champ"><input id="av-m" inputmode="decimal" autocomplete="off" placeholder="0" value="${v}" aria-label="Montant en euros"><span>€</span></label>
+    <div class="sous" style="margin-top:10px">Il s’ajoute à « Encaissé ce mois-ci » et à ta déclaration URSSAF. Il ne crée pas de ticket.</div>
+    <button class="btn" data-a="avant-ok" style="margin-top:14px">Enregistrer</button>${v ? `<div class="petits"><button data-a="avant-x">Enlever ce montant</button></div>` : ""}`); }
 /* 27/11 (Marie : « ça oui ») : le livre des recettes d'UN MOIS au choix ou de TOUTE L'ANNÉE (avant : le mois en cours seulement,
    alors qu'il faut le garder et que le comptable le demande en janvier). Lu sur le serveur (S.tickets ne garde que 2 mois). */
 const LIVRE = { an: new Date().getFullYear() };
@@ -670,7 +685,15 @@ async function livreDesRecettes(an, mois /* null = toute l'année */) {
 #E .lv-ans button.on{background:#fff;color:var(--v-fonce,#1E1C1B);box-shadow:0 2px 8px -4px rgba(0,0,0,.3)}
 #E .lv-mois{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 #E .lv-mois button{min-height:44px;border-radius:14px;border:1px solid rgba(30,28,27,.12);background:#fff;font:inherit;font-size:14px;color:inherit;cursor:pointer;transition:transform .12s}
-#E .lv-mois button:active{transform:scale(.96)}#E .lv-mois button:disabled{opacity:.35;cursor:default}`;
+#E .lv-mois button:active{transform:scale(.96)}#E .lv-mois button:disabled{opacity:.35;cursor:default}
+#E .avl-carte{display:flex;flex-direction:column;gap:6px;text-align:left;padding:18px 16px 12px;margin-top:10px;background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(28,43,75,.06)}
+#E .avl-carte b{font-size:16px;line-height:1.3}
+#E .avl-carte>span{font-size:14px;line-height:1.45;color:var(--gris,#776D64)}
+#E .avl-carte .btn{margin-top:10px}#E .avl-carte .petits{margin-top:4px}
+#E .avl-champ{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:20px 0 4px;padding:12px 18px;border-radius:20px;background:#fff;border:1px solid rgba(30,28,27,.14)}
+#E .avl-champ:focus-within{border-color:var(--v-acc,#B03562)}
+#E .avl-champ input{width:5ch!important;height:auto!important;border:0!important;background:none!important;box-shadow:none!important;font:inherit;font-size:42px!important;font-weight:600!important;line-height:1.1!important;text-align:right;color:inherit;outline:0;padding:0!important;font-variant-numeric:tabular-nums}
+#E .avl-champ span{font-size:30px;font-weight:500}`;
   document.head.appendChild(st); })();
 
 /* ---------- Photos de mes ongles (réalisations) : ajouter, enlever ---------- */
@@ -695,7 +718,7 @@ E.addEventListener("change", ev => { if (ev.target.id !== "ph-in") return; const
 /* 21/11 : une seule mise à jour par image, même si elle tape vite ; la case n'est plus refaite (voir garde) */
 let _rc = 0; E.addEventListener("input", ev => { if (ev.target.id === "cherche") { S.cherche = ev.target.value; if (_rc) return; _rc = requestAnimationFrame(() => { _rc = 0; rendu(); const i = $("#cherche", E); if (i && document.activeElement !== i) { const pos = i.value.length; i.focus(); i.setSelectionRange(pos, pos); } }); } });
 /* 04/12 (T-45) : les boutons d'app2.js protégés du double toucher (__unSeul, modules/fix-donnees-memoire.js) ; « encaisser-ok » se protège déjà lui-même */
-const GARDE_1 = new Set(["nouveau-ok", "cli-ok", "presta-ok", "presta-suppr", "statut", "rdv-suppr", "decaler-ok", "site-ok", "salon-ok", "caisse-sw", "resa-sw", "export", "livre-dl"]);
+const GARDE_1 = new Set(["nouveau-ok", "cli-ok", "presta-ok", "presta-suppr", "statut", "rdv-suppr", "decaler-ok", "site-ok", "salon-ok", "caisse-sw", "avant-ok", "resa-sw", "export", "livre-dl"]);
 E.addEventListener("click", async ev => {
   const t = ev.target;
   const hr = t.closest("[data-href]"); if (hr) { if (hr.hasAttribute("data-neuf")) window.open(hr.dataset.href, "_blank", "noopener"); else location.href = hr.dataset.href; return; }
@@ -727,7 +750,7 @@ E.addEventListener("click", async ev => {
     else if (k === "sem") { S.lundi = plusJours(S.lundi, +a.dataset.n); S.jour = plusJours(S.jour, +a.dataset.n); await chargeSemaine(); rendu(); }
     else if (k === "creneau") feuilleNouveau(+a.dataset.m);
     else if (k === "nouveau") feuilleNouveau(null);
-    else if (k === "n-neuve") { $("#n-neuve-z", E).hidden = false; a.classList.add("on"); const c = $("#n-cli", E); c.placeholder = "Nouvelle cliente : prénom et nom"; c.removeAttribute("list"); c.focus(); }
+    else if (k === "n-neuve") { $("#n-neuve-z", E).hidden = false; a.classList.add("on"); const c = $("#n-cli", E); c.placeholder = "Nouvelle fiche : prénom et nom"; c.removeAttribute("list"); c.focus(); }
     else if (k === "mois") { S.moisOuvert = !S.moisOuvert; S.moisVu = new Date(S.jour.getFullYear(), S.jour.getMonth(), 1); rendu(); }
     else if (k === "mois-nav") { S.moisVu = new Date(S.moisVu.getFullYear(), S.moisVu.getMonth() + +a.dataset.n, 1); rendu(); }
     else if (k === "mois-j") { S.jour = new Date(a.dataset.d); S.lundi = lundiDe(S.jour); S.moisOuvert = false; await chargeSemaine(); rendu(); }
@@ -748,7 +771,7 @@ E.addEventListener("click", async ev => {
       const annul = !c0 || new Date(r0.debut) < new Date() ? "Rendez-vous annulé" : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((c0.email || "").trim()) ? "Annulé · la cliente reçoit un e-mail dans 1 minute" : "Annulé · pense à prévenir la cliente (pas d’e-mail)";
       /* 02/12 : on montre tout de suite le nouvel état, la relecture du serveur se fait derrière (plus d'attente) */
       if (r0) { r0.statut = a.dataset.s; if (a.dataset.s === "annule") r0.annule_le = new Date().toISOString(); }
-      ferme(); rendu(); dit({ fini: "C’est noté ✓", absente: "Marquée pas venue", annule: annul, prevu: "Remis comme prévu" }[a.dataset.s]); relitDerriere(); }
+      ferme(); rendu(); dit({ fini: "C’est noté ✓", absente: "Absence notée", annule: annul, prevu: "Remis comme prévu" }[a.dataset.s]); relitDerriere(); }
     /* 17/11 (Marie) : rendez-vous annulé → « Supprimer le créneau » : il disparaît de l'agenda.
        Si la pro vient d'annuler et que l'e-mail « Rendez-vous annulé » n'est pas encore parti (il part 1 minute après), on attend 2 minutes avant d'effacer pour de bon. */
     else if (k === "rdv-suppr") { const id = a.dataset.id, r0 = (S.rdv || []).concat(S.cloche || []).find(x => x.id === id);
@@ -782,8 +805,9 @@ E.addEventListener("click", async ev => {
       ferme(); rendu(); dit("Rendez-vous décalé ✓"); relitDerriere(); }
     else if (k === "cli-nouv") feuilleCliente(null);
     else if (k === "cli-ok") { const v = { prenom: majMots($("#c-p", E).value.trim()), nom: majMots($("#c-n", E).value.trim()) || null, telephone: $("#c-t", E).value.trim() || null, email: $("#c-e", E).value.trim() || null, anniversaire: $("#c-a", E).value || null, notes: $("#c-no", E).value.trim() || null, ok_sms_anniv: !!($("#c-oka", E) && $("#c-oka", E).checked), instagram: igPropre($("#c-ig", E) && $("#c-ig", E).value) || null };
+      if (!$("#c-ig", E)) delete v.instagram;   /* 09/12 (Marie) : plus de case Instagram ; on ne touche pas à celui déjà enregistré */
       if (!v.prenom && v.instagram) v.prenom = "@" + v.instagram;   /* 21/11 : une cliente venue par Insta, sans prénom connu */
-      if (!v.prenom) return dit("Écris au moins son prénom ou son Instagram"); const id = a.dataset.id;
+      if (!v.prenom) return dit("Écris au moins son prénom"); const id = a.dataset.id;
       /* 04/12 (T-48) : la case « Notes » cachée (ou pas touchée) ne réécrit plus le bloc des notes : une dette ou un point de fidélité noté entre-temps reste */
       { const tn = $("#c-no", E); if (id && tn && (tn.style.display === "none" || tn.value === tn.defaultValue)) delete v.notes; }
       const { data: ligne, error } = id ? await sb.from("clientes").update(v).eq("id", id).select().maybeSingle() : await sb.from("clientes").insert(v).select().single(); if (error) return oups(error);
@@ -818,6 +842,12 @@ E.addEventListener("click", async ev => {
     else if (k === "qr-voir") { const t = (S.tickets || []).find(x => x.id === a.dataset.t); if (t) montreQR(t); }
     else if (k === "caisse") feuilleCaisse();
     else if (k === "caisse-sw") { const on = !CAISSE(); const { data, error } = await sb.from("profils").update({ caisse_active: on }).eq("id", S.user.id).select().single(); if (error) return oups(error); S.profil = data; feuilleCaisse(); rendu(); dit(on ? "Caisse activée" : "Caisse arrêtée · tes tickets sont gardés"); }
+    else if (k === "avant") feuilleAvant();
+    else if (k === "avant-ok" || k === "avant-x" || k === "avant-non") { const v = { mois: cleMois(new Date()) };
+      if (k === "avant-ok") { const s = String($("#av-m", E)?.value || "").replace(/[\s€]/g, "").replace(",", "."); if (!/^\d+(\.\d{1,2})?$/.test(s) || +s <= 0) { $("#av-m", E)?.focus(); return dit("Écris un montant, par exemple 640"); } v.montant = +s; }
+      else if (k === "avant-non") v.non = true;
+      const { data, error } = await sb.from("profils").update({ deja_encaisse: v }).eq("id", S.user.id).select().single(); if (error) return oups(error); S.profil = data; feuilleCaisse(); rendu();
+      dit(k === "avant-ok" ? "Ajouté à ton total ✓" : k === "avant-x" ? "Montant enlevé" : "C’est noté"); }
     else if (k === "livre") feuilleLivre();
     else if (k === "livre-an") { LIVRE.an = +a.dataset.y; feuilleLivre(); }
     else if (k === "livre-dl") await livreDesRecettes(+a.dataset.y, a.dataset.m == null ? null : +a.dataset.m);
@@ -830,7 +860,7 @@ E.addEventListener("click", async ev => {
     else if (k === "suppr") feuilleSuppr();
     else if (k === "suppr-ok") { if (($("#suppr-ok", E).value || "").trim().toUpperCase() !== "SUPPRIMER") return dit("Écris SUPPRIMER pour confirmer");
       a.disabled = true; a.textContent = "Suppression…"; if (window.__prestaFiche && !(await window.__prestaFiche.effaceTout())) { a.disabled = false; a.textContent = "Supprimer définitivement"; return dit("Tes photos n’ont pas toutes pu être effacées : réessaie avec une bonne connexion."); } const { error } = await sb.rpc("supprimer_mon_compte"); if (error) { a.disabled = false; a.textContent = "Supprimer définitivement"; return oups(error); }
-      try { localStorage.removeItem("loginail-brouillon"); } catch (e) {} await sb.auth.signOut(); S.user = null; ecranConnexion(); }
+      try { localStorage.removeItem("loginail-brouillon"); } catch (e) {} oublieInstant(); await sb.auth.signOut(); S.user = null; ecranConnexion(); }
     else if (k === "aide") window.open("https://wa.me/33745266189?text=" + encodeURIComponent("Bonjour Loginail, j’ai besoin d’aide : "), "_blank", "noopener");   /* 12/11 (Marie) : WhatsApp, son numéro pour commencer */
     else if (k === "lien") window.open("https://loginail.fr/mentions-legales.html?appli=1", "_blank", "noopener");
     else if (k === "lien2") window.open("https://loginail.fr/confidentialite.html?appli=1", "_blank", "noopener");
@@ -838,7 +868,7 @@ E.addEventListener("click", async ev => {
     else if (k === "reessayer") { const { data } = await sb.auth.getSession(); S.user = null; demarre(data.session); }
     /* 26/11 (Marie : « se déconnecter, faut un "vous voulez vraiment vous déconnecter ?" ») : on demande d'abord (au « tu », D67) */
     else if (k === "deco" && S.user && $(".feuille .fc", E)) ouvre(`<h3>Tu veux vraiment te déconnecter ?</h3><div class="sous">Tes rendez-vous et tes clientes restent bien enregistrés.</div><button class="btn" data-a="fermer" style="width:100%;margin-top:18px">Rester connectée</button><button class="btn clair" data-a="deco-oui" style="width:100%;margin-top:8px">Me déconnecter</button>`);   /* 04/12 (R-37) : le bouton plein = rester */
-    else if (k === "deco" || k === "deco-oui") { if (k === "deco-oui") ferme(); await sb.auth.signOut(); S.user = null; ecranConnexion(); }
+    else if (k === "deco" || k === "deco-oui") { if (k === "deco-oui") ferme(); oublieInstant(); await sb.auth.signOut(); S.user = null; ecranConnexion(); }
   } catch (e) { oups(e); } finally { if (unSeul) unSeul(); }
 });
 
@@ -883,8 +913,19 @@ async function rangeBrouillonOublie(user, b0) {
     if (!/duplicate|unique/i.test(error.message)) throw error; }
   if (!b0 && !window.SB_DEMO) await sb.auth.updateUser({ data: { brouillon: null } });
 }
+/* 08/12 : le « dernier écran » gardé dans le téléphone (une seule case, d'UN compte), pour ouvrir l'appli tout de suite.
+   Effacé à la déconnexion ; jamais montré à un autre compte ; ignoré s'il a plus de 14 jours. */
+const INSTANT = "loginail-instant";
+function lisInstant(qui) { try { const o = JSON.parse(localStorage.getItem(INSTANT) || "null");
+    if (!o || o.u !== qui || !o.d || Date.now() - o.t > 14 * 864e5) return null; return o.d; } catch (e) { return null; } }
+function gardeInstant() { if (!S.user || !S.pret) return; const d = {};
+  ["profil", "prestations", "clientes", "site", "rdv", "cloche", "tickets", "vis"].forEach(k => { if (S[k] !== undefined) d[k] = S[k]; });
+  try { localStorage.setItem(INSTANT, JSON.stringify({ u: S.user.id, t: Date.now(), d })); } catch (e) { try { localStorage.removeItem(INSTANT); } catch (x) {} } }
+const oublieInstant = () => { try { localStorage.removeItem(INSTANT); } catch (e) {} };
+document.addEventListener("visibilitychange", () => { if (document.hidden) gardeInstant(); });   /* l'appli passe derrière : on garde l'écran du moment */
+addEventListener("pagehide", gardeInstant);
 async function demarre(session) {
-  if (!session) { S.user = null; ecranConnexion(); return; }
+  if (!session) { S.user = null; oublieInstant(); ecranConnexion(); return; }   /* 08/12 : déconnectée (où que ce soit) = plus de dernier écran gardé */
   S.cxNeuve = false;
   document.documentElement.classList.remove("cx-ordi", "cx-direct"); /* 19/11 : on sort de la page de connexion ordinateur */
   /* 18/11 : au lancement, getSession et onAuthStateChange appellent tous les deux demarre → un seul chargement à la fois */
@@ -892,7 +933,19 @@ async function demarre(session) {
   S.demarre = session.user.id; setTimeout(() => { if (S.demarre === session.user.id && !S.pret) S.demarre = null; }, 20000);
   S.user = session.user; S.pret = false; S.onglet = "acc"; /* 17/11 (Marie) : après une connexion, toujours l'Accueil */ E.innerHTML = '<div class="charge">LOGINAIL</div>';
   /* 18/11 : « pret » = tout est chargé et affiché ; la notification attend ce moment pour ouvrir son rendez-vous */
-  try { S.bloque = false; if (await compteBloque()) { S.demarre = null; return ecranInactif(); } try { await rangeBrouillonOublie(session.user); } catch (e) { console.error(e); } await chargeTout(); squelette(); rendu(); S.pret = true; S.demarre = null; document.dispatchEvent(new Event("loginail-pret")); } catch (e) { S.demarre = null; console.error(e); E.innerHTML = '<div class="charge" style="flex-direction:column;gap:14px">Connexion impossible<span style="font-size:13px;letter-spacing:0;opacity:.7;text-transform:none">Vérifie ta connexion internet.</span><button class="btn" data-a="reessayer" style="width:auto;padding:12px 26px">Réessayer</button><button class="lien-t" data-a="deco">Se déconnecter</button></div>'; }
+  /* 08/12 (Marie : « ça dure 2 s quand j'ouvre l'appli ; j'aime bien la banque et Insta ») : avant, le logo restait tant qu'internet n'avait pas
+     tout rendu (4 ou 5 allers-retours ≈ 2 s). Maintenant, comme Instagram : l'appli montre TOUT DE SUITE son dernier écran gardé dans le téléphone
+     (même compte, moins de 14 jours), le logo part à 0,45 s, et les nouveautés arrivent derrière sans rien bouger. */
+  const inst = lisInstant(session.user.id);
+  if (inst) { if (document.readyState === "loading") await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));
+    if (S.user && S.user.id === session.user.id) { Object.assign(S, inst); squelette(); rendu(); } }
+  const affiche = inst && E.querySelector(".ong");
+  try { S.bloque = false; if (await compteBloque()) { S.demarre = null; return ecranInactif(); } try { await rangeBrouillonOublie(session.user); } catch (e) { console.error(e); } await chargeTout();
+    if (!affiche || !E.querySelector(".ong")) { squelette(); rendu(); }
+    else if (!E.classList.contains("fe")) { const v = E.querySelector(".vue.on"), y = v ? v.scrollTop : 0; rendu(); const v2 = E.querySelector(".vue.on"); if (v2) v2.scrollTop = y; }   /* une feuille ouverte n'est pas refermée : la page se met à jour au prochain affichage */
+    S.pret = true; S.demarre = null; gardeInstant(); document.dispatchEvent(new Event("loginail-pret")); } catch (e) { S.demarre = null; console.error(e);
+    if (affiche && S.user && E.querySelector(".ong")) { dit("Pas de connexion : tes dernières infos"); return; }   /* sans réseau, elle garde son dernier écran au lieu d'une page d'erreur */
+    E.innerHTML = '<div class="charge" style="flex-direction:column;gap:14px">Connexion impossible<span style="font-size:13px;letter-spacing:0;opacity:.7;text-transform:none">Vérifie ta connexion internet.</span><button class="btn" data-a="reessayer" style="width:auto;padding:12px 26px">Réessayer</button><button class="lien-t" data-a="deco">Se déconnecter</button></div>'; }
 }
 sb.auth.onAuthStateChange((_e, s) => setTimeout(() => demarre(s), 0));
 /* 21/11 : les boutons des mails mènent à app.loginail.fr/?token_hash=…&type=… (plus vers supabase.co = spams) : on valide le jeton ici */

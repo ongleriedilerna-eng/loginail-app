@@ -132,7 +132,7 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
       const pc = q(".v-prochain"), ch = q(".v-chiffres");
       if (pc && ch) pc.appendChild(ch); else if (ch) ch.remove();   /* 04/12 (corrections A-02) : sans carte, les chiffres ne restent pas seuls en bas */
       if (pc) { const g = pc.querySelector(".v-grand b"); if (g && /^\d{1,2}:\d{2}$/.test(g.textContent.trim())) { const [hh, mm] = g.textContent.trim().split(":"); g.textContent = +mm ? `${+hh} h ${mm}` : `${+hh} h`; }
-        const lab = pc.querySelector(".v-lab"); if (lab && /^Prochaine? (cliente|rendez-vous)$/i.test(lab.textContent.trim())) lab.textContent = "Ta prochaine cliente";
+        const lab = pc.querySelector(".v-lab"); if (lab && /^Prochaine? (cliente|rendez-vous)$/i.test(lab.textContent.trim())) lab.textContent = "Prochain rendez-vous";
         const av = pc.querySelector(".v-cli .v-av"), r = (S.rdv || []).find(x => x.id === pc.dataset.rdv);
         if (av && r && r.clientes) av.textContent = ((String(r.clientes.prenom || "").replace(/^@+/, "")[0] || "") + (String(r.clientes.nom || "")[0] || "")).toUpperCase() || av.textContent; }
       /* ce qui n'est plus sur l'Accueil (Marie, v9) : les places libres, la liste du jour (dans le Planning), Mon site (son onglet) */
@@ -150,8 +150,8 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
         if (!rd.length && HO.length && !ouvert(dem)) { const tous = new Map(); (S.tous || []).concat(S.rdv || []).forEach(r => tous.set(r.id, r));
           for (let i = 1; i <= 14; i++) { const d = plusJours(dem, i), l = [...tous.values()].filter(r => r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), d)).sort((a, b) => new Date(a.debut) - new Date(b.debut));
             if (l.length || ouvert(d)) { titreDem = "Demain, tu es fermée"; dem2 = d; rd2 = l; break; } } } }
-      const demain = rd2 !== rd ? ligne({ ic: "agenda", t: `${JOURS[(dem2.getDay() + 6) % 7]} ${dem2.getDate()} ${MOIS[dem2.getMonth()]}`, s: rd2.length ? `${rd2.length} cliente${rd2.length > 1 ? "s" : ""}, de ${hFin(new Date(rd2[0].debut))} à ${hFin(new Date(Math.max(...rd2.map(r => +new Date(r.fin)))))}` : "Personne pour l’instant", attr: ` data-v9="demain" data-d="${dem2.toISOString()}"`, fin: CHEV })
-        : ligne({ ic: "agenda", t: `${JOURS[(dem.getDay() + 6) % 7]} ${dem.getDate()} ${MOIS[dem.getMonth()]}`, s: rd.length ? `${rd.length} cliente${rd.length > 1 ? "s" : ""}, de ${hFin(new Date(rd[0].debut))} à ${hFin(new Date(Math.max(...rd.map(r => +new Date(r.fin)))))}` : "Personne pour l’instant", attr: ` data-v9="demain" data-d="${dem.toISOString()}"`, fin: CHEV });
+      const demain = rd2 !== rd ? ligne({ ic: "agenda", t: `${JOURS[(dem2.getDay() + 6) % 7]} ${dem2.getDate()} ${MOIS[dem2.getMonth()]}`, s: rd2.length ? `${rd2.length} rendez-vous, de ${hFin(new Date(rd2[0].debut))} à ${hFin(new Date(Math.max(...rd2.map(r => +new Date(r.fin)))))}` : "Personne pour l’instant", attr: ` data-v9="demain" data-d="${dem2.toISOString()}"`, fin: CHEV })
+        : ligne({ ic: "agenda", t: `${JOURS[(dem.getDay() + 6) % 7]} ${dem.getDate()} ${MOIS[dem.getMonth()]}`, s: rd.length ? `${rd.length} rendez-vous, de ${hFin(new Date(rd[0].debut))} à ${hFin(new Date(Math.max(...rd.map(r => +new Date(r.fin)))))}` : "Personne pour l’instant", attr: ` data-v9="demain" data-d="${dem.toISOString()}"`, fin: CHEV });
       /* 07/12 (Marie : « pense à leur demander leur numéro ; pour les filles qui ont la version à 49,99, c'est leur rappel auto, donc en haut de "Demain" carrément ») :
          avec Loginail Plus, chaque cliente de ce jour-là SANS numéro passe EN PREMIER sous « Demain » (sans numéro, pas de SMS la veille) ; un toucher ouvre sa fiche */
       let numDem = "";
@@ -160,7 +160,7 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
           const c = (S.clientes || []).find(x => x.id === r.cliente_id) || r.clientes;
           if (!c || String(c.telephone || "").replace(/\D/g, "").length >= 6) return "";
           const p = String(c.prenom || "").replace(/^@+/, "").trim() || nomCli(c) || "ta cliente";
-          return ligne({ ic: "tel", t: `Le numéro de ${esc(p)}`, s: `${hFin(new Date(r.debut))}, sinon pas de rappel SMS`, attr: ` data-cli="${esc(r.cliente_id)}"`, fin: `<button class="v9-agir" data-cli="${esc(r.cliente_id)}">Ajouter</button>` }); }).join(""); } } catch (x) { console.warn(x); }
+          return ligne({ ic: "tel", t: `Le numéro de ${esc(p)}`, s: `${hFin(new Date(r.debut))}, sinon pas de rappel SMS`, attr: ` data-cli="${esc(r.cliente_id)}" data-num-cli="${esc(r.cliente_id)}"`, fin: `<button class="v9-agir" data-cli="${esc(r.cliente_id)}" data-num-cli="${esc(r.cliente_id)}">Ajouter</button>` }); }).join(""); } } catch (x) { console.warn(x); }
       const racc = [ligne({ ic: "dispos", t: "Partager mes dispos", s: "Ta story de la semaine ou du mois",   /* 04/12 (corrections A-38) : on ne « clique » pas sur un téléphone */ attr: ' data-v9="dispos"', fin: CHEV })];
       if (at) racc.push(ligne({ ic: "sablier", t: "En attente d’une place", s: esc(qui.length > 1 ? qui.slice(0, -1).join(", ") + " et " + qui[qui.length - 1] : qui[0] || ""), attr: ' data-atp="voir"', fin: `<span class="v9-val">${nAtt}</span>${CHEV}` }));
       if (dp) racc.push(ligne({ ic: "bilan", t: "Mon bilan", s: esc((dp.querySelector("span") || {}).textContent || "Ce que tu as gagné ce mois-ci"),   /* 04/12 (corrections A-26) : le texte de depenses.js (avec Plus : « Pour toi ce mois-ci : 432 € ») */ attr: ' data-su="bilan"', fin: CHEV }));
@@ -178,7 +178,7 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
   };
 
   /* ---------- Planning ---------- */
-  const BILLET = `<i class="v9-billet" title="Elle te doit de l’argent" aria-label="Elle te doit de l’argent">${svg("billet", 12)}</i>`;
+  const BILLET = `<i class="v9-billet" title="Somme due" aria-label="Somme due">${svg("billet", 12)}</i>`;
   const hFr = t => t.replace(/\b(\d{1,2}):(\d{2})\b/g, (m, h, mn) => +mn ? `${+h} h ${mn}` : `${+h} h`);
   const ag0 = VUES.ag;
   VUES.ag = () => {
@@ -200,7 +200,7 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
       /* la ligne du jour : « Vendredi 4 décembre » à gauche, « 4 clientes » à droite */
       const k = f.querySelector(".pap") && (f.querySelector(".k.d118-k") || [...f.querySelectorAll(".k")].find(x => /rendez-vous|cliente/.test(x.textContent)));
       if (k) { const j = S.jour, n = (S.rdv || []).filter(r => r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), j)).length;
-        k.className = "k v9-jour"; k.innerHTML = `<b>${JOURS[(j.getDay() + 6) % 7]} ${j.getDate()} ${MOIS[j.getMonth()]}</b><span>${n ? n + " cliente" + (n > 1 ? "s" : "") : "Personne"}</span>`; }
+        k.className = "k v9-jour"; k.innerHTML = `<b>${JOURS[(j.getDay() + 6) % 7]} ${j.getDate()} ${MOIS[j.getMonth()]}</b><span>${n ? n + " rendez-vous" : "Personne"}</span>`; }
       return f.innerHTML;
     } catch (e) { console.error(e); return h; }
   };
@@ -488,7 +488,7 @@ html.v9 body #E .pro-carte.v9-plus .pro-b{position:static!important;display:bloc
   /* ---------- Liste d'attente : « Proposer » (v9) ----------
      Sur chaque personne en attente : un bouton « Proposer » qui ouvre une fenêtre
      avec le message modifiable, « Lui envoyer » (SMS), Instagram (copie) / L'appeler,
-     puis « Elle a dit oui » (nouveau rendez-vous), « Proposer à la suivante », « Elle a dit non ». */
+     puis « Elle a dit oui » (nouveau rendez-vous), « Proposer à la suivante », « C’est non ». */
   const PROP = { i: -1 };
   const ajoutePropose = () => {
     document.querySelectorAll(".at-ecran .at-p").forEach((p, i) => {
@@ -509,10 +509,10 @@ html.v9 body #E .pro-carte.v9-plus .pro-b{position:static!important;display:bloc
     PROP.num = num; PROP.ig = ig;
     ouvre(`<div class="v9-pr"><h3>Proposer la place à ${esc(nom)}</h3><p class="v9-pr-s">${esc(presta)}</p>`
       + `<label class="v9-pr-k">Ton message</label><textarea class="v9-pr-m" rows="5">${esc(msg)}</textarea>`
-      + (num ? `<a class="v9-pr-env" data-v9pe href="sms:${esc(num)}?&body=${encodeURIComponent(msg)}">Lui envoyer</a>` : `<p class="v9-pr-s">Pas de numéro pour elle.</p>`)
+      + (num ? `<a class="v9-pr-env" data-v9pe href="sms:${esc(num)}?&body=${encodeURIComponent(msg)}">Lui envoyer</a>` : `<p class="v9-pr-s">Pas de numéro dans la fiche.</p>`)
       + `<div class="v9-pr-2">${ig ? `<button data-v9pa="ig">Instagram</button>` : ""}${tel ? `<a href="${esc(tel)}">L'appeler</a>` : ""}</div>`
-      + `<div class="v9-pr-fin"><button class="oui" data-v9pa="oui">Elle a dit oui : je note le rendez-vous</button>`
-      + `<button data-v9pa="suiv">Proposer à la suivante</button><button data-v9pa="non">Elle a dit non</button></div></div>`);
+      + `<div class="v9-pr-fin"><button class="oui" data-v9pa="oui">C’est oui : je note le rendez-vous</button>`
+      + `<button data-v9pa="suiv">Proposer à la suivante</button><button data-v9pa="non">C’est non</button></div></div>`);
   };
   document.addEventListener("input", e => {
     if (!e.target.matches || !e.target.matches(".v9-pr-m")) return;

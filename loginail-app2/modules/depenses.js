@@ -33,7 +33,7 @@
   /* ---------- ce qu'elle a gagné (même calcul que Mon bilan de suite.js : rendez-vous faits, sans annulés ni absentes) ---------- */
   const gagne = (a, b) => { const now = new Date();
     return Math.round((S.tous || []).filter(r => r.cliente_id && r.statut !== "annule" && r.statut !== "absente" && new Date(r.debut) >= a && new Date(r.debut) < b && new Date(r.fin) <= now)
-      .reduce((s, r) => s + (+r.prix || 0), 0)); };
+      .reduce((s, r) => s + (+r.prix || 0), 0) + (typeof avantEntre === "function" ? avantEntre(a, b) : 0)); };   /* D241 : + « Déjà encaissé avant Loginail » */
   /* les dépenses comptées dans un mois : celles notées ce mois-là + celles « tous les mois » qui courent encore */
   const duMois = m0 => { const m1 = moisDe(m0, 1);
     return (D.liste || []).filter(d => { const j = jourDe(d.jour);

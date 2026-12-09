@@ -57,7 +57,7 @@
 #E .cc-carte .us span{border:2px solid #1E1C1B;color:#1E1C1B;padding:6px 14px;border-radius:8px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:14px;transform:rotate(-8deg);background:#fff}
 @keyframes ccFondu{from{opacity:0}}
 #E .cc-img{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #ECE6E1}
-#E .cc-img .cc-carte{border-radius:0}
+#E .cc-img .cc-carte{border-radius:0;box-shadow:none}
 #E .cc-cond{padding:10px 14px 12px;font-size:10.5px;line-height:1.45;color:#4A4440;text-align:left}#E .cc-cond b{font-weight:500;color:#1E1C1B}
 #E .cc-leg{text-align:center;font-size:12.5px;color:#776D64;margin:8px 0 2px}
 #E .cc-k{font-size:12.5px;color:#776D64;margin:18px 4px 7px;text-align:left}
@@ -95,6 +95,27 @@
 #E .k-cc-a .t{flex:1;min-width:0}#E .k-cc-a .t small{display:block;color:#776D64;font-size:12.5px}
 #E .k-cc-a b{font-weight:500;white-space:nowrap}
 #E .k-cc-a button{border:0;background:none;color:#776D64;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px}
+
+/* ===== proposition B · Ruban (la carte est emballée comme un cadeau) ===== */
+#E .cc-carte.ruban{--ac:var(--v-acc,#B5475E);aspect-ratio:1.586;border-radius:18px;color:#fff;padding:18px 20px 16px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;text-align:left;isolation:isolate;
+  background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--ac) 70%,#fff) 0%,transparent 60%),linear-gradient(150deg,var(--ac) 30%,color-mix(in srgb,var(--ac) 78%,#000));
+  box-shadow:0 14px 30px -14px color-mix(in srgb,var(--ac) 70%,transparent)}
+#E .cc-carte.ruban .reflet{display:none}
+#E .cc-carte.ruban .rv{position:absolute;top:0;bottom:0;right:20%;width:24px;z-index:-1;background:linear-gradient(90deg,rgba(255,255,255,.6),rgba(255,255,255,.97) 38%,rgba(255,255,255,.8) 62%,rgba(255,255,255,.66));box-shadow:0 0 6px rgba(0,0,0,.12)}
+#E .cc-carte.ruban .noeud{position:absolute;right:calc(20% + 12px - 56px);top:6%;width:112px;height:85px;z-index:-1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18));transform-origin:50% 55%;animation:ccNoeud .7s .15s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes ccNoeud{from{transform:scale(.6) rotate(-8deg);opacity:0}}
+#E .cc-carte.ruban .haut{display:flex;justify-content:space-between;max-width:64%}
+#E .cc-carte.ruban .salon{font:500 16px/1.2 Jost,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#E .cc-carte.ruban .n{display:none}
+#E .cc-carte.ruban .m{font:300 60px/1 Jost,sans-serif;letter-spacing:-.035em;margin-top:2px}
+#E .cc-carte.ruban .m span{font-size:.45em;font-weight:300;letter-spacing:0;margin-left:6px;vertical-align:.85em}
+#E .cc-carte.ruban .bas{display:flex;flex-direction:column;gap:6px;max-width:68%;font:400 13px/1.3 Jost,sans-serif}
+#E .cc-carte.ruban .qui b{display:block;font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .cc-carte.ruban small{display:block;font-size:11.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .cc-carte.ruban .d{font-size:11.5px;opacity:.8;white-space:nowrap}#E .cc-carte.ruban .d small{display:inline;opacity:1;margin-right:4px}
+#E .cc-l .pc{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--v-acc,#B5475E) 30%,color-mix(in srgb,var(--v-acc,#B5475E) 78%,#000))}
+#E .cc-l .pc:after{content:"";position:absolute;top:0;bottom:0;right:22%;width:5px;background:rgba(255,255,255,.85)}
+@media (prefers-reduced-motion:reduce){#E .cc-carte.ruban .noeud{animation:none}}
 @media (prefers-reduced-motion:reduce){#E .cf-p.pop,#E .cf-mini i.pop,#E .cc-carte .us{animation:none}#E .cf-p,#E .cf-mini i{transition:none}}`;
   document.head.appendChild(st);
 
@@ -128,7 +149,7 @@
   window.__carteFid = { html: carteFid, mini: miniFid, deCliente };
 
   /* ---------- l'image de la carte (pour le message à la cliente) ---------- */
-  async function polices() { try { await Promise.all(["500 19px 'Literata Italique'", "400 46px 'Literata Italique'", "300 12px Jost", "400 15px Jost", "500 15px Jost"].map(f => document.fonts.load(f))); } catch (e) {} }
+  async function polices() { try { await Promise.all(["500 19px 'Literata Italique'", "400 46px 'Literata Italique'", "300 12px Jost", "400 15px Jost", "500 15px Jost", "300 60px Jost", "500 16px Jost", "400 11.5px Jost"].map(f => document.fonts.load(f))); } catch (e) {} }
   const rr = (x, a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
   const coupe = (x, t, l) => { if (x.measureText(t).width <= l) return t; while (t.length > 1 && x.measureText(t + "…").width > l) t = t.slice(0, -1); return t + "…"; };
   const lignes = (x, t, l) => { const m = String(t).split(" "), out = []; let c = ""; m.forEach(w => { const e = c ? c + " " + w : w; if (x.measureText(e).width > l && c) { out.push(c); c = w; } else c = e; }); if (c) out.push(c); return out; };
@@ -201,10 +222,11 @@
 
   /* la carte, à ses couleurs */
   function carteCad(c, montrerUs) {
-    const reste = c.reste != null ? +c.reste : +c.montant, entame = reste < +c.montant && reste > 0;
-    return `<div class="cc-carte"><i class="cercle"></i><i class="cercle"></i><div><div class="h"><span>Carte cadeau</span><span>n° ${c.numero ? num(c) : "····"}</span></div>
-      <div class="m">${euro(c.montant)}</div><div class="pq">Pour ${esc2(c.pour || "…")}${c.de ? " · de la part de " + esc2(c.de) : ""}</div></div>
-      <div class="b"><span class="salon">${esc2(nomSalon())}</span><span>${entame ? `Reste ${euro(reste)}<br>` : "Valable jusqu'au<br>"}${c.valable_jusqu ? dateFr(c.valable_jusqu) : ""}</span></div>
+    const reste = c.reste != null ? +c.reste : +c.montant, entame = reste < +c.montant && reste > 0, m = euro(c.montant).replace(" €", "");
+    const date = c.valable_jusqu ? dateFr(c.valable_jusqu) : "";
+    return `<div class="cc-carte ruban"><i class="reflet"></i><i class="rv"></i><svg class="noeud" viewBox="0 0 84 64" aria-hidden="true"><defs><linearGradient id="ccSat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".86"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></linearGradient></defs><path d="M39 33 31 62l6-4 4 5 1-29z" fill="url(#ccSat)"/><path d="M45 33l8 28-6-3-4 5-1-29z" fill="url(#ccSat)" opacity=".9"/><path d="M42 31C30 6 6 6 9 22c2 11 18 12 33 9z" fill="url(#ccSat)"/><path d="M42 31C54 6 78 6 75 22c-2 11-18 12-33 9z" fill="url(#ccSat)" opacity=".92"/><path d="M40 29C31 16 18 13 15 19M44 29c9-13 22-16 25-10" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="42" cy="31" rx="6.5" ry="7.5" fill="#fff"/><ellipse cx="42" cy="31" rx="6.5" ry="7.5" fill="none" stroke="#000" stroke-opacity=".08"/></svg><div class="haut"><span class="salon">${esc2(nomSalon())}</span><span class="n">n° ${c.numero ? num(c) : "····"}</span></div>
+      <div class="m">${m}<span>€</span></div>
+      <div class="bas"><div class="qui"><b>Pour ${esc2(c.pour || "…")}</b>${c.de ? `<small>De la part de ${esc2(c.de)}</small>` : ""}</div><div class="d">${entame ? `<small>Reste</small>${euro(reste)}` : `<small>Valable jusqu’au</small>${date}`}</div></div>
       ${montrerUs && !enCours(c) ? `<div class="us"><span>${+c.reste > 0 ? "Expirée" : "Utilisée"}</span></div>` : ""}</div>`;
   }
   /* ce qui est écrit sous la carte (la loi) : nom, adresse, téléphone du salon pris dans les Réglages */
@@ -228,14 +250,29 @@
     if (cur.length) L.push(cur);
     const Hk = 10 + L.length * 15.2 + 12, H = Hc + Hk;
     const cv = document.createElement("canvas"); cv.width = W * k; cv.height = H * k; const x = cv.getContext("2d"); x.scale(k, k);
-    x.save(); rr(x, 0, 0, W, H, 16); x.clip(); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.fillStyle = acc; x.fillRect(0, 0, W, Hc);
-    x.strokeStyle = "rgba(255,255,255,.22)"; x.lineWidth = 1; x.beginPath(); x.arc(W + 60 - 95, -60 + 95, 95, 0, 7); x.stroke(); x.beginPath(); x.arc(W + 30 - 65, -30 + 65, 65, 0, 7); x.stroke();
-    x.fillStyle = "#fff"; x.textBaseline = "alphabetic"; x.globalAlpha = .8; x.font = "400 10.5px Jost, sans-serif"; if ("letterSpacing" in x) x.letterSpacing = "1.5px";
-    x.textAlign = "left"; x.fillText("CARTE CADEAU", 18, 28); x.textAlign = "right"; x.fillText("N° " + num(c), W - 18, 28); if ("letterSpacing" in x) x.letterSpacing = "0px"; x.globalAlpha = 1;
-    x.textAlign = "left"; x.font = "400 46px 'Literata Italique', Georgia, serif"; x.fillText(euro(c.montant), 18, 80);
-    x.font = "400 13.5px Jost, sans-serif"; x.fillText(coupe(x, "Pour " + (c.pour || "") + (c.de ? " · de la part de " + c.de : ""), W - 36), 18, 102);
-    x.font = "400 15px 'Literata Italique', Georgia, serif"; x.fillText(coupe(x, nomSalon(), W / 2), 18, Hc - 16);
-    x.textAlign = "right"; x.globalAlpha = .85; x.font = "400 11px Jost, sans-serif"; x.fillText("Valable jusqu'au", W - 18, Hc - 30); x.fillText(dateFr(c.valable_jusqu), W - 18, Hc - 16); x.globalAlpha = 1;
+    x.save(); rr(x, 0, 0, W, H, 16); x.clip(); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+    /* la carte « Ruban » : le même dessin que dans l'appli (fond à la couleur, ruban et nœud blancs) */
+    x.fillStyle = acc; const hex = /^#[0-9a-f]{6}$/i.test(x.fillStyle) ? x.fillStyle : "#B5475E", fonce = mix(hex, "#000000", .78), clair = mix(hex, "#ffffff", .7);
+    const an = 150 * Math.PI / 180, lg = Math.abs(W * Math.sin(an)) + Math.abs(Hc * Math.cos(an)), dx = Math.sin(an) * lg / 2, dy = -Math.cos(an) * lg / 2;
+    const gf = x.createLinearGradient(W / 2 - dx, Hc / 2 - dy, W / 2 + dx, Hc / 2 + dy); gf.addColorStop(.3, hex); gf.addColorStop(1, fonce); x.fillStyle = gf; x.fillRect(0, 0, W, Hc);
+    x.save(); x.scale(1.2 * W / Hc, 1); const gr = x.createRadialGradient(0, 0, 0, 0, 0, Hc); gr.addColorStop(0, clair); gr.addColorStop(.6, clair.replace("rgb(", "rgba(").replace(")", ",0)")); x.fillStyle = gr; x.fillRect(0, 0, W, Hc); x.restore();
+    x.save(); rr(x, 0, 0, W, Hc, 0); x.clip();
+    const rx = W * .8 - 24, gv = x.createLinearGradient(rx, 0, rx + 24, 0); [[0, .6], [.38, .97], [.62, .8], [1, .66]].forEach(([o, al]) => gv.addColorStop(o, "rgba(255,255,255," + al + ")"));
+    x.shadowColor = "rgba(0,0,0,.12)"; x.shadowBlur = 6; x.fillStyle = gv; x.fillRect(rx, 0, 24, Hc); x.shadowBlur = 0;
+    x.save(); x.translate(rx + 12 - 56, Hc * .06); x.scale(112 / 84, 85 / 64); x.shadowColor = "rgba(0,0,0,.18)"; x.shadowBlur = 4 * 84 / 112; x.shadowOffsetY = 3;
+    const gs = x.createLinearGradient(0, 0, 84, 64); gs.addColorStop(0, "#fff"); gs.addColorStop(.55, "rgba(255,255,255,.86)"); gs.addColorStop(1, "rgba(255,255,255,.7)");
+    [["M39 33 31 62l6-4 4 5 1-29z", 1], ["M45 33l8 28-6-3-4 5-1-29z", .9], ["M42 31C30 6 6 6 9 22c2 11 18 12 33 9z", 1], ["M42 31C54 6 78 6 75 22c-2 11-18 12-33 9z", .92]].forEach(([d, al]) => { x.globalAlpha = al; x.fillStyle = gs; try { x.fill(new Path2D(d)); } catch (e) {} });
+    x.globalAlpha = 1; x.shadowColor = "transparent"; x.strokeStyle = "rgba(0,0,0,.1)"; x.lineWidth = 1.4; x.lineCap = "round"; try { x.stroke(new Path2D("M40 29C31 16 18 13 15 19M44 29c9-13 22-16 25-10")); } catch (e) {}
+    x.beginPath(); x.ellipse(42, 31, 6.5, 7.5, 0, 0, 7); x.fillStyle = "#fff"; x.fill(); x.strokeStyle = "rgba(0,0,0,.08)"; x.lineWidth = 1; x.stroke(); x.restore(); x.restore();
+    /* les écritures, comme sur la carte de l'appli */
+    const lib = W * .64, reste = c.reste != null ? +c.reste : +c.montant, entame = reste < +c.montant && reste > 0;
+    x.fillStyle = "#fff"; x.textBaseline = "alphabetic"; x.textAlign = "left";
+    x.font = "500 16px Jost, sans-serif"; x.fillText(coupe(x, nomSalon(), lib), 20, 35);
+    const mt = euro(c.montant).replace(" €", ""); x.font = "300 60px Jost, sans-serif"; if ("letterSpacing" in x) x.letterSpacing = "-2.1px"; x.fillText(mt, 20, 111);
+    const lm = x.measureText(mt).width; if ("letterSpacing" in x) x.letterSpacing = "0px"; x.font = "300 27px Jost, sans-serif"; x.fillText("€", 20 + lm + 4, 111 - 23);
+    x.font = "500 14.5px Jost, sans-serif"; x.fillText(coupe(x, "Pour " + (c.pour || ""), W * .68 - 20), 20, c.de ? Hc - 53 : Hc - 38);
+    x.globalAlpha = .8; x.font = "400 11.5px Jost, sans-serif"; if (c.de) x.fillText(coupe(x, "De la part de " + c.de, W * .68 - 20), 20, Hc - 38);
+    x.fillText(entame ? "Reste " + euro(reste) : "Valable jusqu’au " + dateFr(c.valable_jusqu), 20, Hc - 19); x.globalAlpha = 1;
     /* les conditions : le titre et le nom du salon en plus foncé */
     x.textAlign = "left"; let y = Hc + 10 + 11;
     L.forEach(l => { l.forEach(o => { x.font = (o.g ? "500" : "400") + " 10.5px Jost, sans-serif"; x.fillStyle = o.g ? "#1E1C1B" : "#4A4440"; x.fillText(o.w, 14 + o.lx, y); }); y += 15.2; });
@@ -280,13 +317,19 @@
       <div class="cc-k">Ce que la loi demande</div><div class="cc-bl">${["Montant et numéro", "Date où elle est faite + date limite", "Nom, adresse et téléphone du salon", "Conditions écrites (reste, différence, pas remboursable)", `Vente notée dans ta caisse (${(MOY[c.paye_par] || "").toLowerCase()}, ${euro(c.montant)})`].map(t => `<div class="cc-loi">${sv(IC.ok)}${t}</div>`).join("")}</div>
       ${adresseSalon() ? "" : `<p class="cc-leg" style="color:#A04A4A">Ajoute l’adresse et le téléphone de ton salon dans « Mon salon » : la loi demande qu’ils soient écrits.</p>`}`;
   }
-  /* les rendez-vous d'aujourd'hui pas encore encaissés (pour « Utiliser ») ; ceux de la cliente qui porte ce prénom en premier */
-  const aPayerAuj = c => { const auj = new Date(), p = String(c.pour || "").trim().toLowerCase();
-    return (S.rdv || []).filter(r => memeJour(new Date(r.debut), auj) && r.statut !== "annule" && r.statut !== "absente" && !(typeof ticketDe === "function" && ticketDe(r)))
-      .sort((a, b) => { const pa = String((a.clientes && a.clientes.prenom) || "").toLowerCase() === p ? 0 : 1, pb = String((b.clientes && b.clientes.prenom) || "").toLowerCase() === p ? 0 : 1; return pa - pb || a.debut.localeCompare(b.debut); }); };
+  /* les rendez-vous d'aujourd'hui pas encore encaissés (pour « Utiliser »)
+     09/12 (Marie : « j'ai Utiliser sur 4 clientes, c'est chelou ») : SEULEMENT ceux de la cliente à qui la carte est offerte
+     (« Pour Léa » = la cliente Léa ; « Pour Léa Dubois » = Léa Dubois ; accents et majuscules ne comptent pas). Sinon : le montant à la main. */
+  const nz = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  const estPour = (c, cli) => { const p = nz(c.pour), pr = nz(cli && cli.prenom), tout = nz(cli && ((cli.prenom || "") + " " + (cli.nom || "")));
+    return !!(p && pr) && (p === pr || p === tout || (p.startsWith(pr + " ") && tout.startsWith(p))); };
+  const cliDe = r => r.clientes || (S.clientes || []).find(x => x.id === r.cliente_id);
+  const aPayerAuj = c => { const auj = new Date();
+    return (S.rdv || []).filter(r => memeJour(new Date(r.debut), auj) && r.statut !== "annule" && r.statut !== "absente" && !(typeof ticketDe === "function" && ticketDe(r)) && estPour(c, cliDe(r)))
+      .sort((a, b) => a.debut.localeCompare(b.debut)); };
   const hm2 = d => d.getHours() + "h" + String(d.getMinutes()).padStart(2, "0");
   function ecranCarte(c) {
-    const r = +c.reste, ok = enCours(c), us = c.utilisations || [], rdvs = ok && typeof CAISSE === "function" && CAISSE() ? aPayerAuj(c).slice(0, 4) : [];
+    const r = +c.reste, ok = enCours(c), us = c.utilisations || [], rdvs = ok && typeof CAISSE === "function" && CAISSE() ? aPayerAuj(c).slice(0, 2) : [];
     return `${retour("liste", "Carte cadeau")}<h3>${esc2(c.pour || "Carte")} · ${euro(c.montant)}</h3><div style="margin-top:10px">${carteCad(c, true)}</div>
       <div class="cc-k">La carte</div><div class="cc-bl">
         <div class="cc-l" style="cursor:default"><div class="t">Reste sur la carte</div><span class="v" style="color:#1E1C1B;font-weight:500">${euro(r)}</span></div>
@@ -361,6 +404,112 @@
       await utilise(v, montant, { ticket: t && t.numero, rdv: r && r.id, qui: typeof nomRdv === "function" && r ? nomRdv(r) : "" }); }
   };
   const redessineK = () => { const z = document.getElementById("k-cc"); if (z && K.r) z.innerHTML = __ccEnc.ligne(K.r); if (typeof majFinal === "function") majFinal(); };
+
+  /* ---------- 09/12 (Marie : « quand on glisse, ça propose d'effacer, et on met Effacer oui ou non ») ----------
+     Une carte de la liste glissée vers la gauche : le rouge « Effacer » apparaît derrière (même geste que la liste d'attente, retours-0512.js :
+     la ligne suit le doigt 1:1, puis un ressort qui garde l'élan). Toucher « Effacer » (ou glisser jusqu'au bout) → « Effacer la carte de Léa ? Non / Oui, effacer ».
+     La vente reste dans la caisse (un ticket ne s'efface jamais). */
+  const POUB = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>';
+  const st3 = document.createElement("style");
+  st3.textContent = `
+#E .cc-ecran .cc-bl{position:relative}
+#E .cc-ecran .cc-bl>.cc-l[data-cc="ouvre"]{position:relative;z-index:1;background:#fff;touch-action:pan-y;will-change:transform;-webkit-user-select:none;user-select:none}
+#E .cc-ecran .cc-bl>.cc-l.cc-part{transition:height .26s ease,min-height .26s ease,padding .26s ease,opacity .2s;overflow:hidden;opacity:0}
+#E .cc-eff{position:absolute;right:0;z-index:0;display:flex;align-items:center;justify-content:flex-start;width:0;overflow:hidden;border:0;padding:0;background:#E5484D;color:#fff;font:500 15px Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#E .cc-eff>span{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;width:96px;height:100%;will-change:transform}
+#E .cc-eff:active{background:#C93A3F}
+.cc-sup-fond{position:fixed;inset:0;z-index:320;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(30,20,22,.4);touch-action:none;cursor:pointer;animation:ccSupF .18s ease both}
+.cc-sup-boite{box-sizing:border-box;cursor:default;width:100%;max-width:340px;border-radius:24px;background:#fff;padding:22px 18px 18px;text-align:center;font:300 14px/1.5 Jost,sans-serif;color:var(--v-doux,#6B625C);animation:ccSupB .22s cubic-bezier(.2,.85,.25,1) both}
+.cc-sup-boite b{display:block;margin-bottom:6px;font-weight:500;font-size:17px;line-height:1.3;color:var(--v-fonce,#1E1C1B);overflow-wrap:anywhere}
+.cc-sup-boite p{margin:0}.cc-sup-boite p.rouge{margin-top:6px;color:#A33A2E;font-weight:500}
+.cc-sup-bts{display:flex;gap:8px;margin-top:18px}.cc-sup-bts button{flex:1;min-height:48px;border:0;border-radius:99px;padding:13px 4px;white-space:nowrap;font:400 15px/1.2 Jost,sans-serif;background:#F3EEE9;color:var(--v-fonce,#1E1C1B);cursor:pointer}
+.cc-sup-bts [data-ccs="oui"]{background:#A33A2E;color:#fff}.cc-sup-bts button[disabled]{opacity:.6}
+@keyframes ccSupF{from{opacity:0}}@keyframes ccSupB{from{opacity:0;transform:scale(.94)}}
+@media (prefers-reduced-motion:reduce){.cc-sup-fond,.cc-sup-boite{animation:none}#E .cc-ecran .cc-bl>.cc-l.cc-part{transition:none}}`;
+  document.head.appendChild(st3);
+  const vibre = g => { try { window.tic && tic(g || "choix"); } catch (_) {} };
+  const OUV = -96, RK = 380, RC = 2 * Math.sqrt(380) * .82;   /* ressort : à peine un rebond */
+  let GL = null, MANGE = 0;
+  const ligneCC = t => t && t.closest && t.closest('.fc .cc-ecran .cc-bl>.cc-l[data-cc="ouvre"]');
+  const large = l => l.offsetWidth || 340, loin = l => -Math.max(170, large(l) * .6);
+  const rouge = l => { if (l._b && l._b.isConnected) return l._b; const bl = l.parentElement;
+    bl.insertAdjacentHTML("beforeend", `<button type="button" class="cc-eff" data-id="${l.dataset.id}"><span>${POUB}Effacer</span></button>`);
+    const b = bl.lastElementChild; b.style.top = l.offsetTop + "px"; b.style.height = l.offsetHeight + "px"; b.setAttribute("aria-label", "Effacer cette carte cadeau"); return (l._b = b); };
+  const pose = (l, x) => { l._x = x; l.style.transform = x ? `translateX(${x}px)` : ""; const b = l._b; if (!b) return;
+    const w = Math.min(large(l), Math.max(0, -x)); b.style.width = w + "px"; b.firstElementChild.style.transform = w < 96 ? `translateX(${w - 96}px)` : ""; };
+  const arrete = l => { if (l && l._raf) cancelAnimationFrame(l._raf); if (l) l._raf = 0; };
+  function ressort(l, cible, v0, fin) {
+    arrete(l); let x = l._x || 0, v = v0 || 0, t0 = performance.now();
+    if (doux()) { pose(l, cible); if (fin) fin(); return; }
+    const pas = t => { let dt = Math.min(.05, (t - t0) / 1000); t0 = t;
+      while (dt > 0) { const h = Math.min(.004, dt); v += (-RK * (x - cible) - RC * v) * h; x += v * h; dt -= h; }
+      if (Math.abs(x - cible) < .4 && Math.abs(v) < 10) { l._raf = 0; pose(l, cible); if (fin) fin(); return; }
+      pose(l, x); l._raf = requestAnimationFrame(pas); };
+    l._raf = requestAnimationFrame(pas);
+  }
+  const range = l => { if (!l) return; const b = l._b; l._b = null; if (b) b.remove(); l.style.transform = ""; l._x = 0; };
+  const referme = (l, vite, v0) => { if (!l) return; l.classList.remove("cc-ouv"); if (vite) { arrete(l); range(l); return; } ressort(l, 0, v0, () => range(l)); };
+  const refermeTout = sauf => E.querySelectorAll(".cc-ecran .cc-l.cc-ouv").forEach(x => { if (x !== sauf) referme(x); });
+  E.addEventListener("pointerdown", e => {
+    if (e.button) return; const l = ligneCC(e.target); refermeTout(l);
+    if (!l || l.classList.contains("cc-part")) return; arrete(l);
+    GL = { l, x: e.clientX, y: e.clientY, x0: l._x || 0, dx: l._x || 0, sens: 0, loin: false, h: [[e.clientX, e.timeStamp]] };
+  }, { passive: true });
+  E.addEventListener("pointermove", e => {
+    if (!GL) return; const dx = e.clientX - GL.x, dy = e.clientY - GL.y;
+    if (!GL.sens) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; GL.sens = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (GL.sens === "x") { try { GL.l.setPointerCapture(e.pointerId); } catch (_) {} rouge(GL.l); GL.x = e.clientX - (GL.dx - GL.x0); }
+      else if (!GL.x0) { GL = null; return; } }
+    if (GL.sens !== "x") return;
+    const W = large(GL.l); let v = GL.x0 + (e.clientX - GL.x); if (v > 0) v *= .2; if (v < -W) v = -W + (v + W) * .25;   /* résistance aux bords */
+    const lo = v < loin(GL.l); if (lo !== GL.loin) { GL.loin = lo; vibre(lo ? "moyen" : "choix"); }
+    GL.dx = v; pose(GL.l, v); GL.h.push([e.clientX, e.timeStamp]); if (GL.h.length > 6) GL.h.shift();
+  }, { passive: true });
+  const lache = e => {
+    if (!GL) return; const g = GL; GL = null; if (g.sens !== "x") return;
+    const h = g.h.filter(p => p[1] >= g.h[g.h.length - 1][1] - 100), p0 = h[0], p1 = h[h.length - 1];
+    let vit = p1[1] > p0[1] ? (p1[0] - p0[0]) / (p1[1] - p0[1]) * 1000 : 0; if (e && e.type === "pointercancel") vit = 0;
+    MANGE = Date.now();   /* le doigt levé après un glissé n'ouvre pas la carte */
+    const fin = g.dx + vit * .16;
+    if (fin < OUV / 2 || g.loin) { if (!g.l.classList.contains("cc-ouv")) vibre(); g.l.classList.add("cc-ouv"); ressort(g.l, OUV, vit);
+      if (g.loin && vit < 300) question(g.l.dataset.id); }   /* tout au bout : la question tout de suite */
+    else referme(g.l, false, vit);
+  };
+  E.addEventListener("pointerup", lache); E.addEventListener("pointercancel", lache);
+  /* la question au milieu de l'écran */
+  const fermeQ = () => document.querySelectorAll(".cc-sup-fond").forEach(x => x.remove());
+  function question(id) {
+    const c = (G.liste || []).find(x => x.id === id); if (!c) return; fermeQ();
+    const reste = enCours(c) && +c.reste > 0;
+    document.body.insertAdjacentHTML("beforeend", `<div class="cc-sup-fond" data-id="${esc2(id)}"><div class="cc-sup-boite" role="alertdialog" aria-modal="true" aria-labelledby="cc-sup-t">
+      <b id="cc-sup-t">Effacer la carte de ${esc2(c.pour || "cette cliente")}&nbsp;?</b><p>Carte n° ${num(c)} de ${euro(c.montant)}. La vente reste dans ta caisse.</p>
+      ${reste ? `<p class="rouge">Il reste ${euro(c.reste)} dessus&nbsp;: la carte ne pourra plus servir.</p>` : ""}
+      <div class="cc-sup-bts"><button data-ccs="non">Non</button><button data-ccs="oui">Oui, effacer</button></div></div></div>`);
+  }
+  async function efface(id, bouton) {
+    const c = (G.liste || []).find(x => x.id === id); if (!c) return fermeQ(); bouton.disabled = true;
+    const { error } = await sb.from("cartes_cadeaux").delete().eq("id", id);
+    fermeQ(); if (error) { console.warn(error); refermeTout(); return dit("Pas de connexion : réessaie"); }
+    const l = E.querySelector(`.fc .cc-ecran .cc-l[data-cc="ouvre"][data-id="${id}"]`);
+    if (l && !doux()) { const b = l._b; l.style.height = l.offsetHeight + "px"; l.getBoundingClientRect(); l.classList.add("cc-part"); l.style.height = l.style.minHeight = "0px"; l.style.paddingTop = l.style.paddingBottom = "0px";
+      if (b) { b.style.transition = "height .26s ease"; b.style.height = "0px"; } }
+    G.liste = (G.liste || []).filter(x => x.id !== id); vibre("succes");
+    setTimeout(() => { if (E.querySelector(".fc .cc-ecran") && VUE.e === "liste") montre(); dit("Carte effacée"); }, l && !doux() ? 260 : 0);
+  }
+  document.addEventListener("touchend", e => { const t = e.target; if (!t.classList || !t.classList.contains("cc-sup-fond")) return;
+    e.preventDefault(); e.stopPropagation(); if (!t.querySelector("[disabled]")) { fermeQ(); refermeTout(); } }, { capture: true, passive: false });
+  document.addEventListener("click", e => {
+    const t = e.target; if (!t || !t.closest) return;
+    const fond = t.closest(".cc-sup-fond");
+    if (fond) { e.stopImmediatePropagation(); e.preventDefault(); const q = t.closest("[data-ccs]");
+      if (q && q.dataset.ccs === "oui") return efface(fond.dataset.id, q);
+      if (fond.querySelector("[disabled]")) return;
+      if (q || t === fond) { fermeQ(); refermeTout(); } return; }
+    const b = t.closest(".cc-eff"); if (b) { e.stopImmediatePropagation(); e.preventDefault(); return question(b.dataset.id); }
+    const l = ligneCC(t);
+    if (l && (Date.now() - MANGE < 450 || l.classList.contains("cc-ouv"))) { e.stopImmediatePropagation(); e.preventDefault(); if (l.classList.contains("cc-ouv") && Date.now() - MANGE >= 450) referme(l); return; }
+    if (!l && E.querySelector(".cc-ecran .cc-l.cc-ouv")) refermeTout();
+  }, true);
 
   /* ---------- les touchers ---------- */
   document.addEventListener("click", async e => {

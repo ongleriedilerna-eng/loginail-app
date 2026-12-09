@@ -107,8 +107,8 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
       ["fete", "Un grand jour bientôt ?", "ch", ["Mariage", "Anniversaire", "Soirée", "Voyage"]], ["papote", "Aime papoter ?", "on", ["Papote", "Aime le calme"]],
       ["passion", "Sa passion ?", "ch", ["Voyage", "Mode", "Cuisine", "Musique", "Séries", "Lecture"]],
       ["signe", "Son signe ?", "ch", ["Bélier", "Taureau", "Gémeaux", "Cancer", "Lion", "Vierge", "Balance", "Scorpion", "Sagittaire", "Capricorne", "Verseau", "Poissons"]]]],
-    ["Son rendez-vous", [["boisson", "Elle boit quoi ?", "ch", ["Café", "Thé", "Eau", "Rien"]], ["retard", "Souvent en retard ?", "on", ["En retard", "À l’heure"]], ["paiement", "Elle paie comment ?", "ch", ["Carte", "Espèces", "Virement"]],
-      ["photo", "D’accord pour les photos ?", "on", ["Photos OK", "Pas de photos"]], ["creneau", "Son moment préféré", "ch", ["Matin", "Midi", "Soir", "Samedi"]], ["connue", "Elle t’a connue comment ?", "ch", ["Instagram", "TikTok", "Google", "Une amie"]]]],
+    ["Son rendez-vous", [["boisson", "Sa boisson ?", "ch", ["Café", "Thé", "Eau", "Rien"]], ["retard", "Souvent en retard ?", "on", ["En retard", "À l’heure"]], ["paiement", "Moyen de paiement ?", "ch", ["Carte", "Espèces", "Virement"]],
+      ["photo", "D’accord pour les photos ?", "on", ["Photos OK", "Pas de photos"]], ["creneau", "Son moment préféré", "ch", ["Matin", "Midi", "Soir", "Samedi"]], ["connue", "Comment s’est faite la rencontre ?", "ch", ["Instagram", "TikTok", "Google", "Une amie"]]]],
     ["Ses ongles", [["forme", "Sa forme préférée", "ch", ["Amande", "Carrée", "Ronde", "Ballerine", "Stiletto"]], ["longueur", "Sa longueur", "ch", ["Courts", "Moyens", "Longs"]], ["couleur", "Ses couleurs", "ch", ["Nude", "Rouge", "Pastel", "Foncé", "Flashy"]],
       ["nailart", "Aime le nail art ?", "on", ["Nail art", "Sobre"]], ["paillettes", "Aime les paillettes ?", "on", ["Paillettes", "Sans paillettes"]]]]];
   const QS = GROUPES.flatMap(g => g[1]), Qde = k => QS.find(q => q[0] === k), nbsp = t => esc(t).replace(/ \?/g, "&nbsp;?");
@@ -116,7 +116,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   const motCarre = (q, r) => q[2] === "on" ? q[3][r === "oui" ? 0 : 1] : r;
   /* une idée pour lancer la conversation (gardée pour plus tard : window.__fiParler(cliente)) */
   const PARLER = { vacances: "Parle-lui de ses vacances.", enfants: "Demande-lui des nouvelles de ses enfants.", animal: "Demande-lui des nouvelles de son animal.", travail: "Demande-lui comment ça se passe au travail.",
-    fete: "Demande-lui comment se prépare son grand jour.", sport: "Demande-lui où elle en est dans son sport.", passion: "Parle-lui de sa passion.", papote: "Demande-lui ce qu’elle a fait de beau ces derniers temps." };
+    fete: "Demande-lui comment se prépare son grand jour.", sport: "Demande des nouvelles de son sport.", passion: "Parle-lui de sa passion.", papote: "Demande ce qu’il y a eu de beau ces derniers temps." };
   const JOURS3 = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
   const tel = t => String(t || "").replace(/[^\d+]/g, "");
 
@@ -135,7 +135,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   const litNotes = c => { const t = c.notes || ""; let o = null; if (t[0] === "{") try { o = JSON.parse(t); } catch (e) {} if (!o || !o.v) return { t, s: [], fp: 0, d: [], av: "" };
     const s = []; (o.s || []).forEach(x => { if (!x || !x.r) return; const q = x.q && Qde(x.q); if (q && valide(q, x.r)) { if (!s.some(y => y.q === x.q)) s.push(Object.assign({ q: x.q, r: x.r }, x.p ? { p: String(x.p).slice(0, 80) } : {})); }   /* 04/12 (v9) : p = « Préciser » facultatif */ else s.push({ r: String(x.r) }); });
     return { t: o.t || "", s, fp: +o.fp || 0, d: Array.isArray(o.d) ? o.d.filter(x => x && +x.m > 0) : [], av: typeof o.av === "string" ? o.av : "" }; };   /* 29/11 (D158) : av = date où on lui a demandé un avis Google (modules/avis.js) */   /* 24/11 : d = ce qu'elle doit (modules/dettes.js) */
-  window.__fiParler = c => { const s = litNotes(c).s, x = s.find(x => PARLER[x.q] && x.r !== "non"); return x ? PARLER[x.q] : "Demande-lui ce qu’elle a fait de beau ces derniers temps."; };
+  window.__fiParler = c => { const s = litNotes(c).s, x = s.find(x => PARLER[x.q] && x.r !== "non"); return x ? PARLER[x.q] : "Demande ce qu’il y a eu de beau ces derniers temps."; };
 
   /* ---------- l'ordre des carrés : rangé par elle, gardé dans son COMPTE (user_metadata.fiche_ordre), vaut pour toutes ses clientes ---------- */
   const ordCle = () => "loginail-fiche-ordre-" + ((S.user && S.user.id) || "");
@@ -195,9 +195,9 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   /* 22/11 (Marie, version D) : le nom sur UNE ligne à gauche (numéro et Insta en dessous), les ronds rangés en carré à droite (2 en haut, 2 en bas) */
   /* 22/11 : une cliente qui n'a que son Insta (prénom « @… », pas de nom) : « (@manon.nails) » comme dans la liste ; ce qui est enregistré ne change pas */
   const titreNom = c => String(c.prenom || "")[0] === "@" && !c.nom ? "(@" + String(c.instagram || c.prenom).replace(/^@/, "") + ")" : nomCli(c);
-  const tete = c => `<div class="fi-haut fi-d"><div class="fi-g"><h3 class="fi-nom">${esc(titreNom(c))}</h3><small>${esc(c.telephone || "Pas de numéro")}${c.instagram && String(c.prenom || "")[0] !== "@" ? "<br>@" + esc(c.instagram) : ""}</small></div><div class="fi-carre">
+  const tete = c => `<div class="fi-haut fi-d"><div class="fi-g"><h3 class="fi-nom">${esc(titreNom(c))}</h3><small>${esc(c.telephone || "Pas de numéro")}</small></div><div class="fi-carre">
     ${c.telephone ? `<button class="fi-rond" data-href="tel:${tel(c.telephone)}" aria-label="Appeler">${IC.tel}</button><button class="fi-rond" data-href="sms:${tel(c.telephone)}" aria-label="Envoyer un message">${IC.msg}</button>` : ""}
-    ${c.instagram ? `<button class="fi-rond" data-href="https://www.instagram.com/${encodeURIComponent(c.instagram)}/" data-neuf aria-label="Son Instagram">${IC.insta}</button>` : ""}
+    <!-- 09/12 (Marie) : plus de rond Instagram dans la fiche -->
     <button class="fi-rond" data-fi="modifier" aria-label="Modifier la fiche">${IC.crayon}</button></div></div>
     <div class="fi-sw" hidden></div>`;   /* 05/12 (D215) : plus de pilule « Fiche / Notes » ; le repère reste (voir les styles) */
   function pageFiche(c) { if (!RDV) return `<div class="sous" style="padding:30px 0">Un instant…</div>`;
@@ -209,7 +209,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     else if (proch[0]) { const x = d(proch[0].debut), pn = (proch[0].prestations && proch[0].prestations.nom) || proch[0].titre;
       h += `<div class="fi-noire"><small>Prochain rendez-vous</small><b class="fi-jour">${JOURS[(x.getDay() + 6) % 7]} ${x.getDate()} ${MOIS[x.getMonth()]}</b><span class="fi-h">à ${x.getHours()}h${String(x.getMinutes()).padStart(2, "0")}${pn ? " · " + esc(pn) : ""}</span>
         <div class="fi-bts"><button data-a="decaler" data-id="${proch[0].id}">Déplacer</button><button data-rdv="${proch[0].id}">Voir</button></div></div>`; }
-    else h += `<div class="fi-carte"><div class="fi-lg"><div>Pas de rendez-vous prévu<span>${venues.length ? "Sa dernière visite : " + jourCourt(venues[0].debut) : "Elle n’est pas encore venue"}</span></div></div></div>`;
+    else h += `<div class="fi-carte"><div class="fi-lg"><div>Pas de rendez-vous prévu<span>${venues.length ? "Sa dernière visite : " + jourCourt(venues[0].debut) : "Aucune visite pour l’instant"}</span></div></div></div>`;
     if (proch.length > 1 && !window.__prochFiche) h += `<div class="sous" style="text-align:left;margin:8px 2px 0">Et aussi : ${proch.slice(1, 3).map(r => jj(r.debut) + " à " + hm(d(r.debut))).join(" · ")}</div>`;
     h += `<button class="fi-prdv" data-fi="prdv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M12 12.5v5M9.5 15h5"/></svg>Prendre un rendez-vous</button>`;
     if (window.__suivantFiche) h += window.__suivantFiche(c, RDV);   /* 27/11 (Marie, version A) : « Le suivant » sous « Prendre un rendez-vous » (modules/le-suivant.js) */
@@ -220,7 +220,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     if (e.f.on && window.__carteFid) h += `<div class="fi-k">Sa carte de fidélité</div>${__carteFid.html({ salon: S.profil.nom_salon, n: e.f.n, fait: e.fait, cadeau: e.f.cadeau, pret: e.pret, petite: true })}
       ${c.telephone ? `<button class="cf-env" data-cf-envoie="${c.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/></svg>Envoyer sa carte à ${esc(c.prenom || "la cliente")}</button>` : ""}`;
     h += `<div class="fi-k">Historique</div>`;
-    h += hist.length ? `<div class="fi-carte">${(TOUT ? hist : hist.slice(0, 4)).map(r => `<div class="fi-lg" data-rdv="${r.id}"><div>${d(r.debut).getDate()} ${MOISC[d(r.debut).getMonth()]} ${d(r.debut).getFullYear()}<span>${esc((r.prestations && r.prestations.nom) || r.titre || "Rendez-vous")}${r.statut === "absente" ? " · absente" : ""}</span></div><em>${r.statut === "absente" ? "" : euros(r.prix)}</em></div>`).join("")}</div>${hist.length > 4 && !TOUT ? `<button class="fi-lien" data-fi="tout">Voir tout (${hist.length})</button>` : ""}`
+    h += hist.length ? `<div class="fi-carte">${(TOUT ? hist : hist.slice(0, 4)).map(r => `<div class="fi-lg" data-rdv="${r.id}"><div>${d(r.debut).getDate()} ${MOISC[d(r.debut).getMonth()]} ${d(r.debut).getFullYear()}<span>${esc((r.prestations && r.prestations.nom) || r.titre || "Rendez-vous")}${r.statut === "absente" ? " · absence" : ""}</span></div><em>${r.statut === "absente" ? "" : euros(r.prix)}</em></div>`).join("")}</div>${hist.length > 4 && !TOUT ? `<button class="fi-lien" data-fi="tout">Voir tout (${hist.length})</button>` : ""}`
       : `<div class="fi-carte"><div class="fi-lg"><div>Rien pour l’instant<span>Ses rendez-vous passés s’afficheront ici.</span></div></div></div>`;
     return h + `<div id="fi-sais">${blocSais(c)}</div>`; }
   /* « Ce que je sais » en petits carrés : 2 lignes de 5 (10 au plus, dans son ordre), « + » pour le reste ; Ranger = glisser */
@@ -311,6 +311,13 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   window.__ficheId = () => ID;   /* 24/11 : la fiche ouverte (modules/temps-plus.js) */
   const formulaire = feuilleCliente;   /* le formulaire d'origine (nom, téléphone, anniversaire) */
   feuilleCliente = function (id) { if (!id) return formulaire(id); RETOUR = null; ID = id; ONG = "fiche"; RDV = null; TOUT = false; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
+  /* 07/12 (Marie : « sur Ajouter pour le numéro, faut directement que ça ouvre le numéro de téléphone ») : les « Ajouter » du numéro
+     (Accueil : « Le numéro de … », « Pense à lui demander son numéro ») ouvrent sa fiche DÉJÀ en « Modifier », le curseur dans « Téléphone », clavier ouvert.
+     La case est déplacée par l'habillage (v9-ecrans.js, juste après) : on la reprend aussitôt, dans le même toucher (sinon iPhone n'ouvre pas le clavier). */
+  window.ficheNumero = function (id) { feuilleCliente(id); if (ID !== id) return; ALLER = false; modifier(); if (window.__v9Modif) window.__v9Modif();
+    const vise = () => { const t = $("#c-t", E); if (!t || document.activeElement === t) return; try { t.focus({ preventScroll: true }); } catch (x) { t.focus(); } const n = t.value.length; try { t.setSelectionRange(n, n); } catch (x) {} };
+    vise(); Promise.resolve().then(() => Promise.resolve()).then(vise); requestAnimationFrame(() => { vise(); const t = $("#c-t", E); if (t) t.scrollIntoView({ block: "center" }); }); };
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-num-cli]"); if (!a) return; e.stopPropagation(); e.preventDefault(); window.ficheNumero(a.dataset.numCli); }, true);
 
   document.addEventListener("click", async e => { const a = e.target.closest && e.target.closest("[data-fi]"); if (!a) return; e.stopPropagation(); const k = a.dataset.fi, c = S.clientes.find(x => x.id === ID);
     if (k === "prdv") { if (!c || !window.mesDispos) return; POUR = c.id; window.mesDispos(true);

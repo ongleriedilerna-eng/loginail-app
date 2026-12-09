@@ -38,7 +38,7 @@
   const MC = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
   const date = d => `${d.getDate() === 1 ? "1er" : d.getDate()} ${MC[d.getMonth()]}`;
   /* une vraie date, pas « dans 2 jours » (2 jours après quoi ?) */
-  const quand = x => { const auj = new Date(new Date().toDateString()); return x.attendu < auj ? `Elle aurait dû revenir <em>le ${date(x.attendu)}</em>` : x.ecart === 0 ? "Elle devrait revenir <em>ce jour-là</em>" : `Elle devrait revenir <em>vers le ${date(x.attendu)}</em>`; };
+  const quand = x => { const auj = new Date(new Date().toDateString()); return x.attendu < auj ? `Visite prévue <em>le ${date(x.attendu)}</em>` : x.ecart === 0 ? "Prochaine visite prévue <em>ce jour-là</em>" : `Prochaine visite prévue <em>vers le ${date(x.attendu)}</em>`; };
 
   let L = [], ouvert = -1, tous = false;
 
@@ -111,7 +111,7 @@
       const { error } = await sb.from("rendez_vous").insert({ cliente_id: x.c.id, prestation_id: x.der.prestation_id || null, titre: x.der.titre || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: x.der.prix ?? null });
       if (error) throw error;
       ferme(); await chargeSemaine(); chargeVisites(); rendu();
-      dit(`${x.c.prenom || nomCli(x.c)} ajoutée à ${hC(m)} ✓`);
+      dit(`${x.c.prenom || nomCli(x.c)} : noté à ${hC(m)} ✓`);
     } catch (err) { console.error(err); ok.disabled = false; ok.textContent = `Ajouter ${x.c.prenom || nomCli(x.c)} à ${hC(m)}`; dit("Oups, ça n’a pas marché. Réessaie."); }
     finally { envoi = false; }
   }, true);

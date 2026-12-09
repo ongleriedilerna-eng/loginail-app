@@ -27,7 +27,7 @@
   function clientes() { const o = lit(), l = [];
     for (let i = 1; i <= 3; i++) { const id = PFX + i; if (parties(o).includes(id)) continue;
       l.push(Object.assign({ id, pro_id: uid(), prenom: "Cliente", nom: "d’exemple " + i, telephone: null, email: null, anniversaire: null,
-        notes: "Une cliente pour te montrer l’appli. Elle part toute seule dès ta 1re vraie cliente.", cree_le: new Date().toISOString(), exemple: true }, (o.cl || {})[id] || {})); }
+        notes: "Une fiche pour te montrer l’appli. Elle part toute seule dès ta 1re vraie fiche.", cree_le: new Date().toISOString(), exemple: true }, (o.cl || {})[id] || {})); }
     return l; }
   function rdvs() { const o = lit(), l = [], j = new Date(), cl = clientes();
     H.forEach(([h, m, d, t, p], k) => { const id = PFX + "r" + (k + 1), cid = PFX + (k + 1); if (parties(o).includes(id) || parties(o).includes(cid)) return;
