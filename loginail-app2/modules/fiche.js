@@ -195,9 +195,9 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   /* 22/11 (Marie, version D) : le nom sur UNE ligne à gauche (numéro et Insta en dessous), les ronds rangés en carré à droite (2 en haut, 2 en bas) */
   /* 22/11 : une cliente qui n'a que son Insta (prénom « @… », pas de nom) : « (@manon.nails) » comme dans la liste ; ce qui est enregistré ne change pas */
   const titreNom = c => String(c.prenom || "")[0] === "@" && !c.nom ? "(@" + String(c.instagram || c.prenom).replace(/^@/, "") + ")" : nomCli(c);
-  const tete = c => `<div class="fi-haut fi-d"><div class="fi-g"><h3 class="fi-nom">${esc(titreNom(c))}</h3><small>${esc(c.telephone || "Pas de numéro")}${c.instagram && String(c.prenom || "")[0] !== "@" ? "<br>@" + esc(c.instagram) : ""}</small></div><div class="fi-carre">
+  const tete = c => `<div class="fi-haut fi-d"><div class="fi-g"><h3 class="fi-nom">${esc(titreNom(c))}</h3><small>${esc(c.telephone || "Pas de numéro")}</small></div><div class="fi-carre">
     ${c.telephone ? `<button class="fi-rond" data-href="tel:${tel(c.telephone)}" aria-label="Appeler">${IC.tel}</button><button class="fi-rond" data-href="sms:${tel(c.telephone)}" aria-label="Envoyer un message">${IC.msg}</button>` : ""}
-    ${c.instagram ? `<button class="fi-rond" data-href="https://www.instagram.com/${encodeURIComponent(c.instagram)}/" data-neuf aria-label="Son Instagram">${IC.insta}</button>` : ""}
+    <!-- 09/12 (Marie) : plus de rond Instagram dans la fiche -->
     <button class="fi-rond" data-fi="modifier" aria-label="Modifier la fiche">${IC.crayon}</button></div></div>
     <div class="fi-sw" hidden></div>`;   /* 05/12 (D215) : plus de pilule « Fiche / Notes » ; le repère reste (voir les styles) */
   function pageFiche(c) { if (!RDV) return `<div class="sous" style="padding:30px 0">Un instant…</div>`;

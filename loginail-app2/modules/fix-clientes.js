@@ -118,9 +118,9 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
     /* C-09 : « Lui envoyer son rendez-vous » ouvre vraiment le SMS déjà écrit (avec l'adresse) ; sans numéro, on copie le message */
     const env = fc.querySelector(".fp-env[data-fp-env]");
     if (env && c && env.dataset.v9m) { env.removeAttribute("data-fp-env"); env.dataset.fxEnv = c.id;
-      const n = fc.querySelectorAll(".fp-sem[data-fp-sem]").length, quoi = n > 1 ? "ses rendez-vous" : "son rendez-vous", ad = adresse();
+      const n = fc.querySelectorAll(".fp-sem[data-fp-sem]").length, quoi = n > 1 ? "ses rendez-vous" : "son rendez-vous";
       const sp = env.querySelector(":scope>span:last-child");
-      if (sp) sp.innerHTML = c.telephone ? `Lui envoyer ${quoi}<small>Par SMS${ad ? ", avec l’adresse du salon" : ""}</small>` : `Copier ${quoi}<small>Pour le coller dans Instagram ou WhatsApp</small>`; }
+      if (sp) sp.innerHTML = c.telephone ? `Lui envoyer ${quoi}`   /* 09/12 (Marie) : plus de « Par SMS, avec l’adresse du salon » */ : `Copier ${quoi}<small>Pour le coller dans Instagram ou WhatsApp</small>`; }
     /* C-03 : un seul ordre, toujours le même : fidélité (titre + carte), chiffres, poses, puis « Ses visites » et « Ce que je sais » */
     if (!fc.classList.contains("v9-notes")) {
       const kids = [...fc.children], k = re => kids.find(x => x.classList.contains("fi-k") && re.test(x.textContent));

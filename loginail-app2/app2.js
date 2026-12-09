@@ -480,7 +480,7 @@ function feuilleCliente(id) {
   const w = id && (S.vis || {})[id];
   ouvre(`<h3>${id ? esc(nomCli(c)) : "Nouvelle cliente"}</h3>${w && (w.n || w.proch) ? `<div class="sous" style="text-align:left;margin:4px 0 0">${w.n ? w.n + " visite" + (w.n > 1 ? "s" : "") + (w.der ? " · dernière le " + jourCourt(w.der) : "") : "Pas encore venue"}${w.proch ? " · prochain rendez-vous le " + jourCourt(w.proch) : ""}</div>` : ""}<div class="form" style="margin-top:12px">
     <label>Prénom<input id="c-p" value="${esc(c.prenom)}" autocomplete="off" autocapitalize="words"></label><label>Nom<input id="c-n" value="${esc(c.nom)}" autocomplete="off" autocapitalize="words"></label>
-    <label>Téléphone<input id="c-t" value="${esc(c.telephone)}" inputmode="tel"></label><label>Instagram<input id="c-ig" value="${c.instagram ? "@" + esc(c.instagram) : ""}" placeholder="@son.compte" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label><label>E-mail<input id="c-e" value="${esc(c.email)}" inputmode="email"></label>
+    <label>Téléphone<input id="c-t" value="${esc(c.telephone)}" inputmode="tel"></label><label>E-mail<input id="c-e" value="${esc(c.email)}" inputmode="email"></label>
     <label><span>Anniversaire <small>facultatif</small></span><input id="c-a" type="date" value="${esc(c.anniversaire || "")}"></label></div>
     <label style="display:flex;align-items:center;gap:10px;margin:12px 2px 0;font-size:13.5px;text-align:left"><input id="c-oka" type="checkbox" ${c.ok_sms_anniv ? "checked" : ""} style="width:20px;height:20px;flex:none">Lui envoyer un SMS pour son anniversaire (elle est d’accord)</label>
     <div class="lab2">Notes</div><textarea class="msg" id="c-no" rows="1" placeholder="Par exemple : aime les formes amande">${esc(c.notes)}</textarea>
@@ -782,8 +782,9 @@ E.addEventListener("click", async ev => {
       ferme(); rendu(); dit("Rendez-vous décalé ✓"); relitDerriere(); }
     else if (k === "cli-nouv") feuilleCliente(null);
     else if (k === "cli-ok") { const v = { prenom: majMots($("#c-p", E).value.trim()), nom: majMots($("#c-n", E).value.trim()) || null, telephone: $("#c-t", E).value.trim() || null, email: $("#c-e", E).value.trim() || null, anniversaire: $("#c-a", E).value || null, notes: $("#c-no", E).value.trim() || null, ok_sms_anniv: !!($("#c-oka", E) && $("#c-oka", E).checked), instagram: igPropre($("#c-ig", E) && $("#c-ig", E).value) || null };
+      if (!$("#c-ig", E)) delete v.instagram;   /* 09/12 (Marie) : plus de case Instagram ; on ne touche pas à celui déjà enregistré */
       if (!v.prenom && v.instagram) v.prenom = "@" + v.instagram;   /* 21/11 : une cliente venue par Insta, sans prénom connu */
-      if (!v.prenom) return dit("Écris au moins son prénom ou son Instagram"); const id = a.dataset.id;
+      if (!v.prenom) return dit("Écris au moins son prénom"); const id = a.dataset.id;
       /* 04/12 (T-48) : la case « Notes » cachée (ou pas touchée) ne réécrit plus le bloc des notes : une dette ou un point de fidélité noté entre-temps reste */
       { const tn = $("#c-no", E); if (id && tn && (tn.style.display === "none" || tn.value === tn.defaultValue)) delete v.notes; }
       const { data: ligne, error } = id ? await sb.from("clientes").update(v).eq("id", id).select().maybeSingle() : await sb.from("clientes").insert(v).select().single(); if (error) return oups(error);

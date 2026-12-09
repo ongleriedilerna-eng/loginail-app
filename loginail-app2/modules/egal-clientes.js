@@ -60,6 +60,8 @@ ${CL} .cli .v9c-epi svg{width:15px;height:15px}
 ${CL} .cli .t b>:is(em.lap,em.nv){display:none!important}
 ${CL} .cli.neuve .av{box-shadow:none!important}
 ${CL} .cli.neuve .t span.enl{color:var(--n9-gris)!important}
+/* 09/12 (Marie) : en A à Z, juste le nom (sauf « Nouvelle, a réservé en ligne ») */
+${CL} .cli.cl-seul .t>span:not(.enl){display:none!important}
 /* « À relancer » (pas dans la maquette) : une ligne blanche de la liste, avec son rond */
 ${CL} .su-rel{display:flex!important;align-items:center!important;gap:14px!important;width:auto!important;margin:12px 14px 0 -6px!important;min-height:64px;box-sizing:border-box;padding:12px 14px 12px 16px!important;border:0!important;border-radius:22px!important;background:#fff!important;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;text-align:left;color:var(--n9-nuit)!important}
 ${CL} .su-rel::before{content:"";flex:none;width:40px;height:40px;border-radius:50%;background:var(--n9-ciel) no-repeat center/18px;
