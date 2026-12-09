@@ -25,6 +25,7 @@
 
   /* ---------- les fenêtres qui montent du bas (contenu d'avant, mêmes boutons) ---------- */
   const FEN = {};   /* clé → [titre, sous-titre, html], refait à chaque dessin de l'écran */
+  window.V9FEN = FEN;   /* 09/12 soir : fleches-reglages.js y ajoute les fenêtres des interrupteurs */
   let OUV = null;
   const montre = k => { const f = FEN[k]; if (!f) return; OUV = k;
     ouvre(`<div class="v9sh" data-v9sh="${k}"><h3>${f[0]}</h3>${f[1] ? `<p class="v9sh-s">${f[1]}</p>` : ""}${f[2]}</div>`); };
