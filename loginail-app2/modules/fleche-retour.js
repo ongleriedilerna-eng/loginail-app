@@ -83,7 +83,8 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
     regarde();
     const f = fc(); if (!f) return;
     const vieille = f.querySelector(":scope>.rf-ret"), c = cible(f), x = croix(f);
-    if (!c || !x || !x.offsetParent) { if (vieille) vieille.remove(); f.querySelectorAll(":scope>.rf-place").forEach(n => n.remove()); return; }
+    /* « Nouveau rendez-vous » (nouveau-rdv.js, 09/12 soir) : sa croix est DÉJÀ une flèche de retour en haut à gauche → pas de 2e flèche */
+    if (!c || !x || !x.offsetParent || x.classList.contains("fe-retour")) { if (vieille) vieille.remove(); f.querySelectorAll(":scope>.rf-place").forEach(n => n.remove()); return; }
     const cx = getComputedStyle(x), mode = cx.position + "|" + (x.getAttribute("style") || "");
     if (vieille && vieille.dataset.mode === mode) return;
     if (vieille) vieille.remove(); f.querySelectorAll(":scope>.rf-place").forEach(n => n.remove());
@@ -166,7 +167,10 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
   window.addEventListener("click", e => {
     if (PASSE) return;
     const t = e.target.closest && e.target.closest(".feuille .fc>.fe-x"); if (!t) return;
-    const f = fc(), c = cible(f); if (!c || !f.querySelector(":scope>.rf-ret")) return;
+    const f = fc(), c = cible(f);
+    /* la flèche de « Nouveau rendez-vous » : ouverte depuis une autre fenêtre, elle y ramène (sinon nouveau-rdv.js la ferme) */
+    if (t.classList.contains("fe-retour")) { if (c === "pile") { e.stopPropagation(); e.preventDefault(); quitteCase(); revient(); } return; }
+    if (!c || !f.querySelector(":scope>.rf-ret")) return;
     e.stopPropagation(); e.preventDefault(); quitteCase();
     if (!t.classList.contains("rf-ret")) { vide(); return ferme(); }          /* × : tout fermer */
     if (c === "repere") { fermeOuRetour(); glisse(); return; }               /* ‹ : la fenêtre d'avant */

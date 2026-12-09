@@ -6,6 +6,7 @@
 (function () {
   if (!document.documentElement.classList.contains("v9")) return;
   const P = {"palette": "<path d=\"M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.5-1-2 0-3s2.5 0 4-1 3-3 3-5c0-4-4-7-9-7z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1\"/><circle cx=\"11\" cy=\"7.5\" r=\"1\"/><circle cx=\"15.5\" cy=\"8.5\" r=\"1\"/>", "fond": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><path d=\"M3 9h18\"/>", "salon": "<path d=\"M3 10l9-6 9 6M5 9v11h14V9M10 20v-6h4v6\"/>", "liste": "<path d=\"M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01\"/>", "horloge": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "agenda": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18\"/>", "message": "<path d=\"M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z\"/>", "euro": "<path d=\"M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h9\"/>", "gateau": "<path d=\"M4 21h16M5 21v-7h14v7M8 14v-3M12 14v-3M16 14v-3M8 8V7M12 8V6M16 8V7\"/>", "cadeau": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"5\" rx=\"1\"/><path d=\"M5 13v8h14v-8M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zM12 8s2-5 4.5-3.5S15 8 12 8z\"/>", "carte": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"3\"/><path d=\"M2.5 10h19M6 15h4\"/>", "etoile": "<path d=\"M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16.2 6.6 19.2l1.3-6-4.5-4 6-.6z\"/>", "bilan": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "caisse": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"2.5\"/><circle cx=\"12\" cy=\"12.5\" r=\"2.5\"/><path d=\"M6 9.5h.01M18 15.5h.01\"/>", "relance": "<path d=\"M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4\"/>", "urssaf": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4M16 3v4M12 13v3M12 18.5h.01\"/>", "import": "<path d=\"M12 3v12M7 10l5 5 5-5M4 21h16\"/>", "dl": "<path d=\"M12 3v12M7 10l5 5 5-5M4 21h16\"/>", "poubelle": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14\"/>", "bulle": "<path d=\"M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5M12 8h.01\"/>", "cadenas": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "photo": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><circle cx=\"9\" cy=\"10\" r=\"2\"/><path d=\"M21 16l-5-5-9 9\"/>", "coeur": "<path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\"/>", "lieu": "<path d=\"M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>", "lien": "<path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/>", "balance": "<path d=\"M12 4v16M7 20h10M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z\"/>"};
+  P.annul = '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9.5 13.5l5 5M14.5 13.5l-5 5"/>';   /* 09/12 soir : la ligne « Annulation gratuite » des Réglages */
   P.cloche = '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>';   /* 04/12 (R-14) */
   const ico = (n, t) => `<svg width="${t || 18}" height="${t || 18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n] || ""}</svg>`;
   const CHEV = '<svg class="v9l-chev" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l6 6-6 6"/></svg>';
@@ -24,6 +25,7 @@
 
   /* ---------- les fenêtres qui montent du bas (contenu d'avant, mêmes boutons) ---------- */
   const FEN = {};   /* clé → [titre, sous-titre, html], refait à chaque dessin de l'écran */
+  window.V9FEN = FEN;   /* 09/12 soir : fleches-reglages.js y ajoute les fenêtres des interrupteurs */
   let OUV = null;
   const montre = k => { const f = FEN[k]; if (!f) return; OUV = k;
     ouvre(`<div class="v9sh" data-v9sh="${k}"><h3>${f[0]}</h3>${f[1] ? `<p class="v9sh-s">${f[1]}</p>` : ""}${f[2]}</div>`); };
@@ -80,7 +82,13 @@
       if (sw) return ligne({ ico: ic, t: t || txt(el), s: sousDe(el) || SS[ic], inter: inter(sw), fixe: 1 });
       return ligne({ ico: ic, t: t || txt(el).replace(/Plus$/, ""), s: sousDe(el) || SS[ic], at: attrs(el), plus: verrou }); });
     /* abonnée : ce qui se règle derrière ces interrupteurs (avant, rangé dans « Autres réglages », et le SMS d'anniversaire n'était nulle part) */
-    if (q("[data-pro-sw]")) plusL.push(L('[data-a="ms-bon"]', { ico: "euro", t: "Acompte, retard, annulation" }), L('[data-a="sms-info"]', { ico: "message", t: "Mon message de rappel", s: "Voir le message et recevoir un essai" }),
+    /* 09/12 soir (Marie : « c'est pas ce que je voulais », « un par un ») : plus de 2e ligne « Acompte » sous « Acompte à la réservation » ;
+       le montant reste rattaché à son interrupteur, et Retard et Annulation ont CHACUN leur ligne, à part (ils comptent même sans acompte). */
+    const R9 = Object.assign({ acompte: true, montant: "15 €", retard: "10 min", annulation: "48 h avant" }, B().regles || {});
+    if (q("[data-pro-sw]")) prends(q('[data-a="ms-bon"]'));
+    if (q("[data-pro-sw]")) plusL.push(ligne({ ico: "euro", t: "Montant de l’acompte", val: R9.acompte === false ? "Sans" : R9.montant, at: ' data-a="ms-acompte"' }),
+      ligne({ ico: "horloge", t: "Retard accepté", val: R9.retard, at: ' data-a="ms-retard"' }),
+      ligne({ ico: "annul", t: "Annulation gratuite", val: String(R9.annulation).replace(" avant", "") + " avant", at: ' data-a="ms-annul"' }), L('[data-a="sms-info"]', { ico: "message", t: "Mon message de rappel", s: "Voir le message et recevoir un essai" }),
       ligne({ ico: "gateau", t: "Mon SMS d’anniversaire", s: "Le message envoyé le jour J", at: ' data-a="ms-anniv"' }), L(".ligne[data-jc]", { ico: "agenda", t: "Clientes par jour, au maximum" }));
     /* 07/12 (Marie : « acompte à la réservation et acompte, retard, annulation, c'est similaire, faut pas qu'ils soient ensemble ? » ; « rappel SMS la veille
        et mon message de rappel, SMS d'anniversaire et mon SMS d'anniversaire, les deux similaires » ; « carte cadeau et carte fidélité peuvent être à côté ») :
@@ -88,14 +96,18 @@
     let cadeau7 = "";
     { const pris7 = new Set(), pr = re => { const i = plusL.findIndex((h, k) => !pris7.has(k) && re.test(h)); if (i < 0) return ""; pris7.add(i); return plusL[i]; };
       const sous = h => h ? h.replace('<div class="v9l', '<div class="v9l v9l-sous') : "";
-      const res = pr(/<b>Réservation en ligne/), jc = pr(/<b>Clientes par jour/), ac = pr(/<b>Acompte à la réservation/), bon = pr(/<b>Acompte, retard, annulation/),
+      const res = pr(/<b>Réservation en ligne/), jc = pr(/<b>Clientes par jour/), ac = pr(/<b>Acompte à la réservation/), bon = pr(/<b>Montant de l’acompte/), rt = pr(/<b>Retard accepté/), au = pr(/<b>Annulation gratuite/),
         rs = pr(/<b>Rappel SMS la veille/), mr = pr(/<b>Mon message de rappel/), an = pr(/<b>SMS d’anniversaire/), ma = pr(/<b>Mon SMS d’anniversaire/);
       cadeau7 = pr(/<b>Carte cadeau/);
       const reste7 = plusL.filter((h, k) => !pris7.has(k));
-      plusL.splice(0, plusL.length, res, sous(jc), ac, sous(bon), rs, sous(mr), an, sous(ma), ...reste7); }
+      /* 09/12 soir (Marie : « je veux pas qu'il y ait écrit 15 € déduit du prix […] juste une flèche ; pareil pour le rappel SMS, l'anniversaire », choix « Garder l'interrupteur ») :
+         plus de petite phrase grise sous Acompte, Rappel SMS, SMS d'anniversaire ni sous leurs lignes rattachées ; l'interrupteur ou la flèche suffit. */
+      const nu = h => h ? h.replace(/(<div class="v9l-txt"><b>[^<]*<\/b>)<span>[\s\S]*?<\/span>/, "$1") : "";
+      plusL.splice(0, plusL.length, res, sous(jc), nu(ac), sous(bon), rt, au, nu(rs), sous(nu(mr)), nu(an), sous(nu(ma)), ...reste7); }
     const groupes = [
-      groupe("Mon appli", [ligne({ ico: "palette", t: "Nuancier de mon appli", val: NOMS[teinte] || "Ciel", at: ' data-v9f="couleur"' }),
-        q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : "",
+      /* 09/12 soir (Marie : « en premier, tu mets mon fond en haut et après tu mets nuancier de mon appli ») */
+      groupe("Mon appli", [q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : "",
+        ligne({ ico: "palette", t: "Nuancier de mon appli", val: NOMS[teinte] || "Ciel", at: ' data-v9f="couleur"' }),
         /* 09/12 (Marie) : « Mon fond en haut » sans phrase dessous ; Notifications sans le mot « cliente » */
         /* 04/12 (R-14) : sur iPhone, l'interrupteur des notifications (suite.js) n'était plus repris */
         q('[data-su="notif-sw"]') ? ligne({ ico: "cloche", t: "Notifications", s: "Être prévenue quand une réservation est prise", inter: inter(prends(q('[data-su="notif-sw"]'))), fixe: 1 }) : ""]),

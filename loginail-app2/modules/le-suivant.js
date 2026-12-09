@@ -7,29 +7,12 @@
    elle, sa prestation et ses petits plus (ceux de son dernier rendez-vous prévu), la semaine du suivant, le jour et l'heure choisis
    dans les carrés ; elle peut tout changer (autre jour, autre semaine, autre heure), puis « Noter le rendez-vous ».
    Avant : un rideau sous le bouton (2 / 3 / 4 / 5 semaines + 3 heures « Noter »), qu'on ne voyait pas s'ouvrir en bas de l'écran.
+   09/12 soir (Marie) : le bouton est le MÊME que « Prendre un rendez-vous » (« Prendre le suivant », sans date écrite ni ligne rose),
+   et la fenêtre s'ouvre sans phrase en haut : exactement comme « Prendre un rendez-vous », seulement déjà remplie.
    Pour tous les salons, les 3 styles. Rien à changer sur le serveur. Branché dans fiche.js par window.__suivantFiche(c, RDV). */
 (function () {
-  const st = document.createElement("style");
-  st.textContent = `
-.sv-b{width:100%;margin-top:8px;border:0;border-radius:22px;background:var(--v-rose,#F5E6E4);color:var(--v-fonce,#1E1C1B);font:inherit;text-align:left;padding:11px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:transform .12s}
-.sv-b:active{transform:scale(.97)}
-.sv-ic{flex:none;width:38px;height:38px;border-radius:50%;background:#fff;color:var(--v-acc,#B5475E);display:grid;place-items:center}
-.sv-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.sv-b>span:nth-child(2){flex:1;min-width:0}
-.sv-b b{display:block;font-size:15px;font-weight:500;line-height:1.25}
-.sv-b small{display:block;font-size:12.5px;color:var(--v-acc,#B5475E);margin-top:2px;line-height:1.3}
-.sv-fl{flex:none;font-size:18px;color:var(--v-doux,#8A847E)}
-@media (prefers-reduced-motion:reduce){.sv-b{transition:none}}`;
-  document.head.appendChild(st);
-
   const IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4.5V8h-3.5"/></svg>';
-  const J3 = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."], M3 = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
-  const JL = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-  const p2 = n => String(n).padStart(2, "0"), hh = d => d.getHours() + " h" + (d.getMinutes() ? " " + p2(d.getMinutes()) : "");
-  const court = d => `${J3[d.getDay()]} ${d.getDate() === 1 ? "1er" : d.getDate()} ${M3[d.getMonth()]}`;
   const jourPlus = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-  const memeJ = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-  const maj = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 
   /* ses horaires (ceux de son site, comme suite.js) : null = fermé ce jour-là ; [début, fin, début pause, fin pause] en minutes */
   const brou = () => { try { return JSON.parse(localStorage.getItem("loginail-brouillon")) || {}; } catch (e) { return {}; } };
@@ -61,23 +44,15 @@
     if (!proch.length) { PROP = null; return ""; }
     const BASE = proch[proch.length - 1], RY = rythme(rdvs);   /* on compte depuis son DERNIER rendez-vous prévu */
     const sem = RY.sem, d0 = new Date(BASE.debut), c1 = creneau(BASE, sem);
-    const ideal = jourPlus(d0, sem * 7), pareil = c1 && memeJ(c1, ideal) && c1.getHours() === d0.getHours() && c1.getMinutes() === d0.getMinutes();
-    /* pourquoi pas le même jour à la même heure : on dit la vraie raison (férié, fermé, pause, horaires, déjà pris) */
-    const raison = pareil ? "" : (() => { const f = window.jourFerie && window.jourFerie(ideal), o = ouvert(ideal), mn = d0.getHours() * 60 + d0.getMinutes(), fm = mn + (new Date(BASE.fin) - d0) / 60000;
-      if (f) return `le ${ideal.getDate() === 1 ? "1er" : ideal.getDate()} ${M3[ideal.getMonth()]}, c’est ${f}`; if (!o) return `tu es fermée le ${JL[ideal.getDay()]}`;
-      if (o[2] != null && mn < o[3] && fm > o[2]) return `${hh(d0)} tombe sur ta pause`; if (mn < o[0] || fm > o[1]) return `${hh(d0)} est hors de tes horaires`;
-      return c1 && memeJ(c1, ideal) ? `${hh(d0)} est déjà pris` : `le ${JL[ideal.getDay()]} ${ideal.getDate()} est complet`; })();
-    const quand = `Dans ${sem} semaine${sem > 1 ? "s" : ""}${RY.sur ? ", son rythme" : ""}`;
-    const note = `Le suivant : ${quand.charAt(0).toLowerCase() + quand.slice(1)}` + (c1 ? (pareil ? ", même jour, même heure." : `. ${maj(raison)} : voici le plus proche.`) : `. ${maj(raison)} : choisis un autre jour.`);
-    PROP = { id: c.id, titre: BASE.titre || "", jour: c1 || ideal, heure: c1 ? c1.getHours() * 60 + c1.getMinutes() : null, note };
-    const titre = c1 ? `Le suivant : ${court(c1)}, ${hh(c1)}` : `Le suivant dans ${sem} semaine${sem > 1 ? "s" : ""}`;
-    const sous = c1 ? quand : `${quand}, ${raison}`;
-    return `<div id="sv-bloc"><button class="sv-b" data-sv="ouvre" aria-haspopup="dialog"><span class="sv-ic">${IC}</span><span><b>${titre}</b><small>${sous}</small></span><span class="sv-fl">›</span></button></div>`; }
+    PROP = { id: c.id, titre: BASE.titre || "", jour: c1 || jourPlus(d0, sem * 7), heure: c1 ? c1.getHours() * 60 + c1.getMinutes() : null };
+    /* 09/12 soir (Marie : « prendre un rendez-vous et le suivant, ça soit pareil […] pas affiché en ligne avec noté ») :
+       le même bouton que « Prendre un rendez-vous », sans date écrite ; la fenêtre s'ouvre sans phrase en haut, comme pour « Prendre un rendez-vous » */
+    return `<button class="fi-prdv" data-sv="ouvre" aria-haspopup="dialog">${IC}Prendre le suivant</button>`; }
   window.__suivantFiche = (c, rdvs) => { try { return bloc(c, rdvs); } catch (e) { console.error(e); return ""; } };
 
   /* le toucher : la fenêtre « Nouveau rendez-vous » monte, déjà remplie, le jour et l'heure choisis dans les carrés */
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('[data-sv="ouvre"]'); if (!a || !PROP || !window.ouvreNouveauRdv) return;
     const c = (S.clientes || []).find(x => x.id === PROP.id); if (!c) return;
     e.preventDefault(); e.stopPropagation();
-    window.ouvreNouveauRdv("plus", null, null, { cli: c, titre: PROP.titre, jourChoisi: PROP.jour, heure: PROP.heure, note: PROP.note }); }, true);
+    window.ouvreNouveauRdv("plus", null, null, { cli: c, titre: PROP.titre, jourChoisi: PROP.jour, heure: PROP.heure }); }, true);
 })();
