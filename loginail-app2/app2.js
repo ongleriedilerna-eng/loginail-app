@@ -924,22 +924,34 @@ function gardeInstant() { if (!S.user || !S.pret) return; const d = {};
 const oublieInstant = () => { try { localStorage.removeItem(INSTANT); } catch (e) {} };
 document.addEventListener("visibilitychange", () => { if (document.hidden) gardeInstant(); });   /* l'appli passe derrière : on garde l'écran du moment */
 addEventListener("pagehide", gardeInstant);
+/* 09/12 (Marie : « c'est pas comme Insta, pas assez rapide ») : le dernier écran gardé attendait la réponse de Supabase (getSession). Après 1 h sans ouvrir
+   l'appli (le matin, entre deux clientes), Supabase renouvelle d'abord la connexion PAR INTERNET : l'écran attendait le réseau (0,5 à 2 s).
+   Maintenant, dès que l'appli est chargée, on montre le dernier écran du compte rangé dans le téléphone, sans attendre ; demarre() met à jour derrière. */
+function montreInstantTot() { try { if (S.user || E.querySelector(".ong")) return; let u;
+    if (window.SB_DEMO) { if (localStorage.getItem("loginail-demo") !== "1" || /[?&](parcours|salon-neuf)/.test(location.search)) return;   /* salon d'essai (et compte de démonstration d'Apple) */
+      const o = JSON.parse(localStorage.getItem(INSTANT) || "null"); u = o && o.u ? { id: o.u } : null; }
+    else { const t = JSON.parse(localStorage.getItem("sb-scfhaombuptmrlkdhcsl-auth-token") || "null"); u = t && t.refresh_token ? t.user : null; }
+    if (!u || !u.id) return;
+    const inst = lisInstant(u.id); if (!inst) return;
+    S.user = u; S.instant = u.id; S.pret = false; S.onglet = "acc"; Object.assign(S, inst); squelette(); rendu(); } catch (e) { console.error(e); S.instant = null; } }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montreInstantTot, { once: true }); else setTimeout(montreInstantTot, 0);
 async function demarre(session) {
+  const deja = !!session && S.instant === session.user.id && !!E.querySelector(".ong"); S.instant = null;   /* 09/12 : écran gardé déjà montré par montreInstantTot */
   if (!session) { S.user = null; oublieInstant(); ecranConnexion(); return; }   /* 08/12 : déconnectée (où que ce soit) = plus de dernier écran gardé */
   S.cxNeuve = false;
   document.documentElement.classList.remove("cx-ordi", "cx-direct"); /* 19/11 : on sort de la page de connexion ordinateur */
   /* 18/11 : au lancement, getSession et onAuthStateChange appellent tous les deux demarre → un seul chargement à la fois */
-  if (S.user?.id === session.user.id && (E.querySelector(".ong") || S.demarre === session.user.id)) return;
+  if (!deja && S.user?.id === session.user.id && (E.querySelector(".ong") || S.demarre === session.user.id)) return;
   S.demarre = session.user.id; setTimeout(() => { if (S.demarre === session.user.id && !S.pret) S.demarre = null; }, 20000);
-  S.user = session.user; S.pret = false; S.onglet = "acc"; /* 17/11 (Marie) : après une connexion, toujours l'Accueil */ E.innerHTML = '<div class="charge">LOGINAIL</div>';
+  S.user = session.user; S.pret = false; if (!deja) { S.onglet = "acc"; /* 17/11 (Marie) : après une connexion, toujours l'Accueil */ E.innerHTML = '<div class="charge">LOGINAIL</div>'; }
   /* 18/11 : « pret » = tout est chargé et affiché ; la notification attend ce moment pour ouvrir son rendez-vous */
   /* 08/12 (Marie : « ça dure 2 s quand j'ouvre l'appli ; j'aime bien la banque et Insta ») : avant, le logo restait tant qu'internet n'avait pas
      tout rendu (4 ou 5 allers-retours ≈ 2 s). Maintenant, comme Instagram : l'appli montre TOUT DE SUITE son dernier écran gardé dans le téléphone
      (même compte, moins de 14 jours), le logo part à 0,45 s, et les nouveautés arrivent derrière sans rien bouger. */
-  const inst = lisInstant(session.user.id);
+  const inst = deja ? null : lisInstant(session.user.id);
   if (inst) { if (document.readyState === "loading") await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));
     if (S.user && S.user.id === session.user.id) { Object.assign(S, inst); squelette(); rendu(); } }
-  const affiche = inst && E.querySelector(".ong");
+  const affiche = deja || (inst && E.querySelector(".ong"));
   try { S.bloque = false; if (await compteBloque()) { S.demarre = null; return ecranInactif(); } try { await rangeBrouillonOublie(session.user); } catch (e) { console.error(e); } await chargeTout();
     if (!affiche || !E.querySelector(".ong")) { squelette(); rendu(); }
     else if (!E.classList.contains("fe")) { const v = E.querySelector(".vue.on"), y = v ? v.scrollTop : 0; rendu(); const v2 = E.querySelector(".vue.on"); if (v2) v2.scrollTop = y; }   /* une feuille ouverte n'est pas refermée : la page se met à jour au prochain affichage */
