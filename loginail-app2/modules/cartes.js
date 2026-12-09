@@ -57,7 +57,7 @@
 #E .cc-carte .us span{border:2px solid #1E1C1B;color:#1E1C1B;padding:6px 14px;border-radius:8px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:14px;transform:rotate(-8deg);background:#fff}
 @keyframes ccFondu{from{opacity:0}}
 #E .cc-img{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #ECE6E1}
-#E .cc-img .cc-carte{border-radius:0}
+#E .cc-img .cc-carte{border-radius:0;box-shadow:none}
 #E .cc-cond{padding:10px 14px 12px;font-size:10.5px;line-height:1.45;color:#4A4440;text-align:left}#E .cc-cond b{font-weight:500;color:#1E1C1B}
 #E .cc-leg{text-align:center;font-size:12.5px;color:#776D64;margin:8px 0 2px}
 #E .cc-k{font-size:12.5px;color:#776D64;margin:18px 4px 7px;text-align:left}
@@ -95,6 +95,27 @@
 #E .k-cc-a .t{flex:1;min-width:0}#E .k-cc-a .t small{display:block;color:#776D64;font-size:12.5px}
 #E .k-cc-a b{font-weight:500;white-space:nowrap}
 #E .k-cc-a button{border:0;background:none;color:#776D64;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px}
+
+/* ===== proposition B · Ruban (la carte est emballée comme un cadeau) ===== */
+#E .cc-carte.ruban{--ac:var(--v-acc,#B5475E);aspect-ratio:1.586;border-radius:18px;color:#fff;padding:18px 20px 16px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;text-align:left;isolation:isolate;
+  background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--ac) 70%,#fff) 0%,transparent 60%),linear-gradient(150deg,var(--ac) 30%,color-mix(in srgb,var(--ac) 78%,#000));
+  box-shadow:0 14px 30px -14px color-mix(in srgb,var(--ac) 70%,transparent)}
+#E .cc-carte.ruban .reflet{display:none}
+#E .cc-carte.ruban .rv{position:absolute;top:0;bottom:0;right:20%;width:24px;z-index:-1;background:linear-gradient(90deg,rgba(255,255,255,.6),rgba(255,255,255,.97) 38%,rgba(255,255,255,.8) 62%,rgba(255,255,255,.66));box-shadow:0 0 6px rgba(0,0,0,.12)}
+#E .cc-carte.ruban .noeud{position:absolute;right:calc(20% + 12px - 56px);top:6%;width:112px;height:85px;z-index:-1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18));transform-origin:50% 55%;animation:ccNoeud .7s .15s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes ccNoeud{from{transform:scale(.6) rotate(-8deg);opacity:0}}
+#E .cc-carte.ruban .haut{display:flex;justify-content:space-between;max-width:64%}
+#E .cc-carte.ruban .salon{font:500 16px/1.2 Jost,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#E .cc-carte.ruban .n{display:none}
+#E .cc-carte.ruban .m{font:300 60px/1 Jost,sans-serif;letter-spacing:-.035em;margin-top:2px}
+#E .cc-carte.ruban .m span{font-size:.45em;font-weight:300;letter-spacing:0;margin-left:6px;vertical-align:.85em}
+#E .cc-carte.ruban .bas{display:flex;flex-direction:column;gap:6px;max-width:68%;font:400 13px/1.3 Jost,sans-serif}
+#E .cc-carte.ruban .qui b{display:block;font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .cc-carte.ruban small{display:block;font-size:11.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .cc-carte.ruban .d{font-size:11.5px;opacity:.8;white-space:nowrap}#E .cc-carte.ruban .d small{display:inline;opacity:1;margin-right:4px}
+#E .cc-l .pc{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--v-acc,#B5475E) 30%,color-mix(in srgb,var(--v-acc,#B5475E) 78%,#000))}
+#E .cc-l .pc:after{content:"";position:absolute;top:0;bottom:0;right:22%;width:5px;background:rgba(255,255,255,.85)}
+@media (prefers-reduced-motion:reduce){#E .cc-carte.ruban .noeud{animation:none}}
 @media (prefers-reduced-motion:reduce){#E .cf-p.pop,#E .cf-mini i.pop,#E .cc-carte .us{animation:none}#E .cf-p,#E .cf-mini i{transition:none}}`;
   document.head.appendChild(st);
 
@@ -128,7 +149,7 @@
   window.__carteFid = { html: carteFid, mini: miniFid, deCliente };
 
   /* ---------- l'image de la carte (pour le message à la cliente) ---------- */
-  async function polices() { try { await Promise.all(["500 19px 'Literata Italique'", "400 46px 'Literata Italique'", "300 12px Jost", "400 15px Jost", "500 15px Jost"].map(f => document.fonts.load(f))); } catch (e) {} }
+  async function polices() { try { await Promise.all(["500 19px 'Literata Italique'", "400 46px 'Literata Italique'", "300 12px Jost", "400 15px Jost", "500 15px Jost", "300 60px Jost", "500 16px Jost", "400 11.5px Jost"].map(f => document.fonts.load(f))); } catch (e) {} }
   const rr = (x, a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
   const coupe = (x, t, l) => { if (x.measureText(t).width <= l) return t; while (t.length > 1 && x.measureText(t + "…").width > l) t = t.slice(0, -1); return t + "…"; };
   const lignes = (x, t, l) => { const m = String(t).split(" "), out = []; let c = ""; m.forEach(w => { const e = c ? c + " " + w : w; if (x.measureText(e).width > l && c) { out.push(c); c = w; } else c = e; }); if (c) out.push(c); return out; };
@@ -201,10 +222,11 @@
 
   /* la carte, à ses couleurs */
   function carteCad(c, montrerUs) {
-    const reste = c.reste != null ? +c.reste : +c.montant, entame = reste < +c.montant && reste > 0;
-    return `<div class="cc-carte"><i class="cercle"></i><i class="cercle"></i><div><div class="h"><span>Carte cadeau</span><span>n° ${c.numero ? num(c) : "····"}</span></div>
-      <div class="m">${euro(c.montant)}</div><div class="pq">Pour ${esc2(c.pour || "…")}${c.de ? " · de la part de " + esc2(c.de) : ""}</div></div>
-      <div class="b"><span class="salon">${esc2(nomSalon())}</span><span>${entame ? `Reste ${euro(reste)}<br>` : "Valable jusqu'au<br>"}${c.valable_jusqu ? dateFr(c.valable_jusqu) : ""}</span></div>
+    const reste = c.reste != null ? +c.reste : +c.montant, entame = reste < +c.montant && reste > 0, m = euro(c.montant).replace(" €", "");
+    const date = c.valable_jusqu ? dateFr(c.valable_jusqu) : "";
+    return `<div class="cc-carte ruban"><i class="reflet"></i><i class="rv"></i><svg class="noeud" viewBox="0 0 84 64" aria-hidden="true"><defs><linearGradient id="ccSat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".86"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></linearGradient></defs><path d="M39 33 31 62l6-4 4 5 1-29z" fill="url(#ccSat)"/><path d="M45 33l8 28-6-3-4 5-1-29z" fill="url(#ccSat)" opacity=".9"/><path d="M42 31C30 6 6 6 9 22c2 11 18 12 33 9z" fill="url(#ccSat)"/><path d="M42 31C54 6 78 6 75 22c-2 11-18 12-33 9z" fill="url(#ccSat)" opacity=".92"/><path d="M40 29C31 16 18 13 15 19M44 29c9-13 22-16 25-10" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="42" cy="31" rx="6.5" ry="7.5" fill="#fff"/><ellipse cx="42" cy="31" rx="6.5" ry="7.5" fill="none" stroke="#000" stroke-opacity=".08"/></svg><div class="haut"><span class="salon">${esc2(nomSalon())}</span><span class="n">n° ${c.numero ? num(c) : "····"}</span></div>
+      <div class="m">${m}<span>€</span></div>
+      <div class="bas"><div class="qui"><b>Pour ${esc2(c.pour || "…")}</b>${c.de ? `<small>De la part de ${esc2(c.de)}</small>` : ""}</div><div class="d">${entame ? `<small>Reste</small>${euro(reste)}` : `<small>Valable jusqu’au</small>${date}`}</div></div>
       ${montrerUs && !enCours(c) ? `<div class="us"><span>${+c.reste > 0 ? "Expirée" : "Utilisée"}</span></div>` : ""}</div>`;
   }
   /* ce qui est écrit sous la carte (la loi) : nom, adresse, téléphone du salon pris dans les Réglages */
@@ -228,14 +250,29 @@
     if (cur.length) L.push(cur);
     const Hk = 10 + L.length * 15.2 + 12, H = Hc + Hk;
     const cv = document.createElement("canvas"); cv.width = W * k; cv.height = H * k; const x = cv.getContext("2d"); x.scale(k, k);
-    x.save(); rr(x, 0, 0, W, H, 16); x.clip(); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.fillStyle = acc; x.fillRect(0, 0, W, Hc);
-    x.strokeStyle = "rgba(255,255,255,.22)"; x.lineWidth = 1; x.beginPath(); x.arc(W + 60 - 95, -60 + 95, 95, 0, 7); x.stroke(); x.beginPath(); x.arc(W + 30 - 65, -30 + 65, 65, 0, 7); x.stroke();
-    x.fillStyle = "#fff"; x.textBaseline = "alphabetic"; x.globalAlpha = .8; x.font = "400 10.5px Jost, sans-serif"; if ("letterSpacing" in x) x.letterSpacing = "1.5px";
-    x.textAlign = "left"; x.fillText("CARTE CADEAU", 18, 28); x.textAlign = "right"; x.fillText("N° " + num(c), W - 18, 28); if ("letterSpacing" in x) x.letterSpacing = "0px"; x.globalAlpha = 1;
-    x.textAlign = "left"; x.font = "400 46px 'Literata Italique', Georgia, serif"; x.fillText(euro(c.montant), 18, 80);
-    x.font = "400 13.5px Jost, sans-serif"; x.fillText(coupe(x, "Pour " + (c.pour || "") + (c.de ? " · de la part de " + c.de : ""), W - 36), 18, 102);
-    x.font = "400 15px 'Literata Italique', Georgia, serif"; x.fillText(coupe(x, nomSalon(), W / 2), 18, Hc - 16);
-    x.textAlign = "right"; x.globalAlpha = .85; x.font = "400 11px Jost, sans-serif"; x.fillText("Valable jusqu'au", W - 18, Hc - 30); x.fillText(dateFr(c.valable_jusqu), W - 18, Hc - 16); x.globalAlpha = 1;
+    x.save(); rr(x, 0, 0, W, H, 16); x.clip(); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+    /* la carte « Ruban » : le même dessin que dans l'appli (fond à la couleur, ruban et nœud blancs) */
+    x.fillStyle = acc; const hex = /^#[0-9a-f]{6}$/i.test(x.fillStyle) ? x.fillStyle : "#B5475E", fonce = mix(hex, "#000000", .78), clair = mix(hex, "#ffffff", .7);
+    const an = 150 * Math.PI / 180, lg = Math.abs(W * Math.sin(an)) + Math.abs(Hc * Math.cos(an)), dx = Math.sin(an) * lg / 2, dy = -Math.cos(an) * lg / 2;
+    const gf = x.createLinearGradient(W / 2 - dx, Hc / 2 - dy, W / 2 + dx, Hc / 2 + dy); gf.addColorStop(.3, hex); gf.addColorStop(1, fonce); x.fillStyle = gf; x.fillRect(0, 0, W, Hc);
+    x.save(); x.scale(1.2 * W / Hc, 1); const gr = x.createRadialGradient(0, 0, 0, 0, 0, Hc); gr.addColorStop(0, clair); gr.addColorStop(.6, clair.replace("rgb(", "rgba(").replace(")", ",0)")); x.fillStyle = gr; x.fillRect(0, 0, W, Hc); x.restore();
+    x.save(); rr(x, 0, 0, W, Hc, 0); x.clip();
+    const rx = W * .8 - 24, gv = x.createLinearGradient(rx, 0, rx + 24, 0); [[0, .6], [.38, .97], [.62, .8], [1, .66]].forEach(([o, al]) => gv.addColorStop(o, "rgba(255,255,255," + al + ")"));
+    x.shadowColor = "rgba(0,0,0,.12)"; x.shadowBlur = 6; x.fillStyle = gv; x.fillRect(rx, 0, 24, Hc); x.shadowBlur = 0;
+    x.save(); x.translate(rx + 12 - 56, Hc * .06); x.scale(112 / 84, 85 / 64); x.shadowColor = "rgba(0,0,0,.18)"; x.shadowBlur = 4 * 84 / 112; x.shadowOffsetY = 3;
+    const gs = x.createLinearGradient(0, 0, 84, 64); gs.addColorStop(0, "#fff"); gs.addColorStop(.55, "rgba(255,255,255,.86)"); gs.addColorStop(1, "rgba(255,255,255,.7)");
+    [["M39 33 31 62l6-4 4 5 1-29z", 1], ["M45 33l8 28-6-3-4 5-1-29z", .9], ["M42 31C30 6 6 6 9 22c2 11 18 12 33 9z", 1], ["M42 31C54 6 78 6 75 22c-2 11-18 12-33 9z", .92]].forEach(([d, al]) => { x.globalAlpha = al; x.fillStyle = gs; try { x.fill(new Path2D(d)); } catch (e) {} });
+    x.globalAlpha = 1; x.shadowColor = "transparent"; x.strokeStyle = "rgba(0,0,0,.1)"; x.lineWidth = 1.4; x.lineCap = "round"; try { x.stroke(new Path2D("M40 29C31 16 18 13 15 19M44 29c9-13 22-16 25-10")); } catch (e) {}
+    x.beginPath(); x.ellipse(42, 31, 6.5, 7.5, 0, 0, 7); x.fillStyle = "#fff"; x.fill(); x.strokeStyle = "rgba(0,0,0,.08)"; x.lineWidth = 1; x.stroke(); x.restore(); x.restore();
+    /* les écritures, comme sur la carte de l'appli */
+    const lib = W * .64, reste = c.reste != null ? +c.reste : +c.montant, entame = reste < +c.montant && reste > 0;
+    x.fillStyle = "#fff"; x.textBaseline = "alphabetic"; x.textAlign = "left";
+    x.font = "500 16px Jost, sans-serif"; x.fillText(coupe(x, nomSalon(), lib), 20, 35);
+    const mt = euro(c.montant).replace(" €", ""); x.font = "300 60px Jost, sans-serif"; if ("letterSpacing" in x) x.letterSpacing = "-2.1px"; x.fillText(mt, 20, 111);
+    const lm = x.measureText(mt).width; if ("letterSpacing" in x) x.letterSpacing = "0px"; x.font = "300 27px Jost, sans-serif"; x.fillText("€", 20 + lm + 4, 111 - 23);
+    x.font = "500 14.5px Jost, sans-serif"; x.fillText(coupe(x, "Pour " + (c.pour || ""), W * .68 - 20), 20, c.de ? Hc - 53 : Hc - 38);
+    x.globalAlpha = .8; x.font = "400 11.5px Jost, sans-serif"; if (c.de) x.fillText(coupe(x, "De la part de " + c.de, W * .68 - 20), 20, Hc - 38);
+    x.fillText(entame ? "Reste " + euro(reste) : "Valable jusqu’au " + dateFr(c.valable_jusqu), 20, Hc - 19); x.globalAlpha = 1;
     /* les conditions : le titre et le nom du salon en plus foncé */
     x.textAlign = "left"; let y = Hc + 10 + 11;
     L.forEach(l => { l.forEach(o => { x.font = (o.g ? "500" : "400") + " 10.5px Jost, sans-serif"; x.fillStyle = o.g ? "#1E1C1B" : "#4A4440"; x.fillText(o.w, 14 + o.lx, y); }); y += 15.2; });
