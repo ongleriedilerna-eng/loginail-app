@@ -14,7 +14,10 @@
   const doux = matchMedia("(prefers-reduced-motion: reduce)");
   const st = document.createElement("style");
   /* 21/11 : c'est le CONTENU qui descend, le fond de la page reste en place */
-  st.textContent = `#E .vue{overscroll-behavior-y:none}
+  /* 09/12 (Marie, 2 vidéos d'Apple : « mon appli n'est pas fluide comme ça ») : on rend à chaque écran LE REBOND DE L'IPHONE,
+     en haut ET en bas (avant : coupé, et imité en haut seulement → la liste s'arrêtait net en bas, le haut suivait le doigt avec du retard).
+     Le petit bloc invisible (::before) rend chaque écran défilable d'1 px : même un écran court rebondit, comme sur l'iPhone. */
+  st.textContent = `#E .vue::before{content:"";position:absolute;left:0;top:0;width:1px;height:calc(100% + 1px);pointer-events:none;visibility:hidden}
   #E .vue.tire-x>*{translate:0 var(--tire,0px)}
   /* 25/11 : avec « Afficher mon fond en haut », le fond reste en place et le contenu glisse dessus */
   #E .vue.tire-x>.v-ban{translate:none}
@@ -99,29 +102,42 @@
      2 · le doigt doit d'abord descendre franchement (10 px) : un doigt qui « roule » en se posant ne bloque plus la liste ;
      3 · le doigt remonte au-dessus de son départ : on lâche le geste (rien ne tourne). */
   const PENTE = 10, CALME = 400; let defile = 0;
-  document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("vue")) defile = performance.now(); }, true);
+  document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("vue") && e.target.scrollTop > 0) defile = performance.now(); }, true);   /* 09/12 : l'élastique du haut (sous zéro) n'est pas « la liste qui bouge » */
   E.addEventListener("touchstart", ev => {
     y0 = null; tire = false; attrape = false; if (ev.touches.length > 1 || !libre()) return;
     if (ev.target.closest("input,textarea,select,.idx,.tris,.calm,iframe") || !enHaut(ev.target)) return;
     if (cur <= .3 && performance.now() - defile < CALME) return;   /* la liste bougeait encore à l'instant : c'est un défilement */
     if (cur <= .3 && enCours) return;   /* rechargement silencieux en cours (retour dans l'appli) : on ne tire pas par-dessus */
     vue = E.querySelector(".vue.on"); sh = HAUT();
-    if (cur > .3) { stop(); attrape = true; raw0 = inv(cur); } else { raw0 = 0; cur = 0; mesureAncre(); }   /* rattrapée en plein vol : on repart d'où elle est */
+    if (cur > .3 || charge) return;   /* 09/12 : pendant le chargement, son doigt fait défiler normalement (l'iPhone s'en occupe), le rond finit seul */
+    raw0 = 0; cur = 0; mesureAncre();
     y0 = ev.touches[0].clientY; x0 = ev.touches[0].clientX; pts = [];
   }, { passive: true });
+  /* 09/12 : le doigt n'est plus jamais retenu (écouteur « passif ») : c'est l'iPhone qui fait descendre la page avec son vrai élastique ;
+     on lit seulement de combien elle est tirée (le haut de l'écran passe sous zéro) pour dessiner le rond.
+     Sans rebond natif (ordinateur, tests) : on estime avec la même formule d'élastique, à partir du doigt. */
+  let natif = false;
+  const tirage = d => { const s = vue && vue.isConnected ? vue.scrollTop : 0; if (s < -.5) { natif = true; return -s; } return natif ? 0 : rb(d); };
+  const roueA = h => { R().style.top = Math.max(sh, ancre + Math.min(h, TENU) / 2 - 12) + "px"; };
   E.addEventListener("touchmove", ev => {
     if (y0 == null) return; let d = ev.touches[0].clientY - y0; const dx = Math.abs(ev.touches[0].clientX - x0);
-    if (!tire && !attrape) { if (d <= PENTE || dx > d) { if (d < -2 || dx > 8) y0 = null; return; } if (!enHaut(ev.target) || performance.now() - defile < CALME) { y0 = null; return; } y0 += PENTE; d -= PENTE; }   /* on part de là : pas de saut */
-    else if (!attrape && !charge && d < -2) { y0 = null; tire = false; cur = 0; pose(0); R().style.opacity = 0; return; }   /* remonte au-dessus du départ : on lâche */
-    tire = true; if (ev.cancelable) ev.preventDefault();
-    cur = rb(raw0 + d); pose(cur); pts.push([performance.now(), cur]); if (pts.length > 8) pts.shift();
+    if (!tire && !attrape) { if (d <= PENTE || dx > d) { if (d < -2 || dx > 8) y0 = null; return; } if (!enHaut(ev.target) || performance.now() - defile < CALME) { y0 = null; return; } y0 += PENTE; d -= PENTE; natif = false; }   /* on part de là : pas de saut */
+    else if (!attrape && !charge && d < -2) { y0 = null; tire = false; cur = 0; R().style.opacity = 0; return; }   /* remonte au-dessus du départ : on lâche */
+    tire = true;
+    cur = tirage(d); roueA(cur);
+    pts.push([performance.now(), cur]); if (pts.length > 8) pts.shift();
     if (!charge) { traits(Math.min(1, cur / SEUIL)); if (cur >= SEUIL && !enCours) arme(); }
-  }, { passive: false });
+  }, { passive: true });
+  /* au lâcher pendant le chargement : la page s'arrête à TENU (le rond tourne au-dessus) ; on suit l'élastique de l'iPhone image par image,
+     on ne pousse que ce qui manque : jamais de saut, jamais deux mouvements qui se contrarient */
+  let tient = 0;
+  const tiens = () => { cancelAnimationFrame(tient); const k = () => { if (!charge) return; if (!vue || !vue.isConnected) vue = E.querySelector(".vue.on"); if (!vue) return; const n = tirage(0), t = Math.max(0, TENU - n);
+      if (t > .3) { vue.classList.add("tire-x"); vue.style.setProperty("--tire", t.toFixed(2) + "px"); } else { vue.classList.remove("tire-x"); vue.style.removeProperty("--tire"); }
+      cur = Math.max(n, TENU); roueA(cur); tient = requestAnimationFrame(k); }; tient = requestAnimationFrame(k); };
   const fin = () => {
     if (y0 == null && !tire) return; const etait = tire || attrape; y0 = null; tire = false; attrape = false; if (!etait) return;
-    const v = vitesse();
-    if (charge) { va(TENU, v); if (!lancee) lance(); }   /* ça charge : la page reste un peu descendue, le rond tourne */
-    else { if (!R().classList.contains("tourne")) R().style.opacity = 0; va(0, v); }
+    if (charge) { if (natif) tiens(); else { cur = 0; va(TENU, 0); } if (!lancee) lance(); }   /* ça charge : la page reste un peu descendue, le rond tourne */
+    else { if (!R().classList.contains("tourne")) R().style.opacity = 0; cur = 0; }   /* l'iPhone la fait remonter tout seul */
   };
   E.addEventListener("touchend", fin, { passive: true });
   E.addEventListener("touchcancel", fin, { passive: true });
