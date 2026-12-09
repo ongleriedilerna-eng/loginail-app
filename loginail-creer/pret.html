@@ -1966,13 +1966,14 @@ else{
 }
 function savoirListe(t){
   const A=(typeof BR!=="undefined"&&BR&&BR.apropos)||{},R=t.aremplir,l=[];
-  l.push(A.toilettes===true?["Toilettes sur place"]:A.toilettes===false?["Pas de toilettes sur place"]:["Accès toilettes",R]);
+  /* 09/12 (Marie) : pas de réponse dans l'appli = rien sur le site (plus de « à remplir » pour les clientes) */
+  if(A.toilettes===true)l.push(["Toilettes sur place"]);else if(A.toilettes===false)l.push(["Pas de toilettes sur place"]);
   const P=A.parking||{},pk=[P.freeParkingLot&&"parking gratuit",P.freeGarageParking&&"parking couvert gratuit",P.freeStreetParking&&"stationnement gratuit dans la rue",(P.paidParkingLot||P.paidGarageParking||P.paidStreetParking)&&"parking payant à proximité"].filter(Boolean);
-  l.push(pk.length?["Parking : "+pk.join(", ")]:P.aucun?["Pas de parking à proximité"]:["Parking",R]);
+  if(pk.length)l.push(["Parking : "+pk.join(", ")]);else if(P.aucun)l.push(["Pas de parking à proximité"]);
   const AC=A.accessibilite||{};
-  l.push(AC.wheelchairAccessibleEntrance===true?["Entrée accessible en fauteuil roulant"]:AC.wheelchairAccessibleEntrance===false?["Entrée non accessible en fauteuil roulant"]:["Accès fauteuil roulant",R]);
+  if(AC.wheelchairAccessibleEntrance===true)l.push(["Entrée accessible en fauteuil roulant"]);else if(AC.wheelchairAccessibleEntrance===false)l.push(["Entrée non accessible en fauteuil roulant"]);
   const PA=A.paiement||{},pa=PA.acceptsCashOnly?["espèces uniquement"]:[(PA.acceptsCreditCards||PA.acceptsDebitCards)&&"carte bancaire",PA.acceptsNfc&&"sans contact",PA.acceptsCash&&"espèces"].filter(Boolean);
-  l.push(pa.length?["Paiement : "+pa.join(", ")]:[t.paie,R]);
+  if(pa.length)l.push(["Paiement : "+pa.join(", ")]);
   l.push([t.regles,R]);
   if(A.enfants===true)l.push(["Enfants bienvenus"]);
   if(A.animaux===true)l.push(["Animaux bienvenus"]);

@@ -30,31 +30,42 @@
 #E .bs-plus{display:block;width:100%;min-height:44px;margin-top:10px;border:1px dashed rgba(30,28,27,.25);border-radius:14px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
 #E .bs-plus[hidden]{display:none}
 #E .fc:has([data-bs-sw]:not(.on)) .bs-liste{opacity:.4;pointer-events:none}
-#E .bs-sws{margin-top:14px}#E .bs-sws .ligne{min-height:52px}
+#E .bs-sws{margin-top:14px}#E .bs-sws .ligne{min-height:54px;gap:10px}
+/* 09/12 (Marie) : Oui | Non dans une pilule ; retoucher la réponse l'enlève (rien n'est choisi) */
+#E .bs-pil{flex:none;display:flex;gap:2px;padding:3px;border-radius:999px;background:#EEF1F5}
+#E .bs-pil button{min-width:52px;height:32px;padding:0 12px;border:0;border-radius:999px;background:none;font:inherit;font-size:13.5px;font-weight:500;color:var(--v-doux,#6E7A8E);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s,transform .12s}
+#E .bs-pil button:active{transform:scale(.94)}#E .bs-pil button.on{background:var(--v-acc,#1F2B40);color:#fff}
+/* 09/12 (Marie : « pour se garer et paiement, ça fait pas beau ») : une liste à cocher, comme les réglages de l'iPhone */
+#E .bs-cases{padding:0!important}
+#E .bs-case{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:0 16px;border:0;border-bottom:1px solid rgba(30,28,27,.07);background:none;font:inherit;font-size:14.5px;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#E .bs-case:last-child{border-bottom:0}
+#E .bs-case i{flex:none;width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:1.5px solid rgba(30,28,27,.22);display:grid;place-items:center;transition:background .18s,border-color .18s}
+#E .bs-case.on i{background:var(--v-acc,#1F2B40);border-color:transparent}
+#E .bs-case.on i::after{content:"";width:9px;height:5px;margin-top:-2px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg)}
+@media (prefers-reduced-motion:reduce){#E .bs-pil button,#E .bs-case i{transition:none}}
 #E .bs-ex{display:flex;align-items:flex-start;gap:8px;margin-top:8px}#E .bs-ex textarea{flex:1;min-width:0;min-height:44px;margin:0;padding:11px 12px;border:0;border-radius:14px;background:#fff;font:inherit;font-size:16px;line-height:1.35;color:inherit;resize:none;field-sizing:content}#E .bs-ex button{flex:none;width:36px;height:44px;border:0;background:none;color:var(--v-doux,#776D64);font-size:20px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#E .bs-ch button{transition:none}}`;
   document.head.appendChild(st);
 
-  /* une question : des boutons ; un seul choix (toucher le choix déjà pris l'enlève), ou plusieurs si multi */
-  const q = (cle, titre, choix, pris, multi, aide) => `<div class="bs-q"><div class="lab">${titre}</div>
-    <div class="bs-ch" data-bs="${cle}"${multi ? " data-bs-multi" : ""}>${choix.map(([v, t]) => `<button type="button" data-v="${v}" class="${pris.includes(v) ? "on" : ""}" aria-pressed="${pris.includes(v)}">${t}</button>`).join("")}</div>${aide ? `<div class="bs-aide">${aide}</div>` : ""}</div>`;
   const MAXEX = 6;
-  /* 09/12 (Marie : « toilettes, enfants et animaux en mode on ou off ») : un interrupteur, comme ailleurs dans l'appli */
-  const sw = (cle, t, on) => `<div class="ligne"><div class="t">${t}</div><button type="button" class="sw${on ? " on" : ""}" data-bs-on="${cle}" role="switch" aria-checked="${on}" aria-label="${t}"></button></div>`;
+  /* une question Oui | Non sur une ligne (09/12, Marie : la 1, « Oui | Non ») */
+  const pil = (cle, t, v) => `<div class="ligne"><div class="t">${t}</div><div class="bs-pil" data-bs="${cle}" role="group" aria-label="${t}">${[["oui", "Oui"], ["non", "Non"]].map(([k, m]) => `<button type="button" data-v="${k}" class="${ouiNon(v).includes(k) ? "on" : ""}" aria-pressed="${ouiNon(v).includes(k)}">${m}</button>`).join("")}</div></div>`;
+  /* une liste à cocher (un seul choix, ou plusieurs avec multi) */
+  const cases = (cle, titre, choix, pris, multi) => `<div class="bs-q"><div class="lab">${titre}${multi ? " <small>plusieurs choix possibles</small>" : ""}</div>
+    <div class="liste bs-cases" data-bs="${cle}"${multi ? " data-bs-multi" : ""}>${choix.map(([v, t]) => `<button type="button" class="bs-case${pris.includes(v) ? " on" : ""}" data-v="${v}" aria-pressed="${pris.includes(v)}"><span>${t}</span><i aria-hidden="true"></i></button>`).join("")}</div></div>`;
   /* 09/12 (Marie : « qu'elle puisse écrire des choses en plus ») : des lignes libres, ajoutées sous les autres sur son site */
   const ligneEx = t => `<div class="bs-ex"><textarea data-bs-ex rows="1" maxlength="90" placeholder="Une chose à savoir" aria-label="Une chose à savoir en plus">${esc(t)}</textarea><button type="button" data-bs-exmoins aria-label="Enlever cette ligne">×</button></div>`;
   const ouiNon = v => v === true ? ["oui"] : v === false ? ["non"] : [];
-  const ON = [["oui", "Oui"], ["non", "Non"]];
 
   MSF["ms-savoir"] = () => {
     const b0 = lit(), A = b0.apropos || {}, P = A.parking || {}, PA = A.paiement || {}, AC = A.accessibilite || {};
     const park = P.aucun ? "aucun" : P.freeParkingLot || P.freeGarageParking ? "gratuit" : P.freeStreetParking ? "rue" : (P.paidParkingLot || P.paidGarageParking || P.paidStreetParking) ? "payant" : "";
     const paie = [(PA.acceptsCreditCards || PA.acceptsDebitCards) && "carte", PA.acceptsNfc && "nfc", (PA.acceptsCash || PA.acceptsCashOnly) && "especes"].filter(Boolean);
     return X + `<h3>Bon à savoir</h3><div class="sous">Ce que ta cliente lit sur ton site avant de venir</div>
-      <div class="liste bs-sws">${sw("toilettes", "Toilettes sur place", A.toilettes === true)}${sw("enfants", "Enfants bienvenus", A.enfants === true)}${sw("animaux", "Animaux bienvenus", A.animaux === true)}</div>
-      ${q("fauteuil", "Entrée accessible en fauteuil roulant", ON, ouiNon(AC.wheelchairAccessibleEntrance))}
-      ${q("parking", "Pour se garer", [["gratuit", "Parking gratuit"], ["rue", "Gratuit dans la rue"], ["payant", "Payant à côté"], ["aucun", "Pas de parking"]], park ? [park] : [])}
-      ${q("paiement", "Paiement accepté", [["carte", "Carte bancaire"], ["nfc", "Sans contact"], ["especes", "Espèces"]], paie, true, "Plusieurs choix possibles.")}
+      <div class="liste bs-sws">${pil("toilettes", "Toilettes sur place", A.toilettes)}${pil("fauteuil", "Entrée accessible en fauteuil roulant", AC.wheelchairAccessibleEntrance)}${pil("enfants", "Enfants bienvenus", A.enfants)}${pil("animaux", "Animaux bienvenus", A.animaux)}</div>
+      <div class="bs-aide">Touche encore ta réponse pour l’enlever : rien ne s’affiche alors sur ton site.</div>
+      ${cases("parking", "Pour se garer", [["gratuit", "Parking gratuit"], ["rue", "Gratuit dans la rue"], ["payant", "Payant à côté"], ["aucun", "Pas de parking"]], park ? [park] : [])}
+      ${cases("paiement", "Paiement accepté", [["carte", "Carte bancaire"], ["nfc", "Sans contact"], ["especes", "Espèces"]], paie, true)}
       <div class="bs-q"><div class="lab">En plus <small>facultatif</small></div>
         <div class="bs-exs">${(Array.isArray(b0.savoirPlus) ? b0.savoirPlus : []).map(ligneEx).join("")}<button type="button" class="bs-plus" data-bs-explus${(b0.savoirPlus || []).length >= MAXEX ? " hidden" : ""}>+ Écrire autre chose</button></div>
         <div class="bs-aide">Par exemple : « Outils stérilisés, limes à usage unique » ou « Thé et café offerts ». Tes clientes le lisent au « vous ».</div></div>
@@ -85,7 +96,7 @@
     const c = t.closest("[data-bs] button"); if (c) { ev.stopPropagation(); const g = c.parentElement, multi = g.hasAttribute("data-bs-multi"), on = !c.classList.contains("on");
       if (!multi) g.querySelectorAll("button").forEach(x => { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); });
       c.classList.toggle("on", on); c.setAttribute("aria-pressed", String(on)); g.dataset.touche = "1"; return; }
-    const sw = t.closest("[data-bs-sw],[data-bs-on]"); if (sw) { ev.stopPropagation(); sw.classList.toggle("on"); sw.setAttribute("aria-checked", String(sw.classList.contains("on"))); return; }
+    const sw = t.closest("[data-bs-sw]"); if (sw) { ev.stopPropagation(); sw.classList.toggle("on"); sw.setAttribute("aria-checked", String(sw.classList.contains("on"))); return; }
     const fc = t.closest(".fc");
     if (t.closest("[data-bs-plus]")) { ev.stopPropagation(); const p = t.closest("[data-bs-plus]"); p.insertAdjacentHTML("beforebegin", ligneAvant("", 0)); renumerote(fc); const z = p.previousElementSibling.querySelector("textarea"); z.focus(); return; }
     if (t.closest("[data-bs-explus]")) { ev.stopPropagation(); const p = t.closest("[data-bs-explus]"); p.insertAdjacentHTML("beforebegin", ligneEx("")); p.hidden = fc.querySelectorAll(".bs-ex").length >= MAXEX; p.previousElementSibling.querySelector("textarea").focus(); return; }
@@ -98,7 +109,7 @@
       const touche = k => { const g = fc.querySelector(`[data-bs="${k}"]`); return g && g.dataset.touche; };
       const yn = k => { const v = val(k)[0]; return v === "oui" ? true : v === "non" ? false : null; };
       const pose = (o, k, v) => { if (v == null) delete o[k]; else o[k] = v; };
-      ["toilettes", "enfants", "animaux"].forEach(k => { const x = fc.querySelector(`[data-bs-on="${k}"]`); if (x) A[k] = x.classList.contains("on"); });
+      pose(A, "toilettes", yn("toilettes")); pose(A, "enfants", yn("enfants")); pose(A, "animaux", yn("animaux"));
       b.savoirPlus = [...fc.querySelectorAll("[data-bs-ex]")].map(x => x.value.replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, MAXEX);
       const AC = Object.assign({}, A.accessibilite || {}); pose(AC, "wheelchairAccessibleEntrance", yn("fauteuil")); A.accessibilite = AC;
       /* le parking et le paiement : on ne réécrit que ce qu'elle a touché (l'import Google peut en savoir plus, par exemple « parking couvert ») */
