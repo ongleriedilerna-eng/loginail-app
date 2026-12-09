@@ -150,7 +150,7 @@
       L('[data-a="ms-photos"]', { ico: "photo", t: "Mes réalisations", s: "" }),
       L('[data-a="ms-apropos"]', { ico: "coeur", t: "À propos de moi", s: "" }),
       L('[data-a="ms-photo"]', { ico: "photo", t: "Ma photo", s: "" }),
-      L('[data-a="ms-salon"]', { ico: "salon", t: "Le salon", s: "La photo de ton salon" }),   /* 04/12 (R-22) : plus « Mon salon », qui voulait dire autre chose dans Réglages */
+      L('[data-a="ms-salon"]', { ico: "salon", t: "Le salon", s: "" }),   /* 09/12 (Marie : « enlève aussi la phrase ») : plus de « La photo de ton salon » ; 04/12 (R-22) : plus « Mon salon », qui voulait dire autre chose dans Réglages */
       ligne({ ico: "liste", t: "Avant le rendez-vous", s: avant && !avant.length ? "Caché sur ton site" : "Tes conseils avant de venir", val: "", at: ' data-a="ms-avant"' }),
       ligne({ ico: "info", t: "Bon à savoir", s: "Toilettes, parking, accès, paiement", val: nbSav ? "" : "À remplir", fort: !nbSav, at: ' data-a="ms-savoir"' }),
       L('[data-a="ms-horaires"]', { ico: "horloge", t: "Horaires", s: resumeH(b), val: jours(b) }),
