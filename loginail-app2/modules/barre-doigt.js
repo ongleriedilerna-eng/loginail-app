@@ -77,7 +77,7 @@ html body #E .bd-lache{transition:transform .45s cubic-bezier(.3,1.35,.5,1),filt
     D.bouge = true; pose(D.nav, e.clientX);
   };
   E.addEventListener("pointerdown", e => {
-    if (D || (e.pointerType === "mouse" && e.button)) return;
+    if (D || window.__barreLiquide || (e.pointerType === "mouse" && e.button)) return;   /* 09/12 : barre-liquide.js fait la barre */
     const nav = e.target.closest && e.target.closest(".ong.o1"); if (!nav || !E.contains(nav) || E.classList.contains("fe")) return;
     const g = nav.querySelector(".glisse"); if (!g) return;
     D = { nav, g, x0: e.clientX, bouge: false, sous: null, id: e.pointerId };
