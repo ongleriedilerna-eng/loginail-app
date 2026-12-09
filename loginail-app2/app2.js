@@ -830,7 +830,7 @@ E.addEventListener("click", async ev => {
     else if (k === "suppr") feuilleSuppr();
     else if (k === "suppr-ok") { if (($("#suppr-ok", E).value || "").trim().toUpperCase() !== "SUPPRIMER") return dit("Écris SUPPRIMER pour confirmer");
       a.disabled = true; a.textContent = "Suppression…"; if (window.__prestaFiche && !(await window.__prestaFiche.effaceTout())) { a.disabled = false; a.textContent = "Supprimer définitivement"; return dit("Tes photos n’ont pas toutes pu être effacées : réessaie avec une bonne connexion."); } const { error } = await sb.rpc("supprimer_mon_compte"); if (error) { a.disabled = false; a.textContent = "Supprimer définitivement"; return oups(error); }
-      try { localStorage.removeItem("loginail-brouillon"); } catch (e) {} await sb.auth.signOut(); S.user = null; ecranConnexion(); }
+      try { localStorage.removeItem("loginail-brouillon"); } catch (e) {} oublieInstant(); await sb.auth.signOut(); S.user = null; ecranConnexion(); }
     else if (k === "aide") window.open("https://wa.me/33745266189?text=" + encodeURIComponent("Bonjour Loginail, j’ai besoin d’aide : "), "_blank", "noopener");   /* 12/11 (Marie) : WhatsApp, son numéro pour commencer */
     else if (k === "lien") window.open("https://loginail.fr/mentions-legales.html?appli=1", "_blank", "noopener");
     else if (k === "lien2") window.open("https://loginail.fr/confidentialite.html?appli=1", "_blank", "noopener");
@@ -838,7 +838,7 @@ E.addEventListener("click", async ev => {
     else if (k === "reessayer") { const { data } = await sb.auth.getSession(); S.user = null; demarre(data.session); }
     /* 26/11 (Marie : « se déconnecter, faut un "vous voulez vraiment vous déconnecter ?" ») : on demande d'abord (au « tu », D67) */
     else if (k === "deco" && S.user && $(".feuille .fc", E)) ouvre(`<h3>Tu veux vraiment te déconnecter ?</h3><div class="sous">Tes rendez-vous et tes clientes restent bien enregistrés.</div><button class="btn" data-a="fermer" style="width:100%;margin-top:18px">Rester connectée</button><button class="btn clair" data-a="deco-oui" style="width:100%;margin-top:8px">Me déconnecter</button>`);   /* 04/12 (R-37) : le bouton plein = rester */
-    else if (k === "deco" || k === "deco-oui") { if (k === "deco-oui") ferme(); await sb.auth.signOut(); S.user = null; ecranConnexion(); }
+    else if (k === "deco" || k === "deco-oui") { if (k === "deco-oui") ferme(); oublieInstant(); await sb.auth.signOut(); S.user = null; ecranConnexion(); }
   } catch (e) { oups(e); } finally { if (unSeul) unSeul(); }
 });
 
@@ -883,8 +883,19 @@ async function rangeBrouillonOublie(user, b0) {
     if (!/duplicate|unique/i.test(error.message)) throw error; }
   if (!b0 && !window.SB_DEMO) await sb.auth.updateUser({ data: { brouillon: null } });
 }
+/* 08/12 : le « dernier écran » gardé dans le téléphone (une seule case, d'UN compte), pour ouvrir l'appli tout de suite.
+   Effacé à la déconnexion ; jamais montré à un autre compte ; ignoré s'il a plus de 14 jours. */
+const INSTANT = "loginail-instant";
+function lisInstant(qui) { try { const o = JSON.parse(localStorage.getItem(INSTANT) || "null");
+    if (!o || o.u !== qui || !o.d || Date.now() - o.t > 14 * 864e5) return null; return o.d; } catch (e) { return null; } }
+function gardeInstant() { if (!S.user || !S.pret) return; const d = {};
+  ["profil", "prestations", "clientes", "site", "rdv", "cloche", "tickets", "vis"].forEach(k => { if (S[k] !== undefined) d[k] = S[k]; });
+  try { localStorage.setItem(INSTANT, JSON.stringify({ u: S.user.id, t: Date.now(), d })); } catch (e) { try { localStorage.removeItem(INSTANT); } catch (x) {} } }
+const oublieInstant = () => { try { localStorage.removeItem(INSTANT); } catch (e) {} };
+document.addEventListener("visibilitychange", () => { if (document.hidden) gardeInstant(); });   /* l'appli passe derrière : on garde l'écran du moment */
+addEventListener("pagehide", gardeInstant);
 async function demarre(session) {
-  if (!session) { S.user = null; ecranConnexion(); return; }
+  if (!session) { S.user = null; oublieInstant(); ecranConnexion(); return; }   /* 08/12 : déconnectée (où que ce soit) = plus de dernier écran gardé */
   S.cxNeuve = false;
   document.documentElement.classList.remove("cx-ordi", "cx-direct"); /* 19/11 : on sort de la page de connexion ordinateur */
   /* 18/11 : au lancement, getSession et onAuthStateChange appellent tous les deux demarre → un seul chargement à la fois */
@@ -892,7 +903,19 @@ async function demarre(session) {
   S.demarre = session.user.id; setTimeout(() => { if (S.demarre === session.user.id && !S.pret) S.demarre = null; }, 20000);
   S.user = session.user; S.pret = false; S.onglet = "acc"; /* 17/11 (Marie) : après une connexion, toujours l'Accueil */ E.innerHTML = '<div class="charge">LOGINAIL</div>';
   /* 18/11 : « pret » = tout est chargé et affiché ; la notification attend ce moment pour ouvrir son rendez-vous */
-  try { S.bloque = false; if (await compteBloque()) { S.demarre = null; return ecranInactif(); } try { await rangeBrouillonOublie(session.user); } catch (e) { console.error(e); } await chargeTout(); squelette(); rendu(); S.pret = true; S.demarre = null; document.dispatchEvent(new Event("loginail-pret")); } catch (e) { S.demarre = null; console.error(e); E.innerHTML = '<div class="charge" style="flex-direction:column;gap:14px">Connexion impossible<span style="font-size:13px;letter-spacing:0;opacity:.7;text-transform:none">Vérifie ta connexion internet.</span><button class="btn" data-a="reessayer" style="width:auto;padding:12px 26px">Réessayer</button><button class="lien-t" data-a="deco">Se déconnecter</button></div>'; }
+  /* 08/12 (Marie : « ça dure 2 s quand j'ouvre l'appli ; j'aime bien la banque et Insta ») : avant, le logo restait tant qu'internet n'avait pas
+     tout rendu (4 ou 5 allers-retours ≈ 2 s). Maintenant, comme Instagram : l'appli montre TOUT DE SUITE son dernier écran gardé dans le téléphone
+     (même compte, moins de 14 jours), le logo part à 0,45 s, et les nouveautés arrivent derrière sans rien bouger. */
+  const inst = lisInstant(session.user.id);
+  if (inst) { if (document.readyState === "loading") await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));
+    if (S.user && S.user.id === session.user.id) { Object.assign(S, inst); squelette(); rendu(); } }
+  const affiche = inst && E.querySelector(".ong");
+  try { S.bloque = false; if (await compteBloque()) { S.demarre = null; return ecranInactif(); } try { await rangeBrouillonOublie(session.user); } catch (e) { console.error(e); } await chargeTout();
+    if (!affiche || !E.querySelector(".ong")) { squelette(); rendu(); }
+    else if (!E.classList.contains("fe")) { const v = E.querySelector(".vue.on"), y = v ? v.scrollTop : 0; rendu(); const v2 = E.querySelector(".vue.on"); if (v2) v2.scrollTop = y; }   /* une feuille ouverte n'est pas refermée : la page se met à jour au prochain affichage */
+    S.pret = true; S.demarre = null; gardeInstant(); document.dispatchEvent(new Event("loginail-pret")); } catch (e) { S.demarre = null; console.error(e);
+    if (affiche && S.user && E.querySelector(".ong")) { dit("Pas de connexion : tes dernières infos"); return; }   /* sans réseau, elle garde son dernier écran au lieu d'une page d'erreur */
+    E.innerHTML = '<div class="charge" style="flex-direction:column;gap:14px">Connexion impossible<span style="font-size:13px;letter-spacing:0;opacity:.7;text-transform:none">Vérifie ta connexion internet.</span><button class="btn" data-a="reessayer" style="width:auto;padding:12px 26px">Réessayer</button><button class="lien-t" data-a="deco">Se déconnecter</button></div>'; }
 }
 sb.auth.onAuthStateChange((_e, s) => setTimeout(() => demarre(s), 0));
 /* 21/11 : les boutons des mails mènent à app.loginail.fr/?token_hash=…&type=… (plus vers supabase.co = spams) : on valide le jeton ici */
