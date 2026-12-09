@@ -63,7 +63,7 @@
   };
 
   /* ---------- le dessin : mêmes marges, mêmes espaces que la maquette ---------- */
-  const F = 'html.v9 #E:has(>.vue.on:is([data-p="si"],[data-p="re"]))>.feuille';
+  const F = 'html.v9 #E:is(:has(>.vue.on:is([data-p="si"],[data-p="re"])),.c1-coul)>.feuille';   /* 09/12 : .c1-coul = le Nuancier ouvert sur l'Accueil au 1er passage (couleur-1er.js) */
   const st = document.createElement("style");
   st.id = "egal-site-reglages";
   st.textContent = `
@@ -120,7 +120,7 @@ ${F} .fc .liste{border:0!important;border-radius:22px!important;box-shadow:0 1px
   let PAGE_COUL = { de: 0, vers: null, t: 0 };   /* 06/12 : la page de ronds où elle est (Couleur de mon appli) */
   const retouche = () => {
     const fc = E.querySelector(".feuille .fc"); if (fc) fc.classList.toggle("eg-salon", !!fc.querySelector(".form #s-p"));   /* voir « Mon salon » plus bas */
-    if (!fc || !E.querySelector(':scope>.vue.on:is([data-p="si"],[data-p="re"])')) return;
+    if (!fc || !(E.querySelector(':scope>.vue.on:is([data-p="si"],[data-p="re"])') || E.classList.contains("c1-coul"))) return;
     const coul = fc.querySelector('.v9sh[data-v9sh="couleur"]');
     if (coul && !coul.querySelector(".eg-ap")) { const pal = coul.querySelector(".v9sh-pal"); if (pal) { pal.insertAdjacentHTML("beforebegin", apercu()); pal.insertAdjacentHTML("afterend", '<p class="eg-astuce">Toute l’appli change tout de suite, regarde derrière. Ton site garde ses propres couleurs.</p>');
       /* 06/12 (Marie : « il faut qu'elle puisse voir, il faut que le carré soit toujours là ») : avec 21 couleurs, le titre et l'aperçu restent en haut, seuls les ronds défilent dessous */

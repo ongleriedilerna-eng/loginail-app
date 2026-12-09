@@ -33,7 +33,7 @@
     if (r && !e.target.closest(".v9l-sw")) { e.preventDefault(); e.stopPropagation(); montre(r.dataset.v9f); return; }
     if (e.target.closest && e.target.closest(".fc .v9sh")) {
       const k = OUV; setTimeout(() => { const sh = E.querySelector(".fc .v9sh"); if (!sh || sh.dataset.v9sh !== k) return;
-        if (S.onglet === "re") VUES.re(); else if (S.onglet === "si") VUES.si();
+        if (S.onglet === "re" || k === "couleur") VUES.re(); else if (S.onglet === "si") VUES.si();   /* 09/12 : le Nuancier peut aussi être ouvert sur l'Accueil (couleur-1er.js) */
         const f = FEN[k], c = E.querySelector(".feuille"), y = c ? c.scrollTop : 0;
         if (f) { sh.innerHTML = `<h3>${f[0]}</h3>${f[1] ? `<p class="v9sh-s">${f[1]}</p>` : ""}${f[2]}`; if (c) c.scrollTop = y; } }, 120);
     }
@@ -289,6 +289,8 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
     const sup = fc.querySelector("[data-sup]"); if (sup) sup.removeAttribute("style"), sup.classList.add("v9m-sup");
   };
   new MutationObserver(() => requestAnimationFrame(() => { const fc = E.querySelector(".feuille .fc"); if (fc) { fiche(fc); modifier(fc); } })).observe(E, { childList: true, subtree: true });
+  /* 09/12 (couleur-1er.js) : ouvrir le Nuancier de n'importe quel écran (la liste des couleurs est fabriquée avec Réglages) */
+  window.__nuancier = () => { try { VUES.re(); } catch (x) {} if (!FEN.couleur) return false; montre("couleur"); return true; };
   window.__v9Modif = () => { const fc = E.querySelector(".feuille .fc"); if (fc) { fiche(fc); modifier(fc); } };   /* 07/12 : « Ajouter » le numéro (fiche.js) habille tout de suite, pour garder le curseur dans « Téléphone » */
 
   /* ---------- Mes prestations comme la maquette v9 : recherche + rond « + », Tout / Prestations / Petits plus, le prix à droite ---------- */
