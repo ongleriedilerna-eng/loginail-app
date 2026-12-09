@@ -820,7 +820,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
   const t0 = setInterval(() => { if (!S.user || !PN()) return; clearInterval(t0); if (lit() === "oui") activer(); }, 1500);
   /* Réglages : l'interrupteur */
   const re0 = VUES.re; VUES.re = () => { const h = re0(); if (!PN()) return h; const on = lit() === "oui";
-    const l = `<div class="ligne"><div class="t">Être prévenue des réservations<span>Préviens-moi quand une réservation est prise</span></div><button class="sw${on ? " on" : ""}" data-su="notif-sw" aria-label="Notifications de réservation"></button></div>`;
+    const l = `<div class="ligne"><div class="t">Être prévenue des réservations<span>Être prévenue quand une réservation est prise</span></div><button class="sw${on ? " on" : ""}" data-su="notif-sw" aria-label="Notifications de réservation"></button></div>`;
     for (const rep of ['<div class="k">Mes réservations</div><div class="liste">', '<div class="k">Mon salon</div><div class="liste">']) if (h.includes(rep)) return h.replace(rep, rep + l); return h; };
   /* l'accueil : une seule fois, on lui propose */
   const acc0 = VUES.acc; VUES.acc = () => { const h = acc0(); if (!PN() || lit()) return h;
