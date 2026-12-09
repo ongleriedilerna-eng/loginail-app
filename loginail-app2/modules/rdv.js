@@ -102,7 +102,7 @@
       .sort((a, b) => (sansA(b.prenom).startsWith(q) - sansA(a.prenom).startsWith(q)) || sansA(nomCli(a)).localeCompare(sansA(nomCli(b)), "fr"));
     z.innerHTML = l.slice(0, 4).map(c => `<button type="button" data-rv="cli-pick" data-c="${c.id}"><i>${esc(iniC(c).toUpperCase())}</i>${esc(nomCli(c))}</button>`).join("")
       + (l.length > 4 ? `<div class="sous" style="font-size:12px;margin:2px 0 0">+ ${l.length - 4} autre${l.length - 4 > 1 ? "s" : ""} : tape la suite du prénom</div>` : "")
-      + (!l.length ? `<div class="sous" style="font-size:12.5px;text-align:left">Aucune cliente à ce nom : elle sera créée.</div>` : ""); };
+      + (!l.length ? `<div class="sous" style="font-size:12.5px;text-align:left">Aucune fiche à ce nom : elle sera créée.</div>` : ""); };
   document.addEventListener("input", e => { if (e.target.id === "rv-cli") cliPropose(); });
   /* nouvelle cliente choisie : si la durée était « comme prévu », elle suit son temps en plus (D114) */
   const cliChoisie = c => { const avant = prevue(), suit = MD.dur === avant; MD.cli = c; cliZone(false); if (suit && prevue() !== avant) { MD.dur = prevue(); horaire(true); } else horaire(); };
@@ -154,7 +154,7 @@
   /* 3 · l'agenda : « Pas venue » et « Annulé » écrits sur le rendez-vous ; la note en petit */
   const ag0 = VUES.ag;
   VUES.ag = () => { let h = ag0(); S.rdv.forEach(r => { const re = new RegExp(`(<div class="pr[^"]*)("[^>]*data-rdv="${r.id}"[^>]*>)([\\s\\S]*?)(</b>)`);
-      if (r.statut === "absente") h = h.replace(re, (m, a, b, c, d) => a + ' abs' + b + c + '<em class="tagx">Pas venue</em>' + d);
+      if (r.statut === "absente") h = h.replace(re, (m, a, b, c, d) => a + ' abs' + b + c + '<em class="tagx">Absence</em>' + d);
       else if (r.statut === "annule" && r.cliente_id) h = h.replace(re, (m, a, b, c, d) => a + b + c + '<em class="tagx" style="background:#8A847E">Annulé</em>' + d);
       else if (r.statut === "fini") h = h.replace(re, (m, a, b, c, d) => a + b + c + '<em class="tagx" style="background:#E3DBD2;color:var(--v-fonce,#1E1C1B)">Fini</em>' + d); }); return h; };
 

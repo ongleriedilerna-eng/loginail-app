@@ -145,7 +145,7 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
     }
     /* les petites lignes grises : « Réservé en ligne… » sous le nom, « Rendez-vous fini » au-dessus des boutons */
     fc.querySelectorAll(":scope>.sous").forEach(s => {
-      const t = s.textContent.trim(), enl = /^Réservé en ligne/.test(t), etat = /^(Rendez-vous fini|Pas venue|Annulé)/.test(t);
+      const t = s.textContent.trim(), enl = /^Réservé en ligne/.test(t), etat = /^(Rendez-vous fini|Pas venue|Absence|Annulé)/.test(t);
       if (s.classList.contains("r5-enl") !== enl) s.classList.toggle("r5-enl", enl);
       if (s.classList.contains("r5-etat") !== etat) s.classList.toggle("r5-etat", etat);
       const fini = /^Rendez-vous fini/.test(t); if (s.classList.contains("r5-fini") !== fini) s.classList.toggle("r5-fini", fini);
@@ -153,7 +153,7 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
     /* les mots de la maquette */
     libelle(fc.querySelector(".fr-ligne>.fr-rond"), "Ajouter autre chose");
     libelle(fc.querySelector("[data-dtplt]"), "Paiera plus tard");
-    libelle(fc.querySelector('.petits>[data-a="statut"][data-s="absente"]'), "Elle n’est pas venue");
+    libelle(fc.querySelector('.petits>[data-a="statut"][data-s="absente"]'), "Absence");
     /* combien de ronds en haut (3 quand Déplacer n'existe pas : rendez-vous fini) : chacun prend 12 / n colonnes */
     const n = String(12 / (Math.min(4, fc.querySelectorAll(".fiche-t .ronds>button, .rv-duo>button").length) || 4));
     if (fc.style.getPropertyValue("--r5s") !== n) fc.style.setProperty("--r5s", n);

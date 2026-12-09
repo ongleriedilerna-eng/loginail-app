@@ -68,7 +68,7 @@
       ["fid", IC.coeur, "Carte de fidélité", !!f.on, f.on ? `Cadeau ${f.cadeau} toutes les ${f.n} visites` : "Pas de carte"],
       ["anniv", IC.gateau, "SMS d’anniversaire", !p.anniv_off, !p.anniv_off ? "Aux clientes qui ont dit oui" : "Pas de SMS d’anniversaire"],
       ["hor", IC.horloge, "Mon agenda suit mes horaires", localStorage.getItem("loginail-agenda-horaires") === "oui", localStorage.getItem("loginail-agenda-horaires") === "oui" ? "Il montre tes heures d’ouverture" : "Il montre toute la journée"],
-      ["frais", IC.sablier, "Frais si elle annule trop tard", /\d/.test(r.frais || ""), /\d/.test(r.frais || "") ? `${r.frais} si elle annule tard ou ne vient pas` : "Pas de frais"],
+      ["frais", IC.sablier, "Frais d’annulation tardive", /\d/.test(r.frais || ""), /\d/.test(r.frais || "") ? `${r.frais} en cas d’annulation tardive ou d’absence` : "Pas de frais"],
     ].filter(Boolean); };
   const choix = k => { const r = regles(), f = fid();
     if (k === "acompte") return `<div class="pj-ch">${MONTANTS.map(m => `<button data-pjc="montant" data-v="${m}" class="${r.montant === m ? "on" : ""}">${m}</button>`).join("")}</div>`;

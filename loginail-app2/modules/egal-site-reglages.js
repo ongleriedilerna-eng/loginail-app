@@ -112,7 +112,7 @@ ${F} .fc .liste{border:0!important;border-radius:22px!important;box-shadow:0 1px
     const nom = r ? (typeof nomRdv === "function" ? nomRdv(r) : "") : "", pr = r ? String((r.prestations && r.prestations.nom) || r.titre || "").toLowerCase() : "";
     const ini = nom ? nom.split(/\s+/).map(m => m[0] || "").join("").slice(0, 2).toUpperCase() : "";
     const d = r ? new Date(r.debut) : null, j = d || n;
-    return `<div class="eg-ap"><div class="eg-ap-t">${JOURS[j.getDay()]} ${j.getDate()} ${MOIS[j.getMonth()]}</div><div class="eg-ap-c">${ini ? `<div class="eg-ap-i">${echappe(ini)}</div>` : ""}<div><b>${d ? hFin(d) : "Ta journée"}</b><span>${nom ? echappe(nom + (pr ? ", " + pr : "")) : "Ta prochaine cliente se verra ici"}</span></div></div><div class="eg-ap-b"><i></i><i></i></div></div>`;
+    return `<div class="eg-ap"><div class="eg-ap-t">${JOURS[j.getDay()]} ${j.getDate()} ${MOIS[j.getMonth()]}</div><div class="eg-ap-c">${ini ? `<div class="eg-ap-i">${echappe(ini)}</div>` : ""}<div><b>${d ? hFin(d) : "Ta journée"}</b><span>${nom ? echappe(nom + (pr ? ", " + pr : "")) : "Prochain rendez-vous se verra ici"}</span></div></div><div class="eg-ap-b"><i></i><i></i></div></div>`;
   };
   const NOMS_SALON = { "s-p": "Prénom", "s-s": "Salon", "s-v": "Ville", "s-t": "Téléphone" };
   /* 06/12 (Marie : « quand il n'y a pas une info, il faut écrire quelque chose, pour qu'elle comprenne qu'elle peut écrire ») : un texte gris dans chaque case vide */
@@ -150,11 +150,11 @@ ${F} .fc .liste{border:0!important;border-radius:22px!important;box-shadow:0 1px
         requestAnimationFrame(() => { palP.scrollLeft = ici * palP.clientWidth; if (but != null && but !== ici) { PAGE_COUL.t = Date.now(); glisse(but); } else marque(); });
       }
     }
-    /* « Mon message de relance » : petit texte « Pour les clientes pas revenues », les 3 boutons « + son prénom… », l'explication dessous (maquette) */
+    /* « Mon message de relance » : petit texte « Pour les fiches sans visite », les 3 boutons « + son prénom… », l'explication dessous (maquette) */
     const msg = fc.querySelector("textarea#su-msg");
     if (msg && !fc.querySelector(".eg-mots")) {
       const so = fc.querySelector(":scope>h3+.sous"), expl = so ? so.textContent : "";
-      if (so) so.textContent = "Pour les clientes pas revenues";
+      if (so) so.textContent = "Pour les fiches sans visite";
       msg.insertAdjacentHTML("afterend", `<div class="eg-mots"><button type="button" data-eg-m="{prénom}">+ son prénom</button><button type="button" data-eg-m="{salon}">+ ton salon</button><button type="button" data-eg-m="{lien}">+ ton site</button></div>${expl ? `<p class="eg-astuce">${echappe(expl)}</p>` : ""}`);
       fc.querySelectorAll("[data-eg-m]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation();
         const p = msg.selectionStart != null ? msg.selectionStart : msg.value.length; msg.value = msg.value.slice(0, p) + b.dataset.egM + msg.value.slice(msg.selectionEnd != null ? msg.selectionEnd : p);

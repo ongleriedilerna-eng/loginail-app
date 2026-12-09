@@ -4,7 +4,7 @@
    1. Accueil › « Partager mes dispos » : une grande fenêtre du bas (Cette semaine / Ce mois-ci / Je choisis), l'aperçu de la story
       avec SES vraies places libres, « Partager en story » (l'image de dispos.js) et « Envoyer par message » (le texte est copié).
    2. Clientes : le bouton de tri rond À CÔTÉ de la recherche, des lignes plus hautes, « Épinglées » avec son épingle.
-   3. Clientes › sablier : « En attente d'une place » dans une fenêtre du bas, « Proposer » sur chaque cliente (la fenêtre Proposer de v9.js).
+   3. Clientèle › sablier : « En attente d'une place » dans une fenêtre du bas, « Proposer » sur chaque cliente (la fenêtre Proposer de v9.js).
    4. Fiche cliente › Notes : petits titres en majuscules, cartes blanches, Oui / Non à droite.
       (Le champ « Préciser, si tu veux » de la maquette n'est pas posé : fiche.js ne garde pas encore une précision avec la réponse.)
    5. Réglages : plus l'adresse e-mail sous le grand titre.
@@ -406,7 +406,7 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
       const ch = tpl.querySelector(":scope>.tpl-ch"), no = tpl.querySelector(":scope>.tpl-note");
       if (ch || no) { const c = document.createElement("div"); c.className = "v9n-carte"; (ch || no).before(c); if (ch) c.appendChild(ch); if (no) c.appendChild(no); }
       tpl.querySelectorAll(".tpl-ch button[data-tp]").forEach(b => { const m = +b.dataset.tp, t = m ? "+ " + m : "Normal"; if (b.textContent !== t) b.textContent = t; });
-      const n = tpl.querySelector(".tpl-note"); if (n && /^Elle prend plus de temps/.test(n.textContent)) n.textContent = "Si elle a besoin de plus de temps, ses rendez-vous s’allongent tout seuls.";
+      const n = tpl.querySelector(".tpl-note"); if (n && /^Ses rendez-vous durent plus longtemps/.test(n.textContent)) n.textContent = "Si elle a besoin de plus de temps, ses rendez-vous s’allongent tout seuls.";
     }
   }
   let rafN = 0;

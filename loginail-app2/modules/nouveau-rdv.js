@@ -14,7 +14,7 @@
    · Heure : toute la journée en grille de 4, libres en vert (heures collées aux rendez-vous, comme « Mes dispos »), déjà prises en bleu avec le prénom ;
      « Une autre heure » = toutes les heures possibles au quart d'heure.
    · Depuis une heure touchée : « lun. 7 déc. à 15 h 30 · l'heure que tu as touchée » + « Changer ».
-   · Bouton du bas : « Choisis la cliente / la prestation / le jour / l'heure », puis « Noter le rendez-vous » + le résumé. Aucun message ne part.
+   · Bouton du bas : « Choisis la fiche / la prestation / le jour / l'heure », puis « Noter le rendez-vous » + le résumé. Aucun message ne part.
    Les couleurs suivent la teinte de l'appli (D220 : variables --n9-*).
    06/12 (suite de D222 : une seule fiche partout) : la fiche cliente (« Prendre un rendez-vous », et « Lui proposer » de « Elles devraient revenir »),
    la liste d'attente (« Elle a dit oui ») et Mes dispos (« Noter le RDV ») ouvrent AUSSI cette fiche, déjà remplie :
@@ -203,7 +203,7 @@
       const res = (S.clientes || []).filter(x => sansAcc(nomCli(x)).split(/[\s-]+/).some(m => m.startsWith(q)) || sansAcc(nomCli(x)).startsWith(q))
         .sort((a, b) => nomCli(a).localeCompare(nomCli(b))).slice(0, 5);
       h += `<div class="nr-trouvees">${res.map(x => { const hb = habituelleDe(x); return `<button type="button" data-nr="cli" data-id="${esc(x.id)}"><span class="nr-rond">${esc((prenomDe(x)[0] || "?").toUpperCase())}</span><span class="nr-nom">${esc(nomCli(x))}</span><small>${hb ? esc(P()[hb.i].nom) : ""}</small></button>`; }).join("")}
-        <button type="button" data-nr="nouvelle"><span class="nr-rond">+</span><span class="nr-nom">Nouvelle cliente « ${esc(V.cherche.trim())} »</span></button></div>`;
+        <button type="button" data-nr="nouvelle"><span class="nr-rond">+</span><span class="nr-nom">Nouvelle fiche « ${esc(V.cherche.trim())} »</span></button></div>`;
     } else {
       const L = devraient();
       if (L.length) h += `<div class="nr-propose"><span class="nr-pt">Devraient<br>revenir :</span>${L.map(x => `<button type="button" data-nr="cli" data-id="${esc(x.c.id)}">${esc(prenomDe(x.c))}<em>${x.r.reste < 0 ? "retard" : esc(dateCourte(x.r.attendu))}</em></button>`).join("")}${"<span></span>".repeat(3 - L.length)}</div>`;
@@ -217,7 +217,7 @@
   const DUREES = [[30, "30 min"], [60, "1 h"], [90, "1 h 30"], [120, "2 h"], ["soir", "Jusqu’au soir"], ["jour", "Toute la journée"]];
   const pdNom = () => (DUREES.find(x => x[0] === V.pd) || [0, ""])[1];
   function blocPerso() {
-    return `<div class="nr-sous"><b>C’est quoi ?</b><button type="button" class="nr-lien" data-nr="mode-cli">Plutôt une cliente</button></div>
+    return `<div class="nr-sous"><b>C’est quoi ?</b><button type="button" class="nr-lien" data-nr="mode-cli">Plutôt une fiche</button></div>
       <label class="nr-champ nr-quoi nr-ap">${ico.crayon}<input id="nr-quoi" type="text" maxlength="40" placeholder="Pause, médecin, formation… (facultatif)" value="${esc(V.quoi)}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="C’est quoi ?"></label>
       <div class="nr-sous"><b>Combien de temps</b></div>
       <div class="nr-durees">${DUREES.map(x => `<button type="button" class="nr-case${V.pd === x[0] ? " on" : ""}" data-nr="pd" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
@@ -317,7 +317,7 @@
     if (V.perso) return basPerso();
     const ok = V.cli && (V.p != null || !bases().length) && V.jour && V.heure != null;
     if (V.conflit) return `<div class="nr-q"><b>Cette heure vient d’être prise.</b><span>Tu veux noter ce rendez-vous quand même ?</span><div><button type="button" data-nr="conflit-non">Non</button><button type="button" class="oui" data-nr="conflit-oui">Oui, le noter</button></div></div>`;
-    const t = !V.cli ? "Choisis la cliente" : V.p == null && bases().length ? "Choisis la prestation" : !V.jour ? "Choisis le jour" : V.heure == null ? "Choisis l’heure" : "";
+    const t = !V.cli ? "Choisis la fiche" : V.p == null && bases().length ? "Choisis la prestation" : !V.jour ? "Choisis le jour" : V.heure == null ? "Choisis l’heure" : "";
     if (!ok) return `<button type="button" class="nr-noter attend" data-nr="noter" aria-disabled="true">${t}</button>`;
     const nom = V.cli.neuve ? String(V.cli.nom).split(" ")[0] : prenomDe(V.cli), p = laP();
     return `<button type="button" class="nr-noter" data-nr="noter">${V.enCours ? "Un instant…" : "Noter le rendez-vous"}${ESSAI === "1" ? "" : `<small>${esc([nom, p && p.nom, court(V.jour) + " à " + hDit(V.heure)].filter(Boolean).join(" · "))}</small>`}</button>`;

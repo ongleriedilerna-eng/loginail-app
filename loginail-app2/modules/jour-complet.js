@@ -137,7 +137,7 @@
   addEventListener("resize", () => { try { majRond(); } catch (x) {} });
   setTimeout(() => { try { majRond(); } catch (x) {} }, 800);
   const pts = e => e.max != null && e.max <= 12 ? `<div class="pts" aria-hidden="true">${Array.from({ length: e.max }, (_, i) => `<i class="${i < e.n ? "on" : ""}"></i>`).join("")}</div>` : "";
-  const cl = n => `${n} cliente${n > 1 ? "s" : ""}`;
+  const cl = n => `${n} rendez-vous`;
 
   /* ---------- Fermer / Rouvrir ---------- */
   let occupe = false;
@@ -269,7 +269,7 @@
         <button class="btn" data-jc="ferme-ok" style="margin-top:16px;width:100%">Fermer ma journée</button>${PLUS}
         <button class="jc-lien" data-jc="reglage">${e.max != null ? "Changer mon maximum de clientes" : "Mettre un maximum de clientes par jour"}</button>`); }
     if (k === "ferme") { const n = nbDe(j);
-      return ouvre(`<h3>Fermer ${esc(nom)} ?</h3><div class="sous">${n ? `Tu as ${n} cliente${n > 1 ? "s" : ""}` : "Personne pour l’instant"}</div>
+      return ouvre(`<h3>Fermer ${esc(nom)} ?</h3><div class="sous">${n ? `Tu as ${n} rendez-vous` : "Personne pour l’instant"}</div>
         <ul class="jc-l">${n ? `<li><span>✓</span>Elle${n > 1 ? "s gardent leur" : " garde son"} rendez-vous</li>` : ""}<li><span>🔒</span>Ton site ne prend plus personne ce jour-là</li><li><span>＋</span>Toi, tu peux toujours ajouter quelqu’un</li></ul>
         <button class="btn" data-jc="ferme-ok" style="margin-top:16px;width:100%">Fermer ma journée</button><button class="btn clair" data-a="fermer" style="margin-top:8px;width:100%">Laisser ouverte</button>`); }
     if (occupe) return;

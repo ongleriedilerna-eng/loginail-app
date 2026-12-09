@@ -29,9 +29,9 @@
       .map(r => ({ r, h: (new Date(r.debut) - new Date(r.annule_le)) / 36e5 })).filter(x => x.h < lim);
     const abs = RDV.filter(r => r.statut === "absente");
     if (!an.length && !abs.length) return RDV.some(r => r.statut !== "annule") ? `<div class="an-ok">✓ Aucune annulation au dernier moment</div>` : "";
-    const l = an.map(x => ({ d: new Date(x.r.debut), t: avant(Math.max(0, x.h)) })).concat(abs.map(r => ({ d: new Date(r.debut), t: "pas venue" }))).sort((a, b) => b.d - a.d);
+    const l = an.map(x => ({ d: new Date(x.r.debut), t: avant(Math.max(0, x.h)) })).concat(abs.map(r => ({ d: new Date(r.debut), t: "absence" }))).sort((a, b) => b.d - a.d);
     const ouvert = OUV === c.id;
-    return `<button class="an-l" data-anl="${esc(c.id)}" aria-expanded="${ouvert}"><span class="n">${l.length}</span><div><b>${[an.length ? `Annulé au dernier moment : ${an.length} fois` : "", abs.length ? `Pas venue : ${abs.length} fois` : ""].filter(Boolean).join(" · ")}</b><small>${an.length ? `Moins de ${lim} h avant (ta règle d’annulation)` : "Touche pour voir les dates"}</small></div><span class="fl">›</span></button>
+    return `<button class="an-l" data-anl="${esc(c.id)}" aria-expanded="${ouvert}"><span class="n">${l.length}</span><div><b>${[an.length ? `Annulé au dernier moment : ${an.length} fois` : "", abs.length ? `Absence : ${abs.length} fois` : ""].filter(Boolean).join(" · ")}</b><small>${an.length ? `Moins de ${lim} h avant (ta règle d’annulation)` : "Touche pour voir les dates"}</small></div><span class="fl">›</span></button>
       <div class="an-det${ouvert ? " on" : ""}"><div>${l.slice(0, 12).map(x => `<p><span>${jour(x.d)} ${x.d.getFullYear() !== new Date().getFullYear() ? x.d.getFullYear() : ""}</span><em>${x.t}</em></p>`).join("")}</div></div>`;
   };
   document.addEventListener("click", e => {

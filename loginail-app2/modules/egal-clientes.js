@@ -45,7 +45,7 @@ ${CL} .v-cherche>.tris{right:44px!important;left:auto!important;top:56px!importa
   background:rgba(255,255,255,.95)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 18px 40px -10px rgba(28,43,75,.3),0 0 0 .5px rgba(28,43,75,.08)!important;
   transform-origin:calc(100% - 20px) 0;animation:egMenu .3s cubic-bezier(.2,.9,.25,1.1) both}
 @keyframes egMenu{from{opacity:0;transform:scale(.6)}}
-${CL} .v-cherche>.tris::before{content:"Trier mes clientes";display:block;font:400 13px Jost,sans-serif;color:var(--n9-gris);padding:8px 12px 4px}
+${CL} .v-cherche>.tris::before{content:"Trier";display:block;font:400 13px Jost,sans-serif;color:var(--n9-gris);padding:8px 12px 4px}
 ${CL} .v-cherche>.tris button{background:none!important;padding:11px 12px!important;font:400 17px Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40)!important;border-radius:12px!important}
 ${CL} .v-cherche>.tris button:active{background:rgba(31,43,64,.06)!important}
 ${CL} .v-cherche>.tris button>span{font-size:0!important;width:16px;height:16px;flex:none}
@@ -206,7 +206,7 @@ ${CL} .dt-li>div{padding:10px 14px 10px 16px!important;gap:12px!important}
     v.querySelectorAll(".cli[data-cli]").forEach(r => {
       const sp = r.querySelector(".t>span"); if (!sp) return;
       let t = sp.textContent, t0 = t;
-      if (r.classList.contains("neuve") && /^A réservé en ligne/.test(t)) t = "Nouvelle, a réservé en ligne";
+      if (r.classList.contains("neuve") && /^A réservé en ligne/.test(t)) t = "Nouvelle fiche, réservé en ligne";
       t = t.replace(/\s·\s/g, ", ");
       if (/^Aujourd’hui \d/.test(t) || /^Demain \d/.test(t)) t = t.replace(/^(Aujourd’hui|Demain) /, "$1, ");
       t = heures(t);
@@ -223,8 +223,8 @@ ${CL} .dt-li>div{padding:10px 14px 10px 16px!important;gap:12px!important}
     fc.querySelectorAll(".sv-l>div").forEach(d => { const f = d.firstChild; if (f && f.nodeType === 3) { const t = heures(f.textContent); if (t !== f.textContent) f.textContent = t; } });
     const dt = fc.querySelector(".dt-plus"); if (dt && !dt.querySelector("svg")) { const f = dt.firstChild; if (f && f.nodeType === 3) f.textContent = f.textContent.replace(/^[＋+]\s*/, ""); dt.insertAdjacentHTML("afterbegin", ic("plus", 18, 2)); }
     const an = fc.querySelector(".an-ok"); if (an && !an.querySelector(".eg-ic")) { an.textContent = an.textContent.replace(/^✓\s*/, ""); an.insertAdjacentHTML("afterbegin", `<span class="eg-ic">${ic("coeur", 17)}</span>`); }
-    fc.querySelectorAll(".fi-t3 small").forEach(s => { if (s.textContent === "pas encore venue") { s.textContent = "pour l’instant"; const b = s.parentElement.querySelector("b"); if (b && b.textContent.trim() === "—") b.textContent = "Jamais venue"; } });
-    const vis = fc.querySelector(".fi-carte.v9-vis"); if (vis && !vis.querySelector("[data-rdv]") && /Rien pour l’instant/.test(vis.textContent)) vis.outerHTML = '<p class="eg-astuce">Pas encore venue.</p>';
+    fc.querySelectorAll(".fi-t3 small").forEach(s => { if (s.textContent === "aucune visite") { s.textContent = "pour l’instant"; const b = s.parentElement.querySelector("b"); if (b && b.textContent.trim() === "—") b.textContent = "Aucune visite"; } });
+    const vis = fc.querySelector(".fi-carte.v9-vis"); if (vis && !vis.querySelector("[data-rdv]") && /Rien pour l’instant/.test(vis.textContent)) vis.outerHTML = '<p class="eg-astuce">Aucune visite pour l’instant.</p>';
     if (fc.classList.contains("v9-notes")) notes(fc);
   }
   const PIC = { "Sa vie": "coeur", "Son rendez-vous": "agenda", "Ses ongles": "palette" };
@@ -237,7 +237,7 @@ ${CL} .dt-li>div{padding:10px 14px 10px 16px!important;gap:12px!important}
     fc.querySelectorAll(".fi-plus").forEach(b => { if (/^Voir les/.test(b.textContent.trim())) b.classList.add("eg-cache"); });
     /* « + 15 » choisi : « Ses rendez-vous durent 15 minutes de plus, tout seuls. » */
     const on = fc.querySelector("#tpl .tpl-ch button.on"), no = fc.querySelector("#tpl .tpl-note");
-    if (on && no) { const m = +on.dataset.tp || 0, t = m ? `Ses rendez-vous durent ${m} minutes de plus, tout seuls.` : "Si elle a besoin de plus de temps, ses rendez-vous s’allongent tout seuls."; if (no.textContent !== t) no.textContent = t; }
+    if (on && no) { const m = +on.dataset.tp || 0, t = m ? `Ses rendez-vous durent ${m} minutes de plus, tout seuls.` : "Besoin de plus de temps ? Ses rendez-vous s’allongent tout seuls."; if (no.textContent !== t) no.textContent = t; }
     fc.querySelectorAll(".fi-qq").forEach(q => { const f = q.firstChild; if (f && f.nodeType === 3 && /^Son métier\s*\?$/.test(f.textContent.trim())) f.textContent = "Son métier"; });
   }
   function formulaire() {
@@ -246,7 +246,7 @@ ${CL} .dt-li>div{padding:10px 14px 10px 16px!important;gap:12px!important}
        « Lui envoyer un SMS… (elle est d'accord) » et une pilule bancale revenaient dès la 2e ouverture) */
     const ok = fc.querySelector(".v9m-ok");
     if (ok && !ok.querySelector(".eg-t")) { [...ok.childNodes].forEach(n => { if (n.nodeType === 3) n.remove(); });
-      ok.insertAdjacentHTML("afterbegin", '<span class="eg-t">SMS pour son anniversaire<small>Elle est d’accord pour le recevoir</small></span>'); }
+      ok.insertAdjacentHTML("afterbegin", '<span class="eg-t">SMS pour son anniversaire<small>Accord donné pour le recevoir</small></span>'); }
     if (ok) interrupteur(ok, fc);
     dateRapide(fc);
     /* la marque « déjà fait » va sur le bouton Enregistrer, recréé à chaque ouverture : la boîte .fc, elle, sert à toutes
@@ -322,7 +322,7 @@ ${CL} .dt-li>div{padding:10px 14px 10px 16px!important;gap:12px!important}
     pr.dataset.eg = "1";
     const h = pr.querySelector("h3"), m = h && /^Proposer la place à (.+)$/.exec(h.textContent.trim());
     if (m) h.textContent = "Une place pour " + m[1];
-    const s = pr.querySelector(".v9-pr-s"); if (s && !/^Elle attend/.test(s.textContent)) s.textContent = "Elle attend : " + s.textContent.trim().toLowerCase();
+    const s = pr.querySelector(".v9-pr-s"); if (s && !/^Elle attend/.test(s.textContent)) s.textContent = "En attente : " + s.textContent.trim().toLowerCase();
     const env = pr.querySelector(".v9-pr-env"); if (env && !env.querySelector("svg")) env.insertAdjacentHTML("afterbegin", ic("message", 18));
     pr.querySelectorAll(".v9-pr-2 a[href^='tel:']").forEach(a => { if (!a.querySelector("svg")) a.insertAdjacentHTML("afterbegin", ic("tel", 17)); });
   }

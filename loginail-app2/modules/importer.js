@@ -175,12 +175,12 @@
     const L = texte.split(/\n+/).map(lisLigne).filter(Boolean);
     [...L.filter(c => c.telephone), ...L.filter(c => !c.telephone)].forEach(c => {
       const t = cle(c.telephone);
-      if (!c.prenom) { verif.push([c.telephone || "Une ligne sans nom", "pas de prénom, pas ajoutée"]); return; }
+      if (!c.prenom) { verif.push([c.telephone || "Une ligne sans nom", "pas de prénom, pas importé"]); return; }
       if ((t && tels.has(t + "|" + plat(c.prenom))) || (c.instagram && insta.has(c.instagram))) { deja++; return; }
       const illisible = c.illisible, x = { ...c }; delete x.illisible;
       const n = plat(nomCli(x)) || nomCli(x), memes = noms.get(n);
       if (memes) {
-        if (!t) { deja++; if (illisible) verif.push([nomCli(x), "numéro illisible, pas ajoutée"]); return; }
+        if (!t) { deja++; if (illisible) verif.push([nomCli(x), "numéro illisible, pas importé"]); return; }
         if (memes.some(m => !m)) { deja++; verif.push([nomCli(x), `déjà là sans numéro : ajoute le ${x.telephone} dans sa fiche`]); return; }
         /* l'agenda retrouve une cliente par son nom : deux noms pareils enverraient le rappel à la mauvaise */
         x.nom = net(`${x.nom || ""} (${t.slice(-4)})`);
@@ -262,7 +262,7 @@
         z.value = ""; lues = new Map();
         S.clientes = await toutes();
       }
-      const titre = n ? `${pluriel(n, "cliente")} ajoutée${n > 1 ? "s" : ""}` : "Aucune cliente ajoutée";
+      const titre = n ? `${pluriel(n, "fiche")} ajoutée${n > 1 ? "s" : ""}` : "Aucune fiche ajoutée";
       if (!r.verif.length && !r.deja) { ferme(); rendu(); return dit(titre + " ✓"); }
       rendu(); dit(n ? titre + " ✓" : titre);
       const sous = [r.deja && `${r.deja} déjà là ou en double`, r.verif.length && `${r.verif.length} à vérifier`].filter(Boolean).join(" · ");

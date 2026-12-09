@@ -223,7 +223,7 @@ html.v9 #E .vue[data-p="ag"] .av-g.defile>.av-tj{background:#fff!important}
     e.preventDefault(); e.stopImmediatePropagation();
     E.querySelector(".fixp-q")?.remove();
     const qui = r.clientes ? (r.clientes.prenom || nomCli(r.clientes)) : (((S.clientes || []).find(c => c.id === r.cliente_id) || {}).prenom || "Elle");
-    E.insertAdjacentHTML("beforeend", `<div class="fixp-q" role="alertdialog" aria-modal="true" aria-labelledby="fixp-q-t"><div><b id="fixp-q-t">Son rendez-vous n’a pas encore commencé</b><p>${esc(qui)} est attendue à ${hDit(new Date(r.debut))}. La marquer « pas venue » quand même ?</p><div class="fixp-bt"><button type="button" data-fixp-q="non">Non</button><button type="button" class="oui" data-fixp-abs="${esc(a.dataset.id)}">Oui</button></div></div></div>`);
+    E.insertAdjacentHTML("beforeend", `<div class="fixp-q" role="alertdialog" aria-modal="true" aria-labelledby="fixp-q-t"><div><b id="fixp-q-t">Son rendez-vous n’a pas encore commencé</b><p>${esc(qui)} a rendez-vous à ${hDit(new Date(r.debut))}. Noter une absence quand même ?</p><div class="fixp-bt"><button type="button" data-fixp-q="non">Non</button><button type="button" class="oui" data-fixp-abs="${esc(a.dataset.id)}">Oui</button></div></div></div>`);
   }, true);
   addEventListener("click", e => {
     const b = e.target && e.target.closest && e.target.closest("[data-fixp-abs]"); if (!b) return;
@@ -257,8 +257,8 @@ html.v9 #E .vue[data-p="ag"] .av-g.defile>.av-tj{background:#fff!important}
       .sort((a, b) => sa(nomCli(a)).localeCompare(sa(nomCli(b)), "fr"));
     if (!l.length) return false;
     const z = pq.querySelector("#n-sug"), inp = pq.querySelector("#n-cli"); if (!z) return false;
-    z.innerHTML = `<div class="fixp-dit">${l.length > 1 ? "Laquelle ?" : "C’est elle ?"}</div>` + l.slice(0, 4).map(c => `<button type="button" data-su="n-pick" data-n="${esc(nomCli(c))}"><i>${esc(((String(c.prenom || "").replace(/^@+/, ""))[0] || "") + ((c.nom || "")[0] || "")).toUpperCase()}</i>${esc(nomCli(c))}${c.telephone ? `<span>${esc(c.telephone)}</span>` : ""}</button>`).join("")
-      + `<button type="button" class="fixp-nouv" data-fixp-neuve="${esc(nom.trim())}">Nouvelle cliente : ${esc(nom.trim())}</button>`;
+    z.innerHTML = `<div class="fixp-dit">${l.length > 1 ? "Laquelle ?" : "C’est cette fiche ?"}</div>` + l.slice(0, 4).map(c => `<button type="button" data-su="n-pick" data-n="${esc(nomCli(c))}"><i>${esc(((String(c.prenom || "").replace(/^@+/, ""))[0] || "") + ((c.nom || "")[0] || "")).toUpperCase()}</i>${esc(nomCli(c))}${c.telephone ? `<span>${esc(c.telephone)}</span>` : ""}</button>`).join("")
+      + `<button type="button" class="fixp-nouv" data-fixp-neuve="${esc(nom.trim())}">Nouvelle fiche : ${esc(nom.trim())}</button>`;
     const c = pq.querySelector(".v9r-cli"); if (c) { c.classList.remove("secoue"); void c.offsetWidth; c.classList.add("secoue"); }
     if (inp && inp.parentElement && inp.parentElement.scrollIntoView) inp.parentElement.scrollIntoView({ block: "nearest" });
     return true;
