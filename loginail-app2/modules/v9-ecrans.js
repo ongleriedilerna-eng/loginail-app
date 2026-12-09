@@ -160,7 +160,12 @@
       ligne({ ico: "balance", t: "Mes infos légales", at: ' data-a="ms-legal"' })];
     const par = k1.parentNode, enfants = [...par.children], i0 = enfants.indexOf(k1);
     enfants.slice(i0).forEach(n => n.remove());
-    par.appendChild(dom(groupe("Ce que voient tes clientes", voient) + groupe("Infos pratiques", infos)));
+    /* 09/12 (Marie : « on va classer les choses […] que ce soit dans l'ordre et plus élégant ; à propos de moi, ma photo, le salon à part, horaires et adresse à part ») :
+       plus de « Ce que voient tes clientes » ni « Infos pratiques » ; des petits groupes, dans l'ordre des parties du site. */
+    const G = i => voient[i], ac = infos[0];
+    par.appendChild(dom(groupe("Ce que je propose", [G(0), G(1)]) + groupe("Moi et mon salon", [G(2), G(3), G(4)])
+      + groupe("Avant de venir", [G(5), G(6), ac]) + groupe("Horaires et adresse", [G(7), G(8)])
+      + groupe("Mon lien et mes infos légales", [infos[1], infos[2]])));
     /* 07/12 soir (Marie : « le bouton pour fermer les jours ou semaines doit être dans le planning plutôt ») : plus de ligne ni de rond « Fermer des jours » ici ; le rond est en haut du Planning (plus bas) */
     const d = document.createElement("div"); d.appendChild(f); return d.innerHTML;
   };
