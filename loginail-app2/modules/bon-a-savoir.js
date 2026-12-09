@@ -47,7 +47,21 @@
 #E .bs-case.on i::after{content:"";width:9px;height:5px;margin-top:-2px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg)}
 @media (prefers-reduced-motion:reduce){#E .bs-pil button,#E .bs-case i{transition:none}}
 #E .bs-ex{display:flex;align-items:flex-start;gap:8px;margin-top:8px}#E .bs-ex textarea{flex:1;min-width:0;min-height:44px;margin:0;padding:11px 12px;border:0;border-radius:14px;background:#fff;font:inherit;font-size:16px;line-height:1.35;color:inherit;resize:none;field-sizing:content}#E .bs-ex button{flex:none;width:36px;height:44px;border:0;background:none;color:var(--v-doux,#776D64);font-size:20px;cursor:pointer}
-@media (prefers-reduced-motion:reduce){#E .bs-ch button{transition:none}}`;
+@media (prefers-reduced-motion:reduce){#E .bs-ch button{transition:none}}
+/* MAQUETTE 09/12 : Avant le rendez-vous en une seule liste */
+#E .av-liste{padding:0!important}
+#E .av-l{display:flex;align-items:flex-start;gap:12px;padding:0 6px 0 14px;border-bottom:1px solid rgba(30,28,27,.07)}
+#E .av-l i{flex:none;width:22px;height:22px;margin-top:12px;border-radius:50%;background:#EEF1F5;display:grid;place-items:center;font:500 12px Jost,sans-serif;font-style:normal;color:var(--v-acc,#1F2B40)}
+#E .av-l textarea{flex:1;min-width:0;min-height:46px;margin:0;padding:12px 0;border:0;border-radius:0;background:none;font:inherit;font-size:16px;line-height:1.35;color:inherit;resize:none;field-sizing:content;outline:none}
+html #E#E .av-l textarea{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+#E .av-l button{flex:none;width:40px;height:46px;border:0;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#E .av-l button span{width:20px;height:20px;border-radius:50%;background:#C9D0DB;color:#fff;display:grid;place-items:center;font-size:14px;line-height:1;transition:transform .12s}
+#E .av-l button:active span{transform:scale(.88)}
+#E .av-plus{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 14px;border:0;background:none;font:inherit;font-size:15px;font-weight:500;color:var(--v-acc,#1F2B40);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#E .av-plus:active{background:rgba(30,28,27,.05)}
+#E .av-plus b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--v-acc,#1F2B40);color:#fff;display:grid;place-items:center;font-weight:400;font-size:17px;line-height:1}
+#E .av-plus[hidden],#E [data-av-idees][hidden],#E [data-av-autres][hidden],#E [data-av-idt][hidden]{display:none!important}
+#E .av-liste .av-l:last-of-type:has(+ .av-plus[hidden]){border-bottom:0}`;
   document.head.appendChild(st);
 
   const MAXEX = 6;
@@ -93,18 +107,32 @@
       <button class="btn" data-bs-ok="savoir" style="width:100%;margin-top:14px">Enregistrer</button>`;
   };
 
-  const ligneAvant = (t, i) => `<div class="bs-av"><i>${i + 1}</i><textarea data-bs-av rows="1" maxlength="140" placeholder="Un conseil pour ta cliente" aria-label="Conseil ${i + 1}">${esc(t)}</textarea><button type="button" data-bs-moins aria-label="Enlever ce conseil">×</button></div>`;
+  /* MAQUETTE 09/12 (Marie : « la manière dont c'est mis, c'est pas assez bien ») : une seule liste blanche comme Rappels de l'iPhone,
+     numéro dans la ligne, petite croix grise, « Ajouter un conseil » en dernière ligne, puis des idées toutes prêtes comme Bon à savoir */
+  const IDAV = ["Arrivez 5 minutes en avance.", "Pas de crème sur les mains le jour du rendez-vous.", "Pensez à retirer vos bagues.", "Un ongle cassé ? Prévenez-moi, je prévois le temps.", "Une plaie ou une irritation ? Prévenez-moi avant de venir.", "Vous venez avec un enfant ? Dites-le-moi avant.", ...AVANT0];
+  let tourAv = 0;
+  const ideesAv = (deja, n = 3) => { const reste = IDAV.filter(x => !deja.includes(x)); const out = []; for (let k = 0; k < Math.min(n, reste.length); k++) out.push(reste[(tourAv * n + k) % reste.length]);
+    return [...new Set(out)].map(x => `<button type="button" class="bs-case" data-av-idee><span>${esc(x)}</span><b aria-hidden="true">+</b></button>`).join(""); };
+  const ligneAvant = (t, i) => `<div class="av-l"><i>${i + 1}</i><textarea data-bs-av rows="1" maxlength="140" placeholder="Un conseil pour ta cliente" aria-label="Conseil ${i + 1}">${esc(t)}</textarea><button type="button" data-bs-moins aria-label="Enlever ce conseil"><span>×</span></button></div>`;
   MSF["ms-avant"] = () => {
     const b = lit(), l = Array.isArray(b.avantRdv) ? b.avantRdv : AVANT0, on = !Array.isArray(b.avantRdv) || b.avantRdv.length > 0;
-    const liste = l.length ? l : AVANT0;
-    return X + `<h3>Avant le rendez-vous</h3><div class="sous">Tes conseils, sur ton site, pour que ta cliente arrive prête</div>
-      <div class="liste" style="margin-top:12px"><div class="ligne"><div class="t">Montrer sur mon site<span>« Avant votre rendez-vous », sous « Première visite ? »</span></div><button class="sw${on ? " on" : ""}" data-bs-sw aria-label="Montrer sur mon site"></button></div></div>
-      <div class="bs-liste">${liste.map(ligneAvant).join("")}<button type="button" class="bs-plus" data-bs-plus${liste.length >= MAX ? " hidden" : ""}>+ Ajouter un conseil</button></div>
-      <div class="bs-aide">Tes clientes lisent ces lignes au « vous ».</div>
+    const liste = l.length ? l : AVANT0, plein = liste.length >= MAX;
+    return X + `<h3>Avant le rendez-vous</h3><div class="sous">Tes conseils pour que ta cliente arrive prête</div>
+      <div class="liste" style="margin-top:14px"><div class="ligne"><div class="t">Montrer sur mon site</div><button class="sw${on ? " on" : ""}" data-bs-sw aria-label="Montrer sur mon site"></button></div></div>
+      <div class="bs-liste">
+        <div class="bs-idt">Tes conseils <small data-av-nb>${liste.length} sur ${MAX}</small></div>
+        <div class="liste av-liste">${liste.map(ligneAvant).join("")}<button type="button" class="av-plus" data-bs-plus${plein ? " hidden" : ""}><b aria-hidden="true">+</b>Ajouter un conseil</button></div>
+        <div class="bs-idt" data-av-idt${plein ? " hidden" : ""}>Des idées <small>touche pour ajouter</small></div>
+        <div class="liste bs-cases bs-idees" data-av-idees${plein ? " hidden" : ""}>${ideesAv(liste)}</div>
+        <button type="button" class="bs-autres" data-av-autres${plein ? " hidden" : ""}>D’autres idées</button>
+      </div>
+      <div class="bs-aide" style="text-align:center;margin-top:12px">Tes clientes lisent ces lignes au « vous ».</div>
       <button class="btn" data-bs-ok="avant" style="width:100%;margin-top:14px">Enregistrer</button>`;
   };
 
-  const renumerote = fc => { fc.querySelectorAll(".bs-av i").forEach((x, i) => { x.textContent = i + 1; }); const p = fc.querySelector("[data-bs-plus]"); if (p) p.hidden = fc.querySelectorAll(".bs-av").length >= MAX; };
+  const renumerote = fc => { const n = fc.querySelectorAll(".av-l").length, plein = n >= MAX; fc.querySelectorAll(".av-l i").forEach((x, i) => { x.textContent = i + 1; });
+    const p = fc.querySelector("[data-bs-plus]"); if (p) p.hidden = plein; fc.querySelectorAll("[data-av-idt],[data-av-idees],[data-av-autres]").forEach(x => { x.hidden = plein; });
+    const nb = fc.querySelector("[data-av-nb]"); if (nb) nb.textContent = n + " sur " + MAX; };
   const toast = (e, t) => { const z = e && e.querySelector(".toast"); if (!z) return; z.textContent = t; z.classList.add("on"); clearTimeout(z._t); z._t = setTimeout(() => z.classList.remove("on"), 1900); };
   /* après l'enregistrement : l'écran Mon site et l'aperçu se remettent à jour (comme contenu.js) */
   const apres = (e, t) => { document.querySelectorAll('.vue.on[data-p="si"]').forEach(vu => { const y = vu.scrollTop; vu.innerHTML = VUES.si(); vu.scrollTop = y; });
@@ -120,13 +148,17 @@
       c.classList.toggle("on", on); c.setAttribute("aria-pressed", String(on)); g.dataset.touche = "1"; return; }
     const sw = t.closest("[data-bs-sw]"); if (sw) { ev.stopPropagation(); sw.classList.toggle("on"); sw.setAttribute("aria-checked", String(sw.classList.contains("on"))); return; }
     const fc = t.closest(".fc");
-    if (t.closest("[data-bs-plus]")) { ev.stopPropagation(); const p = t.closest("[data-bs-plus]"); p.insertAdjacentHTML("beforebegin", ligneAvant("", 0)); renumerote(fc); const z = p.previousElementSibling.querySelector("textarea"); z.focus(); return; }
+    if (t.closest("[data-bs-plus]")) { ev.stopPropagation(); if (fc.querySelectorAll(".av-l").length >= MAX) return; const p = t.closest("[data-bs-plus]"); p.insertAdjacentHTML("beforebegin", ligneAvant("", 0)); renumerote(fc); const z = p.previousElementSibling.querySelector("textarea"); z.focus(); return; }
+    const ia = t.closest("[data-av-idee]"); if (ia) { ev.stopPropagation(); if (fc.querySelectorAll(".av-l").length >= MAX) return; const p = fc.querySelector("[data-bs-plus]");
+      p.insertAdjacentHTML("beforebegin", ligneAvant(ia.querySelector("span").textContent, 0)); ia.remove(); renumerote(fc);
+      const z = fc.querySelector("[data-av-idees]"); if (z && !z.children.length) { tourAv++; z.innerHTML = ideesAv([...fc.querySelectorAll("[data-bs-av]")].map(x => x.value.trim())); } return; }
+    if (t.closest("[data-av-autres]")) { ev.stopPropagation(); tourAv++; fc.querySelector("[data-av-idees]").innerHTML = ideesAv([...fc.querySelectorAll("[data-bs-av]")].map(x => x.value.trim())); return; }
     const id = t.closest("[data-bs-idee]"); if (id) { ev.stopPropagation(); const p = fc.querySelector("[data-bs-explus]"); if (fc.querySelectorAll(".bs-ex").length >= place(fc)) return;
       p.insertAdjacentHTML("beforebegin", ligneEx(id.querySelector("span").textContent)); id.remove(); majPlace(fc); return; }
     if (t.closest("[data-bs-autres]")) { ev.stopPropagation(); tour++; const deja = [...fc.querySelectorAll("[data-bs-ex]")].map(x => x.value.trim()); fc.querySelector("[data-bs-idees]").innerHTML = idees(deja); return; }
     if (t.closest("[data-bs-explus]")) { ev.stopPropagation(); const p = t.closest("[data-bs-explus]"); p.insertAdjacentHTML("beforebegin", ligneEx("")); p.hidden = fc.querySelectorAll(".bs-ex").length >= MAXEX; p.previousElementSibling.querySelector("textarea").focus(); return; }
     const mx = t.closest("[data-bs-exmoins]"); if (mx) { ev.stopPropagation(); mx.closest(".bs-ex").remove(); const p = fc.querySelector("[data-bs-explus]"); if (p) p.hidden = false; return; }
-    const m = t.closest("[data-bs-moins]"); if (m) { ev.stopPropagation(); m.closest(".bs-av").remove(); renumerote(fc); return; }
+    const m = t.closest("[data-bs-moins]"); if (m) { ev.stopPropagation(); m.closest(".av-l").remove(); renumerote(fc); return; }
     const ok = t.closest("[data-bs-ok]"); if (!ok || !fc) return; ev.stopPropagation();
     const e = ok.closest(".ecran"), b = lit();
     if (ok.dataset.bsOk === "savoir") {
