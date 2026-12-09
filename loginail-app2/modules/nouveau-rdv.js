@@ -150,7 +150,7 @@
   function neuf(depart, jour, m) {
     const a0 = auj0(); let lundi = lundiDe(a0); if (pj(lundi, 5) < a0) lundi = pj(lundi, 7);   /* dimanche : la semaine qui vient */
     V = { depart, cli: null, cherche: "", p: null, plus: [], prestaOuverte: false, lundi, jour: null, heure: null, cal: false, calMois: null,
-      autreHeure: false, rouvre: false, conflit: false, enCours: false, tout: false, q: "", note: "", apres: null, perso: false, pd: null, quoi: "" };
+      autreHeure: false, rouvre: false, conflit: false, enCours: false, tout: false, q: "", note: "", apres: null, perso: false, pd: null, quoi: "", pv: false };
     if (depart === "heure" && jour) { V.jour = jourDe(jour); V.heure = m; V.lundi = lundiDe(V.jour); }
     const b = bases(); if (b.length === 1) V.p = b[0];   /* D223 : une seule prestation → choisie toute seule */
   }
@@ -195,7 +195,7 @@
     const c = V.cli;
     if (c) return `<div class="nr-sous"><b>La cliente</b></div>
       <div class="nr-res nr-ap"><span class="nr-rond">${esc((prenomDe(c)[0] || "?").toUpperCase())}</span><b>${esc(c.neuve ? c.nom : nomCli(c))}<small>${esc(sousCliente(c))}</small></b><button type="button" class="nr-lien" data-nr="autre-cli">Changer</button></div>`;
-    return `<label class="nr-champ">${ico.loupe}<input id="nr-cli" type="text" placeholder="Tape son prénom" value="${esc(V.cherche)}" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Ta cliente"></label>
+    return `<div class="nr-rang"><label class="nr-champ">${ico.loupe}<input id="nr-cli" type="text" placeholder="Tape son prénom" value="${esc(V.cherche)}" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Ta cliente"></label>${pilule()}</div>
       <div class="nr-cli-l">${clientesTrouvees()}</div>`;
   }
   /* 06/12 : seulement ce qui est sous le champ ; à chaque lettre tapée, on ne redessine QUE ça (le champ et le clavier ne bougent plus) */
@@ -221,9 +221,12 @@
   /* le rendez-vous perso : ce que c'est (facultatif) + combien de temps */
   const DUREES = [[30, "30 min"], [60, "1 h"], [90, "1 h 30"], [120, "2 h"], ["soir", "Jusqu’au soir"], ["jour", "Toute la journée"]];
   const pdNom = () => (DUREES.find(x => x[0] === V.pd) || [0, ""])[1];
+  /* 09/12 (5e retouche, Marie : « tu vas le mettre à droite de Tape son prénom […] au même endroit, comme ça il n'y a rien qui change […] elle a juste à écrire, au lieu d'écrire le nom de la cliente, elle écrit le rendez-vous […] on enlève l'écriture C'est quoi ») :
+     la pilule est sur la ligne du champ, à droite ; touchée, c'est le même champ au même endroit qui dit « C'est quoi ? ».
+     Le champ est redessiné : la pilule naît dans son ancien état (V.pv) et entete() la bascule après coup, pour que le rond glisse. */
+  const pilule = () => `<button type="button" class="nr-pil${V.pv ? " on" : ""}" role="switch" aria-checked="${!!V.perso}" aria-label="Rendez-vous perso" data-nr="${V.perso ? "mode-cli" : "perso"}"><i></i><span class="c">Cliente</span><span class="p">Perso</span></button>`;
   function blocPerso() {
-    return `<div class="nr-sous"><b>C’est quoi ?</b></div>
-      <label class="nr-champ nr-quoi nr-ap">${ico.crayon}<input id="nr-quoi" type="text" maxlength="40" placeholder="Pause, médecin, formation… (facultatif)" value="${esc(V.quoi)}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="C’est quoi ?"></label>
+    return `<div class="nr-rang"><label class="nr-champ nr-quoi">${ico.crayon}<input id="nr-quoi" type="text" maxlength="40" placeholder="C’est quoi ?" value="${esc(V.quoi)}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="C’est quoi ? (facultatif)"></label>${pilule()}</div>
       <div class="nr-sous"><b>Combien de temps</b></div>
       <div class="nr-durees">${DUREES.map(x => `<button type="button" class="nr-case${V.pd === x[0] ? " on" : ""}" data-nr="pd" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
   }
@@ -314,7 +317,7 @@
   }
 
   function entete() {   /* le titre suit : « Nouveau rendez-vous » ou « Rendez-vous perso » */
-    const t = fiche() && fiche().querySelector(":scope > .nr-tete h3"); if (t) t.textContent = V.perso ? "Rendez-vous perso" : "Nouveau rendez-vous"; const pl = fiche() && fiche().querySelector(":scope > .nr-pil-l .nr-pil"); if (pl) { pl.classList.toggle("on", !!V.perso); pl.setAttribute("aria-checked", String(!!V.perso)); pl.dataset.nr = V.perso ? "mode-cli" : "perso"; }
+    const t = fiche() && fiche().querySelector(":scope > .nr-tete h3"); if (t) t.textContent = V.perso ? "Rendez-vous perso" : "Nouveau rendez-vous"; const pl = fiche() && fiche().querySelector(".nr-corps .nr-pil"); if (pl && pl.classList.contains("on") !== !!V.perso) { void pl.offsetWidth; pl.classList.toggle("on", !!V.perso); } V.pv = !!V.perso;
   }
 
 
@@ -368,7 +371,7 @@
     /* 09/12 soir : ouverte depuis la fiche d'une cliente → la flèche de retour ramène à SA fiche (sinon elle ferme, comme la croix) */
     const deFiche = o && o.cli && !o.cli.neuve && E.classList.contains("fe") && E.querySelector('.feuille .fc [data-fi="prdv"]') ? o.cli.id : null;
     neuf(depart, jour, m); dejaRempli(o); V.retourFiche = deFiche;
-    ouvre(`<div class="nr"><div class="nr-tete"><h3>Nouveau rendez-vous</h3></div><div class="nr-pil-l"><button type="button" class="nr-pil" role="switch" aria-checked="false" aria-label="Rendez-vous perso" data-nr="perso"><i></i><span class="c">Cliente</span><span class="p">Perso</span></button></div><p class="nr-note" hidden></p><div class="nr-corps"></div><div class="nr-bas"></div>
+    ouvre(`<div class="nr"><div class="nr-tete"><h3>Nouveau rendez-vous</h3></div><p class="nr-note" hidden></p><div class="nr-corps"></div><div class="nr-bas"></div>
       <div class="nr-tout" aria-hidden="true"><div class="nr-tete"><h3>Toutes les prestations</h3><button type="button" class="nr-x" data-nr="ferme-tout" aria-label="Fermer">${ico.x}</button></div>
       <label class="nr-champ">${ico.loupe}<input id="nr-cherche-p" type="text" placeholder="Chercher une prestation" autocomplete="off" aria-label="Chercher une prestation"></label><div class="nr-tl"></div></div></div>`);
     const f = E.querySelector(".feuille"); if (f) f.classList.add("nr-f");
@@ -497,7 +500,7 @@
     }
     if (a === "nouvelle") { const nom = V.cherche.trim(); if (!nom) return; V.cli = { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) }; V.cherche = ""; dessine(); return; }
     if (a === "autre-cli") { V.cli = null; V.cherche = ""; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(true); return; }
-    if (a === "mode-cli") { if (!V.perso) return; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(); return; }
+    if (a === "mode-cli") { if (!V.perso) return; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(); const q = nr.querySelector("#nr-cli"); if (q && b.classList.contains("nr-pil")) q.focus({ preventScroll: true }); return; }
     if (a === "perso" || a === "mode-perso") { if (V.perso) return; V.perso = true; V.cli = null; V.cherche = ""; dessine(); const q = nr.querySelector("#nr-quoi"); if (q) q.focus({ preventScroll: true }); return; }
     if (a === "pd") { const v = b.dataset.v; V.pd = /^\d+$/.test(v) ? +v : v; V.conflit = false; if (V.pd !== "jour") sortHeure(); dessine(); return; }
     if (a === "presta-change") { V.prestaOuverte = true; dessine(); return; }
@@ -609,18 +612,18 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-billet+.nr-petits,#E .nr-billet+.nr-billet,#E .nr-petits+.nr-billet{margin-top:8px}
 #E .nr-quand .nr-cal{width:44px;height:44px;border-radius:50%;background:var(--n9-past,#E6F1FB);display:grid;place-items:center;flex:none}
 #E .nr-quand .nr-cal svg{width:20px;height:20px;fill:none;stroke:var(--n9-bleu,#2F4C7A);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#E .nr-pil-l{margin:12px 2px 12px}
-#E .nr-pil{position:relative;display:block;width:112px;height:36px;margin:0;padding:0!important;border-radius:18px;background:rgba(118,118,128,.14)!important;box-shadow:none!important;overflow:hidden;transition:background-color .25s ease}
+#E .nr-rang{display:flex;gap:8px;align-items:center;margin:12px 0 0;padding:0!important}#E .nr-rang .nr-champ{flex:1;min-width:0}#E .nr-rang .nr-quoi{margin-top:0}
+#E .nr-pil{position:relative;display:block;flex:none;width:112px;height:44px;margin:0;padding:0!important;border-radius:22px;background:rgba(118,118,128,.14)!important;box-shadow:none!important;overflow:hidden;transition:background-color .25s ease}
 #E .nr-pil::after{content:"";position:absolute;inset:-4px -6px}
-#E .nr-pil i{position:absolute;top:3px;left:3px;width:30px;height:30px;border-radius:15px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.06);transform-origin:left center;transition:transform .38s cubic-bezier(.25,1,.35,1)}
+#E .nr-pil i{position:absolute;top:3px;left:3px;width:38px;height:38px;border-radius:19px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.06);transform-origin:left center;transition:transform .38s cubic-bezier(.25,1,.35,1)}
 #E .nr-pil span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font:500 15px Jost,sans-serif;transition:opacity .2s ease,transform .34s cubic-bezier(.25,1,.35,1)}
-#E .nr-pil .c{left:38px;right:8px;color:var(--n9-nuit,#1C2B4B)}
-#E .nr-pil .p{left:8px;right:38px;color:#fff;opacity:0;transform:translateX(-10px)}
+#E .nr-pil .c{left:44px;right:8px;color:var(--n9-nuit,#1C2B4B)}
+#E .nr-pil .p{left:8px;right:44px;color:#fff;opacity:0;transform:translateX(-10px)}
 #E .nr-pil.on{background:var(--rv-tres,var(--v-acc,#2F4C7A))!important}
-#E .nr-pil.on i{transform:translateX(76px);transform-origin:right center}
+#E .nr-pil.on i{transform:translateX(68px);transform-origin:right center}
 #E .nr-pil.on .c{opacity:0;transform:translateX(10px)}
 #E .nr-pil.on .p{opacity:1;transform:none}
-#E .nr-pil:active i{transform:scaleX(1.18)}#E .nr-pil.on:active i{transform:translateX(76px) scaleX(1.18)}
+#E .nr-pil:active i{transform:scaleX(1.18)}#E .nr-pil.on:active i{transform:translateX(68px) scaleX(1.18)}
 @media (prefers-reduced-motion:reduce){#E .nr-pil i,#E .nr-pil span{transition:opacity .2s ease}}
 #E .nr-case.voir{background:var(--n9-past,#E6F1FB)!important;color:var(--n9-bleu,#2F4C7A);font-weight:500;text-align:center}
 #E .nr-hab{position:absolute;top:-7px;right:8px;background:${VERT_F};color:${VERT};font-size:10px;font-weight:500;border-radius:999px;padding:1px 6px;line-height:1.4}
