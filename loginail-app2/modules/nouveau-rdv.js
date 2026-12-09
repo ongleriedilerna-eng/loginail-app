@@ -195,8 +195,7 @@
     const c = V.cli;
     if (c) return `<div class="nr-sous"><b>La cliente</b></div>
       <div class="nr-res nr-ap"><span class="nr-rond">${esc((prenomDe(c)[0] || "?").toUpperCase())}</span><b>${esc(c.neuve ? c.nom : nomCli(c))}<small>${esc(sousCliente(c))}</small></b><button type="button" class="nr-lien" data-nr="autre-cli">Changer</button></div>`;
-    return `<div class="nr-sous"><b>La cliente</b></div>
-      <div class="nr-ligne-cli"><label class="nr-champ">${ico.loupe}<input id="nr-cli" type="text" placeholder="Tape son prénom" value="${esc(V.cherche)}" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Ta cliente"></label><button type="button" class="nr-perso-b" data-nr="perso" aria-label="Rendez-vous perso">Perso</button></div>
+    return `<label class="nr-champ">${ico.loupe}<input id="nr-cli" type="text" placeholder="Tape son prénom" value="${esc(V.cherche)}" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Ta cliente"></label>
       <div class="nr-cli-l">${clientesTrouvees()}</div>`;
   }
   /* 06/12 : seulement ce qui est sous le champ ; à chaque lettre tapée, on ne redessine QUE ça (le champ et le clavier ne bougent plus) */
@@ -214,6 +213,7 @@
     }
     /* 06/12 (Marie) : « Bloquer ce créneau » devient un rendez-vous perso, ici, sous les clientes */
     /* 06/12 (Marie : « la version 1, avec en dessous Rendez-vous perso, tout simplement ») : un simple bouton, sans rond ni dessin */
+    /* 09/12 (4e retouche, Marie : « tu fais une pilule […] quand elle active la pilule, il n'y a pas marqué cliente, mais il y a marqué perso ») : une pilule-interrupteur sous le titre (.nr-pil, statique, suit V.perso dans entete()) : « Cliente » (rond blanc à gauche) → touchée, le rond glisse à droite, elle devient foncée et dit « Perso » ; (3e retouche « Comme Apple » = Cliente | Perso, remplacée) ; la partie Perso devient du très foncé des rendez-vous perso du Planning (D250) ; « La cliente » et « Plutôt une fiche » enlevés (l'interrupteur fait l'aller-retour) */
     /* 09/12 (2e retouche : « un peu plus carré, un peu plus foncé […] la même couleur que le perso » = très foncé des rendez-vous privés du Planning, D250, écriture blanche) */
     /* 09/12 (Marie : « un petit carré avec écrit Perso, à côté de Tape son prénom […] ça évite qu'il y ait 2 traits ») : le bouton est maintenant dans blocCliente, à droite du champ */
     return h;
@@ -222,7 +222,7 @@
   const DUREES = [[30, "30 min"], [60, "1 h"], [90, "1 h 30"], [120, "2 h"], ["soir", "Jusqu’au soir"], ["jour", "Toute la journée"]];
   const pdNom = () => (DUREES.find(x => x[0] === V.pd) || [0, ""])[1];
   function blocPerso() {
-    return `<div class="nr-sous"><b>C’est quoi ?</b><button type="button" class="nr-lien" data-nr="mode-cli">Plutôt une fiche</button></div>
+    return `<div class="nr-sous"><b>C’est quoi ?</b></div>
       <label class="nr-champ nr-quoi nr-ap">${ico.crayon}<input id="nr-quoi" type="text" maxlength="40" placeholder="Pause, médecin, formation… (facultatif)" value="${esc(V.quoi)}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="C’est quoi ?"></label>
       <div class="nr-sous"><b>Combien de temps</b></div>
       <div class="nr-durees">${DUREES.map(x => `<button type="button" class="nr-case${V.pd === x[0] ? " on" : ""}" data-nr="pd" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
@@ -314,7 +314,7 @@
   }
 
   function entete() {   /* le titre suit : « Nouveau rendez-vous » ou « Rendez-vous perso » */
-    const t = fiche() && fiche().querySelector(":scope > .nr-tete h3"); if (t) t.textContent = V.perso ? "Rendez-vous perso" : "Nouveau rendez-vous";
+    const t = fiche() && fiche().querySelector(":scope > .nr-tete h3"); if (t) t.textContent = V.perso ? "Rendez-vous perso" : "Nouveau rendez-vous"; const pl = fiche() && fiche().querySelector(":scope > .nr-pil-l .nr-pil"); if (pl) { pl.classList.toggle("on", !!V.perso); pl.setAttribute("aria-checked", String(!!V.perso)); pl.dataset.nr = V.perso ? "mode-cli" : "perso"; }
   }
 
 
@@ -368,7 +368,7 @@
     /* 09/12 soir : ouverte depuis la fiche d'une cliente → la flèche de retour ramène à SA fiche (sinon elle ferme, comme la croix) */
     const deFiche = o && o.cli && !o.cli.neuve && E.classList.contains("fe") && E.querySelector('.feuille .fc [data-fi="prdv"]') ? o.cli.id : null;
     neuf(depart, jour, m); dejaRempli(o); V.retourFiche = deFiche;
-    ouvre(`<div class="nr"><div class="nr-tete"><h3>Nouveau rendez-vous</h3></div><p class="nr-note" hidden></p><div class="nr-corps"></div><div class="nr-bas"></div>
+    ouvre(`<div class="nr"><div class="nr-tete"><h3>Nouveau rendez-vous</h3></div><div class="nr-pil-l"><button type="button" class="nr-pil" role="switch" aria-checked="false" aria-label="Rendez-vous perso" data-nr="perso"><i></i><span class="c">Cliente</span><span class="p">Perso</span></button></div><p class="nr-note" hidden></p><div class="nr-corps"></div><div class="nr-bas"></div>
       <div class="nr-tout" aria-hidden="true"><div class="nr-tete"><h3>Toutes les prestations</h3><button type="button" class="nr-x" data-nr="ferme-tout" aria-label="Fermer">${ico.x}</button></div>
       <label class="nr-champ">${ico.loupe}<input id="nr-cherche-p" type="text" placeholder="Chercher une prestation" autocomplete="off" aria-label="Chercher une prestation"></label><div class="nr-tl"></div></div></div>`);
     const f = E.querySelector(".feuille"); if (f) f.classList.add("nr-f");
@@ -609,9 +609,19 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-billet+.nr-petits,#E .nr-billet+.nr-billet,#E .nr-petits+.nr-billet{margin-top:8px}
 #E .nr-quand .nr-cal{width:44px;height:44px;border-radius:50%;background:var(--n9-past,#E6F1FB);display:grid;place-items:center;flex:none}
 #E .nr-quand .nr-cal svg{width:20px;height:20px;fill:none;stroke:var(--n9-bleu,#2F4C7A);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#E .nr-ligne-cli{display:flex;gap:8px;align-items:stretch}#E .nr-ligne-cli .nr-champ{flex:1;min-width:0}
-#E .nr-perso-b{display:block;flex:none;width:54px;height:44px;margin:0;padding:0;border-radius:12px;background:var(--rv-tres,var(--v-acc,#2F4C7A))!important;color:#fff!important;font:500 15px Jost,sans-serif;text-align:center}
-#E .nr-perso-b:active{transform:scale(.98)}
+#E .nr-pil-l{margin:12px 2px 12px}
+#E .nr-pil{position:relative;display:block;width:112px;height:36px;margin:0;padding:0!important;border-radius:18px;background:rgba(118,118,128,.14)!important;box-shadow:none!important;overflow:hidden;transition:background-color .25s ease}
+#E .nr-pil::after{content:"";position:absolute;inset:-4px -6px}
+#E .nr-pil i{position:absolute;top:3px;left:3px;width:30px;height:30px;border-radius:15px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.06);transform-origin:left center;transition:transform .38s cubic-bezier(.25,1,.35,1)}
+#E .nr-pil span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font:500 15px Jost,sans-serif;transition:opacity .2s ease,transform .34s cubic-bezier(.25,1,.35,1)}
+#E .nr-pil .c{left:38px;right:8px;color:var(--n9-nuit,#1C2B4B)}
+#E .nr-pil .p{left:8px;right:38px;color:#fff;opacity:0;transform:translateX(-10px)}
+#E .nr-pil.on{background:var(--rv-tres,var(--v-acc,#2F4C7A))!important}
+#E .nr-pil.on i{transform:translateX(76px);transform-origin:right center}
+#E .nr-pil.on .c{opacity:0;transform:translateX(10px)}
+#E .nr-pil.on .p{opacity:1;transform:none}
+#E .nr-pil:active i{transform:scaleX(1.18)}#E .nr-pil.on:active i{transform:translateX(76px) scaleX(1.18)}
+@media (prefers-reduced-motion:reduce){#E .nr-pil i,#E .nr-pil span{transition:opacity .2s ease}}
 #E .nr-case.voir{background:var(--n9-past,#E6F1FB)!important;color:var(--n9-bleu,#2F4C7A);font-weight:500;text-align:center}
 #E .nr-hab{position:absolute;top:-7px;right:8px;background:${VERT_F};color:${VERT};font-size:10px;font-weight:500;border-radius:999px;padding:1px 6px;line-height:1.4}
 #E .nr-ligne .nr-hab{position:static;margin-left:6px;display:inline-block}
