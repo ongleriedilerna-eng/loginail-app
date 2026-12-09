@@ -138,13 +138,14 @@
     const L = (sel, o) => { const el = q(sel); if (!el) return ""; return ligne(Object.assign({ at: attrs(el), s: sousDe(el) }, o)); };
     const nb = (sel, re) => { const m = q(sel) && re.exec(txt(q(sel))); return m ? m[1] : ""; };
     const slug = (S.site && S.site.slug) || (S.profil && S.profil.slug) || "", b = B();
-    const voient = [
+    /* 09/12 (Marie) : plus de nombre sur Prestations et Mes photos, plus de texte sous « À propos de moi » ni sous « Ma photo » */
+  const voient = [
       /* 06/12 (Marie) : plus de ligne « Mon look » ici, elle ne servait à rien : le gros bouton « Personnaliser mon look » au-dessus fait la même chose */
-      L('[data-a="ms-presta"]', { ico: "liste", t: "Prestations", s: "", val: String((b.prestations || []).length) }),
-      L('[data-a="ms-photos"]', { ico: "photo", t: "Mes photos", s: "", val: String((b.photos || []).length || "") }),
+      L('[data-a="ms-presta"]', { ico: "liste", t: "Prestations", s: "" }),
+      L('[data-a="ms-photos"]', { ico: "photo", t: "Mes photos", s: "" }),
       L('[data-a="ms-salon"]', { ico: "salon", t: "Photo de mon salon", s: "Celle de ton salon, sur ton site" }),   /* 04/12 (R-22) : « Mon salon » voulait dire autre chose dans Réglages */
-      L('[data-a="ms-apropos"]', { ico: "coeur", t: "À propos de moi", s: String(b.presentation || "À remplir").slice(0, 70) }),
-      L('[data-a="ms-photo"]', { ico: "photo", t: "Ma photo", s: "Celle qui se voit sur ton site" })];
+      L('[data-a="ms-apropos"]', { ico: "coeur", t: "À propos de moi", s: "" }),
+      L('[data-a="ms-photo"]', { ico: "photo", t: "Ma photo", s: "" })];
     const ville = b.ville || "À remplir";
     const infos = [
       L('[data-a="ms-horaires"]', { ico: "horloge", t: "Mes horaires", s: resumeH(b), val: jours(b) }),

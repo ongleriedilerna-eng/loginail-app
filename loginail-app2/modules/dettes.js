@@ -77,7 +77,7 @@
     const f = document.createElement("div"); f.innerHTML = h;
     const apres = f.querySelector(".v-cherche") || f.querySelector("label.cherche")?.parentElement; if (!apres) return h;
     const t = total(q.flatMap(x => x.l));
-    apres.insertAdjacentHTML("afterend", `<button class="dt-qd" data-dt="voir" aria-expanded="${VOIR}"><div><b>À récupérer</b><small>${q.length} cliente${q.length > 1 ? "s" : ""} · ${VOIR ? "touche pour cacher" : "touche pour voir"}</small></div><em>${esc(eu(t))}</em></button>`
+    apres.insertAdjacentHTML("afterend", `<button class="dt-qd" data-dt="voir" aria-expanded="${VOIR}"><div><b>À récupérer</b></div><em>${esc(eu(t))}</em></button>`
       + (VOIR ? `<div class="dt-li">${q.flatMap(x => x.l.map((d, i) => `<div><span class="av">${esc(String(prenom(x.c)).charAt(0).toUpperCase())}</span><button class="n" data-cli="${esc(x.c.id)}">${esc(nomCli(x.c))}<small>${esc(d.q || "")}</small></button><em>${esc(eu(+d.m))}</em><button class="dt-p" data-dt="paye" data-c="${esc(x.c.id)}" data-i="${i}">Payé</button></div>`)).join("")}</div>` : ""));
     return f.innerHTML;
   };
