@@ -95,9 +95,10 @@
       plusL.splice(0, plusL.length, res, sous(jc), ac, sous(bon), rs, sous(mr), an, sous(ma), ...reste7); }
     const groupes = [
       groupe("Mon appli", [ligne({ ico: "palette", t: "Nuancier de mon appli", val: NOMS[teinte] || "Ciel", at: ' data-v9f="couleur"' }),
-        q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", s: "Le fond de mon site au-dessus de l’agenda", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : "",
+        q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : "",
+        /* 09/12 (Marie) : « Mon fond en haut » sans phrase dessous ; Notifications sans le mot « cliente » */
         /* 04/12 (R-14) : sur iPhone, l'interrupteur des notifications (suite.js) n'était plus repris */
-        q('[data-su="notif-sw"]') ? ligne({ ico: "cloche", t: "Notifications", s: "Être prévenue quand une cliente réserve", inter: inter(prends(q('[data-su="notif-sw"]'))), fixe: 1 }) : ""]),
+        q('[data-su="notif-sw"]') ? ligne({ ico: "cloche", t: "Notifications", s: "Préviens-moi quand une réservation est prise", inter: inter(prends(q('[data-su="notif-sw"]'))), fixe: 1 }) : ""]),
       groupe("Mon salon", [L('[data-a="salon"].ligne, .ligne[data-a="salon"]', { ico: "salon", t: "Mon salon", s: [S.profil && S.profil.prenom, S.profil && S.profil.nom_salon, S.profil && S.profil.ville].filter(Boolean).join(", ") }),
         L('[data-a="prestas"]', { ico: "liste", t: "Mes prestations", s: "", val: nbPresta() }),
         L('[data-rt="horaires"]', { ico: "horloge", t: "Mes horaires", s: resumeH(B()), val: jours(B()) }),
