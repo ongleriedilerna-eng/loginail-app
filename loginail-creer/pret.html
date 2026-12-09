@@ -1976,6 +1976,8 @@ function savoirListe(t){
   l.push([t.regles,R]);
   if(A.enfants===true)l.push(["Enfants bienvenus"]);
   if(A.animaux===true)l.push(["Animaux bienvenus"]);
+  /* 09/12 (Marie) : ce qu'elle écrit en plus dans l'appli (Mon site › Bon à savoir) */
+  if(typeof BR!=="undefined"&&BR&&Array.isArray(BR.savoirPlus))BR.savoirPlus.forEach(x=>{x=String(x||"").trim().replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);if(x)l.push([x])});
   return l;
 }
 const auj=(new Date().getDay()+6)%7;
