@@ -43,4 +43,13 @@
     f.querySelectorAll(".v9l .v9l-txt > span").forEach(s => s.remove());
     const d = document.createElement("div"); d.appendChild(f); return d.innerHTML;
   };
+  /* 09/12 soir (Marie : « la même chose pour Avant le rendez-vous, Bon à savoir, et tout le reste ») : Mon site, plus aucune petite phrase grise
+     sous le nom des lignes (l'adresse du site reste écrite en haut, sous l'image du site ; « En ligne / Brouillon » en haut reste). */
+  const si0 = VUES.si;
+  VUES.si = () => {
+    const h = si0(), t = document.createElement("template"); t.innerHTML = h;
+    const f = t.content, g = f.querySelectorAll(".v9l .v9l-txt > span"); if (!g.length) return h;
+    g.forEach(s => s.remove());
+    const d = document.createElement("div"); d.appendChild(f); return d.innerHTML;
+  };
 })();
