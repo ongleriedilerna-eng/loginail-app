@@ -533,7 +533,7 @@ html.v9 #E .feuille .md h3.md-titre,html.v9 #E .feuille.v9r-f .md h3.md-titre{fo
 #E .md-pr small{font-size:10.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #E .md-pr.bloc{background:repeating-linear-gradient(135deg,rgba(30,28,27,.06) 0 5px,rgba(255,255,255,.7) 5px 10px);box-shadow:none}
 #E .md-pr.bloc b{font-weight:400;color:var(--gris)}
-/* 09/12 (D250) : privé = très foncé (la couleur de l'appli pleine, écriture blanche), comme le Planning. Avant : 18 % → 32 %. 07/12 soir (Marie : « encore trop foncés ») : bleu très clair, écriture bleu nuit, comme le Planning (agenda-vues.js) */html body #E#E .md-pr.perso{background:var(--v-acc,#2F4C7A)!important;box-shadow:none!important;color:#fff!important}html body #E#E .md-pr.perso *{color:#fff!important}html body #E#E .md-pr.perso span,html body #E#E .md-pr.perso small{opacity:.75}
+/* 09/12 (D250) : privé = très foncé (la couleur de l'appli pleine, écriture blanche), comme le Planning. Avant : 18 % → 32 %. 07/12 soir (Marie : « encore trop foncés ») : bleu très clair, écriture bleu nuit, comme le Planning (agenda-vues.js) */html body #E#E .md-pr.perso{background:color-mix(in srgb,var(--v-acc,#2F4C7A) 26%,#fff)!important;box-shadow:none!important;color:var(--v-fonce,#1F2B40)!important}html body #E#E .md-pr.perso *{color:var(--v-fonce,#1F2B40)!important}html body #E#E .md-pr.perso span,html body #E#E .md-pr.perso small{opacity:.75}
 #E .md-pr.bas{flex-direction:row;align-items:center}
 #E .md-pr.ici{background:none;box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--v-acc,#B5475E) 60%,transparent);color:var(--v-acc,#B5475E)}
 #E .md-pr.ici b{color:var(--v-acc,#B5475E)}
