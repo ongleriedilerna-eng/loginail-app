@@ -196,7 +196,7 @@
     if (c) return `<div class="nr-sous"><b>La cliente</b></div>
       <div class="nr-res nr-ap"><span class="nr-rond">${esc((prenomDe(c)[0] || "?").toUpperCase())}</span><b>${esc(c.neuve ? c.nom : nomCli(c))}<small>${esc(sousCliente(c))}</small></b><button type="button" class="nr-lien" data-nr="autre-cli">Changer</button></div>`;
     return `<div class="nr-sous"><b>La cliente</b></div>
-      <label class="nr-champ">${ico.loupe}<input id="nr-cli" type="text" placeholder="Tape son prénom" value="${esc(V.cherche)}" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Ta cliente"></label>
+      <div class="nr-ligne-cli"><label class="nr-champ">${ico.loupe}<input id="nr-cli" type="text" placeholder="Tape son prénom" value="${esc(V.cherche)}" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Ta cliente"></label><button type="button" class="nr-perso-b" data-nr="perso" aria-label="Rendez-vous perso">Perso</button></div>
       <div class="nr-cli-l">${clientesTrouvees()}</div>`;
   }
   /* 06/12 : seulement ce qui est sous le champ ; à chaque lettre tapée, on ne redessine QUE ça (le champ et le clavier ne bougent plus) */
@@ -214,7 +214,8 @@
     }
     /* 06/12 (Marie) : « Bloquer ce créneau » devient un rendez-vous perso, ici, sous les clientes */
     /* 06/12 (Marie : « la version 1, avec en dessous Rendez-vous perso, tout simplement ») : un simple bouton, sans rond ni dessin */
-    h += `<button type="button" class="nr-perso-b" data-nr="perso">Rendez-vous perso</button>`;
+    /* 09/12 (2e retouche : « un peu plus carré, un peu plus foncé […] la même couleur que le perso » = très foncé des rendez-vous privés du Planning, D250, écriture blanche) */
+    /* 09/12 (Marie : « un petit carré avec écrit Perso, à côté de Tape son prénom […] ça évite qu'il y ait 2 traits ») : le bouton est maintenant dans blocCliente, à droite du champ */
     return h;
   }
   /* le rendez-vous perso : ce que c'est (facultatif) + combien de temps */
@@ -608,7 +609,8 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-billet+.nr-petits,#E .nr-billet+.nr-billet,#E .nr-petits+.nr-billet{margin-top:8px}
 #E .nr-quand .nr-cal{width:44px;height:44px;border-radius:50%;background:var(--n9-past,#E6F1FB);display:grid;place-items:center;flex:none}
 #E .nr-quand .nr-cal svg{width:20px;height:20px;fill:none;stroke:var(--n9-bleu,#2F4C7A);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#E .nr-perso-b{display:block;width:100%;height:44px;margin-top:8px;border-radius:14px;background:var(--n9-past,#E6F1FB)!important;color:var(--n9-bleu,#2F4C7A)!important;font:500 15px Jost,sans-serif;text-align:center}
+#E .nr-ligne-cli{display:flex;gap:8px;align-items:stretch}#E .nr-ligne-cli .nr-champ{flex:1;min-width:0}
+#E .nr-perso-b{display:block;flex:none;width:54px;height:44px;margin:0;padding:0;border-radius:12px;background:var(--rv-tres,var(--v-acc,#2F4C7A))!important;color:#fff!important;font:500 15px Jost,sans-serif;text-align:center}
 #E .nr-perso-b:active{transform:scale(.98)}
 #E .nr-case.voir{background:var(--n9-past,#E6F1FB)!important;color:var(--n9-bleu,#2F4C7A);font-weight:500;text-align:center}
 #E .nr-hab{position:absolute;top:-7px;right:8px;background:${VERT_F};color:${VERT};font-size:10px;font-weight:500;border-radius:999px;padding:1px 6px;line-height:1.4}
