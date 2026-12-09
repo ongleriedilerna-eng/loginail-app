@@ -248,7 +248,7 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
     // « Lui envoyer son rendez-vous », comme la maquette
     const env = fc.querySelector(".fp-env:not([data-v9m])");
     if (env) { env.dataset.v9m = "1"; const sv = env.querySelector("svg"); if (sv) sv.outerHTML = `<span class="v9m-ic">${ico("message", 18)}</span>`;
-      const sp = env.querySelector(":scope>span:last-child"); if (sp) sp.innerHTML = "Lui envoyer son rendez-vous<small>Par SMS, avec l’adresse du salon</small>"; }
+      const sp = env.querySelector(":scope>span:last-child"); if (sp) sp.innerHTML = "Lui envoyer son rendez-vous"; }   /* 09/12 (Marie) : plus de « Par SMS, avec l’adresse du salon » */
     // Carte de fidélité compacte : « 3 visites sur 10 », une barre, « Lui envoyer sa carte »
     const cf = fc.querySelector(".cf:not([data-v9m])");
     if (cf) { cf.dataset.v9m = "1"; const pts = cf.querySelectorAll(".cf-p"), n = cf.querySelectorAll(".cf-p.ok").length, tot = pts.length || 10;
@@ -282,7 +282,7 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
     const row = (lab, id) => { const i = fc.querySelector("#" + id); if (!i) return ""; const l = document.createElement("label"); l.className = "v9m-l"; l.innerHTML = `<span>${lab}</span>`; l.appendChild(i); return l; };
     const g1 = document.createElement("div"), g2 = document.createElement("div"); g1.className = g2.className = "v9m-g";
     [row("Prénom", "c-p"), row("Nom", "c-n"), row("Téléphone", "c-t")].forEach(x => x && g1.appendChild(x));
-    [row("Instagram", "c-ig"), row("E-mail", "c-e"), row("Anniversaire", "c-a")].forEach(x => x && g2.appendChild(x));
+    [row("E-mail", "c-e"), row("Anniversaire", "c-a")].forEach(x => x && g2.appendChild(x));
     f.innerHTML = ""; f.style.marginTop = "0"; f.append(g1, g2);
     const oka = fc.querySelector("#c-oka"); if (oka) { const l = oka.closest("label"); l.removeAttribute("style"); l.className = "v9m-l v9m-ok"; const g3 = document.createElement("div"); g3.className = "v9m-g"; g3.appendChild(l); f.appendChild(g3); }
     const id = ok.dataset.id;
