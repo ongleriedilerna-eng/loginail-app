@@ -37,6 +37,9 @@
 #E .bs-pil button:active{transform:scale(.94)}#E .bs-pil button.on{background:var(--v-acc,#1F2B40);color:#fff}
 /* 09/12 (Marie : « pour se garer et paiement, ça fait pas beau ») : une liste à cocher, comme les réglages de l'iPhone */
 #E .bs-cases{padding:0!important}
+#E .bs-idt{margin:14px 2px 7px;font-size:12.5px;color:var(--v-doux,#776D64)}#E .bs-idt small{margin-left:6px;opacity:.75}
+#E .bs-idees .bs-case{min-height:48px;font-size:14px;line-height:1.3;padding-top:8px;padding-bottom:8px}#E .bs-idees .bs-case b{flex:none;width:26px;height:26px;border-radius:50%;background:#EEF1F5;display:grid;place-items:center;font-weight:500;font-size:17px;color:var(--v-acc,#1F2B40)}
+#E .bs-autres{display:block;margin:10px auto 0;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--v-acc,#1F2B40);font:inherit;font-size:13.5px;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #E .bs-case{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:0 16px;border:0;border-bottom:1px solid rgba(30,28,27,.07);background:none;font:inherit;font-size:14.5px;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #E .bs-case:last-child{border-bottom:0}
 #E .bs-case i{flex:none;width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:1.5px solid rgba(30,28,27,.22);display:grid;place-items:center;transition:background .18s,border-color .18s}
@@ -54,22 +57,28 @@
   const cases = (cle, titre, choix, pris, multi) => `<div class="bs-q"><div class="lab">${titre}${multi ? " <small>plusieurs choix possibles</small>" : ""}</div>
     <div class="liste bs-cases" data-bs="${cle}"${multi ? " data-bs-multi" : ""}>${choix.map(([v, t]) => `<button type="button" class="bs-case${pris.includes(v) ? " on" : ""}" data-v="${v}" aria-pressed="${pris.includes(v)}"><span>${t}</span><i aria-hidden="true"></i></button>`).join("")}</div></div>`;
   /* 09/12 (Marie : « qu'elle puisse écrire des choses en plus ») : des lignes libres, ajoutées sous les autres sur son site */
+  /* 09/12 (Marie : « ça serait bien qu'on puisse générer des idées ») : des idées toutes prêtes ; toucher en ajoute une ligne ; « D'autres idées » en montre d'autres */
+  const IDEES = ["Thé, café ou eau offerts", "Outils stérilisés, limes à usage unique", "Wi-Fi gratuit", "Salon climatisé", "Ambiance calme et musique douce", "Une personne qui vous accompagne est la bienvenue", "Salon non-fumeur", "Arrêt de bus ou de métro à deux pas", "Produits vegan et sans cruauté", "Rendez-vous possibles en soirée", "Nail art et bijoux d’ongles sur demande", "Pensez à venir avec vos inspis", "Merci d’arriver à l’heure, chaque cliente a son créneau", "Salon à domicile, au calme", "Gel hydroalcoolique à disposition", "Carte cadeau disponible"];
+  let tour = 0;
+  const idees = (deja, n = 4) => { const reste = IDEES.filter(x => !deja.includes(x)); const out = []; for (let k = 0; k < Math.min(n, reste.length); k++) out.push(reste[(tour * n + k) % reste.length]);
+    return [...new Set(out)].map(x => `<button type="button" class="bs-case" data-bs-idee><span>${esc(x)}</span><b aria-hidden="true">+</b></button>`).join(""); };
   const ligneEx = t => `<div class="bs-ex"><textarea data-bs-ex rows="1" maxlength="90" placeholder="Une chose à savoir" aria-label="Une chose à savoir en plus">${esc(t)}</textarea><button type="button" data-bs-exmoins aria-label="Enlever cette ligne">×</button></div>`;
   const ouiNon = v => v === true ? ["oui"] : v === false ? ["non"] : [];
 
   MSF["ms-savoir"] = () => {
     const b0 = lit(), A = b0.apropos || {}, P = A.parking || {}, PA = A.paiement || {}, AC = A.accessibilite || {};
-    const park = P.aucun ? "aucun" : P.freeParkingLot || P.freeGarageParking ? "gratuit" : P.freeStreetParking ? "rue" : (P.paidParkingLot || P.paidGarageParking || P.paidStreetParking) ? "payant" : "";
+    const park = P.aucun ? "aucun" : P.freeParkingLot || P.freeGarageParking || P.freeStreetParking ? "gratuit" : (P.paidParkingLot || P.paidGarageParking || P.paidStreetParking) ? "payant" : "";
     const paie = [(PA.acceptsCreditCards || PA.acceptsDebitCards) && "carte", PA.acceptsNfc && "nfc", (PA.acceptsCash || PA.acceptsCashOnly) && "especes"].filter(Boolean);
     return X + `<h3>Bon à savoir</h3><div class="sous">Ce que ta cliente lit sur ton site avant de venir</div>
       <div class="liste bs-sws">${pil("toilettes", "Toilettes sur place", A.toilettes)}${pil("fauteuil", "Entrée accessible en fauteuil roulant", AC.wheelchairAccessibleEntrance)}${pil("enfants", "Enfants bienvenus", A.enfants)}${pil("animaux", "Animaux bienvenus", A.animaux)}</div>
       <div class="bs-aide">Touche encore ta réponse pour l’enlever : rien ne s’affiche alors sur ton site.</div>
-      ${cases("parking", "Pour se garer", [["gratuit", "Parking gratuit"], ["rue", "Gratuit dans la rue"], ["payant", "Payant à côté"], ["aucun", "Pas de parking"]], park ? [park] : [])}
+      ${cases("parking", "Pour se garer", [["gratuit", "Parking gratuit"], ["payant", "Parking payant à côté"], ["aucun", "Pas de parking"]], park ? [park] : [])}
       ${cases("paiement", "Paiement accepté", [["carte", "Carte bancaire"], ["nfc", "Sans contact"], ["especes", "Espèces"]], paie, true)}
       <div class="bs-q"><div class="lab">En plus <small>facultatif</small></div>
         <div class="bs-exs">${(Array.isArray(b0.savoirPlus) ? b0.savoirPlus : []).map(ligneEx).join("")}<button type="button" class="bs-plus" data-bs-explus${(b0.savoirPlus || []).length >= MAXEX ? " hidden" : ""}>+ Écrire autre chose</button></div>
-        <div class="bs-aide">Par exemple : « Outils stérilisés, limes à usage unique » ou « Thé et café offerts ». Tes clientes le lisent au « vous ».</div></div>
-      <div class="liste" style="margin-top:14px"><div class="ligne" data-a="ms-bon"><div class="t">Acompte, retard, annulation<span>Aussi dans « Bon à savoir » sur ton site</span></div><span class="fl">›</span></div></div>
+        <div class="bs-idt">Des idées <small>touche pour ajouter</small></div><div class="liste bs-cases bs-idees" data-bs-idees>${idees(b0.savoirPlus || [])}</div>
+        <button type="button" class="bs-autres" data-bs-autres>D’autres idées</button>
+        <div class="bs-aide">Tes clientes le lisent au « vous ».</div></div>
       <button class="btn" data-bs-ok="savoir" style="width:100%;margin-top:14px">Enregistrer</button>`;
   };
 
@@ -99,6 +108,9 @@
     const sw = t.closest("[data-bs-sw]"); if (sw) { ev.stopPropagation(); sw.classList.toggle("on"); sw.setAttribute("aria-checked", String(sw.classList.contains("on"))); return; }
     const fc = t.closest(".fc");
     if (t.closest("[data-bs-plus]")) { ev.stopPropagation(); const p = t.closest("[data-bs-plus]"); p.insertAdjacentHTML("beforebegin", ligneAvant("", 0)); renumerote(fc); const z = p.previousElementSibling.querySelector("textarea"); z.focus(); return; }
+    const id = t.closest("[data-bs-idee]"); if (id) { ev.stopPropagation(); const p = fc.querySelector("[data-bs-explus]"); if (fc.querySelectorAll(".bs-ex").length >= MAXEX) return;
+      p.insertAdjacentHTML("beforebegin", ligneEx(id.querySelector("span").textContent)); p.hidden = fc.querySelectorAll(".bs-ex").length >= MAXEX; id.remove(); return; }
+    if (t.closest("[data-bs-autres]")) { ev.stopPropagation(); tour++; const deja = [...fc.querySelectorAll("[data-bs-ex]")].map(x => x.value.trim()); fc.querySelector("[data-bs-idees]").innerHTML = idees(deja); return; }
     if (t.closest("[data-bs-explus]")) { ev.stopPropagation(); const p = t.closest("[data-bs-explus]"); p.insertAdjacentHTML("beforebegin", ligneEx("")); p.hidden = fc.querySelectorAll(".bs-ex").length >= MAXEX; p.previousElementSibling.querySelector("textarea").focus(); return; }
     const mx = t.closest("[data-bs-exmoins]"); if (mx) { ev.stopPropagation(); mx.closest(".bs-ex").remove(); const p = fc.querySelector("[data-bs-explus]"); if (p) p.hidden = false; return; }
     const m = t.closest("[data-bs-moins]"); if (m) { ev.stopPropagation(); m.closest(".bs-av").remove(); renumerote(fc); return; }
@@ -113,7 +125,7 @@
       b.savoirPlus = [...fc.querySelectorAll("[data-bs-ex]")].map(x => x.value.replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, MAXEX);
       const AC = Object.assign({}, A.accessibilite || {}); pose(AC, "wheelchairAccessibleEntrance", yn("fauteuil")); A.accessibilite = AC;
       /* le parking et le paiement : on ne réécrit que ce qu'elle a touché (l'import Google peut en savoir plus, par exemple « parking couvert ») */
-      if (touche("parking")) { const p = val("parking")[0]; A.parking = p === "gratuit" ? { freeParkingLot: true } : p === "rue" ? { freeStreetParking: true } : p === "payant" ? { paidParkingLot: true } : p === "aucun" ? { aucun: true } : {}; }
+      if (touche("parking")) { const p = val("parking")[0]; A.parking = p === "gratuit" ? { freeParkingLot: true } : p === "payant" ? { paidParkingLot: true } : p === "aucun" ? { aucun: true } : {}; }
       if (touche("paiement")) { const p = val("paiement"), carte = p.includes("carte"), nfc = p.includes("nfc"), esp = p.includes("especes");
         A.paiement = { acceptsCreditCards: carte, acceptsDebitCards: carte, acceptsNfc: nfc, acceptsCash: esp, acceptsCashOnly: esp && !carte && !nfc }; }
       b.apropos = A;
