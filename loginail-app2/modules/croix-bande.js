@@ -28,7 +28,7 @@ html #E .feuille>.cb-bande::after{content:"";position:absolute;left:0;right:0;to
   const tient = f => {
     const x = f.querySelector(":scope>.fc>.fe-x"); if (!x || x.classList.contains("cb-tient") || !f.offsetParent) return;
     const cx = getComputedStyle(x); if (cx.position !== "absolute") return;
-    const T = px(cx.top), R = px(cx.right), H = x.offsetHeight;
+    const T = px(cx.top), R = px(cx.right), H = x.offsetHeight, G0 = x.getBoundingClientRect().left;   /* G0 : place de la flèche de retour */
     const suiv = x.nextElementSibling, t0 = suiv ? suiv.getBoundingClientRect().top : 0;
     const cf = getComputedStyle(f), padT = px(cf.paddingTop);
     x.classList.add("cb-tient");
@@ -38,8 +38,12 @@ html #E .feuille>.cb-bande::after{content:"";position:absolute;left:0;right:0;to
     x.style.setProperty("margin-top", -d + "px", "important");
     x.style.setProperty("right", "auto", "important");               /* « right » ferait aussi coller la croix sur le côté */
     x.style.setProperty("left", "auto", "important");
+    if (x.classList.contains("fe-retour")) {   /* 09/12 soir : la flèche de retour en haut à gauche (Nouveau rendez-vous) */
+      x.style.setProperty("margin-left", "0px", "important"); x.style.setProperty("margin-right", "auto", "important");
+      x.style.setProperty("margin-left", (G0 - x.getBoundingClientRect().left) + "px", "important");
+    } else {
     const ecart = f.clientWidth - (x.offsetLeft + x.offsetWidth);   /* même distance du bord droit qu'avant */
-    x.style.setProperty("margin-right", (R - ecart) + "px", "important");
+    x.style.setProperty("margin-right", (R - ecart) + "px", "important"); }
     let b = f.querySelector(":scope>.cb-bande");
     if (!b) { b = document.createElement("div"); b.className = "cb-bande"; b.setAttribute("aria-hidden", "true"); f.insertBefore(b, f.firstChild); }
     const hb = T + H + 10;

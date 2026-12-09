@@ -364,11 +364,15 @@
     if (focus) { const i = nr.querySelector("#nr-cli"); if (i) { i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) {} } }
   }
   function ouvrir(depart, jour, m, o) {
-    neuf(depart, jour, m); dejaRempli(o);
+    /* 09/12 soir : ouverte depuis la fiche d'une cliente → la flèche de retour ramène à SA fiche (sinon elle ferme, comme la croix) */
+    const deFiche = o && o.cli && !o.cli.neuve && E.classList.contains("fe") && E.querySelector('.feuille .fc [data-fi="prdv"]') ? o.cli.id : null;
+    neuf(depart, jour, m); dejaRempli(o); V.retourFiche = deFiche;
     ouvre(`<div class="nr"><div class="nr-tete"><h3>Nouveau rendez-vous</h3></div><p class="nr-note" hidden></p><div class="nr-corps"></div><div class="nr-bas"></div>
       <div class="nr-tout" aria-hidden="true"><div class="nr-tete"><h3>Toutes les prestations</h3><button type="button" class="nr-x" data-nr="ferme-tout" aria-label="Fermer">${ico.x}</button></div>
       <label class="nr-champ">${ico.loupe}<input id="nr-cherche-p" type="text" placeholder="Chercher une prestation" autocomplete="off" aria-label="Chercher une prestation"></label><div class="nr-tl"></div></div></div>`);
     const f = E.querySelector(".feuille"); if (f) f.classList.add("nr-f");
+    /* 09/12 soir (Marie : « une flèche en haut à gauche, exactement comme font Apple ») : la croix devient une flèche de retour, en haut à gauche */
+    const rx = f && f.querySelector(":scope>.fc>.fe-x"); if (rx) { rx.classList.add("fe-retour"); rx.setAttribute("aria-label", "Retour"); }
     dessine();
   }
   window.ouvreNouveauRdv = ouvrir;
@@ -477,6 +481,8 @@
     const fi = t.closest('#E .fc [data-fi="prdv"]');
     if (fi) { const id = window.__ficheId && window.__ficheId(), c = id != null && (S.clientes || []).find(x => x.id === id); if (!c) return;
       stop(e); return ouvrir("plus", null, null, { cli: c }); }
+    const rt = t.closest("#E .feuille.nr-f>.fc>.fe-retour");
+    if (rt && V && V.retourFiche != null && typeof feuilleCliente === "function") { stop(e); feuilleCliente(V.retourFiche); return; }
     const s5 = t.closest('#E .feuille [data-s5="rdv"], #E .feuille [data-s5="perso"]');
     if (s5) { const q = E.querySelector('.feuille [data-s5="quart"].on'), m = q ? +q.dataset.m : null; if (m == null) return;
       stop(e); ouvrir("heure", S.jour, m); if (s5.dataset.s5 === "perso") { V.perso = true; dessine(); } return; }
@@ -544,6 +550,10 @@
 #E .feuille.nr-f .fe-x{width:34px!important;height:34px!important;top:22px!important;right:16px!important;border-radius:50%!important;border:0!important;background:var(--n9-past,#E6F1FB)!important;box-shadow:none!important;color:var(--n9-nuit,#1C2B4B)!important;font-size:0!important;display:grid;place-items:center;z-index:8}
 #E .feuille.nr-f .fe-x::before{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
 #E .feuille.nr-f .fe-x:active{transform:scale(.88)}
+/* 09/12 soir : la flèche de retour en haut à gauche (Apple) ; le titre se pousse à droite de la flèche */
+html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour{left:16px!important;right:auto!important}
+html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M9 1.8L3.8 7l5.2 5.2' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M9 1.8L3.8 7l5.2 5.2' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#E .feuille.nr-f .nr>.nr-tete{padding:6px 2px 0 44px}
 #E .nr{text-align:left;color:var(--n9-nuit,#1C2B4B);font-family:Jost,system-ui,sans-serif}
 #E .nr button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,background-color .15s,color .15s}
 #E .nr button:active{transform:scale(.97)}
