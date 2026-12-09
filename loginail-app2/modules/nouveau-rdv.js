@@ -175,8 +175,12 @@
     if (o.cli) { if (o.cli.neuve) { V.cli = o.cli; V.cherche = ""; } else choisitCli(o.cli); }
     /* la prestation donnée (Mes dispos : l'heure a été cherchée pour SA durée ; liste d'attente : celle qu'elle attend) reste, même quand on choisit la cliente ensuite */
     const k = trouvePresta(o.presta); if (k != null) { V.p = k; V.plus = []; V.prestaOuverte = false; V.prestaFixe = true; }
+    /* 09/12 (« Le suivant » de la fiche cliente) : le titre exact de son rendez-vous (« Remplissage + French ») = sa prestation ET ses petits plus */
+    if (o.titre) { const L = P(), idx = new Map(L.map((p, n) => [String(p.nom), n])), ms = morceaux(o.titre).map(m => idx.get(m.nom)).filter(n => n != null);
+      const b = ms.find(n => !estPlus(L[n])); if (b != null) { V.p = b; V.plus = ms.filter(n => estPlus(L[n])); V.prestaOuverte = false; V.prestaFixe = true; } }
     if (o.jourChoisi) { const j = jourDe(o.jourChoisi); V.lundi = lundiDe(j); if (pj(V.lundi, 5) < auj0()) V.lundi = pj(V.lundi, 7);
       if (libres(j, duree())) V.jour = j; }   /* un jour fermé ou passé : seulement sa semaine */
+    if (o.heure != null && V.jour) { V.heure = o.heure; if (!heureOk()) V.heure = null; }   /* 09/12 : l'heure déjà choisie, seulement si elle est libre */
     V.note = o.note || ""; V.apres = typeof o.apres === "function" ? o.apres : null;
   }
   const laP = () => V.p == null ? null : P()[V.p];
