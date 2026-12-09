@@ -28,7 +28,7 @@
 #E .bs-av textarea{flex:1;min-width:0;min-height:44px;margin:0;padding:11px 12px;border:0;border-radius:14px;background:#fff;font:inherit;font-size:16px;line-height:1.35;color:inherit;resize:none;field-sizing:content}
 #E .bs-av button{flex:none;width:36px;height:44px;border:0;background:none;color:var(--v-doux,#776D64);font-size:20px;cursor:pointer}
 #E .bs-plus{display:block;width:100%;min-height:44px;margin-top:10px;border:1px dashed rgba(30,28,27,.25);border-radius:14px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
-#E .bs-plus[hidden]{display:none}
+#E .bs-plus[hidden],#E .bs-idees[hidden],#E .bs-autres[hidden],#E .bs-idt[hidden],#E .bs-aide[hidden]{display:none!important}
 #E .fc:has([data-bs-sw]:not(.on)) .bs-liste{opacity:.4;pointer-events:none}
 #E .bs-sws{margin-top:14px}#E .bs-sws .ligne{min-height:54px;gap:10px}
 /* 09/12 (Marie) : Oui | Non dans une pilule ; retoucher la réponse l'enlève (rien n'est choisi) */
@@ -51,6 +51,16 @@
   document.head.appendChild(st);
 
   const MAXEX = 6;
+  /* 09/12 (Marie : « sur sa page, un maximum de 10 trucs ») : Bon à savoir montre 10 lignes au plus sur son site.
+     Les réponses (toilettes, fauteuil, parking, paiement, enfants et animaux si oui) et la ligne de l'acompte comptent ; « En plus » prend la place qui reste. */
+  const MAXPAGE = 10;
+  const fixes = fc => { const on = k => fc.querySelectorAll(`[data-bs="${k}"] .on`).length > 0, oui = k => !!fc.querySelector(`[data-bs="${k}"] [data-v="oui"].on`);
+    return 1 + ["toilettes", "fauteuil", "parking", "paiement"].filter(on).length + ["enfants", "animaux"].filter(oui).length; };
+  const place = fc => Math.max(0, Math.min(MAXEX, MAXPAGE - fixes(fc)));
+  const majPlace = fc => { if (!fc || !fc.querySelector("[data-bs-idees]")) return; const n = fc.querySelectorAll(".bs-ex").length, plein = n >= place(fc);
+    const p = fc.querySelector("[data-bs-explus]"); if (p) p.hidden = plein;
+    fc.querySelectorAll("[data-bs-idees],[data-bs-autres],.bs-idt").forEach(x => { x.hidden = plein; });
+    const m = fc.querySelector("[data-bs-max]"); if (m) m.hidden = !plein; };
   /* une question Oui | Non sur une ligne (09/12, Marie : la 1, « Oui | Non ») */
   const pil = (cle, t, v) => `<div class="ligne"><div class="t">${t}</div><div class="bs-pil" data-bs="${cle}" role="group" aria-label="${t}">${[["oui", "Oui"], ["non", "Non"]].map(([k, m]) => `<button type="button" data-v="${k}" class="${ouiNon(v).includes(k) ? "on" : ""}" aria-pressed="${ouiNon(v).includes(k)}">${m}</button>`).join("")}</div></div>`;
   /* une liste à cocher (un seul choix, ou plusieurs avec multi) */
@@ -78,6 +88,7 @@
         <div class="bs-exs">${(Array.isArray(b0.savoirPlus) ? b0.savoirPlus : []).map(ligneEx).join("")}<button type="button" class="bs-plus" data-bs-explus${(b0.savoirPlus || []).length >= MAXEX ? " hidden" : ""}>+ Écrire autre chose</button></div>
         <div class="bs-idt">Des idées <small>touche pour ajouter</small></div><div class="liste bs-cases bs-idees" data-bs-idees>${idees(b0.savoirPlus || [])}</div>
         <button type="button" class="bs-autres" data-bs-autres>D’autres idées</button>
+        <div class="bs-aide" data-bs-max hidden>Ta page montre 10 lignes au plus dans « Bon à savoir » : enlève une ligne pour en ajouter une autre.</div>
         <div class="bs-aide">Tes clientes le lisent au « vous ».</div></div>
       <button class="btn" data-bs-ok="savoir" style="width:100%;margin-top:14px">Enregistrer</button>`;
   };
@@ -100,6 +111,8 @@
     document.querySelectorAll(".ms2-apercu iframe").forEach(f => { f.src = "loginail-creer/pret.html?public&appli=" + Date.now(); });
     if (e) e.classList.remove("fe"); toast(e, t); };
 
+  document.addEventListener("click", ev => { const f0 = ev.target.closest && ev.target.closest(".fc"); if (f0) setTimeout(() => majPlace(f0), 0); }, true);
+  new MutationObserver(() => { const f0 = document.querySelector(".fc [data-bs-idees]"); if (f0 && !f0.dataset.vu) { f0.dataset.vu = "1"; majPlace(f0.closest(".fc")); } }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener("click", ev => {
     const t = ev.target; if (!t.closest) return;
     const c = t.closest("[data-bs] button"); if (c) { ev.stopPropagation(); const g = c.parentElement, multi = g.hasAttribute("data-bs-multi"), on = !c.classList.contains("on");
@@ -108,8 +121,8 @@
     const sw = t.closest("[data-bs-sw]"); if (sw) { ev.stopPropagation(); sw.classList.toggle("on"); sw.setAttribute("aria-checked", String(sw.classList.contains("on"))); return; }
     const fc = t.closest(".fc");
     if (t.closest("[data-bs-plus]")) { ev.stopPropagation(); const p = t.closest("[data-bs-plus]"); p.insertAdjacentHTML("beforebegin", ligneAvant("", 0)); renumerote(fc); const z = p.previousElementSibling.querySelector("textarea"); z.focus(); return; }
-    const id = t.closest("[data-bs-idee]"); if (id) { ev.stopPropagation(); const p = fc.querySelector("[data-bs-explus]"); if (fc.querySelectorAll(".bs-ex").length >= MAXEX) return;
-      p.insertAdjacentHTML("beforebegin", ligneEx(id.querySelector("span").textContent)); p.hidden = fc.querySelectorAll(".bs-ex").length >= MAXEX; id.remove(); return; }
+    const id = t.closest("[data-bs-idee]"); if (id) { ev.stopPropagation(); const p = fc.querySelector("[data-bs-explus]"); if (fc.querySelectorAll(".bs-ex").length >= place(fc)) return;
+      p.insertAdjacentHTML("beforebegin", ligneEx(id.querySelector("span").textContent)); id.remove(); majPlace(fc); return; }
     if (t.closest("[data-bs-autres]")) { ev.stopPropagation(); tour++; const deja = [...fc.querySelectorAll("[data-bs-ex]")].map(x => x.value.trim()); fc.querySelector("[data-bs-idees]").innerHTML = idees(deja); return; }
     if (t.closest("[data-bs-explus]")) { ev.stopPropagation(); const p = t.closest("[data-bs-explus]"); p.insertAdjacentHTML("beforebegin", ligneEx("")); p.hidden = fc.querySelectorAll(".bs-ex").length >= MAXEX; p.previousElementSibling.querySelector("textarea").focus(); return; }
     const mx = t.closest("[data-bs-exmoins]"); if (mx) { ev.stopPropagation(); mx.closest(".bs-ex").remove(); const p = fc.querySelector("[data-bs-explus]"); if (p) p.hidden = false; return; }
@@ -122,7 +135,7 @@
       const yn = k => { const v = val(k)[0]; return v === "oui" ? true : v === "non" ? false : null; };
       const pose = (o, k, v) => { if (v == null) delete o[k]; else o[k] = v; };
       pose(A, "toilettes", yn("toilettes")); pose(A, "enfants", yn("enfants")); pose(A, "animaux", yn("animaux"));
-      b.savoirPlus = [...fc.querySelectorAll("[data-bs-ex]")].map(x => x.value.replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, MAXEX);
+      b.savoirPlus = [...fc.querySelectorAll("[data-bs-ex]")].map(x => x.value.replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, place(fc));
       const AC = Object.assign({}, A.accessibilite || {}); pose(AC, "wheelchairAccessibleEntrance", yn("fauteuil")); A.accessibilite = AC;
       /* le parking et le paiement : on ne réécrit que ce qu'elle a touché (l'import Google peut en savoir plus, par exemple « parking couvert ») */
       if (touche("parking")) { const p = val("parking")[0]; A.parking = p === "gratuit" ? { freeParkingLot: true } : p === "payant" ? { paidParkingLot: true } : p === "aucun" ? { aucun: true } : {}; }

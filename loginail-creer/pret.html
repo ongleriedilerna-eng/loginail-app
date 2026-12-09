@@ -1979,7 +1979,7 @@ function savoirListe(t){
   if(A.animaux===true)l.push(["Animaux bienvenus"]);
   /* 09/12 (Marie) : ce qu'elle écrit en plus dans l'appli (Mon site › Bon à savoir) */
   if(typeof BR!=="undefined"&&BR&&Array.isArray(BR.savoirPlus))BR.savoirPlus.forEach(x=>{x=String(x||"").trim().replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);if(x)l.push([x])});
-  return l;
+  return l.slice(0,10);/* 09/12 (Marie) : 10 lignes au plus */
 }
 const auj=(new Date().getDay()+6)%7;
 const itin=`https://www.google.com/maps/dir/?api=1&destination=${D.gps}`;
