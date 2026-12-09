@@ -1,11 +1,16 @@
-/* ===== 09/12 (Marie : « je veux une flèche retour quand je clique sur une cliente, une petite flèche retour avec une petite croix ») =====
-   Toute fenêtre ouverte DEPUIS la fiche d'une cliente (Ajouter une somme due, Modifier, un rendez-vous, Prendre un rendez-vous…)
-   ou depuis un rendez-vous (Modifier → repère data-retour, app2.js fermeOuRetour) a deux ronds en haut :
-     ‹ à gauche  = revenir à la fenêtre d'avant (la fiche revient de la gauche, à la même place) ;
+/* ===== 09/12 (Marie : « je veux une flèche retour quand je clique sur une cliente, une petite flèche retour avec une petite croix »,
+   puis D248 : « le X, il ferme tout et tu me mets un retour quand il y a besoin », « Oui, partout ») =====
+   PARTOUT dans l'appli : une fenêtre ouverte DEPUIS une autre fenêtre (fiche d'une cliente → somme due, Modifier, un rendez-vous ;
+   Ma caisse → Déjà encaissé ; Prestations et prix → une option ; Réservations en ligne → une réservation ; Toutes mes dispos → …)
+   a deux ronds en haut :
+     ‹ à gauche  = revenir à la fenêtre d'avant (elle revient de la gauche, à la même place) ;
      × à droite  = tout fermer.
-   Tirer la fenêtre vers le bas ou toucher à côté : rien ne change (ça revient à la fenêtre d'avant, comme avant).
-   La flèche est une copie exacte du rond de la croix (même taille, même couleur, même hauteur, même distance du bord),
-   posée en miroir : elle suit toutes les couleurs de l'appli et ne bouge pas quand on fait défiler (croix-bande.js). */
+   Une fenêtre ouverte directement (depuis l'Accueil, le Planning…) n'a que la croix. Tirer vers le bas / toucher à côté : inchangé.
+   COMMENT : on garde la pile des fenêtres traversées depuis l'ouverture. Une fenêtre = son titre (et si c’est une fiche ou un rendez-vous) ; s’ils
+   restent les mêmes, c'est la même fenêtre qui se redessine (pas de flèche en plus). Pour revenir, on rappelle la fonction qui l'avait
+   ouverte (feuilleCliente(id), feuilleCaisse()…, données à jour) ; à défaut, on remet la fenêtre telle qu'on l'avait laissée.
+   La flèche est une copie exacte du rond de la croix (taille, couleur, hauteur, distance du bord), en miroir : toutes les couleurs
+   de l'appli, et elle ne bouge pas quand on fait défiler (croix-bande.js). */
 (function () {
   const E = document.getElementById("E"); if (!E) return;
   const calme = matchMedia("(prefers-reduced-motion:reduce)");
@@ -17,23 +22,67 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret{-webkit-tap-highlight-color:transpare
 html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transition:transform .1s ease-out}`;
   document.head.appendChild(st);
 
-  /* d'où on vient : la fiche ouverte juste avant (et sa place dans la page), tant que la fenêtre ne s'est pas fermée */
-  let DE = null;
   const fc = () => E.querySelector(".feuille .fc");
   const feuille = () => E.querySelector(".feuille");
-  const estFiche = f => !!(f && f.querySelector(":scope>.fi-sw"));
-  const ficheId = () => (window.__ficheId && window.__ficheId()) || null;
-  const existe = id => { try { return (S.clientes || []).some(c => c.id === id); } catch (e) { return false; } };
-  /* la fenêtre d'avant : un repère posé par l'appli (Modifier…), sinon la fiche d'où on est parti */
-  const cible = f => {
-    if (!f || !E.classList.contains("fe") || estFiche(f)) return null;
-    const m = f.querySelector("[data-retour]"); if (m) return "repere";
-    return DE && existe(DE.id) ? "fiche" : null;
-  };
+  const ouvert = () => E.classList.contains("fe");
+  const croix = f => f && f.querySelector(":scope>.fe-x:not(.rf-ret)");
+  const NOUS = ".rf-ret,.rf-place,.cb-bande";
 
+  /* ---------- qui est à l’écran : son titre ---------- */
+  function signe(f) {
+    if (!f) return "";
+    const h = f.querySelector("h1,h2,h3,.fi-nom");
+    const t = (h ? h.textContent : "").trim().replace(/\s+/g, " ").slice(0, 60);
+    return t + "|" + (f.querySelector(":scope>.fi-sw") ? "fiche" : f.querySelector(".fiche-t") ? "rdv" : "");
+  }
+
+  /* ---------- la pile ---------- */
+  let PILE = [], ICI = null, RET = false;   /* ICI = la fenêtre à l'écran : { sig, appel, noeuds, cls, y } */
+  const vide = () => { PILE = []; ICI = null; };
+  window.__rfPile = () => ({ pile: PILE.map(p => p.sig + (p.appel ? " [" + p.appel.k + "]" : "")), ici: ICI && ICI.sig });   /* (pour les essais) */
+  function regarde() {
+    if (!ouvert()) { vide(); return; }
+    const f = fc(), x = croix(f); if (!f || !x) return;
+    const sig = signe(f), appel = x.__rfAppel || null;
+    /* même croix = même fenêtre (un module a seulement changé son titre, ex. « Prestations et prix » → « Mes prestations ») */
+    if (ICI && (ICI.x === x || ICI.sig === sig)) { ICI.x = x; ICI.sig = sig; ICI.noeuds = [...f.children]; ICI.cls = feuille().className; if (appel) ICI.appel = appel; return; }
+    if (RET) { PILE.pop(); RET = false; }                         /* on vient de toucher ‹ : c'est la fenêtre d'avant */
+    else {
+      const i = PILE.findIndex(p => p.sig === sig);
+      if (i >= 0) PILE = PILE.slice(0, i);                       /* on est revenu sur une fenêtre d'avant (Enregistrer…) */
+      else if (ICI) PILE.push(ICI);                              /* une nouvelle fenêtre par-dessus */
+      if (PILE.length > 8) PILE = PILE.slice(-8);
+    }
+    ICI = { x, sig, appel, noeuds: [...f.children], cls: feuille().className, y: 0 };
+  }
+
+  /* les fonctions qui ouvrent une fenêtre : on note sur la croix « qui m'a ouverte, avec quoi », pour pouvoir la rouvrir à jour */
+  let prof = 0;
+  /* (après le chargement de TOUS les modules : certains remplacent ces fonctions, ex. fiche.js pour feuilleCliente) */
+  const enveloppe = () => Object.keys(window).filter(k => typeof window[k] === "function" && (/^feuille[A-Z]/.test(k) || ["mesDispos", "ouvreNouveauRdv", "montreQR"].includes(k)))
+  .forEach(k => {
+    const vrai = window[k];
+    window[k] = function (...args) {
+      if (prof) return vrai.apply(this, args);
+      const x0 = croix(fc()); prof++;
+      let r; try { r = vrai.apply(this, args); } finally { prof--; }
+      const note = () => { const x = croix(fc()); if (x && x !== x0 && ouvert() && !x.__rfAppel) x.__rfAppel = { k, args }; };
+      note(); if (r && typeof r.then === "function") r.then(note, () => {});
+      return r;
+    };
+  });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", enveloppe); else enveloppe();
+
+  /* ---------- la flèche ---------- */
+  const cible = f => {
+    if (!f || !ouvert()) return null;
+    if (f.querySelector("[data-retour]")) return "repere";      /* Modifier un rendez-vous (app2.js fermeOuRetour) */
+    return PILE.length ? "pile" : null;
+  };
   function pose() {
+    regarde();
     const f = fc(); if (!f) return;
-    const vieille = f.querySelector(":scope>.rf-ret"), c = cible(f), x = f.querySelector(":scope>.fe-x:not(.rf-ret)");
+    const vieille = f.querySelector(":scope>.rf-ret"), c = cible(f), x = croix(f);
     if (!c || !x || !x.offsetParent) { if (vieille) vieille.remove(); f.querySelectorAll(":scope>.rf-place").forEach(n => n.remove()); return; }
     const cx = getComputedStyle(x), mode = cx.position + "|" + (x.getAttribute("style") || "");
     if (vieille && vieille.dataset.mode === mode) return;
@@ -49,19 +98,18 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
       imp("margin-left", cx.marginRight); imp("margin-right", "auto");
       imp("margin-top", grille ? cx.marginTop : "0px"); imp("margin-bottom", -x.offsetHeight + "px");
       if (grille) { imp("grid-column", "1/-1"); imp("justify-self", "start"); imp("order", cx.order); }
-      x.after(a);
     } else {
       /* croix posée par-dessus (fixe ou absolue) : la flèche en miroir */
       imp("position", cx.position); imp("top", cx.top); imp("bottom", cx.bottom); imp("translate", cx.translate);
       imp("left", cx.right); imp("right", "auto"); imp("margin", cx.margin);
-      x.after(a);
     }
+    x.after(a);
     place(f, a, x);
-    /* « Inès te doit » : le lien « Retour à sa fiche » en bas fait la même chose que la flèche → caché (« Retour au rendez-vous » reste) */
-    f.querySelectorAll('[data-dt="retour"]').forEach(b => { if (c === "fiche" && /sa fiche/.test(b.textContent)) b.style.setProperty("display", "none", "important"); });
+    /* « … te doit » : le lien « Retour à sa fiche » en bas fait la même chose que la flèche → caché (« Retour au rendez-vous » reste) */
+    f.querySelectorAll('[data-dt="retour"]').forEach(b => { if (/sa fiche/.test(b.textContent) && PILE.length && /\|fiche$/.test(PILE[PILE.length - 1].sig)) b.style.setProperty("display", "none", "important"); });
   }
-  /* si un titre ou des initiales sont à gauche, à la hauteur de la flèche (Modifier, un rendez-vous…), on descend le contenu juste assez
-     pour qu'elle ne soit posée sur rien ; quand le titre est au milieu (« Inès te doit »), rien ne bouge */
+  /* si un titre ou des initiales sont à gauche, à la hauteur de la flèche, on descend le contenu juste assez pour qu'elle ne soit
+     posée sur rien ; quand le titre est au milieu (« Inès te doit »), rien ne bouge */
   function place(f, a, x) {
     const z = feuille(); if (!z || z.scrollTop > 2) return;
     const ar = a.getBoundingClientRect(); let haut = Infinity;
@@ -77,22 +125,17 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
   }
   const plusTard = () => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(pose)));
 
-  /* on retient la fiche (et sa place) tant qu'elle est à l'écran ; la fenêtre fermée, on oublie */
-  const retiens = () => { const f = fc(); if (E.classList.contains("fe") && estFiche(f)) { const id = ficheId(); if (id) DE = { id, y: (feuille() || {}).scrollTop || 0 }; } };
-  document.addEventListener("scroll", e => { if (e.target === feuille() && estFiche(fc())) retiens(); }, true);
-  let feAvant = E.classList.contains("fe");
+  document.addEventListener("scroll", e => { if (ICI && e.target === feuille() && signe(fc()) === ICI.sig) ICI.y = e.target.scrollTop; }, true);
   new MutationObserver(ms => {
-    const fe = E.classList.contains("fe");
-    if (fe !== feAvant) { feAvant = fe; if (!fe) { DE = null; return; } }
-    if (!fe) return;
-    const nous = ms.every(m => m.type === "childList" && [...m.addedNodes, ...m.removedNodes].every(n => n.classList && (n.classList.contains("rf-ret") || n.classList.contains("rf-place"))));
+    if (!ouvert()) { vide(); return; }
+    const nous = ms.every(m => m.type === "childList" && [...m.addedNodes, ...m.removedNodes].every(n => n.matches && n.matches(NOUS)));
     if (nous) return;
-    retiens(); plusTard();
+    regarde(); plusTard();
   }).observe(E, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 
-  /* la fiche revient de la gauche, comme quand on ferme un rendez-vous ouvert depuis elle (fiche.js) */
+  /* ---------- revenir ---------- */
   const glisse = () => { const f = fc(); if (f && f.animate && !calme.matches) f.animate([{ transform: "translateX(-28px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" }); };
-  /* la fiche arrive en deux temps (ses cartes une image plus tard, puis ses rendez-vous) : on la remet à sa place dès qu'elle a grandi
+  /* la fenêtre arrive parfois en deux temps (les cartes de la fiche, puis ses rendez-vous) : on la remet à sa place dès qu'elle a grandi
      (même méthode que fiche.js « rattrape »), et on arrête dès que le doigt touche */
   function aSaPlace(z, y) {
     z.scrollTop = y; const f = fc(); if (!window.ResizeObserver || !f || z.scrollTop >= y - 1) return; let fini = false;
@@ -100,17 +143,36 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
     const ro = new ResizeObserver(() => { if (fini) return; z.scrollTop = y; z.dispatchEvent(new Event("scroll")); if (z.scrollTop >= y - 1) stop(); });
     ro.observe(f); z.addEventListener("touchstart", stop, { passive: true }); setTimeout(stop, 900);
   }
-  const quitteCase =() => { const a = document.activeElement; if (a && a.closest && a.closest(".feuille") && a.blur) a.blur(); };
+  const quitteCase = () => { const a = document.activeElement; if (a && a.closest && a.closest(".feuille") && a.blur) a.blur(); };
+  function revient() {
+    const p = PILE[PILE.length - 1]; if (!p) return;
+    RET = true; let fait = false;
+    if (p.appel && typeof window[p.appel.k] === "function") {
+      try { window[p.appel.k](...p.appel.args); fait = ouvert() && signe(fc()) === p.sig; } catch (e) { console.error(e); }
+      const x = ouvert() && croix(fc()); if (!fait && x && x.__rfAppel && x.__rfAppel.k === p.appel.k) fait = true;   /* rouverte, à jour (le titre a pu changer) */
+    }
+    if (!fait) {                                                   /* sans fonction : la fenêtre telle qu'on l'avait laissée */
+      const f = fc(), z = feuille(); if (!f || !z) return;
+      f.replaceChildren(...p.noeuds.filter(n => !n.matches || !n.matches(".rf-ret,.rf-place"))); z.className = p.cls;
+    }
+    regarde();
+    const z = feuille(); if (z && p.y) aSaPlace(z, p.y);
+    if (ICI) ICI.y = p.y;
+    glisse(); plusTard();
+  }
 
-  /* window, en capture : passe AVANT les autres (fiche.js renvoie la croix vers la fiche) */
+  /* window, en capture, et ce fichier est chargé juste après app2.js : passe AVANT les autres (fix-reglages.js, fiche.js… qui renvoient la croix vers la fenêtre d’avant) */
+  let PASSE = false;
   window.addEventListener("click", e => {
+    if (PASSE) return;
     const t = e.target.closest && e.target.closest(".feuille .fc>.fe-x"); if (!t) return;
     const f = fc(), c = cible(f); if (!c || !f.querySelector(":scope>.rf-ret")) return;
     e.stopPropagation(); e.preventDefault(); quitteCase();
-    if (!t.classList.contains("rf-ret")) { DE = null; return ferme(); }              /* × : tout fermer */
-    const de = DE;                                                                   /* ‹ : la fenêtre d'avant */
-    if (c === "repere") fermeOuRetour(); else feuilleCliente(de.id);
-    const z = feuille(); if (de && de.y && estFiche(fc()) && ficheId() === de.id && z) aSaPlace(z, de.y);
-    if (estFiche(fc())) glisse();
+    if (!t.classList.contains("rf-ret")) { vide(); return ferme(); }          /* × : tout fermer */
+    if (c === "repere") { fermeOuRetour(); glisse(); return; }               /* ‹ : la fenêtre d'avant */
+    /* une prestation ou une option (fix-reglages.js R-27) : sa propre croix revient déjà à la liste, et demande
+       « Quitter sans enregistrer ? » si elle a écrit quelque chose → la flèche fait exactement ça */
+    if (f.querySelector('[data-cs-ok="presta"]')) { RET = true; PASSE = true; try { croix(f).click(); } finally { PASSE = false; } return; }
+    revient();
   }, true);
 })();
