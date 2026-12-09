@@ -1964,6 +1964,18 @@ else{
   if(!DPLEIN.avis.length)DPLEIN.nb=0;
   D=DPLEIN;
 }
+function regleLigne(t){
+  const G=Object.assign({acompte:true,montant:"15 €",retard:"10 min",annulation:"48 h avant",frais:"Rien"},(typeof BR!=="undefined"&&BR&&BR.regles)||{});
+  const lg=(typeof L==="object"&&Object.keys(L).find(k=>L[k]===t))||"fr",h=(String(G.annulation).match(/\d+/)||["48"])[0],m=(String(G.retard).match(/\d+/)||["10"])[0];
+  const mt=String(G.montant||"15 €").replace(/\s*(€|%)/," $1"),fr=/\d/.test(G.frais||"")?String(G.frais).replace(/\s*€/," €"):"";
+  const T={fr:[`Acompte de ${mt} à la réservation`,"Sans acompte",`annulation gratuite jusqu’à ${h} h avant`,`${m} min de retard acceptées`,`puis ${fr} si annulation tardive ou absence`],
+    en:[`${mt} deposit when booking`,"No deposit",`free cancellation up to ${h} h before`,`${m} min late accepted`,`then ${fr} for late cancellation or no-show`],
+    it:[`Acconto di ${mt} alla prenotazione`,"Nessun acconto",`disdetta gratuita fino a ${h} h prima`,`${m} min di ritardo accettati`,`poi ${fr} per disdetta tardiva o assenza`],
+    es:[`Señal de ${mt} al reservar`,"Sin señal",`cancelación gratuita hasta ${h} h antes`,`${m} min de retraso aceptados`,`después ${fr} por cancelación tardía o ausencia`],
+    de:[`${mt} Anzahlung bei der Buchung`,"Keine Anzahlung",`kostenlose Stornierung bis ${h} Std. vorher`,`${m} Min. Verspätung akzeptiert`,`danach ${fr} bei später Stornierung oder Nichterscheinen`]}[lg]||[];
+  if(!T.length)return t.regles;
+  return [G.acompte===false?T[1]:T[0],T[2],T[3],fr?T[4]:""].filter(Boolean).join(", ");
+}
 function savoirListe(t){
   const A=(typeof BR!=="undefined"&&BR&&BR.apropos)||{},R=t.aremplir,l=[];
   /* 09/12 (Marie) : pas de réponse dans l'appli = rien sur le site (plus de « à remplir » pour les clientes) */
@@ -1974,7 +1986,9 @@ function savoirListe(t){
   if(AC.wheelchairAccessibleEntrance===true)l.push(["Entrée accessible en fauteuil roulant"]);else if(AC.wheelchairAccessibleEntrance===false)l.push(["Entrée non accessible en fauteuil roulant"]);
   const PA=A.paiement||{},pa=PA.acceptsCashOnly?["espèces uniquement"]:[(PA.acceptsCreditCards||PA.acceptsDebitCards)&&"carte bancaire",PA.acceptsNfc&&"sans contact",PA.acceptsCash&&"espèces"].filter(Boolean);
   if(pa.length)l.push(["Paiement : "+pa.join(", ")]);
-  l.push([t.regles,R]);
+  /* 09/12 (Marie : « corrige ») : avant, « Acompte, retard et annulation · à remplir » restait écrit même quand la pro avait réglé ses règles.
+     Maintenant : ses vraies règles (Mon site › Acompte, retard, annulation), les mêmes que celles montrées en réservant (resa-simu.js, legal-site.js). */
+  l.push([regleLigne(t)]);
   if(A.enfants===true)l.push(["Enfants bienvenus"]);
   if(A.animaux===true)l.push(["Animaux bienvenus"]);
   /* 09/12 (Marie) : ce qu'elle écrit en plus dans l'appli (Mon site › Bon à savoir) */
