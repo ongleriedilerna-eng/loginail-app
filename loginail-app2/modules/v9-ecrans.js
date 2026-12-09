@@ -155,6 +155,13 @@
       ligne({ ico: "info", t: "Bon à savoir", s: "Toilettes, parking, accès, paiement", val: nbSav ? "" : "À remplir", fort: !nbSav, at: ' data-a="ms-savoir"' }),
       L('[data-a="ms-horaires"]', { ico: "horloge", t: "Horaires", s: resumeH(b), val: jours(b) }),
       L('[data-a="ms-adresse"]', { ico: "lieu", t: "Adresse", s: "", val: b.ville || "À remplir" })];
+    /* 09/12 (Marie : « sur son site, si elle veut, elle active la vente de sa carte cadeau », choix « par message ») :
+         allumé = une partie « Carte cadeau » sur son site, la cliente la commande par SMS ou WhatsApp (loginail-creer/carte-cadeau-site.js).
+         Carte cadeau = Loginail Plus (D184) : sans Plus, le cadenas ouvre l'écran Loginail Plus.
+         Rangée dans « Ce que je propose », À PART de « voient » (les groupes prennent les lignes de voient par leur place). */
+    const cc = (window.LP_PRO && LP_PRO.est())
+        ? ligne({ ico: "cadeau", t: "Carte cadeau sur mon site", inter: `<span class="v9l-sw"><button type="button" class="sw${b.carteCadeau && b.carteCadeau.on ? " on" : ""}" data-ccsite role="switch" aria-checked="${!!(b.carteCadeau && b.carteCadeau.on)}" aria-label="Carte cadeau sur mon site"></button></span>`, fixe: 1 })
+        : ligne({ ico: "cadeau", t: "Carte cadeau sur mon site", plus: 1, at: ' data-pro-ouvre role="button"' });
     const infos = [
       L('[data-a="ms-bon"]', { ico: "euro", t: "Acompte, retard, annulation", s: "Montrés avant chaque réservation" }),
       /* 04/12 (R-17) : l'adresse prévue, et quand elle marchera (avant, « Pas encore en ligne » puis l'écran Loginail Plus sans explication) */
@@ -165,13 +172,23 @@
     /* 09/12 (Marie : « on va classer les choses […] que ce soit dans l'ordre et plus élégant ; à propos de moi, ma photo, le salon à part, horaires et adresse à part ») :
        plus de « Ce que voient tes clientes » ni « Infos pratiques » ; des petits groupes, dans l'ordre des parties du site. */
     const G = i => voient[i], ac = infos[0];
-    par.appendChild(dom(groupe("Ce que je propose", [G(0), G(1)]) + groupe("Moi et mon salon", [G(2), G(3), G(4)])
+    par.appendChild(dom(groupe("Ce que je propose", [G(0), G(1), cc]) + groupe("Moi et mon salon", [G(2), G(3), G(4)])
       + groupe("Avant de venir", [G(5), G(6), ac]) + groupe("Horaires et adresse", [G(7), G(8)])
       + groupe("Mon lien et mes infos légales", [infos[1], infos[2]])));
     /* 07/12 soir (Marie : « le bouton pour fermer les jours ou semaines doit être dans le planning plutôt ») : plus de ligne ni de rond « Fermer des jours » ici ; le rond est en haut du Planning (plus bas) */
     const d = document.createElement("div"); d.appendChild(f); return d.innerHTML;
   };
 
+
+  /* 09/12 : l'interrupteur « Carte cadeau sur mon site » (rangé dans le site : b.carteCadeau.on ; il part tout seul dans le coffre, comme le reste du site) */
+  document.addEventListener("click", e => { const sw = e.target.closest && e.target.closest("[data-ccsite]"); if (!sw) return; e.preventDefault(); e.stopPropagation();
+    let b = {}; try { b = JSON.parse(localStorage.getItem("loginail-brouillon")) || {}; } catch (x) {}
+    const d = S.site && S.site.donnees; if (d && !b.nom) b = Object.assign(JSON.parse(JSON.stringify(d)), b);
+    const on = !(b.carteCadeau && b.carteCadeau.on); b.carteCadeau = Object.assign({}, b.carteCadeau, { on });
+    try { localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (x) { return; }
+    sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on);
+    const t = E.querySelector(".toast"); if (t) { t.textContent = on ? (b.telephone ? "Ta carte cadeau est sur ton site" : "Ajoute ton numéro : c’est là que tes clientes la commandent") : "Plus de carte cadeau sur ton site"; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2200); }
+  }, true);
 
   /* ---------- FERMER DES JOURS (07/12 soir, Marie : « le bouton pour fermer les jours ou semaines doit être dans le planning plutôt ») ----------
      Un rond cadenas en haut du Planning, avec les autres ronds (avant « Mes dispos ») : il ouvre « Fermer mon salon » (suite.js),
