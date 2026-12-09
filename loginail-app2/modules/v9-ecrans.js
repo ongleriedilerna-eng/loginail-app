@@ -99,7 +99,10 @@
         rs = pr(/<b>Rappel SMS la veille/), mr = pr(/<b>Mon message de rappel/), an = pr(/<b>SMS d’anniversaire/), ma = pr(/<b>Mon SMS d’anniversaire/);
       cadeau7 = pr(/<b>Carte cadeau/);
       const reste7 = plusL.filter((h, k) => !pris7.has(k));
-      plusL.splice(0, plusL.length, res, sous(jc), ac, sous(bon), rt, au, rs, sous(mr), an, sous(ma), ...reste7); }
+      /* 09/12 soir (Marie : « je veux pas qu'il y ait écrit 15 € déduit du prix […] juste une flèche ; pareil pour le rappel SMS, l'anniversaire », choix « Garder l'interrupteur ») :
+         plus de petite phrase grise sous Acompte, Rappel SMS, SMS d'anniversaire ni sous leurs lignes rattachées ; l'interrupteur ou la flèche suffit. */
+      const nu = h => h ? h.replace(/(<div class="v9l-txt"><b>[^<]*<\/b>)<span>[\s\S]*?<\/span>/, "$1") : "";
+      plusL.splice(0, plusL.length, res, sous(jc), nu(ac), sous(bon), rt, au, nu(rs), sous(nu(mr)), nu(an), sous(nu(ma)), ...reste7); }
     const groupes = [
       groupe("Mon appli", [ligne({ ico: "palette", t: "Nuancier de mon appli", val: NOMS[teinte] || "Ciel", at: ' data-v9f="couleur"' }),
         q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : "",
