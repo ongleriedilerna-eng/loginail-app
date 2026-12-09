@@ -167,7 +167,7 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
     const att = setInterval(() => { const n = (window.__notes.lit(c).d || []).length; if (n >= n0 && Date.now() - t0 < 4000) return; clearInterval(att); if (n >= n0) return;
       E.querySelectorAll(".fx-annul").forEach(z => z.remove()); const t = E.querySelector(".toast"); if (t) t.classList.remove("on");
       const z = document.createElement("div"); z.className = "fx-annul"; z.setAttribute("role", "status");
-      z.innerHTML = `<span>${esc(c.prenom || nomCli(c))} t’a payé ${esc(String(garde.m).replace(".", ","))} € ✓</span><button type="button">Annuler</button>`; E.appendChild(z);
+      z.innerHTML = `<span>${esc(c.prenom || nomCli(c))} t’a payé ${esc(euros(+String(garde.m).replace(",", ".")))} ✓</span><button type="button">Annuler</button>`; E.appendChild(z);
       const fin = setTimeout(() => z.remove(), 5000);
       z.querySelector("button").onclick = async ev => { ev.stopPropagation(); clearTimeout(fin); z.remove();
         try { const o = window.__notes.lit(c); o.d = o.d || []; o.d.splice(Math.min(i, o.d.length), 0, garde); await window.__notes.ecrit(c.id, o); window.__notes.montre(); rendu(); dit("Annulé : la dette est revenue"); }

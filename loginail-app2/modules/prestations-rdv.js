@@ -127,7 +127,7 @@
   document.head.appendChild(st);
 
   /* ---------- les morceaux communs ---------- */
-  const montant = n => String(Math.round(n * 100) / 100).replace(".", ",") + " €";
+  const montant = n => euros(n);   /* 09/12 : centimes à 2 chiffres */
   const prixPlus = (p, n, on) => { const t = LP.type(p); if (t === "devis") return "sur devis";
     return (t === "des" ? "dès " : "+") + montant(+p.prix * (n || 1)) + (LP.parOngle(p) && !on ? " / ongle" : ""); };
   const dureeDe = (p, n) => (+p.duree || (LP.estPlus(p) ? 10 : 60)) * (LP.parOngle(p) ? Math.ceil((n || 1) / 2) : 1);
