@@ -663,6 +663,19 @@ html.v9 body #E#E#E>.jc-rond{bottom:calc(max(24px,env(safe-area-inset-bottom)) +
   addEventListener("click", e => {
     if (partiel && mode === "semaine" && S.onglet === "ag" && e.target.closest && e.target.closest('.vue.on[data-p="ag"] [data-rdv]')) { e.stopPropagation(); e.preventDefault(); dit("Un instant, la semaine arrive…"); }
   }, true);
+  /* 09/12 (Marie : « plus on agrandit, plus ça passe sur 3 jours, 1 semaine, 1 mois ») : pincer-vues.js change de vue par ici,
+     sans l'animation d'arrivée (c'est le geste qui la fait) */
+  window.__agMode = () => mode;
+  window.__agVue = async (m, jour) => {
+    if (occupe || !MODES.some(x => x[0] === m)) return false;
+    menu(false); if (E.querySelector(".av-verre")) panneau(false);
+    if (G) { const g = G; G = null; range(g); }
+    if (finit) finit();
+    const j = new Date(jour || S.jour); j.setHours(0, 0, 0, 0);
+    if (m === "jour") S.papY = null;
+    await va(j, () => { passe(m); moisVu = null; entre = ""; });
+    return mode === m;
+  };
   { const s3 = document.createElement("style");
     s3.textContent = `#E .av-voisin{pointer-events:none;animation:none!important;z-index:1}`;
     document.head.appendChild(s3); }

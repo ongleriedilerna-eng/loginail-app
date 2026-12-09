@@ -114,41 +114,58 @@
   const cible = t => { const x = (t[0].clientX + t[1].clientX) / 2, y = milieu(t), el = document.elementFromPoint(x, y), p = el && el.closest && el.closest(".pap");
     return p && p.matches(VUE) && !E.classList.contains("fe") ? p : null; };
 
+  const prend = (p, t) => {
+    stop();
+    G = { p, d0: ecart(t), H0: hauteur(p), y: milieu(t), m: heureSous(p, milieu(t)) };
+    E.classList.add("pz-en-cours");
+  };
   window.addEventListener("touchstart", e => {
     if (e.touches.length !== 2) return;
     const p = cible(e.touches); if (!p || !base(p)) return;
-    stop();
-    G = { p, d0: ecart(e.touches), H0: hauteur(p), y: milieu(e.touches), m: heureSous(p, milieu(e.touches)) };
-    E.classList.add("pz-en-cours");
+    prend(p, e.touches);
   }, { capture: true, passive: true });
-  window.addEventListener("touchmove", e => {
+  /* 09/12 : elle arrive en Jour en écartant les doigts depuis 3 jours (pincer-vues.js) : le même geste continue ici, les heures grandissent */
+  window.__pzPrend = t => { const p = E.querySelector(VUE); if (p && base(p) && t && t.length === 2) prend(p, t); };
+  const bouge = e => {
     if (!G) return;
     e.preventDefault(); e.stopImmediatePropagation();   /* ni défilement, ni changement de jour, ni déplacement de rendez-vous pendant qu'elle pince */
     if (e.touches.length < 2) return;
     const B = base(G.p), [a, b] = bornes(G.p, B), y = milieu(e.touches);
     const brut = G.H0 * ecart(e.touches) / G.d0, H = elastique(brut, a, b);
+    /* 09/12 (Marie : « plus on rapetisse, plus ça passe sur 3 jours, 1 semaine, 1 mois ») : toute la journée tient déjà à l'écran
+       et elle rapproche encore les doigts → on passe en 3 jours, et le même geste continue (pincer-vues.js) */
+    if (brut < a * .8 && window.__pvVers) {
+      const p = G.p; G = null; E.classList.remove("pz-en-cours");
+      pose(p, a); ecrit(a);
+      window.__pvVers("3j", e.touches);
+      return;
+    }
     /* l'heure accrochée suit le milieu des doigts : deux doigts qui montent ou descendent ensemble font aussi défiler, comme dans Google Agenda */
     G.y = y; zoomAutour(G.p, H, y, G.m);
-  }, { capture: true, passive: false });
+  };
+  window.addEventListener("touchmove", bouge, { capture: true, passive: false });
   const fin = e => {
     if (!G) return;
     if (e.touches && e.touches.length) { e.stopImmediatePropagation(); return; }   /* un doigt reste posé : on attend qu'il se lève */
     const p = G.p, y = G.y; G = null; E.classList.remove("pz-en-cours");
     revient(p, y);
   };
+  window.__pzBouge = bouge; window.__pzFin = fin;   /* 09/12 : pincer-vues.js les appelle quand le doigt est posé sur une vue redessinée */
   window.addEventListener("touchend", fin, true);
   window.addEventListener("touchcancel", fin, true);
   /* Safari : pas de zoom de toute la page par-dessus */
   ["gesturestart", "gesturechange"].forEach(n => document.addEventListener(n, e => { if (G || (e.target.closest && e.target.closest(".pap"))) e.preventDefault(); }, { passive: false }));
 
   /* ordinateur : pincer sur le pavé tactile = molette + Ctrl */
-  let fW = 0;
+  let fW = 0, fW2 = 0;
   E.addEventListener("wheel", e => {
     if (!e.ctrlKey) return;
     const p = e.target.closest && e.target.closest(".pap"); if (!p || !p.matches(VUE) || !base(p)) return;
     e.preventDefault(); stop();
     const B = base(p), [a, b] = bornes(p, B), H = hauteur(p);
-    zoomAutour(p, elastique(Math.max(a * .7, Math.min(b * 1.3, H * Math.exp(-e.deltaY * .01))), a, b), e.clientY);
+    if (H <= a + .5 && e.deltaY > 0 && window.__pvVers) { fW2 += e.deltaY; if (fW2 > 60) { fW2 = 0; clearTimeout(fW); window.__pvVers("3j", null); } return; }   /* 09/12 : toute la journée tient, elle continue → 3 jours */
+    fW2 = 0;
+    zoomAutour(p,elastique(Math.max(a * .7, Math.min(b * 1.3, H * Math.exp(-e.deltaY * .01))), a, b), e.clientY);
     clearTimeout(fW); fW = setTimeout(() => revient(p, e.clientY), 160);
   }, { passive: false });
 
