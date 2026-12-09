@@ -396,7 +396,7 @@ html.v9 body #E .pro-carte.v9-plus .pro-b{position:static!important;display:bloc
     if (l) return;
     const k = [...v.querySelectorAll("h2.v9l-k")].find(h => /Avec Loginail Plus/.test(h.textContent)), li = k && k.nextElementSibling;
     if (!li || !li.classList.contains("v9l-liste")) return;
-    li.insertAdjacentHTML("afterbegin", `<div class="v9l" data-v9abo data-pro-gerer role="button"><div class="v9l-ico">${CB}</div><div class="v9l-txt"><b>Mon abonnement</b><span>Loginail Plus</span></div>${CHEV9}</div>`);
+    li.insertAdjacentHTML("afterbegin", `<div class="v9l" data-v9abo data-pro-gerer role="button"><div class="v9l-ico">${CB}</div><div class="v9l-txt"><b>Mon abonnement</b></div>${CHEV9}</div>`);
   }
   function apres9() {
     raf9 = 0;

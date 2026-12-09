@@ -38,6 +38,9 @@
       n.setAttribute("role", "button");
       l.replaceWith(n);
     });
+    /* 09/12 soir (Marie : « enlève tous les trucs qui sont écrits en grisé », « sauf Besoin d'aide à la limite ? » → on enlève tout, comme l'iPhone) :
+       plus aucune petite phrase grise sous le nom des lignes ; à droite, seulement la valeur utile (6 jours, Oui, 15 €…) et la flèche. */
+    f.querySelectorAll(".v9l .v9l-txt > span").forEach(s => s.remove());
     const d = document.createElement("div"); d.appendChild(f); return d.innerHTML;
   };
 })();
