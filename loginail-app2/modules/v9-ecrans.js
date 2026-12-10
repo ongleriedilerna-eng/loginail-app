@@ -334,6 +334,7 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
 
   /* ---------- Mes prestations comme la maquette v9 : recherche + rond « + », Tout / Prestations / Petits plus, le prix à droite ---------- */
   let prFrais = false;
+  const FORME_PR = "seg";   /* seg = A (gris, pastille blanche, comme l'iPhone) · couleur = B · puces = C · texte = D · pil = l'interrupteur */
   document.addEventListener("click", e => { const t = e.target; if (t.closest && !t.closest(".feuille") && t.closest("[data-a]")) prFrais = true; }, true);
   const prestas = fc => {
     const ong = fc.querySelector(".cs-ong"), haut = fc.querySelector(".pr-haut"); if (!ong || !haut) return;
@@ -344,14 +345,17 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
        plus de « Tout » ; la pilule-interrupteur de Nouveau rendez-vous (Cliente → Perso, nouveau-rdv.js) : « Prestations » (rond blanc à gauche)
        → touchée, le rond glisse à droite, elle prend la couleur de l'appli et dit « Options ». Les onglets d'origine restent (cachés) : la pilule les touche. */
     if (ong.dataset.cur !== "presta" && ong.dataset.cur !== "plus") { const b = ong.querySelector('[data-cs-ong="presta"]'); if (b) b.click(); }
-    let pil = ong.querySelector(".pr-pil");
+    /* 10/12 soir (Marie : « non, prestations ça va pas, propose d'autres formes ») : la forme se choisit ici (FORME_PR, plus haut) ;
+       « pil » = la pilule-interrupteur ci-dessous ; les autres gardent les 2 onglets d'origine (Prestations 6 · Options 2), dessinés en CSS (pr-f-…) */
+    if (FORME_PR !== "pil") { if (!ong.classList.contains("pr-f-" + FORME_PR)) ong.classList.add("pr-f-" + FORME_PR); }
+    let pil = FORME_PR === "pil" ? ong.querySelector(".pr-pil") : true;
     if (!pil) { ong.classList.add("pr-pilon");
       pil = dom(`<button type="button" class="pr-pil" role="switch" aria-label="Voir les options"><i></i><span class="c">Prestations</span><span class="p">Options</span></button>`).firstChild;
       pil.onclick = e => { e.stopPropagation(); const b = ong.querySelector(`[data-cs-ong="${ong.dataset.cur === "plus" ? "presta" : "plus"}"]`); if (b) b.click(); };
       ong.appendChild(pil); }
     const opt = ong.dataset.cur === "plus";
-    if (pil.classList.contains("on") !== opt) { void pil.offsetWidth; pil.classList.toggle("on", opt); }
-    pil.setAttribute("aria-checked", opt);
+    if (FORME_PR === "pil") { if (pil.classList.contains("on") !== opt) { void pil.offsetWidth; pil.classList.toggle("on", opt); }
+      pil.setAttribute("aria-checked", opt); }
     if (ong.parentElement !== haut) haut.after(ong);   // sous la recherche, comme la maquette
     const plus = haut.querySelector(".pr-plus"), rang = haut.querySelector(".pr-rang");
     if (plus && rang && !rang.querySelector(".v9-pr-plus")) { const b = dom(`<button type="button" class="v9-pr-plus" aria-label="Ajouter une prestation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`).firstChild;
@@ -466,7 +470,7 @@ html.v9 #E .fc.v9-pr2 .cs-ong button.on{background:#fff!important;box-shadow:0 1
 html.v9 #E .fc.v9-pr2 .cs-ong button small{display:none}
 html.v9 #E .fc.v9-pr2 .cs-ong.pr-pilon{display:flex!important;background:none!important;padding:0!important;border-radius:0!important;margin:12px 0 6px!important}
 html.v9 #E .fc.v9-pr2 .cs-ong.pr-pilon>button[data-cs-ong]{display:none!important}
-html.v9 #E .fc.v9-pr2:has(.pr-pilon) :is([data-cs-sec="presta"],[data-cs-sec="plus"])>.cs-st{display:none!important}
+html.v9 #E .fc.v9-pr2:has(.pr-pilon,.cs-ong[class*="pr-f-"]) :is([data-cs-sec="presta"],[data-cs-sec="plus"])>.cs-st{display:none!important}
 html.v9 #E .fc.v9-pr2 .cs-ong .pr-pil{position:relative;display:block;flex:none;width:140px;height:44px;margin:0;padding:0!important;border:0;border-radius:22px!important;background:rgba(118,118,128,.14)!important;box-shadow:none!important;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .25s ease}
 html.v9 #E .fc.v9-pr2 .cs-ong .pr-pil::after{content:"";position:absolute;inset:-4px -6px}
 html.v9 #E .fc.v9-pr2 .cs-ong .pr-pil i{position:absolute;top:3px;left:3px;width:38px;height:38px;border-radius:19px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.06);transform-origin:left center;transition:transform .38s cubic-bezier(.25,1,.35,1)}
@@ -480,6 +484,33 @@ html.v9 #E .fc.v9-pr2 .cs-ong .pr-pil.on .p{opacity:1;transform:none}
 html.v9 #E .fc.v9-pr2 .cs-ong .pr-pil:active i{transform:scaleX(1.18)}
 html.v9 #E .fc.v9-pr2 .cs-ong .pr-pil.on:active i{transform:translateX(96px) scaleX(1.18)}
 @media (prefers-reduced-motion:reduce){html.v9 #E .fc.v9-pr2 .cs-ong .pr-pil i,html.v9 #E .fc.v9-pr2 .cs-ong .pr-pil span{transition:opacity .2s ease}}
+/* 10/12 soir : les formes au choix de Prestations / Options (FORME_PR) ; les 2 onglets d'origine avec leur nombre, la pastille <i> glisse (contenu.js) */
+html.v9 #E .fc.v9-pr2 .cs-ong[class*="pr-f-"] button small{display:inline!important;font-size:12px;font-weight:400;opacity:.55;margin-left:5px}
+html.v9 #E .fc.v9-pr2 .cs-ong:is(.pr-f-seg,.pr-f-couleur)>i{display:block!important;top:3px!important;bottom:3px!important;left:3px!important;width:calc(50% - 3px)!important;border-radius:9px!important;transition:transform .32s cubic-bezier(.32,.72,0,1)!important}
+html.v9 #E .fc.v9-pr2 .cs-ong:is(.pr-f-seg,.pr-f-couleur) button{background:none!important;box-shadow:none!important;padding:9px 0!important;font:500 15px/1.3 Jost,sans-serif!important;transition:color .2s!important}
+/* A · comme l'iPhone : rail gris, pastille blanche */
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-seg{background:rgba(118,118,128,.12)!important;border-radius:12px!important;padding:3px!important}
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-seg>i{background:#fff!important;box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04)!important}
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-seg button{color:var(--n9-nuit,#1C2B4B)!important}
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-seg button:not(.on){color:color-mix(in srgb,var(--n9-nuit,#1C2B4B) 60%,transparent)!important}
+/* B · rail blanc, pastille de la couleur de l'appli */
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-couleur{background:rgba(255,255,255,.75)!important;border-radius:23px!important;padding:3px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 4px 14px color-mix(in srgb,var(--v-acc,#2F4C7A) 10%,transparent)!important}
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-couleur>i{border-radius:20px!important;background:var(--v-acc,#2F4C7A)!important}
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-couleur button{border-radius:20px!important;color:var(--n9-nuit,#1C2B4B)!important}
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-couleur button.on{color:#fff!important}
+/* C · deux puces séparées : celle choisie pleine (couleur de l'appli), l'autre en verre */
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-puces{background:none!important;padding:0!important;gap:8px;border-radius:0!important}
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-puces>i{display:none!important}
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-puces button{flex:none!important;height:40px;padding:0 18px!important;border-radius:20px!important;font:500 15px/1 Jost,sans-serif!important;color:var(--n9-nuit,#1C2B4B)!important;background:rgba(255,255,255,.8)!important;box-shadow:inset 0 0 0 1px rgba(28,43,75,.08)!important;transition:background-color .2s,color .2s,transform .12s!important}
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-puces button.on{background:var(--v-acc,#2F4C7A)!important;color:#fff!important;box-shadow:none!important}
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-puces button:active{transform:scale(.96)}
+/* D · deux titres : celui choisi en foncé, l'autre en gris */
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-texte{background:none!important;padding:0!important;gap:22px;border-radius:0!important;margin:16px 2px 8px!important}
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-texte>i{display:none!important}
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-texte button{flex:none!important;padding:4px 0!important;background:none!important;box-shadow:none!important;border-radius:0!important;font:700 21px/1.2 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.01em;color:color-mix(in srgb,var(--n9-nuit,#1C2B4B) 32%,transparent)!important;transition:color .2s!important}
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-texte button.on{color:var(--n9-nuit,#1C2B4B)!important}
+html.v9 #E .fc.v9-pr2 .cs-ong.pr-f-texte button small{font:400 13px Jost,sans-serif;letter-spacing:0}
+@media (prefers-reduced-motion:reduce){html.v9 #E .fc.v9-pr2 .cs-ong[class*="pr-f-"]>i{transition:none!important}}
 html.v9 #E .fc.v9-pr2 [data-cs-sec]>.cs-sp{display:none!important}
 html.v9 #E .fc.v9-pr2 :is([data-cs-sec="presta"],[data-cs-sec="plus"])>.cs-st{display:flex!important;justify-content:space-between;align-items:baseline;font:400 20px/1.3 Jost,sans-serif!important;color:var(--n9-nuit,#1C2B4B)!important;text-transform:none!important;letter-spacing:0!important;margin:22px 4px 10px!important}
 html.v9 #E .fc.v9-pr2 .cs-st small{font-size:13px;color:var(--n9-gris,#6B7A90)}
