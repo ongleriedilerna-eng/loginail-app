@@ -551,6 +551,10 @@ html.v9 #E .v9l-mes select{flex:1;min-width:0;height:44px;font:500 16px Jost,san
 html.v9 #E .v9l-deco{display:block;margin:28px auto 8px;border:0;background:none;font:500 16px Jost,sans-serif;color:var(--n9-bleu,#2F4C7A);padding:10px 20px}
 html.v9 #E .v9sh h3{font:700 22px/1.15 LoginailTitre,Jost,sans-serif;margin:4px 40px 2px 0;color:var(--n9-nuit,#1C2B4B);text-align:left}
 html.v9 #E .v9sh-s{color:var(--n9-gris,#6E7A8E);margin:0 0 16px;font-size:15px}
+/* 10/12 (Marie, captures de « L'agenda suit mes horaires », « SMS d'anniversaire »… : la croix et la case blanche mordaient sur le titre) :
+   le titre prend la hauteur du rond de la croix (36 px), centré sur lui comme sur l'iPhone, jamais dessous ; la 1re case commence 14 px plus bas. */
+html.v9 body #E#E .feuille .fc>.v9sh>h3{display:flex!important;align-items:center!important;min-height:36px!important;margin:0 48px 14px 0!important}
+html.v9 body #E#E .feuille .fc>.v9sh>h3+.v9sh-s{margin-top:-8px!important}
 html.v9 #E .v9sh .k{font:500 17px Jost,sans-serif!important;text-transform:none!important;margin:18px 0 8px!important}
 html.v9 #E .v9sh-pal{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 10px;justify-items:center;padding:8px 0 10px}
 html.v9 #E .v9sh-c{display:flex;flex-direction:column;align-items:center;gap:8px;font:400 13px Jost,sans-serif;color:var(--n9-gris,#6E7A8E)}

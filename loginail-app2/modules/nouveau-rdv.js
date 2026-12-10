@@ -558,6 +558,8 @@
 html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour{left:16px!important;right:auto!important}
 html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M9 1.8L3.8 7l5.2 5.2' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M9 1.8L3.8 7l5.2 5.2' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 #E .feuille.nr-f .nr>.nr-tete{padding:6px 2px 0 44px}
+/* 10/12 (Marie, capture : le rond ‹ mordait de 3 px sur la case de la cliente) : la case commence sous le rond, avec 10 px d'air */
+#E .nr>.nr-tete{margin-bottom:12px}
 #E .nr{text-align:left;color:var(--n9-nuit,#1C2B4B);font-family:Jost,system-ui,sans-serif}
 #E .nr button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,background-color .15s,color .15s}
 #E .nr button:active{transform:scale(.97)}
