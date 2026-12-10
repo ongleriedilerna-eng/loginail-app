@@ -183,7 +183,7 @@
     if (hor(S.jour) === null) h = h.replace('<div class="pap">', '<div class="pap pap-ferme">'); return h; };
   /* encaisser : on retient le rendez-vous, puis on propose le suivant (comme après « C'est fini ») */
   let ENC = null;
-  const propose = () => { const r = ENC && S.rdv.find(x => x.id === ENC); ENC = null; if (!r || !r.cliente_id) return; const b = document.querySelector('.fc [data-su="rep-ok"]'); if (b) return;
+  const propose = () => { const r = ENC && S.rdv.find(x => x.id === ENC); ENC = null; if (!r || !r.cliente_id) return; const b = document.querySelector('.fc [data-su="rep-ok"], .fc [data-su="plustard"], .fc [data-su="rep-fin"]'); if (b) return;   /* 10/12 : la feuille n'a plus de « Choisir » */
     const ev = new MouseEvent("click", { bubbles: true }), f = document.createElement("button"); f.dataset.a = "statut"; f.dataset.s = "fini"; f.dataset.id = r.id; f.style.display = "none";
     /* on réutilise la feuille « Son prochain rendez-vous ? » de suite.js, sans rien changer au rendez-vous */
     document.dispatchEvent(new CustomEvent("loginail-reprendre", { detail: r })); };
