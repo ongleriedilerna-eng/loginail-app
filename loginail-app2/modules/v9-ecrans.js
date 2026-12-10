@@ -334,7 +334,7 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
 
   /* ---------- Mes prestations comme la maquette v9 : recherche + rond « + », Tout / Prestations / Petits plus, le prix à droite ---------- */
   let prFrais = false;
-  const FORME_PR = "seg";   /* seg = A (gris, pastille blanche, comme l'iPhone) · couleur = B · puces = C · texte = D · pil = l'interrupteur */
+  const FORME_PR = "couleur";   /* 10/12 soir : Marie a choisi B (« B, en couleur »). seg = A (gris, pastille blanche, comme l'iPhone) · couleur = B · puces = C · texte = D · pil = l'interrupteur */
   document.addEventListener("click", e => { const t = e.target; if (t.closest && !t.closest(".feuille") && t.closest("[data-a]")) prFrais = true; }, true);
   const prestas = fc => {
     const ong = fc.querySelector(".cs-ong"), haut = fc.querySelector(".pr-haut"); if (!ong || !haut) return;
