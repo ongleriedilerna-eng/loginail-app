@@ -4,7 +4,7 @@
        (boutons-verre.js, D186), dessin dans la couleur de l'appli. Le « + », le geste principal, est en verre TEINTÉ de la couleur de l'appli
        (règle d'Apple : un seul bouton principal en couleur, les autres en verre clair) — PLUS_TEINTE.
    2 · Partager mes dispos naît du rond touché : la page de verre grandit depuis le rond (même forme, même place), le Planning reste
-       visible, flou, derrière ; en se fermant, elle rentre dans le même rond (compétence apple-design : on revient par où on est venu,
+       visible, flou, derrière ; le rond reste en bas par-dessus, allumé, et le retoucher la referme ; en se fermant, elle rentre dans le même rond (compétence apple-design : on revient par où on est venu,
        ressort sans rebond, rien n'a été lancé). « Réduire les animations » : simple fondu. « Réduire la transparence » : verre plein.
    Chargé en DERNIER (après vernis.js qui pose .md-bas et le « + », aujourdhui.js qui pose la flèche). */
 (function () {
@@ -39,7 +39,9 @@ ${R}.jc-rond{right:calc(max(20px,calc((100% - 560px)/2 + 20px)) + 58px)!importan
 ${R}:is(.md-bas,.jc-rond){${verre}}
 ${R}.v-fab{${PLUS_TEINTE ? teinte : verre}}
 /* 2 · la page qui naît du rond : du verre, le Planning flou derrière */
-${R}.md-cache{opacity:0!important;transition:none!important}
+/* 10/12 (Marie : « il faut que le rond reste en bas […] et elle peut réappuyer sur le rond au lieu d'appuyer sur la croix ») :
+   page ouverte, le rond reste posé par-dessus, allumé (verre de la couleur de l'appli) ; le retoucher referme la page */
+html.v9 body #E#E#E#E.md-ouverte>.md-bas{z-index:90!important;${teinte}}
 html.v9 body #E#E.md-vitre .feuille{animation:none!important}
 html.v9 body #E#E.md-vitre .feuille.md-page{background:color-mix(in srgb,var(--n9-fond,#EEF3F8) 72%,transparent)!important;-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%)}
 html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition:none!important;pointer-events:none!important}
@@ -52,11 +54,12 @@ html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition
 
   /* ---------- le rond touché : il gonfle tout de suite (comme les ronds du haut), et on se souvient de lui ---------- */
   const SOURCES = '#E>.md-bas,[data-md="ouvre"],[data-v9="dispos"]';
-  let src = null, t0 = 0, vitre = false;
+  let src = null, t0 = 0, vitre = false, etaitOuverte = false, tDoigt = 0;
   E.addEventListener("pointerdown", e => {
     const b = e.target.closest && e.target.closest("#E>:is(.md-bas,.jc-rond,.v-fab)");
     if (b) { b.classList.add("vb-appui"); const off = () => { b.classList.remove("vb-appui"); removeEventListener("pointerup", off, true); removeEventListener("pointercancel", off, true); };
       addEventListener("pointerup", off, true); addEventListener("pointercancel", off, true); }
+    if (b && b.classList.contains("md-bas")) { etaitOuverte = E.classList.contains("md-ouverte"); tDoigt = Date.now(); }
     const s = e.target.closest && e.target.closest(SOURCES); if (s) { src = s; t0 = Date.now(); } }, true);
   E.addEventListener("click", e => { const s = e.target.closest && e.target.closest(SOURCES); if (s) { src = s; t0 = Date.now(); } }, true);
 
@@ -71,16 +74,15 @@ html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition
   const PLEIN = "inset(0px 0px 0px 0px round 0px)";
   const RESSORT = "cubic-bezier(.32,.72,0,1)";   /* la courbe des fenêtres de l'iPhone : part vite, se pose sans rebond */
   const arrete = f => { f.getAnimations().forEach(a => a.cancel()); const c = f.querySelector(".fc"); if (c) c.getAnimations().forEach(a => a.cancel()); };
-  const montreSrc = () => { if (src) src.classList.remove("md-cache"); };
   const fin = () => { const f = feuille(); vitre = false; if (f) { f.style.transition = "none"; E.classList.remove("md-vitre"); void f.offsetWidth; arrete(f);
-      requestAnimationFrame(() => { f.style.transition = ""; }); } else E.classList.remove("md-vitre"); montreSrc(); };
+      requestAnimationFrame(() => { f.style.transition = ""; }); } else E.classList.remove("md-vitre"); };
 
   function ouvre(f) {
     vitre = true; arrete(f); E.classList.add("md-vitre");
     const c = f.querySelector(".fc");
     if (doux.matches || !src.isConnected || !src.getClientRects().length) {
       f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" }); return; }
-    const depart = forme(f); src.classList.add("md-cache");
+    const depart = forme(f);
     f.animate([{ clipPath: depart }, { clipPath: PLEIN }], { duration: 480, easing: RESSORT });
     if (c) c.animate([{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 360, delay: 80, easing: RESSORT, fill: "backwards" });
   }
@@ -88,14 +90,22 @@ html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition
     arrete(f); const c = f.querySelector(".fc");
     if (doux.matches || !src || !src.isConnected || !src.getClientRects().length) {
       const a = f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "ease-in", fill: "forwards" }); a.onfinish = fin; return; }
-    src.classList.add("md-cache");
     if (c) c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: "ease-in", fill: "forwards" });
     const a = f.animate([{ clipPath: PLEIN }, { clipPath: forme(f) }], { duration: 400, easing: RESSORT, fill: "forwards" });
     a.onfinish = fin;
   }
+  /* page ouverte : retoucher le rond du bas la referme (même chemin que la croix), avant que mes-dispos.js ne la redessine */
+  addEventListener("click", e => {
+    if (!e.target.closest || !e.target.closest("#E>.md-bas")) return;
+    /* le toucher qui OUVRE la page ne doit pas la refermer : on regarde si elle était ouverte quand le doigt s'est posé */
+    const ouv = Date.now() - tDoigt < 1500 ? etaitOuverte : E.classList.contains("md-ouverte");
+    if (!ouv || !E.classList.contains("md-ouverte")) return;
+    e.preventDefault(); e.stopPropagation(); src = e.target.closest("#E>.md-bas");
+    const x = E.querySelector(".feuille .fe-x"); if (x) x.click(); else if (typeof ferme === "function") ferme(); }, true);
   let ouverte = false;
   new MutationObserver(() => {
     const f = feuille(), fe = E.classList.contains("fe"), page = estPage(f);
+    if (E.classList.contains("md-ouverte") !== (fe && page)) E.classList.toggle("md-ouverte", fe && page);
     if (fe && page && !ouverte) { ouverte = true; if (src && Date.now() - t0 < 1500) ouvre(f); }
     else if (ouverte && (!fe || !page)) { ouverte = false; if (vitre && f) { if (!fe) referme(f); else fin(); } }
   }).observe(E, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true });
