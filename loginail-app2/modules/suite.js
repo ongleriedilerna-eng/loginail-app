@@ -101,7 +101,7 @@
     /* 10/12 soir (Marie : « je veux pas avoir à bouger l'écran avec Plus tard ou Suivant ; déjà les semaines ça sert à quoi ? ») :
        plus de 2/3/4 sem. ni de 3 créneaux (en double avec « Prendre le suivant », qui ouvre les carrés et choisit déjà d'après son rythme) :
        tout tient dans l'écran, sans faire défiler */
-    ouvre(`<h3>Son prochain rendez-vous&nbsp;?</h3><div class="sous">${esc(nomRdv(r))}${titreRdv(r) ? " · " + esc(titreRdv(r)) : ""}</div>
+    ouvre(`<h3>Son prochain <span style="white-space:nowrap">rendez-vous&nbsp;?</span></h3><div class="sous">${esc(nomRdv(r))}${titreRdv(r) ? " · " + esc(titreRdv(r)) : ""}</div>
       ${suivantRien(r)}<button class="btn clair" data-su="plustard" style="margin-top:10px">Plus tard</button>`); };
 
   /* ---------- G · poser des congés ---------- */
