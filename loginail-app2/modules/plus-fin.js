@@ -183,7 +183,8 @@ html body #E .semaine button:not(.on):not(.jc-off) b{color:${ACC}!important}
   function bas() {
     if (!voile.isConnected) E.appendChild(voile);
     const v = E.querySelector(":scope>.vue.on");
-    const on = !!v && /^(cl|si|re)$/.test(v.dataset.p) && v.scrollHeight - v.scrollTop - v.clientHeight > 4;
+    /* 10/12 (Marie : « l'effet flou est sur Réglages, Mon site, Clientes mais il est pas sur Accueil ») : l'Accueil aussi */
+    const on = !!v && /^(acc|cl|si|re)$/.test(v.dataset.p) && v.scrollHeight - v.scrollTop - v.clientHeight > 4;
     E.classList.toggle("vf-bas-on", on);
     /* la recherche de Clientes est collée en haut : son fond devient la suite de la bande du petit titre */
     const c = v && v.dataset.p === "cl" && v.querySelector(".v-cherche"), b = E.querySelector(".gi-bande");
