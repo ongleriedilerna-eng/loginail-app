@@ -387,7 +387,13 @@
   let FAB = null;
   const fab = () => { if (!E.querySelector(".ong")) return;
     if (!FAB || !FAB.isConnected) { FAB = document.createElement("button"); FAB.className = "v-fab"; FAB.dataset.a = "nouveau"; FAB.setAttribute("aria-label", "Nouveau rendez-vous"); FAB.innerHTML = svg(IC.plus, 20); E.appendChild(FAB); }
-    FAB.hidden = S.onglet !== "ag"; };
+    FAB.hidden = S.onglet !== "ag";
+    /* 10/12 (Marie : « le rond Partager mes dispos, mets-le plutôt en bas à gauche, de la même taille que le + ») : il quitte les ronds du haut
+       du Planning (caché en CSS, agenda-vues.js) et se pose en bas à gauche, en face du « + » ; même toucher (data-md="ouvre", mes-dispos.js) */
+    if (!MDB || !MDB.isConnected) { MDB = document.createElement("button"); MDB.className = "md-bas"; MDB.dataset.md = "ouvre"; MDB.setAttribute("aria-label", "Partager mes dispos");
+      MDB.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>'; E.appendChild(MDB); }
+    MDB.hidden = S.onglet !== "ag"; };
+  let MDB = null;
   const r0 = rendu;
   /* 18/11 (Marie : « l'agenda ne doit bouger ni en haut ni en bas ») : le haut et la barre du bas restent en place, seules les heures défilent.
      On garde l'endroit où elle en était ; la 1re fois, on se place juste avant maintenant (ou avant le 1er rendez-vous). */
