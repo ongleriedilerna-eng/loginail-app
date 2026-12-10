@@ -71,7 +71,7 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
       return r;
     };
   });
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", enveloppe); else enveloppe();
+  if ((window.__dcl === 0 || document.readyState === "loading")) document.addEventListener("DOMContentLoaded", enveloppe); else enveloppe();
 
   /* ---------- la flèche ---------- */
   const cible = f => {

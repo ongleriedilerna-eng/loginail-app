@@ -878,7 +878,7 @@ E.addEventListener("click", async ev => {
    et bloque aussi les écritures (serveur/sql/43-abonnement-apple.sql). */
 const BLOCAGE_ABONNEMENT = true;
 async function compteBloque() { if (!BLOCAGE_ABONNEMENT || window.SB_DEMO) return false;
-  if (document.readyState === "loading") await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));   /* modules/abonnement.js est chargé après app2.js */
+  if ((window.__dcl === 0 || document.readyState === "loading")) await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));   /* modules/abonnement.js est chargé après app2.js */
   return window.__abo ? window.__abo.bloque() : false; }
 const ecranInactif = () => window.__abo.ecran();
 /* 21/11 : filet de sécurité. Si la page d'après l'e-mail (loginail-creer/fin.html) n'a pas rangé son brouillon
@@ -920,21 +920,45 @@ function lisInstant(qui) { try { const o = JSON.parse(localStorage.getItem(INSTA
     if (!o || o.u !== qui || !o.d || Date.now() - o.t > 14 * 864e5) return null; return o.d; } catch (e) { return null; } }
 function gardeInstant() { if (!S.user || !S.pret) return; const d = {};
   ["profil", "prestations", "clientes", "site", "rdv", "cloche", "tickets", "vis"].forEach(k => { if (S[k] !== undefined) d[k] = S[k]; });
-  try { localStorage.setItem(INSTANT, JSON.stringify({ u: S.user.id, t: Date.now(), d })); } catch (e) { try { localStorage.removeItem(INSTANT); } catch (x) {} } }
-const oublieInstant = () => { try { localStorage.removeItem(INSTANT); } catch (e) {} };
+  try { localStorage.setItem(INSTANT, JSON.stringify({ u: S.user.id, t: Date.now(), d })); } catch (e) { try { localStorage.removeItem(INSTANT); } catch (x) {} }
+  gardePhoto(); }
+/* 10/12 (Marie : « l'ouverture prend 3 s, il faut 0,2 s ») : la « photo » de l'Accueil (page + ses styles), posée par index.html dès la 1re image,
+   avant la lecture des ~120 fichiers de l'appli. Prise seulement sur l'Accueil, sans fenêtre ouverte (l'appli rouvre toujours sur l'Accueil). */
+const PHOTO = "loginail-photo";
+/* seulement les styles qui servent à l'écran (≈ 700 Ko → quelques dizaines) : la photo se lit plus vite */
+const PSEUDO = /::?(before|after|hover|active|focus-visible|focus-within|focus|placeholder|selection|marker|first-letter|first-line|visited|-webkit-[a-z-]+)/g;
+const sertPhoto = sel => { try { if (document.querySelector(sel)) return true; } catch (e) {}
+  const s2 = sel.replace(PSEUDO, ""); if (s2 === sel) return false;
+  try { return !!document.querySelector(s2.replace(/(^|[\s>+~,(])(?=[\s>+~,)]|$)/g, "$1*")); } catch (e) { return true; } };
+const reglesPhoto = rs => { let t = ""; for (const r of rs) {
+    if (r.type === 1) { if (sertPhoto(r.selectorText)) t += r.cssText + "\n"; }
+    else if (r.type === 4 || r.type === 12) { const i = reglesPhoto(r.cssRules); if (i) t += (r.type === 4 ? "@media " + r.media.mediaText : "@supports " + r.conditionText) + "{" + i + "}\n"; }
+    else if (r.type !== 7) t += r.cssText + "\n"; }   /* 7 = animations : coupées sur la photo */
+  return t; };
+function gardePhoto() { try { if (!S.user || !S.pret || S.onglet !== "acc" || E.classList.contains("fe") || E.classList.contains("photo") || !E.querySelector(".ong") || document.querySelector(".pont")) return;
+    const css = [...document.querySelectorAll("style")].filter(s => !s.hasAttribute("data-fixe") && s.id !== "photo-css" && !s.closest("#E") && s.sheet)
+      .map(s => { try { return reglesPhoto(s.sheet.cssRules); } catch (e) { return s.textContent; } }).join("\n");
+    const c = E.cloneNode(true); c.querySelectorAll(".vue:not(.on),.feuille .fc,.toast").forEach(x => { x.innerHTML = ""; }); c.querySelectorAll(".pont,.voile.on").forEach(x => x.classList.contains("voile") ? x.classList.remove("on") : x.remove());
+    const m = document.querySelector('meta[name="theme-color"]'), H = document.documentElement;
+    const j = JSON.stringify({ u: S.user.id, t: Date.now(), css, h: H.className, hs: H.getAttribute("style") || "", ec: E.className, es: E.getAttribute("style") || "", tc: m ? m.content : "", e: c.innerHTML });
+    if (j.length > 2e6) { localStorage.removeItem(PHOTO); return; } localStorage.setItem(PHOTO, j); } catch (e) { try { localStorage.removeItem(PHOTO); } catch (x) {} } }
+function finPhoto() { if (!E.classList.contains("photo")) return; const st = document.getElementById("photo-css"); if (st) st.remove();
+  (E.getAttribute("data-photo") || "").split(" ").forEach(c => c && E.classList.remove(c)); E.classList.remove("photo"); E.removeAttribute("data-photo");
+  E.innerHTML = '<div class="charge">LOGINAIL</div>'; const o = document.getElementById("ouv"); if (o) o.style.display = ""; }
+const oublieInstant = () => { try { localStorage.removeItem(INSTANT); localStorage.removeItem(PHOTO); } catch (e) {} };
 document.addEventListener("visibilitychange", () => { if (document.hidden) gardeInstant(); });   /* l'appli passe derrière : on garde l'écran du moment */
 addEventListener("pagehide", gardeInstant);
 /* 09/12 (Marie : « c'est pas comme Insta, pas assez rapide ») : le dernier écran gardé attendait la réponse de Supabase (getSession). Après 1 h sans ouvrir
    l'appli (le matin, entre deux clientes), Supabase renouvelle d'abord la connexion PAR INTERNET : l'écran attendait le réseau (0,5 à 2 s).
    Maintenant, dès que l'appli est chargée, on montre le dernier écran du compte rangé dans le téléphone, sans attendre ; demarre() met à jour derrière. */
-function montreInstantTot() { try { if (S.user || E.querySelector(".ong")) return; let u;
+function montreInstantTot() { try { finPhoto(); if (S.user || E.querySelector(".ong")) return; let u;
     if (window.SB_DEMO) { if (localStorage.getItem("loginail-demo") !== "1" || /[?&](parcours|salon-neuf)/.test(location.search)) return;   /* salon d'essai (et compte de démonstration d'Apple) */
       const o = JSON.parse(localStorage.getItem(INSTANT) || "null"); u = o && o.u ? { id: o.u } : null; }
     else { const t = JSON.parse(localStorage.getItem("sb-scfhaombuptmrlkdhcsl-auth-token") || "null"); u = t && t.refresh_token ? t.user : null; }
     if (!u || !u.id) return;
     const inst = lisInstant(u.id); if (!inst) return;
     S.user = u; S.instant = u.id; S.pret = false; S.onglet = "acc"; Object.assign(S, inst); squelette(); rendu(); } catch (e) { console.error(e); S.instant = null; } }
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montreInstantTot, { once: true }); else setTimeout(montreInstantTot, 0);
+if ((window.__dcl === 0 || document.readyState === "loading")) document.addEventListener("DOMContentLoaded", montreInstantTot, { once: true }); else setTimeout(montreInstantTot, 0);
 async function demarre(session) {
   const deja = !!session && S.instant === session.user.id && !!E.querySelector(".ong"); S.instant = null;   /* 09/12 : écran gardé déjà montré par montreInstantTot */
   if (!session) { S.user = null; oublieInstant(); ecranConnexion(); return; }   /* 08/12 : déconnectée (où que ce soit) = plus de dernier écran gardé */
@@ -949,7 +973,7 @@ async function demarre(session) {
      tout rendu (4 ou 5 allers-retours ≈ 2 s). Maintenant, comme Instagram : l'appli montre TOUT DE SUITE son dernier écran gardé dans le téléphone
      (même compte, moins de 14 jours), le logo part à 0,45 s, et les nouveautés arrivent derrière sans rien bouger. */
   const inst = deja ? null : lisInstant(session.user.id);
-  if (inst) { if (document.readyState === "loading") await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));
+  if (inst) { if ((window.__dcl === 0 || document.readyState === "loading")) await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));
     if (S.user && S.user.id === session.user.id) { Object.assign(S, inst); squelette(); rendu(); } }
   const affiche = deja || (inst && E.querySelector(".ong"));
   try { S.bloque = false; if (await compteBloque()) { S.demarre = null; return ecranInactif(); } try { await rangeBrouillonOublie(session.user); } catch (e) { console.error(e); } await chargeTout();

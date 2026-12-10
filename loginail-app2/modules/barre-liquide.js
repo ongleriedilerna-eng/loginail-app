@@ -65,6 +65,7 @@ ${B} button.bl-sous svg{transform:scale(1.16)}
 
   /* la pastille suit l'onglet ouvert (changement par le code, au démarrage, après un redessin) */
   const ouvert = n => n.querySelector(":scope>button.on");
+  let D = null;   /* { n, id, x0, bouge, sous, hist:[[t,x]] } */
   const cale = sauter => {
     const n = nav(); if (!n) return; const g = n.querySelector(".glisse"); if (!g) return;
     if (R.g !== g) { R.g = g; R.x = null; }
@@ -86,7 +87,7 @@ ${B} button.bl-sous svg{transform:scale(1.16)}
   accroche(); setTimeout(accroche, 400); addEventListener("load", accroche);
 
   /* ---------- le doigt ---------- */
-  let D = null;   /* { n, id, x0, bouge, sous, hist:[[t,x]] } */
+  /* (D déclaré plus haut, 10/12 : cale() le lit dès le chargement quand la photo de l'Accueil est déjà là) */
   const echelle = n => { const r = n.getBoundingClientRect(); return { r, s: r.width / (n.offsetWidth || 1) }; };
   const local = (n, cx) => { const { r, s } = echelle(n); return (cx - r.left) / s - n.clientLeft; };
   const elastique = (x, min, max) => { const r = (o, dim) => (o * dim * .55) / (dim + .55 * Math.abs(o)); return x < min ? min - r(min - x, 18) : x > max ? max + r(x - max, 18) : x; };
