@@ -77,16 +77,32 @@
       for (const m of essais) { if (out.length >= 3) break; if (m < o[0] || m + dur / 60000 > o[1]) continue; const deb = new Date(jour); deb.setHours(0, m, 0, 0); const fin = new Date(+deb + dur);
         if (libre(deb, fin) && !out.some(x => +x === +deb)) out.push(deb); } }
     return out; };
-  const feuilleReprendre = () => { const r = REP.r, cs = creneaux(r, REP.sem), d0 = new Date(r.debut);
+  /* 10/12 (Marie : « quand j'appuie sur C'est fini, je veux que là aussi, en dessous des prochains rdv, il y ait "Prendre le suivant" ») :
+     le même bouton que sur la fiche cliente (modules/le-suivant.js) : la fenêtre « Nouveau rendez-vous » s'ouvre déjà remplie, après son DERNIER rendez-vous prévu */
+  const suivantFini = r => { const c = window.__suivantFiche && (S.clientes || []).find(x => x.id === r.cliente_id); if (!c) return "";
+    const m = new Map(); (S.tous || []).concat(S.rdv || []).forEach(x => { if (x && x.cliente_id === r.cliente_id) m.set(x.id, x); });
+    return window.__suivantFiche(c, [...m.values()]); };
+  /* 10/12 (Marie : « où est prendre le suivant là ? ») : aussi quand elle n'a encore rien de prévu, au-dessus de « Plus tard » */
+  const suivantRien = r => { const c = window.__suivantApres && (S.clientes || []).find(x => x.id === r.cliente_id); if (!c) return "";
+    const m = new Map(); (S.tous || []).concat(S.rdv || []).forEach(x => { if (x && x.cliente_id === r.cliente_id) m.set(x.id, x); });
+    return window.__suivantApres(c, r, [...m.values()]); };
+  /* 10/12 soir (Marie : « je veux pas avoir à bouger l'écran ») : la fenêtre tient toujours dans l'écran, boutons compris.
+     Si ses prochains rendez-vous ne rentrent pas (petit iPhone, photo de la pose ajoutée), c'est leur liste qui rétrécit et défile à l'intérieur. */
+  const ajuste = () => { const f = E.querySelector(".feuille"), L = f && f.querySelector(".su-liste"); if (!L) return;
+    L.style.maxHeight = ""; const trop = f.scrollHeight - f.clientHeight;
+    if (trop > 0) Object.assign(L.style, { maxHeight: Math.max(96, L.offsetHeight - trop) + "px", overflowY: "auto", overscrollBehavior: "contain" }); };
+  const colle = () => { requestAnimationFrame(() => requestAnimationFrame(ajuste)); setTimeout(ajuste, 500); setTimeout(ajuste, 1500); };
+  const feuilleReprendre = () => { const r = REP.r;
     /* 14/11 (Marie) : elle a déjà ses prochains rendez-vous ? on ne lui demande rien, on les affiche */
     const fut = (S.tous || S.rdv || []).filter(x => x.cliente_id && x.cliente_id === r.cliente_id && x.id !== r.id && x.statut === "prevu" && new Date(x.debut) > new Date()).sort((a, b) => a.debut.localeCompare(b.debut));
-    if (fut.length) return ouvre(`<h3>C’est fini ✓</h3><div class="sous">${esc(nomRdv(r))}${titreRdv(r) ? " · " + esc(titreRdv(r)) : ""}</div>
-      <div class="k">${fut.length > 1 ? "Ses " + fut.length + " prochains rendez-vous" : "Son prochain rendez-vous"}</div><div class="su-carte">${fut.slice(0, 6).map(x => { const d = new Date(x.debut); return `<div class="su-lg"><div style="text-transform:capitalize">${JOURS[(d.getDay() + 6) % 7]} ${d.getDate()} ${MOIS[d.getMonth()]}<span style="text-transform:none">${hh(d)}${x.titre ? " · " + esc(x.titre) : ""}</span></div><span style="font-size:12px;opacity:.55">déjà pris ✓</span></div>`; }).join("")}</div>
-      <button class="btn" data-su="rep-fin" style="margin-top:14px">Parfait</button>`);
-    ouvre(`<h3>Son prochain rendez-vous ?</h3><div class="sous">${esc(nomRdv(r))}${titreRdv(r) ? " · " + esc(titreRdv(r)) : ""}</div>
-      <div class="su-puces" style="flex-wrap:nowrap">${[2, 3, 4].map(n => `<button data-su="rep-sem" data-n="${n}" class="${REP.sem === n ? "on" : ""}" style="flex:1;padding-left:6px;padding-right:6px">${n} sem.</button>`).join("")}<button data-su="rep-sem" data-n="${REP.sem > 4 ? REP.sem + 1 : 5}" class="${REP.sem > 4 ? "on" : ""}" style="flex:1;padding-left:6px;padding-right:6px">${REP.sem > 4 ? REP.sem + " sem. +" : "+"}</button></div>
-      <div class="k">Créneaux libres</div><div class="su-carte">${cs.length ? cs.map(c => `<div class="su-lg"><div style="text-transform:capitalize">${JOURS[(c.getDay() + 6) % 7]} ${c.getDate()} ${MOIS[c.getMonth()]}<span style="text-transform:none">${hh(c)}${c.getDay() === d0.getDay() && c.getHours() === d0.getHours() && c.getMinutes() === d0.getMinutes() ? " · comme aujourd’hui" : ""}</span></div><button class="su-b" data-su="rep-ok" data-d="${c.toISOString()}">Choisir</button></div>`).join("") : `<div class="su-lg"><div>Rien de libre cette semaine-là<span>Essaie une autre semaine.</span></div></div>`}</div>
-      <button class="btn clair" data-su="plustard" style="margin-top:14px">Plus tard</button>`); };
+    if (fut.length) return void ouvre(`<h3>C’est fini ✓</h3><div class="sous">${esc(nomRdv(r))}${titreRdv(r) ? " · " + esc(titreRdv(r)) : ""}</div>
+      <div class="k">${fut.length > 1 ? "Ses " + fut.length + " prochains rendez-vous" : "Son prochain rendez-vous"}</div><div class="su-carte su-liste">${fut.slice(0, 6).map(x => { const d = new Date(x.debut); return `<div class="su-lg"><div style="text-transform:capitalize">${JOURS[(d.getDay() + 6) % 7]} ${d.getDate()} ${MOIS[d.getMonth()]}<span style="text-transform:none">${hh(d)}${x.titre ? " · " + esc(x.titre) : ""}</span></div><span style="font-size:12px;opacity:.55">déjà pris ✓</span></div>`; }).join("")}</div>
+      ${suivantFini(r)}<button class="btn" data-su="rep-fin" style="margin-top:10px">Parfait</button>`), colle();
+    /* 10/12 soir (Marie : « je veux pas avoir à bouger l'écran avec Plus tard ou Suivant ; déjà les semaines ça sert à quoi ? ») :
+       plus de 2/3/4 sem. ni de 3 créneaux (en double avec « Prendre le suivant », qui ouvre les carrés et choisit déjà d'après son rythme) :
+       tout tient dans l'écran, sans faire défiler */
+    ouvre(`<h3>Son prochain <span style="white-space:nowrap">rendez-vous&nbsp;?</span></h3><div class="sous">${esc(nomRdv(r))}${titreRdv(r) ? " · " + esc(titreRdv(r)) : ""}</div>
+      ${suivantRien(r)}<button class="btn clair" data-su="plustard" style="margin-top:10px">Plus tard</button>`); };
 
   /* ---------- G · poser des congés ---------- */
   let CG = { vue: "jour", moment: "jour", sel: new Set() };
