@@ -612,6 +612,9 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     G = null;
     if (!cible.closest) return;
     let ici = !!cible.closest('.vue.on[data-p="ag"] [data-av-z],.vue.on[data-p="ag"] .nav-sem');
+    /* 10/12 (Marie : « je le faisais en bas, là où il n'y a pas les chiffres, faut que ça soit activé là aussi ») :
+       le blanc autour de la grille (sous le mois, à côté) glisse aussi ; pas les boutons (ronds du haut, +, retour) */
+    if (!ici && cible.closest('.vue.on[data-p="ag"]') && !cible.closest('button,a,input,select,textarea,label,[data-a],[data-go],.av-menu,.av-verre,.feuille')) ici = true;
     /* pendant la fin du glissé, le doigt tombe sur la voisine (qu'on ne peut pas toucher) : c'est bien la grille qu'elle reprend */
     if (!ici && finit && cible.closest('.vue.on[data-p="ag"]')) { const v = E.querySelector('.vue.on[data-p="ag"] .av-voisin'), r = v && v.getBoundingClientRect(); ici = !!r && y >= r.top && y <= r.bottom; }
     if (finit) finit();   /* elle reprend pendant que la semaine finit de glisser : on y est tout de suite, et on repart de là */

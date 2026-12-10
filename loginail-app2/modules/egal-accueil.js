@@ -201,9 +201,10 @@ ${A} .eg-cal i{display:block;font:600 11.5px/1 Jost,sans-serif;letter-spacing:.0
 ${A} .eg-cal b{display:block;font:500 30px/1 Jost,sans-serif;color:var(--n9-nuit);padding:7px 0 9px}
 ${A} .eg-rond{position:relative;width:78px;height:78px;flex:none;display:grid;place-items:center;align-content:center;pointer-events:none}
 ${A} .eg-rond svg{position:absolute;inset:0;width:100%;height:100%}
-${A} .eg-rond circle{fill:none;stroke-width:5}
+/* 10/12 (Marie : « le rond autour de l'heure est trop foncé et vénère ») : trait plus fin, bleu adouci (la couleur de l'appli mêlée à son ciel) */
+${A} .eg-rond circle{fill:none;stroke-width:3.5}
 ${A} .eg-rond .eg-f{stroke:var(--n9-past)}
-${A} .eg-rond .eg-v{stroke:var(--n9-bleu);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1),stroke .3s}
+${A} .eg-rond .eg-v{stroke:color-mix(in srgb,var(--n9-bleu) 50%,var(--n9-ciel));stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1),stroke .3s}
 ${A} .eg-rond.eg-vite .eg-v{stroke:#E5484D}
 ${A} .eg-rond b{position:relative;font:500 26px/1 Jost,sans-serif!important;color:var(--n9-nuit);letter-spacing:-.02em;font-variant-numeric:lining-nums;white-space:nowrap}
 ${A} .eg-rond b.eg-long{font-size:22px!important}
