@@ -6,21 +6,23 @@
    2 · Partager mes dispos naît du rond touché : la page de verre grandit depuis le rond (même forme, même place), le Planning reste
        visible, flou, derrière ; le rond reste en bas par-dessus, allumé, et le retoucher la referme ; en se fermant, elle rentre dans le même rond (compétence apple-design : on revient par où on est venu,
        ressort sans rebond, rien n'a été lancé). « Réduire les animations » : simple fondu. « Réduire la transparence » : verre plein.
+      10/12 soir : verre enlevé (Marie : « pâte à modeler », « pas assez Apple ») : ronds plats, page pleine ; ouverture A ou B (voir OUVERTURE).
    Chargé en DERNIER (après vernis.js qui pose .md-bas et le « + », aujourdhui.js qui pose la flèche). */
 (function () {
   if (typeof E === "undefined" || !E) return;
-  const PLUS_TEINTE = true;
+  /* 10/12 soir (Marie : « je préférais les boutons d'avant […] ça fait pâte à modeler bizarre ») : plus de verre bombé (dégradé, reflets, ombres
+     intérieures). Les ronds redeviennent PLATS comme avant : blancs, fine ombre ; le « + » plein dans la couleur de l'appli. Même taille, même ligne. */
   const ACC = "var(--v-acc,#2F4C7A)";
   const R = "html.v9 body #E#E#E#E>";
   const BAS = "calc(max(24px,env(safe-area-inset-bottom)) + 82px)";
-  const verre = `background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(255,255,255,.4))!important;
-  -webkit-backdrop-filter:blur(14px) saturate(180%)!important;backdrop-filter:blur(14px) saturate(180%)!important;
-  border:1px solid rgba(255,255,255,.85)!important;color:${ACC}!important;
-  box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px color-mix(in srgb,${ACC} 12%,transparent),0 6px 16px color-mix(in srgb,${ACC} 16%,transparent)!important;`;
-  const teinte = `background:linear-gradient(160deg,color-mix(in srgb,${ACC} 78%,#fff),${ACC})!important;
-  -webkit-backdrop-filter:blur(14px) saturate(180%)!important;backdrop-filter:blur(14px) saturate(180%)!important;
-  border:1px solid color-mix(in srgb,${ACC} 55%,#fff)!important;color:#fff!important;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -2px 4px rgba(0,0,0,.2),0 6px 16px color-mix(in srgb,${ACC} 30%,transparent)!important;`;
+  const blanc = `background:#fff!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:0 6px 16px -6px rgba(28,43,75,.3)!important;`;
+  const plein = `background:${ACC}!important;border:0!important;color:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:0 6px 16px -6px color-mix(in srgb,${ACC} 70%,#000)!important;`;
+  /* « Partager mes dispos » : A = la fenêtre de l'iPhone qui monte du bas (comme toutes les autres) ; B = elle grandit depuis le rond (zoom d'Apple).
+     Page pleine dans les deux cas (plus de verre). ?md=a|b pour la page de comparaison. */
+  const q = (location.search.match(/[?&]md=([ab])/) || [])[1];
+  const OUVERTURE = q === "b" ? "zoom" : "monte";
   const st = document.createElement("style"); st.id = "vitre-bas-css";
   st.textContent = `
 /* le rond du haut part en bas */
@@ -32,23 +34,20 @@ html body #E#E.bas-petit>.md-bas{translate:0 18px}
 ${R}:is(.md-bas,.jc-rond,.v-fab)[hidden]{display:none!important}
 ${R}:is(.md-bas,.jc-rond,.v-fab)::before{content:"";position:absolute;inset:-5px;border-radius:50%}
 ${R}:is(.md-bas,.jc-rond,.v-fab) svg{width:20px!important;height:20px!important}
-${R}:is(.md-bas,.jc-rond,.v-fab):is(:active,.vb-appui){transform:scale(1.14)!important;transition:transform .12s ease-out,translate .35s cubic-bezier(.2,.8,.2,1)!important}
+${R}:is(.md-bas,.jc-rond,.v-fab):is(:active,.vb-appui){transform:scale(.92)!important;transition:transform .12s ease-out,translate .35s cubic-bezier(.2,.8,.2,1)!important}
 ${R}.md-bas{left:max(20px,calc((100% - 560px)/2 + 20px))!important;right:auto!important}
 ${R}.v-fab{right:max(20px,calc((100% - 560px)/2 + 20px))!important}
 ${R}.jc-rond{right:calc(max(20px,calc((100% - 560px)/2 + 20px)) + 58px)!important}
-${R}:is(.md-bas,.jc-rond){${verre}}
-${R}.v-fab{${PLUS_TEINTE ? teinte : verre}}
-/* 2 · la page qui naît du rond : du verre, le Planning flou derrière */
+${R}:is(.md-bas,.jc-rond){${blanc}}
+${R}.md-bas{color:${ACC}!important}
+${R}.jc-rond{color:var(--v-fonce,#1E1C1B)!important}
+${R}.v-fab{${plein}}
+/* 2 · Partager mes dispos : page pleine (plus de verre) */
 /* 10/12 (Marie : « il faut que le rond reste en bas […] et elle peut réappuyer sur le rond au lieu d'appuyer sur la croix ») :
-   page ouverte, le rond reste posé par-dessus, allumé (verre de la couleur de l'appli) ; le retoucher referme la page */
-html.v9 body #E#E#E#E.md-ouverte>.md-bas{z-index:90!important;${teinte}}
+   page ouverte, le rond reste posé par-dessus, allumé (plein, couleur de l'appli) ; le retoucher referme la page */
+html.v9 body #E#E#E#E.md-ouverte>.md-bas{z-index:90!important;${plein}}
 html.v9 body #E#E.md-vitre .feuille{animation:none!important}
-html.v9 body #E#E.md-vitre .feuille.md-page{background:color-mix(in srgb,var(--n9-fond,#EEF3F8) 72%,transparent)!important;-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%)}
 html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition:none!important;pointer-events:none!important}
-@media (prefers-reduced-transparency:reduce){
-  ${R}:is(.md-bas,.jc-rond${PLUS_TEINTE ? "" : ",.v-fab"}){background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-  html.v9 body #E#E.md-vitre .feuille.md-page{background:var(--n9-fond,#EEF3F8)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-}
 @media (prefers-reduced-motion:reduce){${R}:is(.md-bas,.jc-rond,.v-fab){transition:none!important}}`;
   document.head.appendChild(st);
 
@@ -77,21 +76,27 @@ html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition
   const fin = () => { const f = feuille(); vitre = false; if (f) { f.style.transition = "none"; E.classList.remove("md-vitre"); void f.offsetWidth; arrete(f);
       requestAnimationFrame(() => { f.style.transition = ""; }); } else E.classList.remove("md-vitre"); };
 
+  /* le milieu du rond, vu depuis l'intérieur de la page : c'est de là que le contenu grandit (B) */
+  const milieu = (f, c) => { const r = src.getBoundingClientRect(), p = c.getBoundingClientRect(), k = f.getBoundingClientRect().width / (f.offsetWidth || 1) || 1;
+    return `${(r.left + r.width / 2 - p.left) / k}px ${(r.top + r.height / 2 - p.top) / k}px`; };
   function ouvre(f) {
+    if (OUVERTURE === "monte") return;   /* A : la fenêtre normale de l'appli, qui monte du bas */
     vitre = true; arrete(f); E.classList.add("md-vitre");
     const c = f.querySelector(".fc");
     if (doux.matches || !src.isConnected || !src.getClientRects().length) {
       f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" }); return; }
-    const depart = forme(f);
-    f.animate([{ clipPath: depart }, { clipPath: PLEIN }], { duration: 480, easing: RESSORT });
-    if (c) c.animate([{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 360, delay: 80, easing: RESSORT, fill: "backwards" });
+    /* B · le zoom d'Apple : le cadre grandit depuis le rond, et le contenu grandit avec lui depuis le même point */
+    f.animate([{ clipPath: forme(f) }, { clipPath: PLEIN }], { duration: 500, easing: RESSORT });
+    if (c) { c.style.transformOrigin = milieu(f, c);
+      c.animate([{ opacity: 0, transform: "scale(.35)" }, { opacity: 1, offset: .45 }, { opacity: 1, transform: "none" }], { duration: 500, easing: RESSORT }); }
   }
   function referme(f) {
     arrete(f); const c = f.querySelector(".fc");
     if (doux.matches || !src || !src.isConnected || !src.getClientRects().length) {
       const a = f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "ease-in", fill: "forwards" }); a.onfinish = fin; return; }
-    if (c) c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: "ease-in", fill: "forwards" });
-    const a = f.animate([{ clipPath: PLEIN }, { clipPath: forme(f) }], { duration: 400, easing: RESSORT, fill: "forwards" });
+    if (c) { c.style.transformOrigin = milieu(f, c);
+      c.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.35)" }], { duration: 380, easing: RESSORT, fill: "forwards" }); }
+    const a = f.animate([{ clipPath: PLEIN }, { clipPath: forme(f) }], { duration: 420, easing: RESSORT, fill: "forwards" });
     a.onfinish = fin;
   }
   /* page ouverte : retoucher le rond du bas la referme (même chemin que la croix), avant que mes-dispos.js ne la redessine */
