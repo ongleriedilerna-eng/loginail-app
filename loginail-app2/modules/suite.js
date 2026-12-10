@@ -82,6 +82,8 @@
   const suivantFini = r => { const c = window.__suivantFiche && (S.clientes || []).find(x => x.id === r.cliente_id); if (!c) return "";
     const m = new Map(); (S.tous || []).concat(S.rdv || []).forEach(x => { if (x && x.cliente_id === r.cliente_id) m.set(x.id, x); });
     return window.__suivantFiche(c, [...m.values()]); };
+  /* 10/12 (Marie : « où est prendre le suivant là ? ») : aussi quand elle n'a encore rien de prévu, sous les créneaux, au-dessus de « Plus tard » */
+  const suivantRien = (r, jour) => { const c = window.__suivantApres && (S.clientes || []).find(x => x.id === r.cliente_id); return c ? window.__suivantApres(c, r, jour || null, REP.sem) : ""; };
   const feuilleReprendre = () => { const r = REP.r, cs = creneaux(r, REP.sem), d0 = new Date(r.debut);
     /* 14/11 (Marie) : elle a déjà ses prochains rendez-vous ? on ne lui demande rien, on les affiche */
     const fut = (S.tous || S.rdv || []).filter(x => x.cliente_id && x.cliente_id === r.cliente_id && x.id !== r.id && x.statut === "prevu" && new Date(x.debut) > new Date()).sort((a, b) => a.debut.localeCompare(b.debut));
@@ -91,7 +93,7 @@
     ouvre(`<h3>Son prochain rendez-vous ?</h3><div class="sous">${esc(nomRdv(r))}${titreRdv(r) ? " · " + esc(titreRdv(r)) : ""}</div>
       <div class="su-puces" style="flex-wrap:nowrap">${[2, 3, 4].map(n => `<button data-su="rep-sem" data-n="${n}" class="${REP.sem === n ? "on" : ""}" style="flex:1;padding-left:6px;padding-right:6px">${n} sem.</button>`).join("")}<button data-su="rep-sem" data-n="${REP.sem > 4 ? REP.sem + 1 : 5}" class="${REP.sem > 4 ? "on" : ""}" style="flex:1;padding-left:6px;padding-right:6px">${REP.sem > 4 ? REP.sem + " sem. +" : "+"}</button></div>
       <div class="k">Créneaux libres</div><div class="su-carte">${cs.length ? cs.map(c => `<div class="su-lg"><div style="text-transform:capitalize">${JOURS[(c.getDay() + 6) % 7]} ${c.getDate()} ${MOIS[c.getMonth()]}<span style="text-transform:none">${hh(c)}${c.getDay() === d0.getDay() && c.getHours() === d0.getHours() && c.getMinutes() === d0.getMinutes() ? " · comme aujourd’hui" : ""}</span></div><button class="su-b" data-su="rep-ok" data-d="${c.toISOString()}">Choisir</button></div>`).join("") : `<div class="su-lg"><div>Rien de libre cette semaine-là<span>Essaie une autre semaine.</span></div></div>`}</div>
-      <button class="btn clair" data-su="plustard" style="margin-top:14px">Plus tard</button>`); };
+      ${suivantRien(r, cs[0])}<button class="btn clair" data-su="plustard" style="margin-top:14px">Plus tard</button>`); };
 
   /* ---------- G · poser des congés ---------- */
   let CG = { vue: "jour", moment: "jour", sel: new Set() };

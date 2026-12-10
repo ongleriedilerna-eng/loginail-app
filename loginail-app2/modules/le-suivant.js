@@ -49,6 +49,11 @@
        le même bouton que « Prendre un rendez-vous », sans date écrite ; la fenêtre s'ouvre sans phrase en haut, comme pour « Prendre un rendez-vous » */
     return `<button class="fi-prdv" data-sv="ouvre" aria-haspopup="dialog">${IC}Prendre le suivant</button>`; }
   window.__suivantFiche = (c, rdvs) => { try { return bloc(c, rdvs); } catch (e) { console.error(e); return ""; } };
+  /* 10/12 (Marie, sur « Son prochain rendez-vous ? » après « C'est fini », quand elle n'a encore rien de prévu : « où est prendre le suivant là ? ») :
+     le même bouton ; la fenêtre s'ouvre sur le créneau montré en 1er (ou le même jour, N semaines plus tard), avec sa prestation */
+  window.__suivantApres = (c, base, jour, sem) => { try { const d0 = new Date(base.debut), j = jour || jourPlus(d0, (sem || 3) * 7);
+    PROP = { id: c.id, titre: base.titre || "", jour: j, heure: jour ? j.getHours() * 60 + j.getMinutes() : null };
+    return `<button class="fi-prdv" data-sv="ouvre" aria-haspopup="dialog">${IC}Prendre le suivant</button>`; } catch (e) { console.error(e); return ""; } };
 
   /* le toucher : la fenêtre « Nouveau rendez-vous » monte, déjà remplie, le jour et l'heure choisis dans les carrés */
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('[data-sv="ouvre"]'); if (!a || !PROP || !window.ouvreNouveauRdv) return;
