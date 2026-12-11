@@ -151,8 +151,7 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
           const t = d.getDate() === auj.getDate() && d.getMonth() === auj.getMonth() ? "Anniversaire aujourd’hui" : `Anniversaire le ${d.getDate() === 1 ? "1er" : d.getDate()} ${MOISC_L[d.getMonth()]}`;
           if (sp.textContent !== t) sp.textContent = t; }); }
     }
-    /* C-27 : la liste d'attente ne prévient personne toute seule par SMS : c'est la pro qui propose la place (« Proposer ») */
-    const sous = E.querySelector(".fc .v9att .v9s-tete p"); if (sous && /^On les prévient/.test(sous.textContent)) sous.textContent = "Tu leur proposes la place dès qu’elle se libère";
+    /* C-27 : la phrase sous « En attente d’une place » est enlevée (Marie, 11/12 : « ça sert pas ») */
   };
   /* ---------- C-25 : « Payé » d'une dette : « Annuler » pendant 5 secondes (un doigt qui glisse = plus de dette oubliée) ---------- */
   const st2 = document.createElement("style");

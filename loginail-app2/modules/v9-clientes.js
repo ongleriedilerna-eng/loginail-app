@@ -377,7 +377,7 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
     const lignes = L.map((a, i) => { const nom = nomDe(a);
       return `<div class="v9a-l" data-v9a="${i}" role="button" tabindex="0"><div class="v9a-av">${esc(initiales(nom))}</div><div class="v9a-tx"><b>${esc(nom)}</b><span>${esc(quand(a.jour))}, ${esc(String(a.presta || "une prestation").toLowerCase())}</span></div>`
         + (num(a.telephone) || cliDe(a) ? `<button class="v9a-prop" data-v9p="${i}">Proposer</button>` : "") + `</div>`; }).join("");
-    ouvre(`<div class="v9s v9att"><div class="v9s-tete"><h3>En attente d’une place</h3><p>On les prévient dès qu’une place se libère</p></div>`
+    ouvre(`<div class="v9s v9att"><div class="v9s-tete"><h3>En attente d’une place</h3></div>`
       + (L.length ? `<div class="v9a-liste">${lignes}</div>` : `<p class="v9a-vide"><b>Personne n’attend pour l’instant.</b>Les clientes de ton site s’inscrivent toutes seules quand un jour est complet. Celles qui t’appellent ou t’écrivent, tu les ajoutes ici.</p>`)
       + `<button class="v9a-plus" data-atp="ajout">${PLUS}Mettre une cliente en attente</button></div>`);
     return true;
