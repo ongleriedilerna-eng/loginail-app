@@ -241,7 +241,10 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     const ROND = `<button class="av-titre av-rond" data-av="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Vue ${MODES.find(m => m[0] === mode)[1]}, changer de vue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16M4 12h11M4 16.5h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>`;
     /* 09/12 soir (Marie choisit A, maquette de la session Design « Traits Jour / Semaine / Mois ») : un rond de verre dans le groupe des ronds,
        à gauche du sablier, même taille que ses voisins ; son dessin montre la vue en cours (Jour, 3 jours, Semaine, Mois) */
-    const RV = `<button class="av-titre tv-rond" data-av="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Vue ${MODES.find(m => m[0] === mode)[1]}, changer de vue">${icone(mode, 21)}</button>`;
+    /* 11/12 (Marie : « met plutôt trois traits t'as raison. Comme Google agenda ») : le rond montre trois traits égaux (≡), plus le dessin de la vue ;
+       les dessins des vues restent dans le menu qui s'ouvre */
+    const TRAITS = `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7.25h14M5 12h14M5 16.75h14"/></svg>`;
+    const RV = `<button class="av-titre tv-rond" data-av="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Vue ${MODES.find(m => m[0] === mode)[1]}, changer de vue">${TRAITS}</button>`;
     const ronds = t.querySelector(".v-ronds");
     const ns = f.querySelector(".nav-sem>span"); if (ns) { if (ronds) ronds.insertAdjacentHTML("afterbegin", RV); else ns.insertAdjacentHTML("afterend", ROND); ns.setAttribute("role", "button"); ns.setAttribute("aria-haspopup", "dialog"); ns.title = "Choisir un mois"; }   /* 28/11 : toucher = tous les mois */
     /* 30/11 (Marie : « en semaine c'est joli, il y a marqué décembre comme j'aime ; en mois et en jour, non ») :
