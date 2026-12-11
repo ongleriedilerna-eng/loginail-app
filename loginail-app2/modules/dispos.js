@@ -45,9 +45,9 @@
     [...txt].forEach(c => { if (/\d/.test(c)) { cx.textAlign = "center"; cx.fillText(c, xx + d / 2, y); xx += d; } else { cx.textAlign = "left"; cx.fillText(c, xx, y); xx += cx.measureText(c).width; } }); cx.textAlign = a0; };
   const TXT_INSTA = "réserve en DM ♡";
   /* 11/12 (Marie : « si j'ai pas activé la résa en ligne on met pas "réserve ici" mais "réserve en message", et sinon "réserve sur loginail.fr/ et le nom du salon" ») :
-     la pastille sous la carte dit où réserver. Résa en ligne = site en ligne avec son adresse ET réservation pas coupée (resa-coupee.js). */
+     la pastille sous la carte dit où réserver. 11/12 (Marie : « lien en bio insta ? ») : résa ouverte = « réserve : lien en bio » (une adresse écrite ne se touche pas dans une story). Résa en ligne = site en ligne avec son adresse ET réservation pas coupée (resa-coupee.js). */
   const resaOuverte = () => !!(lien() && !((donnees().resaCoupee || {}).on));
-  const txtResa = () => RESA() === "insta" ? TXT_INSTA : resaOuverte() ? "réserve sur " + lien().replace(/^https?:\/\//, "").replace(/\/$/, "") : "réserve en message";
+  const txtResa = () => RESA() === "insta" ? TXT_INSTA : resaOuverte() ? "réserve : lien en bio" : "réserve en message";
   /* une adresse longue : l'écriture rapetisse pour que la pastille reste dans l'image */
   const fontResa = (cx, K, max) => { let f = 11 * K; cx.font = `400 ${f}px Jost, sans-serif`; while (cx.measureText(txtResa()).width + 24 * K > max && f > 7 * K) { f -= .5 * K; cx.font = `400 ${f}px Jost, sans-serif`; } return txtResa(); };
   const JC = ["Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam.", "Dim."];
