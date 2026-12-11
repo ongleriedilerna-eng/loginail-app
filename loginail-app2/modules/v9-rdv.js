@@ -331,9 +331,10 @@ html.v9 #E .feuille.v9r-f .md-cjc{border-left:0}
 html.v9 #E .feuille.v9r-f .md-cjc i{border-top:.5px solid var(--n9-trait)}
 html.v9 #E .feuille.v9r-f .md-cj.gris .md-cjc{background:repeating-linear-gradient(135deg,rgba(31,43,64,.05) 0 5px,transparent 5px 10px)}
 /* les heures libres en vert. 11/12 (Marie : « les créneaux dispo sur le site et dans les horaires en vert foncé, ceux hors heures site en vert clair ») :
-   heures du site = vert foncé, écriture blanche ; touchée = vert encore plus foncé + liseré vert clair. Les heures de la pause (md-midi, vert clair) : mes-dispos.js. */
-html.v9 #E .feuille.v9r-f .md-bl{background:${VERT}!important;color:#fff!important;border-radius:8px;font:500 11.5px Jost,sans-serif!important}
-html.v9 #E .feuille.v9r-f .md-bl.on{background:#173F2A!important;color:#fff!important;box-shadow:inset 0 0 0 2px #9FD8B4!important}
+   puis « juste inverse les couleurs, fais pas plus foncé ») : on échange seulement les deux verts d'avant : heures du site = l'ancien vert du midi.
+   Les heures de la pause (md-midi) prennent l'ancien vert clair : mes-dispos.js. */
+html.v9 #E .feuille.v9r-f .md-bl{background:#A8D5B8!important;color:#1D5034!important;border-radius:8px;font:500 11.5px Jost,sans-serif!important}
+html.v9 #E .feuille.v9r-f .md-bl.on{background:#1D5034!important;color:#fff!important}
 html.v9 #E .feuille.v9r-f .md-pr{border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px var(--n9-trait)}
 html.v9 #E .feuille.v9r-f .md-pr b{font:500 10.5px/1.15 Jost,sans-serif;color:var(--n9-nuit)}
 html.v9 #E .feuille.v9r-f .md-pr small{font:400 10px Jost,sans-serif;color:var(--n9-gris)}
