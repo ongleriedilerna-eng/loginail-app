@@ -592,13 +592,41 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
   const ECART = 12, calmeG = matchMedia("(prefers-reduced-motion:reduce)");
   let G = null, finit = null, partiel = false, sur = null, demande = 0, aRefaire = false;
   const deplace = (el, x, trans) => { el.style.animation = "none"; el.style.transition = trans || "none"; el.style.transform = `translateX(${x}px)`; };
+  /* 11/12 (Marie, vidéo : en glissant la semaine, « 18 rendez-vous » restait affiché puis passait à 19, et la grille se redessinait une 2e fois) :
+     la voisine était dessinée avec S.tous (lu une fois à l'ouverture, sans les acomptes ni les rendez-vous déplacés depuis) puis relue.
+     Maintenant la semaine d'avant et celle d'après sont lues à l'avance, avec tout (comme la semaine affichée) : on arrive directement juste.
+     Chaque nouvelle lecture de la semaine efface ce qui a été lu à l'avance (un rendez-vous a pu bouger), puis relit les deux voisines. */
+  const AVANCE = new Map(), SEL = "*, clientes(id,prenom,nom,telephone), prestations(id,nom)";
+  let tourAv = 0;
+  const lisAvance = () => {
+    if (!S.lundi) return;   /* même en Jour : elle peut passer en Semaine à tout moment */
+    const n = ++tourAv;
+    [-1, 1].forEach(async d => {
+      const l = plusJours(S.lundi, 7 * d), k = +l; if (AVANCE.has(k)) return;
+      try {
+        const { data, error } = await sb.from("rendez_vous").select(SEL).gte("debut", l.toISOString()).lt("debut", plusJours(l, 7).toISOString()).order("debut");
+        if (error || n !== tourAv) return;
+        AVANCE.set(k, (data || []).filter(r => !SUPP[r.id]));
+      } catch (e) { /* sans réseau : la voisine se dessine comme avant, puis se relit */ }
+    });
+  };
+  { const cs0 = chargeSemaine;
+    chargeSemaine = async function () {
+      AVANCE.clear(); tourAv++;
+      const r = await cs0.apply(this, arguments);
+      const l = S.lundi, f = plusJours(l, 7);
+      AVANCE.set(+l, (S.rdv || []).filter(x => new Date(x.debut) >= l && new Date(x.debut) < f));
+      setTimeout(lisAvance, 0);
+      return r;
+    }; }
   const voisin = (z, d) => {
     let h, lundi = null, rdv = null; const e0 = entre; entre = "";
     if (mode === "mois") { const m = leMois(), m0 = moisVu; moisVu = new Date(m.getFullYear(), m.getMonth() + d, 1); try { h = calendrier(); } finally { moisVu = m0; } }
     else {
       const j3 = mode === "3j" ? plusJours(S.jour, 3 * d) : null;   /* 07/12 : en 3 jours, les 3 jours d'après (ou d'avant) */
       lundi = j3 ? lundiDe(j3) : plusJours(S.lundi, 7 * d); const f = plusJours(lundi, 7), avant = { lundi: S.lundi, rdv: S.rdv, jour: S.jour };
-      rdv = (S.tous || []).filter(r => new Date(r.debut) >= lundi && new Date(r.debut) < f).map(r => Object.assign({}, r, { clientes: r.clientes || (S.clientes || []).find(c => c.id === r.cliente_id) }));
+      const lu = AVANCE.get(+lundi);
+      rdv = lu ? lu.slice() : (S.tous || []).filter(r => new Date(r.debut) >= lundi && new Date(r.debut) < f).map(r => Object.assign({}, r, { clientes: r.clientes || (S.clientes || []).find(c => c.id === r.cliente_id) }));
       try { S.lundi = lundi; S.rdv = rdv; if (j3) S.jour = j3; h = grille(); } finally { Object.assign(S, avant); }
     }
     entre = e0;

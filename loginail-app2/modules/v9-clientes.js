@@ -78,6 +78,8 @@ html.v9 body #E .vue[data-p="cl"] .v-cherche [data-a="tri-menu"]{position:static
 html.v9 body #E .vue[data-p="cl"] .v-cherche [data-a="tri-menu"].plein{background:var(--n9-nuit)!important;color:#fff!important}
 html.v9 body #E .vue[data-p="cl"] :is(.v-groupe,.ep-groupe){margin-left:-6px!important}
 html.v9 body #E .vue[data-p="cl"] .ep-groupe{margin-top:6px;margin-right:14px!important}
+/* 11/12 (Marie : la carte d'un tri et « Personne pour l'instant » dépassaient à droite, décalées des autres) : mêmes bords que « À récupérer » et « Épinglées » */
+html.v9 body #E .vue[data-p="cl"] > :is(.carte,.blanche.vide){margin-left:-6px!important;margin-right:14px!important}
 html.v9 body #E .vue[data-p="cl"] .v-lettre{font:500 15px Jost,sans-serif!important;color:var(--n9-gris)!important;margin:20px 0 8px 8px!important;height:auto!important;letter-spacing:0!important;text-transform:none!important;display:flex;align-items:center;gap:6px}
 html.v9 body #E .vue[data-p="cl"] :is(.ep-groupe,.v-groupe:first-of-type) .v-lettre{margin-top:10px!important}
 html.v9 body #E .vue[data-p="cl"] .v-lettre svg{flex:none}

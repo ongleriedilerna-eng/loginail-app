@@ -299,7 +299,7 @@
     document.addEventListener("mousemove", e => { if (bas) va(e.clientY); }); document.addEventListener("mouseup", () => { if (bas) { bas = false; fin(); } }); };
   const indexLettres = () => { const v = E.querySelector('.vue.on[data-p="cl"]');
     if (!IXV || !IXV.isConnected) { if (!E.querySelector(".ong")) return; IXV = document.createElement("div"); IXV.className = "v-idx"; IXV.setAttribute("aria-hidden", "true"); E.appendChild(IXV); brancheIdx(IXV); }
-    const cs = cibles(), on = !!v && cs.length > 0; IXV.hidden = !on; if (!on) return;
+    const cs = cibles(), on = !!v && S.tri === "az" && !S.cherche.trim() && cs.length > 0;   /* 11/12 : les lettres seulement en A à Z (dans un tri, elles ne menaient à rien) */ IXV.hidden = !on; if (!on) return;
     const ls = [...new Set(cs.map(z => z.l))], tout = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").concat(ls.includes("#") ? ["#"] : []), cle = ls.sort().join("");
     if (IXV.dataset.k !== cle) { IXV.dataset.k = cle; IXV.innerHTML = tout.map(l => `<span data-l="${l}"${ls.includes(l) ? "" : ' class="x"'}>${l}</span>`).join(""); }
     placeIdx(); };
