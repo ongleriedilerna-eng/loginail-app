@@ -123,6 +123,9 @@
   const joursCG = () => [...CG.sel].sort().map(s => new Date(s + "T00:00:00"));
   const bornesCG = x => { const a = new Date(x), b = new Date(x); if (CG.moment === "ap") a.setHours(CG_MID, 0, 0, 0); if (CG.moment === "ma") b.setHours(CG_MID, 0, 0, 0); else b.setHours(23, 59, 0, 0); return [a, b]; };
   const libCG = n => !n ? "Choisis tes jours" : "Fermer " + (CG.moment === "ma" ? (n > 1 ? "ces " + n + " matins" : "ce matin-là") : CG.moment === "ap" ? (n > 1 ? "ces " + n + " après-midis" : "cet après-midi") : (n > 1 ? "ces " + n + " jours" : "ce jour"));
+  /* 11/12 (Marie, version A) : si tous les jours choisis sont déjà fermés, le bouton les rouvre */
+  const toutFermeCG = () => CG.sel.size > 0 && [...CG.sel].every(s => fermeCG(s));
+  const motCG = () => toutFermeCG() ? (CG.sel.size > 1 ? "Rouvrir ces " + CG.sel.size + " jours" : "Rouvrir ce jour") : libCG(CG.sel.size);
   const MOIS_L = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   /* les jours déjà fermés en entier (pour les montrer barrés) */
   const fermeCG = s => (S.tous || []).concat(S.rdv || []).some(r => r && !r.cliente_id && r.statut !== "annule" && /^Fermé/.test(r.titre || "") && iso(new Date(r.debut)) === s && new Date(r.fin) - new Date(r.debut) >= 20 * 36e5);
@@ -143,14 +146,14 @@
     cs.forEach((c, i) => { const on = !!c.dataset.cgd && CG.sel.has(c.dataset.cgd), col = i % 7;
       const g = on && col > 0 && cs[i - 1].dataset.cgd && CG.sel.has(cs[i - 1].dataset.cgd), d = on && col < 6 && cs[i + 1] && cs[i + 1].dataset.cgd && CG.sel.has(cs[i + 1].dataset.cgd);
       c.classList.toggle("on", on); c.classList.toggle("jg", !!g); c.classList.toggle("jd", !!d); if (c.dataset.cgd) c.setAttribute("aria-pressed", on ? "true" : "false"); });
-    const ok = f.querySelector('[data-su="cg-ok"]'), n = CG.sel.size; if (ok) { ok.textContent = libCG(n); ok.disabled = !n; } };
+    const ok = f.querySelector('[data-su="cg-ok"]'), n = CG.sel.size; if (ok) { ok.textContent = motCG(); ok.disabled = !n; } };
   const feuilleConges = () => { const j = S.jour, sel = joursCG(), d = CG.du || (sel.length ? iso(sel[0]) : iso(j)), f = CG.au || (sel.length ? iso(sel[sel.length - 1]) : d);
-    ouvre(`<h3 class="cg-t">Fermer mon salon</h3><div class="sous">Ces jours-là sont bloqués dans ton agenda.</div>
+    ouvre(`<h3 class="cg-t">Fermer mon salon</h3><div class="sous">Ton site ne prend aucune réservation ces jours-là. Tu peux toujours noter une cliente toi-même.</div>
       <div class="su-puces cg-p cg-sem">${[["jour", "Jour"], ["sem", "Semaine"], ["mois", "Mois"]].map(([k, x]) => `<button data-su="cg-vue" data-v="${k}" class="${CG.vue === k ? "on" : ""}">${x}</button>`).join("")}</div>
       ${CG.vue === "jour" ? `<div class="lab2">Du</div><input class="champ su-champ" id="cg-du" type="date" value="${d}"><div class="lab2">Au</div><input class="champ su-champ" id="cg-au" type="date" value="${f}">` : grilleCG()}
       <div class="lab2">Quel moment ?</div><div class="su-puces cg-p cg-mo">${[["jour", "La journée"], ["ma", "Le matin"], ["ap", "L’après-midi"]].map(([k, x]) => `<button data-su="cg-mo" data-m="${k}" class="${(CG.moment || "jour") === k ? "on" : ""}">${x}</button>`).join("")}</div>
-      <button class="btn cg-b" data-su="cg-ok" style="margin-top:16px">${libCG(CG.sel.size)}</button>
-      <div class="sous" style="margin-top:10px;font-size:12px">Pour rouvrir un jour : touche le bloc « Fermé » dans l’agenda, puis « Annuler le rendez-vous ».</div>`);
+      <button class="btn cg-b" data-su="cg-ok" style="margin-top:16px">${motCG()}</button>
+      <div class="sous" style="margin-top:10px;font-size:12px">Pour rouvrir : touche un jour barré ici, ou sa date dans ton planning.</div>`);
     peintCG(); };
   /* toucher / glisser sur les chiffres : le 1er jour touché dit si on ajoute ou si on enlève ; tout ce qui est entre lui et le doigt suit */
   const poseCG = async (jours, deja, a) => { const { error } = await sb.from("rendez_vous").insert(jours); if (error) { if (a) a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
@@ -219,6 +222,12 @@
     else if (k === "cg-nav") { const r = new Date((CG.ref || iso(new Date())) + "T00:00:00"); if (CG.vue === "mois") r.setMonth(r.getMonth() + +a.dataset.n, 1); else r.setDate(r.getDate() + 7 * +a.dataset.n); CG.ref = iso(r); feuilleConges(); }
     else if (k === "cg-mo") { CG.moment = a.dataset.m; feuilleConges(); }
     else if (k === "cg-ok") { const L = joursCG(); if (!L.length) return dit("Choisis d’abord tes jours"); if (L.length > 62) return dit("2 mois au maximum");
+      if (toutFermeCG()) { /* 11/12 : rouvrir les jours déjà fermés (tous les blocs « Fermé » de ces jours) */
+        const ids = (S.tous || []).concat(S.rdv || []).filter(r => r && !r.cliente_id && r.statut !== "annule" && /^Fermé/.test(r.titre || "") && CG.sel.has(iso(new Date(r.debut)))).map(r => r.id).filter((x, i, l) => l.indexOf(x) === i);
+        a.disabled = true; let { error } = await sb.from("rendez_vous").delete().in("id", ids);
+        if (error) ({ error } = await sb.from("rendez_vous").update({ statut: "annule" }).in("id", ids));
+        if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
+        const n = L.length; await chargeSemaine(); chargeVisites(); ferme(); rendu(); return dit((n > 1 ? n + " jours rouverts" : "Jour rouvert") + " sur ton site ✓"); }
       const jours = L.map(x => { const [deb, fin] = bornesCG(x); return { cliente_id: null, prestation_id: null, titre: "Fermé", debut: deb.toISOString(), fin: fin.toISOString(), prix: null }; });
       /* ce qui touche le moment choisi (et pas toute la journée) */
       const touche = (x, r) => new Date(r.debut) < new Date(x.fin) && new Date(r.fin) > new Date(x.debut);

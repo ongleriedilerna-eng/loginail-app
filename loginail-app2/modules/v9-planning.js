@@ -66,7 +66,7 @@
 
   /* ---------- 2) BLOQUER : « Fermer mon salon » monte du bas ---------- */
   /* verre.js l'ouvre en carré au milieu (#E.fe-verre) ; en v9, une classe v9-cg remet la fenêtre du bas, comme la maquette. */
-  const AIDE = "Pour rouvrir un jour : touche « Fermé » dans ton planning.";
+  const AIDE = "Pour rouvrir : touche un jour barré ici, ou sa date dans ton planning.";
   const conges9 = () => {
     const f = E.querySelector(".feuille"), cg = !!(f && f.querySelector('[data-su="cg-ok"]'));
     if (cg !== E.classList.contains("v9-cg")) E.classList.toggle("v9-cg", cg);
