@@ -276,7 +276,8 @@
     const mn = Math.round(g.dy / (g.ech || R) * 30); if (!mn) { g.el.style.transform = ""; return; } const deb = new Date(+new Date(g.r.debut) + mn * 60000), fin = new Date(+new Date(g.r.fin) + mn * 60000);
     if (!memeJour(deb, new Date(g.r.debut)) || deb.getHours() * 60 + deb.getMinutes() < OUV || !libre(deb, fin, g.r.id)) { rendu(); return dit(libre(deb, fin, g.r.id) ? "Trop tôt ou trop tard" : "Ce créneau est déjà pris"); }
     const { error } = await sb.from("rendez_vous").update({ debut: deb.toISOString(), fin: fin.toISOString() }).eq("id", g.r.id); if (error) { rendu(); return dit("Oups, ça n’a pas marché. Réessaie."); }
-    await chargeSemaine(); chargeVisites(); rendu(); dit("Décalé à " + hh(deb) + " ✓"); };
+    /* 11/12 (D263) : le bandeau « Déplacé à … » + « Annuler » (modules/historique.js) remplace « Décalé à … ✓ » */
+    await chargeSemaine(); chargeVisites(); rendu(); if (window.hiDeplace) hiDeplace(g.r.id, g.r.debut, deb); else dit("Décalé à " + hh(deb) + " ✓"); };
   E.addEventListener("touchstart", e => { const el = e.target.closest(".pap .pr[data-rdv]"); if (el && e.touches.length === 1) debutG(el, e.touches[0].clientY, e.touches[0].clientX); }, { passive: true });
   E.addEventListener("touchmove", e => bougeG(e.touches[0].clientY, e), { passive: false });
   document.addEventListener("touchmove", e => { if (G && G.on && e.cancelable) e.preventDefault(); }, { passive: false });

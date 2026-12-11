@@ -1,0 +1,206 @@
+/* ===== 11/12 (D263, Marie : « un endroit dans Réglages où il y a marqué historique […] elle peut supprimer son historique quand elle veut »,
+   « ça s'efface au bout de 6 mois », « j'aime bien l'idée ») =====
+   Pourquoi : le 11/12, Marie a déplacé un rendez-vous sans le vouloir (11 h 30 → 12 h 30) et l'appli ne gardait pas l'ancienne heure.
+   Maquette qui fait foi : maquettes/historique-rdv-1112/histo-maquette.js.
+   1) Réglages › Mon activité › « Historique » (la ligne est posée par v9-ecrans.js, data-hi="ouvre") : tous les changements de rendez-vous
+      (déplacé, remis, annulé, prix changé ; par toi ou par la cliente en ligne), rangés par jour, le plus récent en haut ;
+      « Remettre à 11 h 30 » sous le dernier changement d'un rendez-vous s'il a été déplacé ; « Effacer l'historique » avec une question avant.
+      Les lignes viennent du SERVEUR : table rdv_historique, remplie par un déclencheur sur rendez_vous (serveur/sql/56-historique-rdv.sql),
+      effacée toute seule après 6 mois. Dans le salon d'essai, demo-salon.js fait la même chose en mémoire.
+   2) Juste après un déplacement fait par la pro (Déplacer, glisser en Jour ou en Semaine, Mes dispos) : un bandeau en bas, au-dessus de la barre,
+      « Déplacé à 12 h 30 » + « Annuler », 6 secondes (window.hiDeplace, appelé à la place des anciens petits messages « Décalé à … ✓ »). */
+(function () {
+  const p2 = n => String(n).padStart(2, "0");
+  const JRS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  const MS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  const NB = " ";   /* espaces insécables : « 9 h », « samedi 12 », « à 9 h » ne se coupent jamais */
+  const heure = d => d.getHours() + NB + "h" + (d.getMinutes() ? NB + p2(d.getMinutes()) : "");
+  const memeJour = (a, b) => a.toDateString() === b.toDateString();
+  const jourCourt = (d, avecMois) => JRS[d.getDay()] + NB + d.getDate() + (avecMois ? NB + MS[d.getMonth()] : "");
+  const jourLong = d => JRS[d.getDay()] + " " + d.getDate() + NB + MS[d.getMonth()];
+  const Maj = t => t.replace(/^./, c => c.toUpperCase());
+  const ec = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const prix = n => typeof euros === "function" ? euros(Number(n)).replace(" €", NB + "€") : Number(n) + NB + "€";
+  const RM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* « à 11 h 30 » (même jour) ou « au samedi 12 à 9 h » : là où on remet le rendez-vous */
+  const versOu = (de, a) => memeJour(de, a) ? "à " + heure(de) : "au " + jourCourt(de, false) + " à " + heure(de);
+  function trajet(de, a) {
+    if (memeJour(de, a)) return "de " + heure(de) + " à " + heure(a);
+    const m = de.getMonth() !== a.getMonth();
+    return "du " + jourCourt(de, m) + NB + "à" + NB + heure(de) + " au " + jourCourt(a, m) + NB + "à" + NB + heure(a);
+  }
+
+  const st = document.createElement("style");
+  st.textContent = `
+.hi-band{position:absolute;left:50%;z-index:9999;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);box-sizing:border-box;
+  padding:6px 6px 6px 18px;border-radius:999px;background:rgb(47,76,122);color:#EEF3F8;font:500 15px/1.3 Jost,system-ui,sans-serif;
+  box-shadow:0 10px 30px rgba(20,25,40,.18),0 2px 6px rgba(20,25,40,.1);transform:translate(-50%,12px) scale(.96);opacity:0;
+  transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .2s ease,translate .42s cubic-bezier(.2,.8,.2,1);pointer-events:none;white-space:nowrap}
+.hi-band.on{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
+/* la barre du bas rapetisse quand on fait défiler (barre-insta.js : 62 px, scale(.84) translateY(4px), posée sur son bord du bas) :
+   son haut descend de 62 × 0,16 + 4 × 0,84 = 13,28 px ; le bandeau descend pareil, il reste 12 px au-dessus */
+#E.bas-petit:not(.fe) .hi-band{translate:0 13.28px}
+.hi-band span{overflow:hidden;text-overflow:ellipsis}
+.hi-band button{flex:none;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:#C8E6FC;color:#1C2B4B;font:600 15px Jost,system-ui,sans-serif;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+.hi-band button:active{transform:scale(.95)}
+.hi-page{text-align:left}
+.hi-jour{margin:22px 0 8px 16px;font:500 14px Jost,system-ui,sans-serif;color:#6E7A8E}
+.hi-jour:first-child{margin-top:14px}
+.hi-liste{margin:0;padding:0;list-style:none;background:#fff;border-radius:16px;overflow:hidden}
+.hi-liste li{padding:12px 16px;border-top:1px solid #EDF1F5}
+.hi-liste li:first-child{border-top:0}
+.hi-l1{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.hi-l1 b{min-width:0;overflow-wrap:anywhere;font:500 16px/1.3 Jost,system-ui,sans-serif;color:#1C2B4B}
+.hi-l1 span{flex:none;font:400 14px Jost,system-ui,sans-serif;color:#6E7A8E}
+.hi-quoi{margin-top:3px;font:400 15px/1.35 Jost,system-ui,sans-serif;color:#1C2B4B}
+.hi-liste small{display:block;margin-top:2px;font:400 14px/1.35 Jost,system-ui,sans-serif;color:#6E7A8E}
+.hi-liste button{margin:10px 0 2px;min-height:36px;padding:0 16px;border:0;border-radius:999px;background:#E6F2FC;color:#1C2B4B;font:500 15px Jost,system-ui,sans-serif;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+.hi-liste button:active,.hi-eff:active,.hi-conf button:active{transform:scale(.96)}
+.hi-6m{margin:22px 16px 0;text-align:center;font:400 14px/1.4 Jost,system-ui,sans-serif;color:#6E7A8E}
+.hi-eff{display:block;margin:6px auto 6px;min-height:44px;padding:0 18px;border:0;background:none;color:#C0392B;font:500 16px Jost,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+.hi-conf{margin:22px 0 6px;padding:18px 16px 16px;background:#fff;border-radius:16px;text-align:center;animation:hi-conf .28s cubic-bezier(.22,1,.36,1)}
+@keyframes hi-conf{from{opacity:0;transform:scale(.97)}}
+.hi-conf b{display:block;font:600 17px/1.3 Jost,system-ui,sans-serif;color:#1C2B4B}
+.hi-conf p{margin:6px 0 16px;font:400 15px/1.4 Jost,system-ui,sans-serif;color:#6E7A8E}
+.hi-conf button{display:block;width:100%;min-height:48px;margin-top:8px;border:0;border-radius:999px;font:500 16px Jost,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+.hi-conf .oui{background:#C0392B;color:#fff}
+.hi-conf .non{background:#E6F2FC;color:#1C2B4B}
+.hi-vide{margin:40px 16px;text-align:center;font:400 15px/1.45 Jost,system-ui,sans-serif;color:#6E7A8E}
+.hi-vide b{display:block;margin-bottom:4px;font:500 17px Jost,system-ui,sans-serif;color:#1C2B4B}
+.hi-attend{min-height:120px}
+@media (prefers-reduced-motion:reduce){.hi-band{transform:translate(-50%,0);transition:opacity .2s ease}.hi-conf{animation:none}}`;
+  document.head.appendChild(st);
+
+  /* ---------- remettre un rendez-vous à son ancienne place (« Annuler » du bandeau, « Remettre » de la page) ---------- */
+  async function remet(id, ancien) {
+    const deb = new Date(ancien);
+    const { data: r, error: e0 } = await sb.from("rendez_vous").select("id,debut,fin,statut").eq("id", id).maybeSingle();
+    if (e0) { dit("Pas de réseau : réessaie dans un instant"); return null; }
+    if (!r || r.statut === "annule") { dit("Ce rendez-vous n’est plus là"); return null; }
+    const fin = new Date(+deb + (new Date(r.fin) - new Date(r.debut)));
+    const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut").lt("debut", fin.toISOString()).gt("fin", deb.toISOString());
+    if (e1 || !autres) { dit("Pas de réseau : réessaie dans un instant"); return null; }
+    if (autres.some(x => x.id !== id && x.statut !== "annule" && new Date(x.debut) < fin && new Date(x.fin) > deb)) { dit("Ce créneau est déjà pris"); return null; }
+    const { error } = await sb.from("rendez_vous").update({ debut: deb.toISOString(), fin: fin.toISOString() }).eq("id", id);
+    if (error) { dit("Oups, ça n’a pas marché. Réessaie."); return null; }
+    /* montré tout de suite, relu derrière (comme « Déplacer ») */
+    [S.rdv, S.tous].forEach(l => (Array.isArray(l) ? l : []).forEach(x => { if (x.id === id) { x.debut = deb.toISOString(); x.fin = fin.toISOString(); } }));
+    try { rendu(); } catch (e) {}
+    try { relitDerriere(); } catch (e) {}
+    return new Date(r.debut);   /* l'heure d'où il revient */
+  }
+
+  /* ---------- 2) le bandeau « Déplacé à 12 h 30 » + « Annuler » ---------- */
+  let B = null, minuteur = 0;
+  const cache = () => { clearTimeout(minuteur); if (B) B.classList.remove("on"); };
+  window.hiDeplace = function (id, ancienDebut, nouveauDebut) {
+    const de = new Date(ancienDebut), a = new Date(nouveauDebut);
+    if (!id || isNaN(de) || isNaN(a) || +de === +a) return;
+    if (!B) {
+      B = document.createElement("div"); B.className = "hi-band"; B.setAttribute("role", "status");
+      B.innerHTML = '<span></span><button type="button">Annuler</button>';
+      /* il ne part pas tant que le doigt est dessus */
+      B.addEventListener("pointerdown", () => clearTimeout(minuteur));
+      B.addEventListener("pointerup", () => { clearTimeout(minuteur); minuteur = setTimeout(cache, 3000); });
+    }
+    if (B.parentNode !== E) E.appendChild(B);
+    /* en bas, 12 px au-dessus de la barre (la place de « Tu veux changer la couleur de ton appli ? ») : « Annuler » est sous le pouce */
+    /* mesuré sans les mouvements en cours (la barre glisse encore quand une fenêtre se ferme) et dans les mesures de l'écran (#E peut être réduit sur ordinateur) */
+    const nav = E.querySelector("nav.ong") || E.querySelector("nav");
+    let haut = 0, n = nav; while (n && n !== E) { haut += n.offsetTop; n = n.offsetParent; }
+    B.style.bottom = (nav && n === E ? Math.round(E.clientHeight - haut + 12) : 24) + "px";
+    B.firstChild.textContent = memeJour(de, a) ? "Déplacé à " + heure(a) : "Déplacé " + jourCourt(a, false) + " à " + heure(a);
+    B.lastChild.onclick = async ev => {
+      ev.stopPropagation(); const b = ev.currentTarget; if (b.disabled) return; b.disabled = true; cache();
+      try { if (await remet(id, de)) dit("Remis " + versOu(de, a)); } finally { b.disabled = false; }
+    };
+    B.classList.remove("on"); void B.offsetWidth;
+    requestAnimationFrame(() => B.classList.add("on"));
+    clearTimeout(minuteur); minuteur = setTimeout(cache, 6000);
+  };
+  /* une fenêtre qui s'ouvre ou un autre onglet : le bandeau s'en va */
+  document.addEventListener("click", e => { if (B && B.classList.contains("on") && !e.target.closest(".hi-band") && e.target.closest("[data-go], nav")) cache(); }, true);
+
+  /* ---------- 1) la page Historique ---------- */
+  let L = [], confirme = false;
+  const nomDe = r => { if (!r) return "Rendez-vous"; const c = r.clientes; return c ? [c.prenom, c.nom].filter(Boolean).join(" ") || "Cliente" : (r.titre || "Rendez-vous"); };
+  function titreJour(d) {
+    const auj = new Date(), hier = new Date(); hier.setDate(hier.getDate() - 1);
+    return memeJour(d, auj) ? "Aujourd’hui" : memeJour(d, hier) ? "Hier" : Maj(jourLong(d)) + (d.getFullYear() !== auj.getFullYear() ? " " + d.getFullYear() : "");
+  }
+  /* chaque ligne : ce qui a changé, par qui, et « Remettre » sous le dernier changement d'un rendez-vous déplacé */
+  function prepare(rows) {
+    const parRdv = {};
+    rows.forEach(e => { (parRdv[e.rendez_vous_id] = parRdv[e.rendez_vous_id] || []).push(e); });   /* déjà du plus récent au plus ancien */
+    Object.values(parRdv).forEach(es => es.forEach((e, i) => {
+      if (e.type !== "deplace") return;
+      const avant = es.slice(i + 1).find(x => x.type === "deplace");
+      /* un déplacement qui revient pile à l'heure d'avant = « Remis » */
+      e._remis = !!(avant && +new Date(e.nouveau_debut) === +new Date(avant.ancien_debut));
+      const r = e.rendez_vous;
+      e._remettre = i === 0 && !e._remis && r && r.statut !== "annule" && +new Date(r.debut) === +new Date(e.nouveau_debut);
+    }));
+    return rows;
+  }
+  function ligne(e) {
+    const r = e.rendez_vous, prenom = r && r.clientes && r.clientes.prenom;
+    const par = e.par === "cliente" ? "Par " + ec(prenom || "ta cliente") + ", en ligne" : "Par toi";
+    const de = new Date(e.ancien_debut), a = new Date(e.nouveau_debut);
+    let quoi = "";
+    if (e.type === "deplace") quoi = e._remis ? "Remis à " + heure(a) + ", " + jourLong(a)
+      : memeJour(de, a) ? "Déplacé de " + heure(de) + " à " + heure(a) + ", " + jourLong(a) : "Déplacé " + trajet(de, a);
+    else if (e.type === "annule") quoi = "Rendez-vous du " + (r ? jourLong(new Date(r.debut)) : "") + " annulé";
+    else if (e.type === "prix") quoi = "Prix changé de " + prix(e.ancien_prix) + " à " + prix(e.nouveau_prix) + (r ? ", " + jourLong(new Date(r.debut)) : "");
+    const bouton = e._remettre ? `<button type="button" data-hi-remet="${ec(e.rendez_vous_id)}" data-de="${ec(e.ancien_debut)}" data-a2="${ec(e.nouveau_debut)}">Remettre ${ec(versOu(de, a))}</button>` : "";
+    return `<li><div class="hi-l1"><b>${ec(nomDe(r))}</b><span>${heure(new Date(e.quand))}</span></div><div class="hi-quoi">${quoi}</div><small>${par}</small>${bouton}</li>`;
+  }
+  const VIDE = `<div class="hi-vide"><b>Rien pour l’instant</b>Chaque fois qu’un rendez-vous est déplacé, annulé ou change de prix, par toi ou par ta cliente, ça s’écrit ici. Ce qui a plus de 6 mois s’efface tout seul.</div>`;
+  function html() {
+    if (!L.length) return VIDE;
+    let h = "", jour = "";
+    L.forEach(e => { const j = titreJour(new Date(e.quand)); if (j !== jour) { h += (jour ? "</ol>" : "") + `<p class="hi-jour">${j}</p><ol class="hi-liste">`; jour = j; } h += ligne(e); });
+    h += "</ol>";
+    h += confirme
+      ? `<div class="hi-conf"><b>Effacer tout l’historique ?</b><p>Tes rendez-vous ne bougent pas. Seule cette liste s’efface.</p><button type="button" class="oui" data-hi-eff="oui">Effacer</button><button type="button" class="non" data-hi-eff="non">Garder</button></div>`
+      : `<p class="hi-6m">Ce qui a plus de 6 mois s’efface tout seul.</p><button type="button" class="hi-eff" data-hi-eff="demande">Effacer l’historique</button>`;
+    return h;
+  }
+  const pg = () => E.querySelector(".feuille .hi-page");
+  const dessine = () => { const p = pg(); if (p) { p.classList.remove("hi-attend"); p.innerHTML = html(); } };
+  async function charge() {
+    const { data, error } = await sb.from("rdv_historique")
+      .select("id,rendez_vous_id,quand,type,par,ancien_debut,nouveau_debut,ancien_prix,nouveau_prix,rendez_vous(id,debut,fin,statut,titre,clientes(prenom,nom))")
+      .order("quand", { ascending: false }).limit(400);
+    if (error) { console.warn(error); const p = pg(); if (p) { p.classList.remove("hi-attend"); p.innerHTML = `<div class="hi-vide"><b>Pas de réseau</b>Réessaie dans un instant.</div>`; } return; }
+    L = prepare((data || []).filter(e => e.rendez_vous)); dessine();
+  }
+
+  document.addEventListener("click", async e => {
+    const t = e.target; if (!t.closest) return;
+    if (t.closest('[data-hi="ouvre"]')) {
+      e.preventDefault(); e.stopPropagation(); confirme = false;
+      ouvre(`<h3>Historique</h3><div class="sous">Les changements de tes rendez-vous</div><div class="hi-page hi-attend"></div>`);
+      return charge();
+    }
+    const f = t.closest("[data-hi-eff]");
+    if (f) {
+      e.preventDefault(); e.stopPropagation(); const k = f.dataset.hiEff;
+      if (k === "demande") { confirme = true; dessine(); const c = E.querySelector(".hi-conf"); if (c) c.scrollIntoView({ block: "nearest", behavior: RM() ? "auto" : "smooth" }); }
+      else if (k === "non") { confirme = false; dessine(); }
+      else {
+        f.disabled = true;
+        const { error } = await sb.from("rdv_historique").delete().eq("pro_id", S.user.id);
+        f.disabled = false; if (error) return dit("Oups, ça n’a pas marché. Réessaie.");
+        L = []; confirme = false; dessine(); dit("Historique effacé");
+      }
+      return;
+    }
+    const b = t.closest("[data-hi-remet]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); if (b.disabled) return; b.disabled = true;
+    const de = new Date(b.dataset.de), a = new Date(b.dataset.a2);
+    if (await remet(b.dataset.hiRemet, de)) { dit("Remis " + versOu(de, a)); if (pg()) await charge(); }
+    else b.disabled = false;
+  }, true);
+})();

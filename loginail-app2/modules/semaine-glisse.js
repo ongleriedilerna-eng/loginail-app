@@ -94,6 +94,8 @@
     } catch (e) { console.error(e); rendu(); return dit("Oups, ça n’a pas marché. Réessaie."); }
     await chargeSemaine(); chargeVisites(); rendu();
     const autreJour = !memeJour(c.deb, new Date(g.r.debut));
+    /* 11/12 (D263) : le bandeau « Déplacé … » + « Annuler » (modules/historique.js) remplace « Décalé à … ✓ » */
+    if (window.hiDeplace) return hiDeplace(g.r.id, g.r.debut, c.deb);
     dit(autreJour ? `Déplacé ${JOURS3[c.deb.getDay()]} ${c.deb.getDate()} à ${hm(c.deb)} ✓` : `Décalé à ${hm(c.deb)} ✓`);
   }
 

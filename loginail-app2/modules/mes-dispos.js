@@ -382,13 +382,15 @@
     const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut").lt("debut", plusJours(j0, 1).toISOString()).gt("fin", j0.toISOString());
     if (e1 || !autres) return lache("Pas de réseau : réessaie dans un instant");
     if (autres.some(y => y.id !== r.id && y.statut !== "annule" && new Date(y.debut) < fin && new Date(y.fin) > deb)) { charge(); return lache("Cette heure vient d’être prise : choisis-en une autre"); }
+    const deb0 = r.debut;
     const { error } = await sb.from("rendez_vous").update({ debut: deb.toISOString(), fin: fin.toISOString() }).eq("id", r.id);
     if (error) { lache(); return oups(error); }
     /* dans l'Agenda, il se met sur le nouveau jour : elle voit le rendez-vous à sa nouvelle place (ailleurs, rien ne bouge) */
     if (S.onglet === "ag") { S.jour = new Date(j0); S.lundi = lundiDe(j0); S.papY = null; }
     try { await chargeSemaine(); } catch (e) {}
     try { chargeVisites(); } catch (e) {}
-    d.depEnCours = false; ferme(); rendu(); dit(`Rendez-vous déplacé au ${nomJour(x.d)} à ${hh(x.t)} ✓`);
+    /* 11/12 (D263) : le bandeau « Déplacé … » + « Annuler » (modules/historique.js) remplace « Rendez-vous déplacé au … ✓ » */
+    d.depEnCours = false; ferme(); rendu(); if (window.hiDeplace) hiDeplace(r.id, deb0, deb); else dit(`Rendez-vous déplacé au ${nomJour(x.d)} à ${hh(x.t)} ✓`);
   }
   document.addEventListener("click", e => {
     const a = e.target.closest && e.target.closest('[data-a="decaler"]'); if (!a || a.hasAttribute("data-dep-main")) return;

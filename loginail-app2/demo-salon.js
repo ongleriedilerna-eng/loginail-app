@@ -63,7 +63,14 @@
   if (!DB.liste_attente) DB.liste_attente = NEUF ? [] : ATT0;
   let nid = 1000 + Math.floor(Math.random() * 9e5), numero = 12; const uid = () => "d" + (++nid), copie = o => JSON.parse(JSON.stringify(o));
   const joint = (t, r) => { const o = copie(r); if (t === "rendez_vous") { const c = DB.clientes.find(x => x.id === r.cliente_id), p = DB.prestations.find(x => x.id === r.prestation_id);
-    o.clientes = c ? { id: c.id, prenom: c.prenom, nom: c.nom, telephone: c.telephone } : null; o.prestations = p ? { id: p.id, nom: p.nom } : null; } return o; };
+    o.clientes = c ? { id: c.id, prenom: c.prenom, nom: c.nom, telephone: c.telephone } : null; o.prestations = p ? { id: p.id, nom: p.nom } : null; }
+    if (t === "rdv_historique") { const rv = DB.rendez_vous.find(x => x.id === r.rendez_vous_id); o.rendez_vous = rv ? joint("rendez_vous", rv) : null; } return o; };
+  /* 11/12 (D263) : comme le déclencheur du serveur (sql/56-historique-rdv.sql), chaque rendez-vous déplacé, annulé ou au prix changé
+     s'écrit dans l'historique (Réglages › Historique). Ici, c'est toujours la pro qui change (« Par toi »). */
+  const noteHisto = (r, v) => { const H = DB.rdv_historique || (DB.rdv_historique = []), base = { pro_id: U.id, rendez_vous_id: r.id, quand: iso(new Date()), par: "pro" };
+    if (v.debut && +new Date(v.debut) !== +new Date(r.debut)) H.push(Object.assign({ id: uid(), type: "deplace", ancien_debut: r.debut, nouveau_debut: new Date(v.debut).toISOString() }, base));
+    if (v.statut === "annule" && r.statut !== "annule") H.push(Object.assign({ id: uid(), type: "annule" }, base));
+    if (v.prix != null && r.prix != null && Number(v.prix) !== Number(r.prix)) H.push(Object.assign({ id: uid(), type: "prix", ancien_prix: r.prix, nouveau_prix: v.prix }, base)); };
   function Q(t) { this.t = t; this.f = []; this.o = []; this.op = "select"; this.v = null; this.un = 0; }
   Q.prototype = {
     select() { return this; }, insert(v) { this.op = "insert"; this.v = v; return this; }, update(v) { this.op = "update"; this.v = v; return this; }, upsert(v) { this.op = "upsert"; this.v = v; return this; }, delete() { this.op = "delete"; return this; },
@@ -75,7 +82,7 @@
     run() { const T = DB[this.t] || (DB[this.t] = []); let rows;
       if (this.op === "insert") { rows = [].concat(this.v).map(v => Object.assign({ id: uid(), cree_le: iso(new Date()) }, this.t === "rendez_vous" ? { statut: "prevu" } : {}, v)); T.push(...rows); }
       else if (this.op === "upsert") { const cle = this.t === "sites" ? "pro_id" : "id"; rows = [].concat(this.v).map(v => { const a = T.find(r => r[cle] === v[cle]); if (a) return Object.assign(a, v); const n = Object.assign({ id: uid() }, v); T.push(n); return n; }); }
-      else { rows = T.filter(r => this.f.every(f => f(r))); if (this.op === "update") rows.forEach(r => Object.assign(r, this.v)); if (this.op === "delete") DB[this.t] = T.filter(r => !rows.includes(r)); }
+      else { rows = T.filter(r => this.f.every(f => f(r))); if (this.op === "update") rows.forEach(r => { if (this.t === "rendez_vous") noteHisto(r, this.v); Object.assign(r, this.v); }); if (this.op === "delete") DB[this.t] = T.filter(r => !rows.includes(r)); }
       if (this.op !== "select") garde();
       rows = rows.map(r => joint(this.t, r));
       this.o.slice().reverse().forEach(([c, asc]) => rows.sort((a, b) => { const x = a[c] ?? "", y = b[c] ?? ""; return (x > y ? 1 : x < y ? -1 : 0) * (asc ? 1 : -1); }));
