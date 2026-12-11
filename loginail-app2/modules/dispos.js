@@ -44,6 +44,12 @@
   const ecritFixe = (cx, txt, x, y, al) => { const { d, w } = largeurFixe(cx, txt), a0 = cx.textAlign; let xx = al === "center" ? x - w / 2 : al === "right" ? x - w : x;
     [...txt].forEach(c => { if (/\d/.test(c)) { cx.textAlign = "center"; cx.fillText(c, xx + d / 2, y); xx += d; } else { cx.textAlign = "left"; cx.fillText(c, xx, y); xx += cx.measureText(c).width; } }); cx.textAlign = a0; };
   const TXT_INSTA = "réserve en DM ♡";
+  /* 11/12 (Marie : « si j'ai pas activé la résa en ligne on met pas "réserve ici" mais "réserve en message", et sinon "réserve sur loginail.fr/ et le nom du salon" ») :
+     la pastille sous la carte dit où réserver. Résa en ligne = site en ligne avec son adresse ET réservation pas coupée (resa-coupee.js). */
+  const resaOuverte = () => !!(lien() && !((donnees().resaCoupee || {}).on));
+  const txtResa = () => RESA() === "insta" ? TXT_INSTA : resaOuverte() ? "réserve sur " + lien().replace(/^https?:\/\//, "").replace(/\/$/, "") : "réserve en message";
+  /* une adresse longue : l'écriture rapetisse pour que la pastille reste dans l'image */
+  const fontResa = (cx, K, max) => { let f = 11 * K; cx.font = `400 ${f}px Jost, sans-serif`; while (cx.measureText(txtResa()).width + 24 * K > max && f > 7 * K) { f -= .5 * K; cx.font = `400 ${f}px Jost, sans-serif`; } return txtResa(); };
   const JC = ["Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam.", "Dim."];
 
   /* ---------- 1 · les places libres (horaires d'ouverture − rendez-vous) ---------- */
@@ -353,7 +359,7 @@
     if (!c1) { etoileSur(cx, X + 4 * K, TOP - 4 * K, 30 * K); etoileSur(cx, X + 22 * K, TOP - 22 * K, 14 * K); } if (!c2) { etoileSur(cx, W - X - 4 * K, TOP - 2 * K, 24 * K); etoileSur(cx, W - X - 22 * K, TOP - 20 * K, 12 * K); }
     /* « réserve ici : » en petit à gauche, sous la carte : elle pose son lien (le sticker d'Instagram) juste à côté */
     /* (Marie) la pilule en BLANC comme la carte, écriture de la carte */
-    { cx.font = `400 ${11 * K}px Jost, sans-serif`; const ici = RESA() === "insta" ? TXT_INSTA : "réserve ici :", tw = cx.measureText(ici).width, pw = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = 1640;
+    { const ici = fontResa(cx, K, W - 2 * X - 8 * K), tw = cx.measureText(ici).width, pw = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = 1640;
       cx.save(); cx.shadowColor = "rgba(30,20,22,.22)"; cx.shadowBlur = 24; cx.shadowOffsetY = 8; cx.fillStyle = carte; rond(cx, px, py, pw, ph, ph / 2); cx.fill(); cx.restore();
       cx.fillStyle = t; cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillText(ici, px + 12 * K, py + ph / 2 + 1); }
     return c; }
@@ -469,7 +475,7 @@
     /* la pastille « réserve ici ↓ » au-dessus de la place vide pour l'autocollant « Lien », puis la signature (toujours là, non désactivable) */
     /* 21/11 nuit (Marie) : comme le mois — « loginail.fr » en petit dans la carte, pilule BLANCHE à gauche, plus de signature en bas */
     cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = t; MARQUE(cx, W / 2, CB - 22 * K * k, 17 * K * k);
-    { cx.font = `400 ${11 * K}px Jost, sans-serif`; const ici = RESA() === "insta" ? TXT_INSTA : "réserve ici :", tw = cx.measureText(ici).width, pw2 = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = VIDE ? Math.min(CB + 16 * K, 1500) : Y_RESA;
+    { const ici = fontResa(cx, K, W - 2 * X - 8 * K), tw = cx.measureText(ici).width, pw2 = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = VIDE ? Math.min(CB + 16 * K, 1500) : Y_RESA;
       cx.save(); cx.shadowColor = "rgba(30,20,22,.22)"; cx.shadowBlur = 24; cx.shadowOffsetY = 8; cx.fillStyle = carte; rond(cx, px, py, pw2, ph, ph / 2); cx.fill(); cx.restore();
       cx.fillStyle = t; cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillText(ici, px + 12 * K, py + ph / 2 + 1); }
     return c; }
@@ -524,7 +530,7 @@
     const hh = hTxt(deb.getHours() * 60 + deb.getMinutes()); cx.font = POLICE_H().replace("{f}", 40 * K); const hw = largeurFixe(cx, hh).w + 56 * K, hph = 74 * K;
     cx.fillStyle = pil; rond(cx, W / 2 - hw / 2, y, hw, hph, hph / 2); cx.fill(); cx.fillStyle = t; cx.textBaseline = "middle"; ecritFixe(cx, hh, W / 2, y + hph / 2 + 2, "center");
     cx.textBaseline = "middle"; cx.fillStyle = t; MARQUE(cx, W / 2, CB - 22 * K, 17 * K);
-    { cx.font = `400 ${11 * K}px Jost, sans-serif`; const ici = RESA() === "insta" ? TXT_INSTA : "réserve ici :", tw = cx.measureText(ici).width, pw2 = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = Math.min(CB + 16 * K, 1500);
+    { const ici = fontResa(cx, K, W - 2 * X - 8 * K), tw = cx.measureText(ici).width, pw2 = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = Math.min(CB + 16 * K, 1500);
       cx.save(); cx.shadowColor = "rgba(30,20,22,.22)"; cx.shadowBlur = 24; cx.shadowOffsetY = 8; cx.fillStyle = carte; rond(cx, px, py, pw2, ph, ph / 2); cx.fill(); cx.restore();
       cx.fillStyle = t; cx.textAlign = "left"; cx.fillText(ici, px + 12 * K, py + ph / 2 + 1); }
     return c;
@@ -574,7 +580,7 @@
     const jours = [...G.values()].sort((a, b) => a.d - b.d); jours.forEach(j => j.libres.sort((a, b) => a - b));
     return Promise.resolve({ lun: lundiDe(jours.length ? jours[0].d : new Date()), p, jours, choix: true }); };
   const charge = (q, p) => q.t === "choix" ? choixSem(p) : q.t === "mois" ? mois(q.n, p) : semaine(q.n, p);
-  const signe = sem => JSON.stringify(sem.jours.map(j => [+j.d, j.ferme ? 1 : 0, j.libres])) + "|" + RESA() + "|" + JSON.stringify(donnees());
+  const signe = sem => JSON.stringify(sem.jours.map(j => [+j.d, j.ferme ? 1 : 0, j.libres])) + "|" + RESA() + "|" + txtResa() + "|" + JSON.stringify(donnees());
   async function fabrique(q, p) { const k = cleC(q, p), sem = await charge(q, p), s = signe(sem), avant = CACHE[k];
     if (avant && avant.sig === s) return avant;
     const j1 = sem.choix && sem.jours.length === 1 && sem.jours[0].libres.length === 1 ? sem.jours[0] : null;
