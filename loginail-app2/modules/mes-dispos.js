@@ -544,9 +544,9 @@ html.v9 #E .feuille .md h3.md-titre,html.v9 #E .feuille.v9r-f .md h3.md-titre{fo
 #E .md-menu button.tt b{color:var(--v-acc,#B5475E)}
 #E .md-bl.mini{font-size:11.5px!important;border-radius:6px}
 #E .md-bl.on{background:var(--v-acc)!important;color:#fff!important}
-/* 07/12 : pendant la pause du midi (pas sur le site) : vert plus foncé */
-#E .md-bl.md-midi,html.v9 #E .feuille.v9r-f .md-bl.md-midi{background:#A8D5B8!important;color:#1D5034!important}
-#E .md-bl.md-midi.on,html.v9 #E .feuille.v9r-f .md-bl.md-midi.on{background:#1D5034!important;color:#fff!important}
+/* 07/12 : pendant la pause du midi (pas sur le site). 11/12 (Marie) : inversé : hors heures du site = vert CLAIR, heures du site = vert foncé (v9-rdv.js) */
+#E .md-bl.md-midi,html.v9 #E .feuille.v9r-f .md-bl.md-midi{background:#E5F3EA!important;color:#2F7A52!important;box-shadow:inset 0 0 0 1px #BFE3CB!important}
+#E .md-bl.md-midi.on,html.v9 #E .feuille.v9r-f .md-bl.md-midi.on{background:#173F2A!important;color:#fff!important;box-shadow:inset 0 0 0 2px #9FD8B4!important}
 #E .md-bl:active{transform:scale(.96)}
 #E .md-vide{margin:0;padding:28px 8px 8px;color:var(--gris);font-size:14.5px;line-height:1.45;text-align:center}
 #E .md-lien{display:block;width:100%;min-height:44px;margin-top:6px;color:var(--gris)!important;font-size:14px!important;text-decoration:underline;text-underline-offset:3px}
