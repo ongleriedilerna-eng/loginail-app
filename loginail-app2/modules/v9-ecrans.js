@@ -171,9 +171,11 @@
          allumé = une partie « Carte cadeau » sur son site, la cliente la commande par SMS ou WhatsApp (loginail-creer/carte-cadeau-site.js).
          Carte cadeau = Loginail Plus (D184) : sans Plus, le cadenas ouvre l'écran Loginail Plus.
          Rangée dans « Ce que je propose », À PART de « voient » (les groupes prennent les lignes de voient par leur place). */
+    /* 11/12 (Marie : « carte cadeau, faut que ça clique dessus et le on/off soit dans le truc, mais pas visible ») :
+       la ligne s'ouvre comme les autres (fenêtre « Ma carte cadeau », MSF["ms-ccsite"] plus bas) ; l'interrupteur est dedans, plus sur la liste. */
     const cc = (window.LP_PRO && LP_PRO.est())
-        ? ligne({ ico: "cadeau", t: "Carte cadeau sur mon site", inter: `<span class="v9l-sw"><button type="button" class="sw${b.carteCadeau && b.carteCadeau.on ? " on" : ""}" data-ccsite role="switch" aria-checked="${!!(b.carteCadeau && b.carteCadeau.on)}" aria-label="Carte cadeau sur mon site"></button></span>`, fixe: 1 })
-        : ligne({ ico: "cadeau", t: "Carte cadeau sur mon site", plus: 1, at: ' data-pro-ouvre role="button"' });
+        ? ligne({ ico: "cadeau", t: "Ma carte cadeau", at: ' data-a="ms-ccsite" role="button"' })
+        : ligne({ ico: "cadeau", t: "Ma carte cadeau", plus: 1, at: ' data-pro-ouvre role="button"' });
     const infos = [
       L('[data-a="ms-bon"]', { ico: "euro", t: "Acompte, retard, annulation", s: "Montrés avant chaque réservation" }),
       /* 04/12 (R-17) : l'adresse prévue, et quand elle marchera (avant, « Pas encore en ligne » puis l'écran Loginail Plus sans explication) */
@@ -192,14 +194,43 @@
   };
 
 
-  /* 09/12 : l'interrupteur « Carte cadeau sur mon site » (rangé dans le site : b.carteCadeau.on ; il part tout seul dans le coffre, comme le reste du site) */
-  document.addEventListener("click", e => { const sw = e.target.closest && e.target.closest("[data-ccsite]"); if (!sw) return; e.preventDefault(); e.stopPropagation();
-    let b = {}; try { b = JSON.parse(localStorage.getItem("loginail-brouillon")) || {}; } catch (x) {}
-    const d = S.site && S.site.donnees; if (d && !b.nom) b = Object.assign(JSON.parse(JSON.stringify(d)), b);
-    const on = !(b.carteCadeau && b.carteCadeau.on); b.carteCadeau = Object.assign({}, b.carteCadeau, { on });
+  /* 11/12 : « Ma carte cadeau » (Mon site › Ce que je propose) : la fenêtre, avec l'interrupteur et les montants proposés sur son site.
+     Rangé dans le site : b.carteCadeau = { on, montants } (loginail-creer/carte-cadeau-site.js lit les deux ; 30, 50, 80 € si rien). */
+  const CC_M = [20, 30, 40, 50, 80, 100, 150], CC_MAX = 4, CC_DEF = [30, 50, 80];
+  const ccLit = () => { let b = {}; try { b = JSON.parse(localStorage.getItem("loginail-brouillon")) || {}; } catch (x) {}
+    const d = S.site && S.site.donnees; return d && !b.nom ? Object.assign(JSON.parse(JSON.stringify(d)), b) : b; };
+  { const st = document.createElement("style");
+    st.textContent = `#E .ccs-q{margin-top:16px;text-align:left}#E .ccs-q .lab{margin:0 2px 8px}
+#E .ccs-q .bs-ch{justify-content:flex-start}
+#E .fc:has([data-ccs-sw]:not(.on)) .ccs-q{opacity:.4;pointer-events:none}
+#E .ccs-aide{margin:8px 2px 0;font-size:12.5px;line-height:1.45;color:var(--v-doux,#776D64);text-align:left}`;
+    document.head.appendChild(st); }
+  MSF["ms-ccsite"] = () => {
+    const b = ccLit(), c = b.carteCadeau || {}, on = !!c.on;
+    const pris = (Array.isArray(c.montants) && c.montants.length ? c.montants : CC_DEF).map(Number);
+    return (typeof croix === "string" ? croix : "") + `<h3>Ma carte cadeau</h3><div class="sous">Tes clientes l’offrent depuis ton site</div>
+      <div class="liste" style="margin-top:14px"><div class="ligne"><div class="t">Montrer sur mon site</div><button type="button" class="sw${on ? " on" : ""}" data-ccs-sw role="switch" aria-checked="${on}" aria-label="Montrer ma carte cadeau sur mon site"></button></div></div>
+      <div class="ccs-q"><div class="lab">Les montants proposés <small>${CC_MAX} au plus</small></div>
+        <div class="bs-ch">${CC_M.map(m => `<button type="button" data-ccs-m="${m}" class="${pris.includes(m) ? "on" : ""}" aria-pressed="${pris.includes(m)}">${m} €</button>`).join("")}</div>
+        <div class="ccs-aide">Ta cliente choisit un montant et t’envoie un message pour la commander. Tu l’encaisses comme d’habitude, puis tu la crées dans Réglages › Carte cadeau.</div></div>
+      <button class="btn" data-ccs-ok style="width:100%;margin-top:16px">Enregistrer</button>`;
+  };
+  document.addEventListener("click", e => { const t = e.target.closest ? e.target : null; if (!t) return;
+    const sw = t.closest("[data-ccs-sw]"); if (sw) { e.stopPropagation(); const on = !sw.classList.contains("on"); sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on); return; }
+    const m = t.closest("[data-ccs-m]"); if (m) { e.stopPropagation(); const f = m.parentElement, on = !m.classList.contains("on");
+      if (on && f.querySelectorAll(".on").length >= CC_MAX) { const z = E.querySelector(".toast"); if (z) { z.textContent = CC_MAX + " montants au plus : enlève-en un d’abord"; z.classList.add("on"); clearTimeout(z._t); z._t = setTimeout(() => z.classList.remove("on"), 2200); } return; }
+      m.classList.toggle("on", on); m.setAttribute("aria-pressed", on); return; }
+    const ok = t.closest("[data-ccs-ok]"); if (!ok) return; e.stopPropagation();
+    const fc = ok.closest(".fc"), on = fc.querySelector("[data-ccs-sw]").classList.contains("on");
+    const montants = [...fc.querySelectorAll("[data-ccs-m].on")].map(x => +x.dataset.ccsM).sort((x, y) => x - y);
+    if (on && !montants.length) { const z = E.querySelector(".toast"); if (z) { z.textContent = "Choisis au moins un montant"; z.classList.add("on"); clearTimeout(z._t); z._t = setTimeout(() => z.classList.remove("on"), 2200); } return; }
+    const b = ccLit(); b.carteCadeau = Object.assign({}, b.carteCadeau, { on, montants: montants.length ? montants : CC_DEF });
     try { localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (x) { return; }
-    sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on);
-    const t = E.querySelector(".toast"); if (t) { t.textContent = on ? (b.telephone ? "Ta carte cadeau est sur ton site" : "Ajoute ton numéro : c’est là que tes clientes la commandent") : "Plus de carte cadeau sur ton site"; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2200); }
+    /* comme les autres fenêtres de Mon site : l'écran et l'aperçu se remettent à jour (bon-a-savoir.js) */
+    document.querySelectorAll('.vue.on[data-p="si"]').forEach(vu => { const y = vu.scrollTop; vu.innerHTML = VUES.si(); vu.scrollTop = y; });
+    document.querySelectorAll(".ms2-apercu iframe").forEach(f => { f.src = "loginail-creer/pret.html?public&appli=" + Date.now(); });
+    if (typeof ferme === "function") ferme();
+    const z = E.querySelector(".toast"); if (z) { z.textContent = on ? (b.telephone ? "Enregistré ✓ · ta carte cadeau est sur ton site" : "Enregistré ✓ · ajoute ton numéro : c’est là que tes clientes la commandent") : "Enregistré ✓ · plus de carte cadeau sur ton site"; z.classList.add("on"); clearTimeout(z._t); z._t = setTimeout(() => z.classList.remove("on"), 2400); }
   }, true);
 
   /* ---------- FERMER DES JOURS (07/12 soir, Marie : « le bouton pour fermer les jours ou semaines doit être dans le planning plutôt ») ----------

@@ -1984,7 +1984,7 @@ function savoirListe(t){
   if(pk.length)l.push(["Parking : "+pk.join(", ")]);else if(P.aucun)l.push(["Pas de parking à proximité"]);
   const AC=A.accessibilite||{};
   if(AC.wheelchairAccessibleEntrance===true)l.push(["Entrée accessible en fauteuil roulant"]);else if(AC.wheelchairAccessibleEntrance===false)l.push(["Entrée non accessible en fauteuil roulant"]);
-  const PA=A.paiement||{},pa=PA.acceptsCashOnly?["espèces uniquement"]:[(PA.acceptsCreditCards||PA.acceptsDebitCards)&&"carte bancaire",PA.acceptsNfc&&"sans contact",PA.acceptsCash&&"espèces"].filter(Boolean);
+  const PA=A.paiement||{},pa=PA.acceptsCashOnly?["espèces uniquement"]:[(PA.acceptsCreditCards||PA.acceptsDebitCards)&&"carte bancaire",PA.acceptsNfc&&"sans contact",PA.acceptsCash&&"espèces",PA.acceptsChecks&&"chèque"].filter(Boolean);/* 11/12 : le chèque (appli, Mon site › Bon à savoir) */
   if(pa.length)l.push(["Paiement : "+pa.join(", ")]);
   /* 09/12 (Marie : « corrige ») : avant, « Acompte, retard et annulation · à remplir » restait écrit même quand la pro avait réglé ses règles.
      Maintenant : ses vraies règles (Mon site › Acompte, retard, annulation), les mêmes que celles montrées en réservant (resa-simu.js, legal-site.js). */

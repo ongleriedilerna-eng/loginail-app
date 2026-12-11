@@ -180,6 +180,8 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       const clot = () => { const n = Math.max(1, ...groupe.map(x => x.col + 1)); groupe.forEach(x => { x.n = n; }); groupe = []; };
       l.forEach(x => {
         if (x.entier) { x.a = A; x.b = B; }
+        /* 11/12 : un jour fermé où la pro a quand même noté un rendez-vous : « Fermé » reste au fond sur toute la colonne, le rendez-vous passe par-dessus en entier */
+        if (!x.r.cliente_id && /^Fermé/.test(x.r.titre || "")) { x.col = 0; x.n = 1; return; }
         if (x.a >= fin) clot();
         let c = 0; while (groupe.some(y => y.col === c && y.b > x.a)) c++;
         x.col = c; groupe.push(x); fin = Math.max(fin, x.b);

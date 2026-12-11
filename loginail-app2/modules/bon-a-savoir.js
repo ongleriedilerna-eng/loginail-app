@@ -92,12 +92,12 @@ html #E#E .av-l textarea{background:none!important;box-shadow:none!important;bor
   MSF["ms-savoir"] = () => {
     const b0 = lit(), A = b0.apropos || {}, P = A.parking || {}, PA = A.paiement || {}, AC = A.accessibilite || {};
     const park = P.aucun ? "aucun" : P.freeParkingLot || P.freeGarageParking || P.freeStreetParking ? "gratuit" : (P.paidParkingLot || P.paidGarageParking || P.paidStreetParking) ? "payant" : "";
-    const paie = [(PA.acceptsCreditCards || PA.acceptsDebitCards) && "carte", PA.acceptsNfc && "nfc", (PA.acceptsCash || PA.acceptsCashOnly) && "especes"].filter(Boolean);
+    const paie = [(PA.acceptsCreditCards || PA.acceptsDebitCards) && "carte", PA.acceptsNfc && "nfc", (PA.acceptsCash || PA.acceptsCashOnly) && "especes", PA.acceptsChecks && "cheque"].filter(Boolean);
     return X + `<h3>Bon à savoir</h3><div class="sous">Ce que ta cliente lit sur ton site avant de venir</div>
       <div class="liste bs-sws">${pil("toilettes", "Toilettes sur place", A.toilettes)}${pil("fauteuil", "Entrée accessible en fauteuil roulant", AC.wheelchairAccessibleEntrance)}${pil("enfants", "Enfants bienvenus", A.enfants)}${pil("animaux", "Animaux bienvenus", A.animaux)}</div>
       <div class="bs-aide">Touche encore ta réponse pour l’enlever : rien ne s’affiche alors sur ton site.</div>
       ${cases("parking", "Pour se garer", [["gratuit", "Parking gratuit"], ["payant", "Parking payant à côté"], ["aucun", "Pas de parking"]], park ? [park] : [])}
-      ${cases("paiement", "Paiement accepté", [["carte", "Carte bancaire"], ["nfc", "Sans contact"], ["especes", "Espèces"]], paie, true)}
+      ${cases("paiement", "Paiement accepté", [["carte", "Carte bancaire"], ["nfc", "Sans contact"], ["especes", "Espèces"], ["cheque", "Chèque"]], paie, true)}
       <div class="bs-q"><div class="lab">En plus <small>facultatif</small></div>
         <div class="bs-exs">${(Array.isArray(b0.savoirPlus) ? b0.savoirPlus : []).map(ligneEx).join("")}<button type="button" class="bs-plus" data-bs-explus${(b0.savoirPlus || []).length >= MAXEX ? " hidden" : ""}>+ Écrire autre chose</button></div>
         <div class="bs-idt">Des idées <small>touche pour ajouter</small></div><div class="liste bs-cases bs-idees" data-bs-idees>${idees(b0.savoirPlus || [])}</div>
@@ -171,8 +171,9 @@ html #E#E .av-l textarea{background:none!important;box-shadow:none!important;bor
       const AC = Object.assign({}, A.accessibilite || {}); pose(AC, "wheelchairAccessibleEntrance", yn("fauteuil")); A.accessibilite = AC;
       /* le parking et le paiement : on ne réécrit que ce qu'elle a touché (l'import Google peut en savoir plus, par exemple « parking couvert ») */
       if (touche("parking")) { const p = val("parking")[0]; A.parking = p === "gratuit" ? { freeParkingLot: true } : p === "payant" ? { paidParkingLot: true } : p === "aucun" ? { aucun: true } : {}; }
-      if (touche("paiement")) { const p = val("paiement"), carte = p.includes("carte"), nfc = p.includes("nfc"), esp = p.includes("especes");
-        A.paiement = { acceptsCreditCards: carte, acceptsDebitCards: carte, acceptsNfc: nfc, acceptsCash: esp, acceptsCashOnly: esp && !carte && !nfc }; }
+      /* 11/12 (Marie : « paiement accepté, rajoute chèque ») : acceptsChecks, lu par la partie « Bon à savoir » du site (pret.html) */
+      if (touche("paiement")) { const p = val("paiement"), carte = p.includes("carte"), nfc = p.includes("nfc"), esp = p.includes("especes"), chq = p.includes("cheque");
+        A.paiement = { acceptsCreditCards: carte, acceptsDebitCards: carte, acceptsNfc: nfc, acceptsCash: esp, acceptsChecks: chq, acceptsCashOnly: esp && !carte && !nfc && !chq }; }
       b.apropos = A;
     } else {
       const l = [...fc.querySelectorAll("[data-bs-av]")].map(x => x.value.replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, MAX);

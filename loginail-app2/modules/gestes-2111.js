@@ -128,8 +128,10 @@
   let VC = null;
   const feuilleBloc = r => { VC = { r, G: groupe(r) };
     if (estFerme(r)) { const m = motsDe(r), G = VC.G, d = new Date(r.debut);
+      /* 11/12 (Marie : « même si ce jour-là est fermé, je devrais pouvoir quand même, si je le veux, noter des rdv à la main ») : en 1er ; le jour reste fermé pour le site */
       return ouvre(`<h3>${esc(m.raison)}</h3><div class="sous">${periodeTxt(G)} · ton salon est fermé, personne ne peut réserver</div>
-        <button class="btn clair" data-vc="deplacer" style="margin-top:16px">Déplacer ${m.mon}</button>
+        ${d >= new Date(new Date().setHours(0, 0, 0, 0)) && window.ouvreNouveauRdv ? `<button class="btn clair" data-vc="rdv" style="margin-top:16px">Noter un rendez-vous ce jour-là</button>` : ""}
+        <button class="btn clair" data-vc="deplacer" style="margin-top:8px">Déplacer ${m.mon}</button>
         <button class="btn" data-vc="suppr" style="margin-top:8px">Supprimer ${m.le}</button>
         ${G.length > 1 ? `<button class="lien-t" data-vc="un">Rouvrir seulement le ${JOURS[(d.getDay() + 6) % 7].toLowerCase()} ${jj(d)}</button>` : ""}<div class="vc-z"></div>`); }
     const a = new Date(r.debut), b = new Date(r.fin);
@@ -159,6 +161,7 @@
     const dc = t.closest('.fc [data-a="decaler"]'); if (dc && VC && VC.r.id === dc.dataset.id) setTimeout(() => { const h = E.querySelector(".fc h3"); if (h && /rendez-vous/.test(h.textContent)) h.textContent = "Déplacer ce créneau"; }, 30);
     const a = t.closest("[data-vc]"); if (!a || !VC) return; e.stopPropagation(); e.preventDefault(); const k = a.dataset.vc, m = motsDe(VC.r), G = VC.G;
     if (k === "non") { const z = E.querySelector(".fc .vc-z"); if (z) z.innerHTML = ""; return; }
+    if (k === "rdv") { const j = new Date(VC.r.debut); j.setHours(0, 0, 0, 0); VC = null; return window.ouvreNouveauRdv(null, null, null, { jourChoisi: j }); }
     if (k === "deplacer") return feuilleDeplacer();
     if (k === "modif") return feuilleModif();
     if (k === "modif-ok") { const r = VC.r, note = (E.querySelector("#vc-n").value || "").trim(), h = id => (E.querySelector(id).value || "").split(":").map(Number);

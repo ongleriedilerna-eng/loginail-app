@@ -79,7 +79,8 @@ html.v9 #E .vue[data-p="ag"] .av-g.defile>.av-tj{background:#fff!important}
 
   /* ---------- P-07 / P-08 : rendez-vous qui se chevauchent (vraiment, ou parce qu'un bloc court a une hauteur mini) → en colonnes ---------- */
   const colonnes = p => {
-    const L = [...p.querySelectorAll(":scope>.pr:not(.barre)")].filter(x => x.offsetParent).map(el => ({ el, a: num(el.style.top), b: num(el.style.top) + num(el.style.height) })).filter(x => !isNaN(x.a) && !isNaN(x.b)).sort((x, y) => x.a - y.a || y.b - x.b);
+    /* 11/12 : un jour fermé où la pro a quand même noté un rendez-vous : le bloc « Fermé » reste au fond, le rendez-vous passe par-dessus en entier (pas de colonnes) */
+    const L = [...p.querySelectorAll(":scope>.pr:not(.barre):not(.fixp-ferme)")].filter(x => x.offsetParent).map(el => ({ el, a: num(el.style.top), b: num(el.style.top) + num(el.style.height) })).filter(x => !isNaN(x.a) && !isNaN(x.b)).sort((x, y) => x.a - y.a || y.b - x.b);
     L.forEach(x => { x.el.classList.remove("fixp-col"); x.el.style.left = ""; x.el.style.width = ""; x.el.style.right = ""; });
     if (L.length < 2) return;
     const g0 = L[0].el, gauche = g0.offsetLeft, large = g0.offsetWidth;

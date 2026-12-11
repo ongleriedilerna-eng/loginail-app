@@ -62,25 +62,36 @@
     return cacheRdv;
   }
   const horaires = () => { try { return ((S.site && S.site.donnees) || (typeof brouillon === "function" && brouillon()) || {}).horaires || []; } catch (e) { return []; } };
-  /* les heures d'un jour : null = fermé (horaires, congés) ou passé */
-  function heuresDu(jour) {
+  /* « Fermer mon salon » (titre « Fermé… ») et les verrous du serveur (« 🔒 … ») : des jours fermés, pas des rendez-vous */
+  const estFermeBloc = r => !!r && !r.cliente_id && /^(Fermé|🔒)/.test(String(r.titre || ""));
+  /* 11/12 (Marie : « même si ce jour-là est fermé, je devrais pouvoir quand même, si je le veux, noter des rdv à la main ») :
+     un jour fermé (horaires ou « Fermer mon salon ») reste fermé pour le site, mais la pro peut le choisir ici.
+     Ses heures ce jour-là : celles du jour s'il en a, sinon de sa 1re ouverture à sa dernière fermeture de la semaine (9 h – 19 h sans horaires). */
+  const largeur = hor => { const o = hor.filter(x => x && x.d && x.f); if (!o.length) return null;
+    const d = Math.min(...o.map(x => enMin(x.d))), f = Math.max(...o.map(x => enMin(x.f))); return f > d ? { d0: d, f } : null; };
+  /* les heures d'un jour : null = fermé (horaires, congés) ou passé ; quandMeme = un jour fermé s'ouvre quand même pour la pro (ferme: true) */
+  function heuresDu(jour, quandMeme) {
     if (jour < auj0()) return null;
-    const hor = horaires(), h = hor[(jour.getDay() + 6) % 7];
-    if (hor.length && !(h && h.d && h.f)) return null;
-    const d0 = h && h.d ? enMin(h.d) : 9 * 60, f = h && h.f ? enMin(h.f) : 19 * 60;
+    const hor = horaires(); let h = hor[(jour.getDay() + 6) % 7], ferme = false;
+    if (hor.length && !(h && h.d && h.f)) { if (!quandMeme) return null; ferme = true; h = null; }
+    const l = ferme ? largeur(hor) : null;
+    const d0 = l ? l.d0 : h && h.d ? enMin(h.d) : 9 * 60, f = l ? l.f : h && h.f ? enMin(h.f) : 19 * 60;
     const pd = h && h.pd && h.pf ? enMin(h.pd) : null, pf = pd != null ? enMin(h.pf) : null;
     const now = new Date(), deja = meme(jour, now) ? now.getHours() * 60 + now.getMinutes() : -1;
     const j1 = +jour + J, occ = [], pris = [];
     tousRdv().forEach(r => { const a = +new Date(r.debut), b = +new Date(r.fin); if (b <= +jour || a >= j1) return;
+      if (quandMeme && estFermeBloc(r)) return;   /* le jour fermé ne prend pas la place des rendez-vous qu'elle note quand même */
       const z = [(a - jour) / 6e4, (b - jour) / 6e4]; occ.push(z); if (a >= +jour) pris.push({ r, m: z[0], f: z[1] }); });
     /* « Fermer mon salon » / « Journée fermée » : un blocage sans cliente qui couvre toute la journée */
-    if (tousRdv().some(r => !r.cliente_id && +new Date(r.debut) <= +jour + d0 * 6e4 && +new Date(r.fin) >= +jour + f * 6e4)) return null;
+    const couvre = r => !r.cliente_id && +new Date(r.debut) <= +jour + d0 * 6e4 && +new Date(r.fin) >= +jour + f * 6e4;
+    if (tousRdv().some(r => couvre(r) && !(quandMeme && estFermeBloc(r)))) return null;
+    if (tousRdv().some(r => couvre(r) && estFermeBloc(r))) ferme = true;
     if (deja >= f) return null;
-    return { d0, f, pd, pf, deja, occ, pris };
+    return { d0, f, pd, pf, deja, occ, pris, ferme };
   }
   /* les heures libres pour cette durée : collées aux rendez-vous (comme « Mes dispos ») ; toutes = chaque quart d'heure possible */
-  function libres(jour, duree, toutes) {
-    const H = heuresDu(jour); if (!H) return null;
+  function libres(jour, duree, toutes, quandMeme) {
+    const H = heuresDu(jour, quandMeme); if (!H) return null;
     const murs = []; if (H.pd != null) murs.push([H.pd, H.pf]); if (H.deja > H.d0) murs.push([H.d0, H.deja]);
     const bloque = (t, d) => murs.concat(H.occ).some(z => t < z[1] && t + d > z[0]);
     if (!toutes && window.colleDispos) return window.colleDispos(H.d0, H.f, Math.max(PAS, duree), murs, H.occ).filter(t => !bloque(t, duree));
@@ -179,7 +190,7 @@
     if (o.titre) { const L = P(), idx = new Map(L.map((p, n) => [String(p.nom), n])), ms = morceaux(o.titre).map(m => idx.get(m.nom)).filter(n => n != null);
       const b = ms.find(n => !estPlus(L[n])); if (b != null) { V.p = b; V.plus = ms.filter(n => estPlus(L[n])); V.prestaOuverte = false; V.prestaFixe = true; } }
     if (o.jourChoisi) { const j = jourDe(o.jourChoisi); V.lundi = lundiDe(j); if (pj(V.lundi, 5) < auj0()) V.lundi = pj(V.lundi, 7);
-      if (libres(j, duree())) V.jour = j; }   /* un jour fermé ou passé : seulement sa semaine */
+      if (libres(j, duree(), false, true)) V.jour = j; }   /* un jour passé : seulement sa semaine (11/12 : un jour fermé se choisit quand même) */
     if (o.heure != null && V.jour) { V.heure = o.heure; if (!heureOk()) V.heure = null; }   /* 09/12 : l'heure déjà choisie, seulement si elle est libre */
     V.note = o.note || ""; V.apres = typeof o.apres === "function" ? o.apres : null;
   }
@@ -187,7 +198,7 @@
   const duree = () => { if (V.perso) return typeof V.pd === "number" ? V.pd : 30; const p = laP(); return p ? (+p.duree || 60) + V.plus.reduce((t, i) => t + (+(P()[i] || {}).duree || 0), 0) : 60; };
   const prix = () => { const p = laP(); if (!p) return null; const l = [p].concat(V.plus.map(i => P()[i])); return l.every(x => x.prix == null) ? null : l.reduce((t, x) => t + (+x.prix || 0), 0); };
   const titre = () => { const p = laP(); return p ? [p].concat(V.plus.map(i => P()[i])).map(x => x.nom).join(" + ") : null; };
-  const heureOk = () => V.jour && V.heure != null && (libres(V.jour, duree(), true) || []).includes(V.heure);
+  const heureOk = () => V.jour && V.heure != null && (libres(V.jour, duree(), true, true) || []).includes(V.heure);
 
   /* ---------- le dessin ---------- */
   function blocCliente() {
@@ -265,8 +276,10 @@
   }
   function carteJour(d, ret) {
     const L = libres(d, duree()), n = L ? L.length : 0, ferme = !L, r = meme(d, ret);
+    /* 11/12 : un jour fermé (pas passé) se touche quand même : la pro peut y noter un rendez-vous à la main */
+    const passe = ferme && !heuresDu(d, true);
     const quoi = ferme ? (d < auj0() ? "passé" : "fermé") : n ? n + " libre" + (n > 1 ? "s" : "") : "complet";
-    return `<button type="button" class="nr-j${meme(d, V.jour) ? " on" : ""}${!ferme && !n ? " plein" : ""}${r ? " retour" : ""}" data-nr="jour" data-t="${+d}"${ferme ? " disabled" : ""} aria-label="${esc(court(d))}, ${quoi}">${r ? '<span class="nr-marque">retour</span>' : ""}<small>${JC[d.getDay()]}</small><b>${d.getDate()}</b><i>${quoi}</i></button>`;
+    return `<button type="button" class="nr-j${meme(d, V.jour) ? " on" : ""}${!ferme && !n ? " plein" : ""}${ferme && !passe ? " nr-ferme" : ""}${r ? " retour" : ""}" data-nr="jour" data-t="${+d}"${passe ? " disabled" : ""} aria-label="${esc(court(d))}, ${quoi}">${r ? '<span class="nr-marque">retour</span>' : ""}<small>${JC[d.getDay()]}</small><b>${d.getDate()}</b><i>${quoi}</i></button>`;
   }
   function calendrier() {
     const a0 = auj0(), m0 = V.calMois || new Date(V.lundi.getFullYear(), V.lundi.getMonth(), 1), premier = new Date(a0.getFullYear(), a0.getMonth(), 1);
@@ -275,24 +288,26 @@
       h += `<span class="nr-cm">${k === 0 ? `<button type="button" data-nr="cal-m" data-v="-1" aria-label="Mois d’avant"${m0 > premier ? "" : " disabled"}>${ico.ga}</button>` : "<i></i>"}${ML[mo]} ${an}${k === 0 ? `<button type="button" data-nr="cal-m" data-v="1" aria-label="Mois d’après">${ico.dr}</button>` : "<i></i>"}</span>`;
       const dec = (new Date(an, mo, 1).getDay() + 6) % 7, nb = new Date(an, mo + 1, 0).getDate();
       for (let i = 0; i < dec; i++) h += '<span class="nr-cc v"></span>';
-      for (let n = 1; n <= nb; n++) { const d = new Date(an, mo, n), L = libres(d, duree()), ok = L && L.length;
-        h += `<button type="button" class="nr-cc${ok ? "" : " off"}${meme(d, V.jour) ? " on" : ""}${meme(d, a0) ? " auj" : ""}" data-nr="jour" data-t="${+d}"${ok ? "" : " disabled"}>${n}</button>`; } });
+      for (let n = 1; n <= nb; n++) { const d = new Date(an, mo, n), L = libres(d, duree()), ok = L && L.length, va = ok || heuresDu(d, true);   /* 11/12 : fermé ou complet, il se touche quand même */
+        h += `<button type="button" class="nr-cc${ok ? "" : " off"}${meme(d, V.jour) ? " on" : ""}${meme(d, a0) ? " auj" : ""}" data-nr="jour" data-t="${+d}"${va ? "" : " disabled"}>${n}</button>`; } });
     return `<div class="nr-cal nr-ap">${["L", "M", "M", "J", "V", "S", "D"].map(j => `<span class="nr-cj">${j}</span>`).join("")}${h}</div>`;
   }
   function blocJournee() {
     if (V.perso && V.pd === "jour") return V.jour ? `<div class="nr-sous"><b>L’heure · ${esc(court(V.jour))}</b></div><div class="nr-vide">Toute la journée, de l’ouverture à la fermeture.</div>` : `<div class="nr-sous"><b>L’heure</b></div><div class="nr-vide">Touche un jour.</div>`;
     if (!V.jour) return `<div class="nr-sous"><b>L’heure</b></div><div class="nr-vide">Touche un jour : toute sa journée s’affiche ici.</div>`;
-    const H = heuresDu(V.jour), lib = (libres(V.jour, duree()) || []).slice();
+    const H = heuresDu(V.jour, true), lib = (libres(V.jour, duree(), false, true) || []).slice();
     if (V.heure != null && !lib.includes(V.heure) && heureOk()) lib.push(V.heure);
     const tout = (H ? H.pris : []).map(x => ({ m: x.m, pris: x.r })).concat(lib.map(m => ({ m }))).sort((a, b) => a.m - b.m || (a.pris ? -1 : 1));
     const nomC = V.cli ? (V.cli.neuve ? String(V.cli.nom).split(" ")[0] : prenomDe(V.cli)) : null;
     const qui = r => { const c = r.cliente_id && (S.clientes || []).find(x => x.id === r.cliente_id); return c ? prenomDe(c) : String(r.titre || "Pris").replace(/^🔒\s*/, ""); };
-    let h = `<div class="nr-sous"><b>L’heure · ${esc(court(V.jour))}</b><span>${lib.length ? lib.length + " place" + (lib.length > 1 ? "s" : "") + " libre" + (lib.length > 1 ? "s" : "") : "complet"}</span></div>`;
+    let h = `<div class="nr-sous"><b>L’heure · ${esc(court(V.jour))}</b><span>${H && H.ferme ? "salon fermé" : lib.length ? lib.length + " place" + (lib.length > 1 ? "s" : "") + " libre" + (lib.length > 1 ? "s" : "") : "complet"}</span></div>`;
+    /* 11/12 : jour fermé : elle peut quand même noter un rendez-vous ; ses clientes, elles, ne peuvent toujours pas réserver ce jour-là */
+    if (H && H.ferme) h += `<div class="nr-ferme-mot">Ton salon est fermé ce jour-là. Tu peux quand même y noter un rendez-vous : tes clientes, elles, ne peuvent pas réserver.</div>`;
     h += tout.length ? `<div class="nr-journee nr-ap">${tout.map(t => t.pris
       ? `<span class="nr-h pris" aria-label="${esc(hDit(t.m))}, ${esc(qui(t.pris))}, déjà pris"><b>${hDit(t.m)}</b><small>${esc(qui(t.pris))}</small></span>`
       : `<button type="button" class="nr-h libre${V.heure === t.m ? " on" : ""}" data-nr="heure" data-m="${t.m}" aria-pressed="${V.heure === t.m}"><b>${hDit(t.m)}</b><small>${V.heure === t.m && nomC ? esc(nomC) : "libre"}</small></button>`).join("")}</div>
       <div class="nr-leg"><span><i class="l"></i>libre</span><span><i class="p"></i>déjà prise</span></div>` : `<div class="nr-vide">Rien d’ouvert ce jour-là.</div>`;
-    const toutes = libres(V.jour, duree(), true) || [];
+    const toutes = libres(V.jour, duree(), true, true) || [];
     if (toutes.length) h += `<button type="button" class="nr-autre-h" data-nr="autre-heure" aria-expanded="${V.autreHeure}">Une autre heure</button>`;
     if (V.autreHeure) h += `<div class="nr-minutes nr-ap">${toutes.map(m => `<button type="button" class="${V.heure === m ? "on" : ""}" data-nr="heure" data-m="${m}">${hDit(m)}</button>`).join("")}</div>`;
     return h;
@@ -452,9 +467,10 @@
       let fin = new Date(+deb + duree() * 6e4);
       const tp = cli && window.plusCliente ? plusCliente(cli) : 0; if (tp) fin = new Date(+fin + tp * 6e4);   /* 24/11 (D114) : son temps en plus */
       if (!force) {
-        const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut").lt("debut", pj(j0, 1).toISOString()).gt("fin", j0.toISOString());
+        const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut,cliente_id,titre").lt("debut", pj(j0, 1).toISOString()).gt("fin", j0.toISOString());
         if (e1 || !autres) return lache("Pas de réseau : réessaie dans un instant");
-        if (autres.some(y => y.statut !== "annule" && new Date(y.debut) < fin && new Date(y.fin) > deb)) { V.enCours = false; V.conflit = true; dessine(); return; }
+        /* 11/12 : un jour fermé (« Fermé… », « 🔒 … ») ne compte pas comme une heure prise : la pro y note son rendez-vous quand même */
+        if (autres.some(y => y.statut !== "annule" && !estFermeBloc(y) && new Date(y.debut) < fin && new Date(y.fin) > deb)) { V.enCours = false; V.conflit = true; dessine(); return; }
       }
       if (!cli) { const mots = String(V.cli.nom).trim().split(/\s+/), prenom = mots.shift();
         const { data, error } = await sb.from("clientes").insert({ prenom, nom: mots.join(" ") || null, telephone: V.cli.tel || null }).select().single();
@@ -648,6 +664,8 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-j.plein i,#E .nr-j.plein b{color:#B9C3D0}
 #E .nr-j.retour{border-color:#8CC29C!important}
 #E .nr-j[disabled]{opacity:.4;pointer-events:none}#E .nr-j[disabled] i{color:var(--n9-gris,#7A8699)}
+#E .nr-j.nr-ferme:not(.on){opacity:.55}#E .nr-j.nr-ferme:not(.on) i{color:var(--n9-gris,#7A8699)}
+#E .nr-ferme-mot{margin:2px 2px 10px;font-size:12.5px;line-height:1.4;color:var(--n9-gris,#7A8699)}
 #E .nr-marque{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:${VERT};color:#fff;font-size:9.5px;font-weight:500;border-radius:999px;padding:1px 6px;white-space:nowrap}
 #E .nr-j.autre{background:var(--n9-past,#E6F1FB)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11.5px;line-height:1.15;padding:6px 0}
 #E .nr-j.autre svg{width:17px;height:17px;color:var(--n9-bleu,#2F4C7A);stroke-width:2;margin:0 auto 3px;display:block}
@@ -660,7 +678,7 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-cm button{background:var(--n9-past,#E6F1FB)!important}#E .nr-cm button[disabled]{opacity:.3;pointer-events:none}
 #E .nr-cm svg{width:12px;height:12px;stroke-width:2.4}
 #E .nr-cc{height:36px;width:36px;border-radius:50%!important;margin:0 auto;font-size:14px!important;font-weight:500}
-#E .nr-cc.off{color:#C8D0DA!important;pointer-events:none}#E .nr-cc.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff!important}#E .nr-cc.v{visibility:hidden}
+#E .nr-cc.off{color:#C8D0DA!important}#E .nr-cc[disabled]{pointer-events:none}#E .nr-cc.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff!important}#E .nr-cc.v{visibility:hidden}
 #E .nr-cc.auj{box-shadow:inset 0 0 0 1.5px var(--n9-nuit,#1C2B4B)}
 #E .nr-journee{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #E .nr-h{border-radius:13px;padding:7px 2px 6px;text-align:center;line-height:1.15;min-width:0;min-height:46px;box-sizing:border-box}
