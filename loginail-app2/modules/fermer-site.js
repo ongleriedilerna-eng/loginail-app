@@ -37,14 +37,16 @@
     const qui = n ? `${n} rendez-vous` : "Personne pour l’instant";
     const garde = n ? (n > 1 ? " Tes clientes gardent leur rendez-vous." : " Ta cliente garde son rendez-vous.") : "";
     const VOIR = voir ? `<button class="btn clair fs-b" data-fs="voir">Voir ma journée</button>` : "";
+    /* 11/12 (autre session, Marie : « même si ce jour-là est fermé, je devrais pouvoir noter des rdv à la main ») : gardé ici aussi */
+    const NOTER = typeof window.ouvreNouveauRdv === "function" ? `<button class="btn clair fs-b" data-fs="noter">Noter un rendez-vous ce jour-là</button>` : "";
     let corps;
     if (tout) corps = `<div class="sous">Fermé sur ton site</div>
       <div class="jc-note fs-t">Ton site ne prend aucune réservation ce jour-là. Toi, tu peux toujours noter une cliente.</div>
-      <button class="btn fs-b" data-fs="rouvre">Rouvrir ce jour sur mon site</button>${VOIR}`;
+      <button class="btn fs-b" data-fs="rouvre">Rouvrir ce jour sur mon site</button>${NOTER}${VOIR}`;
     else if (partiel) corps = `<div class="sous">${qui} · fermé ${moment} sur ton site</div>
       <div class="jc-note fs-t">Ton site ne prend personne ${moment}.${garde}</div>
       <button class="btn fs-b" data-fs="ferme">Fermer toute la journée sur mon site</button>
-      <button class="btn clair fs-b" data-fs="rouvre">Rouvrir ${moment} sur mon site</button>${VOIR}`;
+      <button class="btn clair fs-b" data-fs="rouvre">Rouvrir ${moment} sur mon site</button>${NOTER}${VOIR}`;
     else corps = `<div class="sous">${qui}</div>
       <div class="jc-note fs-t">Si tu le fermes, ton site ne prend plus de réservation ce jour-là.${garde} Toi, tu peux toujours noter une cliente.</div>
       <button class="btn fs-b" data-fs="ferme">Fermer ce jour sur mon site</button>${VOIR}`;
@@ -107,6 +109,7 @@
       finally { passe = false; }
       return;
     }
+    if (k === "noter") { ICI = null; ferme(); return window.ouvreNouveauRdv(null, null, null, { jourChoisi: debutJ(d) }); }
     if (occupe) return; occupe = true; a.disabled = true;
     try { if (k === "ferme") await fermerJour(d, a); else if (k === "rouvre") await rouvrirJour(d, a); }
     finally { occupe = false; }
