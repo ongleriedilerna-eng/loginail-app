@@ -66,8 +66,10 @@ html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition
   /* la forme du rond, vue depuis la page (l'appli peut être réduite sur ordinateur : on remet à l'échelle) */
   const forme = f => {
     const r = src.getBoundingClientRect(), p = f.getBoundingClientRect(), k = p.width / (f.offsetWidth || p.width) || 1;
-    const h = (r.top - p.top) / k, g = (r.left - p.left) / k, d = (p.right - r.right) / k, b = (p.bottom - r.bottom) / k;
-    return `inset(${h}px ${d}px ${b}px ${g}px round ${r.width / k / 2}px)`; };
+    const g = (r.left - p.left) / k, d = (p.right - r.right) / k, b = (p.bottom - r.bottom) / k;
+    /* 11/12 : le haut se compte depuis le BAS de la fenêtre (calc(100% − …)) : une fenêtre qui s'allonge vers le haut pendant qu'elle s'ouvre
+       (« Nouvelle fiche » : 640 → 822 px dans les 2 premières images) garde son rond de départ collé sur le « + », il ne saute plus vers le haut */
+    return `inset(calc(100% - ${b + r.height / k}px) ${d}px ${b}px ${g}px round ${r.width / k / 2}px)`; };
   /* la page en entier, avec ses propres coins arrondis (la fenêtre du + a le haut arrondi) */
   const PLEIN = f => { const s = getComputedStyle(f); return `inset(0px 0px 0px 0px round ${s.borderTopLeftRadius} ${s.borderTopRightRadius} ${s.borderBottomRightRadius} ${s.borderBottomLeftRadius})`; };
   const RESSORT = "cubic-bezier(.32,.72,0,1)";   /* la courbe des fenêtres de l'iPhone : part vite, se pose sans rebond */
