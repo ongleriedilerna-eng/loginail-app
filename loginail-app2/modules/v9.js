@@ -41,6 +41,8 @@ html.v9 body #E .vue[data-p] .v-haut .tete small{display:block!important;order:2
 html.v9 body #E .vue[data-p]:is([data-p="cl"],[data-p="re"]) .v-haut .tete>div:first-child{display:flex;flex-direction:column}
 html.v9 body #E .vue[data-p] .v-haut .tete>div:first-child h1{order:1}
 html.v9 body #E .vue[data-p="re"] .v-haut .tete small{display:none}
+/* 12/12 (Marie) : plus « 70 fiches » sous « Clientèle » ; « Tu as 70 fiches au total » reste en bas */
+html.v9 body #E .vue[data-p="cl"] .v-haut .tete small{display:none!important}
 html.v9 #E :is(.v-btns .ai-b,.v-rondb){width:40px!important;height:40px!important;min-width:40px}
 html.v9 #E :is(.v-btns .ai-b,.v-rondb) svg{width:20px;height:20px}
 /* ---------- Accueil ---------- */
@@ -263,7 +265,8 @@ html.v9 #E .av-b .v9-billet svg{width:9px;height:9px}
       const te = f.querySelector(".v-haut .tete"), ap = f.querySelector(".v-apercu");
       if (!te || !ap) return h;
       const enL = !!(S.site && S.site.en_ligne), sm = te.querySelector("small");
-      if (sm) sm.textContent = enL ? "En ligne, tes clientes réservent" : "Brouillon, toi seule le vois";
+      /* 12/12 (Marie : « En ligne, tes clientes réservent, ça sert à rien ») : plus rien sous « Mon site » quand il est en ligne ; « Brouillon » reste */
+      if (sm) { if (enL) sm.remove(); else sm.textContent = "Brouillon, toi seule le vois"; }
       const msh = te.querySelector(".msh"); if (msh) msh.remove();
       te.insertAdjacentHTML("beforeend", `<div class="v-ronds"><button class="v-rondb" data-a="bio" aria-label="Partager mon site">${PARTAGE}</button></div>`);
       const b = brouillon() || {}, slug = (S.site && S.site.slug) || (b.nom ? enSlug(b.nom) : "");
