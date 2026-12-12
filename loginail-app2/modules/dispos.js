@@ -107,6 +107,7 @@
     for (let d = new Date(de); d < a; d = plusJours(d, 1)) {
       const i = (d.getDay() + 6) % 7, h = H[i], auj = memeJour(d, now);
       if (!h || !h.d || !h.f) { jours.push({ d, i, ferme: true, libres: [] }); continue; }
+      if (window.__moisFerme && window.__moisFerme(d)) { jours.push({ d, i, ferme: true, conges: true, libres: [] }); continue; }   /* 12/12 : mois fermé (mes-reservations.js) */
       const debut = mn(h.d), finJ = mn(h.f), pd = h.pd ? mn(h.pd) : null, pf = h.pf ? mn(h.pf) : null;
       const passe = d < now && !auj;                                       /* jours passés : plus rien à réserver */
       const deja = auj ? now.getHours() * 60 + now.getMinutes() + 60 : -1;   /* comme le site : pas dans l'heure qui vient */

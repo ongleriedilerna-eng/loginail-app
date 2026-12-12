@@ -70,6 +70,7 @@
     return out;
   }
   function LIBRES(jour, dur, occ, hor, now, tout) {
+    if (window.__moisFerme && window.__moisFerme(jour)) return [];   /* 12/12 : mois fermé (Mon site › Mes mois ouverts) : le site n'y prend rien (sql/60) */
     const h = hor[(jour.getDay() + 6) % 7];
     if (!ouvert(h)) return [];
     const ouv = enMin(h.d), fin = enMin(h.f), pd = h.pd && h.pf ? enMin(h.pd) : null, pf = pd != null ? enMin(h.pf) : null;

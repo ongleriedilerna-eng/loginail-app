@@ -217,6 +217,8 @@
       if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); } await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit("Rendez-vous pris ✓"); }
     else if (k === "conges" && a.dataset.j) { /* 12/12 : depuis « Fermer ce jour » (fermer-site.js) : le mois, ce jour déjà choisi */
       CG = { vue: "mois", moment: "jour", ref: a.dataset.j, sel: new Set([a.dataset.j]), touche: true }; feuilleConges(); }
+    else if (k === "conges" && a.dataset.mois) { /* 12/12 : depuis Mon site › Mes réservations › Fermer quelques jours (mes-reservations.js) : le mois, rien de choisi */
+      CG = { vue: "mois", moment: "jour", ref: iso(new Date()), sel: new Set() }; feuilleConges(); }
     else if (k === "conges") { /* 07/12 soir : ouvert depuis le Planning, la fenêtre prend sa vue (Jour, Semaine, Mois) et son jour */
       const v = E.querySelector(".vue.on"), vue = v && v.querySelector(".av-m") ? "mois" : v && v.querySelector(".av-g") ? "sem" : "jour", j0 = S.jour && S.jour >= auj0() ? S.jour : new Date();
       CG = { vue, moment: "jour", ref: iso(j0), sel: vue === "jour" ? plageCG(iso(j0), iso(j0)) : new Set() }; feuilleConges(); }
