@@ -30,10 +30,12 @@
     return "du " + jourCourt(de, m) + NB + "à" + NB + heure(de) + " au " + jourCourt(a, m) + NB + "à" + NB + heure(a);
   }
 
+  /* 12/12 (Marie : « la pilule bleue alors que mon application est rose ») : le bandeau « Déplacé à … » et ses boutons
+     suivent la couleur de l'appli (--v-acc), plus de bleu fixe */
   const st = document.createElement("style");
   st.textContent = `
 .hi-band{position:absolute;left:50%;z-index:9999;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);box-sizing:border-box;
-  padding:6px 6px 6px 18px;border-radius:999px;background:rgb(47,76,122);color:#EEF3F8;font:500 15px/1.3 Jost,system-ui,sans-serif;
+  padding:6px 6px 6px 18px;border-radius:999px;background:var(--v-acc,#B5475E);color:#fff;font:500 15px/1.3 Jost,system-ui,sans-serif;
   box-shadow:0 10px 30px rgba(20,25,40,.18),0 2px 6px rgba(20,25,40,.1);transform:translate(-50%,12px) scale(.96);opacity:0;
   transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .2s ease,translate .42s cubic-bezier(.2,.8,.2,1);pointer-events:none;white-space:nowrap}
 .hi-band.on{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
@@ -41,7 +43,7 @@
    son haut descend de 62 × 0,16 + 4 × 0,84 = 13,28 px ; le bandeau descend pareil, il reste 12 px au-dessus */
 #E.bas-petit:not(.fe) .hi-band{translate:0 13.28px}
 .hi-band span{overflow:hidden;text-overflow:ellipsis}
-.hi-band button{flex:none;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:#C8E6FC;color:#1C2B4B;font:600 15px Jost,system-ui,sans-serif;
+.hi-band button{flex:none;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:color-mix(in srgb,var(--v-acc,#B5475E) 16%,#fff);color:var(--v-fonce,#1C2B4B);font:600 15px Jost,system-ui,sans-serif;
   cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
 .hi-band button:active{transform:scale(.95)}
 .hi-page{text-align:left}
@@ -55,7 +57,7 @@
 .hi-l1 span{flex:none;font:400 14px Jost,system-ui,sans-serif;color:#6E7A8E}
 .hi-quoi{margin-top:3px;font:400 15px/1.35 Jost,system-ui,sans-serif;color:#1C2B4B}
 .hi-liste small{display:block;margin-top:2px;font:400 14px/1.35 Jost,system-ui,sans-serif;color:#6E7A8E}
-.hi-liste button{margin:10px 0 2px;min-height:36px;padding:0 16px;border:0;border-radius:999px;background:#E6F2FC;color:#1C2B4B;font:500 15px Jost,system-ui,sans-serif;
+.hi-liste button{margin:10px 0 2px;min-height:36px;padding:0 16px;border:0;border-radius:999px;background:color-mix(in srgb,var(--v-acc,#B5475E) 10%,#fff);color:var(--v-fonce,#1C2B4B);font:500 15px Jost,system-ui,sans-serif;
   cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
 .hi-liste button:active,.hi-eff:active,.hi-conf button:active{transform:scale(.96)}
 .hi-6m{margin:22px 16px 0;text-align:center;font:400 14px/1.4 Jost,system-ui,sans-serif;color:#6E7A8E}
@@ -66,7 +68,7 @@
 .hi-conf p{margin:6px 0 16px;font:400 15px/1.4 Jost,system-ui,sans-serif;color:#6E7A8E}
 .hi-conf button{display:block;width:100%;min-height:48px;margin-top:8px;border:0;border-radius:999px;font:500 16px Jost,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
 .hi-conf .oui{background:#C0392B;color:#fff}
-.hi-conf .non{background:#E6F2FC;color:#1C2B4B}
+.hi-conf .non{background:color-mix(in srgb,var(--v-acc,#B5475E) 10%,#fff);color:var(--v-fonce,#1C2B4B)}
 .hi-vide{margin:40px 16px;text-align:center;font:400 15px/1.45 Jost,system-ui,sans-serif;color:#6E7A8E}
 .hi-vide b{display:block;margin-bottom:4px;font:500 17px Jost,system-ui,sans-serif;color:#1C2B4B}
 .hi-attend{min-height:120px}
