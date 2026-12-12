@@ -52,7 +52,7 @@
 .ecran .grand>.x:active{transform:scale(.92)}
 html.iph .ecran .grand>.x{top:52px!important}
 .ecran .grand>.aide{opacity:.85}
-.ecran:has(.grand.on) .lm-btn,.ecran:has(.grand.on) .x-pil,.ecran:has(.dz-on) .lm-btn{opacity:0!important;pointer-events:none!important;transition:opacity .2s}
+.ecran:has(.grand.on) .lm-btn,.ecran:has(.grand.on) .x-pil,.ecran:has(.grand.on) .fermeban,.ecran:has(.dz-on) .lm-btn{opacity:0!important;pointer-events:none!important;transition:opacity .2s}
 
 /* ===== commun ===== */
 .ecran .dz-carte{background:#fff;border-radius:22px;box-shadow:0 14px 30px -24px rgba(60,20,30,.5);color:#2A2325}
