@@ -136,7 +136,9 @@ html.iph .ecran .grand>.x{top:52px!important}
 /* ===== Infos pratiques (D266) : 3 bulles blanches ===== */
 .ecran .dz-i{display:flex;flex-direction:column;gap:12px;color:#2A2325}
 .ecran .dz-i .dz-carte{padding:18px 18px 16px}
-.ecran .dz-i h4{margin:0 0 10px;font:400 22px/1.15 var(--dz-t,"Playfair Display",serif);color:var(--dz-a)}
+.ecran .dz-i .dz-carte h4{margin:0 0 10px;font:400 22px/1.15 var(--dz-t,"Playfair Display",serif);color:var(--dz-a)!important}
+/* partie blanche (styles 2 et 3) : le bloc de couleur du salon derrière les bulles, comme la maquette */
+.ecran .dz-i.dz-bloc{padding:14px;border-radius:26px;background:color-mix(in srgb,var(--dz-a) 13%,#fff)}
 .ecran .dz-i .dz-etat{display:flex;align-items:center;gap:10px;margin-bottom:6px;font:600 16px/1.3 Jost,system-ui,sans-serif}
 .ecran .dz-i .dz-etat i{width:10px;height:10px;border-radius:50%;background:#C9BFC2;flex:none}
 .ecran .dz-i .dz-etat.ok i{background:#2FA36B;box-shadow:0 0 0 4px rgba(47,163,107,.18)}
@@ -349,6 +351,8 @@ html.iph .ecran .grand>.x{top:52px!important}
     try { prestations(ecran, DF, c.p); } catch (e) { console.warn("designs prestations", e); }
     try { realisations(ecran, DF, c.r); } catch (e) { console.warn("designs réalisations", e); }
     try { infos(ecran, DF); } catch (e) { console.warn("designs infos", e); }
+    try { const I = DF.querySelector(".dz-i"); if (I) { const bg = getComputedStyle(I.closest(".sec")).backgroundColor, m = bg.match(/[\d.]+/g) || [], k = /^color\(/.test(bg) ? 255 : 1, v = m.slice(0, 3).map(x => x * k), al = m.length > 3 ? +m[3] : 1;
+      I.classList.toggle("dz-bloc", !(al > .1) || (v[0] * .299 + v[1] * .587 + v[2] * .114) / 255 > .93); } } catch (e) {}
   };
   window.LGN_DESIGNS = { pose, choix, PRESTA, REAL };
   const lance = e => { pose(e); [60, 760, 1500].forEach(t => setTimeout(() => pose(e), t)); };
