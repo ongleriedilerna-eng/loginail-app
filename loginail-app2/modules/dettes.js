@@ -182,3 +182,20 @@
   document.addEventListener("input", e => { if (e.target.matches && e.target.matches("[data-dt-m]") && SA) { SA.v = e.target.value; SA.touche = true; } });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches("[data-dt-m]")) { e.preventDefault(); E.querySelector('[data-dt="ok"]')?.click(); } });
 })();
+
+/* 12/12 (D278, Marie : « le petit icône dans semaine, jour… ça fait un gros carré dégueulasse », puis « Je garde A (billet) »).
+   Planning (Jour, 3 jours, Semaine) : le petit billet « somme due » (.v9-billet, posé par v9.js) n'a plus de fond plein.
+   Le même dessin, en simple trait de la couleur de l'appli. Il reste en couleur sur un rendez-vous passé (l'argent est toujours
+   à récupérer) : la règle qui pâlit les rendez-vous passés (D250, « .av-b.eg-passe * », 4 #E) ne doit pas l'atteindre,
+   d'où les 5 #E, et le svg + son rect et son circle (sinon currentColor les rend gris). Ici et pas dans v9.js : v9.js est
+   en travail dans une autre session (12/12). Maquette : maquettes/billet-planning-1212/. */
+(() => {
+  const st = document.createElement("style");
+  /* !important : le style de v9.js est posé après celui-ci (v9.js se charge plus tard) */
+  st.textContent = `html.v9 #E .v9-billet,html.v9 #E .v9-suiv .v9-billet{background:none!important;width:auto!important;height:auto!important;border-radius:0!important;margin-left:6px!important;vertical-align:-2px!important;line-height:0!important}
+html.v9 #E .v9-billet svg{width:17px!important;height:17px!important;stroke-width:1.9!important}
+html.v9 #E .av-b .v9-billet{top:3px!important;right:3px!important;margin:0!important}
+html.v9 #E .av-b .v9-billet svg{width:12px!important;height:12px!important;stroke-width:2.2!important}
+html.v9 body #E#E#E#E#E .v9-billet,html.v9 body #E#E#E#E#E .v9-billet svg,html.v9 body #E#E#E#E#E .v9-billet svg *{color:var(--n9-bleu,#B5475E)!important;stroke:currentColor!important}`;
+  document.head.appendChild(st);
+})();
