@@ -1825,6 +1825,22 @@ Object.assign(L.it,{lireSuite:"Continua a leggere",bio:"Qui, la tua presentazion
 Object.assign(L.fr,{choisis:"Touche une prestation pour voir son prix et la réserver",ouvertJ:"Ouvert jusqu’à",fermeA:"Fermé aujourd’hui",ouvre:"ouvre",ouvreAuj:"Ouvre aujourd’hui à",hh:n=>`${n}h`,glisse:"Fais glisser pour voir la suite",dispo:"Prochain créneau",prendre:"Prendre rendez-vous",etape5c:"Ici, la réservation s’ouvrira directement sur ce créneau (étape 5)",auj2:"aujourd’hui",demain:"demain",suite:"Touche la photo pour voir la suivante",voirTout:"Voir toutes les photos",voirMoins:"Voir moins",duree:"Durée",prixT:"Prix",retour:"Retour",agrandir:"Touche une photo pour l’agrandir",menuT:"Menu",fermer:"Fermer",touche2:"Touche une prestation pour voir le détail",choisis2:"Choisis ta prestation, puis réserve en bas"});
 Object.assign(L.en,{choisis:"Tap a service to see its price and book it",ouvertJ:"Open until",fermeA:"Closed today",ouvre:"opens",ouvreAuj:"Opens today at",hh:n=>`${n}:00`,glisse:"Swipe to see more",dispo:"Next slot",prendre:"Book an appointment",etape5c:"Here, booking will open directly on this slot (step 5)",auj2:"today",demain:"tomorrow",suite:"Tap the photo to see the next one",voirTout:"See all photos",voirMoins:"See less",duree:"Duration",prixT:"Price",retour:"Back",agrandir:"Tap a photo to enlarge it",menuT:"Menu",fermer:"Close",touche2:"Tap a service to see the details",choisis2:"Pick your service, then book below"});
 Object.assign(L.it,{choisis:"Tocca un trattamento per vedere il prezzo e prenotarlo",ouvertJ:"Aperto fino alle",fermeA:"Chiuso oggi",ouvre:"apre",ouvreAuj:"Apre oggi alle",hh:n=>`${n}:00`,glisse:"Scorri per vedere altro",dispo:"Prossimo orario",prendre:"Prendi appuntamento",etape5c:"Qui la prenotazione si aprirà direttamente su questo orario (tappa 5)",auj2:"oggi",demain:"domani",suite:"Tocca la foto per vedere la successiva",voirTout:"Vedi tutte le foto",voirMoins:"Vedi meno",duree:"Durata",prixT:"Prezzo",retour:"Indietro",agrandir:"Tocca una foto per ingrandirla",menuT:"Menu",fermer:"Chiudi",touche2:"Tocca un trattamento per i dettagli",choisis2:"Scegli il trattamento, poi prenota in basso"});
+/* 12/12 SÉCURITÉ (docs/SECURITE-1212.md) : ce qui vient du serveur (nom du salon, adresse, avis importés de Google…) est
+   collé dans la page comme du HTML. Pour qu'un texte ne devienne JAMAIS du code : < > " ' ` deviennent des signes qui leur
+   ressemblent (‹ › ” ’ ʼ), « &x » devient « ＆x », et un lien qui n'est ni https:, ni http:, ni une photo (data:image) est vidé.
+   Dans une adresse web (https://…), ces signes sont seulement encodés (%3C…), pour que les photos marchent toujours. */
+window.logiPropre=(()=>{const R={"<":"‹",">":"›",'"':"”","'":"’","`":"ʼ"},U={"<":"%3C",">":"%3E",'"':"%22","'":"%27","`":"%60"," ":"%20"};
+  const net=v=>{if(typeof v==="string"){const t=v.trim();
+      if(/^https?:\/\//i.test(t))return t.replace(/[<>"'` ]/g,c=>U[c]);
+      if(/^data:image\/(jpeg|png|webp|gif);base64,[a-z0-9+/=]+$/i.test(t))return t;
+      if(/^(javascript|vbscript|data|file):/i.test(v.replace(/[\0-\x20\x7f]/g,"")))return "";   /* « java⏎script: » : le navigateur recolle */
+      return v.replace(/[<>"'`]/g,c=>R[c]).replace(/&(?=[#a-z])/gi,"＆")}
+    if(Array.isArray(v))return v.map(net);
+    if(v&&typeof v==="object"){const o={};for(const k of Object.keys(v))o[k]=net(v[k]);return o}
+    return v};
+  return net})();
+/* la réservation renvoie au serveur le nom EXACT de la prestation vue (sql/31) : on garde les vrais noms à part (resa-simu.js, vue) */
+window.logiNomsBruts=l=>{window.LOGI_NOMS_BRUTS=(Array.isArray(l)?l:[]).map(p=>p&&typeof p==="object"?p.nom:undefined)};
 /* ===== ses vraies infos : le brouillon laissé par la création (index.html) ===== */
 const EXEMPLE=new URLSearchParams(location.search).get("exemple");
 const BR=(()=>{try{
@@ -1833,7 +1849,7 @@ const BR=(()=>{try{
   if(SLUG){const x=new XMLHttpRequest();x.open("POST","https://scfhaombuptmrlkdhcsl.supabase.co/rest/v1/rpc/lire_site",false);
     x.setRequestHeader("apikey","sb_publishable_lYx1ZH0k3EFrUhZ3v0W8gw_yhGPOhbq");x.setRequestHeader("Content-Type","application/json");
     x.send(JSON.stringify({s:SLUG}));let b=null;try{b=JSON.parse(x.responseText)}catch(e){}
-    if(b&&typeof b==="object"&&!Array.isArray(b)&&b.nom){window.LOGI_SLUG=SLUG;return b}
+    if(b&&typeof b==="object"&&!Array.isArray(b)&&b.nom){window.LOGI_SLUG=SLUG;logiNomsBruts(b.prestations);return logiPropre(b)}
     document.title="Site introuvable";}
   if(EXEMPLE){const x=new XMLHttpRequest();x.open("GET","exemple-"+EXEMPLE.replace(/[^a-z0-9-]/g,"")+".json",false);x.send();
     const b=JSON.parse(x.responseText),q=new URLSearchParams(location.search);
@@ -3019,7 +3035,7 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="../loginail-site/options-site.js"></script><script src="resa-simu.js?v=0712anniv"></script><script src="legal-site.js?v=2411d"></script><script src="menu-carre.js?v=3"></script><script src="menu-coffin.js?v=3"></script>
+<script src="../loginail-site/options-site.js"></script><script src="resa-simu.js?v=secu1212"></script><script src="legal-site.js?v=2411d"></script><script src="menu-carre.js?v=3"></script><script src="menu-coffin.js?v=3"></script>
 <script>
 /* 09/11 (Marie) : les charms posés avec le présentoir (BR.stickers : n, x en % de la largeur, y en px, taille s, rotation r, largeur w du téléphone) ; ils flottent doucement */
 /* 09/12 (Marie : « quand je clique sur Voir mon site, je vois pas les charms ») : les images des charms sont en .webp sur loginail.fr depuis la conversion ; ici on demandait encore des .png (introuvables). Même dessin que le site (couleur des étoiles, charm retourné). */

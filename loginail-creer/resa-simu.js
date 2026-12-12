@@ -16,7 +16,7 @@
   const encre = (typeof INKJ !== "undefined" && INKJ[BR.couleur]) || "#1E1C1B";
   const JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
   /* 22/11 (sql/31) : le serveur reçoit ce que la cliente a VU (nom, prix, durée), pas seulement une place dans la liste */
-  const vue = i => { const p = BR.prestations[i]; return { nom: p.nom ?? null, prix: p.prix ?? null, duree: p.duree ?? null }; };
+  const vue = i => { const p = BR.prestations[i], brut = window.LOGI_NOMS_BRUTS && window.LOGI_NOMS_BRUTS[i]; return { nom: (typeof brut === "string" ? brut : p.nom) ?? null, prix: p.prix ?? null, duree: p.duree ?? null }; };
   /* 22/11 : sans prix = « Sur devis », comme sur le site (avant : « 0 € ») */
   const euros = n => n == null || n === "" ? "Sur devis" : `${Number.isInteger(Math.round(n * 100) / 100) ? String(Math.round(n)) : (Math.round(n * 100) / 100).toFixed(2).replace(".", ",")} €`;
   const prixDe = p => p.prix == null || p.prix === "" ? null : p.prix;
@@ -193,7 +193,7 @@
   async function prestaChangee() {
     const nom = R.nom;
     let aJour = false;
-    try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && Array.isArray(b.prestations)) { BR.prestations = b.prestations; aJour = true; } } catch (e) {}
+    try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && Array.isArray(b.prestations)) { window.logiNomsBruts?.(b.prestations); BR.prestations = window.logiPropre ? window.logiPropre(b.prestations) : b.prestations; aJour = true; } } catch (e) {}
     R = {}; att = 0; jourChoisi = null; etape = 1; dessine();
     rf.querySelector("h2").insertAdjacentHTML("afterend", `<div class="chg" role="alert"><b>« ${esc(nom)} » vient d’être modifiée ou retirée par le salon.</b>Rien n’a été enregistré. ${aJour ? "Choisissez dans la liste à jour." : "Rechargez la page pour voir la liste à jour."}</div>`);
   }
