@@ -17,8 +17,10 @@
     const d = new Date(deb), mn = Math.max(0, Math.round((deb - now) / 60000));
     /* 07/12 (Marie : « je veux pas "mardi 8", je veux les heures et le temps qu'il reste à côté de la prochaine cliente ») :
        un autre jour aussi, le rond dit le temps qui reste : « 15 h 20 » jusqu'à 24 h, puis « 2 j » et « 4 h » dessous */
-    if (mn >= 1440) { const j = Math.floor(mn / 1440), hr = Math.floor((mn % 1440) / 60);
-      return { b: j + " j", s: hr ? hr + " h" : "", lab: "dans " + j + (j > 1 ? " jours" : " jour") + (hr ? " et " + hr + " h" : "") + ", " + JC[d.getDay()] + " " + d.getDate() + " à " + hFr(d) }; }
+    /* 12/12 (Marie : « 2 j 12 h, ça fait pas beau ») : un autre jour, un gros chiffre et « jours » dessous, comme « 25 / min » ;
+       on compte en jours du calendrier (samedi soir pour lundi = « 2 jours »), plus d'heures */
+    if (mn >= 1440) { const n0 = new Date(now), j = Math.max(1, Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(n0.getFullYear(), n0.getMonth(), n0.getDate())) / 864e5)), mot = j > 1 ? "jours" : "jour";
+      return { b: String(j), s: mot, lab: "dans " + j + " " + mot + ", " + JC[d.getDay()] + " " + d.getDate() + " à " + hFr(d) }; }
     if (mn < 60) return { b: String(mn), s: "min", lab: "dans " + mn + " min" };
     const h = Math.floor(mn / 60), m = mn % 60;
     /* 05/12 (Marie : « il y a marqué 2 heures et en bas 22 minutes, il faut l'écrire d'une seule traite ») : « 2 h 22 » sur une ligne, rien dessous */
