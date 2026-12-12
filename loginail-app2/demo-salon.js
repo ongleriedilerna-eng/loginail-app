@@ -109,8 +109,8 @@
       remove: async ps => { ps.forEach(p => delete FICH[p]); return { data: null, error: null }; } }) },
     functions: { invoke: async () => ({ data: { demo: true }, error: null }) },
     rpc: async n => n === "prochain_numero" ? { data: ++numero, error: null } : { data: null, error: null },
-    auth: { /* on attend que toute la page soit chargée (sinon l'appli démarre avant ses modules, puisqu'ici rien ne passe par internet) */
-      getSession: () => new Promise(r => { const go = () => setTimeout(() => r({ data: { session: PARCOURS ? null : { user: U } }, error: null }), PARCOURS ? 2200 : 0); document.readyState === "complete" ? go() : addEventListener("load", go); }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+    auth: { /* on attend que toute la page soit chargée (sinon l'appli démarre avant ses modules, puisqu'ici rien ne passe par internet). 12/12 (D275) : plus les 2,2 s d'attente en plus de ?parcours (le logo restait immobile ≈ 2,8 s à la 1re ouverture d'essai) : comme la vraie 1re ouverture, la 1re page arrive dès que tout est chargé */
+      getSession: () => new Promise(r => { const go = () => setTimeout(() => r({ data: { session: PARCOURS ? null : { user: U } }, error: null }), 0); document.readyState === "complete" ? go() : addEventListener("load", go); }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
       signOut: async () => { if (PARCOURS) setTimeout(() => location.reload(), 50); else sortir(); return { error: null }; }, signInWithOtp: async () => ({ error: null }), verifyOtp: async () => ({ data: { session: { user: U } }, error: null }) }
   };
 })();
