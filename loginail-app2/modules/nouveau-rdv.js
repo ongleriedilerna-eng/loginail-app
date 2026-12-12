@@ -620,9 +620,10 @@
 /* 09/12 soir : la flèche de retour en haut à gauche (Apple) ; le titre se pousse à droite de la flèche */
 html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour{left:16px!important;right:auto!important}
 html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M9 1.8L3.8 7l5.2 5.2' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M9 1.8L3.8 7l5.2 5.2' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
-#E .feuille.nr-f .nr>.nr-tete{padding:0 2px 0 44px;min-height:34px}
+#E .feuille.nr-f .nr>.nr-tete{padding:0 2px 0 56px;min-height:34px}
 /* 12/12 (Marie, capture : le rond ‹ 7 px plus haut que « Nouveau rendez-vous ») : la ligne du titre a la hauteur du rond (34 px, sans marge en haut),
-   le titre est donc centré sur lui ; tout ce qui suit remonte de 7 px, la case de la cliente garde 13 px d'air sous le rond */
+   le titre est donc centré sur lui ; tout ce qui suit remonte de 7 px, la case de la cliente garde 13 px d'air sous le rond.
+   12/12 (Marie : « ça touche l'écriture Nouveau, la flèche ») : le titre commençait à 0,3 px du rond → 12 px d'air (marge 44 → 56 px) */
 /* 10/12 (Marie, capture : le rond ‹ mordait de 3 px sur la case de la cliente) : la case commence sous le rond, avec 10 px d'air */
 #E .nr>.nr-tete{margin-bottom:12px}
 #E .nr{text-align:left;color:var(--n9-nuit,#1C2B4B);font-family:Jost,system-ui,sans-serif}
