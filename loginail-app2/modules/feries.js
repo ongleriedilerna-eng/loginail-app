@@ -5,6 +5,12 @@
 (() => {
   const st = document.createElement("style");
   st.textContent = `#E .fer-n{display:block;font-size:9.5px;line-height:1.15;font-weight:500;color:var(--v-acc,#B5475E);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:1px;letter-spacing:0}
+/* 12/12 (Marie : « vendredi est un peu trop en haut que jeudi et samedi ») : en Semaine, le nom du férié ne compte plus dans la hauteur
+   (le chiffre reste à la même place que les autres jours), il se pose juste sous le rond, en nom court, sans être coupé */
+#E .av-g .av-tj.fer-tj{position:relative;overflow:visible}
+#E .av-g .av-tj .fer-n{position:absolute;left:50%;top:calc(100% - 2px);transform:translateX(-50%);max-width:none;overflow:visible;margin:0;padding:0 3px;border-radius:5px;background:#fff;font-size:9.5px;line-height:12px;pointer-events:none}
+#E .av-g .av-tj.fer-fin .fer-n{left:auto;right:0;transform:none}   /* le dimanche : collé à droite, sinon « Assomption » dépasse de la carte */
+#E .av-g .av-tj.auj .fer-n{color:var(--v-acc,#B5475E)}
 #E .fer-k{color:var(--v-acc,#B5475E);font-weight:500;font-size:.9em}
 #E .av-m button.fer-j i{color:var(--v-acc,#B5475E)}`;
   document.head.appendChild(st);
@@ -22,7 +28,9 @@
   window.jourFerie = ferie;
 
   /* 12/12 : aussi sur la semaine voisine qu'on fait glisser (agenda-vues.js) */
-  const ecritSem = f => f.querySelectorAll(".av-g .av-tj[data-av-j]").forEach(b => { if (b.querySelector(".fer-n")) return; const n = ferie(b.dataset.avJ); if (n) { b.insertAdjacentHTML("beforeend", `<span class="fer-n">${n}</span>`); b.setAttribute("aria-label", b.getAttribute("aria-label") + " (" + n + ", férié)"); } });
+  /* en Semaine, la colonne est étroite (36 px sur petit téléphone) : le nom court, le nom entier reste lu par VoiceOver */
+  const COURT_F = { "Jour de l’an": "Nouvel an", "Lundi de Pâques": "Pâques", "Fête du travail": "1er mai", "8 mai 1945": "8 mai", "Lundi de Pentecôte": "Pentecôte", "Fête nationale": "14 juillet" };
+  const ecritSem = f => f.querySelectorAll(".av-g .av-tj[data-av-j]").forEach(b => { if (b.querySelector(".fer-n")) return; const n = ferie(b.dataset.avJ); if (n) { b.classList.add("fer-tj"); if (![...b.parentNode.children].slice([...b.parentNode.children].indexOf(b) + 1).some(x => x.classList.contains("av-tj"))) b.classList.add("fer-fin"); b.insertAdjacentHTML("beforeend", `<span class="fer-n" aria-hidden="true">${COURT_F[n] || n}</span>`); b.setAttribute("aria-label", b.getAttribute("aria-label") + " (" + n + ", férié)"); } });
   (window.__voisinDeco = window.__voisinDeco || []).push(f => ecritSem(f));
   const ag0 = VUES.ag;
   VUES.ag = () => {
