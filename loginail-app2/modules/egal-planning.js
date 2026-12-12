@@ -61,6 +61,15 @@ ${AG} .pap .pr:not(.v-une)>span>strong{order:-1;display:block;font:400 11.5px/1.
 ${AG} .pap .pr:not(.v-une)>b{order:0;display:block;line-height:1.1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${AG} .pap .pr:not(.v-une)>span>.v9-presta{order:1;display:block;font:400 12.5px/1.15 Jost,sans-serif!important;color:inherit!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${AG} .pap .pr.v-une>span>.v9-presta{display:none!important}
+/* 12/12 (D279, Marie : choix 2 · petit globe) : un petit globe devant l'heure à la place de l'étiquette « en ligne » (Jour, 3 jours, Semaine) ;
+   « en ligne » reste lu par VoiceOver ; le globe prend la couleur de l'appli */
+html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr em.en-ligne{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+${AG} .pap .pr.ligne-en>span>strong::before,${AG} .av-g .av-b.av-enl>.av-h::before{content:"";display:inline-block;width:1.05em;height:1.05em;margin-right:.4em;vertical-align:-.14em;background:var(--n9-bleu);-webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z'/%3E%3C/svg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z'/%3E%3C/svg%3E\") center/contain no-repeat}
+${AG} .av-g .av-b.av-enl>.av-h::before{margin-right:.25em}
+${AG} .av-g .av-b.av-enl{container-type:inline-size}
+@container (max-width:37px){${AG} .av-g .av-b.av-enl>.av-h::before{display:none}}
+${AG} .pap .pr.ligne-en.v9-suiv>span>strong::before{background:currentColor}
+html.v9 body #E#E#E#E .vue[data-p="ag"] .av-g .av-b.av-enl::after{display:none!important;content:none!important}
 html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr:not(.v-une)>b .en-ligne{line-height:1!important;padding:2px 7px!important;vertical-align:1px!important;margin-top:0!important;margin-bottom:0!important}
 /* le trait de l'heure actuelle (maquette .maint : trait foncé avec un point au début) */
 ${AG} .pap .v-now{left:58px!important;right:16px!important;border-top:1.5px solid var(--n9-nuit)!important;z-index:3}
