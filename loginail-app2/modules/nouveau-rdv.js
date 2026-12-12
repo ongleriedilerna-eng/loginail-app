@@ -138,15 +138,26 @@
     return N;
   }
   const morceaux = t => { const l = LP(); return l && l.morceaux ? l.morceaux(t) : [{ nom: String(t || ""), n: 1 }]; };
-  function habituelleDe(c) {   /* la base la plus prise parmi ses 5 dernières visites (à égalité : la plus récente) ; ses petits plus de la dernière fois */
+  /* 12/12 (Marie : « si elle est déjà venue […] c'est comme avant, on connaît déjà sa prestation ») : c'est SA DERNIÈRE VISITE qui se remplit
+     (sa prestation ET ses petits plus), plus « la plus prise » ; et ça se dit : « Comme la dernière fois, le 21 nov. ».
+     Sa dernière visite d'abord ; si son nom ne se retrouve plus dans les prestations (renommée, supprimée), celle d'avant (5 au plus) : alors « Comme le … ».
+     Le nom est cherché dans le titre (« Remplissage + French »), sinon par le numéro de la prestation. */
+  function habituelleDe(c) {
     if (!c || !c.id) return null;
-    const L = P(), idx = new Map(L.map((p, k) => [String(p.nom), k])), v = visites(c).slice(-5).reverse(), N = new Map();
-    v.forEach((r, rang) => morceaux(r.titre).forEach(m => { const k = idx.get(m.nom); if (k != null && !estPlus(L[k])) { const x = N.get(k) || { n: 0, rang }; x.n++; N.set(k, x); } }));
-    if (!N.size) return null;
-    const k = [...N.entries()].sort((a, b) => b[1].n - a[1].n || a[1].rang - b[1].rang)[0][0];
-    const der = v.find(r => morceaux(r.titre).some(m => idx.get(m.nom) === k));
-    const plus = der ? morceaux(der.titre).map(m => idx.get(m.nom)).filter(i => i != null && estPlus(L[i])) : [];
-    return { i: k, plus };
+    const L = P(), idx = new Map(L.map((p, k) => [String(p.nom), k])), v = visites(c).slice(-5).reverse();
+    for (let n = 0; n < v.length; n++) {
+      const r = v[n], ms = morceaux(r.titre).map(m => idx.get(m.nom)).filter(k => k != null);
+      let b = ms.find(k => !estPlus(L[k]));
+      if (b == null && r.prestation_id != null) { const k = L.findIndex(p => p && p.id != null && p.id === r.prestation_id); if (k >= 0 && !estPlus(L[k])) b = k; }
+      if (b != null) return { i: b, plus: [...new Set(ms.filter(k => estPlus(L[k])))], quand: new Date(r.debut), derniere: n === 0 };
+    }
+    return null;
+  }
+  /* la prestation choisie est-elle exactement « comme avant » (même prestation, mêmes petits plus) ? → la phrase verte du résumé */
+  function commeAvant() {
+    const hb = V && V.cli && !V.cli.neuve && habituelleDe(V.cli); if (!hb || V.p !== hb.i) return "";
+    const a = hb.plus.slice().sort().join(), b = V.plus.slice().sort().join(); if (a !== b) return "";
+    return (hb.derniere ? "Comme la dernière fois, le " : "Comme le ") + dateCourte(hb.quand);
   }
   function groupe(p) {
     const l = LP(), n = sansAcc(p && p.nom);
@@ -263,7 +274,7 @@
     return `<div class="nr-sous"><b>La prestation</b><span></span></div>
       <div class="nr-grille">${cases.map((x, k) => { const large = k === cases.length - 1 && cases.length % 2 === 1 ? " large" : "";
         if (x.voir) return `<button type="button" class="nr-case voir${large}" data-nr="voir">Autres prestations</button>`;
-        return `<button type="button" class="nr-case${V.p === x.i ? " on" : ""}${large}${V.vientDeDeplier && k >= GARDE ? " nr-ap" : ""}" data-nr="presta" data-i="${x.i}">${esc(L[x.i].nom)}${h === x.i ? '<span class="nr-hab">habituelle</span>' : ""}</button>`; }).join("")}</div>${petits}`;
+        return `<button type="button" class="nr-case${V.p === x.i ? " on" : ""}${large}${V.vientDeDeplier && k >= GARDE ? " nr-ap" : ""}" data-nr="presta" data-i="${x.i}">${esc(L[x.i].nom)}${h === x.i ? '<span class="nr-hab">comme avant</span>' : ""}</button>`; }).join("")}</div>${petits}`;
   }
 
   function blocJours() {
@@ -323,7 +334,8 @@
     const c = V.cli, p = laP(), n = nbVisites(c);
     const qui = c.neuve ? "nouvelle cliente" : [n ? (n === 1 ? "1re visite faite" : n + " visites") : "", sousCliente(c)].filter(Boolean).join(", ");
     let h = `<div class="nr-billet nr-ap"><button type="button" class="nr-bl qui" data-nr="autre-cli"><span class="nr-rond">${rondDe(c)}</span><span class="t"><b>${esc(nomPlein(c))}</b><small>${esc(qui)}</small></span>${ico.dr}</button>`;
-    if (p && !V.prestaOuverte) h += `<button type="button" class="nr-bl" data-nr="presta-change"><span class="t"><small>Prestation</small><b>${esc(titre())}</b><small>${esc(dur(duree()))}, ${esc(euro(prix()))}</small></span>${ico.dr}</button>`;
+    const ca = commeAvant();
+    if (p && !V.prestaOuverte) h += `<button type="button" class="nr-bl" data-nr="presta-change"><span class="t">${ca ? `<small class="nr-ca">${esc(ca)}</small>` : "<small>Prestation</small>"}<b>${esc(titre())}</b><small>${esc(dur(duree()))}, ${esc(euro(prix()))}</small></span>${ico.dr}</button>`;
     return h + `</div>`;
   }
   function quandBillet() {
@@ -356,7 +368,7 @@
     const res = bases().filter(i => !q || sansAcc(L[i].nom).split(/[\s\-’']+/).some(m => m.startsWith(q)) || sansAcc(L[i].nom).includes(q));
     if (!res.length) return `<div class="nr-vide c">Aucune prestation « ${esc(V.q)} »</div>`;
     return GROUPES.map(g => { const l = res.filter(i => groupe(L[i]) === g).sort((a, b) => (N[L[b].nom] || 0) - (N[L[a].nom] || 0) || a - b); if (!l.length) return "";
-      return `<div class="nr-groupe">${g}</div><div class="nr-liste">${l.map(i => `<button type="button" class="nr-ligne${V.p === i ? " on" : ""}" data-nr="choisit" data-i="${i}"><span class="nom">${esc(L[i].nom)}${hb && hb.i === i ? '<span class="nr-hab">habituelle</span>' : ""}</span><span class="det">${esc(dur(+L[i].duree || 60))} · ${esc(euro(L[i].prix))}</span></button>`).join("")}</div>`; }).join("");
+      return `<div class="nr-groupe">${g}</div><div class="nr-liste">${l.map(i => `<button type="button" class="nr-ligne${V.p === i ? " on" : ""}" data-nr="choisit" data-i="${i}"><span class="nom">${esc(L[i].nom)}${hb && hb.i === i ? '<span class="nr-hab">comme avant</span>' : ""}</span><span class="det">${esc(dur(+L[i].duree || 60))} · ${esc(euro(L[i].prix))}</span></button>`).join("")}</div>`; }).join("");
   }
 
   const fiche = () => E.querySelector(".feuille .fc > .nr");
@@ -463,7 +475,7 @@
     const j0 = jourDe(V.jour); V.enCours = true; V.conflit = false; dessine();
     const lache = msg => { V.enCours = false; dessine(); if (msg) dit(msg); };
     try {
-      let cli = V.cli.neuve ? null : V.cli;
+      let cli = V.cli.neuve ? null : V.cli; const neuve = !cli;
       let fin = new Date(+deb + duree() * 6e4);
       const tp = cli && window.plusCliente ? plusCliente(cli) : 0; if (tp) fin = new Date(+fin + tp * 6e4);   /* 24/11 (D114) : son temps en plus */
       if (!force) {
@@ -483,10 +495,44 @@
       ferme(); S.jour = new Date(j0); S.lundi = lundiDe(j0); S.papY = null;
       try { await chargeSemaine(); } catch (x) {}
       rendu(); try { chargeVisites(); } catch (x) {}
-      dit(tp ? `Rendez-vous enregistré ✓, + ${tp} min pour ${nom || "elle"}` : "Rendez-vous enregistré ✓");
+      /* 12/12 (Marie) : une nouvelle fiche → la fenêtre se ferme, et en bas « Rendez-vous noté · Compléter la fiche de Léa ? » */
+      if (neuve && !apres) finFiche(cli);
+      else dit(tp ? `Rendez-vous enregistré ✓, + ${tp} min pour ${nom || "elle"}` : "Rendez-vous enregistré ✓");
       if (apres) try { apres(cli); } catch (x) { console.error(x); }
     } catch (x) { console.error(x); lache("Oups, ce n’est pas enregistré. Réessaie."); }
   }
+
+  /* ---------- 12/12 (Marie : « une fois que le rendez-vous est noté, que ça se finisse et qu'il y ait un petit truc : souhaitez-vous compléter la fiche de la cliente ») ----------
+     Seulement pour une NOUVELLE fiche (elle n'a que son prénom) : le bandeau du bas, au-dessus de la barre (à la place de « Déplacé à … · Annuler »),
+     une coche qui rebondit + « Rendez-vous noté » + « Compléter la fiche de Léa ? » + le bouton « Compléter » sous le pouce.
+     « Compléter » → sa fiche s'ouvre (prénom, nom, téléphone…). Rien touché : il s'en va seul après 8 s (pas tant que le doigt est dessus). */
+  let FB = null, fbMin = 0;
+  const fbCache = () => { clearTimeout(fbMin); if (FB) FB.classList.remove("on"); };
+  function finFiche(cli) {
+    if (!cli || !cli.id) return dit("Rendez-vous enregistré ✓");
+    if (!FB) {
+      FB = document.createElement("div"); FB.className = "nr-fin"; FB.setAttribute("role", "status");
+      FB.innerHTML = '<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg></i><span class="t"><b>Rendez-vous noté</b><span></span></span><button type="button">Compléter</button>';
+      FB.addEventListener("pointerdown", () => clearTimeout(fbMin));
+      FB.addEventListener("pointerup", () => { clearTimeout(fbMin); fbMin = setTimeout(fbCache, 3000); });
+    }
+    if (FB.parentNode !== E) E.appendChild(FB);
+    const nav = E.querySelector("nav.ong") || E.querySelector("nav");
+    let haut = 0, n = nav; while (n && n !== E) { haut += n.offsetTop; n = n.offsetParent; }
+    FB.style.bottom = (nav && n === E ? Math.round(E.clientHeight - haut + 12) : 24) + "px";
+    FB.querySelector(".t>span").textContent = `Compléter la fiche de ${prenomDe(cli) || "ta cliente"} ?`;
+    FB.querySelector("button").onclick = ev => { ev.stopPropagation(); fbCache();
+      if (typeof feuilleCliente !== "function" || !(S.clientes || []).some(x => x.id === cli.id)) return;
+      feuilleCliente(cli.id);
+      /* sa fiche s'ouvre directement sur les cases à remplir (le crayon « Modifier la fiche » touché pour elle) */
+      const m = E.querySelector('.feuille [data-fi="modifier"]'); if (m) m.click(); };
+    FB.classList.remove("on"); void FB.offsetWidth;
+    requestAnimationFrame(() => FB.classList.add("on"));
+    if (navigator.vibrate) navigator.vibrate(8);
+    clearTimeout(fbMin); fbMin = setTimeout(fbCache, 8000);
+  }
+  /* une fenêtre qui s'ouvre ou un autre onglet : le bandeau s'en va */
+  document.addEventListener("click", e => { if (FB && FB.classList.contains("on") && !e.target.closest(".nr-fin") && e.target.closest("[data-go], nav, [data-a]")) fbCache(); }, true);
 
   /* ---------- les touchers ---------- */
   const stop = e => { e.preventDefault(); e.stopImmediatePropagation(); };
@@ -515,7 +561,8 @@
       choisitCli(c); sortHeure(); dessine(); return;
     }
     if (a === "nouvelle") { const nom = V.cherche.trim(); if (!nom) return; V.cli = { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) }; V.cherche = ""; dessine(); return; }
-    if (a === "autre-cli") { V.cli = null; V.cherche = ""; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(true); return; }
+    /* 12/12 : changer de cliente efface la prestation qui venait d'elle (« comme avant ») ; celle que la pro a choisie elle-même reste */
+    if (a === "autre-cli") { if (!V.prestaFixe && V.cli && commeAvant() && bases().length > 1) { V.p = null; V.plus = []; V.prestaOuverte = false; } V.cli = null; V.cherche = ""; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(true); return; }
     if (a === "mode-cli") { if (!V.perso) return; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(); const q = nr.querySelector("#nr-cli"); if (q && b.classList.contains("nr-pil")) q.focus({ preventScroll: true }); return; }
     if (a === "perso" || a === "mode-perso") { if (V.perso) return; V.perso = true; V.cli = null; V.cherche = ""; dessine(); const q = nr.querySelector("#nr-quoi"); if (q) q.focus({ preventScroll: true }); return; }
     if (a === "pd") { const v = b.dataset.v; V.pd = /^\d+$/.test(v) ? +v : v; V.conflit = false; if (V.pd !== "jour") sortHeure(); dessine(); return; }
@@ -625,6 +672,26 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-bl .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 #E .nr-bl b{font:500 16px/1.25 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}#E .nr-bl.qui b{font-size:18px}
 #E .nr-bl small{font-size:12.5px;color:var(--n9-gris,#7A8699);line-height:1.3}
+#E .nr-bl small.nr-ca{color:${VERT};font-weight:500}
+/* 12/12 : le bandeau « Rendez-vous noté · Compléter la fiche de … ? » (même place et même allure que « Déplacé à … · Annuler », historique.js) */
+.nr-fin{position:absolute;left:50%;z-index:9999;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;
+  padding:7px 7px 7px 10px;border-radius:24px;background:rgb(47,76,122);color:#EEF3F8;font:400 13.5px/1.25 Jost,system-ui,sans-serif;
+  box-shadow:0 10px 30px rgba(20,25,40,.18),0 2px 6px rgba(20,25,40,.1);transform:translate(-50%,12px) scale(.96);opacity:0;
+  transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .2s ease,translate .42s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.nr-fin.on{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
+#E.bas-petit:not(.fe) .nr-fin{translate:0 13.28px}
+.nr-fin>i{flex:none;width:30px;height:30px;border-radius:50%;background:${VERT_F};display:grid;place-items:center;transform:scale(.4);opacity:0}
+.nr-fin.on>i{animation:nr-coche .45s cubic-bezier(.34,1.56,.64,1) .08s forwards}
+.nr-fin>i svg{width:18px;height:18px;fill:none;stroke:${VERT};stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20}
+.nr-fin.on>i svg{animation:nr-trait .3s ease-out .22s forwards}
+@keyframes nr-coche{to{transform:scale(1);opacity:1}}@keyframes nr-trait{to{stroke-dashoffset:0}}
+.nr-fin .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.nr-fin .t b{font-weight:600;font-size:14.5px}
+.nr-fin .t span{color:rgba(238,243,248,.82);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.nr-fin button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:#C8E6FC;color:#1C2B4B;font:600 15px Jost,system-ui,sans-serif;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+.nr-fin button:active{transform:scale(.95)}
+@media (prefers-reduced-motion:reduce){.nr-fin{transform:translate(-50%,0);transition:opacity .2s ease}.nr-fin>i,.nr-fin.on>i{animation:none;transform:none;opacity:1}.nr-fin>i svg,.nr-fin.on>i svg{animation:none;stroke-dashoffset:0}}
 #E .nr-bl>svg{width:16px;height:16px;flex:none;fill:none;stroke:#B9C3D0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-bl.qui .nr-rond{width:44px;height:44px;font-size:17px}
 #E .nr-billet+.nr-petits,#E .nr-billet+.nr-billet,#E .nr-petits+.nr-billet{margin-top:8px}
