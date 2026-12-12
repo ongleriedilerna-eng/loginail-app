@@ -2,10 +2,10 @@
    1 · Les petits chiffres (cloche de l'Accueil, sablier du Planning) étaient bleus en dur (#5B7AAA) : ils prennent la couleur de l'appli.
        Les gris des heures et des petites flèches étaient des gris bleutés de Ciel (#98A2B3, #B4BDCA) : ils prennent le gris de la couleur choisie.
        En Ciel, rien ne bouge (mêmes valeurs qu'avant).
-   2 · Le rendez-vous perso a la MÊME couleur qu'une cliente à venir, avec un signe en plus (version choisie par Marie, voir STYLE).
+   2 · Le rendez-vous perso a la MÊME couleur qu'une cliente à venir, avec un signe en plus (D268 : sans le trait de gauche, un petit cadenas).
    Chargé en dernier ; ne touche qu'au dessin. */
 (function () {
-  const STYLE = "c";   /* 12/12 : rayures (A) et pointillés (B) refusés par Marie ; c = rose + petit cadenas · d = gris de la couleur de l'appli */
+  const STYLE = "c";   /* 12/12 (D268) : Marie choisit le petit cadenas (rayures, pointillés et gris refusés) */
   const de = document.documentElement;
   /* Ciel garde ses valeurs d'avant ; les autres couleurs prennent les leurs */
   const suit = () => { const acc = (de.style.getPropertyValue("--v-acc") || "").trim().toUpperCase(); de.classList.toggle("tn-ciel", !acc || acc === "#2F4C7A"); };
@@ -33,12 +33,6 @@ ${JOUR}::before,${SEM}::after{display:none!important}
 ${JOUR}{padding-left:29px!important}${JOUR}::after{${ico("50%", "left:10px", 14, .9)};margin-top:-7.5px;display:block!important}
 ${SEM}::before{${ico("4px", "right:3px", 10, .85)};display:block!important}
 ${MD}::after{${ico("4px", "right:4px", 11, .85)};display:block!important}
-`;
-  } else {   /* D · le gris de la couleur de l'appli, sans le trait à gauche : seules les clientes sont en couleur */
-    css += `
-${JOUR}:not(.eg-passe),${SEM}:not(.eg-passe),${MD}{background:color-mix(in srgb,var(--v-doux,#776D64) 15%,#fff)!important;color:var(--v-fonce)!important}
-${JOUR}.eg-passe,${SEM}.eg-passe{background:color-mix(in srgb,var(--v-doux,#776D64) 8%,#fff)!important}
-${JOUR}::before,${SEM}::after{display:none!important}
 `;
   }
   const st = document.createElement("style"); st.id = "perso-visible"; st.textContent = css; document.head.appendChild(st);
