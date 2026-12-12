@@ -98,7 +98,9 @@ ${AG} .av-g .av-b.bloc{background:repeating-linear-gradient(135deg,#ECEEF1 0 6px
 html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso{background:var(--n9-nuit,#1F2B40)!important;color:#fff!important}html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso *{color:#fff!important}
 ${AG} .av-g .av-b.eg-passe{opacity:.55!important}
 /* 07/12 (Marie) : le rendez-vous perso passé s'atténue lui aussi : le bleu nuit devient un bleu pâle, comme une cliente passée devient pâle */
-html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc.eg-passe:not(.fixp-ferme),html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso.eg-passe{background:color-mix(in srgb,var(--n9-nuit,#1F2B40) 30%,#fff)!important;transition:background .3s}
+html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc.eg-passe:not(.fixp-ferme),html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso.eg-passe{background:color-mix(in srgb,var(--n9-nuit,#1F2B40) 30%,#fff)!important}
+/* 12/12 (Marie, vidéo : « ça clignait chelou, les rendez-vous perso ») : plus de fondu de 0,3 s vers le pâli ; à chaque dessin de la semaine
+   (glisser, relecture), le perso passé repartait foncé puis pâlissait en fondu = un clignotement */
 html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc.eg-passe:not(.fixp-ferme)::before{background:rgba(255,255,255,.5)}
 ${AG} .av-g .av-b.eg-suiv{background:var(--n9-bleu)!important}
 ${AG} .av-g .av-b.eg-suiv>span{color:#fff!important}
@@ -154,13 +156,19 @@ html.v9 body #E .feuille.v9r-nr .pq-mois b{font:700 13.5px LoginailTitre,Jost,sa
   /* 07/12 (Marie : « une fois que le temps est passé pour le rdv perso, il faut qu'il soit atténué de la même manière ») :
      les rendez-vous des clientes ET les rendez-vous perso pâlissent une fois l'heure de fin passée ; les jours « Fermé » restent comme avant */
   const pali = r => !!r.cliente_id || !/^Fermé/.test(r.titre || "");
+  /* 12/12 : la semaine voisine qu'on fait glisser (agenda-vues.js) arrive déjà pâlie là où il faut (avant : foncée, puis pâlie en arrivant) */
+  (window.__voisinDeco = window.__voisinDeco || []).push((f, j, rdv) => { const now = Date.now();
+    let suiv = null, t = Infinity;
+    f.querySelectorAll(".av-b[data-rdv]").forEach(b => { const r = (rdv || []).find(x => String(x.id) === String(b.dataset.rdv)); b.classList.toggle("eg-passe", !!(r && pali(r) && +new Date(r.fin) <= now));
+      if (r && r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), new Date()) && +new Date(r.debut) > now && +new Date(r.debut) < t) { t = +new Date(r.debut); suiv = b; } });
+    f.querySelectorAll(".av-b[data-rdv]").forEach(b => b.classList.toggle("eg-suiv", b === suiv)); });
   const marque = () => {
     const v = E.querySelector('.vue.on[data-p="ag"]'); if (!v) return;
     const now = Date.now();
     /* Jour : un rendez-vous fini (l'heure de fin est passée) est pâli */
     v.querySelectorAll(".pap>.pr[data-rdv]").forEach(x => { const r = leRdv(x.dataset.rdv); x.classList.toggle("eg-passe", !!(r && pali(r) && +new Date(r.fin) <= now)); });
     /* Semaine : pareil, et la prochaine cliente d'aujourd'hui en foncé */
-    const bs = [...v.querySelectorAll(".av-g .av-b[data-rdv]")]; if (!bs.length) return;
+    const bs = [...v.querySelectorAll(".av-g .av-b[data-rdv]")].filter(b => !b.closest(".av-voisin")); if (!bs.length) return;   /* la semaine qui glisse : posé à sa création (plus bas) */
     let suiv = null, t = Infinity;
     bs.forEach(b => { const r = leRdv(b.dataset.rdv); const p = !!(r && pali(r) && +new Date(r.fin) <= now); b.classList.toggle("eg-passe", p);
       if (r && r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), new Date()) && +new Date(r.debut) > now && +new Date(r.debut) < t) { t = +new Date(r.debut); suiv = b; } });
@@ -211,8 +219,8 @@ html.v9 body #E .feuille.v9r-nr .pq-mois b{font:700 13.5px LoginailTitre,Jost,sa
   };
   new MutationObserver(() => { try { feuilles(); } catch (e) { console.warn(e); } }).observe(E, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 
-  let mt = 0;
-  new MutationObserver(() => { if (mt) return; mt = requestAnimationFrame(() => { mt = 0; try { if (S.onglet === "ag") marque(); } catch (e) { console.warn(e); } }); })
+  /* 12/12 (Marie : « ça clignait ») : posé tout de suite après le dessin (avant : à l'image suivante, le perso passé pouvait se montrer foncé) */
+  new MutationObserver(() => { try { if (S.onglet === "ag") marque(); } catch (e) { console.warn(e); } })
     .observe(E, { childList: true, subtree: true });
   setInterval(() => { try { if (S.onglet === "ag" && !document.hidden) marque(); } catch (e) {} }, 30000);
 })();

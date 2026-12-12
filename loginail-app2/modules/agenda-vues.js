@@ -642,7 +642,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     el.style.setProperty("margin", "0", "important");
     /* 12/12 (Marie, vidéo : la semaine « sautait » en arrivant) : ce que les autres modules ajoutent au Planning (jours fermés hachurés,
        rond du jour choisi, jours fériés) est posé dès le glissé, pas seulement au 2e dessin. Chaque module s'inscrit dans window.__voisinDeco. */
-    if (mode !== "mois") { const jv = mode === "3j" ? plusJours(S.jour, 3 * d) : plusJours(S.jour, 7 * d); (window.__voisinDeco || []).forEach(fn => { try { fn(el, jv); } catch (x) { console.error(x); } }); }
+    if (mode !== "mois") { const jv = mode === "3j" ? plusJours(S.jour, 3 * d) : plusJours(S.jour, 7 * d); (window.__voisinDeco || []).forEach(fn => { try { fn(el, jv, rdv); } catch (x) { console.error(x); } }); }
     z.after(el);
     if (el.hasAttribute("data-debut")) { repartit(el, z.offsetHeight); const g0 = z.classList.contains("defile") && el.classList.contains("defile"); el.scrollTop = g0 ? z.scrollTop : 0; }
     return { el, lundi, rdv };
