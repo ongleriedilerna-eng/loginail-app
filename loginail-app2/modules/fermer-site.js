@@ -39,6 +39,9 @@
     const VOIR = voir ? `<button class="btn clair fs-b" data-fs="voir">Voir ma journée</button>` : "";
     /* 11/12 (autre session, Marie : « même si ce jour-là est fermé, je devrais pouvoir noter des rdv à la main ») : gardé ici aussi */
     const NOTER = typeof window.ouvreNouveauRdv === "function" ? `<button class="btn clair fs-b" data-fs="noter">Noter un rendez-vous ce jour-là</button>` : "";
+    /* 12/12 (Marie : « fermer ce jour et 2-3 jours à côté ») : la grande fenêtre « Fermer mon salon » (suite.js), en Mois, ce jour déjà choisi ;
+       elle touche ou glisse sur les jours d'à côté. data-plus : jour-complet.js ne cache pas ce bouton. */
+    const dj = debutJ(d), PLUS = `<button class="btn clair fs-b" data-su="conges" data-plus="1" data-j="${dj.getFullYear()}-${String(dj.getMonth() + 1).padStart(2, "0")}-${String(dj.getDate()).padStart(2, "0")}">Fermer plusieurs jours</button>`;
     let corps;
     if (tout) corps = `<div class="sous">Fermé sur ton site</div>
       <div class="jc-note fs-t">Ton site ne prend aucune réservation ce jour-là. Toi, tu peux toujours noter une cliente.</div>
@@ -46,10 +49,10 @@
     else if (partiel) corps = `<div class="sous">${qui} · fermé ${moment} sur ton site</div>
       <div class="jc-note fs-t">Ton site ne prend personne ${moment}.${garde}</div>
       <button class="btn fs-b" data-fs="ferme">Fermer toute la journée sur mon site</button>
-      <button class="btn clair fs-b" data-fs="rouvre">Rouvrir ${moment} sur mon site</button>${NOTER}${VOIR}`;
+      <button class="btn clair fs-b" data-fs="rouvre">Rouvrir ${moment} sur mon site</button>${PLUS}${NOTER}${VOIR}`;
     else corps = `<div class="sous">${qui}</div>
       <div class="jc-note fs-t">Si tu le fermes, ton site ne prend plus de réservation ce jour-là.${garde} Toi, tu peux toujours noter une cliente.</div>
-      <button class="btn fs-b" data-fs="ferme">Fermer ce jour sur mon site</button>${VOIR}`;
+      <button class="btn fs-b" data-fs="ferme">Fermer ce jour sur mon site</button>${PLUS}${VOIR}`;
     ouvre(`<h3 class="fs-titre">${esc(nomJ(d))}</h3>${corps}`);
   }
 
