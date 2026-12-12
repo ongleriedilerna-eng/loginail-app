@@ -293,7 +293,8 @@ function vueAgenda() {
   h += `<div class="nav-sem"${fermeJ ? " data-ferme" : ""}><button data-a="sem" data-n="-7" aria-label="Semaine d’avant">‹</button><span>Du ${L.getDate()} ${MOIS[L.getMonth()]} au ${F.getDate()} ${MOIS[F.getMonth()]}</span><button data-a="sem" data-n="7" aria-label="Semaine d’après">›</button></div>`;
   h += '<div class="semaine">' + [0, 1, 2, 3, 4, 5, 6].map(i => { const d = plusJours(L, i), n = S.rdv.filter(r => memeJour(new Date(r.debut), d) && r.statut !== "annule").length;
     return `<button class="${n ? "plein" : ""}${memeJour(d, j) ? " on" : ""}" data-jour="${d.toISOString()}"><small>${memeJour(d, new Date()) ? "auj." : COURT[i]}</small><b>${d.getDate()}</b><i></i></button>`; }).join("") + "</div>";
-  const duJour = S.rdv.filter(r => memeJour(new Date(r.debut), j));
+  /* 12/12 (Marie : « ça sert à rien que ça reste affiché ») : un rendez-vous annulé ne s'affiche plus dans le Jour, comme en Semaine et en Mois ; il reste dans la cloche, l'historique et la fiche de la cliente */
+  const duJour = S.rdv.filter(r => memeJour(new Date(r.debut), j) && r.statut !== "annule");
   h += `<div class="k">${JOURS[(j.getDay() + 6) % 7]} ${j.getDate()} ${MOIS[j.getMonth()]} · ${duJour.filter(r => r.statut !== "annule").length} rendez-vous</div>`;
   let g = '<div class="pap">';
   for (let m = OUV; m < FERM; m += 30) g += `<div class="pl${m % 60 ? "" : " plein"}" data-a="creneau" data-m="${m}">${m % 60 ? "" : `<span>${m / 60}h</span>`}</div>`;
