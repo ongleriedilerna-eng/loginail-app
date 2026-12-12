@@ -21,11 +21,14 @@
   const ferie = d => { d = new Date(d); return liste(d.getFullYear())[(d.getMonth() + 1) + "-" + d.getDate()] || ""; };
   window.jourFerie = ferie;
 
+  /* 12/12 : aussi sur la semaine voisine qu'on fait glisser (agenda-vues.js) */
+  const ecritSem = f => f.querySelectorAll(".av-g .av-tj[data-av-j]").forEach(b => { if (b.querySelector(".fer-n")) return; const n = ferie(b.dataset.avJ); if (n) { b.insertAdjacentHTML("beforeend", `<span class="fer-n">${n}</span>`); b.setAttribute("aria-label", b.getAttribute("aria-label") + " (" + n + ", férié)"); } });
+  (window.__voisinDeco = window.__voisinDeco || []).push(f => ecritSem(f));
   const ag0 = VUES.ag;
   VUES.ag = () => {
     const h = ag0(), f = document.createElement("div"); f.innerHTML = h;
     /* vue Semaine : sous le jour, dans l'en-tête de la colonne */
-    f.querySelectorAll(".av-g .av-tj[data-av-j]").forEach(b => { const n = ferie(b.dataset.avJ); if (n) { b.insertAdjacentHTML("beforeend", `<span class="fer-n">${n}</span>`); b.setAttribute("aria-label", b.getAttribute("aria-label") + " (" + n + ", férié)"); } });
+    ecritSem(f);
     /* vue Mois : le nom à la place du « 2 rdv » s'il n'y en a pas, sinon dans la bulle d'aide */
     f.querySelectorAll(".av-m button[data-av-j]").forEach(b => { const n = ferie(b.dataset.avJ); if (!n) return; b.classList.add("fer-j"); b.title = n; const i = b.querySelector("i"); if (i && !i.textContent.trim()) i.textContent = n; });
     /* vue Jour : à droite du titre du jour (« Vendredi 25 · Noël ») */

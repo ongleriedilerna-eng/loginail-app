@@ -606,7 +606,11 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       try {
         const { data, error } = await sb.from("rendez_vous").select(SEL).gte("debut", l.toISOString()).lt("debut", plusJours(l, 7).toISOString()).order("debut");
         if (error || n !== tourAv) return;
-        AVANCE.set(k, (data || []).filter(r => !SUPP[r.id]));
+        /* 12/12 (Marie, vidéo : des grandes barres « 🔒 Journée fermée » en glissant) : les verrous ne sont pas des rendez-vous,
+           ils vont à jour-complet.js (qui hachure ces jours-là), comme pour la semaine affichée */
+        const est = window.__estVerrou || (() => false), lu = (data || []).filter(r => !SUPP[r.id]);
+        if (window.__jcVerrous) window.__jcVerrous(l, lu.filter(est));
+        AVANCE.set(k, lu.filter(r => !est(r)));
       } catch (e) { /* sans réseau : la voisine se dessine comme avant, puis se relit */ }
     });
   };
@@ -615,7 +619,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       AVANCE.clear(); tourAv++;
       const r = await cs0.apply(this, arguments);
       const l = S.lundi, f = plusJours(l, 7);
-      AVANCE.set(+l, (S.rdv || []).filter(x => new Date(x.debut) >= l && new Date(x.debut) < f));
+      AVANCE.set(+l, (S.rdv || []).filter(x => new Date(x.debut) >= l && new Date(x.debut) < f && !(window.__estVerrou && window.__estVerrou(x))));
       setTimeout(lisAvance, 0);
       return r;
     }; }
@@ -626,7 +630,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       const j3 = mode === "3j" ? plusJours(S.jour, 3 * d) : null;   /* 07/12 : en 3 jours, les 3 jours d'après (ou d'avant) */
       lundi = j3 ? lundiDe(j3) : plusJours(S.lundi, 7 * d); const f = plusJours(lundi, 7), avant = { lundi: S.lundi, rdv: S.rdv, jour: S.jour };
       const lu = AVANCE.get(+lundi);
-      rdv = lu ? lu.slice() : (S.tous || []).filter(r => new Date(r.debut) >= lundi && new Date(r.debut) < f).map(r => Object.assign({}, r, { clientes: r.clientes || (S.clientes || []).find(c => c.id === r.cliente_id) }));
+      rdv = lu ? lu.slice() : (S.tous || []).filter(r => new Date(r.debut) >= lundi && new Date(r.debut) < f && !(window.__estVerrou && window.__estVerrou(r))).map(r => Object.assign({}, r, { clientes: r.clientes || (S.clientes || []).find(c => c.id === r.cliente_id) }));
       try { S.lundi = lundi; S.rdv = rdv; if (j3) S.jour = j3; h = grille(); } finally { Object.assign(S, avant); }
     }
     entre = e0;
@@ -636,6 +640,9 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     /* 06/12 (Marie : « le carré de la semaine bouge un peu ») : la semaine a une marge de −10 px « !important » (egal-planning.js) ;
        la voisine la gardait en plus de sa place → elle arrivait 10 px trop à gauche et sautait à la fin du glissé */
     el.style.setProperty("margin", "0", "important");
+    /* 12/12 (Marie, vidéo : la semaine « sautait » en arrivant) : ce que les autres modules ajoutent au Planning (jours fermés hachurés,
+       rond du jour choisi, jours fériés) est posé dès le glissé, pas seulement au 2e dessin. Chaque module s'inscrit dans window.__voisinDeco. */
+    if (mode !== "mois") { const jv = mode === "3j" ? plusJours(S.jour, 3 * d) : plusJours(S.jour, 7 * d); (window.__voisinDeco || []).forEach(fn => { try { fn(el, jv); } catch (x) { console.error(x); } }); }
     z.after(el);
     if (el.hasAttribute("data-debut")) { repartit(el, z.offsetHeight); const g0 = z.classList.contains("defile") && el.classList.contains("defile"); el.scrollTop = g0 ? z.scrollTop : 0; }
     return { el, lundi, rdv };
@@ -688,6 +695,15 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     const va = !annule && (loin > Math.min(72, g.pas * .22) ? vit * d < .3 : loin > 18 && (-vit * d > .4 || (vit * d <= 0 && t - g.t0 < 250)));
     if (va && !g.v[d]) { g.v[d] = voisin(g.z, d); deplace(g.v[d].el, g.dx + d * g.pas); g.v[d].el.offsetWidth; }
     if (va) g.v[d].el.style.visibility = "";
+    /* 12/12 (Marie, vidéo : « 15 rendez-vous » restait écrit sur la nouvelle semaine, puis passait à 18) : le nombre change dès qu'elle lâche */
+    if (va && mode !== "mois") {
+      const k = [...E.querySelectorAll('.vue.on[data-p="ag"] .k')].find(x => /rendez-vous/.test(x.textContent));
+      if (k) {
+        const L = mode === "3j" ? plusJours(S.jour, 3 * d) : g.v[d].lundi, fin = plusJours(L, mode === "3j" ? 3 : 7);
+        const n = (g.v[d].rdv || []).filter(r => r.cliente_id && r.statut !== "annule" && new Date(r.debut) >= L && new Date(r.debut) < fin).length;
+        k.textContent = mode === "3j" ? (n ? `${n} rendez-vous sur 3 jours` : "Aucun rendez-vous sur ces 3 jours") : (n ? `${n} rendez-vous cette semaine` : "Aucun rendez-vous cette semaine");
+      }
+    }
     const but = va ? -d * g.pas : 0, ms = calmeG.matches ? 1 : Math.max(150, Math.min(320, Math.abs(but - g.dx) / Math.max(Math.abs(vit), .9) * 2.4));
     const trans = `transform ${ms}ms cubic-bezier(.22,.8,.28,1)`;
     deplace(g.z, but, trans);

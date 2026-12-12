@@ -63,6 +63,12 @@
     VER = VER.filter(v => new Date(v.debut) < de || new Date(v.debut) >= a); trie(); return r; };
   const cv0 = chargeVisites; chargeVisites = async function () { const r = await cv0.apply(this, arguments); trie(); return r; };
   trie();
+  /* 12/12 (Marie, vidéo : en glissant la semaine, des grandes barres « 🔒 Journée fermée » puis tout qui se redessine) :
+     la semaine lue à l'avance (agenda-vues.js) range ici ses verrous, comme chargeSemaine ; de = lundi de cette semaine-là */
+  window.__jcVerrous = (de, liste) => {
+    const a = plusJours(de, 7);
+    VER = VER.filter(v => new Date(v.debut) < de || new Date(v.debut) >= a).concat((liste || []).filter(r => estVerrou(r) && r.statut !== "annule"));
+  };
 
   /* ---------- l'état d'un jour ---------- */
   const debutJ = j => { const d = new Date(j); d.setHours(0, 0, 0, 0); return d; };
@@ -92,9 +98,12 @@
     }
     /* 24/11 nuit (Marie : « le jour où je suis fermée, le carré au lieu de noir, grisé ») : un jour fermé dans ses horaires, choisi = carré gris */
     f.querySelectorAll(".semaine button[data-jour]").forEach(b => { if (horaireFerme(new Date(b.dataset.jour))) b.classList.add("jc-off"); });
-    f.querySelectorAll(".av-col[data-av-j]").forEach(c => { if (etat(new Date(c.dataset.avJ)).k !== "ouvert") c.classList.add("jc-ferme"); });
+    hachure(f);
     return f.innerHTML;
   };
+  /* les colonnes d'un jour fermé ou complet, hachurées ; aussi sur la semaine voisine qu'on fait glisser (agenda-vues.js) */
+  const hachure = f => f.querySelectorAll(".av-col[data-av-j]").forEach(c => { if (etat(new Date(c.dataset.avJ)).k !== "ouvert") c.classList.add("jc-ferme"); });
+  (window.__voisinDeco = window.__voisinDeco || []).push(f => hachure(f));
 
   /* ---------- 24/11 soir (Marie : « ça prend trop de place… un petit rond à côté du + ») : le cadenas à gauche du « + » ----------
      Ouvert = rond blanc, cadenas ouvert ; fermée ou complète = rond foncé, cadenas fermé. Toucher = la question (fermer / rouvrir / le maximum). */

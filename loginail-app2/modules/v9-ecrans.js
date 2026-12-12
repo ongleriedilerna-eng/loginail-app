@@ -251,6 +251,8 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
     return m >= 0 ? h.slice(0, m) + r + h.slice(m) : h.replace('<div class="v-ronds">', '<div class="v-ronds">' + r); };
 
   /* ---------- PLANNING (Marie : « si on a le rond dans Jour sur les chiffres, je veux le rond aussi dans Semaine et Mois ») ---------- */
+  /* 12/12 : le rond du jour choisi aussi sur la semaine voisine qu'on fait glisser (agenda-vues.js) ; j = le jour qui sera choisi en arrivant */
+  (window.__voisinDeco = window.__voisinDeco || []).push((f, j) => f.querySelectorAll("button.av-tj[data-av-j]").forEach(b => { if (memeJour(new Date(b.dataset.avJ), j)) b.classList.add("v9-sel"); }));
   const ag1 = VUES.ag;
   VUES.ag = () => {
     const h = ag1(); if (!/data-av-j/.test(h)) return h;
