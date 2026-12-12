@@ -177,8 +177,9 @@
       <span class="po-k">${TABLE && cree ? "Ton compte pro" : cree ? "Crée ton compte pro" : "Contente de te revoir"}</span><h2 class="po-n">Ton <em>e-mail</em></h2>
       <p>${TABLE && cree ? "On t’envoie un code. Pas de mot de passe à retenir." : cree ? "On t’envoie un code pour créer ton compte. Pas de mot de passe à retenir." : "Le même que d’habitude :<br>on t’envoie un code pour te connecter."}</p>
       ${TABLE ? "" : `<button class="po-btn apple" data-po="apple">${POMME}Continuer avec Apple</button><div class="po-ou">ou</div>`}
-      <input class="po-saisie" id="po-m" type="email" inputmode="email" enterkeyhint="send" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ton@adresse.fr" value="${esc(s.mail || "")}">
-      <button class="po-btn nacre" data-po="envoi"${/^\S+@\S+\.\S+$/.test(s.mail || "") ? "" : " disabled"}>Recevoir mon code</button>
+      <input class="po-saisie" id="po-m" type="email" inputmode="email" enterkeyhint="send" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ton@adresse.fr" aria-describedby="po-m-aide" value="${esc(s.mail || "")}">
+      <div class="po-err po-msg" id="po-m-aide" role="alert"></div>
+      <button class="po-btn nacre" data-po="envoi">Recevoir mon code</button>
       <div class="po-bas">${legal}</div></div></div>`; },
     code: () => { const s = lis(), cree = PO.mode === "cree"; return `<div class="po po-b po-code">${photo()}<div class="po-f">
       <div class="po-tete"><button class="po-retour" data-po="compte" aria-label="Retour">‹</button>${cree && !TABLE ? prog3(1) : ""}</div>
@@ -190,8 +191,9 @@
       <div class="po-tete">${prog3(2)}</div>
       <span class="po-k">Faisons connaissance</span><h2 class="po-n">Comment tu<br><em>t’appelles ?</em></h2>
       <p>Ton prénom, pour que ton appli te dise bonjour.</p>
-      <input class="po-saisie" id="po-p" enterkeyhint="next" autocomplete="given-name" autocapitalize="words" placeholder="Ton prénom" value="${esc(s.prenom || "")}">
-      <button class="po-btn nacre" data-po="prenom-ok"${(s.prenom || "").trim() ? "" : " disabled"}>Continuer</button></div></div>`; },
+      <input class="po-saisie" id="po-p" enterkeyhint="next" autocomplete="given-name" autocapitalize="words" placeholder="Ton prénom" aria-describedby="po-p-aide" value="${esc(s.prenom || "")}">
+      <div class="po-err po-msg" id="po-p-aide" role="alert"></div>
+      <button class="po-btn nacre" data-po="prenom-ok">Continuer</button></div></div>`; },
     enchantee: () => { const p = Maj(lis().prenom || (S.user && S.user.user_metadata && S.user.user_metadata.prenom) || ""); return `<div class="po po-fin">
       <span class="po-eto">•</span><span class="po-k">✓ Ton compte est créé</span>
       <h2 class="po-n po-une" id="po-une">Enchantée${p ? `, <em>${esc(p)}</em>` : ""}</h2>
@@ -261,13 +263,13 @@
     if (k === "choix" && E1 === "notif" && !RM()) { const L = $(".po-nl", E); let i = 1; const t = setInterval(() => { if (!L || !L.isConnected) return clearInterval(t);
       L.insertAdjacentHTML("afterbegin", NOTIF(NOTIFS[i])); i = (i + 1) % NOTIFS.length; const n = L.children; if (n.length > 3) { const v = n[n.length - 1]; v.classList.add("part"); setTimeout(() => v.remove(), 500); } }, 2400); }
     const el = E.querySelector(".po"); if (el && sens !== 0 && !RM()) el.classList.add(sens < 0 ? "entreG" : "entre");
-    if (k === "compte") { const i = $("#po-m", E); i.addEventListener("input", () => { $('[data-po="envoi"]', E).disabled = !/^\S+@\S+\.\S+$/.test(i.value.trim()); }); setTimeout(() => { if (!i.value) i.focus(); }, 420); }
+    if (k === "compte") { const i = $("#po-m", E); i.addEventListener("input", () => { if (i.classList.contains("faux")) aide(i, aideMail(i.value), false); }); setTimeout(() => { if (!i.value) i.focus(); }, 420); }
     if (k === "code") code6();
     if (k === "choix" && E1 === "m" && !RM()) { const S = [...E.querySelectorAll(".po-mcb span")], P = [...E.querySelectorAll(".po-mcp i")]; let i = 0;
       const t = setInterval(() => { if (!S[0] || !S[0].isConnected) return clearInterval(t); const a = S[i]; a.classList.remove("on"); a.classList.add("sort"); P[i].classList.remove("on");
         i = (i + 1) % S.length; S[i].classList.remove("sort"); S[i].classList.add("on"); P[i].classList.add("on"); setTimeout(() => a.classList.remove("sort"), 600); }, 1900); }
     if (k === "choix" && E1 === "d") { const L = [...E.querySelectorAll(".po-vt.m img")]; let i = 0; const t = setInterval(() => { if (!L[0] || !L[0].isConnected) return clearInterval(t); L[i].classList.remove("on"); i = (i + 1) % L.length; L[i].classList.add("on"); }, 2600); }
-    if (k === "prenom") { const i = $("#po-p", E); i.addEventListener("input", () => { $('[data-po="prenom-ok"]', E).disabled = !i.value.trim(); }); setTimeout(() => i.focus(), 420); }
+    if (k === "prenom") { const i = $("#po-p", E); i.addEventListener("input", () => { if (i.classList.contains("faux")) aide(i, i.value.trim() ? "" : "Écris ton prénom.", false); }); setTimeout(() => i.focus(), 420); }
     if (k === "enchantee") { uneLigne(); setTimeout(paillettes, 250); }
     if (k === "lien") { const i = $("#po-l", E); i.addEventListener("input", () => { const b = $('[data-po="prepare"]', E); if (b) b.disabled = !i.value.trim(); $(".po-err", E).textContent = ""; }); }
     if (!["prepare", "choix"].includes(k)) note({ e: k === "plustard" ? "abo" : k });
@@ -446,8 +448,38 @@
   });
 
   /* ---------- le compte : e-mail, code, prénom ---------- */
+  /* 12/12 (idées des vidéos, Marie : « Oui, l'inscription ») : plus de bouton grisé sans dire pourquoi. Le bouton est toujours actif ;
+     si quelque chose manque, une phrase sous la case dit EXACTEMENT quoi (« Il manque le @ »), la case se borde de rouge et tremble un peu,
+     puis la phrase se met à jour pendant qu'elle tape et disparaît quand c'est bon. */
+  const DOM = ["gmail.com", "hotmail.fr", "hotmail.com", "outlook.fr", "outlook.com", "icloud.com", "yahoo.fr", "yahoo.com", "orange.fr", "free.fr", "sfr.fr",
+    "laposte.net", "wanadoo.fr", "live.fr", "live.com", "msn.com", "me.com", "bbox.fr", "neuf.fr", "aol.com", "protonmail.com", "gmx.fr"];
+  const ecart = (a, b) => { const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; };
+  function aideMail(v) { v = String(v || "").trim();
+    if (!v) return "Écris ton adresse e-mail.";
+    if (/\s/.test(v)) return "Enlève l’espace dans ton adresse.";
+    const n = (v.match(/@/g) || []).length;
+    if (!n) return "Il manque le @ (exemple : lea@gmail.com).";
+    if (n > 1) return "Il y a deux @ : garde-en un seul.";
+    const [a, d] = v.split("@");
+    if (!a) return "Il manque le début, avant le @.";
+    if (!d) return "Il manque la fin, après le @ (exemple : gmail.com).";
+    if (!/^[^.]+(\.[^.]+)*\.[a-z]{2,}$/i.test(d)) return "Il manque la fin, par exemple .fr ou .com.";
+    const dl = d.toLowerCase(); if (DOM.includes(dl)) return "";
+    const pres = DOM.map(x => [x, ecart(dl, x)]).filter(([x, e]) => e > 0 && e <= (x.length > 7 ? 2 : 1)).sort((x, y) => x[1] - y[1])[0];
+    return pres ? { txt: `Tu voulais dire <b>${esc(a)}@${pres[0]}</b> ?`, corr: `${a}@${pres[0]}` } : ""; }
+  function aide(i, a, secoue) { const z = $("#" + i.id + "-aide", E); if (!z) return;
+    if (!a) { z.innerHTML = ""; i.classList.remove("faux"); i.removeAttribute("aria-invalid"); return; }
+    z.innerHTML = typeof a === "string" ? esc(a) : `${a.txt} <button type="button" class="po-corr">Corriger</button>`;
+    const c = z.querySelector(".po-corr"); if (c) c.onclick = () => { i.value = a.corr; aide(i, "", false); i.focus(); };
+    i.classList.add("faux"); i.setAttribute("aria-invalid", "true");
+    if (secoue && !RM()) { i.classList.remove("tremble"); void i.offsetWidth; i.classList.add("tremble"); }
+    if (secoue) i.focus(); }
   async function envoi(b, re) {
     const s = lis(), m = re ? s.mail : ($("#po-m", E).value || "").trim();
+    if (!re) { const i = $("#po-m", E), a = aideMail(m);
+      /* une faute de frappe probable (gmial.com) : on la propose une fois ; si elle touche encore « Recevoir mon code », on envoie quand même */
+      if (a && !(a.corr && i.dataset.vu === m)) { i.dataset.vu = m; return aide(i, a, true); } aide(i, "", false); }
     if (!/^\S+@\S+\.\S+$/.test(m || "")) return dit("Vérifie ton adresse e-mail");
     const t0 = b.textContent; b.disabled = true; b.textContent = re ? "Envoi…" : "Un instant…";
     const { error } = await sb.auth.signInWithOtp({ email: m, options: { shouldCreateUser: PO.mode === "cree", data: { appli: 1 },
@@ -500,7 +532,7 @@
     } finally { enCours = false; }
   }
   async function prenomOk(b) {
-    const p = Maj(($("#po-p", E).value || "").slice(0, 40)); if (!p) return;
+    const p = Maj(($("#po-p", E).value || "").slice(0, 40)); if (!p) return aide($("#po-p", E), "Écris ton prénom.", true);
     b.disabled = true; note({ prenom: p });
     if (!ESSAI) try { await sb.auth.updateUser({ data: { prenom: p } }); } catch (e) { console.error(e); }
     montre("enchantee");
@@ -627,6 +659,11 @@
 #E .po-coller{display:block;width:100%;height:46px;margin-top:10px;border:0;border-radius:14px;background:#F5E6E4;color:#7A1F33;font:500 14px Jost,sans-serif;cursor:pointer}
 #E .po-coller:active{transform:scale(.98)}
 #E .po-err{min-height:0;font-size:13px;color:#A03A4A;line-height:1.4;margin-top:8px}#E .po-err:empty{margin:0}
+#E .po-msg{font-size:14px;text-align:left;padding:0 4px;margin-top:8px}#E .po-msg b{font-weight:600}
+#E .po-corr{border:0;background:none;padding:12px 8px;margin:-12px 0 -12px 0;font:600 14px Jost,sans-serif;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html #E .po-saisie.faux,html #E .po-f .po-saisie.faux{box-shadow:0 0 0 2px #C9505F,0 8px 20px -16px rgba(160,58,74,.45)!important}
+#E .po-saisie.tremble{animation:poTremble .32s cubic-bezier(.36,.07,.19,.97)}
+@keyframes poTremble{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 #E .po-ou5{font-size:12px;color:#8A817A;margin-top:16px}
 #E .po-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 #E .po-grille button{display:flex;align-items:center;justify-content:center;border:0;background:#fff;border-radius:99px;padding:9px 4px;font:400 13px Jost,sans-serif;color:#1E1C1B;white-space:nowrap;box-shadow:0 0 0 1px #E6DDD6;cursor:pointer;transition:background .15s,color .15s}
