@@ -110,21 +110,29 @@
     if (cur <= .3 && enCours) return;   /* rechargement silencieux en cours (retour dans l'appli) : on ne tire pas par-dessus */
     vue = E.querySelector(".vue.on"); sh = HAUT();
     if (cur > .3 || charge) return;   /* 09/12 : pendant le chargement, son doigt fait défiler normalement (l'iPhone s'en occupe), le rond finit seul */
-    raw0 = 0; cur = 0; mesureAncre();
+    stop(); raw0 = 0; cur = 0; mesureAncre(); sc = rebondit(ev.target); suit = !sc;
     y0 = ev.touches[0].clientY; x0 = ev.touches[0].clientX; pts = [];
   }, { passive: true });
   /* 09/12 : le doigt n'est plus jamais retenu (écouteur « passif ») : c'est l'iPhone qui fait descendre la page avec son vrai élastique ;
      on lit seulement de combien elle est tirée (le haut de l'écran passe sous zéro) pour dessiner le rond.
      Sans rebond natif (ordinateur, tests) : on estime avec la même formule d'élastique, à partir du doigt. */
   let natif = false;
-  const tirage = d => { const s = vue && vue.isConnected ? vue.scrollTop : 0; if (s < -.5) { natif = true; return -s; } return natif ? 0 : rb(d); };
+  /* 12/12 (Marie, vidéo du Planning en Mois : le rond apparaissait à côté de « Décembre » mais la page ne descendait pas, puis sautait au lâcher) :
+     le Planning est bloqué exprès (c'est sa grille qui défile à l'intérieur) : l'iPhone ne peut pas le faire rebondir. Sur un écran comme lui
+     (et sur ordinateur), c'est NOUS qui faisons descendre la page avec le doigt, avec le même élastique, et elle repart d'où elle est au lâcher. */
+  const IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+  /* ce qui rebondit sous le doigt : l'écran, ou une liste qui défile dedans (la grille de la Semaine) ; rien → c'est nous qui tirons */
+  const rebondit = t => { if (!IOS) return null; for (let n = t; n && n !== E; n = n.parentElement) { const o = getComputedStyle(n).overflowY;
+      if ((o === "auto" || o === "scroll") && n.scrollHeight > n.clientHeight) return n; } return null; };
+  let suit = false, sc = null;
+  const tirage = d => { if (suit) return rb(d); const el = sc && sc.isConnected ? sc : vue, s = el && el.isConnected ? el.scrollTop : 0; if (s < -.5) { natif = true; return -s; } return natif ? 0 : rb(d); };
   const roueA = h => { R().style.top = Math.max(sh, ancre + Math.min(h, TENU) / 2 - 12) + "px"; };
   E.addEventListener("touchmove", ev => {
     if (y0 == null) return; let d = ev.touches[0].clientY - y0; const dx = Math.abs(ev.touches[0].clientX - x0);
     if (!tire && !attrape) { if (d <= PENTE || dx > d) { if (d < -2 || dx > 8) y0 = null; return; } if (!enHaut(ev.target) || performance.now() - defile < CALME) { y0 = null; return; } y0 += PENTE; d -= PENTE; natif = false; }   /* on part de là : pas de saut */
-    else if (!attrape && !charge && d < -2) { y0 = null; tire = false; cur = 0; R().style.opacity = 0; return; }   /* remonte au-dessus du départ : on lâche */
+    else if (!attrape && !charge && d < -2) { y0 = null; tire = false; cur = 0; if (suit) pose(0); R().style.opacity = 0; return; }   /* remonte au-dessus du départ : on lâche */
     tire = true;
-    cur = tirage(d); roueA(cur);
+    cur = tirage(d); if (suit) pose(cur); else roueA(cur);
     pts.push([performance.now(), cur]); if (pts.length > 8) pts.shift();
     if (!charge) { traits(Math.min(1, cur / SEUIL)); if (cur >= SEUIL && !enCours) arme(); }
   }, { passive: true });
@@ -136,7 +144,8 @@
       cur = Math.max(n, TENU); roueA(cur); tient = requestAnimationFrame(k); }; tient = requestAnimationFrame(k); };
   const fin = () => {
     if (y0 == null && !tire) return; const etait = tire || attrape; y0 = null; tire = false; attrape = false; if (!etait) return;
-    if (charge) { if (natif) tiens(); else { cur = 0; va(TENU, 0); } if (!lancee) lance(); }   /* ça charge : la page reste un peu descendue, le rond tourne */
+    if (charge) { if (suit) va(TENU, vitesse()); else if (natif) tiens(); else { cur = 0; va(TENU, 0); } if (!lancee) lance(); }   /* ça charge : la page reste un peu descendue, le rond tourne */
+    else if (suit) { if (!R().classList.contains("tourne")) R().style.opacity = 0; va(0, vitesse()); }   /* 12/12 : elle remonte d'où elle est, avec l'élan du doigt */
     else { if (!R().classList.contains("tourne")) R().style.opacity = 0; cur = 0; }   /* l'iPhone la fait remonter tout seul */
   };
   E.addEventListener("touchend", fin, { passive: true });

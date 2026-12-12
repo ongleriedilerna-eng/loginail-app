@@ -198,7 +198,9 @@ async function toutLire(fabrique) {
 async function chargeVisites() { try { const { data, error } = await toutLire(() => sb.from("rendez_vous").select("id,cliente_id,prestation_id,titre,debut,fin,prix,statut,source,cree_le")); if (error || !data) return; S.tous = data; const m = {}, n = new Date().toISOString();
     (data || []).forEach(r => { if (!r.cliente_id || r.statut === "annule" || r.statut === "absente") return; const v = m[r.cliente_id] || (m[r.cliente_id] = { n: 0, der: "", proch: "" });
       if (r.fin < n || r.statut === "fini") { v.n++; if (r.debut > v.der) v.der = r.debut; } else if (!v.proch || r.debut < v.proch) v.proch = r.debut; });
-    S.vis = m; if (S.onglet === "cl" && E.querySelector(".ong") && !E.querySelector(".feuille.on,.voile.on")) rendu(); } catch (e) {} }
+    /* 12/12 : sur l'Accueil aussi, quand la carte « Prochain rendez-vous » dépend de « tous » (personne aujourd'hui : la 1re cliente d'un autre jour) */
+    const accTous = S.onglet === "acc" && !!E.querySelector('.vue.on[data-p="acc"] .v-prochain:is(.fa-vide,.v-demain)');
+    S.vis = m; if ((S.onglet === "cl" || accTous) && E.querySelector(".ong") && !E.classList.contains("fe") && !E.querySelector(".feuille.on,.voile.on")) rendu(); } catch (e) {} }
 /* 21/11 (Marie) : « Pas venues depuis 2 mois » et « Anniversaire ce mois » sont dans le rond (plus de rangée de pilules) */
 const TRIS = [["az", "A à Z"], ["vues", "Vues récemment"], ["proch", "Prochain rendez-vous"], ["neuves", "Fiches récentes"], ["partie", "Sans visite depuis 2 mois"], ["anniv", "Anniversaire ce mois"]];
 const MOISC = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."], jourCourt = d => { const x = new Date(d); return x.getDate() + " " + MOISC[x.getMonth()]; };
@@ -919,9 +921,13 @@ async function rangeBrouillonOublie(user, b0) {
 const INSTANT = "loginail-instant";
 function lisInstant(qui) { try { const o = JSON.parse(localStorage.getItem(INSTANT) || "null");
     if (!o || o.u !== qui || !o.d || Date.now() - o.t > 14 * 864e5) return null; return o.d; } catch (e) { return null; } }
+/* 12/12 (Marie, vidéo : « il reste des bugs ») : « tous » (tous ses rendez-vous) n'était pas gardé : le samedi soir, l'écran gardé montrait
+   « Personne de prévu pour l'instant » (la prochaine cliente, mardi, est dans « tous »), puis sautait sur la vraie carte. Il est gardé aussi ;
+   si le téléphone manque de place, on garde le reste sans lui (comme avant) plutôt que rien. */
 function gardeInstant() { if (!S.user || !S.pret) return; const d = {};
-  ["profil", "prestations", "clientes", "site", "rdv", "cloche", "tickets", "vis"].forEach(k => { if (S[k] !== undefined) d[k] = S[k]; });
-  try { localStorage.setItem(INSTANT, JSON.stringify({ u: S.user.id, t: Date.now(), d })); } catch (e) { try { localStorage.removeItem(INSTANT); } catch (x) {} }
+  ["profil", "prestations", "clientes", "site", "rdv", "cloche", "tickets", "vis", "tous"].forEach(k => { if (S[k] !== undefined) d[k] = S[k]; });
+  const ecrit = () => localStorage.setItem(INSTANT, JSON.stringify({ u: S.user.id, t: Date.now(), d }));
+  try { ecrit(); } catch (e) { try { delete d.tous; ecrit(); } catch (x) { try { localStorage.removeItem(INSTANT); } catch (y) {} } }
   gardePhoto(); }
 /* 10/12 (Marie : « l'ouverture prend 3 s, il faut 0,2 s ») : la « photo » de l'Accueil (page + ses styles), posée par index.html dès la 1re image,
    avant la lecture des ~120 fichiers de l'appli. Prise seulement sur l'Accueil, sans fenêtre ouverte (l'appli rouvre toujours sur l'Accueil). */

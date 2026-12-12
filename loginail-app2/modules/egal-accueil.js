@@ -25,6 +25,8 @@
     return { b: h + " h" + (m ? " " + String(m).padStart(2, "0") : ""), s: "", lab: "dans " + h + " h" + (m ? " " + String(m).padStart(2, "0") : "") };
   }
   const hFr = d => d.getMinutes() ? `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}` : `${d.getHours()} h`;
+  /* 12/12 (Marie, vidéo) : l'Accueil se redessine (à l'ouverture après la « photo », chaque minute, après un rechargement) ; le nouveau rond
+     repartait vide et se remplissait à chaque fois. Un rond neuf se pose directement à sa place ; seul le temps qui passe le fait bouger. */
   function metRonds() {
     const now = Date.now();
     document.querySelectorAll("#E .eg-rond[data-deb]").forEach(r => {
@@ -33,12 +35,14 @@
       /* la part de l'anneau : le temps qui reste depuis la fin de la cliente d'avant (sinon 2 h avant) ; plus d'un jour : anneau plein */
       const f = autre ? 1 : Math.max(0, Math.min(1, (deb - now) / Math.max(60000, deb - dep)));
       const b = r.querySelector("b"), s = r.querySelector("span"), v = r.querySelector(".eg-v");
+      const neuf = !b.textContent; if (neuf) v.style.transition = "none";
       if (b.textContent !== t.b) b.textContent = t.b;
       if (s.textContent !== t.s) s.textContent = t.s;
       b.classList.toggle("eg-long", t.b.length > 3);
       b.classList.toggle("eg-hm", t.b.length > 4);   /* « 2 h 22 » : un peu plus petit pour tenir dans l'anneau */
       b.classList.toggle("eg-hm2", t.b.length > 6);   /* « 12 h 05 » : encore un peu plus petit */
       v.setAttribute("stroke-dashoffset", (TOUR * (1 - f)).toFixed(1));
+      if (neuf) { v.getBoundingClientRect(); v.style.removeProperty("transition"); }
       r.classList.toggle("eg-vite", !autre && deb - now <= 600000);   /* 10 min avant : l'anneau passe au rouge (de l'appli, pas dans la maquette) */
       r.setAttribute("aria-label", t.lab);
     });
