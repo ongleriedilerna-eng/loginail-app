@@ -193,6 +193,12 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
       f.querySelectorAll(".pr > span, .pr > b").forEach(s => { s.innerHTML = s.innerHTML.replace(/\s·\sacompte\s[\d.,]+\s€/g, ""); });
       /* « 9:00 – 10:15 · Pose gel » → « 9 h, Pose gel » (comme la maquette : l'heure du début) */
       f.querySelectorAll(".pr strong").forEach(s => { const t = s.textContent.split(/\s[–-]\s/)[0]; s.textContent = hFr(t); const n = s.nextSibling; if (n && n.nodeType === 3) n.textContent = n.textContent.replace(/^\s·\s/, ", "); });
+      /* 12/12 (Marie : « en Jour, l'heure en premier, comme en Semaine et en 3 jours ») : la prestation à part (em.v9-presta),
+         pour l'ordre heure → prénom → prestation (le style est dans egal-planning.js) */
+      f.querySelectorAll(".pap .pr > span > strong").forEach(s => { const sp = s.parentNode, reste = []; let x = s.nextSibling; while (x) { reste.push(x); x = x.nextSibling; }
+        if (!reste.length) return; const em = document.createElement("em"); em.className = "v9-presta"; reste.forEach(y => em.appendChild(y));
+        const p = em.firstChild; if (p && p.nodeType === 3) p.textContent = p.textContent.replace(/^\s*(,|·)\s*/, "");
+        if (em.textContent.trim()) sp.appendChild(em); });
       f.querySelectorAll(".pap .pl span").forEach(s => { s.textContent = s.textContent.replace(/^(\d+)h$/, "$1 h"); });
       /* la prochaine cliente du jour en foncé */
       const now = Date.now(), suiv = (S.rdv || []).filter(r => r.cliente_id && r.statut === "prevu" && memeJour(new Date(r.debut), new Date()) && +new Date(r.debut) > now).sort((a, b) => new Date(a.debut) - new Date(b.debut))[0];

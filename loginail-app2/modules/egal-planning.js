@@ -55,6 +55,13 @@ ${AG} .pap .pr.v-une>span{order:1;flex:none;display:block!important;font-size:0!
 ${AG} .pap .pr.v-une>span>strong{font:400 14px/1.2 Jost,sans-serif!important;color:var(--n9-gris)!important}
 ${AG} .pap .pr.v-une>span>:not(strong){display:none!important}
 ${AG} .pap .pr.v-une.v9-suiv>span>strong{color:rgba(255,255,255,.78)!important}
+${AG} .pap .pr:not(.v-une){display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding-top:4px!important;overflow:hidden}
+${AG} .pap .pr:not(.v-une)>span{display:contents!important}
+${AG} .pap .pr:not(.v-une)>span>strong{order:-1;display:block;font:400 11.5px/1.1 Jost,sans-serif!important;font-variant-numeric:tabular-nums;color:inherit!important;margin:0!important;white-space:nowrap}
+${AG} .pap .pr:not(.v-une)>b{order:0;display:block;line-height:1.1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${AG} .pap .pr:not(.v-une)>span>.v9-presta{order:1;display:block;font:400 12.5px/1.15 Jost,sans-serif!important;color:inherit!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${AG} .pap .pr.v-une>span>.v9-presta{display:none!important}
+html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr:not(.v-une)>b .en-ligne{line-height:1!important;padding:2px 7px!important;vertical-align:1px!important;margin-top:0!important;margin-bottom:0!important}
 /* le trait de l'heure actuelle (maquette .maint : trait foncé avec un point au début) */
 ${AG} .pap .v-now{left:58px!important;right:16px!important;border-top:1.5px solid var(--n9-nuit)!important;z-index:3}
 ${AG} .pap .v-now::before{left:0!important;top:-5px!important;width:8px!important;height:8px!important;background:var(--n9-nuit)!important}
