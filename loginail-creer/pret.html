@@ -2496,6 +2496,8 @@ function monte(ecran,lang){
   let gi=0;
   const ouvre=k=>{gi=(k+ims.length)%ims.length;gImg.src=ims[gi].src;cpt.textContent=`${gi+1} / ${ims.length}`;grand.classList.add("on")};
   const ferme=()=>grand.classList.remove("on");
+  /* 12/12 (D265, D271) : les réalisations au choix (designs-site.js) ouvrent la même vue en grand, avec leurs photos */
+  ecran._ouvreG=(k,liste)=>{if(liste&&liste.length){ims.length=0;liste.forEach(x=>ims.push(x))}if(ims.length)ouvre(k)};
   d.querySelectorAll("img[data-i]").forEach(im=>{
     if(im.closest(".feat-th"))im.onclick=()=>{const fb=d.querySelector(".fbig");fb.src=im.src;fb.dataset.k=im.dataset.i;d.querySelectorAll(".feat-th img").forEach(x=>x.classList.toggle("on",x===im))};
     else im.onclick=()=>ouvre(+im.dataset.i)});
@@ -3050,5 +3052,6 @@ document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){
 </script>
 <script src="vernis-photo-site.js?v=vp0512"></script>
 <script src="carte-cadeau-site.js?v=cc0912"></script>
+<script src="designs-site.js?v=dz1212"></script><!-- 12/12 (D264-D266, D271) : l'aperçu de Mon site montre les mêmes designs que le vrai site -->
 </body>
 </html>

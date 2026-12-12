@@ -65,7 +65,7 @@
     const DF = ecran && ecran.querySelector(".defile"); if (!DF) return;
     { const deja = DF.querySelector(":scope>.ccs"); if (deja) { couleur(ecran, deja); return; } }   /* déjà posée : on reprend seulement la couleur (le site choisit la sienne un peu après) */
     const secs = [...DF.querySelectorAll(":scope>.sec")]; if (!secs.length) return;
-    const avant = secs.find(s => s.querySelector(".puce,.tuiles,.ronds,.tags,.flot")) || secs.find(s => s.querySelector(".infos,.hp,.planfond")) || null;
+    const avant = secs.find(s => s.querySelector(".puce,.tuiles,.ronds,.tags,.flot")) || secs.find(s => s.querySelector(".infos,.hp,.planfond,.dz-i")) || null;
     const lang = ecran._lang && T[ecran._lang] ? ecran._lang : "fr", L = T[lang], m0 = M[Math.min(1, M.length - 1)];
     const ecrin = ecran.classList.contains("ecrin");
     const titre = ecrin ? `<div class="ti e-titre">${L.sur ? `<small>${L.sur}</small>` : ""}<span class="e-tt">${L.t}</span></div>` : `<div class="ti">${L.t.replace(/<\/?em>/g, "")}</div>`;

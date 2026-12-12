@@ -189,7 +189,9 @@
        plus de « Ce que voient tes clientes » ni « Infos pratiques » ; des petits groupes, dans l'ordre des parties du site. */
     const G = i => voient[i], ac = infos[0];
     par.appendChild(dom(groupe("Ce que je propose", [G(0), G(1), cc]) + groupe("Moi et mon salon", [G(2), G(3), G(4)])
-      + groupe("Avant de venir", [G(5), G(6), ac]) + groupe("Horaires et adresse", [G(7), G(8)])
+      /* 12/12 (D272, Marie : « Oui, je garde ») : « Avant de venir » + « Horaires et adresse » = UN groupe « Infos pratiques », le nom de la partie du site (D266),
+         dans l'ordre du site : Horaires, Adresse, Bon à savoir, Avant le rendez-vous, puis Acompte, Retard, Annulation (legal.js coupe « ac » en 3 lignes) */
+      + groupe("Infos pratiques", [G(7), G(8), G(6), G(5), ac])
       + groupe("Mon lien et mes infos légales", [infos[1], infos[2]])));
     /* 07/12 soir (Marie : « le bouton pour fermer les jours ou semaines doit être dans le planning plutôt ») : plus de ligne ni de rond « Fermer des jours » ici ; le rond est en haut du Planning (plus bas) */
     const d = document.createElement("div"); d.appendChild(f); return d.innerHTML;
