@@ -144,7 +144,7 @@ html.v9 #E .vue[data-p="ag"] .av-g.defile>.av-tj{background:#fff!important}
       /* P-04 : changement de jour, de vue ou d'onglet → le haut revient */
       if (change) E.querySelectorAll('.vue[data-p="ag"].v9-replie').forEach(v => v.classList.remove("v9-replie"));
       const p = E.querySelector('.vue.on[data-p="ag"] .pap');
-      if (p) { arrange(p); if (autreJour) place(p); }
+      if (p) { arrange(p); if (autreJour && window.__jgHeure == null) place(p); }   /* 12/12 : au glissé, jour-glisse.js garde la même heure */
       mois();
     } catch (e) { console.warn(e); }
     return out;

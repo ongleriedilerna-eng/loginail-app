@@ -15,6 +15,33 @@
     }
     aRefaire = false; return r0.apply(this, arguments);
   };
+  /* 12/12 (Marie : « quand je glisse d'un jour à l'autre, l'heure se lève : dimanche à 9 h, samedi à 10 h ; le planning ne doit pas bouger comme ça ») :
+     au glissé, la même heure reste en haut de l'écran (comme le Calendrier de l'iPhone). On compte en heures, pas en pixels :
+     un autre jour peut avoir d'autres horaires ou une autre taille d'heure. Le placement sur le 1er rendez-vous (fix-planning.js, P-12)
+     ne vaut plus que quand elle touche une date. */
+  const minuteHaut = p => {
+    const pl = [...p.querySelectorAll(".pl[data-m]")]; if (!pl.length) return null;
+    const y = p.scrollTop; let i = 0; while (i < pl.length - 1 && pl[i + 1].offsetTop <= y) i++;
+    return +pl[i].dataset.m + (y - pl[i].offsetTop) / (pl[i].offsetHeight || 1) * 30;
+  };
+  const versMinute = (p, m) => {
+    const pl = [...p.querySelectorAll(".pl[data-m]")]; if (!pl.length || m == null) return;
+    let i = 0; while (i < pl.length - 1 && +pl[i + 1].dataset.m <= m) i++;
+    const y = pl[i].offsetTop + (m - +pl[i].dataset.m) / 30 * pl[i].offsetHeight;
+    p.scrollTop = Math.max(0, Math.min(Math.round(y), p.scrollHeight - p.clientHeight));
+  };
+  window.__jgHeure = null;   /* l'heure à garder en haut au prochain dessin (lu aussi par fix-planning.js) */
+  addEventListener("DOMContentLoaded", () => {
+    const rx = rendu;   /* après tous les modules : le dernier mot sur la place, une fois l'échelle des heures posée */
+    rendu = function () {
+      const out = rx.apply(this, arguments);
+      if (window.__jgHeure != null && S.onglet === "ag") {
+        const p = E.querySelector(VUE + " .pap");
+        if (p) { versMinute(p, window.__jgHeure); S.papY = p.scrollTop; window.__jgHeure = null; }
+      } else window.__jgHeure = null;
+      return out;
+    };
+  });
   const range = () => E.querySelectorAll(".jg-voisine").forEach(x => x.remove());
   const corps = v => { const l = []; for (let x = [...v.children].find(e => e.classList.contains("k")); x; x = x.nextElementSibling) l.push(x); return l; };
   const deplace = (el, x, trans) => { el.style.animation = "none"; el.style.transition = trans || "none"; el.style.transform = `translateX(${x}px)`; };
@@ -28,7 +55,7 @@
     finally { Object.assign(S, avant); VUES.ag(); [OUV, FERM] = h0; }   /* le 2e dessin remet ce que l'agenda retient (« Aujourd’hui ») */
     const el = v.cloneNode(false); el.classList.add("jg-voisine"); el.setAttribute("aria-hidden", "true"); el.innerHTML = h; v.after(el);
     const p = el.querySelector(".pap"), p0 = v.querySelector(".pap");
-    if (p) { p.style.animation = "none"; if (window.__agAjuste) window.__agAjuste(p); if (p0) p.scrollTop = p0.scrollTop; }
+    if (p) { p.style.animation = "none"; if (window.__agAjuste) window.__agAjuste(p); if (p0) versMinute(p, minuteHaut(p0)); }
     return { el, jour, lundi, rdv, autre };
   };
 
@@ -118,6 +145,7 @@
       const n = g.v[d], autre = +n.lundi !== +S.lundi;
       /* dernière semaine vraiment lue : on y revient s'il n'y a pas de réseau */
       if (autre && !partiel) sur = { jour: S.jour, lundi: S.lundi, rdv: S.rdv };
+      const p0 = g.vue.querySelector(".pap"); window.__jgHeure = p0 ? minuteHaut(p0) : null;
       S.jour = n.jour; S.lundi = n.lundi;
       if (autre) { S.rdv = n.rdv; partiel = true; }
       if (sansDessin) aRefaire = true;
