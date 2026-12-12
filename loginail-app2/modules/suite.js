@@ -733,15 +733,35 @@ h3 .lap{font-size:11px;vertical-align:4px}
 .ph-rang .att{display:grid;place-items:center;font-size:11px;opacity:.6}
 .ph-vue{position:absolute;inset:0;z-index:300;background:rgb(15,14,13);overflow:hidden;touch-action:none;animation:pvIn .24s ease both}
 @keyframes pvIn{from{opacity:0}to{opacity:1}}
-.ph-vue .pv-piste{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);bottom:calc(env(safe-area-inset-bottom) + 132px);display:flex;will-change:transform}
+.ph-vue .pv-piste{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 72px);bottom:calc(env(safe-area-inset-bottom) + 118px);display:flex;will-change:transform}
 .ph-vue .pv-p{flex:none;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:0 16px;box-sizing:border-box;overflow:hidden}
 .ph-vue .pv-p img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;min-height:0;border-radius:16px;object-fit:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.ph-vue .pv-bas{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .2s}
-.ph-vue .pv-enr{display:flex;align-items:center;gap:8px;border:0;background:#fff;color:var(--v-fonce,#1E1C1B);border-radius:99px;padding:12px 20px;font:inherit;font-size:14px;margin-top:6px;transition:transform .12s}.ph-vue .pv-enr:active{transform:scale(.96)}
-.ph-vue .pv-pts{display:flex;gap:6px;justify-content:center;height:6px}.ph-vue .pv-pts i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35);transition:background .2s,transform .2s}.ph-vue .pv-pts i.on{background:#fff;transform:scale(1.15)}
-.ph-vue .x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:var(--v-fonce,#1E1C1B);font-size:24px;line-height:40px;padding:0}
-.ph-vue .d{font-size:12.5px;color:rgba(255,255,255,.7)}.ph-vue .n{position:absolute;top:calc(env(safe-area-inset-top) + 22px);left:50%;transform:translateX(-50%);color:#fff;font-size:13px;letter-spacing:.08em}
-.ph-vue .sup{margin-top:2px;border:0;background:none;color:#F2A8A2;font:inherit;font-size:13.5px;text-decoration:underline;text-underline-offset:3px}`;
+.ph-vue .pv-haut{position:absolute;left:66px;right:66px;top:calc(env(safe-area-inset-top) + 14px);height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;pointer-events:none;transition:opacity .2s}
+.ph-vue .d{font:500 16px/1.2 Jost,system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.ph-vue .n{font:400 12.5px/1.3 Jost,system-ui,sans-serif;color:rgba(255,255,255,.62);margin-top:2px}
+.ph-vue .x,.ph-vue .sup{position:absolute;width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);color:#fff;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out,opacity .2s}
+.ph-vue .x{top:calc(env(safe-area-inset-top) + 14px);right:14px}
+.ph-vue .pv-bas{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 20px);height:50px;display:flex;align-items:center;transition:opacity .2s}
+.ph-vue .pv-enr{display:flex;align-items:center;gap:8px;height:50px;border:0;background:#fff;color:var(--v-fonce,#1E1C1B);border-radius:99px;padding:0 22px 0 18px;font:500 15px Jost,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+.ph-vue .pv-enr svg{flex:none}.ph-vue .pv-enr.fait{background:#E7F4EA;color:#256B3A}
+.ph-vue .sup{position:static;margin-left:auto;width:50px;height:50px;color:#FF9C92}
+.ph-vue .pv-enr:active,.ph-vue .x:active,.ph-vue .sup:active{transform:scale(.94)}
+.ph-vue .pv-q{position:absolute;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:0 14px calc(env(safe-area-inset-bottom) + 14px);background:rgba(0,0,0,.35);animation:pvIn .18s ease both}
+.ph-vue .pv-q-b{box-sizing:border-box;width:100%;max-width:380px;border-radius:26px;background:#fff;padding:22px 18px 16px;text-align:center;font:300 14px/1.5 Jost,system-ui,sans-serif;color:var(--v-doux,#6B625C);animation:pvQ .3s cubic-bezier(.2,.85,.25,1) both}
+.ph-vue .pv-q-b b{display:block;margin-bottom:4px;font-weight:500;font-size:17px;line-height:1.3;color:var(--v-fonce,#1E1C1B)}
+.ph-vue .pv-q-b p{margin:0}
+.ph-vue .pv-q-bts{display:flex;gap:8px;margin-top:16px}.ph-vue .pv-q-bts button{flex:1;min-height:50px;border:0;border-radius:99px;font:400 15px/1.2 Jost,system-ui,sans-serif;background:#F3EEE9;color:var(--v-fonce,#1E1C1B);transition:transform .1s ease-out}
+.ph-vue .pv-q-bts button.oui{background:#C0392B;color:#fff;font-weight:500}.ph-vue .pv-q-bts button:active{transform:scale(.96)}
+.ph-vue .pv-bas{justify-content:center;gap:64px;height:auto}
+.ph-vue .pv-act,.ph-vue .pv-act.sup{position:static;width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;display:flex;flex-direction:column;align-items:center;gap:7px;color:#fff;font:400 13px Jost,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.ph-vue .pv-act .r{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);transition:transform .1s ease-out,background .2s}
+.ph-vue .pv-act .r svg{width:22px;height:22px}
+.ph-vue .pv-act.sup .r{color:#FF9C92}
+.ph-vue .pv-act.fait .r{background:#E7F4EA;color:#256B3A}
+.ph-vue .pv-act:active{transform:none}.ph-vue .pv-act:active .r{transform:scale(.92)}
+.ph-vue.nu .pv-haut,.ph-vue.nu .pv-bas,.ph-vue.nu > .x{opacity:0!important;pointer-events:none}
+@keyframes pvQ{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.ph-vue .pv-q-b{animation:pvIn .2s ease both}}`;
   document.head.appendChild(st);
   const ICO = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   const BUCKET = "photos-clientes";
@@ -780,33 +800,36 @@ h3 .lap{font-size:11px;vertical-align:4px}
      on descend avec le pouce pour fermer (le fond s'éclaircit), et « Enregistrer dans mon téléphone » */
   const vue = document.createElement("div"); vue.className = "ph-vue"; let LISTE = [], IDX = 0, piste = null;
   const MEDIA = () => { try { return Capacitor.isNativePlatform() && Capacitor.Plugins.Media && Capacitor.Plugins.Media.savePhoto ? Capacitor.Plugins.Media : null; } catch (e) { return null; } };
+  const ICX = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', ICP = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 7V4.8h4V7M6.5 7l.9 12.2h9.2L17.5 7M10.2 10.5v5.5M13.8 10.5v5.5"/></svg>';
   const ICE = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>';
-  const infos = () => { const p = LISTE[IDX]; if (!p) return; const d = new Date(p.d), n = vue.querySelector(".n"); if (n) n.textContent = `${IDX + 1} / ${LISTE.length}`;
-    vue.querySelector(".d").textContent = `${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`; const su = vue.querySelector(".sup"); su.dataset.id = p.id; su.dataset.c = p.c; su.dataset.ok = ""; su.textContent = "Supprimer cette photo";
-    vue.querySelectorAll(".pv-pts i").forEach((x, i) => x.classList.toggle("on", i === IDX)); };
+  const infos = () => { const p = LISTE[IDX]; if (!p) return; const d = new Date(p.d), n = vue.querySelector(".n"); if (n) n.textContent = `${IDX + 1} sur ${LISTE.length}`;
+    vue.querySelector(".d").textContent = `${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`; const su = vue.querySelector(".sup"); su.dataset.id = p.id; su.dataset.c = p.c; };
   const place = anim => { piste.style.transition = anim ? "transform .34s cubic-bezier(.22,1,.36,1)" : "none"; piste.style.transform = `translateX(${-IDX * 100}%)`; infos(); };
-  const montreN = () => { vue.style.background = ""; vue.innerHTML = `<button class="x" data-ph="fermer" aria-label="Fermer">×</button>${LISTE.length > 1 ? '<div class="n"></div>' : ""}<div class="pv-piste">${LISTE.map(p => `<div class="pv-p"><img src="${p.u}" alt="Photo de la pose" draggable="false"></div>`).join("")}</div>
-      <div class="pv-bas">${LISTE.length > 1 ? `<div class="pv-pts">${LISTE.map(() => "<i></i>").join("")}</div>` : ""}<div class="d"></div><button class="pv-enr" data-ph="enr">${ICE}Enregistrer dans mon téléphone</button><button class="sup" data-ph="sup">Supprimer cette photo</button></div>`;
+  const montreN = () => { vue.style.background = ""; vue.classList.remove("nu"); vue.innerHTML = `<div class="pv-haut"><div class="d"></div>${LISTE.length > 1 ? '<div class="n"></div>' : ""}</div><button class="x" data-ph="fermer" aria-label="Fermer">${ICX}</button><div class="pv-piste">${LISTE.map(p => `<div class="pv-p"><img src="${p.u}" alt="Photo de la pose" draggable="false"></div>`).join("")}</div>
+      <div class="pv-bas"><button class="pv-act" data-ph="enr"><span class="r">${ICE}</span><span class="l">Enregistrer</span></button><button class="pv-act sup" data-ph="sup" aria-label="Supprimer cette photo"><span class="r">${ICP}</span><span class="l">Supprimer</span></button></div>`;
     piste = vue.querySelector(".pv-piste"); place(false); };
+  const voile = o => vue.querySelectorAll(".pv-bas,.pv-haut,.ph-vue > .x").forEach(x => x.style.opacity = o);
   const fermeVue = (dy = 0) => { if (!piste) return vue.remove(); piste.style.transition = "transform .26s cubic-bezier(.4,0,1,1), opacity .26s"; piste.style.transform = `translateX(${-IDX * 100}%) translateY(${Math.max(dy, 0) + 260}px) scale(.85)`; piste.style.opacity = "0";
-    vue.style.transition = "background .26s"; vue.style.background = "rgba(15,14,13,0)"; const b = vue.querySelector(".pv-bas"); if (b) b.style.opacity = "0"; setTimeout(() => { vue.remove(); vue.style.transition = ""; }, 270); };
+    vue.style.transition = "background .26s"; vue.style.background = "rgba(15,14,13,0)"; voile("0"); setTimeout(() => { vue.remove(); vue.style.transition = ""; }, 270); };
   { let x0 = null, y0 = 0, t0 = 0, mode = null;
-    vue.addEventListener("touchstart", e => { if (e.target.closest("button") || e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); mode = null; }, { passive: true });
+    vue.addEventListener("touchstart", e => { if (e.target.closest("button,.pv-q") || e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); mode = null; }, { passive: true });
     vue.addEventListener("touchmove", e => { if (x0 == null || !piste) return; let dx = e.touches[0].clientX - x0; const dy = e.touches[0].clientY - y0;
       if (!mode) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; mode = Math.abs(dx) > Math.abs(dy) ? "h" : "v"; }
       if (e.cancelable) e.preventDefault();
       if (mode === "h") { if ((IDX === 0 && dx > 0) || (IDX === LISTE.length - 1 && dx < 0)) dx *= .3; piste.style.transition = "none"; piste.style.transform = `translateX(calc(${-IDX * 100}% + ${dx}px))`; }
       else { const d = Math.max(0, dy) + Math.min(0, dy) * .2, k = Math.min(1, Math.abs(d) / 420); piste.style.transition = "none"; piste.style.transform = `translateX(${-IDX * 100}%) translateY(${d}px) scale(${1 - k * .25})`;
-        vue.style.background = `rgba(15,14,13,${1 - k * .85})`; const b = vue.querySelector(".pv-bas"); if (b) b.style.opacity = String(1 - k * 2); } }, { passive: false });
+        vue.style.background = `rgba(15,14,13,${1 - k * .85})`; voile(String(Math.max(0, 1 - k * 2))); } }, { passive: false });
     const fin = e => { if (x0 == null || !mode) { x0 = null; return; } const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0, v = Math.abs(mode === "h" ? dx : dy) / Math.max(1, Date.now() - t0); x0 = null;
       if (mode === "h") { if (Math.abs(dx) > 60 || v > .45) IDX = Math.max(0, Math.min(LISTE.length - 1, IDX + (dx < 0 ? 1 : -1))); place(true); return; }
       if (dy > 110 || (dy > 30 && v > .5)) return fermeVue(dy);
-      piste.style.transition = "transform .3s cubic-bezier(.22,1,.36,1)"; piste.style.transform = `translateX(${-IDX * 100}%)`; vue.style.transition = "background .3s"; vue.style.background = ""; const b = vue.querySelector(".pv-bas"); if (b) b.style.opacity = "";
+      piste.style.transition = "transform .3s cubic-bezier(.22,1,.36,1)"; piste.style.transform = `translateX(${-IDX * 100}%)`; vue.style.transition = "background .3s"; vue.style.background = ""; voile("");
       setTimeout(() => { vue.style.transition = ""; }, 320); };
     vue.addEventListener("touchend", fin, { passive: true }); vue.addEventListener("touchcancel", fin, { passive: true }); }
+  const fait = b => { const t = b.querySelector(".l"); b.classList.add("fait"); if (t) t.textContent = "Enregistrée"; try { window.tic && tic("succes"); } catch (_) {}
+    clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("fait"); if (t) t.textContent = "Enregistrer"; }, 1800); };
   const enregistre = async b => { const p = LISTE[IDX]; if (!p) return; b.disabled = true;
     try { const blob = await (await fetch(p.u)).blob(), d = new Date(p.d), nom = `pose-${d.getDate()}-${MOIS[d.getMonth()]}-${d.getFullYear()}.jpg`.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), M = MEDIA();
-      if (M) { const u = await new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = ko; f.readAsDataURL(blob); }); await M.savePhoto({ path: u, fileName: nom.replace(/\.jpg$/, "") }); dit("Photo enregistrée dans tes photos ✓"); }
+      if (M) { const u = await new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = ko; f.readAsDataURL(blob); }); await M.savePhoto({ path: u, fileName: nom.replace(/\.jpg$/, "") }); fait(b); dit("Photo enregistrée dans tes photos ✓"); }
       else await partageFichier(blob, nom, "Photo enregistrée ✓"); }
     catch (err) { const m = String((err && err.message) || err || ""); dit(/denied|refus|permission|authori/i.test(m) ? "Autorise Loginail dans Réglages › Loginail › Photos" : "Oups, la photo n’a pas pu s’enregistrer. Réessaie."); }
     finally { b.disabled = false; } };
@@ -816,9 +839,18 @@ h3 .lap{font-size:11px;vertical-align:4px}
       vue.dataset.cli = vo.closest(".ph-bloc")?.dataset.cliPh || ""; montreN(); E.appendChild(vue); return; }
     const en = t.closest('[data-ph="enr"]'); if (en) { e.stopPropagation(); e.preventDefault(); enregistre(en); return; }
     if (t.closest('[data-ph="fermer"]')) { e.stopPropagation(); fermeVue(); return; }
-    const su = t.closest('[data-ph="sup"]'); if (su) { e.stopPropagation(); if (su.dataset.ok !== "1") { su.dataset.ok = "1"; su.textContent = "Touche encore pour supprimer"; return; }
-      await sb.storage.from(BUCKET).remove([su.dataset.c]); const { error } = await sb.from("photos_clientes").delete().eq("id", su.dataset.id); vue.remove();
-      const z = E.querySelector(`.fc .ph-bloc[data-cli-ph="${vue.dataset.cli}"]`); if (z) charge(vue.dataset.cli, z.querySelector(".ph-rang")); dit(error ? "Oups, réessaie." : "Photo supprimée"); } }, true);
+    if (t.closest(".ph-vue .pv-piste")) { e.stopPropagation(); vue.classList.toggle("nu"); return; }
+    const su = t.closest('[data-ph="sup"]'); if (su) { e.stopPropagation(); if (vue.querySelector(".pv-q")) return;
+      vue.insertAdjacentHTML("beforeend", `<div class="pv-q" data-ph="garder"><div class="pv-q-b" role="alertdialog" aria-modal="true" aria-labelledby="pv-q-t"><b id="pv-q-t">Supprimer cette photo ?</b><p>Elle disparaît de sa fiche. Pense à l’enregistrer avant si tu veux la garder.</p>
+        <div class="pv-q-bts"><button data-ph="garder">Garder</button><button class="oui" data-ph="oui" data-id="${esc(su.dataset.id)}" data-c="${esc(su.dataset.c)}">Supprimer</button></div></div></div>`); return; }
+    const ga = t.closest('[data-ph="garder"]'); if (ga && (ga.tagName === "BUTTON" || t === ga)) { e.stopPropagation(); vue.querySelector(".pv-q")?.remove(); return; }
+    const oui = t.closest('[data-ph="oui"]'); if (oui) { e.stopPropagation(); oui.disabled = true;
+      await sb.storage.from(BUCKET).remove([oui.dataset.c]); const { error } = await sb.from("photos_clientes").delete().eq("id", oui.dataset.id);
+      vue.querySelector(".pv-q")?.remove(); if (error) return dit("Pas de connexion : la photo n’est pas supprimée. Réessaie.");
+      try { window.tic && tic("succes"); } catch (_) {}
+      const z = E.querySelector(`.fc .ph-bloc[data-cli-ph="${vue.dataset.cli}"]`); if (z) charge(vue.dataset.cli, z.querySelector(".ph-rang"));
+      LISTE = LISTE.filter(x => x.id !== oui.dataset.id); if (!LISTE.length) { fermeVue(); return dit("Photo supprimée"); }
+      IDX = Math.min(IDX, LISTE.length - 1); montreN(); dit("Photo supprimée"); } }, true);
 })();
 
 /* ===== 13/11 (Marie) : dans l'agenda d'aujourd'hui, l'heure en cours (14h entre 14h00 et 14h59) en plus gras ===== */
