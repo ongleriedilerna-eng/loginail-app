@@ -52,6 +52,61 @@
     <div class="vp-g">${L.map(([p, i]) => `<div class="vp-t" data-vp="${i}"><img src="${ech(src(p.url))}" alt="">${p.vernis && couleurOk(p.vernis.c) ? `<span class="vp-d" style="background:${p.vernis.c}"></span>` : ""}<button data-a="ph-x" data-i="${i}" aria-label="Enlever" style="position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(30,28,27,.75);color:#fff;font-size:15px;line-height:26px;padding:0;cursor:pointer">×</button></div>`).join("")}</div>
     <input type="file" accept="image/*" multiple hidden id="ph-in"><button class="btn" data-a="ph-ajout" style="margin-top:14px">Ajouter des photos</button>`; };
 
+  /* ---------- 1 bis · « Ajouter des photos » : la photo apparaît TOUT DE SUITE ----------
+     12/12 (Marie : « j'ai mis une photo et je la vois pas de suite, il faut que je reclique dessus pour les apercevoir ») :
+     avant, rien ne bougeait pendant que l'iPhone réduisait la photo (1 à 2 s), puis la fenêtre était refaite et remontait TOUT EN HAUT :
+     la nouvelle photo, rangée à la fin de la grille, restait hors de l'écran dès qu'elle avait beaucoup de photos.
+     Maintenant : la case de la photo est posée à la fin de la grille dès qu'elle l'a choisie (image du téléphone, un peu pâle),
+     la fenêtre descend jusqu'à elle, et elle reste là quand la photo est enregistrée. Une photo illisible ou un téléphone plein
+     ne bloque plus les autres (avant, une seule photo ratée empêchait la fenêtre de se mettre à jour).
+     Ce gestionnaire passe AVANT celui d'app2.js (qui n'est plus appelé). */
+  { const s3 = document.createElement("style");
+    s3.textContent = `.vp-t.vp-vient img{opacity:.55;transition:opacity .2s ease-out}
+.vp-t.vp-vient{animation:vpVient .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vpVient{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.vp-t.vp-vient{animation:vpVientDoux .2s ease both}@keyframes vpVientDoux{from{opacity:0}to{opacity:1}}}`;
+    document.head.appendChild(s3); }
+  const blob = f => { try { return URL.createObjectURL(f); } catch (_) { return ""; } };
+  /* la photo réduite à 900 px (comme avant), lue directement dans le fichier : plus rapide et moins lourd qu'en passant par FileReader */
+  const reduitPhoto = (f, u) => new Promise(res => {
+    if (!u) return res(""); let fini = false; const fin = v => { if (!fini) { fini = true; res(v); } };
+    const im = new Image(); setTimeout(() => fin(""), 25000);
+    im.onload = () => { try { const W = im.naturalWidth, H = im.naturalHeight, k = Math.min(1, 900 / Math.max(W, H)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(H * k)); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      const d = c.toDataURL("image/jpeg", .8); c.width = c.height = 0; fin(/^data:image\/jpeg/.test(d) && d.length > 200 ? d : ""); } catch (_) { fin(""); } };
+    im.onerror = () => fin(""); im.src = u; });
+  const descend = (fe, el) => { if (!fe || !el) return; const r = el.getBoundingClientRect(), rf = fe.getBoundingClientRect(), marge = 90;
+    if (r.bottom > rf.bottom - marge || r.top < rf.top) fe.scrollTo({ top: fe.scrollTop + r.bottom - rf.bottom + marge, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
+  let enCours = Promise.resolve();
+  document.addEventListener("change", ev => {
+    const inp = ev.target; if (!inp || inp.id !== "ph-in") return; ev.stopPropagation();
+    const fs = [...(inp.files || [])].slice(0, 12); inp.value = ""; if (!fs.length) return;
+    const g = document.querySelector(".feuille .vp-g"), fe = document.querySelector(".feuille");
+    const cases = fs.map(f => { const u = blob(f); if (!g) return { u };
+      const t = document.createElement("div"); t.className = "vp-t vp-vient"; t.setAttribute("aria-label", "Photo en cours d’ajout");
+      if (u) t.innerHTML = `<img src="${u}" alt="">`; g.appendChild(t); return { u, t }; });
+    if (cases.length && cases[cases.length - 1].t) requestAnimationFrame(() => descend(fe, cases[cases.length - 1].t));
+    enCours = enCours.then(async () => {
+      let ok = 0, rate = 0, plein = false;
+      for (let k = 0; k < fs.length; k++) {
+        const url = await reduitPhoto(fs[k], cases[k].u);
+        if (!url) { rate++; if (cases[k].t) cases[k].t.remove(); continue; }
+        const b = lit(); b.photos = b.photos || []; b.photos.push({ url, auteurs: [] });
+        if (!ecrit(b)) { plein = true; cases.slice(k).forEach(c => c.t && c.t.remove()); break; }
+        ok++; if (cases[k].t) cases[k].t.querySelector("img") && (cases[k].t.querySelector("img").style.opacity = "1");
+      }
+      /* la fenêtre est refaite à neuf (croix, vernis…) SANS remonter : elle garde sa place, la dernière photo ajoutée reste en vue */
+      const ouverte = g && g.isConnected && document.querySelector(".feuille .vp-g") === g;
+      if (ouverte) { const y = fe.scrollTop; ouvre(MSF["ms-photos"]()); fe.scrollTop = y;
+        const g2 = document.querySelector(".feuille .vp-g"), der = g2 && g2.lastElementChild; if (ok && der) descend(fe, der); }
+      cases.forEach(c => { if (c.u) try { URL.revokeObjectURL(c.u); } catch (_) {} });
+      try { if (ok) rendu(); } catch (_) {}
+      try { if (plein) dit(ok ? `${ok} photo${ok > 1 ? "s" : ""} ajoutée${ok > 1 ? "s" : ""}, plus de place pour les autres` : "Pas assez de place sur le téléphone");
+        else if (rate) dit(ok ? `${ok} ajoutée${ok > 1 ? "s" : ""} ✓, ${rate} ne s’ouvre${rate > 1 ? "nt" : ""} pas` : "Cette photo ne s’ouvre pas, essaies-en une autre");
+        else dit(ok > 1 ? "Photos ajoutées ✓" : "Photo ajoutée ✓"); } catch (_) {}
+    });
+  }, true);
+
   /* ---------- 2 · la feuille « Le vernis de cette photo » ---------- */
   let ICI = null;   /* { i, url, c, x, y } : la photo ouverte et la couleur prise */
   const feuille = i => { const p = (lit().photos || [])[i]; if (!p) return; const v = p.vernis || {}, c0 = couleurOk(v.c) ? v.c : "";

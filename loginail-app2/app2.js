@@ -854,7 +854,7 @@ E.addEventListener("click", async ev => {
     else if (k === "livre-dl") await livreDesRecettes(+a.dataset.y, a.dataset.m == null ? null : +a.dataset.m);
     else if (k === "ph-ajout") $("#ph-in", E).click();
     else if (k === "ph-x") { const b = brouillon() || {}, i = +a.dataset.i; b.photos.splice(i, 1); if (b.salon != null && b.salon > i) b.salon--; if (b.principale != null && b.principale >= b.photos.length) b.principale = 0;
-      localStorage.setItem("loginail-brouillon", JSON.stringify(b)); ouvre(MSF["ms-photos"]()); rendu(); dit("Photo enlevée"); }
+      localStorage.setItem("loginail-brouillon", JSON.stringify(b)); { const fe = $(".feuille", E), y = fe ? fe.scrollTop : 0; ouvre(MSF["ms-photos"]()); if (fe) fe.scrollTop = y; } rendu(); dit("Photo enlevée"); }   /* 12/12 : la fenêtre ne remonte plus tout en haut */
     else if (k === "resa-sw") { const on = !S.site.en_ligne; const { data, error } = await sb.from("sites").update({ en_ligne: on }).eq("pro_id", S.user.id).select("slug,en_ligne,maj,donnees").single();
       if (error) return oups(error); S.site = data; rendu(); dit(on ? "Réservation en ligne ouverte ✓" : "Réservation en ligne fermée"); }
     else if (k === "export") await exporteDonnees();
