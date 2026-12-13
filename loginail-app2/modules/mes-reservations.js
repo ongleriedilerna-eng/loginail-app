@@ -71,8 +71,7 @@ ${lMois()}${lJours()}${ligne("max", "Clientes par jour", ' data-mr="max" role="b
 #E .mr-m.off small{opacity:1;color:#A04A4A}
 #E .mr-m .sw{pointer-events:none}
 #E .mr-acc .urs-x{z-index:2}
-#E .mr-acc .urs{margin-bottom:12px}
-#E .mr-note{margin-top:12px;font-size:13px;line-height:1.45;color:var(--gris,#776D64)}`;
+#E .mr-acc .urs{margin-bottom:12px}`;
   document.head.appendChild(st);
 
   /* ---------- 1 · Mon site ---------- */
@@ -94,8 +93,7 @@ ${lMois()}${lJours()}${ligne("max", "Clientes par jour", ' data-mr="max" role="b
   function feuille() {
     const f = fermes();
     ouvre(`<h3>Mes mois ouverts</h3><div class="sous">Un mois fermé : tes clientes ne peuvent rien réserver ce mois-là sur ton site, jusqu’à ce que tu l’ouvres.</div>
-<div class="mr-ch">${MOIS12().map(d => lm(d, f)).join("")}</div>
-<div class="mr-note">Sur ton site, un mois fermé affiche : « Les réservations de ce mois ne sont pas encore ouvertes. » Les rendez-vous déjà pris restent, et toi tu peux toujours noter une cliente.</div>`);
+<div class="mr-ch">${MOIS12().map(d => lm(d, f)).join("")}</div>`);
   }
   const caché = k => { try { return +localStorage.getItem("loginail-mf-cache-" + k) > Date.now(); } catch (e) { return false; } };
 
