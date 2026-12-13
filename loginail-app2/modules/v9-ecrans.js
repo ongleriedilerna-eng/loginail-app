@@ -112,7 +112,9 @@
         /* 04/12 (R-14) : sur iPhone, l'interrupteur des notifications (suite.js) n'était plus repris */
         q('[data-su="notif-sw"]') ? ligne({ ico: "cloche", t: "Notifications", s: "Être prévenue quand une réservation est prise", inter: inter(prends(q('[data-su="notif-sw"]'))), fixe: 1 }) : ""]),
       groupe("Mon salon", [L('[data-a="salon"].ligne, .ligne[data-a="salon"]', { ico: "salon", t: "Mon salon", s: [S.profil && S.profil.prenom, S.profil && S.profil.nom_salon, S.profil && S.profil.ville].filter(Boolean).join(", ") }),
-        L('[data-a="prestas"]', { ico: "liste", t: "Mes prestations", s: "", val: nbPresta() }),
+        /* 13/12 (D280, Marie : « ok » pour A) : « Mes prestations » n'est PLUS dans Réglages, seulement dans Mon site › Ce que je propose
+           (la même fenêtre, avec le choix du design en bas). La ligne d'avant est « prise » pour ne pas retomber dans « Autres réglages ». */
+        (prends(q('[data-a="prestas"]')), ""),
         L('[data-rt="horaires"]', { ico: "horloge", t: "Mes horaires", s: resumeH(B()), val: jours(B()) }),
         agSw ? ligne({ ico: "agenda", t: "L’agenda suit mes horaires", s: agSw.classList.contains("on") ? "Oui : tes heures d’ouverture" : "Non : de 7 h à 22 h", inter: inter(prends(agSw)), fixe: 1 }) : "",
         agMes ? (prends(agMes), agendaH(agMes)) : ""]),

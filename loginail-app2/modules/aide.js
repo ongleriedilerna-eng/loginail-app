@@ -37,7 +37,7 @@ html body #E .vue[data-p="re"][data-p] .v-haut.v-haut-re>.tete>.v-btns.ai-haut.a
     [/fid[ée]lit[ée]/i, "La carte de fidélité s’allume dans Réglages › Carte de fidélité. Choisis le nombre de visites et le cadeau. Chaque rendez-vous terminé compte une visite."],
     [/sms|rappel/i, "La veille au soir, chaque cliente qui a rendez-vous reçoit un SMS de rappel. Il faut son numéro de portable dans sa fiche. Réglages › Rappel la veille pour voir le message."],
     [/site|couleur|fond|charm|photo/i, "Pour changer ton site : onglet Mon site › « Personnaliser mon look » (en-tête, fond, typographie, charms). Tes photos, prix, horaires et adresse sont juste en dessous."],
-    [/prix|prestation|tarif/i, "Tes prestations et tes prix : Réglages › Mes prestations. Touche une prestation pour la changer, ou ajoutes-en une."],
+    [/prix|prestation|tarif/i, "Tes prestations et tes prix : Mon site › Mes prestations. Touche une prestation pour la changer, ou ajoutes-en une."],
   ];
   const repLocale = q => (FAQ.find(f => f[0].test(q)) || [0, "Je n’ai pas encore la réponse à cette question. Écris-nous : Réglages › Besoin d’aide ?, on te répond vite."])[1];
   /* les questions toutes prêtes (Marie pourra en ajouter : une ligne = [la question, la réponse]) */
