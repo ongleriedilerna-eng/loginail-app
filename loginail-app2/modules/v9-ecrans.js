@@ -115,7 +115,9 @@
         /* 13/12 (D280, Marie : « ok » pour A) : « Mes prestations » n'est PLUS dans Réglages, seulement dans Mon site › Ce que je propose
            (la même fenêtre, avec le choix du design en bas). La ligne d'avant est « prise » pour ne pas retomber dans « Autres réglages ». */
         (prends(q('[data-a="prestas"]')), ""),
-        L('[data-rt="horaires"]', { ico: "horloge", t: "Mes horaires", s: resumeH(B()), val: jours(B()) }),
+        /* 13/12 (D281, Marie : « Oui, horaires aussi ») : « Mes horaires » n'est PLUS dans Réglages, seulement dans Mon site › Infos pratiques › Horaires
+           (même fenêtre). L'interrupteur « L'agenda suit mes horaires » reste ici : c'est un vrai réglage. */
+        (prends(q('[data-rt="horaires"]')), ""),
         agSw ? ligne({ ico: "agenda", t: "L’agenda suit mes horaires", s: agSw.classList.contains("on") ? "Oui : tes heures d’ouverture" : "Non : de 7 h à 22 h", inter: inter(prends(agSw)), fixe: 1 }) : "",
         agMes ? (prends(agMes), agendaH(agMes)) : ""]),
       groupe("Avec Loginail Plus", plusL),
