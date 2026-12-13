@@ -364,7 +364,7 @@
   }
   { let x0 = null, y0 = 0, dx = 0, hor = null, pid = null;
     E.addEventListener("pointerdown", e => { if (!ouverte() || !e.target.closest || !e.target.closest(".md .md-liste") || E.querySelector(".md.menu-on")) return; x0 = e.clientX; y0 = e.clientY; dx = 0; hor = null; pid = e.pointerId; }, true);
-    E.addEventListener("pointermove", e => { if (x0 == null || e.pointerId !== pid) return; dx = e.clientX - x0; const dy = e.clientY - y0;
+    E.addEventListener("pointermove", e => { if (x0 == null || e.pointerId !== pid) return; if (PZ) { x0 = null; return; } dx = e.clientX - x0; const dy = e.clientY - y0;
       if (hor == null && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) hor = Math.abs(dx) > Math.abs(dy) * 1.2;
       if (!hor) return; e.preventDefault(); const sg = z(".md-sg"), bord = (D.wk <= premiere() && dx > 0) || (D.wk >= derniere() && dx < 0) ? .3 : 1;
       if (sg) { sg.style.transition = "none"; sg.style.transform = `translateX(${dx * bord}px)`; } }, { capture: true, passive: false });
@@ -372,6 +372,98 @@
       glisse = Date.now(); versSemaine(d < -50 ? 1 : d > 50 ? -1 : 0); };
     E.addEventListener("pointerup", fin, true); E.addEventListener("pointercancel", fin, true); }
   let glisse = 0;   /* après un glisser, le « clic » qui suit ne choisit pas une heure */
+
+  /* ---------- 13/12 (Marie : « il faut qu'on puisse aussi l'agrandir et le rétrécir ») : pincer, comme le Planning (pincer-vues.js) ----------
+     Écarter les doigts : moins de jours, plus grands (Semaine → 3 jours → Jour) ; les rapprocher : le chemin inverse (jusqu'à la Semaine :
+     le Mois n'a pas d'heures). Pendant le geste, la grille suit les doigts 1 pour 1 ; une marche passée, la nouvelle vue arrive sous les doigts
+     et continue de les suivre ; au lâcher, un ressort sans rebond la remet en place ; aux deux bouts, ça résiste (élastique).
+     En écartant, on entre LÀ OÙ SONT LES DOIGTS (la colonne touchée). Seulement sur la page (pas dans la fiche cliente ni « Déplacer »).
+     Le Planning, lui, garde sa vue. Ordinateur : pincer sur le pavé tactile (Ctrl + molette) fait pareil. « Réduire les animations » : pas de ressort. */
+  const VUES_N = [1, 3, 7], RAPPROCHE = .75, ECARTE = 1.3, ARRIVE_PETIT = 1.18, ARRIVE_GRAND = .85, doux = matchMedia("(prefers-reduced-motion: reduce)");
+  let PZ = null, pzAnim = 0;
+  const ecart = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const milieuT = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+  const ech = () => { const r = E.getBoundingClientRect(); return E.offsetWidth ? r.width / E.offsetWidth : 1; };
+  const pzOrigine = (g, x, y) => { const r = g.getBoundingClientRect(), k = ech(); g.style.transformOrigin = `${((x - r.left) / k).toFixed(1)}px ${((y - r.top) / k).toFixed(1)}px`; };
+  const pzDessine = (g, s) => { if (!g) return; g.style.transition = "none"; g.style.transform = `scale(${s.toFixed(4)})`; g.style.opacity = Math.max(.5, 1 - Math.abs(Math.log(s)) * 1.6).toFixed(3); };
+  const pzNettoie = g => { if (g) { g.style.transform = ""; g.style.opacity = ""; g.style.transformOrigin = ""; g.style.willChange = ""; g.style.transition = ""; } };
+  const pzStop = () => { if (pzAnim) cancelAnimationFrame(pzAnim); pzAnim = 0; };
+  const pzRevient = (g, s) => {   /* ressort à amortissement critique (aucune force donnée : pas de rebond) */
+    pzStop(); if (!g || !g.isConnected) return;
+    if (doux.matches || Math.abs(s - 1) < .002) return pzNettoie(g);
+    let x = s, v = 0, t0 = performance.now(); const k = 420, am = 2 * Math.sqrt(k);
+    const pas = now => { const dt = Math.min(.032, (now - t0) / 1000); t0 = now; v += (-k * (x - 1) - am * v) * dt; x += v * dt;
+      if (!g.isConnected) { pzAnim = 0; return; }
+      if (Math.abs(x - 1) < .002 && Math.abs(v) < .02) { pzNettoie(g); pzAnim = 0; return; }
+      pzDessine(g, x); pzAnim = requestAnimationFrame(pas); };
+    pzAnim = requestAnimationFrame(pas);
+  };
+  const pinceOk = () => ouverte() && enPage() && D && !D.dep && D.etat === "ok" && !E.querySelector(".fc .md.menu-on");
+  /* la colonne sous les doigts : sa place (i) parmi les colonnes affichées */
+  const colSous = x => { const C = [...E.querySelectorAll(".fc .md .md-cj")]; if (!C.length) return 0;
+    let i = C.findIndex(c => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right; });
+    return i < 0 ? (x < C[0].getBoundingClientRect().left ? 0 : C.length - 1) : i; };
+  /* change le nombre de jours ; dir = +1 : plus de jours (rapprocher), −1 : moins (écarter) */
+  function pzVue(dir, x) {
+    const k = VUES_N.indexOf(sem7() ? 7 : D.n) + dir; if (k < 0 || k >= VUES_N.length) return false;
+    const n = VUES_N[k], C = colonnes(), i = Math.min(C.length - 1, colSous(x)), touche = C[i];
+    let jour;
+    if (dir < 0) jour = n === 3 && C.length >= 6 ? plusJours(touche, -Math.round(i / (C.length - 1) * 2)) : touche;   /* la colonne touchée reste à peu près sous le doigt */
+    else jour = n === 7 ? milieu() : C[0];
+    if (n === 7) { D.n = 7; D.wk = Math.max(0, Math.min(derniere(), Math.round((+lundiDe(jour) - +lundi0()) / (7 * 864e5)))); }
+    else { D.n = n; D.wk = 0; D.b0 = Math.max(0, Math.min(HORIZON - n, Math.round((+new Date(new Date(jour).setHours(0, 0, 0, 0)) - +D.auj) / 864e5))); }
+    dessine(); return true;
+  }
+  /* le toucher reste attaché à l'élément touché au départ ; la grille redessinée l'a enlevé de la page : on l'écoute sur lui */
+  const pzRelaie = L => (L || []).forEach(el => { if (!el || el.isConnected || el.__pzmd) return; el.__pzmd = 1;
+    el.addEventListener("touchmove", pzBouge, { passive: false }); el.addEventListener("touchend", pzFin); el.addEventListener("touchcancel", pzFin); });
+  function pzCommence(t, s) { const g = z(".md-sg"), [x, y] = milieuT(t);
+    if (g) { pzOrigine(g, x, y); g.style.willChange = "transform"; }
+    PZ = { d0: ecart(t), s0: s, s, g, cibles: [...new Set([...((PZ && PZ.cibles) || []), ...[...t].map(a => a.target)])] }; }
+  window.addEventListener("touchstart", e => {
+    if (PZ && e.touches.length === 2) { pzNettoie(PZ.g); PZ = null; }   /* un lâcher perdu ne bloque jamais le geste suivant */
+    if (e.touches.length !== 2 || !pinceOk()) return;
+    const [x, y] = milieuT(e.touches), el = document.elementFromPoint(x, y);
+    if (!el || !el.closest || !el.closest(".fc .md .md-liste")) return;
+    pzStop(); const g = z(".md-sg"); if (g) { pzNettoie(g); g.style.transform = ""; }
+    pzCommence(e.touches, 1);
+  }, { capture: true, passive: true });
+  function pzBouge(e) {
+    if (!PZ) return;
+    e.preventDefault(); e.stopImmediatePropagation();   /* ni défilement, ni semaine qui glisse pendant qu'elle pince */
+    if (e.touches.length < 2) return;
+    const brut = PZ.s0 * ecart(e.touches) / PZ.d0, [x, y] = milieuT(e.touches), dir = brut < RAPPROCHE ? 1 : brut > ECARTE ? -1 : 0;
+    if (dir && pzVue(dir, x)) {
+      pzRelaie(PZ.cibles);
+      const s = dir > 0 ? ARRIVE_PETIT : ARRIVE_GRAND; pzCommence(e.touches, s); pzDessine(PZ.g, s); return;
+    }
+    const k = VUES_N.indexOf(sem7() ? 7 : D.n);   /* au bout (Semaine en rapprochant, Jour en écartant) : ça résiste */
+    PZ.s = brut < 1 && k === VUES_N.length - 1 ? 1 - (1 - brut) * .25 : brut > 1 && k === 0 ? 1 + (brut - 1) * .25 : brut;
+    if (PZ.g && PZ.g.isConnected) pzDessine(PZ.g, PZ.s);
+  }
+  function pzFin(e) {
+    if (!PZ) return;
+    if (e.touches && e.touches.length) { e.stopImmediatePropagation(); return; }   /* un doigt reste posé : on attend qu'il se lève */
+    const p = PZ; PZ = null; glisse = Date.now(); pzRevient(p.g, p.s);
+  }
+  window.addEventListener("touchmove", pzBouge, { capture: true, passive: false });
+  window.addEventListener("touchend", pzFin, true);
+  window.addEventListener("touchcancel", pzFin, true);
+  /* Safari : pas de zoom de toute la page par-dessus */
+  ["gesturestart", "gesturechange"].forEach(n => document.addEventListener(n, e => { if (PZ || (e.target.closest && e.target.closest(".fc .md .md-liste"))) e.preventDefault(); }, { passive: false }));
+  /* ordinateur : pavé tactile (Ctrl + molette) */
+  { let W = null, fW = 0;
+    E.addEventListener("wheel", e => {
+      if (!e.ctrlKey || !pinceOk() || !e.target.closest || !e.target.closest(".fc .md .md-liste")) return;
+      e.preventDefault();
+      const g = z(".md-sg"); if (!g) return;
+      if (!W || W.g !== g) { pzStop(); pzOrigine(g, e.clientX, e.clientY); W = { g, s: 1 }; }
+      const brut = W.s * Math.exp(-e.deltaY * .01), dir = brut < RAPPROCHE ? 1 : brut > ECARTE ? -1 : 0;
+      clearTimeout(fW);
+      if (dir && pzVue(dir, e.clientX)) { const g2 = z(".md-sg"), s = dir > 0 ? ARRIVE_PETIT : ARRIVE_GRAND; if (g2) { pzOrigine(g2, e.clientX, e.clientY); pzDessine(g2, s); W = { g: g2, s }; } else W = null; }
+      else { W.s = Math.max(.6, Math.min(1.6, brut)); pzDessine(g, W.s); }
+      fW = setTimeout(() => { if (W) pzRevient(W.g, W.s); W = null; }, 160);
+    }, { passive: false }); }
 
   let pasDeux = 0;
   async function noter() {
