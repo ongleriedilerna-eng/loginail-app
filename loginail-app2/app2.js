@@ -625,17 +625,33 @@ async function encaisser(total) {
   try { await chargeSemaine(); } catch (e) { console.warn(e); } chargeVisites(); rendu();
   /* 5) ce qui reste à faire, dit clairement (toucher « Encaisser » à nouveau finit sans refaire de ticket) */
   const reste2 = aFaire.length ? `Ticket n° ${t.numero} enregistré ✓ mais ${aFaire.join(" et ")} : touche Encaisser à nouveau` : "";
-  if (K.envoi === "qr") { montreQR(t); if (reste2) dit(reste2); else if (repris) dit(`Déjà encaissé : ticket n° ${t.numero} ✓`); return; }
+  if (K.envoi === "qr") { montreQR(t, !reste2 && !repris); if (reste2) dit(reste2); else if (repris) dit(`Déjà encaissé : ticket n° ${t.numero} ✓`); return; }
   const mail = S.clientes.find(c => c.id === r.cliente_id)?.email || "";
   const corps = `Bonjour ${r.clientes?.prenom || ""},\n\nVoici votre ticket n° ${t.numero} :\n${TICKET_URL(t.id)}\n\nMerci et à bientôt !\n${lg.salon}`;
   location.href = `mailto:${encodeURIComponent(mail)}?subject=${encodeURIComponent("Votre ticket · " + lg.salon)}&body=${encodeURIComponent(corps)}`;
   ferme(); dit(reste2 || "Encaissé ✓ · ton e-mail s’ouvre");
 }
-function montreQR(t) {
+/* 13/12 (idées des vidéos, Marie : « Oui, on continue ») : encaisser = le plus gros moment de sa journée ; avant, on tombait sur un QR froid
+   (« Le ticket, si besoin »). Maintenant, juste après un encaissement : un rond qui se gonfle, une coche qui se dessine, « 45 € encaissés ».
+   Revoir un vieux ticket (qr-voir) : la fenêtre d'avant, sans fête. Pas de vibration (Marie, 02/12). Réduire les animations : tout est déjà posé. */
+function montreQR(t, fete) {
   let svg = ""; try { const q = qrcode(0, "M"); q.addData(TICKET_URL(t.id)); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) {}
-  ouvre(`<h3>Le ticket, si besoin</h3><div class="sous">Un scan avec l’appareil photo du téléphone, et le ticket est gardé.<br>Pas besoin de ticket ? Touche « C’est bon ».</div>
-    <div style="width:220px;margin:6px auto 18px;background:#fff;border-radius:18px;padding:12px">${svg}</div>
-    <button class="btn" data-a="fermer">C’est bon, encaissé ✓</button>`);
+  if (fete && !document.getElementById("enc-fete-st")) { const st = document.createElement("style"); st.id = "enc-fete-st";
+    st.textContent = `.enc-fete{text-align:center;padding:4px 0 2px}
+.enc-rond{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:var(--acc,#2F4C7A);display:grid;place-items:center;animation:encRond .55s linear(0,.058,.193,.358,.523,.67,.791,.884,.951,.995,1.021,1.034,1.038,1.037,1.032,1.025,1.019,1.013,1.008,1.005,1.002,1) both}
+.enc-rond path{stroke-dasharray:20;stroke-dashoffset:20;animation:encCoche .34s cubic-bezier(.3,0,.2,1) .22s forwards}
+.enc-somme{font:700 30px/1.1 "General Sans",Jost,sans-serif;letter-spacing:-.02em;color:var(--noir,#1C2B4B);margin:0;animation:encTexte .3s ease-out .12s both}
+@keyframes encRond{from{transform:scale(.4)}to{transform:scale(1)}}
+@keyframes encCoche{to{stroke-dashoffset:0}}
+@keyframes encTexte{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.enc-rond,.enc-somme{animation:none}.enc-rond path{stroke-dashoffset:0;animation:none}}`;
+    document.head.appendChild(st); }
+  const haut = fete
+    ? `<div class="enc-fete" role="status"><div class="enc-rond" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><p class="enc-somme">${euros(+t.total || 0)} encaissés</p></div><div class="sous">Le ticket, si elle le veut : un scan avec l’appareil photo de son téléphone.</div>`
+    : `<h3>Le ticket, si besoin</h3><div class="sous">Un scan avec l’appareil photo du téléphone, et le ticket est gardé.<br>Pas besoin de ticket ? Touche « C’est bon ».</div>`;
+  ouvre(`${haut}
+    <div style="width:${fete ? 190 : 220}px;margin:6px auto 18px;background:#fff;border-radius:18px;padding:12px">${svg}</div>
+    <button class="btn" data-a="fermer">${fete ? "C’est bon" : "C’est bon, encaissé ✓"}</button>`);
 }
 function feuilleCaisse() {
   const m = new Date(), L = duMois();
