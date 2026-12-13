@@ -901,10 +901,19 @@ h3 .lap{font-size:11px;vertical-align:4px}
   const re0 = VUES.re; VUES.re = () => { const h = re0(); if (!PN()) return h; const on = lit() === "oui";
     const l = `<div class="ligne"><div class="t">Être prévenue des réservations<span>Être prévenue quand une réservation est prise</span></div><button class="sw${on ? " on" : ""}" data-su="notif-sw" aria-label="Notifications de réservation"></button></div>`;
     for (const rep of ['<div class="k">Mes réservations</div><div class="liste">', '<div class="k">Mon salon</div><div class="liste">']) if (h.includes(rep)) return h.replace(rep, rep + l); return h; };
-  /* l'accueil : une seule fois, on lui propose */
-  const acc0 = VUES.acc; VUES.acc = () => { const h = acc0(); if (!PN() || lit()) return h;
-    const b = `<div class="acc-caisse"><div class="t">Être prévenue quand une cliente réserve ?<span>Une notification sur ton iPhone à chaque réservation sur ton site.</span></div><button class="pil noir" data-su="notif-oui" style="flex:none;border:0;background:var(--acc,#B5475E);color:#fff;border-radius:99px;padding:8px 13px;font:inherit;font-size:12.5px">Activer</button><button class="x" data-su="notif-x" aria-label="Plus tard">×</button></div>`;
+  /* l'accueil : une seule fois, on lui propose.
+     13/12 (idées des vidéos, Marie : « Oui, l'appli ») : plus dès le 1er jour ; seulement juste après sa 1re VRAIE victoire,
+     quand une cliente a réservé sur son site (réservation en ligne des 14 derniers jours, pas annulée) : « Léa a réservé sur ton site ! » */
+  const victoire = () => (S.cloche || []).filter(r => r.source === "en_ligne" && r.statut !== "annule").sort((x, y) => new Date(y.cree_le) - new Date(x.cree_le))[0];
+  const acc0 = VUES.acc; VUES.acc = () => { const h = acc0(); if (!PN() || lit()) return h; const v = victoire(); if (!v) return h;
+    const qui = String((typeof nomRdv === "function" ? nomRdv(v) : "") || "").trim().split(/\s+/)[0] || "Une cliente";
+    const b = `<div class="acc-caisse notif-vict"><div class="t">${esc(qui)} a réservé sur ton site !<span>Tu veux être prévenue sur ton iPhone la prochaine fois ?</span></div><button class="pil noir" data-su="notif-oui" style="flex:none;border:0;background:var(--acc,#B5475E);color:#fff;border-radius:99px;padding:8px 13px;font:inherit;font-size:12.5px">Oui</button><button class="x" data-su="notif-x" aria-label="Plus tard">×</button></div>`;
     for (const rep of ['<div class="su-t3">', '<div class="k">Encore libre', '<div class="k">Aujourd’hui']) if (h.includes(rep)) return h.replace(rep, b + rep); return h + b; };
+  /* la carte « … a réservé sur ton site ! » se pose tout en haut, juste sous « Bonjour » (les autres modules la rangeaient en bas de l'Accueil) :
+     on l'y remet après eux tous (les scripts « defer » sont tous passés au DOMContentLoaded) */
+  document.addEventListener("DOMContentLoaded", () => { const fin = VUES.acc; VUES.acc = () => { const h = fin(); if (!h.includes("notif-vict")) return h;
+    const f = document.createElement("div"); f.innerHTML = h; const c = f.querySelector(".notif-vict"), haut = f.querySelector(".v-haut") || f.querySelector(".tete");
+    if (!c || !haut) return h; haut.after(c); c.style.margin = "4px 0 14px"; return f.innerHTML; }; });
   document.addEventListener("click", async e => { const t = e.target; if (!t.closest) return;
     if (t.closest('[data-su="notif-sw"]')) { e.stopPropagation(); e.preventDefault(); if (lit() === "oui") { await arreter(); dit("Notifications arrêtées"); } else if (await activer()) dit("C’est activé ✓ Tu seras prévenue à chaque réservation"); rendu(); return; }
     if (t.closest('[data-su="notif-oui"]')) { e.stopPropagation(); e.preventDefault(); if (await activer()) dit("C’est activé ✓ Tu seras prévenue à chaque réservation"); rendu(); return; }
