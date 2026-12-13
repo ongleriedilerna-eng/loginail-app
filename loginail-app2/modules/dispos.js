@@ -60,7 +60,9 @@
   const horaires = () => donnees().horaires || [];
   /* la prestation la plus courte (au moins 30 min : c'est le pas du site de réservation) */
   /* 21/11 soir : la durée HABITUELLE (médiane), plus la plus courte — sinon « 9h, 9h30, 10h… » pour une seule cliente */
-  const dureeMin = () => { const l = prestasDispo().map(p => +p.duree).filter(x => x > 0).sort((a, b) => a - b);
+  /* 13/12 (Marie : « uniquement des prestations, pas des options ») : une option (nail art, chrome…) ne fait jamais une dispo seule */
+  const sansOptions = () => prestasDispo().map((p, i) => [p, i]).filter(([p]) => !(window.LOGI_PRESTA && LOGI_PRESTA.estPlus && LOGI_PRESTA.estPlus(p)));
+  const dureeMin = () => { const l = sansOptions().map(([p]) => +p.duree).filter(x => x > 0).sort((a, b) => a - b);
     return Math.max(PAS, l.length ? l[Math.floor(l.length / 2)] : 60); };
   /* 26/11 (Marie : « vendredi 27 écrit 8h 9h 10h 11h […] une fille va prendre 8h et je vais avoir deux créneaux de trou ») :
      la story se fait POUR UNE PRESTATION (pose américaine 1h30, semi 1h…) : les heures sont calculées pour SA durée, collées les unes
@@ -69,7 +71,7 @@
   function prestas() {
     const N = {}, depuis = Date.now() - 120 * 864e5;
     (S.tous || []).forEach(r => { if (r.cliente_id && r.titre && r.statut !== "annule" && +new Date(r.debut) > depuis) N[r.titre] = (N[r.titre] || 0) + 1; });
-    return prestasDispo().map((p, i) => ({ i, nom: String(p.nom), duree: Math.max(PAS, +p.duree || 60), vraie: +p.duree || 60, n: N[p.nom] || 0 })).sort((a, b) => b.n - a.n || a.i - b.i);
+    return sansOptions().map(([p, i]) => ({ i, nom: String(p.nom), duree: Math.max(PAS, +p.duree || 60), vraie: +p.duree || 60, n: N[p.nom] || 0 })).sort((a, b) => b.n - a.n || a.i - b.i);
   }
   const laPresta = () => { const P = prestas(), g = lit(CLE_P, ""); return P.find(p => p.nom === g) || P[0] || null; };
   const dureeTxt = m => m >= 60 ? Math.floor(m / 60) + "h" + (m % 60 ? String(m % 60).padStart(2, "0") : "") : m + " min";
@@ -434,8 +436,8 @@
     /* 07/12 (Marie : « MES DISPOS / SEMI-PERMANENT MAINS est joli, les autres trop gros, la même écriture partout ; le temps des créneaux partout ») :
        le même haut sur toutes les images (ENTETE) ; sans prestation : « DE LA SEMAINE » (« À RÉSERVER » pour des heures choisies), créneaux = sa durée habituelle */
     const j0 = sem.jours[0], j1 = sem.jours[sem.jours.length - 1], quand = !j0 ? "" : j0.d.getMonth() === j1.d.getMonth() ? (j0 === j1 ? `le ${j0.d.getDate()} ${MOIS[j0.d.getMonth()]}` : `du ${j0.d.getDate()} au ${j1.d.getDate()} ${MOIS[j1.d.getMonth()]}`) : `du ${j0.d.getDate()} ${MOIS[j0.d.getMonth()]} au ${j1.d.getDate()} ${MOIS[j1.d.getMonth()]}`;
-    y = ENTETE(cx, y, k, CW, PADX, t, a, "MES DISPOS", sem.p ? sem.p.nom : sem.choix ? "À réserver" : "De la semaine", [quand, "créneaux de " + dureeTxt(sem.p ? sem.p.vraie : dureeMin())].filter(Boolean).join(" · "));
-    if (!M.rangs.length) { cx.font = `italic 500 ${18 * K * k}px 'Cormorant Garamond', serif`; cx.globalAlpha = .6; cx.textBaseline = "middle"; cx.fillText("pas de dispo cette semaine ♡", W / 2, y + 22 * K * k); cx.globalAlpha = 1; }
+    y = ENTETE(cx, y, k, CW, PADX, t, a, "MES DISPOS", sem.p ? sem.p.nom : sem.choix ? "À réserver" : sem.nb === 1 ? "De la journée" : sem.nb ? "Des " + sem.nb + " jours" : "De la semaine", [quand, "créneaux de " + dureeTxt(sem.p ? sem.p.vraie : dureeMin())].filter(Boolean).join(" · "));
+    if (!M.rangs.length) { cx.font = `italic 500 ${18 * K * k}px 'Cormorant Garamond', serif`; cx.globalAlpha = .6; cx.textBaseline = "middle"; cx.fillText(sem.nb === 1 ? "pas de dispo ce jour-là ♡" : sem.nb ? "pas de dispo ces jours-là ♡" : "pas de dispo cette semaine ♡", W / 2, y + 22 * K * k); cx.globalAlpha = 1; }
     const fontH = z => POLICE_H().replace("{f}", z), jr = li => sem.jours[M.rangs.indexOf(li)];
     if (STY === "B" && M.rangs.length) {   /* B · colonnes : un jour = une colonne, les heures les unes sous les autres */
       /* 29/11 : plus de 7 jours (des heures choisies sur plusieurs semaines) → les colonnes passent sur 2 lignes ou plus (une semaine = toujours 1 ligne) */
@@ -574,13 +576,15 @@
      q = { t: "choix" } = seulement les heures touchées dans « Mes dispos » (ETAT.choix : [{ d, t }], t en minutes depuis minuit),
      rangées par jour, même sur plusieurs semaines ; une seule heure = l'image « Nouvelle dispo » (dessineUne). */
   const cleChoix = () => (ETAT.choix || []).map(x => +x.d + ":" + x.t).join(",");
-  const cleC = (q, p) => q.t + (q.t === "choix" ? cleChoix() : q.n || 0) + "|" + (p ? p.nom + "|" + p.duree : "");
+  const cleC = (q, p) => q.t + (q.t === "choix" ? cleChoix() : q.t === "jours" ? q.d0 + "-" + q.nb : q.n || 0) + "|" + (p ? p.nom + "|" + p.duree : "");
   const choixSem = p => { const G = new Map();
     (ETAT.choix || []).forEach(x => { const d = new Date(x.d.getFullYear(), x.d.getMonth(), x.d.getDate()), c = +d;
       if (!G.has(c)) G.set(c, { d, i: (d.getDay() + 6) % 7, libres: [] }); G.get(c).libres.push(x.t); });
     const jours = [...G.values()].sort((a, b) => a.d - b.d); jours.forEach(j => j.libres.sort((a, b) => a - b));
     return Promise.resolve({ lun: lundiDe(jours.length ? jours[0].d : new Date()), p, jours, choix: true }); };
-  const charge = (q, p) => q.t === "choix" ? choixSem(p) : q.t === "mois" ? mois(q.n, p) : semaine(q.n, p);
+  /* 13/12 : q = { t: "jours", d0, nb } = les jours regardés dans « Partager mes dispos » quand son Planning est en Jour (nb = 1) ou 3 jours (nb = 3) */
+  const jours = async (q, p) => { const de = new Date(q.d0); return { lun: lundiDe(de), p, nb: q.nb, jours: (await periode(de, plusJours(de, q.nb), p && p.duree)).filter(j => !j.ferme && !j.passe) }; };
+  const charge = (q, p) => q.t === "jours" ? jours(q, p) : q.t === "choix" ? choixSem(p) : q.t === "mois" ? mois(q.n, p) : semaine(q.n, p);
   const signe = sem => JSON.stringify(sem.jours.map(j => [+j.d, j.ferme ? 1 : 0, j.libres])) + "|" + RESA() + "|" + txtResa() + "|" + JSON.stringify(donnees());
   async function fabrique(q, p) { const k = cleC(q, p), sem = await charge(q, p), s = signe(sem), avant = CACHE[k];
     if (avant && avant.sig === s) return avant;
@@ -591,7 +595,7 @@
     return (CACHE[k] = v); }
   const obtenir = (q, p) => { const k = cleC(q, p); return EN_COURS[k] || (EN_COURS[k] = fabrique(q, p).finally(() => { delete EN_COURS[k]; })); };
   /* la vue d'à côté (glisser l'image, ou ‹ ›) ; null au bout */
-  const voisin = (q, d) => { if (q.t === "choix") return null;
+  const voisin = (q, d) => { if (q.t === "choix" || q.t === "jours") return null;
     const n = (q.n || 0) + d, max = q.t === "sem" ? NSEM - 1 : NMOIS; return n < 0 || n > max ? null : { t: q.t, n }; };
   let dernierPrechauffe = 0;
   /* l'image affichée et ses voisines, pour la prestation choisie, se préparent pendant qu'elle regarde l'Accueil */
@@ -735,7 +739,7 @@
   /* l'image va dans Photos (appli iPhone) ; sinon le menu Partager du téléphone. Sert à « Partager en story » et à « Enregistrer l’image » (mes-dispos.js). */
   function enregistre(blob, q, p, fait) {
     fait = fait || "Image enregistrée dans tes photos ✓";
-    const d = q.t === "sem" ? plusJours(lundiDe(new Date()), 7 * (q.n || 0)) : new Date();
+    const d = q.t === "sem" ? plusJours(lundiDe(new Date()), 7 * (q.n || 0)) : q.t === "jours" ? new Date(q.d0) : new Date();
     const c0 = q.t === "choix" && ETAT.choix ? ETAT.choix[0].d : null;
     const nomF = (c0 ? `${nbH(ETAT.choix.length).replace(" ", "-")}-${c0.getDate()}-${MOIS[c0.getMonth()]}` : q.t === "mois" ? nomMois(q.n) : `${d.getDate()}-${MOIS[d.getMonth()]}`) + (p ? "-" + p.nom.toLowerCase().replace(/[^a-zà-ÿ0-9]+/g, "-").replace(/^-|-$/g, "") : "");
     const nom = `mes-dispos-${nomF.normalize("NFD").replace(/[̀-ͯ]/g, "")}.jpg`, M = MEDIA();
@@ -749,10 +753,10 @@
      depuis le panneau « Mes dispos » de l'Agenda (bouton « Enregistrer l’image »), UN toucher = l'image de SA semaine et SA prestation va dans Photos, sans passer par l'aperçu.
      Le lien de réservation est copié en même temps (dans le toucher), pour le coller sur la story. */
   /* 29/11 (Marie : « oui, fais-le ») : si elle a touché des heures, l'image n'a QUE ces heures (1 heure = « Nouvelle dispo ») ; sinon toute la semaine */
-  window.__dispoEnregistre = async (n, nom, choix) => {
+  window.__dispoEnregistre = async (n, nom, choix, jr) => {
     const p = nom === "*toutes" ? null : (nom && prestas().find(x => x.nom === nom)) || laPresta();   /* 29/11 : « Toutes mes dispos » (mes-dispos.js) = sans prestation, durée habituelle */
     ETAT.choix = choix && choix.length ? choix.map(x => ({ d: new Date(x.d), t: +x.t })).sort((a, b) => a.d - b.d || a.t - b.t) : null;
-    const q = ETAT.choix ? { t: "choix" } : { t: "sem", n: Math.max(0, Math.min(NSEM - 1, n || 0)) };
+    const q = ETAT.choix ? { t: "choix" } : jr ? { t: "jours", d0: +jr.d0, nb: Math.max(1, Math.min(7, jr.nb || 1)) } : { t: "sem", n: Math.max(0, Math.min(NSEM - 1, n || 0)) };
     const lienCopie = RESA() === "ligne" ? copie() : Promise.resolve(false);
     const v = await obtenir(q, p), ok = await lienCopie;
     return enregistre(v.blob, q, p, ok ? "Dans tes photos ✓ Ton lien est copié" : undefined); };

@@ -25,7 +25,9 @@
   function prestations() {
     const N = {}, depuis = Date.now() - 120 * 864e5;
     (S.tous || []).forEach(r => { if (r.cliente_id && r.titre && r.statut !== "annule" && +new Date(r.debut) > depuis) N[r.titre] = (N[r.titre] || 0) + 1; });
-    return (typeof prestasDispo === "function" ? prestasDispo() : []).map((p, i) => ({ i, nom: String(p.nom), duree: +p.duree || 60, n: N[p.nom] || 0 })).sort((a, b) => b.n - a.n || a.i - b.i);
+    /* 13/12 (Marie : des prestations, pas des options) : une option ne se cherche jamais seule, comme dans « Partager mes dispos » */
+    const opt = p => !!(window.LOGI_PRESTA && LOGI_PRESTA.estPlus && LOGI_PRESTA.estPlus(p));
+    return (typeof prestasDispo === "function" ? prestasDispo() : []).map((p, i) => ({ i, nom: String(p.nom), duree: +p.duree || 60, n: N[p.nom] || 0, o: opt(p) })).filter(p => !p.o).sort((a, b) => b.n - a.n || a.i - b.i);
   }
   const laPresta = () => Q && Q.P && Q.P[Q.p] || null;
   const enMin = t => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
