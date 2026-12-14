@@ -200,7 +200,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     <!-- 09/12 (Marie) : plus de rond Instagram dans la fiche -->
     <button class="fi-rond" data-fi="modifier" aria-label="Modifier la fiche">${IC.crayon}</button></div></div>
     <div class="fi-sw" hidden></div>`;   /* 05/12 (D215) : plus de pilule « Fiche / Notes » ; le repère reste (voir les styles) */
-  function pageFiche(c) { if (!RDV) return `<div class="sous" style="padding:30px 0">Un instant…</div>`;
+  function pageFiche(c) { if (!RDV) return `<div class="sous" style="padding:30px 0">Je cherche ses rendez-vous…</div>`;
     const now = new Date().toISOString(), ok = RDV.filter(r => r.statut !== "annule"), proch = ok.filter(r => r.fin >= now && r.statut === "prevu").sort((a, b) => a.debut.localeCompare(b.debut)), hist = ok.filter(r => r.fin < now || r.statut === "fini" || r.statut === "absente");
     const venues = hist.filter(r => r.statut !== "absente"), e = etatFid(venues.length + litNotes(c).fp), d = x => new Date(x), jj = x => `${JOURS3[d(x).getDay()]} ${jourCourt(x)}`;
     let h = "";

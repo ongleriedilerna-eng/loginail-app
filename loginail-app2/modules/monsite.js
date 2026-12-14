@@ -97,7 +97,7 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
   MS.rgk=PAGEX;
   document.querySelectorAll('.ecran[data-v="rgk"] .vue[data-p="si"]').forEach(vu=>vu.innerHTML=PAGEX());
   /* feuille 1 : univers, forme, couleur, clair/foncé, fond */
-  const ronds=b=>{setTimeout(()=>__ajusteRonds(),60);setTimeout(()=>__ajusteRonds(),400);if(!window.F100)return '<div class="sous">Chargement des fonds…</div>';const D=FONDS100;const l=F100.liste("Tous");
+  const ronds=b=>{setTimeout(()=>__ajusteRonds(),60);setTimeout(()=>__ajusteRonds(),400);if(!window.F100)return '<div class="sous">J’ouvre les fonds…</div>';const D=FONDS100;const l=F100.liste("Tous");
     return `<div class="ms2-ronds"><button data-ms2="fond" data-v=""${b.fond?"":' class="on"'}>Aucun</button>${l.map(i=>`<button data-ms2="fond" data-v="${D.f[i][0].replace(/"/g,"&quot;")}"${D.f[i][0]===b.fond?' class="on"':""}>${F100.rond(i)}</button>`).join("")}</div>`};
   MSF["ms-style2"]=()=>{const b=lit();chargeF();return croix+`<h3>Style, couleur et fond</h3><div class="sous">Chaque choix change ton site tout de suite</div>
     <div class="lab" style="margin-top:12px">Partir d’un univers</div><div class="ms2-p">${UNIV.map((u,i)=>`<button data-ms2="univ" data-v="${i}"${u[0]===b.univers?' class="on"':""}>${u[0]}</button>`).join("")}</div>

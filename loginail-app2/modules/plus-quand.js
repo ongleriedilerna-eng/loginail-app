@@ -106,7 +106,7 @@
     return `<div class="pq-mois"><button data-pq-m="-1"${avantOk ? "" : " disabled"} aria-label="Mois d'avant">‹</button><b>${grand(ML[m.getMonth()])} ${m.getFullYear()}</b><button data-pq-m="1"${apresOk ? "" : " disabled"} aria-label="Mois d'après">›</button></div>${g}</div>`;
   }
   function heures() {
-    if (!Q.occ) return `<div class="pq-vide">Un instant…</div>`;
+    if (!Q.occ) return `<div class="pq-vide">Je regarde tes heures libres…</div>`;
     if (!Q.jour) return "";
     const L = libres(Q.jour) || [];
     return `<div class="pq-lab">Libre le ${court(Q.jour)}</div>` + (L.length ? `<div class="pq-h">${L.map(m => `<button data-pq-h="${m}"${m === Q.h ? ' class="sug"' : ""}>${hx(m)}</button>`).join("")}</div>` : `<div class="pq-vide">Plus rien de libre ce jour-là.</div>`)

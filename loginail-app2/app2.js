@@ -690,7 +690,7 @@ function feuilleLivre() {
 async function livreDesRecettes(an, mois /* null = toute l'année */) {
   const de = new Date(an, mois == null ? 0 : mois, 1), a = mois == null ? new Date(an + 1, 0, 1) : new Date(an, mois + 1, 1);
   const nomP = mois == null ? "l’année " + an : MOIS[mois] + " " + an;
-  dit("Un instant…");
+  dit("Je prépare ton livre des recettes…");
   const { data, error } = await toutLire(() => sb.from("tickets").select("*").gte("cree_le", de.toISOString()).lt("cree_le", a.toISOString()).order("cree_le", { ascending: true }));   /* 04/12 (T-50) : plus de 1 000 tickets = toutes les pages */
   if (error) return oups(error);
   const L = (data || []).slice().sort((x, y) => new Date(x.cree_le) - new Date(y.cree_le));
@@ -724,7 +724,7 @@ MSF["ms-photos"] = () => { const b = brouillon() || {}, L = (b.photos || []).map
   return `<h3>Photos de mes ongles</h3><div class="sous">Elles s’affichent dans « Réalisations » sur ton site</div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${L.map(([p, i]) => `<div style="position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#EFEAE4"><img src="${esc(p.url.startsWith("..") ? p.url.slice(1) : p.url)}" alt="" style="width:100%;height:100%;object-fit:cover"><button data-a="ph-x" data-i="${i}" aria-label="Enlever" style="position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(30,28,27,.75);color:#fff;font-size:15px;line-height:26px;padding:0;cursor:pointer">×</button></div>`).join("")}</div>
     <input type="file" accept="image/*" multiple hidden id="ph-in"><button class="btn" data-a="ph-ajout" style="margin-top:14px">Ajouter des photos</button>`; };
-E.addEventListener("change", ev => { if (ev.target.id !== "ph-in") return; const fs = [...ev.target.files].slice(0, 12); let n = fs.length; if (!n) return; dit("Un instant…");
+E.addEventListener("change", ev => { if (ev.target.id !== "ph-in") return; const fs = [...ev.target.files].slice(0, 12); let n = fs.length; if (!n) return; dit(n > 1 ? "J’ajoute tes " + n + " photos…" : "J’ajoute ta photo…");
   fs.forEach(f => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
     const b = brouillon() || {}; b.photos = b.photos || []; b.photos.push({ url: c.toDataURL("image/jpeg", .8), auteurs: [] }); localStorage.setItem("loginail-brouillon", JSON.stringify(b));
     if (--n === 0) { ouvre(MSF["ms-photos"]()); dit("Photos ajoutées ✓"); rendu(); } }; im.src = r.result; }; r.readAsDataURL(f); }); });

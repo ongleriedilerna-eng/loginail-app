@@ -323,7 +323,7 @@
     const pro = PRO(), L = G.liste || [], cours = L.filter(enCours), fins = L.filter(c => !enCours(c));
     return `<h3>Carte cadeau</h3><div class="sous">Tes clientes l’offrent, tu l’encaisses tout de suite.</div>${carteCad(exemple())}<p class="cc-leg">Ta carte, à tes couleurs</p>
       ${pro ? `<div style="margin-top:14px"><button class="cc-btn" data-cc="creer">${sv(IC.plus)}Créer une carte cadeau</button></div>
-        ${G.liste == null ? `<div class="cc-vide">Un instant…</div>` : G.erreur && !L.length ? `<div class="cc-k">Mes cartes</div><div class="cc-bl"><div class="cc-vide">Tes cartes ne se chargent pas. Vérifie ta connexion et réessaie.</div></div>`
+        ${G.liste == null ? `<div class="cc-vide">Je cherche tes cartes cadeaux…</div>` : G.erreur && !L.length ? `<div class="cc-k">Mes cartes</div><div class="cc-bl"><div class="cc-vide">Tes cartes ne se chargent pas. Vérifie ta connexion et réessaie.</div></div>`
         : `<div class="cc-k">En cours</div><div class="cc-bl">${cours.length ? cours.map(ligneCarte).join("") : `<div class="cc-vide">Aucune pour l’instant.</div>`}</div>
           ${fins.length ? `<div class="cc-k">Utilisées</div><div class="cc-bl">${fins.slice(0, 30).map(ligneCarte).join("")}</div>` : ""}`}`
       : `<div style="margin-top:14px"><button class="cc-btn" data-pro-ouvre>Créer mes cartes avec Loginail Plus</button></div>
