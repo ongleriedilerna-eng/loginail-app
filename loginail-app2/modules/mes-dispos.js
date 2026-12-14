@@ -717,7 +717,7 @@ html.v9 #E .feuille .md h3.md-titre,html.v9 #E .feuille.v9r-f .md h3.md-titre{fo
 #E .md-liste{flex:1;min-height:0;overflow:hidden;overscroll-behavior:none;scrollbar-width:none;padding:0 12px 10px;border-top:1px solid var(--v-trait);touch-action:none}
 /* 06/12 : petites pastilles (petit iPhone, « Toutes mes dispos ») : elles ne se chevauchent plus et le texte tient dedans */
 #E .md-bl.mini{min-height:0!important}
-#E .md-bl.micro{font-size:10px!important;border-radius:5px}
+#E .md-bl.micro{font-size:10px!important}
 #E .md-liste::-webkit-scrollbar{display:none}
 #E .md-st{display:flex;align-items:center;justify-content:space-between;padding:2px 0 0}
 #E .md-st div{text-align:center;line-height:1.15}
@@ -736,8 +736,8 @@ html.v9 #E .feuille .md h3.md-titre,html.v9 #E .feuille.v9r-f .md h3.md-titre{fo
 #E .md-cjc{position:relative;border-left:1px solid var(--v-trait)}
 #E .md-cjc i{position:absolute;left:0;right:0;border-top:1px solid rgba(30,28,27,.05)}
 #E .md-cj.gris .md-cjc{background:repeating-linear-gradient(135deg,rgba(30,28,27,.035) 0 6px,transparent 6px 12px)}
-#E .md-bl{position:absolute;left:2px;right:2px;min-height:14px;border-radius:8px;background:var(--v-h1)!important;color:var(--v-acc)!important;font-size:13px!important;font-weight:500!important;font-variant-numeric:tabular-nums;line-height:1;overflow:hidden;transition:background .18s,color .18s,transform .12s}
-#E .md-pr{position:absolute;left:2px;right:2px;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 4px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px rgba(30,28,27,.10);color:var(--gris);overflow:hidden;pointer-events:none;line-height:1.05}
+#E .md-bl{position:absolute;left:2px;right:2px;min-height:14px;border-radius:4px;background:var(--v-h1)!important;color:var(--v-acc)!important;font-size:13px!important;font-weight:500!important;font-variant-numeric:tabular-nums;line-height:1;overflow:hidden;transition:background .18s,color .18s,transform .12s}
+#E .md-pr{position:absolute;left:2px;right:2px;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 4px;border-radius:4px;background:#fff;box-shadow:inset 0 0 0 1px rgba(30,28,27,.10);color:var(--gris);overflow:hidden;pointer-events:none;line-height:1.05}
 #E .md-pr b{font-size:11.5px;font-weight:500;color:var(--v-fonce);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .md-pr small{font-size:10.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #E .md-pr.bloc{background:repeating-linear-gradient(135deg,rgba(30,28,27,.06) 0 5px,rgba(255,255,255,.7) 5px 10px);box-shadow:none}
@@ -761,7 +761,7 @@ html.v9 #E .feuille .md h3.md-titre,html.v9 #E .feuille.v9r-f .md h3.md-titre{fo
 #E .md-bl.md-perso{z-index:2;box-shadow:0 0 0 2px #fff}
 @media (max-width:360px){#E .md.dep .md-quand>span{font-size:14px}#E .md.dep .md-chip{padding:0 10px;font-size:15px}}
 #E .md-menu button.tt b{color:var(--v-acc,#B5475E)}
-#E .md-bl.mini{font-size:11.5px!important;border-radius:6px}
+#E .md-bl.mini{font-size:11.5px!important}
 #E .md-bl.on{background:var(--v-acc)!important;color:#fff!important}
 /* 07/12 : pendant la pause du midi (pas sur le site). 11/12 (Marie) : inversé : hors heures du site = vert CLAIR, heures du site = vert foncé (v9-rdv.js) */
 #E .md-bl.md-midi,html.v9 #E .feuille.v9r-f .md-bl.md-midi{background:#E5F3EA!important;color:#2F7A52!important}
@@ -819,8 +819,8 @@ html body #E#E .md.page .md-cjt.auj b{background:var(--n9-nuit,#1C2B4B);color:#f
 html body #E#E .md.page .md-cj.gris .md-cjt b{color:#C3CAD5}
 html body #E#E .md.page .md-cjc{border-left:0}
 html body #E#E .md.page .md-cj+.md-cj .md-cjc{border-left:1px solid rgba(30,28,27,.05)}
-html body #E#E .md.page .md-pr{border-radius:10px;background:#F3F5F8;box-shadow:none}
-html body #E#E .md.page .md-bl{border-radius:10px!important}
+html body #E#E .md.page .md-pr{border-radius:4px;background:#F3F5F8;box-shadow:none}
+html body #E#E .md.page .md-bl{border-radius:4px!important}
 html body #E#E .md-barre{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:7;display:flex;height:62px;padding:6px;box-sizing:border-box;border-radius:31px;background:rgba(255,255,255,.82);border:.8px solid rgba(0,0,0,.08);box-shadow:0 8px 28px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.04);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
 html body #E#E .md-barre button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:25px;color:var(--n9-nuit,#1C2B4B);transition:background .15s,transform .12s,opacity .15s}
 html body #E#E .md-barre svg{width:22px;height:22px;flex:none}

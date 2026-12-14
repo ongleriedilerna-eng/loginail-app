@@ -49,7 +49,6 @@ html.v9 body #E .vue[data-p="ag"] .pap>:is(.pr,.v-pause){left:70px;right:16px}
 ${AG} .pap .pr.eg-passe{opacity:.5!important}
 /* un rendez-vous court = une ligne : l'heure en gris puis le prénom (maquette .rdv.court) */
 ${AG} .pap .pr.v-une{display:flex!important;flex-direction:row!important;align-items:center!important;gap:0!important;padding:0 10px 0 14px!important;white-space:nowrap}
-${AG} .pap .pr.v-une::before{top:5px!important;bottom:5px!important}
 ${AG} .pap .pr.v-une>b{order:2;flex:0 1 auto;min-width:0;font-size:14px!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${AG} .pap .pr.v-une>span{order:1;flex:none;display:block!important;font-size:0!important;line-height:0!important;margin:0 8px 0 0!important;overflow:visible!important}
 ${AG} .pap .pr.v-une>span>strong{font:400 14px/1.2 Jost,sans-serif!important;color:var(--n9-gris)!important}
@@ -106,7 +105,7 @@ ${AG} .av-g>.av-tj.v9-sel:not(.auj) b{background:var(--n9-past)!important}
 ${AG} .av-g>.av-col.auj{background:color-mix(in srgb,var(--n9-ciel,#C8E6FC) 18%,transparent)!important}
 ${AG} .av-g>.av-col.ferme{background:rgba(31,43,64,.035)!important}
 ${AG} .av-g .av-hh i{font:400 11px Jost,sans-serif!important;color:#98A2B3!important;font-style:normal!important}
-${AG} .av-g .av-b{border-radius:10px!important;background:color-mix(in srgb,var(--n9-ciel,#C8E6FC) 55%,#fff)!important;color:var(--n9-gris)!important;padding:3px 3px 0 4px!important;box-shadow:none!important;border:0!important}
+${AG} .av-g .av-b{border-radius:4px!important;background:color-mix(in srgb,var(--n9-ciel,#C8E6FC) 55%,#fff)!important;color:var(--n9-gris)!important;padding:3px 3px 0 4px!important;box-shadow:none!important;border:0!important}
 ${AG} .av-g .av-b>.av-h{font:400 9.5px/1.18 Jost,sans-serif!important;color:var(--n9-nuit)!important}
 ${AG} .av-g .av-b>.av-n{font:500 10px/1.15 Jost,sans-serif!important;color:var(--n9-nuit)!important}
 ${AG} .av-g .av-b>.av-p{font:400 9.5px/1.18 Jost,sans-serif!important;color:var(--n9-gris)!important}
@@ -117,7 +116,6 @@ ${AG} .av-g .av-b.eg-passe{opacity:.55!important}
 html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc.eg-passe:not(.fixp-ferme),html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso.eg-passe{background:color-mix(in srgb,var(--n9-nuit,#1F2B40) 30%,#fff)!important}
 /* 12/12 (Marie, vidéo : « ça clignait chelou, les rendez-vous perso ») : plus de fondu de 0,3 s vers le pâli ; à chaque dessin de la semaine
    (glisser, relecture), le perso passé repartait foncé puis pâlissait en fondu = un clignotement */
-html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc.eg-passe:not(.fixp-ferme)::before{background:rgba(255,255,255,.5)}
 ${AG} .av-g .av-b.eg-suiv{background:var(--n9-bleu)!important}
 ${AG} .av-g .av-b.eg-suiv>span{color:#fff!important}
 ${AG} .av-g .av-b.eg-suiv>.av-p{color:rgba(255,255,255,.8)!important}

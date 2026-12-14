@@ -7,7 +7,7 @@
    un petit peu grisé ») ; le vert foncé, c'est seulement dans « Partager mes dispos ». */
 (function () {
   const st = document.createElement("style");
-  st.textContent = `.v-pause{position:absolute;left:56px;right:12px;border-radius:12px;background:#DDE3EC;background:color-mix(in srgb,var(--v-acc,#2F4C7A) 13%,#fff);display:flex;align-items:center;justify-content:center;font:500 12.5px Jost,sans-serif;color:var(--v-acc,#2F4C7A);z-index:1;pointer-events:none;overflow:hidden;white-space:nowrap}.v-pause.v-pause-t{background:none}`;
+  st.textContent = `.v-pause{position:absolute;left:56px;right:12px;border-radius:6px;background:#DDE3EC;background:color-mix(in srgb,var(--v-acc,#2F4C7A) 13%,#fff);display:flex;align-items:center;justify-content:center;font:500 12.5px Jost,sans-serif;color:var(--v-acc,#2F4C7A);z-index:1;pointer-events:none;overflow:hidden;white-space:nowrap}.v-pause.v-pause-t{background:none}`;
   document.head.appendChild(st);
   const mn = t => +String(t).slice(0, 2) * 60 + +String(t).slice(3, 5);
   const hm = m => Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "");
