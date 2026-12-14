@@ -25,6 +25,10 @@
     f.setDate(f.getDate() + (7 - f.getDay()) % 7); return Math.round((f - a) / 864e5) + 1; };
   let HORIZON = HORIZON0();
   const HMIN = 24, HMAX = 46;
+  /* 14/12 (Marie : « écrire le jour et l'heure, c'est pas ouf, faut voir comment on fait autrement ») : 2 idées à essayer
+     1 = toucher n'importe où dans l'agenda de « Déplacer » (pas seulement les cases vertes) ;
+     2 = comme le Calendrier de l'iPhone : une ligne « Nouvelle heure » avec la date et l'heure à toucher (les roulettes de l'iPhone). */
+  const IDEE = ((location.search.match(/[?&]idee=(\d)/) || [])[1]) || "2";
   let H = 38;
   const JR = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"], JC = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
   let D = null;   /* ce que montre la fenêtre */
@@ -167,6 +171,8 @@
   const semaine = () => colonnes().flatMap(d => { const j = jourL(d); return j ? j.t.filter(garde).map(t => ({ d: j.d, t })) : []; });
   const plage = () => {
     const H0 = [], H1 = []; horaires().forEach(h => { if (ouvert(h)) { H0.push(Math.floor(enMin(h.d) / 60)); H1.push(Math.ceil(enMin(h.f) / 60)); } });
+    /* 14/12 : en « Déplacer », une heure choisie à la main avant ou après les horaires agrandit l'agenda : elle se voit en entier */
+    if (D && D.dep && D.sel) choisies().forEach(x => { if (x.perso) { H0.push(Math.floor(x.t / 60)); H1.push(Math.min(24, Math.ceil((x.t + D.dep.dur) / 60))); } });
     return H0.length ? [Math.min(...H0), Math.max(...H1)] : [9, 19];
   };
 
@@ -244,9 +250,10 @@
     g += C.map(d => {
       const j = jourL(d), ferme = !j || !ouvert(hor[(d.getDay() + 6) % 7]) || fermeTout(d, H0, H1), auj = memeJour(d, D.auj);
       const T = j ? j.t.filter(garde) : [];
+      const P = D.dep ? choisies().filter(x => x.perso && memeJour(x.d, d) && !T.includes(x.t)) : [];
       return `<div class="md-cj${ferme ? " gris" : ""}"><div class="md-cjt${auj ? " auj" : ""}">${auj ? "auj." : JC[(d.getDay() + 6) % 7]}<b>${d.getDate()}</b></div><div class="md-cjc" style="height:${(H1 - H0) * H}px">${Array.from({ length: H1 - H0 }, (_, i) => `<i style="top:${i * H}px"></i>`).join("")}${pris(d, H0, H1)}${T.map(t => {
         const on = D.sel.has(cle(j.d, t)), hs = j.h && j.h.has(t);
-        return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${hs ? " md-midi" : ""}${hb / 60 * H < 20 ? " mini" : ""}${hb / 60 * H < 15 ? " micro" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}${hs ? ", pendant ta pause, pas sur le site" : ""}" style="top:${(t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}</div></div>`;
+        return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${hs ? " md-midi" : ""}${hb / 60 * H < 20 ? " mini" : ""}${hb / 60 * H < 15 ? " micro" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}${hs ? ", pendant ta pause, pas sur le site" : ""}" style="top:${(t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}${P.map(x => `<button data-md="perso-x" class="md-bl on md-perso" aria-label="Nouvelle heure : ${nomJour(d)} à ${hh(x.t)}" style="top:${Math.max(0, x.t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(x.t)}</button>`).join("")}</div></div>`;
     }).join("") + "</div>";
     return g;
   }
@@ -294,7 +301,8 @@
     e.disabled = !n && !T;
     z("[data-md=noter]").hidden = n !== 1;
     if (D.dep) { const x = choisies()[0], b = z(".md-dep");
-      z(".md-choisi").textContent = !ok ? "" : x ? "" : T ? "Touche la nouvelle heure" : "Plus rien de libre cette semaine : regarde la suivante ›";
+      z(".md-choisi").textContent = !ok ? "" : x ? "" : IDEE === "1" ? "Touche la nouvelle heure, où tu veux" : T ? "Touche la nouvelle heure" : "Plus rien de libre cette semaine : regarde la suivante ›";
+      if (IDEE === "2") quandDessine(x);
       b.disabled = !x || D.depEnCours; b.textContent = x ? `Déplacer au ${JC[(x.d.getDay() + 6) % 7]} ${x.d.getDate()} ${ab(x.d)} à ${hh(x.t)}` : "Déplacer ici"; }
     /* 29/11 : la grille en dernier, quand le bas (heures choisies, « Noter le RDV ») a pris sa place : la journée entière tient dans ce qui reste */
     const li = z(".md-liste"), y = li.scrollTop;
@@ -334,7 +342,9 @@
     if (dep) {   /* 29/11 : « Déplacer » — un seul bouton en bas, et « Une autre heure » pour l'ancienne fenêtre (jour + heure à la main) */
       const m = E.querySelector(".fc .md"); m.classList.add("dep"); m.querySelector("h3").textContent = "Déplacer"; m.querySelector("h3").classList.remove("md-titre");
       m.querySelector("h3").insertAdjacentHTML("afterend", `<div class="md-pour"><b>${esc(dep.nom)}</b></div>`);
-      m.querySelector(".md-bas").insertAdjacentHTML("beforeend", `<button class="md-envoi md-dep" data-md="deplace" disabled>Déplacer ici</button><button class="md-autre" data-a="decaler" data-id="${esc(dep.id)}" data-dep-main>Écrire le jour et l’heure</button>`);
+      m.querySelector(".md-bas").insertAdjacentHTML("beforeend", `<button class="md-envoi md-dep" data-md="deplace" disabled>Déplacer ici</button>`);
+      if (IDEE === "2") m.querySelector(".md-dep").insertAdjacentHTML("beforebegin", `<div class="md-quand"><span>Nouvelle heure</span><label class="md-chip"><b class="md-q-j"></b><input type="date" class="md-in-j" aria-label="Nouveau jour"></label><label class="md-chip"><b class="md-q-h"></b><input type="time" step="900" class="md-in-h" aria-label="Nouvelle heure"></label></div>`);
+      m.classList.add("idee" + IDEE);
     }
     charge();
   }
@@ -487,6 +497,48 @@
      les heures libres pour SA durée (sa place actuelle compte comme libre, dessinée en pointillés), les autres rendez-vous dessinés.
      Une heure touchée → « Déplacer au jeu. 4 déc. à 10h » ; même vérification « déjà pris » que l'ancienne fenêtre.
      « Une autre heure » rouvre l'ancienne fenêtre (jour + heure à la main, même hors de ses horaires). */
+  /* 14/12 : une heure choisie à la main (pas une case verte). Refusée seulement si quelqu'un est déjà là (sa propre place compte comme libre). */
+  const p2 = n => String(n).padStart(2, "0");
+  function choisitMain(d, t) {
+    d = new Date(d); d.setHours(0, 0, 0, 0);
+    const deb = +d + t * 6e4, fin = deb + D.dep.dur * 6e4;
+    const g = (D.occ || []).find(o => o[2] && o[2].id !== D.dep.id && !/^🔒 Complet/.test(o[2].titre || "") && o[0] < fin && o[1] > deb);
+    if (g) { D.sel.clear(); dit(g[2].cliente_id ? `${quiC(g[2])} est déjà là à cette heure` : `Cette heure est prise : ${quiC(g[2])}`); dessine(); return; }
+    D.sel.clear(); const j = jourL(d), c = cle(j ? j.d : d, t);
+    D.sel.set(c, { d: j ? j.d : d, t, perso: !(j && j.t.includes(t)) });
+    if (sem7()) D.wk = Math.max(premiere(), Math.min(derniere(), Math.round((+lundiDe(d) - +lundi0()) / (7 * 864e5))));
+    dessine();
+  }
+  /* idée 2 : la date et l'heure écrites dans les deux pastilles grises ; sans choix, celles du rendez-vous */
+  function quandDessine(x) {
+    const r = (S.rdv || []).find(y => y.id === D.dep.id), d0 = r ? new Date(r.debut) : new Date();
+    /* sans choix : ce qu'elle vient d'écrire (même pris : elle change l'heure juste après), sinon l'heure du rendez-vous */
+    const m = !x && D.qd, d = x ? new Date(x.d) : m ? m.d : d0, t = x ? x.t : m ? m.t : d0.getHours() * 60 + d0.getMinutes();
+    const q = z(".md-quand"); if (!q) return; q.classList.toggle("on", !!x);
+    z(".md-q-j").textContent = `${JC[(d.getDay() + 6) % 7]} ${d.getDate()} ${ab(d)}`;
+    z(".md-q-h").textContent = hh(t);
+    const ij = z(".md-in-j"), ih = z(".md-in-h");
+    if (document.activeElement !== ij) ij.value = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+    if (document.activeElement !== ih) ih.value = `${p2(Math.floor(t / 60))}:${p2(t % 60)}`;
+  }
+  document.addEventListener("change", e => {
+    if (!D || !D.dep || !e.target.closest || !e.target.closest(".fc .md.dep .md-quand")) return;
+    const j = z(".md-in-j").value, h = z(".md-in-h").value; if (!j || !h) return;
+    const [y, mo, da] = j.split("-").map(Number), [hr, mi] = h.split(":").map(Number);
+    D.qd = { d: new Date(y, mo - 1, da), t: hr * 60 + Math.round(mi / 15) * 15 };
+    choisitMain(D.qd.d, D.qd.t);
+  }, true);
+  /* sur ordinateur, toucher la pastille ouvre tout de suite le calendrier ou l'heure (sur iPhone, c'est déjà comme ça) */
+  document.addEventListener("click", e => { const i = e.target.closest && e.target.closest(".fc .md.dep .md-chip input"); if (i && i.showPicker) try { i.showPicker(); } catch (x) {} }, true);
+  /* idée 1 : toucher n'importe où dans une colonne de l'agenda (pas sur une case) = cette heure-là, au quart d'heure */
+  document.addEventListener("click", e => {
+    if (IDEE !== "1" || !D || !D.dep || D.etat !== "ok" || !e.target.closest) return;
+    const c = e.target.closest(".fc .md.dep .md-cjc"); if (!c || e.target.closest("button")) return;
+    const C = [...E.querySelectorAll(".fc .md.dep .md-cjc")], i = C.indexOf(c), d = colonnes()[i]; if (!d) return;
+    const [H0, H1] = plage(), y = (e.clientY - c.getBoundingClientRect().top) / ech();
+    const t = Math.max(H0 * 60, Math.min(H1 * 60 - 15, H0 * 60 + Math.floor(y / H * 4) * 15));
+    e.preventDefault(); e.stopPropagation(); choisitMain(d, t);
+  }, true);
   async function deplace() {
     const x = choisies()[0], d = D; if (!x || !d.dep || d.depEnCours) return;
     const r = (S.rdv || []).find(y => y.id === d.dep.id); if (!r) return dit("Je ne retrouve plus ce rendez-vous");
@@ -563,6 +615,7 @@
     if (k === "heure") { if (Date.now() - glisse < 350) return;
       const d = D.L[+b.dataset.j].d, t = +b.dataset.t, c = cle(d, t);
       if (D.sel.has(c)) D.sel.delete(c); else { if (D.un) D.sel.clear(); D.sel.set(c, { d, t }); }
+      D.qd = null;
     }
     dessine();
   }, true);
@@ -667,6 +720,16 @@ html.v9 #E .feuille .md h3.md-titre,html.v9 #E .feuille.v9r-f .md h3.md-titre{fo
 #E .md.dep .md-dep:disabled{opacity:.45}
 #E .md.dep>.md-filtres{display:none}#E .md.dep .md-tete{padding-bottom:8px}
 /* 14/12 (Marie : « quand je clique sur Déplacer, faut quand même que je puisse à la main noter le déplacement ») : le petit lien gris souligné « Une autre heure » se voyait mal → vrai bouton clair, même taille que « Déplacer ici », blanc comme les cartes (un gris clair ressemblait à « Déplacer ici » éteint) */
+#E .md.dep .md-quand{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+#E .md.dep .md-quand>span{flex:1;min-width:0;font-size:15px;color:var(--v-fonce,#1F2B40);white-space:nowrap}
+#E .md.dep .md-chip{position:relative;display:flex;align-items:center;height:38px;padding:0 13px;border-radius:9px;background:rgba(118,118,128,.12);font-size:16px;color:var(--v-fonce,#1F2B40);font-variant-numeric:tabular-nums;white-space:nowrap;transition:background .15s,color .15s}
+#E .md.dep .md-chip b{font-weight:400}
+#E .md.dep .md-quand.on .md-chip{color:var(--v-acc,#2F4C7A)}
+#E .md.dep .md-chip:active{background:rgba(118,118,128,.22)}
+#E .md.dep .md-chip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}
+#E .md.dep.idee2 .md-ligne{display:none}
+#E .md-bl.md-perso{z-index:2;box-shadow:0 0 0 2px #fff}
+@media (max-width:360px){#E .md.dep .md-quand>span{font-size:14px}#E .md.dep .md-chip{padding:0 10px;font-size:15px}}
 #E .md .md-autre{display:block;width:100%;height:46px;margin-top:8px;border-radius:999px;background:#fff!important;color:var(--v-fonce,#1F2B40)!important;font-size:15px!important;font-weight:500;text-decoration:none;transition:transform .12s ease-out,background .15s}
 #E .md .md-autre:active{transform:scale(.96);background:color-mix(in srgb,var(--v-acc,#2F4C7A) 22%,#fff)!important}
 @media (max-height:700px){html.plein #E .md .md-autre{height:44px}}@media (max-height:640px){html.plein #E .md .md-autre{height:42px;margin-top:6px}}
