@@ -80,6 +80,8 @@ html.v9 body #E .vue[data-p="cl"] :is(.v-groupe,.ep-groupe){margin-left:-6px!imp
 html.v9 body #E .vue[data-p="cl"] .ep-groupe{margin-top:6px;margin-right:14px!important}
 /* 11/12 (Marie : la carte d'un tri et « Personne pour l'instant » dépassaient à droite, décalées des autres) : mêmes bords que « À récupérer » et « Épinglées » */
 html.v9 body #E .vue[data-p="cl"] > :is(.carte,.blanche.vide){margin-left:-6px!important;margin-right:14px!important}
+/* 14/12 (Marie : « le truc il est encore collé » : « À récupérer » touchait « Personne pour l'instant ») : la carte vide d'un tri garde 12 px au-dessus, comme entre les autres cartes */
+html.v9 body #E .vue[data-p="cl"] > .blanche.vide{margin-top:12px!important}
 html.v9 body #E .vue[data-p="cl"] .v-lettre{font:500 15px Jost,sans-serif!important;color:var(--n9-gris)!important;margin:20px 0 8px 8px!important;height:auto!important;letter-spacing:0!important;text-transform:none!important;display:flex;align-items:center;gap:6px}
 html.v9 body #E .vue[data-p="cl"] :is(.ep-groupe,.v-groupe:first-of-type) .v-lettre{margin-top:10px!important}
 html.v9 body #E .vue[data-p="cl"] .v-lettre svg{flex:none}

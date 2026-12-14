@@ -33,13 +33,19 @@
   document.addEventListener("click", e => {
     const r = e.target.closest && e.target.closest("[data-v9f]");
     if (r && !e.target.closest(".v9l-sw")) { e.preventDefault(); e.stopPropagation(); montre(r.dataset.v9f); return; }
-    if (e.target.closest && e.target.closest(".fc .v9sh")) {
-      const k = OUV; setTimeout(() => { const sh = E.querySelector(".fc .v9sh"); if (!sh || sh.dataset.v9sh !== k) return;
-        if (S.onglet === "re" || k === "couleur") VUES.re(); else if (S.onglet === "si") VUES.si();   /* 09/12 : le Nuancier peut aussi être ouvert sur l'Accueil (couleur-1er.js) */
-        const f = FEN[k], c = E.querySelector(".feuille"), y = c ? c.scrollTop : 0;
-        if (f) { sh.innerHTML = `<h3>${f[0]}</h3>${f[1] ? `<p class="v9sh-s">${f[1]}</p>` : ""}${f[2]}`; if (c) c.scrollTop = y; } }, 120);
-    }
+    /* 14/12 (vidéo de Marie, Carte de fidélité : le clavier s'ouvrait et se refermait aussitôt) : toucher une case à écrire ne redessine rien
+       (sinon la case est remplacée 0,12 s plus tard et le clavier se ferme) ; et tant qu'une case de la fenêtre est en train d'être écrite, on attend */
+    if (e.target.closest && e.target.closest(".fc .v9sh") && !e.target.closest("input,textarea,select")) rafraichit();
   }, true);
+  const ecrit = sh => { const a = document.activeElement; return !!(a && sh.contains(a) && a.matches("input,textarea,select")); };
+  function rafraichit() {
+    const k = OUV; setTimeout(() => { const sh = E.querySelector(".fc .v9sh"); if (!sh || sh.dataset.v9sh !== k || ecrit(sh)) return;
+      if (S.onglet === "re" || k === "couleur") VUES.re(); else if (S.onglet === "si") VUES.si();   /* 09/12 : le Nuancier peut aussi être ouvert sur l'Accueil (couleur-1er.js) */
+      const f = FEN[k], c = E.querySelector(".feuille"), y = c ? c.scrollTop : 0;
+      if (f) { sh.innerHTML = `<h3>${f[0]}</h3>${f[1] ? `<p class="v9sh-s">${f[1]}</p>` : ""}${f[2]}`; if (c) c.scrollTop = y; } }, 120);
+  }
+  /* 14/12 : ce qu'elle a écrit (« Ou écris le tien ») apparaît sur la carte dessinée en haut, une fois le clavier fermé */
+  document.addEventListener("change", e => { if (e.target.closest && e.target.closest(".fc .v9sh") && e.target.matches("input,textarea")) rafraichit(); });
 
   const B = () => { try { return (typeof brouillon === "function" && brouillon()) || (S.site && S.site.donnees) || {}; } catch (x) { return {}; } };
   const jours = b => { const n = (b.horaires || []).filter(Boolean).length; return n ? n + " jour" + (n > 1 ? "s" : "") : "À remplir"; };

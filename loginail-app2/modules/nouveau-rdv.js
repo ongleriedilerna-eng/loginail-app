@@ -775,6 +775,8 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-bl>svg{width:16px;height:16px;flex:none;fill:none;stroke:#B9C3D0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-bl.qui .nr-rond{width:44px;height:44px;font-size:17px}
 #E .nr-billet+.nr-petits,#E .nr-billet+.nr-billet,#E .nr-petits+.nr-billet{margin-top:8px}
+/* 14/12 (Marie : « Carte blanche et Autres prestations, il est trop collé à Quand ») : la grille des prestations garde 14 px avant « Quand », comme entre la cliente et « La prestation » */
+#E .nr-grille+.nr-billet{margin-top:14px}
 #E .nr-quand .nr-cal{width:44px;height:44px;border-radius:50%;background:var(--n9-past,#E6F1FB);display:grid;place-items:center;flex:none}
 #E .nr-quand .nr-cal svg{width:20px;height:20px;fill:none;stroke:var(--n9-bleu,#2F4C7A);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-rang{display:flex;gap:8px;align-items:center;margin:12px 0 0;padding:0!important}#E .nr-rang .nr-champ{flex:1;min-width:0}#E .nr-rang .nr-quoi{margin-top:0}
