@@ -84,7 +84,10 @@
     run() { const T = DB[this.t] || (DB[this.t] = []); let rows;
       if (this.op === "insert") { rows = [].concat(this.v).map(v => Object.assign({ id: uid(), cree_le: iso(new Date()) }, this.t === "rendez_vous" ? { statut: "prevu" } : {}, v)); T.push(...rows); }
       else if (this.op === "upsert") { const cle = this.t === "sites" ? "pro_id" : "id"; rows = [].concat(this.v).map(v => { const a = T.find(r => r[cle] === v[cle]); if (a) return Object.assign(a, v); const n = Object.assign({ id: uid() }, v); T.push(n); return n; }); }
-      else { rows = T.filter(r => this.f.every(f => f(r))); if (this.op === "update") rows.forEach(r => { if (this.t === "rendez_vous") noteHisto(r, this.v); Object.assign(r, this.v); }); if (this.op === "delete") DB[this.t] = T.filter(r => !rows.includes(r)); }
+      else { rows = T.filter(r => this.f.every(f => f(r))); if (this.op === "update") rows.forEach(r => { if (this.t === "rendez_vous") noteHisto(r, this.v);
+        /* 14/12 (D283) : comme le serveur (sql/61-carte-prestation.sql), une carte prestation déjà utilisée ne sert pas une 2e fois */
+        if (this.t === "cartes_cadeaux" && r.presta && +r.reste === 0 && +this.v.reste === 0 && "utilisations" in this.v) throw new Error("carte deja utilisee");
+        Object.assign(r, this.v); }); if (this.op === "delete") DB[this.t] = T.filter(r => !rows.includes(r)); }
       if (this.op !== "select") garde();
       rows = rows.map(r => joint(this.t, r));
       this.o.slice().reverse().forEach(([c, asc]) => rows.sort((a, b) => { const x = a[c] ?? "", y = b[c] ?? ""; return (x > y ? 1 : x < y ? -1 : 0) * (asc ? 1 : -1); }));

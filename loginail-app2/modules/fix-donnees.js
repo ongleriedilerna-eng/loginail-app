@@ -65,8 +65,12 @@
         if (lu.error || !lu.data) { console.error(lu.error); return false; }
         const v = lu.data, us = Array.isArray(v.utilisations) ? v.utilisations : [];
         if (t && us.some(u => u && u.ticket != null && String(u.ticket) === String(t.numero) && (!r || !u.rdv || u.rdv === r.id))) { Object.assign(c, v); return true; }   /* déjà débitée pour ce ticket */
-        const m = Math.round(Math.min(+v.reste || 0, montant) * 100) / 100; if (!(m > 0)) { Object.assign(c, v); return false; }
-        const reste = Math.round((+v.reste - m) * 100) / 100;
+        /* 14/12 (D283) : une carte « prestation » sert UNE fois, en entier : elle passe à 0 même si la prestation coûte moins
+           (la différence n'est pas rendue) ; déjà utilisée = refusée (le serveur la refuse aussi : sql/61-carte-prestation.sql) */
+        const P = !!v.presta;
+        if (P && !(+v.reste > 0)) { Object.assign(c, v); if (typeof dit === "function") dit("Cette carte a déjà servi"); return false; }
+        const m = Math.round((P ? montant : Math.min(+v.reste || 0, montant)) * 100) / 100; if (!(m > 0)) { Object.assign(c, v); return false; }
+        const reste = P ? 0 : Math.round((+v.reste - m) * 100) / 100;
         const maj = { reste, utilisations: us.concat([{ le: new Date().toISOString(), montant: m, ticket: t && t.numero, rdv: r && r.id, qui: typeof nomRdv === "function" && r ? nomRdv(r) : "" }]), utilisee_le: reste <= 0 ? new Date().toISOString() : null };
         const w = await sb.from("cartes_cadeaux").update(maj).eq("id", c.id).eq("reste", v.reste).select("id");
         if (w.error) { console.error(w.error); return false; }

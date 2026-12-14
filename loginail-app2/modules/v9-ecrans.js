@@ -211,6 +211,9 @@
   /* 11/12 : « Ma carte cadeau » (Mon site › Ce que je propose) : la fenêtre, avec l'interrupteur et les montants proposés sur son site.
      Rangé dans le site : b.carteCadeau = { on, montants } (loginail-creer/carte-cadeau-site.js lit les deux ; 30, 50, 80 € si rien). */
   const CC_M = [20, 30, 40, 50, 80, 100, 150], CC_MAX = 4, CC_DEF = [30, 50, 80];
+  /* 14/12 (D283) : « Les prestations proposées » (3 au plus), rangées dans b.carteCadeau.prestations = [{ id, nom, prix }] ;
+     le site les montre sous les montants (« Ou une prestation »). Le prix rangé = celui du jour où elle enregistre. */
+  const CC_PMAX = 3;
   const ccLit = () => { let b = {}; try { b = JSON.parse(localStorage.getItem("loginail-brouillon")) || {}; } catch (x) {}
     const d = S.site && S.site.donnees; return d && !b.nom ? Object.assign(JSON.parse(JSON.stringify(d)), b) : b; };
   { const st = document.createElement("style");
@@ -241,13 +244,17 @@
   document.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target.matches || !e.target.matches("[data-ccs-v]")) return; e.preventDefault(); ccAjoute(e.target.closest(".fc")); }, true);
   MSF["ms-ccsite"] = () => {
     const b = ccLit(), c = b.carteCadeau || {}, on = !!c.on;
-    const pris = (Array.isArray(c.montants) && c.montants.length ? c.montants : CC_DEF).map(Number);
+    const prisP = (Array.isArray(c.prestations) ? c.prestations : []).map(q => q && q.id);
+    const pris = (Array.isArray(c.montants) && (c.montants.length || prisP.length) ? c.montants : CC_DEF).map(Number);
     return (typeof croix === "string" ? croix : "") + `<h3>Ma carte cadeau</h3><div class="sous">Tes clientes l’offrent depuis ton site</div>
       <div class="liste" style="margin-top:14px"><div class="ligne"><div class="t">Montrer sur mon site</div><button type="button" class="sw${on ? " on" : ""}" data-ccs-sw role="switch" aria-checked="${on}" aria-label="Montrer ma carte cadeau sur mon site"></button></div></div>
       <div class="ccs-q"><div class="lab">Les montants proposés <small>${CC_MAX} au plus</small></div>
         <div class="bs-ch">${[...new Set(CC_M.concat(pris))].sort((x, y) => x - y).map(ccPuce(pris)).join("")}<button type="button" class="ccs-plus" data-ccs-autre aria-expanded="false">Autre montant</button></div>
         <div class="ccs-autre" hidden><label><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Par exemple 60" data-ccs-v aria-label="Autre montant, en euros"><span>€</span></label><button type="button" class="btn" data-ccs-aj>Ajouter</button></div>
-        <div class="ccs-aide">Ta cliente choisit un montant et t’envoie un message pour la commander. Tu l’encaisses comme d’habitude, puis tu la crées dans Réglages › Carte cadeau.</div></div>
+      </div>
+      <div class="ccs-q"><div class="lab">Les prestations proposées <small>${CC_PMAX} au plus</small></div>
+        <div class="bs-ch" data-ccs-pz>${(S.prestations || []).filter(p => !(window.LOGI_PRESTA && LOGI_PRESTA.estPlus && LOGI_PRESTA.estPlus(p))).sort((x, y) => (x.ordre || 0) - (y.ordre || 0)).map(p => { const on = prisP.includes(p.id); return `<button type="button" data-ccs-p="${p.id}" class="${on ? "on" : ""}" aria-pressed="${on}">${esc(p.nom)} · ${String(+p.prix).replace(".", ",")} €</button>`; }).join("")}</div>
+        <div class="ccs-aide">Ta cliente choisit un montant ou une prestation et t’envoie un message pour la commander. Tu l’encaisses comme d’habitude, puis tu la crées dans Réglages › Carte cadeau.</div></div>
       <button class="btn" data-ccs-ok style="width:100%;margin-top:16px">Enregistrer</button>`;
   };
   document.addEventListener("click", e => { const t = e.target.closest ? e.target : null; if (!t) return;
@@ -255,14 +262,20 @@
     const au = t.closest("[data-ccs-autre]"); if (au) { e.stopPropagation(); const z = au.closest(".fc").querySelector(".ccs-autre"); if (!z) return;
       z.hidden = !z.hidden; au.setAttribute("aria-expanded", String(!z.hidden)); if (!z.hidden) z.querySelector("input").focus(); return; }
     const aj = t.closest("[data-ccs-aj]"); if (aj) { e.stopPropagation(); ccAjoute(aj.closest(".fc")); return; }
+    const pz = t.closest("[data-ccs-p]"); if (pz) { e.stopPropagation(); const f = pz.parentElement, on = !pz.classList.contains("on");
+      if (on && f.querySelectorAll(".on").length >= CC_PMAX) { ccDit(CC_PMAX + " prestations au plus"); return; }
+      pz.classList.toggle("on", on); pz.setAttribute("aria-pressed", on); return; }
     const m = t.closest("[data-ccs-m]"); if (m) { e.stopPropagation(); const f = m.parentElement, on = !m.classList.contains("on");
       if (on && f.querySelectorAll(".on").length >= CC_MAX) { const z = E.querySelector(".toast"); if (z) { z.textContent = CC_MAX + " montants au plus : enlève-en un d’abord"; z.classList.add("on"); clearTimeout(z._t); z._t = setTimeout(() => z.classList.remove("on"), 2200); } return; }
       m.classList.toggle("on", on); m.setAttribute("aria-pressed", on); return; }
     const ok = t.closest("[data-ccs-ok]"); if (!ok) return; e.stopPropagation();
     const fc = ok.closest(".fc"), on = fc.querySelector("[data-ccs-sw]").classList.contains("on");
     const montants = [...fc.querySelectorAll("[data-ccs-m].on")].map(x => +x.dataset.ccsM).sort((x, y) => x - y);
-    if (on && !montants.length) { const z = E.querySelector(".toast"); if (z) { z.textContent = "Choisis au moins un montant"; z.classList.add("on"); clearTimeout(z._t); z._t = setTimeout(() => z.classList.remove("on"), 2200); } return; }
-    const b = ccLit(); b.carteCadeau = Object.assign({}, b.carteCadeau, { on, montants: montants.length ? montants : CC_DEF });
+    const prestations = [...fc.querySelectorAll("[data-ccs-p].on")].map(x => (S.prestations || []).find(p => p.id === x.dataset.ccsP)).filter(Boolean)
+      .slice(0, CC_PMAX).map(p => ({ id: p.id, nom: p.nom, prix: +p.prix }));
+    if (on && !montants.length && !prestations.length) { ccDit("Choisis au moins un montant ou une prestation"); return; }
+    /* que des prestations : plus de montant sur le site (un tableau vide) ; rien du tout (carte cachée) : les montants de départ */
+    const b = ccLit(); b.carteCadeau = Object.assign({}, b.carteCadeau, { on, montants: montants.length || prestations.length ? montants : CC_DEF, prestations });
     try { localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (x) { return; }
     /* comme les autres fenêtres de Mon site : l'écran et l'aperçu se remettent à jour (bon-a-savoir.js) */
     document.querySelectorAll('.vue.on[data-p="si"]').forEach(vu => { const y = vu.scrollTop; vu.innerHTML = VUES.si(); vu.scrollTop = y; });

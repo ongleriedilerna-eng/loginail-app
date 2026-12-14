@@ -545,7 +545,9 @@ const prixBouge = r => { if (prixDe(r.prix) == null) return true; const t = Stri
   return prestasDuSite().some(p => t.includes(p.nom) && LOGI_PRESTA.type(p) !== "fixe"); };
 const finalDe = () => { const s = String($("#k-prix", E)?.value || "").replace(/[\s€]/g, "").replace(",", "."); return /^\d+(\.\d{1,2})?$/.test(s) ? +s : null; };
 /* 01/12 (D182) : payé en partie (ou en entier) avec une carte cadeau (modules/cartes.js) : déjà encaissée le jour où elle a été vendue, on ne la compte pas une 2e fois */
-const ccDe = (r, f) => K.cc ? Math.round(Math.min(+K.cc.reste || 0, Math.max(0, (f || 0) - (r.acompte_paye ? +r.acompte || 0 : 0))) * 100) / 100 : 0;
+/* 14/12 (D283) : une carte « prestation » paie la prestation EN ENTIER, même si son prix a monté depuis la vente (le plus grand entre
+   ce qui a été payé et le prix d'aujourd'hui, __ccEnc.prix) ; jamais plus que le total : une option en plus reste à payer */
+const ccDe = (r, f) => K.cc ? Math.round(Math.min(K.cc.presta && window.__ccEnc && __ccEnc.prix ? __ccEnc.prix(K.cc) : +K.cc.reste || 0, Math.max(0, (f || 0) - (r.acompte_paye ? +r.acompte || 0 : 0))) * 100) / 100 : 0;
 const aPayer = (r, f) => Math.round(Math.max(0, (f || 0) - (r.acompte_paye ? +r.acompte || 0 : 0) - ccDe(r, f)) * 100) / 100;
 const ecritEuros = n => euros(n) || "0 €";
 function majFinal() {
@@ -601,7 +603,9 @@ async function encaisser(total) {
     /* 23/11 (D109) : les petits plus ajoutés à la fin du rendez-vous changent aussi son titre (modules/prestations-rdv.js) */
     if (prixDe(r.prix) !== total || r._neuf) { const { error } = await deuxFois(() => sb.from("rendez_vous").update(r._neuf ? { prix: total, titre: r.titre } : { prix: total }).eq("id", r.id)); if (error) return oups(error); r.prix = total; delete r._neuf; r._d109 = null; }
     const details = Object.assign(lg, { cliente: nomRdv(r), date_presta: d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), lignes: window.__lignesTicket ? __lignesTicket(r, total) : [{ nom: titreRdv(r) || "Prestation", prix: total, qte: 1 }] });
-    if (cc > 0) { details.lignes = details.lignes.concat([{ nom: "Payé avec la carte cadeau n° " + String(K.cc.numero).padStart(4, "0") + " (déjà encaissée)", prix: -cc, qte: 1 }]); details.carte_cadeau = { id: K.cc.id, numero: String(K.cc.numero).padStart(4, "0"), montant: cc }; }
+    if (cc > 0 && K.cc.presta && window.__ccEnc && __ccEnc.libre && !(await __ccEnc.libre(K.cc))) {
+      K.cc = null; const z = document.getElementById("k-cc"); if (z) z.innerHTML = __ccEnc.ligne(r); majFinal(); return dit("Cette carte a déjà servi"); }
+    if (cc > 0) { details.lignes = details.lignes.concat([{ nom: "Payé avec la carte cadeau n° " + String(K.cc.numero).padStart(4, "0") + (K.cc.presta ? " · " + K.cc.presta : "") + " (déjà encaissée)", prix: -cc, qte: 1 }]); details.carte_cadeau = { id: K.cc.id, numero: String(K.cc.numero).padStart(4, "0"), montant: cc }; }
     /* 2) le ticket : son numéro est redemandé si un autre téléphone vient de prendre le même (règle « un numéro = un ticket » du serveur) */
     let error = null;
     for (let i = 0; i < 3 && !t; i++) {
