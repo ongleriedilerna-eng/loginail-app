@@ -319,11 +319,20 @@
   E.addEventListener("touchmove", e => coteG(e.touches[0].clientX), { capture: true, passive: true });
   document.addEventListener("mousemove", e => coteG(e.clientX), true);
   const finG = async () => { if (!G) return; clearTimeout(G.t); const g = G; G = null; if (g.sc) g.sc.style.overflowY = g.ov || ""; if (!g.on) return; avale = Date.now(); g.el.classList.remove("su-tient");
+    if (!g.el.isConnected) { rendu(); return; }   /* 14/12 : la vue a changé sous le doigt (pincement) : on n'enregistre rien */
     const mn = Math.round(g.dy / (g.ech || R) * 30); if (!mn) { g.el.style.transform = ""; return; } const deb = new Date(+new Date(g.r.debut) + mn * 60000), fin = new Date(+new Date(g.r.fin) + mn * 60000);
     if (!memeJour(deb, new Date(g.r.debut)) || deb.getHours() * 60 + deb.getMinutes() < OUV || !libre(deb, fin, g.r.id)) { rendu(); return dit(libre(deb, fin, g.r.id) ? "Trop tôt ou trop tard" : "Ce créneau est déjà pris"); }
     const { error } = await sb.from("rendez_vous").update({ debut: deb.toISOString(), fin: fin.toISOString() }).eq("id", g.r.id); if (error) { rendu(); return dit("Oups, ça n’a pas marché. Réessaie."); }
     /* 11/12 (D263) : le bandeau « Déplacé à … » + « Annuler » (modules/historique.js) remplace « Décalé à … ✓ » */
     await chargeSemaine(); chargeVisites(); rendu(); if (window.hiDeplace) hiDeplace(g.r.id, g.r.debut, deb); else dit("Décalé à " + hh(deb) + " ✓"); };
+  /* 14/12 (Marie : « quand elle pince l'écran, faut vraiment pas que ça clique sur un rendez-vous, des fois ça lui change le rendez-vous ») :
+     un 2e doigt = elle pince, ce n'est plus un déplacement : le rendez-vous lâché revient à sa place, rien n'est enregistré.
+     Avant, le rendez-vous restait « tenu » en cachette après le pincement (la vue redessinée l'avait enlevé, son lâcher n'arrivait plus) :
+     le geste suivant, même pour faire défiler, le déplaçait pour de vrai. */
+  const annuleG = () => { if (!G) return; clearTimeout(G.t); const g = G; G = null; if (g.sc) g.sc.style.overflowY = g.ov || ""; if (g.on) { avale = Date.now(); g.el.classList.remove("su-tient"); g.el.style.transform = ""; const b = g.el.querySelector("strong"); if (b) b.textContent = hm(new Date(g.r.debut)) + " – " + hm(new Date(g.r.fin)); } };
+  window.__annuleGlisseJour = annuleG;
+  addEventListener("touchstart", e => { if (e.touches.length > 1) annuleG(); }, { capture: true, passive: true });
+  addEventListener("touchmove", e => { if (G && (e.touches.length > 1 || !G.el.isConnected)) annuleG(); }, { capture: true, passive: true });
   E.addEventListener("touchstart", e => { const el = e.target.closest(".pap .pr[data-rdv]"); if (el && e.touches.length === 1) debutG(el, e.touches[0].clientY, e.touches[0].clientX); }, { passive: true });
   E.addEventListener("touchmove", e => bougeG(e.touches[0].clientY, e), { passive: false });
   document.addEventListener("touchmove", e => { if (G && G.on && e.cancelable) e.preventDefault(); }, { passive: false });
