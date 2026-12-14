@@ -146,6 +146,7 @@
     if (h.pd && h.pf) murs.push([enMinCG(h.pd), enMinCG(h.pf)]);
     for (let d = ouv; d + dur <= fin; d += 15) if (!murs.some(z => z[0] < d + dur && z[1] > d)) return false;
     return true; };
+  const CAD_MODE = /[?&]cad=a\b/.test(location.search) ? "a" : "b";
   const CAD_CG = '<svg class="cg-lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   const grilleCG = () => { const ref = new Date((CG.ref || iso(new Date())) + "T00:00:00"), mois = CG.vue === "mois";
     let a, nb, titre;
@@ -164,6 +165,19 @@
     cs.forEach((c, i) => { const on = !!c.dataset.cgd && CG.sel.has(c.dataset.cgd), col = i % 7;
       const g = on && col > 0 && cs[i - 1].dataset.cgd && CG.sel.has(cs[i - 1].dataset.cgd), d = on && col < 6 && cs[i + 1] && cs[i + 1].dataset.cgd && CG.sel.has(cs[i + 1].dataset.cgd);
       c.classList.toggle("on", on); c.classList.toggle("jg", !!g); c.classList.toggle("jd", !!d); if (c.dataset.cgd) c.setAttribute("aria-pressed", on ? "true" : "false"); });
+    /* 14/12 (Marie : « quand ils sont deux, trois, six à côté ? ») : comme le Calendrier d'Apple, les jours fermés qui se suivent sur une ligne
+       forment une seule bande douce (fg / fd = collé à gauche / à droite). MAQUETTE : ?cad=a = un cadenas par jour, sinon (B) un seul cadenas au milieu de la bande. */
+    /* un jour où elle ne travaille pas, entre deux jours fermés de la même ligne (« pont »), est dans la bande, sans cadenas */
+    const fe0 = i => i >= 0 && i < cs.length && cs[i].classList.contains("ferme");
+    const pont = i => { const col = i % 7; return col > 0 && col < 6 && cs[i].classList.contains("non") && !!cs[i].dataset.cgd && cs[i].dataset.cgd >= iso(auj0()) && fe0(i - 1) && fe0(i + 1); };
+    const PT = cs.map((c, i) => pont(i)), fe = i => fe0(i) || (i >= 0 && i < cs.length && PT[i]);
+    cs.forEach((c, i) => { const col = i % 7, f0 = fe(i); c.classList.toggle("cg-pont", PT[i]); if (PT[i] && !c.querySelector(".cg-lk")) c.insertAdjacentHTML("beforeend", CAD_CG); if (!PT[i] && c.classList.contains("non")) c.querySelector(".cg-lk")?.remove(); c.classList.toggle("fg", f0 && col > 0 && fe(i - 1)); c.classList.toggle("fd", f0 && col < 6 && fe(i + 1)); c.classList.remove("lk-cache", "lk-mi"); });
+    if (CAD_MODE !== "b") PT.forEach((x, i) => { if (x) cs[i].classList.add("lk-cache"); });
+    if (CAD_MODE === "b") for (let i = 0; i < cs.length; i++) { if (!fe(i) || (i % 7 > 0 && fe(i - 1))) continue;
+      let j = i; while (j % 7 < 6 && fe(j + 1)) j++;
+      const n = j - i + 1, m = i + Math.floor((n - 1) / 2);
+      for (let k = i; k <= j; k++) if (k !== m) cs[k].classList.add("lk-cache");
+      if (n % 2 === 0) cs[m].classList.add("lk-mi"); i = j; }
     const ok = f.querySelector('[data-su="cg-ok"]'), n = CG.sel.size; if (ok) { ok.textContent = motCG(); ok.disabled = !n; } };
   const feuilleConges = () => { const j = S.jour, sel = joursCG(), d = CG.du || (sel.length ? iso(sel[0]) : iso(j)), f = CG.au || (sel.length ? iso(sel[sel.length - 1]) : d);
     ouvre(`<h3 class="cg-t">Fermer mon salon</h3><div class="sous">Ton site ne prend aucune réservation ces jours-là. Tu peux toujours noter une cliente toi-même.</div>
@@ -203,10 +217,17 @@
 #E .feuille .cg-c b{font-weight:inherit;pointer-events:none}
 #E .feuille .cg-c.auj b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
 #E .feuille .cg-c.non{color:var(--n9-gris,#6E7A8E);opacity:.35;cursor:default}
-#E .feuille .cg-c.ferme{grid-auto-flow:row;align-content:center;gap:1px}
+#E .feuille .cg-c:is(.ferme,.cg-pont){grid-auto-flow:row;align-content:center;gap:1px}
+#E .feuille .cg-c.cg-pont b{line-height:1}
 #E .feuille .cg-c.ferme:not(.on){background:var(--n9-fond,#EEF3F8)}
 #E .feuille .cg-c.ferme b{line-height:1}
-#E .feuille .cg-c .cg-lk{width:11px;height:11px;pointer-events:none;opacity:.75}
+#E .feuille .cg-c .cg-lk{width:11px;height:11px;pointer-events:none;opacity:.75;position:relative;left:0}
+#E .feuille .cg-c.cg-pont{background:var(--n9-fond,#EEF3F8)}
+#E .feuille .cg-c.non.cg-pont{opacity:1}#E .feuille .cg-c.cg-pont b{opacity:.35}
+#E .feuille .cg-c:is(.ferme,.cg-pont).fg:not(.on){border-top-left-radius:0;border-bottom-left-radius:0}
+#E .feuille .cg-c:is(.ferme,.cg-pont).fd:not(.on){border-top-right-radius:0;border-bottom-right-radius:0}
+#E .feuille .cg-c.lk-cache .cg-lk{visibility:hidden}
+#E .feuille .cg-c.lk-mi .cg-lk{left:50%}
 #E .feuille .cg-c.complet:not(.on) b{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.45}
 #E .feuille .cg-c.auj.complet:not(.on) b{text-decoration-line:underline line-through}
 #E .feuille .cg-c.on{background:var(--n9-nuit,#1C2B4B);color:#fff}
