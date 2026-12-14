@@ -945,7 +945,10 @@ function gardeInstant() { if (!S.user || !S.pret) return; const d = {};
   ["profil", "prestations", "clientes", "site", "rdv", "cloche", "tickets", "vis", "tous"].forEach(k => { if (S[k] !== undefined) d[k] = S[k]; });
   const ecrit = () => localStorage.setItem(INSTANT, JSON.stringify({ u: S.user.id, t: Date.now(), d }));
   try { ecrit(); } catch (e) { try { delete d.tous; ecrit(); } catch (x) { try { localStorage.removeItem(INSTANT); } catch (y) {} } }
-  gardePhoto(); }
+  /* 14/12 (Marie : « le logo reste trop longtemps ») : la photo de l'Accueil est ce qui évite le logo à l'ouverture. Un salon avec beaucoup de
+     clientes et de rendez-vous remplissait la place du téléphone avec l'écran gardé, et la photo ne rentrait plus (logo à chaque ouverture).
+     Maintenant, si la photo ne rentre pas, l'écran gardé se garde sans « tous » pour lui faire de la place. */
+  if (gardePhoto() === false && d.tous) { try { delete d.tous; ecrit(); } catch (x) {} gardePhoto(); } }
 /* 10/12 (Marie : « l'ouverture prend 3 s, il faut 0,2 s ») : la « photo » de l'Accueil (page + ses styles), posée par index.html dès la 1re image,
    avant la lecture des ~120 fichiers de l'appli. Prise seulement sur l'Accueil, sans fenêtre ouverte (l'appli rouvre toujours sur l'Accueil). */
 const PHOTO = "loginail-photo";
@@ -965,7 +968,7 @@ function gardePhoto() { try { if (!S.user || !S.pret || S.onglet !== "acc" || E.
     const c = E.cloneNode(true); c.querySelectorAll(".vue:not(.on),.feuille .fc,.toast").forEach(x => { x.innerHTML = ""; }); c.querySelectorAll(".pont,.voile.on").forEach(x => x.classList.contains("voile") ? x.classList.remove("on") : x.remove());
     const m = document.querySelector('meta[name="theme-color"]'), H = document.documentElement;
     const j = JSON.stringify({ u: S.user.id, t: Date.now(), css, h: H.className, hs: H.getAttribute("style") || "", ec: E.className, es: E.getAttribute("style") || "", tc: m ? m.content : "", e: c.innerHTML });
-    if (j.length > 2e6) { localStorage.removeItem(PHOTO); return; } localStorage.setItem(PHOTO, j); } catch (e) { try { localStorage.removeItem(PHOTO); } catch (x) {} } }
+    if (j.length > 2e6) { localStorage.removeItem(PHOTO); return; } localStorage.setItem(PHOTO, j); return true; } catch (e) { try { localStorage.removeItem(PHOTO); } catch (x) {} return false; } }
 function finPhoto() { if (!E.classList.contains("photo")) return; const st = document.getElementById("photo-css"); if (st) st.remove();
   (E.getAttribute("data-photo") || "").split(" ").forEach(c => c && E.classList.remove(c)); E.classList.remove("photo"); E.removeAttribute("data-photo");
   E.innerHTML = '<div class="charge">LOGINAIL</div>'; const o = document.getElementById("ouv"); if (o) o.style.display = ""; }
