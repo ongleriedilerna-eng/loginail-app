@@ -146,7 +146,6 @@
     if (h.pd && h.pf) murs.push([enMinCG(h.pd), enMinCG(h.pf)]);
     for (let d = ouv; d + dur <= fin; d += 15) if (!murs.some(z => z[0] < d + dur && z[1] > d)) return false;
     return true; };
-  const CAD_MODE = /[?&]cad=a\b/.test(location.search) ? "a" : "b";
   const CAD_CG = '<svg class="cg-lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   const grilleCG = () => { const ref = new Date((CG.ref || iso(new Date())) + "T00:00:00"), mois = CG.vue === "mois";
     let a, nb, titre;
@@ -166,14 +165,13 @@
       const g = on && col > 0 && cs[i - 1].dataset.cgd && CG.sel.has(cs[i - 1].dataset.cgd), d = on && col < 6 && cs[i + 1] && cs[i + 1].dataset.cgd && CG.sel.has(cs[i + 1].dataset.cgd);
       c.classList.toggle("on", on); c.classList.toggle("jg", !!g); c.classList.toggle("jd", !!d); if (c.dataset.cgd) c.setAttribute("aria-pressed", on ? "true" : "false"); });
     /* 14/12 (Marie : « quand ils sont deux, trois, six à côté ? ») : comme le Calendrier d'Apple, les jours fermés qui se suivent sur une ligne
-       forment une seule bande douce (fg / fd = collé à gauche / à droite). MAQUETTE : ?cad=a = un cadenas par jour, sinon (B) un seul cadenas au milieu de la bande. */
+       forment une seule bande douce (fg / fd = collé à gauche / à droite). Marie a choisi B : un seul cadenas, au milieu de la bande (entre les deux jours quand ils sont deux). */
     /* un jour où elle ne travaille pas, entre deux jours fermés de la même ligne (« pont »), est dans la bande, sans cadenas */
     const fe0 = i => i >= 0 && i < cs.length && cs[i].classList.contains("ferme");
     const pont = i => { const col = i % 7; return col > 0 && col < 6 && cs[i].classList.contains("non") && !!cs[i].dataset.cgd && cs[i].dataset.cgd >= iso(auj0()) && fe0(i - 1) && fe0(i + 1); };
     const PT = cs.map((c, i) => pont(i)), fe = i => fe0(i) || (i >= 0 && i < cs.length && PT[i]);
     cs.forEach((c, i) => { const col = i % 7, f0 = fe(i); c.classList.toggle("cg-pont", PT[i]); if (PT[i] && !c.querySelector(".cg-lk")) c.insertAdjacentHTML("beforeend", CAD_CG); if (!PT[i] && c.classList.contains("non")) c.querySelector(".cg-lk")?.remove(); c.classList.toggle("fg", f0 && col > 0 && fe(i - 1)); c.classList.toggle("fd", f0 && col < 6 && fe(i + 1)); c.classList.remove("lk-cache", "lk-mi"); });
-    if (CAD_MODE !== "b") PT.forEach((x, i) => { if (x) cs[i].classList.add("lk-cache"); });
-    if (CAD_MODE === "b") for (let i = 0; i < cs.length; i++) { if (!fe(i) || (i % 7 > 0 && fe(i - 1))) continue;
+    for (let i = 0; i < cs.length; i++) { if (!fe(i) || (i % 7 > 0 && fe(i - 1))) continue;
       let j = i; while (j % 7 < 6 && fe(j + 1)) j++;
       const n = j - i + 1, m = i + Math.floor((n - 1) / 2);
       for (let k = i; k <= j; k++) if (k !== m) cs[k].classList.add("lk-cache");
