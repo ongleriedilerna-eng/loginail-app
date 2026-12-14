@@ -78,12 +78,16 @@
     if (window.__moisFerme && window.__moisFerme(jour)) return [];   /* 12/12 : mois fermé (Mon site › Mes mois ouverts) : le site n'y prend rien (sql/60) */
     const h = hor[(jour.getDay() + 6) % 7];
     if (!ouvert(h)) return [];
-    const ouv = enMin(h.d), fin = enMin(h.f), pd = h.pd && h.pf ? enMin(h.pd) : null, pf = pd != null ? enMin(h.pf) : null;
+    const ouv = enMin(h.d), fin = enMin(h.f);
+    let pd = h.pd && h.pf ? enMin(h.pd) : null, pf = pd != null ? enMin(h.pf) : null;
     const deja = memeJour(jour, now) ? now.getHours() * 60 + now.getMinutes() + MARGE : -1;
+    const R = occ.map(z => [(z[0] - +jour) / 60000, (z[1] - +jour) / 60000]);
+    /* 14/12 MAQUETTE pause souple (?souple, pause-souple.js) : la pause du jour est placée là où elle laisse le plus d'heures libres pour CETTE prestation */
+    if (window.PS && PS.on) { const avant = deja > ouv ? [[ouv, deja]] : [], p = PS.place(jour, R, ouv, fin, w => (tout ? chaque : colle)(ouv, fin, dur, avant.concat([w]), R).length); pd = p ? p[0] : null; pf = p ? p[1] : null; }
     const murs = [];
     if (pd != null) murs.push([pd, pf]);
     if (deja > ouv) murs.push([ouv, deja]);
-    const R = occ.map(z => [(z[0] - +jour) / 60000, (z[1] - +jour) / 60000]), L = (tout ? chaque : colle)(ouv, fin, dur, murs, R);
+    const L = (tout ? chaque : colle)(ouv, fin, dur, murs, R);
     /* 07/12 (Marie : « même si je ferme le midi, c'est pour le site et les résa en ligne ; il faut que dans Planning ET Partager mes dispos
        il y ait mes dispos entre midi et deux, en vert plus foncé ») : les heures libres PENDANT la pause s'ajoutent, marquées « hors » (L.hors).
        Le site, lui, ne les propose toujours pas. Même calcul que le reste, mais seulement à l'intérieur de la pause. */
