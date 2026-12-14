@@ -117,11 +117,20 @@
   /* les 14 prochains jours, avec ses horaires */
   const prochains = () => { const t = []; const d = new Date(); d.setHours(0, 0, 0, 0);
     for (let k = 0; k < 14; k++) { const x = new Date(d); x.setDate(d.getDate() + k); const j = (x.getDay() + 6) % 7; t.push({ date: x, j, h: BR.horaires?.[j] || null }); } return t; };
+  /* 14/12 PAUSE DU MIDI SOUPLE (sql/62) : MÊME règle que le site des salons (site loginail-creer/resa-simu.js) et l'appli (pause-souple.js) */
+  const pauseDuJour = (h, k, P, liste) => { if (!/^\d{1,2}:\d\d/.test(h.pd || "") || !/^\d{1,2}:\d\d/.test(h.pf || "")) return null;   /* pas de pause ce jour-là */
+    const pd = minutes(h.pd), pf = minutes(h.pf); if (!(pf > pd)) return null;
+    const z = pf - pd, o = (BR.pauses || {})[k]; if (/^\d{1,4}$/.test(String(o ?? ""))) return [+o, +o + z];
+    const ouv = h.d ? minutes(h.d) : 0, fer = h.f ? minutes(h.f) : 1440, w0 = Math.max(ouv, pd - 60), w1 = Math.min(fer, pf + 60); if (w1 - w0 < z) return [pd, pf];
+    const mi = (pd + pf) / 2; let m = null, bs = -1, bd = 1e9;
+    for (let s = w0; s + z <= w1; s += 30) { if (P.some(x => s < x[1] && s + z > x[0])) continue; const n = liste([s, s + z]).length, d = Math.abs(s + z / 2 - mi); if (n > bs || (n === bs && d <= bd)) { m = s; bs = n; bd = d; } }
+    return m == null ? [w0, w1] : [m, m + z]; };   /* plus aucune place libre pour la pause : le serveur refuse toute la plage, on ne la propose pas */
   const creneaux = (jour, dur) => { if (!jour.h) return [];
-    const debut = minutes(jour.h.d), fin = minutes(jour.h.f), pd = jour.h.pd && minutes(jour.h.pd), pf = jour.h.pf && minutes(jour.h.pf);
+    const debut = minutes(jour.h.d), fin = minutes(jour.h.f);
     const maintenant = new Date(), auj = jour.date.toDateString() === maintenant.toDateString(), deja = maintenant.getHours() * 60 + maintenant.getMinutes() + 60;
     const P = pris(jour.date);
-    const r = []; for (let t = debut; t + dur <= fin; t += 30) { if (pd && t < pf && t + dur > pd) continue; if (auj && t < deja) continue; if (P.some(z => t < z[1] && t + dur > z[0])) continue; r.push(t); } return r; };
+    const liste = w => { const r = []; for (let t = debut; t + dur <= fin; t += 30) { if (w && t < w[1] && t + dur > w[0]) continue; if (auj && t < deja) continue; if (P.some(z => t < z[1] && t + dur > z[0])) continue; r.push(t); } return r; };
+    const w = pauseDuJour(jour.h, cle(jour.date), P, liste); jour.pause = w; return liste(w); };
 
   /* un jour où le salon est ouvert (et, pour aujourd'hui, pas déjà fini dans moins d'une heure) */
   const ouvertJ = x => { if (!x.h) return false; const m = new Date(); return x.date.toDateString() !== m.toDateString() || m.getHours() * 60 + m.getMinutes() + 60 < minutes(x.h.f); };

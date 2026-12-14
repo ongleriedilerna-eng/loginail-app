@@ -110,10 +110,12 @@
       const i = (d.getDay() + 6) % 7, h = H[i], auj = memeJour(d, now);
       if (!h || !h.d || !h.f) { jours.push({ d, i, ferme: true, libres: [] }); continue; }
       if (window.__moisFerme && window.__moisFerme(d)) { jours.push({ d, i, ferme: true, conges: true, libres: [] }); continue; }   /* 12/12 : mois fermé (mes-reservations.js) */
-      const debut = mn(h.d), finJ = mn(h.f), pd = h.pd ? mn(h.pd) : null, pf = h.pf ? mn(h.pf) : null;
+      const debut = mn(h.d), finJ = mn(h.f); let pd = h.pd ? mn(h.pd) : null, pf = h.pf ? mn(h.pf) : null;
       const passe = d < now && !auj;                                       /* jours passés : plus rien à réserver */
       const deja = auj ? now.getHours() * 60 + now.getMinutes() + 60 : -1;   /* comme le site : pas dans l'heure qui vient */
       const occ = pris.map(r => [(new Date(r.debut) - d) / 60000, (new Date(r.fin) - d) / 60000, !r.cliente_id]);   /* en minutes depuis minuit de ce jour (marche aussi pour les congés de plusieurs jours) */
+      /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour, elle peut bouger d'1 h */
+      if (window.PS && PS.regle(h)) { const p = PS.place(h, d, occ, PS.score1h(h, occ, d)); if (p) { pd = p[0]; pf = p[1]; } }
       /* congés : un moment bloqué (sans cliente) couvre toute la journée → comme fermé */
       if (occ.some(z => z[2] && z[0] <= debut && z[1] >= finJ)) { jours.push({ d, i, ferme: true, conges: true, libres: [] }); continue; }
       /* deux places proposées ne se chevauchent jamais (sinon 9h, 9h30, 10h… pour une seule cliente)
@@ -492,7 +494,9 @@
       const j0 = new Date(deb.getFullYear(), deb.getMonth(), deb.getDate()), j1 = plusJours(j0, 1), m0 = (deb - j0) / 60000;
       const { data, error } = await sb.from("rendez_vous").select("debut,fin,statut").lt("debut", j1.toISOString()).gt("fin", j0.toISOString());
       if (error) throw error;
-      const h = horaires()[(deb.getDay() + 6) % 7], bornes = [];
+      const h0 = horaires()[(deb.getDay() + 6) % 7], bornes = [];
+      /* 14/12 PAUSE SOUPLE : la pause de CE jour (pause-souple.js) */
+      const h = window.PS ? PS.h(h0, j0, null, (data || []).filter(r => r.statut !== "annule").map(r => [(new Date(r.debut) - j0) / 60000, (new Date(r.fin) - j0) / 60000])) : h0;
       if (h && h.f) bornes.push(mn(h.f)); else bornes.push(24 * 60);
       if (h && h.pd && h.pf) { if (m0 >= mn(h.pd) && m0 < mn(h.pf)) return dureeMin(); if (mn(h.pd) > m0) bornes.push(mn(h.pd)); }
       for (const r of (data || []).filter(r => r.statut !== "annule")) {

@@ -13,15 +13,14 @@
   const hm = m => Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "");
   const ag0 = VUES.ag;
   VUES.ag = () => { const h = ag0();
-    try { const hor = ((S.site && S.site.donnees && S.site.donnees.horaires) || (brouillon() || {}).horaires || [])[(S.jour.getDay() + 6) % 7];
-      /* 14/12 MAQUETTE pause souple (?souple, pause-souple.js) : 2 h placées toutes seules entre 11 h et 15 h, à faire glisser au doigt */
-      if (window.PS && PS.on && hor && hor.d && hor.f) {
-        const m1 = d => d.getHours() * 60 + d.getMinutes(), ouv = mn(hor.d), fin = mn(hor.f);
-        const Rj = (S.rdv || []).filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), S.jour)).map(r => [m1(new Date(r.debut)), m1(new Date(r.fin))]);
-        const p = PS.place(S.jour, Rj, ouv, fin, w => (window.colleDispos ? window.colleDispos(ouv, fin, 60, [w], Rj).length : 0)); if (!p) return h;
-        const pl = (x, y) => `top:calc(${((x - OUV) / 30).toFixed(3)} * var(--plh, ${R}px));height:calc(${((y - x) / 30).toFixed(3)} * var(--plh, ${R}px))`;
-        return h.replace(/(<div class="pap"[^>]*>)/, "$1" + `<div class="v-pause ps-gl" role="button" aria-label="Ta pause, à faire glisser" data-a="${p[0]}" data-ouv="${ouv}" data-fin="${fin}" data-r='${JSON.stringify(Rj)}' style="${pl(p[0], p[1])}">${PS.texte(p[0], p[1], PS.fixe(S.jour) != null)}</div>`);
-      }
+    try { let hor = ((S.site && S.site.donnees && S.site.donnees.horaires) || (brouillon() || {}).horaires || [])[(S.jour.getDay() + 6) % 7];
+      /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour (elle peut bouger d'1 h) ; sur une place libre, elle glisse au doigt */
+      const g = window.PS && PS.regle(hor);
+      if (g) { const Rj = PS.occ(S.jour), p = PS.place(hor, S.jour, Rj, PS.score1h(hor, Rj, S.jour)), libre = p && !Rj.some(x => x[0] < p[1] && x[1] > p[0]);
+        if (p && libre && PS.debuts(hor, Rj).length) {
+          const pl = (x, y) => `top:calc(${((x - OUV) / 30).toFixed(3)} * var(--plh, ${R}px));height:calc(${((y - x) / 30).toFixed(3)} * var(--plh, ${R}px))`;
+          return h.replace(/(<div class="pap"[^>]*>)/, "$1" + `<div class="v-pause ps-gl" role="button" aria-label="Ta pause, à faire glisser avec le doigt" data-a="${p[0]}" data-z="${g.z}" style="${pl(Math.max(p[0], OUV), Math.min(p[1], FERM))}">${PS.texte(p[0], p[1], PS.fixe(S.jour) != null)}</div>`); }
+        if (p) hor = Object.assign({}, hor, { pd: String(Math.floor(p[0] / 60)).padStart(2, "0") + ":" + String(p[0] % 60).padStart(2, "0"), pf: String(Math.floor(p[1] / 60)).padStart(2, "0") + ":" + String(p[1] % 60).padStart(2, "0") }); }
       if (!hor || !hor.pd || !hor.pf) return h;
       const a = Math.max(mn(hor.pd), OUV), b = Math.min(mn(hor.pf), FERM); if (b - a < 15) return h;
       /* même échelle que les heures (--plh : une demi-heure, entre 20 et 30 px selon la place) */

@@ -17,7 +17,7 @@
   const tous = () => S.tous || [], bon = r => r.cliente_id && r.statut !== "annule";
   const brou = () => { try { return JSON.parse(localStorage.getItem("loginail-brouillon")) || {}; } catch (e) { return {}; } };
   /* les heures d'ouverture du jour (celles de son site, sinon 9h–18h) */
-  const ouvert = d => { const h = (brou().horaires || [])[(d.getDay() + 6) % 7], m = t => +t.slice(0, 2) * 60 + +t.slice(3, 5); return h === null ? null : h && h.d && h.f ? [m(h.d), m(h.f)].concat(h.pd && h.pf ? [m(h.pd), m(h.pf)] : []) : [9 * 60, 18 * 60]; };
+  const ouvert = d => { const h0 = (brou().horaires || [])[(d.getDay() + 6) % 7], h = h0 && window.PS ? PS.h(h0, d) : h0 /* 14/12 pause souple */, m = t => +t.slice(0, 2) * 60 + +t.slice(3, 5); return h === null ? null : h && h.d && h.f ? [m(h.d), m(h.f)].concat(h.pd && h.pf ? [m(h.pd), m(h.pf)] : []) : [9 * 60, 18 * 60]; };
   const prisLe0 = (d, sauf) => prisLe(d, sauf);
   const prisLe = (d, sauf) => S.rdv.concat(tous()).filter((r, i, l) => r.id !== sauf && r.statut !== "annule" && memeJour(new Date(r.debut), d) && l.findIndex(x => x.id === r.id) === i);
   const libre = (deb, fin, sauf) => !prisLe(deb, sauf).some(r => new Date(r.debut) < fin && new Date(r.fin) > deb);
@@ -143,7 +143,7 @@
     let dur = 0; try { const LP = window.LOGI_PRESTA; const l = (typeof prestasDispo === "function" ? prestasDispo() : []).filter(p => !(LP && LP.estPlus && LP.estPlus(p))).map(p => +p.duree).filter(d => d > 0); dur = l.length ? Math.min(...l) : 0; } catch (e) {}
     dur = Math.max(30, dur || 60);
     const ouv = enMinCG(h.d), fin = enMinCG(h.f), murs = du.map(r => [(new Date(r.debut) - x) / 6e4, (new Date(r.fin) - x) / 6e4]);
-    if (h.pd && h.pf) murs.push([enMinCG(h.pd), enMinCG(h.pf)]);
+    { /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour, elle peut bouger d'1 h */ const hj = window.PS ? PS.h(h, x, null, murs.slice()) : h; if (hj.pd && hj.pf) murs.push([enMinCG(hj.pd), enMinCG(hj.pf)]); }
     for (let d = ouv; d + dur <= fin; d += 15) if (!murs.some(z => z[0] < d + dur && z[1] > d)) return false;
     return true; };
   const CAD_CG = '<svg class="cg-lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';

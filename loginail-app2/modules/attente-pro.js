@@ -127,6 +127,7 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
   const mn = t => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || "")); return m ? +m[1] * 60 + +m[2] : null; };
   /* complet = plus aucun trou assez long pour la plus courte de ses prestations (ou la journée fermée / au maximum) */
   const complet = (j, h, dch) => { if (typeof window.__jourComplet === "function" && window.__jourComplet(j)) return true;
+    /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour, elle peut bouger d'1 h */ if (window.PS) h = PS.h(h, j);
     let a = mn(h.d) ?? 540; const b = mn(h.f) ?? 1140, pd = mn(h.pd), pf = mn(h.pf);
     if (memeJour(j, new Date())) { const n = new Date(); a = Math.max(a, n.getHours() * 60 + n.getMinutes()); }
     const pris = [...new Map([...(S.rdv || []), ...(S.tous || [])].map(r => [r.id, r])).values()]

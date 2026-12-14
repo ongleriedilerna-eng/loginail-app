@@ -42,7 +42,7 @@
   /* null = fermé ou passé ; [] = complet */
   function libres(jour) {
     if (jour < auj0() || jour >= fin() || !Q || !Q.lu || jour >= Q.lu) return null;   /* pas encore lu = pas montré */
-    const hor = horaires(), h = hor[(jour.getDay() + 6) % 7];
+    const hor = horaires(), h0 = hor[(jour.getDay() + 6) % 7], h = window.PS ? PS.h(h0, jour) : h0;   /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour, elle peut bouger d'1 h */
     if (hor.length && !(h && h.d && h.f)) return null;
     const d0 = h && h.d ? enMin(h.d) : 9 * 60, f = h && h.f ? enMin(h.f) : 19 * 60;
     const pd = h && h.pd && h.pf ? enMin(h.pd) : null, pf = pd != null ? enMin(h.pf) : null;

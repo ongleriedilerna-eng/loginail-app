@@ -78,6 +78,7 @@
     if (hor.length && !(h && h.d && h.f)) { if (!quandMeme) return null; ferme = true; h = null; }
     const l = ferme ? largeur(hor) : null;
     const d0 = l ? l.d0 : h && h.d ? enMin(h.d) : 9 * 60, f = l ? l.f : h && h.f ? enMin(h.f) : 19 * 60;
+    /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour, elle peut bouger d'1 h */ if (h && window.PS) h = PS.h(h, jour);
     const pd = h && h.pd && h.pf ? enMin(h.pd) : null, pf = pd != null ? enMin(h.pf) : null;
     const now = new Date(), deja = meme(jour, now) ? now.getHours() * 60 + now.getMinutes() : -1;
     const j1 = +jour + J, occ = [], pris = [];
