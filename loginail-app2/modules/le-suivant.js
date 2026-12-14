@@ -48,7 +48,15 @@
     /* 09/12 soir (Marie : « prendre un rendez-vous et le suivant, ça soit pareil […] pas affiché en ligne avec noté ») :
        le même bouton que « Prendre un rendez-vous », sans date écrite ; la fenêtre s'ouvre sans phrase en haut, comme pour « Prendre un rendez-vous » */
     return `<button class="fi-prdv" data-sv="ouvre" aria-haspopup="dialog">${IC}Prendre le suivant</button>`; }
-  window.__suivantFiche = (c, rdvs) => { try { return bloc(c, rdvs); } catch (e) { console.error(e); return ""; } };
+  /* 14/12 (D285, Marie) : plus de bouton « Prendre le suivant » sur la fiche : « Le suivant, comme d'habitude » est dans la fenêtre
+     « Prendre un rendez-vous » (nouveau-rdv.js, ligneSuivant) ; elle demande le calcul ici, pour la cliente choisie */
+  window.__suivantFiche = () => "";
+  window.__suivantPour = c => { try {
+    const rdvs = tousRdv().filter(r => r.cliente_id === c.id), now = new Date().toISOString();
+    const proch = rdvs.filter(r => r.statut === "prevu" && r.fin >= now).sort((a, b) => a.debut.localeCompare(b.debut)); if (!proch.length) return null;
+    const BASE = proch[proch.length - 1], sem = rythme(rdvs).sem, d0 = new Date(BASE.debut), c1 = creneau(BASE, sem), jour = c1 || jourPlus(d0, sem * 7);
+    return { jour, heure: c1 ? c1.getHours() * 60 + c1.getMinutes() : null, sem, pareil: jour.getDay() === d0.getDay(), titre: BASE.titre || "" };
+  } catch (e) { console.error(e); return null; } };
   /* 10/12 (Marie, sur « Son prochain rendez-vous ? » après « C'est fini », quand elle n'a encore rien de prévu : « où est prendre le suivant là ? ») :
      le même bouton ; on compte depuis le rendez-vous qui vient de finir, avec SON rythme (3 semaines si on ne sait pas encore) */
   window.__suivantApres = (c, base, rdvs) => { try { const sem = rythme(rdvs).sem, c1 = creneau(base, sem);
