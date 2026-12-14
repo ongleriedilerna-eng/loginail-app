@@ -50,7 +50,6 @@ html.v9 #E .vue[data-p="ag"] .pap .pr.fixp-ferme>b{position:sticky;top:8px}
 /* P-21 : en Semaine, la ligne des dates reste au-dessus des rendez-vous, sur fond plein */
 html.v9 #E .vue[data-p="ag"] .av-g{grid-template-rows:54px minmax(0,1fr)}   /* la date (petit jour + rond de 32 px) demande 52 px : elle ne déborde plus sur les heures */
 html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54px!important;margin:0!important;padding:4px 0 0!important}
-html.v9 #E .vue[data-p="ag"] .av-g.defile>.av-tj{background:#fff!important}
 `;
   document.head.appendChild(st);
 

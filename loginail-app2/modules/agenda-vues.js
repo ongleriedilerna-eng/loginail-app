@@ -58,18 +58,17 @@
 #E .av-g .av-tj{height:44px;min-width:0;padding:4px 0;border:0;background:none;color:inherit;font:inherit;font-size:10.5px;line-height:1.15;cursor:pointer}
 #E .av-g.defile{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:84px}
 #E .av-g.defile::-webkit-scrollbar{display:none}
-#E .av-g.defile>.av-tj,#E .av-g.defile>em{position:sticky;top:0;z-index:3;background:#fff}
+#E .av-g.defile>.av-tj,#E .av-g.defile>em{position:sticky;top:0;z-index:3;background:var(--v-c,#EEF3F8)}   /* 14/12 (D287) : le fond de l’écran, plus de blanc */
 #E .av-tj b{display:block;font-weight:500;font-size:14px}
 #E .av-tj.auj b{color:var(--v-acc,#B5475E)}
 /* 28/11 (D150, Marie : « je vois mal qu'on est à aujourd'hui ») : en Semaine, la case du jour en rose plein + « auj. », sa colonne teintée */
 #E .av-g .av-tj.auj,#E .av-g.defile>.av-tj.auj{margin:2px;height:40px;padding:2px 0;border-radius:11px;background:var(--v-acc,#B5475E);color:#fff;font-weight:600;box-shadow:0 3px 10px color-mix(in srgb,var(--v-acc,#B5475E) 28%,transparent)}
 #E .av-g .av-tj.auj b,#E .av-g .av-tj.auj .fer-n{color:#fff}
-#E .av-col.auj{background:var(--v-auj,color-mix(in srgb,var(--v-acc,#B5475E) 7.5%,transparent))}   /* 03/12 (Marie) : en Ciel, la colonne du jour était rose */
 #E .av-col,#E .av-hh{position:relative;min-width:0}
-#E .av-col{border-left:1px solid rgba(30,28,27,.07);cursor:pointer}
-#E .av-col.ferme{background:var(--v-ferme,#F4F1EE)}   /* 03/12 : en Ciel #EEF2F7 (vernis.js) */
+#E .av-col{border-left:1px solid rgba(28,43,75,.06);cursor:pointer}
+#E .av-col.ferme{background:rgba(28,43,75,.03)}   /* 14/12 (D287) : un voile à peine plus foncé que le fond de l’écran */
 #E .av-hh i{position:absolute;right:3px;font:400 10px Jost,sans-serif;color:#7A716B;transform:translateY(-50%)}
-#E .av-col u{position:absolute;left:0;right:0;height:1px;background:rgba(30,28,27,.05);pointer-events:none}
+#E .av-col u{position:absolute;left:0;right:0;height:1px;background:rgba(28,43,75,.07);pointer-events:none}
 #E .av-col s{position:absolute;left:0;right:0;height:2px;background:var(--v-acc,#B5475E);pointer-events:none;z-index:2}
 #E .av-col s:before{content:"";position:absolute;left:-1px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--v-acc,#B5475E)}
 #E .av-b{position:absolute;box-sizing:border-box;min-height:12px;margin:0;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:1px 1px 0 2px;border:0;border-radius:4px;background:var(--v-s1,var(--v-h1,#EFCFD3));color:inherit;font:400 9px/10px Jost,sans-serif;text-align:left;cursor:pointer}
