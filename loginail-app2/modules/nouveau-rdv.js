@@ -262,9 +262,47 @@
     if (V.p != null && !top.includes(V.p)) top = [V.p].concat(top).slice(0, GARDE);
     return { liste: top, voir: true, h };
   }
+  /* 14/12 (idées des vidéos de Marie, « un écran vide dit quoi faire ») : aucune prestation → avant, « Ajoute tes prestations dans Réglages. »
+     (une impasse : c'est la 1re chose que fait une pro toute neuve avec « Ajouter un rendez-vous » de l'Accueil). Maintenant elle écrit
+     sa 1re prestation ICI (nom, prix, durée ; le nom au-dessus du champ), « Ajouter cette prestation » : elle est gardée et choisie,
+     le rendez-vous continue. Avec un site (sa liste unique est celle du site) : un bouton qui ouvre ses prestations. */
+  const PD1 = [30, 45, 60, 90, 120];
+  function blocPremiere() {
+    const t = `<div class="nr-sous"><b>La prestation</b></div>`;
+    if (typeof listeUnique === "function" && listeUnique()) return t + `<div class="nr-p1"><p class="nr-p1-t">Tu n’as pas encore de prestation.</p><button type="button" class="nr-p1-ok" data-nr="p1-site">Ajouter mes prestations</button></div>`;
+    const f = V.p1 || (V.p1 = { nom: "", prix: "", d: 60, err: "", enCours: false });
+    return t + `<div class="nr-p1"><p class="nr-p1-t">Ta liste est vide : écris ta 1re prestation, elle sera gardée pour la prochaine fois.</p>
+      <label class="nr-p1-l" for="nr-p1-nom">Nom</label><div class="nr-champ"><input id="nr-p1-nom" type="text" placeholder="Ex. : Pose gel" value="${esc(f.nom)}" autocomplete="off" autocapitalize="sentences" enterkeyhint="next"></div>
+      <div class="nr-p1-2"><div><label class="nr-p1-l" for="nr-p1-prix">Prix</label><div class="nr-champ"><input id="nr-p1-prix" type="text" inputmode="decimal" placeholder="Ex. : 45" value="${esc(f.prix)}" autocomplete="off" enterkeyhint="done"><em>€</em></div></div></div>
+      <div class="nr-p1-l">Durée</div><div class="nr-p1-d" role="radiogroup" aria-label="Durée">${PD1.map(m => `<button type="button" role="radio" aria-checked="${f.d === m}" class="${f.d === m ? "on" : ""}" data-nr="p1-d" data-i="${m}">${f.d === m ? ico1 : ""}${esc(dur(m))}</button>`).join("")}</div>
+      <p class="nr-p1-err" role="alert"${f.err ? "" : " hidden"}>${esc(f.err)}</p>
+      <button type="button" class="nr-p1-ok" data-nr="p1-ok">${f.enCours ? "Un instant…" : "Ajouter cette prestation"}</button></div>`;
+  }
+  const ico1 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  async function premiere() {
+    const f = V && V.p1; if (!f || f.enCours) return;
+    const nr = fiche(), ni = nr && nr.querySelector("#nr-p1-nom"), pi = nr && nr.querySelector("#nr-p1-prix");
+    if (ni) f.nom = ni.value; if (pi) f.prix = pi.value;
+    const nom = f.nom.trim(), prix = prixDe(f.prix);
+    if (!nom) { f.err = "Écris le nom de ta prestation, par exemple « Pose gel »."; dessine(); const q = fiche() && fiche().querySelector("#nr-p1-nom"); if (q) q.focus({ preventScroll: true }); return; }
+    if (String(f.prix).trim() && (prix == null || prix < 0)) { f.err = "Pour le prix, écris seulement le nombre, par exemple 45."; dessine(); const q = fiche() && fiche().querySelector("#nr-p1-prix"); if (q) q.focus({ preventScroll: true }); return; }
+    f.err = ""; f.enCours = true; dessine();
+    const v = { nom: nom.charAt(0).toUpperCase() + nom.slice(1), prix, duree_min: f.d };
+    let r = await sb.from("prestations").insert(v);
+    if (r.error && r.error.code === "23502" && v.prix === null) { v.prix = 0; r = await sb.from("prestations").insert(v); }   /* même règle que Réglages (app2.js) */
+    if (!V || V.p1 !== f) return;
+    f.enCours = false;
+    if (r.error) { f.err = "Oups, ça n’a pas marché. Vérifie ta connexion et réessaie."; dessine(); return; }
+    const { data, error } = await sb.from("prestations").select("*").order("ordre").order("cree_le"); if (!error && data) S.prestations = data;
+    if (!V || V.p1 !== f) return;
+    V.p1 = null;
+    const k = P().findIndex(x => x.nom === v.nom); if (k >= 0) { V.p = k; V.prestaFixe = true; V.plus = []; V.prestaOuverte = false; sortHeure(); }
+    dessine(); if (typeof dit === "function") dit("C’est enregistré ✓");
+    if (typeof rendu === "function") try { rendu(); } catch (e) {}
+  }
   function blocPresta() {
     const L = P(), n = bases().length;
-    if (!L.length) return `<div class="nr-sous"><b>La prestation</b></div><div class="nr-vide">Ajoute tes prestations dans Réglages.</div>`;
+    if (!L.length) return blocPremiere();
     const NC = compte(), pl = plusL().slice().sort((a, b) => (NC[L[b].nom] || 0) - (NC[L[a].nom] || 0) || a - b).slice(0, 3);
     V.plus.forEach(i => { if (!pl.includes(i)) pl.push(i); });
     const petits = V.p != null && pl.length ? `<div class="nr-petits nr-ap">${pl.map(i => `<button type="button" class="nr-pe${V.plus.includes(i) ? " on" : ""}" data-nr="plus" data-i="${i}" aria-pressed="${V.plus.includes(i)}">+ ${esc(String(L[i].nom).replace(/\s*\(par ongle\)/i, ""))}<em>${L[i].prix != null ? esc(euros(L[i].prix)) : ""}</em></button>`).join("")}</div>` : "";
@@ -566,6 +604,9 @@
     if (a === "mode-cli") { if (!V.perso) return; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(); const q = nr.querySelector("#nr-cli"); if (q && b.classList.contains("nr-pil")) q.focus({ preventScroll: true }); return; }
     if (a === "perso" || a === "mode-perso") { if (V.perso) return; V.perso = true; V.cli = null; V.cherche = ""; dessine(); const q = nr.querySelector("#nr-quoi"); if (q) q.focus({ preventScroll: true }); return; }
     if (a === "pd") { const v = b.dataset.v; V.pd = /^\d+$/.test(v) ? +v : v; V.conflit = false; if (V.pd !== "jour") sortHeure(); dessine(); return; }
+    if (a === "p1-d") { if (V.p1) { V.p1.d = i; dessine(); } return; }
+    if (a === "p1-ok") { premiere(); return; }
+    if (a === "p1-site") { if (typeof feuillePrestas === "function") feuillePrestas(); return; }
     if (a === "presta-change") { V.prestaOuverte = true; dessine(); return; }
     if (a === "presta" || a === "choisit") { V.prestaFixe = false; V.p = i; V.plus = []; V.prestaOuverte = false; V.tout = false; sortHeure(); dessine(); return; }
     if (a === "voir") { V.deplie = true; V.vientDeDeplier = true; dessine(); V.vientDeDeplier = false; return; }   /* D231 : sur place, pas de page à part */
@@ -597,9 +638,11 @@
     if (!V) return;
     if (e.target.id === "nr-cli") { V.cherche = e.target.value; const l = fiche() && fiche().querySelector(".nr-cli-l"); if (l) l.innerHTML = clientesTrouvees(); else dessine(true); }
     else if (e.target.id === "nr-quoi") { V.quoi = e.target.value; const nb = fiche() && fiche().querySelector(".nr-bas"); if (nb) nb.innerHTML = bas(); }
+    else if (e.target.id === "nr-p1-nom" || e.target.id === "nr-p1-prix") { if (!V.p1) return; V.p1[e.target.id === "nr-p1-nom" ? "nom" : "prix"] = e.target.value; if (V.p1.err) { V.p1.err = ""; const m = fiche() && fiche().querySelector(".nr-p1-err"); if (m) m.hidden = true; } }
     else if (e.target.id === "nr-cherche-p") { V.q = e.target.value; const l = fiche() && fiche().querySelector(".nr-tl"); if (l) l.innerHTML = listeTout(); }
   });
-  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && (e.target.id === "nr-cli" || e.target.id === "nr-quoi" || e.target.id === "nr-cherche-p")) { e.preventDefault(); e.target.blur(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "nr-p1-nom") { e.preventDefault(); const q = fiche() && fiche().querySelector("#nr-p1-prix"); if (q) q.focus(); return; }
+    if (e.key === "Enter" && e.target && (e.target.id === "nr-p1-prix" || e.target.id === "nr-cli" || e.target.id === "nr-quoi" || e.target.id === "nr-cherche-p")) { e.preventDefault(); e.target.blur(); } });
   /* la feuille garde sa forme tant que la fiche est là ; fermée → on oublie tout */
   const obs = new MutationObserver(() => { const f = E.querySelector(".feuille"); if (!f) return; const on = !!f.querySelector(".fc > .nr");
     if (f.classList.contains("nr-f") !== on) f.classList.toggle("nr-f", on); if (!on && V && !E.classList.contains("fe")) V = null; });
@@ -765,6 +808,21 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-minutes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
 #E .nr-minutes button{background:#fff!important;border-radius:12px;padding:8px 0;font-weight:500;font-size:14px;min-height:40px}
 #E .nr-minutes button.on{background:${VERT}!important;color:#fff}
+#E .nr-p1{background:#fff;border-radius:18px;padding:14px 14px 14px}
+#E .nr-p1-t{font-size:13.5px;line-height:1.4;color:var(--n9-gris,#7A8699);margin:0 0 4px}
+#E .nr-p1-l{display:block;font-size:13px;font-weight:500;color:var(--n9-nuit,#1C2B4B);margin:12px 2px 6px}
+#E .nr-p1 .nr-champ{background:var(--n9-fond,#F3F7FB);box-shadow:inset 0 0 0 1px var(--n9-trait,#E3EAF2)}
+#E .nr-p1 .nr-champ:focus-within{box-shadow:inset 0 0 0 1.5px var(--n9-bleu,#2F4C7A)}
+#E .nr-p1 .nr-champ em{font-style:normal;color:var(--n9-gris,#7A8699);font-size:15px}
+#E .nr-p1-2{width:50%;min-width:140px}
+#E .nr-p1-d{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#E .nr-p1-d button{display:flex;align-items:center;justify-content:center;gap:3px;min-height:44px;border-radius:12px;background:var(--n9-fond,#F3F7FB)!important;box-shadow:inset 0 0 0 1px var(--n9-trait,#E3EAF2);font-size:13px;font-weight:500;white-space:nowrap;padding:0 2px;color:var(--n9-nuit,#1C2B4B)}
+#E .nr-p1-d button.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff;box-shadow:inset 0 0 0 1.5px var(--n9-nuit,#1C2B4B)}
+#E .nr-p1-d svg{width:12px;height:12px;flex:none}
+#E .nr-p1-err{font-size:13px;color:#B3261E;margin:10px 2px 0;line-height:1.35}
+#E .nr-p1-ok{display:block;width:100%;min-height:48px;margin-top:14px;border-radius:999px;background:var(--n9-past,#E6F1FB)!important;color:var(--n9-nuit,#1C2B4B)!important;font-weight:500;font-size:15px}
+#E .nr-p1-ok:active,#E .nr-p1-d button:active{transform:scale(.97);transition:transform .1s ease-out}
+@media (max-width:359px){#E .nr-p1-d{grid-template-columns:repeat(3,minmax(0,1fr))}#E .nr-p1-2{width:100%}}
 #E .nr-vide{font-size:13px;color:var(--n9-gris,#7A8699);padding:6px 2px}#E .nr-vide.c{text-align:center;padding:20px 4px}
 #E .nr-bas{position:sticky;bottom:0;z-index:5;margin:6px -16px 0;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 18px);background:linear-gradient(color-mix(in srgb,var(--n9-fond,#F8FBFE) 0%,transparent),var(--n9-fond,#F8FBFE) 30%)}
 #E .nr-noter{display:block;width:100%;min-height:56px;border-radius:999px;background:var(--n9-nuit,#1C2B4B)!important;color:#fff!important;font-weight:500;font-size:15.5px;padding:6px 18px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 24px -10px rgba(28,43,75,.45)}
