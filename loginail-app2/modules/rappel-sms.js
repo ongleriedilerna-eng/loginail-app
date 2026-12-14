@@ -26,12 +26,13 @@
       if (j.error) return;
       const l = (j.data || []).filter(x => x.rdv_id); let neuf = [];
       if (l.length) {
-        const r = await sb.from("rendez_vous").select("id,debut,statut,clientes(prenom,telephone)").in("id", l.map(x => x.rdv_id));
+        const r = await sb.from("rendez_vous").select("id,debut,statut,cliente_id,clientes(prenom,telephone)").in("id", l.map(x => x.rdv_id));
         if (r.error) return;
         neuf = l.map(x => ({ ...x, r: (r.data || []).find(y => y.id === x.rdv_id) }))
           .filter(x => x.r && x.r.statut === "prevu" && +new Date(x.r.debut) === +new Date(x.pour))
           .sort((a, b) => a.r.debut.localeCompare(b.r.debut));
       }
+      neuf = neuf.concat(await pasPartis(u)).sort((a, b) => +new Date(a.r.debut) - +new Date(b.r.debut));
       if (!S.user || S.user.id !== u) return;
       const change = qui !== u || JSON.stringify(neuf) !== JSON.stringify(liste);
       liste = neuf; qui = u;
@@ -39,6 +40,35 @@
         const v = E.querySelector(".vue.on"), y = v.scrollTop; rendu(); v.scrollTop = y;
       }
     } catch (e) {}
+  }
+  /* 14/12 (Marie : « quand un rappel SMS n'a pas été envoyé, il faut qu'il soit dans l'Accueil ») : les rappels qui ne sont
+     PAS PARTIS DU TOUT ne laissaient aucune trace (crédits SMS épuisés, serveur en panne, cliente sans numéro) : seule Loginail
+     recevait un mail. (Cliente sans numéro : déjà dit sous « Demain », v9.js, 07/12.) Le serveur envoie les rappels la veille entre 17 h et 21 h (Paris) : passé 21 h la veille, si le
+     rendez-vous de la cliente n'a ni rappel marqué ni ligne dans le journal, on le dit à la pro.
+     Seulement si elle a Loginail Plus (sinon pas de SMS, D140), rappel allumé, rendez-vous pris AVANT 21 h la veille. */
+  const heureParis = d => +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" }).format(d);
+  const limite = debut => {   /* la veille du rendez-vous, 21 h à Paris */
+    const j = new Date(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date(debut)) + "T21:00:00Z");
+    j.setUTCDate(j.getUTCDate() - 1);
+    return new Date(+j - (heureParis(j) - 21 + 24) % 24 * 36e5);
+  };
+  async function pasPartis(u) {
+    try {
+      if (S.profil && S.profil.rappel_off) return [];
+      const a = await sb.from("abonnements").select("statut,offert").eq("pro_id", u).maybeSingle();
+      if (a.error || !a.data || !(a.data.offert === true || ["essai", "actif"].includes(a.data.statut))) return [];
+      const n = new Date();
+      const r = await sb.from("rendez_vous").select("id,debut,statut,cliente_id,rappel_envoye,cree_le,clientes(prenom,telephone)")
+        .eq("pro_id", u).eq("statut", "prevu").not("cliente_id", "is", null).gt("debut", n.toISOString()).lt("debut", new Date(+n + 2 * 864e5).toISOString());
+      if (r.error) return [];
+      const dus = (r.data || []).filter(x => { const t = limite(x.debut); return n >= t && new Date(x.cree_le || 0) < t; });
+      if (!dus.length) return [];
+      const j = await sb.from("sms_envois").select("rdv_id").in("rdv_id", dus.map(x => x.id));
+      if (j.error) return [];
+      const notes = new Set((j.data || []).map(x => x.rdv_id));
+      return dus.filter(x => !notes.has(x.id) && String((x.clientes && x.clientes.telephone) || "").replace(/\D/g, "").length >= 6)
+        .map(x => ({ id: "pp-" + x.id, rdv_id: x.id, pour: x.debut, etat: "pas_parti", r: x }));
+    } catch (e) { return []; }
   }
   /* relu avec l'agenda : à l'ouverture, au retour dans l'appli, en tirant, et chaque minute (sans faire attendre l'agenda) */
   const charge0 = chargeSemaine;
@@ -50,8 +80,9 @@
   };
   const ligne = x => {
     const d = new Date(x.r.debut), c = x.r.clientes || {}, p = String(c.prenom || "").trim(), salon = (S.profil && S.profil.nom_salon) || "";
-    const titre = { echec: "Rappel pas arrivé", incertain: "Rappel pas confirmé", sans_numero: "Rappel pas parti" }[x.etat];
-    const aide = { echec: "Préviens ta cliente toi-même.", incertain: "On ne sait pas si le SMS est arrivé : écris-lui.", sans_numero: "Son numéro n’est pas un portable : corrige sa fiche et préviens-la." }[x.etat];
+    const titre = { echec: "Rappel pas arrivé", incertain: "Rappel pas confirmé", sans_numero: "Rappel pas parti", pas_parti: "Rappel pas parti" }[x.etat];
+    const aide = { echec: "Préviens ta cliente toi-même.", incertain: "On ne sait pas si le SMS est arrivé : écris-lui.", sans_numero: "Son numéro n’est pas un portable : corrige sa fiche et préviens-la.",
+      pas_parti: "Le SMS n’a pas pu partir : préviens ta cliente toi-même." }[x.etat];
     const tel = x.etat === "sans_numero" ? "" : String(c.telephone || "").replace(/[^\d+]/g, "");
     const mot = `Bonjour${p ? " " + p : ""}, petit rappel de votre rendez-vous ${jour(d)} à ${hm(d)}${salon ? " chez " + salon : ""}. À bientôt !`;
     return `<div class="rs-l"><b>${titre}${p ? " · " + esc(p) : ""}</b><small>Rendez-vous ${esc(jour(d))} à ${hm(d)}. ${aide}</small>
@@ -66,6 +97,43 @@
     t.insertAdjacentHTML("afterend", `<div class="rs" role="status">${l.map(ligne).join("")}</div>`);
     return f.innerHTML;
   };
+  /* 14/12 (Marie : « il faut qu'il soit dans l'Accueil ») : avec l'Accueil « version 9 », la carte ci-dessus finissait tout en bas,
+     cachée sous les autres cartes et la barre du bas. Elle devient la 1re ligne de « À faire » (comme les autres alertes) :
+     « Écrire » ouvre Messages avec le texte prêt, toucher la ligne ouvre le rendez-vous, glisser à gauche puis « Enlever » = « C'est fait ».
+     Fait ici, après tous les scripts (v9.js n'est pas touché) ; sans la version 9, la carte d'avant reste. */
+  const ICO_TEL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>';
+  const hFr = d => d.getMinutes() ? `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}` : `${d.getHours()} h`;
+  const ligneV9 = x => {
+    const d = new Date(x.r.debut), c = x.r.clientes || {}, p = String(c.prenom || "").replace(/^@+/, "").trim(), salon = (S.profil && S.profil.nom_salon) || "";
+    const titre = { echec: "Rappel SMS pas arrivé", incertain: "Rappel SMS pas confirmé", sans_numero: "Rappel SMS pas parti", pas_parti: "Rappel SMS pas parti" }[x.etat];
+    const sous = `${p ? esc(p) + ", " : ""}${esc(jour(d))} à ${hFr(d)}${x.etat === "sans_numero" ? ", son numéro n’est pas un portable" : ""}`;
+    const tel = x.etat === "sans_numero" ? "" : String(c.telephone || "").replace(/[^\d+]/g, "");
+    const mot = `Bonjour${p ? " " + p : ""}, petit rappel de votre rendez-vous ${jour(d)} à ${hm(d)}${salon ? " chez " + salon : ""}. À bientôt !`;
+    const fin = tel ? `<a class="v9-agir" href="sms:${esc(tel)}&amp;body=${esc(encodeURIComponent(mot))}">Écrire</a>`
+      : x.r.cliente_id ? `<button class="v9-agir" data-num-cli="${esc(x.r.cliente_id)}">Corriger</button>` : "";
+    return `<div class="v9-r rs-v9" data-v9x><div class="v9-av" data-rdv="${esc(x.rdv_id)}" role="button" tabindex="0"><span class="v9-ic">${ICO_TEL}</span><div class="v9-tx"><b>${titre}</b><span>${sous}</span></div>${fin}</div>`
+      + `<button class="v9-enl" data-v9="enlever">Enlever</button><button class="v9-cache" data-rs="${esc(x.id)}" hidden></button></div>`;
+  };
+  document.addEventListener("DOMContentLoaded", () => {
+    const fin0 = VUES.acc;
+    VUES.acc = () => {
+      const h = fin0(); if (!document.documentElement.classList.contains("v9") || !h.includes('class="rs"')) return h;
+      try {
+        const f = document.createElement("div"); f.innerHTML = h;
+        const rs = f.querySelector(".rs"); if (!rs) return h; rs.remove();
+        const v = vus(), l = liste.filter(x => new Date(x.r.debut) > new Date() && !v.includes(x.id + x.etat)); if (!l.length) return f.innerHTML;
+        const lignes = l.map(ligneV9).join(""), af = f.querySelector("[data-v9-glisse]");
+        if (af) {
+          af.insertAdjacentHTML("afterbegin", lignes);
+          const n = af.previousElementSibling && af.previousElementSibling.querySelector("small"); if (n) n.textContent = af.querySelectorAll(":scope>.v9-r").length;
+        } else {
+          const bloc = `<div class="v9-h2">À faire <small>${l.length}</small></div><div class="v9-liste" data-v9-glisse>${lignes}</div>`, haut = f.querySelector(".v-haut");
+          if (haut) haut.insertAdjacentHTML("afterend", bloc); else f.insertAdjacentHTML("afterbegin", bloc);
+        }
+        return f.innerHTML;
+      } catch (e) { return h; }
+    };
+  });
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-rs]"); if (!b) return;
     e.stopPropagation(); e.preventDefault();
