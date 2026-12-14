@@ -129,6 +129,24 @@
   const MOIS_L = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   /* les jours déjà fermés en entier (pour les montrer barrés) */
   const fermeCG = s => (S.tous || []).concat(S.rdv || []).some(r => r && !r.cliente_id && r.statut !== "annule" && /^Fermé/.test(r.titre || "") && iso(new Date(r.debut)) === s && new Date(r.fin) - new Date(r.debut) >= 20 * 36e5);
+  /* 14/12 (Marie : « les jours déjà fermés, il faut qu'on sache qu'ils sont fermés : un cadenas ; les jours barrés = les jours complets ») :
+     complet = elle y travaille, il n'est pas fermé, et le site ne peut plus y prendre personne : verrou « 🔒 Complet », maximum de clientes
+     atteint, ou plus aucune place pour sa prestation la plus courte (dans ses horaires, hors pause, rien de pris pendant).
+     L'heure qu'il est ne compte pas : aujourd'hui n'est pas « complet » juste parce que la journée avance. */
+  const enMinCG = t => { const [h, m] = String(t || "").split(":").map(Number); return h * 60 + (m || 0); };
+  const completCG = x => { const s = iso(x), h = horCG(x); if (!okCG(x) || fermeCG(s) || !h || !h.d || !h.f) return false;
+    const vus = new Map(); (S.tous || []).concat(S.rdv || []).forEach(r => { if (r && r.statut !== "annule" && iso(new Date(r.debut)) === s) vus.set(r.id || r.debut + r.titre, r); });
+    const du = [...vus.values()];
+    if (du.some(r => !r.cliente_id && r.titre === "🔒 Complet")) return true;
+    const m = S.profil && S.profil.max_clientes, mx = Array.isArray(m) && m.length === 7 ? m[(x.getDay() + 6) % 7] : null;
+    if (mx != null && du.filter(r => r.cliente_id).length >= mx) return true;
+    let dur = 0; try { const LP = window.LOGI_PRESTA; const l = (typeof prestasDispo === "function" ? prestasDispo() : []).filter(p => !(LP && LP.estPlus && LP.estPlus(p))).map(p => +p.duree).filter(d => d > 0); dur = l.length ? Math.min(...l) : 0; } catch (e) {}
+    dur = Math.max(30, dur || 60);
+    const ouv = enMinCG(h.d), fin = enMinCG(h.f), murs = du.map(r => [(new Date(r.debut) - x) / 6e4, (new Date(r.fin) - x) / 6e4]);
+    if (h.pd && h.pf) murs.push([enMinCG(h.pd), enMinCG(h.pf)]);
+    for (let d = ouv; d + dur <= fin; d += 15) if (!murs.some(z => z[0] < d + dur && z[1] > d)) return false;
+    return true; };
+  const CAD_CG = '<svg class="cg-lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   const grilleCG = () => { const ref = new Date((CG.ref || iso(new Date())) + "T00:00:00"), mois = CG.vue === "mois";
     let a, nb, titre;
     if (mois) { const p = new Date(ref.getFullYear(), ref.getMonth(), 1); a = new Date(p); a.setDate(1 - (p.getDay() + 6) % 7); const der = new Date(ref.getFullYear(), ref.getMonth() + 1, 0); nb = Math.ceil(((p.getDay() + 6) % 7 + der.getDate()) / 7) * 7; titre = MOIS_L[ref.getMonth()].replace(/^./, c => c.toUpperCase()) + " " + ref.getFullYear(); }
@@ -137,8 +155,8 @@
     let cases = "";
     for (let i = 0; i < nb; i++) { const x = new Date(a); x.setDate(a.getDate() + i); const s = iso(x);
       if (mois && x.getMonth() !== ref.getMonth()) { cases += `<span class="cg-v"></span>`; continue; }
-      const ok = okCG(x), f = fermeCG(s);
-      cases += `<button type="button" class="cg-c${ok ? "" : " non"}${f ? " ferme" : ""}${memeJour(x, t) ? " auj" : ""}" data-cgd="${s}"${ok ? "" : " disabled"} aria-label="${x.getDate()} ${MOIS_L[x.getMonth()]}${f ? ", déjà fermé" : ""}"><b>${x.getDate()}</b></button>`; }
+      const ok = okCG(x), f = fermeCG(s), co = !f && completCG(x);
+      cases += `<button type="button" class="cg-c${ok ? "" : " non"}${f ? " ferme" : ""}${co ? " complet" : ""}${memeJour(x, t) ? " auj" : ""}" data-cgd="${s}"${ok ? "" : " disabled"} aria-label="${x.getDate()} ${MOIS_L[x.getMonth()]}${f ? ", déjà fermé" : co ? ", complet" : ""}"><b>${x.getDate()}</b>${f ? CAD_CG : ""}</button>`; }
     return `<div class="cg-cal"><div class="cg-nav"><button type="button" data-su="cg-nav" data-n="-1" aria-label="${mois ? "Mois" : "Semaine"} d’avant"${passe || (mois ? new Date(ref.getFullYear(), ref.getMonth(), 1) <= t : a <= t) ? " disabled" : ""}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>${titre}</b><button type="button" data-su="cg-nav" data-n="1" aria-label="${mois ? "Mois" : "Semaine"} d’après"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
       <div class="cg-g cg-l">${["L", "M", "M", "J", "V", "S", "D"].map(l => `<i>${l}</i>`).join("")}</div><div class="cg-g cg-jours">${cases}</div></div>`; };
   /* les jours choisis se rejoignent (même ligne) : une seule pilule, comme la réglette « Durée » */
@@ -153,7 +171,7 @@
       ${CG.vue === "jour" ? `<div class="lab2">Du</div><input class="champ su-champ" id="cg-du" type="date" value="${d}"><div class="lab2">Au</div><input class="champ su-champ" id="cg-au" type="date" value="${f}">` : grilleCG()}
       <div class="lab2">Quel moment ?</div><div class="su-puces cg-p cg-mo">${[["jour", "La journée"], ["ma", "Le matin"], ["ap", "L’après-midi"]].map(([k, x]) => `<button data-su="cg-mo" data-m="${k}" class="${(CG.moment || "jour") === k ? "on" : ""}">${x}</button>`).join("")}</div>
       <button class="btn cg-b" data-su="cg-ok" style="margin-top:16px">${motCG()}</button>
-      <div class="sous" style="margin-top:10px;font-size:12px">Pour rouvrir : touche un jour barré ici, ou sa date dans ton planning.</div>`);
+      <div class="sous" style="margin-top:10px;font-size:12px">Pour rouvrir : touche un jour au cadenas ici, ou sa date dans ton planning.</div>`);
     peintCG(); };
   /* toucher / glisser sur les chiffres : le 1er jour touché dit si on ajoute ou si on enlève ; tout ce qui est entre lui et le doigt suit */
   const poseCG = async (jours, deja, a) => { const { error } = await sb.from("rendez_vous").insert(jours); if (error) { if (a) a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
@@ -185,7 +203,12 @@
 #E .feuille .cg-c b{font-weight:inherit;pointer-events:none}
 #E .feuille .cg-c.auj b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
 #E .feuille .cg-c.non{color:var(--n9-gris,#6E7A8E);opacity:.35;cursor:default}
-#E .feuille .cg-c.ferme:not(.on) b{text-decoration:line-through;opacity:.5}
+#E .feuille .cg-c.ferme{grid-auto-flow:row;align-content:center;gap:1px}
+#E .feuille .cg-c.ferme:not(.on){background:var(--n9-fond,#EEF3F8)}
+#E .feuille .cg-c.ferme b{line-height:1}
+#E .feuille .cg-c .cg-lk{width:11px;height:11px;pointer-events:none;opacity:.75}
+#E .feuille .cg-c.complet:not(.on) b{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.45}
+#E .feuille .cg-c.auj.complet:not(.on) b{text-decoration-line:underline line-through}
 #E .feuille .cg-c.on{background:var(--n9-nuit,#1C2B4B);color:#fff}
 #E .feuille .cg-c.on.jg{border-top-left-radius:0;border-bottom-left-radius:0}
 #E .feuille .cg-c.on.jd{border-top-right-radius:0;border-bottom-right-radius:0}

@@ -168,7 +168,7 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
       if (dp) racc.push(ligne({ ic: "bilan", t: "Mon bilan", s: esc((dp.querySelector("span") || {}).textContent || "Ce que tu as gagné ce mois-ci"),   /* 04/12 (corrections A-26) : le texte de depenses.js (avec Plus : « Pour toi ce mois-ci : 432 € ») */ attr: ' data-su="bilan"', fin: CHEV }));
       /* on range : la carte, À faire, Elles devraient revenir (déjà là), Demain, Raccourcis */
       const haut = q(".v-haut");
-      let bloc = faire.length ? `<div class="v9-h2">À faire <small>${faire.length}</small></div><div class="v9-liste" data-v9-glisse>${faire.join("")}</div>${f.querySelector("[data-v9x]") || faire.some(x => x.includes("data-v9x")) ? '<p class="v9-astuce">Glisse une ligne vers la gauche pour l’enlever.</p>' : ""}` : "";
+      let bloc = faire.length ? `<div class="v9-h2">À faire <small>${faire.length}</small></div><div class="v9-liste" data-v9-glisse>${faire.join("")}</div>` : "";   /* 14/12 (Marie) : plus la phrase « Glisse une ligne vers la gauche pour l’enlever » sous À faire ; le geste reste */
       if (haut) haut.insertAdjacentHTML("afterend", bloc); else f.insertAdjacentHTML("afterbegin", bloc);
       const rv = q(".rv2-o") || q(".rv2-l"), apres = `<div class="v9-h2">${titreDem}</div><div class="v9-liste">${numDem}${demain}</div><div class="v9-h2">Raccourcis</div><div class="v9-liste">${racc.join("")}</div>`;
       if (rv) rv.insertAdjacentHTML("afterend", apres); else { const fin = f.querySelector(".v9-astuce") || f.querySelector("[data-v9-glisse]") || haut;   /* 04/12 (corrections A-13) : « :last-of-type » ne trouvait rien */ if (fin) fin.insertAdjacentHTML("afterend", apres); else f.insertAdjacentHTML("beforeend", apres); }
