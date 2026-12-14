@@ -339,7 +339,7 @@
       <div class="md-filtres"></div>
       <div class="md-liste"></div>
       <div class="md-bas"><div class="md-ligne"><p class="md-choisi" aria-live="polite"></p><button class="md-noter" data-md="noter" aria-label="C’est oui ? Noter le RDV" hidden>Noter le RDV</button></div><div class="md-boutons"><button class="md-envoi" data-md="envoie"></button><button class="md-story" data-md="story">Enregistrer l’image</button></div></div></div>`);
-    if (dep) {   /* 29/11 : « Déplacer » — un seul bouton en bas, et « Une autre heure » pour l'ancienne fenêtre (jour + heure à la main) */
+    if (dep) {   /* 29/11 : « Déplacer » — un seul bouton en bas ; 14/12 : au-dessus, la ligne « Nouvelle heure » (jour + heure à la main) */
       const m = E.querySelector(".fc .md"); m.classList.add("dep"); m.querySelector("h3").textContent = "Déplacer"; m.querySelector("h3").classList.remove("md-titre");
       m.querySelector("h3").insertAdjacentHTML("afterend", `<div class="md-pour"><b>${esc(dep.nom)}</b></div>`);
       m.querySelector(".md-bas").insertAdjacentHTML("beforeend", `<button class="md-envoi md-dep" data-md="deplace" disabled>Déplacer ici</button>`);
