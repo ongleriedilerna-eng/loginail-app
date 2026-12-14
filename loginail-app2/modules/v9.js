@@ -391,7 +391,7 @@ html.v9 #E .v9-compte:active{background:#F1F5FA}
 html.v9 #E .v9-init{width:34px;height:34px;border-radius:50%;background:var(--n9-ciel);display:grid;place-items:center;font:400 16px Jost,sans-serif;color:var(--n9-nuit);flex:none}
 html.v9 #E .v9-compte .v9-tx b{display:block;font:500 16px/1.25 Jost,sans-serif;color:var(--n9-nuit)}
 html.v9 #E .v9-compte .v9-tx span{display:block;font:400 14px/1.3 Jost,sans-serif;color:var(--n9-gris);margin-top:2px}
-html.v9 body #E .vue[data-p="re"] .pro-carte.v9-plus{visibility:visible!important;display:block!important;margin-top:16px!important;border-radius:26px!important;padding:22px 20px 20px!important;background:linear-gradient(160deg,color-mix(in srgb,var(--n9-ciel) 45%,#fff),var(--n9-ciel))!important;border:0!important;box-shadow:none!important;text-align:left!important}
+html.v9 body #E .vue[data-p="re"] .pro-carte.v9-plus{visibility:visible!important;display:block!important;margin-top:16px!important;border-radius:44px!important;padding:22px 20px 20px!important;background:linear-gradient(160deg,color-mix(in srgb,var(--n9-ciel) 45%,#fff),var(--n9-ciel))!important;border:0!important;box-shadow:none!important;text-align:left!important}
 html.v9 body #E .pro-carte.v9-plus .vf-pro-ic{display:none!important}
 html.v9 body #E .pro-carte.v9-plus h3{font:700 24px LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;color:var(--n9-nuit)!important;margin:0!important}
 html.v9 body #E .vue .pro-carte.v9-plus p{display:block!important;font:400 15px/1.4 Jost,sans-serif!important;color:color-mix(in srgb,var(--n9-nuit,#1F2B40) 90%,#fff)!important;margin:6px 0 0!important}
