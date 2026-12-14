@@ -77,7 +77,9 @@
     const cands = [getComputedStyle(ecran).getPropertyValue("--e-acc").trim(), b && getComputedStyle(b).backgroundColor,
       ...[...ecran.querySelectorAll(".btns .plein,.onglets button.on,.hp .plein,.bouton,.pc-cat .on,.seg .on")].map(e => getComputedStyle(e).backgroundColor),
       getComputedStyle(ecran).getPropertyValue("--btn").trim(), h1 && getComputedStyle(h1).color];
-    const c = cands.map(net).find(plein) || "rgb(42, 27, 30)"; probe.remove();
+    /* 14/12 (Marie : « si elle clique sur carte cadeau, que ça modifie aussi la couleur » → « sa couleur à elle ») : la couleur choisie pour la carte dans Personnaliser (BR.cadeauCouleur) passe d'abord */
+    const aElle = /^#[0-9a-f]{6}$/i.test(BR.cadeauCouleur || "") ? net(BR.cadeauCouleur) : "";
+    const c = aElle || cands.map(net).find(plein) || "rgb(42, 27, 30)"; probe.remove();
     sec.style.setProperty("--ccs-a", c);
     const l = lum(c); sec.style.setProperty("--ccs-c", l != null && l > .6 ? "#1E1C1B" : "#fff"); };
   const lien = (m, L) => { const t = encodeURIComponent(L.msg(m)); return { sms: `sms:${tel}?&body=${t}`, wa: `https://wa.me/${intl.replace(/\D/g, "")}?text=${t}` }; };
