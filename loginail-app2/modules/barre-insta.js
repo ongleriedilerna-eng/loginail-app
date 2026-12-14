@@ -38,6 +38,15 @@ ${B} .glisse.vb-loupe{animation:bi-goutte .45s cubic-bezier(.2,.8,.2,1)!importan
 ${B}.bd-leve .glisse{background:rgba(255,255,255,.45)!important;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.1),0 8px 22px rgba(0,0,0,.14)!important}
 ${B}.bd-leve button.bd-sous{color:${ENCRE}!important}
 
+/* 14/12 (vidéos : « les icônes changent avec un léger flou, pas d'un coup ») : l'icône au trait et l'icône pleine sont l'une sur l'autre ;
+   en changeant d'onglet, l'une s'efface et l'autre apparaît avec un léger flou (0,25 s), au lieu de sauter d'un coup */
+${B} button{position:relative!important}
+${B} button svg.ic-t,${B} button svg.ic-p{display:block!important;transition:opacity .25s ease-out,filter .25s ease-out!important}
+${B} button svg.ic-p{position:absolute!important;left:50%!important;top:50%!important;margin:-13.5px 0 0 -13.5px!important;opacity:0;filter:blur(3px)}
+${B} button.on svg.ic-p{opacity:1;filter:none}
+${B} button.on svg.ic-t{opacity:0;filter:blur(3px)}
+@media (prefers-reduced-motion:reduce){${B} button svg.ic-t,${B} button svg.ic-p{transition:opacity .15s linear!important;filter:none!important}}
+
 /* « Réduire la transparence » de l'iPhone : barre blanche pleine */
 @media (prefers-reduced-transparency:reduce){${B}{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @media (prefers-reduced-motion:reduce){${B}{transition:none!important}${B} .glisse.vb-loupe{animation:none!important}}`;
