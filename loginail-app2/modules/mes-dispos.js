@@ -27,7 +27,9 @@
   const HMIN = 24, HMAX = 46;
   /* 14/12 (Marie : « écrire le jour et l'heure, c'est pas ouf, faut voir comment on fait autrement ») : 2 idées à essayer
      1 = toucher n'importe où dans l'agenda de « Déplacer » (pas seulement les cases vertes) ;
-     2 = comme le Calendrier de l'iPhone : une ligne « Nouvelle heure » avec la date et l'heure à toucher (les roulettes de l'iPhone). */
+     2 = comme le Calendrier de l'iPhone : une ligne « Nouvelle heure » avec la date et l'heure à toucher (les roulettes de l'iPhone) ;
+     3 = l'idée 2 allégée (Marie : « je suis sûre qu'on peut rendre ça encore plus simple ») : UNE seule case « mar. 15 déc. à 10h »,
+         UNE roulette (jour + heure ensemble), le bouton dit juste « Déplacer ». On garde un bouton pour valider : déplacer envoie un e-mail à la cliente. */
   const IDEE = ((location.search.match(/[?&]idee=(\d)/) || [])[1]) || "2";
   let H = 38;
   const JR = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"], JC = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
@@ -303,7 +305,8 @@
     if (D.dep) { const x = choisies()[0], b = z(".md-dep");
       z(".md-choisi").textContent = !ok ? "" : x ? "" : IDEE === "1" ? "Touche la nouvelle heure, où tu veux" : T ? "Touche la nouvelle heure" : "Plus rien de libre cette semaine : regarde la suivante ›";
       if (IDEE === "2") quandDessine(x);
-      b.disabled = !x || D.depEnCours; b.textContent = x ? `Déplacer au ${JC[(x.d.getDay() + 6) % 7]} ${x.d.getDate()} ${ab(x.d)} à ${hh(x.t)}` : "Déplacer ici"; }
+      if (IDEE === "3") unDessine(x);
+      b.disabled = !x || D.depEnCours; b.textContent = IDEE === "3" ? "Déplacer" : x ? `Déplacer au ${JC[(x.d.getDay() + 6) % 7]} ${x.d.getDate()} ${ab(x.d)} à ${hh(x.t)}` : "Déplacer ici"; }
     /* 29/11 : la grille en dernier, quand le bas (heures choisies, « Noter le RDV ») a pris sa place : la journée entière tient dans ce qui reste */
     const li = z(".md-liste"), y = li.scrollTop;
     li.innerHTML = grille(); if (ajuste(li)) li.innerHTML = grille(); li.scrollTop = y;
@@ -344,6 +347,7 @@
       m.querySelector("h3").insertAdjacentHTML("afterend", `<div class="md-pour"><b>${esc(dep.nom)}</b></div>`);
       m.querySelector(".md-bas").insertAdjacentHTML("beforeend", `<button class="md-envoi md-dep" data-md="deplace" disabled>Déplacer ici</button>`);
       if (IDEE === "2") m.querySelector(".md-dep").insertAdjacentHTML("beforebegin", `<div class="md-quand"><span>Nouvelle heure</span><label class="md-chip"><b class="md-q-j"></b><input type="date" class="md-in-j" aria-label="Nouveau jour"></label><label class="md-chip"><b class="md-q-h"></b><input type="time" step="900" class="md-in-h" aria-label="Nouvelle heure"></label></div>`);
+      if (IDEE === "3") m.querySelector(".md-dep").insertAdjacentHTML("beforebegin", `<label class="md-chip md-un"><b class="md-q-t"></b><input type="datetime-local" class="md-in-dt" aria-label="Nouveau jour et nouvelle heure"></label>`);
       m.classList.add("idee" + IDEE);
     }
     charge();
@@ -521,6 +525,21 @@
     if (document.activeElement !== ij) ij.value = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
     if (document.activeElement !== ih) ih.value = `${p2(Math.floor(t / 60))}:${p2(t % 60)}`;
   }
+  /* idée 3 : une seule case ; sans choix, l'heure du rendez-vous (ou ce qu'elle vient d'écrire, même pris) */
+  function unDessine(x) {
+    const r = (S.rdv || []).find(y => y.id === D.dep.id), d0 = r ? new Date(r.debut) : new Date();
+    const m = !x && D.qd, d = x ? new Date(x.d) : m ? m.d : d0, t = x ? x.t : m ? m.t : d0.getHours() * 60 + d0.getMinutes();
+    const c = z(".md-un"); if (!c) return; c.classList.toggle("on", !!x);
+    z(".md-q-t").textContent = `${JC[(d.getDay() + 6) % 7]} ${d.getDate()} ${ab(d)} à ${hh(t)}`;
+    const i = z(".md-in-dt"); if (document.activeElement !== i) i.value = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(Math.floor(t / 60))}:${p2(t % 60)}`;
+  }
+  document.addEventListener("change", e => {
+    if (!D || !D.dep || !e.target.closest || !e.target.closest(".fc .md.dep .md-un")) return;
+    const v = z(".md-in-dt").value; if (!v) return;
+    const [j, h] = v.split("T"), [y, mo, da] = j.split("-").map(Number), [hr, mi] = h.split(":").map(Number);
+    D.qd = { d: new Date(y, mo - 1, da), t: hr * 60 + mi };   /* l'heure exacte qu'elle a choisie (10h10 reste 10h10) */
+    choisitMain(D.qd.d, D.qd.t);
+  }, true);
   document.addEventListener("change", e => {
     if (!D || !D.dep || !e.target.closest || !e.target.closest(".fc .md.dep .md-quand")) return;
     const j = z(".md-in-j").value, h = z(".md-in-h").value; if (!j || !h) return;
@@ -727,7 +746,9 @@ html.v9 #E .feuille .md h3.md-titre,html.v9 #E .feuille.v9r-f .md h3.md-titre{fo
 #E .md.dep .md-quand.on .md-chip{color:var(--v-acc,#2F4C7A)}
 #E .md.dep .md-chip:active{background:rgba(118,118,128,.22)}
 #E .md.dep .md-chip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}
-#E .md.dep.idee2 .md-ligne{display:none}
+#E .md.dep:is(.idee2,.idee3) .md-ligne{display:none}
+#E .md.dep .md-chip.md-un{justify-content:center;width:max-content;max-width:100%;height:44px;margin:0 auto 10px;padding:0 20px;border-radius:12px;font-size:17px}
+#E .md.dep .md-chip.md-un.on{color:var(--v-acc,#2F4C7A)}
 #E .md-bl.md-perso{z-index:2;box-shadow:0 0 0 2px #fff}
 @media (max-width:360px){#E .md.dep .md-quand>span{font-size:14px}#E .md.dep .md-chip{padding:0 10px;font-size:15px}}
 #E .md .md-autre{display:block;width:100%;height:46px;margin-top:8px;border-radius:999px;background:#fff!important;color:var(--v-fonce,#1F2B40)!important;font-size:15px!important;font-weight:500;text-decoration:none;transition:transform .12s ease-out,background .15s}
