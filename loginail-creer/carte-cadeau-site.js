@@ -80,6 +80,7 @@
     const c = cands.map(net).find(plein) || "rgb(42, 27, 30)"; probe.remove();
     sec.style.setProperty("--ccs-a", c);
     const l = lum(c); sec.style.setProperty("--ccs-c", l != null && l > .6 ? "#1E1C1B" : "#fff"); };
+  const lien = (m, L) => { const t = encodeURIComponent(L.msg(m)); return { sms: `sms:${tel}?&body=${t}`, wa: `https://wa.me/${intl.replace(/\D/g, "")}?text=${t}` }; };
   const liens = txt => { const t = encodeURIComponent(txt); return { sms: `sms:${tel}?&body=${t}`, wa: `https://wa.me/${intl.replace(/\D/g, "")}?text=${t}` }; };
   const pose = ecran => {
     const DF = ecran && ecran.querySelector(".defile"); if (!DF) return;
@@ -101,7 +102,7 @@
     const choisit = b => {
       sec.querySelectorAll("[data-ccs],[data-ccs-pz]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
       const p = b && b.dataset.ccsPz != null ? PZ[+b.dataset.ccsPz] : null, m = p ? null : b ? +b.dataset.ccs : m0;
-      const z = sec.querySelector(".ccs-m"), k = liens(p ? (L.msgP || T.fr.msgP)(p) : L.msg(m));
+      const z = sec.querySelector(".ccs-m"), k = p ? liens((L.msgP || T.fr.msgP)(p)) : lien(m, L);
       z.textContent = p ? p.nom : m + " €"; z.classList.toggle("p", !!p);
       sec.querySelector(".ccs-carte").setAttribute("aria-label", L.carte + " " + z.textContent);
       sec.querySelector(".ccs-go").href = k.sms; sec.querySelector(".ccs-wa").href = k.wa; };
