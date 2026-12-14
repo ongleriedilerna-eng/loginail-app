@@ -507,6 +507,14 @@
     /* 11/12 (D263) : le bandeau « Déplacé … » + « Annuler » (modules/historique.js) remplace « Rendez-vous déplacé au … ✓ » */
     d.depEnCours = false; ferme(); rendu(); if (window.hiDeplace) hiDeplace(r.id, deb0, deb); else dit(`Rendez-vous déplacé au ${nomJour(x.d)} à ${hh(x.t)} ✓`);
   }
+  /* 14/12 : un rendez-vous ouvert depuis la cloche (réservation en ligne) ou le « Prochain rendez-vous » de l'Accueil, hors de la semaine chargée,
+     est dans S.cloche mais pas dans S.rdv : « Déplacer » (ici et l'ancienne fenêtre d'app2.js) ne trouvait rien et ne faisait RIEN.
+     Comme fiche.js : on le met dans S.rdv avant les autres écouteurs (la prochaine lecture de la semaine le range à sa place). */
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest('[data-a="decaler"],[data-a="decaler-ok"]'); if (!a || !a.dataset.id || !S.rdv) return;
+    if (S.rdv.some(y => y.id === a.dataset.id)) return;
+    const c = (S.cloche || []).find(y => y.id === a.dataset.id); if (c) S.rdv.push(Object.assign({}, c));
+  }, true);
   document.addEventListener("click", e => {
     const a = e.target.closest && e.target.closest('[data-a="decaler"]'); if (!a || a.hasAttribute("data-dep-main")) return;
     /* chargé après fiche.js : son écouteur a déjà mis le rendez-vous de la fiche dans S.rdv */
