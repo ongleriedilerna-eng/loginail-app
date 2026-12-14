@@ -741,11 +741,29 @@ E.addEventListener("change", ev => { if (ev.target.id !== "ph-in") return; const
 /* 21/11 : une seule mise à jour par image, même si elle tape vite ; la case n'est plus refaite (voir garde) */
 let _rc = 0; E.addEventListener("input", ev => { if (ev.target.id === "cherche") { S.cherche = ev.target.value; if (_rc) return; _rc = requestAnimationFrame(() => { _rc = 0; rendu(); const i = $("#cherche", E); if (i && document.activeElement !== i) { const pos = i.value.length; i.focus(); i.setSelectionRange(pos, pos); } }); } });
 /* 04/12 (T-45) : les boutons d'app2.js protégés du double toucher (__unSeul, modules/fix-donnees-memoire.js) ; « encaisser-ok » se protège déjà lui-même */
+const PLACE = {}, GARDE_PLACE = new Set(["cl", "re"]);
+/* la place = la ligne en haut de l'écran (sa fiche ou son texte) et sa hauteur : on revient sur la même ligne, même si la liste a bougé de quelques pixels */
+const placeDe = v => { const r = v.getBoundingClientRect(), x = r.left + Math.min(120, r.width / 3);
+  for (let y = r.top + 140; y < r.bottom - 100; y += 24) { const e = document.elementFromPoint(x, y), l = e && e.closest && e.closest("[data-cli],.ligne,button,[data-a]");
+    if (l && v.contains(l)) return { y: v.scrollTop, cle: l.dataset.cli ? '[data-cli="' + l.dataset.cli + '"]' : null, txt: l.dataset.cli ? null : (l.textContent || "").trim().slice(0, 40), haut: l.getBoundingClientRect().top - r.top }; }
+  return { y: v.scrollTop }; };
+const remetPlace = (v, pl) => { if (!v || !pl) return; let l = pl.cle ? v.querySelector(pl.cle) : null;
+  if (!l && pl.txt) l = [...v.querySelectorAll(".ligne,button,[data-a]")].find(e => (e.textContent || "").trim().slice(0, 40) === pl.txt);
+  if (!l) { v.scrollTop = pl.y; return; } const d = (l.getBoundingClientRect().top - v.getBoundingClientRect().top) - pl.haut; if (Math.abs(d) > 1) v.scrollTop += d; };
 const GARDE_1 = new Set(["nouveau-ok", "cli-ok", "presta-ok", "presta-suppr", "statut", "rdv-suppr", "decaler-ok", "site-ok", "salon-ok", "caisse-sw", "avant-ok", "resa-sw", "export", "livre-dl"]);
 E.addEventListener("click", async ev => {
   const t = ev.target;
   const hr = t.closest("[data-href]"); if (hr) { if (hr.hasAttribute("data-neuf")) window.open(hr.dataset.href, "_blank", "noopener"); else location.href = hr.dataset.href; return; }
-  const go = t.closest("[data-go]"); if (go) { S.onglet = go.dataset.go; ferme(); rendu(); E.querySelector(".vue.on").scrollTop = 0; return; }
+  /* 14/12 (vidéos : « revenir au même endroit de la liste ») : Clientèle et Réglages gardent leur place quand on change d'onglet et qu'on revient ;
+     toucher l'onglet où l'on est déjà remonte en haut (comme sur l'iPhone). Les autres onglets repartent en haut, comme avant. */
+  const go = t.closest("[data-go]"); if (go) { const v0 = E.querySelector(".vue.on"), de = S.onglet, vers = go.dataset.go;
+    if (v0 && de && GARDE_PLACE.has(de)) PLACE[de] = placeDe(v0);
+    S.onglet = vers; ferme(); rendu(); const v1 = E.querySelector(".vue.on"); if (!v1) return;
+    const pl = vers !== de && GARDE_PLACE.has(vers) && PLACE[vers];
+    v1.scrollTop = pl ? pl.y : 0;
+    if (pl) { let mis = v1.scrollTop, fini = false; const recale = () => { const v = E.querySelector(".vue.on"); if (fini || !v || v !== v1) return; if (Math.abs(v.scrollTop - mis) > 2 && Math.abs(v.scrollTop - pl.y) > 2 && Math.abs(v.scrollTop - mis) < 80) { fini = true; return; } remetPlace(v, pl); mis = v.scrollTop; };
+      v1.addEventListener("touchstart", () => { fini = true; }, { once: true, passive: true }); requestAnimationFrame(recale); setTimeout(recale, 120); setTimeout(recale, 400); }
+    return; }
   const jr = t.closest("[data-jour]"); if (jr) { S.jour = new Date(jr.dataset.jour); rendu(); return; }
   const rd = t.closest("[data-rdv]"); if (rd) return feuilleRdv(rd.dataset.rdv);
   const cl = t.closest("[data-cli]"); if (cl) return feuilleCliente(cl.dataset.cli);
