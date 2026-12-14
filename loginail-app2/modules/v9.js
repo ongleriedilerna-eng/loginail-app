@@ -259,7 +259,7 @@ html.v9 #E .av-b .v9-billet{position:absolute;top:2px;right:2px;margin:0;width:1
 html.v9 #E .av-b .v9-billet svg{width:9px;height:9px}
 `;
 
-  /* ---------- Mon site : l'aperçu en petit rectangle, « Mettre mon site en ligne », « Personnaliser mon site » dessous ---------- */
+  /* ---------- Mon site : la photo du site en haut de l'écran (D289), « Mettre mon site en ligne », « Personnaliser mon look » dessous ---------- */
   const PARTAGE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>';
   const si0 = VUES.si;
   VUES.si = () => {
@@ -277,20 +277,61 @@ html.v9 #E .av-b .v9-billet svg{width:9px;height:9px}
       const bas = ap.querySelector(".v-bas"); if (bas) bas.insertAdjacentHTML("afterbegin", `<div class="v9-adr">${slug ? "loginail.fr/" + esc(slug) : ""}</div>`);
       const ps = f.querySelector(".psi-gros"); if (ps) { ps.classList.add("v9-perso"); ps.innerHTML = "Personnaliser mon look";   /* 06/12 (Marie) : « mon look », plus « mon site » */ if (!enL) ps.insertAdjacentHTML("afterend", '<p class="v9-sous">Tes clientes pourront réserver toutes seules.</p>'); }
       f.querySelectorAll(".k").forEach(k => { if (k.textContent.trim() === "Mon contenu") k.textContent = "Ce que voient tes clientes"; });
+      /* 14/12 (D289) : la photo du site part du haut de l'écran (même image que l'aperçu, qui garde son adresse : fermer-prevenir.js la lit).
+         Elle n'apparaît en fondu qu'en arrivant sur Mon site, pas à chaque fois que l'écran se redessine. */
+      const img = ap.querySelector(".v-img"), url = img ? img.style.backgroundImage : "", ph = document.createElement("div");
+      ph.className = "v9-photo"; ph.setAttribute("aria-hidden", "true");
+      if (url && !/url\(["']?["']?\)/.test(url)) ph.style.backgroundImage = url; else ph.classList.add("sans");
+      if (E.querySelector(':scope>.vue.on[data-p="si"]>.v9-photo')) ph.classList.add("deja");
+      f.prepend(ph);
+      const vh = f.querySelector(".v-haut"); if (vh && !ph.classList.contains("sans")) vh.classList.add("v9-blanc");
       return f.innerHTML;
     } catch (e) { console.error(e); return h; }
   };
+  /* 14/12 (D289) : l'heure et la batterie de l'iPhone en blanc sur la photo de Mon site ; en foncé partout ailleurs,
+     dès que la bande du haut revient en descendant, ou qu'une fenêtre passe par-dessus.
+     Passe par le module StatusBar de Capacitor : rien dans Safari ; dans l'appli iPhone, il faut @capacitor/status-bar (au prochain dépôt).
+     html[data-v9-barre] dit où on en est (« blanche » / « foncee »). */
+  const BARRE = () => { const c = window.Capacitor; return c && c.isNativePlatform && c.isNativePlatform() && c.Plugins && c.Plugins.StatusBar; };
+  let barreRaf = 0;
+  const barre = () => {
+    barreRaf = 0;
+    const v = E.querySelector(':scope>.vue.on[data-p="si"]'), ph = v && v.querySelector(":scope>.v9-photo:not(.sans)");
+    let x = "foncee";
+    if (ph && !E.classList.contains("fe") && v.scrollTop < 260) { const el = document.elementFromPoint(innerWidth / 2, 6); if (el && v.contains(el)) x = "blanche"; }
+    if (document.documentElement.dataset.v9Barre === x) return;
+    document.documentElement.dataset.v9Barre = x;
+    const sb = BARRE(); if (sb) sb.setStyle({ style: x === "blanche" ? "DARK" : "LIGHT" }).catch(() => {});   /* DARK = écriture blanche (pour un fond sombre) */
+  };
+  const barreVoir = () => { if (!barreRaf) barreRaf = requestAnimationFrame(barre); };
+  new MutationObserver(barreVoir).observe(E, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+  E.addEventListener("scroll", barreVoir, { capture: true, passive: true });
   st.textContent += `
 /* ---------- Mon site ---------- */
 html.v9 body #E .vue[data-p="si"] .v-haut>.tete{display:flex;flex-direction:column-reverse;align-items:stretch;gap:6px}
 html.v9 body #E .vue[data-p="si"] .v-haut .tete>div:first-child{display:flex;flex-direction:column}
-html.v9 #E .vue[data-p="si"] .v-apercu{height:150px!important;min-height:0!important;border-radius:24px!important;overflow:hidden;position:relative;margin-top:20px!important;padding:0!important;box-shadow:0 14px 34px -14px rgba(28,43,75,.35)!important}
-html.v9 #E .vue[data-p="si"] .v-apercu .v-img{position:absolute!important;inset:0!important;height:auto!important;border-radius:0!important;background-size:cover!important;background-position:center!important}
-html.v9 #E .vue[data-p="si"] .v-apercu::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(14,19,32,.7));pointer-events:none}
-html.v9 body #E .vue[data-p="si"].vf-si .v-apercu .v-nomsite{display:block!important;position:absolute!important;left:16px!important;right:90px!important;bottom:36px!important;top:auto!important;z-index:2;font:700 21px/1.1 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em;color:#fff!important;text-align:left!important;text-shadow:none!important;transform:none!important}
-html.v9 body #E .vue[data-p="si"].vf-si .v-apercu .v-bas{display:block!important;position:absolute!important;left:16px;right:90px;bottom:14px;z-index:2;background:none!important;padding:0!important;pointer-events:none}
+/* 14/12 (D289, Marie : « Oui, on le garde ») : plus de rectangle arrondi. La photo du site part du haut de l'écran, derrière « Mon site »,
+   et se fond dans la couleur de fond de l'appli (celle de chaque pro). Le fondu est un voile de la couleur du fond posé sur la photo
+   (avec mask-image, elle ne s'affichait pas). Elle défile avec l'écran. Sans photo : un dégradé doux de la couleur de l'appli. */
+html.v9 #E .vue[data-p="si"]>.v9-photo{position:absolute;left:0;right:0;top:0;height:430px;z-index:0;pointer-events:none;background:var(--n9-fond) center 45%/cover no-repeat;animation:v9-photo .45s cubic-bezier(.2,.8,.2,1) both}
+html.v9 #E .vue[data-p="si"]>.v9-photo.sans{background-image:linear-gradient(var(--n9-ciel),var(--n9-fond))}
+html.v9 #E .vue[data-p="si"]>.v9-photo.deja{animation:none}
+html.v9 #E .vue[data-p="si"]>.v9-photo::before{content:"";position:absolute;left:0;right:0;top:0;height:190px;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.14) 55%,transparent)}
+html.v9 #E .vue[data-p="si"]>.v9-photo.sans::before{content:none}
+html.v9 #E .vue[data-p="si"]>.v9-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 28%,color-mix(in srgb,var(--n9-fond) 12%,transparent) 38%,color-mix(in srgb,var(--n9-fond) 34%,transparent) 48%,color-mix(in srgb,var(--n9-fond) 60%,transparent) 58%,color-mix(in srgb,var(--n9-fond) 82%,transparent) 67%,color-mix(in srgb,var(--n9-fond) 95%,transparent) 76%,var(--n9-fond) 84%)}
+@keyframes v9-photo{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){html.v9 #E .vue[data-p="si"]>.v9-photo{animation:none}}
+html.v9 #E .vue[data-p="si"] .v-haut{position:relative;z-index:1}
+/* « Mon site » et « Brouillon, toi seule le vois » en blanc sur la photo */
+html.v9 body #E .vue[data-p="si"] .v-haut.v9-blanc .tete :is(h1,small){color:#fff!important;-webkit-text-fill-color:#fff;text-shadow:0 1px 14px rgba(0,0,0,.25)}
+/* sous la photo : le nom du salon et son adresse collés à gauche (alignés avec « Mon site »), Voir et Partager à droite (partager-site.js) */
+html.v9 #E .vue[data-p="si"] .v-apercu{height:226px!important;min-height:0!important;position:relative;margin-top:10px!important;padding:0!important;background:none!important;border-radius:0!important;box-shadow:none!important;overflow:visible}
+html.v9 #E .vue[data-p="si"] .v-apercu .v-img{position:absolute!important;inset:0!important;height:auto!important;border-radius:0!important;background:none!important;cursor:pointer}   /* la photo est dans .v9-photo ; ici il reste la zone à toucher pour Voir */
+html.v9 #E .vue[data-p="si"] .v-apercu .v-img::after{content:none}
+html.v9 body #E .vue[data-p="si"].vf-si .v-apercu .v-nomsite{display:block!important;position:absolute!important;left:4px!important;right:124px!important;bottom:26px!important;top:auto!important;z-index:2;font:700 22px/1.1 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em;color:var(--n9-nuit)!important;text-align:left!important;text-shadow:none!important;transform:none!important}
+html.v9 body #E .vue[data-p="si"].vf-si .v-apercu .v-bas{display:block!important;position:absolute!important;left:4px;right:124px;bottom:4px;z-index:2;background:none!important;padding:0!important;pointer-events:none}
 html.v9 #E .vue[data-p="si"] .v-apercu .v-voir{display:none!important}
-html.v9 #E .vue[data-p="si"] .v9-adr{font:400 14px Jost,sans-serif;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v9 #E .vue[data-p="si"] .v9-adr{font:400 14px Jost,sans-serif;color:color-mix(in srgb,var(--n9-nuit) 62%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.v9 #E .vue[data-p="si"] .v-apercu .vf-etat{display:none!important}
 html.v9 #E .vue[data-p="si"] .v-apercu .vf-voir{position:absolute!important;right:16px!important;bottom:14px!important;left:auto!important;top:auto!important;z-index:3;height:36px;padding:0 14px!important;border-radius:18px!important;background:rgba(255,255,255,.28)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff!important;font:500 15px Jost,sans-serif!important;border:0!important;box-shadow:inset 0 .5px 0 rgba(255,255,255,.6)!important}
 html.v9 #E .vue[data-p="si"] .vf-duo{margin-top:16px!important;display:block!important}

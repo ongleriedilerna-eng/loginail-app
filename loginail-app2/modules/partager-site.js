@@ -1,5 +1,5 @@
 /* ===== 05/12 (Marie : « le rond du haut pour partager ne sert à rien, mets Partager à côté de Voir : un rond Voir et un rond Partager ») =====
-   Mon site : plus de rond « partager » en haut à droite. Sur la photo du site, deux ronds en verre, le mot dessous : Voir et Partager
+   Mon site : plus de rond « partager » en haut à droite. Sous la photo du site, deux ronds, le mot dessous : Voir et Partager
    (version A choisie par Marie le 05/12).
    Partager = le vrai menu de partage de l'iPhone (Instagram, WhatsApp, Messages…) : relais vers [data-v-partage] (vernis.js),
    qui passe d'abord par « Avant de partager » (avant-partage.js) ; sans iPhone, le lien est copié. */
@@ -15,16 +15,13 @@ ${SI} .v-haut .v-ronds{display:none!important}
    on garde la place du rond (40 px + 6 px d'écart) pour que « Mon site » soit à la même hauteur que les autres titres */
 ${SI} .v-haut>.tete{padding-top:46px!important}
 ${SI} .v-apercu .vf-voir{display:none!important}
-/* deux ronds en verre, le mot dessous, en bas à droite de la photo */
-.ps-duo{position:absolute;z-index:4;display:flex;right:12px;bottom:10px;gap:12px}
-.ps-duo button{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:48px;border:0;padding:0;margin:0;background:none;color:#fff;font:500 13px/1 Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+/* deux ronds, le mot dessous, à droite du nom du salon, juste sous la photo.
+   14/12 (D289, Marie : « Oui, on le garde ») : la photo est au-dessus, dans le fond de l'écran : ronds BLANCS pleins, icône et mot en couleur foncée, plus de verre */
+.ps-duo{position:absolute;z-index:4;display:flex;right:4px;bottom:0;gap:12px}
+.ps-duo button{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:48px;border:0;padding:0;margin:0;background:none;color:var(--n9-nuit,#1F2B40);font:500 13px/1 Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .ps-duo button:active{transform:scale(.9);transition:transform .1s ease-out}
-.ps-duo i{display:grid;place-items:center;font-style:normal;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.26);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:inset 0 .5px 0 rgba(255,255,255,.6)}
-.ps-duo span{text-shadow:0 1px 6px rgba(0,0,0,.35)}
-/* le nom et l'adresse du site s'arrêtent avant les ronds */
-${SI} .v-apercu:has(>.ps-duo) .v-nomsite,${SI} .v-apercu:has(>.ps-duo) .v-bas{right:128px!important}
-@media (max-width:350px){${SI} .v-apercu:has(>.ps-duo) .v-nomsite{font-size:18px!important}}
-@media (prefers-reduced-transparency:reduce){.ps-duo i{background:rgba(30,28,27,.72);-webkit-backdrop-filter:none;backdrop-filter:none}}
+.ps-duo i{display:grid;place-items:center;font-style:normal;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 3px 12px -4px rgba(28,43,75,.25)}
+/* le nom et l'adresse du site s'arrêtent avant les ronds : v9.js (right:124px) */
 @media (prefers-reduced-motion:reduce){.ps-duo button,.ps-duo button:active{transition:none;transform:none}}`;
   document.head.appendChild(st);
 
