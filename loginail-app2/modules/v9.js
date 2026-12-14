@@ -322,6 +322,9 @@ html.v9 #E .fc.v9-fc .fi-nom{font:700 24px/1.3 LoginailTitre,Jost,sans-serif!imp
 html.v9 #E .fc.v9-fc .fi-g>small{font:400 15px Jost,sans-serif!important;color:var(--n9-gris)!important;letter-spacing:0!important;margin-top:3px;display:block}
 html.v9 #E .v9-crayon{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--n9-past);color:var(--n9-nuit);display:inline-grid;place-items:center;padding:0;cursor:pointer;transition:transform .12s}
 html.v9 #E .v9-crayon:active{transform:scale(.9)}
+/* 14/12 (Marie : « je peux plus mettre l’Instagram ? ») : son @ en petit sous le nom ; le toucher ouvre son Instagram */
+html.v9 #E .fi-g .fi-ig{display:block;margin:2px 0 0;padding:4px 0;border:0;background:none;font:400 14px Jost,sans-serif;color:var(--n9-gris,#6B7280);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.v9 #E .fi-g .fi-ig:active{opacity:.6}
 html.v9 #E .v9-fa{display:flex;gap:10px;margin:12px 0 0}
 html.v9 #E .v9-fa button{flex:1;height:44px;border:0;border-radius:22px;background:var(--n9-past);color:var(--n9-nuit);font:500 15px Jost,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform .12s}
 html.v9 #E .v9-fa button:active{transform:scale(.96)}
