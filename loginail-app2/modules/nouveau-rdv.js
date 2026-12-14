@@ -884,7 +884,7 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 @media (max-width:359px){#E .nr h3{font-size:19px!important}#E .nr-bande{gap:3px}#E .nr-j b{font-size:15px}#E .nr-j i{font-size:8.5px}#E .nr-j.autre{font-size:10px}#E .nr-journee{gap:5px}#E .nr-h b{font-size:13.5px}#E .nr-propose button{font-size:13px}#E .nr-sem{font-size:12px;gap:4px}}
 @media (prefers-reduced-motion:reduce){#E .nr-ap,#E .nr-secoue{animation:none}#E .nr-tout,#E .nr-tout.on{transition:none}}`;
   st.textContent += `
-/* 14/12 (D285) : le nom en grand, la prestation et « Le suivant » en lignes blanches séparées */
+/* 14/12 (D285) : le nom en grand, la prestation et « Le suivant » en lignes blanches séparées (!important : la règle générale des boutons de la fenêtre les rendait transparents, Marie : « faut que ce soit en blanc ») */
 #E .nr-haut{margin:16px 0 0}
 #E .nr-qui{display:flex;align-items:flex-start;gap:12px;width:100%;padding:2px;border:0;background:none;text-align:left;color:var(--n9-nuit,#1C2B4B);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .1s ease-out}
 #E .nr-qui:active{opacity:.55}
@@ -892,8 +892,8 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-nomg{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font:700 30px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;color:var(--n9-nuit,#1C2B4B)}
 #E .nr-qui small{display:block;margin-top:4px;font:400 14px/1.35 Jost,sans-serif;color:var(--n9-gris,#6B7588)}
 #E .nr-chg{flex:none;margin-top:12px;font:500 15px Jost,sans-serif;color:var(--n9-bleu,#2F4C7A)}
-#E .nr-lg{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 16px;border:0;border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(28,43,75,.04);text-align:left;color:var(--n9-nuit,#1C2B4B);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out,background-color .1s ease-out}
-#E .nr-lg:active{transform:scale(.97);background:#F1F4F8}
+#E .nr-lg{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 16px;border:0;border-radius:18px;background:#fff!important;box-shadow:0 1px 2px rgba(28,43,75,.04);text-align:left;color:var(--n9-nuit,#1C2B4B);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out,background-color .1s ease-out}
+#E .nr-lg:active{transform:scale(.97);background:#F1F4F8!important}
 #E .nr-lg .t{flex:1;min-width:0}
 #E .nr-lg b{display:block;font:500 17px/1.3 Jost,sans-serif;overflow-wrap:break-word}
 #E .nr-lg small{display:block;margin-top:3px;font:400 14px/1.35 Jost,sans-serif;color:var(--n9-gris,#6B7588)}
