@@ -101,6 +101,9 @@ html.v9 #E .fc.v9-fc>.fi-haut h3{font-size:20px!important;line-height:1.3!import
 html.v9 #E .fc.v9-fc>.fi-haut small{margin-top:2px!important;color:var(--n9-gris)!important;font:400 15px Jost,sans-serif!important}
 ${FI} .fe-x{top:36px!important}
 html.v9 #E .fc.v9-fc .v9-fa{margin-top:14px!important}
+/* 14/12 (Marie, version A) : Appeler et Message en blanc, comme « Lui envoyer son rendez-vous » et « Prendre un rendez-vous » (avant : bleu clair) ; l’Accueil garde les siens */
+html.v9 #E .fc.v9-fc .v9-fa button{background:#fff!important;color:var(--n9-nuit,#1C2B4B)!important;box-shadow:0 1px 2px rgba(28,43,75,.04)}
+html.v9 #E .fc.v9-fc .v9-fa button:active{background:#F1F4F8!important}
 /* « Le suivant » : chevron de la maquette */
 html.v9 #E .fc.v9-fc .sv-b .sv-fl{font-size:0!important;width:9px;height:15px;flex:none;margin-right:4px;background:#9AA6B8;-webkit-mask:${M_CHEV} center/contain no-repeat;mask:${M_CHEV} center/contain no-repeat}
 /* « Elle me doit quelque chose » : le + de la maquette, 16 px */
