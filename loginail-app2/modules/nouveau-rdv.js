@@ -432,6 +432,20 @@
     if (sc) sc.scrollTop = haut;
     if (focus) { const i = nr.querySelector("#nr-cli"); if (i) { i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) {} } }
   }
+  /* 14/12 (Marie : « j'ai appuyé sur un prénom, mon téléphone s'est mis en grand et je ne vois plus le prénom ») : sur iPhone, le clavier
+     était encore ouvert quand la case « Tape son prénom » disparaissait (remplacée par la carte de la cliente) → l'iPhone gardait l'écran
+     poussé / agrandi pour la case qui n'existait plus. On ferme d'abord le clavier proprement, puis on remet l'écran à sa place :
+     page en haut, fenêtre en haut (la cliente choisie est tout en haut), échelle 1 si l'iPhone avait agrandi. */
+  function fermeClavier() { const q = document.activeElement; if (q && q.id === "nr-cli") q.blur(); }
+  function remetVue() {
+    const remet = () => {
+      if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+      const sc = E.querySelector(".feuille.nr-f"); if (sc) sc.scrollTop = 0;
+      const vv = window.visualViewport, m = document.querySelector('meta[name="viewport"]');
+      if (vv && vv.scale > 1.01 && m) { const c = m.content; m.content = c + ",maximum-scale=1.0"; requestAnimationFrame(() => { m.content = c; }); }
+    };
+    remet(); setTimeout(remet, 350);   /* encore une fois quand le clavier a fini de descendre */
+  }
   function ouvrir(depart, jour, m, o) {
     /* 09/12 soir : ouverte depuis la fiche d'une cliente → la flèche de retour ramène à SA fiche (sinon elle ferme, comme la croix) */
     const deFiche = o && o.cli && !o.cli.neuve && E.classList.contains("fe") && E.querySelector('.feuille .fc [data-fi="prdv"]') ? o.cli.id : null;
@@ -596,9 +610,9 @@
     const a = b.dataset.nr, i = +b.dataset.i;
     if (a === "cli") {
       const c = (S.clientes || []).find(x => String(x.id) === b.dataset.id); if (!c) return;
-      choisitCli(c); sortHeure(); dessine(); return;
+      fermeClavier(); choisitCli(c); sortHeure(); dessine(); remetVue(); return;
     }
-    if (a === "nouvelle") { const nom = V.cherche.trim(); if (!nom) return; V.cli = { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) }; V.cherche = ""; dessine(); return; }
+    if (a === "nouvelle") { const nom = V.cherche.trim(); if (!nom) return; fermeClavier(); V.cli = { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) }; V.cherche = ""; dessine(); remetVue(); return; }
     /* 12/12 : changer de cliente efface la prestation qui venait d'elle (« comme avant ») ; celle que la pro a choisie elle-même reste */
     if (a === "autre-cli") { if (!V.prestaFixe && V.cli && commeAvant() && bases().length > 1) { V.p = null; V.plus = []; V.prestaOuverte = false; } V.cli = null; V.cherche = ""; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(true); return; }
     if (a === "mode-cli") { if (!V.perso) return; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(); const q = nr.querySelector("#nr-cli"); if (q && b.classList.contains("nr-pil")) q.focus({ preventScroll: true }); return; }
