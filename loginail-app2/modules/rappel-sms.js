@@ -13,7 +13,8 @@
 #E .rs-b>*{box-sizing:border-box;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:0;border-radius:99px;background:var(--v-rose);color:var(--v-fonce);font:inherit;font-size:13px;text-decoration:none;white-space:nowrap;cursor:pointer}
 #E .rs-b>a{background:var(--v-acc,#B5475E);color:#fff}
 #E .rs-b>*:active{opacity:.6}
-html.v9 #E .rs-liste{margin:12px 0}`;
+html.v9 #E .rs-liste{margin:12px 0}
+html #E .v-haut-acc>.rs-liste{order:2;margin:12px 0 0}`;
   document.head.appendChild(st);
 
   let liste = [], qui = null;
@@ -125,7 +126,9 @@ html.v9 #E .rs-liste{margin:12px 0}`;
         const rs = f.querySelector(".rs"); if (!rs) return h; rs.remove();
         const v = vus(), l = liste.filter(x => new Date(x.r.debut) > new Date() && !v.includes(x.id + x.etat)); if (!l.length) return f.innerHTML;
         const bloc = `<div class="v9-liste rs-liste" data-v9-glisse role="status">${l.map(ligneV9).join("")}</div>`, haut = f.querySelector(".v-haut");
-        if (haut) haut.insertAdjacentHTML("afterend", bloc); else f.insertAdjacentHTML("afterbegin", bloc);
+        /* dans le haut de l'Accueil, juste après la carte du jour (même rang « order:2 » qu'elle, apple.css) : avant « Bravo ! » et le reste (rang 3) */
+        const carte = haut && haut.querySelector(":scope>.v-prochain, :scope>.pj");
+        if (carte) carte.insertAdjacentHTML("afterend", bloc); else if (haut) haut.insertAdjacentHTML("afterend", bloc); else f.insertAdjacentHTML("afterbegin", bloc);
         return f.innerHTML;
       } catch (e) { return h; }
     };
