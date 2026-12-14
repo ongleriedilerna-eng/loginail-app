@@ -334,7 +334,7 @@
     if (dep) {   /* 29/11 : « Déplacer » — un seul bouton en bas, et « Une autre heure » pour l'ancienne fenêtre (jour + heure à la main) */
       const m = E.querySelector(".fc .md"); m.classList.add("dep"); m.querySelector("h3").textContent = "Déplacer"; m.querySelector("h3").classList.remove("md-titre");
       m.querySelector("h3").insertAdjacentHTML("afterend", `<div class="md-pour"><b>${esc(dep.nom)}</b></div>`);
-      m.querySelector(".md-bas").insertAdjacentHTML("beforeend", `<button class="md-envoi md-dep" data-md="deplace" disabled>Déplacer ici</button><button class="md-autre" data-a="decaler" data-id="${esc(dep.id)}" data-dep-main>Une autre heure</button>`);
+      m.querySelector(".md-bas").insertAdjacentHTML("beforeend", `<button class="md-envoi md-dep" data-md="deplace" disabled>Déplacer ici</button><button class="md-autre" data-a="decaler" data-id="${esc(dep.id)}" data-dep-main>Écrire le jour et l’heure</button>`);
     }
     charge();
   }
@@ -658,7 +658,10 @@ html.v9 #E .feuille .md h3.md-titre,html.v9 #E .feuille.v9r-f .md h3.md-titre{fo
 #E .md.dep .md-envoi:not(.md-dep),#E .md.dep .md-story,#E .md.dep .md-noter{display:none!important}
 #E .md.dep .md-dep:disabled{opacity:.45}
 #E .md.dep>.md-filtres{display:none}#E .md.dep .md-tete{padding-bottom:8px}
-#E .md .md-autre{display:block;width:100%;min-height:44px;margin-top:2px;font-size:15px!important;color:var(--gris)!important;text-decoration:underline;text-underline-offset:3px}
+/* 14/12 (Marie : « quand je clique sur Déplacer, faut quand même que je puisse à la main noter le déplacement ») : le petit lien gris souligné « Une autre heure » se voyait mal → vrai bouton clair, même taille que « Déplacer ici », blanc comme les cartes (un gris clair ressemblait à « Déplacer ici » éteint) */
+#E .md .md-autre{display:block;width:100%;height:46px;margin-top:8px;border-radius:999px;background:#fff!important;color:var(--v-fonce,#1F2B40)!important;font-size:15px!important;font-weight:500;text-decoration:none;transition:transform .12s ease-out,background .15s}
+#E .md .md-autre:active{transform:scale(.96);background:color-mix(in srgb,var(--v-acc,#2F4C7A) 22%,#fff)!important}
+@media (max-height:700px){html.plein #E .md .md-autre{height:44px}}@media (max-height:640px){html.plein #E .md .md-autre{height:42px;margin-top:6px}}
 #E .md-menu button.tt b{color:var(--v-acc,#B5475E)}
 #E .md-bl.mini{font-size:11.5px!important;border-radius:6px}
 #E .md-bl.on{background:var(--v-acc)!important;color:#fff!important}
