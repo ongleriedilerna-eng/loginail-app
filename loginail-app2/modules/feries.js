@@ -4,15 +4,14 @@
    Les 11 jours fériés de France (Pâques, Ascension et Pentecôte calculés chaque année). Pas les 2 jours en plus d'Alsace-Moselle. */
 (() => {
   const st = document.createElement("style");
-  st.textContent = `#E .fer-n{display:block;font-size:9.5px;line-height:1.15;font-weight:500;color:var(--v-acc,#B5475E);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:1px;letter-spacing:0}
-/* 12/12 (Marie : « vendredi est un peu trop en haut que jeudi et samedi ») : en Semaine, le nom du férié ne compte plus dans la hauteur
-   (le chiffre reste à la même place que les autres jours), il se pose juste sous le rond, en nom court, sans être coupé */
-#E .av-g .av-tj.fer-tj{position:relative;overflow:visible}
-#E .av-g .av-tj .fer-n{position:absolute;left:50%;top:calc(100% - 2px);transform:translateX(-50%);max-width:none;overflow:visible;margin:0;padding:0 3px;border-radius:5px;background:#fff;font-size:9.5px;line-height:12px;pointer-events:none}
-#E .av-g .av-tj.fer-fin .fer-n{left:auto;right:0;transform:none}   /* le dimanche : collé à droite, sinon « Assomption » dépasse de la carte */
-#E .av-g .av-tj.auj .fer-n{color:var(--v-acc,#B5475E)}
+  st.textContent = `/* 14/12 (Marie : « l'écriture de Noël, c'est vraiment pas ouf », « juste écrit Férié, tout simplement ») :
+   plus jamais le nom (Noël, Assomption…) en tout petit sous le rond. Partout, un seul mot : « Férié ».
+   Semaine : « férié » prend la place de « ven. », comme « auj. » pour aujourd'hui (même place, même taille, rien en dessous).
+   Accueil : « Férié » sous la date, le jour même. Le nom entier reste lu par VoiceOver et dans la bulle d'aide. */
+#E .av-g .av-tj .fer-m{color:var(--v-acc,#B5475E);font-weight:600}
 #E .fer-k{color:var(--v-acc,#B5475E);font-weight:500;font-size:.9em}
-#E .av-m button.fer-j i{color:var(--v-acc,#B5475E)}`;
+#E .av-m button.fer-j i{color:var(--v-acc,#B5475E)}
+#E .fer-acc{margin:4px 0 0;font-size:15px;line-height:1.3;font-weight:500;color:var(--v-acc,#B5475E);letter-spacing:0}`;
   document.head.appendChild(st);
 
   const paques = an => { const a = an % 19, b = Math.floor(an / 100), c = an % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
@@ -28,24 +27,31 @@
   window.jourFerie = ferie;
 
   /* 12/12 : aussi sur la semaine voisine qu'on fait glisser (agenda-vues.js) */
-  /* en Semaine, la colonne est étroite (36 px sur petit téléphone) : le nom court, le nom entier reste lu par VoiceOver */
-  const COURT_F = { "Jour de l’an": "Nouvel an", "Lundi de Pâques": "Pâques", "Fête du travail": "1er mai", "8 mai 1945": "8 mai", "Lundi de Pentecôte": "Pentecôte", "Fête nationale": "14 juillet" };
-  const ecritSem = f => f.querySelectorAll(".av-g .av-tj[data-av-j]").forEach(b => { if (b.querySelector(".fer-n")) return; const n = ferie(b.dataset.avJ); if (n) { b.classList.add("fer-tj"); if (![...b.parentNode.children].slice([...b.parentNode.children].indexOf(b) + 1).some(x => x.classList.contains("av-tj"))) b.classList.add("fer-fin"); b.insertAdjacentHTML("beforeend", `<span class="fer-n" aria-hidden="true">${COURT_F[n] || n}</span>`); b.setAttribute("aria-label", b.getAttribute("aria-label") + " (" + n + ", férié)"); } });
+  /* 14/12 : « ven. » → « férié » (sauf aujourd'hui, qui garde « auj. ») */
+  const ecritSem = f => f.querySelectorAll(".av-g .av-tj[data-av-j]").forEach(b => { if (b.classList.contains("fer-tj")) return; const n = ferie(b.dataset.avJ); if (!n) return;
+    b.classList.add("fer-tj"); if (!b.classList.contains("auj")) { const t = [...b.childNodes].find(x => x.nodeType === 3 && x.nodeValue.trim()); if (t) { const m = document.createElement("span"); m.className = "fer-m"; m.textContent = "férié"; t.replaceWith(m); } }
+    b.setAttribute("aria-label", b.getAttribute("aria-label") + " (" + n + ", férié)"); });
   (window.__voisinDeco = window.__voisinDeco || []).push(f => ecritSem(f));
   const ag0 = VUES.ag;
   VUES.ag = () => {
     const h = ag0(), f = document.createElement("div"); f.innerHTML = h;
-    /* vue Semaine : sous le jour, dans l'en-tête de la colonne */
+    /* vue Semaine : « férié » à la place du nom du jour */
     ecritSem(f);
-    /* vue Mois : le nom à la place du « 2 rdv » s'il n'y en a pas, sinon dans la bulle d'aide */
-    f.querySelectorAll(".av-m button[data-av-j]").forEach(b => { const n = ferie(b.dataset.avJ); if (!n) return; b.classList.add("fer-j"); b.title = n; const i = b.querySelector("i"); if (i && !i.textContent.trim()) i.textContent = n; });
-    /* vue Jour : à droite du titre du jour (« Vendredi 25 · Noël ») */
+    /* vue Mois : « Férié » à la place du « 2 rdv » s'il n'y en a pas, sinon dans la bulle d'aide */
+    f.querySelectorAll(".av-m button[data-av-j]").forEach(b => { const n = ferie(b.dataset.avJ); if (!n) return; b.classList.add("fer-j"); b.title = n + ", férié"; const i = b.querySelector("i"); if (i && !i.textContent.trim()) i.textContent = "Férié"; });
+    /* vue Jour : à droite du titre du jour (« Vendredi 25 · Férié ») */
     if (f.querySelector(".pap") || !f.querySelector(".av-g,.av-m")) { const n = ferie(S.jour);
       if (n) { const k = [...f.querySelectorAll(".k")].find(x => new RegExp("\\b" + S.jour.getDate() + "\\b").test(x.textContent));
-        if (k) { const tn = [...k.childNodes].find(x => x.nodeType === 3 && x.nodeValue.trim()); const sp = `<span class="fer-k"> · ${n}</span>`;
+        if (k) { const tn = [...k.childNodes].find(x => x.nodeType === 3 && x.nodeValue.trim()); const sp = `<span class="fer-k" aria-label=", ${n}, férié"> · Férié</span>`;
           if (tn) { const i = tn.nodeValue.indexOf(" · "), avant = i >= 0 ? tn.nodeValue.slice(0, i) : tn.nodeValue, apres = i >= 0 ? tn.nodeValue.slice(i) : "";
             const s = document.createElement("span"); s.innerHTML = esc(avant) + sp + esc(apres); tn.replaceWith(s); }   /* un seul morceau : le titre est en « flex », sinon les 3 bouts s'écartent */
           else k.insertAdjacentHTML("beforeend", sp); } } }
     return f.innerHTML;
   };
+
+  /* 14/12 : l'Accueil, le jour même : « Férié » juste sous la date (dans l'en-tête, donc toujours collé à la date, avant « Bonne fête aux… ») */
+  if (VUES.acc) { const acc0 = VUES.acc;
+    VUES.acc = () => { const h = acc0(), n = ferie(new Date()); if (!n) return h;
+      const f = document.createElement("div"); f.innerHTML = h; const t = f.querySelector(".tete h1"); if (!t || f.querySelector(".fer-acc")) return h;
+      t.insertAdjacentHTML("afterend", `<p class="fer-acc" aria-label="${esc(n)}, jour férié">Férié</p>`); return f.innerHTML; }; }
 })();
