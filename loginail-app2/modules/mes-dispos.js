@@ -219,7 +219,8 @@
     image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v2a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-2"/></svg>',
     mois: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 9.8h17M8 3v3.6M16 3v3.6M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/></svg>',
     enleve: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
-    story: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg>' };
+    story: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg>',
+    haut: '<svg class="md-perfl" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l4-4 4 4"/></svg>' };
   const FILTRES = [[1, "Matin", IC.sol], [2, "Après-midi", IC.lune]];
   const ab = d => MOISC[d.getMonth()];
   /* 26/11 : les rendez-vous de ce jour, à leur vraie place, sous les heures libres (qui ne les chevauchent jamais) */
@@ -293,8 +294,11 @@
     const pg = enPage();
     if (pg) {   /* 06/12 : la barre du bas (icône + mot), comme les onglets */
       const c = z("[data-md=copie]"); c.querySelector("span").textContent = n ? (n === 1 ? "Copier cette heure" : "Copier ces heures") : "Copier mes dispos"; c.disabled = !n && !T;
-      const m = z("[data-md=story]"), mt = n ? "Tout enlever" : "Tout " + MOIS[milieu().getMonth()];   /* 07/12 : « Tout janvier » quand elle regarde janvier */
-      if (m.dataset.t !== mt) { m.dataset.t = mt; m.innerHTML = (n ? IC.enleve : IC.mois) + `<span>${mt}</span>`; }
+      /* 14/12 (Marie : « à la place de Tout décembre, une sorte de flèche qui ouvre : si je veux partager que janvier ou une semaine ? ») :
+         « Autre période ⌃ » ouvre la liste (cette semaine, la semaine prochaine, chaque mois jusqu'au 6e) ; « Tout enlever » quand des heures sont touchées */
+      const m = z("[data-md=story]"), mt = n ? "Tout enlever" : "Autre période";
+      if (m.dataset.t !== mt) { m.dataset.t = mt; m.innerHTML = (n ? IC.enleve : IC.mois) + `<span>${mt}${n ? "" : IC.haut}</span>`; }
+      if (n) per(false);
       if (!n && ok) z(".md-choisi").textContent = periode();
     } else {
     e.textContent = n ? (n === 1 ? "Partager cette heure" : "Partager ces heures") : "Partager ma semaine";
@@ -334,7 +338,8 @@
       <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
       <div class="md-filtres"></div>
       <div class="md-liste"></div>
-      <nav class="md-barre" aria-label="Partager"><button data-md="copie">${IC.copie}<span>Copier mes dispos</span></button><button data-md="envoie">${IC.image}<span>Enregistrer l’image</span></button><button data-md="story">${IC.mois}<span>Tout mon mois</span></button></nav></div>`);
+      <nav class="md-barre" aria-label="Partager"><button data-md="copie">${IC.copie}<span>Copier mes dispos</span></button><button data-md="envoie">${IC.image}<span>Enregistrer l’image</span></button><button data-md="story" aria-haspopup="menu" aria-expanded="false">${IC.mois}<span>Autre période</span></button></nav>
+      <div class="md-per" role="menu" aria-label="Enregistrer l’image de quelle période ?"></div></div>`);
     else ouvre(`<div class="md"><div class="md-tete"><h3 class="md-titre">Partager mes dispos</h3><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><span class="md-dur"></span></div>
       <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
       <div class="md-filtres"></div>
@@ -374,7 +379,9 @@
   }
   { let x0 = null, y0 = 0, dx = 0, hor = null, pid = null;
     E.addEventListener("pointerdown", e => { if (!ouverte() || !e.target.closest || !e.target.closest(".md .md-liste") || E.querySelector(".md.menu-on")) return; x0 = e.clientX; y0 = e.clientY; dx = 0; hor = null; pid = e.pointerId; }, true);
-    E.addEventListener("pointermove", e => { if (x0 == null || e.pointerId !== pid) return; if (PZ) { x0 = null; return; } dx = e.clientX - x0; const dy = e.clientY - y0;
+    E.addEventListener("pointermove", e => { if (x0 == null || e.pointerId !== pid) return; if (PZ) { x0 = null; return; }
+      if (document.documentElement.classList.contains("gi-tenu")) { x0 = null; const sg = z(".md-sg"); if (sg) { sg.style.transition = "none"; sg.style.transform = ""; } return; }   /* 14/12 : la page part avec le doigt (gestes-iphone.js) */
+      dx = e.clientX - x0; const dy = e.clientY - y0;
       if (hor == null && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) hor = Math.abs(dx) > Math.abs(dy) * 1.2;
       if (!hor) return; e.preventDefault(); const sg = z(".md-sg"), bord = (D.wk <= premiere() && dx > 0) || (D.wk >= derniere() && dx < 0) ? .3 : 1;
       if (sg) { sg.style.transition = "none"; sg.style.transform = `translateX(${dx * bord}px)`; } }, { capture: true, passive: false });
@@ -382,6 +389,16 @@
       glisse = Date.now(); versSemaine(d < -50 ? 1 : d > 50 ? -1 : 0); };
     E.addEventListener("pointerup", fin, true); E.addEventListener("pointercancel", fin, true); }
   let glisse = 0;   /* après un glisser, le « clic » qui suit ne choisit pas une heure */
+  /* 14/12 (Marie : « quand j'ouvre Partager mes dispos, si je glisse le pouce à droite, ça referme ») : sur la PAGE, glisser vers la droite
+     la referme de partout (pas seulement depuis le bord gauche) : en haut, sur la barre du bas, et sur le calendrier quand il n'y a rien avant
+     (le jour ou la semaine d'où on est partie). Sur le calendrier, si on a avancé, glisser à droite revient d'abord en arrière, comme avant.
+     Le geste lui-même (la page suit le doigt, ressort au lâcher, l'écran de derrière revient) est celui du bord gauche : gestes-iphone.js. */
+  window.__mdGlisseFerme = t => {
+    if (!ouverte() || !enPage() || !D || D.dep || PZ || E.querySelector(".fc .md:is(.menu-on,.per-on)")) return false;
+    if (!t || !t.closest || t.closest(".md-menu,.md-per")) return false;
+    /* rien avant = la 1re page, ou plus aucune heure libre avant (ouverte le soir sur demain : aujourd'hui est plein) */
+    if (t.closest(".md-liste")) { if (D.etat !== "ok" || D.wk <= premiere()) return true; const d0 = +debut(); return !D.L.some(j => +j.d < d0 && j.t.some(garde)); }
+    return true; };
 
   /* ---------- 13/12 (Marie : « il faut qu'on puisse aussi l'agrandir et le rétrécir ») : pincer, comme le Planning (pincer-vues.js) ----------
      Écarter les doigts : moins de jours, plus grands (Semaine → 3 jours → Jour) ; les rapprocher : le chemin inverse (jusqu'à la Semaine :
@@ -568,6 +585,20 @@
     ouvrir(new Date(r.debut) < new Date() ? new Date() : new Date(r.debut), { id: r.id, dur, nom: nomRdv(r), titre: titreRdv(r) || (r.cliente_id ? "Rendez-vous" : "Créneau bloqué") });
   }, true);
 
+  /* ---------- 14/12 : « Autre période » : la liste des périodes, un panneau au-dessus de la barre (le reste se floute, comme la liste des prestations) ----------
+     Une ligne touchée = l'image de cette période dans Photos, en un toucher (comme « Tout décembre » avant) :
+     « Cette semaine », « La semaine prochaine » (l'image de la semaine), puis « Tout décembre », « Tout janvier »… jusqu'au 6e mois (le bout de ce qu'on peut partager). */
+  function perListe() {
+    const a0 = new Date(), le = d => d.getDate() === 1 ? "1er" : d.getDate();
+    const sem = k => { const l = plusJours(lundi0(), 7 * k), f = plusJours(l, dimanche() ? 6 : 5); return l.getMonth() === f.getMonth() ? `${le(l)} – ${le(f)} ${ab(f)}` : `${le(l)} ${ab(l)} – ${le(f)} ${ab(f)}`; };
+    const L = [["sem", 0, "Cette semaine", sem(0)], ["sem", 1, "La semaine prochaine", sem(1)]];
+    for (let k = 0; k < 6; k++) { const d = new Date(a0.getFullYear(), a0.getMonth() + k, 1), fin = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+      L.push(["mois", k, "Tout " + MOIS[d.getMonth()], k === 0 ? `du ${le(a0)} au ${le(fin)}` : ""]); }
+    return `<p class="md-per-t">Enregistrer l’image de…</p>` + L.map(([t, k, nom, sous], i) => `${i === 2 ? '<i class="md-per-sep" aria-hidden="true"></i>' : ""}<button role="menuitem" data-md="perch" data-t="${t}" data-k="${k}"><b>${nom}</b>${sous ? `<small>${sous}</small>` : ""}</button>`).join("");
+  }
+  const per = on => { const m = E.querySelector(".fc .md.page"); if (!m || m.classList.contains("per-on") === on) return;
+    if (on) { menu(false); z(".md-per").innerHTML = perListe(); z(".md-per").scrollTop = 0; }
+    m.classList.toggle("per-on", on); const b = z(".md-barre [data-md=story]"); if (b) b.setAttribute("aria-expanded", on); };
   /* la liste des prestations : un panneau de verre sous la prestation, le reste flouté (comme le panneau des mois) */
   const menu = on => { const m = E.querySelector(".fc .md"); if (!m || m.classList.contains("menu-on") === on) return; const t = z(".md-tete"), l = z(".md-menu"); if (on && t && l) { const pb = z(".md-presta"); l.style.top = (m.classList.contains("page") && pb ? pb.offsetTop + pb.offsetHeight + 8 : t.offsetTop + t.offsetHeight + 4) + "px"; } m.classList.toggle("menu-on", on);
     const b = z(".md-presta"); if (b) b.setAttribute("aria-expanded", on); if (on) { const o = z(".md-menu .on"); if (o) o.scrollIntoView({ block: "nearest" }); } };
@@ -576,14 +607,22 @@
     /* un double toucher sur « Noter le RDV » tombait sur « Enregistrer » de la fenêtre suivante : créneau bloqué sans cliente */
     if (Date.now() - pasDeux < 700 && e.isTrusted && e.target.closest(".feuille")) { e.preventDefault(); e.stopPropagation(); return; }
     const b = e.target.closest("[data-md]");
-    if (!b) { if (ouverte() && !e.target.closest(".md-menu")) menu(false); return; }
+    if (!b) { if (ouverte() && !e.target.closest(".md-menu")) menu(false); if (ouverte() && !e.target.closest(".md-per")) per(false); return; }
     const k = b.dataset.md;
     if (k === "ouvre" && E.querySelector(".vue.on .calm,.av-menu")) return;   /* toucher ailleurs ferme d'abord le calendrier ou le menu */
     e.preventDefault(); e.stopPropagation();
     if (k === "ouvre") return ouvrir(S.jour || S.lundi);   /* 27/11 (Marie) : depuis l'Agenda, Mes dispos ouvre LA semaine qu'elle regarde */
     if (!ouverte()) return;
-    if (k === "presta") return menu(!E.querySelector(".fc .md.menu-on"));
+    if (k === "presta") { per(false); return menu(!E.querySelector(".fc .md.menu-on")); }
     menu(false);
+    if (k === "story" && enPage() && !D.sel.size) return per(!E.querySelector(".fc .md.per-on"));   /* 14/12 : « Autre période » ouvre / referme la liste */
+    per(false);
+    if (k === "perch") { const p = D.P[D.p], t = b.dataset.t, n = +b.dataset.k || 0, bt = z(".md-barre [data-md=story]");
+      try { localStorage.setItem(CLE, p && p.toutes ? TOUTES : p ? p.nom : ""); } catch (x) {}
+      const f = t === "sem" ? window.__dispoEnregistre && (() => window.__dispoEnregistre(n, p && (p.toutes ? TOUTES : p.nom), null, null)) : window.__dispoPartage && (() => window.__dispoPartage("mois", n));
+      if (!f || (bt && bt.disabled)) return;
+      if (bt) bt.disabled = true;
+      f().catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { if (bt) bt.disabled = false; }); return; }
     if (k === "encore") return charge();
     if (k === "copie") { if (!b.disabled) envoyer(); return; }
     /* 06/12 : « Partager ma semaine » / « Partager ces heures » = l'image (la semaine regardée, ou seulement les heures touchées) */
@@ -610,7 +649,7 @@
     }
     dessine();
   }, true);
-  addEventListener("keydown", e => { if (e.key === "Escape" && E.querySelector(".fc .md.menu-on")) { e.stopPropagation(); menu(false); } }, true);
+  addEventListener("keydown", e => { if (e.key === "Escape" && E.querySelector(".fc .md.menu-on")) { e.stopPropagation(); menu(false); } if (e.key === "Escape" && E.querySelector(".fc .md.per-on")) { e.stopPropagation(); per(false); } }, true);
   /* elle revient d'Instagram : une cliente a pu réserver entre-temps */
   document.addEventListener("visibilitychange", () => { if (!document.hidden && ouverte()) charge(); });
 
@@ -788,6 +827,21 @@ html body #E#E .md-barre svg{width:22px;height:22px;flex:none}
 html body #E#E .md-barre span{font-size:11.5px;font-weight:500;line-height:1.1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 html body #E#E .md-barre button:active{background:rgba(28,43,75,.07);transform:scale(.95)}
 html body #E#E .md-barre button:disabled{opacity:.35;cursor:default}
+/* 14/12 : « Autre période ⌃ » et sa liste, au-dessus de la barre, sous le pouce */
+html body #E#E .md-barre .md-perfl{display:inline-block;width:10px;height:10px;margin-left:3px;vertical-align:.05em;transition:transform .2s}
+html body #E#E .md.per-on .md-barre .md-perfl{transform:rotate(180deg)}
+html body #E#E .md-per{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);z-index:8;width:min(300px,calc(100% - 36px));max-height:calc(100% - 210px);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:6px 8px 8px;border-radius:26px;background:#FFFDFC;border:1px solid rgba(255,255,255,.95);box-shadow:0 30px 60px -24px rgba(28,43,75,.45),0 0 0 1px rgba(30,28,27,.05);transform-origin:85% 100%;opacity:0;transform:translateY(8px) scale(.96);visibility:hidden;pointer-events:none;transition:opacity .16s ease-in,transform .16s ease-in,visibility 0s .16s}
+html body #E#E .md-per::-webkit-scrollbar{display:none}
+html body #E#E .md.per-on .md-per{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .22s cubic-bezier(.2,.9,.25,1),transform .22s cubic-bezier(.2,.9,.25,1)}
+html body #E#E .md-per-t{margin:6px 16px 4px;font-size:13px;color:#6E7A8E}
+html body #E#E .md-per-sep{display:block;height:1px;margin:4px 16px;background:rgba(30,28,27,.08)}
+html body #E#E .md-per button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 16px!important;border-radius:18px;font-size:15.5px!important;line-height:1.2;text-align:left;transition:background .15s,transform .1s}
+html body #E#E .md-per button b{min-width:0;font-weight:500;color:var(--n9-nuit,#1C2B4B)}
+html body #E#E .md-per button small{flex:none;font-size:13px;color:#6E7A8E}
+html body #E#E .md-per button:active{background:rgba(28,43,75,.06);transform:scale(.97)}
+html body #E#E .md.page.per-on>:is(.md-tete,.md-liste){filter:blur(3px);opacity:.5;pointer-events:none;transition:filter .2s,opacity .2s}
+html body #E#E .md.page.per-on .md-barre button:not([data-md=story]){opacity:.4}
+@media (max-height:640px){html body #E#E .md-per button{min-height:44px}}
 html body #E#E .md.page.menu-on>.md-barre{filter:blur(3px);opacity:.5;pointer-events:none;transition:filter .2s,opacity .2s}
 @media (max-width:360px){html body #E#E .md-barre{left:12px;right:12px}html body #E#E .md-barre button{padding:0 2px}html body #E#E .md-barre span{font-size:10px;letter-spacing:-.1px}}`;
   document.head.appendChild(st);

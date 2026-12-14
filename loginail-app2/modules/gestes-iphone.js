@@ -88,10 +88,13 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   const pieces = () => ({ f: E.querySelector(".feuille"), voile: E.querySelector(":scope>.voile"), vue: E.querySelector(":scope>.vue.on"), ong: E.querySelector(":scope>.ong") });
   const largeur = () => E.offsetWidth || 393;
   /* une seule position → tout le reste en découle (la fenêtre, le voile, l'écran de derrière) */
+  /* 14/12 : la place de départ de la fenêtre, lue sur elle (fenêtre de verre : translateY(-50%) ; page « Partager mes dispos » : aucune).
+     Écrit en « important » : la page « Partager mes dispos » (v9-rdv.js) bloque sinon tout déplacement (transform:none!important), elle ne suivait pas le doigt. */
+  let BASE = "";
   function pose(x) {
     const { f, voile, vue, ong } = pieces(); if (!f) return;
-    const p = borne(x / largeur(), 0, 1), verre = E.classList.contains("fe-verre");
-    f.style.transition = "none"; f.style.transform = verre ? `translateX(${x}px) translateY(-50%)` : `translateX(${x}px)`;
+    const p = borne(x / largeur(), 0, 1);
+    f.style.setProperty("transition", "none", "important"); f.style.setProperty("transform", `translateX(${x}px)${BASE}`, "important");
     if (voile) { voile.style.transition = "none"; voile.style.opacity = String(1 - p); }
     const fond = `scale(${0.93 + 0.07 * p}) translateY(${-6 * (1 - p)}px)`;
     if (vue) { vue.style.transition = "none"; vue.style.transform = fond; vue.style.borderRadius = 22 * (1 - p) + "px"; }
@@ -100,7 +103,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   function nettoie() {
     const { f, voile, vue, ong } = pieces();
     [voile, vue, ong].forEach(el => { if (el) { el.style.transition = "none"; el.style.transform = ""; el.style.opacity = ""; el.style.borderRadius = ""; } });
-    if (f) { f.style.transition = "none"; f.style.transform = ""; }
+    if (f) { f.style.setProperty("transition", "none", "important"); f.style.transform = ""; }
     void E.offsetWidth;
     [f, voile, vue, ong].forEach(el => { if (el) el.style.transition = ""; });
   }
@@ -109,13 +112,14 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     B = null; document.documentElement.classList.remove("gi-tenu");
     const part = x > W * 0.35 || (va > 500 && x > 8);   /* loin, ou un geste rapide */
     if (doux.matches) {   /* réduire les animations : pas de ressort, un court fondu */
-      if (part) { const { f } = pieces(); if (f) { f.style.transition = "opacity .18s"; f.style.opacity = "0"; } setTimeout(() => { ferme(); requestAnimationFrame(() => { nettoie(); const g = pieces().f; if (g) g.style.opacity = ""; }); }, 180); }
+      if (part) { const { f } = pieces(); if (f) { f.style.setProperty("transition", "opacity .18s", "important"); f.style.opacity = "0"; } setTimeout(() => { E.__giFerme = Date.now(); ferme(); requestAnimationFrame(() => { nettoie(); const g = pieces().f; if (g) g.style.opacity = ""; }); }, 180); }
       else nettoie();
       return;
     }
     if (part) {
       R = ressort(x, W + 24, Math.max(va, 600), { amorti: 1, reponse: 0.3 }, pose, () => {
         R = null; pose(W + 24);
+        E.__giFerme = Date.now();                  /* 14/12 : vitre-bas.js ne la fait pas revenir pour la rentrer dans le rond */
         ferme();                                   /* la fenêtre est déjà sortie : on la range sans qu'elle redescende */
         requestAnimationFrame(nettoie);
       });
@@ -133,7 +137,8 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
       B = { x0: x, y0: y, base: x0, x: x0, on: true, h: [{ x: x0, t: performance.now() }] };
       document.documentElement.classList.add("gi-tenu"); return true;
     }
-    if (gx > BORD) return false;
+    /* 14/12 : la page « Partager mes dispos » se referme en glissant à droite de partout, pas seulement depuis le bord (mes-dispos.js dit où) */
+    if (gx > BORD && !(window.__mdGlisseFerme && window.__mdGlisseFerme(cible))) return false;
     B = { x0: x, y0: y, base: 0, x: 0, on: false, h: [] }; return false;
   }
   function bougeBord(x, y, e) {
@@ -142,7 +147,8 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     if (!B.on) {
       if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { B = null; return; }   /* elle fait défiler la fenêtre */
       if (dx < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-      B.on = true; B.x0 = x; document.documentElement.classList.add("gi-tenu");    /* à partir d'ici, plus de saut : on part de 0 */
+      B.on = true; B.x0 = x; document.documentElement.classList.add("gi-tenu");
+      { const f = pieces().f, t = f ? getComputedStyle(f).transform : "none"; BASE = t && t !== "none" ? " " + t : ""; }    /* à partir d'ici, plus de saut : on part de 0 */
       const i = E.querySelector(".gi-indice"); if (i) i.remove();
     }
     if (e.cancelable) e.preventDefault(); e.stopPropagation();
