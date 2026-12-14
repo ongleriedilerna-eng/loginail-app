@@ -12,7 +12,8 @@
 #E .rs-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #E .rs-b>*{box-sizing:border-box;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:0;border-radius:99px;background:var(--v-rose);color:var(--v-fonce);font:inherit;font-size:13px;text-decoration:none;white-space:nowrap;cursor:pointer}
 #E .rs-b>a{background:var(--v-acc,#B5475E);color:#fff}
-#E .rs-b>*:active{opacity:.6}`;
+#E .rs-b>*:active{opacity:.6}
+html.v9 #E .rs-liste{margin:12px 0}`;
   document.head.appendChild(st);
 
   let liste = [], qui = null;
@@ -98,7 +99,8 @@
     return f.innerHTML;
   };
   /* 14/12 (Marie : « il faut qu'il soit dans l'Accueil ») : avec l'Accueil « version 9 », la carte ci-dessus finissait tout en bas,
-     cachée sous les autres cartes et la barre du bas. Elle devient la 1re ligne de « À faire » (comme les autres alertes) :
+     cachée sous les autres cartes et la barre du bas. Elle devient une ligne comme celles de « À faire », JUSTE SOUS la carte du jour
+     (avant « Tu as une place », « À faire », « Demain ») :
      « Écrire » ouvre Messages avec le texte prêt, toucher la ligne ouvre le rendez-vous, glisser à gauche puis « Enlever » = « C'est fait ».
      Fait ici, après tous les scripts (v9.js n'est pas touché) ; sans la version 9, la carte d'avant reste. */
   const ICO_TEL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>';
@@ -122,14 +124,8 @@
         const f = document.createElement("div"); f.innerHTML = h;
         const rs = f.querySelector(".rs"); if (!rs) return h; rs.remove();
         const v = vus(), l = liste.filter(x => new Date(x.r.debut) > new Date() && !v.includes(x.id + x.etat)); if (!l.length) return f.innerHTML;
-        const lignes = l.map(ligneV9).join(""), af = f.querySelector("[data-v9-glisse]");
-        if (af) {
-          af.insertAdjacentHTML("afterbegin", lignes);
-          const n = af.previousElementSibling && af.previousElementSibling.querySelector("small"); if (n) n.textContent = af.querySelectorAll(":scope>.v9-r").length;
-        } else {
-          const bloc = `<div class="v9-h2">À faire <small>${l.length}</small></div><div class="v9-liste" data-v9-glisse>${lignes}</div>`, haut = f.querySelector(".v-haut");
-          if (haut) haut.insertAdjacentHTML("afterend", bloc); else f.insertAdjacentHTML("afterbegin", bloc);
-        }
+        const bloc = `<div class="v9-liste rs-liste" data-v9-glisse role="status">${l.map(ligneV9).join("")}</div>`, haut = f.querySelector(".v-haut");
+        if (haut) haut.insertAdjacentHTML("afterend", bloc); else f.insertAdjacentHTML("afterbegin", bloc);
         return f.innerHTML;
       } catch (e) { return h; }
     };
