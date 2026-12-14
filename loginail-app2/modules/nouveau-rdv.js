@@ -676,9 +676,10 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-bl b{font:500 16px/1.25 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}#E .nr-bl.qui b{font-size:18px}
 #E .nr-bl small{font-size:12.5px;color:var(--n9-gris,#7A8699);line-height:1.3}
 #E .nr-bl small.nr-ca{color:${VERT};font-weight:500}
-/* 12/12 : le bandeau « Rendez-vous noté · Compléter la fiche de … ? » (même place et même allure que « Déplacé à … · Annuler », historique.js) */
+/* 12/12 : le bandeau « Rendez-vous noté · Compléter la fiche de … ? » (même place et même allure que « Déplacé à … · Annuler », historique.js)
+   14/12 (Marie : « il est bleu alors que je suis pas en bleu dans l'appli ») : mêmes couleurs que lui, celles de l'appli (plus de bleu écrit en dur) */
 .nr-fin{position:absolute;left:50%;z-index:9999;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;
-  padding:7px 7px 7px 10px;border-radius:24px;background:rgb(47,76,122);color:#EEF3F8;font:400 13.5px/1.25 Jost,system-ui,sans-serif;
+  padding:7px 7px 7px 10px;border-radius:24px;background:var(--v-acc,#B5475E);color:#fff;font:400 13.5px/1.25 Jost,system-ui,sans-serif;
   box-shadow:0 10px 30px rgba(20,25,40,.18),0 2px 6px rgba(20,25,40,.1);transform:translate(-50%,12px) scale(.96);opacity:0;
   transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .2s ease,translate .42s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .nr-fin.on{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
@@ -690,8 +691,8 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 @keyframes nr-coche{to{transform:scale(1);opacity:1}}@keyframes nr-trait{to{stroke-dashoffset:0}}
 .nr-fin .t{flex:1;min-width:0;display:flex;flex-direction:column}
 .nr-fin .t b{font-weight:600;font-size:14.5px}
-.nr-fin .t span{color:rgba(238,243,248,.82);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
-.nr-fin button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:#C8E6FC;color:#1C2B4B;font:600 15px Jost,system-ui,sans-serif;
+.nr-fin .t span{color:rgba(255,255,255,.86);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.nr-fin button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:color-mix(in srgb,var(--v-acc,#B5475E) 16%,#fff);color:var(--v-fonce,#1C2B4B);font:600 15px Jost,system-ui,sans-serif;
   cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
 .nr-fin button:active{transform:scale(.95)}
 @media (prefers-reduced-motion:reduce){.nr-fin{transform:translate(-50%,0);transition:opacity .2s ease}.nr-fin>i,.nr-fin.on>i{animation:none;transform:none;opacity:1}.nr-fin>i svg,.nr-fin.on>i svg{animation:none;stroke-dashoffset:0}}
