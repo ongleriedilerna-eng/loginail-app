@@ -56,6 +56,8 @@ html #E .v-haut-acc>.rs-liste{order:2;margin:12px 0 0}`;
   };
   async function pasPartis(u) {
     try {
+      /* 15/12 : à l'ouverture, la semaine se lit en même temps que le profil (app2.js chargeTout) : on attend le profil pour lire « rappel_off » */
+      if (!(S.profil && S.profil.id) && !S.pret) await new Promise(ok => document.addEventListener("loginail-pret", ok, { once: true }));
       if (S.profil && S.profil.rappel_off) return [];
       const a = await sb.from("abonnements").select("statut,offert").eq("pro_id", u).maybeSingle();
       if (a.error || !a.data || !(a.data.offert === true || ["essai", "actif"].includes(a.data.statut))) return [];

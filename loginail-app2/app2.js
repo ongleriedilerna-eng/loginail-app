@@ -164,6 +164,8 @@ function ecranConnexion(envoye) {
 /* ---------- les données ---------- */
 async function chargeTout() {
   await envoieSite(); const version = _version;   /* d'abord ce qui attend de partir */
+  /* 15/12 (ouverture lente) : la semaine se lit EN MÊME TEMPS que le profil, les clientes et le site (avant : après eux = une attente de plus) */
+  const semaine = chargeSemaine(); semaine.catch(() => {});
   const [p, pr, cl, st] = await Promise.all([
     sb.from("profils").select("*").eq("id", S.user.id).maybeSingle(),
     sb.from("prestations").select("*").order("ordre").order("cree_le"),
@@ -172,7 +174,7 @@ async function chargeTout() {
   if (p.error || pr.error || cl.error) throw p.error || pr.error || cl.error;
   S.profil = p.data || {}; S.prestations = pr.data || []; S.clientes = cl.data || []; if (!st.error) S.site = st.data || null;   /* 04/12 (T-46) : une lecture du site ratée ne fait plus croire « pas de site » */
   if (!_aEnvoyer && version === _version && S.site && S.site.donnees && S.site.donnees.nom) { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(S.site.donnees)); window.__pasSync = 0; }
-  await chargeSemaine(); chargeVisites();
+  await semaine; chargeVisites();
 }
 /* 22/11 (liste unique) : l'agenda lit la liste du site, donc on la relit aussi au retour dans l'appli et en tirant pour actualiser */
 async function rafraichitSite() {
@@ -1025,7 +1027,16 @@ async function demarre(session) {
   if (inst) { if ((window.__dcl === 0 || document.readyState === "loading")) await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));
     if (S.user && S.user.id === session.user.id) { Object.assign(S, inst); squelette(); rendu(); } }
   const affiche = deja || (inst && E.querySelector(".ong"));
-  try { S.bloque = false; if (await compteBloque()) { S.demarre = null; return ecranInactif(); } try { await rangeBrouillonOublie(session.user); } catch (e) { console.error(e); } await chargeTout();
+  /* 15/12 (Marie, vidéo : « c'est encore trop long ») : le contrôle de l'abonnement et le chargement de l'agenda partaient l'un APRÈS l'autre
+     (plusieurs attentes d'internet à la suite, logo ≈ 3,5 s quand le téléphone n'avait pas d'écran gardé). Maintenant ils partent ensemble :
+     une seule attente. Rien ne s'affiche avant la réponse du contrôle (un compte à fermer ne voit jamais l'Accueil). */
+  try { S.bloque = false;
+    const pBloque = compteBloque(), pCharge = (async () => {
+      /* comme avant (compteBloque l'attendait d'abord) : tous les modules sont chargés, ils ajoutent leur part à chargeTout / chargeSemaine */
+      if ((window.__dcl === 0 || document.readyState === "loading")) await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));
+      try { await rangeBrouillonOublie(session.user); } catch (e) { console.error(e); } await chargeTout(); })();
+    pCharge.catch(() => {});   /* une erreur de chargement est lue plus bas (après le contrôle) */
+    if (await pBloque) { S.demarre = null; return ecranInactif(); } await pCharge;
     if (!affiche || !E.querySelector(".ong")) { squelette(); rendu(); }
     else if (!E.classList.contains("fe")) { const v = E.querySelector(".vue.on"), y = v ? v.scrollTop : 0; rendu(); const v2 = E.querySelector(".vue.on"); if (v2) v2.scrollTop = y; }   /* une feuille ouverte n'est pas refermée : la page se met à jour au prochain affichage */
     S.pret = true; S.demarre = null; gardeInstant(); document.dispatchEvent(new Event("loginail-pret")); } catch (e) { S.demarre = null; console.error(e);

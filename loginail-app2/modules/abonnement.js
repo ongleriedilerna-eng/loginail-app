@@ -54,9 +54,20 @@
   async function bloque() {
     if (window.SB_DEMO) return false;
     try {
-      if (await actif()) { A.paye = true; lisLigne(); return false; }
+      const ligne = lisLigne();   /* 15/12 : lue EN MÊME TEMPS que le contrôle (avant : après lui = une attente de plus à l'ouverture) */
+      if (await actif()) { A.paye = true; return false; }
+      /* 15/12 (Marie, vidéo : « c'est encore trop long ») : sur l'iPhone, quand le serveur ne la voit pas abonnée, l'appli demandait d'abord
+         à Apple ses achats, puis les envoyait au serveur, puis redemandait : 3 attentes AVANT de charger son agenda, à CHAQUE ouverture
+         (le logo restait ≈ 3 s). L'appli est gratuite (LIBRE) : rien n'est fermé en attendant. Ce contrôle se fait maintenant DERRIÈRE,
+         l'appli déjà affichée ; s'il trouve un abonnement, tout se met à jour. Juste après la création du compte (1re ouverture), on attend comme avant. */
+      if (LIBRE && NP() && !(window.__po && window.__po.justeApresCompte && window.__po.justeApresCompte())) {
+        A.paye = false; const qui = S.user && S.user.id;
+        synchroSilencieuse().then(async ok => { if (!ok || !(await actif()) || !S.user || S.user.id !== qui) return; A.paye = true; await lisLigne();
+          if (S.pret) try { rendu(); } catch (e) {} }).catch(e => console.error(e));
+        await ligne; return false; }
       if (NP() && await synchroSilencieuse() && await actif()) { A.paye = true; lisLigne(); return false; }
-      await lisLigne(); A.paye = false;
+      if (NP()) await lisLigne(); else await ligne;   /* sans iPhone (Safari) : la ligne lue au début suffit (rien n'a pu la changer) */
+      A.paye = false;
       if (LIBRE) return !!(window.__po && await window.__po.aCreer());   /* seulement juste après le compte : « Colle ton lien » */
       return true;
     } catch (e) { console.error(e); return false; }   /* serveur injoignable : on n'enferme personne dehors (le serveur bloque déjà les écritures) */
