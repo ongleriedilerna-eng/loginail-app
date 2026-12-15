@@ -166,14 +166,21 @@
      En Jour / 3 jours, la page 0 commence au jour regardé dans le Planning (D.b0 jours après aujourd'hui), jamais avant aujourd'hui. */
   const lundi0 = () => plusJours(D.auj, -((D.auj.getDay() + 6) % 7));
   const sem7 = () => !D.n || D.n === 7;
-  const debut = () => sem7() ? plusJours(lundi0(), 7 * D.wk) : plusJours(D.auj, Math.max(0, Math.min(HORIZON - D.n, D.b0 + D.n * D.wk)));
-  const premiere = () => sem7() ? 0 : -Math.ceil(D.b0 / D.n);
-  const derniere = () => sem7() ? Math.floor((HORIZON - 1 + (D.auj.getDay() + 6) % 7) / 7) : Math.ceil((HORIZON - D.n - D.b0) / D.n);
+  /* 16/12 (D306, Marie : « quand on pince Partager mes dispos, que ça fasse exactement comme quand on est dans le planning classique ») :
+     la page va aussi jusqu'au MOIS (D.n = 30) ; là, D.wk = le mois regardé (0 = ce mois-ci), jusqu'au dernier mois qu'on peut partager */
+  const moisV = () => !!D && D.n === 30;
+  const moisFin = () => { const f = plusJours(D.auj, HORIZON - 1); return (f.getFullYear() - D.auj.getFullYear()) * 12 + f.getMonth() - D.auj.getMonth(); };
+  const debut = () => moisV() ? new Date(D.auj.getFullYear(), D.auj.getMonth() + D.wk, 1) : sem7() ? plusJours(lundi0(), 7 * D.wk) : plusJours(D.auj, Math.max(0, Math.min(HORIZON - D.n, D.b0 + D.n * D.wk)));
+  const premiere = () => sem7() || moisV() ? 0 : -Math.ceil(D.b0 / D.n);
+  const derniere = () => moisV() ? moisFin() : sem7() ? Math.floor((HORIZON - 1 + (D.auj.getDay() + 6) % 7) / 7) : Math.ceil((HORIZON - D.n - D.b0) / D.n);
+  const moisDe = d => Math.max(0, Math.min(moisFin(), (d.getFullYear() - D.auj.getFullYear()) * 12 + d.getMonth() - D.auj.getMonth()));
+  const semDe = d => Math.max(0, Math.min(Math.floor((HORIZON - 1 + (D.auj.getDay() + 6) % 7) / 7), Math.round((+lundiDe(d) - +lundi0()) / (7 * 864e5))));
   /* 15/12 nuit (D306, Marie : « si elle a ouvert le dimanche dans son site, il faut le dimanche ; si elle a pas mis le jeudi, le jeudi tu lui mets pas ») :
      en Semaine, seulement les jours ouverts dans ses horaires (Mon site) ; une fermeture d'un jour (« Fermer mon salon ») reste visible, grisée.
      Sans aucun horaire : du lundi au samedi (l'écran dit alors « Mettre mes horaires »). */
   const joursOuverts = () => { const h = horaires(), J = [0, 1, 2, 3, 4, 5, 6].filter(i => ouvert(h[i])); return J.length ? J : [0, 1, 2, 3, 4, 5]; };
-  const colonnes = () => { const l = debut(); return sem7() ? joursOuverts().map(i => plusJours(l, i)) : Array.from({ length: D.n }, (_, i) => plusJours(l, i)); };
+  const colonnes = () => { const l = debut(); if (moisV()) return Array.from({ length: new Date(l.getFullYear(), l.getMonth() + 1, 0).getDate() }, (_, i) => plusJours(l, i));
+    return sem7() ? joursOuverts().map(i => plusJours(l, i)) : Array.from({ length: D.n }, (_, i) => plusJours(l, i)); };
   const milieu = () => { const C = colonnes(); return C[Math.floor((C.length - 1) / 2)]; };
   const jourL = d => D.L[Math.round((d - D.auj) / 864e5)];
   /* toutes les heures libres de la semaine affichée, filtre compris */
@@ -218,12 +225,13 @@
     const C = colonnes(), l = C[0], f = C[C.length - 1], le = d => `${d.getDate() === 1 ? "1er" : d.getDate()} ${MOIS[d.getMonth()]}`;
     if (D.n === 1) { const k = Math.round((l - D.auj) / 864e5), j = JOURS[(l.getDay() + 6) % 7].toLowerCase();
       return k === 0 ? `Aujourd’hui, ${j} ${le(l)}` : k === 1 ? `Demain, ${j} ${le(l)}` : `${j[0].toUpperCase() + j.slice(1)} ${le(l)}`; }
+    if (moisV()) { const n = MOIS[l.getMonth()]; return n[0].toUpperCase() + n.slice(1) + (l.getFullYear() !== D.auj.getFullYear() ? " " + l.getFullYear() : ""); }
     if (D.n === 3) return `Du ${l.getDate() === 1 ? "1er" : l.getDate()}${l.getMonth() === f.getMonth() ? "" : " " + ab(l)} au ${f.getDate() === 1 ? "1er" : f.getDate()} ${l.getMonth() === f.getMonth() ? MOIS[f.getMonth()] : ab(f)}`;
     const q =D.wk === 0 ? "Cette semaine" : D.wk === 1 ? "La semaine prochaine" : "Dans " + D.wk + " semaines";
     return `${q}, du ${l.getDate() === 1 ? "1er" : l.getDate()}${l.getMonth() === f.getMonth() ? "" : " " + ab(l)} au ${f.getDate() === 1 ? "1er" : f.getDate()} ${ab(f)}`;
   }
   const ouverte = () => !!(D && E.classList.contains("fe") && E.querySelector(".fc .md"));
-  const rien = () => D.n === 1 ? "Plus rien de libre ce jour-là" : D.n === 3 ? "Plus rien de libre ces 3 jours" : "Plus rien de libre cette semaine";
+  const rien = () => moisV() ? "Plus rien de libre ce mois-ci" : D.n === 1 ? "Plus rien de libre ce jour-là" : D.n === 3 ? "Plus rien de libre ces 3 jours" : "Plus rien de libre cette semaine";
   const IC = {
     chev: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>',
     env: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>',
@@ -276,6 +284,7 @@
     if (D.etat === "erreur") return '<div class="md-vide" role="alert">Je n’arrive pas à lire ton agenda. Vérifie ta connexion.<button class="md-lien" data-md="encore">Réessayer</button></div>';
     /* 14/12 (idées des vidéos : « un écran vide dit quoi faire ») : avant, seulement « Ajoute tes horaires dans Mon site » (sans bouton) */
     if (!horaires().some(ouvert)) return '<div class="md-vide">Tu n’as pas encore mis tes horaires : je ne peux pas te dire ce qu’il te reste.<button type="button" class="md-btn" data-a="ms-horaires">Mettre mes horaires</button></div>';
+    if (moisV()) return grilleMois();
     const C = colonnes(), l = C[0], f = C[C.length - 1], [H0, H1] = plage(), hor = horaires(), dm = dur(), hb = toutes() ? PAS : Math.max(dm, PAS);   /* « Toutes » : une heure toutes les 30 min → pastilles de 30 min */
     const titre = l.getMonth() === f.getMonth() ? `${l.getDate()} – ${f.getDate()} ${MOIS[f.getMonth()]}` : `${l.getDate()} ${ab(l)} – ${f.getDate()} ${ab(f)}`;
     let g = `<div class="md-st"><button class="md-fl" data-md="sav" ${D.wk <= premiere() ? "disabled" : ""} aria-label="Semaine d’avant">‹</button><div><b>${titre}</b><small>${D.wk === 0 ? "cette semaine" : D.wk === 1 ? "semaine prochaine" : "dans " + D.wk + " semaines"}</small></div><button class="md-fl" data-md="sap" ${D.wk >= derniere() ? "disabled" : ""} aria-label="Semaine d’après">›</button></div>`;
@@ -293,6 +302,26 @@
     }).join("") + "</div>";
     return g;
   }
+  /* 16/12 (D306) : le Mois du partage = le Mois du Planning (même dessin, même place : v9-planning.js) ; sous chaque date, à la place des petits points,
+     le nombre de places libres ce jour-là pour la prestation choisie (même calcul que la grille), « complet » quand il n'y en a plus.
+     Jour fermé (horaires, « Fermer mon salon ») ou passé : gris. Toucher un jour (ou écarter les doigts dessus) = sa semaine. */
+  function grilleMois() {
+    const C = colonnes(), m = C[0], hor = horaires(), [H0, H1] = plage(), J = ["L", "M", "M", "J", "V", "S", "D"].map(x => `<small>${x}</small>`).join("");
+    const btn = (d, hors) => {
+      const j = jourL(d), ferme = !ouvert(hor[(d.getDay() + 6) % 7]) || fermeTout(d, H0, H1), auj = memeJour(d, D.auj), passe = +d < +D.auj;
+      const n = j && !ferme ? j.t.filter(garde).length : 0, gris = ferme || passe || !j;
+      const sous = gris ? "" : n ? `<i class="md-mn">${n}</i>` : `<i class="md-mc">complet</i>`;
+      const dit = `${nomJour(d)} : ${gris ? (passe ? "passé" : "fermé") : n ? n + (n > 1 ? " places libres" : " place libre") : "complet"}`;
+      return `<button data-md="mjour" data-d="${+d}" class="${hors ? "md-hors" : ""}${gris ? " gris" : ""}${auj ? " auj" : ""}" aria-label="${esc(dit)}"><b>${d.getDate()}</b>${sous}</button>`; };
+    let h = J; const av = (m.getDay() + 6) % 7;
+    for (let k = av; k > 0; k--) h += btn(plusJours(m, -k), true);
+    C.forEach(d => { h += btn(d, false); });
+    const f = C[C.length - 1], ap = 6 - (f.getDay() + 6) % 7;
+    for (let k = 1; k <= ap; k++) h += btn(plusJours(f, k), true);
+    return `<div class="md-sg md-mo">${h}</div>`;
+  }
+  /* toucher un jour du mois : sa semaine (comme le Planning) */
+  function versSemaineDe(d) { D.n = 7; D.wk = semDe(d); z(".md-liste").scrollTop = 0; dessine(); }
   /* 29/11 : la place qui reste sous les jours, partagée entre les heures d'ouverture ; vrai = il faut redessiner */
   function ajuste(li) {
     const c = li.querySelector(".md-cjc");
@@ -309,7 +338,7 @@
   function dessine() {
     if (!ouverte()) return;
     /* 15/12 soir : le rond « Revenir à aujourd'hui » (en bas à droite) n'apparaît que quand on regarde un autre jour (comme dans le Planning) */
-    const ra = z(".md-auj"); if (ra) { const voir = sem7() ? D.wk !== 0 : +debut() !== +D.auj; if (voir && ra.hidden) { ra.classList.remove("md-auj-in"); void ra.offsetWidth; ra.classList.add("md-auj-in"); } ra.hidden = !voir; }
+    const ra = z(".md-auj"); if (ra) { const voir = sem7() || moisV() ? D.wk !== 0 : +debut() !== +D.auj; if (voir && ra.hidden) { ra.classList.remove("md-auj-in"); void ra.offsetWidth; ra.classList.add("md-auj-in"); } ra.hidden = !voir; }
     /* 28/11 (Marie) : la prestation en grand avec la petite flèche (comme « Novembre ⌄ ») ; la toucher = la liste de verre */
     const pb = z(".md-presta");
     if (pb && pb.dataset.p !== String(D.p)) { pb.dataset.p = D.p;
@@ -386,7 +415,7 @@
     Object.keys(v).forEach(c => { if (br.style[c] !== v[c]) br.style[c] = v[c]; });
   }
   /* la semaine regardée (en Jour et 3 jours aussi : la semaine du 1er jour affiché) : son numéro et ses heures libres */
-  const lundiVu = () => lundiDe(colonnes()[0]);
+  const lundiVu = () => { const d = colonnes()[0]; return lundiDe(moisV() && +d < +D.auj ? D.auj : d); };
   const wkVu = () => Math.max(0, Math.round((+lundiVu() - +lundi0()) / (7 * 864e5)));
   const semEntiere = () => joursOuverts().flatMap(i => { const j = jourL(plusJours(lundiVu(), i)); return j ? j.t.filter(garde).map(t => ({ d: j.d, t })) : []; });
   function ouvrir(cible, dep, un) {
@@ -398,8 +427,9 @@
     /* 13/12 : la page suit la vue de son Planning (Jour, 3 jours, Semaine ; Mois → Semaine). La fiche cliente et « Déplacer » restent en semaine. */
     const page = !dep && !un;
     if (page) { let v = "jour"; try { v = window.__agMode ? window.__agMode() : localStorage.getItem("loginail-agenda-vue") || "jour"; } catch (e) {}   /* la vue que montre le Planning (Jour par défaut, comme agenda-vues.js) */
-      D.n = v === "jour" ? 1 : v === "3j" ? 3 : 7;
-      if (D.n < 7) { D.b0 = cible ? Math.max(0, Math.min(HORIZON - D.n, Math.round((+new Date(new Date(cible).setHours(0, 0, 0, 0)) - +D.auj) / 864e5))) : 0; D.cible = !!cible; } }
+      D.n = v === "jour" ? 1 : v === "3j" ? 3 : v === "mois" ? 30 : 7;   /* 16/12 (D306) : Mois → le Mois du partage */
+      if (D.n === 30) { D.wk = cible ? moisDe(new Date(cible)) : 0; D.cible = !!cible; }
+      if (D.n < 7 && D.n !== 30) { D.b0 = cible ? Math.max(0, Math.min(HORIZON - D.n, Math.round((+new Date(new Date(cible).setHours(0, 0, 0, 0)) - +D.auj) / 864e5))) : 0; D.cible = !!cible; } }
     /* 27/11 : la semaine regardée dans l'Agenda (pas avant cette semaine, pas après les 84 jours) ; sinon, cette semaine */
     if (cible && sem7()) { D.wk =Math.max(0, Math.min(derniere(), Math.round((+lundiDe(new Date(cible)) - +lundi0()) / (7 * 864e5)))); D.cible = true; }
     /* 06/12 (Marie : « il faut que ça s'ouvre exactement comme le planning ; en bas, au lieu d'avoir accueil, planning, clientes, il y a marqué copier mes dispos, enregistrer l'image et le reste ») :
@@ -452,7 +482,8 @@
   /* 15/12 : aller d'un coup à un jour (« Autre période ») : la semaine qui le contient, ou en Jour / 3 jours, ce jour en premier ; même arrivée que le glisser */
   function allerA(d) {
     const k = Math.max(0, Math.round((+d - +D.auj) / 864e5)), av = +colonnes()[0];
-    if (sem7()) D.wk = Math.max(premiere(), Math.min(derniere(), Math.floor((k + (D.auj.getDay() + 6) % 7) / 7)));
+    if (moisV()) D.wk = moisDe(d);
+    else if (sem7()) D.wk = Math.max(premiere(), Math.min(derniere(), Math.floor((k + (D.auj.getDay() + 6) % 7) / 7)));
     else { D.b0 = Math.max(0, Math.min(HORIZON - D.n, k)); D.wk = 0; }
     z(".md-liste").scrollTop = 0; dessine();
     const sens = Math.sign(+colonnes()[0] - av), s2 = z(".md-sg"); if (!sens || !s2 || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
@@ -483,12 +514,12 @@
     return true; };
 
   /* ---------- 13/12 (Marie : « il faut qu'on puisse aussi l'agrandir et le rétrécir ») : pincer, comme le Planning (pincer-vues.js) ----------
-     Écarter les doigts : moins de jours, plus grands (Semaine → 3 jours → Jour) ; les rapprocher : le chemin inverse (jusqu'à la Semaine :
-     le Mois n'a pas d'heures). Pendant le geste, la grille suit les doigts 1 pour 1 ; une marche passée, la nouvelle vue arrive sous les doigts
+     Écarter les doigts : moins de jours, plus grands (Mois → Semaine → 3 jours → Jour) ; les rapprocher : le chemin inverse, jusqu'au Mois
+     (16/12, D306 : avant, on s'arrêtait à la Semaine ; Marie : « je pince, ça me met rien du tout »). Pendant le geste, la grille suit les doigts 1 pour 1 ; une marche passée, la nouvelle vue arrive sous les doigts
      et continue de les suivre ; au lâcher, un ressort sans rebond la remet en place ; aux deux bouts, ça résiste (élastique).
      En écartant, on entre LÀ OÙ SONT LES DOIGTS (la colonne touchée). Seulement sur la page (pas dans la fiche cliente ni « Déplacer »).
      Le Planning, lui, garde sa vue. Ordinateur : pincer sur le pavé tactile (Ctrl + molette) fait pareil. « Réduire les animations » : pas de ressort. */
-  const VUES_N = [1, 3, 7], RAPPROCHE = .75, ECARTE = 1.3, ARRIVE_PETIT = 1.18, ARRIVE_GRAND = .85, doux = matchMedia("(prefers-reduced-motion: reduce)");
+  const VUES_N = [1, 3, 7, 30], RAPPROCHE = .75, ECARTE = 1.3, ARRIVE_PETIT = 1.18, ARRIVE_GRAND = .85, doux = matchMedia("(prefers-reduced-motion: reduce)");
   let PZ = null, pzAnim = 0;
   const ecart = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   const milieuT = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
@@ -513,9 +544,14 @@
     let i = C.findIndex(c => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right; });
     return i < 0 ? (x < C[0].getBoundingClientRect().left ? 0 : C.length - 1) : i; };
   /* change le nombre de jours ; dir = +1 : plus de jours (rapprocher), −1 : moins (écarter) */
-  function pzVue(dir, x) {
-    const k = VUES_N.indexOf(sem7() ? 7 : D.n) + dir; if (k < 0 || k >= VUES_N.length) return false;
-    const n = VUES_N[k], C = colonnes(), i = Math.min(C.length - 1, colSous(x)), touche = C[i];
+  function pzVue(dir, x, y) {
+    const k = VUES_N.indexOf(moisV() ? 30 : sem7() ? 7 : D.n) + dir; if (k < 0 || k >= VUES_N.length) return false;
+    const n = VUES_N[k];
+    /* 16/12 (D306) : Semaine → Mois (le mois du milieu de la semaine) ; Mois → la semaine du jour sous les doigts */
+    if (n === 30) { D.wk = moisDe(milieu()); D.n = 30; D.mo = null; dessine(); return true; }
+    if (moisV()) { const el = y != null && document.elementFromPoint(x, y), b = el && el.closest && el.closest(".md-mo [data-d]");
+      const d = b ? new Date(+b.dataset.d) : +debut() < +D.auj && memeMois(D.auj, debut()) ? D.auj : debut(); D.n = 7; D.wk = semDe(d); dessine(); return true; }
+    const C = colonnes(), i = Math.min(C.length - 1, colSous(x)), touche = C[i];
     let jour;
     if (dir < 0) jour = n === 3 && C.length >= 6 ? plusJours(touche, -Math.round(i / (C.length - 1) * 2)) : touche;   /* la colonne touchée reste à peu près sous le doigt */
     else jour = n === 7 ? milieu() : C[0];
@@ -542,11 +578,11 @@
     e.preventDefault(); e.stopImmediatePropagation();   /* ni défilement, ni semaine qui glisse pendant qu'elle pince */
     if (e.touches.length < 2) return;
     const brut = PZ.s0 * ecart(e.touches) / PZ.d0, [x, y] = milieuT(e.touches), dir = brut < RAPPROCHE ? 1 : brut > ECARTE ? -1 : 0;
-    if (dir && pzVue(dir, x)) {
+    if (dir && pzVue(dir, x, y)) {
       pzRelaie(PZ.cibles);
       const s = dir > 0 ? ARRIVE_PETIT : ARRIVE_GRAND; pzCommence(e.touches, s); pzDessine(PZ.g, s); return;
     }
-    const k = VUES_N.indexOf(sem7() ? 7 : D.n);   /* au bout (Semaine en rapprochant, Jour en écartant) : ça résiste */
+    const k = VUES_N.indexOf(moisV() ? 30 : sem7() ? 7 : D.n);   /* au bout (Semaine en rapprochant, Jour en écartant) : ça résiste */
     PZ.s = brut < 1 && k === VUES_N.length - 1 ? 1 - (1 - brut) * .25 : brut > 1 && k === 0 ? 1 + (brut - 1) * .25 : brut;
     if (PZ.g && PZ.g.isConnected) pzDessine(PZ.g, PZ.s);
   }
@@ -569,7 +605,7 @@
       if (!W || W.g !== g) { pzStop(); pzOrigine(g, e.clientX, e.clientY); W = { g, s: 1 }; }
       const brut = W.s * Math.exp(-e.deltaY * .01), dir = brut < RAPPROCHE ? 1 : brut > ECARTE ? -1 : 0;
       clearTimeout(fW);
-      if (dir && pzVue(dir, e.clientX)) { const g2 = z(".md-sg"), s = dir > 0 ? ARRIVE_PETIT : ARRIVE_GRAND; if (g2) { pzOrigine(g2, e.clientX, e.clientY); pzDessine(g2, s); W = { g: g2, s }; } else W = null; }
+      if (dir && pzVue(dir, e.clientX, e.clientY)) { const g2 = z(".md-sg"), s = dir > 0 ? ARRIVE_PETIT : ARRIVE_GRAND; if (g2) { pzOrigine(g2, e.clientX, e.clientY); pzDessine(g2, s); W = { g: g2, s }; } else W = null; }
       else { W.s = Math.max(.6, Math.min(1.6, brut)); pzDessine(g, W.s); }
       fW = setTimeout(() => { if (W) pzRevient(W.g, W.s); W = null; }, 160);
     }, { passive: false }); }
@@ -733,6 +769,7 @@
     if (k === "ouvre") return ouvrir(S.jour || S.lundi);   /* 27/11 (Marie) : depuis l'Agenda, Mes dispos ouvre LA semaine qu'elle regarde */
     if (!ouverte()) return;
     if (k === "fs-x") return fsFerme();
+    if (k === "mjour") { if (Date.now() - glisse < 350 || PZ) return; menu(false); per(false); return versSemaineDe(new Date(+b.dataset.d)); }
     if (k === "jour") { if (Date.now() - glisse < 350 || PZ) return; menu(false); per(false); return jourMenu(new Date(+b.dataset.d)); }
     /* 15/12 soir : le rond « Revenir à aujourd'hui » →la page revient sur aujourd'hui (ou cette semaine), en haut de la liste = l'heure qu'il est */
     if (k === "auj") { menu(false); per(false); D.wk = 0; if (!sem7()) D.b0 = 0; const l = z(".md-liste"); if (l) l.scrollTop = 0; dessine(); return; }
@@ -743,7 +780,7 @@
     /* 15/12 (Marie) : une ligne touchée n'enregistre plus l'image tout de suite : la page va à cette semaine, ou au 1er du mois (aujourd'hui pour ce mois-ci) ;
        ensuite elle choisit : « Copier février », « Image de février », ou des heures touchées */
     if (k === "perch") { const t = b.dataset.t, n = +b.dataset.k || 0;
-      let c; if (t === "sem") { D.mo = null; c = n ? plusJours(lundi0(), 7 * n) : D.auj; } else { D.mo = n; c = moisD(n); }
+      let c; if (t === "sem") { D.mo = null; if (moisV()) D.n = 7; c = n ? plusJours(lundi0(), 7 * n) : D.auj; }   /* une semaine choisie depuis le Mois : on passe en Semaine */ else { D.mo = n; c = moisD(n); }
       return allerA(+c < +D.auj ? D.auj : c); }
     if (k === "encore") return charge();
     if (k === "copie") { if (!b.disabled) envoyer(); return; }
@@ -1044,6 +1081,22 @@ html.v9 body #E#E.v9-md:not(.fe) .feuille.md-page{transform:none!important;opaci
 @keyframes md-fondu{from{opacity:0}}
 /* le « + » et la flèche du Planning se cachent pendant le partage ; le rond « Partager mes dispos » reste (allumé, vitre-bas.js) */
 html.v9 body #E#E#E#E#E.md-ouverte>:is(.v-fab,.jc-rond){opacity:0!important;pointer-events:none!important}
+/* 16/12 (D306) : le Mois, dessiné comme le Mois du Planning (v9-planning.js) ; sous la date, les places libres en vert, ou « complet » */
+html body #E#E .md.page .md-mo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:auto;row-gap:4px;padding:0 0 8px;margin:6px -6px 0}
+html body #E#E .md.page .md-mo>small{display:block;text-align:center;padding:10px 0 6px;font:500 13px/1 Jost,sans-serif;color:var(--n9-gris,#6E7A8E)}
+html body #E#E .md.page .md-mo>button{height:60px;min-width:0;margin:0;padding:6px 0 0!important;border-top:.5px solid var(--n9-trait,rgba(31,43,64,.08))!important;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;color:var(--n9-nuit,#1F2B40)!important;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out}
+html body #E#E .md.page .md-mo>button:active{transform:scale(.9)}
+html body #E#E .md.page .md-mo>button>b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:500 17px/1 Jost,sans-serif;color:var(--n9-nuit,#1F2B40)}
+html body #E#E .md.page .md-mo>button.md-hors>b{color:#C2C9D4}
+html body #E#E .md.page .md-mo>button.gris:not(.md-hors)>b{color:#B4BDCA}
+html body #E#E .md.page .md-mo>button.auj>b{background:var(--n9-nuit,#1C2B4B);color:#fff}
+html body #E#E .md.page .md-mo>button>i{display:block;height:13px;font:600 11.5px/13px Jost,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body #E#E .md.page .md-mo>button>i.md-mn{color:#2F7A52}
+html body #E#E .md.page .md-mo>button.md-hors>i.md-mn{color:color-mix(in srgb,#2F7A52 55%,#fff)}
+html body #E#E .md.page .md-mo>button>i.md-mc{font-weight:500;font-size:10px;color:#9AA4B5}
+@media (max-width:350px){html body #E#E .md.page .md-mo{margin:6px -4px 0}html body #E#E .md.page .md-mo>button{height:54px}html body #E#E .md.page .md-mo>button>b{width:32px;height:32px;font-size:16px}}
+@media (max-height:700px){html body #E#E .md.page .md-mo>button{height:50px;gap:2px}html body #E#E .md.page .md-mo>small{padding:6px 0 4px}}
+@media (prefers-reduced-motion:reduce){html body #E#E .md.page .md-mo>button{transition:none}}
 /* les heures libres apparaissent une à une (0,34 s, 22 ms d'écart, après 0,14 s) */
 html body #E#E .md.page .md-bl.md-pop{animation:md-pop .34s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0) * 22ms + 140ms)}
 @keyframes md-pop{from{opacity:0;transform:scale(.8)}}
