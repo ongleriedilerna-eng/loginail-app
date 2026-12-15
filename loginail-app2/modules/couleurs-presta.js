@@ -64,12 +64,21 @@
     if (neuf) garde();
   }
 
+  const CRAYON = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231E1C1B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.5 5.5l3 3L9 18l-4 1 1-4z'/%3E%3C/svg%3E") center/9px no-repeat`;
   const COCHE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat`;
   const st = document.createElement("style"); st.id = "couleurs-presta";
   const J = 'html.v9 body #E#E#E#E#E#E .vue[data-p="ag"] .pap .pr[data-rdv]', W = 'html.v9 body #E#E#E#E#E#E .vue[data-p="ag"] .av-g .av-b[data-rdv]';
   st.textContent = `
 /* la liste : une simple pastille, comme l'emoji des options */
-#E .cp-pt{flex:none;width:14px;height:14px;margin:0 14px 0 2px;border-radius:50%;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);pointer-events:none}
+/* 15/12 nuit (Marie) : « direct, quand elle est dans mes prestations, il faut qu'elle puisse cliquer sur le rond […] un rond plus gros, avec un petit icône »
+   → le rond (30 px) se touche directement ; un petit crayon en bas à droite dit qu'on peut le changer. */
+#E .cp-pt{position:relative;flex:none;width:30px;height:30px;margin:0 14px 0 0;border-radius:50%;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);cursor:pointer;transition:transform .12s,background-color .2s;-webkit-tap-highlight-color:transparent}
+#E .cp-pt::before{content:"";position:absolute;inset:-8px}
+#E .cp-pt::after{content:"";position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:#fff ${CRAYON};box-shadow:0 1px 3px rgba(30,28,27,.22)}
+#E .cp-pt:active{transform:scale(.9)}
+#E .cp-pt.ouvert{box-shadow:0 0 0 2px var(--v-c,#fff),0 0 0 4px var(--v-fonce,#1E1C1B)}
+#E .cp-liste-p>.cp-pal{padding:6px 0 16px clamp(0px,calc(100% - 300px),44px);animation:cp-in .18s ease-out both}
+@media (prefers-reduced-motion:reduce){#E .cp-liste-p>.cp-pal{animation:none}}
 /* les 12 couleurs (coche + contour sur la choisie) */
 #E .cp-pal{display:grid;grid-template-columns:repeat(6,34px);justify-content:space-between;row-gap:12px;max-width:300px}
 #E .cp-pal button{position:relative;width:34px;height:34px;border-radius:50%;border:0;padding:0;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);cursor:pointer;transition:transform .12s}
@@ -91,7 +100,7 @@
 #E .cp-l>small{flex:none;margin-left:10px;font-size:13px;color:var(--v-doux,#8A847E)}
 #E .cp-l>i{flex:none;margin-left:6px;font-style:normal;color:var(--v-doux,#8A847E);transition:transform .2s}
 #E .cp-l.ouvert>i{transform:rotate(90deg)}
-#E .cp-liste>.cp-pal{padding:4px 0 16px 30px;animation:cp-in .18s ease-out both}
+#E .cp-liste>.cp-pal{padding:4px 0 16px clamp(0px,calc(100% - 300px),44px);animation:cp-in .18s ease-out both}
 @keyframes cp-in{from{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){#E .cp-liste>.cp-pal{animation:none}}
 #E .cp-aj{display:block;width:100%;min-height:46px;margin:10px 0 0;border:0;border-radius:16px;background:#fff;font:inherit;font-size:14.5px;color:var(--v-fonce,#1E1C1B);cursor:pointer}
@@ -151,10 +160,11 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
     if (sec) {
       sec.querySelectorAll(".ligne[data-cs-p]").forEach(l => {
         const n = ligneNom(l); if (!n) return;
-        let b = l.querySelector(":scope>.cp-pt"); if (!b) { l.insertAdjacentHTML("afterbegin", `<i class="cp-pt" aria-hidden="true"></i>`); b = l.firstElementChild; }
-        b.dataset.cp = n;
+        let b = l.querySelector(":scope>.cp-pt"); if (!b) { l.insertAdjacentHTML("afterbegin", `<i class="cp-pt" role="button" tabindex="0" aria-expanded="false"></i>`); b = l.firstElementChild; }
+        b.dataset.cp = n; b.setAttribute("aria-label", "Changer la couleur de " + n);
+        l.parentNode.classList.add("cp-liste-p");
       });
-      const sp = sec.querySelector(":scope>.cs-sp"); if (sp && !sp.dataset.cp) { sp.dataset.cp = "1"; sp.insertAdjacentHTML("beforeend", `<span class="cp-phr"> La pastille = sa couleur dans ton Planning : touche une prestation pour la changer.</span>`); }
+      const sp = sec.querySelector(":scope>.cs-sp"); if (sp && !sp.dataset.cp) { sp.dataset.cp = "1"; sp.insertAdjacentHTML("beforeend", `<span class="cp-phr"> Touche le rond pour changer sa couleur dans ton Planning.</span>`); }
       if (!sec.querySelector(".cp-sans")) sec.insertAdjacentHTML("beforeend", blocSans());
       if (!sec.querySelector(".cp-perso")) sec.insertAdjacentHTML("beforeend", blocPerso());
     }
@@ -177,7 +187,7 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
   function marque() { const h = document.documentElement; if (h.classList.contains("cp-sans-c") !== !!M.sans) h.classList.toggle("cp-sans-c", !!M.sans); }
   function blocPerso() {
     const l = persos();
-    return `<div class="cp-perso"><div class="cs-st">Rendez-vous perso</div><p class="cs-sp">Ce qui bloque ton Planning sans cliente : dentiste, pause, école… Touche-en un pour choisir sa couleur.</p>
+    return `<div class="cp-perso"><div class="cs-st">Rendez-vous perso</div><p class="cs-sp">Ce qui bloque ton Planning sans cliente : dentiste, pause, école… Touche le rond pour choisir sa couleur.</p>
       <div class="liste cp-liste">${l.length ? l.map(n => `<button type="button" class="cp-l" data-cp="${esc(n)}" aria-expanded="false"><i class="cp-pt" aria-hidden="true" style="--cp:${couleur(n)}"></i><span>${esc(n)}</span><small>Couleur</small><i aria-hidden="true">›</i></button>`).join("") : `<div class="cp-l" style="cursor:default"><span style="color:var(--v-doux,#8A847E)">Pas encore de rendez-vous perso.</span></div>`}</div>
       <button type="button" class="cp-aj">+ Ajouter un rendez-vous perso</button></div>`;
   }
@@ -189,8 +199,17 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
     l.classList.add("ouvert"); l.setAttribute("aria-expanded", "true"); l.insertAdjacentHTML("afterend", pal(rang(l.dataset.cp), l.dataset.cp));
   }
 
+  function ouvreRond(b) {
+    const l = b.closest(".ligne"), deja = b.classList.contains("ouvert");
+    E.querySelectorAll(".cp-liste-p>.cp-pal, .cp-liste>.cp-pal").forEach(x => x.remove());
+    E.querySelectorAll(".cp-pt.ouvert, .cp-l.ouvert").forEach(x => { x.classList.remove("ouvert"); x.setAttribute("aria-expanded", "false"); });
+    if (deja || !l) return;
+    b.classList.add("ouvert"); b.setAttribute("aria-expanded", "true"); l.insertAdjacentHTML("afterend", pal(rang(b.dataset.cp), b.dataset.cp));
+  }
+  addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("#E .ligne > .cp-pt")) { e.preventDefault(); ouvreRond(e.target); } }, true);
   addEventListener("click", e => {
     const t = e.target; if (!t.closest || !t.closest("#E .feuille")) return;
+    const rd = t.closest(".ligne[data-cs-p] > .cp-pt"); if (rd) { e.preventDefault(); e.stopPropagation(); ouvreRond(rd); return; }
     const h = t.closest(".cp-pal [data-k]");
     if (h) { e.preventDefault(); e.stopPropagation(); const p = h.parentNode, k = +h.dataset.k;
       p.querySelectorAll("[data-k]").forEach(x => { const on = x === h; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
@@ -198,12 +217,14 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
       if (p.closest(".cp-fi")) { fc.dataset.cpK = k; const r = fc.querySelector(".cp-rond"); if (r) r.style.setProperty("--cp", PAL[k]); return; }   /* fiche : gardé à « Enregistrer » */
       const n = p.dataset.cp; M.c[plat(n)] = k; garde();
       E.querySelectorAll(`.cp-l[data-cp]`).forEach(l => { if (plat(l.dataset.cp) === plat(n)) l.querySelector(".cp-pt").style.setProperty("--cp", PAL[k]); });
-      setTimeout(() => { const l = p.previousElementSibling; if (l && l.classList.contains("ouvert")) ouvrePerso(l); }, 280); peint(); return; }
+      E.querySelectorAll(".ligne[data-cs-p] > .cp-pt").forEach(b => { if (plat(b.dataset.cp) === plat(n)) b.style.setProperty("--cp", PAL[k]); });
+      setTimeout(() => { const l = p.previousElementSibling; if (!l) return; if (l.classList.contains("ouvert")) ouvrePerso(l); const b = l.querySelector(":scope>.cp-pt.ouvert"); if (b) ouvreRond(b); }, 280); peint(); return; }
     const sw = t.closest("[data-cp-sw]");
     if (sw) { e.preventDefault(); e.stopPropagation(); M.sans = !M.sans; if (!M.sans) delete M.sans; garde(); marque();
       sw.classList.toggle("on", !M.sans); sw.setAttribute("aria-checked", String(!M.sans));
       const sm = sw.parentNode.querySelector("small"); if (sm) sm.textContent = M.sans ? "Éteint : tout ton Planning est dans la couleur de ton appli" : "Allumé : chaque prestation a sa couleur dans ton Planning";
       if (M.sans) E.querySelectorAll(".cp-liste>.cp-pal").forEach(x => x.remove()); peint(); return; }
+    if (!t.closest(".cp-pal")) { const o = E.querySelector(".cp-liste-p>.cp-pal"); if (o) ouvreRond(E.querySelector(".cp-pt.ouvert") || o); }
     const l = t.closest(".cp-l[data-cp]"); if (l) { e.preventDefault(); e.stopPropagation(); ouvrePerso(l); return; }
     /* « Enregistrer » dans la fiche : la couleur choisie va au nom enregistré */
     const ok = t.closest("[data-cs-ok]"), fc = ok && ok.closest(".fc");
@@ -215,7 +236,7 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
     if (t.closest(".cp-form")) e.stopPropagation();
   }, true);
   /* les couleurs et les lignes perso ne lancent pas le glissé des onglets */
-  ["pointerdown", "touchstart", "mousedown"].forEach(k => addEventListener(k, e => { if (e.target.closest && e.target.closest("#E .feuille :is(.cp-pal,.cp-l,.cp-form,.cp-sans .sw)")) e.stopPropagation(); }, { capture: true, passive: true }));
+  ["pointerdown", "touchstart", "mousedown"].forEach(k => addEventListener(k, e => { if (e.target.closest && e.target.closest("#E .feuille :is(.cp-pal,.cp-l,.cp-form,.cp-sans .sw,.ligne>.cp-pt)")) e.stopPropagation(); }, { capture: true, passive: true }));
   document.addEventListener("submit", e => {
     const f = e.target.closest && e.target.closest(".cp-form"); if (!f) return; e.preventDefault();
     const n = f.querySelector("input").value.replace(/\s+/g, " ").trim();
