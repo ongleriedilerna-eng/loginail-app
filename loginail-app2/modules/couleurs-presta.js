@@ -115,10 +115,19 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
     const s = S_(), p = s && s.prestations && s.prestations.find(x => x.id === r.prestation_id);
     return (p && p.nom) || r.titre || null;
   }
-  function peint() {
+  /* 15/12 (Marie : « quand je swipe les semaines, les couleurs, elles viennent après. Pareil quand je swipe les jours ») :
+     la semaine / la journée voisine qu'on fait glisser (agenda-vues.js, jour-glisse.js) n'était peinte qu'APRÈS le geste
+     (ses rendez-vous ne sont pas dans S.rdv, la semaine affichée), et chaque nouveau dessin une image plus tard.
+     Maintenant : la voisine est peinte au moment où elle est fabriquée (avec ses propres rendez-vous), et le Planning
+     redessiné est peint avant que l'écran ne s'affiche (dans l'observateur, pas à l'image suivante). */
+  function peint(racine, liste) {
     const s = S_(); if (!s || !s.rdv) return;
-    E.querySelectorAll('.vue[data-p="ag"] .pap .pr[data-rdv], .vue[data-p="ag"] .av-g .av-b[data-rdv]').forEach(el => {
-      const n = nomDe(s.rdv.find(x => x.id === el.dataset.rdv)), c = n ? couleur(n) : "";
+    const par = new Map();
+    [s.tous, s.rdv, liste].forEach(l => (l || []).forEach(r => r && r.id != null && par.set(String(r.id), r)));
+    const q = racine ? ".pr[data-rdv], .av-b[data-rdv]" : '.vue[data-p="ag"] .pap .pr[data-rdv], .vue[data-p="ag"] .av-g .av-b[data-rdv]';
+    (racine || E).querySelectorAll(q).forEach(el => {
+      const r = par.get(el.dataset.rdv); if (!r) return;   /* pas connu ici (semaine voisine lue à l'avance) : on garde ce qui est posé */
+      const n = nomDe(r), c = n ? couleur(n) : "";
       if (el.style.getPropertyValue("--cp") !== c) { if (c) el.style.setProperty("--cp", c); else el.style.removeProperty("--cp"); }
     });
   }
@@ -199,7 +208,13 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
   const boot = () => { if (typeof E === "undefined" || !E) return setTimeout(boot, 200);
     /* à l'image suivante ; si l'écran ne dessine pas (onglet caché), 80 ms plus tard */
     const plus_tard = () => { if (att) return; att = requestAnimationFrame(tout); setTimeout(() => { if (att) { cancelAnimationFrame(att); tout(); } }, 80); };
-    new MutationObserver(plus_tard).observe(E, { childList: true, subtree: true });
+    /* le Planning redessiné : les couleurs tout de suite (avant l'affichage), le reste à l'image suivante */
+    new MutationObserver(() => { try { charge(); if (QUI) peint(); } catch (e) {} plus_tard(); }).observe(E, { childList: true, subtree: true });
+    /* la semaine voisine qu'on fait glisser : peinte dès qu'elle est fabriquée, avec ses rendez-vous à elle */
+    (window.__voisinDeco = window.__voisinDeco || []).push((f, j, rdv) => { charge(); if (QUI) peint(f, rdv); });
+    /* la journée voisine (jour-glisse.js passe par __agAjuste pour la mettre à l'échelle) */
+    const aj0 = window.__agAjuste;
+    if (aj0 && !aj0.cp) { window.__agAjuste = p => { aj0(p); try { charge(); if (QUI && p && p.closest(".jg-voisine")) peint(p); } catch (e) {} }; window.__agAjuste.cp = 1; }
     new MutationObserver(plus_tard).observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class"] });
     tout(); };
   boot();
