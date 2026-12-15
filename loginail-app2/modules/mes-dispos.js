@@ -955,8 +955,11 @@ html body #E#E .md.page .md-cjt[data-md=jour]{cursor:pointer;-webkit-tap-highlig
 html body #E#E .md.page .md-cjt[data-md=jour] b{transition:transform .12s ease-out,background-color .12s}
 html body #E#E .md.page .md-cjt[data-md=jour]:active b{transform:scale(.86);background-color:rgba(28,43,75,.1)}
 html body #E#E .md.page .md-cjt.auj[data-md=jour]:active b{background-color:var(--n9-nuit,#1C2B4B)}
-html body #E#E .md.page .md-cjt.long[data-md=jour] span{transition:opacity .12s ease-out,transform .12s ease-out}
-html body #E#E .md.page .md-cjt.long[data-md=jour]:active span{opacity:.5;transform:scale(.97)}
+/* en Jour, la date en entier : le fond gris arrondi est sur la ligne (pas sur le texte : « Aujourd'hui, mercredi 31 décembre » doit tenir en 320 px) */
+html body #E#E .md.page .md-cjt.long[data-md=jour]{border-radius:14px;transition:background-color .12s}
+html body #E#E .md.page .md-cjt.long[data-md=jour] span{display:inline-block;max-width:100%;transition:transform .12s ease-out}
+html body #E#E .md.page .md-cjt.long[data-md=jour]:active{background-color:rgba(28,43,75,.08)}
+html body #E#E .md.page .md-cjt.long[data-md=jour]:active span{transform:scale(.96)}
 /* la petite fenêtre « Fermer ce jour », posée sur la page (la page reste dessous, assombrie) ; monte et redescend par le même chemin */
 /* mêmes mesures que la fenêtre du Planning (fond, petite barre, titre, croix à droite, boutons), relevées le 15/12 */
 html body #E#E .md-fs{position:absolute;inset:0;z-index:30}
