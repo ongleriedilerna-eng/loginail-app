@@ -271,11 +271,12 @@ html body #E .feuille .fc>.hi-mini{order:99!important;grid-column:1/-1}
     const c2 = cible(); if (c2 && c2.type + c2.id === cle) pose(c2);
   }
   let prevu = 0;
-  const regarde = () => { if (prevu) return; prevu = requestAnimationFrame(() => { prevu = 0;
+  /* setTimeout et pas requestAnimationFrame : il marche aussi quand l'appli n'est pas au premier plan */
+  const regarde = () => { if (prevu) return; prevu = setTimeout(() => { prevu = 0;
     const c = cible(); if (!c) { MINI.cle = ""; return; }
     const cle = c.type + c.id;
     if (cle !== MINI.cle) { MINI.cle = cle; MINI.rows = null; MINI.tout = false; chargeMini(c, cle); return; }
-    if (MINI.rows) pose(c); }); };
+    if (MINI.rows) pose(c); }, 0); };
   const go = () => { if (typeof E === "undefined" || !E) return setTimeout(go, 300);
     new MutationObserver(regarde).observe(E, { childList: true, subtree: true }); regarde(); };
   go();
