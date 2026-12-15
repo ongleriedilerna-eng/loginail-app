@@ -197,7 +197,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     /* 15/12 (Marie : « pourquoi on l'a mis que quand on regarde en Jour […] et pas en 3 jours, ni en Semaine ? ») : la pause de CHAQUE jour
        (pause-souple.js : à sa place du jour, posée à la main ou placée toute seule), en bande rayée très claire derrière les rendez-vous.
        Glissée vers le haut ou le bas, elle bouge (pause-souple.js, 15/12 nuit) ; touchée, elle ouvre la fenêtre de l'heure, qui propose « Prendre comme pause » (suite.js). */
-    const pz = (j, i) => { try { const h = HOR[W(j)]; if (!window.PS || !h || !PS.regle(h)) return "";
+    const pz = (j, i) => { try { const h = HOR[W(j)]; if (!window.PS || !h || !PS.regleJ(h, j)) return "";
       const R = R7[i].filter(x => !x.entier).map(x => [x.a, x.b]), p = PS.place(h, j, R, PS.score1h(h, R, j)); if (!p) return "";
       const a = Math.max(A, p[0]), b = Math.min(B, p[1]); if (b - a < 15) return "";
       const d0 = new Date(); d0.setHours(0, 0, 0, 0);   /* les jours à venir : la bande glisse au doigt (pause-souple.js) */

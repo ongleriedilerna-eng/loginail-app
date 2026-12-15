@@ -116,7 +116,7 @@
       const deja = auj ? now.getHours() * 60 + now.getMinutes() + 60 : -1;   /* comme le site : pas dans l'heure qui vient */
       const occ = pris.map(r => [(new Date(r.debut) - d) / 60000, (new Date(r.fin) - d) / 60000, !r.cliente_id]);   /* en minutes depuis minuit de ce jour (marche aussi pour les congés de plusieurs jours) */
       /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour, elle peut bouger d'1 h */
-      if (window.PS && PS.regle(h)) { const p = PS.place(h, d, occ, PS.score1h(h, occ, d)); if (p) { pd = p[0]; pf = p[1]; } }
+      if (window.PS && (PS.regle(h) || PS.jourP(d))) { const p = PS.place(h, d, occ, PS.score1h(h, occ, d)); pd = p ? p[0] : null; pf = p ? p[1] : null; }   /* 15/12 nuit : aussi la pause d'un jour (durée choisie, ou « pas de pause ») */
       /* congés : un moment bloqué (sans cliente) couvre toute la journée → comme fermé */
       if (occ.some(z => z[2] && z[0] <= debut && z[1] >= finJ)) { jours.push({ d, i, ferme: true, conges: true, libres: [] }); continue; }
       /* deux places proposées ne se chevauchent jamais (sinon 9h, 9h30, 10h… pour une seule cliente)
