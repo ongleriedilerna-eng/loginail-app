@@ -76,6 +76,13 @@
        index.html les lit en premier (avant sa propre liste) : une couleur ajoutée un jour à T suit toute seule, sans rien écrire ailleurs */
     try { localStorage.setItem("loginail-ouv-couleurs", JSON.stringify([t.c, t.h1, t.fonce])); } catch (e) {} };
   poseTeinte();
+  /* 14/12 (Marie : « selon la couleur qu'elle met dans son app, ça modifie son app aussi, comme Snapchat ») : dans l'appli iPhone,
+     l'icône de l'écran d'accueil prend la couleur choisie (même dessin, fond = la couleur des boutons ; Ciel = l'icône de base).
+     Seulement quand elle touche une couleur (jamais à l'ouverture : Apple affiche « Vous avez modifié l'icône de Loginail » à chaque changement).
+     Les icônes et le petit outil IconeLoginail sont dans loginail-iphone (resources/icones-couleurs, apple.yml) ; sur app.loginail.fr : rien. */
+  const iconeSuit = () => { try { const c = window.Capacitor; if (!(c && c.isNativePlatform && c.isNativePlatform())) return;
+      const P = (c.Plugins && c.Plugins.IconeLoginail) || (c.registerPlugin && c.registerPlugin("IconeLoginail")); if (!P || !P.changer) return;
+      const id = teinte().id; P.changer({ nom: id === "ciel" ? null : "AppIcon-" + id }).catch(() => {}); } catch (e) {} };
 
   /* ---------- 2 · « Afficher mon fond en haut » : le fond de son site en bandeau, en haut des écrans (jamais derrière l'agenda) ---------- */
   /* avant le 16/11 ce réglage n'existait qu'avec « Mon appli à mes couleurs » allumé : on garde le choix de celles qui l'avaient */
@@ -375,7 +382,7 @@
     enHaut(f, "re", [te]);
     return enTexte(f); };
   document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-v-t]");
-    if (t) { e.stopPropagation(); if (t.dataset.vT === teinte().id) return; ecrit("loginail-appli-teinte", t.dataset.vT); poseTeinte(); rendu();
+    if (t) { e.stopPropagation(); if (t.dataset.vT === teinte().id) return; ecrit("loginail-appli-teinte", t.dataset.vT); poseTeinte(); rendu(); iconeSuit();
       try { E.animate([{ opacity: .55 }, { opacity: 1 }], { duration: 260, easing: "ease-out" }); } catch (x) {} return; }
     const bb = e.target.closest && e.target.closest("[data-v-ban]");
     if (bb) { e.stopPropagation(); const on = !ban(); ecrit("loginail-appli-bandeau", on ? "oui" : "non");

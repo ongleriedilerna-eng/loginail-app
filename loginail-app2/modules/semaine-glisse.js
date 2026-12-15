@@ -78,6 +78,7 @@
     if (g.z) g.z.style.overflowY = g.ov || "";
     if (!g.on) return;
     avale = Date.now();
+    if (!g.el.isConnected) { COLS().forEach(c => c.classList.remove("sg-ici")); return; }   /* 14/12 : la vue a changé sous le doigt (pincement) : on n'enregistre rien */
     COLS().forEach(c => c.classList.remove("sg-ici"));
     const c = g.cible, retour = msg => { g.el.classList.add("sg-pose"); g.el.classList.remove("sg-tient", "sg-non"); g.el.style.transform = ""; const h = g.el.querySelector(".av-h"); if (h) h.textContent = hm(new Date(g.r.debut)); setTimeout(() => g.el.classList.remove("sg-pose"), 200); if (msg) dit(msg); };
     if (annule || !c || +c.deb === +new Date(g.r.debut)) return retour();
@@ -106,6 +107,7 @@
   }, { capture: true, passive: true });
   addEventListener("touchmove", e => {
     if (!G) return;
+    if (e.touches.length > 1) return fin(true);   /* 14/12 : un 2e doigt = elle pince, le rendez-vous revient à sa place */
     bouge(e.touches[0].clientX, e.touches[0].clientY);
     if (G && G.on) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); }
   }, { capture: true, passive: false });

@@ -211,34 +211,71 @@
   /* 11/12 : « Ma carte cadeau » (Mon site › Ce que je propose) : la fenêtre, avec l'interrupteur et les montants proposés sur son site.
      Rangé dans le site : b.carteCadeau = { on, montants } (loginail-creer/carte-cadeau-site.js lit les deux ; 30, 50, 80 € si rien). */
   const CC_M = [20, 30, 40, 50, 80, 100, 150], CC_MAX = 4, CC_DEF = [30, 50, 80];
+  /* 14/12 (D283) : « Les prestations proposées » (3 au plus), rangées dans b.carteCadeau.prestations = [{ id, nom, prix }] ;
+     le site les montre sous les montants (« Ou une prestation »). Le prix rangé = celui du jour où elle enregistre. */
+  const CC_PMAX = 3;
   const ccLit = () => { let b = {}; try { b = JSON.parse(localStorage.getItem("loginail-brouillon")) || {}; } catch (x) {}
     const d = S.site && S.site.donnees; return d && !b.nom ? Object.assign(JSON.parse(JSON.stringify(d)), b) : b; };
   { const st = document.createElement("style");
     st.textContent = `#E .ccs-q{margin-top:16px;text-align:left}#E .ccs-q .lab{margin:0 2px 8px}
 #E .ccs-q .bs-ch{justify-content:flex-start}
 #E .fc:has([data-ccs-sw]:not(.on)) .ccs-q{opacity:.4;pointer-events:none}
+#E .ccs-autre{display:flex;align-items:center;gap:8px;margin-top:10px}
+#E .ccs-autre[hidden]{display:none}
+#E .fc .ccs-autre label{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;flex:1 1 auto!important;width:auto!important;min-width:0;height:44px;margin:0!important;padding:0 14px!important;border:1px solid rgba(30,28,27,.16);border-radius:14px;background:#fff;box-sizing:border-box}
+#E .fc .ccs-autre input{flex:1 1 auto!important;width:100%!important;min-width:0;height:auto!important;border:0!important;outline:0;background:none!important;box-shadow:none!important;font:inherit;font-size:16px!important;color:inherit;padding:0!important;margin:0!important}
+#E .fc .ccs-autre .btn{flex:none!important;width:auto!important;min-width:0!important;height:44px!important;padding:0 18px!important;margin:0!important}
+#E .bs-ch button.ccs-plus{border-style:dashed}
 #E .ccs-aide{margin:8px 2px 0;font-size:12.5px;line-height:1.45;color:var(--v-doux,#776D64);text-align:left}`;
     document.head.appendChild(st); }
+  /* 14/12 (Marie : « elle doit pouvoir aussi proposer ce qu'elle veut ») : en plus des montants tout faits, « Autre montant » = le sien,
+     en euros ronds de 1 à 999 € (ce que lit le site : carte-cadeau-site.js) ; toujours 4 au plus */
+  const ccPuce = pris => m => `<button type="button" data-ccs-m="${m}" class="${pris.includes(m) ? "on" : ""}" aria-pressed="${pris.includes(m)}">${m} €</button>`;
+  const ccDit = txt => { const z = E.querySelector(".toast"); if (z) { z.textContent = txt; z.classList.add("on"); clearTimeout(z._t); z._t = setTimeout(() => z.classList.remove("on"), 2200); } };
+  const ccAjoute = fc => { const i = fc.querySelector("[data-ccs-v]"), f = fc.querySelector(".ccs-q .bs-ch"); if (!i || !f) return;
+    const v = i.value.replace(/\D/g, ""), n = +v;
+    if (!v || n < 1 || n > 999) { ccDit("Écris un montant entre 1 et 999 €"); i.focus(); return; }
+    let b = f.querySelector(`[data-ccs-m="${n}"]`);
+    if (!(b && b.classList.contains("on")) && f.querySelectorAll(".on").length >= CC_MAX) { ccDit(CC_MAX + " montants au plus : enlève-en un d’abord"); return; }
+    if (!b) { const t = document.createElement("div"); t.innerHTML = ccPuce([])(n); b = t.firstChild;
+      const apres = [...f.querySelectorAll("[data-ccs-m]")].find(x => +x.dataset.ccsM > n); f.insertBefore(b, apres || f.querySelector("[data-ccs-autre]")); }
+    b.classList.add("on"); b.setAttribute("aria-pressed", "true");
+    i.value = ""; const z = fc.querySelector(".ccs-autre"); if (z) z.hidden = true; const a = f.querySelector("[data-ccs-autre]"); if (a) a.setAttribute("aria-expanded", "false"); };
+  document.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target.matches || !e.target.matches("[data-ccs-v]")) return; e.preventDefault(); ccAjoute(e.target.closest(".fc")); }, true);
   MSF["ms-ccsite"] = () => {
     const b = ccLit(), c = b.carteCadeau || {}, on = !!c.on;
-    const pris = (Array.isArray(c.montants) && c.montants.length ? c.montants : CC_DEF).map(Number);
+    const prisP = (Array.isArray(c.prestations) ? c.prestations : []).map(q => q && q.id);
+    const pris = (Array.isArray(c.montants) && (c.montants.length || prisP.length) ? c.montants : CC_DEF).map(Number);
     return (typeof croix === "string" ? croix : "") + `<h3>Ma carte cadeau</h3><div class="sous">Tes clientes l’offrent depuis ton site</div>
       <div class="liste" style="margin-top:14px"><div class="ligne"><div class="t">Montrer sur mon site</div><button type="button" class="sw${on ? " on" : ""}" data-ccs-sw role="switch" aria-checked="${on}" aria-label="Montrer ma carte cadeau sur mon site"></button></div></div>
       <div class="ccs-q"><div class="lab">Les montants proposés <small>${CC_MAX} au plus</small></div>
-        <div class="bs-ch">${CC_M.map(m => `<button type="button" data-ccs-m="${m}" class="${pris.includes(m) ? "on" : ""}" aria-pressed="${pris.includes(m)}">${m} €</button>`).join("")}</div>
-        <div class="ccs-aide">Ta cliente choisit un montant et t’envoie un message pour la commander. Tu l’encaisses comme d’habitude, puis tu la crées dans Réglages › Carte cadeau.</div></div>
+        <div class="bs-ch">${[...new Set(CC_M.concat(pris))].sort((x, y) => x - y).map(ccPuce(pris)).join("")}<button type="button" class="ccs-plus" data-ccs-autre aria-expanded="false">Autre montant</button></div>
+        <div class="ccs-autre" hidden><label><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Par exemple 60" data-ccs-v aria-label="Autre montant, en euros"><span>€</span></label><button type="button" class="btn" data-ccs-aj>Ajouter</button></div>
+      </div>
+      <div class="ccs-q"><div class="lab">Les prestations proposées <small>${CC_PMAX} au plus</small></div>
+        <div class="bs-ch" data-ccs-pz>${(S.prestations || []).filter(p => !(window.LOGI_PRESTA && LOGI_PRESTA.estPlus && LOGI_PRESTA.estPlus(p))).sort((x, y) => (x.ordre || 0) - (y.ordre || 0)).map(p => { const on = prisP.includes(p.id); return `<button type="button" data-ccs-p="${p.id}" class="${on ? "on" : ""}" aria-pressed="${on}">${esc(p.nom)} · ${String(+p.prix).replace(".", ",")} €</button>`; }).join("")}</div>
+        <div class="ccs-aide">Ta cliente choisit un montant ou une prestation et t’envoie un message pour la commander. Tu l’encaisses comme d’habitude, puis tu la crées dans Réglages › Carte cadeau.</div></div>
       <button class="btn" data-ccs-ok style="width:100%;margin-top:16px">Enregistrer</button>`;
   };
   document.addEventListener("click", e => { const t = e.target.closest ? e.target : null; if (!t) return;
     const sw = t.closest("[data-ccs-sw]"); if (sw) { e.stopPropagation(); const on = !sw.classList.contains("on"); sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on); return; }
+    const au = t.closest("[data-ccs-autre]"); if (au) { e.stopPropagation(); const z = au.closest(".fc").querySelector(".ccs-autre"); if (!z) return;
+      z.hidden = !z.hidden; au.setAttribute("aria-expanded", String(!z.hidden)); if (!z.hidden) z.querySelector("input").focus(); return; }
+    const aj = t.closest("[data-ccs-aj]"); if (aj) { e.stopPropagation(); ccAjoute(aj.closest(".fc")); return; }
+    const pz = t.closest("[data-ccs-p]"); if (pz) { e.stopPropagation(); const f = pz.parentElement, on = !pz.classList.contains("on");
+      if (on && f.querySelectorAll(".on").length >= CC_PMAX) { ccDit(CC_PMAX + " prestations au plus"); return; }
+      pz.classList.toggle("on", on); pz.setAttribute("aria-pressed", on); return; }
     const m = t.closest("[data-ccs-m]"); if (m) { e.stopPropagation(); const f = m.parentElement, on = !m.classList.contains("on");
       if (on && f.querySelectorAll(".on").length >= CC_MAX) { const z = E.querySelector(".toast"); if (z) { z.textContent = CC_MAX + " montants au plus : enlève-en un d’abord"; z.classList.add("on"); clearTimeout(z._t); z._t = setTimeout(() => z.classList.remove("on"), 2200); } return; }
       m.classList.toggle("on", on); m.setAttribute("aria-pressed", on); return; }
     const ok = t.closest("[data-ccs-ok]"); if (!ok) return; e.stopPropagation();
     const fc = ok.closest(".fc"), on = fc.querySelector("[data-ccs-sw]").classList.contains("on");
     const montants = [...fc.querySelectorAll("[data-ccs-m].on")].map(x => +x.dataset.ccsM).sort((x, y) => x - y);
-    if (on && !montants.length) { const z = E.querySelector(".toast"); if (z) { z.textContent = "Choisis au moins un montant"; z.classList.add("on"); clearTimeout(z._t); z._t = setTimeout(() => z.classList.remove("on"), 2200); } return; }
-    const b = ccLit(); b.carteCadeau = Object.assign({}, b.carteCadeau, { on, montants: montants.length ? montants : CC_DEF });
+    const prestations = [...fc.querySelectorAll("[data-ccs-p].on")].map(x => (S.prestations || []).find(p => p.id === x.dataset.ccsP)).filter(Boolean)
+      .slice(0, CC_PMAX).map(p => ({ id: p.id, nom: p.nom, prix: +p.prix }));
+    if (on && !montants.length && !prestations.length) { ccDit("Choisis au moins un montant ou une prestation"); return; }
+    /* que des prestations : plus de montant sur le site (un tableau vide) ; rien du tout (carte cachée) : les montants de départ */
+    const b = ccLit(); b.carteCadeau = Object.assign({}, b.carteCadeau, { on, montants: montants.length || prestations.length ? montants : CC_DEF, prestations });
     try { localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (x) { return; }
     /* comme les autres fenêtres de Mon site : l'écran et l'aperçu se remettent à jour (bon-a-savoir.js) */
     document.querySelectorAll('.vue.on[data-p="si"]').forEach(vu => { const y = vu.scrollTop; vu.innerHTML = VUES.si(); vu.scrollTop = y; });
@@ -367,7 +404,8 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
     const row = (lab, id) => { const i = fc.querySelector("#" + id); if (!i) return ""; const l = document.createElement("label"); l.className = "v9m-l"; l.innerHTML = `<span>${lab}</span>`; l.appendChild(i); return l; };
     const g1 = document.createElement("div"), g2 = document.createElement("div"); g1.className = g2.className = "v9m-g";
     [row("Prénom", "c-p"), row("Nom", "c-n"), row("Téléphone", "c-t")].forEach(x => x && g1.appendChild(x));
-    [row("E-mail", "c-e"), row("Anniversaire", "c-a")].forEach(x => x && g2.appendChild(x));
+    /* 14/12 (Marie) : la case Instagram revient (la liste reste sans Insta) */
+    [row("Instagram", "c-ig"), row("E-mail", "c-e"), row("Anniversaire", "c-a")].forEach(x => x && g2.appendChild(x));
     f.innerHTML = ""; f.style.marginTop = "0"; f.append(g1, g2);
     const oka = fc.querySelector("#c-oka"); if (oka) { const l = oka.closest("label"); l.removeAttribute("style"); l.className = "v9m-l v9m-ok"; const g3 = document.createElement("div"); g3.className = "v9m-g"; g3.appendChild(l); f.appendChild(g3); }
     const id = ok.dataset.id;

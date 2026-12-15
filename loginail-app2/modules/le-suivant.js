@@ -16,7 +16,7 @@
 
   /* ses horaires (ceux de son site, comme suite.js) : null = fermé ce jour-là ; [début, fin, début pause, fin pause] en minutes */
   const brou = () => { try { return JSON.parse(localStorage.getItem("loginail-brouillon")) || {}; } catch (e) { return {}; } };
-  const ouvert = d => { const h = (brou().horaires || [])[(d.getDay() + 6) % 7], m = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+  const ouvert = d => { const h0 = (brou().horaires || [])[(d.getDay() + 6) % 7], h = h0 && window.PS ? PS.h(h0, d) : h0 /* 14/12 pause souple */, m = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
     return h === null ? null : h && h.d && h.f ? [m(h.d), m(h.f)].concat(h.pd && h.pf ? [m(h.pd), m(h.pf)] : []) : [9 * 60, 18 * 60]; };
   const tousRdv = () => { const m = new Map(); (S.tous || []).concat(S.rdv || []).forEach(r => m.set(r.id, r)); return [...m.values()].filter(r => r.statut !== "annule"); };
   const libre = (deb, fin) => !tousRdv().some(r => new Date(r.debut) < fin && new Date(r.fin) > deb);

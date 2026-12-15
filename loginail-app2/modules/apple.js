@@ -43,9 +43,15 @@
   /* 4 · la barre du bas (D185) : plus fine quand on descend (dans n'importe quel bloc qui défile de l'écran, ex. la vue Jour),
          revient quand on remonte, en haut de l'écran ou en touchant un onglet ; la pastille rose glisse vers l'onglet choisi */
   const y0 = new WeakMap();
+  /* 14/12 (vidéos : « plus un écran sert souvent, moins il bouge ») : seulement quand c'est le DOIGT (ou la molette) qui fait défiler.
+     Quand l'appli défile toute seule (toucher un autre jour du Planning la met à la bonne heure), la barre ne bouge pas. */
+  let doigt = 0; const bouge = () => { doigt = Date.now(); };
+  addEventListener("touchmove", bouge, { capture: true, passive: true }); addEventListener("touchend", bouge, { capture: true, passive: true });
+  addEventListener("wheel", bouge, { capture: true, passive: true });
   document.addEventListener("scroll", e => {
     const v = e.target; if (!v || !v.closest || !E.contains(v) || v.closest(".ong,.feuille,.voile")) return;
     const y = v.scrollTop, d = y - (y0.get(v) || 0);
+    if (Date.now() - doigt > 1500) { if (y < 30) E.classList.remove("bas-petit"); y0.set(v, y); return; }
     if (y > v.scrollHeight - v.clientHeight) return;   /* 09/12 : le rebond de l'iPhone en bas de la liste ne fait pas revenir la barre */
     if (y < 30) { E.classList.remove("bas-petit"); y0.set(v, y); return; }
     if (d > 6) { E.classList.add("bas-petit"); y0.set(v, y); }

@@ -42,7 +42,7 @@
   /* null = fermé ou passé ; [] = complet */
   function libres(jour) {
     if (jour < auj0() || jour >= fin() || !Q || !Q.lu || jour >= Q.lu) return null;   /* pas encore lu = pas montré */
-    const hor = horaires(), h = hor[(jour.getDay() + 6) % 7];
+    const hor = horaires(), h0 = hor[(jour.getDay() + 6) % 7], h = window.PS ? PS.h(h0, jour) : h0;   /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour, elle peut bouger d'1 h */
     if (hor.length && !(h && h.d && h.f)) return null;
     const d0 = h && h.d ? enMin(h.d) : 9 * 60, f = h && h.f ? enMin(h.f) : 19 * 60;
     const pd = h && h.pd && h.pf ? enMin(h.pd) : null, pf = pd != null ? enMin(h.pf) : null;
@@ -106,7 +106,7 @@
     return `<div class="pq-mois"><button data-pq-m="-1"${avantOk ? "" : " disabled"} aria-label="Mois d'avant">‹</button><b>${grand(ML[m.getMonth()])} ${m.getFullYear()}</b><button data-pq-m="1"${apresOk ? "" : " disabled"} aria-label="Mois d'après">›</button></div>${g}</div>`;
   }
   function heures() {
-    if (!Q.occ) return `<div class="pq-vide">Un instant…</div>`;
+    if (!Q.occ) return `<div class="pq-vide">Je regarde tes heures libres…</div>`;
     if (!Q.jour) return "";
     const L = libres(Q.jour) || [];
     return `<div class="pq-lab">Libre le ${court(Q.jour)}</div>` + (L.length ? `<div class="pq-h">${L.map(m => `<button data-pq-h="${m}"${m === Q.h ? ' class="sug"' : ""}>${hx(m)}</button>`).join("")}</div>` : `<div class="pq-vide">Plus rien de libre ce jour-là.</div>`)

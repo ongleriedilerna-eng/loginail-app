@@ -92,6 +92,7 @@ html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition
   }
   function referme(f) {
     arrete(f); const c = f.querySelector(".fc");
+    if (Date.now() - (E.__giFerme || 0) < 400) return fin();   /* 14/12 : fermée en la glissant à droite (gestes-iphone.js) : elle est déjà sortie, elle ne revient pas dans le rond */
     if (doux.matches || !src || !src.isConnected || !src.getClientRects().length) {
       const a = f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "ease-in", fill: "forwards" }); a.onfinish = fin; return; }
     if (c) { c.style.transformOrigin = milieu(f, c);

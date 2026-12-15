@@ -33,7 +33,7 @@
   /* le début du premier trou assez long pour cette durée, ce jour-là (en minutes de la journée), ou null */
   function trou(j, duree) {
     if (typeof window.__jourComplet === "function" && window.__jourComplet(j)) return null;
-    const h = hor(j); if (!h) return null;
+    const h0 = hor(j); if (!h0) return null; const h = window.PS ? PS.h(h0, j) : h0;   /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour, elle peut bouger d'1 h */
     let a = mn(h.d) ?? 540; const b = mn(h.f) ?? 1140, pd = mn(h.pd), pf = mn(h.pf);
     if (meme(j, new Date())) { const n = new Date(); a = Math.max(a, Math.ceil((n.getHours() * 60 + n.getMinutes() + 30) / 15) * 15); }
     const pris = [...new Map([...(S.rdv || []), ...(S.tous || [])].map(r => [r.id, r])).values()]

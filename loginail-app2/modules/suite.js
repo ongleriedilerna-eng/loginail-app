@@ -17,7 +17,7 @@
   const tous = () => S.tous || [], bon = r => r.cliente_id && r.statut !== "annule";
   const brou = () => { try { return JSON.parse(localStorage.getItem("loginail-brouillon")) || {}; } catch (e) { return {}; } };
   /* les heures d'ouverture du jour (celles de son site, sinon 9h–18h) */
-  const ouvert = d => { const h = (brou().horaires || [])[(d.getDay() + 6) % 7], m = t => +t.slice(0, 2) * 60 + +t.slice(3, 5); return h === null ? null : h && h.d && h.f ? [m(h.d), m(h.f)].concat(h.pd && h.pf ? [m(h.pd), m(h.pf)] : []) : [9 * 60, 18 * 60]; };
+  const ouvert = d => { const h0 = (brou().horaires || [])[(d.getDay() + 6) % 7], h = h0 && window.PS ? PS.h(h0, d) : h0 /* 14/12 pause souple */, m = t => +t.slice(0, 2) * 60 + +t.slice(3, 5); return h === null ? null : h && h.d && h.f ? [m(h.d), m(h.f)].concat(h.pd && h.pf ? [m(h.pd), m(h.pf)] : []) : [9 * 60, 18 * 60]; };
   const prisLe0 = (d, sauf) => prisLe(d, sauf);
   const prisLe = (d, sauf) => S.rdv.concat(tous()).filter((r, i, l) => r.id !== sauf && r.statut !== "annule" && memeJour(new Date(r.debut), d) && l.findIndex(x => x.id === r.id) === i);
   const libre = (deb, fin, sauf) => !prisLe(deb, sauf).some(r => new Date(r.debut) < fin && new Date(r.fin) > deb);
@@ -143,7 +143,7 @@
     let dur = 0; try { const LP = window.LOGI_PRESTA; const l = (typeof prestasDispo === "function" ? prestasDispo() : []).filter(p => !(LP && LP.estPlus && LP.estPlus(p))).map(p => +p.duree).filter(d => d > 0); dur = l.length ? Math.min(...l) : 0; } catch (e) {}
     dur = Math.max(30, dur || 60);
     const ouv = enMinCG(h.d), fin = enMinCG(h.f), murs = du.map(r => [(new Date(r.debut) - x) / 6e4, (new Date(r.fin) - x) / 6e4]);
-    if (h.pd && h.pf) murs.push([enMinCG(h.pd), enMinCG(h.pf)]);
+    { /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour, elle peut bouger d'1 h */ const hj = window.PS ? PS.h(h, x, null, murs.slice()) : h; if (hj.pd && hj.pf) murs.push([enMinCG(hj.pd), enMinCG(hj.pf)]); }
     for (let d = ouv; d + dur <= fin; d += 15) if (!murs.some(z => z[0] < d + dur && z[1] > d)) return false;
     return true; };
   const CAD_CG = '<svg class="cg-lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -319,11 +319,20 @@
   E.addEventListener("touchmove", e => coteG(e.touches[0].clientX), { capture: true, passive: true });
   document.addEventListener("mousemove", e => coteG(e.clientX), true);
   const finG = async () => { if (!G) return; clearTimeout(G.t); const g = G; G = null; if (g.sc) g.sc.style.overflowY = g.ov || ""; if (!g.on) return; avale = Date.now(); g.el.classList.remove("su-tient");
+    if (!g.el.isConnected) { rendu(); return; }   /* 14/12 : la vue a changé sous le doigt (pincement) : on n'enregistre rien */
     const mn = Math.round(g.dy / (g.ech || R) * 30); if (!mn) { g.el.style.transform = ""; return; } const deb = new Date(+new Date(g.r.debut) + mn * 60000), fin = new Date(+new Date(g.r.fin) + mn * 60000);
     if (!memeJour(deb, new Date(g.r.debut)) || deb.getHours() * 60 + deb.getMinutes() < OUV || !libre(deb, fin, g.r.id)) { rendu(); return dit(libre(deb, fin, g.r.id) ? "Trop tôt ou trop tard" : "Ce créneau est déjà pris"); }
     const { error } = await sb.from("rendez_vous").update({ debut: deb.toISOString(), fin: fin.toISOString() }).eq("id", g.r.id); if (error) { rendu(); return dit("Oups, ça n’a pas marché. Réessaie."); }
     /* 11/12 (D263) : le bandeau « Déplacé à … » + « Annuler » (modules/historique.js) remplace « Décalé à … ✓ » */
     await chargeSemaine(); chargeVisites(); rendu(); if (window.hiDeplace) hiDeplace(g.r.id, g.r.debut, deb); else dit("Décalé à " + hh(deb) + " ✓"); };
+  /* 14/12 (Marie : « quand elle pince l'écran, faut vraiment pas que ça clique sur un rendez-vous, des fois ça lui change le rendez-vous ») :
+     un 2e doigt = elle pince, ce n'est plus un déplacement : le rendez-vous lâché revient à sa place, rien n'est enregistré.
+     Avant, le rendez-vous restait « tenu » en cachette après le pincement (la vue redessinée l'avait enlevé, son lâcher n'arrivait plus) :
+     le geste suivant, même pour faire défiler, le déplaçait pour de vrai. */
+  const annuleG = () => { if (!G) return; clearTimeout(G.t); const g = G; G = null; if (g.sc) g.sc.style.overflowY = g.ov || ""; if (g.on) { avale = Date.now(); g.el.classList.remove("su-tient"); g.el.style.transform = ""; const b = g.el.querySelector("strong"); if (b) b.textContent = hm(new Date(g.r.debut)) + " – " + hm(new Date(g.r.fin)); } };
+  window.__annuleGlisseJour = annuleG;
+  addEventListener("touchstart", e => { if (e.touches.length > 1) annuleG(); }, { capture: true, passive: true });
+  addEventListener("touchmove", e => { if (G && (e.touches.length > 1 || !G.el.isConnected)) annuleG(); }, { capture: true, passive: true });
   E.addEventListener("touchstart", e => { const el = e.target.closest(".pap .pr[data-rdv]"); if (el && e.touches.length === 1) debutG(el, e.touches[0].clientY, e.touches[0].clientX); }, { passive: true });
   E.addEventListener("touchmove", e => bougeG(e.touches[0].clientY, e), { passive: false });
   document.addEventListener("touchmove", e => { if (G && G.on && e.cancelable) e.preventDefault(); }, { passive: false });
@@ -625,6 +634,9 @@ html body #E#E .feuille .s5-deux .btn.s5-part:active{transform:scale(.97)}
 .ms2-pont .ms2-x{top:calc(env(safe-area-inset-top) + 9px)!important;background:rgba(255,255,255,.72)!important;-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);
   box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 8px 18px -10px rgba(0,0,0,.45)!important;font-size:0!important;display:grid;place-items:center;transition:transform .1s ease-out;-webkit-tap-highlight-color:transparent}
 .ms2-pont .ms2-x::before{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;background:linear-gradient(45deg,transparent calc(50% - .9px),#1E1C1B 0 calc(50% + .9px),transparent 0),linear-gradient(-45deg,transparent calc(50% - .9px),#1E1C1B 0 calc(50% + .9px),transparent 0)}
+/* 14/12 (Marie : « à gauche, c'est toujours la flèche pour revenir en arrière » ; « Oui, une flèche ») : le rond de gauche du studio devient une flèche ‹
+   (« J'ai fini » reste à droite, comme sur iPhone) ; même geste qu'avant : on revient à Mon site */
+.ms2-pont .ms2-x::before{width:15px;height:15px;margin:-7.5px 0 0 -8.5px;background:#1E1C1B;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M9 1.8L3.8 7l5.2 5.2' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M9 1.8L3.8 7l5.2 5.2' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .ms2-pont .ms2-x:active{transform:scale(.9)}
 .ms2-pont .ms2-x{transition:transform .1s ease-out,opacity .2s ease}.ms2-pont.sansX .ms2-x{opacity:0;pointer-events:none}
 @media (prefers-reduced-transparency:reduce){.ms2-pont .ms2-x{background:#fff!important;-webkit-backdrop-filter:none;backdrop-filter:none}}

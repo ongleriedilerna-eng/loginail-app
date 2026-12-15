@@ -49,7 +49,6 @@ html.v9 body #E .vue[data-p="ag"] .pap>:is(.pr,.v-pause){left:70px;right:16px}
 ${AG} .pap .pr.eg-passe{opacity:.5!important}
 /* un rendez-vous court = une ligne : l'heure en gris puis le prénom (maquette .rdv.court) */
 ${AG} .pap .pr.v-une{display:flex!important;flex-direction:row!important;align-items:center!important;gap:0!important;padding:0 10px 0 14px!important;white-space:nowrap}
-${AG} .pap .pr.v-une::before{top:5px!important;bottom:5px!important}
 ${AG} .pap .pr.v-une>b{order:2;flex:0 1 auto;min-width:0;font-size:14px!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${AG} .pap .pr.v-une>span{order:1;flex:none;display:block!important;font-size:0!important;line-height:0!important;margin:0 8px 0 0!important;overflow:visible!important}
 ${AG} .pap .pr.v-une>span>strong{font:400 14px/1.2 Jost,sans-serif!important;color:var(--n9-gris)!important}
@@ -97,16 +96,18 @@ ${AG} .av-m.v9-m>small{padding:6px 0 0!important;line-height:19px!important}
 
 /* ===== Semaine (maquette .sem-resume, .sem-carte) ===== */
 ${AG} .k:not(.v9-jour):has(+.av-g),${AG} .av-g~.k:not(.v9-jour){font:400 14px Jost,sans-serif!important;color:var(--n9-gris)!important;margin:0 -2px 10px!important;padding:0!important;text-transform:none!important;letter-spacing:0!important}
-${AG} .av-g{margin-left:-10px!important;margin-right:-10px!important;border-radius:22px!important;background:#fff!important;box-shadow:0 1px 0 rgba(31,43,64,.04)!important}
+/* 14/12 (D287, Marie : « Oui, je la garde ») : 3 jours et Semaine sans le cadre blanc : la grille est posée sur le fond de l’écran, comme Jour et Mois (plus de fond blanc, d’arrondi, d’ombre ni de contour) ; plus de teinte sur la colonne du jour */
+${AG} .av-g{margin-left:-10px!important;margin-right:-10px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 ${AG} .av-g>.av-tj{font:400 11.5px/1.2 Jost,sans-serif!important;color:var(--n9-gris)!important;background:none!important;border-radius:10px!important}
 ${AG} .av-g>.av-tj.auj{color:var(--n9-nuit)!important;font-weight:500!important;background:none!important}
+${AG} .av-g.defile>.av-tj,${AG} .av-g.defile>em{position:sticky;top:0;border-radius:0!important;background:var(--v-c,#EEF3F8)!important}
+${AG} .av-g.defile>em{height:54px!important}   /* le coin des heures aussi haut que la ligne des jours (54 px, fix-planning) : rien ne dépasse dessous */   /* le haut avec les jours reste collé quand on fait défiler (fix-planning le remettait en position normale : il partait avec les rendez-vous) */
 ${AG} .av-g>.av-tj b{width:28px!important;height:28px!important;margin:2px auto 0!important;font:500 16px/28px Jost,sans-serif!important;color:var(--n9-nuit)!important;background:none!important}
 ${AG} .av-g>.av-tj.auj b{background:var(--n9-nuit)!important;color:#fff!important}
 ${AG} .av-g>.av-tj.v9-sel:not(.auj) b{background:var(--n9-past)!important}
-${AG} .av-g>.av-col.auj{background:color-mix(in srgb,var(--n9-ciel,#C8E6FC) 18%,transparent)!important}
-${AG} .av-g>.av-col.ferme{background:rgba(31,43,64,.035)!important}
+${AG} .av-g>.av-col.ferme{background:rgba(28,43,75,.03)!important}
 ${AG} .av-g .av-hh i{font:400 11px Jost,sans-serif!important;color:#98A2B3!important;font-style:normal!important}
-${AG} .av-g .av-b{border-radius:10px!important;background:color-mix(in srgb,var(--n9-ciel,#C8E6FC) 55%,#fff)!important;color:var(--n9-gris)!important;padding:3px 3px 0 4px!important;box-shadow:none!important;border:0!important}
+${AG} .av-g .av-b{border-radius:4px!important;background:color-mix(in srgb,var(--n9-ciel,#C8E6FC) 55%,#fff)!important;color:var(--n9-gris)!important;padding:3px 3px 0 4px!important;box-shadow:none!important;border:0!important}
 ${AG} .av-g .av-b>.av-h{font:400 9.5px/1.18 Jost,sans-serif!important;color:var(--n9-nuit)!important}
 ${AG} .av-g .av-b>.av-n{font:500 10px/1.15 Jost,sans-serif!important;color:var(--n9-nuit)!important}
 ${AG} .av-g .av-b>.av-p{font:400 9.5px/1.18 Jost,sans-serif!important;color:var(--n9-gris)!important}
@@ -117,7 +118,6 @@ ${AG} .av-g .av-b.eg-passe{opacity:.55!important}
 html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc.eg-passe:not(.fixp-ferme),html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b.bloc.perso.eg-passe{background:color-mix(in srgb,var(--n9-nuit,#1F2B40) 30%,#fff)!important}
 /* 12/12 (Marie, vidéo : « ça clignait chelou, les rendez-vous perso ») : plus de fondu de 0,3 s vers le pâli ; à chaque dessin de la semaine
    (glisser, relecture), le perso passé repartait foncé puis pâlissait en fondu = un clignotement */
-html.v9 body #E#E .vue[data-p="ag"] .pap .pr.v-bloc.eg-passe:not(.fixp-ferme)::before{background:rgba(255,255,255,.5)}
 ${AG} .av-g .av-b.eg-suiv{background:var(--n9-bleu)!important}
 ${AG} .av-g .av-b.eg-suiv>span{color:#fff!important}
 ${AG} .av-g .av-b.eg-suiv>.av-p{color:rgba(255,255,255,.8)!important}

@@ -483,7 +483,7 @@ function feuilleCliente(id) {
   const w = id && (S.vis || {})[id];
   ouvre(`<h3>${id ? esc(nomCli(c)) : "Nouvelle fiche"}</h3>${w && (w.n || w.proch) ? `<div class="sous" style="text-align:left;margin:4px 0 0">${w.n ? w.n + " visite" + (w.n > 1 ? "s" : "") + (w.der ? " · dernière le " + jourCourt(w.der) : "") : "Aucune visite"}${w.proch ? " · prochain rendez-vous le " + jourCourt(w.proch) : ""}</div>` : ""}<div class="form" style="margin-top:12px">
     <label>Prénom<input id="c-p" value="${esc(c.prenom)}" autocomplete="off" autocapitalize="words"></label><label>Nom<input id="c-n" value="${esc(c.nom)}" autocomplete="off" autocapitalize="words"></label>
-    <label>Téléphone<input id="c-t" value="${esc(c.telephone)}" inputmode="tel"></label><label>E-mail<input id="c-e" value="${esc(c.email)}" inputmode="email"></label>
+    <label>Téléphone<input id="c-t" value="${esc(c.telephone)}" inputmode="tel"></label><label>Instagram<input id="c-ig" value="${c.instagram ? "@" + esc(c.instagram) : ""}" placeholder="@son.compte" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label><label>E-mail<input id="c-e" value="${esc(c.email)}" inputmode="email"></label>
     <label><span>Anniversaire <small>facultatif</small></span><input id="c-a" type="date" value="${esc(c.anniversaire || "")}"></label></div>
     <label style="display:flex;align-items:center;gap:10px;margin:12px 2px 0;font-size:13.5px;text-align:left"><input id="c-oka" type="checkbox" ${c.ok_sms_anniv ? "checked" : ""} style="width:20px;height:20px;flex:none">Lui envoyer un SMS pour son anniversaire (accord donné)</label>
     <div class="lab2">Notes</div><textarea class="msg" id="c-no" rows="1" placeholder="Par exemple : aime les formes amande">${esc(c.notes)}</textarea>
@@ -545,7 +545,9 @@ const prixBouge = r => { if (prixDe(r.prix) == null) return true; const t = Stri
   return prestasDuSite().some(p => t.includes(p.nom) && LOGI_PRESTA.type(p) !== "fixe"); };
 const finalDe = () => { const s = String($("#k-prix", E)?.value || "").replace(/[\s€]/g, "").replace(",", "."); return /^\d+(\.\d{1,2})?$/.test(s) ? +s : null; };
 /* 01/12 (D182) : payé en partie (ou en entier) avec une carte cadeau (modules/cartes.js) : déjà encaissée le jour où elle a été vendue, on ne la compte pas une 2e fois */
-const ccDe = (r, f) => K.cc ? Math.round(Math.min(+K.cc.reste || 0, Math.max(0, (f || 0) - (r.acompte_paye ? +r.acompte || 0 : 0))) * 100) / 100 : 0;
+/* 14/12 (D283) : une carte « prestation » paie la prestation EN ENTIER, même si son prix a monté depuis la vente (le plus grand entre
+   ce qui a été payé et le prix d'aujourd'hui, __ccEnc.prix) ; jamais plus que le total : une option en plus reste à payer */
+const ccDe = (r, f) => K.cc ? Math.round(Math.min(K.cc.presta && window.__ccEnc && __ccEnc.prix ? __ccEnc.prix(K.cc) : +K.cc.reste || 0, Math.max(0, (f || 0) - (r.acompte_paye ? +r.acompte || 0 : 0))) * 100) / 100 : 0;
 const aPayer = (r, f) => Math.round(Math.max(0, (f || 0) - (r.acompte_paye ? +r.acompte || 0 : 0) - ccDe(r, f)) * 100) / 100;
 const ecritEuros = n => euros(n) || "0 €";
 function majFinal() {
@@ -601,7 +603,9 @@ async function encaisser(total) {
     /* 23/11 (D109) : les petits plus ajoutés à la fin du rendez-vous changent aussi son titre (modules/prestations-rdv.js) */
     if (prixDe(r.prix) !== total || r._neuf) { const { error } = await deuxFois(() => sb.from("rendez_vous").update(r._neuf ? { prix: total, titre: r.titre } : { prix: total }).eq("id", r.id)); if (error) return oups(error); r.prix = total; delete r._neuf; r._d109 = null; }
     const details = Object.assign(lg, { cliente: nomRdv(r), date_presta: d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), lignes: window.__lignesTicket ? __lignesTicket(r, total) : [{ nom: titreRdv(r) || "Prestation", prix: total, qte: 1 }] });
-    if (cc > 0) { details.lignes = details.lignes.concat([{ nom: "Payé avec la carte cadeau n° " + String(K.cc.numero).padStart(4, "0") + " (déjà encaissée)", prix: -cc, qte: 1 }]); details.carte_cadeau = { id: K.cc.id, numero: String(K.cc.numero).padStart(4, "0"), montant: cc }; }
+    if (cc > 0 && K.cc.presta && window.__ccEnc && __ccEnc.libre && !(await __ccEnc.libre(K.cc))) {
+      K.cc = null; const z = document.getElementById("k-cc"); if (z) z.innerHTML = __ccEnc.ligne(r); majFinal(); return dit("Cette carte a déjà servi"); }
+    if (cc > 0) { details.lignes = details.lignes.concat([{ nom: "Payé avec la carte cadeau n° " + String(K.cc.numero).padStart(4, "0") + (K.cc.presta ? " · " + K.cc.presta : "") + " (déjà encaissée)", prix: -cc, qte: 1 }]); details.carte_cadeau = { id: K.cc.id, numero: String(K.cc.numero).padStart(4, "0"), montant: cc }; }
     /* 2) le ticket : son numéro est redemandé si un autre téléphone vient de prendre le même (règle « un numéro = un ticket » du serveur) */
     let error = null;
     for (let i = 0; i < 3 && !t; i++) {
@@ -664,7 +668,7 @@ function feuilleCaisse() {
     <div class="liste" style="margin-top:10px">${montantAvant() ? `<div class="ligne" data-a="avant"><div class="t">Avant Loginail<span>Touche pour modifier</span></div><em>${euros(montantAvant())}</em><span class="fl">›</span></div>` : ""}${[["especes", "Espèces"], ["carte", "Carte"], ["virement", "Virement"]].map(x => `<div class="ligne"><div class="t">${x[1]}</div><em>${euros(par(x[0])) || "0 €"}</em></div>`).join("")}<div class="ligne"><div class="t">Acomptes en ligne</div><em>${euros(enl) || "0 €"}</em></div></div>
     <div class="liste" style="margin-top:10px"><div class="ligne"><div class="t">À déclarer à l’URSSAF<span>Le total du mois, prêt pour ta déclaration</span></div><em>${euros(totalMois()) || "0 €"}</em></div></div>
     <button class="btn" data-a="livre" style="margin-top:12px">Télécharger mon livre des recettes</button>
-    <div class="k">Aujourd’hui</div>${auj.length ? `<div class="liste">${auj.map(t => `<div class="ligne" data-a="qr-voir" data-t="${t.id}"><div class="t">${esc(t.details?.cliente || "")}<span>${esc((t.details?.lignes || [])[0]?.nom || "")}, ${NOM_MOYEN[t.moyen] || ""}</span></div><em>${euros(t.total)}</em><span class="fl">›</span></div>`).join("")}</div>` : '<div class="blanche vide"><b>Rien encaissé aujourd’hui</b><span>Les tickets apparaissent ici.</span></div>'}`);
+    <div class="k">Aujourd’hui</div>${auj.length ? `<div class="liste">${auj.map(t => `<div class="ligne" data-a="qr-voir" data-t="${t.id}"><div class="t">${esc(t.details?.cliente || "")}<span>${esc((t.details?.lignes || [])[0]?.nom || "")}, ${NOM_MOYEN[t.moyen] || ""}</span></div><em>${euros(t.total)}</em><span class="fl">›</span></div>`).join("")}</div>` : '<div class="blanche vide"><b>Rien encaissé aujourd’hui</b><span>Pour encaisser, touche le rendez-vous de ta cliente dans ton Planning, puis « Encaisser ».</span></div>'}`);
 }
 function feuilleAvant() { const a = avantLog(), m = new Date(), v = a && +a.montant ? euros(+a.montant).replace(" €", "") : "";
   ouvre(`<h3>Déjà encaissé avant Loginail</h3><div class="sous">Tout ce que tu as encaissé depuis le 1er ${MOIS[m.getMonth()]}, avant d’utiliser l’appli : espèces, carte et virement.</div>
@@ -686,7 +690,7 @@ function feuilleLivre() {
 async function livreDesRecettes(an, mois /* null = toute l'année */) {
   const de = new Date(an, mois == null ? 0 : mois, 1), a = mois == null ? new Date(an + 1, 0, 1) : new Date(an, mois + 1, 1);
   const nomP = mois == null ? "l’année " + an : MOIS[mois] + " " + an;
-  dit("Un instant…");
+  dit("Je prépare ton livre des recettes…");
   const { data, error } = await toutLire(() => sb.from("tickets").select("*").gte("cree_le", de.toISOString()).lt("cree_le", a.toISOString()).order("cree_le", { ascending: true }));   /* 04/12 (T-50) : plus de 1 000 tickets = toutes les pages */
   if (error) return oups(error);
   const L = (data || []).slice().sort((x, y) => new Date(x.cree_le) - new Date(y.cree_le));
@@ -720,7 +724,7 @@ MSF["ms-photos"] = () => { const b = brouillon() || {}, L = (b.photos || []).map
   return `<h3>Photos de mes ongles</h3><div class="sous">Elles s’affichent dans « Réalisations » sur ton site</div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${L.map(([p, i]) => `<div style="position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#EFEAE4"><img src="${esc(p.url.startsWith("..") ? p.url.slice(1) : p.url)}" alt="" style="width:100%;height:100%;object-fit:cover"><button data-a="ph-x" data-i="${i}" aria-label="Enlever" style="position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(30,28,27,.75);color:#fff;font-size:15px;line-height:26px;padding:0;cursor:pointer">×</button></div>`).join("")}</div>
     <input type="file" accept="image/*" multiple hidden id="ph-in"><button class="btn" data-a="ph-ajout" style="margin-top:14px">Ajouter des photos</button>`; };
-E.addEventListener("change", ev => { if (ev.target.id !== "ph-in") return; const fs = [...ev.target.files].slice(0, 12); let n = fs.length; if (!n) return; dit("Un instant…");
+E.addEventListener("change", ev => { if (ev.target.id !== "ph-in") return; const fs = [...ev.target.files].slice(0, 12); let n = fs.length; if (!n) return; dit(n > 1 ? "J’ajoute tes " + n + " photos…" : "J’ajoute ta photo…");
   fs.forEach(f => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
     const b = brouillon() || {}; b.photos = b.photos || []; b.photos.push({ url: c.toDataURL("image/jpeg", .8), auteurs: [] }); localStorage.setItem("loginail-brouillon", JSON.stringify(b));
     if (--n === 0) { ouvre(MSF["ms-photos"]()); dit("Photos ajoutées ✓"); rendu(); } }; im.src = r.result; }; r.readAsDataURL(f); }); });
@@ -737,11 +741,29 @@ E.addEventListener("change", ev => { if (ev.target.id !== "ph-in") return; const
 /* 21/11 : une seule mise à jour par image, même si elle tape vite ; la case n'est plus refaite (voir garde) */
 let _rc = 0; E.addEventListener("input", ev => { if (ev.target.id === "cherche") { S.cherche = ev.target.value; if (_rc) return; _rc = requestAnimationFrame(() => { _rc = 0; rendu(); const i = $("#cherche", E); if (i && document.activeElement !== i) { const pos = i.value.length; i.focus(); i.setSelectionRange(pos, pos); } }); } });
 /* 04/12 (T-45) : les boutons d'app2.js protégés du double toucher (__unSeul, modules/fix-donnees-memoire.js) ; « encaisser-ok » se protège déjà lui-même */
+const PLACE = {}, GARDE_PLACE = new Set(["cl", "re"]);
+/* la place = la ligne en haut de l'écran (sa fiche ou son texte) et sa hauteur : on revient sur la même ligne, même si la liste a bougé de quelques pixels */
+const placeDe = v => { const r = v.getBoundingClientRect(), x = r.left + Math.min(120, r.width / 3);
+  for (let y = r.top + 140; y < r.bottom - 100; y += 24) { const e = document.elementFromPoint(x, y), l = e && e.closest && e.closest("[data-cli],.ligne,button,[data-a]");
+    if (l && v.contains(l)) return { y: v.scrollTop, cle: l.dataset.cli ? '[data-cli="' + l.dataset.cli + '"]' : null, txt: l.dataset.cli ? null : (l.textContent || "").trim().slice(0, 40), haut: l.getBoundingClientRect().top - r.top }; }
+  return { y: v.scrollTop }; };
+const remetPlace = (v, pl) => { if (!v || !pl) return; let l = pl.cle ? v.querySelector(pl.cle) : null;
+  if (!l && pl.txt) l = [...v.querySelectorAll(".ligne,button,[data-a]")].find(e => (e.textContent || "").trim().slice(0, 40) === pl.txt);
+  if (!l) { v.scrollTop = pl.y; return; } const d = (l.getBoundingClientRect().top - v.getBoundingClientRect().top) - pl.haut; if (Math.abs(d) > 1) v.scrollTop += d; };
 const GARDE_1 = new Set(["nouveau-ok", "cli-ok", "presta-ok", "presta-suppr", "statut", "rdv-suppr", "decaler-ok", "site-ok", "salon-ok", "caisse-sw", "avant-ok", "resa-sw", "export", "livre-dl"]);
 E.addEventListener("click", async ev => {
   const t = ev.target;
   const hr = t.closest("[data-href]"); if (hr) { if (hr.hasAttribute("data-neuf")) window.open(hr.dataset.href, "_blank", "noopener"); else location.href = hr.dataset.href; return; }
-  const go = t.closest("[data-go]"); if (go) { S.onglet = go.dataset.go; ferme(); rendu(); E.querySelector(".vue.on").scrollTop = 0; return; }
+  /* 14/12 (vidéos : « revenir au même endroit de la liste ») : Clientèle et Réglages gardent leur place quand on change d'onglet et qu'on revient ;
+     toucher l'onglet où l'on est déjà remonte en haut (comme sur l'iPhone). Les autres onglets repartent en haut, comme avant. */
+  const go = t.closest("[data-go]"); if (go) { const v0 = E.querySelector(".vue.on"), de = S.onglet, vers = go.dataset.go;
+    if (v0 && de && GARDE_PLACE.has(de)) PLACE[de] = placeDe(v0);
+    S.onglet = vers; ferme(); rendu(); const v1 = E.querySelector(".vue.on"); if (!v1) return;
+    const pl = vers !== de && GARDE_PLACE.has(vers) && PLACE[vers];
+    v1.scrollTop = pl ? pl.y : 0;
+    if (pl) { let mis = v1.scrollTop, fini = false; const recale = () => { const v = E.querySelector(".vue.on"); if (fini || !v || v !== v1) return; if (Math.abs(v.scrollTop - mis) > 2 && Math.abs(v.scrollTop - pl.y) > 2 && Math.abs(v.scrollTop - mis) < 80) { fini = true; return; } remetPlace(v, pl); mis = v.scrollTop; };
+      v1.addEventListener("touchstart", () => { fini = true; }, { once: true, passive: true }); requestAnimationFrame(recale); setTimeout(recale, 120); setTimeout(recale, 400); }
+    return; }
   const jr = t.closest("[data-jour]"); if (jr) { S.jour = new Date(jr.dataset.jour); rendu(); return; }
   const rd = t.closest("[data-rdv]"); if (rd) return feuilleRdv(rd.dataset.rdv);
   const cl = t.closest("[data-cli]"); if (cl) return feuilleCliente(cl.dataset.cli);
@@ -827,7 +849,7 @@ E.addEventListener("click", async ev => {
     else if (k === "cli-ok") { const v = { prenom: majMots($("#c-p", E).value.trim()), nom: majMots($("#c-n", E).value.trim()) || null, telephone: $("#c-t", E).value.trim() || null, email: $("#c-e", E).value.trim() || null, anniversaire: $("#c-a", E).value || null, notes: $("#c-no", E).value.trim() || null, ok_sms_anniv: !!($("#c-oka", E) && $("#c-oka", E).checked), instagram: igPropre($("#c-ig", E) && $("#c-ig", E).value) || null };
       if (!$("#c-ig", E)) delete v.instagram;   /* 09/12 (Marie) : plus de case Instagram ; on ne touche pas à celui déjà enregistré */
       if (!v.prenom && v.instagram) v.prenom = "@" + v.instagram;   /* 21/11 : une cliente venue par Insta, sans prénom connu */
-      if (!v.prenom) return dit("Écris au moins son prénom"); const id = a.dataset.id;
+      if (!v.prenom) return dit("Écris au moins son prénom ou son Instagram");   /* 14/12 (Marie : « je peux plus mettre l’Instagram ? ») : la case Instagram revient */ const id = a.dataset.id;
       /* 04/12 (T-48) : la case « Notes » cachée (ou pas touchée) ne réécrit plus le bloc des notes : une dette ou un point de fidélité noté entre-temps reste */
       { const tn = $("#c-no", E); if (id && tn && (tn.style.display === "none" || tn.value === tn.defaultValue)) delete v.notes; }
       const { data: ligne, error } = id ? await sb.from("clientes").update(v).eq("id", id).select().maybeSingle() : await sb.from("clientes").insert(v).select().single(); if (error) return oups(error);

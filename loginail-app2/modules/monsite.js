@@ -97,7 +97,7 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
   MS.rgk=PAGEX;
   document.querySelectorAll('.ecran[data-v="rgk"] .vue[data-p="si"]').forEach(vu=>vu.innerHTML=PAGEX());
   /* feuille 1 : univers, forme, couleur, clair/foncé, fond */
-  const ronds=b=>{setTimeout(()=>__ajusteRonds(),60);setTimeout(()=>__ajusteRonds(),400);if(!window.F100)return '<div class="sous">Chargement des fonds…</div>';const D=FONDS100;const l=F100.liste("Tous");
+  const ronds=b=>{setTimeout(()=>__ajusteRonds(),60);setTimeout(()=>__ajusteRonds(),400);if(!window.F100)return '<div class="sous">J’ouvre les fonds…</div>';const D=FONDS100;const l=F100.liste("Tous");
     return `<div class="ms2-ronds"><button data-ms2="fond" data-v=""${b.fond?"":' class="on"'}>Aucun</button>${l.map(i=>`<button data-ms2="fond" data-v="${D.f[i][0].replace(/"/g,"&quot;")}"${D.f[i][0]===b.fond?' class="on"':""}>${F100.rond(i)}</button>`).join("")}</div>`};
   MSF["ms-style2"]=()=>{const b=lit();chargeF();return croix+`<h3>Style, couleur et fond</h3><div class="sous">Chaque choix change ton site tout de suite</div>
     <div class="lab" style="margin-top:12px">Partir d’un univers</div><div class="ms2-p">${UNIV.map((u,i)=>`<button data-ms2="univ" data-v="${i}"${u[0]===b.univers?' class="on"':""}>${u[0]}</button>`).join("")}</div>
@@ -130,11 +130,18 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
   /* 09/11 : les pages de loginail.fr (cartes à glisser, personnalisation, présentoir) s'ouvrent par-dessus l'appli ; on leur passe le site, elles le renvoient modifié */
   const LOCAL=/^https?:$/.test(location.protocol)&&location.hostname!=="app.loginail.fr",SITE=LOCAL?"../":"https://loginail.fr/",SITEO=LOCAL?location.origin:"https://loginail.fr";
   const ouvre=(e,v)=>{let o=e.querySelector(".ms2-grand");if(o)o.remove();o=document.createElement("div");o.className="ms2-grand ms2-pont";
-    o.innerHTML=`<iframe title="Mon site"></iframe><button class="ms2-x" aria-label="Fermer">×</button>`;e.appendChild(o);
+    o.innerHTML=`<iframe title="Mon site"></iframe><button class="ms2-x" aria-label="Retour">‹</button>`;e.appendChild(o);
     /* 02/12 (Marie : « que l'animation démarre plus vite ») : le studio occupe tout le téléphone en se chargeant ; on le lance 0,2 s après,
        pour que le logo et les premiers charms soient déjà partis (ils continuent ensuite tout seuls) */
-    const fr=o.querySelector("iframe"),src=`${SITE}appli-pont.html?p=${v}&t=${Date.now()}`;requestAnimationFrame(()=>setTimeout(()=>{if(fr.isConnected)fr.src=src},200));
+    const fr=o.querySelector("iframe"),src=`${SITE}appli-pont.html?p=${v}${v==="perso"&&persoVue()?"&vu=1":""}&t=${Date.now()}`;requestAnimationFrame(()=>setTimeout(()=>{if(fr.isConnected)fr.src=src},200));
     o.querySelector(".ms2-x").onclick=()=>ferme(e)};
+  /* 15/12 (D293) : le nouvel écran Personnaliser (loginail.fr/loginail-creer/glisse.html) montre une visite foncée la 1re fois.
+     Elle est retenue PAR COMPTE, comme la visite de l'appli (D176) : user_metadata.visite_perso (+ ce téléphone) ; on lui dit « &vu=1 ». */
+  const CLEP=()=>"loginail-visite-perso-"+((typeof S!=="undefined"&&S.user&&S.user.id)||"");
+  const persoVue=()=>{try{if(typeof S!=="undefined"&&S.user&&S.user.user_metadata&&S.user.user_metadata.visite_perso)return true;return !!localStorage.getItem(CLEP())}catch(_){return false}};
+  addEventListener("message",m=>{if(m.origin!==SITEO||!m.data||m.data.loginail!=="visite-perso-vue")return;
+    try{localStorage.setItem(CLEP(),String(Date.now()))}catch(_){}
+    try{if(typeof S==="undefined"||!S.user||window.SB_DEMO)return;S.user.user_metadata=Object.assign({},S.user.user_metadata,{visite_perso:true});sb.auth.updateUser({data:{visite_perso:true}}).catch(()=>{})}catch(_){}});
   addEventListener("message",m=>{if(m.origin!==SITEO||!m.data||typeof m.data!=="object")return;
     if(m.data.loginail==="pret"){const f=[...document.querySelectorAll(".ms2-grand iframe")].find(x=>x.contentWindow===m.source);if(f)f.contentWindow.postMessage({loginail:"brouillon",br:lit()},SITEO)}
     if(m.data.loginail==="enregistre"&&m.data.br){ecrit(Object.assign(lit(),m.data.br));document.querySelectorAll(".ecran").forEach(ferme);try{dit("Mon site est à jour ✓")}catch(_){}}});

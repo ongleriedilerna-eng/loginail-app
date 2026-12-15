@@ -119,7 +119,7 @@
     return p && p.matches(VUE) && !E.classList.contains("fe") ? p : null; };
 
   const prend = (p, t) => {
-    stop();
+    stop(); if (window.__annuleGlisseJour) window.__annuleGlisseJour();
     G = { p, d0: ecart(t), H0: hauteur(p), y: milieu(t), m: heureSous(p, milieu(t)) };
     E.classList.add("pz-en-cours");
   };
@@ -155,9 +155,12 @@
   const fin = e => {
     if (!G) return;
     if (e.touches && e.touches.length) { e.stopImmediatePropagation(); return; }   /* un doigt reste posé : on attend qu'il se lève */
-    const p = G.p, y = G.y; G = null; E.classList.remove("pz-en-cours");
+    const p = G.p, y = G.y; G = null; E.classList.remove("pz-en-cours"); avale = Date.now();
     if (!FIXE) revient(p, y);
   };
+  /* 14/12 (Marie) : juste après un pincement en Jour, pas de « toucher » qui ouvrirait un rendez-vous ou un créneau */
+  let avale = 0;
+  window.addEventListener("click", e => { if (Date.now() - avale < 400 && e.target.closest && e.target.closest('.vue[data-p="ag"]')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   window.__pzBouge = bouge; window.__pzFin = fin;   /* 09/12 : pincer-vues.js les appelle quand le doigt est posé sur une vue redessinée */
   window.addEventListener("touchend", fin, true);
   window.addEventListener("touchcancel", fin, true);

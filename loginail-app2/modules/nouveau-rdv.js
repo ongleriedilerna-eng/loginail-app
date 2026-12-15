@@ -78,6 +78,7 @@
     if (hor.length && !(h && h.d && h.f)) { if (!quandMeme) return null; ferme = true; h = null; }
     const l = ferme ? largeur(hor) : null;
     const d0 = l ? l.d0 : h && h.d ? enMin(h.d) : 9 * 60, f = l ? l.f : h && h.f ? enMin(h.f) : 19 * 60;
+    /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour, elle peut bouger d'1 h */ if (h && window.PS) h = PS.h(h, jour);
     const pd = h && h.pd && h.pf ? enMin(h.pd) : null, pf = pd != null ? enMin(h.pf) : null;
     const now = new Date(), deja = meme(jour, now) ? now.getHours() * 60 + now.getMinutes() : -1;
     const j1 = +jour + J, occ = [], pris = [];
@@ -471,7 +472,9 @@
       <label class="nr-champ">${ico.loupe}<input id="nr-cherche-p" type="text" placeholder="Chercher une prestation" autocomplete="off" aria-label="Chercher une prestation"></label><div class="nr-tl"></div></div></div>`);
     const f = E.querySelector(".feuille"); if (f) f.classList.add("nr-f");
     /* 09/12 soir (Marie : « une flèche en haut à gauche, exactement comme font Apple ») : la croix devient une flèche de retour, en haut à gauche */
-    const rx = f && f.querySelector(":scope>.fc>.fe-x"); if (rx) { rx.classList.add("fe-retour"); rx.setAttribute("aria-label", "Retour"); }
+    /* 14/12 (Marie : « à gauche, c'est toujours la flèche pour revenir en arrière, et à droite, c'est la croix ») : la croix RESTE une croix, à droite ;
+       la flèche ‹ à gauche est posée par fleche-retour.js seulement quand on vient d'une autre fenêtre (fiche d'une cliente, « Une place pour… »),
+       et elle y ramène. Ouverte depuis le Planning ou l'Accueil : la croix seule. (Avant : la croix devenait une flèche et il n'y avait plus de croix.) */
     dessine();
   }
   window.ouvreNouveauRdv = ouvrir;
@@ -696,7 +699,9 @@
 /* 09/12 soir : la flèche de retour en haut à gauche (Apple) ; le titre se pousse à droite de la flèche */
 html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour{left:16px!important;right:auto!important}
 html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M9 1.8L3.8 7l5.2 5.2' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M9 1.8L3.8 7l5.2 5.2' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
-#E .feuille.nr-f .nr>.nr-tete{padding:0 2px 0 56px;min-height:34px}
+#E .feuille.nr-f .nr>.nr-tete{padding:0 56px 0 2px;min-height:34px}
+/* 14/12 : la croix est à droite (place gardée à droite du titre) ; la flèche ‹ à gauche seulement si on vient d'une autre fenêtre : le titre se pousse alors */
+#E .feuille.nr-f>.fc:has(>.rf-ret) .nr>.nr-tete{padding-left:56px}
 /* 12/12 (Marie, capture : le rond ‹ 7 px plus haut que « Nouveau rendez-vous ») : la ligne du titre a la hauteur du rond (34 px, sans marge en haut),
    le titre est donc centré sur lui ; tout ce qui suit remonte de 7 px, la case de la cliente garde 13 px d'air sous le rond.
    12/12 (Marie : « ça touche l'écriture Nouveau, la flèche ») : le titre commençait à 0,3 px du rond → 12 px d'air (marge 44 → 56 px) */

@@ -63,6 +63,21 @@
   const NEUF = PARCOURS || /[?&]salon-neuf/.test(location.search); if (NEUF) { DB.prestations = []; DB.clientes = []; DB.rendez_vous = []; DB.sites = []; DB.profils[0].nom_salon = ""; if (PARCOURS) { DB.profils[0].prenom = ""; DB.profils[0].ville = ""; DB.profils[0].telephone = ""; } try { localStorage.removeItem("loginail-brouillon"); } catch (e) {} }
   try { const g = NEUF ? null : JSON.parse(localStorage.getItem("loginail-demo-db7") || "null"); if (g && g.j === AUJ && g.DB && g.DB.clientes && !/[?&]dix/.test(location.search)) DB = g.DB; } catch (e) {}
   if (!DB.liste_attente) DB.liste_attente = NEUF ? [] : ATT0;
+  /* 14/12 MAQUETTE pause souple (?souple ou ?essai-demo) : la journée de Marie du mercredi (capture du 14/12), posée sur le prochain mercredi (celui de la semaine en cours si on est avant) : ouvert 8 h – 19 h, pause 12 h – 14 h,
+     Marie 15 h, Lea 16 h 30, Eva 17 h 30 ; le reste de la semaine ne change pas */
+  if (!NEUF && /[?&](souple|essai-demo)/.test(location.search)) try {
+    const D0 = DB.sites[0].donnees; D0.horaires = [0, 1, 2, 3, 4, 5].map(() => ({ d: "08:00", f: "19:00", pd: "12:00", pf: "14:00" })).concat([null]);
+    const me = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ((3 - now.getDay() + 7) % 7) + (now.getDay() === 3 ? 7 : 0)), mj = me.toDateString();
+    DB.rendez_vous = DB.rendez_vous.filter(r => new Date(r.debut).toDateString() !== mj);
+    const T = DB.rendez_vous.find(r => r.statut === "prevu") || DB.rendez_vous[0];
+    [["Marie", 15, 0, 80], ["Lea", 16, 30, 60], ["Eva", 17, 30, 80]].forEach((x, n) => {
+      let c = DB.clientes.find(c => c.prenom === x[0] && c.id.startsWith("sc")); if (!c) { c = Object.assign({}, DB.clientes[0], { id: "sc" + n, prenom: x[0], nom: "", telephone: "06 00 00 00 2" + n }); DB.clientes.push(c); }
+      const deb = new Date(me.getFullYear(), me.getMonth(), me.getDate(), x[1], x[2]);
+      DB.rendez_vous.push(Object.assign({}, T, { id: "sr" + n, cliente_id: c.id, titre: "Pose américaine", debut: iso(deb), fin: iso(new Date(deb.getTime() + x[3] * 60000)), statut: "prevu", source: null, prix: 60 }));
+    });
+    DB.prestations = DB.prestations.concat(DB.prestations.some(p => p.nom === "Pose américaine") ? [] : [Object.assign({}, DB.prestations[0], { id: "spa", nom: "Pose américaine", duree_min: 90, prix: 60 })]);
+    D0.prestations = (D0.prestations || []).filter(p => p.nom !== "Pose américaine").concat([{ nom: "Pose américaine", prix: 60, duree: 90 }]);
+  } catch (e) { console.error(e); }
   let nid = 1000 + Math.floor(Math.random() * 9e5), numero = 12; const uid = () => "d" + (++nid), copie = o => JSON.parse(JSON.stringify(o));
   const joint = (t, r) => { const o = copie(r); if (t === "rendez_vous") { const c = DB.clientes.find(x => x.id === r.cliente_id), p = DB.prestations.find(x => x.id === r.prestation_id);
     o.clientes = c ? { id: c.id, prenom: c.prenom, nom: c.nom, telephone: c.telephone } : null; o.prestations = p ? { id: p.id, nom: p.nom } : null; }
@@ -84,7 +99,10 @@
     run() { const T = DB[this.t] || (DB[this.t] = []); let rows;
       if (this.op === "insert") { rows = [].concat(this.v).map(v => Object.assign({ id: uid(), cree_le: iso(new Date()) }, this.t === "rendez_vous" ? { statut: "prevu" } : {}, v)); T.push(...rows); }
       else if (this.op === "upsert") { const cle = this.t === "sites" ? "pro_id" : "id"; rows = [].concat(this.v).map(v => { const a = T.find(r => r[cle] === v[cle]); if (a) return Object.assign(a, v); const n = Object.assign({ id: uid() }, v); T.push(n); return n; }); }
-      else { rows = T.filter(r => this.f.every(f => f(r))); if (this.op === "update") rows.forEach(r => { if (this.t === "rendez_vous") noteHisto(r, this.v); Object.assign(r, this.v); }); if (this.op === "delete") DB[this.t] = T.filter(r => !rows.includes(r)); }
+      else { rows = T.filter(r => this.f.every(f => f(r))); if (this.op === "update") rows.forEach(r => { if (this.t === "rendez_vous") noteHisto(r, this.v);
+        /* 14/12 (D283) : comme le serveur (sql/61-carte-prestation.sql), une carte prestation déjà utilisée ne sert pas une 2e fois */
+        if (this.t === "cartes_cadeaux" && r.presta && +r.reste === 0 && +this.v.reste === 0 && "utilisations" in this.v) throw new Error("carte deja utilisee");
+        Object.assign(r, this.v); }); if (this.op === "delete") DB[this.t] = T.filter(r => !rows.includes(r)); }
       if (this.op !== "select") garde();
       rows = rows.map(r => joint(this.t, r));
       this.o.slice().reverse().forEach(([c, asc]) => rows.sort((a, b) => { const x = a[c] ?? "", y = b[c] ?? ""; return (x > y ? 1 : x < y ? -1 : 0) * (asc ? 1 : -1); }));

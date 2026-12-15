@@ -32,6 +32,12 @@ html #E .feuille>.cb-bande::after{content:"";position:absolute;left:0;right:0;to
     const suiv = x.nextElementSibling, t0 = suiv ? suiv.getBoundingClientRect().top : 0;
     const cf = getComputedStyle(f), padT = px(cf.paddingTop);
     x.classList.add("cb-tient");
+    /* 14/12 (Marie : « à gauche c'est toujours la flèche, à droite c'est la croix ») : dans une fenêtre « en lignes » (pas en colonne ni en grille :
+       Mes infos légales, Mon bilan, Modifier le rendez-vous, un jour du Planning…), la croix tenue en haut restait un bouton « dans la ligne »,
+       « margin-left:auto » ne la poussait pas à droite : elle partait à GAUCHE, par-dessus la flèche de retour. Une croix posée « par-dessus »
+       (absolue) est toujours un bloc ; tenue en haut, elle le reste. */
+    const dsp = getComputedStyle(x).display;
+    if (/^inline/.test(dsp)) x.style.setProperty("display", dsp === "inline-flex" ? "flex" : dsp === "inline-grid" ? "grid" : "block", "important");
     x.style.setProperty("margin-bottom", -H + "px", "important");
     x.style.setProperty("top", (T - padT) + "px", "important");     /* collée à la même hauteur qu'avant */
     const d = suiv ? suiv.getBoundingClientRect().top - t0 : 0;                      /* le titre ne bouge pas d'un pixel */

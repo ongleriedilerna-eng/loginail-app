@@ -207,7 +207,8 @@
   const places = (d, R) => { const h = horaires()[(d.getDay() + 6) % 7], d0 = new Date(d); d0.setHours(0, 0, 0, 0);
     const du = R.filter(r => r.statut !== "annule" && new Date(r.debut) < plusJours(d0, 1) && new Date(r.fin) > d0), pris = du.filter(r => r.cliente_id && memeJour(new Date(r.debut), d0)).length;
     if (!h || !h.d || !h.f) return { pris, libres: 0 };
-    const debut = mn(h.d), finJ = mn(h.f), pd = h.pd ? mn(h.pd) : null, pf = h.pf ? mn(h.pf) : null, occ = du.map(r => [(new Date(r.debut) - d0) / 6e4, (new Date(r.fin) - d0) / 6e4, !r.cliente_id]);
+    const debut = mn(h.d), finJ = mn(h.f), occ = du.map(r => [(new Date(r.debut) - d0) / 6e4, (new Date(r.fin) - d0) / 6e4, !r.cliente_id]);
+    /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour, elle peut bouger d'1 h */ const hj = window.PS ? PS.h(h, d0, null, occ) : h, pd = hj.pd ? mn(hj.pd) : null, pf = hj.pf ? mn(hj.pf) : null;
     if (occ.some(z => z[2] && z[0] <= debut && z[1] >= finJ)) return { pris: 0, libres: 0 };   /* congés */
     const now = new Date(), auj = memeJour(d0, now), passe = d0 < new Date(now.getFullYear(), now.getMonth(), now.getDate()), D = dureeMin(), pas = Math.ceil(D / 30) * 30, deja = auj ? now.getHours() * 60 + now.getMinutes() : -1;
     let libres = 0, der = -1e9;

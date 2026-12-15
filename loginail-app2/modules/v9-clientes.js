@@ -183,7 +183,8 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
     const pris = (data || []).filter(r => r.statut !== "annule"), H = donnees().horaires || [], dur = laDuree(), now = new Date(), out = [];
     const colle = typeof window.colleDispos === "function" ? window.colleDispos : null;
     for (let d = new Date(de); d < a; d = plusJours(d, 1)) {
-      const h = H[(d.getDay() + 6) % 7]; if (!h || !h.d || !h.f) continue;
+      const h0 = H[(d.getDay() + 6) % 7]; if (!h0 || !h0.d || !h0.f) continue;
+      /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour, elle peut bouger d'1 h */ const h = window.PS ? PS.h(h0, d, null, pris.map(r => [(new Date(r.debut) - d) / 6e4, (new Date(r.fin) - d) / 6e4])) : h0;
       const auj = memeJour(d, now); if (d < now && !auj) continue;
       const debut = enMin(h.d), fin = enMin(h.f), pd = h.pd ? enMin(h.pd) : null, pf = h.pf ? enMin(h.pf) : null;
       const deja = auj ? now.getHours() * 60 + now.getMinutes() + 60 : -1;

@@ -116,7 +116,27 @@
 #E .cc-l .pc{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--v-acc,#B5475E) 30%,color-mix(in srgb,var(--v-acc,#B5475E) 78%,#000))}
 #E .cc-l .pc:after{content:"";position:absolute;top:0;bottom:0;right:22%;width:5px;background:rgba(255,255,255,.85)}
 @media (prefers-reduced-motion:reduce){#E .cc-carte.ruban .noeud{animation:none}}
-@media (prefers-reduced-motion:reduce){#E .cf-p.pop,#E .cf-mini i.pop,#E .cc-carte .us{animation:none}#E .cf-p,#E .cf-mini i{transition:none}}`;
+@media (prefers-reduced-motion:reduce){#E .cf-p.pop,#E .cf-mini i.pop,#E .cc-carte .us{animation:none}#E .cf-p,#E .cf-mini i{transition:none}}
+/* 14/12 (D283) · carte cadeau PRESTATION : choix « Un montant / Une prestation », liste des prestations, nom en grand sur la carte (sans prix) */
+#E .cc-seg{position:relative;display:flex;padding:3px;border-radius:12px;background:rgba(28,43,75,.08)}
+#E .cc-seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:9px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);transition:transform .32s cubic-bezier(.32,.72,0,1)}
+#E .cc-seg.p i{transform:translateX(100%)}
+#E .cc-seg button{position:relative;flex:1;min-height:38px;border:0;border-radius:9px;background:none;font:inherit;font-size:15px;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#E .cc-seg button.on{font-weight:500}
+#E .cc-pr{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 14px;border:0;border-top:1px solid #ECE6E1;background:none;font:inherit;font-size:15px;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#E .cc-bl>.cc-pr:first-child{border-top:0}
+#E .cc-pr:active{background:rgba(28,43,75,.04)}
+#E .cc-pr .o{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #CBD3DE;display:grid;place-items:center;transition:background .18s,border-color .18s}
+#E .cc-pr .o svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6);transition:opacity .18s,transform .22s cubic-bezier(.3,1.4,.5,1)}
+#E .cc-pr.on .o{background:var(--v-acc,#1C2B4B);border-color:var(--v-acc,#1C2B4B)}
+#E .cc-pr.on .o svg{opacity:1;transform:none}
+#E .cc-pr .t{flex:1;min-width:0}
+#E .cc-pr .e{white-space:nowrap;color:#776D64}
+#E .cc-pr.on .e{color:inherit;font-weight:500}
+#E .cc-carte.ruban .pm{font:300 30px/1.08 Jost,sans-serif;letter-spacing:-.02em;max-width:64%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;margin-top:4px}
+#E .cc-carte.ruban .pm.vide{opacity:.55}
+#E .cc-carte.ruban .mid{display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){#E .cc-seg i,#E .cc-pr .o,#E .cc-pr .o svg{transition:none}}`;
   document.head.appendChild(st);
 
   const esc2 = s => (typeof esc === "function" ? esc(s) : String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
@@ -214,6 +234,12 @@
   const expiree = c => c.valable_jusqu && c.valable_jusqu < isoJour(new Date());
   const enCours = c => +c.reste > 0 && !expiree(c);
   const MOY = { especes: "Espèces", carte: "Carte", virement: "Virement" };
+  /* 14/12 (D283) : une carte « prestation » (presta = son nom, presta_id) : le prix n'est JAMAIS écrit sur la carte ni sur l'image ;
+     elle sert une seule fois ; le jour J elle paie la prestation en entier, même si son prix a monté (prixAuj) */
+  const estP = c => !!(c && c.presta);
+  /* ses prestations, dans son ordre ; jamais les options seules (nail art, chrome… : LOGI_PRESTA.estPlus, comme Partager mes dispos) */
+  const PRESTAS = () => { const LP = window.LOGI_PRESTA; return (S.prestations || []).filter(p => !(LP && LP.estPlus && LP.estPlus(p))).sort((a, b) => (a.ordre || 0) - (b.ordre || 0)); };
+  const prixAuj = c => { const p = (S.prestations || []).find(x => x.id === c.presta_id) || (S.prestations || []).find(x => x.nom === c.presta); return p ? +p.prix : +c.montant; };
   async function charge(force) {
     if (G.liste && !force) return G.liste; if (G.charge && !force) return G.charge;
     G.charge = (async () => { try { const { data, error } = await sb.from("cartes_cadeaux").select("*").order("numero", { ascending: false }); if (error) throw error; G.liste = data || []; G.erreur = false; }
@@ -225,14 +251,16 @@
     const reste = c.reste != null ? +c.reste : +c.montant, entame = reste < +c.montant && reste > 0, m = euro(c.montant).replace(" €", "");
     const date = c.valable_jusqu ? dateFr(c.valable_jusqu) : "";
     return `<div class="cc-carte ruban"><i class="reflet"></i><i class="rv"></i><svg class="noeud" viewBox="0 0 84 64" aria-hidden="true"><defs><linearGradient id="ccSat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".86"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></linearGradient></defs><path d="M39 33 31 62l6-4 4 5 1-29z" fill="url(#ccSat)"/><path d="M45 33l8 28-6-3-4 5-1-29z" fill="url(#ccSat)" opacity=".9"/><path d="M42 31C30 6 6 6 9 22c2 11 18 12 33 9z" fill="url(#ccSat)"/><path d="M42 31C54 6 78 6 75 22c-2 11-18 12-33 9z" fill="url(#ccSat)" opacity=".92"/><path d="M40 29C31 16 18 13 15 19M44 29c9-13 22-16 25-10" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="42" cy="31" rx="6.5" ry="7.5" fill="#fff"/><ellipse cx="42" cy="31" rx="6.5" ry="7.5" fill="none" stroke="#000" stroke-opacity=".08"/></svg><div class="haut"><span class="salon">${esc2(nomSalon())}</span><span class="n">n° ${c.numero ? num(c) : "····"}</span></div>
-      <div class="m">${m}<span>€</span></div>
-      <div class="bas"><div class="qui"><b>Pour ${esc2(c.pour || "…")}</b>${c.de ? `<small>De la part de ${esc2(c.de)}</small>` : ""}</div><div class="d">${entame ? `<small>Reste</small>${euro(reste)}` : `<small>Valable jusqu’au</small>${date}`}</div></div>
+      ${estP(c) || c.sorte === "presta" ? `<div class="mid"><div class="pm${c.presta ? "" : " vide"}">${esc2(c.presta || "Choisis la prestation")}</div></div>` : `<div class="m">${m}<span>€</span></div>`}
+      <div class="bas"><div class="qui"><b>Pour ${esc2(c.pour || "…")}</b>${c.de ? `<small>De la part de ${esc2(c.de)}</small>` : ""}</div><div class="d">${entame && !estP(c) ? `<small>Reste</small>${euro(reste)}` : `<small>Valable jusqu’au</small>${date}`}</div></div>
       ${montrerUs && !enCours(c) ? `<div class="us"><span>${+c.reste > 0 ? "Expirée" : "Utilisée"}</span></div>` : ""}</div>`;
   }
   /* ce qui est écrit sous la carte (la loi) : nom, adresse, téléphone du salon pris dans les Réglages */
   const adresseSalon = () => { const lg = typeof legal === "function" ? legal() : {}, t = (S.profil && S.profil.telephone) || ((S.site && S.site.donnees && (S.site.donnees.telephone || S.site.donnees.tel)) || "");
     return [lg.adresse, t].filter(Boolean).join(" · "); };
-  const condTexte = c => ({ titre: `Carte cadeau n° ${num(c)} · ${euro(c.montant)} sur toutes les prestations de ${nomSalon()}.`,
+  const condTexte = c => estP(c) ? ({ titre: `Carte cadeau n° ${num(c)} · ${c.presta}, chez ${nomSalon()}.`,
+    corps: `Faite le ${dateFr(c.faite_le || new Date())}, valable jusqu'au ${dateFr(c.valable_jusqu)} inclus. À utiliser sur rendez-vous, en une seule fois. La prestation est garantie, même si son prix change. Pour une autre prestation : plus chère, la différence est à payer ; moins chère, la différence n'est pas rendue. Ni remboursable, ni échangeable contre de l'argent.`,
+    salon: nomSalon(), adr: adresseSalon() }) : ({ titre: `Carte cadeau n° ${num(c)} · ${euro(c.montant)} sur toutes les prestations de ${nomSalon()}.`,
     corps: `Faite le ${dateFr(c.faite_le || new Date())}, valable jusqu'au ${dateFr(c.valable_jusqu)} inclus. À utiliser sur rendez-vous, en une ou plusieurs fois : le reste est gardé sur la carte jusqu'à cette date ; si la prestation coûte plus, la différence est à payer. Ni remboursable, ni échangeable contre de l'argent.`,
     salon: nomSalon(), adr: adresseSalon() });
   const conditions = c => { const t = condTexte(c); return `<div class="cc-cond"><b>${esc2(t.titre)}</b> ${esc2(t.corps)} <b>${esc2(t.salon)}</b>${t.adr ? " · " + esc2(t.adr) : ""}</div>`; };
@@ -268,40 +296,47 @@
     const lib = W * .64, reste = c.reste != null ? +c.reste : +c.montant, entame = reste < +c.montant && reste > 0;
     x.fillStyle = "#fff"; x.textBaseline = "alphabetic"; x.textAlign = "left";
     x.font = "500 16px Jost, sans-serif"; x.fillText(coupe(x, nomSalon(), lib), 20, 35);
-    const mt = euro(c.montant).replace(" €", ""); x.font = "300 60px Jost, sans-serif"; if ("letterSpacing" in x) x.letterSpacing = "-2.1px"; x.fillText(mt, 20, 111);
-    const lm = x.measureText(mt).width; if ("letterSpacing" in x) x.letterSpacing = "0px"; x.font = "300 27px Jost, sans-serif"; x.fillText("€", 20 + lm + 4, 111 - 23);
+    if (estP(c)) { x.font = "300 30px Jost, sans-serif"; if ("letterSpacing" in x) x.letterSpacing = "-.6px";
+      const mots = String(c.presta).split(" "), ls = []; let cur = ""; mots.forEach(w => { const t = cur ? cur + " " + w : w; if (x.measureText(t).width > lib - 20 && cur) { ls.push(cur); cur = w; } else cur = t; }); if (cur) ls.push(cur);
+      const l2 = ls.slice(0, 2); if (ls.length > 2) l2[1] = coupe(x, ls.slice(1).join(" "), lib - 20);
+      const y0 = l2.length > 1 ? 84 : 100; l2.forEach((t, i) => x.fillText(t, 20, y0 + i * 32)); if ("letterSpacing" in x) x.letterSpacing = "0px"; }
+    else { const mt = euro(c.montant).replace(" €", ""); x.font = "300 60px Jost, sans-serif"; if ("letterSpacing" in x) x.letterSpacing = "-2.1px"; x.fillText(mt, 20, 111);
+    const lm = x.measureText(mt).width; if ("letterSpacing" in x) x.letterSpacing = "0px"; x.font = "300 27px Jost, sans-serif"; x.fillText("€", 20 + lm + 4, 111 - 23); }
     x.font = "500 14.5px Jost, sans-serif"; x.fillText(coupe(x, "Pour " + (c.pour || ""), W * .68 - 20), 20, c.de ? Hc - 53 : Hc - 38);
     x.globalAlpha = .8; x.font = "400 11.5px Jost, sans-serif"; if (c.de) x.fillText(coupe(x, "De la part de " + c.de, W * .68 - 20), 20, Hc - 38);
-    x.fillText(entame ? "Reste " + euro(reste) : "Valable jusqu’au " + dateFr(c.valable_jusqu), 20, Hc - 19); x.globalAlpha = 1;
+    x.fillText(entame && !estP(c) ? "Reste " + euro(reste) : "Valable jusqu’au " + dateFr(c.valable_jusqu), 20, Hc - 19); x.globalAlpha = 1;
     /* les conditions : le titre et le nom du salon en plus foncé */
     x.textAlign = "left"; let y = Hc + 10 + 11;
     L.forEach(l => { l.forEach(o => { x.font = (o.g ? "500" : "400") + " 10.5px Jost, sans-serif"; x.fillStyle = o.g ? "#1E1C1B" : "#4A4440"; x.fillText(o.w, 14 + o.lx, y); }); y += 15.2; });
     x.restore(); x.strokeStyle = "#ECE6E1"; x.lineWidth = 1; rr(x, .5, .5, W - 1, H - 1, 16); x.stroke();
     return await new Promise(r => cv.toBlob(b => r(b), "image/png"));
   }
-  const texteCad = c => `Bonjour ${c.pour || ""}, voici votre carte cadeau de ${euro(c.montant)}${c.de ? " de la part de " + c.de : ""}, valable jusqu'au ${dateFr(c.valable_jusqu)} chez ${nomSalon()}. Réservez quand vous voulez !`.replace(/\s+/g, " ");
+  const texteCad = c => estP(c) ? `Bonjour ${c.pour || ""}, voici votre carte cadeau pour une prestation « ${c.presta} »${c.de ? " de la part de " + c.de : ""}, valable jusqu'au ${dateFr(c.valable_jusqu)} chez ${nomSalon()}. Réservez quand vous voulez !`.replace(/\s+/g, " ") : `Bonjour ${c.pour || ""}, voici votre carte cadeau de ${euro(c.montant)}${c.de ? " de la part de " + c.de : ""}, valable jusqu'au ${dateFr(c.valable_jusqu)} chez ${nomSalon()}. Réservez quand vous voulez !`.replace(/\s+/g, " ");
 
   /* ---------- les écrans (dans la fenêtre du bas) ---------- */
   let VUE = { e: "liste", id: null }, N = null;
   const retour = (vers, txt) => `<button class="cc-retour" data-cc="${vers}">${sv(IC.ret)}${txt}</button>`;
   const exemple = () => ({ montant: 50, reste: 50, pour: "Léa", de: "Julien", numero: 7, valable_jusqu: isoJour(plusMois(new Date(), 12)) });
   const ligneCarte = c => { const fin = !enCours(c), r = +c.reste;
-    return `<button class="cc-l${fin ? " fin" : ""}" data-cc="ouvre" data-id="${c.id}"><span class="pc"></span><div class="t">${esc2(c.pour || "—")}${c.de ? " · de " + esc2(c.de) : ""}<small>${fin ? (r > 0 ? "Expirée le " + dateFr(c.valable_jusqu) : "Utilisée" + (c.utilisee_le ? " le " + dateFr(c.utilisee_le) : "")) : (r < +c.montant ? `Reste ${euro(r)} · ` : "") + "jusqu'au " + dateFr(c.valable_jusqu)} · n° ${num(c)}</small></div><span class="e">${euro(c.montant)}</span></button>`; };
+    return `<button class="cc-l${fin ? " fin" : ""}" data-cc="ouvre" data-id="${c.id}"><span class="pc"></span><div class="t">${esc2(c.pour || "—")}${c.de ? " · de " + esc2(c.de) : ""}<small>${fin && estP(c) ? esc2(c.presta) + " · " : ""}${fin ? (r > 0 ? "Expirée le " + dateFr(c.valable_jusqu) : "Utilisée" + (c.utilisee_le ? " le " + dateFr(c.utilisee_le) : "")) : (estP(c) ? esc2(c.presta) + " · " : r < +c.montant ? `Reste ${euro(r)} · ` : "") + "jusqu'au " + dateFr(c.valable_jusqu)} · n° ${num(c)}</small></div><span class="e">${euro(c.montant)}</span></button>`; };
   function ecranListe() {
     const pro = PRO(), L = G.liste || [], cours = L.filter(enCours), fins = L.filter(c => !enCours(c));
     return `<h3>Carte cadeau</h3><div class="sous">Tes clientes l’offrent, tu l’encaisses tout de suite.</div>${carteCad(exemple())}<p class="cc-leg">Ta carte, à tes couleurs</p>
       ${pro ? `<div style="margin-top:14px"><button class="cc-btn" data-cc="creer">${sv(IC.plus)}Créer une carte cadeau</button></div>
-        ${G.liste == null ? `<div class="cc-vide">Un instant…</div>` : G.erreur && !L.length ? `<div class="cc-k">Mes cartes</div><div class="cc-bl"><div class="cc-vide">Tes cartes ne se chargent pas. Vérifie ta connexion et réessaie.</div></div>`
+        ${G.liste == null ? `<div class="cc-vide">Je cherche tes cartes cadeaux…</div>` : G.erreur && !L.length ? `<div class="cc-k">Mes cartes</div><div class="cc-bl"><div class="cc-vide">Tes cartes ne se chargent pas. Vérifie ta connexion et réessaie.</div></div>`
         : `<div class="cc-k">En cours</div><div class="cc-bl">${cours.length ? cours.map(ligneCarte).join("") : `<div class="cc-vide">Aucune pour l’instant.</div>`}</div>
           ${fins.length ? `<div class="cc-k">Utilisées</div><div class="cc-bl">${fins.slice(0, 30).map(ligneCarte).join("")}</div>` : ""}`}`
       : `<div style="margin-top:14px"><button class="cc-btn" data-pro-ouvre>Créer mes cartes avec Loginail Plus</button></div>
         <p class="cc-leg">Montant, numéro, date limite et conditions de la loi s’écrivent tout seuls. La vente s’écrit dans ta caisse.</p>`}`;
   }
   function ecranCreer() {
-    const n = N, fin = isoJour(plusMois(new Date(), n.duree)), apercu = Object.assign({}, n, { valable_jusqu: fin, reste: n.montant });
+    const n = N, fin = isoJour(plusMois(new Date(), n.duree)), apercu = Object.assign({}, n, { valable_jusqu: fin, reste: n.montant }), P = n.sorte === "presta";
     return `${retour("liste", "Carte cadeau")}<h3>Nouvelle carte</h3><div id="cc-apercu" style="margin-top:10px">${carteCad(apercu)}</div>
-      <div class="cc-k">Le montant</div><div class="cc-bl"><div class="cc-puces">${[30, 50, 80].map(m => `<button data-cc="m" data-m="${m}" class="${!n.autre && n.montant === m ? "on" : ""}">${m} €</button>`).join("")}<button data-cc="autre" class="${n.autre ? "on" : ""}">Autre</button></div>
-        ${n.autre ? `<div class="cc-champ"><label for="cc-mt">Montant</label><input id="cc-mt" inputmode="decimal" autocomplete="off" placeholder="Ex. 65" value="${n.montant ? String(n.montant).replace(".", ",") : ""}"><span>€</span></div>` : ""}</div>
+      <div class="cc-k">La carte offre</div><div class="cc-seg${(n.segAvant != null ? n.segAvant : P) ? " p" : ""}" role="radiogroup"><i></i><button type="button" role="radio" aria-checked="${!P}" data-cc="sorte" data-s="montant" class="${P ? "" : "on"}">Un montant</button><button type="button" role="radio" aria-checked="${P}" data-cc="sorte" data-s="presta" class="${P ? "on" : ""}">Une prestation</button></div>
+      ${P ? `<div class="cc-bl" style="margin-top:8px" role="radiogroup" aria-label="La prestation offerte">${PRESTAS().map(p => `<button type="button" role="radio" aria-checked="${n.presta_id === p.id}" class="cc-pr${n.presta_id === p.id ? " on" : ""}" data-cc="pr" data-p="${p.id}"><span class="o">${sv(IC.ok)}</span><span class="t">${esc2(p.nom)}</span><span class="e">${euro(p.prix)}</span></button>`).join("")}</div>${PRESTAS().length ? "" : `<p class="cc-leg" style="text-align:left;margin:8px 4px">Ajoute d’abord tes prestations dans Mon site › Mes prestations.</p>`}
+        <p class="cc-leg" style="text-align:left;margin:8px 4px">Elle sert une seule fois. Le prix d’aujourd’hui${n.presta ? " (" + euro(n.montant) + ")" : ""} s’écrit dans ta caisse.</p>`
+      : `<div class="cc-bl" style="margin-top:8px"><div class="cc-puces">${[30, 50, 80].map(m => `<button data-cc="m" data-m="${m}" class="${!n.autre && n.montant === m ? "on" : ""}">${m} €</button>`).join("")}<button data-cc="autre" class="${n.autre ? "on" : ""}">Autre</button></div>
+        ${n.autre ? `<div class="cc-champ"><label for="cc-mt">Montant</label><input id="cc-mt" inputmode="decimal" autocomplete="off" placeholder="Ex. 65" value="${n.montant ? String(n.montant).replace(".", ",") : ""}"><span>€</span></div>` : ""}</div>`}
       <div class="cc-k">Pour qui</div><div class="cc-bl">
         <div class="cc-champ"><label for="cc-pour">Pour</label><input id="cc-pour" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Son prénom" value="${esc2(n.pour)}"></div>
         <div class="cc-champ"><label for="cc-de">De la part de</label><input id="cc-de" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Facultatif" value="${esc2(n.de)}"></div></div>
@@ -314,7 +349,7 @@
   function ecranPrete(c) {
     return `${retour("liste", "Carte cadeau")}<h3>C’est prêt</h3><div style="margin-top:10px">${imageCadHtml(c)}</div><p class="cc-leg">L’image que reçoit ${esc2(c.pour || "la cliente")}, conditions comprises</p>
       <div style="margin-top:14px"><button class="cc-btn" data-cc="envoie" data-id="${c.id}">${sv(IC.env)}Envoyer</button><button class="cc-btn clair" data-cc="enreg" data-id="${c.id}">${sv(IC.photo)}Enregistrer l’image</button></div>
-      <div class="cc-k">Ce que la loi demande</div><div class="cc-bl">${["Montant et numéro", "Date où elle est faite + date limite", "Nom, adresse et téléphone du salon", "Conditions écrites (reste, différence, pas remboursable)", `Vente notée dans ta caisse (${(MOY[c.paye_par] || "").toLowerCase()}, ${euro(c.montant)})`].map(t => `<div class="cc-loi">${sv(IC.ok)}${t}</div>`).join("")}</div>
+      <div class="cc-k">Ce que la loi demande</div><div class="cc-bl">${[estP(c) ? "La prestation et le numéro" : "Montant et numéro", "Date où elle est faite + date limite", "Nom, adresse et téléphone du salon", estP(c) ? "Conditions écrites (une seule fois, différence, pas remboursable)" : "Conditions écrites (reste, différence, pas remboursable)", `Vente notée dans ta caisse (${(MOY[c.paye_par] || "").toLowerCase()}, ${euro(c.montant)})`].map(t => `<div class="cc-loi">${sv(IC.ok)}${t}</div>`).join("")}</div>
       ${adresseSalon() ? "" : `<p class="cc-leg" style="color:#A04A4A">Ajoute l’adresse et le téléphone de ton salon dans « Mon salon » : la loi demande qu’ils soient écrits.</p>`}`;
   }
   /* les rendez-vous d'aujourd'hui pas encore encaissés (pour « Utiliser »)
@@ -328,7 +363,23 @@
     return (S.rdv || []).filter(r => memeJour(new Date(r.debut), auj) && r.statut !== "annule" && r.statut !== "absente" && !(typeof ticketDe === "function" && ticketDe(r)) && estPour(c, cliDe(r)))
       .sort((a, b) => a.debut.localeCompare(b.debut)); };
   const hm2 = d => d.getHours() + "h" + String(d.getMinutes()).padStart(2, "0");
-  function ecranCarte(c) {
+  function ecranCarteP(c) {
+    const ok = enCours(c), us = c.utilisations || [], rdvs = ok && typeof CAISSE === "function" && CAISSE() ? aPayerAuj(c).slice(0, 2) : [], pa = prixAuj(c);
+    return `${retour("liste", "Carte cadeau")}<h3>Carte ${/^[aeiouyhéèêàâîïôû]/i.test(c.pour || "") ? "d’" : "de "}${esc2(c.pour || "…")}</h3><div style="margin-top:10px">${carteCad(c, true)}</div>
+      <div class="cc-k">La carte</div><div class="cc-bl">
+        <div class="cc-l" style="cursor:default"><div class="t">Prestation offerte</div><span class="v" style="color:#1E1C1B;font-weight:500;white-space:normal;text-align:right;max-width:58%">${esc2(c.presta)}</span></div>
+        <div class="cc-l" style="cursor:default"><div class="t">Payée le ${dateFr(c.faite_le || c.cree_le)}<small>${MOY[c.paye_par] || ""} · déjà dans ta caisse</small></div><span class="v">${euro(c.montant)}</span></div>
+        <div class="cc-l" style="cursor:default"><div class="t">Valable jusqu’au</div><span class="v">${dateFr(c.valable_jusqu)}</span></div>
+        <div class="cc-l" style="cursor:default"><div class="t">Numéro</div><span class="v">${num(c)}</span></div></div>
+      ${ok ? `<div style="margin-top:16px">${rdvs.map(x => `<button class="cc-btn" data-cc="utiliser" data-id="${c.id}" data-rdv="${x.id}">${sv(IC.ok)}Utiliser pour ce rendez-vous</button><p class="cc-leg" style="margin-bottom:10px">${esc2(typeof nomRdv === "function" ? nomRdv(x) : "")} · ${hm2(new Date(x.debut))} · ${esc2(typeof titreRdv === "function" ? titreRdv(x) : "")}</p>`).join("")}
+        <button class="cc-btn${rdvs.length ? " clair" : ""}" data-cc="utiliser-p" data-id="${c.id}">${rdvs.length ? "Utiliser sans rendez-vous" : sv(IC.ok) + "Utiliser la carte"}</button>
+        <p class="cc-leg">La prestation est payée en entier${pa > +c.montant ? ` (aujourd’hui ${euro(pa)} : la carte la couvre quand même)` : ""}. La carte ne sert qu’une fois.</p></div>`
+      : `<p class="cc-leg" style="margin-top:14px">${+c.reste > 0 ? "La date limite est passée : l’argent reste au salon, rien à rembourser." : `Utilisée${c.utilisee_le ? " le " + dateFr(c.utilisee_le) : ""} : elle est dans « Utilisées » et ne peut plus servir.`}</p>`}
+      ${us.length ? `<div class="cc-k">Utilisée</div><div class="cc-bl">${us.slice().reverse().map(u => `<div class="cc-l" style="cursor:default"><div class="t">${dateFr(u.le)}<small>${u.ticket ? "Ticket n° " + esc2(u.ticket) : "Sans rendez-vous"}${u.qui ? " · " + esc2(u.qui) : ""}</small></div><span class="v">${esc2(c.presta)}</span></div>`).join("")}</div>
+        <div style="margin-top:10px"><button class="cc-btn clair" data-cc="annule" data-id="${c.id}">Annuler l’utilisation (erreur)</button></div>` : ""}
+      <div style="margin-top:10px"><button class="cc-btn clair" data-cc="prete" data-id="${c.id}">${sv(IC.env)}Renvoyer l’image</button></div>`;
+  }
+  function ecranCarte(c) { if (estP(c)) return ecranCarteP(c);
     const r = +c.reste, ok = enCours(c), us = c.utilisations || [], rdvs = ok && typeof CAISSE === "function" && CAISSE() ? aPayerAuj(c).slice(0, 2) : [];
     return `${retour("liste", "Carte cadeau")}<h3>${esc2(c.pour || "Carte")} · ${euro(c.montant)}</h3><div style="margin-top:10px">${carteCad(c, true)}</div>
       <div class="cc-k">La carte</div><div class="cc-bl">
@@ -355,6 +406,7 @@
   /* ---------- créer ---------- */
   async function cree(bouton) {
     const n = N; if (!PRO()) return LP_PRO && LP_PRO.ouvre();
+    if (n.sorte === "presta" && !n.presta) { dit("Choisis la prestation offerte"); return; }
     if (!(+n.montant > 0) || +n.montant >= 10000) { dit("Écris le montant de la carte"); const i = document.getElementById("cc-mt"); if (i) i.focus(); return; }
     if (!String(n.pour || "").trim()) { dit("Écris pour qui est la carte"); const i = document.getElementById("cc-pour"); if (i) i.focus(); return; }
     bouton.disabled = true; bouton.textContent = "Un instant…";
@@ -362,6 +414,9 @@
       await charge(true); if (G.erreur) throw new Error("liste");
       const auj = new Date(), base = { montant: Math.round(+n.montant * 100) / 100, reste: Math.round(+n.montant * 100) / 100, pour: n.pour.trim().slice(0, 24), de: (n.de || "").trim().slice(0, 24) || null,
         faite_le: isoJour(auj), valable_jusqu: isoJour(plusMois(auj, n.duree)), paye_par: n.paye, utilisations: [] };
+      /* 14/12 (D283) : les colonnes presta / presta_id (serveur/sql/61-carte-prestation.sql) seulement pour une carte prestation :
+         une carte « montant » s'écrit comme avant */
+      if (n.sorte === "presta") Object.assign(base, { presta: n.presta, presta_id: n.presta_id || null });
       let c = null, essai = 0;
       while (!c && essai < 3) { essai++; const numero = (G.liste || []).reduce((m, x) => Math.max(m, +x.numero || 0), 0) + essai;
         const { data, error } = await sb.from("cartes_cadeaux").insert(Object.assign({ numero }, base)).select().single();
@@ -370,7 +425,7 @@
       /* la vente dans la caisse du jour (un ticket : compte pour le livre des recettes et l'Urssaf le jour où elle est payée) */
       try { const lg = typeof legal === "function" ? legal() : {}; const { data: numero, error: e1 } = await sb.rpc("prochain_numero"); if (e1) throw e1;
         const details = Object.assign({}, lg, { cliente: "Carte cadeau pour " + c.pour, date_presta: auj.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }),
-          lignes: [{ nom: "Carte cadeau n° " + num(c), prix: +c.montant, qte: 1 }], carte_cadeau: { id: c.id, numero: num(c) } });
+          lignes: [{ nom: "Carte cadeau n° " + num(c) + (estP(c) ? " · " + c.presta : ""), prix: +c.montant, qte: 1 }], carte_cadeau: { id: c.id, numero: num(c) } });
         const { data: t, error } = await sb.from("tickets").insert({ rendez_vous_id: null, numero, total: +c.montant, acompte_deduit: 0, paye_au_salon: +c.montant, moyen: c.paye_par, details }).select().single();
         if (error) throw error; S.tickets = [t].concat(S.tickets || []); c.ticket_id = t.id; await sb.from("cartes_cadeaux").update({ ticket_id: t.id }).eq("id", c.id); }
       catch (x) { console.error(x); dit("Carte créée, mais la vente n’est pas dans ta caisse : réessaie depuis Ma caisse"); }
@@ -381,27 +436,39 @@
   /* ---------- utiliser (à la main) / annuler / l'utilisation venue d'« Encaisser » ---------- */
   async function enregistre(c, maj) { const { error } = await sb.from("cartes_cadeaux").update(maj).eq("id", c.id); if (error) { dit("Pas enregistré, réessaie"); return false; } Object.assign(c, maj); return true; }
   async function utilise(c, montant, info) {
+    /* 14/12 (D283) : une carte prestation sert UNE fois, en entier. On ne l'écrit que si elle n'a pas encore servi sur le serveur
+       (un autre téléphone a pu l'utiliser entre-temps) ; le serveur refuse aussi une 2e utilisation (serveur/sql/61-carte-prestation.sql) */
+    if (estP(c)) { if (!(+c.reste > 0)) { dit("Cette carte a déjà servi"); return false; }
+      const us = (c.utilisations || []).concat([Object.assign({ le: new Date().toISOString(), montant: Math.round((+montant || +c.montant) * 100) / 100 }, info || {})]);
+      const maj = { reste: 0, utilisations: us, utilisee_le: new Date().toISOString() };
+      const { data, error } = await sb.from("cartes_cadeaux").update(maj).eq("id", c.id).gt("reste", 0).select("id");
+      if (error || !(data || []).length) { const deja = !error || /deja|servi/i.test(String(error.message || ""));
+        if (deja) { c.reste = 0; G.liste = null; } dit(deja ? "Cette carte a déjà servi" : "Pas enregistré, réessaie"); return false; }
+      Object.assign(c, maj); return true; }
     const m = Math.round(Math.min(+c.reste, montant) * 100) / 100; if (!(m > 0)) return false;
     const reste = Math.round((+c.reste - m) * 100) / 100, us = (c.utilisations || []).concat([Object.assign({ le: new Date().toISOString(), montant: m }, info || {})]);
     return enregistre(c, { reste, utilisations: us, utilisee_le: reste <= 0 ? new Date().toISOString() : null }); }
   async function annule(c) { const us = (c.utilisations || []).slice(), u = us.pop(); if (!u) return;
-    if (await enregistre(c, { reste: Math.round((+c.reste + +u.montant) * 100) / 100, utilisations: us, utilisee_le: null })) dit(u.ticket ? `C’est remis sur la carte. Le ticket n° ${u.ticket} reste dans ta caisse.` : "C’est remis sur la carte ✓"); }
+    if (await enregistre(c, { reste: estP(c) ? +c.montant : Math.round((+c.reste + +u.montant) * 100) / 100, utilisations: us, utilisee_le: null })) dit(u.ticket ? `C’est remis sur la carte. Le ticket n° ${u.ticket} reste dans ta caisse.` : "C’est remis sur la carte ✓"); }
 
   /* « Encaisser » (app2.js) : payer tout ou partie avec une carte cadeau ; le ticket ne compte que ce qui est payé ce jour-là */
   let PRE = null, CHOIX = false;
   window.__ccEnc = {
-    pre: () => { const c = PRE; PRE = null; CHOIX = false; return c; },
+    pre: () => { const c = PRE; PRE = null; CHOIX = false; return c; }, prix: c => Math.max(+c.reste || 0, prixAuj(c)),
     ligne: r => {
       if (!PRO()) return ""; if (G.liste == null) { charge().then(() => { const z = document.getElementById("k-cc"); if (z && K.r === r) z.innerHTML = __ccEnc.ligne(r); }); return ""; }
       const cours = G.liste.filter(enCours); if (!K.cc && !cours.length) return "";
-      if (K.cc) return `<div class="k-cc"><div class="k-cc-a"><div class="t">Carte cadeau n° ${num(K.cc)}<small>Pour ${esc2(K.cc.pour || "")} · reste ${euro(K.cc.reste)} dessus</small></div><b data-k-cc></b><button type="button" data-cc="k-enleve">Enlever</button></div>
+      if (K.cc) return `<div class="k-cc"><div class="k-cc-a"><div class="t">Carte cadeau n° ${num(K.cc)}<small>Pour ${esc2(K.cc.pour || "")} · ${estP(K.cc) ? esc2(K.cc.presta) + " offerte" : "reste " + euro(K.cc.reste) + " dessus"}</small></div><b data-k-cc></b><button type="button" data-cc="k-enleve">Enlever</button></div>
         <div class="k-cc-a" style="border-top:1px solid #ECE6E1"><div class="t">Reste à payer</div><b data-k-reste></b></div></div>`;
       if (!CHOIX) return `<button type="button" class="k-cc-ouvre" data-cc="k-choix">${sv(IC.cad)}Payer avec une carte cadeau</button>`;
       const p = String((r.clientes && r.clientes.prenom) || "").toLowerCase(), tri = cours.slice().sort((a, b) => (String(a.pour).toLowerCase() === p ? 0 : 1) - (String(b.pour).toLowerCase() === p ? 0 : 1));
-      return `<div class="k-cc">${tri.slice(0, 8).map(c => `<button type="button" class="cc-l" data-cc="k-prend" data-id="${c.id}"><span class="pc"></span><div class="t">${esc2(c.pour)}${c.de ? " · de " + esc2(c.de) : ""}<small>n° ${num(c)} · jusqu’au ${dateFr(c.valable_jusqu)}</small></div><span class="e">${euro(c.reste)}</span></button>`).join("")}</div>`;
+      return `<div class="k-cc">${tri.slice(0, 8).map(c => `<button type="button" class="cc-l" data-cc="k-prend" data-id="${c.id}"><span class="pc"></span><div class="t">${esc2(c.pour)}${c.de ? " · de " + esc2(c.de) : ""}<small>n° ${num(c)}${estP(c) ? " · " + esc2(c.presta) : ""} · jusqu’au ${dateFr(c.valable_jusqu)}</small></div><span class="e">${estP(c) ? "Prestation" : euro(c.reste)}</span></button>`).join("")}</div>`;
     },
     utilise: async (c, montant, r, t) => { if (!c || !(montant > 0)) return; const v = (G.liste || []).find(x => x.id === c.id) || c;
-      await utilise(v, montant, { ticket: t && t.numero, rdv: r && r.id, qui: typeof nomRdv === "function" && r ? nomRdv(r) : "" }); }
+      return utilise(v, montant, { ticket: t && t.numero, rdv: r && r.id, qui: typeof nomRdv === "function" && r ? nomRdv(r) : "" }); },
+    /* juste avant d'écrire le ticket : une carte prestation déjà utilisée (sur un autre téléphone) n'est plus déduite */
+    libre: async c => { if (!estP(c)) return true; const { data, error } = await sb.from("cartes_cadeaux").select("reste").eq("id", c.id).maybeSingle();
+      if (error || !data) return !!error; if (+data.reste > 0) return true; c.reste = 0; G.liste = null; return false; }
   };
   const redessineK = () => { const z = document.getElementById("k-cc"); if (z && K.r) z.innerHTML = __ccEnc.ligne(K.r); if (typeof majFinal === "function") majFinal(); };
 
@@ -517,8 +584,18 @@
     const k = a.dataset.cc, c = a.dataset.id && (G.liste || []).find(x => x.id === a.dataset.id);
     if (k === "ouvre-reglages") return ouvreCadeau();
     if (k === "liste") { VUE = { e: "liste", id: null }; return montre(); }
-    if (k === "creer") { N = { montant: 50, autre: false, pour: "", de: "", duree: 12, paye: "especes" }; VUE = { e: "creer", id: null }; return montre(); }
+    if (k === "creer") { N = { montant: 50, autre: false, pour: "", de: "", duree: 12, paye: "especes", sorte: "montant" }; VUE = { e: "creer", id: null }; return montre(); }
     if (k === "m") { N.montant = +a.dataset.m; N.autre = false; return montre(); }
+    if (k === "sorte") { const P = a.dataset.s === "presta"; if ((N.sorte === "presta") === P) return; N.sorte = P ? "presta" : "montant";
+      if (P) { N.m0 = N.montant; N.autre0 = N.autre; const p = PRESTAS().find(x => x.id === N.presta_id); N.montant = p ? +p.prix : 0; } else { N.montant = N.m0 || 50; N.autre = !!N.autre0; }
+      const y = (E.querySelector(".fc .cc-ecran") || {}).parentElement; const sy = y ? y.scrollTop : 0; N.segAvant = !P; montre(); delete N.segAvant; const y2 = (E.querySelector(".fc .cc-ecran") || {}).parentElement; if (y2) y2.scrollTop = sy;
+      /* le fond blanc glisse de l'ancienne case vers la nouvelle (0,32 s ; immédiat si « Moins d'animations », règle CSS plus haut) */
+      const sg = E.querySelector(".fc .cc-seg"); if (sg) { void sg.offsetWidth; sg.classList.toggle("p", P); } return; }
+    if (k === "pr") { const p = PRESTAS().find(x => x.id === a.dataset.p); if (!p) return; N.presta_id = p.id; N.presta = p.nom; N.montant = +p.prix;
+      a.parentElement.querySelectorAll(".cc-pr").forEach(b => { const on = b === a; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+      const z = document.getElementById("cc-apercu"); if (z) z.innerHTML = carteCad(Object.assign({}, N, { valable_jusqu: isoJour(plusMois(new Date(), N.duree)), reste: N.montant }));
+      const lg = a.parentElement.nextElementSibling; if (lg && lg.classList.contains("cc-leg")) lg.textContent = `Elle sert une seule fois. Le prix d’aujourd’hui (${euro(p.prix)}) s’écrit dans ta caisse.`; return; }
+    if (k === "utiliser-p" && c) { a.disabled = true; if (await utilise(c, prixAuj(c), {})) dit("Carte utilisée ✓ · elle est dans « Utilisées »"); return montre(); }
     if (k === "autre") { N.autre = true; N.montant = 0; montre(); const i = document.getElementById("cc-mt"); if (i) i.focus(); return; }
     if (k === "duree") { N.duree = +a.dataset.d; return montre(); }
     if (k === "paye") { N.paye = a.dataset.p; E.querySelectorAll('[data-cc="paye"]').forEach(b => b.classList.toggle("on", b === a)); return; }

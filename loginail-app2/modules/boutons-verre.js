@@ -49,34 +49,7 @@ html body #E :is(.v-btns .ai-b,.v-rondb,.vue[data-p="cl"] [data-a="tri-menu"]).p
 html body #E :is(.v-btns .ai-b,.v-rondb,.vue[data-p="cl"] [data-a="tri-menu"]){transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .3s!important;opacity:1!important}
 html body #E :is(.v-btns .ai-b,.v-rondb,.vue[data-p="cl"] [data-a="tri-menu"]):is(:active,.vb-appui){transform:scale(1.14)!important;opacity:1!important;transition:transform .12s ease-out,box-shadow .12s!important}
 
-/* 1 · interrupteurs à la forme de l'iPhone */
-html body #E .sw{width:64px!important;height:28px!important;min-width:64px;border-radius:99px!important;background:#E3DDD7;touch-action:pan-y;transition:background-color .25s ease!important;transform:none!important;opacity:1!important}
-html body #E .sw.on{background:${ACC}!important}
-html body #E .sw:after{top:2px!important;left:2px!important;width:38px!important;height:24px!important;border-radius:99px!important;transform:none!important;background:#fff;
-  border:1px solid transparent;box-sizing:border-box;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.08)!important;
-  transition:left .42s cubic-bezier(.3,1.25,.5,1),width .28s cubic-bezier(.3,1.25,.5,1),height .28s cubic-bezier(.3,1.25,.5,1),top .28s cubic-bezier(.3,1.25,.5,1),background-color .2s,box-shadow .2s,border-color .2s!important}
-html body #E .sw.on:after{left:24px!important}
-html body #E .sw:active:after{width:38px!important}
-/* doigt posé : la loupe de verre, plus grande que le rail */
-html body #E .sw.vb-tenu:after{top:-5px!important;left:-4px!important;width:52px!important;height:38px!important;background:rgba(255,255,255,.14);
-  -webkit-backdrop-filter:blur(1.5px) saturate(220%) brightness(1.08);backdrop-filter:blur(1.5px) saturate(220%) brightness(1.08);
-  border-color:rgba(255,255,255,.92);box-shadow:inset 0 1px 2px #fff,inset 0 -2px 4px rgba(0,0,0,.1),inset 2px 0 3px rgba(255,255,255,.6),0 8px 20px rgba(0,0,0,.18)!important}
-html body #E .sw.vb-tenu.on:after{left:16px!important}
-/* en glissant : la loupe suit le côté vers lequel va le doigt */
-html body #E .sw.vb-tenu.vb-vers-on:after{left:16px!important}
-html body #E .sw.vb-tenu.vb-vers-off:after{left:-4px!important}
-/* en glissant, la loupe suit le doigt 1 pour 1 (compétence « gestures ») : pas de transition sur sa place tant que le doigt est là */
-html body #E .sw.vb-tenu.vb-suit:after{left:var(--vb-x,-4px)!important;transition:width .28s,height .28s,top .28s,background-color .2s,box-shadow .2s!important}
-html body #E .sw.vb-tenu.vb-vers-on{background:${ACC}!important}
-html body #E .sw.vb-tenu.vb-vers-off{background:#E3DDD7!important}
-/* l'écran est redessiné après le changement : le rond repart de l'ancienne place, sans transition, puis glisse */
-html body #E .sw.vb-de-on:after{left:24px!important;transition:none!important}
-html body #E .sw.vb-de-off:after{left:2px!important;transition:none!important}
-html body #E .sw.vb-de-on{background:${ACC}!important;transition:none!important}
-html body #E .sw.vb-de-off{background:#E3DDD7!important;transition:none!important}
-html body #E .sw[disabled]{opacity:.55!important}
-/* le doigt garde une zone de 44 px */
-html body #E .sw:before{content:"";position:absolute;inset:-8px -4px}
+/* 1 · interrupteurs : dessinés par modules/interrupteur-iphone.js (D290) */
 
 /* 2 · « Enregistrer » qui répond : 03/12 (Marie : « ça fait vibe Apple des années 2010 », version A choisie) : PILULE PLEINE,
    plate, bien ronde, couleur de l'appli, lettres 17 px 600 (plus de dégradé, de reflet ni d'ombre) ; à l'appui : un peu plus foncée + 0,97 ; puis ••• et ✓ Enregistré */
@@ -105,10 +78,9 @@ html body #E .vb-btn.vb-ok .vb-coche path{animation:vb-trace .35s .05s forwards 
   html body #E .vue :is(.liste,.v-prochain,.anh,.avg,.at-ac,.pro-site,.dsp-ouvre,.rl,.v-apercu,.cf,.v-cr,.v-maint,.rv2-p,.pap,label.cherche,.blanche){background:#fff!important}
   html body #E .ong.o1{background:var(--v-c,#F6F3EF)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
   html body #E :is(.v-btns .ai-b,.v-rondb,.vue[data-p="cl"] [data-a="tri-menu"]):not(.plein){background:#fff!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-  html body #E .sw.vb-tenu:after{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 @media (prefers-reduced-motion:reduce){
-  html body #E .sw,html body #E .sw:after,html body #E .vb-btn,html body #E .vb-btn .vb-o,
+  html body #E .vb-btn,html body #E .vb-btn .vb-o,
   html body #E :is(.v-btns .ai-b,.v-rondb,.vue[data-p="cl"] [data-a="tri-menu"]){transition:none!important}
   html body #E .ong.o1 .glisse.vb-loupe,html body #E .vb-btn .vb-pts b{animation:none}
   html body #E .vb-btn.vb-ok .vb-coche path{animation:none;stroke-dashoffset:0}
@@ -116,67 +88,7 @@ html body #E .vb-btn.vb-ok .vb-coche path{animation:vb-trace .35s .05s forwards 
   document.head.insertAdjacentHTML("beforeend", `<style id="boutons-verre">${CSS}</style>`);
   const doux = matchMedia("(prefers-reduced-motion: reduce)");
 
-  /* ---------- 1 · interrupteurs : loupe sous le doigt, glisser, rebond ---------- */
-  /* la « clé » d'un interrupteur (ses attributs data-…, son aria-label) pour le retrouver quand l'écran est redessiné */
-  const cle = s => [...s.attributes].filter(a => /^(data-|aria-label|id)/.test(a.name) && !/^aria-(pressed|checked)$/.test(a.name) && a.name !== "data-o").map(a => a.name + "=" + a.value).join("|");
-  let T = null;          /* le doigt posé : { s, x0, bouge, vers } */
-  let suivi = null;      /* après un changement : { cle, avant, fin } → si l'interrupteur est redessiné, il glisse depuis l'ancienne place */
-  const lache = s => { if (!s) return; s.classList.remove("vb-suit"); s.style.removeProperty("--vb-x"); setTimeout(() => s.classList.remove("vb-tenu", "vb-vers-on", "vb-vers-off"), doux.matches ? 0 : 160); };
-  E.addEventListener("pointerdown", e => {
-    const s = e.target.closest && e.target.closest(".sw"); if (!s || s.disabled || (e.button && e.button !== 0)) return;
-    T = { s, x0: e.clientX, y0: e.clientY, bouge: false, vers: null, l0: s.classList.contains("on") ? 16 : -4, z: (s.getBoundingClientRect().width / (s.offsetWidth || 64)) || 1 };
-    if (!doux.matches) s.classList.add("vb-tenu");
-  }, true);
-  addEventListener("pointermove", e => {
-    if (!T) return; const dx = e.clientX - T.x0, dy = e.clientY - T.y0;
-    if (!T.bouge && Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { lache(T.s); T = null; return; }   /* elle fait défiler l'écran */
-    if (T.bouge || Math.abs(dx) > 8) {
-      if (!T.bouge) { T.bouge = true; T.x0 = e.clientX; }   /* départ sans saut, une fois la direction claire */
-      const l = Math.max(-4, Math.min(16, T.l0 + (e.clientX - T.x0) / T.z));
-      T.s.style.setProperty("--vb-x", l + "px"); T.s.classList.add("vb-suit");
-      T.vers = l > 6;   /* au-delà du milieu : l'autre côté */
-      T.s.classList.toggle("vb-vers-on", T.vers); T.s.classList.toggle("vb-vers-off", !T.vers);
-    }
-  }, true);
-  const fin = e => {
-    if (!T) return; const t = T; T = null;
-    if (t.bouge) {
-      /* glissé : on bascule seulement si le doigt est allé vers l'autre côté */
-      /* (sur iPhone, un doigt qui a bougé ne fait pas de « clic » : on le fait nous-mêmes, et on ignore celui qui pourrait suivre) */
-      const on = t.s.classList.contains("on");
-      if (t.vers !== on && e.type === "pointerup" && !t.s.disabled) t.s.click();
-      t.s._vbPasClic = Date.now();
-    }
-    lache(t.s);
-  };
-  addEventListener("pointerup", fin, true);
-  addEventListener("pointercancel", fin, true);
-  /* un glissé vers le même côté ne doit pas basculer ; et on note l'état d'avant pour le faire glisser après un nouveau dessin */
-  /* sur la fenêtre, avant tout le reste (certains interrupteurs sont écoutés par le document, avant #E) */
-  addEventListener("click", e => {
-    const s = e.target.closest && E.contains(e.target) && e.target.closest(".sw"); if (!s) return;
-    if (s._vbPasClic && Date.now() - s._vbPasClic < 600) { s._vbPasClic = 0; e.preventDefault(); e.stopImmediatePropagation(); return; }
-    suivi = { cle: cle(s), avant: s.classList.contains("on"), fin: Date.now() + 8000, el: s };
-  }, true);
-  const glisseDepuis = (s, avant) => {
-    if (doux.matches) return;
-    s.classList.add(avant ? "vb-de-on" : "vb-de-off"); void s.offsetWidth;
-    requestAnimationFrame(() => s.classList.remove("vb-de-on", "vb-de-off"));
-  };
-  new MutationObserver(ms => {
-    if (!suivi) return;
-    if (Date.now() > suivi.fin) { suivi = null; return; }
-    if (suivi.el.isConnected) return;   /* même interrupteur : sa propre transition suffit */
-    for (const m of ms) for (const n of m.addedNodes) {
-      if (n.nodeType !== 1) continue;
-      const l = n.matches(".sw") ? [n] : n.querySelectorAll(".sw");
-      for (const s of l) if (cle(s) === suivi.cle) {
-        const avant = suivi.avant; suivi.el = s;
-        if (s.classList.contains("on") !== avant) { glisseDepuis(s, avant); suivi = null; }
-        return;
-      }
-    }
-  }).observe(E, { childList: true, subtree: true });
+  /* 1 · interrupteurs : remplacés par modules/interrupteur-iphone.js (D290, 14/12) */
 
   /* ---------- 2 · « Enregistrer » / « Valider » ---------- */
   const EST = /^\s*(Enregistrer|Valider)\s*$/;
