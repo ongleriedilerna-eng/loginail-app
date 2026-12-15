@@ -114,6 +114,10 @@
       /* 09/12 soir (Marie : « en premier, tu mets mon fond en haut et après tu mets nuancier de mon appli ») */
       groupe("Mon appli", [q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : "",
         ligne({ ico: "palette", t: "Nuancier de mon appli", val: NOMS[teinte] || "Ciel", at: ' data-v9f="couleur"' }),
+        /* 15/12 (Marie : « dans Réglages, là où il y a Mon appli, faut que tu mettes mes prestations […] je les vois dans l'appli ») :
+           « Mes prestations » revient dans Réglages › Mon appli (agenda, nouveau rendez-vous, caisse s'en servent, même sans site en ligne).
+           Même fenêtre que Mon site › Ce que je propose (feuillePrestas → MSF["ms-presta"]), qui la garde aussi. Remplace D280. */
+        L('[data-a="prestas"]', { ico: "liste", t: "Mes prestations", s: "" }),
         /* 09/12 (Marie) : « Mon fond en haut » sans phrase dessous ; Notifications sans le mot « cliente » */
         /* 04/12 (R-14) : sur iPhone, l'interrupteur des notifications (suite.js) n'était plus repris */
         q('[data-su="notif-sw"]') ? ligne({ ico: "cloche", t: "Notifications", s: "Être prévenue quand une réservation est prise", inter: inter(prends(q('[data-su="notif-sw"]'))), fixe: 1 }) : "",
@@ -124,9 +128,9 @@
       /* 15/12 (Marie : « mon salon, avec prénom, salon, ville, téléphone, ben ça faut que ce soit sur le site ») : la ligne « Mon salon » part dans
          Mon site › Moi et mon salon (VUES.si plus bas). Elle est « prise » ici pour ne pas retomber dans « Autres réglages ». */
       (prends(q('[data-a="salon"].ligne, .ligne[data-a="salon"]')), ""),
-      /* 13/12 (D280) : « Mes prestations » n'est PLUS dans Réglages, seulement dans Mon site › Ce que je propose.
+      /* 13/12 (D280, remplacée le 15/12 : « Mes prestations » est de nouveau dans Réglages › Mon appli, plus haut).
          13/12 (D281) : « Mes horaires » n'est PLUS dans Réglages, seulement dans Mon site › Infos pratiques › Horaires. Lignes « prises ». */
-      (prends(q('[data-a="prestas"]')), ""), (prends(q('[data-rt="horaires"]')), ""),
+      (prends(q('[data-rt="horaires"]')), ""),
       groupe("Avec Loginail Plus", plusL),
       groupe(cadeau7 ? "Cartes et avis" : "Fidélité et avis", [cadeau7, fidOn ? ligne({ ico: "carte", t: "Carte de fidélité", s: fidS, at: ' data-v9f="fid"' }) : "",
         (avOn || sec["Avis Google"]) ? ligne({ ico: "etoile", t: "Avis Google", s: avOn && /\bon\b/.test(avOn.className) ? "Tu demandes des avis chaque soir" : "Ajoute le lien de ta fiche Google", at: ' data-v9f="avis"' }) : ""]),
