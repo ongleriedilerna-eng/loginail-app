@@ -631,6 +631,7 @@ html body #E#E .feuille .s5-deux .btn.s5-part.s5-pause{flex:1 1 100%}
 .anv .t{flex:1;min-width:0;font-size:14px;line-height:1.3}.anv .t span{display:block;font-size:12px;opacity:.6;margin-top:2px}
 .anv a,.anv button{flex:none;border:0;background:var(--acc,#B5475E);color:#fff;border-radius:99px;padding:8px 13px;font:inherit;font-size:12.5px;text-decoration:none}
 .ms2-grand{padding-top:env(safe-area-inset-top);box-sizing:border-box}
+.ms2-grand.ms2-glisse{padding-top:0;background:#EEF6FD}
 .ms2-x{top:calc(env(safe-area-inset-top) + 10px)!important;right:12px!important;width:40px!important;height:40px!important;background:#fff!important;color:var(--v-fonce,#1E1C1B)!important;box-shadow:0 8px 20px -8px rgba(0,0,0,.45);font-size:24px!important;line-height:40px!important;z-index:5!important}
 /* 29/11 (Marie : « encore le même souci » dans Partager mes dispos) : dans Personnaliser, la croix cachait « J'ai fini » ; la toucher fermait SANS enregistrer
    (le nouveau fond n'arrivait ni dans l'appli, ni sur le site, ni dans la story). La croix passe à gauche, sous LOGINAIL, à côté du téléphone (place vide). */
