@@ -19,9 +19,9 @@
     if (!sb.functions) return petit("Le paiement par carte ne se règle pas dans la démonstration.");
     if (!C) return petit("Paiement par carte : un instant…");
     if (C.panne) return "";   /* serveur pas encore prêt : Bon à savoir reste comme avant */
-    if (!C.relie || !C.peut_encaisser) return ligne("Paiement par carte", C.relie ? "Stripe n’a pas fini de vérifier ton compte" : "Ta cliente paie l’acompte en réservant")
-      + petit("L’argent va directement sur ton compte Stripe. 0 % de commission Loginail.")
-      + `<button class="btn clair" data-ac="relier" style="width:100%;margin-top:10px">${C.relie ? "Continuer avec Stripe" : "Relier mon compte Stripe"}</button>`;
+    if (!C.relie || !C.peut_encaisser) return (C.relie ? petit("Stripe n’a pas fini de vérifier ton compte.") : "")
+      + `<button class="btn clair" data-ac="relier" style="width:100%;margin-top:10px">${C.relie ? "Continuer avec Stripe" : "Relier mon compte (10 min)"}</button>`
+      + petit("L’argent va sur ton compte Stripe, puis sur ta banque. 0 % de commission Loginail. Frais de carte : environ 1,5 % + 0,25 € par paiement.");
     let h = ligne("Faire payer par carte", C.actif ? "Ta cliente paie l’acompte en réservant" : "Éteint : tu t’arranges avec ta cliente",
       `<button class="sw${C.actif ? " on" : ""}" data-ac="carte" aria-label="Faire payer l’acompte par carte"></button>`);
     if (choix) h += petit("À savoir : Stripe te prend environ 1,5 % + 0,25 € par paiement (plus pour certaines cartes). Ces frais ne te sont pas rendus si tu rembourses. Une contestation à la banque coûte 20 €. Tu ne peux pas les faire payer à ta cliente.")
@@ -39,14 +39,16 @@
     await lecture; lecture = null; pose();
   }
 
-  const avant = MSF["ms-bon"];
-  MSF["ms-bon"] = function () {
-    const h = avant.apply(this, arguments);
-    choix = false; if (C) { delete C.message; if (C.panne) C = null; }
-    setTimeout(lit, 0);
-    /* juste sous le montant de l'acompte, avant « Retard accepté » */
-    return h.replace(/<div class="lab"[^>]*>Retard accepté<\/div>/, m => `<div data-ac-bloc>${dessin()}</div>${m}`);
-  };
+  /* 15/12 (D297) : le bloc Stripe vit dans le choix « Carte ou Apple Pay » de la fenêtre Acompte (legal.js pose la place vide) */
+  ["ms-acompte", "ms-bon"].forEach(k => {
+    const avant = MSF[k]; if (typeof avant !== "function") return;
+    MSF[k] = function () {
+      const h = avant.apply(this, arguments);
+      choix = false; if (C) { delete C.message; if (C.panne) C = null; }
+      setTimeout(lit, 0);
+      return h.replace("<div data-ac-bloc></div>", `<div data-ac-bloc>${dessin()}</div>`);
+    };
+  });
   /* retour de Stripe : on revient dans l'appli, l'état se met à jour tout seul */
   document.addEventListener("visibilitychange", () => { if (!document.hidden && document.querySelector("[data-ac-bloc]")) lit(); });
 
@@ -87,6 +89,14 @@
       a.disabled = true; await allume(!C.actif);
     } else if (k === "accepte") {
       a.disabled = true; await allume(true, true);
+    } else if (k === "pp-recu") {
+      a.disabled = true; a.textContent = "Un instant…";
+      const { error } = await sb.from("rendez_vous").update({ acompte_paye: true }).eq("id", a.dataset.id);
+      if (error) { a.disabled = false; a.textContent = "Oui, reçu"; return oups(error); }
+      let r0 = null; [S.rdv, S.cloche].forEach(l => (l || []).forEach(r => { if (r.id === a.dataset.id) { r.acompte_paye = true; r0 = r; } }));
+      /* la fiche se redessine : « Encaisser » enlève l'acompte reçu */
+      try { if (r0) feuilleRdv(r0.id); rendu(); } catch (e) {}
+      dit("Acompte reçu ✓");
     } else if (k === "rendre") {
       a.dataset.ac = "rendre-oui"; a.textContent = "Oui, lui rendre " + a.dataset.somme;
     } else if (k === "rendre-oui") {
@@ -99,10 +109,30 @@
     }
   }, true);
 
+  /* 15/12 (D297) : la fiche d'un rendez-vous réservé en ligne quand la pro prend l'acompte par PayPal.
+     L'appli ne sait pas si l'argent est arrivé : c'est la pro qui le dit (« Oui, reçu »). Rien n'est marqué « payé » tout seul. */
+  const regles = () => (window.__reglesAcompte ? __reglesAcompte() : {});
+  const quandCourt = d => d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + d.getHours() + " h" + (d.getMinutes() ? String(d.getMinutes()).padStart(2, "0") : "");
+  function lienPaypal(r) { const g = regles(); return g.paypal ? `https://paypal.me/${encodeURIComponent(g.paypal)}/${String(Math.round(+r.acompte * 100) / 100).replace(/\.0+$/, "")}EUR` : ""; }
+  function fichePaypal(r) {
+    const s = euros(+r.acompte), p = ((r.clientes && r.clientes.prenom) || nomRdv(r) || "").trim().split(/\s+/)[0];
+    if (r.acompte_paye) return `<div data-ac-fiche><span class="ac-pp ok">✓ Acompte reçu · ${s}</span></div>`;
+    const t = r.clientes?.telephone?.replace(/\s/g, ""), l = lienPaypal(r);
+    const sms = t ? `sms:${t}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? "&" : "?"}body=${encodeURIComponent(`Bonjour ${p}, pour confirmer votre rendez-vous du ${quandCourt(new Date(r.debut))}, pensez à régler l’acompte de ${s}${l ? " : " + l : ""}. Merci !`)}` : "";
+    return `<div data-ac-fiche><span class="ac-pp">Acompte PayPal à vérifier · ${s}</span>${petit(`Regarde ton PayPal : tu as reçu ${s} de ${esc(p || "ta cliente")} ?`)}
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-ac="pp-recu" data-id="${r.id}" style="flex:1;margin:0">Oui, reçu</button>${sms ? `<button class="btn clair" data-href="${esc(sms)}" style="flex:1;margin:0">Lui rappeler</button>` : ""}</div></div>`;
+  }
+  if (!document.getElementById("ac-pp-css")) { const st = document.createElement("style"); st.id = "ac-pp-css";
+    st.textContent = `.ac-pp{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 11px;border-radius:999px;font-size:13px;font-weight:500;background:#FFF1DC;color:#8A5300}
+      .ac-pp.ok{background:#E2F5EA;color:#1D6B3F}`; document.head.appendChild(st); }
+
   /* appelé par feuilleRdv (app2.js) */
   window.LOGI_ACOMPTE = {
+    /* elle choisit PayPal ou « pas en ligne » : le serveur arrête d'encaisser par carte */
+    eteindre() { if (C && C.actif && sb.rpc) allume(false); },
+    paypal: r => !r.acompte_etat && +r.acompte > 0 && r.source === "en_ligne" && regles().acompte !== false && regles().paiement === "paypal",
     fiche(r) {
-      const e = r.acompte_etat; if (!e) return "";
+      const e = r.acompte_etat; if (!e) return this.paypal(r) && r.statut !== "annule" ? fichePaypal(r) : "";
       const s = euros(+r.acompte), lim = r.annul_limite ? new Date(r.annul_limite) : null;
       const quand = lim ? `${lim.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} à ${hm(lim)}` : "";
       const phrase = {
