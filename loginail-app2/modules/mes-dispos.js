@@ -368,7 +368,10 @@
     const txt = message(); if (!txt) return;
     const copie = () => {
       const fait = () => dit("Tes dispos sont copiées ✓ Colle-les dans ton message");
-      try { navigator.clipboard.writeText(txt).then(fait, () => dit("Je n’arrive pas à copier le message")); } catch (e) { dit("Je n’arrive pas à copier le message"); }
+      /* 15/12 (Marie : « je peux plus partager mes dispos ») : quand le téléphone refuse la copie moderne, on essaie l'ancienne (même méthode que « Copier la dispo », suite.js) au lieu d'abandonner */
+      const vieux = () => { let ok = false; try { const z = document.createElement("textarea"); z.value = txt; z.setAttribute("readonly", ""); z.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(z); z.select(); z.setSelectionRange(0, txt.length); ok = document.execCommand("copy"); z.remove(); } catch (x) {} ok ? fait() : dit("Je n’arrive pas à copier le message"); };
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(fait, vieux); return; } } catch (e) {}
+      vieux();
     };
     /* 29/11 (Marie : « envoyer, ça copie-colle juste » ; bouton « Copier mes dispos ») : plus de menu Partager, le message est copié ; elle le colle où elle veut */
     copie();
