@@ -607,6 +607,8 @@ async function encaisser(total) {
     const details = Object.assign(lg, { cliente: nomRdv(r), date_presta: d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), lignes: window.__lignesTicket ? __lignesTicket(r, total) : [{ nom: titreRdv(r) || "Prestation", prix: total, qte: 1 }] });
     if (cc > 0 && K.cc.presta && window.__ccEnc && __ccEnc.libre && !(await __ccEnc.libre(K.cc))) {
       K.cc = null; const z = document.getElementById("k-cc"); if (z) z.innerHTML = __ccEnc.ligne(r); majFinal(); return dit("Cette carte a déjà servi"); }
+    /* 15/12 (Marie) : l'acompte reçu par PayPal est écrit tel quel dans le livre des recettes (l'argent est sur son PayPal, pas sur sa banque) */
+    { const ap = r.acompte_paye && window.LOGI_ACOMPTE && LOGI_ACOMPTE.par ? LOGI_ACOMPTE.par(r) : null; if (ap) details.acompte_par = ap; }
     if (cc > 0) { details.lignes = details.lignes.concat([{ nom: "Payé avec la carte cadeau n° " + String(K.cc.numero).padStart(4, "0") + (K.cc.presta ? " · " + K.cc.presta : "") + " (déjà encaissée)", prix: -cc, qte: 1 }]); details.carte_cadeau = { id: K.cc.id, numero: String(K.cc.numero).padStart(4, "0"), montant: cc }; }
     /* 2) le ticket : son numéro est redemandé si un autre téléphone vient de prendre le même (règle « un numéro = un ticket » du serveur) */
     let error = null;
@@ -699,7 +701,7 @@ async function livreDesRecettes(an, mois /* null = toute l'année */) {
   if (!L.length) return dit(`Rien d’encaissé pour ${nomP}`);
   const q = v => '"' + String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"',   /* 04/12 (T-57) : un nom qui commence par = + - @ ne devient jamais une formule dans Excel */ n = v => String(Math.round((+v || 0) * 100) / 100).replace(".", ",");
   const lignes = [["Date", "Ticket", "Cliente", "Prestation", "Montant", "Mode de règlement"].map(q).join(";")]
-    .concat(L.map(t => [new Date(t.cree_le).toLocaleDateString("fr-FR"), t.numero, t.details?.cliente, (t.details?.lignes || []).map(l => l.nom).join(" + "), n(t.total), (NOM_MOYEN[t.moyen] || "") + (+t.acompte_deduit ? " (dont acompte en ligne " + n(t.acompte_deduit) + ")" : "")].map(q).join(";")))
+    .concat(L.map(t => [new Date(t.cree_le).toLocaleDateString("fr-FR"), t.numero, t.details?.cliente, (t.details?.lignes || []).map(l => l.nom).join(" + "), n(t.total), (NOM_MOYEN[t.moyen] || "") + (+t.acompte_deduit ? " (dont acompte " + (t.details?.acompte_par === "paypal" ? "PayPal " : "en ligne ") + n(t.acompte_deduit) + ")" : "")].map(q).join(";")))
     .concat([["", "", "", "Total", n(L.reduce((s, t) => s + (+t.total || 0), 0)), ""].map(q).join(";")]);
   const nom = `livre-des-recettes-${an}${mois == null ? "" : "-" + String(mois + 1).padStart(2, "0")}.csv`;
   partageFichier(new Blob(["﻿" + lignes.join("\r\n")], { type: "text/csv;charset=utf-8" }), nom, `Livre des recettes de ${nomP} téléchargé ✓`);
