@@ -133,7 +133,7 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
     o.innerHTML=`<iframe title="Mon site"></iframe><button class="ms2-x" aria-label="Retour">‹</button>`;e.appendChild(o);
     /* 02/12 (Marie : « que l'animation démarre plus vite ») : le studio occupe tout le téléphone en se chargeant ; on le lance 0,2 s après,
        pour que le logo et les premiers charms soient déjà partis (ils continuent ensuite tout seuls) */
-    const fr=o.querySelector("iframe"),src=`${SITE}appli-pont.html?p=${v}${v==="perso"&&persoVue()?"&vu=1":""}&t=${Date.now()}`;requestAnimationFrame(()=>setTimeout(()=>{if(fr.isConnected)fr.src=src},200));
+    const fr=o.querySelector("iframe"),src=`${SITE}appli-pont.html?p=${v}${v==="perso"&&persoVue()?"&vu=1":""}&t=${Date.now()}`;if(v==="perso")fr.src=src;else requestAnimationFrame(()=>setTimeout(()=>{if(fr.isConnected)fr.src=src},200));   /* 15/12 nuit : Personnaliser part tout de suite (plus d'animation à laisser partir avant) */
     o.querySelector(".ms2-x").onclick=()=>ferme(e)};
   /* 15/12 (D293) : le nouvel écran Personnaliser (loginail.fr/loginail-creer/glisse.html) montre une visite foncée la 1re fois.
      Elle est retenue PAR COMPTE, comme la visite de l'appli (D176) : user_metadata.visite_perso (+ ce téléphone) ; on lui dit « &vu=1 ». */
@@ -149,7 +149,7 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
   const PAGEV=()=>{try{if(typeof VUES!=="undefined"&&VUES.si)return VUES.si()}catch(_){}return PAGE()};
   const ferme=e=>{const o=e.querySelector(".ms2-grand");if(o)o.remove();if(DEMO)return;rafraichit();document.querySelectorAll('.vue[data-p="si"]').forEach(vu=>{const y=vu.scrollTop;vu.innerHTML=PAGEV();vu.scrollTop=y})};
   addEventListener("message",m=>{if(m.data==="loginail-site-enregistre"){document.querySelectorAll(".ecran").forEach(ferme);try{dit("Mon site est à jour ✓")}catch(_){}}});
-  st.textContent+=`.ms2-grand{position:absolute;inset:0;z-index:95;background:#F6F3EF;animation:monte .3s both}.ms2-grand iframe{width:100%;height:100%;border:0;display:block}
+  st.textContent+=`.ms2-grand{position:absolute;inset:0;z-index:95;background:#F6F3EF;animation:monte .3s both}.ms2-grand iframe{width:100%;height:100%;border:0;display:block}.ms2-grand.ms2-pont{background:#EEF6FD}
 .ms2-x{position:absolute;top:14px;right:14px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(30,28,27,.82);color:#fff;font-size:22px;line-height:38px;padding:0;cursor:pointer}`;
   document.addEventListener("click",ev=>{const nv=ev.target.closest('[data-ms2="nouveau"]');if(nv&&!DEMO){ev.stopPropagation();
     /* 02/12 soir (D195) : « Personnaliser mon site » = son site se pose en carte avec les 5 ronds (modules/glisser-site.js) ; l'ancien Personnaliser reste par « Tous les réglages › » */
