@@ -17,7 +17,7 @@
       /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour (elle peut bouger d'1 h) ; sur une place libre, elle glisse au doigt */
       const g = window.PS && PS.regle(hor);
       if (g) { const Rj = PS.occ(S.jour), p = PS.place(hor, S.jour, Rj, PS.score1h(hor, Rj, S.jour)), libre = p && !Rj.some(x => x[0] < p[1] && x[1] > p[0]);
-        if (p && libre && PS.debuts(hor, Rj).length) {
+        if (p && libre && PS.libres(hor, Rj).length) {   /* 15/12 : posée à la main, elle va partout dans ses heures (PS.libres) */
           const pl = (x, y) => `top:calc(${((x - OUV) / 30).toFixed(3)} * var(--plh, ${R}px));height:calc(${((y - x) / 30).toFixed(3)} * var(--plh, ${R}px))`;
           return h.replace(/(<div class="pap"[^>]*>)/, "$1" + `<div class="v-pause ps-gl" role="button" aria-label="Ta pause, à faire glisser avec le doigt" data-a="${p[0]}" data-z="${g.z}" style="${pl(Math.max(p[0], OUV), Math.min(p[1], FERM))}">${PS.texte(p[0], p[1], PS.fixe(S.jour) != null)}</div>`); }
         if (p) hor = Object.assign({}, hor, { pd: String(Math.floor(p[0] / 60)).padStart(2, "0") + ":" + String(p[0] % 60).padStart(2, "0"), pf: String(Math.floor(p[1] / 60)).padStart(2, "0") + ":" + String(p[1] % 60).padStart(2, "0") }); }

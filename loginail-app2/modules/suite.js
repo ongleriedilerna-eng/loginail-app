@@ -361,6 +361,7 @@
   /* 23/11 (Marie) : les rendez-vous tombent souvent à 10h15, 10h45. 1) Si la cliente d'avant finit dans la demi-heure touchée, on démarre juste après elle ;
      2) 4 boutons au quart d'heure (10h · 10h15 · 10h30 · 10h45) pour changer l'heure d'un seul geste (cases de 15 min = trop petites pour le doigt). */
   const hC = m => Math.floor(m / 60) + "h" + (m % 60 ? p2(m % 60) : "");
+  const min5 = t => { const d = new Date(t); return d.getHours() * 60 + d.getMinutes(); };
   const feuilleCreneau = m => { const j = S.jour;
     const avant = S.rdv.filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), j)).map(r => { const f = new Date(r.fin); return { r, f: f.getHours() * 60 + f.getMinutes() }; })
       .filter(x => x.f > m && x.f < m + 30).sort((a, b) => b.f - a.f)[0];
@@ -370,7 +371,7 @@
     ouvre(`<h3 id="s5-h" class="s5-date">${JOURS[(j.getDay() + 6) % 7]} ${j.getDate()} ${MOIS[j.getMonth()]}</h3><div id="s5-ap" class="s5-ap">${BL.apres ? "juste après " + esc(BL.apres) : ""}</div>
       <div class="s5-quarts">${[0, 15, 30, 45].map(q => `<button data-s5="quart" data-m="${BL.base + q}" class="${BL.base + q === m ? "on" : ""}">${hC(BL.base + q)}</button>`).join("")}</div>
       <button class="btn s5-nouv" data-s5="rdv" style="margin-top:16px">Nouveau rendez-vous</button>
-      <div class="s5-deux">${/* 11/12 (Marie : « remplace Partager cette dispo par Copier la dispo et Enregistrer l’image ») : deux pilules côte à côte */""}<button class="btn clair s5-part" data-s5p="copie"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 8.5V6.5a3 3 0 0 0-3-3h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h2"/></svg><span>Copier la dispo</span></button><button class="btn clair s5-part" data-s5p="image"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v2a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-2"/></svg><span>Enregistrer l’image</span></button></div>`); };
+      <div class="s5-deux">${/* 11/12 (Marie : « remplace Partager cette dispo par Copier la dispo et Enregistrer l’image ») : deux pilules côte à côte */""}<button class="btn clair s5-part" data-s5p="copie"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 8.5V6.5a3 3 0 0 0-3-3h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h2"/></svg><span>Copier la dispo</span></button><button class="btn clair s5-part" data-s5p="image"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v2a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-2"/></svg><span>Enregistrer l’image</span></button>${/* 15/12 (Marie : « il faut qu'on mette un truc en mode Prendre comme pause ») : seulement si elle a une pause ce jour-là */""}${window.PS && PS.regle(PS.hor(j)) ? `<button class="btn clair s5-part s5-pause" data-s5p="pause"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9.5h11v4.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M15.5 11h1.3a2.6 2.6 0 0 1 0 5.2h-1.6"/><path d="M8.5 3.5c-.7.9.7 1.6 0 3M12 3.5c-.7.9.7 1.6 0 3"/></svg><span>Prendre comme pause</span></button>` : ""}</div>`); };
   { const st = document.createElement("style"); st.textContent = `
 #E .feuille h3.s5-date{font-size:24px;margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .feuille .s5-ap{text-align:center;font-size:13px;color:var(--gris);margin-top:2px}#E .feuille .s5-ap:empty{display:none}
@@ -401,11 +402,26 @@ html body #E#E .feuille .s5-deux .btn.s5-part{flex:1 1 0;min-width:0;margin:0!im
 html body #E#E .feuille .s5-deux .btn.s5-part:active{transform:scale(.97)}
 #E .s5-deux .s5-part svg{flex:none}
 #E .s5-deux .s5-part span{overflow:hidden;text-overflow:ellipsis}
+/* 15/12 : « Prendre comme pause » en 2e ligne DANS .s5-deux (l'Ajout rapide se colle juste après .s5-deux, ajout-rapide.js) */
+#E .s5-deux{flex-wrap:wrap}
+html body #E#E .feuille .s5-deux .btn.s5-part.s5-pause{flex:1 1 100%}
+#E .s5-pause.s5-non{animation:s5Non .32s ease}
+@keyframes s5Non{25%{translate:6px 0}50%{translate:-5px 0}75%{translate:3px 0}}
+@media (prefers-reduced-motion:reduce){#E .s5-pause.s5-non{animation:none}}
 /* petit iPhone (320) : sans le petit dessin, pour que « Enregistrer l’image » tienne en entier */
 @media (max-width:359px){html body #E#E .feuille .s5-deux .btn.s5-part{font-size:14.5px!important;padding-left:6px!important;padding-right:6px!important}#E .s5-deux .s5-part svg{display:none}}`; document.head.appendChild(st); }
   document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-s5p]"); if (!b) return; e.stopPropagation(); e.preventDefault();
     const q = E.querySelector('.fc [data-s5="quart"].on'), m = q ? +q.dataset.m : BL.m, d = new Date(S.jour); d.setHours(0, m, 0, 0);
     /* 11/12 : « Copier la dispo » = le même message que « Copier mes dispos » (mes-dispos.js, au « vous », D67), pour une seule heure ; copié dans le toucher */
+    /* 15/12 : « Prendre comme pause » = sa pause du jour commence à l'heure choisie (12 h 15 aussi), posée à la main comme au doigt (PS.pose) */
+    if (b.dataset.s5p === "pause") { const g = window.PS && PS.regle(PS.hor(S.jour)); if (!g) return;
+      const hh = x => Math.floor(x / 60) + " h" + (x % 60 ? " " + p2(x % 60) : "");
+      const s0 = Math.max(g.ouv, Math.min(m, g.fer - g.z)), r = PS.touche(s0, g.z, PS.occ(S.jour)) && PS.gene(S.jour, s0, g.z);
+      if (r) { b.classList.remove("s5-non"); void b.offsetWidth; b.classList.add("s5-non");
+        const qui = r.cliente_id ? esc(String(nomRdv(r)).split(" ")[0]) : "Ton rendez-vous", a = min5(r.debut);
+        return dit(a > s0 ? `Pas la place : ${qui} arrive à ${hh(a)}` : `Pas la place : ${qui} est là jusqu’à ${hh(min5(r.fin))}`); }
+      if (!PS.pose(S.jour, s0)) return dit("Oups, ta pause n’a pas bougé. Réessaie.");
+      ferme(); rendu(); return dit(`Ta pause : ${hh(s0)} – ${hh(s0 + g.z)} ✓`); }
     if (b.dataset.s5p === "copie") { const jr = `${JOURS[(d.getDay() + 6) % 7].toLowerCase()} ${d.getDate() === 1 ? "1er" : d.getDate()} ${MOIS[d.getMonth()]}`,
         txt = `Bonjour ! Il me reste :\n• ${jr} à ${hC(m)}\nEst-ce que ça vous va ?`, fait = () => dit("Ta dispo est copiée ✓ Colle-la dans ton message");
       const vieux = () => { const z = document.createElement("textarea"); z.value = txt; z.setAttribute("readonly", ""); z.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(z); z.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (x) {} z.remove(); ok ? fait() : dit("Je n’arrive pas à copier le message"); };
