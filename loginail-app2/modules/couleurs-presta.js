@@ -36,31 +36,11 @@
   }
   const garde = () => { if (!QUI) return; try { localStorage.setItem(cleTel(), JSON.stringify(M)); } catch (e) {} envoie(); };
 
-  /* ---------- les 12 couleurs, de la même force que la couleur de l'appli ---------- */
-  const lin = c => (c /= 255) <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
-  const gam = c => c <= .0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - .055;
-  function versLch(hex) {
-    const n = parseInt(hex.slice(1), 16), r = lin(n >> 16 & 255), g = lin(n >> 8 & 255), b = lin(n & 255);
-    const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
-    const L = .2104542553 * l + .793617785 * m - .0040720468 * s, A = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, B = .0259040371 * l + .7827717662 * m - .808675766 * s;
-    return [L, Math.hypot(A, B), Math.atan2(B, A) * 180 / Math.PI];
-  }
-  function versHex(L, C, H) {
-    for (let c = C; c >= 0; c -= .004) {   /* trop vif pour l'écran : on baisse un peu la couleur, jamais la clarté */
-      const a = c * Math.cos(H * Math.PI / 180), b = c * Math.sin(H * Math.PI / 180);
-      const l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3;
-      const rgb = [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
-      if (rgb.every(x => x >= -.0005 && x <= 1.0005)) return "#" + rgb.map(x => Math.round(Math.min(1, Math.max(0, gam(Math.min(1, Math.max(0, x))))) * 255).toString(16).padStart(2, "0")).join("");
-    }
-    return "#cccccc";
-  }
-  /* 15/12 soir (Marie : « pas des couleurs foncées, des couleurs classiques ») : 12 couleurs CLAIRES et franches,
-     rose, corail, pêche, jaune, anis, vert, menthe, turquoise, ciel, bleu, lavande, violet ; jamais de couleur sombre ou grisée.
-     ESSAI : ?cp=b montre la version B (à retirer quand Marie a choisi). */
-  const PAL_A = ["#F9C6DA", "#FFC5B8", "#FFD6AE", "#FFEDA3", "#E3F0A6", "#C6EBC0", "#B6EAD8", "#AFE3EC", "#BDDCF8", "#C6CCF8", "#DCCBF6", "#F1C7F0"];
-  const PAL_B = ["#F7A1C4", "#FF9F8C", "#FFBE84", "#FFE07A", "#CFE67A", "#A0DB98", "#8DDCC1", "#84D2E0", "#95C5F2", "#A0AAF2", "#C3A7F0", "#E6A3E6"];
-  let PAL = /[?&]cp=b\b/.test(location.search) ? PAL_B : PAL_A, ACC = "fixe";
-  function calcule() { return false; }
+  /* ---------- les 12 couleurs (15/12 soir, Marie : « va dans Nuancer ton appli et regarde comment c"est dans le planning,
+     tu mets les couleurs qu"il y a comme ça ») : 12 couleurs du Nuancier de mon appli (Rouge, Corail, Mandarine, Moutarde, Pistache, Menthe, Turquoise, Ciel, Pervenche, Lilas, Fuchsia, Rose bonbon),
+     peintes EXACTEMENT comme un rendez-vous du Planning : la couleur à 32 % sur du blanc (--rv-fonce, agenda-vues.js). ---------- */
+  const PAL = ["#EBB8BC", "#EBC5BE", "#F3CCB6", "#E3D5B3", "#D1DBBC", "#BCDACF", "#B2DADC", "#BCC6D4", "#CAD1EC", "#DCCFE6", "#E8B5CA", "#F2C5DA"];
+  const calcule = () => false;
   calcule();
   /* au départ, des couleurs bien différentes les unes des autres */
   const ORDRE = [0, 6, 3, 9, 1, 7, 4, 10, 2, 8, 5, 11];
