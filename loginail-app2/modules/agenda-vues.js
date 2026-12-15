@@ -66,7 +66,11 @@
 #E .av-g .av-tj.auj b,#E .av-g .av-tj.auj .fer-n{color:#fff}
 #E .av-col,#E .av-hh{position:relative;min-width:0}
 #E .av-col{border-left:1px solid rgba(28,43,75,.06);cursor:pointer}
-#E .av-col.ferme{background:rgba(28,43,75,.03)}   /* 14/12 (D287) : un voile à peine plus foncé que le fond de l’écran */
+#E .av-col.ferme{background:rgba(28,43,75,.03)}
+#E .av-pz{position:absolute;left:1px;right:1px;border-radius:5px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--v-acc,#2F4C7A) 6%,transparent) 0 5px,color-mix(in srgb,var(--v-acc,#2F4C7A) 13%,transparent) 5px 10px);pointer-events:none;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#E .av-pz span{font:500 9.5px/1 Jost,sans-serif;color:var(--v-acc,#2F4C7A);white-space:nowrap}
+#E .av-g3 .av-pz span{font-size:12px}
+#E .av-col.ferme .av-pz,#E .av-col.jc-ferme .av-pz{display:none}   /* 14/12 (D287) : un voile à peine plus foncé que le fond de l’écran */
 #E .av-hh i{position:absolute;right:3px;font:400 10px Jost,sans-serif;color:#7A716B;transform:translateY(-50%)}
 #E .av-col u{position:absolute;left:0;right:0;height:1px;background:rgba(28,43,75,.07);pointer-events:none}
 #E .av-col s{position:absolute;left:0;right:0;height:2px;background:var(--v-acc,#B5475E);pointer-events:none;z-index:2}
@@ -190,7 +194,15 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     const pc = m => ((Math.max(A, Math.min(B, m)) - A) / (B - A) * 100).toFixed(3) + "%", H = [], now = new Date(), mn0 = min(now);
     for (let m = A + 60; m < B; m += 60) H.push(m);
     const traits = H.map(m => `<u data-m="${m}" style="top:${pc(m)}"></u>`).join("");
-    return `<div class="av-z av-g${trois ? " av-g3" : ""}${entre}" data-av-z data-debut="${A}" data-fin="${B}"><em></em>${J.map((j, i) => `<button class="av-tj${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}" aria-label="${memeJour(j, now) ? "Aujourd’hui, " : ""}${JOURS[W(j)]} ${j.getDate()} : ouvrir la journée">${memeJour(j, now) ? "auj" : COURT[W(j)].toLowerCase()}.<b>${j.getDate()}</b></button>`).join("")}<div class="av-hh">${H.map(m => `<i data-m="${m}" style="top:${pc(m)}">${m / 60}</i>`).join("")}</div>${J.map((j, i) => `<div class="av-col${HOR[W(j)] === null ? " ferme" : ""}${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}">${traits}${memeJour(j, now) && mn0 > A && mn0 < B ? `<s data-m="${mn0}" style="top:${pc(mn0)}"></s>` : ""}${R7[i].map(x => {
+    /* 15/12 (Marie : « pourquoi on l'a mis que quand on regarde en Jour […] et pas en 3 jours, ni en Semaine ? ») : la pause de CHAQUE jour
+       (pause-souple.js : à sa place du jour, posée à la main ou placée toute seule), en bande rayée très claire derrière les rendez-vous.
+       Glissée vers le haut ou le bas, elle bouge (pause-souple.js, 15/12 nuit) ; touchée, elle ouvre la fenêtre de l'heure, qui propose « Prendre comme pause » (suite.js). */
+    const pz = (j, i) => { try { const h = HOR[W(j)]; if (!window.PS || !h || !PS.regleJ(h, j)) return "";
+      const R = R7[i].filter(x => !x.entier).map(x => [x.a, x.b]), p = PS.place(h, j, R, PS.score1h(h, R, j)); if (!p) return "";
+      const a = Math.max(A, p[0]), b = Math.min(B, p[1]); if (b - a < 15) return "";
+      const d0 = new Date(); d0.setHours(0, 0, 0, 0);   /* les jours à venir : la bande glisse au doigt (pause-souple.js) */
+      return `<div class="av-pz${j >= d0 ? " pz-gl" : ""}" data-de="${a}" data-a-min="${b}" aria-hidden="true" style="top:${pc(a)};height:${((b - a) / (B - A) * 100).toFixed(3)}%"><span>Pause</span></div>`; } catch (e) { return ""; } };
+    return `<div class="av-z av-g${trois ? " av-g3" : ""}${entre}" data-av-z data-debut="${A}" data-fin="${B}"><em></em>${J.map((j, i) => `<button class="av-tj${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}" aria-label="${memeJour(j, now) ? "Aujourd’hui, " : ""}${JOURS[W(j)]} ${j.getDate()} : ouvrir la journée">${memeJour(j, now) ? "auj" : COURT[W(j)].toLowerCase()}.<b>${j.getDate()}</b></button>`).join("")}<div class="av-hh">${H.map(m => `<i data-m="${m}" style="top:${pc(m)}">${m / 60}</i>`).join("")}</div>${J.map((j, i) => `<div class="av-col${HOR[W(j)] === null ? " ferme" : ""}${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}">${traits}${pz(j, i)}${memeJour(j, now) && mn0 > A && mn0 < B ? `<s data-m="${mn0}" style="top:${pc(mn0)}"></s>` : ""}${R7[i].map(x => {
       const nom = String(qui(x.r)), quoi = x.r.cliente_id ? titreRdv(x.r) : "", deb = new Date(x.r.debut), cl = (x.r.cliente_id ? "" : /^Fermé/.test(x.r.titre || "") ? " bloc" : " bloc perso") + (x.r.statut === "fini" ? " fini" : x.r.statut === "absente" ? " abs" : "") + (x.n > 1 ? " etroit" : "") + (x.r.source === "en_ligne" ? " av-enl" : "");
       return `<button class="av-b${cl}" data-rdv="${esc(x.r.id)}" data-de="${Math.max(A, x.a)}" data-a-min="${Math.min(B, x.b)}"${x.entier ? " data-entier" : ""} aria-label="${esc(`${nom}${x.r.source === "en_ligne" ? ", réservé en ligne" : ""}, ${hm(deb)} – ${hm(new Date(x.r.fin))}${quoi ? ", " + quoi : ""}`)}" style="top:${pc(x.a)};height:calc(${((Math.min(B, x.b) - Math.max(A, x.a)) / (B - A) * 100).toFixed(3)}% - 1px);left:calc(${(x.col / x.n * 100).toFixed(2)}% + 1px);width:calc(${(100 / x.n).toFixed(2)}% - 2px)">${x.entier ? "" : `<span class="av-h">${hm(deb)}</span>`}<span class="av-n${x.r.cliente_id ? "" : " av-p"}">${esc(nom)}</span>${quoi ? `<span class="av-p">${esc(pose(quoi))}</span>` : ""}</button>`; }).join("")}</div>`).join("")}</div>`;
   }
@@ -319,6 +331,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     z.classList.toggle("defile", deborde);
     z.style.gridTemplateRows = deborde ? `44px ${Math.ceil(place)}px` : "";
     z.querySelectorAll("[data-m]").forEach(t => { t.style.top = y(+t.dataset.m) + "px"; });
+    z.querySelectorAll(".av-pz").forEach(c => { const a = y(+c.dataset.de); c.style.top = a + "px"; c.style.height = Math.max(0, y(+c.dataset.aMin) - a) + "px"; });   /* 15/12 : la pause suit les heures */
     cases.forEach(c => {
       const a = y(+c.dataset.de), h = y(+c.dataset.aMin) - a - 1;
       c.style.top = a + "px"; c.style.height = h + "px";

@@ -84,7 +84,7 @@
     const deja = memeJour(jour, now) ? now.getHours() * 60 + now.getMinutes() + MARGE : -1;
     const R = occ.map(z => [(z[0] - +jour) / 60000, (z[1] - +jour) / 60000]);
     /* 14/12 PAUSE SOUPLE (pause-souple.js, même règle que le site et sql/62) : la pause du jour est placée là où elle laisse le plus d'heures libres pour CETTE prestation */
-    if (window.PS && PS.regle(h)) { const avant = deja > ouv ? [[ouv, deja]] : [], p = PS.place(h, jour, R, w => (tout ? chaque : colle)(ouv, fin, dur, avant.concat([w]), R).length); pd = p ? p[0] : null; pf = p ? p[1] : null; }
+    if (window.PS && (PS.regle(h) || PS.jourP(jour))) { /* 15/12 nuit : aussi la pause d'un jour */ const avant = deja > ouv ? [[ouv, deja]] : [], p = PS.place(h, jour, R, w => (tout ? chaque : colle)(ouv, fin, dur, avant.concat([w]), R).length); pd = p ? p[0] : null; pf = p ? p[1] : null; }
     const murs = [];
     if (pd != null) murs.push([pd, pf]);
     if (deja > ouv) murs.push([ouv, deja]);
