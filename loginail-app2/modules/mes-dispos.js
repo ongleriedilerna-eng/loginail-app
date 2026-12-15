@@ -175,6 +175,12 @@
   const jourL = d => D.L[Math.round((d - D.auj) / 864e5)];
   /* toutes les heures libres de la semaine affichée, filtre compris */
   const semaine = () => colonnes().flatMap(d => { const j = jourL(d); return j ? j.t.filter(garde).map(t => ({ d: j.d, t })) : []; });
+  /* 15/12 (Marie : « j'appuie sur février : avant d'enregistrer l'image, ça me met le planning de février, à partir du 1er février, ensuite je peux choisir ») :
+     un mois choisi dans « Autre période » = D.mo (0 = ce mois-ci). Tant que la page montre un jour de ce mois, « Copier » et « l'image » prennent TOUT le mois. */
+  const moisD = k => new Date(D.auj.getFullYear(), D.auj.getMonth() + k, 1);
+  const memeMois = (d, m) => d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth();
+  const dansMois = () => D.mo != null && colonnes().some(d => memeMois(d, moisD(D.mo)));
+  const duMois = () => { const m = moisD(D.mo); return D.L.filter(j => j && memeMois(j.d, m)).flatMap(j => j.t.filter(garde).map(t => ({ d: j.d, t }))); };
   const plage = () => {
     const H0 = [], H1 = []; horaires().forEach(h => { if (ouvert(h)) { H0.push(Math.floor(enMin(h.d) / 60)); H1.push(Math.ceil(enMin(h.f) / 60)); } });
     /* 14/12 : en « Déplacer », une heure choisie à la main avant ou après les horaires agrandit l'agenda : elle se voit en entier */
@@ -193,7 +199,7 @@
   const nomJour = d => `${JOURS[(d.getDay() + 6) % 7].toLowerCase()} ${d.getDate() === 1 ? "1er" : d.getDate()} ${MOIS[d.getMonth()]}`;
   const choisies = () => [...D.sel.values()].sort((a, b) => a.d - b.d || a.t - b.t);
   function message() {
-    const l = D.sel.size ? choisies() : semaine(), G = new Map();
+    const l = D.sel.size ? choisies() : dansMois() ? duMois() : semaine(), G = new Map();
     if (!l.length) return "";
     l.forEach(({ d, t }) => { const k = nomJour(d); G.set(k, (G.get(k) || []).concat(hh(t))); });
     const lignes = [...G].map(([j, h]) => `• ${j} à ${h.length > 1 ? h.slice(0, -1).join(", ") + " ou " + h[h.length - 1] : h[0]}`);
@@ -301,7 +307,10 @@
        rien de touché = « Partager ma semaine » + « Tout mon mois » ; des heures touchées = « Partager ces heures » + « Tout enlever » */
     const pg = enPage();
     if (pg) {   /* 06/12 : la barre du bas (icône + mot), comme les onglets */
-      const c = z("[data-md=copie]"); c.querySelector("span").textContent = n ? (n === 1 ? "Copier cette heure" : "Copier ces heures") : "Copier mes dispos"; c.disabled = !n && !T;
+      if (D.mo != null && !dansMois()) D.mo = null;   /* 15/12 : sortie du mois choisi (glisser, ‹ ›) : les boutons reviennent à la page regardée */
+      const mo = !n && D.mo != null ? MOIS[moisD(D.mo).getMonth()] : "";
+      const c = z("[data-md=copie]"); c.querySelector("span").textContent = n ? (n === 1 ? "Copier cette heure" : "Copier ces heures") : mo ? "Copier " + mo : "Copier mes dispos"; c.disabled = !n && !(mo ? duMois().length : T);
+      { const im = z("[data-md=envoie] span"), it = mo ? "Image de " + mo : "Enregistrer l’image"; if (im && im.textContent !== it) im.textContent = it; }
       /* 14/12 (Marie : « à la place de Tout décembre, une sorte de flèche qui ouvre : si je veux partager que janvier ou une semaine ? ») :
          « Autre période ⌃ » ouvre la liste (cette semaine, la semaine prochaine, chaque mois jusqu'au 6e) ; « Tout enlever » quand des heures sont touchées */
       const m = z("[data-md=story]"), mt = n ? "Tout enlever" : "Autre période";
@@ -351,7 +360,7 @@
       <div class="md-liste"></div>
       <button class="md-auj" data-md="auj" aria-label="Revenir à aujourd’hui" hidden>${IC.ret}</button>
       <nav class="md-barre" aria-label="Partager"><button data-md="copie">${IC.copie}<span>Copier mes dispos</span></button><button data-md="envoie">${IC.image}<span>Enregistrer l’image</span></button><button data-md="story" aria-haspopup="menu" aria-expanded="false">${IC.mois}<span>Autre période</span></button></nav>
-      <div class="md-per" role="menu" aria-label="Enregistrer l’image de quelle période ?"></div></div>`);
+      <div class="md-per" role="menu" aria-label="Aller à quelle période ?"></div></div>`);
     else ouvre(`<div class="md"><div class="md-tete"><h3 class="md-titre">Partager mes dispos</h3><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><span class="md-dur"></span></div>
       <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
       <div class="md-filtres"></div>
@@ -389,6 +398,16 @@
        d'une semaine à l'autre ; « Envoyer N heures » les envoie toutes, dans l'ordre des jours */
     D.wk = n; z(".md-liste").scrollTop = 0; dessine();
     const s2 = z(".md-sg"); if (!s2 || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    s2.style.transition = "none"; s2.style.transform = `translateX(${sens * 40}%)`; s2.style.opacity = "0"; s2.getBoundingClientRect();
+    s2.style.transition = "transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s"; s2.style.transform = ""; s2.style.opacity = "";
+  }
+  /* 15/12 : aller d'un coup à un jour (« Autre période ») : la semaine qui le contient, ou en Jour / 3 jours, ce jour en premier ; même arrivée que le glisser */
+  function allerA(d) {
+    const k = Math.max(0, Math.round((+d - +D.auj) / 864e5)), av = +colonnes()[0];
+    if (sem7()) D.wk = Math.max(premiere(), Math.min(derniere(), Math.floor((k + (D.auj.getDay() + 6) % 7) / 7)));
+    else { D.b0 = Math.max(0, Math.min(HORIZON - D.n, k)); D.wk = 0; }
+    z(".md-liste").scrollTop = 0; dessine();
+    const sens = Math.sign(+colonnes()[0] - av), s2 = z(".md-sg"); if (!sens || !s2 || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
     s2.style.transition = "none"; s2.style.transform = `translateX(${sens * 40}%)`; s2.style.opacity = "0"; s2.getBoundingClientRect();
     s2.style.transition = "transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s"; s2.style.transform = ""; s2.style.opacity = "";
   }
@@ -608,8 +627,8 @@
     const sem = k => { const l = plusJours(lundi0(), 7 * k), f = plusJours(l, dimanche() ? 6 : 5); return l.getMonth() === f.getMonth() ? `${le(l)} – ${le(f)} ${ab(f)}` : `${le(l)} ${ab(l)} – ${le(f)} ${ab(f)}`; };
     const L = [["sem", 0, "Cette semaine", sem(0)], ["sem", 1, "La semaine prochaine", sem(1)]];
     for (let k = 0; k < 6; k++) { const d = new Date(a0.getFullYear(), a0.getMonth() + k, 1), fin = new Date(d.getFullYear(), d.getMonth() + 1, 0);
-      L.push(["mois", k, "Tout " + MOIS[d.getMonth()], k === 0 ? `du ${le(a0)} au ${le(fin)}` : ""]); }
-    return `<p class="md-per-t">Enregistrer l’image de…</p>` + L.map(([t, k, nom, sous], i) => `${i === 2 ? '<i class="md-per-sep" aria-hidden="true"></i>' : ""}<button role="menuitem" data-md="perch" data-t="${t}" data-k="${k}"><b>${nom}</b>${sous ? `<small>${sous}</small>` : ""}</button>`).join("");
+      L.push(["mois", k, MOIS[d.getMonth()][0].toUpperCase() + MOIS[d.getMonth()].slice(1), k === 0 ? `du ${le(a0)} au ${le(fin)}` : ""]); }   /* 15/12 (Marie : « il faut pas écrire tout décembre, tout janvier ») */
+    return `<p class="md-per-t">Aller à…</p>` + L.map(([t, k, nom, sous], i) => `${i === 2 ? '<i class="md-per-sep" aria-hidden="true"></i>' : ""}<button role="menuitem" data-md="perch" data-t="${t}" data-k="${k}"><b>${nom}</b>${sous ? `<small>${sous}</small>` : ""}</button>`).join("");
   }
   const per = on => { const m = E.querySelector(".fc .md.page"); if (!m || m.classList.contains("per-on") === on) return;
     if (on) { menu(false); z(".md-per").innerHTML = perListe(); z(".md-per").scrollTop = 0; }
@@ -634,16 +653,18 @@
     menu(false);
     if (k === "story" && enPage() && !D.sel.size) return per(!E.querySelector(".fc .md.per-on"));   /* 14/12 : « Autre période » ouvre / referme la liste */
     per(false);
-    if (k === "perch") { const p = D.P[D.p], t = b.dataset.t, n = +b.dataset.k || 0, bt = z(".md-barre [data-md=story]");
-      try { localStorage.setItem(CLE, p && p.toutes ? TOUTES : p ? p.nom : ""); } catch (x) {}
-      const f = t === "sem" ? window.__dispoEnregistre && (() => window.__dispoEnregistre(n, p && (p.toutes ? TOUTES : p.nom), null, null)) : window.__dispoPartage && (() => window.__dispoPartage("mois", n));
-      if (!f || (bt && bt.disabled)) return;
-      if (bt) bt.disabled = true;
-      f().catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { if (bt) bt.disabled = false; }); return; }
+    /* 15/12 (Marie) : une ligne touchée n'enregistre plus l'image tout de suite : la page va à cette semaine, ou au 1er du mois (aujourd'hui pour ce mois-ci) ;
+       ensuite elle choisit : « Copier février », « Image de février », ou des heures touchées */
+    if (k === "perch") { const t = b.dataset.t, n = +b.dataset.k || 0;
+      let c; if (t === "sem") { D.mo = null; c = n ? plusJours(lundi0(), 7 * n) : D.auj; } else { D.mo = n; c = moisD(n); }
+      return allerA(+c < +D.auj ? D.auj : c); }
     if (k === "encore") return charge();
     if (k === "copie") { if (!b.disabled) envoyer(); return; }
     /* 06/12 : « Partager ma semaine » / « Partager ces heures » = l'image (la semaine regardée, ou seulement les heures touchées) */
     /* 13/12 : en Jour / 3 jours, l'image = ces jours-là (pas toute la semaine) */
+    if (k === "envoie" && !D.sel.size && dansMois()) { const p = D.P[D.p]; if (!window.__dispoPartage || b.disabled) return;   /* 15/12 : « Image de février » = l'image du mois entier (comme « Tout février » avant) */
+      try { localStorage.setItem(CLE, p && p.toutes ? TOUTES : p ? p.nom : ""); } catch (x) {}
+      b.disabled = true; window.__dispoPartage("mois", D.mo).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
     if (k === "envoie") { const p = D.P[D.p]; if (!window.__dispoEnregistre || b.disabled) return;
       b.disabled = true; window.__dispoEnregistre(D.wk, p && (p.toutes ? TOUTES : p.nom), D.sel.size ? choisies() : null, sem7() ? null : { d0: +colonnes()[0], nb: colonnes().length }).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
     /* 06/12 : « Tout enlever » quand des heures sont touchées ; sinon « Tout mon mois » = l'image du mois de la semaine regardée (ce mois-ci ou le suivant) */
