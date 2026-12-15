@@ -114,15 +114,17 @@
       /* 09/12 soir (Marie : « en premier, tu mets mon fond en haut et après tu mets nuancier de mon appli ») */
       groupe("Mon appli", [q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : "",
         ligne({ ico: "palette", t: "Nuancier de mon appli", val: NOMS[teinte] || "Ciel", at: ' data-v9f="couleur"' }),
+        /* 15/12 soir (Marie : « mon fond en haut, ensuite nuancier, ensuite notification, après mes prestations, puis l'agenda sur mes horaires ») :
+           l'ordre de Mon appli = Mon fond en haut · Nuancier · Notifications · Mes prestations · L'agenda suit mes horaires. */
+        /* 09/12 (Marie) : « Mon fond en haut » sans phrase dessous ; Notifications sans le mot « cliente » */
+        /* 04/12 (R-14) : sur iPhone, l'interrupteur des notifications (suite.js) n'était plus repris */
+        q('[data-su="notif-sw"]') ? ligne({ ico: "cloche", t: "Notifications", s: "Être prévenue quand une réservation est prise", inter: inter(prends(q('[data-su="notif-sw"]'))), fixe: 1 }) : "",
         /* 15/12 (Marie : « dans Réglages, là où il y a Mon appli, faut que tu mettes mes prestations […] je les vois dans l'appli ») :
            « Mes prestations » revient dans Réglages › Mon appli (agenda, nouveau rendez-vous, caisse s'en servent, même sans site en ligne).
            Même fenêtre que Mon site › Ce que je propose (feuillePrestas → MSF["ms-presta"]), qui la garde aussi. Remplace D280. */
         L('[data-a="prestas"]', { ico: "liste", t: "Mes prestations", s: "" }),
-        /* 09/12 (Marie) : « Mon fond en haut » sans phrase dessous ; Notifications sans le mot « cliente » */
-        /* 04/12 (R-14) : sur iPhone, l'interrupteur des notifications (suite.js) n'était plus repris */
-        q('[data-su="notif-sw"]') ? ligne({ ico: "cloche", t: "Notifications", s: "Être prévenue quand une réservation est prise", inter: inter(prends(q('[data-su="notif-sw"]'))), fixe: 1 }) : "",
         /* 15/12 (Marie : « l'agenda suit les horaires […] je veux que ça soit avec mon appli ») : l'interrupteur et les heures de l'agenda
-           sont rangés dans « Mon appli », sous Notifications. Le groupe « Mon salon » n'existe plus dans Réglages. */
+           sont rangés dans « Mon appli », sous Mes prestations. Le groupe « Mon salon » n'existe plus dans Réglages. */
         agSw ? ligne({ ico: "agenda", t: "L’agenda suit mes horaires", s: agSw.classList.contains("on") ? "Oui : tes heures d’ouverture" : "Non : de 7 h à 22 h", inter: inter(prends(agSw)), fixe: 1 }) : "",
         agMes ? (prends(agMes), agendaH(agMes)) : ""]),
       /* 15/12 (Marie : « mon salon, avec prénom, salon, ville, téléphone, ben ça faut que ce soit sur le site ») : la ligne « Mon salon » part dans
