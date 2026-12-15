@@ -253,6 +253,14 @@
       return `<div class="md-pr${bloc && !ici ? (perso ? " perso" : " bloc") : ""}${ici ? " ici" : ""}${h < 30 ? " bas" : ""}" aria-label="${esc(`${ici ? "Sa place actuelle" : "Pris"} : ${nom}, ${hh(Math.round((a - a0) / 6e4))} – ${hh(Math.round((b - a0) / 6e4))}`)}" style="top:${(de / 60 - H0) * H}px;height:${Math.max(h, 15)}px"><b>${esc(court)}</b>${h >= 30 ? `<small>${ici ? "avant" : hh(Math.round((a - a0) / 6e4))}</small>` : ""}</div>`;
     }).join("");
   }
+  /* 15/12 (Marie : « quand on regarde un jour, mettre tout simplement la date en entier au lieu de "jeu." avec 17 ») :
+     en Jour, une seule colonne, donc la date en entier (« Jeudi 17 décembre », « Aujourd'hui, mardi 15 décembre »), même texte que sous le titre ;
+     en 3 jours et Semaine, on garde « jeu. » + le chiffre */
+  const teteJour = (d, auj) => {
+    if (D.n !== 1) return `${auj ? "auj." : JC[(d.getDay() + 6) % 7]}<b>${d.getDate()}</b>`;
+    const k = Math.round((d - D.auj) / 864e5), j = JOURS[(d.getDay() + 6) % 7].toLowerCase(), le = `${d.getDate() === 1 ? "1er" : d.getDate()} ${MOIS[d.getMonth()]}`;
+    return `<span>${k === 0 ? `Aujourd’hui, ${j} ${le}` : k === 1 ? `Demain, ${j} ${le}` : `${j[0].toUpperCase() + j.slice(1)} ${le}`}</span>`;
+  };
   function grille() {
     if (D.etat === "charge" && !D.pret) return '<p class="md-vide" role="status">Je regarde ton agenda…</p>';
     if (D.etat === "erreur") return '<div class="md-vide" role="alert">Je n’arrive pas à lire ton agenda. Vérifie ta connexion.<button class="md-lien" data-md="encore">Réessayer</button></div>';
@@ -269,7 +277,7 @@
       const tj = fj && +d >= +D.auj ? ` data-md="jour" data-d="${+d}" role="button" tabindex="0" aria-label="${nomJour(d)} : fermer ou rouvrir ce jour"` : "";
       const T = j ? j.t.filter(garde) : [];
       const P = D.dep ? choisies().filter(x => x.perso && memeJour(x.d, d) && !T.includes(x.t)) : [];
-      return `<div class="md-cj${ferme ? " gris" : ""}"><div class="md-cjt${auj ? " auj" : ""}"${tj}>${auj ? "auj." : JC[(d.getDay() + 6) % 7]}<b>${d.getDate()}</b></div><div class="md-cjc" style="height:${(H1 - H0) * H}px">${Array.from({ length: H1 - H0 }, (_, i) => `<i style="top:${i * H}px"></i>`).join("")}${pris(d, H0, H1)}${T.map(t => {
+      return `<div class="md-cj${ferme ? " gris" : ""}"><div class="md-cjt${auj ? " auj" : ""}${D.n === 1 ? " long" : ""}"${tj}>${teteJour(d, auj)}</div><div class="md-cjc" style="height:${(H1 - H0) * H}px">${Array.from({ length: H1 - H0 }, (_, i) => `<i style="top:${i * H}px"></i>`).join("")}${pris(d, H0, H1)}${T.map(t => {
         const on = D.sel.has(cle(j.d, t)), hs = j.h && j.h.has(t);
         return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${hs ? " md-midi" : ""}${hb / 60 * H < 20 ? " mini" : ""}${hb / 60 * H < 15 ? " micro" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}${hs ? ", pendant ta pause, pas sur le site" : ""}" style="top:${(t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}${P.map(x => `<button data-md="perso-x" class="md-bl on md-perso" aria-label="Nouvelle heure : ${nomJour(d)} à ${hh(x.t)}" style="top:${Math.max(0, x.t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(x.t)}</button>`).join("")}</div></div>`;
     }).join("") + "</div>";
@@ -319,7 +327,7 @@
       const m = z("[data-md=story]"), mt = n ? "Tout enlever" : "Autre période";
       if (m.dataset.t !== mt) { m.dataset.t = mt; m.innerHTML = (n ? IC.enleve : IC.mois) + `<span>${mt}${n ? "" : IC.haut}</span>`; }
       if (n) per(false);
-      if (!n && ok) z(".md-choisi").textContent = periode();
+      if (!n && ok) z(".md-choisi").textContent = D.n === 1 ? "" : periode();   /* 15/12 : en Jour, la date est en entier en haut de la colonne : pas deux fois */
     } else {
     e.textContent = n ? (n === 1 ? "Partager cette heure" : "Partager ces heures") : "Partager ma semaine";
     { const m = z("[data-md=story]"); if (m) m.textContent = n ? "Tout enlever" : "Tout mon mois"; }
@@ -911,6 +919,11 @@ html body #E#E .md.page .md-cjt b{display:grid;place-items:center;width:28px;hei
 html body #E#E .md.page .md-cjt.auj{color:#6E7A8E}
 html body #E#E .md.page .md-cjt.auj b{background:var(--n9-nuit,#1C2B4B);color:#fff}
 html body #E#E .md.page .md-cj.gris .md-cjt b{color:#C3CAD5}
+#E .md-cjt.long{display:flex;align-items:center;justify-content:center;padding:0 6px}
+#E .md-cjt.long span{font-size:16px;font-weight:500;line-height:1.2;color:var(--v-fonce);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #E#E .md.page .md-cjt.long{padding-top:0;font:500 16px/1.2 Jost,sans-serif}
+html body #E#E .md.page .md-cjt.long span{color:var(--n9-nuit,#1C2B4B)}
+html body #E#E .md.page .md-cj.gris .md-cjt.long span{color:#9AA4B5}
 html body #E#E .md.page .md-cjc{border-left:0}
 html body #E#E .md.page .md-cj+.md-cj .md-cjc{border-left:1px solid rgba(28,43,75,.06)}
 html body #E#E .md.page .md-pr{border-radius:4px;background:#F3F5F8;box-shadow:none}
@@ -942,6 +955,8 @@ html body #E#E .md.page .md-cjt[data-md=jour]{cursor:pointer;-webkit-tap-highlig
 html body #E#E .md.page .md-cjt[data-md=jour] b{transition:transform .12s ease-out,background-color .12s}
 html body #E#E .md.page .md-cjt[data-md=jour]:active b{transform:scale(.86);background-color:rgba(28,43,75,.1)}
 html body #E#E .md.page .md-cjt.auj[data-md=jour]:active b{background-color:var(--n9-nuit,#1C2B4B)}
+html body #E#E .md.page .md-cjt.long[data-md=jour] span{transition:opacity .12s ease-out,transform .12s ease-out}
+html body #E#E .md.page .md-cjt.long[data-md=jour]:active span{opacity:.5;transform:scale(.97)}
 /* la petite fenêtre « Fermer ce jour », posée sur la page (la page reste dessous, assombrie) ; monte et redescend par le même chemin */
 /* mêmes mesures que la fenêtre du Planning (fond, petite barre, titre, croix à droite, boutons), relevées le 15/12 */
 html body #E#E .md-fs{position:absolute;inset:0;z-index:30}
