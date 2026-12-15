@@ -75,7 +75,8 @@
     return out;
   }
   function LIBRES(jour, dur, occ, hor, now, tout) {
-    if (window.__moisFerme && window.__moisFerme(jour)) return [];   /* 12/12 : mois fermé (Mon site › Mes mois ouverts) : le site n'y prend rien (sql/60) */
+    /* 15/12 (Marie : « même si c'est fermé sur mon site, je veux quand même partager mes dispos ») : un mois fermé (Mon site › Mes mois ouverts)
+       ferme seulement la réservation en ligne (sql/60) ; Mes dispos montre et partage quand même ses heures libres. */
     const h = hor[(jour.getDay() + 6) % 7];
     if (!ouvert(h)) return [];
     const ouv = enMin(h.d), fin = enMin(h.f);
@@ -224,7 +225,8 @@
     mois: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 9.8h17M8 3v3.6M16 3v3.6M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/></svg>',
     enleve: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
     story: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg>',
-    haut: '<svg class="md-perfl" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l4-4 4 4"/></svg>' };
+    haut: '<svg class="md-perfl" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l4-4 4 4"/></svg>',
+    ret: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>' };
   const FILTRES = [[1, "Matin", IC.sol], [2, "Après-midi", IC.lune]];
   const ab = d => MOISC[d.getMonth()];
   /* 26/11 : les rendez-vous de ce jour, à leur vraie place, sous les heures libres (qui ne les chevauchent jamais) */
@@ -279,6 +281,8 @@
   }
   function dessine() {
     if (!ouverte()) return;
+    /* 15/12 soir : le rond « Revenir à aujourd'hui » (en bas à droite) n'apparaît que quand on regarde un autre jour (comme dans le Planning) */
+    const ra = z(".md-auj"); if (ra) { const voir = sem7() ? D.wk !== 0 : +debut() !== +D.auj; if (voir && ra.hidden) { ra.classList.remove("md-auj-in"); void ra.offsetWidth; ra.classList.add("md-auj-in"); } ra.hidden = !voir; }
     /* 28/11 (Marie) : la prestation en grand avec la petite flèche (comme « Novembre ⌄ ») ; la toucher = la liste de verre */
     const pb = z(".md-presta");
     if (pb && pb.dataset.p !== String(D.p)) { pb.dataset.p = D.p;
@@ -338,10 +342,14 @@
     /* 06/12 (Marie : « il faut que ça s'ouvre exactement comme le planning ; en bas, au lieu d'avoir accueil, planning, clientes, il y a marqué copier mes dispos, enregistrer l'image et le reste ») :
        depuis l'Accueil et le Planning, « Partager mes dispos » est une PAGE entière dessinée comme le Planning (pilule en haut à gauche, grand titre, la semaine dans la carte blanche),
        et la barre du bas porte les actions à la place des onglets. La fiche cliente (« Prendre un rendez-vous ») et « Déplacer » gardent la fenêtre. */
+    /* 15/12 soir (Marie : « je voulais la flèche retour à aujourd'hui […] en bas à droite, à la place du + ») : sur la PAGE, le rond foncé
+       « Revenir à aujourd'hui » du Planning (aujourdhui.js), à la place du « + » ; seulement quand on regarde un autre jour ; un appui = la page revient
+       sur aujourd'hui, à l'heure qu'il est (elle ne se ferme pas). La flèche en haut à gauche du matin est enlevée. */
     if (page) ouvre(`<div class="md page"><div class="md-tete"><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><h3 class="md-titre">Partager mes dispos</h3><span class="md-dur"></span><div class="md-ligne"><p class="md-choisi" aria-live="polite"></p><button class="md-noter" data-md="noter" aria-label="C’est oui ? Noter le RDV" hidden>Noter le RDV</button></div></div>
       <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
       <div class="md-filtres"></div>
       <div class="md-liste"></div>
+      <button class="md-auj" data-md="auj" aria-label="Revenir à aujourd’hui" hidden>${IC.ret}</button>
       <nav class="md-barre" aria-label="Partager"><button data-md="copie">${IC.copie}<span>Copier mes dispos</span></button><button data-md="envoie">${IC.image}<span>Enregistrer l’image</span></button><button data-md="story" aria-haspopup="menu" aria-expanded="false">${IC.mois}<span>Autre période</span></button></nav>
       <div class="md-per" role="menu" aria-label="Enregistrer l’image de quelle période ?"></div></div>`);
     else ouvre(`<div class="md"><div class="md-tete"><h3 class="md-titre">Partager mes dispos</h3><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><span class="md-dur"></span></div>
@@ -364,7 +372,10 @@
     const txt = message(); if (!txt) return;
     const copie = () => {
       const fait = () => dit("Tes dispos sont copiées ✓ Colle-les dans ton message");
-      try { navigator.clipboard.writeText(txt).then(fait, () => dit("Je n’arrive pas à copier le message")); } catch (e) { dit("Je n’arrive pas à copier le message"); }
+      /* 15/12 (Marie : « je peux plus partager mes dispos ») : quand le téléphone refuse la copie moderne, on essaie l'ancienne (même méthode que « Copier la dispo », suite.js) au lieu d'abandonner */
+      const vieux = () => { let ok = false; try { const z = document.createElement("textarea"); z.value = txt; z.setAttribute("readonly", ""); z.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(z); z.select(); z.setSelectionRange(0, txt.length); ok = document.execCommand("copy"); z.remove(); } catch (x) {} ok ? fait() : dit("Je n’arrive pas à copier le message"); };
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(fait, vieux); return; } } catch (e) {}
+      vieux();
     };
     /* 29/11 (Marie : « envoyer, ça copie-colle juste » ; bouton « Copier mes dispos ») : plus de menu Partager, le message est copié ; elle le colle où elle veut */
     copie();
@@ -617,6 +628,8 @@
     e.preventDefault(); e.stopPropagation();
     if (k === "ouvre") return ouvrir(S.jour || S.lundi);   /* 27/11 (Marie) : depuis l'Agenda, Mes dispos ouvre LA semaine qu'elle regarde */
     if (!ouverte()) return;
+    /* 15/12 soir : le rond « Revenir à aujourd'hui » → la page revient sur aujourd'hui (ou cette semaine), en haut de la liste = l'heure qu'il est */
+    if (k === "auj") { menu(false); per(false); D.wk = 0; if (!sem7()) D.b0 = 0; const l = z(".md-liste"); if (l) l.scrollTop = 0; dessine(); return; }
     if (k === "presta") { per(false); return menu(!E.querySelector(".fc .md.menu-on")); }
     menu(false);
     if (k === "story" && enPage() && !D.sel.size) return per(!E.querySelector(".fc .md.per-on"));   /* 14/12 : « Autre période » ouvre / referme la liste */
@@ -798,6 +811,16 @@ html body #E#E .feuille.md-page>.poig{display:none!important}
 html body #E#E .feuille.md-page .fe-x{top:max(62px,calc(env(safe-area-inset-top,0px) + 40px))!important;right:22px!important;width:40px!important;height:40px!important;background:rgba(255,255,255,.7)!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 2px 10px rgba(28,43,75,.08)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--n9-nuit,#1C2B4B)!important}
 html body #E#E .md.page{padding-top:max(62px,calc(env(safe-area-inset-top,0px) + 40px))}
 html body #E#E .md.page .md-tete{align-items:flex-start;text-align:left;padding:0 22px 0}
+/* 15/12 soir : le rond « Revenir à aujourd'hui », en bas à droite à la place du « + » : même taille, même ligne et même dessin que dans le Planning (vitre-bas.js) : BLANC, flèche foncée (règle D165 : seul ce qui est principal est dans la couleur de l'appli, comme le « + ») */
+#E .md-auj{display:none}
+html body #E#E .md.page .md-auj{position:absolute;z-index:9;right:max(20px,calc((100% - 560px)/2 + 20px));bottom:calc(max(24px,env(safe-area-inset-bottom)) + 82px);display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:#fff;color:var(--v-fonce,#1E1C1B);box-shadow:0 6px 16px -6px rgba(28,43,75,.3);cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:transform .12s ease-out}
+html body #E#E .md.page .md-auj[hidden]{display:none}
+html body #E#E .md.page .md-auj:active{transform:scale(.92)}
+html body #E#E .md.page .md-auj::before{content:"";position:absolute;inset:-5px;border-radius:50%}
+html body #E#E .md.page .md-auj svg{width:20px;height:20px}
+html body #E#E .md.page .md-auj.md-auj-in{animation:mdAujIn .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes mdAujIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html body #E#E .md.page .md-auj.md-auj-in{animation:none}}
 html body #E#E .md.page .md-presta{margin:0;height:40px;max-width:calc(100% - 56px);display:flex;align-items:center;padding:0 12px 0 16px!important;border-radius:20px;background:rgba(255,255,255,.7)!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 2px 10px rgba(28,43,75,.08);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:500 16px/1 Jost,sans-serif!important;letter-spacing:0;text-transform:none;color:var(--n9-nuit,#1C2B4B)!important;white-space:nowrap}
 html body #E#E .md.page .md-presta b{overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;min-width:0}
 html body #E#E .md.page .md-presta b::after{width:12px;height:12px;margin-left:6px;flex:none}

@@ -329,7 +329,10 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
       if (a.dataset.v9da === "story") return partageStory(a);
       const txt = message(); if (!txt) return;
       const fait = () => dit("Tes dispos sont copiées ✓ Colle-les dans ton message");
-      try { navigator.clipboard.writeText(txt).then(fait, () => dit("Je n’arrive pas à copier le message")); } catch (x) { dit("Je n’arrive pas à copier le message"); }
+      /* 15/12 : copie ancienne en secours, comme mes-dispos.js */
+      const vieux = () => { let ok = false; try { const z = document.createElement("textarea"); z.value = txt; z.setAttribute("readonly", ""); z.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(z); z.select(); z.setSelectionRange(0, txt.length); ok = document.execCommand("copy"); z.remove(); } catch (y) {} ok ? fait() : dit("Je n’arrive pas à copier le message"); };
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(fait, vieux); return; } } catch (x) {}
+      vieux();
     }
   }, true);
 

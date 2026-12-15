@@ -74,7 +74,9 @@ html body #E .vue[data-p="re"][data-p] .v-haut.v-haut-re>.tete>.v-btns.ai-haut.a
     /* 06/12 (Marie : « à la place du besoin d'aide, on met Partager mes dispos, comme ça il est directement là-haut ») :
        le rond « ? » de l'Accueil devient le rond « Partager mes dispos » (même fenêtre que la ligne de l'Accueil, v9-clientes.js) ;
        l'aide reste dans Réglages › Besoin d'aide. */
-    return h.slice(0, j) + `<button class="ai-b" data-v9="dispos" aria-label="Partager mes dispos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></button>` + h.slice(j); };
+    /* 15/12 (Marie : « enlève le bouton Partager mes dispos dans l'accueil […] c'est en haut à droite ») : le rond n'est plus posé ;
+       Partager mes dispos reste dans les Raccourcis de l'Accueil (v9.js) et dans le Planning (rond en bas à gauche) */
+    return h; };
   /* 06/12 (Marie : « le besoin d'aide, uniquement dans Réglages, en haut, exactement au même endroit ») : le « ? » quitte l'Accueil
      et se pose en haut à droite de Réglages, là où il était sur l'Accueil (même rond, même hauteur) */
   const re0 = VUES.re;
