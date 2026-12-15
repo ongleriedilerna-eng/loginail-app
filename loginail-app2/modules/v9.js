@@ -163,14 +163,15 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
           if (!c || String(c.telephone || "").replace(/\D/g, "").length >= 6) return "";
           const p = String(c.prenom || "").replace(/^@+/, "").trim() || nomCli(c) || "ta cliente";
           return ligne({ ic: "tel", t: `Le numéro de ${esc(p)}`, s: `${hFin(new Date(r.debut))}, sinon pas de rappel SMS`, attr: ` data-cli="${esc(r.cliente_id)}" data-num-cli="${esc(r.cliente_id)}"`, fin: `<button class="v9-agir" data-cli="${esc(r.cliente_id)}" data-num-cli="${esc(r.cliente_id)}">Ajouter</button>` }); }).join(""); } } catch (x) { console.warn(x); }
-      const racc = [ligne({ ic: "dispos", t: "Partager mes dispos", s: "Ta story de la semaine ou du mois",   /* 04/12 (corrections A-38) : on ne « clique » pas sur un téléphone */ attr: ' data-v9="dispos"', fin: CHEV })];
+      /* 15/12 (Marie : « enlève le bouton Partager mes dispos dans l'accueil ») : plus de raccourci ici ; Mes dispos reste dans le Planning (rond en bas à gauche) */
+      const racc = [];
       if (at) racc.push(ligne({ ic: "sablier", t: "En attente d’une place", s: esc(qui.length > 1 ? qui.slice(0, -1).join(", ") + " et " + qui[qui.length - 1] : qui[0] || ""), attr: ' data-atp="voir"', fin: `<span class="v9-val">${nAtt}</span>${CHEV}` }));
       if (dp) racc.push(ligne({ ic: "bilan", t: "Mon bilan", s: esc((dp.querySelector("span") || {}).textContent || "Ce que tu as gagné ce mois-ci"),   /* 04/12 (corrections A-26) : le texte de depenses.js (avec Plus : « Pour toi ce mois-ci : 432 € ») */ attr: ' data-su="bilan"', fin: CHEV }));
       /* on range : la carte, À faire, Elles devraient revenir (déjà là), Demain, Raccourcis */
       const haut = q(".v-haut");
       let bloc = faire.length ? `<div class="v9-h2">À faire <small>${faire.length}</small></div><div class="v9-liste" data-v9-glisse>${faire.join("")}</div>` : "";   /* 14/12 (Marie) : plus la phrase « Glisse une ligne vers la gauche pour l’enlever » sous À faire ; le geste reste */
       if (haut) haut.insertAdjacentHTML("afterend", bloc); else f.insertAdjacentHTML("afterbegin", bloc);
-      const rv = q(".rv2-o") || q(".rv2-l"), apres = `<div class="v9-h2">${titreDem}</div><div class="v9-liste">${numDem}${demain}</div><div class="v9-h2">Raccourcis</div><div class="v9-liste">${racc.join("")}</div>`;
+      const rv = q(".rv2-o") || q(".rv2-l"), apres = `<div class="v9-h2">${titreDem}</div><div class="v9-liste">${numDem}${demain}</div>${racc.length ? `<div class="v9-h2">Raccourcis</div><div class="v9-liste">${racc.join("")}</div>` : ""}`;
       if (rv) rv.insertAdjacentHTML("afterend", apres); else { const fin = f.querySelector(".v9-astuce") || f.querySelector("[data-v9-glisse]") || haut;   /* 04/12 (corrections A-13) : « :last-of-type » ne trouvait rien */ if (fin) fin.insertAdjacentHTML("afterend", apres); else f.insertAdjacentHTML("beforeend", apres); }
       f.querySelectorAll(".rv2-p small").forEach(x => { x.textContent = x.textContent.replace(/(\d+) j$/, (m, n) => n + (n === "1" ? " jour" : " jours")); });
       /* « Toute la journée Planning › » restait seul */
