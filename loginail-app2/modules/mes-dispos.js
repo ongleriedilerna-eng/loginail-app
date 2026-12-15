@@ -262,11 +262,14 @@
     const titre = l.getMonth() === f.getMonth() ? `${l.getDate()} – ${f.getDate()} ${MOIS[f.getMonth()]}` : `${l.getDate()} ${ab(l)} – ${f.getDate()} ${ab(f)}`;
     let g = `<div class="md-st"><button class="md-fl" data-md="sav" ${D.wk <= premiere() ? "disabled" : ""} aria-label="Semaine d’avant">‹</button><div><b>${titre}</b><small>${D.wk === 0 ? "cette semaine" : D.wk === 1 ? "semaine prochaine" : "dans " + D.wk + " semaines"}</small></div><button class="md-fl" data-md="sap" ${D.wk >= derniere() ? "disabled" : ""} aria-label="Semaine d’après">›</button></div>`;
     g += `<div class="md-sg"><div class="md-ax">${Array.from({ length: H1 - H0 + 1 }, (_, i) => `<span style="top:${i * H}px">${H0 + i}${enPage() ? "" : "h"}</span>`).join("")}</div>`;
+    /* 15/12 nuit (Marie) : sur la PAGE, la date en haut d'une colonne se touche (aujourd'hui et après) = fermer / rouvrir ce jour (fermer-site.js) */
+    const fj = enPage() && !D.dep && !D.un && !!window.fsJour;
     g += C.map(d => {
       const j = jourL(d), ferme = !j || !ouvert(hor[(d.getDay() + 6) % 7]) || fermeTout(d, H0, H1), auj = memeJour(d, D.auj);
+      const tj = fj && +d >= +D.auj ? ` data-md="jour" data-d="${+d}" role="button" tabindex="0" aria-label="${nomJour(d)} : fermer ou rouvrir ce jour"` : "";
       const T = j ? j.t.filter(garde) : [];
       const P = D.dep ? choisies().filter(x => x.perso && memeJour(x.d, d) && !T.includes(x.t)) : [];
-      return `<div class="md-cj${ferme ? " gris" : ""}"><div class="md-cjt${auj ? " auj" : ""}">${auj ? "auj." : JC[(d.getDay() + 6) % 7]}<b>${d.getDate()}</b></div><div class="md-cjc" style="height:${(H1 - H0) * H}px">${Array.from({ length: H1 - H0 }, (_, i) => `<i style="top:${i * H}px"></i>`).join("")}${pris(d, H0, H1)}${T.map(t => {
+      return `<div class="md-cj${ferme ? " gris" : ""}"><div class="md-cjt${auj ? " auj" : ""}"${tj}>${auj ? "auj." : JC[(d.getDay() + 6) % 7]}<b>${d.getDate()}</b></div><div class="md-cjc" style="height:${(H1 - H0) * H}px">${Array.from({ length: H1 - H0 }, (_, i) => `<i style="top:${i * H}px"></i>`).join("")}${pris(d, H0, H1)}${T.map(t => {
         const on = D.sel.has(cle(j.d, t)), hs = j.h && j.h.has(t);
         return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${hs ? " md-midi" : ""}${hb / 60 * H < 20 ? " mini" : ""}${hb / 60 * H < 15 ? " micro" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}${hs ? ", pendant ta pause, pas sur le site" : ""}" style="top:${(t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}${P.map(x => `<button data-md="perso-x" class="md-bl on md-perso" aria-label="Nouvelle heure : ${nomJour(d)} à ${hh(x.t)}" style="top:${Math.max(0, x.t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(x.t)}</button>`).join("")}</div></div>`;
     }).join("") + "</div>";
@@ -335,6 +338,14 @@
   addEventListener("resize", () => { clearTimeout(tRe); tRe = setTimeout(() => { if (ouverte()) dessine(); }, 120); });
   /* 23/11 : aussi depuis la fiche d'une cliente (fiche.js, bouton « Prendre un rendez-vous ») : UNE heure (toucher une autre la remplace), « Noter le RDV » */
   window.mesDispos = un => { ouvrir(null, null, !!un); if (un && D) { D.un = true; const h = E.querySelector(".fc .md h3"); if (h) { h.textContent = "Mes dispos"; h.classList.remove("md-titre"); } } };
+  /* 15/12 nuit : la page, à part : elle se rouvre telle quelle après « Fermer plusieurs jours », « Prévenir tes clientes ? » ou « Noter » (voir revenir) */
+  const PAGE = () => `<div class="md page"><div class="md-tete"><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><h3 class="md-titre">Partager mes dispos</h3><span class="md-dur"></span><div class="md-ligne"><p class="md-choisi" aria-live="polite"></p><button class="md-noter" data-md="noter" aria-label="C’est oui ? Noter le RDV" hidden>Noter le RDV</button></div></div>
+      <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
+      <div class="md-filtres"></div>
+      <div class="md-liste"></div>
+      <button class="md-auj" data-md="auj" aria-label="Revenir à aujourd’hui" hidden>${IC.ret}</button>
+      <nav class="md-barre" aria-label="Partager"><button data-md="copie">${IC.copie}<span>Copier mes dispos</span></button><button data-md="envoie">${IC.image}<span>Enregistrer l’image</span></button><button data-md="story" aria-haspopup="menu" aria-expanded="false">${IC.mois}<span>Autre période</span></button></nav>
+      <div class="md-per" role="menu" aria-label="Aller à quelle période ?"></div></div>`;
   function ouvrir(cible, dep, un) {
     /* 29/11 (Marie) : « Toutes mes dispos » en premier, sans prestation ; c'est le choix de départ (sinon la dernière choisie est gardée) */
     const P = dep ? [{ i: -1, nom: dep.titre, duree: dep.dur }] : [{ i: -2, nom: "Toutes mes dispos", duree: 0, toutes: true }].concat(prestations());
@@ -354,13 +365,7 @@
     /* 15/12 soir (Marie : « je voulais la flèche retour à aujourd'hui […] en bas à droite, à la place du + ») : sur la PAGE, le rond foncé
        « Revenir à aujourd'hui » du Planning (aujourdhui.js), à la place du « + » ; seulement quand on regarde un autre jour ; un appui = la page revient
        sur aujourd'hui, à l'heure qu'il est (elle ne se ferme pas). La flèche en haut à gauche du matin est enlevée. */
-    if (page) ouvre(`<div class="md page"><div class="md-tete"><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><h3 class="md-titre">Partager mes dispos</h3><span class="md-dur"></span><div class="md-ligne"><p class="md-choisi" aria-live="polite"></p><button class="md-noter" data-md="noter" aria-label="C’est oui ? Noter le RDV" hidden>Noter le RDV</button></div></div>
-      <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
-      <div class="md-filtres"></div>
-      <div class="md-liste"></div>
-      <button class="md-auj" data-md="auj" aria-label="Revenir à aujourd’hui" hidden>${IC.ret}</button>
-      <nav class="md-barre" aria-label="Partager"><button data-md="copie">${IC.copie}<span>Copier mes dispos</span></button><button data-md="envoie">${IC.image}<span>Enregistrer l’image</span></button><button data-md="story" aria-haspopup="menu" aria-expanded="false">${IC.mois}<span>Autre période</span></button></nav>
-      <div class="md-per" role="menu" aria-label="Aller à quelle période ?"></div></div>`);
+    if (page) ouvre(PAGE());
     else ouvre(`<div class="md"><div class="md-tete"><h3 class="md-titre">Partager mes dispos</h3><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><span class="md-dur"></span></div>
       <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
       <div class="md-filtres"></div>
@@ -428,7 +433,7 @@
      (le jour ou la semaine d'où on est partie). Sur le calendrier, si on a avancé, glisser à droite revient d'abord en arrière, comme avant.
      Le geste lui-même (la page suit le doigt, ressort au lâcher, l'écran de derrière revient) est celui du bord gauche : gestes-iphone.js. */
   window.__mdGlisseFerme = t => {
-    if (!ouverte() || !enPage() || !D || D.dep || PZ || E.querySelector(".fc .md:is(.menu-on,.per-on)")) return false;
+    if (!ouverte() || !enPage() || !D || D.dep || PZ || E.querySelector(".fc .md:is(.menu-on,.per-on)") || z(".md-fs")) return false;
     if (!t || !t.closest || t.closest(".md-menu,.md-per")) return false;
     /* rien avant = la 1re page, ou plus aucune heure libre avant (ouverte le soir sur demain : aujourd'hui est plein) */
     if (t.closest(".md-liste")) { if (D.etat !== "ok" || D.wk <= premiere()) return true; const d0 = +debut(); return !D.L.some(j => +j.d < d0 && j.t.some(garde)); }
@@ -636,6 +641,43 @@
   /* la liste des prestations : un panneau de verre sous la prestation, le reste flouté (comme le panneau des mois) */
   const menu = on => { const m = E.querySelector(".fc .md"); if (!m || m.classList.contains("menu-on") === on) return; const t = z(".md-tete"), l = z(".md-menu"); if (on && t && l) { const pb = z(".md-presta"); l.style.top = (m.classList.contains("page") && pb ? pb.offsetTop + pb.offsetHeight + 8 : t.offsetTop + t.offsetHeight + 4) + "px"; } m.classList.toggle("menu-on", on);
     const b = z(".md-presta"); if (b) b.setAttribute("aria-expanded", on); if (on) { const o = z(".md-menu .on"); if (o) o.scrollIntoView({ block: "nearest" }); } };
+  /* ---------- 15/12 nuit (Marie : « quand je clique en haut du chiffre du jour, je peux fermer le jour, comme quand je clique sur un jour classique ») ----------
+     Toucher la date d'une colonne (aujourd'hui et après) = la même fenêtre que dans le Planning (fermer-site.js : Fermer ce jour sur mon site,
+     Fermer plusieurs jours, Rouvrir, Noter un rendez-vous), mais posée PAR-DESSUS la page : la page reste dessous, assombrie.
+     Fermer / Rouvrir : la fenêtre redescend, la colonne se grise (ou revient) tout de suite. Ce qui ouvre une autre grande fenêtre
+     (Fermer plusieurs jours, Prévenir tes clientes ?, Noter) prend la place de la page ; quand elle se ferme, la page revient telle quelle (revenir). */
+  const RESSORT = "cubic-bezier(.32,.72,0,1)";
+  let RET = null;
+  const fsFerme = vite => { const o = z(".md-fs"); if (!o || o.classList.contains("out")) return;
+    if (vite || matchMedia("(prefers-reduced-motion:reduce)").matches) { o.remove(); return; }
+    o.classList.add("out"); setTimeout(() => o.remove(), 380); };
+  async function jourMenu(d) {
+    const m = E.querySelector(".fc .md.page"); if (!m || z(".md-fs") || !window.fsJour) return;
+    const o = document.createElement("div"); o.className = "md-fs"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", nomJour(d));
+    /* elle s'ouvre TOUT DE SUITE avec le jour en titre ; le reste arrive quand la base a répondu (combien de rendez-vous, déjà fermé ?) */
+    o.innerHTML = `<div class="md-fs-v" data-md="fs-x"></div><div class="md-fs-c"><button class="md-fs-x" data-md="fs-x" aria-label="Fermer">×</button>${fsJour.titre(d)}<div class="md-fs-in"><p class="sous md-fs-att">Un instant…</p></div></div>`;
+    m.appendChild(o); void o.offsetWidth; o.classList.add("on");
+    const ici = { fin: () => { fsFerme(); charge(); }, quitte: () => fsFerme(true) };
+    try { const h = await fsJour.contenu(d, ici); if (!o.isConnected) return; o.querySelector(".md-fs-in").innerHTML = h; }
+    catch (x) { console.error(x); fsFerme(); dit("Oups, ça n’a pas marché. Réessaie."); }
+  }
+  /* un bouton de la petite fenêtre touché : si une grande fenêtre prend la place de la page dans les 3 s, la page reviendra après elle */
+  addEventListener("click", e => { const b = e.target.closest && e.target.closest(".fc .md.page .md-fs-c :is([data-fs],[data-su])"); if (!b || !D) return;
+    const r = RET = { D, parti: false }; setTimeout(() => { if (RET === r && !r.parti) RET = null; }, 3000); }, true);
+  function revenir(s) {
+    if (E.classList.contains("fe")) return;
+    ouvre(PAGE()); D = s; D.lecture++; charge();   /* les heures touchées restent ; charge() enlève celles qui ne sont plus libres */
+  }
+  new MutationObserver(() => {
+    if (!RET) return;
+    const fe = E.classList.contains("fe"), pg = !!E.querySelector(".feuille .fc>.md.page");
+    if (fe) { if (!pg) RET.parti = true; return; }
+    if (!RET.parti) { RET = null; return; }   /* la page a été fermée par elle : rien à rouvrir */
+    if (RET.att) return; RET.att = true; const r = RET;
+    /* « Fermer plusieurs jours » se referme, puis « Prévenir tes clientes ? » s'ouvre 450 ms après : on attend de voir */
+    setTimeout(() => { if (RET !== r) return; r.att = false; if (E.classList.contains("fe")) return; RET = null; revenir(r.D); }, 600);
+  }).observe(E, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true });
+
   addEventListener("click", e => {
     if (!e.target.closest) return;
     /* un double toucher sur « Noter le RDV » tombait sur « Enregistrer » de la fenêtre suivante : créneau bloqué sans cliente */
@@ -647,7 +689,9 @@
     e.preventDefault(); e.stopPropagation();
     if (k === "ouvre") return ouvrir(S.jour || S.lundi);   /* 27/11 (Marie) : depuis l'Agenda, Mes dispos ouvre LA semaine qu'elle regarde */
     if (!ouverte()) return;
-    /* 15/12 soir : le rond « Revenir à aujourd'hui » → la page revient sur aujourd'hui (ou cette semaine), en haut de la liste = l'heure qu'il est */
+    if (k === "fs-x") return fsFerme();
+    if (k === "jour") { if (Date.now() - glisse < 350 || PZ) return; menu(false); per(false); return jourMenu(new Date(+b.dataset.d)); }
+    /* 15/12 soir : le rond « Revenir à aujourd'hui » →la page revient sur aujourd'hui (ou cette semaine), en haut de la liste = l'heure qu'il est */
     if (k === "auj") { menu(false); per(false); D.wk = 0; if (!sem7()) D.b0 = 0; const l = z(".md-liste"); if (l) l.scrollTop = 0; dessine(); return; }
     if (k === "presta") { per(false); return menu(!E.querySelector(".fc .md.menu-on")); }
     menu(false);
@@ -687,7 +731,9 @@
     }
     dessine();
   }, true);
-  addEventListener("keydown", e => { if (e.key === "Escape" && E.querySelector(".fc .md.menu-on")) { e.stopPropagation(); menu(false); } if (e.key === "Escape" && E.querySelector(".fc .md.per-on")) { e.stopPropagation(); per(false); } }, true);
+  addEventListener("keydown", e => { if (e.key === "Escape" && z(".md-fs")) { e.stopPropagation(); return fsFerme(); }
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".fc .md [data-md=jour]")) { e.preventDefault(); e.target.click(); return; }
+    if (e.key === "Escape" && E.querySelector(".fc .md.menu-on")) { e.stopPropagation(); menu(false); } if (e.key === "Escape" && E.querySelector(".fc .md.per-on")) { e.stopPropagation(); per(false); } }, true);
   /* elle revient d'Instagram : une cliente a pu réserver entre-temps */
   document.addEventListener("visibilitychange", () => { if (!document.hidden && ouverte()) charge(); });
 
@@ -891,6 +937,34 @@ html body #E#E .md.page.per-on>:is(.md-tete,.md-liste){filter:blur(3px);opacity:
 html body #E#E .md.page.per-on .md-barre button:not([data-md=story]){opacity:.4}
 @media (max-height:640px){html body #E#E .md-per button{min-height:44px}}
 html body #E#E .md.page.menu-on>.md-barre{filter:blur(3px);opacity:.5;pointer-events:none;transition:filter .2s,opacity .2s}
+/* 15/12 nuit : la date d'une colonne se touche (fermer / rouvrir ce jour) ; elle s'enfonce sous le doigt */
+html body #E#E .md.page .md-cjt[data-md=jour]{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html body #E#E .md.page .md-cjt[data-md=jour] b{transition:transform .12s ease-out,background-color .12s}
+html body #E#E .md.page .md-cjt[data-md=jour]:active b{transform:scale(.86);background-color:rgba(28,43,75,.1)}
+html body #E#E .md.page .md-cjt.auj[data-md=jour]:active b{background-color:var(--n9-nuit,#1C2B4B)}
+/* la petite fenêtre « Fermer ce jour », posée sur la page (la page reste dessous, assombrie) ; monte et redescend par le même chemin */
+/* mêmes mesures que la fenêtre du Planning (fond, petite barre, titre, croix à droite, boutons), relevées le 15/12 */
+html body #E#E .md-fs{position:absolute;inset:0;z-index:30}
+html body #E#E .md-fs-v{position:absolute;inset:0;background:rgba(246,238,236,.5);-webkit-backdrop-filter:blur(8px) saturate(1.15);backdrop-filter:blur(8px) saturate(1.15);opacity:0;transition:opacity .3s ease}
+html body #E#E .md-fs-c{position:absolute;left:0;right:0;bottom:0;max-height:86%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;box-sizing:border-box;padding:12px 24px max(34px,calc(env(safe-area-inset-bottom,0px) + 24px));background:var(--fond-appli,#EEF3F8);color:var(--n9-nuit,#1C2B4B);font:16px Jost,sans-serif;text-align:left;border-radius:30px 30px 0 0;box-shadow:0 -12px 40px -16px rgba(80,30,40,.28);transform:translateY(105%);transition:transform .42s cubic-bezier(.32,.72,0,1)}
+html body #E#E .md-fs-c::before{content:"";display:block;width:40px;height:4px;margin:0 auto 14px;border-radius:2px;background:rgba(30,28,27,.2)}
+html body #E#E .md-fs.on .md-fs-v{opacity:1}
+html body #E#E .md-fs.on .md-fs-c{transform:none}
+html body #E#E .md-fs.out .md-fs-v{opacity:0}
+html body #E#E .md-fs.out .md-fs-c{transform:translateY(105%);transition-duration:.34s}
+html body #E#E .md-fs-c h3.fs-titre{margin:4px 0!important;padding:0 40px!important;font:650 17px/18.7px LoginailTitre,Jost,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--n9-nuit,#1C2B4B)!important;text-align:center!important;white-space:normal!important}
+html body #E#E .md-fs-c .sous{margin:0 0 16px;font:13px Jost,sans-serif;color:#6E7A8E;text-align:center}
+html body #E#E .md-fs-c .jc-note{margin:12px 2px 4px;font:12.5px/17.5px Jost,sans-serif;color:#6E7A8E;text-align:center}
+html body #E#E .md-fs-c .btn{display:flex!important;align-items:center;justify-content:center;width:100%!important;height:48px!important;margin:12px 0 0!important;padding:0 18px!important;border:0!important;border-radius:14px!important;background:var(--v-acc,#2F4C7A)!important;color:#fff!important;font:15px Jost,sans-serif!important;letter-spacing:normal!important;text-transform:none!important;box-shadow:none!important;cursor:pointer;transition:transform .1s ease-out}
+html body #E#E .md-fs-c .btn.clair{background:var(--n9-past,#E6F1FB)!important;color:var(--n9-nuit,#1C2B4B)!important}
+html body #E#E .md-fs-c .btn+.btn{margin-top:8px!important}
+html body #E#E .md-fs-c .btn:active{transform:scale(.97)}
+html body #E#E .md-fs-c .btn:disabled{opacity:.55}
+html body #E#E .md-fs-x{position:absolute;top:12px;right:16px;width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#fff;color:var(--n9-nuit,#1C2B4B);font:20px/20px Jost,sans-serif;cursor:pointer;transition:transform .1s ease-out}
+html body #E#E .md-fs-x:active{transform:scale(.9)}
+html body #E#E .md-fs-c .md-fs-att{margin:8px 0 6px}
+@media (prefers-reduced-motion:reduce){html body #E#E .md-fs-c{transition:none}html body #E#E .md-fs-v{transition:opacity .2s}}
+@media (prefers-reduced-transparency:reduce){html body #E#E .md-fs-v{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(238,243,248,.85)}}
 @media (max-width:360px){html body #E#E .md-barre{left:12px;right:12px}html body #E#E .md-barre button{padding:0 2px}html body #E#E .md-barre span{font-size:10px;letter-spacing:-.1px}}`;
   document.head.appendChild(st);
 })();
