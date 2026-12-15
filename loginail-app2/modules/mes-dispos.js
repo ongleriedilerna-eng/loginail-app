@@ -281,6 +281,8 @@
   }
   function dessine() {
     if (!ouverte()) return;
+    /* 15/12 soir : le rond « Revenir à aujourd'hui » (en bas à droite) n'apparaît que quand on regarde un autre jour (comme dans le Planning) */
+    const ra = z(".md-auj"); if (ra) { const voir = sem7() ? D.wk !== 0 : +debut() !== +D.auj; if (voir && ra.hidden) { ra.classList.remove("md-auj-in"); void ra.offsetWidth; ra.classList.add("md-auj-in"); } ra.hidden = !voir; }
     /* 28/11 (Marie) : la prestation en grand avec la petite flèche (comme « Novembre ⌄ ») ; la toucher = la liste de verre */
     const pb = z(".md-presta");
     if (pb && pb.dataset.p !== String(D.p)) { pb.dataset.p = D.p;
@@ -340,12 +342,14 @@
     /* 06/12 (Marie : « il faut que ça s'ouvre exactement comme le planning ; en bas, au lieu d'avoir accueil, planning, clientes, il y a marqué copier mes dispos, enregistrer l'image et le reste ») :
        depuis l'Accueil et le Planning, « Partager mes dispos » est une PAGE entière dessinée comme le Planning (pilule en haut à gauche, grand titre, la semaine dans la carte blanche),
        et la barre du bas porte les actions à la place des onglets. La fiche cliente (« Prendre un rendez-vous ») et « Déplacer » gardent la fenêtre. */
-    /* 15/12 (Marie : « rajoute une flèche retour également sur Partager mes dispos ; quand elle clique dessus, ça retourne sur la journée d'aujourd'hui ») :
-       sur la PAGE, un rond en haut à gauche (même verre que la croix, même flèche que le rond « Revenir à aujourd'hui » du Planning, aujourdhui.js) */
-    if (page) ouvre(`<div class="md page"><div class="md-tete"><button class="md-ret" data-md="auj" aria-label="Revenir à aujourd’hui">${IC.ret}</button><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><h3 class="md-titre">Partager mes dispos</h3><span class="md-dur"></span><div class="md-ligne"><p class="md-choisi" aria-live="polite"></p><button class="md-noter" data-md="noter" aria-label="C’est oui ? Noter le RDV" hidden>Noter le RDV</button></div></div>
+    /* 15/12 soir (Marie : « je voulais la flèche retour à aujourd'hui […] en bas à droite, à la place du + ») : sur la PAGE, le rond foncé
+       « Revenir à aujourd'hui » du Planning (aujourdhui.js), à la place du « + » ; seulement quand on regarde un autre jour ; un appui = la page revient
+       sur aujourd'hui, à l'heure qu'il est (elle ne se ferme pas). La flèche en haut à gauche du matin est enlevée. */
+    if (page) ouvre(`<div class="md page"><div class="md-tete"><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><h3 class="md-titre">Partager mes dispos</h3><span class="md-dur"></span><div class="md-ligne"><p class="md-choisi" aria-live="polite"></p><button class="md-noter" data-md="noter" aria-label="C’est oui ? Noter le RDV" hidden>Noter le RDV</button></div></div>
       <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
       <div class="md-filtres"></div>
       <div class="md-liste"></div>
+      <button class="md-auj" data-md="auj" aria-label="Revenir à aujourd’hui" hidden>${IC.ret}</button>
       <nav class="md-barre" aria-label="Partager"><button data-md="copie">${IC.copie}<span>Copier mes dispos</span></button><button data-md="envoie">${IC.image}<span>Enregistrer l’image</span></button><button data-md="story" aria-haspopup="menu" aria-expanded="false">${IC.mois}<span>Autre période</span></button></nav>
       <div class="md-per" role="menu" aria-label="Enregistrer l’image de quelle période ?"></div></div>`);
     else ouvre(`<div class="md"><div class="md-tete"><h3 class="md-titre">Partager mes dispos</h3><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><span class="md-dur"></span></div>
@@ -624,11 +628,8 @@
     e.preventDefault(); e.stopPropagation();
     if (k === "ouvre") return ouvrir(S.jour || S.lundi);   /* 27/11 (Marie) : depuis l'Agenda, Mes dispos ouvre LA semaine qu'elle regarde */
     if (!ouverte()) return;
-    /* 15/12 : la flèche retour → la page se ferme, le Planning s'ouvre sur aujourd'hui, à l'heure qu'il est (comme le rond du Planning) */
-    if (k === "auj") { menu(false); per(false); const d = new Date(); d.setHours(0, 0, 0, 0); const L = lundiDe(d), autre = +L !== +S.lundi;
-      S.jour = d; S.lundi = L; S.onglet = "ag"; S.papY = null; ferme(); rendu();
-      const v = E.querySelector(".vue.on"); if (v) v.scrollTop = 0;
-      if (autre) chargeSemaine().then(() => rendu()).catch(console.warn); return; }
+    /* 15/12 soir : le rond « Revenir à aujourd'hui » → la page revient sur aujourd'hui (ou cette semaine), en haut de la liste = l'heure qu'il est */
+    if (k === "auj") { menu(false); per(false); D.wk = 0; if (!sem7()) D.b0 = 0; const l = z(".md-liste"); if (l) l.scrollTop = 0; dessine(); return; }
     if (k === "presta") { per(false); return menu(!E.querySelector(".fc .md.menu-on")); }
     menu(false);
     if (k === "story" && enPage() && !D.sel.size) return per(!E.querySelector(".fc .md.per-on"));   /* 14/12 : « Autre période » ouvre / referme la liste */
@@ -810,13 +811,16 @@ html body #E#E .feuille.md-page>.poig{display:none!important}
 html body #E#E .feuille.md-page .fe-x{top:max(62px,calc(env(safe-area-inset-top,0px) + 40px))!important;right:22px!important;width:40px!important;height:40px!important;background:rgba(255,255,255,.7)!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 2px 10px rgba(28,43,75,.08)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--n9-nuit,#1C2B4B)!important}
 html body #E#E .md.page{padding-top:max(62px,calc(env(safe-area-inset-top,0px) + 40px))}
 html body #E#E .md.page .md-tete{align-items:flex-start;text-align:left;padding:0 22px 0}
-/* 15/12 : la flèche retour, en haut à gauche, en miroir de la croix (même taille, même verre) ; la prestation se pousse à sa droite */
-#E .md-ret{display:none}
-html body #E#E .md.page .md-tete{position:relative}
-html body #E#E .md.page .md-ret{position:absolute;left:22px;top:0;z-index:8;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 2px 10px rgba(28,43,75,.08);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--n9-nuit,#1C2B4B);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out}
-html body #E#E .md.page .md-ret:active{transform:scale(.92)}
-html body #E#E .md.page .md-ret svg{width:20px;height:20px}
-html body #E#E .md.page .md-presta{margin-left:52px!important;max-width:calc(100% - 108px)!important}
+/* 15/12 soir : le rond « Revenir à aujourd'hui », en bas à droite à la place du « + » : même taille, même ligne et même dessin que dans le Planning (vitre-bas.js) : BLANC, flèche foncée (règle D165 : seul ce qui est principal est dans la couleur de l'appli, comme le « + ») */
+#E .md-auj{display:none}
+html body #E#E .md.page .md-auj{position:absolute;z-index:9;right:max(20px,calc((100% - 560px)/2 + 20px));bottom:calc(max(24px,env(safe-area-inset-bottom)) + 82px);display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:#fff;color:var(--v-fonce,#1E1C1B);box-shadow:0 6px 16px -6px rgba(28,43,75,.3);cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:transform .12s ease-out}
+html body #E#E .md.page .md-auj[hidden]{display:none}
+html body #E#E .md.page .md-auj:active{transform:scale(.92)}
+html body #E#E .md.page .md-auj::before{content:"";position:absolute;inset:-5px;border-radius:50%}
+html body #E#E .md.page .md-auj svg{width:20px;height:20px}
+html body #E#E .md.page .md-auj.md-auj-in{animation:mdAujIn .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes mdAujIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html body #E#E .md.page .md-auj.md-auj-in{animation:none}}
 html body #E#E .md.page .md-presta{margin:0;height:40px;max-width:calc(100% - 56px);display:flex;align-items:center;padding:0 12px 0 16px!important;border-radius:20px;background:rgba(255,255,255,.7)!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 2px 10px rgba(28,43,75,.08);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:500 16px/1 Jost,sans-serif!important;letter-spacing:0;text-transform:none;color:var(--n9-nuit,#1C2B4B)!important;white-space:nowrap}
 html body #E#E .md.page .md-presta b{overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;min-width:0}
 html body #E#E .md.page .md-presta b::after{width:12px;height:12px;margin-left:6px;flex:none}
@@ -827,7 +831,7 @@ html body #E#E .md.page .md-ligne{justify-content:flex-start;height:auto;min-hei
 html body #E#E .md.page .md-choisi{font-size:14px;color:#6E7A8E;text-align:left}
 html body #E#E .md.page .md-noter{color:var(--v-acc,#1C2B4B)!important;font-weight:500}
 html body #E#E .md.page>.md-filtres{display:none}
-html body #E#E .md.page .md-menu{left:74px;right:auto;width:min(320px,calc(100% - 96px));transform-origin:0 0}
+html body #E#E .md.page .md-menu{left:22px;right:auto;width:min(320px,calc(100% - 44px));transform-origin:0 0}
 html body #E#E .md.page .md-liste{margin:0 12px calc(env(safe-area-inset-bottom,0px) + 90px);padding:0 3px 5px 0;background:none;border:0;border-radius:0;box-shadow:none}   /* 14/12 (D287) : sans le cadre blanc, comme le Planning */
 html body #E#E .md.page .md-st{display:none}
 html body #E#E .md.page .v9r-leg{display:none}
