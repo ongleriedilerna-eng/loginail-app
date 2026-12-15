@@ -8,15 +8,33 @@
      La 1re = exactement la couleur d'aujourd'hui. Si elle change la couleur de l'appli, les 12 suivent.
    Rendez-vous perso : sous les prestations ; on touche la ligne → les 12 couleurs.
    Le Planning (Jour et Semaine) prend la couleur de la prestation ou du perso (cadenas D268 gardé). « Partager mes dispos » ne change pas.
-   MAQUETTE À TESTER : couleurs gardées dans le téléphone (localStorage), pas encore sur le serveur. Chargé après perso-visible.js. */
+   Gardées sur le serveur (profils.couleurs_rdv, sql/63) + copie dans le téléphone. Chargé après perso-visible.js. */
 (function () {
-  const N = 12, CLE = "loginail-couleurs-1512b";
+  const N = 12, CLE = "loginail-couleurs";
   const plat = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  let M = { c: {}, perso: [] };
-  try { const g = JSON.parse(localStorage.getItem(CLE) || "null"); if (g && g.c) M = { c: g.c, perso: g.perso || [] }; } catch (e) {}
-  const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(M)); } catch (e) {} };
   const S_ = () => { try { return S; } catch (e) { return null; } };
+  const SB_ = () => { try { return sb; } catch (e) { return null; } };
+  /* D300 · gardées sur le serveur (profils.couleurs_rdv, sql/63 : privé, lisible seulement par la pro) + une copie dans le téléphone,
+     rangée par compte (deux comptes sur le même téléphone ne se mélangent pas). Sans la colonne (sql/63 pas encore lancé) : le téléphone seul. */
+  const propre = g => g && typeof g === "object" && g.c && typeof g.c === "object" ? { c: Object.fromEntries(Object.entries(g.c).filter(([, v]) => Number.isInteger(v) && v >= 0 && v < N)), perso: Array.isArray(g.perso) ? g.perso.filter(x => typeof x === "string").slice(0, 60) : [] } : null;
+  let M = { c: {}, perso: [] }, QUI = null, attente = 0, sansServeur = false;
+  const cleTel = () => CLE + ":" + (QUI || "?");
+  function charge() {   /* une fois par compte, dès que le profil est là */
+    const s = S_(), u = s && s.user && s.user.id; if (!u || u === QUI || !s.profil || !s.profil.id) return;
+    QUI = u; let tel = null; try { tel = propre(JSON.parse(localStorage.getItem(cleTel()) || "null")); } catch (e) {}
+    const serv = propre(s.profil.couleurs_rdv);
+    M = serv || tel || { c: {}, perso: [] };
+    if (!serv && tel) envoie();   /* choisies avant que le serveur les garde : on les y met */
+  }
+  function envoie() {
+    clearTimeout(attente); if (sansServeur) return;
+    attente = setTimeout(async () => { const b = SB_(), s = S_(); if (!b || !s || !s.user || s.user.id !== QUI) return;
+      try { const { data, error } = await b.from("profils").update({ couleurs_rdv: M }).eq("id", QUI).select().single();
+        if (error) { if (/couleurs_rdv|column|PGRST204|42703/i.test((error.code || "") + " " + (error.message || ""))) sansServeur = true; return; }
+        if (data) s.profil = data; } catch (e) {} }, 700);
+  }
+  const garde = () => { if (!QUI) return; try { localStorage.setItem(cleTel(), JSON.stringify(M)); } catch (e) {} envoie(); };
 
   /* ---------- les 12 couleurs, de la même force que la couleur de l'appli ---------- */
   const lin = c => (c /= 255) <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
@@ -202,7 +220,7 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
   }, true);
 
   let att = 0;
-  const tout = () => { att = 0; if (calcule()) { E.querySelectorAll(".cp-pal [data-k]").forEach(b => b.style.setProperty("--cp", PAL[+b.dataset.k])); E.querySelectorAll(".cp-rond").forEach(r => { const fc = r.closest(".fc"); r.style.setProperty("--cp", PAL[+fc.dataset.cpK || 0]); }); } attribue(); habille(); peint(); };
+  const tout = () => { att = 0; charge(); if (!QUI) return; if (calcule()) { E.querySelectorAll(".cp-pal [data-k]").forEach(b => b.style.setProperty("--cp", PAL[+b.dataset.k])); E.querySelectorAll(".cp-rond").forEach(r => { const fc = r.closest(".fc"); r.style.setProperty("--cp", PAL[+fc.dataset.cpK || 0]); }); } attribue(); habille(); peint(); };
   const boot = () => { if (typeof E === "undefined" || !E) return setTimeout(boot, 200);
     /* à l'image suivante ; si l'écran ne dessine pas (onglet caché), 80 ms plus tard */
     const plus_tard = () => { if (att) return; att = requestAnimationFrame(tout); setTimeout(() => { if (att) { cancelAnimationFrame(att); tout(); } }, 80); };
