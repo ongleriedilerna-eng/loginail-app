@@ -1,25 +1,59 @@
 /* ===== 15/12 (Marie) : « Rdv perso code couleur pour chaque truc perso et pour chaque prestation. Ça ira dans « Mes prestations » » =====
-   1 · Mon site › Mes prestations, onglet Prestations : un rond de couleur devant chaque prestation ; on le touche → 12 couleurs, on choisit.
-   2 · Juste en dessous, « Rendez-vous perso » : chaque rendez-vous perso (Dentiste, Pause déjeuner…) a sa couleur, et on peut en ajouter.
-   3 · Le Planning (Jour et Semaine) prend la couleur de la prestation, ou celle du rendez-vous perso (le cadenas de D268 reste).
-   Les options (petits plus) n'ont pas de couleur : elles vont avec une prestation, elles n'ont pas leur case dans le Planning.
-   « Partager mes dispos » ne change pas (c'est ce que voient les clientes).
-   MAQUETTE À TESTER : les couleurs sont gardées dans le téléphone (localStorage), pas encore sur le serveur.
-   Chargé après perso-visible.js ; ne touche qu'au dessin. */
+   Retouches de Marie (15/12, après essai) :
+   « pour les ronds, faut qu'on puisse comprendre qu'on peut cliquer dessus » → dans la LISTE, le rond n'est plus qu'une pastille (on ne la touche pas) ;
+   « quand j'ai cliqué dans Pose gel, comme pour option à côté il y a l'emoji, il faut qu'on mette la couleur » → dans la FICHE de la prestation,
+     à la place du rond de l'emoji (caché pour une prestation) : le rond de SA couleur, et les 12 couleurs juste en dessous ;
+   « des couleurs en rapport avec l'application […] je veux pas une couleur foncée, une couleur claire » → les 12 couleurs ont TOUTES la même force :
+     celle d'un rendez-vous d'aujourd'hui (couleur de l'appli à 60 %, D254) ; seule la teinte tourne (12 teintes, 30° l'une de l'autre).
+     La 1re = exactement la couleur d'aujourd'hui. Si elle change la couleur de l'appli, les 12 suivent.
+   Rendez-vous perso : sous les prestations ; on touche la ligne → les 12 couleurs.
+   Le Planning (Jour et Semaine) prend la couleur de la prestation ou du perso (cadenas D268 gardé). « Partager mes dispos » ne change pas.
+   MAQUETTE À TESTER : couleurs gardées dans le téléphone (localStorage), pas encore sur le serveur. Chargé après perso-visible.js. */
 (function () {
-  /* rangées pour que les couleurs données au départ soient bien différentes l'une de l'autre */
-  const PAL = [["Rose", "#F4B6C2"], ["Lagon", "#A6D7DD"], ["Miel", "#F1D58E"], ["Lavande", "#CDBEF0"], ["Menthe", "#BFE3C6"], ["Pêche", "#F7C59F"],
-    ["Ciel", "#B7CDF1"], ["Lilas", "#E5BCE8"], ["Sauge", "#A8CBB1"], ["Framboise", "#E893AC"], ["Sable", "#DFCDB6"], ["Gris", "#CACACF"]];
-  const CLE = "loginail-couleurs-1512";
+  const N = 12, CLE = "loginail-couleurs-1512b";
   const plat = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let M = { c: {}, perso: [] };
   try { const g = JSON.parse(localStorage.getItem(CLE) || "null"); if (g && g.c) M = { c: g.c, perso: g.perso || [] }; } catch (e) {}
   const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(M)); } catch (e) {} };
-  /* sans choix : une couleur fixe tirée du nom (toujours la même pour le même nom) */
-  const deNom = n => { const p = plat(n); let h = 7; for (const ch of p) h = (h * 31 + ch.codePointAt(0)) >>> 0; return PAL[h % PAL.length][1]; };
-  const couleur = n => M.c[plat(n)] || deNom(n);
   const S_ = () => { try { return S; } catch (e) { return null; } };
+
+  /* ---------- les 12 couleurs, de la même force que la couleur de l'appli ---------- */
+  const lin = c => (c /= 255) <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+  const gam = c => c <= .0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - .055;
+  function versLch(hex) {
+    const n = parseInt(hex.slice(1), 16), r = lin(n >> 16 & 255), g = lin(n >> 8 & 255), b = lin(n & 255);
+    const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+    const L = .2104542553 * l + .793617785 * m - .0040720468 * s, A = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, B = .0259040371 * l + .7827717662 * m - .808675766 * s;
+    return [L, Math.hypot(A, B), Math.atan2(B, A) * 180 / Math.PI];
+  }
+  function versHex(L, C, H) {
+    for (let c = C; c >= 0; c -= .004) {   /* trop vif pour l'écran : on baisse un peu la couleur, jamais la clarté */
+      const a = c * Math.cos(H * Math.PI / 180), b = c * Math.sin(H * Math.PI / 180);
+      const l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3;
+      const rgb = [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
+      if (rgb.every(x => x >= -.0005 && x <= 1.0005)) return "#" + rgb.map(x => Math.round(Math.min(1, Math.max(0, gam(Math.min(1, Math.max(0, x))))) * 255).toString(16).padStart(2, "0")).join("");
+    }
+    return "#cccccc";
+  }
+  let ACC = "", PAL = [];
+  function calcule() {
+    const v = (getComputedStyle(document.documentElement).getPropertyValue("--v-acc") || "").trim() || "#2F4C7A";
+    if (v === ACC && PAL.length) return false; ACC = v;
+    const hex = /^#[0-9a-f]{6}$/i.test(v) ? v : "#2F4C7A";
+    /* la couleur d'un rendez-vous d'aujourd'hui : la couleur de l'appli à 60 % sur du blanc (D254) */
+    const n = parseInt(hex.slice(1), 16), mix = [n >> 16 & 255, n >> 8 & 255, n & 255].map(x => Math.round(x * .6 + 255 * .4));
+    const [L, C, H] = versLch("#" + mix.map(x => x.toString(16).padStart(2, "0")).join(""));
+    const Cv = Math.max(C, .055);   /* une appli presque grise garde quand même 12 couleurs qu'on distingue */
+    PAL = Array.from({ length: N }, (_, k) => versHex(L, Cv, H + k * 360 / N));
+    return true;
+  }
+  calcule();
+  /* au départ, des couleurs bien différentes les unes des autres */
+  const ORDRE = [0, 6, 3, 9, 1, 7, 4, 10, 2, 8, 5, 11];
+  const deNom = n => { const p = plat(n); let h = 7; for (const ch of p) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h % N; };
+  const rang = n => { const k = M.c[plat(n)]; return Number.isInteger(k) ? k : deNom(n); };
+  const couleur = n => PAL[rang(n)];
 
   /* les rendez-vous perso connus : ceux qu'elle a ajoutés ici + ceux de son Planning (pas les « Fermé… ») */
   function persos() {
@@ -29,26 +63,44 @@
     const s = S_(); if (s && s.rdv) s.rdv.filter(r => !r.cliente_id && r.statut !== "annule").forEach(r => met(r.titre));
     return out;
   }
+  function attribue() {
+    const s = S_(); if (!s) return;
+    const LP = window.LOGI_PRESTA, noms = (s.prestations || []).filter(p => !(LP && LP.estPlus && LP.estPlus(p))).map(p => p.nom).concat(persos());
+    const pris = new Set(Object.values(M.c)); let neuf = false;
+    noms.forEach(n => { const k = plat(n); if (!k || Number.isInteger(M.c[k])) return; const libre = ORDRE.find(i => !pris.has(i)); M.c[k] = libre === undefined ? deNom(n) : libre; pris.add(M.c[k]); neuf = true; });
+    if (neuf) garde();
+  }
 
+  const COCHE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat`;
   const st = document.createElement("style"); st.id = "couleurs-presta";
   const J = 'html.v9 body #E#E#E#E#E#E .vue[data-p="ag"] .pap .pr[data-rdv]', W = 'html.v9 body #E#E#E#E#E#E .vue[data-p="ag"] .av-g .av-b[data-rdv]';
   st.textContent = `
-#E .cp-pt{flex:none;position:relative;width:22px;height:22px;margin:0 12px 0 0;padding:0;border:0;border-radius:50%;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.10);cursor:pointer;transition:transform .15s,background .2s}
-#E .cp-pt::after{content:"";position:absolute;inset:-11px}
-#E .cp-pt:active{transform:scale(.88)}
-#E .cp-pal{display:flex;flex-wrap:wrap;gap:10px;padding:6px 4px 14px 34px;animation:cp-in .18s ease-out both}
-#E .cp-pal button{position:relative;width:32px;height:32px;border-radius:50%;border:0;padding:0;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.10);cursor:pointer;transition:transform .12s}
+/* la liste : une simple pastille, comme l'emoji des options */
+#E .cp-pt{flex:none;width:14px;height:14px;margin:0 14px 0 2px;border-radius:50%;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);pointer-events:none}
+/* les 12 couleurs (coche + contour sur la choisie) */
+#E .cp-pal{display:flex;flex-wrap:wrap;gap:10px}
+#E .cp-pal button{position:relative;width:34px;height:34px;border-radius:50%;border:0;padding:0;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);cursor:pointer;transition:transform .12s}
+#E .cp-pal button::before{content:"";position:absolute;inset:-5px}
 #E .cp-pal button:active{transform:scale(.9)}
 #E .cp-pal button.on{box-shadow:0 0 0 2px var(--v-c,#fff),0 0 0 4px var(--v-fonce,#1E1C1B)}
-#E .cp-pal button.on::after{content:"";position:absolute;inset:8px;background:var(--v-fonce,#1E1C1B);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat}
-@keyframes cp-in{from{opacity:0;transform:translateY(-4px)}}
-@media (prefers-reduced-motion:reduce){#E .cp-pal{animation:none}}
+#E .cp-pal button.on::after{content:"";position:absolute;inset:9px;background:var(--v-fonce,#1E1C1B);-webkit-mask:${COCHE};mask:${COCHE}}
+/* la fiche de la prestation : le rond de sa couleur, à la place du rond de l'emoji */
+#E .cs-nl .cp-rond{flex:none;align-self:center;width:46px;height:46px;margin-right:10px;border-radius:50%;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);transition:background .2s}
+#E .cp-fi{margin:12px 0 4px}
+#E .cp-fi .pf-lab{margin-bottom:10px}
+#E .fc:has([data-cs-fam="plus"].on) :is(.cp-fi,.cp-rond){display:none}
+/* les rendez-vous perso */
 #E .cp-perso{margin-top:26px}
 #E .cp-perso .cs-st{display:block!important}
-#E .cp-l{display:flex;align-items:center;min-height:54px;padding:0;font-size:15px;border-bottom:1px solid rgba(30,28,27,.07)}
+#E .cp-l{display:flex;align-items:center;width:100%;min-height:54px;padding:0;border:0;border-bottom:1px solid rgba(30,28,27,.07);background:none;font:inherit;font-size:15px;color:inherit;text-align:left;cursor:pointer}
 #E .cp-l:last-child{border-bottom:0}
-#E .cp-l span{flex:1;min-width:0;overflow-wrap:anywhere}
-#E .cp-l small{flex:none;margin-left:10px;font-size:12px;color:var(--v-doux,#8A847E)}
+#E .cp-l>span{flex:1;min-width:0;overflow-wrap:anywhere}
+#E .cp-l>small{flex:none;margin-left:10px;font-size:13px;color:var(--v-doux,#8A847E)}
+#E .cp-l>i{flex:none;margin-left:6px;font-style:normal;color:var(--v-doux,#8A847E);transition:transform .2s}
+#E .cp-l.ouvert>i{transform:rotate(90deg)}
+#E .cp-liste>.cp-pal{padding:4px 0 16px 30px;animation:cp-in .18s ease-out both}
+@keyframes cp-in{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){#E .cp-liste>.cp-pal{animation:none}}
 #E .cp-aj{display:block;width:100%;min-height:46px;margin:10px 0 0;border:0;border-radius:16px;background:#fff;font:inherit;font-size:14.5px;color:var(--v-fonce,#1E1C1B);cursor:pointer}
 #E .cp-form{display:flex;gap:8px;margin:10px 0 0}
 #E .cp-form input{flex:1;min-width:0;height:46px;border:1px solid rgba(30,28,27,.12);border-radius:14px;background:#fff;padding:0 14px;font:inherit;font-size:16px;outline:0;color:inherit}
@@ -58,9 +110,8 @@
 /* le Planning : la couleur de la prestation / du perso (passé = la même, en très pâle) */
 ${J}[style*="--cp"]:not(.eg-passe):not(.barre),${W}[style*="--cp"]:not(.eg-passe){background:var(--cp)!important;box-shadow:none!important}
 ${J}[style*="--cp"].eg-passe:not(.barre),${W}[style*="--cp"].eg-passe{background:color-mix(in srgb,var(--cp) 38%,#fff)!important}
-${J}[style*="--cp"]:not(.eg-passe) :is(b,strong,span,small):not(.en-ligne),${W}[style*="--cp"]:not(.eg-passe) *{color:#2A2326!important}
-${W}[style*="--cp"]:not(.bloc)::after{background:color-mix(in srgb,var(--cp) 55%,#2A2326)!important}
-${J}[style*="--cp"]:not(.v-bloc)::before{background:color-mix(in srgb,var(--cp) 55%,#2A2326)!important}
+${J}[style*="--cp"]:not(.eg-passe) :is(b,strong,span,small):not(.en-ligne),${W}[style*="--cp"]:not(.eg-passe) *{color:var(--rv-txt,#1F2B40)!important}
+${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{background:color-mix(in srgb,var(--cp) 50%,#1E1C1B)!important}
 `;
   document.head.appendChild(st);
 
@@ -80,69 +131,82 @@ ${J}[style*="--cp"]:not(.v-bloc)::before{background:color-mix(in srgb,var(--cp) 
   }
 
   /* ---------- Mes prestations ---------- */
-  const rond = (n, quoi) => `<button type="button" class="cp-pt" data-cp="${esc(n)}" style="--cp:${couleur(n)}" aria-label="Couleur de ${esc(quoi)} dans le Planning"></button>`;
+  const pal = (k, n) => `<div class="cp-pal" data-cp="${esc(n)}" role="radiogroup" aria-label="Couleur de ${esc(n)} dans ton Planning">${PAL.map((h, i) => `<button type="button" role="radio" style="--cp:${h}" data-k="${i}" aria-label="Couleur ${i + 1} sur ${N}" aria-checked="${i === k}"${i === k ? ' class="on"' : ""}></button>`).join("")}</div>`;
   const ligneNom = l => { const t = l.querySelector(".t"), n = t && t.firstChild; return n && n.nodeType === 3 ? n.textContent.trim() : ""; };
   function habille() {
-    const fc = E.querySelector(".feuille .fc.v9-pr2"); if (!fc) return;
-    const sec = fc.querySelector('[data-cs-sec="presta"]'); if (!sec) return;
-    sec.querySelectorAll(".ligne[data-cs-p]").forEach(l => {
-      const n = ligneNom(l); if (!n) return;
-      const b = l.querySelector(":scope>.cp-pt");
-      if (!b) l.insertAdjacentHTML("afterbegin", rond(n, n));
-      else if (b.dataset.cp !== n) b.dataset.cp = n;
-    });
-    fc.querySelectorAll(".cp-pt").forEach(b => { const c = couleur(b.dataset.cp); if (b.style.getPropertyValue("--cp") !== c) b.style.setProperty("--cp", c); });
-    const sp = sec.querySelector(".cs-sp"); if (sp && !sp.dataset.cp) { sp.dataset.cp = "1"; sp.textContent = sp.textContent.trim() + " Touche le rond pour choisir sa couleur dans le Planning."; }
-    if (!sec.querySelector(".cp-perso")) sec.insertAdjacentHTML("beforeend", blocPerso());
+    const fc = E.querySelector(".feuille .fc"); if (!fc) return;
+    /* la liste */
+    const sec = fc.classList.contains("v9-pr2") && fc.querySelector('[data-cs-sec="presta"]');
+    if (sec) {
+      sec.querySelectorAll(".ligne[data-cs-p]").forEach(l => {
+        const n = ligneNom(l); if (!n) return;
+        let b = l.querySelector(":scope>.cp-pt"); if (!b) { l.insertAdjacentHTML("afterbegin", `<i class="cp-pt" aria-hidden="true"></i>`); b = l.firstElementChild; }
+        b.dataset.cp = n;
+      });
+      const sp = sec.querySelector(":scope>.cs-sp"); if (sp && !sp.dataset.cp) { sp.dataset.cp = "1"; sp.textContent = sp.textContent.trim() + " La pastille = sa couleur dans ton Planning : touche une prestation pour la changer."; }
+      if (!sec.querySelector(".cp-perso")) sec.insertAdjacentHTML("beforeend", blocPerso());
+    }
+    fc.querySelectorAll(".cp-pt[data-cp], .cp-perso .cp-l[data-cp] .cp-pt").forEach(b => { const c = couleur(b.dataset.cp || b.parentNode.dataset.cp); if (b.style.getPropertyValue("--cp") !== c) b.style.setProperty("--cp", c); });
+    /* la fiche d'une prestation */
+    const nl = fc.querySelector(".cs-nl"), nom = nl && nl.querySelector("[data-cs-nom]");
+    if (nl && nom && fc.querySelector("[data-cs-ok]") && !nl.querySelector(".cp-rond")) {
+      const n0 = nom.value.trim(), k = n0 ? rang(n0) : ORDRE.find(i => !Object.values(M.c).includes(i)) ?? 0;
+      fc.dataset.cpN0 = n0; fc.dataset.cpK = k;
+      nl.insertAdjacentHTML("afterbegin", `<span class="cp-rond" aria-hidden="true" style="--cp:${PAL[k]}"></span>`);
+      const apres = fc.querySelector(".cs-auto") || fc.querySelector(".cs-fam") || nl.closest(".form");
+      apres.insertAdjacentHTML("afterend", `<div class="cp-fi"><div class="pf-lab"><span>Sa couleur dans ton Planning</span></div>${pal(k, n0 || "cette prestation")}</div>`);
+    }
   }
   function blocPerso() {
     const l = persos();
-    return `<div class="cp-perso"><div class="cs-st">Rendez-vous perso</div><p class="cs-sp">Ce qui bloque ton Planning sans cliente : dentiste, pause, école… Chacun sa couleur.</p>
-      <div class="liste cp-liste">${l.length ? l.map(n => `<div class="cp-l">${rond(n, n)}<span>${esc(n)}</span></div>`).join("") : `<div class="cp-l"><span style="color:var(--v-doux,#8A847E)">Pas encore de rendez-vous perso.</span></div>`}</div>
+    return `<div class="cp-perso"><div class="cs-st">Rendez-vous perso</div><p class="cs-sp">Ce qui bloque ton Planning sans cliente : dentiste, pause, école… Touche-en un pour choisir sa couleur.</p>
+      <div class="liste cp-liste">${l.length ? l.map(n => `<button type="button" class="cp-l" data-cp="${esc(n)}" aria-expanded="false"><i class="cp-pt" aria-hidden="true" style="--cp:${couleur(n)}"></i><span>${esc(n)}</span><small>Couleur</small><i aria-hidden="true">›</i></button>`).join("") : `<div class="cp-l" style="cursor:default"><span style="color:var(--v-doux,#8A847E)">Pas encore de rendez-vous perso.</span></div>`}</div>
       <button type="button" class="cp-aj">+ Ajouter un rendez-vous perso</button></div>`;
   }
   const refait = () => { const z = E.querySelector(".feuille .fc.v9-pr2 .cp-perso"); if (z) z.outerHTML = blocPerso(); };
-  function ouvrePal(b) {
-    const l = b.closest(".ligne,.cp-l"), deja = l && l.nextElementSibling && l.nextElementSibling.classList.contains("cp-pal");
-    E.querySelectorAll(".cp-pal").forEach(x => x.remove()); if (!l || deja) return;
-    const n = b.dataset.cp, c = couleur(n);
-    l.insertAdjacentHTML("afterend", `<div class="cp-pal" data-cp="${esc(n)}" role="radiogroup" aria-label="Couleur de ${esc(n)}">${PAL.map(([nm, h]) => `<button type="button" role="radio" style="--cp:${h}" data-h="${h}" aria-label="${nm}" aria-checked="${h === c}"${h === c ? ' class="on"' : ""}></button>`).join("")}</div>`);
+  function ouvrePerso(l) {
+    const deja = l.classList.contains("ouvert");
+    E.querySelectorAll(".cp-liste>.cp-pal").forEach(x => x.remove()); E.querySelectorAll(".cp-l.ouvert").forEach(x => { x.classList.remove("ouvert"); x.setAttribute("aria-expanded", "false"); });
+    if (deja) return;
+    l.classList.add("ouvert"); l.setAttribute("aria-expanded", "true"); l.insertAdjacentHTML("afterend", pal(rang(l.dataset.cp), l.dataset.cp));
   }
 
-  /* touchers : avant ceux de la liste (sinon toucher le rond ouvrirait la fiche de la prestation) */
   addEventListener("click", e => {
     const t = e.target; if (!t.closest || !t.closest("#E .feuille")) return;
-    const pt = t.closest(".cp-pt"); if (pt) { e.preventDefault(); e.stopPropagation(); ouvrePal(pt); return; }
-    const h = t.closest(".cp-pal [data-h]");
-    if (h) { e.preventDefault(); e.stopPropagation(); const pal = h.parentNode, n = pal.dataset.cp; M.c[plat(n)] = h.dataset.h; garde();
-      E.querySelectorAll(".cp-pt").forEach(b => { if (plat(b.dataset.cp) === plat(n)) b.style.setProperty("--cp", h.dataset.h); });
-      pal.querySelectorAll("[data-h]").forEach(x => { const on = x === h; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
-      setTimeout(() => pal.remove(), 260); peint(); return; }
+    const h = t.closest(".cp-pal [data-k]");
+    if (h) { e.preventDefault(); e.stopPropagation(); const p = h.parentNode, k = +h.dataset.k;
+      p.querySelectorAll("[data-k]").forEach(x => { const on = x === h; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
+      const fc = p.closest(".fc");
+      if (p.closest(".cp-fi")) { fc.dataset.cpK = k; const r = fc.querySelector(".cp-rond"); if (r) r.style.setProperty("--cp", PAL[k]); return; }   /* fiche : gardé à « Enregistrer » */
+      const n = p.dataset.cp; M.c[plat(n)] = k; garde();
+      E.querySelectorAll(`.cp-l[data-cp]`).forEach(l => { if (plat(l.dataset.cp) === plat(n)) l.querySelector(".cp-pt").style.setProperty("--cp", PAL[k]); });
+      setTimeout(() => { const l = p.previousElementSibling; if (l && l.classList.contains("ouvert")) ouvrePerso(l); }, 280); peint(); return; }
+    const l = t.closest(".cp-l[data-cp]"); if (l) { e.preventDefault(); e.stopPropagation(); ouvrePerso(l); return; }
+    /* « Enregistrer » dans la fiche : la couleur choisie va au nom enregistré */
+    const ok = t.closest("[data-cs-ok]"), fc = ok && ok.closest(".fc");
+    if (fc && fc.dataset.cpK !== undefined && !fc.querySelector('[data-cs-fam="plus"].on')) {
+      const nv = (fc.querySelector("[data-cs-nom]") || {}).value; if (nv && nv.trim()) { M.c[plat(nv)] = +fc.dataset.cpK; garde(); } }
     if (t.closest(".cp-aj")) { e.preventDefault(); e.stopPropagation(); const a = t.closest(".cp-aj");
       a.outerHTML = `<form class="cp-form"><input enterkeyhint="done" autocapitalize="sentences" placeholder="Ex. : Dentiste, École, Sport" aria-label="Nom du rendez-vous perso"><button type="submit">Ajouter</button></form>`;
       setTimeout(() => { const i = E.querySelector(".cp-form input"); if (i) i.focus(); }, 30); return; }
     if (t.closest(".cp-form")) e.stopPropagation();
   }, true);
-  /* le rond et la palette ne lancent pas le glissé ni l'appui de la ligne */
-  ["pointerdown", "touchstart", "mousedown"].forEach(k => addEventListener(k, e => { if (e.target.closest && e.target.closest("#E .feuille :is(.cp-pt,.cp-pal,.cp-form)")) e.stopPropagation(); }, { capture: true, passive: true }));
+  /* les couleurs et les lignes perso ne lancent pas le glissé des onglets */
+  ["pointerdown", "touchstart", "mousedown"].forEach(k => addEventListener(k, e => { if (e.target.closest && e.target.closest("#E .feuille :is(.cp-pal,.cp-l,.cp-form)")) e.stopPropagation(); }, { capture: true, passive: true }));
   document.addEventListener("submit", e => {
     const f = e.target.closest && e.target.closest(".cp-form"); if (!f) return; e.preventDefault();
     const n = f.querySelector("input").value.replace(/\s+/g, " ").trim();
-    if (n) { if (!persos().some(x => plat(x) === plat(n))) { M.perso.push(n.charAt(0).toUpperCase() + n.slice(1)); garde(); } }
+    if (n && !persos().some(x => plat(x) === plat(n))) { M.perso.push(n.charAt(0).toUpperCase() + n.slice(1)); garde(); }
     attribue(); refait();
-    if (n) { const b = [...E.querySelectorAll(".cp-perso .cp-pt")].find(x => plat(x.dataset.cp) === plat(n)); if (b) ouvrePal(b); }
+    if (n) { const l = [...E.querySelectorAll(".cp-perso .cp-l[data-cp]")].find(x => plat(x.dataset.cp) === plat(n)); if (l) ouvrePerso(l); }
   }, true);
 
-  /* au départ, chaque prestation puis chaque perso reçoit une couleur PAS ENCORE PRISE (gardée tout de suite) ; après 12, on recommence */
-  function attribue() {
-    const s = S_(); if (!s) return;
-    const LP = window.LOGI_PRESTA, noms = (s.prestations || []).filter(p => !(LP && LP.estPlus && LP.estPlus(p))).map(p => p.nom).concat(persos()), pris = new Set(Object.values(M.c)); let neuf = false;
-    noms.forEach(n => { const k = plat(n); if (!k || M.c[k]) return; const libre = PAL.find(([, h]) => !pris.has(h)); const h = libre ? libre[1] : deNom(n); M.c[k] = h; pris.add(h); neuf = true; });
-    if (neuf) garde();
-  }
   let att = 0;
-  const tout = () => { att = 0; attribue(); habille(); peint(); };
-  const boot = () => { if (typeof E === "undefined" || !E) return setTimeout(boot, 200); new MutationObserver(() => { if (!att) att = requestAnimationFrame(tout); }).observe(E, { childList: true, subtree: true }); tout(); };
+  const tout = () => { att = 0; if (calcule()) { E.querySelectorAll(".cp-pal [data-k]").forEach(b => b.style.setProperty("--cp", PAL[+b.dataset.k])); E.querySelectorAll(".cp-rond").forEach(r => { const fc = r.closest(".fc"); r.style.setProperty("--cp", PAL[+fc.dataset.cpK || 0]); }); } attribue(); habille(); peint(); };
+  const boot = () => { if (typeof E === "undefined" || !E) return setTimeout(boot, 200);
+    new MutationObserver(() => { if (!att) att = requestAnimationFrame(tout); }).observe(E, { childList: true, subtree: true });
+    new MutationObserver(() => { if (!att) att = requestAnimationFrame(tout); }).observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class"] });
+    tout(); };
   boot();
-  window.__couleursPresta = { couleur, PAL };
+  window.__couleursPresta = { couleur, palette: () => PAL };
 })();
