@@ -78,7 +78,7 @@
 /* la liste : une simple pastille, comme l'emoji des options */
 #E .cp-pt{flex:none;width:14px;height:14px;margin:0 14px 0 2px;border-radius:50%;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);pointer-events:none}
 /* les 12 couleurs (coche + contour sur la choisie) */
-#E .cp-pal{display:flex;flex-wrap:wrap;gap:10px}
+#E .cp-pal{display:grid;grid-template-columns:repeat(6,34px);justify-content:space-between;row-gap:12px;max-width:300px}
 #E .cp-pal button{position:relative;width:34px;height:34px;border-radius:50%;border:0;padding:0;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);cursor:pointer;transition:transform .12s}
 #E .cp-pal button::before{content:"";position:absolute;inset:-5px}
 #E .cp-pal button:active{transform:scale(.9)}
@@ -204,8 +204,10 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
   let att = 0;
   const tout = () => { att = 0; if (calcule()) { E.querySelectorAll(".cp-pal [data-k]").forEach(b => b.style.setProperty("--cp", PAL[+b.dataset.k])); E.querySelectorAll(".cp-rond").forEach(r => { const fc = r.closest(".fc"); r.style.setProperty("--cp", PAL[+fc.dataset.cpK || 0]); }); } attribue(); habille(); peint(); };
   const boot = () => { if (typeof E === "undefined" || !E) return setTimeout(boot, 200);
-    new MutationObserver(() => { if (!att) att = requestAnimationFrame(tout); }).observe(E, { childList: true, subtree: true });
-    new MutationObserver(() => { if (!att) att = requestAnimationFrame(tout); }).observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class"] });
+    /* à l'image suivante ; si l'écran ne dessine pas (onglet caché), 80 ms plus tard */
+    const plus_tard = () => { if (att) return; att = requestAnimationFrame(tout); setTimeout(() => { if (att) { cancelAnimationFrame(att); tout(); } }, 80); };
+    new MutationObserver(plus_tard).observe(E, { childList: true, subtree: true });
+    new MutationObserver(plus_tard).observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class"] });
     tout(); };
   boot();
   window.__couleursPresta = { couleur, palette: () => PAL };
