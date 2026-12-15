@@ -1,6 +1,7 @@
 /* ===== 07/12 (Marie : « quelle est la différence entre annuler et supprimer ? » puis « vas-y essaie un truc ») =====
    Sous « Annuler son rendez-vous » et « Supprimer le rendez-vous », une petite phrase grise dit ce qui se passe pour la cliente :
-   annuler = elle est prévenue (e-mail) et ça reste dans sa fiche ; supprimer = une erreur, elle n'est pas prévenue. */
+   annuler = elle est prévenue (e-mail) et ça reste dans sa fiche ; supprimer = une erreur, elle n'est pas prévenue.
+   15/12 nuit (D305) : ces phrases s'affichent sous les lignes de la bulle du bas (bulle-rdv.js, lues par fiche-rdv.js). */
 (function () {
   const F = "html.v9 body #E .feuille.eg-rdv.r5";
   const st = document.createElement("style");

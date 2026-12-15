@@ -223,12 +223,14 @@ html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54p
     e.preventDefault(); e.stopImmediatePropagation();
     E.querySelector(".fixp-q")?.remove();
     const qui = r.clientes ? (r.clientes.prenom || nomCli(r.clientes)) : (((S.clientes || []).find(c => c.id === r.cliente_id) || {}).prenom || "Elle");
-    E.insertAdjacentHTML("beforeend", `<div class="fixp-q" role="alertdialog" aria-modal="true" aria-labelledby="fixp-q-t"><div><b id="fixp-q-t">Son rendez-vous n’a pas encore commencé</b><p>${esc(qui)} a rendez-vous à ${hDit(new Date(r.debut))}. Noter une absence quand même ?</p><div class="fixp-bt"><button type="button" data-fixp-q="non">Non</button><button type="button" class="oui" data-fixp-abs="${esc(a.dataset.id)}">Oui</button></div></div></div>`);
+    /* 15/12 nuit (D305) : la question s'affiche dans la bulle du bas (bulle-rdv.js), plus au milieu de l'écran ; « Oui » bleu nuit, « Non » en dernier */
+    __bulle.question({ titre: "Son rendez-vous n’a pas encore commencé", texte: `${esc(qui)} a rendez-vous à ${hDit(new Date(r.debut))}. Noter une absence quand même ?`,
+      boutons: `<button type="button" class="bl-bt nuit" data-fixp-abs="${esc(a.dataset.id)}">Oui</button><button type="button" class="bl-bt non" data-bl="non">Non</button>` });
   }, true);
   addEventListener("click", e => {
     const b = e.target && e.target.closest && e.target.closest("[data-fixp-abs]"); if (!b) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    const id = b.dataset.fixpAbs; b.closest(".fixp-q")?.remove();
+    const id = b.dataset.fixpAbs; __bulle.ferme();
     const a = E.querySelector(`.feuille [data-a="statut"][data-s="absente"][data-id="${CSS.escape(id)}"]`); if (a) { absOk = id; a.click(); }
   }, true);
 

@@ -11,7 +11,7 @@
   st.textContent = `#E .fc .petits.sr-p{flex-wrap:wrap;row-gap:4px}
 #E .fc .petits .sr-b{flex-basis:100%;min-height:44px;text-decoration:none;color:#A04A4A;font-size:14px}
 #E .fc .petits .sr-b:active{opacity:.55}
-@media (prefers-reduced-motion:reduce){#E .sr-conf{animation:none}}`;
+`;
   document.head.appendChild(st);
 
   new MutationObserver(() => {
@@ -55,7 +55,8 @@
     } catch (e) {}
     return "Le SMS de rappel est déjà parti : préviens-la toi-même.";
   };
-  const question = (z, r, cas, attente, rappel) => {
+  /* 15/12 nuit (D305) : la question s'affiche dans la bulle du bas (bulle-rdv.js), plus dans la fiche ; « Non, le garder » toujours en dernier */
+  const question = (r, cas, attente, rappel) => {
     const c = (S.clientes || []).find(x => x.id === r.cliente_id), p = esc(String((c && c.prenom) || "").trim()), elle = p || "Ta cliente";
     const de = !p ? "de cette cliente" : /^[aeiouyhàâéèêëîïôöùûü]/i.test(p) ? `d’${p}` : `de ${p}`;
     const d = new Date(r.debut), futur = d > new Date();
@@ -67,39 +68,34 @@
       info = "Il disparaît de ton agenda et de sa fiche.";
       if (futur) info += fort(rappel || `Aucun message ne part.`);
       if (attente) info += "<br>Ta liste d’attente sera prévenue qu’une place se libère.";
-      oui = `<button class="an-oui" data-sr="oui" data-id="${esc(r.id)}">Oui, supprimer</button>`;
+      oui = `<button type="button" class="bl-bt rouge" data-sr="oui" data-id="${esc(r.id)}">Oui, supprimer</button>`;
     } else if (cas === "en-ligne" || cas === "acompte") {
       titre = cas === "acompte" ? `Acompte payé` : `Réservé en ligne`;
       info = (cas === "acompte" ? "Annule d’abord le rendez-vous, pour appliquer ta règle d’acompte." : `Si tu le supprimes sans rien dire, la personne risque de venir. Annule-le d’abord.`) + " Tu pourras le supprimer ensuite.";
-      oui = `<button class="an-oui" data-sr="annuler" data-id="${esc(r.id)}">Annuler son rendez-vous</button>`;
+      oui = `<button type="button" class="bl-bt rouge" data-sr="annuler" data-id="${esc(r.id)}">Annuler son rendez-vous</button>`;
     } else {
       titre = cas === "ticket" ? "Ce rendez-vous est encaissé" : "Un acompte a été payé";
       info = cas === "ticket" ? "Il a un ticket de caisse : il ne peut pas être supprimé." : "On garde ce rendez-vous : c’est la trace de l’acompte.";
       non = "D’accord";
     }
-    const avant = z.parentElement.querySelector(".sr-conf"); if (avant) avant.remove();
-    z.style.display = "none";
-    z.insertAdjacentHTML("afterend", `<div class="an-conf sr-conf" role="alert"><b>${titre}</b><span>${quand}<br>${info}</span><div class="an-bts an-col">${oui}<button class="an-non" data-sr="non">${non}</button></div></div>`);
-    const f = z.closest(".feuille"), q = z.nextElementSibling;
-    const bas = q.getBoundingClientRect().bottom + 16 - Math.min(f.getBoundingClientRect().bottom, innerHeight);
-    if (bas > 0) f.scrollBy({ top: bas, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+    __bulle.question({ titre, texte: `${quand}<br>${info}`, boutons: `${oui}<button type="button" class="bl-bt ${oui ? "non" : "nuit non"}" data-bl="non">${non}</button>` });
   };
 
   let enCours = false;
   document.addEventListener("click", async e => {
     if (!e.target.closest) return;
-    const creneau = e.target.closest('.fc [data-a="rdv-suppr"]:not([data-sr-ok])'), a = creneau || e.target.closest(".fc [data-sr]");
+    const creneau = e.target.closest('.fc [data-a="rdv-suppr"]:not([data-sr-ok])'), a = creneau || e.target.closest(".fc [data-sr], .bl-boite [data-sr]");
     if (!a) return;
     e.stopPropagation(); e.preventDefault();
-    const k = creneau ? "creneau" : a.dataset.sr, id = a.dataset.id, q = a.closest(".sr-conf"), z = q ? q.previousElementSibling : a.closest(".petits");
-    if (k === "non") { z.style.display = ""; q.remove(); return; }
-    if (k === "annuler") {   /* la question « Annuler » de D83 (suite.js), même si le rendez-vous était marqué fini */
-      z.style.display = ""; q.remove();
+    const k = creneau ? "creneau" : a.dataset.sr, id = a.dataset.id;
+    if (k === "annuler") {   /* la question « Annuler » de D83 (suite.js), même si le rendez-vous était marqué fini : elle remplace celle-ci dans la bulle */
+      const fc = E.querySelector(".feuille .fc"), z = fc && (fc.querySelector(".petits") || fc); if (!z) return __bulle.ferme();
       let b = z.querySelector('[data-s="annule"]');
       if (!b) { b = document.createElement("button"); b.hidden = true; Object.assign(b.dataset, { a: "statut", s: "annule", id }); z.appendChild(b); }
       b.click(); return;
     }
     if (enCours) return;
+    if (k === "demande" && window.__bulle) __bulle.patiente();   /* la ligne « Supprimer le rendez-vous » de la bulle : la question arrive après la lecture du coffre */
     enCours = true; a.disabled = true;
     const mot = a.textContent; if (k === "oui") a.textContent = "Suppression…";
     const la = () => a.isConnected && E.classList.contains("fe");   /* la fiche a pu être fermée pendant la lecture */
@@ -108,14 +104,14 @@
       if (!r) { ferme(); await chargeSemaine(); await chargeVisites(); rendu(); return dit("Ce rendez-vous était déjà supprimé"); }
       if (k === "creneau") {
         if (!la()) return;
-        if (lu.ticket) return question(z, r, "ticket");
+        if (lu.ticket) return question(r, "ticket");
         a.disabled = false; a.dataset.srOk = "1"; a.click(); delete a.dataset.srOk; return;
       }
       const cas = regle(lu);
       if (k === "demande" || cas !== "oui") {
         const attente = cas === "oui" && await attendue(r);
         const rappel = cas === "oui" ? await motRappel(r) : "";
-        if (la()) question(z, r, cas, attente, rappel);
+        if (la()) question(r, cas, attente, rappel); else __bulle.ferme();
         return;
       }
       /* seulement s'il n'a pas changé depuis la lecture (annulé par la cliente, déplacé sur un autre appareil) */
@@ -125,7 +121,7 @@
       for (const l of ["rdv", "tous", "cloche"]) if (S[l]) S[l] = S[l].filter(x => x.id !== id);
       ferme(); rendu(); dit("Rendez-vous supprimé ✓");
       try { await chargeSemaine(); await chargeVisites(); rendu(); } catch (x) {}   /* effacé : un réseau coupé ici n'est pas un échec */
-    } catch (x) { rate(); }
+    } catch (x) { if (k === "demande") __bulle.ferme(); rate(); }
     finally { enCours = false; if (a.isConnected) { a.disabled = false; if (k === "oui") a.textContent = mot; } }
   }, true);
 })();
