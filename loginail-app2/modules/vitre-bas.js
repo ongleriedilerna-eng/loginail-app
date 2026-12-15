@@ -114,7 +114,8 @@ html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition
     const f = feuille(), fe = E.classList.contains("fe"), page = estPage(f);
     if (E.classList.contains("md-ouverte") !== (fe && page)) E.classList.toggle("md-ouverte", fe && page);
     const recent = !!(src && Date.now() - t0 < 1500), fab = recent && src.matches(".v-fab");
-    if (fe && !ouverte && (page || fab)) { ouverte = true; parFab = fab && !page; if (recent) ouvre(f); }
+    /* 15/12 nuit (D306) : « Partager mes dispos » ne grandit plus depuis son rond : c'est le Planning qui se transforme sur place, en fondu (mes-dispos.js) ; le « + » garde son zoom */
+    if (fe && !ouverte && (page || fab)) { ouverte = true; parFab = fab && !page; if (recent && !page) ouvre(f); }
     else if (ouverte && (!fe || (!parFab && !page))) { ouverte = false; parFab = false; if (vitre && f) { if (!fe) referme(f); else fin(); } }
   }).observe(E, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true });
 })();

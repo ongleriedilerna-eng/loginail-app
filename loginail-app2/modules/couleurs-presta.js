@@ -7,7 +7,8 @@
      celle d'un rendez-vous d'aujourd'hui (couleur de l'appli à 60 %, D254) ; seule la teinte tourne (12 teintes, 30° l'une de l'autre).
      La 1re = exactement la couleur d'aujourd'hui. Si elle change la couleur de l'appli, les 12 suivent.
    Rendez-vous perso : sous les prestations ; on touche la ligne → les 12 couleurs.
-   Le Planning (Jour et Semaine) prend la couleur de la prestation ou du perso (cadenas D268 gardé). « Partager mes dispos » ne change pas.
+   Le Planning (Jour et Semaine) prend la couleur de la prestation ou du perso (cadenas D268 gardé).
+   15/12 nuit (D306) : « Partager mes dispos » aussi (mes-dispos.js demande la couleur d'un rendez-vous à window.__couleursPresta.pour).
    Gardées sur le serveur (profils.couleurs_rdv, sql/63) + copie dans le téléphone. Chargé après perso-visible.js. */
 (function () {
   const N = 12, CLE = "loginail-couleurs";
@@ -260,5 +261,7 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
     new MutationObserver(plus_tard).observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class"] });
     tout(); };
   boot();
-  window.__couleursPresta = { couleur, palette: () => PAL };
+  /* D306 : la couleur d'un rendez-vous, exactement comme le Planning (même nom, « Une couleur par prestation » éteint = rien : la couleur de l'appli) */
+  const pour = r => { try { charge(); } catch (e) {} if (M.sans) return ""; const n = nomDe(r); return n ? couleur(n) : ""; };
+  window.__couleursPresta = { couleur, palette: () => PAL, pour };
 })();
