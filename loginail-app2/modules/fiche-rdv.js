@@ -119,21 +119,7 @@ ${F} .r5-plus{order:70;grid-column:1/-1;display:flex;align-items:center;justify-
   color:var(--n9-gris);font:500 15px Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 ${F} .r5-plus:active{background:rgba(28,43,75,.05)}
 
-/* D245 : le petit menu qui monte du bas (Contacter ; Absence, annuler ou supprimer) */
-.r5-voile{position:fixed;inset:0;z-index:9999;background:rgba(28,43,75,.28);opacity:0;transition:opacity .2s ease-out}
-.r5-voile.on{opacity:1}
-.r5-menu{position:fixed;left:10px;right:10px;bottom:max(10px, env(safe-area-inset-bottom,0px));z-index:10000;transform:translateY(calc(100% + 20px));transition:transform .3s cubic-bezier(.2,.9,.3,1);font-family:Jost,sans-serif}
-.r5-menu.on{transform:none}
-.r5-menu .r5-g{background:#fff;border-radius:16px;overflow:hidden}
-.r5-menu .r5-titre{padding:14px 16px 12px;text-align:center;color:var(--n9-gris,#6B7588);font:400 13.5px/1.35 Jost,sans-serif;box-shadow:inset 0 -1px 0 var(--n9-trait,#E6ECF3)}
-.r5-menu .r5-titre b{display:block;color:var(--n9-nuit,#1C2B4B);font-weight:500;font-size:15px}
-.r5-menu button{display:block;width:100%;min-height:56px;padding:8px 16px;border:0;background:#fff;color:var(--n9-nuit,#1C2B4B);font:500 17px Jost,sans-serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.r5-menu .r5-g button+button{box-shadow:inset 0 1px 0 var(--n9-trait,#E6ECF3)}
-.r5-menu button.rouge{color:#B23A3A}
-.r5-menu button small{display:block;margin-top:2px;color:var(--n9-gris,#6B7588);font:400 13px Jost,sans-serif}
-.r5-menu button:active{background:#F1F4F8}
-.r5-menu .r5-fermer{margin-top:8px;border-radius:16px;font-weight:600}
-@media (prefers-reduced-motion:reduce){.r5-menu{transition:opacity .2s;transform:none;opacity:0}.r5-menu.on{opacity:1}}
+/* D245 : le petit menu (Contacter ; Absence, annuler ou supprimer) : depuis le 15/12 (D305), c'est la bulle de bulle-rdv.js */
 
 /* le rendez-vous touché, entouré dans le planning */
 html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
@@ -147,38 +133,18 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
   const libelle = (b, t) => { if (!b) return; const n = [...b.childNodes].reverse().find(x => x.nodeType === 3 && x.textContent.trim()); if (n) { if (n.textContent !== t) n.textContent = t; } else if (!b.children.length) texte(b, t); };
   let choisi = null, fe = null;
 
-  /* D245 : le petit menu qui monte du bas ; chaque ligne touche le vrai bouton (caché) de la fenêtre */
-  let menuOuvert = null;
-  const fermeMenu = () => {
-    if (!menuOuvert) return; const { v, m } = menuOuvert; menuOuvert = null;
-    v.classList.remove("on"); m.classList.remove("on");
-    setTimeout(() => { v.remove(); m.remove(); }, 320);
-  };
-  const menu = (titre, sous, lignes) => {
-    fermeMenu();
-    const v = document.createElement("div"); v.className = "r5-voile"; v.onclick = fermeMenu;
-    const m = document.createElement("div"); m.className = "r5-menu"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
-    const g = document.createElement("div"); g.className = "r5-g";
-    if (titre) { const t = document.createElement("div"); t.className = "r5-titre"; const b = document.createElement("b"); b.textContent = titre; t.append(b); if (sous) t.append(sous); g.append(t); }
-    lignes.forEach(l => {
-      const b = document.createElement("button"); b.type = "button"; if (l.rouge) b.className = "rouge";
-      b.textContent = l.mot; if (l.sous) { const s = document.createElement("small"); s.textContent = l.sous; b.append(s); }
-      b.onclick = () => { fermeMenu(); setTimeout(() => { if (l.vrai.isConnected) l.vrai.click(); }, 60); };
-      g.append(b);
-    });
-    const x = document.createElement("button"); x.type = "button"; x.className = "r5-fermer"; x.textContent = "Fermer"; x.onclick = fermeMenu;
-    m.append(g, x); document.body.append(v, m);
-    requestAnimationFrame(() => requestAnimationFrame(() => { v.classList.add("on"); m.classList.add("on"); }));
-    menuOuvert = { v, m };
-    const b0 = m.querySelector("button"); if (b0) b0.focus({ preventScroll: true });
-  };
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && menuOuvert) { e.stopPropagation(); fermeMenu(); } }, true);
+  /* D245 : le petit menu ; chaque ligne touche le vrai bouton (caché) de la fenêtre.
+     15/12 nuit (D305, Marie : « Je garde A ») : c'est la bulle blanche qui monte du bas (bulle-rdv.js), croix à droite, plus de « Fermer » à part ;
+     la question d'après (annuler, supprimer, absence) s'affiche dans la même bulle. */
+  const menu = (tete, sous, lignes, source) => { if (window.__bulle) __bulle.menu({ tete, sous, lignes, source }); };
   const MOTS = { tel: "Appeler", sms: "Envoyer un message", https: "Voir son Instagram", mailto: "Lui écrire un e-mail" };
-  const contacts = fc => [...fc.querySelectorAll(".fiche-t .ronds>button")].map(b => ({ mot: MOTS[(b.dataset.href || "").split(":")[0]] || b.getAttribute("aria-label") || b.textContent.trim(), vrai: b }));
+  const ICS = { tel: "tel", sms: "sms", https: "insta", mailto: "mail" };
+  const contacts = fc => [...fc.querySelectorAll(".fiche-t .ronds>button")].map(b => { const k = (b.dataset.href || "").split(":")[0]; return { mot: MOTS[k] || b.getAttribute("aria-label") || b.textContent.trim(), ic: ICS[k] || "autre", vrai: b }; });
   const numero = fc => { const el = fc.querySelector(".rv-ct"); if (!el) return ""; const d = document.createElement("div"); d.innerHTML = el.innerHTML.split(/<br\s*\/?>/i)[0]; const t = d.textContent.trim(); return t === "Pas de numéro" ? "" : t; };
   const petits = fc => [...fc.querySelectorAll(".petits>*")].map(b => {
     const s = b.querySelector(".as-sous"), mot = [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim() || b.textContent.trim();
-    return { mot, sous: s ? s.textContent.trim() : "", vrai: b, rouge: b.dataset.s === "annule" || b.hasAttribute("data-sr") || b.dataset.a === "rdv-suppr" || b.classList.contains("sr-b") };
+    const suppr = b.hasAttribute("data-sr") || b.dataset.a === "rdv-suppr" || b.classList.contains("sr-b");
+    return { mot, sous: s ? s.textContent.trim() : "", vrai: b, rouge: b.dataset.s === "annule" || suppr, ic: b.dataset.s === "absente" ? "absence" : b.dataset.s === "annule" ? "annuler" : suppr ? "supprimer" : "autre" };
   });
 
   const marque = id => {
@@ -193,7 +159,7 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
   const range = () => {
     const f = E.querySelector(".feuille"), fc = f && f.querySelector(".fc");
     const rdv = !!(fc && E.classList.contains("fe") && fc.querySelector(".fiche-t[data-rvx]"));
-    if (!rdv) { if (f && f.classList.contains("r5")) f.classList.remove("r5", "r5-grand"); if (choisi) marque(null); fermeMenu(); return; }
+    if (!rdv) { if (f && f.classList.contains("r5")) f.classList.remove("r5", "r5-grand"); if (choisi) marque(null); return; }   /* la bulle se ferme seule avec la fiche (bulle-rdv.js) */
     if (!f.classList.contains("eg-rdv")) return;   /* egal-planning pose eg-rdv : on attend son tour */
     if (!f.classList.contains("r5")) { f.classList.add("r5"); f.classList.remove("r5-grand"); f.scrollTop = 0; }
     /* 07/12 (Marie : « supprimer le rdv s'affiche pas, je dois descendre… ça le fait sur Céline et pas sur Morgane ») :
@@ -236,13 +202,13 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
     const cts = contacts(fc); let ct = fc.querySelector(":scope>.r5-ct");
     if (cts.length && !ct) {
       ct = document.createElement("button"); ct.type = "button"; ct.className = "r5-ct"; ct.textContent = "Contacter";
-      ct.onclick = () => { const p = ((fc.querySelector("h3") || {}).textContent || "").trim().split(/\s+/)[0]; menu("Contacter " + p, numero(fc), contacts(fc)); };
+      ct.onclick = () => { const p = ((fc.querySelector("h3") || {}).textContent || "").trim().split(/\s+/)[0]; menu("Contacter " + p, numero(fc), contacts(fc), ct); };
       fc.append(ct);
     } else if (!cts.length && ct) ct.remove();
     /* D245 : rendez-vous prévu (la ligne « Absence » existe) = les lignes du bas rangées dans un seul bouton gris */
     const prevu = !!fc.querySelector('.petits>[data-s="absente"]'); let pl = fc.querySelector(":scope>.r5-plus");
     if (fc.classList.contains("r5-range") !== prevu) fc.classList.toggle("r5-range", prevu);
-    if (prevu && !pl) { pl = document.createElement("button"); pl.type = "button"; pl.className = "r5-plus"; pl.textContent = "Absence, annuler ou supprimer"; pl.onclick = () => menu("", "", petits(fc)); fc.append(pl); }
+    if (prevu && !pl) { pl = document.createElement("button"); pl.type = "button"; pl.className = "r5-plus"; pl.textContent = "Absence, annuler ou supprimer"; pl.onclick = () => menu(((fc.querySelector(".fiche-t h3") || {}).textContent || "").replace(/[›>]/g, "").trim(), "", petits(fc), pl); fc.append(pl); }
     else if (!prevu && pl) pl.remove();
     /* combien de ronds en haut (2 quand Déplacer n'existe pas : rendez-vous fini) : chacun prend 12 / n colonnes */
     const n = String(12 / (Math.min(4, fc.querySelectorAll(":scope>.r5-ct, .rv-duo>button").length) || 4));

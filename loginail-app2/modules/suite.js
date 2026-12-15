@@ -940,9 +940,12 @@ h3 .lap{font-size:11px;vertical-align:4px}
     /* 18/11 : appli fermée → l'iPhone donne le toucher AVANT que l'appli ait fini de charger. Avant, on ouvrait tout de suite,
        puis le chargement du démarrage (semaine en cours, Accueil) passait par-dessus → mauvais jour, rendez-vous pas ouvert.
        Maintenant on garde le rendez-vous de côté et on l'ouvre seulement quand l'appli est prête. */
-    p.addListener("pushNotificationActionPerformed", a => { const d = a && a.notification && a.notification.data; attente = (d && d.rdv) || "ag"; ouvreNotif(); }); };
+    /* 15/12 (sql/64) : « Nouvelle demande » (une inconnue veut devenir cliente) → l'Accueil, puis la cloche ouverte (qui-reserve.js) */
+    p.addListener("pushNotificationActionPerformed", a => { const d = a && a.notification && a.notification.data; attente = d && d.demande ? "demande" : (d && d.rdv) || "ag"; ouvreNotif(); }); };
   let attente = null, enCours = false;
-  const ouvreNotif = async () => { if (!attente || enCours || !S.user || !S.pret) return; const id = attente === "ag" ? null : attente; attente = null; enCours = true;
+  const ouvreNotif = async () => { if (!attente || enCours || !S.user || !S.pret) return;
+    if (attente === "demande") { attente = null; S.onglet = "acc"; ferme(); rendu(); setTimeout(() => window.__qrOuvre && window.__qrOuvre(), 250); return; }
+    const id = attente === "ag" ? null : attente; attente = null; enCours = true;
     try { let info = null;
       if (id) { try { const { data } = await sb.from("rendez_vous").select("debut, statut").eq("id", id).maybeSingle(); info = data; } catch (e) {} }
       if (info) { const d = new Date(info.debut); d.setHours(0, 0, 0, 0); S.jour = d; S.lundi = plusJours(d, -((d.getDay() + 6) % 7)); }
@@ -1054,7 +1057,9 @@ h3 .lap{font-size:11px;vertical-align:4px}
 /* ===== 19/11 (Marie) : « Annuler le rendez-vous » demande d'abord « Voulez-vous vraiment annuler ? » (un toucher par erreur prévenait la cliente).
    La question remplace les petits boutons, dans la même fiche ; « Oui, annuler » fait exactement l'annulation d'avant.
    22/11 (Marie) : rendez-vous à venir avec une cliente → « Annuler le rendez-vous de X ? » + ce qui part, puis « Oui, c’est moi qui annule » / « Oui, c’est à sa demande » = elle a prévenu le salon (annule_par 'cliente_salon', sql/29) :
-   son e-mail dit « à votre demande », plus « le salon a dû annuler ». ===== */
+   son e-mail dit « à votre demande », plus « le salon a dû annuler ».
+   15/12 nuit (D305) : la question ne s'affiche plus dans la fiche mais dans la bulle du bas (bulle-rdv.js). Les règles .an-conf ci-dessous
+   servent encore à la question « Supprimer ce blocage / ces vacances ? » (gestes-2111.js). ===== */
 (function () {
   const st = document.createElement("style");
   st.textContent = `.an-conf{margin-top:14px;border-radius:20px;background:#fff;padding:16px 16px 14px;text-align:center;animation:anConf .22s cubic-bezier(.2,.8,.2,1)}
@@ -1075,17 +1080,12 @@ h3 .lap{font-size:11px;vertical-align:4px}
       const p = (c && String(c.prenom || "").trim()) || "", de = !p ? "de cette cliente" : /^[aeiouyhàâéèêëîïôöùûü]/i.test(p) ? `d’${p}` : `de ${p}`;
       const qui = c && futur, titre = c ? `Annuler le rendez-vous ${esc(de)}&nbsp;?` : "Rouvrir ce créneau ?";
       const info = !c ? esc(quand) : `${esc(quand)}${futur ? (mail ? "<br>Si tu l’annules, un e-mail part pour prévenir." : '<br><strong class="an-sans">Pas d’e-mail dans sa fiche : préviens-la toi-même.</strong>') : ""}`;
-      const oui = (mot, par) => `<button class="an-oui" data-a="statut" data-s="annule" data-ok="1" data-par="${par}" data-id="${b.dataset.id}">${mot}</button>`;
-      const z = b.closest(".petits") || b; z.style.display = "none";
-      z.insertAdjacentHTML("afterend", `<div class="an-conf"><b>${titre}</b><span>${info}</span>${qui
-        ? `<div class="an-bts an-col">${oui("Oui, c’est moi qui annule", "pro")}${oui("Oui, c’est à sa demande", "cliente_salon")}</div><div class="an-bts"><button class="an-non" data-an="non">Non, le garder</button></div>`
-        : `<div class="an-bts"><button class="an-non" data-an="non">Non, le garder</button>${oui("Oui, annuler", "pro")}</div>`}</div>`);
-      /* petit iPhone : la fiche descend pour montrer la question en entier */
-      const f = z.closest(".feuille"), q = z.nextElementSibling;
-      if (f && q) { const bas = q.getBoundingClientRect().bottom + 16 - Math.min(f.getBoundingClientRect().bottom, innerHeight);
-        if (bas > 0) f.scrollBy({ top: bas, behavior: "smooth" }); }
+      /* 15/12 nuit (D305) : la question s'affiche dans la bulle du bas (bulle-rdv.js), plus dans la fiche ; « Non, le garder » toujours en dernier.
+         Les « Oui » sont les mêmes vrais boutons qu'avant (app2.js fait l'annulation, frais-annul.js voit « à sa demande »). */
+      const oui = (mot, par) => `<button type="button" class="bl-bt rouge" data-a="statut" data-s="annule" data-ok="1" data-par="${par}" data-id="${b.dataset.id}">${mot}</button>`;
+      const non = `<button type="button" class="bl-bt non" data-bl="non">Non, le garder</button>`;
+      __bulle.question({ titre, texte: info, boutons: qui ? oui("Oui, c’est moi qui annule", "pro") + oui("Oui, c’est à sa demande", "cliente_salon") + non : oui("Oui, annuler", "pro") + non });
       return; }
-    if (t.closest('.fc [data-an="non"]')) { e.stopPropagation(); e.preventDefault(); const q = t.closest(".an-conf"), z = q && q.previousElementSibling; if (z) z.style.display = ""; if (q) q.remove(); }
   }, true);
 })();
 
