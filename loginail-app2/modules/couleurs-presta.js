@@ -54,18 +54,13 @@
     }
     return "#cccccc";
   }
-  let ACC = "", PAL = [];
-  function calcule() {
-    const v = (getComputedStyle(document.documentElement).getPropertyValue("--v-acc") || "").trim() || "#2F4C7A";
-    if (v === ACC && PAL.length) return false; ACC = v;
-    const hex = /^#[0-9a-f]{6}$/i.test(v) ? v : "#2F4C7A";
-    /* la couleur d'un rendez-vous d'aujourd'hui : la couleur de l'appli à 60 % sur du blanc (D254) */
-    const n = parseInt(hex.slice(1), 16), mix = [n >> 16 & 255, n >> 8 & 255, n & 255].map(x => Math.round(x * .6 + 255 * .4));
-    const [L, C, H] = versLch("#" + mix.map(x => x.toString(16).padStart(2, "0")).join(""));
-    const Cv = Math.max(C, .055);   /* une appli presque grise garde quand même 12 couleurs qu'on distingue */
-    PAL = Array.from({ length: N }, (_, k) => versHex(L, Cv, H + k * 360 / N));
-    return true;
-  }
+  /* 15/12 soir (Marie : « pas des couleurs foncées, des couleurs classiques ») : 12 couleurs CLAIRES et franches,
+     rose, corail, pêche, jaune, anis, vert, menthe, turquoise, ciel, bleu, lavande, violet ; jamais de couleur sombre ou grisée.
+     ESSAI : ?cp=b montre la version B (à retirer quand Marie a choisi). */
+  const PAL_A = ["#F9C6DA", "#FFC5B8", "#FFD6AE", "#FFEDA3", "#E3F0A6", "#C6EBC0", "#B6EAD8", "#AFE3EC", "#BDDCF8", "#C6CCF8", "#DCCBF6", "#F1C7F0"];
+  const PAL_B = ["#F7A1C4", "#FF9F8C", "#FFBE84", "#FFE07A", "#CFE67A", "#A0DB98", "#8DDCC1", "#84D2E0", "#95C5F2", "#A0AAF2", "#C3A7F0", "#E6A3E6"];
+  let PAL = /[?&]cp=b\b/.test(location.search) ? PAL_B : PAL_A, ACC = "fixe";
+  function calcule() { return false; }
   calcule();
   /* au départ, des couleurs bien différentes les unes des autres */
   const ORDRE = [0, 6, 3, 9, 1, 7, 4, 10, 2, 8, 5, 11];
