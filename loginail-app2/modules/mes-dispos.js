@@ -75,7 +75,8 @@
     return out;
   }
   function LIBRES(jour, dur, occ, hor, now, tout) {
-    if (window.__moisFerme && window.__moisFerme(jour)) return [];   /* 12/12 : mois fermé (Mon site › Mes mois ouverts) : le site n'y prend rien (sql/60) */
+    /* 15/12 (Marie : « même si c'est fermé sur mon site, je veux quand même partager mes dispos ») : un mois fermé (Mon site › Mes mois ouverts)
+       ferme seulement la réservation en ligne (sql/60) ; Mes dispos montre et partage quand même ses heures libres. */
     const h = hor[(jour.getDay() + 6) % 7];
     if (!ouvert(h)) return [];
     const ouv = enMin(h.d), fin = enMin(h.f);

@@ -8,7 +8,7 @@
       du site comme resaCoupee (il part tout seul au serveur, app2.js pousseSite). Le site n'en propose aucun jour (resa-simu.js) ; le serveur refuse (sql/60).
    3) Réglages › Avec Loginail Plus : « Mes mois ouverts » et « Fermer quelques jours » sous « Clientes par jour ».
    4) Accueil : un mois fermé qui commence dans 7 jours ou moins (ou le mois en cours fermé) → la carte « Janvier est fermé sur ton site » ; × = cachée 2 jours.
-   5) window.__moisFerme(date) : « Partager mes dispos » (dispos.js, mes-dispos.js) ne propose rien dans un mois fermé. */
+   5) window.__moisFerme(date) : sert aux autres écrans ; 15/12 (Marie) : « Partager mes dispos » et Mes dispos montrent QUAND MÊME les heures libres d’un mois fermé. */
 (function () {
   const MOISN = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   const cleM = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");

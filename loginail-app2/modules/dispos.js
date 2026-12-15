@@ -109,7 +109,8 @@
     for (let d = new Date(de); d < a; d = plusJours(d, 1)) {
       const i = (d.getDay() + 6) % 7, h = H[i], auj = memeJour(d, now);
       if (!h || !h.d || !h.f) { jours.push({ d, i, ferme: true, libres: [] }); continue; }
-      if (window.__moisFerme && window.__moisFerme(d)) { jours.push({ d, i, ferme: true, conges: true, libres: [] }); continue; }   /* 12/12 : mois fermé (mes-reservations.js) */
+      /* 15/12 (Marie : « même si c'est fermé sur mon site, je veux quand même partager mes dispos ») : un mois fermé dans Mon site › Mes mois ouverts
+         ne ferme QUE la réservation en ligne ; ici on montre ses vraies heures libres (avant : photo vide, plus d'heures du tout). */
       const debut = mn(h.d), finJ = mn(h.f); let pd = h.pd ? mn(h.pd) : null, pf = h.pf ? mn(h.pf) : null;
       const passe = d < now && !auj;                                       /* jours passés : plus rien à réserver */
       const deja = auj ? now.getHours() * 60 + now.getMinutes() + 60 : -1;   /* comme le site : pas dans l'heure qui vient */
