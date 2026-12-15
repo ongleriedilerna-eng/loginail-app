@@ -115,7 +115,10 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
     const z = feuille(); if (!z || z.scrollTop > 2) return;
     const ar = a.getBoundingClientRect(); let haut = Infinity;
     f.querySelectorAll("*").forEach(n => {
-      if (n === a || n === x || a.contains(n) || x.contains(n) || n.closest(".rf-place,.cb-bande") || n.querySelector("*:not(br,b,i,em,small,span)")) return;
+      if (n === a || n === x || a.contains(n) || x.contains(n) || n.closest(".rf-place,.cb-bande")) return;
+      /* 15/12 : un titre qui porte son propre texte compte, même avec un bouton dedans (fiche d'une cliente : « Clara Girard » + le crayon ;
+         avant, il était sauté et la flèche se posait sur la 1re lettre du nom) */
+      if (n.querySelector("*:not(br,b,i,em,small,span)") && ![...n.childNodes].some(c => c.nodeType === 3 && c.nodeValue.trim())) return;
       const r = n.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(n).visibility === "hidden") return;
       if (r.left < ar.right + 6 && r.right > ar.left && r.top < ar.bottom + 4 && r.bottom > ar.top) haut = Math.min(haut, r.top);
     });

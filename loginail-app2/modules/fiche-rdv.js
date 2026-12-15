@@ -42,6 +42,9 @@ ${F} .fr-lignes:not(:has(.fr-l+.fr-l)){display:none!important}
 /* en haut : initiales, nom, jour et heure */
 ${F} .fiche-t>div:first-child{order:10;position:relative;min-height:46px;padding:2px 52px 0 58px;margin:12px 0 0;box-sizing:border-box}
 ${F} .r5-ini{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--n9-ciel);color:var(--n9-nuit);font:500 16px Jost,sans-serif}
+${F} .r5-ini.r5-ini-cli{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+${F} .r5-ini.r5-ini-cli::after{content:"";position:absolute;inset:-6px;border-radius:50%}
+${F} .r5-ini.r5-ini-cli:active{transform:scale(.92)}
 ${F} .fiche-t>div:first-child h3{margin:0!important;font-size:22px!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${F} .r5-quand{margin:2px 0 0;font:400 15px/1.35 Jost,sans-serif;color:var(--n9-gris)}
 ${F} .r5-quand span{white-space:nowrap}
@@ -205,6 +208,14 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
     if (bloc && h3) {
       let i = bloc.querySelector(".r5-ini"); if (!i) { i = document.createElement("span"); i.className = "r5-ini"; i.setAttribute("aria-hidden", "true"); bloc.prepend(i); }
       texte(i, ini(h3.textContent));
+      /* 15/12 (Marie : « quand je clique sur le CL, ça m'ouvre sa fiche ») : le rond des initiales ouvre la fiche de la cliente,
+         comme son nom à côté. Un créneau bloqué (« Dentiste ») n'a pas de fiche : son rond ne fait rien. */
+      const cli = !!h3.dataset.cli;
+      if (i.classList.contains("r5-ini-cli") !== cli) {
+        i.classList.toggle("r5-ini-cli", cli);
+        if (cli) { i.setAttribute("role", "button"); i.removeAttribute("aria-hidden"); i.setAttribute("aria-label", "Ouvrir sa fiche"); }
+        else { i.removeAttribute("role"); i.removeAttribute("aria-label"); i.setAttribute("aria-hidden", "true"); }
+      }
       const jour = (bloc.querySelector(".fixp-date") || {}).textContent || (r ? (d => { const t = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); return t.charAt(0).toUpperCase() + t.slice(1); })(new Date(r.debut)) : "");
       const h = r ? hDit(new Date(r.debut)) + " à " + hDit(new Date(r.fin)) : "";
       let p = bloc.querySelector(".r5-quand"); if (!p) { p = document.createElement("p"); p.className = "r5-quand"; h3.after(p); }
@@ -238,6 +249,13 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
     if (fc.style.getPropertyValue("--r5s") !== n) fc.style.setProperty("--r5s", n);
     marque(id);
   };
+
+  /* 15/12 : toucher le rond des initiales = toucher le nom (la fiche de la cliente s'ouvre, avec ‹ pour revenir au rendez-vous) */
+  E.addEventListener("click", e => {
+    const i = e.target.closest && e.target.closest(".feuille.r5 .r5-ini.r5-ini-cli"); if (!i) return;
+    const h3 = i.parentElement && i.parentElement.querySelector("h3[data-cli]"); if (!h3) return;
+    e.preventDefault(); e.stopPropagation(); h3.click();
+  }, true);
 
   new MutationObserver(() => { try { range(); } catch (e) { console.warn(e); } }).observe(E, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 })();
