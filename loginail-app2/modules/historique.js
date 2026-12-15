@@ -202,7 +202,87 @@
     const b = t.closest("[data-hi-remet]"); if (!b) return;
     e.preventDefault(); e.stopPropagation(); if (b.disabled) return; b.disabled = true;
     const de = new Date(b.dataset.de), a = new Date(b.dataset.a2);
-    if (await remet(b.dataset.hiRemet, de)) { dit("Remis " + versOu(de, a)); if (pg()) await charge(); }
+    if (await remet(b.dataset.hiRemet, de)) { dit("Remis " + versOu(de, a)); if (pg()) await charge(); MINI.cle = ""; }
     else b.disabled = false;
   }, true);
+
+  /* ---------- 3) 15/12 (Marie : « quand je déplace quelqu'un, quand je clique sur le rdv ou sur sa fiche cliente, faut qu'en bas il y ait l'historique
+     (sauf si je l'ai effacé) ; tu sais, en bas de Absence, Annuler ou Supprimer ») ----------
+     Tout en bas de la fenêtre d'un rendez-vous (.feuille.eg-rdv) : les changements de CE rendez-vous.
+     Tout en bas de la fiche d'une cliente (.fi-nom) : les changements de SES rendez-vous.
+     Mêmes lignes que Réglages › Historique (table rdv_historique) : « Effacer l'historique » les enlève ici aussi ; rien à montrer = rien d'affiché. */
+  const st2 = document.createElement("style");
+  st2.textContent = `
+.hi-mini{margin:26px 0 4px;text-align:left}
+/* la fenêtre du rendez-vous range ses parties avec « order » (jusqu'à 70 pour « Absence, annuler ou supprimer ») : l'historique passe après tout */
+html body #E .feuille .fc>.hi-mini{order:99!important;grid-column:1/-1}
+.hi-mini>p{margin:0 0 8px 4px;font:500 16px Jost,system-ui,sans-serif;color:var(--v-fonce,#1C2B4B)}
+.hi-mini .hi-liste{background:#fff;border-radius:16px;box-shadow:0 1px 0 rgba(20,25,40,.04)}
+.hi-mini .hi-liste li{padding:12px 16px}
+.hi-mini .hi-liste li+li{border-top:1px solid rgba(28,43,75,.08)}
+.hi-mini .hi-quoi{margin:0}
+.hi-mini .hi-plus{display:block;margin:8px auto 0;min-height:40px;padding:0 16px;border:0;background:none;color:var(--v-acc,#B5475E);font:500 15px Jost,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}`;
+  document.head.appendChild(st2);
+  const MINI = { cle: "", rows: null, tout: false, n: 0 };
+  /* « mardi 15 décembre à 10 h » : quand le changement a été fait */
+  const quand = d => { const auj = new Date(), hier = new Date(); hier.setDate(hier.getDate() - 1);
+    return (memeJour(d, auj) ? "aujourd’hui" : memeJour(d, hier) ? "hier" : "le " + jourLong(d) + (d.getFullYear() !== auj.getFullYear() ? " " + d.getFullYear() : "")) + " à " + heure(d); };
+  function ligneMini(e, avecNom) {
+    const tmp = document.createElement("div"); tmp.innerHTML = ligne(e);
+    const li = tmp.firstChild, l1 = li.querySelector(".hi-l1"), sm = li.querySelector("small");
+    /* dans la fenêtre du rendez-vous, son nom est déjà en haut : seulement ce qui a changé */
+    if (!avecNom && l1) l1.remove(); else if (l1) l1.lastChild.remove();
+    if (sm) sm.textContent = sm.textContent + ", " + quand(new Date(e.quand));
+    return li.outerHTML;
+  }
+  function cible() {
+    const f = E.querySelector(".feuille"), fc = f && f.querySelector(".fc"); if (!fc) return null;
+    if (f.classList.contains("eg-rdv")) { const b = fc.querySelector("[data-id]"); return b ? { fc, type: "rdv", id: b.dataset.id } : null; }
+    if (fc.querySelector(".fi-nom")) { const b = fc.querySelector("[data-cli-ph],[data-fx-env],[data-cf-envoie],[data-c]");
+      const id = b && (b.dataset.cliPh || b.dataset.fxEnv || b.dataset.cfEnvoie || b.dataset.c); return id ? { fc, type: "cli", id } : null; }
+    return null;
+  }
+  function pose(c) {
+    let bloc = c.fc.querySelector(":scope > .hi-mini");
+    const rows = MINI.rows || [];
+    if (!rows.length) { if (bloc) bloc.remove(); return; }
+    const vus = MINI.tout ? rows : rows.slice(0, 5);
+    /* sur la fiche, le titre a l'allure de « Ses visites », « Ce que je sais » (.fi-k) ; son nom n'est pas répété sur chaque ligne */
+    const h = (c.type === "cli" ? `<div class="fi-k">Son historique</div>` : `<p>Historique</p>`) + `<ol class="hi-liste">${vus.map(e => ligneMini(e, false)).join("")}</ol>` +
+      (rows.length > vus.length ? `<button type="button" class="hi-plus" data-hi-plus>Voir les ${rows.length - vus.length} autres</button>` : "");
+    if (!bloc) { bloc = document.createElement("div"); bloc.className = "hi-mini"; }
+    if (bloc._h !== h) { bloc._h = h; bloc.innerHTML = h; }   /* comparé à ce qu'on a écrit (innerHTML relu change les espaces insécables) : pas de boucle */
+    if (c.fc.lastElementChild !== bloc) c.fc.appendChild(bloc);   /* toujours tout en bas, même quand la fiche se redessine */
+  }
+  async function chargeMini(c, cle) {
+    const n = ++MINI.n;
+    let q = sb.from("rdv_historique")
+      .select("id,rendez_vous_id,quand,type,par,ancien_debut,nouveau_debut,ancien_prix,nouveau_prix,rendez_vous(id,debut,fin,statut,titre,clientes(prenom,nom))");
+    if (c.type === "rdv") q = q.eq("rendez_vous_id", c.id);
+    else {
+      const ids = [...new Set([].concat(S.tous || [], S.rdv || []).filter(r => r && r.cliente_id === c.id).sort((a, b) => a.debut < b.debut ? 1 : -1).map(r => r.id))].slice(0, 150);
+      if (!ids.length) { MINI.rows = []; return; }
+      q = q.in("rendez_vous_id", ids);
+    }
+    const { data, error } = await q.order("quand", { ascending: false }).limit(200);
+    if (n !== MINI.n || MINI.cle !== cle) return;   /* une autre fenêtre a été ouverte entre-temps */
+    if (error) { console.warn(error); MINI.rows = []; return; }
+    MINI.rows = prepare((data || []).filter(e => e.rendez_vous));
+    const c2 = cible(); if (c2 && c2.type + c2.id === cle) pose(c2);
+  }
+  let prevu = 0;
+  const regarde = () => { if (prevu) return; prevu = requestAnimationFrame(() => { prevu = 0;
+    const c = cible(); if (!c) { MINI.cle = ""; return; }
+    const cle = c.type + c.id;
+    if (cle !== MINI.cle) { MINI.cle = cle; MINI.rows = null; MINI.tout = false; chargeMini(c, cle); return; }
+    if (MINI.rows) pose(c); }); };
+  const go = () => { if (typeof E === "undefined" || !E) return setTimeout(go, 300);
+    new MutationObserver(regarde).observe(E, { childList: true, subtree: true }); regarde(); };
+  go();
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-hi-plus]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); MINI.tout = true; const c = cible(); if (c) pose(c);
+  }, true);
+  /* un rendez-vous déplacé, remis ou annulé pendant que la fenêtre est ouverte : la liste se relit */
+  const rhd = window.hiDeplace; window.hiDeplace = function () { MINI.cle = ""; return rhd.apply(this, arguments); };
 })();

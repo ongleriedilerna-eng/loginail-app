@@ -116,16 +116,17 @@
         ligne({ ico: "palette", t: "Nuancier de mon appli", val: NOMS[teinte] || "Ciel", at: ' data-v9f="couleur"' }),
         /* 09/12 (Marie) : « Mon fond en haut » sans phrase dessous ; Notifications sans le mot « cliente » */
         /* 04/12 (R-14) : sur iPhone, l'interrupteur des notifications (suite.js) n'était plus repris */
-        q('[data-su="notif-sw"]') ? ligne({ ico: "cloche", t: "Notifications", s: "Être prévenue quand une réservation est prise", inter: inter(prends(q('[data-su="notif-sw"]'))), fixe: 1 }) : ""]),
-      groupe("Mon salon", [L('[data-a="salon"].ligne, .ligne[data-a="salon"]', { ico: "salon", t: "Mon salon", s: [S.profil && S.profil.prenom, S.profil && S.profil.nom_salon, S.profil && S.profil.ville].filter(Boolean).join(", ") }),
-        /* 13/12 (D280, Marie : « ok » pour A) : « Mes prestations » n'est PLUS dans Réglages, seulement dans Mon site › Ce que je propose
-           (la même fenêtre, avec le choix du design en bas). La ligne d'avant est « prise » pour ne pas retomber dans « Autres réglages ». */
-        (prends(q('[data-a="prestas"]')), ""),
-        /* 13/12 (D281, Marie : « Oui, horaires aussi ») : « Mes horaires » n'est PLUS dans Réglages, seulement dans Mon site › Infos pratiques › Horaires
-           (même fenêtre). L'interrupteur « L'agenda suit mes horaires » reste ici : c'est un vrai réglage. */
-        (prends(q('[data-rt="horaires"]')), ""),
+        q('[data-su="notif-sw"]') ? ligne({ ico: "cloche", t: "Notifications", s: "Être prévenue quand une réservation est prise", inter: inter(prends(q('[data-su="notif-sw"]'))), fixe: 1 }) : "",
+        /* 15/12 (Marie : « l'agenda suit les horaires […] je veux que ça soit avec mon appli ») : l'interrupteur et les heures de l'agenda
+           sont rangés dans « Mon appli », sous Notifications. Le groupe « Mon salon » n'existe plus dans Réglages. */
         agSw ? ligne({ ico: "agenda", t: "L’agenda suit mes horaires", s: agSw.classList.contains("on") ? "Oui : tes heures d’ouverture" : "Non : de 7 h à 22 h", inter: inter(prends(agSw)), fixe: 1 }) : "",
         agMes ? (prends(agMes), agendaH(agMes)) : ""]),
+      /* 15/12 (Marie : « mon salon, avec prénom, salon, ville, téléphone, ben ça faut que ce soit sur le site ») : la ligne « Mon salon » part dans
+         Mon site › Moi et mon salon (VUES.si plus bas). Elle est « prise » ici pour ne pas retomber dans « Autres réglages ». */
+      (prends(q('[data-a="salon"].ligne, .ligne[data-a="salon"]')), ""),
+      /* 13/12 (D280) : « Mes prestations » n'est PLUS dans Réglages, seulement dans Mon site › Ce que je propose.
+         13/12 (D281) : « Mes horaires » n'est PLUS dans Réglages, seulement dans Mon site › Infos pratiques › Horaires. Lignes « prises ». */
+      (prends(q('[data-a="prestas"]')), ""), (prends(q('[data-rt="horaires"]')), ""),
       groupe("Avec Loginail Plus", plusL),
       groupe(cadeau7 ? "Cartes et avis" : "Fidélité et avis", [cadeau7, fidOn ? ligne({ ico: "carte", t: "Carte de fidélité", s: fidS, at: ' data-v9f="fid"' }) : "",
         (avOn || sec["Avis Google"]) ? ligne({ ico: "etoile", t: "Avis Google", s: avOn && /\bon\b/.test(avOn.className) ? "Tu demandes des avis chaque soir" : "Ajoute le lien de ta fiche Google", at: ' data-v9f="avis"' }) : ""]),
@@ -198,7 +199,9 @@
     /* 09/12 (Marie : « on va classer les choses […] que ce soit dans l'ordre et plus élégant ; à propos de moi, ma photo, le salon à part, horaires et adresse à part ») :
        plus de « Ce que voient tes clientes » ni « Infos pratiques » ; des petits groupes, dans l'ordre des parties du site. */
     const G = i => voient[i], ac = infos[0];
-    par.appendChild(dom(groupe("Ce que je propose", [G(0), G(1), cc]) + groupe("Moi et mon salon", [G(2), G(3), G(4)])
+    /* 15/12 (Marie) : « Mon salon » (prénom, nom du salon, ville, téléphone) est ici, en tête de « Moi et mon salon », plus dans Réglages */
+    const P = S.profil || {}, monSalon = ligne({ ico: "salon", t: "Mon salon", s: [P.prenom, P.nom_salon, P.ville].filter(Boolean).join(", ") || "Prénom, nom du salon, ville, téléphone", at: ' data-a="salon" role="button"' });
+    par.appendChild(dom(groupe("Ce que je propose", [G(0), G(1), cc]) + groupe("Moi et mon salon", [monSalon, G(2), G(3), G(4)])
       /* 12/12 (D272, Marie : « Oui, je garde ») : « Avant de venir » + « Horaires et adresse » = UN groupe « Infos pratiques », le nom de la partie du site (D266),
          dans l'ordre du site : Horaires, Adresse, Bon à savoir, Avant le rendez-vous, puis Acompte, Retard, Annulation (legal.js coupe « ac » en 3 lignes) */
       + groupe("Infos pratiques", [G(7), G(8), G(6), G(5), ac])
