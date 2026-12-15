@@ -688,9 +688,12 @@ html body #E#E .feuille .s5-deux .btn.s5-part:active{transform:scale(.97)}
   const ORIG = /^https?:$/.test(location.protocol) && location.hostname !== "app.loginail.fr" ? location.origin : "https://loginail.fr";
   new MutationObserver(() => document.querySelectorAll(".ms2-grand").forEach(o => { if (o._att) return; o._att = 1; const f = o.querySelector("iframe"); if (!f || !window.lgnCharge) return;
     const studio = o.classList.contains("ms2-pont"), t0 = Date.now();
-    const c = lgnCharge(o, studio ? "A" : "L");
+    /* 15/12 nuit (Marie : « quand on clique sur le bouton, on va directement sur l'aperçu […] je veux pas de bouton d'animation ») :
+       « Personnaliser mon look » n'a plus l'animation du logo et des charms : l'écran s'ouvre tout de suite sur son site. « Voir mon site » la garde. */
+    if (studio) return;
+    const c = lgnCharge(o, "L");
     const part = () => { if (o._parti) return; o._parti = 1; setTimeout(() => c.stop(), Math.max(0, (studio ? 1000 : 500) - (Date.now() - t0)));   /* 02/12 : 2,4 s → 1,5 s ; 06/12 (Marie : « trop longue » puis « Éclat, mais moins rapide ») : 1 s au moins, le temps de voir l’éclat des charms */ };   /* 30/11 soir (Marie) : le studio s'ouvre quand quelques charms sont sortis (≈ 7 à 2,4 s) */
-    if (studio) { o._lgc = part; setTimeout(part, 15000); } else { f.addEventListener("load", () => setTimeout(part, 650)); setTimeout(part, 9000); } }))
+    f.addEventListener("load", () => setTimeout(part, 650)); setTimeout(part, 9000); }))
     .observe(document.body, { childList: true, subtree: true });
   /* 02/12 : « Ta photo » (plein écran dans le studio) a son propre « Annuler » en haut à gauche → la croix s'efface le temps qu'il est ouvert */
   addEventListener("message", m => { if (m.origin !== ORIG || !m.data || m.data.loginail !== "croix") return;
