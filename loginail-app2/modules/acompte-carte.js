@@ -131,6 +131,9 @@
     /* elle choisit PayPal ou « pas en ligne » : le serveur arrête d'encaisser par carte */
     eteindre() { if (C && C.actif && sb.rpc) allume(false); },
     paypal: r => !r.acompte_etat && +r.acompte > 0 && r.source === "en_ligne" && regles().acompte !== false && regles().paiement === "paypal",
+    /* 15/12 (Marie : « vas-y, on va coder ça ») : d'où vient un acompte REÇU, pour le ticket et le livre des recettes (app2.js) :
+       « carte » = payé par carte, le serveur le sait (acompte_etat) ; « paypal » = la pro a touché « Oui, reçu » sur un acompte PayPal. */
+    par: r => !(r.acompte_paye && +r.acompte > 0) ? null : r.acompte_etat ? "carte" : (r.source === "en_ligne" && regles().paiement === "paypal" ? "paypal" : null),
     fiche(r) {
       const e = r.acompte_etat; if (!e) return this.paypal(r) && r.statut !== "annule" ? fichePaypal(r) : "";
       const s = euros(+r.acompte), lim = r.annul_limite ? new Date(r.annul_limite) : null;
