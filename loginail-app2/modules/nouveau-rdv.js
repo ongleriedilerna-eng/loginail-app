@@ -612,7 +612,11 @@
     const t = e.target; if (!t || !t.closest) return;
     /* les deux entrées : le « + » (hors d'une fenêtre) et « Nouveau rendez-vous » du petit menu d'une heure touchée */
     if (t.closest('[data-a="nouveau"]') && !t.closest(".feuille") && typeof S !== "undefined" && S.user) {
-      stop(e); return ouvrir("plus");
+      stop(e); ouvrir("plus");
+      /* 15/12 (Marie : « quand on clique sur plus, je veux que direct le clavier s'ouvre pour juste avoir à taper le prénom ») :
+         le curseur va dans « Tape son prénom » PENDANT le toucher (sinon l'iPhone refuse d'ouvrir le clavier) */
+      const q = E.querySelector(".feuille .fc > .nr #nr-cli"); if (q) q.focus({ preventScroll: true });
+      return;
     }
     /* 06/12 : la fiche cliente, « Prendre un rendez-vous » : la cliente est déjà choisie (avant : Mes dispos, puis l'ancienne fenêtre) */
     const fi = t.closest('#E .fc [data-fi="prdv"]');
