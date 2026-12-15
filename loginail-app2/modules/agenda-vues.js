@@ -1,7 +1,7 @@
 /* ===== 22/11 (Marie : « b la grille jadore », point 8, D92) =====
    Flèche sur « Agenda » → Jour / Semaine / Mois. Maquette : maquettes/agenda-vues-2211/b.html.
    22/11 (Marie : « il n'y a que le prénom ») : chaque case de la semaine dit l'heure, le prénom et la pose.
-   Pour que ça tienne, les heures chargées sont plus hautes que les heures vides (voir repartit) ; on ne descend que si la semaine est trop pleine.
+   15/12 : toutes les heures ont la même hauteur (voir repartit) ; une case trop courte n'écrit que ce qui tient.
    La semaine et le mois n'ont pas de .pap : ils glissent avec leur propre geste (en bas de ce fichier), pareil que la journée. */
 (function () {
   const CLE = "loginail-agenda-vue", MODES = [["jour", "Jour"], ["3j", "3 jours"], ["semaine", "Semaine"], ["mois", "Mois"]];   /* 07/12 (Marie) : « 3 jours », comme Google Agenda */
@@ -317,12 +317,9 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     z.dataset.cale = cle;
     const A = +z.dataset.debut, B = +z.dataset.fin, n = B - A, AUTOUR = 51;   /* les dates (44) + le bas (5) + les bords (2) */
     const lg = cases.length ? parseFloat(getComputedStyle(cases[0]).lineHeight) : 10, faut = new Array(n).fill(11 / 60);   /* 11 par heure : le chiffre de l'heure se lit */
-    cases.forEach(c => {
-      const a = +c.dataset.de - A, b = +c.dataset.aMin - A;
-      if (c.hasAttribute("data-entier") || b <= a) return;
-      const parMin = (c.children.length * lg + 3) / (b - a);
-      for (let i = a; i < b; i++) faut[i] = Math.max(faut[i], parMin);
-    });
+    /* 15/12 (Marie : « un écart énorme entre midi et 13 h », version A du 28/11, enfin codée) : toutes les heures ont la même hauteur.
+       Avant, un rendez-vous court étirait son heure pour y écrire heure + prénom + pose : des trous, des heures écrasées.
+       Maintenant la semaine tient dans l'écran et une case courte dit ce qui tient (voir plus bas). */
     const mini = faut.reduce((s, v) => s + v, 0), place = Math.max(dispo - AUTOUR, mini), total = c => faut.reduce((s, v) => s + Math.max(v, c), 0);
     let bas = 0, haut = place / n;
     for (let i = 0; i < 24; i++) { const c = (bas + haut) / 2; if (total(c) > place) haut = c; else bas = c; }
@@ -338,11 +335,19 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     cases.forEach(c => {
       const a = y(+c.dataset.de), h = y(+c.dataset.aMin) - a - 1;
       c.style.top = a + "px"; c.style.height = h + "px";
-      const p = c.querySelector(".av-p");
-      if (p) {
-        const lignes = Math.max(1, Math.floor((h - 1) / lg + .01) - c.children.length + 1);
-        p.style.maxHeight = lignes * lg + "px"; p.style.whiteSpace = lignes > 1 ? "normal" : "nowrap";
-      }   /* jamais une ligne coupée en deux */
+      /* la case dit ce qui tient, jamais une ligne coupée en deux : on mesure pour de vrai (chaque ligne a sa taille d'écriture).
+         D'abord la pose saute, puis l'heure : il reste toujours le prénom (le détail s'ouvre en touchant la case). */
+      const hr = c.querySelector(".av-h"), nm = c.querySelector(".av-n"), p = c.querySelector(".av-p:not(.av-n)");
+      if (hr) hr.style.display = "";
+      if (p) { p.style.display = ""; p.style.maxHeight = ""; p.style.whiteSpace = "nowrap"; }
+      const fond = c.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(c).paddingBottom) || 0) + .5;
+      const tient = () => [...c.children].every(t => t.style.display === "none" || t.getBoundingClientRect().bottom <= fond);
+      if (p && !tient()) p.style.display = "none";
+      if (hr && nm && !tient()) hr.style.display = "none";
+      if (p && p.style.display !== "none") {   /* de la place en plus : la pose peut aller à la ligne */
+        const lp = parseFloat(getComputedStyle(p).lineHeight) || lg, lignes = Math.max(1, Math.floor((fond - p.getBoundingClientRect().top) / lp + .01));
+        p.style.maxHeight = lignes * lp + "px"; p.style.whiteSpace = lignes > 1 ? "normal" : "nowrap";
+      }
       [...c.children].forEach(t => {   /* un mot trop large rapetisse un peu, puis finit par « … » */
         t.style.fontSize = "";
         let f = parseFloat(getComputedStyle(t).fontSize); const petit = !c.classList.contains("etroit") ? 7 : t.classList.contains("av-h") ? 5.8 : 6.4;
@@ -525,7 +530,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
   }
 
   /* 22/11 (Marie : « j'appuie à 15 h, ça me remet sur Jour ») : l'heure touchée dans une colonne de la semaine.
-     Les heures n'ont pas toutes la même hauteur (repartit) : on lit la place réelle des traits. Le chiffre est à cheval
+     On lit la place réelle des traits (plus sûr que de recalculer). Le chiffre est à cheval
      sur son trait, donc toucher juste au-dessus compte pour cette heure. Si l'heure commence par un rendez-vous, on propose sa fin. */
   function minuteTouchee(col, y, jour) {
     let m = +col.parentElement.dataset.debut;
