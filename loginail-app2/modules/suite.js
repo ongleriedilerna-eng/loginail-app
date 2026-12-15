@@ -931,9 +931,12 @@ h3 .lap{font-size:11px;vertical-align:4px}
     /* 18/11 : appli fermée → l'iPhone donne le toucher AVANT que l'appli ait fini de charger. Avant, on ouvrait tout de suite,
        puis le chargement du démarrage (semaine en cours, Accueil) passait par-dessus → mauvais jour, rendez-vous pas ouvert.
        Maintenant on garde le rendez-vous de côté et on l'ouvre seulement quand l'appli est prête. */
-    p.addListener("pushNotificationActionPerformed", a => { const d = a && a.notification && a.notification.data; attente = (d && d.rdv) || "ag"; ouvreNotif(); }); };
+    /* 15/12 (sql/64) : « Nouvelle demande » (une inconnue veut devenir cliente) → l'Accueil, puis la cloche ouverte (qui-reserve.js) */
+    p.addListener("pushNotificationActionPerformed", a => { const d = a && a.notification && a.notification.data; attente = d && d.demande ? "demande" : (d && d.rdv) || "ag"; ouvreNotif(); }); };
   let attente = null, enCours = false;
-  const ouvreNotif = async () => { if (!attente || enCours || !S.user || !S.pret) return; const id = attente === "ag" ? null : attente; attente = null; enCours = true;
+  const ouvreNotif = async () => { if (!attente || enCours || !S.user || !S.pret) return;
+    if (attente === "demande") { attente = null; S.onglet = "acc"; ferme(); rendu(); setTimeout(() => window.__qrOuvre && window.__qrOuvre(), 250); return; }
+    const id = attente === "ag" ? null : attente; attente = null; enCours = true;
     try { let info = null;
       if (id) { try { const { data } = await sb.from("rendez_vous").select("debut, statut").eq("id", id).maybeSingle(); info = data; } catch (e) {} }
       if (info) { const d = new Date(info.debut); d.setHours(0, 0, 0, 0); S.jour = d; S.lundi = plusJours(d, -((d.getDay() + 6) % 7)); }
