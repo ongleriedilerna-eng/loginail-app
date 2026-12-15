@@ -17,7 +17,7 @@
   const SB_ = () => { try { return sb; } catch (e) { return null; } };
   /* D300 · gardées sur le serveur (profils.couleurs_rdv, sql/63 : privé, lisible seulement par la pro) + une copie dans le téléphone,
      rangée par compte (deux comptes sur le même téléphone ne se mélangent pas). Sans la colonne (sql/63 pas encore lancé) : le téléphone seul. */
-  const propre = g => g && typeof g === "object" && g.c && typeof g.c === "object" ? { c: Object.fromEntries(Object.entries(g.c).filter(([, v]) => Number.isInteger(v) && v >= 0 && v < N)), perso: Array.isArray(g.perso) ? g.perso.filter(x => typeof x === "string").slice(0, 60) : [] } : null;
+  const propre = g => g && typeof g === "object" && g.c && typeof g.c === "object" ? { c: Object.fromEntries(Object.entries(g.c).filter(([, v]) => Number.isInteger(v) && v >= 0 && v < N)), perso: Array.isArray(g.perso) ? g.perso.filter(x => typeof x === "string").slice(0, 60) : [], ...(g.sans === true ? { sans: true } : {}) } : null;
   let M = { c: {}, perso: [] }, QUI = null, attente = 0, sansServeur = false;
   const cleTel = () => CLE + ":" + (QUI || "?");
   function charge() {   /* une fois par compte, dès que le profil est là */
@@ -99,7 +99,16 @@
 #E .cp-form input{flex:1;min-width:0;height:46px;border:1px solid rgba(30,28,27,.12);border-radius:14px;background:#fff;padding:0 14px;font:inherit;font-size:16px;outline:0;color:inherit}
 #E .cp-form input:focus{border-color:var(--v-fonce,#1E1C1B)}
 #E .cp-form button{flex:none;height:46px;padding:0 18px;border:0;border-radius:14px;background:var(--v-acc,#B5475E);color:#fff;font:inherit;font-size:14.5px;cursor:pointer}
-#E .fc:has([data-pr-q]:not(:placeholder-shown)) .cp-perso{display:none}
+#E .fc:has([data-pr-q]:not(:placeholder-shown)) :is(.cp-perso,.cp-sans){display:none}
+/* l'interrupteur « Une couleur par prestation » */
+#E .cp-sans{margin-top:26px}
+#E .cp-sans .cs-st{display:block!important}
+#E .cp-sans .ligne{display:flex;align-items:center;gap:12px;min-height:62px}
+#E .cp-sans .t{flex:1;min-width:0;font-size:15px}
+#E .cp-sans .t small{display:block;margin-top:3px;font-size:13px;line-height:1.3;color:var(--v-doux,#8A847E)}
+#E .cp-sans .sw{flex:none}
+/* éteint : plus aucune couleur de prestation (les choix restent gardés) */
+html.cp-sans-c #E :is(.cp-pt,.cp-phr,.cp-perso,.cp-fi,.cp-rond){display:none!important}
 /* le Planning : la couleur de la prestation / du perso (passé = la même, en très pâle) */
 ${J}[style*="--cp"]:not(.eg-passe):not(.barre),${W}[style*="--cp"]:not(.eg-passe){background:var(--cp)!important;box-shadow:none!important}
 ${J}[style*="--cp"].eg-passe:not(.barre),${W}[style*="--cp"].eg-passe{background:color-mix(in srgb,var(--cp) 38%,#fff)!important}
@@ -126,8 +135,8 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
     [s.tous, s.rdv, liste].forEach(l => (l || []).forEach(r => r && r.id != null && par.set(String(r.id), r)));
     const q = racine ? ".pr[data-rdv], .av-b[data-rdv]" : '.vue[data-p="ag"] .pap .pr[data-rdv], .vue[data-p="ag"] .av-g .av-b[data-rdv]';
     (racine || E).querySelectorAll(q).forEach(el => {
-      const r = par.get(el.dataset.rdv); if (!r) return;   /* pas connu ici (semaine voisine lue à l'avance) : on garde ce qui est posé */
-      const n = nomDe(r), c = n ? couleur(n) : "";
+      const r = par.get(el.dataset.rdv); if (!r && !M.sans) return;   /* pas connu ici (semaine voisine lue à l'avance) : on garde ce qui est posé */
+      const n = M.sans ? null : nomDe(r), c = n ? couleur(n) : "";
       if (el.style.getPropertyValue("--cp") !== c) { if (c) el.style.setProperty("--cp", c); else el.style.removeProperty("--cp"); }
     });
   }
@@ -145,7 +154,8 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
         let b = l.querySelector(":scope>.cp-pt"); if (!b) { l.insertAdjacentHTML("afterbegin", `<i class="cp-pt" aria-hidden="true"></i>`); b = l.firstElementChild; }
         b.dataset.cp = n;
       });
-      const sp = sec.querySelector(":scope>.cs-sp"); if (sp && !sp.dataset.cp) { sp.dataset.cp = "1"; sp.textContent = sp.textContent.trim() + " La pastille = sa couleur dans ton Planning : touche une prestation pour la changer."; }
+      const sp = sec.querySelector(":scope>.cs-sp"); if (sp && !sp.dataset.cp) { sp.dataset.cp = "1"; sp.insertAdjacentHTML("beforeend", `<span class="cp-phr"> La pastille = sa couleur dans ton Planning : touche une prestation pour la changer.</span>`); }
+      if (!sec.querySelector(".cp-sans")) sec.insertAdjacentHTML("beforeend", blocSans());
       if (!sec.querySelector(".cp-perso")) sec.insertAdjacentHTML("beforeend", blocPerso());
     }
     fc.querySelectorAll(".cp-pt[data-cp], .cp-perso .cp-l[data-cp] .cp-pt").forEach(b => { const c = couleur(b.dataset.cp || b.parentNode.dataset.cp); if (b.style.getPropertyValue("--cp") !== c) b.style.setProperty("--cp", c); });
@@ -159,6 +169,12 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
       apres.insertAdjacentHTML("afterend", `<div class="cp-fi"><div class="pf-lab"><span>Sa couleur dans ton Planning</span></div>${pal(k, n0 || "cette prestation")}</div>`);
     }
   }
+  /* 15/12 nuit (Marie) : « pour les filles comme moi qui ont pas envie d'avoir toutes les couleurs différentes […] je veux juste les couleurs de l'appli »
+     → un interrupteur « Une couleur par prestation » sous la liste. Éteint : plus de pastilles ni de choix de couleur,
+     et tout le Planning revient dans la couleur de l'appli (comme avant D300). Les couleurs choisies restent gardées pour le jour où elle le rallume. */
+  const blocSans = () => `<div class="cp-sans"><div class="cs-st">Couleurs dans mon Planning</div>
+      <div class="liste"><div class="ligne"><div class="t">Une couleur par prestation<small>${M.sans ? "Éteint : tout ton Planning est dans la couleur de ton appli" : "Allumé : chaque prestation a sa couleur dans ton Planning"}</small></div><button type="button" class="sw${M.sans ? "" : " on"}" data-cp-sw role="switch" aria-checked="${!M.sans}" aria-label="Une couleur par prestation"></button></div></div></div>`;
+  function marque() { const h = document.documentElement; if (h.classList.contains("cp-sans-c") !== !!M.sans) h.classList.toggle("cp-sans-c", !!M.sans); }
   function blocPerso() {
     const l = persos();
     return `<div class="cp-perso"><div class="cs-st">Rendez-vous perso</div><p class="cs-sp">Ce qui bloque ton Planning sans cliente : dentiste, pause, école… Touche-en un pour choisir sa couleur.</p>
@@ -183,10 +199,15 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
       const n = p.dataset.cp; M.c[plat(n)] = k; garde();
       E.querySelectorAll(`.cp-l[data-cp]`).forEach(l => { if (plat(l.dataset.cp) === plat(n)) l.querySelector(".cp-pt").style.setProperty("--cp", PAL[k]); });
       setTimeout(() => { const l = p.previousElementSibling; if (l && l.classList.contains("ouvert")) ouvrePerso(l); }, 280); peint(); return; }
+    const sw = t.closest("[data-cp-sw]");
+    if (sw) { e.preventDefault(); e.stopPropagation(); M.sans = !M.sans; if (!M.sans) delete M.sans; garde(); marque();
+      sw.classList.toggle("on", !M.sans); sw.setAttribute("aria-checked", String(!M.sans));
+      const sm = sw.parentNode.querySelector("small"); if (sm) sm.textContent = M.sans ? "Éteint : tout ton Planning est dans la couleur de ton appli" : "Allumé : chaque prestation a sa couleur dans ton Planning";
+      if (M.sans) E.querySelectorAll(".cp-liste>.cp-pal").forEach(x => x.remove()); peint(); return; }
     const l = t.closest(".cp-l[data-cp]"); if (l) { e.preventDefault(); e.stopPropagation(); ouvrePerso(l); return; }
     /* « Enregistrer » dans la fiche : la couleur choisie va au nom enregistré */
     const ok = t.closest("[data-cs-ok]"), fc = ok && ok.closest(".fc");
-    if (fc && fc.dataset.cpK !== undefined && !fc.querySelector('[data-cs-fam="plus"].on')) {
+    if (fc && fc.dataset.cpK !== undefined && !M.sans && !fc.querySelector('[data-cs-fam="plus"].on')) {
       const nv = (fc.querySelector("[data-cs-nom]") || {}).value; if (nv && nv.trim()) { M.c[plat(nv)] = +fc.dataset.cpK; garde(); } }
     if (t.closest(".cp-aj")) { e.preventDefault(); e.stopPropagation(); const a = t.closest(".cp-aj");
       a.outerHTML = `<form class="cp-form"><input enterkeyhint="done" autocapitalize="sentences" placeholder="Ex. : Dentiste, École, Sport" aria-label="Nom du rendez-vous perso"><button type="submit">Ajouter</button></form>`;
@@ -194,7 +215,7 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
     if (t.closest(".cp-form")) e.stopPropagation();
   }, true);
   /* les couleurs et les lignes perso ne lancent pas le glissé des onglets */
-  ["pointerdown", "touchstart", "mousedown"].forEach(k => addEventListener(k, e => { if (e.target.closest && e.target.closest("#E .feuille :is(.cp-pal,.cp-l,.cp-form)")) e.stopPropagation(); }, { capture: true, passive: true }));
+  ["pointerdown", "touchstart", "mousedown"].forEach(k => addEventListener(k, e => { if (e.target.closest && e.target.closest("#E .feuille :is(.cp-pal,.cp-l,.cp-form,.cp-sans .sw)")) e.stopPropagation(); }, { capture: true, passive: true }));
   document.addEventListener("submit", e => {
     const f = e.target.closest && e.target.closest(".cp-form"); if (!f) return; e.preventDefault();
     const n = f.querySelector("input").value.replace(/\s+/g, " ").trim();
@@ -204,7 +225,7 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
   }, true);
 
   let att = 0;
-  const tout = () => { att = 0; charge(); if (!QUI) return; if (calcule()) { E.querySelectorAll(".cp-pal [data-k]").forEach(b => b.style.setProperty("--cp", PAL[+b.dataset.k])); E.querySelectorAll(".cp-rond").forEach(r => { const fc = r.closest(".fc"); r.style.setProperty("--cp", PAL[+fc.dataset.cpK || 0]); }); } attribue(); habille(); peint(); };
+  const tout = () => { att = 0; charge(); if (!QUI) return; if (calcule()) { E.querySelectorAll(".cp-pal [data-k]").forEach(b => b.style.setProperty("--cp", PAL[+b.dataset.k])); E.querySelectorAll(".cp-rond").forEach(r => { const fc = r.closest(".fc"); r.style.setProperty("--cp", PAL[+fc.dataset.cpK || 0]); }); } marque(); attribue(); habille(); peint(); };
   const boot = () => { if (typeof E === "undefined" || !E) return setTimeout(boot, 200);
     /* à l'image suivante ; si l'écran ne dessine pas (onglet caché), 80 ms plus tard */
     const plus_tard = () => { if (att) return; att = requestAnimationFrame(tout); setTimeout(() => { if (att) { cancelAnimationFrame(att); tout(); } }, 80); };
