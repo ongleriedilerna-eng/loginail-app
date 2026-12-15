@@ -1,7 +1,7 @@
 /* ===== 15/12 (Marie : « dans ma caisse, une ligne avec tous les trucs qu'elle a pas encore encaissés […] j'ai pas trop envie de leur faire peur ») =====
    Dans « Ma caisse », sous « Encaissé ce mois-ci » : UNE ligne « À encaisser » (nombre de rendez-vous + montant).
    Elle la touche : la liste s'ouvre dessous ; elle touche un rendez-vous : « Encaisser » s'ouvre, comme depuis le Planning.
-   Comptés : rendez-vous de clientes FINIS ce mois-ci, sans ticket, ni annulés ni absences, avec un prix.
+   Comptés : rendez-vous de clientes FINIS ce mois-ci, sans ticket, ni annulés ni absences, avec un prix ; jamais les « Cliente d'exemple » (exemples.js).
    Ton neutre, un pense-bête : pas de rouge, pas d'URSSAF, pas de « oubli ». Rien à encaisser = pas de ligne. La liste repart à zéro chaque mois. */
 (() => {
   if (typeof feuilleCaisse !== "function") return;
@@ -10,7 +10,7 @@
   const aEncaisser = () => {
     const now = new Date(), m0 = new Date(now.getFullYear(), now.getMonth(), 1), T = new Set((S.tickets || []).map(t => t.rendez_vous_id));
     const tous = new Map(); (S.tous || []).concat(S.rdv || []).forEach(r => tous.set(r.id, Object.assign({}, tous.get(r.id) || {}, r)));
-    return [...tous.values()].filter(r => r.cliente_id && r.statut !== "annule" && r.statut !== "absente" && !T.has(r.id)
+    return [...tous.values()].filter(r => r.cliente_id && !r.exemple && String(r.id).indexOf("exemple-") !== 0 && r.statut !== "annule" && r.statut !== "absente" && !T.has(r.id)
       && new Date(r.debut) >= m0 && new Date(r.fin) <= now && prixR(r) > 0).sort((a, b) => new Date(b.debut) - new Date(a.debut));
   };
   const nomDe = r => { if (r.clientes) return nomCli(r.clientes); const c = (S.clientes || []).find(x => x.id === r.cliente_id); return c ? nomCli(c) : "Cliente"; };
