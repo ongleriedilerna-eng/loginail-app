@@ -117,12 +117,13 @@ ${F} .fc .liste{border:0!important;border-radius:22px!important;box-shadow:0 1px
   const NOMS_SALON = { "s-p": "Prénom", "s-s": "Salon", "s-v": "Ville", "s-t": "Téléphone" };
   /* 06/12 (Marie : « quand il n'y a pas une info, il faut écrire quelque chose, pour qu'elle comprenne qu'elle peut écrire ») : un texte gris dans chaque case vide */
   const AIDE_SALON = { "s-p": "Ton prénom", "s-s": "Nom de ton salon", "s-v": "Ta ville", "s-t": "Ton numéro" };
+  const natif = () => { try { const c = window.Capacitor; return !!(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } };   /* dans l'appli iPhone (pas sur app.loginail.fr) */
   let PAGE_COUL = { de: 0, vers: null, t: 0 };   /* 06/12 : la page de ronds où elle est (Couleur de mon appli) */
   const retouche = () => {
     const fc = E.querySelector(".feuille .fc"); if (fc) fc.classList.toggle("eg-salon", !!fc.querySelector(".form #s-p"));   /* voir « Mon salon » plus bas */
     if (!fc || !(E.querySelector(':scope>.vue.on:is([data-p="si"],[data-p="re"])') || E.classList.contains("c1-coul"))) return;
     const coul = fc.querySelector('.v9sh[data-v9sh="couleur"]');
-    if (coul && !coul.querySelector(".eg-ap")) { const pal = coul.querySelector(".v9sh-pal"); if (pal) { pal.insertAdjacentHTML("beforebegin", apercu()); pal.insertAdjacentHTML("afterend", '<p class="eg-astuce">Toute l’appli change tout de suite, regarde derrière. Ton site garde ses propres couleurs.</p>');
+    if (coul && !coul.querySelector(".eg-ap")) { const pal = coul.querySelector(".v9sh-pal"); if (pal) { pal.insertAdjacentHTML("beforebegin", apercu()); pal.insertAdjacentHTML("afterend", '<p class="eg-astuce">Toute l’appli change tout de suite, regarde derrière.' + (natif() ? " L’icône de ton téléphone change quand tu fermes." : "") + ' Ton site garde ses propres couleurs.</p>');   /* 16/12 : l'icône change une fois, à la fermeture (vernis.js) ; seulement dans l'appli iPhone */
       /* 06/12 (Marie : « il faut qu'elle puisse voir, il faut que le carré soit toujours là ») : avec 21 couleurs, le titre et l'aperçu restent en haut, seuls les ronds défilent dessous */
       const haut = [coul.querySelector(":scope>h3"), coul.querySelector(":scope>.v9sh-s"), coul.querySelector(":scope>.eg-ap")].filter(Boolean);
       if (haut.length) { const h = document.createElement("div"); h.className = "eg-haut"; haut[0].before(h); haut.forEach(x => h.appendChild(x)); } } }
