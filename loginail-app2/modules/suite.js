@@ -1080,7 +1080,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
       const futur = d && d > new Date(), mail = c && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((c.email || "").trim());
       const p = (c && String(c.prenom || "").trim()) || "", de = !p ? "de cette cliente" : /^[aeiouyhàâéèêëîïôöùûü]/i.test(p) ? `d’${p}` : `de ${p}`;
       const qui = c && futur, titre = c ? `Annuler le rendez-vous ${esc(de)}&nbsp;?` : "Rouvrir ce créneau ?";
-      const info = !c ? esc(quand) : `${esc(quand)}${futur ? (mail ? "<br>Si tu l’annules, un e-mail part pour prévenir." : '<br><strong class="an-sans">Pas d’e-mail dans sa fiche : préviens-la toi-même.</strong>') : ""}`;
+      const info = !c ? esc(quand) : `${esc(quand)}${futur ? (mail ? "<br>Si tu l’annules, un e-mail part pour prévenir." : window.__smsAnnulPrevu && __smsAnnulPrevu(r) ? "<br>Pas d’e-mail dans sa fiche : si c’est toi qui annules, un SMS tout prêt te sera proposé." : '<br><strong class="an-sans">Pas d’e-mail dans sa fiche : préviens-la toi-même.</strong>') : ""}`;
       /* 15/12 nuit (D305) : la question s'affiche dans la bulle du bas (bulle-rdv.js), plus dans la fiche ; « Non, le garder » toujours en dernier.
          Les « Oui » sont les mêmes vrais boutons qu'avant (app2.js fait l'annulation, frais-annul.js voit « à sa demande »). */
       const oui = (mot, par) => `<button type="button" class="bl-bt rouge" data-a="statut" data-s="annule" data-ok="1" data-par="${par}" data-id="${b.dataset.id}">${mot}</button>`;
