@@ -249,7 +249,13 @@
     const b = e.target.closest && e.target.closest('[data-s5="pl-ok"]'); if (!b) return;
     e.stopPropagation(); e.preventDefault();
     if (b.disabled) return;
-    const z = E.querySelector("#s5-liste"), avant = b.textContent, texte = z.value;
+    const z = E.querySelector("#s5-liste");
+    ajoute(z.value, b, () => { try { localStorage.removeItem(BROUILLON); } catch (x) {} z.value = ""; });
+  }, true);
+
+  /* l'envoi, commun à la liste écrite d'un bloc (fichier, copier-coller) et aux lignes « Écrire mes clientes » */
+  async function ajoute(texte, b, vide) {
+    const avant = b.textContent;
     b.disabled = true; b.textContent = "Un instant…";
     const rate = x => { if (x) console.error(x); b.disabled = false; b.textContent = avant; dit("Oups, ça n’a pas marché. Réessaie."); };
     try {
@@ -258,8 +264,7 @@
       if (n) {
         const { error } = await sb.from("clientes").insert(r.ajouts);   /* en un seul envoi : tout ou rien */
         if (error) return rate(error);
-        try { localStorage.removeItem(BROUILLON); } catch (x) {}
-        z.value = ""; lues = new Map();
+        vide(); lues = new Map();
         S.clientes = await toutes();
       }
       const titre = n ? `${pluriel(n, "fiche")} ajoutée${n > 1 ? "s" : ""}` : "Aucune fiche ajoutée";
@@ -268,5 +273,122 @@
       const sous = [r.deja && `${r.deja} déjà là ou en double`, r.verif.length && `${r.verif.length} à vérifier`].filter(Boolean).join(" · ");
       ouvre(`<h3>${titre}</h3><div class="sous">${sous}</div><ul class="imp-liste">${liste(r.verif)}</ul><button class="btn" data-a="fermer" style="margin-top:14px">C’est noté</button>`);
     } catch (x) { rate(x); }
+  }
+
+  /* =====================================================================
+     16/12 (Marie : « il ne faut pas que ça ouvre une nouvelle fiche […] elle a juste à écrire et appuyer sur la flèche de son clavier »)
+     Importer › « Les écrire à la main » : une ligne par cliente, Prénom | Nom | Téléphone, rien d'autre.
+     - « suivant » du clavier (ou les flèches au-dessus du clavier de l'iPhone) = la case d'après ; après le téléphone, la ligne d'après ;
+     - le clavier des chiffres de l'iPhone n'a pas de touche « suivant » : un numéro français complet (10 chiffres) passe tout seul à la ligne d'après ;
+     - il y a toujours une ligne vide en bas ; une ligne vidée disparaît ;
+     - ce qui est écrit est gardé (fenêtre fermée, appli quittée) jusqu'à « Ajouter » ;
+     - « Ajouter » = le même contrôle que l'import (doublons, numéros fixes ou illisibles, même nom). Pour tous les salons, toutes les couleurs.
+     ===================================================================== */
+  const MAIN = "loginail-import-main";
+  const stM = document.createElement("style");
+  stM.textContent = `
+html body #E .feuille .im-main .v9s-tete p{margin-top:2px}
+html body #E .im-tab{margin:14px 16px 0;background:#fff;border-radius:18px;overflow:hidden}
+html body #E .im-l{display:grid;grid-template-columns:1fr 1fr 1.32fr;position:relative}
+html body #E .im-l+.im-l::before{content:"";position:absolute;left:14px;right:0;top:0;height:.5px;background:var(--n9-trait,rgba(31,43,64,.08));transform:scaleY(1)}
+html body #E .im-l input{all:unset;box-sizing:border-box;min-width:0;width:100%;height:50px;padding:0 10px 0 14px;font:400 16px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);-webkit-text-fill-color:currentColor;background:transparent;transition:background .15s ease-out;cursor:text}
+html body #E .im-l input+input{box-shadow:inset .5px 0 0 var(--n9-trait,rgba(31,43,64,.08));padding-left:10px}
+html body #E .im-l input[data-k="t"]{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+html body #E .im-l input::placeholder{color:#A9B2C0;-webkit-text-fill-color:#A9B2C0;opacity:1}
+html body #E .im-l input:focus{background:var(--n9-past,#E6F1FB)}
+html body #E .im-l.im-neuve{animation:im-neuve .22s cubic-bezier(.2,.9,.3,1)}
+@keyframes im-neuve{from{opacity:0;transform:translateY(-6px)}}
+html body #E .im-main .imp-bilan{margin:10px 20px 0}
+html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 16px 0}
+@media (max-width:350px){html body #E .im-l{grid-template-columns:1fr 1fr 1.5fr}html body #E .im-l input{padding:0 6px 0 10px}html body #E .im-l input+input{padding-left:7px}}
+@media (prefers-reduced-motion:reduce){html body #E .im-l.im-neuve{animation:none}}`;
+  document.head.appendChild(stM);
+
+  const champ = (k, v, ph) => `<input data-k="${k}" value="${esc(v || "")}" placeholder="${ph}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next"${k === "t" ? ' type="tel" inputmode="tel"' : ' autocapitalize="words"'} aria-label="${ph}">`;
+  const ligneM = (r = {}) => `<div class="im-l">${champ("p", r.p, "Prénom")}${champ("n", r.n, "Nom")}${champ("t", r.t, "Téléphone")}</div>`;
+  const zoneM = () => E.querySelector(".fc .im-main");
+  const lignesM = () => [...(zoneM() || document).querySelectorAll(".im-l")];
+  const valeurs = l => ({ p: net(l.querySelector('[data-k="p"]').value), n: net(l.querySelector('[data-k="n"]').value), t: net(l.querySelector('[data-k="t"]').value) });
+  const vide = r => !r.p && !r.n && !r.t;
+  const texteM = () => lignesM().map(valeurs).filter(r => !vide(r)).map(r => {
+    const tel = r.t ? numero(r.t) : null;
+    return ecrit({ prenom: maj(r.p), nom: maj(r.n) || null, telephone: tel, illisible: !!r.t && !tel });
+  }).join("\n");
+  const garde = () => { try { const L = lignesM().map(valeurs).filter(r => !vide(r)); L.length ? localStorage.setItem(MAIN, JSON.stringify(L)) : localStorage.removeItem(MAIN); } catch (x) {} };
+  const relit = () => { try { return JSON.parse(localStorage.getItem(MAIN) || "[]").filter(r => r && typeof r === "object"); } catch (x) { return []; } };
+
+  /* toujours une ligne vide en bas, et le bouton qui compte */
+  function compteM() {
+    const z = zoneM(); if (!z) return;
+    const L = lignesM(), der = L[L.length - 1];
+    if (!der || !vide(valeurs(der))) { z.querySelector(".im-tab").insertAdjacentHTML("beforeend", ligneM()); const n = z.querySelector(".im-l:last-child"); if (der) n.classList.add("im-neuve"); }
+    const b = z.querySelector(".im-ok"), texte = texteM(), r = prepare(texte, S.clientes || []), n = r.ajouts.length;
+    let bil = z.querySelector(".imp-bilan");
+    if (!bil) { bil = document.createElement("div"); bil.className = "imp-bilan"; bil.setAttribute("aria-live", "polite"); b.before(bil); }
+    const ouvert = !!bil.querySelector("details[open]");
+    bil.innerHTML = (r.deja ? `<div>${r.deja} déjà dans ta liste ou en double</div>` : "")
+      + (r.verif.length ? `<details${ouvert ? " open" : ""}><summary>${r.verif.length} à vérifier · voir</summary><ul class="imp-liste">${liste(r.verif)}</ul></details>` : "");
+    b.disabled = !texte.trim();
+    b.textContent = n ? `Ajouter ${pluriel(n, "cliente")}` : "Ajouter";
+  }
+
+  /* une ligne vidée (pas celle du bas) disparaît quand on la quitte */
+  function range() {
+    const L = lignesM();
+    L.slice(0, -1).forEach(l => { if (vide(valeurs(l)) && !l.contains(document.activeElement)) l.remove(); });
+  }
+
+  function suivante(i) {
+    const tous = [...(zoneM() || document).querySelectorAll(".im-l input")], k = tous.indexOf(i);
+    if (k < 0) return;
+    if (k + 1 >= tous.length || (i.dataset.k === "t" && vide(valeurs(i.closest(".im-l"))))) { i.blur(); return; }
+    /* le prénom vide de la ligne du bas : c'est fini, on range le clavier pour voir « Ajouter » */
+    if (i.dataset.k === "p" && !i.value.trim() && i.closest(".im-l") === lignesM().pop()) { i.blur(); return; }
+    tous[k + 1].focus();
+  }
+
+  window.importMain = function () {
+    const L = relit();
+    ouvre(`<div class="v9s im-main"><div class="v9s-tete"><h3>Écrire mes clientes</h3><p>Une ligne par cliente</p></div>`
+      + `<div class="im-tab">${L.map(ligneM).join("")}</div>`
+      + `<button class="btn im-ok" type="button" disabled>Ajouter</button></div>`);
+    compteM();
+    /* le clavier s'ouvre tout de suite (encore dans le toucher, sinon l'iPhone refuse) */
+    const p = lignesM().pop(); if (p) p.querySelector('[data-k="p"]').focus({ preventScroll: true });
+  };
+
+  addEventListener("input", e => {
+    const i = e.target; if (!i.closest || !i.closest(".fc .im-main .im-l")) return;
+    if (i.dataset.k === "t") {
+      const ch = i.value.replace(/\D/g, ""), avant = i.dataset.ch || "";
+      i.dataset.ch = ch;
+      /* 10 chiffres en 0… qui viennent d'être complétés au bout (tapés ou collés) : joli numéro et ligne d'après */
+      if (/^0[1-9]\d{8}$/.test(ch) && avant.length < 10 && i.selectionStart === i.value.length) {
+        i.value = numero(ch); compteM(); garde(); return suivante(i);
+      }
+    }
+    compteM(); garde();
+  }, true);
+
+  addEventListener("keydown", e => {
+    const i = e.target; if (e.key !== "Enter" || e.isComposing || !i.closest || !i.closest(".fc .im-main .im-l")) return;
+    e.preventDefault(); suivante(i);
+  }, true);
+
+  addEventListener("focusin", e => {
+    if (e.target.closest && e.target.closest(".fc .im-main .im-l")) { e.target.dataset.ch = e.target.value.replace(/\D/g, ""); setTimeout(range, 0); }
+  }, true);
+  addEventListener("focusout", e => {
+    const i = e.target; if (!i.closest || !i.closest(".fc .im-main .im-l")) return;
+    if (i.dataset.k === "t" && i.value.trim() && numero(i.value)) i.value = numero(i.value);
+    if (i.dataset.k !== "t" && i.value.trim()) i.value = maj(i.value);
+    setTimeout(() => { range(); compteM(); garde(); }, 0);
+  }, true);
+
+  addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".fc .im-main .im-ok"); if (!b) return;
+    e.stopPropagation(); e.preventDefault();
+    if (b.disabled) return;
+    ajoute(texteM(), b, () => { try { localStorage.removeItem(MAIN); } catch (x) {} const z = zoneM(); if (z) { z.querySelector(".im-tab").innerHTML = ""; compteM(); } });
   }, true);
 })();
