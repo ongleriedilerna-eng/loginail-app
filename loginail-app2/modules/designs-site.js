@@ -9,11 +9,11 @@
    Chargé APRÈS contenu.js, liste-unique.js et vernis-photo.js (qui fabriquent ces deux fenêtres). Maquette : tel/monsite-bas-1212.html. */
 (function () {
   if (typeof MSF === "undefined") return;
-  const NAVY = "#1C2B4B", CIEL = "#E6F2FC", ROSE = "#C8326A";
+  const NAVY = "var(--v-fonce,#1C2B4B)", CIEL = "var(--v-rose,#E6F2FC)", ROSE = "var(--v-acc,#2F4C7A)", PALE = "color-mix(in srgb,var(--v-acc,#2F4C7A) 28%,#fff)";   /* 16/12 (Marie : « tout est bleu, mon appli n'est plus bleue ») : tout suit la couleur de l'appli (vernis.js) */
   const st = document.createElement("style");
   st.textContent = `
-#E .dz-aff{margin:22px 0 6px;padding-top:16px;border-top:1px solid rgba(28,43,75,.1);text-align:left}
-#E .dz-aff-t{margin:0 0 10px 4px;font:600 13px/1 Jost,system-ui,sans-serif;color:var(--n9-gris,#6B7A90)}
+#E .dz-aff{margin:22px 0 6px;padding-top:16px;border-top:1px solid var(--v-trait,rgba(28,43,75,.1));text-align:left}
+#E .dz-aff-t{margin:0 0 10px 4px;font:600 13px/1 Jost,system-ui,sans-serif;color:var(--v-doux,#6B7A90)}
 #E .dz-aff-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 6px 0}
 #E .dz-tuile{position:relative;margin:0;padding:10px 8px 9px;border:0;border-radius:16px;background:#fff;font:inherit;color:${NAVY};text-align:center;cursor:pointer;
   box-shadow:0 0 0 1.5px transparent;transition:transform .12s ease-out,box-shadow .2s;-webkit-tap-highlight-color:transparent}
@@ -32,22 +32,22 @@
 #E .dz-mini .l:before{content:"";width:45%;height:3px;border-radius:2px;background:${NAVY};opacity:.55}
 #E .dz-mini .l:after{content:"+";font:700 9px/1 Jost,system-ui,sans-serif;color:${NAVY}}
 #E .dz-mini .p{flex:1;display:flex;gap:4px;align-items:center;background:#fff;border-radius:4px;padding:2px}
-#E .dz-mini .p b{width:14px;height:100%;border-radius:3px;background:linear-gradient(135deg,#F4C6D6,${ROSE})}
+#E .dz-mini .p b{width:14px;height:100%;border-radius:3px;background:linear-gradient(135deg,${PALE},${ROSE})}
 #E .dz-mini .p:after{content:"";width:45%;height:3px;border-radius:2px;background:${NAVY};opacity:.55}
 #E .dz-mini.car{flex-direction:row;align-items:center}
-#E .dz-mini.car i{height:100%;flex:none;width:68%;background:linear-gradient(135deg,#F4C6D6,${ROSE});border-radius:6px}
+#E .dz-mini.car i{height:100%;flex:none;width:68%;background:linear-gradient(135deg,${PALE},${ROSE});border-radius:6px}
 #E .dz-mini.car i+i{width:24%;opacity:.55}
 #E .dz-mini.pol{position:relative;display:block}
-#E .dz-mini.pol i{position:absolute;top:7px;left:50%;width:30px;height:38px;margin-left:-15px;background:#fff;border-radius:2px;box-shadow:0 2px 5px rgba(28,43,75,.18);padding:3px 3px 8px;box-sizing:border-box}
-#E .dz-mini.pol i:before{content:"";display:block;height:100%;border-radius:1px;background:linear-gradient(135deg,#F4C6D6,${ROSE})}
+#E .dz-mini.pol i{position:absolute;top:7px;left:50%;width:30px;height:38px;margin-left:-15px;background:#fff;border-radius:2px;box-shadow:0 2px 5px color-mix(in srgb,${NAVY} 18%,transparent);padding:3px 3px 8px;box-sizing:border-box}
+#E .dz-mini.pol i:before{content:"";display:block;height:100%;border-radius:1px;background:linear-gradient(135deg,${PALE},${ROSE})}
 #E .dz-mini.pol i:nth-child(1){transform:translateX(-12px) rotate(-10deg)}
 #E .dz-mini.pol i:nth-child(2){transform:translateX(11px) rotate(8deg)}
 #E .dz-mini.pol i:nth-child(3){transform:rotate(-2deg)}
 #E .dz-mini.sto{align-items:center;justify-content:center}
-#E .dz-mini.sto i{position:relative;width:34px;height:100%;border-radius:6px;background:linear-gradient(160deg,#F4C6D6,${ROSE})}
+#E .dz-mini.sto i{position:relative;width:34px;height:100%;border-radius:6px;background:linear-gradient(160deg,${PALE},${ROSE})}
 #E .dz-mini.sto i:before{content:"";position:absolute;top:4px;left:4px;right:4px;height:2px;border-radius:1px;background:linear-gradient(90deg,#fff 0 30%,rgba(255,255,255,.5) 30% 34%,rgba(255,255,255,.5) 34% 64%,transparent 64% 68%,rgba(255,255,255,.5) 68%)}
 .dz-toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom,0px));z-index:2147483000;transform:translate(-50%,16px);padding:11px 18px;border-radius:999px;
-  background:${NAVY};color:#fff;font:600 14px/1.2 Jost,system-ui,sans-serif;white-space:nowrap;opacity:0;pointer-events:none;box-shadow:0 10px 26px -10px rgba(28,43,75,.6);
+  background:${NAVY};color:#fff;font:600 14px/1.2 Jost,system-ui,sans-serif;white-space:nowrap;opacity:0;pointer-events:none;box-shadow:0 10px 26px -10px color-mix(in srgb,${NAVY} 60%,transparent);
   transition:opacity .2s,transform .35s cubic-bezier(.32,.72,0,1)}
 .dz-toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:340px){#E .dz-aff-g{gap:6px;padding:6px 2px 0}#E .dz-tuile{padding:8px 5px}#E .dz-tuile>span{font-size:12px}}
