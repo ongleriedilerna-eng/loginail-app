@@ -327,8 +327,11 @@
   }
   function poseFin(id) {
     FX = null; const fc = E.querySelector(".feuille .fc"); if (!fc) return;
-    const r = S.rdv.find(x => x.id === id) || (S.cloche || []).find(x => x.id === id); if (!r || !r.cliente_id || r.statut !== "prevu") return;
+    const r = S.rdv.find(x => x.id === id) || (S.cloche || []).find(x => x.id === id); if (!r || !r.cliente_id) return;
     const en = fc.querySelector('[data-a="encaisser"][data-id]'), fini = fc.querySelector('[data-a="statut"][data-s="fini"]'); if (!fini && !en) return;
+    /* 16/12 (Marie : « oui, fais-le aussi ») : un rendez-vous marqué « C'est fini » mais pas encore encaissé (« Encaisser » est là) garde
+       sa prestation (la toucher pour la changer) et « Ajouter autre chose ». Encaissé : son ticket est fait, on n'y touche plus. */
+    if (!(r.statut === "prevu" || (r.statut === "fini" && en))) return;
     /* D120 : tous les petits plus (les plus pris d'abord), sans « Voir les autres » ni recherche */
     const l = P(), u = usages(), I = l.map((p, i) => i).filter(i => LP.estPlus(l[i])).sort((a, c) => u[c] - u[a] || a - c); if (!I.length) return;
     FX = { r, plus: {}, ordre: [] }; const b = baseDe(r), p0 = prixDe(b.prix);
