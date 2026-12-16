@@ -17,19 +17,20 @@
     return `<div class="chips" data-lg-ch="montant">${MONTANTS.map(x=>`<button class="chip${x===v?" on":""}" data-lg-c>${x}</button>`).join("")}<button class="chip${autre?" on":""}" data-lg-c data-lg-autre>Autre montant</button></div>
     <div data-lg-libre${autre?"":" hidden"}><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input class="champ" data-lg-mt value="${n}" inputmode="numeric" maxlength="3" placeholder="50" aria-label="Ton montant d’acompte" style="width:96px;margin:0;font-size:16px"><div class="chips" data-lg-unite>${["€","%"].map(u=>`<button class="chip${(u==="%")===pc?" on":""}" data-lg-c style="min-width:46px;min-height:44px;justify-content:center;align-items:center">${u}</button>`).join("")}</div></div>
     <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px">Si une prestation coûte moins cher, l’acompte s’arrête à son prix.</div></div>`};
-  const litMontant=fc=>{const a=fc.querySelector("[data-lg-autre].on");if(!a)return{ok:true};
+  const litMontant=fc=>{const a=fc.querySelector('[data-lg-ch="montant"] [data-lg-autre].on');if(!a)return{ok:true};
     const v=fc.querySelector("[data-lg-mt]").value.trim().replace(/[ €%]+$/,""),u=fc.querySelector("[data-lg-unite] .on").textContent;
     if(!/^[0-9]+$/.test(v))return{ok:false,dit:"Écris ton montant en chiffres ronds"};
     if(u==="%"&&(+v<1||+v>90))return{ok:false,dit:"Choisis entre 1 et 90 %"};
     if(+v<1||+v>999)return{ok:false,dit:"Choisis entre 1 et 999 €"};
     return{ok:true,val:+v+" "+u}};
   /* 16/12 (Marie : « 5, 10, 15 et l'autre carré, tu mets Autre, et quand elle clique dessus, elle met ce qu'elle veut ») : retard libre, en minutes.
-     Rangé « 20 min » comme les autres : le site, les mails et les conditions lisent le chiffre. */
+     Rangé « 20 min » comme les autres : le site, les mails et les conditions lisent le chiffre.
+     Sa case a son propre repère (data-lg-rt-autre) : « Autre montant » de l'acompte ne la confond jamais avec la sienne. */
   const RETARDS=["5 min","10 min","15 min"];
   const choixRetard=v=>{const autre=!!v&&!RETARDS.includes(v),n=autre?parseInt(v,10)||"":"";
-    return `<div class="chips" data-lg-ch="retard">${RETARDS.map(x=>`<button class="chip${x===v?" on":""}" data-lg-c>${x}</button>`).join("")}<button class="chip${autre?" on":""}" data-lg-c data-lg-autre>Autre</button></div>
+    return `<div class="chips" data-lg-ch="retard">${RETARDS.map(x=>`<button class="chip${x===v?" on":""}" data-lg-c>${x}</button>`).join("")}<button class="chip${autre?" on":""}" data-lg-c data-lg-rt-autre>Autre</button></div>
     <div data-lg-libre${autre?"":" hidden"}><div style="display:flex;gap:10px;align-items:center;margin-top:8px"><input class="champ" data-lg-rt value="${n}" inputmode="numeric" maxlength="2" placeholder="20" aria-label="Ton retard accepté, en minutes" style="width:96px;margin:0;font-size:16px"><span style="font-size:15px">minutes</span></div></div>`};
-  const litRetard=fc=>{const g=fc.querySelector('[data-lg-ch="retard"]');if(!g||!g.querySelector("[data-lg-autre].on"))return{ok:true};
+  const litRetard=fc=>{const g=fc.querySelector('[data-lg-ch="retard"]');if(!g||!g.querySelector("[data-lg-rt-autre].on"))return{ok:true};
     const v=fc.querySelector("[data-lg-rt]").value.trim().replace(/\s*min.*$/i,"");
     if(!/^[0-9]+$/.test(v))return{ok:false,dit:"Écris tes minutes en chiffres"};
     if(+v<1||+v>60)return{ok:false,dit:"Choisis entre 1 et 60 minutes"};
@@ -78,7 +79,7 @@
   const toast=(e,t)=>{const z=e&&e.querySelector(".toast");if(!z)return;z.textContent=t;z.classList.add("on");clearTimeout(z._t);z._t=setTimeout(()=>z.classList.remove("on"),2200)};
   document.addEventListener("click",ev=>{const t=ev.target;
     const c=t.closest("[data-lg-c]");if(c){ev.stopPropagation();c.parentElement.querySelectorAll("[data-lg-c]").forEach(x=>x.classList.toggle("on",x===c));
-      if(c.parentElement.dataset.lgCh==="montant"||c.parentElement.dataset.lgCh==="retard"){const z=c.parentElement.nextElementSibling,a=c.hasAttribute("data-lg-autre");z.hidden=!a;if(a)z.querySelector("input").focus()}return}
+      if(c.parentElement.dataset.lgCh==="montant"||c.parentElement.dataset.lgCh==="retard"){const z=c.parentElement.nextElementSibling,a=c.hasAttribute("data-lg-autre")||c.hasAttribute("data-lg-rt-autre");z.hidden=!a;if(a)z.querySelector("input").focus()}return}
     const sw=t.closest("[data-lg-sw]");if(sw){ev.stopPropagation();sw.classList.toggle("on");if(sw.dataset.lgSw==="acompte"){const z=sw.closest(".fc")&&sw.closest(".fc").querySelector("[data-lg-acz]");if(z)z.hidden=!sw.classList.contains("on")}return}
     const ok=t.closest("[data-lg-ok]");if(!ok)return;ev.stopPropagation();const fc=ok.closest(".fc"),e=ok.closest(".ecran"),b=lit();
     if(ok.dataset.lgOk==="legal"){const L=b.legal||{};fc.querySelectorAll("[data-lg]").forEach(i=>L[i.dataset.lg]=i.value.trim());L.siret=L.siret.replace(/\s/g,"");L.tvaNon=fc.querySelector('[data-lg-sw="tvaNon"]').classList.contains("on");
