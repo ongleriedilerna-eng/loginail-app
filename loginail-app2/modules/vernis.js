@@ -82,7 +82,17 @@
      Les icônes et le petit outil IconeLoginail sont dans loginail-iphone (resources/icones-couleurs, apple.yml) ; sur app.loginail.fr : rien. */
   const iconeSuit = () => { try { const c = window.Capacitor; if (!(c && c.isNativePlatform && c.isNativePlatform())) return;
       const P = (c.Plugins && c.Plugins.IconeLoginail) || (c.registerPlugin && c.registerPlugin("IconeLoginail")); if (!P || !P.changer) return;
-      const id = teinte().id; P.changer({ nom: id === "ciel" ? null : "AppIcon-" + id }).catch(() => {}); } catch (e) {} };
+      const id = teinte().id, nom = id === "ciel" ? null : "AppIcon-" + id;
+      if (lit("loginail-icone-posee", "") === (nom || "base")) return;   /* 16/12 : déjà cette icône (elle est revenue à sa couleur de départ) : rien, donc pas de message d'Apple */
+      Promise.resolve(P.changer({ nom })).then(() => ecrit("loginail-icone-posee", nom || "base")).catch(() => {}); } catch (e) {} };
+  /* 16/12 (Marie : « je trouve ça chiant qu'à chaque fois il y ait écrit "Vous avez modifié l'icône" […] comme ça elle peut changer plusieurs fois ») :
+     le message vient de l'iPhone et ne s'enlève pas. Alors l'icône ne change plus à chaque rond touché : UNE fois, quand le Nuancier se referme
+     (la fenêtre du bas s'en va = #E perd « fe »). Touchée hors d'une fenêtre : une fois, 1,5 s après le dernier rond. La phrase du bas du Nuancier le dit (egal-site-reglages.js). */
+  let ICO_ATTEND = false, ICO_T = 0;
+  const iconePose = () => { ICO_ATTEND = false; clearTimeout(ICO_T); iconeSuit(); };
+  const iconePlusTard = () => { ICO_ATTEND = true; clearTimeout(ICO_T);
+    if (!E.classList.contains("fe")) ICO_T = setTimeout(() => { if (ICO_ATTEND && !E.classList.contains("fe")) iconePose(); }, 1500); };
+  new MutationObserver(() => { if (ICO_ATTEND && !E.classList.contains("fe")) iconePose(); }).observe(E, { attributes: true, attributeFilter: ["class"] });
 
   /* ---------- 2 · « Afficher mon fond en haut » : le fond de son site en bandeau, en haut des écrans (jamais derrière l'agenda) ---------- */
   /* avant le 16/11 ce réglage n'existait qu'avec « Mon appli à mes couleurs » allumé : on garde le choix de celles qui l'avaient */
@@ -382,7 +392,7 @@
     enHaut(f, "re", [te]);
     return enTexte(f); };
   document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-v-t]");
-    if (t) { e.stopPropagation(); if (t.dataset.vT === teinte().id) return; ecrit("loginail-appli-teinte", t.dataset.vT); poseTeinte(); rendu(); iconeSuit();
+    if (t) { e.stopPropagation(); if (t.dataset.vT === teinte().id) return; ecrit("loginail-appli-teinte", t.dataset.vT); poseTeinte(); rendu(); iconePlusTard();
       try { E.animate([{ opacity: .55 }, { opacity: 1 }], { duration: 260, easing: "ease-out" }); } catch (x) {} return; }
     const bb = e.target.closest && e.target.closest("[data-v-ban]");
     if (bb) { e.stopPropagation(); const on = !ban(); ecrit("loginail-appli-bandeau", on ? "oui" : "non");
