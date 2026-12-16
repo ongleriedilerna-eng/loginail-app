@@ -83,7 +83,10 @@ async function partageFichier(blob, nom, fait) { try { const f = new File([blob]
 let dit = t => { const z = $(".toast", E); if (!z) return; z.textContent = t; z.classList.add("on"); clearTimeout(z._t); z._t = setTimeout(() => z.classList.remove("on"), 2200); };
 /* 18/11 (Marie, D4 + D5) : l'adresse qu'on partage. Son .fr dès qu'il est en service (après le 1er paiement) ; sinon, pendant le mois offert, loginail.fr/nom-du-salon */
 const lienDuSite = st => { if (!st || !st.slug) return ""; const d = String((st.donnees && st.donnees.domaine) || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, ""); return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d) ? "https://" + d : "https://loginail.fr/" + st.slug; };
-const ouvre = h => { $(".feuille .fc", E).innerHTML = '<button class="fe-x" data-a="fermer" aria-label="Fermer">×</button>' + h; E.classList.add("fe"); $(".feuille", E).scrollTop = 0; };
+/* 16/12 (Marie : « nouveau bug », ‹ et × coupés au bord, ‹ collée au nom) : une fenêtre neuve repart d'une boîte propre. Avant, la boîte gardait
+   les marques de la fenêtre d'avant (v9-fc de la fiche d'une cliente, v9-mod de Modifier…) : fiche → ‹ → rendez-vous = la croix mesurée avec
+   les bords de la fiche, collée au bord droit ; puis la fiche suivante mesurée avec ceux du rendez-vous. */
+const ouvre = h => { const fc = $(".feuille .fc", E); fc.className = "fc"; for (const k of Object.keys(fc.dataset)) delete fc.dataset[k]; fc.removeAttribute("style"); fc.innerHTML = '<button class="fe-x" data-a="fermer" aria-label="Fermer">×</button>' + h; E.classList.add("fe"); $(".feuille", E).scrollTop = 0; };
 /* 21/11 (Marie, iPhone : « j'ai ajouté une cliente, je ne peux plus aller sur Clientes ») : sur iPhone, toucher « Ajouter » ne quitte pas la case
    où on écrivait ; la fenêtre partait avec la case encore active (clavier, écran décalé, touchers à côté). On quitte la case et on remet l'écran en place. */
 const ecranEnPlace = () => setTimeout(() => { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; if (window.scrollX || window.scrollY) window.scrollTo(0, 0); }, 120);
