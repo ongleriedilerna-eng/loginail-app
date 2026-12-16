@@ -4,7 +4,7 @@
    3. « Une place pour… » : « Lui envoyer » et « L'appeler » côte à côte (clairs) ; un seul bouton foncé « Elle a dit oui » ;
       « Proposer à la suivante » et « Elle a dit non » en simples mots → plus rien ne ressemble aux boutons du haut.
       Le titre « Une place pour Prénom Nom » reste sur UNE ligne (l'écriture rapetisse un peu si le nom est long).
-   4. Importer mes clientes : 3e ligne « Les écrire à la main » (ouvre Nouvelle cliente).
+   4. Importer mes clientes : 3e ligne « Les écrire à la main » (16/12 : des lignes Prénom | Nom | Téléphone, importer.js ; avant : Nouvelle cliente).
    5. Nouvelle cliente : sous Notes, « Le temps qu'il lui faut » (Normal / + 15 / + 30 / + 45) et « Sa vie » (comme dans sa fiche),
       à toucher tout de suite. Rangés comme dans la fiche : notes = { v: 1, t, s: [{ q, r }] } (fiche.js) ; clientes.minutes_en_plus (temps-plus.js).
    Pour tous les salons, toutes les couleurs de l'appli. */
@@ -214,12 +214,14 @@ html.v9 #E .r5-on button.on{background:var(--n9-nuit,#1C2B4B);color:#fff}
      ===================================================================== */
   function importer() {
     const liste = E.querySelector(".fc .eg-imp .v9a-liste"); if (!liste || liste.querySelector("[data-r5-main]")) return;
-    liste.insertAdjacentHTML("beforeend", `<div class="v9a-l" data-r5-main role="button" tabindex="0"><div class="v9a-av">${CRAYON}</div><div class="v9a-tx"><b>Les écrire à la main</b><span>Une par une</span></div><span class="eg-chev"></span></div>`);
+    liste.insertAdjacentHTML("beforeend", `<div class="v9a-l" data-r5-main role="button" tabindex="0"><div class="v9a-av">${CRAYON}</div><div class="v9a-tx"><b>Les écrire à la main</b><span>Prénom, nom, téléphone</span></div><span class="eg-chev"></span></div>`);
   }
   addEventListener("click", e => {
     const l = e.target.closest && e.target.closest(".fc .eg-imp [data-r5-main]"); if (!l) return;
     e.stopPropagation(); e.preventDefault();
-    if (typeof feuilleCliente === "function") feuilleCliente(null);
+    /* 16/12 (Marie : « il ne faut pas que ça ouvre une nouvelle fiche ») : des lignes Prénom | Nom | Téléphone (importer.js) */
+    if (typeof window.importMain === "function") window.importMain();
+    else if (typeof feuilleCliente === "function") feuilleCliente(null);
     else { const b = E.querySelector('.vue[data-p="cl"] [aria-label="Ajouter une fiche"]'); if (b) b.click(); }
   }, true);
 
