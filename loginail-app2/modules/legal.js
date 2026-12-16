@@ -58,22 +58,38 @@
     <div data-lg-acz${r.acompte?"":" hidden"}><div class="lab" style="margin-top:12px">Montant de l’acompte</div>${choixMontant(r.montant)}</div>${ENR}`};
   MSF["ms-retard"]=()=>{const r=regles(lit());return croix+`<h3>Retard</h3><div class="sous">Le retard que tu acceptes, montré avant chaque réservation</div>
     <div class="lab" style="margin-top:12px">Retard accepté</div>${puces("retard",["5 min","10 min","15 min"],r.retard)}${ENR}`};
+  /* 16/12 (D313, Marie : « je veux pouvoir modifier le message […] imagine la personne, je la tutoie ») : le message tout prêt envoyé après des frais
+     d'annulation (message-frais.js). « Vous » ou « Tu » ; texte libre ; les mots entre crochets se remplissent seuls. Vide = le message de Loginail. */
+  const BASE=()=>window.__msgFraisBase||{Vous:"",Tu:""};
+  const msgAnnul=r=>{const tu=r.tutoie==="Tu"?"Tu":"Vous",t=String(r.msgAnnul||"").trim()||BASE()[tu];
+    return `<div class="lab" style="margin-top:16px">Ton message quand tu comptes des frais</div>
+    <div class="sous" style="text-align:left;margin:0 0 8px;font-size:11.5px">Il t’est proposé tout prêt : tu peux encore le changer avant de l’envoyer.</div>
+    ${puces("tutoie",["Vous","Tu"],tu)}
+    <textarea class="msg" data-lg-msg style="height:150px;margin-top:8px;font-size:16px;line-height:1.4">${esc(t)}</textarea>
+    <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px">[prénom], [jour et heure], [frais], [délai] et [salon] se remplissent tout seuls.</div>
+    <button type="button" class="chip" data-lg-rem style="margin-top:8px">Remettre le message de base</button>`};
   MSF["ms-annul"]=()=>{const r=regles(lit());return croix+`<h3>Annulation</h3><div class="sous">Montrée avant chaque réservation</div>
     <div class="lab" style="margin-top:12px">Annulation gratuite jusqu’à</div>${puces("annulation",["24 h avant","48 h avant","72 h avant"],r.annulation)}
     <div class="lab" style="margin-top:12px">En cas d’annulation plus tardive ou d’absence</div>${puces("frais",["Rien","10 €","15 €","20 €","25 €","30 €"],r.frais)}
     <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px">Ces frais s’affichent sur ton site avant chaque réservation (obligatoire). En cas d’annulation trop tardive, l’appli te propose de les noter dans « À récupérer ».</div>
+    ${msgAnnul(r)}
     <div class="lab" style="margin-top:12px">Autre chose à dire <small>facultatif</small></div><textarea class="msg" data-lg-txt style="height:80px" placeholder="Par exemple : venez sans vernis">${esc(r.autre)}</textarea>
     <div class="sous" style="margin-top:10px;font-size:11.5px">Obligatoire : ces règles sont dans tes conditions de réservation, acceptées avant chaque réservation.</div>${ENR}`};
   const toast=(e,t)=>{const z=e&&e.querySelector(".toast");if(!z)return;z.textContent=t;z.classList.add("on");clearTimeout(z._t);z._t=setTimeout(()=>z.classList.remove("on"),2200)};
   document.addEventListener("click",ev=>{const t=ev.target;
-    const c=t.closest("[data-lg-c]");if(c){ev.stopPropagation();c.parentElement.querySelectorAll("[data-lg-c]").forEach(x=>x.classList.toggle("on",x===c));
+    const rem=t.closest("[data-lg-rem]");if(rem){ev.stopPropagation();const fc=rem.closest(".fc"),ta=fc&&fc.querySelector("[data-lg-msg]"),o=fc&&fc.querySelector('[data-lg-ch="tutoie"] .on');if(ta){ta.value=BASE()[o&&o.textContent==="Tu"?"Tu":"Vous"];}return}
+    const c=t.closest("[data-lg-c]");if(c){ev.stopPropagation();
+      /* Vous ↔ Tu : le texte change seulement si elle ne l'a pas écrit elle-même */
+      if(c.parentElement.dataset.lgCh==="tutoie"){const ta=c.closest(".fc")&&c.closest(".fc").querySelector("[data-lg-msg]"),B=BASE();if(ta&&(!ta.value.trim()||ta.value.trim()===B.Vous||ta.value.trim()===B.Tu))ta.value=B[c.textContent==="Tu"?"Tu":"Vous"]}
+      c.parentElement.querySelectorAll("[data-lg-c]").forEach(x=>x.classList.toggle("on",x===c));
       if(c.parentElement.dataset.lgCh==="montant"){const z=c.parentElement.nextElementSibling,a=c.hasAttribute("data-lg-autre");z.hidden=!a;if(a)z.querySelector("input").focus()}return}
     const sw=t.closest("[data-lg-sw]");if(sw){ev.stopPropagation();sw.classList.toggle("on");if(sw.dataset.lgSw==="acompte"){const z=sw.closest(".fc")&&sw.closest(".fc").querySelector("[data-lg-acz]");if(z)z.hidden=!sw.classList.contains("on")}return}
     const ok=t.closest("[data-lg-ok]");if(!ok)return;ev.stopPropagation();const fc=ok.closest(".fc"),e=ok.closest(".ecran"),b=lit();
     if(ok.dataset.lgOk==="legal"){const L=b.legal||{};fc.querySelectorAll("[data-lg]").forEach(i=>L[i.dataset.lg]=i.value.trim());L.siret=L.siret.replace(/\s/g,"");L.tvaNon=fc.querySelector('[data-lg-sw="tvaNon"]').classList.contains("on");
       if(L.siret&&!/^\d{14}$/.test(L.siret)){toast(e,"Le SIRET a 14 chiffres");return}b.legal=L}
     else{const r=regles(b),avant=r.montant,M=fc.querySelector('[data-lg-ch="montant"]')?litMontant(fc):{ok:true},sw0=fc.querySelector('[data-lg-sw="acompte"]');if(sw0)r.acompte=sw0.classList.contains("on");
-      if(r.acompte&&!M.ok){toast(e,M.dit);return}fc.querySelectorAll("[data-lg-ch]").forEach(g=>{const o=g.querySelector(".on");if(o)r[g.dataset.lgCh]=o.textContent});if(!M.ok)r.montant=avant;else if(M.val)r.montant=M.val;const tx=fc.querySelector("[data-lg-txt]");if(tx)r.autre=tx.value.trim();b.regles=r}
+      if(r.acompte&&!M.ok){toast(e,M.dit);return}fc.querySelectorAll("[data-lg-ch]").forEach(g=>{const o=g.querySelector(".on");if(o)r[g.dataset.lgCh]=o.textContent});if(!M.ok)r.montant=avant;else if(M.val)r.montant=M.val;const tx=fc.querySelector("[data-lg-txt]");if(tx)r.autre=tx.value.trim();
+      const mg=fc.querySelector("[data-lg-msg]");if(mg){const v=mg.value.trim(),B=BASE();r.msgAnnul=v===B.Vous||v===B.Tu?"":v}b.regles=r}
     if(!ecrit(b))return;e.classList.remove("fe");if(typeof S==="object"&&(S.onglet==="acc"||ok.dataset.lgOk==="regles"))try{rendu()}catch(_){}const m=manque(b);toast(e,ok.dataset.lgOk==="legal"&&m.length?"Enregistré · il manque encore "+m.join(", "):"Enregistré ✓ · ton site est à jour");
     document.querySelectorAll(".ms2-apercu iframe").forEach(f=>{f.src="loginail-creer/pret.html?public&appli="+Date.now()})},true);
   /* dans « Mon site » : la partie « Obligatoire » (avec ce qui manque) */

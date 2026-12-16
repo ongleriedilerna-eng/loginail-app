@@ -1069,6 +1069,16 @@ h3 .lap{font-size:11px;vertical-align:4px}
 .an-conf .an-bts+.an-bts{margin-top:8px}
 .an-conf .an-bts.an-col{flex-direction:column;gap:8px}.an-conf .an-bts.an-col button{flex:none;width:100%}
 .an-conf span .an-sans{color:#A04A4A;font-weight:500}
+#E .bl-q .qa-2{display:flex;gap:8px}
+#E .bl-q .qa-c{flex:1 1 0;width:auto;min-width:0;min-height:64px;margin:0;padding:10px 8px;border:0;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-family:Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+#E .bl-q .qa-c:active{transform:scale(.97)}
+#E .bl-q .qa-c b{max-width:100%;font:500 17px/1.2 Jost,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .bl-q .qa-c small{max-width:100%;font:400 12.5px/1.25 Jost,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .bl-q .qa-c.moi{background:rgba(28,43,75,.07);color:var(--n9-nuit,#1C2B4B)}#E .bl-q .qa-c.moi small{color:#6B778C}
+#E .bl-q .qa-c.elle{background:rgba(178,58,58,.11);color:#B23A3A}#E .bl-q .qa-c.elle small{color:#9A4545}
+#E .bl-q .qa-c:disabled{opacity:.6}
+#E .bl-bt.qa-garder{min-height:44px;background:none;color:#6B778C;font-weight:500;font-size:15.5px}
 .an-conf .an-oui{background:#A04A4A;color:#fff}.an-conf .an-non{background:#F3EEE9;color:var(--v-fonce,#1E1C1B)}
 @keyframes anConf{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}`;
   document.head.appendChild(st);
@@ -1085,7 +1095,21 @@ h3 .lap{font-size:11px;vertical-align:4px}
          Les « Oui » sont les mêmes vrais boutons qu'avant (app2.js fait l'annulation, frais-annul.js voit « à sa demande »). */
       const oui = (mot, par) => `<button type="button" class="bl-bt rouge" data-a="statut" data-s="annule" data-ok="1" data-par="${par}" data-id="${b.dataset.id}">${mot}</button>`;
       const non = `<button type="button" class="bl-bt non" data-bl="non">Non, le garder</button>`;
-      __bulle.question({ titre, texte: info, boutons: qui ? oui("Oui, c’est moi qui annule", "pro") + oui("Oui, c’est à sa demande", "cliente_salon") + non : oui("Oui, annuler", "pro") + non });
+      if (qui) {
+        /* 16/12 (D313, Marie : « A ») : « Qui annule ? » + deux cases côte à côte, Moi (gris) / son prénom (rouge clair) ; la petite phrase dit ce qui va se passer :
+           pour elle, « Frais : 25 € » seulement si c'est plus tard que la règle de la pro (frais-annul.js), sinon « Sans frais ».
+           « Non, le garder » devient un texte gris. Ce sont les mêmes vrais boutons qu'avant (data-par pro / cliente_salon). */
+        const fr = window.__fraisAnnul ? __fraisAnnul(r) : null;
+        const sms = !mail && window.__smsAnnulPrevu && __smsAnnulPrevu(r);
+        const j0 = new Date(); j0.setHours(0, 0, 0, 0); const ec = Math.round((new Date(d).setHours(0, 0, 0, 0) - j0) / 864e5);
+        const jour = ec === 0 ? "aujourd’hui" : ec === 1 ? "demain" : d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+        const case2 = (cl, par, mot, sous) => `<button type="button" class="bl-bt qa-c ${cl}" data-a="statut" data-s="annule" data-ok="1" data-par="${par}" data-id="${b.dataset.id}"><b>${mot}</b><small>${sous}</small></button>`;
+        __bulle.question({ titre: "Qui annule&nbsp;?", texte: esc(`${p ? p + " · " : ""}${jour} à ${hm(d)}`),
+          boutons: `<div class="qa-2">${case2("moi", "pro", "Moi", mail ? "Un e-mail la prévient" : sms ? "Un SMS tout prêt" : "Préviens-la toi-même")}${case2("elle", "cliente_salon", esc(p || "Elle"), fr ? "Frais : " + fr.eu : "Sans frais")}</div>`
+            + `<button type="button" class="bl-bt qa-garder" data-bl="non">Non, le garder</button>` });
+        return;
+      }
+      __bulle.question({ titre, texte: info, boutons: oui("Oui, annuler", "pro") + non });
       return; }
   }, true);
 })();
