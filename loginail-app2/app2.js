@@ -364,8 +364,8 @@ function vueReglages() {
     + `<div class="k">Mon compte</div><div class="liste">${window.__abo ? window.__abo.ligneReglages(L) : ""}${L("Se déconnecter", "", "deco", "")}</div>`;
 }
 async function exporteDonnees() {
-  const t = ["profils", "prestations", "clientes", "rendez_vous", "tickets", "sites"], out = { exporte_le: new Date().toISOString(), compte: S.user.email };
-  for (const n of t) { const { data, error } = await toutLire(() => sb.from(n).select("*")); if (error) return oups(error); out[n] = data; }   /* 04/12 (T-50) : par pages, l'export est complet */
+  const t = ["profils", "prestations", "clientes", "rendez_vous", "tickets", "sites", "notes_pro"], out = { exporte_le: new Date().toISOString(), compte: S.user.email };
+  for (const n of t) { const { data, error } = await toutLire(() => sb.from(n).select("*")); if (error) { if (n === "notes_pro") continue; return oups(error); } out[n] = data; }   /* 16/12 : « Mes notes » (sql/72) ; ignoré tant que la table n'existe pas */   /* 04/12 (T-50) : par pages, l'export est complet */
   partageFichier(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }), "mes-donnees-loginail-" + new Date().toISOString().slice(0, 10) + ".json", "Tes données sont téléchargées ✓");
 }
 function feuilleSuppr() {
