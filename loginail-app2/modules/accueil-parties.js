@@ -64,29 +64,21 @@
   const cliente = r => `<div class="ap-cli"><span class="ap-av">${esc(initiales(r))}</span><div><b>${esc(nomRdv(r))}</b><small>${esc(sousCli(r))}</small></div></div>`;
   const sec = (t, d) => `<div class="ap-sec"><h2>${t}</h2>${d ? `<span>${d}</span>` : ""}</div>`;
 
-  /* ---------- 16/12 (Marie : « en haut à droite, un tout petit réveil… un tout petit rond avec écrit comme un minuteur ; la cliente, elle arrive dans le temps ») ----------
-     « Ensuite » : à droite du « 13 h », un petit minuteur (le « dans 1 h 10 » du titre est enlevé, Marie : « tu peux enlever »). Minuteur d'1 h : plein tant qu'elle
-     arrive dans plus d'1 h, il se vide pendant la dernière heure, vide à son arrivée. Mis à jour toutes les 30 s.
-     3 dessins à choisir par Marie (MIN_V) : « a » le réveil, « b » le minuteur plein, « c » la pilule. On gardera le seul choisi. */
-  const MIN_V = "a";
-  const resteMin = (d, now) => Math.max(0, Math.ceil((d - now) / 60000));
-  const part = mn => Math.min(1, mn / 60);
+  /* ---------- 16/12 (Marie : « en haut à droite, un tout petit réveil… avec écrit comme un minuteur ; la cliente, elle arrive dans le temps »,
+     puis « arrive dans, il faut le laisser… le rond, il sert à rien ») ----------
+     « Ensuite » : en face du « 14 h 30 », à droite : « arrive dans » puis le temps en gros (« 40 min », « 1 h 10 »). Le « dans 1 h 10 » du titre est enlevé.
+     Mis à jour toutes les 30 s ; quand le temps change, le nouveau chiffre monte doucement à sa place (comme un minuteur).
+     2 dessins à choisir par Marie (MIN_V) : « d » le texte seul, « e » avec un petit réveil devant « arrive dans ». On gardera le seul choisi. */
+  const MIN_V = "d";
+  const resteMin = (d, now) => Math.max(1, Math.ceil((d - now) / 60000));
   const hm = mn => mn < 60 ? mn + " min" : Math.floor(mn / 60) + " h" + (mn % 60 ? " " + p2(mn % 60) : "");
-  const anneau = (cx, cy, r, mn) => { const c = 2 * Math.PI * r; return `<circle class="f" cx="${cx}" cy="${cy}" r="${r}"/><circle class="a" cx="${cx}" cy="${cy}" r="${r}" transform="rotate(-90 ${cx} ${cy})" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${(c * (1 - part(mn))).toFixed(2)}"/>`; };
-  const DESSIN = {
-    /* a · le réveil : 2 clochettes, 2 petits pieds ; dedans le chiffre en gros (« 70 », « 45 ») et « min » dessous */
-    a: mn => `<svg viewBox="0 0 60 60" aria-hidden="true"><path class="cl" d="M8.5 18.5A9.5 9.5 0 0 1 20 7.6Z"/><path class="cl" d="M51.5 18.5A9.5 9.5 0 0 0 40 7.6Z"/><path class="pd" d="M17.5 50.5l-3.5 5M42.5 50.5l3.5 5"/>${anneau(30, 33, 19.5, mn)}</svg>`
-      + `<span class="ap-min-t">${mn < 100 ? `<b>${mn}</b><small>min</small>` : `<b>${Math.floor(mn / 60)} h</b><small>${mn % 60 ? p2(mn % 60) : ""}</small>`}</span>`,
-    /* b · le minuteur plein (comme les minuteurs de cuisine) : « arrive dans / 1 h 10 » à gauche, le disque qui se vide à droite */
-    b: mn => `<span class="ap-min-t"><small>arrive dans</small><b>${hm(mn)}</b></span><span class="ap-disque" style="--p:${(part(mn) * 100).toFixed(1)}%" aria-hidden="true"></span>`,
-    /* c · la pilule (comme le minuteur de l'iPhone en haut de l'écran) : petit anneau + « 1 h 10 » */
-    c: mn => `<svg viewBox="0 0 22 22" aria-hidden="true">${anneau(11, 11, 8.5, mn)}</svg><b>${hm(mn)}</b>`
-  };
+  const REVEIL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.3 1.6M3.8 6.6l3-2.8M20.2 6.6l-3-2.8M7 19.6l-1.6 1.8M17 19.6l1.6 1.8"/></svg>';
   const minuteur = (d, now) => { const mn = resteMin(d, now);
-    return `<span class="ap-min ap-min-${MIN_V}" data-t="${+d}" role="timer" aria-label="arrive dans ${duree(mn)}">${DESSIN[MIN_V](mn)}</span>`; };
-  setInterval(() => { const now = new Date();
-    document.querySelectorAll("#E .ap-min[data-t]").forEach(m => { const mn = resteMin(new Date(+m.dataset.t), now), html = DESSIN[MIN_V](mn);
-      if (m.dataset.mn !== String(mn)) { m.innerHTML = html; m.dataset.mn = mn; m.setAttribute("aria-label", "arrive dans " + duree(mn)); } }); }, 30000);
+    return `<span class="ap-min ap-min-${MIN_V}" data-t="${+d}" data-mn="${mn}" role="timer" aria-label="arrive dans ${duree(mn)}"><small>${MIN_V === "e" ? REVEIL : ""}arrive dans</small><b>${hm(mn)}</b></span>`; };
+  setInterval(() => { const now = new Date(), doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelectorAll("#E .ap-min[data-t]").forEach(m => { const mn = resteMin(new Date(+m.dataset.t), now); if (m.dataset.mn === String(mn)) return;
+      const b = m.querySelector("b"); b.textContent = hm(mn); m.dataset.mn = mn; m.setAttribute("aria-label", "arrive dans " + duree(mn));
+      if (b.animate) b.animate(doux ? [{ transform: "translateY(45%)", opacity: 0 }, { transform: "none", opacity: 1 }] : [{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "cubic-bezier(.2,.9,.3,1)" }); }); }, 30000);
 
   /* ---------- les parties, de haut en bas ---------- */
   function parties(now) {
@@ -262,30 +254,11 @@ ${A} .ap-tap,${A} .ap-btn,${A} .ap-l .v9-av{touch-action:manipulation}
 html body #E:has(>.c1-bulle) .vue[data-p="acc"]::after{content:"";display:block;height:84px}
 @media (max-width:359px){${A} .ap-carte{padding:16px}${A} .ap-res>div+div{padding-left:10px}${A} .ap-res b{font-size:15px}${A} .ap-res span{font-size:12.5px}${A} .ap-h{font-size:30px}${A} .ap-btn{font-size:15px}}
 ${A} .ap-quand-min{align-items:center;flex-wrap:nowrap}
-${A} .ap-min{margin-left:auto;flex:none;color:var(--n9-nuit)}
-${A} .ap-min circle{fill:none}
-${A} .ap-min circle.f{stroke:var(--n9-past)}
-${A} .ap-min circle.a{stroke:var(--n9-nuit);stroke-linecap:round}
-${A} .ap-min-a{position:relative;width:60px;height:60px;margin:-10px -4px -8px auto}
-${A} .ap-min-a svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-${A} .ap-min-a circle{stroke-width:3.4}
-${A} .ap-min-a .cl{fill:var(--n9-nuit)}
-${A} .ap-min-a .pd{stroke:var(--n9-nuit);stroke-width:3.4;stroke-linecap:round;fill:none}
-${A} .ap-min-a .ap-min-t{position:absolute;left:0;right:0;top:13.5px;height:39px;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
-${A} .ap-min-a b{font:700 17px/1 LoginailTitre,Jost,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-${A} .ap-min-a small{font:500 9.5px/1 Jost,sans-serif;color:var(--n9-gris);margin-top:1px}
-${A} .ap-min-b{display:flex;align-items:center;gap:10px}
-${A} .ap-min-b .ap-min-t{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}
-${A} .ap-min-b small{font:400 12.5px/1.2 Jost,sans-serif;color:var(--n9-gris)}
-${A} .ap-min-b b{font:700 17px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em}
-${A} .ap-disque{position:relative;width:42px;height:42px;border-radius:50%;background:conic-gradient(var(--n9-nuit) 0 var(--p),var(--n9-past) var(--p) 100%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
-${A} .ap-disque::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--n9-nuit)}
-${A} .ap-min-c{display:flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 9px;border-radius:18px;background:var(--n9-ciel)}
-${A} .ap-min-c svg{width:20px;height:20px}
-${A} .ap-min-c circle{stroke-width:3}
-${A} .ap-min-c circle.f{stroke:rgba(255,255,255,.75)}
-${A} .ap-min-c b{font:700 16px/1 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;white-space:nowrap}
-@media (prefers-reduced-motion:reduce){${A} .ap-min circle.a{transition:none}${A} .ap-carte,${A} .ap-btn{transition:none!important}${A} .ap-tap:active,${A} .ap-btn:active{transform:none!important;opacity:.85}}
+${A} .ap-min{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap;color:var(--n9-nuit)}
+${A} .ap-min small{display:flex;align-items:center;gap:5px;font:400 14px/1.2 Jost,sans-serif;color:var(--n9-gris)}
+${A} .ap-min small svg{flex:none;color:var(--n9-nuit);margin-top:-1px}
+${A} .ap-min b{display:block;font:700 20px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){${A} .ap-carte,${A} .ap-btn{transition:none!important}${A} .ap-tap:active,${A} .ap-btn:active{transform:none!important;opacity:.85}}
 `;
   document.head.appendChild(st);
 })();
