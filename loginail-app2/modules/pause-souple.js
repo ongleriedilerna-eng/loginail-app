@@ -26,6 +26,11 @@
   PS.regle = h => { if (!h) return null; const pd = mn(h.pd), pf = mn(h.pf); if (pd == null || pf == null || pf <= pd) return null;
     const ouv = mn(h.d) ?? 0, fer = mn(h.f) ?? 1440;
     return { pd, pf, z: pf - pd, w0: Math.max(ouv, pd - BOUGE), w1: Math.min(fer, pf + BOUGE), ouv, fer }; };
+  /* 16/12 (Marie : « je veux pas que ça se superpose ») : une cliente notée sur la pause prend sa place ; la pause ne se dessine que sur
+     le temps encore libre. PS.morceaux(a, b, R) → les morceaux de [a, b] sans rendez-vous, de 15 min au moins. */
+  PS.morceaux = (a, b, R) => { let m = [[a, b]];
+    (R || []).forEach(([x, y]) => { m = m.flatMap(([s, e]) => y <= s || x >= e ? [[s, e]] : [[s, Math.min(e, x)], [Math.max(s, y), e]].filter(([u, v]) => v > u)); });
+    return m.filter(([u, v]) => v - u >= 15); };
   PS.hor = j => ((site().horaires || donnees().horaires) || [])[(new Date(j).getDay() + 6) % 7] || null;
   /* les rendez-vous du jour en minutes [début, fin] (annulés exclus) */
   PS.occ = j => { const d0 = new Date(j); d0.setHours(0, 0, 0, 0); const k = d0.toDateString();
@@ -99,7 +104,7 @@
 .v-pause.ps-gl.ps-tenu{cursor:grabbing;box-shadow:0 10px 24px -8px rgba(28,43,75,.35),0 0 0 2px var(--v-acc,#2F4C7A);transition:none}
 /* 15/12 : au-dessus d'une cliente, la bande pâlit et dit qui est là ; lâchée, elle file à la place libre la plus proche */
 .v-pause.ps-gl.ps-sur{opacity:.6}
-.v-pause.ps-gl.ps-va{transition:translate .26s cubic-bezier(.2,.9,.25,1),box-shadow .2s ease,opacity .2s ease}
+.v-pause.ps-gl.ps-va{transition:translate .26s cubic-bezier(.2,.9,.25,1),height .26s cubic-bezier(.2,.9,.25,1),box-shadow .2s ease,opacity .2s ease}
 .v-pause.ps-gl.ps-non{animation:psNon .32s ease}
 @keyframes psNon{25%{translate:6px 0}50%{translate:-5px 0}75%{translate:3px 0}}
 @media (prefers-reduced-motion:reduce){.v-pause.ps-gl.ps-non{animation:none}.v-pause.ps-gl.ps-va{transition:opacity .15s ease}}`;
@@ -111,37 +116,54 @@
      où elle était. Maintenant : la bande colle au doigt (1:1, freinée doucement au-delà des heures d'ouverture), ses heures suivent au quart
      d'heure près, au-dessus d'une cliente elle pâlit et dit « Léa est là » ; lâchée, elle file en 0,26 s à la place libre la plus proche. */
   const caoutchouc = d => Math.sign(d) * (Math.abs(d) * 60 * .55) / (60 + .55 * Math.abs(d));   /* au-delà du bord : de moins en moins */
+  /* 16/12 (Marie : « je l'ai glissée, elle était à midi, je peux plus la remettre », « si je la bouge entre deux clientes, il faut qu'elle se
+     mette elle-même […] si j'ai 30 minutes, elle se met à 30 minutes ») : lâchée, la pause va dans le trou libre le plus proche du doigt ; si le
+     trou est plus court qu'elle, elle prend la taille du trou (15 min au moins). Sa durée voulue est gardée (loginail-pause-voulue) : remise
+     dans un grand trou, elle reprend sa durée. */
+  const VOULU = "loginail-pause-voulue";
+  const voulu = (j, z) => { try { const o = JSON.parse(localStorage.getItem(VOULU) || "{}"), k = iso(j);
+    if (z === undefined) return o[k] || null; const auj = iso(new Date()), n = {}; Object.keys(o).forEach(x => { if (x >= auj) n[x] = o[x]; });
+    n[k] = z; localStorage.setItem(VOULU, JSON.stringify(n)); } catch (e) { return null; } };
+  /* où va la pause lâchée à t (minute de début) : [début, durée] dans le trou libre le plus proche, ou null */
+  PS.trou = (t, z, Z, R, ouv, fer) => { let m = null, bd = 1e9;
+    PS.morceaux(ouv, fer, R).forEach(([ga, gb]) => { const d = Math.min(Z, gb - ga), s = Math.max(ga, Math.min(gb - d, Math.round(t / PS.quart) * PS.quart)),
+      e = Math.abs(s + d / 2 - (t + z / 2)); if (e < bd) { bd = e; m = [s, d]; } });
+    return m; };
   let G = null;
   document.addEventListener("pointerdown", e => {
     const b = e.target.closest && e.target.closest(".v-pause.ps-gl"); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     const pap = b.closest(".pap"), plh = parseFloat(getComputedStyle(pap).getPropertyValue("--plh")) || 30, h = PS.hor(S.jour), g = PS.regleJ(h, S.jour), R = PS.occ(S.jour);
     if (!g) return;
-    G = { b, y0: e.clientY, a: +b.dataset.a, z: +b.dataset.z, ppm: plh / 30, V: PS.libres(h, R, S.jour), R, lo: Math.ceil(g.ouv / PS.quart) * PS.quart, hi: g.fer - (+b.dataset.z), s: +b.dataset.a, vu: +b.dataset.a, bouge: false };
+    const a = +b.dataset.a, u = b.dataset.u != null ? +b.dataset.u : a, v = voulu(S.jour), ppm = plh / 30;
+    G = { b, y0: e.clientY, a, u, z: g.z, Z: v && v.de === g.z ? Math.max(v.z, g.z) : g.z, ppm, R, ouv: g.ouv, fer: g.fer, lo: Math.ceil(g.ouv / PS.quart) * PS.quart, hi: g.fer - g.z,
+      t: a, vu: null, bouge: false, h0: b.style.height, autres: [...pap.querySelectorAll(".v-pause.ps-gl")].filter(x => x !== b) };
     b.classList.remove("ps-va", "ps-non"); b.classList.add("ps-tenu"); try { b.setPointerCapture(e.pointerId); } catch (x) {}
   }, true);
   document.addEventListener("pointermove", e => {
     if (!G) return; e.preventDefault();
-    if (!G.bouge && Math.abs(e.clientY - G.y0) < 4) return; G.bouge = true;
+    if (!G.bouge && Math.abs(e.clientY - G.y0) < 4) return;
+    if (!G.bouge) { G.bouge = true; G.b.style.height = (G.z * G.ppm) + "px"; G.autres.forEach(x => { x.style.visibility = "hidden"; }); }
     let t = G.a + (e.clientY - G.y0) / G.ppm;
     if (t < G.lo) t = G.lo + caoutchouc(t - G.lo); else if (t > G.hi) t = G.hi + caoutchouc(t - G.hi);
-    G.b.style.translate = `0 ${(t - G.a) * G.ppm}px`;
-    const q = Math.max(G.lo, Math.min(G.hi, Math.round(t / PS.quart) * PS.quart)), V = G.V;
-    G.s = V.length ? V.reduce((x, v) => Math.abs(v - t) < Math.abs(x - t) ? v : x, V[0]) : G.a;
-    if (q === G.vu) return; G.vu = q;
-    const r = PS.touche(q, G.z, G.R) && PS.gene(S.jour, q, G.z);
-    G.b.classList.toggle("ps-sur", !!r);
-    G.b.innerHTML = r ? `<b>${r.cliente_id ? esc(String(nomRdv(r)).split(" ")[0]) + " est là" : "Pas sur ton rendez-vous"}</b><small>lâche, ta pause va à côté</small>` : PS.texte(q, q + G.z, true);
+    G.t = t; G.b.style.translate = `0 ${(t - G.u) * G.ppm}px`;
+    const P = PS.trou(t, G.z, G.Z, G.R, G.ouv, G.fer), k = P ? P.join("+") : "";
+    if (k === G.vu) return; G.vu = k;
+    G.b.classList.toggle("ps-sur", !P);
+    G.b.innerHTML = P ? PS.texte(P[0], P[0] + P[1], true) : "<b>Plus de place libre</b><small>lâche, elle reste où elle était</small>";
   }, true);
   const lache = e => {
     if (!G) return; const g = G; G = null; e.stopPropagation(); if (g.bouge) PS.glisseA = Date.now();
     g.b.classList.remove("ps-tenu", "ps-sur"); g.b.classList.add("ps-va");
     /* 15/12 nuit : un simple toucher (sans glisser) ouvre « Ta pause » ; le clic qui suit est avalé (PS.glisseA) */
     if (!g.bouge) { g.b.classList.remove("ps-va"); PS.glisseA = Date.now(); if (PS.feuillePause) PS.feuillePause(S.jour); return; }
-    if (g.s === g.a) { g.b.style.translate = ""; g.b.innerHTML = PS.texte(g.a, g.a + g.z, PS.fixe(S.jour) != null);
-      if (g.V.length < 2 && typeof dit === "function") { g.b.classList.add("ps-non"); dit("Pas d'autre place libre pour ta pause ce jour-là"); } return; }
-    g.b.style.translate = `0 ${(g.s - g.a) * g.ppm}px`; g.b.innerHTML = PS.texte(g.s, g.s + g.z, true);
-    if (!PS.pose(S.jour, g.s)) { g.b.style.translate = ""; return; }
+    const P = PS.trou(g.t, g.z, g.Z, g.R, g.ouv, g.fer), remet = () => { g.b.style.translate = ""; g.b.style.height = g.h0; g.autres.forEach(x => { x.style.visibility = ""; }); };
+    if (!P || (P[0] === g.a && P[1] === g.z)) { remet(); g.b.innerHTML = PS.texte(g.a, g.a + g.z, true);
+      if (!P && typeof dit === "function") { g.b.classList.add("ps-non"); dit("Pas d'autre place libre pour ta pause ce jour-là"); } return; }
+    g.b.style.translate = `0 ${(P[0] - g.u) * g.ppm}px`; g.b.style.height = (P[1] * g.ppm) + "px"; g.b.innerHTML = PS.texte(P[0], P[0] + P[1], true);
+    if (!PS.pose(S.jour, P[0], P[1])) { remet(); return; }
+    voulu(S.jour, { z: g.Z, de: P[1] });
+    if (P[1] < g.Z && typeof dit === "function") dit(`Ta pause : ${hm(P[0])} – ${hm(P[0] + P[1])} ✓`);
     setTimeout(() => { if (typeof rendu === "function") rendu(); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 280);
   };
   document.addEventListener("pointerup", lache, true);
@@ -181,7 +203,7 @@
     const b = e.target.closest && e.target.closest(".vue.on .av-pz.pz-gl"); if (!b || (e.pointerType === "mouse" && e.button)) return;
     const col = b.closest(".av-col"), j = new Date(col.dataset.avJ), h = PS.hor(j), g = PS.regleJ(h, j); if (!g) return;
     const R = PS.occ(j);
-    G = { b, col, j, x0: e.clientX, y0: e.clientY, id: e.pointerId, a: +b.dataset.de, z: g.z, R, V: PS.libres(h, R, j), lo: Math.ceil(g.ouv / Q) * Q, hi: g.fer - g.z, on: false, s: +b.dataset.de, vu: null, trois: !!b.closest(".av-g3") };
+    G = { b, col, j, x0: e.clientX, y0: e.clientY, id: e.pointerId, a: +(b.dataset.p || b.dataset.de), z: g.z, R, V: PS.libres(h, R, j), lo: Math.ceil(g.ouv / Q) * Q, hi: g.fer - g.z, on: false, s: +(b.dataset.p || b.dataset.de), vu: null, trois: !!b.closest(".av-g3") };
   }, true);
   document.addEventListener("pointermove", e => {
     if (!G || e.pointerId !== G.id) return;
