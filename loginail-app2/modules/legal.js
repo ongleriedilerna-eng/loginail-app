@@ -66,7 +66,7 @@
     <div class="sous" style="text-align:left;margin:0 0 8px;font-size:11.5px">Il t’est proposé tout prêt : tu peux encore le changer avant de l’envoyer.</div>
     ${puces("tutoie",["Vous","Tu"],tu)}
     <textarea class="msg" data-lg-msg style="height:150px;margin-top:8px;font-size:16px;line-height:1.4">${esc(t)}</textarea>
-    <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px">[prénom], [jour et heure], [frais], [délai] et [salon] se remplissent tout seuls.</div>
+    <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px">[prénom], [jour et heure], [frais], [délai] et [salon] se remplissent tout seuls. Pour être payée tout de suite, ajoute ton lien de paiement (PayPal, Wero, Lydia…).</div>
     <button type="button" class="chip" data-lg-rem style="margin-top:8px">Remettre le message de base</button>`};
   MSF["ms-annul"]=()=>{const r=regles(lit());return croix+`<h3>Annulation</h3><div class="sous">Montrée avant chaque réservation</div>
     <div class="lab" style="margin-top:12px">Annulation gratuite jusqu’à</div>${puces("annulation",["24 h avant","48 h avant","72 h avant"],r.annulation)}

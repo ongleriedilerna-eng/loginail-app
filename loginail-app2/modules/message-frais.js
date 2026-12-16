@@ -4,7 +4,7 @@
    « Copier le message » (à coller sur Instagram). Rien ne part tout seul : c'est toujours la pro qui touche Envoyer (comme prevenir-sms.js).
    Son message de base est dans Réglages › Annulation (legal.js) : « Vous » ou « Tu », texte libre ; [prénom], [jour et heure], [frais], [délai], [salon]
    se remplissent seuls. Aux clientes : « vous » par défaut (D67).
-   Le lien pour payer les frais en ligne (Stripe du salon) viendra avec le chantier serveur : en attendant, « à régler lors de votre prochain rendez-vous ». */
+   Le lien de paiement : c'est la pro qui colle le sien dans son message (PayPal, Wero…), Loginail n'en crée pas (Marie, 16/12). */
 (function () {
   const BASE = {
     Vous: "Bonjour [prénom], votre rendez-vous [jour et heure] chez [salon] est bien annulé. Comme indiqué à la réservation, une annulation moins de [délai] avant entraîne [frais] de frais, à régler lors de votre prochain rendez-vous. Merci de votre compréhension.",
