@@ -40,12 +40,12 @@
 
   const st = document.createElement("style"); st.id = "photo-modele-css";
   st.textContent = `
-html.v9 body #E .feuille.eg-rdv .pm-c{order:25!important;display:flex;align-items:center;gap:14px;width:100%;margin:0;padding:10px 14px 10px 10px;border:0;border-radius:18px;background:#fff;text-align:left;font:inherit;color:#1C2B4B;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.2,.8,.2,1)}
+html.v9 body #E .feuille.eg-rdv .pm-c{order:25!important;display:flex;align-items:center;gap:14px;width:100%;margin:0;padding:10px 14px 10px 10px;border:0;border-radius:18px;background:#fff;text-align:left;font:inherit;color:var(--n9-nuit,#1C2B4B);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.2,.8,.2,1)}
 html.v9 body #E .feuille.eg-rdv .pm-c:active{transform:scale(.98)}
-html.v9 body #E .feuille.eg-rdv .pm-c img{flex:none;width:64px;height:64px;border-radius:12px;object-fit:cover;background:#EEF3F8}
+html.v9 body #E .feuille.eg-rdv .pm-c img{flex:none;width:64px;height:64px;border-radius:12px;object-fit:cover;background:var(--n9-fond,#EEF3F8)}
 html.v9 body #E .feuille.eg-rdv .pm-c span{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
 html.v9 body #E .feuille.eg-rdv .pm-c b{font:600 16px/1.2 Jost,system-ui,sans-serif}
-html.v9 body #E .feuille.eg-rdv .pm-c small{font:400 13.5px/1.3 Jost,system-ui,sans-serif;color:#6B7A90}
+html.v9 body #E .feuille.eg-rdv .pm-c small{font:400 13.5px/1.3 Jost,system-ui,sans-serif;color:var(--n9-gris,#6B7A90)}
 html.v9 body #E .feuille.eg-rdv .pm-c i{flex:none;width:8px;height:8px;border-right:2px solid #9AA8BA;border-top:2px solid #9AA8BA;transform:rotate(45deg);margin-right:4px}
 .pm-g{position:fixed;inset:0;z-index:99999;background:#0B0F17;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 60px) 16px calc(env(safe-area-inset-bottom) + 24px);opacity:0;transition:opacity .2s ease-out;-webkit-tap-highlight-color:transparent}
 .pm-g.on{opacity:1}

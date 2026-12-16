@@ -106,7 +106,7 @@
 #E .cs-go::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);animation:csBrille 3.2s ease-in-out infinite}
 @keyframes csBrille{0%,60%{left:-50%}100%{left:120%}}
 #E .cs-sous{flex:none;font-size:13px;color:#8A817A;margin-top:9px}
-#E .cs-k{font-size:10px;letter-spacing:.22em;color:#2F4C7A}
+#E .cs-k{font-size:10px;letter-spacing:.22em;color:var(--n9-bleu,#2F4C7A)}
 #E .cs-pont{position:absolute;inset:0;z-index:210;border-radius:inherit;overflow:hidden;background:#F6F3EF;animation:monte .3s both}
 #E .cs-pont iframe{width:100%;height:100%;border:0;display:block}
 #E .cs-x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(30,28,27,.82);color:#fff;font-size:22px;line-height:38px;padding:0;cursor:pointer}
