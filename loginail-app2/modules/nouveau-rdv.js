@@ -438,6 +438,12 @@
        la fenêtre prend seulement la hauteur de ce qu'elle contient (comme la liste d'attente vide) ; « Changer » → elle redevient grande */
     const petite = V.depart === "heure" && !V.rouvre && V.jour && V.heure != null;
     if (sc) sc.classList.toggle("nr-court", !!petite);
+    /* 16/12 (Marie, vidéo 12 h 31 : « quand je tape le prénom […] ça se met tout en haut et puis après ça se remet en bas […] quand il y en a beaucoup,
+       la recherche, elle est à un certain endroit ; quand il y en a moins, elle est beaucoup plus basse ») : la petite fenêtre suivait la hauteur de
+       la liste trouvée, donc la case montait et descendait à chaque lettre. Pendant qu'elle cherche, la fenêtre est GRANDE (comme Plans ou Contacts) :
+       la case reste fixe en haut, seule la liste sous elle change. La cliente choisie → la fenêtre redevient petite. */
+    if (V.cli || V.perso) V.rech = false;
+    if (sc) sc.classList.toggle("nr-cherche", !!(petite && V.rech));
     if (petite && ESSAI === "1" && V.cli && !V.perso) {}
     else if (petite) h += `<div class="nr-sous"><b>Quand</b></div><div class="nr-res">${ico.cal}<b>${esc(court(V.jour))} à ${hDit(V.heure)}<small>l’heure que tu as touchée</small></b><button type="button" class="nr-lien" data-nr="rouvre">Changer</button></div>`;
     else h += (laP() && !V.prestaOuverte ? ligneSuivant() : "") + blocJours() + blocJournee();
@@ -695,6 +701,19 @@
     else if (e.target.id === "nr-p1-nom" || e.target.id === "nr-p1-prix") { if (!V.p1) return; V.p1[e.target.id === "nr-p1-nom" ? "nom" : "prix"] = e.target.value; if (V.p1.err) { V.p1.err = ""; const m = fiche() && fiche().querySelector(".nr-p1-err"); if (m) m.hidden = true; } }
     else if (e.target.id === "nr-cherche-p") { V.q = e.target.value; const l = fiche() && fiche().querySelector(".nr-tl"); if (l) l.innerHTML = listeTout(); }
   });
+  /* 16/12 : la case « Tape son prénom » touchée → la petite fenêtre s'ouvre en grand (elle monte, 0,28 s) ; quittée sans rien d'écrit → elle redevient petite */
+  function cherche(on) {
+    if (!V) return; V.rech = !!on && !V.cli && !V.perso;
+    const sc = E.querySelector(".feuille.nr-f"); if (!sc) return;
+    const vrai = V.rech && sc.classList.contains("nr-court");
+    if (sc.classList.contains("nr-cherche") === vrai) return;
+    const h0 = sc.offsetHeight; sc.classList.toggle("nr-cherche", vrai);
+    const d = sc.offsetHeight - h0;
+    if (vrai && d > 4 && !reduit() && sc.animate) sc.animate([{ transform: `translateY(${d}px)` }, { transform: "translateY(0)" }], { duration: 280, easing: "cubic-bezier(.2,.9,.25,1)" });
+  }
+  document.addEventListener("focusin", e => { if (V && e.target && e.target.id === "nr-cli") cherche(true); });
+  document.addEventListener("focusout", e => { if (!V || !e.target || e.target.id !== "nr-cli") return;
+    setTimeout(() => { const a = document.activeElement; if (V && !(a && a.id === "nr-cli") && !String(V.cherche || "").trim()) cherche(false); }, 300); });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "nr-p1-nom") { e.preventDefault(); const q = fiche() && fiche().querySelector("#nr-p1-prix"); if (q) q.focus(); return; }
     if (e.key === "Enter" && e.target && (e.target.id === "nr-p1-prix" || e.target.id === "nr-cli" || e.target.id === "nr-quoi" || e.target.id === "nr-cherche-p")) { e.preventDefault(); e.target.blur(); } });
   /* la feuille garde sa forme tant que la fiche est là ; fermée → on oublie tout */
@@ -709,6 +728,7 @@
   st.textContent = `
 #E .feuille.nr-f{top:auto!important;height:calc(100% - max(46px, env(safe-area-inset-top,0px) + 8px))!important;max-height:none!important;border-radius:28px 28px 0 0!important;background:var(--n9-fond,#F8FBFE)!important;padding:8px 16px 0!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
 #E .feuille.nr-f.nr-court{height:auto!important;max-height:calc(100% - max(46px, env(safe-area-inset-top,0px) + 8px))!important}
+#E .feuille.nr-f.nr-court.nr-cherche{height:calc(100% - max(46px, env(safe-area-inset-top,0px) + 8px))!important}
 #E .feuille.nr-f::-webkit-scrollbar{display:none}
 #E .feuille.nr-f>.poig{width:38px;height:5px;border-radius:3px;background:rgba(31,43,64,.18)}
 #E .feuille.nr-f .fe-x{width:34px!important;height:34px!important;top:22px!important;right:16px!important;border-radius:50%!important;border:0!important;background:var(--n9-past,#E6F1FB)!important;box-shadow:none!important;color:var(--n9-nuit,#1C2B4B)!important;font-size:0!important;display:grid;place-items:center;z-index:8}
