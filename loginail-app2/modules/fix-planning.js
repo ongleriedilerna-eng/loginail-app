@@ -24,9 +24,6 @@ html.v9 #E .vue[data-p="ag"] .semaine button{min-width:0!important}
 @media (max-width:350px){html.v9 #E .vue[data-p="ag"] .semaine{gap:0!important}html.v9 #E .vue[data-p="ag"] .semaine button b{width:36px!important;height:36px!important;font-size:15px!important}}
 /* P-07 / P-08 : deux rendez-vous en même temps = côte à côte, un fin bord blanc entre les deux */
 html.v9 #E .vue[data-p="ag"] .pap .pr.fixp-col{box-shadow:0 0 0 1.5px var(--n9-fond,#EEF3F8)!important;padding-right:6px!important}
-/* 16/12 : la pause posée, en colonne à côté d'une cliente : son texte passe à la ligne, sans « glisse-la » */
-#E .vue[data-p="ag"] .pap .v-pause.ps-gl.fixp-col{white-space:normal;text-align:center;line-height:1.15;padding:2px 4px}
-#E .vue[data-p="ag"] .pap .v-pause.ps-gl.fixp-col small{display:none}
 html.v9 #E .vue[data-p="ag"] .pap .pr.fixp-col>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 /* P-10 : sur un jour fermé, le mot « Fermé » suit l'écran au lieu de rester en haut du bloc */
 html.v9 #E .vue[data-p="ag"] .pap .pr.fixp-ferme{overflow:visible}
@@ -82,15 +79,10 @@ html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54p
   /* ---------- P-07 / P-08 : rendez-vous qui se chevauchent (vraiment, ou parce qu'un bloc court a une hauteur mini) → en colonnes ---------- */
   const colonnes = p => {
     /* 11/12 : un jour fermé où la pro a quand même noté un rendez-vous : le bloc « Fermé » reste au fond, le rendez-vous passe par-dessus en entier (pas de colonnes) */
-    /* 16/12 (Marie : « il faut que l'écriture pause, elle soit pas cachée par le rendez-vous ») : la pause qu'elle a posée (pause.js) entre
-       dans les colonnes comme un rendez-vous : une cliente notée dessus se met à côté, au lieu de la cacher. À la même heure, la pause va à droite. */
-    const L = [...p.querySelectorAll(":scope>.pr:not(.barre):not(.fixp-ferme)")].filter(x => x.offsetParent).map(el => ({ el, a: num(el.style.top), b: num(el.style.top) + num(el.style.height) }))
-      .concat([...p.querySelectorAll(":scope>.v-pause.ps-gl")].filter(x => x.offsetParent).map(el => { const a = el.offsetTop - (num(getComputedStyle(el).marginTop) || 0); return { el, pz: 1, a, b: a + el.offsetHeight }; }))
-      .filter(x => !isNaN(x.a) && !isNaN(x.b)).sort((x, y) => x.a - y.a || (x.pz || 0) - (y.pz || 0) || y.b - x.b);
+    const L = [...p.querySelectorAll(":scope>.pr:not(.barre):not(.fixp-ferme)")].filter(x => x.offsetParent).map(el => ({ el, a: num(el.style.top), b: num(el.style.top) + num(el.style.height) })).filter(x => !isNaN(x.a) && !isNaN(x.b)).sort((x, y) => x.a - y.a || y.b - x.b);
     L.forEach(x => { x.el.classList.remove("fixp-col"); x.el.style.left = ""; x.el.style.width = ""; x.el.style.right = ""; });
-    const g0 = (L.find(x => !x.pz) || {}).el;
-    if (L.length < 2 || !g0) return;
-    const gauche = g0.offsetLeft, large = g0.offsetWidth;
+    if (L.length < 2) return;
+    const g0 = L[0].el, gauche = g0.offsetLeft, large = g0.offsetWidth;
     let groupe = [], fin = -1;
     const pose = () => {
       if (groupe.length < 2) { groupe = []; return; }

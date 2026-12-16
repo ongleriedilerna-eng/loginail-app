@@ -26,6 +26,11 @@
   PS.regle = h => { if (!h) return null; const pd = mn(h.pd), pf = mn(h.pf); if (pd == null || pf == null || pf <= pd) return null;
     const ouv = mn(h.d) ?? 0, fer = mn(h.f) ?? 1440;
     return { pd, pf, z: pf - pd, w0: Math.max(ouv, pd - BOUGE), w1: Math.min(fer, pf + BOUGE), ouv, fer }; };
+  /* 16/12 (Marie : « je veux pas que ça se superpose ») : une cliente notée sur la pause prend sa place ; la pause ne se dessine que sur
+     le temps encore libre. PS.morceaux(a, b, R) → les morceaux de [a, b] sans rendez-vous, de 15 min au moins. */
+  PS.morceaux = (a, b, R) => { let m = [[a, b]];
+    (R || []).forEach(([x, y]) => { m = m.flatMap(([s, e]) => y <= s || x >= e ? [[s, e]] : [[s, Math.min(e, x)], [Math.max(s, y), e]].filter(([u, v]) => v > u)); });
+    return m.filter(([u, v]) => v - u >= 15); };
   PS.hor = j => ((site().horaires || donnees().horaires) || [])[(new Date(j).getDay() + 6) % 7] || null;
   /* les rendez-vous du jour en minutes [début, fin] (annulés exclus) */
   PS.occ = j => { const d0 = new Date(j); d0.setHours(0, 0, 0, 0); const k = d0.toDateString();
@@ -181,7 +186,7 @@
     const b = e.target.closest && e.target.closest(".vue.on .av-pz.pz-gl"); if (!b || (e.pointerType === "mouse" && e.button)) return;
     const col = b.closest(".av-col"), j = new Date(col.dataset.avJ), h = PS.hor(j), g = PS.regleJ(h, j); if (!g) return;
     const R = PS.occ(j);
-    G = { b, col, j, x0: e.clientX, y0: e.clientY, id: e.pointerId, a: +b.dataset.de, z: g.z, R, V: PS.libres(h, R, j), lo: Math.ceil(g.ouv / Q) * Q, hi: g.fer - g.z, on: false, s: +b.dataset.de, vu: null, trois: !!b.closest(".av-g3") };
+    G = { b, col, j, x0: e.clientX, y0: e.clientY, id: e.pointerId, a: +(b.dataset.p || b.dataset.de), z: g.z, R, V: PS.libres(h, R, j), lo: Math.ceil(g.ouv / Q) * Q, hi: g.fer - g.z, on: false, s: +(b.dataset.p || b.dataset.de), vu: null, trois: !!b.closest(".av-g3") };
   }, true);
   document.addEventListener("pointermove", e => {
     if (!G || e.pointerId !== G.id) return;

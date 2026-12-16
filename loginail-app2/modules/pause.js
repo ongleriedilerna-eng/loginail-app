@@ -14,15 +14,16 @@
      c'est que quand je clique, que c'est moi qui dois écrire Prendre comme pause ») : dans le Planning, PLUS de pause automatique
      (« Je ferme le midi » ne sert qu'au site : il continue de ne pas proposer ces heures aux clientes, pause-souple.js / resa-simu.js / sql/62).
      On ne dessine que la pause qu'ELLE a posée ce jour-là (« Prendre comme pause » ou glissée au doigt : donnees.pauses).
-     Si elle met quand même une cliente dessus, la pause ne se cache plus : elle se range à côté, en colonne, comme deux rendez-vous
-     à la même heure (fix-planning.js, colonnes). */
+     Si elle met quand même une cliente dessus, la cliente prend la place (Marie : « je veux pas que ça se superpose ») : la pause ne se dessine
+     que sur le temps encore libre, avec son texte lisible (PS.morceaux). */
   VUES.ag = () => { const h = ag0();
     try { if (!window.PS || PS.fixe(S.jour) == null) return h;
       const hor = ((S.site && S.site.donnees && S.site.donnees.horaires) || (brouillon() || {}).horaires || [])[(S.jour.getDay() + 6) % 7];
       const g = PS.regleJ(hor, S.jour); if (!g) return h;
       const p = PS.place(hor, S.jour, PS.occ(S.jour)); if (!p) return h;
       const a = Math.max(p[0], OUV), b = Math.min(p[1], FERM); if (b - a < 15) return h;
-      const pl = `top:calc(${((a - OUV) / 30).toFixed(3)} * var(--plh, ${R}px));height:calc(${((b - a) / 30).toFixed(3)} * var(--plh, ${R}px))`;
-      return h.replace(/(<div class="pap"[^>]*>)/, "$1" + `<div class="v-pause ps-gl" role="button" aria-label="Ta pause, à faire glisser avec le doigt" data-a="${p[0]}" data-z="${g.z}" style="${pl}">${PS.texte(p[0], p[1], true)}</div>`);
+      const M = PS.morceaux(a, b, PS.occ(S.jour)); if (!M.length) return h;
+      const pl = (u, v) => `top:calc(${((u - OUV) / 30).toFixed(3)} * var(--plh, ${R}px));height:calc(${((v - u) / 30).toFixed(3)} * var(--plh, ${R}px))`;
+      return h.replace(/(<div class="pap"[^>]*>)/, "$1" + M.map(([u, v]) => `<div class="v-pause ps-gl" role="button" aria-label="Ta pause, à faire glisser avec le doigt" data-a="${p[0]}" data-z="${g.z}" style="${pl(u, v)}">${v - u >= 30 ? PS.texte(p[0], p[1], true) : "<b>Pause</b>"}</div>`).join(""));
     } catch (e) { return h; } };
 })();
