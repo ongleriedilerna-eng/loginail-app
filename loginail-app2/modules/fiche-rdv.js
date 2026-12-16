@@ -156,16 +156,49 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
     choisi.classList.add("r5-choisi");
   };
 
+  /* 16/12 : on a glissé vers le haut : la fenêtre monte en grand (ressort sans rebond, comme une feuille d'iPhone) et l'historique se voit */
+  const histoMonte = f => {
+    f._histoOuvert = true; f._r5monte = true;
+    const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const h = f.getBoundingClientRect().height;
+    f.style.setProperty("max-height", h + "px", "important");
+    f.style.setProperty("max-height", "calc(100% - max(54px, env(safe-area-inset-top,0px) + 10px))", "important");
+    const plein = f.getBoundingClientRect().height;   /* la hauteur d'arrivée */
+    f.style.setProperty("max-height", h + "px", "important"); f.offsetHeight;
+    if (doux) f.style.setProperty("transition", "max-height .36s cubic-bezier(.2,.9,.3,1)", "important");
+    f.style.setProperty("max-height", plein + "px", "important");
+    const hm = f.querySelector(".fc>.hi-mini");
+    if (hm) { hm.style.transition = doux ? "opacity .25s ease-out" : ""; hm.style.opacity = ""; }
+    setTimeout(() => { if (!f._r5monte) return; f._r5monte = false; f._r5max = ""; f.style.removeProperty("transition"); f.style.removeProperty("max-height"); }, doux ? 400 : 0);
+  };
+
   const range = () => {
     const f = E.querySelector(".feuille"), fc = f && f.querySelector(".fc");
     const rdv = !!(fc && E.classList.contains("fe") && fc.querySelector(".fiche-t[data-rvx]"));
-    if (!rdv) { if (f && f.classList.contains("r5")) f.classList.remove("r5", "r5-grand"); if (choisi) marque(null); return; }   /* la bulle se ferme seule avec la fiche (bulle-rdv.js) */
+    if (!rdv) { if (f && (f._r5max || f._r5id)) { f._r5max = ""; f._r5id = ""; f._histoOuvert = f._r5monte = false; f.style.removeProperty("max-height"); f.style.removeProperty("transition"); }
+      if (f && f.classList.contains("r5")) f.classList.remove("r5", "r5-grand"); if (choisi) marque(null); return; }   /* la bulle se ferme seule avec la fiche (bulle-rdv.js) */
     if (!f.classList.contains("eg-rdv")) return;   /* egal-planning pose eg-rdv : on attend son tour */
     if (!f.classList.contains("r5")) { f.classList.add("r5"); f.classList.remove("r5-grand"); f.scrollTop = 0; }
     /* 07/12 (Marie : « supprimer le rdv s'affiche pas, je dois descendre… ça le fait sur Céline et pas sur Morgane ») :
        si le rendez-vous a plus de lignes que les 2/3 de l'écran, la fenêtre s'ouvre tout de suite en grand : tout se voit, jusqu'à « Supprimer ». */
     if (!f.classList.contains("r5-grand") && f.scrollHeight > f.clientHeight + 2) { f.style.transition = "none"; f.classList.add("r5-grand"); f.offsetHeight; f.style.transition = ""; }
-    if (fe !== f) { fe = f; f.addEventListener("scroll", () => { if (f.classList.contains("r5") && f.scrollTop > 6 && !f.classList.contains("r5-grand")) f.classList.add("r5-grand"); }, { passive: true }); }
+    if (fe !== f) { fe = f; f.addEventListener("scroll", () => {
+      if (f.classList.contains("r5") && f.scrollTop > 6 && !f.classList.contains("r5-grand")) f.classList.add("r5-grand");
+      if (f.classList.contains("r5") && f.scrollTop > 6 && !f._histoOuvert && f.style.getPropertyValue("max-height")) histoMonte(f);
+    }, { passive: true }); }
+    /* 16/12 (Marie : « ça s'affiche en normal et après d'un coup ça s'affiche en grand pour m'afficher l'historique ; il faut que ça s'affiche
+       en normal et que ce soit uniquement si je glisse que l'historique s'affiche ») : l'historique (historique.js) arrive du serveur APRÈS
+       l'ouverture et faisait grandir la fenêtre d'un coup. Il reste maintenant sous le bas : la fenêtre garde la hauteur de ce qu'elle
+       contient sans lui ; quand on glisse vers le haut, elle monte en grand et on le voit. */
+    const id0 = (fc.querySelector("[data-id]") || {}).dataset?.id || "";
+    if (f._r5id !== id0) { f._r5id = id0; f._histoOuvert = false; }
+    const hm = fc.querySelector(":scope>.hi-mini");
+    if (hm && !f._histoOuvert) {
+      hm.style.display = "none"; const sans = f.scrollHeight; hm.style.display = "";
+      const v = `min(${sans}px, calc(100% - max(54px, env(safe-area-inset-top,0px) + 10px)))`;
+      if (f._r5max !== v) { f._r5max = v; f.style.setProperty("max-height", v, "important"); }
+      if (hm.style.opacity !== "0") hm.style.opacity = "0";   /* rien ne dépasse à moitié en bas : il apparaît quand on glisse */
+    } else if (f._r5max && !f._r5monte) { f._r5max = ""; f.style.removeProperty("max-height"); }
 
     const id = (fc.querySelector("[data-id]") || {}).dataset?.id || "";
     const r = (S.rdv || []).find(x => x.id === id) || (S.cloche || []).find(x => x.id === id);
