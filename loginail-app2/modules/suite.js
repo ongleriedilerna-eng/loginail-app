@@ -1004,7 +1004,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
   new MutationObserver(() => {
     /* le petit texte « C'est fini ajoute aussi 1 point » : en grand, juste au-dessus du bouton */
     const n = E.querySelector(".fc .rv-fid-n:not(.gros)"), fini = E.querySelector('.fc [data-s="fini"]');
-    if (n && fini) { n.classList.add("gros"); n.innerHTML = "En touchant « C’est fini », <b>1 point</b> de fidélité s’ajoute tout seul sur sa fiche";   /* 22/11 (Marie : « sinon, on ne comprend pas ») */ fini.parentNode.insertBefore(n, fini); }
+    if (n && fini) { n.classList.add("gros"); n.innerHTML = "En touchant « C’est fini » ou « Encaisser », <b>1 point</b> de fidélité s’ajoute tout seul sur sa fiche";   /* 22/11 (Marie : « sinon, on ne comprend pas ») */ fini.parentNode.insertBefore(n, fini); }
     /* sous « Une photo de la pose ? » : envoyer sa carte de fidélité */
     const z = E.querySelector(".fc .ph-bloc[data-rdv]"); if (z && !E.querySelector(".fc .ph-carte") && window.__fid && __fid.on()) { const c = S.clientes.find(x => x.id === z.dataset.cliPh);
       if (c && c.telephone) { const v = __fid.etat(c); z.insertAdjacentHTML("afterend", `<div class="ph-carte"><div class="t">Sa carte de fidélité<small><b class="fp">${v.fait}</b> sur ${v.f.n}</small>${window.__carteFid ? __carteFid.mini(v.fait, v.f.n) : ""}</div><button data-ph="carte" data-cli="${c.id}">Envoyer <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div>`);
@@ -1080,7 +1080,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
       const futur = d && d > new Date(), mail = c && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((c.email || "").trim());
       const p = (c && String(c.prenom || "").trim()) || "", de = !p ? "de cette cliente" : /^[aeiouyhàâéèêëîïôöùûü]/i.test(p) ? `d’${p}` : `de ${p}`;
       const qui = c && futur, titre = c ? `Annuler le rendez-vous ${esc(de)}&nbsp;?` : "Rouvrir ce créneau ?";
-      const info = !c ? esc(quand) : `${esc(quand)}${futur ? (mail ? "<br>Si tu l’annules, un e-mail part pour prévenir." : '<br><strong class="an-sans">Pas d’e-mail dans sa fiche : préviens-la toi-même.</strong>') : ""}`;
+      const info = !c ? esc(quand) : `${esc(quand)}${futur ? (mail ? "<br>Si tu l’annules, un e-mail part pour prévenir." : window.__smsAnnulPrevu && __smsAnnulPrevu(r) ? "<br>Pas d’e-mail dans sa fiche : si c’est toi qui annules, un SMS tout prêt te sera proposé." : '<br><strong class="an-sans">Pas d’e-mail dans sa fiche : préviens-la toi-même.</strong>') : ""}`;
       /* 15/12 nuit (D305) : la question s'affiche dans la bulle du bas (bulle-rdv.js), plus dans la fiche ; « Non, le garder » toujours en dernier.
          Les « Oui » sont les mêmes vrais boutons qu'avant (app2.js fait l'annulation, frais-annul.js voit « à sa demande »). */
       const oui = (mot, par) => `<button type="button" class="bl-bt rouge" data-a="statut" data-s="annule" data-ok="1" data-par="${par}" data-id="${b.dataset.id}">${mot}</button>`;

@@ -58,6 +58,23 @@
 #E .bl-bt:active{transform:scale(.97)}
 #E .bl-bt:disabled{opacity:.6}
 #E .bl-boite :focus-visible{outline:2px solid #2F4C7A;outline-offset:-2px}
+/* 16/12 (Marie : « quand j'appuie sur Contacter… là c'est en bas, ça m'énerve ») : le menu Contacter sort DU BOUTON, juste en dessous,
+   comme les menus de l'iPhone (il grandit depuis le rond touché et y retourne en se fermant) */
+#E .bl-boite.bl-pres{bottom:auto;right:auto;border-radius:24px;box-shadow:0 0 0 .5px rgba(28,43,75,.1),0 18px 50px -10px rgba(28,43,75,.4)}
+#E .bl-pres .bl-in{padding:4px 0}
+#E .bl-pres .bl-tete{padding:12px 20px 4px}
+#E .bl-pres .bl-tete b{font-size:14px}
+/* 16/12, 2e retour (Marie : « appeler, message, je veux que ce soit gauche et droite… comme Apple ») : les choix côte à côte,
+   comme les gros boutons de la fiche d'un contact sur l'iPhone : Appeler à gauche, Message à droite (Instagram, e-mail à la suite) */
+#E .bl-pres .bl-rang{display:flex;gap:8px;padding:6px 12px 12px}
+#E .bl-pres .bl-rang:has(>:nth-child(4)){gap:6px;padding:6px 10px 12px}
+#E .bl-pres .bl-l{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;padding:10px 2px;
+  border-radius:18px;background:rgba(28,43,75,.06);text-align:center;font:500 13.5px/1.15 Jost,sans-serif;transition:transform .1s ease-out,background .12s ease-out}
+#E .bl-pres .bl-l+.bl-l::before{display:none}
+#E .bl-pres .bl-l svg{width:24px;height:24px}
+#E .bl-pres .bl-l span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#E .bl-pres .bl-l:active{transform:scale(.95);background:rgba(28,43,75,.11)}
+#E .bl-pres+.bl-voile,#E .bl-voile.bl-voile-pres{background:rgba(248,251,254,.4);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 @media (prefers-reduced-transparency:reduce){#E .bl-voile{background:rgba(248,251,254,.85);-webkit-backdrop-filter:none;backdrop-filter:none}}
 `;
   document.head.appendChild(st);
@@ -104,21 +121,53 @@
       o.boite.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }).onfinish = fin;
       return;
     }
+    if (o.pres) {   /* le menu près du bouton rentre dans le rond d'où il est sorti */
+      o.voile.animate([{ opacity: op }, { opacity: 0 }], { duration: 200, easing: "ease-out", fill: "forwards" });
+      o.boite.animate([{ transform: tr === "none" ? "none" : tr, opacity: getComputedStyle(o.boite).opacity }, { transform: "scale(.2)", opacity: 0 }], { duration: 200, easing: "cubic-bezier(.4,0,.8,.6)", fill: "forwards" }).onfinish = fin;
+      return;
+    }
     o.voile.animate([{ opacity: op }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" });
     /* elle redescend par où elle est venue */
     o.boite.animate([{ transform: tr === "none" ? "none" : tr }, { transform: BAS }], { duration: 240, easing: "cubic-bezier(.4,0,.8,.6)", fill: "forwards" }).onfinish = fin;
   };
 
-  const ouvre = (source, html) => {
+  /* le menu près du bouton : sous le rond touché (au-dessus s'il n'y a pas la place), jamais hors de l'écran ;
+     il grandit depuis le centre du rond. Sur ordinateur, le faux téléphone peut être agrandi : on remet tout à l'échelle de #E. */
+  const pose = (boite, source) => {
+    const rE = E.getBoundingClientRect(), k = rE.width / (E.offsetWidth || rE.width) || 1;
+    const rS = source.getBoundingClientRect();
+    const W = E.offsetWidth, H = E.offsetHeight, n = boite.querySelectorAll(".bl-rang>.bl-l").length, l = Math.min(n > 2 ? 90 * n + 16 : 270, W - (n > 3 ? 16 : 24));
+    const cx = (rS.left + rS.width / 2 - rE.left) / k, rond = Math.min(46, rS.height / k);   /* le rond fait 46 px, le mot est dessous */
+    const haut = (rS.top - rE.top) / k, bas = (rS.bottom - rE.top) / k;
+    boite.style.width = l + "px";
+    const m = (W - l) / 2 < 12 ? (W - l) / 2 : 12, x = Math.max(m, Math.min(W - m - l, cx - l / 2));
+    boite.style.left = x + "px";
+    const h = boite.offsetHeight, sousOk = bas + 8 + h <= H - 12;
+    const y = sousOk ? bas + 8 : Math.max(12, haut - 8 - h);
+    boite.style.top = y + "px";
+    boite.style.transformOrigin = (cx - x) + "px " + (haut + rond / 2 - y) + "px";
+  };
+
+  const ouvre = (source, html, pres) => {
     if (O) ferme(true);
-    const voile = document.createElement("div"); voile.className = "bl-voile";
-    const boite = document.createElement("div"); boite.className = "bl-boite"; boite.setAttribute("role", "dialog"); boite.setAttribute("aria-modal", "true");
+    pres = !!(pres && source && source.isConnected);
+    const voile = document.createElement("div"); voile.className = "bl-voile" + (pres ? " bl-voile-pres" : "");
+    const boite = document.createElement("div"); boite.className = "bl-boite" + (pres ? " bl-pres" : ""); boite.setAttribute("role", "dialog"); boite.setAttribute("aria-modal", "true");
     const inner = document.createElement("div"); inner.className = "bl-in"; boite.append(inner);
     E.append(voile, boite);
-    O = { voile, boite, inner, source: source || null, lignes: [], n: 0, attend: false };
+    O = { voile, boite, inner, source: source || null, lignes: [], n: 0, attend: false, pres };
     contenu(html);
+    if (pres) {   /* la fiche peut encore être en train de monter (ou grandir) : le menu reste collé sous son bouton */
+      pose(boite, source);
+      const suit = () => { if (!O || O.boite !== boite || !source.isConnected) return; pose(boite, source); requestAnimationFrame(suit); };
+      requestAnimationFrame(suit);
+    }
     if (RM.matches) {
       voile.animate([{ opacity: 0 }, { opacity: 1 }], 200); boite.animate([{ opacity: 0 }, { opacity: 1 }], 200);
+    } else if (pres) {
+      voile.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
+      boite.animate([{ transform: "scale(.2)" }, { transform: "none" }], MONTE);   /* il sort du rond (ressort sans rebond) */
+      boite.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: "ease-out" });
     } else {
       voile.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
       boite.animate([{ transform: BAS }, { transform: "none" }], MONTE);   /* elle monte du bas, ressort sans rebond (amortissement 1, réponse 0,36 s) */
@@ -143,13 +192,16 @@
   };
 
   const ligneHTML = (l, i) => `<button type="button" class="bl-l${l.rouge ? " rouge" : ""}" data-i="${i}">${IC[l.ic] || IC.autre}<span>${txt(l.mot)}</span>${l.sous ? `<small>${txt(l.sous)}</small>` : ""}</button>`;
+  /* côte à côte : des mots courts sous l'icône */
+  const COURT = { tel: "Appeler", sms: "Message", insta: "Instagram", mail: "E-mail" };
+  const tuileHTML = (l, i) => `<button type="button" class="bl-l" data-i="${i}" aria-label="${txt(l.mot)}">${IC[l.ic] || IC.autre}<span>${txt(COURT[l.ic] || l.mot)}</span></button>`;
 
   window.__bulle = {
     /* le menu : en haut le prénom en gris (+ une petite ligne) et la croix à droite ; des lignes avec icône à gauche */
-    menu({ tete, sous, lignes, source }) {
+    menu({ tete, sous, lignes, source, pres }) {
       const html = `<div class="bl-tete"><div><b>${txt(tete || "Ce rendez-vous")}</b>${sous ? `<small>${txt(sous)}</small>` : ""}</div><button type="button" class="bl-x" aria-label="Fermer">${X}</button></div>`
-        + lignes.map(ligneHTML).join("");
-      ouvre(source, html); O.lignes = lignes;
+        + (pres ? `<div class="bl-rang">${lignes.map(tuileHTML).join("")}</div>` : lignes.map(ligneHTML).join(""));
+      ouvre(source, html, pres); O.lignes = lignes;
     },
     /* la question : titre, phrase (HTML déjà échappé par l'appelant), boutons en pilules l'un sous l'autre (« Non » toujours en dernier).
        Bulle déjà ouverte (le menu) : la même bulle change de contenu. Sinon elle monte du bas avec la question. */
