@@ -806,7 +806,8 @@ E.addEventListener("click", async ev => {
       const p = N.presta; let fin = new Date(deb.getTime() + (p?.duree || 60) * 60000); const saisie = $("#n-cli", E).value.trim();
       let cli = S.clientes.find(c => nomCli(c).toLowerCase() === saisie.toLowerCase());
       if (!cli && saisie) { const mots = saisie.split(/\s+/), prenom = mots.shift(); const { data, error } = await sb.from("clientes").insert({ prenom, nom: mots.join(" ") || null, telephone: ($("#n-tel", E) && $("#n-tel", E).value.trim()) || null }).select().single(); if (error) return oups(error); cli = data; S.clientes.push(data); }
-      const tp = cli && p && window.plusCliente ? plusCliente(cli) : 0; if (tp) fin = new Date(+fin + tp * 60000);   /* 24/11 (D114) : le temps en plus de cette cliente */
+      /* 24/11 (D114) : le temps en plus de cette cliente ; 16/12 : seulement ce qui tient avant la suivante (temps-plus.js, plusQuiTient) */
+      const tpV = cli && p && window.plusCliente ? plusCliente(cli) : 0, tp = tpV && window.plusQuiTient ? plusQuiTient(fin, tpV, S.rdv) : tpV; if (tp) fin = new Date(+fin + tp * 60000);
       /* 25/11 (Marie : « je finis à 21h… je veux pas "déjà pris", je veux "souhaitez-vous ajouter ce créneau ?" ») : on dit ce qui gêne et on demande */
       const gene = S.rdv.filter(r => r.statut !== "annule" && new Date(r.debut) < fin && new Date(r.fin) > deb);
       if (gene.length && !window.__forceCreneau) return window.__demandeCreneau ? window.__demandeCreneau(gene, deb, fin) : dit("Ce créneau est déjà pris");
