@@ -503,7 +503,7 @@ html.v9 #E .vue[data-p=ag] .v-haut-ag>:is(.tete,.nav-sem){max-height:120px;overf
 html.v9 #E .vue[data-p=ag].v9-replie .v-haut-ag>:is(.tete,.nav-sem){max-height:0!important;opacity:0;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;pointer-events:none}
 @media (prefers-reduced-motion:reduce){html.v9 #E .vue[data-p=ag] .v-haut-ag>:is(.tete,.nav-sem){transition:opacity .2s}}
 html.v9 #E .fc:has(.fi-sw [data-o=fiche].on) #tpl{display:none!important}
-html.v9 #E .fc .v9m-ic{width:32px;height:32px;border-radius:9px;background:var(--n9-pastille,#E6F1FB);color:var(--n9-nuit,#1C2B4B);display:grid;place-items:center;flex:none}
+html.v9 #E .fc .v9m-ic{width:32px;height:32px;border-radius:9px;background:var(--n9-past,#E6F1FB);color:var(--n9-nuit,#1C2B4B);display:grid;place-items:center;flex:none}
 html.v9 #E .fc .v9m-ic svg{width:18px!important;height:18px!important}
 html.v9 #E .fc .fp-env[data-v9m]{display:flex!important;align-items:center;gap:12px;text-align:left}
 html.v9 #E .fc .fp-env[data-v9m]>span:last-child{display:flex;flex-direction:column;font-size:16px}
