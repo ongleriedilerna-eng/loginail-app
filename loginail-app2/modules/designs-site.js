@@ -13,7 +13,7 @@
   const st = document.createElement("style");
   st.textContent = `
 #E .dz-aff{margin:22px 0 6px;padding-top:16px;border-top:1px solid rgba(28,43,75,.1);text-align:left}
-#E .dz-aff-t{margin:0 0 10px 4px;font:600 13px/1 Jost,system-ui,sans-serif;color:#6B7A90}
+#E .dz-aff-t{margin:0 0 10px 4px;font:600 13px/1 Jost,system-ui,sans-serif;color:var(--n9-gris,#6B7A90)}
 #E .dz-aff-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 6px 0}
 #E .dz-tuile{position:relative;margin:0;padding:10px 8px 9px;border:0;border-radius:16px;background:#fff;font:inherit;color:${NAVY};text-align:center;cursor:pointer;
   box-shadow:0 0 0 1.5px transparent;transition:transform .12s ease-out,box-shadow .2s;-webkit-tap-highlight-color:transparent}

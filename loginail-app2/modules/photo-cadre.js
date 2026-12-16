@@ -45,15 +45,15 @@
 #pcEdit .pcActions button{white-space:nowrap}
 @media (max-width:350px){#pcEdit .pcActions{gap:8px;padding:10px 14px 6px}#pcEdit .pcActions button{font-size:13.5px;gap:5px}}
 #pcEdit .pcFin{padding:8px 18px calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;flex:none}
-#pcEdit .pcOk{width:100%;max-width:340px;height:52px;border:0;border-radius:99px;font:500 16px Jost,sans-serif;color:#1C2B4B;background:#fff;cursor:pointer;transition:transform .1s ease-out}
+#pcEdit .pcOk{width:100%;max-width:340px;height:52px;border:0;border-radius:99px;font:500 16px Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);background:#fff;cursor:pointer;transition:transform .1s ease-out}
 #pcConf{position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .18s;font-family:Jost,sans-serif}
 #pcConf.ouvert{opacity:1;pointer-events:auto}
-#pcConf .pcFeuille{width:100%;max-width:520px;background:#fff;color:#1C2B4B;border-radius:22px 22px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));text-align:center;transform:translateY(30px);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+#pcConf .pcFeuille{width:100%;max-width:520px;background:#fff;color:var(--n9-nuit,#1C2B4B);border-radius:22px 22px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));text-align:center;transform:translateY(30px);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 #pcConf.ouvert .pcFeuille{transform:none}
 #pcConf b{font:700 18px "General Sans",Jost,sans-serif;display:block;margin-bottom:6px}
 #pcConf p{margin:0 0 16px;font-size:13.5px;color:#5A6B85}
 #pcConf button{display:block;width:100%;height:50px;border-radius:99px;border:0;font:500 15.5px Jost,sans-serif;margin-top:8px;cursor:pointer}
-#pcConf .pcOui{background:#1C2B4B;color:#fff}#pcConf .pcNon{background:#EEF3F9;color:#1C2B4B}
+#pcConf .pcOui{background:var(--n9-nuit,#1C2B4B);color:#fff}#pcConf .pcNon{background:var(--n9-fond,#EEF3F9);color:var(--n9-nuit,#1C2B4B)}
 @media (prefers-reduced-motion:reduce){#pcEdit,#pcEdit .pcCadre,#pcConf,#pcConf .pcFeuille{transition:none}}`;
   { const st = D.createElement("style"); st.id = "pcCss"; st.textContent = CSS; D.head.appendChild(st); }
 

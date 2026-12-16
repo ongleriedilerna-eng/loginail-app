@@ -26,18 +26,18 @@
   st.textContent = `
 #E .bl-voile{position:absolute;inset:0;z-index:86;background:rgba(248,251,254,.55);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-tap-highlight-color:transparent}
 #E .bl-boite{position:absolute;z-index:87;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom,0px));overflow:hidden;border-radius:34px;
-  background:#fff;color:#1C2B4B;font-family:Jost,sans-serif;text-align:left;
+  background:#fff;color:var(--n9-nuit,#1C2B4B);font-family:Jost,sans-serif;text-align:left;
   box-shadow:0 0 0 .5px rgba(28,43,75,.08),0 22px 60px -14px rgba(28,43,75,.38)}
 #E .bl-in{padding:6px 0}
 #E .bl-tete{display:flex;align-items:center;gap:10px;padding:12px 12px 6px 22px}
 #E .bl-tete>div{flex:1;min-width:0}
 #E .bl-tete b{display:block;font:600 15px/1.25 "General Sans",LoginailTitre,Jost,sans-serif;color:#6B778C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .bl-tete small{display:block;margin-top:2px;font:400 13.5px/1.3 Jost,sans-serif;color:#6B778C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#E .bl-x{position:relative;width:32px;height:32px;flex:none;margin:0;padding:0;border:0;border-radius:50%;background:rgba(28,43,75,.07);display:grid;place-items:center;color:#1C2B4B;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+#E .bl-x{position:relative;width:32px;height:32px;flex:none;margin:0;padding:0;border:0;border-radius:50%;background:rgba(28,43,75,.07);display:grid;place-items:center;color:var(--n9-nuit,#1C2B4B);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
 #E .bl-x::before{content:"";position:absolute;inset:-6px}
 #E .bl-x:active{transform:scale(.92)}
 #E .bl-l{display:grid;grid-template-columns:26px 1fr;align-items:center;column-gap:14px;width:100%;min-height:52px;margin:0;padding:10px 20px;border:0;border-radius:0;background:none;text-align:left;
-  font:500 17px/1.2 Jost,sans-serif;color:#1C2B4B;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;transition:background .12s ease-out,opacity .15s ease-out}
+  font:500 17px/1.2 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;transition:background .12s ease-out,opacity .15s ease-out}
 #E .bl-l+.bl-l::before{content:"";position:absolute;top:0;left:60px;right:0;height:1px;background:rgba(28,43,75,.08)}
 #E .bl-l span{grid-column:2}
 #E .bl-l small{grid-column:2;display:block;margin-top:2px;font:400 13.5px/1.3 Jost,sans-serif;color:#6B778C}
@@ -46,18 +46,18 @@
 #E .bl-l:active{background:rgba(28,43,75,.06)}
 #E .bl-boite.bl-attend .bl-l{pointer-events:none;opacity:.5;transition-delay:0s,.15s}
 #E .bl-q{padding:22px 18px 16px;text-align:center}
-#E .bl-q h4{margin:0;font:600 18px/1.25 "General Sans",LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:#1C2B4B}
+#E .bl-q h4{margin:0;font:600 18px/1.25 "General Sans",LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:var(--n9-nuit,#1C2B4B)}
 #E .bl-q p{margin:6px 6px 0;font:400 14.5px/1.4 Jost,sans-serif;color:#6B778C}
 #E .bl-q p strong,#E .bl-q p .an-sans{color:#B23A3A;font-weight:500}
 #E .bl-bts{display:flex;flex-direction:column;gap:8px;margin-top:18px}
 #E .bl-bt{width:100%;min-height:50px;margin:0;padding:0 14px;border:0;border-radius:25px;font:500 16.5px/1.2 Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;
-  transition:transform .1s ease-out,background .12s ease-out;background:rgba(28,43,75,.07);color:#1C2B4B}
+  transition:transform .1s ease-out,background .12s ease-out;background:rgba(28,43,75,.07);color:var(--n9-nuit,#1C2B4B)}
 #E .bl-bt.rouge{background:rgba(178,58,58,.11);color:#B23A3A}
-#E .bl-bt.nuit{background:#1C2B4B;color:#fff}
+#E .bl-bt.nuit{background:var(--n9-nuit,#1C2B4B);color:#fff}
 #E .bl-bt.non{font-weight:600}
 #E .bl-bt:active{transform:scale(.97)}
 #E .bl-bt:disabled{opacity:.6}
-#E .bl-boite :focus-visible{outline:2px solid #2F4C7A;outline-offset:-2px}
+#E .bl-boite :focus-visible{outline:2px solid var(--n9-bleu,#2F4C7A);outline-offset:-2px}
 /* 16/12 (Marie : « quand j'appuie sur Contacter… là c'est en bas, ça m'énerve ») : le menu Contacter sort DU BOUTON, juste en dessous,
    comme les menus de l'iPhone (il grandit depuis le rond touché et y retourne en se fermant) */
 #E .bl-boite.bl-pres{bottom:auto;right:auto;border-radius:24px;box-shadow:0 0 0 .5px rgba(28,43,75,.1),0 18px 50px -10px rgba(28,43,75,.4)}
