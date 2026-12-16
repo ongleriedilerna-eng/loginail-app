@@ -117,12 +117,21 @@ ${F} .fc .liste{border:0!important;border-radius:22px!important;box-shadow:0 1px
   const NOMS_SALON = { "s-p": "Prénom", "s-s": "Salon", "s-v": "Ville", "s-t": "Téléphone" };
   /* 06/12 (Marie : « quand il n'y a pas une info, il faut écrire quelque chose, pour qu'elle comprenne qu'elle peut écrire ») : un texte gris dans chaque case vide */
   const AIDE_SALON = { "s-p": "Ton prénom", "s-s": "Nom de ton salon", "s-v": "Ta ville", "s-t": "Ton numéro" };
+  const natif = () => { try { const c = window.Capacitor; return !!(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } };   /* dans l'appli iPhone (pas sur app.loginail.fr) */
+  /* 16/12 (Marie : « à droite, on met l'icône, tout simplement, et on écrit juste : l'icône de ton téléphone change également ») :
+     dans l'appli iPhone, l'icône de l'écran d'accueil dessinée à droite de la phrase, à la couleur choisie (même dessin que loginail-iphone
+     resources/icones-couleurs : l'ongle blanc sur la couleur des boutons ; Ciel = le bleu de l'icône de base #7AA7D3). Elle change vraiment à la fermeture (vernis.js). */
+  const iconeTel = () => { let t = "ciel"; try { t = localStorage.getItem("loginail-appli-teinte") || "ciel"; } catch (e) {}
+    const c = t === "ciel" ? "#7AA7D3" : (getComputedStyle(E).getPropertyValue("--v-acc").trim() || "#7AA7D3");
+    return `<svg class="eg-ico" viewBox="0 0 200 200" aria-label="L’icône de ton téléphone" role="img"><rect width="200" height="200" fill="${c}"/><g transform="translate(37 75) scale(.437)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#fff"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#fff"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="${c}"/></g></svg>`; };
   let PAGE_COUL = { de: 0, vers: null, t: 0 };   /* 06/12 : la page de ronds où elle est (Couleur de mon appli) */
   const retouche = () => {
     const fc = E.querySelector(".feuille .fc"); if (fc) fc.classList.toggle("eg-salon", !!fc.querySelector(".form #s-p"));   /* voir « Mon salon » plus bas */
     if (!fc || !(E.querySelector(':scope>.vue.on:is([data-p="si"],[data-p="re"])') || E.classList.contains("c1-coul"))) return;
     const coul = fc.querySelector('.v9sh[data-v9sh="couleur"]');
-    if (coul && !coul.querySelector(".eg-ap")) { const pal = coul.querySelector(".v9sh-pal"); if (pal) { pal.insertAdjacentHTML("beforebegin", apercu()); pal.insertAdjacentHTML("afterend", '<p class="eg-astuce">Toute l’appli change tout de suite, regarde derrière. Ton site garde ses propres couleurs.</p>');
+    if (coul && !coul.querySelector(".eg-ap")) { const pal = coul.querySelector(".v9sh-pal"); if (pal) { pal.insertAdjacentHTML("beforebegin", apercu()); pal.insertAdjacentHTML("afterend", natif()
+        ? `<div class="eg-astuce eg-ico-l"><p>Toute l’appli change tout de suite, regarde derrière. L’icône de ton téléphone change également.</p>${iconeTel()}</div>`
+        : '<p class="eg-astuce">Toute l’appli change tout de suite, regarde derrière. Ton site garde ses propres couleurs.</p>');
       /* 06/12 (Marie : « il faut qu'elle puisse voir, il faut que le carré soit toujours là ») : avec 21 couleurs, le titre et l'aperçu restent en haut, seuls les ronds défilent dessous */
       const haut = [coul.querySelector(":scope>h3"), coul.querySelector(":scope>.v9sh-s"), coul.querySelector(":scope>.eg-ap")].filter(Boolean);
       if (haut.length) { const h = document.createElement("div"); h.className = "eg-haut"; haut[0].before(h); haut.forEach(x => h.appendChild(x)); } } }
@@ -201,6 +210,9 @@ ${F} .eg-points button{width:16px;height:24px;border:0;padding:0;background:none
 ${F} .eg-points button::after{content:"";width:8px;height:8px;border-radius:4px;background:rgba(31,43,64,.2);transition:width .3s cubic-bezier(.2,.8,.2,1),background-color .3s}
 ${F} .eg-points button.on{width:32px}${F} .eg-points button.on::after{width:22px;background:var(--n9-nuit,#1F2B40)}
 ${F} .v9sh-c span{color:var(--n9-nuit,#1F2B40)!important;font-size:13px!important}
+${F} .eg-ico-l{display:flex;align-items:center;gap:14px}
+${F} .eg-ico-l p{margin:0;flex:1;font:inherit;color:inherit}
+${F} .eg-ico{flex:none;width:48px;height:48px;border-radius:11px;box-shadow:0 2px 8px rgba(28,43,75,.14)}
 ${F} .eg-mots{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 ${F} .eg-mots button{border:0;border-radius:16px;background:var(--n9-past,#E6F1FB);color:var(--n9-nuit,#1F2B40);font:400 14px Jost,sans-serif;padding:7px 12px;cursor:pointer}
 ${F} .fc .lien-t{text-decoration:none!important;color:var(--n9-gris,#6E7A8E)!important;font:400 15px Jost,sans-serif!important;display:block;margin:16px auto 0!important}

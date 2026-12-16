@@ -813,7 +813,7 @@ E.addEventListener("click", async ev => {
       rendu(); chargeVisites(); dit(tp ? `Rendez-vous enregistré ✓ · + ${tp} min pour ${cli.prenom || "elle"}` : "Rendez-vous enregistré ✓"); }
     else if (k === "statut") { const { error } = await sb.from("rendez_vous").update(a.dataset.par === "cliente_salon" ? { statut: a.dataset.s, annule_par: "cliente_salon" } : { statut: a.dataset.s }).eq("id", a.dataset.id); if (error) return oups(error);
       const r0 = (S.rdv || []).concat(S.tous || []).find(x => x.id === a.dataset.id), c0 = r0 && r0.cliente_id && (S.clientes || []).find(x => x.id === r0.cliente_id);
-      const annul = !c0 || new Date(r0.debut) < new Date() ? "Rendez-vous annulé" : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((c0.email || "").trim()) ? "Annulé · la cliente reçoit un e-mail dans 1 minute" : "Annulé · pense à prévenir la cliente (pas d’e-mail)";
+      const annul = !c0 || new Date(r0.debut) < new Date() ? "Rendez-vous annulé" : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((c0.email || "").trim()) ? "Annulé · la cliente reçoit un e-mail dans 1 minute" : a.dataset.par === "cliente_salon" || (window.__smsAnnulPrevu && __smsAnnulPrevu(r0)) ? "Rendez-vous annulé" : "Annulé · pense à prévenir la cliente (pas d’e-mail)";   /* 16/12 : pas d'e-mail mais un numéro → la question « Prévenir X ? » (prevenir-sms.js) */
       /* 02/12 : on montre tout de suite le nouvel état, la relecture du serveur se fait derrière (plus d'attente) */
       if (r0) { r0.statut = a.dataset.s; if (a.dataset.s === "annule") r0.annule_le = new Date().toISOString(); }
       ferme(); rendu(); dit({ fini: "C’est noté ✓", absente: "Absence notée", annule: annul, prevu: "Remis comme prévu" }[a.dataset.s]); relitDerriere(); }
