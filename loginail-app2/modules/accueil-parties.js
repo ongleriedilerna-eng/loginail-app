@@ -64,6 +64,20 @@
   const cliente = r => `<div class="ap-cli"><span class="ap-av">${esc(initiales(r))}</span><div><b>${esc(nomRdv(r))}</b><small>${esc(sousCli(r))}</small></div></div>`;
   const sec = (t, d) => `<div class="ap-sec"><h2>${t}</h2>${d ? `<span>${d}</span>` : ""}</div>`;
 
+  /* ---------- 16/12 (Marie : « en haut à droite, un tout petit réveil… un tout petit rond avec écrit comme un minuteur ; la cliente, elle arrive dans le temps ») ----------
+     « Ensuite » : à droite du « 13 h », un petit rond minuteur. Le cercle est un minuteur d'1 h : plein tant qu'elle arrive dans plus d'1 h,
+     il se vide pendant la dernière heure et il est vide à son arrivée. Dedans, le temps qui reste (« 45 min », « 1 h 10 »). Mis à jour toutes les 30 s. */
+  const RM = 21, CM = +(2 * Math.PI * RM).toFixed(2);
+  const resteMin = (d, now) => Math.max(0, Math.ceil((d - now) / 60000));
+  const texteMin = mn => mn < 60 ? `<b>${mn}</b><small>min</small>` : `<b class="lg">${Math.floor(mn / 60)} h${mn % 60 ? " " + p2(mn % 60) : ""}</b>`;
+  const decal = mn => (CM * (1 - Math.min(1, mn / 60))).toFixed(2);
+  const minuteur = (d, now) => { const mn = resteMin(d, now);
+    return `<span class="ap-min" data-t="${+d}" role="timer" aria-label="arrive dans ${duree(mn)}"><svg viewBox="0 0 50 50" aria-hidden="true"><circle class="f" cx="25" cy="25" r="${RM}"/><circle class="a" cx="25" cy="25" r="${RM}" stroke-dasharray="${CM}" stroke-dashoffset="${decal(mn)}"/></svg><span class="ap-min-t">${texteMin(mn)}</span></span>`; };
+  setInterval(() => { const now = new Date();
+    document.querySelectorAll("#E .ap-min[data-t]").forEach(m => { const mn = resteMin(new Date(+m.dataset.t), now), t = m.querySelector(".ap-min-t"), a = m.querySelector("circle.a");
+      const html = texteMin(mn); if (t.innerHTML !== html) t.innerHTML = html; a.setAttribute("stroke-dashoffset", decal(mn)); m.setAttribute("aria-label", "arrive dans " + duree(mn));
+      const s = m.closest(".ap-carte") && m.closest(".ap-carte").previousElementSibling; const sp = s && s.classList.contains("ap-sec") && s.querySelector("span"); if (sp) sp.textContent = "dans " + duree((+m.dataset.t - now) / 60000); }); }, 30000);
+
   /* ---------- les parties, de haut en bas ---------- */
   function parties(now) {
     const T = tous(), auj = duJour(T, now);
@@ -76,7 +90,7 @@
       h += sec("En ce moment") + `<div class="ap-carte ap-tap" data-rdv="${esc(ici.id)}"><div class="ap-live"><span class="ap-point" aria-hidden="true"></span><div class="ap-qui"><b>${esc(nomRdv(ici))}</b><small>${esc(presta(titreRdv(ici)))}</small></div><div class="ap-reste">encore<br><b>${duree((f - now) / 60000)}</b></div></div>
         <div class="ap-barre" role="progressbar" aria-valuenow="${Math.round(p * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${(p * 100).toFixed(1)}%"></i></div><div class="ap-h2"><span>${hFr(d)}</span><span>${hFr(f)}</span></div></div>`; }
     if (proch) { const d = new Date(proch.debut);
-      h += sec("Ensuite", "dans " + duree((d - now) / 60000)) + `<div class="ap-carte ap-tap" data-rdv="${esc(proch.id)}"><div class="ap-quand"><span class="ap-h">${hFr(d)}</span></div>${cliente(proch)}${boutons(proch)}</div>`; }
+      h += sec("Ensuite", "dans " + duree((d - now) / 60000)) + `<div class="ap-carte ap-tap" data-rdv="${esc(proch.id)}"><div class="ap-quand ap-quand-min"><span class="ap-h">${hFr(d)}</span>${minuteur(d, now)}</div>${cliente(proch)}${boutons(proch)}</div>`; }
     if (auj.length && reste) {
       h += sec("Aujourd’hui") + `<div class="ap-carte ap-tap" data-ap-jour="${jourD(minuit(now))}" role="button" aria-label="Voir aujourd’hui dans le planning"><div class="ap-res">${chiffres(auj, now)}</div>${frise(auj, now)}</div>`;
     } else {
@@ -237,7 +251,17 @@ ${A} .ap-tap,${A} .ap-btn,${A} .ap-l .v9-av{touch-action:manipulation}
 /* « Tu veux changer la couleur de ton appli ? » : on peut toujours descendre jusqu'à la dernière ligne au-dessus de la bulle */
 html body #E:has(>.c1-bulle) .vue[data-p="acc"]::after{content:"";display:block;height:84px}
 @media (max-width:359px){${A} .ap-carte{padding:16px}${A} .ap-res>div+div{padding-left:10px}${A} .ap-res b{font-size:15px}${A} .ap-res span{font-size:12.5px}${A} .ap-h{font-size:30px}${A} .ap-btn{font-size:15px}}
-@media (prefers-reduced-motion:reduce){${A} .ap-carte,${A} .ap-btn{transition:none!important}${A} .ap-tap:active,${A} .ap-btn:active{transform:none!important;opacity:.85}}
+${A} .ap-quand-min{align-items:center;flex-wrap:nowrap}
+${A} .ap-min{position:relative;width:56px;height:56px;margin-top:-4px;margin-bottom:-4px;margin-left:auto;flex:none;color:var(--n9-nuit)}
+${A} .ap-min svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+${A} .ap-min circle{fill:none;stroke-width:3.6}
+${A} .ap-min circle.f{stroke:var(--n9-past)}
+${A} .ap-min circle.a{stroke:var(--n9-nuit);stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,.9,.3,1)}
+${A} .ap-min-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+${A} .ap-min-t b{font:700 18px/1 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em}
+${A} .ap-min-t b.lg{font-size:12.5px;letter-spacing:-.02em}
+${A} .ap-min-t small{font:500 10px/1.1 Jost,sans-serif;color:var(--n9-gris);margin-top:1px}
+@media (prefers-reduced-motion:reduce){${A} .ap-min circle.a{transition:none}${A} .ap-carte,${A} .ap-btn{transition:none!important}${A} .ap-tap:active,${A} .ap-btn:active{transform:none!important;opacity:.85}}
 `;
   document.head.appendChild(st);
 })();
