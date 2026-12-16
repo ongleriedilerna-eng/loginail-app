@@ -65,18 +65,28 @@
   const sec = (t, d) => `<div class="ap-sec"><h2>${t}</h2>${d ? `<span>${d}</span>` : ""}</div>`;
 
   /* ---------- 16/12 (Marie : « en haut à droite, un tout petit réveil… un tout petit rond avec écrit comme un minuteur ; la cliente, elle arrive dans le temps ») ----------
-     « Ensuite » : à droite du « 13 h », un petit rond minuteur. Le cercle est un minuteur d'1 h : plein tant qu'elle arrive dans plus d'1 h,
-     il se vide pendant la dernière heure et il est vide à son arrivée. Dedans, le temps qui reste (« 45 min », « 1 h 10 »). Mis à jour toutes les 30 s. */
-  const RM = 21, CM = +(2 * Math.PI * RM).toFixed(2);
+     « Ensuite » : à droite du « 13 h », un petit minuteur (le « dans 1 h 10 » du titre est enlevé, Marie : « tu peux enlever »). Minuteur d'1 h : plein tant qu'elle
+     arrive dans plus d'1 h, il se vide pendant la dernière heure, vide à son arrivée. Mis à jour toutes les 30 s.
+     3 dessins à choisir par Marie (MIN_V) : « a » le réveil, « b » le minuteur plein, « c » la pilule. On gardera le seul choisi. */
+  const MIN_V = "a";
   const resteMin = (d, now) => Math.max(0, Math.ceil((d - now) / 60000));
-  const texteMin = mn => mn < 60 ? `<b>${mn}</b><small>min</small>` : `<b class="lg">${Math.floor(mn / 60)} h${mn % 60 ? " " + p2(mn % 60) : ""}</b>`;
-  const decal = mn => (CM * (1 - Math.min(1, mn / 60))).toFixed(2);
+  const part = mn => Math.min(1, mn / 60);
+  const hm = mn => mn < 60 ? mn + " min" : Math.floor(mn / 60) + " h" + (mn % 60 ? " " + p2(mn % 60) : "");
+  const anneau = (cx, cy, r, mn) => { const c = 2 * Math.PI * r; return `<circle class="f" cx="${cx}" cy="${cy}" r="${r}"/><circle class="a" cx="${cx}" cy="${cy}" r="${r}" transform="rotate(-90 ${cx} ${cy})" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${(c * (1 - part(mn))).toFixed(2)}"/>`; };
+  const DESSIN = {
+    /* a · le réveil : 2 clochettes, 2 petits pieds ; dedans le chiffre en gros (« 70 », « 45 ») et « min » dessous */
+    a: mn => `<svg viewBox="0 0 60 60" aria-hidden="true"><path class="cl" d="M8.5 18.5A9.5 9.5 0 0 1 20 7.6Z"/><path class="cl" d="M51.5 18.5A9.5 9.5 0 0 0 40 7.6Z"/><path class="pd" d="M17.5 50.5l-3.5 5M42.5 50.5l3.5 5"/>${anneau(30, 33, 19.5, mn)}</svg>`
+      + `<span class="ap-min-t">${mn < 100 ? `<b>${mn}</b><small>min</small>` : `<b>${Math.floor(mn / 60)} h</b><small>${mn % 60 ? p2(mn % 60) : ""}</small>`}</span>`,
+    /* b · le minuteur plein (comme les minuteurs de cuisine) : « arrive dans / 1 h 10 » à gauche, le disque qui se vide à droite */
+    b: mn => `<span class="ap-min-t"><small>arrive dans</small><b>${hm(mn)}</b></span><span class="ap-disque" style="--p:${(part(mn) * 100).toFixed(1)}%" aria-hidden="true"></span>`,
+    /* c · la pilule (comme le minuteur de l'iPhone en haut de l'écran) : petit anneau + « 1 h 10 » */
+    c: mn => `<svg viewBox="0 0 22 22" aria-hidden="true">${anneau(11, 11, 8.5, mn)}</svg><b>${hm(mn)}</b>`
+  };
   const minuteur = (d, now) => { const mn = resteMin(d, now);
-    return `<span class="ap-min" data-t="${+d}" role="timer" aria-label="arrive dans ${duree(mn)}"><svg viewBox="0 0 50 50" aria-hidden="true"><circle class="f" cx="25" cy="25" r="${RM}"/><circle class="a" cx="25" cy="25" r="${RM}" stroke-dasharray="${CM}" stroke-dashoffset="${decal(mn)}"/></svg><span class="ap-min-t">${texteMin(mn)}</span></span>`; };
+    return `<span class="ap-min ap-min-${MIN_V}" data-t="${+d}" role="timer" aria-label="arrive dans ${duree(mn)}">${DESSIN[MIN_V](mn)}</span>`; };
   setInterval(() => { const now = new Date();
-    document.querySelectorAll("#E .ap-min[data-t]").forEach(m => { const mn = resteMin(new Date(+m.dataset.t), now), t = m.querySelector(".ap-min-t"), a = m.querySelector("circle.a");
-      const html = texteMin(mn); if (t.innerHTML !== html) t.innerHTML = html; a.setAttribute("stroke-dashoffset", decal(mn)); m.setAttribute("aria-label", "arrive dans " + duree(mn));
-      const s = m.closest(".ap-carte") && m.closest(".ap-carte").previousElementSibling; const sp = s && s.classList.contains("ap-sec") && s.querySelector("span"); if (sp) sp.textContent = "dans " + duree((+m.dataset.t - now) / 60000); }); }, 30000);
+    document.querySelectorAll("#E .ap-min[data-t]").forEach(m => { const mn = resteMin(new Date(+m.dataset.t), now), html = DESSIN[MIN_V](mn);
+      if (m.dataset.mn !== String(mn)) { m.innerHTML = html; m.dataset.mn = mn; m.setAttribute("aria-label", "arrive dans " + duree(mn)); } }); }, 30000);
 
   /* ---------- les parties, de haut en bas ---------- */
   function parties(now) {
@@ -90,7 +100,7 @@
       h += sec("En ce moment") + `<div class="ap-carte ap-tap" data-rdv="${esc(ici.id)}"><div class="ap-live"><span class="ap-point" aria-hidden="true"></span><div class="ap-qui"><b>${esc(nomRdv(ici))}</b><small>${esc(presta(titreRdv(ici)))}</small></div><div class="ap-reste">encore<br><b>${duree((f - now) / 60000)}</b></div></div>
         <div class="ap-barre" role="progressbar" aria-valuenow="${Math.round(p * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${(p * 100).toFixed(1)}%"></i></div><div class="ap-h2"><span>${hFr(d)}</span><span>${hFr(f)}</span></div></div>`; }
     if (proch) { const d = new Date(proch.debut);
-      h += sec("Ensuite", "dans " + duree((d - now) / 60000)) + `<div class="ap-carte ap-tap" data-rdv="${esc(proch.id)}"><div class="ap-quand ap-quand-min"><span class="ap-h">${hFr(d)}</span>${minuteur(d, now)}</div>${cliente(proch)}${boutons(proch)}</div>`; }
+      h += sec("Ensuite") + `<div class="ap-carte ap-tap" data-rdv="${esc(proch.id)}"><div class="ap-quand ap-quand-min"><span class="ap-h">${hFr(d)}</span>${minuteur(d, now)}</div>${cliente(proch)}${boutons(proch)}</div>`; }
     if (auj.length && reste) {
       h += sec("Aujourd’hui") + `<div class="ap-carte ap-tap" data-ap-jour="${jourD(minuit(now))}" role="button" aria-label="Voir aujourd’hui dans le planning"><div class="ap-res">${chiffres(auj, now)}</div>${frise(auj, now)}</div>`;
     } else {
@@ -252,15 +262,29 @@ ${A} .ap-tap,${A} .ap-btn,${A} .ap-l .v9-av{touch-action:manipulation}
 html body #E:has(>.c1-bulle) .vue[data-p="acc"]::after{content:"";display:block;height:84px}
 @media (max-width:359px){${A} .ap-carte{padding:16px}${A} .ap-res>div+div{padding-left:10px}${A} .ap-res b{font-size:15px}${A} .ap-res span{font-size:12.5px}${A} .ap-h{font-size:30px}${A} .ap-btn{font-size:15px}}
 ${A} .ap-quand-min{align-items:center;flex-wrap:nowrap}
-${A} .ap-min{position:relative;width:56px;height:56px;margin-top:-4px;margin-bottom:-4px;margin-left:auto;flex:none;color:var(--n9-nuit)}
-${A} .ap-min svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-${A} .ap-min circle{fill:none;stroke-width:3.6}
+${A} .ap-min{margin-left:auto;flex:none;color:var(--n9-nuit)}
+${A} .ap-min circle{fill:none}
 ${A} .ap-min circle.f{stroke:var(--n9-past)}
-${A} .ap-min circle.a{stroke:var(--n9-nuit);stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,.9,.3,1)}
-${A} .ap-min-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
-${A} .ap-min-t b{font:700 18px/1 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em}
-${A} .ap-min-t b.lg{font-size:12.5px;letter-spacing:-.02em}
-${A} .ap-min-t small{font:500 10px/1.1 Jost,sans-serif;color:var(--n9-gris);margin-top:1px}
+${A} .ap-min circle.a{stroke:var(--n9-nuit);stroke-linecap:round}
+${A} .ap-min-a{position:relative;width:60px;height:60px;margin:-10px -4px -8px auto}
+${A} .ap-min-a svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+${A} .ap-min-a circle{stroke-width:3.4}
+${A} .ap-min-a .cl{fill:var(--n9-nuit)}
+${A} .ap-min-a .pd{stroke:var(--n9-nuit);stroke-width:3.4;stroke-linecap:round;fill:none}
+${A} .ap-min-a .ap-min-t{position:absolute;left:0;right:0;top:13.5px;height:39px;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
+${A} .ap-min-a b{font:700 17px/1 LoginailTitre,Jost,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+${A} .ap-min-a small{font:500 9.5px/1 Jost,sans-serif;color:var(--n9-gris);margin-top:1px}
+${A} .ap-min-b{display:flex;align-items:center;gap:10px}
+${A} .ap-min-b .ap-min-t{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}
+${A} .ap-min-b small{font:400 12.5px/1.2 Jost,sans-serif;color:var(--n9-gris)}
+${A} .ap-min-b b{font:700 17px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em}
+${A} .ap-disque{position:relative;width:42px;height:42px;border-radius:50%;background:conic-gradient(var(--n9-nuit) 0 var(--p),var(--n9-past) var(--p) 100%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+${A} .ap-disque::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--n9-nuit)}
+${A} .ap-min-c{display:flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 9px;border-radius:18px;background:var(--n9-ciel)}
+${A} .ap-min-c svg{width:20px;height:20px}
+${A} .ap-min-c circle{stroke-width:3}
+${A} .ap-min-c circle.f{stroke:rgba(255,255,255,.75)}
+${A} .ap-min-c b{font:700 16px/1 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){${A} .ap-min circle.a{transition:none}${A} .ap-carte,${A} .ap-btn{transition:none!important}${A} .ap-tap:active,${A} .ap-btn:active{transform:none!important;opacity:.85}}
 `;
   document.head.appendChild(st);
