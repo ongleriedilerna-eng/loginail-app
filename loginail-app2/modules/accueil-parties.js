@@ -68,13 +68,13 @@
      puis « arrive dans, il faut le laisser… le rond, il sert à rien ») ----------
      « Ensuite » : en face du « 14 h 30 », à droite : « arrive dans » puis le temps en gros (« 40 min », « 1 h 10 »). Le « dans 1 h 10 » du titre est enlevé.
      Mis à jour toutes les 30 s ; quand le temps change, le nouveau chiffre monte doucement à sa place (comme un minuteur).
-     2 dessins à choisir par Marie (MIN_V) : « d » le texte seul, « e » avec un petit réveil devant « arrive dans ». On gardera le seul choisi. */
-  const MIN_V = "d";
+     Petit réveil devant « arrive dans » (Marie : « j'aime bien le délire du réveil »). Le temps reste FIN et discret (Marie : « plus élégant, plus fin…
+     là c'est trop gros, il y a deux horaires grosses qu'on regarde ») : seul le « 14 h 30 » est en gros. */
   const resteMin = (d, now) => Math.max(1, Math.ceil((d - now) / 60000));
   const hm = mn => mn < 60 ? mn + " min" : Math.floor(mn / 60) + " h" + (mn % 60 ? " " + p2(mn % 60) : "");
   const REVEIL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.3 1.6M3.8 6.6l3-2.8M20.2 6.6l-3-2.8M7 19.6l-1.6 1.8M17 19.6l1.6 1.8"/></svg>';
   const minuteur = (d, now) => { const mn = resteMin(d, now);
-    return `<span class="ap-min ap-min-${MIN_V}" data-t="${+d}" data-mn="${mn}" role="timer" aria-label="arrive dans ${duree(mn)}"><small>${MIN_V === "e" ? REVEIL : ""}arrive dans</small><b>${hm(mn)}</b></span>`; };
+    return `<span class="ap-min" data-t="${+d}" data-mn="${mn}" role="timer" aria-label="arrive dans ${duree(mn)}"><small>${REVEIL}arrive dans</small><b>${hm(mn)}</b></span>`; };
   setInterval(() => { const now = new Date(), doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.querySelectorAll("#E .ap-min[data-t]").forEach(m => { const mn = resteMin(new Date(+m.dataset.t), now); if (m.dataset.mn === String(mn)) return;
       const b = m.querySelector("b"); b.textContent = hm(mn); m.dataset.mn = mn; m.setAttribute("aria-label", "arrive dans " + duree(mn));
@@ -255,9 +255,9 @@ html body #E:has(>.c1-bulle) .vue[data-p="acc"]::after{content:"";display:block;
 @media (max-width:359px){${A} .ap-carte{padding:16px}${A} .ap-res>div+div{padding-left:10px}${A} .ap-res b{font-size:15px}${A} .ap-res span{font-size:12.5px}${A} .ap-h{font-size:30px}${A} .ap-btn{font-size:15px}}
 ${A} .ap-quand-min{align-items:center;flex-wrap:nowrap}
 ${A} .ap-min{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap;color:var(--n9-nuit)}
-${A} .ap-min small{display:flex;align-items:center;gap:5px;font:400 14px/1.2 Jost,sans-serif;color:var(--n9-gris)}
-${A} .ap-min small svg{flex:none;color:var(--n9-nuit);margin-top:-1px}
-${A} .ap-min b{display:block;font:700 20px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+${A} .ap-min small{display:flex;align-items:center;gap:5px;font:400 13.5px/1.2 Jost,sans-serif;color:var(--n9-gris)}
+${A} .ap-min small svg{flex:none;width:14px;height:14px;color:var(--n9-gris);margin-top:-1px}
+${A} .ap-min b{display:block;margin-top:2px;font:500 16.5px/1.2 Jost,sans-serif;letter-spacing:.005em;color:var(--n9-nuit);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){${A} .ap-carte,${A} .ap-btn{transition:none!important}${A} .ap-tap:active,${A} .ap-btn:active{transform:none!important;opacity:.85}}
 `;
   document.head.appendChild(st);
