@@ -17,9 +17,22 @@
   const rdvDe = id => (S.rdv || []).concat(S.tous || [], S.cloche || []).find(x => x.id === id);
   const cliDe = r => r && r.cliente_id && S.clientes.find(c => c.id === r.cliente_id);
 
-  /* 16/12 (D313) : pour « Qui annule ? » (suite.js) et le message tout prêt (message-frais.js) : les frais si elle annule maintenant, sinon null */
-  window.__fraisAnnul = r => { const m = fraisDe(); if (!m || !r || !r.cliente_id) return null;
-    const h = (new Date(r.debut) - Date.now()) / 36e5; return h < delaiH() ? { m, eu: eu(m), delai: delaiH() + " h" } : null; };
+  /* 16/12 (D316) : acompte et frais ensemble. L'acompte REÇU : par carte, seulement si le serveur le dit (payé ou gardé) ;
+     par PayPal ou autrement, quand la pro a touché « Oui, reçu ». Rendu, en cours de remboursement, échoué : rien de gardé. */
+  const acompteRecu = r => { if (!r || !(+r.acompte > 0)) return 0; const e = r.acompte_etat;
+    return e ? (e === "paye" || e === "garde" ? +r.acompte : 0) : (r.acompte_paye ? +r.acompte : 0); };
+  window.__acompteRecu = acompteRecu;
+  /* ce qu'elle doit si elle annule trop tard ou ne vient pas : les frais (sans acompte) ou l'acompte de ce rendez-vous (avec) ; jamais les deux :
+     l'acompte gardé = les frais, on ne demande que la différence si un jour les deux existent (vieux réglages) */
+  const acOn = () => regles().acompte !== false;
+  const du = r => Math.max(fraisDe(), acOn() ? (+r.acompte || 0) : 0);
+  /* trop tard ? la limite figée à la réservation (acompte par carte, sql/35) fait foi, sinon la règle d'aujourd'hui */
+  const tard = r => r.annul_limite ? Date.now() >= new Date(r.annul_limite).getTime() : (new Date(r.debut) - Date.now()) / 36e5 < delaiH();
+  const calc = r => { const g = acompteRecu(r), m = Math.max(0, du(r) - g); return { m, eu: eu(m), ac: g, acEu: g ? eu(g) : "", delai: delaiH() + " h", nonRecu: !g && acOn() && +r.acompte > 0 && m > 0 && m <= +r.acompte }; };
+  window.__fraisCalc = r => r ? calc(r) : null;
+  /* 16/12 (D313) : pour « Qui annule ? » (suite.js) et le message tout prêt (message-frais.js) : ce qui se passe si elle annule maintenant, sinon null
+     { m: frais à noter (0 si l'acompte gardé suffit), ac: acompte gardé } */
+  window.__fraisAnnul = r => { if (!r || !r.cliente_id || !tard(r)) return null; const f = calc(r); return f.m || f.ac ? f : null; };
 
   let ATT = null, Q = null;
   /* on note ce qu'elle touche ; app2.js fait l'annulation comme d'habitude, puis on pose la question */
@@ -36,11 +49,12 @@
       }
       ATT = { id: r.id, s, t: Date.now() }; return;
     }
-    if (s === "annule" && a.dataset.par !== "cliente_salon") return;
     if (s !== "annule" && s !== "absente") return;
-    if (!fraisDe() || !r.cliente_id) return;
-    const h = (new Date(r.debut) - Date.now()) / 36e5;
-    if (s === "annule" && h >= delaiH()) return;   /* annulée à temps : pas de frais */
+    if (!r.cliente_id) return;
+    const h = (new Date(r.debut) - Date.now()) / 36e5, g = acompteRecu(r);
+    /* 16/12 (D316) : annulée par la pro, ou à temps : son acompte reçu lui est rendu (carte : tout seul ; PayPal : la pro le rend) */
+    if (s === "annule" && (a.dataset.par !== "cliente_salon" || !tard(r))) { if (g) ATT = { id: r.id, s, h, t: Date.now(), rendre: g, carte: !!r.acompte_etat }; return; }
+    if (!du(r) && !g) return;
     ATT = { id: r.id, s, h, t: Date.now() };
   }, true);
 
@@ -52,17 +66,40 @@
     if (!r || r.statut !== ATT.s || E.classList.contains("fe")) return;
     const a = ATT; ATT = null;
     if (a.s === "prevu") return enleve(r);
+    if (a.rendre) return rendre(r, a);
     question(r, a);
   }, 150);
 
+  /* annulée à temps ou par la pro, acompte reçu : carte = rendu tout seul par le serveur ; PayPal = la pro le rend elle-même, on le lui dit */
+  function rendre(r, a) {
+    const c = cliDe(r), p = (c && (c.prenom || nomCli(c))) || "ta cliente";
+    if (a.carte) return setTimeout(() => dit(`Son acompte de ${eu(a.rendre)} lui est rendu sur sa carte`), 2400);
+    const t0 = Date.now(), attend = () => {
+      if (window.__bulle && !E.classList.contains("fe") && !__bulle.ouverte())
+        return __bulle.question({ titre: `Rends-lui ses ${eu(a.rendre)}`, texte: esc(`${p} avait payé son acompte par PayPal. Dans ton appli PayPal, ouvre son paiement, puis « Rembourser ».`),
+          boutons: `<button type="button" class="bl-bt nuit" data-bl="non">J’ai compris</button>` });
+      if (Date.now() - t0 < 20000) setTimeout(attend, 200); else dit(`Pense à rendre ses ${eu(a.rendre)} à ${p} sur PayPal`); };
+    setTimeout(attend, 450);
+  }
   function question(r, a) {
     const c = cliDe(r); if (!c) return;
-    const m = fraisDe(), d = new Date(r.debut), qui = c.prenom || nomCli(c);
-    Q = { id: r.id, c: c.id, m, q: a.s === "absente" ? `Absence le ${court(d)}` : `Annulation tardive du ${court(d)}` };
+    const f = calc(r), m = f.m, d = new Date(r.debut), qui = c.prenom || nomCli(c);
+    /* 16/12 (D316) : acompte reçu qui suffit = rien à noter ; il est gardé, et après une annulation trop tard le message tout prêt le dit */
+    if (!m) {
+      if (!f.ac) return;
+      if (a.s === "absente") return dit(`Absence : tu gardes son acompte de ${f.acEu}`);
+      dit(`Tu gardes son acompte de ${f.acEu}`);
+      if (window.__messageFrais) __messageFrais(r, c, f);
+      return;
+    }
+    Q = { id: r.id, c: c.id, m, f, q: a.s === "absente" ? `Absence le ${court(d)}` : `Annulation tardive du ${court(d)}` };
     const quand = a.s === "absente" ? `Absence : ${qui}` : a.h < 1 ? `${qui} annule moins d’1 h avant` : a.h < 24 ? `${qui} annule ${Math.round(a.h)} h avant` : `${qui} annule ${Math.round(a.h / 24)} jour${a.h >= 48 ? "s" : ""} avant`;
+    const box = f.ac ? `<b>Frais : ${eu(m)} en plus de son acompte</b><small>Tu gardes déjà son acompte de ${f.acEu}. La différence s’ajoute à « À récupérer ».</small>`
+      : f.nonRecu ? `<b>Son acompte : ${eu(m)}</b><small>Tu ne l’as pas reçu : il s’ajoute à « À récupérer », sur sa fiche, en haut de Clientes, et sur son prochain rendez-vous.</small>`
+      : `<b>Frais : ${eu(m)}</b><small>Ils s’ajoutent à « À récupérer » : sur sa fiche, en haut de Clientes, et sur son prochain rendez-vous.</small>`;
     ouvre(`<h3>${esc(quand)}</h3><div class="sous">Ta règle : annulation gratuite jusqu’à ${esc(regles().annulation)}</div>
-      <div class="fa-box"><b>Frais : ${eu(m)}</b><small>Ils s’ajoutent à « À récupérer » : sur sa fiche, en haut de Clientes, et sur son prochain rendez-vous.</small></div>
-      <button class="btn" data-fa="oui" style="margin-top:14px;width:100%">Oui, ${eu(m)} de frais</button>
+      <div class="fa-box">${box}</div>
+      <button class="btn" data-fa="oui" style="margin-top:14px;width:100%">${f.nonRecu ? "Oui, noter " + eu(m) : "Oui, " + eu(m) + " de frais"}</button>
       <button class="btn clair" data-fa="non" style="margin-top:8px;width:100%">Pas de frais cette fois</button>`);
   }
   async function enleve(r) {
@@ -82,7 +119,7 @@
     if (!(await N().ecrit(c.id, o))) { b.disabled = false; Q = q; return; }
     ferme(); rendu(); dit(`Noté : ${c.prenom || nomCli(c)} te doit ${eu(q.m)}`);
     /* 16/12 (D313) : annulation tardive → le message tout prêt pour la prévenir des frais (message-frais.js) ; la pro le change si elle veut, et c'est elle qui l'envoie */
-    if (!/^Absence/.test(q.q) && window.__messageFrais) { const r = rdvDe(q.id); if (r) __messageFrais(r, c, { m: q.m, eu: eu(q.m), delai: delaiH() + " h" }); }
+    if (!/^Absence/.test(q.q) && window.__messageFrais) { const r = rdvDe(q.id); if (r) __messageFrais(r, c, q.f || { m: q.m, eu: eu(q.m), delai: delaiH() + " h" }); }
   }, true);
 
   /* un rendez-vous annulé : « Remettre le rendez-vous » */

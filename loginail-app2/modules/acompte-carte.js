@@ -40,7 +40,7 @@
   }
 
   /* 15/12 (D297) : le bloc Stripe vit dans le choix « Carte ou Apple Pay » de la fenêtre Acompte (legal.js pose la place vide) */
-  ["ms-acompte", "ms-bon"].forEach(k => {
+  ["ms-acannul"].forEach(k => {   /* 16/12 (D316) : la page unique ; ms-bon, ms-acompte et ms-annul y mènent */
     const avant = MSF[k]; if (typeof avant !== "function") return;
     MSF[k] = function () {
       const h = avant.apply(this, arguments);
@@ -97,6 +97,13 @@
       /* la fiche se redessine : « Encaisser » enlève l'acompte reçu */
       try { if (r0) feuilleRdv(r0.id); rendu(); } catch (e) {}
       dit("Acompte reçu ✓");
+    } else if (k === "pp-rendu") {
+      a.disabled = true; a.textContent = "Un instant…";
+      const { error } = await sb.from("rendez_vous").update({ acompte_paye: false }).eq("id", a.dataset.id);
+      if (error) { a.disabled = false; a.textContent = "C’est rendu"; return oups(error); }
+      [S.rdv, S.cloche, S.tous].forEach(l => (l || []).forEach(r => { if (r.id === a.dataset.id) r.acompte_paye = false; }));
+      a.closest("[data-ac-fiche]").innerHTML = petit("Acompte rendu ✓");
+      dit("C’est noté ✓");
     } else if (k === "rendre") {
       a.dataset.ac = "rendre-oui"; a.textContent = "Oui, lui rendre " + a.dataset.somme;
     } else if (k === "rendre-oui") {
@@ -122,6 +129,17 @@
     return `<div data-ac-fiche><span class="ac-pp">Acompte PayPal à vérifier · ${s}</span>${petit(`Regarde ton PayPal : tu as reçu ${s} de ${esc(p || "ta cliente")} ?`)}
       <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-ac="pp-recu" data-id="${r.id}" style="flex:1;margin:0">Oui, reçu</button>${sms ? `<button class="btn clair" data-href="${esc(sms)}" style="flex:1;margin:0">Lui rappeler</button>` : ""}</div></div>`;
   }
+  /* 16/12 (D316) : rendez-vous annulé ou absence, acompte PayPal reçu : gardé (trop tard, absence) ou à lui rendre (à temps, ou annulé par la pro).
+     PayPal ne passe pas par Loginail : c'est la pro qui le rend, puis touche « C'est rendu ». */
+  function fichePaypalFin(r) {
+    if (!r.acompte_paye) return "";
+    const s = euros(+r.acompte), h = parseInt(String(regles().annulation || "48").replace(/\D/g, ""), 10) || 48;
+    const lim = new Date(new Date(r.debut).getTime() - h * 36e5);
+    const garde = r.statut === "absente" || (r.annule_par === "cliente_salon" && (!r.annule_le || new Date(r.annule_le) >= lim));
+    if (garde) return `<div data-ac-fiche><span class="ac-pp ok">✓ Acompte gardé · ${s}</span></div>`;
+    return `<div data-ac-fiche><span class="ac-pp">Acompte à lui rendre · ${s}</span>${petit("Dans ton appli PayPal, ouvre son paiement, puis « Rembourser ».")}
+      <button class="btn clair" data-ac="pp-rendu" data-id="${r.id}" style="width:100%;margin-top:10px">C’est rendu</button></div>`;
+  }
   if (!document.getElementById("ac-pp-css")) { const st = document.createElement("style"); st.id = "ac-pp-css";
     st.textContent = `.ac-pp{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 11px;border-radius:999px;font-size:13px;font-weight:500;background:#FFF1DC;color:#8A5300}
       .ac-pp.ok{background:#E2F5EA;color:#1D6B3F}`; document.head.appendChild(st); }
@@ -135,7 +153,7 @@
        « carte » = payé par carte, le serveur le sait (acompte_etat) ; « paypal » = la pro a touché « Oui, reçu » sur un acompte PayPal. */
     par: r => !(r.acompte_paye && +r.acompte > 0) ? null : r.acompte_etat ? "carte" : (r.source === "en_ligne" && regles().paiement === "paypal" ? "paypal" : null),
     fiche(r) {
-      const e = r.acompte_etat; if (!e) return this.paypal(r) && r.statut !== "annule" ? fichePaypal(r) : "";
+      const e = r.acompte_etat; if (!e) return !this.paypal(r) ? "" : r.statut === "annule" || r.statut === "absente" ? fichePaypalFin(r) : fichePaypal(r);
       const s = euros(+r.acompte), lim = r.annul_limite ? new Date(r.annul_limite) : null;
       const quand = lim ? `${lim.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} à ${hm(lim)}` : "";
       const phrase = {

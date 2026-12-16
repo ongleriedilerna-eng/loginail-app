@@ -11,6 +11,12 @@
     Tu: "Coucou [prénom], ton rendez-vous [jour et heure] chez [salon] est bien annulé. Comme je te l’avais dit, une annulation moins de [délai] avant, c’est [frais] de frais, à régler à ton prochain rendez-vous. Merci !"
   };
   window.__msgFraisBase = BASE;
+  /* 16/12 (D316) : acompte payé puis annulation trop tard : pas de frais en plus, « votre acompte est conservé » (Réglages › Acompte et annulation) */
+  const BASE_AC = {
+    Vous: "Bonjour [prénom], votre rendez-vous [jour et heure] chez [salon] est bien annulé. Comme indiqué à la réservation, une annulation moins de [délai] avant ne permet pas de récupérer l’acompte : votre acompte de [acompte] est conservé. Merci de votre compréhension.",
+    Tu: "Coucou [prénom], ton rendez-vous [jour et heure] chez [salon] est bien annulé. Comme je te l’avais dit, une annulation moins de [délai] avant, l’acompte n’est pas rendu : je garde ton acompte de [acompte]. Merci !"
+  };
+  window.__msgAcompteBase = BASE_AC;
   const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const tel = t => String(t || "").replace(/[^\d+]/g, "");
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -19,13 +25,16 @@
 
   /* le texte de base de la pro (ou celui de Loginail), rempli pour cette cliente */
   const texte = (r, c, f) => {
-    const R = regles(), t = String(R.msgAnnul || "").trim() || BASE[R.tutoie === "Tu" ? "Tu" : "Vous"];
+    const R = regles(), tu = R.tutoie === "Tu" ? "Tu" : "Vous", ac = +f.ac > 0 && !(+f.m > 0);
+    /* acompte gardé, rien en plus : le message « acompte conservé » ; acompte gardé + une différence : le message des frais + une phrase sur l'acompte */
+    let t = ac ? (String(R.msgAcompte || "").trim() || BASE_AC[tu]) : (String(R.msgAnnul || "").trim() || BASE[tu]);
+    if (+f.ac > 0 && !ac && !/\[acompte\]/.test(t)) t += tu === "Tu" ? " Je garde aussi ton acompte de [acompte]." : " Votre acompte de [acompte] est aussi conservé.";
     const d = new Date(r.debut), p = String(c.prenom || "").trim(), salon = String((S.profil && S.profil.nom_salon) || "").trim();
     const j0 = new Date(); j0.setHours(0, 0, 0, 0); const ec = Math.round((new Date(d).setHours(0, 0, 0, 0) - j0) / 864e5);
     const jour = (ec === 0 ? "d’aujourd’hui" : ec === 1 ? "de demain" : "du " + d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })) + " à " + heure(d);
     return t.replace(/\s*\[prénom\]/g, p ? " " + p : "").replace(/^\s+/, "")
       .replace(/\s*chez \[salon\]/g, salon ? " chez " + salon : "").replace(/\[salon\]/g, salon)
-      .replace(/\[jour et heure\]/g, jour).replace(/\[frais\]/g, f.eu).replace(/\[délai\]/g, f.delai);
+      .replace(/\[jour et heure\]/g, jour).replace(/\[frais\]/g, f.eu || "").replace(/\[acompte\]/g, f.acEu || "").replace(/\[délai\]/g, f.delai);
   };
 
   const st = document.createElement("style");
