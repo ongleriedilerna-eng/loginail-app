@@ -24,6 +24,6 @@
       const a = Math.max(p[0], OUV), b = Math.min(p[1], FERM); if (b - a < 15) return h;
       const M = PS.morceaux(a, b, PS.occ(S.jour)); if (!M.length) return h;
       const pl = (u, v) => `top:calc(${((u - OUV) / 30).toFixed(3)} * var(--plh, ${R}px));height:calc(${((v - u) / 30).toFixed(3)} * var(--plh, ${R}px))`;
-      return h.replace(/(<div class="pap"[^>]*>)/, "$1" + M.map(([u, v]) => `<div class="v-pause ps-gl" role="button" aria-label="Ta pause, à faire glisser avec le doigt" data-a="${p[0]}" data-z="${g.z}" style="${pl(u, v)}">${v - u >= 30 ? PS.texte(p[0], p[1], true) : "<b>Pause</b>"}</div>`).join(""));
+      return h.replace(/(<div class="pap"[^>]*>)/, "$1" + M.map(([u, v]) => `<div class="v-pause ps-gl" role="button" aria-label="Ta pause, à faire glisser avec le doigt" data-a="${p[0]}" data-u="${u}" data-z="${g.z}" style="${pl(u, v)}">${v - u >= 30 ? PS.texte(p[0], p[1], true) : "<b>Pause</b>"}</div>`).join(""));
     } catch (e) { return h; } };
 })();
