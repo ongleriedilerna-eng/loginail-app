@@ -49,7 +49,7 @@ h1{font-weight:300;font-size:30px;text-align:center;margin:6px 0 20px}
         ${(d.lignes || []).map(l => `<div class="l"><span>${esc(l.nom)} · ${l.qte || 1}</span><b>${eur(l.prix * (l.qte || 1))}</b></div>`).join("")}
         <div class="l t"><span>Total TTC</span><b>${eur(k.total)}</b></div>
         ${+k.acompte ? `<div class="l g"><span>Acompte déjà payé</span><b>− ${eur(k.acompte)}</b></div>` : ""}
-        <div class="l g"><span>Payé au salon ${esc(MOY[k.moyen] || "")}</span><b>${eur(k.paye)}</b></div>
+        <div class="l g"><span>${d.paye_par && d.paye_par.par === "lien" ? "Payé par " + esc(d.paye_par.nom || "lien") : "Payé au salon " + esc(MOY[k.moyen] || "")}</span><b>${eur(k.paye)}</b></div>
         <div class="pied">${d.tvaNon === false ? "" : "TVA non applicable, art. 293 B du CGI · "}${d.siret ? "SIRET " + esc(d.siret) : ""}</div></div>
       <p class="astuce">Pour le garder : faites une capture d’écran, ou touchez le bouton.</p>
       <button class="btn" onclick="print()">Enregistrer en PDF</button>

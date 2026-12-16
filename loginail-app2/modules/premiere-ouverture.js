@@ -278,6 +278,7 @@
     actif: () => !!E.querySelector(".po"),
     /* son site fait à la 1re ouverture (gardé dans le téléphone) : c'est lui qui est rangé dans son compte après le paiement */
     aCreer: async () => ["choix", "compte", "code"].includes(PO.ecran) ? await avantAbo() : null,   /* juste après le compte, pas aux ouvertures suivantes */
+    justeApresCompte: () => ["choix", "compte", "code"].includes(PO.ecran),   /* 15/12 : sans attendre (abonnement.js) */
     veutEnLigne: v => { try { if (v === false) localStorage.removeItem(EK); else return localStorage.getItem(EK) === "1"; } catch (e) {} return false; },
     brouillon: () => { if (!lis().fait) return null; try { const b = JSON.parse(localStorage.getItem("loginail-brouillon")); return b && b.nom ? b : null; } catch (e) { return null; } },
     montre, lis,

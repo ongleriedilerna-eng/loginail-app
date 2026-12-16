@@ -1,6 +1,7 @@
 /* ===== 07/12 (Marie : « quelle est la différence entre annuler et supprimer ? » puis « vas-y essaie un truc ») =====
    Sous « Annuler son rendez-vous » et « Supprimer le rendez-vous », une petite phrase grise dit ce qui se passe pour la cliente :
-   annuler = elle est prévenue (e-mail) et ça reste dans sa fiche ; supprimer = une erreur, elle n'est pas prévenue. */
+   annuler = elle est prévenue (e-mail) et ça reste dans sa fiche ; supprimer = une erreur, elle n'est pas prévenue.
+   15/12 nuit (D305) : ces phrases s'affichent sous les lignes de la bulle du bas (bulle-rdv.js, lues par fiche-rdv.js). */
 (function () {
   const F = "html.v9 body #E .feuille.eg-rdv.r5";
   const st = document.createElement("style");
@@ -13,7 +14,7 @@ ${F} .petits>.as-2l .as-sous{display:block;font:400 13px/1.3 Jost,sans-serif;col
     const r = (S.rdv || []).concat(S.cloche || [], S.tous || []).find(x => x.id === id); if (!r || !r.cliente_id) return "";
     const c = (S.clientes || []).find(x => x.id === r.cliente_id), mail = c && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((c.email || "").trim());
     if (new Date(r.debut) <= new Date()) return "Il reste dans sa fiche, marqué annulé";
-    return mail ? "Un e-mail part pour prévenir" : "Pas d’e-mail : tu la préviens toi-même";
+    return mail ? "Un e-mail part pour prévenir" : window.__smsAnnulPrevu && __smsAnnulPrevu(r) ? "Pas d’e-mail : un SMS tout prêt t’est proposé" : "Pas d’e-mail : tu la préviens toi-même";
   };
   const pose = (b, t) => { if (!b || !t || b.querySelector(".as-sous")) return; b.classList.add("as-2l"); b.insertAdjacentHTML("beforeend", `<span class="as-sous">${t}</span>`); };
   new MutationObserver(() => {

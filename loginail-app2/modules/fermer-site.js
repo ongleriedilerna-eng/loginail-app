@@ -2,7 +2,7 @@
    Marie : « quand j'appuie sur le chiffre du calendrier, en jour / 3 jours / semaine, il faut que ça me propose si je veux fermer
    ce jour de mon salon sur le site, pour pas qu'on puisse réserver ».
    - 3 jours et Semaine : toucher la date en haut d'une colonne = petite fenêtre « Fermer ce jour sur mon site » (ou « Rouvrir »)
-     + « Voir ma journée » (ce que faisait le toucher avant).
+     (« Voir ma journée » enlevé le 15/12 : Marie écarte deux doigts pour voir le jour).
    - Jour : toucher le chiffre du jour DÉJÀ choisi (le rond foncé) = la même fenêtre ; toucher un autre chiffre change de jour, comme avant.
    - Toucher un bloc « Fermé » du planning = la même fenêtre, avec « Rouvrir ce jour sur mon site » (avant : « Annuler le rendez-vous »).
    Fermer = un bloc « Fermé » sur toute la journée (exactement comme la grande fenêtre « Fermer mon salon », suite.js) :
@@ -29,14 +29,17 @@
     return { fermes: L.filter(r => !r.cliente_id && FERME_RE.test(r.titre || "")), n: L.filter(r => r.cliente_id).length };
   }
 
-  async function feuille(d, voir) {
+  /* 15/12 nuit (Marie : « le voir ma journée, enlève-le parce que ça sert à rien. Si je veux voir ma journée, j'ai qu'à agrandir ») :
+     plus de « Voir ma journée » dans cette fenêtre (3 jours, Semaine, bloc « Fermé ») ; pour voir le jour, elle écarte deux doigts.
+     15/12 nuit aussi (Marie : « dans Partager mes dispos, quand je clique en haut du chiffre du jour, je peux fermer le jour ») :
+     le même contenu s'ouvre par-dessus la page « Partager mes dispos » (mes-dispos.js, window.fsJour) ; o = ce que la page fait après. */
+  async function contenu(d, o) {
     const { fermes, n } = await lireJour(d);
-    ICI = { d, voir, fermes };
+    ICI = { d, fermes, o: o || null };
     const tout = fermes.some(entier), partiel = !tout && fermes.length > 0;
     const moment = partiel ? (fermes.every(r => new Date(r.debut).getHours() >= 12) ? "l’après-midi" : fermes.every(r => new Date(r.fin).getHours() <= 13) ? "le matin" : "une partie de la journée") : "";
     const qui = n ? `${n} rendez-vous` : "Personne pour l’instant";
     const garde = n ? (n > 1 ? " Tes clientes gardent leur rendez-vous." : " Ta cliente garde son rendez-vous.") : "";
-    const VOIR = voir ? `<button class="btn clair fs-b" data-fs="voir">Voir ma journée</button>` : "";
     /* 11/12 (autre session, Marie : « même si ce jour-là est fermé, je devrais pouvoir noter des rdv à la main ») : gardé ici aussi */
     const NOTER = typeof window.ouvreNouveauRdv === "function" ? `<button class="btn clair fs-b" data-fs="noter">Noter un rendez-vous ce jour-là</button>` : "";
     /* 12/12 (Marie : « fermer ce jour et 2-3 jours à côté ») : la grande fenêtre « Fermer mon salon » (suite.js), en Mois, ce jour déjà choisi ;
@@ -45,22 +48,26 @@
     let corps;
     if (tout) corps = `<div class="sous">Fermé sur ton site</div>
       <div class="jc-note fs-t">Ton site ne prend aucune réservation ce jour-là. Toi, tu peux toujours noter une cliente.</div>
-      <button class="btn fs-b" data-fs="rouvre">Rouvrir ce jour sur mon site</button>${NOTER}${VOIR}`;
+      <button class="btn fs-b" data-fs="rouvre">Rouvrir ce jour sur mon site</button>${NOTER}`;
     else if (partiel) corps = `<div class="sous">${qui} · fermé ${moment} sur ton site</div>
       <div class="jc-note fs-t">Ton site ne prend personne ${moment}.${garde}</div>
       <button class="btn fs-b" data-fs="ferme">Fermer toute la journée sur mon site</button>
-      <button class="btn clair fs-b" data-fs="rouvre">Rouvrir ${moment} sur mon site</button>${PLUS}${NOTER}${VOIR}`;
+      <button class="btn clair fs-b" data-fs="rouvre">Rouvrir ${moment} sur mon site</button>${PLUS}${NOTER}`;
     else corps = `<div class="sous">${qui}</div>
       <div class="jc-note fs-t">Si tu le fermes, ton site ne prend plus de réservation ce jour-là.${garde} Toi, tu peux toujours noter une cliente.</div>
-      <button class="btn fs-b" data-fs="ferme">Fermer ce jour sur mon site</button>${PLUS}${VOIR}`;
-    ouvre(`<h3 class="fs-titre">${esc(nomJ(d))}</h3>${corps}`);
+      <button class="btn fs-b" data-fs="ferme">Fermer ce jour sur mon site</button>${PLUS}`;
+    return corps;
   }
+  const titre = d => `<h3 class="fs-titre">${esc(nomJ(d))}</h3>`;
+  async function feuille(d) { const c = await contenu(d); ouvre(titre(d) + c); }
+  window.fsJour = { titre, contenu };
 
   async function recharge(msg) {
-    ferme();
+    const o = ICI && ICI.o;
+    if (!o) ferme();
     try { await chargeSemaine(); } catch (x) { console.error(x); }
     try { chargeVisites(); } catch (x) {}
-    rendu(); dit(msg);
+    rendu(); if (o) o.fin(); dit(msg);
   }
 
   async function fermerJour(d, btn) {
@@ -88,31 +95,26 @@
     const tj = t.closest('.vue.on[data-p="ag"] .av-tj[data-av-j]');
     const sj = !tj && t.closest('.vue.on[data-p="ag"] .semaine button[data-jour].on');
     const bl = !tj && !sj && t.closest('.vue.on[data-p="ag"] [data-rdv]');
-    let d = null, voir = false;
-    if (tj) { d = new Date(tj.dataset.avJ); voir = true; }
+    let d = null;
+    if (tj) d = new Date(tj.dataset.avJ);
     else if (sj) d = new Date(sj.dataset.jour);
     else if (bl) {
       const r = (S.tous || []).concat(S.rdv || []).find(x => x && String(x.id) === bl.dataset.rdv);
       if (!r || r.cliente_id || !FERME_RE.test(r.titre || "")) return;
-      d = new Date(r.debut); voir = !E.querySelector('.vue.on[data-p="ag"] .pap');
+      d = new Date(r.debut);
     }
     else return;
     if (isNaN(d) || debutJ(d) < debutJ(new Date())) return;   /* un jour passé : le geste d'avant */
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-    feuille(d, voir).catch(x => { console.error(x); dit("Oups, ça n’a pas marché. Réessaie."); });
+    feuille(d).catch(x => { console.error(x); dit("Oups, ça n’a pas marché. Réessaie."); });
   }, true);
 
   document.addEventListener("click", async e => {
     const a = e.target.closest && e.target.closest("[data-fs]"); if (!a || !ICI) return;
     e.stopPropagation(); e.preventDefault();
     const k = a.dataset.fs, d = ICI.d;
-    if (k === "voir") {
-      ferme(); passe = true;
-      try { const iso0 = debutJ(d).getTime(), b = [...E.querySelectorAll('.vue.on[data-p="ag"] .av-tj[data-av-j]')].find(x => debutJ(new Date(x.dataset.avJ)).getTime() === iso0); if (b) b.click(); else { S.jour = new Date(d); rendu(); } }
-      finally { passe = false; }
-      return;
-    }
-    if (k === "noter") { ICI = null; ferme(); return window.ouvreNouveauRdv(null, null, null, { jourChoisi: debutJ(d) }); }
+    /* depuis Partager mes dispos : la page reste dessous (o.quitte enlève seulement la petite fenêtre) */
+    if (k === "noter") { const o = ICI.o; ICI = null; if (o) o.quitte(); else ferme(); return window.ouvreNouveauRdv(null, null, null, { jourChoisi: debutJ(d) }); }
     if (occupe) return; occupe = true; a.disabled = true;
     try { if (k === "ferme") await fermerJour(d, a); else if (k === "rouvre") await rouvrirJour(d, a); }
     finally { occupe = false; }

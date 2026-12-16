@@ -164,6 +164,9 @@
       if (!px) btns.insertAdjacentHTML("beforebegin", `<button class="dt-plt" data-dtplt="${esc(r.id)}">À payer la prochaine fois ?</button>`);
       return; }
     { const px = E.querySelector(".fc .dt-plt"); if (px) px.remove(); }
+    /* 15/12 (Marie : « y a 2 fois, donc c'est un bug ») : la fiche montre déjà « À récupérer : 25 € · C'est payé » juste au-dessus
+       (feuilleRdv, plus haut). Cette ligne-ci ne sert plus que si ce bandeau n'est pas là : jamais les deux à la fois. */
+    if (E.querySelector(".fc .dt-ban")) { if (ex) ex.remove(); return; }
     const pour = l.map(d => d.q).filter(Boolean).join(" · "), h = `<span>💸 À récupérer aussi : <b>${esc(eu(total(l)))}</b>${pour ? `<small>${esc(pour)}</small>` : ""}</span><button data-dtall="${esc(c.id)}">Payé</button>`;
     if (ex) { if (ex._h !== h) { ex.innerHTML = h; ex._h = h; } return; }
     const d = document.createElement("div"); d.className = "dt-bas"; d.innerHTML = h; d._h = h; btns.parentElement.insertBefore(d, btns);

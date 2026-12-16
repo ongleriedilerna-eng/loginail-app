@@ -118,7 +118,12 @@
   const prochains = () => { const t = []; const d = new Date(); d.setHours(0, 0, 0, 0);
     for (let k = 0; k < 14; k++) { const x = new Date(d); x.setDate(d.getDate() + k); const j = (x.getDay() + 6) % 7; t.push({ date: x, j, h: BR.horaires?.[j] || null }); } return t; };
   /* 14/12 PAUSE DU MIDI SOUPLE (sql/62) : MÊME règle que le site des salons (site loginail-creer/resa-simu.js) et l'appli (pause-souple.js) */
-  const pauseDuJour = (h, k, P, liste) => { if (!/^\d{1,2}:\d\d/.test(h.pd || "") || !/^\d{1,2}:\d\d/.test(h.pf || "")) return null;   /* pas de pause ce jour-là */
+  /* 15/12 nuit (Marie : « enlever ma pause ou modifier ma pause », « 30 minutes, 1 heure, 1 h 30, 2 heures ») : la pause d'UN jour posée dans l'appli
+     (pause-souple.js, sql/65) : BR.pauses["AAAA-MM-JJ"] = "735+60" (début + durée, même un jour sans « Je ferme le midi ») ou "non" (pas de pause ce jour-là) ;
+     "735" (début, durée habituelle) reste lu plus bas comme avant. */
+  const pauseDuJour = (h, k, P, liste) => { const o0 = String((BR.pauses || {})[k] ?? ""); if (o0 === "non") return null;
+    const m0 = /^(\d{1,4})\+(\d{1,4})$/.exec(o0); if (m0 && +m0[2] > 0) return [+m0[1], +m0[1] + +m0[2]];
+    if (!/^\d{1,2}:\d\d/.test(h.pd || "") || !/^\d{1,2}:\d\d/.test(h.pf || "")) return null;   /* pas de pause ce jour-là */
     const pd = minutes(h.pd), pf = minutes(h.pf); if (!(pf > pd)) return null;
     const z = pf - pd, o = (BR.pauses || {})[k]; if (/^\d{1,4}$/.test(String(o ?? ""))) return [+o, +o + z];
     const ouv = h.d ? minutes(h.d) : 0, fer = h.f ? minutes(h.f) : 1440, w0 = Math.max(ouv, pd - 60), w1 = Math.min(fer, pf + 60); if (w1 - w0 < z) return [pd, pf];

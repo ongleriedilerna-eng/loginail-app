@@ -13,6 +13,20 @@
   document.head.appendChild(st);
   const PLUS = [0, 15, 30, 45];
   window.plusCliente = c => Math.max(0, Math.min(120, +(c && c.minutes_en_plus) || 0));
+  /* 16/12 (Marie : « j'ai voulu mettre une fille à 15h45 pour la réparation d'un ongle, ça m'a mis que l'horaire avait été pris, alors que c'est 15 minutes
+     et la prochaine cliente était à 16h ») : sa fiche disait « + 15 min » → 15 h 45 – 16 h 15, ça touchait la cliente de 16 h, et l'appli disait
+     « Cette heure vient d'être prise ». Même règle que le serveur pour les réservations en ligne (sql/38) : le temps en plus ne fait JAMAIS refuser
+     un rendez-vous, il s'arrête à la cliente suivante. Rend les minutes en plus qui tiennent (0 si la suivante arrive pile à la fin de la prestation).
+     autres = les rendez-vous du jour ; sauf = l'id du rendez-vous lui-même (Modifier) ; les jours fermés « Fermé… » / « 🔒 … » ne comptent pas. */
+  window.plusQuiTient = (finPresta, tp, autres, sauf) => {
+    tp = Math.max(0, +tp || 0); if (!tp) return 0;
+    const f = +finPresta, bout = f + tp * 60000;
+    const ferme = r => !r.cliente_id && /^(Fermé|🔒)/.test(String(r.titre || ""));
+    let stop = bout;
+    (autres || []).forEach(r => { if (!r || r.id === sauf || r.statut === "annule" || ferme(r)) return;
+      const a = +new Date(r.debut), b = +new Date(r.fin); if (b > f && a < stop) stop = Math.max(f, a); });
+    return Math.max(0, Math.floor((stop - f) / 60000));
+  };
   const laCliente = () => { const id = window.__ficheId && __ficheId(); return id && S.clientes.find(x => x.id === id); };
   const bloc = c => { const v = plusCliente(c), p = esc(c.prenom || "elle");
     return `<div class="fi-k">Le temps qu’il lui faut</div><div class="tpl-ch">${PLUS.map(m => `<button data-tp="${m}" class="${v === m ? "on" : ""}">${m ? "+ " + m + " min" : "Normal"}</button>`).join("")}</div>

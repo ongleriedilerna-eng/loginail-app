@@ -20,7 +20,12 @@
   st.textContent = `#E .vue::before{content:"";position:absolute;left:0;top:0;width:1px;height:calc(100% + 1px);pointer-events:none;visibility:hidden}
   #E .vue.tire-x>*{translate:0 var(--tire,0px)}
   /* 25/11 : avec « Afficher mon fond en haut », le fond reste en place et le contenu glisse dessus */
-  #E .vue.tire-x>.v-ban{translate:none}
+  #E .vue.tire-x>.v-ban,#E .vue.tire-x>.v9-photo{translate:none}
+  /* 15/12 (Marie : « quand je descends le pouce, il y a le bleu qui s'affiche » en Accueil et Réglages avec le fond, et au-dessus de la photo de Mon site) :
+     pendant le rebond de l'iPhone en haut, le fond (ou la photo) se fixe en haut de l'écran et le haut de la page reste peint derrière :
+     seul le contenu descend, comme dans le Planning. Voir fixeHaut() plus bas. */
+  #E .vue.fixe-haut{background:none!important}
+  #E .vue.fixe-haut>.v-ban,#E .vue.fixe-haut>.v9-photo{position:fixed!important}   /* (sans toucher à leur animation : la photo referait son fondu à la fin) */
   /* 05/12 : le haut de Clientes est une boîte « ouverte » (display:contents, plus-fin.js) : on fait descendre ce qu'il y a dedans */
   #E .vue[data-p="cl"].tire-x>.v-haut-cl>*{translate:0 var(--tire,0px)}
   .roue{position:absolute;left:50%;top:0;z-index:60;width:24px;height:24px;margin-left:-12px;pointer-events:none;opacity:0;transition:opacity .2s,scale .25s cubic-bezier(.3,0,.2,1)}
@@ -148,6 +153,30 @@
     else if (suit) { if (!R().classList.contains("tourne")) R().style.opacity = 0; va(0, vitesse()); }   /* 12/12 : elle remonte d'où elle est, avec l'élan du doigt */
     else { if (!R().classList.contains("tourne")) R().style.opacity = 0; cur = 0; }   /* l'iPhone la fait remonter tout seul */
   };
+  /* 15/12 : le haut qui reste en place pendant le rebond de l'iPhone (page tirée sous zéro).
+     Sans JavaScript qui suit le doigt (il aurait une image de retard) : on change seulement la façon de peindre, une fois au début du rebond,
+     une fois à la fin. Le fond et la photo passent « fixes » (l'iPhone ne les fait plus descendre), le dégradé du haut de la page est peint
+     sur l'écran derrière elle (au même endroit qu'au repos) : rien ne saute, et le bleu ne se voit plus au-dessus. */
+  const FIXE = ":scope>.v-ban,:scope>.v9-photo", PEINT = ["backgroundImage", "backgroundPosition", "backgroundSize", "backgroundRepeat", "backgroundColor", "backgroundAttachment"];
+  let fv = null, fraf = 0;
+  const fixeOff = () => { cancelAnimationFrame(fraf); const v = fv; fv = null; PEINT.forEach(k => { E.style[k] = ""; });
+    if (!v) return; v.classList.remove("fixe-haut"); v.querySelectorAll(FIXE).forEach(d => { ["top", "left", "right", "width"].forEach(k => { d.style[k] = ""; }); }); };
+  const fixeOn = (v, essai) => {
+    if (fv === v) return; if (fv) fixeOff();
+    const c = getComputedStyle(v), r = v.getBoundingClientRect();
+    PEINT.forEach(k => { E.style[k] = c[k]; }); E.style.backgroundAttachment = "scroll";
+    const ds = [...v.querySelectorAll(FIXE)];
+    ds.forEach(d => { Object.assign(d.style, { top: r.top + "px", left: r.left + "px", right: "auto", width: v.clientWidth + "px" }); });
+    v.classList.add("fixe-haut"); fv = v;
+    ds.forEach(d => { const q = d.getBoundingClientRect(), z = (q.width / (d.offsetWidth || q.width)) || 1, dy = (r.top - q.top) / z, dx = (r.left - q.left) / z;   /* appli zoomée (ordinateur) : on recale */
+      if (Math.abs(dy) > .5 || Math.abs(dx) > .5) Object.assign(d.style, { top: parseFloat(d.style.top) + dy + "px", left: parseFloat(d.style.left) + dx + "px" }); });
+    if (essai) return;
+    const k = () => { if (!fv) return; if (!fv.isConnected || !fv.classList.contains("on") || fv.scrollTop > -.5) { fixeOff(); return; } fraf = requestAnimationFrame(k); };
+    fraf = requestAnimationFrame(k); };
+  window.__fixeHaut = { on: v => fixeOn(v || E.querySelector(".vue.on"), true), off: fixeOff };   /* pour les essais sur ordinateur (pas de rebond) */
+  document.addEventListener("scroll", e => { const t = e.target; if (t && t.classList && t.classList.contains("vue") && t.classList.contains("on") && t.scrollTop < -.5) fixeOn(t); }, true);
+  E.addEventListener("touchmove", () => { const v = E.querySelector(".vue.on"); if (v && v.scrollTop < -.5) fixeOn(v); }, { passive: true });
+
   E.addEventListener("touchend", fin, { passive: true });
   E.addEventListener("touchcancel", fin, { passive: true });
 

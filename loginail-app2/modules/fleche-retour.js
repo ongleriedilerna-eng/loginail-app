@@ -33,11 +33,15 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
     if (!f) return "";
     const h = f.querySelector("h1,h2,h3,.fi-nom");
     const t = (h ? h.textContent : "").trim().replace(/\s+/g, " ").slice(0, 60);
-    return t + "|" + (f.querySelector(":scope>.fi-sw") ? "fiche" : f.querySelector(".fiche-t") ? "rdv" : "");
+    if (f.querySelector(":scope>.fi-sw")) return t + "|fiche";
+    /* 16/12 : un rendez-vous = son nom ET son numéro. Avant, deux rendez-vous de la même cliente avaient la même signature :
+       Planning → un rendez-vous → son nom → « Ses visites » → une autre visite = « on revient au 1er » → plus de flèche */
+    if (f.querySelector(".fiche-t")) { const b = f.querySelector("[data-id]"); return t + "|rdv" + (b ? "#" + b.dataset.id : ""); }
+    return t + "|";
   }
 
   /* ---------- la pile ---------- */
-  let PILE = [], ICI = null, RET = false;   /* ICI = la fenêtre à l'écran : { sig, appel, noeuds, cls, y } */
+  let PILE = [], ICI = null, RET = false, AVANCE = 0;   /* ICI = la fenêtre à l'écran : { sig, appel, noeuds, cls, y } */
   const vide = () => { PILE = []; ICI = null; };
   window.__rfPile = () => ({ pile: PILE.map(p => p.sig + (p.appel ? " [" + p.appel.k + "]" : "")), ici: ICI && ICI.sig });   /* (pour les essais) */
   function regarde() {
@@ -45,16 +49,25 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
     const f = fc(), x = croix(f); if (!f || !x) return;
     const sig = signe(f), appel = x.__rfAppel || null;
     /* même croix = même fenêtre (un module a seulement changé son titre, ex. « Prestations et prix » → « Mes prestations ») */
-    if (ICI && (ICI.x === x || ICI.sig === sig)) { ICI.x = x; ICI.sig = sig; ICI.noeuds = [...f.children]; ICI.cls = feuille().className; if (appel) ICI.appel = appel; return; }
+    if (ICI && (ICI.x === x || ICI.sig === sig)) { ICI.x = x; ICI.sig = sig; ICI.noeuds = [...f.children]; ICI.cls = feuille().className; ICI.fcl = f.className; if (appel) ICI.appel = appel; return; }
     if (RET) { PILE.pop(); RET = false; }                         /* on vient de toucher ‹ : c'est la fenêtre d'avant */
+    else if (AVANCE && ICI && Date.now() - AVANCE < 1500) { PILE.push(ICI); if (PILE.length > 8) PILE = PILE.slice(-8); }   /* une visite touchée dans la fiche : toujours par-dessus */
     else {
       const i = PILE.findIndex(p => p.sig === sig);
       if (i >= 0) PILE = PILE.slice(0, i);                       /* on est revenu sur une fenêtre d'avant (Enregistrer…) */
       else if (ICI) PILE.push(ICI);                              /* une nouvelle fenêtre par-dessus */
       if (PILE.length > 8) PILE = PILE.slice(-8);
     }
-    ICI = { x, sig, appel, noeuds: [...f.children], cls: feuille().className, y: 0 };
+    AVANCE = 0;
+    ICI = { x, sig, appel, noeuds: [...f.children], cls: feuille().className, fcl: f.className, y: 0 };
   }
+  /* 16/12 (Marie : « quand je clique sur Ses visites, je veux quand même avoir une flèche de retour ») : une visite touchée dans
+     « Ses visites » ouvre TOUJOURS une nouvelle fenêtre par-dessus la fiche, même si c'est le rendez-vous d'où on venait
+     (Planning → ce rendez-vous → son nom → cette même visite) : ‹ ramène à la fiche, puis au rendez-vous de départ */
+  document.addEventListener("click", e => {
+    const v = e.target.closest && e.target.closest(".feuille .fc .fi-lg[data-rdv]");
+    if (v && ICI && /\|fiche$/.test(ICI.sig)) AVANCE = Date.now();
+  }, true);
 
   /* les fonctions qui ouvrent une fenêtre : on note sur la croix « qui m'a ouverte, avec quoi », pour pouvoir la rouvrir à jour */
   let prof = 0;
@@ -77,6 +90,8 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
   const cible = f => {
     if (!f || !ouvert()) return null;
     if (f.querySelector("[data-retour]")) return "repere";      /* Modifier un rendez-vous (app2.js fermeOuRetour) */
+    /* 16/12 : « Nouveau rendez-vous », créneaux dépliés par « Quand » : ‹ les replie d'abord (nouveau-rdv.js __nrReplie) */
+    if (window.__nrSousEtape && window.__nrSousEtape()) return "nr";
     return PILE.length ? "pile" : null;
   };
   function pose() {
@@ -115,7 +130,10 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
     const z = feuille(); if (!z || z.scrollTop > 2) return;
     const ar = a.getBoundingClientRect(); let haut = Infinity;
     f.querySelectorAll("*").forEach(n => {
-      if (n === a || n === x || a.contains(n) || x.contains(n) || n.closest(".rf-place,.cb-bande") || n.querySelector("*:not(br,b,i,em,small,span)")) return;
+      if (n === a || n === x || a.contains(n) || x.contains(n) || n.closest(".rf-place,.cb-bande")) return;
+      /* 15/12 : un titre qui porte son propre texte compte, même avec un bouton dedans (fiche d'une cliente : « Clara Girard » + le crayon ;
+         avant, il était sauté et la flèche se posait sur la 1re lettre du nom) */
+      if (n.querySelector("*:not(br,b,i,em,small,span)") && ![...n.childNodes].some(c => c.nodeType === 3 && c.nodeValue.trim())) return;
       const r = n.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(n).visibility === "hidden") return;
       if (r.left < ar.right + 6 && r.right > ar.left && r.top < ar.bottom + 4 && r.bottom > ar.top) haut = Math.min(haut, r.top);
     });
@@ -154,7 +172,7 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
     }
     if (!fait) {                                                   /* sans fonction : la fenêtre telle qu'on l'avait laissée */
       const f = fc(), z = feuille(); if (!f || !z) return;
-      f.replaceChildren(...p.noeuds.filter(n => !n.matches || !n.matches(".rf-ret,.rf-place"))); z.className = p.cls;
+      f.replaceChildren(...p.noeuds.filter(n => !n.matches || !n.matches(".rf-ret,.rf-place"))); z.className = p.cls; if (p.fcl) f.className = p.fcl;   /* 16/12 : la boîte reprend aussi ses marques */
     }
     regarde();
     const z = feuille(); if (z && p.y) aSaPlace(z, p.y);
@@ -174,6 +192,7 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
     e.stopPropagation(); e.preventDefault(); quitteCase();
     if (!t.classList.contains("rf-ret")) { vide(); return ferme(); }          /* × : tout fermer */
     if (c === "repere") { fermeOuRetour(); glisse(); return; }               /* ‹ : la fenêtre d'avant */
+    if (c === "nr") { if (window.__nrReplie()) { glisse(); plusTard(); } return; }   /* ‹ : replie les créneaux, retour au résumé */
     /* une prestation ou une option (fix-reglages.js R-27) : sa propre croix revient déjà à la liste, et demande
        « Quitter sans enregistrer ? » si elle a écrit quelque chose → la flèche fait exactement ça */
     if (f.querySelector('[data-cs-ok="presta"]')) { RET = true; PASSE = true; try { croix(f).click(); } finally { PASSE = false; } return; }

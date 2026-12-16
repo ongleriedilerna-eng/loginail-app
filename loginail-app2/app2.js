@@ -83,7 +83,10 @@ async function partageFichier(blob, nom, fait) { try { const f = new File([blob]
 let dit = t => { const z = $(".toast", E); if (!z) return; z.textContent = t; z.classList.add("on"); clearTimeout(z._t); z._t = setTimeout(() => z.classList.remove("on"), 2200); };
 /* 18/11 (Marie, D4 + D5) : l'adresse qu'on partage. Son .fr dès qu'il est en service (après le 1er paiement) ; sinon, pendant le mois offert, loginail.fr/nom-du-salon */
 const lienDuSite = st => { if (!st || !st.slug) return ""; const d = String((st.donnees && st.donnees.domaine) || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, ""); return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d) ? "https://" + d : "https://loginail.fr/" + st.slug; };
-const ouvre = h => { $(".feuille .fc", E).innerHTML = '<button class="fe-x" data-a="fermer" aria-label="Fermer">×</button>' + h; E.classList.add("fe"); $(".feuille", E).scrollTop = 0; };
+/* 16/12 (Marie : « nouveau bug », ‹ et × coupés au bord, ‹ collée au nom) : une fenêtre neuve repart d'une boîte propre. Avant, la boîte gardait
+   les marques de la fenêtre d'avant (v9-fc de la fiche d'une cliente, v9-mod de Modifier…) : fiche → ‹ → rendez-vous = la croix mesurée avec
+   les bords de la fiche, collée au bord droit ; puis la fiche suivante mesurée avec ceux du rendez-vous. */
+const ouvre = h => { const fc = $(".feuille .fc", E); fc.className = "fc"; for (const k of Object.keys(fc.dataset)) delete fc.dataset[k]; fc.removeAttribute("style"); fc.innerHTML = '<button class="fe-x" data-a="fermer" aria-label="Fermer">×</button>' + h; E.classList.add("fe"); $(".feuille", E).scrollTop = 0; };
 /* 21/11 (Marie, iPhone : « j'ai ajouté une cliente, je ne peux plus aller sur Clientes ») : sur iPhone, toucher « Ajouter » ne quitte pas la case
    où on écrivait ; la fenêtre partait avec la case encore active (clavier, écran décalé, touchers à côté). On quitte la case et on remet l'écran en place. */
 const ecranEnPlace = () => setTimeout(() => { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; if (window.scrollX || window.scrollY) window.scrollTo(0, 0); }, 120);
@@ -164,6 +167,8 @@ function ecranConnexion(envoye) {
 /* ---------- les données ---------- */
 async function chargeTout() {
   await envoieSite(); const version = _version;   /* d'abord ce qui attend de partir */
+  /* 15/12 (ouverture lente) : la semaine se lit EN MÊME TEMPS que le profil, les clientes et le site (avant : après eux = une attente de plus) */
+  const semaine = chargeSemaine(); semaine.catch(() => {});
   const [p, pr, cl, st] = await Promise.all([
     sb.from("profils").select("*").eq("id", S.user.id).maybeSingle(),
     sb.from("prestations").select("*").order("ordre").order("cree_le"),
@@ -172,7 +177,7 @@ async function chargeTout() {
   if (p.error || pr.error || cl.error) throw p.error || pr.error || cl.error;
   S.profil = p.data || {}; S.prestations = pr.data || []; S.clientes = cl.data || []; if (!st.error) S.site = st.data || null;   /* 04/12 (T-46) : une lecture du site ratée ne fait plus croire « pas de site » */
   if (!_aEnvoyer && version === _version && S.site && S.site.donnees && S.site.donnees.nom) { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(S.site.donnees)); window.__pasSync = 0; }
-  await chargeSemaine(); chargeVisites();
+  await semaine; chargeVisites();
 }
 /* 22/11 (liste unique) : l'agenda lit la liste du site, donc on la relit aussi au retour dans l'appli et en tirant pour actualiser */
 async function rafraichitSite() {
@@ -359,8 +364,8 @@ function vueReglages() {
     + `<div class="k">Mon compte</div><div class="liste">${window.__abo ? window.__abo.ligneReglages(L) : ""}${L("Se déconnecter", "", "deco", "")}</div>`;
 }
 async function exporteDonnees() {
-  const t = ["profils", "prestations", "clientes", "rendez_vous", "tickets", "sites"], out = { exporte_le: new Date().toISOString(), compte: S.user.email };
-  for (const n of t) { const { data, error } = await toutLire(() => sb.from(n).select("*")); if (error) return oups(error); out[n] = data; }   /* 04/12 (T-50) : par pages, l'export est complet */
+  const t = ["profils", "prestations", "clientes", "rendez_vous", "tickets", "sites", "notes_pro"], out = { exporte_le: new Date().toISOString(), compte: S.user.email };
+  for (const n of t) { const { data, error } = await toutLire(() => sb.from(n).select("*")); if (error) { if (n === "notes_pro") continue; return oups(error); } out[n] = data; }   /* 16/12 : « Mes notes » (sql/72) ; ignoré tant que la table n'existe pas */   /* 04/12 (T-50) : par pages, l'export est complet */
   partageFichier(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }), "mes-donnees-loginail-" + new Date().toISOString().slice(0, 10) + ".json", "Tes données sont téléchargées ✓");
 }
 function feuilleSuppr() {
@@ -523,6 +528,8 @@ function feuillePresta(id) {
 const TICKET_URL = id => (/^https?:$/.test(location.protocol) ? location.origin : "https://app.loginail.fr") + "/loginail-creer/ticket.html?t=" + id;   /* plus tard : https://loginail.fr/ticket?t=… */
 const MOYENS = [["virement", "Par virement"], ["especes", "En espèces"], ["carte", "Par carte"]];
 const NOM_MOYEN = { especes: "espèces", carte: "carte", virement: "virement", en_ligne: "en ligne" };
+/* 16/12 (D315) : payé avec le lien de la pro (PayPal, Lydia…) = ticket « en_ligne » + details.paye_par (modules/lien-paiement.js) */
+const nomMoyenT = t => t.details?.paye_par?.par === "lien" ? (t.details.paye_par.nom || "mon lien") : (NOM_MOYEN[t.moyen] || "");
 const CAISSE = () => S.profil.caisse_active !== false;
 const ticketDe = r => (S.tickets || []).find(t => t.rendez_vous_id === r.id);
 const resteDe = r => Math.max(0, (+r.prix || 0) - (r.acompte_paye ? +r.acompte || 0 : 0));
@@ -607,6 +614,7 @@ async function encaisser(total) {
       K.cc = null; const z = document.getElementById("k-cc"); if (z) z.innerHTML = __ccEnc.ligne(r); majFinal(); return dit("Cette carte a déjà servi"); }
     /* 15/12 (Marie) : l'acompte reçu par PayPal est écrit tel quel dans le livre des recettes (l'argent est sur son PayPal, pas sur sa banque) */
     { const ap = r.acompte_paye && window.LOGI_ACOMPTE && LOGI_ACOMPTE.par ? LOGI_ACOMPTE.par(r) : null; if (ap) details.acompte_par = ap; }
+    if (K.paye_par) details.paye_par = K.paye_par;   /* 16/12 (D315) : « Oui, j'ai reçu » avec le lien de la pro */
     if (cc > 0) { details.lignes = details.lignes.concat([{ nom: "Payé avec la carte cadeau n° " + String(K.cc.numero).padStart(4, "0") + (K.cc.presta ? " · " + K.cc.presta : "") + " (déjà encaissée)", prix: -cc, qte: 1 }]); details.carte_cadeau = { id: K.cc.id, numero: String(K.cc.numero).padStart(4, "0"), montant: cc }; }
     /* 2) le ticket : son numéro est redemandé si un autre téléphone vient de prendre le même (règle « un numéro = un ticket » du serveur) */
     let error = null;
@@ -670,7 +678,7 @@ function feuilleCaisse() {
     <div class="liste" style="margin-top:10px">${montantAvant() ? `<div class="ligne" data-a="avant"><div class="t">Avant Loginail<span>Touche pour modifier</span></div><em>${euros(montantAvant())}</em><span class="fl">›</span></div>` : ""}${[["especes", "Espèces"], ["carte", "Carte"], ["virement", "Virement"]].map(x => `<div class="ligne"><div class="t">${x[1]}</div><em>${euros(par(x[0])) || "0 €"}</em></div>`).join("")}<div class="ligne"><div class="t">Acomptes en ligne</div><em>${euros(enl) || "0 €"}</em></div></div>
     <div class="liste" style="margin-top:10px"><div class="ligne"><div class="t">À déclarer à l’URSSAF<span>Le total du mois, prêt pour ta déclaration</span></div><em>${euros(totalMois()) || "0 €"}</em></div></div>
     <button class="btn" data-a="livre" style="margin-top:12px">Télécharger mon livre des recettes</button>
-    <div class="k">Aujourd’hui</div>${auj.length ? `<div class="liste">${auj.map(t => `<div class="ligne" data-a="qr-voir" data-t="${t.id}"><div class="t">${esc(t.details?.cliente || "")}<span>${esc((t.details?.lignes || [])[0]?.nom || "")}, ${NOM_MOYEN[t.moyen] || ""}</span></div><em>${euros(t.total)}</em><span class="fl">›</span></div>`).join("")}</div>` : '<div class="blanche vide"><b>Rien encaissé aujourd’hui</b><span>Pour encaisser, touche le rendez-vous de ta cliente dans ton Planning, puis « Encaisser ».</span></div>'}`);
+    <div class="k">Aujourd’hui</div>${auj.length ? `<div class="liste">${auj.map(t => `<div class="ligne" data-a="qr-voir" data-t="${t.id}"><div class="t">${esc(t.details?.cliente || "")}<span>${esc((t.details?.lignes || [])[0]?.nom || "")}, ${esc(nomMoyenT(t))}</span></div><em>${euros(t.total)}</em><span class="fl">›</span></div>`).join("")}</div>` : '<div class="blanche vide"><b>Rien encaissé aujourd’hui</b><span>Pour encaisser, touche le rendez-vous de ta cliente dans ton Planning, puis « Encaisser ».</span></div>'}`);
 }
 function feuilleAvant() { const a = avantLog(), m = new Date(), v = a && +a.montant ? euros(+a.montant).replace(" €", "") : "";
   ouvre(`<h3>Déjà encaissé avant Loginail</h3><div class="sous">Tout ce que tu as encaissé depuis le 1er ${MOIS[m.getMonth()]}, avant d’utiliser l’appli : espèces, carte et virement.</div>
@@ -699,7 +707,7 @@ async function livreDesRecettes(an, mois /* null = toute l'année */) {
   if (!L.length) return dit(`Rien d’encaissé pour ${nomP}`);
   const q = v => '"' + String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"',   /* 04/12 (T-57) : un nom qui commence par = + - @ ne devient jamais une formule dans Excel */ n = v => String(Math.round((+v || 0) * 100) / 100).replace(".", ",");
   const lignes = [["Date", "Ticket", "Cliente", "Prestation", "Montant", "Mode de règlement"].map(q).join(";")]
-    .concat(L.map(t => [new Date(t.cree_le).toLocaleDateString("fr-FR"), t.numero, t.details?.cliente, (t.details?.lignes || []).map(l => l.nom).join(" + "), n(t.total), (NOM_MOYEN[t.moyen] || "") + (+t.acompte_deduit ? " (dont acompte " + (t.details?.acompte_par === "paypal" ? "PayPal " : "en ligne ") + n(t.acompte_deduit) + ")" : "")].map(q).join(";")))
+    .concat(L.map(t => [new Date(t.cree_le).toLocaleDateString("fr-FR"), t.numero, t.details?.cliente, (t.details?.lignes || []).map(l => l.nom).join(" + "), n(t.total), nomMoyenT(t) + (+t.acompte_deduit ? " (dont acompte " + (t.details?.acompte_par === "paypal" ? "PayPal " : "en ligne ") + n(t.acompte_deduit) + ")" : "")].map(q).join(";")))
     .concat([["", "", "", "Total", n(L.reduce((s, t) => s + (+t.total || 0), 0)), ""].map(q).join(";")]);
   const nom = `livre-des-recettes-${an}${mois == null ? "" : "-" + String(mois + 1).padStart(2, "0")}.csv`;
   partageFichier(new Blob(["﻿" + lignes.join("\r\n")], { type: "text/csv;charset=utf-8" }), nom, `Livre des recettes de ${nomP} téléchargé ✓`);
@@ -801,7 +809,8 @@ E.addEventListener("click", async ev => {
       const p = N.presta; let fin = new Date(deb.getTime() + (p?.duree || 60) * 60000); const saisie = $("#n-cli", E).value.trim();
       let cli = S.clientes.find(c => nomCli(c).toLowerCase() === saisie.toLowerCase());
       if (!cli && saisie) { const mots = saisie.split(/\s+/), prenom = mots.shift(); const { data, error } = await sb.from("clientes").insert({ prenom, nom: mots.join(" ") || null, telephone: ($("#n-tel", E) && $("#n-tel", E).value.trim()) || null }).select().single(); if (error) return oups(error); cli = data; S.clientes.push(data); }
-      const tp = cli && p && window.plusCliente ? plusCliente(cli) : 0; if (tp) fin = new Date(+fin + tp * 60000);   /* 24/11 (D114) : le temps en plus de cette cliente */
+      /* 24/11 (D114) : le temps en plus de cette cliente ; 16/12 : seulement ce qui tient avant la suivante (temps-plus.js, plusQuiTient) */
+      const tpV = cli && p && window.plusCliente ? plusCliente(cli) : 0, tp = tpV && window.plusQuiTient ? plusQuiTient(fin, tpV, S.rdv) : tpV; if (tp) fin = new Date(+fin + tp * 60000);
       /* 25/11 (Marie : « je finis à 21h… je veux pas "déjà pris", je veux "souhaitez-vous ajouter ce créneau ?" ») : on dit ce qui gêne et on demande */
       const gene = S.rdv.filter(r => r.statut !== "annule" && new Date(r.debut) < fin && new Date(r.fin) > deb);
       if (gene.length && !window.__forceCreneau) return window.__demandeCreneau ? window.__demandeCreneau(gene, deb, fin) : dit("Ce créneau est déjà pris");
@@ -811,7 +820,7 @@ E.addEventListener("click", async ev => {
       rendu(); chargeVisites(); dit(tp ? `Rendez-vous enregistré ✓ · + ${tp} min pour ${cli.prenom || "elle"}` : "Rendez-vous enregistré ✓"); }
     else if (k === "statut") { const { error } = await sb.from("rendez_vous").update(a.dataset.par === "cliente_salon" ? { statut: a.dataset.s, annule_par: "cliente_salon" } : { statut: a.dataset.s }).eq("id", a.dataset.id); if (error) return oups(error);
       const r0 = (S.rdv || []).concat(S.tous || []).find(x => x.id === a.dataset.id), c0 = r0 && r0.cliente_id && (S.clientes || []).find(x => x.id === r0.cliente_id);
-      const annul = !c0 || new Date(r0.debut) < new Date() ? "Rendez-vous annulé" : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((c0.email || "").trim()) ? "Annulé · la cliente reçoit un e-mail dans 1 minute" : "Annulé · pense à prévenir la cliente (pas d’e-mail)";
+      const annul = !c0 || new Date(r0.debut) < new Date() ? "Rendez-vous annulé" : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((c0.email || "").trim()) ? "Annulé · la cliente reçoit un e-mail dans 1 minute" : a.dataset.par === "cliente_salon" || (window.__smsAnnulPrevu && __smsAnnulPrevu(r0)) ? "Rendez-vous annulé" : "Annulé · pense à prévenir la cliente (pas d’e-mail)";   /* 16/12 : pas d'e-mail mais un numéro → la question « Prévenir X ? » (prevenir-sms.js) */
       /* 02/12 : on montre tout de suite le nouvel état, la relecture du serveur se fait derrière (plus d'attente) */
       if (r0) { r0.statut = a.dataset.s; if (a.dataset.s === "annule") r0.annule_le = new Date().toISOString(); }
       ferme(); rendu(); dit({ fini: "C’est noté ✓", absente: "Absence notée", annule: annul, prevu: "Remis comme prévu" }[a.dataset.s]); relitDerriere(); }
@@ -1027,7 +1036,16 @@ async function demarre(session) {
   if (inst) { if ((window.__dcl === 0 || document.readyState === "loading")) await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));
     if (S.user && S.user.id === session.user.id) { Object.assign(S, inst); squelette(); rendu(); } }
   const affiche = deja || (inst && E.querySelector(".ong"));
-  try { S.bloque = false; if (await compteBloque()) { S.demarre = null; return ecranInactif(); } try { await rangeBrouillonOublie(session.user); } catch (e) { console.error(e); } await chargeTout();
+  /* 15/12 (Marie, vidéo : « c'est encore trop long ») : le contrôle de l'abonnement et le chargement de l'agenda partaient l'un APRÈS l'autre
+     (plusieurs attentes d'internet à la suite, logo ≈ 3,5 s quand le téléphone n'avait pas d'écran gardé). Maintenant ils partent ensemble :
+     une seule attente. Rien ne s'affiche avant la réponse du contrôle (un compte à fermer ne voit jamais l'Accueil). */
+  try { S.bloque = false;
+    const pBloque = compteBloque(), pCharge = (async () => {
+      /* comme avant (compteBloque l'attendait d'abord) : tous les modules sont chargés, ils ajoutent leur part à chargeTout / chargeSemaine */
+      if ((window.__dcl === 0 || document.readyState === "loading")) await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));
+      try { await rangeBrouillonOublie(session.user); } catch (e) { console.error(e); } await chargeTout(); })();
+    pCharge.catch(() => {});   /* une erreur de chargement est lue plus bas (après le contrôle) */
+    if (await pBloque) { S.demarre = null; return ecranInactif(); } await pCharge;
     if (!affiche || !E.querySelector(".ong")) { squelette(); rendu(); }
     else if (!E.classList.contains("fe")) { const v = E.querySelector(".vue.on"), y = v ? v.scrollTop : 0; rendu(); const v2 = E.querySelector(".vue.on"); if (v2) v2.scrollTop = y; }   /* une feuille ouverte n'est pas refermée : la page se met à jour au prochain affichage */
     S.pret = true; S.demarre = null; gardeInstant(); document.dispatchEvent(new Event("loginail-pret")); } catch (e) { S.demarre = null; console.error(e);

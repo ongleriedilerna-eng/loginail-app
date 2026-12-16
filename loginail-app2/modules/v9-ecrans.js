@@ -114,19 +114,25 @@
       /* 09/12 soir (Marie : « en premier, tu mets mon fond en haut et après tu mets nuancier de mon appli ») */
       groupe("Mon appli", [q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : "",
         ligne({ ico: "palette", t: "Nuancier de mon appli", val: NOMS[teinte] || "Ciel", at: ' data-v9f="couleur"' }),
+        /* 15/12 soir (Marie : « mon fond en haut, ensuite nuancier, ensuite notification, après mes prestations, puis l'agenda sur mes horaires ») :
+           l'ordre de Mon appli = Mon fond en haut · Nuancier · Notifications · Mes prestations · L'agenda suit mes horaires. */
         /* 09/12 (Marie) : « Mon fond en haut » sans phrase dessous ; Notifications sans le mot « cliente » */
         /* 04/12 (R-14) : sur iPhone, l'interrupteur des notifications (suite.js) n'était plus repris */
         q('[data-su="notif-sw"]') ? ligne({ ico: "cloche", t: "Notifications", s: "Être prévenue quand une réservation est prise", inter: inter(prends(q('[data-su="notif-sw"]'))), fixe: 1 }) : "",
+        /* 15/12 (Marie : « dans Réglages, là où il y a Mon appli, faut que tu mettes mes prestations […] je les vois dans l'appli ») :
+           « Mes prestations » revient dans Réglages › Mon appli (agenda, nouveau rendez-vous, caisse s'en servent, même sans site en ligne).
+           Même fenêtre que Mon site › Ce que je propose (feuillePrestas → MSF["ms-presta"]), qui la garde aussi. Remplace D280. */
+        L('[data-a="prestas"]', { ico: "liste", t: "Mes prestations", s: "" }),
         /* 15/12 (Marie : « l'agenda suit les horaires […] je veux que ça soit avec mon appli ») : l'interrupteur et les heures de l'agenda
-           sont rangés dans « Mon appli », sous Notifications. Le groupe « Mon salon » n'existe plus dans Réglages. */
+           sont rangés dans « Mon appli », sous Mes prestations. Le groupe « Mon salon » n'existe plus dans Réglages. */
         agSw ? ligne({ ico: "agenda", t: "L’agenda suit mes horaires", s: agSw.classList.contains("on") ? "Oui : tes heures d’ouverture" : "Non : de 7 h à 22 h", inter: inter(prends(agSw)), fixe: 1 }) : "",
         agMes ? (prends(agMes), agendaH(agMes)) : ""]),
       /* 15/12 (Marie : « mon salon, avec prénom, salon, ville, téléphone, ben ça faut que ce soit sur le site ») : la ligne « Mon salon » part dans
          Mon site › Moi et mon salon (VUES.si plus bas). Elle est « prise » ici pour ne pas retomber dans « Autres réglages ». */
       (prends(q('[data-a="salon"].ligne, .ligne[data-a="salon"]')), ""),
-      /* 13/12 (D280) : « Mes prestations » n'est PLUS dans Réglages, seulement dans Mon site › Ce que je propose.
+      /* 13/12 (D280, remplacée le 15/12 : « Mes prestations » est de nouveau dans Réglages › Mon appli, plus haut).
          13/12 (D281) : « Mes horaires » n'est PLUS dans Réglages, seulement dans Mon site › Infos pratiques › Horaires. Lignes « prises ». */
-      (prends(q('[data-a="prestas"]')), ""), (prends(q('[data-rt="horaires"]')), ""),
+      (prends(q('[data-rt="horaires"]')), ""),
       groupe("Avec Loginail Plus", plusL),
       groupe(cadeau7 ? "Cartes et avis" : "Fidélité et avis", [cadeau7, fidOn ? ligne({ ico: "carte", t: "Carte de fidélité", s: fidS, at: ' data-v9f="fid"' }) : "",
         (avOn || sec["Avis Google"]) ? ligne({ ico: "etoile", t: "Avis Google", s: avOn && /\bon\b/.test(avOn.className) ? "Tu demandes des avis chaque soir" : "Ajoute le lien de ta fiche Google", at: ' data-v9f="avis"' }) : ""]),
@@ -497,7 +503,7 @@ html.v9 #E .vue[data-p=ag] .v-haut-ag>:is(.tete,.nav-sem){max-height:120px;overf
 html.v9 #E .vue[data-p=ag].v9-replie .v-haut-ag>:is(.tete,.nav-sem){max-height:0!important;opacity:0;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;pointer-events:none}
 @media (prefers-reduced-motion:reduce){html.v9 #E .vue[data-p=ag] .v-haut-ag>:is(.tete,.nav-sem){transition:opacity .2s}}
 html.v9 #E .fc:has(.fi-sw [data-o=fiche].on) #tpl{display:none!important}
-html.v9 #E .fc .v9m-ic{width:32px;height:32px;border-radius:9px;background:var(--n9-pastille,#E6F1FB);color:var(--n9-nuit,#1C2B4B);display:grid;place-items:center;flex:none}
+html.v9 #E .fc .v9m-ic{width:32px;height:32px;border-radius:9px;background:var(--n9-past,#E6F1FB);color:var(--n9-nuit,#1C2B4B);display:grid;place-items:center;flex:none}
 html.v9 #E .fc .v9m-ic svg{width:18px!important;height:18px!important}
 html.v9 #E .fc .fp-env[data-v9m]{display:flex!important;align-items:center;gap:12px;text-align:left}
 html.v9 #E .fc .fp-env[data-v9m]>span:last-child{display:flex;flex-direction:column;font-size:16px}
@@ -508,7 +514,7 @@ html.v9 #E .fc .v9-fid .l1,html.v9 #E .fc .v9-fid .l2{display:flex;justify-conte
 html.v9 #E .fc .v9-fid .l1 b{font:400 16px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
 html.v9 #E .fc .v9-fid .l1 span,html.v9 #E .fc .v9-fid .l2>span{font-size:13px;color:var(--n9-gris,#6B7A90)}
 html.v9 #E .fc .v9-fid .pts{display:flex;align-items:center;gap:6px;margin:16px 0 14px;color:var(--n9-nuit,#1C2B4B)}
-html.v9 #E .fc .v9-fid .pts i{flex:1;height:5px;border-radius:3px;background:#E3E8EF}
+html.v9 #E .fc .v9-fid .pts i{flex:1;height:5px;border-radius:3px;background:var(--n9-past,#E3E8EF)}
 html.v9 #E .fc .v9-fid .pts i.ok{background:var(--n9-nuit,#1C2B4B)}
 html.v9 #E .fc .v9-fid .pts svg{flex:none}
 html.v9 #E .fc .v9-fid .v9-fid-env{all:unset;cursor:pointer;font:400 14px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
@@ -519,7 +525,7 @@ html.v9 #E .fc .ph-bloc[data-v9m]{background:none!important;padding:0!important;
 html.v9 #E .fc .ph-bloc[data-v9m]>.t{display:contents!important}
 html.v9 #E .fc .v9-ph-t{flex:0 0 100%;display:flex;justify-content:space-between;align-items:baseline;font:400 20px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);margin:14px 2px 0}
 html.v9 #E .fc .v9-ph-t small{font-size:13px;color:var(--n9-gris,#6B7A90)}
-html.v9 #E .fc .ph-bloc[data-v9m] [data-ph="ajout"]{all:unset;cursor:pointer;flex:none;width:96px;height:128px;border-radius:16px;border:1.5px dashed #B8C6DA;background:rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--n9-nuit,#1C2B4B);font:400 13px/1.25 Jost,sans-serif;text-align:center;box-sizing:border-box}
+html.v9 #E .fc .ph-bloc[data-v9m] [data-ph="ajout"]{all:unset;cursor:pointer;flex:none;width:96px;height:128px;border-radius:16px;border:1.5px dashed var(--n9-ciel,#B8C6DA);background:rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--n9-nuit,#1C2B4B);font:400 13px/1.25 Jost,sans-serif;text-align:center;box-sizing:border-box}
 html.v9 #E .fc .ph-bloc[data-v9m] .ph-rang{flex:1;min-width:0;display:flex;gap:10px;overflow-x:auto;margin:0!important;padding:0!important}
 html.v9 #E .fc .ph-bloc[data-v9m] .ph-rang:empty{display:none}
 html.v9 #E .fc .ph-bloc[data-v9m] .ph-rang>*{flex:none;width:96px!important;height:128px!important;border-radius:16px!important;overflow:hidden}

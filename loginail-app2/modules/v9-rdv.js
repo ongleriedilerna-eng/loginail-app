@@ -125,11 +125,12 @@
     try {
       let cli = laCliente(nom);
       let fin = new Date(+deb + ((p && +p.duree) || 60) * 6e4);
-      const tp = cli && p && window.plusCliente ? plusCliente(cli) : 0; if (tp) fin = new Date(+fin + tp * 6e4);   /* 24/11 (D114) : le temps en plus de cette cliente */
       /* juste avant d'écrire : rien de pris pendant ce moment (une réservation en ligne a pu arriver) */
-      const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut").lt("debut", plusJours(j0, 1).toISOString()).gt("fin", j0.toISOString());
+      const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut,cliente_id,titre").lt("debut", plusJours(j0, 1).toISOString()).gt("fin", j0.toISOString());
       if (e1 || !autres) return lache("Pas de réseau : réessaie dans un instant");
       if (autres.some(y => y.statut !== "annule" && new Date(y.debut) < fin && new Date(y.fin) > deb)) { V.enCours = false; return classique(j0, m, p, nom); }
+      /* 24/11 (D114) : le temps en plus de cette cliente ; 16/12 : seulement ce qui tient avant la suivante (temps-plus.js, plusQuiTient) */
+      const tpV = cli && p && window.plusCliente ? plusCliente(cli) : 0, tp = tpV && window.plusQuiTient ? plusQuiTient(fin, tpV, autres) : tpV; if (tp) fin = new Date(+fin + tp * 6e4);
       if (!cli) { const mots = nom.split(/\s+/), prenom = mots.shift();
         const { data, error } = await sb.from("clientes").insert({ prenom, nom: mots.join(" ") || null, telephone: null }).select().single();
         if (error) { lache(); return oups(error); } cli = data; S.clientes.push(data); }

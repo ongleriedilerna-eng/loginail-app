@@ -395,7 +395,7 @@
   }
   function quandBillet() {
     const f = V.heure + duree();
-    return `<div class="nr-billet nr-quand nr-ap"><button type="button" class="nr-bl" data-nr="rouvre"><span class="nr-cal">${ico.cal}</span><span class="t"><small>Quand</small><b>${JL[V.jour.getDay()]} ${V.jour.getDate()} ${MLc[V.jour.getMonth()]}, ${hDit(V.heure)}</b><small>jusqu’à ${hDit(f)}</small></span>${ico.dr}</button></div>`;
+    return `<div class="nr-billet nr-quand nr-ap"><button type="button" class="nr-bl" data-nr="rouvre"><span class="nr-qcal">${ico.cal}</span><span class="t"><small>Quand</small><b>${JL[V.jour.getDay()]} ${V.jour.getDate()} ${MLc[V.jour.getMonth()]}, ${hDit(V.heure)}</b><small>jusqu’à ${hDit(f)}</small></span>${ico.dr}</button></div>`;
   }
 
   function entete() {   /* le titre suit : « Nouveau rendez-vous » ou « Rendez-vous perso » */
@@ -438,6 +438,12 @@
        la fenêtre prend seulement la hauteur de ce qu'elle contient (comme la liste d'attente vide) ; « Changer » → elle redevient grande */
     const petite = V.depart === "heure" && !V.rouvre && V.jour && V.heure != null;
     if (sc) sc.classList.toggle("nr-court", !!petite);
+    /* 16/12 (Marie, vidéo 12 h 31 : « quand je tape le prénom […] ça se met tout en haut et puis après ça se remet en bas […] quand il y en a beaucoup,
+       la recherche, elle est à un certain endroit ; quand il y en a moins, elle est beaucoup plus basse ») : la petite fenêtre suivait la hauteur de
+       la liste trouvée, donc la case montait et descendait à chaque lettre. Pendant qu'elle cherche, la fenêtre est GRANDE (comme Plans ou Contacts) :
+       la case reste fixe en haut, seule la liste sous elle change. La cliente choisie → la fenêtre redevient petite. */
+    if (V.cli || V.perso) V.rech = false;
+    if (sc) sc.classList.toggle("nr-cherche", !!(petite && V.rech));
     if (petite && ESSAI === "1" && V.cli && !V.perso) {}
     else if (petite) h += `<div class="nr-sous"><b>Quand</b></div><div class="nr-res">${ico.cal}<b>${esc(court(V.jour))} à ${hDit(V.heure)}<small>l’heure que tu as touchée</small></b><button type="button" class="nr-lien" data-nr="rouvre">Changer</button></div>`;
     else h += (laP() && !V.prestaOuverte ? ligneSuivant() : "") + blocJours() + blocJournee();
@@ -478,6 +484,20 @@
     dessine();
   }
   window.ouvreNouveauRdv = ouvrir;
+  /* 16/12 (Marie : « quand je fais retour, ça doit me remettre sur Nouveau rendez-vous, [la cliente], la prestation, et Quand ») :
+     « Quand » (ou « Changer ») déplie les créneaux DANS la même fenêtre ; la flèche ‹ les replie d'abord et ramène au résumé
+     (cliente, prestation, quand). L'heure choisie entre-temps est gardée ; sans heure choisie, on remet celle d'avant.
+     Un 2e ‹ ramène à la fenêtre d'avant (le créneau du Planning). fleche-retour.js demande ces deux fonctions. */
+  window.__nrSousEtape = () => !!(V && V.rouvre && V.avantRouvre && fiche());
+  window.__nrReplie = () => {
+    if (!window.__nrSousEtape()) return false;
+    const a = V.avantRouvre;
+    if (!(V.jour && V.heure != null && heureOk())) { V.jour = a.jour; V.heure = a.heure; V.lundi = a.lundi; }
+    V.rouvre = false; V.avantRouvre = null; V.cal = false; V.calMois = null; V.autreHeure = false; V.conflit = false;
+    dessine();
+    const sc = E.querySelector(".feuille"); if (sc) sc.scrollTop = 0;
+    return true;
+  };
 
   /* ---------- la semaine suit le doigt (glisser à gauche = semaine suivante) ---------- */
   const peutReculer = () => V && pj(V.lundi, -2) >= auj0();   /* le samedi de la semaine d'avant n'est pas passé */
@@ -517,15 +537,17 @@
   /* ---------- « Noter le rendez-vous » (comme « Enregistrer » d'avant : cliente retrouvée ou créée, temps en plus, « déjà pris » vérifié juste avant) ---------- */
   /* le rendez-vous perso = un moment sans cliente (comme l'ancien « Bloquer ») : la réservation en ligne ne le propose jamais */
   async function noterPerso(force) {
-    const H = heuresDu(V.jour), j0 = jourDe(V.jour), a = m => new Date(+j0 + m * 6e4);
-    if (!H) return dit("Ce jour-là est fermé");
+    /* 16/12 (Marie : « samedi c'est fermé, mais si moi je veux l'écrire, laisse-moi l'écrire ») : comme pour une cliente (11/12),
+       un jour fermé (horaires, « Fermer mon salon ») s'ouvre quand même pour son rendez-vous perso ; reste refusé : un jour passé */
+    const H = heuresDu(V.jour, true), j0 = jourDe(V.jour), a = m => new Date(+j0 + m * 6e4);
+    if (!H) return dit(V.jour < auj0() ? "Ce jour-là est déjà passé" : "Plus d’heure libre ce jour-là");
     const tj = V.pd === "jour", d = tj ? H.d0 : V.heure, f = typeof V.pd === "number" ? V.heure + V.pd : H.f > d ? H.f : 24 * 60 - 1;
     V.enCours = true; V.conflit = false; dessine();
     const lache = msg => { V.enCours = false; dessine(); if (msg) dit(msg); };
     try {
       const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut").lt("debut", pj(j0, 1).toISOString()).gt("fin", j0.toISOString());
       if (e1 || !autres) return lache("Pas de réseau : réessaie dans un instant");
-      const deb = a(d), fin = a(f), genes = autres.filter(y => y.statut !== "annule" && new Date(y.debut) < fin && new Date(y.fin) > deb).sort((x, y) => new Date(x.debut) - new Date(y.debut));
+      const deb = a(d), fin = a(f), genes = autres.filter(y => y.statut !== "annule" && !estFermeBloc(y) && new Date(y.debut) < fin && new Date(y.fin) > deb).sort((x, y) => new Date(x.debut) - new Date(y.debut));
       let morceaux = [[deb, fin]];
       if (genes.length && typeof V.pd === "number" && !force) { V.enCours = false; V.conflit = true; dessine(); return; }
       /* jusqu'au soir / toute la journée : seulement les trous ; les rendez-vous déjà pris restent */
@@ -548,13 +570,18 @@
     try {
       let cli = V.cli.neuve ? null : V.cli; const neuve = !cli;
       let fin = new Date(+deb + duree() * 6e4);
-      const tp = cli && window.plusCliente ? plusCliente(cli) : 0; if (tp) fin = new Date(+fin + tp * 6e4);   /* 24/11 (D114) : son temps en plus */
+      let autres = tousRdv();
       if (!force) {
-        const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut,cliente_id,titre").lt("debut", pj(j0, 1).toISOString()).gt("fin", j0.toISOString());
-        if (e1 || !autres) return lache("Pas de réseau : réessaie dans un instant");
+        const { data, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut,cliente_id,titre").lt("debut", pj(j0, 1).toISOString()).gt("fin", j0.toISOString());
+        if (e1 || !data) return lache("Pas de réseau : réessaie dans un instant");
+        autres = data;
         /* 11/12 : un jour fermé (« Fermé… », « 🔒 … ») ne compte pas comme une heure prise : la pro y note son rendez-vous quand même */
         if (autres.some(y => y.statut !== "annule" && !estFermeBloc(y) && new Date(y.debut) < fin && new Date(y.fin) > deb)) { V.enCours = false; V.conflit = true; dessine(); return; }
       }
+      /* 24/11 (D114) : son temps en plus ; 16/12 : seulement ce qui tient avant la cliente suivante (temps-plus.js, plusQuiTient) :
+         la prestation tient → le rendez-vous est noté, jamais « Cette heure vient d'être prise » à cause du temps en plus */
+      const tpVoulu = cli && window.plusCliente ? plusCliente(cli) : 0;
+      const tp = tpVoulu && window.plusQuiTient ? plusQuiTient(fin, tpVoulu, autres) : tpVoulu; if (tp) fin = new Date(+fin + tp * 6e4);
       if (!cli) { const mots = String(V.cli.nom).trim().split(/\s+/), prenom = mots.shift();
         const { data, error } = await sb.from("clientes").insert({ prenom, nom: mots.join(" ") || null, telephone: V.cli.tel || null }).select().single();
         if (error) { lache(); return oups(error); } cli = data; S.clientes.push(data); V.cli = data; }
@@ -568,8 +595,7 @@
       rendu(); try { chargeVisites(); } catch (x) {}
       /* 12/12 (Marie) : une nouvelle fiche → la fenêtre se ferme, et en bas « Rendez-vous noté · Compléter la fiche de Léa ? » */
       if (neuve && !apres) finFiche(cli);
-      else dit(tp ? `Rendez-vous enregistré ✓, + ${tp} min pour ${nom || "elle"}` : "Rendez-vous enregistré ✓");
-      if (apres) try { apres(cli); } catch (x) { console.error(x); }
+      else dit(tp ? `Rendez-vous enregistré ✓, + ${tp} min pour ${nom || "elle"}` : "Rendez-vous enregistré ✓");      if (apres) try { apres(cli); } catch (x) { console.error(x); }
     } catch (x) { console.error(x); lache("Oups, ce n’est pas enregistré. Réessaie."); }
   }
 
@@ -662,7 +688,7 @@
     }
     if (a === "heure") { V.heure = +b.dataset.m; if (navigator.vibrate) navigator.vibrate(4); dessine(); return; }
     if (a === "autre-heure") { V.autreHeure = !V.autreHeure; dessine(); return; }
-    if (a === "rouvre") { V.rouvre = true; if (!heureOk()) V.heure = null; dessine(); return; }
+    if (a === "rouvre") { V.avantRouvre = { jour: V.jour, heure: V.heure, lundi: V.lundi }; V.rouvre = true; if (!heureOk()) V.heure = null; dessine(); return; }
     if (a === "suivant") { const s = suivantDe(); if (s) { const j = jourDe(s.jour); V.lundi = lundiDe(j); if (pj(V.lundi, 5) < auj0()) V.lundi = pj(V.lundi, 7);
       if (libres(j, duree(), false, true)) { V.jour = j; V.heure = s.heure; if (V.heure == null || !heureOk()) V.heure = null; } else V.jour = null; }
       if (navigator.vibrate) navigator.vibrate(4); dessine(); return; }
@@ -681,6 +707,19 @@
     else if (e.target.id === "nr-p1-nom" || e.target.id === "nr-p1-prix") { if (!V.p1) return; V.p1[e.target.id === "nr-p1-nom" ? "nom" : "prix"] = e.target.value; if (V.p1.err) { V.p1.err = ""; const m = fiche() && fiche().querySelector(".nr-p1-err"); if (m) m.hidden = true; } }
     else if (e.target.id === "nr-cherche-p") { V.q = e.target.value; const l = fiche() && fiche().querySelector(".nr-tl"); if (l) l.innerHTML = listeTout(); }
   });
+  /* 16/12 : la case « Tape son prénom » touchée → la petite fenêtre s'ouvre en grand (elle monte, 0,28 s) ; quittée sans rien d'écrit → elle redevient petite */
+  function cherche(on) {
+    if (!V) return; V.rech = !!on && !V.cli && !V.perso;
+    const sc = E.querySelector(".feuille.nr-f"); if (!sc) return;
+    const vrai = V.rech && sc.classList.contains("nr-court");
+    if (sc.classList.contains("nr-cherche") === vrai) return;
+    const h0 = sc.offsetHeight; sc.classList.toggle("nr-cherche", vrai);
+    const d = sc.offsetHeight - h0;
+    if (vrai && d > 4 && !reduit() && sc.animate) sc.animate([{ transform: `translateY(${d}px)` }, { transform: "translateY(0)" }], { duration: 280, easing: "cubic-bezier(.2,.9,.25,1)" });
+  }
+  document.addEventListener("focusin", e => { if (V && e.target && e.target.id === "nr-cli") cherche(true); });
+  document.addEventListener("focusout", e => { if (!V || !e.target || e.target.id !== "nr-cli") return;
+    setTimeout(() => { const a = document.activeElement; if (V && !(a && a.id === "nr-cli") && !String(V.cherche || "").trim()) cherche(false); }, 300); });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "nr-p1-nom") { e.preventDefault(); const q = fiche() && fiche().querySelector("#nr-p1-prix"); if (q) q.focus(); return; }
     if (e.key === "Enter" && e.target && (e.target.id === "nr-p1-prix" || e.target.id === "nr-cli" || e.target.id === "nr-quoi" || e.target.id === "nr-cherche-p")) { e.preventDefault(); e.target.blur(); } });
   /* la feuille garde sa forme tant que la fiche est là ; fermée → on oublie tout */
@@ -695,6 +734,7 @@
   st.textContent = `
 #E .feuille.nr-f{top:auto!important;height:calc(100% - max(46px, env(safe-area-inset-top,0px) + 8px))!important;max-height:none!important;border-radius:28px 28px 0 0!important;background:var(--n9-fond,#F8FBFE)!important;padding:8px 16px 0!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
 #E .feuille.nr-f.nr-court{height:auto!important;max-height:calc(100% - max(46px, env(safe-area-inset-top,0px) + 8px))!important}
+#E .feuille.nr-f.nr-court.nr-cherche{height:calc(100% - max(46px, env(safe-area-inset-top,0px) + 8px))!important}
 #E .feuille.nr-f::-webkit-scrollbar{display:none}
 #E .feuille.nr-f>.poig{width:38px;height:5px;border-radius:3px;background:rgba(31,43,64,.18)}
 #E .feuille.nr-f .fe-x{width:34px!important;height:34px!important;top:22px!important;right:16px!important;border-radius:50%!important;border:0!important;background:var(--n9-past,#E6F1FB)!important;box-shadow:none!important;color:var(--n9-nuit,#1C2B4B)!important;font-size:0!important;display:grid;place-items:center;z-index:8}
@@ -786,8 +826,8 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-billet+.nr-petits,#E .nr-billet+.nr-billet,#E .nr-petits+.nr-billet{margin-top:8px}
 /* 14/12 (Marie : « Carte blanche et Autres prestations, il est trop collé à Quand ») : la grille des prestations garde 14 px avant « Quand », comme entre la cliente et « La prestation » */
 #E .nr-grille+.nr-billet{margin-top:14px}
-#E .nr-quand .nr-cal{width:44px;height:44px;border-radius:50%;background:var(--n9-past,#E6F1FB);display:grid;place-items:center;flex:none}
-#E .nr-quand .nr-cal svg{width:20px;height:20px;fill:none;stroke:var(--n9-bleu,#2F4C7A);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#E .nr-quand .nr-qcal{width:44px;height:44px;border-radius:50%;background:var(--n9-past,#E6F1FB);display:grid;place-items:center;flex:none}
+#E .nr-quand .nr-qcal svg{width:20px;height:20px;fill:none;stroke:var(--n9-bleu,#2F4C7A);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-rang{display:flex;gap:8px;align-items:center;margin:12px 0 0;padding:0!important}#E .nr-rang .nr-champ{flex:1;min-width:0}#E .nr-rang .nr-quoi{margin-top:0}
 #E .nr-pil{position:relative;display:block;flex:none;width:112px;height:44px;margin:0;padding:0!important;border-radius:22px;background:rgba(118,118,128,.14)!important;box-shadow:none!important;overflow:hidden;transition:background-color .25s ease}
 #E .nr-pil::after{content:"";position:absolute;inset:-4px -6px}

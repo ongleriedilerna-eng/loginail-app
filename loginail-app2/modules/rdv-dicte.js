@@ -246,8 +246,11 @@
       const neuves = {};
       for (const r of L) if (!r.cli) { const k = (r.neuve || "Cliente").trim(); if (!neuves[k]) { const w = k.split(/\s+/);
         const { data, error } = await sb.from("clientes").insert({ prenom: w[0], nom: w.slice(1).join(" ") || null }).select().single(); if (error) throw error; S.clientes.push(data); neuves[k] = data; } r.cli = neuves[k]; }
-      const lignes = L.map(r => { const deb = new Date(r.jour); deb.setHours(0, r.m, 0, 0); const tp = window.plusCliente ? plusCliente(r.cli) || 0 : 0, fin = new Date(+deb + ((r.presta.duree || r.presta.duree_min || 60) + tp) * 60000);
-        return { cliente_id: r.cli.id, prestation_id: r.presta.id || null, titre: r.presta.nom || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: r.presta.prix ?? null }; });
+      /* 16/12 : le temps en plus de la cliente s'arrête à la suivante (temps-plus.js, plusQuiTient) : les rendez-vous déjà là + ceux dictés juste avant */
+      const deja = ((S.tous || []).concat(S.rdv || [])).slice(), lignes = [];
+      L.forEach(r => { const deb = new Date(r.jour); deb.setHours(0, r.m, 0, 0); const f0 = new Date(+deb + (r.presta.duree || r.presta.duree_min || 60) * 60000);
+        const tpV = window.plusCliente ? plusCliente(r.cli) || 0 : 0, tp = tpV && window.plusQuiTient ? plusQuiTient(f0, tpV, deja.concat(L.filter(x => x !== r).map(x => { const d = new Date(x.jour); d.setHours(0, x.m, 0, 0); return { debut: d, fin: new Date(+d + 60000), statut: "prevu", cliente_id: 1 }; }))) : tpV, fin = new Date(+f0 + tp * 60000);
+        lignes.push({ cliente_id: r.cli.id, prestation_id: r.presta.id || null, titre: r.presta.nom || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: r.presta.prix ?? null }); });
       const { error } = await sb.from("rendez_vous").insert(lignes); if (error) throw error;
       D.fait = L.length; D.z.querySelector(".dc-b").style.opacity = 0; D.z.querySelector('[data-dc="retour"]').hidden = true;
       D.z.querySelector(".dc-t").innerHTML = ""; D.z.querySelector("#dc-c").innerHTML = `<div class="dc-fait"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><h3>${L.length} rendez-vous ajoutés</h3><p>Ils sont dans ton planning.<br>La veille, tes clientes reçoivent leur SMS.</p></div>`;

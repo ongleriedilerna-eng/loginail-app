@@ -370,7 +370,7 @@
     ouvre(`<h3 id="s5-h" class="s5-date">${JOURS[(j.getDay() + 6) % 7]} ${j.getDate()} ${MOIS[j.getMonth()]}</h3><div id="s5-ap" class="s5-ap">${BL.apres ? "juste après " + esc(BL.apres) : ""}</div>
       <div class="s5-quarts">${[0, 15, 30, 45].map(q => `<button data-s5="quart" data-m="${BL.base + q}" class="${BL.base + q === m ? "on" : ""}">${hC(BL.base + q)}</button>`).join("")}</div>
       <button class="btn s5-nouv" data-s5="rdv" style="margin-top:16px">Nouveau rendez-vous</button>
-      <div class="s5-deux">${/* 11/12 (Marie : « remplace Partager cette dispo par Copier la dispo et Enregistrer l’image ») : deux pilules côte à côte */""}<button class="btn clair s5-part" data-s5p="copie"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 8.5V6.5a3 3 0 0 0-3-3h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h2"/></svg><span>Copier la dispo</span></button><button class="btn clair s5-part" data-s5p="image"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v2a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-2"/></svg><span>Enregistrer l’image</span></button></div>`); };
+      <div class="s5-deux">${/* 11/12 (Marie : « remplace Partager cette dispo par Copier la dispo et Enregistrer l’image ») : deux pilules côte à côte */""}<button class="btn clair s5-part" data-s5p="copie"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 8.5V6.5a3 3 0 0 0-3-3h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h2"/></svg><span>Copier la dispo</span></button><button class="btn clair s5-part" data-s5p="image"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v2a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-2"/></svg><span>Enregistrer l’image</span></button>${/* 15/12 (Marie : « il faut qu'on mette un truc en mode Prendre comme pause ») : tout jour ouvert, même sans « Je ferme le midi » */""}${window.PS && (PS.hor(j) || {}).d ? `<button class="btn clair s5-part s5-pause" data-s5p="pause"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9.5h11v4.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M15.5 11h1.3a2.6 2.6 0 0 1 0 5.2h-1.6"/><path d="M8.5 3.5c-.7.9.7 1.6 0 3M12 3.5c-.7.9.7 1.6 0 3"/></svg><span>Prendre comme pause</span></button>` : ""}</div>`); };
   { const st = document.createElement("style"); st.textContent = `
 #E .feuille h3.s5-date{font-size:24px;margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .feuille .s5-ap{text-align:center;font-size:13px;color:var(--gris);margin-top:2px}#E .feuille .s5-ap:empty{display:none}
@@ -401,11 +401,17 @@ html body #E#E .feuille .s5-deux .btn.s5-part{flex:1 1 0;min-width:0;margin:0!im
 html body #E#E .feuille .s5-deux .btn.s5-part:active{transform:scale(.97)}
 #E .s5-deux .s5-part svg{flex:none}
 #E .s5-deux .s5-part span{overflow:hidden;text-overflow:ellipsis}
+/* 15/12 : « Prendre comme pause » en 2e ligne DANS .s5-deux (l'Ajout rapide se colle juste après .s5-deux, ajout-rapide.js) */
+#E .s5-deux{flex-wrap:wrap}
+html body #E#E .feuille .s5-deux .btn.s5-part.s5-pause{flex:1 1 100%}
 /* petit iPhone (320) : sans le petit dessin, pour que « Enregistrer l’image » tienne en entier */
 @media (max-width:359px){html body #E#E .feuille .s5-deux .btn.s5-part{font-size:14.5px!important;padding-left:6px!important;padding-right:6px!important}#E .s5-deux .s5-part svg{display:none}}`; document.head.appendChild(st); }
   document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-s5p]"); if (!b) return; e.stopPropagation(); e.preventDefault();
     const q = E.querySelector('.fc [data-s5="quart"].on'), m = q ? +q.dataset.m : BL.m, d = new Date(S.jour); d.setHours(0, m, 0, 0);
     /* 11/12 : « Copier la dispo » = le même message que « Copier mes dispos » (mes-dispos.js, au « vous », D67), pour une seule heure ; copié dans le toucher */
+    /* 15/12 : « Prendre comme pause » = sa pause du jour commence à l'heure choisie (12 h 15 aussi), posée à la main comme au doigt (PS.pose) */
+    /* 15/12 nuit (Marie : « 30 minutes, 1 heure, 1 h 30, 2 heures ») : « Prendre comme pause » demande combien de temps (pause-souple.js) */
+    if (b.dataset.s5p === "pause") { if (window.PS && PS.feuillePrendre) PS.feuillePrendre(S.jour, m); return; }
     if (b.dataset.s5p === "copie") { const jr = `${JOURS[(d.getDay() + 6) % 7].toLowerCase()} ${d.getDate() === 1 ? "1er" : d.getDate()} ${MOIS[d.getMonth()]}`,
         txt = `Bonjour ! Il me reste :\n• ${jr} à ${hC(m)}\nEst-ce que ça vous va ?`, fait = () => dit("Ta dispo est copiée ✓ Colle-la dans ton message");
       const vieux = () => { const z = document.createElement("textarea"); z.value = txt; z.setAttribute("readonly", ""); z.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(z); z.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (x) {} z.remove(); ok ? fait() : dit("Je n’arrive pas à copier le message"); };
@@ -625,6 +631,7 @@ html body #E#E .feuille .s5-deux .btn.s5-part:active{transform:scale(.97)}
 .anv .t{flex:1;min-width:0;font-size:14px;line-height:1.3}.anv .t span{display:block;font-size:12px;opacity:.6;margin-top:2px}
 .anv a,.anv button{flex:none;border:0;background:var(--acc,#B5475E);color:#fff;border-radius:99px;padding:8px 13px;font:inherit;font-size:12.5px;text-decoration:none}
 .ms2-grand{padding-top:env(safe-area-inset-top);box-sizing:border-box}
+.ms2-grand.ms2-glisse{padding-top:0;background:var(--v-h2,#EEF6FD)}
 .ms2-x{top:calc(env(safe-area-inset-top) + 10px)!important;right:12px!important;width:40px!important;height:40px!important;background:#fff!important;color:var(--v-fonce,#1E1C1B)!important;box-shadow:0 8px 20px -8px rgba(0,0,0,.45);font-size:24px!important;line-height:40px!important;z-index:5!important}
 /* 29/11 (Marie : « encore le même souci » dans Partager mes dispos) : dans Personnaliser, la croix cachait « J'ai fini » ; la toucher fermait SANS enregistrer
    (le nouveau fond n'arrivait ni dans l'appli, ni sur le site, ni dans la story). La croix passe à gauche, sous LOGINAIL, à côté du téléphone (place vide). */
@@ -688,9 +695,12 @@ html body #E#E .feuille .s5-deux .btn.s5-part:active{transform:scale(.97)}
   const ORIG = /^https?:$/.test(location.protocol) && location.hostname !== "app.loginail.fr" ? location.origin : "https://loginail.fr";
   new MutationObserver(() => document.querySelectorAll(".ms2-grand").forEach(o => { if (o._att) return; o._att = 1; const f = o.querySelector("iframe"); if (!f || !window.lgnCharge) return;
     const studio = o.classList.contains("ms2-pont"), t0 = Date.now();
-    const c = lgnCharge(o, studio ? "A" : "L");
+    /* 15/12 nuit (Marie : « quand on clique sur le bouton, on va directement sur l'aperçu […] je veux pas de bouton d'animation ») :
+       « Personnaliser mon look » n'a plus l'animation du logo et des charms : l'écran s'ouvre tout de suite sur son site. « Voir mon site » la garde. */
+    if (studio) return;
+    const c = lgnCharge(o, "L");
     const part = () => { if (o._parti) return; o._parti = 1; setTimeout(() => c.stop(), Math.max(0, (studio ? 1000 : 500) - (Date.now() - t0)));   /* 02/12 : 2,4 s → 1,5 s ; 06/12 (Marie : « trop longue » puis « Éclat, mais moins rapide ») : 1 s au moins, le temps de voir l’éclat des charms */ };   /* 30/11 soir (Marie) : le studio s'ouvre quand quelques charms sont sortis (≈ 7 à 2,4 s) */
-    if (studio) { o._lgc = part; setTimeout(part, 15000); } else { f.addEventListener("load", () => setTimeout(part, 650)); setTimeout(part, 9000); } }))
+    f.addEventListener("load", () => setTimeout(part, 650)); setTimeout(part, 9000); }))
     .observe(document.body, { childList: true, subtree: true });
   /* 02/12 : « Ta photo » (plein écran dans le studio) a son propre « Annuler » en haut à gauche → la croix s'efface le temps qu'il est ouvert */
   addEventListener("message", m => { if (m.origin !== ORIG || !m.data || m.data.loginail !== "croix") return;
@@ -931,9 +941,12 @@ h3 .lap{font-size:11px;vertical-align:4px}
     /* 18/11 : appli fermée → l'iPhone donne le toucher AVANT que l'appli ait fini de charger. Avant, on ouvrait tout de suite,
        puis le chargement du démarrage (semaine en cours, Accueil) passait par-dessus → mauvais jour, rendez-vous pas ouvert.
        Maintenant on garde le rendez-vous de côté et on l'ouvre seulement quand l'appli est prête. */
-    p.addListener("pushNotificationActionPerformed", a => { const d = a && a.notification && a.notification.data; attente = (d && d.rdv) || "ag"; ouvreNotif(); }); };
+    /* 15/12 (sql/64) : « Nouvelle demande » (une inconnue veut devenir cliente) → l'Accueil, puis la cloche ouverte (qui-reserve.js) */
+    p.addListener("pushNotificationActionPerformed", a => { const d = a && a.notification && a.notification.data; attente = d && d.demande ? "demande" : (d && d.rdv) || "ag"; ouvreNotif(); }); };
   let attente = null, enCours = false;
-  const ouvreNotif = async () => { if (!attente || enCours || !S.user || !S.pret) return; const id = attente === "ag" ? null : attente; attente = null; enCours = true;
+  const ouvreNotif = async () => { if (!attente || enCours || !S.user || !S.pret) return;
+    if (attente === "demande") { attente = null; S.onglet = "acc"; ferme(); rendu(); setTimeout(() => window.__qrOuvre && window.__qrOuvre(), 250); return; }
+    const id = attente === "ag" ? null : attente; attente = null; enCours = true;
     try { let info = null;
       if (id) { try { const { data } = await sb.from("rendez_vous").select("debut, statut").eq("id", id).maybeSingle(); info = data; } catch (e) {} }
       if (info) { const d = new Date(info.debut); d.setHours(0, 0, 0, 0); S.jour = d; S.lundi = plusJours(d, -((d.getDay() + 6) % 7)); }
@@ -991,7 +1004,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
   new MutationObserver(() => {
     /* le petit texte « C'est fini ajoute aussi 1 point » : en grand, juste au-dessus du bouton */
     const n = E.querySelector(".fc .rv-fid-n:not(.gros)"), fini = E.querySelector('.fc [data-s="fini"]');
-    if (n && fini) { n.classList.add("gros"); n.innerHTML = "En touchant « C’est fini », <b>1 point</b> de fidélité s’ajoute tout seul sur sa fiche";   /* 22/11 (Marie : « sinon, on ne comprend pas ») */ fini.parentNode.insertBefore(n, fini); }
+    if (n && fini) { n.classList.add("gros"); n.innerHTML = "En touchant « C’est fini » ou « Encaisser », <b>1 point</b> de fidélité s’ajoute tout seul sur sa fiche";   /* 22/11 (Marie : « sinon, on ne comprend pas ») */ fini.parentNode.insertBefore(n, fini); }
     /* sous « Une photo de la pose ? » : envoyer sa carte de fidélité */
     const z = E.querySelector(".fc .ph-bloc[data-rdv]"); if (z && !E.querySelector(".fc .ph-carte") && window.__fid && __fid.on()) { const c = S.clientes.find(x => x.id === z.dataset.cliPh);
       if (c && c.telephone) { const v = __fid.etat(c); z.insertAdjacentHTML("afterend", `<div class="ph-carte"><div class="t">Sa carte de fidélité<small><b class="fp">${v.fait}</b> sur ${v.f.n}</small>${window.__carteFid ? __carteFid.mini(v.fait, v.f.n) : ""}</div><button data-ph="carte" data-cli="${c.id}">Envoyer <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div>`);
@@ -1045,7 +1058,9 @@ h3 .lap{font-size:11px;vertical-align:4px}
 /* ===== 19/11 (Marie) : « Annuler le rendez-vous » demande d'abord « Voulez-vous vraiment annuler ? » (un toucher par erreur prévenait la cliente).
    La question remplace les petits boutons, dans la même fiche ; « Oui, annuler » fait exactement l'annulation d'avant.
    22/11 (Marie) : rendez-vous à venir avec une cliente → « Annuler le rendez-vous de X ? » + ce qui part, puis « Oui, c’est moi qui annule » / « Oui, c’est à sa demande » = elle a prévenu le salon (annule_par 'cliente_salon', sql/29) :
-   son e-mail dit « à votre demande », plus « le salon a dû annuler ». ===== */
+   son e-mail dit « à votre demande », plus « le salon a dû annuler ».
+   15/12 nuit (D305) : la question ne s'affiche plus dans la fiche mais dans la bulle du bas (bulle-rdv.js). Les règles .an-conf ci-dessous
+   servent encore à la question « Supprimer ce blocage / ces vacances ? » (gestes-2111.js). ===== */
 (function () {
   const st = document.createElement("style");
   st.textContent = `.an-conf{margin-top:14px;border-radius:20px;background:#fff;padding:16px 16px 14px;text-align:center;animation:anConf .22s cubic-bezier(.2,.8,.2,1)}
@@ -1065,18 +1080,13 @@ h3 .lap{font-size:11px;vertical-align:4px}
       const futur = d && d > new Date(), mail = c && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((c.email || "").trim());
       const p = (c && String(c.prenom || "").trim()) || "", de = !p ? "de cette cliente" : /^[aeiouyhàâéèêëîïôöùûü]/i.test(p) ? `d’${p}` : `de ${p}`;
       const qui = c && futur, titre = c ? `Annuler le rendez-vous ${esc(de)}&nbsp;?` : "Rouvrir ce créneau ?";
-      const info = !c ? esc(quand) : `${esc(quand)}${futur ? (mail ? "<br>Si tu l’annules, un e-mail part pour prévenir." : '<br><strong class="an-sans">Pas d’e-mail dans sa fiche : préviens-la toi-même.</strong>') : ""}`;
-      const oui = (mot, par) => `<button class="an-oui" data-a="statut" data-s="annule" data-ok="1" data-par="${par}" data-id="${b.dataset.id}">${mot}</button>`;
-      const z = b.closest(".petits") || b; z.style.display = "none";
-      z.insertAdjacentHTML("afterend", `<div class="an-conf"><b>${titre}</b><span>${info}</span>${qui
-        ? `<div class="an-bts an-col">${oui("Oui, c’est moi qui annule", "pro")}${oui("Oui, c’est à sa demande", "cliente_salon")}</div><div class="an-bts"><button class="an-non" data-an="non">Non, le garder</button></div>`
-        : `<div class="an-bts"><button class="an-non" data-an="non">Non, le garder</button>${oui("Oui, annuler", "pro")}</div>`}</div>`);
-      /* petit iPhone : la fiche descend pour montrer la question en entier */
-      const f = z.closest(".feuille"), q = z.nextElementSibling;
-      if (f && q) { const bas = q.getBoundingClientRect().bottom + 16 - Math.min(f.getBoundingClientRect().bottom, innerHeight);
-        if (bas > 0) f.scrollBy({ top: bas, behavior: "smooth" }); }
+      const info = !c ? esc(quand) : `${esc(quand)}${futur ? (mail ? "<br>Si tu l’annules, un e-mail part pour prévenir." : window.__smsAnnulPrevu && __smsAnnulPrevu(r) ? "<br>Pas d’e-mail dans sa fiche : si c’est toi qui annules, un SMS tout prêt te sera proposé." : '<br><strong class="an-sans">Pas d’e-mail dans sa fiche : préviens-la toi-même.</strong>') : ""}`;
+      /* 15/12 nuit (D305) : la question s'affiche dans la bulle du bas (bulle-rdv.js), plus dans la fiche ; « Non, le garder » toujours en dernier.
+         Les « Oui » sont les mêmes vrais boutons qu'avant (app2.js fait l'annulation, frais-annul.js voit « à sa demande »). */
+      const oui = (mot, par) => `<button type="button" class="bl-bt rouge" data-a="statut" data-s="annule" data-ok="1" data-par="${par}" data-id="${b.dataset.id}">${mot}</button>`;
+      const non = `<button type="button" class="bl-bt non" data-bl="non">Non, le garder</button>`;
+      __bulle.question({ titre, texte: info, boutons: qui ? oui("Oui, c’est moi qui annule", "pro") + oui("Oui, c’est à sa demande", "cliente_salon") + non : oui("Oui, annuler", "pro") + non });
       return; }
-    if (t.closest('.fc [data-an="non"]')) { e.stopPropagation(); e.preventDefault(); const q = t.closest(".an-conf"), z = q && q.previousElementSibling; if (z) z.style.display = ""; if (q) q.remove(); }
   }, true);
 })();
 
