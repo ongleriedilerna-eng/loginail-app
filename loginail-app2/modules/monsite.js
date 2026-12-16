@@ -155,7 +155,7 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
   const PAGEV=()=>{try{if(typeof VUES!=="undefined"&&VUES.si)return VUES.si()}catch(_){}return PAGE()};
   const ferme=e=>{const o=e.querySelector(".ms2-grand");if(o)o.remove();if(DEMO)return;rafraichit();document.querySelectorAll('.vue[data-p="si"]').forEach(vu=>{const y=vu.scrollTop;vu.innerHTML=PAGEV();vu.scrollTop=y})};
   addEventListener("message",m=>{if(m.data==="loginail-site-enregistre"){document.querySelectorAll(".ecran").forEach(ferme);try{dit("Mon site est à jour ✓")}catch(_){}}});
-  st.textContent+=`.ms2-grand{position:absolute;inset:0;z-index:95;background:#F6F3EF;animation:monte .3s both}.ms2-grand iframe{width:100%;height:100%;border:0;display:block}.ms2-grand.ms2-pont{background:var(--n9-fond,#EEF6FD)}
+  st.textContent+=`.ms2-grand{position:absolute;inset:0;z-index:95;background:#F6F3EF;animation:monte .3s both}.ms2-grand iframe{width:100%;height:100%;border:0;display:block}.ms2-grand.ms2-pont{background:var(--v-h2,#EEF6FD)}
 .ms2-x{position:absolute;top:14px;right:14px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(30,28,27,.82);color:#fff;font-size:22px;line-height:38px;padding:0;cursor:pointer}`;
   document.addEventListener("click",ev=>{const nv=ev.target.closest('[data-ms2="nouveau"]');if(nv&&!DEMO){ev.stopPropagation();
     /* 02/12 soir (D195) : « Personnaliser mon site » = son site se pose en carte avec les 5 ronds (modules/glisser-site.js) ; l'ancien Personnaliser reste par « Tous les réglages › » */
