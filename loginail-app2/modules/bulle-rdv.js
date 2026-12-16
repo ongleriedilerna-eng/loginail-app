@@ -64,8 +64,16 @@
 #E .bl-pres .bl-in{padding:4px 0}
 #E .bl-pres .bl-tete{padding:12px 20px 4px}
 #E .bl-pres .bl-tete b{font-size:14px}
-#E .bl-pres .bl-l{min-height:50px;padding:8px 18px;column-gap:12px;font-size:16.5px}
-#E .bl-pres .bl-l+.bl-l::before{left:56px}
+/* 16/12, 2e retour (Marie : « appeler, message, je veux que ce soit gauche et droite… comme Apple ») : les choix côte à côte,
+   comme les gros boutons de la fiche d'un contact sur l'iPhone : Appeler à gauche, Message à droite (Instagram, e-mail à la suite) */
+#E .bl-pres .bl-rang{display:flex;gap:8px;padding:6px 12px 12px}
+#E .bl-pres .bl-rang:has(>:nth-child(4)){gap:6px;padding:6px 10px 12px}
+#E .bl-pres .bl-l{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;padding:10px 2px;
+  border-radius:18px;background:rgba(28,43,75,.06);text-align:center;font:500 13.5px/1.15 Jost,sans-serif;transition:transform .1s ease-out,background .12s ease-out}
+#E .bl-pres .bl-l+.bl-l::before{display:none}
+#E .bl-pres .bl-l svg{width:24px;height:24px}
+#E .bl-pres .bl-l span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#E .bl-pres .bl-l:active{transform:scale(.95);background:rgba(28,43,75,.11)}
 #E .bl-pres+.bl-voile,#E .bl-voile.bl-voile-pres{background:rgba(248,251,254,.4);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 @media (prefers-reduced-transparency:reduce){#E .bl-voile{background:rgba(248,251,254,.85);-webkit-backdrop-filter:none;backdrop-filter:none}}
 `;
@@ -128,11 +136,11 @@
   const pose = (boite, source) => {
     const rE = E.getBoundingClientRect(), k = rE.width / (E.offsetWidth || rE.width) || 1;
     const rS = source.getBoundingClientRect();
-    const W = E.offsetWidth, H = E.offsetHeight, l = Math.min(270, W - 24);
+    const W = E.offsetWidth, H = E.offsetHeight, n = boite.querySelectorAll(".bl-rang>.bl-l").length, l = Math.min(n > 2 ? 90 * n + 16 : 270, W - (n > 3 ? 16 : 24));
     const cx = (rS.left + rS.width / 2 - rE.left) / k, rond = Math.min(46, rS.height / k);   /* le rond fait 46 px, le mot est dessous */
     const haut = (rS.top - rE.top) / k, bas = (rS.bottom - rE.top) / k;
     boite.style.width = l + "px";
-    const x = Math.max(12, Math.min(W - 12 - l, cx - l / 2));
+    const m = (W - l) / 2 < 12 ? (W - l) / 2 : 12, x = Math.max(m, Math.min(W - m - l, cx - l / 2));
     boite.style.left = x + "px";
     const h = boite.offsetHeight, sousOk = bas + 8 + h <= H - 12;
     const y = sousOk ? bas + 8 : Math.max(12, haut - 8 - h);
@@ -184,12 +192,15 @@
   };
 
   const ligneHTML = (l, i) => `<button type="button" class="bl-l${l.rouge ? " rouge" : ""}" data-i="${i}">${IC[l.ic] || IC.autre}<span>${txt(l.mot)}</span>${l.sous ? `<small>${txt(l.sous)}</small>` : ""}</button>`;
+  /* côte à côte : des mots courts sous l'icône */
+  const COURT = { tel: "Appeler", sms: "Message", insta: "Instagram", mail: "E-mail" };
+  const tuileHTML = (l, i) => `<button type="button" class="bl-l" data-i="${i}" aria-label="${txt(l.mot)}">${IC[l.ic] || IC.autre}<span>${txt(COURT[l.ic] || l.mot)}</span></button>`;
 
   window.__bulle = {
     /* le menu : en haut le prénom en gris (+ une petite ligne) et la croix à droite ; des lignes avec icône à gauche */
     menu({ tete, sous, lignes, source, pres }) {
       const html = `<div class="bl-tete"><div><b>${txt(tete || "Ce rendez-vous")}</b>${sous ? `<small>${txt(sous)}</small>` : ""}</div><button type="button" class="bl-x" aria-label="Fermer">${X}</button></div>`
-        + lignes.map(ligneHTML).join("");
+        + (pres ? `<div class="bl-rang">${lignes.map(tuileHTML).join("")}</div>` : lignes.map(ligneHTML).join(""));
       ouvre(source, html, pres); O.lignes = lignes;
     },
     /* la question : titre, phrase (HTML déjà échappé par l'appelant), boutons en pilules l'un sous l'autre (« Non » toujours en dernier).
