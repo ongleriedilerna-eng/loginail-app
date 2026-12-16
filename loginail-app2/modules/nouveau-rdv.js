@@ -478,6 +478,20 @@
     dessine();
   }
   window.ouvreNouveauRdv = ouvrir;
+  /* 16/12 (Marie : « quand je fais retour, ça doit me remettre sur Nouveau rendez-vous, [la cliente], la prestation, et Quand ») :
+     « Quand » (ou « Changer ») déplie les créneaux DANS la même fenêtre ; la flèche ‹ les replie d'abord et ramène au résumé
+     (cliente, prestation, quand). L'heure choisie entre-temps est gardée ; sans heure choisie, on remet celle d'avant.
+     Un 2e ‹ ramène à la fenêtre d'avant (le créneau du Planning). fleche-retour.js demande ces deux fonctions. */
+  window.__nrSousEtape = () => !!(V && V.rouvre && V.avantRouvre && fiche());
+  window.__nrReplie = () => {
+    if (!window.__nrSousEtape()) return false;
+    const a = V.avantRouvre;
+    if (!(V.jour && V.heure != null && heureOk())) { V.jour = a.jour; V.heure = a.heure; V.lundi = a.lundi; }
+    V.rouvre = false; V.avantRouvre = null; V.cal = false; V.calMois = null; V.autreHeure = false; V.conflit = false;
+    dessine();
+    const sc = E.querySelector(".feuille"); if (sc) sc.scrollTop = 0;
+    return true;
+  };
 
   /* ---------- la semaine suit le doigt (glisser à gauche = semaine suivante) ---------- */
   const peutReculer = () => V && pj(V.lundi, -2) >= auj0();   /* le samedi de la semaine d'avant n'est pas passé */
@@ -662,7 +676,7 @@
     }
     if (a === "heure") { V.heure = +b.dataset.m; if (navigator.vibrate) navigator.vibrate(4); dessine(); return; }
     if (a === "autre-heure") { V.autreHeure = !V.autreHeure; dessine(); return; }
-    if (a === "rouvre") { V.rouvre = true; if (!heureOk()) V.heure = null; dessine(); return; }
+    if (a === "rouvre") { V.avantRouvre = { jour: V.jour, heure: V.heure, lundi: V.lundi }; V.rouvre = true; if (!heureOk()) V.heure = null; dessine(); return; }
     if (a === "suivant") { const s = suivantDe(); if (s) { const j = jourDe(s.jour); V.lundi = lundiDe(j); if (pj(V.lundi, 5) < auj0()) V.lundi = pj(V.lundi, 7);
       if (libres(j, duree(), false, true)) { V.jour = j; V.heure = s.heure; if (V.heure == null || !heureOk()) V.heure = null; } else V.jour = null; }
       if (navigator.vibrate) navigator.vibrate(4); dessine(); return; }

@@ -90,6 +90,8 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
   const cible = f => {
     if (!f || !ouvert()) return null;
     if (f.querySelector("[data-retour]")) return "repere";      /* Modifier un rendez-vous (app2.js fermeOuRetour) */
+    /* 16/12 : « Nouveau rendez-vous », créneaux dépliés par « Quand » : ‹ les replie d'abord (nouveau-rdv.js __nrReplie) */
+    if (window.__nrSousEtape && window.__nrSousEtape()) return "nr";
     return PILE.length ? "pile" : null;
   };
   function pose() {
@@ -190,6 +192,7 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
     e.stopPropagation(); e.preventDefault(); quitteCase();
     if (!t.classList.contains("rf-ret")) { vide(); return ferme(); }          /* × : tout fermer */
     if (c === "repere") { fermeOuRetour(); glisse(); return; }               /* ‹ : la fenêtre d'avant */
+    if (c === "nr") { if (window.__nrReplie()) { glisse(); plusTard(); } return; }   /* ‹ : replie les créneaux, retour au résumé */
     /* une prestation ou une option (fix-reglages.js R-27) : sa propre croix revient déjà à la liste, et demande
        « Quitter sans enregistrer ? » si elle a écrit quelque chose → la flèche fait exactement ça */
     if (f.querySelector('[data-cs-ok="presta"]')) { RET = true; PASSE = true; try { croix(f).click(); } finally { PASSE = false; } return; }
