@@ -98,10 +98,10 @@
     const k = Math.pow(2 * Math.PI / REPONSE, 2), c = 4 * Math.PI * AMORTI / REPONSE;
     let t0 = performance.now();
     const pas = now => {
-      let dt = Math.min(0.064, (now - t0) / 1000); t0 = now;
+      let dt = Math.min(0.1, (now - t0) / 1000); t0 = now;
       let x = st.x;
       for (const h = 1 / 240; dt > 0; dt -= h) { const d = Math.min(h, dt); st.v += (-k * (x - cible) - c * st.v) * d; x += st.v * d; }
-      if (Math.abs(x - cible) < 0.4 && Math.abs(st.v) < 8) { pose(st, cible); range(st, change); return; }
+      if (Math.abs(x - cible) < 0.5 && Math.abs(st.v) < 20) { pose(st, cible); range(st, change); return; }
       pose(st, x); st.raf = requestAnimationFrame(pas);
     };
     st.raf = requestAnimationFrame(pas);
@@ -140,8 +140,9 @@
     const v = brut < lo ? lo - elastique(lo - brut, st.W) : brut > hi ? hi + elastique(brut - hi, st.W) : brut;
     pose(st, v);
   }
-  function vitesse(h, z) {   /* px par seconde, sur les derniers instants */
+  function vitesse(h, z) {   /* px par seconde, sur les derniers instants ; doigt arrêté avant de lâcher = plus d'élan (comme l'iPhone) */
     const n = h[h.length - 1], a = h.find(p => n.t - p.t < 100) || h[0];
+    if (performance.now() - n.t > 100) return 0;
     return n.t > a.t ? (n.x - a.x) / (n.t - a.t) * 1000 / z : 0;
   }
   function fin(e) {
