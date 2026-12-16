@@ -17,6 +17,10 @@
   const rdvDe = id => (S.rdv || []).concat(S.tous || [], S.cloche || []).find(x => x.id === id);
   const cliDe = r => r && r.cliente_id && S.clientes.find(c => c.id === r.cliente_id);
 
+  /* 16/12 (D313) : pour « Qui annule ? » (suite.js) et le message tout prêt (message-frais.js) : les frais si elle annule maintenant, sinon null */
+  window.__fraisAnnul = r => { const m = fraisDe(); if (!m || !r || !r.cliente_id) return null;
+    const h = (new Date(r.debut) - Date.now()) / 36e5; return h < delaiH() ? { m, eu: eu(m), delai: delaiH() + " h" } : null; };
+
   let ATT = null, Q = null;
   /* on note ce qu'elle touche ; app2.js fait l'annulation comme d'habitude, puis on pose la question */
   addEventListener("click", e => {
@@ -77,6 +81,8 @@
     const o = N().lit(c); o.d = o.d.filter(x => x.rdv !== q.id).concat({ m: q.m, q: q.q, j: new Date().toISOString().slice(0, 10), rdv: q.id });
     if (!(await N().ecrit(c.id, o))) { b.disabled = false; Q = q; return; }
     ferme(); rendu(); dit(`Noté : ${c.prenom || nomCli(c)} te doit ${eu(q.m)}`);
+    /* 16/12 (D313) : annulation tardive → le message tout prêt pour la prévenir des frais (message-frais.js) ; la pro le change si elle veut, et c'est elle qui l'envoie */
+    if (!/^Absence/.test(q.q) && window.__messageFrais) { const r = rdvDe(q.id); if (r) __messageFrais(r, c, { m: q.m, eu: eu(q.m), delai: delaiH() + " h" }); }
   }, true);
 
   /* un rendez-vous annulé : « Remettre le rendez-vous » */
