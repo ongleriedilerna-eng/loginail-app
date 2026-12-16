@@ -57,7 +57,7 @@
 #E .bl-bt.non{font-weight:600}
 #E .bl-bt:active{transform:scale(.97)}
 #E .bl-bt:disabled{opacity:.6}
-#E .bl-boite :focus-visible{outline:2px solid #2F4C7A;outline-offset:-2px}
+#E .bl-boite :focus-visible{outline:2px solid var(--n9-bleu,#2F4C7A);outline-offset:-2px}
 /* 16/12 (Marie : « quand j'appuie sur Contacter… là c'est en bas, ça m'énerve ») : le menu Contacter sort DU BOUTON, juste en dessous,
    comme les menus de l'iPhone (il grandit depuis le rond touché et y retourne en se fermant) */
 #E .bl-boite.bl-pres{bottom:auto;right:auto;border-radius:24px;box-shadow:0 0 0 .5px rgba(28,43,75,.1),0 18px 50px -10px rgba(28,43,75,.4)}

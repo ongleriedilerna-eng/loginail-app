@@ -23,7 +23,7 @@
     return `Bonjour${p ? " " + p : ""}, votre rendez-vous ${jour} à ${heure(d)}${salon ? " chez " + salon : ""} est annulé. Toutes mes excuses ! Répondez à ce message pour en choisir un autre.`; };
 
   const st = document.createElement("style");
-  st.textContent = `#E .bl-q .ps-msg{display:block;margin:14px -2px 0;padding:12px 14px;border-radius:18px;background:rgba(28,43,75,.06);text-align:left;font:400 14.5px/1.4 Jost,sans-serif;color:#1C2B4B}`;
+  st.textContent = `#E .bl-q .ps-msg{display:block;margin:14px -2px 0;padding:12px 14px;border-radius:18px;background:rgba(28,43,75,.06);text-align:left;font:400 14.5px/1.4 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}`;
   document.head.appendChild(st);
 
   const demande = (r, c) => {
