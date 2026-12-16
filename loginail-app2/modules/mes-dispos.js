@@ -343,7 +343,7 @@
     /* 06/12 (Marie : « ça sert à rien que ça bouge le calendrier, hormis quand je swipe pour la prochaine semaine ») :
        plus de minimum qui obligeait à descendre (44 px en « Toutes », HMIN ailleurs) : la journée tient TOUJOURS dans la place,
        même sur un petit iPhone ; le calendrier ne défile plus du tout, seul le glisser de côté (semaine suivante) le fait bouger. */
-    const n = Math.max(10, Math.min(enPage() ? 64 : HMAX, Math.floor((li.clientHeight - haut - (parseFloat(getComputedStyle(li).paddingBottom) || 0) - 2) / (H1 - H0) * 2) / 2));
+    const n = Math.max(10, Math.min(enPage() || (D && D.dep) ? 64 : HMAX,   /* 16/12 : « Déplacer » aussi peut avoir de grandes heures */ Math.floor((li.clientHeight - haut - (parseFloat(getComputedStyle(li).paddingBottom) || 0) - 2) / (H1 - H0) * 2) / 2));
     if (Math.abs(n - H) < .5) return false;
     H = n; return true;
   }
@@ -1117,6 +1117,24 @@ html body #E#E :is(.md.page,.md.dep) .md-mo>button>i.md-mc{font-weight:500;font-
 @media (max-width:350px){html body #E#E :is(.md.page,.md.dep) .md-mo{margin:6px -4px 0}html body #E#E :is(.md.page,.md.dep) .md-mo>button{height:54px}html body #E#E :is(.md.page,.md.dep) .md-mo>button>b{width:32px;height:32px;font-size:16px}}
 @media (max-height:700px){html body #E#E :is(.md.page,.md.dep) .md-mo>button{height:50px;gap:2px}html body #E#E :is(.md.page,.md.dep) .md-mo>small{padding:6px 0 4px}}
 @media (prefers-reduced-motion:reduce){html body #E#E :is(.md.page,.md.dep) .md-mo>button{transition:none}}
+/* 16/12 (Marie : « quand on déplace quelqu'un, le carré de l'agenda, il est trop petit, il faut qu'il soit plus grand ») :
+   « Déplacer » serré en haut et en bas, pour que l'agenda prenne presque tout l'écran :
+   1re ligne « DÉPLACER Diane Bonnet », 2e la prestation en petit ; la ligne ‹ 17 – 19 décembre demain › sur une seule ligne ;
+   « Nouvelle heure » et le bouton plus bas ; les heures grandissent jusqu'à 64 px (voir ajuste). */
+html body #E#E .md.dep .md-tete{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:8px;padding:6px 56px 0}
+html body #E#E .md.dep .md-tete .md-pour{margin:0!important;font-size:15.5px;line-height:1.2}
+html body #E#E .md.dep .md-presta{flex-basis:100%;margin-top:3px;padding:0 4px!important;font:500 12.5px/1.3 Jost,sans-serif!important;letter-spacing:.12em;color:var(--gris)!important}
+html body #E#E .md.dep .md-st{padding:2px 4px 2px}
+html body #E#E .md.dep .md-st div{display:flex;align-items:baseline;justify-content:center;gap:7px;min-width:0;white-space:nowrap}
+html body #E#E .md.dep .md-st b{display:inline;font-size:16.5px}
+html body #E#E .md.dep .md-st small{font-size:13px}
+html body #E#E .md.dep .md-fl{width:38px;height:38px;flex:none}
+html body #E#E .md.dep .md-liste{padding-bottom:6px}
+html body #E#E .md.dep .md-bas{padding-top:8px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+html body #E#E .md.dep .md-quand{margin-bottom:8px}
+html body #E#E .md.dep .md-chip{height:36px}
+@media (max-width:360px){html body #E#E .md.dep .md-st b{font-size:15px}html body #E#E .md.dep .md-st small{font-size:12px}html body #E#E .md.dep .md-tete{padding:4px 50px 0}}
+@media (max-height:640px){html body #E#E .md.dep .md-chip{height:32px}html body #E#E .md.dep .md-quand{margin-bottom:6px}html body #E#E .md.dep .md-dep{height:42px}}
 /* les heures libres apparaissent une à une (0,34 s, 22 ms d'écart, après 0,14 s) */
 html body #E#E .md.page .md-bl.md-pop{animation:md-pop .34s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0) * 22ms + 140ms)}
 @keyframes md-pop{from{opacity:0;transform:scale(.8)}}
