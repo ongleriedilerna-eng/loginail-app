@@ -537,15 +537,17 @@
   /* ---------- « Noter le rendez-vous » (comme « Enregistrer » d'avant : cliente retrouvée ou créée, temps en plus, « déjà pris » vérifié juste avant) ---------- */
   /* le rendez-vous perso = un moment sans cliente (comme l'ancien « Bloquer ») : la réservation en ligne ne le propose jamais */
   async function noterPerso(force) {
-    const H = heuresDu(V.jour), j0 = jourDe(V.jour), a = m => new Date(+j0 + m * 6e4);
-    if (!H) return dit("Ce jour-là est fermé");
+    /* 16/12 (Marie : « samedi c'est fermé, mais si moi je veux l'écrire, laisse-moi l'écrire ») : comme pour une cliente (11/12),
+       un jour fermé (horaires, « Fermer mon salon ») s'ouvre quand même pour son rendez-vous perso ; reste refusé : un jour passé */
+    const H = heuresDu(V.jour, true), j0 = jourDe(V.jour), a = m => new Date(+j0 + m * 6e4);
+    if (!H) return dit(V.jour < auj0() ? "Ce jour-là est déjà passé" : "Plus d’heure libre ce jour-là");
     const tj = V.pd === "jour", d = tj ? H.d0 : V.heure, f = typeof V.pd === "number" ? V.heure + V.pd : H.f > d ? H.f : 24 * 60 - 1;
     V.enCours = true; V.conflit = false; dessine();
     const lache = msg => { V.enCours = false; dessine(); if (msg) dit(msg); };
     try {
       const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut").lt("debut", pj(j0, 1).toISOString()).gt("fin", j0.toISOString());
       if (e1 || !autres) return lache("Pas de réseau : réessaie dans un instant");
-      const deb = a(d), fin = a(f), genes = autres.filter(y => y.statut !== "annule" && new Date(y.debut) < fin && new Date(y.fin) > deb).sort((x, y) => new Date(x.debut) - new Date(y.debut));
+      const deb = a(d), fin = a(f), genes = autres.filter(y => y.statut !== "annule" && !estFermeBloc(y) && new Date(y.debut) < fin && new Date(y.fin) > deb).sort((x, y) => new Date(x.debut) - new Date(y.debut));
       let morceaux = [[deb, fin]];
       if (genes.length && typeof V.pd === "number" && !force) { V.enCours = false; V.conflit = true; dessine(); return; }
       /* jusqu'au soir / toute la journée : seulement les trous ; les rendez-vous déjà pris restent */
