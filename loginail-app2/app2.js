@@ -528,6 +528,8 @@ function feuillePresta(id) {
 const TICKET_URL = id => (/^https?:$/.test(location.protocol) ? location.origin : "https://app.loginail.fr") + "/loginail-creer/ticket.html?t=" + id;   /* plus tard : https://loginail.fr/ticket?t=… */
 const MOYENS = [["virement", "Par virement"], ["especes", "En espèces"], ["carte", "Par carte"]];
 const NOM_MOYEN = { especes: "espèces", carte: "carte", virement: "virement", en_ligne: "en ligne" };
+/* 16/12 (D315) : payé avec le lien de la pro (PayPal, Lydia…) = ticket « en_ligne » + details.paye_par (modules/lien-paiement.js) */
+const nomMoyenT = t => t.details?.paye_par?.par === "lien" ? (t.details.paye_par.nom || "mon lien") : (NOM_MOYEN[t.moyen] || "");
 const CAISSE = () => S.profil.caisse_active !== false;
 const ticketDe = r => (S.tickets || []).find(t => t.rendez_vous_id === r.id);
 const resteDe = r => Math.max(0, (+r.prix || 0) - (r.acompte_paye ? +r.acompte || 0 : 0));
@@ -612,6 +614,7 @@ async function encaisser(total) {
       K.cc = null; const z = document.getElementById("k-cc"); if (z) z.innerHTML = __ccEnc.ligne(r); majFinal(); return dit("Cette carte a déjà servi"); }
     /* 15/12 (Marie) : l'acompte reçu par PayPal est écrit tel quel dans le livre des recettes (l'argent est sur son PayPal, pas sur sa banque) */
     { const ap = r.acompte_paye && window.LOGI_ACOMPTE && LOGI_ACOMPTE.par ? LOGI_ACOMPTE.par(r) : null; if (ap) details.acompte_par = ap; }
+    if (K.paye_par) details.paye_par = K.paye_par;   /* 16/12 (D315) : « Oui, j'ai reçu » avec le lien de la pro */
     if (cc > 0) { details.lignes = details.lignes.concat([{ nom: "Payé avec la carte cadeau n° " + String(K.cc.numero).padStart(4, "0") + (K.cc.presta ? " · " + K.cc.presta : "") + " (déjà encaissée)", prix: -cc, qte: 1 }]); details.carte_cadeau = { id: K.cc.id, numero: String(K.cc.numero).padStart(4, "0"), montant: cc }; }
     /* 2) le ticket : son numéro est redemandé si un autre téléphone vient de prendre le même (règle « un numéro = un ticket » du serveur) */
     let error = null;
@@ -675,7 +678,7 @@ function feuilleCaisse() {
     <div class="liste" style="margin-top:10px">${montantAvant() ? `<div class="ligne" data-a="avant"><div class="t">Avant Loginail<span>Touche pour modifier</span></div><em>${euros(montantAvant())}</em><span class="fl">›</span></div>` : ""}${[["especes", "Espèces"], ["carte", "Carte"], ["virement", "Virement"]].map(x => `<div class="ligne"><div class="t">${x[1]}</div><em>${euros(par(x[0])) || "0 €"}</em></div>`).join("")}<div class="ligne"><div class="t">Acomptes en ligne</div><em>${euros(enl) || "0 €"}</em></div></div>
     <div class="liste" style="margin-top:10px"><div class="ligne"><div class="t">À déclarer à l’URSSAF<span>Le total du mois, prêt pour ta déclaration</span></div><em>${euros(totalMois()) || "0 €"}</em></div></div>
     <button class="btn" data-a="livre" style="margin-top:12px">Télécharger mon livre des recettes</button>
-    <div class="k">Aujourd’hui</div>${auj.length ? `<div class="liste">${auj.map(t => `<div class="ligne" data-a="qr-voir" data-t="${t.id}"><div class="t">${esc(t.details?.cliente || "")}<span>${esc((t.details?.lignes || [])[0]?.nom || "")}, ${NOM_MOYEN[t.moyen] || ""}</span></div><em>${euros(t.total)}</em><span class="fl">›</span></div>`).join("")}</div>` : '<div class="blanche vide"><b>Rien encaissé aujourd’hui</b><span>Pour encaisser, touche le rendez-vous de ta cliente dans ton Planning, puis « Encaisser ».</span></div>'}`);
+    <div class="k">Aujourd’hui</div>${auj.length ? `<div class="liste">${auj.map(t => `<div class="ligne" data-a="qr-voir" data-t="${t.id}"><div class="t">${esc(t.details?.cliente || "")}<span>${esc((t.details?.lignes || [])[0]?.nom || "")}, ${esc(nomMoyenT(t))}</span></div><em>${euros(t.total)}</em><span class="fl">›</span></div>`).join("")}</div>` : '<div class="blanche vide"><b>Rien encaissé aujourd’hui</b><span>Pour encaisser, touche le rendez-vous de ta cliente dans ton Planning, puis « Encaisser ».</span></div>'}`);
 }
 function feuilleAvant() { const a = avantLog(), m = new Date(), v = a && +a.montant ? euros(+a.montant).replace(" €", "") : "";
   ouvre(`<h3>Déjà encaissé avant Loginail</h3><div class="sous">Tout ce que tu as encaissé depuis le 1er ${MOIS[m.getMonth()]}, avant d’utiliser l’appli : espèces, carte et virement.</div>
@@ -704,7 +707,7 @@ async function livreDesRecettes(an, mois /* null = toute l'année */) {
   if (!L.length) return dit(`Rien d’encaissé pour ${nomP}`);
   const q = v => '"' + String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"',   /* 04/12 (T-57) : un nom qui commence par = + - @ ne devient jamais une formule dans Excel */ n = v => String(Math.round((+v || 0) * 100) / 100).replace(".", ",");
   const lignes = [["Date", "Ticket", "Cliente", "Prestation", "Montant", "Mode de règlement"].map(q).join(";")]
-    .concat(L.map(t => [new Date(t.cree_le).toLocaleDateString("fr-FR"), t.numero, t.details?.cliente, (t.details?.lignes || []).map(l => l.nom).join(" + "), n(t.total), (NOM_MOYEN[t.moyen] || "") + (+t.acompte_deduit ? " (dont acompte " + (t.details?.acompte_par === "paypal" ? "PayPal " : "en ligne ") + n(t.acompte_deduit) + ")" : "")].map(q).join(";")))
+    .concat(L.map(t => [new Date(t.cree_le).toLocaleDateString("fr-FR"), t.numero, t.details?.cliente, (t.details?.lignes || []).map(l => l.nom).join(" + "), n(t.total), nomMoyenT(t) + (+t.acompte_deduit ? " (dont acompte " + (t.details?.acompte_par === "paypal" ? "PayPal " : "en ligne ") + n(t.acompte_deduit) + ")" : "")].map(q).join(";")))
     .concat([["", "", "", "Total", n(L.reduce((s, t) => s + (+t.total || 0), 0)), ""].map(q).join(";")]);
   const nom = `livre-des-recettes-${an}${mois == null ? "" : "-" + String(mois + 1).padStart(2, "0")}.csv`;
   partageFichier(new Blob(["﻿" + lignes.join("\r\n")], { type: "text/csv;charset=utf-8" }), nom, `Livre des recettes de ${nomP} téléchargé ✓`);

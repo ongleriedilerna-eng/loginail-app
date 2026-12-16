@@ -18,6 +18,9 @@
       const liste = esp.parentNode, L = duMois();
       const par = k => L.filter(t => t.moyen === k).reduce((a, t) => a + (+t.paye_au_salon || 0), 0), enl = L.reduce((a, t) => a + (+t.acompte_deduit || 0), 0);
       const c = [["Espèces", par("especes")], ["Carte", par("carte")], ["Virement", par("virement")], ["Acomptes en ligne", enl]];
+      /* 16/12 (D315) : payé avec son lien (PayPal…) : un 5e carré, seulement s'il y en a ce mois-ci */
+      const li = L.filter(t => t.details && t.details.paye_par && t.details.paye_par.par === "lien").reduce((a, t) => a + (+t.paye_au_salon || 0), 0);
+      if (li > 0) c.push(["Par mon lien", li]);
       lignes.filter(l => l.parentNode === liste && !l.dataset.a).forEach(l => l.remove());   /* « Avant Loginail » (data-a="avant") reste une ligne */
       const g = `<div class="cc4">${c.map(([t, v]) => `<div><small>${t}</small><b>${euros(v) || "0 €"}</b></div>`).join("")}</div>`;
       if (liste.children.length) liste.insertAdjacentHTML("afterend", g); else { liste.insertAdjacentHTML("afterend", g); liste.remove(); }
