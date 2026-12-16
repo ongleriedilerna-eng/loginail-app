@@ -568,13 +568,18 @@
     try {
       let cli = V.cli.neuve ? null : V.cli; const neuve = !cli;
       let fin = new Date(+deb + duree() * 6e4);
-      const tp = cli && window.plusCliente ? plusCliente(cli) : 0; if (tp) fin = new Date(+fin + tp * 6e4);   /* 24/11 (D114) : son temps en plus */
+      let autres = tousRdv();
       if (!force) {
-        const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut,cliente_id,titre").lt("debut", pj(j0, 1).toISOString()).gt("fin", j0.toISOString());
-        if (e1 || !autres) return lache("Pas de réseau : réessaie dans un instant");
+        const { data, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut,cliente_id,titre").lt("debut", pj(j0, 1).toISOString()).gt("fin", j0.toISOString());
+        if (e1 || !data) return lache("Pas de réseau : réessaie dans un instant");
+        autres = data;
         /* 11/12 : un jour fermé (« Fermé… », « 🔒 … ») ne compte pas comme une heure prise : la pro y note son rendez-vous quand même */
         if (autres.some(y => y.statut !== "annule" && !estFermeBloc(y) && new Date(y.debut) < fin && new Date(y.fin) > deb)) { V.enCours = false; V.conflit = true; dessine(); return; }
       }
+      /* 24/11 (D114) : son temps en plus ; 16/12 : seulement ce qui tient avant la cliente suivante (temps-plus.js, plusQuiTient) :
+         la prestation tient → le rendez-vous est noté, jamais « Cette heure vient d'être prise » à cause du temps en plus */
+      const tpVoulu = cli && window.plusCliente ? plusCliente(cli) : 0;
+      const tp = tpVoulu && window.plusQuiTient ? plusQuiTient(fin, tpVoulu, autres) : tpVoulu; if (tp) fin = new Date(+fin + tp * 6e4);
       if (!cli) { const mots = String(V.cli.nom).trim().split(/\s+/), prenom = mots.shift();
         const { data, error } = await sb.from("clientes").insert({ prenom, nom: mots.join(" ") || null, telephone: V.cli.tel || null }).select().single();
         if (error) { lache(); return oups(error); } cli = data; S.clientes.push(data); V.cli = data; }
@@ -588,8 +593,7 @@
       rendu(); try { chargeVisites(); } catch (x) {}
       /* 12/12 (Marie) : une nouvelle fiche → la fenêtre se ferme, et en bas « Rendez-vous noté · Compléter la fiche de Léa ? » */
       if (neuve && !apres) finFiche(cli);
-      else dit(tp ? `Rendez-vous enregistré ✓, + ${tp} min pour ${nom || "elle"}` : "Rendez-vous enregistré ✓");
-      if (apres) try { apres(cli); } catch (x) { console.error(x); }
+      else dit(tp ? `Rendez-vous enregistré ✓, + ${tp} min pour ${nom || "elle"}` : "Rendez-vous enregistré ✓");      if (apres) try { apres(cli); } catch (x) { console.error(x); }
     } catch (x) { console.error(x); lache("Oups, ce n’est pas enregistré. Réessaie."); }
   }
 
