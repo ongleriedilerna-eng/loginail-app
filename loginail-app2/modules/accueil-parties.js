@@ -64,6 +64,22 @@
   const cliente = r => `<div class="ap-cli"><span class="ap-av">${esc(initiales(r))}</span><div><b>${esc(nomRdv(r))}</b><small>${esc(sousCli(r))}</small></div></div>`;
   const sec = (t, d) => `<div class="ap-sec"><h2>${t}</h2>${d ? `<span>${d}</span>` : ""}</div>`;
 
+  /* ---------- 16/12 (Marie : « en haut à droite, un tout petit réveil… avec écrit comme un minuteur ; la cliente, elle arrive dans le temps »,
+     puis « arrive dans, il faut le laisser… le rond, il sert à rien ») ----------
+     « Ensuite » : en face du « 14 h 30 », à droite : « arrive dans » puis le temps en gros (« 40 min », « 1 h 10 »). Le « dans 1 h 10 » du titre est enlevé.
+     Mis à jour toutes les 30 s ; quand le temps change, le nouveau chiffre monte doucement à sa place (comme un minuteur).
+     Petit réveil devant « arrive dans » (Marie : « j'aime bien le délire du réveil »). Le temps reste FIN et discret (Marie : « plus élégant, plus fin…
+     là c'est trop gros, il y a deux horaires grosses qu'on regarde ») : seul le « 14 h 30 » est en gros. */
+  const resteMin = (d, now) => Math.max(1, Math.ceil((d - now) / 60000));
+  const hm = mn => mn < 60 ? mn + " min" : Math.floor(mn / 60) + " h" + (mn % 60 ? " " + p2(mn % 60) : "");
+  const REVEIL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.3 1.6M3.8 6.6l3-2.8M20.2 6.6l-3-2.8M7 19.6l-1.6 1.8M17 19.6l1.6 1.8"/></svg>';
+  const minuteur = (d, now) => { const mn = resteMin(d, now);
+    return `<span class="ap-min" data-t="${+d}" data-mn="${mn}" role="timer" aria-label="arrive dans ${duree(mn)}"><small>${REVEIL}arrive dans</small><b>${hm(mn)}</b></span>`; };
+  setInterval(() => { const now = new Date(), doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelectorAll("#E .ap-min[data-t]").forEach(m => { const mn = resteMin(new Date(+m.dataset.t), now); if (m.dataset.mn === String(mn)) return;
+      const b = m.querySelector("b"); b.textContent = hm(mn); m.dataset.mn = mn; m.setAttribute("aria-label", "arrive dans " + duree(mn));
+      if (b.animate) b.animate(doux ? [{ transform: "translateY(45%)", opacity: 0 }, { transform: "none", opacity: 1 }] : [{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "cubic-bezier(.2,.9,.3,1)" }); }); }, 30000);
+
   /* ---------- les parties, de haut en bas ---------- */
   function parties(now) {
     const T = tous(), auj = duJour(T, now);
@@ -76,7 +92,7 @@
       h += sec("En ce moment") + `<div class="ap-carte ap-tap" data-rdv="${esc(ici.id)}"><div class="ap-live"><span class="ap-point" aria-hidden="true"></span><div class="ap-qui"><b>${esc(nomRdv(ici))}</b><small>${esc(presta(titreRdv(ici)))}</small></div><div class="ap-reste">encore<br><b>${duree((f - now) / 60000)}</b></div></div>
         <div class="ap-barre" role="progressbar" aria-valuenow="${Math.round(p * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${(p * 100).toFixed(1)}%"></i></div><div class="ap-h2"><span>${hFr(d)}</span><span>${hFr(f)}</span></div></div>`; }
     if (proch) { const d = new Date(proch.debut);
-      h += sec("Ensuite", "dans " + duree((d - now) / 60000)) + `<div class="ap-carte ap-tap" data-rdv="${esc(proch.id)}"><div class="ap-quand"><span class="ap-h">${hFr(d)}</span></div>${cliente(proch)}${boutons(proch)}</div>`; }
+      h += sec("Ensuite") + `<div class="ap-carte ap-tap" data-rdv="${esc(proch.id)}"><div class="ap-quand ap-quand-min"><span class="ap-h">${hFr(d)}</span>${minuteur(d, now)}</div>${cliente(proch)}${boutons(proch)}</div>`; }
     if (auj.length && reste) {
       h += sec("Aujourd’hui") + `<div class="ap-carte ap-tap" data-ap-jour="${jourD(minuit(now))}" role="button" aria-label="Voir aujourd’hui dans le planning"><div class="ap-res">${chiffres(auj, now)}</div>${frise(auj, now)}</div>`;
     } else {
@@ -237,6 +253,11 @@ ${A} .ap-tap,${A} .ap-btn,${A} .ap-l .v9-av{touch-action:manipulation}
 /* « Tu veux changer la couleur de ton appli ? » : on peut toujours descendre jusqu'à la dernière ligne au-dessus de la bulle */
 html body #E:has(>.c1-bulle) .vue[data-p="acc"]::after{content:"";display:block;height:84px}
 @media (max-width:359px){${A} .ap-carte{padding:16px}${A} .ap-res>div+div{padding-left:10px}${A} .ap-res b{font-size:15px}${A} .ap-res span{font-size:12.5px}${A} .ap-h{font-size:30px}${A} .ap-btn{font-size:15px}}
+${A} .ap-quand-min{align-items:center;flex-wrap:nowrap}
+${A} .ap-min{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap;color:var(--n9-nuit)}
+${A} .ap-min small{display:flex;align-items:center;gap:5px;font:400 13.5px/1.2 Jost,sans-serif;color:var(--n9-gris)}
+${A} .ap-min small svg{flex:none;width:14px;height:14px;color:var(--n9-gris);margin-top:-1px}
+${A} .ap-min b{display:block;margin-top:2px;font:500 16.5px/1.2 Jost,sans-serif;letter-spacing:.005em;color:var(--n9-nuit);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){${A} .ap-carte,${A} .ap-btn{transition:none!important}${A} .ap-tap:active,${A} .ap-btn:active{transform:none!important;opacity:.85}}
 `;
   document.head.appendChild(st);
