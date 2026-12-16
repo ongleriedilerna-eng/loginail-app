@@ -514,7 +514,7 @@ html.v9 #E .fc .v9-fid .l1,html.v9 #E .fc .v9-fid .l2{display:flex;justify-conte
 html.v9 #E .fc .v9-fid .l1 b{font:400 16px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
 html.v9 #E .fc .v9-fid .l1 span,html.v9 #E .fc .v9-fid .l2>span{font-size:13px;color:var(--n9-gris,#6B7A90)}
 html.v9 #E .fc .v9-fid .pts{display:flex;align-items:center;gap:6px;margin:16px 0 14px;color:var(--n9-nuit,#1C2B4B)}
-html.v9 #E .fc .v9-fid .pts i{flex:1;height:5px;border-radius:3px;background:#E3E8EF}
+html.v9 #E .fc .v9-fid .pts i{flex:1;height:5px;border-radius:3px;background:var(--n9-past,#E3E8EF)}
 html.v9 #E .fc .v9-fid .pts i.ok{background:var(--n9-nuit,#1C2B4B)}
 html.v9 #E .fc .v9-fid .pts svg{flex:none}
 html.v9 #E .fc .v9-fid .v9-fid-env{all:unset;cursor:pointer;font:400 14px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
@@ -525,7 +525,7 @@ html.v9 #E .fc .ph-bloc[data-v9m]{background:none!important;padding:0!important;
 html.v9 #E .fc .ph-bloc[data-v9m]>.t{display:contents!important}
 html.v9 #E .fc .v9-ph-t{flex:0 0 100%;display:flex;justify-content:space-between;align-items:baseline;font:400 20px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);margin:14px 2px 0}
 html.v9 #E .fc .v9-ph-t small{font-size:13px;color:var(--n9-gris,#6B7A90)}
-html.v9 #E .fc .ph-bloc[data-v9m] [data-ph="ajout"]{all:unset;cursor:pointer;flex:none;width:96px;height:128px;border-radius:16px;border:1.5px dashed #B8C6DA;background:rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--n9-nuit,#1C2B4B);font:400 13px/1.25 Jost,sans-serif;text-align:center;box-sizing:border-box}
+html.v9 #E .fc .ph-bloc[data-v9m] [data-ph="ajout"]{all:unset;cursor:pointer;flex:none;width:96px;height:128px;border-radius:16px;border:1.5px dashed var(--n9-ciel,#B8C6DA);background:rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--n9-nuit,#1C2B4B);font:400 13px/1.25 Jost,sans-serif;text-align:center;box-sizing:border-box}
 html.v9 #E .fc .ph-bloc[data-v9m] .ph-rang{flex:1;min-width:0;display:flex;gap:10px;overflow-x:auto;margin:0!important;padding:0!important}
 html.v9 #E .fc .ph-bloc[data-v9m] .ph-rang:empty{display:none}
 html.v9 #E .fc .ph-bloc[data-v9m] .ph-rang>*{flex:none;width:96px!important;height:128px!important;border-radius:16px!important;overflow:hidden}
