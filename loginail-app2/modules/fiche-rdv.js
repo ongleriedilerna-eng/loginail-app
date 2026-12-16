@@ -54,7 +54,9 @@ ${F} .fc>.sous.r5-enl{order:12;margin:10px 0 0 58px!important;text-align:left!im
 ${F} .fiche-t .ronds>button{display:none!important}
 ${F} :is(.rv-duo>button,.r5-ct){grid-column:span var(--r5s,4);order:20;position:relative;display:block!important;width:auto!important;height:auto!important;margin:16px 0 0!important;padding:52px 0 0!important;border:0!important;border-radius:0!important;
   background:none!important;box-shadow:none!important;color:var(--n9-nuit)!important;font:400 12.5px/1.2 Jost,sans-serif!important;text-align:center!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
-${F} .rv-duo>[data-a="decaler"]{order:22}
+/* 16/12 (Marie : « le bouton Déplacer, on le met tout à gauche, et le bouton Contacter au milieu ») : Déplacer, Contacter, Modifier */
+${F} .rv-duo>[data-a="decaler"]{order:20}
+${F} .r5-ct{order:21}
 ${F} .rv-duo>[data-rv="modifier"]{order:23}
 ${F} :is(.rv-duo>button,.r5-ct)::before{content:"";position:absolute;left:50%;top:0;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(28,43,75,.06);transition:transform .1s ease-out,background-color .1s}
 ${F} :is(.rv-duo>button,.r5-ct):active::before{transform:scale(.92);background:var(--n9-ciel)}
@@ -136,7 +138,7 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
   /* D245 : le petit menu ; chaque ligne touche le vrai bouton (caché) de la fenêtre.
      15/12 nuit (D305, Marie : « Je garde A ») : c'est la bulle blanche qui monte du bas (bulle-rdv.js), croix à droite, plus de « Fermer » à part ;
      la question d'après (annuler, supprimer, absence) s'affiche dans la même bulle. */
-  const menu = (tete, sous, lignes, source) => { if (window.__bulle) __bulle.menu({ tete, sous, lignes, source }); };
+  const menu = (tete, sous, lignes, source, pres) => { if (window.__bulle) __bulle.menu({ tete, sous, lignes, source, pres }); };
   const MOTS = { tel: "Appeler", sms: "Envoyer un message", https: "Voir son Instagram", mailto: "Lui écrire un e-mail" };
   const ICS = { tel: "tel", sms: "sms", https: "insta", mailto: "mail" };
   const contacts = fc => [...fc.querySelectorAll(".fiche-t .ronds>button")].map(b => { const k = (b.dataset.href || "").split(":")[0]; return { mot: MOTS[k] || b.getAttribute("aria-label") || b.textContent.trim(), ic: ICS[k] || "autre", vrai: b }; });
@@ -202,7 +204,7 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
     const cts = contacts(fc); let ct = fc.querySelector(":scope>.r5-ct");
     if (cts.length && !ct) {
       ct = document.createElement("button"); ct.type = "button"; ct.className = "r5-ct"; ct.textContent = "Contacter";
-      ct.onclick = () => { const p = ((fc.querySelector("h3") || {}).textContent || "").trim().split(/\s+/)[0]; menu("Contacter " + p, numero(fc), contacts(fc), ct); };
+      ct.onclick = () => { const p = ((fc.querySelector("h3") || {}).textContent || "").trim().split(/\s+/)[0]; menu("Contacter " + p, numero(fc), contacts(fc), ct, true); };   /* 16/12 : le menu sort du bouton, plus du bas de l'écran */
       fc.append(ct);
     } else if (!cts.length && ct) ct.remove();
     /* D245 : rendez-vous prévu (la ligne « Absence » existe) = les lignes du bas rangées dans un seul bouton gris */
