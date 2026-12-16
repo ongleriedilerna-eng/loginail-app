@@ -393,6 +393,8 @@
       b.disabled = !x || D.depEnCours; b.textContent = x ? `Déplacer au ${JC[(x.d.getDay() + 6) % 7]} ${x.d.getDate()} ${ab(x.d)} à ${hh(x.t)}` : "Déplacer ici"; }
     /* 29/11 : la grille en dernier, quand le bas (heures choisies, « Noter le RDV ») a pris sa place : la journée entière tient dans ce qui reste */
     const li = z(".md-liste"), y = li.scrollTop;
+    /* 16/12 : la fenêtre peut changer de hauteur après coup (« Déplacer » arrive depuis la petite fenêtre, qui grandit) : on recalcule alors la hauteur des heures */
+    if (RO && !li.__ro) { li.__ro = 1; RO.observe(li); }
     li.innerHTML = grille(); if (ajuste(li)) li.innerHTML = grille(); li.scrollTop = y;
     if (pg) {
       cale();
@@ -400,6 +402,8 @@
       if (D.entre && ok) { D.entre = false; if (!doux.matches) li.querySelectorAll(".md-bl").forEach((b, i) => { b.style.setProperty("--i", Math.min(i, 40)); b.classList.add("md-pop"); }); }
     }
   }
+  let tRo = 0;
+  const RO = window.ResizeObserver ? new ResizeObserver(() => { clearTimeout(tRo); tRo = setTimeout(() => { const li = ouverte() && D && D.etat === "ok" && !PZ && z(".md-liste"); if (li && ajuste(li)) dessine(); }, 60); }) : null;
   /* téléphone tourné, barre de Safari qui apparaît : on recalcule la hauteur des heures */
   let tRe = 0;
   addEventListener("resize", () => { clearTimeout(tRe); tRe = setTimeout(() => { if (ouverte()) dessine(); }, 120); });
@@ -462,7 +466,7 @@
       const m = E.querySelector(".fc .md"); m.classList.add("dep"); m.querySelector("h3").textContent = "Déplacer"; m.querySelector("h3").classList.remove("md-titre");
       m.querySelector("h3").insertAdjacentHTML("afterend", `<div class="md-pour"><b>${esc(dep.nom)}</b></div>`);
       m.querySelector(".md-bas").insertAdjacentHTML("beforeend", `<button class="md-envoi md-dep" data-md="deplace" disabled>Déplacer ici</button>`);
-      m.querySelector(".md-dep").insertAdjacentHTML("beforebegin", `<div class="md-quand"><span>Nouvelle heure</span><label class="md-chip"><b class="md-q-j"></b><input type="date" class="md-in-j" aria-label="Nouveau jour"></label><label class="md-chip"><b class="md-q-h"></b><input type="time" step="900" class="md-in-h" aria-label="Nouvelle heure"></label></div>`);
+      /* 16/12 : plus de ligne « Nouvelle heure » ici : le jour et l'heure à la main sont dans la petite fenêtre d'avant (deuxChoix) */
     }
     charge();
   }
@@ -714,10 +718,58 @@
     const a = e.target.closest && e.target.closest('[data-a="decaler"]'); if (!a || a.hasAttribute("data-dep-main")) return;
     /* chargé après fiche.js : son écouteur a déjà mis le rendez-vous de la fiche dans S.rdv */
     const r = (S.rdv || []).find(y => y.id === a.dataset.id); if (!r) return;
-    if (!horaires().some(ouvert)) return;   /* sans horaires, pas d'heures libres à montrer : l'ancienne fenêtre */
     e.preventDefault(); e.stopPropagation();
-    const dur = Math.max(PAS, Math.round((new Date(r.fin) - new Date(r.debut)) / 6e4)) || 60;
-    ouvrir(new Date(r.debut) < new Date() ? new Date() : new Date(r.debut), { id: r.id, dur, nom: nomRdv(r), titre: titreRdv(r) || (r.cliente_id ? "Rendez-vous" : "Créneau bloqué") });
+    window.feuilleDeplacerRdv(r.id);
+  }, true);
+  /* sur window, avec un nom en « feuille… » : la flèche ‹ du grand agenda sait rouvrir cette petite fenêtre (fleche-retour.js) */
+  window.feuilleDeplacerRdv = id => { const r = (S.rdv || []).find(y => y.id === id); if (r) deuxChoix(r); };
+  const depDe = r => ({ id: r.id, dur: Math.max(PAS, Math.round((new Date(r.fin) - new Date(r.debut)) / 6e4)) || 60, nom: nomRdv(r), titre: titreRdv(r) || (r.cliente_id ? "Rendez-vous" : "Créneau bloqué") });
+  const ouvreAgenda = r => ouvrir(new Date(r.debut) < new Date() ? new Date() : new Date(r.debut), depDe(r));
+
+  /* ---------- 16/12 (Marie : « quand on appuie sur Déplacer, il faut 2 propositions : un jour, je l'écris à la main, ou alors choisir un autre jour,
+     et quand je mets choisir un autre jour, ça m'affiche l'agenda ») ----------
+     « Déplacer » ouvre d'abord une petite fenêtre : le jour et l'heure à toucher (les roulettes de l'iPhone, comme le Calendrier ; même hors des horaires),
+     « Déplacer au … » pour valider (la même vérification « déjà pris » et le même bandeau « Annuler » qu'avant : app2.js, decaler-ok) ;
+     dessous, « Choisir dans mon agenda » = le grand agenda (Mes dispos en « Déplacer »), qui n'a plus la ligne « Nouvelle heure ».
+     Sans horaires (pas d'heures libres à montrer) : seulement le jour et l'heure. */
+  const p2d = n => String(n).padStart(2, "0");
+  const jCourt = d => `${JC[(d.getDay() + 6) % 7]} ${d.getDate()} ${MOISC[d.getMonth()]}`;
+  const IC_AG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 9.8h17M8 3v3.6M16 3v3.6"/></svg>';
+  function deuxChoix(r) {
+    const d = new Date(r.debut), t = d.getHours() * 60 + d.getMinutes(), vj = `${d.getFullYear()}-${p2d(d.getMonth() + 1)}-${p2d(d.getDate())}`, vh = `${p2d(d.getHours())}:${p2d(d.getMinutes())}`;
+    ouvre(`<h3>${r.cliente_id ? "Déplacer le rendez-vous" : "Déplacer ce créneau"}</h3><div class="sous dq-sous">${esc(nomRdv(r))}${titreRdv(r) && r.cliente_id ? " · " + esc(titreRdv(r)) : ""}<br>prévu ${jCourt(d)} à ${hh(t)}</div>
+      <div class="dq" data-v0="${vj} ${vh}">
+        <label class="dq-l"><span>Jour</span><span class="dq-chip"><b class="dq-jt">${jCourt(d)}</b><input id="dc-j" type="date" value="${vj}" aria-label="Nouveau jour"></span></label>
+        <label class="dq-l"><span>Heure</span><span class="dq-chip"><b class="dq-ht">${hh(t)}</b><input id="dc-h" type="time" step="900" value="${vh}" aria-label="Nouvelle heure"></span></label>
+      </div>
+      <button class="btn dq-ok" data-a="decaler-ok" data-id="${r.id}" disabled>Déplacer</button>
+      ${horaires().some(ouvert) ? `<div class="dq-ou" aria-hidden="true">ou</div><button class="btn clair dq-ag" data-dq="agenda" data-id="${r.id}">${IC_AG}<span>Choisir dans mon agenda</span></button>` : ""}`);
+  }
+  /* le jour ou l'heure changés : les pastilles et le bouton le disent (« Déplacer au ven. 18 déc. à 10h ») */
+  function dqMaj() {
+    const q = E.querySelector(".fc .dq"); if (!q) return;
+    const j = q.querySelector("#dc-j").value, h = q.querySelector("#dc-h").value, b = E.querySelector(".fc .dq-ok"); if (!j || !h) { if (b) b.disabled = true; return; }
+    const [y, mo, da] = j.split("-").map(Number), [hr, mi] = h.split(":").map(Number), d = new Date(y, mo - 1, da), t = hr * 60 + mi;
+    q.querySelector(".dq-jt").textContent = jCourt(d); q.querySelector(".dq-ht").textContent = hh(t);
+    const change = `${j} ${h}` !== q.dataset.v0;
+    q.classList.toggle("on", change);
+    if (b) { b.disabled = !change; b.textContent = change ? `Déplacer au ${jCourt(d)} à ${hh(t)}` : "Déplacer"; }
+  }
+  ["input", "change"].forEach(n => document.addEventListener(n, e => { if (e.target.closest && e.target.closest(".fc .dq")) dqMaj(); }, true));
+  /* sur ordinateur, toucher la pastille ouvre tout de suite le calendrier ou l'heure (sur iPhone, c'est déjà comme ça) */
+  document.addEventListener("click", e => { const i = e.target.closest && e.target.closest(".fc .dq-chip input"); if (i && i.showPicker) try { i.showPicker(); } catch (x) {} }, true);
+  /* avant d'aller voir la base : quelqu'un déjà là à cette heure (dans ce que l'appli connaît) → on le dit avec son prénom */
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".fc .dq-ok"); if (!b) return;
+    const r = (S.rdv || []).find(y => y.id === b.dataset.id), j = (E.querySelector("#dc-j") || {}).value, h = (E.querySelector("#dc-h") || {}).value; if (!r || !j || !h) return;
+    const deb = +new Date(j + "T" + h + ":00"), fin = deb + (new Date(r.fin) - new Date(r.debut));
+    const g = (S.rdv || []).find(y => y.id !== r.id && y.statut !== "annule" && !/^🔒 Complet/.test(y.titre || "") && +new Date(y.debut) < fin && +new Date(y.fin) > deb);
+    if (g) { e.preventDefault(); e.stopPropagation(); dit(g.cliente_id ? `${quiC(g)} est déjà là à cette heure` : `Cette heure est prise : ${quiC(g)}`); }
+  }, true);
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest('.fc [data-dq="agenda"]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const r = (S.rdv || []).find(y => y.id === b.dataset.id); if (r) ouvreAgenda(r);
   }, true);
 
   /* ---------- 14/12 : « Autre période » : la liste des périodes, un panneau au-dessus de la barre (le reste se floute, comme la liste des prestations) ----------
@@ -1117,6 +1169,22 @@ html body #E#E :is(.md.page,.md.dep) .md-mo>button>i.md-mc{font-weight:500;font-
 @media (max-width:350px){html body #E#E :is(.md.page,.md.dep) .md-mo{margin:6px -4px 0}html body #E#E :is(.md.page,.md.dep) .md-mo>button{height:54px}html body #E#E :is(.md.page,.md.dep) .md-mo>button>b{width:32px;height:32px;font-size:16px}}
 @media (max-height:700px){html body #E#E :is(.md.page,.md.dep) .md-mo>button{height:50px;gap:2px}html body #E#E :is(.md.page,.md.dep) .md-mo>small{padding:6px 0 4px}}
 @media (prefers-reduced-motion:reduce){html body #E#E :is(.md.page,.md.dep) .md-mo>button{transition:none}}
+/* 16/12 : la petite fenêtre « Déplacer » à 2 choix (deuxChoix) : le jour et l'heure dans une carte blanche, comme les réglages de l'iPhone */
+@media (max-width:360px){html body #E#E#E#E .feuille .fc:has(>.dq)>h3{font-size:20px!important;white-space:nowrap;padding-left:0!important;padding-right:0!important;text-align:center}}
+html body #E#E .feuille .dq-sous{margin-bottom:14px;line-height:1.45}
+html body #E#E .feuille .dq{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 0 0 .5px rgba(28,43,75,.06)}
+html body #E#E .feuille .dq-l{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 10px 0 16px;font-size:16px;color:var(--v-fonce,#1F2B40)}
+html body #E#E .feuille .dq-l+.dq-l{border-top:.5px solid rgba(28,43,75,.1)}
+html body #E#E .feuille .dq-chip{position:relative;display:flex;align-items:center;height:36px;padding:0 13px;border-radius:9px;background:rgba(118,118,128,.12);font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;transition:background .15s,color .15s}
+html body #E#E .feuille .dq-chip b{font-weight:400}
+html body #E#E .feuille .dq.on .dq-chip{color:var(--v-acc,#2F4C7A)}
+html body #E#E .feuille .dq-chip:active{background:rgba(118,118,128,.22)}
+html body #E#E .feuille .dq-chip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}
+html body #E#E .feuille .dq-ok{margin-top:14px}
+html body #E#E .feuille .dq-ou{margin:14px 0 2px;text-align:center;font-size:13px;color:var(--gris)}
+html body #E#E .feuille .dq-ag{gap:8px}
+html body #E#E .feuille .dq-ag svg{flex:none}
+@media (prefers-reduced-motion:reduce){html body #E#E .feuille .dq-chip{transition:none}}
 /* 16/12 (Marie : « quand on déplace quelqu'un, le carré de l'agenda, il est trop petit, il faut qu'il soit plus grand ») :
    « Déplacer » serré en haut et en bas, pour que l'agenda prenne presque tout l'écran :
    1re ligne « DÉPLACER Diane Bonnet », 2e la prestation en petit ; la ligne ‹ 17 – 19 décembre demain › sur une seule ligne ;
