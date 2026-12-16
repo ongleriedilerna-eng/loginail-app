@@ -395,7 +395,7 @@
   }
   function quandBillet() {
     const f = V.heure + duree();
-    return `<div class="nr-billet nr-quand nr-ap"><button type="button" class="nr-bl" data-nr="rouvre"><span class="nr-cal">${ico.cal}</span><span class="t"><small>Quand</small><b>${JL[V.jour.getDay()]} ${V.jour.getDate()} ${MLc[V.jour.getMonth()]}, ${hDit(V.heure)}</b><small>jusqu’à ${hDit(f)}</small></span>${ico.dr}</button></div>`;
+    return `<div class="nr-billet nr-quand nr-ap"><button type="button" class="nr-bl" data-nr="rouvre"><span class="nr-qcal">${ico.cal}</span><span class="t"><small>Quand</small><b>${JL[V.jour.getDay()]} ${V.jour.getDate()} ${MLc[V.jour.getMonth()]}, ${hDit(V.heure)}</b><small>jusqu’à ${hDit(f)}</small></span>${ico.dr}</button></div>`;
   }
 
   function entete() {   /* le titre suit : « Nouveau rendez-vous » ou « Rendez-vous perso » */
@@ -800,8 +800,8 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-billet+.nr-petits,#E .nr-billet+.nr-billet,#E .nr-petits+.nr-billet{margin-top:8px}
 /* 14/12 (Marie : « Carte blanche et Autres prestations, il est trop collé à Quand ») : la grille des prestations garde 14 px avant « Quand », comme entre la cliente et « La prestation » */
 #E .nr-grille+.nr-billet{margin-top:14px}
-#E .nr-quand .nr-cal{width:44px;height:44px;border-radius:50%;background:var(--n9-past,#E6F1FB);display:grid;place-items:center;flex:none}
-#E .nr-quand .nr-cal svg{width:20px;height:20px;fill:none;stroke:var(--n9-bleu,#2F4C7A);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#E .nr-quand .nr-qcal{width:44px;height:44px;border-radius:50%;background:var(--n9-past,#E6F1FB);display:grid;place-items:center;flex:none}
+#E .nr-quand .nr-qcal svg{width:20px;height:20px;fill:none;stroke:var(--n9-bleu,#2F4C7A);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-rang{display:flex;gap:8px;align-items:center;margin:12px 0 0;padding:0!important}#E .nr-rang .nr-champ{flex:1;min-width:0}#E .nr-rang .nr-quoi{margin-top:0}
 #E .nr-pil{position:relative;display:block;flex:none;width:112px;height:44px;margin:0;padding:0!important;border-radius:22px;background:rgba(118,118,128,.14)!important;box-shadow:none!important;overflow:hidden;transition:background-color .25s ease}
 #E .nr-pil::after{content:"";position:absolute;inset:-4px -6px}
