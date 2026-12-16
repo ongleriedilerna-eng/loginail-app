@@ -28,6 +28,14 @@ html #E .feuille>.cb-bande::after{content:"";position:absolute;left:0;right:0;to
   const tient = f => {
     const x = f.querySelector(":scope>.fc>.fe-x"); if (!x || x.classList.contains("cb-tient") || !f.offsetParent) return;
     const cx = getComputedStyle(x); if (cx.position !== "absolute") return;
+    /* 16/12 (Marie : « nouveau bug », ‹ collée au nom, ‹ et × coupés au bord) : quand on revient avec ‹, la fenêtre d'avant arrive en glissant
+       de la gauche (fleche-retour.js). Pendant ce glissé, la croix se mesure par rapport au contenu qui glisse, pas à la fenêtre : 16 px de trop,
+       et elle restait collée au bord droit (la flèche, son miroir, collée au bord gauche, sur le nom). On attend la fin du glissé (0,24 s). */
+    const fc = x.parentElement, anims = fc.getAnimations ? fc.getAnimations() : [];
+    if (anims.length) {
+      if (!fc.__cbAttend) { fc.__cbAttend = true; Promise.all(anims.map(a => a.finished.catch(() => {}))).then(() => { fc.__cbAttend = false; plusTard(f); }); }
+      return;
+    }
     const T = px(cx.top), R = px(cx.right), H = x.offsetHeight, G0 = x.getBoundingClientRect().left;   /* G0 : place de la flèche de retour */
     const suiv = x.nextElementSibling, t0 = suiv ? suiv.getBoundingClientRect().top : 0;
     const cf = getComputedStyle(f), padT = px(cf.paddingTop);

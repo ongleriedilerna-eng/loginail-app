@@ -42,29 +42,29 @@
 
   const st = document.createElement("style");
   st.textContent = `
-#E .pp{position:relative;margin:14px 0 6px;border-radius:26px;background:linear-gradient(160deg,#E6F1FB,#C9DFF4);color:#1F2B40;padding:18px 18px 8px;box-shadow:0 22px 40px -26px rgba(31,43,64,.55);text-align:left}
+#E .pp{position:relative;margin:14px 0 6px;border-radius:26px;background:linear-gradient(160deg,var(--n9-past,#E6F1FB),var(--n9-ciel,#C9DFF4));color:var(--n9-nuit,#1F2B40);padding:18px 18px 8px;box-shadow:0 22px 40px -26px rgba(31,43,64,.55);text-align:left}
 #E .pp-h{display:flex;align-items:baseline;gap:10px;padding-right:34px}
-#E .pp h3{white-space:nowrap;font:400 22px/1.05 LoginailTitre,Jost,sans-serif;margin:0;color:#1F2B40}
-#E .pp-h span{font-size:12.5px;color:#2F4C7A;white-space:nowrap;margin-left:auto}
-#E .pp-x{position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(47,76,122,.10);color:#2F4C7A;display:grid;place-items:center;cursor:pointer;box-shadow:inset 0 2px 4px rgba(31,43,64,.28),inset 0 -1px 0 rgba(255,255,255,.75);transition:transform .1s,box-shadow .1s}
+#E .pp h3{white-space:nowrap;font:400 22px/1.05 LoginailTitre,Jost,sans-serif;margin:0;color:var(--n9-nuit,#1F2B40)}
+#E .pp-h span{font-size:12.5px;color:var(--n9-bleu,#2F4C7A);white-space:nowrap;margin-left:auto}
+#E .pp-x{position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(47,76,122,.10);color:var(--n9-bleu,#2F4C7A);display:grid;place-items:center;cursor:pointer;box-shadow:inset 0 2px 4px rgba(31,43,64,.28),inset 0 -1px 0 rgba(255,255,255,.75);transition:transform .1s,box-shadow .1s}
 #E .pp-x:active{transform:scale(.92);box-shadow:inset 0 3px 6px rgba(31,43,64,.38)}
 #E .pp.part{animation:pppart .28s cubic-bezier(.4,0,1,1) forwards}
 @keyframes pppart{to{opacity:0;transform:scale(.96)}}
 #E .pp-bar{height:5px;border-radius:9px;background:rgba(47,76,122,.15);margin:10px 0 6px;overflow:hidden}
-#E .pp-bar i{display:block;height:100%;border-radius:9px;background:#2F4C7A;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+#E .pp-bar i{display:block;height:100%;border-radius:9px;background:var(--n9-bleu,#2F4C7A);transition:width .5s cubic-bezier(.2,.8,.2,1)}
 #E .pp-p{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid rgba(47,76,122,.12)}
 #E .pp-bar+.pp-p{border-top:0}
-#E .pp-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 13px Jost,sans-serif;background:rgba(255,255,255,.7);color:#2F4C7A}
-#E .pp-p.act .pp-n{background:#2F4C7A;color:#fff}
+#E .pp-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 13px Jost,sans-serif;background:rgba(255,255,255,.7);color:var(--n9-bleu,#2F4C7A)}
+#E .pp-p.act .pp-n{background:var(--n9-bleu,#2F4C7A);color:#fff}
 #E .pp-p.fait .pp-n{background:#fff;color:#2E7D4F}
 #E .pp-c{flex:1;min-width:0;padding-top:4px}
-#E .pp-c b{display:block;font:500 15.5px/1.25 Jost,sans-serif;color:#1F2B40}
-#E .pp-p:not(.act):not(.fait) .pp-c b{color:#6E7A8E;font-weight:400}
+#E .pp-c b{display:block;font:500 15.5px/1.25 Jost,sans-serif;color:var(--n9-nuit,#1F2B40)}
+#E .pp-p:not(.act):not(.fait) .pp-c b{color:var(--n9-gris,#6E7A8E);font-weight:400}
 #E .pp-p.fait .pp-c b{color:#3B4A63;font-weight:400}
 #E .pp-c p{font-size:13px;line-height:1.35;margin:3px 0 10px;color:#3B4A63}
-#E .pp-b{border:0;border-radius:99px;background:#2F4C7A;color:#fff;font:500 14px Jost,sans-serif;padding:10px 16px;cursor:pointer;white-space:nowrap;transition:transform .1s}
+#E .pp-b{border:0;border-radius:99px;background:var(--n9-bleu,#2F4C7A);color:#fff;font:500 14px Jost,sans-serif;padding:10px 16px;cursor:pointer;white-space:nowrap;transition:transform .1s}
 #E .pp-b:active{transform:scale(.97)}
-#E .pp-pas{display:block;border:0;background:none;padding:10px 2px 2px;font:400 13px Jost,sans-serif;color:#2F4C7A;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#E .pp-pas{display:block;border:0;background:none;padding:10px 2px 2px;font:400 13px Jost,sans-serif;color:var(--n9-bleu,#2F4C7A);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #E .pp-bravo{padding-bottom:16px}
 #E .pp-bravo .pp-bar i{background:#2E7D4F}
 #E .pp-fin{font-size:13.5px;line-height:1.4;margin:6px 0 0;color:#3B4A63}
