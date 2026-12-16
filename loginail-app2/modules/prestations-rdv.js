@@ -327,8 +327,11 @@
   }
   function poseFin(id) {
     FX = null; const fc = E.querySelector(".feuille .fc"); if (!fc) return;
-    const r = S.rdv.find(x => x.id === id) || (S.cloche || []).find(x => x.id === id); if (!r || !r.cliente_id || r.statut !== "prevu") return;
+    const r = S.rdv.find(x => x.id === id) || (S.cloche || []).find(x => x.id === id); if (!r || !r.cliente_id) return;
     const en = fc.querySelector('[data-a="encaisser"][data-id]'), fini = fc.querySelector('[data-a="statut"][data-s="fini"]'); if (!fini && !en) return;
+    /* 16/12 (Marie : « oui, fais-le aussi ») : un rendez-vous marqué « C'est fini » mais pas encore encaissé (« Encaisser » est là) garde
+       sa prestation (la toucher pour la changer) et « Ajouter autre chose ». Encaissé : son ticket est fait, on n'y touche plus. */
+    if (!(r.statut === "prevu" || (r.statut === "fini" && en))) return;
     /* D120 : tous les petits plus (les plus pris d'abord), sans « Voir les autres » ni recherche */
     const l = P(), u = usages(), I = l.map((p, i) => i).filter(i => LP.estPlus(l[i])).sort((a, c) => u[c] - u[a] || a - c); if (!I.length) return;
     FX = { r, plus: {}, ordre: [] }; const b = baseDe(r), p0 = prixDe(b.prix);
@@ -360,12 +363,129 @@
   /* toucher un petit plus ; « Encaisser » et « C'est fini » emportent les petits plus (sur window : avant app2.js, rdv.js et suite.js) */
   /* 02/12 (Marie : « quand je clique sur la prestation, je veux pouvoir modifier directement au lieu de cliquer sur Modifier ») :
      toucher la ligne de la prestation (ou l'heure · prestation · prix sous le nom) ouvre « Modifier le rendez-vous » */
+  /* 16/12 (Marie : « si je clique directement sur semi-renforcé, faut que dessus je puisse le changer… quand je fais Modifier, je dois supprimer
+     pour choisir la prestation, puis en choisir une autre ») : toucher la ligne de la prestation déplie, juste dessous, la liste des prestations
+     (celle prise est cochée). En toucher une autre la REMPLACE, enregistré tout de suite : nom, prix, heure de fin et « Encaisser » suivent.
+     · une pose remplace la pose, une dépose remplace la dépose ; les petits plus du rendez-vous restent ;
+     · le prix et la durée gardent ce qu'elle avait ajouté à la main (on enlève l'ancienne prestation, on ajoute la nouvelle) ;
+     · l'heure de fin ne bouge pas si le rendez-vous a déjà commencé, ni si la nouvelle durée déborde sur la cliente suivante (c'est dit) ;
+     · « Modifier » garde tout le reste (heure, prix à la main, note, cliente). La ligne sous le nom ouvre toujours « Modifier ». */
+  const sansPlus = () => P().map((p, i) => [p, i]).filter(([p]) => !LP.estPlus(p));
+  const itemsDe = titre => { const l = P(); return LP.morceaux(titre).map(m => [l.findIndex(p => p.nom === m.nom), m.n]); };
+  const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function listeChange(box) {
+    const r = FX && FX.r; if (!r) return "";
+    const pris = itemsDe(baseDe(r).titre || titreRdv(r)).map(([i]) => i), l = sansPlus();
+    const ligne = ([p, i]) => { const on = pris.includes(i), px = prixDe(p.prix);
+      return `<button type="button" class="fr-cr${on ? " on" : ""}" data-frc="${i}" aria-pressed="${on}"><span><b>${esc(p.nom)}</b><small>${esc(duree(+p.duree || 60))}</small></span><em>${px == null ? "sur devis" : (LP.type && LP.type(p) === "des" ? "dès " : "") + esc(montant(px))}</em><i>${on ? CHEV : ""}</i></button>`; };
+    return (l.length > 8 ? `<input class="fr-cherche" type="search" placeholder="Chercher une prestation" autocomplete="off" enterkeyhint="search">` : "") + l.map(ligne).join("");
+  }
+  function ouvreChange(ligne) {
+    const box = ligne.closest(".fr-box"); if (!box || !FX) return false;
+    if (sansPlus().length < 2) return false;   /* une seule prestation au salon : rien à proposer, on garde « Modifier » */
+    let z = ligne.querySelector(":scope>.fr-ch");
+    if (!z) { z = document.createElement("div"); z.className = "fr-ch"; z.innerHTML = '<div><div class="fr-ch-in"></div></div>'; ligne.append(z); }
+    const o = !ligne.classList.contains("fr-ch-ouvert");
+    if (o) { z.querySelector(".fr-ch-in").innerHTML = listeChange(box);
+      if (box.classList.contains("ouvert")) { const rd = box.querySelector(".fr-rond"); if (rd) rd.click(); } }   /* « Ajouter autre chose » se referme */
+    void z.offsetHeight; ligne.classList.toggle("fr-ch-ouvert", o); ligne.setAttribute("aria-expanded", o);
+    /* la liste passe sous le bas de l'écran : on la fait remonter doucement */
+    if (o) setTimeout(() => { if (!ligne.classList.contains("fr-ch-ouvert")) return; const f = ligne.closest(".feuille"); if (!f) return;
+      const zb = z.getBoundingClientRect(), fb = f.getBoundingClientRect(), trop = zb.bottom - fb.bottom + 16;
+      if (trop > 0) f.scrollBy({ top: Math.min(trop, zb.top - fb.top - 80), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 330);
+    return true;
+  }
+  const fermeChange = ligne => { if (ligne) { ligne.classList.remove("fr-ch-ouvert"); ligne.setAttribute("aria-expanded", "false"); } };
+  let enCours = false;
+  async function change(i, bouton) {
+    const r = FX && FX.r, l = P(), np = l[i]; if (!r || !np || enCours) return;
+    const fc = E.querySelector(".feuille .fc"), ligne = fc && fc.querySelector(".fr-box .fr-ligne"); if (!ligne) return;
+    const b = baseDe(r), avant = itemsDe(b.titre || titreRdv(r)), dep = estDep(i);
+    /* ce qu'on remplace : la pose (ou la dépose) ; et un nom qui n'est plus dans ses prestations (renommée depuis, « Remplissage » tout court…) :
+       sinon la nouvelle s'AJOUTERAIT à côté de l'ancienne (« Remplissage + Semi-permanent mains », 75 €) */
+    const vieux = avant.filter(([k]) => k < 0 || (!LP.estPlus(l[k]) && estDep(k) === dep)), inconnu = vieux.some(([k]) => k < 0);
+    if (vieux.length === 1 && vieux[0][0] === i) { fermeChange(ligne); return; }   /* elle retouche la même : on referme */
+    const garde = avant.filter(x => !vieux.includes(x)), poses = garde.filter(([k]) => !LP.estPlus(l[k]));
+    const items = (dep ? poses.concat([[i, 1]]) : [[i, 1]].concat(poses)).concat(garde.filter(x => !poses.includes(x)));
+    const nom = items.map(([k, n]) => l[k].nom + (n > 1 ? " ×" + n : "")).join(" + ");
+    /* le prix : l'ancien, moins l'ancienne prestation, plus la nouvelle (garde une remise ou un supplément) ;
+       si l'ancienne n'est plus connue, ou sans prix : la somme de ce qui reste */
+    const pv = vieux.map(([k]) => k < 0 ? null : prixDe(l[k].prix)), p0 = prixDe(b.prix), pn = prixDe(np.prix);
+    let prix; if (p0 != null && pn != null && pv.every(v => v != null)) prix = Math.max(0, Math.round((p0 - pv.reduce((s, v) => s + v, 0) + pn) * 100) / 100);
+    else { const ps = items.map(([k, n]) => [l[k], n]); prix = ps.every(([p]) => prixDe(p.prix) == null) ? null : ps.reduce((s, [p, n]) => s + (prixDe(p.prix) || 0) * n, 0); }
+    /* la durée : pareil (son temps en plus et les minutes ajoutées à la main restent) ; ancienne inconnue = la somme + son temps en plus */
+    const deb = new Date(r.debut), d0 = Math.max(15, Math.round((new Date(r.fin) - deb) / 60000) || 60);
+    const cli = S.clientes.find(c => c.id === r.cliente_id), tps = window.plusCliente ? plusCliente(cli) : 0;
+    const dn = Math.max(15, inconnu ? items.reduce((s, [k, n]) => s + dureeDe(l[k], n), 0) + tps : d0 - vieux.reduce((s, [k, n]) => s + dureeDe(l[k], n), 0) + dureeDe(np, 1));
+    let fin = r.fin, mot = "";
+    if (dn !== d0 && deb > new Date()) {
+      const f = new Date(+deb + dn * 60000), gene = S.rdv.find(x => x.id !== r.id && x.statut !== "annule" && new Date(x.debut) < f && new Date(x.fin) > deb);
+      if (gene) mot = " · l’heure de fin reste " + hDit(new Date(r.fin));   /* la suivante arrive avant : on ne déborde pas sur elle */
+      else { fin = f.toISOString(); mot = " · tu finis à " + hDit(f); }
+    }
+    const p1 = items.find(([k]) => k >= 0 && !LP.estPlus(l[k])), v = { titre: nom, prestation_id: p1 ? l[p1[0]].id : np.id, prix, fin };
+    const ancien = { titre: r.titre, prestation_id: r.prestation_id, prix: r.prix, fin: r.fin, prestations: r.prestations, _d109: r._d109 };
+    /* tout de suite à l'écran (la coche, puis la liste se referme), le serveur derrière */
+    if (bouton) { ligne.querySelectorAll(".fr-cr").forEach(x => { const on = x === bouton; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); x.querySelector("i").innerHTML = on ? CHEV : ""; }); }
+    Object.assign(r, v, { prestations: { id: v.prestation_id, nom } }); r._d109 = { prix: v.prix, titre: v.titre };
+    const montre = () => { const t = ligne.querySelector(":scope>b"), x = ligne.querySelector(":scope>.fr-px");
+      if (t) { t.textContent = nom; t.classList.remove("fr-pop"); void t.offsetWidth; t.classList.add("fr-pop"); }
+      if (x) { x.textContent = prix == null ? "" : montant(prix); saute(x); }
+      majFin(); try { rendu(); } catch (z) { console.warn(z); } };
+    setTimeout(() => { fermeChange(ligne); montre(); }, bouton ? 160 : 0);
+    enCours = true;
+    const { error } = await sb.from("rendez_vous").update(v).eq("id", r.id);
+    enCours = false;
+    if (error) { Object.assign(r, ancien); setTimeout(() => { if (ligne.isConnected) { const t = ligne.querySelector(":scope>b"), x = ligne.querySelector(":scope>.fr-px"); if (t) t.textContent = ancien.titre || titreRdv(r); if (x) x.textContent = prixDe(ancien.prix) == null ? "" : montant(prixDe(ancien.prix)); majFin(); } rendu(); }, 200);
+      return dit("Oups, ça n’a pas marché. Réessaie."); }
+    dit("Changé ✓" + mot);
+    if (typeof relitDerriere === "function") relitDerriere();
+  }
+  const hDit = d => d.getHours() + " h" + (d.getMinutes() ? " " + String(d.getMinutes()).padStart(2, "0") : "");
   addEventListener("click", e => { const t = e.target; if (!t.closest) return;
+    const cr = t.closest("#E .fc .fr-box .fr-cr[data-frc]");
+    if (cr) { e.stopPropagation(); e.preventDefault(); change(+cr.dataset.frc, cr); return; }
+    if (t.closest("#E .fc .fr-box .fr-ch")) { e.stopPropagation(); return; }   /* la case « Chercher » */
     const l = t.closest("#E .fc .fr-box .fr-ligne, #E .fc .fiche-t .sous"); if (!l || t.closest(".fr-rond,button,a")) return;
-    const m = E.querySelector('.fc [data-rv="modifier"]'); if (!m) return; e.stopPropagation(); e.preventDefault(); m.click(); }, true);
+    e.stopPropagation(); e.preventDefault();
+    if (l.classList.contains("fr-ligne") && ouvreChange(l)) return;
+    const m = E.querySelector('.fc [data-rv="modifier"]'); if (m) m.click(); }, true);
+  /* « Ajouter autre chose » s'ouvre : la liste des prestations se referme */
+  addEventListener("click", e => { const rd = e.target.closest && e.target.closest("#E .fc .fr-box .fr-rond"); if (rd) fermeChange(rd.closest(".fr-box").querySelector(".fr-ligne.fr-ch-ouvert")); }, true);
+  document.addEventListener("input", e => { if (!e.target.classList || !e.target.classList.contains("fr-cherche")) return;
+    const q = plat(e.target.value).trim(), l = P(); e.target.parentNode.querySelectorAll(".fr-cr[data-frc]").forEach(b => { b.hidden = !!q && !plat(l[+b.dataset.frc]?.nom).includes(q); }); });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList && e.target.classList.contains("fr-cherche")) { e.preventDefault(); e.target.blur(); } });
   { const st = document.createElement("style"); st.textContent = `#E .fc .fr-box .fr-ligne b,#E .fc .fiche-t .sous{cursor:pointer}
-#E .fc .fr-box .fr-ligne b{text-decoration:underline;text-decoration-color:rgba(30,28,27,.25);text-decoration-thickness:1px;text-underline-offset:4px}
-#E .fr-bas .petits{margin:6px 0 0}`; document.head.appendChild(st); }
+#E .fc .fr-box .fr-ligne>b{text-decoration:underline;text-decoration-color:rgba(30,28,27,.25);text-decoration-thickness:1px;text-underline-offset:4px}
+#E .fr-bas .petits{margin:6px 0 0}
+/* 16/12 : la prestation se touche pour la changer : une petite flèche vers le bas après son nom (elle se retourne quand la liste est ouverte) */
+#E .fc .fr-box .fr-ligne{flex-wrap:wrap;-webkit-tap-highlight-color:transparent}
+#E .fc .fr-box .fr-ligne>b{transition:opacity .12s}
+#E .fc .fr-box .fr-ligne>b:active{opacity:.5}
+#E .fc .fr-box .fr-ligne>b::after{content:"";display:inline-block;flex:none;width:13px;height:13px;margin:0 0 0 7px;vertical-align:-1px;background:currentColor;opacity:.4;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/13px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/13px no-repeat;
+  transition:transform .3s cubic-bezier(.22,1,.36,1)}
+#E .fc .fr-box .fr-ligne.fr-ch-ouvert>b::after{transform:rotate(180deg)}
+#E .fc .fr-box .fr-ligne>b.fr-pop{animation:frpop .28s ease-out}
+@keyframes frpop{0%{opacity:.2;transform:translateY(5px)}}
+#E .fc .fr-box .fr-ch{order:2;flex:1 0 100%;min-width:0;display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.22,1,.36,1)}
+#E .fc .fr-box .fr-ligne.fr-ch-ouvert>.fr-ch{grid-template-rows:1fr}
+#E .fc .fr-box .fr-ch>div{min-height:0;overflow:hidden}
+#E .fc .fr-box .fr-ch-in{padding:0 0 6px;box-shadow:inset 0 1px 0 var(--n9-trait,rgba(30,28,27,.08))}
+#E .fc .fr-box .fr-cr{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;margin:0;padding:4px 12px 4px 16px;box-sizing:border-box;border:0;border-radius:0;background:none;color:var(--n9-nuit,#1E1C1B);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .12s}
+#E .fc .fr-box .fr-cr[hidden]{display:none}
+#E .fc .fr-box .fr-cr:active{background:rgba(31,43,64,.05)}
+#E .fc .fr-box .fr-cr>span{flex:1;min-width:0}
+#E .fc .fr-box .fr-cr b{display:block;text-decoration:none;font:400 15px/1.25 Jost,sans-serif;overflow-wrap:anywhere}
+#E .fc .fr-box .fr-cr small{display:block;margin-top:1px;font-size:12.5px;color:var(--n9-gris,#8A847E)}
+#E .fc .fr-box .fr-cr em{flex:none;font-style:normal;font-size:14.5px;color:var(--n9-gris,#8A847E)}
+#E .fc .fr-box .fr-cr i{flex:none;width:20px;height:20px;color:var(--n9-bleu,var(--v-acc,#2F4C7A))}
+#E .fc .fr-box .fr-cr i svg{width:20px;height:20px;display:block}
+#E .fc .fr-box .fr-cr.on b{font-weight:500}
+#E .fc .fr-box .fr-cr.on em{color:var(--n9-nuit,#1E1C1B)}
+#E .fc .fr-box .fr-cherche{display:block;width:calc(100% - 24px);box-sizing:border-box;margin:8px 12px 4px;height:40px;padding:0 14px;border:0;border-radius:12px;background:rgba(30,28,27,.05);font:inherit;font-size:16px;color:inherit;outline:none}
+@media(prefers-reduced-motion:reduce){#E .fc .fr-box .fr-ch,#E .fc .fr-box .fr-ligne>b::after{transition:none}#E .fc .fr-box .fr-ligne>b.fr-pop{animation:none}}`; document.head.appendChild(st); }
   let rejoue = false;
   addEventListener("click", async e => {
     const t = e.target; if (!t.closest || !FX) return; const fc = t.closest(".feuille .fc"); if (!fc || !fc.querySelector(".fr-box")) return;

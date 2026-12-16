@@ -54,7 +54,9 @@ ${F} .fc>.sous.r5-enl{order:12;margin:10px 0 0 58px!important;text-align:left!im
 ${F} .fiche-t .ronds>button{display:none!important}
 ${F} :is(.rv-duo>button,.r5-ct){grid-column:span var(--r5s,4);order:20;position:relative;display:block!important;width:auto!important;height:auto!important;margin:16px 0 0!important;padding:52px 0 0!important;border:0!important;border-radius:0!important;
   background:none!important;box-shadow:none!important;color:var(--n9-nuit)!important;font:400 12.5px/1.2 Jost,sans-serif!important;text-align:center!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
-${F} .rv-duo>[data-a="decaler"]{order:22}
+/* 16/12 (Marie : « le bouton Déplacer, on le met tout à gauche, et le bouton Contacter au milieu ») : Déplacer, Contacter, Modifier */
+${F} .rv-duo>[data-a="decaler"]{order:20}
+${F} .r5-ct{order:21}
 ${F} .rv-duo>[data-rv="modifier"]{order:23}
 ${F} :is(.rv-duo>button,.r5-ct)::before{content:"";position:absolute;left:50%;top:0;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(28,43,75,.06);transition:transform .1s ease-out,background-color .1s}
 ${F} :is(.rv-duo>button,.r5-ct):active::before{transform:scale(.92);background:var(--n9-ciel)}
@@ -136,7 +138,7 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
   /* D245 : le petit menu ; chaque ligne touche le vrai bouton (caché) de la fenêtre.
      15/12 nuit (D305, Marie : « Je garde A ») : c'est la bulle blanche qui monte du bas (bulle-rdv.js), croix à droite, plus de « Fermer » à part ;
      la question d'après (annuler, supprimer, absence) s'affiche dans la même bulle. */
-  const menu = (tete, sous, lignes, source) => { if (window.__bulle) __bulle.menu({ tete, sous, lignes, source }); };
+  const menu = (tete, sous, lignes, source, pres) => { if (window.__bulle) __bulle.menu({ tete, sous, lignes, source, pres }); };
   const MOTS = { tel: "Appeler", sms: "Envoyer un message", https: "Voir son Instagram", mailto: "Lui écrire un e-mail" };
   const ICS = { tel: "tel", sms: "sms", https: "insta", mailto: "mail" };
   const contacts = fc => [...fc.querySelectorAll(".fiche-t .ronds>button")].map(b => { const k = (b.dataset.href || "").split(":")[0]; return { mot: MOTS[k] || b.getAttribute("aria-label") || b.textContent.trim(), ic: ICS[k] || "autre", vrai: b }; });
@@ -156,16 +158,49 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
     choisi.classList.add("r5-choisi");
   };
 
+  /* 16/12 : on a glissé vers le haut : la fenêtre monte en grand (ressort sans rebond, comme une feuille d'iPhone) et l'historique se voit */
+  const histoMonte = f => {
+    f._histoOuvert = true; f._r5monte = true;
+    const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const h = f.getBoundingClientRect().height;
+    f.style.setProperty("max-height", h + "px", "important");
+    f.style.setProperty("max-height", "calc(100% - max(54px, env(safe-area-inset-top,0px) + 10px))", "important");
+    const plein = f.getBoundingClientRect().height;   /* la hauteur d'arrivée */
+    f.style.setProperty("max-height", h + "px", "important"); f.offsetHeight;
+    if (doux) f.style.setProperty("transition", "max-height .36s cubic-bezier(.2,.9,.3,1)", "important");
+    f.style.setProperty("max-height", plein + "px", "important");
+    const hm = f.querySelector(".fc>.hi-mini");
+    if (hm) { hm.style.transition = doux ? "opacity .25s ease-out" : ""; hm.style.opacity = ""; }
+    setTimeout(() => { if (!f._r5monte) return; f._r5monte = false; f._r5max = ""; f.style.removeProperty("transition"); f.style.removeProperty("max-height"); }, doux ? 400 : 0);
+  };
+
   const range = () => {
     const f = E.querySelector(".feuille"), fc = f && f.querySelector(".fc");
     const rdv = !!(fc && E.classList.contains("fe") && fc.querySelector(".fiche-t[data-rvx]"));
-    if (!rdv) { if (f && f.classList.contains("r5")) f.classList.remove("r5", "r5-grand"); if (choisi) marque(null); return; }   /* la bulle se ferme seule avec la fiche (bulle-rdv.js) */
+    if (!rdv) { if (f && (f._r5max || f._r5id)) { f._r5max = ""; f._r5id = ""; f._histoOuvert = f._r5monte = false; f.style.removeProperty("max-height"); f.style.removeProperty("transition"); }
+      if (f && f.classList.contains("r5")) f.classList.remove("r5", "r5-grand"); if (choisi) marque(null); return; }   /* la bulle se ferme seule avec la fiche (bulle-rdv.js) */
     if (!f.classList.contains("eg-rdv")) return;   /* egal-planning pose eg-rdv : on attend son tour */
     if (!f.classList.contains("r5")) { f.classList.add("r5"); f.classList.remove("r5-grand"); f.scrollTop = 0; }
     /* 07/12 (Marie : « supprimer le rdv s'affiche pas, je dois descendre… ça le fait sur Céline et pas sur Morgane ») :
        si le rendez-vous a plus de lignes que les 2/3 de l'écran, la fenêtre s'ouvre tout de suite en grand : tout se voit, jusqu'à « Supprimer ». */
     if (!f.classList.contains("r5-grand") && f.scrollHeight > f.clientHeight + 2) { f.style.transition = "none"; f.classList.add("r5-grand"); f.offsetHeight; f.style.transition = ""; }
-    if (fe !== f) { fe = f; f.addEventListener("scroll", () => { if (f.classList.contains("r5") && f.scrollTop > 6 && !f.classList.contains("r5-grand")) f.classList.add("r5-grand"); }, { passive: true }); }
+    if (fe !== f) { fe = f; f.addEventListener("scroll", () => {
+      if (f.classList.contains("r5") && f.scrollTop > 6 && !f.classList.contains("r5-grand")) f.classList.add("r5-grand");
+      if (f.classList.contains("r5") && f.scrollTop > 6 && !f._histoOuvert && f.style.getPropertyValue("max-height")) histoMonte(f);
+    }, { passive: true }); }
+    /* 16/12 (Marie : « ça s'affiche en normal et après d'un coup ça s'affiche en grand pour m'afficher l'historique ; il faut que ça s'affiche
+       en normal et que ce soit uniquement si je glisse que l'historique s'affiche ») : l'historique (historique.js) arrive du serveur APRÈS
+       l'ouverture et faisait grandir la fenêtre d'un coup. Il reste maintenant sous le bas : la fenêtre garde la hauteur de ce qu'elle
+       contient sans lui ; quand on glisse vers le haut, elle monte en grand et on le voit. */
+    const id0 = (fc.querySelector("[data-id]") || {}).dataset?.id || "";
+    if (f._r5id !== id0) { f._r5id = id0; f._histoOuvert = false; }
+    const hm = fc.querySelector(":scope>.hi-mini");
+    if (hm && !f._histoOuvert) {
+      hm.style.display = "none"; const sans = f.scrollHeight; hm.style.display = "";
+      const v = `min(${sans}px, calc(100% - max(54px, env(safe-area-inset-top,0px) + 10px)))`;
+      if (f._r5max !== v) { f._r5max = v; f.style.setProperty("max-height", v, "important"); }
+      if (hm.style.opacity !== "0") hm.style.opacity = "0";   /* rien ne dépasse à moitié en bas : il apparaît quand on glisse */
+    } else if (f._r5max && !f._r5monte) { f._r5max = ""; f.style.removeProperty("max-height"); }
 
     const id = (fc.querySelector("[data-id]") || {}).dataset?.id || "";
     const r = (S.rdv || []).find(x => x.id === id) || (S.cloche || []).find(x => x.id === id);
@@ -202,7 +237,7 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
     const cts = contacts(fc); let ct = fc.querySelector(":scope>.r5-ct");
     if (cts.length && !ct) {
       ct = document.createElement("button"); ct.type = "button"; ct.className = "r5-ct"; ct.textContent = "Contacter";
-      ct.onclick = () => { const p = ((fc.querySelector("h3") || {}).textContent || "").trim().split(/\s+/)[0]; menu("Contacter " + p, numero(fc), contacts(fc), ct); };
+      ct.onclick = () => { const p = ((fc.querySelector("h3") || {}).textContent || "").trim().split(/\s+/)[0]; menu("Contacter " + p, numero(fc), contacts(fc), ct, true); };   /* 16/12 : le menu sort du bouton, plus du bas de l'écran */
       fc.append(ct);
     } else if (!cts.length && ct) ct.remove();
     /* D245 : rendez-vous prévu (la ligne « Absence » existe) = les lignes du bas rangées dans un seul bouton gris */

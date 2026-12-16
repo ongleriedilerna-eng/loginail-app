@@ -33,11 +33,15 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
     if (!f) return "";
     const h = f.querySelector("h1,h2,h3,.fi-nom");
     const t = (h ? h.textContent : "").trim().replace(/\s+/g, " ").slice(0, 60);
-    return t + "|" + (f.querySelector(":scope>.fi-sw") ? "fiche" : f.querySelector(".fiche-t") ? "rdv" : "");
+    if (f.querySelector(":scope>.fi-sw")) return t + "|fiche";
+    /* 16/12 : un rendez-vous = son nom ET son numéro. Avant, deux rendez-vous de la même cliente avaient la même signature :
+       Planning → un rendez-vous → son nom → « Ses visites » → une autre visite = « on revient au 1er » → plus de flèche */
+    if (f.querySelector(".fiche-t")) { const b = f.querySelector("[data-id]"); return t + "|rdv" + (b ? "#" + b.dataset.id : ""); }
+    return t + "|";
   }
 
   /* ---------- la pile ---------- */
-  let PILE = [], ICI = null, RET = false;   /* ICI = la fenêtre à l'écran : { sig, appel, noeuds, cls, y } */
+  let PILE = [], ICI = null, RET = false, AVANCE = 0;   /* ICI = la fenêtre à l'écran : { sig, appel, noeuds, cls, y } */
   const vide = () => { PILE = []; ICI = null; };
   window.__rfPile = () => ({ pile: PILE.map(p => p.sig + (p.appel ? " [" + p.appel.k + "]" : "")), ici: ICI && ICI.sig });   /* (pour les essais) */
   function regarde() {
@@ -47,14 +51,23 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
     /* même croix = même fenêtre (un module a seulement changé son titre, ex. « Prestations et prix » → « Mes prestations ») */
     if (ICI && (ICI.x === x || ICI.sig === sig)) { ICI.x = x; ICI.sig = sig; ICI.noeuds = [...f.children]; ICI.cls = feuille().className; if (appel) ICI.appel = appel; return; }
     if (RET) { PILE.pop(); RET = false; }                         /* on vient de toucher ‹ : c'est la fenêtre d'avant */
+    else if (AVANCE && ICI && Date.now() - AVANCE < 1500) { PILE.push(ICI); if (PILE.length > 8) PILE = PILE.slice(-8); }   /* une visite touchée dans la fiche : toujours par-dessus */
     else {
       const i = PILE.findIndex(p => p.sig === sig);
       if (i >= 0) PILE = PILE.slice(0, i);                       /* on est revenu sur une fenêtre d'avant (Enregistrer…) */
       else if (ICI) PILE.push(ICI);                              /* une nouvelle fenêtre par-dessus */
       if (PILE.length > 8) PILE = PILE.slice(-8);
     }
+    AVANCE = 0;
     ICI = { x, sig, appel, noeuds: [...f.children], cls: feuille().className, y: 0 };
   }
+  /* 16/12 (Marie : « quand je clique sur Ses visites, je veux quand même avoir une flèche de retour ») : une visite touchée dans
+     « Ses visites » ouvre TOUJOURS une nouvelle fenêtre par-dessus la fiche, même si c'est le rendez-vous d'où on venait
+     (Planning → ce rendez-vous → son nom → cette même visite) : ‹ ramène à la fiche, puis au rendez-vous de départ */
+  document.addEventListener("click", e => {
+    const v = e.target.closest && e.target.closest(".feuille .fc .fi-lg[data-rdv]");
+    if (v && ICI && /\|fiche$/.test(ICI.sig)) AVANCE = Date.now();
+  }, true);
 
   /* les fonctions qui ouvrent une fenêtre : on note sur la croix « qui m'a ouverte, avec quoi », pour pouvoir la rouvrir à jour */
   let prof = 0;
@@ -77,6 +90,8 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
   const cible = f => {
     if (!f || !ouvert()) return null;
     if (f.querySelector("[data-retour]")) return "repere";      /* Modifier un rendez-vous (app2.js fermeOuRetour) */
+    /* 16/12 : « Nouveau rendez-vous », créneaux dépliés par « Quand » : ‹ les replie d'abord (nouveau-rdv.js __nrReplie) */
+    if (window.__nrSousEtape && window.__nrSousEtape()) return "nr";
     return PILE.length ? "pile" : null;
   };
   function pose() {
@@ -177,6 +192,7 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
     e.stopPropagation(); e.preventDefault(); quitteCase();
     if (!t.classList.contains("rf-ret")) { vide(); return ferme(); }          /* × : tout fermer */
     if (c === "repere") { fermeOuRetour(); glisse(); return; }               /* ‹ : la fenêtre d'avant */
+    if (c === "nr") { if (window.__nrReplie()) { glisse(); plusTard(); } return; }   /* ‹ : replie les créneaux, retour au résumé */
     /* une prestation ou une option (fix-reglages.js R-27) : sa propre croix revient déjà à la liste, et demande
        « Quitter sans enregistrer ? » si elle a écrit quelque chose → la flèche fait exactement ça */
     if (f.querySelector('[data-cs-ok="presta"]')) { RET = true; PASSE = true; try { croix(f).click(); } finally { PASSE = false; } return; }
