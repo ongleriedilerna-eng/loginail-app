@@ -178,13 +178,20 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     }).sort((x, y) => x.a - y.a || y.b - x.b));
     /* un congé d'une journée n'étire pas la grille de 0 h à 24 h */
     R7.flat().forEach(x => { if (!x.entier) { A = Math.min(A, Math.floor(x.a / 60) * 60); B = Math.max(B, Math.ceil(x.b / 60) * 60); } });
+    /* 16/12 (Marie : « les pauses, c'est que quand je clique, que c'est moi qui dois écrire Prendre comme pause ») : plus de pause automatique
+       dans le Planning (« Je ferme le midi » ne sert qu'au site). Seule la pause qu'ELLE a posée ce jour-là est dessinée, et elle entre dans
+       les colonnes comme un rendez-vous : une cliente notée dessus se met à côté au lieu de la cacher. */
+    J.forEach((j, i) => { try { const h = HOR[W(j)]; if (!window.PS || !h || PS.fixe(j) == null || !PS.regleJ(h, j)) return;
+      const p = PS.place(h, j, []); if (!p) return;
+      const a = Math.max(A, p[0]), b = Math.min(B, p[1]); if (b - a < 15) return;
+      const L = R7[i], k = L.findIndex(x => x.a > a); L.splice(k < 0 ? L.length : k, 0, { pz: true, a, b }); } catch (e) {} });
     R7.forEach(l => {
       let groupe = [], fin = -1;
       const clot = () => { const n = Math.max(1, ...groupe.map(x => x.col + 1)); groupe.forEach(x => { x.n = n; }); groupe = []; };
       l.forEach(x => {
         if (x.entier) { x.a = A; x.b = B; }
         /* 11/12 : un jour fermé où la pro a quand même noté un rendez-vous : « Fermé » reste au fond sur toute la colonne, le rendez-vous passe par-dessus en entier */
-        if (!x.r.cliente_id && /^Fermé/.test(x.r.titre || "")) { x.col = 0; x.n = 1; return; }
+        if (x.r && !x.r.cliente_id && /^Fermé/.test(x.r.titre || "")) { x.col = 0; x.n = 1; return; }
         if (x.a >= fin) clot();
         let c = 0; while (groupe.some(y => y.col === c && y.b > x.a)) c++;
         x.col = c; groupe.push(x); fin = Math.max(fin, x.b);
@@ -197,12 +204,12 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     /* 15/12 (Marie : « pourquoi on l'a mis que quand on regarde en Jour […] et pas en 3 jours, ni en Semaine ? ») : la pause de CHAQUE jour
        (pause-souple.js : à sa place du jour, posée à la main ou placée toute seule), en bande rayée très claire derrière les rendez-vous.
        Glissée vers le haut ou le bas, elle bouge (pause-souple.js, 15/12 nuit) ; touchée, elle ouvre la fenêtre de l'heure, qui propose « Prendre comme pause » (suite.js). */
-    const pz = (j, i) => { try { const h = HOR[W(j)]; if (!window.PS || !h || !PS.regleJ(h, j)) return "";
-      const R = R7[i].filter(x => !x.entier).map(x => [x.a, x.b]), p = PS.place(h, j, R, PS.score1h(h, R, j)); if (!p) return "";
-      const a = Math.max(A, p[0]), b = Math.min(B, p[1]); if (b - a < 15) return "";
-      const d0 = new Date(); d0.setHours(0, 0, 0, 0);   /* les jours à venir : la bande glisse au doigt (pause-souple.js) */
-      return `<div class="av-pz${j >= d0 ? " pz-gl" : ""}" data-de="${a}" data-a-min="${b}" aria-hidden="true" style="top:${pc(a)};height:${((b - a) / (B - A) * 100).toFixed(3)}%"><span>Pause</span></div>`; } catch (e) { return ""; } };
-    return `<div class="av-z av-g${trois ? " av-g3" : ""}${entre}" data-av-z data-debut="${A}" data-fin="${B}"><em></em>${J.map((j, i) => `<button class="av-tj${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}" aria-label="${memeJour(j, now) ? "Aujourd’hui, " : ""}${JOURS[W(j)]} ${j.getDate()} : ouvrir la journée">${memeJour(j, now) ? "auj" : COURT[W(j)].toLowerCase()}.<b>${j.getDate()}</b></button>`).join("")}<div class="av-hh">${H.map(m => `<i data-m="${m}" style="top:${pc(m)}">${m / 60}</i>`).join("")}</div>${J.map((j, i) => `<div class="av-col${HOR[W(j)] === null ? " ferme" : ""}${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}">${traits}${pz(j, i)}${memeJour(j, now) && mn0 > A && mn0 < B ? `<s data-m="${mn0}" style="top:${pc(mn0)}"></s>` : ""}${R7[i].map(x => {
+    /* 16/12 : seulement la pause posée par elle (ajoutée plus haut dans R7, avec sa colonne) */
+    const pz = (j, i) => { try { const x = R7[i].find(y => y.pz); if (!x) return "";
+      const a = x.a, b = x.b, d0 = new Date(); d0.setHours(0, 0, 0, 0);   /* les jours à venir : la bande glisse au doigt (pause-souple.js) */
+      const col = x.n > 1 ? `;left:calc(${(x.col / x.n * 100).toFixed(2)}% + 1px);right:auto;width:calc(${(100 / x.n).toFixed(2)}% - 2px)` : "";
+      return `<div class="av-pz${j >= d0 ? " pz-gl" : ""}${x.n > 1 ? " av-pz-col" : ""}" data-de="${a}" data-a-min="${b}" aria-hidden="true" style="top:${pc(a)};height:${((b - a) / (B - A) * 100).toFixed(3)}%${col}"><span>Pause</span></div>`; } catch (e) { return ""; } };
+    return `<div class="av-z av-g${trois ? " av-g3" : ""}${entre}" data-av-z data-debut="${A}" data-fin="${B}"><em></em>${J.map((j, i) => `<button class="av-tj${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}" aria-label="${memeJour(j, now) ? "Aujourd’hui, " : ""}${JOURS[W(j)]} ${j.getDate()} : ouvrir la journée">${memeJour(j, now) ? "auj" : COURT[W(j)].toLowerCase()}.<b>${j.getDate()}</b></button>`).join("")}<div class="av-hh">${H.map(m => `<i data-m="${m}" style="top:${pc(m)}">${m / 60}</i>`).join("")}</div>${J.map((j, i) => `<div class="av-col${HOR[W(j)] === null ? " ferme" : ""}${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}">${traits}${pz(j, i)}${memeJour(j, now) && mn0 > A && mn0 < B ? `<s data-m="${mn0}" style="top:${pc(mn0)}"></s>` : ""}${R7[i].filter(x => !x.pz).map(x => {
       const nom = String(qui(x.r)), quoi = x.r.cliente_id ? titreRdv(x.r) : "", deb = new Date(x.r.debut), cl = (x.r.cliente_id ? "" : /^Fermé/.test(x.r.titre || "") ? " bloc" : " bloc perso") + (x.r.statut === "fini" ? " fini" : x.r.statut === "absente" ? " abs" : "") + (x.n > 1 ? " etroit" : "") + (x.r.source === "en_ligne" ? " av-enl" : "");
       return `<button class="av-b${cl}" data-rdv="${esc(x.r.id)}" data-de="${Math.max(A, x.a)}" data-a-min="${Math.min(B, x.b)}"${x.entier ? " data-entier" : ""} aria-label="${esc(`${nom}${x.r.source === "en_ligne" ? ", réservé en ligne" : ""}, ${hm(deb)} – ${hm(new Date(x.r.fin))}${quoi ? ", " + quoi : ""}`)}" style="top:${pc(x.a)};height:calc(${((Math.min(B, x.b) - Math.max(A, x.a)) / (B - A) * 100).toFixed(3)}% - 1px);left:calc(${(x.col / x.n * 100).toFixed(2)}% + 1px);width:calc(${(100 / x.n).toFixed(2)}% - 2px)">${x.entier ? "" : `<span class="av-h">${hm(deb)}</span>`}<span class="av-n${x.r.cliente_id ? "" : " av-p"}">${esc(nom)}</span>${quoi ? `<span class="av-p">${esc(pose(quoi))}</span>` : ""}</button>`; }).join("")}</div>`).join("")}</div>`;
   }
