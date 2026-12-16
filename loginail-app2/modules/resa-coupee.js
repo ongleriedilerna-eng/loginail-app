@@ -69,7 +69,11 @@
       /* rallumer : le site revient (s'il était caché) et on reprend les réservations */
       sw.disabled = true;
       if (!(await enLigne())) { sw.disabled = false; return; }
-      AVANT = etat(); ecrit(null); rendu(); return dit("Réservation en ligne ouverte ✓");
+      AVANT = etat(); ecrit(null); rendu();
+      /* 16/12 : rallumée depuis la fenêtre Réglages › Réservation en ligne : la fenêtre se redessine aussi (avant, son interrupteur restait sur off).
+         Le clic arrêté ci-dessus n'arrive pas à v9-ecrans.js : on lui en donne un sur le titre de la fenêtre, qui la remet à jour. */
+      const tf = E.querySelector(".fc .v9sh h3"); if (tf) tf.click();
+      return dit("Réservation en ligne ouverte ✓");
     }
     const k = a.dataset.rc;
     if (k === "moyens") { CH = (etat() || {}).m || ["appel"]; return feuille(); }

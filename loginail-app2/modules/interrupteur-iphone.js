@@ -88,12 +88,20 @@ ${S}.sw-cache{opacity:0!important}   /* pas « visibility:hidden » : le bouton 
   };
   const vers = (o, on) => { o.on = on; regle(o.cx, on ? CX1 : CX0, .4, .68); regle(o.rail, on ? 1 : 0, .22, 1); };
 
+  /* quelque chose est posé sur le vrai interrupteur (une fenêtre du bas) : ce qu'on trouve en son milieu n'est plus lui ni sa ligne */
+  const couvert = s => { const r = s.getBoundingClientRect(); if (!r.width) return true;
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false;   /* hors de l'écran : on ne sait pas, on laisse finir */
+    const d = document.elementFromPoint(x, y); return !!d && !s.contains(d) && !d.contains(s) && !(s.closest(".v9l,.ligne") || s).contains(d); };
   let dernier = 0;
   const boucle = t => {
     const o = G; if (!o) return;
     const dt = Math.min(.032, Math.max(.001, (t - (dernier || t)) / 1000)) || .016; dernier = t;
     const s = vrai(o);
     if (!s) return termine(o);
+    /* 16/12 (Marie : « le bouton on/off reste sur l'écran », sur « Tes clientes te contactent comment ? ») : le toucher a ouvert une fenêtre
+       par-dessus l'interrupteur ; le double, posé au-dessus de tout, restait dessiné sur la fenêtre. Doigt levé et interrupteur recouvert : il s'en va. */
+    if (!o.doigt && couvert(s)) return termine(o);
     for (let i = 0; i < 4; i++) { const q = dt / 4; if (!o.suit) pas(o.cx, q); pas(o.w, q); pas(o.h, q); pas(o.vr, q); pas(o.rail, q); }
     /* le doigt est levé et la loupe arrive : elle redevient le rond blanc */
     if (!o.doigt && o.vr.c === 1 && (Math.abs(o.cx.x - o.cx.c) < 5 || t - o.lacheA > 260)) loupe(o, false);

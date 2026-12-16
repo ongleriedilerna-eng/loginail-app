@@ -113,6 +113,48 @@ ${lMois()}${lJours()}${ligne("max", "Clientes par jour", ' data-mr="max" role="b
     if (haut) haut.insertAdjacentHTML("afterend", c); else f.insertAdjacentHTML("afterbegin", c);
     return f.innerHTML; };
 
+  /* ---------- 6 · 16/12 (Marie : « quand réservation en ligne est en off, il n'y a rien qui s'affiche, et quand il est en on, les trucs défilent ») ----------
+     Mon site › Mes réservations ET Réglages › Réservation en ligne : coupée = seule la ligne de l'interrupteur reste (avant : les lignes pâlissaient) ;
+     ouverte = Qui peut réserver, Mes mois ouverts, Fermer quelques jours, Clientes par jour se déroulent sous l'interrupteur.
+     On regarde l'écran après chaque dessin : l'animation ne se joue que si elle vient de changer l'interrupteur à cet endroit-là. */
+  const st2 = document.createElement("style");
+  st2.textContent = `#E .mr-plie{display:none!important}`;
+  document.head.appendChild(st2);
+  const VU = {};   /* « si » (Mon site) / « fen » (la fenêtre de Réglages) → ouverte ou non au dernier coup d'œil */
+  const DUR = 320, COURBE = "cubic-bezier(.32,.72,0,1)";   /* la courbe des fenêtres d'iOS, sans rebond */
+  const doux = matchMedia("(prefers-reduced-motion: reduce)");
+  const deroule = (lignes, ouvre_) => {
+    lignes.forEach((l, i) => {
+      if (l._mrAn) { l._mrAn.forEach(a => a.cancel()); l._mrAn = null; }
+      l.classList.remove("mr-plie");
+      if (doux.matches) { if (!ouvre_) l.classList.add("mr-plie"); return; }
+      /* les lignes ont une hauteur mini (60 px) et du rembourrage : on les replie aussi, sinon elles ne descendent pas sous 60 px */
+      const c = getComputedStyle(l), h = l.offsetHeight + "px";
+      const haut = [{ height: h, minHeight: h, paddingTop: c.paddingTop, paddingBottom: c.paddingBottom, opacity: 1 }],
+        bas = [{ height: "0px", minHeight: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: 0 }];
+      l.style.overflow = "hidden";
+      const a = l.animate(ouvre_ ? bas.concat(haut) : haut.concat(bas), { duration: DUR, easing: COURBE, delay: ouvre_ ? i * 25 : 0 , fill: "backwards" });
+      const t = l.querySelector(".v9l-ico,.v9l-txt"), b = t && t.parentNode.animate([{ transform: "translateY(" + (ouvre_ ? -8 : 0) + "px)" }, { transform: "translateY(" + (ouvre_ ? 0 : -8) + "px)" }], { duration: DUR, easing: COURBE, delay: ouvre_ ? i * 25 : 0, fill: "backwards" });
+      l._mrAn = [a, b].filter(Boolean);
+      a.onfinish = () => { l._mrAn = null; l.style.overflow = ""; if (!ouvre_) l.classList.add("mr-plie"); if (b) b.cancel(); };
+    });
+  };
+  function plie() {
+    const vus = {};
+    E.querySelectorAll('[data-a="resa-sw"]').forEach(sw => {
+      const liste = sw.closest(".v9l-liste"), moi = sw.closest(".v9l"); if (!liste || !moi || sw.hidden) return;
+      const ou = liste.closest(".v9sh") ? "fen" : "si", on = sw.classList.contains("on");
+      const lignes = [...liste.children].filter(l => l !== moi && l.classList.contains("v9l") && !l.hasAttribute("data-rc"));
+      vus[ou] = 1;
+      if (VU[ou] === undefined || VU[ou] === on) lignes.forEach(l => { if (!l._mrAn) l.classList.toggle("mr-plie", !on); });
+      else deroule(lignes, on);
+      VU[ou] = on;
+    });
+    Object.keys(VU).forEach(k => { if (!vus[k]) delete VU[k]; });   /* l'endroit a disparu (autre onglet, fenêtre fermée) : au retour, pas d'animation */
+  }
+  /* appelé juste après le dessin, avant que l'écran s'affiche (pas d'éclair des lignes) ; on ne change que des classes : ça ne se relance pas */
+  new MutationObserver(() => { try { plie(); } catch (e) { console.warn(e); } }).observe(E, { childList: true, subtree: true });
+
   /* ---------- les touchers ---------- */
   /* « Fermer mon salon » et « Clientes par jour » existent déjà (suite.js, jour-complet.js) : on les ouvre avec un bouton éphémère */
   const declenche = at => { const b = document.createElement("button"); b.hidden = true; Object.assign(b.dataset, at); E.appendChild(b); b.click(); b.remove(); };

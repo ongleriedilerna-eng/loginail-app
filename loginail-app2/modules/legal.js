@@ -17,12 +17,24 @@
     return `<div class="chips" data-lg-ch="montant">${MONTANTS.map(x=>`<button class="chip${x===v?" on":""}" data-lg-c>${x}</button>`).join("")}<button class="chip${autre?" on":""}" data-lg-c data-lg-autre>Autre montant</button></div>
     <div data-lg-libre${autre?"":" hidden"}><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input class="champ" data-lg-mt value="${n}" inputmode="numeric" maxlength="3" placeholder="50" aria-label="Ton montant d’acompte" style="width:96px;margin:0;font-size:16px"><div class="chips" data-lg-unite>${["€","%"].map(u=>`<button class="chip${(u==="%")===pc?" on":""}" data-lg-c style="min-width:46px;min-height:44px;justify-content:center;align-items:center">${u}</button>`).join("")}</div></div>
     <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px">Si une prestation coûte moins cher, l’acompte s’arrête à son prix.</div></div>`};
-  const litMontant=fc=>{const a=fc.querySelector("[data-lg-autre].on");if(!a)return{ok:true};
+  const litMontant=fc=>{const a=fc.querySelector('[data-lg-ch="montant"] [data-lg-autre].on');if(!a)return{ok:true};
     const v=fc.querySelector("[data-lg-mt]").value.trim().replace(/[ €%]+$/,""),u=fc.querySelector("[data-lg-unite] .on").textContent;
     if(!/^[0-9]+$/.test(v))return{ok:false,dit:"Écris ton montant en chiffres ronds"};
     if(u==="%"&&(+v<1||+v>90))return{ok:false,dit:"Choisis entre 1 et 90 %"};
     if(+v<1||+v>999)return{ok:false,dit:"Choisis entre 1 et 999 €"};
     return{ok:true,val:+v+" "+u}};
+  /* 16/12 (Marie : « 5, 10, 15 et l'autre carré, tu mets Autre, et quand elle clique dessus, elle met ce qu'elle veut ») : retard libre, en minutes.
+     Rangé « 20 min » comme les autres : le site, les mails et les conditions lisent le chiffre.
+     Sa case a son propre repère (data-lg-rt-autre) : « Autre montant » de l'acompte ne la confond jamais avec la sienne. */
+  const RETARDS=["5 min","10 min","15 min"];
+  const choixRetard=v=>{const autre=!!v&&!RETARDS.includes(v),n=autre?parseInt(v,10)||"":"";
+    return `<div class="chips" data-lg-ch="retard">${RETARDS.map(x=>`<button class="chip${x===v?" on":""}" data-lg-c>${x}</button>`).join("")}<button class="chip${autre?" on":""}" data-lg-c data-lg-rt-autre>Autre</button></div>
+    <div data-lg-libre${autre?"":" hidden"}><div style="display:flex;gap:10px;align-items:center;margin-top:8px"><input class="champ" data-lg-rt value="${n}" inputmode="numeric" maxlength="2" placeholder="20" aria-label="Ton retard accepté, en minutes" style="width:96px;margin:0;font-size:16px"><span style="font-size:15px">minutes</span></div></div>`};
+  const litRetard=fc=>{const g=fc.querySelector('[data-lg-ch="retard"]');if(!g||!g.querySelector("[data-lg-rt-autre].on"))return{ok:true};
+    const v=fc.querySelector("[data-lg-rt]").value.trim().replace(/\s*min.*$/i,"");
+    if(!/^[0-9]+$/.test(v))return{ok:false,dit:"Écris tes minutes en chiffres"};
+    if(+v<1||+v>60)return{ok:false,dit:"Choisis entre 1 et 60 minutes"};
+    return{ok:true,val:+v+" min"}};
   MSF["ms-legal"]=()=>{const b=lit(),L=b.legal||{};const adr=L.adresse||[b.rue,[b.cp,b.ville].filter(Boolean).join(" ")].filter(Boolean).join(", ");
     return croix+`<h3>Mes infos légales</h3><div class="sous">Elles remplissent toutes seules les pages légales de ton site</div>
     ${L.mediateur?"":'<div class="lg-med">Pense aussi à ton <b>médiateur de la consommation</b>, la loi en demande un. Pas encore choisi ? Pas de souci, enregistre déjà le reste.</div>'}<div class="form" style="margin-top:12px">
@@ -43,7 +55,7 @@
     <div data-lg-acz${r.acompte?"":" hidden"}><div class="lab" style="margin-top:12px">Montant de l’acompte</div>${choixMontant(r.montant)}</div>
     <div class="lg-titre" style="margin:26px 0 2px;padding-top:20px;border-top:1px solid rgba(0,0,0,.1);font-weight:600;font-size:17px;letter-spacing:0;text-transform:none;color:inherit">Retard et annulation</div>
     <div class="sous" style="text-align:left;margin:0 0 4px;font-size:11.5px">Avec ou sans acompte</div>
-    <div class="lab" style="margin-top:8px">Retard accepté</div>${puces("retard",["5 min","10 min","15 min"],r.retard)}
+    <div class="lab" style="margin-top:8px">Retard accepté</div>${choixRetard(r.retard)}
     <div class="lab" style="margin-top:12px">Annulation gratuite jusqu’à</div>${puces("annulation",["24 h avant","48 h avant","72 h avant"],r.annulation)}
     <div class="lab" style="margin-top:12px">Annulation plus tardive, ou absence</div>${puces("frais",["Rien","10 €","15 €","20 €","25 €","30 €"],r.frais)}
     <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px">Ces frais s’affichent sur ton site avant chaque réservation (obligatoire). En cas d’annulation trop tardive, l’appli te propose de les noter dans « À récupérer ».</div>
@@ -57,7 +69,7 @@
     <div class="liste" style="margin-top:12px"><div class="ligne"><div class="t">Acompte à la réservation<span>Déduit du prix le jour du rendez-vous</span></div><button class="sw${r.acompte?" on":""}" data-lg-sw="acompte"></button></div></div>
     <div data-lg-acz${r.acompte?"":" hidden"}><div class="lab" style="margin-top:12px">Montant de l’acompte</div>${choixMontant(r.montant)}</div>${ENR}`};
   MSF["ms-retard"]=()=>{const r=regles(lit());return croix+`<h3>Retard</h3><div class="sous">Le retard que tu acceptes, montré avant chaque réservation</div>
-    <div class="lab" style="margin-top:12px">Retard accepté</div>${puces("retard",["5 min","10 min","15 min"],r.retard)}${ENR}`};
+    <div class="lab" style="margin-top:12px">Retard accepté</div>${choixRetard(r.retard)}${ENR}`};
   MSF["ms-annul"]=()=>{const r=regles(lit());return croix+`<h3>Annulation</h3><div class="sous">Montrée avant chaque réservation</div>
     <div class="lab" style="margin-top:12px">Annulation gratuite jusqu’à</div>${puces("annulation",["24 h avant","48 h avant","72 h avant"],r.annulation)}
     <div class="lab" style="margin-top:12px">En cas d’annulation plus tardive ou d’absence</div>${puces("frais",["Rien","10 €","15 €","20 €","25 €","30 €"],r.frais)}
@@ -67,13 +79,13 @@
   const toast=(e,t)=>{const z=e&&e.querySelector(".toast");if(!z)return;z.textContent=t;z.classList.add("on");clearTimeout(z._t);z._t=setTimeout(()=>z.classList.remove("on"),2200)};
   document.addEventListener("click",ev=>{const t=ev.target;
     const c=t.closest("[data-lg-c]");if(c){ev.stopPropagation();c.parentElement.querySelectorAll("[data-lg-c]").forEach(x=>x.classList.toggle("on",x===c));
-      if(c.parentElement.dataset.lgCh==="montant"){const z=c.parentElement.nextElementSibling,a=c.hasAttribute("data-lg-autre");z.hidden=!a;if(a)z.querySelector("input").focus()}return}
+      if(c.parentElement.dataset.lgCh==="montant"||c.parentElement.dataset.lgCh==="retard"){const z=c.parentElement.nextElementSibling,a=c.hasAttribute("data-lg-autre")||c.hasAttribute("data-lg-rt-autre");z.hidden=!a;if(a)z.querySelector("input").focus()}return}
     const sw=t.closest("[data-lg-sw]");if(sw){ev.stopPropagation();sw.classList.toggle("on");if(sw.dataset.lgSw==="acompte"){const z=sw.closest(".fc")&&sw.closest(".fc").querySelector("[data-lg-acz]");if(z)z.hidden=!sw.classList.contains("on")}return}
     const ok=t.closest("[data-lg-ok]");if(!ok)return;ev.stopPropagation();const fc=ok.closest(".fc"),e=ok.closest(".ecran"),b=lit();
     if(ok.dataset.lgOk==="legal"){const L=b.legal||{};fc.querySelectorAll("[data-lg]").forEach(i=>L[i.dataset.lg]=i.value.trim());L.siret=L.siret.replace(/\s/g,"");L.tvaNon=fc.querySelector('[data-lg-sw="tvaNon"]').classList.contains("on");
       if(L.siret&&!/^\d{14}$/.test(L.siret)){toast(e,"Le SIRET a 14 chiffres");return}b.legal=L}
     else{const r=regles(b),avant=r.montant,M=fc.querySelector('[data-lg-ch="montant"]')?litMontant(fc):{ok:true},sw0=fc.querySelector('[data-lg-sw="acompte"]');if(sw0)r.acompte=sw0.classList.contains("on");
-      if(r.acompte&&!M.ok){toast(e,M.dit);return}fc.querySelectorAll("[data-lg-ch]").forEach(g=>{const o=g.querySelector(".on");if(o)r[g.dataset.lgCh]=o.textContent});if(!M.ok)r.montant=avant;else if(M.val)r.montant=M.val;const tx=fc.querySelector("[data-lg-txt]");if(tx)r.autre=tx.value.trim();b.regles=r}
+      if(r.acompte&&!M.ok){toast(e,M.dit);return}const RT=litRetard(fc);if(!RT.ok){toast(e,RT.dit);return}fc.querySelectorAll("[data-lg-ch]").forEach(g=>{const o=g.querySelector(".on");if(o)r[g.dataset.lgCh]=o.textContent});if(!M.ok)r.montant=avant;else if(M.val)r.montant=M.val;if(RT.val)r.retard=RT.val;const tx=fc.querySelector("[data-lg-txt]");if(tx)r.autre=tx.value.trim();b.regles=r}
     if(!ecrit(b))return;e.classList.remove("fe");if(typeof S==="object"&&(S.onglet==="acc"||ok.dataset.lgOk==="regles"))try{rendu()}catch(_){}const m=manque(b);toast(e,ok.dataset.lgOk==="legal"&&m.length?"Enregistré · il manque encore "+m.join(", "):"Enregistré ✓ · ton site est à jour");
     document.querySelectorAll(".ms2-apercu iframe").forEach(f=>{f.src="loginail-creer/pret.html?public&appli="+Date.now()})},true);
   /* dans « Mon site » : la partie « Obligatoire » (avec ce qui manque) */
