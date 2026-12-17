@@ -92,11 +92,11 @@
 #E .cp-points button::after{content:"";width:8px;height:8px;border-radius:4px;background:rgba(30,28,27,.2);transition:width .3s cubic-bezier(.2,.8,.2,1),background-color .3s}
 #E .cp-points button.on{width:32px}#E .cp-points button.on::after{width:22px;background:var(--v-fonce,#1E1C1B)}
 @media (prefers-reduced-motion:reduce){#E .cp-points button,#E .cp-points button::after{transition:none}}
-#E .cp-pal button{position:relative;width:34px;height:34px;border-radius:50%;border:0;padding:0;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);cursor:pointer;transition:transform .12s}
-#E .cp-pal button::before{content:"";position:absolute;inset:-5px}
-#E .cp-pal button:active{transform:scale(.9)}
-#E .cp-pal button.on{box-shadow:0 0 0 2px var(--v-c,#fff),0 0 0 4px var(--v-fonce,#1E1C1B)}
-#E .cp-pal button.on::after{content:"";position:absolute;inset:9px;background:var(--v-fonce,#1E1C1B);-webkit-mask:${COCHE};mask:${COCHE}}
+#E .cp-pal [data-k]{position:relative;width:34px;height:34px;border-radius:50%;border:0;padding:0;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);cursor:pointer;transition:transform .12s}
+#E .cp-pal [data-k]::before{content:"";position:absolute;inset:-5px}
+#E .cp-pal [data-k]:active{transform:scale(.9)}
+#E .cp-pal [data-k].on{box-shadow:0 0 0 2px var(--v-c,#fff),0 0 0 4px var(--v-fonce,#1E1C1B)}
+#E .cp-pal [data-k].on::after{content:"";position:absolute;inset:9px;background:var(--v-fonce,#1E1C1B);-webkit-mask:${COCHE};mask:${COCHE}}
 /* la fiche de la prestation : le rond de sa couleur, à la place du rond de l'emoji */
 #E .cs-nl .cp-rond{flex:none;align-self:center;width:46px;height:46px;margin-right:10px;border-radius:50%;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);transition:background .2s}
 #E .cp-fi{margin:12px 0 4px}
