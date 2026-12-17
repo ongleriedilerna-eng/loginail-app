@@ -84,7 +84,7 @@
     ouvre(`<h3>Comment vont te contacter tes clientes ?</h3><div class="sous">Ton site reste en ligne. Choisis ce qui s’affiche dessus.</div>
       <div class="rc-ls">${MOYENS.map(([k, n]) => c[k]
         ? `<div class="li">${carre(k)}<span class="t"><b>${n}</b></span><button class="sw${CH.includes(k) ? " on" : ""}" data-rc="m" data-k="${k}" aria-label="${n}"></button></div>`
-        : `<div class="li vide" data-rc="vide">${carre(k)}<span class="t"><b>${n}</b><small>Ajoute-le dans Mon salon</small></span></div>`).join("")}</div>
+        : `<div class="li vide" data-rc="vide">${carre(k)}<span class="t"><b>${n}</b><small>Ajoute-le dans Mon site › Le salon</small></span></div>`).join("")}</div>
       <button class="btn" data-rc="ok" style="margin-top:18px;width:100%"${CH.some(k => c[k]) ? "" : " disabled"}>${on ? "Couper la réservation en ligne" : "Enregistrer"}</button>
       ${on ? '<button class="btn clair" data-a="fermer" style="margin-top:8px;width:100%">Laisser ouverte</button>' : ""}`);
   }
@@ -117,7 +117,7 @@
     }
     const k = a.dataset.rc;
     if (k === "moyens") { CH = (etat() || {}).m || ["appel"]; return feuille(); }
-    if (k === "vide") return dit("Ajoute-le dans Mon salon, puis reviens ici");
+    if (k === "vide") return dit("Ajoute-le dans Mon site › Le salon, puis reviens ici");
     if (k === "m") {   /* sur place : l'interrupteur glisse, rien d'autre ne bouge */
       const m = a.dataset.k; CH = CH.includes(m) ? CH.filter(x => x !== m) : CH.concat(m);
       a.classList.toggle("on", CH.includes(m));

@@ -505,7 +505,9 @@ function feuilleSite() {
 }
 function feuilleSalon() {
   const p = S.profil;
-  ouvre(`<h3>Mon salon</h3><div class="form" style="margin-top:12px"><label>Mon prénom<input id="s-p" value="${esc(p.prenom)}"></label><label>Nom du salon<input id="s-s" value="${esc(p.nom_salon)}"></label>
+  /* 17/12 (Marie : « Mon salon et Le salon, c'est trop similaire ; mets Mon salon à l'intérieur de Le salon ») : UNE fenêtre « Le salon » =
+     la photo du salon en haut (modules/photos.js, PH2_BLOC) + prénom, nom du salon, ville, téléphone. */
+  ouvre(`<h3>Le salon</h3>${window.PH2_BLOC ? PH2_BLOC("salon") : ""}<div class="form" style="margin-top:12px"><label>Mon prénom<input id="s-p" value="${esc(p.prenom)}"></label><label>Nom du salon<input id="s-s" value="${esc(p.nom_salon)}"></label>
     <label>Téléphone<input id="s-t" value="${esc(p.telephone)}" inputmode="tel"></label><label>Ville<input id="s-v" value="${esc(p.ville)}"></label></div><button class="btn" data-a="salon-ok">Enregistrer</button>`);
 }
 function feuillePrestas() {
@@ -839,7 +841,7 @@ E.addEventListener("click", async ev => {
       <div class="sous" style="margin-top:10px;font-size:12px">Il faut le numéro de portable de la cliente dans sa fiche.</div>
       <button class="btn" data-a="sms-test" style="margin-top:16px">Recevoir un essai sur mon téléphone</button>
       <div class="sous" style="margin-top:8px;font-size:12px">L’essai arrive sur le numéro de ton salon${S.profil.telephone ? " (" + esc(S.profil.telephone) + ")" : ""}. 3 essais par jour au plus.</div>`);
-    else if (k === "sms-test") { if (!S.profil.telephone) return dit("Ajoute d’abord ton numéro dans « Mon salon »"); a.disabled = true; a.textContent = "Envoi…";
+    else if (k === "sms-test") { if (!S.profil.telephone) return dit("Ajoute d’abord ton numéro dans Mon site › Le salon"); a.disabled = true; a.textContent = "Envoi…";
       let r = null; try { r = sb.functions ? await sb.functions.invoke("sms", { body: { action: "test" } }) : { data: { demo: true } }; } catch (x) { r = { error: x }; }
       a.disabled = false; a.textContent = "Recevoir un essai sur mon téléphone"; const d = r && r.data;
       dit(d && d.demo ? "Dans le salon d’essai, aucun SMS ne part" : d && d.envoye ? "SMS envoyé : regarde ton téléphone ✓" : d && d.erreur ? d.erreur : "L’essai n’est pas parti. Réessaie plus tard."); }
