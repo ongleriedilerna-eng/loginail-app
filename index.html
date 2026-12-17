@@ -86,6 +86,11 @@ html body .cxo-f input.cxo-code{text-align:center;letter-spacing:.3em;font-size:
 @keyframes cxoFl{0%,100%{translate:0 0}50%{translate:0 -8px}}
 @media (max-width:1100px){.cxo-bulle{display:none}}
 @media (max-height:760px){.cxo-boite h1{font-size:46px}.cxo-boite .intro{margin:14px auto 22px}.cxo-neuve{margin-top:28px}}
+/* 17/12 (Marie : « tu peux mettre en ligne ») : fenêtre d'ordinateur étroite (≤ 640 px) : le titre, la case mail et « Recevoir mon code » ne sont plus coupés à droite */
+@media (max-width:640px){.cxo-barre{height:64px;padding:0 20px}.cxo-scene{min-height:calc(100% - 64px);padding:6px 20px 36px;grid-template-columns:minmax(0,1fr)}
+  .cxo-boite h1{font-size:clamp(32px,10.5vw,44px)}.cxo-boite .intro{font-size:16px;margin:14px auto 22px}
+  .cxo-f{height:auto;flex-wrap:wrap;padding:6px;border-radius:30px}html body .cxo-f input,html body .cxo-f input.cxo-code{flex:1 1 100%;height:52px;padding:0 18px}.cxo-cta{flex:1 1 100%}
+  .cxo-coches{flex-wrap:wrap;gap:6px 16px}.cxo-neuve{flex-wrap:wrap;margin-top:28px}.cxo-neuve a.cxo-as{margin:2px 0 0 34px}.cxo-ch{scale:.6}}
 html.cx-ordi .toast{z-index:50}
 html.cx-direct .ouv{display:none!important}html.cx-ordi .ecran>.charge{display:none!important}
 @media (prefers-reduced-motion:reduce){.cxo-ch,.cxo-bulle,.cxo-boite{animation:none}}
@@ -263,8 +268,8 @@ var der=function(){if(!st.isConnected||!E.classList.contains("photo"))return;var
 <script defer src="loginail-app2/modules/monsite.js?v=bleu1612"></script>
 <script defer src="loginail-app2/modules/photo-cadre.js?v=bleu1612"></script>
 <script defer src="loginail-app2/modules/photos.js?v=salon1712"></script>
-<script defer src="loginail-app2/modules/presta-fiche.js?v=coul0312"></script>
-<script defer src="loginail-app2/modules/contenu.js?v=nv1712"></script>
+<script defer src="loginail-app2/modules/presta-fiche.js?v=cachee1712"></script>
+<script defer src="loginail-app2/modules/contenu.js?v=cachee1712"></script>
 <script defer src="loginail-app2/modules/legal.js?v=retard1612b"></script>
 <script defer src="loginail-app2/modules/bon-a-savoir.js?v=cheque1112"></script>
 <script defer src="loginail-app2/modules/importer.js?v=main1612"></script>
