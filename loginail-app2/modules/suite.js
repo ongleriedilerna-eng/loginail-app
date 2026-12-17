@@ -586,9 +586,21 @@ html body #E#E .feuille .s5-deux .btn.s5-part.s5-pause{flex:1 1 100%}
     if (Date.now() - (window.__moAvale || 0) < 400) { e.stopPropagation(); e.preventDefault(); return; }
     const b = e.target.closest('[data-a="mois-nav"]'); if (b) { e.stopPropagation(); e.preventDefault(); glisseMois(+b.dataset.n); } }, true);
   /* la barre du bas : plus petite quand on descend, normale quand on remonte ou tout en haut */
-  let dernier = 0;
+  /* 17/12 (vidéos de Marie : la barre rétrécissait et grandissait à chaque changement d'onglet, ou quand le Planning se plaçait tout seul sur
+     la bonne heure) : elle ne change de taille que quand c'est son doigt qui fait défiler (ou l'élan juste après) ; changer d'onglet la remet
+     en grand, comme sur l'iPhone. Chaque écran garde sa propre position (avant, une seule pour tous). */
+  let dernier = 0, vueVue = null, doigtT = 0, doigtLa = false;
+  const doigt = () => { doigtT = Date.now(); };
+  E.addEventListener("touchstart", () => { doigtLa = true; doigt(); }, { passive: true, capture: true });
+  E.addEventListener("touchmove", doigt, { passive: true, capture: true });
+  E.addEventListener("touchend", () => { doigtLa = false; doigt(); }, { passive: true, capture: true });
+  E.addEventListener("touchcancel", () => { doigtLa = false; doigt(); }, { passive: true, capture: true });
+  E.addEventListener("wheel", doigt, { passive: true, capture: true });
+  E.addEventListener("click", e => { if (e.target.closest && e.target.closest(".ong")) { const n = E.querySelector(".ong.o1"); if (n) n.classList.remove("mini"); vueVue = null; } }, true);
   E.addEventListener("scroll", e => { const v = e.target; if (!v.classList || !v.classList.contains("vue")) return; const y = v.scrollTop, n = E.querySelector(".ong.o1"); if (!n) return;
-    if (y < 20) n.classList.remove("mini"); else if (y > dernier + 6) n.classList.add("mini"); else if (y < dernier - 6) n.classList.remove("mini");
+    if (v !== vueVue) { vueVue = v; dernier = y; if (y < 20) n.classList.remove("mini"); return; }   /* un autre écran : on repart de sa position, sans changer la barre */
+    const parDoigt = doigtLa || Date.now() - doigtT < 1500;
+    if (y < 20) n.classList.remove("mini"); else if (parDoigt && y > dernier + 6) n.classList.add("mini"); else if (parDoigt && y < dernier - 6) n.classList.remove("mini");
     dernier = y; }, true);
 })();
 

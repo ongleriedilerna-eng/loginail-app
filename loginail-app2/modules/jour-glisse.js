@@ -56,6 +56,7 @@
     const el = v.cloneNode(false); el.classList.add("jg-voisine"); el.setAttribute("aria-hidden", "true"); el.innerHTML = h; v.after(el);
     const p = el.querySelector(".pap"), p0 = v.querySelector(".pap");
     if (p) { p.style.animation = "none"; if (window.__agAjuste) window.__agAjuste(p); if (p0) versMinute(p, minuteHaut(p0)); }
+    try { if (window.__jourVoisinDeco) window.__jourVoisinDeco(el); } catch (x) { console.error(x); }   /* 17/12 : déjà pâlie là où il faut (egal-planning.js) */
     return { el, jour, lundi, rdv, autre };
   };
 
@@ -129,6 +130,9 @@
     const va = !annule && (loin > Math.min(72, g.pas * .22) ? vit * d < .3 : loin > 18 && (-vit * d > .4 || (vit * d <= 0 && t - g.t0 < 250)));   /* même coup rapide que la semaine */
     if (va && !g.v[d]) { g.v[d] = voisine(g.vue, d); deplace(g.v[d].el, g.dx + d * g.pas); g.v[d].el.offsetWidth; }
     if (va) [1, -1].forEach(s => { if (g.v[s]) g.v[s].el.style.visibility = ""; });
+    /* 17/12 (vidéos de Marie : le rond restait sur l'ancien jour pendant toute l'arrivée du nouveau) : le rond passe au nouveau jour dès qu'elle lâche */
+    if (va && g.v[d] && !g.v[d].autre) { const bs = [...g.vue.querySelectorAll(".semaine button[data-jour]")], c = bs.find(b => memeJour(new Date(b.dataset.jour), g.v[d].jour));
+      if (c) { bs.forEach(b => b.classList.toggle("on", b === c)); } }
     const but = va ? -d * g.pas : 0, ms = calme.matches ? 1 : Math.max(150, Math.min(320, Math.abs(but - g.dx) / Math.max(Math.abs(vit), .9) * 2.4));
     const trans = `transform ${ms}ms cubic-bezier(.22,.8,.28,1)`;
     g.corps.forEach(x => deplace(x, but, trans));
@@ -156,8 +160,13 @@
       if (autre) recharge();
       return but;
     };
-    pose.attend = () => clearTimeout(minuteur);
-    minuteur = setTimeout(() => pose && pose(), ms);
+    /* 17/12 (vidéos de Marie : la journée arrivait puis sautait) : on redessine quand le glissé est VRAIMENT fini (transitionend) ;
+       sur l'iPhone il démarre parfois en retard. Le minuteur ne sert que de secours. */
+    let attendu = false; const pose0 = pose, el0 = g.corps[0];
+    const fini = e => { if (e && (e.target !== el0 || e.propertyName !== "transform")) return; if (el0) el0.removeEventListener("transitionend", fini); if (!attendu && pose === pose0) pose0(); };
+    if (el0) el0.addEventListener("transitionend", fini);
+    pose.attend = () => { attendu = true; clearTimeout(minuteur); };
+    minuteur = setTimeout(() => fini(), ms + 250);
   };
   const recharge = async () => {
     const moi = ++demande, lundi = +S.lundi;
