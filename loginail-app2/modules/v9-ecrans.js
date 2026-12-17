@@ -453,7 +453,15 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
     if (ong.parentElement !== haut) haut.after(ong);   // sous la recherche, comme la maquette
     const plus = haut.querySelector(".pr-plus"), rang = haut.querySelector(".pr-rang");
     if (plus && rang && !rang.querySelector(".v9-pr-plus")) { const b = dom(`<button type="button" class="v9-pr-plus" aria-label="Ajouter une prestation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`).firstChild;
-      b.onclick = () => plus.click(); rang.appendChild(b); }
+      /* 17/12 (Marie, D322) : le « + » ouvre un petit menu « Une prestation / Une option » (au lieu du choix dans la fiche) */
+      b.setAttribute("aria-haspopup", "menu"); b.setAttribute("aria-expanded", "false");
+      b.onclick = e => { e.stopPropagation(); if (rang.querySelector(".v9-nv:not(.part)")) return nvFerme();
+        const m = dom(`<div class="v9-nv" role="menu"><button type="button" role="menuitem" data-v9-nv="presta">Une prestation</button><button type="button" role="menuitem" data-v9-nv="plus">Une option</button></div>`).firstChild;
+        m.onclick = ev => { const c = ev.target.closest("[data-v9-nv]"); if (!c) return; ev.stopPropagation(); m.remove(); b.setAttribute("aria-expanded", "false");
+          const o = fc.querySelector(".cs-ong"), f = c.dataset.v9Nv, t = o && o.querySelector(`[data-cs-ong="${f}"]`); if (t && o.dataset.cur !== f) t.click();
+          const p = fc.querySelector(".pr-haut .pr-plus"); if (p) p.click(); };
+        rang.appendChild(m); b.setAttribute("aria-expanded", "true"); };
+      rang.appendChild(b); }
     const pp = fc.querySelector('[data-cs-sec="plus"]>.cs-st'); if (pp && !pp.querySelector("small")) pp.insertAdjacentHTML("beforeend", "<small>avec une prestation</small>");
     fc.querySelectorAll(".ligne[data-cs-p]:not([data-v9pr])").forEach(l => { l.dataset.v9pr = "1"; const sp = l.querySelector(".t>span"); if (!sp) return;
       const parts = sp.textContent.split("·").map(x => x.trim()), prix = parts.find(x => /€/.test(x)), em = l.querySelector(":scope>em");
@@ -462,6 +470,11 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
       if (val) l.querySelector(".t").insertAdjacentHTML("afterend", `<em class="v9-prix">${val}</em>`); });
     if (prFrais && ong.dataset.cur !== "presta") { prFrais = false; const b = ong.querySelector('[data-cs-ong="presta"]'); if (b) b.click(); } else prFrais = false;   /* 10/12 : chaque ouverture repart sur Prestations */
   };
+  const nvFerme = () => { const m = E.querySelector(".v9-nv:not(.part)"); if (!m) return; m.classList.add("part"); setTimeout(() => m.remove(), 130);
+    const b = E.querySelector(".v9-pr-plus"); if (b) b.setAttribute("aria-expanded", "false"); };
+  /* menu ouvert : toucher à côté le referme, sans ouvrir ce qui est dessous */
+  addEventListener("click", e => { const t = e.target; if (!t.closest || !E.querySelector(".v9-nv:not(.part)") || t.closest(".v9-nv,.v9-pr-plus")) return;
+    e.preventDefault(); e.stopPropagation(); nvFerme(); }, true);
   new MutationObserver(() => requestAnimationFrame(() => { const fc = E.querySelector(".feuille .fc"); if (fc) prestas(fc); })).observe(E, { childList: true, subtree: true });
   const st = document.createElement("style"); st.id = "v9-ecrans-css";
   st.textContent = `
@@ -557,6 +570,17 @@ html.v9 #E .fc.v9-pr2 .pr-rang .cherche input::placeholder{color:#7D8799}
 /* 10/12 (Marie : « le rond + doit changer de couleur selon l'appli ») : ce « + » aussi prend la couleur de l'appli (--v-acc), comme celui du Planning */
 html.v9 #E .fc.v9-pr2 .v9-pr-plus{all:unset;cursor:pointer;flex:none;width:40px;height:40px;border-radius:50%;background:var(--v-acc,#2F4C7A);color:#fff;display:grid;place-items:center;transition:transform .12s ease-out}
 html.v9 #E .fc.v9-pr2 .v9-pr-plus:active{transform:scale(.9)}
+html.v9 #E .fc.v9-pr2 .pr-rang{position:relative}
+html.v9 #E .v9-nv{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:200px;padding:5px;box-sizing:border-box;background:#fff;border-radius:16px;box-shadow:0 16px 36px -12px rgba(20,32,56,.34),0 0 0 .5px rgba(20,32,56,.1);transform-origin:top right;animation:v9-nv .18s cubic-bezier(.2,.8,.2,1) both}
+html.v9 #E .v9-nv.part{animation:v9-nv-part .12s ease-in both;pointer-events:none}
+html.v9 #E .v9-nv button{all:unset;box-sizing:border-box;display:block;width:100%;min-height:46px;padding:13px 14px;border-radius:11px;font:inherit;font-size:15px;line-height:20px;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.v9 #E .v9-nv button{position:relative}
+html.v9 #E .v9-nv button+button::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;transform:scaleY(.5);background:rgba(20,32,56,.16)}
+html.v9 #E .v9-nv button:active{background:rgba(118,128,150,.14)}
+html.v9 #E .v9-nv button:active::before,html.v9 #E .v9-nv button:active+button::before{opacity:0}
+@keyframes v9-nv{from{opacity:0;transform:scale(.92)}}
+@keyframes v9-nv-part{to{opacity:0;transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){html.v9 #E .v9-nv,html.v9 #E .v9-nv.part{animation-name:v9-nv-fondu}@keyframes v9-nv-fondu{from{opacity:0}}}
 html.v9 #E .fc.v9-pr2 .cs-ong{background:rgba(118,128,150,.12)!important;border-radius:11px!important;padding:3px!important;margin:14px 0 6px!important}
 html.v9 #E .fc.v9-pr2 .cs-ong>i{display:none!important}
 html.v9 #E .fc.v9-pr2 .cs-ong button{border-radius:9px!important;padding:8px 0!important;font:400 14px/1.3 Jost,sans-serif!important;color:var(--n9-nuit,#1C2B4B)!important;transition:background .2s,box-shadow .2s}

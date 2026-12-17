@@ -337,18 +337,31 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     z.style.gridTemplateRows = deborde ? `44px ${Math.ceil(place)}px` : "";
     z.querySelectorAll("[data-m]").forEach(t => { t.style.top = y(+t.dataset.m) + "px"; });
     z.querySelectorAll(".av-pz").forEach(c => { const a = y(+c.dataset.de); c.style.top = a + "px"; c.style.height = Math.max(0, y(+c.dataset.aMin) - a) + "px"; });   /* 15/12 : la pause suit les heures */
+    /* 17/12 (Marie : « le rendez-vous de Carla et celui de Lovely, le 21 décembre, ils se superposent ») : une case courte (15 min) avait
+       sa hauteur minimum (12 px) et passait sous la cliente suivante, collée juste après. Maintenant une case s'arrête toujours là où
+       commence le rendez-vous suivant, dans sa colonne (comme la vue Jour). « Fermé » et les journées entières restent au fond, pas touchés. */
+    const fond0 = c => c.hasAttribute("data-entier") || (c.classList.contains("bloc") && !c.classList.contains("perso"));
+    const bord = new Map(cases.map(c => { const r = c.getBoundingClientRect(); return [c, [r.left, r.right]]; }));
+    const suivant = c => { const de = +c.dataset.de, [g, d] = bord.get(c); let s = Infinity;
+      cases.forEach(o => { if (o === c || o.parentNode !== c.parentNode || fond0(o)) return; const [g2, d2] = bord.get(o), m = +o.dataset.de;
+        if (m > de && m < s && g2 < d - 1 && d2 > g + 1) s = m; });
+      return s; };
     cases.forEach(c => {
-      const a = y(+c.dataset.de), h = y(+c.dataset.aMin) - a - 1;
+      const a = y(+c.dataset.de); let h = y(+c.dataset.aMin) - a - 1;
+      const s = fond0(c) ? Infinity : suivant(c); let serre = false;
+      if (s < Infinity) { const libre = Math.max(2, y(s) - a - 1); serre = libre < 12; h = Math.min(h, libre); c.style.minHeight = Math.min(12, libre) + "px"; } else c.style.minHeight = "";
       c.style.top = a + "px"; c.style.height = h + "px";
       /* la case dit ce qui tient, jamais une ligne coupée en deux : on mesure pour de vrai (chaque ligne a sa taille d'écriture).
          D'abord la pose saute, puis l'heure : il reste toujours le prénom (le détail s'ouvre en touchant la case). */
       const hr = c.querySelector(".av-h"), nm = c.querySelector(".av-n"), p = c.querySelector(".av-p:not(.av-n)");
       if (hr) hr.style.display = "";
+      if (nm) nm.style.display = "";
       if (p) { p.style.display = ""; p.style.maxHeight = ""; p.style.whiteSpace = "nowrap"; }
       const fond = c.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(c).paddingBottom) || 0) + .5;
       const tient = () => [...c.children].every(t => t.style.display === "none" || t.getBoundingClientRect().bottom <= fond);
       if (p && !tient()) p.style.display = "none";
       if (hr && nm && !tient()) hr.style.display = "none";
+      if (serre && nm && !tient()) nm.style.display = "none";   /* raccourcie par la suivante et trop fine pour le prénom entier : la couleur seule (jamais un prénom coupé en deux) */
       if (p && p.style.display !== "none") {   /* de la place en plus : la pose peut aller à la ligne */
         const lp = parseFloat(getComputedStyle(p).lineHeight) || lg, lignes = Math.max(1, Math.floor((fond - p.getBoundingClientRect().top) / lp + .01));
         p.style.maxHeight = lignes * lp + "px"; p.style.whiteSpace = lignes > 1 ? "normal" : "nowrap";
