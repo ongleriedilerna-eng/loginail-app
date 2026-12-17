@@ -178,8 +178,12 @@ html.v9 body #E .feuille.v9r-nr .pq-mois b{font:700 13.5px LoginailTitre,Jost,sa
     f.querySelectorAll(".av-b[data-rdv]").forEach(b => { const r = (rdv || []).find(x => String(x.id) === String(b.dataset.rdv)); b.classList.toggle("eg-passe", !!(r && pali(r) && +new Date(r.fin) <= now));
       if (r && r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), new Date()) && +new Date(r.debut) > now && +new Date(r.debut) < t) { t = +new Date(r.debut); suiv = b; } });
     f.querySelectorAll(".av-b[data-rdv]").forEach(b => b.classList.toggle("eg-suiv", b === suiv)); });
+  /* 17/12 (vidéo de Marie : en glissant d'un jour à l'autre, les rendez-vous passés arrivaient en rose foncé, puis pâlissaient d'un coup) :
+     la journée voisine (jour-glisse.js) est pâlie dès sa création, comme la semaine voisine */
+  window.__jourVoisinDeco = el => { const now = Date.now();
+    el.querySelectorAll(".pap>.pr[data-rdv]").forEach(x => { const r = leRdv(x.dataset.rdv); x.classList.toggle("eg-passe", !!(r && pali(r) && +new Date(r.fin) <= now)); }); };
   const marque = () => {
-    const v = E.querySelector('.vue.on[data-p="ag"]'); if (!v) return;
+    const v = E.querySelector('.vue.on[data-p="ag"]:not(.jg-voisine)'); if (!v) return;
     const now = Date.now();
     /* Jour : un rendez-vous fini (l'heure de fin est passée) est pâli */
     v.querySelectorAll(".pap>.pr[data-rdv]").forEach(x => { const r = leRdv(x.dataset.rdv); x.classList.toggle("eg-passe", !!(r && pali(r) && +new Date(r.fin) <= now)); });
@@ -224,6 +228,8 @@ html.v9 body #E .feuille.v9r-nr .pq-mois b{font:700 13.5px LoginailTitre,Jost,sa
   };
   const AIDE_M = "Pour rouvrir un jour : touche-le dans ton planning.";
   const feuilles = () => {
+    /* 17/12 (vidéo de Marie) : une fenêtre qu'on ferme garde son dessin pendant qu'elle descend (avant : l'ancienne fiche se montrait) */
+    if (!E.classList.contains("fe")) return;
     const f = E.querySelector(".feuille"), fc = f && f.querySelector(".fc");
     const att = !!(fc && E.classList.contains("fe") && (fc.querySelector(":scope>.at-carte") || /^En attente( d’une place)?$/.test((fc.querySelector(":scope>h3") || {}).textContent || "")));
     const rdv = !!(fc && E.classList.contains("fe") && fc.querySelector(".fiche-t[data-rvx]"));

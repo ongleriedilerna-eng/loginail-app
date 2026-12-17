@@ -293,7 +293,10 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     const ro = new ResizeObserver(() => { if (fini) return; z.scrollTop = y; z.dispatchEvent(new Event("scroll")); if (z.scrollTop >= y - 1) stop(); });   /* « scroll » : la croix suit dans la même image (fix-accueil.js) */
     const stop = () => { fini = true; ro.disconnect(); z.removeEventListener("touchstart", stop); };
     ro.observe(fc); z.addEventListener("touchstart", stop, { passive: true }); setTimeout(stop, 600); }
-  async function chargeRdv() { const id = ID; const { data } = await sb.from("rendez_vous").select("*, prestations(id,nom)").eq("cliente_id", id).order("debut", { ascending: false }); if (ID !== id) return; RDV = data || []; if (ONG === "fiche" && E.classList.contains("fe") && $(".fi-sw", E)) montre(true); }
+  /* 17/12 (vidéo de Marie : sa fiche → « Voir » le rendez-vous → ‹ : « Je cherche ses rendez-vous… » clignotait) : on garde ce qu'on a déjà lu
+     de chaque cliente ; sa fiche se rouvre tout de suite avec, et se met à jour quand le serveur répond. */
+  const MEMO = new Map();
+  async function chargeRdv() { const id = ID; const { data } = await sb.from("rendez_vous").select("*, prestations(id,nom)").eq("cliente_id", id).order("debut", { ascending: false }); if (ID !== id) return; RDV = data || []; MEMO.set(id, RDV); if (ONG === "fiche" && E.classList.contains("fe") && $(".fi-sw", E)) montre(true); }
 
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest(".fc [data-rdv], .fc [data-a='decaler']"); if (!a || !RDV) return; const id = a.dataset.rdv || a.dataset.id; if (S.rdv.some(x => x.id === id)) return;
     const r = RDV.find(x => x.id === id), c = S.clientes.find(x => x.id === ID); if (r) S.rdv.push(Object.assign({}, r, { clientes: c ? { id: c.id, prenom: c.prenom, nom: c.nom, telephone: c.telephone } : null })); }, true);
@@ -333,7 +336,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     const i = p && $("#n-cli", E); if (i) { i.value = nomCli(p); i.dispatchEvent(new Event("change", { bubbles: true })); } };
   window.__ficheId = () => ID;   /* 24/11 : la fiche ouverte (modules/temps-plus.js) */
   const formulaire = feuilleCliente;   /* le formulaire d'origine (nom, téléphone, anniversaire) */
-  feuilleCliente = function (id) { if (!id) return formulaire(id); RETOUR = null; ID = id; ONG = "fiche"; RDV = null; TOUT = false; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
+  feuilleCliente = function (id) { if (!id) return formulaire(id); RETOUR = null; ID = id; ONG = "fiche"; RDV = MEMO.get(id) || null; TOUT = false; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
   /* 07/12 (Marie : « sur Ajouter pour le numéro, faut directement que ça ouvre le numéro de téléphone ») : les « Ajouter » du numéro
      (Accueil : « Le numéro de … », « Pense à lui demander son numéro ») ouvrent sa fiche DÉJÀ en « Modifier », le curseur dans « Téléphone », clavier ouvert.
      La case est déplacée par l'habillage (v9-ecrans.js, juste après) : on la reprend aussitôt, dans le même toucher (sinon iPhone n'ouvre pas le clavier). */

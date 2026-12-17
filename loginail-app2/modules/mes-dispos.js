@@ -801,6 +801,7 @@
   let RET = null;
   const fsFerme = vite => { const o = z(".md-fs"); if (!o || o.classList.contains("out")) return;
     if (vite || matchMedia("(prefers-reduced-motion:reduce)").matches) { o.remove(); return; }
+    if (o.__ferme) { o.__ferme(); o.classList.add("out"); return; }   /* 17/12 : le même chemin que le doigt (feuille-tirable.js), elle part d'où elle est */
     o.classList.add("out"); setTimeout(() => o.remove(), 380); };
   async function jourMenu(d) {
     const m = E.querySelector(".fc .md.page"); if (!m || z(".md-fs") || !window.fsJour) return;
@@ -808,6 +809,9 @@
     /* elle s'ouvre TOUT DE SUITE avec le jour en titre ; le reste arrive quand la base a répondu (combien de rendez-vous, déjà fermé ?) */
     o.innerHTML = `<div class="md-fs-v" data-md="fs-x"></div><div class="md-fs-c"><button class="md-fs-x" data-md="fs-x" aria-label="Fermer">×</button>${fsJour.titre(d)}<div class="md-fs-in"><p class="sous md-fs-att">Un instant…</p></div></div>`;
     m.appendChild(o); void o.offsetWidth; o.classList.add("on");
+    /* 17/12 (Marie, pour « Ta story est prête » : « j'arrive pas à descendre avec le pouce pour enlever le truc ») : celle-ci aussi se tire vers le bas,
+       elle suit le pouce, se ferme ou remonte (feuille-tirable.js) ; ×, toucher à côté et Échap passent par le même chemin */
+    if (window.__tirable) o.__ferme = window.__tirable(o.querySelector(".md-fs-v"), o.querySelector(".md-fs-c"), { echap: false, enleve: () => o.remove() });
     const ici = { fin: () => { fsFerme(); charge(); }, quitte: () => fsFerme(true) };
     try { const h = await fsJour.contenu(d, ici); if (!o.isConnected) return; o.querySelector(".md-fs-in").innerHTML = h; }
     catch (x) { console.error(x); fsFerme(); dit("Oups, ça n’a pas marché. Réessaie."); }
@@ -1129,6 +1133,7 @@ html body #E#E .md.page .md-cjt.long[data-md=jour]:active span{transform:scale(.
 html body #E#E .md-fs{position:absolute;inset:0;z-index:30}
 html body #E#E .md-fs-v{position:absolute;inset:0;background:rgba(246,238,236,.5);-webkit-backdrop-filter:blur(8px) saturate(1.15);backdrop-filter:blur(8px) saturate(1.15);opacity:0;transition:opacity .3s ease}
 html body #E#E .md-fs-c{position:absolute;left:0;right:0;bottom:0;max-height:86%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;box-sizing:border-box;padding:12px 24px max(34px,calc(env(safe-area-inset-bottom,0px) + 24px));background:var(--fond-appli,#EEF3F8);color:var(--n9-nuit,#1C2B4B);font:16px Jost,sans-serif;text-align:left;border-radius:30px 30px 0 0;box-shadow:0 -12px 40px -16px rgba(80,30,40,.28);transform:translateY(105%);transition:transform .42s cubic-bezier(.32,.72,0,1)}
+html body #E#E .md-fs-c{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html body #E#E .md-fs-c::before{content:"";display:block;width:40px;height:4px;margin:0 auto 14px;border-radius:2px;background:rgba(30,28,27,.2)}
 html body #E#E .md-fs.on .md-fs-v{opacity:1}
 html body #E#E .md-fs.on .md-fs-c{transform:none}
