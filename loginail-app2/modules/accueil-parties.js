@@ -56,6 +56,13 @@
     return `${venues.length} ${venues.length > 1 ? "clientes" : "cliente"}` + (argent ? ", " + argent : "");
   };
 
+  /* 17/12 (D333) : « Voir dans le Planning » (le toucher d'avant des cartes) et le titre d'un autre jour (« Demain », « Jeudi »…), partagés avec la fenêtre du récap (accueil-recap.js) */
+  const versPlanning = d => { const L = lundiDe(d); S.jour = d; S.onglet = "ag";
+    if (+L !== +S.lundi) { S.lundi = L; chargeSemaine().then(() => rendu()).catch(console.warn); } rendu(); };
+  const titreJour = (d, now) => { const demain = memeJour(d, plusJours(minuit(now), 1)), dans = Math.round((minuit(d) - minuit(now)) / 864e5);
+    return demain ? "Demain" : dans < 7 ? JOURS[(d.getDay() + 6) % 7] : `${JOURS[(d.getDay() + 6) % 7]} ${d.getDate()}`; };
+  window.__apAide = { tous, duJour, ticket, initiales, presta, hFr, duree, minuit, versPlanning, titreJour, JL };
+
   /* la frise de la journée : passés grisés, en cours plein, à venir ciel ; un trait « maintenant » */
   function frise(L, now) {
     const j = minuit(now), H = horaires(now), mnDe = d => (new Date(d) - j) / 60000;
@@ -108,17 +115,18 @@
       h += sec("Aujourd’hui") + `<div class="ap-carte ap-tap" data-ap-jour="${jourD(minuit(now))}" role="button" aria-label="Voir aujourd’hui dans le planning"><div class="ap-res">${chiffres(auj, now)}</div>${frise(auj, now)}</div>`;
     } else {
       if (auj.length) { const soir = now.getHours() >= 17;
-        h += `<div class="ap-carte ap-tap ap-fini-c" data-ap-jour="${jourD(minuit(now))}" role="button"><div class="ap-fini"><span class="ap-coche" aria-hidden="true">${IC.coche.replace('width="18" height="18"', 'width="22" height="22"').replace('stroke-width="1.8"', 'stroke-width="2.4"')}</span><div><b>Journée finie</b><small>${soir ? "Bonne soirée" : "Plus de cliente aujourd’hui"}</small></div></div><div class="ap-res">${chiffres(auj, now, true)}</div></div>`; }
+        h += `<div class="ap-carte ap-tap ap-fini-c" data-ap-recap="fini" data-ap-d="${jourD(minuit(now))}" role="button" tabindex="0" aria-label="Voir le bilan de ma journée"><div class="ap-fini"><span class="ap-coche" aria-hidden="true">${IC.coche.replace('width="18" height="18"', 'width="22" height="22"').replace('stroke-width="1.8"', 'stroke-width="2.4"')}</span><div><b>Journée finie</b><small>${soir ? "Bonne soirée" : "Plus de cliente aujourd’hui"}</small></div><span class="ap-vers" aria-hidden="true">${CHEV}</span></div><div class="ap-res">${chiffres(auj, now, true)}</div></div>`; }
       else { const ferme = !horaires(now) && ((S.site && S.site.donnees && S.site.donnees.horaires) || []).length > 0; h += sec("Aujourd’hui") + `<div class="ap-carte ap-vide">${ferme ? "<b>Salon fermé aujourd’hui</b><small>Profite de ta journée</small>" : "<b>Pas de cliente aujourd’hui</b><small>Une cliente appelle ? Note-la ici.</small>"}<button class="ap-btn plein ap-ajout" data-a="nouveau">Ajouter un rendez-vous</button></div>`; }
       /* la prochaine cliente, un autre jour : « Demain » (ou « Jeudi ») */
       const fut = T.filter(r => r.cliente_id && r.statut === "prevu" && new Date(r.debut) > now && !memeJour(new Date(r.debut), now)).sort((a, b) => a.debut.localeCompare(b.debut))[0];
       autreJour = true;
       if (fut) { const d = new Date(fut.debut), L = duJour(T, d), dm = plusJours(minuit(now), 1), demain = memeJour(d, dm);
         const dans = Math.round((minuit(d) - minuit(now)) / 864e5);
-        const titre = demain ? "Demain" : dans < 7 ? JOURS[(d.getDay() + 6) % 7] : `${JOURS[(d.getDay() + 6) % 7]} ${d.getDate()}`;
+        const titre = titreJour(d, now);
         const droite = demain ? `${JL[d.getDay()]} ${d.getDate()}` : dans < 7 ? `${d.getDate()} ${MOIS[d.getMonth()]}` : `dans ${dans} jours`;
-        h += sec(titre, droite) + `<div class="ap-carte ap-tap" data-rdv="${esc(fut.id)}"><div class="ap-quand"><span class="ap-h">${hFr(d)}</span><span class="ap-d">${L.length > 1 ? "ta première cliente" : "ta cliente"}</span></div>${cliente(fut)}${boutons(fut)}
-          <div class="ap-res ap-trait" data-ap-jour="${jourD(minuit(d))}" role="button" aria-label="Voir ce jour dans le planning">${chiffres(L, now)}</div></div>`; }
+        /* 17/12 (D333) : toucher la carte ouvre « Heure par heure » (accueil-recap.js) ; elle garde data-rdv pour la note de la cliente (notes.js) mais n'ouvre plus sa fiche (la fiche : toucher sa ligne dans le récap) ; le trait des 3 chiffres ne mène plus au Planning */
+        h += sec(titre, droite) + `<div class="ap-carte ap-tap" data-rdv="${esc(fut.id)}" data-ap-recap="demain" data-ap-d="${jourD(minuit(d))}" role="button" tabindex="0" aria-label="Voir la journée : ${esc(titre)}"><div class="ap-quand"><span class="ap-h">${hFr(d)}</span><span class="ap-d">${L.length > 1 ? "ta première cliente" : "ta cliente"}</span><span class="ap-vers" aria-hidden="true">${CHEV}</span></div>${cliente(fut)}${boutons(fut)}
+          <div class="ap-res ap-trait">${chiffres(L, now)}</div></div>`; }
     }
     /* app2.js (chargeVisites) redessine l'Accueil quand S.tous arrive, si la carte dépend d'un autre jour : on lui laisse le repère qu'il cherche */
     if (autreJour) h += '<i class="v-prochain v-demain" style="display:none!important"></i>';
@@ -188,9 +196,15 @@
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("#E [data-ap-jour]"); if (!b) return;
     const dedans = e.target.closest("button,a,[data-href],[data-rdv]"); if (dedans && b.contains(dedans) && dedans !== b) return;   /* un bouton dans la carte garde son toucher */
-    e.stopPropagation(); const d = new Date(b.dataset.apJour), L = lundiDe(d); S.jour = d; S.onglet = "ag";
-    if (+L !== +S.lundi) { S.lundi = L; chargeSemaine().then(() => rendu()).catch(console.warn); } rendu();
+    e.stopPropagation(); versPlanning(new Date(b.dataset.apJour));
   }, true);
+  /* 17/12 (D333) : la carte « Journée finie » ouvre « Le chiffre d'abord », la carte « Demain » ouvre « Heure par heure » (accueil-recap.js).
+     « Appeler » / « Message » (boutons) et la note de la cliente gardent leur toucher. Sans la fenêtre : « Journée finie » ouvre le Planning, « Demain » la fiche. */
+  const recap = (e, b) => { const dedans = e.target.closest && e.target.closest("button,a,[data-href],[data-nt]"); if (dedans && b.contains(dedans) && dedans !== b) return false;
+    if (!window.__apRecap) { if (b.dataset.apRecap === "fini") { e.stopPropagation(); versPlanning(new Date(b.dataset.apD)); } return false; }
+    e.stopPropagation(); e.preventDefault(); window.__apRecap.ouvre(b.dataset.apRecap, new Date(b.dataset.apD), b); return true; };
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#E [data-ap-recap]"); if (b) recap(e, b); }, true);
+  document.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const b = e.target.closest && e.target.closest("#E [data-ap-recap]"); if (b && e.target === b) recap(e, b); }, true);
   /* « Bravo ! » : toucher la ligne l'enlève aussi (rien d'autre à ouvrir) */
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('#E .v9-av[data-ap-x]'); if (!a || a.closest(".v9-r.ouvre")) return;
     const r = a.closest(".v9-r"), en = r && r.querySelector(".v9-enl"); if (en) { e.stopPropagation(); en.click(); } }, true);
@@ -238,7 +252,9 @@ ${A} .ap-res>div+div{border-left:1px solid var(--n9-trait);padding-left:14px}
 ${A} .ap-res b{display:block;font:700 16.67px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;color:var(--n9-nuit);white-space:nowrap}
 ${A} .ap-res b small{font:500 15px Jost,sans-serif;letter-spacing:0;color:var(--n9-gris)}
 ${A} .ap-res span{display:block;font:400 13px/1.25 Jost,sans-serif;color:var(--n9-gris);margin-top:3px}
-${A} .ap-res.ap-trait{margin-top:16px;padding-top:14px;border-top:1px solid var(--n9-trait);cursor:pointer}
+${A} .ap-res.ap-trait{margin-top:16px;padding-top:14px;border-top:1px solid var(--n9-trait)}
+/* 17/12 (D333) : le petit chevron › qui dit « touche-moi » à droite du titre de la carte (gris très clair) */
+${A} .ap-vers{margin-left:auto;align-self:center;flex:none;display:flex;align-items:center;color:#B7C0CD}
 ${A} .ap-frise{position:relative;height:30px;border-radius:9px;background:var(--n9-past);margin:14px 0 6px}
 ${A} .ap-frise i{position:absolute;top:4px;bottom:4px;border-radius:6px;background:var(--n9-ciel);min-width:4px}
 ${A} .ap-frise i.fait{background:var(--n9-nuit);opacity:.35}
