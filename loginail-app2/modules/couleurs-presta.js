@@ -83,11 +83,12 @@
 /* les 12 couleurs (coche + contour sur la choisie) */
 /* 17/12 (Marie : « la couleur sur 2 lignes, ça m'énerve », « sur une ligne et ça défile, avec les points et le trait ») :
    6 couleurs par page sur UNE ligne, on glisse pour les 6 autres ; dessous, le trait = la page ouverte, le point = l'autre (comme le Nuancier) */
-/* 17/12 (Marie : « faut vraiment que ce soit aligné, là c'est très sur la gauche ») : les 6 couleurs vont d'un bord à l'autre, comme les boutons de durée */
-#E .cp-pal{max-width:none}
+/* 17/12 (Marie : « faut vraiment que ce soit aligné, là c'est très sur la gauche », puis « ça sert à rien de les espacer comme ça ») :
+   les 6 couleurs gardent un petit écart régulier (16 px, moins sur un petit écran) et le groupe est CENTRÉ */
+#E .cp-pal{max-width:none;container-type:inline-size}
 #E .cp-pages{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;padding:6px 0;margin:0 -5px}
 #E .cp-pages::-webkit-scrollbar{display:none}
-#E .cp-page{flex:0 0 100%;display:grid;grid-template-columns:repeat(6,34px);justify-content:space-between;padding:0 5px;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always}
+#E .cp-page{flex:0 0 100%;display:grid;grid-template-columns:repeat(6,34px);justify-content:center;column-gap:clamp(8px,calc((100% - 214px) / 5),16px);padding:0 5px;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always}
 #E .cp-points{display:flex;justify-content:center;align-items:center;margin:2px 0 0}
 #E .cp-points button{width:16px;height:24px;border:0;padding:0;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:width .3s cubic-bezier(.2,.8,.2,1)}
 #E .cp-points button::after{content:"";width:8px;height:8px;border-radius:4px;background:rgba(30,28,27,.2);transition:width .3s cubic-bezier(.2,.8,.2,1),background-color .3s}
@@ -98,6 +99,8 @@
 #E .cp-pal [data-k]:active{transform:scale(.9)}
 #E .cp-pal [data-k].on{box-shadow:0 0 0 2px var(--v-c,#fff),0 0 0 4px var(--v-fonce,#1E1C1B)}
 #E .cp-pal [data-k].on::after{content:"";position:absolute;inset:9px;background:var(--v-fonce,#1E1C1B);-webkit-mask:${COCHE};mask:${COCHE}}
+/* place étroite (petit téléphone, dans une carte) : ronds de 30 px pour garder un vrai écart entre eux */
+@container (max-width:290px){#E .cp-page{grid-template-columns:repeat(6,30px);column-gap:clamp(8px,calc((100% - 190px) / 5),16px)}#E .cp-pal [data-k]{width:30px;height:30px}#E .cp-pal [data-k].on::after{inset:8px}}
 /* la fiche de la prestation : le rond de sa couleur, à la place du rond de l'emoji */
 #E .cs-nl .cp-rond{flex:none;align-self:center;width:46px;height:46px;margin-right:10px;border-radius:50%;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);transition:background .2s}
 #E .cp-fi{margin:12px 0 4px}
