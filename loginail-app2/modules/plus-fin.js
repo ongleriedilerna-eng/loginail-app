@@ -55,14 +55,17 @@ html body #E .vue[data-p="cl"] .v-rondb.plein{background:${ACC}!important;color:
    la recherche = une pilule de verre ronde, qui reste collée en haut sous la bande du petit titre (D188) ; la liste passe dessous.
    Le haut de Clientes « s'ouvre » (display:contents) pour que la recherche puisse rester collée à l'écran qui défile, et pas à son petit bloc. */
 html body #E .vue[data-p="cl"] .v-haut-cl{display:contents}
-html body #E .vue[data-p="cl"] .v-cherche{position:sticky!important;top:calc(max(52px,env(safe-area-inset-top,0px) + 44px) - 62px);z-index:50!important;
-  margin:14px -22px 12px!important;padding:8px 22px!important;background:transparent;transition:background-color .2s}
+html body #E .vue[data-p="cl"] .v-cherche{position:sticky!important;top:calc(env(safe-area-inset-top,0px) + 52px - 62px);z-index:50!important;
+  margin:14px -22px 12px!important;padding:8px 22px!important;background:transparent}
 /* (collée = mesurée depuis le contenu de l'écran : on enlève sa marge du haut, 62 px, ou plus sous l'encoche de l'iPhone) */
-html.plein body #E .vue[data-p="cl"] .v-cherche{top:calc(max(52px,env(safe-area-inset-top,0px) + 44px) - max(62px,env(safe-area-inset-top,0px) + 40px))}
+html.plein body #E .vue[data-p="cl"] .v-cherche{top:calc(env(safe-area-inset-top,0px) + 52px - max(62px,env(safe-area-inset-top,0px) + 40px))}
 html body #E .vue[data-p="cl"].vf-colle label.cherche{background:rgba(255,255,255,.92)!important}
-html body #E .vue[data-p="cl"].vf-colle .v-cherche{background:color-mix(in srgb,var(--v-c,#F6F3EF) 88%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
-  border-bottom:.5px solid rgba(30,28,27,.06)}
-#E.vf-cl-colle .gi-bande{border-bottom-color:transparent}
+/* 17/12 (D329) : collée sous la bande du « titre qui monte » (calc : la bande = l'encoche + 52 px), dans le MÊME verre ; le verre arrive en suivant
+   le défilement (--gi-acc, posé par gestes-iphone.js : 0 → 1 sur les 8 derniers pixels avant de se coller), et le trait de la bande passe sous la recherche */
+html body #E .vue[data-p="cl"] .v-cherche::before{content:"";position:absolute;inset:-1px 0 0 0;z-index:-1;pointer-events:none;opacity:var(--gi-acc,0);
+  background:color-mix(in srgb,var(--n9-fond,var(--v-c,#EEF3F8)) 84%,transparent);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border-bottom:1px solid rgba(28,43,75,.07)}
+@media (prefers-reduced-transparency:reduce){html body #E .vue[data-p="cl"] .v-cherche::before{background:var(--n9-fond,var(--v-c,#EEF3F8));-webkit-backdrop-filter:none;backdrop-filter:none}}
 :is(html body #E .vue[data-p="cl"],#E .pr-haut) label.cherche{height:44px!important;border-radius:999px!important;background:rgba(255,255,255,.72)!important;border:.5px solid rgba(255,255,255,.9)!important;
   box-shadow:0 2px 10px rgba(120,60,70,.08)!important;-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);
   padding:0 48px 0 16px!important;gap:8px;color:var(--gris,#857b72)}

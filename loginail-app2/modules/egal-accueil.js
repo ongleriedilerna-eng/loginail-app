@@ -294,8 +294,6 @@ html.v9 body #E .feuille.eg-f .eg-champ input{display:block;width:100%;box-sizin
 html.v9 body #E .feuille.eg-f .eg-champ input::placeholder{color:#8B95A6}
 html.v9 body #E .feuille.eg-f .eg-msg{display:block;width:100%;box-sizing:border-box;min-height:136px;border:0!important;outline:0;resize:none;background:#fff!important;border-radius:22px 22px 22px 6px!important;padding:14px 16px!important;font:400 16px/1.45 Jost,sans-serif!important;color:var(--n9-nuit)!important;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;margin:0!important}
 html.v9 body #E .feuille.eg-f .eg-aide-msg{min-height:0;margin-top:14px!important}
-/* la bande du haut (quand on descend) : Jost 500 17 px, comme la maquette */
-html.v9 body #E:has(>.vue.on[data-p="acc"])>.gi-bande span{font:500 17px/1.2 Jost,sans-serif!important}
 @media (prefers-reduced-motion:reduce){${A} .eg-rond .eg-v{transition:none}}
 `;
   document.head.appendChild(st);

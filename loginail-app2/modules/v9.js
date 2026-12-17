@@ -607,10 +607,8 @@ html.v9 #E .fc.v9-fc :is(.fi-noire,.fp-env,.fi-prdv,.sv-b,.dt-plus,.dt-l,.dt-ban
 html.v9 #E .feuille, html.v9 .v9-pr-m, html.v9 #E .ep-menu, html.v9 #E .av-menu
 {corner-shape:squircle}
 }
-html.v9 body #E .vue.jg-voisine{background:none!important}
-/* 04/12 (Marie : « les dates sont trop grandes, et quand je descends ça coupe ») : la bande du haut qui apparaît en descendant est pleine, sans verre :
-   plus rien ne passe à moitié dessous ; le titre arrive seulement quand le grand titre est parti */
-html.v9 body #E .gi-bande{background:var(--n9-fond,#EEF3F8)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.v9 body #E .vue.jg-voisine{background:none!important}   /* 04/12 (Marie : « un trait blanc quand on passe dans les jours ») : la journée voisine reste transparente, comme avant */
+/* 17/12 (D329, « le titre qui monte ») : la bande pleine sans verre du 04/12 est remplacée par la bande en verre de gestes-iphone.js */
 html.v9 #E .vue[data-p="ag"] .pap{padding-top:10px!important}   /* 04/12 : la 1re heure (« 7 h ») n'est plus coupée en haut des heures */
-html.v9 body #E .gi-bande span{font:600 17px/1.2 LoginailTitre,Jost,sans-serif!important;font-style:normal!important;color:var(--n9-nuit)!important}   /* 04/12 (Marie : « un trait blanc quand on passe dans les jours ») : la journée voisine reste transparente, comme avant */`;
+`;
 })();

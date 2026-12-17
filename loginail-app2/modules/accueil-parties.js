@@ -45,6 +45,17 @@
     return `<div><b>${n}</b><span>${mot}</span></div><div><b>${esc(argent[0]).replace(" €", " €")}</b><span>${argent[1]}</span></div><div><b>${esc(trois[0])}</b><span>${trois[1]}</span></div>`;
   }
 
+  /* 17/12 (D329, « le titre qui monte ») : la ligne utile sous « Jeudi 17 décembre » dans la bande du haut (gestes-iphone.js),
+     les mêmes chiffres que la carte du jour : « 7 clientes, 280 € à encaisser » (ou « encaissés » dès qu'un ticket existe) */
+  window.__ligneHautAcc = () => {
+    const L = duJour(tous(), new Date()), venues = L.filter(r => r.statut !== "absente");
+    if (!venues.length) return "Pas de cliente aujourd’hui";
+    const enc = venues.map(ticket).filter(Boolean).reduce((s, t) => s + (+t.total || 0) + (+t.acompte_deduit || 0), 0);
+    const prevu = venues.reduce((s, r) => s + (prixDe(r.prix) || 0), 0);
+    const argent = enc > 0 ? `${euros(Math.round(enc))} ${enc > 1 ? "encaissés" : "encaissé"}` : prevu > 0 ? `${euros(Math.round(prevu))} à encaisser` : "";
+    return `${venues.length} ${venues.length > 1 ? "clientes" : "cliente"}` + (argent ? ", " + argent : "");
+  };
+
   /* la frise de la journée : passés grisés, en cours plein, à venir ciel ; un trait « maintenant » */
   function frise(L, now) {
     const j = minuit(now), H = horaires(now), mnDe = d => (new Date(d) - j) / 60000;

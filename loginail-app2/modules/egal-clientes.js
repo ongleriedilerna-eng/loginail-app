@@ -30,8 +30,11 @@
   st.id = "egal-clientes-css";
   st.textContent = `
 /* ================= LISTE ================= */
-/* la recherche ne colle plus en haut (la maquette la laisse partir avec la liste) ; grise, 40 px, coins 12 */
-${CL} .v-cherche,${CL}.vf-colle .v-cherche{position:relative!important;top:auto!important;margin-top:20px!important;margin-bottom:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:0!important}
+/* 17/12 (D329, « le titre qui monte ») : la recherche reste COLLÉE sous la bande en verre (le 05/12 elle partait avec la liste) ; elle garde sa place
+   (marge + haut = 28 px comme avant) ; son verre arrive en suivant le défilement (plus-fin.js, --gi-acc) ; grise, 40 px, coins 12 */
+${CL} .v-cherche,${CL}.vf-colle .v-cherche{position:-webkit-sticky!important;position:sticky!important;top:calc(env(safe-area-inset-top,0px) + 52px - 62px)!important;z-index:50!important;
+  margin-top:22px!important;margin-bottom:-2px!important;padding-top:6px!important;padding-bottom:10px!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:0!important}
+html.v9.plein body #E .vue[data-p="cl"] .v-cherche{top:calc(env(safe-area-inset-top,0px) + 52px - max(62px,env(safe-area-inset-top,0px) + 40px))!important}
 ${CL} label.cherche,${CL}.vf-colle label.cherche{height:40px!important;border-radius:12px!important;background:rgba(31,43,64,.06)!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0 12px!important;gap:10px!important;color:var(--n9-gris)!important}
 ${CL} label.cherche svg{width:16px!important;height:16px!important}
 ${CL} label.cherche input{font:400 17px Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40)!important}
@@ -81,8 +84,6 @@ html.v9 #E .v-idx{padding:6px 4px!important}
 html.v9 #E .v-idx span{font-size:11px!important;width:18px!important}
 html.v9 #E .v-idx span.x{opacity:1!important;color:#C2C9D4!important}
 /* 05/12 : plus de « margin-top:-13px » : il remontait l alphabet ; vernis.js le pose au milieu de la liste qu on voit */
-/* le petit titre quand on descend : Jost 500 17 px (maquette) */
-html.v9 body #E:has(>.vue.on[data-p="cl"])>.gi-bande span{font:500 17px Jost,sans-serif!important;letter-spacing:0!important}
 /* l'appui long : l'ordre et le dessin de la maquette */
 .ep-menu{display:flex!important;flex-direction:column;width:236px!important;max-width:236px!important;background:rgba(255,255,255,.96)!important;border-radius:16px!important;box-shadow:0 18px 40px -10px rgba(28,43,75,.3),0 0 0 .5px rgba(28,43,75,.08)!important}
 .ep-menu .ep-nom{order:0;color:var(--n9-gris,#6E7A8E)!important;padding:9px 16px 6px!important}
