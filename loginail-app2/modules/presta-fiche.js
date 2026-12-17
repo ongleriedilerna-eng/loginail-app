@@ -1,6 +1,9 @@
 /* ===== 22/11 (Marie, D80) : la fiche d'une prestation =====
    Son prix (à partir de / fixe / sur devis), « C'est quoi ? » avec un texte proposé, et des photos si elle veut.
-   contenu.js garde l'enregistrement de la liste (D79) et appelle __prestaFiche. Les photos ne partent qu'au moment d'enregistrer. */
+   contenu.js garde l'enregistrement de la liste (D79) et appelle __prestaFiche. Les photos ne partent qu'au moment d'enregistrer.
+   17/12 (Marie : « que ce soit toujours actif et que ça soit elle qui choisit de désactiver ») : l'interrupteur « Sur mon site »,
+   ALLUMÉ d'office (nouvelle prestation comme ancienne). Éteint = « cachee: true » : la prestation reste dans l'agenda et la caisse,
+   mais le site des clientes ne la montre pas et le serveur refuse de la réserver en ligne (sql/76). */
 (function () {
   const K = window.LOGI_PRESTA, SEAU = "photos-sites";
   let F = null;   /* la fiche ouverte */
@@ -58,6 +61,11 @@
 #E .pf-vu1{margin-top:12px;font-size:12px;color:var(--v-doux,#776D64);text-align:center;line-height:1.4;overflow-wrap:anywhere}
 #E .pf-vu1 b{color:var(--noir,#1E1C1B);font-weight:500}
 #E .fc:has(.pf-ligne) [data-cs-ok="presta"]{margin-top:12px!important}
+#E .pf-site{margin-top:12px}
+#E .pf-site [hidden]{display:none!important}
+#E .pf-site .ligne{gap:12px}
+#E .pf-site .t span{overflow-wrap:anywhere}
+#E .pf-site .t span b{font-weight:500;color:var(--noir,#1E1C1B)}
 @media (prefers-reduced-motion:reduce){#E textarea.pf-texte.ecrit,#E .pf-magie i{animation:none;transition:none}}`;
   document.head.appendChild(st);
 
@@ -67,7 +75,7 @@
   function haut(p, i) {
     const nouvelle = i < 0;
     F = { i, nom: p.nom, type: nouvelle ? p.typePrix || "des" : K.type(p), choisi: !nouvelle || !!p.typePrix,   /* 23/11 : un petit plus « Déjà écrit » arrive en prix fixe */
-      texteTouche: !nouvelle, avant: K.photos(p), photos: K.photos(p).map(url => ({ url })) };
+      texteTouche: !nouvelle, avant: K.photos(p), photos: K.photos(p).map(url => ({ url })), cachee: p.cachee === true };
     const t = (id, mot) => `<button type="button" data-pf-t="${id}" class="${F.type === id ? "on" : ""}" aria-pressed="${F.type === id}">${mot}</button>`;
     return `<div class="pf-lab"><span>Ton prix</span></div><div class="pf-ligne"><div class="pf-types">${t("des", "À partir de")}${t("fixe", "Fixe")}${t("devis", "Sur devis")}</div>
       <label class="pf-prix"${F.type === "devis" ? " hidden" : ""}><input data-cs-prix value="${p.prix == null ? "" : K.esc(String(p.prix).replace(".", ","))}" placeholder="55" inputmode="decimal" aria-label="Prix en euros"><span>€</span></label></div>`;
@@ -78,7 +86,7 @@
       <textarea class="pf-texte" data-pf-texte maxlength="${K.MAX}" placeholder="En une phrase, ce que ta cliente va avoir.">${K.esc(d)}</textarea>
       <button type="button" class="pf-magie" data-pf-prop><i>✨</i><span>${d.trim() ? "Une autre idée" : "Écris-le pour moi"}</span></button>
       <div class="pf-phl"><div class="pf-lab"><span>Photos · facultatif, ${K.MAX_PHOTOS} au plus</span></div><div class="pf-photos">${vignettes()}</div></div><input type="file" accept="image/*" multiple hidden data-pf-file>
-      <div class="pf-vu1">Ta cliente verra : <b data-pf-vn>${K.esc(p.nom || "Ta prestation")}</b> · <span data-pf-vp>${K.esc(p.nom ? K.meta({ ...p, duree: +p.duree || 60 }) : "")}</span></div>`;
+      <div class="liste pf-site"><div class="ligne"><div class="t">Sur mon site<span data-pf-oui${F.cachee ? " hidden" : ""}>Ta cliente verra : <b data-pf-vn>${K.esc(p.nom || "Ta prestation")}</b>, <span data-pf-vp>${K.esc(p.nom ? K.meta({ ...p, duree: +p.duree || 60 }) : "")}</span></span><span data-pf-non${F.cachee ? "" : " hidden"}>Cachée : tes clientes ne la voient pas. Toi, tu la mets dans ton agenda.</span></div><button type="button" class="sw${F.cachee ? "" : " on"}" data-pf-site role="switch" aria-checked="${!F.cachee}" aria-label="Sur mon site"></button></div></div>`;
   }
   function vignettes() {
     return F.photos.map((p, k) => `<div class="pf-ph"><img src="${K.esc(p.url)}" alt=""><button type="button" data-pf-x="${k}" aria-label="Retirer la photo"><i>×</i></button></div>`).join("")
@@ -101,9 +109,13 @@
 
   addEventListener("click", e => {
     if (!F || !e.target.closest || !q("[data-pf-texte]")) return;
-    const t = e.target.closest("[data-pf-t],[data-pf-prop],[data-pf-x],[data-pf-plus]");
+    const t = e.target.closest("[data-pf-t],[data-pf-prop],[data-pf-x],[data-pf-plus],[data-pf-site]");
     if (!t) { if (e.target.closest("[data-cs-d]")) setTimeout(maj); return; }
     e.preventDefault(); e.stopPropagation();
+    if (t.hasAttribute("data-pf-site")) {
+      F.cachee = !F.cachee; t.classList.toggle("on", !F.cachee); t.setAttribute("aria-checked", String(!F.cachee));
+      q("[data-pf-oui]").hidden = F.cachee; q("[data-pf-non]").hidden = !F.cachee; return;
+    }
     if (t.dataset.pfT) { F.type = t.dataset.pfT; F.choisi = true; }
     else if (t.hasAttribute("data-pf-prop")) {
       const z = q("[data-pf-texte]"), l = K.proposeTous ? K.proposeTous(q("[data-cs-nom]").value) : [K.propose(q("[data-cs-nom]").value)].filter(Boolean);
@@ -154,7 +166,7 @@
         const u = seau.getPublicUrl(ch).data.publicUrl; envoyees.push(u); urls.push(u);
       }
     } catch (err) { console.error(err); await efface(envoyees); return { erreur: "La photo n’est pas passée, réessaie" }; }
-    return { champs: { prix, typePrix: f.type === "devis" ? null : f.type, detail, photosPresta: urls },
+    return { champs: { prix, typePrix: f.type === "devis" ? null : f.type, detail, photosPresta: urls, cachee: f.cachee },
       menage: () => efface(f.avant.filter(u => !urls.includes(u))), annule: () => efface(envoyees) };
   }
   /* supprimer son compte : toutes ses photos partent avec (RGPD) — celles du site, et celles de ses clientes

@@ -1918,7 +1918,8 @@ else{
   const hEn=x=>{const h=Math.floor(x),m=Math.round((x-h)*60);return `${h}:${String(m).padStart(2,"0")}`};
   const duree=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?" "+String(m%60).padStart(2,"0"):""}`;
   const euros=p=>p==null||p===""?"Sur devis":`${String(p).replace(".",",")} €`;
-  const items=BR.prestations.map((p,i)=>{["fr","en","it"].forEach(l=>L[l]["p"+i]=p.nom);return {k:"p"+i,i,p:euros(p.prix),d:p.duree?duree(p.duree):"",ph:p.photo||""}});
+  /* 17/12 (Marie) : une prestation « Pas sur mon site » (cachee: true, interrupteur de l'appli) n'est jamais montrée ni réservable ; les places (i) ne bougent pas */
+  const items=BR.prestations.map((p,i)=>{["fr","en","it"].forEach(l=>L[l]["p"+i]=p.nom);return {k:"p"+i,i,p:euros(p.prix),d:p.duree?duree(p.duree):"",ph:p.photo||""}}).filter(x=>BR.prestations[x.i].cachee!==true);
   const FAMILLES=[["f_pose","Poses","Nail sets","Ricostruzioni"],["f_semi","Semi-permanent","Gel polish","Semipermanente"],["f_remp","Remplissages","Infills","Refill"],["f_depo","Déposes","Removals","Rimozioni"],["f_manu","Manucure & pédicure","Manicure & pedicure","Manicure e pedicure"],["f_art","Nail art","Nail art","Nail art"],["f_autre","Et aussi","Also","Inoltre"]];
   FAMILLES.forEach(([k,fr,en,it])=>{L.fr[k]=fr;L.en[k]=en;L.it[k]=it});
   const famille=n=>{n=n.toLowerCase();
@@ -3037,7 +3038,7 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="../loginail-site/options-site.js"></script><script src="resa-simu.js?v=pause1512"></script><script src="legal-site.js?v=2411d"></script><script src="menu-carre.js?v=3"></script><script src="menu-coffin.js?v=3"></script>
+<script src="../loginail-site/options-site.js"></script><script src="resa-simu.js?v=cachee1712"></script><script src="legal-site.js?v=2411d"></script><script src="menu-carre.js?v=3"></script><script src="menu-coffin.js?v=3"></script>
 <script>
 /* 09/11 (Marie) : les charms posés avec le présentoir (BR.stickers : n, x en % de la largeur, y en px, taille s, rotation r, largeur w du téléphone) ; ils flottent doucement */
 /* 09/12 (Marie : « quand je clique sur Voir mon site, je vois pas les charms ») : les images des charms sont en .webp sur loginail.fr depuis la conversion ; ici on demandait encore des .png (introuvables). Même dessin que le site (couleur des étoiles, charm retourné). */
