@@ -75,8 +75,10 @@
     <button class="btn" data-cs-p="-1" style="width:100%;margin-top:14px">${ONG==="plus"?"Ajouter une option":"Ajouter une prestation"}</button>`};
   /* la fiche : « Une prestation / Un petit plus » (rangé tout seul d'après le nom, elle peut changer) et « Prix par ongle » pour un petit plus */
   let FAM=null;   /* { choisi: elle a touché, ou la fiche existe déjà } */
+  /* 17/12 (Marie, D322) : plus jamais le choix « Une prestation / Une option » dans la fiche (ni nouvelle, ni existante) : il se fait au « + » (v9-ecrans.js).
+     Le groupe reste caché : il garde la famille pour l'enregistrement et pour le CSS (options sans texte, emoji). */
   const famHtml=(p,i,pre)=>{const plus=LP.estPlus(p);FAM={choisi:true};   /* D121 : à la création, c'est l'onglet qui décide */
-    return `<div class="cs-fam" role="group" aria-label="Famille"${i<0?" hidden":""}><button type="button" data-cs-fam="presta" class="${plus?"":"on"}" aria-pressed="${!plus}">Une prestation</button><button type="button" data-cs-fam="plus" class="${plus?"on":""}" aria-pressed="${plus}">Une option</button></div><div class="cs-auto" data-cs-auto>${pre?"✓ Déjà rempli : mets juste ton prix":""}</div>
+    return `<div class="cs-fam" role="group" aria-label="Famille" hidden><button type="button" data-cs-fam="presta" class="${plus?"":"on"}" aria-pressed="${!plus}">Une prestation</button><button type="button" data-cs-fam="plus" class="${plus?"on":""}" aria-pressed="${plus}">Une option</button></div><div class="cs-auto" data-cs-auto>${pre?"✓ Déjà rempli : mets juste ton prix":""}</div>
     <button type="button" class="cs-ongle${LP.parOngle(p)?" on":""}" data-cs-ongle aria-pressed="${LP.parOngle(p)}"${plus?"":" hidden"}><i aria-hidden="true"></i>Prix par ongle <small>(ex. 1 € × 3 ongles)</small></button>`};
   const metFam=(fc,f)=>{fc.querySelectorAll("[data-cs-fam]").forEach(b=>{const on=b.dataset.csFam===f;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});const o=fc.querySelector("[data-cs-ongle]");if(o)o.hidden=f!=="plus"};
   document.addEventListener("input",e=>{if(!e.target.matches||!e.target.matches("[data-cs-nom]")||!FAM||FAM.choisi)return;const fc=e.target.closest(".fc");if(!fc||!fc.querySelector("[data-cs-fam]"))return;
