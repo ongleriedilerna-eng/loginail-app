@@ -84,19 +84,22 @@
     if (annule || !c || +c.deb === +new Date(g.r.debut)) return retour();
     if (c.non) return retour("Ce créneau est déjà pris");
     g.el.classList.remove("sg-tient");
-    try {
-      /* relu juste avant : une cliente a pu réserver en ligne pendant qu'elle glissait */
+    /* 17/12 (Marie : « ça a mis grave du temps à se déplacer, elle s'est pas déplacée tout de suite ») : posée tout de suite, enregistrée derrière
+       (deplaceVite, app2.js). Avant : 3 attentes du serveur (relire, enregistrer, relire la semaine) = 2,2 s, et elle revenait un instant à l'ancienne place.
+       La vérification « une cliente a réservé en ligne pendant qu'elle glissait » est gardée : si c'est pris, elle revient à sa place avec le message. */
+    const deb0 = g.r.debut, id = g.r.id, autreJour = !memeJour(c.deb, new Date(deb0));
+    deplaceVite(g.r, c.deb, c.fin, async () => {
       const { data: pris, error: e1 } = await sb.from("rendez_vous").select("id,statut,titre,cliente_id").lt("debut", c.fin.toISOString()).gt("fin", c.deb.toISOString());
       if (e1) throw e1;
-      if ((pris || []).some(x => x.id !== g.r.id && x.statut !== "annule" && !(window.__estVerrou && __estVerrou(x)))) { await chargeSemaine(); rendu(); return dit("Ce créneau vient d’être pris"); }
+      if ((pris || []).some(x => x.id !== id && x.statut !== "annule" && !(window.__estVerrou && __estVerrou(x)))) return "Ce créneau vient d’être pris";
       const { data, error } = await sb.from("rendez_vous").update({ debut: c.deb.toISOString(), fin: c.fin.toISOString() })
-        .eq("id", g.r.id).eq("debut", g.r.debut).eq("statut", "prevu").select("id");   /* seulement s'il n'a pas bougé entre-temps */
+        .eq("id", id).eq("debut", deb0).eq("statut", "prevu").select("id");   /* seulement s'il n'a pas bougé entre-temps */
       if (error || !data || !data.length) throw error || new Error("pas trouvé");
-    } catch (e) { console.error(e); rendu(); return dit("Oups, ça n’a pas marché. Réessaie."); }
-    await chargeSemaine(); chargeVisites(); rendu();
-    const autreJour = !memeJour(c.deb, new Date(g.r.debut));
+      return null;
+    });
+    g.el.style.transform = ""; rendu();
     /* 11/12 (D263) : le bandeau « Déplacé … » + « Annuler » (modules/historique.js) remplace « Décalé à … ✓ » */
-    if (window.hiDeplace) return hiDeplace(g.r.id, g.r.debut, c.deb);
+    if (window.hiDeplace) return hiDeplace(id, deb0, c.deb);
     dit(autreJour ? `Déplacé ${JOURS3[c.deb.getDay()]} ${c.deb.getDate()} à ${hm(c.deb)} ✓` : `Décalé à ${hm(c.deb)} ✓`);
   }
 

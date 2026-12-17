@@ -200,7 +200,7 @@ async function toutLire(fabrique) {
   return { data: tout, error: null };
 }
 /* 04/12 (T-50) : par pages, plus rien de coupé ; (T-46) une lecture ratée garde les chiffres d'avant au lieu de tout remettre à zéro */
-async function chargeVisites() { try { const { data, error } = await toutLire(() => sb.from("rendez_vous").select("id,cliente_id,prestation_id,titre,debut,fin,prix,statut,source,cree_le")); if (error || !data) return; S.tous = data; const m = {}, n = new Date().toISOString();
+async function chargeVisites() { try { const { data, error } = await toutLire(() => sb.from("rendez_vous").select("id,cliente_id,prestation_id,titre,debut,fin,prix,statut,source,cree_le")); if (error || !data) return; S.tous = data; garderDeplaces(); const m = {}, n = new Date().toISOString();
     (data || []).forEach(r => { if (!r.cliente_id || r.statut === "annule" || r.statut === "absente") return; const v = m[r.cliente_id] || (m[r.cliente_id] = { n: 0, der: "", proch: "" });
       if (r.fin < n || r.statut === "fini") { v.n++; if (r.debut > v.der) v.der = r.debut; } else if (!v.proch || r.debut < v.proch) v.proch = r.debut; });
     /* 12/12 : sur l'Accueil aussi, quand la carte « Prochain rendez-vous » dépend de « tous » (personne aujourd'hui : la 1re cliente d'un autre jour) */
@@ -217,6 +217,29 @@ async function suppPasse() { for (const id of Object.keys(SUPP)) { if (Date.now(
   try { const { error } = await sb.from("rendez_vous").delete().eq("id", id); if (!error) { delete SUPP[id]; suppGarde(); } } catch (e) {} } }
 /* 02/12 : relire la semaine sans faire attendre (après un enregistrement déjà montré à l'écran) */
 function relitDerriere() { return chargeSemaine().then(() => { chargeVisites(); rendu(); }).catch(e => console.warn(e)); }
+/* 17/12 (Marie : « j'ai pris une cliente pour la déplacer, ça a mis grave du temps, elle s'est pas déplacée tout de suite ») :
+   avant, au lâcher, l'appli attendait le serveur (enregistrer, puis relire toute la semaine : 1,5 s en Jour, 2,2 s en 3 jours et Semaine
+   avec un internet moyen), et un dessin pendant l'attente la remettait à son ancienne place avant qu'elle saute à la nouvelle.
+   Maintenant (glisser en Jour, suite.js ; en 3 jours et Semaine, semaine-glisse.js) : elle est posée TOUT DE SUITE (dessin + « Déplacé à … »),
+   l'enregistrement part derrière ; tant qu'il n'a pas répondu, une relecture du serveur ne la remet pas à l'ancienne place ;
+   s'il rate (pas d'internet, place prise en ligne entre-temps), elle revient à sa place et un message le dit. */
+var DEP_ATT = {};   /* id → { debut, fin, p } : montrés à l'écran, pas encore confirmés par le serveur */
+function poseLocal(id, debut, fin) { [S.rdv, S.tous, S.cloche].forEach(l => (Array.isArray(l) ? l : []).forEach(x => { if (x && x.id === id) { x.debut = debut; x.fin = fin; } })); }
+function garderDeplaces() { for (const id in DEP_ATT) poseLocal(id, DEP_ATT[id].debut, DEP_ATT[id].fin); }
+/* envoi() : enregistre ; rend null si c'est bon, sinon le message à dire */
+function deplaceVite(r, deb, fin, envoi) {
+  const id = r.id, avant = { debut: r.debut, fin: r.fin }, d = deb.toISOString(), f = fin.toISOString();
+  poseLocal(id, d, f); r.debut = d; r.fin = f;
+  const p = (async () => { try { return await envoi(); } catch (e) { console.warn(e); return "Oups, ça n’a pas marché. Réessaie."; } })();
+  const moi = DEP_ATT[id] = { debut: d, fin: f, p };
+  p.then(err => {
+    if (DEP_ATT[id] === moi) delete DEP_ATT[id];
+    if (err) { poseLocal(id, avant.debut, avant.fin); r.debut = avant.debut; r.fin = avant.fin; if (window.hiCache) hiCache(); rendu(); dit(err); }
+    relitDerriere();
+  });
+  return p;
+}
+window.__attendDeplace = id => (DEP_ATT[id] ? DEP_ATT[id].p : Promise.resolve(null));
 /* 02/12 (Marie : « l'appli met du temps, je mets du temps à enregistrer ») : avant, les 4 lectures partaient l'une APRÈS l'autre
    (4 allers-retours avec le serveur à chaque enregistrement) ; maintenant elles partent toutes en même temps (1 seul temps d'attente). */
 let SEQ_SEM = 0;
@@ -242,6 +265,7 @@ async function chargeSemaine() {
   if (sem.error) throw sem.error; S.rdv = (sem.data || []).filter(r => !SUPP[r.id]); if (Object.keys(SUPP).length) suppPasse();
   if (auj && !auj.error) { const deja = new Set(S.rdv.map(x => x.id)); S.rdv = S.rdv.concat((auj.data || []).filter(x => !SUPP[x.id] && !deja.has(x.id))); }
   S.cloche = [...((cA && cA.data) || []), ...((cB && cB.data) || [])];
+  garderDeplaces();   /* 17/12 : un déplacement pas encore confirmé reste à sa nouvelle place */
   if (t && !t.error && t.data) S.tickets = t.data; else if (!S.tickets) S.tickets = [];   /* 04/12 (T-46) : jamais vidé par une lecture ratée */
 }
 /* 22/11 (Marie : « oui, une seule ») : dès qu'elle a un site, SA liste (celle que les clientes réservent) sert partout : Réglages, agenda, Mon site.

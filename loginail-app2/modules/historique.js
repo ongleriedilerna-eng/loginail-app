@@ -78,6 +78,9 @@
   /* ---------- remettre un rendez-vous à son ancienne place (« Annuler » du bandeau, « Remettre » de la page) ---------- */
   async function remet(id, ancien) {
     const deb = new Date(ancien);
+    /* 17/12 : « Annuler » touché avant que le déplacement soit enregistré (il part derrière, app2.js deplaceVite) : on attend sa réponse,
+       sinon il arriverait APRÈS et redéplacerait le rendez-vous ; s'il a raté, le rendez-vous est déjà revenu tout seul */
+    if (window.__attendDeplace && await window.__attendDeplace(id)) return null;
     const { data: r, error: e0 } = await sb.from("rendez_vous").select("id,debut,fin,statut").eq("id", id).maybeSingle();
     if (e0) { dit("Pas de réseau : réessaie dans un instant"); return null; }
     if (!r || r.statut === "annule") { dit("Ce rendez-vous n’est plus là"); return null; }
@@ -97,6 +100,7 @@
   /* ---------- 2) le bandeau « Déplacé à 12 h 30 » + « Annuler » ---------- */
   let B = null, minuteur = 0;
   const cache = () => { clearTimeout(minuteur); if (B) B.classList.remove("on"); };
+  window.hiCache = cache;   /* 17/12 : un déplacement qui rate cache le bandeau (app2.js deplaceVite) */
   window.hiDeplace = function (id, ancienDebut, nouveauDebut) {
     const de = new Date(ancienDebut), a = new Date(nouveauDebut);
     if (!id || isNaN(de) || isNaN(a) || +de === +a) return;

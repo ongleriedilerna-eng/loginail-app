@@ -322,9 +322,12 @@
     if (!g.el.isConnected) { rendu(); return; }   /* 14/12 : la vue a changé sous le doigt (pincement) : on n'enregistre rien */
     const mn = Math.round(g.dy / (g.ech || R) * 30); if (!mn) { g.el.style.transform = ""; return; } const deb = new Date(+new Date(g.r.debut) + mn * 60000), fin = new Date(+new Date(g.r.fin) + mn * 60000);
     if (!memeJour(deb, new Date(g.r.debut)) || deb.getHours() * 60 + deb.getMinutes() < OUV || !libre(deb, fin, g.r.id)) { rendu(); return dit(libre(deb, fin, g.r.id) ? "Trop tôt ou trop tard" : "Ce créneau est déjà pris"); }
-    const { error } = await sb.from("rendez_vous").update({ debut: deb.toISOString(), fin: fin.toISOString() }).eq("id", g.r.id); if (error) { rendu(); return dit("Oups, ça n’a pas marché. Réessaie."); }
+    /* 17/12 : posée tout de suite, enregistrée derrière (deplaceVite, app2.js) ; avant, on attendait le serveur puis la relecture de la semaine */
+    const deb0 = g.r.debut, id = g.r.id;
+    deplaceVite(g.r, deb, fin, async () => { const { error } = await sb.from("rendez_vous").update({ debut: deb.toISOString(), fin: fin.toISOString() }).eq("id", id); return error ? "Oups, ça n’a pas marché. Réessaie." : null; });
+    g.el.style.transform = ""; rendu();
     /* 11/12 (D263) : le bandeau « Déplacé à … » + « Annuler » (modules/historique.js) remplace « Décalé à … ✓ » */
-    await chargeSemaine(); chargeVisites(); rendu(); if (window.hiDeplace) hiDeplace(g.r.id, g.r.debut, deb); else dit("Décalé à " + hh(deb) + " ✓"); };
+    if (window.hiDeplace) hiDeplace(id, deb0, deb); else dit("Décalé à " + hh(deb) + " ✓"); };
   /* 14/12 (Marie : « quand elle pince l'écran, faut vraiment pas que ça clique sur un rendez-vous, des fois ça lui change le rendez-vous ») :
      un 2e doigt = elle pince, ce n'est plus un déplacement : le rendez-vous lâché revient à sa place, rien n'est enregistré.
      Avant, le rendez-vous restait « tenu » en cachette après le pincement (la vue redessinée l'avait enlevé, son lâcher n'arrivait plus) :
