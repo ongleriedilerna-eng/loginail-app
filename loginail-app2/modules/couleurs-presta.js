@@ -78,15 +78,16 @@
 #E .cp-pt::after{content:"";position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:#fff ${CRAYON};box-shadow:0 1px 3px rgba(30,28,27,.22)}
 #E .cp-pt:active{transform:scale(.9)}
 #E .cp-pt.ouvert{box-shadow:0 0 0 2px var(--v-c,#fff),0 0 0 4px var(--v-fonce,#1E1C1B)}
-#E .cp-liste-p>.cp-pal{padding:6px 0 16px clamp(0px,calc(100% - 300px),44px);animation:cp-in .18s ease-out both}
+#E .cp-liste-p>.cp-pal{padding:6px 0 16px 0;animation:cp-in .18s ease-out both}
 @media (prefers-reduced-motion:reduce){#E .cp-liste-p>.cp-pal{animation:none}}
 /* les 12 couleurs (coche + contour sur la choisie) */
 /* 17/12 (Marie : « la couleur sur 2 lignes, ça m'énerve », « sur une ligne et ça défile, avec les points et le trait ») :
    6 couleurs par page sur UNE ligne, on glisse pour les 6 autres ; dessous, le trait = la page ouverte, le point = l'autre (comme le Nuancier) */
-#E .cp-pal{max-width:300px}
-#E .cp-pages{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;padding:6px 0}
+/* 17/12 (Marie : « faut vraiment que ce soit aligné, là c'est très sur la gauche ») : les 6 couleurs vont d'un bord à l'autre, comme les boutons de durée */
+#E .cp-pal{max-width:none}
+#E .cp-pages{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;padding:6px 0;margin:0 -5px}
 #E .cp-pages::-webkit-scrollbar{display:none}
-#E .cp-page{flex:0 0 100%;display:grid;grid-template-columns:repeat(6,34px);justify-content:space-between;padding:0 6px;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always}
+#E .cp-page{flex:0 0 100%;display:grid;grid-template-columns:repeat(6,34px);justify-content:space-between;padding:0 5px;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always}
 #E .cp-points{display:flex;justify-content:center;align-items:center;margin:2px 0 0}
 #E .cp-points button{width:16px;height:24px;border:0;padding:0;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:width .3s cubic-bezier(.2,.8,.2,1)}
 #E .cp-points button::after{content:"";width:8px;height:8px;border-radius:4px;background:rgba(30,28,27,.2);transition:width .3s cubic-bezier(.2,.8,.2,1),background-color .3s}
@@ -111,7 +112,7 @@
 #E .cp-l>small{flex:none;margin-left:10px;font-size:13px;color:var(--v-doux,#8A847E)}
 #E .cp-l>i{flex:none;margin-left:6px;font-style:normal;color:var(--v-doux,#8A847E);transition:transform .2s}
 #E .cp-l.ouvert>i{transform:rotate(90deg)}
-#E .cp-liste>.cp-pal{padding:4px 0 16px clamp(0px,calc(100% - 300px),44px);animation:cp-in .18s ease-out both}
+#E .cp-liste>.cp-pal{padding:4px 0 16px 0;animation:cp-in .18s ease-out both}
 @keyframes cp-in{from{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){#E .cp-liste>.cp-pal{animation:none}}
 #E .cp-aj{display:block;width:100%;min-height:46px;margin:10px 0 0;border:0;border-radius:16px;background:#fff;font:inherit;font-size:14.5px;color:var(--v-fonce,#1E1C1B);cursor:pointer}
