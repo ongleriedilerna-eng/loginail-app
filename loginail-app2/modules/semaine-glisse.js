@@ -72,7 +72,7 @@
     G.el.classList.toggle("sg-non", G.cible.non);
     COLS().forEach(c => c.classList.toggle("sg-ici", c === col && c !== G.col));
     const h = G.el.querySelector(".av-h"); if (h) h.textContent = hm(deb);
-    GI({ r: G.r, deb, fin: finD, x, y, non: G.cible.non, sem: true });   /* 17/12 : le nom et l'heure en gros, hors du pouce (glisse-bulle.js) */
+    GI({ el: G.el, r: G.r, deb, fin: finD, x, y, non: G.cible.non, sem: true });   /* 17/12 : le nom et l'heure en gros, hors du pouce (glisse-bulle.js) */
   }
   async function fin(annule) {
     if (!G) return;
