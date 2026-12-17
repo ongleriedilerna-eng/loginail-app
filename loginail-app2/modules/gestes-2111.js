@@ -261,7 +261,8 @@
   new MutationObserver(() => { const n = E.querySelector(".fc .fi-n"); if (!n || n.dataset.g2211) return; n.dataset.g2211 = "1";
     /* « Sa vie » : 6 questions, les autres derrière un lien (une question déjà répondue reste toujours visible) */
     const k = [...n.querySelectorAll(".fi-k")].find(x => /Sa vie/.test(x.textContent)), c = k && k.nextElementSibling;
-    if (c && !TOUT) { const l = [...c.querySelectorAll(":scope>.fi-lg")], rep = x => !!x.querySelector(".oui,.non,.fi-qq span"), cach = l.slice(6).filter(x => !rep(x));
+    /* 17/12 : les cases « Préciser » / « Son métier » (.fi-prl) ne comptent pas comme des questions : avant, chaque Oui faisait disparaître la dernière question visible */
+    if (c && !TOUT) { const l = [...c.querySelectorAll(":scope>.fi-lg:not(.fi-prl)")], rep = x => !!x.querySelector(".oui,.non,.fi-qq span"), cach = l.slice(6).filter(x => !rep(x));
       if (cach.length) { cach.forEach(x => x.classList.add("fi-cache")); c.insertAdjacentHTML("beforeend", `<button class="fi-plus">Voir ${cach.length > 1 ? "les " + cach.length + " autres questions" : "l’autre question"}</button>`); } }
     if (DER && Date.now() - DER.t < 2000) { const b = n.querySelector(`[data-fi="rep"][data-q="${CSS.escape(DER.q)}"][data-r="${CSS.escape(DER.r)}"]`); if (b && (b.classList.contains("oui") || b.classList.contains("non"))) { b.classList.add("fi-pop"); const lg = b.closest(".fi-lg"); if (lg) lg.classList.add("fi-pop"); } DER = null; }
   }).observe(E, { childList: true, subtree: true });
