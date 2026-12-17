@@ -630,6 +630,14 @@
     if (g.dx < -w * .25 || v < -.35) changeSemaine(1); else if (g.dx > w * .25 || v > .35) changeSemaine(-1); else ressort(g.b);
   };
   document.addEventListener("pointerup", lache); document.addEventListener("pointercancel", lache);
+  /* 17/12 (Marie : « quand mon doigt est sur le jour dans Nouveau rendez-vous, ça fait bouger l'écran et ça me gonfle ») :
+     un doigt jamais tout à fait droit faisait AUSSI défiler la fenêtre vers le haut ou le bas pendant qu'elle changeait de semaine.
+     Dès que le geste part sur le côté, la fenêtre ne défile plus (comme les pages de l'iPhone) ; un geste vers le haut ou le bas défile comme avant. */
+  document.addEventListener("touchmove", e => {
+    if (!G || !e.cancelable || e.touches.length !== 1) return;
+    const t = e.touches[0], dx = Math.abs(t.clientX - G.x), dy = Math.abs(t.clientY - G.y);
+    if (G.parti || (dx >= 3 && dx >= dy)) e.preventDefault();
+  }, { capture: true, passive: false });
 
   /* ---------- « Noter le rendez-vous » (comme « Enregistrer » d'avant : cliente retrouvée ou créée, temps en plus, « déjà pris » vérifié juste avant) ---------- */
   /* le rendez-vous perso = un moment sans cliente (comme l'ancien « Bloquer ») : la réservation en ligne ne le propose jamais */

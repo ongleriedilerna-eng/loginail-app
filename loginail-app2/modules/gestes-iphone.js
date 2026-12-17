@@ -146,6 +146,8 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
       B = { x0: x, y0: y, base: x0, x: x0, on: true, h: [{ x: x0, t: performance.now() }] };
       document.documentElement.classList.add("gi-tenu"); return true;
     }
+    /* 17/12 : les jours de « Nouveau rendez-vous » glissent d'une semaine à l'autre : la fenêtre ne part pas avec eux */
+    if (cible.closest(".nr-bande")) return false;
     /* 14/12 : la page « Partager mes dispos » se referme en glissant à droite de partout, pas seulement depuis le bord (mes-dispos.js dit où) */
     if (gx > BORD && !(window.__mdGlisseFerme && window.__mdGlisseFerme(cible))) return false;
     B = { x0: x, y0: y, base: 0, x: 0, on: false, h: [] }; return false;
