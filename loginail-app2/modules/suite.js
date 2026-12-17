@@ -11,6 +11,8 @@
 .su-gros{font-size:32px;line-height:1;font-weight:400}.su-b2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;text-align:left}.su-b2 div{background:#fff;border-radius:18px;padding:14px}.su-b2 small{display:block;font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--v-doux,#8A847E);margin-bottom:6px}.su-b2 b{font-size:20px;font-weight:500}
 .su-rel{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px;border:0;border-radius:18px;background:#fff;padding:14px 16px;font:inherit;font-size:14px;text-align:left;color:var(--v-fonce,#1E1C1B)}.su-rel span{font-size:12px;color:var(--v-doux,#8A847E);display:block;margin-top:2px}
 .su-champ{width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block;font-size:16px}
+.su-tuiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.su-tuiles button{border:0;border-radius:18px;background:#fff;padding:14px 10px 13px;font:inherit;font-size:14px;line-height:1.25;font-weight:500;color:var(--v-fonce,#1E1C1B);display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}.su-tuiles button svg{color:var(--v-acc,#B5475E)}.su-tuiles button:active{transform:scale(.97)}.su-tuiles button span{text-wrap:balance}.su-tuiles .nw{white-space:nowrap}
+/* petits écrans (iPhone SE…) : les touches se resserrent pour que « Parfait » reste dans l'écran */@media (max-height:700px){.su-tuiles button{padding:11px 8px 10px;gap:5px}}@media (max-height:600px){.su-tuiles button{padding:10px 8px}.su-tuiles button svg{display:none}}
 .pap .pr.su-tient{z-index:9;box-shadow:0 14px 28px -10px rgba(0,0,0,.45)!important;opacity:.95;transition:none}`;
   document.head.appendChild(st);
   const tel = t => String(t || "").replace(/[^\d+]/g, ""), p2 = n => String(n).padStart(2, "0"), hh = d => d.getHours() + "h" + p2(d.getMinutes());
@@ -90,14 +92,14 @@
      Si ses prochains rendez-vous ne rentrent pas (petit iPhone, photo de la pose ajoutée), c'est leur liste qui rétrécit et défile à l'intérieur. */
   const ajuste = () => { const f = E.querySelector(".feuille"), L = f && f.querySelector(".su-liste"); if (!L) return;
     L.style.maxHeight = ""; const trop = f.scrollHeight - f.clientHeight;
-    if (trop > 0) Object.assign(L.style, { maxHeight: Math.max(96, L.offsetHeight - trop) + "px", overflowY: "auto", overscrollBehavior: "contain" }); };
+    if (trop > 0) Object.assign(L.style, { maxHeight: Math.max(innerHeight < 600 ? 72 : 96, L.offsetHeight - trop) + "px", overflowY: "auto", overscrollBehavior: "contain" }); };
   const colle = () => { requestAnimationFrame(() => requestAnimationFrame(ajuste)); setTimeout(ajuste, 500); setTimeout(ajuste, 1500); };
   const feuilleReprendre = () => { const r = REP.r;
     /* 14/11 (Marie) : elle a déjà ses prochains rendez-vous ? on ne lui demande rien, on les affiche */
     const fut = (S.tous || S.rdv || []).filter(x => x.cliente_id && x.cliente_id === r.cliente_id && x.id !== r.id && x.statut === "prevu" && new Date(x.debut) > new Date()).sort((a, b) => a.debut.localeCompare(b.debut));
     if (fut.length) return void ouvre(`<h3>C’est fini ✓</h3><div class="sous">${esc(nomRdv(r))}${titreRdv(r) ? " · " + esc(titreRdv(r)) : ""}</div>
-      <div class="k">${fut.length > 1 ? "Ses " + fut.length + " prochains rendez-vous" : "Son prochain rendez-vous"}</div><div class="su-carte su-liste">${fut.slice(0, 6).map(x => { const d = new Date(x.debut); return `<div class="su-lg"><div style="text-transform:capitalize">${JOURS[(d.getDay() + 6) % 7]} ${d.getDate()} ${MOIS[d.getMonth()]}<span style="text-transform:none">${hh(d)}${x.titre ? " · " + esc(x.titre) : ""}</span></div><span style="font-size:12px;opacity:.55">déjà pris ✓</span></div>`; }).join("")}</div>
-      ${suivantFini(r)}<button class="btn" data-su="rep-fin" style="margin-top:10px">Parfait</button>`), colle();
+      <div class="k">${fut.length > 1 ? "Ses " + Math.min(3, fut.length) + " prochains rendez-vous" : "Son prochain rendez-vous"}</div><div class="su-carte su-liste">${fut.slice(0, 3).map(x => { const d = new Date(x.debut); return `<div class="su-lg"><div style="text-transform:capitalize">${JOURS[(d.getDay() + 6) % 7]} ${d.getDate()} ${MOIS[d.getMonth()]}<span style="text-transform:none">${hh(d)}${x.titre ? " · " + esc(x.titre) : ""}</span></div><span style="font-size:12px;opacity:.55">déjà pris ✓</span></div>`; }).join("")}</div>
+      ${fut.length > 3 ? `<div class="sous" style="margin:8px 4px 0;font-size:12.5px">et ${fut.length - 3} autre${fut.length > 4 ? "s" : ""} déjà pris</div>` : ""}<div class="su-tuiles"><button data-su="autre"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M12 10.5v6M9 13.5h6"/></svg><span>Prendre un autre <span class="nw">rendez-vous</span></span></button><button data-su="envoi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c4.6 0 8.2 3 8.2 6.8s-3.6 6.8-8.2 6.8c-.9 0-1.8-.1-2.6-.4-1.1.8-2.5 1.4-4.2 1.6.7-.8 1.2-1.7 1.4-2.7C4.8 14.4 3.8 12.7 3.8 10.8 3.8 7 7.4 4 12 4z"/></svg><span>Lui envoyer ${fut.length > 1 ? "ses" : "son"} <span class="nw">rendez-vous</span></span></button></div><button class="btn" data-su="rep-fin" style="margin-top:10px">Parfait</button>`), colle();
     /* 10/12 soir (Marie : « je veux pas avoir à bouger l'écran avec Plus tard ou Suivant ; déjà les semaines ça sert à quoi ? ») :
        plus de 2/3/4 sem. ni de 3 créneaux (en double avec « Prendre le suivant », qui ouvre les carrés et choisit déjà d'après son rythme) :
        tout tient dans l'écran, sans faire défiler */
@@ -254,6 +256,14 @@
     else if (k === "rep-sem") { REP.sem = Math.min(12, +a.dataset.n); feuilleReprendre(); }
     else if (k === "plustard") { ferme(); dit("D’accord : pense à la relancer plus tard"); }
     else if (k === "rep-fin") { ferme(); }
+    else if (k === "autre") { const c = (S.clientes || []).find(x => x.id === REP.r.cliente_id); if (!c || !window.ouvreNouveauRdv) return; const b = (S.tous || []).concat(S.rdv || []).filter(x => x && x.cliente_id === c.id && x.statut === "prevu" && new Date(x.debut) > new Date()).sort((x, y) => y.debut.localeCompare(x.debut))[0];
+      window.ouvreNouveauRdv("plus", null, null, { cli: c, titre: (b && b.titre) || REP.r.titre || "" }); }
+    else if (k === "envoi") { const c = (S.clientes || []).find(x => x.id === REP.r.cliente_id); if (!c || !window.__messageRdv) return;
+      const debuts = (S.tous || S.rdv || []).filter(x => x.cliente_id === c.id && x.id !== REP.r.id && x.statut === "prevu" && new Date(x.debut) > new Date()).sort((x, y) => x.debut.localeCompare(y.debut)).map(x => x.debut); if (!debuts.length) return;
+      const txt = window.__messageRdv(c, debuts), num = tel(c.telephone);
+      /* Loginail n'envoie rien tout seul : Messages s'ouvre avec le texte écrit, c'est la pro qui touche Envoyer */
+      if (num) window.__fxOuvreLien(`sms:${num}?&body=${encodeURIComponent(txt)}`);
+      else { try { navigator.clipboard.writeText(txt).then(() => dit("Copié ! Colle-le dans son Instagram ou son WhatsApp"), () => dit("Je n’arrive pas à copier le message")); } catch (x) { dit("Je n’arrive pas à copier le message"); } } }
     else if (k === "rep-ok") { const r = REP.r, deb = new Date(a.dataset.d), fin = new Date(+deb + (new Date(r.fin) - new Date(r.debut))); a.disabled = true;
       const { error } = await sb.from("rendez_vous").insert({ cliente_id: r.cliente_id, prestation_id: r.prestation_id || null, titre: r.titre || titreRdv(r) || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: r.prix ?? null });
       if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); } await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit("Rendez-vous pris ✓"); }
