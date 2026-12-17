@@ -54,6 +54,7 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
 .at-ch .at-av{transition:background .15s,color .15s}.at-ch.on .at-av{background:var(--v-acc,#B5475E);color:#fff}.at-ch[disabled]{opacity:.45;cursor:default}
 .at-ch .ok{margin-left:auto;color:var(--v-acc,#B5475E);font-size:16px;opacity:0;transition:opacity .15s}.at-ch.on .ok{opacity:1}
 .at-cl:empty{display:none}.at-cl .rien{padding:12px 0;font-size:13px;color:var(--v-doux,#776D64)}
+.at-cl .rien.tvd{text-align:left!important;padding:0 2px 6px!important}   /* 17/12 : « Tu voulais dire ? » à gauche, comme Clientèle et Nouveau rendez-vous */
 .at-sem{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .at-sj{background:#fff;border:0;border-radius:14px;padding:7px 0 6px;font:400 11px Jost,sans-serif;color:var(--v-doux,#776D64);cursor:pointer;transition:background .15s,color .15s,transform .12s;-webkit-tap-highlight-color:transparent;line-height:1.25}
 .at-sj b{display:block;font:500 16px Jost,sans-serif;color:var(--v-fonce,#2A1B1E)}.at-sj:active{transform:scale(.94)}
