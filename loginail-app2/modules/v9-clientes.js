@@ -360,7 +360,7 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
      3. « En attente d'une place » : une fenêtre du bas
      ===================================================================== */
   const deDate = s => { const [a, m, d] = String(s).split("-").map(Number); return new Date(a, m - 1, d); };
-  const quand = s => { const d = deDate(s), a = new Date(); a.setHours(0, 0, 0, 0); const k = Math.round((d - a) / 864e5);
+  const quand = s => { if (s === "tous") return "Dès qu’une place se libère"; const d = deDate(s), a = new Date(); a.setHours(0, 0, 0, 0); const k = Math.round((d - a) / 864e5);
     return k === 0 ? "Aujourd’hui" : k === 1 ? "Demain" : `${JOURS[(d.getDay() + 6) % 7]} ${d.getDate() === 1 ? "1er" : d.getDate()} ${MOISC[d.getMonth()]}`; };
   const nomJour = d => `${JOURS[(d.getDay() + 6) % 7]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
   const cliDe = a => a.cliente_id && (S.clientes || []).find(c => c.id === a.cliente_id);
@@ -373,7 +373,7 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
     if (!c) { c = document.createElement("div"); c.className = "at-ecran v9a-cache"; c.hidden = true; document.body.appendChild(c); }
     const salon = (S.profil && S.profil.nom_salon) || "votre prothésiste";
     c.innerHTML = L.map(a => { const t = num(a.telephone), d = deDate(a.jour), nom = nomDe(a), cl = cliDe(a);
-      const txt = encodeURIComponent(`Bonjour ${String(a.prenom || nom).trim().split(" ")[0]}, c’est ${salon}. Une place s’est libérée ${nomJour(d).toLowerCase()} pour votre ${(a.presta || "rendez-vous").toLowerCase()}. Elle vous intéresse ?`);
+      const txt = encodeURIComponent(`Bonjour ${String(a.prenom || nom).trim().split(" ")[0]}, c’est ${salon}. Une place s’est libérée ${a.jour === "tous" ? "" : nomJour(d).toLowerCase() + " "}pour votre ${(a.presta || "rendez-vous").toLowerCase()}. Elle vous intéresse ?`);
       const ig = cl && typeof igPropre === "function" ? igPropre(cl.instagram) : "";
       const liens = [t && `sms:${t}?&body=${txt}`, t && `tel:${t}`, ig && `https://ig.me/m/${encodeURIComponent(ig)}`].filter(Boolean);
       return `<div class="at-p"><div class="at-tx"><b>${esc(nom)}</b><span>${esc(quand(a.jour) + ", " + (a.presta || "une prestation"))}</span><button class="v9-prop" hidden></button></div>${liens.map(h => `<a class="at-rv" href="${esc(h)}"></a>`).join("")}</div>`; }).join("");
@@ -387,7 +387,8 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
         + (num(a.telephone) || cliDe(a) ? `<button class="v9a-prop" data-v9p="${i}">Proposer</button>` : "") + `</div>`; }).join("");
     ouvre(`<div class="v9s v9att"><div class="v9s-tete"><h3>En attente d’une place</h3></div>`
       + (L.length ? `<div class="v9a-liste">${lignes}</div>` : `<p class="v9a-vide"><b>Personne n’attend pour l’instant.</b>Les clientes de ton site s’inscrivent toutes seules quand un jour est complet. Celles qui t’appellent ou t’écrivent, tu les ajoutes ici.</p>`)
-      + `<button class="v9a-plus" data-atp="ajout">${PLUS}Mettre une cliente en attente</button></div>`);
+      + `<button class="v9a-plus" data-atp="ajout">${PLUS}Mettre une cliente en attente</button>`
+      + (window.__attAuto ? window.__attAuto.html() : "") + `</div>`);   /* 17/12 (D320) : l'interrupteur « Les prévenir automatiquement » (attente-accueil.js) */
     return true;
   }
   addEventListener("click", e => {

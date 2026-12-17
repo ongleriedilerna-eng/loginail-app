@@ -38,7 +38,7 @@
     if (new Date(r.debut) - Date.now() <= 36e5) return false;
     try {
       const jour = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date(r.debut));
-      const { data } = await sb.from("liste_attente").select("id").eq("jour", jour).limit(1);
+      const { data } = await sb.from("liste_attente").select("id").or(`jour.eq.${jour},jour.is.null`).limit(1);   /* 17/12 (D320) : + celles de « n'importe quel jour » */
       return !!(data && data.length);
     } catch (e) { return false; }
   };
@@ -67,7 +67,7 @@
       titre = `Supprimer le rendez-vous ${de}&nbsp;?`;
       info = "Il disparaît de ton agenda et de sa fiche.";
       if (futur) info += fort(rappel || `Aucun message ne part.`);
-      if (attente) info += "<br>Ta liste d’attente sera prévenue qu’une place se libère.";
+      if (attente) info += window.__attAuto && window.__attAuto.on() ? "<br>Ta liste d’attente sera prévenue qu’une place se libère." : "<br>Une cliente attend une place : l’Accueil te la proposera.";   /* 17/12 (D320) : rien ne part si l'interrupteur est éteint */
       oui = `<button type="button" class="bl-bt rouge" data-sr="oui" data-id="${esc(r.id)}">Oui, supprimer</button>`;
     } else if (cas === "en-ligne" || cas === "acompte") {
       titre = cas === "acompte" ? `Acompte payé` : `Réservé en ligne`;

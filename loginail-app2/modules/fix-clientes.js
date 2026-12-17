@@ -246,12 +246,12 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
       if (window.ouvreNouveauRdv) {
         const nom = String(a.prenom || "").trim() + (a.nom ? " " + String(a.nom).trim() : "");
         const cli = c || { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) || "Cliente", tel: a.telephone || null };
-        return window.ouvreNouveauRdv("plus", null, null, { cli, presta: a.presta || null, jourChoisi: a.jour ? deDate(a.jour) : null,
+        return window.ouvreNouveauRdv("plus", null, null, { cli, presta: a.presta || null, jourChoisi: a.jour && a.jour !== "tous" ? deDate(a.jour) : null,   /* 17/12 (D320) : « n'importe quel jour » = pas de jour choisi */
           note: `Une fois noté, ${prenom} sort de la liste d’attente.`,
           apres: async () => { try { await enleve(a); setTimeout(() => dit(`${prenom} n’est plus en liste d’attente`), 2300); } catch (x) {} } });
       }
       /* (secours : l'ancienne fenêtre, si nouveau-rdv.js n'est pas chargé) */
-      S.jour = deDate(a.jour); S.lundi = lundiDe(S.jour);
+      S.jour = a.jour && a.jour !== "tous" ? deDate(a.jour) : new Date(); S.lundi = lundiDe(S.jour);
       try { await chargeSemaine(); } catch (x) {}
       ATTENTE = { a, prenom, jour: a.jour, avant: (S.rdv || []).filter(r => r.statut !== "annule").length, envoye: false };
       feuilleNouveau(null);
@@ -266,7 +266,7 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
         /* (la rangée « Quelle prestation ? » de prestations-rdv.js, ou les pastilles d'origine) */
         const ch = j2 >= 0 && E.querySelector(`.fc [data-np="${j2}"]`); if (ch && !ch.classList.contains("on") && ch.getAttribute("aria-pressed") !== "true") ch.click();
         /* et la 1re heure libre ce jour-là (horaires du salon, rendez-vous déjà pris, pas avant maintenant) : elle peut la changer */
-        const jr = deDate(a.jour), h = ((S.site && S.site.donnees && S.site.donnees.horaires) || [])[(jr.getDay() + 6) % 7], mn = t => { const [x, y] = String(t).split(":").map(Number); return x * 60 + (y || 0); };
+        const jr = new Date(S.jour), h = ((S.site && S.site.donnees && S.site.donnees.horaires) || [])[(jr.getDay() + 6) % 7], mn = t => { const [x, y] = String(t).split(":").map(Number); return x * 60 + (y || 0); };
         const d0 = h && h.d ? mn(h.d) : 9 * 60, f0 = h && h.f ? mn(h.f) : 19 * 60, dur = (N && N.presta && N.presta.duree) || +a.duree || 60, now = new Date();
         const pris = (S.rdv || []).filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), jr)).map(r => [new Date(r.debut), new Date(r.fin)]);
         for (let m = d0; m + dur <= f0; m += 15) { const deb = new Date(jr); deb.setHours(0, m, 0, 0); const fin = new Date(+deb + dur * 60000);

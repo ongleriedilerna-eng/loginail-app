@@ -42,11 +42,14 @@
   /* la liste : relue à l'ouverture de l'Agenda (au plus toutes les 30 s) et quand l'appli revient au premier plan */
   let ATT = [], lu = 0, enCours = false;
   const charge = async (force) => { if (enCours || typeof sb === "undefined" || !sb || !S.user || (!force && Date.now() - lu < 30000)) return; enCours = true;
-    try { const lit = cols => sb.from("liste_attente").select(cols).gte("jour", ymd(new Date())).order("cree_le");
+    try { const lit = cols => sb.from("liste_attente").select(cols).order("cree_le");
       /* 02/12 (D187) : + origine (site / pro) et la fiche de la cliente ; tant que le SQL 49 n'est pas passé, on relit sans */
-      let { data, error } = await lit("id,jour,prenom,telephone,email,presta,duree,cree_le,origine,cliente_id");
-      if (error) ({ data, error } = await lit("id,jour,prenom,telephone,email,presta,duree,cree_le"));
-      if (error) throw error; const avant = JSON.stringify(ATT); ATT = data || []; lu = Date.now();
+      let { data, error } = await lit("id,jour,prenom,telephone,email,presta,duree,cree_le,prevenue_le,origine,cliente_id");
+      if (error) ({ data, error } = await lit("id,jour,prenom,telephone,email,presta,duree,cree_le,prevenue_le"));
+      if (error) throw error;
+      /* 17/12 (D320) : « Dès qu'une place se libère » = jour vide sur le serveur (sql/73), "tous" dans l'appli ; les jours passés ne comptent plus */
+      const auj = ymd(new Date()); data = (data || []).map(a => a.jour == null ? Object.assign({}, a, { jour: "tous" }) : a).filter(a => a.jour === "tous" || String(a.jour) >= auj);
+      const avant = JSON.stringify(ATT); ATT = data; lu = Date.now();
       if (JSON.stringify(ATT) !== avant && (S.onglet === "ag" || S.onglet === "acc" || S.onglet === "cl") && S.pret && !E.classList.contains("fe")) rendu(); }
     catch (e) { console.warn("liste d'attente", e); } finally { enCours = false; } };
   const duJour = d => ATT.filter(a => a.jour === ymd(d));
@@ -63,15 +66,15 @@
   const fiche = (j = S.jour) => { const l = duJour(j), salon = (S.profil && S.profil.nom_salon) || "votre prothésiste";
     const quand = `${JOURS[(j.getDay() + 6) % 7]} ${j.getDate()} ${MOIS[j.getMonth()]}`;
     if (!l.length) return ouvre(`<h3>En attente</h3><div class="sous">${quand}<br>Plus personne n’attend ce jour-là.</div>`);
-    ouvre(`<h3>En attente</h3><div class="sous">${quand}<br>Elles sont prévenues si un rendez-vous est annulé.</div>
+    ouvre(`<h3>En attente</h3><div class="sous">${quand}<br>${window.__attAuto && window.__attAuto.on() ? "Elles sont prévenues si un rendez-vous est annulé." : "Si une place se libère, l’Accueil te la propose."}</div>
       <div class="at-carte">${l.map(a => { const t = num(a.telephone), txt = encodeURIComponent(`Bonjour ${a.prenom}, c’est ${salon}. Une place s’est libérée ${quand.toLowerCase()} pour votre ${(a.presta || "rendez-vous").toLowerCase()}. Elle vous intéresse ?`);
         /* 03/12 (Marie : « comment enlever une cliente de la liste d'attente ? ») : « Retirer » sous ses boutons, même sans téléphone */
         return `<div class="at-p"><div class="at-l" data-at="perso" role="button" aria-expanded="false"><div class="at-av">${esc((a.prenom || "?").trim().charAt(0).toUpperCase())}</div><div class="at-tx"><b>${esc(a.prenom || "")}</b><span>${esc([a.presta, duree(a.duree)].filter(Boolean).join(" · "))}${a.cree_le ? " · " + inscrite(a.cree_le) : ""}</span></div><span class="at-fl">›</span></div><div class="at-act"><div>${t ? `<span class="at-ligne"><a class="at-b2 cl" href="sms:${t}?&body=${txt}">${SMS}Proposer la place</a><a class="at-b2" href="tel:${t}">${TEL}Appeler</a></span>` : ""}<button class="at-ret" data-at-ret="${esc(String(a.id))}" data-j="${ymd(j)}">Retirer de la liste</button></div></div></div>`; }).join("")}</div>`); };
   /* 19/11 (Marie) : sur l'Accueil aussi, une carte « En attente d'une place » (seulement s'il y a quelqu'un), jour par jour ; on touche un jour → la même fiche */
   const deDate = s => { const [a, m, d] = s.split("-").map(Number); return new Date(a, m - 1, d); };
   const acc0 = VUES.acc;
-  VUES.acc = () => { const h = acc0(); charge(); if (!ATT.length) return h;
-    const jours = [...new Set(ATT.map(a => a.jour))].sort().slice(0, 5), auj = new Date(), dem = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + 1);
+  VUES.acc = () => { const h = acc0(); charge(); if (!ATT.some(a => a.jour !== "tous")) return h;
+    const jours = [...new Set(ATT.map(a => a.jour).filter(j => j !== "tous"))].sort().slice(0, 5), auj = new Date(), dem = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + 1);
     const nom = d => memeJour(d, auj) ? "Aujourd’hui" : memeJour(d, dem) ? "Demain" : `${JOURS[(d.getDay() + 6) % 7]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
     const carte = `<div class="k">En attente d’une place</div><div class="at-ac">${jours.map(j => { const l = ATT.filter(a => a.jour === j), d = deDate(j);
       return `<div class="at-l" data-at="voir" data-j="${j}" role="button" aria-label="${l.length} en attente ${nom(d)}"><i>${l.length}</i><div class="at-tx"><b>${nom(d)}</b><span>${esc(l.map(a => a.prenom).join(", "))}</span></div><span class="fl">›</span></div>`; }).join("")}</div>`;
