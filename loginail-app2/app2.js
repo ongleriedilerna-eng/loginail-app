@@ -134,7 +134,7 @@ function cxOrdi(envoye) {
        <div class="cxo-f"><input id="cx-mail" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr"><button class="cxo-cta" data-a="cx-envoi">Recevoir mon code <span>→</span></button></div>
        <div class="cxo-coches"><span>Sans mot de passe</span><span>Tes données protégées</span></div>
        ${essai ? "" : `<div class="cxo-neuve"><span class="et">💅</span><div><b>Pas encore de compte ?</b><br><small>Il se crée dans l’appli iPhone, en 1 minute.</small></div><a class="cxo-as" href="https://loginail.fr/loginail-creer/telecharger.html"><img src="https://loginail.fr/loginail-site/badge-app-store-fr.svg" alt="Télécharger dans l’App Store" width="135" height="43"></a></div>`}`;
-  return `<div class="cxo"><div class="cxo-barre"><a class="cxo-marque" href="https://loginail.fr/"><img src="loginail-app2/icone-appli.svg" alt="">LOGINAIL</a><a class="cxo-retour" href="https://loginail.fr/">← Retour au site</a></div>
+  return `<div class="cxo"><div class="cxo-barre"><a class="cxo-marque" href="https://loginail.fr/">LOGINAIL</a><a class="cxo-retour" href="https://loginail.fr/">← Retour au site</a></div>
     <div class="cxo-scene">${charms}
       <div class="cxo-bulle" style="left:3%;top:27%;rotate:-3deg"><i>◷</i><div><b>Léa · demain 10 h</b><span>Pose américaine</span></div></div>
       <div class="cxo-bulle" style="right:3%;top:24%;rotate:3deg;animation-delay:-3s"><i>✉</i><div><b>Rappel SMS envoyé</b><span>Zéro lapin demain</span></div></div>

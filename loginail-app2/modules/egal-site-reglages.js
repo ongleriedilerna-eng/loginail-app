@@ -123,7 +123,12 @@ ${F} .fc .liste{border:0!important;border-radius:22px!important;box-shadow:0 1px
      resources/icones-couleurs : l'ongle blanc sur la couleur des boutons ; Ciel = le bleu de l'icône de base #7AA7D3). Elle change vraiment à la fermeture (vernis.js). */
   const iconeTel = () => { let t = "ciel"; try { t = localStorage.getItem("loginail-appli-teinte") || "ciel"; } catch (e) {}
     const c = t === "ciel" ? "#7AA7D3" : (getComputedStyle(E).getPropertyValue("--v-acc").trim() || "#7AA7D3");
-    return `<svg class="eg-ico" viewBox="0 0 200 200" aria-label="L’icône de ton téléphone" role="img"><rect width="200" height="200" fill="${c}"/><g transform="translate(37 75) scale(.437)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#fff"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#fff"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="${c}"/></g></svg>`; };
+    /* 17/12 (D318, Marie : « on va prendre la version retouchée ») : la même retouche que l'icône du téléphone (loginail-iphone resources/) :
+       dessin plus grand, fond dégradé (plus clair en haut, plus foncé en bas), ongle un peu plus foncé avec un petit reflet blanc. */
+    const mix = (h, v, k) => { const a = (h.replace("#", "").match(/../g) || ["7A", "A7", "D3"]).map(x => parseInt(x, 16));
+      return "#" + a.map(x => Math.round(x + (v - x) * k).toString(16).padStart(2, "0")).join(""); };
+    const ciel = /^#7aa7d3$/i.test(c), haut = ciel ? "#93BBE2" : mix(c, 255, .16), bas = ciel ? "#5A8CC2" : mix(c, 0, .22), ongle = ciel ? "#6E9ACB" : mix(c, 0, .08);
+    return `<svg class="eg-ico" viewBox="0 0 200 200" aria-label="L’icône de ton téléphone" role="img"><defs><linearGradient id="egIcoF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${haut}"/><stop offset="1" stop-color="${bas}"/></linearGradient></defs><rect width="200" height="200" fill="url(#egIcoF)"/><g transform="translate(19.6 62.9) scale(.57)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#fff"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#fff"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="${ongle}"/><path d="M186 45C206 39 238 40 256 52" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".9"/></g></svg>`; };
   let PAGE_COUL = { de: 0, vers: null, t: 0 };   /* 06/12 : la page de ronds où elle est (Couleur de mon appli) */
   const retouche = () => {
     const fc = E.querySelector(".feuille .fc"); if (fc) fc.classList.toggle("eg-salon", !!fc.querySelector(".form #s-p"));   /* voir « Mon salon » plus bas */

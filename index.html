@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Loginail">
 <link rel="icon" href="loginail-app2/icone-appli.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="loginail-app2/icone.png?v=2">
+<link rel="apple-touch-icon" href="loginail-app2/icone.png?v=3">
 <link rel="preload" href="loginail-app2/polices/GeneralSans-700.woff2" as="font" type="font/woff2" crossorigin>
 <link href="loginail-app2/polices.css?v=gs0312" rel="stylesheet">
 <link href="loginail-site/polices-sites.css" rel="stylesheet">
@@ -135,6 +135,9 @@ html.plein .ecran{-webkit-user-select:none;user-select:none;-webkit-touch-callou
 .ouv .on .pil,.ouv .on .bord{fill:var(--ouv-allume,#1C2B4B);transition:fill .25s ease}   /* 03/12 : la transition seulement à l'allumage (avant, le logo partait du noir à la 1re image) */
 .ouv .on .int{fill:var(--ouv-fond,#EEF3F8);transition:fill .25s ease}
 .ouv .on .ongle{transform:none}
+/* 17/12 (D318, Marie : « celui du haut, mais pas un carré, faut faire intelligemment ») : le reflet de la nouvelle icône sur l'ongle, sans carré ; un trait de la couleur du logo qui apparaît quand il s'allume */
+.ouv .ref{fill:none;stroke:var(--ouv-allume,#1C2B4B);stroke-width:9;stroke-linecap:round;opacity:0}
+.ouv .on .ref{opacity:.85;transition:opacity .25s ease .1s}
 @keyframes ouvArrive{to{opacity:1;transform:none}}
 .ouv .lg svg{transition:transform .25s ease}
 .ouv.fin .lg svg{transform:scale(1.06)}
@@ -234,7 +237,7 @@ html body #E#E.ecran.ouv-cache.ouv-go{opacity:1;transform:none;transition:opacit
 </style>
 </head>
 <body>
-<div class="rangee"><div class="tel"><div class="ecran" id="E"><div class="charge">LOGINAIL</div></div><div class="ouv" id="ouv" aria-hidden="true"><div class="ouv-fond"></div><div class="ouv-bloc"><div class="lg"><svg viewBox="-24 0 312 130"><rect class="pil" x="0" y="5" width="225" height="120" rx="60"/><g class="ongle"><path class="bord" d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/><path class="int" d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z"/></g></svg></div><div class="ouv-mot">LOGINAIL</div></div></div></div></div>
+<div class="rangee"><div class="tel"><div class="ecran" id="E"><div class="charge">LOGINAIL</div></div><div class="ouv" id="ouv" aria-hidden="true"><div class="ouv-fond"></div><div class="ouv-bloc"><div class="lg"><svg viewBox="-24 0 312 130"><rect class="pil" x="0" y="5" width="225" height="120" rx="60"/><g class="ongle"><path class="bord" d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/><path class="int" d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z"/><path class="ref" d="M186 45C206 39 238 40 256 52"/></g></svg></div><div class="ouv-mot">LOGINAIL</div></div></div></div></div>
 <script>/* 10/12 (Marie, vidéo : « l'ouverture prend 3 secondes, c'est trop long, il faut 0,2 seconde ») : l'écran gardé (09/12) n'arrivait qu'APRÈS la lecture des ~120 fichiers de l'appli (2,8 Mo), ≈ 2 à 3 s sur iPhone.
    Maintenant l'appli garde aussi une « photo » de son Accueil (case « loginail-photo » : même compte, moins de 14 jours, effacée à la déconnexion) et la pose ICI, dès la 1re image, avant tout le reste ;
    le logo ne s'affiche pas. Quand l'appli est prête (montreInstantTot), la vraie page remplace la photo à l'identique. Rien n'est touchable sur la photo (moins de 2 s). */
@@ -259,7 +262,7 @@ var der=function(){if(!st.isConnected||!E.classList.contains("photo"))return;var
 <script defer src="loginail-app2/demo-salon.js?v=aa1712"></script>
 <script defer src="loginail-app2/modules/fermer-site.js?v=jour1512"></script><!-- 11/12 : tôt, pour que le toucher d'une date passe avant le Planning -->
 <script defer src="loginail-creer/prestations-detail.js?v=centimes0912"></script>
-<script defer src="loginail-app2/app2.js?v=vibre1712"></script>
+<script defer src="loginail-app2/app2.js?v=logo1712"></script>
 <script defer src="loginail-app2/modules/photos-coffre.js?v=coffre1712"></script><!-- 17/12 : les photos du site vont dans le coffre (plus « Plus de place sur ce téléphone ») ; AVANT monsite.js -->
 <script defer src="loginail-app2/modules/fleche-retour.js?v=bords1612"></script>
 <script defer src="loginail-app2/modules/nouveau-rdv.js?v=prestacarte1612"></script>
@@ -276,7 +279,7 @@ var der=function(){if(!st.isConnected||!E.classList.contains("photo"))return;var
 <script defer src="loginail-app2/modules/anniv.js?v=cielrond0212b"></script>
 <script defer src="loginail-app2/modules/fiche.js?v=voir1712"></script>
 <script defer src="loginail-app2/modules/fiche-plusieurs.js?v=voir1712"></script>
-<script defer src="loginail-app2/modules/charge-perso.js?v=ret0612"></script>
+<script defer src="loginail-app2/modules/charge-perso.js?v=logo1712"></script>
 <script defer src="loginail-app2/modules/suite.js?v=vibre1712"></script>
 <script defer src="loginail-app2/modules/aide.js?v=sansrond1512"></script>
 <script defer src="loginail-app2/modules/rdv.js?v=fid1612"></script>
@@ -357,7 +360,7 @@ var der=function(){if(!st.isConnected||!E.classList.contains("photo"))return;var
 <script defer src="loginail-app2/modules/fix-reglages.js?v=tout0912"></script>
 <script defer src="loginail-app2/modules/fix-donnees.js?v=presta1412"></script>
 <script defer src="loginail-app2/modules/egal-accueil.js?v=rond1212"></script>
-<script defer src="loginail-app2/modules/egal-site-reglages.js?v=icone1612b"></script>
+<script defer src="loginail-app2/modules/egal-site-reglages.js?v=logo1712"></script>
 <script defer src="loginail-app2/modules/couleur-1er.js?v=c1a-0912"></script>
 <script defer src="loginail-app2/modules/egal-clientes.js?v=bulles1412"></script>
 <script defer src="loginail-app2/modules/egal-planning.js?v=arr1412b"></script>
@@ -386,7 +389,7 @@ var der=function(){if(!st.isConnected||!E.classList.contains("photo"))return;var
 <script defer src="loginail-app2/modules/historique.js?v=deplvite1712"></script>
 <script defer src="loginail-app2/modules/perso-visible.js?v=pv1212c"></script>
 <!-- 15/12 (Marie) : une couleur par prestation et par rendez-vous perso (Mes prestations + Planning) -->
-<script defer src="loginail-app2/modules/couleurs-presta.js?v=planning1512"></script>
+<script defer src="loginail-app2/modules/couleurs-presta.js?v=ligne1712"></script>
 <!-- 12/12 (D267) : Mon site › Mes prestations / Mes réalisations : « Sur ton site », le design de la partie, en bas de la fenêtre (chargé après contenu.js, liste-unique.js, vernis-photo.js) -->
 <script defer src="loginail-app2/modules/designs-site.js?v=choix1712"></script>
 <!-- 12/12 : Mon site › « Mes réservations » (réservation en ligne, mois ouverts, fermer quelques jours, clientes par jour) + carte de l'Accueil « Janvier est fermé » (chargé après v9-ecrans.js, urssaf.js, resa-coupee.js) -->
