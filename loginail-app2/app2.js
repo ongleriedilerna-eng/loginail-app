@@ -234,7 +234,7 @@ function deplaceVite(r, deb, fin, envoi) {
   const moi = DEP_ATT[id] = { debut: d, fin: f, p };
   p.then(err => {
     if (DEP_ATT[id] === moi) delete DEP_ATT[id];
-    if (err) { poseLocal(id, avant.debut, avant.fin); r.debut = avant.debut; r.fin = avant.fin; if (window.hiCache) hiCache(); rendu(); dit(err); }
+    if (err) { if (window.vibreDeplace) try { vibreDeplace("non"); } catch (_) {} poseLocal(id, avant.debut, avant.fin); r.debut = avant.debut; r.fin = avant.fin; if (window.hiCache) hiCache(); rendu(); dit(err); }
     relitDerriere();
   });
   return p;

@@ -11,6 +11,29 @@
   /* 02/12 (Marie : « enlève le truc qui vibre, ça sert à rien, y a pas ça dans les autres applis de réservation ») : plus aucune vibration,
      ni le « tic » d'Apple ni les petites vibrations des gestes (navigator.vibrate). Pour les remettre : SANS_VIBRER = false. */
   const SANS_VIBRER = true;
+  const vib0 = navigator.vibrate ? navigator.vibrate.bind(navigator) : null;   /* gardée pour vibreDeplace (Android) */
+  /* 16/12 (Marie : « quand on bouge une pause ou un rendez-vous, c'est important, faut vraiment qu'on ait un effet de vibration ») :
+     SEULE exception à « plus aucune vibration » : déplacer un rendez-vous ou une pause dans le Planning (Jour, 3 jours, Semaine).
+     Comme le Calendrier de l'iPhone : un petit coup quand on l'attrape, un « cran » à chaque quart d'heure ou jour franchi,
+     un coup quand on le pose, et une vibration « non » si la place est prise.
+     iPhone : seulement dans l'appli (Capacitor Haptics, déjà dans l'appli iPhone) ; Safari sur iPhone ne sait pas vibrer. Android : navigator.vibrate. */
+  let dernierCran = 0, tenu = false;
+  window.vibreDeplace = function (k) {
+    const h = H(), c = window.Capacitor;
+    try {
+      if (k === "cran") { const t = Date.now(); if (t - dernierCran < 35) return; dernierCran = t; }
+      if (h) {
+        if (k === "prend") { h.impact({ style: "MEDIUM" }); if (h.selectionStart) { h.selectionStart(); tenu = true; } }
+        else if (k === "cran") { if (h.selectionChanged) h.selectionChanged(); else h.impact({ style: "LIGHT" }); }
+        else if (k === "pose") { if (tenu && h.selectionEnd) h.selectionEnd(); tenu = false; h.impact({ style: "LIGHT" }); }
+        else if (k === "non") { if (tenu && h.selectionEnd) h.selectionEnd(); tenu = false; h.notification({ type: "WARNING" }); }
+        else if (k === "lache") { if (tenu && h.selectionEnd) h.selectionEnd(); tenu = false; }
+        return;
+      }
+      if (c && c.isNativePlatform && c.isNativePlatform()) return;
+      if (vib0) vib0(k === "prend" ? 15 : k === "cran" ? 5 : k === "pose" ? 10 : k === "non" ? [20, 60, 20] : 0);
+    } catch (e) {}
+  };
   if (SANS_VIBRER) try { Object.defineProperty(navigator, "vibrate", { value: () => false, configurable: true }); } catch (e) {}
   window.tic = function (genre) {
     const h = H(); if (!h || SANS_VIBRER) return;

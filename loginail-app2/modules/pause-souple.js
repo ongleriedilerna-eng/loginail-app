@@ -14,6 +14,7 @@
    La pause automatique de l'appli ne voyait donc AUCUN rendez-vous (elle se plaçait comme sur un agenda vide, pas comme le site et le serveur),
    et la bande pouvait se poser sur une cliente. Maintenant : typeof S. */
 (function () {
+  const vd = k => { try { window.vibreDeplace && window.vibreDeplace(k); } catch (_) {} };   /* 17/12 (Marie) : la vibration quand on déplace la pause, comme un rendez-vous (apple.js) */
   const PAS = 30, BOUGE = 60, CLE = "loginail-brouillon";
   const mn = t => { const m = /^(\d{1,2}):(\d{2})/.exec(typeof t === "string" ? t : ""); return m ? +m[1] * 60 + +m[2] : null; };
   const hh = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
@@ -147,7 +148,7 @@
       t: a, vu: null, tenu: false, bouge: false, h0: b.style.height, autres: [...pap.querySelectorAll(".v-pause.ps-gl")].filter(x => x !== b) };
     b.classList.remove("ps-va", "ps-non");
     /* au bout de 0,4 s sans bouger : elle se soulève, la journée ne défile plus, elle suit le doigt */
-    G.tm = setTimeout(() => { if (!G || G.b !== b || !b.isConnected) return; G.tenu = true; b.classList.add("ps-tenu");
+    G.tm = setTimeout(() => { if (!G || G.b !== b || !b.isConnected) return; G.tenu = true; b.classList.add("ps-tenu"); vd("prend");
       const sc = b.closest(".vue"); if (sc) { G.sc = sc; G.ov = sc.style.overflowY; sc.style.overflowY = "hidden"; }
       try { b.setPointerCapture(G.id); } catch (x) {} }, TENIR);
   }, true);
@@ -164,7 +165,7 @@
     if (t < G.lo) t = G.lo + caoutchouc(t - G.lo); else if (t > G.hi) t = G.hi + caoutchouc(t - G.hi);
     G.t = t; G.b.style.translate = `0 ${(t - G.u) * G.ppm}px`;
     const P = PS.trou(t, G.z, G.Z, G.R, G.ouv, G.fer), k = P ? P.join("+") : "";
-    if (k === G.vu) return; G.vu = k;
+    if (k === G.vu) return; if (G.vu != null) vd(P ? "cran" : "non"); G.vu = k;
     G.b.classList.toggle("ps-sur", !P);
     G.b.innerHTML = P ? PS.texte(P[0], P[0] + P[1], true) : "<b>Plus de place libre</b><small>lâche, elle reste où elle était</small>";
   }, { capture: true, passive: false });
@@ -174,12 +175,13 @@
     if (!g.tenu) { PS.glisseA = Date.now(); if (e.type === "pointerup" && PS.feuillePause) PS.feuillePause(S.jour); return; }
     PS.glisseA = Date.now();
     g.b.classList.remove("ps-tenu", "ps-sur"); g.b.classList.add("ps-va");
-    if (!g.bouge) return;   /* tenue puis lâchée sur place : elle se repose, rien ne change */
+    if (!g.bouge) { vd("lache"); return; }   /* tenue puis lâchée sur place : elle se repose, rien ne change */
     const P = PS.trou(g.t, g.z, g.Z, g.R, g.ouv, g.fer), remet = () => { g.b.style.translate = ""; g.b.style.height = g.h0; g.autres.forEach(x => { x.style.visibility = ""; }); };
-    if (!P || (P[0] === g.a && P[1] === g.z)) { remet(); g.b.innerHTML = PS.texte(g.a, g.a + g.z, true);
+    if (!P || (P[0] === g.a && P[1] === g.z)) { remet(); vd(P ? "lache" : "non"); g.b.innerHTML = PS.texte(g.a, g.a + g.z, true);
       if (!P && typeof dit === "function") { g.b.classList.add("ps-non"); dit("Pas d'autre place libre pour ta pause ce jour-là"); } return; }
     g.b.style.translate = `0 ${(P[0] - g.u) * g.ppm}px`; g.b.style.height = (P[1] * g.ppm) + "px"; g.b.innerHTML = PS.texte(P[0], P[0] + P[1], true);
-    if (!PS.pose(S.jour, P[0], P[1])) { remet(); return; }
+    if (!PS.pose(S.jour, P[0], P[1])) { vd("non"); remet(); return; }
+    vd("pose");
     voulu(S.jour, { z: g.Z, de: P[1] });
     if (P[1] < g.Z && typeof dit === "function") dit(`Ta pause : ${hm(P[0])} – ${hm(P[0] + P[1])} ✓`);
     setTimeout(() => { if (typeof rendu === "function") rendu(); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 280);
@@ -196,6 +198,7 @@
    Mêmes règles qu'en Jour : elle colle au doigt (freinée au-delà des heures d'ouverture), ses heures suivent au quart d'heure,
    au-dessus d'une cliente elle pâlit et dit son prénom, lâchée elle file à la place libre la plus proche (PS.pose). Pas sur un jour passé. ===== */
 (function () {
+  const vd = k => { try { window.vibreDeplace && window.vibreDeplace(k); } catch (_) {} };   /* 17/12 (Marie) : la vibration quand on déplace la pause, comme un rendez-vous (apple.js) */
   if (!window.PS) return;
   const PS = window.PS, Q = PS.quart;
   const hm2 = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");   /* comme les cases de la semaine : 12:15 */
@@ -230,7 +233,7 @@
     /* au bout de 0,4 s sans bouger : elle se soulève et ne lâche plus le doigt */
     G.tm = setTimeout(() => { if (!G || G.b !== b || !b.isConnected) return; G.on = true; G.P = points(G.col); G.y1 = yDe(G.P, G.a);
       const zg = b.closest(".av-g"); if (zg) { G.zg = zg; G.ov = zg.style.overflowY; zg.style.overflowY = "hidden"; }
-      b.classList.remove("pz-va", "pz-non"); b.classList.add("pz-tenu"); try { b.setPointerCapture(G.id); } catch (x) {} }, TENIR);
+      b.classList.remove("pz-va", "pz-non"); b.classList.add("pz-tenu"); vd("prend"); try { b.setPointerCapture(G.id); } catch (x) {} }, TENIR);
   }, true);
   document.addEventListener("touchmove", e => { if (G && G.on && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
   document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(".av-pz.pz-gl")) e.preventDefault(); }, true);
@@ -244,7 +247,7 @@
     const top0 = G.P[0][0], y = yDe(G.P, t); G.b.style.top = (y - top0) + "px"; G.b.style.height = Math.max(8, yDe(G.P, t + G.z) - y) + "px";
     const q = Math.max(G.lo, Math.min(G.hi, Math.round(t / Q) * Q)), V = G.V;
     G.s = V.length ? V.reduce((x, v) => Math.abs(v - t) < Math.abs(x - t) ? v : x, V[0]) : G.a;
-    if (q === G.vu) return; G.vu = q;
+    if (q === G.vu) return; if (G.vu != null) vd("cran"); G.vu = q;
     const r = PS.touche(q, G.z, G.R) && PS.gene(G.j, q, G.z);
     G.b.classList.toggle("pz-sur", !!r);
     if (r) G.b.innerHTML = `<span>${r.cliente_id ? esc(String(nomRdv(r)).split(" ")[0]) : "Occupé"}</span>`; else texte(G.b, q, G.z, G.trois);
@@ -256,11 +259,12 @@
     if (g.zg) g.zg.style.overflowY = g.ov || "";
     g.b.classList.remove("pz-tenu", "pz-sur"); g.b.classList.add("pz-va");
     const top0 = g.P[0][0], pose = s => { const y = yDe(g.P, s); g.b.style.top = (y - top0) + "px"; g.b.style.height = (yDe(g.P, s + g.z) - y) + "px"; };
-    if (!g.bouge) return;   /* tenue puis lâchée sur place : elle se repose, rien ne change */
-    if (g.s === g.a) { pose(g.a); g.b.innerHTML = "<span>Pause</span>";
+    if (!g.bouge) { vd("lache"); return; }   /* tenue puis lâchée sur place : elle se repose, rien ne change */
+    if (g.s === g.a) { pose(g.a); g.b.innerHTML = "<span>Pause</span>"; vd(g.V.length < 2 ? "non" : "lache");
       if (g.V.length < 2 && typeof dit === "function") { g.b.classList.add("pz-non"); dit("Pas d'autre place libre pour ta pause ce jour-là"); } return; }
     pose(g.s); texte(g.b, g.s, g.z, g.trois);
-    if (!PS.pose(g.j, g.s)) { pose(g.a); return; }
+    if (!PS.pose(g.j, g.s)) { vd("non"); pose(g.a); return; }
+    vd("pose");
     if (typeof dit === "function") dit(`Ta pause : ${hm(g.s)} – ${hm(g.s + g.z)} ✓`);
     setTimeout(() => { if (typeof rendu === "function") rendu(); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 280);
   };
