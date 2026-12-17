@@ -470,7 +470,10 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     const d = new Date(r.debut); d.setHours(0, 0, 0, 0); const cle = iso(d);
     const b = mode === "mois" ? v.querySelector(`[data-av-j="${cle}"]`) : [...v.querySelectorAll("[data-rdv]")].find(x => x.dataset.rdv === String(r.id) && !x.closest(".fc"));
     if (!b) return;
-    const g = b.closest(".av-g.defile") || (mode === "jour" ? v : null);
+    /* 17/12 : en Jour, ce qui défile est « .pap » (pas la vue) : le rendez-vous de l'après-midi restait en bas, sous les boutons ronds.
+       On prend la première boîte qui défile vraiment autour de lui, et il arrive au milieu (Jour, 3 jours, Semaine). */
+    let g = b.closest(".av-g.defile");
+    for (let p = b.parentElement; !g && p && p !== E; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 1) g = p; }
     if (g && mode !== "mois") { const rb = b.getBoundingClientRect(), rg = g.getBoundingClientRect(); g.scrollTop += rb.top - rg.top - (rg.height - rb.height) / 2; }
     if (calme.matches || !b.animate) return;
     const acc = getComputedStyle(b).getPropertyValue("--v-acc").trim() || "#B5475E";

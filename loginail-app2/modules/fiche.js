@@ -297,6 +297,13 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
 
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest(".fc [data-rdv], .fc [data-a='decaler']"); if (!a || !RDV) return; const id = a.dataset.rdv || a.dataset.id; if (S.rdv.some(x => x.id === id)) return;
     const r = RDV.find(x => x.id === id), c = S.clientes.find(x => x.id === ID); if (r) S.rdv.push(Object.assign({}, r, { clientes: c ? { id: c.id, prenom: c.prenom, nom: c.nom, telephone: c.telephone } : null })); }, true);
+  /* 17/12 (Marie : « quand j'appuie sur Voir, uniquement quand j'appuie sur Voir, il faut que je puisse le voir dans l'agenda, où il est positionné sur mon planning ») :
+     « Voir » du prochain rendez-vous ouvre le Planning à son jour, dans la vue qu'elle a choisie (Jour, 3 jours, Semaine, Mois), et le rendez-vous s'allume une fois
+     (comme la cloche des réservations : agenda-vues.js, __agVueDu). Toucher la carte elle-même ouvre toujours le rendez-vous (fiche-plusieurs.js), l'historique aussi.
+     Placé juste après l'écouteur du dessus : le rendez-vous est déjà dans S.rdv (avec son nom) ; les écouteurs suivants (retour à la fiche) ne partent pas. */
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest(".fc .fi-bts [data-rdv]"); if (!a || window.__fpCarte || !window.__agVueDu) return;
+    const r = (S.rdv || []).find(x => String(x.id) === a.dataset.rdv); if (!r) return;
+    e.preventDefault(); e.stopImmediatePropagation(); window.__agVueDu(r); }, true);
   /* 29/11 (Marie : « quand on clique sur Voir, un gros carré s'affiche avec une croix, on enlève la croix et il n'y a plus rien ») :
      un rendez-vous ouvert DEPUIS la fiche (Voir, Déplacer, une ligne de l'historique) se referme sur la fiche de la cliente, à la même place,
      que ce soit par la croix, en touchant à côté ou en tirant vers le bas. Le rendez-vous arrive de la droite, la fiche revient de la gauche. */
