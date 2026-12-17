@@ -1705,6 +1705,16 @@ html.iph .bandeau,html.iph .code,html.public .pret,html.public .bandeau{display:
 .ch-ombre.au-sol i{animation:none;transform:scale(.9);background:radial-gradient(closest-side,rgba(30,28,27,.45),rgba(30,28,27,0));filter:none}
 @keyframes chOmbre{0%,100%{opacity:1;scale:1}50%{opacity:.6;scale:.82}}
 @media (prefers-reduced-motion:reduce){.ch-corps,.ch-ombre i{animation:none}}
+/* 17/12 soir (Marie : « quand je clique sur Voir, un trait noir fin entre le haut (l'heure, la batterie) et le site ; il est aussi autour de l'écran ») :
+   la même correction que le site des salons (loginail-site 8ea85598, 25/11), qui manquait dans cette copie de l'appli. */
+/* 1 bis. le « carré » autour du site : le bord noir du téléphone dessiné (.tel .ecran::after) restait sur le vrai site */
+html.public .tel .ecran::after{display:none}
+@media (max-width:699px){.tel .ecran::after{display:none}}
+/* 2. le trait noir en bas : les fenêtres fermées (dont une noire) attendaient juste sous l'écran ; fermées, elles sont maintenant invisibles */
+.ecran .fiche:not(.on){visibility:hidden;transition:transform .5s cubic-bezier(.2,.7,.2,1),visibility 0s .5s}
+.ecran .feuille:not(.on){visibility:hidden;transition:transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s .45s}
+.act:not(.on) .fe{visibility:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
+.lg:not(.on) .lf{visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
 </style>
 <script src="prestations-detail.js?v=3011et"></script>
 </head>
