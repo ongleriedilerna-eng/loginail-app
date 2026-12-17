@@ -238,6 +238,10 @@
     if (q) {
       const res = (S.clientes || []).filter(x => sansAcc(nomCli(x)).split(/[\s-]+/).some(m => m.startsWith(q)) || sansAcc(nomCli(x)).startsWith(q))
         .sort((a, b) => nomCli(a).localeCompare(nomCli(b))).slice(0, 5);
+      /* 17/12 (Marie : « Markolaine » au lieu de « Marjolaine ») : personne trouvé → « Tu voulais dire ? » + les fiches presque pareilles (app2.js presque) ;
+         ça évite surtout de créer une 2e fiche pour la même cliente */
+      const pres = !res.length && typeof presque === "function" ? presque(V.cherche, S.clientes) : [];
+      if (pres.length) { res.push(...pres); h += `<div class="nr-tvd">Tu voulais dire ?</div>`; }
       h += `<div class="nr-trouvees">${res.map(x => { const hb = habituelleDe(x); return `<button type="button" data-nr="cli" data-id="${esc(x.id)}"><span class="nr-rond">${esc((prenomDe(x)[0] || "?").toUpperCase())}</span><span class="nr-nom">${esc(nomCli(x))}</span><small>${hb ? esc(P()[hb.i].nom) : ""}</small></button>`; }).join("")}
         <button type="button" data-nr="nouvelle"><span class="nr-rond">+</span><span class="nr-nom">Nouvelle fiche « ${esc(V.cherche.trim())} »</span></button></div>`;
     } else {
@@ -871,6 +875,7 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-champ input{flex:1;min-width:0;height:100%;border:0!important;outline:0;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;font:400 16px Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);-webkit-appearance:none;appearance:none}
 #E .nr-champ input::placeholder{color:#B9C3D0}
 #E .nr-trouvees{background:#fff;border-radius:14px;margin-top:6px;overflow:hidden}
+#E .nr-tvd{font-size:13px;color:var(--n9-gris,#7A8699);margin:12px 4px 0}   /* 17/12 : « Tu voulais dire ? » */
 #E .nr-trouvees button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border-top:1px solid var(--n9-trait,#E3EAF2);font-size:15px;min-height:46px}
 #E .nr-trouvees button:first-child{border-top:0}
 #E .nr-trouvees .nr-rond{width:28px;height:28px;font-size:13px}

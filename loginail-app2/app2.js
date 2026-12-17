@@ -13,6 +13,33 @@ const plusJours = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n);
 const lundiDe = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
 const memeJour = (a, b) => a.toDateString() === b.toDateString();
 const nomCli = c => c ? [c.prenom, c.nom].filter(Boolean).join(" ") : "";
+/* 17/12 (Marie : « au lieu de lui mettre le J, je mets le K vu que c'est à côté […] afficher en mode vous vouliez plutôt dire ») :
+   quand ce qu'elle tape ne trouve AUCUNE fiche, « Tu voulais dire ? » propose les fiches presque pareilles (3 au plus).
+   Une lettre voisine sur le clavier de l'iPhone (AZERTY) compte pour une demi-faute, deux lettres inversées (« Mraie ») pour 3/4,
+   une lettre en trop, en moins ou autre pour une faute. On compare au début de chaque mot du nom (elle n'a pas fini de taper).
+   Autorisé : 1 faute de 4 à 7 lettres, 2 à partir de 8 ; rien avant 4 lettres ni si elle tape un numéro.
+   Sert à Clientèle (app2.js), Nouveau rendez-vous (nouveau-rdv.js) et Liste d'attente (attente-pro.js). */
+const presque = (() => {
+  const plat = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/^@+/, "").trim();
+  const pos = {}; ["azertyuiop", "qsdfghjklm", "wxcvbn"].forEach((l, r) => [...l].forEach((c, i) => pos[c] = [r, i]));
+  const voisin = (a, b) => { const x = pos[a], y = pos[b]; return !!(x && y && Math.abs(x[0] - y[0]) <= 1 && Math.abs(x[1] - y[1]) <= 1); };
+  const dist = (a, b) => {   /* distance « à la main » : remplacer, ajouter, enlever, inverser */
+    const m = a.length, n = b.length, d = []; for (let i = 0; i <= m; i++) { d[i] = [i]; } for (let j = 1; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+      const s = a[i - 1] === b[j - 1] ? 0 : voisin(a[i - 1], b[j - 1]) ? .5 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + s);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + .75);
+    }
+    return d[m][n]; };
+  return (q, liste) => {
+    const t = plat(q).replace(/\s+/g, " "); if (t.length < 4 || /\d/.test(t)) return [];
+    const ok = t.replace(/ /g, "").length >= 8 ? 2 : t.replace(/ /g, "").length >= 4 ? 1 : 0; if (!ok) return [];
+    const note = c => { const nom = plat(nomCli(c)), bouts = [nom, ...nom.split(/[\s-]+/)]; let best = 9;
+      for (const w of bouts) for (const k of [t.length - 1, t.length, t.length + 1]) if (k > 0) best = Math.min(best, dist(t, w.slice(0, k)));
+      return best; };
+    return (liste || []).map(c => ({ c, n: note(c) })).filter(x => x.n > 0 && x.n <= ok)
+      .sort((x, y) => x.n - y.n || nomCli(x.c).localeCompare(nomCli(y.c), "fr")).slice(0, 3).map(x => x.c); };
+})();
 /* 21/11 (Marie) : l'Instagram de la cliente, gardé sans le @ ni l'adresse (« @lea.nails », « instagram.com/lea.nails/ » → « lea.nails ») */
 const igPropre = v => String(v || "").trim().replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@+/, "").replace(/[/?#].*$/, "").replace(/\s+/g, "").toLowerCase();
 const I = {
@@ -353,7 +380,8 @@ function vueClientes() {
       ${S.triOuvert ? `<div class="tris" style="position:absolute;right:0;top:58px;z-index:20;background:#fff;border-radius:18px;padding:6px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45);min-width:230px">${TRIS.map(t => `<button data-a="tri" data-t="${t[0]}" style="display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:${S.tri === t[0] ? "rgba(30,28,27,.06)" : "none"};border-radius:12px;padding:12px 14px;font:inherit;font-size:14.5px;text-align:left">${t[1]}<span>${S.tri === t[0] ? "✓" : ""}</span></button>`).join("")}</div>` : ""}</div>`
     + `<button class="btn" data-a="cli-nouv" style="width:100%;margin-top:10px">Ajouter une fiche</button>`
     + ((() => { const ligne = c => `<div class="cli" data-cli="${c.id}"><div class="av">${esc((String(c.prenom || "").replace(/^@+/, "") || "?")[0].toUpperCase())}${esc((c.nom || "")[0] || "")}</div><div class="t"><b>${esc(nomCli(c))}</b><span>${esc(sous(c))}</span></div><em style="font-style:normal;font-size:12px;opacity:.6;white-space:nowrap">${v(c).n ? v(c).n + " visite" + (v(c).n > 1 ? "s" : "") + " ›" : "›"}</em></div>`;
-      if (!L.length) return null;
+      /* 17/12 : rien trouvé → « Tu voulais dire ? » (une lettre voisine du clavier, voir presque) ; sinon « Personne ne correspond » */
+      if (!L.length) { const P = q ? presque(q, S.clientes) : []; return P.length ? `<div class="k tvd">Tu voulais dire ?</div><div class="carte">${P.map(ligne).join("")}</div>` : null; }
       if (S.tri !== "az" || q) return `<div class="k">${q ? "Résultats" : (TRIS.find(t => t[0] === S.tri) || TRIS[0])[1]}</div><div class="carte">${L.map(ligne).join("")}</div>`;
       /* A à Z : une lettre par groupe, et les lettres sur le côté (comme les contacts de l'iPhone) */
       const init = c => { const l = (String(c.prenom || "").replace(/^@+/, "") || "#").normalize("NFD").replace(/[\u0300-\u036f]/g, "")[0].toUpperCase(); return /[A-Z]/.test(l) ? l : "#"; }, G = {}; L.forEach(c => (G[init(c)] = G[init(c)] || []).push(c));
