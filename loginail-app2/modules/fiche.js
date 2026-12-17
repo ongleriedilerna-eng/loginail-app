@@ -114,6 +114,12 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   const QS = GROUPES.flatMap(g => g[1]), Qde = k => QS.find(q => q[0] === k), nbsp = t => esc(t).replace(/ \?/g, "&nbsp;?");
   const valide = (q, r) => q && r && (q[2] === "txt" || (q[2] === "on" ? r === "oui" || r === "non" : q[3].includes(r)));
   const motCarre = (q, r) => q[2] === "on" ? q[3][r === "oui" ? 0 : 1] : r;
+  /* 17/12 (Marie : « au lieu d'écrire Enfants, t'écris Inès et machin ; animal, tu mets chat et après le prénom ») :
+     sous un Oui, la case « Préciser » dit quoi écrire ; ce qu'elle y écrit remplace le mot du carré dans « Ce que je sais » */
+  const PREC = { couple: "Son prénom, ex. : Thomas", enfants: "Leurs prénoms, ex. : Inès et Léo", animal: "Lequel et son nom, ex. : chat, Caramel",
+    sport: "Lequel, ex. : yoga", vacances: "Où et quand, ex. : Grèce en août", retard: "De combien, ex. : 10 min" };
+  const maj = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+  const motVu = (q, x) => q[2] === "on" && x.r === "oui" && x.p ? maj(x.p) : q[2] === "txt" ? maj(x.r) : motCarre(q, x.r);
   /* une idée pour lancer la conversation (gardée pour plus tard : window.__fiParler(cliente)) */
   const PARLER = { vacances: "Parle-lui de ses vacances.", enfants: "Demande-lui des nouvelles de ses enfants.", animal: "Demande-lui des nouvelles de son animal.", travail: "Demande-lui comment ça se passe au travail.",
     fete: "Demande-lui comment se prépare son grand jour.", sport: "Demande des nouvelles de son sport.", passion: "Parle-lui de sa passion.", papote: "Demande ce qu’il y a eu de beau ces derniers temps." };
@@ -145,7 +151,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
       try { if (sb.auth && sb.auth.updateUser) sb.auth.updateUser({ data: { fiche_ordre: ord } }).then(r => { if (r && r.error) dit("Ordre pas enregistré, réessaie"); }).catch(() => {}); } catch (e) {} } };
   /* les carrés d'une cliente, dans son ordre (les « écrits à la main » à la suite) */
   const carres = c => { const s = litNotes(c).s, ord = litOrdre() || QS.map(q => q[0]), pos = k => { const i = ord.indexOf(k); return i < 0 ? 900 + QS.findIndex(q => q[0] === k) : i; };
-    const a = s.filter(x => x.q).sort((x, y) => pos(x.q) - pos(y.q)).map(x => { const q = Qde(x.q); return { id: x.q, ic: x.q, non: q[2] === "on" && x.r === "non", t: motCarre(q, x.r), v: x.r }; });
+    const a = s.filter(x => x.q).sort((x, y) => pos(x.q) - pos(y.q)).map(x => { const q = Qde(x.q); return { id: x.q, ic: x.q, non: q[2] === "on" && x.r === "non", t: motVu(q, x), v: x.r + (x.p ? "|" + x.p : "") }; });
     s.forEach((x, i) => { if (!x.q) a.push({ id: "L" + i, ic: "autre", t: x.r, v: x.r, libre: true }); }); return a; };
   /* 04/12 (T-48) : avant, le bloc des notes (réponses, points de fidélité « fp », dettes « d », avis demandé « av ») était réécrit en entier
      depuis la copie du téléphone : un 2e téléphone ou une relecture au mauvais moment effaçait une dette ou un point, sans rien dire.
@@ -177,8 +183,16 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
       if (c && c.notes === montre0) { c.notes = notes; caseCachee(id, notes); } return true; });
     FILE_NOTES[id] = tour.catch(() => false); return tour; }
   /* 04/12 (v9, Marie : la maquette partout) : « Préciser, si tu veux (facultatif) » sous un Oui, gardé quand on quitte la case */
-  document.addEventListener("change", e => { const i = e.target; if (!i.classList || !i.classList.contains("fi-pr")) return; const c = S.clientes.find(x => x.id === ID); if (!c) return;
-    const o = litNotes(c), x = o.s.find(y => y.q === i.dataset.q); if (!x) return; const v = i.value.trim().slice(0, 80); if (v) x.p = v; else delete x.p; ecritNotes(ID, o); });
+  /* 17/12 (Marie : « quand j'écris sa vie, ça me remet en haut du métier à chaque fois ») : « Son métier » est une case toujours ouverte
+     (plus de « Écrire » puis « OK ») ; chaque case des notes est gardée quand elle la quitte, ET juste avant que les notes soient redessinées
+     (toucher un Oui ailleurs), sinon ce qu'elle venait d'écrire partait. garde() ne fait rien si rien n'a changé. */
+  function garde(i) { if (!i || !i.classList || !(i.classList.contains("fi-pr") || i.id === "fi-libre")) return false; const c = S.clientes.find(x => x.id === ID); if (!c) return false;
+    const o = litNotes(c), q = i.dataset.q, x = q && o.s.find(y => y.q === q), v = i.value.trim();
+    if (i.id === "fi-libre") { if (v === o.t) return false; o.t = v; }
+    else if (i.classList.contains("fi-txt")) { const w = v.slice(0, 40); if ((x ? x.r : "") === w) return false; if (!w) o.s = o.s.filter(y => y !== x); else if (x) x.r = w; else o.s.push({ q, r: w }); }
+    else { if (!x) return false; const w = v.slice(0, 80); if ((x.p || "") === w) return false; if (w) x.p = w; else delete x.p; }
+    ecritNotes(ID, o); return true; }
+  document.addEventListener("change", e => garde(e.target));
   /* 05/12 (D215) : dans « Modifier », l'ancienne case « Notes » (#c-no) est cachée mais existe encore : elle suit les notes À JOUR,
      valeur ET valeur d'origine. Ainsi « Enregistrer » (app2.js cli-ok) la voit « pas touchée » et n'envoie pas les notes :
      il ne remet jamais d'anciennes notes par-dessus ce qu'elle vient de répondre (chaque réponse part déjà toute seule). */
@@ -239,9 +253,8 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   function pageNotes(c) { const o = litNotes(c), v = k => (o.s.find(x => x.q === k) || {}).r;
     const champ = (k, ph, val, max) => `<input class="fi-in" id="fi-rep" placeholder="${ph}" maxlength="${max}" autocomplete="off" value="${esc(val || "")}"><button class="fi-b" data-fi="ok" data-q="${k}">OK</button>`;
     const ligne = q => { const [k, t, ty, rs] = q, r = v(k), ic = `<span class="fi-ic2">${pic(k)}</span>`;
-      if (ty === "on") return `<div class="fi-lg">${ic}<div class="fi-qq">${nbsp(t)}</div><span class="fi-on"><button data-fi="rep" data-q="${k}" data-r="oui" class="${r === "oui" ? "oui" : ""}">Oui</button><button data-fi="rep" data-q="${k}" data-r="non" class="${r === "non" ? "non" : ""}">Non</button></span></div>` + (r === "oui" ? `<div class="fi-lg fi-prl"><input class="fi-in fi-pr" data-q="${k}" placeholder="Préciser, si tu veux (facultatif)" maxlength="80" autocomplete="off" value="${esc((o.s.find(x => x.q === k) || {}).p || "")}"></div>` : "");
-      if (ty === "txt") return SAISIE === k ? `<div class="fi-lg">${ic}${champ(k, "Par exemple : infirmière", r, 40)}</div>`
-        : `<div class="fi-lg">${ic}<div class="fi-qq">${nbsp(t)}${r ? `<span>${esc(r)}</span>` : ""}</div><button class="fi-li" data-fi="sais" data-q="${k}">${r ? "Changer" : "Écrire"}</button></div>`;
+      if (ty === "on") return `<div class="fi-lg">${ic}<div class="fi-qq">${nbsp(t)}</div><span class="fi-on"><button data-fi="rep" data-q="${k}" data-r="oui" class="${r === "oui" ? "oui" : ""}">Oui</button><button data-fi="rep" data-q="${k}" data-r="non" class="${r === "non" ? "non" : ""}">Non</button></span></div>` + (r === "oui" ? `<div class="fi-lg fi-prl"><input class="fi-in fi-pr" data-q="${k}" placeholder="${PREC[k] || "Préciser, si tu veux (facultatif)"}" maxlength="80" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" value="${esc((o.s.find(x => x.q === k) || {}).p || "")}"></div>` : "");
+      if (ty === "txt") return `<div class="fi-lg">${ic}<div class="fi-qq">${nbsp(t)}</div></div><div class="fi-lg fi-prl"><input class="fi-in fi-pr fi-txt" data-q="${k}" placeholder="Par exemple : infirmière" maxlength="40" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" value="${esc(r || "")}"></div>`;
       if (OUV !== k) return `<div class="fi-lg">${ic}<div class="fi-qq">${nbsp(t)}${r ? `<span>${esc(r)}</span>` : ""}</div><button class="fi-li" data-fi="ouv" data-q="${k}">${r ? "Changer" : "Choisir"}</button></div>`;
       return `<div class="fi-lg">${ic}<div class="fi-qq" data-fi="ouv" data-q="${k}">${nbsp(t)}</div><div class="fi-ch">${rs.map(x => `<button data-fi="rep" data-q="${k}" data-r="${esc(x)}" class="${r === x ? "oui" : ""}">${esc(x)}</button>`).join("")}</div></div>`; };
     let h = `<div class="fi-n">`;
@@ -258,12 +271,15 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   /* montre(true) pendant « Modifier » (une réponse touchée) : seul le bloc « Ses notes » est redessiné, on reste à la même place */
   function montre(garde) { if (MODIF && garde && $("#mod-notes", E)) return redessineMod();
     MODIF = false; const c = S.clientes.find(x => x.id === ID); if (!c) return ferme(); const z = $(".feuille", E), y = garde && z ? z.scrollTop : 0;
-    ouvre(tete(c) + pageFiche(c)); nomTient(); if (z && garde) { z.scrollTop = y; if (z.scrollTop < y - 1) rattrape(z, y); } const r = $("#fi-rep", E); if (r) r.focus(); }
+    ouvre(tete(c) + pageFiche(c)); nomTient(); if (z && garde) { z.scrollTop = y; if (z.scrollTop < y - 1) rattrape(z, y); } vise(); }
+  /* le curseur va dans une case SEULEMENT quand elle vient de toucher « Écrire autre chose » ; redessiner pour un Oui ailleurs ne le déplace plus (17/12) */
+  let VISE = false;
+  const vise = () => { if (!VISE) return; VISE = false; const r = $("#fi-rep", E); if (r) try { r.focus({ preventScroll: true }); } catch (e) { r.focus(); } };
   /* 05/12 (D215) : « Ses notes » dans « Modifier », sous « SMS pour son anniversaire » (v9-ecrans.js habille le formulaire, puis on ajoute
      le bloc à la fin). La case cachée .fi-t3 sert d'ancre à temps-plus.js : « Le temps qu'il lui faut » se pose juste après, en haut. */
   let ALLER = false;
   const blocMod = c => `<div class="fi-k mn-titre">Ses notes</div><div class="fi-t3 v9-ancre" hidden></div>` + pageNotes(c);
-  function redessineMod() { const z = $("#mod-notes", E), c = S.clientes.find(x => x.id === ID); if (!z || !c) return; z.innerHTML = blocMod(c); const r = $("#fi-rep", E); if (r) r.focus(); }
+  function redessineMod() { const z = $("#mod-notes", E), c = S.clientes.find(x => x.id === ID); if (!z || !c) return; z.innerHTML = blocMod(c); vise(); }
   function modifier() { formulaire(ID); MODIF = true; caseCachee(ID, (S.clientes.find(x => x.id === ID) || {}).notes);
     const l = $("#c-no", E), l2 = l && l.previousElementSibling; if (l2 && l2.classList.contains("lab2")) l2.style.display = "none"; }
   new MutationObserver(() => { if (!MODIF) return; const f = E.querySelector(".fc.v9-mod .form[data-v9m]"), ok = $('[data-a="cli-ok"]', E); if (!f || !ok || ok.dataset.id !== ID || $("#mod-notes", E)) return;
@@ -320,6 +336,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-num-cli]"); if (!a) return; e.stopPropagation(); e.preventDefault(); window.ficheNumero(a.dataset.numCli); }, true);
 
   document.addEventListener("click", async e => { const a = e.target.closest && e.target.closest("[data-fi]"); if (!a) return; e.stopPropagation(); const k = a.dataset.fi, c = S.clientes.find(x => x.id === ID);
+    const ac = document.activeElement; if (ac && E.contains(ac)) garde(ac);   /* 17/12 : ce qu'elle écrivait est gardé AVANT de redessiner */
     if (k === "prdv") { if (!c || !window.mesDispos) return; POUR = c.id; window.mesDispos(true);
       const t = $(".fc .md h3", E); if (t) t.insertAdjacentHTML("afterend", `<div class="md-pour">Pour <b>${esc(titreNom(c))}</b></div>`); }
     else if (k === "tout") { TOUT = true; montre(true); }
@@ -332,7 +349,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     else if (k === "ranger") { if (RANGE) finRange(); else { RANGE = true; redessineSais(); } }
     /* « Compléter ses notes » : ouvre « Modifier » et descend tout seul jusqu'à « Ses notes » */
     else if (k === "modnotes" || k === "modifier") { if (RANGE) finRange(); SAISIE = null; OUV = null; ALLER = k === "modnotes"; modifier(); }
-    else if (k === "sais") { SAISIE = a.dataset.q; OUV = null; montre(true); }
+    else if (k === "sais") { SAISIE = a.dataset.q; OUV = null; VISE = true; montre(true); }
     else if (k === "ok" && c) { const v = ($("#fi-rep", E).value || "").trim(), q = a.dataset.q, o = litNotes(c);
       if (q === "+") { if (!v) { SAISIE = null; return montre(true); } o.s.push({ r: v }); }
       else { const x = o.s.find(y => y.q === q); if (!v) { if (x) { o.s = o.s.filter(y => y !== x); dit("Réponse effacée : tu ne sais pas"); } } else if (x) x.r = v; else o.s.push({ q, r: v }); }
@@ -393,7 +410,9 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   /* si le navigateur « vole » le geste pendant qu'on tient un carré, on continue avec le doigt (touchmove) */
   document.addEventListener("pointercancel", e => { if (e.pointerType !== "touch") lache(); else { clearTimeout(APPUI); APPUI = null; } });
   document.addEventListener("contextmenu", e => { if (surCa(e)) e.preventDefault(); });
-  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "fi-rep") { const b = e.target.parentElement.querySelector('[data-fi="ok"]'); if (b) b.click(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "fi-rep") { const b = e.target.parentElement.querySelector('[data-fi="ok"]'); if (b) b.click(); }
+    /* « OK » du clavier dans Son métier ou Préciser : c'est gardé et le clavier se ferme */
+    else if (e.key === "Enter" && e.target.classList && e.target.classList.contains("fi-pr")) { e.preventDefault(); garde(e.target); e.target.blur(); } });
   document.addEventListener("focusout", async e => { if (e.target.id !== "fi-libre") return; const c = S.clientes.find(x => x.id === ID); if (!c) return; const o = litNotes(c), v = e.target.value.trim(); if (v !== o.t) { o.t = v; await ecritNotes(ID, o); dit("C’est enregistré ✓"); } });
   document.addEventListener("change", e => { if (e.target.id !== "fi-cad") return; const f = litFid(), v = e.target.value.trim(); if (v) { f.cadeau = v.slice(0, 40); ecritFid(f); rendu(); } });
 
