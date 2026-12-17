@@ -252,12 +252,22 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     if (!T || T.h1 !== h1 || T.v !== v || T.cle !== cleDe(h1, el)) { rend(T); T = prepare(v, h1); }
     const now = Date.now(); if (now - T.lu > 1500) { T.lu = now; T.txt = metLigne(k); }
     const z = zoomDe() || 1, er = E.getBoundingClientRect(), s = v.scrollTop;
-    const st = Math.max(0, bande.offsetHeight - 52);                           /* sous l'encoche de l'iPhone */
+    /* 17/12 (Marie : « en bas il y a le rebond, mais en haut il n'y est plus ») : tout en haut (et quand on tire vers le bas), c'est le VRAI titre
+       qui se voit : il fait partie de la page, il descend et remonte avec le rebond de l'iPhone sans aucun retard. La copie qui vole ne prend
+       le relais que quand on descend dans la page (au repos les deux sont au même pixel : on ne voit pas le passage). Avant : la copie restait
+       figée en haut pendant le rebond (l'iPhone ne la prévient pas à chaque image), on aurait dit que le haut ne rebondissait plus. */
+    if (s <= 0) {
+      vol.style.visibility = "hidden"; rend(T); if (T.j) { T.j.style.maxWidth = "0px"; T.j.style.opacity = "0"; }
+      verre.style.opacity = "0"; vu(false); t2.style.opacity = "0"; E.style.setProperty("--gi-acc", "0");
+      return;
+    }
+    vol.style.visibility = "";
+    const st = Math.max(0, bande.offsetHeight - 52);                          /* sous l'encoche de l'iPhone */
     const rg = T.rg.getBoundingClientRect(), X0 = (rg.left - er.left) / z, Y0 = (rg.top - er.top) / z;   /* où est le vrai titre, maintenant */
     const fin = T.petit / T.fs, yFin = st + (T.txt ? 6 : (52 - T.h0 * fin) / 2);   /* sa place dans la bande (au milieu s'il n'y a pas de ligne dessous) */
     const D = Math.max(1, Y0 + s - yFin), t = borne(s / D, 0, 1), tt = lisse(t);
     let kj = 0; if (T.j) { kj = borne((t - .55) / .45, 0, 1); T.j.style.maxWidth = (T.jw * kj).toFixed(2) + "px"; T.j.style.opacity = kj.toFixed(3); }
-    const sc = s < 0 ? 1 + Math.min(.1, -s / 600) : 1 + (fin - 1) * tt;          /* on tire vers le bas tout en haut : il grossit un peu, comme l'iPhone */
+    const sc = 1 + (fin - 1) * tt;
     const w = T.w0 + T.jw * kj, x = X0 + ((E.offsetWidth - w * fin) / 2 - X0) * tt, y = Math.max(yFin, Y0);
     vol.style.transformOrigin = `${T.ox}px ${T.oy}px`;
     vol.style.transform = `translate(${(x - T.ox).toFixed(2)}px,${(y - T.oy).toFixed(2)}px) scale(${sc.toFixed(4)})`;

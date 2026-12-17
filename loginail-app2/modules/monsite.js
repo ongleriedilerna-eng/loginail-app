@@ -130,6 +130,10 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
   /* 09/11 : les pages de loginail.fr (cartes à glisser, personnalisation, présentoir) s'ouvrent par-dessus l'appli ; on leur passe le site, elles le renvoient modifié */
   const LOCAL=/^https?:$/.test(location.protocol)&&location.hostname!=="app.loginail.fr",SITE=LOCAL?"../":"https://loginail.fr/",SITEO=LOCAL?location.origin:"https://loginail.fr";
   const hautEcran=()=>{try{const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none";document.body.appendChild(d);const h=Math.round(d.getBoundingClientRect().height)||0;d.remove();return h}catch(_){return 0}};
+  /* 17/12 (Marie : « le bouton C'est enregistré, il ne faut pas qu'il soit bleu ; si mon application est rose, il faut qu'il soit rose ») :
+     Personnaliser mon look reçoit les couleurs de SON appli (sa couleur, son foncé, son clair, son gris, choisis dans Réglages) */
+  const couleursAppli=()=>{try{const cs=getComputedStyle(document.documentElement),h=k=>(cs.getPropertyValue(k).trim().match(/^#([0-9a-f]{6})$/i)||[])[1];
+    const l=[h("--v-acc"),h("--v-fonce"),h("--v-h2"),h("--v-doux")];return l.every(Boolean)?"&ap="+l.join("."):""}catch(_){return ""}};
   const ouvre=(e,v)=>{let o=e.querySelector(".ms2-grand");if(o)o.remove();o=document.createElement("div");o.className="ms2-grand ms2-pont";
     o.innerHTML=`<iframe title="Mon site"></iframe><button class="ms2-x" aria-label="Retour">‹</button>`;e.appendChild(o);
     /* 02/12 (Marie : « que l'animation démarre plus vite ») : le studio occupe tout le téléphone en se chargeant ; on le lance 0,2 s après,
@@ -137,7 +141,7 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
     /* 15/12 nuit (Marie : « la flèche […] beaucoup trop bas ») : Personnaliser mon look prend TOUT l'écran (plus de bande vide en haut) ;
        la page ne connaît pas la hauteur de l'heure et de la batterie (une page dans une page n'y a pas accès) : on la lui donne (&sa=) */
     if(v==="perso")o.classList.add("ms2-glisse");
-    const fr=o.querySelector("iframe"),src=`${SITE}appli-pont.html?p=${v}${v==="perso"&&persoVue()?"&vu=1":""}${v==="perso"?"&sa="+hautEcran():""}&t=${Date.now()}`;if(v==="perso")fr.src=src;else requestAnimationFrame(()=>setTimeout(()=>{if(fr.isConnected)fr.src=src},200));   /* 15/12 nuit : Personnaliser part tout de suite (plus d'animation à laisser partir avant) */
+    const fr=o.querySelector("iframe"),src=`${SITE}appli-pont.html?p=${v}${v==="perso"&&persoVue()?"&vu=1":""}${v==="perso"?"&sa="+hautEcran()+couleursAppli():""}&t=${Date.now()}`;if(v==="perso")fr.src=src;else requestAnimationFrame(()=>setTimeout(()=>{if(fr.isConnected)fr.src=src},200));   /* 15/12 nuit : Personnaliser part tout de suite (plus d'animation à laisser partir avant) */
     o.querySelector(".ms2-x").onclick=()=>ferme(e)};
   /* 15/12 (D293) : le nouvel écran Personnaliser (loginail.fr/loginail-creer/glisse.html) montre une visite foncée la 1re fois.
      Elle est retenue PAR COMPTE, comme la visite de l'appli (D176) : user_metadata.visite_perso (+ ce téléphone) ; on lui dit « &vu=1 ». */

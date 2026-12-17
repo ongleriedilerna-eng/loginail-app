@@ -260,7 +260,7 @@ html.v9 body #E .vue[data-p="acc"] :is(.v9-h2,.rv2-k b){font:700 15px/1.15 Login
 html.v9 body #E .vue[data-p="acc"] :is(.v9-h2,.rv2-k) small{font:400 14px Jost,sans-serif!important;letter-spacing:0!important;color:var(--n9-gris)}
 /* « À faire » : l'icône dans un carré ciel clair, la flèche à droite */
 ${A} .ap-l .v9-av{position:relative}
-${A} .ap-l .v9-ic{border-radius:10px!important;background:var(--n9-past)!important;color:var(--n9-nuit)!important}
+${A} .ap-l .v9-ic{border-radius:10px!important;background:var(--n9-past)!important;color:var(--n9-bleu)!important}   /* 17/12 (Marie : « la couleur, c'est pas la même ») : même bleu que les autres lignes de « À faire » (v9.js), plus le --n9-nuit plus foncé */
 ${A} .ap-couvre{position:absolute;inset:0;z-index:1;border-radius:inherit;-webkit-tap-highlight-color:transparent}
 ${A} .ap-tap,${A} .ap-btn,${A} .ap-l .v9-av{touch-action:manipulation}
 /* « Tu veux changer la couleur de ton appli ? » : on peut toujours descendre jusqu'à la dernière ligne au-dessus de la bulle */
