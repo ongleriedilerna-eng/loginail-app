@@ -10,7 +10,7 @@
      plus de 6 → les 5 les plus faites (3 derniers mois) + « Autres prestations » : touchée, les autres s'ajoutent DANS la grille, sur place
      (Marie, 06/12, D231 : « il faut pas que ça s'ouvre dans une autre page, ça fait des clics pour rien » ; remplace « Voir les N → » et sa page à part).
    · Jour : « Autre date » en 1re case, puis lun. → sam. ; flèches ‹ › ; glisser le doigt sur les jours = semaine suivante / d'avant
-     (suit le doigt, résiste vers le passé) ; « x libres » / « complet » ; la semaine de son retour s'affiche seule, son jour marqué « retour ».
+     (suit le doigt, résiste vers le passé) ; sous chaque jour, dans combien de temps il tombe (« demain », « 5 jours », « 3 sem. ») / « complet » ; la semaine de son retour s'affiche seule, son jour marqué « retour ».
    · Heure : toute la journée en grille de 4, libres en vert (heures collées aux rendez-vous, comme « Mes dispos »), déjà prises en bleu avec le prénom ;
      « Une autre heure » = toutes les heures possibles au quart d'heure.
    · Depuis une heure touchée : « lun. 7 déc. à 15 h 30 · l'heure que tu as touchée » + « Changer ».
@@ -368,8 +368,12 @@
     const L = libres(d, duree()), n = L ? L.length : 0, ferme = !L, r = meme(d, ret);
     /* 11/12 : un jour fermé (pas passé) se touche quand même : la pro peut y noter un rendez-vous à la main */
     const passe = ferme && !heuresDu(d, true);
-    const quoi = ferme ? (d < auj0() ? "passé" : "fermé") : n ? n + " libre" + (n > 1 ? "s" : "") : "complet";
-    return `<button type="button" class="nr-j${meme(d, V.jour) ? " on" : ""}${!ferme && !n ? " plein" : ""}${ferme && !passe ? " nr-ferme" : ""}${r ? " retour" : ""}" data-nr="jour" data-t="${+d}"${passe ? " disabled" : ""} aria-label="${esc(court(d))}, ${quoi}">${r ? '<span class="nr-marque">retour</span>' : ""}<small>${JC[d.getDay()]}</small><b>${d.getDate()}</b><i>${quoi}</i></button>`;
+    /* 17/12 (Marie, version A : « au lieu de 3 libres, qu'il y ait écrit 2 sem., 3 semaines ») : sous chaque jour, dans combien de temps il tombe
+       (arrondi à la semaine la plus proche : 18 jours = « 3 sem. ») ; le nombre de places se voit en touchant le jour. « complet » et « fermé » restent. */
+    const e = Math.round((d - auj0()) / J), loin = e <= 0 ? "auj." : e === 1 ? "demain" : e < 7 ? e + " jours" : Math.round(e / 7) + " sem.";
+    const oral = e <= 0 ? "aujourd’hui" : e === 1 ? "demain" : e < 7 ? "dans " + e + " jours" : "dans " + Math.round(e / 7) + " semaine" + (Math.round(e / 7) > 1 ? "s" : "");
+    const quoi = ferme ? (d < auj0() ? "passé" : "fermé") : n ? loin : "complet", lu = ferme || !n ? quoi : oral;
+    return `<button type="button" class="nr-j${meme(d, V.jour) ? " on" : ""}${!ferme && !n ? " plein" : ""}${ferme && !passe ? " nr-ferme" : ""}${r ? " retour" : ""}" data-nr="jour" data-t="${+d}"${passe ? " disabled" : ""} aria-label="${esc(court(d))}, ${lu}">${r ? '<span class="nr-marque">retour</span>' : ""}<small>${JC[d.getDay()]}</small><b>${d.getDate()}</b><i>${quoi}</i></button>`;
   }
   function calendrier() {
     const a0 = auj0(), m0 = V.calMois || new Date(V.lundi.getFullYear(), V.lundi.getMonth(), 1), premier = new Date(a0.getFullYear(), a0.getMonth(), 1);
