@@ -372,9 +372,15 @@
       if (D.mo != null && !dansMois()) D.mo = null;   /* 15/12 : sortie du mois choisi (glisser, ‹ ›) : les boutons reviennent à la page regardée */
       const mo = !n && D.mo != null ? MOIS[moisD(D.mo).getMonth()] : "";
       /* D306 : 5 boutons, un mot chacun. « Copier » dit « Copier ces heures » quand des heures sont touchées (un mois choisi dans « Aller à » : tout le mois) */
+      /* 17/12 : « Copier ces heures » était coupé (« Copier ces h… », même en 393) : le mot reste « Copier », le détail est pour VoiceOver */
       const c = z("[data-md=copie]"), ct = n ? (n === 1 ? "Copier cette heure" : "Copier ces heures") : "Copier";
-      if (c.querySelector("span").textContent !== ct) c.querySelector("span").textContent = ct;
+      if (c.querySelector("span").textContent !== "Copier") c.querySelector("span").textContent = "Copier";
       c.setAttribute("aria-label", n ? ct : mo ? "Copier mes dispos de " + mo : "Copier mes dispos"); c.disabled = !n && !(mo ? duMois().length : T);
+      /* 17/12 (Marie : « il faut que la semaine se remplace par créneau quand on clique sur des heures au pif ») :
+         des heures touchées = « Créneau » / « Créneaux » (l'image ne montre qu'elles), sinon « Semaine » */
+      { const et = n ? (n === 1 ? "Créneau" : "Créneaux") : "Semaine", s = e.querySelector("span");
+        if (s && s.textContent !== et) s.textContent = et;
+        e.setAttribute("aria-label", n ? (n === 1 ? "Enregistrer l’image de ce créneau" : "Enregistrer l’image de ces créneaux") : "Enregistrer l’image de la semaine"); }
       { const pr = z(".md-barre [data-md=presta]"); if (pr) pr.disabled = D.P.length < 2; }
       { const mb = z(".md-barre [data-md=mois]"); if (mb && !mb.classList.contains("att")) mb.disabled = !ok; }
       /* 14/12 → D306 : « Aller à » ouvre la liste (cette semaine, la semaine prochaine, chaque mois jusqu'au 6e) ; « Tout enlever » quand des heures sont touchées */
