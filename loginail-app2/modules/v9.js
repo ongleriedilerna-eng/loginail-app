@@ -349,8 +349,11 @@ html.v9 #E .vue:is([data-p="si"],[data-p="re"]) .k{font:500 20px Jost,sans-serif
     try { f = dom(h); } catch (e) { return h; }
     try {
       const haut = f.querySelector(".v-haut"); if (!haut) return h;
-      const p = S.profil || {}, pr = String(p.prenom || "").trim(), salon = [p.nom_salon, p.ville].filter(Boolean).join(", ");
-      haut.insertAdjacentHTML("afterend", `<div class="v9-compte" data-a="salon" role="button" tabindex="0"><div class="v9-init">${esc((pr[0] || (S.user && S.user.email || "?")[0] || "?").toUpperCase())}</div><div class="v9-tx"><b>${esc(pr || "Mon salon")}</b><span>${esc(salon || (S.user && S.user.email) || "")}</span></div>${CHEV}</div>`);
+      /* 17/12 soir (Marie : « dans Réglages il y a Marie, prénom, salon, ville, téléphone ; dans Mon site, la même chose : ça sert à rien ») :
+         la carte ne rouvre plus « Le salon » (il reste dans Mon site). Elle devient « Mon compte », comme la carte du haut des Réglages de l'iPhone :
+         le prénom + l'adresse mail ; elle ouvre la fenêtre Mon compte (v9-ecrans.js, FEN.compte). */
+      const p = S.profil || {}, pr = String(p.prenom || "").trim(), mail = (S.user && S.user.email) || "";
+      haut.insertAdjacentHTML("afterend", `<div class="v9-compte" data-v9f="compte" role="button" tabindex="0"><div class="v9-init">${esc((pr[0] || mail[0] || "?").toUpperCase())}</div><div class="v9-tx"><b>${esc(pr || "Mon compte")}</b><span>${esc(mail)}</span></div>${CHEV}</div>`);
       return f.innerHTML;
     } catch (e) { console.error(e); return h; }
   };
@@ -459,8 +462,17 @@ html.v9 body #E .pro-carte.v9-plus .pro-b{position:static!important;display:bloc
       pc.classList.add("v9-plus");
       const bt = pc.querySelector(".pro-b"), px = pc.querySelector(".pro-prix"), pp = pc.querySelector("p");
       if (bt && px && /7 jours gratuits/.test(px.textContent) && /Activer/.test(bt.textContent)) {
-        if (pp) pp.textContent = "Ton site en ligne, les réservations, les rappels par SMS et les cartes cadeaux.";
-        px.textContent = "49,99 € par mois, sans engagement"; bt.textContent = "Essayer 7 jours gratuits"; } } }
+        px.textContent = "49,99 € par mois, sans engagement"; bt.textContent = "Essayer 7 jours gratuits"; }
+      /* 17/12 soir (Marie : « 4 fonctions, c'est vraiment pas assez » ; puis « Oui, code tout ») : la carte disait seulement « Ton site en ligne,
+         les réservations, les rappels par SMS et les cartes cadeaux », on croyait que Plus = 4 choses. Elle montre maintenant les 7 choses de Plus,
+         chacune avec l'icône de sa ligne dans l'appli. Pas sur la carte « Tu as Loginail Plus » (.est). */
+      if (!pc.classList.contains("est") && !pc.querySelector(".p7")) {
+        const I = window.V9ICO || (() => "");
+        const SEPT = [["globe", "Ton site en ligne"], ["agenda", "Tes clientes réservent 24 h/24"], ["euro", "L’acompte à la réservation"],
+          ["message", "Le rappel SMS la veille"], ["gateau", "Le SMS d’anniversaire"], ["cadeau", "Tes cartes cadeaux"], ["bilan", "Ce qu’il te reste vraiment, chaque mois"]];
+        const ul = `<ul class="p7">${SEPT.map(([i, t]) => `<li><i aria-hidden="true">${I(i, 17)}</i>${t}</li>`).join("")}</ul>`;
+        if (pp) { pp.insertAdjacentHTML("afterend", ul); pp.remove(); } else { const h3 = pc.querySelector("h3"); if (h3) h3.insertAdjacentHTML("afterend", ul); }
+      } } }
   }
   let raf9 = 0;
   new MutationObserver(() => { if (!raf9) raf9 = requestAnimationFrame(apres9); }).observe(E, { childList: true, subtree: true });

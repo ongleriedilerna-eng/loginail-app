@@ -694,7 +694,9 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       setTimeout(lisAvance, 0);
       return r;
     }; }
-  const voisin = (z, d) => {
+  /* 17/12 (vidéos de Marie : en glissant, une image montrait la nouvelle semaine collée à gauche, sous l'ancienne, puis elle sautait à sa place) :
+     la voisine reçoit sa place (x) AVANT d'être posée dans la page ; elle n'existe jamais à la mauvaise place, même une image. */
+  const voisin = (z, d, x) => {
     let h, lundi = null, rdv = null; const e0 = entre; entre = "";
     if (mode === "mois") { const m = leMois(), m0 = moisVu; moisVu = new Date(m.getFullYear(), m.getMonth() + d, 1); try { h = calendrier(); } finally { moisVu = m0; } }
     else {
@@ -711,6 +713,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     /* 06/12 (Marie : « le carré de la semaine bouge un peu ») : la semaine a une marge de −10 px « !important » (egal-planning.js) ;
        la voisine la gardait en plus de sa place → elle arrivait 10 px trop à gauche et sautait à la fin du glissé */
     el.style.setProperty("margin", "0", "important");
+    if (x != null) { el.style.animation = "none"; el.style.transition = "none"; el.style.transform = `translateX(${x}px)`; }
     /* 12/12 (Marie, vidéo : la semaine « sautait » en arrivant) : ce que les autres modules ajoutent au Planning (jours fermés hachurés,
        rond du jour choisi, jours fériés) est posé dès le glissé, pas seulement au 2e dessin. Chaque module s'inscrit dans window.__voisinDeco. */
     if (mode !== "mois") { const jv = mode === "3j" ? plusJours(S.jour, 3 * d) : plusJours(S.jour, 7 * d); (window.__voisinDeco || []).forEach(fn => { try { fn(el, jv, rdv); } catch (x) { console.error(x); } }); }
@@ -751,7 +754,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     G.x1 = x;
     const dx = (x - G.x0) / G.ech, d = dx < 0 ? 1 : -1;
     G.dx = dx;
-    if (!G.v[d]) G.v[d] = voisin(G.z, d);
+    if (!G.v[d]) G.v[d] = voisin(G.z, d, dx + d * G.pas);
     deplace(G.z, dx);
     [1, -1].forEach(s => { const n = G.v[s]; if (!n) return; n.el.style.visibility = s === d ? "" : "hidden"; deplace(n.el, dx + s * G.pas); });
   };
@@ -764,7 +767,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     const t = quand == null ? g.pts[g.pts.length - 1][1] : quand, pts = g.pts.filter(p => t - p[1] < 110), a = pts[0], b = pts[pts.length - 1];
     const vit = a && b && b[1] > a[1] ? (b[0] - a[0]) / g.ech / (b[1] - a[1]) : 0, d = g.dx < 0 ? 1 : -1, loin = Math.abs(g.dx);
     const va = !annule && (loin > Math.min(72, g.pas * .22) ? vit * d < .3 : loin > 18 && (-vit * d > .4 || (vit * d <= 0 && t - g.t0 < 250)));
-    if (va && !g.v[d]) { g.v[d] = voisin(g.z, d); deplace(g.v[d].el, g.dx + d * g.pas); g.v[d].el.offsetWidth; }
+    if (va && !g.v[d]) { g.v[d] = voisin(g.z, d, g.dx + d * g.pas); deplace(g.v[d].el, g.dx + d * g.pas); g.v[d].el.offsetWidth; }
     if (va) g.v[d].el.style.visibility = "";
     /* 12/12 (Marie, vidéo : « 15 rendez-vous » restait écrit sur la nouvelle semaine, puis passait à 18) : le nombre change dès qu'elle lâche */
     if (va && mode !== "mois") {
@@ -794,7 +797,11 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       if (mode === "mois" || MOIS[plusJours(S.lundi, 3).getMonth()] !== nomAvant) E.querySelectorAll('.vue.on[data-p="ag"] .nav-sem').forEach(x => x.classList.add(d > 0 ? "sa-d" : "sa-g"));
       if (mode !== "mois") recharge();
     };
-    minuteur = setTimeout(() => finit && finit(), ms);
+    /* 17/12 (vidéos de Marie : la semaine arrivait, puis sautait d'une colonne d'un coup) : sur l'iPhone le glissé démarre parfois un peu en
+       retard ; on attend qu'il soit VRAIMENT fini (transitionend) avant de redessiner, le minuteur ne sert que de secours. */
+    const fin0 = finit, fini = e => { if (e && (e.target !== g.z || e.propertyName !== "transform")) return; g.z.removeEventListener("transitionend", fini); if (finit === fin0) fin0(); };
+    g.z.addEventListener("transitionend", fini);
+    minuteur = setTimeout(() => fini(), ms + 250);
   };
   const recharge = async () => {
     const moi = ++demande, lundi = +S.lundi;
