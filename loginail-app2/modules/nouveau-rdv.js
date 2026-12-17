@@ -19,9 +19,14 @@
    06/12 (suite de D222 : une seule fiche partout) : la fiche cliente (« Prendre un rendez-vous », et « Lui proposer » de « Elles devraient revenir »),
    la liste d'attente (« Elle a dit oui ») et Mes dispos (« Noter le RDV ») ouvrent AUSSI cette fiche, déjà remplie :
    ouvreNouveauRdv(depart, jour, minutes, { cli, presta, jourChoisi, note, apres }) ; voir dejaRempli().
-   Chargé JUSTE APRÈS app2.js : son toucher du « + » passe avant celui de plus-quand.js et d'agenda-vues.js. */
+   Chargé JUSTE APRÈS app2.js : son toucher du « + » passe avant celui de plus-quand.js et d'agenda-vues.js.
+   16/12 (Marie, D318 « A 2 », remplace la grille de D223 / D231 et la ligne de D285) : la prestation = UNE carte blanche, toujours au même endroit,
+   sous « Prestation ». Sans cliente : grisée, « D'abord la cliente ». Cliente déjà venue : elle se remplit sur place (sa dernière prestation).
+   Nouvelle cliente : elle s'ouvre toute seule. Touchée : la liste se déplie DANS la carte (5 lignes : la sienne, la choisie, les plus faites ;
+   puis « Autres prestations » qui ouvre sur place une recherche + le reste par Mains / Pieds / Dépose / Autres). Maquette :
+   site/idees/presta-rdv-1612/choisie-A-icone2.html. */
 (function () {
-  const J = 864e5, PAS = 30, MAX = 6, GARDE = 5;
+  const J = 864e5, PAS = 30, GARDE = 5;
   const JC = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
   const MC = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
   const ML = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
@@ -31,7 +36,10 @@
     cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
     ga: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     dr: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
-    vernis: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v4H9zM8 7h8l1 3v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9z"/></svg>',
+    /* 16/12 (D318, icône n° 2) : le flacon de vernis redessiné : bouchon haut et fin, col, flacon arrondi */
+    vernis: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="10" y="2.5" width="4" height="7" rx="1.2"/><path d="M8.5 9.5h7v2h-7z"/><rect x="6" y="11.5" width="12" height="10" rx="3.2"/></svg>',
+    bas: '<svg class="nr-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+    coche: '<svg class="nr-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
     suivant: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4.5V8h-3.5"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     perso: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.3-3.4 4-5 7-5s5.7 1.6 7 5"/></svg>',
@@ -175,7 +183,7 @@
   function neuf(depart, jour, m) {
     const a0 = auj0(); let lundi = lundiDe(a0); if (pj(lundi, 5) < a0) lundi = pj(lundi, 7);   /* dimanche : la semaine qui vient */
     V = { depart, cli: null, cherche: "", p: null, plus: [], prestaOuverte: false, lundi, jour: null, heure: null, cal: false, calMois: null,
-      autreHeure: false, rouvre: false, conflit: false, enCours: false, tout: false, q: "", note: "", apres: null, perso: false, pd: null, quoi: "", pv: false };
+      autreHeure: false, rouvre: false, conflit: false, enCours: false, autres: false, q: "", note: "", apres: null, perso: false, pd: null, quoi: "", pv: false };
     if (depart === "heure" && jour) { V.jour = jourDe(jour); V.heure = m; V.lundi = lundiDe(V.jour); }
     const b = bases(); if (b.length === 1) V.p = b[0];   /* D223 : une seule prestation → choisie toute seule */
   }
@@ -256,14 +264,14 @@
       <div class="nr-durees">${DUREES.map(x => `<button type="button" class="nr-case${V.pd === x[0] ? " on" : ""}" data-nr="pd" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
   }
 
-  function visibles() {   /* D223 : toutes si ≤ 6 ; sinon l'habituelle + les plus faites + « Autres prestations » (D231 : la grille se déplie sur place) */
-    const N = compte(), L = P(), hb = V.cli && habituelleDe(V.cli), h = hb ? hb.i : null;
+  /* 16/12 (D318) : la liste courte = 5 lignes : sa dernière prestation, puis celle qui est choisie (si autre), puis les plus faites (3 derniers mois) ;
+     le reste (« Autres prestations ») dans l'ordre des plus faites. 5 prestations ou moins : toutes, sans « Autres prestations ». */
+  function listes() {
+    const N = compte(), L = P(), hb = V.cli && !V.cli.neuve ? habituelleDe(V.cli) : null;
     const tous = bases().slice().sort((a, b) => (N[L[b].nom] || 0) - (N[L[a].nom] || 0) || a - b);
-    if (tous.length <= MAX || V.deplie) return { liste: h != null ? [h].concat(tous.filter(i => i !== h)) : tous, voir: false, h };
-    let top = tous.slice(0, GARDE);
-    if (h != null) top = [h].concat(top.filter(i => i !== h)).slice(0, GARDE);
-    if (V.p != null && !top.includes(V.p)) top = [V.p].concat(top).slice(0, GARDE);
-    return { liste: top, voir: true, h };
+    const court = []; if (hb) court.push(hb.i); if (V.p != null && !court.includes(V.p)) court.push(V.p);
+    tous.forEach(i => { if (court.length < GARDE && !court.includes(i)) court.push(i); });
+    return { court, reste: tous.filter(i => !court.includes(i)), hb };
   }
   /* 14/12 (idées des vidéos de Marie, « un écran vide dit quoi faire ») : aucune prestation → avant, « Ajoute tes prestations dans Réglages. »
      (une impasse : c'est la 1re chose que fait une pro toute neuve avec « Ajouter un rendez-vous » de l'Accueil). Maintenant elle écrit
@@ -308,14 +316,40 @@
     if (!L.length) return blocPremiere();
     const NC = compte(), pl = plusL().slice().sort((a, b) => (NC[L[b].nom] || 0) - (NC[L[a].nom] || 0) || a - b).slice(0, 3);
     V.plus.forEach(i => { if (!pl.includes(i)) pl.push(i); });
-    const petits = V.p != null && pl.length ? `<div class="nr-petits nr-ap">${pl.map(i => `<button type="button" class="nr-pe${V.plus.includes(i) ? " on" : ""}" data-nr="plus" data-i="${i}" aria-pressed="${V.plus.includes(i)}">+ ${esc(String(L[i].nom).replace(/\s*\(par ongle\)/i, ""))}<em>${L[i].prix != null ? esc(euros(L[i].prix)) : ""}</em></button>`).join("")}</div>` : "";
-    if (V.p != null && !V.prestaOuverte) return `<div class="nr-sous nr-pt-t nr-ap"><b>Prestation : <strong>${esc(L[V.p].nom)}</strong></b><span>${esc(dur(duree()))} · ${esc(euro(prix()))}${n > 1 ? '<button type="button" class="nr-lien" data-nr="presta-change">Changer</button>' : ""}</span></div>${petits}`;
+    /* les petits plus sous la carte, cachés pendant que la liste est ouverte (D318 : inchangés) */
+    const petits = V.p != null && V.cli && pl.length ? `<div class="nr-petits${V.prestaOuverte ? " nr-cache" : ""}">${pl.map(i => `<button type="button" class="nr-pe${V.plus.includes(i) ? " on" : ""}" data-nr="plus" data-i="${i}" aria-pressed="${V.plus.includes(i)}">+ ${esc(String(L[i].nom).replace(/\s*\(par ongle\)/i, ""))}<em>${L[i].prix != null ? esc(euros(L[i].prix)) : ""}</em></button>`).join("")}</div>` : "";
     if (!n) return petits;
-    const { liste, voir, h } = visibles(), cases = liste.map(i => ({ i })); if (voir) cases.push({ voir: true });
-    return `<div class="nr-sous"><b>La prestation</b><span></span></div>
-      <div class="nr-grille">${cases.map((x, k) => { const large = k === cases.length - 1 && cases.length % 2 === 1 ? " large" : "";
-        if (x.voir) return `<button type="button" class="nr-case voir${large}" data-nr="voir">Autres prestations</button>`;
-        return `<button type="button" class="nr-case${V.p === x.i ? " on" : ""}${large}${V.vientDeDeplier && k >= GARDE ? " nr-ap" : ""}" data-nr="presta" data-i="${x.i}">${esc(L[x.i].nom)}${h === x.i ? '<span class="nr-hab">comme avant</span>' : ""}</button>`; }).join("")}</div>${petits}`;
+    return `<div class="nr-sous nr-pt-t"><b>Prestation</b></div>${carte()}${petits}`;
+  }
+  /* 16/12 (D318) : LA carte de la prestation (toujours au même endroit) : son en-tête (icône flacon + nom + « durée · prix · comme la dernière fois »
+     + ⌄), et dessous la liste qui se déplie DANS la carte (grid-template-rows 0fr → 1fr). */
+  const ouvrable = () => !!V.cli && bases().length > 1;
+  function carte() {
+    const L = P(), seule = bases().length === 1, fixe = !V.cli && V.p != null && V.prestaFixe;
+    const vide = !V.cli && !fixe, ouv = ouvrable() && V.prestaOuverte;
+    let t;
+    if (vide) t = `<b>D’abord la cliente</b>`;
+    else if (V.p == null) t = `<b>Choisis la prestation</b><small>touche celle qu’elle veut</small>`;
+    else { const ca = commeAvant(), der = /^Comme la dernière/.test(ca);
+      t = `<b>${esc(nomPresta(titre()))}</b><small>${esc(dur(duree()))} · ${esc(euro(prix()))}${der ? " · <em>comme la dernière fois</em>" : ""}</small>`; }
+    const fondu = V.anime ? " nr-fondu" : "";
+    const tete = `<span class="nr-ic">${ico.vernis}</span><span class="t${fondu}">${t}</span>${ouvrable() ? ico.bas : ""}`;
+    const haut = ouvrable() ? `<button type="button" class="nr-choix" data-nr="presta-carte" aria-expanded="${ouv}">${tete}</button>`
+      : `<div class="nr-choix"${vide ? ' aria-disabled="true"' : ""}>${tete}</div>`;
+    return `<div class="nr-carte${ouv ? " ouverte" : ""}${vide ? " vide" : ""}${seule ? " seule" : ""}">${haut}${ouvrable() ? `<div class="nr-depli"><div><div class="nr-pl">${listeCarte()}</div></div></div>` : ""}</div>`;
+  }
+  /* une ligne de la liste : nom + durée dessous (« · la dernière fois » en vert pour la sienne), prix à droite, coche sur la choisie */
+  function lignePresta(i, hb) {
+    const p = P()[i], on = V.p === i, sienne = hb && hb.i === i;
+    return `<button type="button" class="nr-l${on ? " on" : ""}" data-nr="presta" data-i="${i}" aria-pressed="${on}"><span class="n"><b>${esc(nomPresta(p.nom))}</b><small>${esc(dur(+p.duree || 60))}${sienne ? ` · <em>${hb.derniere ? "la dernière fois" : "le " + esc(dateCourte(hb.quand))}</em>` : ""}</small></span><span class="p">${esc(euro(p.prix))}</span>${ico.coche}</button>`;
+  }
+  /* la liste dans la carte : les 5 + « Autres prestations » ; ouverte : la case « Chercher une prestation » à sa place, puis le reste par famille */
+  function listeCarte() {
+    const { court, reste, hb } = listes(), cherche = V.autres && sansAcc(V.q);
+    let h = `<div class="nr-cinq"${cherche ? " hidden" : ""}>${court.map(i => lignePresta(i, hb)).join("")}</div>`;
+    if (!reste.length) return h;
+    if (!V.autres) return h + `<button type="button" class="nr-autres" data-nr="autres" aria-expanded="false"><span>Autres prestations</span>${ico.bas}</button>`;
+    return h + `<label class="nr-cp nr-ap">${ico.loupe}<input id="nr-cherche-p" type="text" placeholder="Chercher une prestation" value="${esc(V.q)}" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Chercher une prestation"></label><div class="nr-tl nr-ap">${listeTout()}</div>`;
   }
 
   function blocJours() {
@@ -376,11 +410,9 @@
      Avant : un seul billet blanc (nom + « 1re visite faite », puis la prestation sous une petite phrase verte). */
   const nomPresta = t => String(t || "").replace(/\s+-\s+(\S)/g, (m, l) => ", " + l.toLowerCase());   /* « Pose gel - Remplissage » → « Pose gel, remplissage » */
   function carteResume() {
-    const c = V.cli, p = laP();
-    let h = `<div class="nr-haut nr-ap"><button type="button" class="nr-qui" data-nr="autre-cli"><span class="t"><b class="nr-nomg">${esc(nomPlein(c))}</b>${c.neuve ? "<small>Nouvelle cliente</small>" : ""}</span><span class="nr-chg">Changer</span></button>`;
-    const ca = commeAvant();
-    if (p && !V.prestaOuverte) h += `<button type="button" class="nr-lg nr-pres" data-nr="presta-change"><span class="nr-ic">${ico.vernis}</span><span class="t"><b>${esc(nomPresta(titre()))}</b><small>${esc(dur(duree()))}, ${esc(euro(prix()))}${ca ? ", comme la dernière fois" : ""}</small></span>${ico.dr}</button>`;
-    return h + `</div>`;
+    /* 16/12 (D318) : la prestation n'est plus ici : c'est la carte de blocPresta(), sous « Prestation », la même qu'avant la cliente */
+    const c = V.cli;
+    return `<div class="nr-haut nr-ap"><button type="button" class="nr-qui" data-nr="autre-cli"><span class="t"><b class="nr-nomg">${esc(nomPlein(c))}</b>${c.neuve ? "<small>Nouvelle cliente</small>" : ""}</span><span class="nr-chg">Changer</span></button></div>`;
   }
   /* 14/12 (Marie : « quand tu cliques sur prendre un rendez-vous, directement […] prendre le suivant comme à ses habitudes, 3 semaines jour pour jour », D285) :
      quand elle a déjà un rendez-vous prévu, « Le suivant, comme d'habitude » au-dessus du jour (calcul de modules/le-suivant.js : son rythme, même heure si libre) ;
@@ -407,7 +439,7 @@
     if (V.perso) return basPerso();
     const ok = V.cli && (V.p != null || !bases().length) && V.jour && V.heure != null;
     if (V.conflit) return `<div class="nr-q"><b>Cette heure vient d’être prise.</b><span>Tu veux noter ce rendez-vous quand même ?</span><div><button type="button" data-nr="conflit-non">Non</button><button type="button" class="oui" data-nr="conflit-oui">Oui, le noter</button></div></div>`;
-    const t = !V.cli ? "Choisis la fiche" : V.p == null && bases().length ? "Choisis la prestation" : !V.jour ? "Choisis le jour" : V.heure == null ? "Choisis l’heure" : "";
+    const t = !V.cli ? "Choisis la cliente" : V.p == null && bases().length ? "Choisis la prestation" : !V.jour ? "Choisis le jour" : V.heure == null ? "Choisis l’heure" : "";
     if (!ok) return `<button type="button" class="nr-noter attend" data-nr="noter" aria-disabled="true">${t}</button>`;
     const nom = V.cli.neuve ? String(V.cli.nom).split(" ")[0] : prenomDe(V.cli), p = laP();
     return `<button type="button" class="nr-noter" data-nr="noter">${V.enCours ? "Un instant…" : "Noter le rendez-vous"}${ESSAI === "1" ? "" : `<small>${esc([nom, p && p.nom, court(V.jour) + " à " + hDit(V.heure)].filter(Boolean).join(" · "))}</small>`}</button>`;
@@ -418,12 +450,17 @@
     if (!ok) return `<button type="button" class="nr-noter attend" data-nr="noter" aria-disabled="true">${V.pd == null ? "Choisis combien de temps" : !V.jour ? "Choisis le jour" : "Choisis l’heure"}</button>`;
     return `<button type="button" class="nr-noter" data-nr="noter">${V.enCours ? "Un instant…" : "Noter le rendez-vous perso"}<small>${esc([V.quoi.trim() || "Perso", court(V.jour) + (tj ? "" : " à " + hDit(V.heure)), pdNom().toLowerCase()].join(" · "))}</small></button>`;
   }
+  /* « Autres prestations » ouvert (D318) : rien de tapé = le reste rangé par Mains / Pieds / Dépose / Autres ;
+     quelque chose de tapé = TOUTES les prestations qui vont (sans accents), les 5 du haut comprises */
   function listeTout() {
-    const L = P(), q = sansAcc(V.q), hb = V.cli && habituelleDe(V.cli), N = compte();
-    const res = bases().filter(i => !q || sansAcc(L[i].nom).split(/[\s\-’']+/).some(m => m.startsWith(q)) || sansAcc(L[i].nom).includes(q));
-    if (!res.length) return `<div class="nr-vide c">Aucune prestation « ${esc(V.q)} »</div>`;
-    return GROUPES.map(g => { const l = res.filter(i => groupe(L[i]) === g).sort((a, b) => (N[L[b].nom] || 0) - (N[L[a].nom] || 0) || a - b); if (!l.length) return "";
-      return `<div class="nr-groupe">${g}</div><div class="nr-liste">${l.map(i => `<button type="button" class="nr-ligne${V.p === i ? " on" : ""}" data-nr="choisit" data-i="${i}"><span class="nom">${esc(L[i].nom)}${hb && hb.i === i ? '<span class="nr-hab">comme avant</span>' : ""}</span><span class="det">${esc(dur(+L[i].duree || 60))} · ${esc(euro(L[i].prix))}</span></button>`).join("")}</div>`; }).join("");
+    const L = P(), q = sansAcc(V.q), { reste, hb } = listes(), N = compte();
+    if (q) {
+      const res = bases().filter(i => sansAcc(L[i].nom).split(/[\s\-’',]+/).some(m => m.startsWith(q)) || sansAcc(L[i].nom).includes(q))
+        .sort((a, b) => (N[L[b].nom] || 0) - (N[L[a].nom] || 0) || a - b);
+      return res.length ? res.map(i => lignePresta(i, hb)).join("") : `<div class="nr-rien">Aucune prestation « ${esc(V.q.trim())} »</div>`;
+    }
+    return GROUPES.map(g => { const l = reste.filter(i => groupe(L[i]) === g); if (!l.length) return "";
+      return `<div class="nr-groupe">${g}</div>${l.map(i => lignePresta(i, hb)).join("")}`; }).join("");
   }
 
   const fiche = () => E.querySelector(".feuille .fc > .nr");
@@ -432,7 +469,7 @@
     const corps = nr.querySelector(".nr-corps"), sc = E.querySelector(".feuille"), haut = sc ? sc.scrollTop : 0;
     const petite0 = V.depart === "heure" && !V.rouvre && V.jour && V.heure != null;
     let h;
-    if (ESSAI === "1" && V.cli && !V.perso) h = carteResume() + (laP() && !V.prestaOuverte ? blocPresta().replace(/^[\s\S]*?(<div class="nr-petits)/, "$1").replace(/^<div class="nr-sous[\s\S]*$/, "") : blocPresta()) + (petite0 ? quandBillet() : "");
+    if (ESSAI === "1" && V.cli && !V.perso) h = carteResume() + blocPresta() + (petite0 ? quandBillet() : "");
     else h = blocCliente() + (V.perso ? "" : blocPresta());
     /* 06/12 (Marie : « quand je clique déjà sur le jour, ça sert à rien de l'ouvrir en grand ») : le jour et l'heure sont déjà choisis →
        la fenêtre prend seulement la hauteur de ce qu'elle contient (comme la liste d'attente vide) ; « Changer » → elle redevient grande */
@@ -446,14 +483,75 @@
     if (sc) sc.classList.toggle("nr-cherche", !!(petite && V.rech));
     if (petite && ESSAI === "1" && V.cli && !V.perso) {}
     else if (petite) h += `<div class="nr-sous"><b>Quand</b></div><div class="nr-res">${ico.cal}<b>${esc(court(V.jour))} à ${hDit(V.heure)}<small>l’heure que tu as touchée</small></b><button type="button" class="nr-lien" data-nr="rouvre">Changer</button></div>`;
-    else h += (laP() && !V.prestaOuverte ? ligneSuivant() : "") + blocJours() + blocJournee();
-    corps.innerHTML = h; entete();
+    else h += (laP() ? ligneSuivant() : "") + blocJours() + blocJournee();
+    corps.innerHTML = h; entete(); V.anime = false;
     nr.querySelector(".nr-bas").innerHTML = bas();
     const no = nr.querySelector(".nr-note"); if (no) { no.hidden = !V.note; no.textContent = V.note; }
-    const t = nr.querySelector(".nr-tout"); t.classList.toggle("on", V.tout);
-    if (V.tout) t.querySelector(".nr-tl").innerHTML = listeTout();
     if (sc) sc.scrollTop = haut;
     if (focus) { const i = nr.querySelector("#nr-cli"); if (i) { i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) {} } }
+  }
+  /* ---------- 16/12 (D318) : la carte de la prestation s'ouvre et se ferme SUR PLACE (sans tout redessiner : la liste se déplie sous le doigt) ---------- */
+  const laCarte = () => fiche() && fiche().querySelector(".nr-carte");
+  /* la liste dépasse en bas (sous le bouton « Noter ») : la fenêtre défile doucement pour la montrer, sans faire sortir le haut de la carte */
+  function montreCarte(quoi) {
+    const c = laCarte(), sc = E.querySelector(".feuille.nr-f"); if (!c || !sc) return;
+    const choix = c.querySelector(".nr-choix"), dedans = c.querySelector(".nr-depli>div"), b = fiche().querySelector(".nr-bas");
+    const rc = c.getBoundingClientRect(), rs = sc.getBoundingClientRect();
+    const fin = quoi ? quoi.getBoundingClientRect().bottom : rc.top + choix.offsetHeight + (dedans ? dedans.scrollHeight : 0);
+    const limite = Math.min(rs.bottom, b ? b.getBoundingClientRect().top + 8 : rs.bottom);
+    if (fin <= limite) return;
+    const d = Math.min(fin - limite + 12, rc.top - rs.top - 56);   /* le haut de la carte reste visible */
+    if (d > 0) sc.scrollBy({ top: d, behavior: reduit() ? "auto" : "smooth" });
+  }
+  function bascule(ouvre, apres) {
+    const c = laCarte(); if (!c || !ouvrable()) return;
+    V.prestaOuverte = ouvre;
+    if (ouvre) { const pl = c.querySelector(".nr-pl"); if (pl) pl.innerHTML = listeCarte(); }   /* la liste repart des 5 (ou de la recherche gardée) */
+    c.classList.toggle("ouverte", ouvre);
+    const ch = c.querySelector(".nr-choix"); if (ch) ch.setAttribute("aria-expanded", ouvre);
+    const pe = fiche().querySelector(".nr-petits"); if (pe) pe.classList.toggle("nr-cache", ouvre);
+    /* après le gros du dépliage (sinon la fenêtre ne peut pas encore défiler assez : la liste n'a pas sa hauteur) */
+    if (ouvre) setTimeout(() => { if (V && V.prestaOuverte) montreCarte(); }, apres || (reduit() ? 0 : 200));
+    else { const a = document.activeElement; if (a && a.id === "nr-cherche-p") a.blur(); V.autres = false; V.q = ""; }
+  }
+  /* la cliente vient d'être choisie et rien n'est encore choisi (nouvelle cliente, ou pas de dernière visite) : la carte s'ouvre toute seule, en se dépliant */
+  function ouvreSiRien() {
+    if (!V || V.perso || !V.cli || V.p != null || !ouvrable()) return;
+    V.prestaOuverte = false; dessine();
+    /* le défilement attend que remetVue() ait remis la fenêtre en haut (clavier fermé, 350 ms) */
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (V && V.p == null) bascule(true, 420); }));
+  }
+  /* une ligne touchée : la coche tout de suite, puis 0,16 s après la carte se referme et montre la nouvelle prestation */
+  function choisitPresta(i) {
+    const c = laCarte(); if (!c) return;
+    c.querySelectorAll(".nr-l").forEach(l => { const on = +l.dataset.i === i; l.classList.toggle("on", on); l.setAttribute("aria-pressed", on); });
+    const a = document.activeElement; if (a && a.id === "nr-cherche-p") a.blur();
+    if (V.attendChoix) clearTimeout(V.attendChoix);
+    V.attendChoix = setTimeout(() => {
+      if (!V) return; V.attendChoix = 0;
+      V.prestaFixe = false; V.p = i; V.plus = []; sortHeure();
+      V.prestaOuverte = true; V.anime = true; dessine();   /* dessinée encore ouverte… */
+      const n = laCarte(); V.prestaOuverte = false; V.autres = false; V.q = "";
+      if (!n) return;
+      void n.offsetHeight; n.classList.remove("ouverte");   /* …puis elle se referme (0,3 s) */
+      const ch = n.querySelector(".nr-choix"); if (ch) ch.setAttribute("aria-expanded", "false");
+      const pe = fiche().querySelector(".nr-petits"); if (pe) { pe.classList.remove("nr-cache"); pe.classList.add("nr-ap"); }
+    }, reduit() ? 0 : 160);
+  }
+  /* « Autres prestations » : la case « Chercher une prestation » à sa place, puis le reste par famille (la carte grandit sur place) */
+  function ouvreAutres() {
+    const c = laCarte(), pl = c && c.querySelector(".nr-pl"); if (!pl) return;
+    V.autres = true; V.q = ""; pl.innerHTML = listeCarte();
+    const cp = pl.querySelector(".nr-cp"); if (cp) setTimeout(() => montreCarte(cp.nextElementSibling && cp.nextElementSibling.querySelector(".nr-l") || cp), 30);
+  }
+  /* une lettre tapée : seule la liste sous la case change (la case et le clavier ne bougent pas) ; la case reste à sa place à l'écran si possible */
+  function chercheP(v) {
+    const c = laCarte(), pl = c && c.querySelector(".nr-pl"), i = pl && pl.querySelector("#nr-cherche-p"), sc = E.querySelector(".feuille.nr-f");
+    V.q = v; if (!pl || !i) return;
+    const y0 = i.getBoundingClientRect().top;
+    const cinq = pl.querySelector(".nr-cinq"); if (cinq) cinq.hidden = !!sansAcc(V.q);
+    const tl = pl.querySelector(".nr-tl"); if (tl) tl.innerHTML = listeTout();
+    const d = i.getBoundingClientRect().top - y0; if (sc && d) sc.scrollTop += d;
   }
   /* 14/12 (Marie : « j'ai appuyé sur un prénom, mon téléphone s'est mis en grand et je ne vois plus le prénom ») : sur iPhone, le clavier
      était encore ouvert quand la case « Tape son prénom » disparaissait (remplacée par la carte de la cliente) → l'iPhone gardait l'écran
@@ -473,15 +571,14 @@
     /* 09/12 soir : ouverte depuis la fiche d'une cliente → la flèche de retour ramène à SA fiche (sinon elle ferme, comme la croix) */
     const deFiche = o && o.cli && !o.cli.neuve && E.classList.contains("fe") && E.querySelector('.feuille .fc [data-fi="prdv"]') ? o.cli.id : null;
     neuf(depart, jour, m); dejaRempli(o); V.retourFiche = deFiche;
-    ouvre(`<div class="nr"><div class="nr-tete"><h3>Nouveau rendez-vous</h3></div><p class="nr-note" hidden></p><div class="nr-corps"></div><div class="nr-bas"></div>
-      <div class="nr-tout" aria-hidden="true"><div class="nr-tete"><h3>Toutes les prestations</h3><button type="button" class="nr-x" data-nr="ferme-tout" aria-label="Fermer">${ico.x}</button></div>
-      <label class="nr-champ">${ico.loupe}<input id="nr-cherche-p" type="text" placeholder="Chercher une prestation" autocomplete="off" aria-label="Chercher une prestation"></label><div class="nr-tl"></div></div></div>`);
+    ouvre(`<div class="nr"><div class="nr-tete"><h3>Nouveau rendez-vous</h3></div><p class="nr-note" hidden></p><div class="nr-corps"></div><div class="nr-bas"></div></div>`);
     const f = E.querySelector(".feuille"); if (f) f.classList.add("nr-f");
     /* 09/12 soir (Marie : « une flèche en haut à gauche, exactement comme font Apple ») : la croix devient une flèche de retour, en haut à gauche */
     /* 14/12 (Marie : « à gauche, c'est toujours la flèche pour revenir en arrière, et à droite, c'est la croix ») : la croix RESTE une croix, à droite ;
        la flèche ‹ à gauche est posée par fleche-retour.js seulement quand on vient d'une autre fenêtre (fiche d'une cliente, « Une place pour… »),
        et elle y ramène. Ouverte depuis le Planning ou l'Accueil : la croix seule. (Avant : la croix devenait une flèche et il n'y avait plus de croix.) */
     dessine();
+    if (o && o.cli) ouvreSiRien();   /* 16/12 (D318) : sa fiche, sans dernière prestation : la carte s'ouvre toute seule */
   }
   window.ouvreNouveauRdv = ouvrir;
   /* 16/12 (Marie : « quand je fais retour, ça doit me remettre sur Nouveau rendez-vous, [la cliente], la prestation, et Quand ») :
@@ -659,21 +756,21 @@
     const a = b.dataset.nr, i = +b.dataset.i;
     if (a === "cli") {
       const c = (S.clientes || []).find(x => String(x.id) === b.dataset.id); if (!c) return;
-      fermeClavier(); choisitCli(c); sortHeure(); dessine(); remetVue(); return;
+      fermeClavier(); choisitCli(c); sortHeure(); V.anime = V.p != null; dessine(); remetVue(); ouvreSiRien(); return;
     }
-    if (a === "nouvelle") { const nom = V.cherche.trim(); if (!nom) return; fermeClavier(); V.cli = { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) }; V.cherche = ""; dessine(); remetVue(); return; }
+    if (a === "nouvelle") { const nom = V.cherche.trim(); if (!nom) return; fermeClavier(); V.cli = { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) }; V.cherche = ""; dessine(); remetVue(); ouvreSiRien(); return; }
     /* 12/12 : changer de cliente efface la prestation qui venait d'elle (« comme avant ») ; celle que la pro a choisie elle-même reste */
-    if (a === "autre-cli") { if (!V.prestaFixe && V.cli && commeAvant() && bases().length > 1) { V.p = null; V.plus = []; V.prestaOuverte = false; } V.cli = null; V.cherche = ""; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(true); return; }
+    if (a === "autre-cli") { if (!V.prestaFixe && V.cli && commeAvant() && bases().length > 1) { V.p = null; V.plus = []; } V.prestaOuverte = false; V.autres = false; V.q = ""; V.cli = null; V.cherche = ""; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(true); return; }
     if (a === "mode-cli") { if (!V.perso) return; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(); const q = nr.querySelector("#nr-cli"); if (q && b.classList.contains("nr-pil")) q.focus({ preventScroll: true }); return; }
     if (a === "perso" || a === "mode-perso") { if (V.perso) return; V.perso = true; V.cli = null; V.cherche = ""; dessine(); const q = nr.querySelector("#nr-quoi"); if (q) q.focus({ preventScroll: true }); return; }
     if (a === "pd") { const v = b.dataset.v; V.pd = /^\d+$/.test(v) ? +v : v; V.conflit = false; if (V.pd !== "jour") sortHeure(); dessine(); return; }
     if (a === "p1-d") { if (V.p1) { V.p1.d = i; dessine(); } return; }
     if (a === "p1-ok") { premiere(); return; }
     if (a === "p1-site") { if (typeof feuillePrestas === "function") feuillePrestas(); return; }
-    if (a === "presta-change") { V.prestaOuverte = true; dessine(); return; }
-    if (a === "presta" || a === "choisit") { V.prestaFixe = false; V.p = i; V.plus = []; V.prestaOuverte = false; V.tout = false; sortHeure(); dessine(); return; }
-    if (a === "voir") { V.deplie = true; V.vientDeDeplier = true; dessine(); V.vientDeDeplier = false; return; }   /* D231 : sur place, pas de page à part */
-    if (a === "ferme-tout") { V.tout = false; dessine(); return; }
+    /* 16/12 (D318) : toucher la carte l'ouvre ; retouchée ouverte, elle se referme */
+    if (a === "presta-carte") { bascule(!V.prestaOuverte); return; }
+    if (a === "presta") { choisitPresta(i); return; }
+    if (a === "autres") { ouvreAutres(); return; }
     if (a === "plus") { V.plus = V.plus.includes(i) ? V.plus.filter(x => x !== i) : V.plus.concat(i); sortHeure(); dessine(); return; }
     if (a === "sem") { changeSemaine(+b.dataset.v); return; }
     if (a === "cal") { V.cal = !V.cal; V.calMois = null; dessine(); return; }
@@ -695,7 +792,7 @@
     if (a === "conflit-non") { V.conflit = false; V.heure = null; dessine(); return; }
     if (a === "conflit-oui") { noter(true); return; }
     if (a === "noter") {
-      if (b.classList.contains("attend")) { const z = nr.querySelector(V.perso ? (V.pd == null ? ".nr-durees" : !V.jour ? ".nr-bande" : ".nr-journee") : !V.cli ? ".nr-champ,.nr-res" : V.p == null ? ".nr-grille" : !V.jour ? ".nr-bande" : ".nr-journee");
+      if (b.classList.contains("attend")) { const z = nr.querySelector(V.perso ? (V.pd == null ? ".nr-durees" : !V.jour ? ".nr-bande" : ".nr-journee") : !V.cli ? ".nr-champ,.nr-res" : V.p == null ? ".nr-carte" :!V.jour ? ".nr-bande" : ".nr-journee");
         if (z) { z.classList.remove("nr-secoue"); void z.offsetWidth; z.classList.add("nr-secoue"); z.scrollIntoView({ block: "center", behavior: reduit() ? "auto" : "smooth" }); } return; }
       noter(false); return;
     }
@@ -705,7 +802,7 @@
     if (e.target.id === "nr-cli") { V.cherche = e.target.value; const l = fiche() && fiche().querySelector(".nr-cli-l"); if (l) l.innerHTML = clientesTrouvees(); else dessine(true); }
     else if (e.target.id === "nr-quoi") { V.quoi = e.target.value; const nb = fiche() && fiche().querySelector(".nr-bas"); if (nb) nb.innerHTML = bas(); }
     else if (e.target.id === "nr-p1-nom" || e.target.id === "nr-p1-prix") { if (!V.p1) return; V.p1[e.target.id === "nr-p1-nom" ? "nom" : "prix"] = e.target.value; if (V.p1.err) { V.p1.err = ""; const m = fiche() && fiche().querySelector(".nr-p1-err"); if (m) m.hidden = true; } }
-    else if (e.target.id === "nr-cherche-p") { V.q = e.target.value; const l = fiche() && fiche().querySelector(".nr-tl"); if (l) l.innerHTML = listeTout(); }
+    else if (e.target.id === "nr-cherche-p") chercheP(e.target.value);
   });
   /* 16/12 : la case « Tape son prénom » touchée → la petite fenêtre s'ouvre en grand (elle monte, 0,28 s) ; quittée sans rien d'écrit → elle redevient petite */
   function cherche(on) {
@@ -841,9 +938,6 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-pil.on .p{opacity:1;transform:none}
 #E .nr-pil:active i{transform:scaleX(1.18)}#E .nr-pil.on:active i{transform:translateX(68px) scaleX(1.18)}
 @media (prefers-reduced-motion:reduce){#E .nr-pil i,#E .nr-pil span{transition:opacity .2s ease}}
-#E .nr-case.voir{background:var(--n9-past,#E6F1FB)!important;color:var(--n9-bleu,#2F4C7A);font-weight:500;text-align:center}
-#E .nr-hab{position:absolute;top:-7px;right:8px;background:${VERT_F};color:${VERT};font-size:10px;font-weight:500;border-radius:999px;padding:1px 6px;line-height:1.4}
-#E .nr-ligne .nr-hab{position:static;margin-left:6px;display:inline-block}
 #E .nr-petits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
 #E .nr-pe{border-radius:12px;padding:8px 4px;font-size:13px;text-align:center;background:var(--n9-past,#E6F1FB)!important;line-height:1.2;min-height:44px;overflow-wrap:anywhere}
 #E .nr-pe em{display:block;font-style:normal;color:var(--n9-gris,#7A8699);font-size:11.5px;margin-top:1px}
@@ -917,23 +1011,8 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-q div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 #E .nr-q button{height:46px;border-radius:23px;background:var(--n9-past,#E6F1FB)!important;font-weight:500}
 #E .nr-q button.oui{background:var(--n9-nuit,#1C2B4B)!important;color:#fff}
-#E .nr-tout{position:fixed;inset:0;z-index:20;background:var(--n9-fond,#F8FBFE);border-radius:28px 28px 0 0;display:flex;flex-direction:column;padding:12px 16px 0;transform:translateY(105%);visibility:hidden;transition:transform .32s cubic-bezier(.32,.72,0,1),visibility 0s .32s}
-#E .nr-tout.on{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.32,.72,0,1),visibility 0s}
-#E .nr-tout .nr-tete{padding-right:0}
-#E .nr-tout h3{font-size:19px!important}
-#E .nr-x{width:34px;height:34px;border-radius:50%;background:var(--n9-past,#E6F1FB)!important;display:grid;place-items:center;flex:none}
-#E .nr-x svg{width:14px;height:14px;stroke-width:2.4}
-#E .nr-tout .nr-champ{margin-top:10px;flex:none}
-#E .nr-tl{flex:1;overflow-y:auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 30px);scrollbar-width:none}
-#E .nr-groupe{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--n9-gris,#7A8699);margin:16px 4px 6px}
-#E .nr-liste{background:#fff;border-radius:16px;overflow:hidden}
-#E .nr-ligne{display:flex;align-items:center;width:100%;text-align:left;padding:11px 14px;border-top:1px solid var(--n9-trait,#E3EAF2)!important;gap:10px;font-size:14.5px;min-height:46px}
-#E .nr-ligne:first-child{border-top:0!important}
-#E .nr-ligne .nom{flex:1;line-height:1.2;min-width:0}
-#E .nr-ligne .det{color:var(--n9-gris,#7A8699);font-size:12.5px;white-space:nowrap}
-#E .nr-ligne.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff}#E .nr-ligne.on .det{color:rgba(255,255,255,.75)}
 @media (max-width:359px){#E .nr h3{font-size:19px!important}#E .nr-bande{gap:3px}#E .nr-j b{font-size:15px}#E .nr-j i{font-size:8.5px}#E .nr-j.autre{font-size:10px}#E .nr-journee{gap:5px}#E .nr-h b{font-size:13.5px}#E .nr-propose button{font-size:13px}#E .nr-sem{font-size:12px;gap:4px}}
-@media (prefers-reduced-motion:reduce){#E .nr-ap,#E .nr-secoue{animation:none}#E .nr-tout,#E .nr-tout.on{transition:none}}`;
+@media (prefers-reduced-motion:reduce){#E .nr-ap,#E .nr-secoue{animation:none}}`;
   st.textContent += `
 /* 14/12 (D285) : le nom en grand, la prestation et « Le suivant » en lignes blanches séparées (!important : la règle générale des boutons de la fenêtre les rendait transparents, Marie : « faut que ce soit en blanc ») */
 #E .nr-haut{margin:16px 0 0}
@@ -951,10 +1030,51 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-lg>svg{width:16px;height:16px;flex:none;fill:none;stroke:#B4BDCB;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-ic{flex:none;width:36px;height:36px;border-radius:10px;background:var(--n9-past,#E6F1FB);display:grid;place-items:center}
 #E .nr-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#E .nr-pres{margin-top:20px}
-#E .nr-haut+.nr-petits{margin-top:10px}
 #E .nr-sous.nr-sv-t{margin:26px 2px 8px}
 #E .nr-sv{margin-bottom:12px}
-@media (prefers-reduced-motion:reduce){#E .nr-lg,#E .nr-qui{transition:none}#E .nr-lg:active{transform:none}}`;
+@media (prefers-reduced-motion:reduce){#E .nr-lg,#E .nr-qui{transition:none}#E .nr-lg:active{transform:none}}
+/* 16/12 (D318) : LA carte de la prestation (maquette site/idees/presta-rdv-1612/choisie-A-icone2.html) */
+#E .nr-haut+.nr-sous{margin-top:22px}
+#E .nr-carte{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(28,43,75,.04)}
+#E .nr .nr-choix{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:13px 14px;text-align:left;color:var(--n9-nuit,#1C2B4B);box-sizing:border-box}
+#E .nr button.nr-choix:active{transform:none;background:#F4F7FA}
+#E .nr-carte .nr-ic{width:34px;height:34px;border-radius:10px;background:var(--n9-past,#E6F1FB);color:var(--n9-nuit,#1C2B4B)}
+#E .nr-carte .nr-ic svg{width:18px;height:18px;stroke-width:1.7}
+#E .nr-choix .t{flex:1;min-width:0}
+#E .nr-choix .t b{display:block;font:500 17px/1.25 Jost,sans-serif;overflow-wrap:break-word}
+#E .nr-choix .t small{display:block;margin-top:1px;font:400 14px/1.35 Jost,sans-serif;color:var(--n9-gris,#6B7588)}
+#E .nr-carte em{font-style:normal;color:${VERT};white-space:nowrap}
+#E .nr-fl{width:16px;height:16px;flex:none;color:#9AA4B4;stroke-width:2.4!important;transition:transform .28s cubic-bezier(.2,.9,.25,1)}
+#E .nr-carte.ouverte .nr-choix .nr-fl{transform:rotate(180deg)}
+#E .nr-carte.vide .nr-choix .t b{color:#9AA4B4;font-weight:400}
+#E .nr-carte.vide .nr-ic{background:#EEF2F7}#E .nr-carte.vide .nr-ic svg{opacity:.35}
+#E .nr-fondu{animation:nr-fondu .22s ease-out}
+@keyframes nr-fondu{from{opacity:0}to{opacity:1}}
+#E .nr-depli{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.9,.25,1)}
+#E .nr-carte.ouverte .nr-depli{grid-template-rows:1fr}
+#E .nr-depli>div{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s .3s}
+#E .nr-carte.ouverte .nr-depli>div{visibility:visible;transition:visibility 0s}
+#E .nr-pl{border-top:1px solid var(--n9-trait,#E3EAF2);padding:4px 0}
+#E .nr .nr-l{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:9px 14px 9px 16px;text-align:left;box-sizing:border-box}
+#E .nr .nr-l:active{transform:none;background:#F4F7FA}
+#E .nr-l .n{flex:1;min-width:0}
+#E .nr-l .n b{display:block;font:400 16px/1.25 Jost,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#E .nr-l .n small{display:block;font-size:13px;line-height:1.3;color:var(--n9-gris,#6B7588)}
+#E .nr-l .p{flex:none;font-size:15px;color:var(--n9-gris,#6B7588);white-space:nowrap}
+#E .nr-ok{width:18px;height:18px;flex:none;stroke-width:2.6!important;color:var(--n9-nuit,#1C2B4B);opacity:0}
+#E .nr-l.on .n b,#E .nr-l.on .p{color:var(--n9-nuit,#1C2B4B);font-weight:500}#E .nr-l.on .nr-ok{opacity:1}
+#E .nr .nr-autres{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;padding:12px 14px 12px 16px;border-top:1px solid var(--n9-trait,#E3EAF2)!important;color:var(--n9-bleu,#2F4C7A);font-size:16px;box-sizing:border-box}
+#E .nr .nr-autres .nr-fl{color:currentColor}
+#E .nr .nr-autres:active{transform:none;background:#F4F7FA}
+#E .nr-cp{display:flex;align-items:center;gap:8px;margin:8px 14px 4px;height:42px;padding:0 12px;border-radius:12px;background:var(--n9-fond,#F3F7FB)}
+#E .nr-cp svg{width:16px;height:16px;flex:none;color:var(--n9-gris,#7A8699);stroke-width:2}
+#E .nr-cp input{flex:1;min-width:0;height:100%;border:0!important;outline:0;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;font:400 16px Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);-webkit-appearance:none;appearance:none}
+#E .nr-cp input::placeholder{color:#9AA4B4}
+#E .nr-groupe{font-size:12px;letter-spacing:.02em;color:var(--n9-gris,#7A8699);padding:10px 14px 2px 16px}
+#E .nr-rien{padding:14px 16px;font-size:15px;color:var(--n9-gris,#7A8699)}
+#E .nr-petits.nr-cache{display:none}
+#E .nr-carte+.nr-petits{margin-top:8px}
+#E .nr-carte+.nr-billet,#E .nr-petits+.nr-billet{margin-top:14px}
+@media (prefers-reduced-motion:reduce){#E .nr-depli,#E .nr-fl,#E .nr-depli>div{transition:none}#E .nr-fondu{animation:none}}`;
   document.head.appendChild(st);
 })();

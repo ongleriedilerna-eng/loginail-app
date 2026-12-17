@@ -111,8 +111,9 @@ html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem>.av-rond:active{opacity:.5}
 html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem>.av-rond svg{width:24px!important;height:24px!important;transform:none!important}
 #E .vue[data-p="ag"] .nav-sem>span>b::after{display:none!important}
 html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem>span{flex:0 1 auto!important}
-html.v9 body #E#E#E .vue[data-p="ag"] .av-tete{position:relative;z-index:2;margin-bottom:-46px!important;pointer-events:none}html.v9 body #E#E#E .vue[data-p="ag"] .av-tete .v-ronds{pointer-events:auto}html.v9 body #E#E#E .vue[data-p="ag"] .av-tete+.nav-sem{padding-right:96px;box-sizing:border-box}
-@media (max-width:350px){html.v9 body #E#E#E .vue[data-p="ag"] .nav-sem.av-ng>span>b{font-size:21px!important}html.v9 body #E#E#E .vue[data-p="ag"] .av-tete+.nav-sem{padding-right:84px}}
+/* 16/12 (Marie : « Décembre toujours aligné avec 16 décembre, Clientèle, Mon site, Réglages ; les horaires en bas, c'est pas grave ») : les boutons du planning restent sur la ligne du haut (comme Clientèle) au lieu de chevaucher le mois → « Décembre » à la même hauteur que les autres titres. */
+html.v9 body #E#E#E .vue[data-p="ag"] .av-tete{position:relative;z-index:2;margin-bottom:-1px!important;pointer-events:none}html.v9 body #E#E#E .vue[data-p="ag"] .av-tete .v-ronds{pointer-events:auto}html.v9 body #E#E#E .vue[data-p="ag"] .av-tete+.nav-sem{padding-right:0;box-sizing:border-box}
+/* 16/12 : sur petit téléphone, le mois garde sa taille (les boutons ne sont plus sur sa ligne) */
 #E .av-g.av-g3{grid-template-columns:26px repeat(3,minmax(0,1fr))}
 #E .av-g3 .av-b{padding:3px 4px 0 6px;border-radius:4px;font-size:11px;line-height:13px}
 #E .av-g3 .av-b>.av-n{font-size:12px}#E .av-g3 .av-b>.av-p{font-size:10.5px}
@@ -381,7 +382,10 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     if (tl) { b.style.setProperty("width", tl + "px", "important"); b.style.setProperty("height", tl + "px", "important"); }
     const titre = v.querySelector(".nav-sem>span b"); if (!titre || !titre.offsetParent) return;
     titre.style.removeProperty("font-size");
-    const borne = b.getBoundingClientRect().left - 10;
+    /* 16/12 : les ronds sont maintenant AU-DESSUS du mois (titre aligné avec Clientèle…) : la borne = le bord droit de la ligne du mois, moins ce qui est visible après lui */
+    const ligne = titre.closest(".nav-sem"), rb = b.getBoundingClientRect(), rt = titre.getBoundingClientRect();
+    let borne = rb.bottom <= rt.top + 4 ? ligne.getBoundingClientRect().right - 10 : rb.left - 10;
+    if (rb.bottom <= rt.top + 4) [...ligne.children].filter(x => x !== titre.parentElement && x.offsetParent && x.getBoundingClientRect().left > rt.left).forEach(x => { borne = Math.min(borne, x.getBoundingClientRect().left - 10); });
     let fs = parseFloat(getComputedStyle(titre).fontSize), n = 0;
     while (titre.getBoundingClientRect().right > borne && fs > 19 && n++ < 24) { fs -= 1; titre.style.setProperty("font-size", fs + "px", "important"); }
   }
