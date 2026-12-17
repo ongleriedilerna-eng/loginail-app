@@ -92,7 +92,12 @@ html body #E .vb-btn.vb-ok .vb-coche path{animation:vb-trace .35s .05s forwards 
 
   /* ---------- 2 · « Enregistrer » / « Valider » ---------- */
   const EST = /^\s*(Enregistrer|Valider)\s*$/;
-  const habille = b => { if (!b.classList.contains("vb-btn") && EST.test(b.textContent)) b.classList.add("vb-btn"); };
+  /* 17/12 (Marie : « le bouton Enregistrer, il change de couleur à chaque fois ») : une fenêtre redessinée (ex. Clientes par jour,
+     à chaque + ou −) recrée son bouton ; l'appli le mesurait AVANT qu'il soit habillé (couleur de .btn), puis la couleur glissait
+     en 0,12 s vers la pilule : un éclair à chaque toucher. Le bouton neuf prend donc sa couleur d'un coup, sans glisser. */
+  const habille = b => { if (b.classList.contains("vb-btn") || !EST.test(b.textContent)) return;
+    b.style.setProperty("transition", "none", "important"); b.classList.add("vb-btn"); void b.offsetWidth;
+    requestAnimationFrame(() => requestAnimationFrame(() => b.style.removeProperty("transition"))); };
   const habilleTout = r => { (r.querySelectorAll ? r : E).querySelectorAll(".feuille button.btn, .vue button.btn, button[data-su$='-ok'], button[data-a$='-ok']").forEach(habille); };
   const O_PTS = '<span class="vb-o vb-pts"><b></b><b></b><b></b></span>';
   const O_OK = '<span class="vb-o vb-cache vb-fait"><svg class="vb-coche" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Enregistré</span>';
