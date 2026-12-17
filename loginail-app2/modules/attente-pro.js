@@ -54,6 +54,7 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
 .at-ch .at-av{transition:background .15s,color .15s}.at-ch.on .at-av{background:var(--v-acc,#B5475E);color:#fff}.at-ch[disabled]{opacity:.45;cursor:default}
 .at-ch .ok{margin-left:auto;color:var(--v-acc,#B5475E);font-size:16px;opacity:0;transition:opacity .15s}.at-ch.on .ok{opacity:1}
 .at-cl:empty{display:none}.at-cl .rien{padding:12px 0;font-size:13px;color:var(--v-doux,#776D64)}
+.at-cl .rien.tvd{text-align:left!important;padding:0 2px 6px!important}   /* 17/12 : « Tu voulais dire ? » à gauche, comme Clientèle et Nouveau rendez-vous */
 .at-sem{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .at-sj{background:#fff;border:0;border-radius:14px;padding:7px 0 6px;font:400 11px Jost,sans-serif;color:var(--v-doux,#776D64);cursor:pointer;transition:background .15s,color .15s,transform .12s;-webkit-tap-highlight-color:transparent;line-height:1.25}
 .at-sj b{display:block;font:500 16px Jost,sans-serif;color:var(--v-fonce,#2A1B1E)}.at-sj:active{transform:scale(.94)}
@@ -164,9 +165,11 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
         .sort((x, y) => V[x.id].der.localeCompare(V[y.id].der)); }
     const choisie = F.c && (S.clientes || []).find(c => c.id === F.c);
     L = L.slice(0, 3); if (choisie && !L.includes(choisie)) L.unshift(choisie);
+    /* 17/12 (Marie : « Markolaine » au lieu de « Marjolaine ») : personne → « Tu voulais dire ? » + les fiches presque pareilles (app2.js presque) */
+    let tvd = ""; if (!L.length && q && typeof presque === "function") { L = presque(F.q, S.clientes); if (L.length) tvd = `<div class="rien tvd">Tu voulais dire ?</div>`; }
     if (!L.length) return q ? `<div class="rien">Personne avec ce nom.</div>` : "";
     const venue = c => { const v = (S.vis || {})[c.id]; if (q || !v || !v.der) return c.telephone; const w = Math.round((Date.now() - +new Date(v.der)) / (7 * 864e5)); return `Dernière visite il y a ${w} semaines`; };
-    return L.map(c => `<button class="at-ch${F.c === c.id ? " on" : ""}" data-atc="${esc(c.id)}"${avecNum(c) ? "" : " disabled"}><div class="at-av">${esc((String(c.prenom || "").replace(/^@+/, "") || "?")[0].toUpperCase())}</div><div class="at-tx"><b>${esc(nomCli(c))}</b><span>${esc(avecNum(c) ? venue(c) : "Pas de numéro : ajoute-le dans sa fiche")}</span></div><span class="ok">✓</span></button>`).join(""); };
+    return tvd + L.map(c => `<button class="at-ch${F.c === c.id ? " on" : ""}" data-atc="${esc(c.id)}"${avecNum(c) ? "" : " disabled"}><div class="at-av">${esc((String(c.prenom || "").replace(/^@+/, "") || "?")[0].toUpperCase())}</div><div class="at-tx"><b>${esc(nomCli(c))}</b><span>${esc(avecNum(c) ? venue(c) : "Pas de numéro : ajoute-le dans sa fiche")}</span></div><span class="ok">✓</span></button>`).join(""); };
   const verif = () => { const b = E.querySelector('.fc [data-atp="ok"]'); if (b) b.disabled = !(F.c && (F.j.size || F.tous) && F.p != null); };
   const dureeTx = m => duree(+m || 60);
   const prixTx = p => p.prix != null ? ', ' + euros(p.prix) : '';

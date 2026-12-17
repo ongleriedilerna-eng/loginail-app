@@ -85,18 +85,15 @@
     const R = occ.map(z => [(z[0] - +jour) / 60000, (z[1] - +jour) / 60000]);
     /* 14/12 PAUSE SOUPLE (pause-souple.js, même règle que le site et sql/62) : la pause du jour est placée là où elle laisse le plus d'heures libres pour CETTE prestation */
     if (window.PS && (PS.regle(h) || PS.jourP(jour))) { /* 15/12 nuit : aussi la pause d'un jour */ const avant = deja > ouv ? [[ouv, deja]] : [], p = PS.place(h, jour, R, w => (tout ? chaque : colle)(ouv, fin, dur, avant.concat([w]), R).length); pd = p ? p[0] : null; pf = p ? p[1] : null; }
-    const murs = [];
-    if (pd != null) murs.push([pd, pf]);
-    if (deja > ouv) murs.push([ouv, deja]);
-    const L = (tout ? chaque : colle)(ouv, fin, dur, murs, R);
     /* 07/12 (Marie : « même si je ferme le midi, c'est pour le site et les résa en ligne ; il faut que dans Planning ET Partager mes dispos
-       il y ait mes dispos entre midi et deux, en vert plus foncé ») : les heures libres PENDANT la pause s'ajoutent, marquées « hors » (L.hors).
-       Le site, lui, ne les propose toujours pas. Même calcul que le reste, mais seulement à l'intérieur de la pause. */
-    L.hors = new Set();
-    if (pd != null && pf > pd) {
-      (tout ? chaque : colle)(pd, Math.min(pf, fin), dur, deja > pd ? [[pd, deja]] : [], R).forEach(t => { if (!L.includes(t)) { L.push(t); L.hors.add(t); } });
-      L.sort((a, b) => a - b);
-    }
+       il y ait mes dispos entre midi et deux ») : les heures qui touchent la pause sont marquées « hors » (L.hors) ; le site, lui, ne les propose pas.
+       17/12 (Marie : « le lundi 8 j'ai 8h, 9h30, midi, 14h… pourquoi pas 8h, 9h30, 11h ? » puis « la pause, c'est uniquement pour mon site ;
+       mon planning, personne ne le voit ») : la pause ne COUPE plus ses heures, elle les colore seulement. Avant : deux calculs séparés
+       (hors pause, puis seulement à l'intérieur de la pause) → 11 h (11 h – 12 h 30, à cheval sur la pause) n'était dans aucun des deux.
+       Maintenant : un seul calcul sur toute la journée (8 h, 9 h 30, 11 h, 12 h 30, 14 h…), et « hors » = celles qui touchent la pause du jour
+       (placée comme sur le site, voir PS.place plus haut : ce sont exactement celles que le site refuserait à cause de la pause). */
+    const L = (tout ? chaque : colle)(ouv, fin, dur, deja > ouv ? [[ouv, deja]] : [], R);
+    L.hors = new Set(pd != null && pf > pd ? L.filter(t => t < pf && t + dur > pd) : []);
     return L;
   }
   /* 29/11 (Marie : « il faut qu'on puisse avoir toutes les dispos et horaires sans avoir à choisir pose américaine ou autre » ; version B choisie :
