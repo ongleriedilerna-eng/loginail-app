@@ -310,15 +310,17 @@
   let avale = 0;
   /* ---------- faire glisser un rendez-vous dans l'agenda (on reste appuyée, puis on monte ou on descend) ---------- */
   let G = null;
-  const debutG = (el, y, x) => { const r = S.rdv.find(x => x.id === el.dataset.rdv); if (!r || r.statut !== "prevu") return; G = { el, r, x, y, dy: 0, on: false, t: setTimeout(() => { if (!G) return; G.on = true; el.classList.add("su-tient"); navigator.vibrate?.(12); /* 13/11 (iPhone) : on bloque le défilement de la page pendant qu'on tient le rendez-vous */ const sc = el.closest(".vue"); if (sc) { G.sc = sc; G.ov = sc.style.overflowY; sc.style.overflowY = "hidden"; } }, 380) }; };
+  const GI = i => { if (window.__glisseInfo) window.__glisseInfo(i); };
+  const debutG = (el, y, x) => { const r = S.rdv.find(x => x.id === el.dataset.rdv); if (!r || r.statut !== "prevu") return; G = { el, r, x, y, dy: 0, on: false, t: setTimeout(() => { if (!G) return; G.on = true; el.classList.add("su-tient"); navigator.vibrate?.(12); /* 13/11 (iPhone) : on bloque le défilement de la page pendant qu'on tient le rendez-vous */ const sc = el.closest(".vue"); if (sc) { G.sc = sc; G.ov = sc.style.overflowY; sc.style.overflowY = "hidden"; } /* 17/12 : le nom et l'heure en gros, hors du pouce (glisse-bulle.js) */ GI({ r, deb: r.debut, fin: r.fin, x, y }); }, 380) }; };
   const bougeG = (y, ev) => { if (!G) return; if (!G.on) { if (Math.abs(y - G.y) > 8) { clearTimeout(G.t); G = null; } return; } ev.preventDefault(); /* 22/11 : le doigt suit l'échelle dessinée (vernis.js : data-k), sinon l'heure enregistrée n'était pas celle montrée */
     G.ech = R * (+((G.el.closest(".pap") || { dataset: {} }).dataset.k) || 1); const pas = G.ech / 2; G.dy = Math.round((y - G.y) / pas) * pas; G.el.style.transform = `translateY(${G.dy}px)`;
-    const d = new Date(+new Date(G.r.debut) + Math.round(G.dy / G.ech * 30) * 60000); let b = G.el.querySelector("strong"); if (b) b.textContent = hm(d) + " – " + hm(new Date(+d + (new Date(G.r.fin) - new Date(G.r.debut)))); };
+    const d = new Date(+new Date(G.r.debut) + Math.round(G.dy / G.ech * 30) * 60000); const f = new Date(+d + (new Date(G.r.fin) - new Date(G.r.debut))); let b = G.el.querySelector("strong"); if (b) b.textContent = hm(d) + " – " + hm(f);
+    GI({ r: G.r, deb: d, fin: f, x: G.x, y }); };
   /* 22/11 : partir de côté = glisser la journée (jour-glisse.js), pas déplacer le rendez-vous */
   const coteG = x => { if (G && !G.on && Math.abs(x - G.x) > 6) { clearTimeout(G.t); G = null; } };
   E.addEventListener("touchmove", e => coteG(e.touches[0].clientX), { capture: true, passive: true });
   document.addEventListener("mousemove", e => coteG(e.clientX), true);
-  const finG = async () => { if (!G) return; clearTimeout(G.t); const g = G; G = null; if (g.sc) g.sc.style.overflowY = g.ov || ""; if (!g.on) return; avale = Date.now(); g.el.classList.remove("su-tient");
+  const finG = async () => { if (!G) return; clearTimeout(G.t); GI(null); const g = G; G = null; if (g.sc) g.sc.style.overflowY = g.ov || ""; if (!g.on) return; avale = Date.now(); g.el.classList.remove("su-tient");
     if (!g.el.isConnected) { rendu(); return; }   /* 14/12 : la vue a changé sous le doigt (pincement) : on n'enregistre rien */
     const mn = Math.round(g.dy / (g.ech || R) * 30); if (!mn) { g.el.style.transform = ""; return; } const deb = new Date(+new Date(g.r.debut) + mn * 60000), fin = new Date(+new Date(g.r.fin) + mn * 60000);
     if (!memeJour(deb, new Date(g.r.debut)) || deb.getHours() * 60 + deb.getMinutes() < OUV || !libre(deb, fin, g.r.id)) { rendu(); return dit(libre(deb, fin, g.r.id) ? "Trop tôt ou trop tard" : "Ce créneau est déjà pris"); }
@@ -332,7 +334,7 @@
      un 2e doigt = elle pince, ce n'est plus un déplacement : le rendez-vous lâché revient à sa place, rien n'est enregistré.
      Avant, le rendez-vous restait « tenu » en cachette après le pincement (la vue redessinée l'avait enlevé, son lâcher n'arrivait plus) :
      le geste suivant, même pour faire défiler, le déplaçait pour de vrai. */
-  const annuleG = () => { if (!G) return; clearTimeout(G.t); const g = G; G = null; if (g.sc) g.sc.style.overflowY = g.ov || ""; if (g.on) { avale = Date.now(); g.el.classList.remove("su-tient"); g.el.style.transform = ""; const b = g.el.querySelector("strong"); if (b) b.textContent = hm(new Date(g.r.debut)) + " – " + hm(new Date(g.r.fin)); } };
+  const annuleG = () => { if (!G) return; clearTimeout(G.t); GI(null); const g = G; G = null; if (g.sc) g.sc.style.overflowY = g.ov || ""; if (g.on) { avale = Date.now(); g.el.classList.remove("su-tient"); g.el.style.transform = ""; const b = g.el.querySelector("strong"); if (b) b.textContent = hm(new Date(g.r.debut)) + " – " + hm(new Date(g.r.fin)); } };
   window.__annuleGlisseJour = annuleG;
   addEventListener("touchstart", e => { if (e.touches.length > 1) annuleG(); }, { capture: true, passive: true });
   addEventListener("touchmove", e => { if (G && (e.touches.length > 1 || !G.el.isConnected)) annuleG(); }, { capture: true, passive: true });

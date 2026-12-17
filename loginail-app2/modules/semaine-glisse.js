@@ -15,6 +15,7 @@
   document.head.appendChild(st);
 
   let G = null, avale = 0;
+  const GI = i => { if (window.__glisseInfo) window.__glisseInfo(i); };
   const minDe = d => d.getHours() * 60 + d.getMinutes();
   const COLS = () => [...E.querySelectorAll(".vue.on .av-col")];
   const JOURS3 = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
@@ -71,10 +72,11 @@
     G.el.classList.toggle("sg-non", G.cible.non);
     COLS().forEach(c => c.classList.toggle("sg-ici", c === col && c !== G.col));
     const h = G.el.querySelector(".av-h"); if (h) h.textContent = hm(deb);
+    GI({ r: G.r, deb, fin: finD, x, y, non: G.cible.non, sem: true });   /* 17/12 : le nom et l'heure en gros, hors du pouce (glisse-bulle.js) */
   }
   async function fin(annule) {
     if (!G) return;
-    clearTimeout(G.t); const g = G; G = null;
+    clearTimeout(G.t); const g = G; G = null; GI(null);
     if (g.z) g.z.style.overflowY = g.ov || "";
     if (!g.on) return;
     avale = Date.now();

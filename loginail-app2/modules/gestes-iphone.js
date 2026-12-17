@@ -260,7 +260,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     menu.style.transformOrigin = (sous ? "top " : "bottom ") + (rc.left + 40 - parseFloat(menu.style.left)) + "px";
     if (!doux.matches) requestAnimationFrame(() => { carte.style.transform = "scale(1.04)"; });
     M = { el, voile, menu, carte, r, x, y, tel };
-    voile.addEventListener("click", e => { e.stopPropagation(); ferme3(); });
+    voile.addEventListener("click", e => { e.stopPropagation(); if (Date.now() - avale < 450) return; ferme3(); });   /* 17/12 : le « clic » du doigt qui vient de se lever ne referme pas le menu qu'il a ouvert */
     menu.addEventListener("click", e => {
       const b = e.target.closest("[data-gi]"); if (!b) return; e.stopPropagation();
       const k = b.dataset.gi, id = r.id; ferme3(true);
@@ -279,14 +279,22 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     if (M || E.classList.contains("fe") && !(t.closest && t.closest(".feuille"))) return;
     const el = cibleRdv(t); if (!el) return;
     stopA(); el.classList.add("gi-presse");
-    A = { el, x, y, t: setTimeout(() => { const a = A; A = null; if (a && a.el.isConnected) ouvre3(a.el, a.x, a.y); }, TENIR) };
+    /* 17/12 (Marie : « quand j'appuie sur le rendez-vous, je le vois plus, la seule chose que je vois c'est Appeler, Envoyer un SMS, Déplacer ») :
+       dans le Planning, un rendez-vous qu'on peut glisser se soulève quand elle reste appuyée, SANS menu (elle voit ce qu'elle déplace) ;
+       le menu s'ouvre seulement si elle lâche sans avoir bougé. Ailleurs (Accueil…), le menu s'ouvre comme avant. */
+    const glissable = !!el.closest(".pap,.av-g") && (rdvDe(el) || {}).statut === "prevu";
+    A = { el, x, y, t: setTimeout(() => {
+      if (glissable && A) { A.tenu = true; A.el.classList.remove("gi-presse"); return; }
+      const a = A; A = null; if (a && a.el.isConnected) ouvre3(a.el, a.x, a.y); }, TENIR) };
   };
   const bougeA = (x, y) => {
+    if (A) { A.lx = x; A.ly = y; }
     if (A && Math.hypot(x - A.x, y - A.y) > BOUGE) stopA();   /* bouger avant 0,45 s = on n'ouvre pas (elle fait défiler, ou glisse la journée) */
     /* menu ouvert dans le Planning et le doigt part : le menu se ferme, le rendez-vous suit le doigt (déplacer, comme avant) */
     else if (M && M.x != null && Math.hypot(x - M.x, y - M.y) > BOUGE && M.el.closest(".pap,.av-g") && (M.el.classList.contains("su-tient") || M.el.classList.contains("sg-tient"))) ferme3(true);
   };
-  const finA = () => { stopA(); if (M) { M.x = M.y = null; } };
+  const finA = () => { const a = A; stopA(); if (M) { M.x = M.y = null; }
+    if (a && a.tenu && a.el.isConnected && Math.hypot((a.lx ?? a.x) - a.x, (a.ly ?? a.y) - a.y) < 7) ouvre3(a.el, null, null); };   /* 17/12 : lâché sans bouger après l'appui long = le menu */
   addEventListener("touchstart", e => { if (e.touches.length === 1) debutA(e.target, e.touches[0].clientX, e.touches[0].clientY); else stopA(); }, { capture: true, passive: true });
   addEventListener("touchmove", e => bougeA(e.touches[0].clientX, e.touches[0].clientY), { capture: true, passive: true });
   addEventListener("touchend", finA, true); addEventListener("touchcancel", finA, true);
