@@ -190,6 +190,8 @@
   st.textContent = `
 ${A} .v-haut .tete h1 .ap-k{display:block;font:500 13px/1.3 Jost,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--n9-gris)!important;-webkit-text-fill-color:currentColor;margin-bottom:2px}
 ${A} .v-haut .tete h1 em{font:700 26.67px/1.1 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.025em!important}
+/* 16/12 (Marie : « 16 décembre toujours aligné avec Clientèle, Mon site, Réglages et le mois du Planning ») : « MERCREDI » remonte à côté des ronds du haut, le gros « 16 décembre » tombe sur la même ligne que les autres titres */
+html.v9 body #E#E#E#E .vue[data-p="acc"] .v-haut .tete>div>h1{margin-top:-22px!important}
 ${A} .ap{color:var(--n9-nuit)}
 ${A} .ap-sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 4px 10px}
 ${A} .ap>.ap-sec:first-child{margin-top:26px}${A} .ap>.ap-fini-c:first-child{margin-top:22px}
