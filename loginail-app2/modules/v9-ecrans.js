@@ -26,6 +26,7 @@
   /* ---------- les fenêtres qui montent du bas (contenu d'avant, mêmes boutons) ---------- */
   const FEN = {};   /* clé → [titre, sous-titre, html], refait à chaque dessin de l'écran */
   window.V9FEN = FEN;   /* 09/12 soir : fleches-reglages.js y ajoute les fenêtres des interrupteurs */
+  window.V9ICO = ico;   /* 17/12 soir : v9.js s'en sert pour les 7 choses de la carte Loginail Plus (les mêmes icônes que les lignes) */
   let OUV = null;
   const montre = k => { const f = FEN[k]; if (!f) return; OUV = k;
     ouvre(`<div class="v9sh" data-v9sh="${k}"><h3>${f[0]}</h3>${f[1] ? `<p class="v9sh-s">${f[1]}</p>` : ""}${f[2]}</div>`); };
@@ -109,7 +110,12 @@
       /* 09/12 soir (Marie : « je veux pas qu'il y ait écrit 15 € déduit du prix […] juste une flèche ; pareil pour le rappel SMS, l'anniversaire », choix « Garder l'interrupteur ») :
          plus de petite phrase grise sous Acompte, Rappel SMS, SMS d'anniversaire ni sous leurs lignes rattachées ; l'interrupteur ou la flèche suffit. */
       const nu = h => h ? h.replace(/(<div class="v9l-txt"><b>[^<]*<\/b>)<span>[\s\S]*?<\/span>/, "$1") : "";
-      plusL.splice(0, plusL.length, res, sous(jc), nu(ac), sous(bon), rt, au, nu(rs), sous(nu(mr)), nu(an), sous(nu(ma)), ...reste7); }
+      /* 17/12 soir (Marie : « deux fois Acompte, deux fois Réservation… il faut trier tout ça » ; « j'adore comment ça trie ») : ce que voient les clientes
+         ou qui change leur réservation est SEULEMENT dans Mon site (Réservation en ligne et Clientes par jour › Mes réservations ; Acompte, Retard,
+         Annulation › Infos pratiques ; Carte cadeau › Ce que je propose). Ces lignes restent « prises » ici (pas de retour dans « Autres réglages »).
+         Il ne reste que des SMS : le groupe s'appelle « Mes SMS » (Marie : « en mode SMS »), et « Mon message de relance » le rejoint. */
+      void res, jc, ac, bon, rt, au; cadeau7 = "";
+      plusL.splice(0, plusL.length, nu(rs), sous(nu(mr)), nu(an), sous(nu(ma)), ...reste7); }
     const groupes = [
       /* 09/12 soir (Marie : « en premier, tu mets mon fond en haut et après tu mets nuancier de mon appli ») */
       groupe("Mon appli", [q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : "",
@@ -133,22 +139,30 @@
       /* 13/12 (D280, remplacée le 15/12 : « Mes prestations » est de nouveau dans Réglages › Mon appli, plus haut).
          13/12 (D281) : « Mes horaires » n'est PLUS dans Réglages, seulement dans Mon site › Infos pratiques › Horaires. Lignes « prises ». */
       (prends(q('[data-rt="horaires"]')), ""),
-      groupe("Avec Loginail Plus", plusL),
-      groupe(cadeau7 ? "Cartes et avis" : "Fidélité et avis", [cadeau7, fidOn ? ligne({ ico: "carte", t: "Carte de fidélité", s: fidS, at: ' data-v9f="fid"' }) : "",
+      groupe("Mes SMS", [...plusL, L('[data-su="msg"]', { ico: "relance", t: "Mon message de relance", s: "Pour les fiches sans visite" })]),
+      groupe("Fidélité et avis", [fidOn ? ligne({ ico: "carte", t: "Carte de fidélité", s: fidS, at: ' data-v9f="fid"' }) : "",
         (avOn || sec["Avis Google"]) ? ligne({ ico: "etoile", t: "Avis Google", s: avOn && /\bon\b/.test(avOn.className) ? "Tu demandes des avis chaque soir" : "Ajoute le lien de ta fiche Google", at: ' data-v9f="avis"' }) : ""]),
       groupe("Mon activité", [L('[data-su="bilan"]', { ico: "bilan", t: "Mon bilan", s: "Ce que j’ai gagné ce mois-ci" }), L('[data-a="caisse"]', { ico: "caisse", t: "Ma caisse", s: "Ce que j’encaisse" }),
         /* 11/12 (D263) : l'historique des rendez-vous, juste après Ma caisse (modules/historique.js) */
         ligne({ ico: "horloge", t: "Historique", at: ' data-hi="ouvre"' }),
-        L('[data-su="msg"]', { ico: "relance", t: "Mon message de relance", s: "Pour les fiches sans visite" }),
         q('[data-urs="re-sw"]') ? ligne({ ico: "urssaf", t: "Rappel URSSAF", s: "Quelques jours avant ta déclaration", inter: inter(prends(q('[data-urs="re-sw"]'))), fixe: 1 }) : ""]),
-      groupe("Mes données", [L('[data-s5="plusieurs"]', { ico: "import", t: "Importer mes clientes", s: "Depuis mes contacts ou un fichier" }), L('[data-a="export"]', { ico: "dl", t: "Télécharger mes données" }),
-        L('[data-a="suppr"]', { ico: "poubelle", t: "Supprimer mon compte", s: "" })]),
-      groupe("Aide et compte", [L('[data-a="aide"]', { ico: "bulle", t: "Besoin d’aide ?", s: "Écrire à Loginail sur WhatsApp" }),
-        /* 04/12 (R-36) : sur iPhone, « Mon abonnement » et « Restaurer mes achats » (abonnement.js) ici, plus dans « Autres réglages » ; Apple les demande */
-        L('[data-a="abo-gerer"]', { ico: "carte", t: "Mon abonnement" }), L('[data-a="abo-restaurer"]', { ico: "relance", t: "Restaurer mes achats", s: "" }),
+      groupe("Mes données", [L('[data-s5="plusieurs"]', { ico: "import", t: "Importer mes clientes", s: "Depuis mes contacts ou un fichier" }), L('[data-a="export"]', { ico: "dl", t: "Télécharger mes données" })]),
+      /* 17/12 soir : « Mon abonnement », « Restaurer mes achats » (Apple les demande), « Se déconnecter » et « Supprimer mon compte »
+         sont rangés ensemble dans « Mon compte » (la carte du haut, FEN.compte plus bas), comme la carte du haut des Réglages de l'iPhone */
+      groupe("Aide", [L('[data-a="aide"]', { ico: "bulle", t: "Besoin d’aide ?", s: "Écrire à Loginail sur WhatsApp" }),
         L('[data-a="lien"]', { ico: "info", t: "Mentions légales", s: "" }), L('[data-a="lien2"]', { ico: "cadenas", t: "Confidentialité", s: "" }),
         ligne({ ico: "info", t: "Conditions d’abonnement", at: ' data-a="lien3"' })])
     ];
+    /* 17/12 soir (Marie : « Oui, code tout ») : la carte du haut (v9.js, prénom + adresse mail) ouvre « Mon compte ». Le salon (prénom, salon, ville,
+       téléphone, photo) n'est plus ici : il est seulement dans Mon site › Moi et mon salon › Le salon (ce que voient les clientes). */
+    { const aboL = L('[data-a="abo-gerer"]', { ico: "carte", t: "Mon abonnement" })   /* iPhone : abonnement.js (gérer chez Apple) */
+        || (window.LP_PRO && LP_PRO.est() ? ligne({ ico: "carte", t: "Mon abonnement", val: "Loginail Plus", at: ' data-pro-gerer role="button"' })
+          : ligne({ ico: "carte", t: "Mon abonnement", val: "Pas encore", at: ' data-pro-ouvre role="button"' }));
+      const restoL = L('[data-a="abo-restaurer"]', { ico: "relance", t: "Restaurer mes achats", s: "" });
+      const supprL = L('[data-a="suppr"]', { ico: "poubelle", t: "Supprimer mon compte", s: "" });
+      FEN.compte = ["Mon compte", esc((S.user && S.user.email) || ""),
+        `<div class="v9l-liste">${aboL}${restoL}</div><div class="v9l-liste v9-mc-bas"><button class="v9-mc-b" data-a="deco">Se déconnecter</button></div>`
+        + (supprL ? `<div class="v9l-liste v9-mc-bas v9-mc-rouge">${supprL}</div>` : "")]; }
     /* ce que la maquette n'a pas prévu mais qui marche aujourd'hui : on le garde, tout en bas */
     const fid = new Set([...(sec["Fidélité"] || []), ...(sec["Avis Google"] || [])].flatMap(n => [n, ...n.querySelectorAll("*")]));
     const reste = [...f.querySelectorAll(".k ~ * [data-a], .k ~ * [data-su], .k ~ * [data-s5], .k ~ * [data-rt], .k ~ [data-a], .k ~ * [data-cc], .k ~ * [data-pro-ouvre]")]
@@ -157,7 +171,7 @@
     /* on enlève tout ce qui venait après le 1er titre, et on pose les groupes de la maquette */
     const par = k1.parentNode, enfants = [...par.children], i0 = enfants.indexOf(k1);
     enfants.slice(i0).forEach(n => n.remove());
-    par.appendChild(dom(groupes.join("") + groupe("Autres réglages", autres) + '<button class="v9l-deco" data-a="deco">Se déconnecter</button>'));
+    par.appendChild(dom(groupes.join("") + groupe("Autres réglages", autres)));   /* 17/12 : « Se déconnecter » est dans Mon compte */
     const d = document.createElement("div"); d.appendChild(f); return d.innerHTML;
   };
 
@@ -669,6 +683,15 @@ html.v9 #E .v9l-mes{flex-wrap:wrap;gap:10px 14px}
 html.v9 #E .v9l-mes .ag-sel{flex:1 0 100%;display:flex;align-items:center;gap:10px;padding:2px 0 4px 48px;font:400 15px Jost,sans-serif;color:var(--n9-gris,#6E7A8E)}
 html.v9 #E .v9l-mes select{flex:1;min-width:0;height:44px;font:500 16px Jost,sans-serif;border:0;background:var(--n9-past,#E6F1FB);border-radius:12px;padding:0 12px;color:var(--n9-nuit,#1C2B4B);text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none;cursor:pointer}
 html.v9 #E .v9l-deco{display:block;margin:28px auto 8px;border:0;background:none;font:500 16px Jost,sans-serif;color:var(--n9-bleu,#2F4C7A);padding:10px 20px}
+/* 17/12 soir : la fenêtre « Mon compte » (FEN.compte) : abonnement + restaurer, puis Se déconnecter, puis Supprimer mon compte en rouge, chacun à part */
+html.v9 #E .v9sh .v9l-liste + .v9l-liste.v9-mc-bas{margin-top:14px}
+html.v9 #E .v9-mc-b{display:block;width:100%;min-height:56px;border:0;background:#fff;font:500 16px Jost,sans-serif;color:var(--n9-bleu,#2F4C7A);text-align:center;cursor:pointer;transition:background .15s}
+html.v9 #E .v9-mc-b:active{background:#F1F5FA}
+html.v9 #E .v9-mc-rouge .v9l b,html.v9 #E .v9-mc-rouge .v9l-ico{color:#C2413B!important}
+/* 17/12 soir : les 7 choses de Loginail Plus sur la carte du haut de Réglages (v9.js), sans abonnement */
+html.v9 #E .pro-carte.v9-plus .p7{list-style:none;margin:14px 0 2px;padding:0;display:flex;flex-direction:column;gap:10px}
+html.v9 #E .pro-carte.v9-plus .p7 li{display:flex;align-items:center;gap:12px;font:400 15.5px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);text-align:left}
+html.v9 #E .pro-carte.v9-plus .p7 i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;background:var(--n9-past,#E6F1FB);color:var(--n9-bleu,#2F4C7A)}   /* comme les icônes des lignes (.v9l-ico) : la couleur de l'appli */
 html.v9 #E .v9sh h3{font:700 22px/1.15 LoginailTitre,Jost,sans-serif;margin:4px 40px 2px 0;color:var(--n9-nuit,#1C2B4B);text-align:left}
 html.v9 #E .v9sh-s{color:var(--n9-gris,#6E7A8E);margin:0 0 16px;font-size:15px}
 /* 10/12 (Marie, captures de « L'agenda suit mes horaires », « SMS d'anniversaire »… : la croix et la case blanche mordaient sur le titre) :
