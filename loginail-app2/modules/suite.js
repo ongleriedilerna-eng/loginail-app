@@ -11,6 +11,33 @@
 .su-gros{font-size:32px;line-height:1;font-weight:400}.su-b2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;text-align:left}.su-b2 div{background:#fff;border-radius:18px;padding:14px}.su-b2 small{display:block;font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--v-doux,#8A847E);margin-bottom:6px}.su-b2 b{font-size:20px;font-weight:500}
 .su-rel{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px;border:0;border-radius:18px;background:#fff;padding:14px 16px;font:inherit;font-size:14px;text-align:left;color:var(--v-fonce,#1E1C1B)}.su-rel span{font-size:12px;color:var(--v-doux,#8A847E);display:block;margin-top:2px}
 .su-champ{width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block;font-size:16px}
+
+/* 17/12 (Marie) : « C'est fini » repensée avec la fiche : le fil de la fenêtre se range par ordre, le reste suit */
+#E .fc.fn{display:flex;flex-direction:column}
+#E .fc.fn>*{order:5}
+#E .fc.fn>h3{order:0}#E .fc.fn>.sous{order:1}
+#E .fc.fn .fn-rdv{order:2}#E .fc.fn .fn-act{order:3}#E .fc.fn .fn-fid{order:4}#E .fc.fn>.ph-bloc{order:6;margin-top:10px}#E .fc.fn>.ph-carte{display:none}#E .fc.fn>[data-su="rep-fin"]{order:9;margin-top:12px}
+#E .fc.fn>.fe-x{order:-1}
+#E .fc.fn .fn-fid .l1 b{font-weight:500}
+.fn-fid-b{all:unset;cursor:pointer;font:500 14px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);white-space:nowrap}
+
+#E .fc.fn .fp-car{margin:0 -16px;padding:0 16px}
+#E .fc.fn .fp-car>.fi-noire{padding:16px 18px 16px}
+#E .fc.fn .fn-rdv .fi-jour{font-size:25px}
+#E .fc.fn .fn-act{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#E .fc.fn .fn-row{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;background:#fff;padding:12px 14px;font:inherit;font-size:16px;color:var(--n9-nuit,#1C2B4B);text-align:left;position:relative}
+#E .fc.fn .fn-row .tx{flex:1;min-width:0}#E .fc.fn .fn-row i{font-style:normal;font-size:20px;opacity:.3}#E .fc.fn .fn-row:active{background:#F3F6FA}
+/* petits iPhone : tout se resserre pour que la fenêtre tienne sans défiler */
+@media (max-height:780px){
+#E .fc.fn .fp-car>.fi-noire{padding:12px 16px 12px}
+#E .fc.fn .fn-rdv .fi-jour{font-size:20px}html.v9 body #E .feuille:has(.fc.fn){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)!important}
+#E .fc.fn .fn-act{margin-top:6px;gap:6px}#E .fc.fn .fn-row{padding:7px 12px}#E .fc.fn .fn-row .v9m-ic{width:28px;height:28px}
+#E .fc.fn .fp-pts{margin:8px 0 0}
+#E .fc.fn .v9-fid{padding:11px 14px;margin:6px 0 0}#E .fc.fn .v9-fid .pts{margin:10px 0 8px}
+#E .fc.fn>.ph-bloc{margin-top:6px;padding:9px 12px}
+#E .fc.fn>[data-su="rep-fin"]{margin-top:8px}
+}
+
 .pap .pr.su-tient{z-index:9;box-shadow:0 14px 28px -10px rgba(0,0,0,.45)!important;opacity:.95;transition:none}`;
   document.head.appendChild(st);
   const tel = t => String(t || "").replace(/[^\d+]/g, ""), p2 = n => String(n).padStart(2, "0"), hh = d => d.getHours() + "h" + p2(d.getMinutes());
@@ -92,12 +119,22 @@
     L.style.maxHeight = ""; const trop = f.scrollHeight - f.clientHeight;
     if (trop > 0) Object.assign(L.style, { maxHeight: Math.max(96, L.offsetHeight - trop) + "px", overflowY: "auto", overscrollBehavior: "contain" }); };
   const colle = () => { requestAnimationFrame(() => requestAnimationFrame(ajuste)); setTimeout(ajuste, 500); setTimeout(ajuste, 1500); };
+
+  /* 17/12 : morceaux communs de la fenêtre « C'est fini » repensée */
+  const fnC = () => (S.clientes || []).find(x => x.id === REP.r.cliente_id);
+  const fnJour = d => `${JOURS[(d.getDay() + 6) % 7]} ${d.getDate() === 1 ? "1er" : d.getDate()} ${MOIS[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? " " + d.getFullYear() : ""}`;
+  const fnPresta = x => (x.prestations && x.prestations.nom) || x.titre || "";
+  const fnFid = c => { if (!(window.__fid && __fid.on())) return ""; const e = __fid.etat(c), n = e.f.n, reste = n - e.fait, cad = String(e.f.cadeau || "").replace(/^[−-]\s?/, "moins ");
+    const bt = c.telephone ? `data-ph="carte" data-cli="${c.id}"` : "";
+    return `<div class="fn-fid"><div class="v9-fid"><div class="l1"><b>${e.fait} visite${e.fait > 1 ? "s" : ""} sur ${n}</b><span>${cad ? cad + " à la " + n + "e" : ""}</span></div><div class="pts">${Array.from({ length: n - 1 }, (_, i) => `<i class="${i < e.fait ? "ok" : ""}"></i>`).join("")}${FN_GIFT}</div><div class="l2"><span>${reste > 0 ? "Encore " + reste + " visite" + (reste > 1 ? "s" : "") : "Son cadeau l’attend"}</span>${c.telephone ? `<button class="fn-fid-b" ${bt}>Lui envoyer sa carte</button>` : ""}</div></div></div>`; };
+  const FN_GIFT = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="11" rx="2"/><path d="M12 8.5v11M3.5 12.5h17M12 8.5c-1-3.5-5-3.5-4.5-1s3.5 1 4.5 1zm0 0c1-3.5 5-3.5 4.5-1s-3.5 1-4.5 1z"/></svg>';
+  const fnPose = () => setTimeout(() => { const f = E.querySelector(".fc"); if (f && E.querySelector(".fc .su-liste, .fc .fn-rdv")) f.classList.add("fn"); }, 0);
+
   const feuilleReprendre = () => { const r = REP.r;
     /* 14/11 (Marie) : elle a déjà ses prochains rendez-vous ? on ne lui demande rien, on les affiche */
     const fut = (S.tous || S.rdv || []).filter(x => x.cliente_id && x.cliente_id === r.cliente_id && x.id !== r.id && x.statut === "prevu" && new Date(x.debut) > new Date()).sort((a, b) => a.debut.localeCompare(b.debut));
     if (fut.length) return void ouvre(`<h3>C’est fini ✓</h3><div class="sous">${esc(nomRdv(r))}${titreRdv(r) ? " · " + esc(titreRdv(r)) : ""}</div>
-      <div class="k">${fut.length > 1 ? "Ses " + fut.length + " prochains rendez-vous" : "Son prochain rendez-vous"}</div><div class="su-carte su-liste">${fut.slice(0, 6).map(x => { const d = new Date(x.debut); return `<div class="su-lg"><div style="text-transform:capitalize">${JOURS[(d.getDay() + 6) % 7]} ${d.getDate()} ${MOIS[d.getMonth()]}<span style="text-transform:none">${hh(d)}${x.titre ? " · " + esc(x.titre) : ""}</span></div><span style="font-size:12px;opacity:.55">déjà pris ✓</span></div>`; }).join("")}</div>
-      ${suivantFini(r)}<button class="btn" data-su="rep-fin" style="margin-top:10px">Parfait</button>`), colle();
+      <div class="fn-rdv">${Math.min(3, fut.length) > 1 ? `<div class="fp-car">${fut.slice(0, 3).map((x, i) => { const d = new Date(x.debut), reste = Math.min(3, fut.length) - 1 - i; return `<div class="fi-noire">${reste > 0 ? `<button class="fp-plus" data-fp-va="${i + 1}" aria-label="Voir le rendez-vous d’après">+${reste}</button>` : ""}<small>${i ? "Ensuite" : "Prochain rendez-vous"}</small><b class="fi-jour">${fnJour(d)}</b><span class="fi-h">à ${hh(d)}${fnPresta(x) ? " · " + esc(fnPresta(x)) : ""}</span></div>`; }).join("")}</div><div class="fp-pts" aria-hidden="true">${fut.slice(0, 3).map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : `${fut.slice(0, 3).map((x, i) => { const d = new Date(x.debut), reste = Math.min(3, fut.length) - 1 - i; return `<div class="fi-noire">${reste > 0 ? `<button class="fp-plus" data-fp-va="${i + 1}" aria-label="Voir le rendez-vous d’après">+${reste}</button>` : ""}<small>${i ? "Ensuite" : "Prochain rendez-vous"}</small><b class="fi-jour">${fnJour(d)}</b><span class="fi-h">à ${hh(d)}${fnPresta(x) ? " · " + esc(fnPresta(x)) : ""}</span></div>`; }).join("")}`}${fut.length > 3 ? `<div class="sous" style="margin:8px 4px 0;font-size:12.5px">et ${fut.length - 3} autre${fut.length > 4 ? "s" : ""} déjà pris</div>` : ""}</div><div class="fn-act"><button class="fn-row" data-su="autre"><span class="v9m-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M12 12.5v5M9.5 15h5"/></svg></span><span class="tx">Prendre un autre rendez-vous</span><i>›</i></button><button class="fn-row" data-su="envoi"><span class="v9m-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c4.6 0 8.2 3 8.2 6.8s-3.6 6.8-8.2 6.8c-.9 0-1.8-.1-2.6-.4-1.1.8-2.5 1.4-4.2 1.6.7-.8 1.2-1.7 1.4-2.7C4.8 14.4 3.8 12.7 3.8 10.8 3.8 7 7.4 4 12 4z"/></svg></span><span class="tx">Lui envoyer ${fut.length > 1 ? "ses <b style=\"font-weight:500;white-space:nowrap\">rendez-vous</b>" : "son <b style=\"font-weight:500;white-space:nowrap\">rendez-vous</b>"}</span><i>›</i></button></div>${fnFid(fnC())}<button class="btn" data-su="rep-fin">Parfait</button>`), fnPose(), colle();
     /* 10/12 soir (Marie : « je veux pas avoir à bouger l'écran avec Plus tard ou Suivant ; déjà les semaines ça sert à quoi ? ») :
        plus de 2/3/4 sem. ni de 3 créneaux (en double avec « Prendre le suivant », qui ouvre les carrés et choisit déjà d'après son rythme) :
        tout tient dans l'écran, sans faire défiler */
@@ -254,6 +291,13 @@
     else if (k === "rep-sem") { REP.sem = Math.min(12, +a.dataset.n); feuilleReprendre(); }
     else if (k === "plustard") { ferme(); dit("D’accord : pense à la relancer plus tard"); }
     else if (k === "rep-fin") { ferme(); }
+    else if (k === "autre") { const c = (S.clientes || []).find(x => x.id === REP.r.cliente_id); if (!c || !window.ouvreNouveauRdv) return; const b = (S.tous || []).concat(S.rdv || []).filter(x => x && x.cliente_id === c.id && x.statut === "prevu" && new Date(x.debut) > new Date()).sort((x, y) => y.debut.localeCompare(x.debut))[0];
+      window.ouvreNouveauRdv("plus", null, null, { cli: c, titre: (b && b.titre) || REP.r.titre || "" }); }
+    else if (k === "envoi") { const c = (S.clientes || []).find(x => x.id === REP.r.cliente_id); if (!c || !window.__messageRdv) return;
+      const debuts = (S.tous || S.rdv || []).filter(x => x.cliente_id === c.id && x.id !== REP.r.id && x.statut === "prevu" && new Date(x.debut) > new Date()).sort((x, y) => x.debut.localeCompare(y.debut)).map(x => x.debut); if (!debuts.length) return;
+      const txt = window.__messageRdv(c, debuts), num = tel(c.telephone);
+      if (num) window.__fxOuvreLien(`sms:${num}?&body=${encodeURIComponent(txt)}`);
+      else { try { navigator.clipboard.writeText(txt).then(() => dit("Copié ! Colle-le dans son Instagram ou son WhatsApp"), () => dit("Je n’arrive pas à copier le message")); } catch (x) { dit("Je n’arrive pas à copier le message"); } } }
     else if (k === "rep-ok") { const r = REP.r, deb = new Date(a.dataset.d), fin = new Date(+deb + (new Date(r.fin) - new Date(r.debut))); a.disabled = true;
       const { error } = await sb.from("rendez_vous").insert({ cliente_id: r.cliente_id, prestation_id: r.prestation_id || null, titre: r.titre || titreRdv(r) || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: r.prix ?? null });
       if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); } await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit("Rendez-vous pris ✓"); }

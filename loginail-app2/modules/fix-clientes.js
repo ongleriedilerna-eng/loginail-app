@@ -95,6 +95,7 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
     const corps = debuts.length === 1 ? `${bonjour} votre prochain rendez-vous${chez} : ${ligne(debuts[0])}.` : `${bonjour} voici vos prochains rendez-vous${chez} :\n${debuts.map(s => "• " + ligne(s)).join("\n")}`;
     return corps + (ad ? `\nAdresse : ${ad}.` : "") + "\nÀ bientôt !";
   };
+  window.__messageRdv = messageRdv;   /* aussi utilisé par « C'est fini » (suite.js) : le même message, au « vous » */
   window.__fxOuvreLien = u => { location.href = u; };   /* (les essais la remplacent pour voir le lien sans quitter l'appli) */
   const passe = () => {
     const fc = fc0(); if (!fc || !E.classList.contains("fe")) return;
