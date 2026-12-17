@@ -206,8 +206,10 @@
        plus de « Ce que voient tes clientes » ni « Infos pratiques » ; des petits groupes, dans l'ordre des parties du site. */
     const G = i => voient[i], ac = infos[0];
     /* 15/12 (Marie) : « Mon salon » (prénom, nom du salon, ville, téléphone) est ici, en tête de « Moi et mon salon », plus dans Réglages */
-    const P = S.profil || {}, monSalon = ligne({ ico: "salon", t: "Mon salon", s: [P.prenom, P.nom_salon, P.ville].filter(Boolean).join(", ") || "Prénom, nom du salon, ville, téléphone", at: ' data-a="salon" role="button"' });
-    par.appendChild(dom(groupe("Ce que je propose", [G(0), G(1), cc]) + groupe("Moi et mon salon", [monSalon, G(2), G(3), G(4)])
+    /* 17/12 (Marie : « Mon salon et Le salon, les deux sont trop similaires ; mets Mon salon à l'intérieur de Le salon ») : plus de ligne « Mon salon ».
+       « Le salon » ouvre UNE fenêtre : la photo du salon en haut, puis prénom, nom du salon, ville, téléphone (app2.js feuilleSalon). */
+    const leSalon = ligne({ ico: "salon", t: "Le salon", s: "", at: ' data-a="salon" role="button"' });
+    par.appendChild(dom(groupe("Ce que je propose", [G(0), G(1), cc]) + groupe("Moi et mon salon", [G(2), G(3), leSalon])
       /* 12/12 (D272, Marie : « Oui, je garde ») : « Avant de venir » + « Horaires et adresse » = UN groupe « Infos pratiques », le nom de la partie du site (D266),
          dans l'ordre du site : Horaires, Adresse, Bon à savoir, Avant le rendez-vous, puis Acompte, Retard, Annulation (legal.js coupe « ac » en 3 lignes) */
       + groupe("Infos pratiques", [G(7), G(8), G(6), G(5), ac])

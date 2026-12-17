@@ -739,7 +739,7 @@ html body #E#E .feuille .s5-deux .btn.s5-part.s5-pause{flex:1 1 100%}
       <div class="rp-tags">${["{prénom}", "{heure}", "{salon}", "{adresse}", "{tél}"].map(t => `<button type="button" data-su="rp-tag" data-t="${t}">+ ${t.slice(1, -1)}</button>`).join("")}</div>
       <div class="sous" style="font-size:12px;text-align:left;margin-top:6px">Les mots entre { } changent pour chaque cliente : son prénom, l’heure de son rendez-vous, le nom de ton salon, ton adresse, ton numéro. Si tu oublies le nom de ton salon, il s’ajoute à la fin.</div><div class="rp-alerte" id="rp-nom"${sansNom(m) ? "" : " hidden"}>Pas de place pour le nom de ton salon : raccourcis, sinon ta cliente ne saura pas qui lui écrit.</div>
       <div class="lab2">Exemple : ce que reçoit Jade</div><div class="rp-apercu" id="rp-ap">${esc(ex)}</div><div class="rp-n${n > 160 ? " trop" : ""}" id="rp-n">${n} / 160 caractères${n > 160 ? " · trop long : raccourcis" : ""}</div>
-      ${manque.length ? `<div class="rp-alerte">Il manque ${manque.join(" et ")} : ajoute-${manque.length > 1 ? "les" : "la"} dans Réglages › Mon salon, sinon tes clientes ne sauront pas où venir.</div>` : ""}
+      ${manque.length ? `<div class="rp-alerte">Il manque ${manque.join(" et ")} : ajoute-${manque.length > 1 ? "les" : "la"} dans Mon site › Le salon, sinon tes clientes ne sauront pas où venir.</div>` : ""}
       <button class="btn" data-su="rp-ok" style="margin-top:14px"${n > 160 ? " disabled" : ""}>Enregistrer</button>
       <button class="lien-t" data-su="rp-def" style="display:block;margin:10px auto 0">Remettre le message de Loginail</button>
       <button class="btn clair" data-a="sms-test" style="margin-top:16px">M’envoyer un essai</button>
