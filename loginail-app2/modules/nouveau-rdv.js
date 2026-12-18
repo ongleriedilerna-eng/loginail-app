@@ -142,6 +142,40 @@
   const P = () => (typeof prestasDispo === "function" ? prestasDispo() : []) || [];
   const bases = () => P().map((p, i) => i).filter(i => !estPlus(P()[i]));
   const plusL = () => P().map((p, i) => i).filter(i => estPlus(P()[i]));
+  /* ---------- 18/12 (Marie, D336 : « l'option, en fait, tu les affiches pas […] on peut faire mieux » ; idée 2 « la fenêtre » choisie sur 3 téléphones) ----------
+     Avant : 3 cases « + French / + Nail art / + Chrome » sous la prestation, les 3 plus prises ; les autres options étaient introuvables ici.
+     Maintenant : rien d'affiché, seulement le lien « + Ajouter une option ». Il ouvre une fenêtre du bas avec TOUTES les options en cases sur 2 colonnes
+     (comme « Fin du rendez-vous »), les plus prises d'abord, une recherche dès 9 options, croix à droite (D248), « OK · + 18 € » ; elle se tire vers le bas
+     (feuille-tirable.js). Choisies : « Options : French, Foil · + 18 €   Changer ». La carte de la prestation ne montre plus que la prestation. */
+  const icoPlus = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+  const icoX = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+  const nomOpt = n => String(n).replace(/\s*\(par ongle\)/i, "");
+  const optTriees = () => { const L = P(), NC = compte(); return plusL().slice().sort((a, b) => (NC[L[b].nom] || 0) - (NC[L[a].nom] || 0) || a - b); };
+  const optTotal = () => V.plus.reduce((t, i) => t + (+P()[i].prix || 0), 0);
+  function blocOpt() {
+    if (!plusL().length) return "";
+    const ch = V.plus.map(i => nomOpt(P()[i].nom));
+    return `<div class="nr-petits nr-opt${V.prestaOuverte ? " nr-cache" : ""}"><button type="button" class="nr-optlien${ch.length ? " a" : ""}" data-nr="opt-feuille" aria-haspopup="dialog">${ch.length
+      ? `<span>Options : <b>${esc(ch.join(", "))}</b> · + ${esc(euro(optTotal()))}</span><u>Changer</u>` : `${icoPlus}<span>Ajouter une option</span>`}</button></div>`;
+  }
+  function ouvreFeuilleOpt() {
+    if (!fiche() || E.querySelector(".nr-ofeuille")) return;   /* posée dans #E (comme place-liberee.js) : sur ordinateur, elle reste dans le faux téléphone */
+    const L = P(), T = optTriees(), w = document.createElement("div"); w.className = "nr-ofeuille";
+    const okT = () => V.plus.length ? `OK · + ${euro(optTotal())}` : "OK";
+    const cases = T.map(i => { const on = V.plus.includes(i);
+      return `<button type="button" class="nr-oc${on ? " on" : ""}" data-o="plus" data-i="${i}" data-n="${esc(sansAcc(L[i].nom))}" aria-pressed="${on}">${esc(nomOpt(L[i].nom))}<small>+ ${esc(euro(L[i].prix))}${/par ongle/i.test(L[i].nom) ? " par ongle" : ""}</small></button>`; }).join("");
+    const ch = T.length > 8 ? `<label class="nr-cp">${ico.loupe}<input id="nr-cherche-o" type="text" placeholder="Chercher : foil, ombré…" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Chercher une option"></label>` : "";
+    w.innerHTML = `<div class="nr-ofond"></div><div class="nr-opan" role="dialog" aria-modal="true" aria-label="Options"><div class="nr-opoig"></div><div class="nr-ohaut"><b>Options</b><button type="button" class="nr-ox" data-o="ferme" aria-label="Fermer">${icoX}</button></div>${ch}<div class="nr-ogrille">${cases}<p class="nr-orien" hidden>Aucune option trouvée</p></div><div class="nr-obas"><button type="button" class="nr-ook" data-o="ferme">${okT()}</button></div></div>`;
+    E.appendChild(w);
+    const fond = w.querySelector(".nr-ofond"), pan = w.querySelector(".nr-opan");
+    const ferme = typeof window.__tirable === "function" ? window.__tirable(fond, pan, { enleve: () => { w.remove(); sortHeure(); dessine(); } }) : () => { w.remove(); sortHeure(); dessine(); };
+    requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add("vu")));
+    fond.addEventListener("click", () => ferme());
+    w.addEventListener("click", e => { const b = e.target.closest("[data-o]"); if (!b) return; e.stopPropagation(); e.preventDefault();
+      if (b.dataset.o === "ferme") { const a = document.activeElement; if (a && a.id === "nr-cherche-o") a.blur(); ferme(); return; }
+      const i = +b.dataset.i; V.plus = V.plus.includes(i) ? V.plus.filter(x => x !== i) : V.plus.concat(i);
+      const on = V.plus.includes(i); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); w.querySelector(".nr-ook").textContent = okT(); });
+  }
   function compte() {   /* combien de fois chaque prestation, ces 3 derniers mois */
     const N = {}, depuis = Date.now() - 92 * J, l = LP();
     tousRdv().forEach(r => { if (!r.cliente_id || !r.titre || +new Date(r.debut) < depuis) return;
@@ -318,10 +352,8 @@
   function blocPresta() {
     const L = P(), n = bases().length;
     if (!L.length) return blocPremiere();
-    const NC = compte(), pl = plusL().slice().sort((a, b) => (NC[L[b].nom] || 0) - (NC[L[a].nom] || 0) || a - b).slice(0, 3);
-    V.plus.forEach(i => { if (!pl.includes(i)) pl.push(i); });
-    /* les petits plus sous la carte, cachés pendant que la liste est ouverte (D318 : inchangés) */
-    const petits = V.p != null && V.cli && pl.length ? `<div class="nr-petits${V.prestaOuverte ? " nr-cache" : ""}">${pl.map(i => `<button type="button" class="nr-pe${V.plus.includes(i) ? " on" : ""}" data-nr="plus" data-i="${i}" aria-pressed="${V.plus.includes(i)}">+ ${esc(String(L[i].nom).replace(/\s*\(par ongle\)/i, ""))}<em>${L[i].prix != null ? esc(euros(L[i].prix)) : ""}</em></button>`).join("")}</div>` : "";
+    /* les options sous la carte (D336, 18/12) : plus de cases, seulement « + Ajouter une option » qui ouvre leur fenêtre ; cachées pendant que la liste est ouverte */
+    const petits = V.p != null && V.cli ? blocOpt() : "";
     if (!n) return petits;
     return `<div class="nr-sous nr-pt-t"><b>Prestation</b></div>${carte()}${petits}`;
   }
@@ -335,7 +367,8 @@
     if (vide) t = `<b>D’abord la cliente</b>`;
     else if (V.p == null) t = `<b>Choisis la prestation</b><small>touche celle qu’elle veut</small>`;
     else { const ca = commeAvant(), der = /^Comme la dernière/.test(ca);
-      t = `<b>${esc(nomPresta(titre()))}</b><small>${esc(dur(duree()))} · ${esc(euro(prix()))}${der ? " · <em>comme la dernière fois</em>" : ""}</small>`; }
+      const lp = laP();   /* D336 : les options ont leur ligne à elles, la carte ne montre que la prestation (sa durée et son prix) */
+      t = `<b>${esc(nomPresta(lp.nom))}</b><small>${esc(dur(+lp.duree || 60))} · ${esc(euro(lp.prix))}${der ? " · <em>comme la dernière fois</em>" : ""}</small>`; }
     const fondu = V.anime ? " nr-fondu" : "";
     const tete = `<span class="nr-ic">${ico.vernis}</span><span class="t${fondu}">${t}</span>${ouvrable() ? ico.bas : ""}`;
     const haut = ouvrable() ? `<button type="button" class="nr-choix" data-nr="presta-carte" aria-expanded="${ouv}">${tete}</button>`
@@ -787,7 +820,8 @@
     if (a === "presta-carte") { bascule(!V.prestaOuverte); return; }
     if (a === "presta") { choisitPresta(i); return; }
     if (a === "autres") { ouvreAutres(); return; }
-    if (a === "plus") { V.plus = V.plus.includes(i) ? V.plus.filter(x => x !== i) : V.plus.concat(i); sortHeure(); dessine(); return; }
+    if (a === "opt-feuille") { fermeClavier(); ouvreFeuilleOpt(); return; }
+    if (a === "plus") { V.plus =V.plus.includes(i) ? V.plus.filter(x => x !== i) : V.plus.concat(i); sortHeure(); dessine(); return; }
     if (a === "sem") { changeSemaine(+b.dataset.v); return; }
     if (a === "cal") { V.cal = !V.cal; V.calMois = null; dessine(); return; }
     if (a === "cal-m") { const m0 = V.calMois || new Date(V.lundi.getFullYear(), V.lundi.getMonth(), 1); V.calMois = new Date(m0.getFullYear(), m0.getMonth() + +b.dataset.v, 1); dessine(); return; }
@@ -819,6 +853,8 @@
     else if (e.target.id === "nr-quoi") { V.quoi = e.target.value; const nb = fiche() && fiche().querySelector(".nr-bas"); if (nb) nb.innerHTML = bas(); }
     else if (e.target.id === "nr-p1-nom" || e.target.id === "nr-p1-prix") { if (!V.p1) return; V.p1[e.target.id === "nr-p1-nom" ? "nom" : "prix"] = e.target.value; if (V.p1.err) { V.p1.err = ""; const m = fiche() && fiche().querySelector(".nr-p1-err"); if (m) m.hidden = true; } }
     else if (e.target.id === "nr-cherche-p") chercheP(e.target.value);
+    else if (e.target.id === "nr-cherche-o") { const q = sansAcc(e.target.value), w = e.target.closest(".nr-opan"); if (!w) return; let n = 0;
+      w.querySelectorAll(".nr-oc").forEach(x => { x.hidden = !!q && !x.dataset.n.includes(q); if (!x.hidden) n++; }); const r = w.querySelector(".nr-orien"); if (r) r.hidden = n > 0; }
   });
   /* 16/12 : la case « Tape son prénom » touchée → la petite fenêtre s'ouvre en grand (elle monte, 0,28 s) ; quittée sans rien d'écrit → elle redevient petite */
   function cherche(on) {
@@ -867,7 +903,7 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr{text-align:left;color:var(--n9-nuit,#1C2B4B);font-family:Jost,system-ui,sans-serif}
 #E .nr button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,background-color .15s,color .15s}
 #E .nr button:active{transform:scale(.97)}
-#E .nr svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#E .nr svg,#E .nr-ofeuille svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-tete{display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:6px 44px 0 2px}
 #E .nr h3{margin:0!important;font:700 21px/1.15 LoginailTitre,"General Sans",Jost,sans-serif!important;letter-spacing:-.015em!important;text-transform:none!important;text-align:left!important;color:var(--n9-nuit,#1C2B4B)!important}
 #E .nr-corps{padding-bottom:8px}
@@ -1092,6 +1128,34 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-petits.nr-cache{display:none}
 #E .nr-carte+.nr-petits{margin-top:8px}
 #E .nr-carte+.nr-billet,#E .nr-petits+.nr-billet{margin-top:14px}
-@media (prefers-reduced-motion:reduce){#E .nr-depli,#E .nr-fl,#E .nr-depli>div{transition:none}#E .nr-fondu{animation:none}}`;
+@media (prefers-reduced-motion:reduce){#E .nr-depli,#E .nr-fl,#E .nr-depli>div{transition:none}#E .nr-fondu{animation:none}}
+/* 18/12 (D336) : les options : le lien sous la carte, puis leur fenêtre du bas */
+#E .nr-petits.nr-opt{display:block}
+#E .nr-petits.nr-opt.nr-cache{display:none}
+#E .nr .nr-optlien{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0;padding:6px 4px;border:0;background:none;box-shadow:none;text-align:left;color:var(--n9-bleu,#2F4C7A);font:400 16px/1.3 Jost,sans-serif}
+#E .nr .nr-optlien:active{transform:none;opacity:.6}
+#E .nr-optlien svg{width:18px;height:18px;flex:none}
+#E .nr-optlien.a>span{flex:1;min-width:0;font-size:15px;color:var(--n9-gris,#6B7588)}
+#E .nr-optlien.a b{font-weight:500;color:var(--n9-nuit,#1C2B4B)}
+#E .nr-optlien u{flex:none;font-size:15px;text-underline-offset:3px}
+#E .nr-ofond{position:absolute;inset:0;z-index:9000;background:rgba(15,23,42,.32);opacity:0;transition:opacity .28s ease}
+#E .nr-opan{position:absolute;left:0;right:0;bottom:0;z-index:9001;max-height:82%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 16px 0;box-sizing:border-box;background:var(--n9-fond,#F3F7FB);border-radius:22px 22px 0 0;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.9,.25,1)}
+#E .nr-ofeuille.vu .nr-ofond{opacity:1}#E .nr-ofeuille.vu .nr-opan{transform:none}
+#E .nr-opoig{width:36px;height:5px;margin:0 auto 6px;border-radius:3px;background:#C9D2DE}
+#E .nr-ohaut{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 12px}
+#E .nr-ohaut b{font:700 21px/1.2 "General Sans",Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
+#E .nr-ofeuille .nr-ox{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#fff;color:var(--n9-nuit,#1C2B4B)}
+#E .nr-ox svg{width:16px;height:16px}
+#E .nr-opan .nr-cp{margin:0 0 10px;background:#fff}
+#E .nr-ogrille{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:12px}
+#E .nr-ofeuille .nr-oc{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:60px;padding:10px 12px;border:0;border-radius:14px;background:#fff;color:var(--n9-nuit,#1C2B4B);text-align:left;font:400 15.5px/1.2 Jost,sans-serif;overflow-wrap:anywhere;transition:background .15s,color .15s}
+#E .nr-ofeuille .nr-oc:active{transform:scale(.97)}
+#E .nr-oc small{font-size:13px;color:var(--n9-gris,#6B7588)}
+#E .nr-ofeuille .nr-oc.on{background:var(--n9-nuit,#1C2B4B);color:#fff}#E .nr-oc.on small{color:rgba(255,255,255,.75)}
+#E .nr-oc[hidden],#E .nr-orien[hidden]{display:none}
+#E .nr-orien{grid-column:1/-1;margin:8px 2px;font-size:15px;color:var(--n9-gris,#6B7588)}
+#E .nr-obas{position:sticky;bottom:0;margin:0 -16px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--n9-fond,#F3F7FB)}
+#E .nr-ofeuille .nr-ook{display:block;width:100%;min-height:52px;border:0;border-radius:999px;background:var(--n9-nuit,#1C2B4B);color:#fff;font:500 17px Jost,sans-serif}
+@media (prefers-reduced-motion:reduce){#E .nr-opan,#E .nr-ofond{transition:none}}`;
   document.head.appendChild(st);
 })();
