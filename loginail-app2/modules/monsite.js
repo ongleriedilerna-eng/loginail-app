@@ -151,10 +151,13 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
     try{localStorage.setItem(CLEP(),String(Date.now()))}catch(_){}
     try{if(typeof S==="undefined"||!S.user||window.SB_DEMO)return;S.user.user_metadata=Object.assign({},S.user.user_metadata,{visite_perso:true});sb.auth.updateUser({data:{visite_perso:true}}).catch(()=>{})}catch(_){}});
   addEventListener("message",m=>{if(m.origin!==SITEO||!m.data||typeof m.data!=="object")return;
-    if(m.data.loginail==="pret"){const f=[...document.querySelectorAll(".ms2-grand iframe")].find(x=>x.contentWindow===m.source);if(f)f.contentWindow.postMessage({loginail:"brouillon",br:lit()},SITEO)}
+    /* 18/12 (D340) : « Modifier » un look (choisir-look.js) = Personnaliser s'ouvre avec ce look déjà posé sur son site (window.__lookBrDepart) */
+    if(m.data.loginail==="pret"){const f=[...document.querySelectorAll(".ms2-grand iframe")].find(x=>x.contentWindow===m.source);if(f)f.contentWindow.postMessage({loginail:"brouillon",br:(window.__lookBrDepart&&window.__lookBrDepart())||lit()},SITEO)}
     /* 15/12 nuit : « Ne pas garder » ou rien changé (rien:1) = on ferme tout de suite, sans rien écrire ni rien dire */
-    if(m.data.loginail==="enregistre"&&m.data.br&&m.data.rien){document.querySelectorAll(".ecran").forEach(ferme);return}
-    if(m.data.loginail==="enregistre"&&m.data.br){ecrit(Object.assign(lit(),m.data.br));document.querySelectorAll(".ecran").forEach(ferme);try{dit("Mon site est à jour ✓")}catch(_){}}});
+    /* 18/12 (D340) : choisir-look.js (window.__lookFin) range l'ancien look dans « Choisir un look », ou demande « Le mettre sur mon site / Le garder pour plus tard » (+ Nouveau look) */
+    if(m.data.loginail==="enregistre"&&m.data.br&&m.data.rien){try{window.__lookFin&&window.__lookFin(null)}catch(_){}document.querySelectorAll(".ecran").forEach(ferme);return}
+    if(m.data.loginail==="enregistre"&&m.data.br){let pris=false;try{pris=!!(window.__lookFin&&window.__lookFin(m.data.br))}catch(e){console.error(e)}
+      if(!pris)ecrit(Object.assign(lit(),m.data.br));document.querySelectorAll(".ecran").forEach(ferme);if(!pris)try{dit("Mon site est à jour ✓")}catch(_){}}});
   /* 26/11 : on redessine « Mon site » comme l'appli le fait (vernis.js, monsite-haut.js…) : sinon, après Personnaliser, l'ANCIENNE page revenait (« Mon style », gros bouton) */
   const PAGEV=()=>{try{if(typeof VUES!=="undefined"&&VUES.si)return VUES.si()}catch(_){}return PAGE()};
   const ferme=e=>{const o=e.querySelector(".ms2-grand");if(o)o.remove();if(DEMO)return;rafraichit();document.querySelectorAll('.vue[data-p="si"]').forEach(vu=>{const y=vu.scrollTop;vu.innerHTML=PAGEV();vu.scrollTop=y})};
