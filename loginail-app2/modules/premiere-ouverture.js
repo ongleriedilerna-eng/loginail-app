@@ -1247,6 +1247,12 @@ html #E .po.po-oa .po-oa-mail{margin-top:10px;background:#EEF6FD;color:#1C2B4B}
 #E:not(.fe):has(>.po-oa)>.feuille{box-shadow:none}
 #E .po-inconnue.po-oa-info{margin:10px 0 0;padding:10px 14px;border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px #C8E6FC;font:400 13.5px/1.45 Jost,sans-serif;color:#5B6478;text-align:center;text-wrap:balance}
 #E .po-inconnue.po-oa-info b{font-weight:500;color:#1C2B4B}#E .po-nw{white-space:nowrap}
+/* 18/12 (Marie : « Ton e-mail et Ton code, que en bleu comme Tes résas en ligne, c'est mieux ») : les titres de l'inscription tout en bleu nuit, droits,
+   comme le mot qui change de la 1re page (avant : « Ton » presque noir + « e-mail » en bleu clair penché). Même taille que lui (30 px réels) sur e-mail, code, prénom et lien ;
+   « Enchantée, Marie » garde sa grande taille (elle rapetisse seule pour tenir sur une ligne), seulement la couleur. */
+html body #E .po:not(.po-oa) h2.po-n,html body #E .po:not(.po-oa) h2.po-n em{color:#1C2B4B!important;-webkit-text-fill-color:#1C2B4B!important;background:none!important;font-style:normal!important;font-weight:700!important;letter-spacing:-.6px!important}
+html body #E .po:is(.po-compte,.po-code,.po-prenom,.po-lienE) h2.po-n{font-size:25px!important;line-height:1.2!important}
+html body #E .po:not(.po-oa) h2.po-n em{font-size:inherit!important;line-height:inherit!important}
 /* petits iPhone (SE : 568 px de haut) : la feuille se resserre un peu pour laisser de la place à la photo */
 @media (max-height:620px){#E .po-oa-f{padding-top:24px}#E .po.po-oa p.po-oa-phr{margin:4px 0 16px;font-size:15px}#E .po-oa-apple,#E .po-oa-mail{height:50px}#E .po.po-oa p.po-oa-loi{margin-top:10px}#E .po.po-oa p.po-oa-deja{margin-top:8px}}   /* la fenêtre du bas, fermée (sous l'écran), laissait dépasser son ombre grise sur la feuille blanche */`;
   document.head.appendChild(st);
