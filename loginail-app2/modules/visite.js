@@ -74,7 +74,17 @@
 #E .vis .vz-logo{flex:none;width:36px;height:36px;border-radius:10px;background:var(--fr);color:#fff;display:grid;place-items:center;font:700 19px LoginailTitre,Jost,sans-serif}
 #E .vis .vz-t{flex:1;min-width:0}#E .vis .vz-t small{display:block;font-size:11px;color:var(--gris);letter-spacing:.04em}#E .vis .vz-t b{display:block;font-size:14px;font-weight:500;color:#1E1C1B}#E .vis .vz-t span{display:block;font-size:12.5px;color:#4F4643}
 /* Planning en semaine : la réservation de la nuit */
-#E .vis .av-col.auj{background:color-mix(in srgb,var(--v-acc,#B5475E) 8%,transparent)}
+#E .vis .av-col.auj{background:none}
+/* 18/12 (Marie : « Aujourd'hui 18, le carré il est bizarre ») : comme le vrai Planning (egal-planning.js) et le calendrier de l'iPhone : le jour écrit normalement, le 18 dans un rond bleu nuit */
+#E .vis .av-g .av-tj.auj{background:none!important;box-shadow:none!important;color:var(--n9-nuit,#1C2B4B)!important;font-weight:500!important}
+#E .vis .av-g .av-tj.auj b{display:block;width:26px;height:26px;margin:1px auto 0;border-radius:50%;background:var(--n9-nuit,#1C2B4B);color:#fff!important;line-height:26px}
+/* 18/12 (Marie) : le nouveau logo (l'icône de l'appli, D318) dans les notifications, à la place du « L » */
+#E .vis .vz-logo{background:none!important;overflow:hidden}#E .vis .vz-logo img{display:block;width:100%;height:100%;object-fit:cover}
+/* 18/12 (Marie) : la fausse page Accueil = le vrai Accueil (D295 : Ensuite, Aujourd'hui) */
+#E .vis .vis-bulle p b{font-weight:600;color:inherit}
+/* petit iPhone (320 × 568) : « Ta journée » plus court, pour que la phrase tienne dessous sans toucher les cartes */
+@media (max-height:620px){#E .vis .vz-page[data-p="acc"] .ap-frise,#E .vis .vz-page[data-p="acc"] .ap-heures{display:none}#E .vis .vz-page[data-p="acc"] .ap>.ap-sec:first-child{margin-top:14px!important}#E .vis .vz-page[data-p="acc"] .ap-sec{margin:14px 4px 8px!important}#E .vis .vz-page[data-p="acc"] .ap-carte{padding:14px 16px!important}#E .vis .vz-page[data-p="acc"] .ap-h{font-size:26px!important}}
+#E .vis .vz-page[data-p="acc"] .ap-btn{display:flex;align-items:center;justify-content:center}
 #E .vis .av-b.vz-lea{background:#fff;box-shadow:inset 0 0 0 1.5px var(--fr);transition:opacity .4s,transform .5s cubic-bezier(.3,1.4,.5,1);z-index:2}
 #E .vis .av-b.vz-lea .av-p{color:var(--fr);font-weight:500}
 #E .vis .av-b.vz-lea.vz-cache2{opacity:0;transform:scale(.6)}
@@ -376,10 +386,7 @@
     return `<div class="vis-main">
  <section class="vz-page" data-p="acc">
   <div class="v-haut v-haut-acc"><div class="tete"><div><h1 style="--n:${titre.length}">${Gd(JL[a.getDay()])} <em>${jn(a)} ${ML[a.getMonth()]}</em></h1></div></div></div>
-  <div data-e="e-jour"><div class="v-prochain"><div class="v-lab">Prochaine cliente</div><div class="v-grand"><b>14:00</b></div>${rond(.42, "25", "min")}
-    <div class="v-cli"><span class="v-av">C</span><div>Clara Girard<small>Pose gel - Remplissage · 45 €</small></div></div>
-    <div class="v-actions"><span class="v-btn">Appeler</span><span class="v-btn plein">Message</span></div></div>
-   <div class="v-chiffres" style="margin-top:20px"><div><b>4</b><span>rendez-vous</span></div><div><b>150 €</b><span>prévus</span></div><div><b>18 h</b><span>fin de journée</span></div></div></div>
+  <div data-e="e-jour"><div class="ap"><div class="ap-sec"><h2>Ensuite</h2></div><div class="ap-carte"><div class="ap-quand ap-quand-min"><span class="ap-h">14 h</span><span class="ap-min"><small><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.3 1.6M3.8 6.6l3-2.8M20.2 6.6l-3-2.8M7 19.6l-1.6 1.8M17 19.6l1.6 1.8"/></svg>arrive dans</small><b>25 min</b></span></div><div class="ap-cli"><span class="ap-av">CG</span><div><b>Clara Girard</b><small>Pose gel, remplissage, 45 €</small></div></div><div class="ap-btns"><span class="ap-btn">Appeler</span><span class="ap-btn plein">Message</span></div></div><div class="ap-sec"><h2>Aujourd’hui</h2></div><div class="ap-carte"><div class="ap-res"><div><b>2 <small>sur 4</small></b><span>clientes</span></div><div><b>150 €</b><span>à encaisser</span></div><div><b>18 h</b><span>tu finis</span></div></div><div class="ap-frise" aria-hidden="true"><i class="fait" style="left:0.0%;width:calc(16.67% - 2px)"></i><i class="fait" style="left:22.22%;width:calc(16.67% - 2px)"></i><i class="" style="left:55.56%;width:calc(16.66% - 2px)"></i><i class="" style="left:83.33%;width:calc(16.67% - 2px)"></i><span class="ap-now" style="left:50.93%"></span></div><div class="ap-heures" aria-hidden="true"><span class="g" style="left:0%">9 h</span><span style="left:33.33%">12 h</span><span style="left:66.67%">15 h</span><span class="d" style="left:100%">18 h</span></div></div></div></div>
   <div class="rv2-k"><b>Elles devraient revenir</b><small>3 clientes</small></div>
   <div class="rv2-l" role="list">${rv("I", "Inès M.", 5, .8)}${rv("C", "Camille L.", 6, .7)}${rv("M", "Manon R.", 2, .95)}</div>
  </section>
@@ -387,7 +394,7 @@
   <div class="v-haut v-haut-ag"><div class="tete av-tete"><div><h1><span class="av-titre"><span>Semaine</span></span></h1></div></div>
    <div class="nav-sem av-ng"><button tabindex="-1">‹</button><span><b>${Gd(ML[dL.getMonth()])}</b><small>${W.lun.getDate()} ${ML[W.lun.getMonth()].slice(0, 4)}. – ${W.fin.getDate()} ${ML[W.fin.getMonth()].slice(0, 4)}.</small></span><button tabindex="-1">›</button></div></div>
   <div class="k">${W.n} rendez-vous cette semaine</div>
-  <div data-e="e-nuit"><div class="vz-notif vz-n1"><span class="vz-logo">L</span><span class="vz-t"><small>LOGINAIL · CETTE NUIT, 23:14</small><b>Nouvelle réservation sur ton site</b><span>Léa · Remplissage · ${JL[dL.getDay()]} 10 h</span></span></div>${W.html}</div>
+  <div data-e="e-nuit"><div class="vz-notif vz-n1"><span class="vz-logo"><img src="loginail-app2/icone.png" alt=""></span><span class="vz-t"><small>LOGINAIL · CETTE NUIT, 23:14</small><b>Nouvelle réservation sur ton site</b><span>Léa · Remplissage · ${JL[dL.getDay()]} 10 h</span></span></div>${W.html}</div>
   <div data-e="e-att"><div class="vz-at">
     <div class="vz-at-h"><b>Samedi 14:00</b><span>Remplissage</span></div>
     <div class="vz-at-slot"><div class="vz-at-p vz-clara"><span class="vz-av">C</span><b>Clara</b><small>a annulé</small></div><span class="vz-tampon">ANNULÉ</span><div class="vz-at-p vz-sarah"><span class="vz-av">S</span><b>Sarah</b><small>prend sa place</small></div></div>
@@ -413,7 +420,7 @@
     <div class="vz-msg-h"><span class="vz-msg-av">N</span><b>Nails by Drimf</b><small>SMS</small></div>
     <div class="vz-msg-d">RAPPEL AUTOMATIQUE LA VEILLE DU RDV</div>
     <div class="vz-msg-tape"><i></i><i></i><i></i></div>
-    <div class="vz-sms">Bonjour Camille ! Votre rendez-vous est demain à 10 h chez Nails by Drimf, 8 rue des Vernis-Roses, Marseille. À demain !</div>
+    <div class="vz-sms">Bonjour Camille ! Rappel : votre rendez-vous est demain à 10 h chez Nails by Drimf. À demain !</div>
     <div class="vz-ok">✓ Parti tout seul, sans toi</div></div></div>
  </section>
  <section class="vz-page" data-p="si">
@@ -436,7 +443,7 @@
   <span><i style="background:#34C759">${IC.msg}</i>Messages</span><span><i style="background:#27C25C">${IC.tel}</i>WhatsApp</span>
   <span><i style="background:#E4E1DE;color:#2A1B1E">${IC.copie}</i>Copier</span><b class="vz-doigt"></b></div></div>
 <div class="vz-ig"><div class="vz-ig-in" data-e="e-ig">
-  <div class="vz-notif vz-n3"><span class="vz-logo">L</span><span class="vz-t"><small>LOGINAIL · À L’INSTANT</small><b>Nouvelle réservation</b><span>Inès · ${JL[jours[1].getDay()]} 14 h · grâce à ta story</span></span></div>
+  <div class="vz-notif vz-n3"><span class="vz-logo"><img src="loginail-app2/icone.png" alt=""></span><span class="vz-t"><small>LOGINAIL · À L’INSTANT</small><b>Nouvelle réservation</b><span>Inès · ${JL[jours[1].getDay()]} 14 h · grâce à ta story</span></span></div>
   <div class="vz-ig-c" style="position:relative">${img}<div class="vz-ig-ed"><b>×</b><span><i>Aa</i><i>${IC.musique}</i><i>${IC.coeur}</i></span></div><span class="vz-vues">Vue par 23 personnes</span><div class="vz-coeurs"></div>
     <span class="vz-lien">${IC.lien}RÉSERVER</span>
     <div class="vz-resa"><i class="vz-resa-p"></i><small>loginail.fr · Nails by Drimf</small><b>${Gd(JL[jours[1].getDay()])} ${jours[1].getDate()}</b><span class="vz-resa-q">Remplissage · 1 h 15</span>
@@ -454,8 +461,8 @@
     ["ag", "e-nuit", "Avec ton site, on réserve même la nuit", "La réservation arrive toute seule dans ta semaine."],
     ["ag", "e-att", "Ta liste d’attente", "Une cliente annule ? Celle qui attendait prend sa place."],
     ["cl", "e-notes", "Tu te souviens de tout", "Son métier, son chat, son café : un toucher, c’est noté."],
-    ["cl", "e-sms", "Plus de lapins", "La veille, le SMS de rappel part tout seul."],
-    ["si", "e-site", "Ton site, tu le décores", "En-tête, fond, écriture, charms : touche, ça change sur ton site."],
+    ["cl", "e-sms", "Plus de lapins", "La veille, <b>le SMS de rappel part tout seul</b>."],
+    ["si", "e-site", "Ton site, à ton image", "En-tête, fond, écriture, charms : touche, ça change sur ton site."],
     ["si", "e-story", "Tes dispos en story", "Un toucher : l’image de ta story est enregistrée."],
     ["ag", "e-md", "Tes dispos par message", "Tu touches tes heures libres…"],
     ["re", "e-reg", "Tes règles", "Ici, acompte, rappels, fidélité : tu choisis."]].map(e => e.map(s => s.replace(/ ([:?!])/g, " $1")));
@@ -586,7 +593,7 @@
     const avant = V.n >= 0 ? ET[V.n][0] : null; V.n = i; const [p, id, t, tx] = ET[i], m = q(".vis-main");
     V.mins.forEach(clearTimeout); V.mins = []; finIG();
     if (p !== avant) { montre(p); m.style.scrollBehavior = "auto"; m.scrollTop = 0; m.style.scrollBehavior = ""; }
-    const b = q(".vis-bulle"); b.querySelector("h2").textContent = t; b.querySelector("p").textContent = tx; b.querySelector("p").style.opacity = ""; b.classList.remove("vz-entre"); void b.offsetWidth; b.classList.add("vz-entre");
+    const b = q(".vis-bulle"); b.querySelector("h2").textContent = t; b.querySelector("p").innerHTML = tx;   /* 18/12 : des mots en gras (<b>), textes écrits ici seulement */ b.querySelector("p").style.opacity = ""; b.classList.remove("vz-entre"); void b.offsetWidth; b.classList.add("vz-entre");
     vise(id);
     if (JOUE[id]) JOUE[id]();
     place(); setTimeout(place, 350);

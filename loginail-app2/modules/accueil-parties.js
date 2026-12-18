@@ -210,9 +210,8 @@
     const r = a.closest(".v9-r"), en = r && r.querySelector(".v9-enl"); if (en) { e.stopPropagation(); en.click(); } }, true);
 
   /* ---------- le dessin : la maquette (General Sans = LoginailTitre, grossie de 120 % : 26,67 px ici = 32 px) ---------- */
-  const A = 'html body #E .vue[data-p="acc"]';
-  const st = document.createElement("style"); st.id = "accueil-parties-css";
-  st.textContent = `
+  /* 18/12 (Marie : « Ta journée… on a changé, il faut que tu le recodes ») : les mêmes styles servent aussi à la fausse page Accueil de la visite (visite.js) */
+  const CSS = A => `
 ${A} .v-haut .tete h1 .ap-k{display:block;font:500 13px/1.3 Jost,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--n9-gris)!important;-webkit-text-fill-color:currentColor;margin-bottom:2px}
 ${A} .v-haut .tete h1 em{font:700 26.67px/1.1 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.025em!important}
 /* 16/12 (Marie : « 16 décembre toujours aligné avec Clientèle, Mon site, Réglages et le mois du Planning ») : « MERCREDI » remonte à côté des ronds du haut, le gros « 16 décembre » tombe sur la même ligne que les autres titres */
@@ -289,5 +288,7 @@ ${A} .ap-min small svg{flex:none;width:14px;height:14px;color:var(--n9-gris);mar
 ${A} .ap-min b{display:block;margin-top:2px;font:500 16.5px/1.2 Jost,sans-serif;letter-spacing:.005em;color:var(--n9-nuit);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){${A} .ap-carte,${A} .ap-btn{transition:none!important}${A} .ap-tap:active,${A} .ap-btn:active{transform:none!important;opacity:.85}}
 `;
+  const st = document.createElement("style"); st.id = "accueil-parties-css";
+  st.textContent = CSS('html body #E .vue[data-p="acc"]') + CSS('html body #E .vis .vz-page[data-p="acc"]');
   document.head.appendChild(st);
 })();
