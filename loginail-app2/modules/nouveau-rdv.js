@@ -397,14 +397,55 @@
     let h = `<div class="nr-sous"><b>L’heure · ${esc(court(V.jour))}</b><span>${H && H.ferme ? "salon fermé" : lib.length ? lib.length + " place" + (lib.length > 1 ? "s" : "") + " libre" + (lib.length > 1 ? "s" : "") : "complet"}</span></div>`;
     /* 11/12 : jour fermé : elle peut quand même noter un rendez-vous ; ses clientes, elles, ne peuvent toujours pas réserver ce jour-là */
     if (H && H.ferme) h += `<div class="nr-ferme-mot">Ton salon est fermé ce jour-là. Tu peux quand même y noter un rendez-vous : tes clientes, elles, ne peuvent pas réserver.</div>`;
-    h += tout.length ? `<div class="nr-journee nr-ap">${tout.map(t => t.pris
-      ? `<span class="nr-h pris" aria-label="${esc(hDit(t.m))}, ${esc(qui(t.pris))}, déjà pris"><b>${hDit(t.m)}</b><small>${esc(qui(t.pris))}</small></span>`
-      : `<button type="button" class="nr-h libre${V.heure === t.m ? " on" : ""}" data-nr="heure" data-m="${t.m}" aria-pressed="${V.heure === t.m}"><b>${hDit(t.m)}</b><small>${V.heure === t.m && nomC ? esc(nomC) : "libre"}</small></button>`).join("")}</div>
-      <div class="nr-leg"><span><i class="l"></i>libre</span><span><i class="p"></i>déjà prise</span></div>` : `<div class="nr-vide">Rien d’ouvert ce jour-là.</div>`;
+    /* 18/12 : plus de grille de cases : le petit planning (voir planning() plus bas) */
+    h += tout.length || nbCol() > 1 ? planning(nomC, qui) + `<div class="nr-leg"><span><i class="l"></i>libre</span><span><i class="p"></i>déjà prise</span></div>` : `<div class="nr-vide">Rien d’ouvert ce jour-là.</div>`;
     const toutes = libres(V.jour, duree(), true, true) || [];
     if (toutes.length) h += `<button type="button" class="nr-autre-h" data-nr="autre-heure" aria-expanded="${V.autreHeure}">Une autre heure</button>`;
     if (V.autreHeure) h += `<div class="nr-minutes nr-ap">${toutes.map(m => `<button type="button" class="${V.heure === m ? "on" : ""}" data-nr="heure" data-m="${m}">${hDit(m)}</button>`).join("")}</div>`;
     return h;
+  }
+  /* 18/12 (Marie : « faut pas que ça s'affiche en ligne. Faut que ça s'affiche comme un planning […] en semaine […] en 3 […] en 1 ») :
+     sous « Le jour », l'heure se choisit dans un petit planning qui suit la vue de SON Planning (agenda-vues.js, « loginail-agenda-vue ») :
+     Jour = 1 colonne (le jour touché) ; 3 jours = le jour touché et les 2 suivants ; Semaine (et Mois) = la semaine du jour touché, lundi → dimanche.
+     Les heures de haut en bas ; ses rendez-vous en bleu avec le prénom ; les places libres en vert, de la durée de la prestation
+     (coupées à la place libre suivante pour qu'on puisse toucher chacune). Une place libre d'une autre colonne choisit aussi ce jour-là ;
+     la date en haut d'une colonne choisit le jour. Avant : une grille de cases de 4 (« 9 h Fanny », « 10 h 30 libre »…). */
+  const nbCol = () => { let m = ""; try { m = localStorage.getItem("loginail-agenda-vue") || ""; } catch (e) {} return m === "3j" ? 3 : m === "semaine" || m === "mois" ? 7 : 1; };
+  function planning(nomC, qui) {
+    const n = nbCol(), a0 = auj0(), d = duree();
+    const jours = n === 1 ? [V.jour] : n === 3 ? [0, 1, 2].map(i => pj(V.jour, i)) : [0, 1, 2, 3, 4, 5, 6].map(i => pj(lundiDe(V.jour), i));
+    let A = 24 * 60, B = 0;
+    const C = jours.map(j => {
+      const choisi = meme(j, V.jour), passe = j < a0, H = passe ? null : heuresDu(j, choisi);
+      const lib = H ? (libres(j, d, false, choisi) || []).slice() : [];
+      if (choisi && V.heure != null && !lib.includes(V.heure) && heureOk()) lib.push(V.heure);
+      lib.sort((x, y) => x - y);
+      const j1 = +j + J;
+      const rd = tousRdv().filter(r => { const a = +new Date(r.debut); return a >= +j && a < j1 && !estFermeBloc(r); })
+        .map(r => ({ r, a: (+new Date(r.debut) - j) / 6e4, b: Math.min(1440, (+new Date(r.fin) - j) / 6e4) }))
+        .filter(x => x.b > x.a && x.b - x.a < 20 * 60).sort((x, y) => x.a - y.a || y.b - x.b);
+      if (H) { A = Math.min(A, H.d0); B = Math.max(B, H.f); }
+      rd.forEach(x => { A = Math.min(A, x.a); B = Math.max(B, x.b); });
+      /* deux rendez-vous en même temps : côte à côte, comme dans le Planning */
+      let g = [], fin = -1; const clot = () => { const k = Math.max(1, ...g.map(x => x.c + 1)); g.forEach(x => { x.k = k; }); g = []; };
+      rd.forEach(x => { if (x.a >= fin) clot(); let c = 0; while (g.some(y => y.c === c && y.b > x.a)) c++; x.c = c; g.push(x); fin = Math.max(fin, x.b); }); clot();
+      return { j, choisi, passe, ferme: !H, lib, rd };
+    });
+    if (B <= A) { A = 9 * 60; B = 19 * 60; }
+    A = Math.floor(A / 60) * 60; B = Math.ceil(B / 60) * 60;
+    const hc = n === 7 ? m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(Math.round(m % 60)).padStart(2, "0") : m => hDit(Math.round(m));   /* Semaine : « 10:30 », comme la Semaine du Planning (7 colonnes, petit iPhone) */
+    const PXH = n === 1 ? 56 : n === 3 ? 50 : 44, y = m => ((m - A) / 60 * PXH).toFixed(1), haut = m => Math.max(15, m / 60 * PXH - 2).toFixed(1);
+    const heures = []; for (let m = A + 60; m < B; m += 60) heures.push(m);
+    const traits = heures.map(m => `<u style="top:${y(m)}px"></u>`).join("");
+    let h = `<div class="nr-journee nr-pg nr-pg${n} nr-ap" style="--nr-pg-n:${n}">`;
+    if (n > 1) h += `<div class="nr-pg-t"><i></i>${C.map(c => `<button type="button" class="nr-pg-j${c.choisi ? " on" : ""}" data-nr="jour" data-t="${+c.j}"${c.passe ? " disabled" : ""} aria-label="${esc(court(c.j))}">${JC[c.j.getDay()]}<b>${c.j.getDate()}</b></button>`).join("")}</div>`;
+    h += `<div class="nr-pg-g" style="height:${((B - A) / 60 * PXH).toFixed(0)}px"><div class="nr-pg-hh">${heures.map(m => `<i style="top:${y(m)}px">${m / 60} h</i>`).join("")}</div>`;
+    h += C.map(c => `<div class="nr-pg-c${c.choisi && n > 1 ? " on" : ""}${c.ferme ? " ferme" : ""}">${traits}${c.rd.map(x => {
+      const a = Math.max(A, x.a), b = Math.min(B, x.b);
+      return `<span class="nr-pb pris" style="top:${y(a)}px;height:${haut(b - a)}px;left:calc(${(x.c / x.k * 100).toFixed(2)}% + 2px);width:calc(${(100 / x.k).toFixed(2)}% - 4px)" aria-label="${esc(hDit(Math.round(x.a)))}, ${esc(qui(x.r))}, déjà pris"><b>${hc(x.a)}</b> <small>${esc(qui(x.r))}</small></span>`; }).join("")}${c.lib.map((m, i) => {
+      const suiv = c.lib[i + 1], long = Math.min(d, suiv != null ? suiv - m : d, B - m), on = c.choisi && V.heure === m;
+      return `<button type="button" class="nr-pb libre${on ? " on" : ""}" data-nr="heure" data-m="${m}" data-t="${+c.j}" aria-pressed="${on}" aria-label="${esc(court(c.j))}, ${esc(hDit(m))}, libre" style="top:${y(m)}px;height:${haut(long)}px"><b>${hc(m)}</b>${on && nomC ? ` <small>${esc(nomC)}</small>` : ""}</button>`; }).join("")}</div>`).join("");
+    return h + "</div></div>";
   }
   /* 06/12 (Marie : « quand il y a marqué le nom de la cliente, je m'attends à mieux » ; « Version 1 ») : la cliente choisie, tout tient dans un résumé */
   const ESSAI = "1";
@@ -799,7 +840,8 @@
       if (j && sc) sc.scrollTo({ top: sc.scrollTop + j.getBoundingClientRect().top - sc.getBoundingClientRect().top - 90, behavior: reduit() ? "auto" : "smooth" });
       return;
     }
-    if (a === "heure") { V.heure = +b.dataset.m; if (navigator.vibrate) navigator.vibrate(4); dessine(); return; }
+    if (a === "heure") { if (b.dataset.t && !meme(new Date(+b.dataset.t), V.jour)) { V.jour = new Date(+b.dataset.t); V.lundi = lundiDe(V.jour); V.autreHeure = false; }   /* 18/12 : une place d'une autre colonne du petit planning */
+      V.heure = +b.dataset.m; if (navigator.vibrate) navigator.vibrate(4); dessine(); return; }
     if (a === "autre-heure") { V.autreHeure = !V.autreHeure; dessine(); return; }
     if (a === "rouvre") { V.avantRouvre = { jour: V.jour, heure: V.heure, lundi: V.lundi }; V.rouvre = true; if (!heureOk()) V.heure = null; dessine(); return; }
     if (a === "suivant") { const s = suivantDe(); if (s) { const j = jourDe(s.jour); V.lundi = lundiDe(j); if (pj(V.lundi, 5) < auj0()) V.lundi = pj(V.lundi, 7);
@@ -996,6 +1038,32 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-h.pris{background:var(--n9-ciel,#D3E9FB);color:var(--n9-nuit,#3B5878)}
 #E .nr-h.libre{background:${VERT_F}!important;color:${VERT}}
 #E .nr-h.libre.on{background:${VERT}!important;color:#fff}
+#E .nr-journee.nr-pg{display:block;background:#fff;border-radius:18px;padding:6px 4px 8px 0;overflow:hidden}
+#E .nr-pg-t,#E .nr-pg-g{display:grid;grid-template-columns:30px repeat(var(--nr-pg-n,1),minmax(0,1fr))}
+#E .nr-pg-t{padding:0 0 6px}
+#E .nr-pg-j{min-width:0;min-height:0;margin:0 1px;padding:4px 0 3px;border-radius:10px;background:none;font-size:10.5px;line-height:1.15;color:var(--n9-gris,#7A8699);text-align:center}
+#E .nr-pg-j b{display:block;font-size:14px;font-weight:500;color:var(--n9-nuit,#1C2B4B)}
+#E .nr-pg-j.on{background:var(--n9-nuit,#1C2B4B)!important;color:rgba(255,255,255,.75)}#E .nr-pg-j.on b{color:#fff}
+#E .nr-pg-j[disabled]{opacity:.4;pointer-events:none}
+#E .nr-pg-g{position:relative;margin-top:7px}
+#E .nr-pg-hh{position:relative}
+#E .nr-pg-hh i{position:absolute;right:5px;transform:translateY(-50%);font:400 10px Jost,sans-serif;font-style:normal;color:var(--n9-gris,#7A8699);white-space:nowrap}
+#E .nr-pg-c{position:relative;min-width:0;border-left:1px solid rgba(28,43,75,.07)}
+#E .nr-pg-c.on{background:rgba(28,43,75,.035)}
+#E .nr-pg-c.ferme{background:repeating-linear-gradient(135deg,rgba(28,43,75,.04) 0 6px,transparent 6px 12px)}
+#E .nr-pg-c u{position:absolute;left:0;right:0;height:1px;background:rgba(28,43,75,.07);pointer-events:none}
+#E .nr-pb{position:absolute;left:2px;right:2px;box-sizing:border-box;min-width:0;min-height:0;margin:0;overflow:hidden;border:0;border-radius:8px;padding:3px 6px 0;text-align:left;font-size:11.5px;line-height:1.2;white-space:nowrap;text-overflow:ellipsis;display:block}
+#E .nr-pb b{font-weight:500;font-size:12.5px}
+#E .nr-pb.pris{background:var(--n9-ciel,#D3E9FB);color:var(--n9-nuit,#3B5878)}
+#E .nr-pb.libre{background:${VERT_F}!important;color:${VERT};cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s}
+#E .nr-pb.libre:active{transform:scale(.96)}
+#E .nr-pb.libre.on{background:${VERT}!important;color:#fff;box-shadow:0 3px 10px rgba(47,107,69,.3);z-index:1}
+#E .nr-pg3 .nr-pb,#E .nr-pg7 .nr-pb{padding:2px 3px 0;border-radius:6px;font-size:9.5px;line-height:1.15;white-space:normal}
+#E .nr-pg3 .nr-pb b,#E .nr-pg7 .nr-pb b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+#E .nr-pg3 .nr-pb small,#E .nr-pg7 .nr-pb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .nr-pg7 .nr-pb{padding:2px 1px 0 2px;font-size:8.5px;border-radius:5px}#E .nr-pg7 .nr-pb b{font-size:9px;letter-spacing:-.02em}
+#E .nr-pg7 .nr-pg-j{font-size:9.5px}#E .nr-pg7 .nr-pg-j b{font-size:13px}
+@media (prefers-reduced-motion:reduce){#E .nr-pb.libre{transition:none}}
 #E .nr-leg{display:flex;gap:12px;font-size:11.5px;color:var(--n9-gris,#7A8699);margin:8px 2px 0}
 #E .nr-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 #E .nr-leg i.l{background:${VERT_F}}#E .nr-leg i.p{background:var(--n9-ciel,#D3E9FB)}
