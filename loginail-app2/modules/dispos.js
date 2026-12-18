@@ -379,7 +379,8 @@
      Règle : sur l'image de 1080 px, jamais une écriture de moins de 34 px (heures, jours) ; si ça ne tient pas, une image de plus.
      Essai du mois : localStorage["essai-dispos-mois"] = "a" (cases sur 3 colonnes, par défaut : moins d'images) ou "b" (une ligne par jour, comme la semaine). */
   const JLG = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
-  const MOIS_ESSAI = () => lit("essai-dispos-mois", "a") === "b" ? "b" : "a";   /* a = cases, b = lignes */
+  /* 18/12 (Marie : « B, une ligne par jour ») : le mois = une ligne par jour, comme la semaine (le dessin « a » en cases n'est plus utilisé) */
+  const MOIS_ESSAI = () => "b";
   const MIN_PX = 34;
   const leJour = d => `${d.getDate() === 1 ? "1er" : d.getDate()} ${MOIS[d.getMonth()]}`;
   /* o = { jours: [{ d, i, libres }], petit, grand, info, mode: "jour" | "lignes" | "cases", vide } → une image (canvas) */
