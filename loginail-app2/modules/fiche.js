@@ -43,7 +43,6 @@
 .fi-cc{background:#fff;border-radius:20px;padding:14px 8px 10px;text-align:left}.fi-carres{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 4px}
 .fi-ca{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;animation:fi-pop .26s cubic-bezier(.2,.9,.3,1.3) both}
 .fi-ca b{font-size:10px;font-weight:500;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.fi-ca.non .fi-ic2{background:none;border:1px dashed rgba(30,28,27,.25)}.fi-ca.non svg{opacity:.35}.fi-ca.non b{color:var(--v-doux,#8A847E);font-weight:400}
 .fi-carres.range .fi-ca{touch-action:none;cursor:grab}.fi-carres.range .fi-ca .fi-ic2{box-shadow:0 2px 6px rgba(30,28,27,.12);background:#fff;outline:1px solid rgba(30,28,27,.1)}
 .fi-carres.range .fi-ca.tenu{opacity:.35}.fi-carres.range .fi-ca.tenu .fi-ic2{box-shadow:none;background:none;outline:1px dashed rgba(30,28,27,.35)}.fi-carres.range .fi-ca.tenu svg{opacity:0}
 .fi-fant{position:fixed;z-index:9999;pointer-events:none;margin:0;animation:none;transform-origin:50% 40%}.fi-fant .fi-ic2{background:#fff;box-shadow:0 12px 26px rgba(30,28,27,.28)}.fi-fant b{background:rgba(246,242,238,.9);border-radius:6px;padding:0 3px}
@@ -150,6 +149,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     if (S.user) { S.user.user_metadata = Object.assign({}, S.user.user_metadata, { fiche_ordre: ord });
       try { if (sb.auth && sb.auth.updateUser) sb.auth.updateUser({ data: { fiche_ordre: ord } }).then(r => { if (r && r.error) dit("Ordre pas enregistré, réessaie"); }).catch(() => {}); } catch (e) {} } };
   /* les carrés d'une cliente, dans son ordre (les « écrits à la main » à la suite) */
+  /* 18/12 (Marie : « quand elle est célibataire, pas de photo, pas d’enfant, je veux quand même que ce soit bleu ») : une réponse « non » a le même carré bleu que les autres (plus de pointillés gris ni d’icône pâle) */
   const carres = c => { const s = litNotes(c).s, ord = litOrdre() || QS.map(q => q[0]), pos = k => { const i = ord.indexOf(k); return i < 0 ? 900 + QS.findIndex(q => q[0] === k) : i; };
     const a = s.filter(x => x.q).sort((x, y) => pos(x.q) - pos(y.q)).map(x => { const q = Qde(x.q); return { id: x.q, ic: x.q, non: q[2] === "on" && x.r === "non", t: motVu(q, x), v: x.r + (x.p ? "|" + x.p : "") }; });
     s.forEach((x, i) => { if (!x.q) a.push({ id: "L" + i, ic: "autre", t: x.r, v: x.r, libre: true }); }); return a; };
