@@ -142,7 +142,7 @@
   const P = () => (typeof prestasDispo === "function" ? prestasDispo() : []) || [];
   const bases = () => P().map((p, i) => i).filter(i => !estPlus(P()[i]));
   const plusL = () => P().map((p, i) => i).filter(i => estPlus(P()[i]));
-  /* ---------- 18/12 (Marie, D336 : « l'option, en fait, tu les affiches pas […] on peut faire mieux » ; idée 2 « la fenêtre » choisie sur 3 téléphones) ----------
+  /* ---------- 18/12 (Marie, D338 : « l'option, en fait, tu les affiches pas […] on peut faire mieux » ; idée 2 « la fenêtre » choisie sur 3 téléphones) ----------
      Avant : 3 cases « + French / + Nail art / + Chrome » sous la prestation, les 3 plus prises ; les autres options étaient introuvables ici.
      Maintenant : rien d'affiché, seulement le lien « + Ajouter une option ». Il ouvre une fenêtre du bas avec TOUTES les options en cases sur 2 colonnes
      (comme « Fin du rendez-vous »), les plus prises d'abord, une recherche dès 9 options, croix à droite (D248), « OK · + 18 € » ; elle se tire vers le bas
@@ -352,7 +352,7 @@
   function blocPresta() {
     const L = P(), n = bases().length;
     if (!L.length) return blocPremiere();
-    /* les options sous la carte (D336, 18/12) : plus de cases, seulement « + Ajouter une option » qui ouvre leur fenêtre ; cachées pendant que la liste est ouverte */
+    /* les options sous la carte (D338, 18/12) : plus de cases, seulement « + Ajouter une option » qui ouvre leur fenêtre ; cachées pendant que la liste est ouverte */
     const petits = V.p != null && V.cli ? blocOpt() : "";
     if (!n) return petits;
     return `<div class="nr-sous nr-pt-t"><b>Prestation</b></div>${carte()}${petits}`;
@@ -367,7 +367,7 @@
     if (vide) t = `<b>D’abord la cliente</b>`;
     else if (V.p == null) t = `<b>Choisis la prestation</b><small>touche celle qu’elle veut</small>`;
     else { const ca = commeAvant(), der = /^Comme la dernière/.test(ca);
-      const lp = laP();   /* D336 : les options ont leur ligne à elles, la carte ne montre que la prestation (sa durée et son prix) */
+      const lp = laP();   /* D338 : les options ont leur ligne à elles, la carte ne montre que la prestation (sa durée et son prix) */
       t = `<b>${esc(nomPresta(lp.nom))}</b><small>${esc(dur(+lp.duree || 60))} · ${esc(euro(lp.prix))}${der ? " · <em>comme la dernière fois</em>" : ""}</small>`; }
     const fondu = V.anime ? " nr-fondu" : "";
     const tete = `<span class="nr-ic">${ico.vernis}</span><span class="t${fondu}">${t}</span>${ouvrable() ? ico.bas : ""}`;
@@ -1129,7 +1129,7 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-carte+.nr-petits{margin-top:8px}
 #E .nr-carte+.nr-billet,#E .nr-petits+.nr-billet{margin-top:14px}
 @media (prefers-reduced-motion:reduce){#E .nr-depli,#E .nr-fl,#E .nr-depli>div{transition:none}#E .nr-fondu{animation:none}}
-/* 18/12 (D336) : les options : le lien sous la carte, puis leur fenêtre du bas */
+/* 18/12 (D338) : les options : le lien sous la carte, puis leur fenêtre du bas */
 #E .nr-petits.nr-opt{display:block}
 #E .nr-petits.nr-opt.nr-cache{display:none}
 #E .nr .nr-optlien{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0;padding:6px 4px;border:0;background:none;box-shadow:none;text-align:left;color:var(--n9-bleu,#2F4C7A);font:400 16px/1.3 Jost,sans-serif}
