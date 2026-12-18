@@ -8,7 +8,7 @@
       Les lignes viennent du SERVEUR : table rdv_historique, remplie par un déclencheur sur rendez_vous (serveur/sql/56-historique-rdv.sql),
       effacée toute seule après 6 mois. Dans le salon d'essai, demo-salon.js fait la même chose en mémoire.
    2) Juste après un déplacement fait par la pro (Déplacer, glisser en Jour ou en Semaine, Mes dispos) : un bandeau en bas, au-dessus de la barre,
-      « Déplacé à 12 h 30 » + « Annuler », 10 secondes (16/12, Marie : « un tout petit peu plus longtemps pour qu'on puisse avoir le temps d'annuler » ; avant 6 s) (window.hiDeplace, appelé à la place des anciens petits messages « Décalé à … ✓ »). */
+      « Déplacé à 12 h 30 » + « Annuler », 7 secondes, et il part dès qu'elle touche ailleurs (18/12, Marie : « il reste trop longtemps » ; 16/12 : 10 s, avant 6 s) (window.hiDeplace, appelé à la place des anciens petits messages « Décalé à … ✓ »). */
 (function () {
   const p2 = n => String(n).padStart(2, "0");
   const JRS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
@@ -109,7 +109,7 @@
       B.innerHTML = '<span></span><button type="button">Annuler</button>';
       /* il ne part pas tant que le doigt est dessus */
       B.addEventListener("pointerdown", () => clearTimeout(minuteur));
-      B.addEventListener("pointerup", () => { clearTimeout(minuteur); minuteur = setTimeout(cache, 6000); });   /* 16/12 : 6 s après le doigt levé (avant 3 s) */
+      B.addEventListener("pointerup", () => { clearTimeout(minuteur); minuteur = setTimeout(cache, 5000); });   /* 18/12 : 5 s après le doigt levé (16/12 : 6 s, avant 3 s) */
     }
     if (B.parentNode !== E) E.appendChild(B);
     /* en bas, 12 px au-dessus de la barre (la place de « Tu veux changer la couleur de ton appli ? ») : « Annuler » est sous le pouce */
@@ -124,8 +124,13 @@
     };
     B.classList.remove("on"); void B.offsetWidth;
     requestAnimationFrame(() => B.classList.add("on"));
-    clearTimeout(minuteur); minuteur = setTimeout(cache, 10000);   /* 16/12 : 10 s (avant 6 s) */
+    montreA = Date.now();
+    clearTimeout(minuteur); minuteur = setTimeout(cache, 7000);   /* 18/12 (Marie : « il reste trop longtemps ») : 7 s (16/12 : 10 s, avant 6 s) */
   };
+  /* 18/12 : elle touche ailleurs (le planning, un autre rendez-vous, défiler…) = elle passe à autre chose : le bandeau s'en va tout de suite.
+     Pas dans le premier tiers de seconde (le même geste que le déplacement). */
+  let montreA = 0;
+  document.addEventListener("pointerdown", e => { if (B && B.classList.contains("on") && !e.target.closest(".hi-band") && Date.now() - montreA > 300) cache(); }, true);
   /* une fenêtre qui s'ouvre ou un autre onglet : le bandeau s'en va */
   document.addEventListener("click", e => { if (B && B.classList.contains("on") && !e.target.closest(".hi-band") && e.target.closest("[data-go], nav")) cache(); }, true);
 
