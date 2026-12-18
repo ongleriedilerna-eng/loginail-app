@@ -6,6 +6,9 @@
    La croix : en haut à droite, « enfoncée » (on voit qu'on peut appuyer).
    Les 3 étapes se voient tout de suite ; celle du moment a son bouton, les finies ont une coche verte.
    Une croix pour l'enlever. À 3 sur 3 : « Bravo », puis la carte ne revient plus.
+   18/12 (Marie : « il dit : quelle prestation ? », « d'abord ses prestations, ensuite ses clientes, ensuite les rendez-vous », « la création de site, on ne la met pas ») :
+   1 · Note tes prestations (fait dès qu'elle en a une) · 2 · Importe tes clientes · 3 · Note tes rendez-vous déjà prévus. Le site n'est plus un des 3 pas (il reste dans Mon site).
+   Les « Je n'en ai pas encore » gardent leurs noms pas1 (clientes) et pas2 (rendez-vous), déjà gardés dans les comptes.
    Gardé dans son compte (user_metadata.premiers_pas) + sur ce téléphone. Remplace la carte « ÉTAPE 1 · Ton site t'attend » (creer-site.js). */
 (function () {
   const uid = () => (S.user && S.user.id) || "";
@@ -20,7 +23,8 @@
   const neuf = () => { const c = S.user && S.user.created_at; return !c || Date.now() - new Date(c).getTime() < 30 * 864e5; };
   let bravoIci = false;
   const vraies = l => (l || []).some(x => !x.exemple);
-  const etat = () => { const o = lit(); return [vraies(S.clientes) || !!o.pas1, vraies((S.tous || []).concat(S.rdv || [])) || !!o.pas2, !!S.site]; };
+  const nPresta = () => { try { return (typeof prestasDispo === "function" ? prestasDispo() : S.prestations || []).length; } catch (e) { return 0; } };
+  const etat = () => { const o = lit(); return [nPresta() > 0, vraies(S.clientes) || !!o.pas1, vraies((S.tous || []).concat(S.rdv || [])) || !!o.pas2]; };
   const montre = () => { if (!S.user) return false; const o = lit(); if (o.ferme) return false;
     if (bravoIci) return true; if (o.fini) return false; return !S.site || neuf(); };
 
@@ -28,14 +32,14 @@
   const X = '<button class="pp-x" data-pp="ferme" aria-label="Enlever"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   const PASSE = k => `<button class="pp-pas" data-pp="${k}">Je n’en ai pas encore</button>`;
   const P = [
-    ["Importe tes clientes", "Depuis Planity, Treatwell, ton téléphone ou un fichier. Rien à retaper.", `<button class="pp-b" data-s5="plusieurs">Importer mes clientes</button>${PASSE("pas1")}`, "Tes clientes sont là"],
-    ["Note tes rendez-vous déjà prévus", "Ceux de ton ancien agenda : tout est au même endroit, les rappels SMS partent tout seuls.", `<button class="pp-b" data-a="recopie">Dicter mes rendez-vous</button>${PASSE("pas2")}`, "Tes rendez-vous sont là"],
-    ["Crée ton site", "1 minute, rien à écrire. Tes clientes réservent dessus, jour et nuit.", `<button class="pp-b" data-go="si">Créer mon site</button>`, "Ton site est prêt"]];
+    ["Note tes prestations", "Tes poses, remplissages, prix et durées. Tes rendez-vous les reprennent tout seuls.", `<button class="pp-b" data-a="prestas">Ajouter mes prestations</button>`, "Tes prestations sont là"],
+    ["Importe tes clientes", "Depuis tes contacts, un fichier ou à la main. Rien à retaper.", `<button class="pp-b" data-s5="plusieurs">Importer mes clientes</button>${PASSE("pas1")}`, "Tes clientes sont là"],
+    ["Note tes rendez-vous déjà prévus", "Ceux de ton ancien agenda : tout est au même endroit, les rappels SMS partent tout seuls.", `<button class="pp-b" data-a="recopie">Dicter mes rendez-vous</button>${PASSE("pas2")}`, "Tes rendez-vous sont là"]];
   const carte = () => {
     const f = etat(), n = f.filter(Boolean).length;
     if (n === 3) { if (!lit().fini) { bravoIci = true; note("fini"); }
       return `<div class="pp pp-bravo" data-pp-carte><div class="pp-h"><h3>Bravo !</h3>${X}</div><div class="pp-bar"><i style="width:100%"></i></div>
-        <p class="pp-fin">Ta clientèle, ton planning et ton site sont prêts. Tout se passe ici maintenant.</p></div>`; }
+        <p class="pp-fin">Tes prestations, ta clientèle et ton planning sont prêts. Tout se passe ici maintenant.</p></div>`; }
     const act = f.indexOf(false);
     return `<div class="pp" data-pp-carte><div class="pp-h"><h3>Tes 3 premiers pas</h3><span>${n} sur 3</span>${X}</div><div class="pp-bar"><i style="width:${n / 3 * 100}%"></i></div>
       ${P.map(([t, s, b, fini], i) => `<div class="pp-p${f[i] ? " fait" : i === act ? " act" : ""}"><div class="pp-n">${f[i] ? OK : i + 1}</div><div class="pp-c"><b>${f[i] ? fini : t}</b>${i === act ? `<p>${s}</p>${b}` : ""}</div></div>`).join("")}</div>`; };
