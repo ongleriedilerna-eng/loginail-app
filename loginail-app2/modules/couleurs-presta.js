@@ -50,16 +50,19 @@
   const couleur = n => PAL[rang(n)];
 
   /* les rendez-vous perso connus : ceux qu'elle a ajoutés ici + ceux de son Planning (pas les « Fermé… ») */
-  function persos() {
+  /* 18/12 (Marie : « quand je swipe la semaine, […] il vient toujours après ») : un perso qu'on n'a encore jamais vu (« Pause déjeuner »
+     la semaine d'après) recevait sa couleur seulement à l'arrivée : gris pendant le glissé, rose une fois posée.
+     La semaine voisine donne maintenant ses rendez-vous (extra) : la couleur est choisie avant qu'elle ne glisse. */
+  function persos(extra) {
     const vus = new Set(), out = [];
     const met = n => { const t = String(n || "").trim(), p = plat(t); if (!t || vus.has(p) || /^ferm/.test(p)) return; vus.add(p); out.push(t); };
     M.perso.forEach(met);
-    const s = S_(); if (s && s.rdv) s.rdv.filter(r => !r.cliente_id && r.statut !== "annule").forEach(r => met(r.titre));
+    const s = S_(); [s && s.rdv, extra].forEach(l => (l || []).filter(r => r && !r.cliente_id && r.statut !== "annule").forEach(r => met(r.titre)));
     return out;
   }
-  function attribue() {
+  function attribue(extra) {
     const s = S_(); if (!s) return;
-    const LP = window.LOGI_PRESTA, noms = (s.prestations || []).filter(p => !(LP && LP.estPlus && LP.estPlus(p))).map(p => p.nom).concat(persos());
+    const LP = window.LOGI_PRESTA, noms = (s.prestations || []).filter(p => !(LP && LP.estPlus && LP.estPlus(p))).map(p => p.nom).concat(persos(extra));
     const pris = new Set(Object.values(M.c)); let neuf = false;
     noms.forEach(n => { const k = plat(n); if (!k || Number.isInteger(M.c[k])) return; const libre = ORDRE.find(i => !pris.has(i)); M.c[k] = libre === undefined ? deNom(n) : libre; pris.add(M.c[k]); neuf = true; });
     if (neuf) garde();
@@ -282,7 +285,7 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
     /* le Planning redessiné : les couleurs tout de suite (avant l'affichage), le reste à l'image suivante */
     new MutationObserver(() => { try { charge(); if (QUI) peint(); } catch (e) {} plus_tard(); }).observe(E, { childList: true, subtree: true });
     /* la semaine voisine qu'on fait glisser : peinte dès qu'elle est fabriquée, avec ses rendez-vous à elle */
-    (window.__voisinDeco = window.__voisinDeco || []).push((f, j, rdv) => { charge(); if (QUI) peint(f, rdv); });
+    (window.__voisinDeco = window.__voisinDeco || []).push((f, j, rdv) => { charge(); if (QUI) { attribue(rdv); peint(f, rdv); } });
     /* la journée voisine (jour-glisse.js passe par __agAjuste pour la mettre à l'échelle) */
     const aj0 = window.__agAjuste;
     if (aj0 && !aj0.cp) { window.__agAjuste = p => { aj0(p); try { charge(); if (QUI && p && p.closest(".jg-voisine")) peint(p); } catch (e) {} }; window.__agAjuste.cp = 1; }
