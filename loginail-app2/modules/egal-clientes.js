@@ -357,20 +357,22 @@ ${CL} .dt-li>div{padding:10px 14px 10px 16px!important;gap:12px!important}
   }, true);
 
   /* ---------- Importer : d'abord « Depuis mes contacts » / « Depuis un fichier » (maquette), puis l'écran d'import de toujours ---------- */
-  let passe = false;
+  let passe = false, src = null;   /* src : le bouton touché (Clientèle, ou « Tes 3 premiers pas » de l'Accueil) */
   const ligneImp = (k, i, t, s) => `<div class="v9a-l" data-eg-imp="${k}" role="button" tabindex="0"><div class="v9a-av">${ic(i, 18)}</div><div class="v9a-tx"><b>${t}</b>${s ? `<span>${s}</span>` : ""}</div><span class="eg-chev"></span></div>`;
   addEventListener("click", e => {
     const t = e.target; if (!t.closest) return;
-    const b = t.closest('.vue[data-p="cl"] [data-s5="plusieurs"]');
+    /* 18/12 (Marie : « c'est exactement ça que je veux pour le 1 ») : « Importer mes clientes » de « Tes 3 premiers pas » (Accueil) ouvre la MÊME fenêtre que dans Clientèle
+       (contacts / fichier / à la main) ; avant, il ouvrait directement l'ancien écran d'import. */
+    const b = t.closest('.vue[data-p="cl"] [data-s5="plusieurs"], .pp-b[data-s5="plusieurs"]');
     if (b && !passe && typeof ouvre === "function") {
-      e.stopPropagation(); e.preventDefault();
+      e.stopPropagation(); e.preventDefault(); src = b;
       ouvre(`<div class="v9s eg-imp"><div class="v9s-tete"><h3>Importer mes clientes</h3><p>Elles arrivent dans Clientes</p></div><div class="v9a-liste">`
         + ligneImp("contacts", "tel", "Depuis mes contacts") + ligneImp("fichier", "doc", "Depuis un fichier", "Planity, Excel ou autre") + `</div></div>`);
       return;
     }
     const l = t.closest(".fc .eg-imp [data-eg-imp]");
     if (l) { e.stopPropagation(); e.preventDefault();
-      const k = l.dataset.egImp, o = E.querySelector('.vue[data-p="cl"] [data-s5="plusieurs"]'); if (!o) return;
+      const k = l.dataset.egImp, o = (src && src.isConnected ? src : null) || E.querySelector('.vue[data-p="cl"] [data-s5="plusieurs"]'); if (!o) return;
       passe = true; try { o.click(); } finally { passe = false; }
       if (k === "contacts") setTimeout(() => { const c = E.querySelector('.fc [data-s5i="contacts"]'); if (c) c.click(); }, 60);
     }

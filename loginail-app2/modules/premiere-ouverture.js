@@ -1253,6 +1253,8 @@ html #E .po.po-oa .po-oa-mail{margin-top:10px;background:#EEF6FD;color:#1C2B4B}
 html body #E .po:not(.po-oa) h2.po-n,html body #E .po:not(.po-oa) h2.po-n em{color:#1C2B4B!important;-webkit-text-fill-color:#1C2B4B!important;background:none!important;font-style:normal!important;font-weight:700!important;letter-spacing:-.6px!important}
 html body #E .po:is(.po-compte,.po-code,.po-prenom,.po-lienE) h2.po-n{font-size:25px!important;line-height:1.2!important}
 html body #E .po:not(.po-oa) h2.po-n em{font-size:inherit!important;line-height:inherit!important}
+/* 18/12 (Marie : « Recevoir mon code, c'est collé à l'e-mail, ça va pas du tout ») : de l'air entre la case et le bouton (e-mail, prénom) */
+html body #E .po:is(.po-compte,.po-prenom) .po-btn.nacre{margin-top:16px!important}
 /* petits iPhone (SE : 568 px de haut) : la feuille se resserre un peu pour laisser de la place à la photo */
 @media (max-height:620px){#E .po-oa-f{padding-top:24px}#E .po.po-oa p.po-oa-phr{margin:4px 0 16px;font-size:15px}#E .po-oa-apple,#E .po-oa-mail{height:50px}#E .po.po-oa p.po-oa-loi{margin-top:10px}#E .po.po-oa p.po-oa-deja{margin-top:8px}}   /* la fenêtre du bas, fermée (sous l'écran), laissait dépasser son ombre grise sur la feuille blanche */`;
   document.head.appendChild(st);
