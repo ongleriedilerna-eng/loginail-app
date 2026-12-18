@@ -97,8 +97,15 @@ ${FI} .fe-x::before,${FO} .fe-x::before,html.v9 #E .feuille:has(.eg-imp) .fe-x::
 
 /* ================= FICHE ================= */
 /* le haut (nom, crayon, « 1 visite ») reste en place quand on descend, comme la maquette */
-html.v9 #E .fc.v9-fc>.fi-haut{position:sticky!important;top:-12px;z-index:6;background:var(--n9-fond,#EEF3F8);margin:-12px -16px 0!important;padding:22px 64px 8px 20px!important}
+html.v9 #E .fc.v9-fc>.fi-haut{position:sticky!important;top:-12px;z-index:6;background:var(--n9-fond,#EEF3F8);margin:-12px -16px 0!important;padding:22px 64px 8px 64px!important;justify-content:center}
 html.v9 #E .fc.v9-fc>.fi-haut h3{font-size:20px!important;line-height:1.3!important;padding:0!important}
+/* 18/12 (Marie, D337) : le prénom AU MILIEU de l'écran (64 px de chaque côté = la place de la croix et de la flèche ‹), plus rien à côté ;
+   un nom long passe sur 2 lignes, centré, jamais sous la croix ; le @instagram centré dessous. Toucher le prénom = « Modifier [prénom] » */
+html.v9 #E .fc.v9-fc>.fi-haut .fi-g{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+html.v9 #E .fc.v9-fc>.fi-haut .fi-nom{justify-content:center;text-align:center;max-width:100%;white-space:normal!important;overflow-wrap:anywhere}
+html.v9 #E .fc.v9-fc>.fi-haut .fi-g .fi-ig{text-align:center}
+html.v9 #E .fc.v9-fc>.fi-haut .fi-nom.v9-nom-touche{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:opacity .1s;outline:0}
+html.v9 #E .fc.v9-fc>.fi-haut .fi-nom.v9-nom-touche:active{opacity:.55}
 html.v9 #E .fc.v9-fc>.fi-haut small{margin-top:2px!important;color:var(--n9-gris)!important;font:400 15px Jost,sans-serif!important}
 ${FI} .fe-x{top:36px!important}
 html.v9 #E .fc.v9-fc .v9-fa{margin-top:14px!important}

@@ -246,7 +246,8 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     if (!ca) return titre + `<div class="fi-cc" style="font-size:12.5px;color:var(--v-doux,#8A847E);padding:14px">Rien pour l’instant.</div>` + MN_BT;
     const rond = tout.length > 10 && !RANGE ? `<div class="fi-bas"><button class="fi-rplus" data-fi="tous" aria-label="${TOUS ? "Voir moins" : "Voir le reste"}">${TOUS ? "−" : "+"}</button></div>` : "";
     return titre + `<div class="fi-cc"><div class="fi-carres${RANGE ? " range" : ""}">${ca}</div>${rond}</div>${RANGE ? `<div class="fi-astuce">Fais glisser les carrés où tu veux. Ton ordre vaut pour toutes tes clientes.</div>` : MN_BT}`; }
-  const MN_BT = `<button class="mn-bt" data-fi="modnotes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>Compléter ses notes</button>`;
+  /* 18/12 (Marie, D337) : « Compléter ses notes » devient « Modifier sa fiche » et ouvre la fenêtre en HAUT (même geste que toucher le prénom) */
+  const MN_BT = `<button class="mn-bt" data-fi="modifier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>Modifier sa fiche</button>`;
   /* redessine seulement les carrés (pendant qu'elle range : la feuille ne bouge pas) */
   const redessineSais = () => { const z = $("#fi-sais", E), c = S.clientes.find(x => x.id === ID); if (z && c) z.innerHTML = blocSais(c); };
   /* l'onglet Notes : seulement les questions, d'un doigt (D72) */

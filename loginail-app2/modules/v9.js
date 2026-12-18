@@ -362,8 +362,6 @@ html.v9 #E .vue:is([data-p="si"],[data-p="re"]) .k{font:500 20px Jost,sans-serif
 html.v9 #E .fc.v9-fc .fi-haut{display:flex;align-items:flex-start;gap:10px}
 html.v9 #E .fc.v9-fc .fi-nom{font:700 24px/1.3 LoginailTitre,Jost,sans-serif!important;overflow:visible!important;padding-bottom:2px;text-overflow:clip!important;letter-spacing:-.02em!important;text-transform:none!important;color:var(--n9-nuit)!important;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 html.v9 #E .fc.v9-fc .fi-g>small{font:400 15px Jost,sans-serif!important;color:var(--n9-gris)!important;letter-spacing:0!important;margin-top:3px;display:block}
-html.v9 #E .v9-crayon{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--n9-past);color:var(--n9-nuit);display:inline-grid;place-items:center;padding:0;cursor:pointer;transition:transform .12s}
-html.v9 #E .v9-crayon:active{transform:scale(.9)}
 /* 14/12 (Marie : « je peux plus mettre l’Instagram ? ») : son @ en petit sous le nom ; le toucher ouvre son Instagram */
 html.v9 #E .fi-g .fi-ig{display:block;margin:2px 0 0;padding:4px 0;border:0;background:none;font:400 14px Jost,sans-serif;color:var(--n9-gris,#6B7280);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.v9 #E .fi-g .fi-ig:active{opacity:.6}
@@ -408,15 +406,17 @@ html.v9 body #E .pro-carte.v9-plus .pro-b{position:static!important;display:bloc
   /* ---------- ce que d'autres fichiers posent APRÈS l'affichage (plus-fin.js : la carte Loginail Plus, « Voir mon site ») ---------- */
   const TEL = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
   const BULLE = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg>';
-  const CRAYON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>';
   function fiche9() {
     const fc = E.querySelector(".fc"), ha = fc && fc.querySelector(":scope>.fi-haut"); if (!ha) return;
     const notes = !!fc.querySelector('.fi-sw [data-o="notes"].on');
     fc.classList.add("v9-fc"); fc.classList.toggle("v9-notes", notes);
     if (!ha.dataset.v9) {
       ha.dataset.v9 = "1";
-      const g = ha.querySelector(".fi-g"), nom = g && g.querySelector(".fi-nom"), mod = ha.querySelector('[data-fi="modifier"]');
-      if (nom && mod) { mod.className = "v9-crayon"; mod.innerHTML = CRAYON; nom.appendChild(mod); }
+      const g = ha.querySelector(".fi-g"), nom = g && g.querySelector(".fi-nom");
+      /* 18/12 (Marie, D337) : plus de crayon rond à côté du prénom (il gênait près de la croix) ; toucher le prénom = « Modifier [prénom] »
+         (même action que l'ancien crayon, data-fi="modifier", qui partait avec .fi-carre) ; en bas, « Modifier sa fiche » fait pareil */
+      if (nom) { nom.dataset.fi = "modifier"; nom.setAttribute("role", "button"); nom.tabIndex = 0; nom.setAttribute("aria-label", "Modifier la fiche"); nom.classList.add("v9-nom-touche");
+        nom.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nom.click(); } }); }
       /* 05/12 (Marie) : plus de « 4 visites » sous le nom : le nombre de visites est déjà en bas de la fiche */
       const sm = g && g.querySelector(":scope>small"); if (sm) sm.remove();
       const tel = ha.querySelector('.fi-carre [data-href^="tel:"]'), sms = ha.querySelector('.fi-carre [data-href^="sms:"]');
