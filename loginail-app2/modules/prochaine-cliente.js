@@ -65,18 +65,49 @@
   }
 
   /* ---------- envoyer à l'iPhone (seulement quand ça change) ---------- */
+  /* 19/12 (Marie : « pas de carte » sur son iPhone, version 131) : l'appli DIT ce qui s'est passé, une fois par jour et par cas,
+     dans le petit message du bas : allumée (« Julie M. est sur ton écran verrouillé »), coupée dans Réglages, ou refusée (et pourquoi).
+     Sans ce message pendant une cliente : l'appli n'a pas vu de cliente au salon. */
+  const dire = (cle, texte) => {
+    try {
+      const k = "pc-dit-" + cle, j = new Date().toDateString();
+      if (localStorage.getItem(k) === j) return;
+      localStorage.setItem(k, j);
+    } catch (e) {}
+    /* un peu après (l'écran d'ouverture est parti), et 5 s à l'écran pour avoir le temps de lire */
+    setTimeout(() => {
+      try {
+        dit(texte); const z = document.querySelector(".toast.on");
+        if (z) {   /* sur 2 lignes si besoin (le message habituel tient sur une ligne) */
+          const av = z.getAttribute("style") || ""; z.style.whiteSpace = "normal"; z.style.textAlign = "center"; z.style.lineHeight = "1.3";
+          clearTimeout(z._t); z._t = setTimeout(() => { z.classList.remove("on"); setTimeout(() => z.setAttribute("style", av), 400); }, 5000);
+        }
+      } catch (e) {}
+    }, 2500);
+  };
+  const raison = err => String((err && (err.message || err.code)) || err || "inconnue").slice(0, 90);
+
   async function maj() {
     if (!natif() || ABSENT || OCCUPE) return;
-    const P = outil(); if (!P) return;
+    const P = outil(); if (!P) { dire("absent", "Carte de l'écran verrouillé : outil absent de l'appli"); return; }
     const s = S_(), e = s && s.user ? etapes(journee(new Date()), Date.now()) : null;
     const json = e ? JSON.stringify(e) : "";
     if (json === DERNIER) return;
     OCCUPE = true;
     try {
-      if (e) await P.montrer({ json }); else await P.arreter();
+      if (e) {
+        const r = await P.montrer({ json });
+        const comment = String((r && r.comment) || "");
+        if (/sactiv/i.test(comment)) dire("coupee", "Pour voir ta cliente sur l'écran verrouillé : Réglages › Loginail › Activités en direct");
+        else if (r && r.montre === false) dire("refus", "Carte de l'écran verrouillé : " + (comment || "refusée"));
+        else { const q = e.maintenant.gauche || e.maintenant.droite; dire("ok", (q ? q.nom : "Ta journée") + " est sur ton écran verrouillé"); }
+      } else await P.arreter();
       DERNIER = json;
     } catch (err) {
-      if (/UNIMPLEMENTED|not implemented|n'est pas/i.test(String((err && (err.code || err.message)) || err))) ABSENT = true;   /* appli iPhone sans l'outil (dépôt d'avant) */
+      if (/UNIMPLEMENTED|not implemented|n'est pas/i.test(String((err && (err.code || err.message)) || err))) {
+        ABSENT = true;   /* appli iPhone sans l'outil (dépôt d'avant) */
+        dire("absent", "Carte de l'écran verrouillé : outil absent de l'appli");
+      } else dire("erreur", "Carte de l'écran verrouillé refusée : " + raison(err));
     } finally { OCCUPE = false; }
   }
 
