@@ -1,4 +1,4 @@
-/* 18/12 · D340 (Marie : « changer souvent son look » ; « Version A » ; puis le soir « La 1, la ligne ») — Mon site : « Choisir un look ».
+/* 18/12 · D340 (Marie : « changer souvent son look » ; « Version A » ; puis le soir « La 1, la ligne ») — Mon site : « Choisir un look » ; puis « La 1, se déplie » : titre « Choisir mon look » qui se déplie.
    Maquette qui fait foi : maquettes/changer-look-1212/ (look.js, look-sans-bouton.html version 1, LISEZ-MOI.md).
    1) Plus de gros bouton « Mettre mon site en ligne » : en brouillon seulement, UNE ligne blanche comme « Réservation en ligne »
       (globe, « Mettre mon site en ligne », cadenas « Plus »), même action que l'ancien bouton. Avec Loginail Plus (site en ligne) : rien (D191).
@@ -79,9 +79,12 @@
   const liste = e => { const pr = prets(e);
     return [...pr.filter(estFete).map(n => ({ k: "pret", n })), ...e.looks.map(x => ({ k: "moi", id: x.id, t: x.t, base: x.base, q: quandTxt(x) })), ...pr.filter(n => !estFete(n)).map(n => ({ k: "pret", n }))]; };
   const sur = e => ({ k: "sur", t: e.nom || "Mon look", base: e.base, q: "Sur mon site" });
+  let deplie = false;   /* reste ouvert tant que l'appli est ouverte (et après « Le mettre sur mon site ») */
+  const DCHEV = CHEV.replace('class="v9l-chev"', 'class="cl-chev"');
   const rangee = () => { const e = etat(), tout = liste(e), reste = tout.slice(VUS);
     const tous = reste.length ? `<button type="button" class="cl-t cl-tb" data-cl="tous" aria-label="Voir tous les looks"><span class="im">${reste.slice(0, 4).map(o => { const u = o.k === "pret" ? `url('${VG(o.n)}')` : fondDe(o.base); return `<i${fondStyle(u)}></i>`; }).join("")}</span><span class="nm">Voir tous</span><span class="q">${tout.length + 1} looks</span></button>` : "";
-    return `<h2 class="v9l-k cl-k">Choisir un look</h2><div class="cl-rang"><button type="button" class="cl-t cl-plus" data-cl="nouveau" aria-label="Faire un nouveau look"><span class="im">${PLUS}</span><span class="nm">Nouveau look</span></button>${tuile(sur(e))}${tout.slice(0, VUS).map(o => tuile(o)).join("")}${tous}</div>`; };
+    /* 18/12 soir (Marie : « La 1, se déplie ») : un TITRE « Choisir mon look » comme « Mes réservations », petite flèche ; replié au départ */
+    return `<button type="button" class="cl-dep" data-cl="dep" aria-expanded="${deplie}"><h2 class="v9l-k cl-k">Choisir mon look</h2>${DCHEV}</button><div class="cl-pli${deplie ? " on" : ""}"><div class="cl-pli-in"><div class="cl-rang"><button type="button" class="cl-t cl-plus" data-cl="nouveau" aria-label="Faire un nouveau look"><span class="im">${PLUS}</span><span class="nm">Nouveau look</span></button>${tuile(sur(e))}${tout.slice(0, VUS).map(o => tuile(o)).join("")}${tous}</div></div></div>`; };
   const grille = () => { const e = etat(), pr = prets(e);
     return tuile(sur(e)) + (e.looks.length ? `<h3 class="cl-gt">Mes looks enregistrés</h3>` + e.looks.map(x => tuile({ k: "moi", id: x.id, t: x.t, base: x.base, q: quandTxt(x) })).join("") : "")
       + (pr.length ? `<h3 class="cl-gt">Looks tout prêts</h3>` + pr.map(n => tuile({ k: "pret", n })).join("") : ""); };
@@ -129,8 +132,20 @@
   st.textContent = `
 html body #E#E .vue[data-p="si"] .vf-duo{display:none!important}
 html #E .vue[data-p="si"] .cl-enl{margin:18px 0 0!important}
-#E .cl-look{margin:6px -16px 4px}
+#E .cl-look{margin:18px -16px 4px}
+#E .cl-look h2.cl-k{margin:0 16px 10px}
 html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!important}
+.cl-dep{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;border:0;padding:0 36px 0 0;margin:0;background:none;cursor:pointer;text-align:left;font:inherit;-webkit-tap-highlight-color:transparent;color:${C}}
+.cl-dep h2{pointer-events:none}
+.cl-dep:active{opacity:.6}
+.cl-dep .cl-chev{flex:none;margin-top:20px;opacity:.55;transition:transform .35s cubic-bezier(.32,.72,0,1)}
+.cl-dep[aria-expanded="true"] .cl-chev{transform:rotate(90deg)}
+.cl-pli{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.32,.72,0,1)}
+.cl-pli.on{grid-template-rows:1fr}
+.cl-pli-in{overflow:hidden;min-height:0}
+.cl-pli .cl-rang{opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .4s cubic-bezier(.32,.72,0,1)}
+.cl-pli.on .cl-rang{opacity:1;transform:none;transition-delay:.06s}
+@media (prefers-reduced-motion:reduce){.cl-pli,.cl-pli .cl-rang,.cl-dep .cl-chev{transition:none}}
 #E .cl-rang{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:4px 16px 8px;scroll-snap-type:x mandatory;scroll-padding:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 #E .cl-rang::-webkit-scrollbar{display:none}
 .cl-t{position:relative;flex:none;width:96px;scroll-snap-align:start;border:0;padding:0;background:none;cursor:pointer;font:500 13px/1.25 Jost,sans-serif;color:${C};text-align:center;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
@@ -330,10 +345,10 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
     if (m.k === "nouveau") { const d0 = lit(), n = (+d0.lookN || 1) + 1; d0.lookN = n; ecrit(d0); setTimeout(() => choixNouveau(br, "Mon look " + n), 380); return true; }
     return false; };
   const choixNouveau = (br, t) => { const base = lit().lookBase || "";
-    const c = fenetre("cl-ch", `<b class="ti">Ton nouveau look est prêt</b><p>Tu le mets sur ton site maintenant, ou tu le gardes pour plus tard dans « Choisir un look ».</p><button type="button" class="bt oui">Le mettre sur mon site</button><button type="button" class="bt non">Le garder pour plus tard</button>`, { label: "Ton nouveau look est prêt" });
+    const c = fenetre("cl-ch", `<b class="ti">Ton nouveau look est prêt</b><p>Tu le mets sur ton site maintenant, ou tu le gardes pour plus tard dans « Choisir mon look ».</p><button type="button" class="bt oui">Le mettre sur mon site</button><button type="button" class="bt non">Le garder pour plus tard</button>`, { label: "Ton nouveau look est prêt" });
     let fait = false;
     const garder = () => { if (fait) return; fait = true; const d = Object.assign(lit(), sansDesign(br));   /* ses textes et photos changés dans Personnaliser restent ; son look ne change pas */
-      d.looks = [{ id: nid(), t, base, q: "Pas encore mis", s: prend(br) }, ...(Array.isArray(d.looks) ? d.looks : [])].slice(0, 8); if (!ecrit(d)) return; rafraichitMonSite(); mot("Gardé dans « Choisir un look » ✓"); };
+      d.looks = [{ id: nid(), t, base, q: "Pas encore mis", s: prend(br) }, ...(Array.isArray(d.looks) ? d.looks : [])].slice(0, 8); if (!ecrit(d)) return; rafraichitMonSite(); mot("Gardé dans « Choisir mon look » ✓"); };
     c.f.querySelector(".oui").onclick = () => { fait = true; c.fermer(); metSurSite(prend(br), { t, base, pret: false }, br); };
     c.f.querySelector(".non").onclick = () => { c.fermer(); garder(); };
     c.voile.addEventListener("click", e => { if (e.target === c.voile) garder(); }); };
@@ -349,6 +364,11 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
   document.addEventListener("click", e => {
     const t = e.target.closest && e.target.closest("[data-cl]"); if (!t || !t.closest(".cl-look,.cl-voile,.cl-fe,.cl-enl")) return;
     const k = t.dataset.cl; e.preventDefault(); e.stopPropagation();
+    if (k === "dep") { deplie = !deplie; t.setAttribute("aria-expanded", deplie); const pl = t.nextElementSibling; if (pl) pl.classList.toggle("on", deplie);
+      /* si la rangée passe sous la barre du bas, l'écran glisse juste assez pour la montrer */
+      if (deplie && pl) setTimeout(() => { const r = pl.getBoundingClientRect(), nav = document.querySelector("#E nav, nav"), bas = nav ? nav.getBoundingClientRect().top : innerHeight;
+        if (r.bottom > bas - 12) { const sc = t.closest(".vue"); (sc || window).scrollBy({ top: r.bottom - bas + 12, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); } }, 420);
+      return; }
     if (k === "enligne") { const b = document.querySelector('#E .vue[data-p="si"] .po-fete button'); if (b) b.click(); else { const p = document.createElement("i"); p.setAttribute("data-pro-ouvre", ""); t.appendChild(p); p.click(); p.remove(); } return; }
     if (k === "nouveau") return personnaliser({ k: "nouveau" }, null);
     if (k === "tous") return ouvreTous();
@@ -362,5 +382,5 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
 
   /* l'écran Mon site déjà dessiné avant nous : on le redessine une fois */
   setTimeout(() => { try { if (document.querySelector('#E .vue[data-p="si"] .psi-gros')) rafraichitMonSite(); } catch (e) {} }, 0);
-  window.__choisirLook = { etat, prets, feteIci, liste };   /* pour les essais */
+  window.__choisirLook = { etat, prets, feteIci, liste, deplie: () => deplie };   /* pour les essais */
 })();
