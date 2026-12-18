@@ -545,10 +545,14 @@
       fin(); demarre(data.session);   /* abonnée : son Accueil ; nouvelle : son prénom, puis son site */
     } catch (e) { console.error(e); fin(); note({ e: "compte" });
       const ici = !(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
-      const z = $(".po-inconnue", E) || ($(".po-ou", E).insertAdjacentHTML("beforebegin", '<div class="po-inconnue" role="status"></div>'), $(".po-inconnue", E));
-      z.innerHTML = ici ? "<b>« Continuer avec Apple » marche dans l’appli iPhone.</b> Ici, utilise ton adresse e-mail juste en dessous : c’est aussi rapide."
-        : "<b>La connexion avec Apple n’a pas marché.</b> Utilise ton adresse e-mail juste en dessous : c’est aussi rapide.";
-      $("#po-m", E).focus(); }
+      /* 18/12 (Marie : « répare-le ») : sur la 1re page (D339) il n'y a ni « ou » ni case e-mail : le message s'arrêtait sur une erreur et rien ne s'affichait.
+         Maintenant il se pose juste sous le bouton Apple, au-dessus de « Continuer avec un e-mail ». La connexion Apple elle-même n'est pas touchée (rappel 🍎). */
+      const ap = $(".po-oa-apple", E), ou = $(".po-ou", E);
+      const z = $(".po-inconnue", E) || (ap ? (ap.insertAdjacentHTML("afterend", '<div class="po-inconnue po-oa-info" role="status"></div>'), $(".po-inconnue", E))
+        : ou ? (ou.insertAdjacentHTML("beforebegin", '<div class="po-inconnue" role="status"></div>'), $(".po-inconnue", E)) : null);
+      if (z) z.innerHTML = ici ? "<b>« Continuer avec Apple » marche dans l’appli iPhone.</b> Ici, utilise ton adresse <span class='po-nw'>e-mail</span> juste en dessous : c’est aussi rapide."
+        : "<b>La connexion avec Apple n’a pas marché.</b> Utilise ton adresse <span class='po-nw'>e-mail</span> juste en dessous : c’est aussi rapide.";
+      const pm = $("#po-m", E); if (pm) pm.focus(); }
   }
   let enCours = false;
   async function valide() {
@@ -1241,6 +1245,8 @@ html #E .po.po-oa .po-oa-mail{margin-top:10px;background:#EEF6FD;color:#1C2B4B}
 #E .po-oa-cnx{display:inline;margin:-8px 0;padding:8px 2px;border:0;background:none;font:500 15px/1.45 Jost,sans-serif;color:#1C2B4B!important;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .12s ease-out}
 #E .po-oa-cnx:active{opacity:.55;transition:none}
 #E:not(.fe):has(>.po-oa)>.feuille{box-shadow:none}
+#E .po-inconnue.po-oa-info{margin:10px 0 0;padding:10px 14px;border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px #C8E6FC;font:400 13.5px/1.45 Jost,sans-serif;color:#5B6478;text-align:center;text-wrap:balance}
+#E .po-inconnue.po-oa-info b{font-weight:500;color:#1C2B4B}#E .po-nw{white-space:nowrap}
 /* petits iPhone (SE : 568 px de haut) : la feuille se resserre un peu pour laisser de la place à la photo */
 @media (max-height:620px){#E .po-oa-f{padding-top:24px}#E .po.po-oa p.po-oa-phr{margin:4px 0 16px;font-size:15px}#E .po-oa-apple,#E .po-oa-mail{height:50px}#E .po.po-oa p.po-oa-loi{margin-top:10px}#E .po.po-oa p.po-oa-deja{margin-top:8px}}   /* la fenêtre du bas, fermée (sous l'écran), laissait dépasser son ombre grise sur la feuille blanche */`;
   document.head.appendChild(st);
