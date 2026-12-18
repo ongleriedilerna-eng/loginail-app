@@ -4,10 +4,8 @@
        la fenêtre suit le doigt 1 pour 1 (là où on l'a attrapée) ; l'écran de derrière revient en même temps (il se redresse et s'éclaircit,
        calculé à partir de la même position : jamais en décalage) ; on lâche après 35 % de la largeur OU d'un geste rapide → retour, sinon elle revient.
        Au lâcher, un ressort part à la vitesse du doigt ; on peut la rattraper en plein vol. Petite barre rose qui clignote au bord les 3 premières fois.
-   2 · LE TITRE QUI MONTE (D329, 17/12, Marie : « Je garde B » ; maquette site/idees/haut-appli-1712, téléphone B) — Accueil, Clientèle, Mon site, Réglages :
-       en faisant défiler, le grand titre suit le doigt 1 pour 1, rétrécit et va se poser au milieu d'une bande en verre (« 17 décembre » devient
-       « Jeudi 17 décembre » en route) ; sous lui, une ligne utile (Accueil « 7 clientes, 280 € à encaisser », Clientèle « 45 fiches », Mon site
-       « En ligne » avec un point vert fixe, Réglages le nom du salon). Toucher la bande = remonter en haut. Planning : il garde son haut à lui.
+   2 · LE HAUT DES ÉCRANS, COMME APPLE (18/12, remplace « le titre qui monte » de D329) — Accueil, Clientèle, Mon site, Réglages :
+       le grand titre défile avec la page ; passé sous le haut, bande en verre + petit titre au milieu (fondu 0,2 s). Toucher la bande = remonter en haut.
    3 · APPUI LONG (0,45 s) SUR UN RENDEZ-VOUS : « tic », écran flouté, la carte se soulève, menu Appeler / Envoyer un SMS / Déplacer / Annuler le rendez-vous
        (ce sont les boutons qui existent déjà dans l'appli). Bouger le doigt avant 0,45 s = rien. Dans le Planning, si on bouge APRÈS l'ouverture,
        le menu se referme et le rendez-vous suit le doigt (glisser pour déplacer, comme avant). Toucher à côté (ou Échap) = fermer.
@@ -25,19 +23,20 @@
 #E .gi-indice{position:absolute;left:5px;top:50%;width:4px;height:64px;margin-top:-32px;border-radius:4px;background:color-mix(in srgb,var(--v-acc,#B5475E) 45%,transparent);
   z-index:90;pointer-events:none;opacity:0;animation:gi-indice 2.2s .45s ease-in-out 2}
 @keyframes gi-indice{0%,100%{opacity:0;transform:translateX(0)}30%{opacity:1}60%{opacity:1;transform:translateX(12px)}}
-/* 2 · D329 « le titre qui monte » : la bande en verre (sous l'encoche + 52 px), la ligne utile, le grand titre qui vole (couleurs de l'appli de la pro) */
+/* 2 · le haut des écrans (18/12, comme Apple) : la bande en verre (sous l'encoche + 52 px) et le petit titre au milieu (couleurs de l'appli de la pro) */
 #E .gi-bande{position:absolute;left:0;right:0;top:0;z-index:60;height:calc(env(safe-area-inset-top,0px) + 52px);pointer-events:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #E .gi-bande.gi-vu{pointer-events:auto}
 #E .gi-verre{position:absolute;inset:0;opacity:0;background:color-mix(in srgb,var(--n9-fond,var(--v-c,#EEF3F8)) 84%,transparent);
   -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
 #E .gi-verre::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(28,43,75,.07);opacity:calc(1 - var(--gi-acc,0))}
-#E .gi-t2{position:absolute;left:56px;right:56px;top:calc(env(safe-area-inset-top,0px) + 28px);display:flex;justify-content:center;align-items:center;gap:6px;
-  font:400 13px/18px Jost,sans-serif;letter-spacing:0;color:var(--n9-gris,#6E7A8E);white-space:nowrap;opacity:0}
-#E .gi-t2 span{overflow:hidden;text-overflow:ellipsis}
-#E .gi-t2 i{width:7px;height:7px;border-radius:50%;background:#2E9D63;flex:none}
-#E .gi-vol{position:absolute;left:0;top:0;z-index:61;pointer-events:none;white-space:nowrap;line-height:1.2;display:none;margin:0;padding:0}
-#E .gi-vol.on{display:block}
-#E .gi-vol .gi-j{display:inline-block;vertical-align:top;overflow:hidden;white-space:pre}
+/* 18/12 : le petit titre au milieu de la bande (17 px, comme la barre de navigation de l'iPhone), en fondu court */
+#E .gi-verre{transition:opacity .2s ease}
+#E .gi-bande.gi-v .gi-verre{opacity:1}
+#E .gi-pt{position:absolute;left:56px;right:56px;bottom:0;height:52px;display:flex;align-items:center;justify-content:center;
+  font:700 14.17px/22px LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:var(--n9-nuit,var(--v-fonce,#1C2B4B));
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s ease}
+#E .gi-bande.gi-t .gi-pt{opacity:1}
+@media (prefers-reduced-motion:reduce){#E .gi-verre,#E .gi-pt{transition:none}}
 #E.fe .gi-bande{opacity:0!important}
 /* 3 · le menu de l'appui long (rendez-vous) et celui des clientes (epingle.js) : même dessin */
 .gi-voile,.ep-voile{position:fixed;inset:0;z-index:300;background:rgba(246,243,239,.32)!important;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
@@ -187,103 +186,37 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
 
   /* 03/12 (Marie : « le trait pour swipe à droite, il sert à rien, pour fermer elle baisse son doigt ») : plus de petite barre au bord gauche ; le geste reste */
 
-  /* ================= 2 · D329 « le titre qui monte » (maquette : site/idees/haut-appli-1712, téléphone B, fonction dessine()) =================
-     Le grand titre de l'écran reste à sa place dans la page (pour VoiceOver, juste rendu invisible) ; une copie (.gi-vol), posée par-dessus
-     au pixel près, fait le voyage : elle suit le doigt 1 pour 1 (sa hauteur = celle du vrai titre, lue à chaque image du défilement, sans attendre),
-     rétrécit et glisse au milieu de la bande, puis reste posée. Tout est calculé à partir de la position du défilement : rien ne bouge tout seul,
-     on peut remonter, redescendre, changer d'onglet en plein trajet (chaque écran garde sa place, 14/12) : le titre est toujours au bon endroit. */
+  /* ================= 2 · LE HAUT DES ÉCRANS, COMME APPLE (18/12, remplace « le titre qui monte » de D329) =================
+     Marie (18/12) : « il faut qu'on enlève l'écriture qui remonte […] ça fait éclaté, ça crée des bugs ; réfléchis comment ferait Apple ».
+     Comme Réglages, Mail ou Contacts sur l'iPhone : le grand titre fait partie de la page, il défile (et rebondit) avec elle, sans copie qui vole.
+     Quand il est passé sous le haut de l'écran, la bande en verre est là et un PETIT titre apparaît au milieu, en fondu court (0,2 s).
+     Rien n'est recalculé à chaque image sous le doigt : seuls deux interrupteurs (verre, petit titre). Toucher la bande = remonter en haut.
+     Accueil, Clientèle, Mon site, Réglages ; le Planning garde son haut à lui. */
   const bande = document.createElement("div"); bande.className = "gi-bande"; bande.setAttribute("role", "button"); bande.setAttribute("aria-label", "Remonter en haut"); bande.setAttribute("aria-hidden", "true");
-  bande.innerHTML = '<div class="gi-verre"></div><div class="gi-t2"></div>';
-  const verre = bande.firstChild, t2 = bande.lastChild;
-  const vol = document.createElement("div"); vol.className = "gi-vol"; vol.setAttribute("aria-hidden", "true");
+  bande.innerHTML = '<div class="gi-verre"></div><div class="gi-pt"></div>';
+  const verre = bande.firstChild, pt = bande.lastChild;
   const PAGES = /^(acc|cl|si|re)$/;
-  const lisse = t => t * t * (3 - 2 * t);
-  const nomSalon = () => (S.site && S.site.donnees && S.site.donnees.nom) || ((typeof brouillon === "function" && brouillon()) || {}).nom || "";
-  /* la ligne utile sous le titre posé */
-  const ligneUtile = k => {
-    try {
-      if (k === "acc") return { t: typeof window.__ligneHautAcc === "function" ? window.__ligneHautAcc() : "" };
-      if (k === "cl") { const n = (S.clientes || []).length; return { t: n ? `${n} fiche${n > 1 ? "s" : ""}` : "" }; }
-      if (k === "si") return S.site && S.site.en_ligne ? { t: "En ligne", vert: true } : { t: "Brouillon, toi seule le vois" };
-      if (k === "re") return { t: nomSalon() };
-    } catch (e) {}
-    return { t: "" };
-  };
-  const metLigne = k => {
-    const l = ligneUtile(k), cle = (l.vert ? "•" : "") + l.t;
-    if (t2.dataset.cle !== cle) { t2.dataset.cle = cle; t2.textContent = ""; if (l.vert) t2.appendChild(document.createElement("i")); const sp = document.createElement("span"); sp.textContent = l.t; t2.appendChild(sp); }
-    return !!l.t;
-  };
-  let T = null;   /* le titre de l'écran affiché, et ses mesures */
-  const rend = t => { if (!t) return; t.el.style.opacity = ""; if (t.lab) t.lab.style.opacity = ""; t.sous.forEach(x => { x.style.opacity = ""; }); };
-  const cleDe = (h1, el) => el.textContent + "|" + getComputedStyle(el).fontSize + "|" + E.offsetWidth;
-  function prepare(v, h1) {
-    const el = h1.querySelector("em") || h1, lab = el !== h1 ? h1.querySelector("small") : null;   /* Accueil : « JEUDI » petit au-dessus, « 17 décembre » en gros */
-    const sous = [...h1.parentElement.children].filter(x => x !== h1 && x.tagName === "SMALL");   /* Mon site : « Brouillon, toi seule le vois » */
-    const cs = getComputedStyle(el), jour = lab ? lab.textContent.replace(/\s+/g, " ").trim() : "", z = zoomDe() || 1;
-    Object.assign(vol.style, { fontFamily: cs.fontFamily, fontWeight: cs.fontWeight, fontSize: cs.fontSize, fontStyle: cs.fontStyle, letterSpacing: cs.letterSpacing,
-      textTransform: cs.textTransform, color: cs.color, transform: "none", transformOrigin: "0 0" });
-    vol.textContent = "";
-    const vt = document.createElement("span"); let j = null;
-    if (jour) { j = document.createElement("span"); j.className = "gi-j"; j.textContent = jour + " "; vt.appendChild(j); }
-    vt.appendChild(document.createTextNode(el.textContent.replace(/\s+/g, " ").trim()));
-    vol.appendChild(vt); vol.classList.add("on");
-    let jw = 0; if (j) { j.style.maxWidth = "none"; jw = j.getBoundingClientRect().width / z; j.style.maxWidth = "0px"; j.style.opacity = "0"; }
-    const vr = vol.getBoundingClientRect(), tr = vt.getBoundingClientRect();
-    const rg = document.createRange(); rg.selectNodeContents(el);
-    /* posé dans la bande : 17 px comme la maquette (General Sans) ; LoginailTitre = General Sans agrandie de 20 % (size-adjust 120 %) → 17 / 1,2 */
-    const petit = /LoginailTitre/.test(cs.fontFamily) ? 17 / 1.2 : 17;
-    return { v, h1, el, lab, sous, j, jw, rg, cle: cleDe(h1, el), fs: parseFloat(cs.fontSize) || 28, petit, c0: cs.color, blanc: !!h1.closest(".v9-blanc"),
-      ox: (tr.left - vr.left) / z, oy: (tr.top - vr.top) / z, w0: tr.width / z, h0: tr.height / z, k: v.dataset.p, lu: 0, txt: false };
-  }
   const vu = oui => { if (bande.classList.contains("gi-vu") === oui) return; bande.classList.toggle("gi-vu", oui); bande.setAttribute("aria-hidden", oui ? "false" : "true"); };
-  const eteint = () => {
-    if (T) { rend(T); T = null; }
-    vol.classList.remove("on"); verre.style.opacity = "0"; t2.style.opacity = "0"; vu(false); E.style.setProperty("--gi-acc", "0");
-  };
+  const eteint = () => { bande.classList.remove("gi-v", "gi-t"); vu(false); E.style.setProperty("--gi-acc", "0"); };
+  /* le petit titre : Accueil « Vendredi 18 décembre » (le jour en petit au-dessus + la date), sinon le grand titre tel quel */
+  const texteDe = h1 => { const el = h1.querySelector("em"), lab = el ? h1.querySelector("small") : null;
+    const t = (el || h1).textContent.replace(/\s+/g, " ").trim();
+    if (!lab) return t; const j = lab.textContent.replace(/\s+/g, " ").trim().toLowerCase(); return j ? j.charAt(0).toUpperCase() + j.slice(1) + " " + t : t; };
   function dessine() {
     if (!bande.isConnected) E.appendChild(bande);
-    if (!vol.isConnected) E.appendChild(vol);
     const v = E.querySelector(":scope>.vue.on"), k = v && v.dataset.p;
-    /* Planning (son haut à lui), une fenêtre ouverte par-dessus, Mon site en ligne (le panneau qui glisse, glisser-site.js) : pas de titre qui vole */
+    /* Planning (son haut à lui), une fenêtre ouverte par-dessus, Mon site en ligne (le panneau qui glisse, glisser-site.js) : rien */
     const h1 = v && PAGES.test(k) && !E.classList.contains("fe") && !E.classList.contains("gl-si") ? v.querySelector("h1") : null;
     if (!h1) return eteint();
-    const el = h1.querySelector("em") || h1;
-    if (!T || T.h1 !== h1 || T.v !== v || T.cle !== cleDe(h1, el)) { rend(T); T = prepare(v, h1); }
-    const now = Date.now(); if (now - T.lu > 1500) { T.lu = now; T.txt = metLigne(k); }
-    const z = zoomDe() || 1, er = E.getBoundingClientRect(), s = v.scrollTop;
-    /* 17/12 (Marie : « en bas il y a le rebond, mais en haut il n'y est plus ») : tout en haut (et quand on tire vers le bas), c'est le VRAI titre
-       qui se voit : il fait partie de la page, il descend et remonte avec le rebond de l'iPhone sans aucun retard. La copie qui vole ne prend
-       le relais que quand on descend dans la page (au repos les deux sont au même pixel : on ne voit pas le passage). Avant : la copie restait
-       figée en haut pendant le rebond (l'iPhone ne la prévient pas à chaque image), on aurait dit que le haut ne rebondissait plus. */
-    if (s <= 0) {
-      vol.style.visibility = "hidden"; rend(T); if (T.j) { T.j.style.maxWidth = "0px"; T.j.style.opacity = "0"; }
-      verre.style.opacity = "0"; vu(false); t2.style.opacity = "0"; E.style.setProperty("--gi-acc", "0");
-      return;
-    }
-    vol.style.visibility = "";
-    const st = Math.max(0, bande.offsetHeight - 52);                          /* sous l'encoche de l'iPhone */
-    const rg = T.rg.getBoundingClientRect(), X0 = (rg.left - er.left) / z, Y0 = (rg.top - er.top) / z;   /* où est le vrai titre, maintenant */
-    const fin = T.petit / T.fs, yFin = st + (T.txt ? 6 : (52 - T.h0 * fin) / 2);   /* sa place dans la bande (au milieu s'il n'y a pas de ligne dessous) */
-    const D = Math.max(1, Y0 + s - yFin), t = borne(s / D, 0, 1), tt = lisse(t);
-    let kj = 0; if (T.j) { kj = borne((t - .55) / .45, 0, 1); T.j.style.maxWidth = (T.jw * kj).toFixed(2) + "px"; T.j.style.opacity = kj.toFixed(3); }
-    const sc = 1 + (fin - 1) * tt;
-    const w = T.w0 + T.jw * kj, x = X0 + ((E.offsetWidth - w * fin) / 2 - X0) * tt, y = Math.max(yFin, Y0);
-    vol.style.transformOrigin = `${T.ox}px ${T.oy}px`;
-    vol.style.transform = `translate(${(x - T.ox).toFixed(2)}px,${(y - T.oy).toFixed(2)}px) scale(${sc.toFixed(4)})`;
-    if (T.blanc) { const kc = borne((t - .5) / .4, 0, 1); vol.style.color = kc ? `color-mix(in srgb,var(--n9-nuit,#1C2B4B) ${(kc * 100).toFixed(1)}%,${T.c0})` : T.c0; }   /* Mon site : blanc sur la photo, foncé dans la bande */
-    T.el.style.opacity = "0";
-    if (T.lab) T.lab.style.opacity = (1 - borne(s / 16, 0, 1)).toFixed(3);
-    T.sous.forEach(x => { x.style.opacity = (1 - borne(s / 26, 0, 1)).toFixed(3); });
-    const pv = borne(s / 14, 0, 1);                                            /* le verre arrive dès que le contenu passe dessous */
-    verre.style.opacity = pv.toFixed(3); vu(pv > .5);
-    const p2 = T.txt ? borne((s - D + 6) / 22, 0, 1) : 0;                      /* la ligne utile, juste après que le titre s'est posé */
-    t2.style.opacity = p2.toFixed(3); t2.style.transform = `translateY(${((1 - p2) * 5).toFixed(1)}px)`;
+    const tx = texteDe(h1); if (pt.textContent !== tx) pt.textContent = tx;
+    const z = zoomDe() || 1, er = E.getBoundingClientRect(), s = v.scrollTop, hb = bande.offsetHeight;
+    /* le verre : dès que le contenu passe dessous ; le petit titre : quand le bas du grand titre est passé sous la bande */
+    const verreOn = s > 4, basTitre = (h1.getBoundingClientRect().bottom - er.top) / z, titreOn = s > 0 && basTitre < hb - 4;
+    bande.classList.toggle("gi-v", verreOn); bande.classList.toggle("gi-t", titreOn); vu(verreOn);
     /* Clientèle : la recherche reste collée sous la bande, dans le même verre (plus-fin.js) */
     const c = k === "cl" && v.querySelector(".v-cherche");
-    E.style.setProperty("--gi-acc", c && s > 0 ? borne(1 - ((c.getBoundingClientRect().top - er.top) / z - bande.offsetHeight) / 8, 0, 1).toFixed(3) : "0");
+    E.style.setProperty("--gi-acc", c && s > 0 ? borne(1 - ((c.getBoundingClientRect().top - er.top) / z - hb) / 8, 0, 1).toFixed(3) : "0");
   }
-  /* à chaque image du défilement, tout de suite (pas une image plus tard) : le titre colle au doigt */
   document.addEventListener("scroll", e => { const t = e.target; if (t && t.classList && t.classList.contains("vue") && t.classList.contains("on")) dessine(); }, true);
   /* un autre onglet, un écran redessiné, une fenêtre ouverte : on redessine avant l'image suivante */
   let attend = false;
@@ -295,7 +228,6 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   /* toucher la bande = remonter tout en haut (comme la barre d'état de l'iPhone) */
   bande.addEventListener("click", e => { const v = E.querySelector(":scope>.vue.on"); if (!v || !bande.classList.contains("gi-vu")) return; e.stopPropagation(); v.scrollTo({ top: 0, behavior: doux.matches ? "auto" : "smooth" }); });
   addEventListener("resize", demande);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (T) T.cle = ""; demande(); });
   demande();
 
   /* ================= 3 · l'appui long ================= */

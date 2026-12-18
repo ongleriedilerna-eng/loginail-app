@@ -108,8 +108,13 @@
      3 · le doigt remonte au-dessus de son départ : on lâche le geste (rien ne tourne). */
   const PENTE = 10, CALME = 400; let defile = 0;
   document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("vue") && e.target.scrollTop > 0) defile = performance.now(); }, true);   /* 09/12 : l'élastique du haut (sous zéro) n'est pas « la liste qui bouge » */
+  /* 18/12 (Marie : « l'écran ne veut pas charger, dans Réglages ça bug de ouf […] est-ce que vraiment le fait que ça charge, ça sert ? ») :
+     « tirer pour actualiser » est ENLEVÉ. L'appli se recharge déjà toute seule quand elle revient dedans (plus bas), comme Réglages ou Calendrier
+     sur l'iPhone, qui n'ont pas ce geste. Tirer vers le bas fait maintenant seulement le vrai rebond de l'iPhone, en haut comme en bas.
+     (Le code du geste reste ci-dessous, éteint : TIRER = true le rallume.) */
+  const TIRER = false;
   E.addEventListener("touchstart", ev => {
-    y0 = null; tire = false; attrape = false; if (ev.touches.length > 1 || !libre()) return;
+    y0 = null; tire = false; attrape = false; if (!TIRER || ev.touches.length > 1 || !libre()) return;
     if (ev.target.closest("input,textarea,select,.idx,.tris,.calm,iframe") || !enHaut(ev.target)) return;
     if (cur <= .3 && performance.now() - defile < CALME) return;   /* la liste bougeait encore à l'instant : c'est un défilement */
     if (cur <= .3 && enCours) return;   /* rechargement silencieux en cours (retour dans l'appli) : on ne tire pas par-dessus */
