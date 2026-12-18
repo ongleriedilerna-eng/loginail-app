@@ -94,8 +94,12 @@ html body #E .vue .at-ecran .at-carte{background:rgba(255,255,255,.58);border:1p
 
   /* ---------- 1. le rond sablier dans le titre de Clientes ---------- */
   let VU = false, anim = "";
+  /* 18/12 (Marie : « Le numéro 1, dans Clientèle, les clientes qui sont en attente d'une place, le 1, il est pas beau, ça fait bizarre ») :
+     plus de petit chiffre collé sur le sablier. Comme Apple (pas de pastille sur un bouton du haut, seulement sur l'icône et la barre du bas) :
+     le nombre est déjà écrit en clair sur l'Accueil (« En attente · 2 clientes », attente-accueil.js) et dans la liste ; il reste lu par VoiceOver.
+     (Le chiffre du sablier ne comptait pas comme l'Accueil : 5 ici, 2 là-bas.) */
   const rond = () => { const n = combien();
-    return `<button class="v-rondb at-rond" data-atp="voir" aria-label="Liste d’attente : ${n ? pluriel(n) + " en attente" : "personne en attente"}">${SAB}${n ? `<i>${n > 99 ? "99+" : n}</i>` : ""}</button>`; };
+    return `<button class="v-rondb at-rond" data-atp="voir" aria-label="Liste d’attente : ${n ? pluriel(n) + " en attente" : "personne en attente"}">${SAB}</button>`; };
   const cl0 = VUES.cl;
   VUES.cl = () => { A.charge(); if (VU) return ecran();
     let h = cl0(); const r = rond();

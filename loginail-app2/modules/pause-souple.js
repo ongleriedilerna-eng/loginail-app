@@ -260,7 +260,7 @@
     g.b.classList.remove("pz-tenu", "pz-sur"); g.b.classList.add("pz-va");
     const top0 = g.P[0][0], pose = s => { const y = yDe(g.P, s); g.b.style.top = (y - top0) + "px"; g.b.style.height = (yDe(g.P, s + g.z) - y) + "px"; };
     if (!g.bouge) { vd("lache"); return; }   /* tenue puis lâchée sur place : elle se repose, rien ne change */
-    if (g.s === g.a) { pose(g.a); g.b.innerHTML = "<span>Pause</span>"; vd(g.V.length < 2 ? "non" : "lache");
+    if (g.s === g.a) { pose(g.a); g.b.innerHTML = window.__pzTexte ? __pzTexte(+g.b.dataset.de, +g.b.dataset.aMin) : "<span>Pause</span>"; if (window.__pzAjuste && g.b.parentElement) __pzAjuste(g.b.parentElement);   /* 18/12 : remise en place, elle garde ses heures (agenda-vues.js) */ vd(g.V.length < 2 ? "non" : "lache");
       if (g.V.length < 2 && typeof dit === "function") { g.b.classList.add("pz-non"); dit("Pas d'autre place libre pour ta pause ce jour-là"); } return; }
     pose(g.s); texte(g.b, g.s, g.z, g.trois);
     if (!PS.pose(g.j, g.s)) { vd("non"); pose(g.a); return; }
