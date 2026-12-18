@@ -230,9 +230,13 @@ html body #E .feuille .fc>.hi-mini{order:99!important;grid-column:1/-1}
 .hi-mini .hi-liste li{padding:12px 16px}
 .hi-mini .hi-liste li+li{border-top:1px solid rgba(28,43,75,.08)}
 .hi-mini .hi-quoi{margin:0}
-.hi-mini .hi-plus{display:block;margin:8px auto 0;min-height:40px;padding:0 16px;border:0;background:none;color:var(--v-acc,#B5475E);font:500 15px Jost,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}`;
+.hi-mini .hi-plus{display:block;margin:8px auto 0;min-height:40px;padding:0 16px;border:0;background:none;color:var(--v-acc,#B5475E);font:500 15px Jost,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* 18/12 : « Effacer son historique », rouge et à part (sous « Voir les … autres ») */
+.hi-mini .hi-eff{margin:18px auto 0;font-size:15px}
+.hi-mini .hi-conf{margin:18px 0 4px}`;
   document.head.appendChild(st2);
-  const MINI = { cle: "", rows: null, tout: false, n: 0 };
+  /* conf : la question « Effacer tout son historique ? » est ouverte ; ids : les rendez-vous de la cliente (ce qu'on efface) */
+  const MINI = { cle: "", rows: null, tout: false, n: 0, conf: false, ids: [] };
   /* « mardi 15 décembre à 10 h » : quand le changement a été fait */
   const quand = d => { const auj = new Date(), hier = new Date(); hier.setDate(hier.getDate() - 1);
     return (memeJour(d, auj) ? "aujourd’hui" : memeJour(d, hier) ? "hier" : "le " + jourLong(d) + (d.getFullYear() !== auj.getFullYear() ? " " + d.getFullYear() : "")) + " à " + heure(d); };
@@ -258,7 +262,11 @@ html body #E .feuille .fc>.hi-mini{order:99!important;grid-column:1/-1}
     const vus = MINI.tout ? rows : rows.slice(0, 5);
     /* sur la fiche, le titre a l'allure de « Ses visites », « Ce que je sais » (.fi-k) ; son nom n'est pas répété sur chaque ligne */
     const h = (c.type === "cli" ? `<div class="fi-k">Son historique</div>` : `<p>Historique</p>`) + `<ol class="hi-liste">${vus.map(e => ligneMini(e, false)).join("")}</ol>` +
-      (rows.length > vus.length ? `<button type="button" class="hi-plus" data-hi-plus>Voir les ${rows.length - vus.length} autres</button>` : "");
+      (rows.length > vus.length ? `<button type="button" class="hi-plus" data-hi-plus>Voir les ${rows.length - vus.length} autres</button>` : "") +
+      /* 18/12 (Marie : « il faut aussi le bouton supprimer tout l'historique de la cliente ») : sur la fiche seulement, avec une question avant */
+      (c.type !== "cli" ? "" : MINI.conf
+        ? `<div class="hi-conf"><b>Effacer tout son historique ?</b><p>Ses rendez-vous ne bougent pas. Seule cette liste s’efface.</p><button type="button" class="oui" data-hi-cli="oui">Effacer</button><button type="button" class="non" data-hi-cli="non">Garder</button></div>`
+        : `<button type="button" class="hi-eff" data-hi-cli="demande">Effacer son historique</button>`);
     if (!bloc) { bloc = document.createElement("div"); bloc.className = "hi-mini"; }
     if (bloc._h !== h) { bloc._h = h; bloc.innerHTML = h; }   /* comparé à ce qu'on a écrit (innerHTML relu change les espaces insécables) : pas de boucle */
     if (c.fc.lastElementChild !== bloc) c.fc.appendChild(bloc);   /* toujours tout en bas, même quand la fiche se redessine */
@@ -270,6 +278,7 @@ html body #E .feuille .fc>.hi-mini{order:99!important;grid-column:1/-1}
     if (c.type === "rdv") q = q.eq("rendez_vous_id", c.id);
     else {
       const ids = [...new Set([].concat(S.tous || [], S.rdv || []).filter(r => r && r.cliente_id === c.id).sort((a, b) => a.debut < b.debut ? 1 : -1).map(r => r.id))].slice(0, 150);
+      MINI.ids = ids;
       if (!ids.length) { MINI.rows = []; return; }
       q = q.in("rendez_vous_id", ids);
     }
@@ -284,7 +293,7 @@ html body #E .feuille .fc>.hi-mini{order:99!important;grid-column:1/-1}
   const regarde = () => { if (prevu) return; prevu = setTimeout(() => { prevu = 0;
     const c = cible(); if (!c) { MINI.cle = ""; return; }
     const cle = c.type + c.id;
-    if (cle !== MINI.cle) { MINI.cle = cle; MINI.rows = null; MINI.tout = false; chargeMini(c, cle); return; }
+    if (cle !== MINI.cle) { MINI.cle = cle; MINI.rows = null; MINI.tout = false; MINI.conf = false; MINI.ids = []; chargeMini(c, cle); return; }
     if (MINI.rows) pose(c); }, 0); };
   const go = () => { if (typeof E === "undefined" || !E) return setTimeout(go, 300);
     new MutationObserver(regarde).observe(E, { childList: true, subtree: true }); regarde(); };
@@ -292,6 +301,23 @@ html body #E .feuille .fc>.hi-mini{order:99!important;grid-column:1/-1}
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-hi-plus]"); if (!b) return;
     e.preventDefault(); e.stopPropagation(); MINI.tout = true; const c = cible(); if (c) pose(c);
+  }, true);
+  /* 18/12 : « Effacer son historique » sur la fiche cliente : question, puis on efface les lignes de SES rendez-vous (serveur : « mon historique effacer ») */
+  document.addEventListener("click", async e => {
+    const b = e.target.closest && e.target.closest("[data-hi-cli]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const c = cible(); if (!c || c.type !== "cli") return;
+    const k = b.dataset.hiCli;
+    /* la question est la dernière chose de la fiche : on descend tout en bas (marge du bas comprise), pas collée au bord de l'écran */
+    if (k === "demande") { MINI.conf = true; pose(c); const f = c.fc.closest(".feuille"); if (f) f.scrollTo({ top: f.scrollHeight, behavior: RM() ? "auto" : "smooth" }); return; }
+    if (k === "non") { MINI.conf = false; return pose(c); }
+    if (b.disabled) return; b.disabled = true;
+    const cle = MINI.cle, ids = MINI.ids.slice();
+    const { error } = ids.length ? await sb.from("rdv_historique").delete().eq("pro_id", S.user.id).in("rendez_vous_id", ids) : { error: null };
+    b.disabled = false;
+    if (error) return dit("Oups, ça n’a pas marché. Réessaie.");
+    if (MINI.cle === cle) { MINI.rows = []; MINI.conf = false; const c2 = cible(); if (c2) pose(c2); }
+    dit("Historique effacé");
   }, true);
   /* un rendez-vous déplacé, remis ou annulé pendant que la fenêtre est ouverte : la liste se relit */
   const rhd = window.hiDeplace; window.hiDeplace = function () { MINI.cle = ""; return rhd.apply(this, arguments); };

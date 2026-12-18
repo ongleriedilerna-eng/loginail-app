@@ -17,7 +17,14 @@
    Calcul de la place : horaires (pause comprise, pause souple), rendez-vous et créneaux bloqués (S.rdv + S.tous),
    au moins 30 min après maintenant, au quart d'heure ; jour fermé ou complet (jour-complet.js) = rien.
    Ordre : la place la plus proche ; à la même place, celle qui a demandé CE jour passe avant « n'importe quel jour », puis la première inscrite.
-   Pour tous les salons, les 3 styles. Chargé en dernier (après accueil-parties.js). */
+   Pour tous les salons, les 3 styles. Chargé en dernier (après accueil-parties.js).
+   18/12 (D336, Marie : « Je garde D », puis « quand il n'y a qu'une seule personne […] comme ce qu'il y a aujourd'hui ») :
+     · UNE seule cliente qui a une place : la carte de couleur reste. Après « Pas cette fois » ou « Lui proposer », plus de saut
+       vers un autre jour (une cliente « n'importe quel jour » faisait défiler ses jours) : la carte devient sa ligne.
+     · DEUX clientes ou plus : plus de carte de couleur, une liste. Chaque ligne : prénom, prestation, « Libre aujourd'hui à 16 h 15 »
+       (sa 1re place, écrite en toutes lettres) ou « Pas encore de place libre », et « Proposer » (Messages) → « Proposé ✓ ».
+       Toucher la ligne = la liste d'attente ; 5 lignes au plus, puis « Voir les N autres ».
+     Maquette : maquettes/attente-liste-1812/. */
 (function () {
   const A = window.__att; if (!A || typeof VUES === "undefined") return;
   const p2 = n => String(n).padStart(2, "0");
@@ -63,18 +70,16 @@
     const vuQui = new Set(), U = [];
     L.slice().sort((x, y) => tous(x) - tous(y) || String(x.jour).localeCompare(String(y.jour)) || String(x.cree_le || "").localeCompare(String(y.cree_le || "")))
       .forEach(a => { const k = String(a.telephone || "").replace(/\D/g, "") || a.prenom; if (vuQui.has(k)) return; vuQui.add(k); U.push(a); });
-    let place = null;
-    if (Array.isArray(S.tous)) {   /* tant que tous ses rendez-vous ne sont pas lus, on ne devine pas un trou */
-      const vu = new Set(vues()), C = [];
-      for (const a of L) {
-        if (!String(a.telephone || "").replace(/\D/g, "")) continue;
-        const jours = tous(a) ? Array.from({ length: 21 }, (_, k) => { const d = new Date(auj); d.setDate(d.getDate() + k); return d; }) : [deYmd(a.jour)];
-        for (const j of jours) { const t = trou(j, +a.duree || 60); if (t == null) continue; const k = a.id + "|" + ymd(j) + "|" + t; if (vu.has(k)) continue; C.push({ a, j, t, k }); break; }
-      }
-      C.sort((x, y) => (+x.j - +y.j) || (x.t - y.t) || (tous(x.a) - tous(y.a)) || String(x.a.cree_le || "").localeCompare(String(y.a.cree_le || "")));
-      place = C[0] || null;
-    }
-    return { U, place };
+    /* 18/12 (D336) : la 1re place de CHAQUE cliente (son jour, ou les 3 semaines si « n'importe quel jour ») ;
+       lu = tous ses rendez-vous sont lus (S.tous) : avant, on ne devine pas un trou */
+    const lu = Array.isArray(S.tous);
+    const T = U.map(a => { let pl = null;
+      if (lu) { const jours = tous(a) ? Array.from({ length: 21 }, (_, k) => { const d = new Date(auj); d.setDate(d.getDate() + k); return d; }) : [deYmd(a.jour)];
+        for (const j of jours) { const t = trou(j, +a.duree || 60); if (t != null) { pl = { j, t, k: a.id + "|" + ymd(j) + "|" + t }; break; } } }
+      return { a, pl }; });
+    /* ordre : celles qui ont une place (la plus proche ; même place : CE jour avant « n'importe quel jour », puis la 1re inscrite), puis les autres */
+    T.sort((x, y) => (!x.pl - !y.pl) || (x.pl && y.pl && ((+x.pl.j - +y.pl.j) || (x.pl.t - y.pl.t))) || (tous(x.a) - tous(y.a)) || String(x.a.cree_le || "").localeCompare(String(y.a.cree_le || "")));
+    return { U, T, lu };
   }
 
   /* l'interrupteur, gardé sur le serveur (profils.attente_auto, sql/73) */
@@ -108,20 +113,36 @@
 
   const CHEV = '<svg width="8" height="13" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l6 6-6 6"/></svg>';
   const recente = a => { const t = +new Date(a.prevenue_le || 0); return t && Date.now() - t < 864e5; };
+  const tel = a => String(a.telephone || "").replace(/[^\d+]/g, "");
+  const nbsp = x => String(x).replace(/ /g, "\u00a0");
+  const Jour = x => x.charAt(0).toUpperCase() + x.slice(1);
+  /* le SMS tout prêt, au « vous » (D67) */
+  function sms(a, j, t) { const p = prenom(a.prenom), salon = String((S.profil && S.profil.nom_salon) || "").trim(), moi = prenom(S.profil && S.profil.prenom);
+    const jl = meme(j, new Date()) ? "aujourd’hui" : `${JL[j.getDay()]} ${j.getDate()} ${ML[j.getMonth()]}`;
+    const txt = `Bonjour${p ? " " + p : ""} ! ${moi ? "C’est " + moi + (salon ? " de " + salon : "") + ". " : salon ? "C’est " + salon + ". " : ""}Une place est libre ${jl} à ${heure(t).replace(" h ", "h").replace(/ h$/, "h")}${a.presta ? " pour votre " + String(a.presta).trim().toLowerCase() : ""}. Cela vous intéresse ?`;
+    return `sms:${tel(a)}?&body=${encodeURIComponent(txt)}`; }
+  const MAX = 5;
   function partie() {
-    const { U, place } = etat(); if (!U.length) return "";
-    const n = U.length;
+    const { U, T, lu } = etat(); if (!U.length) return "";
+    const n = U.length, vu = new Set(vues());
+    const propose = x => x.pl && vu.has(x.pl.k), refuse = x => x.pl && vu.has("non|" + x.pl.k);
     let h = `<div class="ap-sec"><h2>En attente</h2><span>${n} cliente${n > 1 ? "s" : ""}</span></div>`;
-    if (place) { const a = place.a, p = prenom(a.prenom), salon = String((S.profil && S.profil.nom_salon) || "").trim(), moi = prenom(S.profil && S.profil.prenom);
-      const j = place.j, jl = meme(j, new Date()) ? "aujourd’hui" : `${JL[j.getDay()]} ${j.getDate()} ${ML[j.getMonth()]}`;
-      const txt = `Bonjour${p ? " " + p : ""} ! ${moi ? "C’est " + moi + (salon ? " de " + salon : "") + ". " : salon ? "C’est " + salon + ". " : ""}Une place est libre ${jl} à ${heure(place.t).replace(" h ", "h").replace(/ h$/, "h")}${a.presta ? " pour votre " + String(a.presta).trim().toLowerCase() : ""}. Cela vous intéresse ?`;
-      const tel = String(a.telephone || "").replace(/[^\d+]/g, ""), Jour = s => s.charAt(0).toUpperCase() + s.slice(1);
-      h += `<div class="aa-c aa-a"><div class="aa-a-k">Une place pour ${html(p || "ta cliente")}</div><div class="aa-a-h">${Jour(leJour(j))}, ${heure(place.t)}</div>`
+    /* UNE seule cliente, une place pas encore proposée ni refusée : la carte de couleur (D320) */
+    const x0 = T[0];
+    if (n === 1 && x0.pl && !propose(x0) && !refuse(x0) && (tel(x0.a) || recente(x0.a))) { const a = x0.a, p = prenom(a.prenom);
+      return h + `<div class="aa-c aa-a"><div class="aa-a-k">Une place pour ${html(p || "ta cliente")}</div><div class="aa-a-h">${Jour(leJour(x0.pl.j))}, ${heure(x0.pl.t)}</div>`
         + `<div class="aa-a-p">${html(String(a.presta || "Une prestation").trim())}${tous(a) ? ", n’importe quel jour" : ""}</div>`
         + (recente(a) ? `<div class="aa-a-auto"><span aria-hidden="true"></span>Prévenue automatiquement</div></div>`
-          : `<div class="aa-a-b"><button class="aa-a-non" data-aa="non" data-k="${html(place.k)}">Pas cette fois</button><a class="aa-a-oui" href="sms:${html(tel)}?&body=${encodeURIComponent(txt)}" data-aa="sms" data-k="${html(place.k)}">Lui proposer</a></div></div>`); }
-    const autres = U.filter(a => !place || a !== place.a && String(a.telephone || "").replace(/\D/g, "") !== String(place.a.telephone || "").replace(/\D/g, "")).slice(0, 4);
-    if (autres.length) h += `<div class="ap-carte aa-liste${place ? " aa-a-l" : ""}">` + autres.map(a => `<div class="aa-l" data-atp="voir" role="button" tabindex="0"><span class="aa-av">${html(ini(a.prenom))}</span><div class="aa-tx"><b>${html(prenom(a.prenom))}</b><small>${html(String(a.presta || "Une prestation").trim())}, ${quand(a)}</small></div><span class="aa-chev">${CHEV}</span></div>`).join("") + `</div>`;
+          : `<div class="aa-a-b"><button class="aa-a-non" data-aa="non" data-k="${html(x0.pl.k)}">Pas cette fois</button><a class="aa-a-oui" href="${html(sms(a, x0.pl.j, x0.pl.t))}" data-aa="sms" data-k="${html(x0.pl.k)}">Lui proposer</a></div></div>`); }
+    /* sinon : la liste, une ligne par cliente */
+    const ligne = ({ a, pl }) => {
+      const q = pl ? `<span class="aa-q">${nbsp("Libre " + leJour(pl.j))} ${nbsp("à " + heure(pl.t))}</span>` : lu ? `<span class="aa-q non">Pas encore de place libre</span>` : "";
+      const b = recente(a) ? `<span class="aa-ok">Prévenue ✓</span>` : !pl || !tel(a) ? "" : vu.has(pl.k) ? `<span class="aa-ok">Proposé ✓</span>`
+        : `<a class="aa-pro" href="${html(sms(a, pl.j, pl.t))}" data-aa="sms" data-k="${html(pl.k)}">Proposer</a>`;
+      return `<div class="aa-l" data-aa="voir" role="button" tabindex="0"><span class="aa-av">${html(ini(a.prenom))}</span><div class="aa-tx"><b>${html(prenom(a.prenom))}</b><small>${html(String(a.presta || "Une prestation").trim())}</small>${q}</div>${b}</div>`; };
+    const reste = T.length - MAX;
+    h += `<div class="ap-carte aa-liste">` + T.slice(0, reste > 0 ? MAX : T.length).map(ligne).join("")
+      + (reste > 0 ? `<div class="aa-l aa-plus" data-aa="voir" role="button" tabindex="0"><div class="aa-tx"><b>Voir ${reste > 1 ? "les " + reste + " autres" : "l’autre"}</b></div><span class="aa-chev">${CHEV}</span></div>` : "") + `</div>`;
     return h;
   }
 
@@ -140,11 +161,16 @@
     try { if (typeof rendu === "function" && S.user) rendu(); } catch (e) {} };
   if (window.__dcl) pose(); else document.addEventListener("DOMContentLoaded", pose);
 
-  /* « Pas cette fois » / « Lui proposer » : on retient la place, on passe à la suivante */
-  document.addEventListener("click", e => {
-    const b = e.target.closest && e.target.closest("#E .aa-c [data-aa]"); if (!b) return;
-    e.stopPropagation(); if (b.dataset.aa === "non") e.preventDefault();
-    try { localStorage.setItem(CLE, JSON.stringify(vues().filter(x => x !== b.dataset.k).concat(b.dataset.k).slice(-80))); } catch (x) {}
+  /* « Pas cette fois » / « Lui proposer » / « Proposer » : on retient la place (refusée = « non|… »), la carte devient la ligne.
+     Toucher une ligne = la liste d'attente (le même toucher que le rond sablier de Clientèle, v9-clientes.js).
+     Sur window en capture : passe AVANT l'écoute [data-atp="voir"] (sinon « Proposer » ouvrirait aussi la liste). */
+  addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("#E [data-aa]"); if (!b || !b.closest('.vue[data-p="acc"]')) return;
+    e.stopPropagation(); if (b.dataset.aa !== "sms") e.preventDefault();
+    if (b.dataset.aa === "voir") { const v = document.createElement("button"); v.type = "button"; v.hidden = true; v.setAttribute("data-atp", "voir");
+      (b.closest(".vue") || document.getElementById("E")).appendChild(v); v.click(); v.remove(); return; }
+    const k = b.dataset.aa === "non" ? "non|" + b.dataset.k : b.dataset.k;
+    try { localStorage.setItem(CLE, JSON.stringify(vues().filter(x => x !== k).concat(k).slice(-80))); } catch (x) {}
     const c = b.closest(".aa-c"); if (c && b.dataset.aa === "non" && c.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) c.animate([{ opacity: 1 }, { opacity: .35 }], { duration: 160, fill: "forwards" });
     setTimeout(() => { try { rendu(); } catch (x) {} }, b.dataset.aa === "sms" ? 800 : 170);
   }, true);
@@ -176,6 +202,14 @@ ${P} .aa-a-auto{display:flex;align-items:center;justify-content:center;gap:8px;m
 ${P} .aa-a-auto span{width:18px;height:18px;border-radius:50%;background:#fff;display:grid;place-items:center}
 ${P} .aa-a-auto span::after{content:"";width:4px;height:8px;border:solid var(--n9-bleu);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 @media (prefers-reduced-motion:reduce){${P} .aa-a-b>*{transition:none}}
+${P} .aa-q{display:block;font:600 14px/1.3 Jost,sans-serif;color:var(--n9-bleu);margin-top:3px}
+${P} .aa-q.non{font-weight:400;color:var(--n9-gris)}
+${P} .aa-pro{flex:none;height:36px;padding:0 15px;border-radius:18px;background:var(--n9-ciel);color:var(--n9-nuit);font:500 14.5px Jost,sans-serif;display:flex;align-items:center;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+${P} .aa-pro:active{transform:scale(.96)}
+${P} .aa-l:has(.aa-pro:active){opacity:1}
+${P} .aa-ok{flex:none;font:500 14px Jost,sans-serif;color:var(--n9-gris)}
+${P} .aa-plus .aa-tx b{color:var(--n9-bleu)}
+@media (prefers-reduced-motion:reduce){${P} .aa-pro{transition:none}}
 #E .fc .aa-auto{display:flex;align-items:center;gap:14px;margin:12px 16px 0;padding:14px 16px;border-radius:18px;background:#fff;text-align:left}
 #E .fc .aa-auto>div{flex:1;min-width:0}
 #E .fc .aa-auto b{display:block;font:500 16px/1.25 Jost,sans-serif;color:var(--v-fonce,#1F2B40)}
