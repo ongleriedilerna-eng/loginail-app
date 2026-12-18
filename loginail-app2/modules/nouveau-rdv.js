@@ -721,6 +721,119 @@
     if (G.parti || (dx >= 3 && dx >= dy)) e.preventDefault();
   }, { capture: true, passive: false });
 
+  /* ---------- 18/12 (Marie : « quand j'ai cliqué sur le jour pour prendre un nouveau rendez-vous, c'est très bien, je veux juste pouvoir swiper
+     avec mon pouce à gauche et à droite et que ça me change mes semaines si je suis sur Semaine. Et également si je suis sur Jour ») :
+     le petit planning de l'heure glisse comme son Planning (agenda-vues.js) et le Calendrier de l'iPhone.
+     Vers la gauche = la période suivante, vers la droite = celle d'avant (Jour : 1 jour ; 3 jours : 3 jours ; Semaine et Mois : 1 semaine).
+     Il suit le doigt 1 pour 1 dès 10 px de côté (un geste surtout vertical fait défiler la fenêtre comme avant) ; la période d'à côté est
+     déjà dessinée, collée à 12 px. Au lâcher : plus de 30 % de la largeur, ou un petit coup rapide → elle arrive (ressort sans rebond,
+     à la vitesse du doigt) ; sinon tout revient. Une période toute passée ne vient pas : ça résiste (élastique).
+     Le jour choisi avance d'autant (la bande « Le jour » et « L'heure · … » suivent) ; l'heure reste si elle est libre ce jour-là.
+     Rattrapé en plein vol : on y est tout de suite, et on repart de là. « Réduire les animations » : le doigt est suivi, au lâcher un court fondu. ---------- */
+  const pasP = () => { const n = nbCol(); return n === 3 ? 3 : n === 7 ? 7 : 1; };
+  /* le jour choisi de la période d'à côté (null = elle est toute passée) */
+  function jourVoisin(d) {
+    const a0 = auj0(), n = pasP(); let j = pj(V.jour, n * d);
+    if ((n === 7 ? pj(lundiDe(j), 6) : pj(j, n - 1)) < a0) return null;
+    return j < a0 ? a0 : j;   /* la période d'aujourd'hui : le jour choisi devient aujourd'hui (pas un jour passé) */
+  }
+  /* dessine « L'heure » d'un autre jour sans toucher à ce qui est choisi */
+  function avecJour(j, fn) {
+    const s = { jour: V.jour, lundi: V.lundi, heure: V.heure, autreHeure: V.autreHeure };
+    try { V.jour = j; V.lundi = lundiDe(j); V.autreHeure = false; if (!heureOk()) V.heure = null; return fn(); } finally { Object.assign(V, s); }
+  }
+  const sousDe = z => { let s = z.previousElementSibling; while (s && !s.classList.contains("nr-sous")) s = s.previousElementSibling; return s; };
+  /* la voisine reçoit sa place AVANT d'être posée (comme la semaine voisine du Planning, 17/12) : jamais une image au mauvais endroit */
+  function voisinP(g, d) {
+    const j = jourVoisin(d); if (!j) return null;
+    const t = document.createElement("div"); t.innerHTML = avecJour(j, blocJournee);
+    const el = t.querySelector(".nr-journee.nr-pg"); if (!el) return null;
+    const s = t.querySelector(".nr-sous");
+    el.classList.remove("nr-ap"); el.classList.add("nr-pg-v"); el.setAttribute("aria-hidden", "true");
+    Object.assign(el.style, { position: "absolute", left: g.z.offsetLeft + "px", top: g.z.offsetTop + "px", width: g.z.offsetWidth + "px", boxSizing: "border-box", margin: "0", animation: "none", pointerEvents: "none", transform: `translateX(${g.x + d * g.pas}px)` });
+    g.z.after(el);
+    /* même place que le planning, au pixel près (marges, parent) */
+    const dt = g.z.offsetTop - el.offsetTop, dl = g.z.offsetLeft - el.offsetLeft;
+    if (dt || dl) { el.style.top = (g.z.offsetTop + dt) + "px"; el.style.left = (g.z.offsetLeft + dl) + "px"; }
+    return { el, j, sous: s ? s.innerHTML : null };
+  }
+  let P2 = null, R2 = 0, fin2 = null, avale2 = 0;
+  const poseP = (g, x) => { g.x = x; g.z.style.transform = `translateX(${x}px)`; [1, -1].forEach(s => { const n = g.v[s]; if (n) n.el.style.transform = `translateX(${x + s * g.pas}px)`; }); };
+  const rangeP = g => { [1, -1].forEach(s => { const n = g.v[s]; if (n) n.el.remove(); }); g.v = {}; Object.assign(g.z.style, { transform: "", transition: "", willChange: "", animation: "" }); if (g.sc) g.sc.style.overflowX = g.ox; };
+  function arriveP(g, d, fondu) {
+    const j = g.v[d].j; rangeP(g);
+    V.jour = j; V.lundi = lundiDe(j); V.calMois = null; V.autreHeure = false; if (!heureOk()) V.heure = null;
+    dessine();
+    /* la nouvelle période est déjà à sa place : rien ne réapparaît (pas d'apparition « nr-ap ») */
+    const nr = fiche(); if (!nr) return;
+    nr.querySelectorAll(".nr-ap").forEach(x => { x.style.animation = "none"; });
+    const z = nr.querySelector(".nr-journee.nr-pg");
+    if (fondu && z) { z.style.opacity = "0"; void z.offsetWidth; z.style.transition = "opacity .16s ease-out"; z.style.opacity = "1"; setTimeout(() => { z.style.transition = z.style.opacity = ""; }, 200); }
+  }
+  /* ressort sans rebond (amortissement critique, ~0,35 s), parti à la vitesse du doigt (px/s) ; calculé à l'heure exacte */
+  const W2 = 17;
+  function ressortP(g, cible, v0, apres) {
+    cancelAnimationFrame(R2); const x0 = g.x - cible, t0 = performance.now();
+    if (x0 && (v0 + W2 * x0) * x0 < 0) v0 = -W2 * x0;   /* un lancer très fort ne dépasse pas sa place (pas de rebond) */
+    const pas = now => {
+      if (!g.z.isConnected) { R2 = 0; fin2 = null; return; }
+      const t = (now - t0) / 1000, e = Math.exp(-W2 * t), x = cible + (x0 + (v0 + W2 * x0) * t) * e, vv = (v0 - W2 * (v0 + W2 * x0) * t) * e;
+      if (Math.abs(x - cible) < .5 && Math.abs(vv) < 12) { R2 = 0; poseP(g, cible); apres(); return; }
+      poseP(g, x); R2 = requestAnimationFrame(pas);
+    };
+    R2 = requestAnimationFrame(pas);
+  }
+  document.addEventListener("pointerdown", e => {
+    if (!V || !e.isPrimary || (e.pointerType === "mouse" && e.button)) return;
+    let z = e.target.closest && e.target.closest("#E .nr .nr-journee.nr-pg");
+    if (fin2) {   /* elle reprend pendant que la période finit d'arriver : on y est tout de suite, et on repart de là */
+      if (!(e.target.closest && e.target.closest("#E .feuille"))) return;
+      fin2(); avale2 = Date.now();
+      z = fiche() && fiche().querySelector(".nr-journee.nr-pg");
+      const r = z && z.getBoundingClientRect(); if (!r || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    }
+    if (!z || z.classList.contains("nr-pg-v")) return;
+    P2 = { x0: e.clientX, y0: e.clientY, id: e.pointerId, z, on: false, v: {}, x: 0, h: [] };
+  });
+  document.addEventListener("pointermove", e => {
+    const g = P2; if (!g || e.pointerId !== g.id) return;
+    if (!g.on) {
+      const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if (Math.abs(dy) >= Math.abs(dx) || !g.z.isConnected) { P2 = null; return; }   /* elle fait défiler les heures (ou tire la fenêtre) */
+      g.on = true; g.x0 = e.clientX;   /* à partir d'ici, le planning est le doigt (pas de saut des 10 px) */
+      g.ech = innerWidth >= 700 ? +getComputedStyle(document.documentElement).getPropertyValue("--z") || 1 : 1;   /* le téléphone dessiné sur ordinateur est réduit */
+      g.w = g.z.offsetWidth; g.pas = g.w + 12;
+      g.sc = E.querySelector(".feuille"); g.ox = g.sc ? g.sc.style.overflowX : ""; if (g.sc) g.sc.style.overflowX = "hidden";
+      Object.assign(g.z.style, { transition: "none", animation: "none", willChange: "transform" });
+      try { g.z.setPointerCapture(e.pointerId); } catch (x) {}
+    }
+    if (e.cancelable) e.preventDefault();
+    const brut = (e.clientX - g.x0) / g.ech, d = brut < 0 ? 1 : -1;
+    if (!(d in g.v)) g.v[d] = voisinP(g, d);
+    /* une période toute passée : ça résiste, comme un bord de l'iPhone */
+    const x = g.v[d] ? brut : -d * (Math.abs(brut) * g.w * .55) / (g.w + .55 * Math.abs(brut));
+    [1, -1].forEach(s => { const n = g.v[s]; if (n) n.el.style.visibility = s === d ? "" : "hidden"; });
+    poseP(g, x);
+    g.h.push([e.timeStamp, x]); while (g.h.length > 2 && e.timeStamp - g.h[0][0] > 100) g.h.shift();
+  }, { passive: false });
+  const lacheP = e => {
+    const g = P2; if (!g || e.pointerId !== g.id) return; P2 = null; if (!g.on) return;
+    avale2 = Date.now();   /* le « clic » qui suit le glissé n'appuie pas sur une place verte */
+    const h = g.h.filter(p => e.timeStamp - p[0] < 100);   /* doigt resté immobile avant de lâcher = pas d'élan */
+    const vit = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / Math.max(1, h[h.length - 1][0] - h[0][0]) : 0;   /* px/ms */
+    const d = g.x < 0 ? 1 : -1, vd = -vit * d, loin = Math.abs(g.x);
+    const va = e.type !== "pointercancel" && !!g.v[d] && ((loin > g.w * .3 && vd > -.2) || (vd > .35 && loin > 12));
+    if (va) { g.v[d].el.style.visibility = ""; const s = sousDe(g.z); if (s && g.v[d].sous != null) s.innerHTML = g.v[d].sous; }   /* « L'heure · … » change dès qu'elle lâche */
+    if (reduit()) { if (va) arriveP(g, d, true); else rangeP(g); return; }
+    fin2 = () => { cancelAnimationFrame(R2); R2 = 0; fin2 = null; if (va) arriveP(g, d); else rangeP(g); };
+    ressortP(g, va ? -d * g.pas : 0, vit * 1000, () => { if (fin2) fin2(); });
+  };
+  document.addEventListener("pointerup", lacheP); document.addEventListener("pointercancel", lacheP);
+  addEventListener("click", e => { if (Date.now() - avale2 < 400 && e.target.closest && e.target.closest("#E .nr")) { e.stopPropagation(); e.preventDefault(); avale2 = 0; } }, true);
+  /* sur l'iPhone : dès que le planning part de côté, la fenêtre ne défile plus (touch-action: pan-y fait le reste, voir le style) */
+  document.addEventListener("touchmove", e => { if (P2 && P2.on && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
+
   /* ---------- « Noter le rendez-vous » (comme « Enregistrer » d'avant : cliente retrouvée ou créée, temps en plus, « déjà pris » vérifié juste avant) ---------- */
   /* le rendez-vous perso = un moment sans cliente (comme l'ancien « Bloquer ») : la réservation en ligne ne le propose jamais */
   async function noterPerso(force) {
@@ -1075,6 +1188,7 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-h.libre{background:${VERT_F}!important;color:${VERT}}
 #E .nr-h.libre.on{background:${VERT}!important;color:#fff}
 #E .nr-journee.nr-pg{display:block;background:#fff;border-radius:18px;padding:6px 4px 8px 0;overflow:hidden}
+#E .nr-journee.nr-pg{touch-action:pan-y;-webkit-user-select:none;user-select:none}   /* 18/12 : il glisse de côté (période d'à côté), les heures défilent toujours */
 #E .nr-pg-t,#E .nr-pg-g{display:grid;grid-template-columns:30px repeat(var(--nr-pg-n,1),minmax(0,1fr))}
 #E .nr-pg-t{padding:0 0 6px}
 #E .nr-pg-j{min-width:0;min-height:0;margin:0 1px;padding:4px 0 3px;border-radius:10px;background:none;font-size:10.5px;line-height:1.15;color:var(--n9-gris,#7A8699);text-align:center}
