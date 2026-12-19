@@ -5,6 +5,7 @@
    (« 5 clientes depuis jeudi »). « Envoyer » ouvre l'appli Messages de LA PRO avec le texte prêt : c'est elle qui envoie.
    JAMAIS automatique, rien n'est envoyé ni payé par Loginail (l'envoi de tous d'un seul bouton, payant, est refusé : ne pas le reproposer).
    Une cliente déjà sollicitée (date gardée dans ses notes : « av ») n'est plus jamais reproposée ; ce soir-là elle reste en « Envoyé ✓ ».
+   19/12 : aussi gardé dans le téléphone par numéro (enregistrement raté, 2e fiche au même numéro : elle ne revient pas non plus).
    « Pas ce soir » (et la croix) cache la ligne jusqu'au lendemain soir. Réglages › Avis Google : interrupteur, lien, texte, « Comment ça marche » et la bulle du SMS.
    Texte à la cliente au « vous » (D67) ; jamais de réduction ni de cadeau contre un avis (interdit par Google et la loi).
    Rien sur le serveur : réglages dans le compte (user_metadata.avis), comme l'ordre des carrés de la fiche.
@@ -69,6 +70,14 @@ html body #E .fc textarea#av-tx{display:block;width:100%;box-sizing:border-box;h
   /* ---------- qui proposer : les clientes de la journée (+ les oubliées des 6 jours d'avant), avec un numéro, jamais sollicitées ---------- */
   const N = () => window.__notes;
   const av = c => (N() ? N().lit(c).av : "") || "";
+  /* 19/12 (Marie : une cliente à qui on a déjà demandé ne doit JAMAIS revenir) : en plus de « av » dans sa fiche,
+     1) le téléphone garde les numéros déjà sollicités (si l'enregistrement a raté, sans réseau, elle ne revient pas, et on le refait) ;
+     2) une 2e fiche au même numéro (la même cliente notée deux fois) ne revient pas non plus. */
+  const num = t => { const d = tel(t).replace(/^(\+|00)33/, "0"); return d.length >= 6 ? d.slice(-9) : ""; };
+  const cleF = () => "loginail-avis-faits-" + ((S.user && S.user.id) || "");
+  const faitsLoc = () => { try { const a = JSON.parse(localStorage.getItem(cleF()) || "{}"); return a && typeof a === "object" ? a : {}; } catch (e) { return {}; } };
+  const noteFait = (c, j) => { const n = num(c.telephone); if (!n) return; const a = faitsLoc(); if (!a[n]) { a[n] = j; try { localStorage.setItem(cleF(), JSON.stringify(a)); } catch (e) {} } };
+  const REPARE = new Set();
   /* un rendez-vous est fini quand son heure de fin est passée, ou quand elle a touché « C'est fini » */
   const fini = (r, n) => r.statut === "fini" || new Date(r.fin) <= n;
   function liste() { const n = new Date(), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()), t1 = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), d1 = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 6), auj = ilya(n), der = {};
@@ -77,9 +86,14 @@ html body #E .fc textarea#av-tx{display:block;width:100%;box-sizing:border-box;h
     const encore = (S.tous || []).concat(S.rdv || []).some(r => ok(r) && r.cliente_id && r.debut && new Date(r.debut) >= t0 && new Date(r.debut) < t1 && !fini(r, n));
     (S.tous || []).forEach(r => { if (!r.cliente_id || !ok(r) || !fini(r, n)) return; const d = new Date(r.debut); if (d < d1 || d >= t1) return;
       const x = der[r.cliente_id] || (der[r.cliente_id] = { d: "", t: "" }); if (r.debut > x.d) { x.d = r.debut; x.t = r.titre || ""; } });
+    /* le jour où on a demandé, par numéro : dans les fiches (toutes, doublons compris) + gardé dans le téléphone */
+    const deja = faitsLoc(); S.clientes.forEach(c => { const d = av(c), k = num(c.telephone); if (d && k && (!deja[k] || d < deja[k])) deja[k] = d; });
+    const quand = c => av(c) || deja[num(c.telephone)] || "";
+    /* gardé dans le téléphone mais pas dans sa fiche (enregistrement raté) : on le réécrit une fois */
+    S.clientes.forEach(c => { const d = deja[num(c.telephone)]; if (d && !av(c) && der[c.id] && !REPARE.has(c.id) && N()) { REPARE.add(c.id); const o = N().lit(c); o.av = d; N().ecrit(c.id, o).catch(() => {}); } });
     /* jamais sollicitée, ou sollicitée ce soir (elle reste affichée en « Envoyé ✓ ») */
-    const cl = S.clientes.filter(c => der[c.id] && tel(c.telephone).length >= 6 && (!av(c) || av(c) === auj)).sort((a, b) => der[b.id].d.localeCompare(der[a.id].d));   /* 06/12 : la plus récente en haut */
-    const reste = cl.filter(c => !av(c)), p = reste.length && new Date(der[reste[reste.length - 1].id].d), hier = new Date(+t0 - 864e5);
+    const cl = S.clientes.filter(c => der[c.id] && tel(c.telephone).length >= 6 && (!quand(c) || quand(c) === auj)).sort((a, b) => der[b.id].d.localeCompare(der[a.id].d));   /* 06/12 : la plus récente en haut */
+    const reste = cl.filter(c => !quand(c)), p = reste.length && new Date(der[reste[reste.length - 1].id].d), hier = new Date(+t0 - 864e5);
     const depuis = !p || p >= t0 ? "aujourd’hui" : p >= hier ? "depuis hier" : "depuis " + JOURS[p.getDay()];
     return { cl, reste, der, encore, depuis, auj }; }
 
@@ -150,7 +164,7 @@ html body #E .fc textarea#av-tx{display:block;width:100%;box-sizing:border-box;h
     e.stopPropagation(); e.preventDefault(); const k = b.dataset.av;
     if (k === "dem") { const c = S.clientes.find(x => x.id === b.dataset.id); if (!c || !N()) return; const t = tel(c.telephone); if (!t) return dit("Pas de numéro dans la fiche");
       if (!lien()) return feuille();
-      const url = `sms:${t}&body=${encodeURIComponent(message(c))}`, o = N().lit(c); o.av = ilya();
+      const url = `sms:${t}&body=${encodeURIComponent(message(c))}`, o = N().lit(c); o.av = ilya(); noteFait(c, o.av);
       /* la ligne devient « Envoyé ✓ » sans fermer la fenêtre ; la dernière : « C'est fait pour ce soir ✓ » */
       const bx = b.closest(".avg"), l = b.closest(".avg-l"); b.disabled = true; REDESSINE = true;
       if (l) enleveLigne(bx, l);
