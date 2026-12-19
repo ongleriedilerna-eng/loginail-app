@@ -84,7 +84,7 @@
     const plusL = plusEls.map(el => { prends(el); const sw = el.querySelector("button.sw"); if (sw) prends(sw);
       const t = txt(el.querySelector(".t") ? el.querySelector(".t").firstChild : el).replace(/Plus$/, "").trim();
       const ic = /Réservation/.test(t) ? "globe" : /Rappel SMS/.test(t) ? "message" : /Acompte/.test(t) ? "euro" : /anniversaire/i.test(t) ? "gateau" : /cadeau/i.test(t) ? "cadeau" : "info";
-      const SS = { globe: "Tes clientes réservent sur ton site", message: "Moins de lapins", euro: "15 €, déduit du prix le jour J", gateau: "Aux clientes qui ont dit oui", cadeau: "Tes clientes l’offrent, tu l’encaisses", info: "" };
+      const SS = { globe: "Tes clientes réservent sur ton site", message: "Moins de lapins", euro: "15 €, déduit du prix le jour J", gateau: "Aux clientes fidèles qui ont dit oui", cadeau: "Tes clientes l’offrent, tu l’encaisses", info: "" };
       const verrou = el.hasAttribute("data-pro-ouvre") || !!el.querySelector(".pro-cad");
       if (sw) return ligne({ ico: ic, t: t || txt(el), s: sousDe(el) || SS[ic], inter: inter(sw), fixe: 1 });
       return ligne({ ico: ic, t: t || txt(el).replace(/Plus$/, ""), s: sousDe(el) || SS[ic], at: attrs(el), plus: verrou }); });
@@ -402,7 +402,7 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
       const sm = cf.querySelector(".cf-txt small"), cad = sm && (/[−-]\s?\d+[^:]*$/.exec(sm.textContent) || [""])[0].replace(/^[−-]\s?/, "moins ").trim();
       const bt = fc.querySelector(".cf-env"), reste = tot - n;
       const d = dom(`<div class="v9-fid"><div class="l1"><b>${n} visite${n > 1 ? "s" : ""} sur ${tot}</b><span>${cad ? cad + " à la " + tot + "e" : ""}</span></div>
-        <div class="pts">${Array.from({ length: tot - 1 }, (_, i) => `<i class="${i < n ? "ok" : ""}"></i>`).join("")}${ico("cadeau", 16)}</div>
+        <div class="pts" style="--c:${tot > 10 ? Math.ceil(tot / 2) : tot}">${Array.from({ length: tot - 1 }, (_, i) => `<i class="${i < n ? "ok" : ""}"></i>`).join("")}${ico("cadeau", 16)}</div>
         <div class="l2"><span>${reste > 0 ? `Encore ${reste} visite${reste > 1 ? "s" : ""}` : "Son cadeau l’attend"}</span></div></div>`);
       if (bt) { bt.classList.add("v9-fid-env"); bt.innerHTML = "Lui envoyer sa carte"; d.querySelector(".l2").appendChild(bt); }
       cf.after(d); }
@@ -542,10 +542,13 @@ html.v9 #E .fc .v9-fid{background:#fff;border-radius:18px;padding:16px;margin:8p
 html.v9 #E .fc .v9-fid .l1,html.v9 #E .fc .v9-fid .l2{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 html.v9 #E .fc .v9-fid .l1 b{font:400 16px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
 html.v9 #E .fc .v9-fid .l1 span,html.v9 #E .fc .v9-fid .l2>span{font-size:13px;color:var(--n9-gris,#6B7A90)}
-html.v9 #E .fc .v9-fid .pts{display:flex;align-items:center;gap:6px;margin:16px 0 14px;color:var(--n9-nuit,#1C2B4B)}
-html.v9 #E .fc .v9-fid .pts i{flex:1;height:5px;border-radius:3px;background:var(--n9-past,#E3E8EF)}
-html.v9 #E .fc .v9-fid .pts i.ok{background:var(--n9-nuit,#1C2B4B)}
-html.v9 #E .fc .v9-fid .pts svg{flex:none}
+/* 19/12 (Marie : « au lieu de petits tirets, je pense qu'on devrait faire des ronds ») : les visites en petits ronds, comme l'image envoyée à la cliente
+   (cartes.js) : rond vide au trait fin ; visite faite = rond pâle + petit point ; le dernier = le cadeau dans un rond. Une ligne jusqu'à 10, deux au-delà. */
+html.v9 #E .fc .v9-fid .pts{display:grid;grid-template-columns:repeat(var(--c,10),minmax(0,1fr));gap:8px 6px;justify-items:center;align-items:center;margin:16px 0 14px;color:var(--n9-nuit,#1C2B4B)}
+html.v9 #E .fc .v9-fid .pts i,html.v9 #E .fc .v9-fid .pts svg{width:100%;max-width:26px;height:auto;aspect-ratio:1;border-radius:50%;box-sizing:border-box;border:1px solid #DCE2EA;background:#fff;transition:none;position:relative}
+html.v9 #E .fc .v9-fid .pts i.ok{background:var(--n9-past,#E6F1FB);border-color:color-mix(in srgb,var(--n9-nuit,#1C2B4B) 28%,var(--n9-past,#E6F1FB))}
+html.v9 #E .fc .v9-fid .pts i.ok:after{content:"";position:absolute;inset:0;margin:auto;width:28%;height:28%;border-radius:50%;background:var(--n9-nuit,#1C2B4B)}
+html.v9 #E .fc .v9-fid .pts svg{padding:4px;border-color:color-mix(in srgb,var(--n9-nuit,#1C2B4B) 45%,#fff);stroke-width:1.6}
 html.v9 #E .fc .v9-fid .v9-fid-env{all:unset;cursor:pointer;font:400 14px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
 html.v9 #E .fc .fi-t3[data-v9m]>div{display:flex!important;flex-direction:column-reverse;gap:4px;padding:16px!important;border-radius:18px}
 html.v9 #E .fc .fi-t3[data-v9m] b{font:400 24px/1.1 Jost,sans-serif!important;color:var(--n9-nuit,#1C2B4B)}

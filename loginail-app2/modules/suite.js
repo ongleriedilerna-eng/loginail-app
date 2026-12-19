@@ -126,7 +126,7 @@
   const fnPresta = x => (x.prestations && x.prestations.nom) || x.titre || "";
   const fnFid = c => { if (!(window.__fid && __fid.on())) return ""; const e = __fid.etat(c), n = e.f.n, reste = n - e.fait, cad = String(e.f.cadeau || "").replace(/^[−-]\s?/, "moins ");
     const bt = c.telephone ? `data-ph="carte" data-cli="${c.id}"` : "";
-    return `<div class="fn-fid"><div class="v9-fid"><div class="l1"><b>${e.fait} visite${e.fait > 1 ? "s" : ""} sur ${n}</b><span>${cad ? cad + " à la " + n + "e" : ""}</span></div><div class="pts">${Array.from({ length: n - 1 }, (_, i) => `<i class="${i < e.fait ? "ok" : ""}"></i>`).join("")}${FN_GIFT}</div><div class="l2"><span>${reste > 0 ? "Encore " + reste + " visite" + (reste > 1 ? "s" : "") : "Son cadeau l’attend"}</span>${c.telephone ? `<button class="fn-fid-b" ${bt}>Lui envoyer sa carte</button>` : ""}</div></div></div>`; };
+    return `<div class="fn-fid"><div class="v9-fid"><div class="l1"><b>${e.fait} visite${e.fait > 1 ? "s" : ""} sur ${n}</b><span>${cad ? cad + " à la " + n + "e" : ""}</span></div><div class="pts" style="--c:${n > 10 ? Math.ceil(n / 2) : n}">${Array.from({ length: n - 1 }, (_, i) => `<i class="${i < e.fait ? "ok" : ""}"></i>`).join("")}${FN_GIFT}</div><div class="l2"><span>${reste > 0 ? "Encore " + reste + " visite" + (reste > 1 ? "s" : "") : "Son cadeau l’attend"}</span>${c.telephone ? `<button class="fn-fid-b" ${bt}>Lui envoyer sa carte</button>` : ""}</div></div></div>`; };
   const FN_GIFT = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="11" rx="2"/><path d="M12 8.5v11M3.5 12.5h17M12 8.5c-1-3.5-5-3.5-4.5-1s3.5 1 4.5 1zm0 0c1-3.5 5-3.5 4.5-1s-3.5 1-4.5 1z"/></svg>';
   const fnPose = () => setTimeout(() => { const f = E.querySelector(".fc"); if (f && E.querySelector(".fc .su-liste, .fc .fn-rdv")) f.classList.add("fn"); }, 0);
 
@@ -186,7 +186,7 @@
   const CAD_CG = '<svg class="cg-lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   const grilleCG = () => { const ref = new Date((CG.ref || iso(new Date())) + "T00:00:00"), mois = CG.vue === "mois";
     let a, nb, titre;
-    if (mois) { const p = new Date(ref.getFullYear(), ref.getMonth(), 1); a = new Date(p); a.setDate(1 - (p.getDay() + 6) % 7); const der = new Date(ref.getFullYear(), ref.getMonth() + 1, 0); nb = Math.ceil(((p.getDay() + 6) % 7 + der.getDate()) / 7) * 7; titre = MOIS_L[ref.getMonth()].replace(/^./, c => c.toUpperCase()) + " " + ref.getFullYear(); }
+    if (mois) { const p = new Date(ref.getFullYear(), ref.getMonth(), 1); a = new Date(p); a.setDate(1 - (p.getDay() + 6) % 7); nb = 42; /* 19/12 : toujours 6 lignes, comme le calendrier de l'iPhone : la fenêtre ne saute plus d'un mois à l'autre (fermer-fluide.js) */ titre = MOIS_L[ref.getMonth()].replace(/^./, c => c.toUpperCase()) + " " + ref.getFullYear(); }
     else { a = new Date(ref); a.setDate(a.getDate() - (a.getDay() + 6) % 7); nb = 7; const b = new Date(a); b.setDate(b.getDate() + 6); titre = a.getMonth() === b.getMonth() ? `Du ${a.getDate()} au ${b.getDate()} ${MOIS_L[b.getMonth()]}` : `Du ${a.getDate()} ${MOIS_L[a.getMonth()]} au ${b.getDate()} ${MOIS_L[b.getMonth()]}`; }
     const t = auj0(), passe = mois ? new Date(ref.getFullYear(), ref.getMonth(), 0) < t : (() => { const b = new Date(a); b.setDate(b.getDate() + 6); return b < t; })();
     let cases = "";
@@ -1131,6 +1131,16 @@ h3 .lap{font-size:11px;vertical-align:4px}
 .an-conf .an-bts+.an-bts{margin-top:8px}
 .an-conf .an-bts.an-col{flex-direction:column;gap:8px}.an-conf .an-bts.an-col button{flex:none;width:100%}
 .an-conf span .an-sans{color:#A04A4A;font-weight:500}
+#E .bl-q .qa-2{display:flex;gap:8px}
+#E .bl-q .qa-c{flex:1 1 0;width:auto;min-width:0;min-height:64px;margin:0;padding:10px 8px;border:0;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-family:Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+#E .bl-q .qa-c:active{transform:scale(.97)}
+#E .bl-q .qa-c b{max-width:100%;font:500 17px/1.2 Jost,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .bl-q .qa-c small{max-width:100%;font:400 12.5px/1.25 Jost,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .bl-q .qa-c.moi{background:rgba(28,43,75,.07);color:var(--n9-nuit,#1C2B4B)}#E .bl-q .qa-c.moi small{color:#6B778C}
+#E .bl-q .qa-c.elle{background:rgba(178,58,58,.11);color:#B23A3A}#E .bl-q .qa-c.elle small{color:#9A4545}
+#E .bl-q .qa-c:disabled{opacity:.6}
+#E .bl-bt.qa-garder{min-height:44px;background:none;color:#6B778C;font-weight:500;font-size:15.5px}
 .an-conf .an-oui{background:#A04A4A;color:#fff}.an-conf .an-non{background:#F3EEE9;color:var(--v-fonce,#1E1C1B)}
 @keyframes anConf{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}`;
   document.head.appendChild(st);
@@ -1147,7 +1157,21 @@ h3 .lap{font-size:11px;vertical-align:4px}
          Les « Oui » sont les mêmes vrais boutons qu'avant (app2.js fait l'annulation, frais-annul.js voit « à sa demande »). */
       const oui = (mot, par) => `<button type="button" class="bl-bt rouge" data-a="statut" data-s="annule" data-ok="1" data-par="${par}" data-id="${b.dataset.id}">${mot}</button>`;
       const non = `<button type="button" class="bl-bt non" data-bl="non">Non, le garder</button>`;
-      __bulle.question({ titre, texte: info, boutons: qui ? oui("Oui, c’est moi qui annule", "pro") + oui("Oui, c’est à sa demande", "cliente_salon") + non : oui("Oui, annuler", "pro") + non });
+      if (qui) {
+        /* 16/12 (D313, Marie : « A ») : « Qui annule ? » + deux cases côte à côte, Moi (gris) / son prénom (rouge clair) ; la petite phrase dit ce qui va se passer :
+           pour elle, « Frais : 25 € » seulement si c'est plus tard que la règle de la pro (frais-annul.js), sinon « Sans frais ».
+           « Non, le garder » devient un texte gris. Ce sont les mêmes vrais boutons qu'avant (data-par pro / cliente_salon). */
+        const fr = window.__fraisAnnul ? __fraisAnnul(r) : null, g = window.__acompteRecu ? __acompteRecu(r) : 0;   /* 16/12 (D316) : avec l'acompte reçu */
+        const sms = !mail && window.__smsAnnulPrevu && __smsAnnulPrevu(r);
+        const j0 = new Date(); j0.setHours(0, 0, 0, 0); const ec = Math.round((new Date(d).setHours(0, 0, 0, 0) - j0) / 864e5);
+        const jour = ec === 0 ? "aujourd’hui" : ec === 1 ? "demain" : d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+        const case2 = (cl, par, mot, sous) => `<button type="button" class="bl-bt qa-c ${cl}" data-a="statut" data-s="annule" data-ok="1" data-par="${par}" data-id="${b.dataset.id}"><b>${mot}</b><small>${sous}</small></button>`;
+        __bulle.question({ titre: "Qui annule&nbsp;?", texte: esc(`${p ? p + " · " : ""}${jour} à ${hm(d)}`),
+          boutons: `<div class="qa-2">${case2("moi", "pro", "Moi", g ? (r.acompte_etat ? "Acompte rendu" : "Tu rends l’acompte") : mail ? "Un e-mail la prévient" : sms ? "Un SMS tout prêt" : "Préviens-la toi-même")}${case2("elle", "cliente_salon", esc(p || "Elle"), fr ? (fr.m ? (fr.ac ? "Acompte gardé + " + fr.eu : fr.nonRecu ? "Acompte dû : " + fr.eu : "Frais : " + fr.eu) : "Acompte gardé") : g ? "Acompte rendu" : "Sans frais")}</div>`
+            + `<button type="button" class="bl-bt qa-garder" data-bl="non">Non, le garder</button>` });
+        return;
+      }
+      __bulle.question({ titre, texte: info, boutons: oui("Oui, annuler", "pro") + non });
       return; }
   }, true);
 })();

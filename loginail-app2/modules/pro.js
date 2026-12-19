@@ -148,7 +148,7 @@
       ["resa", "Réservation en ligne", "Tes clientes réservent sur ton site"],
       ["rappel", "Rappel SMS la veille", p.rappel_off ? "Pas de rappel" : "Moins de lapins"],
       ["acompte", "Acompte à la réservation", r.acompte ? `${r.montant || "15 €"}, déduit du prix le jour J` : "Pas d’acompte"],
-      ["anniv", "SMS d’anniversaire", p.anniv_off ? "Pas de SMS d’anniversaire" : "Aux clientes qui ont dit oui"]]; };
+      ["anniv", "SMS d’anniversaire", p.anniv_off ? "Pas de SMS d’anniversaire" : "Aux clientes fidèles qui ont dit oui"]]; };
   const allume = k => { const r = regles(), p = S.profil || {}; return k === "rappel" ? !p.rappel_off : k === "anniv" ? !p.anniv_off : k === "acompte" ? !!r.acompte : false; };
 
   function carte() {

@@ -66,7 +66,7 @@
       ["acompte", IC.carte, "Acompte à la réservation", !!r.acompte, r.acompte ? `${r.montant}, déduit du prix le jour J` : "Pas d’acompte"],
       ["rappel", IC.bulle, "Rappel SMS la veille", !p.rappel_off, !p.rappel_off ? "Envoyé tout seul vers 18 h · moins de lapins" : "Pas de rappel"],
       ["fid", IC.coeur, "Carte de fidélité", !!f.on, f.on ? `Cadeau ${f.cadeau} toutes les ${f.n} visites` : "Pas de carte"],
-      ["anniv", IC.gateau, "SMS d’anniversaire", !p.anniv_off, !p.anniv_off ? "Aux clientes qui ont dit oui" : "Pas de SMS d’anniversaire"],
+      ["anniv", IC.gateau, "SMS d’anniversaire", !p.anniv_off, !p.anniv_off ? "Aux clientes fidèles qui ont dit oui" : "Pas de SMS d’anniversaire"],
       ["hor", IC.horloge, "Mon agenda suit mes horaires", localStorage.getItem("loginail-agenda-horaires") === "oui", localStorage.getItem("loginail-agenda-horaires") === "oui" ? "Il montre tes heures d’ouverture" : "Il montre toute la journée"],
       ["frais", IC.sablier, "Frais d’annulation tardive", /\d/.test(r.frais || ""), /\d/.test(r.frais || "") ? `${r.frais} en cas d’annulation tardive ou d’absence` : "Pas de frais"],
     ].filter(Boolean); };

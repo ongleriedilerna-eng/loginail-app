@@ -196,6 +196,17 @@
       if (b == null && r.prestation_id != null) { const k = L.findIndex(p => p && p.id != null && p.id === r.prestation_id); if (k >= 0 && !estPlus(L[k])) b = k; }
       if (b != null) return { i: b, plus: [...new Set(ms.filter(k => estPlus(L[k])))], quand: new Date(r.debut), derniere: n === 0 };
     }
+    /* 19/12 (Marie, story « Un rendez-vous en 3 gestes » : « sa prestation habituelle devrait déjà être remplie ») : pas encore venue
+       (ex. son 1er rendez-vous pris sur le site) mais un rendez-vous prévu → c'est SA prestation (celle de son dernier rendez-vous prévu,
+       le même que « Le suivant » prend comme base) ; la carte « Le suivant, comme d'habitude » s'affiche tout de suite. Nouvelle cliente : rien. */
+    const now = new Date(), pv = tousRdv().filter(r => r.cliente_id === c.id && r.statut === "prevu" && new Date(r.debut) >= now)
+      .sort((a, b) => b.debut.localeCompare(a.debut));
+    for (const r of pv) {
+      const ms = morceaux(r.titre).map(m => idx.get(m.nom)).filter(k => k != null);
+      let b = ms.find(k => !estPlus(L[k]));
+      if (b == null && r.prestation_id != null) { const k = L.findIndex(p => p && p.id != null && p.id === r.prestation_id); if (k >= 0 && !estPlus(L[k])) b = k; }
+      if (b != null) return { i: b, plus: [...new Set(ms.filter(k => estPlus(L[k])))], quand: new Date(r.debut), derniere: false, prevu: true };
+    }
     return null;
   }
   /* la prestation choisie est-elle exactement « comme avant » (même prestation, mêmes petits plus) ? → la phrase verte du résumé */

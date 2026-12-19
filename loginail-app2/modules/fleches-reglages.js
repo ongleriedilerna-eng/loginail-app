@@ -11,6 +11,8 @@
   const B = () => { try { return (typeof brouillon === "function" && brouillon()) || (S.site && S.site.donnees) || {}; } catch (x) { return {}; } };
   const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   const cle = sw => { const a = [...sw.attributes].find(x => x.name.startsWith("data-")); return "fl-" + (a ? (a.value || a.name).replace(/[^a-z0-9-]/gi, "") : "x"); };
+  /* 19/12 (Marie, D347) : une phrase sous le titre de certaines fenêtres, pour dire ce que fait l'interrupteur */
+  const SOUS_T = { "fl-anniv": "Seulement pour tes clientes fidèles : celles qui ont rendez-vous le mois de leur anniversaire." };
   const re0 = VUES.re;
   VUES.re = () => {
     const h = re0(), t = document.createElement("template"); t.innerHTML = h;
@@ -31,7 +33,7 @@
         const k = cle(sw), sous = [];
         let x = l.nextElementSibling; while (x && x.classList.contains("v9l-sous")) { sous.push(x); x = x.nextElementSibling; }
         const dedans = l.cloneNode(true), sp = dedans.querySelector(".v9l-txt span"); if (sp) sp.remove();
-        FEN[k] = [titre, "", `<div class="v9l-liste">${dedans.outerHTML}${sous.map(y => { y.classList.remove("v9l-sous"); const o = y.outerHTML; return o; }).join("")}</div>`];
+        FEN[k] = [titre, SOUS_T[k] || "", `<div class="v9l-liste">${dedans.outerHTML}${sous.map(y => { y.classList.remove("v9l-sous"); const o = y.outerHTML; return o; }).join("")}</div>`];
         sous.forEach(y => y.remove());
         n.setAttribute("data-v9f", k);
       }

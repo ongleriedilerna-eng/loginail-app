@@ -62,7 +62,7 @@
     if (!force && absente > Date.now()) return;
     if (enCharge) return enCharge;
     return enCharge = (async () => { try {
-      const { data, error } = await sb.from("demandes_clientes").select("id,prenom,telephone,cree_le,statut").eq("statut", "nouvelle").order("cree_le", { ascending: false }).limit(30);
+      const { data, error } = await sb.from("demandes_clientes").select("*").eq("statut", "nouvelle").order("cree_le", { ascending: false }).limit(30);
       if (error) { absente = Date.now() + 5 * 60e3; return; }   /* serveur pas encore à jour : on réessaie dans 5 min */
       const avant = S.demandes.map(d => d.id).join();
       S.demandes = data || [];
@@ -74,6 +74,9 @@
   setInterval(() => { if (!document.hidden) charge(); }, 60e3);
   setTimeout(() => charge(true), 2500);
 
+  /* 19/12 (Marie, sql/78) : la cliente donne aussi son nom ; les anciennes demandes n'en ont pas */
+  const nomDem = d => [d.prenom, d.nom].map(x => String(x || "").trim()).filter(Boolean).join(" ");
+  const initDem = d => ((prenom1(d.prenom).charAt(0) || "?") + String(d.nom || "").trim().charAt(0)).toUpperCase();
   /* le chiffre de la cloche : ses nouvelles réservations + les demandes pas encore traitées */
   function majBadge(force) {
     const b = E.querySelector("[data-v-cloche]"); if (!b) return; const n = S.demandes.length;
@@ -86,7 +89,7 @@
     bd.textContent = tot; b.setAttribute("aria-label", `Réservations en ligne : ${tot} nouveauté${tot > 1 ? "s" : ""}`);
   }
   /* dans la fenêtre « Réservations en ligne » : les demandes en premier */
-  const ligneDem = d => `<div class="v9-r"><div class="v9-av eg-cl qr-d" data-qr-d="${esc(d.id)}" role="button" tabindex="0"><span class="eg-init qr-init">${esc((prenom1(d.prenom).charAt(0) || "?").toUpperCase())}</span><div class="v9-tx"><b>${esc(d.prenom)}<i class="qr-pil">Demande</i></b><span>Voudrait devenir ta cliente · ${ilya(d.cree_le)}</span></div><span class="v9-chev">${CHEV.replace(' class="v9l-chev"', "")}</span></div></div>`;
+  const ligneDem = d => `<div class="v9-r"><div class="v9-av eg-cl qr-d" data-qr-d="${esc(d.id)}" role="button" tabindex="0"><span class="eg-init qr-init">${esc(initDem(d))}</span><div class="v9-tx"><b>${esc(nomDem(d))}<i class="qr-pil">Demande</i></b><span>Voudrait devenir ta cliente · ${ilya(d.cree_le)}</span></div><span class="v9-chev">${CHEV.replace(' class="v9l-chev"', "")}</span></div></div>`;
   function dansCloche() {
     const fc = E.querySelector(".feuille .fc"); if (!fc || !E.classList.contains("fe")) return;
     const h3 = fc.querySelector(":scope>h3"); if (!h3 || h3.textContent.trim() !== "Réservations en ligne") return;
@@ -108,7 +111,7 @@
   function feuilleDemande(id) {
     const d = S.demandes.find(x => String(x.id) === String(id)); if (!d) return;
     const t = telLien(d.telephone);
-    ouvre(`<h3>${esc(d.prenom)}</h3><div class="sous">Voudrait devenir ta cliente · ${ilya(d.cree_le)}</div>
+    ouvre(`<h3>${esc(nomDem(d))}</h3><div class="sous">Voudrait devenir ta cliente · ${ilya(d.cree_le)}</div>
 <div class="qr-f" data-id="${esc(d.id)}"><div class="qr-num">${esc(d.telephone)}</div>
 <div class="qr-duo"><button class="qr-b2" data-href="tel:${esc(t)}">Appeler</button><button class="qr-b2" data-href="sms:${esc(t)}">Message</button></div>
 <button class="qr-acc" data-qr="acc">Accepter</button><button class="qr-ref" data-qr="ref">Refuser</button></div>`);
@@ -119,7 +122,7 @@
     b.disabled = true; b.textContent = "Un instant…";
     try {
       let c = (S.clientes || []).find(x => n9(x.telephone) && n9(x.telephone) === n9(d.telephone));
-      if (!c) { const { data, error } = await sb.from("clientes").insert({ prenom: String(d.prenom).trim(), telephone: d.telephone }).select().single();
+      if (!c) { const { data, error } = await sb.from("clientes").insert({ prenom: String(d.prenom).trim(), nom: String(d.nom || "").trim() || null, telephone: d.telephone }).select().single();
         if (error) throw error; c = data; (S.clientes = S.clientes || []).push(data); }
       const { error: e2 } = await sb.from("demandes_clientes").update({ statut: "acceptee", traitee_le: new Date().toISOString() }).eq("id", d.id);
       if (e2) throw e2;

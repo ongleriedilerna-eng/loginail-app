@@ -86,7 +86,7 @@
       story: { nom: P.nom, adr: P.adr, img: P.img, t: dem ? `Fermé ${dem}` : "Fermé", d: q.replace(/^./, c => c.toUpperCase()), r: dem ? "Réservez sur mon site" : `Réouverture le ${j(rep)}` },
       copie: texteSite(L, P.moment, Hr) + (P.adr ? ` Réservez sur ${P.adr}` : "") }; };
   const feuille = () => { const T = textes(), img = P.img ? esc(`background-image:${P.img}`) : "";
-    ouvre(`<h3 class="fp-t">Prévenir tes clientes ?</h3><div class="sous fp-s">Ton salon ${P.L[0] <= auj() ? "est" : "sera"} fermé ${esc(T.q)}${T.dem ? ", " + T.dem : ""}. <span style="white-space:nowrap">Dis-le</span> à tes clientes, c’est gratuit.</div>
+    ouvre(`<h3 class="fp-t">Prévenir tes clientes&nbsp;?</h3><div class="sous fp-s">Ton salon ${P.L[0] <= auj() ? "est" : "sera"} fermé ${esc(T.q)}${T.dem ? ", " + T.dem : ""}. <span style="white-space:nowrap">Dis-le</span> à tes clientes, c’est gratuit.</div>
       <div class="fp-bloc"><div class="fp-l"><div><b>Un message sur mon site</b><small>Il s’enlève tout seul après</small></div><button type="button" class="sw${P.site ? " on" : ""}" role="switch" aria-checked="${P.site}" data-fp="site" aria-label="Un message sur mon site"></button></div>
         <div class="fp-site${P.site ? "" : " off"}" style="${img}"><div class="fp-band">${esc(T.site)}</div><div class="fp-nom">${esc(P.nom)}</div></div></div>
       <div class="fp-bloc"><div class="fp-l"><div><b>Une image pour ma story</b><small>Instagram, WhatsApp, Facebook</small></div><button type="button" class="sw${P.story ? " on" : ""}" role="switch" aria-checked="${P.story}" data-fp="story" aria-label="Une image pour ma story"></button></div>
@@ -122,7 +122,7 @@
   window.__fermeTexte = texteSite;   /* pour les essais */
   const st = document.createElement("style");
   st.textContent = `
-html body #E .feuille .fc>h3.fp-t{font:500 17px/1.25 Jost,sans-serif!important;letter-spacing:.04em!important;text-transform:uppercase!important;text-align:center!important;margin:6px 40px 0!important;padding:0!important;color:var(--n9-nuit,#1C2B4B)!important}
+html body #E .feuille .fc>h3.fp-t{font:500 17px/1.25 Jost,sans-serif!important;letter-spacing:.04em!important;text-transform:uppercase!important;text-align:center!important;margin:6px 40px 0!important;padding:0!important;color:var(--n9-nuit,#1C2B4B)!important;text-wrap:balance}
 #E .feuille h3.fp-t{text-align:center;font:500 17px/1.25 Jost,sans-serif!important;letter-spacing:.04em;text-transform:uppercase;color:var(--n9-nuit,#1C2B4B);margin:4px 30px 0}
 #E .feuille .fp-s{text-align:center;font:400 13.5px/1.4 Jost,sans-serif;color:var(--n9-gris,#6E7A8E);margin:6px 8px 16px}
 #E .feuille .fp-bloc{background:#fff;border-radius:18px;padding:12px 14px 14px;margin:0 0 12px}
