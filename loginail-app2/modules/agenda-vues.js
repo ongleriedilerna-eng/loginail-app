@@ -616,6 +616,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     E.querySelectorAll(".av-voile").forEach(x => x.remove());
     E.querySelectorAll(".av-verre").forEach(x => { x.classList.remove("av-verre"); x.classList.add("av-roue-part"); setTimeout(() => x.remove(), 200); });
     E.classList.remove("av-roue-ouverte");
+    E.querySelectorAll('.tv-rond[aria-expanded="true"]').forEach(x => x.setAttribute("aria-expanded", "false"));
     const nav = E.querySelector('.vue.on[data-p="ag"] .nav-sem'); if (!ouvrir || !nav) return;
     const vu = moisRegarde(), A = new Date().getFullYear(), L = [];
     for (let an = A - 1; an <= A + 2; an++) { const N = rdvParMois(an); for (let m = 0; m < 12; m++) L.push({ an, m, n: N[m] || 0 }); }
@@ -636,6 +637,40 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
         const i = Math.max(0, Math.min(L.length - 1, Math.round(d.scrollTop / LIGNE)));
         if (i === choisi) return;
         choisi = i; roueCalme = Date.now(); allerAuMois(L[i].an, L[i].m);
+      }, 140);
+    }, { passive: true });
+  }
+  /* 19/12 (Marie : « il faudrait que ça fasse comme quand on clique sur Décembre, il faut la même chose pour l'affichage ») :
+     le rond Affichage n'ouvre plus un petit menu : la MÊME roue que les mois descend sous lui (fond blanc, bande du milieu,
+     5 lignes, déroulé de haut en bas) avec Jour, 3 jours, Semaine, Mois. On la fait tourner : la vue arrêtée au milieu est prise
+     tout de suite ; toucher une vue la fait tourner jusqu'au milieu ; toucher celle du milieu, le rond ou à côté = fermer. */
+  let styleVue = false;
+  function roueVue() {
+    panneau(false); menu(false);
+    const b = E.querySelector('.vue.on[data-p="ag"] .tv-rond'); if (!b) return;
+    if (!styleVue) { styleVue = true; const st = document.createElement("style"); st.id = "tv-roue-css";
+      st.textContent = `#E .av-roue.tv-roue{width:196px}
+#E .tv-roue .av-roue-d button{grid-template-columns:minmax(0,1fr) 22px;padding:0 14px 0 16px}
+#E .tv-roue .av-roue-d button .tv-i{display:grid;place-items:center;font-style:normal;opacity:.7}`;
+      document.head.appendChild(st); }
+    const W = 196, r = b.getBoundingClientRect(), e = E.getBoundingClientRect(), ech = e.width / E.offsetWidth || 1;
+    const left = Math.max(8, Math.min((r.right - e.left) / ech - W, E.offsetWidth - W - 8)), top = (r.bottom - e.top) / ech + 8;
+    const i0 = Math.max(0, MODES.findIndex(m => m[0] === mode));
+    const lignes = MODES.map(([k, t], i) => `<button data-tv-roue="${i}" aria-label="${t}">${t}<i class="tv-i" aria-hidden="true">${icone(k, 20)}</i></button>`).join("");
+    E.insertAdjacentHTML("beforeend", `<div class="av-voile" data-av-voile></div><div class="av-verre av-roue tv-roue" role="dialog" aria-label="Choisir l’affichage" style="left:${left}px;top:${top}px"><div class="av-roue-bande"></div><div class="av-roue-d">${lignes}</div></div>`);
+    const d = E.querySelector(".av-verre.tv-roue .av-roue-d"); d.scrollTop = i0 * LIGNE;
+    b.setAttribute("aria-expanded", "true");
+    roueCalme = Date.now();   /* le Planning qui se place tout seul sur l'heure juste après l'ouverture ne doit pas la refermer */
+    let choisi = i0, att = null;
+    d.addEventListener("scroll", () => {
+      clearTimeout(att);
+      att = setTimeout(() => {
+        if (!d.closest(".av-verre")) return;
+        const i = Math.max(0, Math.min(MODES.length - 1, Math.round(d.scrollTop / LIGNE)));
+        if (i === choisi) return;
+        choisi = i; roueCalme = Date.now();
+        if (MODES[i][0] !== mode) { passe(MODES[i][0]); moisVu = null; entre = " av-arrive"; rendu(); }
+        const nb = E.querySelector('.vue.on[data-p="ag"] .tv-rond'); if (nb) nb.setAttribute("aria-expanded", "true");
       }, 140);
     }, { passive: true });
   }
@@ -700,13 +735,19 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     const a = t.closest("[data-av]");
     if (a) {
       stop();
-      if (a.dataset.av === "menu") return menu(!ouvert);
+      if (a.dataset.av === "menu") return a.classList.contains("tv-rond") ? (roueOuverte ? panneau(false) : roueVue()) : menu(!ouvert);
       menu(false); passe(a.dataset.av); moisVu = null; entre = " av-arrive"; return rendu();
     }
     if (t.closest("[data-av-choisi]")) {
       stop(); S.jour = new Date(t.closest("[data-av-choisi]").dataset.avChoisi); return feuilleNouveau(null);
     }
     const m = t.closest("[data-av-mois]"); if (m) { stop(); return tourne(+m.dataset.avMois); }
+    const rv = t.closest("[data-tv-roue]");
+    if (rv) {   /* 19/12 : une vue de la roue tourne jusqu'au milieu ; celle du milieu ferme */
+      stop(); const d = rv.parentElement, i = +rv.dataset.tvRoue;
+      if (Math.round(d.scrollTop / LIGNE) === i) return panneau(false);
+      return d.scrollTo({ top: i * LIGNE, behavior: "smooth" });
+    }
     const rl = t.closest("[data-av-roue]");
     if (rl) {   /* 16/12 (D311) : un mois de la roue tourne jusqu'au milieu ; celui du milieu ferme */
       stop(); const d = rl.parentElement, i = +rl.dataset.avRoue;
