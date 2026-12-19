@@ -72,6 +72,7 @@ html body #E .ppg-p.fin .ppg-ico{background:#1C2B4B;color:#fff;border-radius:38p
   html body #E .ppg-c h2{font-size:23px}html body #E .ppg-c p{font-size:15px;margin-top:6px}html body #E .ppg-l{margin-top:14px}html body #E .ppg-li{padding:10px 12px}
   html body #E .ppg .ppg-g{height:50px}html body #E .ppg .ppg-2{height:42px}html body #E .ppg-p{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}}
 /* les fenêtres du bas (dans la feuille de l'appli) */
+html body #E .fc .ppf-corps{padding:12px 16px 0}
 html body #E .fc .ppf-sous{margin:4px 2px 12px;font-size:15px;line-height:1.4;color:#5B6478;text-align:center;text-wrap:balance}
 html body #E .fc .ppf-aj{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:6px 6px 6px 12px;border-radius:14px;background:#F3F6FA}
 html body #E .fc .ppf-aj input{all:unset;flex:1;min-width:0;height:38px;font:400 16px Jost,sans-serif;color:#1C2B4B;-webkit-text-fill-color:#1C2B4B}
@@ -182,10 +183,10 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   const btnPr = () => { const n = PRL.filter(x => x.on).length; return [n, n ? `Ajouter ${n > 1 ? "ces " + n + " prestations" : "cette prestation"}` : "Touche celles que tu fais"]; };
   function listePr(foc) {
     const [n, t] = btnPr();
-    ouvre(`<h3>Tes prestations</h3><p class="ppf-sous">Touche celles que tu fais. Prix et durée se changent d’un toucher.</p>
+    ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Tes prestations</h3><p>Touche celles que tu fais. Prix et durée se changent d’un toucher.</p></div><div class="ppf-corps">
       <form class="ppf-aj" data-ppf="aj"><span class="ppf-plus">+</span><input id="ppf-nv" placeholder="La tienne : nail art, french…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Une autre prestation"><button type="button" data-ppg="pr-plus">Ajouter</button></form>
       <div class="ppf-liste">${PRL.map((x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${esc(x.n)}</b>${choixDu(x.d, k)}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`).join("")}</div>
-      <button class="ppg-g${n ? " pret" : ""}" data-ppg="pr-ok" id="ppf-ok">${t}</button>`);
+      <button class="ppg-g${n ? " pret" : ""}" data-ppg="pr-ok" id="ppf-ok">${t}</button></div></div>`);
     if (foc != null) { const i = E.querySelector(`.fc .ppf-px[data-ppk="${foc}"]`); if (i) setTimeout(() => { i.focus(); try { i.select(); } catch (e) {} }, 60); }
   }
   function feuillePr() {
@@ -217,8 +218,8 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
 
   /* ---------- 3 · Tes rendez-vous : les écrire ou les dicter ---------- */
   function feuilleRdv() {
-    ouvre(`<h3>Ajouter mes rendez-vous</h3><div style="margin-top:10px">${[["crayon", "Les écrire", "Une ligne par rendez-vous", "ecrire"], ["micro", "Les dicter", "Tu parles, l’appli les écrit", "dicter"]]
-      .map(([ic, t, s, k]) => `<button class="ppf-ch" data-ppg="${k}"><span class="i">${SV(IC[ic], 22)}</span><span><b>${t}</b><small>${s}</small></span><span class="chev">${SV(IC.chev, 18, 2)}</span></button>`).join("")}</div>`);
+    ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Ajouter mes rendez-vous</h3><p>Ils arrivent dans ton planning</p></div><div class="v9a-liste">${[["crayon", "Les écrire", "Une ligne par rendez-vous", "ecrire"], ["micro", "Les dicter", "Tu parles, l’appli les écrit", "dicter"]]
+      .map(([ic, t, s, k]) => `<div class="v9a-l" data-ppg="${k}" role="button" tabindex="0" onclick=""><div class="v9a-av">${SV(IC[ic], 18)}</div><div class="v9a-tx"><b>${t}</b><span>${s}</span></div><span class="eg-chev"></span></div>`).join("")}</div></div>`);   /* la même liste que « Importer mes clientes » (egal-clientes.js) */
   }
   const AUJ = () => { const a = new Date(); a.setHours(0, 0, 0, 0); return a; };
   function joursProches() { const r = [], a = AUJ(); for (let k = 0; r.length < 12 && k < 20; k++) { const d = plusJours(a, k); if (!d.getDay()) continue;
@@ -242,9 +243,9 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   const zone = () => E.querySelector(".fc .ppr-tab");
   const ligneR = () => `<div class="ppr-l"><div class="ppr-g"><input data-ppr="c" placeholder="Cliente" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Cliente"><input data-ppr="j" placeholder="Jour" inputmode="numeric" autocomplete="off" enterkeyhint="next" aria-label="Jour"><input data-ppr="h" placeholder="Heure" inputmode="numeric" autocomplete="off" enterkeyhint="next" aria-label="Heure"></div><div class="ppr-p"></div></div>`;
   function ecrire() {
-    ouvre(`<h3>Tes rendez-vous</h3><p class="ppf-sous">Une ligne par rendez-vous. Touche une proposition, ou écris.</p>
+    ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Tes rendez-vous</h3><p>Une ligne par rendez-vous. Touche une proposition, ou écris.</p></div><div class="ppf-corps">
       <div class="ppr-tab">${ligneR()}<div class="ppr-sug" id="ppr-sug"></div></div>
-      <button class="ppg-g" data-ppg="rdv-ok" id="ppr-ok">Ajouter</button>`);
+      <button class="ppg-g" data-ppg="rdv-ok" id="ppr-ok">Ajouter</button></div></div>`);
     setTimeout(() => { const i = E.querySelector('.fc .ppr-tab [data-ppr="c"]'); i && i.focus(); }, 380);
   }
   const lignes = () => [...((zone() || document).querySelectorAll(".ppr-l"))];
