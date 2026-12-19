@@ -1,0 +1,364 @@
+/* ===== 19/12 (D344, Marie : « il faut la guider », « 3 étapes avec plus tard », puis « Oui, code tout ») : LES PREMIERS PAS GUIDÉS =====
+   Maquette validée : site/idees/premiers-pas-guides-1912/index.html (version A, boutons bleu nuit).
+   - Après la visite, un écran plein : une étape à la fois (1 Tes prestations · 2 Tes clientes · 3 Tes rendez-vous déjà prévus),
+     la barre des 3 étapes en haut et « Plus tard » à droite. « Plus tard » = son Accueil, où la carte « Tes premiers pas · Reprendre »
+     la ramène à la 1re étape pas faite (premiers-pas.js).
+   - 1 · Tes prestations : les prestations que presque tout le monde fait, à cocher ; prix et durée se changent d'un toucher ;
+     « La tienne » EN HAUT : elle l'écrit, elle arrive cochée et le curseur passe dans son prix (Marie : « une autre, tu l'as mise en bas »).
+     Rien n'est perdu entre deux (cochées, prix, durées). Pas de « semi-permanent pieds » (Marie : « des fois c'est pas ça »).
+   - 2 · Tes clientes : la même fenêtre que Clientèle (contacts / fichier / à la main), egal-clientes.js.
+   - 3 · Tes rendez-vous : « Les écrire » (une ligne par rendez-vous : Cliente | Jour | Heure) ou « Les dicter » (rdv-dicte.js).
+     Les écrire : sous la case touchée, les propositions (ses clientes dès 2 lettres, les jours, les heures) ; un toucher = rempli + case d'après.
+     Le jour : « 2212 » → 22/12, le / se met tout seul (4 à 9 = un seul chiffre). L'heure : 1 (ou 0) attend le 2e chiffre (14 → 14 h),
+     2 à 9 = le h tout de suite (9 → 9 h), puis les minutes (945 → 9 h 45) et la ligne d'après. La prestation se met toute seule
+     (la 1re de sa liste) et se change sous la ligne. Une cliente qui n'existe pas encore est ajoutée à Clientes.
+   Ce qui est fait se lit dans ses vraies données (premiers-pas.js : etat) : rien de plus à garder. Pour tous les salons, toutes les couleurs. */
+(function () {
+  if (typeof E === "undefined" || !E) return;
+  const PP = () => window.__pp;
+  const SV = (d, n = 30, w = 1.7) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const IC = {
+    flacon: '<path d="M10 3h4v4h-4z"/><path d="M8.5 7h7l1.5 3v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9z"/><path d="M7 13h10"/>',
+    clientes: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 5.2a3.3 3.3 0 0 1 0 6.6M18 14.8c1.9.6 3.1 2.3 3.5 5.2"/>',
+    agenda: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+    coche: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    crayon: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    chev: '<path d="M9 5l7 7-7 7"/>'
+  };
+  const ETAPES = [
+    { ico: "flacon", titre: "Tes prestations", phrase: "Tes poses, remplissages et leurs prix. Ton planning et ta dictée les reprennent tout seuls.", bouton: "Ajouter mes prestations", encore: "Ajouter une autre prestation" },
+    { ico: "clientes", titre: "Tes clientes", phrase: "Depuis ton téléphone, un fichier ou à la main. Rien à retaper.", bouton: "Ajouter mes clientes", pas: "pas1", encore: "En ajouter d’autres" },
+    { ico: "agenda", titre: "Tes rendez-vous déjà prévus", phrase: "Écris-les ou dicte-les. Les rappels SMS partiront tout seuls.", bouton: "Ajouter mes rendez-vous", pas: "pas2", encore: "En ajouter d’autres" }];
+  window.__ppEtapes = ETAPES;
+  const RM = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+  const st = document.createElement("style");
+  st.textContent = `
+html body #E .ppg{position:absolute;inset:0;z-index:75;background:#fff;color:#1C2B4B;display:flex;flex-direction:column;font-family:Jost,sans-serif;transform:translateY(100%);transition:transform .5s cubic-bezier(.32,.72,0,1)}
+html body #E .ppg.on{transform:none}
+html body #E .ppg button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+html body #E .ppg-h{flex:none;display:flex;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 18px) 20px 0}
+html body #E .ppg-bar{flex:1;display:flex;gap:6px}
+html body #E .ppg-bar i{flex:1;height:4px;border-radius:4px;background:#E3EAF3;position:relative;overflow:hidden}
+html body #E .ppg-bar i::after{content:"";position:absolute;inset:0;background:#1C2B4B;transform:scaleX(0);transform-origin:0 50%;transition:transform .45s cubic-bezier(.32,.72,0,1)}
+html body #E .ppg-bar i.ok::after{transform:none}
+html body #E .ppg .ppg-tard{font-weight:500;font-size:15px;color:#5B6478;padding:8px 0 8px 6px}
+html body #E .ppg-tard:active{opacity:.6}
+html body #E .ppg-pages{position:relative;flex:1;overflow:hidden}
+html body #E .ppg-p{position:absolute;inset:0;display:flex;flex-direction:column;padding:0 24px calc(env(safe-area-inset-bottom,0px) + 24px);transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .45s cubic-bezier(.32,.72,0,1)}
+html body #E .ppg-p.avant{transform:translateX(-30%);opacity:0;pointer-events:none}
+html body #E .ppg-p.apres{transform:translateX(100%);pointer-events:none}
+html body #E .ppg-c{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:9vh}
+html body #E .ppg-c::-webkit-scrollbar{display:none}
+html body #E .ppg-ico{flex:none;width:76px;height:76px;border-radius:24px;background:#EEF6FD;display:grid;place-items:center;color:#2F4C7A;margin-bottom:22px}
+html body #E .ppg-n{font-weight:500;font-size:13px;line-height:1;letter-spacing:.04em;color:#5B6478;margin-bottom:8px}
+html body #E .ppg-c h2{margin:0;font:700 27px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.025em;color:#1C2B4B}
+html body #E .ppg-c p{margin:10px 0 0;font-size:16.5px;line-height:1.45;color:#5B6478;max-width:310px;text-wrap:balance}
+html body #E .ppg-l{width:100%;margin-top:26px;display:flex;flex-direction:column;gap:8px}
+html body #E .ppg-li{display:flex;align-items:center;gap:12px;background:#F3F6FA;border-radius:16px;padding:12px 14px;text-align:left;animation:ppgentre .45s cubic-bezier(.32,.72,0,1) both}
+html body #E .ppg-li .ok{width:26px;height:26px;border-radius:13px;background:#1C2B4B;color:#fff;display:grid;place-items:center;flex:none}
+html body #E .ppg-li b{flex:1;min-width:0;font-weight:500;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #E .ppg-li small{color:#5B6478;font-size:14px;white-space:nowrap}
+@keyframes ppgentre{from{opacity:0;transform:translateY(10px) scale(.98)}}
+html body #E .ppg-b{flex:none;display:flex;flex-direction:column;gap:6px;padding-top:10px}
+html body #E .ppg .ppg-g,html body #E .fc .ppg-g{height:54px;border-radius:16px;background:#1C2B4B;color:#fff;font-weight:500;font-size:17px;transition:transform .1s;width:100%;border:0;font-family:Jost,sans-serif;cursor:pointer}
+html body #E .ppg-g:active{transform:scale(.97)}
+html body #E .ppg .ppg-2{height:46px;font-weight:500;font-size:16px;color:#2F4C7A}
+html body #E .ppg-2:active{opacity:.6}
+html body #E .ppg-p.fin .ppg-c{justify-content:center;padding-top:0;margin-top:-40px}
+html body #E .ppg-p.fin .ppg-ico{background:#1C2B4B;color:#fff;border-radius:38px}
+@media (max-height:700px){html body #E .ppg-c{padding-top:18px}html body #E .ppg-ico{width:56px;height:56px;border-radius:18px;margin-bottom:14px}html body #E .ppg-ico svg{width:26px;height:26px}
+  html body #E .ppg-c h2{font-size:23px}html body #E .ppg-c p{font-size:15px;margin-top:6px}html body #E .ppg-l{margin-top:14px}html body #E .ppg-li{padding:10px 12px}
+  html body #E .ppg .ppg-g{height:50px}html body #E .ppg .ppg-2{height:42px}html body #E .ppg-p{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}}
+/* les fenêtres du bas (dans la feuille de l'appli) */
+html body #E .fc .ppf-sous{margin:4px 2px 12px;font-size:15px;line-height:1.4;color:#5B6478;text-align:center;text-wrap:balance}
+html body #E .fc .ppf-aj{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:6px 6px 6px 12px;border-radius:14px;background:#F3F6FA}
+html body #E .fc .ppf-aj input{all:unset;flex:1;min-width:0;height:38px;font:400 16px Jost,sans-serif;color:#1C2B4B;-webkit-text-fill-color:#1C2B4B}
+html body #E .fc .ppf-aj input::placeholder{color:#98A2B3;-webkit-text-fill-color:#98A2B3}
+html body #E .fc .ppf-aj button{flex:none;height:34px;padding:0 14px;border-radius:17px;border:0;background:#1C2B4B;color:#fff;font:500 14.5px Jost,sans-serif;cursor:pointer}
+html body #E .fc .ppf-plus{width:24px;height:24px;flex:none;border-radius:12px;display:grid;place-items:center;color:#2F4C7A;box-shadow:inset 0 0 0 1.5px #C5CEDB;font-size:18px;line-height:1}
+html body #E .fc .ppf-l{cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:9px 8px;border-radius:14px;text-align:left;transition:background .15s;-webkit-tap-highlight-color:transparent}
+html body #E .fc .ppf-l+.ppf-l{margin-top:2px}
+html body #E .fc .ppf-l.on{background:#EEF6FD}
+html body #E .fc .ppf-c{width:24px;height:24px;flex:none;border-radius:12px;box-shadow:inset 0 0 0 1.5px #C5CEDB;display:grid;place-items:center;color:transparent;transition:background .15s,box-shadow .15s}
+html body #E .fc .ppf-l.on .ppf-c{background:#1C2B4B;box-shadow:none;color:#fff}
+html body #E .fc .ppf-l b{flex:1;min-width:0;font:500 16px/1.25 Jost,sans-serif;color:#1C2B4B}
+html body #E .fc .ppf-du{appearance:none;-webkit-appearance:none;flex:none;height:34px;border:0;border-radius:10px;background:#F3F6FA;padding:0 8px;font:400 14px Jost,sans-serif;color:#5B6478;text-align:center;text-align-last:center;outline:none;cursor:pointer}
+html body #E .fc .ppf-l.on .ppf-du{background:#fff;color:#1C2B4B}
+html body #E .fc .ppf-px{all:unset;box-sizing:border-box;flex:none;width:52px;height:34px;border-radius:10px;background:#F3F6FA;padding:0 6px;text-align:right;font:400 15px Jost,sans-serif;color:#1C2B4B;-webkit-text-fill-color:#1C2B4B}
+html body #E .fc .ppf-l.on .ppf-px{background:#fff}
+html body #E .fc .ppf-px:focus{box-shadow:inset 0 0 0 1.5px #2F4C7A}
+html body #E .fc .ppf-l em{font-style:normal;color:#5B6478;font-size:14px;margin-left:-4px}
+html body #E .fc .ppg-g{margin-top:14px}
+html body #E .fc .ppg-g:not(.pret){background:#E9EEF5;color:#5B6478}
+html body #E .fc .ppf-ch{display:flex;align-items:center;gap:14px;padding:14px 4px;border:0;border-top:1px solid #EEF2F7;background:none;width:100%;text-align:left;font:inherit;color:#1C2B4B;cursor:pointer}
+html body #E .fc .ppf-ch:first-of-type{border-top:0}
+html body #E .fc .ppf-ch .i{width:42px;height:42px;border-radius:13px;background:#EEF6FD;display:grid;place-items:center;color:#2F4C7A;flex:none}
+html body #E .fc .ppf-ch b{display:block;font:500 16.5px Jost,sans-serif}html body #E .fc .ppf-ch small{display:block;color:#5B6478;font-size:14px}
+html body #E .fc .ppf-ch .chev{margin-left:auto;color:#A9B2C1}
+html body #E .fc .ppf-ch:active{background:#F3F6FA;border-radius:14px}
+html body #E .fc .ppr-tab{background:#fff;border:1px solid #E6ECF3;border-radius:18px;overflow:hidden;text-align:left}
+html body #E .fc .ppr-l+.ppr-l,html body #E .fc .ppr-sug+.ppr-l{border-top:1px solid #EEF2F7}
+html body #E .fc .ppr-g{display:grid;grid-template-columns:1.35fr 1.1fr .8fr}
+html body #E .fc .ppr-g input{all:unset;box-sizing:border-box;min-width:0;width:100%;height:50px;padding:0 8px 0 14px;font:400 16px Jost,sans-serif;color:#1C2B4B;-webkit-text-fill-color:#1C2B4B;cursor:text;transition:background .15s}
+html body #E .fc .ppr-g input+input{box-shadow:inset 1px 0 0 #EEF2F7;padding-left:10px}
+html body #E .fc .ppr-g input::placeholder{color:#A9B2C0;-webkit-text-fill-color:#A9B2C0}
+html body #E .fc .ppr-g input:focus{background:#E6F1FB}
+html body #E .fc .ppr-p:empty{display:none}
+html body #E .fc .ppr-p{padding:0 10px 10px}
+html body #E .fc .ppr-p select{appearance:none;-webkit-appearance:none;height:30px;border:0;border-radius:10px;background:#EEF6FD;color:#2F4C7A;padding:0 12px;font:400 13.5px Jost,sans-serif;outline:none}
+html body #E .fc .ppr-sug{display:none;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 12px;background:#F6F9FC;border-top:1px solid #EEF2F7}
+html body #E .fc .ppr-sug.on{display:flex}html body #E .fc .ppr-sug::-webkit-scrollbar{display:none}
+html body #E .fc .ppr-sug button{flex:none;height:40px;padding:0 15px;border-radius:20px;background:#fff;border:1px solid #DDE5EF;font:400 15.5px Jost,sans-serif;color:#1C2B4B;white-space:nowrap;cursor:pointer}
+html body #E .fc .ppr-sug span{font-size:14px;color:#5B6478;padding:6px 4px}
+html body #E .fc .ppf-l b{word-break:normal;overflow-wrap:normal;hyphens:none}
+@media (max-width:360px){html body #E .fc .ppf-l{gap:7px;padding:9px 4px}html body #E .fc .ppf-l b{font-size:15px}html body #E .fc .ppf-du{padding:0 5px;font-size:13px}html body #E .fc .ppf-px{width:42px;font-size:14px}}
+html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
+@media (prefers-reduced-motion:reduce){html body #E .ppg,html body #E .ppg-p,html body #E .ppg-bar i::after{transition:none}html body #E .ppg-li,html body #E .ppr-neuve{animation:none}}`;
+  document.head.appendChild(st);
+
+  /* ---------- ce qui est déjà là (ses vraies données) ---------- */
+  const fait = i => { const p = PP(); return !!(p && p.etat()[i]); };
+  const premier = () => { const i = [0, 1, 2].find(k => !fait(k)); return i === undefined ? 3 : i; };
+  const JC = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+  const hTxt = m => `${Math.floor(m / 60)} h${m % 60 ? " " + String(m % 60).padStart(2, "0") : ""}`;
+  const vraiesCli = () => (S.clientes || []).filter(c => !c.exemple);
+  const rdvAVenir = () => { const vus = new Set(), a = new Date(); a.setHours(0, 0, 0, 0);
+    return (S.tous || []).concat(S.rdv || []).filter(r => r && !r.exemple && r.clientes && r.statut !== "annule" && new Date(r.debut) >= a && !vus.has(r.id) && vus.add(r.id))
+      .sort((x, y) => new Date(x.debut) - new Date(y.debut)); };
+  function liste(i) {
+    if (i === 0) { const L = typeof prestasDispo === "function" ? prestasDispo() : [];
+      return L.slice(0, 5).map(p => [p.nom, duree(+p.duree || 60) + (p.prix != null ? " · " + euros(p.prix) : "")]).concat(L.length > 5 ? [[`Et ${L.length - 5} autre${L.length > 6 ? "s" : ""}`, ""]] : []); }
+    if (i === 1) { const n = vraiesCli().length; return n ? [[`${n} cliente${n > 1 ? "s" : ""}`, "dans ta liste"]] : []; }
+    const R = rdvAVenir(); return R.slice(0, 4).map(r => { const d = new Date(r.debut); return [nomRdv(r), `${JC[d.getDay()].replace(".", "")} ${d.getDate()} · ${hTxt(d.getHours() * 60 + d.getMinutes())}`]; })
+      .concat(R.length > 4 ? [[`Et ${R.length - 4} autre${R.length > 5 ? "s" : ""}`, ""]] : []);
+  }
+
+  /* ---------- le guide ---------- */
+  let G = null;   /* { z, n } */
+  const sig = i => JSON.stringify([liste(i), fait(i)]);
+  function page(i) {
+    if (i === 3) return `<div class="ppg-p fin" data-i="3"><div class="ppg-c"><div class="ppg-ico">${SV(IC.coche, 38, 2.2)}</div><h2>Tout est prêt</h2><p>Ton appli est à toi. Tu retrouves tout dans l’Accueil.</p></div><div class="ppg-b"><button class="ppg-g" data-ppg="fini">C’est parti</button></div></div>`;
+    const e = ETAPES[i], L = liste(i), ok = fait(i) && (L.length || i === 0);
+    return `<div class="ppg-p" data-i="${i}" data-sig="${esc(sig(i))}"><div class="ppg-c"><div class="ppg-ico">${SV(IC[e.ico], 34)}</div><div class="ppg-n">Étape ${i + 1} sur 3</div><h2>${e.titre}</h2><p>${e.phrase}</p>
+      <div class="ppg-l">${L.map(x => `<div class="ppg-li"><span class="ok">${SV(IC.coche, 15, 2.6)}</span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></div>`).join("")}</div></div>
+      <div class="ppg-b">${ok || (fait(i) && e.pas) ? `<button class="ppg-g" data-ppg="suite">Continuer</button><button class="ppg-2" data-ppg="ouvre">${e.encore}</button>`
+        : `<button class="ppg-g" data-ppg="ouvre">${e.bouton}</button>${e.pas ? `<button class="ppg-2" data-ppg="pas">Je n’en ai pas encore</button>` : `<button class="ppg-2" style="visibility:hidden" tabindex="-1">.</button>`}`}</div></div>`;
+  }
+  function barre() { if (!G) return; [...G.z.querySelectorAll(".ppg-bar i")].forEach((b, k) => b.classList.toggle("ok", G.n === 3 || fait(k)));
+    G.z.querySelector(".ppg-tard").style.visibility = G.n === 3 ? "hidden" : ""; }
+  function dessine(i, sens) {
+    const P = G.z.querySelector(".ppg-pages"), vieux = P.querySelector(".ppg-p:not(.avant)"); G.n = i;
+    P.insertAdjacentHTML("beforeend", page(i)); const nv = P.lastElementChild;
+    if (vieux && sens && !RM()) { nv.classList.add("apres"); void nv.offsetWidth; nv.classList.remove("apres"); vieux.classList.add("avant"); setTimeout(() => vieux.remove(), 460); }
+    else if (vieux) vieux.remove();
+    barre();
+  }
+  /* ce qui vient d'être ajouté : la page se met à jour (sans bouger) */
+  function maj() { if (!G || !G.z.isConnected || G.n === 3) return; const P = G.z.querySelector(".ppg-pages"), v = P.querySelector(".ppg-p:not(.avant)"); if (!v) return;
+    if (v.dataset.sig !== sig(G.n)) v.outerHTML = page(G.n); barre(); }
+  function ouvreGuide(i) {
+    if (G && G.z.isConnected) { dessine(i == null ? premier() : i, 0); return; }
+    const z = document.createElement("div"); z.className = "ppg"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Tes premiers pas");
+    z.innerHTML = `<div class="ppg-h"><div class="ppg-bar"><i></i><i></i><i></i></div><button class="ppg-tard" data-ppg="tard">Plus tard</button></div><div class="ppg-pages"></div>`;
+    E.appendChild(z); G = { z, n: 0 }; dessine(i == null ? premier() : i, 0);
+    PP() && PP().note("guide");
+    requestAnimationFrame(() => requestAnimationFrame(() => z.classList.add("on")));
+  }
+  function fermeGuide(fini) {
+    if (!G) return; const z = G.z; G = null; z.classList.remove("on");
+    if (fini && PP()) PP().fini(); else PP() && PP().note("tard");
+    setTimeout(() => z.remove(), RM() ? 0 : 520); try { rendu(); } catch (e) {}
+  }
+  function suite() { const n = G.n; let k = n + 1; while (k < 3 && fait(k)) k++; dessine(Math.min(3, k), 1); }
+  window.__ppGuide = { ouvre: ouvreGuide, ferme: fermeGuide, maj };
+
+  /* ---------- 1 · Tes prestations ---------- */
+  const COURANTES = [["Pose gel", 45, 90], ["Remplissage gel", 35, 90], ["Pose capsules", 55, 120], ["Gainage", 40, 60], ["Semi-permanent", 30, 45], ["Manucure", 25, 45], ["Dépose", 15, 30]];
+  const DU = [15, 30, 45, 60, 75, 90, 105, 120, 150, 180];
+  let PRL = null;
+  const choixDu = (d, k) => `<select class="ppf-du" data-ppk="${k}" aria-label="Durée">${DU.map(x => `<option value="${x}"${x === d ? " selected" : ""}>${duree(x)}</option>`).join("")}</select>`;
+  const btnPr = () => { const n = PRL.filter(x => x.on).length; return [n, n ? `Ajouter ${n > 1 ? "ces " + n + " prestations" : "cette prestation"}` : "Touche celles que tu fais"]; };
+  function listePr(foc) {
+    const [n, t] = btnPr();
+    ouvre(`<h3>Tes prestations</h3><p class="ppf-sous">Touche celles que tu fais. Prix et durée se changent d’un toucher.</p>
+      <form class="ppf-aj" data-ppf="aj"><span class="ppf-plus">+</span><input id="ppf-nv" placeholder="La tienne : nail art, french…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Une autre prestation"><button type="button" data-ppg="pr-plus">Ajouter</button></form>
+      <div class="ppf-liste">${PRL.map((x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${esc(x.n)}</b>${choixDu(x.d, k)}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`).join("")}</div>
+      <button class="ppg-g${n ? " pret" : ""}" data-ppg="pr-ok" id="ppf-ok">${t}</button>`);
+    if (foc != null) { const i = E.querySelector(`.fc .ppf-px[data-ppk="${foc}"]`); if (i) setTimeout(() => { i.focus(); try { i.select(); } catch (e) {} }, 60); }
+  }
+  function feuillePr() {
+    const deja = new Set((typeof prestasDispo === "function" ? prestasDispo() : []).map(p => String(p.nom).trim().toLowerCase()));
+    PRL = COURANTES.filter(c => !deja.has(c[0].toLowerCase())).map(([n, px, d]) => ({ n, px: String(px), d, on: false }));
+    listePr();
+  }
+  function ajoutePr() { const i = E.querySelector("#ppf-nv"), n = ((i && i.value) || "").trim(); if (!n) { i && i.focus(); return; }
+    PRL.unshift({ n: n[0].toUpperCase() + n.slice(1), px: "", d: 60, on: true, perso: true }); listePr(0); }
+  async function enrPr(b) {
+    const on = PRL.filter(x => x.on).sort((x, y) => (x.perso ? 1 : 0) - (y.perso ? 1 : 0));
+    if (!on.length) { E.querySelectorAll(".fc .ppf-l").forEach((l, k) => l.animate && l.animate([{ transform: "none" }, { transform: "translateX(4px)" }, { transform: "none" }], { duration: 220, delay: k * 20 })); return; }
+    if (b.disabled) return; b.disabled = true; b.textContent = "Un instant…";
+    try {
+      if (listeUnique()) {   /* la liste du site fait foi (liste-unique.js) : c'est celle que ses clientes réservent */
+        const br = brouillon() || {}; br.prestations = br.prestations || []; window.__listeUnique?.avant(br);
+        on.forEach(x => br.prestations.push({ nom: x.n, duree: x.d, prix: prixDe(x.px) }));
+        localStorage.setItem("loginail-brouillon", JSON.stringify(br)); if (S.site) S.site.donnees = Object.assign({}, S.site.donnees, br);
+      } else {
+        const rows = on.map(x => ({ nom: x.n, prix: prixDe(x.px), duree_min: x.d }));
+        let { error } = await sb.from("prestations").insert(rows);
+        if (error && error.code === "23502") { rows.forEach(r => { if (r.prix === null) r.prix = 0; }); ({ error } = await sb.from("prestations").insert(rows)); }
+        if (error) throw error;
+        const { data, error: e2 } = await sb.from("prestations").select("*").order("ordre").order("cree_le"); if (!e2 && data) S.prestations = data;
+      }
+      ferme(); rendu(); maj(); dit(on.length > 1 ? `${on.length} prestations ajoutées ✓` : "Prestation ajoutée ✓");
+    } catch (e) { console.error(e); b.disabled = false; b.textContent = "Réessayer"; dit("Oups, ça n’a pas marché. Réessaie."); }
+  }
+
+  /* ---------- 3 · Tes rendez-vous : les écrire ou les dicter ---------- */
+  function feuilleRdv() {
+    ouvre(`<h3>Ajouter mes rendez-vous</h3><div style="margin-top:10px">${[["crayon", "Les écrire", "Une ligne par rendez-vous", "ecrire"], ["micro", "Les dicter", "Tu parles, l’appli les écrit", "dicter"]]
+      .map(([ic, t, s, k]) => `<button class="ppf-ch" data-ppg="${k}"><span class="i">${SV(IC[ic], 22)}</span><span><b>${t}</b><small>${s}</small></span><span class="chev">${SV(IC.chev, 18, 2)}</span></button>`).join("")}</div>`);
+  }
+  const AUJ = () => { const a = new Date(); a.setHours(0, 0, 0, 0); return a; };
+  function joursProches() { const r = [], a = AUJ(); for (let k = 0; r.length < 12 && k < 20; k++) { const d = plusJours(a, k); if (!d.getDay()) continue;
+    r.push({ d, t: k === 0 ? "Aujourd’hui" : k === 1 ? "Demain" : `${JC[d.getDay()].replace(".", "")[0].toUpperCase() + JC[d.getDay()].replace(".", "").slice(1)} ${d.getDate()}` }); } return r; }
+  const HEURES = Array.from({ length: 23 }, (_, i) => hTxt(8 * 60 + i * 30));
+  const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  const JL = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+  function fJour(d) { if (!d) return ["", 0]; let j, r;
+    if (d[0] >= "4") { j = "0" + d[0]; r = d.slice(1); } else if (d.length < 2) return [d, 0]; else if (d[0] === "3" && d[1] > "1") { j = "03"; r = d.slice(1); } else { j = d.slice(0, 2); r = d.slice(2); }
+    if (j === "00") return ["0", 0]; if (!r) return [j + "/", 1]; let m;
+    if (r[0] >= "2") m = "0" + r[0]; else if (r.length < 2) return [j + "/" + r, 1]; else if (r[0] === "1" && r[1] > "2") m = "01"; else m = r.slice(0, 2);
+    if (m === "00") return [j + "/0", 1]; return [j + "/" + m, 2]; }
+  function fHeure(d) { if (!d) return ["", 0]; let H, r;
+    if (d[0] <= "1") { if (d.length < 2) return [d, 0]; H = d.slice(0, 2); r = d.slice(2); } else { H = d[0]; r = d.slice(1); }
+    if (+H > 23) { H = d[0]; r = d.slice(1); } if (r && r[0] > "5") r = ""; r = r.slice(0, 2);
+    return [`${+H} h${r ? " " + r : ""}`, r.length === 2 ? 2 : 1]; }
+  function jourDe(v) { v = String(v || "").trim(); const t = joursProches().find(x => x.t.toLowerCase() === v.toLowerCase()); if (t) return t.d;
+    const m = v.match(/^(\d\d)\/(\d\d)?$/); if (!m) return null; const a = AUJ(), mo = m[2] ? +m[2] - 1 : a.getMonth();
+    let d = new Date(a.getFullYear(), mo, +m[1]); if (d.getDate() !== +m[1]) return null; if (d < a) d = new Date(a.getFullYear() + 1, mo, +m[1]); if (d.getMonth() !== mo) return null; return d; }
+  const minutesDe = v => { const m = String(v || "").match(/^(\d{1,2}) h(?: (\d\d))?$/); return m && +m[1] < 24 ? +m[1] * 60 + (+m[2] || 0) : null; };
+  const zone = () => E.querySelector(".fc .ppr-tab");
+  const ligneR = () => `<div class="ppr-l"><div class="ppr-g"><input data-ppr="c" placeholder="Cliente" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Cliente"><input data-ppr="j" placeholder="Jour" inputmode="numeric" autocomplete="off" enterkeyhint="next" aria-label="Jour"><input data-ppr="h" placeholder="Heure" inputmode="numeric" autocomplete="off" enterkeyhint="next" aria-label="Heure"></div><div class="ppr-p"></div></div>`;
+  function ecrire() {
+    ouvre(`<h3>Tes rendez-vous</h3><p class="ppf-sous">Une ligne par rendez-vous. Touche une proposition, ou écris.</p>
+      <div class="ppr-tab">${ligneR()}<div class="ppr-sug" id="ppr-sug"></div></div>
+      <button class="ppg-g" data-ppg="rdv-ok" id="ppr-ok">Ajouter</button>`);
+    setTimeout(() => { const i = E.querySelector('.fc .ppr-tab [data-ppr="c"]'); i && i.focus(); }, 380);
+  }
+  const lignes = () => [...((zone() || document).querySelectorAll(".ppr-l"))];
+  const val = (l, k) => l.querySelector(`[data-ppr="${k}"]`).value.trim();
+  function propose(inp) {
+    const S2 = E.querySelector("#ppr-sug"); if (!S2) return; const k = inp.dataset.ppr, f = inp.value.trim().toLowerCase(), l = inp.closest(".ppr-l"); l.after(S2); S2.dataset.k = k;
+    let h = "";
+    if (k === "c") { const L = vraiesCli().filter(c => { const n = nomCli(c).toLowerCase(); return !f || n.startsWith(f) || n.split(/\s+/).some(w => w.startsWith(f)); }).slice(0, 8);
+      h = L.map(c => `<button type="button" data-pps="${esc(nomCli(c))}" data-ppid="${c.id}">${esc(nomCli(c))}</button>`).join("") || (f ? `<span>Nouvelle cliente : « ${esc(inp.value.trim())} »</span>` : ""); }
+    if (k === "j") { if (/\d/.test(f)) { const d = jourDe(f); h = `<span>${d ? `${JL[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}` : f.length < 3 ? "Le jour, puis le mois" : f.length < 5 ? "Le mois ?" : "Cette date n’existe pas"}</span>`; }
+      else h = joursProches().map(x => `<button type="button" data-pps="${x.t}">${x.t}</button>`).join(""); }
+    if (k === "h") { const n = f.replace(/\D/g, ""), L = n ? (/h \d/.test(f) ? [] : HEURES.filter(x => x.replace(/\D/g, "").startsWith(n))) : HEURES; h = L.map(x => `<button type="button" data-pps="${x}">${x}</button>`).join(""); }
+    S2.innerHTML = h; S2.classList.toggle("on", !!h);
+  }
+  function compte() {
+    const T = zone(); if (!T) return; const P = typeof prestasDispo === "function" ? prestasDispo() : [];
+    lignes().forEach(l => { const z = l.querySelector(".ppr-p"), ok = val(l, "c") && jourDe(val(l, "j")) && minutesDe(val(l, "h")) != null;
+      if (ok && !z.innerHTML && P.length) z.innerHTML = `<select aria-label="Prestation">${P.map((p, i) => `<option value="${i}">${esc(p.nom)}</option>`).join("")}</select>`;
+      if (!ok) z.innerHTML = ""; l.classList.toggle("fait", !!ok); });
+    const L = lignes(), der = L[L.length - 1];
+    if (der && [...der.querySelectorAll("input")].some(i => i.value.trim())) { const s = E.querySelector("#ppr-sug"); der.insertAdjacentHTML("afterend", ligneR()); const nv = der.nextElementSibling; nv.classList.add("ppr-neuve"); if (s && s.previousElementSibling === nv) {} }
+    const n = lignes().filter(l => l.classList.contains("fait")).length, b = E.querySelector("#ppr-ok");
+    if (b) { b.classList.toggle("pret", n > 0); b.textContent = n ? `Ajouter ${n} rendez-vous` : "Ajouter"; }
+  }
+  /* la ligne d'après (la suggestion peut être glissée entre deux lignes) */
+  const apres = l => { let x = l.nextElementSibling; while (x && !x.classList.contains("ppr-l")) x = x.nextElementSibling; return x; };
+  function rempli(inp, v, id) {
+    inp.value = v; inp.dataset.old = v; if (inp.dataset.ppr === "c") { if (id) inp.dataset.id = id; else delete inp.dataset.id; }
+    const l = inp.closest(".ppr-l"), k = inp.dataset.ppr; compte();
+    if (k === "c") l.querySelector('[data-ppr="j"]').focus();
+    else if (k === "j") l.querySelector('[data-ppr="h"]').focus();
+    else { const n = apres(l) || lignes()[lignes().length - 1]; n.querySelector('[data-ppr="c"]').focus(); }
+  }
+  function autoForme(inp, ev) {
+    const k = inp.dataset.ppr, old = inp.dataset.old || "", efface = /^delete/.test((ev && ev.inputType) || ""); let d = inp.value.replace(/\D/g, "");
+    if (efface && d === old.replace(/\D/g, "")) d = d.slice(0, -1);
+    const [v, fin] = (k === "j" ? fJour : fHeure)(d); inp.value = v; inp.dataset.old = v;
+    if (!efface && fin === 2 && (k === "h" || jourDe(v))) { rempli(inp, v); return true; }
+    return false;
+  }
+  async function enrRdv(b) {
+    const L = lignes().filter(l => l.classList.contains("fait"));
+    if (!L.length) { const i = E.querySelector('.fc .ppr-tab [data-ppr="c"]'); i && i.focus(); return; }
+    if (b.disabled) return; b.disabled = true; b.textContent = "Un instant…";
+    try {
+      const P = typeof prestasDispo === "function" ? prestasDispo() : [], neuves = {}, R = [];
+      for (const l of L) {
+        const ci = l.querySelector('[data-ppr="c"]'), nom = ci.value.trim(), bas = nom.toLowerCase();
+        let c = ci.dataset.id && (S.clientes || []).find(x => String(x.id) === ci.dataset.id) || vraiesCli().find(x => nomCli(x).toLowerCase() === bas);
+        if (!c) { if (!neuves[bas]) { const w = nom.split(/\s+/);
+          const { data, error } = await sb.from("clientes").insert({ prenom: w[0][0].toUpperCase() + w[0].slice(1), nom: w.slice(1).join(" ") || null }).select().single(); if (error) throw error; S.clientes.push(data); neuves[bas] = data; }
+          c = neuves[bas]; }
+        const s = l.querySelector(".ppr-p select"), p = s ? P[+s.value] : null, deb = jourDe(val(l, "j")); deb.setHours(0, minutesDe(val(l, "h")), 0, 0);
+        const fin = new Date(+deb + ((p && +p.duree) || 60) * 60000);
+        R.push({ cliente_id: c.id, prestation_id: (p && p.id) || null, titre: (p && p.nom) || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: p ? p.prix ?? null : null });
+      }
+      const { error } = await sb.from("rendez_vous").insert(R); if (error) throw error;
+      ferme(); dit(R.length > 1 ? `${R.length} rendez-vous ajoutés ✓` : "Rendez-vous ajouté ✓");
+      try { chargeVisites(); } catch (e) {} Promise.resolve(relitDerriere()).then(maj, maj);
+    } catch (e) { console.error(e); b.disabled = false; b.textContent = "Réessayer"; dit("Oups, ça n’a pas marché. Réessaie."); }
+  }
+
+  /* un bouton caché dans le guide, que les autres modules connaissent déjà */
+  function cache(cl, k, v) { const z = (G && G.z) || E; let x = z.querySelector(`button[data-${k}="${v}"][hidden]`);
+    if (!x) { x = document.createElement("button"); if (cl) x.className = cl; x.dataset[k] = v; x.hidden = true; z.appendChild(x); } return x; }
+
+  /* ---------- les touchers ---------- */
+  const DANS = t => t.closest && (t.closest(".ppg") || t.closest(".fc .ppf-aj,.fc .ppf-l,.fc [data-ppg],.fc .ppr-sug"));
+  /* un bouton touché pendant qu'on écrit : le clavier reste, et le toucher n'est pas perdu (iPhone) */
+  document.addEventListener("mousedown", e => { const t = e.target; if (t.closest && t.closest('.fc .ppr-sug button,.fc [data-ppg="rdv-ok"],.fc [data-ppg="pr-ok"],.fc [data-ppg="pr-plus"]') && document.activeElement && document.activeElement.tagName === "INPUT") e.preventDefault(); }, true);
+  addEventListener("click", e => {
+    const t = e.target; if (!DANS(t)) return;
+    const s = t.closest(".ppr-sug button");
+    if (s) { e.stopPropagation(); const S2 = s.closest(".ppr-sug"), l = S2.previousElementSibling, inp = l && l.querySelector(`[data-ppr="${S2.dataset.k}"]`); if (inp) rempli(inp, s.dataset.pps, s.dataset.ppid); return; }
+    const r = t.closest(".fc .ppf-l");
+    if (r) { if (t.closest(".ppf-px,.ppf-du")) return; e.stopPropagation(); const x = PRL[+r.dataset.ppl]; if (!x) return; x.on = !x.on; r.classList.toggle("on", x.on);
+      const [n, txt] = btnPr(), b = E.querySelector("#ppf-ok"); if (b) { b.classList.toggle("pret", n > 0); b.textContent = txt; } return; }
+    const b = t.closest("[data-ppg]"); if (!b) return; e.stopPropagation(); e.preventDefault();
+    const a = b.dataset.ppg;
+    if (a === "tard") fermeGuide(false);
+    else if (a === "fini") fermeGuide(true);
+    else if (a === "suite") suite();
+    else if (a === "pas") { PP() && PP().note(ETAPES[G.n].pas); suite(); }
+    else if (a === "ouvre") { const n = G ? G.n : 0;
+      if (n === 0) feuillePr();
+      else if (n === 1) cache("pp-b", "s5", "plusieurs").click();   /* la fenêtre de Clientèle (egal-clientes.js) : elle se souvient de ce bouton, il reste là */
+      else feuilleRdv(); }
+    else if (a === "pr-plus") ajoutePr();
+    else if (a === "pr-ok") enrPr(b);
+    else if (a === "ecrire") ecrire();
+    else if (a === "dicter") { ferme(); setTimeout(() => cache("", "a", "recopie").click(), 60); }   /* rdv-dicte.js : la dictée s'ouvre et écoute tout de suite */
+    else if (a === "rdv-ok") enrRdv(b);
+  }, true);
+  document.addEventListener("submit", e => { if (e.target.dataset && e.target.dataset.ppf === "aj") { e.preventDefault(); ajoutePr(); } }, true);
+  ["input", "change"].forEach(ty => E.addEventListener(ty, e => {
+    const i = e.target; if (!i.closest || !i.closest(".fc")) return;
+    if (i.dataset.ppk != null && PRL) { const x = PRL[+i.dataset.ppk]; if (x) { if (i.classList.contains("ppf-px")) x.px = i.value.trim(); else x.d = +i.value; } return; }
+    if (i.dataset.ppr) { if (ty === "input" && i.dataset.ppr !== "c" && autoForme(i, e)) return; if (i.dataset.ppr === "c") delete i.dataset.id; propose(i); compte(); }
+  }));
+  E.addEventListener("focusin", e => { const i = e.target; if (i.dataset && i.dataset.ppr && i.closest(".fc")) propose(i); });
+  E.addEventListener("keydown", e => {
+    const i = e.target; if (e.key !== "Enter" || !i.dataset) return;
+    if (i.id === "ppf-nv") { e.preventDefault(); ajoutePr(); return; }
+    if (!i.dataset.ppr || !i.closest(".fc")) return; e.preventDefault();
+    const v = i.value.trim(), b = E.querySelector("#ppr-sug button");
+    if (i.dataset.ppr === "j" && /^\d\d\/$/.test(v)) { const d = jourDe(v); if (d) return rempli(i, v + String(d.getMonth() + 1).padStart(2, "0")); }
+    if (!v) return;
+    if (b) return rempli(i, b.dataset.pps, b.dataset.ppid);
+    rempli(i, v);
+  });
+
+  /* ---------- quand : après la visite (une seule fois), et quand ce qu'elle ajoute change ---------- */
+  document.addEventListener("loginail-visite-finie", () => { const p = PP(); if (!p || !p.montre() || p.lit().guide || p.lit().tard || premier() === 3) return; setTimeout(() => ouvreGuide(), 450); });
+  /* une fenêtre qui se ferme (import, dictée…) : la page du guide se remet à jour */
+  new MutationObserver(() => { if (G) setTimeout(maj, 60); }).observe(E, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(ms => { if (G && ms.some(m => [...m.removedNodes].some(n => n.classList && n.classList.contains("dc")))) setTimeout(maj, 300); }).observe(E, { childList: true });
+})();

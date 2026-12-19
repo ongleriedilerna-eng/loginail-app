@@ -618,6 +618,7 @@
     const fin = () => o.remove();
     if (RM()) fin(); else { o.classList.add("vz-part"); setTimeout(fin, 300); }
     try { rendu(); } catch (e) {}
+    document.dispatchEvent(new Event("loginail-visite-finie"));   /* 19/12 (D344) : le guide des premiers pas prend la suite (premiers-pas-guide.js) */
   }
 
   /* ---------- son vrai Accueil : « Revoir la visite » (ses 7 premiers jours) ---------- */

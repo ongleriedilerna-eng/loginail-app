@@ -9,7 +9,10 @@
    18/12 (Marie : « il dit : quelle prestation ? », « d'abord ses prestations, ensuite ses clientes, ensuite les rendez-vous », « la création de site, on ne la met pas ») :
    1 · Note tes prestations (fait dès qu'elle en a une) · 2 · Importe tes clientes · 3 · Note tes rendez-vous déjà prévus. Le site n'est plus un des 3 pas (il reste dans Mon site).
    Les « Je n'en ai pas encore » gardent leurs noms pas1 (clientes) et pas2 (rendez-vous), déjà gardés dans les comptes.
-   Gardé dans son compte (user_metadata.premiers_pas) + sur ce téléphone. Remplace la carte « ÉTAPE 1 · Ton site t'attend » (creer-site.js). */
+   Gardé dans son compte (user_metadata.premiers_pas) + sur ce téléphone. Remplace la carte « ÉTAPE 1 · Ton site t'attend » (creer-site.js).
+   19/12 (D344, Marie : « il faut la guider », « Oui, code tout ») : les 3 pas se font dans le GUIDE plein écran (premiers-pas-guide.js).
+   La carte devient petite et blanche : « Tes premiers pas · N sur 3 », la barre des 3 étapes, l'étape du moment et « Reprendre »
+   (toute la carte se touche). La croix reste (03/12). Plus de « Bravo » sur l'Accueil quand le guide a montré « Tout est prêt ». */
 (function () {
   const uid = () => (S.user && S.user.id) || "";
   const cle = () => "loginail-premiers-pas-" + uid();
@@ -35,45 +38,52 @@
     ["Note tes prestations", "Tes poses, remplissages, prix et durées. Tes rendez-vous les reprennent tout seuls.", `<button class="pp-b" data-a="prestas">Ajouter mes prestations</button>`, "Tes prestations sont là"],
     ["Importe tes clientes", "Depuis tes contacts, un fichier ou à la main. Rien à retaper.", `<button class="pp-b" data-s5="plusieurs">Importer mes clientes</button>${PASSE("pas1")}`, "Tes clientes sont là"],
     ["Note tes rendez-vous déjà prévus", "Ceux de ton ancien agenda : tout est au même endroit, les rappels SMS partent tout seuls.", `<button class="pp-b" data-a="recopie">Dicter mes rendez-vous</button>${PASSE("pas2")}`, "Tes rendez-vous sont là"]];
+  const ICO = ['<path d="M10 3h4v4h-4z"/><path d="M8.5 7h7l1.5 3v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9z"/><path d="M7 13h10"/>',
+    '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 5.2a3.3 3.3 0 0 1 0 6.6M18 14.8c1.9.6 3.1 2.3 3.5 5.2"/>',
+    '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>'];
+  const COURT = ["Tes prestations", "Tes clientes", "Tes rendez-vous"];
   const carte = () => {
     const f = etat(), n = f.filter(Boolean).length;
     if (n === 3) { if (!lit().fini) { bravoIci = true; note("fini"); }
-      return `<div class="pp pp-bravo" data-pp-carte><div class="pp-h"><h3>Bravo !</h3>${X}</div><div class="pp-bar"><i style="width:100%"></i></div>
+      return `<div class="pp pp-bravo" data-pp-carte><div class="pp-h"><h3>Bravo !</h3>${X}</div><div class="pp-bar">${"<i class=\"ok\"></i>".repeat(3)}</div>
         <p class="pp-fin">Tes prestations, ta clientèle et ton planning sont prêts. Tout se passe ici maintenant.</p></div>`; }
     const act = f.indexOf(false);
-    return `<div class="pp" data-pp-carte><div class="pp-h"><h3>Tes 3 premiers pas</h3><span>${n} sur 3</span>${X}</div><div class="pp-bar"><i style="width:${n / 3 * 100}%"></i></div>
-      ${P.map(([t, s, b, fini], i) => `<div class="pp-p${f[i] ? " fait" : i === act ? " act" : ""}"><div class="pp-n">${f[i] ? OK : i + 1}</div><div class="pp-c"><b>${f[i] ? fini : t}</b>${i === act ? `<p>${s}</p>${b}` : ""}</div></div>`).join("")}</div>`; };
+    return `<div class="pp" data-pp-carte data-pp="reprend" role="button" tabindex="0" onclick=""><div class="pp-h"><h3>Tes premiers pas</h3><span>${n} sur 3</span>${X}</div>
+      <div class="pp-bar">${f.map(x => `<i${x ? ' class="ok"' : ""}></i>`).join("")}</div>
+      <div class="pp-suite"><span class="pp-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICO[act]}</svg></span>
+      <div class="pp-t"><b>${COURT[act]}</b><small>Étape ${act + 1} sur 3</small></div><span class="pp-rep">Reprendre</span></div></div>`; };
 
   const st = document.createElement("style");
   st.textContent = `
-#E .pp{position:relative;margin:14px 0 6px;border-radius:26px;background:linear-gradient(160deg,var(--n9-past,#E6F1FB),var(--n9-ciel,#C9DFF4));color:var(--n9-nuit,#1F2B40);padding:18px 18px 8px;box-shadow:0 22px 40px -26px rgba(31,43,64,.55);text-align:left}
-#E .pp-h{display:flex;align-items:baseline;gap:10px;padding-right:34px}
-#E .pp h3{white-space:nowrap;font:400 22px/1.05 LoginailTitre,Jost,sans-serif;margin:0;color:var(--n9-nuit,#1F2B40)}
-#E .pp-h span{font-size:12.5px;color:var(--n9-bleu,#2F4C7A);white-space:nowrap;margin-left:auto}
-#E .pp-x{position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(47,76,122,.10);color:var(--n9-bleu,#2F4C7A);display:grid;place-items:center;cursor:pointer;box-shadow:inset 0 2px 4px rgba(31,43,64,.28),inset 0 -1px 0 rgba(255,255,255,.75);transition:transform .1s,box-shadow .1s}
-#E .pp-x:active{transform:scale(.92);box-shadow:inset 0 3px 6px rgba(31,43,64,.38)}
+#E .pp{position:relative;margin:14px 0 6px;border-radius:24px;background:#fff;color:#1C2B4B;padding:18px;box-shadow:0 1px 0 #E3E9F1,0 14px 34px -26px rgba(28,43,75,.35);text-align:left;cursor:pointer;transition:transform .12s;-webkit-tap-highlight-color:transparent}
+#E .pp:not(.pp-bravo):active{transform:scale(.98)}
+#E .pp-h{display:flex;align-items:baseline;gap:10px;padding-right:36px}
+#E .pp h3{white-space:nowrap;font:700 18px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.015em;margin:0;color:#1C2B4B}
+#E .pp-h span{font-size:14px;color:#5B6478;white-space:nowrap;margin-left:auto}
+#E .pp-x{position:absolute;top:12px;right:12px;width:30px;height:30px;border:0;border-radius:50%;background:#F3F6FA;color:#5B6478;display:grid;place-items:center;cursor:pointer;transition:transform .1s}
+#E .pp-x:active{transform:scale(.92)}
 #E .pp.part{animation:pppart .28s cubic-bezier(.4,0,1,1) forwards}
 @keyframes pppart{to{opacity:0;transform:scale(.96)}}
-#E .pp-bar{height:5px;border-radius:9px;background:rgba(47,76,122,.15);margin:10px 0 6px;overflow:hidden}
-#E .pp-bar i{display:block;height:100%;border-radius:9px;background:var(--n9-bleu,#2F4C7A);transition:width .5s cubic-bezier(.2,.8,.2,1)}
-#E .pp-p{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid rgba(47,76,122,.12)}
-#E .pp-bar+.pp-p{border-top:0}
-#E .pp-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 13px Jost,sans-serif;background:rgba(255,255,255,.7);color:var(--n9-bleu,#2F4C7A)}
-#E .pp-p.act .pp-n{background:var(--n9-bleu,#2F4C7A);color:#fff}
-#E .pp-p.fait .pp-n{background:#fff;color:#2E7D4F}
-#E .pp-c{flex:1;min-width:0;padding-top:4px}
-#E .pp-c b{display:block;font:500 15.5px/1.25 Jost,sans-serif;color:var(--n9-nuit,#1F2B40)}
-#E .pp-p:not(.act):not(.fait) .pp-c b{color:var(--n9-gris,#6E7A8E);font-weight:400}
-#E .pp-p.fait .pp-c b{color:#3B4A63;font-weight:400}
-#E .pp-c p{font-size:13px;line-height:1.35;margin:3px 0 10px;color:#3B4A63}
-#E .pp-b{border:0;border-radius:99px;background:var(--n9-bleu,#2F4C7A);color:#fff;font:500 14px Jost,sans-serif;padding:10px 16px;cursor:pointer;white-space:nowrap;transition:transform .1s}
-#E .pp-b:active{transform:scale(.97)}
-#E .pp-pas{display:block;border:0;background:none;padding:10px 2px 2px;font:400 13px Jost,sans-serif;color:var(--n9-bleu,#2F4C7A);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-#E .pp-bravo{padding-bottom:16px}
-#E .pp-bravo .pp-bar i{background:#2E7D4F}
-#E .pp-fin{font-size:13.5px;line-height:1.4;margin:6px 0 0;color:#3B4A63}
-@media (max-width:350px){#E .pp h3{font-size:18px}#E .pp-h span{display:none}#E .pp{padding:16px 14px 6px}#E .pp-bravo{padding-bottom:14px}}
-@media (prefers-reduced-motion:reduce){#E .pp.part{animation:none;opacity:0}#E .pp-bar i{transition:none}}`;
+#E .pp-bar{display:flex;gap:5px;margin:12px 0 14px}
+#E .pp-bar i{flex:1;height:5px;border-radius:5px;background:#E3EAF3}
+#E .pp-bar i.ok{background:#1C2B4B}
+#E .pp-suite{display:flex;align-items:center;gap:12px}
+#E .pp-ico{width:40px;height:40px;flex:none;border-radius:12px;background:#EEF6FD;display:grid;place-items:center;color:#2F4C7A}
+#E .pp-t{flex:1;min-width:0}
+#E .pp-t b{display:block;font:500 16px/1.25 Jost,sans-serif;color:#1C2B4B}
+#E .pp-t small{display:block;font-size:13.5px;color:#5B6478;margin-top:1px}
+#E .pp-rep{flex:none;height:40px;line-height:40px;padding:0 18px;border-radius:20px;background:#1C2B4B;color:#fff;font:500 15px Jost,sans-serif}
+#E .pp-bravo{cursor:default}
+#E .pp-bravo .pp-bar{margin-bottom:8px}
+#E .pp-fin{font-size:14px;line-height:1.4;margin:0;color:#3B4A63}
+/* l'Accueil harmonisé (egal-accueil.js) teint toute la barre : ici, les 3 morceaux (fait = bleu nuit) */
+html.v9 body #E#E .vue[data-p="acc"] .pp:not(.pp-bravo){padding:16px!important}
+html.v9 body #E#E .vue[data-p="acc"] .pp-bar{background:none!important;height:auto!important;overflow:visible!important}
+html.v9 body #E#E .vue[data-p="acc"] .pp-bar i{background:var(--n9-past,#E3EAF3)!important;width:auto!important}
+html.v9 body #E#E .vue[data-p="acc"] .pp-bar i.ok{background:var(--n9-nuit,#1C2B4B)!important}
+#E .pp-rep{display:grid;place-items:center;line-height:1}
+@media (max-width:360px){#E .pp-ico{display:none}#E .pp-rep{padding:0 14px}#E .pp{padding:16px 14px}}
+@media (prefers-reduced-motion:reduce){#E .pp.part{animation:none;opacity:0}}`;
   document.head.appendChild(st);
 
   const acc0 = VUES.acc;
@@ -89,5 +99,8 @@
       const h = c.offsetHeight; c.style.height = h + "px"; c.classList.add("part");
       setTimeout(() => { c.style.transition = "height .28s cubic-bezier(.2,.8,.2,1),margin .28s,padding .28s"; c.style.overflow = "hidden"; c.style.height = "0px"; c.style.margin = "0"; c.style.padding = "0"; }, 240);
       setTimeout(() => rendu(), 560); return; }
+    if (b.dataset.pp === "reprend") { if (window.__ppGuide) window.__ppGuide.ouvre(); return; }
     if (b.dataset.pp === "pas1" || b.dataset.pp === "pas2") { note(b.dataset.pp); rendu(); } });
+  /* pour le guide (premiers-pas-guide.js) */
+  window.__pp = { etat, note, lit, montre, fini: () => { note("fini"); bravoIci = false; } };
 })();
