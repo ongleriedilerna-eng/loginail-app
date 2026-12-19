@@ -186,7 +186,7 @@
   const CAD_CG = '<svg class="cg-lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   const grilleCG = () => { const ref = new Date((CG.ref || iso(new Date())) + "T00:00:00"), mois = CG.vue === "mois";
     let a, nb, titre;
-    if (mois) { const p = new Date(ref.getFullYear(), ref.getMonth(), 1); a = new Date(p); a.setDate(1 - (p.getDay() + 6) % 7); const der = new Date(ref.getFullYear(), ref.getMonth() + 1, 0); nb = Math.ceil(((p.getDay() + 6) % 7 + der.getDate()) / 7) * 7; titre = MOIS_L[ref.getMonth()].replace(/^./, c => c.toUpperCase()) + " " + ref.getFullYear(); }
+    if (mois) { const p = new Date(ref.getFullYear(), ref.getMonth(), 1); a = new Date(p); a.setDate(1 - (p.getDay() + 6) % 7); nb = 42; /* 19/12 : toujours 6 lignes, comme le calendrier de l'iPhone : la fenêtre ne saute plus d'un mois à l'autre (fermer-fluide.js) */ titre = MOIS_L[ref.getMonth()].replace(/^./, c => c.toUpperCase()) + " " + ref.getFullYear(); }
     else { a = new Date(ref); a.setDate(a.getDate() - (a.getDay() + 6) % 7); nb = 7; const b = new Date(a); b.setDate(b.getDate() + 6); titre = a.getMonth() === b.getMonth() ? `Du ${a.getDate()} au ${b.getDate()} ${MOIS_L[b.getMonth()]}` : `Du ${a.getDate()} ${MOIS_L[a.getMonth()]} au ${b.getDate()} ${MOIS_L[b.getMonth()]}`; }
     const t = auj0(), passe = mois ? new Date(ref.getFullYear(), ref.getMonth(), 0) < t : (() => { const b = new Date(a); b.setDate(b.getDate() + 6); return b < t; })();
     let cases = "";
