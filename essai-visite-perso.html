@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personnaliser · la visite foncée</title>
+<style>
+html,body{margin:0;height:100%;background:#E6EBF1;font-family:system-ui,sans-serif;overflow:hidden}
+.page{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px}
+.cadre{position:relative}
+.tel{position:absolute;top:0;left:0;width:413px;height:872px;border-radius:57px;background:#0E1117;padding:10px;box-sizing:border-box;transform-origin:0 0;box-shadow:0 24px 50px rgba(20,30,50,.22)}
+.tel iframe{width:393px;height:852px;border:0;border-radius:47px;display:block;background:#EEF3F8}
+button{font:500 15px system-ui,sans-serif;color:#1C2B4B;background:#fff;border:0;border-radius:22px;padding:10px 20px;box-shadow:0 2px 8px rgba(20,30,50,.1);cursor:pointer}
+button:active{transform:scale(.97)}
+</style></head>
+<body><div class="page">
+  <div class="cadre" id="cadre"><div class="tel" id="tel"><iframe id="app" title="Loginail"></iframe></div></div>
+  <button id="re">Revoir la visite</button>
+</div>
+<script>
+/* 19/12 nuit : la visite foncée de Personnaliser (1re fois), seule, pour que Marie la voie */
+const app = document.getElementById("app"), SRC = "../loginail-creer/glisse.html?premiere&sa=47";
+function depart(){ try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} app.src = SRC + "&t=" + Date.now(); }
+function ajuste(){ const s = Math.min(1, (innerHeight - 80) / 872, (innerWidth - 20) / 413);
+  const c = document.getElementById("cadre"); c.style.width = 413 * s + "px"; c.style.height = 872 * s + "px"; document.getElementById("tel").style.transform = `scale(${s})`; }
+addEventListener("resize", ajuste); ajuste();
+document.getElementById("re").onclick = depart; depart();
+</script></body></html>
