@@ -270,9 +270,12 @@
 #E .vis .vz-reg .sw{flex:none;pointer-events:none}
 /* le noir autour, la bulle */
 #E .vis-trou{position:absolute;z-index:10;border-radius:24px;box-shadow:0 0 0 0 rgba(34,53,91,0),0 0 0 1000px rgba(24,20,20,.8);pointer-events:none;transition:all .45s cubic-bezier(.3,.8,.2,1)}
-/* 19/12 nuit (Marie : « je voulais juste que le rond Accueil soit en même temps que le reste, pas un grand carré ») : sur un rond du bas, la page reste visible, seul un petit anneau entoure le rond */
-#E .vis.vz-rond .vis-trou{border-radius:50%;box-shadow:0 0 0 3px var(--v-bleu,#22355B),0 0 0 1000px rgba(24,20,20,0);animation:vis-anneau 1.6s ease-in-out .5s infinite}
-@keyframes vis-anneau{50%{transform:scale(1.08)}}
+/* 19/12 nuit (Marie : « tu laisses le fond noir ; c'est juste que le rond en bas, il reste pas noir », avec ta prochaine cliente, ta journée…) :
+   pendant les parties d'une page, la barre du bas passe au-dessus du noir, mais seul son rond reste clair : la barre et les autres ronds prennent la couleur du noir */
+html body #E .vis nav.ong.vz-seul.vz-seul{z-index:11;background:rgb(70,67,67)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;outline:0!important}
+html body #E .vis nav.ong.vz-seul.vz-seul::before,html body #E .vis nav.ong.vz-seul.vz-seul::after{display:none!important}
+html body #E .vis nav.ong.vz-seul.vz-seul>.glisse{background:#fff!important;box-shadow:0 0 0 4px rgba(255,255,255,.18)!important}
+html body #E .vis nav.ong.vz-seul.vz-seul [data-n]:not(.on){opacity:.28!important}
 #E .vis.vz-sans .vis-trou{transition:none}   /* 19/12 soir : plus sombre (.76 → .87) : l'Accueil a plus de parties, la phrase ne se mélange plus au texte dessous */
 #E .vis-capte{position:absolute;inset:0;z-index:10;cursor:pointer}
 #E .vis-bulle{position:absolute;z-index:11;left:18px;right:18px;padding:10px 12px 12px;border-radius:20px;background:#22355B;text-align:center;color:#fff;box-shadow:0 14px 34px -14px rgba(20,30,50,.55);transition:top .45s cubic-bezier(.3,.8,.2,1);pointer-events:none}
@@ -505,8 +508,12 @@
     Object.assign(trou.style, { left: r.left - m + "px", top: r.top - m + "px", width: r.width + 2 * m + "px", height: r.height + 2 * m + "px" });
     /* 19/12 soir (Marie : « le bouton en bas visible en même temps que ta prochaine cliente, ta journée… », « je veux pas un écran noir ») :
        quand on touche un rond du bas, toute la page s'allume avec lui ; ensuite chaque partie, une par une */
-    const rd = (V.cible || ET[V.n][1]).indexOf("nav-") === 0; V.o.classList.toggle("vz-rond", rd);
-    if (rd) { const c = Math.max(r.width, r.height) + 10; Object.assign(trou.style, { left: r.left + r.width / 2 - c / 2 + "px", top: r.top + r.height / 2 - c / 2 + "px", width: c + "px", height: c + "px" }); }
+    const rd = (V.cible || ET[V.n][1]).indexOf("nav-") === 0, nv = q("nav.ong");
+    if (nv) { nv.classList.toggle("vz-seul", !rd);   /* au toucher, la vraie appli rend la barre en verre (règle très forte) : on la force ici */
+      [["background", "rgb(70,67,67)"], ["-webkit-backdrop-filter", "none"], ["backdrop-filter", "none"], ["box-shadow", "none"]].forEach(([k, v]) => rd ? nv.style.removeProperty(k) : nv.style.setProperty(k, v, "important"));
+      const gl = nv.querySelector(".glisse"); if (gl) rd ? gl.style.removeProperty("opacity") : gl.style.setProperty("opacity", "0", "important");
+      nv.querySelectorAll("[data-n]").forEach(b => { const on = !rd && b.dataset.n === ET[V.n][0];   /* son rond à elle : blanc, au-dessus du noir */
+        [["background", "#fff"], ["border-radius", "99px"], ["opacity", "1"]].forEach(([k, v]) => on ? b.style.setProperty(k, v, "important") : b.style.removeProperty(k)); }); }
     const bh = bulle.offsetHeight, dessous = H - (r.bottom + m + 22) - bh - bas, dessus = r.top - m - 22 - bh - 12;
     let y = (dessous >= 0 || dessous >= dessus) ? r.bottom + m + 22 : r.top - m - bh - 22; y = Math.max(14, Math.min(y, H - bh - bas)); bulle.style.top = y + "px";
   }
