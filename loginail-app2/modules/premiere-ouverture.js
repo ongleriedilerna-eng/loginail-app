@@ -233,7 +233,7 @@
            pendant que Personnaliser arrive dessous, puis il s'efface */
         setTimeout(attendStyle, 0);
         return `<div class="po po-prep"><div class="po-pont"><iframe title="Choisis ton style" src="${SITE}appli-pont.html?${q}${SD.ap()}"></iframe></div>
-          <div class="cr-attend"><div class="cr-at-t">Maintenant, décore-le</div><p class="cr-at-s">Touche, ça change tout de suite sur ton site.</p>${mini(brouillon() || {})}<div class="cr-mots"><span>Fond</span><span>Couleurs</span><span>Écriture</span></div></div></div>`; }
+          <div class="cr-attend">${mini(brouillon() || {})}</div></div>`; }
       const q = new URLSearchParams({ p: s.zero ? "zero" : "creer", po: "1", sat: String(sat()), t: Date.now() }); if (s.lien && !s.zero) q.set("lien", s.lien); if (ESSAI) q.set("demo", "1");   /* essai : pas de vraie lecture de lien (payante) */
       return `<div class="po po-prep"><div class="po-pont"><iframe title="On prépare ton site" src="${SITE}appli-pont.html?${q}"></iframe></div></div>`; },
     plustard: () => `<div class="po po-tard"><div class="po-logo"><i></i>LOGINAIL</div>
@@ -591,9 +591,10 @@
   function attendStyle() { const f = $(".po-pont iframe", E), w = $(".cr-attend", E); if (!f || !w) return; let n = 0, prets = false, t0 = Date.now(), k = 0;
     const sp = $(".sp", w), mots = w.querySelectorAll(".cr-mots span");
     const tourne = () => { if (!w.isConnected || w.classList.contains("part")) return; k = k % 3 + 1; sp.className = "sp th" + k; mots.forEach((m, i) => m.classList.toggle("on", i === k - 1)); setTimeout(tourne, 950); };
-    if (!RM()) setTimeout(tourne, 500);
+    /* 19/12 nuit (Marie : « ni 1 ni 2 […] le fond noir, on avait fait ça à la base ») : plus de « Maintenant, décore-le » ni de styles qui tournent ;
+       son site attend, puis Personnaliser arrive avec sa visite foncée de la 1re fois */
     const part = () => { if (!w.isConnected || w.classList.contains("part")) return; w.classList.add("part"); setTimeout(() => w.remove(), 500); };
-    const fin = () => setTimeout(part, Math.max(400, 3300 - (Date.now() - t0)));   /* au moins un tour complet : fond, couleurs, écriture */
+    const fin = () => setTimeout(part, Math.max(400, 400 - (Date.now() - t0)));   /* au moins un tour complet : fond, couleurs, écriture */
     f.addEventListener("load", () => { if (++n >= 2 && !prets) { prets = true; fin(); } }); setTimeout(part, 9000); }
 
   { const st = document.createElement("style"); st.textContent = `
