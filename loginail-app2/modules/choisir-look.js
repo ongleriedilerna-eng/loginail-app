@@ -237,7 +237,10 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
     const met = v => { y = v; f.style.transform = `translateY(${v}px)`; voile.style.background = `rgba(20,16,18,${(0.4 * Math.max(0, 1 - v / H())).toFixed(3)})`; };
     const va = (vers, v0, fin) => { if (anim) anim.stop(); if (moins.matches) { f.style.transition = "opacity .2s"; f.style.opacity = vers > 0 ? 0 : 1; met(vers > 0 ? 0 : 0); f.style.transform = "none"; setTimeout(() => fin && fin(), vers > 0 ? 200 : 0); return; }
       anim = Ressort({ de: y, vers, v: v0 || 0, rep: vers > 0 ? 0.32 : 0.42, am: 1, maj: met, fin: () => { anim = null; if (fin) fin(); } }); };
-    const fen = { voile, f, fermer(apres) { if (ferme) return; ferme = true; if (opts.fin) opts.fin(); va(H(), fen._v || 0, () => { voile.remove(); if (apres) apres(); }); }, get ferme() { return ferme; } };
+    /* 19/12 (Marie : « des fois ça bouge, des fois ça bouge pas ») : une fenêtre qui se ferme ne prend plus les doigts. Avant, après « Modifier »,
+       son voile restait au-dessus de Personnaliser tant que l'animation de fermeture n'était pas finie (longue pendant que son site se charge) :
+       le 1er glissé sur son site tombait dans le voile et ne faisait rien. */
+    const fen = { voile, f, fermer(apres) { if (ferme) return; ferme = true; voile.style.pointerEvents = "none"; if (opts.fin) opts.fin(); va(H(), fen._v || 0, () => { voile.remove(); if (apres) apres(); }); }, get ferme() { return ferme; } };
     if (moins.matches) { f.style.opacity = 0; f.style.transform = "none"; requestAnimationFrame(() => { f.style.transition = "opacity .2s"; f.style.opacity = 1; voile.style.background = "rgba(20,16,18,.4)"; }); }
     else { met(H()); requestAnimationFrame(() => va(0)); }
     voile.addEventListener("click", e => { if (e.target === voile) fen.fermer(); });

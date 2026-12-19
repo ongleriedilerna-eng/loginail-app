@@ -2,44 +2,38 @@
    Mon site : plus de rond « partager » en haut à droite. Sous la photo du site, deux ronds, le mot dessous : Voir et Partager
    (version A choisie par Marie le 05/12).
    Partager = le vrai menu de partage de l'iPhone (Instagram, WhatsApp, Messages…) : relais vers [data-v-partage] (vernis.js),
-   qui passe d'abord par « Avant de partager » (avant-partage.js) ; sans iPhone, le lien est copié. */
+   qui passe d'abord par « Avant de partager » (avant-partage.js) ; sans iPhone, le lien est copié.
+   19/12 (Marie : « le bouton Voir et Partager, ils sont pas sur la même ligne que les autres, mets-le sur la même ligne ») :
+   les 2 ronds remontent en haut à droite, sur la ligne des ronds des autres écrans (Accueil, Planning, Clientèle) :
+   ronds blancs de 40 px, séparés, sans mot dessous (comme les autres) ; le vieux rond « partager » (data-a="bio") reste caché. */
 (function () {
-  const OEIL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-  const ENVOI = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>';
+  const OEIL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const ENVOI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>';
   const SI = 'html.v9 body #E .vue[data-p="si"]';
   const st = document.createElement("style");
   st.textContent = `
-/* le rond du haut s'en va, l'ancien « Voir » aussi (remplacé par le rond Voir) */
-${SI} .v-haut .v-ronds{display:none!important}
-/* 06/12 (Marie : « il faut que tout soit au même niveau que Décembre, Clientes et Réglages ») : sans le rond, le titre remontait de 46 px ;
-   on garde la place du rond (40 px + 6 px d'écart) pour que « Mon site » soit à la même hauteur que les autres titres */
-${SI} .v-haut>.tete{padding-top:46px!important}
+/* le vieux rond du haut (partager seul) reste caché ; à sa place, Voir et Partager (19/12) ; l'ancien « Voir » sous la photo aussi caché */
+${SI} .v-haut .v-ronds>[data-a="bio"]{display:none!important}
 ${SI} .v-apercu .vf-voir{display:none!important}
-/* deux ronds, le mot dessous, à droite du nom du salon, juste sous la photo.
-   14/12 (D289, Marie : « Oui, on le garde ») : la photo est au-dessus, dans le fond de l'écran : ronds BLANCS pleins, icône et mot en couleur foncée, plus de verre */
-.ps-duo{position:absolute;z-index:4;display:flex;right:4px;bottom:0;gap:12px}
-.ps-duo button{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:48px;border:0;padding:0;margin:0;background:none;color:var(--n9-nuit,#1F2B40);font:500 13px/1 Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.ps-duo button:active{transform:scale(.9);transition:transform .1s ease-out}
-.ps-duo i{display:grid;place-items:center;font-style:normal;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 3px 12px -4px rgba(28,43,75,.25)}
-/* le nom et l'adresse du site s'arrêtent avant les ronds : v9.js (right:124px) */
-@media (prefers-reduced-motion:reduce){.ps-duo button,.ps-duo button:active{transition:none;transform:none}}`;
+/* sous la photo, le nom du salon et son adresse prennent toute la largeur (plus de ronds à côté) */
+html.v9 body #E#E .vue[data-p="si"].vf-si .v-apercu :is(.v-nomsite,.v-bas){right:4px!important}
+/* les 2 ronds prennent le style des ronds du haut des autres écrans (v9-ecrans.js : v9-bulle, 40 px, blancs) */
+${SI} .v-haut .v-ronds>[data-ps]{-webkit-tap-highlight-color:transparent}`;
   document.head.appendChild(st);
 
   let raf = 0;
   const pose = () => {
     raf = 0;
     const v = document.querySelector('#E>.vue.on[data-p="si"]'); if (!v) return;
-    const ap = v.querySelector(".v-apercu"); if (!ap || ap.querySelector(".ps-duo")) return;
-    const d = document.createElement("div"); d.className = "ps-duo";
-    d.innerHTML = `<button type="button" data-ps="voir"><i>${OEIL}</i><span>Voir</span></button><button type="button" data-ps="partage" aria-label="Partager mon site"><i>${ENVOI}</i><span>Partager</span></button>`;
-    ap.appendChild(d);
+    const r = v.querySelector(".v-haut .v-ronds"); if (!r || r.querySelector("[data-ps]")) return;
+    r.insertAdjacentHTML("beforeend", `<button type="button" class="v-rondb" data-ps="voir" aria-label="Voir mon site">${OEIL}</button><button type="button" class="v-rondb" data-ps="partage" aria-label="Partager mon site">${ENVOI}</button>`);
   };
   new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(pose); }).observe(document.documentElement, { childList: true, subtree: true });
   /* « Voir » = ce que faisait l'ancien bouton Voir (le site en grand) ; le toucher ne descend pas jusqu'à la photo */
   document.addEventListener("click", e => {
-    const b = e.target.closest && e.target.closest(".ps-duo [data-ps]"); if (!b) return;
+    const b = e.target.closest && e.target.closest('.vue[data-p="si"] .v-ronds>[data-ps]'); if (!b) return;
     e.stopPropagation();
-    if (b.dataset.ps === "voir") { const vo = b.closest(".v-apercu").querySelector(".vf-voir"); if (vo) vo.click(); return; }
+    if (b.dataset.ps === "voir") { const vo = b.closest(".vue").querySelector(".v-apercu .vf-voir"); if (vo) vo.click(); return; }
     /* Partager : on touche le partage de vernis.js dans le même geste (sinon l'iPhone refuse d'ouvrir le menu de partage) ;
        fix-reglages.js cache tout [data-v-partage] posé sur la photo, d'où ce relais */
     const r = document.createElement("button"); r.hidden = true; r.setAttribute("data-v-partage", "1");

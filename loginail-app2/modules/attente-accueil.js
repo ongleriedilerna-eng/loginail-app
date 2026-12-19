@@ -85,12 +85,17 @@
   /* l'interrupteur, gardé sur le serveur (profils.attente_auto, sql/73) */
   const plus = () => !window.LP_PRO || LP_PRO.est();
   const auto = () => !!(S.profil && S.profil.attente_auto === true) && plus();
-  const phrase = () => auto() ? "Quand un rendez-vous est annulé, Loginail les prévient tout seul, par e-mail ou par SMS."
+  /* 19/12 (Marie : la place annulée proposée toute seule = Loginail Plus) : sans Plus, la pastille « cadenas Plus » des Réglages
+     (pro.js) à la place de l'interrupteur ; allumé, la phrase dit aussi le soir (les SMS attendent 8 h, fonction « attente »). */
+  const phrase = () => auto() ? "Une place annulée leur est proposée toute seule. Le soir, le SMS part à 8\u00a0h."
     : plus() ? "Rien ne part tout seul : quand une place se libère, l’Accueil te le dit et tu choisis."
-    : "Avec Loginail Plus, quand un rendez-vous est annulé, elles sont prévenues toutes seules.";
+    : "Une place annulée leur est proposée toute seule, même le soir.";
+  const CAD = '<svg viewBox="0 0 12 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="1.3" y="5.6" width="9.4" height="6.6" rx="2"/><path d="M3.4 5.6V4a2.6 2.6 0 0 1 5.2 0v1.6"/></svg>';
   window.__attAuto = {
     on: auto,
-    html: () => `<div class="aa-auto"><div><b>Les prévenir automatiquement</b><small>${phrase()}</small></div><button type="button" class="sw${auto() ? " on" : ""}" role="switch" aria-checked="${auto()}" data-aa-auto aria-label="Les prévenir automatiquement"></button></div>`,
+    html: () => plus()
+      ? `<div class="aa-auto"><div><b>Les prévenir automatiquement</b><small>${phrase()}</small></div><button type="button" class="sw${auto() ? " on" : ""}" role="switch" aria-checked="${auto()}" data-aa-auto aria-label="Les prévenir automatiquement"></button></div>`
+      : `<div class="aa-auto" data-aa-auto role="button" tabindex="0" aria-label="Les prévenir automatiquement : avec Loginail Plus"><div><b>Les prévenir automatiquement</b><small>${phrase()}</small></div><span class="pro-cad aa-cad">${CAD}Plus</span></div>`,
     note: () => auto() ? "Quand un rendez-vous est annulé, Loginail la prévient tout seul (tu peux l’éteindre dans ta liste d’attente)."
       : "Rien ne part tout seul : quand une place se libère, l’Accueil te le dit et c’est toi qui choisis de la prévenir."
   };
@@ -214,6 +219,10 @@ ${P} .aa-plus .aa-tx b{color:var(--n9-bleu)}
 #E .fc .aa-auto>div{flex:1;min-width:0}
 #E .fc .aa-auto b{display:block;font:500 16px/1.25 Jost,sans-serif;color:var(--v-fonce,#1F2B40)}
 #E .fc .aa-auto small{display:block;font:400 13px/1.35 Jost,sans-serif;color:var(--v-doux,#6E7A8E);margin-top:3px}
-#E .fc .aa-auto .sw{flex:none;margin-left:0;pointer-events:auto;cursor:pointer}`;
+#E .fc .aa-auto .sw{flex:none;margin-left:0;pointer-events:auto;cursor:pointer}
+#E .fc .aa-auto[data-aa-auto]{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+#E .fc .aa-auto[data-aa-auto]:active{transform:scale(.98)}
+#E .fc .aa-auto .aa-cad{margin-left:0}
+@media (prefers-reduced-motion:reduce){#E .fc .aa-auto[data-aa-auto]{transition:none}}`;
   document.head.appendChild(st);
 })();
