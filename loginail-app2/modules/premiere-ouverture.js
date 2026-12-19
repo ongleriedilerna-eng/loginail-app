@@ -511,7 +511,7 @@
       + (CR.reg.acompte ? puces("montant", CR.reg.montant, "Combien ?") : "");
     if (e.k === "regles") h += puces("retard", CR.reg.retard, "Retard accepté") + puces("annulation", CR.reg.annulation, "Annulation gratuite jusqu’à") + puces("frais", CR.reg.frais, "Si elle annule trop tard ou ne vient pas");
     if (e.k === "avant") h += `<div class="cr-av">${CR.av.map((a, i) => `<button class="${a.on ? "on" : ""}" data-cr-av="${i}"><i></i><span>${esc(a.x)}</span></button>`).join("")}
-      <div class="cr-ajout"><input id="cr-av-n" placeholder="Ajouter une phrase à toi" enterkeyhint="done" maxlength="140"><button data-po="cr-av-plus" aria-label="Ajouter">+</button></div></div>`;
+      <div class="cr-ajout"><input id="cr-av-n" placeholder="Ajouter une phrase à toi" enterkeyhint="done" maxlength="140"><button data-po="cr-av-plus" aria-label="Ajouter"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button></div></div>`;
     h += '<div class="po-err" role="alert"></div>';
     q.innerHTML = h; q.classList.remove("cr-in"); void q.offsetWidth; q.classList.add("cr-in");
     crApercu(AP[e.k]);
@@ -622,7 +622,7 @@ html #E .cr-prog{flex:1;text-align:center}html #E .cr-prog span{display:block;fo
 html #E .cr-prog i{display:block;height:4px;margin:5px auto 0;max-width:180px;border-radius:9px;background:#DCE3EE;overflow:hidden}html #E .cr-prog b{display:block;height:100%;background:#22355B;border-radius:9px;transition:width .35s}
 html #E .cr-ap{flex:none;height:min(36vh,300px);display:flex;justify-content:center;margin:10px 0 4px}
 html #E .cr-ap .sp{width:min(78%,260px);max-height:none;pointer-events:none}
-html #E .cr-q{flex:none}html #E .cr-q.cr-in{animation:crIn .32s cubic-bezier(.2,.8,.2,1)}@keyframes crIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+html #E .cr-q{flex:0 1 auto;min-height:0;overflow-y:auto;padding:2px 4px 8px;margin:0 -4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}html #E .cr-q::-webkit-scrollbar{display:none}html #E .po-cree .po-bas{flex:none}html #E .cr-q.cr-in{animation:crIn .32s cubic-bezier(.2,.8,.2,1)}@keyframes crIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 html #E .po .cr-t{font-size:26px!important;margin-top:12px!important;text-align:left}
 html #E .po .cr-s{font-size:14px;color:#5B6475;margin:6px 0 12px}
 html #E .cr-champ{margin-top:0}html #E .cr-at{color:#8A93A3;font:400 16px Jost,sans-serif;margin-right:-6px}
@@ -656,7 +656,7 @@ html #E .sd-cadre iframe{position:absolute;left:0;top:0;width:390px;border:0;tra
 html #E .sd-cadre.pret iframe{opacity:1}
 /* la création : réalisations, adresse en 2 lignes, photos de poses, puces, phrase à soi */
 html #E .sp-real{display:flex;gap:5px}html #E .sp-real img{flex:1;min-width:0;aspect-ratio:1;border-radius:9px;object-fit:cover}
-html #E .cr-2{display:flex;gap:10px;margin-top:10px}html #E .cr-2 .po-champ{margin:0}html #E .cr-2 .po-champ:first-child{flex:0 0 38%}html #E .cr-2 .po-champ:last-child{flex:1;min-width:0}
+html #E .cr-2{display:flex;gap:10px;margin-top:10px}html #E .cr-2 .po-champ{margin:0}html #E .cr-2 .po-champ:first-child{flex:0 0 38%;min-width:0;max-width:38%}html #E .cr-2 .po-champ *{min-width:0}html #E .cr-2 .po-champ input{width:100%;box-sizing:border-box}html #E .cr-2 .po-champ:last-child{flex:1;min-width:0}
 html #E .cr-poses{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 html #E .cr-poses>div,html #E .cr-plus{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden}
 html #E .cr-poses>div img{width:100%;height:100%;object-fit:cover;display:block}
@@ -672,7 +672,7 @@ html #E .cr-ch button:active{transform:scale(.95)}html #E .cr-ch button.on{backg
 html #E .cr-oui+.cr-gr{margin-top:14px}
 html #E .cr-ajout{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-top:1px solid #EEF1F5}
 html #E .cr-ajout input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:15px;color:#1E1C1B;outline:none;padding:6px 0}
-html #E .cr-ajout button{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:#22355B;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+html #E .cr-ajout button{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:#22355B;color:#fff;padding:0;display:grid;place-items:center;cursor:pointer}
 /* « Maintenant, décore-le » : son site change de fond, de couleurs, d'écriture */
 html #E .cr-at-s{margin:-10px 0 0;font:400 14.5px/1.4 Jost,sans-serif;color:#5B6475;text-align:center}
 html #E .cr-mots{display:flex;gap:8px}
