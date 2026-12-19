@@ -76,7 +76,10 @@
 #E .av-pz .pz-h{display:block;max-width:100%;font-weight:400;font-size:9px;line-height:1.12;white-space:normal;font-variant-numeric:tabular-nums}
 #E .av-g3 .av-pz .pz-h{font-size:11px}
 #E .av-pz .pz-cache{display:none}
-#E .av-col.ferme .av-pz,#E .av-col.jc-ferme .av-pz{display:none}   /* 14/12 (D287) : un voile à peine plus foncé que le fond de l’écran */
+/* 19/12 (Marie : « j'ai écrit une pause le 18 et je la vois pas quand je suis sous 3 jours et quand je suis sous semaine. Je la vois que
+   quand je suis sur jour ») : ici, une règle du 15/12 cachait la pause dans une colonne « fermée » ou « complète » (maximum de clientes
+   atteint, journée fermée pour le site, ou brouillon des horaires différent du site). Elle datait de la pause automatique ; depuis le 16/12,
+   seule la pause qu'ELLE a posée se dessine (pz, plus bas) : elle se voit donc partout, comme en Jour, même sur une journée complète. */
 #E .av-hh i{position:absolute;right:3px;font:400 10px Jost,sans-serif;color:#7A716B;transform:translateY(-50%)}
 #E .av-col u{position:absolute;left:0;right:0;height:1px;background:rgba(28,43,75,.07);pointer-events:none}
 #E .av-col s{position:absolute;left:0;right:0;height:2px;background:var(--v-acc,#B5475E);pointer-events:none;z-index:2}
