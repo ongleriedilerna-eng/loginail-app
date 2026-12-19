@@ -18,6 +18,7 @@
   const LOC = /^https?:$/.test(location.protocol) && location.hostname !== "app.loginail.fr";
   const SITE = LOC ? "../" : "https://loginail.fr/", SITEO = LOC ? location.origin : "https://loginail.fr";
   const IMG = "loginail-app2/bienvenue/";
+  try { setTimeout(() => { new Image().src = IMG + "vitrine-attente.webp"; }, 2500); } catch (e) {}   /* la photo de Mon site sans site, prête avant qu'elle y aille */
   const CLE = "loginail-po";
   /* « Continuer avec Apple » : TOUJOURS affiché (Marie, 27/11 : « tu ne caches pas, tu mets »). Dans l'appli iPhone : la vraie fenêtre Apple (Face ID),
      outil @capacitor-community/apple-sign-in (dépôt loginail-iphone) + Supabase signInWithIdToken. Ailleurs (Safari) ou si ce n'est pas encore réglé :
@@ -420,7 +421,7 @@
   };
   /* --- son site en petit, pendant la création : sa photo, son nom, ses prestations (avec SES photos de poses, sinon celles de Loginail),
          ses réalisations, ses horaires, ses infos, ses règles, « Avant votre rendez-vous ». Ce qui manque encore est écrit en gris. --- */
-  const PH0 = IMG + "g-french-amande.webp", PHP = ["g-classique", "g-cerise-amande", "g-ombre-blanc", "g-beige-coffin", "g-bordeaux-court", "g-stiletto-nude"].map(n => IMG + n + ".webp");
+  const PH0 = IMG + "g-french-amande.webp", PHP = [1, 2, 3, 4, 5, 6].map(n => IMG + "m-" + n + ".webp");   /* 19/12 nuit : les 6 photos envoyées par Marie */
   const AVANT0 = ["Venez sans vernis ni semi-permanent, ou réservez une dépose en même temps.", "Ne coupez pas vos ongles avant une pose.", "Une allergie ? Dites-le-moi avant le rendez-vous.", "Une idée de modèle ? Envoyez-moi votre inspi en photo."];
   const REG0 = { acompte: true, montant: "15 €", retard: "10 min", annulation: "48 h avant", frais: "Rien" };
   const eur = v => +v > 0 ? `${String(+v).replace(".", ",")} €` : "";
@@ -470,10 +471,10 @@
     { k: "nom", t: "Le nom de ton salon", s: "Il s’affiche en grand en haut de ton site." },
     { k: "photo", t: "Ta plus belle photo", s: "Elle sera tout en haut de ton site. Une pose dont tu es fière.", tard: 1 },
     { k: "poses", t: "Tes photos de poses", s: "Elles illustrent tes prestations et tes réalisations. Enregistre-les depuis ton Instagram, puis choisis-les ici.", tard: 1 },
+    { k: "avis", t: "Tu as des avis Google ?", s: "Ta note s’affiche sur ton site : c’est ce qui rassure le plus une nouvelle cliente." },
     { k: "adr", t: "Ton adresse", s: "Pour le plan et l’itinéraire de tes clientes.", tard: 1 },
     { k: "tel", t: "Ton téléphone", s: "Tes clientes pourront t’appeler ou t’écrire.", tard: 1 },
     { k: "ig", t: "Ton Instagram", s: "Tes clientes voient tes poses et peuvent te suivre.", tard: 1 },
-    { k: "avis", t: "Tu as des avis Google ?", s: "Ta note s’affiche sur ton site : c’est ce qui rassure le plus une nouvelle cliente." },
     { k: "acompte", t: "Un acompte à la réservation ?", s: "Il est déduit du prix le jour du rendez-vous. C’est ce qui protège tes créneaux des lapins." },
     { k: "regles", t: "Retard et annulation", s: "Tes clientes le lisent avant de réserver." },
     { k: "avant", t: "Avant le rendez-vous", s: "Ce que tes clientes lisent avant de venir. Touche une phrase pour l’enlever." },
@@ -484,11 +485,27 @@
     CR.b = Object.assign({ source: "main", nom: "", prenom: "", rue: "", cp: "", ville: "", telephone: "", position: null, placeId: "", lienGoogle: "", horaires: null, note: null, nbAvis: 0, avis: [], photos: [], prestations: [] }, brouillon() || {});
     if (ESSAI && !CR.b.nom) Object.assign(CR.b, { nom: "Nails by " + (SD.prenom() || "Léa") });
     const ph = (CR.b.photos || []).map(p => p.url).filter(Boolean); CR.tete = ph[0] || ""; CR.poses = ph.slice(1, 9);
-    CR.i = 0; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); CR.reg = Object.assign({}, REG0, CR.b.regles || {}); };
-  function crApercu(k) { const ap = $(".cr-ap", E); if (!ap) return; ap.innerHTML = mini(CR.b, { tete: CR.tete, poses: CR.poses, reg: CR.reg });
-    const el = ap.querySelector(`[data-k="${k}"]`), inn = ap.querySelector(".sp-in"), sp = ap.querySelector(".sp"); if (!el) return;
-    const sec = el.closest(".sp-sec,.sp-carte,.sp-haut") || el; el.classList.add("sp-ici");
-    const y = k === "nom" || k === "photo" ? 0 : Math.max(0, Math.min(sec.offsetTop - 14, inn.scrollHeight - sp.clientHeight)); inn.style.transform = `translateY(${-y}px)`; }
+    CR.i = 0; CR.apY = null; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); CR.reg = Object.assign({}, REG0, CR.b.regles || {}); };
+  /* 19/12 nuit (Marie : « on devrait reprendre la photo Ton salon, comme ça elle change directement ») : pour le nom et la photo, l'aperçu est son vrai site,
+     celui de Mon site (« Ton salon »), qui prend son nom et sa photo à mesure ; il ne bouge pas tout seul (&fixe) */
+  const VIT = () => `${SITE}loginail-creer/pret.html?public&s=dilerna&apercu&vitrine=Ton%20salon&fixe`;
+  function crVit() { const ap = $(".cr-ap", E); if (!ap) return; let c = $(".cr-vit", ap);
+    if (!c) { ap.innerHTML = `<div class="cr-vit"><iframe src="${VIT()}" title="Ton site" tabindex="-1" loading="eager"></iframe></div>`; c = $(".cr-vit", ap);
+      const f = $("iframe", c), taille = () => { if (!c.isConnected) return; const k = c.clientWidth / 390; f.style.height = Math.round(c.clientHeight / k) + "px"; f.style.transform = `scale(${k})`; };
+      taille(); requestAnimationFrame(taille); f.addEventListener("load", () => { crVitDit(); setTimeout(() => { crVitDit(); c.classList.add("pret"); }, 350); }); }
+    crVitDit(); }
+  function crVitDit() { const f = $(".cr-vit iframe", E); if (!f || !f.contentWindow) return;
+    const v = ($("#cr-v", E) && ETS[CR.i].k === "nom" ? $("#cr-v", E).value : CR.b.nom) || "";
+    try { f.contentWindow.postMessage({ loginailVitrine: { nom: v.trim(), photo: CR.tete || "" } }, "*"); } catch (e) {} }
+  /* le reste : son mini-site ; les étapes d'un même bloc (infos pratiques ; acompte, retard, annulation, avant le rendez-vous) gardent la même place : rien ne ressaute */
+  const ANC = { tel: "adr", ig: "adr", acompte: "regles", avant: "regles" };
+  function crApercu(k) { const ap = $(".cr-ap", E); if (!ap) return; if (k === "nom" || k === "photo") return crVit();
+    ap.innerHTML = mini(CR.b, { tete: CR.tete, poses: CR.poses, reg: CR.reg });
+    const el = ap.querySelector(`[data-k="${k}"]`), an = ap.querySelector(`[data-k="${ANC[k] || k}"]`) || el, inn = ap.querySelector(".sp-in"), sp = ap.querySelector(".sp"); if (!el || !inn) return;
+    const sec = an.closest(".sp-sec,.sp-carte,.sp-haut") || an; el.classList.add("sp-ici");
+    const y = Math.max(0, sec.offsetTop - 14);   /* sans butée en bas : une phrase ajoutée plus bas ne fait plus remonter l'aperçu */
+    inn.style.transition = "none"; inn.style.transform = `translateY(${-(CR.apY == null ? y : CR.apY)}px)`; void inn.offsetWidth; inn.style.transition = "";
+    if (CR.apY !== y) requestAnimationFrame(() => { inn.style.transform = `translateY(${-y}px)`; }); CR.apY = y; }
   const AP = { photo: "photo", poses: "poses", adr: "adr", tel: "tel", ig: "ig", avis: "avis", acompte: "regles", regles: "regles", avant: "avant", nom: "nom" };
   const puces = (cle, val, lab) => `<div class="cr-gr">${lab ? `<span class="cr-lab">${lab}</span>` : ""}<div class="cr-ch">${CHOIX[cle].map(m => `<button class="${val === m ? "on" : ""}" data-cr-ch="${cle}" data-v="${m}">${m.replace(" avant", "")}</button>`).join("")}</div></div>`;
   function crRend() { const e = ETS[CR.i], b = CR.b, q = $(".cr-q", E); if (!q) return;
@@ -521,6 +538,7 @@
   E.addEventListener("input", ev => { if (PO.ecran !== "salon" || !CR.b) return; const k = ETS[CR.i].k, v = ev.target.value || "";
     if (k === "adr") { const el = $('.cr-ap [data-k="adr"]', E); if (!el) return; const t = [($("#po-sa", E) || {}).value, [($("#cr-cp", E) || {}).value, ($("#cr-ville", E) || {}).value].filter(x => x && x.trim()).join(" ")].filter(x => x && x.trim()).join(", ");
       el.textContent = t || "Ton adresse"; el.classList.toggle("sp-gris", !t); return; }
+    if (k === "nom") { clearTimeout(crApercu.t); crApercu.t = setTimeout(crVitDit, 120); return; }
     const t = k === "nom" ? ".sp-nom" : k === "tel" ? '[data-k="tel"]' : k === "ig" ? '[data-k="ig"]' : ""; const el = t && $(".cr-ap " + t, E); if (!el || ev.target.id !== "cr-v") return;
     el.textContent = v.trim() ? (k === "ig" ? "@" + v.trim().replace(/^@/, "") : v.trim()) : ({ nom: "Ton salon", tel: "Ton téléphone", ig: "Ton Instagram" })[k]; el.classList.toggle("sp-gris", !v.trim()); });
   E.addEventListener("click", ev => { if (PO.ecran !== "salon" || !CR.b) return;
@@ -532,7 +550,7 @@
     im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
       c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", q)); };
     im.onerror = () => { URL.revokeObjectURL(u); non(); }; im.src = u; });
-  async function crPhoto() { const f = this.files && this.files[0]; if (!f) return; try { CR.tete = await reduit(f, 1200, .82); crRend(); } catch (e) { $(".po-err", E).textContent = "Cette photo ne s’ouvre pas. Essaie une autre."; } }
+  async function crPhoto() { const f = this.files && this.files[0]; if (!f) return; try { CR.tete = await reduit(f, 1600, .88); crRend(); } catch (e) { $(".po-err", E).textContent = "Cette photo ne s’ouvre pas. Essaie une autre."; } }
   async function crPoses() { const L = [...(this.files || [])].slice(0, 8 - CR.poses.length); let rate = 0;
     for (const f of L) { try { CR.poses.push(await reduit(f, 900, .78)); } catch (e) { rate++; } }
     crRend(); if (rate) $(".po-err", E).textContent = rate > 1 ? `${rate} photos ne s’ouvrent pas.` : "Une photo ne s’ouvre pas."; }
@@ -622,6 +640,13 @@ html #E .cr-prog{flex:1;text-align:center}html #E .cr-prog span{display:block;fo
 html #E .cr-prog i{display:block;height:4px;margin:5px auto 0;max-width:180px;border-radius:9px;background:#DCE3EE;overflow:hidden}html #E .cr-prog b{display:block;height:100%;background:#22355B;border-radius:9px;transition:width .35s}
 html #E .cr-ap{flex:none;height:min(36vh,300px);display:flex;justify-content:center;margin:10px 0 4px}
 html #E .cr-ap .sp{width:min(78%,260px);max-height:none;pointer-events:none}
+html #E .po-cree.k-nom .cr-ap,html #E .po-cree.k-photo .cr-ap{height:min(44vh,350px)}
+html #E .po-cree.k-acompte .cr-ap,html #E .po-cree.k-regles .cr-ap,html #E .po-cree.k-avant .cr-ap{height:min(24vh,200px)}
+html #E .cr-ap .sp-in{padding-bottom:60vh}
+@media (max-height:620px){html #E .po-cree.k-nom .cr-ap,html #E .po-cree.k-photo .cr-ap{height:30vh}}
+html #E .cr-vit{position:relative;height:100%;aspect-ratio:390/650;border-radius:22px;overflow:hidden;background:#EAF1F9 url(loginail-app2/bienvenue/vitrine-attente.webp) center top/100% auto no-repeat;box-shadow:0 0 0 1px rgba(34,53,91,.08),0 20px 36px -22px rgba(34,53,91,.45)}
+html #E .cr-vit iframe{position:absolute;left:0;top:0;width:390px;border:0;transform-origin:0 0;opacity:0;transition:opacity .45s;pointer-events:none}
+html #E .cr-vit.pret iframe{opacity:1}
 html #E .cr-q{flex:0 1 auto;min-height:0;overflow-y:auto;padding:2px 4px 8px;margin:0 -4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}html #E .cr-q::-webkit-scrollbar{display:none}html #E .po-cree .po-bas{flex:none}html #E .cr-q.cr-in{animation:crIn .32s cubic-bezier(.2,.8,.2,1)}@keyframes crIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 html #E .po .cr-t{font-size:26px!important;margin-top:12px!important;text-align:left}
 html #E .po .cr-s{font-size:14px;color:#5B6475;margin:6px 0 12px}
@@ -648,9 +673,9 @@ html #E .cr-at-t{font:700 24px/1.15 LoginailTitre,Jost,sans-serif;color:#22355B;
 html #E .cr-attend .sp{flex:none;width:min(70%,250px);height:min(52vh,420px);animation:crRespire 2.4s ease-in-out infinite}
 @keyframes crRespire{50%{transform:scale(1.02)}}
 /* 19/12 nuit : Mon site = le vrai site de Marie (Ton salon), en petit */
-html #E .sd-cadre{position:relative;width:min(100%,300px);height:100%;max-height:520px;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#EAF1F9,#F6F8FB);box-shadow:0 0 0 1px rgba(34,53,91,.08),0 22px 40px -24px rgba(34,53,91,.45)}
-html #E .sd-cadre::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);background-size:250% 100%;animation:sdLueur 1.4s linear infinite;transition:opacity .4s}
-html #E .sd-cadre.pret::after{opacity:0;animation:none}
+html #E .sd-cadre{position:relative;width:min(100%,300px);height:100%;max-height:520px;border-radius:26px;overflow:hidden;background:#EAF1F9 url(loginail-app2/bienvenue/vitrine-attente.webp) center top/100% auto no-repeat;box-shadow:0 0 0 1px rgba(34,53,91,.08),0 22px 40px -24px rgba(34,53,91,.45)}
+/* 19/12 nuit (Marie : « ça affiche un carré blanc ») : la photo du site est là tout de suite, le vrai site se pose dessus quand il est prêt */
+
 @keyframes sdLueur{from{background-position:120% 0}to{background-position:-120% 0}}
 html #E .sd-cadre iframe{position:absolute;left:0;top:0;width:390px;border:0;transform-origin:0 0;opacity:0;transition:opacity .5s;pointer-events:none}
 html #E .sd-cadre.pret iframe{opacity:1}
@@ -679,7 +704,7 @@ html #E .cr-mots{display:flex;gap:8px}
 html #E .cr-mots span{padding:7px 14px;border-radius:99px;background:#fff;font:500 13px Jost,sans-serif;color:#8A93A3;box-shadow:0 0 0 1px #DCE3EE;transition:background .3s,color .3s,transform .3s}
 html #E .cr-mots span.on{background:#22355B;color:#fff;box-shadow:none;transform:scale(1.06)}
 html #E .cr-attend .sp{animation:none}
-html #E .sp,html #E .sp-carte,html #E .sp-res{transition:background .5s}html #E .po-cree.k-avant .cr-ap{height:min(20vh,170px)}
+html #E .sp,html #E .sp-carte,html #E .sp-res{transition:background .5s}
 html #E .sp.th1{background:#F7E3E8}html #E .sp.th1 .sp-carte{background:#FFF4F6}html #E .sp.th1 .sp-res{background:#B5475E}html #E .sp.th1 .sp-sec small{color:#B5475E}
 html #E .sp.th2{background:#1F1B1A}html #E .sp.th2 .sp-carte{background:#2C2624}html #E .sp.th2 .sp-nom{color:#F1E3D3}html #E .sp.th2 .sp-et{color:#BFAF9F}html #E .sp.th2 .sp-res{background:#C9A36A;color:#1F1B1A}html #E .sp.th2 .sp-sec small{color:#C9A36A}html #E .sp.th2 .sp-sec p,html #E .sp.th2 .sp-l{color:#F1E3D3!important;border-color:#3A3330}
 html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}html #E .sp.th3 .sp-nom{font-family:'Cherry Bomb One',Jost,sans-serif;color:#2F5D8C}html #E .sp.th3 .sp-res{background:#2F5D8C}html #E .sp.th3 .sp-sec small{color:#2F5D8C}
