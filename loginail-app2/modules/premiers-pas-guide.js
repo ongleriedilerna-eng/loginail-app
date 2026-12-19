@@ -6,6 +6,8 @@
    - 1 · Tes prestations : les prestations que presque tout le monde fait, à cocher ; prix et durée se changent d'un toucher ;
      « La tienne » EN HAUT : elle l'écrit, elle arrive cochée et le curseur passe dans son prix (Marie : « une autre, tu l'as mise en bas »).
      Rien n'est perdu entre deux (cochées, prix, durées). Pas de « semi-permanent pieds » (Marie : « des fois c'est pas ça »).
+   - 19/12 soir (Marie : « il faut aussi l'étape des horaires », « elle va dans Réglages pour ses autres réglages ») : 2 · Tes horaires
+     (les jours d'un toucher, De … à …, « Je ferme le midi » ; dans le même brouillon que Mon site › Horaires) ; à la fin, « Voir mes réglages ».
    - 2 · Tes clientes : la même fenêtre que Clientèle (contacts / fichier / à la main), egal-clientes.js.
    - 3 · Tes rendez-vous : « Les écrire » (une ligne par rendez-vous : Cliente | Jour | Heure) ou « Les dicter » (rdv-dicte.js).
      Les écrire : sous la case touchée, les propositions (ses clientes dès 2 lettres, les jours, les heures) ; un toucher = rempli + case d'après.
@@ -24,13 +26,16 @@
     coche: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     crayon: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
     micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
-    chev: '<path d="M9 5l7 7-7 7"/>'
+    chev: '<path d="M9 5l7 7-7 7"/>',
+    horloge: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
   };
   const ETAPES = [
-    { ico: "flacon", titre: "Tes prestations", phrase: "Tes poses, remplissages et leurs prix. Ton planning et ta dictée les reprennent tout seuls.", bouton: "Ajouter mes prestations", encore: "Ajouter une autre prestation" },
-    { ico: "clientes", titre: "Tes clientes", phrase: "Depuis ton téléphone, un fichier ou à la main. Rien à retaper.", bouton: "Ajouter mes clientes", pas: "pas1", encore: "En ajouter d’autres" },
-    { ico: "agenda", titre: "Tes rendez-vous déjà prévus", phrase: "Écris-les ou dicte-les. Les rappels SMS partiront tout seuls.", bouton: "Ajouter mes rendez-vous", pas: "pas2", encore: "En ajouter d’autres" }];
+    { k: "pr", ico: "flacon", titre: "Tes prestations", phrase: "Tes poses, remplissages et leurs prix. Ton planning et ta dictée les reprennent tout seuls.", bouton: "Ajouter mes prestations", encore: "Ajouter une autre prestation" },
+    { k: "ho", ico: "horloge", titre: "Tes horaires", phrase: "Tes jours et tes heures. Tes clientes réservent seulement dedans.", bouton: "Mettre mes horaires", encore: "Les changer" },
+    { k: "cl", ico: "clientes", titre: "Tes clientes", phrase: "Depuis ton téléphone, un fichier ou à la main. Rien à retaper.", bouton: "Ajouter mes clientes", pas: "pas1", encore: "En ajouter d’autres" },
+    { k: "rdv", ico: "agenda", titre: "Tes rendez-vous déjà prévus", phrase: "Écris-les ou dicte-les. Les rappels SMS partiront tout seuls.", bouton: "Ajouter mes rendez-vous", pas: "pas2", encore: "En ajouter d’autres" }];
   window.__ppEtapes = ETAPES;
+  const FIN = ETAPES.length;   /* 19/12 soir (Marie : « il faut aussi l'étape des horaires ») : 4 étapes, puis « Tout est prêt » */
   const RM = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 
   const st = document.createElement("style");
@@ -115,13 +120,33 @@ html body #E .fc .ppr-sug button{flex:none;height:40px;padding:0 15px;border-rad
 html body #E .fc .ppr-sug span{font-size:14px;color:#5B6478;padding:6px 4px}
 html body #E .fc .ppf-l b{word-break:normal;overflow-wrap:normal;hyphens:none}
 @media (max-width:360px){html body #E .fc .ppf-l{gap:7px;padding:9px 4px}html body #E .fc .ppf-l b{font-size:15px}html body #E .fc .ppf-du{padding:0 5px;font-size:13px}html body #E .fc .ppf-px{width:42px;font-size:14px}}
+html body #E .fc .pph-j{display:flex;gap:6px;margin:4px 0 14px}
+html body #E .fc .pph-d{flex:1;min-width:0;height:46px;border-radius:14px;background:#F3F6FA;color:#5B6478;font:500 15px Jost,sans-serif;border:0;padding:0;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+html body #E .fc .pph-d.on{background:#1C2B4B;color:#fff}
+html body #E .fc .pph-l{display:flex;align-items:center;gap:10px;background:#F3F6FA;border-radius:16px;padding:8px 10px 8px 16px;min-height:54px}
+html body #E .fc .pph-l b{font:500 16px Jost,sans-serif;color:#1C2B4B}
+html body #E .fc .pph-l input{flex:1;min-width:0;height:38px;border:0;border-radius:11px;background:#fff;font:500 16px Jost,sans-serif;color:#1C2B4B;text-align:center;padding:0 6px}
+html body #E .fc .pph-midi{margin-top:10px;background:#F3F6FA;border-radius:16px}
+html body #E .fc .pph-midi .pph-l{background:none}
+html body #E .fc .pph-m{justify-content:space-between;cursor:pointer}
+html body #E .fc .pph-sw{flex:none;width:51px;height:31px;border-radius:16px;background:#E3EAF3;position:relative;transition:background .2s}
+html body #E .fc .pph-sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.32,.72,0,1)}
+html body #E .fc .pph-midi.on .pph-sw{background:#1C2B4B}html body #E .fc .pph-midi.on .pph-sw::after{transform:translateX(20px)}
+html body #E .fc .pph-mh{display:none;padding-top:0}html body #E .fc .pph-midi.on .pph-mh{display:flex}
+html body #E .fc .pph-note{margin:12px 2px 0;font-size:14px;line-height:1.35;color:#5B6478;text-align:center}
+html body #E .fc .pph-err{margin:6px 0 0;min-height:18px;font-size:14px;color:#B3261E;text-align:center}
+html body #E .fc .pph .ppg-g{margin-top:6px}
+@media (max-width:360px){html body #E .fc .pph-j{gap:4px}html body #E .fc .pph-d{font-size:13.5px;height:42px}}
 html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
 @media (prefers-reduced-motion:reduce){html body #E .ppg,html body #E .ppg-p,html body #E .ppg-bar i::after{transition:none}html body #E .ppg-li,html body #E .ppr-neuve{animation:none}}`;
   document.head.appendChild(st);
 
   /* ---------- ce qui est déjà là (ses vraies données) ---------- */
   const fait = i => { const p = PP(); return !!(p && p.etat()[i]); };
-  const premier = () => { const i = [0, 1, 2].find(k => !fait(k)); return i === undefined ? 3 : i; };
+  const premier = () => { const i = ETAPES.findIndex((x, k) => !fait(k)); return i < 0 ? FIN : i; };
+  const HJ = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+  const horaires = () => { const b = (typeof brouillon === "function" && brouillon()) || {}; return b.horaires || (S.site && S.site.donnees && S.site.donnees.horaires) || []; };
+  const hm = t => { const [h, m] = String(t || "").split(":").map(Number); return hTxt(h * 60 + (m || 0)); };
   const JC = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
   const hTxt = m => `${Math.floor(m / 60)} h${m % 60 ? " " + String(m % 60).padStart(2, "0") : ""}`;
   const vraiesCli = () => (S.clientes || []).filter(c => !c.exemple);
@@ -129,9 +154,14 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     return (S.tous || []).concat(S.rdv || []).filter(r => r && !r.exemple && r.clientes && r.statut !== "annule" && new Date(r.debut) >= a && !vus.has(r.id) && vus.add(r.id))
       .sort((x, y) => new Date(x.debut) - new Date(y.debut)); };
   function liste(i) {
-    if (i === 0) { const L = typeof prestasDispo === "function" ? prestasDispo() : [];
+    const k = ETAPES[i].k;
+    if (k === "ho") { const H = horaires(), j = H.map((x, n) => x ? n : -1).filter(n => n >= 0); if (!j.length) return [];
+      const suite = j.every((n, q) => !q || n === j[q - 1] + 1) && j.length > 2, x = H[j[0]];
+      return [[suite ? `Du ${HJ[j[0]].toLowerCase()}. au ${HJ[j[j.length - 1]].toLowerCase()}.` : j.map(n => HJ[n]).join(", "), `${hm(x.d)} à ${hm(x.f)}`]]
+        .concat(x.pd ? [["Fermé le midi", `${hm(x.pd)} à ${hm(x.pf)}`]] : []); }
+    if (k === "pr") { const L = typeof prestasDispo === "function" ? prestasDispo() : [];
       return L.slice(0, 5).map(p => [p.nom, duree(+p.duree || 60) + (p.prix != null ? " · " + euros(p.prix) : "")]).concat(L.length > 5 ? [[`Et ${L.length - 5} autre${L.length > 6 ? "s" : ""}`, ""]] : []); }
-    if (i === 1) { const n = vraiesCli().length; return n ? [[`${n} cliente${n > 1 ? "s" : ""}`, "dans ta liste"]] : []; }
+    if (k === "cl") { const n = vraiesCli().length; return n ? [[`${n} cliente${n > 1 ? "s" : ""}`, "dans ta liste"]] : []; }
     const R = rdvAVenir(); return R.slice(0, 4).map(r => { const d = new Date(r.debut); return [nomRdv(r), `${JC[d.getDay()].replace(".", "")} ${d.getDate()} · ${hTxt(d.getHours() * 60 + d.getMinutes())}`]; })
       .concat(R.length > 4 ? [[`Et ${R.length - 4} autre${R.length > 5 ? "s" : ""}`, ""]] : []);
   }
@@ -140,15 +170,15 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   let G = null;   /* { z, n } */
   const sig = i => JSON.stringify([liste(i), fait(i)]);
   function page(i) {
-    if (i === 3) return `<div class="ppg-p fin" data-i="3"><div class="ppg-c"><div class="ppg-ico">${SV(IC.coche, 38, 2.2)}</div><h2>Tout est prêt</h2><p>Ton appli est à toi. Tu retrouves tout dans l’Accueil.</p></div><div class="ppg-b"><button class="ppg-g" data-ppg="fini">C’est parti</button></div></div>`;
-    const e = ETAPES[i], L = liste(i), ok = fait(i) && (L.length || i === 0);
-    return `<div class="ppg-p" data-i="${i}" data-sig="${esc(sig(i))}"><div class="ppg-c"><div class="ppg-ico">${SV(IC[e.ico], 34)}</div><div class="ppg-n">Étape ${i + 1} sur 3</div><h2>${e.titre}</h2><p>${e.phrase}</p>
+    if (i === FIN) return `<div class="ppg-p fin" data-i="${FIN}"><div class="ppg-c"><div class="ppg-ico">${SV(IC.coche, 38, 2.2)}</div><h2>Tout est prêt</h2><p>Acompte, rappels, fidélité : le reste se règle dans Réglages, quand tu veux.</p></div><div class="ppg-b"><button class="ppg-g" data-ppg="fini">C’est parti</button><button class="ppg-2" data-ppg="reglages">Voir mes réglages</button></div></div>`;
+    const e = ETAPES[i], L = liste(i), ok = fait(i) && (L.length || e.k === "pr");
+    return `<div class="ppg-p" data-i="${i}" data-sig="${esc(sig(i))}"><div class="ppg-c"><div class="ppg-ico">${SV(IC[e.ico], 34)}</div><div class="ppg-n">Étape ${i + 1} sur ${FIN}</div><h2>${e.titre}</h2><p>${e.phrase}</p>
       <div class="ppg-l">${L.map(x => `<div class="ppg-li"><span class="ok">${SV(IC.coche, 15, 2.6)}</span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></div>`).join("")}</div></div>
       <div class="ppg-b">${ok || (fait(i) && e.pas) ? `<button class="ppg-g" data-ppg="suite">Continuer</button><button class="ppg-2" data-ppg="ouvre">${e.encore}</button>`
         : `<button class="ppg-g" data-ppg="ouvre">${e.bouton}</button>${e.pas ? `<button class="ppg-2" data-ppg="pas">Je n’en ai pas encore</button>` : `<button class="ppg-2" style="visibility:hidden" tabindex="-1">.</button>`}`}</div></div>`;
   }
-  function barre() { if (!G) return; [...G.z.querySelectorAll(".ppg-bar i")].forEach((b, k) => b.classList.toggle("ok", G.n === 3 || fait(k)));
-    G.z.querySelector(".ppg-tard").style.visibility = G.n === 3 ? "hidden" : ""; }
+  function barre() { if (!G) return; [...G.z.querySelectorAll(".ppg-bar i")].forEach((b, k) => b.classList.toggle("ok", G.n === FIN || fait(k)));
+    G.z.querySelector(".ppg-tard").style.visibility = G.n === FIN ? "hidden" : ""; }
   function dessine(i, sens) {
     const P = G.z.querySelector(".ppg-pages"), vieux = P.querySelector(".ppg-p:not(.avant)"); G.n = i;
     P.insertAdjacentHTML("beforeend", page(i)); const nv = P.lastElementChild;
@@ -157,12 +187,12 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     barre();
   }
   /* ce qui vient d'être ajouté : la page se met à jour (sans bouger) */
-  function maj() { if (!G || !G.z.isConnected || G.n === 3) return; const P = G.z.querySelector(".ppg-pages"), v = P.querySelector(".ppg-p:not(.avant)"); if (!v) return;
+  function maj() { if (!G || !G.z.isConnected || G.n === FIN) return; const P = G.z.querySelector(".ppg-pages"), v = P.querySelector(".ppg-p:not(.avant)"); if (!v) return;
     if (v.dataset.sig !== sig(G.n)) v.outerHTML = page(G.n); barre(); }
   function ouvreGuide(i) {
     if (G && G.z.isConnected) { dessine(i == null ? premier() : i, 0); return; }
     const z = document.createElement("div"); z.className = "ppg"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Tes premiers pas");
-    z.innerHTML = `<div class="ppg-h"><div class="ppg-bar"><i></i><i></i><i></i></div><button class="ppg-tard" data-ppg="tard">Plus tard</button></div><div class="ppg-pages"></div>`;
+    z.innerHTML = `<div class="ppg-h"><div class="ppg-bar">${"<i></i>".repeat(FIN)}</div><button class="ppg-tard" data-ppg="tard">Plus tard</button></div><div class="ppg-pages"></div>`;
     E.appendChild(z); G = { z, n: 0 }; dessine(i == null ? premier() : i, 0);
     PP() && PP().note("guide");
     requestAnimationFrame(() => requestAnimationFrame(() => z.classList.add("on")));
@@ -172,8 +202,34 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     if (fini && PP()) PP().fini(); else PP() && PP().note("tard");
     setTimeout(() => z.remove(), RM() ? 0 : 520); try { rendu(); } catch (e) {}
   }
-  function suite() { const n = G.n; let k = n + 1; while (k < 3 && fait(k)) k++; dessine(Math.min(3, k), 1); }
+  function suite() { const n = G.n; let k = n + 1; while (k < FIN && fait(k)) k++; dessine(Math.min(FIN, k), 1); }
   window.__ppGuide = { ouvre: ouvreGuide, ferme: fermeGuide, maj };
+
+  /* ---------- 2 · Tes horaires : les jours d'un toucher, les heures une seule fois (comme la plupart des prothésistes) ---------- */
+  function feuilleHor() {
+    const H = horaires(), deja = H.some(Boolean), on = deja ? H.map(Boolean) : [false, true, true, true, true, true, false], x = H.find(Boolean) || {}, midi = !!x.pd;
+    ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Tes horaires</h3><p>Touche les jours où tu travailles.</p></div><div class="ppf-corps pph">
+      <div class="pph-j">${HJ.map((j, k) => `<button type="button" class="pph-d${on[k] ? " on" : ""}" data-k="${k}" aria-pressed="${on[k]}">${j}</button>`).join("")}</div>
+      <div class="pph-l"><b>De</b><input type="time" id="pph-de" value="${x.d || "09:00"}" step="900"><b>à</b><input type="time" id="pph-a" value="${x.f || "18:00"}" step="900"></div>
+      <div class="pph-midi${midi ? " on" : ""}"><div class="pph-l pph-m" data-ppg="hor-midi" role="button" onclick=""><b>Je ferme le midi</b><span class="pph-sw" role="switch" aria-checked="${midi}"></span></div>
+        <div class="pph-l pph-mh"><b>De</b><input type="time" id="pph-pd" value="${x.pd || "12:00"}" step="900"><b>à</b><input type="time" id="pph-pf" value="${x.pf || "14:00"}" step="900"></div></div>
+      <p class="pph-note">Un jour avec d’autres heures ? Tu le changeras après, jour par jour.</p>
+      <p class="pph-err" id="pph-err" aria-live="polite"></p>
+      <button class="ppg-g pret" data-ppg="hor-ok">Enregistrer mes horaires</button></div></div>`);
+  }
+  function enrHor() {
+    const fc = E.querySelector(".fc"); if (!fc) return; const v = id => (fc.querySelector(id) || {}).value || "", err = t => { fc.querySelector("#pph-err").textContent = t; };
+    const jours = [...fc.querySelectorAll(".pph-d")].map(b => b.classList.contains("on")), d = v("#pph-de"), f = v("#pph-a");
+    const midi = fc.querySelector(".pph-midi").classList.contains("on"), pd = v("#pph-pd"), pf = v("#pph-pf");
+    if (!jours.some(Boolean)) return err("Touche au moins un jour.");
+    if (!d || !f || f <= d) return err("L’heure de fin doit être après le début.");
+    if (midi && !(pd > d && pf < f && pd < pf)) return err("Ta pause du midi doit être dans ta journée.");
+    const b = (typeof brouillon === "function" && brouillon()) || {};
+    b.horaires = jours.map(o => o ? Object.assign({ d, f }, midi ? { pd, pf } : {}) : null);
+    try { localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (x) { return err("Ça n’a pas marché, réessaie."); }
+    if (S.site && S.site.donnees) S.site.donnees.horaires = b.horaires;
+    ferme(); try { rendu(); } catch (x) {} maj(); dit("Horaires enregistrés");
+  }
 
   /* ---------- 1 · Tes prestations ---------- */
   const COURANTES = [["Pose gel", 45, 90], ["Remplissage gel", 35, 90], ["Pose capsules", 55, 120], ["Gainage", 40, 60], ["Semi-permanent", 30, 45], ["Manucure", 25, 45], ["Dépose", 15, 30]];
@@ -320,6 +376,8 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     const t = e.target; if (!DANS(t)) return;
     const s = t.closest(".ppr-sug button");
     if (s) { e.stopPropagation(); const S2 = s.closest(".ppr-sug"), l = S2.previousElementSibling, inp = l && l.querySelector(`[data-ppr="${S2.dataset.k}"]`); if (inp) rempli(inp, s.dataset.pps, s.dataset.ppid); return; }
+    const jd = t.closest(".fc .pph-d");
+    if (jd) { e.stopPropagation(); const on = !jd.classList.contains("on"); jd.classList.toggle("on", on); jd.setAttribute("aria-pressed", on); return; }
     const r = t.closest(".fc .ppf-l");
     if (r) { if (t.closest(".ppf-px,.ppf-du")) return; e.stopPropagation(); const x = PRL[+r.dataset.ppl]; if (!x) return; x.on = !x.on; r.classList.toggle("on", x.on);
       const [n, txt] = btnPr(), b = E.querySelector("#ppf-ok"); if (b) { b.classList.toggle("pret", n > 0); b.textContent = txt; } return; }
@@ -327,11 +385,16 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     const a = b.dataset.ppg;
     if (a === "tard") fermeGuide(false);
     else if (a === "fini") fermeGuide(true);
+    else if (a === "reglages") { fermeGuide(true); S.onglet = "re"; try { rendu(); } catch (x) {} }
+    else if (a === "hor-ok") enrHor();
+    else if (a === "hor-midi") { const m = b.closest(".pph-midi"), on = !m.classList.contains("on"); m.classList.toggle("on", on); m.querySelector(".pph-sw").setAttribute("aria-checked", on); }
     else if (a === "suite") suite();
     else if (a === "pas") { PP() && PP().note(ETAPES[G.n].pas); suite(); }
     else if (a === "ouvre") { const n = G ? G.n : 0;
-      if (n === 0) feuillePr();
-      else if (n === 1) cache("pp-b", "s5", "plusieurs").click();   /* la fenêtre de Clientèle (egal-clientes.js) : elle se souvient de ce bouton, il reste là */
+      const k = ETAPES[n].k;
+      if (k === "pr") feuillePr();
+      else if (k === "ho") feuilleHor();
+      else if (k === "cl") cache("pp-b", "s5", "plusieurs").click();   /* la fenêtre de Clientèle (egal-clientes.js) : elle se souvient de ce bouton, il reste là */
       else feuilleRdv(); }
     else if (a === "pr-plus") ajoutePr();
     else if (a === "pr-ok") enrPr(b);
@@ -358,7 +421,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   });
 
   /* ---------- quand : après la visite (une seule fois), et quand ce qu'elle ajoute change ---------- */
-  document.addEventListener("loginail-visite-finie", () => { const p = PP(); if (!p || !p.montre() || p.lit().guide || p.lit().tard || premier() === 3) return; setTimeout(() => ouvreGuide(), 450); });
+  document.addEventListener("loginail-visite-finie", () => { const p = PP(); if (!p || !p.montre() || p.lit().guide || p.lit().tard || premier() === FIN) return; setTimeout(() => ouvreGuide(), 450); });
   /* une fenêtre qui se ferme (import, dictée…) : la page du guide se remet à jour */
   new MutationObserver(() => { if (G) setTimeout(maj, 60); }).observe(E, { attributes: true, attributeFilter: ["class"] });
   new MutationObserver(ms => { if (G && ms.some(m => [...m.removedNodes].some(n => n.classList && n.classList.contains("dc")))) setTimeout(maj, 300); }).observe(E, { childList: true });

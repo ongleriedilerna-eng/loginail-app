@@ -689,9 +689,13 @@ html.v9 #E .v9-mc-b{display:block;width:100%;min-height:56px;border:0;background
 html.v9 #E .v9-mc-b:active{background:#F1F5FA}
 html.v9 #E .v9-mc-rouge .v9l b,html.v9 #E .v9-mc-rouge .v9l-ico{color:#C2413B!important}
 /* 17/12 soir : les 7 choses de Loginail Plus sur la carte du haut de Réglages (v9.js), sans abonnement */
-html.v9 #E .pro-carte.v9-plus .p7{list-style:none;margin:14px 0 2px;padding:0;display:flex;flex-direction:column;gap:10px}
-html.v9 #E .pro-carte.v9-plus .p7 li{display:flex;align-items:center;gap:12px;font:400 15.5px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);text-align:left}
-html.v9 #E .pro-carte.v9-plus .p7 i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;background:var(--n9-past,#E6F1FB);color:var(--n9-bleu,#2F4C7A)}   /* comme les icônes des lignes (.v9l-ico) : la couleur de l'appli */
+html.v9 #E .pro-carte.v9-plus .p7{list-style:none;margin:12px 0 2px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+html.v9 #E .pro-carte.v9-plus .p7 li{display:flex;align-items:center;gap:8px;min-width:0;font:400 14.5px/1.2 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);text-align:left}
+html.v9 #E .pro-carte.v9-plus .pro-prix b{font-weight:600}
+html.v9 body #E .vue[data-p="re"] .pro-carte.v9-plus{padding:18px 18px 16px!important}
+html.v9 body #E .pro-carte.v9-plus .pro-b{margin-top:12px!important}
+@media (max-width:350px){html.v9 #E .pro-carte.v9-plus .p7{gap:8px 6px}html.v9 #E .pro-carte.v9-plus .p7 li{font-size:13px;gap:5px;letter-spacing:-.01em}html.v9 #E .pro-carte.v9-plus .p7 i{width:22px!important;height:22px!important;border-radius:7px!important}html.v9 #E .pro-carte.v9-plus .p7 i svg{width:14px;height:14px}}
+html.v9 #E .pro-carte.v9-plus .p7 i{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-style:normal;background:var(--n9-past,#E6F1FB);color:var(--n9-bleu,#2F4C7A)}   /* comme les icônes des lignes (.v9l-ico) : la couleur de l'appli */
 html.v9 #E .v9sh h3{font:700 22px/1.15 LoginailTitre,Jost,sans-serif;margin:4px 40px 2px 0;color:var(--n9-nuit,#1C2B4B);text-align:left}
 html.v9 #E .v9sh-s{color:var(--n9-gris,#6E7A8E);margin:0 0 16px;font-size:15px}
 /* 10/12 (Marie, captures de « L'agenda suit mes horaires », « SMS d'anniversaire »… : la croix et la case blanche mordaient sur le titre) :

@@ -237,7 +237,7 @@ html body #E#E.ecran.ouv-cache.ouv-go{opacity:1;transform:none;transition:opacit
 @media (prefers-reduced-motion:reduce){.ouv .lg{animation:none;opacity:1}}
 /* 18/12 (D339, Marie) : UN SEUL LOGINAIL. La pilule et le mot aux proportions de la maquette validée (site/idees/ouverture-accueil-1812 : pilule 112 px, 16 px au-dessus du mot).
    À la 1re ouverture (pas de compte), le mot ne s'envole plus avec la pilule : il glisse se poser sur le LOGINAIL de la 1re page (voir accueil() plus bas) ; à l'arrivée, l'ouverture disparaît d'un coup (aucun fondu, donc jamais deux mots). */
-.ouv .lg{width:112px}.ouv-bloc{gap:16px}
+.ouv .lg{width:72px}.ouv-bloc{gap:12px}   /* 19/12 soir (Marie : « il est vraiment beaucoup trop gros », « l'écriture LOGINAIL est top ») : la pilule passe de 112 à 72 px, le mot ne change pas */
 .ouv.oa-fin{visibility:hidden!important;transition:none!important}
 </style>
 </head>
@@ -286,7 +286,7 @@ function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(
 <script defer src="loginail-app2/modules/photos-coffre.js?v=coffre1712"></script><!-- 17/12 : les photos du site vont dans le coffre (plus « Plus de place sur ce téléphone ») ; AVANT monsite.js -->
 <script defer src="loginail-app2/modules/fleche-retour.js?v=bords1612"></script>
 <script defer src="loginail-app2/modules/nouveau-rdv.js?v=rdvglisse1812"></script>
-<script defer src="loginail-app2/modules/exemples.js?v=tout0912"></script>
+<script defer src="loginail-app2/modules/exemples.js?v=fiches1912"></script>
 <script defer src="loginail-app2/modules/ronds.js?v=1711sc"></script>
 <script defer src="loginail-app2/modules/monsite.js?v=un1912"></script>
 <script defer src="loginail-app2/modules/photo-cadre.js?v=bleu1612"></script>
@@ -349,7 +349,7 @@ function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(
 <script defer src="loginail-app2/modules/fete-du-jour.js?v=r0412a"></script>
 <script defer src="loginail-app2/modules/abonnement.js?v=restaurer1712"></script>
 <script defer src="loginail-app2/modules/creer-site.js?v=bleu1612"></script>
-<script defer src="loginail-app2/modules/premiers-pas.js?v=guide1912"></script>
+<script defer src="loginail-app2/modules/premiers-pas.js?v=guide1912b"></script>
 <script defer src="loginail-app2/modules/rdv-dicte.js?v=pile1612"></script>
 <script defer src="loginail-app2/modules/premiere-ouverture.js?v=accueil1812d"></script>
 <script defer src="loginail-app2/modules/pro.js?v=0512g"></script>
@@ -369,8 +369,8 @@ function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(
 <!-- 04/12 (D210, v9) : Mon site redevient simple (aperçu en petit rectangle + 2 boutons) : le téléphone 3D (monsite-3d.js) n est plus chargé -->
 <script defer src="loginail-app2/modules/typo-ciel.js?v=gs0312"></script>
 <script defer src="loginail-app2/modules/visite.js?v=guide1912"></script>
-<script defer src="loginail-app2/modules/v9.js?v=prenom1812"></script>
-<script defer src="loginail-app2/modules/v9-ecrans.js?v=tri1712"></script>
+<script defer src="loginail-app2/modules/v9.js?v=plus1912"></script>
+<script defer src="loginail-app2/modules/v9-ecrans.js?v=plus1912"></script>
 <script defer src="loginail-app2/modules/presta-glisse.js?v=pgfluide1612"></script>
 <script defer src="loginail-app2/modules/glisse-paye.js?v=gp1612"></script>
 <script defer src="loginail-app2/modules/v9-planning.js?v=cad1412"></script>
@@ -384,7 +384,7 @@ function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(
 <script defer src="loginail-app2/modules/egal-site-reglages.js?v=logo1712"></script>
 <script defer src="loginail-app2/modules/couleur-1er.js?v=c1a-0912"></script>
 <script defer src="loginail-app2/modules/egal-clientes.js?v=imp1812"></script>
-<script defer src="loginail-app2/modules/premiers-pas-guide.js?v=guide1912"></script><!-- 19/12 (D345) : les premiers pas guidés, plein écran (après premiers-pas, rdv-dicte, egal-clientes) -->
+<script defer src="loginail-app2/modules/premiers-pas-guide.js?v=guide1912b"></script><!-- 19/12 (D345) : les premiers pas guidés, plein écran (après premiers-pas, rdv-dicte, egal-clientes) -->
 <script defer src="loginail-app2/modules/egal-planning.js?v=bugs1712"></script>
 <script defer src="loginail-app2/modules/fleches-reglages.js?v=gris0912b"></script>
 <script defer src="loginail-app2/modules/fix-planning.js?v=bulle1512"></script>
@@ -411,7 +411,7 @@ function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(
 <script defer src="loginail-app2/modules/historique.js?v=court3s1812b"></script>
 <script defer src="loginail-app2/modules/perso-visible.js?v=pv1212c"></script>
 <!-- 15/12 (Marie) : une couleur par prestation et par rendez-vous perso (Mes prestations + Planning) -->
-<script defer src="loginail-app2/modules/couleurs-presta.js?v=glisse1812"></script>
+<script defer src="loginail-app2/modules/couleurs-presta.js?v=une1912"></script>
 <!-- 12/12 (D267) : Mon site › Mes prestations / Mes réalisations : « Sur ton site », le design de la partie, en bas de la fenêtre (chargé après contenu.js, liste-unique.js, vernis-photo.js) -->
 <script defer src="loginail-app2/modules/designs-site.js?v=choix1712"></script>
 <!-- 12/12 : Mon site › « Mes réservations » (réservation en ligne, mois ouverts, fermer quelques jours, clientes par jour) + carte de l'Accueil « Janvier est fermé » (chargé après v9-ecrans.js, urssaf.js, resa-coupee.js) -->

@@ -27,7 +27,9 @@
   let bravoIci = false;
   const vraies = l => (l || []).some(x => !x.exemple);
   const nPresta = () => { try { return (typeof prestasDispo === "function" ? prestasDispo() : S.prestations || []).length; } catch (e) { return 0; } };
-  const etat = () => { const o = lit(); return [nPresta() > 0, vraies(S.clientes) || !!o.pas1, vraies((S.tous || []).concat(S.rdv || [])) || !!o.pas2]; };
+  /* 19/12 soir : + Tes horaires (2e étape) */
+  const horOk = () => { const b = (typeof brouillon === "function" && brouillon()) || {}; return (b.horaires || (S.site && S.site.donnees && S.site.donnees.horaires) || []).some(Boolean); };
+  const etat = () => { const o = lit(); return [nPresta() > 0, horOk(), vraies(S.clientes) || !!o.pas1, vraies((S.tous || []).concat(S.rdv || [])) || !!o.pas2]; };
   const montre = () => { if (!S.user) return false; const o = lit(); if (o.ferme) return false;
     if (bravoIci) return true; if (o.fini) return false; return !S.site || neuf(); };
 
@@ -39,19 +41,20 @@
     ["Importe tes clientes", "Depuis tes contacts, un fichier ou à la main. Rien à retaper.", `<button class="pp-b" data-s5="plusieurs">Importer mes clientes</button>${PASSE("pas1")}`, "Tes clientes sont là"],
     ["Note tes rendez-vous déjà prévus", "Ceux de ton ancien agenda : tout est au même endroit, les rappels SMS partent tout seuls.", `<button class="pp-b" data-a="recopie">Dicter mes rendez-vous</button>${PASSE("pas2")}`, "Tes rendez-vous sont là"]];
   const ICO = ['<path d="M10 3h4v4h-4z"/><path d="M8.5 7h7l1.5 3v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9z"/><path d="M7 13h10"/>',
+    '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 5.2a3.3 3.3 0 0 1 0 6.6M18 14.8c1.9.6 3.1 2.3 3.5 5.2"/>',
     '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>'];
-  const COURT = ["Tes prestations", "Tes clientes", "Tes rendez-vous"];
+  const COURT = ["Tes prestations", "Tes horaires", "Tes clientes", "Tes rendez-vous"], N = COURT.length;
   const carte = () => {
     const f = etat(), n = f.filter(Boolean).length;
-    if (n === 3) { if (!lit().fini) { bravoIci = true; note("fini"); }
-      return `<div class="pp pp-bravo" data-pp-carte><div class="pp-h"><h3>Bravo !</h3>${X}</div><div class="pp-bar">${"<i class=\"ok\"></i>".repeat(3)}</div>
-        <p class="pp-fin">Tes prestations, ta clientèle et ton planning sont prêts. Tout se passe ici maintenant.</p></div>`; }
+    if (n === N) { if (!lit().fini) { bravoIci = true; note("fini"); }
+      return `<div class="pp pp-bravo" data-pp-carte><div class="pp-h"><h3>Bravo !</h3>${X}</div><div class="pp-bar">${"<i class=\"ok\"></i>".repeat(N)}</div>
+        <p class="pp-fin">Tes prestations, tes horaires, ta clientèle et ton planning sont prêts. Tout se passe ici maintenant.</p></div>`; }
     const act = f.indexOf(false);
-    return `<div class="pp" data-pp-carte data-pp="reprend" role="button" tabindex="0" onclick=""><div class="pp-h"><h3>Tes premiers pas</h3><span>${n} sur 3</span>${X}</div>
+    return `<div class="pp" data-pp-carte data-pp="reprend" role="button" tabindex="0" onclick=""><div class="pp-h"><h3>Tes premiers pas</h3><span>${n} sur ${N}</span>${X}</div>
       <div class="pp-bar">${f.map(x => `<i${x ? ' class="ok"' : ""}></i>`).join("")}</div>
       <div class="pp-suite"><span class="pp-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICO[act]}</svg></span>
-      <div class="pp-t"><b>${COURT[act]}</b><small>Étape ${act + 1} sur 3</small></div><span class="pp-rep">Reprendre</span></div></div>`; };
+      <div class="pp-t"><b>${COURT[act]}</b><small>Étape ${act + 1} sur ${N}</small></div><span class="pp-rep">Reprendre</span></div></div>`; };
 
   const st = document.createElement("style");
   st.textContent = `

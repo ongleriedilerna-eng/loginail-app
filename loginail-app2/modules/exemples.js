@@ -5,7 +5,11 @@
    pas de numéro (aucun SMS), pas dans son bilan ni sa caisse, pas dans la story de ses dispos.
    Elle peut les ouvrir, les déplacer, les supprimer comme des vraies (gardé sur ce téléphone).
    Elles partent TOUTES SEULES dès sa 1re vraie cliente (et ne reviennent jamais : exemples_finis dans son compte).
-   Comment : on se glisse devant sb.from(...) pour « clientes », « rendez_vous » et « tickets » :
+   19/12 soir (Marie : « tu mets des faux numéros, tu remplis une fausse fiche, des anciennes visites… c'est plus rempli », + ses photos de poses) :
+     chaque cliente d'exemple a un numéro (série réservée aux films et séries par l'ARCEP : 06 39 98 xx xx, personne ne l'a), « Ce que je sais » rempli,
+     2 ou 3 anciennes visites (venues, dans son historique et sa fidélité) et ses poses en photo (loginail-app2/exemples/, jamais envoyées).
+     Leurs rendez-vous gardent la couleur de l'appli (couleurs-presta.js : une seule couleur au début).
+   Comment : on se glisse devant sb.from(...) pour « clientes », « rendez_vous », « tickets » et « photos_clientes » (+ les liens des photos) :
    lecture → on ajoute les exemples ; écriture sur un exemple → faite ici, jamais envoyée. */
 (function () {
   const PFX = "exemple-", est = x => typeof x === "string" && x.indexOf(PFX) === 0;
@@ -23,17 +27,34 @@
 
   /* ---------- les exemples ---------- */
   const H = [[9, 0, 90, "Pose gel", 55], [11, 0, 75, "Remplissage", 45], [14, 30, 45, "Semi-permanent mains", 30]];
+  /* leurs fiches : [téléphone, anniversaire, « Ce que je sais »] (le format de fiche.js : {v, s:[{q, r, p}]}) */
+  const FICHE = [
+    ["06 39 98 00 11", "1994-03-12", [["travail", "Infirmière"], ["animal", "oui", "chat, Mochi"], ["boisson", "Café"], ["papote", "oui"], ["forme", "Amande"], ["longueur", "Longs"], ["paillettes", "oui"], ["connue", "Instagram"]]],
+    ["06 39 98 00 22", "1988-07-02", [["couple", "oui", "Thomas"], ["enfants", "oui", "Inès et Léo"], ["boisson", "Thé"], ["creneau", "Samedi"], ["forme", "Carrée"], ["couleur", "Rouge"], ["paiement", "Carte"], ["connue", "Une amie"]]],
+    ["06 39 98 00 33", "2001-11-25", [["travail", "Étudiante"], ["vacances", "oui", "Grèce en août"], ["sport", "oui", "yoga"], ["boisson", "Eau"], ["forme", "Ronde"], ["longueur", "Courts"], ["nailart", "oui"], ["connue", "TikTok"]]]];
+  /* leurs anciennes visites : [cliente, il y a … jours, heure, minutes, durée, prestation, prix] */
+  const AVANT = [[1, 21, 10, 0, 75, "Remplissage", 45], [1, 42, 10, 0, 75, "Remplissage", 45], [1, 63, 9, 30, 90, "Pose gel", 55],
+    [2, 28, 15, 0, 75, "Remplissage", 45], [2, 56, 14, 0, 90, "Pose gel", 55], [3, 30, 17, 30, 45, "Semi-permanent mains", 30], [3, 61, 18, 0, 45, "Semi-permanent mains", 30]];
+  /* leurs poses en photo : [cliente, image, il y a … jours] */
+  const POSES = [[1, 1, 21], [1, 3, 42], [1, 7, 63], [2, 2, 28], [2, 8, 56], [3, 4, 30], [3, 5, 30], [3, 6, 61]];
+  const IMGEX = "loginail-app2/exemples/", PH = "exemple/";
+  const ilya = (j, h, m) => { const d = new Date(); d.setDate(d.getDate() - j); d.setHours(h || 12, m || 0, 0, 0); return d; };
   const parties = o => o.parties || [];
   function clientes() { const o = lit(), l = [];
     for (let i = 1; i <= 3; i++) { const id = PFX + i; if (parties(o).includes(id)) continue;
-      l.push(Object.assign({ id, pro_id: uid(), prenom: "Cliente", nom: "d’exemple " + i, telephone: null, email: null, anniversaire: null,
-        notes: "Une fiche pour te montrer l’appli. Elle part toute seule dès ta 1re vraie fiche.", cree_le: new Date().toISOString(), exemple: true }, (o.cl || {})[id] || {})); }
+      const [tel, anniv, sais] = FICHE[i - 1];
+      l.push(Object.assign({ id, pro_id: uid(), prenom: "Cliente", nom: "d’exemple " + i, telephone: tel, email: null, anniversaire: anniv,
+        notes: JSON.stringify({ v: 1, t: "", s: sais.map(([q, r, p]) => Object.assign({ q, r }, p ? { p } : {})), fp: 0, d: [], av: "" }), cree_le: ilya(70).toISOString(), exemple: true }, (o.cl || {})[id] || {})); }
     return l; }
   function rdvs() { const o = lit(), l = [], j = new Date(), cl = clientes();
     H.forEach(([h, m, d, t, p], k) => { const id = PFX + "r" + (k + 1), cid = PFX + (k + 1); if (parties(o).includes(id) || parties(o).includes(cid)) return;
       const deb = new Date(j); deb.setHours(h, m, 0, 0);
       l.push(Object.assign({ id, pro_id: uid(), cliente_id: cid, prestation_id: null, titre: t, debut: deb.toISOString(), fin: new Date(deb.getTime() + d * 6e4).toISOString(),
         prix: p, statut: "prevu", source: null, acompte: null, acompte_paye: false, note: null, cree_le: deb.toISOString(), exemple: true }, (o.rv || {})[id] || {})); });
+    AVANT.forEach(([c, j, h, m, d, t, p], k) => { const id = PFX + "v" + (k + 1), cid = PFX + c; if (parties(o).includes(id) || parties(o).includes(cid)) return;
+      const deb = ilya(j, h, m);
+      l.push(Object.assign({ id, pro_id: uid(), cliente_id: cid, prestation_id: null, titre: t, debut: deb.toISOString(), fin: new Date(deb.getTime() + d * 6e4).toISOString(),
+        prix: p, statut: "fini", source: null, acompte: null, acompte_paye: false, note: null, cree_le: deb.toISOString(), exemple: true }, (o.rv || {})[id] || {})); });
     (o.neufs || []).forEach(r => { if (!parties(o).includes(r.id) && !parties(o).includes(r.cliente_id)) l.push(Object.assign({}, r, (o.rv || {})[r.id] || {})); });
     l.forEach(r => { const c = cl.find(x => x.id === r.cliente_id); r.clientes = c ? { id: c.id, prenom: c.prenom, nom: c.nom, telephone: null } : null; r.prestations = null; });
     return l; }
@@ -48,8 +69,30 @@
   const rep = (rows, c) => ({ data: c.un ? (rows[0] || null) : rows, error: null, count: null, status: 200, statusText: "OK" });
   const OPS = ["eq", "neq", "gt", "gte", "lt", "lte", "in", "is"], REFS = ["id", "cliente_id", "rendez_vous_id"];
 
+  /* leurs poses en photo : lues ici, jamais envoyées ; « Supprimer » une photo d'exemple l'enlève de ce téléphone seulement */
+  function photos(cid) { const o = lit(); return POSES.filter(([c, im, j], k) => PFX + c === cid && !parties(o).includes(PFX + "ph" + (k + 1)))
+    .map(([c, im, j]) => ({ id: PFX + "ph" + (POSES.findIndex(x => x[1] === im) + 1), pro_id: uid(), cliente_id: cid, rendez_vous_id: null, chemin: PH + "pose-" + im + ".webp", cree_le: ilya(j, 18).toISOString(), exemple: true })); }
+  function photosEx(b) { const f = [];
+    return new Proxy(b, { get(t, k) {
+      if (k === "then") { const cid = (f.find(x => x[0] === "cliente_id") || [])[1], id = (f.find(x => x[0] === "id") || [])[1];
+        if (actif() && est(cid) && f.op !== "delete" && f.op !== "insert") return (ok, ko) => Promise.resolve({ data: photos(cid), error: null }).then(ok, ko);
+        if (est(id) && f.op === "delete") { const o = lit(); o.parties = parties(o).concat([id]); ecrit(o); return (ok, ko) => Promise.resolve({ data: null, error: null }).then(ok, ko); }
+        if (f.op === "insert" && est(cid)) return (ok, ko) => Promise.resolve({ data: null, error: null }).then(ok, ko);
+        return t.then.bind(t); }
+      const v = t[k]; if (typeof v !== "function") return v;
+      return (...a) => { if (k === "eq") f.push([a[0], a[1]]); if (k === "delete") f.op = "delete";
+        if (k === "insert") { f.op = "insert"; const r0 = Array.isArray(a[0]) ? a[0][0] : a[0]; if (r0 && est(r0.cliente_id)) f.push(["cliente_id", r0.cliente_id]); }
+        const r = v.apply(t, a); return r && typeof r === "object" && typeof r.then === "function" ? new Proxy(r, this) : r; }; } }); }
+  if (sb.storage && sb.storage.from) { const st0 = sb.storage.from.bind(sb.storage);
+    sb.storage.from = function (bucket) { const o = st0(bucket), cs = o.createSignedUrls && o.createSignedUrls.bind(o), rm = o.remove && o.remove.bind(o), ex = x => String(x || "").indexOf(PH) === 0;
+      if (cs) o.createSignedUrls = async (ch, tps) => { const l = ch || [], vrais = l.filter(x => !ex(x)), r = vrais.length ? await cs(vrais, tps) : { data: [], error: null };
+        return Object.assign({}, r, { data: (r.data || []).concat(l.filter(ex).map(x => ({ path: x, signedUrl: IMGEX + x.slice(PH.length), error: null }))) }); };
+      if (rm) o.remove = async l => { const v = (l || []).filter(x => !ex(x)); return v.length ? rm(v) : { data: [], error: null }; };
+      return o; }; }
+
   const from0 = sb.from.bind(sb);
   sb.from = function (table) { const b = from0(table);
+    if (table === "photos_clientes") return photosEx(b);
     if (table !== "clientes" && table !== "rendez_vous" && table !== "tickets") return b;
     return enveloppe(b, { table, op: null, sel: "", f: [], ex: [], reel: true, autres: false, un: null, ordre: [], payload: null }); };
   function enveloppe(b, c) {

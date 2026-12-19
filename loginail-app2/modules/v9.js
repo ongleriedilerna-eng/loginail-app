@@ -462,14 +462,16 @@ html.v9 body #E .pro-carte.v9-plus .pro-b{position:static!important;display:bloc
       pc.classList.add("v9-plus");
       const bt = pc.querySelector(".pro-b"), px = pc.querySelector(".pro-prix"), pp = pc.querySelector("p");
       if (bt && px && /7 jours gratuits/.test(px.textContent) && /Activer/.test(bt.textContent)) {
-        px.textContent = "49,99 € par mois, sans engagement"; bt.textContent = "Essayer 7 jours gratuits"; }
+        px.innerHTML = "49,99 € par mois, <b>sans engagement</b>"; bt.textContent = "Essayer 7 jours gratuits"; }
       /* 17/12 soir (Marie : « 4 fonctions, c'est vraiment pas assez » ; puis « Oui, code tout ») : la carte disait seulement « Ton site en ligne,
          les réservations, les rappels par SMS et les cartes cadeaux », on croyait que Plus = 4 choses. Elle montre maintenant les 7 choses de Plus,
          chacune avec l'icône de sa ligne dans l'appli. Pas sur la carte « Tu as Loginail Plus » (.est). */
       if (!pc.classList.contains("est") && !pc.querySelector(".p7")) {
         const I = window.V9ICO || (() => "");
-        const SEPT = [["globe", "Ton site en ligne"], ["agenda", "Tes clientes réservent 24 h/24"], ["euro", "L’acompte à la réservation"],
-          ["message", "Le rappel SMS la veille"], ["gateau", "Le SMS d’anniversaire"], ["cadeau", "Tes cartes cadeaux"], ["bilan", "Ce qu’il te reste vraiment, chaque mois"]];
+        /* 19/12 soir (Marie : « elle voit pas direct Mon appli, mes SMS… il faut qu'il soit plus petit, peut-être 3 et 3 ») :
+           les 7 en 2 colonnes, avec des mots plus courts ; la carte fait moins de la moitié de sa hauteur d'avant */
+        const SEPT = [["globe", "Ton site en ligne"], ["agenda", "Résas 24 h/24"], ["euro", "L’acompte"],
+          ["message", "Le rappel SMS"], ["gateau", "SMS d’anniversaire"], ["cadeau", "Cartes cadeaux"], ["bilan", "Ce qu’il te reste"]];
         const ul = `<ul class="p7">${SEPT.map(([i, t]) => `<li><i aria-hidden="true">${I(i, 17)}</i>${t}</li>`).join("")}</ul>`;
         if (pp) { pp.insertAdjacentHTML("afterend", ul); pp.remove(); } else { const h3 = pc.querySelector("h3"); if (h3) h3.insertAdjacentHTML("afterend", ul); }
       } } }

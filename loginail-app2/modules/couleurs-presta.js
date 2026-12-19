@@ -25,7 +25,7 @@
     const s = S_(), u = s && s.user && s.user.id; if (!u || u === QUI || !s.profil || !s.profil.id) return;
     QUI = u; let tel = null; try { tel = propre(JSON.parse(localStorage.getItem(cleTel()) || "null")); } catch (e) {}
     const serv = propre(s.profil.couleurs_rdv);
-    M = serv || tel || { c: {}, perso: [] };
+    M = serv || tel || { c: {}, perso: [], sans: true };   /* 19/12 soir (Marie : « je veux que ce soit que la couleur classique ») : une pro qui n'a encore rien choisi = tout son Planning dans la couleur de son appli ; elle allume « Une couleur par prestation » dans Mes prestations si elle veut */
     if (!serv && tel) envoie();   /* choisies avant que le serveur les garde : on les y met */
   }
   function envoie() {
