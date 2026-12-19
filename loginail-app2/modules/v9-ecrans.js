@@ -84,7 +84,7 @@
     const plusL = plusEls.map(el => { prends(el); const sw = el.querySelector("button.sw"); if (sw) prends(sw);
       const t = txt(el.querySelector(".t") ? el.querySelector(".t").firstChild : el).replace(/Plus$/, "").trim();
       const ic = /Réservation/.test(t) ? "globe" : /Rappel SMS/.test(t) ? "message" : /Acompte/.test(t) ? "euro" : /anniversaire/i.test(t) ? "gateau" : /cadeau/i.test(t) ? "cadeau" : "info";
-      const SS = { globe: "Tes clientes réservent sur ton site", message: "Moins de lapins", euro: "15 €, déduit du prix le jour J", gateau: "Aux clientes qui ont dit oui", cadeau: "Tes clientes l’offrent, tu l’encaisses", info: "" };
+      const SS = { globe: "Tes clientes réservent sur ton site", message: "Moins de lapins", euro: "15 €, déduit du prix le jour J", gateau: "Aux clientes fidèles qui ont dit oui", cadeau: "Tes clientes l’offrent, tu l’encaisses", info: "" };
       const verrou = el.hasAttribute("data-pro-ouvre") || !!el.querySelector(".pro-cad");
       if (sw) return ligne({ ico: ic, t: t || txt(el), s: sousDe(el) || SS[ic], inter: inter(sw), fixe: 1 });
       return ligne({ ico: ic, t: t || txt(el).replace(/Plus$/, ""), s: sousDe(el) || SS[ic], at: attrs(el), plus: verrou }); });
