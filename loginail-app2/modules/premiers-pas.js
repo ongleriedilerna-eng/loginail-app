@@ -10,7 +10,7 @@
    1 · Note tes prestations (fait dès qu'elle en a une) · 2 · Importe tes clientes · 3 · Note tes rendez-vous déjà prévus. Le site n'est plus un des 3 pas (il reste dans Mon site).
    Les « Je n'en ai pas encore » gardent leurs noms pas1 (clientes) et pas2 (rendez-vous), déjà gardés dans les comptes.
    Gardé dans son compte (user_metadata.premiers_pas) + sur ce téléphone. Remplace la carte « ÉTAPE 1 · Ton site t'attend » (creer-site.js).
-   19/12 (D344, Marie : « il faut la guider », « Oui, code tout ») : les 3 pas se font dans le GUIDE plein écran (premiers-pas-guide.js).
+   19/12 (D345, Marie : « il faut la guider », « Oui, code tout ») : les 3 pas se font dans le GUIDE plein écran (premiers-pas-guide.js).
    La carte devient petite et blanche : « Tes premiers pas · N sur 3 », la barre des 3 étapes, l'étape du moment et « Reprendre »
    (toute la carte se touche). La croix reste (03/12). Plus de « Bravo » sur l'Accueil quand le guide a montré « Tout est prêt ». */
 (function () {

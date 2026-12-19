@@ -1,4 +1,4 @@
-/* ===== 19/12 (D344, Marie : « il faut la guider », « 3 étapes avec plus tard », puis « Oui, code tout ») : LES PREMIERS PAS GUIDÉS =====
+/* ===== 19/12 (D345, Marie : « il faut la guider », « 3 étapes avec plus tard », puis « Oui, code tout ») : LES PREMIERS PAS GUIDÉS =====
    Maquette validée : site/idees/premiers-pas-guides-1912/index.html (version A, boutons bleu nuit).
    - Après la visite, un écran plein : une étape à la fois (1 Tes prestations · 2 Tes clientes · 3 Tes rendez-vous déjà prévus),
      la barre des 3 étapes en haut et « Plus tard » à droite. « Plus tard » = son Accueil, où la carte « Tes premiers pas · Reprendre »
