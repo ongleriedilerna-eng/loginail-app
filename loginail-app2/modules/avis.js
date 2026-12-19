@@ -1,8 +1,8 @@
 /* ===== DEMANDER DES AVIS GOOGLE =====
    06/12 (D227, Marie : « je veux pas des trucs automatisés où il faut payer », puis « Oui, je valide ») : CHAQUE SOIR, remplace le « une fois par mois » de D158.
    Quand le dernier rendez-vous du jour est fini, la ligne « Demande des avis Google, 4 clientes aujourd’hui » passe en tête de « À faire »
-   (v9.js). Sa fenêtre liste les clientes de la journée (avec un numéro, jamais sollicitées) ; 19/12 : seulement AUJOURD'HUI
-   (avant : + les oubliées des 6 jours d'avant, « 5 clientes depuis jeudi »). « Envoyer » ouvre l'appli Messages de LA PRO avec le texte prêt : c'est elle qui envoie.
+   (v9.js). Sa fenêtre liste les clientes de la journée (avec un numéro, jamais sollicitées) + celles des 6 jours d'avant oubliées
+   (« 5 clientes depuis jeudi »). « Envoyer » ouvre l'appli Messages de LA PRO avec le texte prêt : c'est elle qui envoie.
    JAMAIS automatique, rien n'est envoyé ni payé par Loginail (l'envoi de tous d'un seul bouton, payant, est refusé : ne pas le reproposer).
    Une cliente déjà sollicitée (date gardée dans ses notes : « av ») n'est plus jamais reproposée ; ce soir-là elle reste en « Envoyé ✓ ».
    19/12 : aussi gardé dans le téléphone par numéro (enregistrement raté, 2e fiche au même numéro : elle ne revient pas non plus).
@@ -67,8 +67,7 @@ html body #E .fc textarea#av-tx{display:block;width:100%;box-sizing:border-box;h
     t = /\{lien\}/i.test(t) ? t.replace(/\{lien\}/gi, l) : t + (l ? " " + l : "");
     if (!o.texte && signature()) t += "\n" + signature(); return t.trim(); };
 
-  /* ---------- qui proposer : les clientes venues AUJOURD'HUI, avec un numéro, jamais sollicitées ----------
-     19/12 (Marie) : plus les « oubliées » des 6 jours d'avant (D227) : une cliente pas envoyée revenait 6 soirs de suite. */
+  /* ---------- qui proposer : les clientes de la journée (+ les oubliées des 6 jours d'avant), avec un numéro, jamais sollicitées ---------- */
   const N = () => window.__notes;
   const av = c => (N() ? N().lit(c).av : "") || "";
   /* 19/12 (Marie : une cliente à qui on a déjà demandé ne doit JAMAIS revenir) : en plus de « av » dans sa fiche,
@@ -81,7 +80,7 @@ html body #E .fc textarea#av-tx{display:block;width:100%;box-sizing:border-box;h
   const REPARE = new Set();
   /* un rendez-vous est fini quand son heure de fin est passée, ou quand elle a touché « C'est fini » */
   const fini = (r, n) => r.statut === "fini" || new Date(r.fin) <= n;
-  function liste() { const n = new Date(), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()), t1 = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), d1 = t0, auj = ilya(n), der = {};
+  function liste() { const n = new Date(), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()), t1 = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), d1 = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 6), auj = ilya(n), der = {};
     const ok = r => r && r.statut !== "annule" && r.statut !== "absente";
     /* la journée n’est pas finie tant qu’un rendez-vous d’aujourd’hui (avec une cliente : pas une pause) ne l’est pas */
     const encore = (S.tous || []).concat(S.rdv || []).some(r => ok(r) && r.cliente_id && r.debut && new Date(r.debut) >= t0 && new Date(r.debut) < t1 && !fini(r, n));
