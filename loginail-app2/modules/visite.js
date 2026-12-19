@@ -269,9 +269,13 @@
 /* Réglages */
 #E .vis .vz-reg .sw{flex:none;pointer-events:none}
 /* le noir autour, la bulle */
-#E .vis-trou{position:absolute;z-index:10;border-radius:24px;box-shadow:0 0 0 1000px rgba(24,20,20,.87);pointer-events:none;transition:all .45s cubic-bezier(.3,.8,.2,1)}   /* 19/12 soir : plus sombre (.76 → .87) : l'Accueil a plus de parties, la phrase ne se mélange plus au texte dessous */
+#E .vis-trou{position:absolute;z-index:10;border-radius:24px;box-shadow:0 0 0 0 rgba(34,53,91,0),0 0 0 1000px rgba(24,20,20,.8);pointer-events:none;transition:all .45s cubic-bezier(.3,.8,.2,1)}
+/* 19/12 nuit (Marie : « je voulais juste que le rond Accueil soit en même temps que le reste, pas un grand carré ») : sur un rond du bas, la page reste visible, seul un petit anneau entoure le rond */
+#E .vis.vz-rond .vis-trou{border-radius:50%;box-shadow:0 0 0 3px var(--v-bleu,#22355B),0 0 0 1000px rgba(24,20,20,0);animation:vis-anneau 1.6s ease-in-out .5s infinite}
+@keyframes vis-anneau{50%{transform:scale(1.08)}}
+#E .vis.vz-sans .vis-trou{transition:none}   /* 19/12 soir : plus sombre (.76 → .87) : l'Accueil a plus de parties, la phrase ne se mélange plus au texte dessous */
 #E .vis-capte{position:absolute;inset:0;z-index:10;cursor:pointer}
-#E .vis-bulle{position:absolute;z-index:11;left:18px;right:18px;padding:10px 12px 12px;border-radius:20px;background:rgba(24,20,20,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);text-align:center;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55);transition:top .45s cubic-bezier(.3,.8,.2,1);pointer-events:none}
+#E .vis-bulle{position:absolute;z-index:11;left:18px;right:18px;padding:10px 12px 12px;border-radius:20px;background:#22355B;text-align:center;color:#fff;box-shadow:0 14px 34px -14px rgba(20,30,50,.55);transition:top .45s cubic-bezier(.3,.8,.2,1);pointer-events:none}
 #E .vis-bulle h2{font:700 23px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;text-wrap:balance;margin:0;color:#fff}#E .vis-bulle p{text-wrap:balance;font-size:15.5px;margin:6px 0 0;line-height:1.4;opacity:.92}
 #E .vis-bulle.vz-entre h2,#E .vis-bulle.vz-entre p{animation:vis-entre .4s cubic-bezier(.2,.8,.2,1) both}#E .vis-bulle.vz-entre p{animation-delay:.06s}
 @keyframes vis-entre{from{opacity:0;transform:translateY(10px)}}
@@ -501,8 +505,8 @@
     Object.assign(trou.style, { left: r.left - m + "px", top: r.top - m + "px", width: r.width + 2 * m + "px", height: r.height + 2 * m + "px" });
     /* 19/12 soir (Marie : « le bouton en bas visible en même temps que ta prochaine cliente, ta journée… », « je veux pas un écran noir ») :
        quand on touche un rond du bas, toute la page s'allume avec lui ; ensuite chaque partie, une par une */
-    if ((V.cible || ET[V.n][1]).indexOf("nav-") === 0) Object.assign(trou.style, { left: "0px", top: "0px", width: V.o.offsetWidth + "px", height: H + "px", borderRadius: "0px" });
-    else trou.style.borderRadius = "";
+    const rd = (V.cible || ET[V.n][1]).indexOf("nav-") === 0; V.o.classList.toggle("vz-rond", rd);
+    if (rd) { const c = Math.max(r.width, r.height) + 10; Object.assign(trou.style, { left: r.left + r.width / 2 - c / 2 + "px", top: r.top + r.height / 2 - c / 2 + "px", width: c + "px", height: c + "px" }); }
     const bh = bulle.offsetHeight, dessous = H - (r.bottom + m + 22) - bh - bas, dessus = r.top - m - 22 - bh - 12;
     let y = (dessous >= 0 || dessous >= dessus) ? r.bottom + m + 22 : r.top - m - bh - 22; y = Math.max(14, Math.min(y, H - bh - bas)); bulle.style.top = y + "px";
   }
@@ -615,7 +619,7 @@
     const haut = () => { m.style.scrollBehavior = "auto"; m.scrollTop = 0; m.style.scrollBehavior = ""; };
     const rond = id.indexOf("nav-") === 0 && q(`[data-e="${id}"]`);
     if (rond) {   /* le rond de la barre du bas : éclairé, le doigt le touche, la page change dessous */
-      if (p !== avant) appuie(null, rond, 650, () => { montre(p); haut(); place(); }); else montre(p);
+      if (avant === null) { montre(p); haut(); } else if (p !== avant) appuie(null, rond, 650, () => { montre(p); haut(); place(); }); else montre(p);
     } else if (p !== avant) { montre(p); haut(); }
     const b = q(".vis-bulle"); b.querySelector("h2").textContent = t; b.querySelector("p").innerHTML = tx;   /* 18/12 : des mots en gras (<b>), textes écrits ici seulement */ b.querySelector("p").style.opacity = ""; b.classList.remove("vz-entre"); void b.offsetWidth; b.classList.add("vz-entre");
     if (!rond) vise(id);
@@ -630,7 +634,7 @@
     o.innerHTML = fausse(); E.appendChild(o);
     o.querySelectorAll("nav.ong [data-n]").forEach(b => { b.dataset.e = "nav-" + b.dataset.n; });   /* les ronds du bas, éclairés à leur tour */
     V = { o, n: -1, cible: null, mins: [], boucle: 0 };
-    Object.assign(q(".vis-trou").style, { left: "50%", top: "50%", width: "2px", height: "2px" });
+    o.classList.add("vz-sans"); requestAnimationFrame(() => requestAnimationFrame(() => { if (V) V.o.classList.remove("vz-sans"); }));
     q(".vis-capte").onclick = () => { if (!V || V.n < 0) return; V.n < ET.length - 1 ? etape(V.n + 1) : ferme(); };   /* elle touche n'importe où : ça avance ; après la 8e, son Accueil */
     q(".vis-main").addEventListener("scroll", place, { passive: true });
     addEventListener("resize", place);
