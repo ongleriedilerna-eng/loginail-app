@@ -660,6 +660,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     E.insertAdjacentHTML("beforeend", `<div class="av-voile" data-av-voile></div><div class="av-verre av-roue tv-roue" role="dialog" aria-label="Choisir l’affichage" style="left:${left}px;top:${top}px"><div class="av-roue-bande"></div><div class="av-roue-d">${lignes}</div></div>`);
     const d = E.querySelector(".av-verre.tv-roue .av-roue-d"); d.scrollTop = i0 * LIGNE;
     b.setAttribute("aria-expanded", "true");
+    roueCalme = Date.now();   /* le Planning qui se place tout seul sur l'heure juste après l'ouverture ne doit pas la refermer */
     let choisi = i0, att = null;
     d.addEventListener("scroll", () => {
       clearTimeout(att);
