@@ -276,6 +276,10 @@ html body #E .vis nav.ong.vz-seul.vz-seul{z-index:11;background:rgb(70,67,67)!im
 html body #E .vis nav.ong.vz-seul.vz-seul::before,html body #E .vis nav.ong.vz-seul.vz-seul::after{display:none!important}
 html body #E .vis nav.ong.vz-seul.vz-seul>.glisse{background:#fff!important;box-shadow:0 0 0 4px rgba(255,255,255,.18)!important}
 html body #E .vis nav.ong.vz-seul.vz-seul [data-n]:not(.on){opacity:.28!important}
+html body #E .vis nav.ong [data-n].vz-nomme{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important}
+html body #E .vis nav.ong [data-n].vz-nomme svg{width:20px!important;height:20px!important;margin-top:1px}
+html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important;overflow:visible!important;margin:0!important;padding:0!important;opacity:1!important;transform:none;font:500 10.5px/1.05 Jost,sans-serif;letter-spacing:0;color:#22355B;white-space:nowrap;animation:vzNom .25s ease both}
+@keyframes vzNom{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
 #E .vis.vz-sans .vis-trou{transition:none}   /* 19/12 soir : plus sombre (.76 → .87) : l'Accueil a plus de parties, la phrase ne se mélange plus au texte dessous */
 #E .vis-capte{position:absolute;inset:0;z-index:10;cursor:pointer}
 #E .vis-bulle{position:absolute;z-index:11;left:18px;right:18px;padding:10px 12px 12px;border-radius:20px;background:#22355B;text-align:center;color:#fff;box-shadow:0 14px 34px -14px rgba(20,30,50,.55);transition:top .45s cubic-bezier(.3,.8,.2,1);pointer-events:none}
@@ -468,24 +472,20 @@ html body #E .vis nav.ong.vz-seul.vz-seul [data-n]:not(.on){opacity:.28!importan
      on comprend pas où est quoi » ; « mets-toi dans la peau d'une prothésiste qui démarre ») : avant chaque partie de l'appli,
      on éclaire SON rond dans la barre du bas (« nav-… ») et le doigt le touche ; puis ce qu'il y a dedans. Les dispos par message
      passent avec le Planning (on ne revient plus en arrière). Phrases réécrites : ce qu'elle vit, sans mot technique. */
+  const NOMS = { acc: "Accueil", ag: "Planning", cl: "Clientes", si: "Mon site", re: "Réglages" };
   const ET = [
-    ["acc", "nav-acc", "L’Accueil", "Chaque matin, ta journée t’attend ici."],
     /* 19/12 soir (Marie : « pour l'Accueil tu montres un seul truc, il y a pas que le carré de ta journée, genre la place qui s'est libérée ») */
     ["acc", "e-jour", "Ta prochaine cliente", "Qui arrive, et dans combien de temps. Tu l’appelles ou tu lui écris d’un toucher."],
     ["acc", "e-auj", "Ta journée", "Combien de clientes, ce que tu encaisses, et à quelle heure tu finis."],
     ["acc", "e-libre", "Une place s’est libérée", "Une cliente annule ? Un toucher, et la place part dans ta story."],
     ["acc", "e-revenir", "Elles devraient revenir", "Celles dont le remplissage approche. Un toucher pour leur proposer un rendez-vous."],
-    ["ag", "nav-ag", "Le Planning", "Tous tes rendez-vous, semaine par semaine."],
     ["ag", "e-nuit", "Les réservations arrivent seules", "Une cliente réserve sur ton site, même à 23 h : c’est déjà dans ton planning."],
     ["ag", "e-att", "Ta liste d’attente", "Une cliente annule ? Celle qui attendait prend sa place."],
     ["ag", "e-md", "Tes dispos par message", "Tu touches tes heures libres…"],
-    ["cl", "nav-cl", "Tes clientes", "Chaque cliente a sa fiche."],
     ["cl", "e-notes", "Tu te souviens de tout", "Son métier, son chat, son café : un toucher, c’est noté."],
     ["cl", "e-sms", "Plus de lapins", "La veille, <b>le SMS de rappel part tout seul</b>."],
-    ["si", "nav-si", "Mon site", "Ta vitrine : tes clientes y réservent."],
     ["si", "e-site", "Ton site, à ton image", "En-tête, fond, écriture, charms : touche, ça change sur ton site."],
     ["si", "e-story", "Tes dispos en story", "Un toucher : l’image de ta story est enregistrée."],
-    ["re", "nav-re", "Réglages", "Ton appli, à ta façon."],
     ["re", "e-reg", "Tes règles", "Acompte, rappels, fidélité : tu choisis."]].map(e => e.map(s => s.replace(/ ([:?!])/g, " $1")));
 
   let V = null;   /* la visite ouverte : { o (le calque), n (l'étape), cible (partie éclairée si autre que celle de l'étape), mins, boucle } */
@@ -513,7 +513,10 @@ html body #E .vis nav.ong.vz-seul.vz-seul [data-n]:not(.on){opacity:.28!importan
       [["background", "rgb(70,67,67)"], ["-webkit-backdrop-filter", "none"], ["backdrop-filter", "none"], ["box-shadow", "none"]].forEach(([k, v]) => rd ? nv.style.removeProperty(k) : nv.style.setProperty(k, v, "important"));
       const gl = nv.querySelector(".glisse"); if (gl) rd ? gl.style.removeProperty("opacity") : gl.style.setProperty("opacity", "0", "important");
       nv.querySelectorAll("[data-n]").forEach(b => { const on = !rd && b.dataset.n === ET[V.n][0];   /* son rond à elle : blanc, au-dessus du noir */
-        [["background", "#fff"], ["border-radius", "99px"], ["opacity", "1"]].forEach(([k, v]) => on ? b.style.setProperty(k, v, "important") : b.style.removeProperty(k)); }); }
+        [["background", "#fff"], ["border-radius", "99px"], ["opacity", "1"]].forEach(([k, v]) => on ? b.style.setProperty(k, v, "important") : b.style.removeProperty(k));
+        /* 19/12 nuit (Marie : « en bas du rond, tu vas juste écrire Accueil, et tu laisses l'écriture ») : le nom de la page, sous son dessin, tant qu'on est sur sa page */
+        let nm = b.querySelector(".vz-nom"); if (on && !nm) { nm = document.createElement("span"); nm.className = "vz-nom"; nm.textContent = NOMS[b.dataset.n] || ""; b.appendChild(nm); } else if (!on && nm) nm.remove();
+        b.classList.toggle("vz-nomme", on); }); }
     const bh = bulle.offsetHeight, dessous = H - (r.bottom + m + 22) - bh - bas, dessus = r.top - m - 22 - bh - 12;
     let y = (dessous >= 0 || dessous >= dessus) ? r.bottom + m + 22 : r.top - m - bh - 22; y = Math.max(14, Math.min(y, H - bh - bas)); bulle.style.top = y + "px";
   }

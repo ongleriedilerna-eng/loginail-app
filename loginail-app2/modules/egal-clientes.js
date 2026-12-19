@@ -378,10 +378,13 @@ ${CL} .dt-li>div{padding:10px 14px 10px 16px!important;gap:12px!important}
       const k = l.dataset.egImp, o = (src && src.isConnected ? src : null) || E.querySelector('.vue[data-p="cl"] [data-s5="plusieurs"]'); if (!o) return;
       passe = true; try { o.click(); } finally { passe = false; }
       /* « Depuis mes contacts » : l'écran ne montre QUE les 3 gestes de l'iPhone et « Choisir le fichier » (plus de Planity, Booksy… ni de case à écrire : Marie, « un truc bizarre ») */
-      if (k === "contacts") setTimeout(() => { const c = E.querySelector('.fc [data-s5i="contacts"]'); if (!c) return; c.click();
-        const f = c.closest(".fc"), h = f && f.querySelector("h3"), so = h && h.nextElementSibling, fic = f && f.querySelector("#s5-fic"), lb = fic && fic.closest("label");
-        if (!f) return; if (h) h.textContent = "Depuis mes contacts"; if (so && so.classList.contains("sous")) so.textContent = "Ton iPhone les met dans un fichier, en 3 gestes.";
-        f.querySelectorAll(".s5-ou,.s5-srcs").forEach(x => { x.hidden = true; x.style.display = "none"; });
+      /* 19/12 nuit : « Depuis un fichier » non plus n'a pas « Ou écris-les » (il y a déjà « Les écrire à la main ») ; la liste revient une fois le fichier lu */
+      setTimeout(() => { const fic = E.querySelector(".fc #s5-fic"), f = fic && fic.closest(".fc"), lb = fic && fic.closest("label"); if (!f) return;
+        const h = f.querySelector("h3"), so = h && h.nextElementSibling;
+        if (k === "contacts") { const c = f.querySelector('[data-s5i="contacts"]'); if (c) c.click();
+          if (h) h.textContent = "Depuis mes contacts"; if (so && so.classList.contains("sous")) so.textContent = "Ton iPhone les met dans un fichier, en 3 gestes.";
+          f.querySelectorAll(".s5-ou,.s5-srcs").forEach(x => { x.hidden = true; x.style.display = "none"; }); }
+        else { if (h) h.textContent = "Depuis un fichier"; const c = f.querySelector('[data-s5i="contacts"]'); if (c) c.style.display = "none"; }
         if (lb) { lb.firstChild.textContent = "Choisir le fichier"; let x = lb.nextElementSibling; while (x) { x.dataset.egct = ""; x.style.display = "none"; x = x.nextElementSibling; } } }, 60);
     }
   }, true);

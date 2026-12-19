@@ -138,10 +138,21 @@ html body #E .fc .pph-err{margin:6px 0 0;min-height:18px;font-size:14px;color:#B
 html body #E .fc .pph .ppg-g{margin-top:6px}
 @media (max-width:360px){html body #E .fc .pph-j{gap:4px}html body #E .fc .pph-d{font-size:13.5px;height:42px}}
 /* 19/12 nuit (Marie : « je préférais avant », « ça se met en grand ») : comme la maquette validée, la fenêtre est blanche et prend la place de ce qu'elle montre */
-html.ppg-on body #E .feuille:has(.fc .ppf),html.ppg-on body #E .feuille:has(.fc .eg-imp){top:auto!important;max-height:calc(100% - 54px);overflow-y:auto;background:#fff!important}
-html.ppg-on body #E .feuille:has(.fc .ppf) .v9a-liste,html.ppg-on body #E .feuille:has(.fc .eg-imp) .v9a-liste{background:#F3F6FA}
-html.ppg-on body #E .feuille .ppf-corps,html.ppg-on body #E .feuille .eg-imp{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+html body #E .feuille.feuille.feuille:has(.fc .ppf),html body #E .feuille.feuille.feuille:has(.fc .eg-imp){top:auto!important;height:auto!important;max-height:calc(100% - 54px)!important;overflow-y:auto;background:#fff!important}
+html body #E .feuille:has(.fc .ppf) .v9a-liste,html body #E .feuille:has(.fc .eg-imp) .v9a-liste{background:#F3F6FA}
+html body #E .feuille .ppf-corps,html body #E .feuille .eg-imp{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
 /* les options, et « la tienne » en bas */
+html body #E .fc .ppf-op{margin-top:8px;border-radius:14px;background:#F3F6FA}
+html body #E .fc .ppf-opb{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:12px 12px 12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html body #E .fc .ppf-opb>span:first-child{flex:1;min-width:0}html body #E .fc .ppf-opb b{display:block;font:500 16px/1.25 Jost,sans-serif;color:#1C2B4B}
+html body #E .fc .ppf-opb small{display:block;font:400 13.5px/1.3 Jost,sans-serif;color:#5B6478;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #E .fc .ppf-chev{flex:none;color:#8A94A6;display:grid;place-items:center;transition:transform .3s cubic-bezier(.32,.72,0,1)}
+html body #E .fc .ppf-op.on .ppf-chev{transform:rotate(90deg)}
+html body #E .fc .ppf-ops{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.32,.72,0,1)}
+html body #E .fc .ppf-ops>div{overflow:hidden;min-height:0;padding:0 4px}
+html body #E .fc .ppf-op.on .ppf-ops{grid-template-rows:1fr}html body #E .fc .ppf-op.on .ppf-ops>div{padding-bottom:6px}
+html body #E .fc .ppf-op .ppf-l.on{background:#fff}
+@media (prefers-reduced-motion:reduce){html body #E .fc .ppf-ops,html body #E .fc .ppf-chev{transition:none}}
 html body #E .fc .ppf-tt{margin:16px 4px 4px;font:600 13px Jost,sans-serif;letter-spacing:.02em;color:#5B6478;text-align:left}
 html body #E .fc .ppf-tt small{display:block;font-weight:400;font-size:13px;letter-spacing:0;margin-top:1px}
 html body #E .fc .ppf-tt:first-child{margin-top:2px}
@@ -155,11 +166,14 @@ html body #E .fc .pph-r .pph-sw{cursor:pointer}html body #E .fc .pph-r.on .pph-s
 html body #E .fc .pph-r b{width:76px;flex:none;font:500 16px Jost,sans-serif;color:#1C2B4B;text-align:left}
 html body #E .fc .pph-r:not(.on) b{color:#98A2B3}
 html body #E .fc .pph-h{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px}
-html body #E .fc .pph-h input{width:78px;min-width:0;height:36px;border:0;border-radius:10px;background:#fff;font:500 15.5px Jost,sans-serif;color:#1C2B4B;text-align:center;padding:0 4px}
-html body #E .fc .pph-h i{font-style:normal;color:#5B6478}
+html body #E .fc .pph-t{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:36px;padding:0 4px;font:500 16px Jost,sans-serif;color:#1C2B4B;white-space:nowrap;cursor:pointer;border-bottom:1.5px solid #C9D3E2}
+html body #E .fc .pph-t select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;-webkit-appearance:none;appearance:none;border:0;cursor:pointer}
+html body #E .fc .pph-t:active{opacity:.6}
+html body #E .fc .pph-mh .pph-t{flex:1}
+html body #E .fc .pph-h i{font-style:normal;color:#5B6478;padding:0 2px}
 html body #E .fc .pph-r:not(.on) .pph-h{display:none}
 html body #E .fc .pph-ferme{flex:1;text-align:right;color:#98A2B3;font-size:15px}html body #E .fc .pph-r.on .pph-ferme{display:none}
-@media (max-width:360px){html body #E .fc .pph-r{gap:7px;padding:4px 6px 4px 8px}html body #E .fc .pph-r b{width:40px;font-size:15px}html body #E .fc .pph-h input{width:66px;font-size:14.5px}html body #E .fc .pph-r .pph-sw{transform:scale(.85);margin:0 -4px}}
+@media (max-width:360px){html body #E .fc .pph-r{gap:7px;padding:4px 6px 4px 8px}html body #E .fc .pph-r b{width:40px;font-size:15px}html body #E .fc .pph-t{min-width:44px;font-size:15px}html body #E .fc .pph-r .pph-sw{transform:scale(.85);margin:0 -4px}}
 html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
 @media (prefers-reduced-motion:reduce){html body #E .ppg,html body #E .ppg-p,html body #E .ppg-bar i::after{transition:none}html body #E .ppg-li,html body #E .ppr-neuve{animation:none}}`;
   document.head.appendChild(st);
@@ -232,26 +246,31 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
 
   /* ---------- 2 · Tes horaires : les jours d'un toucher, les heures une seule fois (comme la plupart des prothésistes) ---------- */
   /* 19/12 nuit (Marie : « pourquoi le lundi et le dimanche pas foncés ? », « des jours, le vendredi, elle fait que 10 h – 15 h ») : un jour par ligne,
-     un interrupteur (ouvert / fermé) et SES heures ; changer les heures d'un jour les recopie sur les jours pas encore touchés ; la pause du midi pour tous */
+     un interrupteur (ouvert / fermé) et SES heures ; la pause du midi pour tous */
+  /* 19/12 nuit (Marie : « pas le rond de l'heure, on voit pas le 0 de la fin ») : l'heure s'écrit « 9 h », « 9 h 30 », en texte ; un toucher ouvre la roue de l'iPhone */
+  const HTX = v => { const [h, m] = String(v || "").split(":"); return h ? `${+h} h${m && m !== "00" ? " " + m : ""}` : ""; };
+  const heure = (cl, v, lab, id) => { const L = []; for (let x = 6 * 60; x <= 23 * 60; x += 15) L.push(`${String(x / 60 | 0).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`);
+    if (v && !L.includes(v)) L.push(v), L.sort();
+    return `<label class="pph-t ${cl}"><span>${HTX(v)}</span><select${id ? ` id="${id}"` : ""} class="${cl}-s" aria-label="${lab}">${L.map(x => `<option value="${x}"${x === v ? " selected" : ""}>${HTX(x)}</option>`).join("")}</select></label>`; };
   function feuilleHor() {
     const H = horaires(), deja = H.some(Boolean), x0 = H.find(Boolean) || {}, midi = !!x0.pd, JN = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
     const J = HJ.map((j, k) => { const x = deja ? H[k] : (k >= 1 && k <= 5 ? { d: "09:00", f: "19:00" } : null); return { on: !!x, d: (x && x.d) || x0.d || "09:00", f: (x && x.f) || x0.f || "19:00" }; });
     ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Tes horaires</h3><p>Ouvre tes jours, puis mets tes heures.</p></div><div class="ppf-corps pph">
       ${J.map((x, k) => `<div class="pph-r${x.on ? " on" : ""}" data-k="${k}"><span class="pph-sw" data-ppg="hor-j" role="switch" aria-checked="${x.on}" aria-label="${JN[k]}"></span><b>${innerWidth <= 360 ? HJ[k] : JN[k]}</b>
-        <span class="pph-h"><input type="time" class="pph-de" value="${x.d}" step="900" aria-label="${JN[k]}, début"><i>à</i><input type="time" class="pph-a" value="${x.f}" step="900" aria-label="${JN[k]}, fin"></span><span class="pph-ferme">Fermé</span></div>`).join("")}
+        <span class="pph-h">${heure("pph-de", x.d, JN[k] + ", début")}<i>à</i>${heure("pph-a", x.f, JN[k] + ", fin")}</span><span class="pph-ferme">Fermé</span></div>`).join("")}
       <div class="pph-midi${midi ? " on" : ""}"><div class="pph-l pph-m" data-ppg="hor-midi" role="button" onclick=""><b>Je ferme le midi</b><span class="pph-sw" role="switch" aria-checked="${midi}"></span></div>
-        <div class="pph-l pph-mh"><b>De</b><input type="time" id="pph-pd" value="${x0.pd || "12:00"}" step="900"><b>à</b><input type="time" id="pph-pf" value="${x0.pf || "14:00"}" step="900"></div></div>
+        <div class="pph-l pph-mh"><b>De</b>${heure("pph-pd", x0.pd || "12:00", "Pause, début", "pph-pd")}<b>à</b>${heure("pph-pf", x0.pf || "14:00", "Pause, fin", "pph-pf")}</div></div>
       <p class="pph-err" id="pph-err" aria-live="polite"></p>
       <button class="ppg-g pret" data-ppg="hor-ok">Enregistrer mes horaires</button></div></div>`);
     TOUCHE = new Set();
   }
   let TOUCHE = new Set();
-  /* une heure changée : recopiée sur les jours ouverts qu'elle n'a pas encore touchés */
-  E.addEventListener("change", e => { const i = e.target; if (!i.closest || !i.closest(".fc .pph-r") || i.type !== "time") return; const r = i.closest(".pph-r"), k = +r.dataset.k, cl = i.classList.contains("pph-de") ? ".pph-de" : ".pph-a";
-    TOUCHE.add(k); E.querySelectorAll(".fc .pph-r").forEach(x => { if (!TOUCHE.has(+x.dataset.k)) x.querySelector(cl).value = i.value; }); });
+  /* une heure changée : son texte suit */
+  E.addEventListener("change", e => { const i = e.target; if (!i.closest || i.tagName !== "SELECT" || !i.closest(".fc .pph")) return; const tx = s => { const t = s.previousElementSibling; if (t) t.textContent = HTX(s.value); };
+    tx(i); });   /* chaque jour garde SES heures : rien ne se recopie tout seul (le vendredi 10 h – 15 h ne change pas les autres jours) */
   function enrHor() {
     const fc = E.querySelector(".fc"); if (!fc) return; const v = id => (fc.querySelector(id) || {}).value || "", err = t => { fc.querySelector("#pph-err").textContent = t; };
-    const R = [...fc.querySelectorAll(".pph-r")].map(r => ({ on: r.classList.contains("on"), d: r.querySelector(".pph-de").value, f: r.querySelector(".pph-a").value }));
+    const R = [...fc.querySelectorAll(".pph-r")].map(r => ({ on: r.classList.contains("on"), d: r.querySelector(".pph-de-s").value, f: r.querySelector(".pph-a-s").value }));
     const midi = fc.querySelector(".pph-midi").classList.contains("on"), pd = v("#pph-pd"), pf = v("#pph-pf"), JN = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
     if (!R.some(x => x.on)) return err("Ouvre au moins un jour.");
     const mal = R.findIndex(x => x.on && (!x.d || !x.f || x.f <= x.d)); if (mal >= 0) return err(`Le ${JN[mal]} : l’heure de fin doit être après le début.`);
@@ -273,12 +292,14 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   let PRL = null;
   const choixDu = (d, k) => `<select class="ppf-du" data-ppk="${k}" aria-label="Durée">${DU.map(x => `<option value="${x}"${x === d ? " selected" : ""}>${duree(x)}</option>`).join("")}</select>`;
   const btnPr = () => { const n = PRL.filter(x => x.on).length; return [n, n ? `Ajouter ${n > 1 ? "ces " + n + " prestations" : "cette prestation"}` : "Touche celles que tu fais"]; };
+  let OPO = false;   /* les options ouvertes */
   function listePr(foc) {
     const [n, t] = btnPr(), ligne = (x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${esc(x.n)}</b>${choixDu(x.d, k)}${x.opt ? '<em class="ppf-pl">+</em>' : ""}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`;
     const B = PRL.map((x, k) => [x, k]).filter(([x]) => !x.opt), O = PRL.map((x, k) => [x, k]).filter(([x]) => x.opt);
     ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Tes prestations</h3><p>Touche celles que tu fais. Prix et durée se changent d’un toucher.</p></div><div class="ppf-corps">
       <div class="ppf-liste"><div class="ppf-tt">Prestations</div>${B.map(([x, k]) => ligne(x, k)).join("")}
-      <div class="ppf-tt">Options<small>Ce qui s’ajoute à une prestation : tes clientes les choisissent en réservant.</small></div>${O.map(([x, k]) => ligne(x, k)).join("")}</div>
+      <div class="ppf-op${OPO || O.some(([x]) => x.on) ? " on" : ""}"><button type="button" class="ppf-opb" data-ppg="pr-opt" aria-expanded="${OPO}"><span><b>Options</b><small>French, nail art, chrome, strass…</small></span><span class="ppf-chev">${SV(IC.chev || '<path d="M9 6l6 6-6 6"/>', 18, 2)}</span></button>
+        <div class="ppf-ops"><div>${O.map(([x, k]) => ligne(x, k)).join("")}</div></div></div></div>
       <form class="ppf-aj" data-ppf="aj"><span class="ppf-plus">+</span><input id="ppf-nv" placeholder="La tienne : pédicure, gel X…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Une autre prestation"><button type="button" data-ppg="pr-plus">Ajouter</button></form>
       <button class="ppg-g${n ? " pret" : ""}" data-ppg="pr-ok" id="ppf-ok">${t}</button></div></div>`);
     if (foc != null) { const i = E.querySelector(`.fc .ppf-px[data-ppk="${foc}"]`); if (i) setTimeout(() => { i.focus(); try { i.select(); } catch (e) {} }, 60); }
@@ -290,7 +311,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     listePr();
   }
   function ajoutePr() { const i = E.querySelector("#ppf-nv"), n = ((i && i.value) || "").trim(); if (!n) { i && i.focus(); return; }
-    const nom = n[0].toUpperCase() + n.slice(1), opt = estOpt(nom);   /* la sienne arrive en bas de sa partie (prestations ou options), cochée, le curseur dans son prix */
+    const nom = n[0].toUpperCase() + n.slice(1), opt = estOpt(nom); if (opt) OPO = true;   /* la sienne arrive en bas de sa partie (prestations ou options), cochée, le curseur dans son prix */
     const k = opt ? PRL.length : PRL.findIndex(x => x.opt); const at = k < 0 ? PRL.length : k;
     PRL.splice(at, 0, { n: nom, px: "", d: opt ? 10 : 60, on: true, perso: true, opt }); listePr(at);
     setTimeout(() => { const l = E.querySelector(`.fc .ppf-l[data-ppl="${at}"]`); if (l && l.scrollIntoView) l.scrollIntoView({ block: "center", behavior: "smooth" }); }, 80); }
@@ -439,6 +460,8 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
       else if (k === "cl") cache("pp-b", "s5", "plusieurs").click();   /* la fenêtre de Clientèle (egal-clientes.js) : elle se souvient de ce bouton, il reste là */
       else feuilleRdv(); }
     else if (a === "pr-plus") ajoutePr();
+    else if (a === "pr-opt") { OPO = !b.closest(".ppf-op").classList.contains("on"); b.closest(".ppf-op").classList.toggle("on", OPO); b.setAttribute("aria-expanded", OPO);
+      if (OPO) setTimeout(() => b.scrollIntoView && b.scrollIntoView({ block: "start", behavior: RM() ? "auto" : "smooth" }), 120); }
     else if (a === "pr-ok") enrPr(b);
     else if (a === "ecrire") ecrire();
     else if (a === "dicter") { ferme(); setTimeout(() => cache("", "a", "recopie").click(), 60); }   /* rdv-dicte.js : la dictée s'ouvre et écoute tout de suite */
