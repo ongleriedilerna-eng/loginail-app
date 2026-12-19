@@ -25,7 +25,16 @@
      pendant le rebond de l'iPhone en haut, le fond (ou la photo) se fixe en haut de l'écran et le haut de la page reste peint derrière :
      seul le contenu descend, comme dans le Planning. Voir fixeHaut() plus bas. */
   #E .vue.fixe-haut{background:none!important}
-  #E .vue.fixe-haut>.v-ban,#E .vue.fixe-haut>.v9-photo{position:fixed!important}   /* (sans toucher à leur animation : la photo referait son fondu à la fin) */
+  /* 19/12 (Marie : « quand je suis dans mon site, ça me fait pas de rebond […] quitte à ce que la photo soit longue en haut, c'est pas grave »,
+     « quand j'applique mon fond en haut, ça me fait pas le rebond non plus, ça me fait juste un bug ») : le fond et la photo ne sont PLUS cloués
+     en haut pendant le rebond (remplace le 15/12). Ils redescendent avec la page : c'est le vrai rebond de l'iPhone, sans aucun retard.
+     Pour que le bleu ne revienne pas au-dessus, ils se prolongent vers le haut : leur reflet, collé à leur bord du haut (aucun raccord visible).
+     Au repos, ce reflet est au-dessus de l'écran (on ne le voit jamais) ; « will-change » lui donne sa propre couche, sinon l'iPhone ne peint pas
+     ce qui dépasse au-dessus d'une liste qui défile. */
+  #E .vue>.v-ban,#E .vue>.v9-photo{-webkit-box-reflect:above 0;will-change:transform}
+  /* le fond en haut : son fondu du bas et son cadre empêchaient le reflet (moteur Safari) ; ils passent sur ce qu'il contient : même rendu au repos */
+  #E .vue>.v-ban{overflow:visible;-webkit-mask-image:none;mask-image:none}
+  #E .vue>.v-ban>*{overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
   /* 05/12 : le haut de Clientes est une boîte « ouverte » (display:contents, plus-fin.js) : on fait descendre ce qu'il y a dedans */
   #E .vue[data-p="cl"].tire-x>.v-haut-cl>*{translate:0 var(--tire,0px)}
   .roue{position:absolute;left:50%;top:0;z-index:60;width:24px;height:24px;margin-left:-12px;pointer-events:none;opacity:0;transition:opacity .2s,scale .25s cubic-bezier(.3,0,.2,1)}
@@ -108,8 +117,13 @@
      3 · le doigt remonte au-dessus de son départ : on lâche le geste (rien ne tourne). */
   const PENTE = 10, CALME = 400; let defile = 0;
   document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("vue") && e.target.scrollTop > 0) defile = performance.now(); }, true);   /* 09/12 : l'élastique du haut (sous zéro) n'est pas « la liste qui bouge » */
+  /* 18/12 (Marie : « l'écran ne veut pas charger, dans Réglages ça bug de ouf […] est-ce que vraiment le fait que ça charge, ça sert ? ») :
+     « tirer pour actualiser » est ENLEVÉ. L'appli se recharge déjà toute seule quand elle revient dedans (plus bas), comme Réglages ou Calendrier
+     sur l'iPhone, qui n'ont pas ce geste. Tirer vers le bas fait maintenant seulement le vrai rebond de l'iPhone, en haut comme en bas.
+     (Le code du geste reste ci-dessous, éteint : TIRER = true le rallume.) */
+  const TIRER = false;
   E.addEventListener("touchstart", ev => {
-    y0 = null; tire = false; attrape = false; if (ev.touches.length > 1 || !libre()) return;
+    y0 = null; tire = false; attrape = false; if (!TIRER || ev.touches.length > 1 || !libre()) return;
     if (ev.target.closest("input,textarea,select,.idx,.tris,.calm,iframe") || !enHaut(ev.target)) return;
     if (cur <= .3 && performance.now() - defile < CALME) return;   /* la liste bougeait encore à l'instant : c'est un défilement */
     if (cur <= .3 && enCours) return;   /* rechargement silencieux en cours (retour dans l'appli) : on ne tire pas par-dessus */
@@ -157,7 +171,8 @@
      Sans JavaScript qui suit le doigt (il aurait une image de retard) : on change seulement la façon de peindre, une fois au début du rebond,
      une fois à la fin. Le fond et la photo passent « fixes » (l'iPhone ne les fait plus descendre), le dégradé du haut de la page est peint
      sur l'écran derrière elle (au même endroit qu'au repos) : rien ne saute, et le bleu ne se voit plus au-dessus. */
-  const FIXE = ":scope>.v-ban,:scope>.v9-photo", PEINT = ["backgroundImage", "backgroundPosition", "backgroundSize", "backgroundRepeat", "backgroundColor", "backgroundAttachment"];
+  /* 19/12 : plus rien n'est cloué (le fond et la photo rebondissent avec la page, voir le style plus haut) ; il reste le dégradé peint derrière */
+  const FIXE = ":scope>.v-cloue-jamais", PEINT = ["backgroundImage", "backgroundPosition", "backgroundSize", "backgroundRepeat", "backgroundColor", "backgroundAttachment"];
   let fv = null, fraf = 0;
   const fixeOff = () => { cancelAnimationFrame(fraf); const v = fv; fv = null; PEINT.forEach(k => { E.style[k] = ""; });
     if (!v) return; v.classList.remove("fixe-haut"); v.querySelectorAll(FIXE).forEach(d => { ["top", "left", "right", "width"].forEach(k => { d.style[k] = ""; }); }); };
