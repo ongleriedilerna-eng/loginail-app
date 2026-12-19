@@ -409,15 +409,29 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     setTimeout(() => { f.remove(); if (!FANT) { DRAG = null; redessineSais(); } }, 240); }
   const surCa = e => e.target.closest && e.target.closest("#fi-sais .fi-ca:not([data-libre])");
   /* les carrés ne doivent ni fermer la feuille (glisser vers le bas) ni lancer « tirer pour actualiser » */
-  document.addEventListener("touchstart", e => { if (surCa(e) && (RANGE || ONG === "fiche")) e.stopPropagation(); }, { capture: true, passive: true });
-  document.addEventListener("pointerdown", e => { const ca = surCa(e); if (!ca) return; PX = e.clientX; PY = e.clientY;
+  /* 19/12 (Marie : « quand je clique sur Ranger ou que j'appuie longtemps sur un Ce que je sais, ça bug ») : sur iPhone, le doigt reste attaché
+     au carré touché. Prendre un carré redessine les carrés : celui sous le doigt était retiré de l'écran, ses mouvements n'arrivaient plus
+     jusqu'ici (le carré restait figé, collé en l'air). On écoute donc AUSSI le carré touché lui-même, même retiré ; « vu » évite de compter deux fois. */
+  const vu = e => { if (e.__fiVu) return true; e.__fiVu = 1; return false; };
+  const bougeP = e => { if (!vu(e)) bougeDoigt(e.clientX, e.clientY, e); };
+  const bougeT = e => { if (vu(e)) return; const t = e.touches[0]; if (t) bougeDoigt(t.clientX, t.clientY, e); };
+  const finD = e => { if (!vu(e)) lache(); };
+  let TOUCHE = null;
+  const ecoute = el => { if (TOUCHE === el) return; oublie(); TOUCHE = el;
+    el.addEventListener("pointermove", bougeP, { passive: false }); el.addEventListener("touchmove", bougeT, { passive: false });
+    ["pointerup", "touchend", "touchcancel"].forEach(t => el.addEventListener(t, finD)); };
+  function oublie() { const el = TOUCHE; TOUCHE = null; if (!el) return;
+    el.removeEventListener("pointermove", bougeP, { passive: false }); el.removeEventListener("touchmove", bougeT, { passive: false });
+    ["pointerup", "touchend", "touchcancel"].forEach(t => el.removeEventListener(t, finD)); }
+  document.addEventListener("touchstart", e => { const ca = surCa(e); if (ca && (RANGE || ONG === "fiche")) { e.stopPropagation(); ecoute(e.target); } }, { capture: true, passive: true });
+  document.addEventListener("pointerdown", e => { const ca = surCa(e); if (!ca) return; PX = e.clientX; PY = e.clientY; ecoute(e.target);
     if (!RANGE) { const id = ca.dataset.ca; clearTimeout(APPUI); APPUI = setTimeout(() => { APPUI = null; RANGE = true; redessineSais(); prend(id, PX, PY); }, 450); return; }
     e.preventDefault(); prend(ca.dataset.ca, e.clientX, e.clientY); });
   const bougeDoigt = (x, y, e) => { if (APPUI && Math.hypot(x - PX, y - PY) > 8) { clearTimeout(APPUI); APPUI = null; } if (FANT) { if (e.cancelable) e.preventDefault(); bouge(x, y); } };
-  document.addEventListener("pointermove", e => bougeDoigt(e.clientX, e.clientY, e), { passive: false });
-  document.addEventListener("touchmove", e => { const t = e.touches[0]; if (t) bougeDoigt(t.clientX, t.clientY, e); }, { passive: false });
-  const lache = () => { clearTimeout(APPUI); APPUI = null; pose(); };
-  document.addEventListener("pointerup", lache); document.addEventListener("touchend", lache); document.addEventListener("touchcancel", lache);
+  document.addEventListener("pointermove", bougeP, { passive: false });
+  document.addEventListener("touchmove", bougeT, { passive: false });
+  const lache = () => { clearTimeout(APPUI); APPUI = null; oublie(); pose(); };
+  document.addEventListener("pointerup", finD); document.addEventListener("touchend", finD); document.addEventListener("touchcancel", finD);
   /* si le navigateur « vole » le geste pendant qu'on tient un carré, on continue avec le doigt (touchmove) */
   document.addEventListener("pointercancel", e => { if (e.pointerType !== "touch") lache(); else { clearTimeout(APPUI); APPUI = null; } });
   document.addEventListener("contextmenu", e => { if (surCa(e)) e.preventDefault(); });
