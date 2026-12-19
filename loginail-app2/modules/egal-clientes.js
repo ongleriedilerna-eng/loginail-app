@@ -366,15 +366,25 @@ ${CL} .dt-li>div{padding:10px 14px 10px 16px!important;gap:12px!important}
     const b = t.closest('.vue[data-p="cl"] [data-s5="plusieurs"], .pp-b[data-s5="plusieurs"]');
     if (b && !passe && typeof ouvre === "function") {
       e.stopPropagation(); e.preventDefault(); src = b;
-      ouvre(`<div class="v9s eg-imp"><div class="v9s-tete"><h3>Importer mes clientes</h3><p>Elles arrivent dans Clientes</p></div><div class="v9a-liste">`
-        + ligneImp("contacts", "tel", "Depuis mes contacts") + ligneImp("fichier", "doc", "Depuis un fichier", "Planity, Excel ou autre") + `</div></div>`);
+      /* 19/12 nuit (Marie : « pourquoi Importer ? », « mes contacts et un fichier, j'ai l'impression que c'est pareil ») : depuis les premiers pas, « Ajouter mes clientes »,
+         « contacts » dit ce qui va se passer (l'iPhone les envoie en un fichier depuis l'app Contacts) */
+      const pp = !!b.closest(".ppg");
+      ouvre(`<div class="v9s eg-imp"><div class="v9s-tete"><h3>${pp ? "Ajouter mes clientes" : "Importer mes clientes"}</h3><p>Elles arrivent dans Clientes</p></div><div class="v9a-liste">`
+        + ligneImp("contacts", "tel", "Depuis mes contacts", "Ton iPhone les envoie en 3 gestes") + ligneImp("fichier", "doc", "Depuis un fichier", "Planity, Excel ou autre") + `</div></div>`);
       return;
     }
     const l = t.closest(".fc .eg-imp [data-eg-imp]");
     if (l) { e.stopPropagation(); e.preventDefault();
       const k = l.dataset.egImp, o = (src && src.isConnected ? src : null) || E.querySelector('.vue[data-p="cl"] [data-s5="plusieurs"]'); if (!o) return;
       passe = true; try { o.click(); } finally { passe = false; }
-      if (k === "contacts") setTimeout(() => { const c = E.querySelector('.fc [data-s5i="contacts"]'); if (c) c.click(); }, 60);
+      /* « Depuis mes contacts » : l'écran ne montre QUE les 3 gestes de l'iPhone et « Choisir le fichier » (plus de Planity, Booksy… ni de case à écrire : Marie, « un truc bizarre ») */
+      if (k === "contacts") setTimeout(() => { const c = E.querySelector('.fc [data-s5i="contacts"]'); if (!c) return; c.click();
+        const f = c.closest(".fc"), h = f && f.querySelector("h3"), so = h && h.nextElementSibling, fic = f && f.querySelector("#s5-fic"), lb = fic && fic.closest("label");
+        if (!f) return; if (h) h.textContent = "Depuis mes contacts"; if (so && so.classList.contains("sous")) so.textContent = "Ton iPhone les met dans un fichier, en 3 gestes.";
+        f.querySelectorAll(".s5-ou,.s5-srcs").forEach(x => { x.hidden = true; x.style.display = "none"; });
+        if (lb) { lb.firstChild.textContent = "Choisir le fichier"; let x = lb.nextElementSibling; while (x) { x.dataset.egct = ""; x.style.display = "none"; x = x.nextElementSibling; } } }, 60);
     }
   }, true);
+  /* le fichier des contacts est lu : la liste et « Ajouter » reviennent, pour vérifier avant d'ajouter */
+  document.addEventListener("input", e => { if (e.target.id === "s5-liste") E.querySelectorAll(".fc textarea[data-egct], .fc button[data-egct]").forEach(x => { x.style.display = ""; if (x.tagName === "TEXTAREA") x.style.marginTop = "12px"; delete x.dataset.egct; }); }, true);
 })();

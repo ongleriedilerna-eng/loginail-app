@@ -137,6 +137,29 @@ html body #E .fc .pph-note{margin:12px 2px 0;font-size:14px;line-height:1.35;col
 html body #E .fc .pph-err{margin:6px 0 0;min-height:18px;font-size:14px;color:#B3261E;text-align:center}
 html body #E .fc .pph .ppg-g{margin-top:6px}
 @media (max-width:360px){html body #E .fc .pph-j{gap:4px}html body #E .fc .pph-d{font-size:13.5px;height:42px}}
+/* 19/12 nuit (Marie : « je préférais avant », « ça se met en grand ») : comme la maquette validée, la fenêtre est blanche et prend la place de ce qu'elle montre */
+html.ppg-on body #E .feuille:has(.fc .ppf),html.ppg-on body #E .feuille:has(.fc .eg-imp){top:auto!important;max-height:calc(100% - 54px);overflow-y:auto;background:#fff!important}
+html.ppg-on body #E .feuille:has(.fc .ppf) .v9a-liste,html.ppg-on body #E .feuille:has(.fc .eg-imp) .v9a-liste{background:#F3F6FA}
+html.ppg-on body #E .feuille .ppf-corps,html.ppg-on body #E .feuille .eg-imp{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+/* les options, et « la tienne » en bas */
+html body #E .fc .ppf-tt{margin:16px 4px 4px;font:600 13px Jost,sans-serif;letter-spacing:.02em;color:#5B6478;text-align:left}
+html body #E .fc .ppf-tt small{display:block;font-weight:400;font-size:13px;letter-spacing:0;margin-top:1px}
+html body #E .fc .ppf-tt:first-child{margin-top:2px}
+html body #E .fc .ppf-l .ppf-pl{font-style:normal;color:#5B6478;font-size:14px;margin-right:-6px}
+html body #E .fc .ppf-aj{margin:12px 0 0}
+/* les horaires, jour par jour */
+html body #E .fc .pph-r{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 8px 4px 12px;border-radius:14px}
+html body #E .fc .pph-r+.pph-r{margin-top:2px}
+html body #E .fc .pph-r.on{background:#F3F6FA}
+html body #E .fc .pph-r .pph-sw{cursor:pointer}html body #E .fc .pph-r.on .pph-sw{background:#1C2B4B}html body #E .fc .pph-r.on .pph-sw::after{transform:translateX(20px)}
+html body #E .fc .pph-r b{width:76px;flex:none;font:500 16px Jost,sans-serif;color:#1C2B4B;text-align:left}
+html body #E .fc .pph-r:not(.on) b{color:#98A2B3}
+html body #E .fc .pph-h{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px}
+html body #E .fc .pph-h input{width:78px;min-width:0;height:36px;border:0;border-radius:10px;background:#fff;font:500 15.5px Jost,sans-serif;color:#1C2B4B;text-align:center;padding:0 4px}
+html body #E .fc .pph-h i{font-style:normal;color:#5B6478}
+html body #E .fc .pph-r:not(.on) .pph-h{display:none}
+html body #E .fc .pph-ferme{flex:1;text-align:right;color:#98A2B3;font-size:15px}html body #E .fc .pph-r.on .pph-ferme{display:none}
+@media (max-width:360px){html body #E .fc .pph-r{gap:7px;padding:4px 6px 4px 8px}html body #E .fc .pph-r b{width:40px;font-size:15px}html body #E .fc .pph-h input{width:66px;font-size:14.5px}html body #E .fc .pph-r .pph-sw{transform:scale(.85);margin:0 -4px}}
 html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
 @media (prefers-reduced-motion:reduce){html body #E .ppg,html body #E .ppg-p,html body #E .ppg-bar i::after{transition:none}html body #E .ppg-li,html body #E .ppr-neuve{animation:none}}`;
   document.head.appendChild(st);
@@ -156,6 +179,8 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   function liste(i) {
     const k = ETAPES[i].k;
     if (k === "ho") { const H = horaires(), j = H.map((x, n) => x ? n : -1).filter(n => n >= 0); if (!j.length) return [];
+      const memes = j.every(n => H[n].d === H[j[0]].d && H[n].f === H[j[0]].f);
+      if (!memes) return j.map(n => [HJ[n], `${hm(H[n].d)} à ${hm(H[n].f)}`]);
       const suite = j.every((n, q) => !q || n === j[q - 1] + 1) && j.length > 2, x = H[j[0]];
       return [[suite ? `Du ${HJ[j[0]].toLowerCase()}. au ${HJ[j[j.length - 1]].toLowerCase()}.` : j.map(n => HJ[n]).join(", "), `${hm(x.d)} à ${hm(x.f)}`]]
         .concat(x.pd ? [["Fermé le midi", `${hm(x.pd)} à ${hm(x.pf)}`]] : []); }
@@ -193,12 +218,12 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     if (G && G.z.isConnected) { dessine(i == null ? premier() : i, 0); return; }
     const z = document.createElement("div"); z.className = "ppg"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Tes premiers pas");
     z.innerHTML = `<div class="ppg-h"><div class="ppg-bar">${"<i></i>".repeat(FIN)}</div><button class="ppg-tard" data-ppg="tard">Plus tard</button></div><div class="ppg-pages"></div>`;
-    E.appendChild(z); G = { z, n: 0 }; dessine(i == null ? premier() : i, 0);
+    E.appendChild(z); G = { z, n: 0 }; dessine(i == null ? premier() : i, 0); document.documentElement.classList.add("ppg-on");
     PP() && PP().note("guide");
     requestAnimationFrame(() => requestAnimationFrame(() => z.classList.add("on")));
   }
   function fermeGuide(fini) {
-    if (!G) return; const z = G.z; G = null; z.classList.remove("on");
+    if (!G) return; const z = G.z; G = null; z.classList.remove("on"); document.documentElement.classList.remove("ppg-on");
     if (fini && PP()) PP().fini(); else PP() && PP().note("tard");
     setTimeout(() => z.remove(), RM() ? 0 : 520); try { rendu(); } catch (e) {}
   }
@@ -206,60 +231,78 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   window.__ppGuide = { ouvre: ouvreGuide, ferme: fermeGuide, maj };
 
   /* ---------- 2 · Tes horaires : les jours d'un toucher, les heures une seule fois (comme la plupart des prothésistes) ---------- */
+  /* 19/12 nuit (Marie : « pourquoi le lundi et le dimanche pas foncés ? », « des jours, le vendredi, elle fait que 10 h – 15 h ») : un jour par ligne,
+     un interrupteur (ouvert / fermé) et SES heures ; changer les heures d'un jour les recopie sur les jours pas encore touchés ; la pause du midi pour tous */
   function feuilleHor() {
-    const H = horaires(), deja = H.some(Boolean), on = deja ? H.map(Boolean) : [false, true, true, true, true, true, false], x = H.find(Boolean) || {}, midi = !!x.pd;
-    ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Tes horaires</h3><p>Touche les jours où tu travailles.</p></div><div class="ppf-corps pph">
-      <div class="pph-j">${HJ.map((j, k) => `<button type="button" class="pph-d${on[k] ? " on" : ""}" data-k="${k}" aria-pressed="${on[k]}">${j}</button>`).join("")}</div>
-      <div class="pph-l"><b>De</b><input type="time" id="pph-de" value="${x.d || "09:00"}" step="900"><b>à</b><input type="time" id="pph-a" value="${x.f || "18:00"}" step="900"></div>
+    const H = horaires(), deja = H.some(Boolean), x0 = H.find(Boolean) || {}, midi = !!x0.pd, JN = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+    const J = HJ.map((j, k) => { const x = deja ? H[k] : (k >= 1 && k <= 5 ? { d: "09:00", f: "19:00" } : null); return { on: !!x, d: (x && x.d) || x0.d || "09:00", f: (x && x.f) || x0.f || "19:00" }; });
+    ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Tes horaires</h3><p>Ouvre tes jours, puis mets tes heures.</p></div><div class="ppf-corps pph">
+      ${J.map((x, k) => `<div class="pph-r${x.on ? " on" : ""}" data-k="${k}"><span class="pph-sw" data-ppg="hor-j" role="switch" aria-checked="${x.on}" aria-label="${JN[k]}"></span><b>${innerWidth <= 360 ? HJ[k] : JN[k]}</b>
+        <span class="pph-h"><input type="time" class="pph-de" value="${x.d}" step="900" aria-label="${JN[k]}, début"><i>à</i><input type="time" class="pph-a" value="${x.f}" step="900" aria-label="${JN[k]}, fin"></span><span class="pph-ferme">Fermé</span></div>`).join("")}
       <div class="pph-midi${midi ? " on" : ""}"><div class="pph-l pph-m" data-ppg="hor-midi" role="button" onclick=""><b>Je ferme le midi</b><span class="pph-sw" role="switch" aria-checked="${midi}"></span></div>
-        <div class="pph-l pph-mh"><b>De</b><input type="time" id="pph-pd" value="${x.pd || "12:00"}" step="900"><b>à</b><input type="time" id="pph-pf" value="${x.pf || "14:00"}" step="900"></div></div>
-      <p class="pph-note">Un jour avec d’autres heures ? Tu le changeras après, jour par jour.</p>
+        <div class="pph-l pph-mh"><b>De</b><input type="time" id="pph-pd" value="${x0.pd || "12:00"}" step="900"><b>à</b><input type="time" id="pph-pf" value="${x0.pf || "14:00"}" step="900"></div></div>
       <p class="pph-err" id="pph-err" aria-live="polite"></p>
       <button class="ppg-g pret" data-ppg="hor-ok">Enregistrer mes horaires</button></div></div>`);
+    TOUCHE = new Set();
   }
+  let TOUCHE = new Set();
+  /* une heure changée : recopiée sur les jours ouverts qu'elle n'a pas encore touchés */
+  E.addEventListener("change", e => { const i = e.target; if (!i.closest || !i.closest(".fc .pph-r") || i.type !== "time") return; const r = i.closest(".pph-r"), k = +r.dataset.k, cl = i.classList.contains("pph-de") ? ".pph-de" : ".pph-a";
+    TOUCHE.add(k); E.querySelectorAll(".fc .pph-r").forEach(x => { if (!TOUCHE.has(+x.dataset.k)) x.querySelector(cl).value = i.value; }); });
   function enrHor() {
     const fc = E.querySelector(".fc"); if (!fc) return; const v = id => (fc.querySelector(id) || {}).value || "", err = t => { fc.querySelector("#pph-err").textContent = t; };
-    const jours = [...fc.querySelectorAll(".pph-d")].map(b => b.classList.contains("on")), d = v("#pph-de"), f = v("#pph-a");
-    const midi = fc.querySelector(".pph-midi").classList.contains("on"), pd = v("#pph-pd"), pf = v("#pph-pf");
-    if (!jours.some(Boolean)) return err("Touche au moins un jour.");
-    if (!d || !f || f <= d) return err("L’heure de fin doit être après le début.");
-    if (midi && !(pd > d && pf < f && pd < pf)) return err("Ta pause du midi doit être dans ta journée.");
+    const R = [...fc.querySelectorAll(".pph-r")].map(r => ({ on: r.classList.contains("on"), d: r.querySelector(".pph-de").value, f: r.querySelector(".pph-a").value }));
+    const midi = fc.querySelector(".pph-midi").classList.contains("on"), pd = v("#pph-pd"), pf = v("#pph-pf"), JN = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+    if (!R.some(x => x.on)) return err("Ouvre au moins un jour.");
+    const mal = R.findIndex(x => x.on && (!x.d || !x.f || x.f <= x.d)); if (mal >= 0) return err(`Le ${JN[mal]} : l’heure de fin doit être après le début.`);
+    if (midi && !(pd < pf)) return err("Ta pause du midi : la fin doit être après le début.");
     const b = (typeof brouillon === "function" && brouillon()) || {};
-    b.horaires = jours.map(o => o ? Object.assign({ d, f }, midi ? { pd, pf } : {}) : null);
+    b.horaires = R.map(x => x.on ? Object.assign({ d: x.d, f: x.f }, midi && pd > x.d && pf < x.f ? { pd, pf } : {}) : null);   /* une journée courte (10 h – 15 h) sans pause si la pause n'est pas dedans */
     try { localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (x) { return err("Ça n’a pas marché, réessaie."); }
     if (S.site && S.site.donnees) S.site.donnees.horaires = b.horaires;
-    ferme(); try { rendu(); } catch (x) {} maj(); dit("Horaires enregistrés");
+    ferme(); try { rendu(); } catch (x) {} dit("Horaires enregistrés");
+    if (G && ETAPES[G.n] && ETAPES[G.n].k === "ho") setTimeout(suite, 380); else maj();   /* Marie : « ça sert à rien de me refaire appuyer sur Continuer » */
   }
 
   /* ---------- 1 · Tes prestations ---------- */
+  /* 19/12 nuit (Marie : « il y a les prestations classiques et il y a les options aussi ») : les options les plus courantes (rangées comme dans Mon site › Options) */
+  const OPTIONS = [["French", 10, 15], ["Nail art", 5, 10], ["Chrome", 10, 10], ["Strass et bijoux", 5, 5], ["Baby boomer", 10, 15], ["Allongement", 10, 15]];
+  const estOpt = n => { const L = window.LOGI_PRESTA; return !!(L && L.estPlus && L.estPlus({ nom: n })); };
   const COURANTES = [["Pose gel", 45, 90], ["Remplissage gel", 35, 90], ["Pose capsules", 55, 120], ["Gainage", 40, 60], ["Semi-permanent", 30, 45], ["Manucure", 25, 45], ["Dépose", 15, 30]];
-  const DU = [15, 30, 45, 60, 75, 90, 105, 120, 150, 180];
+  const DU = [5, 10, 15, 30, 45, 60, 75, 90, 105, 120, 150, 180];
   let PRL = null;
   const choixDu = (d, k) => `<select class="ppf-du" data-ppk="${k}" aria-label="Durée">${DU.map(x => `<option value="${x}"${x === d ? " selected" : ""}>${duree(x)}</option>`).join("")}</select>`;
   const btnPr = () => { const n = PRL.filter(x => x.on).length; return [n, n ? `Ajouter ${n > 1 ? "ces " + n + " prestations" : "cette prestation"}` : "Touche celles que tu fais"]; };
   function listePr(foc) {
-    const [n, t] = btnPr();
+    const [n, t] = btnPr(), ligne = (x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${esc(x.n)}</b>${choixDu(x.d, k)}${x.opt ? '<em class="ppf-pl">+</em>' : ""}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`;
+    const B = PRL.map((x, k) => [x, k]).filter(([x]) => !x.opt), O = PRL.map((x, k) => [x, k]).filter(([x]) => x.opt);
     ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Tes prestations</h3><p>Touche celles que tu fais. Prix et durée se changent d’un toucher.</p></div><div class="ppf-corps">
-      <form class="ppf-aj" data-ppf="aj"><span class="ppf-plus">+</span><input id="ppf-nv" placeholder="La tienne : nail art, french…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Une autre prestation"><button type="button" data-ppg="pr-plus">Ajouter</button></form>
-      <div class="ppf-liste">${PRL.map((x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${esc(x.n)}</b>${choixDu(x.d, k)}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`).join("")}</div>
+      <div class="ppf-liste"><div class="ppf-tt">Prestations</div>${B.map(([x, k]) => ligne(x, k)).join("")}
+      <div class="ppf-tt">Options<small>Ce qui s’ajoute à une prestation : tes clientes les choisissent en réservant.</small></div>${O.map(([x, k]) => ligne(x, k)).join("")}</div>
+      <form class="ppf-aj" data-ppf="aj"><span class="ppf-plus">+</span><input id="ppf-nv" placeholder="La tienne : pédicure, gel X…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Une autre prestation"><button type="button" data-ppg="pr-plus">Ajouter</button></form>
       <button class="ppg-g${n ? " pret" : ""}" data-ppg="pr-ok" id="ppf-ok">${t}</button></div></div>`);
     if (foc != null) { const i = E.querySelector(`.fc .ppf-px[data-ppk="${foc}"]`); if (i) setTimeout(() => { i.focus(); try { i.select(); } catch (e) {} }, 60); }
   }
   function feuillePr() {
     const deja = new Set((typeof prestasDispo === "function" ? prestasDispo() : []).map(p => String(p.nom).trim().toLowerCase()));
-    PRL = COURANTES.filter(c => !deja.has(c[0].toLowerCase())).map(([n, px, d]) => ({ n, px: String(px), d, on: false }));
+    PRL = COURANTES.filter(c => !deja.has(c[0].toLowerCase())).map(([n, px, d]) => ({ n, px: String(px), d, on: false }))
+      .concat(OPTIONS.filter(c => !deja.has(c[0].toLowerCase())).map(([n, px, d]) => ({ n, px: String(px), d, on: false, opt: true })));
     listePr();
   }
   function ajoutePr() { const i = E.querySelector("#ppf-nv"), n = ((i && i.value) || "").trim(); if (!n) { i && i.focus(); return; }
-    PRL.unshift({ n: n[0].toUpperCase() + n.slice(1), px: "", d: 60, on: true, perso: true }); listePr(0); }
+    const nom = n[0].toUpperCase() + n.slice(1), opt = estOpt(nom);   /* la sienne arrive en bas de sa partie (prestations ou options), cochée, le curseur dans son prix */
+    const k = opt ? PRL.length : PRL.findIndex(x => x.opt); const at = k < 0 ? PRL.length : k;
+    PRL.splice(at, 0, { n: nom, px: "", d: opt ? 10 : 60, on: true, perso: true, opt }); listePr(at);
+    setTimeout(() => { const l = E.querySelector(`.fc .ppf-l[data-ppl="${at}"]`); if (l && l.scrollIntoView) l.scrollIntoView({ block: "center", behavior: "smooth" }); }, 80); }
   async function enrPr(b) {
-    const on = PRL.filter(x => x.on).sort((x, y) => (x.perso ? 1 : 0) - (y.perso ? 1 : 0));
+    const on = PRL.filter(x => x.on);
     if (!on.length) { E.querySelectorAll(".fc .ppf-l").forEach((l, k) => l.animate && l.animate([{ transform: "none" }, { transform: "translateX(4px)" }, { transform: "none" }], { duration: 220, delay: k * 20 })); return; }
     if (b.disabled) return; b.disabled = true; b.textContent = "Un instant…";
     try {
       if (listeUnique()) {   /* la liste du site fait foi (liste-unique.js) : c'est celle que ses clientes réservent */
         const br = brouillon() || {}; br.prestations = br.prestations || []; window.__listeUnique?.avant(br);
-        on.forEach(x => br.prestations.push({ nom: x.n, duree: x.d, prix: prixDe(x.px) }));
+        on.forEach(x => { const L = window.LOGI_PRESTA, pr = x.opt && L && L.pretDe ? L.pretDe(x.n) : null;
+          br.prestations.push(Object.assign({ nom: x.n, duree: x.d, prix: prixDe(x.px), famille: x.opt ? "plus" : "presta" }, pr ? { emo: pr.emo, parOngle: pr.parOngle } : {})); });
         localStorage.setItem("loginail-brouillon", JSON.stringify(br)); if (S.site) S.site.donnees = Object.assign({}, S.site.donnees, br);
       } else {
         const rows = on.map(x => ({ nom: x.n, prix: prixDe(x.px), duree_min: x.d }));
@@ -376,8 +419,6 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     const t = e.target; if (!DANS(t)) return;
     const s = t.closest(".ppr-sug button");
     if (s) { e.stopPropagation(); const S2 = s.closest(".ppr-sug"), l = S2.previousElementSibling, inp = l && l.querySelector(`[data-ppr="${S2.dataset.k}"]`); if (inp) rempli(inp, s.dataset.pps, s.dataset.ppid); return; }
-    const jd = t.closest(".fc .pph-d");
-    if (jd) { e.stopPropagation(); const on = !jd.classList.contains("on"); jd.classList.toggle("on", on); jd.setAttribute("aria-pressed", on); return; }
     const r = t.closest(".fc .ppf-l");
     if (r) { if (t.closest(".ppf-px,.ppf-du")) return; e.stopPropagation(); const x = PRL[+r.dataset.ppl]; if (!x) return; x.on = !x.on; r.classList.toggle("on", x.on);
       const [n, txt] = btnPr(), b = E.querySelector("#ppf-ok"); if (b) { b.classList.toggle("pret", n > 0); b.textContent = txt; } return; }
@@ -387,6 +428,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     else if (a === "fini") fermeGuide(true);
     else if (a === "reglages") { fermeGuide(true); S.onglet = "re"; try { rendu(); } catch (x) {} }
     else if (a === "hor-ok") enrHor();
+    else if (a === "hor-j") { const r = b.closest(".pph-r"), on = !r.classList.contains("on"); r.classList.toggle("on", on); b.setAttribute("aria-checked", on); }
     else if (a === "hor-midi") { const m = b.closest(".pph-midi"), on = !m.classList.contains("on"); m.classList.toggle("on", on); m.querySelector(".pph-sw").setAttribute("aria-checked", on); }
     else if (a === "suite") suite();
     else if (a === "pas") { PP() && PP().note(ETAPES[G.n].pas); suite(); }
