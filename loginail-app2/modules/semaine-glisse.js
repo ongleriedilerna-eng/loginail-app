@@ -15,6 +15,8 @@
   document.head.appendChild(st);
 
   let G = null, avale = 0;
+  const vd = k => { try { window.vibreDeplace && window.vibreDeplace(k); } catch (_) {} };   /* 17/12 (Marie : « quand on change l'heure dans l'iPhone, il y a des vibrations, on peut faire la même chose quand on déplace quelqu'un ? ») : apple.js, vibreDeplace */
+  const GI = i => { if (window.__glisseInfo) window.__glisseInfo(i); };
   const minDe = d => d.getHours() * 60 + d.getMinutes();
   const COLS = () => [...E.querySelectorAll(".vue.on .av-col")];
   const JOURS3 = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
@@ -50,7 +52,7 @@
       if (!G || !el.isConnected) { G = null; return; }
       G.on = true; G.dur = new Date(r.fin) - new Date(r.debut);
       G.m0 = minDe(new Date(r.debut)); G.y0 = el.getBoundingClientRect().top; G.dy0 = y - G.y0;
-      el.classList.add("sg-tient"); navigator.vibrate?.(12);
+      el.classList.add("sg-tient"); vd("prend");
       const z = el.closest(".av-g"); if (z) { G.z = z; G.ov = z.style.overflowY; z.style.overflowY = "hidden"; }
       bouge(x, y);
     }, TENIR) };
@@ -64,6 +66,7 @@
     m = Math.max(A, Math.min(B - Math.min(dm, B - A), m));
     const jour = new Date(col.dataset.avJ), deb = new Date(jour); deb.setHours(0, m, 0, 0);
     const finD = new Date(+deb + G.dur);
+    if (G.cible && +G.cible.deb !== +deb) vd("cran");   /* un cran à chaque quart d'heure ou jour franchi */
     G.cible = { col, deb, fin: finD, non: occupe(deb, finD, G.r.id) };
     const rc = col.getBoundingClientRect(), r0 = G.col.getBoundingClientRect();
     const tx = rc.left - r0.left, ty = yDe(col, m) - G.y0;
@@ -71,32 +74,36 @@
     G.el.classList.toggle("sg-non", G.cible.non);
     COLS().forEach(c => c.classList.toggle("sg-ici", c === col && c !== G.col));
     const h = G.el.querySelector(".av-h"); if (h) h.textContent = hm(deb);
+    GI({ el: G.el, r: G.r, deb, fin: finD, x, y, non: G.cible.non, sem: true });   /* 17/12 : le nom et l'heure en gros, hors du pouce (glisse-bulle.js) */
   }
   async function fin(annule) {
     if (!G) return;
-    clearTimeout(G.t); const g = G; G = null;
+    clearTimeout(G.t); const g = G; G = null; GI(null);
     if (g.z) g.z.style.overflowY = g.ov || "";
     if (!g.on) return;
     avale = Date.now();
     if (!g.el.isConnected) { COLS().forEach(c => c.classList.remove("sg-ici")); return; }   /* 14/12 : la vue a changé sous le doigt (pincement) : on n'enregistre rien */
     COLS().forEach(c => c.classList.remove("sg-ici"));
-    const c = g.cible, retour = msg => { g.el.classList.add("sg-pose"); g.el.classList.remove("sg-tient", "sg-non"); g.el.style.transform = ""; const h = g.el.querySelector(".av-h"); if (h) h.textContent = hm(new Date(g.r.debut)); setTimeout(() => g.el.classList.remove("sg-pose"), 200); if (msg) dit(msg); };
+    const c = g.cible, retour = msg => { g.el.classList.add("sg-pose"); g.el.classList.remove("sg-tient", "sg-non"); g.el.style.transform = ""; const h = g.el.querySelector(".av-h"); if (h) h.textContent = hm(new Date(g.r.debut)); setTimeout(() => g.el.classList.remove("sg-pose"), 200); vd(msg ? "non" : "lache"); if (msg) dit(msg); };
     if (annule || !c || +c.deb === +new Date(g.r.debut)) return retour();
     if (c.non) return retour("Ce créneau est déjà pris");
-    g.el.classList.remove("sg-tient");
-    try {
-      /* relu juste avant : une cliente a pu réserver en ligne pendant qu'elle glissait */
+    g.el.classList.remove("sg-tient"); vd("pose");
+    /* 17/12 (Marie : « ça a mis grave du temps à se déplacer, elle s'est pas déplacée tout de suite ») : posée tout de suite, enregistrée derrière
+       (deplaceVite, app2.js). Avant : 3 attentes du serveur (relire, enregistrer, relire la semaine) = 2,2 s, et elle revenait un instant à l'ancienne place.
+       La vérification « une cliente a réservé en ligne pendant qu'elle glissait » est gardée : si c'est pris, elle revient à sa place avec le message. */
+    const deb0 = g.r.debut, id = g.r.id, autreJour = !memeJour(c.deb, new Date(deb0));
+    deplaceVite(g.r, c.deb, c.fin, async () => {
       const { data: pris, error: e1 } = await sb.from("rendez_vous").select("id,statut,titre,cliente_id").lt("debut", c.fin.toISOString()).gt("fin", c.deb.toISOString());
       if (e1) throw e1;
-      if ((pris || []).some(x => x.id !== g.r.id && x.statut !== "annule" && !(window.__estVerrou && __estVerrou(x)))) { await chargeSemaine(); rendu(); return dit("Ce créneau vient d’être pris"); }
+      if ((pris || []).some(x => x.id !== id && x.statut !== "annule" && !(window.__estVerrou && __estVerrou(x)))) return "Ce créneau vient d’être pris";
       const { data, error } = await sb.from("rendez_vous").update({ debut: c.deb.toISOString(), fin: c.fin.toISOString() })
-        .eq("id", g.r.id).eq("debut", g.r.debut).eq("statut", "prevu").select("id");   /* seulement s'il n'a pas bougé entre-temps */
+        .eq("id", id).eq("debut", deb0).eq("statut", "prevu").select("id");   /* seulement s'il n'a pas bougé entre-temps */
       if (error || !data || !data.length) throw error || new Error("pas trouvé");
-    } catch (e) { console.error(e); rendu(); return dit("Oups, ça n’a pas marché. Réessaie."); }
-    await chargeSemaine(); chargeVisites(); rendu();
-    const autreJour = !memeJour(c.deb, new Date(g.r.debut));
+      return null;
+    });
+    g.el.style.transform = ""; rendu();
     /* 11/12 (D263) : le bandeau « Déplacé … » + « Annuler » (modules/historique.js) remplace « Décalé à … ✓ » */
-    if (window.hiDeplace) return hiDeplace(g.r.id, g.r.debut, c.deb);
+    if (window.hiDeplace) return hiDeplace(id, deb0, c.deb);
     dit(autreJour ? `Déplacé ${JOURS3[c.deb.getDay()]} ${c.deb.getDate()} à ${hm(c.deb)} ✓` : `Décalé à ${hm(c.deb)} ✓`);
   }
 

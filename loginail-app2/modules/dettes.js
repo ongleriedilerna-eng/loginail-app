@@ -130,6 +130,17 @@
       const z = el.classList.contains("pr") ? (el.querySelector(":scope > span") || el.querySelector(":scope > b")) : el.querySelector(".av-n"); if (!z) return;
       z.insertAdjacentHTML("beforeend", el.classList.contains("pr") ? ` · <b class="dt-rap">À récup. ${esc(eu(m))}</b>` : '<i class="dt-ag" title="À récupérer">💸</i>'); n++; });
     return n ? f.innerHTML : h; };
+  /* 18/12 (Marie : « quand je swipe la semaine, le petit carré quand les clientes te doivent de l'argent vient toujours après ») :
+     la semaine qui glisse (agenda-vues.js, voisin) est dessinée par grille(), sans passer par VUES.ag : le billet n'arrivait
+     qu'au 2e dessin, une fois la semaine posée. Il est maintenant posé dès le glissé, le même dessin que v9.js (.v9-billet). */
+  (window.__voisinDeco = window.__voisinDeco || []).push((f, j, rdv) => {
+    const l = rdv || [];
+    f.querySelectorAll(".av-b[data-rdv]").forEach(el => { const z = el.querySelector(".av-n"); if (!z || z.querySelector(".v9-billet,.dt-ag")) return;
+      const r = l.find(x => x.id === el.dataset.rdv) || (S.rdv || []).find(x => x.id === el.dataset.rdv); if (!duPour(r)) return;
+      z.insertAdjacentHTML("beforeend", document.documentElement.classList.contains("v9")
+        ? '<i class="v9-billet" title="Somme due" aria-label="Somme due"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></i>'
+        : '<i class="dt-ag" title="À récupérer">💸</i>'); });
+  });
   const fr0 = feuilleRdv;
   feuilleRdv = function (id) { const v = fr0.apply(this, arguments);
     try { const r = S.rdv.find(x => x.id === id) || (S.cloche || []).find(x => x.id === id), c = cliDe(r), l = c ? dettes(c) : [], z = E.querySelector(".fc .fiche-t");

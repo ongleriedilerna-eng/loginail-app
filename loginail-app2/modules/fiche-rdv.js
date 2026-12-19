@@ -176,10 +176,15 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
 
   const range = () => {
     const f = E.querySelector(".feuille"), fc = f && f.querySelector(".fc");
-    const rdv = !!(fc && E.classList.contains("fe") && fc.querySelector(".fiche-t[data-rvx]"));
+    const contenu = !!(fc && fc.querySelector(".fiche-t[data-rvx]")), rdv = contenu && E.classList.contains("fe");
+    /* 17/12 (vidéo de Marie : « des petits bugs ») : la fenêtre qu'on ferme descend encore 1/4 de seconde. Avant, elle perdait son dessin
+       dès la croix touchée : l'ancienne fiche (« Modifier », « Déplacer », texte souligné) se montrait pendant la descente.
+       Elle le garde maintenant jusqu'en bas ; tout repart de zéro à la prochaine ouverture. */
+    if (!rdv && contenu && f.classList.contains("r5")) { f._r5ferme = true; if (choisi) marque(null); return; }
     if (!rdv) { if (f && (f._r5max || f._r5id)) { f._r5max = ""; f._r5id = ""; f._histoOuvert = f._r5monte = false; f.style.removeProperty("max-height"); f.style.removeProperty("transition"); }
       if (f && f.classList.contains("r5")) f.classList.remove("r5", "r5-grand"); if (choisi) marque(null); return; }   /* la bulle se ferme seule avec la fiche (bulle-rdv.js) */
     if (!f.classList.contains("eg-rdv")) return;   /* egal-planning pose eg-rdv : on attend son tour */
+    if (f._r5ferme) { f._r5ferme = false; f._r5max = ""; f._r5id = ""; f._histoOuvert = f._r5monte = false; f.style.removeProperty("max-height"); f.style.removeProperty("transition"); f.classList.remove("r5", "r5-grand"); }
     if (!f.classList.contains("r5")) { f.classList.add("r5"); f.classList.remove("r5-grand"); f.scrollTop = 0; }
     /* 07/12 (Marie : « supprimer le rdv s'affiche pas, je dois descendre… ça le fait sur Céline et pas sur Morgane ») :
        si le rendez-vous a plus de lignes que les 2/3 de l'écran, la fenêtre s'ouvre tout de suite en grand : tout se voit, jusqu'à « Supprimer ». */

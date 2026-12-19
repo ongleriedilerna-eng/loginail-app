@@ -85,18 +85,15 @@
     const R = occ.map(z => [(z[0] - +jour) / 60000, (z[1] - +jour) / 60000]);
     /* 14/12 PAUSE SOUPLE (pause-souple.js, même règle que le site et sql/62) : la pause du jour est placée là où elle laisse le plus d'heures libres pour CETTE prestation */
     if (window.PS && (PS.regle(h) || PS.jourP(jour))) { /* 15/12 nuit : aussi la pause d'un jour */ const avant = deja > ouv ? [[ouv, deja]] : [], p = PS.place(h, jour, R, w => (tout ? chaque : colle)(ouv, fin, dur, avant.concat([w]), R).length); pd = p ? p[0] : null; pf = p ? p[1] : null; }
-    const murs = [];
-    if (pd != null) murs.push([pd, pf]);
-    if (deja > ouv) murs.push([ouv, deja]);
-    const L = (tout ? chaque : colle)(ouv, fin, dur, murs, R);
     /* 07/12 (Marie : « même si je ferme le midi, c'est pour le site et les résa en ligne ; il faut que dans Planning ET Partager mes dispos
-       il y ait mes dispos entre midi et deux, en vert plus foncé ») : les heures libres PENDANT la pause s'ajoutent, marquées « hors » (L.hors).
-       Le site, lui, ne les propose toujours pas. Même calcul que le reste, mais seulement à l'intérieur de la pause. */
-    L.hors = new Set();
-    if (pd != null && pf > pd) {
-      (tout ? chaque : colle)(pd, Math.min(pf, fin), dur, deja > pd ? [[pd, deja]] : [], R).forEach(t => { if (!L.includes(t)) { L.push(t); L.hors.add(t); } });
-      L.sort((a, b) => a - b);
-    }
+       il y ait mes dispos entre midi et deux ») : les heures qui touchent la pause sont marquées « hors » (L.hors) ; le site, lui, ne les propose pas.
+       17/12 (Marie : « le lundi 8 j'ai 8h, 9h30, midi, 14h… pourquoi pas 8h, 9h30, 11h ? » puis « la pause, c'est uniquement pour mon site ;
+       mon planning, personne ne le voit ») : la pause ne COUPE plus ses heures, elle les colore seulement. Avant : deux calculs séparés
+       (hors pause, puis seulement à l'intérieur de la pause) → 11 h (11 h – 12 h 30, à cheval sur la pause) n'était dans aucun des deux.
+       Maintenant : un seul calcul sur toute la journée (8 h, 9 h 30, 11 h, 12 h 30, 14 h…), et « hors » = celles qui touchent la pause du jour
+       (placée comme sur le site, voir PS.place plus haut : ce sont exactement celles que le site refuserait à cause de la pause). */
+    const L = (tout ? chaque : colle)(ouv, fin, dur, deja > ouv ? [[ouv, deja]] : [], R);
+    L.hors = new Set(pd != null && pf > pd ? L.filter(t => t < pf && t + dur > pd) : []);
     return L;
   }
   /* 29/11 (Marie : « il faut qu'on puisse avoir toutes les dispos et horaires sans avoir à choisir pose américaine ou autre » ; version B choisie :
@@ -137,17 +134,40 @@
     D.sel.forEach((v, k) => { if (!bon.has(k)) { D.sel.delete(k); change = true; } });
     return change;
   }
+  /* 18/12 (Marie : « quand j'appuie sur Partager mes dispos, il y a quand même 0,1 seconde où il n'y a rien qui s'affiche ») :
+     la page attendait la lecture de l'agenda (7 petites demandes au serveur) en montrant seulement « Je regarde ton agenda… ».
+     Maintenant : 1) la dernière lecture est gardée (MEM) et dessinée dès la 1re image, puis relue en silence (ce qui a changé se redessine) ;
+     2) la lecture part quand le Planning s'affiche et dès que le doigt se pose sur le rond (pas au lâcher) ;
+     3) sans rien en mémoire, la grille (jours, heures) est là tout de suite, vide ; les heures libres arrivent dedans. */
+  let MEM = null, MEMp = null, MEMt = 0;
+  const memJour = () => { const d = new Date(); return d.getFullYear() * 1e4 + d.getMonth() * 100 + d.getDate(); };
+  const memQui = () => (S.user && S.user.id) || "";
+  const memBon = () => MEM && MEM.j === memJour() && MEM.u === memQui() ? MEM : null;
+  /* recent = une lecture déjà en route depuis moins de 1,5 s (doigt posé sur le rond) sert ; sinon une nouvelle */
+  function lecture(recent) {
+    if (MEMp && recent && Date.now() - MEMt < 1500) return MEMp;
+    MEMt = Date.now(); const u = memQui();
+    const p = MEMp = lit().then(occ => { MEM = { occ, j: memJour(), u, t: Date.now() }; return occ; }).finally(() => { if (MEMp === p) MEMp = null; });
+    return p;
+  }
+  window.__mdPrechauffe = () => { if (typeof sb === "undefined" || !S.user || MEMp || (memBon() && Date.now() - MEM.t < 60000)) return; lecture(false).catch(() => {}); };
+  const sigOcc = L => L.map(o => o[0] + ":" + o[1] + ":" + (o[2].id || "") + ":" + (o[2].titre || "") + ":" + (o[2].clientes ? (o[2].clientes.prenom || "") + (o[2].clientes.nom || "") : "")).join("|");
+  function pose(d, occ) {
+    d.occ = occ; d.etat = "ok"; calcule(); verifie();
+    /* à l'ouverture : si plus rien de libre cette semaine, on montre la suivante */
+    /* 13/12 : en Jour / 3 jours ouverts sur aujourd'hui (le soir, plus rien) : on avance jusqu'au premier jour qui a des heures libres */
+    if (!d.pret && !sem7() && !d.b0 && !semaine().length) { const w0 = d.wk; while (d.wk < derniere() && !semaine().length) d.wk++; if (!semaine().length) d.wk = w0; }
+    if (!d.pret) { d.pret = true; if (sem7() && !d.cible && !semaine().length && d.L.some(j => j.i >= 7 - (d.auj.getDay() + 6) % 7 && j.t.length)) d.wk = 1; }
+  }
   async function charge() {
-    const d = D, n = ++d.lecture;
-    d.etat = "charge"; dessine();
+    const d = D, n = ++d.lecture, m = !d.pret ? memBon() : null;
+    if (m) pose(d, m.occ); else d.etat = "charge";
+    dessine();
     try {
-      const occ = await lit();
+      const occ = await lecture(!d.pret);
       if (D !== d || n !== d.lecture) return;
-      d.occ = occ; d.etat = "ok"; calcule(); verifie();
-      /* à l'ouverture : si plus rien de libre cette semaine, on montre la suivante */
-      /* 13/12 : en Jour / 3 jours ouverts sur aujourd'hui (le soir, plus rien) : on avance jusqu'au premier jour qui a des heures libres */
-      if (!d.pret && !sem7() && !d.b0 && !semaine().length) { const w0 = d.wk; while (d.wk < derniere() && !semaine().length) d.wk++; if (!semaine().length) d.wk = w0; }
-      if (!d.pret) { d.pret = true; if (sem7() && !d.cible && !semaine().length && d.L.some(j => j.i >= 7 - (d.auj.getDay() + 6) % 7 && j.t.length)) d.wk = 1; }
+      if (m && (occ === m.occ || sigOcc(occ) === sigOcc(m.occ))) { d.occ = occ; return; }   /* rien n'a bougé : on ne redessine pas */
+      pose(d, occ);
     } catch (e) {
       if (D !== d || n !== d.lecture) return;
       console.error(e); d.etat = "erreur";   /* sans agenda à jour, on ne propose rien */
@@ -279,8 +299,9 @@
     const k = Math.round((d - D.auj) / 864e5), j = JOURS[(d.getDay() + 6) % 7].toLowerCase(), le = `${d.getDate() === 1 ? "1er" : d.getDate()} ${MOIS[d.getMonth()]}`;
     return `<span>${k === 0 ? `Aujourd’hui, ${j} ${le}` : k === 1 ? `Demain, ${j} ${le}` : `${j[0].toUpperCase() + j.slice(1)} ${le}`}</span>`;
   };
+  const squelette = () => D.etat === "charge" && !D.pret;
   function grille() {
-    if (D.etat === "charge" && !D.pret) return '<p class="md-vide" role="status">Je regarde ton agenda…</p>';
+    /* 18/12 : plus de « Je regarde ton agenda… » sur une page vide : pendant la 1re lecture, la grille est déjà là (jours, heures), sans rien dedans (sq) */
     if (D.etat === "erreur") return '<div class="md-vide" role="alert">Je n’arrive pas à lire ton agenda. Vérifie ta connexion.<button class="md-lien" data-md="encore">Réessayer</button></div>';
     /* 14/12 (idées des vidéos : « un écran vide dit quoi faire ») : avant, seulement « Ajoute tes horaires dans Mon site » (sans bouton) */
     if (!horaires().some(ouvert)) return '<div class="md-vide">Tu n’as pas encore mis tes horaires : je ne peux pas te dire ce qu’il te reste.<button type="button" class="md-btn" data-a="ms-horaires">Mettre mes horaires</button></div>';
@@ -289,9 +310,9 @@
     let g = ligneSt();
     g += `<div class="md-sg"><div class="md-ax">${Array.from({ length: H1 - H0 + 1 }, (_, i) => `<span style="top:${i * H}px">${H0 + i}${enPage() ? "" : "h"}</span>`).join("")}</div>`;
     /* 15/12 nuit (Marie) : sur la PAGE, la date en haut d'une colonne se touche (aujourd'hui et après) = fermer / rouvrir ce jour (fermer-site.js) */
-    const fj = enPage() && !D.dep && !D.un && !!window.fsJour;
+    const fj = enPage() && !D.dep && !D.un && !!window.fsJour, sq = squelette();
     g += C.map(d => {
-      const j = jourL(d), ferme = !j || !ouvert(hor[(d.getDay() + 6) % 7]) || fermeTout(d, H0, H1), auj = memeJour(d, D.auj);
+      const j = jourL(d), ferme = sq ? !ouvert(hor[(d.getDay() + 6) % 7]) || +d < +D.auj : !j || !ouvert(hor[(d.getDay() + 6) % 7]) || fermeTout(d, H0, H1), auj = memeJour(d, D.auj);
       const tj = fj && +d >= +D.auj ? ` data-md="jour" data-d="${+d}" role="button" tabindex="0" aria-label="${nomJour(d)} : fermer ou rouvrir ce jour"` : "";
       const T = j ? j.t.filter(garde) : [];
       const P = D.dep ? choisies().filter(x => x.perso && memeJour(x.d, d) && !T.includes(x.t)) : [];
@@ -308,8 +329,8 @@
     const C = colonnes(), m = C[0], hor = horaires(), [H0, H1] = plage(), J = ["L", "M", "M", "J", "V", "S", "D"].map(x => `<small>${x}</small>`).join("");
     const btn = (d, hors) => {
       const j = jourL(d), ferme = !ouvert(hor[(d.getDay() + 6) % 7]) || fermeTout(d, H0, H1), auj = memeJour(d, D.auj), passe = +d < +D.auj;
-      const n = j && !ferme ? j.t.filter(garde).length : 0, gris = ferme || passe || !j;
-      const sous = gris ? "" : n ? `<i class="md-mn">${n}</i>` : `<i class="md-mc">complet</i>`;
+      const sq = squelette(), n = j && !ferme ? j.t.filter(garde).length : 0, gris = ferme || passe || (!j && !sq);
+      const sous = gris || sq ? "" : n ? `<i class="md-mn">${n}</i>` : `<i class="md-mc">complet</i>`;
       const dit = `${nomJour(d)} : ${gris ? (passe ? "passé" : "fermé") : n ? n + (n > 1 ? " places libres" : " place libre") : "complet"}`;
       return `<button data-md="mjour" data-d="${+d}" class="${hors ? "md-hors" : ""}${gris ? " gris" : ""}${auj ? " auj" : ""}" aria-label="${esc(dit)}"><b>${d.getDate()}</b>${sous}</button>`; };
     let h = J; const av = (m.getDay() + 6) % 7;
@@ -372,16 +393,22 @@
       if (D.mo != null && !dansMois()) D.mo = null;   /* 15/12 : sortie du mois choisi (glisser, ‹ ›) : les boutons reviennent à la page regardée */
       const mo = !n && D.mo != null ? MOIS[moisD(D.mo).getMonth()] : "";
       /* D306 : 5 boutons, un mot chacun. « Copier » dit « Copier ces heures » quand des heures sont touchées (un mois choisi dans « Aller à » : tout le mois) */
+      /* 17/12 : « Copier ces heures » était coupé (« Copier ces h… », même en 393) : le mot reste « Copier », le détail est pour VoiceOver */
       const c = z("[data-md=copie]"), ct = n ? (n === 1 ? "Copier cette heure" : "Copier ces heures") : "Copier";
-      if (c.querySelector("span").textContent !== ct) c.querySelector("span").textContent = ct;
+      if (c.querySelector("span").textContent !== "Copier") c.querySelector("span").textContent = "Copier";
       c.setAttribute("aria-label", n ? ct : mo ? "Copier mes dispos de " + mo : "Copier mes dispos"); c.disabled = !n && !(mo ? duMois().length : T);
+      /* 17/12 (Marie : « il faut que la semaine se remplace par créneau quand on clique sur des heures au pif ») :
+         des heures touchées = « Créneau » / « Créneaux » (l'image ne montre qu'elles), sinon « Semaine » */
+      { const et = n ? (n === 1 ? "Créneau" : "Créneaux") : "Semaine", s = e.querySelector("span");
+        if (s && s.textContent !== et) s.textContent = et;
+        e.setAttribute("aria-label", n ? (n === 1 ? "Enregistrer l’image de ce créneau" : "Enregistrer l’image de ces créneaux") : "Enregistrer l’image de la semaine"); }
       { const pr = z(".md-barre [data-md=presta]"); if (pr) pr.disabled = D.P.length < 2; }
       { const mb = z(".md-barre [data-md=mois]"); if (mb && !mb.classList.contains("att")) mb.disabled = !ok; }
       /* 14/12 → D306 : « Aller à » ouvre la liste (cette semaine, la semaine prochaine, chaque mois jusqu'au 6e) ; « Tout enlever » quand des heures sont touchées */
       const m = z("[data-md=story]"), mt = n ? "Tout enlever" : "Aller à";
       if (m.dataset.t !== mt) { m.dataset.t = mt; m.innerHTML = (n ? IC.enleve : IC.aller) + `<span>${mt}</span>`; m.setAttribute("aria-label", n ? "Tout enlever" : "Aller à une autre semaine ou un autre mois"); }
       if (n) per(false);
-      if (!n && ok) z(".md-choisi").textContent = D.n === 1 ? "" : periode();   /* 15/12 : en Jour, la date est en entier en haut de la colonne : pas deux fois */
+      if (!n && (ok || squelette())) z(".md-choisi").textContent = D.n === 1 ? "" : periode();   /* 18/12 : la période est là dès la 1re image */   /* 15/12 : en Jour, la date est en entier en haut de la colonne : pas deux fois */
     } else {
     e.textContent = n ? (n === 1 ? "Partager cette heure" : "Partager ces heures") : "Partager ma semaine";
     { const m = z("[data-md=story]"); if (m) m.textContent = n ? "Tout enlever" : "Tout mon mois"; }
@@ -423,10 +450,14 @@
       <nav class="md-barre" aria-label="Partager"><button data-md="presta" class="md-b-presta" aria-haspopup="listbox" aria-label="Changer de prestation">${IC.flacon}<span>Prestation</span></button><button data-md="copie" aria-label="Copier mes dispos">${IC.copie}<span>Copier</span></button><button data-md="envoie" aria-label="Enregistrer l’image de la semaine">${IC.enreg}<span>Semaine</span></button><button data-md="mois" aria-label="Enregistrer l’image du mois">${IC.enreg}<span>Mois</span></button><button data-md="story" aria-haspopup="menu" aria-expanded="false" aria-label="Aller à une autre semaine ou un autre mois">${IC.aller}<span>Aller à</span></button></nav>
       <div class="md-per" role="menu" aria-label="Aller à quelle période ?"></div></div>`;
   /* la barre du bas : exactement à la place (et de la forme) de la barre Accueil / Planning… qui est dessous */
+  /* 18/12 (Marie : « la première fois que j'appuie sur Partager mes dispos, ça bug : le trait en bas, Prestation, Copier, Semaine, Mois… il se met au milieu ») :
+     la barre se mesurait sur la page elle-même, au moment du toucher, quand la page n'était pas encore à sa place (encore une petite fenêtre
+     posée sous l'écran : la barre partait au milieu, plus large que l'écran, jusqu'à la fin de la lecture de l'agenda). Maintenant elle se mesure
+     sur l'écran (E), qui ne bouge jamais : la page finit toujours à l'écran entier, la barre est juste dès la 1re image. */
   function cale() {
     const nv = E.querySelector(".ong.o1"), br = z(".md-barre"), m = E.querySelector(".fc .md.page");
     if (!nv || !br || !m || !nv.offsetHeight || E.classList.contains("bas-petit")) return;
-    const r = nv.getBoundingClientRect(), R = m.getBoundingClientRect(), k = ech() || 1, px = v => Math.round(v / k * 10) / 10 + "px";
+    const r = nv.getBoundingClientRect(), R = E.getBoundingClientRect(), k = ech() || 1, px = v => Math.round(v / k * 10) / 10 + "px";
     const v = { left: px(r.left - R.left), right: px(R.right - r.right), bottom: px(R.bottom - r.bottom), height: px(r.height), borderRadius: getComputedStyle(nv).borderRadius };
     Object.keys(v).forEach(c => { if (br.style[c] !== v[c]) br.style[c] = v[c]; });
   }
@@ -456,7 +487,9 @@
     /* 15/12 soir (Marie : « je voulais la flèche retour à aujourd'hui […] en bas à droite, à la place du + ») : sur la PAGE, le rond foncé
        « Revenir à aujourd'hui » du Planning (aujourdhui.js), à la place du « + » ; seulement quand on regarde un autre jour ; un appui = la page revient
        sur aujourd'hui, à l'heure qu'il est (elle ne se ferme pas). La flèche en haut à gauche du matin est enlevée. */
-    if (page) { ouvre(PAGE()); D.entre = true; }
+    /* 18/12 : la fenêtre prend sa forme de page TOUT DE SUITE (avant, l'observateur plus bas le faisait juste après : la 1re grille était
+       mesurée dans une petite fenêtre, les heures écrasées, puis elles grandissaient d'un coup) */
+    if (page) { ouvre(PAGE()); D.entre = true; const f = E.querySelector(".feuille"); if (f && f.querySelector(".fc>.md.page")) f.classList.add("md-f", "md-page"); }
     else ouvre(`<div class="md"><div class="md-tete"><h3 class="md-titre">Partager mes dispos</h3><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><span class="md-dur"></span></div>
       <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
       <div class="md-filtres"></div>
@@ -798,6 +831,7 @@
   let RET = null;
   const fsFerme = vite => { const o = z(".md-fs"); if (!o || o.classList.contains("out")) return;
     if (vite || matchMedia("(prefers-reduced-motion:reduce)").matches) { o.remove(); return; }
+    if (o.__ferme) { o.__ferme(); o.classList.add("out"); return; }   /* 17/12 : le même chemin que le doigt (feuille-tirable.js), elle part d'où elle est */
     o.classList.add("out"); setTimeout(() => o.remove(), 380); };
   async function jourMenu(d) {
     const m = E.querySelector(".fc .md.page"); if (!m || z(".md-fs") || !window.fsJour) return;
@@ -805,6 +839,9 @@
     /* elle s'ouvre TOUT DE SUITE avec le jour en titre ; le reste arrive quand la base a répondu (combien de rendez-vous, déjà fermé ?) */
     o.innerHTML = `<div class="md-fs-v" data-md="fs-x"></div><div class="md-fs-c"><button class="md-fs-x" data-md="fs-x" aria-label="Fermer">×</button>${fsJour.titre(d)}<div class="md-fs-in"><p class="sous md-fs-att">Un instant…</p></div></div>`;
     m.appendChild(o); void o.offsetWidth; o.classList.add("on");
+    /* 17/12 (Marie, pour « Ta story est prête » : « j'arrive pas à descendre avec le pouce pour enlever le truc ») : celle-ci aussi se tire vers le bas,
+       elle suit le pouce, se ferme ou remonte (feuille-tirable.js) ; ×, toucher à côté et Échap passent par le même chemin */
+    if (window.__tirable) o.__ferme = window.__tirable(o.querySelector(".md-fs-v"), o.querySelector(".md-fs-c"), { echap: false, enleve: () => o.remove() });
     const ici = { fin: () => { fsFerme(); charge(); }, quitte: () => fsFerme(true) };
     try { const h = await fsJour.contenu(d, ici); if (!o.isConnected) return; o.querySelector(".md-fs-in").innerHTML = h; }
     catch (x) { console.error(x); fsFerme(); dit("Oups, ça n’a pas marché. Réessaie."); }
@@ -897,7 +934,10 @@
   /* ---------- 7 · le rond, à la place du calendrier ---------- */
   const ROND = '<button class="v-rondb md-rond" data-md="ouvre" aria-label="Mes dispos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path class="md-coche" d="M9 14.7l2.2 2.1 4-4"/></svg></button>';
   const ag0 = VUES.ag;
-  VUES.ag = () => ag0().replace(/<button[^>]*\bdata-a="mois"[^>]*>[\s\S]*?<\/button>/, ROND);
+  VUES.ag = () => { setTimeout(window.__mdPrechauffe, 600); return ag0().replace(/<button[^>]*\bdata-a="mois"[^>]*>[\s\S]*?<\/button>/, ROND); };
+  /* 18/12 : la lecture de l'agenda part dès que le doigt se pose (rond du Planning, raccourci de l'Accueil), 0,1 à 0,2 s avant le lâcher */
+  addEventListener("pointerdown", e => { const t = e.target.closest && e.target.closest('[data-md="ouvre"],[data-v9="dispos"]');
+    if (t && typeof sb !== "undefined" && S.user && !(MEMp && Date.now() - MEMt < 1500)) lecture(false).catch(() => {}); }, true);
 
   /* la fenêtre garde sa forme jusqu'à ce qu'une autre prenne sa place (sinon elle saute en se fermant) */
   new MutationObserver(() => {
@@ -1126,6 +1166,7 @@ html body #E#E .md.page .md-cjt.long[data-md=jour]:active span{transform:scale(.
 html body #E#E .md-fs{position:absolute;inset:0;z-index:30}
 html body #E#E .md-fs-v{position:absolute;inset:0;background:rgba(246,238,236,.5);-webkit-backdrop-filter:blur(8px) saturate(1.15);backdrop-filter:blur(8px) saturate(1.15);opacity:0;transition:opacity .3s ease}
 html body #E#E .md-fs-c{position:absolute;left:0;right:0;bottom:0;max-height:86%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;box-sizing:border-box;padding:12px 24px max(34px,calc(env(safe-area-inset-bottom,0px) + 24px));background:var(--fond-appli,#EEF3F8);color:var(--n9-nuit,#1C2B4B);font:16px Jost,sans-serif;text-align:left;border-radius:30px 30px 0 0;box-shadow:0 -12px 40px -16px rgba(80,30,40,.28);transform:translateY(105%);transition:transform .42s cubic-bezier(.32,.72,0,1)}
+html body #E#E .md-fs-c{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html body #E#E .md-fs-c::before{content:"";display:block;width:40px;height:4px;margin:0 auto 14px;border-radius:2px;background:rgba(30,28,27,.2)}
 html body #E#E .md-fs.on .md-fs-v{opacity:1}
 html body #E#E .md-fs.on .md-fs-c{transform:none}
@@ -1206,6 +1247,21 @@ html body #E#E .md.dep .md-chip{height:36px}
 /* les heures libres apparaissent une à une (0,34 s, 22 ms d'écart, après 0,14 s) */
 html body #E#E .md.page .md-bl.md-pop{animation:md-pop .34s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0) * 22ms + 140ms)}
 @keyframes md-pop{from{opacity:0;transform:scale(.8)}}
+/* 18/12 (Marie : « Partager mes dispos, l'écriture, il faut qu'on la mette en toute petite, et que ce soit plus grand le fait de pouvoir descendre :
+   Semi renforcé, Toutes mes dispos… ») : le titre devient le petit titre centré d'une fenêtre d'iPhone (17 px, sur la ligne de la ×, comme
+   « Fermer ce jour ») ; la prestation (le menu qui descend) prend la place du grand titre, comme « Décembre ⌄ » dans le Planning ; la période dessous, en gris. */
+html body #E#E#E .md.page .md-tete{padding:0 22px}
+html body #E#E#E .feuille .md.page h3.md-titre{align-self:center;height:40px;max-width:calc(100% - 92px);margin:0;overflow:hidden;text-overflow:ellipsis;font:650 clamp(15px,4.7vw,17px)/40px LoginailTitre,Jost,sans-serif!important;letter-spacing:-.01em!important;text-align:center;white-space:nowrap}
+html body #E#E#E .md.page .md-ligne{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-items:start;align-items:center;column-gap:10px;row-gap:1px;margin:4px 0 8px}
+html body #E#E#E .md.page .md-presta{grid-column:1/-1;max-width:100%;height:auto;min-height:40px;margin:0;font:700 min(27px,6.6vw)/1.2 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em;-webkit-tap-highlight-color:transparent;transition:opacity .12s}
+html body #E#E#E .md.page .md-presta:active{opacity:.55}
+html body #E#E#E .md.page .md-presta b{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+html body #E#E#E .md.page .md-presta b::after{display:none}
+html body #E#E#E .md.page .md-presta::after{content:"";flex:none;width:.6em;height:.6em;margin:.08em 0 0 .3em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s}
+html body #E#E#E .md.page.menu-on .md-presta::after{transform:rotate(180deg)}
+html body #E#E#E .md.page .md-choisi{grid-column:1;font-size:14.5px;line-height:20px;min-height:20px}
+html body #E#E#E .md.page .md-noter{grid-column:2}
+@media (prefers-reduced-motion:reduce){html body #E#E#E .md.page .md-presta::after{transition:none}}
 @media (prefers-reduced-motion:reduce){html.v9 body #E#E.v9-md.fe .feuille.md-page{animation:none!important}html.v9 body #E#E.v9-md:not(.fe) .feuille.md-page{transition:none!important}html body #E#E .md.page .md-bl.md-pop{animation:none}}`;
   document.head.appendChild(st);
 })();

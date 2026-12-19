@@ -350,7 +350,7 @@
     return `${retour("liste", "Carte cadeau")}<h3>C’est prêt</h3><div style="margin-top:10px">${imageCadHtml(c)}</div><p class="cc-leg">L’image que reçoit ${esc2(c.pour || "la cliente")}, conditions comprises</p>
       <div style="margin-top:14px"><button class="cc-btn" data-cc="envoie" data-id="${c.id}">${sv(IC.env)}Envoyer</button><button class="cc-btn clair" data-cc="enreg" data-id="${c.id}">${sv(IC.photo)}Enregistrer l’image</button></div>
       <div class="cc-k">Ce que la loi demande</div><div class="cc-bl">${[estP(c) ? "La prestation et le numéro" : "Montant et numéro", "Date où elle est faite + date limite", "Nom, adresse et téléphone du salon", estP(c) ? "Conditions écrites (une seule fois, différence, pas remboursable)" : "Conditions écrites (reste, différence, pas remboursable)", `Vente notée dans ta caisse (${(MOY[c.paye_par] || "").toLowerCase()}, ${euro(c.montant)})`].map(t => `<div class="cc-loi">${sv(IC.ok)}${t}</div>`).join("")}</div>
-      ${adresseSalon() ? "" : `<p class="cc-leg" style="color:#A04A4A">Ajoute l’adresse et le téléphone de ton salon dans « Mon salon » : la loi demande qu’ils soient écrits.</p>`}`;
+      ${adresseSalon() ? "" : `<p class="cc-leg" style="color:#A04A4A">Ajoute l’adresse et le téléphone de ton salon dans Mon site › Le salon : la loi demande qu’ils soient écrits.</p>`}`;
   }
   /* les rendez-vous d'aujourd'hui pas encore encaissés (pour « Utiliser »)
      09/12 (Marie : « j'ai Utiliser sur 4 clientes, c'est chelou ») : SEULEMENT ceux de la cliente à qui la carte est offerte

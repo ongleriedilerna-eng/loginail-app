@@ -4,8 +4,8 @@
        la fenêtre suit le doigt 1 pour 1 (là où on l'a attrapée) ; l'écran de derrière revient en même temps (il se redresse et s'éclaircit,
        calculé à partir de la même position : jamais en décalage) ; on lâche après 35 % de la largeur OU d'un geste rapide → retour, sinon elle revient.
        Au lâcher, un ressort part à la vitesse du doigt ; on peut la rattraper en plein vol. Petite barre rose qui clignote au bord les 3 premières fois.
-   2 · GRAND TITRE QUI RÉTRÉCIT (Accueil, Clientes, Mon site, Réglages) : quand le grand titre passe sous le haut de l'écran, il réapparaît en petit,
-       au milieu d'une bande floutée ; le fondu suit le défilement (pas un interrupteur). Planning : le titre ne quitte jamais l'écran (seules les heures défilent).
+   2 · LE HAUT DES ÉCRANS, COMME APPLE (18/12, remplace « le titre qui monte » de D329) — Accueil, Clientèle, Mon site, Réglages :
+       le grand titre défile avec la page ; passé sous le haut, bande en verre + petit titre au milieu (fondu 0,2 s). Toucher la bande = remonter en haut.
    3 · APPUI LONG (0,45 s) SUR UN RENDEZ-VOUS : « tic », écran flouté, la carte se soulève, menu Appeler / Envoyer un SMS / Déplacer / Annuler le rendez-vous
        (ce sont les boutons qui existent déjà dans l'appli). Bouger le doigt avant 0,45 s = rien. Dans le Planning, si on bouge APRÈS l'ouverture,
        le menu se referme et le rendez-vous suit le doigt (glisser pour déplacer, comme avant). Toucher à côté (ou Échap) = fermer.
@@ -23,12 +23,20 @@
 #E .gi-indice{position:absolute;left:5px;top:50%;width:4px;height:64px;margin-top:-32px;border-radius:4px;background:color-mix(in srgb,var(--v-acc,#B5475E) 45%,transparent);
   z-index:90;pointer-events:none;opacity:0;animation:gi-indice 2.2s .45s ease-in-out 2}
 @keyframes gi-indice{0%,100%{opacity:0;transform:translateX(0)}30%{opacity:1}60%{opacity:1;transform:translateX(12px)}}
-/* 2 · la bande du haut */
-#E .gi-bande{position:absolute;left:0;right:0;top:0;z-index:60;height:max(52px,calc(env(safe-area-inset-top,0px) + 44px));display:flex;align-items:flex-end;justify-content:center;
-  padding-bottom:11px;box-sizing:border-box;pointer-events:none;opacity:0;
-  background:color-mix(in srgb,var(--v-c,#F6F3EF) 72%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
-  border-bottom:1px solid rgba(30,28,27,.06)}
-#E .gi-bande span{font:italic 600 17px/1.2 LoginailTitre,Jost,sans-serif,LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:var(--v-fonce,#1E1C1B);max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 2 · le haut des écrans (18/12, comme Apple) : la bande en verre (sous l'encoche + 52 px) et le petit titre au milieu (couleurs de l'appli de la pro) */
+#E .gi-bande{position:absolute;left:0;right:0;top:0;z-index:60;height:calc(env(safe-area-inset-top,0px) + 52px);pointer-events:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#E .gi-bande.gi-vu{pointer-events:auto}
+#E .gi-verre{position:absolute;inset:0;opacity:0;background:color-mix(in srgb,var(--n9-fond,var(--v-c,#EEF3F8)) 84%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+#E .gi-verre::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(28,43,75,.07);opacity:calc(1 - var(--gi-acc,0))}
+/* 18/12 : le petit titre au milieu de la bande (17 px, comme la barre de navigation de l'iPhone), en fondu court */
+#E .gi-verre{transition:opacity .2s ease}
+#E .gi-bande.gi-v .gi-verre{opacity:1}
+#E .gi-pt{position:absolute;left:56px;right:56px;bottom:0;height:52px;display:flex;align-items:center;justify-content:center;
+  font:700 14.17px/22px LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:var(--n9-nuit,var(--v-fonce,#1C2B4B));
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s ease}
+#E .gi-bande.gi-t .gi-pt{opacity:1}
+@media (prefers-reduced-motion:reduce){#E .gi-verre,#E .gi-pt{transition:none}}
 #E.fe .gi-bande{opacity:0!important}
 /* 3 · le menu de l'appui long (rendez-vous) et celui des clientes (epingle.js) : même dessin */
 .gi-voile,.ep-voile{position:fixed;inset:0;z-index:300;background:rgba(246,243,239,.32)!important;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
@@ -60,7 +68,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   #E [data-rdv].gi-presse{transform:none}
 }
 @media (prefers-reduced-transparency:reduce){
-  #E .gi-bande{background:var(--v-c,#F6F3EF);-webkit-backdrop-filter:none;backdrop-filter:none}
+  #E .gi-verre{background:var(--n9-fond,var(--v-c,#EEF3F8));-webkit-backdrop-filter:none;backdrop-filter:none}
   .gi-voile,.ep-voile{background:rgba(246,243,239,.9)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
   .gi-menu,.ep-menu{background:#fff!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 }`;
@@ -137,6 +145,8 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
       B = { x0: x, y0: y, base: x0, x: x0, on: true, h: [{ x: x0, t: performance.now() }] };
       document.documentElement.classList.add("gi-tenu"); return true;
     }
+    /* 17/12 : les jours de « Nouveau rendez-vous » glissent d'une semaine à l'autre : la fenêtre ne part pas avec eux */
+    if (cible.closest(".nr-bande, .nr-pg")) return false;   /* 18/12 : le petit planning de l'heure aussi (périodes d'à côté) */
     /* 14/12 : la page « Partager mes dispos » se referme en glissant à droite de partout, pas seulement depuis le bord (mes-dispos.js dit où) */
     if (gx > BORD && !(window.__mdGlisseFerme && window.__mdGlisseFerme(cible))) return false;
     B = { x0: x, y0: y, base: 0, x: 0, on: false, h: [] }; return false;
@@ -176,26 +186,47 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
 
   /* 03/12 (Marie : « le trait pour swipe à droite, il sert à rien, pour fermer elle baisse son doigt ») : plus de petite barre au bord gauche ; le geste reste */
 
-  /* ================= 2 · le grand titre qui rétrécit ================= */
-  const bande = document.createElement("div"); bande.className = "gi-bande"; bande.setAttribute("aria-hidden", "true"); bande.innerHTML = "<span></span>";
-  const metBande = () => { if (!bande.isConnected) E.appendChild(bande); };
-  let vueT = null, h1 = null, rafT = 0;
-  const titre = () => {
-    rafT = 0; metBande();
-    const v = E.querySelector(":scope>.vue.on");
-    if (!v || v.dataset.p === "ag") { bande.style.opacity = "0"; return; }
-    if (v !== vueT || !h1 || !v.contains(h1)) { vueT = v; h1 = v.querySelector("h1"); bande.firstChild.textContent = h1 ? h1.textContent.replace(/\s+/g, " ").trim() : ""; }
-    if (!h1) { bande.style.opacity = "0"; return; }
-    const bas = h1.getBoundingClientRect().bottom - E.getBoundingClientRect().top, z = zoomDe(), hb = bande.offsetHeight * z;
-    /* 0 tant que le grand titre se voit ; 1 quand il est passé sous la bande (sur 22 px de défilement : le fondu suit le doigt) */
-    const p = borne((hb + 6 * z - bas) / (22 * z), 0, 1);
-    bande.style.opacity = p.toFixed(3);
-    bande.firstChild.style.transform = `translateY(${(6 * (1 - p)).toFixed(1)}px)`;
-  };
-  const demande = () => { if (!rafT) rafT = requestAnimationFrame(titre); };
-  document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("vue")) demande(); }, true);
-  new MutationObserver(demande).observe(E, { childList: true });
-  addEventListener("click", e => { if (e.target.closest && e.target.closest(".ong")) setTimeout(demande, 60); }, true);
+  /* ================= 2 · LE HAUT DES ÉCRANS, COMME APPLE (18/12, remplace « le titre qui monte » de D329) =================
+     Marie (18/12) : « il faut qu'on enlève l'écriture qui remonte […] ça fait éclaté, ça crée des bugs ; réfléchis comment ferait Apple ».
+     Comme Réglages, Mail ou Contacts sur l'iPhone : le grand titre fait partie de la page, il défile (et rebondit) avec elle, sans copie qui vole.
+     Quand il est passé sous le haut de l'écran, la bande en verre est là et un PETIT titre apparaît au milieu, en fondu court (0,2 s).
+     Rien n'est recalculé à chaque image sous le doigt : seuls deux interrupteurs (verre, petit titre). Toucher la bande = remonter en haut.
+     Accueil, Clientèle, Mon site, Réglages ; le Planning garde son haut à lui. */
+  const bande = document.createElement("div"); bande.className = "gi-bande"; bande.setAttribute("role", "button"); bande.setAttribute("aria-label", "Remonter en haut"); bande.setAttribute("aria-hidden", "true");
+  bande.innerHTML = '<div class="gi-verre"></div><div class="gi-pt"></div>';
+  const verre = bande.firstChild, pt = bande.lastChild;
+  const PAGES = /^(acc|cl|si|re)$/;
+  const vu = oui => { if (bande.classList.contains("gi-vu") === oui) return; bande.classList.toggle("gi-vu", oui); bande.setAttribute("aria-hidden", oui ? "false" : "true"); };
+  const eteint = () => { bande.classList.remove("gi-v", "gi-t"); vu(false); E.style.setProperty("--gi-acc", "0"); };
+  /* le petit titre : Accueil « Vendredi 18 décembre » (le jour en petit au-dessus + la date), sinon le grand titre tel quel */
+  const texteDe = h1 => { const el = h1.querySelector("em"), lab = el ? h1.querySelector("small") : null;
+    const t = (el || h1).textContent.replace(/\s+/g, " ").trim();
+    if (!lab) return t; const j = lab.textContent.replace(/\s+/g, " ").trim().toLowerCase(); return j ? j.charAt(0).toUpperCase() + j.slice(1) + " " + t : t; };
+  function dessine() {
+    if (!bande.isConnected) E.appendChild(bande);
+    const v = E.querySelector(":scope>.vue.on"), k = v && v.dataset.p;
+    /* Planning (son haut à lui), une fenêtre ouverte par-dessus, Mon site en ligne (le panneau qui glisse, glisser-site.js) : rien */
+    const h1 = v && PAGES.test(k) && !E.classList.contains("fe") && !E.classList.contains("gl-si") ? v.querySelector("h1") : null;
+    if (!h1) return eteint();
+    const tx = texteDe(h1); if (pt.textContent !== tx) pt.textContent = tx;
+    const z = zoomDe() || 1, er = E.getBoundingClientRect(), s = v.scrollTop, hb = bande.offsetHeight;
+    /* le verre : dès que le contenu passe dessous ; le petit titre : quand le bas du grand titre est passé sous la bande */
+    const verreOn = s > 4, basTitre = (h1.getBoundingClientRect().bottom - er.top) / z, titreOn = s > 0 && basTitre < hb - 4;
+    bande.classList.toggle("gi-v", verreOn); bande.classList.toggle("gi-t", titreOn); vu(verreOn);
+    /* Clientèle : la recherche reste collée sous la bande, dans le même verre (plus-fin.js) */
+    const c = k === "cl" && v.querySelector(".v-cherche");
+    E.style.setProperty("--gi-acc", c && s > 0 ? borne(1 - ((c.getBoundingClientRect().top - er.top) / z - hb) / 8, 0, 1).toFixed(3) : "0");
+  }
+  document.addEventListener("scroll", e => { const t = e.target; if (t && t.classList && t.classList.contains("vue") && t.classList.contains("on")) dessine(); }, true);
+  /* un autre onglet, un écran redessiné, une fenêtre ouverte : on redessine avant l'image suivante */
+  let attend = false;
+  const demande = () => { if (attend) return; attend = true; queueMicrotask(() => { attend = false; try { dessine(); } catch (e) {} }); };
+  const mo = new MutationObserver(recs => { if (recs.some(r => r.target === E && r.type === "childList")) branche(); demande(); });
+  const branche = () => { mo.disconnect(); mo.observe(E, { childList: true, attributes: true, attributeFilter: ["class"] });
+    E.querySelectorAll(":scope>.vue").forEach(x => mo.observe(x, { childList: true, attributes: true, attributeFilter: ["class"] })); };
+  branche();
+  /* toucher la bande = remonter tout en haut (comme la barre d'état de l'iPhone) */
+  bande.addEventListener("click", e => { const v = E.querySelector(":scope>.vue.on"); if (!v || !bande.classList.contains("gi-vu")) return; e.stopPropagation(); v.scrollTo({ top: 0, behavior: doux.matches ? "auto" : "smooth" }); });
   addEventListener("resize", demande);
   demande();
 
@@ -260,7 +291,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     menu.style.transformOrigin = (sous ? "top " : "bottom ") + (rc.left + 40 - parseFloat(menu.style.left)) + "px";
     if (!doux.matches) requestAnimationFrame(() => { carte.style.transform = "scale(1.04)"; });
     M = { el, voile, menu, carte, r, x, y, tel };
-    voile.addEventListener("click", e => { e.stopPropagation(); ferme3(); });
+    voile.addEventListener("click", e => { e.stopPropagation(); if (Date.now() - avale < 450) return; ferme3(); });   /* 17/12 : le « clic » du doigt qui vient de se lever ne referme pas le menu qu'il a ouvert */
     menu.addEventListener("click", e => {
       const b = e.target.closest("[data-gi]"); if (!b) return; e.stopPropagation();
       const k = b.dataset.gi, id = r.id; ferme3(true);
@@ -279,14 +310,22 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     if (M || E.classList.contains("fe") && !(t.closest && t.closest(".feuille"))) return;
     const el = cibleRdv(t); if (!el) return;
     stopA(); el.classList.add("gi-presse");
-    A = { el, x, y, t: setTimeout(() => { const a = A; A = null; if (a && a.el.isConnected) ouvre3(a.el, a.x, a.y); }, TENIR) };
+    /* 17/12 (Marie : « quand j'appuie sur le rendez-vous, je le vois plus, la seule chose que je vois c'est Appeler, Envoyer un SMS, Déplacer ») :
+       dans le Planning, un rendez-vous qu'on peut glisser se soulève quand elle reste appuyée, SANS menu (elle voit ce qu'elle déplace) ;
+       le menu s'ouvre seulement si elle lâche sans avoir bougé. Ailleurs (Accueil…), le menu s'ouvre comme avant. */
+    const glissable = !!el.closest(".pap,.av-g") && (rdvDe(el) || {}).statut === "prevu";
+    A = { el, x, y, t: setTimeout(() => {
+      if (glissable && A) { A.tenu = true; A.el.classList.remove("gi-presse"); return; }
+      const a = A; A = null; if (a && a.el.isConnected) ouvre3(a.el, a.x, a.y); }, TENIR) };
   };
   const bougeA = (x, y) => {
+    if (A) { A.lx = x; A.ly = y; }
     if (A && Math.hypot(x - A.x, y - A.y) > BOUGE) stopA();   /* bouger avant 0,45 s = on n'ouvre pas (elle fait défiler, ou glisse la journée) */
     /* menu ouvert dans le Planning et le doigt part : le menu se ferme, le rendez-vous suit le doigt (déplacer, comme avant) */
     else if (M && M.x != null && Math.hypot(x - M.x, y - M.y) > BOUGE && M.el.closest(".pap,.av-g") && (M.el.classList.contains("su-tient") || M.el.classList.contains("sg-tient"))) ferme3(true);
   };
-  const finA = () => { stopA(); if (M) { M.x = M.y = null; } };
+  const finA = () => { const a = A; stopA(); if (M) { M.x = M.y = null; }
+    if (a && a.tenu && a.el.isConnected && Math.hypot((a.lx ?? a.x) - a.x, (a.ly ?? a.y) - a.y) < 7) ouvre3(a.el, null, null); };   /* 17/12 : lâché sans bouger après l'appui long = le menu */
   addEventListener("touchstart", e => { if (e.touches.length === 1) debutA(e.target, e.touches[0].clientX, e.touches[0].clientY); else stopA(); }, { capture: true, passive: true });
   addEventListener("touchmove", e => bougeA(e.touches[0].clientX, e.touches[0].clientY), { capture: true, passive: true });
   addEventListener("touchend", finA, true); addEventListener("touchcancel", finA, true);

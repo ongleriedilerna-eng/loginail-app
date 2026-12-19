@@ -63,6 +63,8 @@
   const NEUF = PARCOURS || /[?&]salon-neuf/.test(location.search); if (NEUF) { DB.prestations = []; DB.clientes = []; DB.rendez_vous = []; DB.sites = []; DB.profils[0].nom_salon = ""; if (PARCOURS) { DB.profils[0].prenom = ""; DB.profils[0].ville = ""; DB.profils[0].telephone = ""; } try { localStorage.removeItem("loginail-brouillon"); } catch (e) {} }
   try { const g = NEUF ? null : JSON.parse(localStorage.getItem("loginail-demo-db7") || "null"); if (g && g.j === AUJ && g.DB && g.DB.clientes && !/[?&]dix/.test(location.search)) DB = g.DB; } catch (e) {}
   if (!DB.liste_attente) DB.liste_attente = NEUF ? [] : ATT0;
+  /* 17/12 (D320) : une cliente qui attend « dès qu'une place se libère » (jour vide, comme sur le serveur) */
+  if (!NEUF && !DB.liste_attente.some(a => a.id === "att-tous")) DB.liste_attente.push({ id: "att-tous", pro_id: U.id, prenom: "Manon", telephone: "06 44 55 66 77", email: null, jour: null, presta: "Pose américaine", duree: 90, origine: "pro", cree_le: iso(new Date(now.getTime() - 6 * 864e5)) });
   /* 14/12 MAQUETTE pause souple (?souple ou ?essai-demo) : la journée de Marie du mercredi (capture du 14/12), posée sur le prochain mercredi (celui de la semaine en cours si on est avant) : ouvert 8 h – 19 h, pause 12 h – 14 h,
      Marie 15 h, Lea 16 h 30, Eva 17 h 30 ; le reste de la semaine ne change pas */
   if (!NEUF && /[?&](souple|essai-demo)/.test(location.search)) try {
@@ -93,7 +95,7 @@
     select() { return this; }, insert(v) { this.op = "insert"; this.v = v; return this; }, update(v) { this.op = "update"; this.v = v; return this; }, upsert(v) { this.op = "upsert"; this.v = v; return this; }, delete() { this.op = "delete"; return this; },
     eq(c, v) { this.f.push(r => String(r[c]) === String(v)); return this; }, neq(c, v) { this.f.push(r => String(r[c]) !== String(v)); return this; },
     gte(c, v) { this.f.push(r => r[c] >= v); return this; }, gt(c, v) { this.f.push(r => r[c] > v); return this; }, lte(c, v) { this.f.push(r => r[c] <= v); return this; }, lt(c, v) { this.f.push(r => r[c] < v); return this; },
-    in(c, l) { this.f.push(r => l.includes(r[c])); return this; }, is(c, v) { this.f.push(r => (r[c] ?? null) === v); return this; },
+    in(c, l) { this.f.push(r => l.includes(r[c])); return this; }, or(t) { const L = String(t).split(",").map(x => x.split(".")); this.f.push(r => L.some(([c, o, ...v]) => { v = v.join("."); return o === "is" && v === "null" ? (r[c] ?? null) === null : o === "eq" ? String(r[c]) === v : false; })); return this; }, is(c, v) { this.f.push(r => (r[c] ?? null) === v); return this; },
     order(c, o) { this.o.push([c, !(o && o.ascending === false)]); return this; }, limit(n) { this.lim = n; return this; }, single() { this.un = 1; return this; }, maybeSingle() { this.un = 2; return this; },
     then(ok, ko) { let r; try { r = this.run(); } catch (e) { r = { data: null, error: { message: String(e) } }; } return Promise.resolve(r).then(ok, ko); },
     run() { const T = DB[this.t] || (DB[this.t] = []); let rows;

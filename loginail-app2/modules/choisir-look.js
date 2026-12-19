@@ -1,0 +1,389 @@
+/* 18/12 · D340 (Marie : « changer souvent son look » ; « Version A » ; puis le soir « La 1, la ligne ») — Mon site : « Choisir un look » ; puis « La 1, se déplie » : titre « Choisir mon look » qui se déplie.
+   Maquette qui fait foi : maquettes/changer-look-1212/ (look.js, look-sans-bouton.html version 1, LISEZ-MOI.md).
+   1) Plus de gros bouton « Mettre mon site en ligne » : en brouillon seulement, UNE ligne blanche comme « Réservation en ligne »
+      (globe, « Mettre mon site en ligne », cadenas « Plus »), même action que l'ancien bouton. Avec Loginail Plus (site en ligne) : rien (D191).
+   2) « Personnaliser mon look » est remplacé par UNE rangée « Choisir un look » : « + Nouveau look », son look (coché, « Sur mon site »),
+      la fête du moment, ses looks enregistrés (le plus récent d'abord), puis les looks tout prêts ; 4 looks puis « Voir tous ».
+   3) Un toucher sur un look = la fenêtre du bas : la photo, puis son VRAI site avec ce look, qui bouge (loginail.fr : appli-pont.html?p=apercu
+      → glisse-calque.html?apercu, perso/look-apercu.js) ; « Le mettre sur mon site » / « Le remettre… », « Modifier » (= Personnaliser avec ce look),
+      « Supprimer ce look » (avec « Annuler »).
+   4) Accueil : 20 jours avant une fête (Noël : 30), la carte « Ton site pour Noël » (« Essayer sur mon site » / « Pas cette année »).
+   OÙ C'EST GARDÉ (décision Produit, 18/12) : dans son site lui-même (le brouillon « loginail-brouillon », qui part tout seul sur le serveur dans
+   sites.donnees, voir pousseSite d'app2.js) : donnees.looks = ses looks enregistrés (8 au plus ; chacun = tout le design de son site : en-tête, fond,
+   couleurs, écriture, charms et leurs places…), donnees.lookNom / lookBase = le nom et le look de départ de celui qui est sur son site,
+   donnees.looksCaches = les looks tout prêts qu'elle a supprimés, donnees.fetesNon = « Pas cette année ». Rien de personnel : seulement du design.
+   Les photos des looks tout prêts sont dans l'appli (loginail-app2/looks/*.webp, son site de démo habillé avec chaque look) ; un look à elle garde
+   la photo du look d'où il vient (ou la photo de son salon) ; l'aperçu, lui, montre toujours SON vrai site. */
+(function () {
+  "use strict";
+  if (typeof VUES === "undefined" || !VUES.si) return;
+  const R = document.documentElement;
+
+  /* ---------- les looks ---------- */
+  const FETES = [
+    { n: "Saint-Valentin", titre: "Ton site pour la Saint-Valentin", cou: "de la Saint-Valentin", mode: "Saint-Valentin", j: [2, 14], avant: 20 },
+    { n: "Printemps", titre: "Ton site pour le printemps", cou: "du printemps", mode: "printemps", j: [3, 20], avant: 20 },
+    { n: "Été", titre: "Ton site pour l'été", cou: "de l'été", mode: "été", j: [6, 21], avant: 20 },
+    { n: "Halloween", titre: "Ton site pour Halloween", cou: "d'Halloween", mode: "Halloween", j: [10, 31], avant: 20 },
+    { n: "Noël", titre: "Ton site pour Noël", cou: "de Noël", mode: "Noël", j: [12, 25], avant: 30 }];
+  /* les 11 looks de Marie (loginail.fr/loginail-creer/perso/looks-marie.js, même ordre) */
+  const MARIE = ["Cyber disco", "Tête dans les nuages", "Piercings marine", "Gelée rose", "Princesse nacrée", "Été au Brésil", "Disco cerisier", "Léopard rose", "Tropical holo", "Baladeur rose", "Sirène gothique"];
+  const slug = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const VG = n => "loginail-app2/looks/" + slug(n) + ".webp";
+  const aPhoto = n => !!n && (MARIE.includes(n) || FETES.some(f => f.n === n));
+  const estFete = n => FETES.some(f => f.n === n);
+  const Q = location.search;
+  /* la fête du moment : de J-20 (Noël J-30) jusqu'au jour J ; &fete=Noël pour les essais */
+  const feteIci = () => { const q = new URLSearchParams(Q).get("fete"); if (q) return FETES.find(f => f.n === q) || null;
+    const d = new Date(); return FETES.find(f => { const fin = new Date(d.getFullYear(), f.j[0] - 1, f.j[1], 23, 59), debut = new Date(fin - f.avant * 864e5); debut.setHours(0, 0, 0, 0); return d >= debut && d <= fin; }) || null; };
+
+  /* ---------- son site (le brouillon, qui part sur le serveur tout seul) ---------- */
+  /* le design de son site (ce que Personnaliser change) : un look enregistré = une copie de ces clés */
+  const CLES = ["style", "epure", "coffin", "arrondi", "couleur", "mode", "univers", "fond", "police", "paillettes", "charms", "entete", "nomc", "blocs", "vif", "libre", "stickers", "forme", "formeD", "effets", "cadrage"];
+  const NOTRE = ["looks", "lookNom", "lookBase", "lookPret", "looksCaches", "fetesNon", "lookN"];   /* nos clés : l'appli seule les écrit */
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const lit = () => { try { return JSON.parse(localStorage.getItem("loginail-brouillon")) || {}; } catch (e) { return {}; } };
+  const ecrit = d => { try { localStorage.setItem("loginail-brouillon", JSON.stringify(d)); return true; } catch (e) { mot("Plus de place sur ce téléphone"); return false; } };
+  const prend = d => { const s = {}; CLES.forEach(k => { if (d[k] !== undefined) s[k] = clone(d[k]); }); return s; };
+  const pose = (d, s) => { CLES.forEach(k => { if (s[k] !== undefined) d[k] = clone(s[k]); else delete d[k]; }); return d; };
+  const sansNous = br => { const b = Object.assign({}, br); NOTRE.forEach(k => delete b[k]); return b; };
+  const sansDesign = br => { const b = sansNous(br); CLES.forEach(k => delete b[k]); return b; };
+  const etat = () => { const d = lit(); return { d, looks: Array.isArray(d.looks) ? d.looks : [], caches: Array.isArray(d.looksCaches) ? d.looksCaches : [], non: d.fetesNon || {}, nom: d.lookNom || "", base: d.lookBase || "", pret: !!d.lookPret }; };
+  const ajd = () => { const x = new Date(); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+  const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  const quandTxt = x => { if (x.q) return x.q; if (!x.quand) return ""; if (x.quand === ajd()) return "Jusqu'à aujourd'hui"; const p = x.quand.split("-"); return "Jusqu'au " + (+p[2]) + " " + MOIS[+p[1] - 1]; };
+  const nid = () => "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  /* la photo de son salon (celle du haut de Mon site), pour ses looks à elle qui ne viennent d'aucun look tout prêt */
+  let photoSalon = "";
+  const lirePhoto = racine => { const p = racine && racine.querySelector(".v9-photo:not(.sans)"), u = p && p.style.backgroundImage; if (u && !/url\(["']?["']?\)/.test(u)) photoSalon = u; };
+  const sienne = () => { if (!photoSalon) lirePhoto(document.querySelector('.vue[data-p="si"]')); return photoSalon; };
+  const fondDe = base => aPhoto(base) ? `url('${VG(base)}')` : sienne();
+
+  /* les looks tout prêts qu'on lui montre (sans celui qui est sur son site, sans ceux qu'elle a supprimés ; une fête seulement à sa période) */
+  const prets = e => { const fi = feteIci();
+    return FETES.map(f => f.n).concat(MARIE).filter(n => !(e.pret && e.nom === n) && !e.caches.includes(n) && !e.looks.some(x => x.pret && x.t === n) && (!estFete(n) || (fi && fi.n === n))); };
+
+  /* ---------- les dessins ---------- */
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const COCHE = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const CROIX = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+  const PLUS = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  const CAD = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
+  const GLOBE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5s1.1-6.1 3.5-8.5z"/></svg>';
+  const CHEV = '<svg class="v9l-chev" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l6 6-6 6"/></svg>';
+  const fondStyle = u => u ? ` style="background-image:${esc(u).replace(/&#39;/g, "'")}"` : "";
+  /* une case : o = { k: "pret" | "moi" | "sur", n, t, q, base } */
+  const tuile = (o, cl = "") => { const u = o.k === "pret" ? `url('${VG(o.n)}')` : fondDe(o.base), nom = o.k === "pret" ? o.n : (o.t || "Mon look");
+    return `<button type="button" class="cl-t${o.k === "sur" ? " on" : ""}${u ? "" : " cl-vide"}${cl}" data-cl="${o.k}"${o.id ? ` data-id="${esc(o.id)}"` : ""}${o.k === "pret" ? ` data-n="${esc(o.n)}"` : ""} aria-label="${esc(nom)}"><span class="im"${fondStyle(u)}>${o.k === "pret" && estFete(o.n) ? `<i class="fete">${esc(o.n)}</i>` : ""}${u ? "" : `<i class="cl-sn">${esc(nom)}</i>`}${o.k === "sur" ? `<i class="ok">${COCHE}</i>` : ""}</span><span class="nm">${esc(nom)}</span>${o.q ? `<span class="q">${esc(o.q)}</span>` : ""}</button>`; };
+  const VUS = 3;
+  const liste = e => { const pr = prets(e);
+    return [...pr.filter(estFete).map(n => ({ k: "pret", n })), ...e.looks.map(x => ({ k: "moi", id: x.id, t: x.t, base: x.base, q: quandTxt(x) })), ...pr.filter(n => !estFete(n)).map(n => ({ k: "pret", n }))]; };
+  const sur = e => ({ k: "sur", t: e.nom || "Mon look", base: e.base, q: "Sur mon site" });
+  let deplie = false;   /* reste ouvert tant que l'appli est ouverte (et après « Le mettre sur mon site ») */
+  const DCHEV = CHEV.replace('class="v9l-chev"', 'class="cl-chev"');
+  const rangee = () => { const e = etat(), tout = liste(e), reste = tout.slice(VUS);
+    const tous = reste.length ? `<button type="button" class="cl-t cl-tb" data-cl="tous" aria-label="Voir tous les looks"><span class="im">${reste.slice(0, 4).map(o => { const u = o.k === "pret" ? `url('${VG(o.n)}')` : fondDe(o.base); return `<i${fondStyle(u)}></i>`; }).join("")}</span><span class="nm">Voir tous</span><span class="q">${tout.length + 1} looks</span></button>` : "";
+    /* 18/12 soir (Marie : « La 1, se déplie ») : un TITRE « Choisir mon look » comme « Mes réservations », petite flèche ; replié au départ */
+    return `<button type="button" class="cl-dep" data-cl="dep" aria-expanded="${deplie}"><h2 class="v9l-k cl-k">Choisir mon look</h2>${DCHEV}</button><div class="cl-pli${deplie ? " on" : ""}"><div class="cl-pli-in"><div class="cl-rang"><button type="button" class="cl-t cl-plus" data-cl="nouveau" aria-label="Faire un nouveau look"><span class="im">${PLUS}</span><span class="nm">Nouveau look</span></button>${tuile(sur(e))}${tout.slice(0, VUS).map(o => tuile(o)).join("")}${tous}</div></div></div>`; };
+  const grille = () => { const e = etat(), pr = prets(e);
+    return tuile(sur(e)) + (e.looks.length ? `<h3 class="cl-gt">Mes looks enregistrés</h3>` + e.looks.map(x => tuile({ k: "moi", id: x.id, t: x.t, base: x.base, q: quandTxt(x) })).join("") : "")
+      + (pr.length ? `<h3 class="cl-gt">Looks tout prêts</h3>` + pr.map(n => tuile({ k: "pret", n })).join("") : ""); };
+  const pro = () => { try { return !!(window.LP_PRO && LP_PRO.est()); } catch (e) { return false; } };
+  const ligneEnLigne = () => `<div class="v9l-liste cl-enl"><div class="v9l" data-cl="enligne" role="button"><div class="v9l-ico">${window.V9ICO ? V9ICO("globe", 18) : GLOBE}</div><div class="v9l-txt"><b>Mettre mon site en ligne</b></div>${pro() ? CHEV : `<span class="v9l-plus">${CAD}Plus</span>`}</div></div>`;
+
+  /* ---------- Mon site : la ligne et la rangée, posées dans le dessin de l'écran (rien ne saute) ---------- */
+  const si0 = VUES.si;
+  VUES.si = () => {
+    const h = si0(); if (!h || h.indexOf("v-haut-si") < 0) return h;
+    try {
+      const t = document.createElement("template"); t.innerHTML = h; const f = t.content, haut = f.querySelector(".v-haut-si"); if (!haut) return h;
+      f.querySelectorAll(".psi-gros,.v9-sous").forEach(x => x.remove()); lirePhoto(f);
+      /* en brouillon seulement (l'ancien bouton n'apparaissait que là : le « Mettre mon site en ligne » caché de la carte .po-fete) */
+      if (haut.querySelector(".po-fete button") && !(S.site && S.site.en_ligne)) haut.insertAdjacentHTML("beforeend", ligneEnLigne());
+      const b = document.createElement("div"); b.className = "cl-look"; b.innerHTML = rangee(); haut.after(b);
+      return t.innerHTML;
+    } catch (e) { console.error(e); return h; }
+  };
+  /* la rangée garde sa place quand l'écran se redessine */
+  let gauche = 0;
+  document.addEventListener("scroll", e => { const r = e.target; if (r && r.classList && r.classList.contains("cl-rang")) gauche = r.scrollLeft; }, true);
+  new MutationObserver(() => { const r = document.querySelector('.vue[data-p="si"] .cl-rang'); if (r && !r._cl) { r._cl = 1; if (gauche) r.scrollLeft = gauche; } }).observe(document.getElementById("E") || document.body, { childList: true, subtree: true });
+  const redessine = () => { document.querySelectorAll('.vue[data-p="si"]').forEach(vu => { const b = vu.querySelector(".cl-look"); if (b) { const g = b.querySelector(".cl-rang"), x = g ? g.scrollLeft : 0; b.innerHTML = rangee(); const g2 = b.querySelector(".cl-rang"); if (g2) { g2._cl = 1; g2.scrollLeft = x; } } });
+    if (tousOuvert) tousOuvert.querySelector(".gr").innerHTML = grille();
+    poseFete(); };
+  /* après Personnaliser, l'appli redessine Mon site avec VUES.si (monsite.js) : rien à faire de plus */
+
+  /* ---------- l'Accueil : la carte de la fête ---------- */
+  const carteFete = f => `<div class="pl-c cl-fe" data-fete="${esc(f.n)}"><span class="im" style="background-image:url('${VG(f.n)}')"></span>
+    <b>${esc(f.titre)}</b><span class="q">Un toucher et ton site se met aux couleurs ${esc(f.cou)}. Tu remets ton look d'avant quand tu veux.</span>
+    <div class="bts"><button type="button" class="pl-b" data-cl="fete">Essayer sur mon site</button><button type="button" class="pl-non" data-cl="fete-non">Pas cette année</button></div></div>`;
+  const feteVisible = () => { const f = feteIci(); if (!f || !S.site) return null; const e = etat(); if (e.non[f.n] === new Date().getFullYear() || e.nom === f.n) return null; return f; };
+  /* posé après accueil-parties.js (qui refait l'Accueil au DOMContentLoaded) : la carte arrive tout en haut, sous la date */
+  const poseAcc = () => { if (!VUES.acc || poseAcc.fait) return; poseAcc.fait = true; const acc0 = VUES.acc;
+    VUES.acc = () => { const h = acc0(); const f = feteVisible(); if (!f || !h || h.indexOf("v-haut-acc") < 0) return h;
+      try { const t = document.createElement("template"); t.innerHTML = h; const a = t.content.querySelector(".v-haut-acc"); if (!a) return h; a.insertAdjacentHTML("afterend", carteFete(f)); return t.innerHTML; } catch (e) { return h; } };
+    try { if (document.querySelector('#E .vue.on[data-p="acc"]') && typeof rendu === "function" && feteVisible()) rendu(); } catch (e) {} };
+  if (window.__dcl || document.readyState !== "loading") setTimeout(poseAcc, 0); else document.addEventListener("DOMContentLoaded", () => setTimeout(poseAcc, 0));
+  const poseFete = () => { const f = feteVisible(); document.querySelectorAll(".cl-fe").forEach(c => { if (!f || c.dataset.fete !== f.n) c.remove(); }); };
+
+  /* ---------- les styles ---------- */
+  const C = "var(--n9-nuit,#1C2B4B)", Cx = p => `color-mix(in srgb,var(--n9-nuit,#1C2B4B) ${p}%,transparent)`;
+  const st = document.createElement("style");
+  st.textContent = `
+html body #E#E .vue[data-p="si"] .vf-duo{display:none!important}
+html #E .vue[data-p="si"] .cl-enl{margin:18px 0 0!important}
+#E .cl-look{margin:18px -16px 4px}
+#E .cl-look h2.cl-k{margin:0 16px 10px}
+html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!important}
+.cl-dep{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;border:0;padding:0 36px 0 0;margin:0;background:none;cursor:pointer;text-align:left;font:inherit;-webkit-tap-highlight-color:transparent;color:${C}}
+.cl-dep h2{pointer-events:none}
+.cl-dep:active{opacity:.6}
+.cl-dep .cl-chev{flex:none;margin-top:20px;opacity:.55;transition:transform .35s cubic-bezier(.32,.72,0,1)}
+.cl-dep[aria-expanded="true"] .cl-chev{transform:rotate(90deg)}
+.cl-pli{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.32,.72,0,1)}
+.cl-pli.on{grid-template-rows:1fr}
+.cl-pli-in{overflow:hidden;min-height:0}
+.cl-pli .cl-rang{opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .4s cubic-bezier(.32,.72,0,1)}
+.cl-pli.on .cl-rang{opacity:1;transform:none;transition-delay:.06s}
+@media (prefers-reduced-motion:reduce){.cl-pli,.cl-pli .cl-rang,.cl-dep .cl-chev{transition:none}}
+#E .cl-rang{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:4px 16px 8px;scroll-snap-type:x mandatory;scroll-padding:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+#E .cl-rang::-webkit-scrollbar{display:none}
+.cl-t{position:relative;flex:none;width:96px;scroll-snap-align:start;border:0;padding:0;background:none;cursor:pointer;font:500 13px/1.25 Jost,sans-serif;color:${C};text-align:center;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.cl-t .im{position:relative;display:block;width:96px;height:188px;border-radius:16px;overflow:hidden;background:#fff center top/cover no-repeat;box-shadow:0 1px 2px rgba(41,20,24,.08),0 6px 16px -10px rgba(41,20,24,.35);transition:transform .16s cubic-bezier(.32,.72,0,1)}
+.cl-t:active .im{transform:scale(.95)}
+.cl-t .nm{display:block;margin-top:7px;padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-t .q{display:block;font-size:12px;font-weight:400;color:${Cx(55)};margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-t.on .im{box-shadow:0 0 0 2.5px ${C},0 6px 16px -10px rgba(41,20,24,.35)}
+.cl-t .ok{position:absolute;right:7px;bottom:7px;width:24px;height:24px;border-radius:50%;background:${C};display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+.cl-t .fete{position:absolute;left:6px;top:6px;max-width:calc(100% - 12px);padding:3px 7px;border-radius:99px;background:#fff;color:#B3263A;font:600 11px/1.2 Jost,sans-serif;font-style:normal;box-shadow:0 2px 8px -4px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-t.cl-vide .im{background:linear-gradient(var(--n9-ciel,#D9E7F5),#fff);display:grid;place-items:center}
+.cl-t .cl-sn{font:600 13px/1.2 Jost,sans-serif;font-style:normal;padding:0 8px;color:${C}}
+.cl-plus .im{background:transparent;box-shadow:inset 0 0 0 1.5px ${Cx(28)};display:grid;place-items:center;color:${C}}
+.cl-tb .im{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px;padding:7px;background:${Cx(6)};box-shadow:inset 0 0 0 1px ${Cx(10)}}
+.cl-tb .im i{border-radius:8px;background:#fff center top/cover no-repeat;box-shadow:0 1px 3px -1px rgba(41,20,24,.3)}
+/* la carte de la fête, sur l'Accueil */
+#E .cl-fe{text-align:left;display:grid;grid-template-columns:64px 1fr;gap:4px 14px;align-items:start}
+#E .cl-fe .im{grid-row:1 / span 2;width:64px;height:125px;border-radius:12px;background:#fff center top/cover no-repeat;box-shadow:0 6px 14px -9px rgba(41,20,24,.45)}
+#E .cl-fe b{grid-column:2}
+#E .cl-fe .q{grid-column:2;margin-top:0!important;font:400 14px/1.4 Jost,sans-serif!important;color:${Cx(70)}!important}
+#E .cl-fe .bts{grid-column:1 / -1;display:grid;gap:2px;margin-top:8px}
+#E .cl-fe .pl-b{display:flex;align-items:center;justify-content:center;width:100%;border:0;cursor:pointer}
+/* les fenêtres du bas (aperçu, tous les looks, nouveau look) */
+.cl-voile{position:absolute;inset:0;z-index:98;background:rgba(20,16,18,0);transition:background .3s}
+.cl-voile.on{background:rgba(20,16,18,.4)}
+.cl-f{position:absolute;left:8px;right:8px;bottom:calc(var(--sab,env(safe-area-inset-bottom,0px)) + 8px);padding:16px 18px 14px;border-radius:30px;background:#fff;text-align:center;transform:translateY(calc(100% + 40px));will-change:transform;touch-action:none;font-size:16px}
+.cl-f button{font-size:inherit}
+.cl-f .poig{display:block;width:36px;height:5px;margin:-8px auto 6px;border-radius:3px;background:${Cx(16)}}
+.cl-fx{position:absolute;right:12px;top:12px;width:36px;height:36px;border:0;border-radius:50%;padding:0;background:${Cx(8)};color:${C};display:grid;place-items:center;cursor:pointer;z-index:2}
+.cl-fx::before{content:"";position:absolute;inset:-6px}
+.cl-ap .ph{position:relative;display:block;--h:min(52vh,440px);height:var(--h);width:calc(var(--h) * 300 / 586);margin:6px auto 0;border-radius:24px;overflow:hidden;isolation:isolate;background:#fff center top/cover no-repeat;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 14px 30px -16px rgba(20,16,18,.55)}
+.cl-ap .ph.cl-vide{background:linear-gradient(var(--n9-ciel,#D9E7F5),#fff)}
+.cl-ap .viv{position:absolute;left:0;top:0;width:393px;border:0;transform-origin:0 0;opacity:0;transition:opacity .45s ease;pointer-events:none;background:#fff}
+.cl-ap .viv.vu{opacity:1}
+.cl-ap .tps{position:absolute;left:8px;bottom:8px;z-index:2;padding:3px 8px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font:500 11px Jost,sans-serif}
+.cl-f b.ti{display:block;margin-top:12px;font:600 19px/1.25 Jost,sans-serif;color:${C}}
+.cl-f .qq{display:block;margin-top:2px;font:400 14px/1.35 Jost,sans-serif;color:${Cx(60)}}
+.cl-f .bt{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border:0;border-radius:26px;font:500 16px Jost,sans-serif;cursor:pointer;margin-top:8px;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out,opacity .2s}
+.cl-f .bt:active{transform:scale(.97)}
+.cl-f .bt.prem{margin-top:14px}
+.cl-f .oui{background:${C};color:#fff}.cl-f .mod,.cl-f .non{background:${Cx(8)};color:${C}}
+.cl-f .bt.att{opacity:.6;pointer-events:none}
+.cl-f .sup{display:block;margin:6px auto 0;padding:10px 16px;min-height:44px;border:0;background:none;font:500 15px Jost,sans-serif;color:#C0392B;cursor:pointer}
+.cl-ch .cl-f{padding-top:22px}
+.cl-ch p{margin:6px 0 16px;font:400 14.5px/1.4 Jost,sans-serif;color:${Cx(65)}}
+.cl-tous{z-index:96}
+.cl-tous .cl-f{left:0;right:0;bottom:0;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 40px);display:flex;flex-direction:column;padding:0;border-radius:30px 30px 0 0;text-align:left}
+.cl-tous .hd{position:relative;flex:none;padding:20px 60px 12px;text-align:center;font:600 19px/1.25 Jost,sans-serif;color:${C};touch-action:none}
+.cl-tous .hd .poig{margin:-10px auto 10px}
+.cl-tous .hd small{display:block;margin-top:2px;font:400 13.5px/1.3 Jost,sans-serif;color:${Cx(55)}}
+.cl-tous .cl-fx{top:14px}
+.cl-tous .gr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;align-content:start;padding:6px 16px calc(var(--sab,env(safe-area-inset-bottom,0px)) + 24px);touch-action:pan-y}
+.cl-tous .cl-t{width:100%;min-width:0}
+.cl-tous .cl-t .im{width:100%;height:0;padding-top:195.3%}
+.cl-tous .cl-gt{grid-column:1 / -1;margin:10px 0 -4px;font:500 17px Jost,sans-serif;color:${C};text-align:left}
+/* le petit mot en haut (avec « Annuler ») */
+.cl-mot{position:absolute;left:50%;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 18px);z-index:120;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);transform:translate(-50%,-10px);opacity:0;padding:12px 18px;border-radius:16px;background:${C};color:#fff;font:500 14.5px/1.3 Jost,sans-serif;white-space:nowrap;transition:opacity .25s,transform .3s cubic-bezier(.32,.72,0,1);pointer-events:none}
+.cl-mot.on{opacity:1;transform:translate(-50%,0)}
+.cl-mot button{border:0;background:none;color:#fff;font:600 14.5px Jost,sans-serif;text-decoration:underline;padding:6px 0;cursor:pointer;pointer-events:auto}
+@media (max-width:340px){.cl-ap .ph{--h:min(46vh,440px)}.cl-f{padding:14px 14px 12px}.cl-f .bt{height:48px}.cl-f .bt.prem{margin-top:10px}.cl-f b.ti{margin-top:8px;font-size:18px}}
+@media (max-height:600px){.cl-ap .ph{--h:min(40vh,440px)}}
+@media (prefers-reduced-motion:reduce){.cl-t .im,.cl-f .bt{transition:none}.cl-mot{transition:opacity .2s}}`;
+  document.head.appendChild(st);
+
+  /* ---------- le petit mot ---------- */
+  const ecran = () => { const v = document.querySelector("#E .vue.on") || document.querySelector(".vue.on"); return (v && v.closest(".ecran")) || document.getElementById("E"); };
+  let motT = 0;
+  const mot = (t, action, faire) => { const ec = ecran(); if (!ec) return; document.querySelectorAll(".cl-mot").forEach(x => x.remove()); clearTimeout(motT);
+    const m = document.createElement("div"); m.className = "cl-mot"; m.setAttribute("role", "status"); const s = document.createElement("span"); s.textContent = t; m.appendChild(s); ec.appendChild(m);
+    if (action) { const b = document.createElement("button"); b.type = "button"; b.textContent = action; b.onclick = e => { e.stopPropagation(); clearTimeout(motT); faire(); m.classList.remove("on"); setTimeout(() => m.remove(), 300); }; m.appendChild(b); }
+    requestAnimationFrame(() => m.classList.add("on")); motT = setTimeout(() => { m.classList.remove("on"); setTimeout(() => m.remove(), 400); }, action ? 4500 : 2600); };
+
+  /* ---------- les fenêtres du bas : montent du bas, se tirent vers le bas au doigt (1:1, élan projeté, ressort), toucher à côté = fermer ---------- */
+  const moins = matchMedia("(prefers-reduced-motion: reduce)");
+  function Ressort(o) { const rep = o.rep || 0.42, am = o.am == null ? 1 : o.am, k = Math.pow(2 * Math.PI / rep, 2), c = 4 * Math.PI * am / rep;
+    let x = o.de, v = o.v || 0, raf = 0, av = 0; const h = { stop() { cancelAnimationFrame(raf); } };
+    const pas = t => { const dt = Math.min(0.064, (t - av) / 1000); av = t; const n = Math.max(1, Math.ceil(dt / 0.004)), p = dt / n;
+      for (let i = 0; i < n; i++) { const a = -k * (x - o.vers) - c * v; v += a * p; x += v * p; }
+      if (Math.abs(x - o.vers) < 0.5 && Math.abs(v) < 4) { o.maj(o.vers); if (o.fin) o.fin(); return; } o.maj(x); raf = requestAnimationFrame(pas); };
+    raf = requestAnimationFrame(t => { av = t; pas(t + 16); }); return h; }
+  const projette = v => (v / 1000) * 0.99 / (1 - 0.99);
+  /* fen : { voile, f (la feuille), poignee (où on peut tirer), fermer } */
+  function fenetre(cl, html, opts = {}) {
+    const ec = ecran(), voile = document.createElement("div"); voile.className = "cl-voile " + cl;
+    voile.innerHTML = `<div class="cl-f" role="dialog" aria-modal="true"${opts.label ? ` aria-label="${esc(opts.label)}"` : ""}>${html}</div>`;
+    ec.appendChild(voile);
+    const f = voile.querySelector(".cl-f"); let y = 0, anim = null, ferme = false;
+    const H = () => f.offsetHeight + 40;
+    const met = v => { y = v; f.style.transform = `translateY(${v}px)`; voile.style.background = `rgba(20,16,18,${(0.4 * Math.max(0, 1 - v / H())).toFixed(3)})`; };
+    const va = (vers, v0, fin) => { if (anim) anim.stop(); if (moins.matches) { f.style.transition = "opacity .2s"; f.style.opacity = vers > 0 ? 0 : 1; met(vers > 0 ? 0 : 0); f.style.transform = "none"; setTimeout(() => fin && fin(), vers > 0 ? 200 : 0); return; }
+      anim = Ressort({ de: y, vers, v: v0 || 0, rep: vers > 0 ? 0.32 : 0.42, am: 1, maj: met, fin: () => { anim = null; if (fin) fin(); } }); };
+    /* 19/12 (Marie : « des fois ça bouge, des fois ça bouge pas ») : une fenêtre qui se ferme ne prend plus les doigts. Avant, après « Modifier »,
+       son voile restait au-dessus de Personnaliser tant que l'animation de fermeture n'était pas finie (longue pendant que son site se charge) :
+       le 1er glissé sur son site tombait dans le voile et ne faisait rien. */
+    const fen = { voile, f, fermer(apres) { if (ferme) return; ferme = true; voile.style.pointerEvents = "none"; if (opts.fin) opts.fin(); va(H(), fen._v || 0, () => { voile.remove(); if (apres) apres(); }); }, get ferme() { return ferme; } };
+    if (moins.matches) { f.style.opacity = 0; f.style.transform = "none"; requestAnimationFrame(() => { f.style.transition = "opacity .2s"; f.style.opacity = 1; voile.style.background = "rgba(20,16,18,.4)"; }); }
+    else { met(H()); requestAnimationFrame(() => va(0)); }
+    voile.addEventListener("click", e => { if (e.target === voile) fen.fermer(); });
+    const x = f.querySelector(".cl-fx"); if (x) x.addEventListener("click", () => fen.fermer());
+    /* tirer vers le bas (gestures : le doigt garde sa prise, 10 px avant de décider, élastique vers le haut) */
+    const zone = opts.tire ? f.querySelector(opts.tire) : f; let g = null;
+    zone.addEventListener("pointerdown", e => { if (ferme || e.button > 0 || e.target.closest("button,.cl-rang,.gr")) return; g = { id: e.pointerId, y0: e.clientY, d0: y, pris: false, pts: [[e.clientY, performance.now()]] }; });
+    zone.addEventListener("pointermove", e => { if (!g || e.pointerId !== g.id) return; const dy = e.clientY - g.y0;
+      if (!g.pris) { if (Math.abs(dy) < 10) return; g.pris = true; if (anim) { anim.stop(); anim = null; } try { zone.setPointerCapture(e.pointerId); } catch (_) {} g.y0 = e.clientY; g.d0 = y; }
+      const d = g.d0 + (e.clientY - g.y0); met(d >= 0 ? d : -(Math.abs(d) * 60 * 0.55) / (60 + 0.55 * Math.abs(d)));
+      g.pts.push([e.clientY, performance.now()]); while (g.pts.length > 2 && performance.now() - g.pts[0][1] > 100) g.pts.shift(); });
+    const lache = e => { if (!g || e.pointerId !== g.id) return; const pris = g.pris, pts = g.pts; g = null; if (!pris) return;
+      const a = pts[0], b = pts[pts.length - 1], dt = (b[1] - a[1]) / 1000, v = dt > 0 && performance.now() - b[1] < 80 ? (b[0] - a[0]) / dt : 0;
+      if (y + projette(v) > H() / 3 || y > H() / 2) { fen._v = v; fen.fermer(); } else va(0, v); };
+    zone.addEventListener("pointerup", lache); zone.addEventListener("pointercancel", lache);
+    return fen;
+  }
+
+  /* ---------- l'aperçu vivant : son site (loginail.fr) avec ce look ---------- */
+  const LOCAL = /^https?:$/.test(location.protocol) && location.hostname !== "app.loginail.fr", SITE = LOCAL ? "../" : "https://loginail.fr/", SITEO = LOCAL ? location.origin : "https://loginail.fr";
+  const TEMPS = /[?&]temps\b/.test(Q);
+  window.__lookTemps = [];
+  let ap = null;   /* l'aperçu ouvert : { o, fen, cadre, vivant, br, attend[] } */
+  addEventListener("message", m => {
+    if (m.origin !== SITEO || !m.data || typeof m.data !== "object" || !ap || !ap.cadre || m.source !== ap.cadre.contentWindow) return;
+    const d = m.data, a = ap;
+    if (d.loginail === "pret") return a.cadre.contentWindow.postMessage({ loginail: "brouillon", br: a.br }, SITEO);
+    if (d.loginail === "look-vivant") { a.vivant = true; const ms = Math.round(performance.now() - a.t0); window.__lookTemps.push({ look: a.o.n || a.o.t || "", ms, page: d.ms });
+      a.cadre.classList.add("vu"); if (TEMPS) { const s = document.createElement("span"); s.className = "tps"; s.textContent = "Arrivé en " + (ms / 1000).toFixed(1).replace(".", ",") + " s"; a.fen.f.querySelector(".ph").appendChild(s); }
+      return; }
+    if (d.loginail === "look-br" || d.loginail === "look-rate") { const l = a.attend.splice(0); l.forEach(fn => fn(d.loginail === "look-br" ? d.br : null)); }
+  });
+  /* L'aperçu ne change JAMAIS son site. En ligne, loginail.fr et l'appli ont chacun leur mémoire ; sur une seule adresse (essais sur l'ordinateur,
+     lien du téléphone), la page de l'aperçu écrit dans la même mémoire que l'appli : à la fermeture, on remet son site tel qu'il était (puis il repart sur le serveur). */
+  const propre = a => { if (a.cadre) { try { a.cadre.src = "about:blank"; } catch (e) {} a.cadre = null; }
+    try { if (a.garde != null && localStorage.getItem("loginail-brouillon") !== a.garde) localStorage.setItem("loginail-brouillon", a.garde); } catch (e) {} };
+  /* le design de son site avec ce look (look tout prêt : demandé à l'aperçu, qui l'a posé sur son vrai site) */
+  const designDe = a => new Promise(ok => { if (!a.cadre) return ok(null); const fn = br => ok(br ? prend(br) : null); a.attend.push(fn); a.cadre.contentWindow.postMessage({ loginail: "look-garde" }, SITEO);
+    setTimeout(() => { const i = a.attend.indexOf(fn); if (i >= 0) { a.attend.splice(i, 1); ok(null); } }, 30000); });
+
+  const apercu = o => {
+    const e = etat(), x = o.k === "moi" ? e.looks.find(l => l.id === o.id) : null; if (o.k === "moi" && !x) return;
+    if (ap && !ap.fen.ferme) ap.fen.fermer();
+    const nom = o.k === "pret" ? o.n : (o.k === "sur" ? (e.nom || "Mon look") : x.t), u = o.k === "pret" ? `url('${VG(o.n)}')` : fondDe(o.k === "sur" ? e.base : x.base);
+    const sous = o.k === "sur" ? "Il est sur ton site en ce moment" : o.k === "moi" ? (quandTxt(x) || "Ton look") : "Voilà ton site avec ce look";
+    const html = `<span class="poig" aria-hidden="true"></span><button type="button" class="cl-fx" aria-label="Fermer">${CROIX}</button><span class="ph${u ? "" : " cl-vide"}"${fondStyle(u)}></span><b class="ti">${esc(nom)}</b><span class="qq">${esc(sous)}</span>
+      ${o.k === "sur" ? "" : `<button type="button" class="bt prem oui">${o.k === "moi" ? "Le remettre sur mon site" : "Le mettre sur mon site"}</button>`}<button type="button" class="bt mod${o.k === "sur" ? " prem" : ""}">Modifier</button>
+      ${o.k === "sur" ? "" : `<button type="button" class="sup">Supprimer ce look</button>`}`;
+    const a = { o, x, nom, attend: [], vivant: false, t0: performance.now(), br: null, garde: localStorage.getItem("loginail-brouillon") };
+    a.fen = fenetre("cl-ap", html, { label: nom, fin: () => { if (ap === a) ap = null; propre(a); } });
+    ap = a;
+    /* son site VIVANT par-dessus la photo (les charms et le fond bougent) ; la photo reste le temps qu'il arrive */
+    a.br = sansNous(o.k === "moi" ? pose(lit(), x.s) : lit());
+    const ph = a.fen.f.querySelector(".ph"), v = document.createElement("iframe"); v.className = "viv"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.title = "Aperçu";
+    const k = ph.clientWidth / 393; v.style.height = Math.round(ph.clientHeight / k) + "px"; v.style.transform = `scale(${k})`;
+    v.src = `${SITE}appli-pont.html?p=apercu${o.k === "pret" ? "&look=" + encodeURIComponent(o.n) : ""}&t=${Date.now()}`; ph.appendChild(v); a.cadre = v;
+    const f = a.fen.f;
+    const oui = f.querySelector(".oui"); if (oui) oui.onclick = async () => {
+      if (o.k === "moi") { a.fen.fermer(); fermeTous(); return metSurSite(x.s, { id: x.id, t: x.t, base: x.base, pret: !!x.pret }); }
+      oui.classList.add("att"); oui.textContent = "Je le pose sur ton site…";
+      const s = await designDe(a); if (!s) { oui.classList.remove("att"); oui.textContent = "Le mettre sur mon site"; return mot("Réessaie dans un instant"); }
+      a.fen.fermer(); fermeTous(); metSurSite(s, { t: o.n, base: o.n, pret: true }); };
+    f.querySelector(".mod").onclick = async () => { const m = f.querySelector(".mod");
+      if (o.k === "sur") { a.fen.fermer(); fermeTous(); return personnaliser({ k: "sur" }, null); }
+      if (o.k === "moi") { a.fen.fermer(); fermeTous(); return personnaliser({ k: "moi", id: x.id, t: x.t, base: x.base }, x.s); }
+      m.classList.add("att"); m.textContent = "Un instant…";
+      const s = await designDe(a); if (!s) { m.classList.remove("att"); m.textContent = "Modifier"; return mot("Réessaie dans un instant"); }
+      a.fen.fermer(); fermeTous(); personnaliser({ k: "pret", t: o.n, base: o.n }, s); };
+    const sup = f.querySelector(".sup"); if (sup) sup.onclick = () => { a.fen.fermer();
+      const d = lit(), garde = clone({ looks: d.looks || [], looksCaches: d.looksCaches || [] });
+      if (o.k === "moi") d.looks = (d.looks || []).filter(l => l.id !== x.id); else d.looksCaches = [...new Set([...(d.looksCaches || []), o.n])];
+      if (!ecrit(d)) return; redessine();
+      mot("Look supprimé", "Annuler", () => { const d2 = lit(); d2.looks = garde.looks; d2.looksCaches = garde.looksCaches; ecrit(d2); redessine(); }); };
+  };
+
+  /* ---------- mettre un look sur son site : celui d'avant part dans ses looks enregistrés (8 au plus) ---------- */
+  const metSurSite = (s, meta, br) => {
+    const d = br ? Object.assign(lit(), sansNous(br)) : lit();
+    const avant = lit(), ancien = { id: nid(), t: avant.lookNom || "Mon look", base: avant.lookBase || "", pret: !!avant.lookPret, quand: ajd(), s: prend(avant) };
+    d.looks = [ancien, ...(Array.isArray(avant.looks) ? avant.looks : []).filter(l => l.id !== meta.id)].slice(0, 8);
+    pose(d, s); d.lookNom = meta.t; d.lookBase = meta.base || ""; d.lookPret = !!meta.pret;
+    const fe = meta.pret && FETES.find(f => f.n === meta.t);
+    if (fe) d.fetesNon = Object.assign({}, avant.fetesNon, { [fe.n]: new Date().getFullYear() });
+    if (!ecrit(d)) return;
+    rafraichitMonSite(); mot(fe ? `Ton site est en mode ${fe.mode} ✓` : "Ton site est à jour ✓");
+  };
+  const rafraichitMonSite = () => { document.querySelectorAll('.vue[data-p="si"]').forEach(vu => { const y = vu.scrollTop; try { vu.innerHTML = VUES.si(); } catch (e) {} vu.scrollTop = y; }); redessine();
+    if (document.querySelector('.vue.on[data-p="acc"]') && typeof rendu === "function") try { rendu(); } catch (e) {} };
+
+  /* ---------- Modifier / + Nouveau look = Personnaliser (glisse.html), ouvert avec ce look déjà posé ---------- */
+  let modif = null;   /* { k: "sur" | "moi" | "pret" | "nouveau", id, t, base, s } */
+  window.__lookBrDepart = () => modif && modif.s ? sansNous(pose(lit(), modif.s)) : null;
+  const personnaliser = (m, s) => { modif = Object.assign({}, m, { s: s || null, garde: localStorage.getItem("loginail-brouillon") });
+    const vu = document.querySelector('#E .vue[data-p="si"]') || document.querySelector(".vue.on"); if (!vu) { modif = null; return; }
+    const b = document.createElement("button"); b.type = "button"; b.hidden = true; b.dataset.ms2 = "nouveau"; b.dataset.v = "perso"; vu.appendChild(b); b.click(); b.remove(); };
+  /* « J'ai fini » de Personnaliser (monsite.js nous le passe d'abord) : true = c'est nous qui écrivons son site */
+  window.__lookFin = br => { const m = modif; modif = null;
+    /* sur une seule adresse (essais), Personnaliser écrit dans la même mémoire que l'appli : on repart de son site tel qu'il était */
+    if (m && m.garde != null) try { if (localStorage.getItem("loginail-brouillon") !== m.garde) localStorage.setItem("loginail-brouillon", m.garde); } catch (e) {}
+    /* Personnaliser ouvert d'ailleurs : son look a changé, ce n'est plus le look tout prêt d'origine */
+    if (!m && br) { setTimeout(() => { const d = lit(); if (d.lookPret) { d.lookPret = false; ecrit(d); redessine(); } }, 0); return false; }
+    if (!m || !br) return false;
+    if (m.k === "sur") { const d = Object.assign(lit(), sansNous(br)); d.lookPret = false; if (!ecrit(d)) return true; setTimeout(() => { rafraichitMonSite(); mot("Ton site est à jour ✓"); }, 60); return true; }
+    if (m.k === "moi" || m.k === "pret") { setTimeout(() => metSurSite(prend(br), { id: m.id, t: m.t, base: m.base, pret: false }, br), 60); return true; }
+    if (m.k === "nouveau") { const d0 = lit(), n = (+d0.lookN || 1) + 1; d0.lookN = n; ecrit(d0); setTimeout(() => choixNouveau(br, "Mon look " + n), 380); return true; }
+    return false; };
+  const choixNouveau = (br, t) => { const base = lit().lookBase || "";
+    const c = fenetre("cl-ch", `<b class="ti">Ton nouveau look est prêt</b><p>Tu le mets sur ton site maintenant, ou tu le gardes pour plus tard dans « Choisir mon look ».</p><button type="button" class="bt oui">Le mettre sur mon site</button><button type="button" class="bt non">Le garder pour plus tard</button>`, { label: "Ton nouveau look est prêt" });
+    let fait = false;
+    const garder = () => { if (fait) return; fait = true; const d = Object.assign(lit(), sansDesign(br));   /* ses textes et photos changés dans Personnaliser restent ; son look ne change pas */
+      d.looks = [{ id: nid(), t, base, q: "Pas encore mis", s: prend(br) }, ...(Array.isArray(d.looks) ? d.looks : [])].slice(0, 8); if (!ecrit(d)) return; rafraichitMonSite(); mot("Gardé dans « Choisir mon look » ✓"); };
+    c.f.querySelector(".oui").onclick = () => { fait = true; c.fermer(); metSurSite(prend(br), { t, base, pret: false }, br); };
+    c.f.querySelector(".non").onclick = () => { c.fermer(); garder(); };
+    c.voile.addEventListener("click", e => { if (e.target === c.voile) garder(); }); };
+
+  /* ---------- « Voir tous » ---------- */
+  let tousOuvert = null, tousFen = null;
+  const ouvreTous = () => { if (tousFen && !tousFen.ferme) return;
+    tousFen = fenetre("cl-tous", `<div class="hd"><span class="poig" aria-hidden="true"></span>Tous les looks<small>Un toucher : tu le vois en grand</small><button type="button" class="cl-fx" aria-label="Fermer">${CROIX}</button></div><div class="gr">${grille()}</div>`, { label: "Tous les looks", tire: ".hd", fin: () => { tousOuvert = null; } });
+    tousOuvert = tousFen.f; };
+  const fermeTous = () => { if (tousFen && !tousFen.ferme) tousFen.fermer(); tousOuvert = null; };
+
+  /* ---------- les touchers ---------- */
+  document.addEventListener("click", e => {
+    const t = e.target.closest && e.target.closest("[data-cl]"); if (!t || !t.closest(".cl-look,.cl-voile,.cl-fe,.cl-enl")) return;
+    const k = t.dataset.cl; e.preventDefault(); e.stopPropagation();
+    if (k === "dep") { deplie = !deplie; t.setAttribute("aria-expanded", deplie); const pl = t.nextElementSibling; if (pl) pl.classList.toggle("on", deplie);
+      /* si la rangée passe sous la barre du bas, l'écran glisse juste assez pour la montrer */
+      if (deplie && pl) setTimeout(() => { const r = pl.getBoundingClientRect(), nav = document.querySelector("#E nav, nav"), bas = nav ? nav.getBoundingClientRect().top : innerHeight;
+        if (r.bottom > bas - 12) { const sc = t.closest(".vue"); (sc || window).scrollBy({ top: r.bottom - bas + 12, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); } }, 420);
+      return; }
+    if (k === "enligne") { const b = document.querySelector('#E .vue[data-p="si"] .po-fete button'); if (b) b.click(); else { const p = document.createElement("i"); p.setAttribute("data-pro-ouvre", ""); t.appendChild(p); p.click(); p.remove(); } return; }
+    if (k === "nouveau") return personnaliser({ k: "nouveau" }, null);
+    if (k === "tous") return ouvreTous();
+    if (k === "sur") return apercu({ k: "sur" });
+    if (k === "moi") return apercu({ k: "moi", id: t.dataset.id });
+    if (k === "pret") return apercu({ k: "pret", n: t.dataset.n });
+    if (k === "fete") { const c = t.closest(".cl-fe"); return apercu({ k: "pret", n: c.dataset.fete }); }
+    if (k === "fete-non") { const c = t.closest(".cl-fe"), d = lit(); d.fetesNon = Object.assign({}, d.fetesNon, { [c.dataset.fete]: new Date().getFullYear() }); ecrit(d);
+      c.style.transition = "opacity .25s"; c.style.opacity = 0; setTimeout(() => c.remove(), 260); return; }
+  }, true);
+
+  /* l'écran Mon site déjà dessiné avant nous : on le redessine une fois */
+  setTimeout(() => { try { if (document.querySelector('#E .vue[data-p="si"] .psi-gros')) rafraichitMonSite(); } catch (e) {} }, 0);
+  window.__choisirLook = { etat, prets, feteIci, liste, deplie: () => deplie };   /* pour les essais */
+})();

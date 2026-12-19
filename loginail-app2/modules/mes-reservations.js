@@ -8,19 +8,38 @@
       du site comme resaCoupee (il part tout seul au serveur, app2.js pousseSite). Le site n'en propose aucun jour (resa-simu.js) ; le serveur refuse (sql/60).
    3) Réglages › Avec Loginail Plus : « Mes mois ouverts » et « Fermer quelques jours » sous « Clientes par jour ».
    4) Accueil : un mois fermé qui commence dans 7 jours ou moins (ou le mois en cours fermé) → la carte « Janvier est fermé sur ton site » ; × = cachée 2 jours.
-   5) window.__moisFerme(date) : sert aux autres écrans ; 15/12 (Marie) : « Partager mes dispos » et Mes dispos montrent QUAND MÊME les heures libres d’un mois fermé. */
+   5) window.__moisFerme(date) : sert aux autres écrans ; 15/12 (Marie) : « Partager mes dispos » et Mes dispos montrent QUAND MÊME les heures libres d’un mois fermé.
+   7) 17/12 (Marie : « si on arrive à fin janvier, il faut que février s'ouvre automatiquement 2-3 semaines à l'avance » ; « dans l'Accueil :
+      n'oublie pas, tu arrives bientôt au mois prochain » ; « Oui, automatique ») — remplace « rien ne s'ouvre tout seul » de D277 :
+      chaque mois s'ouvre TOUT SEUL 21 jours avant son 1er jour (février le 11 janvier). Avant : « en attente » (fermé sur le site, « S'ouvre le 11 janv. »).
+      Ce qu'elle choisit reste : un mois qu'elle ferme reste fermé (moisFermes) ; un mois qu'elle ouvre plus tôt reste ouvert (moisOuverts).
+      En haut de la fenêtre : « S'ouvrent tout seuls » (allumé de base ; moisAuto = false → tout ouvert sauf ses mois fermés, comme avant).
+      Accueil : 7 jours avant l'ouverture, « Février s'ouvre le 11 janvier » ; × = cachée 2 jours.
+      LA MÊME RÈGLE sur le site (loginail-creer/resa-simu.js) et au serveur (sql/75). */
 (function () {
   const MOISN = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   const cleM = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
   const debutM = (k = 0) => { const a = new Date(); return new Date(a.getFullYear(), a.getMonth() + k, 1); };
   const br = () => (typeof brouillon === "function" && brouillon()) || {};
-  const fermes = () => { const b = br(), l = Array.isArray(b.moisFermes) ? b.moisFermes : S.site && S.site.donnees && S.site.donnees.moisFermes; return Array.isArray(l) ? l : []; };
-  window.__moisFerme = d => { try { return fermes().includes(cleM(new Date(d))); } catch (e) { return false; } };
-  /* on ne garde que les mois à venir (un mois passé n'a plus de sens) */
-  const ecrit = l => { const min = cleM(debutM()), L = [...new Set(l)].filter(k => k >= min).sort(), b = br();
-    if (L.length) b.moisFermes = L; else delete b.moisFermes;
-    localStorage.setItem("loginail-brouillon", JSON.stringify(b));
-    if (S.site) { S.site.donnees = Object.assign({}, S.site.donnees); if (L.length) S.site.donnees.moisFermes = L; else delete S.site.donnees.moisFermes; } };
+  const donnee = nom => { const b = br(); return nom in b ? b[nom] : S.site && S.site.donnees ? S.site.donnees[nom] : undefined; };
+  const liste = nom => { const b = br(), l = Array.isArray(b[nom]) ? b[nom] : S.site && S.site.donnees && S.site.donnees[nom]; return Array.isArray(l) ? l : []; };
+  const fermes = () => liste("moisFermes");
+  const ouverts = () => liste("moisOuverts");
+  const DELAI = 21;   /* jours avant le 1er du mois */
+  const autoOn = () => donnee("moisAuto") !== false;
+  const auj0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const ouvreLe = d => new Date(d.getFullYear(), d.getMonth(), 1 - DELAI);
+  /* d = le 1er du mois */
+  const enAttente = d => { const k = cleM(d); return autoOn() && !fermes().includes(k) && !ouverts().includes(k) && auj0() < ouvreLe(d); };
+  const estFerme = d => fermes().includes(cleM(d)) || enAttente(d);
+  window.__moisFerme = d => { try { const x = new Date(d); return estFerme(new Date(x.getFullYear(), x.getMonth(), 1)); } catch (e) { return false; } };
+  /* on ne garde que les mois à venir (un mois passé n'a plus de sens) ; o = { moisFermes: […], moisOuverts: […], moisAuto: true/false } */
+  const ecrit = o => { const min = cleM(debutM()), b = br(), D = S.site ? (S.site.donnees = Object.assign({}, S.site.donnees)) : {};
+    for (const [nom, v] of Object.entries(o)) {
+      if (Array.isArray(v)) { const L = [...new Set(v)].filter(k => k >= min).sort();
+        if (L.length) b[nom] = D[nom] = L; else { delete b[nom]; delete D[nom]; } }
+      else b[nom] = D[nom] = v; }
+    localStorage.setItem("loginail-brouillon", JSON.stringify(b)); };
   const pro = () => { try { return !!(window.LP_PRO && LP_PRO.est()); } catch (e) { return false; } };
   const resaOn = () => !!S.site && !(window.__resaCoupee && window.__resaCoupee());
   const Maj = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -28,7 +47,7 @@
   const nomM = d => Maj(MOISN[d.getMonth()]) + (d.getMonth() === 0 && d.getFullYear() !== new Date().getFullYear() ? " " + d.getFullYear() : "");
   /* ce qu'on lit sur la ligne : « Tous » ; « Jusqu'à janvier » (ouverts d'affilée, puis tout fermé) ; sinon « 3 fermés » */
   function resume() {
-    const f = fermes(), ouv = MOIS12().map(d => !f.includes(cleM(d)));
+    const ouv = MOIS12().map(d => !estFerme(d));
     if (ouv.every(Boolean)) return "Tous";
     if (!ouv.some(Boolean)) return "Tous fermés";
     const der = ouv.lastIndexOf(true);
@@ -69,6 +88,7 @@ ${lMois()}${lJours()}${ligne("max", "Clientes par jour", ' data-mr="max" role="b
 #E .mr-m b{flex:1;font-weight:500;font-size:16px}
 #E .mr-m small{font-size:13px;opacity:.55;transition:opacity .2s,color .2s}
 #E .mr-m.off small{opacity:1;color:#A04A4A}
+#E .mr-m small{white-space:nowrap}
 #E .mr-m .sw{pointer-events:none}
 #E .mr-acc .urs-x{z-index:2}
 #E .mr-acc .urs{margin-bottom:12px}`;
@@ -88,30 +108,98 @@ ${lMois()}${lJours()}${ligne("max", "Clientes par jour", ' data-mr="max" role="b
     return h; };
 
   /* ---------- 2 · la fenêtre des mois ---------- */
-  const lm = (d, f) => { const k = cleM(d), off = f.includes(k);
-    return `<button class="mr-m${off ? " off" : ""}" data-mr="bascule" data-k="${k}" role="switch" aria-checked="${!off}"><b>${nomM(d)}</b><small>${off ? "Fermé" : "Ouvert"}</small><span class="sw${off ? "" : " on"}"></span></button>`; };
+  /* l'état d'un mois : « off » = fermé par elle (rouge), « att » = s'ouvre tout seul plus tard, sinon ouvert */
+  const MOISC = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  const etat = d => { if (fermes().includes(cleM(d))) return ["off", "Fermé"]; if (!enAttente(d)) return ["", "Ouvert"];
+    const o = ouvreLe(d); return ["att", "Le " + (o.getDate() === 1 ? "1er" : o.getDate()) + " " + MOISC[o.getMonth()]]; };
+  const lm = d => { const k = cleM(d), [c, t] = etat(d);
+    return `<button class="mr-m${c ? " " + c : ""}" data-mr="bascule" data-k="${k}" role="switch" aria-checked="${!c}"><b>${nomM(d)}</b><small>${t}</small><span class="sw${c ? "" : " on"}"></span></button>`; };
+  const SOUS_AUTO = "Chaque mois s’ouvre tout seul 3 semaines avant. Un mois que tu fermes reste fermé.",
+    SOUS = "Un mois fermé : tes clientes ne peuvent rien réserver ce mois-là sur ton site, jusqu’à ce que tu l’ouvres.";
   function feuille() {
-    const f = fermes();
-    ouvre(`<h3>Mes mois ouverts</h3><div class="sous">Un mois fermé : tes clientes ne peuvent rien réserver ce mois-là sur ton site, jusqu’à ce que tu l’ouvres.</div>
-<div class="mr-ch">${MOIS12().map(d => lm(d, f)).join("")}</div>`);
+    const on = autoOn();
+    ouvre(`<h3>Mes mois ouverts</h3><div class="sous mr-sous">${on ? SOUS_AUTO : SOUS}</div>
+<div class="mr-ch"><button class="mr-m mr-auto" data-mr="auto" role="switch" aria-checked="${on}"><b>S’ouvrent tout seuls</b><span class="sw${on ? " on" : ""}"></span></button></div>
+<div class="mr-ch">${MOIS12().map(lm).join("")}</div>`);
+  }
+  /* après un toucher : on remet chaque ligne à jour sans redessiner la fenêtre */
+  function majFeuille() {
+    const on = autoOn();
+    E.querySelectorAll(".mr-auto").forEach(a => { a.setAttribute("aria-checked", String(on)); a.querySelector(".sw").classList.toggle("on", on); });
+    E.querySelectorAll(".mr-sous").forEach(x => x.textContent = on ? SOUS_AUTO : SOUS);
+    E.querySelectorAll('.mr-m[data-mr="bascule"]').forEach(a => { const m = a.dataset.k, d = new Date(+m.slice(0, 4), +m.slice(5) - 1, 1), [c, t] = etat(d);
+      a.classList.toggle("off", c === "off"); a.classList.toggle("att", c === "att"); a.setAttribute("aria-checked", String(!c));
+      a.querySelector(".sw").classList.toggle("on", !c); a.querySelector("small").textContent = t; });
+    E.querySelectorAll(".mr-vm").forEach(x => x.textContent = resume());
+    E.querySelectorAll(".mr-acc").forEach(x => x.remove());   /* l'Accueil se redessine au prochain passage */
   }
   const caché = k => { try { return +localStorage.getItem("loginail-mf-cache-" + k) > Date.now(); } catch (e) { return false; } };
 
   /* ---------- 4 · Accueil ---------- */
+  /* → [le 1er du mois, "ferme" | "bientot"] ; « bientot » (17/12) = un mois en attente qui s'ouvre tout seul dans 7 jours ou moins */
   function aRappeler() {
     if (!pro() || !resaOn()) return null;
     const f = fermes(), now = new Date();
     for (const i of [0, 1]) { const d = debutM(i), k = cleM(d);
-      if (f.includes(k) && (i === 0 || (d - now) / 864e5 <= 7) && !caché(k)) return d; }
+      if (f.includes(k) && (i === 0 || (d - now) / 864e5 <= 7) && !caché(k)) return [d, "ferme"]; }
+    for (const i of [1, 2]) { const d = debutM(i);
+      if (enAttente(d) && (ouvreLe(d) - auj0()) / 864e5 <= 7 && !caché("auto-" + cleM(d))) return [d, "bientot"]; }
     return null;
   }
   const IC = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M9.5 13.5l5 5M14.5 13.5l-5 5"/></svg>';
+  const IC2 = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>';
   const acc0 = VUES.acc;
-  VUES.acc = () => { const h = acc0(); if (!S.user) return h; const d = aRappeler(); if (!d || h.includes("mr-acc")) return h;
-    const c = `<div class="urs-w mr-acc"><button class="urs rappel" data-mr="acc" data-k="${cleM(d)}"><span class="ic">${IC}</span><span class="t"><b>${Maj(MOISN[d.getMonth()])} est fermé sur ton site</b><small>Tes clientes ne peuvent pas encore réserver</small></span></button><button class="urs-x" data-mr="acc-x" data-k="${cleM(d)}" aria-label="Cacher 2 jours">×</button></div>`;
+  VUES.acc = () => { const h = acc0(); if (!S.user) return h; const r = aRappeler(); if (!r || h.includes("mr-acc")) return h;
+    const [d, type] = r, o = ouvreLe(d), k = (type === "bientot" ? "auto-" : "") + cleM(d);
+    const txt = type === "bientot"
+      ? `<b>${Maj(MOISN[d.getMonth()])} s’ouvre le ${o.getDate() === 1 ? "1er" : o.getDate()} ${MOISN[o.getMonth()]}</b><small>Tes clientes pourront réserver sur ton site</small>`
+      : `<b>${Maj(MOISN[d.getMonth()])} est fermé sur ton site</b><small>Tes clientes ne peuvent pas encore réserver</small>`;
+    const c = `<div class="urs-w mr-acc"><button class="urs rappel" data-mr="acc" data-k="${k}"><span class="ic">${type === "bientot" ? IC2 : IC}</span><span class="t">${txt}</span></button><button class="urs-x" data-mr="acc-x" data-k="${k}" aria-label="Cacher 2 jours">×</button></div>`;
     const f = document.createElement("div"); f.innerHTML = h; const haut = f.querySelector(".v-haut");
     if (haut) haut.insertAdjacentHTML("afterend", c); else f.insertAdjacentHTML("afterbegin", c);
     return f.innerHTML; };
+
+  /* ---------- 6 · 16/12 (Marie : « quand réservation en ligne est en off, il n'y a rien qui s'affiche, et quand il est en on, les trucs défilent ») ----------
+     Mon site › Mes réservations ET Réglages › Réservation en ligne : coupée = seule la ligne de l'interrupteur reste (avant : les lignes pâlissaient) ;
+     ouverte = Qui peut réserver, Mes mois ouverts, Fermer quelques jours, Clientes par jour se déroulent sous l'interrupteur.
+     On regarde l'écran après chaque dessin : l'animation ne se joue que si elle vient de changer l'interrupteur à cet endroit-là. */
+  const st2 = document.createElement("style");
+  st2.textContent = `#E .mr-plie{display:none!important}`;
+  document.head.appendChild(st2);
+  const VU = {};   /* « si » (Mon site) / « fen » (la fenêtre de Réglages) → ouverte ou non au dernier coup d'œil */
+  const DUR = 320, COURBE = "cubic-bezier(.32,.72,0,1)";   /* la courbe des fenêtres d'iOS, sans rebond */
+  const doux = matchMedia("(prefers-reduced-motion: reduce)");
+  const deroule = (lignes, ouvre_) => {
+    lignes.forEach((l, i) => {
+      if (l._mrAn) { l._mrAn.forEach(a => a.cancel()); l._mrAn = null; }
+      l.classList.remove("mr-plie");
+      if (doux.matches) { if (!ouvre_) l.classList.add("mr-plie"); return; }
+      /* les lignes ont une hauteur mini (60 px) et du rembourrage : on les replie aussi, sinon elles ne descendent pas sous 60 px */
+      const c = getComputedStyle(l), h = l.offsetHeight + "px";
+      const haut = [{ height: h, minHeight: h, paddingTop: c.paddingTop, paddingBottom: c.paddingBottom, opacity: 1 }],
+        bas = [{ height: "0px", minHeight: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: 0 }];
+      l.style.overflow = "hidden";
+      const a = l.animate(ouvre_ ? bas.concat(haut) : haut.concat(bas), { duration: DUR, easing: COURBE, delay: ouvre_ ? i * 25 : 0 , fill: "backwards" });
+      const t = l.querySelector(".v9l-ico,.v9l-txt"), b = t && t.parentNode.animate([{ transform: "translateY(" + (ouvre_ ? -8 : 0) + "px)" }, { transform: "translateY(" + (ouvre_ ? 0 : -8) + "px)" }], { duration: DUR, easing: COURBE, delay: ouvre_ ? i * 25 : 0, fill: "backwards" });
+      l._mrAn = [a, b].filter(Boolean);
+      a.onfinish = () => { l._mrAn = null; l.style.overflow = ""; if (!ouvre_) l.classList.add("mr-plie"); if (b) b.cancel(); };
+    });
+  };
+  function plie() {
+    const vus = {};
+    E.querySelectorAll('[data-a="resa-sw"]').forEach(sw => {
+      const liste = sw.closest(".v9l-liste"), moi = sw.closest(".v9l"); if (!liste || !moi || sw.hidden) return;
+      const ou = liste.closest(".v9sh") ? "fen" : "si", on = sw.classList.contains("on");
+      const lignes = [...liste.children].filter(l => l !== moi && l.classList.contains("v9l") && !l.hasAttribute("data-rc"));
+      vus[ou] = 1;
+      if (VU[ou] === undefined || VU[ou] === on) lignes.forEach(l => { if (!l._mrAn) l.classList.toggle("mr-plie", !on); });
+      else deroule(lignes, on);
+      VU[ou] = on;
+    });
+    Object.keys(VU).forEach(k => { if (!vus[k]) delete VU[k]; });   /* l'endroit a disparu (autre onglet, fenêtre fermée) : au retour, pas d'animation */
+  }
+  /* appelé juste après le dessin, avant que l'écran s'affiche (pas d'éclair des lignes) ; on ne change que des classes : ça ne se relance pas */
+  new MutationObserver(() => { try { plie(); } catch (e) { console.warn(e); } }).observe(E, { childList: true, subtree: true });
 
   /* ---------- les touchers ---------- */
   /* « Fermer mon salon » et « Clientes par jour » existent déjà (suite.js, jour-complet.js) : on les ouvre avec un bouton éphémère */
@@ -128,13 +216,16 @@ ${lMois()}${lJours()}${ligne("max", "Clientes par jour", ' data-mr="max" role="b
       const w = a.closest(".mr-acc"), fin = () => { rendu(); dit("Je te le redis dans 2 jours"); };
       if (w && w.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const an = w.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.96)" }], { duration: 200, easing: "ease-in" }); an.onfinish = fin; } else fin(); return; }
     if (k === "bascule") {
-      const f = fermes().slice(), m = a.dataset.k, ferme_ = !f.includes(m), d = new Date(+m.slice(0, 4), +m.slice(5) - 1, 1);
-      ecrit(ferme_ ? f.concat(m) : f.filter(x => x !== m));
-      a.classList.toggle("off", ferme_); a.setAttribute("aria-checked", String(!ferme_));
-      a.querySelector(".sw").classList.toggle("on", !ferme_); a.querySelector("small").textContent = ferme_ ? "Fermé" : "Ouvert";
-      E.querySelectorAll(".mr-vm").forEach(x => x.textContent = resume());
-      E.querySelectorAll(".mr-acc").forEach(x => x.remove());   /* l'Accueil se redessine au prochain passage */
+      /* ouvert → elle le ferme (reste fermé) ; fermé ou en attente → elle l'ouvre (reste ouvert, même avant les 3 semaines) */
+      const m = a.dataset.k, d = new Date(+m.slice(0, 4), +m.slice(5) - 1, 1), ferme_ = !estFerme(d);
+      const F = fermes().filter(x => x !== m), O = ouverts().filter(x => x !== m);
+      if (ferme_) F.push(m); else if (autoOn() && auj0() < ouvreLe(d)) O.push(m);
+      ecrit({ moisFermes: F, moisOuverts: O }); majFeuille();
       return dit(ferme_ ? `${nomM(d)} fermé sur ton site` : `${nomM(d)} ouvert : tes clientes peuvent réserver ✓`);
+    }
+    if (k === "auto") {
+      const on = !autoOn(); ecrit({ moisAuto: on }); majFeuille();
+      return dit(on ? "Tes mois s’ouvriront tout seuls, 3 semaines avant" : "Tous tes mois sont ouverts, sauf ceux que tu fermes");
     }
   }, true);
 })();

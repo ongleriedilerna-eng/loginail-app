@@ -14,6 +14,7 @@
    La pause automatique de l'appli ne voyait donc AUCUN rendez-vous (elle se plaçait comme sur un agenda vide, pas comme le site et le serveur),
    et la bande pouvait se poser sur une cliente. Maintenant : typeof S. */
 (function () {
+  const vd = k => { try { window.vibreDeplace && window.vibreDeplace(k); } catch (_) {} };   /* 17/12 (Marie) : la vibration quand on déplace la pause, comme un rendez-vous (apple.js) */
   const PAS = 30, BOUGE = 60, CLE = "loginail-brouillon";
   const mn = t => { const m = /^(\d{1,2}):(\d{2})/.exec(typeof t === "string" ? t : ""); return m ? +m[1] * 60 + +m[2] : null; };
   const hh = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
@@ -99,15 +100,15 @@
 
   /* ---------- la bande du Planning qui glisse au doigt ---------- */
   const st = document.createElement("style");
-  st.textContent = `.v-pause.ps-gl{pointer-events:auto!important;touch-action:none;cursor:grab;flex-direction:column;gap:1px;z-index:3;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--v-acc,#2F4C7A) 10%,#fff) 0 7px,color-mix(in srgb,var(--v-acc,#2F4C7A) 17%,#fff) 7px 14px)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--v-acc,#2F4C7A) 30%,transparent);transition:box-shadow .2s ease}
+  st.textContent = `.v-pause.ps-gl{pointer-events:auto!important;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab;flex-direction:column;gap:1px;z-index:3;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--v-acc,#2F4C7A) 10%,#fff) 0 7px,color-mix(in srgb,var(--v-acc,#2F4C7A) 17%,#fff) 7px 14px)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--v-acc,#2F4C7A) 30%,transparent);transition:box-shadow .2s ease}
 .v-pause.ps-gl b{font:600 13px Jost,sans-serif}.v-pause.ps-gl small{font:400 11.5px Jost,sans-serif;opacity:.75}
-.v-pause.ps-gl.ps-tenu{cursor:grabbing;box-shadow:0 10px 24px -8px rgba(28,43,75,.35),0 0 0 2px var(--v-acc,#2F4C7A);transition:none}
+.v-pause.ps-gl.ps-tenu{cursor:grabbing;scale:1.035;box-shadow:0 14px 28px -8px rgba(28,43,75,.4),0 0 0 2px var(--v-acc,#2F4C7A);transition:scale .22s cubic-bezier(.3,1.5,.5,1),box-shadow .22s ease}
 /* 15/12 : au-dessus d'une cliente, la bande pâlit et dit qui est là ; lâchée, elle file à la place libre la plus proche */
 .v-pause.ps-gl.ps-sur{opacity:.6}
-.v-pause.ps-gl.ps-va{transition:translate .26s cubic-bezier(.2,.9,.25,1),height .26s cubic-bezier(.2,.9,.25,1),box-shadow .2s ease,opacity .2s ease}
+.v-pause.ps-gl.ps-va{transition:translate .26s cubic-bezier(.2,.9,.25,1),height .26s cubic-bezier(.2,.9,.25,1),scale .22s ease,box-shadow .2s ease,opacity .2s ease}
 .v-pause.ps-gl.ps-non{animation:psNon .32s ease}
 @keyframes psNon{25%{translate:6px 0}50%{translate:-5px 0}75%{translate:3px 0}}
-@media (prefers-reduced-motion:reduce){.v-pause.ps-gl.ps-non{animation:none}.v-pause.ps-gl.ps-va{transition:opacity .15s ease}}`;
+@media (prefers-reduced-motion:reduce){.v-pause.ps-gl.ps-non{animation:none}.v-pause.ps-gl.ps-va{transition:opacity .15s ease}.v-pause.ps-gl.ps-tenu{scale:1;transition:none}}`;
   document.head.appendChild(st);
   const hm = m => Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "");
   PS.texte = (a, b, fixe) => `<b>Ta pause, ${hm(a)} – ${hm(b)}</b><small>glisse-la ou touche-la</small>`;
@@ -129,39 +130,58 @@
     PS.morceaux(ouv, fer, R).forEach(([ga, gb]) => { const d = Math.min(Z, gb - ga), s = Math.max(ga, Math.min(gb - d, Math.round(t / PS.quart) * PS.quart)),
       e = Math.abs(s + d / 2 - (t + z / 2)); if (e < bd) { bd = e; m = [s, d]; } });
     return m; };
+  /* 16/12 soir (Marie : « des fois je vais pour glisser en bas, et au lieu de glisser en bas j'appuie sur la pause », « faut vraiment être
+     appuyé, genre 0,4 seconde ») : avant, la bande s'attrapait dès qu'on la touchait, donc faire défiler la journée en partant d'elle la
+     déplaçait. Maintenant, comme un rendez-vous : il faut RESTER APPUYÉE 0,4 s ; alors la bande se soulève (elle grossit un peu, ombre)
+     et suit le doigt. Le doigt qui part avant 0,4 s fait défiler la journée normalement ; un simple toucher ouvre toujours « Ta pause ». */
+  const TENIR = 400, BOUGE_AVANT = 8;
   let G = null;
+  const finTenue = () => { if (G && G.sc) G.sc.style.overflowY = G.ov || ""; };
+  const oublie = () => { if (!G) return; clearTimeout(G.tm); finTenue(); G.b.classList.remove("ps-tenu"); G = null; };
   document.addEventListener("pointerdown", e => {
-    const b = e.target.closest && e.target.closest(".v-pause.ps-gl"); if (!b) return;
-    e.preventDefault(); e.stopPropagation();
+    const b = e.target.closest && e.target.closest(".v-pause.ps-gl"); if (!b || (e.pointerType === "mouse" && e.button)) return;
+    e.stopPropagation(); if (G) oublie();
     const pap = b.closest(".pap"), plh = parseFloat(getComputedStyle(pap).getPropertyValue("--plh")) || 30, h = PS.hor(S.jour), g = PS.regleJ(h, S.jour), R = PS.occ(S.jour);
     if (!g) return;
     const a = +b.dataset.a, u = b.dataset.u != null ? +b.dataset.u : a, v = voulu(S.jour), ppm = plh / 30;
-    G = { b, y0: e.clientY, a, u, z: g.z, Z: v && v.de === g.z ? Math.max(v.z, g.z) : g.z, ppm, R, ouv: g.ouv, fer: g.fer, lo: Math.ceil(g.ouv / PS.quart) * PS.quart, hi: g.fer - g.z,
-      t: a, vu: null, bouge: false, h0: b.style.height, autres: [...pap.querySelectorAll(".v-pause.ps-gl")].filter(x => x !== b) };
-    b.classList.remove("ps-va", "ps-non"); b.classList.add("ps-tenu"); try { b.setPointerCapture(e.pointerId); } catch (x) {}
+    G = { b, id: e.pointerId, x0: e.clientX, y0: e.clientY, a, u, z: g.z, Z: v && v.de === g.z ? Math.max(v.z, g.z) : g.z, ppm, R, ouv: g.ouv, fer: g.fer, lo: Math.ceil(g.ouv / PS.quart) * PS.quart, hi: g.fer - g.z,
+      t: a, vu: null, tenu: false, bouge: false, h0: b.style.height, autres: [...pap.querySelectorAll(".v-pause.ps-gl")].filter(x => x !== b) };
+    b.classList.remove("ps-va", "ps-non");
+    /* au bout de 0,4 s sans bouger : elle se soulève, la journée ne défile plus, elle suit le doigt */
+    G.tm = setTimeout(() => { if (!G || G.b !== b || !b.isConnected) return; G.tenu = true; b.classList.add("ps-tenu"); vd("prend");
+      const sc = b.closest(".vue"); if (sc) { G.sc = sc; G.ov = sc.style.overflowY; sc.style.overflowY = "hidden"; }
+      try { b.setPointerCapture(G.id); } catch (x) {} }, TENIR);
   }, true);
+  /* tenue : la page ne défile pas sous le doigt (iPhone) */
+  document.addEventListener("touchmove", e => { if (G && G.tenu && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
+  document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(".v-pause.ps-gl")) e.preventDefault(); }, true);
   document.addEventListener("pointermove", e => {
-    if (!G) return; e.preventDefault();
+    if (!G || e.pointerId !== G.id) return;
+    if (!G.tenu) { if (Math.hypot(e.clientX - G.x0, e.clientY - G.y0) > BOUGE_AVANT) oublie(); return; }   /* elle fait défiler : on laisse */
+    e.preventDefault();
     if (!G.bouge && Math.abs(e.clientY - G.y0) < 4) return;
     if (!G.bouge) { G.bouge = true; G.b.style.height = (G.z * G.ppm) + "px"; G.autres.forEach(x => { x.style.visibility = "hidden"; }); }
     let t = G.a + (e.clientY - G.y0) / G.ppm;
     if (t < G.lo) t = G.lo + caoutchouc(t - G.lo); else if (t > G.hi) t = G.hi + caoutchouc(t - G.hi);
     G.t = t; G.b.style.translate = `0 ${(t - G.u) * G.ppm}px`;
     const P = PS.trou(t, G.z, G.Z, G.R, G.ouv, G.fer), k = P ? P.join("+") : "";
-    if (k === G.vu) return; G.vu = k;
+    if (k === G.vu) return; if (G.vu != null) vd(P ? "cran" : "non"); G.vu = k;
     G.b.classList.toggle("ps-sur", !P);
     G.b.innerHTML = P ? PS.texte(P[0], P[0] + P[1], true) : "<b>Plus de place libre</b><small>lâche, elle reste où elle était</small>";
-  }, true);
+  }, { capture: true, passive: false });
   const lache = e => {
-    if (!G) return; const g = G; G = null; e.stopPropagation(); if (g.bouge) PS.glisseA = Date.now();
+    if (!G || e.pointerId !== G.id) return; clearTimeout(G.tm); finTenue(); const g = G; G = null; e.stopPropagation();
+    /* 15/12 nuit : un simple toucher (lâché avant 0,4 s) ouvre « Ta pause » ; le clic qui suit est avalé (PS.glisseA) */
+    if (!g.tenu) { PS.glisseA = Date.now(); if (e.type === "pointerup" && PS.feuillePause) PS.feuillePause(S.jour); return; }
+    PS.glisseA = Date.now();
     g.b.classList.remove("ps-tenu", "ps-sur"); g.b.classList.add("ps-va");
-    /* 15/12 nuit : un simple toucher (sans glisser) ouvre « Ta pause » ; le clic qui suit est avalé (PS.glisseA) */
-    if (!g.bouge) { g.b.classList.remove("ps-va"); PS.glisseA = Date.now(); if (PS.feuillePause) PS.feuillePause(S.jour); return; }
+    if (!g.bouge) { vd("lache"); return; }   /* tenue puis lâchée sur place : elle se repose, rien ne change */
     const P = PS.trou(g.t, g.z, g.Z, g.R, g.ouv, g.fer), remet = () => { g.b.style.translate = ""; g.b.style.height = g.h0; g.autres.forEach(x => { x.style.visibility = ""; }); };
-    if (!P || (P[0] === g.a && P[1] === g.z)) { remet(); g.b.innerHTML = PS.texte(g.a, g.a + g.z, true);
+    if (!P || (P[0] === g.a && P[1] === g.z)) { remet(); vd(P ? "lache" : "non"); g.b.innerHTML = PS.texte(g.a, g.a + g.z, true);
       if (!P && typeof dit === "function") { g.b.classList.add("ps-non"); dit("Pas d'autre place libre pour ta pause ce jour-là"); } return; }
     g.b.style.translate = `0 ${(P[0] - g.u) * g.ppm}px`; g.b.style.height = (P[1] * g.ppm) + "px"; g.b.innerHTML = PS.texte(P[0], P[0] + P[1], true);
-    if (!PS.pose(S.jour, P[0], P[1])) { remet(); return; }
+    if (!PS.pose(S.jour, P[0], P[1])) { vd("non"); remet(); return; }
+    vd("pose");
     voulu(S.jour, { z: g.Z, de: P[1] });
     if (P[1] < g.Z && typeof dit === "function") dit(`Ta pause : ${hm(P[0])} – ${hm(P[0] + P[1])} ✓`);
     setTimeout(() => { if (typeof rendu === "function") rendu(); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 280);
@@ -178,6 +198,7 @@
    Mêmes règles qu'en Jour : elle colle au doigt (freinée au-delà des heures d'ouverture), ses heures suivent au quart d'heure,
    au-dessus d'une cliente elle pâlit et dit son prénom, lâchée elle file à la place libre la plus proche (PS.pose). Pas sur un jour passé. ===== */
 (function () {
+  const vd = k => { try { window.vibreDeplace && window.vibreDeplace(k); } catch (_) {} };   /* 17/12 (Marie) : la vibration quand on déplace la pause, comme un rendez-vous (apple.js) */
   if (!window.PS) return;
   const PS = window.PS, Q = PS.quart;
   const hm2 = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");   /* comme les cases de la semaine : 12:15 */
@@ -189,59 +210,66 @@
   const minA = (P, y) => { for (let i = 1; i < P.length; i++) { const [y0, m0] = P[i - 1], [y1, m1] = P[i]; if (y <= y1 || i === P.length - 1) return m0 + (m1 - m0) * ((y - y0) / ((y1 - y0) || 1)); } return P[0][1]; };
   const yDe = (P, m) => { for (let i = 1; i < P.length; i++) { const [y0, m0] = P[i - 1], [y1, m1] = P[i]; if (m <= m1 || i === P.length - 1) return y0 + (y1 - y0) * ((m - m0) / ((m1 - m0) || 1)); } return P[0][0]; };
   const st = document.createElement("style");
-  st.textContent = `#E .av-pz.pz-gl{pointer-events:auto;touch-action:none;cursor:grab}
-#E .av-pz.pz-tenu{z-index:4;cursor:grabbing;flex-direction:column;gap:1px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--v-acc,#2F4C7A) 12%,#fff) 0 5px,color-mix(in srgb,var(--v-acc,#2F4C7A) 20%,#fff) 5px 10px);box-shadow:0 8px 18px -8px rgba(28,43,75,.4),0 0 0 1.5px var(--v-acc,#2F4C7A)}
+  st.textContent = `#E .av-pz.pz-gl{pointer-events:auto;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+#E .av-pz.pz-tenu{z-index:4;cursor:grabbing;flex-direction:column;gap:1px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--v-acc,#2F4C7A) 12%,#fff) 0 5px,color-mix(in srgb,var(--v-acc,#2F4C7A) 20%,#fff) 5px 10px);box-shadow:0 10px 22px -8px rgba(28,43,75,.45),0 0 0 1.5px var(--v-acc,#2F4C7A);scale:1.05;transition:scale .22s cubic-bezier(.3,1.5,.5,1)}
 #E .av-pz.pz-tenu span{font-weight:600;font-variant-numeric:tabular-nums}
 #E .av-pz.pz-sur{opacity:.6}
-#E .av-pz.pz-va{transition:top .26s cubic-bezier(.2,.9,.25,1),height .26s cubic-bezier(.2,.9,.25,1),opacity .2s ease}
+#E .av-pz.pz-va{transition:top .26s cubic-bezier(.2,.9,.25,1),height .26s cubic-bezier(.2,.9,.25,1),scale .22s ease,opacity .2s ease}
 #E .av-pz.pz-non{animation:psNon .32s ease}
-@media (prefers-reduced-motion:reduce){#E .av-pz.pz-va{transition:opacity .15s ease}#E .av-pz.pz-non{animation:none}}`;
+@media (prefers-reduced-motion:reduce){#E .av-pz.pz-va{transition:opacity .15s ease}#E .av-pz.pz-non{animation:none}#E .av-pz.pz-tenu{scale:1;transition:none}}`;
   document.head.appendChild(st);
+  /* 16/12 soir (Marie : « faut vraiment être appuyé, genre 0,4 seconde ») : ici aussi, RESTER APPUYÉE 0,4 s ; la bande se soulève,
+     puis suit le doigt. Bouger avant = les heures défilent ou la semaine glisse, comme partout ailleurs ; un toucher = la fenêtre « Ta pause ». */
+  const TENIR = 400, BOUGE_AVANT = 8;
   let G = null, avale = 0;
+  const oublie = () => { if (!G) return; clearTimeout(G.tm); G = null; };
   const texte = (b, a, z, trois) => { b.innerHTML = trois ? `<span>${hm2(a)} – ${hm2(a + z)}</span>` : `<span>${hm2(a)}</span><span>${hm2(a + z)}</span>`; };
   document.addEventListener("pointerdown", e => {
     const b = e.target.closest && e.target.closest(".vue.on .av-pz.pz-gl"); if (!b || (e.pointerType === "mouse" && e.button)) return;
     const col = b.closest(".av-col"), j = new Date(col.dataset.avJ), h = PS.hor(j), g = PS.regleJ(h, j); if (!g) return;
     const R = PS.occ(j);
+    oublie();
     G = { b, col, j, x0: e.clientX, y0: e.clientY, id: e.pointerId, a: +(b.dataset.p || b.dataset.de), z: g.z, R, V: PS.libres(h, R, j), lo: Math.ceil(g.ouv / Q) * Q, hi: g.fer - g.z, on: false, s: +(b.dataset.p || b.dataset.de), vu: null, trois: !!b.closest(".av-g3") };
+    /* au bout de 0,4 s sans bouger : elle se soulève et ne lâche plus le doigt */
+    G.tm = setTimeout(() => { if (!G || G.b !== b || !b.isConnected) return; G.on = true; G.P = points(G.col); G.y1 = yDe(G.P, G.a);
+      const zg = b.closest(".av-g"); if (zg) { G.zg = zg; G.ov = zg.style.overflowY; zg.style.overflowY = "hidden"; }
+      b.classList.remove("pz-va", "pz-non"); b.classList.add("pz-tenu"); vd("prend"); try { b.setPointerCapture(G.id); } catch (x) {} }, TENIR);
   }, true);
+  document.addEventListener("touchmove", e => { if (G && G.on && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
+  document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(".av-pz.pz-gl")) e.preventDefault(); }, true);
   document.addEventListener("pointermove", e => {
     if (!G || e.pointerId !== G.id) return;
     const dx = e.clientX - G.x0, dy = e.clientY - G.y0;
-    if (!G.on) {
-      if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
-      if (Math.abs(dx) > Math.abs(dy)) { G = null; return; }   /* de côté : c'est la semaine qui glisse */
-      G.on = true; G.P = points(G.col); G.y1 = yDe(G.P, G.a);
-      const zg = G.b.closest(".av-g"); if (zg) { G.zg = zg; G.ov = zg.style.overflowY; zg.style.overflowY = "hidden"; }
-      G.b.classList.remove("pz-va", "pz-non"); G.b.classList.add("pz-tenu"); try { G.b.setPointerCapture(e.pointerId); } catch (x) {}
-    }
-    e.preventDefault(); e.stopPropagation();
+    if (!G.on) { if (Math.hypot(dx, dy) > BOUGE_AVANT) oublie(); return; }   /* parti avant 0,4 s : défilement ou semaine qui glisse */
+    e.preventDefault(); e.stopPropagation(); G.bouge = true;
     let t = minA(G.P, G.y1 + dy);
     if (t < G.lo) t = G.lo + caou(t - G.lo); else if (t > G.hi) t = G.hi + caou(t - G.hi);
     const top0 = G.P[0][0], y = yDe(G.P, t); G.b.style.top = (y - top0) + "px"; G.b.style.height = Math.max(8, yDe(G.P, t + G.z) - y) + "px";
     const q = Math.max(G.lo, Math.min(G.hi, Math.round(t / Q) * Q)), V = G.V;
     G.s = V.length ? V.reduce((x, v) => Math.abs(v - t) < Math.abs(x - t) ? v : x, V[0]) : G.a;
-    if (q === G.vu) return; G.vu = q;
+    if (q === G.vu) return; if (G.vu != null) vd("cran"); G.vu = q;
     const r = PS.touche(q, G.z, G.R) && PS.gene(G.j, q, G.z);
     G.b.classList.toggle("pz-sur", !!r);
     if (r) G.b.innerHTML = `<span>${r.cliente_id ? esc(String(nomRdv(r)).split(" ")[0]) : "Occupé"}</span>`; else texte(G.b, q, G.z, G.trois);
   }, { capture: true, passive: false });
   const lache = e => {
-    if (!G || (e && e.pointerId !== G.id)) return; const g = G; G = null;
-    if (!g.on) return;   /* un simple toucher : la fenêtre de l'heure s'ouvre, comme avant */
+    if (!G || (e && e.pointerId !== G.id)) return; clearTimeout(G.tm); const g = G; G = null;
+    if (!g.on) return;   /* un simple toucher : la fenêtre « Ta pause » s'ouvre, comme avant */
     avale = PS.glisseA = Date.now(); if (e) e.stopPropagation();
     if (g.zg) g.zg.style.overflowY = g.ov || "";
     g.b.classList.remove("pz-tenu", "pz-sur"); g.b.classList.add("pz-va");
     const top0 = g.P[0][0], pose = s => { const y = yDe(g.P, s); g.b.style.top = (y - top0) + "px"; g.b.style.height = (yDe(g.P, s + g.z) - y) + "px"; };
-    if (g.s === g.a) { pose(g.a); g.b.innerHTML = "<span>Pause</span>";
+    if (!g.bouge) { vd("lache"); return; }   /* tenue puis lâchée sur place : elle se repose, rien ne change */
+    if (g.s === g.a) { pose(g.a); g.b.innerHTML = window.__pzTexte ? __pzTexte(+g.b.dataset.de, +g.b.dataset.aMin) : "<span>Pause</span>"; if (window.__pzAjuste && g.b.parentElement) __pzAjuste(g.b.parentElement);   /* 18/12 : remise en place, elle garde ses heures (agenda-vues.js) */ vd(g.V.length < 2 ? "non" : "lache");
       if (g.V.length < 2 && typeof dit === "function") { g.b.classList.add("pz-non"); dit("Pas d'autre place libre pour ta pause ce jour-là"); } return; }
     pose(g.s); texte(g.b, g.s, g.z, g.trois);
-    if (!PS.pose(g.j, g.s)) { pose(g.a); return; }
+    if (!PS.pose(g.j, g.s)) { vd("non"); pose(g.a); return; }
+    vd("pose");
     if (typeof dit === "function") dit(`Ta pause : ${hm(g.s)} – ${hm(g.s + g.z)} ✓`);
     setTimeout(() => { if (typeof rendu === "function") rendu(); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 280);
   };
   document.addEventListener("pointerup", lache, true);
-  document.addEventListener("pointercancel", e => { if (G && G.on) lache(e); else G = null; }, true);
+  document.addEventListener("pointercancel", e => { if (G && G.on) lache(e); else oublie(); }, true);
   /* après un glissé, le « clic » qui suit n'ouvre pas la fenêtre de l'heure */
   document.addEventListener("click", e => { if (Date.now() - avale < 450 && e.target.closest && e.target.closest(".vue.on .av-g")) { e.stopPropagation(); e.preventDefault(); } }, true);
 })();

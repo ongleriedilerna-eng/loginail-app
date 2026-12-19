@@ -43,7 +43,6 @@
 .fi-cc{background:#fff;border-radius:20px;padding:14px 8px 10px;text-align:left}.fi-carres{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 4px}
 .fi-ca{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;animation:fi-pop .26s cubic-bezier(.2,.9,.3,1.3) both}
 .fi-ca b{font-size:10px;font-weight:500;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.fi-ca.non .fi-ic2{background:none;border:1px dashed rgba(30,28,27,.25)}.fi-ca.non svg{opacity:.35}.fi-ca.non b{color:var(--v-doux,#8A847E);font-weight:400}
 .fi-carres.range .fi-ca{touch-action:none;cursor:grab}.fi-carres.range .fi-ca .fi-ic2{box-shadow:0 2px 6px rgba(30,28,27,.12);background:#fff;outline:1px solid rgba(30,28,27,.1)}
 .fi-carres.range .fi-ca.tenu{opacity:.35}.fi-carres.range .fi-ca.tenu .fi-ic2{box-shadow:none;background:none;outline:1px dashed rgba(30,28,27,.35)}.fi-carres.range .fi-ca.tenu svg{opacity:0}
 .fi-fant{position:fixed;z-index:9999;pointer-events:none;margin:0;animation:none;transform-origin:50% 40%}.fi-fant .fi-ic2{background:#fff;box-shadow:0 12px 26px rgba(30,28,27,.28)}.fi-fant b{background:rgba(246,242,238,.9);border-radius:6px;padding:0 3px}
@@ -114,6 +113,12 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   const QS = GROUPES.flatMap(g => g[1]), Qde = k => QS.find(q => q[0] === k), nbsp = t => esc(t).replace(/ \?/g, "&nbsp;?");
   const valide = (q, r) => q && r && (q[2] === "txt" || (q[2] === "on" ? r === "oui" || r === "non" : q[3].includes(r)));
   const motCarre = (q, r) => q[2] === "on" ? q[3][r === "oui" ? 0 : 1] : r;
+  /* 17/12 (Marie : « au lieu d'écrire Enfants, t'écris Inès et machin ; animal, tu mets chat et après le prénom ») :
+     sous un Oui, la case « Préciser » dit quoi écrire ; ce qu'elle y écrit remplace le mot du carré dans « Ce que je sais » */
+  const PREC = { couple: "Son prénom, ex. : Thomas", enfants: "Leurs prénoms, ex. : Inès et Léo", animal: "Lequel et son nom, ex. : chat, Caramel",
+    sport: "Lequel, ex. : yoga", vacances: "Où et quand, ex. : Grèce en août", retard: "De combien, ex. : 10 min" };
+  const maj = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+  const motVu = (q, x) => q[2] === "on" && x.r === "oui" && x.p ? maj(x.p) : q[2] === "txt" ? maj(x.r) : motCarre(q, x.r);
   /* une idée pour lancer la conversation (gardée pour plus tard : window.__fiParler(cliente)) */
   const PARLER = { vacances: "Parle-lui de ses vacances.", enfants: "Demande-lui des nouvelles de ses enfants.", animal: "Demande-lui des nouvelles de son animal.", travail: "Demande-lui comment ça se passe au travail.",
     fete: "Demande-lui comment se prépare son grand jour.", sport: "Demande des nouvelles de son sport.", passion: "Parle-lui de sa passion.", papote: "Demande ce qu’il y a eu de beau ces derniers temps." };
@@ -144,8 +149,9 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     if (S.user) { S.user.user_metadata = Object.assign({}, S.user.user_metadata, { fiche_ordre: ord });
       try { if (sb.auth && sb.auth.updateUser) sb.auth.updateUser({ data: { fiche_ordre: ord } }).then(r => { if (r && r.error) dit("Ordre pas enregistré, réessaie"); }).catch(() => {}); } catch (e) {} } };
   /* les carrés d'une cliente, dans son ordre (les « écrits à la main » à la suite) */
+  /* 18/12 (Marie : « quand elle est célibataire, pas de photo, pas d’enfant, je veux quand même que ce soit bleu ») : une réponse « non » a le même carré bleu que les autres (plus de pointillés gris ni d’icône pâle) */
   const carres = c => { const s = litNotes(c).s, ord = litOrdre() || QS.map(q => q[0]), pos = k => { const i = ord.indexOf(k); return i < 0 ? 900 + QS.findIndex(q => q[0] === k) : i; };
-    const a = s.filter(x => x.q).sort((x, y) => pos(x.q) - pos(y.q)).map(x => { const q = Qde(x.q); return { id: x.q, ic: x.q, non: q[2] === "on" && x.r === "non", t: motCarre(q, x.r), v: x.r }; });
+    const a = s.filter(x => x.q).sort((x, y) => pos(x.q) - pos(y.q)).map(x => { const q = Qde(x.q); return { id: x.q, ic: x.q, non: q[2] === "on" && x.r === "non", t: motVu(q, x), v: x.r + (x.p ? "|" + x.p : "") }; });
     s.forEach((x, i) => { if (!x.q) a.push({ id: "L" + i, ic: "autre", t: x.r, v: x.r, libre: true }); }); return a; };
   /* 04/12 (T-48) : avant, le bloc des notes (réponses, points de fidélité « fp », dettes « d », avis demandé « av ») était réécrit en entier
      depuis la copie du téléphone : un 2e téléphone ou une relecture au mauvais moment effaçait une dette ou un point, sans rien dire.
@@ -177,8 +183,16 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
       if (c && c.notes === montre0) { c.notes = notes; caseCachee(id, notes); } return true; });
     FILE_NOTES[id] = tour.catch(() => false); return tour; }
   /* 04/12 (v9, Marie : la maquette partout) : « Préciser, si tu veux (facultatif) » sous un Oui, gardé quand on quitte la case */
-  document.addEventListener("change", e => { const i = e.target; if (!i.classList || !i.classList.contains("fi-pr")) return; const c = S.clientes.find(x => x.id === ID); if (!c) return;
-    const o = litNotes(c), x = o.s.find(y => y.q === i.dataset.q); if (!x) return; const v = i.value.trim().slice(0, 80); if (v) x.p = v; else delete x.p; ecritNotes(ID, o); });
+  /* 17/12 (Marie : « quand j'écris sa vie, ça me remet en haut du métier à chaque fois ») : « Son métier » est une case toujours ouverte
+     (plus de « Écrire » puis « OK ») ; chaque case des notes est gardée quand elle la quitte, ET juste avant que les notes soient redessinées
+     (toucher un Oui ailleurs), sinon ce qu'elle venait d'écrire partait. garde() ne fait rien si rien n'a changé. */
+  function garde(i) { if (!i || !i.classList || !(i.classList.contains("fi-pr") || i.id === "fi-libre")) return false; const c = S.clientes.find(x => x.id === ID); if (!c) return false;
+    const o = litNotes(c), q = i.dataset.q, x = q && o.s.find(y => y.q === q), v = i.value.trim();
+    if (i.id === "fi-libre") { if (v === o.t) return false; o.t = v; }
+    else if (i.classList.contains("fi-txt")) { const w = v.slice(0, 40); if ((x ? x.r : "") === w) return false; if (!w) o.s = o.s.filter(y => y !== x); else if (x) x.r = w; else o.s.push({ q, r: w }); }
+    else { if (!x) return false; const w = v.slice(0, 80); if ((x.p || "") === w) return false; if (w) x.p = w; else delete x.p; }
+    ecritNotes(ID, o); return true; }
+  document.addEventListener("change", e => garde(e.target));
   /* 05/12 (D215) : dans « Modifier », l'ancienne case « Notes » (#c-no) est cachée mais existe encore : elle suit les notes À JOUR,
      valeur ET valeur d'origine. Ainsi « Enregistrer » (app2.js cli-ok) la voit « pas touchée » et n'envoie pas les notes :
      il ne remet jamais d'anciennes notes par-dessus ce qu'elle vient de répondre (chaque réponse part déjà toute seule). */
@@ -232,16 +246,16 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     if (!ca) return titre + `<div class="fi-cc" style="font-size:12.5px;color:var(--v-doux,#8A847E);padding:14px">Rien pour l’instant.</div>` + MN_BT;
     const rond = tout.length > 10 && !RANGE ? `<div class="fi-bas"><button class="fi-rplus" data-fi="tous" aria-label="${TOUS ? "Voir moins" : "Voir le reste"}">${TOUS ? "−" : "+"}</button></div>` : "";
     return titre + `<div class="fi-cc"><div class="fi-carres${RANGE ? " range" : ""}">${ca}</div>${rond}</div>${RANGE ? `<div class="fi-astuce">Fais glisser les carrés où tu veux. Ton ordre vaut pour toutes tes clientes.</div>` : MN_BT}`; }
-  const MN_BT = `<button class="mn-bt" data-fi="modnotes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>Compléter ses notes</button>`;
+  /* 18/12 (Marie, D337) : « Compléter ses notes » devient « Modifier sa fiche » et ouvre la fenêtre en HAUT (même geste que toucher le prénom) */
+  const MN_BT = `<button class="mn-bt" data-fi="modifier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>Modifier sa fiche</button>`;
   /* redessine seulement les carrés (pendant qu'elle range : la feuille ne bouge pas) */
   const redessineSais = () => { const z = $("#fi-sais", E), c = S.clientes.find(x => x.id === ID); if (z && c) z.innerHTML = blocSais(c); };
   /* l'onglet Notes : seulement les questions, d'un doigt (D72) */
   function pageNotes(c) { const o = litNotes(c), v = k => (o.s.find(x => x.q === k) || {}).r;
     const champ = (k, ph, val, max) => `<input class="fi-in" id="fi-rep" placeholder="${ph}" maxlength="${max}" autocomplete="off" value="${esc(val || "")}"><button class="fi-b" data-fi="ok" data-q="${k}">OK</button>`;
     const ligne = q => { const [k, t, ty, rs] = q, r = v(k), ic = `<span class="fi-ic2">${pic(k)}</span>`;
-      if (ty === "on") return `<div class="fi-lg">${ic}<div class="fi-qq">${nbsp(t)}</div><span class="fi-on"><button data-fi="rep" data-q="${k}" data-r="oui" class="${r === "oui" ? "oui" : ""}">Oui</button><button data-fi="rep" data-q="${k}" data-r="non" class="${r === "non" ? "non" : ""}">Non</button></span></div>` + (r === "oui" ? `<div class="fi-lg fi-prl"><input class="fi-in fi-pr" data-q="${k}" placeholder="Préciser, si tu veux (facultatif)" maxlength="80" autocomplete="off" value="${esc((o.s.find(x => x.q === k) || {}).p || "")}"></div>` : "");
-      if (ty === "txt") return SAISIE === k ? `<div class="fi-lg">${ic}${champ(k, "Par exemple : infirmière", r, 40)}</div>`
-        : `<div class="fi-lg">${ic}<div class="fi-qq">${nbsp(t)}${r ? `<span>${esc(r)}</span>` : ""}</div><button class="fi-li" data-fi="sais" data-q="${k}">${r ? "Changer" : "Écrire"}</button></div>`;
+      if (ty === "on") return `<div class="fi-lg">${ic}<div class="fi-qq">${nbsp(t)}</div><span class="fi-on"><button data-fi="rep" data-q="${k}" data-r="oui" class="${r === "oui" ? "oui" : ""}">Oui</button><button data-fi="rep" data-q="${k}" data-r="non" class="${r === "non" ? "non" : ""}">Non</button></span></div>` + (r === "oui" ? `<div class="fi-lg fi-prl"><input class="fi-in fi-pr" data-q="${k}" placeholder="${PREC[k] || "Préciser, si tu veux (facultatif)"}" maxlength="80" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" value="${esc((o.s.find(x => x.q === k) || {}).p || "")}"></div>` : "");
+      if (ty === "txt") return `<div class="fi-lg">${ic}<div class="fi-qq">${nbsp(t)}</div></div><div class="fi-lg fi-prl"><input class="fi-in fi-pr fi-txt" data-q="${k}" placeholder="Par exemple : infirmière" maxlength="40" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" value="${esc(r || "")}"></div>`;
       if (OUV !== k) return `<div class="fi-lg">${ic}<div class="fi-qq">${nbsp(t)}${r ? `<span>${esc(r)}</span>` : ""}</div><button class="fi-li" data-fi="ouv" data-q="${k}">${r ? "Changer" : "Choisir"}</button></div>`;
       return `<div class="fi-lg">${ic}<div class="fi-qq" data-fi="ouv" data-q="${k}">${nbsp(t)}</div><div class="fi-ch">${rs.map(x => `<button data-fi="rep" data-q="${k}" data-r="${esc(x)}" class="${r === x ? "oui" : ""}">${esc(x)}</button>`).join("")}</div></div>`; };
     let h = `<div class="fi-n">`;
@@ -258,12 +272,15 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   /* montre(true) pendant « Modifier » (une réponse touchée) : seul le bloc « Ses notes » est redessiné, on reste à la même place */
   function montre(garde) { if (MODIF && garde && $("#mod-notes", E)) return redessineMod();
     MODIF = false; const c = S.clientes.find(x => x.id === ID); if (!c) return ferme(); const z = $(".feuille", E), y = garde && z ? z.scrollTop : 0;
-    ouvre(tete(c) + pageFiche(c)); nomTient(); if (z && garde) { z.scrollTop = y; if (z.scrollTop < y - 1) rattrape(z, y); } const r = $("#fi-rep", E); if (r) r.focus(); }
+    ouvre(tete(c) + pageFiche(c)); nomTient(); if (z && garde) { z.scrollTop = y; if (z.scrollTop < y - 1) rattrape(z, y); } vise(); }
+  /* le curseur va dans une case SEULEMENT quand elle vient de toucher « Écrire autre chose » ; redessiner pour un Oui ailleurs ne le déplace plus (17/12) */
+  let VISE = false;
+  const vise = () => { if (!VISE) return; VISE = false; const r = $("#fi-rep", E); if (r) try { r.focus({ preventScroll: true }); } catch (e) { r.focus(); } };
   /* 05/12 (D215) : « Ses notes » dans « Modifier », sous « SMS pour son anniversaire » (v9-ecrans.js habille le formulaire, puis on ajoute
      le bloc à la fin). La case cachée .fi-t3 sert d'ancre à temps-plus.js : « Le temps qu'il lui faut » se pose juste après, en haut. */
   let ALLER = false;
   const blocMod = c => `<div class="fi-k mn-titre">Ses notes</div><div class="fi-t3 v9-ancre" hidden></div>` + pageNotes(c);
-  function redessineMod() { const z = $("#mod-notes", E), c = S.clientes.find(x => x.id === ID); if (!z || !c) return; z.innerHTML = blocMod(c); const r = $("#fi-rep", E); if (r) r.focus(); }
+  function redessineMod() { const z = $("#mod-notes", E), c = S.clientes.find(x => x.id === ID); if (!z || !c) return; z.innerHTML = blocMod(c); vise(); }
   function modifier() { formulaire(ID); MODIF = true; caseCachee(ID, (S.clientes.find(x => x.id === ID) || {}).notes);
     const l = $("#c-no", E), l2 = l && l.previousElementSibling; if (l2 && l2.classList.contains("lab2")) l2.style.display = "none"; }
   new MutationObserver(() => { if (!MODIF) return; const f = E.querySelector(".fc.v9-mod .form[data-v9m]"), ok = $('[data-a="cli-ok"]', E); if (!f || !ok || ok.dataset.id !== ID || $("#mod-notes", E)) return;
@@ -277,10 +294,20 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     const ro = new ResizeObserver(() => { if (fini) return; z.scrollTop = y; z.dispatchEvent(new Event("scroll")); if (z.scrollTop >= y - 1) stop(); });   /* « scroll » : la croix suit dans la même image (fix-accueil.js) */
     const stop = () => { fini = true; ro.disconnect(); z.removeEventListener("touchstart", stop); };
     ro.observe(fc); z.addEventListener("touchstart", stop, { passive: true }); setTimeout(stop, 600); }
-  async function chargeRdv() { const id = ID; const { data } = await sb.from("rendez_vous").select("*, prestations(id,nom)").eq("cliente_id", id).order("debut", { ascending: false }); if (ID !== id) return; RDV = data || []; if (ONG === "fiche" && E.classList.contains("fe") && $(".fi-sw", E)) montre(true); }
+  /* 17/12 (vidéo de Marie : sa fiche → « Voir » le rendez-vous → ‹ : « Je cherche ses rendez-vous… » clignotait) : on garde ce qu'on a déjà lu
+     de chaque cliente ; sa fiche se rouvre tout de suite avec, et se met à jour quand le serveur répond. */
+  const MEMO = new Map();
+  async function chargeRdv() { const id = ID; const { data } = await sb.from("rendez_vous").select("*, prestations(id,nom)").eq("cliente_id", id).order("debut", { ascending: false }); if (ID !== id) return; RDV = data || []; MEMO.set(id, RDV); if (ONG === "fiche" && E.classList.contains("fe") && $(".fi-sw", E)) montre(true); }
 
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest(".fc [data-rdv], .fc [data-a='decaler']"); if (!a || !RDV) return; const id = a.dataset.rdv || a.dataset.id; if (S.rdv.some(x => x.id === id)) return;
     const r = RDV.find(x => x.id === id), c = S.clientes.find(x => x.id === ID); if (r) S.rdv.push(Object.assign({}, r, { clientes: c ? { id: c.id, prenom: c.prenom, nom: c.nom, telephone: c.telephone } : null })); }, true);
+  /* 17/12 (Marie : « quand j'appuie sur Voir, uniquement quand j'appuie sur Voir, il faut que je puisse le voir dans l'agenda, où il est positionné sur mon planning ») :
+     « Voir » du prochain rendez-vous ouvre le Planning à son jour, dans la vue qu'elle a choisie (Jour, 3 jours, Semaine, Mois), et le rendez-vous s'allume une fois
+     (comme la cloche des réservations : agenda-vues.js, __agVueDu). Toucher la carte elle-même ouvre toujours le rendez-vous (fiche-plusieurs.js), l'historique aussi.
+     Placé juste après l'écouteur du dessus : le rendez-vous est déjà dans S.rdv (avec son nom) ; les écouteurs suivants (retour à la fiche) ne partent pas. */
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest(".fc .fi-bts [data-rdv]"); if (!a || window.__fpCarte || !window.__agVueDu) return;
+    const r = (S.rdv || []).find(x => String(x.id) === a.dataset.rdv); if (!r) return;
+    e.preventDefault(); e.stopImmediatePropagation(); window.__agVueDu(r); }, true);
   /* 29/11 (Marie : « quand on clique sur Voir, un gros carré s'affiche avec une croix, on enlève la croix et il n'y a plus rien ») :
      un rendez-vous ouvert DEPUIS la fiche (Voir, Déplacer, une ligne de l'historique) se referme sur la fiche de la cliente, à la même place,
      que ce soit par la croix, en touchant à côté ou en tirant vers le bas. Le rendez-vous arrive de la droite, la fiche revient de la gauche. */
@@ -310,7 +337,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     const i = p && $("#n-cli", E); if (i) { i.value = nomCli(p); i.dispatchEvent(new Event("change", { bubbles: true })); } };
   window.__ficheId = () => ID;   /* 24/11 : la fiche ouverte (modules/temps-plus.js) */
   const formulaire = feuilleCliente;   /* le formulaire d'origine (nom, téléphone, anniversaire) */
-  feuilleCliente = function (id) { if (!id) return formulaire(id); RETOUR = null; ID = id; ONG = "fiche"; RDV = null; TOUT = false; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
+  feuilleCliente = function (id) { if (!id) return formulaire(id); RETOUR = null; ID = id; ONG = "fiche"; RDV = MEMO.get(id) || null; TOUT = false; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
   /* 07/12 (Marie : « sur Ajouter pour le numéro, faut directement que ça ouvre le numéro de téléphone ») : les « Ajouter » du numéro
      (Accueil : « Le numéro de … », « Pense à lui demander son numéro ») ouvrent sa fiche DÉJÀ en « Modifier », le curseur dans « Téléphone », clavier ouvert.
      La case est déplacée par l'habillage (v9-ecrans.js, juste après) : on la reprend aussitôt, dans le même toucher (sinon iPhone n'ouvre pas le clavier). */
@@ -320,6 +347,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-num-cli]"); if (!a) return; e.stopPropagation(); e.preventDefault(); window.ficheNumero(a.dataset.numCli); }, true);
 
   document.addEventListener("click", async e => { const a = e.target.closest && e.target.closest("[data-fi]"); if (!a) return; e.stopPropagation(); const k = a.dataset.fi, c = S.clientes.find(x => x.id === ID);
+    const ac = document.activeElement; if (ac && E.contains(ac)) garde(ac);   /* 17/12 : ce qu'elle écrivait est gardé AVANT de redessiner */
     if (k === "prdv") { if (!c || !window.mesDispos) return; POUR = c.id; window.mesDispos(true);
       const t = $(".fc .md h3", E); if (t) t.insertAdjacentHTML("afterend", `<div class="md-pour">Pour <b>${esc(titreNom(c))}</b></div>`); }
     else if (k === "tout") { TOUT = true; montre(true); }
@@ -332,7 +360,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     else if (k === "ranger") { if (RANGE) finRange(); else { RANGE = true; redessineSais(); } }
     /* « Compléter ses notes » : ouvre « Modifier » et descend tout seul jusqu'à « Ses notes » */
     else if (k === "modnotes" || k === "modifier") { if (RANGE) finRange(); SAISIE = null; OUV = null; ALLER = k === "modnotes"; modifier(); }
-    else if (k === "sais") { SAISIE = a.dataset.q; OUV = null; montre(true); }
+    else if (k === "sais") { SAISIE = a.dataset.q; OUV = null; VISE = true; montre(true); }
     else if (k === "ok" && c) { const v = ($("#fi-rep", E).value || "").trim(), q = a.dataset.q, o = litNotes(c);
       if (q === "+") { if (!v) { SAISIE = null; return montre(true); } o.s.push({ r: v }); }
       else { const x = o.s.find(y => y.q === q); if (!v) { if (x) { o.s = o.s.filter(y => y !== x); dit("Réponse effacée : tu ne sais pas"); } } else if (x) x.r = v; else o.s.push({ q, r: v }); }
@@ -381,19 +409,35 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     setTimeout(() => { f.remove(); if (!FANT) { DRAG = null; redessineSais(); } }, 240); }
   const surCa = e => e.target.closest && e.target.closest("#fi-sais .fi-ca:not([data-libre])");
   /* les carrés ne doivent ni fermer la feuille (glisser vers le bas) ni lancer « tirer pour actualiser » */
-  document.addEventListener("touchstart", e => { if (surCa(e) && (RANGE || ONG === "fiche")) e.stopPropagation(); }, { capture: true, passive: true });
-  document.addEventListener("pointerdown", e => { const ca = surCa(e); if (!ca) return; PX = e.clientX; PY = e.clientY;
+  /* 19/12 (Marie : « quand je clique sur Ranger ou que j'appuie longtemps sur un Ce que je sais, ça bug ») : sur iPhone, le doigt reste attaché
+     au carré touché. Prendre un carré redessine les carrés : celui sous le doigt était retiré de l'écran, ses mouvements n'arrivaient plus
+     jusqu'ici (le carré restait figé, collé en l'air). On écoute donc AUSSI le carré touché lui-même, même retiré ; « vu » évite de compter deux fois. */
+  const vu = e => { if (e.__fiVu) return true; e.__fiVu = 1; return false; };
+  const bougeP = e => { if (!vu(e)) bougeDoigt(e.clientX, e.clientY, e); };
+  const bougeT = e => { if (vu(e)) return; const t = e.touches[0]; if (t) bougeDoigt(t.clientX, t.clientY, e); };
+  const finD = e => { if (!vu(e)) lache(); };
+  let TOUCHE = null;
+  const ecoute = el => { if (TOUCHE === el) return; oublie(); TOUCHE = el;
+    el.addEventListener("pointermove", bougeP, { passive: false }); el.addEventListener("touchmove", bougeT, { passive: false });
+    ["pointerup", "touchend", "touchcancel"].forEach(t => el.addEventListener(t, finD)); };
+  function oublie() { const el = TOUCHE; TOUCHE = null; if (!el) return;
+    el.removeEventListener("pointermove", bougeP, { passive: false }); el.removeEventListener("touchmove", bougeT, { passive: false });
+    ["pointerup", "touchend", "touchcancel"].forEach(t => el.removeEventListener(t, finD)); }
+  document.addEventListener("touchstart", e => { const ca = surCa(e); if (ca && (RANGE || ONG === "fiche")) { e.stopPropagation(); ecoute(e.target); } }, { capture: true, passive: true });
+  document.addEventListener("pointerdown", e => { const ca = surCa(e); if (!ca) return; PX = e.clientX; PY = e.clientY; ecoute(e.target);
     if (!RANGE) { const id = ca.dataset.ca; clearTimeout(APPUI); APPUI = setTimeout(() => { APPUI = null; RANGE = true; redessineSais(); prend(id, PX, PY); }, 450); return; }
     e.preventDefault(); prend(ca.dataset.ca, e.clientX, e.clientY); });
   const bougeDoigt = (x, y, e) => { if (APPUI && Math.hypot(x - PX, y - PY) > 8) { clearTimeout(APPUI); APPUI = null; } if (FANT) { if (e.cancelable) e.preventDefault(); bouge(x, y); } };
-  document.addEventListener("pointermove", e => bougeDoigt(e.clientX, e.clientY, e), { passive: false });
-  document.addEventListener("touchmove", e => { const t = e.touches[0]; if (t) bougeDoigt(t.clientX, t.clientY, e); }, { passive: false });
-  const lache = () => { clearTimeout(APPUI); APPUI = null; pose(); };
-  document.addEventListener("pointerup", lache); document.addEventListener("touchend", lache); document.addEventListener("touchcancel", lache);
+  document.addEventListener("pointermove", bougeP, { passive: false });
+  document.addEventListener("touchmove", bougeT, { passive: false });
+  const lache = () => { clearTimeout(APPUI); APPUI = null; oublie(); pose(); };
+  document.addEventListener("pointerup", finD); document.addEventListener("touchend", finD); document.addEventListener("touchcancel", finD);
   /* si le navigateur « vole » le geste pendant qu'on tient un carré, on continue avec le doigt (touchmove) */
   document.addEventListener("pointercancel", e => { if (e.pointerType !== "touch") lache(); else { clearTimeout(APPUI); APPUI = null; } });
   document.addEventListener("contextmenu", e => { if (surCa(e)) e.preventDefault(); });
-  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "fi-rep") { const b = e.target.parentElement.querySelector('[data-fi="ok"]'); if (b) b.click(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "fi-rep") { const b = e.target.parentElement.querySelector('[data-fi="ok"]'); if (b) b.click(); }
+    /* « OK » du clavier dans Son métier ou Préciser : c'est gardé et le clavier se ferme */
+    else if (e.key === "Enter" && e.target.classList && e.target.classList.contains("fi-pr")) { e.preventDefault(); garde(e.target); e.target.blur(); } });
   document.addEventListener("focusout", async e => { if (e.target.id !== "fi-libre") return; const c = S.clientes.find(x => x.id === ID); if (!c) return; const o = litNotes(c), v = e.target.value.trim(); if (v !== o.t) { o.t = v; await ecritNotes(ID, o); dit("C’est enregistré ✓"); } });
   document.addEventListener("change", e => { if (e.target.id !== "fi-cad") return; const f = litFid(), v = e.target.value.trim(); if (v) { f.cadeau = v.slice(0, 40); ecritFid(f); rendu(); } });
 

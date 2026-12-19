@@ -29,7 +29,7 @@
 /* en haut : le panneau est posé plus haut (vraie place : sa liste défile jusqu'en bas) ; pendant le geste, il est plus long par le bas (rien ne se découvre) */
 #E.gl-si.gl-haut>.vue.gl-vue{top:var(--gl-top,90px)!important}
 #E.gl-si.gl-tire>.vue.gl-vue{bottom:calc(var(--gl-top,90px) - var(--gl-h,277px))!important}
-#E.gl-si>.gi-bande{display:none!important}
+#E.gl-si>.gi-bande,#E.gl-si>.gi-vol{display:none!important}
 #E.gl-si .psi-gros{display:none!important}
 /* pendant le geste, le panneau EST le doigt : aucune transition de l'appli ne doit le retarder */
 #E.gl-tire>.vue.gl-vue,#E.gl-tire>nav.ong,#E.gl-net>.vue.gl-vue{transition:none!important}

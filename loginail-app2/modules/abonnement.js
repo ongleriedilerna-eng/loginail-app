@@ -132,10 +132,13 @@
     if (k === "abo-cgu") { window.open(CGU_APPLE, "_blank", "noopener"); return; }
     if (k === "abo-gerer") { try { await np.manageSubscriptions(); } catch (e) { dit("Ouvre Réglages › ton nom › Abonnements"); } return; }
     if (!np) return;
-    const t0 = a.textContent; A.occupe = true; a.disabled = true;
+    /* 17/12 (Marie : « j'ai appuyé sur Restaurer mes achats […] j'ai plus le carré avec la flèche qui tourne ») : dans Réglages, la ligne
+       a une icône ; on écrivait « Recherche… » sur TOUTE la ligne puis on remettait le texte seul → l'icône disparaissait.
+       Maintenant seul le titre de la ligne change, l'icône et la flèche restent. */
+    const lab = a.querySelector(".v9l-txt b") || a, t0 = lab.textContent; A.occupe = true; a.disabled = true;
     try {
       if (k === "abo-acheter") {
-        a.textContent = "Un instant…";
+        lab.textContent = "Un instant…";
         let t; try { t = await np.purchaseProduct({ productIdentifier: PRODUIT, productType: "subs", appAccountToken: S.user.id }); }
         catch (e) { const m = String(e && (e.message || e)); if (/cancel/i.test(m)) return; if (/pending/i.test(m)) return dit("Achat en attente de validation"); throw e; }
         const r = await envoie([t && t.jwsRepresentation]);
@@ -144,7 +147,7 @@
         return dit("L’achat n’est pas encore confirmé : touche « Restaurer mes achats » dans un instant");
       }
       if (k === "abo-restaurer") {
-        a.textContent = "Recherche…";
+        lab.textContent = "Recherche…";
         try { await np.restorePurchases(); } catch (e) { console.error(e); }
         const j = await recusDeLiPhone(); if (!j.length) return dit("Aucun abonnement trouvé sur ce compte Apple");
         const r = await envoie(j);
@@ -153,7 +156,7 @@
         return dit("Ton abonnement Apple est arrêté");
       }
     } catch (e) { oups(e); }
-    finally { A.occupe = false; if (a.isConnected) { a.disabled = false; a.textContent = t0; } }
+    finally { A.occupe = false; if (a.isConnected) { a.disabled = false; lab.textContent = t0; } }
   });
 
   /* Réglages › Mon abonnement */

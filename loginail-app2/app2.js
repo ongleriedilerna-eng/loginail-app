@@ -13,6 +13,33 @@ const plusJours = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n);
 const lundiDe = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
 const memeJour = (a, b) => a.toDateString() === b.toDateString();
 const nomCli = c => c ? [c.prenom, c.nom].filter(Boolean).join(" ") : "";
+/* 17/12 (Marie : « au lieu de lui mettre le J, je mets le K vu que c'est à côté […] afficher en mode vous vouliez plutôt dire ») :
+   quand ce qu'elle tape ne trouve AUCUNE fiche, « Tu voulais dire ? » propose les fiches presque pareilles (3 au plus).
+   Une lettre voisine sur le clavier de l'iPhone (AZERTY) compte pour une demi-faute, deux lettres inversées (« Mraie ») pour 3/4,
+   une lettre en trop, en moins ou autre pour une faute. On compare au début de chaque mot du nom (elle n'a pas fini de taper).
+   Autorisé : 1 faute de 4 à 7 lettres, 2 à partir de 8 ; rien avant 4 lettres ni si elle tape un numéro.
+   Sert à Clientèle (app2.js), Nouveau rendez-vous (nouveau-rdv.js) et Liste d'attente (attente-pro.js). */
+const presque = (() => {
+  const plat = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/^@+/, "").trim();
+  const pos = {}; ["azertyuiop", "qsdfghjklm", "wxcvbn"].forEach((l, r) => [...l].forEach((c, i) => pos[c] = [r, i]));
+  const voisin = (a, b) => { const x = pos[a], y = pos[b]; return !!(x && y && Math.abs(x[0] - y[0]) <= 1 && Math.abs(x[1] - y[1]) <= 1); };
+  const dist = (a, b) => {   /* distance « à la main » : remplacer, ajouter, enlever, inverser */
+    const m = a.length, n = b.length, d = []; for (let i = 0; i <= m; i++) { d[i] = [i]; } for (let j = 1; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+      const s = a[i - 1] === b[j - 1] ? 0 : voisin(a[i - 1], b[j - 1]) ? .5 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + s);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + .75);
+    }
+    return d[m][n]; };
+  return (q, liste) => {
+    const t = plat(q).replace(/\s+/g, " "); if (t.length < 4 || /\d/.test(t)) return [];
+    const ok = t.replace(/ /g, "").length >= 8 ? 2 : t.replace(/ /g, "").length >= 4 ? 1 : 0; if (!ok) return [];
+    const note = c => { const nom = plat(nomCli(c)), bouts = [nom, ...nom.split(/[\s-]+/)]; let best = 9;
+      for (const w of bouts) for (const k of [t.length - 1, t.length, t.length + 1]) if (k > 0) best = Math.min(best, dist(t, w.slice(0, k)));
+      return best; };
+    return (liste || []).map(c => ({ c, n: note(c) })).filter(x => x.n > 0 && x.n <= ok)
+      .sort((x, y) => x.n - y.n || nomCli(x.c).localeCompare(nomCli(y.c), "fr")).slice(0, 3).map(x => x.c); };
+})();
 /* 21/11 (Marie) : l'Instagram de la cliente, gardé sans le @ ni l'adresse (« @lea.nails », « instagram.com/lea.nails/ » → « lea.nails ») */
 const igPropre = v => String(v || "").trim().replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@+/, "").replace(/[/?#].*$/, "").replace(/\s+/g, "").toLowerCase();
 const I = {
@@ -134,7 +161,7 @@ function cxOrdi(envoye) {
        <div class="cxo-f"><input id="cx-mail" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr"><button class="cxo-cta" data-a="cx-envoi">Recevoir mon code <span>→</span></button></div>
        <div class="cxo-coches"><span>Sans mot de passe</span><span>Tes données protégées</span></div>
        ${essai ? "" : `<div class="cxo-neuve"><span class="et">💅</span><div><b>Pas encore de compte ?</b><br><small>Il se crée dans l’appli iPhone, en 1 minute.</small></div><a class="cxo-as" href="https://loginail.fr/loginail-creer/telecharger.html"><img src="https://loginail.fr/loginail-site/badge-app-store-fr.svg" alt="Télécharger dans l’App Store" width="135" height="43"></a></div>`}`;
-  return `<div class="cxo"><div class="cxo-barre"><a class="cxo-marque" href="https://loginail.fr/"><img src="loginail-app2/icone-appli.svg" alt="">LOGINAIL</a><a class="cxo-retour" href="https://loginail.fr/">← Retour au site</a></div>
+  return `<div class="cxo"><div class="cxo-barre"><a class="cxo-marque" href="https://loginail.fr/">LOGINAIL</a><a class="cxo-retour" href="https://loginail.fr/">← Retour au site</a></div>
     <div class="cxo-scene">${charms}
       <div class="cxo-bulle" style="left:3%;top:27%;rotate:-3deg"><i>◷</i><div><b>Léa · demain 10 h</b><span>Pose américaine</span></div></div>
       <div class="cxo-bulle" style="right:3%;top:24%;rotate:3deg;animation-delay:-3s"><i>✉</i><div><b>Rappel SMS envoyé</b><span>Zéro lapin demain</span></div></div>
@@ -200,7 +227,7 @@ async function toutLire(fabrique) {
   return { data: tout, error: null };
 }
 /* 04/12 (T-50) : par pages, plus rien de coupé ; (T-46) une lecture ratée garde les chiffres d'avant au lieu de tout remettre à zéro */
-async function chargeVisites() { try { const { data, error } = await toutLire(() => sb.from("rendez_vous").select("id,cliente_id,prestation_id,titre,debut,fin,prix,statut,source,cree_le")); if (error || !data) return; S.tous = data; const m = {}, n = new Date().toISOString();
+async function chargeVisites() { try { const { data, error } = await toutLire(() => sb.from("rendez_vous").select("id,cliente_id,prestation_id,titre,debut,fin,prix,statut,source,cree_le")); if (error || !data) return; S.tous = data; garderDeplaces(); const m = {}, n = new Date().toISOString();
     (data || []).forEach(r => { if (!r.cliente_id || r.statut === "annule" || r.statut === "absente") return; const v = m[r.cliente_id] || (m[r.cliente_id] = { n: 0, der: "", proch: "" });
       if (r.fin < n || r.statut === "fini") { v.n++; if (r.debut > v.der) v.der = r.debut; } else if (!v.proch || r.debut < v.proch) v.proch = r.debut; });
     /* 12/12 : sur l'Accueil aussi, quand la carte « Prochain rendez-vous » dépend de « tous » (personne aujourd'hui : la 1re cliente d'un autre jour) */
@@ -217,6 +244,29 @@ async function suppPasse() { for (const id of Object.keys(SUPP)) { if (Date.now(
   try { const { error } = await sb.from("rendez_vous").delete().eq("id", id); if (!error) { delete SUPP[id]; suppGarde(); } } catch (e) {} } }
 /* 02/12 : relire la semaine sans faire attendre (après un enregistrement déjà montré à l'écran) */
 function relitDerriere() { return chargeSemaine().then(() => { chargeVisites(); rendu(); }).catch(e => console.warn(e)); }
+/* 17/12 (Marie : « j'ai pris une cliente pour la déplacer, ça a mis grave du temps, elle s'est pas déplacée tout de suite ») :
+   avant, au lâcher, l'appli attendait le serveur (enregistrer, puis relire toute la semaine : 1,5 s en Jour, 2,2 s en 3 jours et Semaine
+   avec un internet moyen), et un dessin pendant l'attente la remettait à son ancienne place avant qu'elle saute à la nouvelle.
+   Maintenant (glisser en Jour, suite.js ; en 3 jours et Semaine, semaine-glisse.js) : elle est posée TOUT DE SUITE (dessin + « Déplacé à … »),
+   l'enregistrement part derrière ; tant qu'il n'a pas répondu, une relecture du serveur ne la remet pas à l'ancienne place ;
+   s'il rate (pas d'internet, place prise en ligne entre-temps), elle revient à sa place et un message le dit. */
+var DEP_ATT = {};   /* id → { debut, fin, p } : montrés à l'écran, pas encore confirmés par le serveur */
+function poseLocal(id, debut, fin) { [S.rdv, S.tous, S.cloche].forEach(l => (Array.isArray(l) ? l : []).forEach(x => { if (x && x.id === id) { x.debut = debut; x.fin = fin; } })); }
+function garderDeplaces() { for (const id in DEP_ATT) poseLocal(id, DEP_ATT[id].debut, DEP_ATT[id].fin); }
+/* envoi() : enregistre ; rend null si c'est bon, sinon le message à dire */
+function deplaceVite(r, deb, fin, envoi) {
+  const id = r.id, avant = { debut: r.debut, fin: r.fin }, d = deb.toISOString(), f = fin.toISOString();
+  poseLocal(id, d, f); r.debut = d; r.fin = f;
+  const p = (async () => { try { return await envoi(); } catch (e) { console.warn(e); return "Oups, ça n’a pas marché. Réessaie."; } })();
+  const moi = DEP_ATT[id] = { debut: d, fin: f, p };
+  p.then(err => {
+    if (DEP_ATT[id] === moi) delete DEP_ATT[id];
+    if (err) { if (window.vibreDeplace) try { vibreDeplace("non"); } catch (_) {} poseLocal(id, avant.debut, avant.fin); r.debut = avant.debut; r.fin = avant.fin; if (window.hiCache) hiCache(); rendu(); dit(err); }
+    relitDerriere();
+  });
+  return p;
+}
+window.__attendDeplace = id => (DEP_ATT[id] ? DEP_ATT[id].p : Promise.resolve(null));
 /* 02/12 (Marie : « l'appli met du temps, je mets du temps à enregistrer ») : avant, les 4 lectures partaient l'une APRÈS l'autre
    (4 allers-retours avec le serveur à chaque enregistrement) ; maintenant elles partent toutes en même temps (1 seul temps d'attente). */
 let SEQ_SEM = 0;
@@ -242,6 +292,7 @@ async function chargeSemaine() {
   if (sem.error) throw sem.error; S.rdv = (sem.data || []).filter(r => !SUPP[r.id]); if (Object.keys(SUPP).length) suppPasse();
   if (auj && !auj.error) { const deja = new Set(S.rdv.map(x => x.id)); S.rdv = S.rdv.concat((auj.data || []).filter(x => !SUPP[x.id] && !deja.has(x.id))); }
   S.cloche = [...((cA && cA.data) || []), ...((cB && cB.data) || [])];
+  garderDeplaces();   /* 17/12 : un déplacement pas encore confirmé reste à sa nouvelle place */
   if (t && !t.error && t.data) S.tickets = t.data; else if (!S.tickets) S.tickets = [];   /* 04/12 (T-46) : jamais vidé par une lecture ratée */
 }
 /* 22/11 (Marie : « oui, une seule ») : dès qu'elle a un site, SA liste (celle que les clientes réservent) sert partout : Réglages, agenda, Mon site.
@@ -329,7 +380,8 @@ function vueClientes() {
       ${S.triOuvert ? `<div class="tris" style="position:absolute;right:0;top:58px;z-index:20;background:#fff;border-radius:18px;padding:6px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45);min-width:230px">${TRIS.map(t => `<button data-a="tri" data-t="${t[0]}" style="display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:${S.tri === t[0] ? "rgba(30,28,27,.06)" : "none"};border-radius:12px;padding:12px 14px;font:inherit;font-size:14.5px;text-align:left">${t[1]}<span>${S.tri === t[0] ? "✓" : ""}</span></button>`).join("")}</div>` : ""}</div>`
     + `<button class="btn" data-a="cli-nouv" style="width:100%;margin-top:10px">Ajouter une fiche</button>`
     + ((() => { const ligne = c => `<div class="cli" data-cli="${c.id}"><div class="av">${esc((String(c.prenom || "").replace(/^@+/, "") || "?")[0].toUpperCase())}${esc((c.nom || "")[0] || "")}</div><div class="t"><b>${esc(nomCli(c))}</b><span>${esc(sous(c))}</span></div><em style="font-style:normal;font-size:12px;opacity:.6;white-space:nowrap">${v(c).n ? v(c).n + " visite" + (v(c).n > 1 ? "s" : "") + " ›" : "›"}</em></div>`;
-      if (!L.length) return null;
+      /* 17/12 : rien trouvé → « Tu voulais dire ? » (une lettre voisine du clavier, voir presque) ; sinon « Personne ne correspond » */
+      if (!L.length) { const P = q ? presque(q, S.clientes) : []; return P.length ? `<div class="k tvd">Tu voulais dire ?</div><div class="carte">${P.map(ligne).join("")}</div>` : null; }
       if (S.tri !== "az" || q) return `<div class="k">${q ? "Résultats" : (TRIS.find(t => t[0] === S.tri) || TRIS[0])[1]}</div><div class="carte">${L.map(ligne).join("")}</div>`;
       /* A à Z : une lettre par groupe, et les lettres sur le côté (comme les contacts de l'iPhone) */
       const init = c => { const l = (String(c.prenom || "").replace(/^@+/, "") || "#").normalize("NFD").replace(/[\u0300-\u036f]/g, "")[0].toUpperCase(); return /[A-Z]/.test(l) ? l : "#"; }, G = {}; L.forEach(c => (G[init(c)] = G[init(c)] || []).push(c));
@@ -505,7 +557,9 @@ function feuilleSite() {
 }
 function feuilleSalon() {
   const p = S.profil;
-  ouvre(`<h3>Mon salon</h3><div class="form" style="margin-top:12px"><label>Mon prénom<input id="s-p" value="${esc(p.prenom)}"></label><label>Nom du salon<input id="s-s" value="${esc(p.nom_salon)}"></label>
+  /* 17/12 (Marie : « Mon salon et Le salon, c'est trop similaire ; mets Mon salon à l'intérieur de Le salon ») : UNE fenêtre « Le salon » =
+     la photo du salon en haut (modules/photos.js, PH2_BLOC) + prénom, nom du salon, ville, téléphone. */
+  ouvre(`<h3>Le salon</h3>${window.PH2_BLOC ? PH2_BLOC("salon") : ""}<div class="form" style="margin-top:12px"><label>Mon prénom<input id="s-p" value="${esc(p.prenom)}"></label><label>Nom du salon<input id="s-s" value="${esc(p.nom_salon)}"></label>
     <label>Téléphone<input id="s-t" value="${esc(p.telephone)}" inputmode="tel"></label><label>Ville<input id="s-v" value="${esc(p.ville)}"></label></div><button class="btn" data-a="salon-ok">Enregistrer</button>`);
 }
 function feuillePrestas() {
@@ -839,7 +893,7 @@ E.addEventListener("click", async ev => {
       <div class="sous" style="margin-top:10px;font-size:12px">Il faut le numéro de portable de la cliente dans sa fiche.</div>
       <button class="btn" data-a="sms-test" style="margin-top:16px">Recevoir un essai sur mon téléphone</button>
       <div class="sous" style="margin-top:8px;font-size:12px">L’essai arrive sur le numéro de ton salon${S.profil.telephone ? " (" + esc(S.profil.telephone) + ")" : ""}. 3 essais par jour au plus.</div>`);
-    else if (k === "sms-test") { if (!S.profil.telephone) return dit("Ajoute d’abord ton numéro dans « Mon salon »"); a.disabled = true; a.textContent = "Envoi…";
+    else if (k === "sms-test") { if (!S.profil.telephone) return dit("Ajoute d’abord ton numéro dans Mon site › Le salon"); a.disabled = true; a.textContent = "Envoi…";
       let r = null; try { r = sb.functions ? await sb.functions.invoke("sms", { body: { action: "test" } }) : { data: { demo: true } }; } catch (x) { r = { error: x }; }
       a.disabled = false; a.textContent = "Recevoir un essai sur mon téléphone"; const d = r && r.data;
       dit(d && d.demo ? "Dans le salon d’essai, aucun SMS ne part" : d && d.envoye ? "SMS envoyé : regarde ton téléphone ✓" : d && d.erreur ? d.erreur : "L’essai n’est pas parti. Réessaie plus tard."); }

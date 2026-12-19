@@ -33,9 +33,19 @@ ${R}:is(.md-bas,.jc-rond,.v-fab)[hidden]{display:none!important}
 ${R}:is(.md-bas,.jc-rond,.v-fab)::before{content:"";position:absolute;inset:-5px;border-radius:50%}
 ${R}:is(.md-bas,.jc-rond,.v-fab) svg{width:20px!important;height:20px!important}
 ${R}:is(.md-bas,.jc-rond,.v-fab):is(:active,.vb-appui){transform:scale(.92)!important;transition:transform .12s ease-out,translate .35s cubic-bezier(.2,.8,.2,1)!important}
-${R}.md-bas{left:max(20px,calc((100% - 560px)/2 + 20px))!important;right:auto!important}
+/* 17/12 (Marie : « la flèche qui retourne à aujourd'hui, on la met en haut du plus, et Partager mes dispos […] on le met à droite à côté du plus,
+   à la place de la flèche ») : tout sous le pouce, à droite. « Partager mes dispos » à gauche du « + » (là où était la flèche) ;
+   la flèche, quand on regarde un autre jour, AU-DESSUS du « + » (même écart de 12 px), et elle sort du « + » en montant. */
+${R}.md-bas{right:calc(max(20px,calc((100% - 560px)/2 + 20px)) + 58px)!important;left:auto!important}
 ${R}.v-fab{right:max(20px,calc((100% - 560px)/2 + 20px))!important}
-${R}.jc-rond{right:calc(max(20px,calc((100% - 560px)/2 + 20px)) + 58px)!important}
+${R}.jc-rond{right:max(20px,calc((100% - 560px)/2 + 20px))!important;bottom:calc(${BAS} + 58px)!important}
+html.v9 body #E#E#E#E>.jc-rond.d118-ret{animation:vbFlecheMonte .3s cubic-bezier(.32,.72,0,1)}
+@keyframes vbFlecheMonte{from{opacity:0;transform:translateY(58px) scale(.6)}to{opacity:1;transform:none}}
+/* petit téléphone (iPhone SE…) en Mois : au-dessus du « + », la flèche cacherait la dernière ligne des jours → elle se met sur la ligne des ronds,
+   à gauche de « Partager mes dispos » (vb-fleche-cote, posée plus bas seulement si elle cacherait un jour) */
+html.v9 body #E#E#E#E.vb-fleche-cote>.jc-rond{right:calc(max(20px,calc((100% - 560px)/2 + 20px)) + 116px)!important;bottom:${BAS}!important}
+html.v9 body #E#E#E#E.vb-fleche-cote>.jc-rond.d118-ret{animation:vbFlecheCote .26s cubic-bezier(.32,.72,0,1)}
+@keyframes vbFlecheCote{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 ${R}:is(.md-bas,.jc-rond){${blanc}}
 ${R}.md-bas{color:${ACC}!important}
 ${R}.jc-rond{color:var(--v-fonce,#1E1C1B)!important}
@@ -46,8 +56,23 @@ ${R}.v-fab{${plein}}
 html.v9 body #E#E#E#E.md-ouverte>.md-bas{z-index:90!important;${plein}}
 html.v9 body #E#E.md-vitre .feuille{animation:none!important}
 html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition:none!important;pointer-events:none!important}
-@media (prefers-reduced-motion:reduce){${R}:is(.md-bas,.jc-rond,.v-fab){transition:none!important}}`;
+@media (prefers-reduced-motion:reduce){${R}:is(.md-bas,.jc-rond,.v-fab){transition:none!important}html.v9 body #E#E#E#E>.jc-rond.d118-ret,html.v9 body #E#E#E#E.vb-fleche-cote>.jc-rond.d118-ret{animation:none}}`;
   document.head.appendChild(st);
+
+  /* 17/12 : la flèche au-dessus du « + » cacherait-elle un jour du Mois (petit téléphone) ? On mesure après chaque dessin du Planning. */
+  const placeFleche = () => {
+    const fab = E.querySelector(":scope>.v-fab:not(.v-fab-cl)"), grille = E.querySelector('.vue.on[data-p="ag"] .av-m') || E.querySelector(".vue.on .av-m");
+    let cote = false;
+    if (fab && grille && fab.getClientRects().length) {
+      const f = fab.getBoundingClientRect(), g = grille.getBoundingClientRect(), k = f.height / 46 || 1;   /* appli réduite sur ordinateur : même échelle */
+      const bas = Math.max(...[...grille.querySelectorAll("button")].map(b => b.getBoundingClientRect().bottom), g.top);
+      cote = bas > f.top - 58 * k + 2 * k;   /* la dernière ligne des jours descend plus bas que le haut de la flèche */
+    }
+    if (E.classList.contains("vb-fleche-cote") !== cote) E.classList.toggle("vb-fleche-cote", cote);
+  };
+  const plus_tard = () => { requestAnimationFrame(placeFleche); setTimeout(placeFleche, 450); };
+  if (typeof rendu === "function") { const r0 = rendu; rendu = function () { const v = r0.apply(this, arguments); try { plus_tard(); } catch (x) {} return v; }; }
+  addEventListener("resize", plus_tard); plus_tard();
 
   /* ---------- le rond touché : il gonfle tout de suite (comme les ronds du haut), et on se souvient de lui ---------- */
   const SOURCES = '#E>.md-bas,[data-md="ouvre"],[data-v9="dispos"],#E>.v-fab';

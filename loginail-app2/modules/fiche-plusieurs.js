@@ -97,7 +97,7 @@
     const c = carteSous(e.target); if (!c) return;
     e.preventDefault(); e.stopPropagation(); if (part) return; part = true;
     c.classList.add("fp-appui");   /* même un toucher très court se voit */
-    setTimeout(() => { part = false; c.classList.remove("fp-appui"); const v = c.querySelector("[data-rdv]"); if (v && v.isConnected) v.click(); }, Math.max(60, 150 - (Date.now() - t0)));
+    setTimeout(() => { part = false; c.classList.remove("fp-appui"); const v = c.querySelector("[data-rdv]"); if (v && v.isConnected) { window.__fpCarte = true; try { v.click(); } finally { window.__fpCarte = false; } } }, Math.max(60, 150 - (Date.now() - t0)));
   }, true);
 
   let minu = null;

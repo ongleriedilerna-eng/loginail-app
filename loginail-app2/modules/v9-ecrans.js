@@ -26,6 +26,7 @@
   /* ---------- les fenêtres qui montent du bas (contenu d'avant, mêmes boutons) ---------- */
   const FEN = {};   /* clé → [titre, sous-titre, html], refait à chaque dessin de l'écran */
   window.V9FEN = FEN;   /* 09/12 soir : fleches-reglages.js y ajoute les fenêtres des interrupteurs */
+  window.V9ICO = ico;   /* 17/12 soir : v9.js s'en sert pour les 7 choses de la carte Loginail Plus (les mêmes icônes que les lignes) */
   let OUV = null;
   const montre = k => { const f = FEN[k]; if (!f) return; OUV = k;
     ouvre(`<div class="v9sh" data-v9sh="${k}"><h3>${f[0]}</h3>${f[1] ? `<p class="v9sh-s">${f[1]}</p>` : ""}${f[2]}</div>`); };
@@ -109,7 +110,12 @@
       /* 09/12 soir (Marie : « je veux pas qu'il y ait écrit 15 € déduit du prix […] juste une flèche ; pareil pour le rappel SMS, l'anniversaire », choix « Garder l'interrupteur ») :
          plus de petite phrase grise sous Acompte, Rappel SMS, SMS d'anniversaire ni sous leurs lignes rattachées ; l'interrupteur ou la flèche suffit. */
       const nu = h => h ? h.replace(/(<div class="v9l-txt"><b>[^<]*<\/b>)<span>[\s\S]*?<\/span>/, "$1") : "";
-      plusL.splice(0, plusL.length, res, sous(jc), nu(ac), sous(bon), rt, au, nu(rs), sous(nu(mr)), nu(an), sous(nu(ma)), ...reste7); }
+      /* 17/12 soir (Marie : « deux fois Acompte, deux fois Réservation… il faut trier tout ça » ; « j'adore comment ça trie ») : ce que voient les clientes
+         ou qui change leur réservation est SEULEMENT dans Mon site (Réservation en ligne et Clientes par jour › Mes réservations ; Acompte, Retard,
+         Annulation › Infos pratiques ; Carte cadeau › Ce que je propose). Ces lignes restent « prises » ici (pas de retour dans « Autres réglages »).
+         Il ne reste que des SMS : le groupe s'appelle « Mes SMS » (Marie : « en mode SMS »), et « Mon message de relance » le rejoint. */
+      void res, jc, ac, bon, rt, au; cadeau7 = "";
+      plusL.splice(0, plusL.length, nu(rs), sous(nu(mr)), nu(an), sous(nu(ma)), ...reste7); }
     const groupes = [
       /* 09/12 soir (Marie : « en premier, tu mets mon fond en haut et après tu mets nuancier de mon appli ») */
       groupe("Mon appli", [q("[data-v-ban]") ? ligne({ ico: "fond", t: "Mon fond en haut", inter: inter(prends(q("[data-v-ban]"))), fixe: 1 }) : "",
@@ -133,22 +139,30 @@
       /* 13/12 (D280, remplacée le 15/12 : « Mes prestations » est de nouveau dans Réglages › Mon appli, plus haut).
          13/12 (D281) : « Mes horaires » n'est PLUS dans Réglages, seulement dans Mon site › Infos pratiques › Horaires. Lignes « prises ». */
       (prends(q('[data-rt="horaires"]')), ""),
-      groupe("Avec Loginail Plus", plusL),
-      groupe(cadeau7 ? "Cartes et avis" : "Fidélité et avis", [cadeau7, fidOn ? ligne({ ico: "carte", t: "Carte de fidélité", s: fidS, at: ' data-v9f="fid"' }) : "",
+      groupe("Mes SMS", [...plusL, L('[data-su="msg"]', { ico: "relance", t: "Mon message de relance", s: "Pour les fiches sans visite" })]),
+      groupe("Fidélité et avis", [fidOn ? ligne({ ico: "carte", t: "Carte de fidélité", s: fidS, at: ' data-v9f="fid"' }) : "",
         (avOn || sec["Avis Google"]) ? ligne({ ico: "etoile", t: "Avis Google", s: avOn && /\bon\b/.test(avOn.className) ? "Tu demandes des avis chaque soir" : "Ajoute le lien de ta fiche Google", at: ' data-v9f="avis"' }) : ""]),
       groupe("Mon activité", [L('[data-su="bilan"]', { ico: "bilan", t: "Mon bilan", s: "Ce que j’ai gagné ce mois-ci" }), L('[data-a="caisse"]', { ico: "caisse", t: "Ma caisse", s: "Ce que j’encaisse" }),
         /* 11/12 (D263) : l'historique des rendez-vous, juste après Ma caisse (modules/historique.js) */
         ligne({ ico: "horloge", t: "Historique", at: ' data-hi="ouvre"' }),
-        L('[data-su="msg"]', { ico: "relance", t: "Mon message de relance", s: "Pour les fiches sans visite" }),
         q('[data-urs="re-sw"]') ? ligne({ ico: "urssaf", t: "Rappel URSSAF", s: "Quelques jours avant ta déclaration", inter: inter(prends(q('[data-urs="re-sw"]'))), fixe: 1 }) : ""]),
-      groupe("Mes données", [L('[data-s5="plusieurs"]', { ico: "import", t: "Importer mes clientes", s: "Depuis mes contacts ou un fichier" }), L('[data-a="export"]', { ico: "dl", t: "Télécharger mes données" }),
-        L('[data-a="suppr"]', { ico: "poubelle", t: "Supprimer mon compte", s: "" })]),
-      groupe("Aide et compte", [L('[data-a="aide"]', { ico: "bulle", t: "Besoin d’aide ?", s: "Écrire à Loginail sur WhatsApp" }),
-        /* 04/12 (R-36) : sur iPhone, « Mon abonnement » et « Restaurer mes achats » (abonnement.js) ici, plus dans « Autres réglages » ; Apple les demande */
-        L('[data-a="abo-gerer"]', { ico: "carte", t: "Mon abonnement" }), L('[data-a="abo-restaurer"]', { ico: "relance", t: "Restaurer mes achats", s: "" }),
+      groupe("Mes données", [L('[data-s5="plusieurs"]', { ico: "import", t: "Importer mes clientes", s: "Depuis mes contacts ou un fichier" }), L('[data-a="export"]', { ico: "dl", t: "Télécharger mes données" })]),
+      /* 17/12 soir : « Mon abonnement », « Restaurer mes achats » (Apple les demande), « Se déconnecter » et « Supprimer mon compte »
+         sont rangés ensemble dans « Mon compte » (la carte du haut, FEN.compte plus bas), comme la carte du haut des Réglages de l'iPhone */
+      groupe("Aide", [L('[data-a="aide"]', { ico: "bulle", t: "Besoin d’aide ?", s: "Écrire à Loginail sur WhatsApp" }),
         L('[data-a="lien"]', { ico: "info", t: "Mentions légales", s: "" }), L('[data-a="lien2"]', { ico: "cadenas", t: "Confidentialité", s: "" }),
         ligne({ ico: "info", t: "Conditions d’abonnement", at: ' data-a="lien3"' })])
     ];
+    /* 17/12 soir (Marie : « Oui, code tout ») : la carte du haut (v9.js, prénom + adresse mail) ouvre « Mon compte ». Le salon (prénom, salon, ville,
+       téléphone, photo) n'est plus ici : il est seulement dans Mon site › Moi et mon salon › Le salon (ce que voient les clientes). */
+    { const aboL = L('[data-a="abo-gerer"]', { ico: "carte", t: "Mon abonnement" })   /* iPhone : abonnement.js (gérer chez Apple) */
+        || (window.LP_PRO && LP_PRO.est() ? ligne({ ico: "carte", t: "Mon abonnement", val: "Loginail Plus", at: ' data-pro-gerer role="button"' })
+          : ligne({ ico: "carte", t: "Mon abonnement", val: "Pas encore", at: ' data-pro-ouvre role="button"' }));
+      const restoL = L('[data-a="abo-restaurer"]', { ico: "relance", t: "Restaurer mes achats", s: "" });
+      const supprL = L('[data-a="suppr"]', { ico: "poubelle", t: "Supprimer mon compte", s: "" });
+      FEN.compte = ["Mon compte", esc((S.user && S.user.email) || ""),
+        `<div class="v9l-liste">${aboL}${restoL}</div><div class="v9l-liste v9-mc-bas"><button class="v9-mc-b" data-a="deco">Se déconnecter</button></div>`
+        + (supprL ? `<div class="v9l-liste v9-mc-bas v9-mc-rouge">${supprL}</div>` : "")]; }
     /* ce que la maquette n'a pas prévu mais qui marche aujourd'hui : on le garde, tout en bas */
     const fid = new Set([...(sec["Fidélité"] || []), ...(sec["Avis Google"] || [])].flatMap(n => [n, ...n.querySelectorAll("*")]));
     const reste = [...f.querySelectorAll(".k ~ * [data-a], .k ~ * [data-su], .k ~ * [data-s5], .k ~ * [data-rt], .k ~ [data-a], .k ~ * [data-cc], .k ~ * [data-pro-ouvre]")]
@@ -157,7 +171,7 @@
     /* on enlève tout ce qui venait après le 1er titre, et on pose les groupes de la maquette */
     const par = k1.parentNode, enfants = [...par.children], i0 = enfants.indexOf(k1);
     enfants.slice(i0).forEach(n => n.remove());
-    par.appendChild(dom(groupes.join("") + groupe("Autres réglages", autres) + '<button class="v9l-deco" data-a="deco">Se déconnecter</button>'));
+    par.appendChild(dom(groupes.join("") + groupe("Autres réglages", autres)));   /* 17/12 : « Se déconnecter » est dans Mon compte */
     const d = document.createElement("div"); d.appendChild(f); return d.innerHTML;
   };
 
@@ -206,8 +220,10 @@
        plus de « Ce que voient tes clientes » ni « Infos pratiques » ; des petits groupes, dans l'ordre des parties du site. */
     const G = i => voient[i], ac = infos[0];
     /* 15/12 (Marie) : « Mon salon » (prénom, nom du salon, ville, téléphone) est ici, en tête de « Moi et mon salon », plus dans Réglages */
-    const P = S.profil || {}, monSalon = ligne({ ico: "salon", t: "Mon salon", s: [P.prenom, P.nom_salon, P.ville].filter(Boolean).join(", ") || "Prénom, nom du salon, ville, téléphone", at: ' data-a="salon" role="button"' });
-    par.appendChild(dom(groupe("Ce que je propose", [G(0), G(1), cc]) + groupe("Moi et mon salon", [monSalon, G(2), G(3), G(4)])
+    /* 17/12 (Marie : « Mon salon et Le salon, les deux sont trop similaires ; mets Mon salon à l'intérieur de Le salon ») : plus de ligne « Mon salon ».
+       « Le salon » ouvre UNE fenêtre : la photo du salon en haut, puis prénom, nom du salon, ville, téléphone (app2.js feuilleSalon). */
+    const leSalon = ligne({ ico: "salon", t: "Le salon", s: "", at: ' data-a="salon" role="button"' });
+    par.appendChild(dom(groupe("Ce que je propose", [G(0), G(1), cc]) + groupe("Moi et mon salon", [G(2), G(3), leSalon])
       /* 12/12 (D272, Marie : « Oui, je garde ») : « Avant de venir » + « Horaires et adresse » = UN groupe « Infos pratiques », le nom de la partie du site (D266),
          dans l'ordre du site : Horaires, Adresse, Bon à savoir, Avant le rendez-vous, puis Acompte, Retard, Annulation (legal.js coupe « ac » en 3 lignes) */
       + groupe("Infos pratiques", [G(7), G(8), G(6), G(5), ac])
@@ -386,7 +402,7 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
       const sm = cf.querySelector(".cf-txt small"), cad = sm && (/[−-]\s?\d+[^:]*$/.exec(sm.textContent) || [""])[0].replace(/^[−-]\s?/, "moins ").trim();
       const bt = fc.querySelector(".cf-env"), reste = tot - n;
       const d = dom(`<div class="v9-fid"><div class="l1"><b>${n} visite${n > 1 ? "s" : ""} sur ${tot}</b><span>${cad ? cad + " à la " + tot + "e" : ""}</span></div>
-        <div class="pts">${Array.from({ length: tot - 1 }, (_, i) => `<i class="${i < n ? "ok" : ""}"></i>`).join("")}${ico("cadeau", 16)}</div>
+        <div class="pts" style="--c:${tot > 10 ? Math.ceil(tot / 2) : tot}">${Array.from({ length: tot - 1 }, (_, i) => `<i class="${i < n ? "ok" : ""}"></i>`).join("")}${ico("cadeau", 16)}</div>
         <div class="l2"><span>${reste > 0 ? `Encore ${reste} visite${reste > 1 ? "s" : ""}` : "Son cadeau l’attend"}</span></div></div>`);
       if (bt) { bt.classList.add("v9-fid-env"); bt.innerHTML = "Lui envoyer sa carte"; d.querySelector(".l2").appendChild(bt); }
       cf.after(d); }
@@ -453,7 +469,15 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
     if (ong.parentElement !== haut) haut.after(ong);   // sous la recherche, comme la maquette
     const plus = haut.querySelector(".pr-plus"), rang = haut.querySelector(".pr-rang");
     if (plus && rang && !rang.querySelector(".v9-pr-plus")) { const b = dom(`<button type="button" class="v9-pr-plus" aria-label="Ajouter une prestation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`).firstChild;
-      b.onclick = () => plus.click(); rang.appendChild(b); }
+      /* 17/12 (Marie, D322) : le « + » ouvre un petit menu « Une prestation / Une option » (au lieu du choix dans la fiche) */
+      b.setAttribute("aria-haspopup", "menu"); b.setAttribute("aria-expanded", "false");
+      b.onclick = e => { e.stopPropagation(); if (rang.querySelector(".v9-nv:not(.part)")) return nvFerme();
+        const m = dom(`<div class="v9-nv" role="menu"><button type="button" role="menuitem" data-v9-nv="presta">Une prestation</button><button type="button" role="menuitem" data-v9-nv="plus">Une option</button></div>`).firstChild;
+        m.onclick = ev => { const c = ev.target.closest("[data-v9-nv]"); if (!c) return; ev.stopPropagation(); m.remove(); b.setAttribute("aria-expanded", "false");
+          const o = fc.querySelector(".cs-ong"), f = c.dataset.v9Nv, t = o && o.querySelector(`[data-cs-ong="${f}"]`); if (t && o.dataset.cur !== f) t.click();
+          const p = fc.querySelector(".pr-haut .pr-plus"); if (p) p.click(); };
+        rang.appendChild(m); b.setAttribute("aria-expanded", "true"); };
+      rang.appendChild(b); }
     const pp = fc.querySelector('[data-cs-sec="plus"]>.cs-st'); if (pp && !pp.querySelector("small")) pp.insertAdjacentHTML("beforeend", "<small>avec une prestation</small>");
     fc.querySelectorAll(".ligne[data-cs-p]:not([data-v9pr])").forEach(l => { l.dataset.v9pr = "1"; const sp = l.querySelector(".t>span"); if (!sp) return;
       const parts = sp.textContent.split("·").map(x => x.trim()), prix = parts.find(x => /€/.test(x)), em = l.querySelector(":scope>em");
@@ -462,6 +486,11 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
       if (val) l.querySelector(".t").insertAdjacentHTML("afterend", `<em class="v9-prix">${val}</em>`); });
     if (prFrais && ong.dataset.cur !== "presta") { prFrais = false; const b = ong.querySelector('[data-cs-ong="presta"]'); if (b) b.click(); } else prFrais = false;   /* 10/12 : chaque ouverture repart sur Prestations */
   };
+  const nvFerme = () => { const m = E.querySelector(".v9-nv:not(.part)"); if (!m) return; m.classList.add("part"); setTimeout(() => m.remove(), 130);
+    const b = E.querySelector(".v9-pr-plus"); if (b) b.setAttribute("aria-expanded", "false"); };
+  /* menu ouvert : toucher à côté le referme, sans ouvrir ce qui est dessous */
+  addEventListener("click", e => { const t = e.target; if (!t.closest || !E.querySelector(".v9-nv:not(.part)") || t.closest(".v9-nv,.v9-pr-plus")) return;
+    e.preventDefault(); e.stopPropagation(); nvFerme(); }, true);
   new MutationObserver(() => requestAnimationFrame(() => { const fc = E.querySelector(".feuille .fc"); if (fc) prestas(fc); })).observe(E, { childList: true, subtree: true });
   const st = document.createElement("style"); st.id = "v9-ecrans-css";
   st.textContent = `
@@ -513,10 +542,13 @@ html.v9 #E .fc .v9-fid{background:#fff;border-radius:18px;padding:16px;margin:8p
 html.v9 #E .fc .v9-fid .l1,html.v9 #E .fc .v9-fid .l2{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 html.v9 #E .fc .v9-fid .l1 b{font:400 16px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
 html.v9 #E .fc .v9-fid .l1 span,html.v9 #E .fc .v9-fid .l2>span{font-size:13px;color:var(--n9-gris,#6B7A90)}
-html.v9 #E .fc .v9-fid .pts{display:flex;align-items:center;gap:6px;margin:16px 0 14px;color:var(--n9-nuit,#1C2B4B)}
-html.v9 #E .fc .v9-fid .pts i{flex:1;height:5px;border-radius:3px;background:var(--n9-past,#E3E8EF)}
-html.v9 #E .fc .v9-fid .pts i.ok{background:var(--n9-nuit,#1C2B4B)}
-html.v9 #E .fc .v9-fid .pts svg{flex:none}
+/* 19/12 (Marie : « au lieu de petits tirets, je pense qu'on devrait faire des ronds ») : les visites en petits ronds, comme l'image envoyée à la cliente
+   (cartes.js) : rond vide au trait fin ; visite faite = rond pâle + petit point ; le dernier = le cadeau dans un rond. Une ligne jusqu'à 10, deux au-delà. */
+html.v9 #E .fc .v9-fid .pts{display:grid;grid-template-columns:repeat(var(--c,10),minmax(0,1fr));gap:8px 6px;justify-items:center;align-items:center;margin:16px 0 14px;color:var(--n9-nuit,#1C2B4B)}
+html.v9 #E .fc .v9-fid .pts i,html.v9 #E .fc .v9-fid .pts svg{width:100%;max-width:26px;height:auto;aspect-ratio:1;border-radius:50%;box-sizing:border-box;border:1px solid #DCE2EA;background:#fff;transition:none;position:relative}
+html.v9 #E .fc .v9-fid .pts i.ok{background:var(--n9-past,#E6F1FB);border-color:color-mix(in srgb,var(--n9-nuit,#1C2B4B) 28%,var(--n9-past,#E6F1FB))}
+html.v9 #E .fc .v9-fid .pts i.ok:after{content:"";position:absolute;inset:0;margin:auto;width:28%;height:28%;border-radius:50%;background:var(--n9-nuit,#1C2B4B)}
+html.v9 #E .fc .v9-fid .pts svg{padding:4px;border-color:color-mix(in srgb,var(--n9-nuit,#1C2B4B) 45%,#fff);stroke-width:1.6}
 html.v9 #E .fc .v9-fid .v9-fid-env{all:unset;cursor:pointer;font:400 14px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
 html.v9 #E .fc .fi-t3[data-v9m]>div{display:flex!important;flex-direction:column-reverse;gap:4px;padding:16px!important;border-radius:18px}
 html.v9 #E .fc .fi-t3[data-v9m] b{font:400 24px/1.1 Jost,sans-serif!important;color:var(--n9-nuit,#1C2B4B)}
@@ -557,6 +589,17 @@ html.v9 #E .fc.v9-pr2 .pr-rang .cherche input::placeholder{color:#7D8799}
 /* 10/12 (Marie : « le rond + doit changer de couleur selon l'appli ») : ce « + » aussi prend la couleur de l'appli (--v-acc), comme celui du Planning */
 html.v9 #E .fc.v9-pr2 .v9-pr-plus{all:unset;cursor:pointer;flex:none;width:40px;height:40px;border-radius:50%;background:var(--v-acc,#2F4C7A);color:#fff;display:grid;place-items:center;transition:transform .12s ease-out}
 html.v9 #E .fc.v9-pr2 .v9-pr-plus:active{transform:scale(.9)}
+html.v9 #E .fc.v9-pr2 .pr-rang{position:relative}
+html.v9 #E .v9-nv{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:200px;padding:5px;box-sizing:border-box;background:#fff;border-radius:16px;box-shadow:0 16px 36px -12px rgba(20,32,56,.34),0 0 0 .5px rgba(20,32,56,.1);transform-origin:top right;animation:v9-nv .18s cubic-bezier(.2,.8,.2,1) both}
+html.v9 #E .v9-nv.part{animation:v9-nv-part .12s ease-in both;pointer-events:none}
+html.v9 #E .v9-nv button{all:unset;box-sizing:border-box;display:block;width:100%;min-height:46px;padding:13px 14px;border-radius:11px;font:inherit;font-size:15px;line-height:20px;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.v9 #E .v9-nv button{position:relative}
+html.v9 #E .v9-nv button+button::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;transform:scaleY(.5);background:rgba(20,32,56,.16)}
+html.v9 #E .v9-nv button:active{background:rgba(118,128,150,.14)}
+html.v9 #E .v9-nv button:active::before,html.v9 #E .v9-nv button:active+button::before{opacity:0}
+@keyframes v9-nv{from{opacity:0;transform:scale(.92)}}
+@keyframes v9-nv-part{to{opacity:0;transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){html.v9 #E .v9-nv,html.v9 #E .v9-nv.part{animation-name:v9-nv-fondu}@keyframes v9-nv-fondu{from{opacity:0}}}
 html.v9 #E .fc.v9-pr2 .cs-ong{background:rgba(118,128,150,.12)!important;border-radius:11px!important;padding:3px!important;margin:14px 0 6px!important}
 html.v9 #E .fc.v9-pr2 .cs-ong>i{display:none!important}
 html.v9 #E .fc.v9-pr2 .cs-ong button{border-radius:9px!important;padding:8px 0!important;font:400 14px/1.3 Jost,sans-serif!important;color:var(--n9-nuit,#1C2B4B)!important;transition:background .2s,box-shadow .2s}
@@ -643,6 +686,15 @@ html.v9 #E .v9l-mes{flex-wrap:wrap;gap:10px 14px}
 html.v9 #E .v9l-mes .ag-sel{flex:1 0 100%;display:flex;align-items:center;gap:10px;padding:2px 0 4px 48px;font:400 15px Jost,sans-serif;color:var(--n9-gris,#6E7A8E)}
 html.v9 #E .v9l-mes select{flex:1;min-width:0;height:44px;font:500 16px Jost,sans-serif;border:0;background:var(--n9-past,#E6F1FB);border-radius:12px;padding:0 12px;color:var(--n9-nuit,#1C2B4B);text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none;cursor:pointer}
 html.v9 #E .v9l-deco{display:block;margin:28px auto 8px;border:0;background:none;font:500 16px Jost,sans-serif;color:var(--n9-bleu,#2F4C7A);padding:10px 20px}
+/* 17/12 soir : la fenêtre « Mon compte » (FEN.compte) : abonnement + restaurer, puis Se déconnecter, puis Supprimer mon compte en rouge, chacun à part */
+html.v9 #E .v9sh .v9l-liste + .v9l-liste.v9-mc-bas{margin-top:14px}
+html.v9 #E .v9-mc-b{display:block;width:100%;min-height:56px;border:0;background:#fff;font:500 16px Jost,sans-serif;color:var(--n9-bleu,#2F4C7A);text-align:center;cursor:pointer;transition:background .15s}
+html.v9 #E .v9-mc-b:active{background:#F1F5FA}
+html.v9 #E .v9-mc-rouge .v9l b,html.v9 #E .v9-mc-rouge .v9l-ico{color:#C2413B!important}
+/* 17/12 soir : les 7 choses de Loginail Plus sur la carte du haut de Réglages (v9.js), sans abonnement */
+html.v9 #E .pro-carte.v9-plus .p7{list-style:none;margin:14px 0 2px;padding:0;display:flex;flex-direction:column;gap:10px}
+html.v9 #E .pro-carte.v9-plus .p7 li{display:flex;align-items:center;gap:12px;font:400 15.5px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);text-align:left}
+html.v9 #E .pro-carte.v9-plus .p7 i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;background:var(--n9-past,#E6F1FB);color:var(--n9-bleu,#2F4C7A)}   /* comme les icônes des lignes (.v9l-ico) : la couleur de l'appli */
 html.v9 #E .v9sh h3{font:700 22px/1.15 LoginailTitre,Jost,sans-serif;margin:4px 40px 2px 0;color:var(--n9-nuit,#1C2B4B);text-align:left}
 html.v9 #E .v9sh-s{color:var(--n9-gris,#6E7A8E);margin:0 0 16px;font-size:15px}
 /* 10/12 (Marie, captures de « L'agenda suit mes horaires », « SMS d'anniversaire »… : la croix et la case blanche mordaient sur le titre) :

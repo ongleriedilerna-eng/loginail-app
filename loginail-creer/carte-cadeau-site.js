@@ -38,13 +38,18 @@
   const st = document.createElement("style");
   st.textContent = `.ccs{--ccs-a:var(--e-acc,#2A1B1E)}
 .ccs .ccs-txt{margin:4px 0 14px;font-size:14px;line-height:1.5;opacity:.8}
-.ccs .ccs-carte{position:relative;overflow:hidden;aspect-ratio:1.586;max-width:340px;margin:0 auto;border-radius:18px;padding:18px 20px;box-sizing:border-box;
-  background:var(--ccs-a);color:var(--ccs-c,#fff);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 14px 30px -14px rgba(0,0,0,.45)}
-.ccs .ccs-carte i{position:absolute;border-radius:50%;background:currentColor;opacity:.08;pointer-events:none}
-.ccs .ccs-carte i:nth-of-type(1){width:190px;height:190px;right:-60px;top:-70px}.ccs .ccs-carte i:nth-of-type(2){width:120px;height:120px;right:40px;bottom:-70px}
-.ccs .ccs-h{position:relative;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
-.ccs .ccs-m{position:relative;font-family:var(--e-titre,inherit);font-size:52px;line-height:1;font-weight:400}
-.ccs .ccs-n{position:relative;font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 16/12 soir (Marie : « la carte cadeau ne ressemble pas à ça, normalement il y a un petit nœud papillon dessus ») : la carte « Ruban » de l'appli
+   (modules/cartes.js) : la carte emballée comme un cadeau, un ruban blanc et son nœud ; les écritures à gauche du ruban */
+.ccs .ccs-carte{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:1.586;max-width:340px;margin:0 auto;border-radius:18px;padding:18px 20px 16px;box-sizing:border-box;
+  background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--ccs-a) 70%,#fff) 0%,transparent 60%),linear-gradient(150deg,var(--ccs-a) 30%,color-mix(in srgb,var(--ccs-a) 84%,#000));
+  color:var(--ccs-c,#fff);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 14px 30px -14px color-mix(in srgb,var(--ccs-a) 60%,rgba(0,0,0,.5))}
+.ccs .ccs-carte .ccs-rv{position:absolute;top:0;bottom:0;right:20%;width:24px;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,255,255,.6),rgba(255,255,255,.97) 38%,rgba(255,255,255,.8) 62%,rgba(255,255,255,.66));box-shadow:0 0 6px rgba(0,0,0,.14)}
+.ccs .ccs-carte .ccs-nd{position:absolute;right:calc(20% + 12px - 56px);top:6%;width:112px;height:85px;z-index:-1;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.2))}
+.ccs .ccs-h,.ccs .ccs-m,.ccs .ccs-n{position:relative;max-width:66%}
+.ccs .ccs-h{font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.ccs .ccs-m{font-family:var(--e-titre,inherit);font-size:52px;line-height:1;font-weight:400;white-space:nowrap}
+.ccs .ccs-n{font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ccs .ccs-ch{display:flex;justify-content:center;gap:8px;margin:16px 0 14px}
 .ccs .ccs-ch button{min-width:72px;min-height:44px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--ccs-a) 30%,transparent);background:transparent;color:inherit;font:inherit;font-size:15px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s ease}
 .ccs .ccs-ch button:active{transform:scale(.96)}
@@ -79,9 +84,31 @@
       getComputedStyle(ecran).getPropertyValue("--btn").trim(), h1 && getComputedStyle(h1).color];
     /* 14/12 (Marie : « si elle clique sur carte cadeau, que ça modifie aussi la couleur » → « sa couleur à elle ») : la couleur choisie pour la carte dans Personnaliser (BR.cadeauCouleur) passe d'abord */
     const aElle = /^#[0-9a-f]{6}$/i.test(BR.cadeauCouleur || "") ? net(BR.cadeauCouleur) : "";
-    const c = aElle || cands.map(net).find(plein) || "rgb(42, 27, 30)"; probe.remove();
+    /* 16/12 soir (Marie : « les couleurs de la carte cadeau, plutôt par rapport à toutes les couleurs qu'il y a dans le salon, les couleurs pastel
+       pour les prestations, tu mets celle-là ») : sans choix à elle, la carte prend la 1re couleur de son site (le pastel de « Mes prestations ») */
+    let pal = []; try { pal = palette(ecran, sec); } catch (x) {}
+    const c = aElle || (pal[0] && net(pal[0])) || cands.map(net).find(plein) || "rgb(42, 27, 30)"; probe.remove();
     sec.style.setProperty("--ccs-a", c);
     const l = lum(c); sec.style.setProperty("--ccs-c", l != null && l > .6 ? "#1E1C1B" : "#fff"); };
+  /* le nœud papillon : le même dessin que la carte de l'appli */
+  const NOEUD = `<svg class="ccs-nd" viewBox="0 0 84 64" aria-hidden="true"><path d="M39 33 31 62l6-4 4 5 1-29z" fill="#fff" fill-opacity=".86"/><path d="M45 33l8 28-6-3-4 5-1-29z" fill="#fff" fill-opacity=".78"/><path d="M42 31C30 6 6 6 9 22c2 11 18 12 33 9z" fill="#fff"/><path d="M42 31C54 6 78 6 75 22c-2 11-18 12-33 9z" fill="#fff" fill-opacity=".9"/><path d="M40 29C31 16 18 13 15 19M44 29c9-13 22-16 25-10" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="42" cy="31" rx="6.5" ry="7.5" fill="#fff"/><ellipse cx="42" cy="31" rx="6.5" ry="7.5" fill="none" stroke="#000" stroke-opacity=".08"/></svg>`;
+  /* les couleurs de SON site, pour sa carte : le pastel de « Mes prestations », le bouton Réserver (et son pastel), l'accent du site, les autres parties.
+     Une couleur trop proche du fond de la partie « Carte cadeau » passe après (la carte ne se perdrait pas dans le fond). */
+  const enHex = c => { try { const cv = document.createElement("canvas"); cv.width = cv.height = 1; const x = cv.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 1, 1);
+    x.fillStyle = "#fff"; x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return "#" + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, "0")).join(""); } catch (e) { return ""; } };
+  const rvb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), lumH = h => { const v = rvb(h); return (v[0] * .299 + v[1] * .587 + v[2] * .114) / 255; };
+  const ecart = (a, b) => { const x = rvb(a), y = rvb(b); return Math.abs(x[0] - y[0]) + Math.abs(x[1] - y[1]) + Math.abs(x[2] - y[2]); };
+  const melange = (h, k) => "#" + rvb(h).map(v => Math.round(v + (255 - v) * k).toString(16).padStart(2, "0")).join("");
+  const palette = (ecran, sec) => {
+    const DF = ecran.querySelector(".defile"), fond = c => { const v = c && getComputedStyle(c).backgroundColor; return v && !/rgba\(.*,\s*0\)$|transparent/.test(v) ? enHex(v) : ""; };
+    const presta = DF && (DF.querySelector(":scope>.sec.e-presta") || (DF.querySelector('[data-s="presta"]') || {}).closest && DF.querySelector('[data-s="presta"]').closest(".sec"));
+    const b = ecran.querySelector(".hent [data-res],.hent .he-btn") || ecran.querySelector("[data-res]");
+    const btn = b ? enHex(getComputedStyle(b).backgroundColor) : "", acc = enHex(getComputedStyle(ecran).getPropertyValue("--e-acc").trim() || "transparent");
+    const autres = DF ? [...DF.querySelectorAll(":scope>.sec")].map(fond) : [];
+    const l = [], ici = sec ? fond(sec) : "", ok = h => /^#[0-9a-f]{6}$/i.test(h || "") && lumH(h) < .965 && !l.some(x => ecart(x, h) < 40);
+    [fond(presta), btn && melange(btn, .72), btn, acc && lumH(acc) < .9 ? melange(acc, .75) : "", acc, ...autres, btn && melange(btn, .45)].forEach(h => { if (ok(h)) l.push(h.toLowerCase()); });
+    return ici ? l.filter(h => ecart(h, ici) >= 40).concat(l.filter(h => ecart(h, ici) < 40)) : l; };
+  window.LGN_CADEAU = { palette: () => { const e = document.querySelector(".ecran"), s = e && e.querySelector(".defile>.ccs"); return e ? palette(e, s) : []; } };
   const lien = (m, L) => { const t = encodeURIComponent(L.msg(m)); return { sms: `sms:${tel}?&body=${t}`, wa: `https://wa.me/${intl.replace(/\D/g, "")}?text=${t}` }; };
   const liens = txt => { const t = encodeURIComponent(txt); return { sms: `sms:${tel}?&body=${t}`, wa: `https://wa.me/${intl.replace(/\D/g, "")}?text=${t}` }; };
   const pose = ecran => {
@@ -94,7 +121,7 @@
     const titre = ecrin ? `<div class="ti e-titre">${L.sur ? `<small>${L.sur}</small>` : ""}<span class="e-tt">${L.t}</span></div>` : `<div class="ti">${L.t.replace(/<\/?em>/g, "")}</div>`;
     const sec = document.createElement("div"); sec.className = "sec ccs";
     sec.innerHTML = `${titre}<p class="ccs-txt">${L.txt}</p>
-      <div class="ccs-carte" role="img"><i></i><i></i><span class="ccs-h">${L.carte}</span><b class="ccs-m"></b><span class="ccs-n">${esc(salon)}</span></div>
+      <div class="ccs-carte" role="img"><i class="ccs-rv"></i>${NOEUD}<span class="ccs-h">${L.carte}</span><b class="ccs-m"></b><span class="ccs-n">${esc(salon)}</span></div>
       ${M.length > 1 || (M.length && PZ.length) ? `<div class="ccs-ch" role="group">${M.map(m => `<button type="button" data-ccs="${m}" aria-pressed="false">${m} €</button>`).join("")}</div>` : `<div style="height:16px"></div>`}
       ${PZ.length ? `${M.length ? `<div class="ccs-ou">${L.ou || T.fr.ou}</div>` : ""}<div class="ccs-pz" role="group">${PZ.map((p, i) => `<button type="button" data-ccs-pz="${i}" aria-pressed="false"><span>${esc(p.nom)}</span><span>${prixT(p.prix)}</span></button>`).join("")}</div>` : ""}
       <a class="ccs-go">${L.btn}</a><a class="ccs-wa" target="_blank" rel="noopener">${L.wa}</a>`;

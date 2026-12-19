@@ -44,8 +44,7 @@
 #E .fc>h3.fx-h3c{padding-left:40px!important;padding-right:40px!important;box-sizing:border-box}
 /* R-15 : site en ligne, « Partager » était posé sur le nom ; on partage avec le rond en haut à droite (même action) */
 html.v9 #E .vue[data-p="si"] .v-apercu [data-v-partage]{display:none!important}
-/* R-19 : quand la barre du haut se voit (on a fait défiler), elle arrête les touchers au lieu d'ouvrir la ligne cachée dessous */
-#E:not(.fe):has(>.vue.on:is([data-p="si"],[data-p="re"]))>.gi-bande:not([style*="opacity: 0;"]){pointer-events:auto}
+/* R-19 : quand la barre du haut se voit, elle arrête les touchers : fait par gestes-iphone.js (classe .gi-vu, D329), sur les 4 écrans */
 `;
   document.head.appendChild(st);
 

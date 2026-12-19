@@ -28,6 +28,19 @@
     <button class="btn" data-ph2-ed="${type}" style="width:100%;margin-top:12px">${u?"Modifier la photo":"Choisir une photo"}</button>
     ${u?"":`<button class="btn clair" data-a="fermer" style="width:100%;margin-top:9px">Plus tard</button>`}`};
   MSF["ms-salon"]=()=>feuille("salon");MSF["ms-photo"]=()=>feuille("moi");
+  /* 17/12 (Marie : « Mon salon » rangé dans « Le salon ») : la photo du salon, en petit, en haut de la fenêtre « Le salon » (app2.js feuilleSalon).
+     Même toucher que la grande : la photo ou « Modifier la photo » ouvre l'écran « Ton salon » (photo-cadre.js) ; sans photo, les photos de l'iPhone. */
+  { const s3=document.createElement("style");s3.textContent=`.ph2w.phc-mini{margin:14px 0 12px;text-align:center}
+.ph2w.phc-mini .ph2.salon{width:128px}
+.ph2w.phc-mini .ph2-et{display:none}
+.ph2w.phc-mini .ph2-mod{display:inline-block;margin-top:8px;border:0;background:none;padding:6px 10px;min-height:32px;font:500 15px Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ph2w.phc-mini .ph2-mod:active{opacity:.55}
+.ph2w.phc-mini .ph2 svg{width:38px;height:38px}
+@media (max-height:700px){.ph2w.phc-mini{display:flex;align-items:center;gap:14px;margin:10px 0 10px;text-align:left}.ph2w.phc-mini .ph2.salon{width:72px;margin:0;border-radius:14px;flex:none}.ph2w.phc-mini .ph2-mod{margin:0}.ph2w.phc-mini .ph2 svg{width:28px;height:28px}}`;document.head.appendChild(s3); }
+  const bloc=type=>{const u=salonUrl(lit());
+    return `<div class="ph2w phc-mini" data-ph2-bloc="${type}"><div class="ph2 salon" data-ph2-ed="${type}" role="button" aria-label="${u?"Modifier la photo du salon":"Ajouter une photo du salon"}">${u?`<img src="${u}" alt="">`:icS}</div>
+    <button type="button" class="ph2-mod" data-ph2-ed="${type}">${u?"Modifier la photo":"Ajouter une photo"}</button><input type="file" accept="image/*" hidden data-ph2-in="${type}"></div>`};
+  window.PH2_BLOC=bloc;
   /* réduire la photo (secours si l'écran « Ta photo » manque) */
   const reduit=(file,max,cb)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.82))};im.src=r.result};r.readAsDataURL(file)};
   /* r = { url (recadrée), orig, cadrage } ou "" pour enlever */
@@ -39,6 +52,8 @@
     if(!ecrit(b)){try{dit("Photo trop lourde, essaies-en une autre")}catch(_){}return}
     try{dit(url?"Photo enregistrée ✓":"Photo retirée")}catch(_){}
     document.querySelectorAll('.vue[data-p="si"]').forEach(vu=>{const y=vu.scrollTop;try{vu.innerHTML=MS.rgk()}catch(_){}vu.scrollTop=y});
+    /* dans « Le salon » (photo en petit) : on ne redessine QUE la photo, ce qu'elle a tapé dans les cases reste */
+    const mini=document.querySelector(".ph2w[data-ph2-bloc]");if(mini){mini.outerHTML=bloc(mini.dataset.ph2Bloc);return}
     const op=document.querySelector(".ph2w");if(op){const box=op.parentElement;box.innerHTML=feuille(type)}};
   const edite=async(type,neuve)=>{const P=window.PHOTO_CADRE;if(!P)return;const b=lit(),c=neuve?{orig:neuve}:cadrageDe(b,type);if(!c.orig)return;
     const r=await P.ouvre({src:c.orig,cadrage:c.cadrage,neuve:!!neuve,forme:type==="moi"?"rond":"salon",titre:type==="moi"?"Ta photo":"Ton salon"});

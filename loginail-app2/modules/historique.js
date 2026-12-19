@@ -8,7 +8,7 @@
       Les lignes viennent du SERVEUR : table rdv_historique, remplie par un déclencheur sur rendez_vous (serveur/sql/56-historique-rdv.sql),
       effacée toute seule après 6 mois. Dans le salon d'essai, demo-salon.js fait la même chose en mémoire.
    2) Juste après un déplacement fait par la pro (Déplacer, glisser en Jour ou en Semaine, Mes dispos) : un bandeau en bas, au-dessus de la barre,
-      « Déplacé à 12 h 30 » + « Annuler », 6 secondes (window.hiDeplace, appelé à la place des anciens petits messages « Décalé à … ✓ »). */
+      « Déplacé à 12 h 30 » + « Annuler », 3 secondes, et il part dès qu'elle touche ailleurs (18/12, Marie : « il reste trop longtemps », « genre 2 secondes et demie, 3 secondes » ; 16/12 : 10 s, avant 6 s) (window.hiDeplace, appelé à la place des anciens petits messages « Décalé à … ✓ »). */
 (function () {
   const p2 = n => String(n).padStart(2, "0");
   const JRS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
@@ -78,6 +78,9 @@
   /* ---------- remettre un rendez-vous à son ancienne place (« Annuler » du bandeau, « Remettre » de la page) ---------- */
   async function remet(id, ancien) {
     const deb = new Date(ancien);
+    /* 17/12 : « Annuler » touché avant que le déplacement soit enregistré (il part derrière, app2.js deplaceVite) : on attend sa réponse,
+       sinon il arriverait APRÈS et redéplacerait le rendez-vous ; s'il a raté, le rendez-vous est déjà revenu tout seul */
+    if (window.__attendDeplace && await window.__attendDeplace(id)) return null;
     const { data: r, error: e0 } = await sb.from("rendez_vous").select("id,debut,fin,statut").eq("id", id).maybeSingle();
     if (e0) { dit("Pas de réseau : réessaie dans un instant"); return null; }
     if (!r || r.statut === "annule") { dit("Ce rendez-vous n’est plus là"); return null; }
@@ -97,6 +100,7 @@
   /* ---------- 2) le bandeau « Déplacé à 12 h 30 » + « Annuler » ---------- */
   let B = null, minuteur = 0;
   const cache = () => { clearTimeout(minuteur); if (B) B.classList.remove("on"); };
+  window.hiCache = cache;   /* 17/12 : un déplacement qui rate cache le bandeau (app2.js deplaceVite) */
   window.hiDeplace = function (id, ancienDebut, nouveauDebut) {
     const de = new Date(ancienDebut), a = new Date(nouveauDebut);
     if (!id || isNaN(de) || isNaN(a) || +de === +a) return;
@@ -105,7 +109,7 @@
       B.innerHTML = '<span></span><button type="button">Annuler</button>';
       /* il ne part pas tant que le doigt est dessus */
       B.addEventListener("pointerdown", () => clearTimeout(minuteur));
-      B.addEventListener("pointerup", () => { clearTimeout(minuteur); minuteur = setTimeout(cache, 3000); });
+      B.addEventListener("pointerup", () => { clearTimeout(minuteur); minuteur = setTimeout(cache, 2500); });   /* 18/12 : 2,5 s après le doigt levé (16/12 : 6 s, avant 3 s) */
     }
     if (B.parentNode !== E) E.appendChild(B);
     /* en bas, 12 px au-dessus de la barre (la place de « Tu veux changer la couleur de ton appli ? ») : « Annuler » est sous le pouce */
@@ -120,8 +124,13 @@
     };
     B.classList.remove("on"); void B.offsetWidth;
     requestAnimationFrame(() => B.classList.add("on"));
-    clearTimeout(minuteur); minuteur = setTimeout(cache, 6000);
+    montreA = Date.now();
+    clearTimeout(minuteur); minuteur = setTimeout(cache, 3000);   /* 18/12 (Marie : « genre 2 secondes et demie, 3 secondes ») : 3 s (16/12 : 10 s, avant 6 s) */
   };
+  /* 18/12 : elle touche ailleurs (le planning, un autre rendez-vous, défiler…) = elle passe à autre chose : le bandeau s'en va tout de suite.
+     Pas dans le premier tiers de seconde (le même geste que le déplacement). */
+  let montreA = 0;
+  document.addEventListener("pointerdown", e => { if (B && B.classList.contains("on") && !e.target.closest(".hi-band") && Date.now() - montreA > 300) cache(); }, true);
   /* une fenêtre qui s'ouvre ou un autre onglet : le bandeau s'en va */
   document.addEventListener("click", e => { if (B && B.classList.contains("on") && !e.target.closest(".hi-band") && e.target.closest("[data-go], nav")) cache(); }, true);
 
@@ -221,9 +230,13 @@ html body #E .feuille .fc>.hi-mini{order:99!important;grid-column:1/-1}
 .hi-mini .hi-liste li{padding:12px 16px}
 .hi-mini .hi-liste li+li{border-top:1px solid rgba(28,43,75,.08)}
 .hi-mini .hi-quoi{margin:0}
-.hi-mini .hi-plus{display:block;margin:8px auto 0;min-height:40px;padding:0 16px;border:0;background:none;color:var(--v-acc,#B5475E);font:500 15px Jost,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}`;
+.hi-mini .hi-plus{display:block;margin:8px auto 0;min-height:40px;padding:0 16px;border:0;background:none;color:var(--v-acc,#B5475E);font:500 15px Jost,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* 18/12 : « Effacer son historique », rouge et à part (sous « Voir les … autres ») */
+.hi-mini .hi-eff{margin:18px auto 0;font-size:15px}
+.hi-mini .hi-conf{margin:18px 0 4px}`;
   document.head.appendChild(st2);
-  const MINI = { cle: "", rows: null, tout: false, n: 0 };
+  /* conf : la question « Effacer tout son historique ? » est ouverte ; ids : les rendez-vous de la cliente (ce qu'on efface) */
+  const MINI = { cle: "", rows: null, tout: false, n: 0, conf: false, ids: [] };
   /* « mardi 15 décembre à 10 h » : quand le changement a été fait */
   const quand = d => { const auj = new Date(), hier = new Date(); hier.setDate(hier.getDate() - 1);
     return (memeJour(d, auj) ? "aujourd’hui" : memeJour(d, hier) ? "hier" : "le " + jourLong(d) + (d.getFullYear() !== auj.getFullYear() ? " " + d.getFullYear() : "")) + " à " + heure(d); };
@@ -249,7 +262,11 @@ html body #E .feuille .fc>.hi-mini{order:99!important;grid-column:1/-1}
     const vus = MINI.tout ? rows : rows.slice(0, 5);
     /* sur la fiche, le titre a l'allure de « Ses visites », « Ce que je sais » (.fi-k) ; son nom n'est pas répété sur chaque ligne */
     const h = (c.type === "cli" ? `<div class="fi-k">Son historique</div>` : `<p>Historique</p>`) + `<ol class="hi-liste">${vus.map(e => ligneMini(e, false)).join("")}</ol>` +
-      (rows.length > vus.length ? `<button type="button" class="hi-plus" data-hi-plus>Voir les ${rows.length - vus.length} autres</button>` : "");
+      (rows.length > vus.length ? `<button type="button" class="hi-plus" data-hi-plus>Voir les ${rows.length - vus.length} autres</button>` : "") +
+      /* 18/12 (Marie : « il faut aussi le bouton supprimer tout l'historique de la cliente ») : sur la fiche seulement, avec une question avant */
+      (c.type !== "cli" ? "" : MINI.conf
+        ? `<div class="hi-conf"><b>Effacer tout son historique ?</b><p>Ses rendez-vous ne bougent pas. Seule cette liste s’efface.</p><button type="button" class="oui" data-hi-cli="oui">Effacer</button><button type="button" class="non" data-hi-cli="non">Garder</button></div>`
+        : `<button type="button" class="hi-eff" data-hi-cli="demande">Effacer son historique</button>`);
     if (!bloc) { bloc = document.createElement("div"); bloc.className = "hi-mini"; }
     if (bloc._h !== h) { bloc._h = h; bloc.innerHTML = h; }   /* comparé à ce qu'on a écrit (innerHTML relu change les espaces insécables) : pas de boucle */
     if (c.fc.lastElementChild !== bloc) c.fc.appendChild(bloc);   /* toujours tout en bas, même quand la fiche se redessine */
@@ -261,6 +278,7 @@ html body #E .feuille .fc>.hi-mini{order:99!important;grid-column:1/-1}
     if (c.type === "rdv") q = q.eq("rendez_vous_id", c.id);
     else {
       const ids = [...new Set([].concat(S.tous || [], S.rdv || []).filter(r => r && r.cliente_id === c.id).sort((a, b) => a.debut < b.debut ? 1 : -1).map(r => r.id))].slice(0, 150);
+      MINI.ids = ids;
       if (!ids.length) { MINI.rows = []; return; }
       q = q.in("rendez_vous_id", ids);
     }
@@ -275,7 +293,7 @@ html body #E .feuille .fc>.hi-mini{order:99!important;grid-column:1/-1}
   const regarde = () => { if (prevu) return; prevu = setTimeout(() => { prevu = 0;
     const c = cible(); if (!c) { MINI.cle = ""; return; }
     const cle = c.type + c.id;
-    if (cle !== MINI.cle) { MINI.cle = cle; MINI.rows = null; MINI.tout = false; chargeMini(c, cle); return; }
+    if (cle !== MINI.cle) { MINI.cle = cle; MINI.rows = null; MINI.tout = false; MINI.conf = false; MINI.ids = []; chargeMini(c, cle); return; }
     if (MINI.rows) pose(c); }, 0); };
   const go = () => { if (typeof E === "undefined" || !E) return setTimeout(go, 300);
     new MutationObserver(regarde).observe(E, { childList: true, subtree: true }); regarde(); };
@@ -283,6 +301,23 @@ html body #E .feuille .fc>.hi-mini{order:99!important;grid-column:1/-1}
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-hi-plus]"); if (!b) return;
     e.preventDefault(); e.stopPropagation(); MINI.tout = true; const c = cible(); if (c) pose(c);
+  }, true);
+  /* 18/12 : « Effacer son historique » sur la fiche cliente : question, puis on efface les lignes de SES rendez-vous (serveur : « mon historique effacer ») */
+  document.addEventListener("click", async e => {
+    const b = e.target.closest && e.target.closest("[data-hi-cli]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const c = cible(); if (!c || c.type !== "cli") return;
+    const k = b.dataset.hiCli;
+    /* la question est la dernière chose de la fiche : on descend tout en bas (marge du bas comprise), pas collée au bord de l'écran */
+    if (k === "demande") { MINI.conf = true; pose(c); const f = c.fc.closest(".feuille"); if (f) f.scrollTo({ top: f.scrollHeight, behavior: RM() ? "auto" : "smooth" }); return; }
+    if (k === "non") { MINI.conf = false; return pose(c); }
+    if (b.disabled) return; b.disabled = true;
+    const cle = MINI.cle, ids = MINI.ids.slice();
+    const { error } = ids.length ? await sb.from("rdv_historique").delete().eq("pro_id", S.user.id).in("rendez_vous_id", ids) : { error: null };
+    b.disabled = false;
+    if (error) return dit("Oups, ça n’a pas marché. Réessaie.");
+    if (MINI.cle === cle) { MINI.rows = []; MINI.conf = false; const c2 = cible(); if (c2) pose(c2); }
+    dit("Historique effacé");
   }, true);
   /* un rendez-vous déplacé, remis ou annulé pendant que la fenêtre est ouverte : la liste se relit */
   const rhd = window.hiDeplace; window.hiDeplace = function () { MINI.cle = ""; return rhd.apply(this, arguments); };

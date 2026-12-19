@@ -47,12 +47,24 @@
     return `<div class="chips" data-lg-ch="montant">${MONTANTS.map(x=>`<button class="chip${x===v?" on":""}" data-lg-c>${x}</button>`).join("")}<button class="chip${autre?" on":""}" data-lg-c data-lg-autre>Autre montant</button></div>
     <div data-lg-libre${autre?"":" hidden"}><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input class="champ" data-lg-mt value="${n}" inputmode="numeric" maxlength="3" placeholder="50" aria-label="Ton montant d’acompte" style="width:96px;margin:0;font-size:16px"><div class="chips" data-lg-unite>${["€","%"].map(u=>`<button class="chip${(u==="%")===pc?" on":""}" data-lg-c style="min-width:46px;min-height:44px;justify-content:center;align-items:center">${u}</button>`).join("")}</div></div>
     <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px">Si une prestation coûte moins cher, l’acompte s’arrête à son prix.</div></div>`};
-  const litMontant=fc=>{const a=fc.querySelector("[data-lg-autre].on");if(!a)return{ok:true};
+  const litMontant=fc=>{const a=fc.querySelector('[data-lg-ch="montant"] [data-lg-autre].on');if(!a)return{ok:true};
     const v=fc.querySelector("[data-lg-mt]").value.trim().replace(/[ €%]+$/,""),u=fc.querySelector("[data-lg-unite] .on").textContent;
     if(!/^[0-9]+$/.test(v))return{ok:false,dit:"Écris ton montant en chiffres ronds"};
     if(u==="%"&&(+v<1||+v>90))return{ok:false,dit:"Choisis entre 1 et 90 %"};
     if(+v<1||+v>999)return{ok:false,dit:"Choisis entre 1 et 999 €"};
     return{ok:true,val:+v+" "+u}};
+  /* 16/12 (Marie : « 5, 10, 15 et l'autre carré, tu mets Autre, et quand elle clique dessus, elle met ce qu'elle veut ») : retard libre, en minutes.
+     Rangé « 20 min » comme les autres : le site, les mails et les conditions lisent le chiffre.
+     Sa case a son propre repère (data-lg-rt-autre) : « Autre montant » de l'acompte ne la confond jamais avec la sienne. */
+  const RETARDS=["5 min","10 min","15 min"];
+  const choixRetard=v=>{const autre=!!v&&!RETARDS.includes(v),n=autre?parseInt(v,10)||"":"";
+    return `<div class="chips" data-lg-ch="retard">${RETARDS.map(x=>`<button class="chip${x===v?" on":""}" data-lg-c>${x}</button>`).join("")}<button class="chip${autre?" on":""}" data-lg-c data-lg-rt-autre>Autre</button></div>
+    <div data-lg-libre${autre?"":" hidden"}><div style="display:flex;gap:10px;align-items:center;margin-top:8px"><input class="champ" data-lg-rt value="${n}" inputmode="numeric" maxlength="2" placeholder="20" aria-label="Ton retard accepté, en minutes" style="width:96px;margin:0;font-size:16px"><span style="font-size:15px">minutes</span></div></div>`};
+  const litRetard=fc=>{const g=fc.querySelector('[data-lg-ch="retard"]');if(!g||!g.querySelector("[data-lg-rt-autre].on"))return{ok:true};
+    const v=fc.querySelector("[data-lg-rt]").value.trim().replace(/\s*min.*$/i,"");
+    if(!/^[0-9]+$/.test(v))return{ok:false,dit:"Écris tes minutes en chiffres"};
+    if(+v<1||+v>60)return{ok:false,dit:"Choisis entre 1 et 60 minutes"};
+    return{ok:true,val:+v+" min"}};
   MSF["ms-legal"]=()=>{const b=lit(),L=b.legal||{};const adr=L.adresse||[b.rue,[b.cp,b.ville].filter(Boolean).join(" ")].filter(Boolean).join(", ");
     return croix+`<h3>Mes infos légales</h3><div class="sous">Elles remplissent toutes seules les pages légales de ton site</div>
     ${L.mediateur?"":'<div class="lg-med">Pense aussi à ton <b>médiateur de la consommation</b>, la loi en demande un. Pas encore choisi ? Pas de souci, enregistre déjà le reste.</div>'}<div class="form" style="margin-top:12px">
@@ -72,7 +84,7 @@
      Éteint : délai + frais Rien / 15 € / 25 € (D313). Les anciennes fenêtres (ms-bon, ms-acompte, ms-annul) ouvrent cette page. */
   const ENR=`<button class="btn" data-lg-ok="regles" style="width:100%;margin-top:16px">Enregistrer</button>`;
   MSF["ms-retard"]=()=>{const r=regles(lit());return croix+`<h3>Retard</h3><div class="sous">Le retard que tu acceptes, montré avant chaque réservation</div>
-    <div class="lab" style="margin-top:12px">Retard accepté</div>${puces("retard",["5 min","10 min","15 min"],r.retard)}${ENR}`};
+    <div class="lab" style="margin-top:12px">Retard accepté</div>${choixRetard(r.retard)}${ENR}`};
   /* 16/12 (D313, Marie : « je veux pouvoir modifier le message […] imagine la personne, je la tutoie ») : le message tout prêt (message-frais.js).
      « Vous » ou « Tu » ; texte libre ; les mots entre crochets se remplissent seuls. Vide = le message de Loginail.
      16/12 (D316) : deux messages, selon la page : « quand tu gardes son acompte » (allumé) ou « quand tu comptes des frais » (éteint). */
@@ -94,7 +106,7 @@
     return frais==="Rien"?"Pas d’acompte, pas de frais : elle peut annuler quand elle veut."
       :`Pas d’acompte : si elle annule moins de ${esc(d)} avant, l’appli te propose de noter <b>${esc(frais)}</b> dans « À récupérer » et t’écrit le message.`};
   const majDit=fc=>{if(!fc)return;const z=fc.querySelector("[data-lg-dit]");if(!z)return;const sw=fc.querySelector('[data-lg-sw="acompte"]'),on=!!(sw&&sw.classList.contains("on"));
-    const v=k=>((fc.querySelector(`[data-lg-ch="${k}"] .on`)||{}).textContent||""),mt=fc.querySelector("[data-lg-autre].on")?((fc.querySelector("[data-lg-mt]")||{}).value||"").trim()+" "+((fc.querySelector("[data-lg-unite] .on")||{}).textContent||"€"):v("montant");
+    const v=k=>((fc.querySelector(`[data-lg-ch="${k}"] .on`)||{}).textContent||""),mt=fc.querySelector('[data-lg-ch="montant"] [data-lg-autre].on')?((fc.querySelector("[data-lg-mt]")||{}).value||"").trim()+" "+((fc.querySelector("[data-lg-unite] .on")||{}).textContent||"€"):v("montant");
     const po=fc.querySelector("[data-lg-po].on"),fr=v("frais")||"Rien";
     z.innerHTML=ditTexte(on,mt.trim(),v("annulation"),fr,po?po.dataset.lgPo:"");
     const fz=fc.querySelector("[data-lg-fraisz]");if(fz)fz.hidden=on;
@@ -130,13 +142,14 @@
         /* le message de l'autre sorte, gardé en mémoire, suit aussi s'il n'a pas été écrit à la main */
         if(fc0&&fc0._msg)Object.keys(fc0._msg).forEach(k=>{const B=BASE(k),v=String(fc0._msg[k]||"").trim();if(!v||v===B.Vous||v===B.Tu)fc0._msg[k]=B[c.textContent==="Tu"?"Tu":"Vous"]})}
       c.parentElement.querySelectorAll("[data-lg-c]").forEach(x=>x.classList.toggle("on",x===c));
-      if(c.parentElement.dataset.lgCh==="montant"){const z=c.parentElement.nextElementSibling,a=c.hasAttribute("data-lg-autre");z.hidden=!a;if(a)z.querySelector("input").focus();voitPaypal(c.closest(".fc"))}majDit(c.closest(".fc"));return}
+      if(c.parentElement.dataset.lgCh==="montant"){const z=c.parentElement.nextElementSibling,a=c.hasAttribute("data-lg-autre");z.hidden=!a;if(a)z.querySelector("input").focus();voitPaypal(c.closest(".fc"))}
+      if(c.parentElement.dataset.lgCh==="retard"){const z=c.parentElement.nextElementSibling,a=c.hasAttribute("data-lg-rt-autre");z.hidden=!a;if(a)z.querySelector("input").focus()}majDit(c.closest(".fc"));return}
     const sw=t.closest("[data-lg-sw]");if(sw){ev.stopPropagation();sw.classList.toggle("on");if(sw.dataset.lgSw==="acompte"){const z=sw.closest(".fc")&&sw.closest(".fc").querySelector("[data-lg-acz]");if(z)z.hidden=!sw.classList.contains("on");majDit(sw.closest(".fc"))}return}
     const ok=t.closest("[data-lg-ok]");if(!ok)return;ev.stopPropagation();const fc=ok.closest(".fc"),e=ok.closest(".ecran"),b=lit();
     if(ok.dataset.lgOk==="legal"){const L=b.legal||{};fc.querySelectorAll("[data-lg]").forEach(i=>L[i.dataset.lg]=i.value.trim());L.siret=L.siret.replace(/\s/g,"");L.tvaNon=fc.querySelector('[data-lg-sw="tvaNon"]').classList.contains("on");
       if(L.siret&&!/^\d{14}$/.test(L.siret)){toast(e,"Le SIRET a 14 chiffres");return}b.legal=L}
     else{const r=regles(b),avant=r.montant,M=fc.querySelector('[data-lg-ch="montant"]')?litMontant(fc):{ok:true},sw0=fc.querySelector('[data-lg-sw="acompte"]');if(sw0)r.acompte=sw0.classList.contains("on");
-      if(r.acompte&&!M.ok){toast(e,M.dit);return}fc.querySelectorAll("[data-lg-ch]").forEach(g=>{const o=g.querySelector(".on");if(o)r[g.dataset.lgCh]=o.textContent});if(!M.ok)r.montant=avant;else if(M.val)r.montant=M.val;const tx=fc.querySelector("[data-lg-txt]");if(tx)r.autre=tx.value.trim();
+      if(r.acompte&&!M.ok){toast(e,M.dit);return}const RT=litRetard(fc);if(!RT.ok){toast(e,RT.dit);return}fc.querySelectorAll("[data-lg-ch]").forEach(g=>{const o=g.querySelector(".on");if(o)r[g.dataset.lgCh]=o.textContent});if(!M.ok)r.montant=avant;else if(M.val)r.montant=M.val;if(RT.val)r.retard=RT.val;const tx=fc.querySelector("[data-lg-txt]");if(tx)r.autre=tx.value.trim();
       const po=fc.querySelector("[data-lg-po].on");if(po&&r.acompte){const k=po.dataset.lgPo;
         if(k==="paypal"){const n=nomPaypal(fc.querySelector("[data-lg-pp]").value);
           if(!n){toast(e,"Colle ton lien PayPal.me");fc.querySelector("[data-lg-pp]").focus();return}

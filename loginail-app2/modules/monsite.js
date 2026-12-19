@@ -130,6 +130,10 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
   /* 09/11 : les pages de loginail.fr (cartes à glisser, personnalisation, présentoir) s'ouvrent par-dessus l'appli ; on leur passe le site, elles le renvoient modifié */
   const LOCAL=/^https?:$/.test(location.protocol)&&location.hostname!=="app.loginail.fr",SITE=LOCAL?"../":"https://loginail.fr/",SITEO=LOCAL?location.origin:"https://loginail.fr";
   const hautEcran=()=>{try{const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none";document.body.appendChild(d);const h=Math.round(d.getBoundingClientRect().height)||0;d.remove();return h}catch(_){return 0}};
+  /* 17/12 (Marie : « le bouton C'est enregistré, il ne faut pas qu'il soit bleu ; si mon application est rose, il faut qu'il soit rose ») :
+     Personnaliser mon look reçoit les couleurs de SON appli (sa couleur, son foncé, son clair, son gris, choisis dans Réglages) */
+  const couleursAppli=()=>{try{const cs=getComputedStyle(document.documentElement),h=k=>(cs.getPropertyValue(k).trim().match(/^#([0-9a-f]{6})$/i)||[])[1];
+    const l=[h("--v-acc"),h("--v-fonce"),h("--v-h2"),h("--v-doux")];return l.every(Boolean)?"&ap="+l.join("."):""}catch(_){return ""}};
   const ouvre=(e,v)=>{let o=e.querySelector(".ms2-grand");if(o)o.remove();o=document.createElement("div");o.className="ms2-grand ms2-pont";
     o.innerHTML=`<iframe title="Mon site"></iframe><button class="ms2-x" aria-label="Retour">‹</button>`;e.appendChild(o);
     /* 02/12 (Marie : « que l'animation démarre plus vite ») : le studio occupe tout le téléphone en se chargeant ; on le lance 0,2 s après,
@@ -137,7 +141,10 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
     /* 15/12 nuit (Marie : « la flèche […] beaucoup trop bas ») : Personnaliser mon look prend TOUT l'écran (plus de bande vide en haut) ;
        la page ne connaît pas la hauteur de l'heure et de la batterie (une page dans une page n'y a pas accès) : on la lui donne (&sa=) */
     if(v==="perso")o.classList.add("ms2-glisse");
-    const fr=o.querySelector("iframe"),src=`${SITE}appli-pont.html?p=${v}${v==="perso"&&persoVue()?"&vu=1":""}${v==="perso"?"&sa="+hautEcran():""}&t=${Date.now()}`;if(v==="perso")fr.src=src;else requestAnimationFrame(()=>setTimeout(()=>{if(fr.isConnected)fr.src=src},200));   /* 15/12 nuit : Personnaliser part tout de suite (plus d'animation à laisser partir avant) */
+    /* 19/12 (Marie : « déjà il y a Un instant, après il y a Ton site arrive, donc il y a 2 écrans de chargement et ça va pas ») : UN seul écran d'attente,
+       « Ton site arrive… » de l'appli (::before de .ms2-glisse) ; la page de passage (appli-pont.html) et Personnaliser (glisse.html) montrent
+       le même, à la même place, dans la même couleur : on ne voit pas qu'elles se succèdent */
+    const fr=o.querySelector("iframe"),src=`${SITE}appli-pont.html?p=${v}${v==="perso"&&persoVue()?"&vu=1":""}${v==="perso"?"&sa="+hautEcran()+couleursAppli():""}&t=${Date.now()}`;if(v==="perso")fr.src=src;else requestAnimationFrame(()=>setTimeout(()=>{if(fr.isConnected)fr.src=src},200));   /* 15/12 nuit : Personnaliser part tout de suite (plus d'animation à laisser partir avant) */
     o.querySelector(".ms2-x").onclick=()=>ferme(e)};
   /* 15/12 (D293) : le nouvel écran Personnaliser (loginail.fr/loginail-creer/glisse.html) montre une visite foncée la 1re fois.
      Elle est retenue PAR COMPTE, comme la visite de l'appli (D176) : user_metadata.visite_perso (+ ce téléphone) ; on lui dit « &vu=1 ». */
@@ -147,15 +154,20 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
     try{localStorage.setItem(CLEP(),String(Date.now()))}catch(_){}
     try{if(typeof S==="undefined"||!S.user||window.SB_DEMO)return;S.user.user_metadata=Object.assign({},S.user.user_metadata,{visite_perso:true});sb.auth.updateUser({data:{visite_perso:true}}).catch(()=>{})}catch(_){}});
   addEventListener("message",m=>{if(m.origin!==SITEO||!m.data||typeof m.data!=="object")return;
-    if(m.data.loginail==="pret"){const f=[...document.querySelectorAll(".ms2-grand iframe")].find(x=>x.contentWindow===m.source);if(f)f.contentWindow.postMessage({loginail:"brouillon",br:lit()},SITEO)}
+    /* 18/12 (D340) : « Modifier » un look (choisir-look.js) = Personnaliser s'ouvre avec ce look déjà posé sur son site (window.__lookBrDepart) */
+    if(m.data.loginail==="pret"){const f=[...document.querySelectorAll(".ms2-grand iframe")].find(x=>x.contentWindow===m.source);if(f)f.contentWindow.postMessage({loginail:"brouillon",br:(window.__lookBrDepart&&window.__lookBrDepart())||lit()},SITEO)}
     /* 15/12 nuit : « Ne pas garder » ou rien changé (rien:1) = on ferme tout de suite, sans rien écrire ni rien dire */
-    if(m.data.loginail==="enregistre"&&m.data.br&&m.data.rien){document.querySelectorAll(".ecran").forEach(ferme);return}
-    if(m.data.loginail==="enregistre"&&m.data.br){ecrit(Object.assign(lit(),m.data.br));document.querySelectorAll(".ecran").forEach(ferme);try{dit("Mon site est à jour ✓")}catch(_){}}});
+    /* 18/12 (D340) : choisir-look.js (window.__lookFin) range l'ancien look dans « Choisir un look », ou demande « Le mettre sur mon site / Le garder pour plus tard » (+ Nouveau look) */
+    if(m.data.loginail==="enregistre"&&m.data.br&&m.data.rien){try{window.__lookFin&&window.__lookFin(null)}catch(_){}document.querySelectorAll(".ecran").forEach(ferme);return}
+    if(m.data.loginail==="enregistre"&&m.data.br){let pris=false;try{pris=!!(window.__lookFin&&window.__lookFin(m.data.br))}catch(e){console.error(e)}
+      if(!pris)ecrit(Object.assign(lit(),m.data.br));document.querySelectorAll(".ecran").forEach(ferme);if(!pris)try{dit("Mon site est à jour ✓")}catch(_){}}});
   /* 26/11 : on redessine « Mon site » comme l'appli le fait (vernis.js, monsite-haut.js…) : sinon, après Personnaliser, l'ANCIENNE page revenait (« Mon style », gros bouton) */
   const PAGEV=()=>{try{if(typeof VUES!=="undefined"&&VUES.si)return VUES.si()}catch(_){}return PAGE()};
   const ferme=e=>{const o=e.querySelector(".ms2-grand");if(o)o.remove();if(DEMO)return;rafraichit();document.querySelectorAll('.vue[data-p="si"]').forEach(vu=>{const y=vu.scrollTop;vu.innerHTML=PAGEV();vu.scrollTop=y})};
   addEventListener("message",m=>{if(m.data==="loginail-site-enregistre"){document.querySelectorAll(".ecran").forEach(ferme);try{dit("Mon site est à jour ✓")}catch(_){}}});
   st.textContent+=`.ms2-grand{position:absolute;inset:0;z-index:95;background:#F6F3EF;animation:monte .3s both}.ms2-grand iframe{width:100%;height:100%;border:0;display:block}.ms2-grand.ms2-pont{background:var(--v-h2,#EEF6FD)}
+.ms2-grand.ms2-glisse::before{content:"Ton site arrive…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 15px Jost,-apple-system,system-ui,sans-serif;color:var(--v-doux,#5B6785);pointer-events:none}
+.ms2-grand.ms2-glisse iframe{position:relative;z-index:1;background:transparent}
 .ms2-x{position:absolute;top:14px;right:14px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(30,28,27,.82);color:#fff;font-size:22px;line-height:38px;padding:0;cursor:pointer}`;
   document.addEventListener("click",ev=>{const nv=ev.target.closest('[data-ms2="nouveau"]');if(nv&&!DEMO){ev.stopPropagation();
     /* 02/12 soir (D195) : « Personnaliser mon site » = son site se pose en carte avec les 5 ronds (modules/glisser-site.js) ; l'ancien Personnaliser reste par « Tous les réglages › » */

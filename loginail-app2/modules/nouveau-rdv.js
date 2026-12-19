@@ -10,7 +10,7 @@
      plus de 6 → les 5 les plus faites (3 derniers mois) + « Autres prestations » : touchée, les autres s'ajoutent DANS la grille, sur place
      (Marie, 06/12, D231 : « il faut pas que ça s'ouvre dans une autre page, ça fait des clics pour rien » ; remplace « Voir les N → » et sa page à part).
    · Jour : « Autre date » en 1re case, puis lun. → sam. ; flèches ‹ › ; glisser le doigt sur les jours = semaine suivante / d'avant
-     (suit le doigt, résiste vers le passé) ; « x libres » / « complet » ; la semaine de son retour s'affiche seule, son jour marqué « retour ».
+     (suit le doigt, résiste vers le passé) ; sous chaque jour, dans combien de temps il tombe (« demain », « 5 jours », « 3 sem. ») / « complet » ; la semaine de son retour s'affiche seule, son jour marqué « retour ».
    · Heure : toute la journée en grille de 4, libres en vert (heures collées aux rendez-vous, comme « Mes dispos »), déjà prises en bleu avec le prénom ;
      « Une autre heure » = toutes les heures possibles au quart d'heure.
    · Depuis une heure touchée : « lun. 7 déc. à 15 h 30 · l'heure que tu as touchée » + « Changer ».
@@ -19,9 +19,14 @@
    06/12 (suite de D222 : une seule fiche partout) : la fiche cliente (« Prendre un rendez-vous », et « Lui proposer » de « Elles devraient revenir »),
    la liste d'attente (« Elle a dit oui ») et Mes dispos (« Noter le RDV ») ouvrent AUSSI cette fiche, déjà remplie :
    ouvreNouveauRdv(depart, jour, minutes, { cli, presta, jourChoisi, note, apres }) ; voir dejaRempli().
-   Chargé JUSTE APRÈS app2.js : son toucher du « + » passe avant celui de plus-quand.js et d'agenda-vues.js. */
+   Chargé JUSTE APRÈS app2.js : son toucher du « + » passe avant celui de plus-quand.js et d'agenda-vues.js.
+   16/12 (Marie, D318 « A 2 », remplace la grille de D223 / D231 et la ligne de D285) : la prestation = UNE carte blanche, toujours au même endroit,
+   sous « Prestation ». Sans cliente : grisée, « D'abord la cliente ». Cliente déjà venue : elle se remplit sur place (sa dernière prestation).
+   Nouvelle cliente : elle s'ouvre toute seule. Touchée : la liste se déplie DANS la carte (5 lignes : la sienne, la choisie, les plus faites ;
+   puis « Autres prestations » qui ouvre sur place une recherche + le reste par Mains / Pieds / Dépose / Autres). Maquette :
+   site/idees/presta-rdv-1612/choisie-A-icone2.html. */
 (function () {
-  const J = 864e5, PAS = 30, MAX = 6, GARDE = 5;
+  const J = 864e5, PAS = 30, GARDE = 5;
   const JC = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
   const MC = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
   const ML = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
@@ -31,7 +36,10 @@
     cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
     ga: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     dr: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
-    vernis: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v4H9zM8 7h8l1 3v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9z"/></svg>',
+    /* 16/12 (D318, icône n° 2) : le flacon de vernis redessiné : bouchon haut et fin, col, flacon arrondi */
+    vernis: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="10" y="2.5" width="4" height="7" rx="1.2"/><path d="M8.5 9.5h7v2h-7z"/><rect x="6" y="11.5" width="12" height="10" rx="3.2"/></svg>',
+    bas: '<svg class="nr-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+    coche: '<svg class="nr-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
     suivant: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4.5V8h-3.5"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     perso: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.3-3.4 4-5 7-5s5.7 1.6 7 5"/></svg>',
@@ -134,6 +142,40 @@
   const P = () => (typeof prestasDispo === "function" ? prestasDispo() : []) || [];
   const bases = () => P().map((p, i) => i).filter(i => !estPlus(P()[i]));
   const plusL = () => P().map((p, i) => i).filter(i => estPlus(P()[i]));
+  /* ---------- 18/12 (Marie, D338 : « l'option, en fait, tu les affiches pas […] on peut faire mieux » ; idée 2 « la fenêtre » choisie sur 3 téléphones) ----------
+     Avant : 3 cases « + French / + Nail art / + Chrome » sous la prestation, les 3 plus prises ; les autres options étaient introuvables ici.
+     Maintenant : rien d'affiché, seulement le lien « + Ajouter une option ». Il ouvre une fenêtre du bas avec TOUTES les options en cases sur 2 colonnes
+     (comme « Fin du rendez-vous »), les plus prises d'abord, une recherche dès 9 options, croix à droite (D248), « OK · + 18 € » ; elle se tire vers le bas
+     (feuille-tirable.js). Choisies : « Options : French, Foil · + 18 €   Changer ». La carte de la prestation ne montre plus que la prestation. */
+  const icoPlus = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+  const icoX = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+  const nomOpt = n => String(n).replace(/\s*\(par ongle\)/i, "");
+  const optTriees = () => { const L = P(), NC = compte(); return plusL().slice().sort((a, b) => (NC[L[b].nom] || 0) - (NC[L[a].nom] || 0) || a - b); };
+  const optTotal = () => V.plus.reduce((t, i) => t + (+P()[i].prix || 0), 0);
+  function blocOpt() {
+    if (!plusL().length) return "";
+    const ch = V.plus.map(i => nomOpt(P()[i].nom));
+    return `<div class="nr-petits nr-opt${V.prestaOuverte ? " nr-cache" : ""}"><button type="button" class="nr-optlien${ch.length ? " a" : ""}" data-nr="opt-feuille" aria-haspopup="dialog">${ch.length
+      ? `<span>Options : <b>${esc(ch.join(", "))}</b> · + ${esc(euro(optTotal()))}</span><u>Changer</u>` : `${icoPlus}<span>Ajouter une option</span>`}</button></div>`;
+  }
+  function ouvreFeuilleOpt() {
+    if (!fiche() || E.querySelector(".nr-ofeuille")) return;   /* posée dans #E (comme place-liberee.js) : sur ordinateur, elle reste dans le faux téléphone */
+    const L = P(), T = optTriees(), w = document.createElement("div"); w.className = "nr-ofeuille";
+    const okT = () => V.plus.length ? `OK · + ${euro(optTotal())}` : "OK";
+    const cases = T.map(i => { const on = V.plus.includes(i);
+      return `<button type="button" class="nr-oc${on ? " on" : ""}" data-o="plus" data-i="${i}" data-n="${esc(sansAcc(L[i].nom))}" aria-pressed="${on}">${esc(nomOpt(L[i].nom))}<small>+ ${esc(euro(L[i].prix))}${/par ongle/i.test(L[i].nom) ? " par ongle" : ""}</small></button>`; }).join("");
+    const ch = T.length > 8 ? `<label class="nr-cp">${ico.loupe}<input id="nr-cherche-o" type="text" placeholder="Chercher : foil, ombré…" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Chercher une option"></label>` : "";
+    w.innerHTML = `<div class="nr-ofond"></div><div class="nr-opan" role="dialog" aria-modal="true" aria-label="Options"><div class="nr-opoig"></div><div class="nr-ohaut"><b>Options</b><button type="button" class="nr-ox" data-o="ferme" aria-label="Fermer">${icoX}</button></div>${ch}<div class="nr-ogrille">${cases}<p class="nr-orien" hidden>Aucune option trouvée</p></div><div class="nr-obas"><button type="button" class="nr-ook" data-o="ferme">${okT()}</button></div></div>`;
+    E.appendChild(w);
+    const fond = w.querySelector(".nr-ofond"), pan = w.querySelector(".nr-opan");
+    const ferme = typeof window.__tirable === "function" ? window.__tirable(fond, pan, { enleve: () => { w.remove(); sortHeure(); dessine(); } }) : () => { w.remove(); sortHeure(); dessine(); };
+    requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add("vu")));
+    fond.addEventListener("click", () => ferme());
+    w.addEventListener("click", e => { const b = e.target.closest("[data-o]"); if (!b) return; e.stopPropagation(); e.preventDefault();
+      if (b.dataset.o === "ferme") { const a = document.activeElement; if (a && a.id === "nr-cherche-o") a.blur(); ferme(); return; }
+      const i = +b.dataset.i; V.plus = V.plus.includes(i) ? V.plus.filter(x => x !== i) : V.plus.concat(i);
+      const on = V.plus.includes(i); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); w.querySelector(".nr-ook").textContent = okT(); });
+  }
   function compte() {   /* combien de fois chaque prestation, ces 3 derniers mois */
     const N = {}, depuis = Date.now() - 92 * J, l = LP();
     tousRdv().forEach(r => { if (!r.cliente_id || !r.titre || +new Date(r.debut) < depuis) return;
@@ -175,7 +217,7 @@
   function neuf(depart, jour, m) {
     const a0 = auj0(); let lundi = lundiDe(a0); if (pj(lundi, 5) < a0) lundi = pj(lundi, 7);   /* dimanche : la semaine qui vient */
     V = { depart, cli: null, cherche: "", p: null, plus: [], prestaOuverte: false, lundi, jour: null, heure: null, cal: false, calMois: null,
-      autreHeure: false, rouvre: false, conflit: false, enCours: false, tout: false, q: "", note: "", apres: null, perso: false, pd: null, quoi: "", pv: false };
+      autreHeure: false, rouvre: false, conflit: false, enCours: false, autres: false, q: "", note: "", apres: null, perso: false, pd: null, quoi: "", pv: false };
     if (depart === "heure" && jour) { V.jour = jourDe(jour); V.heure = m; V.lundi = lundiDe(V.jour); }
     const b = bases(); if (b.length === 1) V.p = b[0];   /* D223 : une seule prestation → choisie toute seule */
   }
@@ -230,6 +272,10 @@
     if (q) {
       const res = (S.clientes || []).filter(x => sansAcc(nomCli(x)).split(/[\s-]+/).some(m => m.startsWith(q)) || sansAcc(nomCli(x)).startsWith(q))
         .sort((a, b) => nomCli(a).localeCompare(nomCli(b))).slice(0, 5);
+      /* 17/12 (Marie : « Markolaine » au lieu de « Marjolaine ») : personne trouvé → « Tu voulais dire ? » + les fiches presque pareilles (app2.js presque) ;
+         ça évite surtout de créer une 2e fiche pour la même cliente */
+      const pres = !res.length && typeof presque === "function" ? presque(V.cherche, S.clientes) : [];
+      if (pres.length) { res.push(...pres); h += `<div class="nr-tvd">Tu voulais dire ?</div>`; }
       h += `<div class="nr-trouvees">${res.map(x => { const hb = habituelleDe(x); return `<button type="button" data-nr="cli" data-id="${esc(x.id)}"><span class="nr-rond">${esc((prenomDe(x)[0] || "?").toUpperCase())}</span><span class="nr-nom">${esc(nomCli(x))}</span><small>${hb ? esc(P()[hb.i].nom) : ""}</small></button>`; }).join("")}
         <button type="button" data-nr="nouvelle"><span class="nr-rond">+</span><span class="nr-nom">Nouvelle fiche « ${esc(V.cherche.trim())} »</span></button></div>`;
     } else {
@@ -256,14 +302,14 @@
       <div class="nr-durees">${DUREES.map(x => `<button type="button" class="nr-case${V.pd === x[0] ? " on" : ""}" data-nr="pd" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
   }
 
-  function visibles() {   /* D223 : toutes si ≤ 6 ; sinon l'habituelle + les plus faites + « Autres prestations » (D231 : la grille se déplie sur place) */
-    const N = compte(), L = P(), hb = V.cli && habituelleDe(V.cli), h = hb ? hb.i : null;
+  /* 16/12 (D318) : la liste courte = 5 lignes : sa dernière prestation, puis celle qui est choisie (si autre), puis les plus faites (3 derniers mois) ;
+     le reste (« Autres prestations ») dans l'ordre des plus faites. 5 prestations ou moins : toutes, sans « Autres prestations ». */
+  function listes() {
+    const N = compte(), L = P(), hb = V.cli && !V.cli.neuve ? habituelleDe(V.cli) : null;
     const tous = bases().slice().sort((a, b) => (N[L[b].nom] || 0) - (N[L[a].nom] || 0) || a - b);
-    if (tous.length <= MAX || V.deplie) return { liste: h != null ? [h].concat(tous.filter(i => i !== h)) : tous, voir: false, h };
-    let top = tous.slice(0, GARDE);
-    if (h != null) top = [h].concat(top.filter(i => i !== h)).slice(0, GARDE);
-    if (V.p != null && !top.includes(V.p)) top = [V.p].concat(top).slice(0, GARDE);
-    return { liste: top, voir: true, h };
+    const court = []; if (hb) court.push(hb.i); if (V.p != null && !court.includes(V.p)) court.push(V.p);
+    tous.forEach(i => { if (court.length < GARDE && !court.includes(i)) court.push(i); });
+    return { court, reste: tous.filter(i => !court.includes(i)), hb };
   }
   /* 14/12 (idées des vidéos de Marie, « un écran vide dit quoi faire ») : aucune prestation → avant, « Ajoute tes prestations dans Réglages. »
      (une impasse : c'est la 1re chose que fait une pro toute neuve avec « Ajouter un rendez-vous » de l'Accueil). Maintenant elle écrit
@@ -306,16 +352,41 @@
   function blocPresta() {
     const L = P(), n = bases().length;
     if (!L.length) return blocPremiere();
-    const NC = compte(), pl = plusL().slice().sort((a, b) => (NC[L[b].nom] || 0) - (NC[L[a].nom] || 0) || a - b).slice(0, 3);
-    V.plus.forEach(i => { if (!pl.includes(i)) pl.push(i); });
-    const petits = V.p != null && pl.length ? `<div class="nr-petits nr-ap">${pl.map(i => `<button type="button" class="nr-pe${V.plus.includes(i) ? " on" : ""}" data-nr="plus" data-i="${i}" aria-pressed="${V.plus.includes(i)}">+ ${esc(String(L[i].nom).replace(/\s*\(par ongle\)/i, ""))}<em>${L[i].prix != null ? esc(euros(L[i].prix)) : ""}</em></button>`).join("")}</div>` : "";
-    if (V.p != null && !V.prestaOuverte) return `<div class="nr-sous nr-pt-t nr-ap"><b>Prestation : <strong>${esc(L[V.p].nom)}</strong></b><span>${esc(dur(duree()))} · ${esc(euro(prix()))}${n > 1 ? '<button type="button" class="nr-lien" data-nr="presta-change">Changer</button>' : ""}</span></div>${petits}`;
+    /* les options sous la carte (D338, 18/12) : plus de cases, seulement « + Ajouter une option » qui ouvre leur fenêtre ; cachées pendant que la liste est ouverte */
+    const petits = V.p != null && V.cli ? blocOpt() : "";
     if (!n) return petits;
-    const { liste, voir, h } = visibles(), cases = liste.map(i => ({ i })); if (voir) cases.push({ voir: true });
-    return `<div class="nr-sous"><b>La prestation</b><span></span></div>
-      <div class="nr-grille">${cases.map((x, k) => { const large = k === cases.length - 1 && cases.length % 2 === 1 ? " large" : "";
-        if (x.voir) return `<button type="button" class="nr-case voir${large}" data-nr="voir">Autres prestations</button>`;
-        return `<button type="button" class="nr-case${V.p === x.i ? " on" : ""}${large}${V.vientDeDeplier && k >= GARDE ? " nr-ap" : ""}" data-nr="presta" data-i="${x.i}">${esc(L[x.i].nom)}${h === x.i ? '<span class="nr-hab">comme avant</span>' : ""}</button>`; }).join("")}</div>${petits}`;
+    return `<div class="nr-sous nr-pt-t"><b>Prestation</b></div>${carte()}${petits}`;
+  }
+  /* 16/12 (D318) : LA carte de la prestation (toujours au même endroit) : son en-tête (icône flacon + nom + « durée · prix · comme la dernière fois »
+     + ⌄), et dessous la liste qui se déplie DANS la carte (grid-template-rows 0fr → 1fr). */
+  const ouvrable = () => !!V.cli && bases().length > 1;
+  function carte() {
+    const L = P(), seule = bases().length === 1, fixe = !V.cli && V.p != null && V.prestaFixe;
+    const vide = !V.cli && !fixe, ouv = ouvrable() && V.prestaOuverte;
+    let t;
+    if (vide) t = `<b>D’abord la cliente</b>`;
+    else if (V.p == null) t = `<b>Choisis la prestation</b><small>touche celle qu’elle veut</small>`;
+    else { const ca = commeAvant(), der = /^Comme la dernière/.test(ca);
+      const lp = laP();   /* D338 : les options ont leur ligne à elles, la carte ne montre que la prestation (sa durée et son prix) */
+      t = `<b>${esc(nomPresta(lp.nom))}</b><small>${esc(dur(+lp.duree || 60))} · ${esc(euro(lp.prix))}${der ? " · <em>comme la dernière fois</em>" : ""}</small>`; }
+    const fondu = V.anime ? " nr-fondu" : "";
+    const tete = `<span class="nr-ic">${ico.vernis}</span><span class="t${fondu}">${t}</span>${ouvrable() ? ico.bas : ""}`;
+    const haut = ouvrable() ? `<button type="button" class="nr-choix" data-nr="presta-carte" aria-expanded="${ouv}">${tete}</button>`
+      : `<div class="nr-choix"${vide ? ' aria-disabled="true"' : ""}>${tete}</div>`;
+    return `<div class="nr-carte${ouv ? " ouverte" : ""}${vide ? " vide" : ""}${seule ? " seule" : ""}">${haut}${ouvrable() ? `<div class="nr-depli"><div><div class="nr-pl">${listeCarte()}</div></div></div>` : ""}</div>`;
+  }
+  /* une ligne de la liste : nom + durée dessous (« · la dernière fois » en vert pour la sienne), prix à droite, coche sur la choisie */
+  function lignePresta(i, hb) {
+    const p = P()[i], on = V.p === i, sienne = hb && hb.i === i;
+    return `<button type="button" class="nr-l${on ? " on" : ""}" data-nr="presta" data-i="${i}" aria-pressed="${on}"><span class="n"><b>${esc(nomPresta(p.nom))}</b><small>${esc(dur(+p.duree || 60))}${sienne ? ` · <em>${hb.derniere ? "la dernière fois" : "le " + esc(dateCourte(hb.quand))}</em>` : ""}</small></span><span class="p">${esc(euro(p.prix))}</span>${ico.coche}</button>`;
+  }
+  /* la liste dans la carte : les 5 + « Autres prestations » ; ouverte : la case « Chercher une prestation » à sa place, puis le reste par famille */
+  function listeCarte() {
+    const { court, reste, hb } = listes(), cherche = V.autres && sansAcc(V.q);
+    let h = `<div class="nr-cinq"${cherche ? " hidden" : ""}>${court.map(i => lignePresta(i, hb)).join("")}</div>`;
+    if (!reste.length) return h;
+    if (!V.autres) return h + `<button type="button" class="nr-autres" data-nr="autres" aria-expanded="false"><span>Autres prestations</span>${ico.bas}</button>`;
+    return h + `<label class="nr-cp nr-ap">${ico.loupe}<input id="nr-cherche-p" type="text" placeholder="Chercher une prestation" value="${esc(V.q)}" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Chercher une prestation"></label><div class="nr-tl nr-ap">${listeTout()}</div>`;
   }
 
   function blocJours() {
@@ -330,8 +401,12 @@
     const L = libres(d, duree()), n = L ? L.length : 0, ferme = !L, r = meme(d, ret);
     /* 11/12 : un jour fermé (pas passé) se touche quand même : la pro peut y noter un rendez-vous à la main */
     const passe = ferme && !heuresDu(d, true);
-    const quoi = ferme ? (d < auj0() ? "passé" : "fermé") : n ? n + " libre" + (n > 1 ? "s" : "") : "complet";
-    return `<button type="button" class="nr-j${meme(d, V.jour) ? " on" : ""}${!ferme && !n ? " plein" : ""}${ferme && !passe ? " nr-ferme" : ""}${r ? " retour" : ""}" data-nr="jour" data-t="${+d}"${passe ? " disabled" : ""} aria-label="${esc(court(d))}, ${quoi}">${r ? '<span class="nr-marque">retour</span>' : ""}<small>${JC[d.getDay()]}</small><b>${d.getDate()}</b><i>${quoi}</i></button>`;
+    /* 17/12 (Marie, version A : « au lieu de 3 libres, qu'il y ait écrit 2 sem., 3 semaines ») : sous chaque jour, dans combien de temps il tombe
+       (arrondi à la semaine la plus proche : 18 jours = « 3 sem. ») ; le nombre de places se voit en touchant le jour. « complet » et « fermé » restent. */
+    const e = Math.round((d - auj0()) / J), loin = e <= 0 ? "auj." : e === 1 ? "demain" : e < 7 ? e + " jours" : Math.round(e / 7) + " sem.";
+    const oral = e <= 0 ? "aujourd’hui" : e === 1 ? "demain" : e < 7 ? "dans " + e + " jours" : "dans " + Math.round(e / 7) + " semaine" + (Math.round(e / 7) > 1 ? "s" : "");
+    const quoi = ferme ? (d < auj0() ? "passé" : "fermé") : n ? loin : "complet", lu = ferme || !n ? quoi : oral;
+    return `<button type="button" class="nr-j${meme(d, V.jour) ? " on" : ""}${!ferme && !n ? " plein" : ""}${ferme && !passe ? " nr-ferme" : ""}${r ? " retour" : ""}" data-nr="jour" data-t="${+d}"${passe ? " disabled" : ""} aria-label="${esc(court(d))}, ${lu}">${r ? '<span class="nr-marque">retour</span>' : ""}<small>${JC[d.getDay()]}</small><b>${d.getDate()}</b><i>${quoi}</i></button>`;
   }
   function calendrier() {
     const a0 = auj0(), m0 = V.calMois || new Date(V.lundi.getFullYear(), V.lundi.getMonth(), 1), premier = new Date(a0.getFullYear(), a0.getMonth(), 1);
@@ -355,14 +430,55 @@
     let h = `<div class="nr-sous"><b>L’heure · ${esc(court(V.jour))}</b><span>${H && H.ferme ? "salon fermé" : lib.length ? lib.length + " place" + (lib.length > 1 ? "s" : "") + " libre" + (lib.length > 1 ? "s" : "") : "complet"}</span></div>`;
     /* 11/12 : jour fermé : elle peut quand même noter un rendez-vous ; ses clientes, elles, ne peuvent toujours pas réserver ce jour-là */
     if (H && H.ferme) h += `<div class="nr-ferme-mot">Ton salon est fermé ce jour-là. Tu peux quand même y noter un rendez-vous : tes clientes, elles, ne peuvent pas réserver.</div>`;
-    h += tout.length ? `<div class="nr-journee nr-ap">${tout.map(t => t.pris
-      ? `<span class="nr-h pris" aria-label="${esc(hDit(t.m))}, ${esc(qui(t.pris))}, déjà pris"><b>${hDit(t.m)}</b><small>${esc(qui(t.pris))}</small></span>`
-      : `<button type="button" class="nr-h libre${V.heure === t.m ? " on" : ""}" data-nr="heure" data-m="${t.m}" aria-pressed="${V.heure === t.m}"><b>${hDit(t.m)}</b><small>${V.heure === t.m && nomC ? esc(nomC) : "libre"}</small></button>`).join("")}</div>
-      <div class="nr-leg"><span><i class="l"></i>libre</span><span><i class="p"></i>déjà prise</span></div>` : `<div class="nr-vide">Rien d’ouvert ce jour-là.</div>`;
+    /* 18/12 : plus de grille de cases : le petit planning (voir planning() plus bas) */
+    h += tout.length || nbCol() > 1 ? planning(nomC, qui) + `<div class="nr-leg"><span><i class="l"></i>libre</span><span><i class="p"></i>déjà prise</span></div>` : `<div class="nr-vide">Rien d’ouvert ce jour-là.</div>`;
     const toutes = libres(V.jour, duree(), true, true) || [];
     if (toutes.length) h += `<button type="button" class="nr-autre-h" data-nr="autre-heure" aria-expanded="${V.autreHeure}">Une autre heure</button>`;
     if (V.autreHeure) h += `<div class="nr-minutes nr-ap">${toutes.map(m => `<button type="button" class="${V.heure === m ? "on" : ""}" data-nr="heure" data-m="${m}">${hDit(m)}</button>`).join("")}</div>`;
     return h;
+  }
+  /* 18/12 (Marie : « faut pas que ça s'affiche en ligne. Faut que ça s'affiche comme un planning […] en semaine […] en 3 […] en 1 ») :
+     sous « Le jour », l'heure se choisit dans un petit planning qui suit la vue de SON Planning (agenda-vues.js, « loginail-agenda-vue ») :
+     Jour = 1 colonne (le jour touché) ; 3 jours = le jour touché et les 2 suivants ; Semaine (et Mois) = la semaine du jour touché, lundi → dimanche.
+     Les heures de haut en bas ; ses rendez-vous en bleu avec le prénom ; les places libres en vert, de la durée de la prestation
+     (coupées à la place libre suivante pour qu'on puisse toucher chacune). Une place libre d'une autre colonne choisit aussi ce jour-là ;
+     la date en haut d'une colonne choisit le jour. Avant : une grille de cases de 4 (« 9 h Fanny », « 10 h 30 libre »…). */
+  const nbCol = () => { let m = ""; try { m = localStorage.getItem("loginail-agenda-vue") || ""; } catch (e) {} return m === "3j" ? 3 : m === "semaine" || m === "mois" ? 7 : 1; };
+  function planning(nomC, qui) {
+    const n = nbCol(), a0 = auj0(), d = duree();
+    const jours = n === 1 ? [V.jour] : n === 3 ? [0, 1, 2].map(i => pj(V.jour, i)) : [0, 1, 2, 3, 4, 5, 6].map(i => pj(lundiDe(V.jour), i));
+    let A = 24 * 60, B = 0;
+    const C = jours.map(j => {
+      const choisi = meme(j, V.jour), passe = j < a0, H = passe ? null : heuresDu(j, choisi);
+      const lib = H ? (libres(j, d, false, choisi) || []).slice() : [];
+      if (choisi && V.heure != null && !lib.includes(V.heure) && heureOk()) lib.push(V.heure);
+      lib.sort((x, y) => x - y);
+      const j1 = +j + J;
+      const rd = tousRdv().filter(r => { const a = +new Date(r.debut); return a >= +j && a < j1 && !estFermeBloc(r); })
+        .map(r => ({ r, a: (+new Date(r.debut) - j) / 6e4, b: Math.min(1440, (+new Date(r.fin) - j) / 6e4) }))
+        .filter(x => x.b > x.a && x.b - x.a < 20 * 60).sort((x, y) => x.a - y.a || y.b - x.b);
+      if (H) { A = Math.min(A, H.d0); B = Math.max(B, H.f); }
+      rd.forEach(x => { A = Math.min(A, x.a); B = Math.max(B, x.b); });
+      /* deux rendez-vous en même temps : côte à côte, comme dans le Planning */
+      let g = [], fin = -1; const clot = () => { const k = Math.max(1, ...g.map(x => x.c + 1)); g.forEach(x => { x.k = k; }); g = []; };
+      rd.forEach(x => { if (x.a >= fin) clot(); let c = 0; while (g.some(y => y.c === c && y.b > x.a)) c++; x.c = c; g.push(x); fin = Math.max(fin, x.b); }); clot();
+      return { j, choisi, passe, ferme: !H, lib, rd };
+    });
+    if (B <= A) { A = 9 * 60; B = 19 * 60; }
+    A = Math.floor(A / 60) * 60; B = Math.ceil(B / 60) * 60;
+    const hc = n === 7 ? m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(Math.round(m % 60)).padStart(2, "0") : m => hDit(Math.round(m));   /* Semaine : « 10:30 », comme la Semaine du Planning (7 colonnes, petit iPhone) */
+    const PXH = n === 1 ? 56 : n === 3 ? 50 : 44, y = m => ((m - A) / 60 * PXH).toFixed(1), haut = m => Math.max(15, m / 60 * PXH - 2).toFixed(1);
+    const heures = []; for (let m = A + 60; m < B; m += 60) heures.push(m);
+    const traits = heures.map(m => `<u style="top:${y(m)}px"></u>`).join("");
+    let h = `<div class="nr-journee nr-pg nr-pg${n} nr-ap" style="--nr-pg-n:${n}">`;
+    if (n > 1) h += `<div class="nr-pg-t"><i></i>${C.map(c => `<button type="button" class="nr-pg-j${c.choisi ? " on" : ""}" data-nr="jour" data-t="${+c.j}"${c.passe ? " disabled" : ""} aria-label="${esc(court(c.j))}">${JC[c.j.getDay()]}<b>${c.j.getDate()}</b></button>`).join("")}</div>`;
+    h += `<div class="nr-pg-g" style="height:${((B - A) / 60 * PXH).toFixed(0)}px"><div class="nr-pg-hh">${heures.map(m => `<i style="top:${y(m)}px">${m / 60} h</i>`).join("")}</div>`;
+    h += C.map(c => `<div class="nr-pg-c${c.choisi && n > 1 ? " on" : ""}${c.ferme ? " ferme" : ""}">${traits}${c.rd.map(x => {
+      const a = Math.max(A, x.a), b = Math.min(B, x.b);
+      return `<span class="nr-pb pris" style="top:${y(a)}px;height:${haut(b - a)}px;left:calc(${(x.c / x.k * 100).toFixed(2)}% + 2px);width:calc(${(100 / x.k).toFixed(2)}% - 4px)" aria-label="${esc(hDit(Math.round(x.a)))}, ${esc(qui(x.r))}, déjà pris"><b>${hc(x.a)}</b> <small>${esc(qui(x.r))}</small></span>`; }).join("")}${c.lib.map((m, i) => {
+      const suiv = c.lib[i + 1], long = Math.min(d, suiv != null ? suiv - m : d, B - m), on = c.choisi && V.heure === m;
+      return `<button type="button" class="nr-pb libre${on ? " on" : ""}" data-nr="heure" data-m="${m}" data-t="${+c.j}" aria-pressed="${on}" aria-label="${esc(court(c.j))}, ${esc(hDit(m))}, libre" style="top:${y(m)}px;height:${haut(long)}px"><b>${hc(m)}</b>${on && nomC ? ` <small>${esc(nomC)}</small>` : ""}</button>`; }).join("")}</div>`).join("");
+    return h + "</div></div>";
   }
   /* 06/12 (Marie : « quand il y a marqué le nom de la cliente, je m'attends à mieux » ; « Version 1 ») : la cliente choisie, tout tient dans un résumé */
   const ESSAI = "1";
@@ -376,11 +492,9 @@
      Avant : un seul billet blanc (nom + « 1re visite faite », puis la prestation sous une petite phrase verte). */
   const nomPresta = t => String(t || "").replace(/\s+-\s+(\S)/g, (m, l) => ", " + l.toLowerCase());   /* « Pose gel - Remplissage » → « Pose gel, remplissage » */
   function carteResume() {
-    const c = V.cli, p = laP();
-    let h = `<div class="nr-haut nr-ap"><button type="button" class="nr-qui" data-nr="autre-cli"><span class="t"><b class="nr-nomg">${esc(nomPlein(c))}</b>${c.neuve ? "<small>Nouvelle cliente</small>" : ""}</span><span class="nr-chg">Changer</span></button>`;
-    const ca = commeAvant();
-    if (p && !V.prestaOuverte) h += `<button type="button" class="nr-lg nr-pres" data-nr="presta-change"><span class="nr-ic">${ico.vernis}</span><span class="t"><b>${esc(nomPresta(titre()))}</b><small>${esc(dur(duree()))}, ${esc(euro(prix()))}${ca ? ", comme la dernière fois" : ""}</small></span>${ico.dr}</button>`;
-    return h + `</div>`;
+    /* 16/12 (D318) : la prestation n'est plus ici : c'est la carte de blocPresta(), sous « Prestation », la même qu'avant la cliente */
+    const c = V.cli;
+    return `<div class="nr-haut nr-ap"><button type="button" class="nr-qui" data-nr="autre-cli"><span class="t"><b class="nr-nomg">${esc(nomPlein(c))}</b>${c.neuve ? "<small>Nouvelle cliente</small>" : ""}</span><span class="nr-chg">Changer</span></button></div>`;
   }
   /* 14/12 (Marie : « quand tu cliques sur prendre un rendez-vous, directement […] prendre le suivant comme à ses habitudes, 3 semaines jour pour jour », D285) :
      quand elle a déjà un rendez-vous prévu, « Le suivant, comme d'habitude » au-dessus du jour (calcul de modules/le-suivant.js : son rythme, même heure si libre) ;
@@ -407,7 +521,7 @@
     if (V.perso) return basPerso();
     const ok = V.cli && (V.p != null || !bases().length) && V.jour && V.heure != null;
     if (V.conflit) return `<div class="nr-q"><b>Cette heure vient d’être prise.</b><span>Tu veux noter ce rendez-vous quand même ?</span><div><button type="button" data-nr="conflit-non">Non</button><button type="button" class="oui" data-nr="conflit-oui">Oui, le noter</button></div></div>`;
-    const t = !V.cli ? "Choisis la fiche" : V.p == null && bases().length ? "Choisis la prestation" : !V.jour ? "Choisis le jour" : V.heure == null ? "Choisis l’heure" : "";
+    const t = !V.cli ? "Choisis la cliente" : V.p == null && bases().length ? "Choisis la prestation" : !V.jour ? "Choisis le jour" : V.heure == null ? "Choisis l’heure" : "";
     if (!ok) return `<button type="button" class="nr-noter attend" data-nr="noter" aria-disabled="true">${t}</button>`;
     const nom = V.cli.neuve ? String(V.cli.nom).split(" ")[0] : prenomDe(V.cli), p = laP();
     return `<button type="button" class="nr-noter" data-nr="noter">${V.enCours ? "Un instant…" : "Noter le rendez-vous"}${ESSAI === "1" ? "" : `<small>${esc([nom, p && p.nom, court(V.jour) + " à " + hDit(V.heure)].filter(Boolean).join(" · "))}</small>`}</button>`;
@@ -418,12 +532,17 @@
     if (!ok) return `<button type="button" class="nr-noter attend" data-nr="noter" aria-disabled="true">${V.pd == null ? "Choisis combien de temps" : !V.jour ? "Choisis le jour" : "Choisis l’heure"}</button>`;
     return `<button type="button" class="nr-noter" data-nr="noter">${V.enCours ? "Un instant…" : "Noter le rendez-vous perso"}<small>${esc([V.quoi.trim() || "Perso", court(V.jour) + (tj ? "" : " à " + hDit(V.heure)), pdNom().toLowerCase()].join(" · "))}</small></button>`;
   }
+  /* « Autres prestations » ouvert (D318) : rien de tapé = le reste rangé par Mains / Pieds / Dépose / Autres ;
+     quelque chose de tapé = TOUTES les prestations qui vont (sans accents), les 5 du haut comprises */
   function listeTout() {
-    const L = P(), q = sansAcc(V.q), hb = V.cli && habituelleDe(V.cli), N = compte();
-    const res = bases().filter(i => !q || sansAcc(L[i].nom).split(/[\s\-’']+/).some(m => m.startsWith(q)) || sansAcc(L[i].nom).includes(q));
-    if (!res.length) return `<div class="nr-vide c">Aucune prestation « ${esc(V.q)} »</div>`;
-    return GROUPES.map(g => { const l = res.filter(i => groupe(L[i]) === g).sort((a, b) => (N[L[b].nom] || 0) - (N[L[a].nom] || 0) || a - b); if (!l.length) return "";
-      return `<div class="nr-groupe">${g}</div><div class="nr-liste">${l.map(i => `<button type="button" class="nr-ligne${V.p === i ? " on" : ""}" data-nr="choisit" data-i="${i}"><span class="nom">${esc(L[i].nom)}${hb && hb.i === i ? '<span class="nr-hab">comme avant</span>' : ""}</span><span class="det">${esc(dur(+L[i].duree || 60))} · ${esc(euro(L[i].prix))}</span></button>`).join("")}</div>`; }).join("");
+    const L = P(), q = sansAcc(V.q), { reste, hb } = listes(), N = compte();
+    if (q) {
+      const res = bases().filter(i => sansAcc(L[i].nom).split(/[\s\-’',]+/).some(m => m.startsWith(q)) || sansAcc(L[i].nom).includes(q))
+        .sort((a, b) => (N[L[b].nom] || 0) - (N[L[a].nom] || 0) || a - b);
+      return res.length ? res.map(i => lignePresta(i, hb)).join("") : `<div class="nr-rien">Aucune prestation « ${esc(V.q.trim())} »</div>`;
+    }
+    return GROUPES.map(g => { const l = reste.filter(i => groupe(L[i]) === g); if (!l.length) return "";
+      return `<div class="nr-groupe">${g}</div>${l.map(i => lignePresta(i, hb)).join("")}`; }).join("");
   }
 
   const fiche = () => E.querySelector(".feuille .fc > .nr");
@@ -432,7 +551,7 @@
     const corps = nr.querySelector(".nr-corps"), sc = E.querySelector(".feuille"), haut = sc ? sc.scrollTop : 0;
     const petite0 = V.depart === "heure" && !V.rouvre && V.jour && V.heure != null;
     let h;
-    if (ESSAI === "1" && V.cli && !V.perso) h = carteResume() + (laP() && !V.prestaOuverte ? blocPresta().replace(/^[\s\S]*?(<div class="nr-petits)/, "$1").replace(/^<div class="nr-sous[\s\S]*$/, "") : blocPresta()) + (petite0 ? quandBillet() : "");
+    if (ESSAI === "1" && V.cli && !V.perso) h = carteResume() + blocPresta() + (petite0 ? quandBillet() : "");
     else h = blocCliente() + (V.perso ? "" : blocPresta());
     /* 06/12 (Marie : « quand je clique déjà sur le jour, ça sert à rien de l'ouvrir en grand ») : le jour et l'heure sont déjà choisis →
        la fenêtre prend seulement la hauteur de ce qu'elle contient (comme la liste d'attente vide) ; « Changer » → elle redevient grande */
@@ -446,14 +565,75 @@
     if (sc) sc.classList.toggle("nr-cherche", !!(petite && V.rech));
     if (petite && ESSAI === "1" && V.cli && !V.perso) {}
     else if (petite) h += `<div class="nr-sous"><b>Quand</b></div><div class="nr-res">${ico.cal}<b>${esc(court(V.jour))} à ${hDit(V.heure)}<small>l’heure que tu as touchée</small></b><button type="button" class="nr-lien" data-nr="rouvre">Changer</button></div>`;
-    else h += (laP() && !V.prestaOuverte ? ligneSuivant() : "") + blocJours() + blocJournee();
-    corps.innerHTML = h; entete();
+    else h += (laP() ? ligneSuivant() : "") + blocJours() + blocJournee();
+    corps.innerHTML = h; entete(); V.anime = false;
     nr.querySelector(".nr-bas").innerHTML = bas();
     const no = nr.querySelector(".nr-note"); if (no) { no.hidden = !V.note; no.textContent = V.note; }
-    const t = nr.querySelector(".nr-tout"); t.classList.toggle("on", V.tout);
-    if (V.tout) t.querySelector(".nr-tl").innerHTML = listeTout();
     if (sc) sc.scrollTop = haut;
     if (focus) { const i = nr.querySelector("#nr-cli"); if (i) { i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) {} } }
+  }
+  /* ---------- 16/12 (D318) : la carte de la prestation s'ouvre et se ferme SUR PLACE (sans tout redessiner : la liste se déplie sous le doigt) ---------- */
+  const laCarte = () => fiche() && fiche().querySelector(".nr-carte");
+  /* la liste dépasse en bas (sous le bouton « Noter ») : la fenêtre défile doucement pour la montrer, sans faire sortir le haut de la carte */
+  function montreCarte(quoi) {
+    const c = laCarte(), sc = E.querySelector(".feuille.nr-f"); if (!c || !sc) return;
+    const choix = c.querySelector(".nr-choix"), dedans = c.querySelector(".nr-depli>div"), b = fiche().querySelector(".nr-bas");
+    const rc = c.getBoundingClientRect(), rs = sc.getBoundingClientRect();
+    const fin = quoi ? quoi.getBoundingClientRect().bottom : rc.top + choix.offsetHeight + (dedans ? dedans.scrollHeight : 0);
+    const limite = Math.min(rs.bottom, b ? b.getBoundingClientRect().top + 8 : rs.bottom);
+    if (fin <= limite) return;
+    const d = Math.min(fin - limite + 12, rc.top - rs.top - 56);   /* le haut de la carte reste visible */
+    if (d > 0) sc.scrollBy({ top: d, behavior: reduit() ? "auto" : "smooth" });
+  }
+  function bascule(ouvre, apres) {
+    const c = laCarte(); if (!c || !ouvrable()) return;
+    V.prestaOuverte = ouvre;
+    if (ouvre) { const pl = c.querySelector(".nr-pl"); if (pl) pl.innerHTML = listeCarte(); }   /* la liste repart des 5 (ou de la recherche gardée) */
+    c.classList.toggle("ouverte", ouvre);
+    const ch = c.querySelector(".nr-choix"); if (ch) ch.setAttribute("aria-expanded", ouvre);
+    const pe = fiche().querySelector(".nr-petits"); if (pe) pe.classList.toggle("nr-cache", ouvre);
+    /* après le gros du dépliage (sinon la fenêtre ne peut pas encore défiler assez : la liste n'a pas sa hauteur) */
+    if (ouvre) setTimeout(() => { if (V && V.prestaOuverte) montreCarte(); }, apres || (reduit() ? 0 : 200));
+    else { const a = document.activeElement; if (a && a.id === "nr-cherche-p") a.blur(); V.autres = false; V.q = ""; }
+  }
+  /* la cliente vient d'être choisie et rien n'est encore choisi (nouvelle cliente, ou pas de dernière visite) : la carte s'ouvre toute seule, en se dépliant */
+  function ouvreSiRien() {
+    if (!V || V.perso || !V.cli || V.p != null || !ouvrable()) return;
+    V.prestaOuverte = false; dessine();
+    /* le défilement attend que remetVue() ait remis la fenêtre en haut (clavier fermé, 350 ms) */
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (V && V.p == null) bascule(true, 420); }));
+  }
+  /* une ligne touchée : la coche tout de suite, puis 0,16 s après la carte se referme et montre la nouvelle prestation */
+  function choisitPresta(i) {
+    const c = laCarte(); if (!c) return;
+    c.querySelectorAll(".nr-l").forEach(l => { const on = +l.dataset.i === i; l.classList.toggle("on", on); l.setAttribute("aria-pressed", on); });
+    const a = document.activeElement; if (a && a.id === "nr-cherche-p") a.blur();
+    if (V.attendChoix) clearTimeout(V.attendChoix);
+    V.attendChoix = setTimeout(() => {
+      if (!V) return; V.attendChoix = 0;
+      V.prestaFixe = false; V.p = i; V.plus = []; sortHeure();
+      V.prestaOuverte = true; V.anime = true; dessine();   /* dessinée encore ouverte… */
+      const n = laCarte(); V.prestaOuverte = false; V.autres = false; V.q = "";
+      if (!n) return;
+      void n.offsetHeight; n.classList.remove("ouverte");   /* …puis elle se referme (0,3 s) */
+      const ch = n.querySelector(".nr-choix"); if (ch) ch.setAttribute("aria-expanded", "false");
+      const pe = fiche().querySelector(".nr-petits"); if (pe) { pe.classList.remove("nr-cache"); pe.classList.add("nr-ap"); }
+    }, reduit() ? 0 : 160);
+  }
+  /* « Autres prestations » : la case « Chercher une prestation » à sa place, puis le reste par famille (la carte grandit sur place) */
+  function ouvreAutres() {
+    const c = laCarte(), pl = c && c.querySelector(".nr-pl"); if (!pl) return;
+    V.autres = true; V.q = ""; pl.innerHTML = listeCarte();
+    const cp = pl.querySelector(".nr-cp"); if (cp) setTimeout(() => montreCarte(cp.nextElementSibling && cp.nextElementSibling.querySelector(".nr-l") || cp), 30);
+  }
+  /* une lettre tapée : seule la liste sous la case change (la case et le clavier ne bougent pas) ; la case reste à sa place à l'écran si possible */
+  function chercheP(v) {
+    const c = laCarte(), pl = c && c.querySelector(".nr-pl"), i = pl && pl.querySelector("#nr-cherche-p"), sc = E.querySelector(".feuille.nr-f");
+    V.q = v; if (!pl || !i) return;
+    const y0 = i.getBoundingClientRect().top;
+    const cinq = pl.querySelector(".nr-cinq"); if (cinq) cinq.hidden = !!sansAcc(V.q);
+    const tl = pl.querySelector(".nr-tl"); if (tl) tl.innerHTML = listeTout();
+    const d = i.getBoundingClientRect().top - y0; if (sc && d) sc.scrollTop += d;
   }
   /* 14/12 (Marie : « j'ai appuyé sur un prénom, mon téléphone s'est mis en grand et je ne vois plus le prénom ») : sur iPhone, le clavier
      était encore ouvert quand la case « Tape son prénom » disparaissait (remplacée par la carte de la cliente) → l'iPhone gardait l'écran
@@ -473,15 +653,14 @@
     /* 09/12 soir : ouverte depuis la fiche d'une cliente → la flèche de retour ramène à SA fiche (sinon elle ferme, comme la croix) */
     const deFiche = o && o.cli && !o.cli.neuve && E.classList.contains("fe") && E.querySelector('.feuille .fc [data-fi="prdv"]') ? o.cli.id : null;
     neuf(depart, jour, m); dejaRempli(o); V.retourFiche = deFiche;
-    ouvre(`<div class="nr"><div class="nr-tete"><h3>Nouveau rendez-vous</h3></div><p class="nr-note" hidden></p><div class="nr-corps"></div><div class="nr-bas"></div>
-      <div class="nr-tout" aria-hidden="true"><div class="nr-tete"><h3>Toutes les prestations</h3><button type="button" class="nr-x" data-nr="ferme-tout" aria-label="Fermer">${ico.x}</button></div>
-      <label class="nr-champ">${ico.loupe}<input id="nr-cherche-p" type="text" placeholder="Chercher une prestation" autocomplete="off" aria-label="Chercher une prestation"></label><div class="nr-tl"></div></div></div>`);
+    ouvre(`<div class="nr"><div class="nr-tete"><h3>Nouveau rendez-vous</h3></div><p class="nr-note" hidden></p><div class="nr-corps"></div><div class="nr-bas"></div></div>`);
     const f = E.querySelector(".feuille"); if (f) f.classList.add("nr-f");
     /* 09/12 soir (Marie : « une flèche en haut à gauche, exactement comme font Apple ») : la croix devient une flèche de retour, en haut à gauche */
     /* 14/12 (Marie : « à gauche, c'est toujours la flèche pour revenir en arrière, et à droite, c'est la croix ») : la croix RESTE une croix, à droite ;
        la flèche ‹ à gauche est posée par fleche-retour.js seulement quand on vient d'une autre fenêtre (fiche d'une cliente, « Une place pour… »),
        et elle y ramène. Ouverte depuis le Planning ou l'Accueil : la croix seule. (Avant : la croix devenait une flèche et il n'y avait plus de croix.) */
     dessine();
+    if (o && o.cli) ouvreSiRien();   /* 16/12 (D318) : sa fiche, sans dernière prestation : la carte s'ouvre toute seule */
   }
   window.ouvreNouveauRdv = ouvrir;
   /* 16/12 (Marie : « quand je fais retour, ça doit me remettre sur Nouveau rendez-vous, [la cliente], la prestation, et Quand ») :
@@ -533,6 +712,127 @@
     if (g.dx < -w * .25 || v < -.35) changeSemaine(1); else if (g.dx > w * .25 || v > .35) changeSemaine(-1); else ressort(g.b);
   };
   document.addEventListener("pointerup", lache); document.addEventListener("pointercancel", lache);
+  /* 17/12 (Marie : « quand mon doigt est sur le jour dans Nouveau rendez-vous, ça fait bouger l'écran et ça me gonfle ») :
+     un doigt jamais tout à fait droit faisait AUSSI défiler la fenêtre vers le haut ou le bas pendant qu'elle changeait de semaine.
+     Dès que le geste part sur le côté, la fenêtre ne défile plus (comme les pages de l'iPhone) ; un geste vers le haut ou le bas défile comme avant. */
+  document.addEventListener("touchmove", e => {
+    if (!G || !e.cancelable || e.touches.length !== 1) return;
+    const t = e.touches[0], dx = Math.abs(t.clientX - G.x), dy = Math.abs(t.clientY - G.y);
+    if (G.parti || (dx >= 3 && dx >= dy)) e.preventDefault();
+  }, { capture: true, passive: false });
+
+  /* ---------- 18/12 (Marie : « quand j'ai cliqué sur le jour pour prendre un nouveau rendez-vous, c'est très bien, je veux juste pouvoir swiper
+     avec mon pouce à gauche et à droite et que ça me change mes semaines si je suis sur Semaine. Et également si je suis sur Jour ») :
+     le petit planning de l'heure glisse comme son Planning (agenda-vues.js) et le Calendrier de l'iPhone.
+     Vers la gauche = la période suivante, vers la droite = celle d'avant (Jour : 1 jour ; 3 jours : 3 jours ; Semaine et Mois : 1 semaine).
+     Il suit le doigt 1 pour 1 dès 10 px de côté (un geste surtout vertical fait défiler la fenêtre comme avant) ; la période d'à côté est
+     déjà dessinée, collée à 12 px. Au lâcher : plus de 30 % de la largeur, ou un petit coup rapide → elle arrive (ressort sans rebond,
+     à la vitesse du doigt) ; sinon tout revient. Une période toute passée ne vient pas : ça résiste (élastique).
+     Le jour choisi avance d'autant (la bande « Le jour » et « L'heure · … » suivent) ; l'heure reste si elle est libre ce jour-là.
+     Rattrapé en plein vol : on y est tout de suite, et on repart de là. « Réduire les animations » : le doigt est suivi, au lâcher un court fondu. ---------- */
+  const pasP = () => { const n = nbCol(); return n === 3 ? 3 : n === 7 ? 7 : 1; };
+  /* le jour choisi de la période d'à côté (null = elle est toute passée) */
+  function jourVoisin(d) {
+    const a0 = auj0(), n = pasP(); let j = pj(V.jour, n * d);
+    if ((n === 7 ? pj(lundiDe(j), 6) : pj(j, n - 1)) < a0) return null;
+    return j < a0 ? a0 : j;   /* la période d'aujourd'hui : le jour choisi devient aujourd'hui (pas un jour passé) */
+  }
+  /* dessine « L'heure » d'un autre jour sans toucher à ce qui est choisi */
+  function avecJour(j, fn) {
+    const s = { jour: V.jour, lundi: V.lundi, heure: V.heure, autreHeure: V.autreHeure };
+    try { V.jour = j; V.lundi = lundiDe(j); V.autreHeure = false; if (!heureOk()) V.heure = null; return fn(); } finally { Object.assign(V, s); }
+  }
+  const sousDe = z => { let s = z.previousElementSibling; while (s && !s.classList.contains("nr-sous")) s = s.previousElementSibling; return s; };
+  /* la voisine reçoit sa place AVANT d'être posée (comme la semaine voisine du Planning, 17/12) : jamais une image au mauvais endroit */
+  function voisinP(g, d) {
+    const j = jourVoisin(d); if (!j) return null;
+    const t = document.createElement("div"); t.innerHTML = avecJour(j, blocJournee);
+    const el = t.querySelector(".nr-journee.nr-pg"); if (!el) return null;
+    const s = t.querySelector(".nr-sous");
+    el.classList.remove("nr-ap"); el.classList.add("nr-pg-v"); el.setAttribute("aria-hidden", "true");
+    Object.assign(el.style, { position: "absolute", left: g.z.offsetLeft + "px", top: g.z.offsetTop + "px", width: g.z.offsetWidth + "px", boxSizing: "border-box", margin: "0", animation: "none", pointerEvents: "none", transform: `translateX(${g.x + d * g.pas}px)` });
+    g.z.after(el);
+    /* même place que le planning, au pixel près (marges, parent) */
+    const dt = g.z.offsetTop - el.offsetTop, dl = g.z.offsetLeft - el.offsetLeft;
+    if (dt || dl) { el.style.top = (g.z.offsetTop + dt) + "px"; el.style.left = (g.z.offsetLeft + dl) + "px"; }
+    return { el, j, sous: s ? s.innerHTML : null };
+  }
+  let P2 = null, R2 = 0, fin2 = null, avale2 = 0;
+  const poseP = (g, x) => { g.x = x; g.z.style.transform = `translateX(${x}px)`; [1, -1].forEach(s => { const n = g.v[s]; if (n) n.el.style.transform = `translateX(${x + s * g.pas}px)`; }); };
+  const rangeP = g => { [1, -1].forEach(s => { const n = g.v[s]; if (n) n.el.remove(); }); g.v = {}; Object.assign(g.z.style, { transform: "", transition: "", willChange: "", animation: "" }); if (g.sc) g.sc.style.overflowX = g.ox; };
+  function arriveP(g, d, fondu) {
+    const j = g.v[d].j; rangeP(g);
+    V.jour = j; V.lundi = lundiDe(j); V.calMois = null; V.autreHeure = false; if (!heureOk()) V.heure = null;
+    dessine();
+    /* la nouvelle période est déjà à sa place : rien ne réapparaît (pas d'apparition « nr-ap ») */
+    const nr = fiche(); if (!nr) return;
+    nr.querySelectorAll(".nr-ap").forEach(x => { x.style.animation = "none"; });
+    const z = nr.querySelector(".nr-journee.nr-pg");
+    if (fondu && z) { z.style.opacity = "0"; void z.offsetWidth; z.style.transition = "opacity .16s ease-out"; z.style.opacity = "1"; setTimeout(() => { z.style.transition = z.style.opacity = ""; }, 200); }
+  }
+  /* ressort sans rebond (amortissement critique, ~0,35 s), parti à la vitesse du doigt (px/s) ; calculé à l'heure exacte */
+  const W2 = 17;
+  function ressortP(g, cible, v0, apres) {
+    cancelAnimationFrame(R2); const x0 = g.x - cible, t0 = performance.now();
+    if (x0 && (v0 + W2 * x0) * x0 < 0) v0 = -W2 * x0;   /* un lancer très fort ne dépasse pas sa place (pas de rebond) */
+    const pas = now => {
+      if (!g.z.isConnected) { R2 = 0; fin2 = null; return; }
+      const t = (now - t0) / 1000, e = Math.exp(-W2 * t), x = cible + (x0 + (v0 + W2 * x0) * t) * e, vv = (v0 - W2 * (v0 + W2 * x0) * t) * e;
+      if (Math.abs(x - cible) < .5 && Math.abs(vv) < 12) { R2 = 0; poseP(g, cible); apres(); return; }
+      poseP(g, x); R2 = requestAnimationFrame(pas);
+    };
+    R2 = requestAnimationFrame(pas);
+  }
+  document.addEventListener("pointerdown", e => {
+    if (!V || !e.isPrimary || (e.pointerType === "mouse" && e.button)) return;
+    let z = e.target.closest && e.target.closest("#E .nr .nr-journee.nr-pg");
+    if (fin2) {   /* elle reprend pendant que la période finit d'arriver : on y est tout de suite, et on repart de là */
+      if (!(e.target.closest && e.target.closest("#E .feuille"))) return;
+      fin2(); avale2 = Date.now();
+      z = fiche() && fiche().querySelector(".nr-journee.nr-pg");
+      const r = z && z.getBoundingClientRect(); if (!r || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    }
+    if (!z || z.classList.contains("nr-pg-v")) return;
+    P2 = { x0: e.clientX, y0: e.clientY, id: e.pointerId, z, on: false, v: {}, x: 0, h: [] };
+  });
+  document.addEventListener("pointermove", e => {
+    const g = P2; if (!g || e.pointerId !== g.id) return;
+    if (!g.on) {
+      const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if (Math.abs(dy) >= Math.abs(dx) || !g.z.isConnected) { P2 = null; return; }   /* elle fait défiler les heures (ou tire la fenêtre) */
+      g.on = true; g.x0 = e.clientX;   /* à partir d'ici, le planning est le doigt (pas de saut des 10 px) */
+      g.ech = innerWidth >= 700 ? +getComputedStyle(document.documentElement).getPropertyValue("--z") || 1 : 1;   /* le téléphone dessiné sur ordinateur est réduit */
+      g.w = g.z.offsetWidth; g.pas = g.w + 12;
+      g.sc = E.querySelector(".feuille"); g.ox = g.sc ? g.sc.style.overflowX : ""; if (g.sc) g.sc.style.overflowX = "hidden";
+      Object.assign(g.z.style, { transition: "none", animation: "none", willChange: "transform" });
+      try { g.z.setPointerCapture(e.pointerId); } catch (x) {}
+    }
+    if (e.cancelable) e.preventDefault();
+    const brut = (e.clientX - g.x0) / g.ech, d = brut < 0 ? 1 : -1;
+    if (!(d in g.v)) g.v[d] = voisinP(g, d);
+    /* une période toute passée : ça résiste, comme un bord de l'iPhone */
+    const x = g.v[d] ? brut : -d * (Math.abs(brut) * g.w * .55) / (g.w + .55 * Math.abs(brut));
+    [1, -1].forEach(s => { const n = g.v[s]; if (n) n.el.style.visibility = s === d ? "" : "hidden"; });
+    poseP(g, x);
+    g.h.push([e.timeStamp, x]); while (g.h.length > 2 && e.timeStamp - g.h[0][0] > 100) g.h.shift();
+  }, { passive: false });
+  const lacheP = e => {
+    const g = P2; if (!g || e.pointerId !== g.id) return; P2 = null; if (!g.on) return;
+    avale2 = Date.now();   /* le « clic » qui suit le glissé n'appuie pas sur une place verte */
+    const h = g.h.filter(p => e.timeStamp - p[0] < 100);   /* doigt resté immobile avant de lâcher = pas d'élan */
+    const vit = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / Math.max(1, h[h.length - 1][0] - h[0][0]) : 0;   /* px/ms */
+    const d = g.x < 0 ? 1 : -1, vd = -vit * d, loin = Math.abs(g.x);
+    const va = e.type !== "pointercancel" && !!g.v[d] && ((loin > g.w * .3 && vd > -.2) || (vd > .35 && loin > 12));
+    if (va) { g.v[d].el.style.visibility = ""; const s = sousDe(g.z); if (s && g.v[d].sous != null) s.innerHTML = g.v[d].sous; }   /* « L'heure · … » change dès qu'elle lâche */
+    if (reduit()) { if (va) arriveP(g, d, true); else rangeP(g); return; }
+    fin2 = () => { cancelAnimationFrame(R2); R2 = 0; fin2 = null; if (va) arriveP(g, d); else rangeP(g); };
+    ressortP(g, va ? -d * g.pas : 0, vit * 1000, () => { if (fin2) fin2(); });
+  };
+  document.addEventListener("pointerup", lacheP); document.addEventListener("pointercancel", lacheP);
+  addEventListener("click", e => { if (Date.now() - avale2 < 400 && e.target.closest && e.target.closest("#E .nr")) { e.stopPropagation(); e.preventDefault(); avale2 = 0; } }, true);
+  /* sur l'iPhone : dès que le planning part de côté, la fenêtre ne défile plus (touch-action: pan-y fait le reste, voir le style) */
+  document.addEventListener("touchmove", e => { if (P2 && P2.on && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
 
   /* ---------- « Noter le rendez-vous » (comme « Enregistrer » d'avant : cliente retrouvée ou créée, temps en plus, « déjà pris » vérifié juste avant) ---------- */
   /* le rendez-vous perso = un moment sans cliente (comme l'ancien « Bloquer ») : la réservation en ligne ne le propose jamais */
@@ -659,22 +959,23 @@
     const a = b.dataset.nr, i = +b.dataset.i;
     if (a === "cli") {
       const c = (S.clientes || []).find(x => String(x.id) === b.dataset.id); if (!c) return;
-      fermeClavier(); choisitCli(c); sortHeure(); dessine(); remetVue(); return;
+      fermeClavier(); choisitCli(c); sortHeure(); V.anime = V.p != null; dessine(); remetVue(); ouvreSiRien(); return;
     }
-    if (a === "nouvelle") { const nom = V.cherche.trim(); if (!nom) return; fermeClavier(); V.cli = { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) }; V.cherche = ""; dessine(); remetVue(); return; }
+    if (a === "nouvelle") { const nom = V.cherche.trim(); if (!nom) return; fermeClavier(); V.cli = { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) }; V.cherche = ""; dessine(); remetVue(); ouvreSiRien(); return; }
     /* 12/12 : changer de cliente efface la prestation qui venait d'elle (« comme avant ») ; celle que la pro a choisie elle-même reste */
-    if (a === "autre-cli") { if (!V.prestaFixe && V.cli && commeAvant() && bases().length > 1) { V.p = null; V.plus = []; V.prestaOuverte = false; } V.cli = null; V.cherche = ""; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(true); return; }
+    if (a === "autre-cli") { if (!V.prestaFixe && V.cli && commeAvant() && bases().length > 1) { V.p = null; V.plus = []; } V.prestaOuverte = false; V.autres = false; V.q = ""; V.cli = null; V.cherche = ""; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(true); return; }
     if (a === "mode-cli") { if (!V.perso) return; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(); const q = nr.querySelector("#nr-cli"); if (q && b.classList.contains("nr-pil")) q.focus({ preventScroll: true }); return; }
     if (a === "perso" || a === "mode-perso") { if (V.perso) return; V.perso = true; V.cli = null; V.cherche = ""; dessine(); const q = nr.querySelector("#nr-quoi"); if (q) q.focus({ preventScroll: true }); return; }
     if (a === "pd") { const v = b.dataset.v; V.pd = /^\d+$/.test(v) ? +v : v; V.conflit = false; if (V.pd !== "jour") sortHeure(); dessine(); return; }
     if (a === "p1-d") { if (V.p1) { V.p1.d = i; dessine(); } return; }
     if (a === "p1-ok") { premiere(); return; }
     if (a === "p1-site") { if (typeof feuillePrestas === "function") feuillePrestas(); return; }
-    if (a === "presta-change") { V.prestaOuverte = true; dessine(); return; }
-    if (a === "presta" || a === "choisit") { V.prestaFixe = false; V.p = i; V.plus = []; V.prestaOuverte = false; V.tout = false; sortHeure(); dessine(); return; }
-    if (a === "voir") { V.deplie = true; V.vientDeDeplier = true; dessine(); V.vientDeDeplier = false; return; }   /* D231 : sur place, pas de page à part */
-    if (a === "ferme-tout") { V.tout = false; dessine(); return; }
-    if (a === "plus") { V.plus = V.plus.includes(i) ? V.plus.filter(x => x !== i) : V.plus.concat(i); sortHeure(); dessine(); return; }
+    /* 16/12 (D318) : toucher la carte l'ouvre ; retouchée ouverte, elle se referme */
+    if (a === "presta-carte") { bascule(!V.prestaOuverte); return; }
+    if (a === "presta") { choisitPresta(i); return; }
+    if (a === "autres") { ouvreAutres(); return; }
+    if (a === "opt-feuille") { fermeClavier(); ouvreFeuilleOpt(); return; }
+    if (a === "plus") { V.plus =V.plus.includes(i) ? V.plus.filter(x => x !== i) : V.plus.concat(i); sortHeure(); dessine(); return; }
     if (a === "sem") { changeSemaine(+b.dataset.v); return; }
     if (a === "cal") { V.cal = !V.cal; V.calMois = null; dessine(); return; }
     if (a === "cal-m") { const m0 = V.calMois || new Date(V.lundi.getFullYear(), V.lundi.getMonth(), 1); V.calMois = new Date(m0.getFullYear(), m0.getMonth() + +b.dataset.v, 1); dessine(); return; }
@@ -686,7 +987,8 @@
       if (j && sc) sc.scrollTo({ top: sc.scrollTop + j.getBoundingClientRect().top - sc.getBoundingClientRect().top - 90, behavior: reduit() ? "auto" : "smooth" });
       return;
     }
-    if (a === "heure") { V.heure = +b.dataset.m; if (navigator.vibrate) navigator.vibrate(4); dessine(); return; }
+    if (a === "heure") { if (b.dataset.t && !meme(new Date(+b.dataset.t), V.jour)) { V.jour = new Date(+b.dataset.t); V.lundi = lundiDe(V.jour); V.autreHeure = false; }   /* 18/12 : une place d'une autre colonne du petit planning */
+      V.heure = +b.dataset.m; if (navigator.vibrate) navigator.vibrate(4); dessine(); return; }
     if (a === "autre-heure") { V.autreHeure = !V.autreHeure; dessine(); return; }
     if (a === "rouvre") { V.avantRouvre = { jour: V.jour, heure: V.heure, lundi: V.lundi }; V.rouvre = true; if (!heureOk()) V.heure = null; dessine(); return; }
     if (a === "suivant") { const s = suivantDe(); if (s) { const j = jourDe(s.jour); V.lundi = lundiDe(j); if (pj(V.lundi, 5) < auj0()) V.lundi = pj(V.lundi, 7);
@@ -695,7 +997,7 @@
     if (a === "conflit-non") { V.conflit = false; V.heure = null; dessine(); return; }
     if (a === "conflit-oui") { noter(true); return; }
     if (a === "noter") {
-      if (b.classList.contains("attend")) { const z = nr.querySelector(V.perso ? (V.pd == null ? ".nr-durees" : !V.jour ? ".nr-bande" : ".nr-journee") : !V.cli ? ".nr-champ,.nr-res" : V.p == null ? ".nr-grille" : !V.jour ? ".nr-bande" : ".nr-journee");
+      if (b.classList.contains("attend")) { const z = nr.querySelector(V.perso ? (V.pd == null ? ".nr-durees" : !V.jour ? ".nr-bande" : ".nr-journee") : !V.cli ? ".nr-champ,.nr-res" : V.p == null ? ".nr-carte" :!V.jour ? ".nr-bande" : ".nr-journee");
         if (z) { z.classList.remove("nr-secoue"); void z.offsetWidth; z.classList.add("nr-secoue"); z.scrollIntoView({ block: "center", behavior: reduit() ? "auto" : "smooth" }); } return; }
       noter(false); return;
     }
@@ -705,7 +1007,9 @@
     if (e.target.id === "nr-cli") { V.cherche = e.target.value; const l = fiche() && fiche().querySelector(".nr-cli-l"); if (l) l.innerHTML = clientesTrouvees(); else dessine(true); }
     else if (e.target.id === "nr-quoi") { V.quoi = e.target.value; const nb = fiche() && fiche().querySelector(".nr-bas"); if (nb) nb.innerHTML = bas(); }
     else if (e.target.id === "nr-p1-nom" || e.target.id === "nr-p1-prix") { if (!V.p1) return; V.p1[e.target.id === "nr-p1-nom" ? "nom" : "prix"] = e.target.value; if (V.p1.err) { V.p1.err = ""; const m = fiche() && fiche().querySelector(".nr-p1-err"); if (m) m.hidden = true; } }
-    else if (e.target.id === "nr-cherche-p") { V.q = e.target.value; const l = fiche() && fiche().querySelector(".nr-tl"); if (l) l.innerHTML = listeTout(); }
+    else if (e.target.id === "nr-cherche-p") chercheP(e.target.value);
+    else if (e.target.id === "nr-cherche-o") { const q = sansAcc(e.target.value), w = e.target.closest(".nr-opan"); if (!w) return; let n = 0;
+      w.querySelectorAll(".nr-oc").forEach(x => { x.hidden = !!q && !x.dataset.n.includes(q); if (!x.hidden) n++; }); const r = w.querySelector(".nr-orien"); if (r) r.hidden = n > 0; }
   });
   /* 16/12 : la case « Tape son prénom » touchée → la petite fenêtre s'ouvre en grand (elle monte, 0,28 s) ; quittée sans rien d'écrit → elle redevient petite */
   function cherche(on) {
@@ -754,7 +1058,7 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr{text-align:left;color:var(--n9-nuit,#1C2B4B);font-family:Jost,system-ui,sans-serif}
 #E .nr button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,background-color .15s,color .15s}
 #E .nr button:active{transform:scale(.97)}
-#E .nr svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#E .nr svg,#E .nr-ofeuille svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-tete{display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:6px 44px 0 2px}
 #E .nr h3{margin:0!important;font:700 21px/1.15 LoginailTitre,"General Sans",Jost,sans-serif!important;letter-spacing:-.015em!important;text-transform:none!important;text-align:left!important;color:var(--n9-nuit,#1C2B4B)!important}
 #E .nr-corps{padding-bottom:8px}
@@ -774,6 +1078,7 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-champ input{flex:1;min-width:0;height:100%;border:0!important;outline:0;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;font:400 16px Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);-webkit-appearance:none;appearance:none}
 #E .nr-champ input::placeholder{color:#B9C3D0}
 #E .nr-trouvees{background:#fff;border-radius:14px;margin-top:6px;overflow:hidden}
+#E .nr-tvd{font-size:13px;color:var(--n9-gris,#7A8699);margin:12px 4px 0}   /* 17/12 : « Tu voulais dire ? » */
 #E .nr-trouvees button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border-top:1px solid var(--n9-trait,#E3EAF2);font-size:15px;min-height:46px}
 #E .nr-trouvees button:first-child{border-top:0}
 #E .nr-trouvees .nr-rond{width:28px;height:28px;font-size:13px}
@@ -841,9 +1146,6 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-pil.on .p{opacity:1;transform:none}
 #E .nr-pil:active i{transform:scaleX(1.18)}#E .nr-pil.on:active i{transform:translateX(68px) scaleX(1.18)}
 @media (prefers-reduced-motion:reduce){#E .nr-pil i,#E .nr-pil span{transition:opacity .2s ease}}
-#E .nr-case.voir{background:var(--n9-past,#E6F1FB)!important;color:var(--n9-bleu,#2F4C7A);font-weight:500;text-align:center}
-#E .nr-hab{position:absolute;top:-7px;right:8px;background:${VERT_F};color:${VERT};font-size:10px;font-weight:500;border-radius:999px;padding:1px 6px;line-height:1.4}
-#E .nr-ligne .nr-hab{position:static;margin-left:6px;display:inline-block}
 #E .nr-petits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
 #E .nr-pe{border-radius:12px;padding:8px 4px;font-size:13px;text-align:center;background:var(--n9-past,#E6F1FB)!important;line-height:1.2;min-height:44px;overflow-wrap:anywhere}
 #E .nr-pe em{display:block;font-style:normal;color:var(--n9-gris,#7A8699);font-size:11.5px;margin-top:1px}
@@ -885,6 +1187,33 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-h.pris{background:var(--n9-ciel,#D3E9FB);color:var(--n9-nuit,#3B5878)}
 #E .nr-h.libre{background:${VERT_F}!important;color:${VERT}}
 #E .nr-h.libre.on{background:${VERT}!important;color:#fff}
+#E .nr-journee.nr-pg{display:block;background:#fff;border-radius:18px;padding:6px 4px 8px 0;overflow:hidden}
+#E .nr-journee.nr-pg{touch-action:pan-y;-webkit-user-select:none;user-select:none}   /* 18/12 : il glisse de côté (période d'à côté), les heures défilent toujours */
+#E .nr-pg-t,#E .nr-pg-g{display:grid;grid-template-columns:30px repeat(var(--nr-pg-n,1),minmax(0,1fr))}
+#E .nr-pg-t{padding:0 0 6px}
+#E .nr-pg-j{min-width:0;min-height:0;margin:0 1px;padding:4px 0 3px;border-radius:10px;background:none;font-size:10.5px;line-height:1.15;color:var(--n9-gris,#7A8699);text-align:center}
+#E .nr-pg-j b{display:block;font-size:14px;font-weight:500;color:var(--n9-nuit,#1C2B4B)}
+#E .nr-pg-j.on{background:var(--n9-nuit,#1C2B4B)!important;color:rgba(255,255,255,.75)}#E .nr-pg-j.on b{color:#fff}
+#E .nr-pg-j[disabled]{opacity:.4;pointer-events:none}
+#E .nr-pg-g{position:relative;margin-top:7px}
+#E .nr-pg-hh{position:relative}
+#E .nr-pg-hh i{position:absolute;right:5px;transform:translateY(-50%);font:400 10px Jost,sans-serif;font-style:normal;color:var(--n9-gris,#7A8699);white-space:nowrap}
+#E .nr-pg-c{position:relative;min-width:0;border-left:1px solid rgba(28,43,75,.07)}
+#E .nr-pg-c.on{background:rgba(28,43,75,.035)}
+#E .nr-pg-c.ferme{background:repeating-linear-gradient(135deg,rgba(28,43,75,.04) 0 6px,transparent 6px 12px)}
+#E .nr-pg-c u{position:absolute;left:0;right:0;height:1px;background:rgba(28,43,75,.07);pointer-events:none}
+#E .nr-pb{position:absolute;left:2px;right:2px;box-sizing:border-box;min-width:0;min-height:0;margin:0;overflow:hidden;border:0;border-radius:8px;padding:3px 6px 0;text-align:left;font-size:11.5px;line-height:1.2;white-space:nowrap;text-overflow:ellipsis;display:block}
+#E .nr-pb b{font-weight:500;font-size:12.5px}
+#E .nr-pb.pris{background:var(--n9-ciel,#D3E9FB);color:var(--n9-nuit,#3B5878)}
+#E .nr-pb.libre{background:${VERT_F}!important;color:${VERT};cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s}
+#E .nr-pb.libre:active{transform:scale(.96)}
+#E .nr-pb.libre.on{background:${VERT}!important;color:#fff;box-shadow:0 3px 10px rgba(47,107,69,.3);z-index:1}
+#E .nr-pg3 .nr-pb,#E .nr-pg7 .nr-pb{padding:2px 3px 0;border-radius:6px;font-size:9.5px;line-height:1.15;white-space:normal}
+#E .nr-pg3 .nr-pb b,#E .nr-pg7 .nr-pb b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+#E .nr-pg3 .nr-pb small,#E .nr-pg7 .nr-pb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .nr-pg7 .nr-pb{padding:2px 1px 0 2px;font-size:8.5px;border-radius:5px}#E .nr-pg7 .nr-pb b{font-size:9px;letter-spacing:-.02em}
+#E .nr-pg7 .nr-pg-j{font-size:9.5px}#E .nr-pg7 .nr-pg-j b{font-size:13px}
+@media (prefers-reduced-motion:reduce){#E .nr-pb.libre{transition:none}}
 #E .nr-leg{display:flex;gap:12px;font-size:11.5px;color:var(--n9-gris,#7A8699);margin:8px 2px 0}
 #E .nr-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 #E .nr-leg i.l{background:${VERT_F}}#E .nr-leg i.p{background:var(--n9-ciel,#D3E9FB)}
@@ -917,23 +1246,8 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-q div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 #E .nr-q button{height:46px;border-radius:23px;background:var(--n9-past,#E6F1FB)!important;font-weight:500}
 #E .nr-q button.oui{background:var(--n9-nuit,#1C2B4B)!important;color:#fff}
-#E .nr-tout{position:fixed;inset:0;z-index:20;background:var(--n9-fond,#F8FBFE);border-radius:28px 28px 0 0;display:flex;flex-direction:column;padding:12px 16px 0;transform:translateY(105%);visibility:hidden;transition:transform .32s cubic-bezier(.32,.72,0,1),visibility 0s .32s}
-#E .nr-tout.on{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.32,.72,0,1),visibility 0s}
-#E .nr-tout .nr-tete{padding-right:0}
-#E .nr-tout h3{font-size:19px!important}
-#E .nr-x{width:34px;height:34px;border-radius:50%;background:var(--n9-past,#E6F1FB)!important;display:grid;place-items:center;flex:none}
-#E .nr-x svg{width:14px;height:14px;stroke-width:2.4}
-#E .nr-tout .nr-champ{margin-top:10px;flex:none}
-#E .nr-tl{flex:1;overflow-y:auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 30px);scrollbar-width:none}
-#E .nr-groupe{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--n9-gris,#7A8699);margin:16px 4px 6px}
-#E .nr-liste{background:#fff;border-radius:16px;overflow:hidden}
-#E .nr-ligne{display:flex;align-items:center;width:100%;text-align:left;padding:11px 14px;border-top:1px solid var(--n9-trait,#E3EAF2)!important;gap:10px;font-size:14.5px;min-height:46px}
-#E .nr-ligne:first-child{border-top:0!important}
-#E .nr-ligne .nom{flex:1;line-height:1.2;min-width:0}
-#E .nr-ligne .det{color:var(--n9-gris,#7A8699);font-size:12.5px;white-space:nowrap}
-#E .nr-ligne.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff}#E .nr-ligne.on .det{color:rgba(255,255,255,.75)}
 @media (max-width:359px){#E .nr h3{font-size:19px!important}#E .nr-bande{gap:3px}#E .nr-j b{font-size:15px}#E .nr-j i{font-size:8.5px}#E .nr-j.autre{font-size:10px}#E .nr-journee{gap:5px}#E .nr-h b{font-size:13.5px}#E .nr-propose button{font-size:13px}#E .nr-sem{font-size:12px;gap:4px}}
-@media (prefers-reduced-motion:reduce){#E .nr-ap,#E .nr-secoue{animation:none}#E .nr-tout,#E .nr-tout.on{transition:none}}`;
+@media (prefers-reduced-motion:reduce){#E .nr-ap,#E .nr-secoue{animation:none}}`;
   st.textContent += `
 /* 14/12 (D285) : le nom en grand, la prestation et « Le suivant » en lignes blanches séparées (!important : la règle générale des boutons de la fenêtre les rendait transparents, Marie : « faut que ce soit en blanc ») */
 #E .nr-haut{margin:16px 0 0}
@@ -951,10 +1265,79 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-lg>svg{width:16px;height:16px;flex:none;fill:none;stroke:#B4BDCB;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-ic{flex:none;width:36px;height:36px;border-radius:10px;background:var(--n9-past,#E6F1FB);display:grid;place-items:center}
 #E .nr-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#E .nr-pres{margin-top:20px}
-#E .nr-haut+.nr-petits{margin-top:10px}
 #E .nr-sous.nr-sv-t{margin:26px 2px 8px}
 #E .nr-sv{margin-bottom:12px}
-@media (prefers-reduced-motion:reduce){#E .nr-lg,#E .nr-qui{transition:none}#E .nr-lg:active{transform:none}}`;
+@media (prefers-reduced-motion:reduce){#E .nr-lg,#E .nr-qui{transition:none}#E .nr-lg:active{transform:none}}
+/* 16/12 (D318) : LA carte de la prestation (maquette site/idees/presta-rdv-1612/choisie-A-icone2.html) */
+#E .nr-haut+.nr-sous{margin-top:22px}
+#E .nr-carte{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(28,43,75,.04)}
+#E .nr .nr-choix{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:13px 14px;text-align:left;color:var(--n9-nuit,#1C2B4B);box-sizing:border-box}
+#E .nr button.nr-choix:active{transform:none;background:#F4F7FA}
+#E .nr-carte .nr-ic{width:34px;height:34px;border-radius:10px;background:var(--n9-past,#E6F1FB);color:var(--n9-nuit,#1C2B4B)}
+#E .nr-carte .nr-ic svg{width:18px;height:18px;stroke-width:1.7}
+#E .nr-choix .t{flex:1;min-width:0}
+#E .nr-choix .t b{display:block;font:500 17px/1.25 Jost,sans-serif;overflow-wrap:break-word}
+#E .nr-choix .t small{display:block;margin-top:1px;font:400 14px/1.35 Jost,sans-serif;color:var(--n9-gris,#6B7588)}
+#E .nr-carte em{font-style:normal;color:${VERT};white-space:nowrap}
+#E .nr-fl{width:16px;height:16px;flex:none;color:#9AA4B4;stroke-width:2.4!important;transition:transform .28s cubic-bezier(.2,.9,.25,1)}
+#E .nr-carte.ouverte .nr-choix .nr-fl{transform:rotate(180deg)}
+#E .nr-carte.vide .nr-choix .t b{color:#9AA4B4;font-weight:400}
+#E .nr-carte.vide .nr-ic{background:#EEF2F7}#E .nr-carte.vide .nr-ic svg{opacity:.35}
+#E .nr-fondu{animation:nr-fondu .22s ease-out}
+@keyframes nr-fondu{from{opacity:0}to{opacity:1}}
+#E .nr-depli{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.9,.25,1)}
+#E .nr-carte.ouverte .nr-depli{grid-template-rows:1fr}
+#E .nr-depli>div{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s .3s}
+#E .nr-carte.ouverte .nr-depli>div{visibility:visible;transition:visibility 0s}
+#E .nr-pl{border-top:1px solid var(--n9-trait,#E3EAF2);padding:4px 0}
+#E .nr .nr-l{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:9px 14px 9px 16px;text-align:left;box-sizing:border-box}
+#E .nr .nr-l:active{transform:none;background:#F4F7FA}
+#E .nr-l .n{flex:1;min-width:0}
+#E .nr-l .n b{display:block;font:400 16px/1.25 Jost,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#E .nr-l .n small{display:block;font-size:13px;line-height:1.3;color:var(--n9-gris,#6B7588)}
+#E .nr-l .p{flex:none;font-size:15px;color:var(--n9-gris,#6B7588);white-space:nowrap}
+#E .nr-ok{width:18px;height:18px;flex:none;stroke-width:2.6!important;color:var(--n9-nuit,#1C2B4B);opacity:0}
+#E .nr-l.on .n b,#E .nr-l.on .p{color:var(--n9-nuit,#1C2B4B);font-weight:500}#E .nr-l.on .nr-ok{opacity:1}
+#E .nr .nr-autres{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;padding:12px 14px 12px 16px;border-top:1px solid var(--n9-trait,#E3EAF2)!important;color:var(--n9-bleu,#2F4C7A);font-size:16px;box-sizing:border-box}
+#E .nr .nr-autres .nr-fl{color:currentColor}
+#E .nr .nr-autres:active{transform:none;background:#F4F7FA}
+#E .nr-cp{display:flex;align-items:center;gap:8px;margin:8px 14px 4px;height:42px;padding:0 12px;border-radius:12px;background:var(--n9-fond,#F3F7FB)}
+#E .nr-cp svg{width:16px;height:16px;flex:none;color:var(--n9-gris,#7A8699);stroke-width:2}
+#E .nr-cp input{flex:1;min-width:0;height:100%;border:0!important;outline:0;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;font:400 16px Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);-webkit-appearance:none;appearance:none}
+#E .nr-cp input::placeholder{color:#9AA4B4}
+#E .nr-groupe{font-size:12px;letter-spacing:.02em;color:var(--n9-gris,#7A8699);padding:10px 14px 2px 16px}
+#E .nr-rien{padding:14px 16px;font-size:15px;color:var(--n9-gris,#7A8699)}
+#E .nr-petits.nr-cache{display:none}
+#E .nr-carte+.nr-petits{margin-top:8px}
+#E .nr-carte+.nr-billet,#E .nr-petits+.nr-billet{margin-top:14px}
+@media (prefers-reduced-motion:reduce){#E .nr-depli,#E .nr-fl,#E .nr-depli>div{transition:none}#E .nr-fondu{animation:none}}
+/* 18/12 (D338) : les options : le lien sous la carte, puis leur fenêtre du bas */
+#E .nr-petits.nr-opt{display:block}
+#E .nr-petits.nr-opt.nr-cache{display:none}
+#E .nr .nr-optlien{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0;padding:6px 4px;border:0;background:none;box-shadow:none;text-align:left;color:var(--n9-bleu,#2F4C7A);font:400 16px/1.3 Jost,sans-serif}
+#E .nr .nr-optlien:active{transform:none;opacity:.6}
+#E .nr-optlien svg{width:18px;height:18px;flex:none}
+#E .nr-optlien.a>span{flex:1;min-width:0;font-size:15px;color:var(--n9-gris,#6B7588)}
+#E .nr-optlien.a b{font-weight:500;color:var(--n9-nuit,#1C2B4B)}
+#E .nr-optlien u{flex:none;font-size:15px;text-underline-offset:3px}
+#E .nr-ofond{position:absolute;inset:0;z-index:9000;background:rgba(15,23,42,.32);opacity:0;transition:opacity .28s ease}
+#E .nr-opan{position:absolute;left:0;right:0;bottom:0;z-index:9001;max-height:82%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 16px 0;box-sizing:border-box;background:var(--n9-fond,#F3F7FB);border-radius:22px 22px 0 0;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.9,.25,1)}
+#E .nr-ofeuille.vu .nr-ofond{opacity:1}#E .nr-ofeuille.vu .nr-opan{transform:none}
+#E .nr-opoig{width:36px;height:5px;margin:0 auto 6px;border-radius:3px;background:#C9D2DE}
+#E .nr-ohaut{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 12px}
+#E .nr-ohaut b{font:700 21px/1.2 "General Sans",Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
+#E .nr-ofeuille .nr-ox{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#fff;color:var(--n9-nuit,#1C2B4B)}
+#E .nr-ox svg{width:16px;height:16px}
+#E .nr-opan .nr-cp{margin:0 0 10px;background:#fff}
+#E .nr-ogrille{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:12px}
+#E .nr-ofeuille .nr-oc{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:60px;padding:10px 12px;border:0;border-radius:14px;background:#fff;color:var(--n9-nuit,#1C2B4B);text-align:left;font:400 15.5px/1.2 Jost,sans-serif;overflow-wrap:anywhere;transition:background .15s,color .15s}
+#E .nr-ofeuille .nr-oc:active{transform:scale(.97)}
+#E .nr-oc small{font-size:13px;color:var(--n9-gris,#6B7588)}
+#E .nr-ofeuille .nr-oc.on{background:var(--n9-nuit,#1C2B4B);color:#fff}#E .nr-oc.on small{color:rgba(255,255,255,.75)}
+#E .nr-oc[hidden],#E .nr-orien[hidden]{display:none}
+#E .nr-orien{grid-column:1/-1;margin:8px 2px;font-size:15px;color:var(--n9-gris,#6B7588)}
+#E .nr-obas{position:sticky;bottom:0;margin:0 -16px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--n9-fond,#F3F7FB)}
+#E .nr-ofeuille .nr-ook{display:block;width:100%;min-height:52px;border:0;border-radius:999px;background:var(--n9-nuit,#1C2B4B);color:#fff;font:500 17px Jost,sans-serif}
+@media (prefers-reduced-motion:reduce){#E .nr-opan,#E .nr-ofond{transition:none}}`;
   document.head.appendChild(st);
 })();

@@ -85,6 +85,7 @@
       if (error) ({ error } = await sb.from("rendez_vous").update({ statut: "annule" }).in("id", ids));   /* si l'effacement est refusé : on l'annule */
       if (error) { console.error(error); btn.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
     }
+    document.dispatchEvent(new CustomEvent("loginail-rouvre", { detail: { jour: debutJ(d) } }));   /* 18/12 : un férié rouvert ne se referme plus tout seul (feries-fermes.js) */
     await recharge(`${court(d)} rouvert sur ton site ✓`);
   }
 

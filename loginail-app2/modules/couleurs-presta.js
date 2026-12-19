@@ -50,16 +50,19 @@
   const couleur = n => PAL[rang(n)];
 
   /* les rendez-vous perso connus : ceux qu'elle a ajoutés ici + ceux de son Planning (pas les « Fermé… ») */
-  function persos() {
+  /* 18/12 (Marie : « quand je swipe la semaine, […] il vient toujours après ») : un perso qu'on n'a encore jamais vu (« Pause déjeuner »
+     la semaine d'après) recevait sa couleur seulement à l'arrivée : gris pendant le glissé, rose une fois posée.
+     La semaine voisine donne maintenant ses rendez-vous (extra) : la couleur est choisie avant qu'elle ne glisse. */
+  function persos(extra) {
     const vus = new Set(), out = [];
     const met = n => { const t = String(n || "").trim(), p = plat(t); if (!t || vus.has(p) || /^ferm/.test(p)) return; vus.add(p); out.push(t); };
     M.perso.forEach(met);
-    const s = S_(); if (s && s.rdv) s.rdv.filter(r => !r.cliente_id && r.statut !== "annule").forEach(r => met(r.titre));
+    const s = S_(); [s && s.rdv, extra].forEach(l => (l || []).filter(r => r && !r.cliente_id && r.statut !== "annule").forEach(r => met(r.titre)));
     return out;
   }
-  function attribue() {
+  function attribue(extra) {
     const s = S_(); if (!s) return;
-    const LP = window.LOGI_PRESTA, noms = (s.prestations || []).filter(p => !(LP && LP.estPlus && LP.estPlus(p))).map(p => p.nom).concat(persos());
+    const LP = window.LOGI_PRESTA, noms = (s.prestations || []).filter(p => !(LP && LP.estPlus && LP.estPlus(p))).map(p => p.nom).concat(persos(extra));
     const pris = new Set(Object.values(M.c)); let neuf = false;
     noms.forEach(n => { const k = plat(n); if (!k || Number.isInteger(M.c[k])) return; const libre = ORDRE.find(i => !pris.has(i)); M.c[k] = libre === undefined ? deNom(n) : libre; pris.add(M.c[k]); neuf = true; });
     if (neuf) garde();
@@ -78,15 +81,29 @@
 #E .cp-pt::after{content:"";position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:#fff ${CRAYON};box-shadow:0 1px 3px rgba(30,28,27,.22)}
 #E .cp-pt:active{transform:scale(.9)}
 #E .cp-pt.ouvert{box-shadow:0 0 0 2px var(--v-c,#fff),0 0 0 4px var(--v-fonce,#1E1C1B)}
-#E .cp-liste-p>.cp-pal{padding:6px 0 16px clamp(0px,calc(100% - 300px),44px);animation:cp-in .18s ease-out both}
+#E .cp-liste-p>.cp-pal{padding:6px 0 16px 0;animation:cp-in .18s ease-out both}
 @media (prefers-reduced-motion:reduce){#E .cp-liste-p>.cp-pal{animation:none}}
 /* les 12 couleurs (coche + contour sur la choisie) */
-#E .cp-pal{display:grid;grid-template-columns:repeat(6,34px);justify-content:space-between;row-gap:12px;max-width:300px}
-#E .cp-pal button{position:relative;width:34px;height:34px;border-radius:50%;border:0;padding:0;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);cursor:pointer;transition:transform .12s}
-#E .cp-pal button::before{content:"";position:absolute;inset:-5px}
-#E .cp-pal button:active{transform:scale(.9)}
-#E .cp-pal button.on{box-shadow:0 0 0 2px var(--v-c,#fff),0 0 0 4px var(--v-fonce,#1E1C1B)}
-#E .cp-pal button.on::after{content:"";position:absolute;inset:9px;background:var(--v-fonce,#1E1C1B);-webkit-mask:${COCHE};mask:${COCHE}}
+/* 17/12 (Marie : « la couleur sur 2 lignes, ça m'énerve », « sur une ligne et ça défile, avec les points et le trait ») :
+   6 couleurs par page sur UNE ligne, on glisse pour les 6 autres ; dessous, le trait = la page ouverte, le point = l'autre (comme le Nuancier) */
+/* 17/12 (Marie : « faut vraiment que ce soit aligné, là c'est très sur la gauche », puis « ça sert à rien de les espacer comme ça ») :
+   les 6 couleurs gardent un petit écart régulier (16 px, moins sur un petit écran) et le groupe est CENTRÉ */
+#E .cp-pal{max-width:none;container-type:inline-size}
+#E .cp-pages{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;padding:6px 0;margin:0 -5px}
+#E .cp-pages::-webkit-scrollbar{display:none}
+#E .cp-page{flex:0 0 100%;display:grid;grid-template-columns:repeat(6,34px);justify-content:center;column-gap:clamp(8px,calc((100% - 214px) / 5),16px);padding:0 5px;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always}
+#E .cp-points{display:flex;justify-content:center;align-items:center;margin:2px 0 0}
+#E .cp-points button{width:16px;height:24px;border:0;padding:0;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:width .3s cubic-bezier(.2,.8,.2,1)}
+#E .cp-points button::after{content:"";width:8px;height:8px;border-radius:4px;background:rgba(30,28,27,.2);transition:width .3s cubic-bezier(.2,.8,.2,1),background-color .3s}
+#E .cp-points button.on{width:32px}#E .cp-points button.on::after{width:22px;background:var(--v-fonce,#1E1C1B)}
+@media (prefers-reduced-motion:reduce){#E .cp-points button,#E .cp-points button::after{transition:none}}
+#E .cp-pal [data-k]{position:relative;width:34px;height:34px;border-radius:50%;border:0;padding:0;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);cursor:pointer;transition:transform .12s}
+#E .cp-pal [data-k]::before{content:"";position:absolute;inset:-5px}
+#E .cp-pal [data-k]:active{transform:scale(.9)}
+#E .cp-pal [data-k].on{box-shadow:0 0 0 2px var(--v-c,#fff),0 0 0 4px var(--v-fonce,#1E1C1B)}
+#E .cp-pal [data-k].on::after{content:"";position:absolute;inset:9px;background:var(--v-fonce,#1E1C1B);-webkit-mask:${COCHE};mask:${COCHE}}
+/* place étroite (petit téléphone, dans une carte) : ronds de 30 px pour garder un vrai écart entre eux */
+@container (max-width:290px){#E .cp-page{grid-template-columns:repeat(6,30px);column-gap:clamp(8px,calc((100% - 190px) / 5),16px)}#E .cp-pal [data-k]{width:30px;height:30px}#E .cp-pal [data-k].on::after{inset:8px}}
 /* la fiche de la prestation : le rond de sa couleur, à la place du rond de l'emoji */
 #E .cs-nl .cp-rond{flex:none;align-self:center;width:46px;height:46px;margin-right:10px;border-radius:50%;background:var(--cp);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);transition:background .2s}
 #E .cp-fi{margin:12px 0 4px}
@@ -101,7 +118,7 @@
 #E .cp-l>small{flex:none;margin-left:10px;font-size:13px;color:var(--v-doux,#8A847E)}
 #E .cp-l>i{flex:none;margin-left:6px;font-style:normal;color:var(--v-doux,#8A847E);transition:transform .2s}
 #E .cp-l.ouvert>i{transform:rotate(90deg)}
-#E .cp-liste>.cp-pal{padding:4px 0 16px clamp(0px,calc(100% - 300px),44px);animation:cp-in .18s ease-out both}
+#E .cp-liste>.cp-pal{padding:4px 0 16px 0;animation:cp-in .18s ease-out both}
 @keyframes cp-in{from{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){#E .cp-liste>.cp-pal{animation:none}}
 #E .cp-aj{display:block;width:100%;min-height:46px;margin:10px 0 0;border:0;border-radius:16px;background:#fff;font:inherit;font-size:14.5px;color:var(--v-fonce,#1E1C1B);cursor:pointer}
@@ -152,7 +169,18 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
   }
 
   /* ---------- Mes prestations ---------- */
-  const pal = (k, n) => `<div class="cp-pal" data-cp="${esc(n)}" role="radiogroup" aria-label="Couleur de ${esc(n)} dans ton Planning">${PAL.map((h, i) => `<button type="button" role="radio" style="--cp:${h}" data-k="${i}" aria-label="Couleur ${i + 1} sur ${N}" aria-checked="${i === k}"${i === k ? ' class="on"' : ""}></button>`).join("")}</div>`;
+  const PAR_PAGE = 6;
+  const pal = (k, n) => `<div class="cp-pal" data-cp="${esc(n)}" role="radiogroup" aria-label="Couleur de ${esc(n)} dans ton Planning"><div class="cp-pages">${PAL.map((h, i) => `${i % PAR_PAGE === 0 ? `${i ? "</div>" : ""}<div class="cp-page">` : ""}<button type="button" role="radio" style="--cp:${h}" data-k="${i}" aria-label="Couleur ${i + 1} sur ${N}" aria-checked="${i === k}"${i === k ? ' class="on"' : ""}></button>`).join("")}</div></div>${points(k)}</div>`;
+  const NB_PAGES = Math.ceil(PAL.length / PAR_PAGE);
+  const points = k => NB_PAGES < 2 ? "" : `<div class="cp-points">${Array.from({ length: NB_PAGES }, (_, i) => `<button type="button" aria-label="Couleurs, page ${i + 1} sur ${NB_PAGES}"${i === Math.floor(Math.max(0, k) / PAR_PAGE) ? ' class="on" aria-current="true"' : ""}></button>`).join("")}</div>`;
+  /* la page ouverte suit le doigt (trait) ; une nouvelle palette s'ouvre directement sur la page de sa couleur */
+  const pageDe = z => Math.round(z.scrollLeft / Math.max(1, z.clientWidth));
+  const marquePage = z => { const pts = z.parentNode.querySelector(".cp-points"); if (!pts) return; const n = pageDe(z);
+    [...pts.children].forEach((b, i) => { const on = i === n; if (b.classList.contains("on") !== on) b.classList.toggle("on", on); b.setAttribute("aria-current", on ? "true" : "false"); }); };
+  const posePages = () => E.querySelectorAll(".cp-pages:not([data-pose])").forEach(z => { z.dataset.pose = "1";
+    const on = z.querySelector("[data-k].on"), n = on ? Math.floor(+on.dataset.k / PAR_PAGE) : 0;
+    const va = () => { z.scrollLeft = n * z.clientWidth; marquePage(z); }; va(); requestAnimationFrame(va); });
+  addEventListener("scroll", e => { const z = e.target; if (z && z.classList && z.classList.contains("cp-pages")) marquePage(z); }, true);
   const ligneNom = l => { const t = l.querySelector(".t"), n = t && t.firstChild; return n && n.nodeType === 3 ? n.textContent.trim() : ""; };
   function habille() {
     const fc = E.querySelector(".feuille .fc"); if (!fc) return;
@@ -177,7 +205,7 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
       fc.dataset.cpN0 = n0; fc.dataset.cpK = k;
       nl.insertAdjacentHTML("afterbegin", `<span class="cp-rond" aria-hidden="true" style="--cp:${PAL[k]}"></span>`);
       const apres = fc.querySelector(".cs-auto") || fc.querySelector(".cs-fam") || nl.closest(".form");
-      apres.insertAdjacentHTML("afterend", `<div class="cp-fi"><div class="pf-lab"><span>Sa couleur dans ton Planning</span></div>${pal(k, n0 || "cette prestation")}</div>`);
+      apres.insertAdjacentHTML("afterend", `<div class="cp-fi"><div class="pf-lab"><span>Sa couleur dans ton Planning</span></div>${pal(k, n0 || "cette prestation")}</div>`); posePages();
     }
   }
   /* 15/12 nuit (Marie) : « pour les filles comme moi qui ont pas envie d'avoir toutes les couleurs différentes […] je veux juste les couleurs de l'appli »
@@ -197,7 +225,7 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
     const deja = l.classList.contains("ouvert");
     E.querySelectorAll(".cp-liste>.cp-pal").forEach(x => x.remove()); E.querySelectorAll(".cp-l.ouvert").forEach(x => { x.classList.remove("ouvert"); x.setAttribute("aria-expanded", "false"); });
     if (deja) return;
-    l.classList.add("ouvert"); l.setAttribute("aria-expanded", "true"); l.insertAdjacentHTML("afterend", pal(rang(l.dataset.cp), l.dataset.cp));
+    l.classList.add("ouvert"); l.setAttribute("aria-expanded", "true"); l.insertAdjacentHTML("afterend", pal(rang(l.dataset.cp), l.dataset.cp)); posePages();
   }
 
   function ouvreRond(b) {
@@ -205,14 +233,17 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
     E.querySelectorAll(".cp-liste-p>.cp-pal, .cp-liste>.cp-pal").forEach(x => x.remove());
     E.querySelectorAll(".cp-pt.ouvert, .cp-l.ouvert").forEach(x => { x.classList.remove("ouvert"); x.setAttribute("aria-expanded", "false"); });
     if (deja || !l) return;
-    b.classList.add("ouvert"); b.setAttribute("aria-expanded", "true"); l.insertAdjacentHTML("afterend", pal(rang(b.dataset.cp), b.dataset.cp));
+    b.classList.add("ouvert"); b.setAttribute("aria-expanded", "true"); l.insertAdjacentHTML("afterend", pal(rang(b.dataset.cp), b.dataset.cp)); posePages();
   }
   addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("#E .ligne > .cp-pt")) { e.preventDefault(); ouvreRond(e.target); } }, true);
   addEventListener("click", e => {
     const t = e.target; if (!t.closest || !t.closest("#E .feuille")) return;
     const rd = t.closest(".ligne[data-cs-p] > .cp-pt"); if (rd) { e.preventDefault(); e.stopPropagation(); ouvreRond(rd); return; }
     const h = t.closest(".cp-pal [data-k]");
-    if (h) { e.preventDefault(); e.stopPropagation(); const p = h.parentNode, k = +h.dataset.k;
+    const pt = t.closest(".cp-points button");
+    if (pt) { e.preventDefault(); e.stopPropagation(); const z = pt.parentNode.parentNode.querySelector(".cp-pages"), n = [...pt.parentNode.children].indexOf(pt);
+      if (z) z.scrollTo({ left: n * z.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; }
+    if (h) { e.preventDefault(); e.stopPropagation(); const p = h.closest(".cp-pal"), k = +h.dataset.k;
       p.querySelectorAll("[data-k]").forEach(x => { const on = x === h; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
       const fc = p.closest(".fc");
       if (p.closest(".cp-fi")) { fc.dataset.cpK = k; const r = fc.querySelector(".cp-rond"); if (r) r.style.setProperty("--cp", PAL[k]); return; }   /* fiche : gardé à « Enregistrer » */
@@ -254,7 +285,7 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
     /* le Planning redessiné : les couleurs tout de suite (avant l'affichage), le reste à l'image suivante */
     new MutationObserver(() => { try { charge(); if (QUI) peint(); } catch (e) {} plus_tard(); }).observe(E, { childList: true, subtree: true });
     /* la semaine voisine qu'on fait glisser : peinte dès qu'elle est fabriquée, avec ses rendez-vous à elle */
-    (window.__voisinDeco = window.__voisinDeco || []).push((f, j, rdv) => { charge(); if (QUI) peint(f, rdv); });
+    (window.__voisinDeco = window.__voisinDeco || []).push((f, j, rdv) => { charge(); if (QUI) { attribue(rdv); peint(f, rdv); } });
     /* la journée voisine (jour-glisse.js passe par __agAjuste pour la mettre à l'échelle) */
     const aj0 = window.__agAjuste;
     if (aj0 && !aj0.cp) { window.__agAjuste = p => { aj0(p); try { charge(); if (QUI && p && p.closest(".jg-voisine")) peint(p); } catch (e) {} }; window.__agAjuste.cp = 1; }
