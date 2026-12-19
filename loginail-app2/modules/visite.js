@@ -269,9 +269,9 @@
 /* Réglages */
 #E .vis .vz-reg .sw{flex:none;pointer-events:none}
 /* le noir autour, la bulle */
-#E .vis-trou{position:absolute;z-index:10;border-radius:24px;box-shadow:0 0 0 1000px rgba(24,20,20,.76);pointer-events:none;transition:all .45s cubic-bezier(.3,.8,.2,1)}
+#E .vis-trou{position:absolute;z-index:10;border-radius:24px;box-shadow:0 0 0 1000px rgba(24,20,20,.87);pointer-events:none;transition:all .45s cubic-bezier(.3,.8,.2,1)}   /* 19/12 soir : plus sombre (.76 → .87) : l'Accueil a plus de parties, la phrase ne se mélange plus au texte dessous */
 #E .vis-capte{position:absolute;inset:0;z-index:10;cursor:pointer}
-#E .vis-bulle{position:absolute;z-index:11;left:24px;right:24px;text-align:center;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55);transition:top .45s cubic-bezier(.3,.8,.2,1);pointer-events:none}
+#E .vis-bulle{position:absolute;z-index:11;left:18px;right:18px;padding:10px 12px 12px;border-radius:20px;background:rgba(24,20,20,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);text-align:center;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55);transition:top .45s cubic-bezier(.3,.8,.2,1);pointer-events:none}
 #E .vis-bulle h2{font:700 23px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;text-wrap:balance;margin:0;color:#fff}#E .vis-bulle p{text-wrap:balance;font-size:15.5px;margin:6px 0 0;line-height:1.4;opacity:.92}
 #E .vis-bulle.vz-entre h2,#E .vis-bulle.vz-entre p{animation:vis-entre .4s cubic-bezier(.2,.8,.2,1) both}#E .vis-bulle.vz-entre p{animation-delay:.06s}
 @keyframes vis-entre{from{opacity:0;transform:translateY(10px)}}
@@ -386,9 +386,10 @@
     return `<div class="vis-main">
  <section class="vz-page" data-p="acc">
   <div class="v-haut v-haut-acc"><div class="tete"><div><h1 style="--n:${titre.length}">${Gd(JL[a.getDay()])} <em>${jn(a)} ${ML[a.getMonth()]}</em></h1></div></div></div>
-  <div data-e="e-jour"><div class="ap"><div class="ap-sec"><h2>Ensuite</h2></div><div class="ap-carte"><div class="ap-quand ap-quand-min"><span class="ap-h">14 h</span><span class="ap-min"><small><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.3 1.6M3.8 6.6l3-2.8M20.2 6.6l-3-2.8M7 19.6l-1.6 1.8M17 19.6l1.6 1.8"/></svg>arrive dans</small><b>25 min</b></span></div><div class="ap-cli"><span class="ap-av">CG</span><div><b>Clara Girard</b><small>Pose gel, remplissage, 45 €</small></div></div><div class="ap-btns"><span class="ap-btn">Appeler</span><span class="ap-btn plein">Message</span></div></div><div class="ap-sec"><h2>Aujourd’hui</h2></div><div class="ap-carte"><div class="ap-res"><div><b>2 <small>sur 4</small></b><span>clientes</span></div><div><b>150 €</b><span>à encaisser</span></div><div><b>18 h</b><span>tu finis</span></div></div><div class="ap-frise" aria-hidden="true"><i class="fait" style="left:0.0%;width:calc(16.67% - 2px)"></i><i class="fait" style="left:22.22%;width:calc(16.67% - 2px)"></i><i class="" style="left:55.56%;width:calc(16.66% - 2px)"></i><i class="" style="left:83.33%;width:calc(16.67% - 2px)"></i><span class="ap-now" style="left:50.93%"></span></div><div class="ap-heures" aria-hidden="true"><span class="g" style="left:0%">9 h</span><span style="left:33.33%">12 h</span><span style="left:66.67%">15 h</span><span class="d" style="left:100%">18 h</span></div></div></div></div>
-  <div class="rv2-k"><b>Elles devraient revenir</b><small>3 clientes</small></div>
-  <div class="rv2-l" role="list">${rv("I", "Inès M.", 5, .8)}${rv("C", "Camille L.", 6, .7)}${rv("M", "Manon R.", 2, .95)}</div>
+  <div data-e="e-jour"><div class="ap"><div class="ap-sec"><h2>Ensuite</h2></div><div class="ap-carte"><div class="ap-quand ap-quand-min"><span class="ap-h">14 h</span><span class="ap-min"><small><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.3 1.6M3.8 6.6l3-2.8M20.2 6.6l-3-2.8M7 19.6l-1.6 1.8M17 19.6l1.6 1.8"/></svg>arrive dans</small><b>25 min</b></span></div><div class="ap-cli"><span class="ap-av">CG</span><div><b>Clara Girard</b><small>Pose gel, remplissage, 45 €</small></div></div><div class="ap-btns"><span class="ap-btn">Appeler</span><span class="ap-btn plein">Message</span></div></div></div></div><div data-e="e-auj"><div class="ap"><div class="ap-sec"><h2>Aujourd’hui</h2></div><div class="ap-carte"><div class="ap-res"><div><b>2 <small>sur 4</small></b><span>clientes</span></div><div><b>150 €</b><span>à encaisser</span></div><div><b>18 h</b><span>tu finis</span></div></div><div class="ap-frise" aria-hidden="true"><i class="fait" style="left:0.0%;width:calc(16.67% - 2px)"></i><i class="fait" style="left:22.22%;width:calc(16.67% - 2px)"></i><i class="" style="left:55.56%;width:calc(16.66% - 2px)"></i><i class="" style="left:83.33%;width:calc(16.67% - 2px)"></i><span class="ap-now" style="left:50.93%"></span></div><div class="ap-heures" aria-hidden="true"><span class="g" style="left:0%">9 h</span><span style="left:33.33%">12 h</span><span style="left:66.67%">15 h</span><span class="d" style="left:100%">18 h</span></div></div></div></div>
+  <div data-e="e-libre"><div class="pl-c"><b>Une place s’est libérée</b><span class="q">${Gd(JL[plus(a, 2).getDay()])} ${jn(plus(a, 2))} ${ML[plus(a, 2).getMonth()]} à 14 h 00</span><span class="p">Remplissage</span><small>Inès a annulé il y a 5 min</small><span class="pl-b vz-plb">Partager en story</span><span class="pl-non">Pas cette fois</span></div></div>
+  <div data-e="e-revenir"><div class="rv2-k"><b>Elles devraient revenir</b><small>3 clientes</small></div>
+  <div class="rv2-l" role="list">${rv("I", "Inès M.", 5, .8)}${rv("C", "Camille L.", 6, .7)}${rv("M", "Manon R.", 2, .95)}</div></div>
  </section>
  <section class="vz-page" data-p="ag">
   <div class="v-haut v-haut-ag"><div class="tete av-tete"><div><h1><span class="av-titre"><span>Semaine</span></span></h1></div></div>
@@ -462,7 +463,11 @@
      passent avec le Planning (on ne revient plus en arrière). Phrases réécrites : ce qu'elle vit, sans mot technique. */
   const ET = [
     ["acc", "nav-acc", "L’Accueil", "Chaque matin, ta journée t’attend ici."],
-    ["acc", "e-jour", "Ta journée", "Ta prochaine cliente, dans combien de temps elle arrive, et ce que tu encaisses aujourd’hui."],
+    /* 19/12 soir (Marie : « pour l'Accueil tu montres un seul truc, il y a pas que le carré de ta journée, genre la place qui s'est libérée ») */
+    ["acc", "e-jour", "Ta prochaine cliente", "Qui arrive, et dans combien de temps. Tu l’appelles ou tu lui écris d’un toucher."],
+    ["acc", "e-auj", "Ta journée", "Combien de clientes, ce que tu encaisses, et à quelle heure tu finis."],
+    ["acc", "e-libre", "Une place s’est libérée", "Une cliente annule ? Un toucher, et la place part dans ta story."],
+    ["acc", "e-revenir", "Elles devraient revenir", "Celles dont le remplissage approche. Un toucher pour leur proposer un rendez-vous."],
     ["ag", "nav-ag", "Le Planning", "Tous tes rendez-vous, semaine par semaine."],
     ["ag", "e-nuit", "Les réservations arrivent seules", "Une cliente réserve sur ton site, même à 23 h : c’est déjà dans ton planning."],
     ["ag", "e-att", "Ta liste d’attente", "Une cliente annule ? Celle qui attendait prend sa place."],
@@ -547,6 +552,8 @@
     qa(".vz-doigt").forEach(d => { if (!d.closest(".vz-st-feuille")) d.style.opacity = 0; });
   }
   const JOUE = {
+    "e-libre": () => { const c = q(".vis .pl-c") || q(".pl-c"), b = c.querySelector(".vz-plb"); c.style.animation = "none"; void c.offsetWidth; c.style.animation = ""; appuie(null, b, 1300); },
+    "e-revenir": () => { const r = q(".rv2-p"); if (r) appuie(null, r, 900); },
     "e-nuit": () => { const no = q(".vz-n1"), le = q(".vz-lea"); no.classList.remove("vz-vu"); le.classList.add("vz-cache2");
       tard(400, () => no.classList.add("vz-vu")); tard(1500, () => le.classList.remove("vz-cache2")); [700, 1700].forEach(t => tard(t, place)); },
     "e-att": () => { const A = q(".vz-at"); A.className = "vz-at"; tard(700, () => A.classList.add("vz-a1")); tard(2200, () => A.classList.add("vz-a2")); tard(3100, () => A.classList.add("vz-a3")); },
