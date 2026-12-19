@@ -1,4 +1,4 @@
-/* ===== D176 : « LA VISITE » (9 étapes) — validée par Marie le 01/12 ; refaite le 02/12 sur l'appli d'aujourd'hui =====
+/* ===== D176 : « LA VISITE » (9 étapes ; 14 depuis le 19/12 soir : les 5 ronds du bas en plus) — validée par Marie le 01/12 ; refaite le 02/12 sur l'appli d'aujourd'hui =====
    Maquette d'origine (phrases, ordre) : site/idees/accueil-1er-jour-2911/visite.html.
    Marie (30/11) : « il faut qu'elle se projette », « fais comme si elle était bête ».
    Quand : juste après l'inscription (1re page D170 → e-mail ou Apple → code → son Accueil), UNE fois :
@@ -456,16 +456,25 @@
   }
 
   /* ---------- les 9 étapes : [page, partie, titre, phrase] ---------- */
+  /* 19/12 soir (Marie : « mets le rond Accueil en bas et tu montres sa journée ; ensuite le rond Planning et tu montres le planning ;
+     on comprend pas où est quoi » ; « mets-toi dans la peau d'une prothésiste qui démarre ») : avant chaque partie de l'appli,
+     on éclaire SON rond dans la barre du bas (« nav-… ») et le doigt le touche ; puis ce qu'il y a dedans. Les dispos par message
+     passent avec le Planning (on ne revient plus en arrière). Phrases réécrites : ce qu'elle vit, sans mot technique. */
   const ET = [
-    ["acc", "e-jour", "Ta journée", "Ici, ton prochain rendez-vous et ce que tu vas gagner."],
-    ["ag", "e-nuit", "Avec ton site, on réserve même la nuit", "La réservation arrive toute seule dans ta semaine."],
+    ["acc", "nav-acc", "L’Accueil", "Chaque matin, ta journée t’attend ici."],
+    ["acc", "e-jour", "Ta journée", "Ta prochaine cliente, dans combien de temps elle arrive, et ce que tu encaisses aujourd’hui."],
+    ["ag", "nav-ag", "Le Planning", "Tous tes rendez-vous, semaine par semaine."],
+    ["ag", "e-nuit", "Les réservations arrivent seules", "Une cliente réserve sur ton site, même à 23 h : c’est déjà dans ton planning."],
     ["ag", "e-att", "Ta liste d’attente", "Une cliente annule ? Celle qui attendait prend sa place."],
+    ["ag", "e-md", "Tes dispos par message", "Tu touches tes heures libres…"],
+    ["cl", "nav-cl", "Tes clientes", "Chaque cliente a sa fiche."],
     ["cl", "e-notes", "Tu te souviens de tout", "Son métier, son chat, son café : un toucher, c’est noté."],
     ["cl", "e-sms", "Plus de lapins", "La veille, <b>le SMS de rappel part tout seul</b>."],
+    ["si", "nav-si", "Mon site", "Ta vitrine : tes clientes y réservent."],
     ["si", "e-site", "Ton site, à ton image", "En-tête, fond, écriture, charms : touche, ça change sur ton site."],
     ["si", "e-story", "Tes dispos en story", "Un toucher : l’image de ta story est enregistrée."],
-    ["ag", "e-md", "Tes dispos par message", "Tu touches tes heures libres…"],
-    ["re", "e-reg", "Tes règles", "Ici, acompte, rappels, fidélité : tu choisis."]].map(e => e.map(s => s.replace(/ ([:?!])/g, " $1")));
+    ["re", "nav-re", "Réglages", "Ton appli, à ta façon."],
+    ["re", "e-reg", "Tes règles", "Acompte, rappels, fidélité : tu choisis."]].map(e => e.map(s => s.replace(/ ([:?!])/g, " $1")));
 
   let V = null;   /* la visite ouverte : { o (le calque), n (l'étape), cible (partie éclairée si autre que celle de l'étape), mins, boucle } */
   const q = s => V.o.querySelector(s), qa = s => [...V.o.querySelectorAll(s)];
@@ -592,9 +601,13 @@
   function etape(i) {
     const avant = V.n >= 0 ? ET[V.n][0] : null; V.n = i; const [p, id, t, tx] = ET[i], m = q(".vis-main");
     V.mins.forEach(clearTimeout); V.mins = []; finIG();
-    if (p !== avant) { montre(p); m.style.scrollBehavior = "auto"; m.scrollTop = 0; m.style.scrollBehavior = ""; }
+    const haut = () => { m.style.scrollBehavior = "auto"; m.scrollTop = 0; m.style.scrollBehavior = ""; };
+    const rond = id.indexOf("nav-") === 0 && q(`[data-e="${id}"]`);
+    if (rond) {   /* le rond de la barre du bas : éclairé, le doigt le touche, la page change dessous */
+      if (p !== avant) appuie(null, rond, 650, () => { montre(p); haut(); place(); }); else montre(p);
+    } else if (p !== avant) { montre(p); haut(); }
     const b = q(".vis-bulle"); b.querySelector("h2").textContent = t; b.querySelector("p").innerHTML = tx;   /* 18/12 : des mots en gras (<b>), textes écrits ici seulement */ b.querySelector("p").style.opacity = ""; b.classList.remove("vz-entre"); void b.offsetWidth; b.classList.add("vz-entre");
-    vise(id);
+    if (!rond) vise(id);
     if (JOUE[id]) JOUE[id]();
     place(); setTimeout(place, 350);
   }
@@ -604,6 +617,7 @@
     if (V || !document.getElementById("E")) return;
     const o = document.createElement("div"); o.className = "vis"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "La visite de l’appli");
     o.innerHTML = fausse(); E.appendChild(o);
+    o.querySelectorAll("nav.ong [data-n]").forEach(b => { b.dataset.e = "nav-" + b.dataset.n; });   /* les ronds du bas, éclairés à leur tour */
     V = { o, n: -1, cible: null, mins: [], boucle: 0 };
     Object.assign(q(".vis-trou").style, { left: "50%", top: "50%", width: "2px", height: "2px" });
     q(".vis-capte").onclick = () => { if (!V || V.n < 0) return; V.n < ET.length - 1 ? etape(V.n + 1) : ferme(); };   /* elle touche n'importe où : ça avance ; après la 8e, son Accueil */
