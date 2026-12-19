@@ -222,18 +222,17 @@
         /* 28/11 (Marie : « fais comme toutes les applications ») : « Passer » en haut à droite, « Je n'ai pas de lien » en petit sous le bouton */
         ? '<button class="po-lien" data-po="zero">Je n’ai pas de lien</button>'
         : '<button class="po-lien" data-po="zero">Je n’ai pas de lien : je commence de zéro</button>'}</div></div>`; },
-    /* 19/12 soir (Marie, D346 : « le lien à coller ne sert plus », « elle doit commencer de 0 ») : un seul écran, le nom de son salon, son adresse, son téléphone ;
-       ses prestations et ses horaires viennent des premiers pas. Puis « Choisis ton style » (Personnaliser). */
-    salon: () => { const b = brouillon() || {}, P = SD.prestas(), H0 = SD.hor(), pr = SD.prenom(), D = ESSAI && !b.nom;
-      return `<div class="po po-lienE po-lienT po-salon"><div class="po-tete"><button class="po-retour" data-po="retour-appli" aria-label="Retour">‹</button></div>
-      <h2 class="po-n sd-h">Ton salon</h2><p class="sd-p0">${P.length && H0 ? "Tes prestations et tes horaires sont déjà dans ton site. Il manque juste ça." : P.length ? "Tes prestations sont déjà dans ton site. Il manque juste ça." : "Trois choses, puis tu choisis ton style."}</p>
-      <div class="sd-ch"><label for="po-sn">Le nom de ton salon</label><div class="po-champ"><input id="po-sn" autocomplete="organization" autocapitalize="words" enterkeyhint="next" placeholder="Nails by ${esc(pr || "Léa")}" value="${esc(b.nom || (D ? "Nails by " + (pr || "Léa") : ""))}"></div></div>
-      <div class="sd-ch"><label for="po-sa">Ton adresse</label><div class="po-champ"><input id="po-sa" autocomplete="off" autocorrect="off" enterkeyhint="next" placeholder="N°, rue, code postal et ville" value="${esc(b.rue ? `${b.rue}, ${b.cp || ""} ${b.ville || ""}`.trim() : D ? "12 rue de la Paix, 75002 Paris" : "")}"></div><div class="sd-sug" id="po-sug" role="listbox"></div></div>
-      <div class="sd-ch"><label for="po-st">Ton téléphone</label><div class="po-champ"><input id="po-st" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="done" placeholder="06 00 00 00 00" value="${esc(b.telephone || (D ? "06 39 98 00 44" : ""))}"></div></div>
-      <div class="po-err" role="alert"></div>
-      <div class="po-bas"><button class="po-btn nacre" data-po="salon-ok">Choisir mon style</button></div></div>`; },
+    /* 19/12 soir (Marie, D346) : la création SANS lien, en 7 petites étapes (une question à la fois), son site qui se remplit en direct en haut */
+    salon: () => { setTimeout(crRend, 0);
+      return `<div class="po po-cree"><div class="cr-tete"><button class="cr-r" data-po="cr-retour" aria-label="Retour">‹</button><div class="cr-prog"><span></span><i><b></b></i></div><button class="cr-x" data-po="retour-appli" aria-label="Fermer">×</button></div>
+      <div class="cr-ap"></div><div class="cr-q"></div>
+      <div class="po-bas"><button class="po-btn nacre" data-po="cr-ok">Suivant</button><button class="po-lien cr-tard" data-po="cr-tard">Plus tard</button></div></div>`; },
     prepare: () => { const s = lis(); if (s.salon) { const q = new URLSearchParams({ p: "perso", sa: String(sat()), t: Date.now() });
-        return `<div class="po po-prep"><div class="po-pont"><iframe title="Choisis ton style" src="${SITE}appli-pont.html?${q}${SD.ap()}"></iframe></div></div>`; }
+        /* 19/12 soir (Marie : « Ton site arrive, est-ce qu'il y a quelque chose de mieux ? ») : pas d'écran d'attente ; SON site reste là, en grand,
+           pendant que Personnaliser arrive dessous, puis il s'efface */
+        setTimeout(attendStyle, 0);
+        return `<div class="po po-prep"><div class="po-pont"><iframe title="Choisis ton style" src="${SITE}appli-pont.html?${q}${SD.ap()}"></iframe></div>
+          <div class="cr-attend"><div class="cr-at-t">Ton site est prêt.<br>Maintenant, ton style.</div>${mini(brouillon() || {}, false)}</div></div>`; }
       const q = new URLSearchParams({ p: s.zero ? "zero" : "creer", po: "1", sat: String(sat()), t: Date.now() }); if (s.lien && !s.zero) q.set("lien", s.lien); if (ESSAI) q.set("demo", "1");   /* essai : pas de vraie lecture de lien (payante) */
       return `<div class="po po-prep"><div class="po-pont"><iframe title="On prépare ton site" src="${SITE}appli-pont.html?${q}"></iframe></div></div>`; },
     plustard: () => `<div class="po po-tard"><div class="po-logo"><i></i>LOGINAIL</div>
@@ -419,44 +418,54 @@
     ap: () => { try { const cs = getComputedStyle(document.documentElement), h = k => (cs.getPropertyValue(k).trim().match(/^#([0-9a-f]{6})$/i) || [])[1];
       const l = [h("--v-acc"), h("--v-fonce"), h("--v-h2"), h("--v-doux")]; return l.every(Boolean) ? "&ap=" + l.join(".") : ""; } catch (e) { return ""; } },
   };
-  const ecranSD = () => { const P = SD.prestas(), hor = SD.hor(), pr = SD.prenom();
-    const L = (P.length ? P : [{ nom: "Pose gel", prix: 55 }, { nom: "Remplissage", prix: 45 }, { nom: "Semi-permanent mains", prix: 30 }]).slice(0, 4);
-    const eur = v => +v > 0 ? `${String(+v).replace(".", ",")} €` : "", nom = pr ? `Nails by ${pr}` : "Ton salon";
+  /* --- son site en petit (le même pour « Mon site » et pendant la création) : sa photo, son nom, ses prestations avec des photos, ses horaires,
+         ses infos, « Avant votre rendez-vous ». Ce qui manque encore est écrit en gris. Photos de départ : celles de Loginail (jamais un visage). --- */
+  const PH0 = IMG + "g-french-amande.webp", PHP = ["g-classique", "g-cerise-amande", "g-ombre-blanc", "g-beige-coffin", "g-bordeaux-court", "g-stiletto-nude"].map(n => IMG + n + ".webp");
+  const AVANT0 = ["Venez sans vernis ni semi-permanent, ou réservez une dépose en même temps.", "Ne coupez pas vos ongles avant une pose.", "Une allergie ? Dites-le-moi avant le rendez-vous.", "Une idée de modèle ? Envoyez-moi votre inspi en photo."];
+  const eur = v => +v > 0 ? `${String(+v).replace(".", ",")} €` : "";
+  const noteFr = n => (+n).toFixed(1).replace(".", ",");
+  const mini = (b, vit) => { const P = SD.prestas(), hor = SD.hor(), L = (P.length ? P : [{ nom: "Pose gel", prix: 55 }, { nom: "Remplissage", prix: 45 }, { nom: "Semi-permanent mains", prix: 30 }]).slice(0, 4);
+    const ph = (b.photos && b.photos[0] && b.photos[0].url) || PH0, pr = SD.prenom(), nom = b.nom || (pr ? `Nails by ${pr}` : "Ton salon");
+    const g = (v, t) => v ? esc(v) : `<span class="sp-g">${t}</span>`, adr = [b.rue, [b.cp, b.ville].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    return `<div class="sp${vit ? " sp-vit" : ""}"><div class="sp-in">
+      <div class="sp-haut" data-k="photo"><img src="${esc(ph)}" alt=""></div>
+      <div class="sp-carte" data-k="nom"><b class="sp-nom"${vit ? ` data-nom="${esc(nom)}"` : ""}>${vit ? "" : g(b.nom, nom)}</b>
+        <div class="sp-et" data-k="avis">${b.note ? `<i>★★★★★</i> ${noteFr(b.note)}, ${b.nbAvis || 0} avis Google` : vit ? "" : `<span class="sp-g">Tes avis Google</span>`}</div><span class="sp-res">Réserver</span></div>
+      <div class="sp-sec" data-k="presta"><small>Prestations</small>${L.map((p, i) => `<div class="sp-l"><img src="${PHP[i % PHP.length]}" alt=""><span>${esc(p.nom)}</span><b>${eur(p.prix)}</b></div>`).join("")}</div>
+      ${hor ? `<div class="sp-sec" data-k="hor"><small>Horaires</small><p>${esc(hor)}</p></div>` : ""}
+      <div class="sp-sec" data-k="infos"><small>Infos pratiques</small><p data-k="adr">${g(adr, "Ton adresse")}</p><p data-k="tel">${g(b.telephone, "Ton téléphone")}</p><p data-k="ig">${g(b.insta, "Ton Instagram")}</p></div>
+      <div class="sp-sec" data-k="avant"><small>Avant votre rendez-vous</small>${(b.avantRdv || AVANT0).map((x, i) => `<p class="sp-av"><i>${i + 1}</i>${esc(x)}</p>`).join("")}</div>
+      </div>${vit ? `<div class="sp-notif"><i>✓</i><span>Nouvelle réservation<em>Léa, samedi 14 h, ${esc(L[0].nom)}</em></span></div>` : ""}</div>`; };
+
+  /* --- « Mon site » sans site : son site, clair (plus de téléphone noir), qui se remplit puis défile ; une réservation tombe --- */
+  const ecranSD = () => { const P = SD.prestas(), hor = SD.hor();
     setTimeout(() => monte(E.querySelector(".vue.on .sd-bienv")), 0);
     return `<div class="po po-bienv po-dansvue sd-bienv"><div class="sd-titre"><h2 class="sd-h">Ton site,<br>prêt en 1 minute</h2>
-      <p class="sd-p">${P.length && hor ? "Tes prestations et tes horaires sont déjà dedans. Il te reste ton nom et ton style." : P.length ? "Tes prestations sont déjà dedans. Il te reste ton nom et ton style." : "Ton nom, ton adresse, ton style : c’est tout."}</p></div>
-      <div class="sd-scene"><div class="sd-tel" role="img" aria-label="Ton site se crée avec tes prestations et tes horaires"><div class="sd-di"></div><div class="sd-ec">
-        <div class="sd-fond"></div>
-        <img class="sd-c sd-c1" src="${IMG}c-o-noeud.webp" alt=""><img class="sd-c sd-c2" src="${IMG}c-o-coeurchrome.webp" alt=""><img class="sd-c sd-c3" src="${IMG}c-o-perle.webp" alt="">
-        <div class="sd-carte"><b class="sd-nom" data-nom="${esc(nom)}"></b><span class="sd-res">Réserver</span></div>
-        <div class="sd-liste"><small>Prestations</small>${L.map(p => `<div class="sd-l"><span>${esc(p.nom)}</span><b>${eur(p.prix)}</b></div>`).join("")}</div>
-        ${hor ? `<div class="sd-hor"><small>Horaires</small><span>${esc(hor)}</span></div>` : ""}
-        <div class="sd-notif"><i>✓</i><span>Nouvelle réservation<em>Léa, samedi 14 h, ${esc(L[0].nom)}</em></span></div>
-      </div></div></div>
+      <p class="sd-p">${P.length && hor ? "Tes prestations et tes horaires sont déjà dedans. Il te reste ton nom, ta photo et ton style." : P.length ? "Tes prestations sont déjà dedans. Il te reste ton nom, ta photo et ton style." : "Ton nom, ta photo, ton style : on le fait ensemble."}</p></div>
+      <div class="sd-scene" role="img" aria-label="Ton site se crée avec tes prestations et tes horaires">${mini(brouillon() || {}, true)}</div>
       <div class="po-bas"><button class="po-btn nacre" data-po="site-creer">Créer mon site</button></div></div>`; };
   function monte(z) {
     if (!z || z.dataset.anime) return; z.dataset.anime = "1";
-    const ec = $(".sd-ec", z), nom = $(".sd-nom", z), N = nom.dataset.nom, tel = $(".sd-tel", z), sc = $(".sd-scene", z);
-    const parts = [$(".sd-liste small", z), ...z.querySelectorAll(".sd-l"), $(".sd-hor", z)].filter(Boolean);
-    const ajuste = () => { if (!z.isConnected) return removeEventListener("resize", ajuste); tel.style.zoom = ""; const k = Math.min(1, (sc.clientHeight - 6) / tel.offsetHeight); tel.style.zoom = k > .3 ? k.toFixed(3) : ""; };
-    ajuste(); requestAnimationFrame(ajuste); addEventListener("resize", ajuste);
+    const sp = $(".sp", z), inn = $(".sp-in", z), nom = $(".sp-nom", z), N = nom.dataset.nom;
+    const parts = [$(".sp-haut", z), $(".sp-carte", z), ...z.querySelectorAll(".sp-sec")];
     let tour = 0;
     const tourne = async () => { const t = ++tour, stop = () => !z.isConnected || t !== tour;
-      ec.className = "sd-ec"; nom.textContent = ""; parts.forEach(p => p.classList.remove("on"));
-      if (RM()) { nom.textContent = N; ec.classList.add("f1", "f2", "f4"); parts.forEach(p => p.classList.add("on")); return; }
-      await dort(400); if (stop()) return; ec.classList.add("f1");   /* le fond et la carte */
-      await dort(380); ec.classList.add("tape");
-      for (let k = 1; k <= N.length; k++) { if (stop()) return; nom.textContent = N.slice(0, k); await dort(60); }   /* son nom s'écrit */
-      ec.classList.remove("tape"); await dort(220);
-      for (const p of parts) { if (stop()) return; p.classList.add("on"); await dort(280); }   /* ses prestations, puis ses horaires */
-      await dort(150); if (stop()) return; ec.classList.add("f2");   /* les charms */
-      await dort(800); if (stop()) return; ec.classList.add("f3");   /* une cliente touche « Réserver »… */
-      await dort(420); if (stop()) return; ec.classList.add("f4");   /* … et la réservation tombe */
-      await dort(3200); if (stop()) return; ec.classList.add("sort");
-      await dort(420); if (stop()) return; tourne(); };
-    tel.addEventListener("click", () => tourne());
+      sp.className = "sp sp-vit"; inn.style.transition = "none"; inn.style.transform = ""; nom.textContent = ""; parts.forEach(p => p.classList.remove("on"));
+      if (RM()) { nom.textContent = N; parts.forEach(p => p.classList.add("on")); sp.classList.add("f4"); return; }
+      await dort(350); if (stop()) return;
+      parts[0].classList.add("on"); await dort(450); parts[1].classList.add("on"); await dort(300); sp.classList.add("tape");   /* sa photo, la carte… */
+      for (let k = 1; k <= N.length; k++) { if (stop()) return; nom.textContent = N.slice(0, k); await dort(55); }   /* … son nom s'écrit */
+      sp.classList.remove("tape"); await dort(250);
+      for (const p of parts.slice(2)) { if (stop()) return; p.classList.add("on"); await dort(320); }   /* ses prestations, ses horaires… */
+      const bas = Math.max(0, inn.scrollHeight - sp.clientHeight);
+      if (bas) { const d = Math.min(3200, 600 + bas * 6); inn.style.transition = `transform ${d}ms cubic-bezier(.45,0,.3,1)`; inn.style.transform = `translateY(${-bas}px)`; await dort(d + 600); }   /* on descend son site */
+      if (stop()) return; inn.style.transition = "transform .8s cubic-bezier(.45,0,.3,1)"; inn.style.transform = ""; await dort(900); if (stop()) return;
+      sp.classList.add("f3"); await dort(400); if (stop()) return; sp.classList.add("f4");   /* une cliente réserve */
+      await dort(3000); if (stop()) return; sp.classList.add("sort"); await dort(420); if (stop()) return; tourne(); };
+    sp.addEventListener("click", () => tourne());
     tourne();
   }
+
   let SDadr = null, tSD;
   E.addEventListener("input", ev => { if (ev.target.id !== "po-sa") return; const c = ev.target, v = c.value.trim(), z = $("#po-sug", E); SDadr = null; clearTimeout(tSD);
     if (!z) return; if (v.length < 4) { z.innerHTML = ""; return; }
@@ -465,65 +474,158 @@
       z.innerHTML = l.map((f, n) => `<button type="button" role="option" data-sdadr="${n}"><b>${esc(f.properties.name)}</b><small>${esc(f.properties.postcode)} ${esc(f.properties.city)}</small></button>`).join("");
       z.onclick = e => { const b = e.target.closest("[data-sdadr]"); if (!b) return; const f = l[+b.dataset.sdadr], p = f.properties; c.value = `${p.name}, ${p.postcode} ${p.city}`;
         SDadr = { txt: c.value, o: { rue: p.name, cp: p.postcode, ville: p.city, position: { latitude: f.geometry.coordinates[1], longitude: f.geometry.coordinates[0] } } };
-        z.innerHTML = ""; const t = $("#po-st", E); if (t && !t.value) t.focus(); else c.blur(); }; }, 200); });
-  function salonOk() { const g = id => (($(id, E) || {}).value || "").trim(), n = g("#po-sn"), a = g("#po-sa"), t = g("#po-st"), err = $(".po-err", E);
-    if (!n) { err.textContent = "Écris le nom de ton salon."; $("#po-sn", E).focus(); return; }
-    if (t && t.replace(/\D/g, "").length < 10) { err.textContent = "Ton numéro n’a pas l’air complet."; $("#po-st", E).focus(); return; }
-    const b = Object.assign({ source: "main", nom: "", prenom: "", rue: "", cp: "", ville: "", telephone: "", position: null, placeId: "", lienGoogle: "", horaires: null, note: null, nbAvis: 0, avis: [], photos: [], prestations: [] },
-      brouillon() || {}, { nom: n, telephone: t });
-    if (a) { if (SDadr && SDadr.txt === a) Object.assign(b, SDadr.o); else { const m = a.match(/^(.*?),?\s*(\d{5})\s+(.+)$/); Object.assign(b, { rue: m ? m[1] : a, cp: m ? m[2] : "", ville: m ? m[3] : "", position: null }); } }
+        z.innerHTML = ""; c.blur(); const ad = $('.cr-ap [data-k="adr"]', E); if (ad) { ad.textContent = c.value; ad.classList.remove("sp-gris"); } }; }, 200); });
+  /* --- la création en 7 étapes : une question à la fois, « Plus tard » pour tout sauf le nom, son site se remplit en haut --- */
+  const ETS = [
+    { k: "nom", t: "Le nom de ton salon", s: "Il s’affiche en grand en haut de ton site." },
+    { k: "photo", t: "Ta plus belle photo", s: "Elle sera tout en haut de ton site. Une pose dont tu es fière." },
+    { k: "adr", t: "Ton adresse", s: "Pour le plan et l’itinéraire de tes clientes." },
+    { k: "tel", t: "Ton téléphone", s: "Tes clientes pourront t’appeler ou t’écrire." },
+    { k: "ig", t: "Ton Instagram", s: "Tes clientes voient tes poses et peuvent te suivre." },
+    { k: "avis", t: "Tu as des avis Google ?", s: "Ta note s’affiche sur ton site : c’est ce qui rassure le plus une nouvelle cliente." },
+    { k: "avant", t: "Avant le rendez-vous", s: "Ce que tes clientes lisent avant de venir. Touche une phrase pour l’enlever." },
+  ];
+  const CR = { i: 0, b: null, avis: "", av: null };
+  const crDepart = () => {
+    CR.b = Object.assign({ source: "main", nom: "", prenom: "", rue: "", cp: "", ville: "", telephone: "", position: null, placeId: "", lienGoogle: "", horaires: null, note: null, nbAvis: 0, avis: [], photos: [], prestations: [] }, brouillon() || {});
+    if (ESSAI && !CR.b.nom) Object.assign(CR.b, { nom: "Nails by " + (SD.prenom() || "Léa") });
+    CR.i = 0; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); };
+  function crApercu(k) { const ap = $(".cr-ap", E); if (!ap) return; ap.innerHTML = mini(CR.b, false);
+    const el = ap.querySelector(`[data-k="${k}"]`), inn = ap.querySelector(".sp-in"), sp = ap.querySelector(".sp"); if (!el) return;
+    const sec = el.closest(".sp-sec,.sp-carte,.sp-haut") || el; el.classList.add("sp-ici");
+    const y = k === "nom" || k === "photo" ? 0 : Math.max(0, Math.min(sec.offsetTop - 14, inn.scrollHeight - sp.clientHeight)); inn.style.transform = `translateY(${-y}px)`; }
+  function crRend() { const e = ETS[CR.i], b = CR.b, q = $(".cr-q", E); if (!q) return;
+    const pc = $(".po-cree", E); if (pc) pc.className = "po po-cree k-" + e.k;
+    $(".cr-prog span", E).textContent = `${CR.i + 1} sur ${ETS.length}`; $(".cr-prog b", E).style.width = ((CR.i + 1) / ETS.length * 100) + "%";
+    const ok = $('[data-po="cr-ok"]', E), tard = $(".cr-tard", E); tard.hidden = e.k === "nom" || (e.k === "avis" && CR.avis !== "oui");
+    ok.textContent = CR.i === ETS.length - 1 ? "Choisir mon style" : "Suivant"; ok.hidden = e.k === "avis" && CR.avis !== "oui";
+    const champ = (id, v, at) => `<div class="po-champ cr-champ">${at ? '<span class="cr-at">@</span>' : ""}<input id="${id}" value="${esc(v || "")}" ${e.k === "tel" ? 'type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"' : e.k === "adr" ? 'autocomplete="off" autocorrect="off" placeholder="N°, rue, code postal et ville"' : e.k === "ig" ? 'autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ton.instagram"' : e.k === "avis" ? 'type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="Colle le lien de ta fiche Google"' : 'autocapitalize="words" autocomplete="organization" placeholder="Nails by Léa"'} enterkeyhint="next"></div>`;
+    let h = `<h2 class="sd-h cr-t">${e.t}</h2><p class="cr-s">${e.s}</p>`;
+    if (e.k === "nom") h += champ("cr-v", b.nom);
+    if (e.k === "photo") h += `<label class="cr-photo"><input type="file" accept="image/*" id="cr-f"><img src="${esc((b.photos[0] && b.photos[0].url) || PH0)}" alt=""><span>${b.photos.length ? "Changer de photo" : "Choisir dans mes photos"}</span></label>${b.photos.length ? "" : '<p class="cr-note">Plus tard : une photo Loginail en attendant.</p>'}`;
+    if (e.k === "adr") h += champ("po-sa", b.rue ? `${b.rue}, ${b.cp || ""} ${b.ville || ""}`.trim() : "") + '<div class="sd-sug" id="po-sug" role="listbox"></div>';
+    if (e.k === "tel") h += champ("cr-v", b.telephone);
+    if (e.k === "ig") h += champ("cr-v", String(b.insta || "").replace(/^@/, ""), true);
+    if (e.k === "avis") h += `<div class="cr-oui"><button class="${CR.avis === "oui" ? "on" : ""}" data-po="cr-avis-oui">Oui, j’en ai</button><button data-po="cr-avis-non">Pas encore</button></div>`
+      + (CR.avis === "oui" ? champ("cr-v", b.lienGoogle) + '<p class="cr-note">Sur Google Maps : ouvre ta fiche, touche « Partager », puis « Copier le lien ».</p>' : "");
+    if (e.k === "avant") h += `<div class="cr-av">${CR.av.map((a, i) => `<button class="${a.on ? "on" : ""}" data-cr-av="${i}"><i></i><span>${esc(a.x)}</span></button>`).join("")}</div>`;
+    h += '<div class="po-err" role="alert"></div>';
+    q.innerHTML = h; q.classList.remove("cr-in"); void q.offsetWidth; q.classList.add("cr-in");
+    crApercu(e.k === "avant" ? "avant" : e.k === "avis" ? "avis" : e.k);
+    const f = $("#cr-f", E); if (f) f.onchange = crPhoto;
+    const v = $("#cr-v", E) || $("#po-sa", E); if (v && !matchMedia("(hover:none)").matches) setTimeout(() => v.focus(), 60); }
+  /* ce qu'elle tape s'écrit tout de suite sur son site */
+  E.addEventListener("input", ev => { if (PO.ecran !== "salon" || !CR.b) return; const k = ETS[CR.i].k, v = ev.target.value || "";
+    const t = k === "nom" ? ".sp-nom" : k === "tel" ? '[data-k="tel"]' : k === "ig" ? '[data-k="ig"]' : k === "adr" ? '[data-k="adr"]' : ""; const el = t && $(".cr-ap " + t, E); if (!el) return;
+    el.textContent = v.trim() ? (k === "ig" ? "@" + v.trim().replace(/^@/, "") : v.trim()) : ({ nom: "Ton salon", tel: "Ton téléphone", ig: "Ton Instagram", adr: "Ton adresse" })[k]; el.classList.toggle("sp-gris", !v.trim()); });
+  E.addEventListener("click", ev => { const a = ev.target.closest("[data-cr-av]"); if (!a || !CR.av) return; const x = CR.av[+a.dataset.crAv]; x.on = !x.on; a.classList.toggle("on", x.on);
+    CR.b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); crApercu("avant"); });
+  function crPhoto() { const f = this.files && this.files[0]; if (!f) return; const err = $(".po-err", E), u = URL.createObjectURL(f), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1200 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      CR.b.photos = [{ url: c.toDataURL("image/jpeg", .82), auteurs: [] }].concat((CR.b.photos || []).slice(1)); crRend(); };
+    im.onerror = () => { err.textContent = "Cette photo ne s’ouvre pas. Essaie une autre."; }; im.src = u; }
+  async function crOk(passe) { const e = ETS[CR.i], b = CR.b, err = $(".po-err", E), v = (($("#cr-v", E) || $("#po-sa", E) || {}).value || "").trim();
+    if (!passe) {
+      if (e.k === "nom") { if (!v) { err.textContent = "Écris le nom de ton salon."; return; } b.nom = v; }
+      if (e.k === "adr" && v) { if (SDadr && SDadr.txt === v) Object.assign(b, SDadr.o); else { const m = v.match(/^(.*?),?\s*(\d{5})\s+(.+)$/); Object.assign(b, { rue: m ? m[1] : v, cp: m ? m[2] : "", ville: m ? m[3] : "", position: null }); } }
+      if (e.k === "tel" && v) { if (v.replace(/\D/g, "").length < 10) { err.textContent = "Ton numéro n’a pas l’air complet."; return; } b.telephone = v; }
+      if (e.k === "ig" && v) b.insta = "@" + v.replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "");
+      if (e.k === "avis" && CR.avis === "oui") { if (!/^https?:\/\//.test(v)) { err.textContent = "Colle d’abord le lien de ta fiche Google."; return; }
+        b.lienGoogle = v; const ok = $('[data-po="cr-ok"]', E); ok.disabled = true; ok.textContent = "Je lis tes avis…";
+        let g = null; try { g = ESSAI ? { note: 4.9, nbAvis: 48, avis: [], placeId: "", lienGoogle: v } : (await sb.functions.invoke("lire-fiche", { body: { lien: v } })).data; } catch (x) { console.warn(x); }
+        ok.disabled = false;
+        if (!(g && !g.erreur && g.note)) { crRend(); $(".po-err", E).textContent = "Je n’ai pas trouvé tes avis avec ce lien. Vérifie-le, ou touche « Plus tard »."; return; }
+        Object.assign(b, { note: g.note, nbAvis: g.nbAvis || 0, sourceAvis: g.sourceAvis || "Google", avis: (g.avis || []).filter(a => a && a.texte).map(a => ({ auteur: a.auteur, note: a.note, texte: a.texte })), placeId: g.placeId || b.placeId, lienGoogle: g.lienGoogle || v });
+        crApercu("avis"); await dort(800); }
+      if (e.k === "avant") b.avantRdv = CR.av.filter(y => y.on).map(y => y.x);
+    }
+    if (CR.i < ETS.length - 1) { CR.i++; return crRend(); }
+    crFini(); }
+  async function crFini() { const b = CR.b;
+    /* pas de photo (« Plus tard ») : la photo Loginail en attendant, comme l'écran le dit (jamais une case vide sur son site) */
+    if (!(b.photos || []).length) try { const bl = await (await fetch(PH0)).blob(); b.photos = [{ url: await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(bl); }), auteurs: [], loginail: true }]; } catch (e) {}
     if (!(b.prestations || []).length) b.prestations = SD.prestas().map(p => ({ nom: p.nom, prix: +p.prix || 0, duree: p.duree }));
     if (b.prestations.length) b.tarifsVerifies = true;
     const pr = SD.prenom(); if (pr) b.prenom = pr;
-    try { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (e) { console.error(e); } finally { window.__pasSync = 0; }
-    document.activeElement && document.activeElement.blur && document.activeElement.blur();
+    try { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (e) { console.error(e); $(".po-err", E).textContent = "Ta photo est trop lourde pour ce téléphone. Essaie une autre."; return; } finally { window.__pasSync = 0; }
     note({ salon: 1, zero: false, lien: "", erreur: "" }); montre("prepare"); }
+  /* pendant que Personnaliser arrive : son site reste à l'écran (2 chargements : la page de passage, puis Personnaliser) */
+  function attendStyle() { const f = $(".po-pont iframe", E), w = $(".cr-attend", E); if (!f || !w) return; let n = 0;
+    const part = () => { if (!w.isConnected) return; w.classList.add("part"); setTimeout(() => w.remove(), 500); };
+    f.addEventListener("load", () => { if (++n >= 2) setTimeout(part, 700); }); setTimeout(part, 9000); }
 
   { const st = document.createElement("style"); st.textContent = `
-/* ===== 19/12 soir (D346) : Mon site sans site, son site qui se monte ; l'écran « Ton salon » ===== */
+/* ===== 19/12 soir (D346) : son site en petit (Mon site sans site, la création en étapes) ===== */
 html #E .sd-bienv{align-items:center;text-align:center}html #E .sd-bienv .po-bas{width:100%;align-self:stretch}
 html #E .sd-titre{flex:none;text-align:center;width:100%}
 html #E .po .sd-h,html #E .po-bienv .sd-h,html #E.ouv-m .po .sd-h{font:700 30px/1.08 LoginailTitre,Jost,sans-serif!important;font-style:normal!important;color:#22355B!important;-webkit-text-fill-color:#22355B!important;background:none!important;animation:none!important;white-space:normal!important;letter-spacing:-.01em!important;margin:0!important;text-wrap:balance}
-html #E .po-salon .sd-h{font-size:34px!important;text-align:left}
-html #E .po .sd-p{font-size:14.5px;line-height:1.45;color:#5B6475;margin:9px auto 0;max-width:310px;text-wrap:balance}
-html #E .po .sd-p0{font-size:14.5px;color:#5B6475;margin-top:8px}
-html #E .sd-scene{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;margin:10px 0 4px}
-html #E .sd-tel{position:relative;flex:none;width:188px;height:388px;border-radius:38px;background:#111;padding:6px;box-shadow:0 30px 50px -26px rgba(31,49,87,.6);cursor:pointer;-webkit-tap-highlight-color:transparent}
-html #E .sd-di{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:56px;height:17px;border-radius:10px;background:#111;z-index:9}
-html #E .sd-ec{position:relative;width:100%;height:100%;border-radius:32px;overflow:hidden;background:#fff;text-align:center;transition:opacity .4s}
-html #E .sd-ec.sort{opacity:0}
-html #E .sd-fond{position:absolute;left:0;right:0;top:0;height:152px;background:radial-gradient(circle at 25% 35%,#fff 0 2.2px,transparent 2.8px) 0 0/13px 13px,#F7C9D5;opacity:0;transform:translateY(-16px);transition:opacity .45s,transform .5s cubic-bezier(.2,.8,.2,1)}
-html #E .sd-ec.f1 .sd-fond{opacity:1;transform:none}
-html #E .sd-carte{position:absolute;left:13px;right:13px;top:80px;padding:13px 8px 12px;border-radius:17px;background:#fff;box-shadow:0 12px 24px -14px rgba(122,31,51,.5);opacity:0;transform:translateY(12px) scale(.96);transition:opacity .4s .1s,transform .5s .1s cubic-bezier(.2,.8,.2,1)}
-html #E .sd-ec.f1 .sd-carte{opacity:1;transform:none}
-html #E .sd-nom{display:block;min-height:24px;font:400 19px/1.25 'Cherry Bomb One',Jost,sans-serif;color:#B5475E;white-space:nowrap;overflow:hidden}
-html #E .sd-ec.tape .sd-nom::after{content:"";display:inline-block;width:1.5px;height:17px;margin-left:2px;vertical-align:-2px;background:#B5475E;animation:sdCaret .7s steps(1) infinite}
+html #E .po .sd-p{font-size:14.5px;line-height:1.45;color:#5B6475;margin:9px auto 0;max-width:320px;text-wrap:balance}
+html #E .sd-scene{flex:1;min-height:0;width:100%;display:flex;align-items:stretch;justify-content:center;margin:14px 0 4px}
+html #E .sp{position:relative;width:min(100%,300px);height:100%;max-height:470px;border-radius:26px;overflow:hidden;background:#FBF8F5;box-shadow:0 0 0 1px rgba(34,53,91,.08),0 22px 40px -24px rgba(34,53,91,.45);text-align:left;transition:opacity .4s;-webkit-tap-highlight-color:transparent}
+html #E .sp.sort{opacity:0}
+html #E .sp-in{transition:transform .5s cubic-bezier(.3,.8,.2,1)}
+html #E .sp-haut{height:168px;overflow:hidden;background:#EFE7E1}html #E .sp-haut img{width:100%;height:100%;object-fit:cover;display:block}
+html #E .sp-carte{position:relative;margin:-38px 14px 0;padding:12px 10px 12px;border-radius:16px;background:#fff;text-align:center;box-shadow:0 10px 24px -14px rgba(60,40,30,.45)}
+html #E .sp-nom{display:block;min-height:24px;font:500 20px/1.2 'Playfair Display',Georgia,serif;font-style:normal;color:#3B2A22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html #E .sp.tape .sp-nom::after{content:"";display:inline-block;width:1.5px;height:18px;margin-left:2px;vertical-align:-3px;background:#3B2A22;animation:sdCaret .7s steps(1) infinite}
 @keyframes sdCaret{50%{opacity:0}}
-html #E .sd-res{display:inline-block;margin-top:8px;padding:6px 18px;border-radius:99px;background:#B5475E;color:#fff;font:500 9px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase}
-html #E .sd-ec.f3 .sd-res{animation:sdTap .42s ease}
-@keyframes sdTap{40%{transform:scale(.88);filter:brightness(.9)}100%{transform:none}}
-html #E .sd-liste{position:absolute;left:15px;right:15px;top:180px;text-align:left}
-html #E .sd-liste small,html #E .sd-hor small{display:block;font:500 8px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#B5475E;margin-bottom:3px}
-html #E .sd-l{display:flex;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid #F5E4E9;font:400 10.5px/1.2 Jost,sans-serif;color:#3A2A2E}
-html #E .sd-l span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html #E .sd-l b{font-weight:600;color:#7A1F33;white-space:nowrap}
-html #E .sd-liste>*,html #E .sd-hor{opacity:0;transform:translateX(-12px);transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
-html #E .sd-liste>.on,html #E .sd-hor.on{opacity:1;transform:none}
-html #E .sd-hor{position:absolute;left:15px;right:15px;bottom:20px;text-align:left;font:400 10px/1.35 Jost,sans-serif;color:#3A2A2E}
-html #E .sd-c{position:absolute;z-index:3;width:40px;filter:drop-shadow(0 5px 6px rgba(0,0,0,.22));opacity:0;transform:scale(.3) rotate(-25deg);transition:opacity .25s,transform .55s cubic-bezier(.2,1.4,.4,1)}
-html #E .sd-c1{left:8px;top:36px}html #E .sd-c2{right:9px;top:44px;transition-delay:.12s}html #E .sd-c3{right:18px;top:150px;width:26px;transition-delay:.24s}
-html #E .sd-ec.f2 .sd-c{opacity:1;transform:none}
-html #E .sd-notif{position:absolute;left:8px;right:8px;top:32px;z-index:8;display:flex;gap:7px;align-items:center;padding:8px 9px;border-radius:14px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 20px -8px rgba(0,0,0,.35);text-align:left;transform:translateY(-160%);opacity:0;transition:transform .55s cubic-bezier(.2,.9,.3,1.15),opacity .3s}
-html #E .sd-ec.f4 .sd-notif{transform:none;opacity:1}
-html #E .sd-notif i{flex:none;width:21px;height:21px;border-radius:6px;background:#22355B;color:#fff;display:grid;place-items:center;font:600 11px Jost,sans-serif;font-style:normal}
-html #E .sd-notif span{font:600 9.5px/1.25 Jost,sans-serif;color:#1E1C1B}html #E .sd-notif em{display:block;font-style:normal;font-weight:400;color:#6B625C}
-html #E .sd-ch{margin-top:16px}
-html #E .sd-ch label{display:block;font:500 14px Jost,sans-serif;color:#1E1C1B;margin:0 0 7px 2px}
-html #E .sd-ch .po-champ{margin-top:0}
+html #E .sp-et{margin-top:4px;font:400 10px Jost,sans-serif;color:#6B5A50}html #E .sp-et i{font-style:normal;color:#C79A3B;letter-spacing:1px}
+html #E .sp-res{display:inline-block;margin-top:9px;padding:7px 20px;border-radius:99px;background:#3B2A22;color:#fff;font:500 9px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+html #E .sp.f3 .sp-res{animation:sdTap .42s ease}
+@keyframes sdTap{40%{transform:scale(.88)}100%{transform:none}}
+html #E .sp-sec{margin:14px 14px 0;padding-bottom:2px}
+html #E .sp-sec small{display:block;font:500 8.5px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9A7B6A;margin-bottom:5px}
+html #E .sp-sec p{margin:0 0 3px!important;font:400 11px/1.35 Jost,sans-serif!important;color:#3B2A22!important}
+html #E .sp-l{display:flex;align-items:center;gap:9px;padding:5px 0;border-bottom:1px solid #EFE6E0;font:400 11px/1.2 Jost,sans-serif;color:#3B2A22}
+html #E .sp-l img{flex:none;width:30px;height:30px;border-radius:9px;object-fit:cover}
+html #E .sp-l span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html #E .sp-l b{font-weight:600;white-space:nowrap}
+html #E .sp-av{display:flex;gap:7px}html #E .sp-av i{flex:none;width:15px;height:15px;border-radius:50%;background:#EFE6E0;display:grid;place-items:center;font:600 8px Jost,sans-serif;font-style:normal}
+html #E .sp-g,html #E .sp-gris{color:#B4A79E!important}
+html #E .sp-sec:last-child{padding-bottom:16px}
+html #E .sp-vit .sp-haut,html #E .sp-vit .sp-carte,html #E .sp-vit .sp-sec{opacity:0;transform:translateY(12px);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+html #E .sp-vit .on{opacity:1!important;transform:none!important}
+html #E .sp-vit .sp-haut.on img{animation:spZoom 3s ease-out both}@keyframes spZoom{from{transform:scale(1.08)}to{transform:none}}
+html #E .sp-notif{position:absolute;left:8px;right:8px;top:8px;z-index:8;display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:15px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 22px -8px rgba(0,0,0,.35);transform:translateY(-150%);opacity:0;transition:transform .55s cubic-bezier(.2,.9,.3,1.15),opacity .3s}
+html #E .sp.f4 .sp-notif{transform:none;opacity:1}
+html #E .sp-notif i{flex:none;width:22px;height:22px;border-radius:7px;background:#22355B;color:#fff;display:grid;place-items:center;font:600 11px Jost,sans-serif;font-style:normal}
+html #E .sp-notif span{font:600 10px/1.25 Jost,sans-serif;color:#1E1C1B}html #E .sp-notif em{display:block;font-style:normal;font-weight:400;color:#6B625C}
+html #E .sp-ici{animation:spIci 1.1s ease .25s}@keyframes spIci{0%,100%{box-shadow:0 0 0 0 rgba(34,53,91,0)}35%{box-shadow:0 0 0 3px rgba(34,53,91,.35)}}
+/* la création */
+html #E .po-cree{padding:max(14px,calc(env(safe-area-inset-top) + 8px)) 20px calc(18px + env(safe-area-inset-bottom,0px))!important;background:#F4F6FA}
+html #E .cr-tete{flex:none;display:flex;align-items:center;gap:12px;height:40px}
+html #E .cr-r,html #E .cr-x{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:#fff;color:#22355B;font-size:22px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(34,53,91,.12)}
+html #E .cr-prog{flex:1;text-align:center}html #E .cr-prog span{display:block;font:500 12.5px Jost,sans-serif;color:#5B6475}
+html #E .cr-prog i{display:block;height:4px;margin:5px auto 0;max-width:180px;border-radius:9px;background:#DCE3EE;overflow:hidden}html #E .cr-prog b{display:block;height:100%;background:#22355B;border-radius:9px;transition:width .35s}
+html #E .cr-ap{flex:none;height:min(36vh,300px);display:flex;justify-content:center;margin:10px 0 4px}
+html #E .cr-ap .sp{width:min(78%,260px);max-height:none;pointer-events:none}
+html #E .cr-q{flex:none}html #E .cr-q.cr-in{animation:crIn .32s cubic-bezier(.2,.8,.2,1)}@keyframes crIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+html #E .po .cr-t{font-size:26px!important;margin-top:12px!important;text-align:left}
+html #E .po .cr-s{font-size:14px;color:#5B6475;margin:6px 0 12px}
+html #E .cr-champ{margin-top:0}html #E .cr-at{color:#8A93A3;font:400 16px Jost,sans-serif;margin-right:-6px}
+html #E .po .cr-note{font-size:12.5px;color:#7A8394;margin:8px 2px 0}
+html #E .cr-photo{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px #DCE3EE;cursor:pointer;position:relative}
+html #E .cr-photo input{position:absolute;width:1px;height:1px;opacity:0}
+html #E .cr-photo img{width:52px;height:52px;border-radius:12px;object-fit:cover}html #E .cr-photo span{font:500 15.5px Jost,sans-serif;color:#22355B}
+html #E .cr-oui{display:flex;gap:10px}html #E .cr-oui button{flex:1;height:50px;border:0;border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px #DCE3EE;font:inherit;font-size:15.5px;font-weight:500;color:#22355B;cursor:pointer}
+html #E .cr-oui button.on{background:#22355B;color:#fff;box-shadow:none}html #E .cr-oui+.po-champ{margin-top:12px}
+html #E .cr-av{display:flex;flex-direction:column;border-radius:16px;background:#fff;overflow:hidden}
+html #E .cr-av button{display:flex;align-items:flex-start;gap:11px;padding:11px 14px;border:0;border-bottom:1px solid #EEF1F5;background:none;font:inherit;font-size:14px;line-height:1.35;text-align:left;color:#9AA3B2;cursor:pointer}
+html #E .cr-av button:last-child{border-bottom:0}html #E .cr-av button.on{color:#1E1C1B}
+html #E .cr-av i{flex:none;width:21px;height:21px;margin-top:1px;border-radius:50%;box-sizing:border-box;border:1.5px solid #C9D0DB;display:grid;place-items:center}
+html #E .cr-av button.on i{background:#22355B;border-color:transparent}html #E .cr-av button.on i::after{content:"";width:9px;height:5px;margin-top:-2px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg)}
+html #E .po-cree .po-bas{padding-top:14px}html #E .cr-tard[hidden],html #E .po-cree .po-btn[hidden]{display:none}
 html #E .sd-sug{display:flex;flex-direction:column;gap:3px}html #E .sd-sug:not(:empty){margin-top:6px}
-html #E .sd-sug button{display:block;width:100%;text-align:left;padding:9px 13px;border:0;border-radius:13px;background:#fff;font:inherit;font-size:inherit;color:#1E1C1B;cursor:pointer;box-shadow:0 0 0 1px #E6DDD6}
+html #E .sd-sug button{display:block;width:100%;text-align:left;padding:9px 13px;border:0;border-radius:13px;background:#fff;font:inherit;font-size:inherit;color:#1E1C1B;cursor:pointer;box-shadow:0 0 0 1px #DCE3EE}
 html #E .sd-sug button b{display:block;font-weight:500;font-size:14.5px}html #E .sd-sug button small{color:#6B625C;font-size:12.5px}
-@media (max-height:620px){html #E .po .sd-p{display:none}html #E .po .sd-h{font-size:26px!important}html #E .po-salon .sd-h{font-size:28px!important}html #E .sd-ch{margin-top:11px}}
-@media (prefers-reduced-motion:reduce){html #E .sd-ec *{transition:none!important;animation:none!important}}
+/* pendant que Personnaliser arrive */
+html #E .cr-attend{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;background:#F4F6FA;transition:opacity .45s}
+html #E .cr-attend.part{opacity:0;pointer-events:none}
+html #E .cr-at-t{font:700 24px/1.15 LoginailTitre,Jost,sans-serif;color:#22355B;text-align:center}
+html #E .cr-attend .sp{flex:none;width:min(70%,250px);height:min(52vh,420px);animation:crRespire 2.4s ease-in-out infinite}
+@keyframes crRespire{50%{transform:scale(1.02)}}
+@media (max-height:620px){html #E .po .sd-p{display:none}html #E .po .sd-h{font-size:26px!important}html #E .po .cr-t{font-size:22px!important;margin-top:6px!important}html #E .cr-ap{height:28vh}html #E .po .cr-s{margin-bottom:8px;font-size:13px}html #E .sp-haut{height:130px}html #E .po-cree.k-avant .cr-ap{display:none}html #E .cr-av button{padding:9px 12px;font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){html #E .sp *,html #E .sp,html #E .cr-q,html #E .cr-attend .sp{transition:none!important;animation:none!important}}
 `; document.head.appendChild(st); }
 
   /* ---------- le départ : quand personne n'est connecté, sur téléphone ---------- */
@@ -575,8 +677,12 @@ html #E .sd-sug button b{display:block;font-weight:500;font-size:14.5px}html #E 
     else if (k === "voir" && LIBRE) { note({ voir: 1 }); entre(); }
     else if (k === "voir") { note({ voir: 1 }); S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran(); }   /* ancienne règle (?avant) : l’abonnement d’abord */
     else if (k === "pas-maintenant") { note({ voir: 0 }); montre(TABLE ? "salon" : "enchantee", -1); }
-    else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); montre("salon"); }   /* 19/12 soir (D346) : plus de lien à coller */
-    else if (k === "salon-ok") salonOk();
+    else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); crDepart(); montre("salon"); }   /* 19/12 soir (D346) : plus de lien à coller */
+    else if (k === "cr-ok") crOk(false);
+    else if (k === "cr-tard") crOk(true);
+    else if (k === "cr-retour") { if (CR.i > 0) { CR.i--; crRend(); } else { PO.dansAppli = false; squelette(); rendu(); } }
+    else if (k === "cr-avis-oui") { CR.avis = "oui"; crRend(); }
+    else if (k === "cr-avis-non") { CR.avis = "non"; crOk(true); }
     else if (k === "retour-appli") { PO.dansAppli = false; squelette(); rendu(); }
     else if (k === "coller") { const i = $("#po-l", E);
       try { const v = await navigator.clipboard.readText(); if (v && v.trim()) { i.value = v.trim(); i.dispatchEvent(new Event("input")); return; } } catch (e) {}
@@ -593,8 +699,8 @@ html #E .sd-sug button b{display:block;font-weight:500;font-size:14.5px}html #E 
     else if (k === "partage") partage();
     else if (k === "fete-x") { S.poFete = ""; rendu(); }
   }, true);
-  E.addEventListener("keydown", ev => { if (ev.key !== "Enter") return; const sv = { "po-sn": "#po-sa", "po-sa": "#po-st" }[ev.target.id]; if (sv) { ev.preventDefault(); const x = $(sv, E); if (x) x.focus(); return; }
-    const m = { "po-l": "prepare", "po-m": "envoi", "po-p": "prenom-ok", "po-st": "salon-ok" }[ev.target.id]; if (!m) return; ev.preventDefault(); const b = $(`[data-po="${m}"]`, E); if (b && !b.disabled) b.click(); });
+  E.addEventListener("keydown", ev => { if (ev.key !== "Enter") return; if (ev.target.id === "po-sa") { ev.preventDefault(); const x = $('[data-po="cr-ok"]', E); if (x) x.click(); return; }
+    const m = { "po-l": "prepare", "po-m": "envoi", "po-p": "prenom-ok", "cr-v": "cr-ok" }[ev.target.id]; if (!m) return; ev.preventDefault(); const b = $(`[data-po="${m}"]`, E); if (b && !b.disabled) b.click(); });
 
   /* ---------- la création revient : son site, ou une erreur de lien ---------- */
   addEventListener("message", async m => {

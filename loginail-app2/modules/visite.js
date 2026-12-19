@@ -499,6 +499,10 @@
     const r = { left: (r0.left - O.left) / z, top: (r0.top - O.top) / z, width: r0.width / z, height: r0.height / z }; r.bottom = r.top + r.height;
     const m = 8, H = V.o.offsetHeight, trou = q(".vis-trou"), bulle = q(".vis-bulle"), bas = V.o.classList.contains("vz-igon") || V.cible === "e-pf" ? 16 : (V.o.offsetHeight < 600 ? 74 : 100);
     Object.assign(trou.style, { left: r.left - m + "px", top: r.top - m + "px", width: r.width + 2 * m + "px", height: r.height + 2 * m + "px" });
+    /* 19/12 soir (Marie : « le bouton en bas visible en même temps que ta prochaine cliente, ta journée… », « je veux pas un écran noir ») :
+       quand on touche un rond du bas, toute la page s'allume avec lui ; ensuite chaque partie, une par une */
+    if ((V.cible || ET[V.n][1]).indexOf("nav-") === 0) Object.assign(trou.style, { left: "0px", top: "0px", width: V.o.offsetWidth + "px", height: H + "px", borderRadius: "0px" });
+    else trou.style.borderRadius = "";
     const bh = bulle.offsetHeight, dessous = H - (r.bottom + m + 22) - bh - bas, dessus = r.top - m - 22 - bh - 12;
     let y = (dessous >= 0 || dessous >= dessus) ? r.bottom + m + 22 : r.top - m - bh - 22; y = Math.max(14, Math.min(y, H - bh - bas)); bulle.style.top = y + "px";
   }
