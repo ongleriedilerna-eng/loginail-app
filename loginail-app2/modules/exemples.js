@@ -9,6 +9,8 @@
      chaque cliente d'exemple a un numéro (série réservée aux films et séries par l'ARCEP : 06 39 98 xx xx, personne ne l'a), « Ce que je sais » rempli,
      2 ou 3 anciennes visites (venues, dans son historique et sa fidélité) et ses poses en photo (loginail-app2/exemples/, jamais envoyées).
      Leurs rendez-vous gardent la couleur de l'appli (couleurs-presta.js : une seule couleur au début).
+   19/12 soir : un prénom + « Exemple » (Clara, Léa, Inès), un rendez-vous à venir chacune (prix, un acompte payé), à 9 h, 10 h 45, 13 h 30 ;
+     et plus aucun exemple dès qu'elle a une vraie cliente OU un vrai rendez-vous avec une cliente.
    Comment : on se glisse devant sb.from(...) pour « clientes », « rendez_vous », « tickets » et « photos_clientes » (+ les liens des photos) :
    lecture → on ajoute les exemples ; écriture sur un exemple → faite ici, jamais envoyée. */
 (function () {
@@ -26,7 +28,12 @@
   window.exemplesActifs = () => actif();
 
   /* ---------- les exemples ---------- */
-  const H = [[9, 0, 90, "Pose gel", 55], [11, 0, 75, "Remplissage", 45], [14, 30, 45, "Semi-permanent mains", 30]];
+  /* 19/12 soir (Marie : « que ça s'affiche dès 8 h, elle voit les 3 d'un coup ») : 9 h, 10 h 45, 13 h 30 (le Planning s'ouvre à 8 h, fix-planning.js) */
+  const H = [[9, 0, 90, "Pose gel", 55], [10, 45, 75, "Remplissage", 45], [13, 30, 45, "Semi-permanent mains", 30]];
+  /* 19/12 soir (Marie : « donne-leur des noms, pas 1 2 3 ») : un prénom + « Exemple » */
+  const PRENOMS = ["Clara", "Léa", "Inès"];
+  /* (Marie : « note-leur des rendez-vous, prix, à l'avance ») : [cliente, dans … jours, heure, minutes, durée, prestation, prix, acompte payé en ligne] */
+  const APRES = [[1, 6, 10, 0, 75, "Remplissage", 45, 15], [2, 9, 15, 30, 75, "Remplissage", 45, 0], [3, 13, 17, 30, 45, "Semi-permanent mains", 30, 0]];
   /* leurs fiches : [téléphone, anniversaire, « Ce que je sais »] (le format de fiche.js : {v, s:[{q, r, p}]}) */
   const FICHE = [
     ["06 39 98 00 11", "1994-03-12", [["travail", "Infirmière"], ["animal", "oui", "chat, Mochi"], ["boisson", "Café"], ["papote", "oui"], ["forme", "Amande"], ["longueur", "Longs"], ["paillettes", "oui"], ["connue", "Instagram"]]],
@@ -43,7 +50,7 @@
   function clientes() { const o = lit(), l = [];
     for (let i = 1; i <= 3; i++) { const id = PFX + i; if (parties(o).includes(id)) continue;
       const [tel, anniv, sais] = FICHE[i - 1];
-      l.push(Object.assign({ id, pro_id: uid(), prenom: "Cliente", nom: "d’exemple " + i, telephone: tel, email: null, anniversaire: anniv,
+      l.push(Object.assign({ id, pro_id: uid(), prenom: PRENOMS[i - 1], nom: "Exemple", telephone: tel, email: null, anniversaire: anniv,
         notes: JSON.stringify({ v: 1, t: "", s: sais.map(([q, r, p]) => Object.assign({ q, r }, p ? { p } : {})), fp: 0, d: [], av: "" }), cree_le: ilya(70).toISOString(), exemple: true }, (o.cl || {})[id] || {})); }
     return l; }
   function rdvs() { const o = lit(), l = [], j = new Date(), cl = clientes();
@@ -55,6 +62,10 @@
       const deb = ilya(j, h, m);
       l.push(Object.assign({ id, pro_id: uid(), cliente_id: cid, prestation_id: null, titre: t, debut: deb.toISOString(), fin: new Date(deb.getTime() + d * 6e4).toISOString(),
         prix: p, statut: "fini", source: null, acompte: null, acompte_paye: false, note: null, cree_le: deb.toISOString(), exemple: true }, (o.rv || {})[id] || {})); });
+    APRES.forEach(([c, j, h, m, d, t, p, ac], k) => { const id = PFX + "a" + (k + 1), cid = PFX + c; if (parties(o).includes(id) || parties(o).includes(cid)) return;
+      const deb = ilya(-j, h, m); while (deb.getDay() === 0 || /^(0?1\/0?1|25\/12)$/.test(`${deb.getDate()}/${deb.getMonth() + 1}`)) deb.setDate(deb.getDate() + 1);   /* jamais un dimanche, ni Noël, ni le 1er janvier */
+      l.push(Object.assign({ id, pro_id: uid(), cliente_id: cid, prestation_id: null, titre: t, debut: deb.toISOString(), fin: new Date(deb.getTime() + d * 6e4).toISOString(),
+        prix: p, statut: "prevu", source: ac ? "en_ligne" : null, acompte: ac || null, acompte_paye: !!ac, note: null, cree_le: ilya(2).toISOString(), exemple: true }, (o.rv || {})[id] || {})); });
     (o.neufs || []).forEach(r => { if (!parties(o).includes(r.id) && !parties(o).includes(r.cliente_id)) l.push(Object.assign({}, r, (o.rv || {})[r.id] || {})); });
     l.forEach(r => { const c = cl.find(x => x.id === r.cliente_id); r.clientes = c ? { id: c.id, prenom: c.prenom, nom: c.nom, telephone: null } : null; r.prestations = null; });
     return l; }
@@ -139,6 +150,8 @@
     const base = () => c.table === "clientes" ? clientes() : rdvs();
     if (c.ex.length && !c.reel) return rep(trie(base().filter(r => passe(r, c.f)), c.ordre), c);
     const r = await reel();
+    /* 19/12 soir (Marie : « pas de cliente d'exemple si elle a déjà noté ses clientes et ses rendez-vous ») : un vrai rendez-vous avec une cliente = les exemples partent */
+    if (actif() && c.table === "rendez_vous" && r && !r.error && (r.data || []).some(x => x && !x.exemple && x.cliente_id && !est(x.cliente_id))) { finit(); return r; }
     if (!actif() || !r || r.error || c.autres || c.un) return r;
     if (c.table === "clientes") {
       if (!c.f.length && c.sel.trim().charAt(0) === "*") { if ((r.data || []).some(x => !x.exemple)) { finit(); return r; } return Object.assign({}, r, { data: trie((r.data || []).concat(clientes()), c.ordre) }); }

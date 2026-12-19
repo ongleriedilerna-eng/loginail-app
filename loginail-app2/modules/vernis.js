@@ -429,7 +429,10 @@
         if (x.classList.contains("pr") && h < 42) { x.classList.add("v-une"); const st = x.querySelector("strong"); if (st) st.textContent = st.textContent.replace(/^\s*(\d{1,2}:\d{2})\s*[–—-]\s*\d{1,2}:\d{2}/, "$1"); } } }); };
   window.__agAjuste = ajuste;   /* pour la journée voisine (jour-glisse.js) */
   const heures = () => { const p = E.querySelector('.vue.on[data-p="ag"] .pap'); if (!p) return; ajuste(p);
-    if (S.papY == null) { const n = p.querySelector(".v-now"), r = p.querySelector(".pr"); S.papY = Math.max(0, (n ? n.offsetTop - 90 : r ? r.offsetTop - 30 : 0)); }
+    if (S.papY == null) { const n = p.querySelector(".v-now"), r = p.querySelector(".pr");
+      /* 19/12 soir (Marie : « elle voit les 3 d'un coup ») : une pro qui démarre (clientes d'exemple, exemples.js) : aujourd'hui s'ouvre à 8 h */
+      const l8 = typeof window.exemplesActifs === "function" && window.exemplesActifs() && S.jour && new Date(S.jour).toDateString() === new Date().toDateString() && p.querySelector('.pl[data-m="480"]');
+      S.papY = Math.max(0, l8 ? l8.offsetTop - 8 : (n ? n.offsetTop - 90 : r ? r.offsetTop - 30 : 0)); }
     p.scrollTop = S.papY; };
   rendu = function () { r0.apply(this, arguments); try { fab(); bandeau(); indexLettres(); heures(); } catch (e) { console.warn(e); } };
 
