@@ -222,7 +222,19 @@
         /* 28/11 (Marie : « fais comme toutes les applications ») : « Passer » en haut à droite, « Je n'ai pas de lien » en petit sous le bouton */
         ? '<button class="po-lien" data-po="zero">Je n’ai pas de lien</button>'
         : '<button class="po-lien" data-po="zero">Je n’ai pas de lien : je commence de zéro</button>'}</div></div>`; },
-    prepare: () => { const s = lis(), q = new URLSearchParams({ p: s.zero ? "zero" : "creer", po: "1", sat: String(sat()), t: Date.now() }); if (s.lien && !s.zero) q.set("lien", s.lien); if (ESSAI) q.set("demo", "1");   /* essai : pas de vraie lecture de lien (payante) */
+    /* 19/12 soir (Marie, D346 : « le lien à coller ne sert plus », « elle doit commencer de 0 ») : un seul écran, le nom de son salon, son adresse, son téléphone ;
+       ses prestations et ses horaires viennent des premiers pas. Puis « Choisis ton style » (Personnaliser). */
+    salon: () => { const b = brouillon() || {}, P = SD.prestas(), H0 = SD.hor(), pr = SD.prenom(), D = ESSAI && !b.nom;
+      return `<div class="po po-lienE po-lienT po-salon"><div class="po-tete"><button class="po-retour" data-po="retour-appli" aria-label="Retour">‹</button></div>
+      <h2 class="po-n sd-h">Ton salon</h2><p class="sd-p0">${P.length && H0 ? "Tes prestations et tes horaires sont déjà dans ton site. Il manque juste ça." : P.length ? "Tes prestations sont déjà dans ton site. Il manque juste ça." : "Trois choses, puis tu choisis ton style."}</p>
+      <div class="sd-ch"><label for="po-sn">Le nom de ton salon</label><div class="po-champ"><input id="po-sn" autocomplete="organization" autocapitalize="words" enterkeyhint="next" placeholder="Nails by ${esc(pr || "Léa")}" value="${esc(b.nom || (D ? "Nails by " + (pr || "Léa") : ""))}"></div></div>
+      <div class="sd-ch"><label for="po-sa">Ton adresse</label><div class="po-champ"><input id="po-sa" autocomplete="off" autocorrect="off" enterkeyhint="next" placeholder="N°, rue, code postal et ville" value="${esc(b.rue ? `${b.rue}, ${b.cp || ""} ${b.ville || ""}`.trim() : D ? "12 rue de la Paix, 75002 Paris" : "")}"></div><div class="sd-sug" id="po-sug" role="listbox"></div></div>
+      <div class="sd-ch"><label for="po-st">Ton téléphone</label><div class="po-champ"><input id="po-st" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="done" placeholder="06 00 00 00 00" value="${esc(b.telephone || (D ? "06 39 98 00 44" : ""))}"></div></div>
+      <div class="po-err" role="alert"></div>
+      <div class="po-bas"><button class="po-btn nacre" data-po="salon-ok">Choisir mon style</button></div></div>`; },
+    prepare: () => { const s = lis(); if (s.salon) { const q = new URLSearchParams({ p: "perso", sa: String(sat()), t: Date.now() });
+        return `<div class="po po-prep"><div class="po-pont"><iframe title="Choisis ton style" src="${SITE}appli-pont.html?${q}${SD.ap()}"></iframe></div></div>`; }
+      const q = new URLSearchParams({ p: s.zero ? "zero" : "creer", po: "1", sat: String(sat()), t: Date.now() }); if (s.lien && !s.zero) q.set("lien", s.lien); if (ESSAI) q.set("demo", "1");   /* essai : pas de vraie lecture de lien (payante) */
       return `<div class="po po-prep"><div class="po-pont"><iframe title="On prépare ton site" src="${SITE}appli-pont.html?${q}"></iframe></div></div>`; },
     plustard: () => `<div class="po po-tard"><div class="po-logo"><i></i>LOGINAIL</div>
       <h2>Ton site <em>t’attend.</em></h2><p>Il est gardé dans ton compte, en brouillon. Tes clientes le verront dès que tu le mets en ligne.</p>
@@ -388,10 +400,131 @@
   const si0 = VUES.si;
   VUES.si = () => { if (brouillonSeul()) return enHaut(si0(), pret());
     if (!(S.user && !S.site)) return si0();
-    setTimeout(() => bam(E.querySelector(".vue.on .po-bienv")), 0);
-    return `<div class="po po-bienv po-dansvue"><div class="po-titre"><span class="po-k">Ton site de prothésiste</span><h2>Prêt en <em>1 minute.</em></h2>
-      <p class="po-sous"><span>Colle ton lien</span><i>·</i><span>Choisis ton style</span><i>·</i><span>Active ton site</span></p></div>
-      ${scene()}<div class="po-bas"><button class="po-btn nacre" data-po="site-creer">Créer mon site</button></div></div>`; };
+    return ecranSD(); };
+
+  /* ===== 19/12 soir (Marie, D346 : « prêt en 1 minute, tout d'une couleur », « l'image de la pose sert à rien », « une animation beaucoup plus réelle ») =====
+     « Mon site » sans site : SON site qui se monte sous ses yeux, avec SES données des premiers pas (ses prestations et leurs prix, ses horaires),
+     puis une réservation qui tombe. Un seul effet à la fois, centré. Toucher le téléphone = relancer. */
+  const SD = {
+    prestas: () => { let l = []; try { l = (typeof prestasDispo === "function" ? prestasDispo() : []) || []; } catch (e) {}
+      if (!l.length) l = (brouillon() || {}).prestations || [];
+      return l.filter(p => p && p.nom).map(p => ({ nom: String(p.nom), prix: p.prix, duree: +p.duree || 60 })); },
+    hor: () => { const h = (brouillon() || {}).horaires; if (!Array.isArray(h) || h.length !== 7) return "";
+      const J = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"], o = h.map((x, i) => x && x.d && x.f ? i : -1).filter(i => i >= 0); if (!o.length) return "";
+      const hh = t => { const [a, b] = String(t).split(":"); return `${+a} h${+b ? " " + b : ""}`; }, x = h[o[0]], suite = o.every((v, k) => !k || v === o[k - 1] + 1);
+      const jours = o.length === 1 ? `Le ${J[o[0]]}` : suite ? `Du ${J[o[0]]} au ${J[o[o.length - 1]]}` : Maj(o.map(i => J[i]).join(", "));
+      return `${jours}, ${hh(x.d)} – ${hh(x.f)}`; },
+    prenom: () => Maj(lis().prenom || (S.user && S.user.user_metadata && S.user.user_metadata.prenom) || ""),
+    /* les couleurs de SON appli pour Personnaliser (comme monsite.js) */
+    ap: () => { try { const cs = getComputedStyle(document.documentElement), h = k => (cs.getPropertyValue(k).trim().match(/^#([0-9a-f]{6})$/i) || [])[1];
+      const l = [h("--v-acc"), h("--v-fonce"), h("--v-h2"), h("--v-doux")]; return l.every(Boolean) ? "&ap=" + l.join(".") : ""; } catch (e) { return ""; } },
+  };
+  const ecranSD = () => { const P = SD.prestas(), hor = SD.hor(), pr = SD.prenom();
+    const L = (P.length ? P : [{ nom: "Pose gel", prix: 55 }, { nom: "Remplissage", prix: 45 }, { nom: "Semi-permanent mains", prix: 30 }]).slice(0, 4);
+    const eur = v => +v > 0 ? `${String(+v).replace(".", ",")} €` : "", nom = pr ? `Nails by ${pr}` : "Ton salon";
+    setTimeout(() => monte(E.querySelector(".vue.on .sd-bienv")), 0);
+    return `<div class="po po-bienv po-dansvue sd-bienv"><div class="sd-titre"><h2 class="sd-h">Ton site,<br>prêt en 1 minute</h2>
+      <p class="sd-p">${P.length && hor ? "Tes prestations et tes horaires sont déjà dedans. Il te reste ton nom et ton style." : P.length ? "Tes prestations sont déjà dedans. Il te reste ton nom et ton style." : "Ton nom, ton adresse, ton style : c’est tout."}</p></div>
+      <div class="sd-scene"><div class="sd-tel" role="img" aria-label="Ton site se crée avec tes prestations et tes horaires"><div class="sd-di"></div><div class="sd-ec">
+        <div class="sd-fond"></div>
+        <img class="sd-c sd-c1" src="${IMG}c-o-noeud.webp" alt=""><img class="sd-c sd-c2" src="${IMG}c-o-coeurchrome.webp" alt=""><img class="sd-c sd-c3" src="${IMG}c-o-perle.webp" alt="">
+        <div class="sd-carte"><b class="sd-nom" data-nom="${esc(nom)}"></b><span class="sd-res">Réserver</span></div>
+        <div class="sd-liste"><small>Prestations</small>${L.map(p => `<div class="sd-l"><span>${esc(p.nom)}</span><b>${eur(p.prix)}</b></div>`).join("")}</div>
+        ${hor ? `<div class="sd-hor"><small>Horaires</small><span>${esc(hor)}</span></div>` : ""}
+        <div class="sd-notif"><i>✓</i><span>Nouvelle réservation<em>Léa, samedi 14 h, ${esc(L[0].nom)}</em></span></div>
+      </div></div></div>
+      <div class="po-bas"><button class="po-btn nacre" data-po="site-creer">Créer mon site</button></div></div>`; };
+  function monte(z) {
+    if (!z || z.dataset.anime) return; z.dataset.anime = "1";
+    const ec = $(".sd-ec", z), nom = $(".sd-nom", z), N = nom.dataset.nom, tel = $(".sd-tel", z), sc = $(".sd-scene", z);
+    const parts = [$(".sd-liste small", z), ...z.querySelectorAll(".sd-l"), $(".sd-hor", z)].filter(Boolean);
+    const ajuste = () => { if (!z.isConnected) return removeEventListener("resize", ajuste); tel.style.zoom = ""; const k = Math.min(1, (sc.clientHeight - 6) / tel.offsetHeight); tel.style.zoom = k > .3 ? k.toFixed(3) : ""; };
+    ajuste(); requestAnimationFrame(ajuste); addEventListener("resize", ajuste);
+    let tour = 0;
+    const tourne = async () => { const t = ++tour, stop = () => !z.isConnected || t !== tour;
+      ec.className = "sd-ec"; nom.textContent = ""; parts.forEach(p => p.classList.remove("on"));
+      if (RM()) { nom.textContent = N; ec.classList.add("f1", "f2", "f4"); parts.forEach(p => p.classList.add("on")); return; }
+      await dort(400); if (stop()) return; ec.classList.add("f1");   /* le fond et la carte */
+      await dort(380); ec.classList.add("tape");
+      for (let k = 1; k <= N.length; k++) { if (stop()) return; nom.textContent = N.slice(0, k); await dort(60); }   /* son nom s'écrit */
+      ec.classList.remove("tape"); await dort(220);
+      for (const p of parts) { if (stop()) return; p.classList.add("on"); await dort(280); }   /* ses prestations, puis ses horaires */
+      await dort(150); if (stop()) return; ec.classList.add("f2");   /* les charms */
+      await dort(800); if (stop()) return; ec.classList.add("f3");   /* une cliente touche « Réserver »… */
+      await dort(420); if (stop()) return; ec.classList.add("f4");   /* … et la réservation tombe */
+      await dort(3200); if (stop()) return; ec.classList.add("sort");
+      await dort(420); if (stop()) return; tourne(); };
+    tel.addEventListener("click", () => tourne());
+    tourne();
+  }
+  let SDadr = null, tSD;
+  E.addEventListener("input", ev => { if (ev.target.id !== "po-sa") return; const c = ev.target, v = c.value.trim(), z = $("#po-sug", E); SDadr = null; clearTimeout(tSD);
+    if (!z) return; if (v.length < 4) { z.innerHTML = ""; return; }
+    tSD = setTimeout(async () => { const r = await fetch("https://data.geopf.fr/geocodage/search?index=address&autocomplete=1&limit=4&q=" + encodeURIComponent(v)).then(x => x.json()).catch(() => null);
+      if (c.value.trim() !== v || !z.isConnected) return; const l = ((r && r.features) || []).filter(f => f.properties.type !== "municipality");
+      z.innerHTML = l.map((f, n) => `<button type="button" role="option" data-sdadr="${n}"><b>${esc(f.properties.name)}</b><small>${esc(f.properties.postcode)} ${esc(f.properties.city)}</small></button>`).join("");
+      z.onclick = e => { const b = e.target.closest("[data-sdadr]"); if (!b) return; const f = l[+b.dataset.sdadr], p = f.properties; c.value = `${p.name}, ${p.postcode} ${p.city}`;
+        SDadr = { txt: c.value, o: { rue: p.name, cp: p.postcode, ville: p.city, position: { latitude: f.geometry.coordinates[1], longitude: f.geometry.coordinates[0] } } };
+        z.innerHTML = ""; const t = $("#po-st", E); if (t && !t.value) t.focus(); else c.blur(); }; }, 200); });
+  function salonOk() { const g = id => (($(id, E) || {}).value || "").trim(), n = g("#po-sn"), a = g("#po-sa"), t = g("#po-st"), err = $(".po-err", E);
+    if (!n) { err.textContent = "Écris le nom de ton salon."; $("#po-sn", E).focus(); return; }
+    if (t && t.replace(/\D/g, "").length < 10) { err.textContent = "Ton numéro n’a pas l’air complet."; $("#po-st", E).focus(); return; }
+    const b = Object.assign({ source: "main", nom: "", prenom: "", rue: "", cp: "", ville: "", telephone: "", position: null, placeId: "", lienGoogle: "", horaires: null, note: null, nbAvis: 0, avis: [], photos: [], prestations: [] },
+      brouillon() || {}, { nom: n, telephone: t });
+    if (a) { if (SDadr && SDadr.txt === a) Object.assign(b, SDadr.o); else { const m = a.match(/^(.*?),?\s*(\d{5})\s+(.+)$/); Object.assign(b, { rue: m ? m[1] : a, cp: m ? m[2] : "", ville: m ? m[3] : "", position: null }); } }
+    if (!(b.prestations || []).length) b.prestations = SD.prestas().map(p => ({ nom: p.nom, prix: +p.prix || 0, duree: p.duree }));
+    if (b.prestations.length) b.tarifsVerifies = true;
+    const pr = SD.prenom(); if (pr) b.prenom = pr;
+    try { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (e) { console.error(e); } finally { window.__pasSync = 0; }
+    document.activeElement && document.activeElement.blur && document.activeElement.blur();
+    note({ salon: 1, zero: false, lien: "", erreur: "" }); montre("prepare"); }
+
+  { const st = document.createElement("style"); st.textContent = `
+/* ===== 19/12 soir (D346) : Mon site sans site, son site qui se monte ; l'écran « Ton salon » ===== */
+html #E .sd-bienv{align-items:center;text-align:center}html #E .sd-bienv .po-bas{width:100%;align-self:stretch}
+html #E .sd-titre{flex:none;text-align:center;width:100%}
+html #E .po .sd-h,html #E .po-bienv .sd-h,html #E.ouv-m .po .sd-h{font:700 30px/1.08 LoginailTitre,Jost,sans-serif!important;font-style:normal!important;color:#22355B!important;-webkit-text-fill-color:#22355B!important;background:none!important;animation:none!important;white-space:normal!important;letter-spacing:-.01em!important;margin:0!important;text-wrap:balance}
+html #E .po-salon .sd-h{font-size:34px!important;text-align:left}
+html #E .po .sd-p{font-size:14.5px;line-height:1.45;color:#5B6475;margin:9px auto 0;max-width:310px;text-wrap:balance}
+html #E .po .sd-p0{font-size:14.5px;color:#5B6475;margin-top:8px}
+html #E .sd-scene{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;margin:10px 0 4px}
+html #E .sd-tel{position:relative;flex:none;width:188px;height:388px;border-radius:38px;background:#111;padding:6px;box-shadow:0 30px 50px -26px rgba(31,49,87,.6);cursor:pointer;-webkit-tap-highlight-color:transparent}
+html #E .sd-di{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:56px;height:17px;border-radius:10px;background:#111;z-index:9}
+html #E .sd-ec{position:relative;width:100%;height:100%;border-radius:32px;overflow:hidden;background:#fff;text-align:center;transition:opacity .4s}
+html #E .sd-ec.sort{opacity:0}
+html #E .sd-fond{position:absolute;left:0;right:0;top:0;height:152px;background:radial-gradient(circle at 25% 35%,#fff 0 2.2px,transparent 2.8px) 0 0/13px 13px,#F7C9D5;opacity:0;transform:translateY(-16px);transition:opacity .45s,transform .5s cubic-bezier(.2,.8,.2,1)}
+html #E .sd-ec.f1 .sd-fond{opacity:1;transform:none}
+html #E .sd-carte{position:absolute;left:13px;right:13px;top:80px;padding:13px 8px 12px;border-radius:17px;background:#fff;box-shadow:0 12px 24px -14px rgba(122,31,51,.5);opacity:0;transform:translateY(12px) scale(.96);transition:opacity .4s .1s,transform .5s .1s cubic-bezier(.2,.8,.2,1)}
+html #E .sd-ec.f1 .sd-carte{opacity:1;transform:none}
+html #E .sd-nom{display:block;min-height:24px;font:400 19px/1.25 'Cherry Bomb One',Jost,sans-serif;color:#B5475E;white-space:nowrap;overflow:hidden}
+html #E .sd-ec.tape .sd-nom::after{content:"";display:inline-block;width:1.5px;height:17px;margin-left:2px;vertical-align:-2px;background:#B5475E;animation:sdCaret .7s steps(1) infinite}
+@keyframes sdCaret{50%{opacity:0}}
+html #E .sd-res{display:inline-block;margin-top:8px;padding:6px 18px;border-radius:99px;background:#B5475E;color:#fff;font:500 9px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+html #E .sd-ec.f3 .sd-res{animation:sdTap .42s ease}
+@keyframes sdTap{40%{transform:scale(.88);filter:brightness(.9)}100%{transform:none}}
+html #E .sd-liste{position:absolute;left:15px;right:15px;top:180px;text-align:left}
+html #E .sd-liste small,html #E .sd-hor small{display:block;font:500 8px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#B5475E;margin-bottom:3px}
+html #E .sd-l{display:flex;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid #F5E4E9;font:400 10.5px/1.2 Jost,sans-serif;color:#3A2A2E}
+html #E .sd-l span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html #E .sd-l b{font-weight:600;color:#7A1F33;white-space:nowrap}
+html #E .sd-liste>*,html #E .sd-hor{opacity:0;transform:translateX(-12px);transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+html #E .sd-liste>.on,html #E .sd-hor.on{opacity:1;transform:none}
+html #E .sd-hor{position:absolute;left:15px;right:15px;bottom:20px;text-align:left;font:400 10px/1.35 Jost,sans-serif;color:#3A2A2E}
+html #E .sd-c{position:absolute;z-index:3;width:40px;filter:drop-shadow(0 5px 6px rgba(0,0,0,.22));opacity:0;transform:scale(.3) rotate(-25deg);transition:opacity .25s,transform .55s cubic-bezier(.2,1.4,.4,1)}
+html #E .sd-c1{left:8px;top:36px}html #E .sd-c2{right:9px;top:44px;transition-delay:.12s}html #E .sd-c3{right:18px;top:150px;width:26px;transition-delay:.24s}
+html #E .sd-ec.f2 .sd-c{opacity:1;transform:none}
+html #E .sd-notif{position:absolute;left:8px;right:8px;top:32px;z-index:8;display:flex;gap:7px;align-items:center;padding:8px 9px;border-radius:14px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 20px -8px rgba(0,0,0,.35);text-align:left;transform:translateY(-160%);opacity:0;transition:transform .55s cubic-bezier(.2,.9,.3,1.15),opacity .3s}
+html #E .sd-ec.f4 .sd-notif{transform:none;opacity:1}
+html #E .sd-notif i{flex:none;width:21px;height:21px;border-radius:6px;background:#22355B;color:#fff;display:grid;place-items:center;font:600 11px Jost,sans-serif;font-style:normal}
+html #E .sd-notif span{font:600 9.5px/1.25 Jost,sans-serif;color:#1E1C1B}html #E .sd-notif em{display:block;font-style:normal;font-weight:400;color:#6B625C}
+html #E .sd-ch{margin-top:16px}
+html #E .sd-ch label{display:block;font:500 14px Jost,sans-serif;color:#1E1C1B;margin:0 0 7px 2px}
+html #E .sd-ch .po-champ{margin-top:0}
+html #E .sd-sug{display:flex;flex-direction:column;gap:3px}html #E .sd-sug:not(:empty){margin-top:6px}
+html #E .sd-sug button{display:block;width:100%;text-align:left;padding:9px 13px;border:0;border-radius:13px;background:#fff;font:inherit;font-size:inherit;color:#1E1C1B;cursor:pointer;box-shadow:0 0 0 1px #E6DDD6}
+html #E .sd-sug button b{display:block;font-weight:500;font-size:14.5px}html #E .sd-sug button small{color:#6B625C;font-size:12.5px}
+@media (max-height:620px){html #E .po .sd-p{display:none}html #E .po .sd-h{font-size:26px!important}html #E .po-salon .sd-h{font-size:28px!important}html #E .sd-ch{margin-top:11px}}
+@media (prefers-reduced-motion:reduce){html #E .sd-ec *{transition:none!important;animation:none!important}}
+`; document.head.appendChild(st); }
 
   /* ---------- le départ : quand personne n'est connecté, sur téléphone ---------- */
   function depart() {
@@ -441,8 +574,9 @@
     else if (k === "lien") { PO.dansAppli = false; note({ voir: 0 }); montre("lien"); }
     else if (k === "voir" && LIBRE) { note({ voir: 1 }); entre(); }
     else if (k === "voir") { note({ voir: 1 }); S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran(); }   /* ancienne règle (?avant) : l’abonnement d’abord */
-    else if (k === "pas-maintenant") { note({ voir: 0 }); montre(TABLE ? "lien" : "enchantee", -1); }
-    else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); montre("lien"); }
+    else if (k === "pas-maintenant") { note({ voir: 0 }); montre(TABLE ? "salon" : "enchantee", -1); }
+    else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); montre("salon"); }   /* 19/12 soir (D346) : plus de lien à coller */
+    else if (k === "salon-ok") salonOk();
     else if (k === "retour-appli") { PO.dansAppli = false; squelette(); rendu(); }
     else if (k === "coller") { const i = $("#po-l", E);
       try { const v = await navigator.clipboard.readText(); if (v && v.trim()) { i.value = v.trim(); i.dispatchEvent(new Event("input")); return; } } catch (e) {}
@@ -450,8 +584,8 @@
     else if (k === "prepare") { const v = $("#po-l", E).value, l = lienDe(v), err = $(".po-err", E);
       if (!l) { err.textContent = "Colle d’abord ton lien."; return; }
       if (estInsta(l)) { err.textContent = "Instagram ne suffit pas : colle ta fiche Google Maps, ta page Planity ou Booksy, ou ton site."; return; }
-      $("#po-l", E).blur(); note({ lien: l, zero: false, erreur: "" }); montre("prepare"); }
-    else if (k === "zero") { note({ zero: true, erreur: "" }); montre("prepare"); }
+      $("#po-l", E).blur(); note({ lien: l, zero: false, erreur: "", salon: 0 }); montre("prepare"); }
+    else if (k === "zero") { note({ zero: true, erreur: "", salon: 0 }); montre("prepare"); }
     else if (k === "abo" && versPro()) return;
     else if (k === "abo") { try { localStorage.setItem(EK, "1"); } catch (e) {} S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran(); }
     else if (k === "plustard" && LIBRE) { window.__po.veutEnLigne(false); if (S.pret) { S.bloque = false; squelette(); rendu(); } else entre(); }
@@ -459,11 +593,14 @@
     else if (k === "partage") partage();
     else if (k === "fete-x") { S.poFete = ""; rendu(); }
   }, true);
-  E.addEventListener("keydown", ev => { if (ev.key !== "Enter") return; const m = { "po-l": "prepare", "po-m": "envoi", "po-p": "prenom-ok" }[ev.target.id]; if (!m) return; ev.preventDefault(); const b = $(`[data-po="${m}"]`, E); if (b && !b.disabled) b.click(); });
+  E.addEventListener("keydown", ev => { if (ev.key !== "Enter") return; const sv = { "po-sn": "#po-sa", "po-sa": "#po-st" }[ev.target.id]; if (sv) { ev.preventDefault(); const x = $(sv, E); if (x) x.focus(); return; }
+    const m = { "po-l": "prepare", "po-m": "envoi", "po-p": "prenom-ok", "po-st": "salon-ok" }[ev.target.id]; if (!m) return; ev.preventDefault(); const b = $(`[data-po="${m}"]`, E); if (b && !b.disabled) b.click(); });
 
   /* ---------- la création revient : son site, ou une erreur de lien ---------- */
   addEventListener("message", async m => {
     if (m.origin !== SITEO || !m.data || typeof m.data !== "object" || PO.ecran !== "prepare" || !E.querySelector(".po-pont")) return;
+    if (m.data.loginail === "pret") { if (lis().salon) { const f = $(".po-pont iframe", E); if (f && f.contentWindow === m.source) f.contentWindow.postMessage({ loginail: "brouillon", br: brouillon() || {} }, SITEO); } return; }
+    if (m.data.loginail === "enregistre" && m.data.rien && lis().salon) { PO.dansAppli = false; squelette(); rendu(); return; }
     if (m.data.loginail === "po-erreur") { note({ erreur: String(m.data.erreur || "Ce lien n’a pas marché. Réessaie.") }); montre("lien", -1); return; }
     if (m.data.loginail !== "enregistre" || !m.data.br || typeof m.data.br !== "object") return;
     const s = lis(), b = Object.assign({}, m.data.br); if (s.prenom) { b.prenom = Maj(s.prenom); delete b.prenomDevine; }   /* son vrai prénom, pas celui deviné dans ses avis */
