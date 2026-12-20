@@ -136,8 +136,14 @@
      et suit le doigt. Le doigt qui part avant 0,4 s fait défiler la journée normalement ; un simple toucher ouvre toujours « Ta pause ». */
   const TENIR = 400, BOUGE_AVANT = 8;
   let G = null;
+  /* 20/12 (Marie : « déplacer la pause aussi doit s'afficher en grand ») : comme un rendez-vous, la pause tenue se montre EN GRAND au-dessus du pouce
+     (glisse-bulle.js) : « Ta pause » et ses heures, qui suivent le doigt ; « Plus de place libre » en rouge au-dessus d'une cliente */
+  const aJ = (j, m) => { const d = new Date(j); d.setHours(0, 0, 0, 0); d.setMinutes(Math.round(m)); return d; };
+  const GI = i => { try { window.__glisseInfo && window.__glisseInfo(i); } catch (_) {} };
+  const bulle = (g, x, y, P, t) => { const a = P ? P[0] : Math.round(t / PS.quart) * PS.quart, z = P ? P[1] : g.z;
+    GI({ el: g.b, deb: aJ(S.jour, a), fin: aJ(S.jour, a + z), x, y, non: !P, nom: "Ta pause", ligne2: P ? "" : "Plus de place libre" }); };
   const finTenue = () => { if (G && G.sc) G.sc.style.overflowY = G.ov || ""; };
-  const oublie = () => { if (!G) return; clearTimeout(G.tm); finTenue(); G.b.classList.remove("ps-tenu"); G = null; };
+  const oublie = () => { if (!G) return; clearTimeout(G.tm); finTenue(); G.b.classList.remove("ps-tenu"); if (G.tenu) GI(null); G = null; };
   document.addEventListener("pointerdown", e => {
     const b = e.target.closest && e.target.closest(".v-pause.ps-gl"); if (!b || (e.pointerType === "mouse" && e.button)) return;
     e.stopPropagation(); if (G) oublie();
@@ -148,7 +154,7 @@
       t: a, vu: null, tenu: false, bouge: false, h0: b.style.height, autres: [...pap.querySelectorAll(".v-pause.ps-gl")].filter(x => x !== b) };
     b.classList.remove("ps-va", "ps-non");
     /* au bout de 0,4 s sans bouger : elle se soulève, la journée ne défile plus, elle suit le doigt */
-    G.tm = setTimeout(() => { if (!G || G.b !== b || !b.isConnected) return; G.tenu = true; b.classList.add("ps-tenu"); vd("prend");
+    G.tm = setTimeout(() => { if (!G || G.b !== b || !b.isConnected) return; G.tenu = true; b.classList.add("ps-tenu"); vd("prend"); bulle(G, G.x0, G.y0, [G.a, G.z]);
       const sc = b.closest(".vue"); if (sc) { G.sc = sc; G.ov = sc.style.overflowY; sc.style.overflowY = "hidden"; }
       try { b.setPointerCapture(G.id); } catch (x) {} }, TENIR);
   }, true);
@@ -165,12 +171,13 @@
     if (t < G.lo) t = G.lo + caoutchouc(t - G.lo); else if (t > G.hi) t = G.hi + caoutchouc(t - G.hi);
     G.t = t; G.b.style.translate = `0 ${(t - G.u) * G.ppm}px`;
     const P = PS.trou(t, G.z, G.Z, G.R, G.ouv, G.fer), k = P ? P.join("+") : "";
+    bulle(G, e.clientX, e.clientY, P, t);
     if (k === G.vu) return; if (G.vu != null) vd(P ? "cran" : "non"); G.vu = k;
     G.b.classList.toggle("ps-sur", !P);
     G.b.innerHTML = P ? PS.texte(P[0], P[0] + P[1], true) : "<b>Plus de place libre</b><small>lâche, elle reste où elle était</small>";
   }, { capture: true, passive: false });
   const lache = e => {
-    if (!G || e.pointerId !== G.id) return; clearTimeout(G.tm); finTenue(); const g = G; G = null; e.stopPropagation();
+    if (!G || e.pointerId !== G.id) return; clearTimeout(G.tm); finTenue(); const g = G; G = null; e.stopPropagation(); if (g.tenu) GI(null);
     /* 15/12 nuit : un simple toucher (lâché avant 0,4 s) ouvre « Ta pause » ; le clic qui suit est avalé (PS.glisseA) */
     if (!g.tenu) { PS.glisseA = Date.now(); if (e.type === "pointerup" && PS.feuillePause) PS.feuillePause(S.jour); return; }
     PS.glisseA = Date.now();
@@ -222,7 +229,13 @@
      puis suit le doigt. Bouger avant = les heures défilent ou la semaine glisse, comme partout ailleurs ; un toucher = la fenêtre « Ta pause ». */
   const TENIR = 400, BOUGE_AVANT = 8;
   let G = null, avale = 0;
-  const oublie = () => { if (!G) return; clearTimeout(G.tm); G = null; };
+  /* 20/12 : ici aussi, la pause tenue se montre en grand au-dessus du pouce (glisse-bulle.js), avec son jour */
+  const JRS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  const aJ = (j, m) => { const d = new Date(j); d.setHours(0, 0, 0, 0); d.setMinutes(Math.round(m)); return d; };
+  const GI = i => { try { window.__glisseInfo && window.__glisseInfo(i); } catch (_) {} };
+  const bulle = (g, x, y, q, r) => GI({ el: g.b, deb: aJ(g.j, q), fin: aJ(g.j, q + g.z), x, y, non: !!r, nom: "Ta pause",
+    ligne2: r ? (r.cliente_id ? String(nomRdv(r)).split(" ")[0] + " est là" : "Plus de place libre") : JRS[g.j.getDay()] + "\u00a0" + g.j.getDate() });
+  const oublie = () => { if (!G) return; clearTimeout(G.tm); if (G.on) GI(null); G = null; };
   const texte = (b, a, z, trois) => { b.innerHTML = trois ? `<span>${hm2(a)} – ${hm2(a + z)}</span>` : `<span>${hm2(a)}</span><span>${hm2(a + z)}</span>`; };
   document.addEventListener("pointerdown", e => {
     const b = e.target.closest && e.target.closest(".vue.on .av-pz.pz-gl"); if (!b || (e.pointerType === "mouse" && e.button)) return;
@@ -233,7 +246,7 @@
     /* au bout de 0,4 s sans bouger : elle se soulève et ne lâche plus le doigt */
     G.tm = setTimeout(() => { if (!G || G.b !== b || !b.isConnected) return; G.on = true; G.P = points(G.col); G.y1 = yDe(G.P, G.a);
       const zg = b.closest(".av-g"); if (zg) { G.zg = zg; G.ov = zg.style.overflowY; zg.style.overflowY = "hidden"; }
-      b.classList.remove("pz-va", "pz-non"); b.classList.add("pz-tenu"); vd("prend"); try { b.setPointerCapture(G.id); } catch (x) {} }, TENIR);
+      b.classList.remove("pz-va", "pz-non"); b.classList.add("pz-tenu"); vd("prend"); bulle(G, G.x0, G.y0, G.a, null); try { b.setPointerCapture(G.id); } catch (x) {} }, TENIR);
   }, true);
   document.addEventListener("touchmove", e => { if (G && G.on && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
   document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(".av-pz.pz-gl")) e.preventDefault(); }, true);
@@ -247,14 +260,17 @@
     const top0 = G.P[0][0], y = yDe(G.P, t); G.b.style.top = (y - top0) + "px"; G.b.style.height = Math.max(8, yDe(G.P, t + G.z) - y) + "px";
     const q = Math.max(G.lo, Math.min(G.hi, Math.round(t / Q) * Q)), V = G.V;
     G.s = V.length ? V.reduce((x, v) => Math.abs(v - t) < Math.abs(x - t) ? v : x, V[0]) : G.a;
+    if (q !== G.vu) G.r = PS.touche(q, G.z, G.R) && PS.gene(G.j, q, G.z);
+    bulle(G, e.clientX, e.clientY, q, G.r);
     if (q === G.vu) return; if (G.vu != null) vd("cran"); G.vu = q;
-    const r = PS.touche(q, G.z, G.R) && PS.gene(G.j, q, G.z);
+    const r = G.r;
     G.b.classList.toggle("pz-sur", !!r);
     if (r) G.b.innerHTML = `<span>${r.cliente_id ? esc(String(nomRdv(r)).split(" ")[0]) : "Occupé"}</span>`; else texte(G.b, q, G.z, G.trois);
   }, { capture: true, passive: false });
   const lache = e => {
     if (!G || (e && e.pointerId !== G.id)) return; clearTimeout(G.tm); const g = G; G = null;
-    if (!g.on) return;   /* un simple toucher : la fenêtre « Ta pause » s'ouvre, comme avant */
+    if (!g.on) return;
+    GI(null);   /* un simple toucher : la fenêtre « Ta pause » s'ouvre, comme avant */
     avale = PS.glisseA = Date.now(); if (e) e.stopPropagation();
     if (g.zg) g.zg.style.overflowY = g.ov || "";
     g.b.classList.remove("pz-tenu", "pz-sur"); g.b.classList.add("pz-va");
@@ -291,11 +307,6 @@
 #E .feuille .pz-lab{margin:18px 2px 0;font-size:13px;color:var(--gris,#6B625C);text-align:center}
 #E .feuille .pz-durees{margin-top:8px}
 #E .feuille .pz-durees button{font-size:14.5px}
-html body #E#E .feuille .pz-jusqua{display:flex;white-space:nowrap;align-items:center;justify-content:space-between;gap:10px;width:100%;height:46px;margin-top:9px;padding:0 18px;border-radius:999px;border:1px solid rgba(30,28,27,.14);background:#fff;font:inherit;font-size:15px;font-weight:500;color:var(--v-fonce,#1E1C1B);-webkit-tap-highlight-color:transparent;transition:transform .1s,background .15s,color .15s}
-html body #E#E .feuille .pz-jusqua small{flex:none;font-size:14.5px;font-weight:500;color:var(--gris,#6B625C);font-variant-numeric:tabular-nums}
-html body #E#E .feuille .pz-jusqua:active{transform:scale(.97)}
-html body #E#E .feuille .pz-jusqua.on{background:var(--v-acc,#2F4C7A);border-color:transparent;color:#fff}
-html body #E#E .feuille .pz-jusqua.on small{color:rgba(255,255,255,.85)}
 html body #E#E .feuille .btn.pz-enlever{display:block;width:100%;margin-top:16px!important;border-radius:999px!important;background:#fff!important;box-shadow:none!important;transition:transform .1s ease-out}
 html body #E#E .feuille .btn.pz-enlever:active{transform:scale(.97)}
 #E .feuille .pz-note{text-align:center;font-size:12.5px;color:var(--gris,#6B625C);margin-top:10px}
@@ -304,27 +315,19 @@ html body #E#E .feuille .btn.pz-enlever:active{transform:scale(.97)}
   document.head.appendChild(st);
   let F = null;   /* la fenêtre ouverte : { j, s (début), z (durée), mode: "modif" | "prendre" } */
   const pills = on => `<div class="s5-quarts pz-durees">${DUREES.map(d => `<button data-pz-d="${d}" class="${d === on ? "on" : ""}">${duree(d)}</button>`).join("")}</div>`;
-  /* 20/12 (Marie : « prendre comme pause aussi jusqu'au prochain rdv ») : sous les 4 durées, « Jusqu'au prochain rendez-vous » = de l'heure de début
-     jusqu'au rendez-vous suivant de ce jour-là (le 1er qui commence après ; annulés exclus). Pas de rendez-vous après, ou moins d'un quart d'heure : pas de bouton. */
-  const prochain = (j, s) => { const d0 = new Date(j); d0.setHours(0, 0, 0, 0); const k = d0.toDateString();
-    const L = (((typeof S !== "undefined") && S.rdv) || []).filter(r => r.statut !== "annule" && new Date(r.debut).toDateString() === k)
-      .map(r => ({ r, a: Math.round((new Date(r.debut) - d0) / 6e4) })).filter(x => x.a > s).sort((x, y) => x.a - y.a);
-    return L.length && L[0].a - s >= 15 ? L[0] : null; };
-  const jusqua = (j, s, on) => { const p = prochain(j, s); if (!p) return "";
-    return `<button class="pz-jusqua${p.a - s === on ? " on" : ""}" data-pz-d="${p.a - s}">Jusqu’au prochain rdv<small>${hm(p.a)}</small></button>`; };
   /* toucher la pause : « Ta pause » */
   PS.feuillePause = j => { j = new Date(j); j.setHours(0, 0, 0, 0);
     const h = PS.hor(j), R = PS.occ(j), p = PS.place(h, j, R, PS.score1h(h, R, j)); if (!p) return;
     F = { j, s: p[0], z: p[1] - p[0], mode: "modif" };
     ouvre(`<h3 class="s5-date">Ta pause</h3><div class="pz-sous">${jourTxt(j)}, de ${hm(p[0])} à ${hm(p[1])}</div>
-      <div class="pz-lab">Combien de temps ?</div>${pills(F.z)}${jusqua(j, p[0], F.z)}
+      <div class="pz-lab">Combien de temps ?</div>${pills(F.z)}
       <button class="btn clair pz-enlever" data-pz-act="enlever">Enlever ma pause</button>
       <div class="pz-note">Seulement ce jour-là. Pour la déplacer, fais-la glisser.</div>`); };
   /* « Prendre comme pause » à l'heure m : on choisit combien de temps */
   PS.feuillePrendre = (j, m) => { j = new Date(j); j.setHours(0, 0, 0, 0); const g = PS.regle(PS.hor(j));
     F = { j, s: m, z: null, mode: "prendre" };
     ouvre(`<h3 class="s5-date">Ta pause</h3><div class="pz-sous">${jourTxt(j)}, à partir de ${hm(m)}</div>
-      <div class="pz-lab">Combien de temps ?</div>${pills(g ? g.z : null)}${jusqua(j, m, null)}
+      <div class="pz-lab">Combien de temps ?</div>${pills(g ? g.z : null)}
       <div class="pz-note">Seulement ce jour-là.</div>`); };
   /* poser une durée : au même début si c'est libre ; en modif, sinon à la place libre la plus proche */
   const choisit = (b, z) => { const { j, mode } = F, h = PS.hor(j), R = PS.occ(j), ouv = PS.mn(h && h.d) ?? 0, fer = PS.mn(h && h.f) ?? 1440;
