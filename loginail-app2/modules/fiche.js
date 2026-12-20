@@ -268,7 +268,9 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   /* 21/11 (Marie) : le crayon puis « × » ramène à la fiche (Fiche / Notes), il ne ferme plus tout */
   let MODIF = false;
   document.addEventListener("click", e => { if (!MODIF || !E.classList.contains("fe")) return; const x = e.target.closest && e.target.closest('[data-a="fermer"], .voile'); if (!x) return;
-    if (!$("#c-p", E)) { MODIF = false; return; } e.stopPropagation(); e.preventDefault(); const a = document.activeElement; if (a && a.blur) a.blur(); montre(); }, true);
+    if (!$("#c-p", E)) { MODIF = false; return; } e.stopPropagation(); e.preventDefault(); const a = document.activeElement; if (a && a.blur) a.blur();
+    if (NUM) { MODIF = false; return ferme(); }   /* 20/12 : ouverte par « Ajouter » le numéro depuis l'Accueil : la croix ramène à l'Accueil (plus bas) */
+    montre(); }, true);
   /* montre(true) pendant « Modifier » (une réponse touchée) : seul le bloc « Ses notes » est redessiné, on reste à la même place */
   function montre(garde) { if (MODIF && garde && $("#mod-notes", E)) return redessineMod();
     MODIF = false; const c = S.clientes.find(x => x.id === ID); if (!c) return ferme(); const z = $(".feuille", E), y = garde && z ? z.scrollTop : 0;
@@ -328,7 +330,8 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   /* 05/12 (D215) : pareil pour « Modifier » : tirée vers le bas, elle revient sur la fiche (ses notes viennent d'y être écrites) ;
      fermée autrement (Enregistrer, Supprimer…), on oublie « Modifier » (sinon « Nouvelle cliente » recevrait ses notes) */
   new MutationObserver(() => { const fe = E.classList.contains("fe"); if (fe === feAvant) return; feAvant = fe; if (fe) return;
-    if (MODIF) { MODIF = false; ALLER = false; if ((doigt || window.__fermeDoigt) && !RETOUR && S.clientes.some(x => x.id === ID)) { montre(); glisse(-1); } return; }
+    const direct = !!NUM; NUM = null; NUM_OK = null;   /* 20/12 : « Ajouter » le numéro (plus bas) : fermée, on reste sur l'Accueil */
+    if (MODIF) { MODIF = false; ALLER = false; if (!direct && (doigt || window.__fermeDoigt) && !RETOUR && S.clientes.some(x => x.id === ID)) { montre(); glisse(-1); } return; }
     if (!RETOUR) return; if (doigt || window.__fermeDoigt) retour(); else RETOUR = null; })
     .observe(E, { attributes: true, attributeFilter: ["class"] });
   /* 23/11 (Marie : « on cale ses rdv direct ») : depuis la fiche, « Prendre un rendez-vous » ouvre Mes dispos ;
@@ -338,11 +341,20 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     const i = p && $("#n-cli", E); if (i) { i.value = nomCli(p); i.dispatchEvent(new Event("change", { bubbles: true })); } };
   window.__ficheId = () => ID;   /* 24/11 : la fiche ouverte (modules/temps-plus.js) */
   const formulaire = feuilleCliente;   /* le formulaire d'origine (nom, téléphone, anniversaire) */
-  feuilleCliente = function (id) { if (!id) return formulaire(id); RETOUR = null; ID = id; ONG = "fiche"; RDV = MEMO.get(id) || null; TOUT = false; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
+  /* 20/12 (Marie : « j'ai cliqué sur le numéro d'Anissa […] la flèche m'a mis sur sa fiche, puis sur Modifier, puis… au lieu de me remettre directement
+     sur le truc à faire et demain ») : « Modifier » ouvert par « Ajouter » (ficheNumero, plus bas) vient de l'Accueil, pas de sa fiche.
+     Comme toute fenêtre ouverte directement (D248) : seulement la croix, pas de ‹ (fix-clientes.js ne pose plus son repère « retour à sa fiche ») ;
+     la croix, tirer vers le bas ou « Enregistrer » ramènent à l'Accueil, où la ligne « Le numéro de … » s'en va. Avant : ‹ ouvrait sa fiche,
+     dont la ‹ rouvrait « Modifier », et ainsi de suite, sans fin. */
+  let NUM = null, NUM_OK = null;
+  window.__numDirect = () => NUM;
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-a="cli-ok"]'); if (b && NUM && MODIF && b.dataset.id === NUM) NUM_OK = NUM; }, true);
+  feuilleCliente = function (id) { if (id && NUM_OK === id) { NUM = null; NUM_OK = null; MODIF = false; return ferme(); }   /* « Enregistrer » : retour à l'Accueil */
+    NUM = null; NUM_OK = null; if (!id) return formulaire(id); RETOUR = null; ID = id; ONG = "fiche"; RDV = MEMO.get(id) || null; TOUT = false; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
   /* 07/12 (Marie : « sur Ajouter pour le numéro, faut directement que ça ouvre le numéro de téléphone ») : les « Ajouter » du numéro
      (Accueil : « Le numéro de … », « Pense à lui demander son numéro ») ouvrent sa fiche DÉJÀ en « Modifier », le curseur dans « Téléphone », clavier ouvert.
      La case est déplacée par l'habillage (v9-ecrans.js, juste après) : on la reprend aussitôt, dans le même toucher (sinon iPhone n'ouvre pas le clavier). */
-  window.ficheNumero = function (id) { feuilleCliente(id); if (ID !== id) return; ALLER = false; modifier(); if (window.__v9Modif) window.__v9Modif();
+  window.ficheNumero = function (id) { feuilleCliente(id); if (ID !== id) return; NUM = id; ALLER = false; modifier(); if (window.__v9Modif) window.__v9Modif();
     const vise = () => { const t = $("#c-t", E); if (!t || document.activeElement === t) return; try { t.focus({ preventScroll: true }); } catch (x) { t.focus(); } const n = t.value.length; try { t.setSelectionRange(n, n); } catch (x) {} };
     vise(); Promise.resolve().then(() => Promise.resolve()).then(vise); requestAnimationFrame(() => { vise(); const t = $("#c-t", E); if (t) t.scrollIntoView({ block: "center" }); }); };
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-num-cli]"); if (!a) return; e.stopPropagation(); e.preventDefault(); window.ficheNumero(a.dataset.numCli); }, true);
@@ -390,10 +402,14 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     lesCa().forEach(x => { const o = a[x.dataset.ca]; if (!o || x.dataset.ca === DRAG) return; const n = x.getBoundingClientRect(), dx = o.left - n.left, dy = o.top - n.top; if (!dx && !dy) return;
       x.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" }); }); }
   let FANT = null, R0 = null, OX = 0, OY = 0, TX = 0, TY = 0, APPUI = null, PX = 0, PY = 0;
+  /* 20/12 (Marie : « quand je les range, je veux que ça vibre un petit peu, comme quand je défile les clientes avec le ABC ») :
+     même vibration que déplacer un rendez-vous (vibreDeplace, apple.js) : un coup quand le carré se décolle, un cran à chaque
+     place franchie, un coup quand il se pose. Seulement dans l'appli iPhone (Capacitor Haptics) ; Safari ne sait pas vibrer. */
+  const vib = k => { try { window.vibreDeplace && window.vibreDeplace(k); } catch (e) {} };
   function prend(id, x, y) { const ca = caDe(id); if (!ca) return; R0 = ca.getBoundingClientRect(); TX = 0; TY = 0; OX = x - R0.left; OY = y - R0.top; DRAG = id;
     FANT = ca.cloneNode(true); FANT.className = "fi-ca fi-fant" + (ca.classList.contains("non") ? " non" : ""); FANT.style.cssText = `left:${R0.left}px;top:${R0.top}px;width:${R0.width}px`; document.body.appendChild(FANT);
     FANT.animate([{ transform: "scale(1)" }, { transform: "scale(1.18) rotate(-3deg)" }], { duration: 160, easing: "cubic-bezier(.2,.8,.2,1.3)", fill: "forwards" });
-    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} redessineSais(); mesure(); LX = x; LY = y; }
+    vib("prend"); redessineSais(); mesure(); LX = x; LY = y; }
   /* 22/11 : les places sont mesurées une fois (carrés au repos), on vise la place la plus proche du doigt : plus d'« elementFromPoint » sur des carrés qui glissent */
   let SL = [], LX = 0, LY = 0;
   const mesure = () => { lesCa().forEach(x => x.getAnimations().forEach(a => a.cancel())); SL = lesCa().filter(x => !x.hasAttribute("data-libre")).map(x => { const r = x.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height }; }); };
@@ -401,9 +417,9 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     SL.forEach((s, i) => { const d = Math.hypot(x - (s.l + s.w / 2), y - (s.t + s.h / 2)); if (d < bd) { bd = d; bi = i; } });
     if (bi < 0 || bd > 1.3 * Math.max(SL[bi].w, SL[bi].h)) return;
     const ids = idsVus().filter(k => !k.startsWith("L")), cur = ids.indexOf(DRAG); if (cur < 0 || cur === bi) return;
-    flip(() => { ORD = ids.filter(k => k !== DRAG); ORD.splice(bi, 0, DRAG); redessineSais(); }); }
+    flip(() => { ORD = ids.filter(k => k !== DRAG); ORD.splice(bi, 0, DRAG); redessineSais(); }); vib("cran"); }
   function bouge(x, y) { if (!FANT) return; LX = x; LY = y; FANT.getAnimations().forEach(a => a.cancel()); TX = x - OX - R0.left; TY = y - OY - R0.top; FANT.style.transform = `translate(${TX}px,${TY}px) scale(1.18) rotate(-3deg)`; place(x, y); }
-  function pose() { const f = FANT, id = DRAG; FANT = null; if (!f) { DRAG = null; return; } place(LX, LY);
+  function pose() { const f = FANT, id = DRAG; FANT = null; if (!f) { DRAG = null; return; } place(LX, LY); vib("pose");
     const i = idsVus().filter(k => !k.startsWith("L")).indexOf(id), r = SL[i] ? { left: SL[i].l, top: SL[i].t } : R0;
     f.getAnimations().forEach(x => x.cancel()); f.style.transform = "none"; f.style.left = r.left + "px"; f.style.top = r.top + "px"; const dx = R0.left + TX - r.left, dy = R0.top + TY - r.top;
     f.animate([{ transform: `translate(${dx}px,${dy}px) scale(1.18) rotate(-3deg)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });

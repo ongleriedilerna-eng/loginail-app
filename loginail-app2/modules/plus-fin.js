@@ -65,6 +65,11 @@ html body #E .vue[data-p="cl"].vf-colle label.cherche{background:rgba(255,255,25
 html body #E .vue[data-p="cl"] .v-cherche::before{content:"";position:absolute;inset:-1px 0 0 0;z-index:-1;pointer-events:none;opacity:var(--gi-acc,0);
   background:color-mix(in srgb,var(--n9-fond,var(--v-c,#EEF3F8)) 84%,transparent);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
   border-bottom:1px solid rgba(28,43,75,.07)}
+/* 20/12 : on remonte → la recherche collée glisse sous la bande et s'en va (cr-part, posé plus bas par sens()) ; le trait de la bande revient */
+html body #E .vue[data-p="cl"] .v-cherche{transition:transform .34s cubic-bezier(.32,.72,0,1),opacity .22s ease}
+html body #E .vue[data-p="cl"].cr-part .v-cherche{transform:translateY(-100%);opacity:0;pointer-events:none}
+#E.cr-part .gi-verre::after{opacity:1!important}
+@media (prefers-reduced-motion:reduce){html body #E .vue[data-p="cl"] .v-cherche{transition:opacity .2s ease}html body #E .vue[data-p="cl"].cr-part .v-cherche{transform:none}}
 @media (prefers-reduced-transparency:reduce){html body #E .vue[data-p="cl"] .v-cherche::before{background:var(--n9-fond,var(--v-c,#EEF3F8));-webkit-backdrop-filter:none;backdrop-filter:none}}
 :is(html body #E .vue[data-p="cl"],#E .pr-haut) label.cherche{height:44px!important;border-radius:999px!important;background:rgba(255,255,255,.72)!important;border:.5px solid rgba(255,255,255,.9)!important;
   box-shadow:0 2px 10px rgba(120,60,70,.08)!important;-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);
@@ -191,10 +196,35 @@ html body #E .semaine button:not(.on):not(.jc-off) b{color:${ACC}!important}
     E.classList.toggle("vf-bas-on", on);
     /* la recherche de Clientes est collée en haut : son fond devient la suite de la bande du petit titre */
     const c = v && v.dataset.p === "cl" && v.querySelector(".v-cherche"), b = E.querySelector(".gi-bande");
-    const colle = !!c && v.scrollTop > 0 && c.getBoundingClientRect().top - E.getBoundingClientRect().top <= (b ? b.getBoundingClientRect().height : 52) + 1;
+    /* (mesurée dans la page, offsetTop : ni le recul d'une fenêtre ni la recherche partie en haut, ci-dessous, ne la faussent) */
+    const colle = !!c && v.scrollTop > 0 && hautDe(c, v) <= (b ? b.offsetHeight : 52) + 1;
     if (v) v.classList.toggle("vf-colle", colle); E.classList.toggle("vf-cl-colle", colle);
+    if (v) sens(v, c, colle);
+  }
+  /* le haut de la recherche, en px depuis le haut de l'écran de l'appli (sans le zoom de l'écran, sans son « transform ») */
+  function hautDe(c, v) {
+    let y = 0, n = c; while (n && n !== v) { y += n.offsetTop; n = n.offsetParent; }
+    if (n === v) return y - v.scrollTop + v.offsetTop;
+    const er = E.getBoundingClientRect(), z = er.height / (E.offsetHeight || er.height) || 1;
+    return (c.getBoundingClientRect().top - er.top) / z;   /* (filet : mesurée à l'écran) */
+  }
+  /* 20/12 (Marie : « quand je descends, c'est bien qu'il y ait marqué Rechercher un nom, mais quand je vais pour aller en haut, il faut qu'il s'en aille ») :
+     collée en haut, la recherche suit le sens du doigt. On descend : elle reste. On remonte (12 px) : elle glisse sous la bande et s'en va.
+     On redescend (6 px) ou elle retrouve sa place dans la page : elle revient. Jamais pendant qu'on écrit dedans ou que le menu Trier est ouvert.
+     Le rebond en bas de la liste (iPhone) ne compte pas comme « remonter ». */
+  function sens(v, c, colle) {
+    const s = v.scrollTop, avant = v._crS == null ? s : v._crS, d = s - avant, max = v.scrollHeight - v.clientHeight;
+    v._crS = s;
+    let part = v.classList.contains("cr-part");
+    const occupe = !c || c.contains(document.activeElement) || !!(c.querySelector("input") || {}).value || [...c.querySelectorAll(".tris")].some(t => t.offsetHeight > 0);
+    if (!colle || s <= 0 || occupe) { part = false; v._crC = 0; }
+    else if (d < 0 && avant < max - 1) { v._crC = Math.min(v._crC || 0, 0) + d; if (v._crC <= -12) part = true; }
+    else if (d > 0) { v._crC = Math.max(v._crC || 0, 0) + d; if (v._crC >= 6) part = false; }
+    v.classList.toggle("cr-part", part); E.classList.toggle("cr-part", part && v.classList.contains("on"));
   }
   document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("vue")) bas(); }, true);
+  /* on écrit dans la recherche : elle revient tout de suite */
+  document.addEventListener("focusin", e => { if (e.target && e.target.closest && e.target.closest('#E .vue[data-p="cl"] .v-cherche')) bas(); }, true);
   addEventListener("resize", bas);
   passe();   /* 02/12 : appelé ici (après « voile ») : avant, il plantait au chargement (« Cannot access 'voile' before initialization ») et la fin ne se posait pas */
 })();

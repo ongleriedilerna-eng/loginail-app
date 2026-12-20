@@ -75,16 +75,19 @@
   const verrouDe = (j, t) => VER.find(r => r.titre === t && memeJour(new Date(r.debut), j));
   const maxi = () => { const m = S.profil && S.profil.max_clientes; return Array.isArray(m) && m.length === 7 ? m : null; };
   const maxDe = j => { const m = maxi(); return m ? m[(j.getDay() + 6) % 7] ?? null : null; };
-  const nbDe = j => (S.rdv || []).filter(r => r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), j)).length;
+  /* 20/12 soir (Marie : « le mercredi 16 décembre clignote, s'affiche normal et puis après complet ») : la semaine voisine, dessinée
+     pendant le glissé, comptait les clientes de la semaine qu'on quitte (S.rdv) → 0 → « ouvert », puis « Complet » à l'arrivée.
+     Maintenant on compte dans la liste de la semaine dessinée (liste), S.rdv seulement pour la semaine affichée. */
+  const nbDe = (j, liste) => (liste || S.rdv || []).filter(r => r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), j)).length;
   const horaireFerme = j => { const h = ((S.site && S.site.donnees && S.site.donnees.horaires) || (typeof brouillon === "function" && (brouillon() || {}).horaires) || []); return Array.isArray(h) && h.length === 7 && h[(j.getDay() + 6) % 7] === null; };
-  function etat(j) {
-    const n = nbDe(j), max = maxDe(j);
+  function etat(j, liste) {
+    const n = nbDe(j, liste), max = maxDe(j);
     if (verrouDe(j, FERME)) return { k: "ferme", n, max };
     if ((max != null && n >= max) || verrouDe(j, COMPLET)) return { k: "complet", n, max };
     return { k: "ouvert", n, max };
   }
   window.__jourComplet = j => etat(j).k !== "ouvert";
-  window.__jcEtat = j => etat(j).k;   /* 20/12 (D351) : fix-planning.js écrit « Fermé » ou « Complet » */
+  window.__jcEtat = (j, liste) => etat(j, liste).k;   /* 20/12 (D351) : fix-planning.js écrit « Fermé » ou « Complet » ; liste = les rendez-vous de la semaine voisine */
 
   /* ---------- la ligne douce sous la date (mode Jour) et les colonnes hachurées (mode Semaine) ---------- */
   let anime = "";
@@ -103,8 +106,8 @@
     return f.innerHTML;
   };
   /* les colonnes d'un jour fermé ou complet, hachurées ; aussi sur la semaine voisine qu'on fait glisser (agenda-vues.js) */
-  const hachure = f => f.querySelectorAll(".av-col[data-av-j]").forEach(c => { if (etat(new Date(c.dataset.avJ)).k !== "ouvert") c.classList.add("jc-ferme"); });
-  (window.__voisinDeco = window.__voisinDeco || []).push(f => hachure(f));
+  const hachure = (f, liste) => f.querySelectorAll(".av-col[data-av-j]").forEach(c => { if (etat(new Date(c.dataset.avJ), liste).k !== "ouvert") c.classList.add("jc-ferme"); });
+  (window.__voisinDeco = window.__voisinDeco || []).push((f, j, rdv) => hachure(f, rdv));
 
   /* ---------- 24/11 soir (Marie : « ça prend trop de place… un petit rond à côté du + ») : le cadenas à gauche du « + » ----------
      Ouvert = rond blanc, cadenas ouvert ; fermée ou complète = rond foncé, cadenas fermé. Toucher = la question (fermer / rouvrir / le maximum). */

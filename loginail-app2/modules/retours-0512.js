@@ -234,8 +234,8 @@ html.v9 #E .r5-on button.on{background:var(--n9-nuit,#1C2B4B);color:#fff}
   function nouvelle() {
     const ok = neuve(), no = ok && E.querySelector(".fc #c-no"); if (!no || no.style.display === "none" || E.querySelector(".fc .r5-nv")) return;
     const k = t => `<div class="r5-k">${t}</div>`;
-    no.insertAdjacentHTML("afterend", `<div class="r5-nv">${k("Le temps qu’il lui faut")}<div class="r5-tp" role="radiogroup" aria-label="Le temps qu’il lui faut">`
-      + PLUS.map(m => `<button type="button" role="radio" data-r5tp="${m}" class="${m ? "" : "on"}" aria-checked="${!m}">${m ? "+ " + m : "Normal"}</button>`).join("") + `</div>`
+    no.insertAdjacentHTML("afterend", `<div class="r5-nv">${k('Temps en plus à chaque <span style="white-space:nowrap">rendez-vous</span>')}<div class="r5-tp" role="radiogroup" aria-label="Temps en plus à chaque rendez-vous">`
+      + PLUS.map(m => `<button type="button" role="radio" data-r5tp="${m}" class="${m ? "" : "on"}" aria-checked="${!m}">${m ? "+ " + m + " min" : "Aucun"}</button>`).join("") + `</div>`
       + k("Sa vie") + `<div class="r5-vie"><div><span>Son métier</span><input id="r5-metier" placeholder="Écrire" autocomplete="off" autocapitalize="sentences" maxlength="60"></div>`
       + VIE.map(([q, t]) => `<div><span>${t.replace(/ \?/, "&nbsp;?")}</span><div class="r5-on" data-r5q="${q}"><button type="button" data-r5r="oui">Oui</button><button type="button" data-r5r="non">Non</button></div></div>`).join("")
       + `</div></div>`);
