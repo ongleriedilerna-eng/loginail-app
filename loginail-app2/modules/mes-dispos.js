@@ -772,11 +772,10 @@
     const d = new Date(r.debut), t = d.getHours() * 60 + d.getMinutes(), vj = `${d.getFullYear()}-${p2d(d.getMonth() + 1)}-${p2d(d.getDate())}`, vh = `${p2d(d.getHours())}:${p2d(d.getMinutes())}`;
     ouvre(`<h3>${r.cliente_id ? "Déplacer le rendez-vous" : "Déplacer ce créneau"}</h3><div class="sous dq-sous">${esc(nomRdv(r))}${titreRdv(r) && r.cliente_id ? " · " + esc(titreRdv(r)) : ""}<br>prévu ${jCourt(d)} à ${hh(t)}</div>
       <div class="dq" data-v0="${vj} ${vh}">
-        <label class="dq-l"><span>Jour</span><span class="dq-chip"><b class="dq-jt">${jCourt(d)}</b><input id="dc-j" type="date" value="${vj}" aria-label="Nouveau jour"></span></label>
-        <label class="dq-l"><span>Heure</span><span class="dq-chip"><b class="dq-ht">${hh(t)}</b><input id="dc-h" type="time" step="900" value="${vh}" aria-label="Nouvelle heure"></span></label>
+        <div class="dq-l"><span>Quand</span><span class="dq-2"><label class="dq-chip"><b class="dq-jt">${jCourt(d)}</b><input id="dc-j" type="date" value="${vj}" aria-label="Nouveau jour"></label><label class="dq-chip"><b class="dq-ht">${hh(t)}</b><input id="dc-h" type="time" step="900" value="${vh}" aria-label="Nouvelle heure"></label></span></div>
       </div>
       <button class="btn dq-ok" data-a="decaler-ok" data-id="${r.id}" disabled>Déplacer</button>
-      ${horaires().some(ouvert) ? `<div class="dq-ou" aria-hidden="true">ou</div><button class="btn clair dq-ag" data-dq="agenda" data-id="${r.id}">${IC_AG}<span>Choisir dans mon agenda</span></button>` : ""}`);
+      ${horaires().some(ouvert) ? `<button class="btn clair dq-ag" data-dq="agenda" data-id="${r.id}">${IC_AG}<span>Choisir dans mon agenda</span></button>` : ""}`);
   }
   /* le jour ou l'heure changés : les pastilles et le bouton le disent (« Déplacer au ven. 18 déc. à 10h ») */
   function dqMaj() {
@@ -1123,11 +1122,11 @@ html body #E#E .md.page .md-pr{border-radius:4px;background:#F3F5F8;box-shadow:n
 /* D306 (Marie : « le carré avec les prénoms des clientes, ses rendez-vous perso, faut qu'ils aient la même couleur que son appli de base ») :
    clientes ET perso dans leur couleur du Planning (--cp, couleurs-presta.js ; sans : la couleur de l'appli comme le Planning), écriture bleu nuit,
    SANS trait à gauche (Marie : « je sais pas pourquoi tu m'as mis des traits devant ») ; le cadenas des perso reste (perso-visible.js) */
-html body #E#E#E#E#E#E .md.page .md-pr:not(.bloc):not(.ici){background:var(--cp,var(--rv-fonce,color-mix(in srgb,var(--v-acc,#2F4C7A) 32%,#fff)))!important;box-shadow:none!important;padding-left:6px;border-radius:5px!important}
-html body #E#E#E#E#E#E .md.page .md-pr.perso[style*="--cp"]{background:var(--cp)!important}
+html body #E#E#E#E#E#E .md.page .md-pr:not(.bloc):not(.ici),html body #E#E#E#E#E#E .md.dep .md-pr:not(.bloc):not(.ici){background:var(--cp,var(--rv-fonce,color-mix(in srgb,var(--v-acc,#2F4C7A) 32%,#fff)))!important;box-shadow:none!important;padding-left:6px;border-radius:5px!important}
+html body #E#E#E#E#E#E .md.page .md-pr.perso[style*="--cp"],html body #E#E#E#E#E#E .md.dep .md-pr.perso[style*="--cp"]{background:var(--cp)!important}
 html body #E#E .md.page .md-pr.bas{justify-content:flex-start}
-html body #E#E#E#E#E#E .md.page .md-pr:not(.bloc):not(.ici) b{color:var(--rv-txt,#1F2B40)!important;font-weight:600}
-html body #E#E#E#E#E#E .md.page .md-pr:not(.bloc):not(.ici) small{color:color-mix(in srgb,var(--rv-txt,#1F2B40) 72%,transparent)!important}
+html body #E#E#E#E#E#E .md.page .md-pr:not(.bloc):not(.ici) b,html body #E#E#E#E#E#E .md.dep .md-pr:not(.bloc):not(.ici) b{color:var(--rv-txt,#1F2B40)!important;font-weight:600}
+html body #E#E#E#E#E#E .md.page .md-pr:not(.bloc):not(.ici) small,html body #E#E#E#E#E#E .md.dep .md-pr:not(.bloc):not(.ici) small{color:color-mix(in srgb,var(--rv-txt,#1F2B40) 72%,transparent)!important}
 html body #E#E .md.page .md-bl{border-radius:4px!important}
 html body #E#E .md-barre{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:7;display:flex;height:62px;padding:6px;box-sizing:border-box;border-radius:31px;background:rgba(255,255,255,.82);border:.8px solid rgba(0,0,0,.08);box-shadow:0 8px 28px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.04);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
 html body #E#E .md-barre button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0!important;border-radius:22px;color:var(--n9-nuit,#1C2B4B);transition:background .15s,transform .12s,opacity .15s}
@@ -1222,7 +1221,10 @@ html body #E#E .feuille .dq.on .dq-chip{color:var(--v-acc,#2F4C7A)}
 html body #E#E .feuille .dq-chip:active{background:rgba(118,118,128,.22)}
 html body #E#E .feuille .dq-chip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}
 html body #E#E .feuille .dq-ok{margin-top:14px}
-html body #E#E .feuille .dq-ou{margin:14px 0 2px;text-align:center;font-size:13px;color:var(--gris)}
+/* 20/12 (Marie : « j'aime pas que jour et heure soient pas sur une ligne. Et enlève le « ou », ça sert à rien ») : UNE ligne « Quand », le jour et l'heure côte à côte
+   (comme « Début » dans le Calendrier de l'iPhone) ; plus de « ou » entre les deux boutons */
+html body #E#E .feuille .dq-2{display:flex;align-items:center;gap:6px;min-width:0}
+html body #E#E .feuille .dq-ag{margin-top:10px}
 html body #E#E .feuille .dq-ag{gap:8px}
 html body #E#E .feuille .dq-ag svg{flex:none}
 @media (prefers-reduced-motion:reduce){html body #E#E .feuille .dq-chip{transition:none}}
