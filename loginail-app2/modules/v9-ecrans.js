@@ -257,7 +257,29 @@
 #E .ccs-el-i{margin:8px 2px 0;font-size:12.5px;line-height:1.5;color:var(--v-doux,#776D64);text-align:left}
 #E .ccs-el-i.rouge{color:#A04A4A}
 #E .ccs-el-i[hidden]{display:none}
-#E .ccs-el .btn{width:100%;margin-top:10px}`;
+#E .ccs-el .btn{width:100%;margin-top:10px}
+/* 20/12 (Marie : « plus élégant, et juste appuyer sur Voir plus au lieu de toutes ces prestations ») : les montants en grille régulière (4 par ligne) ;
+   les prestations en LIGNES (nom, prix, rond coché), comme les options d'un rendez-vous (nouveau-rdv.js, même jour) : les 4 premières, puis « Voir les X autres » */
+#E .ccs-q .bs-ch.ccs-mt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#E .ccs-q .bs-ch.ccs-mt>button{width:100%;min-width:0;margin:0;padding-left:4px;padding-right:4px;justify-content:center;text-align:center;white-space:nowrap}
+#E .ccs-pl{display:flex;flex-direction:column;border-radius:16px;background:#fff;overflow:hidden}
+#E .ccs-pl .ccs-p{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0;padding:8px 12px 8px 16px;border:0;border-top:1px solid rgba(28,43,75,.07);border-radius:0;background:none;box-shadow:none;color:var(--n9-nuit,#1C2B4B);text-align:left;font:400 16px/1.25 Jost,sans-serif;transition:background .15s}
+#E .ccs-pl .ccs-p:first-child{border-top:0}
+#E .ccs-pl .ccs-p:active{background:rgba(28,43,75,.05)}
+#E .ccs-p>span{flex:1;min-width:0;overflow-wrap:anywhere}
+#E .ccs-p small{flex:none;font-size:14px;color:var(--n9-gris,#6B7588)}
+#E .ccs-p .nr-orond{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #C9D2DE;color:#fff;transition:background .15s,border-color .15s}
+#E .ccs-p .nr-orond svg{width:13px;height:13px;opacity:0;transform:scale(.5);transition:opacity .15s,transform .18s}
+#E .ccs-pl .ccs-p.on{font-weight:500;background:none}
+#E .ccs-p.on .nr-orond{background:var(--n9-nuit,#1C2B4B);border-color:var(--n9-nuit,#1C2B4B)}
+#E .ccs-p.on .nr-orond svg{opacity:1;transform:none}
+#E .ccs-pl:not(.tout) .ccs-pa{display:none}
+#E .ccs-pl.tout .ccs-pa{animation:ccsIn .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ccsIn{from{opacity:0;transform:translateY(-6px)}}
+#E .ccs-pl.tout+.ccs-voir{display:none}
+#E .ccs-voir{display:block;width:100%;min-height:44px;margin:2px 0 0;padding:0;border:0;background:none;color:var(--n9-nuit,#1C2B4B);font:400 15px Jost,sans-serif;text-decoration:underline;text-underline-offset:3px}
+#E .ccs-vide{margin:0 2px;font-size:14px;color:var(--v-doux,#776D64);text-align:left}
+@media (prefers-reduced-motion:reduce){#E .ccs-pl.tout .ccs-pa{animation:none}#E .ccs-p .nr-orond,#E .ccs-p .nr-orond svg{transition:none}}`;
     document.head.appendChild(st); }
   /* 14/12 (Marie : « elle doit pouvoir aussi proposer ce qu'elle veut ») : en plus des montants tout faits, « Autre montant » = le sien,
      en euros ronds de 1 à 999 € (ce que lit le site : carte-cadeau-site.js) ; toujours 4 au plus */
@@ -294,6 +316,16 @@
     if (!C.relie || !C.peut_encaisser) return [C.relie ? "Stripe n’a pas fini de vérifier ton compte." : "Relie d’abord ton compte Stripe : c’est le même que pour l’acompte par carte.", "ms-acannul"];
     return null;
   };
+  /* 20/12 : ses prestations en lignes ; plus de 5 → les 4 premières, puis « Voir les X autres » (ouvert d'office si une prestation choisie est dans les autres) */
+  const CC_OK = '<i class="nr-orond" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
+  const ccPrestas = prisP => {
+    const L = (S.prestations || []).filter(p => !(window.LOGI_PRESTA && LOGI_PRESTA.estPlus && LOGI_PRESTA.estPlus(p))).sort((x, y) => (x.ordre || 0) - (y.ordre || 0));
+    if (!L.length) return `<p class="ccs-vide">Ajoute tes prestations dans Réglages pour en proposer une.</p>`;
+    const VUES = L.length > 5 ? 4 : L.length, ouvre = L.slice(VUES).some(p => prisP.includes(p.id)), reste = L.length - VUES;
+    return `<div class="ccs-pl${ouvre ? " tout" : ""}" data-ccs-pz>${L.map((p, k) => { const on = prisP.includes(p.id);
+      return `<button type="button" data-ccs-p="${p.id}" class="ccs-p${on ? " on" : ""}${k >= VUES ? " ccs-pa" : ""}" aria-pressed="${on}"><span>${esc(p.nom)}</span><small>${String(+p.prix).replace(".", ",")} €</small>${CC_OK}</button>`; }).join("")}</div>`
+      + (reste ? `<button type="button" class="ccs-voir" data-ccs-voir>Voir ${reste > 1 ? `les ${reste} autres` : "l’autre"}</button>` : "");
+  };
   MSF["ms-ccsite"] = () => {
     const b = ccLit(), c = b.carteCadeau || {}, on = !!c.on;
     const prisP = (Array.isArray(c.prestations) ? c.prestations : []).map(q => q && q.id);
@@ -302,11 +334,11 @@
       <div class="liste" style="margin-top:14px"><div class="ligne"><div class="t">Montrer sur mon site</div><button type="button" class="sw${on ? " on" : ""}" data-ccs-sw role="switch" aria-checked="${on}" aria-label="Montrer ma carte cadeau sur mon site"></button></div></div>
       ${ccEnLigne(c)}
       <div class="ccs-q"><div class="lab">Les montants proposés <small>${CC_MAX} au plus</small></div>
-        <div class="bs-ch">${[...new Set(CC_M.concat(pris))].sort((x, y) => x - y).map(ccPuce(pris)).join("")}<button type="button" class="ccs-plus" data-ccs-autre aria-expanded="false">Autre montant</button></div>
+        <div class="bs-ch ccs-mt">${[...new Set(CC_M.concat(pris))].sort((x, y) => x - y).map(ccPuce(pris)).join("")}<button type="button" class="ccs-plus" data-ccs-autre aria-expanded="false" aria-label="Autre montant">Autre</button></div>
         <div class="ccs-autre" hidden><label><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Par exemple 60" data-ccs-v aria-label="Autre montant, en euros"><span>€</span></label><button type="button" class="btn" data-ccs-aj>Ajouter</button></div>
       </div>
       <div class="ccs-q"><div class="lab">Les prestations proposées <small>${CC_PMAX} au plus</small></div>
-        <div class="bs-ch" data-ccs-pz>${(S.prestations || []).filter(p => !(window.LOGI_PRESTA && LOGI_PRESTA.estPlus && LOGI_PRESTA.estPlus(p))).sort((x, y) => (x.ordre || 0) - (y.ordre || 0)).map(p => { const on = prisP.includes(p.id); return `<button type="button" data-ccs-p="${p.id}" class="${on ? "on" : ""}" aria-pressed="${on}">${esc(p.nom)} · ${String(+p.prix).replace(".", ",")} €</button>`; }).join("")}</div>
+        ${ccPrestas(prisP)}
         <div class="ccs-aide" data-ccs-aide>${ccAide(!!c.enLigne)}</div></div>
       <button class="btn" data-ccs-ok style="width:100%;margin-top:16px">Enregistrer</button>`;
   };
@@ -323,6 +355,7 @@
       return; }
     const au = t.closest("[data-ccs-autre]"); if (au) { e.stopPropagation(); const z = au.closest(".fc").querySelector(".ccs-autre"); if (!z) return;
       z.hidden = !z.hidden; au.setAttribute("aria-expanded", String(!z.hidden)); if (!z.hidden) z.querySelector("input").focus(); return; }
+    const vo = t.closest("[data-ccs-voir]"); if (vo) { e.stopPropagation(); const l = vo.previousElementSibling; if (l) l.classList.add("tout"); return; }
     const aj = t.closest("[data-ccs-aj]"); if (aj) { e.stopPropagation(); ccAjoute(aj.closest(".fc")); return; }
     const pz = t.closest("[data-ccs-p]"); if (pz) { e.stopPropagation(); const f = pz.parentElement, on = !pz.classList.contains("on");
       if (on && f.querySelectorAll(".on").length >= CC_PMAX) { ccDit(CC_PMAX + " prestations au plus"); return; }
