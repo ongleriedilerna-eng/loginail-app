@@ -376,10 +376,13 @@ html body #E#E .feuille .btn.pz-ok{display:block;width:100%;margin-top:14px!impo
   const monteCadran = z0 => { const c = cad(); if (!c) return;
     const L = limite(F.j, F.s);
     if (L.z < 5) { D = null; c.nextElementSibling && c.nextElementSibling.remove(); c.outerHTML = `<div class="pz-note">Pas la place : ${L.qui && L.qui.cliente_id ? esc(String(nomRdv(L.qui)).split(" ")[0]) + " est là" : "ce moment est déjà pris"}.</div>`; return; }
-    const pas = PASL.filter(m => m < L.z).concat(L.z), ang = pas.map((_, i) => (i + 1) * 360 / pas.length);
+    /* 20/12 (Marie : « tu peux mettre 5, 10, 15, 20, 25, 30 minutes, etc., jusqu'au truc ») : un cran toutes les 5 minutes, jusqu'à la cliente ;
+       les petits points du cercle seulement à chaque demi-heure (sinon le cercle est plein de points) */
+    const pas = []; for (let m = 5; m < L.z; m += 5) pas.push(m); pas.push(L.z);
+    const ang = pas.map((_, i) => (i + 1) * 360 / pas.length);
     let i = 0; pas.forEach((m, k) => { if (Math.abs(m - (z0 || 60)) < Math.abs(pas[i] - (z0 || 60))) i = k; });
     D = { pas, ang, i, a: ang[i], L };
-    c.querySelector(".pz-crs").innerHTML = ang.map(a => { const r = (a - 90) * Math.PI / 180; return `<circle class="pz-cr" cx="${CX + CR * Math.cos(r)}" cy="${CX + CR * Math.sin(r)}" r="2.6"/>`; }).join("");
+    c.querySelector(".pz-crs").innerHTML = ang.filter((_, k) => pas[k] % 30 === 0 && pas[k] !== L.z).map(a => { const r = (a - 90) * Math.PI / 180; return `<circle class="pz-cr" cx="${CX + CR * Math.cos(r)}" cy="${CX + CR * Math.sin(r)}" r="2.6"/>`; }).join("");
     ecrit(); dessine(); };
   const proche = a => { let b = 0; D.ang.forEach((x, k) => { if (Math.abs(x - a) < Math.abs(D.ang[b] - a)) b = k; }); return b; };
   const angleDe = (c, x, y) => { const r = c.getBoundingClientRect(); let a = Math.atan2(x - (r.left + r.width / 2), -(y - (r.top + r.height / 2))) * 180 / Math.PI; return a < 0 ? a + 360 : a; };
