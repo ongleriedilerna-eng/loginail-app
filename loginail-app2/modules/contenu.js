@@ -31,14 +31,18 @@
 #E .cs-pret{width:100%;box-sizing:border-box;margin:0;padding:0;border:0;border-bottom:1px solid var(--ligne);background:none;color:inherit;font:inherit;font-size:14.5px;text-align:left;-webkit-tap-highlight-color:transparent;overflow:hidden}
 #E .cs-pret:last-child,#E .cs-pret.cs-fin{border-bottom-color:transparent}#E .cs-pret[hidden]{display:none!important}
 #E .cs-pret .t{flex:1;min-width:0}
-#E .cs-rond{flex:none;display:grid;place-items:center;width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:1.5px solid rgba(30,28,27,.22);color:#fff;transition:transform .1s ease-out,background-color .15s,border-color .15s}
-#E .cs-rond path{stroke-dasharray:24;stroke-dashoffset:24}
+/* 20/12 (Marie, 2e retour : « un rond avec une coche, un truc sympa comme Apple ») : comme Rappels de l'iPhone : le rond se remplit depuis le centre
+   avec un petit rebond, puis la coche blanche se dessine ; elle reste 0,55 s avant que la ligne monte dans ses options */
+#E .cs-rond{position:relative;flex:none;display:grid;place-items:center;width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:1.5px solid rgba(30,28,27,.22);color:#fff;transition:transform .1s ease-out,border-color .12s}
+#E .cs-rond:before{content:'';position:absolute;inset:-1.5px;border-radius:50%;background:var(--v-acc,#B5475E);transform:scale(0);transition:transform .2s ease-out}
+#E .cs-rond svg{position:relative;width:14px;height:14px}
+#E .cs-rond path{stroke-dasharray:21;stroke-dashoffset:21;transition:stroke-dashoffset .12s ease-in}
 #E .cs-pret:active .cs-rond{transform:scale(.88)}
-#E .cs-pret.on .cs-rond{background:var(--v-acc,#B5475E);border-color:var(--v-acc,#B5475E);animation:csRond .38s cubic-bezier(.3,1.5,.5,1)}
-#E .cs-pret.on .cs-rond path{stroke-dashoffset:0;transition:stroke-dashoffset .22s ease .05s}
-#E .cs-pret.part{transition:height .22s cubic-bezier(.3,.7,.2,1),opacity .18s ease}
-@keyframes csRond{0%{transform:scale(.82)}60%{transform:scale(1.1)}100%{transform:none}}
-@media (prefers-reduced-motion:reduce){#E .cs-pret.on .cs-rond{animation:none}#E .cs-pret.on .cs-rond path,#E .cs-pret.part{transition:none}}
+#E .cs-pret.on .cs-rond{border-color:var(--v-acc,#B5475E)}
+#E .cs-pret.on .cs-rond:before{transform:scale(1);transition:transform .42s cubic-bezier(.3,1.4,.5,1);transition:transform .42s linear(0,.058,.193,.358,.523,.67,.791,.884,.951,.995,1.021,1.034,1.038,1.037,1.032,1.025,1.019,1.013,1.008,1.005,1.002,1)}
+#E .cs-pret.on .cs-rond path{stroke-dashoffset:0;transition:stroke-dashoffset .24s cubic-bezier(.4,0,.2,1) .1s}
+#E .cs-pret.fixe .cs-rond,#E .cs-pret.fixe .cs-rond:before,#E .cs-pret.fixe .cs-rond path{transition:none!important}
+@media (prefers-reduced-motion:reduce){#E .cs-rond:before,#E .cs-pret.on .cs-rond:before{transition:opacity .15s!important;transform:none;opacity:0}#E .cs-pret.on .cs-rond:before{opacity:1}#E .cs-rond path,#E .cs-pret.on .cs-rond path{transition:none!important}}
 #E .cs-auto{margin:5px 2px 0;font-size:12px;line-height:1.3;text-align:left;color:var(--v-acc,#9A5B62)}#E .cs-auto:empty{display:none}
 /* un petit plus : nom, prix, durée, « par ongle » (maquette) ; « C'est quoi ? » et les photos sont pour les prestations */
 #E .fc:has(.cs-fam [data-cs-fam="plus"].on) :is([data-pf-texte],.pf-magie,.pf-phl),#E .fc:has(.cs-fam [data-cs-fam="plus"].on) .pf-lab:has(+[data-pf-texte]){display:none!important}
@@ -172,12 +176,43 @@
     if(fc.contains(ok))fc.innerHTML=MSF["ms-presta"]();
     toast(e,"Prestation enregistrée ✓ · ton site est à jour");return true;
   }
-  /* 20/12 : une option « Déjà écrite pour toi » ajoutée d'un toucher (nom, emoji, durée, par ongle ; pas de prix = « sur devis ») */
-  function ajoutePret(k,fc,e){const x=LP.PRETS[k];if(!x)return;const b=lit();b.prestations=b.prestations||[];
-    if(!b.prestations.some(p=>LP.plat(p.nom)===LP.plat(x.nom))){window.__listeUnique?.avant(b);b.prestations.push({nom:x.nom,duree:x.duree,famille:"plus",emo:x.emo,parOngle:x.parOngle});
-      if(!ecrit(b)){if(fc.isConnected)fc.innerHTML=MSF["ms-presta"]();toast(e,"Pas de place sur ton téléphone : rien n’est enregistré");return}
-      apres(null,"");majListe()}
-    if(fc.isConnected)fc.innerHTML=MSF["ms-presta"]();toast(e,`${x.nom} ajouté à tes options ✓`)}
+  /* 20/12 : une option « Déjà écrite pour toi » ajoutée d'un toucher (nom, emoji, durée, par ongle ; pas de prix = « sur devis » pour ses clientes, jamais « +0 € »).
+     2e retour de Marie (« plus fluide quand ça monte en haut ») : la ligne cochée se soulève (ombre, un peu plus grande) et glisse jusqu'à sa place dans
+     ses options, pendant que sa place se referme et que la nouvelle ligne s'ouvre ; à l'arrivée elle devient la vraie ligne (emoji, « sur devis »).
+     Une montée à la fois (VOL) ; celles cochées pendant ce temps restent cochées (ATT) et montent juste après. */
+  let VOL=Promise.resolve();const ATT=new Set(),COURBE="cubic-bezier(.32,.72,0,1)";
+  const ligneDe=(fc,nom)=>[...fc.querySelectorAll("[data-cs-pret]")].find(r=>r.dataset.nom===nom);
+  function ajoutePret(k,fc,e){const x=LP.PRETS[k];if(!x)return Promise.resolve();const b=lit();b.prestations=b.prestations||[];
+    /* redessiner en GARDANT la croix : pour fenetre-douce.js c'est la même fenêtre (une croix neuve = une nouvelle fenêtre = tout en fondu, ça clignotait) */
+    const fin=()=>{ATT.delete(x.nom);window.__prestaGarde?.();if(!fc.isConnected)return;const cx=fc.querySelector(":scope>.fe-x"),tit=[":scope>h3",":scope>.sous"].map(q=>(fc.querySelector(q)||{}).textContent);
+      if(!cx)fc.innerHTML=MSF["ms-presta"]();else{const t=document.createElement("template");t.innerHTML=MSF["ms-presta"]();[...t.content.children].forEach(n=>{if(n.classList.contains("fe-x"))n.remove()});
+        [...fc.childNodes].forEach(n=>{if(n!==cx)n.remove()});fc.append(t.content)}
+      [":scope>h3",":scope>.sous"].forEach((q,i)=>{const z=fc.querySelector(q);if(z&&tit[i])z.textContent=tit[i]});   /* « Mes prestations » (v9-ecrans.js ne le remet qu'à l'ouverture) */
+      ATT.forEach(n=>{const r=ligneDe(fc,n);if(r){r.classList.add("on","fixe");r.setAttribute("aria-checked","true")}})};
+    if(b.prestations.some(p=>LP.plat(p.nom)===LP.plat(x.nom))){fin();return Promise.resolve()}
+    window.__listeUnique?.avant(b);const p={nom:x.nom,duree:x.duree,famille:"plus",emo:x.emo,parOngle:x.parOngle};b.prestations.push(p);
+    if(!ecrit(b)){fin();toast(e,"Pas de place sur ton téléphone : rien n’est enregistré");return Promise.resolve()}
+    /* enregistré tout de suite ; l'écran Mon site et l'aperçu (lourds : l'aperçu recharge tout le site) se refont APRÈS la montée, sinon elle saccade */
+    let fait=false;const maj=()=>{if(fait)return;fait=true;apres(null,"");majListe()};const dit=()=>toast(e,`${x.nom} ajouté à tes options ✓`);
+    const pr=fc.isConnected&&ligneDe(fc,x.nom),sec=fc.querySelector('[data-cs-sec="plus"]');
+    if(!pr||!sec||!pr.offsetParent||!sec.offsetParent||matchMedia("(prefers-reduced-motion:reduce)").matches){fin();dit();maj();return Promise.resolve()}
+    if(getComputedStyle(fc).position==="static")fc.style.position="relative";
+    let L=sec.querySelector(".liste");if(!L){sec.insertAdjacentHTML("beforeend",'<div class="liste"></div>');L=sec.querySelector(".liste")}
+    const nb=fc.querySelector('[data-cs-ong="plus"] small');if(nb)nb.textContent=(+nb.textContent||0)+1;
+    const fr=fc.getBoundingClientRect(),r0=pr.getBoundingClientRect(),lr=L.getBoundingClientRect(),pad=parseFloat(getComputedStyle(L).paddingLeft)||0;
+    L.insertAdjacentHTML("beforeend",ligneP(p,b.prestations.length-1));const nv=L.lastElementChild,h=nv.offsetHeight;
+    nv.style.cssText="min-height:0;height:0;overflow:hidden;opacity:0";
+    const y0=r0.top-fr.top-fc.clientTop,d=nv.getBoundingClientRect().top-r0.top;
+    const c=pr.cloneNode(true);c.removeAttribute("data-cs-pret");c.removeAttribute("role");c.classList.add("on","fixe");c.setAttribute("aria-hidden","true");
+    c.style.cssText=`position:absolute;z-index:6;left:${lr.left-fr.left-fc.clientLeft}px;top:${y0}px;width:${lr.width}px;height:${r0.height}px;min-height:0;margin:0;padding:0 ${pad}px;border:0;border-radius:18px;background:#fff;pointer-events:none`;
+    fc.appendChild(c);pr.style.minHeight="0";pr.style.visibility="hidden";
+    const D=Math.round(Math.min(640,Math.max(440,380+Math.abs(d)*.25))),o={duration:D,easing:COURBE,fill:"forwards"};
+    const om0="0 0 0 rgba(28,43,75,0)",om1="0 16px 36px rgba(28,43,75,.2)";
+    c.animate([{transform:"translateY(0) scale(1)",boxShadow:om0,height:r0.height+"px"},{offset:.3,transform:`translateY(${d*.3}px) scale(1.035)`,boxShadow:om1,height:(r0.height*.7+h*.3)+"px"},{transform:`translateY(${d}px) scale(1)`,boxShadow:om0,height:h+"px"}],o);
+    pr.animate([{height:r0.height+"px"},{height:"0px"}],o);nv.animate([{height:"0px"},{height:h+"px"}],o);
+    return new Promise(ok=>setTimeout(()=>{nv.style.opacity="";nv.animate([{opacity:0},{opacity:1}],{duration:170,easing:"ease-out"});
+      c.animate([{opacity:1},{opacity:0}],{duration:170,easing:"ease-out",fill:"forwards"});
+      setTimeout(()=>{fin();dit();setTimeout(()=>{maj();ok()},650)},180)},D))}   /* la mise à jour lourde quand plus rien ne bouge (la bulle est arrivée) */
   /* D121 : changer d'onglet ; une nouvelle ouverture de la liste repart sur « Prestations » */
   const metOng=(fc,o)=>{ONG=o;const s=fc.querySelector(".cs-ong");if(!s)return;s.dataset.cur=o;s.querySelectorAll("[data-cs-ong]").forEach(b=>{const on=b.dataset.csOng===o;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
     const q=fc.querySelector("[data-pr-q]");if(q){const m=o==="plus"?"Rechercher":"Rechercher une prestation";q.placeholder=m;q.setAttribute("aria-label",m);q.dispatchEvent(new Event("input",{bubbles:true}))}
@@ -189,14 +224,12 @@
     const op=t.closest("[data-cs-p]");if(op&&fc){ev.stopPropagation();fc.innerHTML=pedit(+op.dataset.csP);return}
     const fm=t.closest("[data-cs-fam]");if(fm&&fc){ev.stopPropagation();if(FAM)FAM.choisi=true;metFam(fc,fm.dataset.csFam);const z=fc.querySelector("[data-cs-auto]");if(z)z.textContent="";return}
     const og=t.closest("[data-cs-ongle]");if(og){ev.stopPropagation();const on=!og.classList.contains("on");og.classList.toggle("on",on);og.setAttribute("aria-pressed",on);return}
-    /* 20/12 : toucher la ligne coche le rond ; retoucher tout de suite décoche (rien n'est ajouté) ; sinon, 0,4 s après, la ligne se replie et l'option
-       part dans ses options, sans prix (« sur devis » pour ses clientes, jamais « +0 € ») : elle touche son option pour mettre son prix */
-    const pr=t.closest("[data-cs-pret]");if(pr&&fc){ev.stopPropagation();if(pr.classList.contains("part"))return;
-      if(pr._t){clearTimeout(pr._t);pr._t=0;pr.classList.remove("on");pr.setAttribute("aria-checked","false");return}
-      pr.classList.add("on");pr.setAttribute("aria-checked","true");
-      pr._t=setTimeout(()=>{pr._t=0;const lent=!matchMedia("(prefers-reduced-motion:reduce)").matches;
-        if(lent){pr.style.height=pr.offsetHeight+"px";void pr.offsetHeight;pr.classList.add("part");pr.style.height="0px";pr.style.opacity="0"}else pr.classList.add("part");
-        setTimeout(()=>ajoutePret(+pr.dataset.csPret,fc,e),lent?220:0)},400);return}
+    /* 20/12 : toucher la ligne coche le rond ; retoucher dans la demi-seconde décoche (rien n'est ajouté) ; sinon la ligne monte dans ses options (ajoutePret) */
+    const pr=t.closest("[data-cs-pret]");if(pr&&fc){ev.stopPropagation();const nom=pr.dataset.nom;
+      if(pr._t){clearTimeout(pr._t);pr._t=0;ATT.delete(nom);pr.classList.remove("on","fixe");pr.setAttribute("aria-checked","false");return}
+      if(pr.classList.contains("on"))return;   /* déjà en route vers ses options */
+      ATT.add(nom);pr.classList.add("on");pr.setAttribute("aria-checked","true");
+      pr._t=setTimeout(()=>{pr._t=0;const k=+pr.dataset.csPret;VOL=VOL.then(()=>ajoutePret(k,fc,e)).catch(()=>{})},550);return}
     const d=t.closest("[data-cs-d]");if(d){ev.stopPropagation();d.parentElement.querySelectorAll("[data-cs-d]").forEach(x=>x.classList.toggle("on",x===d));return}
     const psw=t.closest("[data-cs-psw]");if(psw){ev.stopPropagation();const on=!psw.classList.contains("on");psw.classList.toggle("on",on);psw.closest(".cs-p").classList.toggle("on",on);return}
     const sw=t.closest("[data-cs-sw]");if(sw){ev.stopPropagation();const r=sw.closest(".cs-h");const on=!sw.classList.contains("on");sw.classList.toggle("on",on);r.classList.toggle("ferme",!on);

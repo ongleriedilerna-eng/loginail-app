@@ -504,7 +504,9 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
     const opt = ong.dataset.cur === "plus";
     if (FORME_PR === "pil") { if (pil.classList.contains("on") !== opt) { void pil.offsetWidth; pil.classList.toggle("on", opt); }
       pil.setAttribute("aria-checked", opt); }
-    if (ong.parentElement !== haut) haut.after(ong);   // sous la recherche, comme la maquette
+    /* 20/12 : on regarde si elle est DÉJÀ juste après la recherche (avant : « parentElement !== haut », toujours vrai après haut.after → la barre
+       était redéplacée à chaque image, sans fin, tant que Mes prestations était ouverte : la fenêtre ramait, 7 images/s au lieu de 60 dans Edge) */
+    if (haut.nextElementSibling !== ong) haut.after(ong);   // sous la recherche, comme la maquette
     const plus = haut.querySelector(".pr-plus"), rang = haut.querySelector(".pr-rang");
     if (plus && rang && !rang.querySelector(".v9-pr-plus")) { const b = dom(`<button type="button" class="v9-pr-plus" aria-label="Ajouter une prestation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`).firstChild;
       /* 17/12 (Marie, D322) : le « + » ouvre un petit menu « Une prestation / Une option » (au lieu du choix dans la fiche) */

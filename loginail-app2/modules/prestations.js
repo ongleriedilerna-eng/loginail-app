@@ -43,6 +43,7 @@ html.v9 #E .pr-haut{margin-left:-16px;margin-right:-16px;padding-left:16px;paddi
   let q = "", choixMenu = "tout", y = 0;
   const remet = () => { q = ""; choixMenu = "tout"; y = 0; };
   const feuille = () => E.querySelector(".feuille");
+  window.__prestaGarde = () => { const f = feuille(); if (f) y = f.scrollTop; };   /* 20/12 : contenu.js, avant de redessiner après un « Déjà écrit » ajouté : elle reste où elle est */
 
   /* ce qu'elle a tapé, si elle ne l'a pas déjà mot pour mot */
   function aAjouter(lignes) {
@@ -129,7 +130,7 @@ html.v9 #E .pr-haut{margin-left:-16px;margin-right:-16px;padding-left:16px;paddi
       if (nom) setTimeout(() => { const i = f.querySelector("[data-cs-nom],#p-n"); if (i && !i.value) { i.value = nom; i.dispatchEvent(new Event("input", { bubbles: true })); } });
     }
     else if (t.closest(LIGNE)) { y = f.scrollTop; f.scrollTop = 0; }
-    else if (t.closest("[data-cs-pret]")) y = f.scrollTop;   /* 20/12 : cocher un « Déjà écrit » l'ajoute sans ouvrir de fiche : elle reste où elle est, sa recherche aussi */
+    else if (t.closest("[data-cs-pret]")) y = f.scrollTop;   /* 20/12 : cocher un « Déjà écrit » l'ajoute sans ouvrir de fiche : elle reste où elle est, sa recherche aussi (__prestaGarde) */
   }, true);
   document.addEventListener("input", e => { if (!e.target.matches("[data-pr-q]")) return; q = e.target.value; y = 0; trie(); feuille().scrollTop = 0; });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-pr-q]")) { e.preventDefault(); e.target.blur(); } });
