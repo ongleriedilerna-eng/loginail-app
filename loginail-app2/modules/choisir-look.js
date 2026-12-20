@@ -81,7 +81,7 @@
   const liste = e => { const pr = prets(e);
     return [...pr.filter(estFete).map(n => ({ k: "pret", n })), ...e.looks.map(x => ({ k: "moi", id: x.id, t: x.t, base: x.base, q: quandTxt(x) })), ...pr.filter(n => !estFete(n)).map(n => ({ k: "pret", n }))]; };
   const sur = e => ({ k: "sur", t: e.nom || "Mon look", base: e.base, q: "Sur mon site" });
-  let deplie = false;   /* reste ouvert tant que l'appli est ouverte (et après « Le mettre sur mon site ») */
+  let deplie = false;   /* reste ouvert sur Mon site (et après « Le mettre sur mon site ») ; 20/12 (Marie) : se referme dès qu'on va sur un autre onglet (Réglages…), replié au retour */
   const DCHEV = CHEV.replace('class="v9l-chev"', 'class="cl-chev"');
   const rangee = () => { const e = etat(), tout = liste(e), reste = tout.slice(VUS);
     const tous = reste.length ? `<button type="button" class="cl-t cl-tb" data-cl="tous" aria-label="Voir tous les looks"><span class="im">${reste.slice(0, 4).map(o => { const u = o.k === "pret" ? `url('${VG(o.n)}')` : fondDe(o.base); return `<i${fondStyle(u)}></i>`; }).join("")}</span><span class="nm">Voir tous</span><span class="q">${tout.length + 1} looks</span></button>` : "";
@@ -109,7 +109,7 @@
   /* la rangée garde sa place quand l'écran se redessine */
   let gauche = 0;
   document.addEventListener("scroll", e => { const r = e.target; if (r && r.classList && r.classList.contains("cl-rang")) gauche = r.scrollLeft; }, true);
-  new MutationObserver(() => { const r = document.querySelector('.vue[data-p="si"] .cl-rang'); if (r && !r._cl) { r._cl = 1; if (gauche) r.scrollLeft = gauche; } if (typeof planifie === "function") planifie(); }).observe(document.getElementById("E") || document.body, { childList: true, subtree: true });
+  new MutationObserver(() => { if (deplie && typeof S === "object" && S && S.onglet && S.onglet !== "si") deplie = false; const r = document.querySelector('.vue[data-p="si"] .cl-rang'); if (r && !r._cl) { r._cl = 1; if (gauche) r.scrollLeft = gauche; } if (typeof planifie === "function") planifie(); }).observe(document.getElementById("E") || document.body, { childList: true, subtree: true });
   const redessine = () => { document.querySelectorAll('.vue[data-p="si"]').forEach(vu => { const b = vu.querySelector(".cl-look"); if (b) { const g = b.querySelector(".cl-rang"), x = g ? g.scrollLeft : 0; b.innerHTML = rangee(); const g2 = b.querySelector(".cl-rang"); if (g2) { g2._cl = 1; g2.scrollLeft = x; } } });
     if (tousOuvert) tousOuvert.querySelector(".gr").innerHTML = grille();
     poseFete(); };
