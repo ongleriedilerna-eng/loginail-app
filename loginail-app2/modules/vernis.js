@@ -63,6 +63,10 @@
   /* 06/12 (Marie : « tout ce qui est écrit en noir, sur violet, il faut que ce soit violet très très foncé ; nude, marron très très foncé ; pareil pour le reste ») : chaque couleur a son noir dans sa teinte (comme le bleu nuit de Ciel) et son gris assorti (doux) */
   /* 03/12 (Marie : « le 1 d'avant ») : en Ciel, vue Semaine un peu plus foncée ; jour fermé bleuté au lieu de beige ; colonne du jour bleue */
   Object.assign(T.find(t => t.id === "ciel"), { s1: "#C6E0F7", s2: "#E2EDF9", ferme: "#EEF2F7", auj: "#DDEBFA" });   /* 20/12 (D369) : colonne d'aujourd'hui bleu ciel (avant rgba(47,76,122,.06), jamais utilisé) ; fix-planning.js */
+  /* 20/12 (D369) : les autres couleurs prennent leur pastel (h1) éclairci à 70 % (fix-planning.js) ; celles où ce pastel ressemblait au gris
+     d'un jour fermé (mesuré : écart trop faible) ont ici une teinte un peu plus marquée ; Graphite, sans couleur à lui, prend le bleu ciel */
+  Object.entries({ sauge: "#DEE8DC", kaki: "#EBEADF", sable: "#E8E2DA", poudre: "#EFDDE0", vieuxrose: "#EBDCDE", lilas: "#E7DDED", mauve: "#E6DBE5", taupe: "#E1DBD8", graphite: "#DDEBFA" })
+    .forEach(([id, c]) => { const t = T.find(x => x.id === id); if (t) t.auj = c; });
   /* 03/12 (Marie : « l'appli, elle est en bleu ») : Ciel par défaut ; celle qui a choisi une couleur la garde */
   const ANCIENS = {"rose": "poudre", "lavande": "lilas", "nude": "sable"};   /* 06/12 (D234) : celles qui avaient une couleur enlevée passent à la plus proche */
   const teinte = () => { const id = lit("loginail-appli-teinte", "ciel"); return T.find(t => t.id === (ANCIENS[id] || id)) || T.find(t => t.id === "ciel"); };
