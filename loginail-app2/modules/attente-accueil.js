@@ -24,7 +24,15 @@
      · DEUX clientes ou plus : plus de carte de couleur, une liste. Chaque ligne : prénom, prestation, « Libre aujourd'hui à 16 h 15 »
        (sa 1re place, écrite en toutes lettres) ou « Pas encore de place libre », et « Proposer » (Messages) → « Proposé ✓ ».
        Toucher la ligne = la liste d'attente ; 5 lignes au plus, puis « Voir les N autres ».
-     Maquette : maquettes/attente-liste-1812/. */
+     Maquette : maquettes/attente-liste-1812/.
+   20/12 (D363, Marie : « c'est une fille qui est venue il y a 4 jours, ça sert à rien que la place soit proposée […]
+     au bout de 2 semaines, voire 2 semaines et demie, que ça propose ») : pas de place proposée moins de DELAI jours après sa dernière visite.
+     · Sa dernière visite = S.vis (app2.js, chargeVisites : passée, ni annulée ni absente) ; sa fiche = cliente_id, sinon le même numéro.
+     · « N'importe quel jour » : on cherche sa place à partir de visite + 14 jours.
+     · Un jour précis : la règle ne joue que si elle est venue APRÈS s'être inscrite (elle a eu sa place entre-temps) ;
+       inscrite après sa visite pour ce jour-là, c'est voulu (une réparation, les pieds…) : on propose.
+     · Une place écartée pour ça et aucune autre : sa ligne dit « Venue il y a 4 jours » au lieu de « Pas encore de place libre ».
+     Même règle dans la fonction « attente » du serveur (SMS et e-mail automatiques) : serveur/a-deployer-attente-delai. */
 (function () {
   const A = window.__att; if (!A || typeof VUES === "undefined") return;
   const p2 = n => String(n).padStart(2, "0");
@@ -61,6 +69,23 @@
     return meme(j, auj) ? "aujourd’hui" : meme(j, dem) ? "demain" : `${JL[j.getDay()]} ${j.getDate()}`; };
   const quand = a => tous(a) ? "dès qu’une place se libère" : leJour(deYmd(a.jour));
 
+  /* 20/12 (D363) : sa dernière visite { j : le jour (minuit), t : l'heure exacte }, ou null (jamais venue, fiche introuvable) */
+  const DELAI = 14;
+  const t9 = s => String(s || "").replace(/\D/g, "").slice(-9);
+  const plat = s => prenom(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  function venue(a) {
+    const C = S.clientes || [], V = S.vis || {};
+    let L = a.cliente_id ? C.filter(c => c.id === a.cliente_id) : [];
+    if (!L.length) { const t = t9(a.telephone); if (t.length === 9) L = C.filter(c => t9(c.telephone) === t);
+      /* un numéro pour deux fiches (mère et fille) : celle qui a le même prénom, sinon on ne devine pas */
+      if (L.length > 1) L = L.filter(c => plat(c.prenom) === plat(a.prenom)); }
+    const der = L.map(c => (V[c.id] || {}).der || "").sort().pop();
+    const d = der ? new Date(der) : null; if (!d || isNaN(d)) return null;
+    return { j: new Date(d.getFullYear(), d.getMonth(), d.getDate()), t: +d };
+  }
+  const venueTx = v => { const auj = new Date(); auj.setHours(0, 0, 0, 0); const n = Math.round((auj - v.j) / 864e5);
+    return n <= 0 ? "Venue aujourd’hui" : n === 1 ? "Venue hier" : `Venue il y a ${n} jours`; };
+
   /* qui attend encore (un jour passé, ou aujourd'hui sans plus aucune place = plus sur l'Accueil) et la place à proposer */
   function etat() {
     const auj = new Date(); auj.setHours(0, 0, 0, 0);
@@ -73,10 +98,14 @@
     /* 18/12 (D336) : la 1re place de CHAQUE cliente (son jour, ou les 3 semaines si « n'importe quel jour ») ;
        lu = tous ses rendez-vous sont lus (S.tous) : avant, on ne devine pas un trou */
     const lu = Array.isArray(S.tous);
-    const T = U.map(a => { let pl = null;
+    const T = U.map(a => { let pl = null, tot = null;
       if (lu) { const jours = tous(a) ? Array.from({ length: 21 }, (_, k) => { const d = new Date(auj); d.setDate(d.getDate() + k); return d; }) : [deYmd(a.jour)];
-        for (const j of jours) { const t = trou(j, +a.duree || 60); if (t != null) { pl = { j, t, k: a.id + "|" + ymd(j) + "|" + t }; break; } } }
-      return { a, pl }; });
+        /* 20/12 (D363) : pas avant sa dernière visite + 14 jours (un jour précis demandé APRÈS sa visite : c'est voulu, on propose) */
+        const v = venue(a), des = v && (tous(a) || !(+new Date(a.cree_le || 0) > v.t)) ? new Date(v.j.getFullYear(), v.j.getMonth(), v.j.getDate() + DELAI) : null;
+        for (const j of jours) { const t = trou(j, +a.duree || 60); if (t == null) continue;
+          if (des && j < des) { tot = v; continue; }   /* une place libre, mais trop tôt pour elle */
+          pl = { j, t, k: a.id + "|" + ymd(j) + "|" + t }; break; } }
+      return { a, pl, tot: pl ? null : tot }; });
     /* ordre : celles qui ont une place (la plus proche ; même place : CE jour avant « n'importe quel jour », puis la 1re inscrite), puis les autres */
     T.sort((x, y) => (!x.pl - !y.pl) || (x.pl && y.pl && ((+x.pl.j - +y.pl.j) || (x.pl.t - y.pl.t))) || (tous(x.a) - tous(y.a)) || String(x.a.cree_le || "").localeCompare(String(y.a.cree_le || "")));
     return { U, T, lu };
@@ -140,8 +169,8 @@
         + (recente(a) ? `<div class="aa-a-auto"><span aria-hidden="true"></span>Prévenue automatiquement</div></div>`
           : `<div class="aa-a-b"><button class="aa-a-non" data-aa="non" data-k="${html(x0.pl.k)}">Pas cette fois</button><a class="aa-a-oui" href="${html(sms(a, x0.pl.j, x0.pl.t))}" data-aa="sms" data-k="${html(x0.pl.k)}">Lui proposer</a></div></div>`); }
     /* sinon : la liste, une ligne par cliente */
-    const ligne = ({ a, pl }) => {
-      const q = pl ? `<span class="aa-q">${nbsp("Libre " + leJour(pl.j))} ${nbsp("à " + heure(pl.t))}</span>` : lu ? `<span class="aa-q non">Pas encore de place libre</span>` : "";
+    const ligne = ({ a, pl, tot }) => {
+      const q = pl ? `<span class="aa-q">${nbsp("Libre " + leJour(pl.j))} ${nbsp("à " + heure(pl.t))}</span>` : tot ? `<span class="aa-q non">${venueTx(tot)}</span>` : lu ? `<span class="aa-q non">Pas encore de place libre</span>` : "";
       const b = recente(a) ? `<span class="aa-ok">Prévenue ✓</span>` : !pl || !tel(a) ? "" : vu.has(pl.k) ? `<span class="aa-ok">Proposé ✓</span>`
         : `<a class="aa-pro" href="${html(sms(a, pl.j, pl.t))}" data-aa="sms" data-k="${html(pl.k)}">Proposer</a>`;
       return `<div class="aa-l" data-aa="voir" role="button" tabindex="0"><span class="aa-av">${html(ini(a.prenom))}</span><div class="aa-tx"><b>${html(prenom(a.prenom))}</b><small>${html(String(a.presta || "Une prestation").trim())}</small>${q}</div>${b}</div>`; };
