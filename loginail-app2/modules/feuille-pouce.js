@@ -56,8 +56,14 @@
      tout en haut ») : les interrupteurs NE bloquent plus le geste. Dans « Mes mois ouverts » (mes-reservations.js) chaque ligne entière est un
      interrupteur : seul le titre se laissait tirer. Un interrupteur ne fait que s'allumer au toucher (le glissé de côté reste à lui : on lâche dès
      que ça part de côté) ; glisser vers le bas dessus tire maintenant la fenêtre, et ne l'allume pas (clic avalé, plus bas). */
+  /* 20/12 soir (Marie : « mon message de relance, il glisse que quand je suis à droite ») : une case où l'on écrit ne bloque plus le geste
+     tant qu'on n'est PAS en train d'y écrire (clavier fermé) et que son texte ne défile pas : dans « Mon message de relance », la grande case
+     blanche prend presque toute la fenêtre, et le pouce posé dessus ne tirait rien. Un simple toucher y ouvre toujours le clavier ; clavier
+     ouvert (case active), ou texte trop long qui défile, la case garde son geste (curseur, sélection, défilement). */
+  const caseLibre = n => n.matches("textarea,input:not([type=range])") && n !== document.activeElement
+    && !(n.tagName === "TEXTAREA" && n.scrollHeight > n.clientHeight + 1);
   const aSonGeste = (t, f) => { for (let n = t; n && n !== f; n = n.parentElement) {
-      if (n.matches && n.matches("input,textarea,select,[contenteditable],.idx,.md-liste")) return true;
+      if (n.matches && n.matches("input,textarea,select,[contenteditable],.idx,.md-liste") && !caseLibre(n)) return true;
       const ta = getComputedStyle(n).touchAction; if (ta === "none" || ta === "pan-x" || ta === "pinch-zoom") return true; }
     return false; };
   const defile = (f, t) => { for (let n = t; n && n !== E; n = n.parentElement) { if (n.scrollTop > 0) return true; if (n === f) break; } return false; };
@@ -69,8 +75,15 @@
     G = { x: cx, y: cy, on: false, h: [], t }; };
   const bouge = (cx, cy, e) => { if (!G) return; const dx = cx - G.x, dy = cy - G.y, f = F();
     if (!f || !ouverte()) { G = null; return; }
-    if (!G.on) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-      if (e.defaultPrevented || Math.abs(dx) > Math.abs(dy) || dy < 0 || defile(f, G.t)) { G = null; return; }   /* de côté, vers le haut, ou la fenêtre défile : on la laisse */
+    /* 20/12 soir (Marie : « il glisse que quand je suis à droite ») : tenu de la main droite, le pouce posé à GAUCHE descend en arc, en biais.
+       Avant, dès que le biais dépassait 45° (plus de côté que de bas), la fenêtre ne suivait pas : seul le côté droit, où le pouce descend
+       droit, marchait. Maintenant elle suit tout geste qui DESCEND, jusqu'à 60° de biais (comme les fenêtres de l'iPhone) ; un vrai glissé
+       de côté (interrupteur, liste qui défile de côté) reste à lui.
+       Et sur l'iPhone, Safari décide au tout premier mouvement si c'est lui qui fait défiler : dès que le pouce part vers le bas, on le garde. */
+    const descend = dy > 0 && Math.abs(dx) <= dy * 1.75;
+    if (!G.on) { if (Math.hypot(dx, dy) < 8) { if (descend && dy >= 4 && e.cancelable && !defile(f, G.t)) e.preventDefault(); return; }
+      if (e.defaultPrevented || !descend || defile(f, G.t)) { G = null; return; }   /* de côté, vers le haut, ou la fenêtre défile : on la laisse */
+      if (G.t.matches && G.t.matches("input,textarea") && G.t === document.activeElement) { G = null; return; }   /* à la souris, appuyer dans la case l'a rendue active : on sélectionne le texte, on ne tire pas */
       prend(); G.on = true; G.base = G.y - y; }   /* elle reste sous le point où le pouce l'a prise */
     if (e.cancelable) e.preventDefault(); e.stopPropagation();
     const d = cy - G.base; pose(d >= 0 ? d : -elastique(-d, H()));
