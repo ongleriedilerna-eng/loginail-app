@@ -112,11 +112,54 @@ html body #E#E .fc .btn[data-dt="ok"]:active{transform:scale(.97);box-shadow:0 3
     return f.innerHTML;
   };
 
+  /* 20/12 (Marie : « le À récupérer, il faut revoir quand ça glisse, c'est pas assez Apple ») : en haut de Clientèle, la liste
+     apparaissait d'un coup (tout le reste sautait vers le bas), disparaissait d'un coup, et la flèche sautait.
+     Maintenant, comme une liste qu'on déplie sur l'iPhone : la flèche tourne, la liste s'ouvre en douceur en poussant le reste vers le bas,
+     et se replie pareil. On peut la retoucher en route : elle repart dans l'autre sens, de là où elle est. */
+  /* 20/12 (2e tour, Marie : « ça saute bizarre ») : 1) ouvrir ou fermer redessinait TOUT Clientèle, et les ronds du haut, redessinés,
+     mesuraient 4 px de moins pendant une image : le titre, la recherche et la case sautaient. Maintenant la liste est posée sous la case
+     et enlevée ensuite, sans rien redessiner d'autre. 2) La courbe partait trop vite (presque toute la hauteur dès la 1re image = un saut) :
+     c'est maintenant un ressort d'Apple qui part du repos (sans rebond, 0,35 s), dessiné point par point. */
+  const RESSORT = (() => { const T = 0.45, w = 2 * Math.PI / 0.35, p = []; for (let i = 0; i <= 24; i++) { const t = T * i / 24; p.push(i === 24 ? "1" : (1 - (1 + w * t) * Math.exp(-w * t)).toFixed(4)); } return `linear(${p.join(",")})`; })();
+  const COURBE = (window.CSS && CSS.supports && CSS.supports("transition-timing-function", RESSORT)) ? RESSORT : "cubic-bezier(.25,.1,.25,1)", DUREE = 450;
+  let ANIM = 0;
+  const imp = (el, k, v) => el.style.setProperty(k, v, "important");   /* plus fort que les !important d'egal-clientes.js */
+  const roule = el => { el.style.transition = `height ${DUREE}ms ${COURBE}, margin-top ${DUREE}ms ${COURBE}, opacity ${Math.round(DUREE * 0.55)}ms ease-out`; };
+  const quand = (id, f) => setTimeout(() => { if (ANIM === id) f(); }, DUREE + 40);
+  const liste = () => { const f = document.createElement("div"); f.innerHTML = VUES.cl(); const l = f.querySelector(".dt-li"); return l ? l.outerHTML : ""; };
+  function deroule(btn) {
+    const id = ++ANIM, doux = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let li = btn.nextElementSibling; if (li && !li.classList.contains("dt-li")) li = null;
+    if (doux) { VOIR = !VOIR; return rendu(); }
+    if (VOIR && li) {   /* replier, depuis là où elle est, puis l'enlever */
+      VOIR = false; btn.setAttribute("aria-expanded", "false");
+      if (!li.dataset.m) li.dataset.m = getComputedStyle(li).marginTop;
+      li.style.transition = "none"; li.style.animation = "none"; li.style.overflow = "hidden";
+      imp(li, "height", li.offsetHeight + "px"); imp(li, "margin-top", getComputedStyle(li).marginTop); void li.offsetHeight;
+      roule(li); imp(li, "height", "0px"); imp(li, "margin-top", "0px"); imp(li, "opacity", "0");
+      return quand(id, () => li.remove());
+    }
+    VOIR = true; btn.setAttribute("aria-expanded", "true");   /* la flèche tourne (la case n'est pas redessinée) */
+    if (!li) {
+      const h0 = liste(); if (!h0) return rendu();
+      btn.insertAdjacentHTML("afterend", h0); li = btn.nextElementSibling;
+      li.style.animation = "none"; li.style.overflow = "hidden"; li.dataset.m = getComputedStyle(li).marginTop;
+      imp(li, "height", "0px"); imp(li, "margin-top", "0px"); imp(li, "opacity", "0"); void li.offsetHeight;
+    }
+    roule(li); imp(li, "height", li.scrollHeight + "px"); imp(li, "margin-top", li.dataset.m || "8px"); imp(li, "opacity", "1");
+    quand(id, () => { li.style.cssText = "animation:none"; delete li.dataset.m; });   /* garder « animation:none » : sinon la vieille apparition (dt-in) se rejouait à la fin = la liste s'effaçait et revenait */
+  }
+  const st4 = document.createElement("style");
+  st4.textContent = `#E .dt-qd{transition:transform .12s ease-out}#E .dt-qd:active{transform:scale(.985)}
+html body #E .vue .dt-qd em::after{transition:rotate ${DUREE}ms ${COURBE}!important}
+@media (prefers-reduced-motion:reduce){#E .dt-qd{transition:none}html body #E .vue .dt-qd em::after{transition:none!important}}`;
+  document.head.appendChild(st4);
+
   document.addEventListener("click", async e => {
     const a = e.target.closest && e.target.closest("[data-dt]"); if (!a) return;
     e.stopPropagation(); e.preventDefault();
     const k = a.dataset.dt;
-    if (k === "voir") { VOIR = !VOIR; return rendu(); }
+    if (k === "voir") return deroule(a);
     if (k === "ajout") { const c = S.clientes.find(x => x.id === a.dataset.c); if (!c) return; SA = { c }; return saisie(); }
     if (k === "pour" && SA) { SA.pour = a.dataset.p; SA.v = E.querySelector("[data-dt-m]")?.value || ""; SA.touche = true; return saisie(); }
     if (k === "retour" && SA) { const c = SA.c, r = SA.r; SA = null; return r ? feuilleRdv(r.id) : feuilleCliente(c.id); }
