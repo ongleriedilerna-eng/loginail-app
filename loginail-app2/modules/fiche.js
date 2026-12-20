@@ -390,10 +390,14 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     lesCa().forEach(x => { const o = a[x.dataset.ca]; if (!o || x.dataset.ca === DRAG) return; const n = x.getBoundingClientRect(), dx = o.left - n.left, dy = o.top - n.top; if (!dx && !dy) return;
       x.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" }); }); }
   let FANT = null, R0 = null, OX = 0, OY = 0, TX = 0, TY = 0, APPUI = null, PX = 0, PY = 0;
+  /* 20/12 (Marie : « quand je les range, je veux que ça vibre un petit peu, comme quand je défile les clientes avec le ABC ») :
+     même vibration que déplacer un rendez-vous (vibreDeplace, apple.js) : un coup quand le carré se décolle, un cran à chaque
+     place franchie, un coup quand il se pose. Seulement dans l'appli iPhone (Capacitor Haptics) ; Safari ne sait pas vibrer. */
+  const vib = k => { try { window.vibreDeplace && window.vibreDeplace(k); } catch (e) {} };
   function prend(id, x, y) { const ca = caDe(id); if (!ca) return; R0 = ca.getBoundingClientRect(); TX = 0; TY = 0; OX = x - R0.left; OY = y - R0.top; DRAG = id;
     FANT = ca.cloneNode(true); FANT.className = "fi-ca fi-fant" + (ca.classList.contains("non") ? " non" : ""); FANT.style.cssText = `left:${R0.left}px;top:${R0.top}px;width:${R0.width}px`; document.body.appendChild(FANT);
     FANT.animate([{ transform: "scale(1)" }, { transform: "scale(1.18) rotate(-3deg)" }], { duration: 160, easing: "cubic-bezier(.2,.8,.2,1.3)", fill: "forwards" });
-    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} redessineSais(); mesure(); LX = x; LY = y; }
+    vib("prend"); redessineSais(); mesure(); LX = x; LY = y; }
   /* 22/11 : les places sont mesurées une fois (carrés au repos), on vise la place la plus proche du doigt : plus d'« elementFromPoint » sur des carrés qui glissent */
   let SL = [], LX = 0, LY = 0;
   const mesure = () => { lesCa().forEach(x => x.getAnimations().forEach(a => a.cancel())); SL = lesCa().filter(x => !x.hasAttribute("data-libre")).map(x => { const r = x.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height }; }); };
@@ -401,9 +405,9 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     SL.forEach((s, i) => { const d = Math.hypot(x - (s.l + s.w / 2), y - (s.t + s.h / 2)); if (d < bd) { bd = d; bi = i; } });
     if (bi < 0 || bd > 1.3 * Math.max(SL[bi].w, SL[bi].h)) return;
     const ids = idsVus().filter(k => !k.startsWith("L")), cur = ids.indexOf(DRAG); if (cur < 0 || cur === bi) return;
-    flip(() => { ORD = ids.filter(k => k !== DRAG); ORD.splice(bi, 0, DRAG); redessineSais(); }); }
+    flip(() => { ORD = ids.filter(k => k !== DRAG); ORD.splice(bi, 0, DRAG); redessineSais(); }); vib("cran"); }
   function bouge(x, y) { if (!FANT) return; LX = x; LY = y; FANT.getAnimations().forEach(a => a.cancel()); TX = x - OX - R0.left; TY = y - OY - R0.top; FANT.style.transform = `translate(${TX}px,${TY}px) scale(1.18) rotate(-3deg)`; place(x, y); }
-  function pose() { const f = FANT, id = DRAG; FANT = null; if (!f) { DRAG = null; return; } place(LX, LY);
+  function pose() { const f = FANT, id = DRAG; FANT = null; if (!f) { DRAG = null; return; } place(LX, LY); vib("pose");
     const i = idsVus().filter(k => !k.startsWith("L")).indexOf(id), r = SL[i] ? { left: SL[i].l, top: SL[i].t } : R0;
     f.getAnimations().forEach(x => x.cancel()); f.style.transform = "none"; f.style.left = r.left + "px"; f.style.top = r.top + "px"; const dx = R0.left + TX - r.left, dy = R0.top + TY - r.top;
     f.animate([{ transform: `translate(${dx}px,${dy}px) scale(1.18) rotate(-3deg)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });
