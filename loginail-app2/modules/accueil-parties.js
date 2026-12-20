@@ -182,9 +182,14 @@
     if (liste) { liste.insertAdjacentHTML("beforeend", lignes.join(""));
       const apres = f.querySelector(".rs-liste") || ap; if (titre) apres.after(titre); (titre || apres).after(liste);
       const sm = titre && titre.querySelector("small"); if (sm) sm.textContent = liste.querySelectorAll(".v9-r").length; }
-    /* le soir : la partie « Demain » est déjà en haut ; l'ancienne ligne « Demain » des raccourcis s'en va */
+    /* le soir : la partie « Demain » est déjà en haut ; l'ancienne ligne « Demain » des raccourcis s'en va
+       20/12 (Marie : « en dessous de ce carré-là, tu mets un autre carré avec le numéro de Anissa, mais tu réécris pas demain ») : les lignes « Le numéro de … »
+       (v9.js, clientes de ce jour-là sans numéro) montent en carré JUSTE SOUS la carte du jour ; avant, elles restaient plus bas sous un 2e titre « Demain ».
+       Seulement si c'est bien le même jour que la carte ; sinon rien ne bouge (comme avant). */
     if (P.autreJour) f.querySelectorAll('.v9-av[data-v9="demain"]').forEach(a => { const l = a.closest(".v9-liste"); if (!l) return;
-      const t = l.previousElementSibling; a.closest(".v9-r").remove(); if (!l.querySelector(".v9-r")) { if (t && t.classList.contains("v9-h2")) t.remove(); l.remove(); } });
+      const t = l.previousElementSibling, carte = ap.querySelector('.ap-carte[data-ap-recap="demain"]'), num = [...l.querySelectorAll(".v9-av[data-num-cli]")].map(x => x.closest(".v9-r")).filter(Boolean);
+      if (num.length && carte && a.dataset.d && carte.dataset.apD && memeJour(new Date(a.dataset.d), new Date(carte.dataset.apD))) { const c = document.createElement("div"); c.className = "v9-liste ap-num"; num.forEach(x => c.appendChild(x)); carte.after(c); }
+      a.closest(".v9-r").remove(); if (!l.querySelector(".v9-r")) { if (t && t.classList.contains("v9-h2")) t.remove(); l.remove(); } });
     return f.innerHTML;
   }
 
@@ -253,6 +258,10 @@ ${A} .ap-res b{display:block;font:700 16.67px/1.15 LoginailTitre,Jost,sans-serif
 ${A} .ap-res b small{font:500 15px Jost,sans-serif;letter-spacing:0;color:var(--n9-gris)}
 ${A} .ap-res span{display:block;font:400 13px/1.25 Jost,sans-serif;color:var(--n9-gris);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${A} .ap-res.ap-trait{margin-top:16px;padding-top:14px;border-top:1px solid var(--n9-trait)}
+/* 20/12 : « Le numéro de … » en carré juste sous la carte du jour : même arrondi et même ombre que la carte, 10 px d'écart (comme entre un titre et sa carte) */
+${A} .ap .ap-num{margin-top:10px;border-radius:24px!important;box-shadow:0 1px 0 var(--n9-trait),0 14px 34px -26px rgba(28,43,75,.35)!important}
+/* la ligne s'aligne sur le dedans de la carte du dessus (18 px ; 16 px sur les petits écrans, comme la carte) : l'icône sous le rond de la cliente, « Ajouter » au bord des chiffres */
+@media (min-width:360px){${A} .ap .ap-num .v9-av{padding-left:18px;padding-right:18px}${A} .ap .ap-num .v9-r+.v9-r .v9-av::before{left:66px}}
 /* 17/12 (D333) : le petit chevron › qui dit « touche-moi » à droite du titre de la carte (gris très clair) */
 ${A} .ap-vers{margin-left:auto;align-self:center;flex:none;display:flex;align-items:center;color:#B7C0CD}
 ${A} .ap-frise{position:relative;height:30px;border-radius:9px;background:var(--n9-past);margin:14px 0 6px}
