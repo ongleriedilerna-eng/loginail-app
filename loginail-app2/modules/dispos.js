@@ -102,9 +102,10 @@
   /* une période (une semaine ou un mois) : pour chaque jour, ouvert ou fermé, et ses places libres */
   async function periode(de, a, dur0) {
     /* on ne demande que l'heure de début, de fin, l'état et s'il y a une cliente (pour reconnaître les congés) : jamais le nom ni la prestation */
-    const { data, error } = await sb.from("rendez_vous").select("debut,fin,statut,cliente_id").lt("debut", a.toISOString()).gt("fin", de.toISOString());
+    const { data, error } = await sb.from("rendez_vous").select("debut,fin,statut,cliente_id,titre").lt("debut", a.toISOString()).gt("fin", de.toISOString());
     if (error) throw error;
-    const pris = (data || []).filter(r => r.statut !== "annule");
+    /* 20/12 : le verrou « 🔒 Complet » (maximum de clientes, sql/40) ferme seulement le site ; l'image montre ses vraies heures libres (même règle que mes-dispos.js) */
+    const pris = (data || []).filter(r => r.statut !== "annule" && !(!r.cliente_id && /^🔒 Complet/.test(r.titre || "")));
     const H = horaires(), dur = dur0 || dureeMin(), now = new Date(), jours = [];
     for (let d = new Date(de); d < a; d = plusJours(d, 1)) {
       const i = (d.getDay() + 6) % 7, h = H[i], auj = memeJour(d, now);

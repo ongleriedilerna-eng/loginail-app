@@ -253,9 +253,9 @@ ${CL} .dt-li>div{padding:10px 14px 10px 16px!important;gap:12px!important}
       c.querySelectorAll(".fi-ic2").forEach(i => { if (i.dataset.eg !== g) { i.dataset.eg = g; i.innerHTML = ic(g, 17); } }); });
     /* toutes les questions visibles (la maquette n'a pas « Voir les 4 autres questions ») */
     fc.querySelectorAll(".fi-plus").forEach(b => { if (/^Voir les/.test(b.textContent.trim())) b.classList.add("eg-cache"); });
-    /* « + 15 » choisi : « Ses rendez-vous durent 15 minutes de plus, tout seuls. » */
+    /* 20/12 (Marie, version A) : « + 15 min » choisi : « Tous ses rendez-vous durent 15 min de plus, même ceux pris sur ton site. » */
     const on = fc.querySelector("#tpl .tpl-ch button.on"), no = fc.querySelector("#tpl .tpl-note");
-    if (on && no) { const m = +on.dataset.tp || 0, t = m ? `Ses rendez-vous durent ${m} minutes de plus, tout seuls.` : "Besoin de plus de temps ? Ses rendez-vous s’allongent tout seuls."; if (no.textContent !== t) no.textContent = t; }
+    if (on && no) { const m = +on.dataset.tp || 0, t = m ? `Tous ses rendez-vous durent ${m} min de plus, même ceux pris sur ton site.` : "Elle met plus de temps que les autres\u00a0? Ses rendez-vous seront allongés tout seuls, même ceux pris sur ton site."; if (no.textContent !== t) no.textContent = t; }
     fc.querySelectorAll(".fi-qq").forEach(q => { const f = q.firstChild; if (f && f.nodeType === 3 && /^Son métier\s*\?$/.test(f.textContent.trim())) f.textContent = "Son métier"; });
   }
   function formulaire() {
