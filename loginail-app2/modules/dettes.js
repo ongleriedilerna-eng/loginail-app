@@ -99,7 +99,7 @@ html body #E#E .fc .btn[data-dt="ok"]:active{transform:scale(.97);box-shadow:0 3
   }
 
   /* ---------- en haut de Clientes ---------- */
-  let VOIR = false;
+  let VOIR = false, FLECHE0 = false;   /* FLECHE0 : la liste vient de s'ouvrir, la flèche est encore dessinée fermée (elle tourne à l'image suivante) */
   const qui = () => S.clientes.map(c => ({ c, l: dettes(c) })).filter(x => x.l.length);
   const cl0 = VUES.cl;
   VUES.cl = () => {
@@ -107,16 +107,59 @@ html body #E#E .fc .btn[data-dt="ok"]:active{transform:scale(.97);box-shadow:0 3
     const f = document.createElement("div"); f.innerHTML = h;
     const apres = f.querySelector(".v-cherche") || f.querySelector("label.cherche")?.parentElement; if (!apres) return h;
     const t = total(q.flatMap(x => x.l));
-    apres.insertAdjacentHTML("afterend", `<button class="dt-qd" data-dt="voir" aria-expanded="${VOIR}"><div><b>À récupérer</b></div><em>${esc(eu(t))}</em></button>`
+    apres.insertAdjacentHTML("afterend", `<button class="dt-qd" data-dt="voir" aria-expanded="${VOIR && !FLECHE0}"><div><b>À récupérer</b></div><em>${esc(eu(t))}</em></button>`
       + (VOIR ? `<div class="dt-li">${q.flatMap(x => x.l.map((d, i) => `<div><span class="av">${esc(String(prenom(x.c)).charAt(0).toUpperCase())}</span><button class="n" data-cli="${esc(x.c.id)}">${esc(nomCli(x.c))}<small>${esc(d.q || "")}</small></button><em>${esc(eu(+d.m))}</em><button class="dt-p" data-dt="paye" data-c="${esc(x.c.id)}" data-i="${i}">Payé</button></div>`)).join("")}</div>` : ""));
     return f.innerHTML;
   };
+
+  /* 20/12 (Marie : « le À récupérer, il faut revoir quand ça glisse, c'est pas assez Apple ») : en haut de Clientèle, la liste
+     apparaissait d'un coup (tout le reste sautait vers le bas), disparaissait d'un coup, et la flèche sautait.
+     Maintenant, comme une liste qu'on déplie sur l'iPhone : la flèche tourne, la liste s'ouvre en douceur en poussant le reste vers le bas,
+     et se replie pareil. On peut la retoucher en route : elle repart dans l'autre sens, de là où elle est. */
+  const COURBE = "cubic-bezier(.32,.72,0,1)", DUREE = 380;
+  let ANIM = 0;
+  const imp = (el, k, v) => el.style.setProperty(k, v, "important");   /* plus fort que les !important d'egal-clientes.js */
+  const roule = el => { el.style.transition = `height ${DUREE}ms ${COURBE}, margin-top ${DUREE}ms ${COURBE}, opacity ${Math.round(DUREE * 0.6)}ms ease-out`; };
+  const quand = (id, f) => setTimeout(() => { if (ANIM === id) f(); }, DUREE + 40);
+  function deroule(btn) {
+    const id = ++ANIM, doux = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let li = btn.nextElementSibling; if (li && !li.classList.contains("dt-li")) li = null;
+    if (doux) { VOIR = !VOIR; return rendu(); }
+    if (VOIR && li) {   /* replier, depuis là où elle est */
+      VOIR = false; btn.setAttribute("aria-expanded", "false");
+      if (!li.dataset.m) li.dataset.m = getComputedStyle(li).marginTop;
+      li.style.transition = "none"; li.style.animation = "none"; li.style.overflow = "hidden";
+      imp(li, "height", li.offsetHeight + "px"); imp(li, "margin-top", getComputedStyle(li).marginTop); void li.offsetHeight;
+      roule(li); imp(li, "height", "0px"); imp(li, "margin-top", "0px"); imp(li, "opacity", "0");
+      return quand(id, () => rendu());
+    }
+    VOIR = true;
+    if (li) {   /* elle se repliait : on la rouvre de là où elle est */
+      btn.setAttribute("aria-expanded", "true"); roule(li);
+      imp(li, "height", li.scrollHeight + "px"); imp(li, "margin-top", li.dataset.m || "8px"); imp(li, "opacity", "1");
+      return quand(id, () => { li.style.cssText = ""; delete li.dataset.m; });
+    }
+    FLECHE0 = true; try { rendu(); } finally { FLECHE0 = false; }
+    const b2 = E.querySelector(".vue.on .dt-qd"), l2 = b2 && b2.nextElementSibling;
+    if (b2) requestAnimationFrame(() => requestAnimationFrame(() => { if (ANIM === id && VOIR) b2.setAttribute("aria-expanded", "true"); }));   /* la flèche tourne au lieu de sauter */
+    if (!b2 || !l2 || !l2.classList.contains("dt-li")) return;
+    const h = l2.scrollHeight, m = getComputedStyle(l2).marginTop; l2.dataset.m = m;
+    l2.style.animation = "none"; l2.style.overflow = "hidden";
+    imp(l2, "height", "0px"); imp(l2, "margin-top", "0px"); imp(l2, "opacity", "0"); void l2.offsetHeight;
+    roule(l2); imp(l2, "height", h + "px"); imp(l2, "margin-top", m); imp(l2, "opacity", "1");
+    quand(id, () => { l2.style.cssText = ""; delete l2.dataset.m; });
+  }
+  const st4 = document.createElement("style");
+  st4.textContent = `#E .dt-qd{transition:transform .12s ease-out}#E .dt-qd:active{transform:scale(.985)}
+html body #E .vue .dt-qd em::after{transition:rotate ${DUREE}ms ${COURBE}!important}
+@media (prefers-reduced-motion:reduce){#E .dt-qd{transition:none}html body #E .vue .dt-qd em::after{transition:none!important}}`;
+  document.head.appendChild(st4);
 
   document.addEventListener("click", async e => {
     const a = e.target.closest && e.target.closest("[data-dt]"); if (!a) return;
     e.stopPropagation(); e.preventDefault();
     const k = a.dataset.dt;
-    if (k === "voir") { VOIR = !VOIR; return rendu(); }
+    if (k === "voir") return deroule(a);
     if (k === "ajout") { const c = S.clientes.find(x => x.id === a.dataset.c); if (!c) return; SA = { c }; return saisie(); }
     if (k === "pour" && SA) { SA.pour = a.dataset.p; SA.v = E.querySelector("[data-dt-m]")?.value || ""; SA.touche = true; return saisie(); }
     if (k === "retour" && SA) { const c = SA.c, r = SA.r; SA = null; return r ? feuilleRdv(r.id) : feuilleCliente(c.id); }
