@@ -40,6 +40,7 @@
 
   const st = document.createElement("style"); st.id = "photo-modele-css";
   st.textContent = `
+html.v9 body #E .feuille.eg-rdv:has(.pm-c) .og-f{margin-top:16px!important}
 html.v9 body #E .feuille.eg-rdv .pm-c{order:25!important;display:flex;align-items:center;gap:14px;width:100%;margin:0;padding:10px 14px 10px 10px;border:0;border-radius:18px;background:#fff;text-align:left;font:inherit;color:var(--n9-nuit,#1C2B4B);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.2,.8,.2,1)}
 html.v9 body #E .feuille.eg-rdv .pm-c:active{transform:scale(.98)}
 html.v9 body #E .feuille.eg-rdv .pm-c img{flex:none;width:64px;height:64px;border-radius:12px;object-fit:cover;background:var(--n9-fond,#EEF3F8)}
