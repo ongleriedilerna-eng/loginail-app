@@ -127,11 +127,25 @@ html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54p
     if (doux.matches || !p.scrollTo) p.scrollTop = y; else p.scrollTo({ top: y, behavior: "smooth" });
   };
 
-  /* ---------- P-10 : la ligne du jour dit « Fermé » (pas « Personne ») quand le salon est fermé ce jour-là ---------- */
+  /* ---------- P-10 : la ligne du jour dit « Fermé » quand le salon est fermé ce jour-là ----------
+     20/12 (Marie : « le jour qui est fermé, dans le jour affiché en un jour, il se voit mal ; qu'il soit à côté de mardi 22 décembre
+     et qu'on écrive fermé à côté tout simplement ») : « Fermé » n'est plus en gris à droite à la place de « Personne », il est écrit
+     juste après la date, dans la couleur de l'appli. Vaut pour un jour fermé à la main (bloc « Fermé » de toute la journée) ET pour un
+     jour fermé dans ses horaires (dimanche…). Le mot « Fermé » en haut du grand bloc est caché : il est déjà à côté de la date.
+     À droite : le nombre de rendez-vous s'il y en a, rien sinon. */
   const ag0 = VUES.ag;
+  const fermeH = j => { const h = (S.site && S.site.donnees && S.site.donnees.horaires) || (typeof brouillon === "function" && (brouillon() || {}).horaires) || []; return Array.isArray(h) && h.length === 7 && h[(j.getDay() + 6) % 7] === null; };
   VUES.ag = function () { const h = ag0.apply(this, arguments);
-    try { const f = (S.rdv || []).some(r => !r.cliente_id && r.statut !== "annule" && /^Fermé/.test(r.titre || "") && memeJour(new Date(r.debut), S.jour) && new Date(r.fin) - new Date(r.debut) >= 20 * 36e5);
-      return f ? h.replace(/(<div class="k v9-jour"><b>[^<]*<\/b><span>)Personne(<\/span>)/, "$1Fermé$2") : h; } catch (e) { return h; } };
+    try { const f = (S.rdv || []).some(r => !r.cliente_id && r.statut !== "annule" && /^(Fermé|🔒 Journée fermée)/.test(r.titre || "") && memeJour(new Date(r.debut), S.jour) && new Date(r.fin) - new Date(r.debut) >= 20 * 36e5) || fermeH(S.jour);
+      return f ? h.replace(/(<div class="k v9-jour")><b>([^<]*)<\/b><span>([^<]*)<\/span>/, (_, a, d, n) => `${a.slice(0, -1)} v9-jf"><b>${d}<em class="v9-ferme">Fermé</em></b><span>${n === "Personne" ? "" : `<i class="v9-lg">${n}</i><i class="v9-ct">${n.replace("rendez-vous", "rdv")}</i>`}</span>`) : h; } catch (e) { return h; } };
+  { const s = document.createElement("style");   /* sur une seule ligne, même en 320 : « 3 rdv » au lieu de « 3 rendez-vous » sur les petits écrans */
+    s.textContent = `#E .vue[data-p="ag"] .k.v9-jour b .v9-ferme{font-style:normal;font-weight:500;margin-left:.45em;color:var(--v-acc,#B5475E)}
+#E .vue[data-p="ag"] .k.v9-jf b,#E .vue[data-p="ag"] .k.v9-jf span{white-space:nowrap}
+#E .vue[data-p="ag"] .k.v9-jf span i{font-style:normal}#E .vue[data-p="ag"] .k.v9-jf .v9-ct{display:none}
+#E .vue[data-p="ag"] .k.v9-jf span{margin-left:10px}
+@media (max-width:374px){#E .vue[data-p="ag"] .k.v9-jf .v9-lg{display:none}#E .vue[data-p="ag"] .k.v9-jf .v9-ct{display:inline}html body #E .vue[data-p="ag"] .k.v9-jour.v9-jf b{font-size:17px!important}}
+#E .vue[data-p="ag"] .k.v9-jf~.pap .pr.fixp-ferme>b,#E .vue[data-p="ag"] .k.v9-jf~* .pr.fixp-ferme>b{visibility:hidden}`;
+    document.head.appendChild(s); }
 
   /* ---------- après chaque dessin ---------- */
   let cle = "";
