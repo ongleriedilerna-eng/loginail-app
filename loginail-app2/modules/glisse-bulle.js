@@ -4,6 +4,7 @@
    Ici : LE RENDEZ-VOUS LUI-MÊME, EN GRAND, AU-DESSUS DU POUCE : il sort de sa place (il grandit depuis la carte touchée) et se pose
    juste au-dessus du doigt, dans sa couleur, avec le nom, la prestation, (le jour en 3 jours / Semaine) et l'heure en gros.
    Dans le planning, la carte d'origine reste à l'endroit où il va tomber. (Une étiquette noire, puis un bandeau en haut : « trouve mieux », 17/12.)
+   20/12 : la pause aussi (pause-souple.js, Jour + 3 jours / Semaine) : info.nom = « Ta pause », info.ligne2 = le jour ou « Léa est là ».
    Les deux modules disent où en est le glissé : window.__glisseInfo(info | null), info = { el, r, deb, fin, x, y, non, sem }.
    Pendant le glissé, il suit le doigt 1 pour 1 (compétence « gestures ») ; il ne glisse qu'à l'arrivée. « Réduire les animations » : il apparaît sans voyager. */
 (function () {
@@ -43,10 +44,11 @@
 
   window.__glisseInfo = function (i) {
     if (!i) { if (C && vu) { C.classList.remove("vient"); C.classList.add("part"); C.classList.remove("on"); clearTimeout(tFin); tFin = setTimeout(() => C && C.classList.remove("part"), 160); } vu = false; cle = ""; return; }
-    const c = carte(), r = i.r, deb = new Date(i.deb), fin = new Date(i.fin);
-    const nom = typeof nomRdv === "function" ? nomRdv(r) : (r.titre || "Rendez-vous");
-    const presta = typeof titreRdv === "function" ? titreRdv(r) : "";
-    const ligne2 = i.non ? "Déjà pris" : (i.sem ? JRS[deb.getDay()] + NB + deb.getDate() + (presta ? ", " + presta : "") : presta);
+    const c = carte(), r = i.r || {}, deb = new Date(i.deb), fin = new Date(i.fin);
+    /* 20/12 (Marie : « déplacer la pause aussi doit s'afficher en grand ») : la pause passe ici aussi (pause-souple.js), avec son nom et sa 2e ligne à elle */
+    const nom = i.nom != null ? i.nom : typeof nomRdv === "function" ? nomRdv(r) : (r.titre || "Rendez-vous");
+    const presta = i.nom != null ? "" : typeof titreRdv === "function" ? titreRdv(r) : "";
+    const ligne2 = i.ligne2 != null ? i.ligne2 : i.non ? "Déjà pris" : (i.sem ? JRS[deb.getDay()] + NB + deb.getDate() + (presta ? ", " + presta : "") : presta);
     const quand = h(deb) + " – " + h(fin), k = nom + "|" + ligne2 + "|" + quand;
     if (k !== cle) { cle = k; c.children[0].textContent = nom; c.children[1].textContent = ligne2; c.children[2].textContent = quand; c.classList.toggle("non", !!i.non); }
     /* au-dessus du pouce (il cache environ 45 px au-dessus du point touché), centré sur lui, jamais hors de l'écran de l'appli */

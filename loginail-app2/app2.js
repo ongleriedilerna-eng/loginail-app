@@ -342,6 +342,9 @@ function vueAgenda() {
   const suitH = localStorage.getItem("loginail-agenda-horaires") === "oui", hor = !suitH ? undefined : ((S.site && S.site.donnees && S.site.donnees.horaires) || (brouillon() || {}).horaires || [])[(j.getDay() + 6) % 7], mn = t => +String(t).slice(0, 2) * 60 + +String(t).slice(3, 5);
   const fermeJ = hor === null, duJ = S.rdv.filter(r => memeJour(new Date(r.debut), j) && r.statut !== "annule");
   /* 13/11 (Marie) : une demi-heure de marge avant et après ses horaires (9h-18h → 8h30-18h30), c'est plus joli */ OUV = hor && hor.d ? Math.floor(mn(hor.d) / 30) * 30 - 30 : heuresAgenda()[0] * 60; FERM = hor && hor.f ? Math.ceil(mn(hor.f) / 30) * 30 + 30 : heuresAgenda()[1] * 60;
+  /* 20/12 (Marie : « j'ai mis 9-17 sur mon site, ça a changé mon planning, je préférais en 8-18:30, c'était plus joli ») : les horaires du site ne font plus
+     rétrécir le planning ; il montre toujours AU MOINS 8 h → 18 h 30, et s'agrandit seulement si les horaires (ou un rendez-vous) vont plus loin */
+  if (suitH) { OUV = Math.min(OUV, 8 * 60); FERM = Math.max(FERM, 18 * 60 + 30); }
   duJ.forEach(r => { const a = new Date(r.debut), b = new Date(r.fin); if (b - a > 20 * 3600000) return; OUV = Math.min(OUV, Math.floor((a.getHours() * 60 + a.getMinutes()) / 60) * 60); FERM = Math.max(FERM, Math.ceil((b.getHours() * 60 + b.getMinutes()) / 60) * 60); });
   const rond = "width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;padding:0";
   let h = tete("Planning", `${MOIS[j.getMonth()]} ${j.getFullYear()}`, `<div style="display:flex;gap:8px;position:relative"><button data-a="mois" aria-label="Voir le mois" style="${rond};background:#fff"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="5.5" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><button data-a="nouveau" aria-label="Nouveau rendez-vous" style="${rond};background:var(--v-acc,#B5475E);color:#fff;font-size:26px;font-weight:300;line-height:1">+</button>${S.moisOuvert ? calMois() : ""}</div>`);
@@ -799,9 +802,7 @@ E.addEventListener("change", ev => { if (ev.target.id !== "ph-in") return; const
   const droit = () => { if (E.scrollTop) E.scrollTop = 0; if (E.scrollLeft) E.scrollLeft = 0; const t = E.parentElement; if (t && t.scrollTop) t.scrollTop = 0; }; E.addEventListener("scroll", droit); setInterval(droit, 400);
   E.addEventListener("pointerdown", ev => { if (ev.target.closest(".idx")) { ev.preventDefault(); vers(ev); } });
   E.addEventListener("pointermove", ev => { if (ev.target.closest(".idx") && (ev.buttons || ev.pointerType === "touch")) vers(ev); }); }
-{ let fy = null, fx = 0;
-  E.addEventListener("touchstart", ev => { const f = ev.target.closest(".feuille"); fy = f && E.classList.contains("fe") && f.scrollTop <= 0 && !ev.target.closest("input,textarea,select,.idx,.md-liste") ? ev.touches[0].clientY : null; fx = ev.touches[0].clientX; }, { passive: true });
-  E.addEventListener("touchmove", ev => { if (fy == null) return; const dy = ev.touches[0].clientY - fy, dx = Math.abs(ev.touches[0].clientX - fx); if (dy > 90 && dy > dx * 1.5) { fy = null; fermeOuRetour(); } else if (dy < -10) fy = null; }, { passive: true }); }
+/* 20/12 : tirer la fenêtre vers le bas avec le pouce → modules/feuille-pouce.js (elle suit le pouce, plus de fermeture d'un coup à 90 px) */
 /* 21/11 : une seule mise à jour par image, même si elle tape vite ; la case n'est plus refaite (voir garde) */
 let _rc = 0; E.addEventListener("input", ev => { if (ev.target.id === "cherche") { S.cherche = ev.target.value; if (_rc) return; _rc = requestAnimationFrame(() => { _rc = 0; rendu(); const i = $("#cherche", E); if (i && document.activeElement !== i) { const pos = i.value.length; i.focus(); i.setSelectionRange(pos, pos); } }); } });
 /* 04/12 (T-45) : les boutons d'app2.js protégés du double toucher (__unSeul, modules/fix-donnees-memoire.js) ; « encaisser-ok » se protège déjà lui-même */
