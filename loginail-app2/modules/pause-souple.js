@@ -315,20 +315,106 @@ html body #E#E .feuille .btn.pz-enlever:active{transform:scale(.97)}
   document.head.appendChild(st);
   let F = null;   /* la fenêtre ouverte : { j, s (début), z (durée), mode: "modif" | "prendre" } */
   const pills = on => `<div class="s5-quarts pz-durees">${DUREES.map(d => `<button data-pz-d="${d}" class="${d === on ? "on" : ""}">${duree(d)}</button>`).join("")}</div>`;
+
+  /* ---------- 20/12 (Marie : « au lieu de mettre 30 minutes, 1 heure… un cercle ; elle met son pouce dessus, elle fait le rond du cercle,
+     ça fait 15, 20, 30, etc. ; le maximum, c'est jusqu'à la prochaine cliente » ; puis « tu peux le coder, faut juste faire attention que
+     ça soit pas trop haut par rapport au pouce ») — maquette http://192.168.1.13:8792/pause-cadran-2012/ :
+     « Combien de temps ? » devient un CADRAN qu'on tourne au pouce. Le bouton blanc suit le doigt exactement ; la durée saute de cran
+     en cran (15, 20, 30, 45 min, 1 h, 1 h 15…) avec une vibration à chaque cran (vibreCran, apple.js) ; UN TOUR COMPLET = jusqu'à la
+     prochaine cliente (ou un autre rendez-vous, ou la fermeture), on ne peut pas aller plus loin. Le cadran est en BAS de la fenêtre,
+     juste au-dessus de « C'est bon », là où le pouce arrive. Remplace les 4 boutons 30 min / 1 h / 1 h 30 / 2 h (et le bouton
+     « Jusqu'au prochain rdv », qui est le bout du tour). ---------- */
+  const PASL = [15, 20, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300, 360, 420, 480, 540, 600];
+  const CR = 88, CX = 110, CIRC = 2 * Math.PI * CR;
+  st.textContent += `
+#E .feuille .pz-cad{position:relative;width:220px;height:220px;margin:6px auto 0;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;outline:none}
+#E .feuille .pz-cad.tenu{cursor:grabbing}
+#E .feuille .pz-cad svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#E .feuille .pz-piste{fill:none;stroke:color-mix(in srgb,var(--v-acc,#2F4C7A) 13%,#fff);stroke-width:20}
+#E .feuille .pz-arc{fill:none;stroke:var(--v-acc,#2F4C7A);stroke-width:20;stroke-linecap:round}
+#E .feuille .pz-cr{fill:#fff;opacity:.85}
+#E .feuille .pz-bt{filter:drop-shadow(0 3px 6px rgba(28,43,75,.3))}
+#E .feuille .pz-bt circle{transition:r .15s ease-out}
+#E .feuille .pz-cad.tenu .pz-bt circle{r:18px}
+#E .feuille .pz-mil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
+#E .feuille .pz-val{font:700 36px/1 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;color:var(--n9-nuit,#1C2B4B);transition:transform .12s ease-out}
+#E .feuille .pz-val.pop{transform:scale(1.07)}
+#E .feuille .pz-de{margin-top:8px;max-width:140px;font-size:13.5px;line-height:1.3;color:var(--gris,#6B625C)}
+#E .feuille .pz-de b{font-weight:500;color:var(--v-acc,#2F4C7A)}
+html body #E#E .feuille .btn.pz-ok{display:block;width:100%;margin-top:14px!important;border-radius:999px!important}
+@media (max-height:640px){#E .feuille .pz-cad{width:190px;height:190px}#E .feuille .pz-val{font-size:31px}#E .feuille .pz-lab{margin-top:10px}}
+@media (prefers-reduced-motion:reduce){#E .feuille .pz-val,#E .feuille .pz-bt circle{transition:none}}`;
+  /* jusqu'où peut aller la pause qui commence à s : le prochain rendez-vous de ce jour, sinon la fermeture */
+  const limite = (j, s) => {
+    const d0 = new Date(j); d0.setHours(0, 0, 0, 0); const k = d0.toDateString(), h = PS.hor(j);
+    let fin = PS.mn(h && h.f) ?? 1440, qui = null;
+    ((typeof S !== "undefined" && S.rdv) || []).forEach(r => { if (r.statut === "annule" || new Date(r.debut).toDateString() !== k) return;
+      const a = (new Date(r.debut) - d0) / 6e4, b = (new Date(r.fin) - d0) / 6e4;
+      if (a <= s && b > s) { fin = s; qui = r; } else if (a > s && a < fin) { fin = a; qui = r; } });
+    const z = Math.max(0, fin - s);
+    const nom = qui ? (qui.cliente_id ? esc(String(nomRdv(qui)).split(" ")[0]) : esc(String(qui.titre || "ton rendez-vous").split(" — ")[0])) : "";
+    return { z, fin, txt: qui ? `jusqu’à <b>${nom}</b>, ${hm(fin)}` : `jusqu’à la fermeture, ${hm(fin)}`, qui };
+  };
+  let D = null;   /* le cadran ouvert : { pas[], ang[], i, a, L } */
+  const cadranHTML = () => `<div class="pz-cad" role="slider" tabindex="0" aria-label="Durée de ta pause">
+      <svg viewBox="0 0 220 220" aria-hidden="true"><circle class="pz-piste" cx="${CX}" cy="${CX}" r="${CR}"/><circle class="pz-arc" cx="${CX}" cy="${CX}" r="${CR}" transform="rotate(-90 ${CX} ${CX})"/><g class="pz-crs"></g><g class="pz-bt"><circle cx="0" cy="0" r="16" fill="#fff"/></g></svg>
+      <div class="pz-mil"><b class="pz-val"></b><span class="pz-de"></span></div></div>
+    <button class="btn pz-ok" data-pz-act="ok">C’est bon</button>`;
+  const cad = () => E.querySelector(".feuille .pz-cad");
+  const dessine = () => { const c = cad(); if (!c || !D) return;
+    const a = Math.max(.01, Math.min(360, D.a)), r = (a - 90) * Math.PI / 180;
+    c.querySelector(".pz-arc").setAttribute("stroke-dasharray", `${CIRC * a / 360} ${CIRC}`);
+    c.querySelector(".pz-bt").setAttribute("transform", `translate(${CX + CR * Math.cos(r)} ${CX + CR * Math.sin(r)})`); };
+  const ecrit = () => { const c = cad(); if (!c || !D) return; const z = D.pas[D.i];
+    c.querySelector(".pz-val").textContent = duree(z);
+    c.querySelector(".pz-de").innerHTML = z === D.L.z ? D.L.txt : `de ${hm(F.s)} à ${hm(F.s + z)}`;
+    c.setAttribute("aria-valuetext", duree(z)); F.z = z; };
+  const cran = i => { if (!D || i === D.i) return; D.i = i; ecrit();
+    try { window.vibreCran && window.vibreCran(); } catch (_) {}
+    const v = cad() && cad().querySelector(".pz-val"); if (v && !matchMedia("(prefers-reduced-motion:reduce)").matches) { v.classList.add("pop"); setTimeout(() => v.classList.remove("pop"), 110); } };
+  /* après ouvre() : le cadran prend la place libre (z0 = la durée de départ) ; pas de place = pas de cadran, on le dit */
+  const monteCadran = z0 => { const c = cad(); if (!c) return;
+    const L = limite(F.j, F.s);
+    if (L.z < 5) { D = null; c.nextElementSibling && c.nextElementSibling.remove(); c.outerHTML = `<div class="pz-note">Pas la place : ${L.qui && L.qui.cliente_id ? esc(String(nomRdv(L.qui)).split(" ")[0]) + " est là" : "ce moment est déjà pris"}.</div>`; return; }
+    const pas = PASL.filter(m => m < L.z).concat(L.z), ang = pas.map((_, i) => (i + 1) * 360 / pas.length);
+    let i = 0; pas.forEach((m, k) => { if (Math.abs(m - (z0 || 60)) < Math.abs(pas[i] - (z0 || 60))) i = k; });
+    D = { pas, ang, i, a: ang[i], L };
+    c.querySelector(".pz-crs").innerHTML = ang.map(a => { const r = (a - 90) * Math.PI / 180; return `<circle class="pz-cr" cx="${CX + CR * Math.cos(r)}" cy="${CX + CR * Math.sin(r)}" r="2.6"/>`; }).join("");
+    ecrit(); dessine(); };
+  const proche = a => { let b = 0; D.ang.forEach((x, k) => { if (Math.abs(x - a) < Math.abs(D.ang[b] - a)) b = k; }); return b; };
+  const angleDe = (c, x, y) => { const r = c.getBoundingClientRect(); let a = Math.atan2(x - (r.left + r.width / 2), -(y - (r.top + r.height / 2))) * 180 / Math.PI; return a < 0 ? a + 360 : a; };
+  let T = null;   /* le pouce sur le cadran */
+  document.addEventListener("pointerdown", e => { const c = e.target.closest && e.target.closest(".feuille .pz-cad"); if (!c || !D) return;
+    e.stopPropagation(); try { c.setPointerCapture(e.pointerId); } catch (_) {} c.classList.add("tenu");
+    let a = angleDe(c, e.clientX, e.clientY); if (D.a > 300 && a < 60) a = 360;   /* déjà au bout : on reste au bout */
+    T = { id: e.pointerId, last: a }; D.a = Math.max(D.ang[0], Math.min(360, a)); cran(proche(D.a)); dessine(); }, true);
+  document.addEventListener("pointermove", e => { if (!T || e.pointerId !== T.id || !D) return; const c = cad(); if (!c) return;
+    const a = angleDe(c, e.clientX, e.clientY); let d = a - T.last; if (d > 180) d -= 360; if (d < -180) d += 360; T.last = a;
+    D.a = Math.max(D.ang[0], Math.min(360, D.a + d)); cran(proche(D.a)); dessine(); e.preventDefault(); }, { capture: true, passive: false });
+  const lacheC = e => { if (!T || (e && e.pointerId !== T.id)) return; T = null; const c = cad(); if (c) c.classList.remove("tenu"); if (!D) return;
+    const de = D.a, vers = D.ang[D.i], t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 220;
+    (function f(t) { if (!D) return; const k = dur ? Math.min(1, (t - t0) / dur) : 1; D.a = de + (vers - de) * (1 - Math.pow(1 - k, 3)); dessine(); if (k < 1) requestAnimationFrame(f); })(t0); };
+  document.addEventListener("pointerup", lacheC, true); document.addEventListener("pointercancel", lacheC, true);
+  document.addEventListener("keydown", e => { if (!D || !e.target.closest || !e.target.closest(".pz-cad")) return;
+    const s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!s) return; e.preventDefault();
+    cran(Math.max(0, Math.min(D.pas.length - 1, D.i + s))); D.a = D.ang[D.i]; dessine(); });
+
   /* toucher la pause : « Ta pause » */
   PS.feuillePause = j => { j = new Date(j); j.setHours(0, 0, 0, 0);
     const h = PS.hor(j), R = PS.occ(j), p = PS.place(h, j, R, PS.score1h(h, R, j)); if (!p) return;
     F = { j, s: p[0], z: p[1] - p[0], mode: "modif" };
     ouvre(`<h3 class="s5-date">Ta pause</h3><div class="pz-sous">${jourTxt(j)}, de ${hm(p[0])} à ${hm(p[1])}</div>
-      <div class="pz-lab">Combien de temps ?</div>${pills(F.z)}
+      <div class="pz-lab">Tourne avec ton pouce</div>${cadranHTML()}
       <button class="btn clair pz-enlever" data-pz-act="enlever">Enlever ma pause</button>
-      <div class="pz-note">Seulement ce jour-là. Pour la déplacer, fais-la glisser.</div>`); };
+      <div class="pz-note">Seulement ce jour-là. Pour la déplacer, fais-la glisser.</div>`);
+    monteCadran(p[1] - p[0]); };
   /* « Prendre comme pause » à l'heure m : on choisit combien de temps */
   PS.feuillePrendre = (j, m) => { j = new Date(j); j.setHours(0, 0, 0, 0); const g = PS.regle(PS.hor(j));
     F = { j, s: m, z: null, mode: "prendre" };
     ouvre(`<h3 class="s5-date">Ta pause</h3><div class="pz-sous">${jourTxt(j)}, à partir de ${hm(m)}</div>
-      <div class="pz-lab">Combien de temps ?</div>${pills(g ? g.z : null)}
-      <div class="pz-note">Seulement ce jour-là.</div>`); };
+      <div class="pz-lab">Tourne avec ton pouce</div>${cadranHTML()}
+      <div class="pz-note">Seulement ce jour-là.</div>`);
+    monteCadran(g ? g.z : 60); };
   /* poser une durée : au même début si c'est libre ; en modif, sinon à la place libre la plus proche */
   const choisit = (b, z) => { const { j, mode } = F, h = PS.hor(j), R = PS.occ(j), ouv = PS.mn(h && h.d) ?? 0, fer = PS.mn(h && h.f) ?? 1440;
     let s = Math.max(ouv, Math.min(F.s, fer - z));
@@ -346,6 +432,7 @@ html body #E#E .feuille .btn.pz-enlever:active{transform:scale(.97)}
     const d = t.closest("[data-pz-d]"), a = t.closest("[data-pz-act]"); if (!d && !a) return;
     e.stopPropagation(); e.preventDefault();
     if (d) return choisit(d, +d.dataset.pzD);
+    if (a.dataset.pzAct === "ok") { if (F.z) choisit(a, F.z); return; }   /* 20/12 : « C'est bon » sous le cadran */
     const h = PS.hor(F.j);   /* « pas de pause » si elle a une pause tous les jours ; sinon on efface simplement celle du jour */
     if (!PS.pose(F.j, PS.regle(h) ? "non" : null)) return;
     const j = F.j; ferme(); rendu(); dit(`Pas de pause ${jourTxt(j).split(" ")[0].toLowerCase()} ✓`); }, true);
