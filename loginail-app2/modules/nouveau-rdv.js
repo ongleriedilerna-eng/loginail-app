@@ -1158,6 +1158,9 @@
     if (a === "cal") { V.cal = !V.cal; V.calMois = null; dessine(); return; }
     if (a === "cal-m") { const m0 = V.calMois || new Date(V.lundi.getFullYear(), V.lundi.getMonth(), 1); V.calMois = new Date(m0.getFullYear(), m0.getMonth() + +b.dataset.v, 1); dessine(); return; }
     if (a === "jour") {
+      /* 20/12 (Marie : « quand je réappuie dessus, il faudrait que ça me ferme le planning ») : le jour déjà choisi, retouché dans la bande des jours,
+         referme le petit planning (comme la carte de la prestation) ; avant, il refaisait descendre la fenêtre jusqu'au planning */
+      if (b.classList.contains("nr-j") && V.jour && meme(new Date(+b.dataset.t), V.jour)) { V.jour = null; V.heure = null; V.autreHeure = false; dessine(); return; }
       V.jour = new Date(+b.dataset.t); V.lundi = lundiDe(V.jour); V.cal = false; V.calMois = null; V.autreHeure = false;
       if (!heureOk()) V.heure = null;
       dessine();
