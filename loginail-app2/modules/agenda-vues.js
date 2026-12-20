@@ -87,6 +87,11 @@
 #E .av-b{position:absolute;box-sizing:border-box;min-height:12px;margin:0;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:1px 1px 0 2px;border:0;border-radius:4px;background:var(--v-s1,var(--v-h1,#EFCFD3));color:inherit;font:400 9px/10px Jost,sans-serif;text-align:left;cursor:pointer}
 #E .av-b>span{display:block;flex:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:-.01em}
 #E .av-b>.av-h{text-overflow:clip}
+/* 20/12 (Marie : « le prénom on le met au milieu ») : en Semaine, l'heure de début en haut, le prénom au milieu, l'heure de fin en bas de la case */
+#E .av-b>.av-f{display:none;text-overflow:clip}
+#E .av-b.av-fin>.av-f{display:block;margin-top:auto}
+html.v9 body #E#E .vue[data-p="ag"] .av-b.av-fin{padding-bottom:2px!important}   /* la fin ne colle pas au bord */
+#E .av-b.av-fin>.av-n{margin-top:auto}
 #E .av-b>.av-n{font-weight:500;font-size:9.6px}
 /* 20/12 (Marie : « normalement, on met l'heure en premier ») : une case qui n'a la place que pour une ligne écrit l'heure puis le prénom, côte à côte (« 10:00 Audrey ») */
 #E .av-b.av-une{flex-direction:row!important;align-items:baseline!important;gap:.3em}
@@ -134,9 +139,9 @@ html.v9 body #E#E#E .vue[data-p="ag"] .av-tete{position:relative;z-index:2;margi
    egal-planning.js la remettait à 10 px), interligne un peu plus serré pour qu'un rendez-vous de 45 min garde son heure + le nom. */
 /* en Semaine aussi, interligne un peu plus serré : un rendez-vous d'1 h a la place pour l'heure + « Carla » + « Ross » (avant : « Carla R. ») */
 html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b{padding-top:2px!important}
-html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b>:is(.av-h,.av-n,.av-p){line-height:1.08!important}
+html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b>:is(.av-h,.av-n,.av-p,.av-f){line-height:1.08!important}
 html.v9 body #E#E .vue[data-p="ag"] .av-g3 .av-b{padding-top:2px!important}
-html.v9 body #E#E .vue[data-p="ag"] .av-g3 .av-b>.av-h{font-size:10.5px!important;line-height:1.1!important}
+html.v9 body #E#E .vue[data-p="ag"] .av-g3 .av-b>:is(.av-h,.av-f){font-size:10.5px!important;line-height:1.1!important}
 html.v9 body #E#E .vue[data-p="ag"] .av-g3 .av-b>.av-n{font-size:11px!important;line-height:1.1!important}
 html.v9 body #E#E .vue[data-p="ag"] .av-g3 .av-b>.av-p{font-size:10.5px!important;line-height:1.1!important}
 html.v9 body #E#E#E>.v-fab{width:46px!important;height:46px!important;box-shadow:0 6px 16px -6px rgba(28,43,75,.4)!important}
@@ -253,7 +258,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       return PS.morceaux(a, b, R).map(([u, v]) => `<div class="av-pz${j >= d0 ? " pz-gl" : ""}" data-p="${p[0]}" data-de="${u}" data-a-min="${v}" aria-hidden="true" style="top:${pc(u)};height:${((v - u) / (B - A) * 100).toFixed(3)}%">${pzTexte(u, v)}</div>`).join(""); } catch (e) { return ""; } };
     return `<div class="av-z av-g${trois ? " av-g3" : ""}${entre}" data-av-z data-debut="${A}" data-fin="${B}"><em></em>${J.map((j, i) => `<button class="av-tj${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}" aria-label="${memeJour(j, now) ? "Aujourd’hui, " : ""}${JOURS[W(j)]} ${j.getDate()} : ouvrir la journée">${memeJour(j, now) ? "auj" : COURT[W(j)].toLowerCase()}.<b>${j.getDate()}</b></button>`).join("")}<div class="av-hh">${H.map(m => `<i data-m="${m}" style="top:${pc(m)}">${m / 60}</i>`).join("")}</div>${J.map((j, i) => `<div class="av-col${HOR[W(j)] === null ? " ferme" : ""}${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}">${traits}${pz(j, i)}${memeJour(j, now) && mn0 > A && mn0 < B ? `<s data-m="${mn0}" style="top:${pc(mn0)}"></s>` : ""}${R7[i].map(x => {
       const nom = String(qui(x.r)), N = noms(x.r, nom), quoi = x.r.cliente_id ? titreRdv(x.r) : "", deb = new Date(x.r.debut), cl = (x.r.cliente_id ? "" : /^Fermé/.test(x.r.titre || "") ? " bloc" : " bloc perso") + (x.r.statut === "fini" ? " fini" : x.r.statut === "absente" ? " abs" : "") + (x.n > 1 ? " etroit" : "") + (x.r.source === "en_ligne" ? " av-enl" : "");
-      return `<button class="av-b${cl}" data-rdv="${esc(x.r.id)}" data-de="${Math.max(A, x.a)}" data-a-min="${Math.min(B, x.b)}"${x.entier ? " data-entier" : ""} aria-label="${esc(`${N.L}${x.r.source === "en_ligne" ? ", réservé en ligne" : ""}, ${hm(deb)} – ${hm(new Date(x.r.fin))}${quoi ? ", " + quoi : ""}`)}" style="top:${pc(x.a)};height:calc(${((Math.min(B, x.b) - Math.max(A, x.a)) / (B - A) * 100).toFixed(3)}% - 1px);left:calc(${(x.col / x.n * 100).toFixed(2)}% + 1px);width:calc(${(100 / x.n).toFixed(2)}% - 2px)">${x.entier ? "" : `<span class="av-h" data-f="${hm(new Date(x.r.fin))}">${hm(deb)}</span>`}<span class="av-n${x.r.cliente_id ? "" : " av-p"}" data-l="${esc(N.L)}" data-c="${esc(N.C)}" data-pr="${esc(N.P)}"><span class="av-nt">${esc(N.L)}</span></span>${quoi ? `<span class="av-p">${esc(pose(quoi))}</span>` : ""}</button>`; }).join("")}</div>`).join("")}</div>`;
+      return `<button class="av-b${cl}" data-rdv="${esc(x.r.id)}" data-de="${Math.max(A, x.a)}" data-a-min="${Math.min(B, x.b)}"${x.entier ? " data-entier" : ""} aria-label="${esc(`${N.L}${x.r.source === "en_ligne" ? ", réservé en ligne" : ""}, ${hm(deb)} – ${hm(new Date(x.r.fin))}${quoi ? ", " + quoi : ""}`)}" style="top:${pc(x.a)};height:calc(${((Math.min(B, x.b) - Math.max(A, x.a)) / (B - A) * 100).toFixed(3)}% - 1px);left:calc(${(x.col / x.n * 100).toFixed(2)}% + 1px);width:calc(${(100 / x.n).toFixed(2)}% - 2px)">${x.entier ? "" : `<span class="av-h" data-f="${hm(new Date(x.r.fin))}">${hm(deb)}</span>`}<span class="av-n${x.r.cliente_id ? "" : " av-p"}" data-l="${esc(N.L)}" data-c="${esc(N.C)}" data-pr="${esc(N.P)}"><span class="av-nt">${esc(N.L)}</span></span>${quoi ? `<span class="av-p">${esc(pose(quoi))}</span>` : ""}${x.entier ? "" : `<span class="av-f" aria-hidden="true">${hm(new Date(x.r.fin))}</span>`}</button>`; }).join("")}</div>`).join("")}</div>`;
   }
 
   /* ---------- le mois ---------- */
@@ -426,25 +431,26 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
          d'abord « 10:30 – 12:00 » (sur 1 ligne, puis sur 2 : « 10:30 – » / « 12:00 »), puis seulement « 10:30 » si la place manque. */
       const d0 = hr ? (hr.dataset.d || (hr.dataset.d = hr.textContent)) : "", f0 = hr && hr.dataset.f;
       const heure = F => { if (hr) hr.innerHTML = F === "F" && f0 ? esc(d0 + " – " + f0) : F === "F2" && f0 ? esc(d0 + " –") + "<br>" + esc(f0) : F === "F3" && f0 ? esc(d0) + "<br>" + esc("– " + f0) : esc(d0); };
-      heure("");
+      heure(""); c.classList.remove("av-fin");
+      const rang = v => v.includes("F") ? 0 : v.includes("B") ? 1 : v.some(x => /^F/.test(x)) ? 2 : 3;
       let pris = !N;
       if (N) {
         const i2 = N.L.indexOf(" ") > 0, V = [["h", "L", "p"], ["h", "L2", "p"], ["h", "L"], ["h", "L2"], ["h", "C"], ["h", "P"], ["u", "L"], ["u", "C"], ["u", "P"], ["L"], ["L2"], ["C"], ["P"]]
           .filter(v => (i2 || !v.includes("L2")) && (!!hr || !(v.includes("h") || v.includes("u"))) && (!!p || !v.includes("p")))
-          .flatMap(v => v.includes("h") && f0 ? [[...v, "F"], [...v, "F2"], [...v, "F3"], v] : [v])
-          .sort((x, y) => /F/.test(y.join()) - /F/.test(x.join()));   /* l'heure de fin passe avant la pose et le nom entier */
+          .flatMap(v => v.includes("h") && f0 ? [[...v, "F"], [...v, "B"], [...v, "F2"], [...v, "F3"], v] : [v])
+          .sort((x, y) => rang(x) - rang(y));   /* l'heure de fin passe avant la pose et le nom entier */
         const vus = new Set();
         for (const v of V) {
-          const k = v.find(x => !["h", "p", "u", "F", "F2", "F3"].includes(x)), cle2 = v.filter(x => x !== k).join() + "|" + (k === "L2" ? "L2" : N[k]); if (vus.has(cle2)) continue; vus.add(cle2);   /* « Carla » = « Carla » : pas deux fois le même essai */
+          const k = v.find(x => !["h", "p", "u", "F", "F2", "F3", "B"].includes(x)), cle2 = v.filter(x => x !== k).join() + "|" + (k === "L2" ? "L2" : N[k]); if (vus.has(cle2)) continue; vus.add(cle2);   /* « Carla » = « Carla » : pas deux fois le même essai */
           if (hr) hr.style.display = v.includes("h") || v.includes("u") ? "" : "none"; c.classList.toggle("av-une", v.includes("u"));   /* « u » : l'heure et le nom sur la même ligne */
           if (p) p.style.display = v.includes("p") ? "" : "none";
-          ecrit(k); heure(v.find(x => /^F/.test(x)) || "");
+          ecrit(k); heure(v.find(x => /^F/.test(x)) || ""); c.classList.toggle("av-fin", v.includes("B"));
           if (large(hr) && large(nm, nt) && tient() && (!v.includes("u") || nm.getBoundingClientRect().width > 8)) { pris = true; break; }   /* « u » : le prénom doit vraiment avoir sa place à côté de l'heure */
         }
         if (!pris) {   /* rien ne tient en hauteur (case très basse) : une seule ligne, le nom le plus complet qui tient en largeur ;
                           trop étroit même pour le prénom : s'il y a 2 lignes, il est coupé en deux moitiés égales (« Car » puis « la »,
                           « Cam » puis « ille », comme l'iPhone qui passe à la ligne au milieu d'un mot), sinon « … » */
-          if (p) p.style.display = "none"; heure("");
+          if (p) p.style.display = "none"; heure(""); c.classList.remove("av-fin");
           /* 20/12 (Marie) : même dans une case très basse, l'heure passe devant le prénom sur la même ligne (« 10:00 Audrey ») si la largeur le permet */
           const une = !!hr && (c.classList.add("av-une", "av-bas"), hr.style.display = "", ["L", "C", "P"].some(k => { ecrit(k); return large(hr) && large(nm, nt) && nm.getBoundingClientRect().width > 8; }));
           if (!une) { c.classList.remove("av-une", "av-bas"); if (hr) hr.style.display = "none"; }
@@ -461,8 +467,9 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       }
       if (serre && nm && !tient() && !c.classList.contains("av-bas")) nm.style.display = "none";   /* 20/12 : une case « heure + prénom » sur une ligne, centrée, reste lisible : on ne cache plus le prénom (avant : « 10:00 » tout seul) */
       /* (règle d'avant, gardée pour les autres cases) raccourcie par la suivante et trop fine pour le prénom entier : la couleur seule (jamais un prénom coupé en deux) */
-      if (p && p.style.display !== "none") {   /* de la place en plus : la pose peut aller à la ligne */
-        const lp = parseFloat(getComputedStyle(p).lineHeight) || lg, lignes = Math.max(1, Math.floor((fond - p.getBoundingClientRect().top) / lp + .01));
+      if (p && p.style.display !== "none") {   /* de la place en plus : la pose peut aller à la ligne (sans pousser l'heure de fin hors de la case) */
+        const fin = c.classList.contains("av-fin") ? c.querySelector(".av-f").getBoundingClientRect().height : 0;
+        const lp = parseFloat(getComputedStyle(p).lineHeight) || lg, lignes = Math.max(1, Math.floor((fond - fin - p.getBoundingClientRect().top) / lp + .01));
         p.style.maxHeight = lignes * lp + "px"; p.style.whiteSpace = lignes > 1 ? "normal" : "nowrap";
       }
       /* 18/12 : plus de rapetissement (egal-planning.js écrit la taille avec !important : il ne marchait déjà plus) ; un mot trop large finit par « … » */
