@@ -21,4 +21,21 @@
   const r0 = rendu;
   rendu = function () { r0.apply(this, arguments); try { pose(); } catch (e) { console.warn(e); } };
   pose();
+  /* 20/12 (Marie : « quand j'appuie sur plus pour créer une nouvelle fiche, il faut que directement j'aie le clavier qui s'ouvre dans prénom obligatoire ») :
+     le curseur va dans « Prénom » PENDANT le toucher (sinon l'iPhone refuse d'ouvrir le clavier), comme le « + » du Planning (15/12).
+     Écouté sur document, donc APRÈS l'ouverture (app2.js écoute sur E) et après le rangement des cases (aide.js, v9-ecrans.js…
+     déplacent « Prénom » dans d'autres boîtes : un champ déplacé perd le curseur, d'où ce passage après eux).
+     Le rangement se fait en 2 temps : v9-ecrans.js (une image plus tard, requestAnimationFrame) puis aide.js (Prénom et Nom sur une ligne,
+     qui redéplace « Prénom »). On les fait TOUS LES DEUX tout de suite (__v9Modif, comme pour « Téléphone » le 07/12, puis __duoNom),
+     sinon le curseur, posé puis déplacé, repartait aussitôt. Filet : si un rangement le déplace encore pendant le toucher, on le repose.
+     Vaut pour tous les « Ajouter une fiche » (le rond en bas, « Ajouter ma première cliente »…), jamais pour « Modifier ». */
+  const range = () => { try { if (window.__v9Modif) __v9Modif(); if (window.__duoNom) __duoNom(); } catch (x) { console.warn(x); } };
+  document.addEventListener("click", e => {
+    const a = e.target && e.target.closest && e.target.closest('[data-a="cli-nouv"]'); if (!a) return;
+    const ok = E.querySelector('.feuille .fc [data-a="cli-ok"]'); if (!ok || ok.dataset.id) return;
+    range();
+    const p = E.querySelector(".feuille .fc #c-p"); if (!p || p.value) return;
+    p.focus({ preventScroll: true });
+    queueMicrotask(() => { if (p.isConnected && document.activeElement !== p && !p.value) p.focus({ preventScroll: true }); });
+  });
 })();

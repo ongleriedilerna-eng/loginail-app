@@ -34,6 +34,13 @@ html.v9 #E .v9s{padding:0 0 24px;text-align:left}
 /* 06/12 (Marie, sur sa capture : « trop vide », puis « Oui, vas-y ») : liste d'attente vide → la fenêtre prend seulement la hauteur de ce qu'elle contient
    (environ la moitié de l'écran, comme une fenêtre Apple à mi-hauteur) au lieu de tout l'écran */
 html.v9 #E .feuille:has(.v9att .v9a-vide){height:auto!important;max-height:calc(100% - 54px)!important}
+/* 20/12 (Marie : « ça s'est ouvert en grand et ça me sert à rien ») : 3 clientes au plus = même chose, la hauteur de ce qu'elle contient */
+html.v9 #E .feuille:has(.v9att.v9a-court){height:auto!important;max-height:calc(100% - 54px)!important}
+html.v9 #E .v9att.v9a-court{padding-bottom:0}html.v9 #E .feuille:has(.v9att.v9a-court){padding-bottom:max(28px,env(safe-area-inset-bottom,0px) + 12px)!important}
+html.v9 #E .v9a-voir{min-height:52px;color:var(--n9-gris)}
+html.v9 #E .v9a-voir .v9a-tx b{color:var(--n9-bleu);font-weight:500}
+html.v9 #E .v9a-voir svg{flex:none;opacity:.6}
+html.v9 #E .v9a-l.v9a-voir::before{left:16px}
 html.v9 #E .v9att:has(.v9a-vide){padding-bottom:0}html.v9 #E .feuille:has(.v9att .v9a-vide){padding-bottom:max(28px,env(safe-area-inset-bottom,0px) + 12px)!important}
 html.v9 #E .v9s-tete{padding:0 64px 6px 20px}
 html.v9 #E .feuille .v9s-tete h3{font:700 24px/1.15 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;color:var(--n9-nuit)!important;margin:0!important;text-align:left!important;white-space:normal!important}
@@ -378,14 +385,21 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
       const liens = [t && `sms:${t}?&body=${txt}`, t && `tel:${t}`, ig && `https://ig.me/m/${encodeURIComponent(ig)}`].filter(Boolean);
       return `<div class="at-p"><div class="at-tx"><b>${esc(nom)}</b><span>${esc(quand(a.jour) + ", " + (a.presta || "une prestation"))}</span><button class="v9-prop" hidden></button></div>${liens.map(h => `<a class="at-rv" href="${esc(h)}"></a>`).join("")}</div>`; }).join("");
   }
+  /* 20/12 (Marie : « ça s'est ouvert en grand et ça me sert à rien parce que j'ai une seule cliente » ; « 3, et en bas, voir plus, et là, ça s'ouvre en grand ») :
+     3 clientes au plus, la fenêtre à la hauteur de ce qu'elle contient (comme la liste vide, 06/12) ; plus de 3 : « Voir les N autres »,
+     qui montre tout et fait grandir la fenêtre (presque tout l'écran). Ouverte en grand, elle le reste tant qu'elle est ouverte
+     (une cliente effacée, la liste relue sur le serveur) ; « Voir les N autres » de l'Accueil (attente-accueil.js) l'ouvre en grand directement. */
+  const MAXA = 3; let toutA = false;
   function ouvreAttente() {
     const A = window.__att; if (!A) return false;
     const L = A.liste().slice().sort((x, y) => String(x.jour).localeCompare(String(y.jour)) || String(x.cree_le || "").localeCompare(String(y.cree_le || "")));
     cache(L);
-    const lignes = L.map((a, i) => { const nom = nomDe(a);
+    const reste = toutA ? 0 : Math.max(0, L.length - MAXA);
+    const lignes = L.slice(0, L.length - reste).map((a, i) => { const nom = nomDe(a);
       return `<div class="v9a-l" data-v9a="${i}" role="button" tabindex="0"><div class="v9a-av">${esc(initiales(nom))}</div><div class="v9a-tx"><b>${esc(nom)}</b><span>${esc(quand(a.jour))}, ${esc(String(a.presta || "une prestation").toLowerCase())}</span></div>`
-        + (num(a.telephone) || cliDe(a) ? `<button class="v9a-prop" data-v9p="${i}">Proposer</button>` : "") + `</div>`; }).join("");
-    ouvre(`<div class="v9s v9att"><div class="v9s-tete"><h3>En attente d’une place</h3></div>`
+        + (num(a.telephone) || cliDe(a) ? `<button class="v9a-prop" data-v9p="${i}">Proposer</button>` : "") + `</div>`; }).join("")
+      + (reste ? `<div class="v9a-l v9a-voir" data-v9tout role="button" tabindex="0"><div class="v9a-tx"><b>Voir ${reste > 1 ? "les " + reste + " autres" : "l’autre"}</b></div><svg width="8" height="13" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l6 6-6 6"/></svg></div>` : "");
+    ouvre(`<div class="v9s v9att${toutA && L.length > MAXA ? "" : " v9a-court"}"><div class="v9s-tete"><h3>En attente d’une place</h3></div>`
       + (L.length ? `<div class="v9a-liste">${lignes}</div>` : `<p class="v9a-vide"><b>Personne n’attend pour l’instant.</b>Les clientes de ton site s’inscrivent toutes seules quand un jour est complet. Celles qui t’appellent ou t’écrivent, tu les ajoutes ici.</p>`)
       + `<button class="v9a-plus" data-atp="ajout">${PLUS}Mettre une cliente en attente</button>`
       + (window.__attAuto ? window.__attAuto.html() : "") + `</div>`);   /* 17/12 (D320) : l'interrupteur « Les prévenir automatiquement » (attente-accueil.js) */
@@ -395,9 +409,24 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
     const t = e.target; if (!t.closest) return;
     const v = t.closest('[data-atp="voir"]');
     if (v && E.contains(v) && window.__att) { e.stopPropagation(); e.preventDefault();
+      /* déjà ouverte (rouvre de retours-0512.js) : elle garde sa taille ; ouverte d'ailleurs : 3 clientes, sauf « Voir les N autres » de l'Accueil */
+      const deja = E.classList.contains("fe") && E.querySelector(".fc .v9att");
+      toutA = v.hasAttribute("data-att-tout") || (deja ? toutA : false);
       ouvreAttente();
       /* la liste relue sur le serveur : la fenêtre se met à jour si elle est encore ouverte */
       Promise.resolve(window.__att.charge(true)).then(() => { if (E.classList.contains("fe") && E.querySelector(".fc .v9att")) ouvreAttente(); }).catch(() => {});
+      return; }
+    /* « Voir les N autres » : toute la liste, la fenêtre grandit jusqu'en haut (de sa hauteur à la nouvelle, courbe des fenêtres Apple) */
+    const vt = t.closest(".fc .v9att [data-v9tout]");
+    if (vt) { e.stopPropagation(); e.preventDefault();
+      const f = vt.closest(".feuille"), h0 = f ? f.offsetHeight : 0;
+      toutA = true; ouvreAttente();
+      /* la hauteur de la fenêtre est en !important (plus haut) : une animation ne passe pas dessus ; la hauteur écrite sur la fenêtre, elle, passe */
+      if (f && h0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const h1 = f.offsetHeight;
+        if (h1 > h0) { const s = f.style, fin = () => { s.removeProperty("height"); s.removeProperty("transition"); f.removeEventListener("transitionend", fin); };
+          s.setProperty("transition", "none", "important"); s.setProperty("height", h0 + "px", "important"); f.offsetHeight;
+          s.setProperty("transition", "height .38s cubic-bezier(.32,.72,0,1)", "important"); s.setProperty("height", h1 + "px", "important");
+          f.addEventListener("transitionend", fin); setTimeout(fin, 500); } }
       return; }
     /* toucher la ligne = « Proposer » (Message, Appeler, Instagram sont dans cette fenêtre) */
     const l = t.closest(".fc .v9a-l[data-v9a]");
