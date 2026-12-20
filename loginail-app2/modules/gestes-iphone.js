@@ -197,7 +197,18 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   const verre = bande.firstChild, pt = bande.lastChild;
   const PAGES = /^(acc|cl|si|re)$/;
   const vu = oui => { if (bande.classList.contains("gi-vu") === oui) return; bande.classList.toggle("gi-vu", oui); bande.setAttribute("aria-hidden", oui ? "false" : "true"); };
-  const eteint = () => { bande.classList.remove("gi-v", "gi-t"); vu(false); E.style.setProperty("--gi-acc", "0"); };
+  const eteint = () => { bande.classList.remove("gi-v", "gi-t"); vu(false); };
+  /* Clientèle : le verre derrière la recherche collée (plus-fin.js) arrive sur les 8 derniers pixels avant qu'elle se colle sous la bande.
+     20/12 (Marie : « je descends dans la clientèle, je clique sur une personne, je redescends la fiche : rechercher un nom bug, un effet flou bizarre ») :
+     avant, on le mesurait à l'écran (getBoundingClientRect) au moment où la fiche se fermait ; l'écran derrière était encore « reculé »
+     (scale .93, apple.css), la recherche paraissait plus bas, le verre passait à 0 et le restait jusqu'au prochain défilement :
+     les noms de la liste passaient à travers la recherche. Maintenant : mesuré dans la page (offsetTop, que le recul ne change pas),
+     et gardé aussi pendant qu'une fenêtre est ouverte (l'écran recule avec son verre, sans le perdre). */
+  const accRecherche = (v, k, hb) => {
+    const c = k === "cl" && v.querySelector(".v-cherche"); if (!c || v.scrollTop <= 0) return "0";
+    let y = 0, n = c; while (n && n !== v) { y += n.offsetTop; n = n.offsetParent; }
+    if (n !== v) { const z = zoomDe() || 1; y = (c.getBoundingClientRect().top - v.getBoundingClientRect().top) / z + v.scrollTop; }   /* (filet : mesure à l'écran) */
+    return borne(1 - (y - v.scrollTop + v.offsetTop - hb) / 8, 0, 1).toFixed(3); };
   /* le petit titre : Accueil « Vendredi 18 décembre » (le jour en petit au-dessus + la date), sinon le grand titre tel quel */
   const texteDe = h1 => { const el = h1.querySelector("em"), lab = el ? h1.querySelector("small") : null;
     const t = (el || h1).textContent.replace(/\s+/g, " ").trim();
@@ -205,6 +216,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   function dessine() {
     if (!bande.isConnected) E.appendChild(bande);
     const v = E.querySelector(":scope>.vue.on"), k = v && v.dataset.p;
+    E.style.setProperty("--gi-acc", v ? accRecherche(v, k, bande.offsetHeight) : "0");
     /* Planning (son haut à lui), une fenêtre ouverte par-dessus, Mon site en ligne (le panneau qui glisse, glisser-site.js) : rien */
     const h1 = v && PAGES.test(k) && !E.classList.contains("fe") && !E.classList.contains("gl-si") ? v.querySelector("h1") : null;
     if (!h1) return eteint();
@@ -213,9 +225,6 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     /* le verre : dès que le contenu passe dessous ; le petit titre : quand le bas du grand titre est passé sous la bande */
     const verreOn = s > 4, basTitre = (h1.getBoundingClientRect().bottom - er.top) / z, titreOn = s > 0 && basTitre < hb - 4;
     bande.classList.toggle("gi-v", verreOn); bande.classList.toggle("gi-t", titreOn); vu(verreOn);
-    /* Clientèle : la recherche reste collée sous la bande, dans le même verre (plus-fin.js) */
-    const c = k === "cl" && v.querySelector(".v-cherche");
-    E.style.setProperty("--gi-acc", c && s > 0 ? borne(1 - ((c.getBoundingClientRect().top - er.top) / z - hb) / 8, 0, 1).toFixed(3) : "0");
   }
   document.addEventListener("scroll", e => { const t = e.target; if (t && t.classList && t.classList.contains("vue") && t.classList.contains("on")) dessine(); }, true);
   /* un autre onglet, un écran redessiné, une fenêtre ouverte : on redessine avant l'image suivante */

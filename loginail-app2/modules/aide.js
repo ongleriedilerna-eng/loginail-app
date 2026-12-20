@@ -25,8 +25,11 @@ html body #E .vue[data-p="re"][data-p] .v-haut.v-haut-re>.tete>.v-btns.ai-haut.a
   document.head.appendChild(st);
 
   /* prénom et nom sur une ligne, dans la fiche « Nouvelle cliente » */
-  new MutationObserver(() => { const p = document.querySelector('.fc #c-p'), n = document.querySelector('.fc #c-n'); if (!p || !n || p.closest(".duo2")) return;
-    const lp = p.closest("label"), ln = n.closest("label"); if (!lp || !ln) return; const d = document.createElement("div"); d.className = "duo2"; lp.parentNode.insertBefore(d, lp); d.appendChild(lp); d.appendChild(ln); }).observe(document.body, { childList: true, subtree: true });
+  /* 20/12 : aussi appelé tout de suite par plus-clientele.js (__duoNom), avant de poser le curseur dans « Prénom » (un champ déplacé perd le curseur) */
+  const duo = () => { const p = document.querySelector('.fc #c-p'), n = document.querySelector('.fc #c-n'); if (!p || !n || p.closest(".duo2")) return;
+    const lp = p.closest("label"), ln = n.closest("label"); if (!lp || !ln) return; const d = document.createElement("div"); d.className = "duo2"; lp.parentNode.insertBefore(d, lp); d.appendChild(lp); d.appendChild(ln); };
+  window.__duoNom = duo;
+  new MutationObserver(duo).observe(document.body, { childList: true, subtree: true });
 
   /* les réponses toutes prêtes (aussi utilisées si le serveur ne répond pas) */
   const FAQ = [
