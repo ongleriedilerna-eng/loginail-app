@@ -529,12 +529,14 @@ function feuilleSite() {
     <div class="sous" style="text-align:left;font-size:12px">Seulement des lettres, des chiffres et des tirets.</div>
     <button class="btn" data-a="site-ok"${b ? "" : " disabled"}>${S.site?.en_ligne ? "Mettre à jour mon site" : "Mettre mon site en ligne"}</button>`);
 }
+/* 20/12 : la case « Fiche Google » reste vide ; en gris, le nom de la fiche déjà reliée (jamais le long lien de Google, illisible) */
+const ficheGoogleAide = () => { const b = (S.site && brouillon()) || {}; return b.placeId ? `${String(b.nomGoogle || b.nom || "Reliée").trim()} ✓` : "Colle ton lien Google Maps"; };
 function feuilleSalon() {
   const p = S.profil;
   /* 17/12 (Marie : « Mon salon et Le salon, c'est trop similaire ; mets Mon salon à l'intérieur de Le salon ») : UNE fenêtre « Le salon » =
      la photo du salon en haut (modules/photos.js, PH2_BLOC) + prénom, nom du salon, ville, téléphone. */
   ouvre(`<h3>Le salon</h3>${window.PH2_BLOC ? PH2_BLOC("salon") : ""}<div class="form" style="margin-top:12px"><label>Mon prénom<input id="s-p" value="${esc(p.prenom)}"></label><label>Nom du salon<input id="s-s" value="${esc((S.site && (brouillon() || {}).nom) || p.nom_salon)}"></label>
-    <label>Téléphone<input id="s-t" value="${esc(p.telephone)}" inputmode="tel"></label><label>Ville<input id="s-v" value="${esc(p.ville)}"></label></div><button class="btn" data-a="salon-ok">Enregistrer</button>`);
+    <label>Téléphone<input id="s-t" value="${esc(p.telephone)}" inputmode="tel"></label><label>Ville<input id="s-v" value="${esc(p.ville)}"></label><label>Fiche Google<input id="s-g" value="" placeholder="${esc(ficheGoogleAide())}" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div><button class="btn" data-a="salon-ok">Enregistrer</button>`);
 }
 function feuillePrestas() {
   if (listeUnique() && MSF["ms-presta"]) return ouvre(MSF["ms-presta"]());   /* le même écran que Mon site › Prestations et prix */
@@ -900,7 +902,23 @@ E.addEventListener("click", async ev => {
       const { data, error } = await sb.from("sites").upsert({ pro_id: S.user.id, slug, donnees: d, en_ligne: true, maj: new Date().toISOString() }).select().single();
       if (error) return /duplicate|unique/i.test(error.message) ? dit("Cette adresse est déjà prise") : oups(error); S.site = data; ferme(); rendu(); dit("Ton site est en ligne ✓"); }
     else if (k === "salon") feuilleSalon();
-    else if (k === "salon-ok") { const v = { prenom: $("#s-p", E).value.trim() || null, nom_salon: $("#s-s", E).value.trim() || null, telephone: $("#s-t", E).value.trim() || null, ville: $("#s-v", E).value.trim() || null };
+    else if (k === "salon-ok") {
+      /* 20/12 (Marie : « qu'elle puisse mettre sa page Google autre part, genre dans les réglages ») : « Fiche Google ».
+         Elle colle le lien de sa fiche Google Maps → on lit sa note, son nombre d'avis et ses avis (fonction lire-fiche, comme à la création)
+         → son site les montre, et « Demande des avis Google » (avis.js) se sert de la même fiche (profils.place_id). Seulement Google (D359). */
+      const bg = S.site && brouillon(), gv = (($("#s-g", E) || {}).value || "").trim();
+      if (bg && gv) {   /* elle a collé un lien : on (re)lit sa fiche */
+        if (!/^https?:\/\/([a-z0-9-]+\.)*(google\.[a-z.]+|goo\.gl)\//i.test(gv)) return dit("Ce n’est pas un lien Google Maps");
+        const t0 = a.textContent; a.disabled = true; a.textContent = "Je lis tes avis…"; let g = null;
+        try { g = window.SB_DEMO ? { placeId: "demo", lienGoogle: gv, note: 4.9, nbAvis: 48, sourceAvis: "Google", avis: [] } : (await sb.functions.invoke("lire-fiche", { body: { lien: gv } })).data; } catch (x) { console.warn(x); }
+        a.disabled = false; a.textContent = t0;
+        if (!(g && !g.erreur && g.placeId && (g.sourceAvis || "Google") === "Google")) return dit("Fiche Google pas trouvée");
+        Object.assign(bg, { placeId: g.placeId, nomGoogle: g.nom || bg.nomGoogle || "", lienGoogle: g.lienGoogle || gv, note: g.note || null, nbAvis: g.nbAvis || 0, sourceAvis: "Google",
+          avis: (g.avis || []).filter(x => x && x.texte).map(x => ({ auteur: x.auteur, note: x.note, texte: x.texte })) });
+        localStorage.setItem("loginail-brouillon", JSON.stringify(bg)); pousseSite();
+        await sb.from("profils").update({ place_id: g.placeId === "demo" ? null : g.placeId }).eq("id", S.user.id);
+      }
+      const v = { prenom: $("#s-p", E).value.trim() || null, nom_salon: $("#s-s", E).value.trim() || null, telephone: $("#s-t", E).value.trim() || null, ville: $("#s-v", E).value.trim() || null };
       const avant = S.profil || {};
       const { data, error } = await sb.from("profils").update(v).eq("id", S.user.id).select().single(); if (error) return oups(error); S.profil = data;
       /* 20/12 (Marie : « dans Salon, si je l'écris en petit, il faut que ce soit petit ; si je l'écris en grand, en grand ») : ce qu'elle tape ici

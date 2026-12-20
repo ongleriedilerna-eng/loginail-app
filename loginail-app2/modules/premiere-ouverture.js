@@ -567,7 +567,7 @@
         b.lienGoogle = v; const ok = $('[data-po="cr-ok"]', E); ok.disabled = true; ok.textContent = "Je lis tes avis…";
         let g = null; try { g = ESSAI ? { note: 4.9, nbAvis: 48, avis: [], placeId: "", lienGoogle: v } : (await sb.functions.invoke("lire-fiche", { body: { lien: v } })).data; } catch (x) { console.warn(x); }
         ok.disabled = false;
-        if (!(g && !g.erreur && g.note)) { crRend(); $(".po-err", E).textContent = "Je n’ai pas trouvé tes avis avec ce lien. Vérifie-le, ou touche « Plus tard »."; return; }
+        if (!(g && !g.erreur && g.note && (g.sourceAvis || "Google") === "Google")) { crRend(); $(".po-err", E).textContent = "Je n’ai pas trouvé tes avis avec ce lien. Vérifie-le, ou touche « Plus tard »."; return; }
         Object.assign(b, { note: g.note, nbAvis: g.nbAvis || 0, sourceAvis: g.sourceAvis || "Google", avis: (g.avis || []).filter(a => a && a.texte).map(a => ({ auteur: a.auteur, note: a.note, texte: a.texte })), placeId: g.placeId || b.placeId, lienGoogle: g.lienGoogle || v });
         crApercu("avis"); await dort(800); }
       if (e.k === "avant") { const n = $("#cr-av-n", E); if (n && n.value.trim()) crAjoute(); b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); }

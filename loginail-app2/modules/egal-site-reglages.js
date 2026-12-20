@@ -114,9 +114,9 @@ ${F} .fc .liste{border:0!important;border-radius:22px!important;box-shadow:0 1px
     const d = r ? new Date(r.debut) : null, j = d || n;
     return `<div class="eg-ap"><div class="eg-ap-t">${JOURS[j.getDay()]} ${j.getDate()} ${MOIS[j.getMonth()]}</div><div class="eg-ap-c">${ini ? `<div class="eg-ap-i">${echappe(ini)}</div>` : ""}<div><b>${d ? hFin(d) : "Ta journée"}</b><span>${nom ? echappe(nom + (pr ? ", " + pr : "")) : "Prochain rendez-vous se verra ici"}</span></div></div><div class="eg-ap-b"><i></i><i></i></div></div>`;
   };
-  const NOMS_SALON = { "s-p": "Prénom", "s-s": "Salon", "s-v": "Ville", "s-t": "Téléphone" };
+  const NOMS_SALON = { "s-p": "Prénom", "s-s": "Salon", "s-v": "Ville", "s-t": "Téléphone", "s-g": "Fiche Google" };
   /* 06/12 (Marie : « quand il n'y a pas une info, il faut écrire quelque chose, pour qu'elle comprenne qu'elle peut écrire ») : un texte gris dans chaque case vide */
-  const AIDE_SALON = { "s-p": "Ton prénom", "s-s": "Nom de ton salon", "s-v": "Ta ville", "s-t": "Ton numéro" };
+  const AIDE_SALON = { "s-p": "Ton prénom", "s-s": "Nom de ton salon", "s-v": "Ta ville", "s-t": "Ton numéro", "s-g": "Colle ton lien Google Maps" };
   const natif = () => { try { const c = window.Capacitor; return !!(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } };   /* dans l'appli iPhone (pas sur app.loginail.fr) */
   /* 16/12 (Marie : « à droite, on met l'icône, tout simplement, et on écrit juste : l'icône de ton téléphone change également ») :
      dans l'appli iPhone, l'icône de l'écran d'accueil dessinée à droite de la phrase, à la couleur choisie (même dessin que loginail-iphone
@@ -228,7 +228,7 @@ ${F} .v9sh-pal{background:#fff;border-radius:22px;padding:18px 8px 16px!importan
 ${F} .fc.eg-salon .form{display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 1px 2px rgba(28,43,75,.04);margin-top:0!important}
 ${F} .fc.eg-salon .form label{display:grid;grid-template-columns:112px 1fr;align-items:center;height:52px;box-sizing:border-box;padding:0 16px!important;margin:0!important;font:400 16px Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40)!important;position:relative}
 ${F} .fc.eg-salon .form label+label::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid rgba(31,43,64,.08)}
-${F} .fc.eg-salon .form label:has(#s-v){order:3}${F} .fc.eg-salon .form label:has(#s-t){order:4}
+${F} .fc.eg-salon .form label:has(#s-v){order:3}${F} .fc.eg-salon .form label:has(#s-t){order:4}${F} .fc.eg-salon .form label:has(#s-g){order:5}
 ${F} .fc.eg-salon .form input{height:50px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;border-radius:0!important;font:400 16px Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40)!important}
 ${F} .fc.eg-salon>.vb-btn{margin-top:16px!important}
 ${F} .fc.eg-salon .form input::placeholder{color:var(--n9-gris,#6E7A8E)!important;opacity:.75!important}
