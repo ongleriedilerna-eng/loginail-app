@@ -805,7 +805,7 @@
     if (!(e.target.closest && e.target.closest("#E .nr .nr-cal .nr-cvue"))) return;
     if (finM) finM();
     const p = pisteM(); if (!p) return;
-    CM = { x0: e.clientX, y0: e.clientY, id: e.pointerId, p, on: false, x: 0, pas: p.offsetWidth + ECART_M, h: [[e.timeStamp, e.clientX]] };
+    CM = { x0: e.clientX, sx: e.clientX, y0: e.clientY, id: e.pointerId, p, on: false, x: 0, tot: 0, pas: p.offsetWidth + ECART_M, h: [[e.timeStamp, e.clientX]] };
   });
   document.addEventListener("pointermove", e => {
     const g = CM; if (!g || e.pointerId !== g.id) return;
@@ -816,7 +816,7 @@
     }
     let x = e.clientX - g.x0;
     if (x > 0 && !peutMoisAvant()) x = x * 60 / (60 + x) * 1.2;   /* résiste : pas de mois passé */
-    g.x = x; g.p.style.transform = `translateX(${x - g.pas}px)`;
+    g.x = x; g.tot = e.clientX - g.sx; g.p.style.transform = `translateX(${x - g.pas}px)`;
     g.h.push([e.timeStamp, e.clientX]); if (g.h.length > 6) g.h.shift();
   });
   const lacheM = e => {
@@ -824,7 +824,8 @@
     avaleM = Date.now();
     const t1 = g.h[g.h.length - 1][0], h = g.h.filter(s => t1 - s[0] <= 100), [ta, xa] = h[0], [tb, xb] = h[h.length - 1];
     const v = e.type === "pointercancel" ? 0 : (xb - xa) / Math.max(16, tb - ta) * 1000;   /* px/s, sur les 100 dernières ms */
-    let sens = g.x < -g.pas * .3 || v < -350 ? 1 : g.x > g.pas * .3 || v > 350 ? -1 : 0;
+    /* 20/12 (Marie : « je dois swipe avec le pouce ») : décidé sur TOUT le trajet du pouce (les 8 premiers px comptent) ; un petit coup de pouce suffit (300 px/s) */
+    let sens = g.tot < -g.pas * .25 || v < -300 ? 1 : g.tot > g.pas * .25 || v > 300 ? -1 : 0;
     if (sens < 0 && !peutMoisAvant()) sens = 0;
     if (reduit()) { libereM(g.p); if (sens) arriveM(sens); return; }
     ressortM(g.p, g.x, -sens * g.pas, sens ? v : v * .3, g.pas, () => sens ? arriveM(sens) : libereM(g.p));
