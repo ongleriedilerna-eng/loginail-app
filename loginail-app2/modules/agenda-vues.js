@@ -88,6 +88,11 @@
 #E .av-b>span{display:block;flex:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:-.01em}
 #E .av-b>.av-h{text-overflow:clip}
 #E .av-b>.av-n{font-weight:500;font-size:9.6px}
+/* 20/12 (Marie : « normalement, on met l'heure en premier ») : une case qui n'a la place que pour une ligne écrit l'heure puis le prénom, côte à côte (« 10:00 Audrey ») */
+#E .av-b.av-une{flex-direction:row!important;align-items:baseline!important;gap:.3em}
+#E .av-b.av-une>.av-h{flex:none}
+#E .av-b.av-une>.av-n{flex:1 1 0;min-width:0;white-space:nowrap}
+html.v9 body #E#E#E .vue[data-p="ag"] .av-b.av-une.av-bas{padding-top:0!important;padding-bottom:0!important;align-items:center!important}   /* case très basse : la ligne au milieu, rien de coupé en bas */
 #E .av-b>.av-p{font-size:8.8px}
 #E .av-b.bloc{background:#E6E0DA}
 #E .av-b.fini{background:var(--v-s2,var(--v-h2,#F8EBED));color:#51474A}
@@ -404,7 +409,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       /* la case dit ce qui tient, jamais une ligne coupée en deux : on mesure pour de vrai (chaque ligne a sa taille d'écriture).
          D'abord la pose saute, puis l'heure : il reste toujours le prénom (le détail s'ouvre en touchant la case). */
       const hr = c.querySelector(".av-h"), nm = c.querySelector(".av-n"), nt = nm && nm.querySelector(".av-nt"), p = c.querySelector(".av-p:not(.av-n)");
-      [hr, nm, p].forEach(t => { if (t) { t.style.display = ""; t.style.removeProperty("font-size"); } });
+      [hr, nm, p].forEach(t => { if (t) { t.style.display = ""; t.style.removeProperty("font-size"); } }); c.classList.remove("av-une", "av-bas");
       if (p) { p.style.maxHeight = ""; p.style.whiteSpace = "nowrap"; }
       const fond = c.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(c).paddingBottom) || 0) + .5;
       const tient = () => [...c.children].every(t => t.style.display === "none" || t.getBoundingClientRect().bottom <= fond);
@@ -419,21 +424,24 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
         nt.innerHTML = k === "L2" ? esc(N.L.slice(0, i)) + "<br>" + esc(N.L.slice(i + 1)) : esc(N[k]); };
       let pris = !N;
       if (N) {
-        const i2 = N.L.indexOf(" ") > 0, V = [["h", "L", "p"], ["h", "L2", "p"], ["h", "L"], ["h", "L2"], ["h", "C"], ["h", "P"], ["L"], ["L2"], ["C"], ["P"]]
-          .filter(v => (i2 || !v.includes("L2")) && (!!hr || !v.includes("h")) && (!!p || !v.includes("p")));
+        const i2 = N.L.indexOf(" ") > 0, V = [["h", "L", "p"], ["h", "L2", "p"], ["h", "L"], ["h", "L2"], ["h", "C"], ["h", "P"], ["u", "L"], ["u", "C"], ["u", "P"], ["L"], ["L2"], ["C"], ["P"]]
+          .filter(v => (i2 || !v.includes("L2")) && (!!hr || !(v.includes("h") || v.includes("u"))) && (!!p || !v.includes("p")));
         const vus = new Set();
         for (const v of V) {
-          const k = v.find(x => x !== "h" && x !== "p"), cle2 = v.filter(x => x !== k).join() + "|" + (k === "L2" ? "L2" : N[k]); if (vus.has(cle2)) continue; vus.add(cle2);   /* « Carla » = « Carla » : pas deux fois le même essai */
-          if (hr) hr.style.display = v.includes("h") ? "" : "none";
+          const k = v.find(x => x !== "h" && x !== "p" && x !== "u"), cle2 = v.filter(x => x !== k).join() + "|" + (k === "L2" ? "L2" : N[k]); if (vus.has(cle2)) continue; vus.add(cle2);   /* « Carla » = « Carla » : pas deux fois le même essai */
+          if (hr) hr.style.display = v.includes("h") || v.includes("u") ? "" : "none"; c.classList.toggle("av-une", v.includes("u"));   /* « u » : l'heure et le nom sur la même ligne */
           if (p) p.style.display = v.includes("p") ? "" : "none";
           ecrit(k);
-          if (large(hr) && large(nm, nt) && tient()) { pris = true; break; }
+          if (large(hr) && large(nm, nt) && tient() && (!v.includes("u") || nm.getBoundingClientRect().width > 8)) { pris = true; break; }   /* « u » : le prénom doit vraiment avoir sa place à côté de l'heure */
         }
         if (!pris) {   /* rien ne tient en hauteur (case très basse) : une seule ligne, le nom le plus complet qui tient en largeur ;
                           trop étroit même pour le prénom : s'il y a 2 lignes, il est coupé en deux moitiés égales (« Car » puis « la »,
                           « Cam » puis « ille », comme l'iPhone qui passe à la ligne au milieu d'un mot), sinon « … » */
-          if (hr) hr.style.display = "none"; if (p) p.style.display = "none";
-          if (!["L", "C", "P"].some(k => { ecrit(k); return large(nm, nt); })) {
+          if (p) p.style.display = "none";
+          /* 20/12 (Marie) : même dans une case très basse, l'heure passe devant le prénom sur la même ligne (« 10:00 Audrey ») si la largeur le permet */
+          const une = !!hr && (c.classList.add("av-une", "av-bas"), hr.style.display = "", ["L", "C", "P"].some(k => { ecrit(k); return large(hr) && large(nm, nt) && nm.getBoundingClientRect().width > 8; }));
+          if (!une) { c.classList.remove("av-une", "av-bas"); if (hr) hr.style.display = "none"; }
+          if (!une && !["L", "C", "P"].some(k => { ecrit(k); return large(nm, nt); })) {
             ecrit("P");
             const ln = parseFloat(getComputedStyle(nm).lineHeight) || lg, lignes = Math.floor((fond - nm.getBoundingClientRect().top) / ln + .01);
             const P = N.P, m2 = Math.ceil(P.length / 2);
@@ -444,7 +452,8 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
         if (p && !tient()) p.style.display = "none";
         if (hr && nm && !tient()) hr.style.display = "none";
       }
-      if (serre && nm && !tient()) nm.style.display = "none";   /* raccourcie par la suivante et trop fine pour le prénom entier : la couleur seule (jamais un prénom coupé en deux) */
+      if (serre && nm && !tient() && !c.classList.contains("av-bas")) nm.style.display = "none";   /* 20/12 : une case « heure + prénom » sur une ligne, centrée, reste lisible : on ne cache plus le prénom (avant : « 10:00 » tout seul) */
+      /* (règle d'avant, gardée pour les autres cases) raccourcie par la suivante et trop fine pour le prénom entier : la couleur seule (jamais un prénom coupé en deux) */
       if (p && p.style.display !== "none") {   /* de la place en plus : la pose peut aller à la ligne */
         const lp = parseFloat(getComputedStyle(p).lineHeight) || lg, lignes = Math.max(1, Math.floor((fond - p.getBoundingClientRect().top) / lp + .01));
         p.style.maxHeight = lignes * lp + "px"; p.style.whiteSpace = lignes > 1 ? "normal" : "nowrap";
