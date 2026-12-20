@@ -162,10 +162,14 @@
     if (!fiche() || E.querySelector(".nr-ofeuille")) return;   /* posée dans #E (comme place-liberee.js) : sur ordinateur, elle reste dans le faux téléphone */
     const L = P(), T = optTriees(), w = document.createElement("div"); w.className = "nr-ofeuille";
     const okT = () => V.plus.length ? `OK · + ${euro(optTotal())}` : "OK";
-    const cases = T.map(i => { const on = V.plus.includes(i);
-      return `<button type="button" class="nr-oc${on ? " on" : ""}" data-o="plus" data-i="${i}" data-n="${esc(sansAcc(L[i].nom))}" aria-pressed="${on}">${esc(nomOpt(L[i].nom))}<small>+ ${esc(euro(L[i].prix))}${/par ongle/i.test(L[i].nom) ? " par ongle" : ""}</small></button>`; }).join("");
+    /* 20/12 (Marie : « en carré comme ça j'ai peur que les options y en ai trop ») : des LIGNES (nom, prix, rond coché) au lieu des cases sur 2 colonnes ;
+       les 4 plus prises, puis « Voir les X autres » (ouvert d'office si une option choisie est dans les autres, ou pendant une recherche). Maquette : tel/options-2012.html */
+    const VUES = T.length > 5 ? 4 : T.length, ouvre = T.slice(VUES).some(i => V.plus.includes(i));
+    const cases = T.map((i, k) => { const on = V.plus.includes(i);
+      return `<button type="button" class="nr-oc${on ? " on" : ""}${k >= VUES ? " nr-oautre" : ""}" data-o="plus" data-i="${i}" data-n="${esc(sansAcc(L[i].nom))}" aria-pressed="${on}"><span>${esc(nomOpt(L[i].nom))}</span><small>+ ${esc(euro(L[i].prix))}${/par ongle/i.test(L[i].nom) ? " / ongle" : ""}</small><i class="nr-orond" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`; }).join("");
+    const voir = T.length > VUES ? `<button type="button" class="nr-ovoir" data-o="voir">Voir ${T.length - VUES > 1 ? `les ${T.length - VUES} autres` : "l’autre"}</button>` : "";
     const ch = T.length > 8 ? `<label class="nr-cp">${ico.loupe}<input id="nr-cherche-o" type="text" placeholder="Chercher : foil, ombré…" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Chercher une option"></label>` : "";
-    w.innerHTML = `<div class="nr-ofond"></div><div class="nr-opan" role="dialog" aria-modal="true" aria-label="Options"><div class="nr-opoig"></div><div class="nr-ohaut"><b>Options</b><button type="button" class="nr-ox" data-o="ferme" aria-label="Fermer">${icoX}</button></div>${ch}<div class="nr-ogrille">${cases}<p class="nr-orien" hidden>Aucune option trouvée</p></div><div class="nr-obas"><button type="button" class="nr-ook" data-o="ferme">${okT()}</button></div></div>`;
+    w.innerHTML = `<div class="nr-ofond"></div><div class="nr-opan" role="dialog" aria-modal="true" aria-label="Options"><div class="nr-opoig"></div><div class="nr-ohaut"><b>Options</b><button type="button" class="nr-ox" data-o="ferme" aria-label="Fermer">${icoX}</button></div>${ch}<div class="nr-ogrille${ouvre ? " tout" : ""}">${cases}<p class="nr-orien" hidden>Aucune option trouvée</p></div>${voir}<div class="nr-obas"><button type="button" class="nr-ook" data-o="ferme">${okT()}</button></div></div>`;
     E.appendChild(w);
     const fond = w.querySelector(".nr-ofond"), pan = w.querySelector(".nr-opan");
     const ferme = typeof window.__tirable === "function" ? window.__tirable(fond, pan, { enleve: () => { w.remove(); sortHeure(); dessine(); } }) : () => { w.remove(); sortHeure(); dessine(); };
@@ -173,6 +177,7 @@
     fond.addEventListener("click", () => ferme());
     w.addEventListener("click", e => { const b = e.target.closest("[data-o]"); if (!b) return; e.stopPropagation(); e.preventDefault();
       if (b.dataset.o === "ferme") { const a = document.activeElement; if (a && a.id === "nr-cherche-o") a.blur(); ferme(); return; }
+      if (b.dataset.o === "voir") { w.querySelector(".nr-ogrille").classList.add("tout"); return; }
       const i = +b.dataset.i; V.plus = V.plus.includes(i) ? V.plus.filter(x => x !== i) : V.plus.concat(i);
       const on = V.plus.includes(i); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); w.querySelector(".nr-ook").textContent = okT(); });
   }
@@ -183,6 +188,21 @@
     return N;
   }
   const morceaux = t => { const l = LP(); return l && l.morceaux ? l.morceaux(t) : [{ nom: String(t || ""), n: 1 }]; };
+  /* 20/12 (Marie : « dans "Votre prestation", mets en premier les prestations que la prothésiste fait le plus ») : le site des clientes range
+     « Votre prestation » et « Une option avec ça ? » des plus demandées aux moins demandées (3 derniers mois, même compte que ci-dessus).
+     L'appli lui donne seulement l'ORDRE, des noms (sites.donnees.populaires), jamais les chiffres ni les clientes ; il part avec le site (pousseSite).
+     Rien de compté (salon neuf, rendez-vous pas encore chargés) → on ne touche à rien : le site garde l'ordre de sa liste. */
+  function populaires() {
+    if (window.SB_DEMO || !S.site || !S.user || typeof brouillon !== "function" || typeof pousseSite !== "function" || !tousRdv().length) return;
+    const b = brouillon(); if (!b) return;
+    const N = compte(), noms = new Set(P().map(p => String(p.nom)));
+    const L = Object.keys(N).filter(n => noms.has(n) && N[n] > 0).sort((x, y) => N[y] - N[x] || x.localeCompare(y)).slice(0, 60);
+    if (!L.length || JSON.stringify(b.populaires || []) === JSON.stringify(L)) return;
+    b.populaires = L; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); pousseSite();
+  }
+  document.addEventListener("loginail-pret", () => setTimeout(populaires, 5000));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(populaires, 5000); });
+
   /* 12/12 (Marie : « si elle est déjà venue […] c'est comme avant, on connaît déjà sa prestation ») : c'est SA DERNIÈRE VISITE qui se remplit
      (sa prestation ET ses petits plus), plus « la plus prise » ; et ça se dit : « Comme la dernière fois, le 21 nov. ».
      Sa dernière visite d'abord ; si son nom ne se retrouve plus dans les prestations (renommée, supprimée), celle d'avant (5 au plus) : alors « Comme le … ».
@@ -1024,7 +1044,7 @@
     else if (e.target.id === "nr-p1-nom" || e.target.id === "nr-p1-prix") { if (!V.p1) return; V.p1[e.target.id === "nr-p1-nom" ? "nom" : "prix"] = e.target.value; if (V.p1.err) { V.p1.err = ""; const m = fiche() && fiche().querySelector(".nr-p1-err"); if (m) m.hidden = true; } }
     else if (e.target.id === "nr-cherche-p") chercheP(e.target.value);
     else if (e.target.id === "nr-cherche-o") { const q = sansAcc(e.target.value), w = e.target.closest(".nr-opan"); if (!w) return; let n = 0;
-      w.querySelectorAll(".nr-oc").forEach(x => { x.hidden = !!q && !x.dataset.n.includes(q); if (!x.hidden) n++; }); const r = w.querySelector(".nr-orien"); if (r) r.hidden = n > 0; }
+      if (q) w.querySelector(".nr-ogrille").classList.add("tout"); w.querySelectorAll(".nr-oc").forEach(x => { x.hidden = !!q && !x.dataset.n.includes(q); if (!x.hidden) n++; }); const r = w.querySelector(".nr-orien"); if (r) r.hidden = n > 0; }
   });
   /* 16/12 : la case « Tape son prénom » touchée → la petite fenêtre s'ouvre en grand (elle monte, 0,28 s) ; quittée sans rien d'écrit → elle redevient petite */
   function cherche(on) {
@@ -1344,15 +1364,25 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-ofeuille .nr-ox{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#fff;color:var(--n9-nuit,#1C2B4B)}
 #E .nr-ox svg{width:16px;height:16px}
 #E .nr-opan .nr-cp{margin:0 0 10px;background:#fff}
-#E .nr-ogrille{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:12px}
-#E .nr-ofeuille .nr-oc{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:60px;padding:10px 12px;border:0;border-radius:14px;background:#fff;color:var(--n9-nuit,#1C2B4B);text-align:left;font:400 15.5px/1.2 Jost,sans-serif;overflow-wrap:anywhere;transition:background .15s,color .15s}
-#E .nr-ofeuille .nr-oc:active{transform:scale(.97)}
-#E .nr-oc small{font-size:13px;color:var(--n9-gris,#6B7588)}
-#E .nr-ofeuille .nr-oc.on{background:var(--n9-nuit,#1C2B4B);color:#fff}#E .nr-oc.on small{color:rgba(255,255,255,.75)}
+/* 20/12 : les options en lignes, dans un bloc blanc (comme les Réglages de l'iPhone) */
+#E .nr-ogrille{display:flex;flex-direction:column;border-radius:16px;background:#fff;overflow:hidden;margin-bottom:4px}
+#E .nr-ofeuille .nr-oc{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px 8px 16px;border:0;border-top:1px solid rgba(28,43,75,.07);border-radius:0;background:none;color:var(--n9-nuit,#1C2B4B);text-align:left;font:400 16px/1.25 Jost,sans-serif;transition:background .15s}
+#E .nr-ofeuille .nr-oc:first-child{border-top:0}
+#E .nr-ofeuille .nr-oc:active{background:rgba(28,43,75,.05)}
+#E .nr-oc>span{flex:1;min-width:0;overflow-wrap:anywhere}
+#E .nr-oc small{flex:none;font-size:14px;color:var(--n9-gris,#6B7588)}
+#E .nr-orond{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #C9D2DE;color:#fff;transition:background .15s,border-color .15s}
+#E .nr-orond svg{width:13px;height:13px;opacity:0;transform:scale(.5);transition:opacity .15s,transform .18s}
+#E .nr-ofeuille .nr-oc.on{font-weight:500}
+#E .nr-oc.on .nr-orond{background:var(--n9-nuit,#1C2B4B);border-color:var(--n9-nuit,#1C2B4B)}
+#E .nr-oc.on .nr-orond svg{opacity:1;transform:none}
+#E .nr-ogrille:not(.tout) .nr-oautre{display:none}
+#E .nr-ogrille.tout+.nr-ovoir{display:none}
+#E .nr-ovoir{display:block;width:100%;min-height:44px;margin:0 0 8px;padding:0;border:0;background:none;color:var(--n9-nuit,#1C2B4B);font:400 15px Jost,sans-serif;text-decoration:underline;text-underline-offset:3px}
 #E .nr-oc[hidden],#E .nr-orien[hidden]{display:none}
-#E .nr-orien{grid-column:1/-1;margin:8px 2px;font-size:15px;color:var(--n9-gris,#6B7588)}
+#E .nr-orien{margin:12px 16px;font-size:15px;color:var(--n9-gris,#6B7588)}
 #E .nr-obas{position:sticky;bottom:0;margin:0 -16px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--n9-fond,#F3F7FB)}
 #E .nr-ofeuille .nr-ook{display:block;width:100%;min-height:52px;border:0;border-radius:999px;background:var(--n9-nuit,#1C2B4B);color:#fff;font:500 17px Jost,sans-serif}
-@media (prefers-reduced-motion:reduce){#E .nr-opan,#E .nr-ofond{transition:none}}`;
+@media (prefers-reduced-motion:reduce){#E .nr-opan,#E .nr-ofond,#E .nr-orond,#E .nr-orond svg{transition:none}}`;
   document.head.appendChild(st);
 })();
