@@ -237,6 +237,28 @@
   let rf = 0; new MutationObserver(() => { if (rf) return; rf = requestAnimationFrame(() => { rf = 0; range(E); }); }).observe(E, { childList: true, subtree: true, characterData: false });
   document.addEventListener("blur", e => { const i = e.target; if (i && i.tagName === "INPUT" && (i.type === "tel" || i.inputMode === "tel")) { const j = joli(i.value); if (j) i.value = j; } }, true);
 
+  /* 20/12 (Marie, « Nouvelle fiche ») : les espaces arrivent PENDANT qu'on tape, dans toutes les cases Téléphone de l'appli :
+     « 0612 » → « 06 12 », « +336 » → « +33 6 ». Lettres, numéro étranger ou trop long : on ne touche à rien (la vérification d'avant reste).
+     ⌫ juste après un espace efface le chiffre d'avant (sinon l'espace reviendrait tout seul et on resterait bloquée). */
+  const estTel = i => i && i.tagName === "INPUT" && (i.type === "tel" || i.inputMode === "tel");
+  const enTapant = v => { const s = String(v); if (/[^\d\s.\-+()]/.test(s)) return null;
+    const d = s.replace(/\D/g, "");
+    if (/^\s*\+/.test(s)) { if (!/^33/.test(d) || d.length > 11) return null; const r = d.slice(2);
+      return "+33" + (r ? " " + r[0] + (r.length > 1 ? " " + r.slice(1).replace(/(\d\d)(?=\d)/g, "$1 ") : "") : ""); }
+    if (!/^0/.test(d) || d.length > 10) return null;
+    return d.replace(/(\d\d)(?=\d)/g, "$1 "); };
+  const signes = s => s.replace(/[^\d+]/g, "");
+  const apres = (s, n) => { if (n <= 0) return 0; let k = 0; for (let x = 0; x < s.length; x++) if (/[\d+]/.test(s[x]) && ++k === n) return x + 1; return s.length; };
+  document.addEventListener("focusin", e => { if (estTel(e.target)) e.target.__tel = e.target.value; }, true);
+  document.addEventListener("input", e => { const i = e.target; if (!estTel(i) || e.isComposing) return;
+    let v = i.value; const fin = i.selectionStart == null || i.selectionStart !== i.selectionEnd ? v.length : i.selectionStart;
+    let n = signes(v.slice(0, fin)).length;
+    if (e.inputType === "deleteContentBackward" && i.__tel != null && enTapant(i.__tel) === i.__tel && signes(v) === signes(i.__tel) && n > 0) {
+      const t = signes(v); v = t.slice(0, n - 1) + t.slice(n); n -= 1; }   /* l'espace effacé : on efface le chiffre d'avant */
+    const j = enTapant(v); if (j === null) { if (v !== i.value) { i.value = v; const p = apres(v, n); try { i.setSelectionRange(p, p); } catch (x) {} } i.__tel = i.value; return; }
+    if (j !== i.value) { i.value = j; if (document.activeElement === i) { const p = apres(j, n); try { i.setSelectionRange(p, p); } catch (x) {} } }
+    i.__tel = i.value; }, true);
+
   const st = document.createElement("style");
   st.textContent = `#E .fi-n .fi-lg{padding:9px 0;min-height:44px}
 #E .fi-n .fi-qq{font-size:15.5px}#E .fi-n .fi-qq span{font-size:13px}
