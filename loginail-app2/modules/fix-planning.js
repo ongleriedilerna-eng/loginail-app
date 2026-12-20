@@ -143,22 +143,31 @@ html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54p
   const estFerme = r => r && !r.cliente_id && r.statut !== "annule" && /^(Fermé|🔒 Journée fermée)/.test(r.titre || "");
   const entier = r => new Date(r.fin) - new Date(r.debut) >= 20 * 36e5;
   const rdvDe = id => (S.rdv || []).concat(S.tous || []).find(r => String(r.id) === String(id));
-  const etatJ = j => {
-    const k = window.__jcEtat ? window.__jcEtat(j) : "ouvert";
-    if (k === "ferme" || fermeH(j) || (S.rdv || []).concat(S.tous || []).some(r => estFerme(r) && entier(r) && memeJour(new Date(r.debut), j))) return "ferme";
+  /* liste = les rendez-vous de la semaine voisine qu'on fait glisser (sinon S.rdv, la semaine affichée) : le jour arrive déjà juste */
+  const etatJ = (j, liste) => {
+    const k = window.__jcEtat ? window.__jcEtat(j, liste) : "ouvert";
+    if (k === "ferme" || fermeH(j) || (liste || S.rdv || []).concat(S.tous || []).some(r => estFerme(r) && entier(r) && memeJour(new Date(r.debut), j))) return "ferme";
     return k === "complet" ? "complet" : "ouvert";
   };
   window.__etatJour = etatJ;
   const MOT = { ferme: "Fermé", complet: "Complet" };
-  /* 3 jours et Semaine (et la semaine voisine qu'on fait glisser) : gris uni + le mot en haut de la colonne */
-  const colonnes3 = f => f.querySelectorAll(".av-col[data-av-j]").forEach(c => {
+  /* 3 jours et Semaine (et la semaine voisine qu'on fait glisser) : gris uni + le mot SOUS LE NUMÉRO DU JOUR, dans la ligne des dates.
+     20/12 soir (Marie : « le mardi 22, Mathéa est à 8 h et l'écriture Fermé est dessus… sous les numéros qu'on met complet ou fermé,
+     et on monte un petit peu les chiffres ») : avant, le mot était posé en haut de la colonne, par-dessus le rendez-vous de la 1re heure. */
+  const colonnes3 = (f, liste) => f.querySelectorAll(".av-col[data-av-j]").forEach(c => {
     c.querySelectorAll(":scope>.x-fc").forEach(x => x.remove());
-    const e = etatJ(new Date(c.dataset.avJ));
+    const e = etatJ(new Date(c.dataset.avJ), liste);
     c.classList.toggle("d351-f", e !== "ouvert");
-    c.querySelectorAll(".av-b.bloc:not(.perso)").forEach(b => { const r = b.dataset.rdv && rdvDe(b.dataset.rdv); b.classList.add(r && entier(r) ? "d351-plein" : "d351-part"); });
-    if (e !== "ouvert") c.insertAdjacentHTML("beforeend", `<div class="x-fc">${MOT[e]}</div>`);
+    c.querySelectorAll(".av-b.bloc:not(.perso)").forEach(b => { const r = b.dataset.rdv && (rdvDe(b.dataset.rdv) || (liste || []).find(x => String(x.id) === String(b.dataset.rdv))); b.classList.add(r && entier(r) ? "d351-plein" : "d351-part"); });
+    const g = c.parentElement, tj = g && [...g.children].find(x => x.classList && x.classList.contains("av-tj") && x.dataset.avJ === c.dataset.avJ);
+    if (tj) {
+      tj.querySelectorAll(":scope>.x-ft").forEach(x => x.remove()); tj.classList.toggle("x-tjf", e !== "ouvert");
+      const al = (tj.getAttribute("aria-label") || "").replace(/ \((fermé|complet)\)/, "");
+      if (e !== "ouvert") { tj.insertAdjacentHTML("beforeend", `<small class="x-ft">${MOT[e]}</small>`); tj.setAttribute("aria-label", al + ` (${MOT[e].toLowerCase()})`); }
+      else tj.setAttribute("aria-label", al);
+    }
   });
-  (window.__voisinDeco = window.__voisinDeco || []).push(f => colonnes3(f));
+  (window.__voisinDeco = window.__voisinDeco || []).push((f, j, rdv) => colonnes3(f, rdv));
   VUES.ag = function () { const h = ag0.apply(this, arguments);
     try {
       const f = document.createElement("div"); f.innerHTML = h;
@@ -206,8 +215,13 @@ ${AG} .pap .pr.d351-part>b,${AG} .av-g .av-b.bloc.d351-part,${AG} .av-g .av-b.bl
 ${AG} .av-g .av-b.bloc.d351-part{text-align:center}
 ${AG} .av-col.d351-f .av-b.bloc.d351-part>*{visibility:hidden}
 ${AG} .av-col{position:relative}
-${AG} .x-fc{position:absolute;top:8px;left:0;right:0;text-align:center;font:500 10px/1.2 Jost,sans-serif;color:rgba(28,43,75,.55);pointer-events:none;z-index:1}
-${AG} .av-g3 .x-fc{font-size:12.5px}
+/* 20/12 soir : « Fermé » / « Complet » sous le numéro du jour ; la ligne des dates passe de 54 à 58 px et le numéro monte un peu */
+${AG} .av-g{grid-template-rows:58px minmax(0,1fr)!important}
+${AG} .av-g>.av-tj{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;height:58px!important;padding:3px 0 0!important}   /* un bouton centre son contenu : en colonne depuis le haut, tous les numéros sont à la même hauteur, avec ou sans mot */
+${AG} .av-g.defile>em{height:58px!important}
+${AG} .av-g>.av-tj>b{margin-top:1px!important}
+${AG} .av-g>.av-tj>.x-ft{display:block;max-width:calc(100% + 4px);margin:0 -2px;font:500 10px/12px Jost,sans-serif!important;letter-spacing:0;color:var(--v-acc,#2F4C7A);white-space:nowrap;overflow:hidden;text-overflow:clip;pointer-events:none}
+${AG} .av-g3>.av-tj>.x-ft{font-size:11.5px!important}
 ${AG} .k.v9-jour .x-fe2{display:inline-flex;align-items:center;gap:5px;flex:none;margin-left:10px;font:500 15px Jost,sans-serif!important;font-style:normal;color:var(--v-acc,#2F4C7A)!important;white-space:nowrap}
 ${AG} .k.v9-jour .x-fe2 svg,${AG} .k.v9-jour .x-et svg{width:15px;height:15px;flex:none}
 ${AG} .k.v9-jour .x-et{display:inline-flex;align-items:center;gap:5px;flex:none;margin:-12px -10px -12px 10px;padding:12px 10px;min-height:44px;box-sizing:border-box;border:0;background:none;font:500 15px Jost,sans-serif!important;font-style:normal;color:var(--v-acc,#2F4C7A)!important;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:transform .12s ease,opacity .12s ease}
