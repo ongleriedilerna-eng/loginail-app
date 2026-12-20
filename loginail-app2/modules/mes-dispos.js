@@ -301,8 +301,8 @@
     return `<span>${k === 0 ? `Aujourd’hui, ${j} ${le}` : k === 1 ? `Demain, ${j} ${le}` : `${j[0].toUpperCase() + j.slice(1)} ${le}`}</span>`;
   };
   const squelette = () => D.etat === "charge" && !D.pret;
-  /* 20/12 (Marie : « il faut que je puisse déplacer ma pause si j'ai besoin dans toutes mes dispos ») : la pause du jour, une bande rayée
-     derrière ses heures vert clair (elles restent dessus et se touchent comme avant) ; RESTER APPUYÉE 0,4 s dessus (sur la bande ou sur une
+  /* 20/12 (Marie : « il faut que je puisse déplacer ma pause si j'ai besoin dans toutes mes dispos ») : la pause du jour, une bande INVISIBLE
+     derrière ses heures vert clair (elles restent dessus et se touchent comme avant ; 20/12 soir : on ne la voit pas, comme avant) ; RESTER APPUYÉE 0,4 s dessus (sur la bande ou sur une
      heure vert clair) = elle se soulève et suit le doigt, comme dans le Planning (pause-souple.js). Pas sur un jour passé ni dans « Déplacer ». */
   const pzBande = (d, j, ferme, H0) => { if (!j || !j.pz || ferme || D.dep || !window.PS || squelette()) return "";
     const [a, b] = j.pz;
@@ -1283,6 +1283,11 @@ html body #E#E#E .md.page .md-noter{grid-column:2}
 #E .md-pzb.tenu{z-index:5;cursor:grabbing;scale:1.04;transition:scale .22s cubic-bezier(.3,1.5,.5,1),box-shadow .22s ease;align-items:center;padding-top:0;font-weight:600;font-variant-numeric:tabular-nums;
   box-shadow:0 10px 22px -8px rgba(28,43,75,.45),0 0 0 1.5px var(--v-acc,#2F4C7A)}
 #E .md-pzb.sur{opacity:.6}
+/* 20/12 soir (Marie : « je trouve pas ça joli », « quand je vais dans Partager mes dispos, les pauses, elles s'affichaient pas ») : comme avant, la pause
+   NE SE VOIT PAS (seules ses heures vert clair la montrent) ; elle n'apparaît, rayée, que tenue sous le doigt (.tenu). Essayé et laissé : un fond à peine plus foncé. */
+#E .md-cjc>.md-bl.md-midi{left:2px;right:2px}
+#E .md-pzb:not(.tenu){background:none;box-shadow:none}
+#E .md-pzb:not(.tenu) span{display:none}
 @media (prefers-reduced-motion:reduce){#E .md-pzb,#E .md-pzb.tenu{transition:none;scale:1}}
 `;
 

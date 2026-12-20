@@ -84,6 +84,7 @@
     return { k: "ouvert", n, max };
   }
   window.__jourComplet = j => etat(j).k !== "ouvert";
+  window.__jcEtat = j => etat(j).k;   /* 20/12 (D351) : fix-planning.js écrit « Fermé » ou « Complet » */
 
   /* ---------- la ligne douce sous la date (mode Jour) et les colonnes hachurées (mode Semaine) ---------- */
   let anime = "";

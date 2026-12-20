@@ -207,6 +207,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     if (localStorage.getItem("loginail-agenda-horaires") === "oui") {
       const h = HOR.filter(x => x && x.d && x.f), mn = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
       if (h.length) { A = Math.floor(Math.min(...h.map(x => mn(x.d))) / 60) * 60; B = Math.ceil(Math.max(...h.map(x => mn(x.f))) / 60) * 60; }
+      A = Math.min(A, 8 * 60); B = Math.max(B, 18 * 60 + 30);   /* 20/12 (Marie) : comme le Jour (app2.js), au moins 8 h → 18 h 30, même si le site dit 9 h → 17 h */
     }
     const SRC = trois ? [...new Map((S.tous || []).concat(S.rdv).map(r => [r.id, Object.assign({}, r, { clientes: r.clientes || (S.clientes || []).find(c => c.id === r.cliente_id) })])).values()] : S.rdv;   /* 3 jours : peut finir sur la semaine d'après */
     const R7 = J.map(j => SRC.filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), j)).map(r => {
@@ -499,7 +500,9 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     }
     E.insertAdjacentHTML("beforeend", `<div class="av-menu" role="menu" style="left:${Math.max(12, Math.min((r.left - e.left) / ech, E.offsetWidth - 232))}px;top:${(r.bottom - e.top) / ech + 2}px"><small>Afficher</small>${MODES.map(([k, t]) => `<button data-av="${k}" class="${mode === k ? "on" : ""}" role="menuitemradio" aria-checked="${mode === k}">${t}<span>${mode === k ? "✓" : ""}</span></button>`).join("")}</div>`);
   }
-  const passe = m => { mode = m; try { localStorage.setItem(CLE, m); } catch (e) {} };
+  /* 20/12 (Marie : « quand je suis sur planning semaine et que je passe à 3j, que ça se mette sur le lundi mardi mercredi ») :
+     de Semaine à 3 jours (roue, menu ou pincer), les 3 jours commencent au lundi de la semaine qu'elle regardait. */
+  const passe = m => { if (mode === "semaine" && m === "3j" && S.lundi) S.jour = new Date(S.lundi); mode = m; try { localStorage.setItem(CLE, m); } catch (e) {} };
 
   /* une autre semaine, une autre date : si le réseau manque, on reste où on était */
   async function va(jour, apres) {
@@ -611,6 +614,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
      le mois arrêté au milieu est pris tout de suite (titre + Planning) ; toucher un mois le fait tourner jusqu'au milieu ;
      toucher le mois du milieu, le titre ou à côté = fermer. De janvier de l'an dernier à décembre dans 2 ans, sans flèches. */
   const LIGNE = 40;
+  const cran = () => { try { window.vibreCran && window.vibreCran(); } catch (_) {} };   /* 20/12 (Marie) : apple.js */
   let roueCalme = 0;   /* le Planning qui défile tout seul après un changement de mois ne doit pas fermer la roue */
   function panneau(ouvrir) {
     E.querySelectorAll(".av-voile").forEach(x => x.remove());
@@ -629,8 +633,9 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     E.insertAdjacentHTML("beforeend", `<div class="av-voile" data-av-voile></div><div class="av-verre av-roue" role="dialog" aria-label="Choisir un mois" style="left:${left}px;top:${top}px"><div class="av-roue-bande"></div><div class="av-roue-d">${lignes}</div></div>`);
     const d = E.querySelector(".av-verre .av-roue-d"); d.scrollTop = i0 * LIGNE;
     E.classList.add("av-roue-ouverte");
-    let choisi = i0, att = null;
+    let choisi = i0, att = null, cranVu = i0;
     d.addEventListener("scroll", () => {
+      const ic = Math.max(0, Math.min(L.length - 1, Math.round(d.scrollTop / LIGNE))); if (ic !== cranVu) { cranVu = ic; cran(); }   /* 20/12 : un cran par mois qui passe */
       clearTimeout(att);
       att = setTimeout(() => {
         if (!d.closest(".av-verre")) return;
@@ -661,8 +666,9 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     const d = E.querySelector(".av-verre.tv-roue .av-roue-d"); d.scrollTop = i0 * LIGNE;
     b.setAttribute("aria-expanded", "true");
     roueCalme = Date.now();   /* le Planning qui se place tout seul sur l'heure juste après l'ouverture ne doit pas la refermer */
-    let choisi = i0, att = null;
+    let choisi = i0, att = null, cranVu = i0;
     d.addEventListener("scroll", () => {
+      const ic = Math.max(0, Math.min(MODES.length - 1, Math.round(d.scrollTop / LIGNE))); if (ic !== cranVu) { cranVu = ic; cran(); }   /* 20/12 : un cran par vue qui passe */
       clearTimeout(att);
       att = setTimeout(() => {
         if (!d.closest(".av-verre")) return;
@@ -736,7 +742,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     if (a) {
       stop();
       if (a.dataset.av === "menu") return a.classList.contains("tv-rond") ? (roueOuverte ? panneau(false) : roueVue()) : menu(!ouvert);
-      menu(false); passe(a.dataset.av); moisVu = null; entre = " av-arrive"; return rendu();
+      if (a.dataset.av !== mode) cran(); menu(false); passe(a.dataset.av); moisVu = null; entre = " av-arrive"; return rendu();
     }
     if (t.closest("[data-av-choisi]")) {
       stop(); S.jour = new Date(t.closest("[data-av-choisi]").dataset.avChoisi); return feuilleNouveau(null);
@@ -970,7 +976,9 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     if (finit) finit();
     const j = new Date(jour || S.jour); j.setHours(0, 0, 0, 0);
     if (m === "jour") S.papY = null;
+    const avant = mode;
     await va(j, () => { passe(m); moisVu = null; entre = ""; });
+    if (mode === m && avant !== m) cran();   /* 20/12 : pincer d'une vue à l'autre vibre aussi */
     return mode === m;
   };
   { const s3 = document.createElement("style");
