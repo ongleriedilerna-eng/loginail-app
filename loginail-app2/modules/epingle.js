@@ -1,5 +1,5 @@
 /* ===== 22/11 (Marie) : rester appuyée sur une cliente de la liste (dans tous les tris) → petit menu Épingler · Modifier · Supprimer.
-   Les clientes épinglées s'affichent en haut de la liste, dans « Épinglées » (elles restent aussi à leur place).
+   Les clientes épinglées s'affichent en haut de la liste, dans « Épinglées » (20/12 : elles quittent leur lettre).
    L'épingle est gardée dans le compte (comme l'ordre des carrés de la fiche) : même liste sur tous ses appareils. ===== */
 (function () {
   /* 22/11 (Marie : « Oui, corrige ») : l'enregistrement dans le compte ne partait jamais (window.sb n'existe pas, sb est un const).
@@ -83,9 +83,12 @@
     const premier = f.querySelector(".v-groupe, .v-liste, .carte");
     if (!S.cherche.trim() && S.tri === "az" && premier) {   /* 11/12 (Marie : Ambre en double dans « Anniversaire ce mois ») : « Épinglées » seulement dans A à Z ; un tri montre juste ses clientes */
      const lignes = l.map(id => f.querySelector(`.cli[data-cli="${id}"]`)).filter(Boolean);
+      /* 20/12 (Marie : « si je m'appelle Marie et que je suis épinglée, il faut pas que je sois dans le M ») : l'épinglée QUITTE sa lettre et va seulement
+         dans « Épinglées » (avant : copiée en haut ET restée dans sa lettre) ; une lettre qui se retrouve vide disparaît (et grisée sur le côté) */
       if (lignes.length) { const g = document.createElement("div"); g.className = "ep-groupe"; g.innerHTML = `<div class="v-lettre">Épinglées</div><div class="liste v-liste"></div>`;
-        lignes.forEach(r => { const c = r.cloneNode(true); c.removeAttribute("id"); g.lastChild.appendChild(c); });
-        (premier.closest(".v-groupe") || premier).before(g); } }
+        (premier.closest(".v-groupe") || premier).before(g);
+        lignes.forEach(r => { const gr = r.closest(".v-groupe"); r.removeAttribute("id"); g.lastChild.appendChild(r);
+          if (gr && !gr.querySelector(".cli[data-cli]")) gr.remove(); }); } }
     const d = document.createElement("div"); d.appendChild(f); return d.innerHTML; };
 
   /* 2 · l'appui long */

@@ -881,6 +881,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
 .ph-rang button{flex:none;width:76px;height:76px;border:0;padding:0;border-radius:14px;overflow:hidden;background:#EFE9E2}
 .ph-rang img{width:100%;height:100%;object-fit:cover;display:block}
 .ph-rang .att{display:grid;place-items:center;font-size:11px;opacity:.6}
+.ph-rang .att:has(img){opacity:1;position:relative}.ph-rang .att img{opacity:.45;transition:opacity .25s ease-out}.ph-rang .att.ok img{opacity:1}
 .ph-vue{position:absolute;inset:0;z-index:300;background:rgb(15,14,13);overflow:hidden;touch-action:none;animation:pvIn .24s ease both}
 @keyframes pvIn{from{opacity:0}to{opacity:1}}
 .ph-vue .pv-piste{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 72px);bottom:calc(env(safe-area-inset-bottom) + 118px);display:flex;will-change:transform}
@@ -921,17 +922,39 @@ h3 .lap{font-size:11px;vertical-align:4px}
   const allege = async f => { try { const bm = await createImageBitmap(f); const k = Math.min(1, 1600 / Math.max(bm.width, bm.height)), c = document.createElement("canvas"); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
     c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height); return await new Promise(r => c.toBlob(b => r(b || f), "image/jpeg", .85)); } catch (e) { return f; } };
   const liens = async chemins => { if (!chemins.length) return {}; const { data } = await sb.storage.from(BUCKET).createSignedUrls(chemins, 3600); const m = {}; (data || []).forEach(x => { if (x && x.signedUrl) m[x.path] = x.signedUrl; }); return m; };
+  /* 20/12 (Marie : « le Photo ajoutée a été écrit avant que ma photo soit postée » ; « pour les clientes, un maximum de 12 photos ») :
+     · 12 photos au plus par cliente (MAXPH) : pleine, « Ajouter » ne s'ouvre plus et dit pourquoi ; 5 choisies pour 2 places → 2 partent ;
+     · la photo choisie s'affiche TOUT DE SUITE, pâle pendant l'envoi (son propre fichier, pas besoin de la retélécharger) ;
+       elle devient nette quand elle est enregistrée, et « Photo ajoutée ✓ » vient seulement quand elle est vraiment là, nette, à l'écran.
+       Avant : le message venait dès l'envoi, puis l'appli retéléchargeait la photo depuis le coffre → sur 4G, message d'abord, photo après. */
+  const MAXPH = 12, LOC = {};   /* LOC : chemin dans le coffre → la photo du téléphone (déjà affichée, rien à retélécharger) */
+  const nbPh = n => n === MAXPH ? MAXPH + " photos, le maximum" : n ? n + " photo" + (n > 1 ? "s" : "") : "Aucune photo pour l’instant";
+  const plein = () => dit(`Déjà ${MAXPH} photos, le maximum`);
   const charge = async (cliente_id, rangee) => { if (!rangee) return; const { data } = await sb.from("photos_clientes").select("*").eq("cliente_id", cliente_id).order("cree_le", { ascending: false }).limit(30);
-    const l = data || [], u = await liens(l.map(p => p.chemin)); const ok = l.filter(p => u[p.chemin]);
-    rangee.innerHTML = ok.map(p => `<button data-ph="voir" data-id="${p.id}" data-c="${esc(p.chemin)}" data-u="${esc(u[p.chemin])}" data-d="${p.cree_le}"><img src="${esc(u[p.chemin])}" alt="Photo de la pose" loading="lazy"></button>`).join("");
-    const n = rangee.closest(".ph-bloc")?.querySelector(".nb"); if (n) n.textContent = ok.length ? ok.length + " photo" + (ok.length > 1 ? "s" : "") : "Aucune photo pour l’instant"; };
-  inp.addEventListener("change", async () => { const fs = [...inp.files].slice(0, 10); inp.value = ""; if (!fs.length || !CIBLE) return; const c = CIBLE;
+    const l = data || [], u = await liens(l.map(p => p.chemin).filter(ch => !LOC[ch])); l.forEach(p => { if (!u[p.chemin] && LOC[p.chemin]) u[p.chemin] = LOC[p.chemin]; }); const ok = l.filter(p => u[p.chemin]);
+    rangee.innerHTML = ok.map(p => `<button data-ph="voir" data-id="${p.id}" data-c="${esc(p.chemin)}" data-u="${esc(u[p.chemin])}" data-d="${p.cree_le}"><img src="${esc(u[p.chemin])}" alt="Photo de la pose"${LOC[p.chemin] ? "" : ' loading="lazy"'}></button>`).join("");
+    rangee.dataset.n = l.length;
+    const n = rangee.closest(".ph-bloc")?.querySelector(".nb"); if (n) n.textContent = nbPh(l.length); };
+  /* la photo est-elle vraiment dessinée à l'écran ? (3 s au plus : on n'attend pas indéfiniment) */
+  const dessinee = im => !im ? Promise.resolve() : Promise.race([im.decode ? im.decode().catch(() => {}) : new Promise(r => { if (im.complete) r(); else { im.onload = im.onerror = r; } }), new Promise(r => setTimeout(r, 3000))]);
+  inp.addEventListener("change", async () => { const tous = [...inp.files]; inp.value = ""; if (!tous.length || !CIBLE) return; const c = CIBLE;
     if (navigator.onLine === false) return dit("Pas de connexion : la photo n’est pas enregistrée.");
-    c.rangee && c.rangee.insertAdjacentHTML("afterbegin", fs.map(() => '<button class="att"><span>…</span></button>').join("")); let ok = 0;
-    for (const f of fs) { const b = await allege(f), chemin = `${S.user.id}/${c.cliente_id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
-      const { error } = await sb.storage.from(BUCKET).upload(chemin, b, { contentType: "image/jpeg", upsert: false }); if (error) continue;
-      const r = await sb.from("photos_clientes").insert({ cliente_id: c.cliente_id, rendez_vous_id: c.rendez_vous_id || null, chemin }); if (!r.error) ok++; }
-    await charge(c.cliente_id, c.rangee); dit(ok ? (ok > 1 ? ok + " photos ajoutées ✓" : "Photo ajoutée ✓") : "Oups, la photo n’est pas passée. Réessaie."); });
+    if (c.rangee && c.rangee.dataset.n == null) await charge(c.cliente_id, c.rangee);
+    const place = MAXPH - (+(c.rangee && c.rangee.dataset.n) || 0); if (place <= 0) return plein();
+    const fs = tous.slice(0, place), trop = tous.length - fs.length;
+    const cases = fs.map(f => { let u = ""; try { u = URL.createObjectURL(f); } catch (_) {} if (!c.rangee) return { u };
+      const t = document.createElement("button"); t.className = "att"; t.setAttribute("aria-label", "Photo en cours d’envoi"); t.innerHTML = u ? `<img src="${u}" alt="">` : "<span>…</span>"; return { u, t }; });
+    if (c.rangee) c.rangee.prepend(...cases.map(x => x.t).reverse()), c.rangee.scrollLeft = 0;
+    let ok = 0;
+    for (let k = 0; k < fs.length; k++) { const b = await allege(fs[k]), chemin = `${S.user.id}/${c.cliente_id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+      const { error } = await sb.storage.from(BUCKET).upload(chemin, b, { contentType: "image/jpeg", upsert: false });
+      const r = error ? { error } : await sb.from("photos_clientes").insert({ cliente_id: c.cliente_id, rendez_vous_id: c.rendez_vous_id || null, chemin });
+      if (r.error) { if (!error) sb.storage.from(BUCKET).remove([chemin]).catch(() => {}); if (cases[k].t) cases[k].t.remove(); continue; }
+      ok++; if (cases[k].u) LOC[chemin] = cases[k].u; if (cases[k].t) cases[k].t.classList.add("ok"); }
+    await charge(c.cliente_id, c.rangee);
+    if (c.rangee) await Promise.all([...c.rangee.querySelectorAll("img")].filter(im => Object.values(LOC).includes(im.getAttribute("src"))).map(dessinee));
+    const dejaLa = ok > 1 ? ok + " photos ajoutées ✓" : "Photo ajoutée ✓";
+    dit(!ok ? "Oups, la photo n’est pas passée. Réessaie." : trop ? `${dejaLa.replace(" ✓", "")}, ${MAXPH} au maximum ✓` : dejaLa); });
   const bloc = (titre, cliente_id) => `<div class="ph-bloc" data-cli-ph="${cliente_id}"><div class="t"><div>${titre}<div class="nb" style="font-size:12px;opacity:.55;margin-top:2px">…</div></div><button data-ph="ajout">${ICO}Ajouter</button></div><div class="ph-rang"></div></div>`;
   /* 1 · juste après « C'est fini » : la feuille « Son prochain rendez-vous ? » propose la photo */
   let DERNIER = null; document.addEventListener("loginail-reprendre", e => { DERNIER = e.detail; });
@@ -984,7 +1007,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
     catch (err) { const m = String((err && err.message) || err || ""); dit(/denied|refus|permission|authori/i.test(m) ? "Autorise Loginail dans Réglages › Loginail › Photos" : "Oups, la photo n’a pas pu s’enregistrer. Réessaie."); }
     finally { b.disabled = false; } };
   document.addEventListener("click", async e => { const t = e.target; if (!t.closest) return;
-    const aj = t.closest('[data-ph="ajout"]'); if (aj) { e.stopPropagation(); e.preventDefault(); const z = aj.closest(".ph-bloc"); CIBLE = { cliente_id: z.dataset.cliPh, rendez_vous_id: z.dataset.rdv || null, rangee: z.querySelector(".ph-rang") }; inp.click(); return; }
+    const aj = t.closest('[data-ph="ajout"]'); if (aj) { e.stopPropagation(); e.preventDefault(); const z = aj.closest(".ph-bloc"); const rz = z.querySelector(".ph-rang"); if (rz && +rz.dataset.n >= MAXPH) return plein(); CIBLE = { cliente_id: z.dataset.cliPh, rendez_vous_id: z.dataset.rdv || null, rangee: z.querySelector(".ph-rang") }; inp.click(); return; }
     const vo = t.closest('[data-ph="voir"]'); if (vo) { e.stopPropagation(); e.preventDefault(); LISTE = [...vo.closest(".ph-rang").querySelectorAll('[data-ph="voir"]')].map(x => ({ ...x.dataset })); IDX = LISTE.findIndex(x => x.id === vo.dataset.id);
       vue.dataset.cli = vo.closest(".ph-bloc")?.dataset.cliPh || ""; montreN(); E.appendChild(vue); return; }
     const en = t.closest('[data-ph="enr"]'); if (en) { e.stopPropagation(); e.preventDefault(); enregistre(en); return; }
