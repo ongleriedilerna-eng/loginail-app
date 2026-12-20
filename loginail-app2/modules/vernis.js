@@ -307,8 +307,14 @@
       /* 04/12 (C-17) : la lettre s'arrête juste sous la recherche qui reste collée en haut (avant : 70 px, la lettre passait dessous) */
       if (ci && vu) { vu.scrollTop += ci.el.getBoundingClientRect().top - vu.getBoundingClientRect().top - 70;
         const col = vu.querySelector(".v-cherche"); if (col && getComputedStyle(col).position === "sticky") { const bas = col.getBoundingClientRect().bottom + 8; if (ci.el.getBoundingClientRect().top < bas) vu.scrollTop -= bas - ci.el.getBoundingClientRect().top; } }
+      if (i !== der) { der = i; cran(); }
       sp.forEach((s, k) => s.classList.toggle("on", k === i)); };
-    const fin = () => [...ix.children].forEach(s => s.classList.remove("on"));
+    /* 20/12 (Marie : « vibration quand je suis dans Clientèle et que je scroll les lettres aussi ») : comme les Contacts de l'iPhone, un petit « cran »
+       à chaque lettre franchie (Capacitor Haptics : seulement dans l'appli iPhone ; Safari ne sait pas vibrer). */
+    let der = -1, tient = false;
+    const HP = () => { const c = window.Capacitor; return c && c.isNativePlatform && c.isNativePlatform() && c.Plugins && c.Plugins.Haptics; };
+    const cran = () => { const h = HP(); if (!h) return; try { if (h.selectionChanged) { if (!tient && h.selectionStart) { h.selectionStart(); tient = true; } h.selectionChanged(); } else h.impact({ style: "LIGHT" }); } catch (e) {} };
+    const fin = () => { [...ix.children].forEach(s => s.classList.remove("on")); der = -1; const h = HP(); if (tient && h && h.selectionEnd) try { h.selectionEnd(); } catch (e) {} tient = false; };
     ix.addEventListener("touchstart", e => { e.preventDefault(); va(e.touches[0].clientY); }, { passive: false });
     ix.addEventListener("touchmove", e => { e.preventDefault(); va(e.touches[0].clientY); }, { passive: false });
     ix.addEventListener("touchend", fin); ix.addEventListener("touchcancel", fin);
