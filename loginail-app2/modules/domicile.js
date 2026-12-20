@@ -81,7 +81,7 @@
 .dm-bloc .dm-eu{display:flex;align-items:center;gap:6px;font-weight:600;flex:none}
 .dm-bloc .dm-eu input{width:64px;min-height:40px;box-sizing:border-box;text-align:right;border:0;border-radius:12px;padding:8px 10px;background:var(--n9-fond,#EEF3F8);font:inherit;font-size:16px;color:inherit}
 @media (prefers-reduced-motion:reduce){.dm-bloc .dm-plus{transition:none}}
-${F} .dm-rdv{order:24!important;grid-column:1/-1!important;display:block;width:100%;box-sizing:border-box;margin:0;padding:14px 16px;border-radius:18px;background:#fff;color:var(--n9-nuit,#1C2B4B);text-align:left}
+${F} .dm-rdv{order:24!important;grid-column:1/-1!important;display:block;width:100%;box-sizing:border-box;margin:16px 0!important;padding:14px 16px;border-radius:18px;background:#fff;color:var(--n9-nuit,#1C2B4B);text-align:left}
 ${F} .dm-rdv .dm-t{display:flex;align-items:center;gap:8px;font:600 15px/1.2 Jost,system-ui,sans-serif}
 ${F} .dm-rdv .dm-t small{margin-left:auto;font-weight:400;font-size:13px;color:var(--n9-gris,#6B7A90)}
 ${F} .dm-rdv p{margin:8px 0 0;font:400 15.5px/1.38 Jost,system-ui,sans-serif;overflow-wrap:anywhere}
