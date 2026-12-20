@@ -269,7 +269,9 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   const auGuide = k => !!(G && G.z.isConnected && ETAPES[G.n] && ETAPES[G.n].k === k);
   const passe = () => { PASSE = Date.now(); setTimeout(() => { PASSE = 0; if (G && G.z.isConnected && G.n !== FIN) suite(); }, 380); };   /* à appeler AVANT rendu() : sinon la page se redessine en « C'est noté. / Continuer » un quart de seconde */
   function suite() { const n = G.n; let k = n + 1; while (k < FIN && fait(k)) k++; dessine(Math.min(FIN, k), 1); }
-  window.__ppGuide = { ouvre: ouvreGuide, ferme: fermeGuide, maj };
+  /* 20/12 : la création du site ouvre la même fenêtre « Tes prestations » quand il n'y en a aucune ; fin() la prévient quand c'est enregistré */
+  let PRFIN = null;
+  window.__ppGuide = { ouvre: ouvreGuide, ferme: fermeGuide, maj, prestations: (fin, photos) => { PRFIN = fin || null; feuillePr(); if (photos && photos.length) photoPr(photos); } };   /* 22/12 : avec des photos, la fenêtre s'ouvre et lit tout de suite (comme « en photo » de l'étape 1) */
 
   /* ---------- 2 · Tes horaires : les jours d'un toucher, les heures une seule fois (comme la plupart des prothésistes) ---------- */
   /* 19/12 nuit (Marie : « pourquoi le lundi et le dimanche pas foncés ? », « des jours, le vendredi, elle fait que 10 h – 15 h ») : un jour par ligne,
@@ -428,6 +430,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
         const { data, error: e2 } = await sb.from("prestations").select("*").order("ordre").order("cree_le"); if (!e2 && data) S.prestations = data;
       }
       const ici = auGuide("pr"); if (ici) passe(); ferme(); rendu();
+      if (PRFIN) { const f = PRFIN; PRFIN = null; try { f(); } catch (x) { console.warn(x); } }   /* 20/12 : la création du site attend ses prestations */
       if (ici) dit(resteDit(G.n)); else { maj(); dit(on.length > 1 ? `${on.length} prestations ajoutées ✓` : "Prestation ajoutée ✓"); }
     } catch (e) { console.error(e); b.disabled = false; b.textContent = "Réessayer"; dit("Oups, ça n’a pas marché. Réessaie."); }
   }
