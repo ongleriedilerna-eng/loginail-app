@@ -27,7 +27,8 @@
     crayon: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
     micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
     chev: '<path d="M9 5l7 7-7 7"/>',
-    horloge: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
+    horloge: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    photo: '<path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>'
   };
   const ETAPES = [
     { k: "pr", ico: "flacon", titre: "Tes prestations", phrase: "Tes poses, remplissages et leurs prix. Ton planning et ta dictée les reprennent tout seuls.", bouton: "Ajouter mes prestations", encore: "Ajouter une autre prestation" },
@@ -143,6 +144,19 @@ html body #E .feuille:has(.fc .ppf) .v9a-liste,html body #E .feuille:has(.fc .eg
 html body #E .feuille .ppf-corps,html body #E .feuille .eg-imp{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
 /* les options, et « la tienne » en bas */
 html body #E .fc .ppf-op{margin-top:8px;border-radius:14px;background:#F3F6FA}
+html body #E .fc .ppf-photo{position:relative;display:flex;align-items:center;gap:14px;margin:0 0 4px;padding:12px 14px;border-radius:16px;background:#EEF6FD;color:#1C2B4B;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out,opacity .2s}
+html body #E .fc .ppf-photo:active{transform:scale(.98)}
+html body #E .fc .ppf-photo .i{width:44px;height:44px;flex:none;border-radius:13px;background:#fff;display:grid;place-items:center;color:#2F4C7A}
+html body #E .fc .ppf-photo .t{flex:1;min-width:0}
+html body #E .fc .ppf-photo b{display:block;font:500 16px/1.25 Jost,sans-serif}
+html body #E .fc .ppf-photo small{display:block;margin-top:2px;font:400 13.5px/1.3 Jost,sans-serif;color:#5B6478}
+html body #E .fc .ppf-photo input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+html body #E .fc .ppf-photo.lit{pointer-events:none;opacity:.6}
+html body #E .fc .ppf-photo.lit .i svg{animation:ppfPulse 1s ease-in-out infinite alternate}
+@keyframes ppfPulse{to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){html body #E .fc .ppf-photo.lit .i svg{animation:none}}
+html body #E .fc .ppf-etat{margin:0;min-height:0;font:400 14px/1.35 Jost,sans-serif;color:#2F4C7A;text-align:center;text-wrap:balance}
+html body #E .fc .ppf-etat.on{margin:6px 4px 8px}
 html body #E .fc .ppf-opb{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:12px 12px 12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html body #E .fc .ppf-opb>span:first-child{flex:1;min-width:0}html body #E .fc .ppf-opb b{display:block;font:500 16px/1.25 Jost,sans-serif;color:#1C2B4B}
 html body #E .fc .ppf-opb small{display:block;font:400 13.5px/1.3 Jost,sans-serif;color:#5B6478;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -297,6 +311,8 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     const [n, t] = btnPr(), ligne = (x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${esc(x.n)}</b>${choixDu(x.d, k)}${x.opt ? '<em class="ppf-pl">+</em>' : ""}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`;
     const B = PRL.map((x, k) => [x, k]).filter(([x]) => !x.opt), O = PRL.map((x, k) => [x, k]).filter(([x]) => x.opt);
     ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Tes prestations</h3><p>Touche celles que tu fais. Prix et durée se changent d’un toucher.</p></div><div class="ppf-corps">
+      <label class="ppf-photo${LIT ? " lit" : ""}"><span class="i">${SV(IC.photo, 22, 1.7)}</span><span class="t"><b>Prendre en photo ma carte de prix</b><small>Ou une capture de ton Insta. Les prix s’écrivent tout seuls.</small></span><input type="file" accept="image/*" multiple id="ppf-cap" aria-label="Prendre en photo ma carte de prix"></label>
+      <p class="ppf-etat${ETATP ? " on" : ""}" id="ppf-etat" role="status">${esc(ETATP)}</p>
       <div class="ppf-liste"><div class="ppf-tt">Prestations</div>${B.map(([x, k]) => ligne(x, k)).join("")}
       <div class="ppf-op${OPO || O.some(([x]) => x.on) ? " on" : ""}"><button type="button" class="ppf-opb" data-ppg="pr-opt" aria-expanded="${OPO}"><span><b>Options</b><small>French, nail art, chrome, strass…</small></span><span class="ppf-chev">${SV(IC.chev || '<path d="M9 6l6 6-6 6"/>', 18, 2)}</span></button>
         <div class="ppf-ops"><div>${O.map(([x, k]) => ligne(x, k)).join("")}</div></div></div></div>
@@ -304,7 +320,41 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
       <button class="ppg-g${n ? " pret" : ""}" data-ppg="pr-ok" id="ppf-ok">${t}</button></div></div>`);
     if (foc != null) { const i = E.querySelector(`.fc .ppf-px[data-ppk="${foc}"]`); if (i) setTimeout(() => { i.focus(); try { i.select(); } catch (e) {} }, 60); }
   }
+  /* 20/12 (Marie : « Prendre en photo ma carte de prix, ça c'est trop bien », « Oui, ajoute-la ») : la même photo que la création du site
+     (loginail-creer/manque.html, D252) : 1 à 3 photos ou captures, lues par lire-fiche (« tarifs ») ; ce qui est trouvé arrive coché avec son prix,
+     en haut de sa partie (prestations ou options) ; une prestation qu'elle a déjà n'est pas ajoutée deux fois. Elle vérifie, puis « Ajouter ». */
+  let LIT = false, ETATP = "";
+  const plat = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const prixTx = v => { const n = +v; return v == null || v === "" || isNaN(n) ? "" : String(Math.round(n * 100) / 100).replace(".", ","); };
+  const dureeProche = (m, d) => { m = +m; if (!m) return d; return DU.reduce((a, x) => Math.abs(x - m) < Math.abs(a - m) ? x : a, DU[0]); };
+  function reduitImg(f, max = 1600) { return new Promise(ok => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas");
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(im.src); ok(c.toDataURL("image/jpeg", .82)); };
+    im.onerror = () => { URL.revokeObjectURL(im.src); ok(null); }; im.src = URL.createObjectURL(f); }); }
+  function etatPr(t, lit) { ETATP = t; LIT = !!lit; const p = E.querySelector(".fc #ppf-etat"), l = E.querySelector(".fc .ppf-photo");
+    if (p) { p.textContent = t; p.classList.toggle("on", !!t); } if (l) l.classList.toggle("lit", LIT); }
+  async function photoPr(fichiers) {
+    if (LIT || !PRL) return; const ims = [];
+    etatPr("Je lis tes prix…", true);
+    for (const f of [...fichiers].slice(0, 3)) { const r = await reduitImg(f); if (r) ims.push(r); }
+    if (!ims.length) return etatPr("Cette image ne s’ouvre pas. Essaie une autre photo.", false);
+    let t = null;
+    try { const nom = (S.site && S.site.donnees && S.site.donnees.nom) || "";
+      const r = sb.functions ? await sb.functions.invoke("lire-fiche", { body: { quoi: "tarifs", nom, images: ims } }) : null; t = r && !r.error ? r.data : null; } catch (e) { t = null; }
+    if (!t) return etatPr("Pas de connexion. Réessaie dans un instant.", false);
+    const deja = new Set((typeof prestasDispo === "function" ? prestasDispo() : []).map(p => plat(p.nom)));
+    let n = 0;
+    (t.prestations || []).filter(p => p && p.nom && !deja.has(plat(p.nom))).forEach(p => {
+      const px = prixTx(p.prix), x = PRL.find(l => plat(l.n) === plat(p.nom));
+      if (x) { if (px) x.px = px; x.on = true; n++; return; }
+      const nom = String(p.nom).trim(), opt = estOpt(nom), d = dureeProche(p.duree_min, opt ? 10 : 60);
+      const at = opt ? Math.max(0, PRL.findIndex(l => l.opt)) : 0;
+      PRL.splice(opt && PRL.findIndex(l => l.opt) < 0 ? PRL.length : at, 0, { n: nom[0].toUpperCase() + nom.slice(1), px, d, on: true, perso: true, opt }); n++;
+      if (opt) OPO = true; });
+    ETATP = n ? `${n} prix trouvé${n > 1 ? "s" : ""}. Vérifie qu’ils sont encore bons.` : "Je n’ai pas trouvé de prix sur cette image. Essaie une autre photo, ou écris-les."; LIT = false;
+    if (E.querySelector(".fc .ppf")) listePr();
+  }
   function feuillePr() {
+    ETATP = ""; LIT = false;
     const deja = new Set((typeof prestasDispo === "function" ? prestasDispo() : []).map(p => String(p.nom).trim().toLowerCase()));
     PRL = COURANTES.filter(c => !deja.has(c[0].toLowerCase())).map(([n, px, d]) => ({ n, px: String(px), d, on: false }))
       .concat(OPTIONS.filter(c => !deja.has(c[0].toLowerCase())).map(([n, px, d]) => ({ n, px: String(px), d, on: false, opt: true })));
@@ -470,6 +520,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   document.addEventListener("submit", e => { if (e.target.dataset && e.target.dataset.ppf === "aj") { e.preventDefault(); ajoutePr(); } }, true);
   ["input", "change"].forEach(ty => E.addEventListener(ty, e => {
     const i = e.target; if (!i.closest || !i.closest(".fc")) return;
+    if (i.id === "ppf-cap") { if (ty === "change" && i.files && i.files.length) { const f = [...i.files]; i.value = ""; photoPr(f); } return; }
     if (i.dataset.ppk != null && PRL) { const x = PRL[+i.dataset.ppk]; if (x) { if (i.classList.contains("ppf-px")) x.px = i.value.trim(); else x.d = +i.value; } return; }
     if (i.dataset.ppr) { if (ty === "input" && i.dataset.ppr !== "c" && autoForme(i, e)) return; if (i.dataset.ppr === "c") delete i.dataset.id; propose(i); compte(); }
   }));
