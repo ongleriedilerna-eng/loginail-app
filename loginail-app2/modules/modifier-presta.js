@@ -8,8 +8,9 @@
   const P = () => prestasDispo(), px = p => p.prix == null || p.prix === "" ? "" : euros(+p.prix), dur = p => duree(p.duree || 60);
   const st = document.createElement("style");
   st.textContent = `
-#E .fc .mp{text-align:left}
-#E .fc .mp-carte{border-radius:18px;background:#fff;border:1px solid rgba(30,28,27,.1);overflow:hidden}
+#E .fc .mp{margin:10px 0 0;text-align:left}
+/* 20/12 (D370) : même habit que les cartes « Quand » et « Prix / Note » de rdv.js (coins 22 px, sans contour) ; plus d'étiquette « Prestations » au-dessus */
+#E .fc .mp-carte{border-radius:22px;background:#fff;border:0;overflow:hidden}
 #E .fc .mp-l{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 8px 6px 16px;box-sizing:border-box;border-bottom:1px solid rgba(30,28,27,.07);animation:mpin .22s ease-out}
 #E .fc .mp-l>span{flex:1;min-width:0}
 #E .fc .mp-l b{display:block;font-weight:500;font-size:15.5px;line-height:1.2;overflow-wrap:anywhere}
@@ -58,7 +59,6 @@
     SEL = [...c.querySelectorAll("[data-rvp].on")].map(b => +b.dataset.rvp); OUVERT = !SEL.length; Q = "";
     const lab = c.previousElementSibling; if (lab && lab.classList.contains("lab2")) lab.remove();
     const z = document.createElement("div"); z.className = "mp"; z.dataset.mp = "1"; c.replaceWith(z); rend(z);
-    z.insertAdjacentHTML("beforebegin", `<div class="lab2">Prestations</div>`);
     /* sur un petit téléphone, le titre se coupait en « rendez- / vous » */
     const h3 = document.querySelector(".fc h3"); if (h3 && h3.textContent.trim() === "Modifier le rendez-vous") h3.innerHTML = 'Modifier le <span style="white-space:nowrap">rendez-vous</span>'; }).observe(document.body, { childList: true, subtree: true });
 

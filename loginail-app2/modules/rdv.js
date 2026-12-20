@@ -11,20 +11,9 @@
 #E .fc .rv-duo{display:flex;gap:8px;margin-top:12px}
 #E .fc .rv-duo .btn{flex:1 1 0;width:auto;min-width:0;height:46px;margin:0;border-radius:999px;white-space:nowrap}
 .fc .fiche-t h3[data-cli]{cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.rv-hor{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 11px 11px 16px;border-radius:18px;background:#fff;border:1px solid rgba(30,28,27,.1)}
-.rv-hor b{display:block;font:400 26px/1.1 LoginailTitre,Jost,sans-serif;white-space:nowrap}
-.rv-hor b i{font-style:normal;opacity:.45;margin:0 3px}
-.rv-hor b span{display:inline-block}.rv-hor b span.pop{animation:rvpop .28s ease-out}
-@keyframes rvpop{0%{transform:translateY(6px);opacity:.2}}
-.rv-hor small{display:block;margin-top:3px;color:var(--gris);font-size:12.5px}
-.rv-hor small button{color:inherit;text-decoration:underline;font:inherit;padding:0;background:none;border:0}
-.rv-pas{display:flex;gap:8px;flex:none}
-.rv-pas button{width:46px;height:46px;border-radius:50%;background:#fff;border:1px solid rgba(30,28,27,.14);font-size:22px;line-height:1;color:inherit;transition:transform .12s,opacity .2s}
-.rv-pas button:active{transform:scale(.9)}.rv-pas button:disabled{opacity:.3}
 .fc .fiche-t .rv-ct{margin:6px 0 0;text-align:left;color:var(--gris);font-size:13px;line-height:1.45;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
 .fc .fiche-t .ronds.rv-ca{display:grid;grid-template-columns:repeat(2,40px);gap:8px;flex:none}.fc .fiche-t .ronds.rv-ca button{width:40px;height:40px}
-.rv-lim{margin:6px 0 0 4px;color:var(--gris);font-size:12.5px}
-@media(prefers-reduced-motion:reduce){.rv-hor b span.pop{animation:none}}`;
+`;
   document.head.appendChild(st);
   const P = () => prestasDispo(), parTitre = r => { const t = (r.titre || (r.prestations && r.prestations.nom) || "").split(" + "); return P().map((p, i) => t.includes(p.nom) ? i : -1).filter(i => i >= 0); };
   const somme = l => ({ duree: l.reduce((s, i) => s + (P()[i].duree || 60), 0) || 60, prix: l.length && l.every(i => P()[i].prix == null) ? null : l.reduce((s, i) => s + (+P()[i].prix || 0), 0), nom: l.map(i => P()[i].nom).join(" + ") });
@@ -69,18 +58,77 @@
      La durée part de la vraie durée du rendez-vous (avant, « Enregistrer » la remettait à celle de la prestation).
      Le + s'arrête au rendez-vous suivant ; changer de prestation remet la durée prévue. */
   let MD = null;
-  const hh = d => d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
+  const PAS = 15, NB = "\u00a0";
+  const hl = d => d.getHours() + NB + "h" + (d.getMinutes() ? NB + String(d.getMinutes()).padStart(2, "0") : "");   /* « 15 h 30 », « 17 h » : ne se coupe jamais en deux lignes */
+  const colle = t => String(t).replace(/(\d) (h|min)/g, "$1" + NB + "$2").replace(/h (\d)/g, "h" + NB + "$1");
+  const calme = matchMedia("(prefers-reduced-motion:reduce)");
   const prevue = () => MD.sel.length ? somme(MD.sel).duree + (window.plusCliente ? plusCliente(MD.cli || S.clientes.find(c => c.id === MD.r.cliente_id)) : 0) : MD.d0;   /* + le temps en plus de la cliente (D114) */
   /* 25/11 (Marie : « quand j'appuie sur Modifier, je veux pouvoir changer la personne qui a le rendez-vous ») : la cliente en haut,
      avec « Changer » → on tape la 1re lettre, comme dans « Nouveau rendez-vous » ; un nom inconnu crée la cliente à l'enregistrement.
      Le rappel SMS part à la nouvelle cliente (le serveur lit son numéro au moment d'envoyer). */
   { const st = document.createElement("style"); st.textContent = `
-#E .fc .rv-cl{display:flex;align-items:center;gap:11px;padding:8px 8px 8px 9px;border-radius:18px;background:#fff;border:1px solid rgba(30,28,27,.1);animation:rvcl .2s ease-out}
-#E .fc .rv-cl i{flex:none;width:36px;height:36px;border-radius:50%;background:#EFE9E2;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:500;letter-spacing:.04em}
-#E .fc .rv-cl b{flex:1;min-width:0;font-weight:500;font-size:16px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
-#E .fc .rv-cl b small{display:block;font-weight:400;font-size:12.5px;color:var(--gris,#8A847E);overflow:hidden;text-overflow:ellipsis}
-#E .fc .rv-cl button{flex:none;height:38px;padding:0 15px;border-radius:999px;border:1px solid rgba(30,28,27,.16);background:none;font:inherit;font-size:13.5px;color:inherit;transition:transform .12s}
-#E .fc .rv-cl button:active{transform:scale(.95)}
+/* 20/12 (D370, Marie : « Oui, on la garde ») : la cliente SANS cadre (rond bleu ciel, comme dans la fenêtre du rendez-vous), puis trois cartes
+   blanches aux coins de 22 px, sans contour : « Quand », les prestations (modifier-presta.js), Prix + Note. Plus d'étiquettes au-dessus des cases. */
+#E .fc #rv-cl{margin:12px 0 0}
+#E .fc .rv-cl{display:flex;align-items:center;gap:12px;animation:rvcl .2s ease-out}
+#E .fc .rv-cl i{flex:none;width:42px;height:42px;border-radius:50%;background:var(--n9-ciel,#C8E6FC);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:500;letter-spacing:.02em}
+#E .fc .rv-cl b{flex:1;min-width:0;font:500 17px/1.2 Jost,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+#E .fc .rv-cl b small{display:block;margin-top:2px;font:400 14px/1.3 Jost,sans-serif;color:var(--gris,#6E7A8E);overflow:hidden;text-overflow:ellipsis}
+#E .fc .rv-cl button,#E .fc .rv-pil{flex:none;height:38px;margin:0;padding:0 16px;border:0;border-radius:999px;background:#fff;font:500 14.5px/1 Jost,sans-serif;color:var(--v-acc,#2F4C7A);transition:transform .12s ease-out;-webkit-tap-highlight-color:transparent}
+#E .fc .rv-pil{height:36px;background:var(--v-c,#EEF3F8)}
+#E .fc .rv-cl button:active,#E .fc .rv-pil:active{transform:scale(.95)}
+#E .fc .rv-q,#E .fc .rv-pn{background:#fff;border-radius:22px;text-align:left}
+#E .fc .rv-q{margin:16px 0 0;padding:16px 16px 15px}
+#E .fc .rv-pn{margin:10px 0 0;overflow:hidden}
+/* « Quand » : le jour + Déplacer, l'heure en grand, la réglette, la durée, et la phrase qui dit si ça rentre */
+#E .fc .rv-qh{display:flex;align-items:center;gap:10px;min-height:36px;margin:-4px -4px 0 0}
+#E .fc .rv-jour{flex:1;min-width:0;font-size:15px;line-height:1.25;color:var(--gris,#6E7A8E)}
+#E .fc .rv-h{display:block;margin-top:2px;font:700 clamp(23px,6.7vw,26px)/1.1 LoginailTitre,Jost,sans-serif;letter-spacing:-.025em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#E .feuille .fc .rv-h em:not(#a){font:400 20px/1 Jost,sans-serif!important;font-style:normal!important;letter-spacing:0!important;color:var(--gris,#6E7A8E)!important;margin:0 .12em!important;white-space:pre}
+#E .fc .rv-h span{display:inline-block}
+#E .fc .rv-h span.pop{animation:rvpop .28s cubic-bezier(.2,.8,.3,1)}
+@keyframes rvpop{from{opacity:.25;transform:translateY(5px)}}
+#E .fc .rv-rr{display:flex;align-items:center;gap:8px;margin:16px -4px 0}
+#E .fc .rv-pm{flex:none;width:44px;height:44px;margin:0;border:0;border-radius:50%;background:var(--v-c,#EEF3F8);color:inherit;font:400 24px/1 Jost,sans-serif;padding:0 0 3px;display:grid;place-items:center;transition:transform .12s ease-out,opacity .2s;-webkit-tap-highlight-color:transparent}
+#E .fc .rv-pm:active{transform:scale(.9)}
+#E .fc .rv-pm:disabled{opacity:.3}
+/* la réglette : toute sa largeur = du début jusqu'au rendez-vous suivant (le trait) ; plein = ce rendez-vous, clair = le temps libre.
+   touch-action:pan-y : la fenêtre se tire toujours vers le bas, même le doigt posé dessus. */
+#E .fc .rv-reg{flex:1;min-width:0;position:relative;height:44px;touch-action:pan-y;cursor:grab;outline:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#E .fc .rv-reg:focus-visible .rv-poi{box-shadow:0 0 0 3px var(--v-acc,#2F4C7A)}
+#E .fc .rv-rail{position:absolute;left:14px;right:14px;top:16px;height:12px;border-radius:6px;background:#DFE8F1;background:color-mix(in srgb,var(--v-acc,#2F4C7A) 7%,var(--v-c,#EEF3F8));overflow:hidden}   /* #DFE8F1 en Ciel, la même teinte claire dans les autres couleurs d'appli */
+#E .fc .rv-reg.loin .rv-rail{-webkit-mask:linear-gradient(90deg,#000 62%,transparent);mask:linear-gradient(90deg,#000 62%,transparent)}
+#E .fc .rv-fill{position:absolute;inset:0;transform-origin:0 50%;background:var(--v-acc,#2F4C7A);will-change:transform}
+#E .fc .rv-reg.trop .rv-fill{background:repeating-linear-gradient(-45deg,var(--v-acc,#2F4C7A) 0 6px,#7F93B3 6px 10px);background:repeating-linear-gradient(-45deg,var(--v-acc,#2F4C7A) 0 6px,color-mix(in srgb,var(--v-acc,#2F4C7A) 62%,#fff) 6px 10px)}
+#E .fc .rv-suiv{position:absolute;right:11px;top:10px;width:3px;height:24px;border-radius:2px;background:var(--v-encre,#1C2B4B);transition:opacity .2s}
+#E .fc .rv-reg.loin .rv-suiv{opacity:0}
+#E .fc .rv-poi{position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(28,43,75,.28),0 0 0 .5px rgba(28,43,75,.1);will-change:transform}
+#E .fc .rv-poi::after{content:"";position:absolute;inset:-9px}
+#E .fc .rv-poi b{position:absolute;inset:0;border-radius:50%;background:#fff;transition:transform .18s cubic-bezier(.2,.8,.3,1)}
+#E .fc .rv-reg.tire{cursor:grabbing}
+#E .fc .rv-reg.tire .rv-poi b{transform:scale(1.22);box-shadow:0 3px 10px rgba(28,43,75,.25)}
+#E .fc .rv-reg.pose .rv-fill,#E .fc .rv-reg.pose .rv-poi{transition:transform .34s cubic-bezier(.22,1,.36,1)}
+#E .fc .rv-dur{margin:10px 0 0;font-size:15.5px;line-height:1.35}
+#E .fc .rv-dur b{font-weight:600}
+#E .fc .rv-dur span{color:var(--gris,#6E7A8E)}
+#E .fc .rv-dur button{margin:0;padding:0;border:0;background:none;font:inherit;color:var(--v-acc,#2F4C7A);text-decoration:underline;text-underline-offset:3px}
+#E .fc .rv-etat{margin:2px 0 0;font-size:15.5px;line-height:1.35;color:var(--gris,#6E7A8E)}
+#E .fc .rv-etat.alerte{color:var(--v-encre,#1C2B4B);font-weight:600}
+/* Prix et Note : deux lignes de 56 px dans une seule carte ; la note se déplie */
+#E .fc .rv-l{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0;padding:0 16px;box-sizing:border-box;border:0;border-radius:0;background:none;color:inherit;font:inherit;font-size:16px;text-align:left;-webkit-tap-highlight-color:transparent}
+#E .fc .rv-l+.rv-l{border-top:1px solid rgba(28,43,75,.08)}
+#E .fc .rv-l>span:first-child{flex:none}
+#E .fc .rv-px{margin-left:auto;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:12px;background:var(--v-c,#EEF3F8);font-weight:600;font-size:17px}
+#E .fc .rv-px:focus-within{box-shadow:0 0 0 2px var(--v-acc,#2F4C7A)}
+#E .fc #rv-prix{width:64px;height:38px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:none;text-align:right;font:600 17px/1 Jost,sans-serif!important;color:inherit;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none}
+#E .feuille .fc .rv-l em:not(#a){margin-left:auto;min-width:0;font-style:normal!important;font-size:15px;color:var(--v-acc,#2F4C7A);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .feuille .fc .rv-l em.texte:not(#a){color:var(--gris,#6E7A8E);font-weight:400}
+#E .fc button.rv-l:active{background:rgba(28,43,75,.04)}
+#E .fc .rv-nd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.22,1,.36,1)}
+#E .fc .rv-pn.ouverte .rv-nd{grid-template-rows:1fr}
+#E .fc .rv-nd>div{min-height:0;overflow:hidden}
+#E .fc #rv-note{display:block;width:calc(100% - 24px);height:84px;margin:0 12px 12px;padding:10px 12px;box-sizing:border-box;border:0;border-radius:14px;background:var(--v-c,#EEF3F8);box-shadow:none;outline:none;resize:none;font:inherit;font-size:16px;line-height:1.4;color:inherit;-webkit-appearance:none;appearance:none}
+@media(prefers-reduced-motion:reduce){#E .fc .rv-reg.pose .rv-fill,#E .fc .rv-reg.pose .rv-poi,#E .fc .rv-nd{transition:none}#E .fc .rv-h span.pop{animation:none}}
 #E .fc .rv-cl-f{position:relative;animation:rvcl .2s ease-out}
 #E .fc .rv-cl-f .champ{font-size:16px;width:100%;box-sizing:border-box;margin:0}
 #E .fc .rv-cl-g{display:block;margin:7px 2px 0 auto;padding:2px 0;border:0;background:none;font:inherit;font-size:12.5px;color:var(--gris,#8A847E);text-decoration:underline;text-underline-offset:3px}
@@ -105,27 +153,85 @@
       + (!l.length ? `<div class="sous" style="font-size:12.5px;text-align:left">Aucune fiche à ce nom : elle sera créée.</div>` : ""); };
   document.addEventListener("input", e => { if (e.target.id === "rv-cli") cliPropose(); });
   /* nouvelle cliente choisie : si la durée était « comme prévu », elle suit son temps en plus (D114) */
-  const cliChoisie = c => { const avant = prevue(), suit = MD.dur === avant; MD.cli = c; cliZone(false); if (suit && prevue() !== avant) { MD.dur = prevue(); horaire(true); } else horaire(); };
-  const suivant = () => { const deb = new Date(MD.r.debut); return S.rdv.filter(x => x.id !== MD.r.id && x.statut !== "annule" && new Date(x.debut) >= deb && new Date(x.debut).toDateString() === deb.toDateString()).map(x => new Date(x.debut)).sort((a, b) => a - b)[0] || null; };
-  const horaire = pop => { const z = document.querySelector("#rv-hor"); if (!z) return; const deb = new Date(MD.r.debut), fin = new Date(+deb + MD.dur * 60000), pv = prevue(), nx = suivant(), bloque = nx && +deb + (MD.dur + 15) * 60000 > +nx;
-    z.innerHTML = `<div class="rv-hor"><div><b>${hh(deb)}<i>→</i><span${pop ? ' class="pop"' : ""}>${hh(fin)}</span></b>
-      <small>${duree(MD.dur)}${MD.dur !== pv ? ` · prévu ${duree(pv)} · <button data-rv="dur" data-d="${pv}">remettre</button>` : " · comme prévu"}</small></div>
-      <div class="rv-pas"><button data-rv="dur" data-d="${MD.dur - 15}" aria-label="15 minutes de moins"${MD.dur <= 15 ? " disabled" : ""}>−</button><button data-rv="dur" data-d="${MD.dur + 15}" aria-label="15 minutes de plus"${bloque ? " disabled" : ""}>+</button></div></div>
-      ${bloque ? `<div class="rv-lim">${esc(nomRdv(S.rdv.find(x => +new Date(x.debut) === +nx && x.statut !== "annule" && x.id !== MD.r.id)) || "Le rendez-vous suivant")} arrive à ${hh(nx)}</div>` : ""}`; };
-  const feuilleModif = r => { const d0 = Math.max(15, Math.round((new Date(r.fin) - new Date(r.debut)) / 60000) || 60); MD = { r, sel: parTitre(r), d0, dur: d0, cli: null }; const t = somme(MD.sel);
+  const cliChoisie = c => { const avant = prevue(), suit = MD.dur === avant; MD.cli = c; cliZone(false); if (suit && prevue() !== avant) MD.dur = prevue(); horaire(); };
+  /* le rendez-vous d'après, le même jour (D113 : le + et le rond s'arrêtent là) */
+  const suivant = () => { const deb = new Date(MD.r.debut); return S.rdv.filter(x => x.id !== MD.r.id && x.statut !== "annule" && new Date(x.debut) >= deb && new Date(x.debut).toDateString() === deb.toDateString()).sort((a, b) => new Date(a.debut) - new Date(b.debut))[0] || null; };
+  const nomSuivant = x => { if (!x.cliente_id) return /pause/i.test(x.titre || "") ? "ta pause" : "ton créneau bloqué"; const c = S.clientes.find(y => y.id === x.cliente_id); return (c ? String(c.prenom || "").replace(/^@+/, "") : "") || nomRdv(x) || "le rendez-vous suivant"; };
+  /* 20/12 (D370) : la carte « Quand ». Elle répond à « est-ce que ça rentre ? » AVANT d'enregistrer : la réglette (plein = ce rendez-vous,
+     clair = le temps libre jusqu'à la cliente suivante) et une phrase. La durée se règle avec − / + (15 min), en tirant le rond, ou au clavier.
+     La carte est posée une fois (feuilleModif) ; horaire() ne change que ce qui a changé, pour que le rond tienne sous le doigt. */
+  const txt = (e, t) => { if (e && e.textContent !== t) { e.textContent = t; return true; } return false; };
+  let G = null;   /* le rond tenu : { reg, W, x0, id, dec, sx, bouge } */
+  const poseRond = (f, anime) => { const reg = document.querySelector(".fc #rv-hor .rv-reg"); if (!reg) return; const W = Math.max(1, reg.clientWidth - 28);
+    reg.classList.toggle("pose", !!anime && !calme.matches);
+    reg.querySelector(".rv-fill").style.transform = `scaleX(${Math.max(0, Math.min(1, f)).toFixed(4)})`;
+    reg.querySelector(".rv-poi").style.transform = `translateX(${Math.max(-6, Math.min(W + 6, f * W)).toFixed(2)}px)`; };
+  /* si la fenêtre change de largeur (téléphone tourné, tablette), le rond reprend sa place */
+  let RO = null;
+  const surveille = () => { if (RO) RO.disconnect(); RO = null; const reg = document.querySelector(".fc #rv-hor .rv-reg"); if (!reg || !window.ResizeObserver) return;
+    RO = new ResizeObserver(() => { if (MD && !G && reg.isConnected) poseRond(MD.dur / MD.span, false); }); RO.observe(reg); };
+  const horaire = neuf => { const q = document.querySelector(".fc #rv-hor"); if (!q || !MD) return;
+    const deb = new Date(MD.r.debut), fin = new Date(+deb + MD.dur * 60000), pv = prevue(), x = suivant(), nx = x ? new Date(x.debut) : null;
+    const jusque = nx ? Math.round((nx - deb) / 60000) : Infinity, libre = nx ? Math.round((nx - fin) / 60000) : null, trop = libre != null && libre < 0;
+    MD.max = nx ? Math.max(PAS, Math.floor(jusque / PAS) * PAS) : Infinity;
+    /* l'échelle : toute la réglette = le temps jusqu'au rendez-vous suivant ; s'il est à plus de 3 h après la fin (ou s'il n'y en a pas) : la durée + 2 h */
+    if (MD.base == null) MD.base = jusque > MD.dur + 180 ? MD.dur + 120 : jusque;
+    if (!G) MD.span = Math.max(MD.base, MD.dur, PAS);
+    const reg = q.querySelector(".rv-reg"), j = deb.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    txt(q.querySelector(".rv-jour"), j[0].toUpperCase() + j.slice(1)); txt(q.querySelector(".rv-deb"), hl(deb));
+    const sf = q.querySelector(".rv-fin"); if (txt(sf, hl(fin)) && !neuf) { sf.classList.remove("pop"); void sf.offsetWidth; sf.classList.add("pop"); }
+    const du = q.querySelector(".rv-dur"), hd = `<b>${colle(duree(MD.dur))}</b>` + (MD.dur !== pv ? `<span>, prévu ${colle(duree(pv))}.</span> <button type="button" data-rv="dur" data-d="${pv}">Remettre</button>` : `<span>, comme prévu</span>`);
+    if (du.dataset.h !== hd) { du.dataset.h = hd; du.innerHTML = hd; }
+    const et = q.querySelector(".rv-etat");
+    txt(et, colle(libre == null ? "Rien après, tu as le temps" : trop ? `Dépasse de ${duree(-libre)} sur ${nomSuivant(x)}` : libre === 0 ? `Juste avant ${nomSuivant(x)}${x.cliente_id || !/pause/i.test(x.titre || "") ? ", sans pause" : ""}` : `${duree(libre)} de libre avant ${nomSuivant(x)}, à ${hl(nx)}`));
+    et.classList.toggle("alerte", trop); reg.classList.toggle("trop", trop); reg.classList.toggle("loin", jusque > MD.span);
+    reg.setAttribute("aria-valuenow", MD.dur); reg.setAttribute("aria-valuemin", PAS); reg.setAttribute("aria-valuemax", nx ? MD.max : Math.max(MD.span, MD.dur)); reg.setAttribute("aria-valuetext", duree(MD.dur) + ", fin à " + hl(fin));
+    q.querySelector('[data-p="-15"]').disabled = MD.dur <= PAS; q.querySelector('[data-p="15"]').disabled = !!nx && MD.dur + PAS > jusque;
+    if (!G) poseRond(MD.dur / MD.span, !neuf); };
+  /* la note : repliée, ce qui est écrit se lit sur sa ligne */
+  const noteMot = () => { const pn = document.querySelector(".fc .rv-pn"), n = pn && pn.querySelector("#rv-note"), em = pn && pn.querySelector('[data-rv="note"] em'); if (!em || !n) return;
+    const v = n.value.trim(), o = pn.classList.contains("ouverte"); txt(em, o ? "Fermer" : v || "Ajouter"); em.classList.toggle("texte", !o && !!v); };
+  document.addEventListener("input", e => { if (e.target.id === "rv-note") noteMot(); });
+  const feuilleModif = r => { const d0 = Math.max(15, Math.round((new Date(r.fin) - new Date(r.debut)) / 60000) || 60); MD = { r, sel: parTitre(r), d0, dur: d0, cli: null }; G = null; const t = somme(MD.sel);
     ouvre(`<h3>Modifier le rendez-vous</h3>
-      <div class="lab2">Cliente</div><div id="rv-cl"></div>
-      <div class="lab2">Prestations <small style="text-transform:none;letter-spacing:0;opacity:.6">touches-en une ou plusieurs</small></div>
+      <div id="rv-cl"></div>
+      <div class="rv-q" id="rv-hor"><div class="rv-qh"><span class="rv-jour"></span>${r.statut === "prevu" ? `<button type="button" class="rv-pil" data-a="decaler" data-id="${esc(r.id)}" aria-label="Déplacer le rendez-vous">Déplacer</button>` : ""}</div>
+        <b class="rv-h"><span class="rv-deb"></span><em> à </em><span class="rv-fin"></span></b>
+        <div class="rv-rr"><button type="button" class="rv-pm" data-rv="pas" data-p="-15" aria-label="15 minutes de moins">−</button>
+          <div class="rv-reg" role="slider" tabindex="0" aria-label="Durée du rendez-vous"><div class="rv-rail"><i class="rv-fill"></i></div><i class="rv-suiv"></i><i class="rv-poi"><b></b></i></div>
+          <button type="button" class="rv-pm" data-rv="pas" data-p="15" aria-label="15 minutes de plus">+</button></div>
+        <p class="rv-dur"></p><p class="rv-etat"></p></div>
       <div class="chips">${P().map((p, i) => `<button class="chip${MD.sel.includes(i) ? " on" : ""}" data-rvp="${i}">${esc(p.nom)}<span>${duree(p.duree || 60)}</span></button>`).join("")}</div>
-      <div class="lab2">Horaire</div><div id="rv-hor"></div>
-      <div class="lab2">Prix</div><input class="champ" id="rv-prix" inputmode="decimal" value="${r.prix ?? t.prix ?? ""}" style="font-size:16px;width:100%;box-sizing:border-box">
-      <div class="lab2">Note <small style="text-transform:none;letter-spacing:0;opacity:.6">facultatif</small></div><textarea class="msg" id="rv-note" style="height:80px" placeholder="Par exemple : veut du rouge, 10 minutes de retard la dernière fois">${esc(r.note || "")}</textarea>
-      <div class="rv-bas"><button class="btn" data-rv="ok">Enregistrer</button></div><i hidden data-retour="rdv:${esc(r.id)}"></i>`); cliZone(false); horaire(); };
+      <div class="rv-pn${r.note ? " ouverte" : ""}"><label class="rv-l"><span>Prix</span><span class="rv-px"><input id="rv-prix" inputmode="decimal" autocomplete="off" aria-label="Prix en euros" value="${r.prix ?? t.prix ?? ""}">€</span></label>
+        <button type="button" class="rv-l" data-rv="note" aria-expanded="${r.note ? "true" : "false"}"><span>Note</span><em></em></button>
+        <div class="rv-nd"><div><textarea id="rv-note" aria-label="Note" placeholder="Veut du rouge, 10 min de retard la dernière fois…">${esc(r.note || "")}</textarea></div></div></div>
+      <div class="rv-bas"><button class="btn" data-rv="ok">Enregistrer</button></div><i hidden data-retour="rdv:${esc(r.id)}"></i>`); cliZone(false); horaire(true); noteMot(); surveille(); };
+
+  /* le rond : il suit le doigt, là où on l'a attrapé (même rattrapé pendant qu'il revient) ; la durée change par crans de 15 min ; au bout,
+     il résiste (élastique) puis revient au cran quand on lâche. Mini 15 min, maxi le rendez-vous suivant, comme le + (D113). Pas de vibration. */
+  const elast = (d, c) => d * c * .55 / (c + .55 * Math.abs(d));
+  const suit = (e, anime) => { if (!G || !MD) return; const brut = (e.clientX - G.dec - G.x0) / G.W * MD.span, lo = PAS, hi = Math.max(lo, Math.min(MD.max, MD.span));
+    poseRond((brut < lo ? lo + elast(brut - lo, 40) : brut > hi ? hi + elast(brut - hi, 40) : brut) / MD.span, anime);
+    const cran = Math.max(lo, Math.min(Math.floor(hi / PAS) * PAS, Math.round(brut / PAS) * PAS)); if (cran !== MD.dur) { MD.dur = cran; horaire(); } };
+  document.addEventListener("pointerdown", e => { const reg = e.target.closest && e.target.closest(".fc #rv-hor .rv-reg"); if (!reg || !MD || e.button > 0) return;
+    const W = Math.max(1, reg.clientWidth - 28), x0 = reg.getBoundingClientRect().left + 14, rond = e.target.closest(".rv-poi"), ici = rond ? rond.getBoundingClientRect().left + 14 : 0;
+    G = { reg, W, x0, id: e.pointerId, dec: rond ? e.clientX - ici : 0, sx: e.clientX, bouge: !rond };
+    try { reg.setPointerCapture(e.pointerId); } catch (x) {} reg.classList.add("tire");
+    if (rond) poseRond((ici - x0) / W, false); else suit(e, true); });
+  document.addEventListener("pointermove", e => { if (!G || e.pointerId !== G.id) return; if (!G.bouge && Math.abs(e.clientX - G.sx) < 4) return; G.bouge = true; suit(e); });
+  const lache = e => { if (!G || e.pointerId !== G.id) return; const reg = G.reg; G = null; reg.classList.remove("tire"); if (MD) horaire(); };
+  document.addEventListener("pointerup", lache); document.addEventListener("pointercancel", lache);
+  document.addEventListener("keydown", e => { const reg = e.target.closest && e.target.closest(".fc #rv-hor .rv-reg"); if (!reg || !MD) return; const d = /^Arrow(Right|Up)$/.test(e.key) ? PAS : /^Arrow(Left|Down)$/.test(e.key) ? -PAS : 0; if (!d) return;
+    e.preventDefault(); const b = reg.parentNode.querySelector(`[data-p="${d}"]`); if (b && !b.disabled) { MD.dur = Math.max(PAS, MD.dur + d); horaire(); } });
 
   document.addEventListener("click", async e => { const a = e.target.closest && e.target.closest("[data-rv],[data-rvp]"); if (!a) return; e.stopPropagation();
-    if (a.dataset.rvp != null) { const i = +a.dataset.rvp, k = MD.sel.indexOf(i); if (k >= 0) MD.sel.splice(k, 1); else MD.sel.push(i); a.classList.toggle("on", k < 0); const p = document.querySelector("#rv-prix"); if (p && MD.sel.length) p.value = somme(MD.sel).prix; MD.dur = prevue(); horaire(true); return; }
+    if (a.dataset.rvp != null) { const i = +a.dataset.rvp, k = MD.sel.indexOf(i); if (k >= 0) MD.sel.splice(k, 1); else MD.sel.push(i); a.classList.toggle("on", k < 0); const p = document.querySelector("#rv-prix"); if (p && MD.sel.length) p.value = somme(MD.sel).prix; MD.dur = prevue(); horaire(); return; }
     const k = a.dataset.rv, r = S.rdv.find(x => x.id === a.dataset.id) || (MD && MD.r);
-    if (k === "dur") { if (a.disabled) return; MD.dur = Math.max(15, +a.dataset.d); horaire(true); return; }
+    if (k === "dur") { MD.dur = Math.max(15, +a.dataset.d); horaire(); return; }
+    if (k === "pas") { if (a.disabled) return; MD.dur = Math.max(15, MD.dur + (+a.dataset.p)); horaire(); return; }
+    if (k === "note") { const pn = a.closest(".rv-pn"), n = pn.querySelector("#rv-note"), o = pn.classList.toggle("ouverte"); a.setAttribute("aria-expanded", o); noteMot();
+      /* la case prend le doigt tout de suite (sur iPhone, le clavier ne sort que pendant le toucher), puis on la montre une fois dépliée */
+      if (o) { n.focus({ preventScroll: true }); setTimeout(() => { if (n.isConnected && pn.classList.contains("ouverte")) n.scrollIntoView({ block: "center", behavior: calme.matches ? "auto" : "smooth" }); }, 320); } else n.blur(); return; }
     if (k === "cli-changer") return cliZone(true);
     if (k === "cli-garder") return cliChoisie(MD.cli && MD.cli.id !== MD.r.cliente_id ? MD.cli : null);
     if (k === "cli-pick") { e.preventDefault(); const c = S.clientes.find(y => y.id === a.dataset.c); if (c) cliChoisie(c.id === MD.r.cliente_id ? null : c); return; }

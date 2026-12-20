@@ -18,7 +18,6 @@ html body #E .vue[data-p] .v-haut-acc .tete h1{font-size:18px!important;white-sp
 #E .feuille h3,html #E .feuille .pq h3,#E .pro-carte h3{font-size:17px!important;letter-spacing:-.01em!important}
 html #E .feuille .pq-mois b{font-size:17px!important}
 #E .pw h2{font-size:20px!important}
-#E .rv-hor b{font:700 20px/1.1 LoginailTitre,Jost,sans-serif!important}
 .at-av,#E .psi-mi.psi-p,#E .psi-gt b,#E .psi-p,#E .po-prix b,#E .po-6 input,#E .urs-gros,#E .v-rond .t b,#E .v-grand b,#E .v-av,#E .v-ch-l b,#E .v-chiffres b,
 #E .semaine button b,#E .v-lettre,#E .cli .av,#E .fi-pas b,#E .v-fid-t,#E .vf-chiffre,#E .msh b,#E .msh-trois b,#E .msh-g b{font-family:Jost,sans-serif!important;font-weight:500!important;font-style:normal!important}
 /* 03/12 (D202) : le nom LOGINAIL de la 1re ouverture en General Sans 700, majuscules, droit (avant : Jost 500 très espacé). Tailles : même largeur qu'avant. */
