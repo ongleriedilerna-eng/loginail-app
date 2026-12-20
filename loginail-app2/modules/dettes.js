@@ -24,9 +24,18 @@
 #E .dt-li .n{flex:1;min-width:0;border:0;background:none;padding:0;font:inherit;font-size:14.5px;color:inherit;text-align:left;cursor:pointer}
 #E .dt-li .n small{display:block;font-size:12px;color:var(--v-doux,#776D64);overflow-wrap:anywhere}
 #E .dt-li em{font-style:normal;color:var(--v-acc,#9A5B62);font-size:14px}
-#E .dt-mt{display:flex;align-items:center;justify-content:center;gap:6px;margin:16px 0 4px}
-#E .dt-mt input{width:150px;height:64px;border:0;border-bottom:2px solid var(--noir,#1E1C1B);border-radius:0;background:none;font:300 44px/1 Jost,sans-serif;text-align:center;outline:0;color:inherit}
-#E .dt-mt span{font:300 36px/1 Jost,sans-serif;color:var(--v-doux,#776D64)}
+/* 20/12 (D371, Marie : « Version B ») : le montant en grand, en écriture Loginail, le € collé au chiffre, plus de trait dessous.
+   La règle générale « .ecran input{font-size:16px!important} » (pour que l'iPhone ne zoome pas) l'écrasait à 16 px : d'où #E#E et !important.
+   La case prend la largeur du chiffre et rapetisse pour tenir (cale(), plus bas : 64 px au plus, 34 px au moins ; jamais sous 16 px, donc pas de zoom). */
+#E .dt-mt{position:relative;display:flex;align-items:baseline;justify-content:center;gap:6px;margin:26px 0 10px}
+html body #E#E .dt-mt input{width:40px;min-width:0;max-width:100%;height:74px!important;min-height:0;padding:0!important;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;font:700 64px/1 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em;text-align:right;outline:0;color:var(--v-fonce,#1C2B4B);-webkit-text-fill-color:var(--v-fonce,#1C2B4B);caret-color:var(--v-acc,#2F4C7A)}
+html body #E#E .dt-mt input::placeholder{color:#B9C3D3;-webkit-text-fill-color:#B9C3D3;opacity:1}
+#E .dt-mt .dt-eu{font:700 40px/1 LoginailTitre,Jost,sans-serif;color:#8C99AF}
+#E .dt-mt .dt-mes{position:absolute;left:0;top:0;visibility:hidden;white-space:pre;pointer-events:none;font:700 64px/1 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em}
+/* le bouton : une pilule de 56 px qui dit la somme (« Noter 55 € »), petite ombre de la couleur de l'appli, il s'enfonce sous le doigt */
+html body #E#E .fc .btn[data-dt="ok"]{display:flex;align-items:center;justify-content:center;width:100%;height:56px;min-height:56px;margin:24px 0 0!important;padding:0 20px;border:0;border-radius:999px!important;font:700 17px/1 LoginailTitre,Jost,sans-serif!important;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 8px 22px color-mix(in srgb,var(--v-acc,#2F4C7A) 28%,transparent)!important;transition:transform .16s cubic-bezier(.3,.7,.3,1),box-shadow .2s;-webkit-tap-highlight-color:transparent}
+html body #E#E .fc .btn[data-dt="ok"]:active{transform:scale(.97);box-shadow:0 3px 10px color-mix(in srgb,var(--v-acc,#2F4C7A) 22%,transparent)!important}
 #E .dt-pq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
 #E .dt-pq button{min-height:38px;padding:6px 13px;border-radius:999px;border:1px solid rgba(30,28,27,.14);background:#fff;font:inherit;font-size:13px;color:inherit;cursor:pointer}
 #E .dt-pq button.on{background:var(--v-acc,#B5475E);color:#fff;border-color:transparent}
@@ -59,10 +68,31 @@
   function saisie() {
     const c = SA.c, r = SA.r || derniere(c), d = r ? `${titreRdv(Object.assign({ clientes: c }, r)) || "Son rendez-vous"} du ${court(r.debut)}` : null;
     if (!SA.pour) SA.pour = d || "Autre chose";
-    ouvre(`<h3>${esc(prenom(c))} te doit</h3><div class="dt-mt"><input data-dt-m inputmode="decimal" placeholder="0" value="${esc(SA.v || (r && prixDe(r.prix) != null && !SA.touche ? String(Math.max(0, prixDe(r.prix) - (SA.r && r.acompte_paye ? +r.acompte || 0 : 0))).replace(".", ",") : ""))}" aria-label="Montant en euros" autocomplete="off"><span>€</span></div>
+    ouvre(`<h3>${esc(prenom(c))} te doit</h3><div class="dt-mt"><input data-dt-m inputmode="decimal" placeholder="0" value="${esc(SA.v || (r && prixDe(r.prix) != null && !SA.touche ? String(Math.max(0, prixDe(r.prix) - (SA.r && r.acompte_paye ? +r.acompte || 0 : 0))).replace(".", ",") : ""))}" aria-label="Montant en euros" autocomplete="off"><span class="dt-eu">€</span><i class="dt-mes" aria-hidden="true"></i></div>
       <div class="dt-pq">${[d, "Autre chose"].filter(Boolean).map(p => `<button data-dt="pour" data-p="${esc(p)}" class="${p === SA.pour ? "on" : ""}">${esc(p)}</button>`).join("")}</div>
-      <button class="btn" data-dt="ok" style="margin-top:18px;width:100%">${SA.r ? "C’est noté · rendez-vous fini" : "C’est noté"}</button><button class="dt-plus petit" data-dt="retour" style="margin:10px auto 0">${SA.r ? "Retour au rendez-vous" : "Retour à sa fiche"}</button>`);
+      <button class="btn" data-dt="ok">Écris la somme</button><button class="dt-plus petit" data-dt="retour" style="margin:10px auto 0">${SA.r ? "Retour au rendez-vous" : "Retour à sa fiche"}</button>`);
+    cale(); requestAnimationFrame(cale);
   }
+  /* 20/12 (D371) : la case prend la largeur du chiffre (mesurée dans .dt-mes, même écriture) et rapetisse pour tenir
+     dans la fenêtre ; le bouton dit ce qu'on va noter : « Noter 55 € » (« … et finir » depuis la fin d'un rendez-vous),
+     « Écris la somme » si la case est vide (jamais grisé : le toucher met le curseur dans la case). */
+  function cale() {
+    if (typeof E === "undefined" || !E) return;
+    const i = E.querySelector("[data-dt-m]"), b = E.querySelector('.fc [data-dt="ok"]'); if (!i) return;
+    const z = i.parentElement, mes = z.querySelector(".dt-mes"), eur = z.querySelector(".dt-eu");
+    if (mes) {
+      mes.textContent = i.value || i.placeholder || "0";
+      const w64 = mes.offsetWidth, place = z.clientWidth - (eur ? eur.offsetWidth : 26) - 6 - 8;
+      if (w64 && place > 0) {
+        const fs = Math.max(34, Math.min(64, Math.floor(64 * place / (w64 + 4))));
+        i.style.setProperty("font-size", fs + "px", "important");
+        i.style.width = Math.ceil(w64 * fs / 64 + 4) + "px";
+      }
+    }
+    if (b && !b.disabled) { const m = montant(i.value), t = m == null ? "Écris la somme" : `Noter ${eu(m).replace(" €", "\u00a0€")}${SA && SA.r ? " et finir" : ""}`; if (b.textContent !== t) b.textContent = t; }
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(cale);
+  addEventListener("resize", cale);
   async function change(c, f) {
     const o = N().lit(c); o.d = f(o.d.slice()); const ok = await N().ecrit(c.id, o);
     return ok;
@@ -193,7 +223,7 @@
     const r = (S.rdv || []).find(x => x.id === b.dataset.dtplt) || (S.cloche || []).find(x => x.id === b.dataset.dtplt), c = cliDe(r); if (!c) return;
     SA = { c, r, pour: `${titreRdv(Object.assign({ clientes: c }, r)) || "Son rendez-vous"} du ${court(r.debut)}` }; saisie(); }, true);
 
-  document.addEventListener("input", e => { if (e.target.matches && e.target.matches("[data-dt-m]") && SA) { SA.v = e.target.value; SA.touche = true; } });
+  document.addEventListener("input", e => { if (e.target.matches && e.target.matches("[data-dt-m]") && SA) { SA.v = e.target.value; SA.touche = true; cale(); } });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches("[data-dt-m]")) { e.preventDefault(); E.querySelector('[data-dt="ok"]')?.click(); } });
 })();
 
