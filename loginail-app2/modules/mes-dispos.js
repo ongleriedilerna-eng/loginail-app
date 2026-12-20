@@ -12,6 +12,7 @@
    28/11 (Marie : « comme quand j'ouvre 2026 avec les mois ») : en haut, la prestation écrite comme le mois de l'Agenda (majuscules espacées, D148) avec la même petite flèche ⌄ ;
    la toucher ouvre la liste des prestations dans un panneau de verre (le reste se floute), comme le panneau des mois de l'Agenda. */
 (function () {
+  { const m = /[?&]pz=([ab])\b/.exec(location.search); if (m) document.documentElement.classList.add("pz-" + m[1]); }   /* 20/12 soir : les 2 versions à essayer (plus bas, .md-pzb) */
   const PAS = 30, MARGE = 60, TRANCHE = 28, CLE = "loginail-dispos-presta";
   /* 29/11 (Marie : « je veux que tout le calendrier s'affiche, là il n'y a que de 8h à 13h, il faut que je descende pour voir jusqu'à 18h ») :
      la hauteur d'une heure n'est plus fixe (38 px) : elle se règle pour que TOUTE la journée tienne dans la fenêtre (voir ajuste).
@@ -1283,6 +1284,12 @@ html body #E#E#E .md.page .md-noter{grid-column:2}
 #E .md-pzb.tenu{z-index:5;cursor:grabbing;scale:1.04;transition:scale .22s cubic-bezier(.3,1.5,.5,1),box-shadow .22s ease;align-items:center;padding-top:0;font-weight:600;font-variant-numeric:tabular-nums;
   box-shadow:0 10px 22px -8px rgba(28,43,75,.45),0 0 0 1.5px var(--v-acc,#2F4C7A)}
 #E .md-pzb.sur{opacity:.6}
+/* 20/12 soir (Marie : « je trouve pas ça joli », « peut-être foncer un peu la couleur entre 12 et 14, mais pas un gros truc de pause ») : 2 versions à essayer
+   (?pz=a : un fond à peine plus foncé, sans écriture ni bord ; ?pz=b : rien, la pause n'apparaît que sous le doigt). On garde le geste dans les deux. */
+html:is(.pz-a,.pz-b) #E .md-cjc>.md-bl.md-midi{left:2px;right:2px}
+html:is(.pz-a,.pz-b) #E .md-pzb:not(.tenu) span{display:none}
+html.pz-a #E .md-pzb:not(.tenu){background:color-mix(in srgb,var(--v-acc,#2F4C7A) 8%,transparent);box-shadow:none;border-radius:0}
+html.pz-b #E .md-pzb:not(.tenu){background:none;box-shadow:none}
 @media (prefers-reduced-motion:reduce){#E .md-pzb,#E .md-pzb.tenu{transition:none;scale:1}}
 `;
 
