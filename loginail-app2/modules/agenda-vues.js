@@ -452,7 +452,8 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
         if (p && !tient()) p.style.display = "none";
         if (hr && nm && !tient()) hr.style.display = "none";
       }
-      if (serre && nm && !tient()) nm.style.display = "none";   /* raccourcie par la suivante et trop fine pour le prénom entier : la couleur seule (jamais un prénom coupé en deux) */
+      if (serre && nm && !tient() && !c.classList.contains("av-bas")) nm.style.display = "none";   /* 20/12 : une case « heure + prénom » sur une ligne, centrée, reste lisible : on ne cache plus le prénom (avant : « 10:00 » tout seul) */
+      /* (règle d'avant, gardée pour les autres cases) raccourcie par la suivante et trop fine pour le prénom entier : la couleur seule (jamais un prénom coupé en deux) */
       if (p && p.style.display !== "none") {   /* de la place en plus : la pose peut aller à la ligne */
         const lp = parseFloat(getComputedStyle(p).lineHeight) || lg, lignes = Math.max(1, Math.floor((fond - p.getBoundingClientRect().top) / lp + .01));
         p.style.maxHeight = lignes * lp + "px"; p.style.whiteSpace = lignes > 1 ? "normal" : "nowrap";
