@@ -127,24 +127,70 @@ html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54p
     if (doux.matches || !p.scrollTo) p.scrollTop = y; else p.scrollTo({ top: y, behavior: "smooth" });
   };
 
-  /* ---------- P-10 : la ligne du jour dit « Fermé » quand le salon est fermé ce jour-là ----------
-     20/12 (Marie : « le jour qui est fermé, dans le jour affiché en un jour, il se voit mal ; qu'il soit à côté de mardi 22 décembre
-     et qu'on écrive fermé à côté tout simplement ») : « Fermé » n'est plus en gris à droite à la place de « Personne », il est écrit
-     juste après la date, dans la couleur de l'appli. Vaut pour un jour fermé à la main (bloc « Fermé » de toute la journée) ET pour un
-     jour fermé dans ses horaires (dimanche…). Le mot « Fermé » en haut du grand bloc est caché : il est déjà à côté de la date.
-     À droite : le nombre de rendez-vous s'il y en a, rien sinon. */
+  /* ---------- P-10 / D351 (20/12, Marie : « la pause et les jours fermés se ressemblent trop » ; « fermé en grille unie… on comprend
+     bien que c'est fermé » ; « on pourrait pas écrire fermé ? », choix « B : à côté de la date » ; puis « le jour fermé, en Jour, se voit mal :
+     qu'on écrive fermé à côté de mardi 22 décembre tout simplement ») — maquette docs/preuves/pause-ferme-2012/ou-ecrire-ferme.html (B) :
+     · les rayures = SEULEMENT la pause (couleur d'appli, un peu plus foncée qu'avant) ;
+     · une journée fermée (bloc « Fermé » de toute la journée, verrou « 🔒 Journée fermée », ou jour où le salon n'ouvre jamais) ou complète
+       (maximum de clientes) = gris UNI, sans rayures ; un moment fermé (le matin…) = le même gris uni, avec son mot en petit ;
+     · vue Jour : à droite de la date, « 🔒 Fermé » ou « 🔒 Complet » dans la couleur de l'appli, à la place de « X rendez-vous » ;
+     · 3 jours et Semaine : « Fermé » / « Complet » en petit, centré en haut de la colonne du jour.
+     L'état se relit à chaque dessin : rouvrir la journée fait partir le mot tout de suite. */
   const ag0 = VUES.ag;
+  const CADJ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   const fermeH = j => { const h = (S.site && S.site.donnees && S.site.donnees.horaires) || (typeof brouillon === "function" && (brouillon() || {}).horaires) || []; return Array.isArray(h) && h.length === 7 && h[(j.getDay() + 6) % 7] === null; };
+  const estFerme = r => r && !r.cliente_id && r.statut !== "annule" && /^(Fermé|🔒 Journée fermée)/.test(r.titre || "");
+  const entier = r => new Date(r.fin) - new Date(r.debut) >= 20 * 36e5;
+  const rdvDe = id => (S.rdv || []).concat(S.tous || []).find(r => String(r.id) === String(id));
+  const etatJ = j => {
+    const k = window.__jcEtat ? window.__jcEtat(j) : "ouvert";
+    if (k === "ferme" || fermeH(j) || (S.rdv || []).concat(S.tous || []).some(r => estFerme(r) && entier(r) && memeJour(new Date(r.debut), j))) return "ferme";
+    return k === "complet" ? "complet" : "ouvert";
+  };
+  window.__etatJour = etatJ;
+  const MOT = { ferme: "Fermé", complet: "Complet" };
+  /* 3 jours et Semaine (et la semaine voisine qu'on fait glisser) : gris uni + le mot en haut de la colonne */
+  const colonnes3 = f => f.querySelectorAll(".av-col[data-av-j]").forEach(c => {
+    c.querySelectorAll(":scope>.x-fc").forEach(x => x.remove());
+    const e = etatJ(new Date(c.dataset.avJ));
+    c.classList.toggle("d351-f", e !== "ouvert");
+    c.querySelectorAll(".av-b.bloc:not(.perso)").forEach(b => { const r = b.dataset.rdv && rdvDe(b.dataset.rdv); b.classList.add(r && entier(r) ? "d351-plein" : "d351-part"); });
+    if (e !== "ouvert") c.insertAdjacentHTML("beforeend", `<div class="x-fc">${MOT[e]}</div>`);
+  });
+  (window.__voisinDeco = window.__voisinDeco || []).push(f => colonnes3(f));
   VUES.ag = function () { const h = ag0.apply(this, arguments);
-    try { const f = (S.rdv || []).some(r => !r.cliente_id && r.statut !== "annule" && /^(Fermé|🔒 Journée fermée)/.test(r.titre || "") && memeJour(new Date(r.debut), S.jour) && new Date(r.fin) - new Date(r.debut) >= 20 * 36e5) || fermeH(S.jour);
-      return f ? h.replace(/(<div class="k v9-jour")><b>([^<]*)<\/b><span>([^<]*)<\/span>/, (_, a, d, n) => `${a.slice(0, -1)} v9-jf"><b>${d}<em class="v9-ferme">Fermé</em></b><span>${n === "Personne" ? "" : `<i class="v9-lg">${n}</i><i class="v9-ct">${n.replace("rendez-vous", "rdv")}</i>`}</span>`) : h; } catch (e) { return h; } };
-  { const s = document.createElement("style");   /* sur une seule ligne, même en 320 : « 3 rdv » au lieu de « 3 rendez-vous » sur les petits écrans */
-    s.textContent = `#E .vue[data-p="ag"] .k.v9-jour b .v9-ferme{font-style:normal;font-weight:500;margin-left:.45em;color:var(--v-acc,#B5475E)}
-#E .vue[data-p="ag"] .k.v9-jf b,#E .vue[data-p="ag"] .k.v9-jf span{white-space:nowrap}
-#E .vue[data-p="ag"] .k.v9-jf span i{font-style:normal}#E .vue[data-p="ag"] .k.v9-jf .v9-ct{display:none}
-#E .vue[data-p="ag"] .k.v9-jf span{margin-left:10px}
-@media (max-width:374px){#E .vue[data-p="ag"] .k.v9-jf .v9-lg{display:none}#E .vue[data-p="ag"] .k.v9-jf .v9-ct{display:inline}html body #E .vue[data-p="ag"] .k.v9-jour.v9-jf b{font-size:17px!important}}
-#E .vue[data-p="ag"] .k.v9-jf~.pap .pr.fixp-ferme>b,#E .vue[data-p="ag"] .k.v9-jf~* .pr.fixp-ferme>b{visibility:hidden}`;
+    try {
+      const f = document.createElement("div"); f.innerHTML = h;
+      const p = f.querySelector(".pap");
+      if (p) {
+        const e = etatJ(new Date(S.jour));
+        p.classList.toggle("jc-ferme", e !== "ouvert");
+        p.querySelectorAll(":scope>.pr[data-rdv]").forEach(x => { const r = rdvDe(x.dataset.rdv); if (estFerme(r)) x.classList.add(entier(r) ? "d351-plein" : "d351-part"); });
+        const k = f.querySelector(".k.v9-jour");
+        if (k && e !== "ouvert") { k.classList.add("v9-jf"); const sp = k.querySelector("span"); if (sp) sp.outerHTML = `<em class="x-fe2">${CADJ}${MOT[e]}</em>`; }
+      }
+      colonnes3(f);
+      return f.innerHTML;
+    } catch (e) { console.warn(e); return h; } };
+  { const s = document.createElement("style");
+    const AG = 'html body #E#E .vue[data-p="ag"]', GRIS = "rgba(28,43,75,.075)";
+    s.textContent = `${AG} .pap.jc-ferme,${AG} .pap.jc-ferme .pl{background-image:none!important}
+${AG} .pap.jc-ferme .pl{background-color:rgba(28,43,75,.07)!important}
+${AG} .av-col.jc-ferme,${AG} .av-col.ferme,${AG} .av-col.d351-f{background-image:none!important;background-color:${GRIS}!important}
+${AG} .pap .pr.d351-plein,${AG} .av-g .av-b.bloc.d351-plein{background:transparent!important;box-shadow:none!important;border:0!important}
+${AG} .pap .pr.d351-plein>*,${AG} .av-g .av-b.bloc.d351-plein>*{visibility:hidden}
+${AG} .pap .pr.d351-part,${AG} .av-g .av-b.bloc.d351-part{background:${GRIS}!important;box-shadow:none!important;border:0!important}
+${AG} .pap .pr.d351-part>b,${AG} .av-g .av-b.bloc.d351-part,${AG} .av-g .av-b.bloc.d351-part *{color:rgba(28,43,75,.55)!important}
+${AG} .av-g .av-b.bloc.d351-part{text-align:center}
+${AG} .av-col.d351-f .av-b.bloc.d351-part>*{visibility:hidden}
+${AG} .av-col{position:relative}
+${AG} .x-fc{position:absolute;top:8px;left:0;right:0;text-align:center;font:500 10px/1.2 Jost,sans-serif;color:rgba(28,43,75,.55);pointer-events:none;z-index:1}
+${AG} .av-g3 .x-fc{font-size:12.5px}
+${AG} .k.v9-jour .x-fe2{display:inline-flex;align-items:center;gap:5px;flex:none;margin-left:10px;font:500 15px Jost,sans-serif!important;font-style:normal;color:var(--v-acc,#2F4C7A)!important;white-space:nowrap}
+${AG} .k.v9-jour .x-fe2 svg{width:15px;height:15px;flex:none}
+${AG} .k.v9-jf b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #E#E .v-pause:not(.v-pause-t),html body #E#E .v-pause.ps-gl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--v-acc,#2F4C7A) 14%,#fff) 0 7px,color-mix(in srgb,var(--v-acc,#2F4C7A) 28%,#fff) 7px 14px)!important}
+html body #E#E .av-pz,html body #E#E .av-pz.pz-tenu{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--v-acc,#2F4C7A) 14%,#fff) 0 5px,color-mix(in srgb,var(--v-acc,#2F4C7A) 30%,#fff) 5px 10px)!important}`;
     document.head.appendChild(s); }
 
   /* ---------- après chaque dessin ---------- */
