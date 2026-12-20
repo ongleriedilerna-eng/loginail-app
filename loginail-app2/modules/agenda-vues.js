@@ -425,8 +425,11 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
          prise : l'écriture garde toujours sa taille (toutes les cases pareilles) ; le nom passe en premier, puis l'heure, puis la pose. */
       const large = (t, k) => { if (!t || t.style.display === "none") return true; mesure.selectNodeContents(k || t); return mesure.getBoundingClientRect().width <= t.getBoundingClientRect().width + .3; };
       const N = nt && nm.dataset.l ? { L: nm.dataset.l, C: nm.dataset.c || nm.dataset.l, P: nm.dataset.pr || nm.dataset.l } : null;
-      const ecrit = k => { if (!N) return; const i = N.L.indexOf(" ");
-        nt.innerHTML = k === "L2" ? esc(N.L.slice(0, i)) + "<br>" + esc(N.L.slice(i + 1)) : esc(N[k]); };
+      /* 20/12 (Marie : « sur mon planning, elle y est et j'ai pas l'heure », Marie-Jeanne en Semaine) : un prénom trop large pour la colonne
+         ne fait plus partir l'heure ; il passe sur 2 lignes, coupé au trait d'union (« Marie- » puis « Jeanne »), sinon au milieu (« Car » puis « la ») */
+      const coupe2 = P => { const t = P.indexOf("-") + 1; if (t > 1 && t < P.length) return [P.slice(0, t), P.slice(t)]; const m = Math.ceil(P.length / 2); return P.length > 3 ? [P.slice(0, m), P.slice(m)] : null; };
+      const ecrit = k => { if (!N) return; const i = N.L.indexOf(" "), P2 = k === "P2" && coupe2(N.P);
+        nt.innerHTML = k === "L2" ? esc(N.L.slice(0, i)) + "<br>" + esc(N.L.slice(i + 1)) : P2 ? esc(P2[0]) + "<br>" + esc(P2[1]) : esc(N[k === "P2" ? "P" : k]); };
       /* 20/12 (Marie : « j'ai une cliente à 10h30, mais je sais pas quand est-ce que se finit ma cliente ») : comme la Pause, la case essaie
          d'abord « 10:30 – 12:00 » (sur 1 ligne, puis sur 2 : « 10:30 – » / « 12:00 »), puis seulement « 10:30 » si la place manque. */
       const d0 = hr ? (hr.dataset.d || (hr.dataset.d = hr.textContent)) : "", f0 = hr && hr.dataset.f;
@@ -435,30 +438,40 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       const rang = v => v.includes("F") ? 0 : v.includes("B") ? 1 : v.some(x => /^F/.test(x)) ? 2 : 3;
       let pris = !N;
       if (N) {
-        const i2 = N.L.indexOf(" ") > 0, V = [["h", "L", "p"], ["h", "L2", "p"], ["h", "L"], ["h", "L2"], ["h", "C"], ["h", "P"], ["u", "L"], ["u", "C"], ["u", "P"], ["L"], ["L2"], ["C"], ["P"]]
-          .filter(v => (i2 || !v.includes("L2")) && (!!hr || !(v.includes("h") || v.includes("u"))) && (!!p || !v.includes("p")))
+        const i2 = N.L.indexOf(" ") > 0, c2 = !!coupe2(N.P), V = [["h", "L", "p"], ["h", "L2", "p"], ["h", "L"], ["h", "L2"], ["h", "C"], ["h", "P"], ["h", "P2"], ["u", "L"], ["u", "C"], ["u", "P"], ["L"], ["L2"], ["C"], ["P"]]
+          .filter(v => (i2 || !v.includes("L2")) && (c2 || !v.includes("P2")) && (!!hr || !(v.includes("h") || v.includes("u"))) && (!!p || !v.includes("p")))
           .flatMap(v => v.includes("h") && f0 ? [[...v, "F"], [...v, "B"], [...v, "F2"], [...v, "F3"], v] : [v])
           .sort((x, y) => rang(x) - rang(y));   /* l'heure de fin passe avant la pose et le nom entier */
         const vus = new Set();
         for (const v of V) {
-          const k = v.find(x => !["h", "p", "u", "F", "F2", "F3", "B"].includes(x)), cle2 = v.filter(x => x !== k).join() + "|" + (k === "L2" ? "L2" : N[k]); if (vus.has(cle2)) continue; vus.add(cle2);   /* « Carla » = « Carla » : pas deux fois le même essai */
+          const k = v.find(x => !["h", "p", "u", "F", "F2", "F3", "B"].includes(x)), cle2 = v.filter(x => x !== k).join() + "|" + (k === "L2" || k === "P2" || k === "P" && v.includes("u") ? k : N[k]); if (vus.has(cle2)) continue; vus.add(cle2);   /* « Carla » = « Carla » : pas deux fois le même essai */
           if (hr) hr.style.display = v.includes("h") || v.includes("u") ? "" : "none"; c.classList.toggle("av-une", v.includes("u"));   /* « u » : l'heure et le nom sur la même ligne */
           if (p) p.style.display = v.includes("p") ? "" : "none";
           ecrit(k); heure(v.find(x => /^F/.test(x)) || ""); c.classList.toggle("av-fin", v.includes("B"));
-          if (large(hr) && large(nm, nt) && tient() && (!v.includes("u") || nm.getBoundingClientRect().width > 8)) { pris = true; break; }   /* « u » : le prénom doit vraiment avoir sa place à côté de l'heure */
+          if (large(hr) && (large(nm, nt) || v.includes("u") && k === "P" && nm.getBoundingClientRect().width > 22) && tient() && (!v.includes("u") || nm.getBoundingClientRect().width > 8)) { pris = true; break; }   /* 20/12 (Marie-Jeanne) : sur une ligne, l'heure avant un prénom entier : « 14:00 Marie-J… » */   /* « u » : le prénom doit vraiment avoir sa place à côté de l'heure */
+        }
+        /* 20/12 (Marie-Jeanne) : le prénom ne tient pas en largeur, même coupé : l'heure reste quand même, le prénom finit par « … »
+           (« Anne- » / « Charlo… », ou « Marie… » dans une case de 2 lignes) ; le prénom entier : en touchant la case */
+        if (!pris && hr) {
+          for (const v of [["P2", "B"], ["P2"], ["P", "B"], ["P"]]) { if (v[0] === "P2" && !c2) continue;
+            hr.style.display = ""; if (p) p.style.display = "none"; c.classList.remove("av-une");
+            ecrit(v[0]); heure(""); c.classList.toggle("av-fin", v.includes("B"));
+            if (large(hr) && tient() && nm.getBoundingClientRect().width > 8) { pris = true; break; } }
+          if (!pris) c.classList.remove("av-fin");
         }
         if (!pris) {   /* rien ne tient en hauteur (case très basse) : une seule ligne, le nom le plus complet qui tient en largeur ;
                           trop étroit même pour le prénom : s'il y a 2 lignes, il est coupé en deux moitiés égales (« Car » puis « la »,
                           « Cam » puis « ille », comme l'iPhone qui passe à la ligne au milieu d'un mot), sinon « … » */
           if (p) p.style.display = "none"; heure(""); c.classList.remove("av-fin");
           /* 20/12 (Marie) : même dans une case très basse, l'heure passe devant le prénom sur la même ligne (« 10:00 Audrey ») si la largeur le permet */
-          const une = !!hr && (c.classList.add("av-une", "av-bas"), hr.style.display = "", ["L", "C", "P"].some(k => { ecrit(k); return large(hr) && large(nm, nt) && nm.getBoundingClientRect().width > 8; }));
+          const une = !!hr && (c.classList.add("av-une", "av-bas"), hr.style.display = "", (["L", "C", "P"].some(k => { ecrit(k); return large(hr) && large(nm, nt) && nm.getBoundingClientRect().width > 8; })
+            || (ecrit("P"), large(hr) && nm.getBoundingClientRect().width > 22)));   /* 20/12 (Marie-Jeanne) : un prénom trop long garde l'heure devant lui, « 14:00 Marie-J… » */
           if (!une) { c.classList.remove("av-une", "av-bas"); if (hr) hr.style.display = "none"; }
           if (!une && !["L", "C", "P"].some(k => { ecrit(k); return large(nm, nt); })) {
             ecrit("P");
             const ln = parseFloat(getComputedStyle(nm).lineHeight) || lg, lignes = Math.floor((fond - nm.getBoundingClientRect().top) / ln + .01);
-            const P = N.P, m2 = Math.ceil(P.length / 2);
-            if (lignes >= 2 && P.length > 3) { nt.innerHTML = esc(P.slice(0, m2)) + "<br>" + esc(P.slice(m2)); if (!large(nm, nt)) ecrit("P"); }   /* même la moitié dépasse : « … » */
+            const P2 = coupe2(N.P);
+            if (lignes >= 2 && P2) { ecrit("P2"); if (!large(nm, nt)) ecrit("P"); }   /* même la moitié dépasse : « … » */
           }
         }
       } else {   /* pas de nom (case sans cliente ni titre) : comme avant */
