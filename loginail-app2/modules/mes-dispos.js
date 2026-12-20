@@ -94,6 +94,7 @@
        (placée comme sur le site, voir PS.place plus haut : ce sont exactement celles que le site refuserait à cause de la pause). */
     const L = (tout ? chaque : colle)(ouv, fin, dur, deja > ouv ? [[ouv, deja]] : [], R);
     L.hors = new Set(pd != null && pf > pd ? L.filter(t => t < pf && t + dur > pd) : []);
+    L.pz = pd != null && pf > pd ? [pd, pf] : null;   /* 20/12 : la pause du jour, dessinée et déplaçable (plus bas, « la pause se déplace ici aussi ») */
     return L;
   }
   /* 29/11 (Marie : « il faut qu'on puisse avoir toutes les dispos et horaires sans avoir à choisir pose américaine ou autre » ; version B choisie :
@@ -113,7 +114,7 @@
     auj.setHours(0, 0, 0, 0);
     D.auj = auj; D.L = [];
     const occ = D.dep ? D.occ.filter(o => !(o[2] && o[2].id === D.dep.id)) : D.occ;   /* 29/11 : en « Déplacer », sa propre place compte comme libre */
-    for (let i = 0; i < HORIZON; i++) { const d = plusJours(auj, i), t = LIBRES(d, dur(), occ, hor, now, toutes()); D.L.push({ d, i, t, h: t.hors }); }
+    for (let i = 0; i < HORIZON; i++) { const d = plusJours(auj, i), t = LIBRES(d, dur(), occ, hor, now, toutes()); D.L.push({ d, i, t, h: t.hors, pz: t.pz }); }
   }
   const cle = (d, t) => +d + ":" + t;
   /* par tranches : au-delà de 1 000 lignes, le serveur ne rend pas tout et une heure prise semblerait libre */
@@ -300,6 +301,12 @@
     return `<span>${k === 0 ? `Aujourd’hui, ${j} ${le}` : k === 1 ? `Demain, ${j} ${le}` : `${j[0].toUpperCase() + j.slice(1)} ${le}`}</span>`;
   };
   const squelette = () => D.etat === "charge" && !D.pret;
+  /* 20/12 (Marie : « il faut que je puisse déplacer ma pause si j'ai besoin dans toutes mes dispos ») : la pause du jour, une bande rayée
+     derrière ses heures vert clair (elles restent dessus et se touchent comme avant) ; RESTER APPUYÉE 0,4 s dessus (sur la bande ou sur une
+     heure vert clair) = elle se soulève et suit le doigt, comme dans le Planning (pause-souple.js). Pas sur un jour passé ni dans « Déplacer ». */
+  const pzBande = (d, j, ferme, H0) => { if (!j || !j.pz || ferme || D.dep || !window.PS || squelette()) return "";
+    const [a, b] = j.pz;
+    return `<div class="md-pzb" data-d="${+d}" data-a="${a}" data-z="${b - a}" aria-label="Ta pause, ${hh(a)} – ${hh(b)} : reste appuyée puis glisse pour la déplacer" style="top:${(a / 60 - H0) * H}px;height:${(b - a) / 60 * H}px"><span>Pause</span></div>`; };
   function grille() {
     /* 18/12 : plus de « Je regarde ton agenda… » sur une page vide : pendant la 1re lecture, la grille est déjà là (jours, heures), sans rien dedans (sq) */
     if (D.etat === "erreur") return '<div class="md-vide" role="alert">Je n’arrive pas à lire ton agenda. Vérifie ta connexion.<button class="md-lien" data-md="encore">Réessayer</button></div>';
@@ -316,7 +323,7 @@
       const tj = fj && +d >= +D.auj ? ` data-md="jour" data-d="${+d}" role="button" tabindex="0" aria-label="${nomJour(d)} : fermer ou rouvrir ce jour"` : "";
       const T = j ? j.t.filter(garde) : [];
       const P = D.dep ? choisies().filter(x => x.perso && memeJour(x.d, d) && !T.includes(x.t)) : [];
-      return `<div class="md-cj${ferme ? " gris" : ""}"><div class="md-cjt${auj ? " auj" : ""}${D.n === 1 ? " long" : ""}"${tj}>${teteJour(d, auj)}</div><div class="md-cjc" style="height:${(H1 - H0) * H}px">${Array.from({ length: H1 - H0 }, (_, i) => `<i style="top:${i * H}px"></i>`).join("")}${pris(d, H0, H1)}${T.map(t => {
+      return `<div class="md-cj${ferme ? " gris" : ""}"><div class="md-cjt${auj ? " auj" : ""}${D.n === 1 ? " long" : ""}"${tj}>${teteJour(d, auj)}</div><div class="md-cjc" style="height:${(H1 - H0) * H}px">${Array.from({ length: H1 - H0 }, (_, i) => `<i style="top:${i * H}px"></i>`).join("")}${pris(d, H0, H1)}${pzBande(d, j, ferme, H0)}${T.map(t => {
         const on = D.sel.has(cle(j.d, t)), hs = j.h && j.h.has(t);
         return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${hs ? " md-midi" : ""}${hb / 60 * H < 20 ? " mini" : ""}${hb / 60 * H < 15 ? " micro" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}${hs ? ", pendant ta pause, pas sur le site" : ""}" style="top:${(t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}${P.map(x => `<button data-md="perso-x" class="md-bl on md-perso" aria-label="Nouvelle heure : ${nomJour(d)} à ${hh(x.t)}" style="top:${Math.max(0, x.t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(x.t)}</button>`).join("")}</div></div>`;
     }).join("") + "</div>";
@@ -772,11 +779,10 @@
     const d = new Date(r.debut), t = d.getHours() * 60 + d.getMinutes(), vj = `${d.getFullYear()}-${p2d(d.getMonth() + 1)}-${p2d(d.getDate())}`, vh = `${p2d(d.getHours())}:${p2d(d.getMinutes())}`;
     ouvre(`<h3>${r.cliente_id ? "Déplacer le rendez-vous" : "Déplacer ce créneau"}</h3><div class="sous dq-sous">${esc(nomRdv(r))}${titreRdv(r) && r.cliente_id ? " · " + esc(titreRdv(r)) : ""}<br>prévu ${jCourt(d)} à ${hh(t)}</div>
       <div class="dq" data-v0="${vj} ${vh}">
-        <label class="dq-l"><span>Jour</span><span class="dq-chip"><b class="dq-jt">${jCourt(d)}</b><input id="dc-j" type="date" value="${vj}" aria-label="Nouveau jour"></span></label>
-        <label class="dq-l"><span>Heure</span><span class="dq-chip"><b class="dq-ht">${hh(t)}</b><input id="dc-h" type="time" step="900" value="${vh}" aria-label="Nouvelle heure"></span></label>
+        <div class="dq-l"><span>Quand</span><span class="dq-2"><label class="dq-chip"><b class="dq-jt">${jCourt(d)}</b><input id="dc-j" type="date" value="${vj}" aria-label="Nouveau jour"></label><label class="dq-chip"><b class="dq-ht">${hh(t)}</b><input id="dc-h" type="time" step="900" value="${vh}" aria-label="Nouvelle heure"></label></span></div>
       </div>
       <button class="btn dq-ok" data-a="decaler-ok" data-id="${r.id}" disabled>Déplacer</button>
-      ${horaires().some(ouvert) ? `<div class="dq-ou" aria-hidden="true">ou</div><button class="btn clair dq-ag" data-dq="agenda" data-id="${r.id}">${IC_AG}<span>Choisir dans mon agenda</span></button>` : ""}`);
+      ${horaires().some(ouvert) ? `<button class="btn clair dq-ag" data-dq="agenda" data-id="${r.id}">${IC_AG}<span>Choisir dans mon agenda</span></button>` : ""}`);
   }
   /* le jour ou l'heure changés : les pastilles et le bouton le disent (« Déplacer au ven. 18 déc. à 10h ») */
   function dqMaj() {
@@ -1123,11 +1129,11 @@ html body #E#E .md.page .md-pr{border-radius:4px;background:#F3F5F8;box-shadow:n
 /* D306 (Marie : « le carré avec les prénoms des clientes, ses rendez-vous perso, faut qu'ils aient la même couleur que son appli de base ») :
    clientes ET perso dans leur couleur du Planning (--cp, couleurs-presta.js ; sans : la couleur de l'appli comme le Planning), écriture bleu nuit,
    SANS trait à gauche (Marie : « je sais pas pourquoi tu m'as mis des traits devant ») ; le cadenas des perso reste (perso-visible.js) */
-html body #E#E#E#E#E#E .md.page .md-pr:not(.bloc):not(.ici){background:var(--cp,var(--rv-fonce,color-mix(in srgb,var(--v-acc,#2F4C7A) 32%,#fff)))!important;box-shadow:none!important;padding-left:6px;border-radius:5px!important}
-html body #E#E#E#E#E#E .md.page .md-pr.perso[style*="--cp"]{background:var(--cp)!important}
+html body #E#E#E#E#E#E .md.page .md-pr:not(.bloc):not(.ici),html body #E#E#E#E#E#E .md.dep .md-pr:not(.bloc):not(.ici){background:var(--cp,var(--rv-fonce,color-mix(in srgb,var(--v-acc,#2F4C7A) 32%,#fff)))!important;box-shadow:none!important;padding-left:6px;border-radius:5px!important}
+html body #E#E#E#E#E#E .md.page .md-pr.perso[style*="--cp"],html body #E#E#E#E#E#E .md.dep .md-pr.perso[style*="--cp"]{background:var(--cp)!important}
 html body #E#E .md.page .md-pr.bas{justify-content:flex-start}
-html body #E#E#E#E#E#E .md.page .md-pr:not(.bloc):not(.ici) b{color:var(--rv-txt,#1F2B40)!important;font-weight:600}
-html body #E#E#E#E#E#E .md.page .md-pr:not(.bloc):not(.ici) small{color:color-mix(in srgb,var(--rv-txt,#1F2B40) 72%,transparent)!important}
+html body #E#E#E#E#E#E .md.page .md-pr:not(.bloc):not(.ici) b,html body #E#E#E#E#E#E .md.dep .md-pr:not(.bloc):not(.ici) b{color:var(--rv-txt,#1F2B40)!important;font-weight:600}
+html body #E#E#E#E#E#E .md.page .md-pr:not(.bloc):not(.ici) small,html body #E#E#E#E#E#E .md.dep .md-pr:not(.bloc):not(.ici) small{color:color-mix(in srgb,var(--rv-txt,#1F2B40) 72%,transparent)!important}
 html body #E#E .md.page .md-bl{border-radius:4px!important}
 html body #E#E .md-barre{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:7;display:flex;height:62px;padding:6px;box-sizing:border-box;border-radius:31px;background:rgba(255,255,255,.82);border:.8px solid rgba(0,0,0,.08);box-shadow:0 8px 28px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.04);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
 html body #E#E .md-barre button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0!important;border-radius:22px;color:var(--n9-nuit,#1C2B4B);transition:background .15s,transform .12s,opacity .15s}
@@ -1222,7 +1228,10 @@ html body #E#E .feuille .dq.on .dq-chip{color:var(--v-acc,#2F4C7A)}
 html body #E#E .feuille .dq-chip:active{background:rgba(118,118,128,.22)}
 html body #E#E .feuille .dq-chip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}
 html body #E#E .feuille .dq-ok{margin-top:14px}
-html body #E#E .feuille .dq-ou{margin:14px 0 2px;text-align:center;font-size:13px;color:var(--gris)}
+/* 20/12 (Marie : « j'aime pas que jour et heure soient pas sur une ligne. Et enlève le « ou », ça sert à rien ») : UNE ligne « Quand », le jour et l'heure côte à côte
+   (comme « Début » dans le Calendrier de l'iPhone) ; plus de « ou » entre les deux boutons */
+html body #E#E .feuille .dq-2{display:flex;align-items:center;gap:6px;min-width:0}
+html body #E#E .feuille .dq-ag{margin-top:10px}
 html body #E#E .feuille .dq-ag{gap:8px}
 html body #E#E .feuille .dq-ag svg{flex:none}
 @media (prefers-reduced-motion:reduce){html body #E#E .feuille .dq-chip{transition:none}}
@@ -1262,6 +1271,81 @@ html body #E#E#E .md.page.menu-on .md-presta::after{transform:rotate(180deg)}
 html body #E#E#E .md.page .md-choisi{grid-column:1;font-size:14.5px;line-height:20px;min-height:20px}
 html body #E#E#E .md.page .md-noter{grid-column:2}
 @media (prefers-reduced-motion:reduce){html body #E#E#E .md.page .md-presta::after{transition:none}}
-@media (prefers-reduced-motion:reduce){html.v9 body #E#E.v9-md.fe .feuille.md-page{animation:none!important}html.v9 body #E#E.v9-md:not(.fe) .feuille.md-page{transition:none!important}html body #E#E .md.page .md-bl.md-pop{animation:none}}`;
+@media (prefers-reduced-motion:reduce){html.v9 body #E#E.v9-md.fe .feuille.md-page{animation:none!important}html.v9 body #E#E.v9-md:not(.fe) .feuille.md-page{transition:none!important}html body #E#E .md.page .md-bl.md-pop{animation:none}}
+/* 20/12 : la pause du jour dans Mes dispos (rayée à la couleur de l'appli, comme la pause du Planning), derrière les heures vert clair qui restent dessus */
+#E .md-pzb{position:absolute;left:0;right:0;z-index:0;display:flex;align-items:flex-start;justify-content:center;border-radius:5px;box-sizing:border-box;
+  background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--v-acc,#2F4C7A) 10%,#fff) 0 5px,color-mix(in srgb,var(--v-acc,#2F4C7A) 18%,#fff) 5px 10px);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--v-acc,#2F4C7A) 30%,transparent);color:var(--v-acc,#2F4C7A);font:500 10.5px/1 Jost,sans-serif;padding-top:3px;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:grab;transition:transform .24s cubic-bezier(.2,.9,.25,1),box-shadow .2s ease,scale .22s ease}
+#E .md-pzb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 2px}
+#E .md-cjc>.md-bl,#E .md-cjc>.md-pr{z-index:1}
+#E .md-cjc>.md-bl.md-midi{left:4px;right:4px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#E .md-pzb.tenu{z-index:5;cursor:grabbing;scale:1.04;transition:scale .22s cubic-bezier(.3,1.5,.5,1),box-shadow .22s ease;align-items:center;padding-top:0;font-weight:600;font-variant-numeric:tabular-nums;
+  box-shadow:0 10px 22px -8px rgba(28,43,75,.45),0 0 0 1.5px var(--v-acc,#2F4C7A)}
+#E .md-pzb.sur{opacity:.6}
+@media (prefers-reduced-motion:reduce){#E .md-pzb,#E .md-pzb.tenu{transition:none;scale:1}}
+`;
+
+  /* ---------- 20/12 : la pause se déplace ici aussi (Marie : « il faut que je puisse déplacer ma pause si j'ai besoin dans toutes mes dispos ») ----------
+     Comme dans le Planning : rester appuyée 0,4 s sur la bande « Pause » (ou une heure vert clair) → elle se soulève (vibration), suit le doigt
+     vers le haut ou le bas (freinée au-delà des horaires), ses heures suivent au quart d'heure, EN GRAND au-dessus du pouce (glisse-bulle.js) ;
+     lâchée, elle va à la place libre la plus proche (PS.libres, aucune cliente dessous) et c'est gardé pour ce jour-là (PS.pose → son site, le Planning).
+     Les heures libres se recalculent aussitôt. Un toucher court = choisir l'heure, comme avant ; bouger avant 0,4 s = changer de semaine. */
+  { const TENIR = 400, BOUGE = 8, vd = k => { try { window.vibreDeplace && window.vibreDeplace(k); } catch (_) {} };
+    const GI = i => { try { window.__glisseInfo && window.__glisseInfo(i); } catch (_) {} };
+    const JRS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+    const aJ = (j, m) => { const x = new Date(j); x.setHours(0, 0, 0, 0); x.setMinutes(Math.round(m)); return x; };
+    const caou = d => Math.sign(d) * (Math.abs(d) * 60 * .55) / (60 + .55 * Math.abs(d));
+    let G = null, avale = 0;
+    const lache = (e, annule) => { if (!G || (e && e.pointerId !== G.id)) return; clearTimeout(G.tm); const g = G; G = null; window.__mdPauseTenue = false;
+      if (!g.on) return;
+      if (e) { e.stopPropagation(); e.preventDefault(); } avale = glisse = Date.now(); GI(null);   /* glisse : le clic qui suit ne choisit pas l'heure (écouteur sur window, avant celui-ci) */
+      g.b.classList.remove("tenu", "sur"); g.cache.forEach(x => { x.style.visibility = ""; });
+      const remet = () => { g.b.style.transform = ""; g.b.innerHTML = "<span>Pause</span>"; };
+      if (annule || !g.bouge || !g.V.length || g.s === g.a) { remet(); vd(g.bouge && !g.V.length ? "non" : "lache");
+        if (g.bouge && !g.V.length && typeof dit === "function") dit("Pas d'autre place libre pour ta pause ce jour-là"); return; }
+      g.b.style.transform = `translateY(${(g.s - g.a) / 60 * H}px)`;
+      if (!PS.pose(g.j, g.s)) { vd("non"); remet(); return; }
+      vd("pose"); if (typeof dit === "function") dit(`Ta pause : ${hh(g.s)} – ${hh(g.s + g.z)} ✓`);
+      setTimeout(() => { if (!D || !D.occ) return; pose(D, D.occ); dessine(); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 240); };
+    document.addEventListener("pointerdown", e => {
+      if (!ouverte() || (e.pointerType === "mouse" && e.button)) return;
+      const t = e.target.closest && e.target.closest(".fc .md .md-pzb, .fc .md .md-bl.md-midi"); if (!t) return;
+      const col = t.closest(".md-cjc"), b = col && col.querySelector(".md-pzb"); if (!b) return;
+      if (G) lache(null, true);
+      const j = new Date(+b.dataset.d), h = PS.hor(j), g = PS.regleJ(h, j); if (!g) return;
+      const d0 = +j, R = (D.occ || []).filter(o => o[1] > d0 && o[0] < d0 + 864e5).map(o => [(o[0] - d0) / 6e4, (o[1] - d0) / 6e4]);
+      const a = +b.dataset.a, z = +b.dataset.z;
+      G = { b, col, j, id: e.pointerId, x0: e.clientX, y0: e.clientY, a, z, s: a, t: a, R, V: PS.libres(h, R, j), lo: Math.ceil(g.ouv / PS.quart) * PS.quart, hi: g.fer - z, on: false, bouge: false, vu: null, cache: [] };
+      G.tm = setTimeout(() => { if (!G || G.b !== b || !b.isConnected) return; G.on = true; window.__mdPauseTenue = true;
+        G.cache = [...col.querySelectorAll(".md-bl.md-midi")]; G.cache.forEach(x => { x.style.visibility = "hidden"; });
+        b.classList.add("tenu"); b.innerHTML = `<span>${hh(a)} – ${hh(a + z)}</span>`; vd("prend");
+        GI({ el: b, deb: aJ(j, a), fin: aJ(j, a + z), x: G.x0, y: G.y0, nom: "Ta pause", ligne2: JRS[j.getDay()] + "\u00a0" + j.getDate() });
+        try { b.setPointerCapture(G.id); } catch (x) {} }, TENIR);
+    }, true);
+    document.addEventListener("pointermove", e => {
+      if (!G || e.pointerId !== G.id) return;
+      const dy = e.clientY - G.y0;
+      if (!G.on) { if (Math.hypot(e.clientX - G.x0, dy) > BOUGE) { clearTimeout(G.tm); G = null; } return; }
+      e.preventDefault(); e.stopPropagation();
+      if (!G.bouge && Math.abs(dy) < 4) return; G.bouge = true;
+      let t = G.a + dy / H * 60;
+      if (t < G.lo) t = G.lo + caou(t - G.lo); else if (t > G.hi) t = G.hi + caou(t - G.hi);
+      G.t = t; G.b.style.transform = `translateY(${(t - G.a) / 60 * H}px)`;
+      const q = Math.max(G.lo, Math.min(G.hi, Math.round(t / PS.quart) * PS.quart)), V = G.V;
+      G.s = V.length ? V.reduce((x, v) => Math.abs(v - t) < Math.abs(x - t) ? v : x, V[0]) : G.a;
+      const r = PS.touche(q, G.z, G.R) && (D.occ || []).find(o => { const d0 = +G.j; return (o[0] - d0) / 6e4 < q + G.z && (o[1] - d0) / 6e4 > q; });
+      const qui = r && r[2] ? (r[2].cliente_id ? String(nomRdv(r[2])).split(" ")[0] + " est là" : "Plus de place libre") : "";
+      GI({ el: G.b, deb: aJ(G.j, q), fin: aJ(G.j, q + G.z), x: e.clientX, y: e.clientY, non: !!r, nom: "Ta pause", ligne2: qui || JRS[G.j.getDay()] + "\u00a0" + G.j.getDate() });
+      if (q === G.vu) return; if (G.vu != null) vd(r ? "non" : "cran"); G.vu = q;
+      G.b.classList.toggle("sur", !!r); G.b.innerHTML = `<span>${r ? esc(qui) : hh(q) + " – " + hh(q + G.z)}</span>`;
+    }, { capture: true, passive: false });
+    document.addEventListener("touchmove", e => { if (G && G.on && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
+    document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(".fc .md .md-pzb, .fc .md .md-bl.md-midi")) e.preventDefault(); }, true);
+    document.addEventListener("pointerup", e => lache(e), true);
+    document.addEventListener("pointercancel", e => lache(e, true), true);
+    /* le « clic » qui suit le glissé ne choisit pas une heure */
+    document.addEventListener("click", e => { if (Date.now() - avale < 450 && e.target.closest && e.target.closest(".fc .md .md-liste")) { e.stopPropagation(); e.preventDefault(); } }, true);
+  }
   document.head.appendChild(st);
 })();

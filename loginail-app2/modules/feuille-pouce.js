@@ -1,0 +1,93 @@
+/* Loginail · 20/12 (Marie : « mon message de relance il s'en va mal quand je glisse le pouce ; tout ce qui s'ouvre, rappel SMS, SMS d'anniversaire,
+   avis Google… quand je glisse le pouce et que je tiens, ça se tient ; que ça ne ferme pas d'un coup, qu'on ait une retenue ») :
+   LA fenêtre commune de l'appli (.feuille, ouverte par ouvre() dans app2.js) se tire maintenant comme les feuilles de l'iPhone.
+   Avant : elle ne bougeait pas sous le pouce, et dès 90 px vers le bas elle se fermait d'un coup (app2.js, ancien touchmove, enlevé).
+   Maintenant (mêmes réglages que feuille-tirable.js, compétences gestures + apple-design) :
+   - elle suit le pouce 1 pour 1, là où on l'a attrapée, et le voile s'éclaircit avec elle ; on tient = elle tient ;
+   - vers le haut elle résiste (élastique) ;
+   - on lâche assez bas (30 % de sa hauteur, 140 px au plus) OU d'un geste rapide vers le bas → elle part à la vitesse du pouce ;
+     sinon elle remonte, vite, sans rebond ; on peut la rattraper en route ;
+   - quand elle défile (longue fenêtre), on la tire seulement quand elle est tout en haut ;
+   - un glissé de côté, une case où l'on écrit, un interrupteur ou tout ce qui a son propre geste (touch-action) ne la tire pas ;
+   - un glissé qui part sur un bouton n'appuie pas dessus ;
+   - « Réduire les animations » : le pouce est suivi, au lâcher pas de ressort.
+   Fermée au pouce, elle passe par fermeOuRetour() (comme avant) : Modifier → revient au rendez-vous, rendez-vous ouvert depuis une fiche → revient à la fiche
+   (fiche.js lit window.__fermeDoigt). */
+(function () {
+  if (typeof E === "undefined" || !E) return;
+  const doux = matchMedia("(prefers-reduced-motion: reduce)");
+  const elastique = (d, dim) => (d * dim * .55) / (dim + .55 * Math.abs(d));
+  const W = 16;   /* ressort sans rebond (amortissement critique, ~0,35 s) */
+  const F = () => E.querySelector(".feuille"), V = () => E.querySelector(":scope>.voile");
+  const ouverte = () => E.classList.contains("fe");
+  let y = 0, anim = 0, G = null, avale = 0, sort = false;
+  const H = () => { const f = F(); return (f && f.offsetHeight) || 1; };
+  const fixe = (el, p, val) => { if (el) { if (val === "") el.style.removeProperty(p); else el.style.setProperty(p, val, "important"); } };
+  const pose = ny => { y = ny; const f = F(), v = V();
+    fixe(f, "transform", `translateY(${ny.toFixed(2)}px)`);
+    fixe(v, "opacity", String(Math.max(0, Math.min(1, 1 - Math.max(0, ny) / H())))); };
+  const lu = () => { try { const m = new DOMMatrixReadOnly(getComputedStyle(F()).transform); return m.m42 || 0; } catch (e) { return y; } };
+  const prend = () => { cancelAnimationFrame(anim); anim = 0; const ny = lu(); fixe(F(), "transition", "none"); fixe(V(), "transition", "none"); pose(ny); };
+  /* tout rendre aux règles de la page (ouverte : à sa place ; fermée : en bas) sans saut */
+  const range = (douce) => { cancelAnimationFrame(anim); anim = 0; const f = F(), v = V(); y = 0;
+    if (douce) { fixe(f, "transition", ""); fixe(v, "transition", ""); fixe(f, "transform", ""); fixe(v, "opacity", ""); return; }
+    fixe(f, "transform", ""); fixe(v, "opacity", ""); if (f) void f.offsetHeight;
+    requestAnimationFrame(() => { fixe(f, "transition", ""); fixe(v, "transition", ""); }); };
+  const ressort = (cible, vit, apres, bord) => {
+    cancelAnimationFrame(anim); const x0 = y - cible, v0 = vit, t0 = performance.now();
+    const pas = now => { const t = (now - t0) / 1000, e = Math.exp(-W * t), x = cible + (x0 + (v0 + W * x0) * t) * e, vv = (v0 - W * (v0 + W * x0) * t) * e;
+      if ((bord != null && x >= bord) || (Math.abs(x - cible) < .5 && Math.abs(vv) < 8)) { anim = 0; pose(bord != null ? bord : cible); apres(); return; }
+      pose(x); anim = requestAnimationFrame(pas); };
+    anim = requestAnimationFrame(pas); };
+  /* sortie au pouce : la fenêtre quitte l'écran, PUIS on ferme (ou on revient à la fenêtre d'avant) */
+  const part = vit => {
+    const fin = () => { sort = true; window.__fermeDoigt = true;
+      try { if (typeof fermeOuRetour === "function") fermeOuRetour(); else E.classList.remove("fe"); }
+      finally { setTimeout(() => { window.__fermeDoigt = false; }); }
+      setTimeout(() => { sort = false; });
+      /* fermée : on rend la main aux règles (elle est déjà en bas, aucun saut) ; une autre fenêtre est revenue : elle remonte du bas */
+      if (!ouverte()) range(false); else range(true); };
+    if (doux.matches) { fin(); return; }
+    ressort(H() + 80, Math.max(vit, 0), fin, H()); };
+  const remonte = vit => { if (doux.matches) { range(true); return; } ressort(0, vit, () => range(false)); };
+
+  /* ce qui a son propre geste ou où l'on écrit : on n'y touche pas */
+  const aSonGeste = (t, f) => { for (let n = t; n && n !== f; n = n.parentElement) {
+      if (n.matches && n.matches("input,textarea,select,[contenteditable],.idx,.md-liste,.sw,[role=switch]")) return true;
+      const ta = getComputedStyle(n).touchAction; if (ta === "none" || ta === "pan-x" || ta === "pinch-zoom") return true; }
+    return false; };
+  const defile = (f, t) => { for (let n = t; n && n !== E; n = n.parentElement) { if (n.scrollTop > 0) return true; if (n === f) break; } return false; };
+
+  const debut = (cx, cy, t) => { const f = F(); G = null;
+    if (!ouverte() || !f || !t || !f.contains(t) || sort) return;
+    if (anim) { prend(); G = { x: cx, y: cy, on: true, base: cy - y, h: [], t }; return; }   /* on la rattrape en plein vol */
+    if (aSonGeste(t, f)) return;
+    G = { x: cx, y: cy, on: false, h: [], t }; };
+  const bouge = (cx, cy, e) => { if (!G) return; const dx = cx - G.x, dy = cy - G.y, f = F();
+    if (!f || !ouverte()) { G = null; return; }
+    if (!G.on) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (e.defaultPrevented || Math.abs(dx) > Math.abs(dy) || dy < 0 || defile(f, G.t)) { G = null; return; }   /* de côté, vers le haut, ou la fenêtre défile : on la laisse */
+      prend(); G.on = true; G.base = G.y - y; }   /* elle reste sous le point où le pouce l'a prise */
+    if (e.cancelable) e.preventDefault(); e.stopPropagation();
+    const d = cy - G.base; pose(d >= 0 ? d : -elastique(-d, H()));
+    const t = performance.now(); G.h.push([t, y]); while (G.h.length > 2 && t - G.h[0][0] > 100) G.h.shift(); };
+  const lache = () => { const g = G; G = null; if (!g || !g.on) return; avale = Date.now();
+    const t = performance.now(), h = g.h.filter(p => t - p[0] < 100);   /* pouce resté immobile avant de lâcher = pas d'élan : elle reste où on décide */
+    const vit = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / Math.max(1, h[h.length - 1][0] - h[0][0]) * 1000 : 0;
+    if (vit > 450 || (y > Math.min(H() * .3, 140) && vit > -200)) part(vit); else remonte(Math.min(vit, 0)); };
+
+  /* au doigt (iPhone) */
+  E.addEventListener("touchstart", e => { if (e.touches.length !== 1) { if (G && G.on) lache(); G = null; return; } debut(e.touches[0].clientX, e.touches[0].clientY, e.target); }, { passive: true });
+  E.addEventListener("touchmove", e => { if (G && e.touches.length === 1) bouge(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
+  E.addEventListener("touchend", lache); E.addEventListener("touchcancel", lache);
+  /* à la souris (ordinateur, format téléphone) */
+  E.addEventListener("mousedown", e => { if (!e.button && !("ontouchstart" in window && e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) debut(e.clientX, e.clientY, e.target); });
+  addEventListener("mousemove", e => { if (G && e.buttons === 1) bouge(e.clientX, e.clientY, e); }, true);
+  addEventListener("mouseup", () => { if (G) lache(); }, true);
+  /* après un glissé, le « clic » qui suit n'appuie pas sur un bouton de la fenêtre (ni sur le voile) */
+  E.addEventListener("click", e => { if (Date.now() - avale < 400) { e.stopPropagation(); e.preventDefault(); avale = 0; } }, true);
+  /* fermée ou rouverte par autre chose (×, voile, Enregistrer…) pendant un geste ou un ressort : on arrête tout et on rend la main aux règles */
+  let avant = ouverte();
+  new MutationObserver(() => { const o = ouverte(); if (o === avant) return; avant = o; if (sort) return;
+    if (G || anim || F() && F().style.transform) { G = null; range(true); } }).observe(E, { attributes: true, attributeFilter: ["class"] });
+})();

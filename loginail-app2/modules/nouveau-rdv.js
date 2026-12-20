@@ -963,7 +963,11 @@
     if (rt && V && V.retourFiche != null && typeof feuilleCliente === "function") { stop(e); feuilleCliente(V.retourFiche); return; }
     const s5 = t.closest('#E .feuille [data-s5="rdv"], #E .feuille [data-s5="perso"]');
     if (s5) { const q = E.querySelector('.feuille [data-s5="quart"].on'), m = q ? +q.dataset.m : null; if (m == null) return;
-      stop(e); ouvrir("heure", S.jour, m); if (s5.dataset.s5 === "perso") { V.perso = true; dessine(); } return; }
+      stop(e); ouvrir("heure", S.jour, m); if (s5.dataset.s5 === "perso") { V.perso = true; dessine(); return; }
+      /* 20/12 (Marie : « quand je clique sur un jour et une heure et que j'appuie sur Nouveau rdv, que ça me mette direct le clavier pour écrire dans "Tape son prénom" ») :
+         comme le « + » (15/12) : le curseur va dans le champ PENDANT le toucher, sinon l'iPhone refuse d'ouvrir le clavier */
+      const ch = E.querySelector(".feuille .fc > .nr #nr-cli"); if (ch && !V.cli) ch.focus({ preventScroll: true });
+      return; }
     const nr = t.closest("#E .nr"); if (!nr || !V) return;
     const b = t.closest("[data-nr]"); if (!b) return;
     stop(e); if (b.disabled) return;
