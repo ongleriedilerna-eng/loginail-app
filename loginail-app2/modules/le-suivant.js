@@ -15,11 +15,21 @@
   const jourPlus = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 
   /* ses horaires (ceux de son site, comme suite.js) : null = fermé ce jour-là ; [début, fin, début pause, fin pause] en minutes */
+  /* 20/12 (Marie : « le suivant, c'est un jour que j'ai fermé […] je suis en vacances, et ça me l'a quand même proposé ») :
+     les horaires viennent de la MÊME source que la fenêtre « Nouveau rendez-vous » (son site d'abord, puis le brouillon) ;
+     avant, seulement le brouillon du téléphone : s'il manquait, tous les jours étaient « ouverts 9 h - 18 h ». */
   const brou = () => { try { return JSON.parse(localStorage.getItem("loginail-brouillon")) || {}; } catch (e) { return {}; } };
-  const ouvert = d => { const h0 = (brou().horaires || [])[(d.getDay() + 6) % 7], h = h0 && window.PS ? PS.h(h0, d) : h0 /* 14/12 pause souple */, m = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
-    return h === null ? null : h && h.d && h.f ? [m(h.d), m(h.f)].concat(h.pd && h.pf ? [m(h.pd), m(h.pf)] : []) : [9 * 60, 18 * 60]; };
+  const horaires = () => { try { return ((S.site && S.site.donnees) || (typeof brouillon === "function" && brouillon()) || brou() || {}).horaires || []; } catch (e) { return []; } };
+  const ouvert = d => { const hor = horaires(), h0 = hor[(d.getDay() + 6) % 7], h = h0 && window.PS ? PS.h(h0, d) : h0 /* 14/12 pause souple */, m = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+    if (hor.length && !(h && h.d && h.f)) return null;   /* comme nouveau-rdv.js : un jour sans horaires = fermé */
+    return h && h.d && h.f ? [m(h.d), m(h.f)].concat(h.pd && h.pf ? [m(h.pd), m(h.pf)] : []) : [9 * 60, 18 * 60]; };
   const tousRdv = () => { const m = new Map(); (S.tous || []).concat(S.rdv || []).forEach(r => m.set(r.id, r)); return [...m.values()].filter(r => r.statut !== "annule"); };
   const libre = (deb, fin) => !tousRdv().some(r => new Date(r.debut) < fin && new Date(r.fin) > deb);
+  /* un jour fermé : « Fermer mon salon » (congés, vacances) ou « Fermer ce jour sur mon site » = un bloc « Fermé » sans cliente qui couvre ses heures */
+  const fermeBloc = r => !r.cliente_id && /^(Fermé|🔒)/.test(String(r.titre || ""));
+  const jourFerme = (jour, o) => { const a = new Date(jour); a.setHours(0, o[0], 0, 0); const b = new Date(jour); b.setHours(0, o[1], 0, 0);
+    return tousRdv().some(r => fermeBloc(r) && new Date(r.debut) <= a && new Date(r.fin) >= b); };
+  const PORTEE = 56;   /* on cherche jusqu'à 8 semaines après la date prévue (avant : 7 jours, puis on proposait le jour prévu même fermé) */
 
   /* son rythme en semaines : l'écart du milieu entre ses 4 derniers rendez-vous (venue ou prévue), 3 si on ne sait pas encore */
   function rythme(rdvs) { const l = (rdvs || []).filter(r => r.statut !== "annule" && r.statut !== "absente").map(r => new Date(r.debut)).sort((a, b) => a - b);
@@ -29,8 +39,9 @@
 
   /* le 1er créneau libre : le même jour de la semaine à la même heure d'abord, puis d'autres heures ce jour-là, puis les jours d'après */
   function creneau(base, sem) { const d0 = new Date(base.debut), dur = new Date(base.fin) - d0, mn = d0.getHours() * 60 + d0.getMinutes();
-    for (let j = 0; j < 7; j++) { const jour = jourPlus(d0, sem * 7 + j), o = ouvert(jour); if (!o) continue;
+    for (let j = 0; j < PORTEE; j++) { const jour = jourPlus(d0, sem * 7 + j), o = ouvert(jour); if (!o) continue;
       if (window.jourFerie && window.jourFerie(jour)) continue;
+      if (jourFerme(jour, o)) continue;   /* 20/12 : jamais un jour de vacances ou fermé */
       for (const m of [mn, mn - 30, mn + 30, mn - 60, mn + 60, mn - 120, mn + 120, o[0]]) { const f = m + dur / 60000;
         if (m < o[0] || f > o[1]) continue; if (o[2] != null && m < o[3] && f > o[2]) continue;   /* pas sur sa pause */
         const deb = new Date(jour); deb.setHours(0, m, 0, 0);
