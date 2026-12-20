@@ -41,7 +41,7 @@
     const k = cle(d), on = !SET.has(k);
     on ? SET.add(k) : SET.delete(k); peint(b, on);
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
-    if (DEMO()) { gardeDemo(); return message(on ? "En prio : elle passe en premier sur ton site ✓" : "Enlevée de tes heures en prio"); }
+    if (DEMO()) { gardeDemo(); return message(on ? "En prio : tes clientes la voient en premier" : "Plus en prio"); }
     b.disabled = true;
     let r;
     try { r = on ? await sb.from("heures_prio").insert({ debut: d.toISOString() }) : await sb.from("heures_prio").delete().eq("debut", d.toISOString()); }
@@ -51,7 +51,7 @@
       on ? SET.delete(k) : SET.add(k); peint(b, !on);
       return message(r.error.message === "trop" ? "Tu as déjà beaucoup d’heures en prio. Enlèves-en une." : "Ça ne s’est pas enregistré. Réessaie.");
     }
-    message(on ? "En prio : elle passe en premier sur ton site ✓" : "Enlevée de tes heures en prio");
+    message(on ? "En prio : tes clientes la voient en premier" : "Plus en prio");
   }
 
   window.EnPrio = { est, touche, charge };
