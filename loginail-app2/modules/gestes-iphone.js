@@ -146,7 +146,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
       document.documentElement.classList.add("gi-tenu"); return true;
     }
     /* 17/12 : les jours de « Nouveau rendez-vous » glissent d'une semaine à l'autre : la fenêtre ne part pas avec eux */
-    if (cible.closest(".nr-bande, .nr-pg, .urs-bas")) return false;   /* 18/12 : le petit planning de l'heure aussi (périodes d'à côté) ; 20/12 : le rond « Tous les mois / Tous les 3 mois » de la déclaration URSSAF */
+    if (cible.closest(".nr-bande, .nr-pg, .urs-bas, .urs-page")) return false;   /* 18/12 : le petit planning de l'heure aussi (périodes d'à côté) ; 20/12 : le rond « Tous les mois / Tous les 3 mois » de la déclaration URSSAF et sa page qu'on tourne au pouce */
     /* 14/12 : la page « Partager mes dispos » se referme en glissant à droite de partout, pas seulement depuis le bord (mes-dispos.js dit où) */
     if (gx > BORD && !(window.__mdGlisseFerme && window.__mdGlisseFerme(cible))) return false;
     B = { x0: x, y0: y, base: 0, x: 0, on: false, h: [] }; return false;
