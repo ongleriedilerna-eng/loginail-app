@@ -321,14 +321,15 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   /* 02/12 : une fenêtre qui a son propre retour (Modifier → le rendez-vous, app2.js fermeOuRetour) le garde */
   document.addEventListener("click", e => { if (!RETOUR || !E.classList.contains("fe") || $(".fc .fi-sw", E) || $("#c-p", E) || $(".fc [data-retour]", E)) return;
     const x = e.target.closest && e.target.closest('[data-a="fermer"], .voile'); if (!x) return; e.stopPropagation(); e.preventDefault(); const a = document.activeElement; if (a && a.blur) a.blur(); retour(); }, true);
+  /* 20/12 : la feuille se ferme maintenant au LÂCHER du pouce (feuille-pouce.js pose window.__fermeDoigt) ; on garde aussi l'ancien repère */
   /* la feuille se ferme PENDANT que le doigt glisse (app2.js, touchmove) : « doigt » ne vaut vrai que le temps de ce mouvement */
   addEventListener("touchmove", () => { doigt = true; setTimeout(() => { doigt = false; }); }, { capture: true, passive: true });
   /* tirer la feuille vers le bas (ou toute autre fermeture) : si c'est le doigt, on revient à la fiche ; sinon (Déplacer qui part dans l'agenda…) on oublie */
   /* 05/12 (D215) : pareil pour « Modifier » : tirée vers le bas, elle revient sur la fiche (ses notes viennent d'y être écrites) ;
      fermée autrement (Enregistrer, Supprimer…), on oublie « Modifier » (sinon « Nouvelle cliente » recevrait ses notes) */
   new MutationObserver(() => { const fe = E.classList.contains("fe"); if (fe === feAvant) return; feAvant = fe; if (fe) return;
-    if (MODIF) { MODIF = false; ALLER = false; if (doigt && !RETOUR && S.clientes.some(x => x.id === ID)) { montre(); glisse(-1); } return; }
-    if (!RETOUR) return; if (doigt) retour(); else RETOUR = null; })
+    if (MODIF) { MODIF = false; ALLER = false; if ((doigt || window.__fermeDoigt) && !RETOUR && S.clientes.some(x => x.id === ID)) { montre(); glisse(-1); } return; }
+    if (!RETOUR) return; if (doigt || window.__fermeDoigt) retour(); else RETOUR = null; })
     .observe(E, { attributes: true, attributeFilter: ["class"] });
   /* 23/11 (Marie : « on cale ses rdv direct ») : depuis la fiche, « Prendre un rendez-vous » ouvre Mes dispos ;
      « Noter le RDV » ouvre le formulaire avec son nom déjà écrit (seulement si on vient bien de Mes dispos ouvert depuis sa fiche) */
