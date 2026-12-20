@@ -20,9 +20,18 @@
   let demoId = null;
   const demo = () => { if (!DEMO) return; const T = [].concat(...listes()); if (!T.length) return;
     if (!demoId) { const now = new Date().toISOString(), fut = T.filter(r => r.statut === "prevu" && r.cliente_id && r.debut > now).sort((a, b) => a.debut.localeCompare(b.debut));
-      const dia = T.filter(r => r.statut === "prevu" && r.clientes && /^Diane/.test(r.clientes.prenom || "")).sort((a, b) => a.debut.localeCompare(b.debut))[0];
+      const dia = fut.find(r => r.clientes && /^Diane/.test(r.clientes.prenom || ""));
       const r = dia || fut.find(r => r.source === "en_ligne"); if (!r) return; demoId = r.id; }
     T.filter(x => x.id === demoId && !x.lieu).forEach(x => { x.lieu = "domicile"; x.adresse_domicile = "45 boulevard Baille, 13005 Marseille"; x.domicile_km = 2; x.frais_deplacement = 10; if (x.prix != null) x.prix = +x.prix + 10; }); };
+
+  /* la petite base de la démo (demo-salon.js) reçoit la même chose : toutes les lectures (Demain, fiche…) disent pareil, prix compris */
+  (async () => { if (!DEMO || !window.SB_DEMO || !SB_DEMO.from) return; try {
+    const { data: cl } = await SB_DEMO.from("clientes").select("*"), di = (cl || []).find(c => /^Diane/.test(c.prenom || "")); if (!di) return;
+    const { data: rv } = await SB_DEMO.from("rendez_vous").select("*"), now = new Date().toISOString();
+    const r = (rv || []).filter(r => r.cliente_id === di.id && r.statut === "prevu" && r.debut > now).sort((a, b) => a.debut.localeCompare(b.debut))[0]; if (!r || r.lieu) return;
+    if (!demoId) demoId = r.id; if (demoId !== r.id) return;
+    await SB_DEMO.from("rendez_vous").update({ lieu: "domicile", adresse_domicile: "45 boulevard Baille, 13005 Marseille", domicile_km: 2, frais_deplacement: 10, prix: r.prix == null ? null : +r.prix + 10 }).eq("id", r.id);
+  } catch (e) {} })();
 
   /* ---------- Mon site › Adresse : le réglage (dessiné par contenu.js, dans la même fenêtre) ---------- */
   const bloc = b => { const D = b.domicile || {}, on = D.on === true, km = +D.km || 15, fr = D.frais == null ? 0 : +D.frais;
