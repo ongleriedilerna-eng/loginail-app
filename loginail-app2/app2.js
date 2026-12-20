@@ -139,43 +139,12 @@ const oups = e => { console.error(e); dit("Oups, ça n’a pas marché. Réessai
 const tete = (t, s, d) => `<div class="tete"><div><small>${s || ""}</small><h1>${t}</h1></div>${d || ""}</div>`;
 
 /* ---------- connexion (code ou lien par e-mail, sans mot de passe) ---------- */
-/* 27/11 (Marie : « La version ordi, il n'y en aura pas » — une appli iPhone + la landing) : sur ordinateur, on ne fait QUE se connecter.
-   Plus de « Contente de te revoir » (une nouvelle venue le lisait), plus de « Sur ordinateur et téléphone » ; « Pas encore de compte ? » mène à l'App Store. */
-/* 19/11 (Marie, maquette site/idees/connexion-B.html) : sur ORDINATEUR, la connexion prend toute la page, dans le style de loginail.fr
-   (plus de faux téléphone pour se connecter). Mêmes champs (#cx-mail, #cx-code) et mêmes boutons (data-a) : rien ne change derrière. */
-const CXO_CH = "https://loginail.fr/loginail-site/charms/";
-function cxOrdi(envoye) {
-  const essai = /[?&]parcours/.test(location.search);
-  const charms = [["cerisedisco",82,"left:6%;top:9%;rotate:-12deg"],["etoile4",40,"left:24%;top:14%;animation-delay:-1s"],["papilloncyber",64,"left:16%;top:46%;animation-delay:-3s"],["collierperles",58,"left:5%;top:74%;animation-delay:-2s"],
-    ["saturne",64,"right:6%;top:8%;animation-delay:-4s"],["clenoire",40,"right:7%;top:44%;animation-delay:-1.5s"],["cerisecoeur",58,"right:21%;top:62%;animation-delay:-3.5s"],["sacmatelasse",52,"right:5%;top:78%;animation-delay:-2.5s"]]
-    .map(([n, w, st]) => `<img class="cxo-ch" src="${CXO_CH}${n}.webp" style="width:${w}px;${st}" alt="">`).join("");
-  const milieu = envoye
-    ? `<div class="cxo-k">— Ton espace pro —</div>
-       <h1 class="serif">${essai ? "Ceci est <em>un essai.</em>" : "Regarde <em>tes mails.</em>"}<span class="l2">Ton code t’attend.</span></h1>
-       <p class="intro">${essai ? "Aucun e-mail n’est envoyé ici. Tape <b>6 chiffres au hasard</b> pour entrer et voir l’appli d’une nouvelle prothésiste." : `On vient d’envoyer un e-mail à <b>${esc(envoye)}</b>. Le code est dans son titre.`}</p>
-       <div class="cxo-f"><input id="cx-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Le code" class="cxo-code" data-mail="${esc(envoye)}"><button class="cxo-cta" data-a="cx-code">Me connecter</button></div>
-       <button class="cxo-lien" data-a="cx-retour">Changer d’adresse</button>`
-    : `<div class="cxo-k">— Ton espace pro —</div>
-       <h1 class="serif">Ton espace <em>pro.</em><span class="l2">Ton salon t’attend.</span></h1>
-       <p class="intro">Tu as déjà un compte ? Entre ton adresse mail : on t’envoie un code pour te connecter. Pas de mot de passe à retenir.</p>
-       <div class="cxo-f"><input id="cx-mail" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr"><button class="cxo-cta" data-a="cx-envoi">Recevoir mon code <span>→</span></button></div>
-       <div class="cxo-coches"><span>Sans mot de passe</span><span>Tes données protégées</span></div>
-       ${essai ? "" : `<div class="cxo-neuve"><span class="et">💅</span><div><b>Pas encore de compte ?</b><br><small>Il se crée dans l’appli iPhone, en 1 minute.</small></div><a class="cxo-as" href="https://loginail.fr/loginail-creer/telecharger.html"><img src="https://loginail.fr/loginail-site/badge-app-store-fr.svg" alt="Télécharger dans l’App Store" width="135" height="43"></a></div>`}`;
-  return `<div class="cxo"><div class="cxo-barre"><a class="cxo-marque" href="https://loginail.fr/">LOGINAIL</a><a class="cxo-retour" href="https://loginail.fr/">← Retour au site</a></div>
-    <div class="cxo-scene">${charms}
-      <div class="cxo-bulle" style="left:3%;top:27%;rotate:-3deg"><i>◷</i><div><b>Léa · demain 10 h</b><span>Pose américaine</span></div></div>
-      <div class="cxo-bulle" style="right:3%;top:24%;rotate:3deg;animation-delay:-3s"><i>✉</i><div><b>Rappel SMS envoyé</b><span>Zéro lapin demain</span></div></div>
-      <div class="cxo-boite">${milieu}
-        <p class="cxo-legal">En te connectant, tu acceptes nos <a data-a="lien3">conditions</a> et notre <a data-a="lien2">politique de confidentialité</a>.</p>
-      </div></div></div><div class="toast"></div>`;
-}
+/* 20/12 (Marie : « Oui, remplace-la ») : plus de page de connexion « ordinateur » (l'ancienne, rose, de novembre) : sur ordinateur aussi,
+   c'est l'écran du téléphone (modules/premiere-ouverture.js), dans le cadre téléphone. */
 /* 25/11 (D123) : dans l'appli iPhone, on crée son compte ici (code par e-mail, mail « Bienvenue » avec le code : serveur/mails/activer.html, .Data.appli) */
 const appliIphone = () => { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } };
 function ecranConnexion(envoye) {
   if (!envoye && !appliIphone()) S.cxNeuve = false;
-  const ordi = /^https?:$/.test(location.protocol) && !document.documentElement.classList.contains("plein");
-  document.documentElement.classList.toggle("cx-ordi", ordi);
-  if (ordi) { E.innerHTML = cxOrdi(envoye); const c = $(envoye ? "#cx-code" : "#cx-mail", E); if (c) setTimeout(() => c.focus(), 300); return; }
   E.innerHTML = `<div class="vue on"><div class="cx"><div class="marque">LOGINAIL</div>
     ${envoye ? (/[?&]parcours/.test(location.search) ? `<h1>Ceci est un essai.</h1><div class="ok">Aucun e-mail n’est envoyé ici. Tape <b>6 chiffres au hasard</b> pour entrer et voir l’appli d’une nouvelle prothésiste.</div>` : `<h1>Regarde tes e-mails.</h1><div class="ok">Nous venons d’envoyer un e-mail à <b>${esc(envoye)}</b>. ${S.cxNeuve ? "Tape le code à 6 chiffres qu’il contient." : "Le code est dans son titre."}</div>`) + `
       <input id="cx-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Le code" style="text-align:center;letter-spacing:.3em;font-size:20px" data-mail="${esc(envoye)}">
@@ -1087,7 +1056,6 @@ async function demarre(session) {
   const deja = !!session && S.instant === session.user.id && !!E.querySelector(".ong"); S.instant = null;   /* 09/12 : écran gardé déjà montré par montreInstantTot */
   if (!session) { S.user = null; oublieInstant(); ecranConnexion(); return; }   /* 08/12 : déconnectée (où que ce soit) = plus de dernier écran gardé */
   S.cxNeuve = false;
-  document.documentElement.classList.remove("cx-ordi", "cx-direct"); /* 19/11 : on sort de la page de connexion ordinateur */
   /* 18/11 : au lancement, getSession et onAuthStateChange appellent tous les deux demarre → un seul chargement à la fois */
   if (!deja && S.user?.id === session.user.id && (E.querySelector(".ong") || S.demarre === session.user.id)) return;
   S.demarre = session.user.id; setTimeout(() => { if (S.demarre === session.user.id && !S.pret) S.demarre = null; }, 20000);
