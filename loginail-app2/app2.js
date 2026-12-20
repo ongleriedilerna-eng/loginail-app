@@ -799,9 +799,7 @@ E.addEventListener("change", ev => { if (ev.target.id !== "ph-in") return; const
   const droit = () => { if (E.scrollTop) E.scrollTop = 0; if (E.scrollLeft) E.scrollLeft = 0; const t = E.parentElement; if (t && t.scrollTop) t.scrollTop = 0; }; E.addEventListener("scroll", droit); setInterval(droit, 400);
   E.addEventListener("pointerdown", ev => { if (ev.target.closest(".idx")) { ev.preventDefault(); vers(ev); } });
   E.addEventListener("pointermove", ev => { if (ev.target.closest(".idx") && (ev.buttons || ev.pointerType === "touch")) vers(ev); }); }
-{ let fy = null, fx = 0;
-  E.addEventListener("touchstart", ev => { const f = ev.target.closest(".feuille"); fy = f && E.classList.contains("fe") && f.scrollTop <= 0 && !ev.target.closest("input,textarea,select,.idx,.md-liste") ? ev.touches[0].clientY : null; fx = ev.touches[0].clientX; }, { passive: true });
-  E.addEventListener("touchmove", ev => { if (fy == null) return; const dy = ev.touches[0].clientY - fy, dx = Math.abs(ev.touches[0].clientX - fx); if (dy > 90 && dy > dx * 1.5) { fy = null; fermeOuRetour(); } else if (dy < -10) fy = null; }, { passive: true }); }
+/* 20/12 : tirer la fenêtre vers le bas avec le pouce → modules/feuille-pouce.js (elle suit le pouce, plus de fermeture d'un coup à 90 px) */
 /* 21/11 : une seule mise à jour par image, même si elle tape vite ; la case n'est plus refaite (voir garde) */
 let _rc = 0; E.addEventListener("input", ev => { if (ev.target.id === "cherche") { S.cherche = ev.target.value; if (_rc) return; _rc = requestAnimationFrame(() => { _rc = 0; rendu(); const i = $("#cherche", E); if (i && document.activeElement !== i) { const pos = i.value.length; i.focus(); i.setSelectionRange(pos, pos); } }); } });
 /* 04/12 (T-45) : les boutons d'app2.js protégés du double toucher (__unSeul, modules/fix-donnees-memoire.js) ; « encaisser-ok » se protège déjà lui-même */
