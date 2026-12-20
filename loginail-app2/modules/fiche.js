@@ -127,8 +127,10 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
 
   /* ---------- la fidélité (réglage du salon) ---------- */
   const FID0 = { on: false, n: 10, cadeau: "−10 €" }, CADEAUX = ["−10 €", "−20 %", "Nail art offert"];
-  const litFid = () => { let o = null; try { o = (S.site && S.site.donnees && S.site.donnees.fidelite) || JSON.parse(localStorage.getItem("loginail-fidelite")); } catch (e) {} return Object.assign({}, FID0, o || {}); };
-  const ecritFid = o => { try { localStorage.setItem("loginail-fidelite", JSON.stringify(o)); const b = JSON.parse(localStorage.getItem("loginail-brouillon") || "null"); if (b && S.site) { b.fidelite = o; S.site.donnees = Object.assign(S.site.donnees || {}, { fidelite: o }); localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } } catch (e) {} };
+  const litFid = () => { let o = null; try { o = (JSON.parse(localStorage.getItem("loginail-brouillon") || "null") || {}).fidelite || (S.site && S.site.donnees && S.site.donnees.fidelite) || JSON.parse(localStorage.getItem("loginail-fidelite")); } catch (e) {} return Object.assign({}, FID0, o || {}); };
+  /* 20/12 : le réglage se lit d'abord dans le brouillon du téléphone (la copie la plus récente, celle qui part au serveur), et l'écran suit toujours ce qu'elle vient de toucher */
+  const ecritFid = o => { try { localStorage.setItem("loginail-fidelite", JSON.stringify(o)); } catch (e) {} if (S.site) S.site.donnees = Object.assign(S.site.donnees || {}, { fidelite: o });
+    try { const b = JSON.parse(localStorage.getItem("loginail-brouillon") || "null"); if (b) { b.fidelite = o; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } } catch (e) {} };
   const etatFid = n => { const f = litFid(), k = n % f.n, pret = n > 0 && k === 0; return { f, fait: pret ? f.n : k, pret, reste: pret ? 0 : f.n - k }; };
 
   /* 13/11 (Marie, idée B) : les points en plus, ajoutés à la main depuis le rendez-vous (gardés avec ses notes) */
