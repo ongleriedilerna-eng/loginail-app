@@ -206,13 +206,41 @@
       (b.closest(".vue") || document.getElementById("E")).appendChild(v); v.click(); v.remove(); return; }
     const k = b.dataset.aa === "non" ? "non|" + b.dataset.k : b.dataset.k;
     try { localStorage.setItem(CLE, JSON.stringify(vues().filter(x => x !== k).concat(k).slice(-80))); } catch (x) {}
-    const c = b.closest(".aa-c"); if (c && b.dataset.aa === "non" && c.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) c.animate([{ opacity: 1 }, { opacity: .35 }], { duration: 160, fill: "forwards" });
-    setTimeout(() => { try { rendu(); } catch (x) {} }, b.dataset.aa === "sms" ? 800 : 170);
+    const c = b.closest(".aa-c");
+    setTimeout(() => { if (c && c.isConnected) replie(c); else try { rendu(); } catch (x) {} }, b.dataset.aa === "sms" ? 800 : 0);
   }, true);
+
+  /* 20/12 (Marie : « ça s'éteint d'un coup […] ça s'en va mais pas de manière belle ») : avant, la carte bleue pâlissait 0,16 s
+     puis l'Accueil était redessiné : la ligne blanche remplaçait la carte d'un coup. Maintenant la carte SE REPLIE en sa ligne :
+     son texte s'efface (0,15 s), puis la même boîte rapetisse jusqu'à la taille de la ligne en passant du bleu au blanc (0,42 s,
+     la courbe des fenêtres de l'iPhone) et le prénom apparaît dedans. La page ne saute pas : on garde le défilement, elle remonte avec la boîte. */
+  const DOUX = "cubic-bezier(.32,.72,0,1)";
+  function replie(c) {
+    const calme = !c.animate || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const cs = getComputedStyle(c), H1 = c.getBoundingClientRect().height, bg = cs.backgroundColor, om = cs.boxShadow;
+    const kids = [...c.children];
+    if (!calme) kids.forEach(k => k.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.96)" }], { duration: 150, easing: "ease-in", fill: "forwards" }));
+    setTimeout(() => {
+      let sc = c.parentElement; while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+      const haut = sc && sc !== document.body ? sc.scrollTop : null, hautW = scrollY;
+      try { rendu(); } catch (x) {}
+      const n = document.querySelector('#E .vue[data-p="acc"] .aa-liste'); if (!n) return;
+      if (calme) { if (n.animate) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); return; }
+      const ns = getComputedStyle(n), H2 = n.getBoundingClientRect().height;
+      n.style.overflow = "hidden"; n.style.boxSizing = "border-box";
+      const a = n.animate([{ height: H1 + "px", backgroundColor: bg, boxShadow: om }, { height: H2 + "px", backgroundColor: ns.backgroundColor, boxShadow: ns.boxShadow }], { duration: 420, easing: DOUX });
+      [...n.children].forEach(k => k.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 280, delay: 140, easing: "ease-out", fill: "backwards" }));
+      if (haut != null) sc.scrollTop = haut; else if (scrollY !== hautW) scrollTo(0, hautW);
+      const fin = () => { n.style.overflow = ""; n.style.boxSizing = ""; }; a.onfinish = fin; a.oncancel = fin;
+    }, calme ? 0 : 150);
+  }
 
   const st = document.createElement("style");
   const P = 'html body #E .vue[data-p="acc"]';
+  /* 20/12 : l'Accueil est redessiné en entier (rendu) ; le moteur de Safari « ancrait » alors le défilement sur un autre élément
+     et la page sautait d'environ 90 px (mesuré : 788 → 877). Sans ancrage, la page reste où elle est et ce qui est dessous remonte avec la carte. */
   st.textContent = `
+#E .vue[data-p="acc"]{overflow-anchor:none}
 ${P} .aa-l{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 ${P} .aa-l + .aa-l{border-top:1px solid var(--n9-trait)}
 ${P} .aa-liste .aa-l:first-child{padding-top:2px}${P} .aa-liste .aa-l:last-child{padding-bottom:0}
