@@ -74,7 +74,7 @@
 #E .vis .vz-logo{flex:none;width:36px;height:36px;border-radius:10px;background:var(--fr);color:#fff;display:grid;place-items:center;font:700 19px LoginailTitre,Jost,sans-serif}
 #E .vis .vz-t{flex:1;min-width:0}#E .vis .vz-t small{display:block;font-size:11px;color:var(--gris);letter-spacing:.04em}#E .vis .vz-t b{display:block;font-size:14px;font-weight:500;color:#1E1C1B}#E .vis .vz-t span{display:block;font-size:12.5px;color:#4F4643}
 /* Planning en semaine : la réservation de la nuit */
-#E .vis .av-col.auj{background:none}
+#E .vis .av-col.auj{background:var(--v-auj,color-mix(in srgb,var(--v-h1,#C8E6FC) 70%,#fff))}   /* 20/12 (D369) : comme le vrai Planning, la colonne d'aujourd'hui en bleu ciel (fix-planning.js) */
 /* 18/12 (Marie : « Aujourd'hui 18, le carré il est bizarre ») : comme le vrai Planning (egal-planning.js) et le calendrier de l'iPhone : le jour écrit normalement, le 18 dans un rond bleu nuit */
 #E .vis .av-g .av-tj.auj{background:none!important;box-shadow:none!important;color:var(--n9-nuit,#1C2B4B)!important;font-weight:500!important}
 #E .vis .av-g .av-tj.auj b{display:block;width:26px;height:26px;margin:1px auto 0;border-radius:50%;background:var(--n9-nuit,#1C2B4B);color:#fff!important;line-height:26px}
