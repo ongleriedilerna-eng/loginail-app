@@ -414,8 +414,7 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
     if (tpl) {
       const ch = tpl.querySelector(":scope>.tpl-ch"), no = tpl.querySelector(":scope>.tpl-note");
       if (ch || no) { const c = document.createElement("div"); c.className = "v9n-carte"; (ch || no).before(c); if (ch) c.appendChild(ch); if (no) c.appendChild(no); }
-      tpl.querySelectorAll(".tpl-ch button[data-tp]").forEach(b => { const m = +b.dataset.tp, t = m ? "+ " + m : "Normal"; if (b.textContent !== t) b.textContent = t; });
-      const n = tpl.querySelector(".tpl-note"); if (n && /^Ses rendez-vous durent plus longtemps/.test(n.textContent)) n.textContent = "Si elle a besoin de plus de temps, ses rendez-vous s’allongent tout seuls.";
+      tpl.querySelectorAll(".tpl-ch button[data-tp]").forEach(b => { const m = +b.dataset.tp, t = m ? "+ " + m + " min" : "Aucun"; if (b.textContent !== t) b.textContent = t; });
     }
   }
   let rafN = 0;
