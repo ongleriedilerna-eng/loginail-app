@@ -39,10 +39,11 @@
     const prevu = venues.reduce((s, r) => s + (prixDe(r.prix) || 0), 0);
     const deb = Math.min(...L.map(r => +new Date(r.debut))), fin = Math.max(...L.map(r => +new Date(r.fin)));
     const n = bilan ? `${venues.length}` : finies && finies < L.length ? `${finies} <small>sur ${L.length}</small>` : `${L.length}`;
-    const mot = (bilan ? venues.length : L.length) > 1 ? "clientes" : "cliente";
-    const argent = enc > 0 ? [euros(Math.round(enc)), enc > 1 ? "encaissés" : "encaissé"] : [euros(Math.round(prevu)) || "0 €", "à encaisser"];
-    const trois = bilan ? [duree((fin - deb) / 60000), "de travail"] : [hFr(new Date(fin)), "tu finis"];
-    return `<div><b>${n}</b><span>${mot}</span></div><div><b>${esc(argent[0]).replace(" €", " €")}</b><span>${argent[1]}</span></div><div><b>${esc(trois[0])}</b><span>${trois[1]}</span></div>`;
+    /* 20/12 (Marie : « mettre en haut Clientes, ensuite Encaissé et ensuite Fin de journée, et ensuite écrire les chiffres ») : le titre au-dessus, le chiffre dessous */
+    const mot = (bilan ? venues.length : L.length) > 1 ? "Clientes" : "Cliente";
+    const argent = enc > 0 ? [euros(Math.round(enc)), "Encaissé"] : [euros(Math.round(prevu)) || "0 €", "À encaisser"];
+    const trois = bilan ? [duree((fin - deb) / 60000), "Travaillé"] : [hFr(new Date(fin)), "Fin de journée"];
+    return `<div><span>${mot}</span><b>${n}</b></div><div><span>${argent[1]}</span><b>${esc(argent[0]).replace(" €", " €")}</b></div><div><span>${trois[1]}</span><b>${esc(trois[0])}</b></div>`;
   }
 
   /* 17/12 (D329, « le titre qui monte ») : la ligne utile sous « Jeudi 17 décembre » dans la bande du haut (gestes-iphone.js),
@@ -250,7 +251,7 @@ ${A} .ap-res>div{min-width:0}
 ${A} .ap-res>div+div{border-left:1px solid var(--n9-trait);padding-left:14px}
 ${A} .ap-res b{display:block;font:700 16.67px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;color:var(--n9-nuit);white-space:nowrap}
 ${A} .ap-res b small{font:500 15px Jost,sans-serif;letter-spacing:0;color:var(--n9-gris)}
-${A} .ap-res span{display:block;font:400 13px/1.25 Jost,sans-serif;color:var(--n9-gris);margin-top:3px}
+${A} .ap-res span{display:block;font:400 13px/1.25 Jost,sans-serif;color:var(--n9-gris);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${A} .ap-res.ap-trait{margin-top:16px;padding-top:14px;border-top:1px solid var(--n9-trait)}
 /* 17/12 (D333) : le petit chevron › qui dit « touche-moi » à droite du titre de la carte (gris très clair) */
 ${A} .ap-vers{margin-left:auto;align-self:center;flex:none;display:flex;align-items:center;color:#B7C0CD}
@@ -280,7 +281,7 @@ ${A} .ap-couvre{position:absolute;inset:0;z-index:1;border-radius:inherit;-webki
 ${A} .ap-tap,${A} .ap-btn,${A} .ap-l .v9-av{touch-action:manipulation}
 /* « Tu veux changer la couleur de ton appli ? » : on peut toujours descendre jusqu'à la dernière ligne au-dessus de la bulle */
 html body #E:has(>.c1-bulle) .vue[data-p="acc"]::after{content:"";display:block;height:84px}
-@media (max-width:359px){${A} .ap-carte{padding:16px}${A} .ap-res>div+div{padding-left:10px}${A} .ap-res b{font-size:15px}${A} .ap-res span{font-size:12.5px}${A} .ap-h{font-size:30px}${A} .ap-btn{font-size:15px}}
+@media (max-width:359px){${A} .ap-carte{padding:16px}${A} .ap-res>div+div{padding-left:10px}${A} .ap-res b{font-size:15px}${A} .ap-res span{font-size:12.5px}${A} .ap-res{grid-template-columns:auto auto 1fr;column-gap:10px}${A} .ap-h{font-size:30px}${A} .ap-btn{font-size:15px}}
 ${A} .ap-quand-min{align-items:center;flex-wrap:nowrap}
 ${A} .ap-min{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap;color:var(--n9-nuit)}
 ${A} .ap-min small{display:flex;align-items:center;gap:5px;font:400 13.5px/1.2 Jost,sans-serif;color:var(--n9-gris)}
