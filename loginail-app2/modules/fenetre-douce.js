@@ -101,6 +101,14 @@
       else if (retour.length) n.animate([{ translate: "-28px 0px" }, { translate: "0px 0px" }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)", composite: "add" });
       n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: retour.length ? 240 : 180, easing: "ease-out" }); });
   }).observe(E, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+  /* le doigt attrape la fenêtre pendant qu'elle glisse (feuille-pouce.js) : le glissé se termine tout de suite, c'est le pouce qui a la main
+     (sinon les deux se battaient et la fenêtre partait au lieu de revenir) */
+  const lache = e => { if (!ANIM || !e.target.closest || !e.target.closest("#E .feuille")) return;
+    const f = feuille(), L = CONT && CONT.list ? CONT.list : [];
+    try { ANIM.finish(); } catch (x) {} L.forEach(x => { try { x.finish(); } catch (y) {} });
+    if (f) f.querySelectorAll(":scope>.fc>*").forEach(n => n.getAnimations().forEach(x => { try { x.finish(); } catch (y) {} }));
+    ANIM = null; CONT = null; libere(); if (f) H = f.getBoundingClientRect().height; };
+  ["touchstart", "mousedown"].forEach(k => window.addEventListener(k, lache, { capture: true, passive: true }));
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", suit); else suit();
   setTimeout(suit, 1500);
 })();
