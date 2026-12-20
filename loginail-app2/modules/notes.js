@@ -93,14 +93,14 @@
 .nt-res{margin-top:6px}
 .nt-res button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 4px;font:400 15px Jost,sans-serif;color:var(--n9-nuit,#1E2A44);border-bottom:1px solid rgba(30,42,68,.07)}
 .nt-k{margin:22px 0 4px;font:500 15px Jost,sans-serif;color:#8A94A6}
-.nt-l{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid rgba(30,42,68,.07);animation:nt-in .22s ease-out}
+.nt-l{width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;margin:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid rgba(30,42,68,.07);animation:nt-in .22s ease-out}
 .nt-l:last-child{border-bottom:0}
 .nt-c{flex:none;width:24px;height:24px;margin-top:1px;border-radius:50%;border:1.8px solid #B7C2D3;background:none;padding:0;display:grid;place-items:center;color:#fff;transition:background .15s,border-color .15s,transform .1s}
 .nt-c svg{opacity:0;transform:scale(.6);transition:opacity .15s,transform .2s cubic-bezier(.2,.9,.3,1.2)}
 .nt-l.fait .nt-c{background:var(--v-acc,#5B7AAA);border-color:var(--v-acc,#5B7AAA)}
 .nt-l.fait .nt-c svg{opacity:1;transform:none}
-.nt-c:active{transform:scale(.88)}
-.nt-tx{flex:1;min-width:0}
+.nt-l:active .nt-c{transform:scale(.88)}
+.nt-tx{display:block;flex:1;min-width:0}
 .nt-tx b{display:block;font:400 16px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1E2A44);word-wrap:break-word}
 .nt-tx small{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:13px;color:var(--v-acc,#5B7AAA)}
 .nt-l.fait .nt-tx b{color:#9AA3B2;text-decoration:line-through}
@@ -142,8 +142,9 @@
   /* ---------- la fenêtre « Mes notes » ---------- */
   let POUR = null, CHERCHE = false;
   const ligne = n => { const c = n.c && cli(n.c);
-    return `<div class="nt-l${n.fait ? " fait" : ""}"><button class="nt-c" data-nt="coche" data-id="${esc(n.id)}" aria-label="${n.fait ? "Pas encore fait" : "C'est fait"}">${COCHE}</button>
-      <div class="nt-tx"><b>${esc(n.t)}</b>${c ? `<small>${IC_CLI}Pour ${esc(nomC(c))}</small>` : ""}</div></div>`; };
+    /* 20/12 (Marie : « si j'appuie juste sur la ligne, c'est censé barrer ») : toute la ligne est le bouton, pas seulement le rond */
+    return `<button class="nt-l${n.fait ? " fait" : ""}" data-nt="coche" data-id="${esc(n.id)}" aria-pressed="${n.fait}"><span class="nt-c" aria-hidden="true">${COCHE}</span>
+      <span class="nt-tx"><b>${esc(n.t)}</b>${c ? `<small>${IC_CLI}Pour ${esc(nomC(c))}</small>` : ""}</span></button>`; };
   function liste() {
     const L = lit(), a = L.filter(n => !n.fait), f = L.filter(n => n.fait);
     if (!L.length) return `<div class="nt-vide">Une couleur à commander, du matériel à racheter…<br>Note-le ici, tu ne l'oublieras plus.</div>`;
@@ -183,7 +184,7 @@
     if (k === "ouvre") return ouvreNotes();
     if (k === "ajoute") return ajoute();
     if (k === "coche") { const L = lit(), n = L.find(x => x.id === t.dataset.id); if (!n) return; n.fait = !n.fait; ecrit(L);
-      const l = t.closest(".nt-l"); if (l) l.classList.toggle("fait", n.fait);   /* la coche se voit tout de suite, la note descend juste après */
+      const l = t.closest(".nt-l"); if (l) { l.classList.toggle("fait", n.fait); l.setAttribute("aria-pressed", n.fait); }   /* la coche se voit tout de suite, la note descend juste après */
       setTimeout(redessine, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 450);
       envoie(q => q.update({ fait: n.fait, fait_le: n.fait ? new Date().toISOString() : null }).eq("id", n.id), () => { n.fait = !n.fait; ecrit(lit()); });
       return; }
