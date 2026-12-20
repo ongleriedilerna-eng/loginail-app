@@ -1,7 +1,8 @@
 /* 12/12 (Produit, D267 ; Marie : « au lieu de me le mettre en haut, tu me le mets en bas », puis « Oui, je valide ») :
    Mon site › « Mes prestations » et « Mes réalisations » : TOUT EN BAS de la fenêtre habituelle, après un trait fin,
    « Sur ton site » et une rangée de cases (petit dessin + nom) pour choisir le design de cette partie de son site.
-     Prestations : Avec photos (aujourd'hui) · En couleur · La durée (17/12, Marie : le menu en couleur et la durée en barre, à la place des cases et des lignes)
+     Prestations : Avec photos (aujourd'hui) · En couleur · Les familles (17/12, Marie : le menu en couleur, à la place des cases ;
+       20/12, D351 : « Les familles qui s'ouvrent » à la place de « La durée en barre », un ancien « duree » = « familles »)
      Réalisations : Le carrousel (aujourd'hui) · Le mur (16/12, à la place des polaroïds) · Les stories (D271)
    La case choisie : contour bleu nuit 2 px + pastille coche. La toucher : rangé dans son site (brouillon → serveur, comme le reste),
    l'aperçu se recharge, et « C’est changé sur ton site » en bas.
@@ -46,10 +47,11 @@
 #E .dz-mini.mc{background:${PALE};gap:5px;padding:8px}
 #E .dz-mini.mc i{flex:1;position:relative}
 #E .dz-mini.mc i:after{content:"";position:absolute;right:4px;top:50%;width:12px;height:5px;margin-top:-2.5px;border-radius:3px;background:${NAVY}}
-#E .dz-mini.du{gap:5px;padding:8px}
-#E .dz-mini.du i{flex:1;display:flex;align-items:center;padding:0 5px}
-#E .dz-mini.du i b{display:block;height:3px;border-radius:2px;background:${ROSE}}
-#E .dz-mini.du i:nth-child(1) b{width:70%}#E .dz-mini.du i:nth-child(2) b{width:40%}#E .dz-mini.du i:nth-child(3) b{width:55%}
+#E .dz-mini.fa{gap:4px;padding:6px}
+#E .dz-mini.fa i{flex:none;height:12px;background:${PALE};border-radius:4px;position:relative}
+#E .dz-mini.fa i:after{content:"";position:absolute;right:4px;top:3px;width:6px;height:6px;border-radius:50%;background:#fff}
+#E .dz-mini.fa i.o{flex:1;height:auto;padding:14px 4px 3px;display:flex;flex-direction:column;gap:3px}
+#E .dz-mini.fa i.o b{display:block;flex:1;border-radius:2px;background:#fff}
 #E .dz-mini.mur{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
 #E .dz-mini.mur i{border-radius:3px;background:linear-gradient(135deg,${PALE},${ROSE})}
 #E .dz-mini.mur i:nth-child(even){opacity:.7}
@@ -68,7 +70,7 @@
   const CHOIX = {
     presta: [["photos", "Avec photos", "", '<div class="p"><b></b></div><div class="p"><b></b></div><div class="p"><b></b></div>'],
       ["couleur", "En couleur", "mc", '<i></i><i></i><i></i>'],
-      ["duree", "La durée", "du", '<i><b></b></i><i><b></b></i><i><b></b></i>']],
+      ["familles", "Les familles", "fa", '<i></i><i class="o"><b></b><b></b></i><i></i>']],
     real: [["carrousel", "Le carrousel", "car", "<i></i><i></i>"],
       ["mur", "Le mur", "mur", "<i></i><i></i><i></i><i></i><i></i><i></i>"],
       ["stories", "Les stories", "sto", "<i></i>"]]
@@ -77,7 +79,7 @@
   const lit = () => { let b = {}; try { b = JSON.parse(localStorage.getItem("loginail-brouillon")) || {}; } catch (x) {}
     const d = typeof S !== "undefined" && S.site && S.site.donnees; return d && !b.nom ? Object.assign(JSON.parse(JSON.stringify(d)), b) : b; };
   /* 17/12 : un ancien choix enregistré prend le nouveau (le site fait pareil) */
-  const NOUV = { cases: "couleur", lignes: "duree", polaroids: "mur" };
+  const NOUV = { cases: "couleur", lignes: "familles", duree: "familles", polaroids: "mur" };
   const actuel = k => { const d = (lit().designs) || {}, l = CHOIX[k], v = NOUV[d[k]] || d[k]; return l.some(x => x[0] === v) ? v : l[0][0]; };
   const bloc = k => { const on = actuel(k);
     return `<div class="dz-aff" data-dz-part="${k}"><div class="dz-aff-t">Sur ton site</div><div class="dz-aff-g" role="radiogroup" aria-label="Le design de cette partie sur ton site">`
