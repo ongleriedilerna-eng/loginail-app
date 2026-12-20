@@ -40,6 +40,7 @@ html.v9 #E .v9att.v9a-court{padding-bottom:0}html.v9 #E .feuille:has(.v9att.v9a-
 html.v9 #E .v9a-voir{min-height:52px;color:var(--n9-gris)}
 html.v9 #E .v9a-voir .v9a-tx b{color:var(--n9-bleu);font-weight:500}
 html.v9 #E .v9a-voir svg{flex:none;opacity:.6}
+html.v9 #E .v9a-l.v9a-voir::before{left:16px}
 html.v9 #E .v9att:has(.v9a-vide){padding-bottom:0}html.v9 #E .feuille:has(.v9att .v9a-vide){padding-bottom:max(28px,env(safe-area-inset-bottom,0px) + 12px)!important}
 html.v9 #E .v9s-tete{padding:0 64px 6px 20px}
 html.v9 #E .feuille .v9s-tete h3{font:700 24px/1.15 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;color:var(--n9-nuit)!important;margin:0!important;text-align:left!important;white-space:normal!important}
@@ -420,8 +421,12 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
     if (vt) { e.stopPropagation(); e.preventDefault();
       const f = vt.closest(".feuille"), h0 = f ? f.offsetHeight : 0;
       toutA = true; ouvreAttente();
-      if (f && f.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const h1 = f.offsetHeight;
-        if (h1 > h0) f.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 380, easing: "cubic-bezier(.32,.72,0,1)" }); }
+      /* la hauteur de la fenêtre est en !important (plus haut) : une animation ne passe pas dessus ; la hauteur écrite sur la fenêtre, elle, passe */
+      if (f && h0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const h1 = f.offsetHeight;
+        if (h1 > h0) { const s = f.style, fin = () => { s.removeProperty("height"); s.removeProperty("transition"); f.removeEventListener("transitionend", fin); };
+          s.setProperty("transition", "none", "important"); s.setProperty("height", h0 + "px", "important"); f.offsetHeight;
+          s.setProperty("transition", "height .38s cubic-bezier(.32,.72,0,1)", "important"); s.setProperty("height", h1 + "px", "important");
+          f.addEventListener("transitionend", fin); setTimeout(fin, 500); } }
       return; }
     /* toucher la ligne = « Proposer » (Message, Appeler, Instagram sont dans cette fenêtre) */
     const l = t.closest(".fc .v9a-l[data-v9a]");
