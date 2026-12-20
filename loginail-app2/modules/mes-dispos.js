@@ -113,7 +113,10 @@
     HORIZON = HORIZON0();
     auj.setHours(0, 0, 0, 0);
     D.auj = auj; D.L = [];
-    const occ = D.dep ? D.occ.filter(o => !(o[2] && o[2].id === D.dep.id)) : D.occ;   /* 29/11 : en « Déplacer », sa propre place compte comme libre */
+    /* 20/12 (Marie : « mercredi 23, 5 clientes, ça m'affiche complet […] je peux quand même prendre de midi à 14h ») : le verrou « 🔒 Complet »
+       (maximum de clientes atteint, sql/40) couvre toute la journée pour fermer le SITE ; ici, comme pour la pause (17/12) et les mois fermés (15/12),
+       il ne compte pas : la pro voit et partage ses vraies heures libres. « 🔒 Journée fermée » (posé par elle) bloque toujours. */
+    const occ = D.occ.filter(o => !(o[2] && ((D.dep && o[2].id === D.dep.id) || (!o[2].cliente_id && /^🔒 Complet/.test(o[2].titre || "")))));   /* 29/11 : en « Déplacer », sa propre place compte comme libre */
     for (let i = 0; i < HORIZON; i++) { const d = plusJours(auj, i), t = LIBRES(d, dur(), occ, hor, now, toutes()); D.L.push({ d, i, t, h: t.hors, pz: t.pz }); }
   }
   const cle = (d, t) => +d + ":" + t;
@@ -280,7 +283,8 @@
   /* 07/12 soir (Marie : « quand les jours sont fermés, ça me fait tout un trait bleu bizarre ») : un jour fermé (cadenas « 🔒 Journée fermée »,
      ou « Fermé · … » qui couvre toutes les heures affichées) n'est pas un rendez-vous : pas de trait, la colonne est grisée comme un jour non travaillé.
      « 🔒 Complet » ne se dessine jamais (les vraies clientes sont déjà là). Une fermeture d'une partie du jour reste hachurée. */
-  const estFerm = r => r && !r.cliente_id && (/^🔒/.test(r.titre || "") || /^Fermé/.test(r.titre || ""));
+  /* 20/12 : sauf « 🔒 Complet » (maximum de clientes) : il ferme le site, pas sa journée (la colonne reste ouverte, ses heures libres dedans) */
+  const estFerm = r => r && !r.cliente_id && !/^🔒 Complet/.test(r.titre || "") && (/^🔒/.test(r.titre || "") || /^Fermé/.test(r.titre || ""));
   const fermeTout = (d, H0, H1) => { const a0 = +d, A = a0 + H0 * 36e5, B = a0 + H1 * 36e5;
     return (D.occ || []).some(o => o[2] && estFerm(o[2]) && (/^🔒 Journée/.test(o[2].titre || "") ? o[0] < a0 + 864e5 && o[1] > a0 : o[0] <= A && o[1] >= B)); };
   function pris(d, H0, H1) {
@@ -444,8 +448,9 @@
     li.innerHTML = grille(); if (ajuste(li)) li.innerHTML = grille(); li.scrollTop = y;
     if (pg) {
       cale();
-      /* D306 : à l'ouverture, les heures libres apparaissent une à une (jour après jour, heure après heure) ; rien si « Réduire les animations » */
-      if (D.entre && ok) { D.entre = false; if (!doux.matches) li.querySelectorAll(".md-bl").forEach((b, i) => { b.style.setProperty("--i", Math.min(i, 40)); b.classList.add("md-pop"); }); }
+      /* 20/12 (Marie : « le truc vert, il se met mais pas tout de suite […] c'est mieux si ça se met d'un coup ») : les heures libres ne s'allument
+         plus une à une (jusqu'à 1,4 s pour la dernière) ; elles sont là d'un coup, avec la page (fondu 0,2 s). Remplace l'apparition une à une de D306. */
+      if (D.entre && ok) D.entre = false;
     }
   }
   let tRo = 0;
@@ -460,7 +465,7 @@
      en bas 5 trucs ») : plus de page qui monte. Le Planning se transforme sur place, comme « Sélectionner » dans Photos de l'iPhone :
      le titre prend la place de « Décembre » (même hauteur), la prestation (« Pose américaine ⌄ », se touche) celle du sous-titre, suivie de la période en gris,
      la × celle du cadenas ; la barre du bas garde sa place et sa forme et devient 5 boutons : Prestation · Copier · Semaine · Mois · Aller à.
-     La page apparaît en fondu (0,2 s), les heures libres apparaissent une à une ; le rond « Partager mes dispos » reste en bas à gauche (le retoucher = le Planning). */
+     La page apparaît en fondu (0,2 s), les heures libres avec elle, d'un coup (20/12) ; le rond « Partager mes dispos » reste en bas à gauche (le retoucher = le Planning). */
   const PAGE = () => `<div class="md page"><div class="md-tete"><h3 class="md-titre">Partager mes dispos</h3><span class="md-dur"></span><div class="md-ligne"><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><p class="md-choisi" aria-live="polite"></p><button class="md-noter" data-md="noter" aria-label="C’est oui ? Noter le RDV" hidden>Noter le RDV</button></div></div>
       <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
       <div class="md-filtres"></div>
@@ -1266,9 +1271,6 @@ html body #E#E .md.dep .md-quand{margin-bottom:8px}
 html body #E#E .md.dep .md-chip{height:36px}
 @media (max-width:360px){html body #E#E .md.dep .md-st b{font-size:15px}html body #E#E .md.dep .md-st small{font-size:12px}html body #E#E .md.dep .md-tete{padding:4px 50px 0}}
 @media (max-height:640px){html body #E#E .md.dep .md-chip{height:32px}html body #E#E .md.dep .md-quand{margin-bottom:6px}html body #E#E .md.dep .md-dep{height:42px}}
-/* les heures libres apparaissent une à une (0,34 s, 22 ms d'écart, après 0,14 s) */
-html body #E#E .md.page .md-bl.md-pop{animation:md-pop .34s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0) * 22ms + 140ms)}
-@keyframes md-pop{from{opacity:0;transform:scale(.8)}}
 /* 18/12 (Marie : « Partager mes dispos, l'écriture, il faut qu'on la mette en toute petite, et que ce soit plus grand le fait de pouvoir descendre :
    Semi renforcé, Toutes mes dispos… ») : le titre devient le petit titre centré d'une fenêtre d'iPhone (17 px, sur la ligne de la ×, comme
    « Fermer ce jour ») ; la prestation (le menu qui descend) prend la place du grand titre, comme « Décembre ⌄ » dans le Planning ; la période dessous, en gris. */
@@ -1284,7 +1286,7 @@ html body #E#E#E .md.page.menu-on .md-presta::after{transform:rotate(180deg)}
 html body #E#E#E .md.page .md-choisi{grid-column:1;font-size:14.5px;line-height:20px;min-height:20px}
 html body #E#E#E .md.page .md-noter{grid-column:2}
 @media (prefers-reduced-motion:reduce){html body #E#E#E .md.page .md-presta::after{transition:none}}
-@media (prefers-reduced-motion:reduce){html.v9 body #E#E.v9-md.fe .feuille.md-page{animation:none!important}html.v9 body #E#E.v9-md:not(.fe) .feuille.md-page{transition:none!important}html body #E#E .md.page .md-bl.md-pop{animation:none}}
+@media (prefers-reduced-motion:reduce){html.v9 body #E#E.v9-md.fe .feuille.md-page{animation:none!important}html.v9 body #E#E.v9-md:not(.fe) .feuille.md-page{transition:none!important}}
 /* 20/12 : la pause du jour dans Mes dispos (rayée à la couleur de l'appli, comme la pause du Planning), derrière les heures vert clair qui restent dessus */
 #E .md-pzb{position:absolute;left:0;right:0;z-index:0;display:flex;align-items:flex-start;justify-content:center;border-radius:5px;box-sizing:border-box;
   background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--v-acc,#2F4C7A) 10%,#fff) 0 5px,color-mix(in srgb,var(--v-acc,#2F4C7A) 18%,#fff) 5px 10px);

@@ -29,8 +29,8 @@
   };
   const laCliente = () => { const id = window.__ficheId && __ficheId(); return id && S.clientes.find(x => x.id === id); };
   const bloc = c => { const v = plusCliente(c), p = esc(c.prenom || "elle");
-    return `<div class="fi-k">Le temps qu’il lui faut</div><div class="tpl-ch">${PLUS.map(m => `<button data-tp="${m}" class="${v === m ? "on" : ""}">${m ? "+ " + m + " min" : "Normal"}</button>`).join("")}</div>
-      <div class="tpl-note">${v ? `Ses rendez-vous durent ${v} min de plus, aussi quand ${p} réserve sur ton site (le site montre toujours la durée habituelle).` : "Ses rendez-vous durent plus longtemps ? Mets-le une fois : ses rendez-vous s’allongent tout seuls."}</div>`; };
+    return `<div class="fi-k">Temps en plus à chaque rendez-vous</div><div class="tpl-ch">${PLUS.map(m => `<button data-tp="${m}" class="${v === m ? "on" : ""}">${m ? "+ " + m + " min" : "Aucun"}</button>`).join("")}</div>
+      <div class="tpl-note">${v ? `Tous ses rendez-vous durent ${v} min de plus, même ceux pris sur ton site.` : "Elle met plus de temps que les autres\u00a0? Ses rendez-vous seront allongés tout seuls, même ceux pris sur ton site."}</div>`; };
   const pose = () => { const t = document.querySelector(".fc .fi-t3"), c = laCliente(); if (!t || !c) return;
     let z = document.getElementById("tpl"); if (!z) { t.insertAdjacentHTML("afterend", '<div id="tpl"></div>'); z = document.getElementById("tpl"); }
     z.innerHTML = bloc(c); };

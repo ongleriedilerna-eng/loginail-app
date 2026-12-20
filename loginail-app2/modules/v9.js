@@ -155,14 +155,18 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
       const demain = rd2 !== rd ? ligne({ ic: "agenda", t: `${JOURS[(dem2.getDay() + 6) % 7]} ${dem2.getDate()} ${MOIS[dem2.getMonth()]}`, s: rd2.length ? `${rd2.length} rendez-vous, de ${hFin(new Date(rd2[0].debut))} à ${hFin(new Date(Math.max(...rd2.map(r => +new Date(r.fin)))))}` : "Personne pour l’instant", attr: ` data-v9="demain" data-d="${dem2.toISOString()}"`, fin: CHEV })
         : ligne({ ic: "agenda", t: `${JOURS[(dem.getDay() + 6) % 7]} ${dem.getDate()} ${MOIS[dem.getMonth()]}`, s: rd.length ? `${rd.length} rendez-vous, de ${hFin(new Date(rd[0].debut))} à ${hFin(new Date(Math.max(...rd.map(r => +new Date(r.fin)))))}` : "Personne pour l’instant", attr: ` data-v9="demain" data-d="${dem.toISOString()}"`, fin: CHEV });
       /* 07/12 (Marie : « pense à leur demander leur numéro ; pour les filles qui ont la version à 49,99, c'est leur rappel auto, donc en haut de "Demain" carrément ») :
-         avec Loginail Plus, chaque cliente de ce jour-là SANS numéro passe EN PREMIER sous « Demain » (sans numéro, pas de SMS la veille) ; un toucher ouvre sa fiche */
+         avec Loginail Plus, chaque cliente de ce jour-là SANS numéro a sa ligne sous « Demain » (sans numéro, pas de SMS la veille) ; un toucher ouvre sa fiche
+         20/12 (Marie : « mets-le plutôt en dessous de la journée de demain […] en dessous de ce carré-là, tu mets un autre carré avec le numéro de Anissa, mais tu réécris pas demain ») :
+         la ligne passe SOUS la journée (avant : en premier) ; le soir, accueil-parties.js la pose en carré juste sous la carte « Demain », sans 2e titre « Demain » ;
+         « Le numéro d’Anissa » (d’ devant une voyelle ou un h ; « de Yasmine » : y + voyelle ne s'élide pas) */
       let numDem = "";
       try { if (window.LP_PRO && LP_PRO.est()) { const vu = {};
         numDem = (rd2 || []).filter(r => !r.exemple).map(r => { if (vu[r.cliente_id]) return ""; vu[r.cliente_id] = 1;
           const c = (S.clientes || []).find(x => x.id === r.cliente_id) || r.clientes;
           if (!c || String(c.telephone || "").replace(/\D/g, "").length >= 6) return "";
           const p = String(c.prenom || "").replace(/^@+/, "").trim() || nomCli(c) || "ta cliente";
-          return ligne({ ic: "tel", t: `Le numéro de ${esc(p)}`, s: `${hFin(new Date(r.debut))}, sinon pas de rappel SMS`, attr: ` data-cli="${esc(r.cliente_id)}" data-num-cli="${esc(r.cliente_id)}"`, fin: `<button class="v9-agir" data-cli="${esc(r.cliente_id)}" data-num-cli="${esc(r.cliente_id)}">Ajouter</button>` }); }).join(""); } } catch (x) { console.warn(x); }
+          const dp = /^([aeiouhàâäéèêëîïôöûüœ]|y(?![aeiouàâéèêîïôûœ]))/i.test(p) ? "d’" + esc(p) : "de " + esc(p);
+          return ligne({ ic: "tel", t: `Le numéro ${dp}`, s: `${hFin(new Date(r.debut))}, sinon pas de rappel SMS`, attr: ` data-cli="${esc(r.cliente_id)}" data-num-cli="${esc(r.cliente_id)}"`, fin: `<button class="v9-agir" data-cli="${esc(r.cliente_id)}" data-num-cli="${esc(r.cliente_id)}">Ajouter</button>` }); }).join(""); } } catch (x) { console.warn(x); }
       const racc = [ligne({ ic: "dispos", t: "Partager mes dispos", s: "Ta story de la semaine ou du mois",   /* 04/12 (corrections A-38) : on ne « clique » pas sur un téléphone */ attr: ' data-v9="dispos"', fin: CHEV })];
       if (at) racc.push(ligne({ ic: "sablier", t: "En attente d’une place", s: esc(qui.length > 1 ? qui.slice(0, -1).join(", ") + " et " + qui[qui.length - 1] : qui[0] || ""), attr: ' data-atp="voir"', fin: `<span class="v9-val">${nAtt}</span>${CHEV}` }));
       if (dp) racc.push(ligne({ ic: "bilan", t: "Mon bilan", s: esc((dp.querySelector("span") || {}).textContent || "Ce que tu as gagné ce mois-ci"),   /* 04/12 (corrections A-26) : le texte de depenses.js (avec Plus : « Pour toi ce mois-ci : 432 € ») */ attr: ' data-su="bilan"', fin: CHEV }));
@@ -170,7 +174,7 @@ html.v9 #E .vue[data-p="acc"] .rv2-p small{font:400 13px Jost,sans-serif;color:v
       const haut = q(".v-haut");
       let bloc = faire.length ? `<div class="v9-h2">À faire <small>${faire.length}</small></div><div class="v9-liste" data-v9-glisse>${faire.join("")}</div>` : "";   /* 14/12 (Marie) : plus la phrase « Glisse une ligne vers la gauche pour l’enlever » sous À faire ; le geste reste */
       if (haut) haut.insertAdjacentHTML("afterend", bloc); else f.insertAdjacentHTML("afterbegin", bloc);
-      const rv = q(".rv2-o") || q(".rv2-l"), apres = `<div class="v9-h2">${titreDem}</div><div class="v9-liste">${numDem}${demain}</div><div class="v9-h2">Raccourcis</div><div class="v9-liste">${racc.join("")}</div>`;
+      const rv = q(".rv2-o") || q(".rv2-l"), apres = `<div class="v9-h2">${titreDem}</div><div class="v9-liste">${demain}${numDem}</div><div class="v9-h2">Raccourcis</div><div class="v9-liste">${racc.join("")}</div>`;
       if (rv) rv.insertAdjacentHTML("afterend", apres); else { const fin = f.querySelector(".v9-astuce") || f.querySelector("[data-v9-glisse]") || haut;   /* 04/12 (corrections A-13) : « :last-of-type » ne trouvait rien */ if (fin) fin.insertAdjacentHTML("afterend", apres); else f.insertAdjacentHTML("beforeend", apres); }
       f.querySelectorAll(".rv2-p small").forEach(x => { x.textContent = x.textContent.replace(/(\d+) j$/, (m, n) => n + (n === "1" ? " jour" : " jours")); });
       /* « Toute la journée Planning › » restait seul */

@@ -39,10 +39,11 @@
     const prevu = venues.reduce((s, r) => s + (prixDe(r.prix) || 0), 0);
     const deb = Math.min(...L.map(r => +new Date(r.debut))), fin = Math.max(...L.map(r => +new Date(r.fin)));
     const n = bilan ? `${venues.length}` : finies && finies < L.length ? `${finies} <small>sur ${L.length}</small>` : `${L.length}`;
-    const mot = (bilan ? venues.length : L.length) > 1 ? "clientes" : "cliente";
-    const argent = enc > 0 ? [euros(Math.round(enc)), enc > 1 ? "encaissés" : "encaissé"] : [euros(Math.round(prevu)) || "0 €", "à encaisser"];
-    const trois = bilan ? [duree((fin - deb) / 60000), "de travail"] : [hFr(new Date(fin)), "tu finis"];
-    return `<div><b>${n}</b><span>${mot}</span></div><div><b>${esc(argent[0]).replace(" €", " €")}</b><span>${argent[1]}</span></div><div><b>${esc(trois[0])}</b><span>${trois[1]}</span></div>`;
+    /* 20/12 (Marie : « mettre en haut Clientes, ensuite Encaissé et ensuite Fin de journée, et ensuite écrire les chiffres ») : le titre au-dessus, le chiffre dessous */
+    const mot = (bilan ? venues.length : L.length) > 1 ? "Clientes" : "Cliente";
+    const argent = enc > 0 ? [euros(Math.round(enc)), "Encaissé"] : [euros(Math.round(prevu)) || "0 €", "À encaisser"];
+    const trois = bilan ? [duree((fin - deb) / 60000), "Travaillé"] : [hFr(new Date(fin)), "Fin de journée"];
+    return `<div><span>${mot}</span><b>${n}</b></div><div><span>${argent[1]}</span><b>${esc(argent[0]).replace(" €", " €")}</b></div><div><span>${trois[1]}</span><b>${esc(trois[0])}</b></div>`;
   }
 
   /* 17/12 (D329, « le titre qui monte ») : la ligne utile sous « Jeudi 17 décembre » dans la bande du haut (gestes-iphone.js),
@@ -181,9 +182,14 @@
     if (liste) { liste.insertAdjacentHTML("beforeend", lignes.join(""));
       const apres = f.querySelector(".rs-liste") || ap; if (titre) apres.after(titre); (titre || apres).after(liste);
       const sm = titre && titre.querySelector("small"); if (sm) sm.textContent = liste.querySelectorAll(".v9-r").length; }
-    /* le soir : la partie « Demain » est déjà en haut ; l'ancienne ligne « Demain » des raccourcis s'en va */
+    /* le soir : la partie « Demain » est déjà en haut ; l'ancienne ligne « Demain » des raccourcis s'en va
+       20/12 (Marie : « en dessous de ce carré-là, tu mets un autre carré avec le numéro de Anissa, mais tu réécris pas demain ») : les lignes « Le numéro de … »
+       (v9.js, clientes de ce jour-là sans numéro) montent en carré JUSTE SOUS la carte du jour ; avant, elles restaient plus bas sous un 2e titre « Demain ».
+       Seulement si c'est bien le même jour que la carte ; sinon rien ne bouge (comme avant). */
     if (P.autreJour) f.querySelectorAll('.v9-av[data-v9="demain"]').forEach(a => { const l = a.closest(".v9-liste"); if (!l) return;
-      const t = l.previousElementSibling; a.closest(".v9-r").remove(); if (!l.querySelector(".v9-r")) { if (t && t.classList.contains("v9-h2")) t.remove(); l.remove(); } });
+      const t = l.previousElementSibling, carte = ap.querySelector('.ap-carte[data-ap-recap="demain"]'), num = [...l.querySelectorAll(".v9-av[data-num-cli]")].map(x => x.closest(".v9-r")).filter(Boolean);
+      if (num.length && carte && a.dataset.d && carte.dataset.apD && memeJour(new Date(a.dataset.d), new Date(carte.dataset.apD))) { const c = document.createElement("div"); c.className = "v9-liste ap-num"; num.forEach(x => c.appendChild(x)); carte.after(c); }
+      a.closest(".v9-r").remove(); if (!l.querySelector(".v9-r")) { if (t && t.classList.contains("v9-h2")) t.remove(); l.remove(); } });
     return f.innerHTML;
   }
 
@@ -250,8 +256,12 @@ ${A} .ap-res>div{min-width:0}
 ${A} .ap-res>div+div{border-left:1px solid var(--n9-trait);padding-left:14px}
 ${A} .ap-res b{display:block;font:700 16.67px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;color:var(--n9-nuit);white-space:nowrap}
 ${A} .ap-res b small{font:500 15px Jost,sans-serif;letter-spacing:0;color:var(--n9-gris)}
-${A} .ap-res span{display:block;font:400 13px/1.25 Jost,sans-serif;color:var(--n9-gris);margin-top:3px}
+${A} .ap-res span{display:block;font:400 13px/1.25 Jost,sans-serif;color:var(--n9-gris);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${A} .ap-res.ap-trait{margin-top:16px;padding-top:14px;border-top:1px solid var(--n9-trait)}
+/* 20/12 : « Le numéro de … » en carré juste sous la carte du jour : même arrondi et même ombre que la carte, 10 px d'écart (comme entre un titre et sa carte) */
+${A} .ap .ap-num{margin-top:10px;border-radius:24px!important;box-shadow:0 1px 0 var(--n9-trait),0 14px 34px -26px rgba(28,43,75,.35)!important}
+/* la ligne s'aligne sur le dedans de la carte du dessus (18 px ; 16 px sur les petits écrans, comme la carte) : l'icône sous le rond de la cliente, « Ajouter » au bord des chiffres */
+@media (min-width:360px){${A} .ap .ap-num .v9-av{padding-left:18px;padding-right:18px}${A} .ap .ap-num .v9-r+.v9-r .v9-av::before{left:66px}}
 /* 17/12 (D333) : le petit chevron › qui dit « touche-moi » à droite du titre de la carte (gris très clair) */
 ${A} .ap-vers{margin-left:auto;align-self:center;flex:none;display:flex;align-items:center;color:#B7C0CD}
 ${A} .ap-frise{position:relative;height:30px;border-radius:9px;background:var(--n9-past);margin:14px 0 6px}
@@ -280,7 +290,7 @@ ${A} .ap-couvre{position:absolute;inset:0;z-index:1;border-radius:inherit;-webki
 ${A} .ap-tap,${A} .ap-btn,${A} .ap-l .v9-av{touch-action:manipulation}
 /* « Tu veux changer la couleur de ton appli ? » : on peut toujours descendre jusqu'à la dernière ligne au-dessus de la bulle */
 html body #E:has(>.c1-bulle) .vue[data-p="acc"]::after{content:"";display:block;height:84px}
-@media (max-width:359px){${A} .ap-carte{padding:16px}${A} .ap-res>div+div{padding-left:10px}${A} .ap-res b{font-size:15px}${A} .ap-res span{font-size:12.5px}${A} .ap-h{font-size:30px}${A} .ap-btn{font-size:15px}}
+@media (max-width:359px){${A} .ap-carte{padding:16px}${A} .ap-res>div+div{padding-left:10px}${A} .ap-res b{font-size:15px}${A} .ap-res span{font-size:12.5px}${A} .ap-res{grid-template-columns:auto auto 1fr;column-gap:10px}${A} .ap-h{font-size:30px}${A} .ap-btn{font-size:15px}}
 ${A} .ap-quand-min{align-items:center;flex-wrap:nowrap}
 ${A} .ap-min{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap;color:var(--n9-nuit)}
 ${A} .ap-min small{display:flex;align-items:center;gap:5px;font:400 13.5px/1.2 Jost,sans-serif;color:var(--n9-gris)}
