@@ -431,7 +431,11 @@ html.iph .ecran .grand>.x{top:52px!important}
       + (regle ? `<p class="dz-cond">${regle.charAt(0).toUpperCase() + regle.slice(1)}.</p>` : "") + `</div>` : "";
     /* Avant votre rendez-vous : les conseils numérotés (rien si la pro l'a caché) */
     const av = (typeof BR !== "undefined" && BR && Array.isArray(BR.avantRdv)) ? BR.avantRdv : (typeof AVANT_RDV !== "undefined" ? AVANT_RDV : []);
-    const b3 = av.length ? `<div class="dz-carte dz-c-a"><h4>${esc(m.av)}</h4><div class="dz-avs">${av.map((x, k) => `<div class="dz-av"><b>${k + 1}</b><span>${esc(x)}</span></div>`).join("")}</div></div>` : "";
+    /* 20/12 : « Le petit mot » est signé du nom du salon (ex. « — Dilerna ») */
+    const sig = (() => { const n = String((typeof BR !== "undefined" && BR && BR.nom) || (typeof D !== "undefined" && D && D.nom) || "").trim(); if (!n) return "";
+      /* un nom tout en majuscules (« DILERNA ») s'écrit à la main comme un nom : « Dilerna » */
+      return n === n.toUpperCase() ? n.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (m, a, l) => a + l.toUpperCase()) : n.charAt(0).toUpperCase() + n.slice(1); })();
+    const b3 = av.length ? `<div class="dz-carte dz-c-a"><h4>${esc(m.av)}</h4><div class="dz-avs">${av.map((x, k) => `<div class="dz-av"><b>${k + 1}</b><span>${esc(x)}</span></div>`).join("")}</div>${sig ? `<span class="dz-sig">— ${esc(sig)}</span>` : ""}</div>` : "";
     /* le titre : « Avant de venir » / « Infos pratiques » (on garde l'élément du titre : le menu du site s'en sert) */
     const ti = titreDe(hor);
     if (ti) { const tt = ti.querySelector(".e-tt");
@@ -481,9 +485,22 @@ html:not(#d3) .dz-i.dz-bloc:has(> .dz-carte[data-d3h="couleurs"]){padding:0!impo
 html:not(#d3) .dz-i .dz-carte[data-d3h="couleurs"]{box-shadow:none!important;border-radius:24px!important;padding:16px 16px 14px!important}
 html:not(#d3) .dz-i .dz-c-h[data-d3h="couleurs"]{background:var(--dz-c20,color-mix(in srgb,var(--dz-a) 14%,#fff))!important}
 html:not(#d3) .dz-i .dz-c-s[data-d3h="couleurs"]{background:#fff!important;box-shadow:0 12px 26px -20px rgba(0,0,0,.5)!important}
-html:not(#d3) .dz-i .dz-c-a[data-d3h="couleurs"]{background:color-mix(in srgb,var(--dz-a) 82%,#000)!important}
-html:not(#d3) .dz-i .dz-c-a[data-d3h="couleurs"],html:not(#d3) .dz-i .dz-c-a[data-d3h="couleurs"] h4,html:not(#d3) .dz-i .dz-c-a[data-d3h="couleurs"] .dz-av span{color:#fff!important;-webkit-text-fill-color:#fff!important}
-html:not(#d3) .dz-i .dz-c-a[data-d3h="couleurs"] .dz-av b{background:#fff!important;color:var(--dz-a)!important;-webkit-text-fill-color:var(--dz-a)!important}
+/* 20/12 (Marie : « le 2e style d'Avant votre rendez-vous, à changer », « trop similaires à la première ») : « Le petit mot » à la place du bloc foncé :
+   une feuille lignée un peu penchée, tenue par un bout de scotch à la couleur du salon, écrite à la main (Kalam, hébergée chez nous), signée du nom du salon */
+html:not(#d3) .dz-i .dz-carte.dz-c-a[data-d3h="couleurs"]{position:relative;overflow:visible!important;transform:rotate(-1.6deg);border-radius:6px!important;padding:30px 20px 18px!important;margin-top:8px;
+  background:#fffdf7 repeating-linear-gradient(transparent 0 33px,color-mix(in srgb,var(--dz-a) 18%,transparent) 33px 34px)!important;background-position:0 70px!important;
+  box-shadow:0 16px 28px -18px rgba(0,0,0,.45),0 1px 0 rgba(0,0,0,.04)!important}
+html:not(#d3) .dz-i .dz-carte.dz-c-a[data-d3h="couleurs"]::before{content:"";position:absolute;left:50%;top:-12px;width:96px;height:26px;transform:translateX(-50%) rotate(3deg);background:color-mix(in srgb,var(--dz-a) 35%,transparent);opacity:.85;border-radius:2px}
+html:not(#d3) .dz-i .dz-carte.dz-c-a[data-d3h="couleurs"] h4{font-family:Kalam,cursive!important;font-weight:700!important;font-size:24px!important;line-height:34px!important;text-transform:none!important;letter-spacing:0!important;color:var(--dz-a)!important;-webkit-text-fill-color:var(--dz-a)!important;margin:0 0 6px!important}
+html:not(#d3) .dz-i .dz-carte.dz-c-a[data-d3h="couleurs"] .dz-av{padding:0!important;gap:8px!important;align-items:baseline!important}
+html:not(#d3) .dz-i .dz-carte.dz-c-a[data-d3h="couleurs"] .dz-av span,html:not(#d3) .dz-i .dz-carte.dz-c-a[data-d3h="couleurs"] .dz-av b{font-family:Kalam,cursive!important;font-size:17px!important;line-height:34px!important;color:#2f2a2b!important;-webkit-text-fill-color:#2f2a2b!important}
+html:not(#d3) .dz-i .dz-carte.dz-c-a[data-d3h="couleurs"] .dz-av b{display:block!important;flex:none!important;white-space:nowrap!important;width:auto!important;height:auto!important;background:none!important;border-radius:0!important;font-weight:700!important;color:var(--dz-a)!important;-webkit-text-fill-color:var(--dz-a)!important}
+html:not(#d3) .dz-i .dz-carte.dz-c-a[data-d3h="couleurs"] .dz-av b{min-width:1.15em}
+html:not(#d3) .dz-i .dz-carte.dz-c-a[data-d3h="couleurs"] .dz-av b::after{content:"."}
+@media (max-width:360px){html:not(#d3) .dz-i .dz-carte.dz-c-a[data-d3h="couleurs"] h4{font-size:19px!important;white-space:nowrap}html:not(#d3) .dz-i .dz-carte.dz-c-a[data-d3h="couleurs"]{padding:30px 16px 16px!important}}
+html:not(#d3) .dz-i .dz-c-a .dz-sig{display:none}
+html:not(#d3) .dz-i .dz-carte.dz-c-a[data-d3h="couleurs"] .dz-sig{display:block;text-align:right;font:700 20px/34px Kalam,cursive;color:var(--dz-a)!important;-webkit-text-fill-color:var(--dz-a)!important;margin-top:2px}
+@media (prefers-reduced-motion:reduce){html:not(#d3) .dz-i .dz-carte.dz-c-a[data-d3h="couleurs"]{transform:none}}
 html:not(#d3) .dz-i .dz-carte[data-d3h="couleurs"] h4{margin:0 0 8px!important;font-size:19px!important}
 html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-sem{margin-top:8px!important}
 html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-jrs button{max-width:34px!important}
