@@ -117,6 +117,7 @@
     <label>Comment me trouver <small>facultatif</small><input data-cs-a="etage" value="${esc(A.etage)}" placeholder="Par exemple : 1er étage, porte de droite"></label>
     <label>Se garer <small>facultatif</small><input data-cs-a="garer" value="${esc(A.garer)}" placeholder="Par exemple : parking gratuit devant"></label></div>
     <div class="liste" style="margin-top:12px"><div class="ligne"><div class="t">Cacher mon adresse exacte<span>Je travaille chez moi : la cliente la reçoit par SMS après sa réservation</span></div><button class="sw${b.adresseCachee?" on":""}" data-cs-cache></button></div></div>
+    ${window.__domicile?__domicile.bloc(b):""}
     <button class="btn" data-cs-ok="adresse" style="width:100%;margin-top:14px">Enregistrer</button>`};
   /* --- À propos de moi --- */
   MSF["ms-apropos"]=()=>{const b=lit();return croix+`<h3>À propos de moi</h3><div class="sous">Quelques lignes, avec tes mots</div>
@@ -179,15 +180,18 @@
     const sw=t.closest("[data-cs-sw]");if(sw){ev.stopPropagation();const r=sw.closest(".cs-h");const on=!sw.classList.contains("on");sw.classList.toggle("on",on);r.classList.toggle("ferme",!on);
       const f=r.querySelector(".cs-f");if(on&&f)f.remove();if(!on&&!f)sw.insertAdjacentHTML("beforebegin",'<span class="cs-f">Fermé</span>');return}
     const ca=t.closest("[data-cs-cache]");if(ca){ev.stopPropagation();ca.classList.toggle("on");return}
+    const dms=t.closest("[data-dm-sw]");if(dms){ev.stopPropagation();const on=!dms.classList.contains("on");dms.classList.toggle("on",on);dms.setAttribute("aria-checked",on);dms.closest(".dm-bloc").querySelector(".dm-plus").classList.toggle("ouvert",on);return}   /* 20/12 (D359) */
     const sup=t.closest("[data-cs-sup]");if(sup){ev.stopPropagation();const b=lit();window.__listeUnique?.avant(b);const parti=(b.prestations||[]).splice(+sup.dataset.csSup,1)[0];if(parti&&!parti.tailleDe)window.__tailles?.enleve(b,parti.nom);if(!ecrit(b))return;if(parti)__prestaFiche.efface(parti.photosPresta);apres(null,"");majListe();if(fc)fc.innerHTML=MSF["ms-presta"]();toast(e,"Prestation supprimée");return}
     const ok=t.closest("[data-cs-ok]");if(!ok||!fc)return;ev.stopPropagation();const k=ok.dataset.csOk,b=lit();
     if(k==="presta"){ok.__envoi=enregistrePresta(ok,fc,e);return}   /* durees-rdv.js attend cette promesse */
     if(k==="horaires"){const P=fc.querySelector("[data-cs-midi]"),pOn=P&&P.classList.contains("on"),pd=pOn&&fc.querySelector("[data-cs-pd]").value,pf=pOn&&fc.querySelector("[data-cs-pf]").value,pause=pd&&pf&&pd<pf;
       b.horaires=[...fc.querySelectorAll("[data-cs-j]")].map(r=>{if(!r.querySelector("[data-cs-sw]").classList.contains("on"))return null;const x={d:r.querySelector("[data-cs-de]").value||"09:00",f:r.querySelector("[data-cs-a]").value||"18:00"};if(pause&&pd>x.d&&pf<x.f){x.pd=pd;x.pf=pf}return x})}
     if(k==="adresse"){fc.querySelectorAll("[data-cs-k]").forEach(i=>b[i.dataset.csK]=i.value.trim());b.acces=b.acces||{};fc.querySelectorAll("[data-cs-a]").forEach(i=>{const v=i.value.trim();if(v)b.acces[i.dataset.csA]=v;else delete b.acces[i.dataset.csA]});
-      b.adresseCachee=fc.querySelector("[data-cs-cache]").classList.contains("on")}
+      b.adresseCachee=fc.querySelector("[data-cs-cache]").classList.contains("on");
+      /* 20/12 (D359) : « Je me déplace à domicile » ; le site le lit dans sites.donnees.domicile, le serveur le revérifie (sql/80) */
+      const dms=fc.querySelector("[data-dm-sw]");if(dms){const n=v=>parseFloat(String(v||"").replace(",","."));b.domicile={on:dms.classList.contains("on"),km:Math.min(50,Math.max(2,Math.round(n(fc.querySelector("[data-dm-km]").value))||15)),frais:Math.min(200,Math.max(0,Math.round((n(fc.querySelector("[data-dm-frais]").value)||0)*100)/100))}}}
     if(k==="apropos")b.presentation=fc.querySelector("[data-cs-txt]").value.trim();
-    if(!ecrit(b))return;apres(e,k==="horaires"?"Horaires enregistrés":"Enregistré ✓ · ton site est à jour")},true);
+    if(!ecrit(b))return;if(k==="adresse"&&window.__domicile)__domicile.centre(b);apres(e,k==="horaires"?"Horaires enregistrés":"Enregistré ✓ · ton site est à jour")},true);
   /* les petits résumés sous chaque ligne de « Mon contenu » */
   const resume=()=>{const b=lit();const h=b.horaires||[];const ouv=h.filter(Boolean).length;
     const R={"ms-presta":(b.prestations||[]).length+" prestations","ms-horaires":ouv?ouv+" jours ouverts"+(h[0]?" · "+h[0].d+" – "+h[0].f:""):"À remplir","ms-adresse":b.adresseCachee?(b.ville||"")+" · adresse cachée":[b.rue,b.ville].filter(Boolean).join(", ")||"À remplir","ms-apropos":b.presentation?"Ton texte est en ligne":"À remplir"};
