@@ -65,7 +65,7 @@
   const ligneP=(p,i)=>{const plus=LP.estPlus(p);return `<div class="ligne${plus?" cs-pl":""}" data-cs-p="${i}">${plus?`<span class="cs-em" aria-hidden="true">${LP.esc(LP.emo(p))}</span>`:""}<div class="t">${LP.esc(p.nom)}<span>${plus?LP.esc(LP.duree(+p.duree||10)+(LP.parOngle(p)?" · par ongle":"")):LP.esc(LP.meta({...p,duree:+p.duree||60}))}</span>${p.cachee===true?'<span class="cs-cachee">Pas sur ton site</span>':""}</div>${plus?`<em>${LP.type(p)==="devis"?"sur devis":(LP.type(p)==="des"?"dès ":"+")+LP.esc(prix(p.prix))}</em>`:""}<span class="fl">›</span></div>`};
   let ONG="presta";   /* l'onglet ouvert ; il reste après un enregistrement */
   const ongHtml=(nB,nA)=>`<div class="cs-ong" data-cur="${ONG}" role="tablist" aria-label="Prestations ou options"><i aria-hidden="true"></i><button type="button" role="tab" data-cs-ong="presta" class="${ONG==="presta"?"on":""}" aria-selected="${ONG==="presta"}">Prestations<small>${nB}</small></button><button type="button" role="tab" data-cs-ong="plus" class="${ONG==="plus"?"on":""}" aria-selected="${ONG==="plus"}">Options<small>${nA}</small></button></div>`;
-  MSF["ms-presta"]=()=>{const l=lit().prestations||[],I=l.map((p,i)=>i),B=I.filter(i=>!LP.estPlus(l[i])),A=I.filter(i=>LP.estPlus(l[i])),deja=new Set(l.map(p=>LP.plat(p.nom)).concat(A.map(i=>(LP.pretDe(l[i].nom)||{}).nom).filter(Boolean).map(LP.plat))),prets=LP.PRETS.map((x,k)=>k).filter(k=>!deja.has(LP.plat(LP.PRETS[k].nom)));
+  MSF["ms-presta"]=()=>{const l=lit().prestations||[],I=l.map((p,i)=>i).filter(i=>!(l[i]&&l[i].tailleDe)),B=I.filter(i=>!LP.estPlus(l[i])),A=I.filter(i=>LP.estPlus(l[i])),deja=new Set(l.map(p=>LP.plat(p.nom)).concat(A.map(i=>(LP.pretDe(l[i].nom)||{}).nom).filter(Boolean).map(LP.plat))),prets=LP.PRETS.map((x,k)=>k).filter(k=>!deja.has(LP.plat(LP.PRETS[k].nom)));
     return croix+`<h3>Prestations et prix</h3><div class="sous">La même liste pour ton agenda et ton site</div>${ongHtml(B.length,A.length)}
     <div class="cs-sec" data-cs-sec="presta"><div class="cs-st">Prestations</div><p class="cs-sp">Ce que la cliente réserve : les poses, les déposes, les soins.</p>
     <div class="liste">${B.map(i=>ligneP(l[i],i)).join("")||'<div class="ligne"><div class="t">Aucune prestation pour l’instant</div></div>'}</div></div>
@@ -149,7 +149,10 @@
     if(i>=0&&(!b.prestations[i]||b.prestations[i].nom!==ancien)){r.annule();rend("Ta liste a changé : rouvre la prestation");return false}
     window.__listeUnique?.avant(b);
     const fam=(fc.querySelector("[data-cs-fam].on")||{}).dataset?.csFam,og=fc.querySelector("[data-cs-ongle]");
-    const p=i>=0?b.prestations[i]:{};Object.assign(p,{nom,duree:d},r.champs);if(p.cachee!==true)delete p.cachee;if(i<0)b.prestations.push(p);
+    const p=i>=0?b.prestations[i]:{};Object.assign(p,{nom,duree:d},r.champs);if(p.cachee!==true)delete p.cachee;if(!Array.isArray(p.tailles)||!p.tailles.length)delete p.tailles;if(i<0)b.prestations.push(p);
+    /* 20/12 (Marie, D356) : « Par taille » : une VRAIE prestation par taille, juste après elle (« Pose américaine M », son prix, sa durée, tailleDe) :
+       le serveur la vérifie et la réserve comme les autres ; les listes (appli, site) ne la montrent pas. Renommée ou repassée en prix fixe : on refait / on enlève. */
+    window.__tailles?.ecrit(b,p,ancien);
     /* 23/11 (D109) : la famille, l'émoticône et « par ongle » sont enregistrés avec la prestation (le site des clientes les lit aussi) */
     if(fam==="plus"){p.famille="plus";p.emo=EMO.perso?EMO.val:devine(nom);p.parOngle=!!(og&&og.classList.contains("on"));if(LP.proposeTous(nom).includes(String(p.detail||"").trim()))p.detail=""}else if(fam){p.famille="presta";delete p.emo;delete p.parOngle}
     if(!ecrit(b)){r.annule();rend("Pas de place sur ton téléphone : rien n’est enregistré");return false}
@@ -176,7 +179,7 @@
     const sw=t.closest("[data-cs-sw]");if(sw){ev.stopPropagation();const r=sw.closest(".cs-h");const on=!sw.classList.contains("on");sw.classList.toggle("on",on);r.classList.toggle("ferme",!on);
       const f=r.querySelector(".cs-f");if(on&&f)f.remove();if(!on&&!f)sw.insertAdjacentHTML("beforebegin",'<span class="cs-f">Fermé</span>');return}
     const ca=t.closest("[data-cs-cache]");if(ca){ev.stopPropagation();ca.classList.toggle("on");return}
-    const sup=t.closest("[data-cs-sup]");if(sup){ev.stopPropagation();const b=lit();window.__listeUnique?.avant(b);const parti=(b.prestations||[]).splice(+sup.dataset.csSup,1)[0];if(!ecrit(b))return;if(parti)__prestaFiche.efface(parti.photosPresta);apres(null,"");majListe();if(fc)fc.innerHTML=MSF["ms-presta"]();toast(e,"Prestation supprimée");return}
+    const sup=t.closest("[data-cs-sup]");if(sup){ev.stopPropagation();const b=lit();window.__listeUnique?.avant(b);const parti=(b.prestations||[]).splice(+sup.dataset.csSup,1)[0];if(parti&&!parti.tailleDe)window.__tailles?.enleve(b,parti.nom);if(!ecrit(b))return;if(parti)__prestaFiche.efface(parti.photosPresta);apres(null,"");majListe();if(fc)fc.innerHTML=MSF["ms-presta"]();toast(e,"Prestation supprimée");return}
     const ok=t.closest("[data-cs-ok]");if(!ok||!fc)return;ev.stopPropagation();const k=ok.dataset.csOk,b=lit();
     if(k==="presta"){ok.__envoi=enregistrePresta(ok,fc,e);return}   /* durees-rdv.js attend cette promesse */
     if(k==="horaires"){const P=fc.querySelector("[data-cs-midi]"),pOn=P&&P.classList.contains("on"),pd=pOn&&fc.querySelector("[data-cs-pd]").value,pf=pOn&&fc.querySelector("[data-cs-pf]").value,pause=pd&&pf&&pd<pf;

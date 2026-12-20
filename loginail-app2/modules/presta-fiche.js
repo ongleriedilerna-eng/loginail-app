@@ -66,6 +66,17 @@
 #E .pf-site .ligne{gap:12px}
 #E .pf-site .t span{overflow-wrap:anywhere}
 #E .pf-site .t span b{font-weight:500;color:var(--noir,#1E1C1B)}
+/* 20/12 (Marie, D356) : « Par taille » : une ligne par taille (prix, durée) ; le prix et la durée uniques se cachent */
+#E .pf-ligne .pf-types button{padding:0 2px}
+#E .tl-bloc{margin-top:2px}
+#E .tl-bloc[hidden],#E .fc:has(.tl-bloc:not([hidden])) .tl-bloc+.lab,#E .fc:has(.tl-bloc:not([hidden])) .chips.ch-dur,#E .fc:has(.tl-bloc:not([hidden])) .du-plus{display:none!important}
+#E .tl-l{display:grid;grid-template-columns:38px 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px}
+#E .tl-l>b{font-weight:600;font-size:16px;text-align:center}
+#E .tl-ch{position:relative;display:block}
+#E .tl-ch input{width:100%;height:44px;box-sizing:border-box;padding:0 40px 0 12px;border:1px solid rgba(30,28,27,.12);border-radius:14px;background:#fff;color:inherit;font:inherit;font-size:16px;outline:0}
+#E .tl-ch span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--v-doux,#776D64);pointer-events:none}
+#E .tl-aj{display:block;border:0;background:none;color:inherit;font:inherit;font-size:14px;text-decoration:underline;opacity:.75;padding:4px 0;cursor:pointer}
+#E .tl-aide{font-size:12.5px;line-height:1.35;color:var(--v-doux,#776D64);margin:6px 0 0;text-align:left}
 @media (prefers-reduced-motion:reduce){#E textarea.pf-texte.ecrit,#E .pf-magie i{animation:none;transition:none}}`;
   document.head.appendChild(st);
 
@@ -74,11 +85,16 @@
 
   function haut(p, i) {
     const nouvelle = i < 0;
-    F = { i, nom: p.nom, type: nouvelle ? p.typePrix || "des" : K.type(p), choisi: !nouvelle || !!p.typePrix,   /* 23/11 : un petit plus « Déjà écrit » arrive en prix fixe */
-      texteTouche: !nouvelle, avant: K.photos(p), photos: K.photos(p).map(url => ({ url })), cachee: p.cachee === true };
+    const T0 = Array.isArray(p.tailles) ? p.tailles.filter(t => t && t.n) : [];
+    F = { i, nom: p.nom, type: T0.length ? "taille" : nouvelle ? p.typePrix || "des" : K.type(p), choisi: !nouvelle || !!p.typePrix,   /* 23/11 : un petit plus « Déjà écrit » arrive en prix fixe */
+      texteTouche: !nouvelle, avant: K.photos(p), photos: K.photos(p).map(url => ({ url })), cachee: p.cachee === true,
+      /* D356 : les tailles ; à l'ouverture, 4 tailles proposées (XS à L), le prix de base et sa durée, +5 € par taille */
+      tailles: T0.length ? T0.map(t => ({ n: String(t.n), prix: t.prix == null ? "" : String(t.prix).replace(".", ","), duree: +t.duree || 60 }))
+        : ["XS", "S", "M", "L"].map((n, k) => { const b = montantDe(p.prix); return { n, prix: b == null ? "" : String(b + 5 * k).replace(".", ","), duree: (+p.duree || 60) + (k > 1 ? 15 * (k - 1) : 0) }; }) };
     const t = (id, mot) => `<button type="button" data-pf-t="${id}" class="${F.type === id ? "on" : ""}" aria-pressed="${F.type === id}">${mot}</button>`;
-    return `<div class="pf-lab"><span>Ton prix</span></div><div class="pf-ligne"><div class="pf-types">${t("des", "À partir de")}${t("fixe", "Fixe")}${t("devis", "Sur devis")}</div>
-      <label class="pf-prix"${F.type === "devis" ? " hidden" : ""}><input data-cs-prix value="${p.prix == null ? "" : K.esc(String(p.prix).replace(".", ","))}" placeholder="55" inputmode="decimal" aria-label="Prix en euros"><span>€</span></label></div>`;
+    return `<div class="pf-lab"><span>Ton prix</span></div><div class="pf-ligne"><div class="pf-types">${t("des", "À partir de")}${t("fixe", "Fixe")}${t("devis", "Sur devis")}${t("taille", "Par taille")}</div>
+      <label class="pf-prix"${F.type === "devis" || F.type === "taille" ? " hidden" : ""}><input data-cs-prix value="${p.prix == null ? "" : K.esc(String(p.prix).replace(".", ","))}" placeholder="55" inputmode="decimal" aria-label="Prix en euros"><span>€</span></label></div>
+      <div class="tl-bloc"${F.type === "taille" ? "" : " hidden"}>${lignesT()}</div>`;
   }
   function bas(p) {
     const d = String(p.detail || "").slice(0, K.MAX);
@@ -88,6 +104,16 @@
       <div class="pf-phl"><div class="pf-lab"><span>Photos · facultatif, ${K.MAX_PHOTOS} au plus</span></div><div class="pf-photos">${vignettes()}</div></div><input type="file" accept="image/*" multiple hidden data-pf-file>
       <div class="liste pf-site"><div class="ligne"><div class="t">Sur mon site<span data-pf-oui${F.cachee ? " hidden" : ""}>Ta cliente verra : <b data-pf-vn>${K.esc(p.nom || "Ta prestation")}</b>, <span data-pf-vp>${K.esc(p.nom ? K.meta({ ...p, duree: +p.duree || 60 }) : "")}</span></span><span data-pf-non${F.cachee ? "" : " hidden"}>Cachée : tes clientes ne la voient pas. Toi, tu la mets dans ton agenda.</span></div><button type="button" class="sw${F.cachee ? "" : " on"}" data-pf-site role="switch" aria-checked="${!F.cachee}" aria-label="Sur mon site"></button></div></div>`;
   }
+  /* D356 : un prix vide = cette taille n'est pas gardée */
+  function lignesT() {
+    return `<div class="pf-lab"><span>Tes tailles : un prix et une durée pour chacune</span></div>` + F.tailles.map((t, k) => `<div class="tl-l"><b>${K.esc(t.n)}</b>
+      <label class="tl-ch"><input data-pf-tp="${k}" value="${K.esc(t.prix)}" placeholder="—" inputmode="decimal" aria-label="Prix ${K.esc(t.n)} en euros"><span>€</span></label>
+      <label class="tl-ch"><input data-pf-td="${k}" value="${t.duree}" inputmode="numeric" aria-label="Durée ${K.esc(t.n)} en minutes"><span>min</span></label></div>`).join("")
+      + (F.tailles.length < 8 ? `<button type="button" class="tl-aj" data-pf-tadd>+ Ajouter une taille</button>` : "")
+      + `<p class="tl-aide">Ta cliente choisit sa taille en réservant. Le prix et la durée suivent tout seuls.</p>`;
+  }
+  const NOMS_T = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
+  const taillesOk = () => F.tailles.map(t => ({ n: t.n, prix: montantDe(t.prix), duree: Math.round(+t.duree) })).filter(t => t.prix != null && t.duree >= 5 && t.duree <= 720);
   function vignettes() {
     return F.photos.map((p, k) => `<div class="pf-ph"><img src="${K.esc(p.url)}" alt=""><button type="button" data-pf-x="${k}" aria-label="Retirer la photo"><i>×</i></button></div>`).join("")
       + `<button type="button" class="pf-plus" data-pf-plus aria-label="Ajouter une photo"${F.photos.length >= K.MAX_PHOTOS ? " hidden" : ""}>+</button>`;
@@ -98,25 +124,39 @@
     if (!F.choisi && nom) F.type = K.typeConseille(nom);
     if (!F.texteTouche) zone.value = prop;   /* nouvelle prestation : le texte s'écrit tout seul */
     E.querySelectorAll(".fc [data-pf-t]").forEach(b => { const on = b.dataset.pfT === F.type; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-    q(".pf-prix").hidden = F.type === "devis";
+    q(".pf-prix").hidden = F.type === "devis" || F.type === "taille";
+    const bl = q(".tl-bloc"); if (bl) bl.hidden = F.type !== "taille";
     const m = montantDe(q("[data-cs-prix]").value), d = q("[data-cs-d].on");
     q("[data-pf-n]").textContent = `${zone.value.length} / ${K.MAX}`;
     q("[data-pf-prop] span").textContent = zone.value.trim() ? "Une autre idée" : "Écris-le pour moi";
     q("[data-pf-vn]").textContent = nom || "Ta prestation";
-    q("[data-pf-vp]").textContent = F.type !== "devis" && m == null ? "Il manque le prix"
+    const T = taillesOk();
+    q("[data-pf-vp]").textContent = F.type === "taille" ? (T.length ? `dès ${K.prix({ prix: Math.min(...T.map(t => t.prix)) })}, ${T.length} taille${T.length > 1 ? "s" : ""}` : "Il manque le prix des tailles")
+      : F.type !== "devis" && m == null ? "Il manque le prix"
       : K.meta({ duree: d ? +d.dataset.csD : 60, prix: F.type === "devis" ? null : m, typePrix: F.type });
   }
 
   addEventListener("click", e => {
     if (!F || !e.target.closest || !q("[data-pf-texte]")) return;
-    const t = e.target.closest("[data-pf-t],[data-pf-prop],[data-pf-x],[data-pf-plus],[data-pf-site]");
+    const t = e.target.closest("[data-pf-t],[data-pf-prop],[data-pf-x],[data-pf-plus],[data-pf-site],[data-pf-tadd]");
     if (!t) { if (e.target.closest("[data-cs-d]")) setTimeout(maj); return; }
     e.preventDefault(); e.stopPropagation();
     if (t.hasAttribute("data-pf-site")) {
       F.cachee = !F.cachee; t.classList.toggle("on", !F.cachee); t.setAttribute("aria-checked", String(!F.cachee));
       q("[data-pf-oui]").hidden = F.cachee; q("[data-pf-non]").hidden = !F.cachee; return;
     }
-    if (t.dataset.pfT) { F.type = t.dataset.pfT; F.choisi = true; }
+    if (t.hasAttribute("data-pf-tadd")) {
+      const der = F.tailles[F.tailles.length - 1], k = der ? NOMS_T.indexOf(der.n) : -1, mt = der ? montantDe(der.prix) : null;
+      F.tailles.push({ n: NOMS_T[k + 1] || "Taille " + (F.tailles.length + 1), prix: mt == null ? "" : String(mt + 5).replace(".", ","), duree: der ? +der.duree + 15 : 60 });
+      q(".tl-bloc").innerHTML = lignesT(); maj(); return;
+    }
+    if (t.dataset.pfT) { F.type = t.dataset.pfT; F.choisi = true;
+      /* D356 : tailles encore sans prix : on part du prix et de la durée déjà écrits (+5 € et +15 min à partir de M) */
+      const base = montantDe(q("[data-cs-prix]").value), dd = q("[data-cs-d].on"), d0 = dd ? +dd.dataset.csD : 60;
+      if (F.type === "taille" && base != null && F.tailles.every(x => montantDe(x.prix) == null)) {
+        F.tailles.forEach((x, k) => { x.prix = String(base + 5 * k).replace(".", ","); x.duree = d0 + (k > 1 ? 15 * (k - 1) : 0); });
+        q(".tl-bloc").innerHTML = lignesT();
+      } }
     else if (t.hasAttribute("data-pf-prop")) {
       const z = q("[data-pf-texte]"), l = K.proposeTous ? K.proposeTous(q("[data-cs-nom]").value) : [K.propose(q("[data-cs-nom]").value)].filter(Boolean);
       if (l.length) { const k = l.indexOf(z.value.trim()); z.value = l[k < 0 && !z.value.trim() ? 0 : (k + 1) % l.length]; }
@@ -128,6 +168,7 @@
     maj();
   }, true);
   document.addEventListener("input", e => {
+    if (F && e.target.matches("[data-pf-tp],[data-pf-td]")) { const x = e.target, k = +(x.dataset.pfTp ?? x.dataset.pfTd); if (F.tailles[k]) F.tailles[k][x.dataset.pfTp != null ? "prix" : "duree"] = x.value; return maj(); }
     if (!F || !e.target.matches("[data-cs-nom],[data-cs-prix],[data-pf-texte]")) return;
     if (e.target.matches("[data-pf-texte]")) F.texteTouche = true;
     maj();
@@ -153,7 +194,9 @@
   /* → { erreur } ou { champs, menage } ; contenu.js écrit la liste, puis appelle menage() */
   async function prepare() {
     const f = F; if (!f || !q("[data-pf-texte]")) return { erreur: "Rouvre la prestation" };
-    const prix = f.type === "devis" ? null : montantDe(q("[data-cs-prix]").value), detail = q("[data-pf-texte]").value.trim().slice(0, K.MAX);
+    const T = f.type === "taille" ? taillesOk() : [];
+    if (f.type === "taille" && !T.length) return { erreur: "Écris le prix d’au moins une taille" };
+    const prix = f.type === "devis" ? null : f.type === "taille" ? Math.min(...T.map(t => t.prix)) : montantDe(q("[data-cs-prix]").value), detail = q("[data-pf-texte]").value.trim().slice(0, K.MAX);
     if (f.type !== "devis" && prix == null) return { erreur: "Écris ton prix, ou touche « Sur devis »" };
     const gardees = f.photos.slice(), neuves = gardees.filter(p => p.neuve), envoyees = [], urls = [];
     if (neuves.length && navigator.onLine === false) return { erreur: "Pas de connexion : réessaie avec internet" };
@@ -166,7 +209,9 @@
         const u = seau.getPublicUrl(ch).data.publicUrl; envoyees.push(u); urls.push(u);
       }
     } catch (err) { console.error(err); await efface(envoyees); return { erreur: "La photo n’est pas passée, réessaie" }; }
-    return { champs: { prix, typePrix: f.type === "devis" ? null : f.type, detail, photosPresta: urls, cachee: f.cachee },
+    /* D356 : par taille = « à partir de » le plus petit prix, la plus courte durée ; contenu.js écrit une prestation par taille (tailleDe) */
+    const parT = f.type === "taille" ? { tailles: T, duree: Math.min(...T.map(t => t.duree)) } : { tailles: undefined };
+    return { champs: { prix, typePrix: f.type === "devis" ? null : f.type === "taille" ? "des" : f.type, detail, photosPresta: urls, cachee: f.cachee, ...parT },
       menage: () => efface(f.avant.filter(u => !urls.includes(u))), annule: () => efface(envoyees) };
   }
   /* supprimer son compte : toutes ses photos partent avec (RGPD) — celles du site, et celles de ses clientes
@@ -200,4 +245,14 @@
     } catch (e) { console.warn(e); return false; }
   }
   window.__prestaFiche = { haut, bas, prepare, efface, effaceTout };
+  /* 20/12 (D356) : les prestations des tailles, écrites dans la liste du site juste après leur prestation (contenu.js) */
+  const enleve = (b, nom) => { if (!nom || !b) return; b.prestations = (b.prestations || []).filter(x => !(x && x.tailleDe && x.tailleDe === nom)); };
+  window.__tailles = { enleve,
+    ecrit(b, p, ancien) {
+      enleve(b, ancien); enleve(b, p.nom);
+      if (!Array.isArray(p.tailles) || !p.tailles.length) return;
+      const k = b.prestations.indexOf(p); if (k < 0) return;
+      b.prestations.splice(k + 1, 0, ...p.tailles.map(t => Object.assign({ nom: `${p.nom} ${t.n}`, duree: +t.duree || 60, prix: t.prix, typePrix: "fixe", famille: "presta", tailleDe: p.nom, taille: t.n },
+        p.cachee === true ? { cachee: true } : {})));
+    } };
 })();
