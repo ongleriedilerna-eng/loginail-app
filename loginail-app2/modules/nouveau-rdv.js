@@ -109,6 +109,19 @@
     const out = []; for (let t = H.d0; t + duree <= H.f; t += toutes ? 15 : PAS) if (!bloque(t, duree)) out.push(t);
     return out;
   }
+  /* 20/12 (Marie : « ça m'affiche pas les créneaux entre midi et 2 […] il faut quand même que ça puisse me les proposer […]
+     une couleur un petit peu différente, beaucoup plus pastel, parce que c'est normalement des créneaux qui sont fermés sur le site ») :
+     les places qui commencent pendant SA pause du jour. Proposées à la pro seulement (le site, lui, garde la pause fermée) ;
+     en pastel dans le petit planning et dans « Une autre heure ». Les rendez-vous déjà pris et l'heure passée restent des murs. */
+  function pauseLibres(jour, duree, toutes, quandMeme) {
+    const H = heuresDu(jour, quandMeme); if (!H || H.pd == null || !(H.pf > H.pd)) return [];
+    const murs = H.deja > H.d0 ? [[H.d0, H.deja]] : [];
+    const bloque = t => murs.concat(H.occ).some(z => t < z[1] && t + duree > z[0]);
+    const out = []; for (let t = H.pd; t < H.pf && t + duree <= H.f; t += toutes ? 15 : PAS) if (!bloque(t)) out.push(t);
+    return out;
+  }
+  /* une heure qui tombe sur la pause du jour (pour la dessiner en pastel) */
+  const surPause = (jour, m, d) => { const H = heuresDu(jour, true); return !!H && H.pd != null && m < H.pf && m + d > H.pd; };
 
   /* la cliente : son rythme, son habituelle, son retour (même règle que « Elles devraient revenir », reviennent.js) */
   function visites(c) { const now = new Date(); return tousRdv().filter(r => r.cliente_id === c.id && r.statut !== "absente" && new Date(r.debut) < now).sort((a, b) => a.debut.localeCompare(b.debut)); }
@@ -285,7 +298,7 @@
   const duree = () => { if (V.perso) return typeof V.pd === "number" ? V.pd : 30; const p = laP(); return p ? (+p.duree || 60) + V.plus.reduce((t, i) => t + (+(P()[i] || {}).duree || 0), 0) : 60; };
   const prix = () => { const p = laP(); if (!p) return null; const l = [p].concat(V.plus.map(i => P()[i])); return l.every(x => x.prix == null) ? null : l.reduce((t, x) => t + (+x.prix || 0), 0); };
   const titre = () => { const p = laP(); return p ? [p].concat(V.plus.map(i => P()[i])).map(x => x.nom).join(" + ") : null; };
-  const heureOk = () => V.jour && V.heure != null && (libres(V.jour, duree(), true, true) || []).includes(V.heure);
+  const heureOk = () => V.jour && V.heure != null && ((libres(V.jour, duree(), true, true) || []).includes(V.heure) || pauseLibres(V.jour, duree(), true, true).includes(V.heure));   /* 20/12 : une place de sa pause aussi */
 
   /* ---------- le dessin ---------- */
   function blocCliente() {
@@ -454,7 +467,7 @@
     if (V.perso && V.pd === "jour") return V.jour ? `<div class="nr-sous"><b>L’heure · ${esc(court(V.jour))}</b></div><div class="nr-vide">Toute la journée, de l’ouverture à la fermeture.</div>` : `<div class="nr-sous"><b>L’heure</b></div><div class="nr-vide">Touche un jour.</div>`;
     if (!V.jour) return `<div class="nr-sous"><b>L’heure</b></div><div class="nr-vide">Touche un jour : toute sa journée s’affiche ici.</div>`;
     const H = heuresDu(V.jour, true), lib = (libres(V.jour, duree(), false, true) || []).slice();
-    if (V.heure != null && !lib.includes(V.heure) && heureOk()) lib.push(V.heure);
+    if (V.heure != null && !lib.includes(V.heure) && heureOk() && !surPause(V.jour, V.heure, duree())) lib.push(V.heure);   /* 20/12 : une heure de sa pause ne compte pas dans « X places libres » */
     const tout = (H ? H.pris : []).map(x => ({ m: x.m, pris: x.r })).concat(lib.map(m => ({ m }))).sort((a, b) => a.m - b.m || (a.pris ? -1 : 1));
     const nomC = V.cli ? (V.cli.neuve ? String(V.cli.nom).split(" ")[0] : prenomDe(V.cli)) : null;
     const qui = r => { const c = r.cliente_id && (S.clientes || []).find(x => x.id === r.cliente_id); return c ? prenomDe(c) : String(r.titre || "Pris").replace(/^🔒\s*/, ""); };
@@ -462,10 +475,11 @@
     /* 11/12 : jour fermé : elle peut quand même noter un rendez-vous ; ses clientes, elles, ne peuvent toujours pas réserver ce jour-là */
     if (H && H.ferme) h += `<div class="nr-ferme-mot">Ton salon est fermé ce jour-là. Tu peux quand même y noter un rendez-vous : tes clientes, elles, ne peuvent pas réserver.</div>`;
     /* 18/12 : plus de grille de cases : le petit planning (voir planning() plus bas) */
-    h += tout.length || nbCol() > 1 ? planning(nomC, qui) + `<div class="nr-leg"><span><i class="l"></i>libre</span><span><i class="p"></i>déjà prise</span></div>` : `<div class="nr-vide">Rien d’ouvert ce jour-là.</div>`;
-    const toutes = libres(V.jour, duree(), true, true) || [];
+    /* 20/12 : un jour où il ne reste que sa pause s'affiche aussi (les places de pause, en pastel) */
+    h += tout.length || pauseLibres(V.jour, duree(), false, true).length || nbCol() > 1 ? planning(nomC, qui) + `<div class="nr-leg"><span><i class="l"></i>libre</span><span><i class="p"></i>déjà prise</span>${dePause ? '<span><i class="z"></i>ta pause, fermée sur ton site</span>' : ""}</div>` : `<div class="nr-vide">Rien d’ouvert ce jour-là.</div>`;
+    const toutes = (libres(V.jour, duree(), true, true) || []).concat(pauseLibres(V.jour, duree(), true, true)).filter((m, i, a) => a.indexOf(m) === i).sort((x, y) => x - y);
     if (toutes.length) h += `<button type="button" class="nr-autre-h" data-nr="autre-heure" aria-expanded="${V.autreHeure}">Une autre heure</button>`;
-    if (V.autreHeure) h += `<div class="nr-minutes nr-ap">${toutes.map(m => `<button type="button" class="${V.heure === m ? "on" : ""}" data-nr="heure" data-m="${m}">${hDit(m)}</button>`).join("")}</div>`;
+    if (V.autreHeure) h += `<div class="nr-minutes nr-ap">${toutes.map(m => `<button type="button" class="${surPause(V.jour, m, duree()) ? "pz" : ""}${V.heure === m ? " on" : ""}" data-nr="heure" data-m="${m}">${hDit(m)}</button>`).join("")}</div>`;
     return h;
   }
   /* 18/12 (Marie : « faut pas que ça s'affiche en ligne. Faut que ça s'affiche comme un planning […] en semaine […] en 3 […] en 1 ») :
@@ -475,15 +489,18 @@
      (coupées à la place libre suivante pour qu'on puisse toucher chacune). Une place libre d'une autre colonne choisit aussi ce jour-là ;
      la date en haut d'une colonne choisit le jour. Avant : une grille de cases de 4 (« 9 h Fanny », « 10 h 30 libre »…). */
   const nbCol = () => { let m = ""; try { m = localStorage.getItem("loginail-agenda-vue") || ""; } catch (e) {} return m === "3j" ? 3 : m === "semaine" || m === "mois" ? 7 : 1; };
+  let dePause = false;   /* 20/12 : le dernier petit planning montre au moins une place de pause → la légende le dit */
   function planning(nomC, qui) {
-    const n = nbCol(), a0 = auj0(), d = duree();
+    const n = nbCol(), a0 = auj0(), d = duree(); dePause = false;
     const jours = n === 1 ? [V.jour] : n === 3 ? [0, 1, 2].map(i => pj(V.jour, i)) : [0, 1, 2, 3, 4, 5, 6].map(i => pj(lundiDe(V.jour), i));
     let A = 24 * 60, B = 0;
     const C = jours.map(j => {
       const choisi = meme(j, V.jour), passe = j < a0, H = passe ? null : heuresDu(j, choisi);
       const lib = H ? (libres(j, d, false, choisi) || []).slice() : [];
+      if (H) pauseLibres(j, d, false, choisi).forEach(m => { if (!lib.includes(m)) lib.push(m); });   /* 20/12 : + les places de sa pause (pastel) */
       if (choisi && V.heure != null && !lib.includes(V.heure) && heureOk()) lib.push(V.heure);
       lib.sort((x, y) => x - y);
+      if (H && lib.some(m => surPause(j, m, d))) dePause = true;
       const j1 = +j + J;
       const rd = tousRdv().filter(r => { const a = +new Date(r.debut); return a >= +j && a < j1 && !estFermeBloc(r); })
         .map(r => ({ r, a: (+new Date(r.debut) - j) / 6e4, b: Math.min(1440, (+new Date(r.fin) - j) / 6e4) }))
@@ -507,8 +524,8 @@
     h += C.map(c => `<div class="nr-pg-c${c.choisi && n > 1 ? " on" : ""}${c.ferme ? " ferme" : ""}">${traits}${c.rd.map(x => {
       const a = Math.max(A, x.a), b = Math.min(B, x.b);
       return `<span class="nr-pb pris" style="top:${y(a)}px;height:${haut(b - a)}px;left:calc(${(x.c / x.k * 100).toFixed(2)}% + 2px);width:calc(${(100 / x.k).toFixed(2)}% - 4px)" aria-label="${esc(hDit(Math.round(x.a)))}, ${esc(qui(x.r))}, déjà pris"><b>${hc(x.a)}</b> <small>${esc(qui(x.r))}</small></span>`; }).join("")}${c.lib.map((m, i) => {
-      const suiv = c.lib[i + 1], long = Math.min(d, suiv != null ? suiv - m : d, B - m), on = c.choisi && V.heure === m;
-      return `<button type="button" class="nr-pb libre${on ? " on" : ""}" data-nr="heure" data-m="${m}" data-t="${+c.j}" aria-pressed="${on}" aria-label="${esc(court(c.j))}, ${esc(hDit(m))}, libre" style="top:${y(m)}px;height:${haut(long)}px"><b>${hc(m)}</b>${on && nomC ? ` <small>${esc(nomC)}</small>` : ""}</button>`; }).join("")}</div>`).join("");
+      const suiv = c.lib[i + 1], long = Math.min(d, suiv != null ? suiv - m : d, B - m), on = c.choisi && V.heure === m, pz = surPause(c.j, m, d);
+      return `<button type="button" class="nr-pb libre${pz ? " pz" : ""}${on ? " on" : ""}" data-nr="heure" data-m="${m}" data-t="${+c.j}" aria-pressed="${on}" aria-label="${esc(court(c.j))}, ${esc(hDit(m))}, ${pz ? "libre sur ta pause, fermé sur ton site" : "libre"}" style="top:${y(m)}px;height:${haut(long)}px"><b>${hc(m)}</b>${on && nomC ? ` <small>${esc(nomC)}</small>` : ""}</button>`; }).join("")}</div>`).join("");
     return h + "</div></div>";
   }
   /* 06/12 (Marie : « quand il y a marqué le nom de la cliente, je m'attends à mieux » ; « Version 1 ») : la cliente choisie, tout tient dans un résumé */
@@ -1243,15 +1260,19 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-pb.libre{background:${VERT_F}!important;color:${VERT};cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s}
 #E .nr-pb.libre:active{transform:scale(.96)}
 #E .nr-pb.libre.on{background:${VERT}!important;color:#fff;box-shadow:0 3px 10px rgba(47,107,69,.3);z-index:1}
+/* 20/12 : une place sur sa pause (fermée sur le site) : le même vert, en beaucoup plus pastel, bord en pointillés ; touchée = le vert plein comme les autres */
+#E .nr-pb.libre.pz:not(.on){background:#F4FAF5!important;color:#7FA88C;border:1px dashed #C3DFCB}
+#E .nr-pb.libre.pz:not(.on) b{font-weight:400}
+#E .nr-minutes button.pz:not(.on){background:#F4FAF5!important;color:#7FA88C;border:1px dashed #C3DFCB}
 #E .nr-pg3 .nr-pb,#E .nr-pg7 .nr-pb{padding:2px 3px 0;border-radius:6px;font-size:9.5px;line-height:1.15;white-space:normal}
 #E .nr-pg3 .nr-pb b,#E .nr-pg7 .nr-pb b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:clip}
 #E .nr-pg3 .nr-pb small,#E .nr-pg7 .nr-pb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .nr-pg7 .nr-pb{padding:2px 1px 0 2px;font-size:8.5px;border-radius:5px}#E .nr-pg7 .nr-pb b{font-size:9px;letter-spacing:-.02em}
 #E .nr-pg7 .nr-pg-j{font-size:9.5px}#E .nr-pg7 .nr-pg-j b{font-size:13px}
 @media (prefers-reduced-motion:reduce){#E .nr-pb.libre{transition:none}}
-#E .nr-leg{display:flex;gap:12px;font-size:11.5px;color:var(--n9-gris,#7A8699);margin:8px 2px 0}
+#E .nr-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--n9-gris,#7A8699);margin:8px 2px 0}
 #E .nr-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
-#E .nr-leg i.l{background:${VERT_F}}#E .nr-leg i.p{background:var(--n9-ciel,#D3E9FB)}
+#E .nr-leg i.l{background:${VERT_F}}#E .nr-leg i.p{background:var(--n9-ciel,#D3E9FB)}#E .nr-leg i.z{background:#F4FAF5;box-shadow:inset 0 0 0 1px #C3DFCB}
 #E .nr-autre-h{display:block;margin:10px auto 0;font-size:13.5px!important;color:var(--n9-bleu,#2F4C7A)!important;text-decoration:underline;text-underline-offset:3px;padding:8px 6px!important}
 #E .nr-minutes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
 #E .nr-minutes button{background:#fff!important;border-radius:12px;padding:8px 0;font-weight:500;font-size:14px;min-height:40px}
