@@ -233,7 +233,9 @@
   const plusMois = (d, m) => { const x = new Date(d.getFullYear(), d.getMonth() + m, d.getDate()); return x; };
   const expiree = c => c.valable_jusqu && c.valable_jusqu < isoJour(new Date());
   const enCours = c => +c.reste > 0 && !expiree(c);
-  const MOY = { especes: "Espèces", carte: "Carte", virement: "Virement" };
+  /* 20/12 (sql/82) : achetée sur son site, puis l'acheteuse a changé d'avis dans les 14 jours (loi) : remboursée par Stripe, plus rien dessus */
+  const RENONCE = c => `L’acheteuse a changé d’avis le ${dateFr(c.renoncee_le)} (14 jours, la loi) : elle est remboursée sur sa carte bancaire. La carte ne peut plus servir.`;
+  const MOY = { especes: "Espèces", carte: "Carte", virement: "Virement", en_ligne: "Payée en ligne" };   /* 20/12 (sql/82) : achetée sur son site */
   /* 14/12 (D283) : une carte « prestation » (presta = son nom, presta_id) : le prix n'est JAMAIS écrit sur la carte ni sur l'image ;
      elle sert une seule fois ; le jour J elle paie la prestation en entier, même si son prix a monté (prixAuj) */
   const estP = c => !!(c && c.presta);
@@ -374,8 +376,8 @@
       ${ok ? `<div style="margin-top:16px">${rdvs.map(x => `<button class="cc-btn" data-cc="utiliser" data-id="${c.id}" data-rdv="${x.id}">${sv(IC.ok)}Utiliser pour ce rendez-vous</button><p class="cc-leg" style="margin-bottom:10px">${esc2(typeof nomRdv === "function" ? nomRdv(x) : "")} · ${hm2(new Date(x.debut))} · ${esc2(typeof titreRdv === "function" ? titreRdv(x) : "")}</p>`).join("")}
         <button class="cc-btn${rdvs.length ? " clair" : ""}" data-cc="utiliser-p" data-id="${c.id}">${rdvs.length ? "Utiliser sans rendez-vous" : sv(IC.ok) + "Utiliser la carte"}</button>
         <p class="cc-leg">La prestation est payée en entier${pa > +c.montant ? ` (aujourd’hui ${euro(pa)} : la carte la couvre quand même)` : ""}. La carte ne sert qu’une fois.</p></div>`
-      : `<p class="cc-leg" style="margin-top:14px">${+c.reste > 0 ? "La date limite est passée : l’argent reste au salon, rien à rembourser." : `Utilisée${c.utilisee_le ? " le " + dateFr(c.utilisee_le) : ""} : elle est dans « Utilisées » et ne peut plus servir.`}</p>`}
-      ${us.length ? `<div class="cc-k">Utilisée</div><div class="cc-bl">${us.slice().reverse().map(u => `<div class="cc-l" style="cursor:default"><div class="t">${dateFr(u.le)}<small>${u.ticket ? "Ticket n° " + esc2(u.ticket) : "Sans rendez-vous"}${u.qui ? " · " + esc2(u.qui) : ""}</small></div><span class="v">${esc2(c.presta)}</span></div>`).join("")}</div>
+      : `<p class="cc-leg" style="margin-top:14px">${c.renoncee_le ? RENONCE(c) : +c.reste > 0 ? "La date limite est passée : l’argent reste au salon, rien à rembourser." : `Utilisée${c.utilisee_le ? " le " + dateFr(c.utilisee_le) : ""} : elle est dans « Utilisées » et ne peut plus servir.`}</p>`}
+      ${us.length ? `<div class="cc-k">Utilisée</div><div class="cc-bl">${us.slice().reverse().map(u => `<div class="cc-l" style="cursor:default"><div class="t">${dateFr(u.le)}<small>${u.renonce ? "Remboursée (achat annulé)" : u.ticket ? "Ticket n° " + esc2(u.ticket) : "Sans rendez-vous"}${u.qui ? " · " + esc2(u.qui) : ""}</small></div><span class="v">${esc2(c.presta)}</span></div>`).join("")}</div>
         <div style="margin-top:10px"><button class="cc-btn clair" data-cc="annule" data-id="${c.id}">Annuler l’utilisation (erreur)</button></div>` : ""}
       <div style="margin-top:10px"><button class="cc-btn clair" data-cc="prete" data-id="${c.id}">${sv(IC.env)}Renvoyer l’image</button></div>`;
   }
@@ -391,8 +393,8 @@
         <div class="cc-k" style="margin-top:${rdvs.length ? 6 : 0}px">${rdvs.length ? "Ou un autre montant" : "Utiliser la carte"}</div><div class="cc-bl"><div class="cc-champ"><label for="cc-u">Montant</label><input id="cc-u" inputmode="decimal" autocomplete="off" placeholder="${String(Math.min(r, 45)).replace(".", ",")}"><span>€</span></div></div>
         <button class="cc-btn${rdvs.length ? " clair" : ""}" style="margin-top:8px" data-cc="utiliser-m" data-id="${c.id}">Utiliser ce montant</button>
         ${r < +c.montant ? `<p class="cc-leg">Il reste ${euro(r)} pour la prochaine fois.</p>` : ""}</div>`
-      : `<p class="cc-leg" style="margin-top:14px">${r > 0 ? "La date limite est passée : l’argent reste au salon, rien à rembourser." : "Plus rien sur la carte : elle est dans « Utilisées »."}</p>`}
-      ${us.length ? `<div class="cc-k">Utilisée</div><div class="cc-bl">${us.slice().reverse().map(u => `<div class="cc-l" style="cursor:default"><div class="t">${dateFr(u.le)}<small>${u.ticket ? "Ticket n° " + esc2(u.ticket) : "À la main"}${u.qui ? " · " + esc2(u.qui) : ""}</small></div><span class="v">− ${euro(u.montant)}</span></div>`).join("")}</div>
+      : `<p class="cc-leg" style="margin-top:14px">${c.renoncee_le ? RENONCE(c) : r > 0 ? "La date limite est passée : l’argent reste au salon, rien à rembourser." : "Plus rien sur la carte : elle est dans « Utilisées »."}</p>`}
+      ${us.length ? `<div class="cc-k">Utilisée</div><div class="cc-bl">${us.slice().reverse().map(u => `<div class="cc-l" style="cursor:default"><div class="t">${dateFr(u.le)}<small>${u.renonce ? "Remboursée (achat annulé)" : u.ticket ? "Ticket n° " + esc2(u.ticket) : "À la main"}${u.qui ? " · " + esc2(u.qui) : ""}</small></div><span class="v">− ${euro(u.montant)}</span></div>`).join("")}</div>
         <div style="margin-top:10px"><button class="cc-btn clair" data-cc="annule" data-id="${c.id}">Annuler la dernière utilisation (erreur)</button></div>` : ""}
       <div style="margin-top:10px"><button class="cc-btn clair" data-cc="prete" data-id="${c.id}">${sv(IC.env)}Renvoyer l’image</button></div>`;
   }

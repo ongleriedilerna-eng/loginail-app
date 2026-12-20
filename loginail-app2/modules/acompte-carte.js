@@ -146,6 +146,9 @@
 
   /* appelé par feuilleRdv (app2.js) */
   window.LOGI_ACOMPTE = {
+    /* 20/12 (sql/82) : Mon site › Ma carte cadeau › « Paiement en ligne » a besoin du même compte Stripe */
+    compte: () => C,
+    lit: () => lit(),
     /* elle choisit PayPal ou « pas en ligne » : le serveur arrête d'encaisser par carte */
     eteindre() { if (C && C.actif && sb.rpc) allume(false); },
     paypal: r => !r.acompte_etat && +r.acompte > 0 && r.source === "en_ligne" && regles().acompte !== false && regles().paiement === "paypal",

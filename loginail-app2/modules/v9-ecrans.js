@@ -251,7 +251,13 @@
 #E .fc .ccs-autre input{flex:1 1 auto!important;width:100%!important;min-width:0;height:auto!important;border:0!important;outline:0;background:none!important;box-shadow:none!important;font:inherit;font-size:16px!important;color:inherit;padding:0!important;margin:0!important}
 #E .fc .ccs-autre .btn{flex:none!important;width:auto!important;min-width:0!important;height:44px!important;padding:0 18px!important;margin:0!important}
 #E .bs-ch button.ccs-plus{border-style:dashed}
-#E .ccs-aide{margin:8px 2px 0;font-size:12.5px;line-height:1.45;color:var(--v-doux,#776D64);text-align:left}`;
+#E .ccs-aide{margin:8px 2px 0;font-size:12.5px;line-height:1.45;color:var(--v-doux,#776D64);text-align:left}
+#E .fc:has([data-ccs-sw]:not(.on)) .ccs-el{opacity:.4;pointer-events:none}
+#E .ccs-el .ligne .t span{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--v-doux,#776D64);font-weight:400;white-space:normal}
+#E .ccs-el-i{margin:8px 2px 0;font-size:12.5px;line-height:1.5;color:var(--v-doux,#776D64);text-align:left}
+#E .ccs-el-i.rouge{color:#A04A4A}
+#E .ccs-el-i[hidden]{display:none}
+#E .ccs-el .btn{width:100%;margin-top:10px}`;
     document.head.appendChild(st); }
   /* 14/12 (Marie : « elle doit pouvoir aussi proposer ce qu'elle veut ») : en plus des montants tout faits, « Autre montant » = le sien,
      en euros ronds de 1 à 999 € (ce que lit le site : carte-cadeau-site.js) ; toujours 4 au plus */
@@ -267,23 +273,54 @@
     b.classList.add("on"); b.setAttribute("aria-pressed", "true");
     i.value = ""; const z = fc.querySelector(".ccs-autre"); if (z) z.hidden = true; const a = f.querySelector("[data-ccs-autre]"); if (a) a.setAttribute("aria-expanded", "false"); };
   document.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target.matches || !e.target.matches("[data-ccs-v]")) return; e.preventDefault(); ccAjoute(e.target.closest(".fc")); }, true);
+  /* 20/12 (sql/82, Marie : « il y a des clientes qui veulent quand même l'acheter en ligne… c'est important ») : « Paiement en ligne ».
+     Allumé : « Payer en ligne » sur son site (même paiement par carte que l'acompte, sur SON compte Stripe) ; la carte se crée toute seule
+     dans Réglages › Carte cadeau et la vente va dans sa caisse. Rangé dans b.carteCadeau.enLigne ; le serveur revérifie tout (carte_salon).
+     Il faut le compte Stripe de l'acompte (relié et vérifié) et ses infos légales complètes : sinon on lui dit quoi faire, rien ne s'allume. */
+  const ccAide = el => el ? "Ta cliente paie en ligne (ou t’envoie un message). Payée en ligne : la carte se crée toute seule dans Réglages › Carte cadeau, et la vente va dans ta caisse."
+    : "Ta cliente choisit un montant ou une prestation et t’envoie un message pour la commander. Tu l’encaisses comme d’habitude, puis tu la crées dans Réglages › Carte cadeau.";
+  const CC_FRAIS = "Frais de carte Stripe, payés par toi : environ 1,5 % + 0,25 € (1 € sur une carte de 50 €). 0 % pour Loginail. 300 € au plus par carte. L’acheteuse a 14 jours pour changer d’avis tant que la carte n’a pas servi : elle est remboursée, les frais ne te sont pas rendus.";
+  const ccEnLigne = c => `<div class="liste ccs-el" style="margin-top:10px"><div class="ligne"><div class="t">Paiement en ligne<span>Ta cliente paie par carte sur ton site</span></div><button type="button" class="sw${c.enLigne ? " on" : ""}" data-ccs-el role="switch" aria-checked="${!!c.enLigne}" aria-label="Paiement en ligne de la carte cadeau"></button></div></div>
+      <div class="ccs-el-i" data-ccs-el-i${c.enLigne ? "" : " hidden"}>${CC_FRAIS}</div>`;
+  /* ce qui manque pour encaisser en ligne : null = rien, sinon la phrase et, s'il y a lieu, le bouton qui y mène */
+  const ccManque = async () => {
+    const L = (ccLit().legal) || {};
+    if (!String(L.nomComplet || "").trim() || !/^\d{14}$/.test(String(L.siret || "").replace(/\s/g, "")) || !String(L.mediateur || "").trim())
+      return ["Complète d’abord « Mes infos légales » : ton nom, ton SIRET et ton médiateur. Ils sont écrits sur le reçu de ta cliente.", ""];
+    const A = window.LOGI_ACOMPTE; if (!A || !A.compte) return ["Le paiement par carte ne se règle pas ici pour l’instant.", ""];
+    if (!A.compte() && A.lit) { try { await A.lit(); } catch (x) {} }
+    const C = A.compte();
+    if (!C || C.panne) return ["Le paiement par carte ne répond pas. Réessaie dans un instant.", ""];
+    if (!C.relie || !C.peut_encaisser) return [C.relie ? "Stripe n’a pas fini de vérifier ton compte." : "Relie d’abord ton compte Stripe : c’est le même que pour l’acompte par carte.", "ms-acannul"];
+    return null;
+  };
   MSF["ms-ccsite"] = () => {
     const b = ccLit(), c = b.carteCadeau || {}, on = !!c.on;
     const prisP = (Array.isArray(c.prestations) ? c.prestations : []).map(q => q && q.id);
     const pris = (Array.isArray(c.montants) && (c.montants.length || prisP.length) ? c.montants : CC_DEF).map(Number);
     return (typeof croix === "string" ? croix : "") + `<h3>Ma carte cadeau</h3><div class="sous">Tes clientes l’offrent depuis ton site</div>
       <div class="liste" style="margin-top:14px"><div class="ligne"><div class="t">Montrer sur mon site</div><button type="button" class="sw${on ? " on" : ""}" data-ccs-sw role="switch" aria-checked="${on}" aria-label="Montrer ma carte cadeau sur mon site"></button></div></div>
+      ${ccEnLigne(c)}
       <div class="ccs-q"><div class="lab">Les montants proposés <small>${CC_MAX} au plus</small></div>
         <div class="bs-ch">${[...new Set(CC_M.concat(pris))].sort((x, y) => x - y).map(ccPuce(pris)).join("")}<button type="button" class="ccs-plus" data-ccs-autre aria-expanded="false">Autre montant</button></div>
         <div class="ccs-autre" hidden><label><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Par exemple 60" data-ccs-v aria-label="Autre montant, en euros"><span>€</span></label><button type="button" class="btn" data-ccs-aj>Ajouter</button></div>
       </div>
       <div class="ccs-q"><div class="lab">Les prestations proposées <small>${CC_PMAX} au plus</small></div>
         <div class="bs-ch" data-ccs-pz>${(S.prestations || []).filter(p => !(window.LOGI_PRESTA && LOGI_PRESTA.estPlus && LOGI_PRESTA.estPlus(p))).sort((x, y) => (x.ordre || 0) - (y.ordre || 0)).map(p => { const on = prisP.includes(p.id); return `<button type="button" data-ccs-p="${p.id}" class="${on ? "on" : ""}" aria-pressed="${on}">${esc(p.nom)} · ${String(+p.prix).replace(".", ",")} €</button>`; }).join("")}</div>
-        <div class="ccs-aide">Ta cliente choisit un montant ou une prestation et t’envoie un message pour la commander. Tu l’encaisses comme d’habitude, puis tu la crées dans Réglages › Carte cadeau.</div></div>
+        <div class="ccs-aide" data-ccs-aide>${ccAide(!!c.enLigne)}</div></div>
       <button class="btn" data-ccs-ok style="width:100%;margin-top:16px">Enregistrer</button>`;
   };
   document.addEventListener("click", e => { const t = e.target.closest ? e.target : null; if (!t) return;
     const sw = t.closest("[data-ccs-sw]"); if (sw) { e.stopPropagation(); const on = !sw.classList.contains("on"); sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on); return; }
+    const el = t.closest("[data-ccs-el]"); if (el) { e.stopPropagation(); if (el.disabled) return;
+      const fc = el.closest(".fc"), i = fc.querySelector("[data-ccs-el-i]"), aide = fc.querySelector("[data-ccs-aide]"), on = !el.classList.contains("on");
+      const pose = v => { el.classList.toggle("on", v); el.setAttribute("aria-checked", v); i.classList.remove("rouge"); i.hidden = !v; i.textContent = CC_FRAIS; if (aide) aide.textContent = ccAide(v); };
+      if (!on) return pose(false);
+      el.disabled = true;
+      ccManque().then(m => { el.disabled = false;
+        if (!m) return pose(true);
+        i.hidden = false; i.classList.add("rouge"); i.innerHTML = esc(m[0]) + (m[1] ? `<button type="button" class="btn clair" data-a="${m[1]}">Relier mon compte Stripe</button>` : ""); });
+      return; }
     const au = t.closest("[data-ccs-autre]"); if (au) { e.stopPropagation(); const z = au.closest(".fc").querySelector(".ccs-autre"); if (!z) return;
       z.hidden = !z.hidden; au.setAttribute("aria-expanded", String(!z.hidden)); if (!z.hidden) z.querySelector("input").focus(); return; }
     const aj = t.closest("[data-ccs-aj]"); if (aj) { e.stopPropagation(); ccAjoute(aj.closest(".fc")); return; }
@@ -300,13 +337,14 @@
       .slice(0, CC_PMAX).map(p => ({ id: p.id, nom: p.nom, prix: +p.prix }));
     if (on && !montants.length && !prestations.length) { ccDit("Choisis au moins un montant ou une prestation"); return; }
     /* que des prestations : plus de montant sur le site (un tableau vide) ; rien du tout (carte cachée) : les montants de départ */
-    const b = ccLit(); b.carteCadeau = Object.assign({}, b.carteCadeau, { on, montants: montants.length || prestations.length ? montants : CC_DEF, prestations });
+    const enLigne = !!(fc.querySelector("[data-ccs-el]") && fc.querySelector("[data-ccs-el]").classList.contains("on"));
+    const b = ccLit(); b.carteCadeau = Object.assign({}, b.carteCadeau, { on, montants: montants.length || prestations.length ? montants : CC_DEF, prestations, enLigne });
     try { localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (x) { return; }
     /* comme les autres fenêtres de Mon site : l'écran et l'aperçu se remettent à jour (bon-a-savoir.js) */
     document.querySelectorAll('.vue.on[data-p="si"]').forEach(vu => { const y = vu.scrollTop; vu.innerHTML = VUES.si(); vu.scrollTop = y; });
     document.querySelectorAll(".ms2-apercu iframe").forEach(f => { f.src = "loginail-creer/pret.html?public&appli=" + Date.now(); });
     if (typeof ferme === "function") ferme();
-    const z = E.querySelector(".toast"); if (z) { z.textContent = on ? (b.telephone ? "Enregistré ✓ · ta carte cadeau est sur ton site" : "Enregistré ✓ · ajoute ton numéro : c’est là que tes clientes la commandent") : "Enregistré ✓ · plus de carte cadeau sur ton site"; z.classList.add("on"); clearTimeout(z._t); z._t = setTimeout(() => z.classList.remove("on"), 2400); }
+    const z = E.querySelector(".toast"); if (z) { z.textContent = on ? (enLigne ? "Enregistré ✓ · ta carte cadeau se paie en ligne sur ton site" : b.telephone ? "Enregistré ✓ · ta carte cadeau est sur ton site" : "Enregistré ✓ · ajoute ton numéro : c’est là que tes clientes la commandent") : "Enregistré ✓ · plus de carte cadeau sur ton site"; z.classList.add("on"); clearTimeout(z._t); z._t = setTimeout(() => z.classList.remove("on"), 2400); }
   }, true);
 
   /* ---------- FERMER DES JOURS (07/12 soir, Marie : « le bouton pour fermer les jours ou semaines doit être dans le planning plutôt ») ----------
