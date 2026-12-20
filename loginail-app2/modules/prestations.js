@@ -74,8 +74,9 @@ html.v9 #E .pr-haut{margin-left:-16px;margin-right:-16px;padding-left:16px;paddi
     if (!secs.length) haut.nextElementSibling.classList.toggle("pr-non", !vues);
     else {
       /* une section sans ligne à montrer se cache ; « Déjà écrits pour toi » suit aussi la recherche */
-      let pills = 0;
-      fc.querySelectorAll("[data-cs-pret]").forEach(b => { const p = plat(b.dataset.nom), c = p.replace(/ /g, ""), ok = choix !== "presta" && mots.every(m => p.includes(m) || c.includes(m)); b.hidden = !ok; if (ok) pills++; });
+      let pills = 0, finP = null;
+      fc.querySelectorAll("[data-cs-pret]").forEach(b => { const p = plat(b.dataset.nom), c = p.replace(/ /g, ""), ok = choix !== "presta" && mots.every(m => p.includes(m) || c.includes(m)); b.hidden = !ok; b.classList.remove("cs-fin"); if (ok) { pills++; finP = b; } });
+      if (finP) finP.classList.add("cs-fin");   /* 20/12 : pas de trait sous la dernière ligne « Déjà écrits » qu'on voit */
       secs.forEach(z => { const k = z.dataset.csSec;
         z.classList.toggle("pr-non", k === "prets" ? !pills : (choix !== "tout" || mots.length) ? !z.querySelector(".ligne[data-cs-p]:not(.pr-non)") : false); });
       vues += pills;
@@ -128,7 +129,7 @@ html.v9 #E .pr-haut{margin-left:-16px;margin-right:-16px;padding-left:16px;paddi
       if (nom) setTimeout(() => { const i = f.querySelector("[data-cs-nom],#p-n"); if (i && !i.value) { i.value = nom; i.dispatchEvent(new Event("input", { bubbles: true })); } });
     }
     else if (t.closest(LIGNE)) { y = f.scrollTop; f.scrollTop = 0; }
-    else if (t.closest("[data-cs-pret]")) { remet(); f.scrollTop = 0; }
+    else if (t.closest("[data-cs-pret]")) y = f.scrollTop;   /* 20/12 : cocher un « Déjà écrit » l'ajoute sans ouvrir de fiche : elle reste où elle est, sa recherche aussi */
   }, true);
   document.addEventListener("input", e => { if (!e.target.matches("[data-pr-q]")) return; q = e.target.value; y = 0; trie(); feuille().scrollTop = 0; });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-pr-q]")) { e.preventDefault(); e.target.blur(); } });

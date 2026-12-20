@@ -26,8 +26,19 @@
 #E .cs-st{margin:18px 2px 2px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--v-doux,#776D64)}
 #E .cs-sp{margin:0 2px 8px;font-size:12.5px;line-height:1.4;color:var(--v-doux,#776D64)}
 #E .ligne.cs-pl{gap:10px}#E .cs-em{flex:none;width:24px;font-size:18px;text-align:center}
-#E .cs-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-#E .cs-pill{position:relative;min-width:0;min-height:78px;padding:10px 4px 9px;border:1px solid rgba(30,28,27,.1);border-radius:16px;background:#fff;color:inherit;font:inherit;font-size:12.5px;line-height:1.2;cursor:pointer;transition:transform .12s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}#E .cs-pill .e{font-size:24px;line-height:1}#E .cs-pill .n{display:block;max-width:100%;overflow-wrap:anywhere}#E .cs-pill .p{position:absolute;top:5px;right:7px;font-size:13px;color:var(--v-acc,#9A5B62);opacity:.75}#E .cs-pill:active{transform:scale(.95)}
+/* 20/12 (Marie : « ne me mets pas les trucs avec le papillon, le chat… des lignes propres avec le rond ») : « Déjà écrits pour toi » en LIGNES
+   (nom, durée, rond à droite comme « Une option avec ça ? » du site des clientes) ; toucher la ligne coche le rond et l'option arrive dans ses options */
+#E .cs-pret{width:100%;box-sizing:border-box;margin:0;padding:0;border:0;border-bottom:1px solid var(--ligne);background:none;color:inherit;font:inherit;font-size:14.5px;text-align:left;-webkit-tap-highlight-color:transparent;overflow:hidden}
+#E .cs-pret:last-child,#E .cs-pret.cs-fin{border-bottom-color:transparent}#E .cs-pret[hidden]{display:none!important}
+#E .cs-pret .t{flex:1;min-width:0}
+#E .cs-rond{flex:none;display:grid;place-items:center;width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:1.5px solid rgba(30,28,27,.22);color:#fff;transition:transform .1s ease-out,background-color .15s,border-color .15s}
+#E .cs-rond path{stroke-dasharray:24;stroke-dashoffset:24}
+#E .cs-pret:active .cs-rond{transform:scale(.88)}
+#E .cs-pret.on .cs-rond{background:var(--v-acc,#B5475E);border-color:var(--v-acc,#B5475E);animation:csRond .38s cubic-bezier(.3,1.5,.5,1)}
+#E .cs-pret.on .cs-rond path{stroke-dashoffset:0;transition:stroke-dashoffset .22s ease .05s}
+#E .cs-pret.part{transition:height .22s cubic-bezier(.3,.7,.2,1),opacity .18s ease}
+@keyframes csRond{0%{transform:scale(.82)}60%{transform:scale(1.1)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#E .cs-pret.on .cs-rond{animation:none}#E .cs-pret.on .cs-rond path,#E .cs-pret.part{transition:none}}
 #E .cs-auto{margin:5px 2px 0;font-size:12px;line-height:1.3;text-align:left;color:var(--v-acc,#9A5B62)}#E .cs-auto:empty{display:none}
 /* un petit plus : nom, prix, durée, « par ongle » (maquette) ; « C'est quoi ? » et les photos sont pour les prestations */
 #E .fc:has(.cs-fam [data-cs-fam="plus"].on) :is([data-pf-texte],.pf-magie,.pf-phl),#E .fc:has(.cs-fam [data-cs-fam="plus"].on) .pf-lab:has(+[data-pf-texte]){display:none!important}
@@ -71,7 +82,7 @@
     <div class="liste">${B.map(i=>ligneP(l[i],i)).join("")||'<div class="ligne"><div class="t">Aucune prestation pour l’instant</div></div>'}</div></div>
     <div class="cs-sec" data-cs-sec="plus"><div class="cs-st">Options</div><p class="cs-sp">Ce qui s’ajoute à une prestation : nail art, chrome, strass… Proposés juste après, dans « Et avec ça ? ».</p>
     ${A.length?`<div class="liste">${A.map(i=>ligneP(l[i],i)).join("")}</div>`:""}</div>
-    ${prets.length?`<div class="cs-sec cs-prets" data-cs-sec="prets"><div class="cs-st">Déjà écrits pour toi</div><p class="cs-sp">Touche celui que tu fais : il ne reste que le prix à mettre.</p><div class="cs-pills">${prets.map(k=>`<button type="button" class="cs-pill" data-cs-pret="${k}" data-nom="${LP.esc(LP.PRETS[k].nom)}"><span class="p" aria-hidden="true">+</span><span class="e" aria-hidden="true">${LP.PRETS[k].emo}</span><span class="n">${LP.esc(LP.PRETS[k].nom)}</span></button>`).join("")}</div></div>`:""}
+    ${prets.length?`<div class="cs-sec cs-prets" data-cs-sec="prets"><div class="cs-st">Déjà écrits pour toi</div><p class="cs-sp">Coche celles que tu fais : elles arrivent dans tes options.</p><div class="liste">${prets.map(k=>{const x=LP.PRETS[k];return `<button type="button" class="ligne cs-pret" data-cs-pret="${k}" data-nom="${LP.esc(x.nom)}" role="checkbox" aria-checked="false"><div class="t">${LP.esc(x.nom)}<span>${LP.esc(LP.duree(x.duree)+(x.parOngle?" · par ongle":""))}</span></div><i class="cs-rond" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`}).join("")}</div></div>`:""}
     <button class="btn" data-cs-p="-1" style="width:100%;margin-top:14px">${ONG==="plus"?"Ajouter une option":"Ajouter une prestation"}</button>`};
   /* la fiche : « Une prestation / Un petit plus » (rangé tout seul d'après le nom, elle peut changer) et « Prix par ongle » pour un petit plus */
   let FAM=null;   /* { choisi: elle a touché, ou la fiche existe déjà } */
@@ -161,6 +172,12 @@
     if(fc.contains(ok))fc.innerHTML=MSF["ms-presta"]();
     toast(e,"Prestation enregistrée ✓ · ton site est à jour");return true;
   }
+  /* 20/12 : une option « Déjà écrite pour toi » ajoutée d'un toucher (nom, emoji, durée, par ongle ; pas de prix = « sur devis ») */
+  function ajoutePret(k,fc,e){const x=LP.PRETS[k];if(!x)return;const b=lit();b.prestations=b.prestations||[];
+    if(!b.prestations.some(p=>LP.plat(p.nom)===LP.plat(x.nom))){window.__listeUnique?.avant(b);b.prestations.push({nom:x.nom,duree:x.duree,famille:"plus",emo:x.emo,parOngle:x.parOngle});
+      if(!ecrit(b)){if(fc.isConnected)fc.innerHTML=MSF["ms-presta"]();toast(e,"Pas de place sur ton téléphone : rien n’est enregistré");return}
+      apres(null,"");majListe()}
+    if(fc.isConnected)fc.innerHTML=MSF["ms-presta"]();toast(e,`${x.nom} ajouté à tes options ✓`)}
   /* D121 : changer d'onglet ; une nouvelle ouverture de la liste repart sur « Prestations » */
   const metOng=(fc,o)=>{ONG=o;const s=fc.querySelector(".cs-ong");if(!s)return;s.dataset.cur=o;s.querySelectorAll("[data-cs-ong]").forEach(b=>{const on=b.dataset.csOng===o;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
     const q=fc.querySelector("[data-pr-q]");if(q){const m=o==="plus"?"Rechercher":"Rechercher une prestation";q.placeholder=m;q.setAttribute("aria-label",m);q.dispatchEvent(new Event("input",{bubbles:true}))}
@@ -172,9 +189,14 @@
     const op=t.closest("[data-cs-p]");if(op&&fc){ev.stopPropagation();fc.innerHTML=pedit(+op.dataset.csP);return}
     const fm=t.closest("[data-cs-fam]");if(fm&&fc){ev.stopPropagation();if(FAM)FAM.choisi=true;metFam(fc,fm.dataset.csFam);const z=fc.querySelector("[data-cs-auto]");if(z)z.textContent="";return}
     const og=t.closest("[data-cs-ongle]");if(og){ev.stopPropagation();const on=!og.classList.contains("on");og.classList.toggle("on",on);og.setAttribute("aria-pressed",on);return}
-    const pr=t.closest("[data-cs-pret]");if(pr&&fc){ev.stopPropagation();const x=LP.PRETS[+pr.dataset.csPret];
-      fc.innerHTML=pedit(-1,{nom:x.nom,emo:x.emo,duree:x.duree,famille:"plus",parOngle:x.parOngle,typePrix:"fixe",prix:null});
-      const f=fc.closest(".feuille");if(f)f.scrollTop=0;const px=fc.querySelector("[data-cs-prix]");if(px)px.focus({preventScroll:true});return}
+    /* 20/12 : toucher la ligne coche le rond ; retoucher tout de suite décoche (rien n'est ajouté) ; sinon, 0,4 s après, la ligne se replie et l'option
+       part dans ses options, sans prix (« sur devis » pour ses clientes, jamais « +0 € ») : elle touche son option pour mettre son prix */
+    const pr=t.closest("[data-cs-pret]");if(pr&&fc){ev.stopPropagation();if(pr.classList.contains("part"))return;
+      if(pr._t){clearTimeout(pr._t);pr._t=0;pr.classList.remove("on");pr.setAttribute("aria-checked","false");return}
+      pr.classList.add("on");pr.setAttribute("aria-checked","true");
+      pr._t=setTimeout(()=>{pr._t=0;const lent=!matchMedia("(prefers-reduced-motion:reduce)").matches;
+        if(lent){pr.style.height=pr.offsetHeight+"px";void pr.offsetHeight;pr.classList.add("part");pr.style.height="0px";pr.style.opacity="0"}else pr.classList.add("part");
+        setTimeout(()=>ajoutePret(+pr.dataset.csPret,fc,e),lent?220:0)},400);return}
     const d=t.closest("[data-cs-d]");if(d){ev.stopPropagation();d.parentElement.querySelectorAll("[data-cs-d]").forEach(x=>x.classList.toggle("on",x===d));return}
     const psw=t.closest("[data-cs-psw]");if(psw){ev.stopPropagation();const on=!psw.classList.contains("on");psw.classList.toggle("on",on);psw.closest(".cs-p").classList.toggle("on",on);return}
     const sw=t.closest("[data-cs-sw]");if(sw){ev.stopPropagation();const r=sw.closest(".cs-h");const on=!sw.classList.contains("on");sw.classList.toggle("on",on);r.classList.toggle("ferme",!on);
