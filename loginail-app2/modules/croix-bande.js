@@ -68,6 +68,7 @@ html #E .feuille>.cb-bande::after{content:"";position:absolute;left:0;right:0;to
     voile(f);
   };
   const plusTard = f => requestAnimationFrame(() => requestAnimationFrame(() => tient(f)));
+  window.__cbTient = tient;   /* 20/12 : fenetre-douce.js la pose tout de suite quand une fenêtre en remplace une autre (plus de saut) */
   /* la bande apparaît en suivant le doigt (0 → 16 px) : seulement sa transparence change, elle ne bouge jamais */
   const voile = f => { const b = f.querySelector(":scope>.cb-bande"); if (b) b.style.opacity = f.querySelector(":scope>.fc>.fe-x.cb-tient") ? String(Math.min(1, f.scrollTop / 16)) : "0"; };
   document.addEventListener("scroll", e => { const f = e.target; if (f && f.classList && f.classList.contains("feuille")) voile(f); }, true);

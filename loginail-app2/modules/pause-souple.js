@@ -291,6 +291,11 @@
 #E .feuille .pz-lab{margin:18px 2px 0;font-size:13px;color:var(--gris,#6B625C);text-align:center}
 #E .feuille .pz-durees{margin-top:8px}
 #E .feuille .pz-durees button{font-size:14.5px}
+html body #E#E .feuille .pz-jusqua{display:flex;white-space:nowrap;align-items:center;justify-content:space-between;gap:10px;width:100%;height:46px;margin-top:9px;padding:0 18px;border-radius:999px;border:1px solid rgba(30,28,27,.14);background:#fff;font:inherit;font-size:15px;font-weight:500;color:var(--v-fonce,#1E1C1B);-webkit-tap-highlight-color:transparent;transition:transform .1s,background .15s,color .15s}
+html body #E#E .feuille .pz-jusqua small{flex:none;font-size:14.5px;font-weight:500;color:var(--gris,#6B625C);font-variant-numeric:tabular-nums}
+html body #E#E .feuille .pz-jusqua:active{transform:scale(.97)}
+html body #E#E .feuille .pz-jusqua.on{background:var(--v-acc,#2F4C7A);border-color:transparent;color:#fff}
+html body #E#E .feuille .pz-jusqua.on small{color:rgba(255,255,255,.85)}
 html body #E#E .feuille .btn.pz-enlever{display:block;width:100%;margin-top:16px!important;border-radius:999px!important;background:#fff!important;box-shadow:none!important;transition:transform .1s ease-out}
 html body #E#E .feuille .btn.pz-enlever:active{transform:scale(.97)}
 #E .feuille .pz-note{text-align:center;font-size:12.5px;color:var(--gris,#6B625C);margin-top:10px}
@@ -299,19 +304,27 @@ html body #E#E .feuille .btn.pz-enlever:active{transform:scale(.97)}
   document.head.appendChild(st);
   let F = null;   /* la fenêtre ouverte : { j, s (début), z (durée), mode: "modif" | "prendre" } */
   const pills = on => `<div class="s5-quarts pz-durees">${DUREES.map(d => `<button data-pz-d="${d}" class="${d === on ? "on" : ""}">${duree(d)}</button>`).join("")}</div>`;
+  /* 20/12 (Marie : « prendre comme pause aussi jusqu'au prochain rdv ») : sous les 4 durées, « Jusqu'au prochain rendez-vous » = de l'heure de début
+     jusqu'au rendez-vous suivant de ce jour-là (le 1er qui commence après ; annulés exclus). Pas de rendez-vous après, ou moins d'un quart d'heure : pas de bouton. */
+  const prochain = (j, s) => { const d0 = new Date(j); d0.setHours(0, 0, 0, 0); const k = d0.toDateString();
+    const L = (((typeof S !== "undefined") && S.rdv) || []).filter(r => r.statut !== "annule" && new Date(r.debut).toDateString() === k)
+      .map(r => ({ r, a: Math.round((new Date(r.debut) - d0) / 6e4) })).filter(x => x.a > s).sort((x, y) => x.a - y.a);
+    return L.length && L[0].a - s >= 15 ? L[0] : null; };
+  const jusqua = (j, s, on) => { const p = prochain(j, s); if (!p) return "";
+    return `<button class="pz-jusqua${p.a - s === on ? " on" : ""}" data-pz-d="${p.a - s}">Jusqu’au prochain rdv<small>${hm(p.a)}</small></button>`; };
   /* toucher la pause : « Ta pause » */
   PS.feuillePause = j => { j = new Date(j); j.setHours(0, 0, 0, 0);
     const h = PS.hor(j), R = PS.occ(j), p = PS.place(h, j, R, PS.score1h(h, R, j)); if (!p) return;
     F = { j, s: p[0], z: p[1] - p[0], mode: "modif" };
     ouvre(`<h3 class="s5-date">Ta pause</h3><div class="pz-sous">${jourTxt(j)}, de ${hm(p[0])} à ${hm(p[1])}</div>
-      <div class="pz-lab">Combien de temps ?</div>${pills(F.z)}
+      <div class="pz-lab">Combien de temps ?</div>${pills(F.z)}${jusqua(j, p[0], F.z)}
       <button class="btn clair pz-enlever" data-pz-act="enlever">Enlever ma pause</button>
       <div class="pz-note">Seulement ce jour-là. Pour la déplacer, fais-la glisser.</div>`); };
   /* « Prendre comme pause » à l'heure m : on choisit combien de temps */
   PS.feuillePrendre = (j, m) => { j = new Date(j); j.setHours(0, 0, 0, 0); const g = PS.regle(PS.hor(j));
     F = { j, s: m, z: null, mode: "prendre" };
     ouvre(`<h3 class="s5-date">Ta pause</h3><div class="pz-sous">${jourTxt(j)}, à partir de ${hm(m)}</div>
-      <div class="pz-lab">Combien de temps ?</div>${pills(g ? g.z : null)}
+      <div class="pz-lab">Combien de temps ?</div>${pills(g ? g.z : null)}${jusqua(j, m, null)}
       <div class="pz-note">Seulement ce jour-là.</div>`); };
   /* poser une durée : au même début si c'est libre ; en modif, sinon à la place libre la plus proche */
   const choisit = (b, z) => { const { j, mode } = F, h = PS.hor(j), R = PS.occ(j), ouv = PS.mn(h && h.d) ?? 0, fer = PS.mn(h && h.f) ?? 1440;

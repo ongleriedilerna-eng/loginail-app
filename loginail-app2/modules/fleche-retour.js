@@ -143,6 +143,7 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
     a.after(s);
   }
   const plusTard = () => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(pose)));
+  window.__rfPose = pose;   /* 20/12 : fenetre-douce.js la pose tout de suite quand une fenêtre en remplace une autre (plus de saut) */
 
   document.addEventListener("scroll", e => { if (ICI && e.target === feuille() && signe(fc()) === ICI.sig) ICI.y = e.target.scrollTop; }, true);
   new MutationObserver(ms => {
