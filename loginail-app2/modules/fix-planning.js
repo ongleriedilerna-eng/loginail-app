@@ -175,16 +175,25 @@ html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54p
            Jour fermé par ses horaires (ou par un bloc « Fermé » de toute la journée) : « Fermé » écrit, sans bouton (rien à rouvrir ici).
            Jour passé : « X rendez-vous » comme avant. */
         const jv = new Date(S.jour); jv.setHours(0, 0, 0, 0); const auj = new Date(); auj.setHours(0, 0, 0, 0);
-        const kjc = window.__jcEtat ? window.__jcEtat(jv) : "ouvert", touche = jv >= auj && (e === "ouvert" || e === kjc);
+        /* 20/12 soir : un jour fermé par « Fermer ce jour sur mon site » / « Fermer plusieurs jours » (bloc « Fermé » de toute la journée,
+           fermer-site.js) se rouvre aussi en touchant « Fermé » : c'est alors la fenêtre de fermer-site.js (« Rouvrir ce jour sur mon site »). */
+        const kjc = window.__jcEtat ? window.__jcEtat(jv) : "ouvert";
+        const parBloc = e === "ferme" && kjc !== "ferme" && !!window.fsJour && (S.rdv || []).concat(S.tous || []).some(r => estFerme(r) && entier(r) && memeJour(new Date(r.debut), jv));
+        const touche = jv >= auj && (e === "ouvert" || e === kjc || parBloc);
         if (k && touche) { k.classList.add("v9-jf"); const sp = k.querySelector("span");
           const mot = e === "ouvert" ? "Ouvert" : MOT[e], aide = e === "ouvert" ? "toucher pour fermer la journée" : e === "complet" ? "toucher pour changer le maximum" : "toucher pour rouvrir la journée";
-          const bt = `<button type="button" class="x-et" data-jc="rond" data-e="${e}" aria-label="${mot}, ${aide}">${e === "ouvert" ? CADO : CADJ}${mot}</button>`;
+          const bt = `<button type="button" class="x-et" ${parBloc ? `data-x-fs="${+jv}"` : 'data-jc="rond"'} data-e="${e}" aria-label="${mot}, ${aide}">${e === "ouvert" ? CADO : CADJ}${mot}</button>`;
           if (sp) sp.outerHTML = bt; else k.insertAdjacentHTML("beforeend", bt); }
         else if (k && e !== "ouvert") { k.classList.add("v9-jf"); const sp = k.querySelector("span"); if (sp) sp.outerHTML = `<em class="x-fe2">${CADJ}${MOT[e]}</em>`; }
       }
       colonnes3(f);
       return f.innerHTML;
     } catch (e) { console.warn(e); return h; } };
+  document.addEventListener("click", async ev => {
+    const b = ev.target.closest && ev.target.closest(".k.v9-jour .x-et[data-x-fs]"); if (!b || !window.fsJour) return;
+    ev.preventDefault(); ev.stopPropagation(); const d = new Date(+b.dataset.xFs);
+    try { const c = await window.fsJour.contenu(d); ouvre(window.fsJour.titre(d) + c); } catch (x) { console.error(x); dit("Oups, ça n’a pas marché. Réessaie."); }
+  }, true);
   { const s = document.createElement("style");
     const AG = 'html body #E#E .vue[data-p="ag"]', GRIS = "rgba(28,43,75,.075)";
     s.textContent = `${AG} .pap.jc-ferme,${AG} .pap.jc-ferme .pl{background-image:none!important}
