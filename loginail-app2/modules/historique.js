@@ -60,8 +60,12 @@
 .hi-liste button{margin:10px 0 2px;min-height:36px;padding:0 16px;border:0;border-radius:999px;background:color-mix(in srgb,var(--v-acc,#B5475E) 10%,#fff);color:var(--v-fonce,#1C2B4B);font:500 15px Jost,system-ui,sans-serif;
   cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
 .hi-liste button:active,.hi-eff:active,.hi-conf button:active{transform:scale(.96)}
-.hi-6m{margin:22px 16px 0;text-align:center;font:400 14px/1.4 Jost,system-ui,sans-serif;color:var(--n9-gris,#6E7A8E)}
+.hi-6m{margin:22px 16px 6px;text-align:center;font:400 14px/1.4 Jost,system-ui,sans-serif;color:var(--n9-gris,#6E7A8E)}
 .hi-eff{display:block;margin:6px auto 6px;min-height:44px;padding:0 18px;border:0;background:none;color:#C0392B;font:500 16px Jost,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+/* 20/12 (Marie : « en haut, il y ait déjà écrit effacer l'historique […] elle n'a pas à aller tout en bas ») : une pilule rouge sous le titre */
+.hi-page>.hi-haut{display:block;margin:12px 0 0;min-height:40px;padding:0 18px;border-radius:999px;background:color-mix(in srgb,#C0392B 9%,#fff);font-size:15px}
+.hi-page>.hi-haut+.hi-jour,.hi-page>.hi-conf+.hi-jour{margin-top:18px}
+.hi-page>.hi-conf{margin-top:12px}
 .hi-conf{margin:22px 0 6px;padding:18px 16px 16px;background:#fff;border-radius:16px;text-align:center;animation:hi-conf .28s cubic-bezier(.22,1,.36,1)}
 @keyframes hi-conf{from{opacity:0;transform:scale(.97)}}
 .hi-conf b{display:block;font:600 17px/1.3 Jost,system-ui,sans-serif;color:var(--n9-nuit,#1C2B4B)}
@@ -170,12 +174,13 @@
   const VIDE = `<div class="hi-vide"><b>Rien pour l’instant</b>Chaque fois qu’un rendez-vous est déplacé, annulé ou change de prix, par toi ou par ta cliente, ça s’écrit ici. Ce qui a plus de 6 mois s’efface tout seul.</div>`;
   function html() {
     if (!L.length) return VIDE;
-    let h = "", jour = "";
+    /* 20/12 : « Effacer l'historique » EN HAUT (pilule), et sa question s'ouvre au même endroit ; en bas, seulement « 6 mois » */
+    let h = confirme
+      ? `<div class="hi-conf"><b>Effacer tout l’historique ?</b><p>Tes rendez-vous ne bougent pas. Seule cette liste s’efface.</p><button type="button" class="oui" data-hi-eff="oui">Effacer</button><button type="button" class="non" data-hi-eff="non">Garder</button></div>`
+      : `<button type="button" class="hi-eff hi-haut" data-hi-eff="demande">Effacer l’historique</button>`, jour = "";
     L.forEach(e => { const j = titreJour(new Date(e.quand)); if (j !== jour) { h += (jour ? "</ol>" : "") + `<p class="hi-jour">${j}</p><ol class="hi-liste">`; jour = j; } h += ligne(e); });
     h += "</ol>";
-    h += confirme
-      ? `<div class="hi-conf"><b>Effacer tout l’historique ?</b><p>Tes rendez-vous ne bougent pas. Seule cette liste s’efface.</p><button type="button" class="oui" data-hi-eff="oui">Effacer</button><button type="button" class="non" data-hi-eff="non">Garder</button></div>`
-      : `<p class="hi-6m">Ce qui a plus de 6 mois s’efface tout seul.</p><button type="button" class="hi-eff" data-hi-eff="demande">Effacer l’historique</button>`;
+    h += `<p class="hi-6m">Ce qui a plus de 6 mois s’efface tout seul.</p>`;
     return h;
   }
   const pg = () => E.querySelector(".feuille .hi-page");
@@ -198,7 +203,7 @@
     const f = t.closest("[data-hi-eff]");
     if (f) {
       e.preventDefault(); e.stopPropagation(); const k = f.dataset.hiEff;
-      if (k === "demande") { confirme = true; dessine(); const c = E.querySelector(".hi-conf"); if (c) c.scrollIntoView({ block: "nearest", behavior: RM() ? "auto" : "smooth" }); }
+      if (k === "demande") { confirme = true; dessine(); }   /* 20/12 : la question s’ouvre en haut, à la place de la pilule : rien à faire défiler */
       else if (k === "non") { confirme = false; dessine(); }
       else {
         f.disabled = true;
