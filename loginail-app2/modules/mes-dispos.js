@@ -113,7 +113,10 @@
     HORIZON = HORIZON0();
     auj.setHours(0, 0, 0, 0);
     D.auj = auj; D.L = [];
-    const occ = D.dep ? D.occ.filter(o => !(o[2] && o[2].id === D.dep.id)) : D.occ;   /* 29/11 : en « Déplacer », sa propre place compte comme libre */
+    /* 20/12 (Marie : « mercredi 23, 5 clientes, ça m'affiche complet […] je peux quand même prendre de midi à 14h ») : le verrou « 🔒 Complet »
+       (maximum de clientes atteint, sql/40) couvre toute la journée pour fermer le SITE ; ici, comme pour la pause (17/12) et les mois fermés (15/12),
+       il ne compte pas : la pro voit et partage ses vraies heures libres. « 🔒 Journée fermée » (posé par elle) bloque toujours. */
+    const occ = D.occ.filter(o => !(o[2] && ((D.dep && o[2].id === D.dep.id) || (!o[2].cliente_id && /^🔒 Complet/.test(o[2].titre || "")))));   /* 29/11 : en « Déplacer », sa propre place compte comme libre */
     for (let i = 0; i < HORIZON; i++) { const d = plusJours(auj, i), t = LIBRES(d, dur(), occ, hor, now, toutes()); D.L.push({ d, i, t, h: t.hors, pz: t.pz }); }
   }
   const cle = (d, t) => +d + ":" + t;
@@ -280,7 +283,8 @@
   /* 07/12 soir (Marie : « quand les jours sont fermés, ça me fait tout un trait bleu bizarre ») : un jour fermé (cadenas « 🔒 Journée fermée »,
      ou « Fermé · … » qui couvre toutes les heures affichées) n'est pas un rendez-vous : pas de trait, la colonne est grisée comme un jour non travaillé.
      « 🔒 Complet » ne se dessine jamais (les vraies clientes sont déjà là). Une fermeture d'une partie du jour reste hachurée. */
-  const estFerm = r => r && !r.cliente_id && (/^🔒/.test(r.titre || "") || /^Fermé/.test(r.titre || ""));
+  /* 20/12 : sauf « 🔒 Complet » (maximum de clientes) : il ferme le site, pas sa journée (la colonne reste ouverte, ses heures libres dedans) */
+  const estFerm = r => r && !r.cliente_id && !/^🔒 Complet/.test(r.titre || "") && (/^🔒/.test(r.titre || "") || /^Fermé/.test(r.titre || ""));
   const fermeTout = (d, H0, H1) => { const a0 = +d, A = a0 + H0 * 36e5, B = a0 + H1 * 36e5;
     return (D.occ || []).some(o => o[2] && estFerm(o[2]) && (/^🔒 Journée/.test(o[2].titre || "") ? o[0] < a0 + 864e5 && o[1] > a0 : o[0] <= A && o[1] >= B)); };
   function pris(d, H0, H1) {

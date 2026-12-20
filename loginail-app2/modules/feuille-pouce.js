@@ -51,9 +51,13 @@
     ressort(H() + 80, Math.max(vit, 0), fin, H()); };
   const remonte = vit => { if (doux.matches) { range(true); return; } ressort(0, vit, () => range(false)); };
 
-  /* ce qui a son propre geste ou où l'on écrit : on n'y touche pas */
+  /* ce qui a son propre geste ou où l'on écrit : on n'y touche pas.
+     20/12 (Marie : « quand j'appuie sur mes mois ouverts, il faut qu'un petit geste du pouce vers le bas ferme le truc ; là il faut que je mette mon pouce
+     tout en haut ») : les interrupteurs NE bloquent plus le geste. Dans « Mes mois ouverts » (mes-reservations.js) chaque ligne entière est un
+     interrupteur : seul le titre se laissait tirer. Un interrupteur ne fait que s'allumer au toucher (le glissé de côté reste à lui : on lâche dès
+     que ça part de côté) ; glisser vers le bas dessus tire maintenant la fenêtre, et ne l'allume pas (clic avalé, plus bas). */
   const aSonGeste = (t, f) => { for (let n = t; n && n !== f; n = n.parentElement) {
-      if (n.matches && n.matches("input,textarea,select,[contenteditable],.idx,.md-liste,.sw,[role=switch]")) return true;
+      if (n.matches && n.matches("input,textarea,select,[contenteditable],.idx,.md-liste")) return true;
       const ta = getComputedStyle(n).touchAction; if (ta === "none" || ta === "pan-x" || ta === "pinch-zoom") return true; }
     return false; };
   const defile = (f, t) => { for (let n = t; n && n !== E; n = n.parentElement) { if (n.scrollTop > 0) return true; if (n === f) break; } return false; };
@@ -85,7 +89,9 @@
   addEventListener("mousemove", e => { if (G && e.buttons === 1) bouge(e.clientX, e.clientY, e); }, true);
   addEventListener("mouseup", () => { if (G) lache(); }, true);
   /* après un glissé, le « clic » qui suit n'appuie pas sur un bouton de la fenêtre (ni sur le voile) */
-  E.addEventListener("click", e => { if (Date.now() - avale < 400) { e.stopPropagation(); e.preventDefault(); avale = 0; } }, true);
+  /* 20/12 : posé sur la fenêtre du navigateur (window), donc AVANT les écouteurs « document » (ex. les mois, mes-reservations.js) :
+     un glissé à la souris qui revient sur un interrupteur ne l'allume pas */
+  addEventListener("click", e => { if (Date.now() - avale < 400 && E.contains(e.target)) { e.stopPropagation(); e.preventDefault(); avale = 0; } }, true);
   /* fermée ou rouverte par autre chose (×, voile, Enregistrer…) pendant un geste ou un ressort : on arrête tout et on rend la main aux règles */
   let avant = ouverte();
   new MutationObserver(() => { const o = ouverte(); if (o === avant) return; avant = o; if (sort) return;
