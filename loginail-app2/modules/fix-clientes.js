@@ -103,8 +103,8 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
     const ok = fc.querySelector(':scope [data-a="cli-ok"]'), h = fc.querySelector(":scope>h3");
     if (ok && h && fc.querySelector("#c-p")) {
       if (!ok.dataset.id && h.textContent !== "Nouvelle fiche") h.textContent = "Nouvelle fiche";
-      /* C-24 : la croix de « Modifier » revient à sa fiche (repère lu par fermeOuRetour, app2.js) */
-      if (ok.dataset.id && !fc.querySelector("[data-retour]")) fc.insertAdjacentHTML("beforeend", `<i data-retour="cli:${esc(ok.dataset.id)}" hidden></i>`);
+      /* C-24 : la croix de « Modifier » revient à sa fiche (repère lu par fermeOuRetour, app2.js) ; 20/12 : sauf ouverte par « Ajouter » le numéro depuis l'Accueil (fiche.js) */
+      if (ok.dataset.id && !fc.querySelector("[data-retour]") && !(window.__numDirect && window.__numDirect() === ok.dataset.id)) fc.insertAdjacentHTML("beforeend", `<i data-retour="cli:${esc(ok.dataset.id)}" hidden></i>`);
     }
     /* C-24 : « Prendre un rendez-vous » depuis la fiche : la croix revient à sa fiche */
     if (POUR && fc.querySelector(".md-pour") && !fc.querySelector("[data-retour]")) fc.insertAdjacentHTML("beforeend", `<i data-retour="cli:${esc(POUR)}" hidden></i>`);

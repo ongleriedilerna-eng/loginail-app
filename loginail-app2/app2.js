@@ -404,13 +404,35 @@ function feuilleSuppr() {
 const VUES = { acc: vueAccueil, ag: vueAgenda, cl: vueClientes, si: vueSite, re: vueReglages };
 function rendu() {
   if (S.bloque) return;   /* 25/11 (D123) : écran d'abonnement affiché, on ne redessine pas l'appli par-dessus (rechargement toutes les minutes, retour dans l'appli) */
-  E.querySelectorAll(".vue").forEach(v => { const on = v.dataset.p === S.onglet; v.classList.toggle("on", on); if (on) { const h = VUES[v.dataset.p](); if (!garde(v, h)) v.innerHTML = h; } else if (v.firstChild) v.innerHTML = ""; /* 13/11 (iPhone) : les pages cachées sont vidées, sinon l'iPhone envoyait parfois le toucher sur la page d'avant */ });
+  E.querySelectorAll(".vue").forEach(v => { const on = v.dataset.p === S.onglet; v.classList.toggle("on", on); if (on) { const h = VUES[v.dataset.p](); if (!garde(v, h) && !gardeHaut(v, h)) { v.innerHTML = h; const hh = v.querySelector(":scope>.v-haut"); if (hh) hh._cle = cleHaut(hh); } } else if (v.firstChild) v.innerHTML = ""; /* 13/11 (iPhone) : les pages cachées sont vidées, sinon l'iPhone envoyait parfois le toucher sur la page d'avant */ });
   E.querySelectorAll("[data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === S.onglet && !!b.closest(".ong")));
   try { msFond(); } catch (e) { console.warn(e); }
 }
 /* 21/11 (Marie, iPhone : « quand je tape un nom, ça accroche ») : avant, chaque lettre refaisait TOUTE la page, case de recherche comprise ;
    l'iPhone perdait la case, le clavier sautait et les suggestions du clavier se cassaient. Maintenant, pendant qu'elle écrit, la case
    (et ce qui l'entoure) reste la même : on ne change que ce qui est autour (la liste). */
+/* 20/12 (Marie : « quand j'appuie sur Trier, on a l'impression que j'appuie pas », et le sablier et « Importer mes clientes » clignotaient) :
+   ouvrir, fermer ou choisir un tri redessinait TOUT Clientèle, ronds du haut compris ; l'iPhone redessine leur verre (le flou) en retard → ils clignotaient,
+   et le rond Trier, remplacé sous le doigt, ne répondait pas. Maintenant, si le haut n'a pas changé (à part le rond de tri et son menu),
+   on le garde tel quel : seuls le rond de tri, son menu et la liste en dessous changent. */
+const cleHaut = n => { const c = n.cloneNode(true); c.querySelectorAll(".tris").forEach(x => x.remove()); const b = c.querySelector('[data-a="tri-menu"]'); if (b) { b.removeAttribute("class"); b.removeAttribute("style"); } return c.outerHTML; };
+function gardeHaut(v, h) {
+  if (v.dataset.p !== "cl") return false;
+  const vieux = v.querySelector(":scope>.v-haut"); if (!vieux || !vieux._cle) return false;
+  const t = document.createElement("div"); t.innerHTML = h; const neuf = t.querySelector(":scope>.v-haut");
+  if (!neuf || cleHaut(neuf) !== vieux._cle) return false;
+  const tv = vieux.querySelector('[data-a="tri-menu"]'), tn = neuf.querySelector('[data-a="tri-menu"]');
+  if (tv && tn) {
+    ["class", "style"].forEach(a => tn.hasAttribute(a) ? tv.setAttribute(a, tn.getAttribute(a)) : tv.removeAttribute(a));
+    const mv = vieux.querySelector(".tris"), mn = neuf.querySelector(".tris");
+    if (mv && mn) mv.replaceWith(mn); else if (mv) mv.remove(); else if (mn) tv.after(mn);
+  }
+  const avant = [], apres = []; let vu = false;
+  [...t.childNodes].forEach(n => { if (n === neuf) vu = true; else (vu ? apres : avant).push(n); });
+  [...v.childNodes].forEach(n => { if (n !== vieux && !(n.classList && n.classList.contains("v-ban"))) n.remove(); });
+  vieux.before(...avant); v.append(...apres);
+  return true;
+}
 function garde(v, h) {
   const vive = document.activeElement; if (!vive || vive.id !== "cherche" || !v.contains(vive)) return false;
   const t = document.createElement("div"); t.innerHTML = h; let n = t.querySelector("#cherche"); if (!n) return false;
