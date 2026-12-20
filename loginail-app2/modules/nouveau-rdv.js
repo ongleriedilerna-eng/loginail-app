@@ -597,7 +597,12 @@
     if (petite && ESSAI === "1" && V.cli && !V.perso) {}
     else if (petite) h += `<div class="nr-sous"><b>Quand</b></div><div class="nr-res">${ico.cal}<b>${esc(court(V.jour))} à ${hDit(V.heure)}<small>l’heure que tu as touchée</small></b><button type="button" class="nr-lien" data-nr="rouvre">Changer</button></div>`;
     else h += (laP() ? ligneSuivant() : "") + blocJours() + blocJournee();
+    /* 20/12 (Marie : « quand on swipe […] il y a le prénom le nom et l'écriture changée qui saute ») : chaque redessin (changer de semaine,
+       toucher un jour, une heure…) refaisait apparaître TOUT ce qui était déjà là (fondu + 4 px vers le bas) : le nom de la cliente
+       sautait à chaque semaine glissée. Seul ce qui arrive vraiment apparaît ; ce qui était déjà affiché reste immobile. */
+    const deja = new Set([...corps.querySelectorAll(".nr-ap")].map(x => x.className));
     corps.innerHTML = h; entete(); V.anime = false;
+    if (deja.size) corps.querySelectorAll(".nr-ap").forEach(x => { if (deja.has(x.className)) x.style.animation = "none"; });
     nr.querySelector(".nr-bas").innerHTML = bas();
     const no = nr.querySelector(".nr-note"); if (no) { no.hidden = !V.note; no.textContent = V.note; }
     if (sc) sc.scrollTop = haut;
