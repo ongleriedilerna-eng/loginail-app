@@ -147,7 +147,7 @@ html body #E#E .fc .btn[data-dt="ok"]:active{transform:scale(.97);box-shadow:0 3
       imp(li, "height", "0px"); imp(li, "margin-top", "0px"); imp(li, "opacity", "0"); void li.offsetHeight;
     }
     roule(li); imp(li, "height", li.scrollHeight + "px"); imp(li, "margin-top", li.dataset.m || "8px"); imp(li, "opacity", "1");
-    quand(id, () => { li.style.cssText = ""; delete li.dataset.m; });
+    quand(id, () => { li.style.cssText = "animation:none"; delete li.dataset.m; });   /* garder « animation:none » : sinon la vieille apparition (dt-in) se rejouait à la fin = la liste s'effaçait et revenait */
   }
   const st4 = document.createElement("style");
   st4.textContent = `#E .dt-qd{transition:transform .12s ease-out}#E .dt-qd:active{transform:scale(.985)}
