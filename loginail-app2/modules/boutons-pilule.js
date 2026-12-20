@@ -1,4 +1,4 @@
-/* Loginail · D372 (20/12, Marie : « les boutons comme "Mettre à jour mon site", j'ai l'impression qu'ils sont pas beaux », puis « b. tu peux mettre en ligne »).
+/* Loginail · D374 (20/12, Marie : « les boutons comme "Mettre à jour mon site", j'ai l'impression qu'ils sont pas beaux », puis « b. tu peux mettre en ligne »).
    Maquette : tel/boutons-2012.html (version B).
    D186 avait donné à « Enregistrer » / « Valider » la pilule pleine, mais les AUTRES gros boutons (« Mettre à jour mon site », « Modifier la photo »,
    « Ajouter des photos », « Ajouter ce montant », « Télécharger mon livre des recettes »…) gardaient l'ancien rectangle (arrondi 14 px, lettres fines).
