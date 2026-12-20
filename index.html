@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script>/* 14/12 MAQUETTE pause souple : ?essai-demo ou ?souple ouvre le salon de démo (rien d'autre ne change) */try{if(/[?&](essai-demo|souple)/.test(location.search)){localStorage.setItem("loginail-demo","1");if(!localStorage.getItem("loginail-dispos-presta"))localStorage.setItem("loginail-dispos-presta","Pose américaine")}}catch(e){}</script>
 <script>/* 13/11 (Apple) : sur un écran tactile (iPhone, iPad) ou dans l'appli emballée, l'appli prend tout l'écran — le faux téléphone ne sert que sur ordinateur */if(matchMedia("(hover:none) and (pointer:coarse)").matches||!/^https?:$/.test(location.protocol)||/[?&]plein/.test(location.search))document.documentElement.classList.add("plein");</script>
-<script>/* 19/11 (Marie) : sur ordinateur, sans connexion en cours, on ouvre DIRECTEMENT « Contente de te revoir » : ni faux téléphone vide, ni logo qui s'écrit avant */try{if(!document.documentElement.classList.contains("plein")&&/^https?:$/.test(location.protocol)&&!localStorage.getItem("sb-scfhaombuptmrlkdhcsl-auth-token")&&!localStorage.getItem("loginail-demo")&&!/access_token|[?&]code=|token_hash/.test(location.href))document.documentElement.classList.add("cx-ordi","cx-direct")}catch(e){}</script>
 <script>/* 12/12 (Marie : « mon application est censée être rose et là c'est bleu ») : la couleur CHOISIE passe d'abord ; la copie « loginail-ouv-couleurs » ne sert plus que pour une couleur que cette liste ne connaît pas encore (avant : une copie restée en Ciel ouvrait l'appli en bleu). 04/12 (Marie : « le truc qui part en l'air, il faut que ce soit tout le temps la même couleur que l'application qu'elle a choisie ») : le logo d'ouverture et son fond prennent la couleur de l'appli (Réglages › Couleur de mon appli), Ciel si rien n'est choisi */(function(){try{var T={ciel:["#EEF3F8","#C8E6FC","#1C2B4B"],nuit:["#F3F4F9","#CBD2EB","#10162D"],lagon:["#F3F9F9","#CBEBEA","#0D312F"],sauge:["#EFF1EC","#D6E2D3","#1E3827"],kaki:["#F8F8F4","#E4E2D3","#262417"],sable:["#F8F7F4","#E4DDD3","#262017"],terracotta:["#F4EEEA","#EFD3C4","#4E2618"],mandarine:["#F9F5F3","#EBD7CB","#31190C"],rouge:["#F9F3F3","#EBCBCE","#310C0F"],cerise:["#F9F3F4","#EBCBD3","#310C15"],bordeaux:["#FCF8F8","#EDCBD2","#2B0F16"],poudre:["#F9F3F4","#E8CFD4","#291418"],bonbon:["#F9F3F6","#EBCBDA","#310C1D"],fuchsia:["#F9F3F6","#EBCBD8","#310C1B"],lilas:["#F7F3F9","#DDD0E6","#201528"],mauve:["#F8F4F7","#E2D4E0","#251923"],prune:["#F9F3F7","#EBCCE1","#2C1123"],aubergine:["#F9F3F9","#EACCE9","#2B122B"],taupe:["#F7F6F5","#E0DAD7","#221E1B"],chocolat:["#F9F5F3","#EAD4CC","#2C1912"],graphite:["#EFEFF1","#D9DBE0","#262A31"],pervenche:["#F3F4F9","#CBD2EB","#10162D"],roi:["#F3F5F9","#CBD5EB","#0C1831"],turquoise:["#F3F9F9","#CBEAEB","#0C2F31"],menthe:["#F3F9F7","#CBEBE0","#0F2E23"],sapin:["#F3F9F6","#CBEBDC","#102E1F"],moutarde:["#F9F7F3","#EBE2CB","#31260C"],peche:["#F9F5F3","#EBD6CB","#30180D"],corail:["#F9F4F3","#EBD0CB","#30120D"],pistache:["#F7F9F3","#E0EBCB","#242E0F"],vieuxrose:["#F8F4F5","#E5D2D5","#271619"],moka:["#FAF7F5","#DECABE","#23150F"]},A={"rose":"poudre","lavande":"lilas","nude":"sable"},k=localStorage.getItem("loginail-appli-teinte"),t=T[A[k]||k]||T.ciel,d=document.documentElement.style;try{var g=JSON.parse(localStorage.getItem("loginail-ouv-couleurs")||"null");if(!T[A[k]||k]&&g&&g.length===3&&g.every(function(x){return/^#[0-9a-f]{6}$/i.test(x)}))t=g}catch(e){}d.setProperty("--ouv-fond",t[0]);d.setProperty("--ouv-eteint",t[1]);d.setProperty("--ouv-allume",t[2])}catch(e){}})()</script>
 <script>/* 10/12 : les ~120 fichiers de l'appli sont chargés en « defer » (la photo de l'Accueil s'affiche sans les attendre) ; pendant leur lecture, readyState vaut déjà « interactive » : window.__dcl dit si DOMContentLoaded est passé */window.__dcl=0;document.addEventListener("DOMContentLoaded",function(){window.__dcl=1});</script>
 <script>/* 09/12 (Marie : « l'ouverture c'est pas comme Insta, pas assez rapide ») : quand l'appli a déjà son dernier écran gardé dans le téléphone (connectée, case « loginail-instant »), plus d'animation : le logo est là, fixe, et l'appli apparaît dès qu'elle est prête (comme Instagram). L'animation D239 reste pour la 1re ouverture et après une connexion. 12/12 (D275) : jamais pour l'essai « nouvelle prothésiste » (?parcours, ?salon-neuf), qui est une 1re ouverture (avant, un salon d'essai ouvert un autre jour sur la même adresse y mettait l'ouverture rapide). */try{if(!/[?&](parcours|salon-neuf)/.test(location.search)&&localStorage.getItem("loginail-instant")&&(localStorage.getItem("sb-scfhaombuptmrlkdhcsl-auth-token")||localStorage.getItem("loginail-demo")==="1"))document.documentElement.classList.add("ouv-vite")}catch(e){}</script>
@@ -18,7 +17,7 @@
 <link rel="apple-touch-icon" href="loginail-app2/icone.png?v=3">
 <link rel="preload" href="loginail-app2/polices/GeneralSans-700.woff2" as="font" type="font/woff2" crossorigin>
 <link href="loginail-app2/polices.css?v=gs0312" rel="stylesheet">
-<link href="loginail-site/polices-sites.css" rel="stylesheet">
+<link href="loginail-site/polices-sites.css?v=kn2012" rel="stylesheet">
 <link href="loginail-app2/demo.css?v=1711sc" rel="stylesheet">
 <link href="loginail-app2/apple.css?v=bleu1612" rel="stylesheet">
 <style>
@@ -41,60 +40,10 @@ html.plein .ecran{width:100%!important;height:100%!important;border-radius:0!imp
   html.plein .vue{padding-left:34px!important;padding-right:34px!important}
   html.plein .ong.o1{left:calc(50% - 300px)!important;right:calc(50% - 300px)!important}
   html.plein .feuille{left:calc(50% - 340px)!important;right:calc(50% - 340px)!important}}
-/* 19/11 (Marie) : ORDINATEUR — la page de connexion prend toute la page, dans le style de loginail.fr (maquette site/idees/connexion-B.html, choix B) */
-html.cx-ordi body{background:radial-gradient(45% 40% at 50% 40%,rgba(246,215,225,.95),transparent 72%),radial-gradient(30% 30% at 18% 82%,rgba(236,150,182,.25),transparent 70%),radial-gradient(30% 30% at 85% 78%,rgba(205,150,228,.22),transparent 70%),#F6EFEA!important;min-height:100vh}
-html.cx-ordi .rangee{padding:0!important;display:block}
-html.cx-ordi .bandeau,html.cx-ordi .reglages,html.cx-ordi .code,html.cx-ordi .ile{display:none!important}
-html.cx-ordi .tel{zoom:1!important;position:fixed;inset:0;width:auto!important;height:auto!important;padding:0!important;border-radius:0!important;box-shadow:none!important;background:none!important}
-html.cx-ordi .ecran{width:100%!important;height:100%!important;border-radius:0!important;background:none!important}
-.cxo{position:absolute;inset:0;overflow:auto;color:#1E1C1B;font:400 16px/1.55 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.cxo a{color:inherit}
-.cxo-barre{display:flex;justify-content:space-between;align-items:center;max-width:1180px;margin:0 auto;height:76px;padding:0 40px}
-.cxo-marque{display:inline-flex;align-items:center;gap:10px;font:700 15px LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;text-decoration:none}
-.cxo-marque img{width:30px;height:30px;border-radius:9px}
-.cxo-retour{font-size:14px;color:#6b625c!important;text-decoration:none}.cxo-retour:hover{color:#1E1C1B!important}
-.cxo-scene{position:relative;max-width:1180px;margin:0 auto;min-height:calc(100% - 76px);display:grid;place-items:center;padding:10px 40px 50px}
-.cxo-boite{text-align:center;max-width:560px;width:100%;position:relative;z-index:2;animation:cxoIn .5s cubic-bezier(.2,.8,.2,1) both}
-@keyframes cxoIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.cxo .cxo-k{display:block;text-align:center;font:500 12px Jost;letter-spacing:.22em;text-transform:uppercase;color:#B03562}
-.cxo .serif{font-family:LoginailTitre,Jost,sans-serif;font-weight:650;letter-spacing:-.01em;line-height:1.04}
 /* 28/11 nuit (D149, Marie : « on fait tout avec Literata italique […] pour l'appli quand elle démarre ») : les titres des écrans du début = Literata italique,
    comme les onglets (D148). 1re ouverture (modules/premiere-ouverture.js, qui pose ses propres styles plus loin : d'où « html #E ») : seule l'écriture change, couleurs et nacré gardés. */
 .cx h1{font-family:LoginailTitre,Jost,sans-serif;font-weight:650;letter-spacing:-.01em}
 html #E .po h2,html #E .po h2 em,html #E .po-bienv h2,html #E .po .po-n,html #E .po .po-n em,html #E .po-prix b,html #E .po-fete b{font-family:LoginailTitre,Jost,sans-serif;font-style:normal;font-weight:650;letter-spacing:-.01em}
-.cxo .serif em{font-style:normal;color:#B03562;white-space:nowrap}
-.cxo-boite h1{font-size:clamp(44px,4.8vw,66px);margin:16px 0 0}
-.cxo-boite h1 .l2{display:block;font-size:.46em;margin-top:.45em;color:#B03562}
-.cxo-boite .intro{color:#4a4440;font-size:17px;margin:20px auto 30px;max-width:440px;line-height:1.6}
-.cxo-boite .intro b{font-weight:500;color:#1E1C1B}
-.cxo-f{display:flex;align-items:center;gap:8px;height:68px;padding:6px 6px 6px 24px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px rgba(30,28,27,.09),0 24px 44px -26px rgba(120,40,70,.45);transition:box-shadow .2s}
-.cxo-f:focus-within{box-shadow:inset 0 0 0 2px #E0628C,0 24px 44px -26px rgba(120,40,70,.45)}
-html body .cxo-f input{flex:1;min-width:0;height:auto;margin:0;border:0;outline:0;background:none;padding:0;font:400 16px Jost!important;color:#1E1C1B;border-radius:0}
-html body .cxo-f input.cxo-code{text-align:center;letter-spacing:.3em;font-size:22px!important;padding-left:40px}
-.cxo-f input::placeholder{color:#9A8F88;letter-spacing:normal}
-.cxo-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 26px;border-radius:99px;border:0;background:#1E1C1B;color:#fff;font:500 15.5px Jost;cursor:pointer;white-space:nowrap;box-shadow:0 18px 34px -16px rgba(30,28,27,.55);transition:transform .15s}
-.cxo-cta:hover{transform:translateY(-1px)}.cxo-cta:active{transform:scale(.97)}.cxo-cta:disabled{opacity:.6;cursor:default}
-.cxo-lien{display:block;margin:18px auto 0;border:0;background:none;font:400 14px Jost;color:#6b625c;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.cxo-coches{display:flex;justify-content:center;gap:22px;margin-top:22px;font-size:13.5px;color:#6b625c}.cxo-coches span::before{content:"✓ ";color:#B03562}
-.cxo-neuve{display:flex;gap:14px;align-items:center;margin:46px auto 0;text-align:left;max-width:480px;background:rgba(255,255,255,.7);border-radius:18px;padding:14px 18px;box-shadow:inset 0 0 0 1px rgba(30,28,27,.09);line-height:1.45}
-.cxo-neuve .et{font-size:20px}.cxo-neuve b{font-weight:500}.cxo-neuve small{font-size:13px;color:#6b625c}
-.cxo-neuve a{margin-left:auto;color:#B03562;font-weight:500;text-decoration:none;white-space:nowrap}.cxo-neuve a.cxo-as{flex:none;line-height:0}.cxo-neuve a.cxo-as img{display:block;width:135px;height:auto}
-.cxo-legal{margin-top:18px;font-size:12.5px;color:#6b625c}.cxo-legal a{text-decoration:underline;cursor:pointer}
-.cxo-ch{position:absolute;pointer-events:none;filter:drop-shadow(0 10px 12px rgba(80,30,50,.22));animation:cxoFl 6s ease-in-out infinite}
-.cxo-bulle{position:absolute;z-index:1;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:16px;background:rgba(255,255,255,.96);box-shadow:0 18px 34px -16px rgba(80,20,40,.4);text-align:left;white-space:nowrap;animation:cxoFl 7s ease-in-out infinite;font-family:Jost}
-.cxo-bulle i{width:36px;height:36px;border-radius:11px;background:#FBE7EE;display:grid;place-items:center;color:#B03562;font-style:normal}
-.cxo-bulle b{display:block;font-weight:500;font-size:14.5px}.cxo-bulle span{font-size:12.5px;color:#6b625c}
-@keyframes cxoFl{0%,100%{translate:0 0}50%{translate:0 -8px}}
-@media (max-width:1100px){.cxo-bulle{display:none}}
-@media (max-height:760px){.cxo-boite h1{font-size:46px}.cxo-boite .intro{margin:14px auto 22px}.cxo-neuve{margin-top:28px}}
-/* 17/12 (Marie : « tu peux mettre en ligne ») : fenêtre d'ordinateur étroite (≤ 640 px) : le titre, la case mail et « Recevoir mon code » ne sont plus coupés à droite */
-@media (max-width:640px){.cxo-barre{height:64px;padding:0 20px}.cxo-scene{min-height:calc(100% - 64px);padding:6px 20px 36px;grid-template-columns:minmax(0,1fr)}
-  .cxo-boite h1{font-size:clamp(32px,10.5vw,44px)}.cxo-boite .intro{font-size:16px;margin:14px auto 22px}
-  .cxo-f{height:auto;flex-wrap:wrap;padding:6px;border-radius:30px}html body .cxo-f input,html body .cxo-f input.cxo-code{flex:1 1 100%;height:52px;padding:0 18px}.cxo-cta{flex:1 1 100%}
-  .cxo-coches{flex-wrap:wrap;gap:6px 16px}.cxo-neuve{flex-wrap:wrap;margin-top:28px}.cxo-neuve a.cxo-as{margin:2px 0 0 34px}.cxo-ch{scale:.6}}
-html.cx-ordi .toast{z-index:50}
-html.cx-direct .ouv{display:none!important}html.cx-ordi .ecran>.charge{display:none!important}
-@media (prefers-reduced-motion:reduce){.cxo-ch,.cxo-bulle,.cxo-boite{animation:none}}
 /* l'encoche et la barre du bas de l'iPhone */
 html.plein .vue{padding-top:max(62px,calc(env(safe-area-inset-top) + 40px))}   /* 28/11 (Marie : « c'était mieux quand c'était baissé ») : on redescend de 20 px (montés le 27/11) */
 html.plein .ong.o1{bottom:calc(14px + env(safe-area-inset-bottom))}
@@ -254,7 +203,7 @@ if(!u||p.u!==u)return;
 /* 12/12 (Marie : « mon application est censée être rose et là c'est bleu ») : la photo remettait AUSSI les couleurs de l'ouverture d'avant (--ouv-*) ; une photo prise en Ciel rouvrait le logo en bleu, puis se ré-enregistrait en bleu à chaque fois. Maintenant : les couleurs de l'ouverture restent celles de la couleur choisie, et une photo prise dans une autre couleur n'est pas montrée (ouverture normale). */
 var hs=(p.hs||"").replace(/--ouv-[a-z]+\s*:[^;]*;?/g,""),oc=h.style.getPropertyValue("--ouv-fond").trim().toUpperCase(),vc=((hs.match(/--v-c\s*:\s*(#[0-9a-fA-F]{6})/)||[])[1]||"").toUpperCase();if(oc&&vc&&oc!==vc)return;p.hs=hs;
 var E=document.getElementById("E"),st=document.createElement("style");st.id="photo-css";st.textContent=(p.css||"")+"\n#E.photo *{animation:none!important;transition:none!important;pointer-events:none!important}";document.head.appendChild(st);
-(p.h||"").split(" ").forEach(function(c){if(c&&!/^(gi-tenu|cx-ordi|cx-direct)$/.test(c))h.classList.add(c)});if(p.hs)h.style.cssText+=";"+p.hs;
+(p.h||"").split(" ").forEach(function(c){if(c&&!/^(gi-tenu)$/.test(c))h.classList.add(c)});if(p.hs)h.style.cssText+=";"+p.hs;
 var aj=[];(p.ec||"").split(" ").forEach(function(c){if(c&&c!=="fe"&&!E.classList.contains(c)){E.classList.add(c);aj.push(c)}});E.classList.add("photo");E.setAttribute("data-photo",aj.join(" "));if(p.es)E.style.cssText+=";"+p.es;
 E.innerHTML=p.e;/* 19/12 (D343) : la photo se pose SOUS le logo, qui s'envole par-dessus (avant : logo caché, écran blanc puis l'appli d'un coup) */
 /* les fichiers qui se chargent ajoutent leurs styles APRÈS ceux de la photo : avant chaque image, les styles de la photo repassent en dernier (sinon le titre bouge de quelques points) */
@@ -281,35 +230,35 @@ function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(
 <script defer src="loginail-app2/modules/fix-donnees-memoire.js?v=ret0612"></script>
 <script defer src="loginail-app2/demo-salon.js?v=aa1712"></script>
 <script defer src="loginail-app2/modules/fermer-site.js?v=feries1812"></script><!-- 11/12 : tôt, pour que le toucher d'une date passe avant le Planning -->
-<script defer src="loginail-creer/prestations-detail.js?v=centimes0912"></script>
-<script defer src="loginail-app2/app2.js?v=acan1912"></script>
+<script defer src="loginail-creer/prestations-detail.js?v=tl2012"></script>
+<script defer src="loginail-app2/app2.js?v=fgoogle2012"></script>
 <script defer src="loginail-app2/modules/photos-coffre.js?v=coffre1712"></script><!-- 17/12 : les photos du site vont dans le coffre (plus « Plus de place sur ce téléphone ») ; AVANT monsite.js -->
-<script defer src="loginail-app2/modules/fleche-retour.js?v=bords1612"></script>
-<script defer src="loginail-app2/modules/nouveau-rdv.js?v=clavier2012"></script>
+<script defer src="loginail-app2/modules/fleche-retour.js?v=douce2012"></script>
+<script defer src="loginail-app2/modules/nouveau-rdv.js?v=pince2012"></script>
 <script defer src="loginail-app2/modules/exemples.js?v=fus1912"></script>
 <script defer src="loginail-app2/modules/ronds.js?v=1711sc"></script>
-<script defer src="loginail-app2/modules/monsite.js?v=un1912"></script>
+<script defer src="loginail-app2/modules/monsite.js?v=kn2012"></script>
 <script defer src="loginail-app2/modules/photo-cadre.js?v=bleu1612"></script>
 <script defer src="loginail-app2/modules/photos.js?v=salon1712"></script>
-<script defer src="loginail-app2/modules/presta-fiche.js?v=cachee1712"></script>
-<script defer src="loginail-app2/modules/contenu.js?v=cachee1712"></script>
+<script defer src="loginail-app2/modules/presta-fiche.js?v=tl2012"></script>
+<script defer src="loginail-app2/modules/contenu.js?v=tl2012"></script>
 <script defer src="loginail-app2/modules/legal.js?v=acan1912"></script>
 <script defer src="loginail-app2/modules/bon-a-savoir.js?v=cheque1112"></script>
 <script defer src="loginail-app2/modules/importer.js?v=main1612"></script>
 <script defer src="loginail-app2/modules/anniv.js?v=stop1912"></script>
-<script defer src="loginail-app2/modules/fiche.js?v=ranger1912"></script>
+<script defer src="loginail-app2/modules/fiche.js?v=pouce2012"></script>
 <script defer src="loginail-app2/modules/fiche-plusieurs.js?v=voir1712"></script>
 <script defer src="loginail-app2/modules/charge-perso.js?v=logo1712"></script>
-<script defer src="loginail-app2/modules/suite.js?v=acan1912b"></script>
+<script defer src="loginail-app2/modules/suite.js?v=prio2012"></script><script defer src="loginail-app2/modules/en-prio.js?v=bulle2012"></script>
 <script defer src="loginail-app2/modules/aide.js?v=duo2012"></script>
 <script defer src="loginail-app2/modules/rdv.js?v=fid1612"></script>
 <script defer src="loginail-app2/modules/modifier-presta.js?v=mp1112b"></script>
-<script defer src="loginail-app2/modules/vernis.js?v=huit1912"></script>
+<script defer src="loginail-app2/modules/vernis.js?v=lettres2012"></script>
 <script defer src="loginail-app2/modules/epingle.js?v=bugs1112"></script>
-<script defer src="loginail-app2/modules/dispos.js?v=moisb1812"></script>
+<script defer src="loginail-app2/modules/dispos.js?v=img2012"></script>
 <script defer src="loginail-app2/modules/numeros.js?v=num0712"></script>
 <script defer src="loginail-app2/modules/attente.js?v=aa1712"></script>
-<script defer src="loginail-app2/modules/pause-souple.js?v=noms1812"></script>
+<script defer src="loginail-app2/modules/pause-souple.js?v=cadran5m2012"></script>
 <script defer src="loginail-app2/modules/pause.js?v=pausetrou1612"></script>
 <script defer src="loginail-app2/modules/avant-partage.js?v=cielrond0212b"></script>
 <script defer src="loginail-app2/modules/actualise.js?v=rebondsite1912"></script>
@@ -321,29 +270,30 @@ function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(
 <script defer src="loginail-app2/modules/supprimer-rdv.js?v=aa1712"></script>
 <script defer src="loginail-app2/modules/retours-2211.js?v=sansh0712b"></script>
 <script defer src="loginail-app2/modules/plus-quand.js?v=souple1412c"></script>
-<script defer src="loginail-app2/modules/agenda-vues.js?v=roue1912"></script>
+<script defer src="loginail-app2/modules/agenda-vues.js?v=milieu2012b"></script>
 <script defer src="loginail-app2/modules/semaine-glisse.js?v=vibre1712"></script>
 <script defer src="loginail-app2/modules/ajout-rapide.js?v=copie1112"></script>
 <script defer src="loginail-app2/modules/dettes.js?v=billet1812"></script>
-<script defer src="loginail-app2/modules/jour-complet.js?v=sem1212"></script>
+<script defer src="loginail-app2/modules/jour-complet.js?v=sousdate2012"></script>
 <script defer src="loginail-app2/modules/resa-coupee.js?v=salon1712"></script>
 <script defer src="loginail-app2/modules/annulations.js?v=neutre0812"></script>
 <script defer src="loginail-app2/modules/frais-annul.js?v=acan1912"></script><script defer src="loginail-app2/modules/message-frais.js?v=acan1912"></script>
 <!-- 22/11 (D97) : acompte payé par carte (Stripe), mode test ; 15/12 (D297) : choix Carte / lien PayPal / pas en ligne -->
-<script defer src="loginail-app2/modules/acompte-carte.js?v=acan1912"></script>
+<script defer src="loginail-app2/modules/acompte-carte.js?v=cel2012"></script>
 <script defer src="loginail-app2/modules/jour-glisse.js?v=bugs1712"></script>
 <script defer src="loginail-app2/modules/rappel-legal.js?v=tout0912"></script>
 <script defer src="loginail-app2/modules/feuille-tirable.js?v=1712g"></script>
-<script defer src="loginail-app2/modules/mes-dispos.js?v=partage1812"></script>
+<script defer src="loginail-app2/modules/feuille-pouce.js?v=pouce2012"></script>
+<script defer src="loginail-app2/modules/mes-dispos.js?v=mois2012"></script>
 <script defer src="loginail-app2/modules/rappel-sms.js?v=ouvlente1512"></script>
-<script defer src="loginail-app2/modules/monsite-haut.js?v=typo0212e"></script>
+<script defer src="loginail-app2/modules/monsite-haut.js?v=kn2012"></script>
 <script defer src="loginail-app2/modules/prestations-rdv.js?v=prestatap1612b"></script>
 <script defer src="loginail-app2/modules/temps-plus.js?v=pile1612"></script>
 <script defer src="loginail-app2/modules/aujourdhui.js?v=0612ret"></script>
 <script defer src="loginail-app2/modules/premier-jour.js?v=fideles1912"></script>
 <script defer src="loginail-app2/modules/feries.js?v=fer1412"></script>
 <script defer src="loginail-app2/modules/reviennent.js?v=neutre0812"></script>
-<script defer src="loginail-app2/modules/le-suivant.js?v=souple1412c"></script>
+<script defer src="loginail-app2/modules/le-suivant.js?v=conges2012"></script>
 <script defer src="loginail-app2/modules/urssaf.js?v=avant0912"></script>
 <script defer src="loginail-app2/modules/verre.js?v=2811vr"></script>
 <script defer src="loginail-app2/modules/avis.js?v=unefois1912"></script>
@@ -353,10 +303,10 @@ function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(
 <script defer src="loginail-app2/modules/creer-site.js?v=bleu1612"></script>
 <script defer src="loginail-app2/modules/premiers-pas.js?v=guide1912b"></script>
 <script defer src="loginail-app2/modules/rdv-dicte.js?v=pile1612"></script>
-<script defer src="loginail-app2/modules/premiere-ouverture.js?v=vit1912e"></script>
+<script defer src="loginail-app2/modules/premiere-ouverture.js?v=fgoogle2012"></script>
 <script defer src="loginail-app2/modules/pro.js?v=fideles1912"></script>
-<script defer src="loginail-app2/modules/apple.js?v=vibre1712"></script>
-<script defer src="loginail-app2/modules/cartes.js?v=salon1712"></script>
+<script defer src="loginail-app2/modules/apple.js?v=pl3j2012b"></script>
+<script defer src="loginail-app2/modules/cartes.js?v=cel2012"></script>
 <script defer src="loginail-app2/modules/accueil-0112.js?v=ret0612"></script>
 <script defer src="loginail-app2/modules/ronds-taille.js?v=0212r"></script>
 <script defer src="loginail-app2/modules/attente-pro.js?v=sab1812"></script>
@@ -364,7 +314,7 @@ function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(
 <script defer src="loginail-app2/modules/interrupteur-iphone.js?v=resaonoff1612"></script>
 <script defer src="loginail-app2/modules/depenses.js?v=avant0912"></script>
 <script defer src="loginail-app2/modules/gestes-iphone.js?v=retours1812"></script>
-<script defer src="loginail-app2/modules/glisse-bulle.js?v=carte1712"></script>
+<script defer src="loginail-app2/modules/glisse-bulle.js?v=dep2012"></script>
 <script defer src="loginail-app2/modules/barre-doigt.js?v=bl0912"></script>
 <script defer src="loginail-app2/modules/plus-fin.js?v=titre1712"></script>
 <!-- 04/12 (D210, v9) : ni « tirer vers le bas = personnaliser » (glisser-site.js) : le bouton « Personnaliser mon site » revient sous « Mettre mon site en ligne » -->
@@ -372,7 +322,9 @@ function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(
 <script defer src="loginail-app2/modules/typo-ciel.js?v=gs0312"></script>
 <script defer src="loginail-app2/modules/visite.js?v=nom1912b"></script>
 <script defer src="loginail-app2/modules/v9.js?v=fus1912"></script>
-<script defer src="loginail-app2/modules/v9-ecrans.js?v=fus1912"></script>
+<script defer src="loginail-app2/modules/v9-ecrans.js?v=cel2012"></script>
+<!-- 20/12 (Marie, vidéo Instagram) : les ronds du haut en verre, qui grossissent sous le doigt comme le + et le cœur d'Instagram -->
+<script defer src="loginail-app2/modules/bulles-insta.js?v=bi2012"></script>
 <script defer src="loginail-app2/modules/presta-glisse.js?v=pgfluide1612"></script>
 <script defer src="loginail-app2/modules/glisse-paye.js?v=gp1612"></script>
 <script defer src="loginail-app2/modules/v9-planning.js?v=cad1412"></script>
@@ -383,26 +335,27 @@ function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(
 <script defer src="loginail-app2/modules/fix-reglages.js?v=titre1712"></script>
 <script defer src="loginail-app2/modules/fix-donnees.js?v=presta1412"></script>
 <script defer src="loginail-app2/modules/egal-accueil.js?v=titre1712"></script>
-<script defer src="loginail-app2/modules/egal-site-reglages.js?v=logo1712"></script>
+<script defer src="loginail-app2/modules/egal-site-reglages.js?v=fgoogle2012"></script>
 <script defer src="loginail-app2/modules/couleur-1er.js?v=c1a-0912"></script>
 <script defer src="loginail-app2/modules/egal-clientes.js?v=imp1912c"></script>
-<script defer src="loginail-app2/modules/premiers-pas-guide.js?v=guide1912g"></script><!-- 19/12 (D345) : les premiers pas guidés, plein écran (après premiers-pas, rdv-dicte, egal-clientes) -->
+<script defer src="loginail-app2/modules/premiers-pas-guide.js?v=photo2012"></script><!-- 19/12 (D345) : les premiers pas guidés, plein écran (après premiers-pas, rdv-dicte, egal-clientes) -->
 <script defer src="loginail-app2/modules/egal-planning.js?v=bugs1712"></script>
 <script defer src="loginail-app2/modules/fleches-reglages.js?v=fideles1912"></script>
-<script defer src="loginail-app2/modules/fix-planning.js?v=bulle1512"></script>
+<script defer src="loginail-app2/modules/fix-planning.js?v=sousdate2012"></script>
 <script defer src="loginail-app2/modules/place-liberee.js?v=1712h"></script>
 <!-- 17/12 (D320) : place-attente.js remplacé par attente-accueil.js (chargé en dernier) -->
 
 <script defer src="loginail-app2/modules/vernis-photo.js?v=photo1212"></script>
 <script defer src="loginail-app2/modules/partager-site.js?v=ronds1912"></script>
-<script defer src="loginail-app2/modules/fermer-prevenir.js?v=fluide1912"></script>
+<script defer src="loginail-app2/modules/fermer-prevenir.js?v=bandeau2012"></script>
 <script defer src="loginail-app2/modules/fermer-fluide.js?v=fluide1912"></script>
 <script defer src="loginail-app2/modules/retours-0512.js?v=main1612"></script>
-<script defer src="loginail-app2/modules/bulle-rdv.js?v=bleu1612b"></script><script defer src="loginail-app2/modules/fiche-rdv.js?v=bugs1712"></script><script defer src="loginail-app2/modules/photo-modele.js?v=bleu1612b"></script><script defer src="loginail-app2/modules/ongles-rdv.js?v=ongles1912"></script>
+<script defer src="loginail-app2/modules/bulle-rdv.js?v=bleu1612b"></script><script defer src="loginail-app2/modules/fiche-rdv.js?v=bugs1712"></script><script defer src="loginail-app2/modules/photo-modele.js?v=ph2012b"></script><script defer src="loginail-app2/modules/ongles-rdv.js?v=ongles1912"></script><script defer src="loginail-app2/modules/domicile.js?v=dom2012b"></script>
 <script defer src="loginail-app2/modules/annuler-supprimer-aide.js?v=sms1612"></script><script defer src="loginail-app2/modules/prevenir-sms.js?v=bleu1612b"></script>
 <script defer src="loginail-app2/modules/barre-insta.js?v=flou1412"></script>
 <script defer src="loginail-app2/modules/barre-liquide.js?v=photo1012"></script>
-<script defer src="loginail-app2/modules/croix-bande.js?v=bords1612"></script>
+<script defer src="loginail-app2/modules/croix-bande.js?v=douce2012"></script>
+<script defer src="loginail-app2/modules/fenetre-douce.js?v=douce2012"></script>
 <script defer src="loginail-app2/modules/horaires-fin.js?v=hf0712d"></script>
 <script defer src="loginail-app2/modules/bulle.js?v=bl0712"></script>
 <script defer src="loginail-app2/modules/pincer.js?v=pince1412"></script>
@@ -414,14 +367,16 @@ function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(
 <script defer src="loginail-app2/modules/historique.js?v=court3s1812b"></script>
 <script defer src="loginail-app2/modules/perso-visible.js?v=pv1212c"></script>
 <!-- 15/12 (Marie) : une couleur par prestation et par rendez-vous perso (Mes prestations + Planning) -->
-<script defer src="loginail-app2/modules/couleurs-presta.js?v=une1912"></script>
+<script defer src="loginail-app2/modules/couleurs-presta.js?v=tl2012"></script>
 <!-- 12/12 (D267) : Mon site › Mes prestations / Mes réalisations : « Sur ton site », le design de la partie, en bas de la fenêtre (chargé après contenu.js, liste-unique.js, vernis-photo.js) -->
-<script defer src="loginail-app2/modules/designs-site.js?v=choix1712"></script>
+<script defer src="loginail-app2/modules/designs-site.js?v=fa2012"></script>
 <!-- 12/12 : Mon site › « Mes réservations » (réservation en ligne, mois ouverts, fermer quelques jours, clientes par jour) + carte de l'Accueil « Janvier est fermé » (chargé après v9-ecrans.js, urssaf.js, resa-coupee.js) -->
 <script defer src="loginail-app2/modules/mes-reservations.js?v=moisauto1712"></script>
 <script defer src="loginail-app2/modules/feries-fermes.js?v=feries1812"></script><!-- 18/12 : les jours fériés fermés tout seuls sur le site (après mes-reservations.js) -->
 <!-- 15/12 (sql/64) : « Qui peut réserver » (Tout le monde / Seulement mes clientes) + les demandes des inconnues dans la cloche (chargé après mes-reservations.js, avant accueil-parties.js) -->
 <script defer src="loginail-app2/modules/qui-reserve.js?v=nom1912"></script>
+<!-- 20/12 (D358, sql/79) : « Regrouper mes rendez-vous » sous « Qui peut réserver » (chargé juste après qui-reserve.js) -->
+<script defer src="loginail-app2/modules/regrouper.js?v=regroupe2012"></script>
 <!-- 15/12 (D295) : l'Accueil en parties titrées, dans l'ordre du temps (En ce moment, Ensuite, Aujourd'hui / Journée finie + Demain, À faire) ; EN DERNIER : il a le dernier mot sur l'Accueil -->
 <script defer src="loginail-app2/modules/accueil-parties.js?v=visite1812"></script>
 <!-- 17/12 (D333) : toucher « Demain » ouvre « Heure par heure », toucher « Journée finie » ouvre « Le chiffre d'abord » (chargé juste après accueil-parties.js, dont il lit les cartes) -->
@@ -432,14 +387,14 @@ function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(
 <script defer src="loginail-app2/modules/caisse-carres.js?v=lien1612"></script>
 <script defer src="loginail-app2/modules/lien-paiement.js?v=lien1612"></script>
 <!-- 16/12 (Marie : « un petit rond en mode notes, à côté de réservation ») : « Mes notes » sur l'Accueil, une note peut être pour une cliente (maquette, pas encore sur le serveur) -->
-<script defer src="loginail-app2/modules/notes.js?v=notes1612"></script>
+<script defer src="loginail-app2/modules/notes.js?v=ligne2012"></script>
 <!-- 19/12 (D344, Marie : « tu mets tout pareil ») : toutes les fenêtres du bas ont le même titre (General Sans 20 px, à gauche, croix à droite) ; fiche cliente à part -->
 <script defer src="loginail-app2/modules/titres-fenetres.js?v=titres1912"></script>
 <!-- 17/12 (D320, Marie : « Je garde A ») : « En attente » en gros sur l'Accueil (carte de couleur), « Dès qu'une place se libère », l'interrupteur « Les prévenir automatiquement » ; remplace place-attente.js -->
-<script defer src="loginail-app2/modules/attente-accueil.js?v=plus1912"></script>
+<script defer src="loginail-app2/modules/attente-accueil.js?v=delai2012"></script>
 <!-- 16/12 (D298) : la prochaine cliente sur l'écran verrouillé et dans l'île (appli iPhone seulement ; sur app.loginail.fr : rien) -->
 <script defer src="loginail-app2/modules/prochaine-cliente.js?v=pc1912"></script>
 <!-- 18/12 (D340, Marie : « La 1, la ligne ») : Mon site : « Mettre mon site en ligne » en une ligne (brouillon), la rangée « Choisir un look » et son aperçu vivant ; la carte de la fête sur l'Accueil -->
-<script defer src="loginail-app2/modules/choisir-look.js?v=un1912"></script>
+<script defer src="loginail-app2/modules/choisir-look.js?v=noms2012"></script>
 </body>
 </html>

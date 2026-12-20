@@ -87,7 +87,17 @@
 #E .av-b{position:absolute;box-sizing:border-box;min-height:12px;margin:0;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:1px 1px 0 2px;border:0;border-radius:4px;background:var(--v-s1,var(--v-h1,#EFCFD3));color:inherit;font:400 9px/10px Jost,sans-serif;text-align:left;cursor:pointer}
 #E .av-b>span{display:block;flex:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:-.01em}
 #E .av-b>.av-h{text-overflow:clip}
+/* 20/12 (Marie : « le prénom on le met au milieu ») : en Semaine, l'heure de début en haut, le prénom au milieu, l'heure de fin en bas de la case */
+#E .av-b>.av-f{display:none;text-overflow:clip}
+#E .av-b.av-fin>.av-f{display:block;margin-top:auto}
+html.v9 body #E#E .vue[data-p="ag"] .av-b.av-fin{padding-bottom:2px!important}   /* la fin ne colle pas au bord */
+#E .av-b.av-fin>.av-n{margin-top:auto}
 #E .av-b>.av-n{font-weight:500;font-size:9.6px}
+/* 20/12 (Marie : « normalement, on met l'heure en premier ») : une case qui n'a la place que pour une ligne écrit l'heure puis le prénom, côte à côte (« 10:00 Audrey ») */
+#E .av-b.av-une{flex-direction:row!important;align-items:baseline!important;gap:.3em}
+#E .av-b.av-une>.av-h{flex:none}
+#E .av-b.av-une>.av-n{flex:1 1 0;min-width:0;white-space:nowrap}
+html.v9 body #E#E#E .vue[data-p="ag"] .av-b.av-une.av-bas{padding-top:0!important;padding-bottom:0!important;align-items:center!important}   /* case très basse : la ligne au milieu, rien de coupé en bas */
 #E .av-b>.av-p{font-size:8.8px}
 #E .av-b.bloc{background:#E6E0DA}
 #E .av-b.fini{background:var(--v-s2,var(--v-h2,#F8EBED));color:#51474A}
@@ -129,9 +139,9 @@ html.v9 body #E#E#E .vue[data-p="ag"] .av-tete{position:relative;z-index:2;margi
    egal-planning.js la remettait à 10 px), interligne un peu plus serré pour qu'un rendez-vous de 45 min garde son heure + le nom. */
 /* en Semaine aussi, interligne un peu plus serré : un rendez-vous d'1 h a la place pour l'heure + « Carla » + « Ross » (avant : « Carla R. ») */
 html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b{padding-top:2px!important}
-html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b>:is(.av-h,.av-n,.av-p){line-height:1.08!important}
+html.v9 body #E#E .vue[data-p="ag"] .av-g .av-b>:is(.av-h,.av-n,.av-p,.av-f){line-height:1.08!important}
 html.v9 body #E#E .vue[data-p="ag"] .av-g3 .av-b{padding-top:2px!important}
-html.v9 body #E#E .vue[data-p="ag"] .av-g3 .av-b>.av-h{font-size:10.5px!important;line-height:1.1!important}
+html.v9 body #E#E .vue[data-p="ag"] .av-g3 .av-b>:is(.av-h,.av-f){font-size:10.5px!important;line-height:1.1!important}
 html.v9 body #E#E .vue[data-p="ag"] .av-g3 .av-b>.av-n{font-size:11px!important;line-height:1.1!important}
 html.v9 body #E#E .vue[data-p="ag"] .av-g3 .av-b>.av-p{font-size:10.5px!important;line-height:1.1!important}
 html.v9 body #E#E#E>.v-fab{width:46px!important;height:46px!important;box-shadow:0 6px 16px -6px rgba(28,43,75,.4)!important}
@@ -207,6 +217,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     if (localStorage.getItem("loginail-agenda-horaires") === "oui") {
       const h = HOR.filter(x => x && x.d && x.f), mn = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
       if (h.length) { A = Math.floor(Math.min(...h.map(x => mn(x.d))) / 60) * 60; B = Math.ceil(Math.max(...h.map(x => mn(x.f))) / 60) * 60; }
+      A = Math.min(A, 8 * 60); B = Math.max(B, 18 * 60 + 30);   /* 20/12 (Marie) : comme le Jour (app2.js), au moins 8 h → 18 h 30, même si le site dit 9 h → 17 h */
     }
     const SRC = trois ? [...new Map((S.tous || []).concat(S.rdv).map(r => [r.id, Object.assign({}, r, { clientes: r.clientes || (S.clientes || []).find(c => c.id === r.cliente_id) })])).values()] : S.rdv;   /* 3 jours : peut finir sur la semaine d'après */
     const R7 = J.map(j => SRC.filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), j)).map(r => {
@@ -247,7 +258,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       return PS.morceaux(a, b, R).map(([u, v]) => `<div class="av-pz${j >= d0 ? " pz-gl" : ""}" data-p="${p[0]}" data-de="${u}" data-a-min="${v}" aria-hidden="true" style="top:${pc(u)};height:${((v - u) / (B - A) * 100).toFixed(3)}%">${pzTexte(u, v)}</div>`).join(""); } catch (e) { return ""; } };
     return `<div class="av-z av-g${trois ? " av-g3" : ""}${entre}" data-av-z data-debut="${A}" data-fin="${B}"><em></em>${J.map((j, i) => `<button class="av-tj${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}" aria-label="${memeJour(j, now) ? "Aujourd’hui, " : ""}${JOURS[W(j)]} ${j.getDate()} : ouvrir la journée">${memeJour(j, now) ? "auj" : COURT[W(j)].toLowerCase()}.<b>${j.getDate()}</b></button>`).join("")}<div class="av-hh">${H.map(m => `<i data-m="${m}" style="top:${pc(m)}">${m / 60}</i>`).join("")}</div>${J.map((j, i) => `<div class="av-col${HOR[W(j)] === null ? " ferme" : ""}${memeJour(j, now) ? " auj" : ""}" data-av-j="${iso(j)}">${traits}${pz(j, i)}${memeJour(j, now) && mn0 > A && mn0 < B ? `<s data-m="${mn0}" style="top:${pc(mn0)}"></s>` : ""}${R7[i].map(x => {
       const nom = String(qui(x.r)), N = noms(x.r, nom), quoi = x.r.cliente_id ? titreRdv(x.r) : "", deb = new Date(x.r.debut), cl = (x.r.cliente_id ? "" : /^Fermé/.test(x.r.titre || "") ? " bloc" : " bloc perso") + (x.r.statut === "fini" ? " fini" : x.r.statut === "absente" ? " abs" : "") + (x.n > 1 ? " etroit" : "") + (x.r.source === "en_ligne" ? " av-enl" : "");
-      return `<button class="av-b${cl}" data-rdv="${esc(x.r.id)}" data-de="${Math.max(A, x.a)}" data-a-min="${Math.min(B, x.b)}"${x.entier ? " data-entier" : ""} aria-label="${esc(`${N.L}${x.r.source === "en_ligne" ? ", réservé en ligne" : ""}, ${hm(deb)} – ${hm(new Date(x.r.fin))}${quoi ? ", " + quoi : ""}`)}" style="top:${pc(x.a)};height:calc(${((Math.min(B, x.b) - Math.max(A, x.a)) / (B - A) * 100).toFixed(3)}% - 1px);left:calc(${(x.col / x.n * 100).toFixed(2)}% + 1px);width:calc(${(100 / x.n).toFixed(2)}% - 2px)">${x.entier ? "" : `<span class="av-h">${hm(deb)}</span>`}<span class="av-n${x.r.cliente_id ? "" : " av-p"}" data-l="${esc(N.L)}" data-c="${esc(N.C)}" data-pr="${esc(N.P)}"><span class="av-nt">${esc(N.L)}</span></span>${quoi ? `<span class="av-p">${esc(pose(quoi))}</span>` : ""}</button>`; }).join("")}</div>`).join("")}</div>`;
+      return `<button class="av-b${cl}" data-rdv="${esc(x.r.id)}" data-de="${Math.max(A, x.a)}" data-a-min="${Math.min(B, x.b)}"${x.entier ? " data-entier" : ""} aria-label="${esc(`${N.L}${x.r.source === "en_ligne" ? ", réservé en ligne" : ""}, ${hm(deb)} – ${hm(new Date(x.r.fin))}${quoi ? ", " + quoi : ""}`)}" style="top:${pc(x.a)};height:calc(${((Math.min(B, x.b) - Math.max(A, x.a)) / (B - A) * 100).toFixed(3)}% - 1px);left:calc(${(x.col / x.n * 100).toFixed(2)}% + 1px);width:calc(${(100 / x.n).toFixed(2)}% - 2px)">${x.entier ? "" : `<span class="av-h" data-f="${hm(new Date(x.r.fin))}">${hm(deb)}</span>`}<span class="av-n${x.r.cliente_id ? "" : " av-p"}" data-l="${esc(N.L)}" data-c="${esc(N.C)}" data-pr="${esc(N.P)}"><span class="av-nt">${esc(N.L)}</span></span>${quoi ? `<span class="av-p">${esc(pose(quoi))}</span>` : ""}${x.entier ? "" : `<span class="av-f" aria-hidden="true">${hm(new Date(x.r.fin))}</span>`}</button>`; }).join("")}</div>`).join("")}</div>`;
   }
 
   /* ---------- le mois ---------- */
@@ -403,7 +414,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       /* la case dit ce qui tient, jamais une ligne coupée en deux : on mesure pour de vrai (chaque ligne a sa taille d'écriture).
          D'abord la pose saute, puis l'heure : il reste toujours le prénom (le détail s'ouvre en touchant la case). */
       const hr = c.querySelector(".av-h"), nm = c.querySelector(".av-n"), nt = nm && nm.querySelector(".av-nt"), p = c.querySelector(".av-p:not(.av-n)");
-      [hr, nm, p].forEach(t => { if (t) { t.style.display = ""; t.style.removeProperty("font-size"); } });
+      [hr, nm, p].forEach(t => { if (t) { t.style.display = ""; t.style.removeProperty("font-size"); } }); c.classList.remove("av-une", "av-bas");
       if (p) { p.style.maxHeight = ""; p.style.whiteSpace = "nowrap"; }
       const fond = c.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(c).paddingBottom) || 0) + .5;
       const tient = () => [...c.children].every(t => t.style.display === "none" || t.getBoundingClientRect().bottom <= fond);
@@ -416,23 +427,34 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       const N = nt && nm.dataset.l ? { L: nm.dataset.l, C: nm.dataset.c || nm.dataset.l, P: nm.dataset.pr || nm.dataset.l } : null;
       const ecrit = k => { if (!N) return; const i = N.L.indexOf(" ");
         nt.innerHTML = k === "L2" ? esc(N.L.slice(0, i)) + "<br>" + esc(N.L.slice(i + 1)) : esc(N[k]); };
+      /* 20/12 (Marie : « j'ai une cliente à 10h30, mais je sais pas quand est-ce que se finit ma cliente ») : comme la Pause, la case essaie
+         d'abord « 10:30 – 12:00 » (sur 1 ligne, puis sur 2 : « 10:30 – » / « 12:00 »), puis seulement « 10:30 » si la place manque. */
+      const d0 = hr ? (hr.dataset.d || (hr.dataset.d = hr.textContent)) : "", f0 = hr && hr.dataset.f;
+      const heure = F => { if (hr) hr.innerHTML = F === "F" && f0 ? esc(d0 + " – " + f0) : F === "F2" && f0 ? esc(d0 + " –") + "<br>" + esc(f0) : F === "F3" && f0 ? esc(d0) + "<br>" + esc("– " + f0) : esc(d0); };
+      heure(""); c.classList.remove("av-fin");
+      const rang = v => v.includes("F") ? 0 : v.includes("B") ? 1 : v.some(x => /^F/.test(x)) ? 2 : 3;
       let pris = !N;
       if (N) {
-        const i2 = N.L.indexOf(" ") > 0, V = [["h", "L", "p"], ["h", "L2", "p"], ["h", "L"], ["h", "L2"], ["h", "C"], ["h", "P"], ["L"], ["L2"], ["C"], ["P"]]
-          .filter(v => (i2 || !v.includes("L2")) && (!!hr || !v.includes("h")) && (!!p || !v.includes("p")));
+        const i2 = N.L.indexOf(" ") > 0, V = [["h", "L", "p"], ["h", "L2", "p"], ["h", "L"], ["h", "L2"], ["h", "C"], ["h", "P"], ["u", "L"], ["u", "C"], ["u", "P"], ["L"], ["L2"], ["C"], ["P"]]
+          .filter(v => (i2 || !v.includes("L2")) && (!!hr || !(v.includes("h") || v.includes("u"))) && (!!p || !v.includes("p")))
+          .flatMap(v => v.includes("h") && f0 ? [[...v, "F"], [...v, "B"], [...v, "F2"], [...v, "F3"], v] : [v])
+          .sort((x, y) => rang(x) - rang(y));   /* l'heure de fin passe avant la pose et le nom entier */
         const vus = new Set();
         for (const v of V) {
-          const k = v.find(x => x !== "h" && x !== "p"), cle2 = v.filter(x => x !== k).join() + "|" + (k === "L2" ? "L2" : N[k]); if (vus.has(cle2)) continue; vus.add(cle2);   /* « Carla » = « Carla » : pas deux fois le même essai */
-          if (hr) hr.style.display = v.includes("h") ? "" : "none";
+          const k = v.find(x => !["h", "p", "u", "F", "F2", "F3", "B"].includes(x)), cle2 = v.filter(x => x !== k).join() + "|" + (k === "L2" ? "L2" : N[k]); if (vus.has(cle2)) continue; vus.add(cle2);   /* « Carla » = « Carla » : pas deux fois le même essai */
+          if (hr) hr.style.display = v.includes("h") || v.includes("u") ? "" : "none"; c.classList.toggle("av-une", v.includes("u"));   /* « u » : l'heure et le nom sur la même ligne */
           if (p) p.style.display = v.includes("p") ? "" : "none";
-          ecrit(k);
-          if (large(hr) && large(nm, nt) && tient()) { pris = true; break; }
+          ecrit(k); heure(v.find(x => /^F/.test(x)) || ""); c.classList.toggle("av-fin", v.includes("B"));
+          if (large(hr) && large(nm, nt) && tient() && (!v.includes("u") || nm.getBoundingClientRect().width > 8)) { pris = true; break; }   /* « u » : le prénom doit vraiment avoir sa place à côté de l'heure */
         }
         if (!pris) {   /* rien ne tient en hauteur (case très basse) : une seule ligne, le nom le plus complet qui tient en largeur ;
                           trop étroit même pour le prénom : s'il y a 2 lignes, il est coupé en deux moitiés égales (« Car » puis « la »,
                           « Cam » puis « ille », comme l'iPhone qui passe à la ligne au milieu d'un mot), sinon « … » */
-          if (hr) hr.style.display = "none"; if (p) p.style.display = "none";
-          if (!["L", "C", "P"].some(k => { ecrit(k); return large(nm, nt); })) {
+          if (p) p.style.display = "none"; heure(""); c.classList.remove("av-fin");
+          /* 20/12 (Marie) : même dans une case très basse, l'heure passe devant le prénom sur la même ligne (« 10:00 Audrey ») si la largeur le permet */
+          const une = !!hr && (c.classList.add("av-une", "av-bas"), hr.style.display = "", ["L", "C", "P"].some(k => { ecrit(k); return large(hr) && large(nm, nt) && nm.getBoundingClientRect().width > 8; }));
+          if (!une) { c.classList.remove("av-une", "av-bas"); if (hr) hr.style.display = "none"; }
+          if (!une && !["L", "C", "P"].some(k => { ecrit(k); return large(nm, nt); })) {
             ecrit("P");
             const ln = parseFloat(getComputedStyle(nm).lineHeight) || lg, lignes = Math.floor((fond - nm.getBoundingClientRect().top) / ln + .01);
             const P = N.P, m2 = Math.ceil(P.length / 2);
@@ -443,9 +465,11 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
         if (p && !tient()) p.style.display = "none";
         if (hr && nm && !tient()) hr.style.display = "none";
       }
-      if (serre && nm && !tient()) nm.style.display = "none";   /* raccourcie par la suivante et trop fine pour le prénom entier : la couleur seule (jamais un prénom coupé en deux) */
-      if (p && p.style.display !== "none") {   /* de la place en plus : la pose peut aller à la ligne */
-        const lp = parseFloat(getComputedStyle(p).lineHeight) || lg, lignes = Math.max(1, Math.floor((fond - p.getBoundingClientRect().top) / lp + .01));
+      if (serre && nm && !tient() && !c.classList.contains("av-bas")) nm.style.display = "none";   /* 20/12 : une case « heure + prénom » sur une ligne, centrée, reste lisible : on ne cache plus le prénom (avant : « 10:00 » tout seul) */
+      /* (règle d'avant, gardée pour les autres cases) raccourcie par la suivante et trop fine pour le prénom entier : la couleur seule (jamais un prénom coupé en deux) */
+      if (p && p.style.display !== "none") {   /* de la place en plus : la pose peut aller à la ligne (sans pousser l'heure de fin hors de la case) */
+        const fin = c.classList.contains("av-fin") ? c.querySelector(".av-f").getBoundingClientRect().height : 0;
+        const lp = parseFloat(getComputedStyle(p).lineHeight) || lg, lignes = Math.max(1, Math.floor((fond - fin - p.getBoundingClientRect().top) / lp + .01));
         p.style.maxHeight = lignes * lp + "px"; p.style.whiteSpace = lignes > 1 ? "normal" : "nowrap";
       }
       /* 18/12 : plus de rapetissement (egal-planning.js écrit la taille avec !important : il ne marchait déjà plus) ; un mot trop large finit par « … » */
@@ -499,7 +523,9 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     }
     E.insertAdjacentHTML("beforeend", `<div class="av-menu" role="menu" style="left:${Math.max(12, Math.min((r.left - e.left) / ech, E.offsetWidth - 232))}px;top:${(r.bottom - e.top) / ech + 2}px"><small>Afficher</small>${MODES.map(([k, t]) => `<button data-av="${k}" class="${mode === k ? "on" : ""}" role="menuitemradio" aria-checked="${mode === k}">${t}<span>${mode === k ? "✓" : ""}</span></button>`).join("")}</div>`);
   }
-  const passe = m => { mode = m; try { localStorage.setItem(CLE, m); } catch (e) {} };
+  /* 20/12 (Marie : « quand je suis sur planning semaine et que je passe à 3j, que ça se mette sur le lundi mardi mercredi ») :
+     de Semaine à 3 jours (roue, menu ou pincer), les 3 jours commencent au lundi de la semaine qu'elle regardait. */
+  const passe = m => { if (mode === "semaine" && m === "3j" && S.lundi) S.jour = new Date(S.lundi); mode = m; try { localStorage.setItem(CLE, m); } catch (e) {} };
 
   /* une autre semaine, une autre date : si le réseau manque, on reste où on était */
   async function va(jour, apres) {
@@ -611,6 +637,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
      le mois arrêté au milieu est pris tout de suite (titre + Planning) ; toucher un mois le fait tourner jusqu'au milieu ;
      toucher le mois du milieu, le titre ou à côté = fermer. De janvier de l'an dernier à décembre dans 2 ans, sans flèches. */
   const LIGNE = 40;
+  const cran = () => { try { window.vibreCran && window.vibreCran(); } catch (_) {} };   /* 20/12 (Marie) : apple.js */
   let roueCalme = 0;   /* le Planning qui défile tout seul après un changement de mois ne doit pas fermer la roue */
   function panneau(ouvrir) {
     E.querySelectorAll(".av-voile").forEach(x => x.remove());
@@ -629,8 +656,9 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     E.insertAdjacentHTML("beforeend", `<div class="av-voile" data-av-voile></div><div class="av-verre av-roue" role="dialog" aria-label="Choisir un mois" style="left:${left}px;top:${top}px"><div class="av-roue-bande"></div><div class="av-roue-d">${lignes}</div></div>`);
     const d = E.querySelector(".av-verre .av-roue-d"); d.scrollTop = i0 * LIGNE;
     E.classList.add("av-roue-ouverte");
-    let choisi = i0, att = null;
+    let choisi = i0, att = null, cranVu = i0;
     d.addEventListener("scroll", () => {
+      const ic = Math.max(0, Math.min(L.length - 1, Math.round(d.scrollTop / LIGNE))); if (ic !== cranVu) { cranVu = ic; cran(); }   /* 20/12 : un cran par mois qui passe */
       clearTimeout(att);
       att = setTimeout(() => {
         if (!d.closest(".av-verre")) return;
@@ -661,8 +689,9 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     const d = E.querySelector(".av-verre.tv-roue .av-roue-d"); d.scrollTop = i0 * LIGNE;
     b.setAttribute("aria-expanded", "true");
     roueCalme = Date.now();   /* le Planning qui se place tout seul sur l'heure juste après l'ouverture ne doit pas la refermer */
-    let choisi = i0, att = null;
+    let choisi = i0, att = null, cranVu = i0;
     d.addEventListener("scroll", () => {
+      const ic = Math.max(0, Math.min(MODES.length - 1, Math.round(d.scrollTop / LIGNE))); if (ic !== cranVu) { cranVu = ic; cran(); }   /* 20/12 : un cran par vue qui passe */
       clearTimeout(att);
       att = setTimeout(() => {
         if (!d.closest(".av-verre")) return;
@@ -736,7 +765,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     if (a) {
       stop();
       if (a.dataset.av === "menu") return a.classList.contains("tv-rond") ? (roueOuverte ? panneau(false) : roueVue()) : menu(!ouvert);
-      menu(false); passe(a.dataset.av); moisVu = null; entre = " av-arrive"; return rendu();
+      if (a.dataset.av !== mode) cran(); menu(false); passe(a.dataset.av); moisVu = null; entre = " av-arrive"; return rendu();
     }
     if (t.closest("[data-av-choisi]")) {
       stop(); S.jour = new Date(t.closest("[data-av-choisi]").dataset.avChoisi); return feuilleNouveau(null);
@@ -970,7 +999,9 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     if (finit) finit();
     const j = new Date(jour || S.jour); j.setHours(0, 0, 0, 0);
     if (m === "jour") S.papY = null;
+    const avant = mode;
     await va(j, () => { passe(m); moisVu = null; entre = ""; });
+    if (mode === m && avant !== m) cran();   /* 20/12 : pincer d'une vue à l'autre vibre aussi */
     return mode === m;
   };
   { const s3 = document.createElement("style");

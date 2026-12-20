@@ -104,8 +104,30 @@
     const nom = (src && src.querySelector(".v-nomsite") || {}).textContent || "Mon salon", adr = ((src && src.querySelector(".v-bas") || {}).textContent || "").trim();
     const L = (e.detail.jours || []).map(d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }).sort((a, b) => a - b); if (!L.length) return;
     P = { L, moment: e.detail.moment, img: bg && bg !== "none" ? bg : "", nom: nom.trim(), adr: S.site && S.site.slug ? "loginail.fr/" + S.site.slug : (adr.match(/loginail\.fr\/[a-z0-9-]+/) || [""])[0], site: true, story: true };
-    setTimeout(() => { if (!P) return; const z = E.querySelector(".toast"); if (z) z.classList.remove("on"); feuille(); }, 450);   /* le petit « 6 jours fermés ✓ » s'efface : la fenêtre le redit */
+    /* 20/12 (Marie : « à chaque fois, ça s'ouvre en grand… c'est chiant » ; choix « A : le bandeau ») : la grande fenêtre ne s'ouvre plus
+       toute seule ; un bandeau en bas « Mercredi 23 fermé ✓ » + « Prévenir » reste 10 s ; « Prévenir » ouvre la fenêtre d'avant.
+       Maquette : http://192.168.1.13:8792/prevenir-2012/index.html (téléphone A). */
+    setTimeout(() => { if (!P) return; const z = E.querySelector(".toast"); if (z) z.classList.remove("on"); bandeau(P); }, 450);   /* le petit « 6 jours fermés ✓ » s'efface : le bandeau le redit */
   });
+  let BD = null;
+  const JS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  const finBandeau = vite => { const b = BD; if (!b) return; BD = null; clearTimeout(b.t); b.cache.forEach(x => x.classList.remove("fp-cache"));
+    b.el.classList.remove("on"); setTimeout(() => b.el.remove(), vite ? 0 : 300); };
+  function bandeau(p) {
+    finBandeau(true);
+    const L = p.L, dem = p.moment === "ma" ? " le matin" : p.moment === "ap" ? " l’après-midi" : "";
+    const quoi = L.length === 1 ? `${JS[L[0].getDay()].replace(/^./, c => c.toUpperCase())} ${n1(L[0])} fermé${dem}` : `${L.length} jours fermés`;
+    const el = document.createElement("div"); el.className = "fp-band"; el.setAttribute("role", "status");
+    el.innerHTML = `<div><b>${esc(quoi)} ✓</b><small>Tes clientes ne sont pas encore prévenues</small></div><button type="button" data-fp="prevenir">Prévenir</button>`;
+    /* les ronds flottants du bas (+, calendrier, retour) s'effacent le temps du bandeau */
+    const H = E.getBoundingClientRect().bottom;
+    const cache = [...E.querySelectorAll("button")].filter(x => { if (x.closest(".feuille")) return false; const r = x.getBoundingClientRect(), q = getComputedStyle(x).position; return r.width && r.top > H - 260 && r.bottom < H - 70 && (q === "fixed" || q === "absolute"); });
+    cache.forEach(x => x.classList.add("fp-cache"));
+    E.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+    BD = { el, cache, t: setTimeout(() => finBandeau(), 10000) };
+  }
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('[data-fp="prevenir"]'); if (!a) return;
+    e.stopPropagation(); e.preventDefault(); finBandeau(true); if (P) feuille(); }, true);
   document.addEventListener("click", async e => { const a = e.target.closest && e.target.closest("[data-fp]"); if (!a || !P) return; e.stopPropagation(); const k = a.dataset.fp;
     if (k === "site" || k === "story") { P[k] = !P[k]; feuille(); return; }
     if (k === "enr") { const p = P, nomF = "fermeture-" + iso(p.L[0]);
@@ -122,6 +144,15 @@
   window.__fermeTexte = texteSite;   /* pour les essais */
   const st = document.createElement("style");
   st.textContent = `
+#E .fp-band{position:absolute;left:14px;right:14px;bottom:90px;z-index:95;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:18px;background:var(--n9-nuit,#1C2B4B);color:#fff;box-shadow:0 10px 30px -8px rgba(28,43,75,.45);transform:translateY(16px);opacity:0;transition:transform .32s cubic-bezier(.2,.9,.25,1),opacity .2s ease}
+#E .fp-band.on{transform:none;opacity:1}
+#E .fp-band div{flex:1;min-width:0}
+#E .fp-band b{display:block;font:500 15px/1.2 Jost,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .fp-band small{display:block;font:400 12.5px/1.3 Jost,sans-serif;opacity:.75;margin-top:2px}
+#E .fp-band button{flex:none;border:0;border-radius:99px;background:#fff;color:var(--n9-nuit,#1C2B4B);font:500 14px Jost,sans-serif;padding:10px 14px;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
+#E .fp-band button:active{transform:scale(.95)}
+#E .fp-cache{opacity:0!important;pointer-events:none!important;transition:opacity .2s ease}
+@media (prefers-reduced-motion:reduce){#E .fp-band{transform:none;transition:opacity .2s ease}#E .fp-band button:active{transform:none}}
 html body #E .feuille .fc>h3.fp-t{font:500 17px/1.25 Jost,sans-serif!important;letter-spacing:.04em!important;text-transform:uppercase!important;text-align:center!important;margin:6px 40px 0!important;padding:0!important;color:var(--n9-nuit,#1C2B4B)!important;text-wrap:balance}
 #E .feuille h3.fp-t{text-align:center;font:500 17px/1.25 Jost,sans-serif!important;letter-spacing:.04em;text-transform:uppercase;color:var(--n9-nuit,#1C2B4B);margin:4px 30px 0}
 #E .feuille .fp-s{text-align:center;font:400 13.5px/1.4 Jost,sans-serif;color:var(--n9-gris,#6E7A8E);margin:6px 8px 16px}

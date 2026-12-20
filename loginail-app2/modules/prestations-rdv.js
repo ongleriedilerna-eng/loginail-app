@@ -412,7 +412,7 @@
        si l'ancienne n'est plus connue, ou sans prix : la somme de ce qui reste */
     const pv = vieux.map(([k]) => k < 0 ? null : prixDe(l[k].prix)), p0 = prixDe(b.prix), pn = prixDe(np.prix);
     let prix; if (p0 != null && pn != null && pv.every(v => v != null)) prix = Math.max(0, Math.round((p0 - pv.reduce((s, v) => s + v, 0) + pn) * 100) / 100);
-    else { const ps = items.map(([k, n]) => [l[k], n]); prix = ps.every(([p]) => prixDe(p.prix) == null) ? null : ps.reduce((s, [p, n]) => s + (prixDe(p.prix) || 0) * n, 0); }
+    else { const ps = items.map(([k, n]) => [l[k], n]); prix = ps.every(([p]) => prixDe(p.prix) == null) ? null : ps.reduce((s, [p, n]) => s + (prixDe(p.prix) || 0) * n, 0) + (+r.frais_deplacement || 0); }   /* 20/12 (D360) : les frais de déplacement restent dans le prix */
     /* la durée : pareil (son temps en plus et les minutes ajoutées à la main restent) ; ancienne inconnue = la somme + son temps en plus */
     const deb = new Date(r.debut), d0 = Math.max(15, Math.round((new Date(r.fin) - deb) / 60000) || 60);
     const cli = S.clientes.find(c => c.id === r.cliente_id), tps = window.plusCliente ? plusCliente(cli) : 0;

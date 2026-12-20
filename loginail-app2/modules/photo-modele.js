@@ -40,6 +40,7 @@
 
   const st = document.createElement("style"); st.id = "photo-modele-css";
   st.textContent = `
+html.v9 body #E .feuille.eg-rdv:has(.pm-c) .og-f{margin-top:16px!important}
 html.v9 body #E .feuille.eg-rdv .pm-c{order:25!important;display:flex;align-items:center;gap:14px;width:100%;margin:0;padding:10px 14px 10px 10px;border:0;border-radius:18px;background:#fff;text-align:left;font:inherit;color:var(--n9-nuit,#1C2B4B);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.2,.8,.2,1)}
 html.v9 body #E .feuille.eg-rdv .pm-c:active{transform:scale(.98)}
 html.v9 body #E .feuille.eg-rdv .pm-c img{flex:none;width:64px;height:64px;border-radius:12px;object-fit:cover;background:var(--n9-fond,#EEF3F8)}
@@ -61,7 +62,7 @@ html body #E#E#E#E .vue[data-p="ag"] .av-g .av-b.av-enl::after{display:none!impo
   document.head.appendChild(st);
 
   function grand(u, prenom) {
-    const g = document.createElement("div"); g.className = "pm-g"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-label", "Son modèle");
+    const g = document.createElement("div"); g.className = "pm-g"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-label", "Sa photo");
     g.innerHTML = `<button type="button" aria-label="Fermer">×</button><img alt=""><p><b></b>Envoyé en réservant sur ton site. Toi seule le vois ; il s'efface 30 jours après le rendez-vous.</p>`;
     g.querySelector("img").src = u; g.querySelector("img").alt = `Le modèle envoyé par ${prenom}`; g.querySelector("b").textContent = `Le modèle de ${prenom}`;
     document.body.appendChild(g); requestAnimationFrame(() => g.classList.add("on"));
@@ -81,8 +82,8 @@ html body #E#E#E#E .vue[data-p="ag"] .av-g .av-b.av-enl::after{display:none!impo
     const ch = await chemin(r), u = ch && await lien(ch); enCours = null;
     if (!u || !f.isConnected || f.querySelector(".pm-c")) return;
     const prenom = (r.clientes && r.clientes.prenom) || "ta cliente";
-    const c = document.createElement("button"); c.className = "pm-c"; c.type = "button"; c.setAttribute("aria-label", `Voir le modèle de ${prenom}`);
-    c.innerHTML = `<img alt=""><span><b>Son modèle</b><small>Photo envoyée en réservant</small></span><i aria-hidden="true"></i>`;
+    const c = document.createElement("button"); c.className = "pm-c"; c.type = "button"; c.setAttribute("aria-label", `Voir la photo de ${prenom}`);
+    c.innerHTML = `<img alt=""><span><b>Sa photo</b><small>Envoyée en réservant</small></span><i aria-hidden="true"></i>`;
     c.querySelector("img").src = u;
     c.addEventListener("click", e => { e.stopPropagation(); grand(u, prenom); });
     box.parentNode.insertBefore(c, box);

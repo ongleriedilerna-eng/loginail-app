@@ -127,11 +127,111 @@ html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54p
     if (doux.matches || !p.scrollTo) p.scrollTop = y; else p.scrollTo({ top: y, behavior: "smooth" });
   };
 
-  /* ---------- P-10 : la ligne du jour dit « Fermé » (pas « Personne ») quand le salon est fermé ce jour-là ---------- */
+  /* ---------- P-10 / D351 (20/12, Marie : « la pause et les jours fermés se ressemblent trop » ; « fermé en grille unie… on comprend
+     bien que c'est fermé » ; « on pourrait pas écrire fermé ? », choix « B : à côté de la date » ; puis « le jour fermé, en Jour, se voit mal :
+     qu'on écrive fermé à côté de mardi 22 décembre tout simplement ») — maquette docs/preuves/pause-ferme-2012/ou-ecrire-ferme.html (B) :
+     · les rayures = SEULEMENT la pause (couleur d'appli, un peu plus foncée qu'avant) ;
+     · une journée fermée (bloc « Fermé » de toute la journée, verrou « 🔒 Journée fermée », ou jour où le salon n'ouvre jamais) ou complète
+       (maximum de clientes) = gris UNI, sans rayures ; un moment fermé (le matin…) = le même gris uni, avec son mot en petit ;
+     · vue Jour : à droite de la date, « 🔒 Fermé » ou « 🔒 Complet » dans la couleur de l'appli, à la place de « X rendez-vous » ;
+     · 3 jours et Semaine : « Fermé » / « Complet » en petit, centré en haut de la colonne du jour.
+     L'état se relit à chaque dessin : rouvrir la journée fait partir le mot tout de suite. */
   const ag0 = VUES.ag;
+  const CADJ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const CADO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/></svg>';
+  const fermeH = j => { const h = (S.site && S.site.donnees && S.site.donnees.horaires) || (typeof brouillon === "function" && (brouillon() || {}).horaires) || []; return Array.isArray(h) && h.length === 7 && h[(j.getDay() + 6) % 7] === null; };
+  const estFerme = r => r && !r.cliente_id && r.statut !== "annule" && /^(Fermé|🔒 Journée fermée)/.test(r.titre || "");
+  const entier = r => new Date(r.fin) - new Date(r.debut) >= 20 * 36e5;
+  const rdvDe = id => (S.rdv || []).concat(S.tous || []).find(r => String(r.id) === String(id));
+  /* liste = les rendez-vous de la semaine voisine qu'on fait glisser (sinon S.rdv, la semaine affichée) : le jour arrive déjà juste */
+  const etatJ = (j, liste) => {
+    const k = window.__jcEtat ? window.__jcEtat(j, liste) : "ouvert";
+    if (k === "ferme" || fermeH(j) || (liste || S.rdv || []).concat(S.tous || []).some(r => estFerme(r) && entier(r) && memeJour(new Date(r.debut), j))) return "ferme";
+    return k === "complet" ? "complet" : "ouvert";
+  };
+  window.__etatJour = etatJ;
+  const MOT = { ferme: "Fermé", complet: "Complet" };
+  /* 3 jours et Semaine (et la semaine voisine qu'on fait glisser) : gris uni + le mot SOUS LE NUMÉRO DU JOUR, dans la ligne des dates.
+     20/12 soir (Marie : « le mardi 22, Mathéa est à 8 h et l'écriture Fermé est dessus… sous les numéros qu'on met complet ou fermé,
+     et on monte un petit peu les chiffres ») : avant, le mot était posé en haut de la colonne, par-dessus le rendez-vous de la 1re heure. */
+  const colonnes3 = (f, liste) => f.querySelectorAll(".av-col[data-av-j]").forEach(c => {
+    c.querySelectorAll(":scope>.x-fc").forEach(x => x.remove());
+    const e = etatJ(new Date(c.dataset.avJ), liste);
+    c.classList.toggle("d351-f", e !== "ouvert");
+    c.querySelectorAll(".av-b.bloc:not(.perso)").forEach(b => { const r = b.dataset.rdv && (rdvDe(b.dataset.rdv) || (liste || []).find(x => String(x.id) === String(b.dataset.rdv))); b.classList.add(r && entier(r) ? "d351-plein" : "d351-part"); });
+    const g = c.parentElement, tj = g && [...g.children].find(x => x.classList && x.classList.contains("av-tj") && x.dataset.avJ === c.dataset.avJ);
+    if (tj) {
+      tj.querySelectorAll(":scope>.x-ft").forEach(x => x.remove()); tj.classList.toggle("x-tjf", e !== "ouvert");
+      const al = (tj.getAttribute("aria-label") || "").replace(/ \((fermé|complet)\)/, "");
+      if (e !== "ouvert") { tj.insertAdjacentHTML("beforeend", `<small class="x-ft">${MOT[e]}</small>`); tj.setAttribute("aria-label", al + ` (${MOT[e].toLowerCase()})`); }
+      else tj.setAttribute("aria-label", al);
+    }
+  });
+  (window.__voisinDeco = window.__voisinDeco || []).push((f, j, rdv) => colonnes3(f, rdv));
   VUES.ag = function () { const h = ag0.apply(this, arguments);
-    try { const f = (S.rdv || []).some(r => !r.cliente_id && r.statut !== "annule" && /^Fermé/.test(r.titre || "") && memeJour(new Date(r.debut), S.jour) && new Date(r.fin) - new Date(r.debut) >= 20 * 36e5);
-      return f ? h.replace(/(<div class="k v9-jour"><b>[^<]*<\/b><span>)Personne(<\/span>)/, "$1Fermé$2") : h; } catch (e) { return h; } };
+    try {
+      const f = document.createElement("div"); f.innerHTML = h;
+      const p = f.querySelector(".pap");
+      if (p) {
+        const e = etatJ(new Date(S.jour));
+        p.classList.toggle("jc-ferme", e !== "ouvert");
+        p.querySelectorAll(":scope>.pr[data-rdv]").forEach(x => { const r = rdvDe(x.dataset.rdv); if (estFerme(r)) x.classList.add(entier(r) ? "d351-plein" : "d351-part"); });
+        const k = f.querySelector(".k.v9-jour");
+        /* 20/12 (D351, Marie : « si elle clique là-dessus, que ça puisse réouvrir ou refermer… c'est bien qu'il y ait marqué fermé, ouvert » ;
+           choix « 1 : petite fenêtre », maquette docs/preuves/pause-ferme-2012/toucher-cadenas.html) : tout jour à venir (aujourd'hui compris)
+           a un BOUTON « Ouvert » / « Fermé » / « Complet » à droite de la date ; le toucher = data-jc="rond" → la petite fenêtre de
+           jour-complet.js (Rouvrir ma journée / Fermer ma journée / Changer mon maximum), jamais de changement direct en un toucher.
+           Jour fermé par ses horaires (ou par un bloc « Fermé » de toute la journée) : « Fermé » écrit, sans bouton (rien à rouvrir ici).
+           Jour passé : « X rendez-vous » comme avant. */
+        const jv = new Date(S.jour); jv.setHours(0, 0, 0, 0); const auj = new Date(); auj.setHours(0, 0, 0, 0);
+        /* 20/12 soir : un jour fermé par « Fermer ce jour sur mon site » / « Fermer plusieurs jours » (bloc « Fermé » de toute la journée,
+           fermer-site.js) se rouvre aussi en touchant « Fermé » : c'est alors la fenêtre de fermer-site.js (« Rouvrir ce jour sur mon site »). */
+        const kjc = window.__jcEtat ? window.__jcEtat(jv) : "ouvert";
+        const parBloc = e === "ferme" && kjc !== "ferme" && !!window.fsJour && (S.rdv || []).concat(S.tous || []).some(r => estFerme(r) && entier(r) && memeJour(new Date(r.debut), jv));
+        const touche = jv >= auj && (e === "ouvert" || e === kjc || parBloc);
+        if (k && touche) { k.classList.add("v9-jf"); const sp = k.querySelector("span");
+          const mot = e === "ouvert" ? "Ouvert" : MOT[e], aide = e === "ouvert" ? "toucher pour fermer la journée" : e === "complet" ? "toucher pour changer le maximum" : "toucher pour rouvrir la journée";
+          const bt = `<button type="button" class="x-et" ${parBloc ? `data-x-fs="${+jv}"` : 'data-jc="rond"'} data-e="${e}" aria-label="${mot}, ${aide}">${e === "ouvert" ? CADO : CADJ}${mot}</button>`;
+          if (sp) sp.outerHTML = bt; else k.insertAdjacentHTML("beforeend", bt); }
+        else if (k && e !== "ouvert") { k.classList.add("v9-jf"); const sp = k.querySelector("span"); if (sp) sp.outerHTML = `<em class="x-fe2">${CADJ}${MOT[e]}</em>`; }
+      }
+      colonnes3(f);
+      return f.innerHTML;
+    } catch (e) { console.warn(e); return h; } };
+  document.addEventListener("click", async ev => {
+    const b = ev.target.closest && ev.target.closest(".k.v9-jour .x-et[data-x-fs]"); if (!b || !window.fsJour) return;
+    ev.preventDefault(); ev.stopPropagation(); const d = new Date(+b.dataset.xFs);
+    try { const c = await window.fsJour.contenu(d); ouvre(window.fsJour.titre(d) + c); } catch (x) { console.error(x); dit("Oups, ça n’a pas marché. Réessaie."); }
+  }, true);
+  { const s = document.createElement("style");
+    const AG = 'html body #E#E .vue[data-p="ag"]', GRIS = "rgba(28,43,75,.075)";
+    s.textContent = `${AG} .pap.jc-ferme,${AG} .pap.jc-ferme .pl{background-image:none!important}
+${AG} .pap.jc-ferme .pl{background-color:rgba(28,43,75,.07)!important}
+${AG} .av-col.jc-ferme,${AG} .av-col.ferme,${AG} .av-col.d351-f{background-image:none!important;background-color:${GRIS}!important}
+${AG} .pap .pr.d351-plein,${AG} .av-g .av-b.bloc.d351-plein{background:transparent!important;box-shadow:none!important;border:0!important}
+${AG} .pap .pr.d351-plein>*,${AG} .av-g .av-b.bloc.d351-plein>*{visibility:hidden}
+${AG} .pap .pr.d351-part,${AG} .av-g .av-b.bloc.d351-part{background:${GRIS}!important;box-shadow:none!important;border:0!important}
+${AG} .pap .pr.d351-part>b,${AG} .av-g .av-b.bloc.d351-part,${AG} .av-g .av-b.bloc.d351-part *{color:rgba(28,43,75,.55)!important}
+${AG} .av-g .av-b.bloc.d351-part{text-align:center}
+${AG} .av-col.d351-f .av-b.bloc.d351-part>*{visibility:hidden}
+${AG} .av-col{position:relative}
+/* 20/12 soir : « Fermé » / « Complet » sous le numéro du jour ; la ligne des dates passe de 54 à 58 px et le numéro monte un peu */
+${AG} .av-g{grid-template-rows:58px minmax(0,1fr)!important}
+${AG} .av-g>.av-tj{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;height:58px!important;padding:3px 0 0!important}   /* un bouton centre son contenu : en colonne depuis le haut, tous les numéros sont à la même hauteur, avec ou sans mot */
+${AG} .av-g.defile>em{height:58px!important}
+${AG} .av-g>.av-tj>b{margin-top:1px!important}
+${AG} .av-g>.av-tj>.x-ft{display:block;max-width:calc(100% + 4px);margin:0 -2px;font:500 10px/12px Jost,sans-serif!important;letter-spacing:0;color:var(--v-acc,#2F4C7A);white-space:nowrap;overflow:hidden;text-overflow:clip;pointer-events:none}
+${AG} .av-g3>.av-tj>.x-ft{font-size:11.5px!important}
+${AG} .k.v9-jour .x-fe2{display:inline-flex;align-items:center;gap:5px;flex:none;margin-left:10px;font:500 15px Jost,sans-serif!important;font-style:normal;color:var(--v-acc,#2F4C7A)!important;white-space:nowrap}
+${AG} .k.v9-jour .x-fe2 svg,${AG} .k.v9-jour .x-et svg{width:15px;height:15px;flex:none}
+${AG} .k.v9-jour .x-et{display:inline-flex;align-items:center;gap:5px;flex:none;margin:-12px -10px -12px 10px;padding:12px 10px;min-height:44px;box-sizing:border-box;border:0;background:none;font:500 15px Jost,sans-serif!important;font-style:normal;color:var(--v-acc,#2F4C7A)!important;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:transform .12s ease,opacity .12s ease}
+${AG} .k.v9-jour .x-et[data-e="ouvert"]{color:#5B6B85!important}
+${AG} .k.v9-jour .x-et:active{transform:scale(.92);opacity:.7}
+@media (prefers-reduced-motion:reduce){${AG} .k.v9-jour .x-et{transition:opacity .12s ease}${AG} .k.v9-jour .x-et:active{transform:none}}
+${AG} .k.v9-jf b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #E#E .v-pause:not(.v-pause-t),html body #E#E .v-pause.ps-gl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--v-acc,#2F4C7A) 14%,#fff) 0 7px,color-mix(in srgb,var(--v-acc,#2F4C7A) 28%,#fff) 7px 14px)!important}
+html body #E#E .av-pz,html body #E#E .av-pz.pz-tenu{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--v-acc,#2F4C7A) 14%,#fff) 0 5px,color-mix(in srgb,var(--v-acc,#2F4C7A) 30%,#fff) 5px 10px)!important}`;
+    document.head.appendChild(s); }
 
   /* ---------- après chaque dessin ---------- */
   let cle = "";

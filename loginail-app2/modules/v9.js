@@ -378,6 +378,10 @@ html.v9 #E .fc.v9-fc .fi-noire .fi-h{display:block;font:400 15px Jost,sans-serif
 html.v9 #E .fc.v9-fc .fi-noire .fi-bts button{height:42px!important;border:0!important;border-radius:21px!important;background:rgba(255,255,255,.16)!important;color:#fff!important;font:500 15px Jost,sans-serif!important}
 html.v9 #E .fc.v9-fc :is(.fp-env,.fi-prdv,.sv-b){display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;width:100%;margin:10px 0 0!important;border:0!important;border-radius:18px!important;background:#fff!important;padding:12px 14px!important;font:500 16px Jost,sans-serif!important;color:var(--n9-nuit)!important;text-align:left;box-shadow:0 1px 2px rgba(28,43,75,.04)!important;min-height:58px;height:auto!important}
 html.v9 #E .fc.v9-fc :is(.fp-env,.fi-prdv)>svg{flex:none;width:34px!important;height:34px!important;padding:8px;border-radius:10px;background:var(--n9-past);color:var(--n9-bleu);box-sizing:border-box}
+/* 20/12 (Marie : « Prendre un rendez-vous, plus sombre, pas blanc, mais pas aussi foncé que le prochain rendez-vous en haut ») : bleu moyen tiré de la couleur de l'appli, texte blanc */
+html.v9 #E .fc.v9-fc .fi-prdv{background:color-mix(in srgb,var(--n9-bleu) 80%,#fff)!important;color:#fff!important;transition:transform .12s,filter .15s}
+html.v9 #E .fc.v9-fc .fi-prdv:active{filter:brightness(.92)}
+html.v9 #E .fc.v9-fc .fi-prdv>svg{background:rgba(255,255,255,.2)!important;color:#fff!important}
 html.v9 #E .fc.v9-fc .sv-b{background:var(--n9-past)!important}
 html.v9 #E .fc.v9-fc .dt-plus{border:0!important;height:auto!important;margin-top:8px!important;padding:8px 14px!important;justify-content:flex-start!important;color:var(--n9-bleu)!important;font:500 15px Jost,sans-serif!important;background:none!important}
 html.v9 #E .fc.v9-fc .fi-k{font:500 20px Jost,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--n9-nuit)!important;margin:26px 4px 10px!important}

@@ -1716,7 +1716,7 @@ html.public .tel .ecran::after{display:none}
 .act:not(.on) .fe{visibility:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
 .lg:not(.on) .lf{visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
 </style>
-<script src="prestations-detail.js?v=3011et"></script>
+<script src="prestations-detail.js?v=tl2012"></script>
 </head>
 <body>
 <div class="bandeau"><b>Votre site est prêt</b>Essayez tout ce que vous voulez : univers, couleur, fond, détails. Puis « C’est parfait ».</div>
@@ -1929,7 +1929,7 @@ else{
   const duree=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?" "+String(m%60).padStart(2,"0"):""}`;
   const euros=p=>p==null||p===""?"Sur devis":`${String(p).replace(".",",")} €`;
   /* 17/12 (Marie) : une prestation « Pas sur mon site » (cachee: true, interrupteur de l'appli) n'est jamais montrée ni réservable ; les places (i) ne bougent pas */
-  const items=BR.prestations.map((p,i)=>{["fr","en","it"].forEach(l=>L[l]["p"+i]=p.nom);return {k:"p"+i,i,p:euros(p.prix),d:p.duree?duree(p.duree):"",ph:p.photo||""}}).filter(x=>BR.prestations[x.i].cachee!==true);
+  const items=BR.prestations.map((p,i)=>{["fr","en","it"].forEach(l=>L[l]["p"+i]=p.nom);return {k:"p"+i,i,p:euros(p.prix),d:p.duree?duree(p.duree):"",ph:p.photo||""}}).filter(x=>BR.prestations[x.i].cachee!==true&&!BR.prestations[x.i].tailleDe);   /* 20/12 (D356) : les tailles ne sont pas des lignes */
   const FAMILLES=[["f_pose","Poses","Nail sets","Ricostruzioni"],["f_semi","Semi-permanent","Gel polish","Semipermanente"],["f_remp","Remplissages","Infills","Refill"],["f_depo","Déposes","Removals","Rimozioni"],["f_manu","Manucure & pédicure","Manicure & pedicure","Manicure e pedicure"],["f_art","Nail art","Nail art","Nail art"],["f_autre","Et aussi","Also","Inoltre"]];
   FAMILLES.forEach(([k,fr,en,it])=>{L.fr[k]=fr;L.en[k]=en;L.it[k]=it});
   const famille=n=>{n=n.toLowerCase();
@@ -3048,7 +3048,7 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="../loginail-site/options-site.js"></script><script src="resa-simu.js?v=cachee1712"></script><script src="legal-site.js?v=2411d"></script><script src="menu-carre.js?v=3"></script><script src="menu-coffin.js?v=3"></script>
+<script src="../loginail-site/options-site.js?v=kn2012"></script><script src="resa-simu.js?v=tl2012"></script><script src="legal-site.js?v=2411d"></script><script src="menu-carre.js?v=3"></script><script src="menu-coffin.js?v=3"></script>
 <script>
 /* 09/11 (Marie) : les charms posés avec le présentoir (BR.stickers : n, x en % de la largeur, y en px, taille s, rotation r, largeur w du téléphone) ; ils flottent doucement */
 /* 09/12 (Marie : « quand je clique sur Voir mon site, je vois pas les charms ») : les images des charms sont en .webp sur loginail.fr depuis la conversion ; ici on demandait encore des .png (introuvables). Même dessin que le site (couleur des étoiles, charm retourné). */
@@ -3062,7 +3062,7 @@ document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){
   setTimeout(pose,500)}catch(e){}})();
 </script>
 <script src="vernis-photo-site.js?v=vp0512"></script>
-<script src="carte-cadeau-site.js?v=ruban1612"></script>
+<script src="carte-cadeau-site.js?v=enligne2012"></script>
 <script src="designs-site.js?v=dz1712d"></script><!-- 12/12 (D264-D266, D271) : l'aperçu de Mon site montre les mêmes designs que le vrai site -->
 </body>
 </html>

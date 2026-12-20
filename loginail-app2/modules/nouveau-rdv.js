@@ -162,10 +162,14 @@
     if (!fiche() || E.querySelector(".nr-ofeuille")) return;   /* posée dans #E (comme place-liberee.js) : sur ordinateur, elle reste dans le faux téléphone */
     const L = P(), T = optTriees(), w = document.createElement("div"); w.className = "nr-ofeuille";
     const okT = () => V.plus.length ? `OK · + ${euro(optTotal())}` : "OK";
-    const cases = T.map(i => { const on = V.plus.includes(i);
-      return `<button type="button" class="nr-oc${on ? " on" : ""}" data-o="plus" data-i="${i}" data-n="${esc(sansAcc(L[i].nom))}" aria-pressed="${on}">${esc(nomOpt(L[i].nom))}<small>+ ${esc(euro(L[i].prix))}${/par ongle/i.test(L[i].nom) ? " par ongle" : ""}</small></button>`; }).join("");
+    /* 20/12 (Marie : « en carré comme ça j'ai peur que les options y en ai trop ») : des LIGNES (nom, prix, rond coché) au lieu des cases sur 2 colonnes ;
+       les 4 plus prises, puis « Voir les X autres » (ouvert d'office si une option choisie est dans les autres, ou pendant une recherche). Maquette : tel/options-2012.html */
+    const VUES = T.length > 5 ? 4 : T.length, ouvre = T.slice(VUES).some(i => V.plus.includes(i));
+    const cases = T.map((i, k) => { const on = V.plus.includes(i);
+      return `<button type="button" class="nr-oc${on ? " on" : ""}${k >= VUES ? " nr-oautre" : ""}" data-o="plus" data-i="${i}" data-n="${esc(sansAcc(L[i].nom))}" aria-pressed="${on}"><span>${esc(nomOpt(L[i].nom))}</span><small>+ ${esc(euro(L[i].prix))}${/par ongle/i.test(L[i].nom) ? " / ongle" : ""}</small><i class="nr-orond" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`; }).join("");
+    const voir = T.length > VUES ? `<button type="button" class="nr-ovoir" data-o="voir">Voir ${T.length - VUES > 1 ? `les ${T.length - VUES} autres` : "l’autre"}</button>` : "";
     const ch = T.length > 8 ? `<label class="nr-cp">${ico.loupe}<input id="nr-cherche-o" type="text" placeholder="Chercher : foil, ombré…" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Chercher une option"></label>` : "";
-    w.innerHTML = `<div class="nr-ofond"></div><div class="nr-opan" role="dialog" aria-modal="true" aria-label="Options"><div class="nr-opoig"></div><div class="nr-ohaut"><b>Options</b><button type="button" class="nr-ox" data-o="ferme" aria-label="Fermer">${icoX}</button></div>${ch}<div class="nr-ogrille">${cases}<p class="nr-orien" hidden>Aucune option trouvée</p></div><div class="nr-obas"><button type="button" class="nr-ook" data-o="ferme">${okT()}</button></div></div>`;
+    w.innerHTML = `<div class="nr-ofond"></div><div class="nr-opan" role="dialog" aria-modal="true" aria-label="Options"><div class="nr-opoig"></div><div class="nr-ohaut"><b>Options</b><button type="button" class="nr-ox" data-o="ferme" aria-label="Fermer">${icoX}</button></div>${ch}<div class="nr-ogrille${ouvre ? " tout" : ""}">${cases}<p class="nr-orien" hidden>Aucune option trouvée</p></div>${voir}<div class="nr-obas"><button type="button" class="nr-ook" data-o="ferme">${okT()}</button></div></div>`;
     E.appendChild(w);
     const fond = w.querySelector(".nr-ofond"), pan = w.querySelector(".nr-opan");
     const ferme = typeof window.__tirable === "function" ? window.__tirable(fond, pan, { enleve: () => { w.remove(); sortHeure(); dessine(); } }) : () => { w.remove(); sortHeure(); dessine(); };
@@ -173,6 +177,7 @@
     fond.addEventListener("click", () => ferme());
     w.addEventListener("click", e => { const b = e.target.closest("[data-o]"); if (!b) return; e.stopPropagation(); e.preventDefault();
       if (b.dataset.o === "ferme") { const a = document.activeElement; if (a && a.id === "nr-cherche-o") a.blur(); ferme(); return; }
+      if (b.dataset.o === "voir") { w.querySelector(".nr-ogrille").classList.add("tout"); return; }
       const i = +b.dataset.i; V.plus = V.plus.includes(i) ? V.plus.filter(x => x !== i) : V.plus.concat(i);
       const on = V.plus.includes(i); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); w.querySelector(".nr-ook").textContent = okT(); });
   }
@@ -183,6 +188,21 @@
     return N;
   }
   const morceaux = t => { const l = LP(); return l && l.morceaux ? l.morceaux(t) : [{ nom: String(t || ""), n: 1 }]; };
+  /* 20/12 (Marie : « dans "Votre prestation", mets en premier les prestations que la prothésiste fait le plus ») : le site des clientes range
+     « Votre prestation » et « Une option avec ça ? » des plus demandées aux moins demandées (3 derniers mois, même compte que ci-dessus).
+     L'appli lui donne seulement l'ORDRE, des noms (sites.donnees.populaires), jamais les chiffres ni les clientes ; il part avec le site (pousseSite).
+     Rien de compté (salon neuf, rendez-vous pas encore chargés) → on ne touche à rien : le site garde l'ordre de sa liste. */
+  function populaires() {
+    if (window.SB_DEMO || !S.site || !S.user || typeof brouillon !== "function" || typeof pousseSite !== "function" || !tousRdv().length) return;
+    const b = brouillon(); if (!b) return;
+    const N = compte(), noms = new Set(P().map(p => String(p.nom)));
+    const L = Object.keys(N).filter(n => noms.has(n) && N[n] > 0).sort((x, y) => N[y] - N[x] || x.localeCompare(y)).slice(0, 60);
+    if (!L.length || JSON.stringify(b.populaires || []) === JSON.stringify(L)) return;
+    b.populaires = L; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); pousseSite();
+  }
+  document.addEventListener("loginail-pret", () => setTimeout(populaires, 5000));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(populaires, 5000); });
+
   /* 12/12 (Marie : « si elle est déjà venue […] c'est comme avant, on connaît déjà sa prestation ») : c'est SA DERNIÈRE VISITE qui se remplit
      (sa prestation ET ses petits plus), plus « la plus prise » ; et ça se dit : « Comme la dernière fois, le 21 nov. ».
      Sa dernière visite d'abord ; si son nom ne se retrouve plus dans les prestations (renommée, supprimée), celle d'avant (5 au plus) : alors « Comme le … ».
@@ -454,10 +474,12 @@
      Les heures de haut en bas ; ses rendez-vous en bleu avec le prénom ; les places libres en vert, de la durée de la prestation
      (coupées à la place libre suivante pour qu'on puisse toucher chacune). Une place libre d'une autre colonne choisit aussi ce jour-là ;
      la date en haut d'une colonne choisit le jour. Avant : une grille de cases de 4 (« 9 h Fanny », « 10 h 30 libre »…). */
-  const nbCol = () => { let m = ""; try { m = localStorage.getItem("loginail-agenda-vue") || ""; } catch (e) {} return m === "3j" ? 3 : m === "semaine" || m === "mois" ? 7 : 1; };
+  /* 20/12 : V.pgVue = la vue choisie en pinçant (pour ce rendez-vous seulement) ; sinon celle de son Planning */
+  const nbCol = () => { if (V && V.pgVue) return V.pgVue; let m = ""; try { m = localStorage.getItem("loginail-agenda-vue") || ""; } catch (e) {} return m === "3j" ? 3 : m === "semaine" || m === "mois" ? 7 : 1; };
+  const joursPg = n => n === 1 ? [V.jour] : n === 3 ? [0, 1, 2].map(i => pj(V.jour, i)) : [0, 1, 2, 3, 4, 5, 6].map(i => pj(lundiDe(V.jour), i));
   function planning(nomC, qui) {
     const n = nbCol(), a0 = auj0(), d = duree();
-    const jours = n === 1 ? [V.jour] : n === 3 ? [0, 1, 2].map(i => pj(V.jour, i)) : [0, 1, 2, 3, 4, 5, 6].map(i => pj(lundiDe(V.jour), i));
+    const jours = joursPg(n);
     let A = 24 * 60, B = 0;
     const C = jours.map(j => {
       const choisi = meme(j, V.jour), passe = j < a0, H = passe ? null : heuresDu(j, choisi);
@@ -845,6 +867,125 @@
   /* sur l'iPhone : dès que le planning part de côté, la fenêtre ne défile plus (touch-action: pan-y fait le reste, voir le style) */
   document.addEventListener("touchmove", e => { if (P2 && P2.on && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
 
+  /* ---------- 20/12 (Marie : « le planning, moi, je l'ai mis par semaine […] il faut quand même que si je pince, je puisse voir […] jour
+     […] et que je puisse glisser de gauche à droite aussi ») : pincer le petit planning de l'heure change de vue, comme son Planning (pincer-vues.js).
+     Rapprocher les doigts : Jour → 3 jours → Semaine ; les écarter : le chemin inverse, jusqu'au Jour, LÀ OÙ SONT LES DOIGTS
+     (le jour sous les doigts devient le jour choisi ; un jour passé ne se choisit pas). Pas de Mois ici : une heure ne se choisit pas dans un mois.
+     Pour ce rendez-vous seulement : son Planning garde sa vue, la prochaine fenêtre repart de là. Le glisser (période d'à côté) suit la vue pincée.
+     Pendant le geste la vue suit les doigts 1 pour 1 (compétence « gestures ») ; une marche = la nouvelle vue arrive sous les doigts et continue
+     de les suivre ; au bout (Jour, Semaine) ça résiste ; au lâcher, ressort sans rebond. « Réduire les animations » : la vue se pose tout de suite.
+     Chaque marche fait un petit cran, comme le Planning. Sur ordinateur : pincer sur le pavé tactile (Ctrl + molette) fait pareil. ---------- */
+  const VUES = [1, 3, 7], PRAP = .75, PECA = 1.3;
+  const zPg = () => { const nr = fiche(); return nr && nr.querySelector(".nr-journee.nr-pg:not(.nr-pg-v)"); };
+  const ecartT = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const milT = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+  const echE = () => { const r = E.getBoundingClientRect(); return E.offsetWidth ? r.width / E.offsetWidth : 1; };
+  const origP = (z, x, y) => { const r = z.getBoundingClientRect(), k = echE(); z.style.transformOrigin = `${((x - r.left) / k).toFixed(1)}px ${((y - r.top) / k).toFixed(1)}px`; };
+  const dessineP = (z, s) => { z.style.transform = `scale(${s.toFixed(4)})`; z.style.opacity = Math.max(.5, 1 - Math.abs(Math.log(s)) * 1.6).toFixed(3); };
+  const nettoieP = z => { if (z) Object.assign(z.style, { transform: "", opacity: "", transformOrigin: "", willChange: "" }); };
+  const elastP = (s, n) => n === 1 && s > 1 ? 1 + (s - 1) * .25 : n === 7 && s < 1 ? 1 - (1 - s) * .25 : s;   /* au bout : ça résiste */
+  const cranP = () => { try { window.vibreCran && window.vibreCran(); } catch (x) {} };
+  let AP = 0;
+  const stopAP = () => { if (AP) cancelAnimationFrame(AP); AP = 0; };
+  /* au lâcher : ressort à amortissement critique (aucune force donnée : pas de rebond) */
+  function revientP(z, s) {
+    stopAP();
+    if (!z || !z.isConnected) return;
+    if (reduit() || Math.abs(s - 1) < .002) return nettoieP(z);
+    let x = s, v = 0, t0 = performance.now();
+    const k = 420, am = 2 * Math.sqrt(k);
+    const pas = now => {
+      const dt = Math.min(.032, (now - t0) / 1000); t0 = now;
+      v += (-k * (x - 1) - am * v) * dt; x += v * dt;
+      if (!z.isConnected) { AP = 0; return; }
+      if (Math.abs(x - 1) < .002 && Math.abs(v) < .02) { nettoieP(z); AP = 0; return; }
+      dessineP(z, x); AP = requestAnimationFrame(pas);
+    };
+    AP = requestAnimationFrame(pas);
+  }
+  /* le jour de la colonne sous les doigts (null : passé, ou rien dessous) */
+  function jourSousP(x) {
+    const z = zPg(); if (!z) return null;
+    const cols = [...z.querySelectorAll(".nr-pg-c")], js = joursPg(nbCol());
+    if (!cols.length || cols.length !== js.length) return null;
+    let i = cols.findIndex(c => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right; });
+    if (i < 0) i = x < cols[0].getBoundingClientRect().left ? 0 : cols.length - 1;
+    return js[i] < auj0() ? null : js[i];
+  }
+  /* une marche : la nouvelle vue est dessinée tout de suite et arrive sous les doigts, un peu plus grande (ou petite) pour continuer le geste */
+  function marcheP(n, jour, x, y, dir) {
+    stopAP();
+    V.pgVue = n;
+    if (jour && !meme(jour, V.jour)) { V.jour = jour; V.lundi = lundiDe(jour); V.calMois = null; V.autreHeure = false; if (!heureOk()) V.heure = null; }
+    dessine();
+    const nr = fiche(); if (nr) nr.querySelectorAll(".nr-ap").forEach(el => { el.style.animation = "none"; });
+    cranP();
+    const z = zPg(); if (!z) return null;
+    if (reduit()) return { z, s: 1 };
+    origP(z, x, y); z.style.willChange = "transform";
+    const s = dir > 0 ? 1.18 : .85; dessineP(z, s);
+    return { z, s };
+  }
+  let PZ = null, avaleZ = 0;
+  const pasDe = (n, dir) => { const k = VUES.indexOf(n) + dir; return dir && k >= 0 && k < VUES.length ? VUES[k] : 0; };
+  /* le toucher reste attaché à l'élément touché au départ ; la vue redessinée l'a enlevé de la page, ses touchers n'arrivent plus
+     au document : on les écoute sur lui (comme pincer-vues.js) */
+  const relaieP = t => [...t].forEach(x => { const el = x.target; if (!el || el.__nrPz) return; el.__nrPz = 1;
+    el.addEventListener("touchmove", bougeP, { passive: false }); el.addEventListener("touchend", finP); el.addEventListener("touchcancel", finP); });
+  document.addEventListener("touchstart", e => {
+    if (PZ && e.touches.length === 2) { nettoieP(PZ.z); PZ = null; }   /* un lâcher perdu ne bloque jamais le geste suivant */
+    if (!V || e.touches.length !== 2) return;
+    const [x, y] = milT(e.touches), z = zPg(); if (!z) return;
+    const r = z.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top || y > r.bottom) return;
+    if (P2 && P2.on) return;   /* elle fait déjà glisser la période : on la laisse finir */
+    P2 = null; if (fin2) fin2();
+    stopAP(); nettoieP(z); origP(z, x, y); z.style.willChange = "transform";
+    PZ = { d0: ecartT(e.touches), s0: 1, s: 1, z };
+    relaieP(e.touches);
+  }, { capture: true, passive: true });
+  let dernierZ = null;
+  function bougeP(e) {
+    if (!PZ || e === dernierZ) return; dernierZ = e;   /* le même toucher arrive au document ET à l'élément touché */
+    if (e.cancelable) e.preventDefault();   /* ni défilement de la fenêtre, ni zoom de la page pendant qu'elle pince */
+    if (e.touches.length < 2) return;
+    const [x, y] = milT(e.touches), n = nbCol(), brut = PZ.s0 * ecartT(e.touches) / PZ.d0;
+    const dir = brut < PRAP ? 1 : brut > PECA ? -1 : 0, vers = pasDe(n, dir);
+    if (vers) {
+      const r = marcheP(vers, dir < 0 ? jourSousP(x) : null, x, y, dir);
+      if (!r) { PZ = null; return; }
+      PZ = { d0: ecartT(e.touches), s0: r.s, s: r.s, z: r.z };
+      relaieP(e.touches);
+      return;
+    }
+    PZ.s = elastP(brut, n);
+    if (PZ.z.isConnected) dessineP(PZ.z, PZ.s);
+  }
+  function finP(e) {
+    if (!PZ) return;
+    if (e.touches && e.touches.length) return;   /* un doigt reste posé : on attend qu'il se lève */
+    const p = PZ; PZ = null; avaleZ = Date.now();
+    revientP(p.z, p.s);
+  }
+  document.addEventListener("touchmove", e => { if (PZ) bougeP(e); }, { capture: true, passive: false });
+  document.addEventListener("touchend", finP, true); document.addEventListener("touchcancel", finP, true);
+  /* juste après un pincement, pas de « toucher » qui choisirait une heure */
+  addEventListener("click", e => { if (Date.now() - avaleZ < 400 && e.target.closest && e.target.closest("#E .nr")) { e.stopPropagation(); e.preventDefault(); avaleZ = 0; } }, true);
+  /* Safari : pas de zoom de toute la page par-dessus */
+  ["gesturestart", "gesturechange"].forEach(t => document.addEventListener(t, e => { if (PZ || (e.target.closest && e.target.closest("#E .nr .nr-pg"))) e.preventDefault(); }, { passive: false }));
+  /* ordinateur : pincer sur le pavé tactile = molette + Ctrl */
+  let WZ = null, fWZ = 0;
+  document.addEventListener("wheel", e => {
+    if (!e.ctrlKey || !V || !(e.target.closest && e.target.closest("#E .nr .nr-journee.nr-pg"))) return;
+    e.preventDefault();
+    const z = zPg(); if (!z) return;
+    if (!WZ || WZ.z !== z) { stopAP(); nettoieP(z); origP(z, e.clientX, e.clientY); WZ = { z, s: 1 }; }
+    const n = nbCol(), brut = WZ.s * Math.exp(-e.deltaY * .01), dir = brut < PRAP ? 1 : brut > PECA ? -1 : 0, vers = pasDe(n, dir);
+    clearTimeout(fWZ);
+    if (vers) { const r = marcheP(vers, dir < 0 ? jourSousP(e.clientX) : null, e.clientX, e.clientY, dir); WZ = r ? { z: r.z, s: r.s } : null; }
+    else { WZ.s = Math.max(.6, Math.min(1.6, brut)); dessineP(z, elastP(WZ.s, n)); }
+    fWZ = setTimeout(() => { if (WZ) revientP(WZ.z, elastP(WZ.s, nbCol())); WZ = null; }, 160);
+  }, { capture: true, passive: false });
+
   /* ---------- « Noter le rendez-vous » (comme « Enregistrer » d'avant : cliente retrouvée ou créée, temps en plus, « déjà pris » vérifié juste avant) ---------- */
   /* le rendez-vous perso = un moment sans cliente (comme l'ancien « Bloquer ») : la réservation en ligne ne le propose jamais */
   async function noterPerso(force) {
@@ -1024,7 +1165,7 @@
     else if (e.target.id === "nr-p1-nom" || e.target.id === "nr-p1-prix") { if (!V.p1) return; V.p1[e.target.id === "nr-p1-nom" ? "nom" : "prix"] = e.target.value; if (V.p1.err) { V.p1.err = ""; const m = fiche() && fiche().querySelector(".nr-p1-err"); if (m) m.hidden = true; } }
     else if (e.target.id === "nr-cherche-p") chercheP(e.target.value);
     else if (e.target.id === "nr-cherche-o") { const q = sansAcc(e.target.value), w = e.target.closest(".nr-opan"); if (!w) return; let n = 0;
-      w.querySelectorAll(".nr-oc").forEach(x => { x.hidden = !!q && !x.dataset.n.includes(q); if (!x.hidden) n++; }); const r = w.querySelector(".nr-orien"); if (r) r.hidden = n > 0; }
+      if (q) w.querySelector(".nr-ogrille").classList.add("tout"); w.querySelectorAll(".nr-oc").forEach(x => { x.hidden = !!q && !x.dataset.n.includes(q); if (!x.hidden) n++; }); const r = w.querySelector(".nr-orien"); if (r) r.hidden = n > 0; }
   });
   /* 16/12 : la case « Tape son prénom » touchée → la petite fenêtre s'ouvre en grand (elle monte, 0,28 s) ; quittée sans rien d'écrit → elle redevient petite */
   function cherche(on) {
@@ -1344,15 +1485,25 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-ofeuille .nr-ox{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#fff;color:var(--n9-nuit,#1C2B4B)}
 #E .nr-ox svg{width:16px;height:16px}
 #E .nr-opan .nr-cp{margin:0 0 10px;background:#fff}
-#E .nr-ogrille{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:12px}
-#E .nr-ofeuille .nr-oc{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:60px;padding:10px 12px;border:0;border-radius:14px;background:#fff;color:var(--n9-nuit,#1C2B4B);text-align:left;font:400 15.5px/1.2 Jost,sans-serif;overflow-wrap:anywhere;transition:background .15s,color .15s}
-#E .nr-ofeuille .nr-oc:active{transform:scale(.97)}
-#E .nr-oc small{font-size:13px;color:var(--n9-gris,#6B7588)}
-#E .nr-ofeuille .nr-oc.on{background:var(--n9-nuit,#1C2B4B);color:#fff}#E .nr-oc.on small{color:rgba(255,255,255,.75)}
+/* 20/12 : les options en lignes, dans un bloc blanc (comme les Réglages de l'iPhone) */
+#E .nr-ogrille{display:flex;flex-direction:column;border-radius:16px;background:#fff;overflow:hidden;margin-bottom:4px}
+#E .nr-ofeuille .nr-oc{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px 8px 16px;border:0;border-top:1px solid rgba(28,43,75,.07);border-radius:0;background:none;color:var(--n9-nuit,#1C2B4B);text-align:left;font:400 16px/1.25 Jost,sans-serif;transition:background .15s}
+#E .nr-ofeuille .nr-oc:first-child{border-top:0}
+#E .nr-ofeuille .nr-oc:active{background:rgba(28,43,75,.05)}
+#E .nr-oc>span{flex:1;min-width:0;overflow-wrap:anywhere}
+#E .nr-oc small{flex:none;font-size:14px;color:var(--n9-gris,#6B7588)}
+#E .nr-orond{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #C9D2DE;color:#fff;transition:background .15s,border-color .15s}
+#E .nr-orond svg{width:13px;height:13px;opacity:0;transform:scale(.5);transition:opacity .15s,transform .18s}
+#E .nr-ofeuille .nr-oc.on{font-weight:500}
+#E .nr-oc.on .nr-orond{background:var(--n9-nuit,#1C2B4B);border-color:var(--n9-nuit,#1C2B4B)}
+#E .nr-oc.on .nr-orond svg{opacity:1;transform:none}
+#E .nr-ogrille:not(.tout) .nr-oautre{display:none}
+#E .nr-ogrille.tout+.nr-ovoir{display:none}
+#E .nr-ovoir{display:block;width:100%;min-height:44px;margin:0 0 8px;padding:0;border:0;background:none;color:var(--n9-nuit,#1C2B4B);font:400 15px Jost,sans-serif;text-decoration:underline;text-underline-offset:3px}
 #E .nr-oc[hidden],#E .nr-orien[hidden]{display:none}
-#E .nr-orien{grid-column:1/-1;margin:8px 2px;font-size:15px;color:var(--n9-gris,#6B7588)}
+#E .nr-orien{margin:12px 16px;font-size:15px;color:var(--n9-gris,#6B7588)}
 #E .nr-obas{position:sticky;bottom:0;margin:0 -16px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--n9-fond,#F3F7FB)}
 #E .nr-ofeuille .nr-ook{display:block;width:100%;min-height:52px;border:0;border-radius:999px;background:var(--n9-nuit,#1C2B4B);color:#fff;font:500 17px Jost,sans-serif}
-@media (prefers-reduced-motion:reduce){#E .nr-opan,#E .nr-ofond{transition:none}}`;
+@media (prefers-reduced-motion:reduce){#E .nr-opan,#E .nr-ofond,#E .nr-orond,#E .nr-orond svg{transition:none}}`;
   document.head.appendChild(st);
 })();

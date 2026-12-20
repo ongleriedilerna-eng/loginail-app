@@ -139,43 +139,12 @@ const oups = e => { console.error(e); dit("Oups, ça n’a pas marché. Réessai
 const tete = (t, s, d) => `<div class="tete"><div><small>${s || ""}</small><h1>${t}</h1></div>${d || ""}</div>`;
 
 /* ---------- connexion (code ou lien par e-mail, sans mot de passe) ---------- */
-/* 27/11 (Marie : « La version ordi, il n'y en aura pas » — une appli iPhone + la landing) : sur ordinateur, on ne fait QUE se connecter.
-   Plus de « Contente de te revoir » (une nouvelle venue le lisait), plus de « Sur ordinateur et téléphone » ; « Pas encore de compte ? » mène à l'App Store. */
-/* 19/11 (Marie, maquette site/idees/connexion-B.html) : sur ORDINATEUR, la connexion prend toute la page, dans le style de loginail.fr
-   (plus de faux téléphone pour se connecter). Mêmes champs (#cx-mail, #cx-code) et mêmes boutons (data-a) : rien ne change derrière. */
-const CXO_CH = "https://loginail.fr/loginail-site/charms/";
-function cxOrdi(envoye) {
-  const essai = /[?&]parcours/.test(location.search);
-  const charms = [["cerisedisco",82,"left:6%;top:9%;rotate:-12deg"],["etoile4",40,"left:24%;top:14%;animation-delay:-1s"],["papilloncyber",64,"left:16%;top:46%;animation-delay:-3s"],["collierperles",58,"left:5%;top:74%;animation-delay:-2s"],
-    ["saturne",64,"right:6%;top:8%;animation-delay:-4s"],["clenoire",40,"right:7%;top:44%;animation-delay:-1.5s"],["cerisecoeur",58,"right:21%;top:62%;animation-delay:-3.5s"],["sacmatelasse",52,"right:5%;top:78%;animation-delay:-2.5s"]]
-    .map(([n, w, st]) => `<img class="cxo-ch" src="${CXO_CH}${n}.webp" style="width:${w}px;${st}" alt="">`).join("");
-  const milieu = envoye
-    ? `<div class="cxo-k">— Ton espace pro —</div>
-       <h1 class="serif">${essai ? "Ceci est <em>un essai.</em>" : "Regarde <em>tes mails.</em>"}<span class="l2">Ton code t’attend.</span></h1>
-       <p class="intro">${essai ? "Aucun e-mail n’est envoyé ici. Tape <b>6 chiffres au hasard</b> pour entrer et voir l’appli d’une nouvelle prothésiste." : `On vient d’envoyer un e-mail à <b>${esc(envoye)}</b>. Le code est dans son titre.`}</p>
-       <div class="cxo-f"><input id="cx-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Le code" class="cxo-code" data-mail="${esc(envoye)}"><button class="cxo-cta" data-a="cx-code">Me connecter</button></div>
-       <button class="cxo-lien" data-a="cx-retour">Changer d’adresse</button>`
-    : `<div class="cxo-k">— Ton espace pro —</div>
-       <h1 class="serif">Ton espace <em>pro.</em><span class="l2">Ton salon t’attend.</span></h1>
-       <p class="intro">Tu as déjà un compte ? Entre ton adresse mail : on t’envoie un code pour te connecter. Pas de mot de passe à retenir.</p>
-       <div class="cxo-f"><input id="cx-mail" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr"><button class="cxo-cta" data-a="cx-envoi">Recevoir mon code <span>→</span></button></div>
-       <div class="cxo-coches"><span>Sans mot de passe</span><span>Tes données protégées</span></div>
-       ${essai ? "" : `<div class="cxo-neuve"><span class="et">💅</span><div><b>Pas encore de compte ?</b><br><small>Il se crée dans l’appli iPhone, en 1 minute.</small></div><a class="cxo-as" href="https://loginail.fr/loginail-creer/telecharger.html"><img src="https://loginail.fr/loginail-site/badge-app-store-fr.svg" alt="Télécharger dans l’App Store" width="135" height="43"></a></div>`}`;
-  return `<div class="cxo"><div class="cxo-barre"><a class="cxo-marque" href="https://loginail.fr/">LOGINAIL</a><a class="cxo-retour" href="https://loginail.fr/">← Retour au site</a></div>
-    <div class="cxo-scene">${charms}
-      <div class="cxo-bulle" style="left:3%;top:27%;rotate:-3deg"><i>◷</i><div><b>Léa · demain 10 h</b><span>Pose américaine</span></div></div>
-      <div class="cxo-bulle" style="right:3%;top:24%;rotate:3deg;animation-delay:-3s"><i>✉</i><div><b>Rappel SMS envoyé</b><span>Zéro lapin demain</span></div></div>
-      <div class="cxo-boite">${milieu}
-        <p class="cxo-legal">En te connectant, tu acceptes nos <a data-a="lien3">conditions</a> et notre <a data-a="lien2">politique de confidentialité</a>.</p>
-      </div></div></div><div class="toast"></div>`;
-}
+/* 20/12 (Marie : « Oui, remplace-la ») : plus de page de connexion « ordinateur » (l'ancienne, rose, de novembre) : sur ordinateur aussi,
+   c'est l'écran du téléphone (modules/premiere-ouverture.js), dans le cadre téléphone. */
 /* 25/11 (D123) : dans l'appli iPhone, on crée son compte ici (code par e-mail, mail « Bienvenue » avec le code : serveur/mails/activer.html, .Data.appli) */
 const appliIphone = () => { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } };
 function ecranConnexion(envoye) {
   if (!envoye && !appliIphone()) S.cxNeuve = false;
-  const ordi = /^https?:$/.test(location.protocol) && !document.documentElement.classList.contains("plein");
-  document.documentElement.classList.toggle("cx-ordi", ordi);
-  if (ordi) { E.innerHTML = cxOrdi(envoye); const c = $(envoye ? "#cx-code" : "#cx-mail", E); if (c) setTimeout(() => c.focus(), 300); return; }
   E.innerHTML = `<div class="vue on"><div class="cx"><div class="marque">LOGINAIL</div>
     ${envoye ? (/[?&]parcours/.test(location.search) ? `<h1>Ceci est un essai.</h1><div class="ok">Aucun e-mail n’est envoyé ici. Tape <b>6 chiffres au hasard</b> pour entrer et voir l’appli d’une nouvelle prothésiste.</div>` : `<h1>Regarde tes e-mails.</h1><div class="ok">Nous venons d’envoyer un e-mail à <b>${esc(envoye)}</b>. ${S.cxNeuve ? "Tape le code à 6 chiffres qu’il contient." : "Le code est dans son titre."}</div>`) + `
       <input id="cx-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Le code" style="text-align:center;letter-spacing:.3em;font-size:20px" data-mail="${esc(envoye)}">
@@ -302,7 +271,9 @@ const listeUnique = () => !!(S.site && S.site.donnees && S.site.donnees.nom);
 const prestasDuSite = () => { if (!listeUnique()) return []; const b = brouillon(); return (b && b.nom ? b : S.site.donnees).prestations || []; };
 const prestasDispo = () => { const l = prestasDuSite();
   if (!listeUnique()) return S.prestations.map(p => ({ id: p.id, nom: p.nom, duree: p.duree_min, prix: prixDe(p.prix) }));
-  return l.map(p => ({ id: (S.prestations.find(x => x.nom === p.nom) || {}).id || null, nom: p.nom, duree: +p.duree || 60, prix: prixDe(p.prix), famille: p.famille, emo: p.emo, parOngle: p.parOngle, typePrix: p.typePrix })); };
+  /* 20/12 (D356) : une prestation « Par taille » : l'agenda propose ses tailles (« Pose américaine M », vrai prix, vraie durée), pas la prestation « dès » */
+  return l.filter(p => !(p && Array.isArray(p.tailles) && p.tailles.length && l.some(x => x && x.tailleDe === p.nom)))
+    .map(p => ({ id: (S.prestations.find(x => x.nom === p.nom) || {}).id || null, nom: p.nom, duree: +p.duree || 60, prix: prixDe(p.prix), famille: p.famille, emo: p.emo, parOngle: p.parOngle, typePrix: p.typePrix, tailleDe: p.tailleDe })); };
 const titreRdv = r => (r.clientes && r.titre) || r.prestations?.nom || "";   /* 13/11 : titre = « Pose gel + Nail art » quand il y a plusieurs prestations */
 const nomRdv = r => r.clientes ? nomCli(r.clientes) : (r.titre || "Bloqué");
 
@@ -342,6 +313,9 @@ function vueAgenda() {
   const suitH = localStorage.getItem("loginail-agenda-horaires") === "oui", hor = !suitH ? undefined : ((S.site && S.site.donnees && S.site.donnees.horaires) || (brouillon() || {}).horaires || [])[(j.getDay() + 6) % 7], mn = t => +String(t).slice(0, 2) * 60 + +String(t).slice(3, 5);
   const fermeJ = hor === null, duJ = S.rdv.filter(r => memeJour(new Date(r.debut), j) && r.statut !== "annule");
   /* 13/11 (Marie) : une demi-heure de marge avant et après ses horaires (9h-18h → 8h30-18h30), c'est plus joli */ OUV = hor && hor.d ? Math.floor(mn(hor.d) / 30) * 30 - 30 : heuresAgenda()[0] * 60; FERM = hor && hor.f ? Math.ceil(mn(hor.f) / 30) * 30 + 30 : heuresAgenda()[1] * 60;
+  /* 20/12 (Marie : « j'ai mis 9-17 sur mon site, ça a changé mon planning, je préférais en 8-18:30, c'était plus joli ») : les horaires du site ne font plus
+     rétrécir le planning ; il montre toujours AU MOINS 8 h → 18 h 30, et s'agrandit seulement si les horaires (ou un rendez-vous) vont plus loin */
+  if (suitH) { OUV = Math.min(OUV, 8 * 60); FERM = Math.max(FERM, 18 * 60 + 30); }
   duJ.forEach(r => { const a = new Date(r.debut), b = new Date(r.fin); if (b - a > 20 * 3600000) return; OUV = Math.min(OUV, Math.floor((a.getHours() * 60 + a.getMinutes()) / 60) * 60); FERM = Math.max(FERM, Math.ceil((b.getHours() * 60 + b.getMinutes()) / 60) * 60); });
   const rond = "width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;padding:0";
   let h = tete("Planning", `${MOIS[j.getMonth()]} ${j.getFullYear()}`, `<div style="display:flex;gap:8px;position:relative"><button data-a="mois" aria-label="Voir le mois" style="${rond};background:#fff"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="5.5" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><button data-a="nouveau" aria-label="Nouveau rendez-vous" style="${rond};background:var(--v-acc,#B5475E);color:#fff;font-size:26px;font-weight:300;line-height:1">+</button>${S.moisOuvert ? calMois() : ""}</div>`);
@@ -555,12 +529,14 @@ function feuilleSite() {
     <div class="sous" style="text-align:left;font-size:12px">Seulement des lettres, des chiffres et des tirets.</div>
     <button class="btn" data-a="site-ok"${b ? "" : " disabled"}>${S.site?.en_ligne ? "Mettre à jour mon site" : "Mettre mon site en ligne"}</button>`);
 }
+/* 20/12 : la case « Fiche Google » reste vide ; en gris, le nom de la fiche déjà reliée (jamais le long lien de Google, illisible) */
+const ficheGoogleAide = () => { const b = (S.site && brouillon()) || {}; return b.placeId ? `${String(b.nomGoogle || b.nom || "Reliée").trim()} ✓` : "Colle ton lien Google Maps"; };
 function feuilleSalon() {
   const p = S.profil;
   /* 17/12 (Marie : « Mon salon et Le salon, c'est trop similaire ; mets Mon salon à l'intérieur de Le salon ») : UNE fenêtre « Le salon » =
      la photo du salon en haut (modules/photos.js, PH2_BLOC) + prénom, nom du salon, ville, téléphone. */
-  ouvre(`<h3>Le salon</h3>${window.PH2_BLOC ? PH2_BLOC("salon") : ""}<div class="form" style="margin-top:12px"><label>Mon prénom<input id="s-p" value="${esc(p.prenom)}"></label><label>Nom du salon<input id="s-s" value="${esc(p.nom_salon)}"></label>
-    <label>Téléphone<input id="s-t" value="${esc(p.telephone)}" inputmode="tel"></label><label>Ville<input id="s-v" value="${esc(p.ville)}"></label></div><button class="btn" data-a="salon-ok">Enregistrer</button>`);
+  ouvre(`<h3>Le salon</h3>${window.PH2_BLOC ? PH2_BLOC("salon") : ""}<div class="form" style="margin-top:12px"><label>Mon prénom<input id="s-p" value="${esc(p.prenom)}"></label><label>Nom du salon<input id="s-s" value="${esc((S.site && (brouillon() || {}).nom) || p.nom_salon)}"></label>
+    <label>Téléphone<input id="s-t" value="${esc(p.telephone)}" inputmode="tel"></label><label>Ville<input id="s-v" value="${esc(p.ville)}"></label><label>Fiche Google<input id="s-g" value="" placeholder="${esc(ficheGoogleAide())}" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div><button class="btn" data-a="salon-ok">Enregistrer</button>`);
 }
 function feuillePrestas() {
   if (listeUnique() && MSF["ms-presta"]) return ouvre(MSF["ms-presta"]());   /* le même écran que Mon site › Prestations et prix */
@@ -799,9 +775,7 @@ E.addEventListener("change", ev => { if (ev.target.id !== "ph-in") return; const
   const droit = () => { if (E.scrollTop) E.scrollTop = 0; if (E.scrollLeft) E.scrollLeft = 0; const t = E.parentElement; if (t && t.scrollTop) t.scrollTop = 0; }; E.addEventListener("scroll", droit); setInterval(droit, 400);
   E.addEventListener("pointerdown", ev => { if (ev.target.closest(".idx")) { ev.preventDefault(); vers(ev); } });
   E.addEventListener("pointermove", ev => { if (ev.target.closest(".idx") && (ev.buttons || ev.pointerType === "touch")) vers(ev); }); }
-{ let fy = null, fx = 0;
-  E.addEventListener("touchstart", ev => { const f = ev.target.closest(".feuille"); fy = f && E.classList.contains("fe") && f.scrollTop <= 0 && !ev.target.closest("input,textarea,select,.idx,.md-liste") ? ev.touches[0].clientY : null; fx = ev.touches[0].clientX; }, { passive: true });
-  E.addEventListener("touchmove", ev => { if (fy == null) return; const dy = ev.touches[0].clientY - fy, dx = Math.abs(ev.touches[0].clientX - fx); if (dy > 90 && dy > dx * 1.5) { fy = null; fermeOuRetour(); } else if (dy < -10) fy = null; }, { passive: true }); }
+/* 20/12 : tirer la fenêtre vers le bas avec le pouce → modules/feuille-pouce.js (elle suit le pouce, plus de fermeture d'un coup à 90 px) */
 /* 21/11 : une seule mise à jour par image, même si elle tape vite ; la case n'est plus refaite (voir garde) */
 let _rc = 0; E.addEventListener("input", ev => { if (ev.target.id === "cherche") { S.cherche = ev.target.value; if (_rc) return; _rc = requestAnimationFrame(() => { _rc = 0; rendu(); const i = $("#cherche", E); if (i && document.activeElement !== i) { const pos = i.value.length; i.focus(); i.setSelectionRange(pos, pos); } }); } });
 /* 04/12 (T-45) : les boutons d'app2.js protégés du double toucher (__unSeul, modules/fix-donnees-memoire.js) ; « encaisser-ok » se protège déjà lui-même */
@@ -928,8 +902,33 @@ E.addEventListener("click", async ev => {
       const { data, error } = await sb.from("sites").upsert({ pro_id: S.user.id, slug, donnees: d, en_ligne: true, maj: new Date().toISOString() }).select().single();
       if (error) return /duplicate|unique/i.test(error.message) ? dit("Cette adresse est déjà prise") : oups(error); S.site = data; ferme(); rendu(); dit("Ton site est en ligne ✓"); }
     else if (k === "salon") feuilleSalon();
-    else if (k === "salon-ok") { const v = { prenom: $("#s-p", E).value.trim() || null, nom_salon: $("#s-s", E).value.trim() || null, telephone: $("#s-t", E).value.trim() || null, ville: $("#s-v", E).value.trim() || null };
-      const { data, error } = await sb.from("profils").update(v).eq("id", S.user.id).select().single(); if (error) return oups(error); S.profil = data; ferme(); rendu(); dit("C’est enregistré ✓"); }
+    else if (k === "salon-ok") {
+      /* 20/12 (Marie : « qu'elle puisse mettre sa page Google autre part, genre dans les réglages ») : « Fiche Google ».
+         Elle colle le lien de sa fiche Google Maps → on lit sa note, son nombre d'avis et ses avis (fonction lire-fiche, comme à la création)
+         → son site les montre, et « Demande des avis Google » (avis.js) se sert de la même fiche (profils.place_id). Seulement Google (D359). */
+      const bg = S.site && brouillon(), gv = (($("#s-g", E) || {}).value || "").trim();
+      if (bg && gv) {   /* elle a collé un lien : on (re)lit sa fiche */
+        if (!/^https?:\/\/([a-z0-9-]+\.)*(google\.[a-z.]+|goo\.gl)\//i.test(gv)) return dit("Ce n’est pas un lien Google Maps");
+        const t0 = a.textContent; a.disabled = true; a.textContent = "Je lis tes avis…"; let g = null;
+        try { g = window.SB_DEMO ? { placeId: "demo", lienGoogle: gv, note: 4.9, nbAvis: 48, sourceAvis: "Google", avis: [] } : (await sb.functions.invoke("lire-fiche", { body: { lien: gv } })).data; } catch (x) { console.warn(x); }
+        a.disabled = false; a.textContent = t0;
+        if (!(g && !g.erreur && g.placeId && (g.sourceAvis || "Google") === "Google")) return dit("Fiche Google pas trouvée");
+        Object.assign(bg, { placeId: g.placeId, nomGoogle: g.nom || bg.nomGoogle || "", lienGoogle: g.lienGoogle || gv, note: g.note || null, nbAvis: g.nbAvis || 0, sourceAvis: "Google",
+          avis: (g.avis || []).filter(x => x && x.texte).map(x => ({ auteur: x.auteur, note: x.note, texte: x.texte })) });
+        localStorage.setItem("loginail-brouillon", JSON.stringify(bg)); pousseSite();
+        await sb.from("profils").update({ place_id: g.placeId === "demo" ? null : g.placeId }).eq("id", S.user.id);
+      }
+      const v = { prenom: $("#s-p", E).value.trim() || null, nom_salon: $("#s-s", E).value.trim() || null, telephone: $("#s-t", E).value.trim() || null, ville: $("#s-v", E).value.trim() || null };
+      const avant = S.profil || {};
+      const { data, error } = await sb.from("profils").update(v).eq("id", S.user.id).select().single(); if (error) return oups(error); S.profil = data;
+      /* 20/12 (Marie : « dans Salon, si je l'écris en petit, il faut que ce soit petit ; si je l'écris en grand, en grand ») : ce qu'elle tape ici
+         va AUSSI sur son site, EXACTEMENT comme elle l'a écrit (avant : seulement dans sa fiche, le site gardait le nom de Google, « DILERNA »).
+         Le nom : toujours ; prénom, ville, téléphone : seulement ceux qu'elle vient de changer. Le brouillon part en ligne tout seul (pousseSite). */
+      const b = S.site && brouillon(); if (b) { let ch = false; const met = (k, x) => { if (x && b[k] !== x) { b[k] = x; ch = true; } };
+        met("nom", v.nom_salon); if (v.prenom !== (avant.prenom || null)) met("prenom", v.prenom);
+        if (v.ville !== (avant.ville || null)) met("ville", v.ville); if (v.telephone !== (avant.telephone || null)) met("telephone", v.telephone);
+        if (ch) localStorage.setItem("loginail-brouillon", JSON.stringify(b)); }
+      ferme(); rendu(); dit("C’est enregistré ✓"); }
     else if (k === "prestas") feuillePrestas();
     else if (k === "presta") feuillePresta(a.dataset.id || null);
     else if (k === "presta-ok") { const nom = $("#p-n", E).value.trim(); if (!nom) return dit("Écris le nom"); const d = $(".chip.on[data-nd]", E);
@@ -1077,7 +1076,6 @@ async function demarre(session) {
   const deja = !!session && S.instant === session.user.id && !!E.querySelector(".ong"); S.instant = null;   /* 09/12 : écran gardé déjà montré par montreInstantTot */
   if (!session) { S.user = null; oublieInstant(); ecranConnexion(); return; }   /* 08/12 : déconnectée (où que ce soit) = plus de dernier écran gardé */
   S.cxNeuve = false;
-  document.documentElement.classList.remove("cx-ordi", "cx-direct"); /* 19/11 : on sort de la page de connexion ordinateur */
   /* 18/11 : au lancement, getSession et onAuthStateChange appellent tous les deux demarre → un seul chargement à la fois */
   if (!deja && S.user?.id === session.user.id && (E.querySelector(".ong") || S.demarre === session.user.id)) return;
   S.demarre = session.user.id; setTimeout(() => { if (S.demarre === session.user.id && !S.pret) S.demarre = null; }, 20000);

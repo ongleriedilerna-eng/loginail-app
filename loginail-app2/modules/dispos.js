@@ -620,27 +620,6 @@
   /* ---------- 24/11 nuit (Marie : « quand je clique sur un créneau… un "partager ma dispo" qui enregistre l'image "nouvelle dispo mardi 16 décembre à 10h30" ») ----------
      Une seule heure, aux couleurs et au fond de son site, comme « Mes dispos de la semaine ». Toucher → l'image part dans Photos (appli iPhone) ou le menu Partager. */
   const JLONG = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-  /* 11/12 : le temps vraiment libre à partir de deb, en minutes (si l'heure est déjà prise ou qu'on ne peut pas lire : la durée habituelle) */
-  async function libreDepuis(deb) {
-    try {
-      const j0 = new Date(deb.getFullYear(), deb.getMonth(), deb.getDate()), j1 = plusJours(j0, 1), m0 = (deb - j0) / 60000;
-      const { data, error } = await sb.from("rendez_vous").select("debut,fin,statut").lt("debut", j1.toISOString()).gt("fin", j0.toISOString());
-      if (error) throw error;
-      const h0 = horaires()[(deb.getDay() + 6) % 7], bornes = [];
-      /* 14/12 PAUSE SOUPLE : la pause de CE jour (pause-souple.js) */
-      const h = window.PS ? PS.h(h0, j0, null, (data || []).filter(r => r.statut !== "annule").map(r => [(new Date(r.debut) - j0) / 60000, (new Date(r.fin) - j0) / 60000])) : h0;
-      if (h && h.f) bornes.push(mn(h.f)); else bornes.push(24 * 60);
-      if (h && h.pd && h.pf) { if (m0 >= mn(h.pd) && m0 < mn(h.pf)) return dureeMin(); if (mn(h.pd) > m0) bornes.push(mn(h.pd)); }
-      for (const r of (data || []).filter(r => r.statut !== "annule")) {
-        const a = (new Date(r.debut) - j0) / 60000, b = (new Date(r.fin) - j0) / 60000;
-        if (a <= m0 && b > m0) return dureeMin();
-        if (a > m0) bornes.push(a);
-      }
-      const libre = Math.min(...bornes) - m0, plusLongue = Math.max(0, ...prestasDispo().map(p => +p.duree || 0));
-      if (libre < PAS) return dureeMin();
-      return plusLongue >= PAS ? Math.min(libre, plusLongue) : libre;
-    } catch (e) { console.error(e); return dureeMin(); }
-  }
   async function dessineUne(deb, tit, pu) {   /* 07/12 : pu = la prestation choisie (sa durée s'écrit) */   /* 05/12 : tit = [début, fin en italique] (ex. « Place », « libérée » : modules/place-liberee.js) ; sans tit = « Nouvelle dispo » */
     await Promise.all([chargeFonds(), chargePolices()]);
     { const nom = Object.assign({}, S.site && S.site.donnees, brouillon()).fond; if (nom && !(window.F100 && F100.idx[nom] != null)) await fondsDuSite().catch(() => {}); }
@@ -660,10 +639,9 @@
     let y = TOP + 26 * K + fs * .85; cx.fillStyle = a; cx.fillText(s.nom, W / 2, y);
     /* 07/12 : le même haut que les autres images (ENTETE) : NOUVELLE DISPO / prestation (sinon le jour) / le jour · CRÉNEAU DE 45 MIN */
     { const jour = `${JLONG[deb.getDay()]} ${deb.getDate()} ${MOIS[deb.getMonth()]}`, pres = tit && tit[2] ? String(tit[2]).trim() : pu ? pu.nom : "";
-      /* 11/12 (Marie : story du 17 déc. à 14h « créneau d'une heure » alors que c'est 1h30) : sans prestation choisie, on écrivait la durée
-         HABITUELLE ; maintenant le vrai temps libre à partir de cette heure (jusqu'à la cliente suivante, la pause ou la fermeture),
-         au plus la prestation la plus longue */
-      const duT = pu ? "créneau de " + dureeTxt(pu.vraie) : !tit ? "créneau de " + dureeTxt(await libreDepuis(deb)) : "";
+      /* 20/12 (Marie : « il faut pas que ça me mette créneau de 1 heure, forcément on sait pas ; juste mercredi 23, 13h ») :
+         sans prestation choisie, AUCUNE durée sur l'image (on ne sait pas ce que la cliente prendra) ; la durée reste seulement si une prestation est choisie */
+      const duT = pu ? "créneau de " + dureeTxt(pu.vraie) : "";
       y = ENTETE(cx, y + 4 * K, 1, CW, PADX, t, a, tit ? tit[0] + tit[1] : "Nouvelle dispo", pres || jour, [pres ? jour : "", duT].filter(Boolean).join(" · ")) - 14 * K; }
     /* l'heure, en grand dans une pastille */
     const hh = hTxt(deb.getHours() * 60 + deb.getMinutes()); cx.font = POLICE_H().replace("{f}", 40 * K); const hw = largeurFixe(cx, hh).w + 56 * K, hph = 74 * K;

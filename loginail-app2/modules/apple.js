@@ -34,6 +34,19 @@
       if (vib0) vib0(k === "prend" ? 15 : k === "cran" ? 5 : k === "pose" ? 10 : k === "non" ? [20, 60, 20] : 0);
     } catch (e) {}
   };
+  /* 20/12 (Marie : « je veux que ça vibre quand je suis dans jour, trois jours, semaine, mois, et aussi dans la roue de décembre,
+     janvier… ») : 2e exception. Un « cran » comme la roue de l'heure de l'iPhone, à chaque ligne qui passe au milieu des 2 roues
+     du Planning (mois, affichage) et quand elle choisit Jour / 3 jours / Semaine / Mois. Même chemin que vibreDeplace. */
+  let dernierCranR = 0;
+  window.vibreCran = function () {
+    const h = H(), c = window.Capacitor, t = Date.now();
+    if (t - dernierCranR < 35) return; dernierCranR = t;
+    try {
+      if (h) { if (h.selectionChanged && h.selectionStart) { h.selectionStart(); h.selectionChanged(); if (h.selectionEnd) h.selectionEnd(); } else h.impact({ style: "LIGHT" }); return; }
+      if (c && c.isNativePlatform && c.isNativePlatform()) return;
+      if (vib0) vib0(5);
+    } catch (e) {}
+  };
   if (SANS_VIBRER) try { Object.defineProperty(navigator, "vibrate", { value: () => false, configurable: true }); } catch (e) {}
   window.tic = function (genre) {
     const h = H(); if (!h || SANS_VIBRER) return;

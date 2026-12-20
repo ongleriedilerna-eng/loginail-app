@@ -13,7 +13,7 @@
    8 · l'Accueil : « Ton site est en ligne ».
    Le « ça vibre et BAM » n'ouvre plus l'appli (Marie : « ça va être quand elle clique sur Mon site ») : c'est l'écran « Mon site » tant qu'elle n'a pas de site.
    Le compte existe dès le code, mais rien n'est écrit sur le serveur avant le paiement (il refuse) : son site reste dans le téléphone jusque-là.
-   Sur ordinateur : rien de tout ça (pas de version ordinateur), seulement la connexion. ?parcours = essai sans e-mail ni paiement (Apple simulé). */
+   Sur ordinateur (20/12) : les mêmes écrans, dans le cadre téléphone. ?parcours = essai sans e-mail ni paiement (Apple simulé). */
 (function () {
   const LOC = /^https?:$/.test(location.protocol) && location.hostname !== "app.loginail.fr";
   const SITE = LOC ? "../" : "https://loginail.fr/", SITEO = LOC ? location.origin : "https://loginail.fr";
@@ -249,7 +249,6 @@
 
   function montre(k, sens) {
     PO.ecran = k; PO.tour++;
-    document.documentElement.classList.remove("cx-ordi");
     S.bloque = !!S.user && !S.pret;   /* compte pas encore abonné : l'appli ne se redessine pas par-dessus */
     E.innerHTML = H[k]() + bas();
     E.classList.toggle("ouv-m", (E1 === "m" || PRO || E1 === "photo") && TABLE);   /* titres des écrans suivants en Literata (D149) */
@@ -568,7 +567,7 @@
         b.lienGoogle = v; const ok = $('[data-po="cr-ok"]', E); ok.disabled = true; ok.textContent = "Je lis tes avis…";
         let g = null; try { g = ESSAI ? { note: 4.9, nbAvis: 48, avis: [], placeId: "", lienGoogle: v } : (await sb.functions.invoke("lire-fiche", { body: { lien: v } })).data; } catch (x) { console.warn(x); }
         ok.disabled = false;
-        if (!(g && !g.erreur && g.note)) { crRend(); $(".po-err", E).textContent = "Je n’ai pas trouvé tes avis avec ce lien. Vérifie-le, ou touche « Plus tard »."; return; }
+        if (!(g && !g.erreur && g.note && (g.sourceAvis || "Google") === "Google")) { crRend(); $(".po-err", E).textContent = "Je n’ai pas trouvé tes avis avec ce lien. Vérifie-le, ou touche « Plus tard »."; return; }
         Object.assign(b, { note: g.note, nbAvis: g.nbAvis || 0, sourceAvis: g.sourceAvis || "Google", avis: (g.avis || []).filter(a => a && a.texte).map(a => ({ auteur: a.auteur, note: a.note, texte: a.texte })), placeId: g.placeId || b.placeId, lienGoogle: g.lienGoogle || v });
         crApercu("avis"); await dort(800); }
       if (e.k === "avant") { const n = $("#cr-av-n", E); if (n && n.value.trim()) crAjoute(); b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); }
@@ -721,9 +720,9 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
     montre("choix", 0);
   }
   const ec0 = window.ecranConnexion;
-  window.ecranConnexion = function (envoye) { if (!envoye && plein()) return depart(); return ec0.apply(this, arguments); };
+  window.ecranConnexion = function (envoye) { if (!envoye) return depart();   /* 20/12 : ordinateur aussi (plus de page « ordinateur ») */ return ec0.apply(this, arguments); };
   /* l'appli a peut-être déjà affiché la connexion avant que ce fichier arrive */
-  const tot = () => { if (!S.user && plein() && E.querySelector(".cx") && !E.querySelector("#cx-code")) depart(); };
+  const tot = () => { if (!S.user && E.querySelector(".cx") && !E.querySelector("#cx-code")) depart(); };
   if (document.readyState === "complete") tot(); else addEventListener("load", tot);
 
   /* compte créé mais pas encore abonné : avant Apple, son prénom puis son site (l'écran d'abonnement ne vient qu'une fois le site fait) */
