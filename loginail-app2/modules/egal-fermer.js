@@ -1,4 +1,4 @@
-/* ===== 20/12 (D372) · « FERMER MON SALON » DESSINÉ COMME « MA CAISSE » ET « TA DÉCLARATION URSSAF » =====
+/* ===== 20/12 (D373) · « FERMER MON SALON » DESSINÉ COMME « MA CAISSE » ET « TA DÉCLARATION URSSAF » =====
    Marie : « Fermer quelques jours… quand je l'ouvre, ça fait très ancien, ça fait pas Apple Design et c'est pas très cool à utiliser » ;
    « exactement comme le truc de l'URSSAF et de la caisse » ; maquette avant / après : « oui, et met en ligne ».
    · Jour / Semaine / Mois et La journée / Le matin / L'après-midi = le sélecteur gris de l'URSSAF, rond blanc qui GLISSE
