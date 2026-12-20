@@ -474,10 +474,12 @@
      Les heures de haut en bas ; ses rendez-vous en bleu avec le prénom ; les places libres en vert, de la durée de la prestation
      (coupées à la place libre suivante pour qu'on puisse toucher chacune). Une place libre d'une autre colonne choisit aussi ce jour-là ;
      la date en haut d'une colonne choisit le jour. Avant : une grille de cases de 4 (« 9 h Fanny », « 10 h 30 libre »…). */
-  const nbCol = () => { let m = ""; try { m = localStorage.getItem("loginail-agenda-vue") || ""; } catch (e) {} return m === "3j" ? 3 : m === "semaine" || m === "mois" ? 7 : 1; };
+  /* 20/12 : V.pgVue = la vue choisie en pinçant (pour ce rendez-vous seulement) ; sinon celle de son Planning */
+  const nbCol = () => { if (V && V.pgVue) return V.pgVue; let m = ""; try { m = localStorage.getItem("loginail-agenda-vue") || ""; } catch (e) {} return m === "3j" ? 3 : m === "semaine" || m === "mois" ? 7 : 1; };
+  const joursPg = n => n === 1 ? [V.jour] : n === 3 ? [0, 1, 2].map(i => pj(V.jour, i)) : [0, 1, 2, 3, 4, 5, 6].map(i => pj(lundiDe(V.jour), i));
   function planning(nomC, qui) {
     const n = nbCol(), a0 = auj0(), d = duree();
-    const jours = n === 1 ? [V.jour] : n === 3 ? [0, 1, 2].map(i => pj(V.jour, i)) : [0, 1, 2, 3, 4, 5, 6].map(i => pj(lundiDe(V.jour), i));
+    const jours = joursPg(n);
     let A = 24 * 60, B = 0;
     const C = jours.map(j => {
       const choisi = meme(j, V.jour), passe = j < a0, H = passe ? null : heuresDu(j, choisi);
@@ -864,6 +866,125 @@
   addEventListener("click", e => { if (Date.now() - avale2 < 400 && e.target.closest && e.target.closest("#E .nr")) { e.stopPropagation(); e.preventDefault(); avale2 = 0; } }, true);
   /* sur l'iPhone : dès que le planning part de côté, la fenêtre ne défile plus (touch-action: pan-y fait le reste, voir le style) */
   document.addEventListener("touchmove", e => { if (P2 && P2.on && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
+
+  /* ---------- 20/12 (Marie : « le planning, moi, je l'ai mis par semaine […] il faut quand même que si je pince, je puisse voir […] jour
+     […] et que je puisse glisser de gauche à droite aussi ») : pincer le petit planning de l'heure change de vue, comme son Planning (pincer-vues.js).
+     Rapprocher les doigts : Jour → 3 jours → Semaine ; les écarter : le chemin inverse, jusqu'au Jour, LÀ OÙ SONT LES DOIGTS
+     (le jour sous les doigts devient le jour choisi ; un jour passé ne se choisit pas). Pas de Mois ici : une heure ne se choisit pas dans un mois.
+     Pour ce rendez-vous seulement : son Planning garde sa vue, la prochaine fenêtre repart de là. Le glisser (période d'à côté) suit la vue pincée.
+     Pendant le geste la vue suit les doigts 1 pour 1 (compétence « gestures ») ; une marche = la nouvelle vue arrive sous les doigts et continue
+     de les suivre ; au bout (Jour, Semaine) ça résiste ; au lâcher, ressort sans rebond. « Réduire les animations » : la vue se pose tout de suite.
+     Chaque marche fait un petit cran, comme le Planning. Sur ordinateur : pincer sur le pavé tactile (Ctrl + molette) fait pareil. ---------- */
+  const VUES = [1, 3, 7], PRAP = .75, PECA = 1.3;
+  const zPg = () => { const nr = fiche(); return nr && nr.querySelector(".nr-journee.nr-pg:not(.nr-pg-v)"); };
+  const ecartT = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const milT = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+  const echE = () => { const r = E.getBoundingClientRect(); return E.offsetWidth ? r.width / E.offsetWidth : 1; };
+  const origP = (z, x, y) => { const r = z.getBoundingClientRect(), k = echE(); z.style.transformOrigin = `${((x - r.left) / k).toFixed(1)}px ${((y - r.top) / k).toFixed(1)}px`; };
+  const dessineP = (z, s) => { z.style.transform = `scale(${s.toFixed(4)})`; z.style.opacity = Math.max(.5, 1 - Math.abs(Math.log(s)) * 1.6).toFixed(3); };
+  const nettoieP = z => { if (z) Object.assign(z.style, { transform: "", opacity: "", transformOrigin: "", willChange: "" }); };
+  const elastP = (s, n) => n === 1 && s > 1 ? 1 + (s - 1) * .25 : n === 7 && s < 1 ? 1 - (1 - s) * .25 : s;   /* au bout : ça résiste */
+  const cranP = () => { try { window.vibreCran && window.vibreCran(); } catch (x) {} };
+  let AP = 0;
+  const stopAP = () => { if (AP) cancelAnimationFrame(AP); AP = 0; };
+  /* au lâcher : ressort à amortissement critique (aucune force donnée : pas de rebond) */
+  function revientP(z, s) {
+    stopAP();
+    if (!z || !z.isConnected) return;
+    if (reduit() || Math.abs(s - 1) < .002) return nettoieP(z);
+    let x = s, v = 0, t0 = performance.now();
+    const k = 420, am = 2 * Math.sqrt(k);
+    const pas = now => {
+      const dt = Math.min(.032, (now - t0) / 1000); t0 = now;
+      v += (-k * (x - 1) - am * v) * dt; x += v * dt;
+      if (!z.isConnected) { AP = 0; return; }
+      if (Math.abs(x - 1) < .002 && Math.abs(v) < .02) { nettoieP(z); AP = 0; return; }
+      dessineP(z, x); AP = requestAnimationFrame(pas);
+    };
+    AP = requestAnimationFrame(pas);
+  }
+  /* le jour de la colonne sous les doigts (null : passé, ou rien dessous) */
+  function jourSousP(x) {
+    const z = zPg(); if (!z) return null;
+    const cols = [...z.querySelectorAll(".nr-pg-c")], js = joursPg(nbCol());
+    if (!cols.length || cols.length !== js.length) return null;
+    let i = cols.findIndex(c => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right; });
+    if (i < 0) i = x < cols[0].getBoundingClientRect().left ? 0 : cols.length - 1;
+    return js[i] < auj0() ? null : js[i];
+  }
+  /* une marche : la nouvelle vue est dessinée tout de suite et arrive sous les doigts, un peu plus grande (ou petite) pour continuer le geste */
+  function marcheP(n, jour, x, y, dir) {
+    stopAP();
+    V.pgVue = n;
+    if (jour && !meme(jour, V.jour)) { V.jour = jour; V.lundi = lundiDe(jour); V.calMois = null; V.autreHeure = false; if (!heureOk()) V.heure = null; }
+    dessine();
+    const nr = fiche(); if (nr) nr.querySelectorAll(".nr-ap").forEach(el => { el.style.animation = "none"; });
+    cranP();
+    const z = zPg(); if (!z) return null;
+    if (reduit()) return { z, s: 1 };
+    origP(z, x, y); z.style.willChange = "transform";
+    const s = dir > 0 ? 1.18 : .85; dessineP(z, s);
+    return { z, s };
+  }
+  let PZ = null, avaleZ = 0;
+  const pasDe = (n, dir) => { const k = VUES.indexOf(n) + dir; return dir && k >= 0 && k < VUES.length ? VUES[k] : 0; };
+  /* le toucher reste attaché à l'élément touché au départ ; la vue redessinée l'a enlevé de la page, ses touchers n'arrivent plus
+     au document : on les écoute sur lui (comme pincer-vues.js) */
+  const relaieP = t => [...t].forEach(x => { const el = x.target; if (!el || el.__nrPz) return; el.__nrPz = 1;
+    el.addEventListener("touchmove", bougeP, { passive: false }); el.addEventListener("touchend", finP); el.addEventListener("touchcancel", finP); });
+  document.addEventListener("touchstart", e => {
+    if (PZ && e.touches.length === 2) { nettoieP(PZ.z); PZ = null; }   /* un lâcher perdu ne bloque jamais le geste suivant */
+    if (!V || e.touches.length !== 2) return;
+    const [x, y] = milT(e.touches), z = zPg(); if (!z) return;
+    const r = z.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top || y > r.bottom) return;
+    if (P2 && P2.on) return;   /* elle fait déjà glisser la période : on la laisse finir */
+    P2 = null; if (fin2) fin2();
+    stopAP(); nettoieP(z); origP(z, x, y); z.style.willChange = "transform";
+    PZ = { d0: ecartT(e.touches), s0: 1, s: 1, z };
+    relaieP(e.touches);
+  }, { capture: true, passive: true });
+  let dernierZ = null;
+  function bougeP(e) {
+    if (!PZ || e === dernierZ) return; dernierZ = e;   /* le même toucher arrive au document ET à l'élément touché */
+    if (e.cancelable) e.preventDefault();   /* ni défilement de la fenêtre, ni zoom de la page pendant qu'elle pince */
+    if (e.touches.length < 2) return;
+    const [x, y] = milT(e.touches), n = nbCol(), brut = PZ.s0 * ecartT(e.touches) / PZ.d0;
+    const dir = brut < PRAP ? 1 : brut > PECA ? -1 : 0, vers = pasDe(n, dir);
+    if (vers) {
+      const r = marcheP(vers, dir < 0 ? jourSousP(x) : null, x, y, dir);
+      if (!r) { PZ = null; return; }
+      PZ = { d0: ecartT(e.touches), s0: r.s, s: r.s, z: r.z };
+      relaieP(e.touches);
+      return;
+    }
+    PZ.s = elastP(brut, n);
+    if (PZ.z.isConnected) dessineP(PZ.z, PZ.s);
+  }
+  function finP(e) {
+    if (!PZ) return;
+    if (e.touches && e.touches.length) return;   /* un doigt reste posé : on attend qu'il se lève */
+    const p = PZ; PZ = null; avaleZ = Date.now();
+    revientP(p.z, p.s);
+  }
+  document.addEventListener("touchmove", e => { if (PZ) bougeP(e); }, { capture: true, passive: false });
+  document.addEventListener("touchend", finP, true); document.addEventListener("touchcancel", finP, true);
+  /* juste après un pincement, pas de « toucher » qui choisirait une heure */
+  addEventListener("click", e => { if (Date.now() - avaleZ < 400 && e.target.closest && e.target.closest("#E .nr")) { e.stopPropagation(); e.preventDefault(); avaleZ = 0; } }, true);
+  /* Safari : pas de zoom de toute la page par-dessus */
+  ["gesturestart", "gesturechange"].forEach(t => document.addEventListener(t, e => { if (PZ || (e.target.closest && e.target.closest("#E .nr .nr-pg"))) e.preventDefault(); }, { passive: false }));
+  /* ordinateur : pincer sur le pavé tactile = molette + Ctrl */
+  let WZ = null, fWZ = 0;
+  document.addEventListener("wheel", e => {
+    if (!e.ctrlKey || !V || !(e.target.closest && e.target.closest("#E .nr .nr-journee.nr-pg"))) return;
+    e.preventDefault();
+    const z = zPg(); if (!z) return;
+    if (!WZ || WZ.z !== z) { stopAP(); nettoieP(z); origP(z, e.clientX, e.clientY); WZ = { z, s: 1 }; }
+    const n = nbCol(), brut = WZ.s * Math.exp(-e.deltaY * .01), dir = brut < PRAP ? 1 : brut > PECA ? -1 : 0, vers = pasDe(n, dir);
+    clearTimeout(fWZ);
+    if (vers) { const r = marcheP(vers, dir < 0 ? jourSousP(e.clientX) : null, e.clientX, e.clientY, dir); WZ = r ? { z: r.z, s: r.s } : null; }
+    else { WZ.s = Math.max(.6, Math.min(1.6, brut)); dessineP(z, elastP(WZ.s, n)); }
+    fWZ = setTimeout(() => { if (WZ) revientP(WZ.z, elastP(WZ.s, nbCol())); WZ = null; }, 160);
+  }, { capture: true, passive: false });
 
   /* ---------- « Noter le rendez-vous » (comme « Enregistrer » d'avant : cliente retrouvée ou créée, temps en plus, « déjà pris » vérifié juste avant) ---------- */
   /* le rendez-vous perso = un moment sans cliente (comme l'ancien « Bloquer ») : la réservation en ligne ne le propose jamais */
