@@ -246,7 +246,8 @@
     const C = colonnes(), l = C[0], f = C[C.length - 1], le = d => `${d.getDate() === 1 ? "1er" : d.getDate()} ${MOIS[d.getMonth()]}`;
     if (D.n === 1) { const k = Math.round((l - D.auj) / 864e5), j = JOURS[(l.getDay() + 6) % 7].toLowerCase();
       return k === 0 ? `Aujourd’hui, ${j} ${le(l)}` : k === 1 ? `Demain, ${j} ${le(l)}` : `${j[0].toUpperCase() + j.slice(1)} ${le(l)}`; }
-    if (moisV()) { const n = MOIS[l.getMonth()]; return n[0].toUpperCase() + n.slice(1) + (l.getFullYear() !== D.auj.getFullYear() ? " " + l.getFullYear() : ""); }
+    if (moisV()) { if (enPage()) return D.wk === 0 ? "Ce mois-ci" : D.wk === 1 ? "Le mois prochain" : "Dans " + D.wk + " mois";
+      const n = MOIS[l.getMonth()]; return n[0].toUpperCase() + n.slice(1) + (l.getFullYear() !== D.auj.getFullYear() ? " " + l.getFullYear() : ""); }
     if (D.n === 3) return `Du ${l.getDate() === 1 ? "1er" : l.getDate()}${l.getMonth() === f.getMonth() ? "" : " " + ab(l)} au ${f.getDate() === 1 ? "1er" : f.getDate()} ${l.getMonth() === f.getMonth() ? MOIS[f.getMonth()] : ab(f)}`;
     const q =D.wk === 0 ? "Cette semaine" : D.wk === 1 ? "La semaine prochaine" : "Dans " + D.wk + " semaines";
     return `${q}, du ${l.getDate() === 1 ? "1er" : l.getDate()}${l.getMonth() === f.getMonth() ? "" : " " + ab(l)} au ${f.getDate() === 1 ? "1er" : f.getDate()} ${ab(f)}`;
@@ -314,7 +315,7 @@
     if (!horaires().some(ouvert)) return '<div class="md-vide">Tu n’as pas encore mis tes horaires : je ne peux pas te dire ce qu’il te reste.<button type="button" class="md-btn" data-a="ms-horaires">Mettre mes horaires</button></div>';
     if (moisV()) return grilleMois();
     const C = colonnes(), l = C[0], f = C[C.length - 1], [H0, H1] = plage(), hor = horaires(), dm = dur(), hb = toutes() ? PAS : Math.max(dm, PAS);   /* « Toutes » : une heure toutes les 30 min → pastilles de 30 min */
-    let g = ligneSt();
+    let g = ligneSt() + moisL(C);
     g += `<div class="md-sg"><div class="md-ax">${Array.from({ length: H1 - H0 + 1 }, (_, i) => `<span style="top:${i * H}px">${H0 + i}${enPage() ? "" : "h"}</span>`).join("")}</div>`;
     /* 15/12 nuit (Marie) : sur la PAGE, la date en haut d'une colonne se touche (aujourd'hui et après) = fermer / rouvrir ce jour (fermer-site.js) */
     const fj = enPage() && !D.dep && !D.un && !!window.fsJour, sq = squelette();
@@ -345,7 +346,18 @@
     C.forEach(d => { h += btn(d, false); });
     const f = C[C.length - 1], ap = 6 - (f.getDay() + 6) % 7;
     for (let k = 1; k <= ap; k++) h += btn(plusJours(f, k), true);
-    return ligneSt() + `<div class="md-sg md-mo">${h}</div>`;
+    return ligneSt() + moisL(C) + `<div class="md-sg md-mo">${h}</div>`;
+  }
+  /* 20/12 (Marie : « il y a pas marqué le mois, je sais pas où je suis ») : sur la PAGE, la ligne ‹ titre › est cachée et le grand titre
+     est la prestation ; le mois n'était écrit qu'en petit gris (« déc. »), et disparaissait dès qu'on touchait une heure.
+     Maintenant le mois est écrit en toutes lettres juste au-dessus des jours (« Décembre », « Décembre – Janvier » quand la semaine
+     change de mois, l'année si ce n'est pas celle d'aujourd'hui), toujours là. En Jour, la date en entier est déjà en haut de la colonne. */
+  function moisL(C) {
+    if (!enPage() || D.n === 1) return "";
+    const l = C[0], f = C[C.length - 1], nom = d => { const n = MOIS[d.getMonth()]; return n[0].toUpperCase() + n.slice(1); };
+    const an = f.getFullYear() !== D.auj.getFullYear() ? " " + f.getFullYear() : "";
+    const t = moisV() || l.getMonth() === f.getMonth() ? nom(l) + an : nom(l) + " – " + nom(f) + an;
+    return `<p class="md-moisl">${t}</p>`;
   }
   /* la ligne ‹ titre › en haut de la fenêtre (cachée sur la page) ; 16/12 : elle suit la vue (Jour, 3 jours, Semaine, Mois), le pincement de « Déplacer » change la vue */
   function ligneSt() {
@@ -1105,6 +1117,7 @@ html body #E#E .md.page>.md-filtres{display:none}
 html body #E#E .md.page .md-menu{left:22px;right:auto;width:min(320px,calc(100% - 44px));transform-origin:0 0}
 html body #E#E .md.page .md-liste{margin:0 12px calc(env(safe-area-inset-bottom,0px) + 90px);padding:0 3px 5px 0;background:none;border:0;border-radius:0;box-shadow:none}   /* 14/12 (D287) : sans le cadre blanc, comme le Planning */
 html body #E#E .md.page .md-st{display:none}
+html body #E#E .md.page .md-moisl{margin:2px 0 0 26px;font:700 17px/22px LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:var(--n9-nuit,#1C2B4B)}
 html body #E#E .md.page .v9r-leg{display:none}
 html body #E#E .md.page .md-ligne.v9r-indice .md-choisi{display:block}
 html body #E#E .md.page .md-sg{padding:0;background:none;border-radius:0}
