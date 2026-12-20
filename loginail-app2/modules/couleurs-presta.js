@@ -46,7 +46,10 @@
   /* au départ, des couleurs bien différentes les unes des autres */
   const ORDRE = [0, 6, 3, 9, 1, 7, 4, 10, 2, 8, 5, 11];
   const deNom = n => { const p = plat(n); let h = 7; for (const ch of p) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h % N; };
-  const rang = n => { const k = M.c[plat(n)]; return Number.isInteger(k) ? k : deNom(n); };
+  /* 20/12 (D356) : une taille (« Pose américaine M », réservée en ligne) prend la couleur de sa prestation (« Pose américaine ») */
+  const mere = n => { try { const t = plat(String(n || "").split(" + ")[0]), l = typeof prestasDuSite === "function" ? prestasDuSite() : [];
+    const p = (l || []).find(x => x && x.tailleDe && plat(x.nom) === t); return p ? p.tailleDe : null; } catch (e) { return null; } };
+  const rang = n => { const k = M.c[plat(n)]; if (Number.isInteger(k)) return k; const m = mere(n); return m && Number.isInteger(M.c[plat(m)]) ? M.c[plat(m)] : deNom(n); };
   const couleur = n => PAL[rang(n)];
 
   /* les rendez-vous perso connus : ceux qu'elle a ajoutés ici + ceux de son Planning (pas les « Fermé… ») */

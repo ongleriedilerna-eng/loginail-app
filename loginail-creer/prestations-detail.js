@@ -5,7 +5,7 @@
    Sans prix = « Sur devis ». Sans typePrix = prix fixe : rien ne change pour les salons déjà en ligne tant que la pro n'y touche pas. */
 (function () {
   const MAX = 140, MAX_PHOTOS = 3;
-  const MOTS = { fr: ["à partir de", "Sur devis"], en: ["from", "Price on request"], it: ["a partire da", "Su preventivo"], es: ["desde", "A consultar"], de: ["ab", "Preis auf Anfrage"] };
+  const MOTS = { fr: ["à partir de", "Sur devis", "à"], en: ["from", "Price on request", "to"], it: ["a partire da", "Su preventivo", "a"], es: ["desde", "A consultar", "a"], de: ["ab", "Preis auf Anfrage", "bis"] };
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const sansPrix = p => p.prix == null || String(p.prix).trim() === "";
   const type = p => sansPrix(p) ? "devis" : p.typePrix === "des" ? "des" : "fixe";
@@ -13,9 +13,13 @@
   const montant = v => { const n = +String(v).replace(",", "."); return (isNaN(n) ? String(v) : (Number.isInteger(Math.round(n * 100) / 100) ? String(Math.round(n)) : (Math.round(n * 100) / 100).toFixed(2).replace(".", ","))) + "\u00a0€"; };
   const prix = (p, l) => { const t = type(p); return t === "devis" ? mots(l)[1] : (t === "des" ? mots(l)[0] + "\u00a0" : "") + montant(p.prix); };
   const duree = m => m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? "\u00a0" + String(m % 60).padStart(2, "0") : ""}`;
-  const meta = (p, l) => (+p.duree ? duree(+p.duree) + " · " : "") + prix(p, l);
+  /* 20/12 (D356) : une prestation « Par taille » (tailles : [{ n, prix, duree }]) : « 1 h 30 à 2 h · à partir de 55 € » */
+  const dureeDe = (p, l) => { const T = Array.isArray(p.tailles) ? p.tailles.map(t => +t.duree).filter(x => x > 0) : [];
+    if (T.length > 1 && Math.min(...T) !== Math.max(...T)) return duree(Math.min(...T)) + "\u00a0" + mots(l)[2] + " " + duree(Math.max(...T));
+    return +p.duree ? duree(+p.duree) : ""; };
+  const meta = (p, l) => { const d = dureeDe(p, l); return (d ? d + " · " : "") + prix(p, l); };
   const metaHtml = (p, l) => {
-    const t = type(p), d = +p.duree ? `<span class="prd-m">${duree(+p.duree)} · </span>` : "";
+    const t = type(p), dd = dureeDe(p, l), d = dd ? `<span class="prd-m">${dd} · </span>` : "";
     return d + (t === "devis" ? esc(mots(l)[1]) : (t === "des" ? `<span class="prd-d">${esc(mots(l)[0])}&nbsp;</span>` : "") + esc(montant(p.prix)));
   };
   /* seulement de vraies adresses d'images : jamais de code glissé dans une adresse */
