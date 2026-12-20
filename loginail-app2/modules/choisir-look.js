@@ -71,7 +71,7 @@
   const PLUS = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   const CAD = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
   const GLOBE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5s1.1-6.1 3.5-8.5z"/></svg>';
-  const CRAYON = '<svg class="cl-cr" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/></svg>';
+  const CRAYON = '<svg class="cl-cr" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/></svg>';
   const CHEV = '<svg class="v9l-chev" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l6 6-6 6"/></svg>';
   const fondStyle = u => u ? ` style="background-image:${esc(u).replace(/&#39;/g, "'")}"` : "";
   /* une case : o = { k: "pret" | "moi" | "sur", n, t, q, base } */
@@ -171,7 +171,7 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
 .cl-f .cl-ren{display:inline-flex;align-items:center;justify-content:center;gap:7px;max-width:100%;margin:12px auto 0;padding:4px 10px;min-height:36px;border:0;border-radius:12px;background:none;cursor:pointer;font:600 19px/1.25 Jost,sans-serif;color:${C};-webkit-tap-highlight-color:transparent}
 .cl-f .cl-ren:active{background:${Cx(8)}}
 .cl-f .cl-ren .tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cl-f .cl-ren .cl-cr{flex:none;opacity:.5}
+.cl-f .cl-ren .cl-cr{flex:none;box-sizing:content-box;padding:6px;border-radius:50%;background:${Cx(8)}}
 .cl-nomv{position:absolute;inset:0;z-index:130;background:rgba(20,16,18,0);transition:background .2s}
 .cl-nomv.on{background:rgba(20,16,18,.3)}
 .cl-nomf{position:absolute;left:50%;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 64px);width:min(300px,calc(100% - 40px));transform:translate(-50%,0) scale(1.06);opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.32,.72,0,1);padding:18px 16px 0;border-radius:18px;background:#fff;text-align:center;box-shadow:0 20px 40px -18px rgba(20,16,18,.5);overflow:hidden}
