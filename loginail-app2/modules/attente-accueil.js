@@ -202,6 +202,7 @@
     const b = e.target.closest && e.target.closest("#E [data-aa]"); if (!b || !b.closest('.vue[data-p="acc"]')) return;
     e.stopPropagation(); if (b.dataset.aa !== "sms") e.preventDefault();
     if (b.dataset.aa === "voir") { const v = document.createElement("button"); v.type = "button"; v.hidden = true; v.setAttribute("data-atp", "voir");
+      if (b.classList.contains("aa-plus")) v.setAttribute("data-att-tout", "");   /* 20/12 : « Voir les N autres » = la liste entière, en grand (v9-clientes.js) */
       (b.closest(".vue") || document.getElementById("E")).appendChild(v); v.click(); v.remove(); return; }
     const k = b.dataset.aa === "non" ? "non|" + b.dataset.k : b.dataset.k;
     try { localStorage.setItem(CLE, JSON.stringify(vues().filter(x => x !== k).concat(k).slice(-80))); } catch (x) {}
