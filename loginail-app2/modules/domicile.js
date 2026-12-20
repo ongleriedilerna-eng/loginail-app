@@ -1,4 +1,4 @@
-/* ===== 20/12 (D359, Marie : « je me déplace à domicile… un rayon de kilomètres… qu'on puisse la voir en prenant la réservation », puis « Oui, code-le ») =====
+/* ===== 20/12 (D360, Marie : « je me déplace à domicile… un rayon de kilomètres… qu'on puisse la voir en prenant la réservation », puis « Oui, code-le ») =====
    Maquette validée : http://192.168.1.13:8792/domicile-2012.html
    · Mon site › Adresse : « Je me déplace à domicile » (interrupteur), « Jusqu'à » 2 à 50 km autour du salon, « Frais de déplacement » en €.
      Enregistré dans sites.donnees.domicile {on, km, frais} (contenu.js). La POSITION du salon ne va jamais dans le site (adresse cachée, sql/54) :
