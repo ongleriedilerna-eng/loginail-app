@@ -559,7 +559,7 @@ function feuilleSalon() {
   const p = S.profil;
   /* 17/12 (Marie : « Mon salon et Le salon, c'est trop similaire ; mets Mon salon à l'intérieur de Le salon ») : UNE fenêtre « Le salon » =
      la photo du salon en haut (modules/photos.js, PH2_BLOC) + prénom, nom du salon, ville, téléphone. */
-  ouvre(`<h3>Le salon</h3>${window.PH2_BLOC ? PH2_BLOC("salon") : ""}<div class="form" style="margin-top:12px"><label>Mon prénom<input id="s-p" value="${esc(p.prenom)}"></label><label>Nom du salon<input id="s-s" value="${esc(p.nom_salon)}"></label>
+  ouvre(`<h3>Le salon</h3>${window.PH2_BLOC ? PH2_BLOC("salon") : ""}<div class="form" style="margin-top:12px"><label>Mon prénom<input id="s-p" value="${esc(p.prenom)}"></label><label>Nom du salon<input id="s-s" value="${esc((S.site && (brouillon() || {}).nom) || p.nom_salon)}"></label>
     <label>Téléphone<input id="s-t" value="${esc(p.telephone)}" inputmode="tel"></label><label>Ville<input id="s-v" value="${esc(p.ville)}"></label></div><button class="btn" data-a="salon-ok">Enregistrer</button>`);
 }
 function feuillePrestas() {
@@ -927,7 +927,16 @@ E.addEventListener("click", async ev => {
       if (error) return /duplicate|unique/i.test(error.message) ? dit("Cette adresse est déjà prise") : oups(error); S.site = data; ferme(); rendu(); dit("Ton site est en ligne ✓"); }
     else if (k === "salon") feuilleSalon();
     else if (k === "salon-ok") { const v = { prenom: $("#s-p", E).value.trim() || null, nom_salon: $("#s-s", E).value.trim() || null, telephone: $("#s-t", E).value.trim() || null, ville: $("#s-v", E).value.trim() || null };
-      const { data, error } = await sb.from("profils").update(v).eq("id", S.user.id).select().single(); if (error) return oups(error); S.profil = data; ferme(); rendu(); dit("C’est enregistré ✓"); }
+      const avant = S.profil || {};
+      const { data, error } = await sb.from("profils").update(v).eq("id", S.user.id).select().single(); if (error) return oups(error); S.profil = data;
+      /* 20/12 (Marie : « dans Salon, si je l'écris en petit, il faut que ce soit petit ; si je l'écris en grand, en grand ») : ce qu'elle tape ici
+         va AUSSI sur son site, EXACTEMENT comme elle l'a écrit (avant : seulement dans sa fiche, le site gardait le nom de Google, « DILERNA »).
+         Le nom : toujours ; prénom, ville, téléphone : seulement ceux qu'elle vient de changer. Le brouillon part en ligne tout seul (pousseSite). */
+      const b = S.site && brouillon(); if (b) { let ch = false; const met = (k, x) => { if (x && b[k] !== x) { b[k] = x; ch = true; } };
+        met("nom", v.nom_salon); if (v.prenom !== (avant.prenom || null)) met("prenom", v.prenom);
+        if (v.ville !== (avant.ville || null)) met("ville", v.ville); if (v.telephone !== (avant.telephone || null)) met("telephone", v.telephone);
+        if (ch) localStorage.setItem("loginail-brouillon", JSON.stringify(b)); }
+      ferme(); rendu(); dit("C’est enregistré ✓"); }
     else if (k === "prestas") feuillePrestas();
     else if (k === "presta") feuillePresta(a.dataset.id || null);
     else if (k === "presta-ok") { const nom = $("#p-n", E).value.trim(); if (!nom) return dit("Écris le nom"); const d = $(".chip.on[data-nd]", E);
