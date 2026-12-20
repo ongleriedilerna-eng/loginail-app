@@ -61,7 +61,7 @@ html body #E#E#E#E .vue[data-p="ag"] .av-g .av-b.av-enl::after{display:none!impo
   document.head.appendChild(st);
 
   function grand(u, prenom) {
-    const g = document.createElement("div"); g.className = "pm-g"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-label", "Son modèle");
+    const g = document.createElement("div"); g.className = "pm-g"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-label", "Sa photo");
     g.innerHTML = `<button type="button" aria-label="Fermer">×</button><img alt=""><p><b></b>Envoyé en réservant sur ton site. Toi seule le vois ; il s'efface 30 jours après le rendez-vous.</p>`;
     g.querySelector("img").src = u; g.querySelector("img").alt = `Le modèle envoyé par ${prenom}`; g.querySelector("b").textContent = `Le modèle de ${prenom}`;
     document.body.appendChild(g); requestAnimationFrame(() => g.classList.add("on"));
@@ -81,8 +81,8 @@ html body #E#E#E#E .vue[data-p="ag"] .av-g .av-b.av-enl::after{display:none!impo
     const ch = await chemin(r), u = ch && await lien(ch); enCours = null;
     if (!u || !f.isConnected || f.querySelector(".pm-c")) return;
     const prenom = (r.clientes && r.clientes.prenom) || "ta cliente";
-    const c = document.createElement("button"); c.className = "pm-c"; c.type = "button"; c.setAttribute("aria-label", `Voir le modèle de ${prenom}`);
-    c.innerHTML = `<img alt=""><span><b>Son modèle</b><small>Photo envoyée en réservant</small></span><i aria-hidden="true"></i>`;
+    const c = document.createElement("button"); c.className = "pm-c"; c.type = "button"; c.setAttribute("aria-label", `Voir la photo de ${prenom}`);
+    c.innerHTML = `<img alt=""><span><b>Sa photo</b><small>Envoyée en réservant</small></span><i aria-hidden="true"></i>`;
     c.querySelector("img").src = u;
     c.addEventListener("click", e => { e.stopPropagation(); grand(u, prenom); });
     box.parentNode.insertBefore(c, box);
