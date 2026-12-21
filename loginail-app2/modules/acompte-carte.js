@@ -73,13 +73,19 @@
     if (a.disabled) return;
     const k = a.dataset.ac;
     if (k === "relier") {
-      /* la fenêtre s'ouvre pendant le toucher, sinon l'iPhone la bloque */
-      const w = window.open("about:blank", "_blank");
+      /* 21/12 (Marie : « il faut que ça marche » dans l'appli iPhone) : dans l'appli, la page Stripe s'ouvre PAR-DESSUS
+         Loginail (fenêtre Safari intégrée, bouton OK pour revenir) : window.open ne marche pas dans l'appli.
+         Dans Safari, la fenêtre s'ouvre pendant le toucher, sinon l'iPhone la bloque. */
+      const NAV = window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.Browser;
+      const w = NAV ? null : window.open("about:blank", "_blank");
       a.disabled = true; a.textContent = "Un instant…";
       try {
         const { url } = await appelle({ action: "relier" });
         if (!/^https:\/\/([a-z0-9-]+\.)*stripe\.com\//.test(url || "")) throw new Error("adresse");
-        if (w) { w.opener = null; w.location.href = url; } else window.open(url, "_blank", "noopener");
+        if (NAV) {
+          try { NAV.removeAllListeners?.(); NAV.addListener?.("browserFinished", () => { if (document.querySelector("[data-ac-bloc]")) lit(); }); } catch (e) {}
+          await NAV.open({ url, presentationStyle: "popover" });
+        } else if (w) { w.opener = null; w.location.href = url; } else window.open(url, "_blank", "noopener");
         C = Object.assign({}, C, { relie: true }); pose();
       } catch (e) { if (w) w.close(); pose(); dit("Stripe ne s’est pas ouvert. Réessaie."); }
     } else if (k === "carte") {
