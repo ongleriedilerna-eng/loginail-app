@@ -14,7 +14,7 @@
   /* 15/12 (D297, maquette site/idees/acompte-paypal-1512) : « Ta cliente paie avec » : carte (Stripe, D97), son lien PayPal, ou pas en ligne.
      PayPal.me : seulement des lettres et des chiffres (20 au plus) ; on accepte le lien collé en entier. */
   const nomPaypal=v=>String(v||"").trim().replace(/^(https?:\/\/)?(www\.)?paypal\.me\//i,"").replace(/[/?#].*$/,"").trim();
-  const PAY=[["carte","Carte ou Apple Pay","Confirmé tout seul. L’argent arrive sur ta banque."],
+  const PAY=[["carte","Carte ou Apple Pay","Confirmé tout seul. Tu crées ton compte Stripe gratuit, puis l’argent arrive sur ta banque."],
     ["paypal","Mon lien PayPal","L’argent arrive sur ton PayPal. Tu confirmes toi-même."],
     ["salon","Pas d’acompte en ligne","Tu t’arranges avec ta cliente (virement, espèces…)."]];
   const choixPaiement=r=>{const m=PAY.some(x=>x[0]===r.paiement)?r.paiement:"salon";
