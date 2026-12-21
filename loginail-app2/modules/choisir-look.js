@@ -224,6 +224,7 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
 .cl-ap .ph.ok .cl-att,.cl-ap .ph.rate .cl-att{animation:none;visibility:hidden}
 @keyframes cl-tourne{to{transform:rotate(1turn)}}
 .cl-voile.cache{visibility:hidden;pointer-events:none!important;background:transparent!important}
+.cl-grandit .ms2-grand.ms2-glisse{opacity:0}
 @media (prefers-reduced-motion:reduce){.cl-att{animation-duration:2s}}
 .cl-ap .tps{position:absolute;left:8px;bottom:8px;z-index:2;padding:3px 8px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font:500 11px Jost,sans-serif}
 .cl-f b.ti{display:block;margin-top:12px;font:600 19px/1.25 Jost,sans-serif;color:${C}}
@@ -385,6 +386,43 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
       if (!aJour(p)) { if (!enCharge()) charge(); return; }
       if (p.montre === "" && !p.rate) { if (p.vivant) ecrire(p, { loginail: "look-pause", on: true }); return; }
       montre(p, "", { k: "sur" }); }, 450); };
+  /* ---------- 21/12 (Marie : « Ton site arrive, ça donne pas envie d'attendre » ; choix B « Ton look grandit », « faut que ça arrive direct en bonne qualité ») ----------
+     « Modifier » = son site, déjà vivant dans la photo de la fenêtre, grandit jusqu'à tout l'écran. Ce n'est pas une image agrandie : c'est la page
+     elle-même, posée tout de suite à sa vraie taille puis montrée réduite et qui s'agrandit (transform + clip-path) : elle reste nette du début à la fin.
+     Pendant ce temps Personnaliser se charge dessous, invisible ; dès qu'il montre son site (« studio-pret »), la photo s'efface et la fenêtre
+     se range sans bouger. Plus d'écran « Ton site arrive… » sur ce chemin. Son site pas encore là dans la photo = comme avant. */
+  const ESS = "cubic-bezier(.32,.72,0,1)";   /* la courbe des fenêtres d'iOS */
+  let grand = null;
+  const grandit = (a, ouvrir) => {
+    const p = a.p, f = a.fen.f, ph = p && p.ph, v = p && p.cadre;
+    if (grand || !ph || !v || !ph.isConnected || p.rate || !v.classList.contains("vu")) { a.fen.fermer(); fermeTous(); return ouvrir(); }
+    const voile = p.voile, er = voile.getBoundingClientRect(), fr = f.getBoundingClientRect(), r0 = ph.getBoundingClientRect();
+    const W = er.width, H = er.height, s = r0.width / W, k = W / 393, D = moins.matches ? 0 : 520;
+    voile.style.pointerEvents = "none";
+    /* la place de la photo reste prise : la fenêtre ne bouge pas pendant que la photo grandit */
+    const garde = document.createElement("span"); garde.style.cssText = `display:block;width:${r0.width}px;height:${r0.height}px;margin:6px auto 0`; ph.before(garde);
+    ph.style.cssText = `position:absolute;left:${er.left - fr.left}px;top:${er.top - fr.top}px;width:${W}px;height:${H}px;margin:0;border-radius:0;box-shadow:none;z-index:3;transform-origin:0 0`;
+    v.style.height = Math.round(H / k) + "px"; v.style.transform = `scale(${k})`;
+    const autres = [...f.children].filter(n => n !== ph && n !== garde);
+    const anims = [
+      ph.animate([{ transform: `translate(${r0.left - er.left}px,${r0.top - er.top}px) scale(${s})`, clipPath: `inset(0px 0px ${Math.max(0, H - r0.height / s)}px 0px round ${24 / s}px)` },
+                  { transform: "translate(0px,0px) scale(1)", clipPath: "inset(0px 0px 0px 0px round 0px)" }], { duration: D, easing: ESS, fill: "both" }),
+      f.animate([{ backgroundColor: "#fff" }, { backgroundColor: "rgba(255,255,255,0)" }], { duration: D * .5, fill: "forwards" }),
+      ...autres.map(n => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D * .35, fill: "forwards" }))];
+    document.documentElement.classList.add("cl-grandit");   /* Personnaliser se charge dessous sans se montrer */
+    fermeTous(); ouvrir();
+    const g = grand = { fait: 0 };
+    const fini = () => { if (g.fait) return; g.fait = 1; clearTimeout(t);
+      document.documentElement.classList.remove("cl-grandit");
+      const fin = ph.animate([{ opacity: 1 }, { opacity: 0 }], { duration: moins.matches ? 0 : 220, fill: "forwards" });
+      const range = () => a.fen.fermer(() => { anims.concat(fin).forEach(x => x.cancel()); ph.style.cssText = ""; garde.remove(); mesure(p); if (grand === g) grand = null; });
+      fin.onfinish = range; fin.oncancel = range; };
+    g.fini = fini;
+    const t = setTimeout(fini, 9000);   /* Personnaliser trop lent : on le montre quand même */
+  };
+  addEventListener("message", m => { if (!grand || m.origin !== SITEO || !m.data || m.data.loginail !== "studio-pret") return;
+    const fr = document.querySelector(".ms2-glisse iframe"); if (fr && m.source !== fr.contentWindow) return;
+    setTimeout(grand.fini, 250); });   /* le temps que l'attente de Personnaliser parte */
   /* le design de son site avec ce look (look tout prêt : demandé à l'aperçu, qui l'a posé sur son vrai site) */
   const designDe = a => new Promise(ok => { const p = a.p; if (!p || !p.cadre || prep !== p) return ok(null); const fn = br => ok(br ? prend(br) : null); p.attend.push(fn);
     ecrire(p, { loginail: "look-garde" });
@@ -417,11 +455,11 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
       const s = await designDe(a); if (!s) { oui.classList.remove("att"); oui.textContent = "Le mettre sur mon site"; return mot("Réessaie dans un instant"); }
       a.fen.fermer(); fermeTous(); metSurSite(s, { t: o.n, base: o.n, pret: true }); };
     f.querySelector(".mod").onclick = async () => { const m = f.querySelector(".mod");
-      if (o.k === "sur") { a.fen.fermer(); fermeTous(); return personnaliser({ k: "sur" }, null); }
-      if (o.k === "moi") { a.fen.fermer(); fermeTous(); return personnaliser({ k: "moi", id: x.id, t: x.t, base: x.base }, x.s); }
+      if (o.k === "sur") return grandit(a, () => personnaliser({ k: "sur" }, null));
+      if (o.k === "moi") return grandit(a, () => personnaliser({ k: "moi", id: x.id, t: x.t, base: x.base }, x.s));
       m.classList.add("att"); m.textContent = "Un instant…";
       const s = await designDe(a); if (!s) { m.classList.remove("att"); m.textContent = "Modifier"; return mot("Réessaie dans un instant"); }
-      a.fen.fermer(); fermeTous(); personnaliser({ k: "pret", t: o.n, base: o.n }, s); };
+      grandit(a, () => personnaliser({ k: "pret", t: o.n, base: o.n }, s)); };
     const ren = f.querySelector(".cl-ren"); if (ren) ren.onclick = () => renomme(x.id, nt => { a.nom = nt; ren.querySelector(".tn").textContent = nt; ren.setAttribute("aria-label", "Changer le nom : " + nt); });
     const sup = f.querySelector(".sup"); if (sup) sup.onclick = () => { a.fen.fermer();
       const d = lit(), garde = clone({ looks: d.looks || [], looksCaches: d.looksCaches || [] });
