@@ -12,7 +12,15 @@
        « Tes dispos en story » : l'appli → « Partager en story » → le menu de partage → un faux Instagram où la story est postée → une réservation arrive.
        « Ajoute ta 1re cliente » (« À toi ») : ENLEVÉ (Marie 02/12 : « on va pas le mettre »).
    Rien n'est touché dans premiere-ouverture.js (D170) : on attend « loginail-pret » (son Accueil est chargé).
-   Essais : ?parcours (nouvelle pro, salon d'essai vide) ; ?visite = la montrer quand même ; ?visite=6 = commencer à l'étape 6. */
+   Essais : ?parcours (nouvelle pro, salon d'essai vide) ; ?visite = la montrer quand même ; ?visite=3 = commencer à l'écran 3.
+   21/12 nuit (D384, la suite — Marie : « le tour de l'appli, il existe déjà […] faut le mettre. Et je pense qu'il faut même l'améliorer »,
+   « je veux que ce soit hyper simple d'utilisation et qu'elle se perde pas. Qu'elle se dise pas, oulala, il y a trop de trucs ») :
+   LE TOUR EN 5 ÉCRANS, un par rond du bas (12 avant) : Ta journée · Ton planning (le geste de pincer, montré) · Tu te souviens de tout
+   · Ton site, à ton image · Tes règles. Dans la bulle : 5 points (où elle en est) et un vrai bouton « Suivant » (« Terminer » au dernier) ;
+   une croix en haut à droite pour sortir ; toucher la gauche de l'écran = l'écran d'avant, ailleurs = la suite (comme une story, passée à la main).
+   Les 7 écrans enlevés (place libérée, elles devraient revenir, réservation de la nuit, liste d'attente, dispos par message, SMS de rappel,
+   dispos en story) restent dessinés dans les fausses pages ; leurs animations (JOUE) ne servent plus : à enlever quand Marie a validé.
+   Le tour est proposé par la carte « On te fait visiter ? » en haut de l'Accueil (la-suite.js) ; « fait » = elle est allée au bout. */
 (function () {
   const IMG = "loginail-app2/bienvenue/", VIMG = "loginail-app2/visite/";
   const FOND = "https://loginail.fr/loginail-site/fonds-img/noeuds-bleus.webp";
@@ -31,6 +39,13 @@
     try { sb.auth.updateUser({ data: { visite_vue: true } }).catch(() => {}); } catch (e) {}
   };
   /* « Revoir la visite » reste sur l'Accueil ses 7 premiers jours */
+  /* 21/12 nuit : le tour est « fait » quand elle est allée au bout (la croix ne compte pas) : la carte de l'Accueil s'en va (la-suite.js) */
+  const CLT = () => "loginail-tour-" + uid();
+  const tourFait = () => !!(S.user && S.user.user_metadata && S.user.user_metadata.tour_fait) || (() => { try { return !!MEM.getItem(CLT()); } catch (e) { return false; } })();
+  const noteTour = () => { if (tourFait()) return; try { MEM.setItem(CLT(), "1"); } catch (e) {}
+    if (!S.user || window.SB_DEMO) return;
+    S.user.user_metadata = Object.assign({}, S.user.user_metadata, { tour_fait: true });
+    try { sb.auth.updateUser({ data: { tour_fait: true } }).catch(() => {}); } catch (e) {} };
   const recente = () => { try { const t = +MEM.getItem(CLE()); return t > 1 && Date.now() - t < 7 * 864e5; } catch (e) { return false; } };
   /* 03/12 : les « Cliente d'exemple » (exemples.js) ne comptent pas */
   const neuve = () => !(S.clientes || []).some(c => !c.exemple) && !((S.tous || []).concat(S.rdv || [])).some(r => r.cliente_id && !r.exemple);
@@ -59,7 +74,7 @@
 #E .vis.vz-part{animation:vis-part .3s ease both}
 @keyframes vis-part{to{opacity:0}}
 @keyframes vis-fondu{from{opacity:0}}
-#E .vis-main{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:max(62px,calc(env(safe-area-inset-top) + 40px)) 22px 60vh;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;transition:transform .5s cubic-bezier(.2,.8,.2,1);
+#E .vis-main{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:max(62px,calc(env(safe-area-inset-top) + 54px)) 22px 60vh;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;transition:transform .5s cubic-bezier(.2,.8,.2,1);
  background:radial-gradient(260px 200px at 88% 3%,var(--v-h1,#F2D7D6),transparent 70%),radial-gradient(240px 230px at 0% 42%,var(--v-rose,#F5E6E4),transparent 70%),radial-gradient(300px 250px at 100% 96%,var(--v-h1,#F2D7D6),transparent 70%),var(--v-c,#F4EFEB)}
 #E .vis-main::-webkit-scrollbar{display:none}
 #E .vis .vz-page{display:none}#E .vis .vz-page.vz-on{display:block;animation:vis-fondu .3s ease both}
@@ -291,6 +306,39 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
 @media (max-height:640px){#E .vis .vz-reg .ligne:nth-child(3),#E .vis .vz-reg .ligne:nth-child(4){display:none}}
 @media (max-height:640px){#E .vis-bulle h2{font-size:19px}#E .vis-bulle p{font-size:14px}}
 @media (max-height:600px){#E .vis-bulle h2{font-size:18px}#E .vis .vz-img{width:116px}#E .vis .vz-st-haut{display:none}#E .vis .vz-studio{padding-top:8px}#E .vis .vz-st-tel{width:96px;height:146px}}
+/* 21/12 nuit : le tour en 5 écrans. Dans la bulle : où elle en est (5 points) et le bouton ; la croix en haut à droite */
+#E .vis-bas{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+#E .vis-pts{display:flex;align-items:center;gap:6px;padding-left:8px}
+#E .vis-pts i{width:7px;height:7px;border-radius:7px;background:rgba(255,255,255,.34);transition:width .25s cubic-bezier(.23,1,.32,1),background-color .25s cubic-bezier(.23,1,.32,1)}
+#E .vis-pts i.on{width:20px;background:#fff}
+#E .vis-suiv{pointer-events:auto;flex:none;height:44px;min-width:116px;padding:0 20px;border:0;border-radius:22px;background:#fff;color:#1C2B4B;font:500 16px Jost,system-ui,sans-serif;cursor:pointer;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+#E .vis-suiv:active{transform:scale(.97)}
+#E .vis-x{position:absolute;z-index:12;top:max(12px,calc(env(safe-area-inset-top) + 6px));right:14px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+#E .vis-x::before{content:"";position:absolute;inset:-6px}
+#E .vis-x:active{transform:scale(.92)}
+/* Ton planning : deux doigts se rapprochent, la semaine devient le mois ; ils s'écartent, la semaine revient (comme le vrai geste, pincer-vues.js) */
+#E .vis [data-e="e-sem"]{position:relative;overflow:hidden;border-radius:18px}
+#E .vis [data-e="e-sem"] .av-g{transform-origin:50% 45%;transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .3s cubic-bezier(.23,1,.32,1)}
+#E .vis [data-e="e-sem"].vz-pm .av-g{transform:scale(.75);opacity:0}
+#E .vis .vz-mois{position:absolute;inset:0;z-index:3;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:30px repeat(var(--r,5),1fr);padding:0 4px 4px;background:var(--v-carte,#fff);border-radius:inherit;pointer-events:none;opacity:0;transform:scale(1.18);transform-origin:50% 45%;transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .3s cubic-bezier(.23,1,.32,1)}
+#E .vis [data-e="e-sem"].vz-pm .vz-mois{opacity:1;transform:none}
+#E .vis .vz-mois small{align-self:center;text-align:center;font:400 11px Jost,sans-serif;color:#8A93A6}
+#E .vis .vz-mois span{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:6px;border-top:1px solid #E8EDF3;font:400 15px/1 Jost,sans-serif;color:#1C2B4B}
+#E .vis .vz-mois span.h{color:#C3C9D4}
+#E .vis .vz-mois span b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:400}
+#E .vis .vz-mois span.auj b{background:#1C2B4B;color:#fff;font-weight:500}
+#E .vis .vz-mois span i{display:flex;gap:2px;height:4px}
+#E .vis .vz-mois span i u{width:4px;height:4px;border-radius:50%;background:#8E9CB8}
+#E .vis .vz-dg{position:absolute;z-index:4;left:50%;top:45%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(34,53,91,.2);border:2px solid rgba(34,53,91,.5);box-shadow:0 6px 16px -6px rgba(34,53,91,.5);pointer-events:none;opacity:0;transition:transform .6s cubic-bezier(.77,0,.175,1),opacity .25s cubic-bezier(.23,1,.32,1)}
+#E .vis .vz-dg1{transform:translate(-62px,58px)}#E .vis .vz-dg2{transform:translate(62px,-58px)}
+#E .vis .vz-d1 .vz-dg{opacity:1}
+#E .vis .vz-d2 .vz-dg1{transform:translate(-24px,22px)}#E .vis .vz-d2 .vz-dg2{transform:translate(24px,-22px)}
+/* la vraie barre rapetisse quand une page défile juste après un toucher (apple.js, « bas-petit ») : pas celle du tour, qui garde sa taille et n'a pas de contour */
+html body #E.bas-petit:not(.fe) .vis nav.ong.o1.o1{transform:none!important}
+html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transparent!important}
+@media (max-height:640px){#E .vis-bas{margin-top:8px}#E .vis-suiv{height:40px;min-width:104px;font-size:15px}
+  #E .vis [data-e="e-notes"] .vz-fid{display:none}   /* petit iPhone : la bulle a maintenant son bouton, la fiche s'arrête à « Sa vie » */
+  #E .vis .vz-reg .ligne:nth-child(5){display:none}}
 @media (prefers-reduced-motion:reduce){#E .vis *,#E .vis{transition:none!important;animation:none!important}}`;
   document.head.appendChild(st);
 
@@ -369,6 +417,18 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
   }
 
   /* ---------- la fausse page : les vrais morceaux de l'appli, déjà remplis ---------- */
+  /* 21/12 nuit : la fausse vue Mois (comme la vraie : les lettres, les numéros, les petits points des rendez-vous), posée sur la semaine */
+  function mois(dL) {
+    const a = auj(), d1 = new Date(dL.getFullYear(), dL.getMonth(), 1), deb = plus(d1, -((d1.getDay() + 6) % 7)), lunS = plus(dL, -((dL.getDay() + 6) % 7));
+    const fin = new Date(dL.getFullYear(), dL.getMonth() + 1, 0), n = Math.ceil((Math.round((fin - deb) / 864e5) + 1) / 7);
+    let h = ["L", "M", "M", "J", "V", "S", "D"].map(l => `<small>${l}</small>`).join("");
+    for (let k = 0; k < n * 7; k++) {
+      const d = plus(deb, k), hors = d.getMonth() !== dL.getMonth(), dim = d.getDay() === 0, sem = d >= lunS && d < plus(lunS, 7);
+      const pts = hors || dim ? 0 : sem ? (SEM[(d.getDay() + 6) % 7] || []).length : (d.getDate() * 7 + d.getDay()) % 5;
+      h += `<span class="${hors || dim ? "h" : ""}${+d === +a ? " auj" : ""}"><b>${d.getDate()}</b><i>${"<u></u>".repeat(Math.min(4, pts))}</i></span>`;
+    }
+    return `<div class="vz-mois" style="--r:${n}">${h}</div>`;
+  }
   function fausse() {
     const a = auj();
     KM = (document.getElementById("E").offsetHeight || innerHeight) < 640 ? .24 : .45;
@@ -406,7 +466,7 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
   <div class="v-haut v-haut-ag"><div class="tete av-tete"><div><h1><span class="av-titre"><span>Semaine</span></span></h1></div></div>
    <div class="nav-sem av-ng"><button tabindex="-1">‹</button><span><b>${Gd(ML[dL.getMonth()])}</b><small>${W.lun.getDate()} ${ML[W.lun.getMonth()].slice(0, 4)}. – ${W.fin.getDate()} ${ML[W.fin.getMonth()].slice(0, 4)}.</small></span><button tabindex="-1">›</button></div></div>
   <div class="k">${W.n} rendez-vous cette semaine</div>
-  <div data-e="e-nuit"><div class="vz-notif vz-n1"><span class="vz-logo"><img src="loginail-app2/icone.png" alt=""></span><span class="vz-t"><small>LOGINAIL · CETTE NUIT, 23:14</small><b>Nouvelle réservation sur ton site</b><span>Léa · Remplissage · ${JL[dL.getDay()]} 10 h</span></span></div>${W.html}</div>
+  <div data-e="e-nuit"><div class="vz-notif vz-n1"><span class="vz-logo"><img src="loginail-app2/icone.png" alt=""></span><span class="vz-t"><small>LOGINAIL · CETTE NUIT, 23:14</small><b>Nouvelle réservation sur ton site</b><span>Léa · Remplissage · ${JL[dL.getDay()]} 10 h</span></span></div><div data-e="e-sem">${W.html}${mois(dL)}<b class="vz-dg vz-dg1"></b><b class="vz-dg vz-dg2"></b></div></div>
   <div data-e="e-att"><div class="vz-at">
     <div class="vz-at-h"><b>Samedi 14:00</b><span>Remplissage</span></div>
     <div class="vz-at-slot"><div class="vz-at-p vz-clara"><span class="vz-av">C</span><b>Clara</b><small>a annulé</small></div><span class="vz-tampon">ANNULÉ</span><div class="vz-at-p vz-sarah"><span class="vz-av">S</span><b>Sarah</b><small>prend sa place</small></div></div>
@@ -464,7 +524,7 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
     <span class="vz-cote">Côté cliente</span></div>
   <div class="vz-ig-bas"><span class="vz-ig-p1"><i></i>Ta story</span><span class="vz-ig-p2">Amies proches</span><span class="vz-ig-msg">Envoyer un message</span><span class="vz-ig-coeur">${IC.coeur}</span></div>
   <b class="vz-doigt"></b></div></div>
-<div class="vis-trou"></div><div class="vis-capte" role="button" aria-label="Suite"></div><div class="vis-bulle" aria-live="polite"><h2></h2><p></p></div>`;
+<div class="vis-trou"></div><div class="vis-capte" role="button" aria-label="Suite"></div><button class="vis-x" type="button" aria-label="Fermer la visite"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="vis-bulle" aria-live="polite"><h2></h2><p></p><div class="vis-bas"><span class="vis-pts" aria-hidden="true">${"<i></i>".repeat(ET.length)}</span><button class="vis-suiv" type="button">Suivant</button></div></div>`;
   }
 
   /* ---------- les 9 étapes : [page, partie, titre, phrase] ---------- */
@@ -473,23 +533,21 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
      on éclaire SON rond dans la barre du bas (« nav-… ») et le doigt le touche ; puis ce qu'il y a dedans. Les dispos par message
      passent avec le Planning (on ne revient plus en arrière). Phrases réécrites : ce qu'elle vit, sans mot technique. */
   const NOMS = { acc: "Accueil", ag: "Planning", cl: "Clientes", si: "Mon site", re: "Réglages" };
+  /* 21/12 nuit : 5 écrans, un par rond du bas (les phrases de Marie, validées le 01/12 et le 19/12 ; « Ton planning » est nouvelle : le geste de pincer) */
   const ET = [
-    /* 19/12 soir (Marie : « pour l'Accueil tu montres un seul truc, il y a pas que le carré de ta journée, genre la place qui s'est libérée ») */
-    ["acc", "e-jour", "Ta prochaine cliente", "Qui arrive, et dans combien de temps. Tu l’appelles ou tu lui écris d’un toucher."],
-    ["acc", "e-auj", "Ta journée", "Combien de clientes, ce que tu encaisses, et à quelle heure tu finis."],
-    ["acc", "e-libre", "Une place s’est libérée", "Une cliente annule ? Un toucher, et la place part dans ta story."],
-    ["acc", "e-revenir", "Elles devraient revenir", "Celles dont le remplissage approche. Un toucher pour leur proposer un rendez-vous."],
-    ["ag", "e-nuit", "Les réservations arrivent seules", "Une cliente réserve sur ton site, même à 23 h : c’est déjà dans ton planning."],
-    ["ag", "e-att", "Ta liste d’attente", "Une cliente annule ? Celle qui attendait prend sa place."],
-    ["ag", "e-md", "Tes dispos par message", "Tu touches tes heures libres…"],
+    ["acc", "e-jour+e-auj", "Ta journée", "Qui arrive, ce que tu encaisses, et à quelle heure tu finis."],
+    ["ag", "e-sem", "Ton planning", "Pince avec deux doigts : le jour, la semaine, le mois."],
     ["cl", "e-notes", "Tu te souviens de tout", "Son métier, son chat, son café : un toucher, c’est noté."],
-    ["cl", "e-sms", "Plus de lapins", "La veille, <b>le SMS de rappel part tout seul</b>."],
     ["si", "e-site", "Ton site, à ton image", "En-tête, fond, écriture, charms : touche, ça change sur ton site."],
-    ["si", "e-story", "Tes dispos en story", "Un toucher : l’image de ta story est enregistrée."],
-    ["re", "e-reg", "Tes règles", "Acompte, rappels, fidélité : tu choisis."]].map(e => e.map(s => s.replace(/ ([:?!])/g, " $1")));
+    ["re", "e-reg", "Tes règles", "Acompte, rappels, fidélité : tu choisis."]].map(e => e.map(s => s.replace(/ ([:?!])/g, " $1")));
 
   let V = null;   /* la visite ouverte : { o (le calque), n (l'étape), cible (partie éclairée si autre que celle de l'étape), mins, boucle } */
   const q = s => V.o.querySelector(s), qa = s => [...V.o.querySelectorAll(s)];
+  /* une partie éclairée peut en réunir deux (« a+b ») ; sur un petit écran, l'Accueil n'éclaire que « Aujourd'hui » (les deux cartes ne tiennent pas avec la bulle) */
+  const idDe = i => { const id = ET[i][1]; return id === "e-jour+e-auj" && V.o.offsetHeight < 700 ? "e-auj" : id; };
+  const cibles = id => id.split("+").map(x => q(`[data-e="${x}"]`)).filter(Boolean);
+  const boite = id => { const R = cibles(id).map(e => e.getBoundingClientRect()), l = Math.min(...R.map(r => r.left)), t = Math.min(...R.map(r => r.top));
+    return { left: l, top: t, width: Math.max(...R.map(r => r.right)) - l, height: Math.max(...R.map(r => r.bottom)) - t }; };
   const tard = (ms, f) => V.mins.push(setTimeout(() => { if (V) f(); }, ms));
   const zoom = () => { const r = V.o.getBoundingClientRect(); return r.width / (V.o.offsetWidth || r.width) || 1; };   /* sur ordinateur, le faux téléphone peut être réduit */
   function montre(p) {
@@ -499,16 +557,16 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
     const b = n.querySelector(`[data-n="${p}"]`), g = n.querySelector(".glisse");
     if (b && g) { g.style.left = b.offsetLeft + "px"; g.style.width = b.offsetWidth + "px"; }
   }
-  function vise(id) { const m = q(".vis-main"), r = q(`[data-e="${id}"]`).getBoundingClientRect(), mr = m.getBoundingClientRect(); m.scrollTop += (r.top - mr.top) / zoom() - 70; }
+  function vise(id) { const m = q(".vis-main"), r = boite(id), mr = m.getBoundingClientRect(); m.scrollTop += (r.top - mr.top) / zoom() - 70; }
   function place() {
     if (!V || V.n < 0) return;
-    const z = zoom(), O = V.o.getBoundingClientRect(), r0 = q(`[data-e="${V.cible || ET[V.n][1]}"]`).getBoundingClientRect();
+    const z = zoom(), O = V.o.getBoundingClientRect(), r0 = boite(V.cible || idDe(V.n));
     const r = { left: (r0.left - O.left) / z, top: (r0.top - O.top) / z, width: r0.width / z, height: r0.height / z }; r.bottom = r.top + r.height;
     const m = 8, H = V.o.offsetHeight, trou = q(".vis-trou"), bulle = q(".vis-bulle"), bas = V.o.classList.contains("vz-igon") || V.cible === "e-pf" ? 16 : (V.o.offsetHeight < 600 ? 74 : 100);
     Object.assign(trou.style, { left: r.left - m + "px", top: r.top - m + "px", width: r.width + 2 * m + "px", height: r.height + 2 * m + "px" });
     /* 19/12 soir (Marie : « le bouton en bas visible en même temps que ta prochaine cliente, ta journée… », « je veux pas un écran noir ») :
        quand on touche un rond du bas, toute la page s'allume avec lui ; ensuite chaque partie, une par une */
-    const rd = (V.cible || ET[V.n][1]).indexOf("nav-") === 0, nv = q("nav.ong");
+    const rd = (V.cible || idDe(V.n)).indexOf("nav-") === 0, nv = q("nav.ong");
     if (nv) { nv.classList.toggle("vz-seul", !rd);   /* au toucher, la vraie appli rend la barre en verre (règle très forte) : on la force ici */
       [["background", "rgb(70,67,67)"], ["-webkit-backdrop-filter", "none"], ["backdrop-filter", "none"], ["box-shadow", "none"]].forEach(([k, v]) => rd ? nv.style.removeProperty(k) : nv.style.setProperty(k, v, "important"));
       const gl = nv.querySelector(".glisse"); if (gl) rd ? gl.style.removeProperty("opacity") : gl.style.setProperty("opacity", "0", "important");
@@ -570,6 +628,18 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
     qa(".vz-doigt").forEach(d => { if (!d.closest(".vz-st-feuille")) d.style.opacity = 0; });
   }
   const JOUE = {
+    "e-sem": () => { const Z = q('[data-e="e-sem"]'); Z.classList.remove("vz-pm", "vz-d1", "vz-d2"); if (RM()) return;   /* « réduire les animations » : la semaine reste, la phrase suffit */
+      const boucle = () => {
+        tard(500, () => Z.classList.add("vz-d1"));        /* deux doigts se posent, écartés */
+        tard(950, () => Z.classList.add("vz-d2"));        /* ils se rapprochent… */
+        tard(1200, () => Z.classList.add("vz-pm"));       /* …la semaine rapetisse, le mois arrive */
+        tard(1750, () => Z.classList.remove("vz-d1"));    /* ils se lèvent */
+        tard(3300, () => Z.classList.add("vz-d1"));       /* ils se reposent, serrés */
+        tard(3750, () => Z.classList.remove("vz-d2"));    /* ils s'écartent… */
+        tard(4000, () => Z.classList.remove("vz-pm"));    /* …la semaine revient */
+        tard(4550, () => Z.classList.remove("vz-d1"));
+        tard(6200, boucle); };
+      boucle(); },
     "e-libre": () => { const c = q(".vis .pl-c") || q(".pl-c"), b = c.querySelector(".vz-plb"); c.style.animation = "none"; void c.offsetWidth; c.style.animation = ""; appuie(null, b, 1300); },
     "e-revenir": () => { const r = q(".rv2-p"); if (r) appuie(null, r, 900); },
     "e-nuit": () => { const no = q(".vz-n1"), le = q(".vz-lea"); no.classList.remove("vz-vu"); le.classList.add("vz-cache2");
@@ -624,7 +694,7 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
       tard(8000, () => { ig.classList.remove("vz-cli"); q(".vz-n3").classList.add("vz-vu"); });
     } };
   function etape(i) {
-    const avant = V.n >= 0 ? ET[V.n][0] : null; V.n = i; const [p, id, t, tx] = ET[i], m = q(".vis-main");
+    const avant = V.n >= 0 ? ET[V.n][0] : null; V.n = i; const [p, , t, tx] = ET[i], id = idDe(i), m = q(".vis-main");
     V.mins.forEach(clearTimeout); V.mins = []; finIG();
     const haut = () => { m.style.scrollBehavior = "auto"; m.scrollTop = 0; m.style.scrollBehavior = ""; };
     const rond = id.indexOf("nav-") === 0 && q(`[data-e="${id}"]`);
@@ -632,6 +702,7 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
       if (avant === null) { montre(p); haut(); } else if (p !== avant) appuie(null, rond, 650, () => { montre(p); haut(); place(); }); else montre(p);
     } else if (p !== avant) { montre(p); haut(); }
     const b = q(".vis-bulle"); b.querySelector("h2").textContent = t; b.querySelector("p").innerHTML = tx;   /* 18/12 : des mots en gras (<b>), textes écrits ici seulement */ b.querySelector("p").style.opacity = ""; b.classList.remove("vz-entre"); void b.offsetWidth; b.classList.add("vz-entre");
+    qa(".vis-pts i").forEach((d, k) => d.classList.toggle("on", k === i)); q(".vis-suiv").textContent = i === ET.length - 1 ? "Terminer" : "Suivant";   /* où elle en est, et ce que fait le bouton */
     if (!rond) vise(id);
     if (JOUE[id]) JOUE[id]();
     place(); setTimeout(place, 350);
@@ -643,16 +714,20 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
     const o = document.createElement("div"); o.className = "vis"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "La visite de l’appli");
     o.innerHTML = fausse(); E.appendChild(o);
     o.querySelectorAll("nav.ong [data-n]").forEach(b => { b.dataset.e = "nav-" + b.dataset.n; });   /* les ronds du bas, éclairés à leur tour */
-    V = { o, n: -1, cible: null, mins: [], boucle: 0 };
+    V = { o, n: -1, cible: null, mins: [], boucle: 0 }; E.classList.remove("bas-petit");
     o.classList.add("vz-sans"); requestAnimationFrame(() => requestAnimationFrame(() => { if (V) V.o.classList.remove("vz-sans"); }));
-    q(".vis-capte").onclick = () => { if (!V || V.n < 0) return; V.n < ET.length - 1 ? etape(V.n + 1) : ferme(); };   /* elle touche n'importe où : ça avance ; après la 8e, son Accueil */
+    const suite = () => { if (!V || V.n < 0) return; V.n < ET.length - 1 ? etape(V.n + 1) : ferme(true); };
+    /* elle touche n'importe où : ça avance (au bout, son Accueil) ; la gauche de l'écran : l'écran d'avant, comme une story */
+    q(".vis-capte").onclick = e => { if (!V || V.n < 0) return; const r = V.o.getBoundingClientRect(); if (V.n > 0 && e.clientX - r.left < r.width * .28) return etape(V.n - 1); suite(); };
+    q(".vis-suiv").onclick = e => { e.stopPropagation(); suite(); };
+    q(".vis-x").onclick = e => { e.stopPropagation(); ferme(); };
     q(".vis-main").addEventListener("scroll", place, { passive: true });
     addEventListener("resize", place);
     studio();
     etape(Math.min(ET.length - 1, depart || 0));
   }
-  function ferme() {
-    if (!V) return; const o = V.o; V.mins.forEach(clearTimeout); clearTimeout(V.boucle); removeEventListener("resize", place); V = null;
+  function ferme(auBout) {
+    if (!V) return; const o = V.o; if (auBout === true) noteTour(); V.mins.forEach(clearTimeout); clearTimeout(V.boucle); removeEventListener("resize", place); V = null;
     S.onglet = "acc";
     const fin = () => o.remove();
     if (RM()) fin(); else { o.classList.add("vz-part"); setTimeout(fin, 300); }
@@ -673,5 +748,5 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
     if (!neuve()) { try { MEM.setItem(CLE(), "1"); } catch (e) {} return; }   /* une pro qui a déjà ses clientes : jamais (et pas de « Revoir ») */
     marque(); if (window.__bvNeuve) window.__bvNeuve.ouvre(); else setTimeout(() => ouvre(0), 200);   /* 21/12 (D384) : le mot d'accueil d'abord (bienvenue-neuve.js) ; la visite, quand elle veut, depuis son Accueil */
   });
-  window.__visite = { ouvre, ferme };
+  window.__visite = { ouvre, ferme, faite: tourFait, recente, ouverte: () => !!V };
 })();

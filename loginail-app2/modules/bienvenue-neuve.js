@@ -63,7 +63,8 @@ html body #E .ppg.bvn-suite.on .ppg-p{transform:none}
       if (k.dataset.bvn === "va" && window.__ppGuide) { window.__ppGuide.ouvre(); const g = E.querySelector(".ppg");
         if (g && !g.classList.contains("on")) { g.classList.add("bvn-suite"); setTimeout(() => g.classList.remove("bvn-suite"), 700); }   /* cette fois, le guide ne monte pas : il prend la suite */
         z.classList.add("suite"); setTimeout(ferme, 560, true); }
-      else ferme(); });
+      else { if (window.__pp) window.__pp.note("tard");   /* 21/12 nuit : « Plus tard » = elle les reprendra depuis son Accueil ; après le tour de l'appli, le guide ne s'ouvre pas tout seul */
+        ferme(); } });
   }
   function ferme(net) { const z = Z; if (!z) return; Z = null; if (net === true) return z.remove(); z.classList.add("part"); setTimeout(() => z.remove(), 320); }
   window.__bvNeuve = { ouvre, ferme };
