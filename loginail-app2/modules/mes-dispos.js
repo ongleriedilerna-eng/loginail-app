@@ -750,9 +750,9 @@
     const fin = new Date(+deb + d.dep.dur * 6e4), j0 = new Date(deb); j0.setHours(0, 0, 0, 0);
     d.depEnCours = true; dessine();
     const lache = m => { d.depEnCours = false; if (D === d && ouverte()) dessine(); if (m) dit(m); };
-    const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut").lt("debut", plusJours(j0, 1).toISOString()).gt("fin", j0.toISOString());
-    if (e1 || !autres) return lache("Pas de réseau : réessaie dans un instant");
-    if (autres.some(y => y.id !== r.id && y.statut !== "annule" && new Date(y.debut) < fin && new Date(y.fin) > deb)) { charge(); return lache("Cette heure vient d’être prise : choisis-en une autre"); }
+    const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut,titre,cliente_id").lt("debut", plusJours(j0, 1).toISOString()).gt("fin", j0.toISOString());
+    if (e1 || !autres) return lache("Pas de réseau : réessaie dans un instant"); /* 21/12 (Marie : « je la déplace à 19h40, j'arrive pas ») : le verrou « 🔒 Complet » (maximum de clientes, 0 h → 24 h) ne ferme que le site : il ne gêne jamais un déplacement */
+    if (autres.some(y => y.id !== r.id && y.statut !== "annule" && !(!y.cliente_id && /^🔒 Complet/.test(y.titre || "")) && new Date(y.debut) < fin && new Date(y.fin) > deb)) { charge(); return lache("Cette heure vient d’être prise : choisis-en une autre"); }
     const deb0 = r.debut;
     const { error } = await sb.from("rendez_vous").update({ debut: deb.toISOString(), fin: fin.toISOString() }).eq("id", r.id);
     if (error) { lache(); return oups(error); }
@@ -796,7 +796,7 @@
     const d = new Date(r.debut), t = d.getHours() * 60 + d.getMinutes(), vj = `${d.getFullYear()}-${p2d(d.getMonth() + 1)}-${p2d(d.getDate())}`, vh = `${p2d(d.getHours())}:${p2d(d.getMinutes())}`;
     ouvre(`<h3>${r.cliente_id ? "Déplacer le rendez-vous" : "Déplacer ce créneau"}</h3><div class="sous dq-sous">${esc(nomRdv(r))}${titreRdv(r) && r.cliente_id ? " · " + esc(titreRdv(r)) : ""}<br>prévu ${jCourt(d)} à ${hh(t)}</div>
       <div class="dq" data-v0="${vj} ${vh}">
-        <div class="dq-l"><span>Quand</span><span class="dq-2"><label class="dq-chip"><b class="dq-jt">${jCourt(d)}</b><input id="dc-j" type="date" value="${vj}" aria-label="Nouveau jour"></label><label class="dq-chip"><b class="dq-ht">${hh(t)}</b><input id="dc-h" type="time" step="900" value="${vh}" aria-label="Nouvelle heure"></label></span></div>
+        <div class="dq-l"><span>Quand</span><span class="dq-2"><label class="dq-chip"><b class="dq-jt">${jCourt(d)}</b><input id="dc-j" type="date" value="${vj}" aria-label="Nouveau jour"></label><label class="dq-chip"><b class="dq-ht">${hh(t)}</b><input id="dc-h" type="time" step="300" value="${vh}" aria-label="Nouvelle heure"></label></span></div>
       </div>
       <button class="btn dq-ok" data-a="decaler-ok" data-id="${r.id}" disabled>Déplacer</button>
       ${horaires().some(ouvert) ? `<button class="btn clair dq-ag" data-dq="agenda" data-id="${r.id}">${IC_AG}<span>Choisir dans mon agenda</span></button>` : ""}`);
