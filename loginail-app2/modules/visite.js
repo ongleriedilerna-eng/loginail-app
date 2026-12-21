@@ -20,11 +20,20 @@
    une croix en haut à droite pour sortir ; toucher la gauche de l'écran = l'écran d'avant, ailleurs = la suite (comme une story, passée à la main).
    Les 7 écrans enlevés (place libérée, elles devraient revenir, réservation de la nuit, liste d'attente, dispos par message, SMS de rappel,
    dispos en story) restent dessinés dans les fausses pages ; leurs animations (JOUE) ne servent plus : à enlever quand Marie a validé.
-   Le tour est proposé par la carte « On te fait visiter ? » en haut de l'Accueil (la-suite.js) ; « fait » = elle est allée au bout. */
+   Le tour est proposé par la carte « On reste dans le coin. » en haut de l'Accueil (la-suite.js) ; « fait » = elle est allée au bout.
+   ===== 22/12 (Marie, après avoir vu le tour sur les fausses pages : « elle montre pas vraiment le planning […] faut faire un tour dans l'appli.
+   Elle montre pas vraiment que l'appli ») : LE TOUR SE FAIT DANS SA VRAIE APPLI =====
+   Plus de fausse page : ses 5 vrais onglets s'ouvrent l'un après l'autre (Accueil, Planning, Clientes, Mon site, Réglages). Une seule bulle, toujours
+   au même endroit, juste au-dessus de la barre du bas, avec une pointe qui glisse vers le rond de la page : un titre, une phrase, 5 points,
+   « Suivant » (« Terminer » au dernier), la croix dans la bulle. Toucher la gauche de l'écran = la page d'avant, ailleurs = la suite.
+   Dans son Planning, deux doigts se rapprochent et SON planning change vraiment de vue (Semaine → Mois), puis revient : on lui rend sa vue en sortant.
+   Rien d'autre ne se touche pendant le tour. « Réduire les animations » : rien ne bouge tout seul, son planning ne change pas.
+   L'ancien tour sur les fausses pages reste joignable avec ?tour-exemple (pour comparer) : à enlever, avec les fausses pages, quand Marie a choisi. */
 (function () {
   const IMG = "loginail-app2/bienvenue/", VIMG = "loginail-app2/visite/";
   const FOND = "https://loginail.fr/loginail-site/fonds-img/noeuds-bleus.webp";
   const Q = location.search;
+  const VRAI = !/[?&]tour-exemple/.test(Q);   /* 22/12 : le tour dans sa vraie appli ; ?tour-exemple = l'ancien, sur les fausses pages */
   const FORCE = /[?&]visite\b/.test(Q), DEPART = Math.max(1, +((Q.match(/[?&]visite=(\d)/) || [])[1] || 1)) - 1;
   /* ?parcours (l'essai) : rien n'est retenu, comme le salon d'essai (on peut la revoir en rechargeant) */
   const MEM = /[?&]parcours/.test(Q) ? (() => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); } }; })() : localStorage;
@@ -316,6 +325,22 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
 #E .vis-x{position:absolute;z-index:12;top:max(12px,calc(env(safe-area-inset-top) + 6px));right:14px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .14s cubic-bezier(.23,1,.32,1)}
 #E .vis-x::before{content:"";position:absolute;inset:-6px}
 #E .vis-x:active{transform:scale(.92)}
+/* 22/12 : le tour dans sa VRAIE appli (rien de faux : le calque est transparent, il ne porte que la bulle et les deux doigts) */
+#E .vis.vis-vrai{background:transparent;animation:none}
+#E .vis-vrai .vis-bulle{top:auto;bottom:96px;padding:16px 14px 14px;transition:opacity .28s cubic-bezier(.23,1,.32,1),transform .28s cubic-bezier(.23,1,.32,1)}
+#E .vis-vrai.vz-sans .vis-bulle,#E .vis-vrai.vz-part .vis-bulle{opacity:0;transform:translateY(14px)}
+#E .vis-vrai .vis-bulle h2{padding:0 36px}
+#E .vis-vrai .vis-x{top:10px;right:10px;width:30px;height:30px;background:rgba(255,255,255,.16);pointer-events:auto}
+#E .vis-vrai .vis-x::before{inset:-7px}
+#E .vis-queue{position:absolute;left:-8px;bottom:-6px;width:16px;height:16px;border-radius:3px;background:#22355B;transform:translateX(60px) rotate(45deg);transition:transform .42s cubic-bezier(.77,0,.175,1)}
+#E .vis-vrai.vz-sans .vis-queue{transition:none}
+#E .vis-vrai>.vz-dg{z-index:9;--ex:62px;--ey:58px;transform:translate(calc(var(--ex) * -1),var(--ey))}
+#E .vis-vrai>.vz-dg2{transform:translate(var(--ex),calc(var(--ey) * -1))}
+#E .vis-vrai.vz-d1>.vz-dg{opacity:1}
+#E .vis-vrai.vz-d2>.vz-dg1{transform:translate(calc(var(--ex) * -.38),calc(var(--ey) * .38))}#E .vis-vrai.vz-d2>.vz-dg2{transform:translate(calc(var(--ex) * .38),calc(var(--ey) * -.38))}
+html.tour-vrai .c1-bulle{display:none!important}   /* la bulle « couleur de ton appli » attend la fin du tour : une seule chose à la fois */
+@media (max-height:640px){#E .vis-vrai .vis-bulle{padding:12px 12px 10px}#E .vis-vrai .vis-bulle h2{font-size:21px}#E .vis-vrai .vis-bulle p{font-size:15px;margin-top:4px}}
+@media (prefers-reduced-motion:reduce){#E .vis-vrai .vis-bulle,#E .vis-queue,#E .vis-vrai>.vz-dg{transition:none}}
 /* Ton planning : deux doigts se rapprochent, la semaine devient le mois ; ils s'écartent, la semaine revient (comme le vrai geste, pincer-vues.js) */
 #E .vis [data-e="e-sem"]{position:relative;overflow:hidden;border-radius:18px}
 #E .vis [data-e="e-sem"] .av-g{transform-origin:50% 45%;transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .3s cubic-bezier(.23,1,.32,1)}
@@ -708,9 +733,75 @@ html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transpare
     place(); setTimeout(place, 350);
   }
 
+  /* ---------- 22/12 : LE TOUR DANS SA VRAIE APPLI ---------- */
+  const ETV = [
+    ["acc", "Ta journée", "Qui arrive, ce que tu encaisses, et à quelle heure tu finis."],
+    ["ag", "Ton planning", "Pince avec deux doigts : le jour, la semaine, le mois."],
+    ["cl", "Tes clientes", "Son métier, son chat, son café : tu te souviens de tout."],
+    ["si", "Ton site", "En-tête, fond, écriture, charms : il est à ton image."],
+    ["re", "Tes réglages", "Acompte, rappels, fidélité : c’est toi qui choisis."]].map(e => e.map(s => s.replace(/ ([:?!])/g, "\u00a0$1")));
+  const rondReel = p => E.querySelector(`:scope>nav.ong [data-go="${p}"]`);
+  const vaSur = p => { if (S.onglet === p) return; const b = rondReel(p); if (b) b.click(); else { S.onglet = p; try { rendu(); } catch (e) {} } };   /* son vrai rond du bas, comme si elle le touchait */
+  /* son Planning : la vue qu'elle avait avant qu'on lui montre le geste ; on la lui rend avant de quitter la page (le changement de vue prend un instant) */
+  let M0 = null;
+  const rends = (puis, n) => { n = n || 0;
+    if (M0 == null || !window.__agVue || !window.__agMode || S.onglet !== "ag" || window.__agMode() === M0) { M0 = null; return puis && puis(); }
+    Promise.resolve(window.__agVue(M0)).then(ok => { if (!ok && n < 10) return setTimeout(() => rends(puis, n + 1), 180); M0 = null; puis && puis(); }, () => { M0 = null; puis && puis(); }); };
+  function placeV() {
+    if (!V || !V.vrai || V.n < 0) return;
+    const z = zoom(), O = V.o.getBoundingClientRect(), nv = E.querySelector(":scope>nav.ong"), bulle = q(".vis-bulle"), qu = q(".vis-queue"), b = rondReel(ETV[V.n][0]);
+    const nt = nv ? nv.getBoundingClientRect().top : O.bottom - 76 * z;
+    bulle.style.bottom = Math.round((O.bottom - nt) / z + 16) + "px";   /* toujours au même endroit : juste au-dessus de la barre du bas */
+    const B = bulle.getBoundingClientRect();
+    if (b && qu) { const r = b.getBoundingClientRect(); qu.style.transform = `translateX(${((r.left + r.width / 2 - B.left) / z).toFixed(1)}px) rotate(45deg)`; }   /* la pointe, sur le rond de la page */
+    /* les deux doigts : au milieu de ce qu'elle voit de son planning, au-dessus de la bulle ; sur un petit écran ils s'écartent moins, ou pas de doigts du tout */
+    const zn = E.querySelector('.vue.on[data-p="ag"] [data-av-z]');
+    if (zn) { const r = zn.getBoundingClientRect(), haut = Math.max(r.top, O.top) - 30 * z, bas = B.bottom - bulle.offsetHeight * z - 14 * z, place = (bas - haut) / z, ey = Math.min(58, place / 2 - 24);
+      V.doigts = ey >= 34;
+      qa(".vz-dg").forEach(d => { d.style.left = ((r.left + r.width / 2 - O.left) / z).toFixed(1) + "px"; d.style.top = (((haut + bas) / 2 - O.top) / z).toFixed(1) + "px";
+        d.style.setProperty("--ey", Math.max(34, ey).toFixed(1) + "px"); d.style.setProperty("--ex", (Math.max(34, ey) * 62 / 58).toFixed(1) + "px"); }); }
+  }
+  /* ce qui se joue sur une page : dans son Planning, le geste de pincer, et SON planning qui change de vue puis revient (deux fois, puis on la laisse lire) */
+  const JV = { ag() {
+    if (RM() || !window.__agVue || !window.__agMode || S.onglet !== "ag") return;
+    const o = V.o, ORD = ["jour", "3j", "semaine", "mois"], m0 = window.__agMode(), k = ORD.indexOf(m0); if (k < 0) return;
+    const serre = k < 3, autre = ORD[serre ? k + 1 : k - 1];   /* les doigts se rapprochent = on voit plus large ; déjà en Mois : ils s'écartent */
+    M0 = m0; placeV();
+    const pose = on => o.classList.toggle("vz-d1", on && V.doigts !== false), pres = on => o.classList.toggle("vz-d2", on), vue = m => { try { window.__agVue(m); } catch (e) {} };
+    pres(!serre);
+    const tour = n => { tard(350, () => pose(true)); tard(800, () => pres(serre)); tard(1150, () => vue(autre)); tard(1800, () => pose(false));
+      tard(3500, () => pose(true)); tard(3950, () => pres(!serre)); tard(4300, () => vue(m0)); tard(4950, () => pose(false));
+      if (n < 1) tard(6500, () => tour(n + 1)); };
+    tour(0); } };
+  function etapeV(i) {
+    if (!V) return; V.mins.forEach(clearTimeout); V.mins = []; V.o.classList.remove("vz-d1", "vz-d2");
+    V.n = i; const [p, t, tx] = ETV[i], b = q(".vis-bulle");
+    b.querySelector("h2").textContent = t; b.querySelector("p").textContent = tx; b.classList.remove("vz-entre"); void b.offsetWidth; b.classList.add("vz-entre");
+    qa(".vis-pts i").forEach((d, k) => d.classList.toggle("on", k === i)); q(".vis-suiv").textContent = i === ETV.length - 1 ? "Terminer" : "Suivant";
+    placeV();   /* la pointe part tout de suite vers le rond suivant, pendant que la page change */
+    /* la bulle répond d'abord (ses mots changent, la pointe glisse) ; sa page s'ouvre un instant après : « Mon site » met un moment à se dessiner, la pointe ne doit pas l'attendre */
+    rends(() => { if (!V || V.n !== i) return; tard(40, () => { vaSur(p); placeV(); }); tard(140, placeV); tard(480, placeV); if (JV[p]) tard(620, () => JV[p]()); });
+  }
+  function ouvreV(depart) {
+    const o = document.createElement("div"); o.className = "vis vis-vrai vz-sans"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Le tour de l’appli");
+    o.innerHTML = `<div class="vis-capte" role="button" aria-label="Suite"></div><b class="vz-dg vz-dg1"></b><b class="vz-dg vz-dg2"></b>
+<div class="vis-bulle" aria-live="polite"><button class="vis-x" type="button" aria-label="Fermer le tour"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2></h2><p></p>
+<div class="vis-bas"><span class="vis-pts" aria-hidden="true">${"<i></i>".repeat(ETV.length)}</span><button class="vis-suiv" type="button">Suivant</button></div><i class="vis-queue" aria-hidden="true"></i></div>`;
+    E.appendChild(o); V = { o, n: -1, vrai: true, cible: null, mins: [], boucle: 0 }; E.classList.remove("bas-petit"); document.documentElement.classList.add("tour-vrai");
+    try { rendu(); } catch (e) {}   /* son Accueil, sans la carte qui proposait le tour */
+    const suite = () => { if (!V || V.n < 0) return; V.n < ETV.length - 1 ? etapeV(V.n + 1) : ferme(true); };
+    q(".vis-capte").onclick = e => { if (!V || V.n < 0) return; const r = V.o.getBoundingClientRect(); if (V.n > 0 && e.clientX - r.left < r.width * .28) return etapeV(V.n - 1); suite(); };
+    q(".vis-suiv").onclick = e => { e.stopPropagation(); suite(); };
+    q(".vis-x").onclick = e => { e.stopPropagation(); ferme(); };
+    addEventListener("resize", placeV);
+    etapeV(Math.min(ETV.length - 1, depart || 0));
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (V) V.o.classList.remove("vz-sans"); }));
+  }
+
   /* ---------- ouvrir, fermer ---------- */
   function ouvre(depart) {
     if (V || !document.getElementById("E")) return;
+    if (VRAI) return ouvreV(depart);
     const o = document.createElement("div"); o.className = "vis"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "La visite de l’appli");
     o.innerHTML = fausse(); E.appendChild(o);
     o.querySelectorAll("nav.ong [data-n]").forEach(b => { b.dataset.e = "nav-" + b.dataset.n; });   /* les ronds du bas, éclairés à leur tour */
@@ -727,17 +818,18 @@ html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transpare
     etape(Math.min(ET.length - 1, depart || 0));
   }
   function ferme(auBout) {
-    if (!V) return; const o = V.o; if (auBout === true) noteTour(); V.mins.forEach(clearTimeout); clearTimeout(V.boucle); removeEventListener("resize", place); V = null;
-    S.onglet = "acc";
+    if (!V) return; const o = V.o, vrai = V.vrai; if (auBout === true) noteTour(); V.mins.forEach(clearTimeout); clearTimeout(V.boucle); removeEventListener("resize", place); removeEventListener("resize", placeV); V = null;
+    o.classList.remove("vz-d1", "vz-d2"); document.documentElement.classList.remove("tour-vrai");
     const fin = () => o.remove();
     if (RM()) fin(); else { o.classList.add("vz-part"); setTimeout(fin, 300); }
-    try { rendu(); } catch (e) {}
-    document.dispatchEvent(new Event("loginail-visite-finie"));   /* 19/12 (D345) : le guide des premiers pas prend la suite (premiers-pas-guide.js) */
+    const apres = () => { S.onglet = "acc"; try { rendu(); } catch (e) {}
+      document.dispatchEvent(new Event("loginail-visite-finie")); };   /* 19/12 (D345) : le guide des premiers pas prend la suite (premiers-pas-guide.js) */
+    if (vrai) rends(apres); else apres();   /* 22/12 : on lui rend d'abord la vue de son Planning */
   }
 
   /* ---------- son vrai Accueil : « Revoir la visite » (ses 7 premiers jours) ---------- */
   const acc0 = VUES.acc;
-  VUES.acc = () => { const h = acc0(); return S.user && recente() ? h + '<button class="vis-revoir" data-vis="revoir">Voir la visite de l’appli</button>' : h; };
+  VUES.acc = () => { const h = acc0(); return S.user && recente() && !V ? h + '<button class="vis-revoir" data-vis="revoir">Voir la visite de l’appli</button>' : h; };
   addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-vis="revoir"]'); if (!b) return; e.stopPropagation(); e.preventDefault(); ouvre(0); }, true);
 
   /* ---------- quand : son Accueil vient de se charger, compte tout neuf, jamais vue ---------- */

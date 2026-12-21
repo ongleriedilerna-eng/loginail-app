@@ -443,16 +443,16 @@
       </div></div>`; };
 
   /* 21/12 nuit (Marie : « il faut revoir ce carré-là […] un truc où elle se dit : ça a l'air trop bien, vas-y, je vais quand même essayer […] c'est quand même gratuit
-         d'essayer, juste ça sera en brouillon […] il faut que ce soit sympa, en mode elle est pas seule ») : le bouton dit « Essayer gratuitement », dessous « Ton site reste
-         en brouillon : personne ne le voit tant que tu ne le mets pas en ligne. », et la phrase du haut commence par « On le fait ensemble. »
+         d'essayer, juste ça sera en brouillon […] il faut que ce soit sympa, en mode elle est pas seule ») : le carré devient un vrai téléphone entier qu'on peut toucher (maquette Design,
+         Marie le 21/12 : « il est bien »), la phrase finit par « Le reste, on le fait ensemble. », et sous « Créer mon site » : « Gratuit. Il reste en brouillon tant que tu ne le mets pas en ligne. »
      --- « Mon site » sans site (19/12 nuit, Marie : « tu utilises mon site loginail.fr/dilerna, juste tu remplaces Dilerna par Ton salon ») :
          le vrai site de Marie, en petit, avec « Ton salon » à la place du nom ; il défile tout seul (pret.html?vitrine), rien ne se touche, aucune visite comptée (&apercu) --- */
   const ecranSD = () => { const P = SD.prestas(), hor = SD.hor();
     setTimeout(vitrine, 0);
     return `<div class="po po-bienv po-dansvue sd-bienv"><div class="sd-titre"><h2 class="sd-h">Ton site,<br>prêt en 1 minute</h2>
-      <p class="sd-p">${P.length && hor ? "On le fait ensemble. Tes prestations et tes horaires sont déjà dedans." : P.length ? "On le fait ensemble. Tes prestations sont déjà dedans." : "Ton nom, tes photos, ton style : on le fait ensemble."}</p></div>
-      <div class="sd-scene sd-vit"><div class="sd-cadre"><iframe tabindex="-1" aria-hidden="true" title="Un site Loginail" src="${SITE}loginail-creer/pret.html?public&s=dilerna&apercu&vitrine=${encodeURIComponent("Ton salon")}"></iframe></div></div>
-      <div class="po-bas"><button class="po-btn nacre" data-po="site-creer">Essayer gratuitement</button><p class="sd-note">Ton site reste en brouillon : personne ne le voit tant que tu ne le mets pas en ligne.</p></div></div>`; };
+      <p class="sd-p">${P.length && hor ? "Tes prestations et tes horaires sont déjà dedans. Le reste, on le fait ensemble." : P.length ? "Tes prestations sont déjà dedans. Le reste, on le fait ensemble." : "Ton nom, tes photos, ton style : on le fait ensemble."}</p></div>
+      <div class="sd-scene sd-vit"><div class="sd-cadre sd-tel" data-po="site-creer" role="button" aria-label="Créer mon site"><iframe tabindex="-1" aria-hidden="true" title="Un site Loginail" src="${SITE}loginail-creer/pret.html?public&s=dilerna&apercu&vitrine=${encodeURIComponent("Ton salon")}"></iframe></div></div>
+      <div class="po-bas"><button class="po-btn nacre" data-po="site-creer">Créer mon site</button><p class="sd-note">Gratuit. Il reste en brouillon tant que tu ne le mets pas en ligne.</p></div></div>`; };
   function vitrine() { const c = $(".sd-vit .sd-cadre", E), f = c && $("iframe", c); if (!f || f.dataset.ok) return; f.dataset.ok = "1";
     const taille = () => { if (!c.isConnected) return removeEventListener("resize", taille); const k = c.clientWidth / 390; f.style.height = Math.round(c.clientHeight / k) + "px"; f.style.transform = `scale(${k})`; };
     taille(); addEventListener("resize", taille); f.addEventListener("load", () => setTimeout(() => c.classList.add("pret"), 400)); }
@@ -636,7 +636,14 @@
   { const st = document.createElement("style"); st.textContent = `
 /* ===== 19/12 soir (D346) : son site en petit (Mon site sans site, la création en étapes) ===== */
 html #E .sd-bienv{align-items:center;text-align:center}html #E .sd-bienv .po-bas{width:100%;align-self:stretch}
-html #E .po .sd-note{font-size:13.5px;line-height:1.4;color:#5B6475;margin:10px auto 0;max-width:310px;text-wrap:balance}
+html #E .po .sd-note{font:400 14.5px/1.35 Jost,sans-serif;color:#5B6478;margin:10px auto 0;max-width:330px;text-align:center;text-wrap:balance}
+/* 22/12 (maquette Design du 21/12, Marie : « il est bien ») : le carré devient un VRAI téléphone, entier (390 × 844, bord bleu nuit, encoche) ; le toucher = « Créer mon site » */
+html #E .sd-bienv .sd-scene.sd-vit{margin:16px 0 0;align-items:center}
+html #E .sd-cadre.sd-tel{box-sizing:content-box;height:calc(100% - 12px);width:auto;max-width:calc(100% - 12px);max-height:none;aspect-ratio:390/844;border:6px solid #1C2B4B;border-radius:13.5%/6.4%;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 0 0 1px rgba(28,43,75,.12),0 26px 44px -26px rgba(28,43,75,.55);transition:transform .12s ease-out}
+html #E .sd-cadre.sd-tel:active{transform:scale(.985)}
+html #E .sd-cadre.sd-tel::after{content:"";position:absolute;left:50%;top:2.2%;width:27%;height:3.1%;transform:translateX(-50%);border-radius:99px;background:#1C2B4B;pointer-events:none}
+html #E .sd-bienv .po-bas{padding-top:14px}
+@media (max-height:620px){html #E .po .sd-note{margin-top:7px;font-size:13.5px}html #E .sd-bienv .sd-scene.sd-vit{margin-top:10px}}
 html #E .sd-titre{flex:none;text-align:center;width:100%}
 html #E .po .sd-h,html #E .po-bienv .sd-h,html #E.ouv-m .po .sd-h{font:700 30px/1.08 LoginailTitre,Jost,sans-serif!important;font-style:normal!important;color:#22355B!important;-webkit-text-fill-color:#22355B!important;background:none!important;animation:none!important;white-space:normal!important;letter-spacing:-.01em!important;margin:0!important;text-wrap:balance}
 html #E .po .sd-p{font-size:14.5px;line-height:1.45;color:#5B6475;margin:9px auto 0;max-width:320px;text-wrap:balance}

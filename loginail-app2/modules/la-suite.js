@@ -4,7 +4,8 @@
    « je veux que ce soit hyper simple d'utilisation et qu'elle se perde pas ».
    1 · En haut de son Accueil, UNE seule carte à la fois, celle de la prochaine chose (même forme que « Tes premiers pas », premiers-pas.js) :
        - « Tes premiers pas » (premiers-pas.js), tant qu'elle les a commencés et pas finis ;
-       - « On te fait visiter ? » : le tour de l'appli en 5 écrans (visite.js), quand ses premiers pas sont finis ou fermés,
+       - « On reste dans le coin. » / « Faire le tour » : le tour de l'appli, dans sa vraie appli (visite.js), quand ses premiers pas sont finis ou fermés
+         (mots et forme de la maquette Design du 21/12, Marie : « la première, elle est bien »),
          et AVANT eux si elle n'en a fait aucun (« Plus tard » sur le mot d'accueil : elle regarde d'abord, elle remplit ensuite) ;
        - « Et ton site ? » : gratuit à essayer, il reste en brouillon ; s'en va dès qu'elle a un site.
      Chaque carte a sa croix. Seulement pour celle qui vient d'arriver (les 7 jours après le mot d'accueil, sur ce téléphone).
@@ -31,24 +32,37 @@
   /* ---------- 1 · la carte de la prochaine chose ---------- */
   /* "tour", "site", ou null (rien, ou la carte « Tes premiers pas » qui reste) */
   const quoi = () => {
-    if (!arrive()) return null;
+    if (!arrive() || VI().ouverte()) return null;   /* pendant le tour, son Accueil ne propose rien */
     const o = lit(), pp = PP(), tour = !VI().faite() && !o.tour;
     if (pp && pp.montre()) return tour && !pp.etat().some(Boolean) ? "tour" : null;
     if (tour) return "tour";
     return !S.site && !o.site ? "site" : null;
   };
-  const X = '<button class="pp-x" data-ls="ferme" aria-label="Enlever"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-  const ICO = { tour: '<circle cx="12" cy="12" r="8.5"/><path d="M15.4 8.6l-1.9 4.9-4.9 1.9 1.9-4.9z"/>',
-    site: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/>' };
-  const C = { tour: ["On te fait visiter ?", "Ton appli en 5 pages", "30 secondes", "Visiter"],
-    site: ["Et ton site ?", "Essaie, c’est gratuit", "Il reste en brouillon", "Essayer"] };
-  const carte = k => `<div class="pp ls" data-ls-carte="${k}" data-ls="va" role="button" tabindex="0" onclick=""><div class="pp-h"><h3>${C[k][0]}</h3>${X}</div>
-    <div class="pp-suite"><span class="pp-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg></span>
-    <div class="pp-t"><b>${C[k][1]}</b><small>${C[k][2]}</small></div><span class="pp-rep">${C[k][3]}</span></div></div>`;
+  const X = '<button class="ls-x" data-ls="ferme" aria-label="Enlever"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  /* la phrase du site dit seulement ce qui est vrai : ses prestations et ses horaires, si elle les a mis */
+  const C = { tour: () => ["On reste dans le coin.", "Tu veux un tour de l’appli ? Tu sauras où tout se trouve.", "Faire le tour"],
+    site: () => { let e = []; try { e = PP() ? PP().etat() : []; } catch (x) {}
+      return ["Et ton site ?", (e[0] && e[1] ? "Tes prestations et tes horaires sont déjà dedans. " : e[0] ? "Tes prestations sont déjà dedans. " : "On le fait ensemble. ") + "Gratuit à essayer : il reste en brouillon.", "Voir mon site"]; } };
+  let arrivee = false;   /* la carte n'arrive en douceur qu'une fois, pas à chaque fois que l'Accueil se redessine */
+  const carte = k => { const [t, p, b] = C[k](), a = arrivee ? "" : " ls-arrive"; arrivee = true;
+    return `<div class="ls-c${a}" data-ls-carte="${k}"><h3>${t}</h3><p>${p}</p><button class="ls-b" data-ls="va">${b}</button>${X}</div>`; };
 
   const st = document.createElement("style");
   st.textContent = `
-#E .pp.ls .pp-suite{margin-top:14px}
+#E .ls-c{position:relative;margin:14px 0 6px;border-radius:24px;background:#fff;color:var(--n9-nuit,#1C2B4B);padding:18px 18px 16px;box-shadow:0 1px 0 #E3E9F1,0 14px 34px -26px rgba(28,43,75,.35);text-align:left}
+#E .ls-c h3{margin:0;padding-right:38px;font:700 20px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.015em;color:var(--n9-nuit,#1C2B4B);text-wrap:balance}
+#E .ls-c p{margin:6px 0 14px;font:400 15.5px/1.4 Jost,sans-serif;color:#5B6478;text-wrap:pretty}
+#E .ls-b{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;height:44px;padding:0 22px;border-radius:22px;background:var(--n9-bleu,#2F4C7A);color:#fff;font:500 16px Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+#E .ls-b:active{transform:scale(.97)}
+#E .ls-x{position:absolute;top:12px;right:12px;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:#F3F6FA;color:#5B6478;display:grid;place-items:center;cursor:pointer;transition:transform .1s;-webkit-tap-highlight-color:transparent}
+#E .ls-x::before{content:"";position:absolute;inset:-7px}
+#E .ls-x:active{transform:scale(.92)}
+#E .ls-c.ls-arrive{animation:lsArrive .45s cubic-bezier(.32,.72,0,1) .18s backwards}
+@keyframes lsArrive{from{opacity:0;transform:translateY(10px)}}
+#E .ls-c.part{animation:lsPart .26s cubic-bezier(.4,0,1,1) forwards}
+@keyframes lsPart{to{opacity:0;transform:scale(.96)}}
+@media (max-width:360px){#E .ls-c{padding:16px 14px 14px}#E .ls-c h3{font-size:19px}}
+@media (prefers-reduced-motion:reduce){#E .ls-c.ls-arrive{animation:none}#E .ls-c.part{animation:none;opacity:0}}
 #E .ls-pince{position:absolute;inset:0;z-index:300;pointer-events:none;opacity:0;transition:opacity .25s cubic-bezier(.23,1,.32,1)}
 #E .ls-pince.on{opacity:1}
 #E .ls-pince b{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(34,53,91,.2);border:2px solid rgba(34,53,91,.5);box-shadow:0 6px 16px -6px rgba(34,53,91,.5);transition:transform .7s cubic-bezier(.77,0,.175,1)}
@@ -64,6 +78,7 @@
     const pp = f.querySelector("[data-pp-carte]"); if (pp) pp.remove();   /* une seule carte à la fois */
     const t = f.querySelector(".tete") || f.querySelector("h1") && f.querySelector("h1").parentElement;
     if (t) t.insertAdjacentHTML("afterend", carte(k)); else f.insertAdjacentHTML("afterbegin", carte(k));
+    if (k === "tour") f.querySelectorAll(".vis-revoir").forEach(b => b.remove());   /* la carte le propose déjà : pas deux fois sur le même écran */
     return f.innerHTML; };
 
   addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ls]"); if (!b) return;
@@ -89,11 +104,13 @@
     const k = E.offsetWidth ? E.getBoundingClientRect().width / E.offsetWidth : 1, r = z.getBoundingClientRect(), R = E.getBoundingClientRect();
     /* les deux doigts au milieu de ce qu'elle voit de son planning, la phrase dessous, au-dessus de la barre du bas ; sur un petit écran, les doigts s'écartent moins */
     const nv = E.querySelector(":scope>nav.ong"), bas = nv ? (nv.getBoundingClientRect().top - R.top) / k : E.offsetHeight - 76;
-    const haut = (r.top - R.top) / k, x = (r.left - R.left + r.width / 2) / k, pt = Math.min(haut + (bas - 34 - haut) * .42 + 96, bas - 72), y = pt - 96, ey = Math.max(30, Math.min(62, y - haut - 4));
+    const haut = (r.top - R.top) / k, x = (r.left - R.left + r.width / 2) / k, petit = bas - haut < 250;   /* petit écran : pas la place pour la phrase sous les doigts, elle passe dans le bandeau du haut de l'appli */
+    const pt = Math.min(haut + (bas - 34 - haut) * .42 + 96, bas - 128), y = petit ? haut + (bas - 80 - haut) / 2 : pt - 96, ey = Math.max(30, Math.min(62, y - haut - 4));   /* la phrase reste au-dessus des deux ronds du bas à droite */
     const o = document.createElement("div"); o.className = "ls-pince"; o.setAttribute("role", "status");
     o.style.setProperty("--ex", (ey * 66 / 62).toFixed(1) + "px"); o.style.setProperty("--ey", ey.toFixed(1) + "px");
     o.innerHTML = `<b style="left:${x}px;top:${y}px"></b><b style="left:${x}px;top:${y}px"></b><p style="top:${pt}px">Pince avec deux doigts pour changer de vue</p>`;
     E.appendChild(o); note("pince");
+    if (petit) { o.querySelector("p").remove(); try { if (typeof dit === "function") dit("Pince pour changer de vue"); } catch (e) {} }   /* plus court : le bandeau tient sur une ligne en 320 px */
     P = { o, t: [] }; const tard = (ms, f) => P.t.push(setTimeout(() => { if (P && P.o === o) f(); }, ms));
     requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
     if (RM()) { o.classList.add("serre"); tard(3600, finPince); }
