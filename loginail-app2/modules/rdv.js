@@ -233,7 +233,9 @@
     /* un jour hors de la semaine en mémoire : on relit ce jour-là, sinon « Rien après, tu as le temps » serait faux */
     if (!((S.lundi && j0 >= S.lundi && j0 < plusJours(S.lundi, 7)) || (j0 >= auj && j0 < plusJours(auj, 2)))) {
       let rep; try { rep = await sb.from("rendez_vous").select("*, clientes(id,prenom,nom,telephone), prestations(id,nom)").gte("debut", j0.toISOString()).lt("debut", plusJours(j0, 1).toISOString()).order("debut"); } catch (x) { rep = { error: x }; }
-      if (!rep || rep.error || !rep.data) return false; g.jour = rep.data; }
+      if (!rep || rep.error || !rep.data) return false;
+      /* sans les verrous « 🔒 Journée fermée » / « 🔒 Complet » (toute la journée, sans cliente) : comme dans S.rdv (jour-complet.js), ils ne gênent jamais la pro */
+      g.jour = rep.data.filter(x => !(window.__estVerrou && window.__estVerrou(x))); }
     let r = S.rdv.find(x => x.id === id) || (g.jour || []).find(x => x.id === id);
     if (!r) r = Object.assign({}, g.r, { debut: deb.toISOString(), fin: new Date(+deb + (new Date(g.r.fin) - new Date(g.r.debut))).toISOString() });
     if (!S.rdv.some(x => x.id === id)) S.rdv.push(r);
