@@ -24,6 +24,13 @@ ${B}::after{display:none!important}
 ${B}>svg{width:22px!important;height:22px!important;stroke-width:1.8!important;position:relative}
 ${B}>:is(i,.v-badge){top:-2px!important;right:-3px!important;z-index:1;box-shadow:0 0 0 2px var(--n9-fond,#EEF3F8)!important}
 @media (prefers-reduced-motion:reduce){${B}.v9-appui::before{scale:1}}
+/* 21/12 (Marie : « les bulles, elles sont coupées ») : en haut du Planning, la bande des ronds (cadenas « Fermer mon salon », vue)
+   fait 40 px et cachait ce qui dépasse (v9-ecrans.js, pour qu'elle se replie quand on fait défiler) : le rond de 44 px perdait 2 px
+   en haut et en bas, et le rond qui grossit sous le doigt (×1,32) était raboté de tous les côtés.
+   Maintenant la bande laisse dépasser les ronds (40 px de marge : le rond qui grossit et son ombre) ; quand elle se replie, elle coupe
+   de nouveau net. La place des choses ne bouge pas d'un pixel. */
+html.v9 body #E#E#E .vue[data-p="ag"] .v-haut-ag>.tete:has(.v9-bulle){overflow:visible!important;clip-path:inset(-40px)}
+html.v9 body #E#E#E .vue[data-p="ag"].v9-replie .v-haut-ag>.tete:has(.v9-bulle){clip-path:inset(0)}
 /* 20/12 (Marie : « quand j'appuie sur Trier, on a l'impression que j'appuie pas ») : le rond Trier (Clientèle, Prestations) n'a pas de rond au repos (07/12) ;
    il pâlissait seulement. Maintenant, le doigt posé fait apparaître le même rond clair que les autres ronds du haut, qui grossit un peu ; doigt levé, il s'efface. */
 ${T}:not(.plein){position:relative!important;isolation:isolate;opacity:1!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
