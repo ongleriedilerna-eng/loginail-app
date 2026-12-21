@@ -48,13 +48,38 @@
   PS.fixe = j => { const o = PS.jourP(j); return o && !o.non ? o.s : null; };
   /* elle pose sa pause à la main (null = elle redevient automatique) : gardé dans les données de son site, qui partent au serveur (app2.js, pousseSite) */
   /* m = minute de début (z = durée, gardée si on ne la donne pas), "non" = pas de pause ce jour-là, null = redevient automatique */
-  PS.pose = (j, m, z) => { if (z === undefined && m != null && m !== "non") { const o = PS.jourP(j); z = o && o.z ? o.z : null; }
+  /* 21/12 : posée par ELLE (pas par PS.suit), on retient la pause voulue [s0, e0] : PS.suit la recoupe autour des clientes ajoutées */
+  PS.pose = (j, m, z, parSuit) => { if (z === undefined && m != null && m !== "non") { const o = PS.jourP(j); z = o && o.z ? o.z : null; }
+    if (!parSuit) { const g = m != null && m !== "non" ? PS.regle(PS.hor(j)) : null, zz = z || (g && g.z); suitM(j, m != null && m !== "non" && zz ? { s0: +m, e0: +m + zz } : null); }
     if (m != null && m !== "non" && z) m = m + "+" + z; try { const b = JSON.parse(localStorage.getItem(CLE) || "null") || ((typeof S !== "undefined") && S.site && S.site.donnees && JSON.parse(JSON.stringify(S.site.donnees)));
     if (!b) return false;
     const auj = iso(new Date()), p = {}; Object.entries(b.pauses || {}).forEach(([k, v]) => { if (k >= auj) p[k] = v; });
     if (m == null) delete p[iso(j)]; else p[iso(j)] = String(m); b.pauses = p;
     if ((typeof S !== "undefined") && S.site && S.site.donnees) S.site.donnees.pauses = p;
     localStorage.setItem(CLE, JSON.stringify(b)); return true; } catch (e) { return false; } };
+  /* ===== 21/12 (Marie : « si ça ajoute une fille, bah elle se met en fonction de la nouvelle personne ») : la pause qu'ELLE a posée
+     (ex. de 19 h jusqu'à la fin de la journée) suit les rendez-vous ajoutés ensuite. Une cliente notée pendant la pause : la pause s'arrête
+     quand elle arrive ; notée au tout début : la pause reprend après elle, jusqu'à la fin voulue. La cliente annulée ou déplacée : la pause
+     redevient celle qu'elle avait posée. Changé dans donnees.pauses (PS.pose) : le site et le serveur rouvrent donc le temps rendu libre.
+     Mémoire de la pause voulue, par jour : localStorage « loginail-pause-suit » = { "AAAA-MM-JJ": { s0, e0 } }. ===== */
+  const SUIT = "loginail-pause-suit";
+  const suitL = () => { try { return JSON.parse(localStorage.getItem(SUIT) || "{}") || {}; } catch (e) { return {}; } };
+  function suitM(j, v) { try { const o = suitL(), auj = iso(new Date()), n = {}; Object.keys(o).forEach(k => { if (k >= auj) n[k] = o[k]; });
+    if (v) n[iso(j)] = v; else delete n[iso(j)]; localStorage.setItem(SUIT, JSON.stringify(n)); } catch (e) {} }
+  PS.suit = () => { if (typeof S === "undefined" || !S.rdv) return;
+    const M = suitL(), auj = iso(new Date());
+    Object.keys(M).forEach(k => { if (k < auj) return; const w = M[k]; if (!w || !(w.e0 > w.s0)) return;
+      const j = new Date(k + "T00:00:00"), o = PS.jourP(j);
+      if (o && o.non) return;   /* elle a enlevé sa pause ce jour-là */
+      /* les morceaux libres (5 min au moins) de la pause voulue ; la 1re = la pause du jour */
+      let L = [[w.s0, w.e0]];
+      PS.occ(j).forEach(([x, y]) => { L = L.flatMap(([s, e]) => y <= s || x >= e ? [[s, e]] : [[s, Math.min(e, x)], [Math.max(s, y), e]].filter(([u, v]) => v - u >= 5)); });
+      const P = L[0] || null, cur = o ? [o.s, o.s + (o.z || (PS.regle(PS.hor(j)) || {}).z || 0)] : null;
+      if (P && cur && P[0] === cur[0] && P[1] === cur[1]) return;
+      if (!P && !cur) return;
+      PS.pose(j, P ? P[0] : null, P ? P[1] - P[0] : undefined, true); }); };
+  /* à chaque dessin de l'appli, avant de dessiner (ajout, déplacement, annulation d'un rendez-vous, rendez-vous qui arrivent du serveur) */
+  if (typeof rendu === "function") { const r0 = rendu; rendu = function () { try { PS.suit(); } catch (e) { console.warn(e); } return r0.apply(this, arguments); }; }
   const touche = (s, z, R) => R.some(x => x[0] < s + z && x[1] > s);
   /* les débuts libres de la plage (pour le doigt) */
   PS.debuts = (h, R) => { const g = PS.regle(h); if (!g || g.w1 - g.w0 < g.z) return []; const L = [];
@@ -110,7 +135,7 @@
 @keyframes psNon{25%{translate:6px 0}50%{translate:-5px 0}75%{translate:3px 0}}
 @media (prefers-reduced-motion:reduce){.v-pause.ps-gl.ps-non{animation:none}.v-pause.ps-gl.ps-va{transition:opacity .15s ease}.v-pause.ps-gl.ps-tenu{scale:1;transition:none}}`;
   document.head.appendChild(st);
-  const hm = m => Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "");
+  const hm = m => m >= 1440 ? "minuit" : Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "");
   PS.texte = (a, b, fixe) => `<b>Ta pause, ${hm(a)} – ${hm(b)}</b><small>glisse-la ou touche-la</small>`;
   /* 15/12 (Marie : « c'est 11 h, 13 h, 11 h 30, 13 h 30… je le déplace, mais c'est bizarre ») : avant, la bande suivait le doigt mais ses heures
      sautaient d'une place libre à l'autre (toutes les 30 min, seulement entre 11 h et 15 h) : ce qui était écrit ne correspondait pas à l'endroit
@@ -209,7 +234,7 @@
   if (!window.PS) return;
   const PS = window.PS, Q = PS.quart;
   const hm2 = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");   /* comme les cases de la semaine : 12:15 */
-  const hm = m => Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "");
+  const hm = m => m >= 1440 ? "minuit" : Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "");
   const caou = d => Math.sign(d) * (Math.abs(d) * 60 * .55) / (60 + .55 * Math.abs(d));
   /* minute ↔ y dans la colonne, d'après les traits des heures (les heures n'ont pas toutes la même hauteur, repartit) */
   const points = col => { const z = col.parentElement, r = col.getBoundingClientRect();
@@ -299,7 +324,7 @@
 (function () {
   const PS = window.PS; if (!PS) return;
   const DUREES = [30, 60, 90, 120], p2 = n => String(n).padStart(2, "0");
-  const hm = m => Math.floor(m / 60) + " h" + (m % 60 ? " " + p2(m % 60) : "");
+  const hm = m => m >= 1440 ? "minuit" : Math.floor(m / 60) + " h" + (m % 60 ? " " + p2(m % 60) : "");
   const duree = z => z < 60 ? z + " min" : hm(z);
   const jourTxt = j => `${JOURS[(j.getDay() + 6) % 7]} ${j.getDate() === 1 ? "1er" : j.getDate()} ${MOIS[j.getMonth()]}`;
   const st = document.createElement("style");
@@ -344,16 +369,21 @@ html body #E#E .feuille .btn.pz-enlever:active{transform:scale(.97)}
 html body #E#E .feuille .btn.pz-ok{display:block;width:100%;margin-top:14px!important;border-radius:999px!important}
 @media (max-height:640px){#E .feuille .pz-cad{width:190px;height:190px}#E .feuille .pz-val{font-size:31px}#E .feuille .pz-lab{margin-top:10px}}
 @media (prefers-reduced-motion:reduce){#E .feuille .pz-val,#E .feuille .pz-bt circle{transition:none}}`;
-  /* jusqu'où peut aller la pause qui commence à s : le prochain rendez-vous de ce jour, sinon la fermeture */
+  /* jusqu'où peut aller la pause qui commence à s : le prochain rendez-vous de ce jour, sinon la fermeture.
+     21/12 (Marie : « même si j'ai personne après, si je clique dessus je veux que ça propose une pause, quitte à ce que ce soit jusqu'à la
+     fin de la journée ») : touchée APRÈS la fermeture (19 h pour un salon qui ferme à 18 h), elle va jusqu'à minuit (comme « Bloquer »),
+     au lieu de « Pas la place : ce moment est déjà pris ». */
+  const finJ = (j, s) => { const h = PS.hor(j), f = PS.mn(h && h.f); return f != null && f > s ? f : 1440; };
   const limite = (j, s) => {
-    const d0 = new Date(j); d0.setHours(0, 0, 0, 0); const k = d0.toDateString(), h = PS.hor(j);
-    let fin = PS.mn(h && h.f) ?? 1440, qui = null;
+    const d0 = new Date(j); d0.setHours(0, 0, 0, 0); const k = d0.toDateString(), f0 = finJ(j, s), apresFerme = f0 === 1440;
+    let fin = f0, qui = null;
     ((typeof S !== "undefined" && S.rdv) || []).forEach(r => { if (r.statut === "annule" || new Date(r.debut).toDateString() !== k) return;
       const a = (new Date(r.debut) - d0) / 6e4, b = (new Date(r.fin) - d0) / 6e4;
       if (a <= s && b > s) { fin = s; qui = r; } else if (a > s && a < fin) { fin = a; qui = r; } });
     const z = Math.max(0, fin - s);
     const nom = qui ? (qui.cliente_id ? esc(String(nomRdv(qui)).split(" ")[0]) : esc(String(qui.titre || "ton rendez-vous").split(" — ")[0])) : "";
-    return { z, fin, txt: qui ? `jusqu’à <b>${nom}</b>, ${hm(fin)}` : `jusqu’à la fermeture, ${hm(fin)}`, qui };
+    const hf = hm(fin).replace(/ /g, "\u00a0");   /* 21/12 : « 18 h » jamais coupé sur deux lignes */
+    return { z, fin, txt: qui ? `jusqu’à <b>${nom}</b>, ${hf}` : apresFerme ? "jusqu’à la fin de la journée" : `jusqu’à la fermeture, ${hf}`, qui };
   };
   let D = null;   /* le cadran ouvert : { pas[], ang[], i, a, L } */
   const cadranHTML = () => `<div class="pz-cad" role="slider" tabindex="0" aria-label="Durée de ta pause">
@@ -419,7 +449,7 @@ html body #E#E .feuille .btn.pz-ok{display:block;width:100%;margin-top:14px!impo
       <div class="pz-note">Seulement ce jour-là.</div>`);
     monteCadran(g ? g.z : 60); };
   /* poser une durée : au même début si c'est libre ; en modif, sinon à la place libre la plus proche */
-  const choisit = (b, z) => { const { j, mode } = F, h = PS.hor(j), R = PS.occ(j), ouv = PS.mn(h && h.d) ?? 0, fer = PS.mn(h && h.f) ?? 1440;
+  const choisit = (b, z) => { const { j, mode } = F, h = PS.hor(j), R = PS.occ(j), ouv = PS.mn(h && h.d) ?? 0, fer = finJ(j, F.s);   /* 21/12 : après la fermeture, jusqu'à minuit */
     let s = Math.max(ouv, Math.min(F.s, fer - z));
     const non = msg => { b.classList.remove("pz-non"); void b.offsetWidth; b.classList.add("pz-non"); dit(msg); };
     if (PS.touche(s, z, R)) {
