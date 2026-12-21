@@ -91,9 +91,9 @@
     if (e0) { dit("Pas de réseau : réessaie dans un instant"); return null; }
     if (!r || r.statut === "annule") { dit("Ce rendez-vous n’est plus là"); return null; }
     const fin = new Date(+deb + (new Date(r.fin) - new Date(r.debut)));
-    const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut").lt("debut", fin.toISOString()).gt("fin", deb.toISOString());
+    const { data: autres, error: e1 } = await sb.from("rendez_vous").select("id,debut,fin,statut,titre,cliente_id").lt("debut", fin.toISOString()).gt("fin", deb.toISOString()); /* 21/12 (Marie : « je la déplace à 19h40, j'arrive pas ») : le verrou « 🔒 Complet » (maximum de clientes, 0 h → 24 h) ne ferme que le site : il ne gêne jamais un déplacement */
     if (e1 || !autres) { dit("Pas de réseau : réessaie dans un instant"); return null; }
-    if (autres.some(x => x.id !== id && x.statut !== "annule" && new Date(x.debut) < fin && new Date(x.fin) > deb)) { dit("Ce créneau est déjà pris"); return null; }
+    if (autres.some(x => x.id !== id && x.statut !== "annule" && !(!x.cliente_id && /^🔒 Complet/.test(x.titre || "")) && new Date(x.debut) < fin && new Date(x.fin) > deb)) { dit("Ce créneau est déjà pris"); return null; }
     const { error } = await sb.from("rendez_vous").update({ debut: deb.toISOString(), fin: fin.toISOString() }).eq("id", id);
     if (error) { dit("Oups, ça n’a pas marché. Réessaie."); return null; }
     /* montré tout de suite, relu derrière (comme « Déplacer ») */

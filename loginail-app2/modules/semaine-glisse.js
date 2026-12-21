@@ -42,7 +42,7 @@
     return r.top;
   }
   const colSous = x => { const l = COLS(); let best = null, d = Infinity; l.forEach(c => { const r = c.getBoundingClientRect(), e = x < r.left ? r.left - x : x > r.right ? x - r.right : 0; if (e < d) { d = e; best = c; } }); return best; };
-  const occupe = (deb, fin, id) => S.rdv.some(r => r.id !== id && r.statut !== "annule" && new Date(r.debut) < fin && new Date(r.fin) > deb);
+  const occupe = (deb, fin, id) => S.rdv.some(r => r.id !== id && r.statut !== "annule" && !(!r.cliente_id && /^🔒 Complet/.test(r.titre || "")) && new Date(r.debut) < fin && new Date(r.fin) > deb);
 
   function debut(el, x, y) {
     if (G) fin(true);

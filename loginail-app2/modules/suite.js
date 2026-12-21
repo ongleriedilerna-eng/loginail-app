@@ -52,7 +52,7 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
   const ouvert = d => { const h0 = (brou().horaires || [])[(d.getDay() + 6) % 7], h = h0 && window.PS ? PS.h(h0, d) : h0 /* 14/12 pause souple */, m = t => +t.slice(0, 2) * 60 + +t.slice(3, 5); return h === null ? null : h && h.d && h.f ? [m(h.d), m(h.f)].concat(h.pd && h.pf ? [m(h.pd), m(h.pf)] : []) : [9 * 60, 18 * 60]; };
   const prisLe0 = (d, sauf) => prisLe(d, sauf);
   const prisLe = (d, sauf) => S.rdv.concat(tous()).filter((r, i, l) => r.id !== sauf && r.statut !== "annule" && memeJour(new Date(r.debut), d) && l.findIndex(x => x.id === r.id) === i);
-  const libre = (deb, fin, sauf) => !prisLe(deb, sauf).some(r => new Date(r.debut) < fin && new Date(r.fin) > deb);
+  const libre = (deb, fin, sauf) => !prisLe(deb, sauf).some(r => !(!r.cliente_id && /^🔒 Complet/.test(r.titre || "")) && new Date(r.debut) < fin && new Date(r.fin) > deb);
 
   /* ---------- K · l'accueil : ma journée, mes trous libres ---------- */
   const acc0 = VUES.acc;
