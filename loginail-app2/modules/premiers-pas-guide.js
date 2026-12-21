@@ -31,10 +31,14 @@
     photo: '<path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>'
   };
   const ETAPES = [
-    { k: "pr", ico: "flacon", titre: "Tes prestations", phrase: "Tes poses, remplissages et leurs prix. Ton planning et ta dictée les reprennent tout seuls.", bouton: "Ajouter mes prestations", encore: "Ajouter une autre prestation" },
-    { k: "ho", ico: "horloge", titre: "Tes horaires", phrase: "Tes jours et tes heures. Tes clientes réservent seulement dedans.", bouton: "Mettre mes horaires", encore: "Les changer" },
-    { k: "cl", ico: "clientes", titre: "Tes clientes", phrase: "Depuis ton téléphone, un fichier ou à la main. Rien à retaper.", bouton: "Ajouter mes clientes", pas: "pas1", encore: "En ajouter d’autres" },
-    { k: "rdv", ico: "agenda", titre: "Tes rendez-vous déjà prévus", phrase: "Écris-les ou dicte-les. Les rappels SMS partiront tout seuls.", bouton: "Ajouter mes rendez-vous", pas: "pas2", encore: "En ajouter d’autres" }];
+    { k: "pr", ico: "flacon", titre: "Tes prestations", phrase: "Tes poses, remplissages et leurs prix. Ton planning et ta dictée les reprennent tout seuls.", bouton: "Ajouter mes prestations", encore: "Ajouter une autre prestation",
+      voix: "On commence par tes prestations.", dit: "Les plus courantes sont déjà écrites.<br>Tu coches les tiennes et tu mets tes prix.", bravo: ["C’est noté.", "Ton planning les connaît déjà. On passe à tes horaires ?"] },   /* 21/12 (D384) : le guide qui parle (voix, dit) et répond (bravo) */
+    { k: "ho", ico: "horloge", titre: "Tes horaires", phrase: "Tes jours et tes heures. Tes clientes réservent seulement dedans.", bouton: "Mettre mes horaires", encore: "Les changer",
+      voix: "Maintenant, tes horaires.", dit: "Tes jours et tes heures.<br>Tes clientes ne réservent que dedans.", bravo: ["Parfait.", "On ramène tes clientes ?"] },
+    { k: "cl", ico: "clientes", titre: "Tes clientes", phrase: "Depuis ton téléphone, un fichier ou à la main. Rien à retaper.", bouton: "Ajouter mes clientes", pas: "pas1", encore: "En ajouter d’autres",
+      voix: "On ramène tes clientes.", dit: "Depuis ton téléphone, un fichier ou à la main. Tu ne retapes rien.", bravo: ["Elles sont là.", "Plus qu’une étape : tes rendez-vous déjà prévus."] },
+    { k: "rdv", ico: "agenda", titre: "Tes rendez-vous déjà prévus", phrase: "Écris-les ou dicte-les. Les rappels SMS partiront tout seuls.", bouton: "Ajouter mes rendez-vous", pas: "pas2", encore: "En ajouter d’autres",
+      voix: "Et tes rendez-vous déjà prévus.", dit: "Écris-les ou dicte-les.<br>Les rappels SMS partiront tout seuls.", bravo: ["Tout y est.", "Ton planning est à jour."] }];
   window.__ppEtapes = ETAPES;
   const FIN = ETAPES.length;   /* 19/12 soir (Marie : « il faut aussi l'étape des horaires ») : 4 étapes, puis « Tout est prêt » */
   const RM = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -59,7 +63,7 @@ html body #E .ppg-c{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;dis
 html body #E .ppg-c::-webkit-scrollbar{display:none}
 html body #E .ppg-ico{flex:none;width:76px;height:76px;border-radius:24px;background:#EEF6FD;display:grid;place-items:center;color:#2F4C7A;margin-bottom:22px}
 html body #E .ppg-n{font-weight:500;font-size:13px;line-height:1;letter-spacing:.04em;color:#5B6478;margin-bottom:8px}
-html body #E .ppg-c h2{margin:0;font:700 27px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.025em;color:#1C2B4B}
+html body #E .ppg-c h2{margin:0;font:700 27px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.025em;color:#1C2B4B;max-width:320px;text-wrap:balance}
 html body #E .ppg-c p{margin:10px 0 0;font-size:16.5px;line-height:1.45;color:#5B6478;max-width:310px;text-wrap:balance}
 html body #E .ppg-l{width:100%;margin-top:26px;display:flex;flex-direction:column;gap:8px}
 html body #E .ppg-li{display:flex;align-items:center;gap:12px;background:#F3F6FA;border-radius:16px;padding:12px 14px;text-align:left;animation:ppgentre .45s cubic-bezier(.32,.72,0,1) both}
@@ -143,7 +147,6 @@ html body #E .feuille.feuille.feuille:has(.fc .ppf),html body #E .feuille.feuill
 html body #E .feuille:has(.fc .ppf) .v9a-liste,html body #E .feuille:has(.fc .eg-imp) .v9a-liste{background:#F3F6FA}
 html body #E .feuille .ppf-corps,html body #E .feuille .eg-imp{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
 /* les options, et « la tienne » en bas */
-html body #E .fc .ppf-op{margin-top:8px;border-radius:14px;background:#F3F6FA}
 html body #E .fc .ppf-photo{position:relative;display:flex;align-items:center;gap:14px;margin:0 0 4px;padding:12px 14px;border-radius:16px;background:#EEF6FD;color:#1C2B4B;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out,opacity .2s}
 html body #E .fc .ppf-photo:active{transform:scale(.98)}
 html body #E .fc .ppf-photo .i{width:44px;height:44px;flex:none;border-radius:13px;background:#fff;display:grid;place-items:center;color:#2F4C7A}
@@ -157,21 +160,27 @@ html body #E .fc .ppf-photo.lit .i svg{animation:ppfPulse 1s ease-in-out infinit
 @media (prefers-reduced-motion:reduce){html body #E .fc .ppf-photo.lit .i svg{animation:none}}
 html body #E .fc .ppf-etat{margin:0;min-height:0;font:400 14px/1.35 Jost,sans-serif;color:#2F4C7A;text-align:center;text-wrap:balance}
 html body #E .fc .ppf-etat.on{margin:6px 4px 8px}
-html body #E .fc .ppf-opb{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:12px 12px 12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-html body #E .fc .ppf-opb>span:first-child{flex:1;min-width:0}html body #E .fc .ppf-opb b{display:block;font:500 16px/1.25 Jost,sans-serif;color:#1C2B4B}
-html body #E .fc .ppf-opb small{display:block;font:400 13.5px/1.3 Jost,sans-serif;color:#5B6478;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body #E .fc .ppf-chev{flex:none;color:#8A94A6;display:grid;place-items:center;transition:transform .3s cubic-bezier(.32,.72,0,1)}
-html body #E .fc .ppf-op.on .ppf-chev{transform:rotate(90deg)}
-html body #E .fc .ppf-ops{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.32,.72,0,1)}
-html body #E .fc .ppf-ops>div{overflow:hidden;min-height:0;padding:0 4px}
-html body #E .fc .ppf-op.on .ppf-ops{grid-template-rows:1fr}html body #E .fc .ppf-op.on .ppf-ops>div{padding-bottom:6px}
-html body #E .fc .ppf-op .ppf-l.on{background:#fff}
-@media (prefers-reduced-motion:reduce){html body #E .fc .ppf-ops,html body #E .fc .ppf-chev{transition:none}}
-html body #E .fc .ppf-tt{margin:16px 4px 4px;font:600 13px Jost,sans-serif;letter-spacing:.02em;color:#5B6478;text-align:left}
-html body #E .fc .ppf-tt small{display:block;font-weight:400;font-size:13px;letter-spacing:0;margin-top:1px}
-html body #E .fc .ppf-tt:first-child{margin-top:2px}
 html body #E .fc .ppf-l .ppf-pl{font-style:normal;color:#5B6478;font-size:14px;margin-right:-6px}
 html body #E .fc .ppf-aj{margin:12px 0 0}
+/* 21/12 soir (D384) : Tes prestations en deux côtés qu'on glisse (Prestations / Options) ; sélecteur = celui de egal-fermer.js (D373) */
+html body #E .fc .ppf2{padding-bottom:0}
+/* le vide sous la fenêtre (66 à 70 px, prévu pour d'autres fenêtres) : ici le bouton est collé en bas, il garde sa propre marge */
+html body #E .feuille.feuille.feuille:has(.fc .ppf2){padding-bottom:0!important}
+html body #E .fc .ppf-seg{position:relative;display:flex;margin:8px 16px 10px;padding:3px;border-radius:99px;background:rgba(28,43,75,.07);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+html body #E .fc .ppf-seg button{all:unset;box-sizing:border-box;position:relative;z-index:1;flex:1 1 0;min-width:0;height:36px;border-radius:99px;text-align:center;color:#6E7A8E;font:400 15px/36px Jost,sans-serif;white-space:nowrap;cursor:pointer;transition:color .25s;-webkit-tap-highlight-color:transparent}
+html body #E .fc .ppf-seg button::before{content:"";position:absolute;inset:-6px 0}
+html body #E .fc .ppf-seg button.on{color:#1C2B4B;font-weight:500}
+html body #E .fc .ppf-seg button:active{transform:none}
+html body #E .fc .ppf-seg button:focus-visible{outline:2px solid #2F4C7A;outline-offset:-2px}
+html body #E .fc .ppf-pouce{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/2);border-radius:99px;background:#fff;box-shadow:0 3px 8px -3px rgba(28,43,75,.28),0 0 0 .5px rgba(28,43,75,.05);will-change:transform;pointer-events:none}
+html body #E .fc .ppf-pg{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+html body #E .fc .ppf-pg::-webkit-scrollbar{display:none}
+html body #E .fc .ppf-pp{flex:0 0 100%;min-width:0;box-sizing:border-box;padding:0 16px 10px;scroll-snap-align:start;scroll-snap-stop:always}
+html body #E .fc .ppf-bas{position:sticky;bottom:0;z-index:2;padding:4px 16px max(12px,calc(env(safe-area-inset-bottom,0px) + 4px));background:#fff}
+html body #E .fc .ppf-bas::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:10px;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none}
+html body #E .fc .ppf-bas .ppg-g{margin-top:0}
+html body #E .fc .ppf-tard{margin:6px 0 0;font:400 14px/1.3 Jost,sans-serif;color:#5B6478;text-align:center;text-wrap:balance}
+html body #E .fc .ppf2 .ppf-aj{margin-top:8px}
 /* les horaires, jour par jour */
 html body #E .fc .pph-r{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 8px 4px 12px;border-radius:14px}
 html body #E .fc .pph-r+.pph-r{margin-top:2px}
@@ -223,9 +232,11 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   let G = null;   /* { z, n } */
   const sig = i => JSON.stringify([liste(i), fait(i)]);
   function page(i) {
-    if (i === FIN) return `<div class="ppg-p fin" data-i="${FIN}"><div class="ppg-c"><div class="ppg-ico">${SV(IC.coche, 38, 2.2)}</div><h2>Tout est prêt</h2><p>Acompte, rappels, fidélité : le reste se règle dans Réglages, quand tu veux.</p></div><div class="ppg-b"><button class="ppg-g" data-ppg="fini">C’est parti</button><button class="ppg-2" data-ppg="reglages">Voir mes réglages</button></div></div>`;
+    if (i === FIN) return `<div class="ppg-p fin" data-i="${FIN}"><div class="ppg-c"><div class="ppg-ico">${SV(IC.coche, 38, 2.2)}</div><h2>À toi de jouer, patronne.</h2><p>On te laisse gérer ton salon. Acompte, rappels, fidélité : le reste se règle dans Réglages, quand tu veux.</p></div><div class="ppg-b"><button class="ppg-g" data-ppg="fini">C’est parti</button><button class="ppg-2" data-ppg="reglages">Voir mes réglages</button></div></div>`;
     const e = ETAPES[i], L = liste(i), ok = fait(i) && (L.length || e.k === "pr");
-    return `<div class="ppg-p" data-i="${i}" data-sig="${esc(sig(i))}"><div class="ppg-c"><div class="ppg-ico">${SV(IC[e.ico], 34)}</div><div class="ppg-n">Étape ${i + 1} sur ${FIN}</div><h2>${e.titre}</h2><p>${e.phrase}</p>
+    /* 21/12 (D384, Marie : « on a l'impression qu'on n'est plus là ») : pas encore fait = on lui parle (voix, dit) ; elle vient d'ajouter = on lui répond (bravo) ; passé sans rien = le titre simple */
+    const [T1, T2] = ok && L.length && e.bravo ? e.bravo : ok || (fait(i) && e.pas) ? [e.titre, e.phrase] : [e.voix || e.titre, e.dit || e.phrase];
+    return `<div class="ppg-p" data-i="${i}" data-sig="${esc(sig(i))}"><div class="ppg-c"><div class="ppg-ico">${SV(IC[e.ico], 34)}</div><div class="ppg-n">Étape ${i + 1} sur ${FIN}</div><h2>${T1}</h2><p>${T2}</p>
       <div class="ppg-l">${L.map(x => `<div class="ppg-li"><span class="ok">${SV(IC.coche, 15, 2.6)}</span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></div>`).join("")}</div></div>
       <div class="ppg-b">${ok || (fait(i) && e.pas) ? `<button class="ppg-g" data-ppg="suite">Continuer</button><button class="ppg-2" data-ppg="ouvre">${e.encore}</button>`
         : `<button class="ppg-g" data-ppg="ouvre">${e.bouton}</button>${e.pas ? `<button class="ppg-2" data-ppg="pas">Je n’en ai pas encore</button>` : `<button class="ppg-2" style="visibility:hidden" tabindex="-1">.</button>`}`}</div></div>`;
@@ -305,19 +316,52 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   const DU = [5, 10, 15, 30, 45, 60, 75, 90, 105, 120, 150, 180];
   let PRL = null;
   const choixDu = (d, k) => `<select class="ppf-du" data-ppk="${k}" aria-label="Durée">${DU.map(x => `<option value="${x}"${x === d ? " selected" : ""}>${duree(x)}</option>`).join("")}</select>`;
-  const btnPr = () => { const n = PRL.filter(x => x.on).length; return [n, n ? `Ajouter ${n > 1 ? "ces " + n + " prestations" : "cette prestation"}` : "Touche celles que tu fais"]; };
-  let OPO = false;   /* les options ouvertes */
+  const btnPr = () => { const a = PRL.filter(x => x.on && !x.opt).length, o = PRL.filter(x => x.on && x.opt).length, n = a + o, pl = (k, m) => `${k} ${m}${k > 1 ? "s" : ""}`;
+    if (o) return [n, a ? `Ajouter ${pl(a, "prestation")} et ${pl(o, "option")}` : `Ajouter ${o > 1 ? "ces " + o + " options" : "cette option"}`];   /* ce qui est coché de l'autre côté ne se voit pas : le bouton le dit */
+    return [n, n ? `Ajouter ${n > 1 ? "ces " + n + " prestations" : "cette prestation"}` : "Touche celles que tu fais"]; };
+  /* 21/12 soir (D384, Marie : « d'un côté les prestations et d'un côté les options […] on swipe avec le doigt à gauche et à droite », « Oui, deux côtés »).
+     Les deux listes sont deux pages qui DÉFILENT pour de vrai : le doigt les tient 1:1, l'élan, la butée et le « je la rattrape en route » sont ceux du téléphone.
+     Le sélecteur gris est celui de « Fermer mon salon » (egal-fermer.js) ; son rond blanc n'a pas de mouvement à lui : il est posé d'après les pages,
+     donc il suit le doigt aussi, et ne peut pas se décaler. On peut aussi toucher un mot, ou tirer le rond (les pages suivent). */
+  let PG = 0, TIRE2 = 0;   /* le côté regardé (0 prestations, 1 options) ; quand on a lâché le rond */
+  function suisPages(pg) {
+    const seg = pg.parentElement.querySelector(".ppf-seg"), pouce = seg.querySelector(".ppf-pouce"), bs = [...seg.querySelectorAll("button")];
+    const pose = () => { const W = pg.clientWidth; if (!W) return; const q = Math.max(0, Math.min(1, pg.scrollLeft / W)); pouce.style.transform = `translateX(${(q * 100).toFixed(2)}%)`;
+      const i = q > .5 ? 1 : 0; if (i !== PG) { PG = i; bs.forEach((b, k) => { b.classList.toggle("on", k === i); b.setAttribute("aria-selected", k === i); }); } };
+    pg.addEventListener("scroll", pose, { passive: true }); pose();
+    let T = null;
+    seg.addEventListener("pointerdown", e => { const r = seg.getBoundingClientRect(), k = (seg.offsetWidth / (r.width || 1)) || 1, w = pouce.offsetWidth, x = (e.clientX - r.left) * k - 3, a = pg.scrollLeft / (pg.clientWidth || 1) * w;
+      if (x < a - 4 || x > a + w + 4) return;   /* on ne tire que si le doigt est posé sur le rond ; ailleurs, c'est un simple toucher */
+      T = { id: e.pointerId, x0: e.clientX, k, w, s0: pg.scrollLeft, bouge: false, pts: [[e.clientX, e.timeStamp]] }; });
+    seg.addEventListener("pointermove", e => { if (!T || e.pointerId !== T.id) return; const d = (e.clientX - T.x0) * T.k;
+      if (!T.bouge) { if (Math.abs(d) < 6) return; T.bouge = true; try { seg.setPointerCapture(T.id); } catch (_) {} pg.style.scrollSnapType = "none"; }
+      pg.scrollLeft = T.s0 + d * (pg.clientWidth / T.w); T.pts.push([e.clientX, e.timeStamp]); if (T.pts.length > 5) T.pts.shift(); });
+    const lache = e => { if (!T || e.pointerId !== T.id) return; const t = T; T = null; if (!t.bouge) return; TIRE2 = Date.now();
+      const W = pg.clientWidth || 1, a = t.pts[0], z = t.pts[t.pts.length - 1], v = z[1] > a[1] ? (z[0] - a[0]) * t.k / (z[1] - a[1]) * 1000 : 0;
+      const x = pg.scrollLeft / W * t.w + (v / 1000) * .99 / (1 - .99), i = x > t.w / 2 ? 1 : 0;   /* où le lancer l'emmène (la même projection que egal-fermer.js) */
+      pg.scrollTo({ left: i * W, behavior: RM() ? "auto" : "smooth" });
+      const fin = () => { pg.style.scrollSnapType = ""; pg.removeEventListener("scrollend", fin); }; pg.addEventListener("scrollend", fin); setTimeout(fin, 600); };
+    seg.addEventListener("pointerup", lache); seg.addEventListener("pointercancel", lache);
+  }
+  function vaCote(i) { if (Date.now() - TIRE2 < 350) return; const pg = E.querySelector(".fc .ppf-pg"); if (pg) pg.scrollTo({ left: i * pg.clientWidth, behavior: RM() ? "auto" : "smooth" }); }
   function listePr(foc) {
     const [n, t] = btnPr(), ligne = (x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${esc(x.n)}</b>${choixDu(x.d, k)}${x.opt ? '<em class="ppf-pl">+</em>' : ""}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`;
     const B = PRL.map((x, k) => [x, k]).filter(([x]) => !x.opt), O = PRL.map((x, k) => [x, k]).filter(([x]) => x.opt);
-    ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Tes prestations</h3><p>Touche celles que tu fais. Prix et durée se changent d’un toucher.</p></div><div class="ppf-corps">
-      <label class="ppf-photo${LIT ? " lit" : ""}"><span class="i">${SV(IC.photo, 22, 1.7)}</span><span class="t"><b>Prendre en photo ma carte de prix</b><small>Ou une capture de ton Insta. Les prix s’écrivent tout seuls.</small></span><input type="file" accept="image/*" multiple id="ppf-cap" aria-label="Prendre en photo ma carte de prix"></label>
-      <p class="ppf-etat${ETATP ? " on" : ""}" id="ppf-etat" role="status">${esc(ETATP)}</p>
-      <div class="ppf-liste"><div class="ppf-tt">Prestations</div>${B.map(([x, k]) => ligne(x, k)).join("")}
-      <div class="ppf-op${OPO || O.some(([x]) => x.on) ? " on" : ""}"><button type="button" class="ppf-opb" data-ppg="pr-opt" aria-expanded="${OPO}"><span><b>Options</b><small>French, nail art, chrome, strass…</small></span><span class="ppf-chev">${SV(IC.chev || '<path d="M9 6l6 6-6 6"/>', 18, 2)}</span></button>
-        <div class="ppf-ops"><div>${O.map(([x, k]) => ligne(x, k)).join("")}</div></div></div></div>
-      <form class="ppf-aj" data-ppf="aj"><span class="ppf-plus">+</span><input id="ppf-nv" placeholder="La tienne : pédicure, gel X…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Une autre prestation"><button type="button" data-ppg="pr-plus">Ajouter</button></form>
-      <button class="ppg-g${n ? " pret" : ""}" data-ppg="pr-ok" id="ppf-ok">${t}</button></div></div>`);
+    const aj = (opt, ph) => `<form class="ppf-aj" data-ppf="aj"${opt ? ' data-opt="1"' : ""}><span class="ppf-plus">+</span><input class="ppf-nv" placeholder="${ph}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="${opt ? "Une autre option" : "Une autre prestation"}"><button type="button" data-ppg="pr-plus">Ajouter</button></form>`;
+    const on = i => PG === i ? ' class="on" aria-selected="true"' : ' aria-selected="false"';
+    ouvre(`<div class="v9s ppf ppf2"><div class="v9s-tete"><h3>Tes prestations</h3><p>Touche celles que tu fais. Prix et durée se changent d’un toucher.</p></div>
+      <div class="ppf-seg" role="tablist"><i class="ppf-pouce" aria-hidden="true"></i><button type="button" role="tab" data-ppg="pr-cote" data-p="0"${on(0)}>Prestations</button><button type="button" role="tab" data-ppg="pr-cote" data-p="1"${on(1)}>Options</button></div>
+      <div class="ppf-pg">
+        <div class="ppf-pp" role="tabpanel" aria-label="Prestations">
+          <label class="ppf-photo${LIT ? " lit" : ""}"><span class="i">${SV(IC.photo, 22, 1.7)}</span><span class="t"><b>Prendre en photo ma carte de prix</b><small>Ou une capture de ton Insta. Les prix s’écrivent tout seuls.</small></span><input type="file" accept="image/*" multiple id="ppf-cap" aria-label="Prendre en photo ma carte de prix"></label>
+          <p class="ppf-etat${ETATP ? " on" : ""}" id="ppf-etat" role="status">${esc(ETATP)}</p>
+          <div class="ppf-liste">${B.map(([x, k]) => ligne(x, k)).join("")}</div>${aj(false, "La tienne : pédicure, gel X…")}</div>
+        <div class="ppf-pp" role="tabpanel" aria-label="Options">
+          <p class="ppf-sous">Ce que tes clientes ajoutent en plus de leur prestation.</p>
+          <div class="ppf-liste">${O.map(([x, k]) => ligne(x, k)).join("")}</div>${aj(true, "La tienne : réparation, effet 3D…")}</div>
+      </div>
+      <div class="ppf-bas"><button class="ppg-g${n ? " pret" : ""}" data-ppg="pr-ok" id="ppf-ok">${t}</button><p class="ppf-tard">Tu pourras toujours modifier ou en rajouter plus tard.</p></div></div>`);   /* Marie, 21/12 soir : « il faut écrire […] tu pourras toujours modifier ou rajouter plus tard » : sous le bouton, là où on hésite, et visible des deux côtés */
+    const pg = E.querySelector(".fc .ppf-pg"); pg.scrollLeft = PG * pg.clientWidth; suisPages(pg);
     if (foc != null) { const i = E.querySelector(`.fc .ppf-px[data-ppk="${foc}"]`); if (i) setTimeout(() => { i.focus(); try { i.select(); } catch (e) {} }, 60); }
   }
   /* 20/12 (Marie : « Prendre en photo ma carte de prix, ça c'est trop bien », « Oui, ajoute-la ») : la même photo que la création du site
@@ -349,19 +393,19 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
       const nom = String(p.nom).trim(), opt = estOpt(nom), d = dureeProche(p.duree_min, opt ? 10 : 60);
       const at = opt ? Math.max(0, PRL.findIndex(l => l.opt)) : 0;
       PRL.splice(opt && PRL.findIndex(l => l.opt) < 0 ? PRL.length : at, 0, { n: nom[0].toUpperCase() + nom.slice(1), px, d, on: true, perso: true, opt }); n++;
-      if (opt) OPO = true; });
+      });
     ETATP = n ? `${n} prix trouvé${n > 1 ? "s" : ""}. Vérifie qu’ils sont encore bons.` : "Je n’ai pas trouvé de prix sur cette image. Essaie une autre photo, ou écris-les."; LIT = false;
     if (E.querySelector(".fc .ppf")) listePr();
   }
   function feuillePr() {
-    ETATP = ""; LIT = false;
+    ETATP = ""; LIT = false; PG = 0;
     const deja = new Set((typeof prestasDispo === "function" ? prestasDispo() : []).map(p => String(p.nom).trim().toLowerCase()));
     PRL = COURANTES.filter(c => !deja.has(c[0].toLowerCase())).map(([n, px, d]) => ({ n, px: String(px), d, on: false }))
       .concat(OPTIONS.filter(c => !deja.has(c[0].toLowerCase())).map(([n, px, d]) => ({ n, px: String(px), d, on: false, opt: true })));
     listePr();
   }
-  function ajoutePr() { const i = E.querySelector("#ppf-nv"), n = ((i && i.value) || "").trim(); if (!n) { i && i.focus(); return; }
-    const nom = n[0].toUpperCase() + n.slice(1), opt = estOpt(nom); if (opt) OPO = true;   /* la sienne arrive en bas de sa partie (prestations ou options), cochée, le curseur dans son prix */
+  function ajoutePr(f) { const i = (f && f.querySelector && f.querySelector("input")) || E.querySelector(".fc .ppf-nv"), n = ((i && i.value) || "").trim(); if (!n) { i && i.focus(); return; }
+    const nom = n[0].toUpperCase() + n.slice(1), opt = f && f.dataset ? !!f.dataset.opt : estOpt(nom);   /* écrite côté Options = une option ; elle arrive en bas de son côté, cochée, le curseur dans son prix */
     const k = opt ? PRL.length : PRL.findIndex(x => x.opt); const at = k < 0 ? PRL.length : k;
     PRL.splice(at, 0, { n: nom, px: "", d: opt ? 10 : 60, on: true, perso: true, opt }); listePr(at);
     setTimeout(() => { const l = E.querySelector(`.fc .ppf-l[data-ppl="${at}"]`); if (l && l.scrollIntoView) l.scrollIntoView({ block: "center", behavior: "smooth" }); }, 80); }
@@ -509,15 +553,14 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
       else if (k === "ho") feuilleHor();
       else if (k === "cl") cache("pp-b", "s5", "plusieurs").click();   /* la fenêtre de Clientèle (egal-clientes.js) : elle se souvient de ce bouton, il reste là */
       else feuilleRdv(); }
-    else if (a === "pr-plus") ajoutePr();
-    else if (a === "pr-opt") { OPO = !b.closest(".ppf-op").classList.contains("on"); b.closest(".ppf-op").classList.toggle("on", OPO); b.setAttribute("aria-expanded", OPO);
-      if (OPO) setTimeout(() => b.scrollIntoView && b.scrollIntoView({ block: "start", behavior: RM() ? "auto" : "smooth" }), 120); }
+    else if (a === "pr-plus") ajoutePr(b.closest("form"));
+    else if (a === "pr-cote") vaCote(+b.dataset.p);
     else if (a === "pr-ok") enrPr(b);
     else if (a === "ecrire") ecrire();
     else if (a === "dicter") { ferme(); setTimeout(() => cache("", "a", "recopie").click(), 60); }   /* rdv-dicte.js : la dictée s'ouvre et écoute tout de suite */
     else if (a === "rdv-ok") enrRdv(b);
   }, true);
-  document.addEventListener("submit", e => { if (e.target.dataset && e.target.dataset.ppf === "aj") { e.preventDefault(); ajoutePr(); } }, true);
+  document.addEventListener("submit", e => { if (e.target.dataset && e.target.dataset.ppf === "aj") { e.preventDefault(); ajoutePr(e.target); } }, true);
   ["input", "change"].forEach(ty => E.addEventListener(ty, e => {
     const i = e.target; if (!i.closest || !i.closest(".fc")) return;
     if (i.id === "ppf-cap") { if (ty === "change" && i.files && i.files.length) { const f = [...i.files]; i.value = ""; photoPr(f); } return; }
@@ -527,7 +570,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   E.addEventListener("focusin", e => { const i = e.target; if (i.dataset && i.dataset.ppr && i.closest(".fc")) propose(i); });
   E.addEventListener("keydown", e => {
     const i = e.target; if (e.key !== "Enter" || !i.dataset) return;
-    if (i.id === "ppf-nv") { e.preventDefault(); ajoutePr(); return; }
+    if (i.classList && i.classList.contains("ppf-nv") && i.closest(".fc")) { e.preventDefault(); ajoutePr(i.form); return; }
     if (!i.dataset.ppr || !i.closest(".fc")) return; e.preventDefault();
     const v = i.value.trim(), b = E.querySelector("#ppr-sug button");
     if (i.dataset.ppr === "j" && /^\d\d\/$/.test(v)) { const d = jourDe(v); if (d) return rempli(i, v + String(d.getMonth() + 1).padStart(2, "0")); }

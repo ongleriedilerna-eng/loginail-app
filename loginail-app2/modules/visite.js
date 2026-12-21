@@ -662,7 +662,7 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
 
   /* ---------- son vrai Accueil : « Revoir la visite » (ses 7 premiers jours) ---------- */
   const acc0 = VUES.acc;
-  VUES.acc = () => { const h = acc0(); return S.user && recente() ? h + '<button class="vis-revoir" data-vis="revoir">Revoir la visite</button>' : h; };
+  VUES.acc = () => { const h = acc0(); return S.user && recente() ? h + '<button class="vis-revoir" data-vis="revoir">Voir la visite de l’appli</button>' : h; };
   addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-vis="revoir"]'); if (!b) return; e.stopPropagation(); e.preventDefault(); ouvre(0); }, true);
 
   /* ---------- quand : son Accueil vient de se charger, compte tout neuf, jamais vue ---------- */
@@ -671,7 +671,7 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
     if (FORCE) { marque(); setTimeout(() => ouvre(DEPART), 200); return; }
     if (vue()) return;
     if (!neuve()) { try { MEM.setItem(CLE(), "1"); } catch (e) {} return; }   /* une pro qui a déjà ses clientes : jamais (et pas de « Revoir ») */
-    marque(); setTimeout(() => ouvre(0), 200);
+    marque(); if (window.__bvNeuve) window.__bvNeuve.ouvre(); else setTimeout(() => ouvre(0), 200);   /* 21/12 (D384) : le mot d'accueil d'abord (bienvenue-neuve.js) ; la visite, quand elle veut, depuis son Accueil */
   });
   window.__visite = { ouvre, ferme };
 })();
