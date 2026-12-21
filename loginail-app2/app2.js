@@ -171,7 +171,12 @@ async function chargeTout() {
     sb.from("clientes").select("*").order("prenom"),
     sb.from("sites").select("slug,en_ligne,maj,donnees").maybeSingle()]);
   if (p.error || pr.error || cl.error) throw p.error || pr.error || cl.error;
-  S.profil = p.data || {}; S.prestations = pr.data || []; S.clientes = cl.data || []; if (!st.error) S.site = st.data || null;   /* 04/12 (T-46) : une lecture du site ratée ne fait plus croire « pas de site » */
+  S.profil = p.data || {}; S.prestations = pr.data || []; S.clientes = cl.data || [];
+  /* 20/12 (Marie : « la carte de fidélité se désactive toute seule ») : un changement fait PENDANT la lecture (ou pas encore parti) gardait
+     bien le brouillon, mais S.site reprenait l'ancienne copie du serveur : l'écran montrait l'ancien réglage, puis le nouveau une fois envoyé.
+     Maintenant, tant qu'un changement d'ici attend de partir, le site garde la copie du téléphone. */
+  if (!st.error) { const ici = (_aEnvoyer || version !== _version) && ((brouillon() || {}).nom ? brouillon() : S.site && S.site.donnees);
+    S.site = st.data || null; if (S.site && ici) S.site.donnees = ici; }   /* 04/12 (T-46) : une lecture du site ratée ne fait plus croire « pas de site » */
   if (!_aEnvoyer && version === _version && S.site && S.site.donnees && S.site.donnees.nom) { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(S.site.donnees)); window.__pasSync = 0; }
   await semaine; chargeVisites();
 }
