@@ -906,7 +906,11 @@ E.addEventListener("click", async ev => {
     else if (k === "decaler-ok") { const r = S.rdv.find(x => x.id === a.dataset.id), j = $("#dc-j", E).value, h = $("#dc-h", E).value; if (!r || !j || !h) return dit("Choisis le jour et l’heure");
       const deb = new Date(j + "T" + h + ":00"), fin = new Date(deb.getTime() + (new Date(r.fin) - new Date(r.debut))), j0 = new Date(deb); j0.setHours(0, 0, 0, 0); const j1 = plusJours(j0, 1);
       a.disabled = true; const { data: autres } = await sb.from("rendez_vous").select("id,debut,fin,statut,titre,cliente_id").gte("debut", j0.toISOString()).lt("debut", j1.toISOString()); /* 21/12 (Marie : « je la déplace à 19h40, j'arrive pas ») : le verrou « 🔒 Complet » (maximum de clientes, 0 h → 24 h) ne ferme que le site : il ne gêne jamais un déplacement */
-      if ((autres || []).some(x => x.id !== r.id && x.statut !== "annule" && !(!x.cliente_id && /^🔒 Complet/.test(x.titre || "")) && new Date(x.debut) < fin && new Date(x.fin) > deb)) { a.disabled = false; return dit("Ce créneau est déjà pris"); }
+      const gene = (autres || []).filter(x => x.id !== r.id && x.statut !== "annule" && !(!x.cliente_id && /^🔒 Complet/.test(x.titre || "")) && new Date(x.debut) < fin && new Date(x.fin) > deb), force = window.__forceDep === `${r.id} ${j} ${h}`;
+      /* 21/12 : un moment fermé ou bloqué (pas une cliente) : « Tu veux la déplacer quand même ? » (mes-dispos.js) ; une cliente déjà là refuse toujours */
+      if (gene.some(x => x.cliente_id)) { a.disabled = false; return dit("Ce créneau est déjà pris"); }
+      if (gene.length && !force) { a.disabled = false; return window.__dqDemande ? window.__dqDemande(gene[0], r.id, j, h) : dit("Ce créneau est déjà pris"); }
+      window.__forceDep = null;
       const { error } = await sb.from("rendez_vous").update({ debut: deb.toISOString(), fin: fin.toISOString() }).eq("id", r.id); if (error) { a.disabled = false; return oups(error); }
       const deb0 = r.debut; r.debut = deb.toISOString(); r.fin = fin.toISOString();   /* 02/12 : montré tout de suite, relu derrière */
       /* 11/12 (D263) : le bandeau « Déplacé à … » + « Annuler » (modules/historique.js) remplace « Rendez-vous décalé ✓ » */

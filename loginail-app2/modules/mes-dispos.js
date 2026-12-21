@@ -808,7 +808,7 @@
     const [y, mo, da] = j.split("-").map(Number), [hr, mi] = h.split(":").map(Number), d = new Date(y, mo - 1, da), t = hr * 60 + mi;
     q.querySelector(".dq-jt").textContent = jCourt(d); q.querySelector(".dq-ht").textContent = hh(t);
     const change = `${j} ${h}` !== q.dataset.v0;
-    q.classList.toggle("on", change);
+    q.classList.toggle("on", change); E.querySelector(".fc .dq-conf")?.remove();   /* l'heure change : la question « quand même ? » ne vaut plus */
     if (b) { b.disabled = !change; b.textContent = change ? `Déplacer au ${jCourt(d)} à ${hh(t)}` : "Déplacer"; }
   }
   ["input", "change"].forEach(n => document.addEventListener(n, e => { if (e.target.closest && e.target.closest(".fc .dq")) dqMaj(); }, true));
@@ -819,8 +819,23 @@
     const b = e.target.closest && e.target.closest(".fc .dq-ok"); if (!b) return;
     const r = (S.rdv || []).find(y => y.id === b.dataset.id), j = (E.querySelector("#dc-j") || {}).value, h = (E.querySelector("#dc-h") || {}).value; if (!r || !j || !h) return;
     const deb = +new Date(j + "T" + h + ":00"), fin = deb + (new Date(r.fin) - new Date(r.debut));
-    const g = (S.rdv || []).find(y => y.id !== r.id && y.statut !== "annule" && !/^🔒 Complet/.test(y.titre || "") && +new Date(y.debut) < fin && +new Date(y.fin) > deb);
-    if (g) { e.preventDefault(); e.stopPropagation(); dit(g.cliente_id ? `${quiC(g)} est déjà là à cette heure` : `Cette heure est prise : ${quiC(g)}`); }
+    const gene = (S.rdv || []).filter(y => y.id !== r.id && y.statut !== "annule" && !/^🔒 Complet/.test(y.titre || "") && +new Date(y.debut) < fin && +new Date(y.fin) > deb), g = gene.find(y => y.cliente_id);
+    if (g) { e.preventDefault(); e.stopPropagation(); dit(`${quiC(g)} est déjà là à cette heure`); return; }
+    /* 21/12 (Marie : « ça me met encore cette heure est prise : Fermé ») : un moment fermé ou bloqué (pas une cliente) ne refuse plus :
+       on demande « Tu veux la déplacer quand même ? », comme pour un nouveau rendez-vous (prestations-rdv.js, nc-conf) */
+    if (gene.length && window.__forceDep !== `${r.id} ${j} ${h}`) { e.preventDefault(); e.stopPropagation(); dqDemande(gene[0], r.id, j, h); }
+  }, true);
+  function dqDemande(g, id, j, h) {
+    const b = E.querySelector(".fc .dq-ok"); if (!b) return dit("Cette heure est fermée sur ton planning");
+    E.querySelector(".fc .dq-conf")?.remove(); b.disabled = false;
+    const [y, mo, da] = j.split("-").map(Number), [hr, mi] = h.split(":").map(Number), t = (g.titre || "").replace(/^🔒\s*/, "");
+    b.insertAdjacentHTML("beforebegin", `<div class="nc-conf dq-conf" role="alert"><b>Tu veux la déplacer quand même ?</b><small>${jCourt(new Date(y, mo - 1, da))} à ${hh(hr * 60 + mi)}, ton planning est fermé${t ? " (« " + esc(t) + " »)" : ""}.</small><div><button type="button" class="oui" data-dqf="oui" data-k="${esc(id + " " + j + " " + h)}">Oui, déplacer</button><button type="button" data-dqf="non">Non</button></div></div>`);
+  }
+  window.__dqDemande = dqDemande;   /* app2.js (decaler-ok) : un moment fermé que seule la base connaissait */
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".fc [data-dqf]"); if (!b) return; e.preventDefault(); e.stopPropagation();
+    const z = b.closest(".dq-conf"); if (z) z.remove();
+    if (b.dataset.dqf === "oui") { window.__forceDep = b.dataset.k; const ok = E.querySelector(".fc .dq-ok"); if (ok) ok.click(); }
   }, true);
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest('.fc [data-dq="agenda"]'); if (!b) return;
