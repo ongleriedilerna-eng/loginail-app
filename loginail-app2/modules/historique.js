@@ -63,7 +63,9 @@
 .hi-6m{margin:22px 16px 6px;text-align:center;font:400 14px/1.4 Jost,system-ui,sans-serif;color:var(--n9-gris,#6E7A8E)}
 .hi-eff{display:block;margin:6px auto 6px;min-height:44px;padding:0 18px;border:0;background:none;color:#C0392B;font:500 16px Jost,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
 /* 20/12 (Marie : « en haut, il y ait déjà écrit effacer l'historique […] elle n'a pas à aller tout en bas ») : une pilule rouge sous le titre */
-.hi-page>.hi-haut{display:block;margin:12px 0 0;min-height:40px;padding:0 18px;border-radius:999px;background:color-mix(in srgb,#C0392B 9%,#fff);font-size:15px}
+.hi-page>.hi-haut{position:relative;display:block;margin:10px 0 0;min-height:28px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,#C0392B 9%,#fff);font-size:13px;line-height:28px}
+/* 21/12 (Marie : « on a pas plus petit ? ») : pilule de 28 px, mais le doigt garde une zone de 44 px (invisible) */
+.hi-page>.hi-haut::after{content:"";position:absolute;inset:-8px -4px}
 .hi-page>.hi-haut+.hi-jour,.hi-page>.hi-conf+.hi-jour{margin-top:18px}
 .hi-page>.hi-conf{margin-top:12px}
 .hi-conf{margin:22px 0 6px;padding:18px 16px 16px;background:#fff;border-radius:16px;text-align:center;animation:hi-conf .28s cubic-bezier(.22,1,.36,1)}
