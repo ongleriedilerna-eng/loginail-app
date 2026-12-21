@@ -99,7 +99,7 @@
   const enHaut = p => nomP(p) + (p.enCours ? " · en cours" : " · à faire avant le " + jourM(p.limite));
   const sousChiffre = p => (typeof CAISSE === "function" && !CAISSE() ? "d’après les prix de tes rendez-vous faits" : "ce que tu as encaissé dans l’appli") + (p.enCours ? "" : " en " + nomP(p).toLowerCase());
   const VOIR = `<button class="urs-voir" data-urs="voir">${OEIL}Voir mon chiffre</button>`;
-  const leBas = p => p.enCours ? '<div class="urs-pas">Rien à déclarer pour l’instant</div>' : '<button class="btn urs-fait" data-urs="fait">J’ai déclaré ✓</button>';
+  const leBas = p => p.enCours ? '<div class="urs-pas">Rien à déclarer pour l’instant</div>' : '<button class="btn bp-p urs-fait" data-urs="fait">J’ai déclaré ✓</button>';
   const cote = r => r === "trim" ? 1 : 0;
   function detail() {
     const p = laPeriode(), r = p.r;
