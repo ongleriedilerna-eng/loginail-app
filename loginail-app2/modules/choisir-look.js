@@ -217,6 +217,8 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
 /* 20/12 : la vignette vivante (son vrai site en tout petit) ; la coche et les mots restent au-dessus */
 .cl-t .im .viv{position:absolute;left:0;top:0;width:393px;border:0;transform-origin:0 0;opacity:0;transition:opacity .45s ease;pointer-events:none;background:#fff;z-index:0}
 .cl-t .im .viv.vu{opacity:1}
+.cl-t .im .viv.fige{transition:opacity .2s ease}
+.cl-gen{position:absolute;left:0;top:0;width:393px;height:770px;border:0;opacity:0;pointer-events:none;z-index:-1}
 .cl-t .ok,.cl-t .fete,.cl-t .cl-sn{z-index:2;transform:translateZ(0)}
 /* 20/12 : le nom de ses looks se touche pour le changer */
 .cl-f .cl-ren{display:inline-flex;align-items:center;justify-content:center;gap:7px;max-width:100%;margin:12px auto 0;padding:4px 10px;min-height:36px;border:0;border-radius:12px;background:none;cursor:pointer;font:600 19px/1.25 Jost,sans-serif;color:${C};-webkit-tap-highlight-color:transparent}
@@ -533,53 +535,92 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
      (Noël, Cyber disco… et dans « Voir tous ») = aussi SON site en petit, avec ce look (&look=). L'image du look d'exemple reste dessous le temps
      qu'il arrive. Ordre : son look et ses looks à elle, puis la fenêtre de l'aperçu préparée, puis les looks tout prêts qu'on voit, un par un.
      Au plus MAXV petits sites en même temps (le téléphone ne doit pas s'essouffler) : au-delà, ceux qu'on ne voit plus repartent. */
-  const MAXV = 6;
+  /* ---------- 21/12 nuit (Marie : « Ouais, tu peux le faire et que ce soit sa photo. En en-tête, c'est sa photo qui doit s'afficher. ») : des IMAGES ----------
+     Une case ne charge plus son site entier. Le site fabrique UNE fois l'image de chaque look (« look-fige », loginail-creer/perso/look-apercu.js :
+     le premier écran de SON site, figé : sa photo, son en-tête, son nom, le fond, les charms ; ~100 Ko, aucun programme dedans) ; l'appli la garde
+     dans le téléphone (IndexedDB « loginail-looks ») et l'affiche tout de suite, même après avoir fermé l'appli. Elle n'est refaite que si ce qu'elle
+     montre a changé (cle = l'empreinte de son site + du look) ; en attendant la nouvelle, l'ancienne reste affichée.
+     La fabrication : UN seul cadre caché (gen), jamais sous son doigt ; il charge son site une fois, puis pose les looks tout prêts sur place
+     (« look-montre », ~1 s chacun) ; un de ses looks à elle = son site rechargé avec ce look. */
   let mini = null, miniT = 0, dernierGeste = 0;
-  /* 21/12 : ce qu'un petit site montre (son site + le look posé dessus) : tant que ça n'a pas changé, il reste */
-  const cleMini = t => { const br = miniBr(t); return br ? JSON.stringify(br) + "|" + (t.dataset.cl === "pret" ? t.dataset.n : "") : ""; };
-  let perimeVu = null;
-  const perime = () => { const b = lu(); if (b === perimeVu) return; perimeVu = b;
-    document.querySelectorAll(".cl-look .cl-t .im > .viv").forEach(v => { const t = v.closest(".cl-t"); if (!v._cle || v._cle === cleMini(t)) return;
-      if (mini && mini.cadre === v) { clearTimeout(mini.to); mini = null; } try { v.src = "about:blank"; } catch (e) {} v.remove(); });
-    document.querySelectorAll(".cl-look .cl-t .im").forEach(im => { im._rate = 0; }); };
   const miniBr = t => { if (t.dataset.cl === "sur" || t.dataset.cl === "pret") return sansNous(lit()); const x = etat().looks.find(l => l.id === t.dataset.id); return x ? sansNous(pose(lit(), x.s)) : null; };
-  const libere = () => { const vs = [...document.querySelectorAll(".cl-t .im > .viv.vu")]; if (vs.length < MAXV) return true;
-    const loin = vs.filter(v => !visible(v.parentNode)).sort((a, b) => (a._quand || 0) - (b._quand || 0))[0]; if (!loin) return false;
-    try { loin.src = "about:blank"; } catch (e) {} loin.remove(); return true; };
+  const cleT2 = t => t.dataset.cl === "sur" ? "sur" : t.dataset.cl === "moi" ? "moi:" + t.dataset.id : "pret:" + t.dataset.n;
+  const QUI = () => { try { return (typeof S === "object" && S && S.user && S.user.id) || "essai"; } catch (e) { return "essai"; } };
+  const hache = s => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36) + s.length.toString(36); };
+  /* l'empreinte de son site : la même quel que soit l'ordre de ses réglages (le serveur les range autrement) et sans les réglages vides */
+  const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === "object" ? Object.keys(v).sort().reduce((o, k) => { const x = v[k]; if (x !== "" && x != null) o[k] = canon(x); return o; }, {}) : v;
+  const empreinte = o => hache(JSON.stringify(canon(o)));
+  const images = new Map();   /* « qui|case » → { cle, html } */
+  let base = null, lue = false;
+  const range = (k, v) => { images.set(k, v); try { if (base) base.transaction("images", "readwrite").objectStore("images").put(v, k); } catch (e) {} };
+  const oublie = k => { images.delete(k); try { if (base) base.transaction("images", "readwrite").objectStore("images").delete(k); } catch (e) {} };
+  (async () => {
+    base = await new Promise(ok => { try { const r = indexedDB.open("loginail-looks", 1); r.onupgradeneeded = () => r.result.createObjectStore("images"); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch (e) { ok(null); } });
+    if (base) await new Promise(ok => { try { const tx = base.transaction("images"), rq = tx.objectStore("images").openCursor(); rq.onsuccess = () => { const c = rq.result; if (!c) return; if (c.value && c.value.html) images.set(c.key, c.value); c.continue(); }; tx.oncomplete = tx.onerror = tx.onabort = () => ok(); } catch (e) { ok(); } });
+    lue = true; planifie();
+  })();
   const visible = el => { const r = el.getBoundingClientRect(), rep = el.closest(".cl-look") ? 500 : 0;   /* la rangée : aussi juste sous le bas de l'écran */
     if (!r.width || r.bottom < -rep || r.top > innerHeight + rep || r.right < 0 || r.left > innerWidth + rep / 3) return false;
     if (tousOuvert && !el.closest(".cl-tous")) return false;   /* sous « Voir tous » : on ne la voit pas */
-    return true; };   /* 21/12 : même repliée (elle a sa place sous le titre) : quand elle touche « Choisir mon look », ses looks sont déjà là */
-  const miniFin = () => { const m = mini; if (!m) return; mini = null; clearTimeout(m.to);
-    /* sur une seule adresse (essais), la page de l'aperçu a écrit dans la même mémoire : on la remet, si l'appli n'y a rien écrit entre-temps */
-    remet();
-    clearTimeout(miniT); miniT = setTimeout(lanceMini, 40); };   /* 21/12 : le suivant part tout de suite (avant : 0,3 s puis jusqu'à 0,7 s d'attente entre deux) */
-  const lanceMini = () => { if (mini && !mini.cadre.isConnected) { const m = mini; miniFin(); m.cadre.src = "about:blank"; }   /* la rangée a été redessinée pendant qu'elle arrivait */
-    if (mini || ap || modif || document.hidden || enCharge() || doigt) return;
-    /* elle touche ou fait défiler : on attend qu'elle se pose (rien ne doit saccader sous son doigt) */
-    const calme = performance.now() - dernierGeste; if (calme < 350) { clearTimeout(miniT); miniT = setTimeout(lanceMini, 370 - calme); return; }
-    perime();
-    const libres = sel => [...document.querySelectorAll(sel)].find(x => !x.querySelector(".viv") && !x._rate && visible(x));
-    let im = libres('.cl-t[data-cl="sur"] .im, .cl-t[data-cl="moi"] .im');
-    /* la fenêtre de l'aperçu : son site prêt avant qu'elle touche (dès que « Mon look » se voit) */
-    if (!im && [...document.querySelectorAll('.cl-t[data-cl="sur"]')].some(visible) && !aJour(prep)) { if (prep && prep.voile.isConnected && prep.voile.parentNode === ecran()) charge(); else prechauffe(); return; }
-    if (!im) im = libres('.cl-t[data-cl="pret"] .im');
-    if (!im || !libere()) return;
-    const t = im.closest(".cl-t"), br = miniBr(t); if (!br) { im._rate = 1; return; }
-    const k = im.clientWidth / 393, v = document.createElement("iframe"); v.className = "viv"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.title = "Aperçu";
+    return true; };   /* même repliée (elle a sa place sous le titre) : quand elle touche « Choisir mon look », ses looks sont déjà là */
+  /* l'image gardée, posée dans la case (un cadre sans programme : sandbox) ; la nouvelle passe par-dessus l'ancienne, puis l'ancienne part */
+  const poseImage = im => { const t = im.closest(".cl-t"), e = images.get(QUI() + "|" + cleT2(t)); if (!e) return;
+    const vs = [...im.querySelectorAll(":scope > .viv")], der = vs[vs.length - 1]; if (der && der._html === e.html) return;
+    const k = im.clientWidth / 393; if (!k) return;
+    const v = document.createElement("iframe"); v.className = "viv fige"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.title = "Aperçu"; v.setAttribute("sandbox", "allow-same-origin"); v._html = e.html;
     v.style.height = Math.round(im.clientHeight / k) + "px"; v.style.transform = `scale(${k})`;
-    v._cle = cleMini(t);
-    mini = { cadre: v, br, im };
-    mini.to = setTimeout(() => { if (mini && mini.cadre === v) { im._rate = 1; v.remove(); miniFin(); } }, 25000);
-    const n = t.dataset.cl === "pret" ? t.dataset.n : "";
-    v.src = `${SITE}appli-pont.html?p=apercu&mini=1${n ? "&look=" + encodeURIComponent(n) : ""}&t=${Date.now()}`; im.prepend(v); };
+    v.onload = () => { v.classList.add("vu"); v._quand = performance.now(); setTimeout(() => vs.forEach(x => x.remove()), 350); };
+    v.srcdoc = e.html; if (der) der.after(v); else im.prepend(v); };
+  /* ce qu'il reste à fabriquer (recalculé seulement quand son site change) : son look, ses looks à elle, puis les looks tout prêts */
+  let besoinsVu = null, besoins = [];
+  const rates = new Map();
+  const calcule = () => { const b = lu() + "|" + QUI() + "|" + images.size; if (b === besoinsVu) return; besoinsVu = b;
+    const e = etat(), site = sansNous(lit()), hs = empreinte(site), q = QUI() + "|"; besoins = [];
+    const veut = (k, cle, sorte, n, br) => { const x = images.get(q + k); if (!x || x.cle !== cle) besoins.push({ k, cle, sorte, n, br }); };
+    veut("sur", hs, "sur", "", site);
+    e.looks.forEach(x => { const br = sansNous(pose(lit(), x.s)); veut("moi:" + x.id, empreinte(br), "moi", "", br); });
+    prets(e).forEach(n => veut("pret:" + n, hs + "|" + n, "pret", n, site));
+    /* le ménage : les images des looks qu'elle n'a plus */
+    const bons = new Set(["sur", ...e.looks.map(x => "moi:" + x.id), ...FETES.map(f => "pret:" + f.n), ...MARIE.map(n => "pret:" + n)]);
+    [...images.keys()].forEach(key => { if (key.startsWith(q) && !bons.has(key.slice(q.length))) oublie(key); }); };
+  /* le cadre caché qui fabrique : gen = { cadre, site (l'empreinte du site chargé), moi, vivant, change, b (le besoin en cours), id, to } */
+  let gen = null;
+  const genFin = () => { const g = gen; gen = null; if (!g) return; clearTimeout(g.to); try { g.cadre.src = "about:blank"; } catch (e) {} g.cadre.remove(); remet(); };
+  const genRate = () => { const g = gen; if (!g) return; if (g.b) rates.set(g.b.k + "|" + g.b.cle, Date.now()); genFin(); planifie(); };
+  const genLance = b => {
+    const surPlace = gen && gen.vivant && gen.change && !gen.moi && b.sorte !== "moi" && gen.cadre.isConnected && gen.site === empreinte(b.br);
+    if (!surPlace) { genFin(); const ec = ecran(); if (!ec) return;
+      const v = document.createElement("iframe"); v.className = "cl-gen"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.title = "Aperçu";
+      gen = { cadre: v, br: b.br, site: empreinte(b.br), moi: b.sorte === "moi", vivant: false, change: false };
+      v.src = `${SITE}appli-pont.html?p=apercu&mini=1${b.n ? "&look=" + encodeURIComponent(b.n) : ""}&t=${Date.now()}`; ec.appendChild(v); }
+    else { gen.vivant = false; gen.id = ++demandes; try { gen.cadre.contentWindow.postMessage({ loginail: "look-montre", n: b.n || "", id: gen.id }, SITEO); } catch (e) {} }
+    gen.b = b; gen.neuf = !surPlace; clearTimeout(gen.to); gen.to = setTimeout(genRate, 25000); };
+  addEventListener("message", m => { const g = gen; if (!g || m.origin !== SITEO || !m.data || typeof m.data !== "object" || m.source !== g.cadre.contentWindow) return;
+    const d = m.data;
+    if (d.loginail === "pret") return g.cadre.contentWindow.postMessage({ loginail: "brouillon", br: g.br }, SITEO);
+    if (d.loginail === "look-vivant") { if (d.change) g.change = true; if (!g.neuf && d.id !== g.id) return; g.vivant = true; remet();
+      /* le temps que tout soit posé (écriture, charms qui arrivent), puis on demande l'image */
+      const b = g.b; setTimeout(() => { if (gen !== g || g.b !== b) return; g.fige = ++demandes; try { g.cadre.contentWindow.postMessage({ loginail: "look-fige", id: g.fige }, SITEO); } catch (e) {} }, g.neuf ? 1100 : 600); return; }
+    if (d.loginail === "look-fige") { if (d.id !== g.fige || !g.b) return; const b = g.b; g.b = null; clearTimeout(g.to);
+      if (d.html && d.html.length > 2000) { range(QUI() + "|" + b.k, { cle: b.cle, html: d.html, quand: Date.now() }); window.__lookTemps.push({ image: b.k, ko: Math.round(d.html.length / 1024), surPlace: !g.neuf }); }
+      else rates.set(b.k + "|" + b.cle, Date.now());
+      try { g.cadre.contentWindow.postMessage({ loginail: "look-pause", on: true }, SITEO); } catch (e) {}
+      clearTimeout(miniT); miniT = setTimeout(lanceMini, 40); return; }
+    if (d.loginail === "look-rate") genRate(); });
+  const lanceMini = () => { if (!lue || document.hidden) return;
+    /* 1) les images qu'on a : tout de suite, dans toutes les cases qu'on voit */
+    document.querySelectorAll('.cl-look .cl-t .im, .cl-tous .cl-t .im').forEach(im => { const c = im.closest(".cl-t").dataset.cl; if ((c === "sur" || c === "moi" || c === "pret") && visible(im)) poseImage(im); });
+    /* 2) celles qui manquent : fabriquées une par une, seulement sur Mon site, jamais sous son doigt ni pendant l'aperçu ou Personnaliser */
+    if ((gen && gen.b) || ap || modif || doigt || enCharge()) return;
+    const surMonSite = !!document.querySelector('.vue.on[data-p="si"] .cl-look'); if (!surMonSite) { if (gen) genFin(); return; }
+    const calme = performance.now() - dernierGeste; if (calme < 350) { clearTimeout(miniT); miniT = setTimeout(lanceMini, 370 - calme); return; }
+    calcule();
+    const q = QUI() + "|", b = besoins.find(x => { const i = images.get(q + x.k); if (i && i.cle === x.cle) return false; const r = rates.get(x.k + "|" + x.cle); return !r || Date.now() - r > 60000; });
+    if (!b) { if (gen) genFin(); return; }
+    /* la fenêtre de l'aperçu : son site prêt avant qu'elle touche (dès que son look a son image) */
+    if (b.sorte !== "sur" && [...document.querySelectorAll('.cl-t[data-cl="sur"]')].some(visible) && !aJour(prep)) { if (gen) genFin(); if (prep && prep.voile.isConnected && prep.voile.parentNode === ecran()) charge(); else prechauffe(); return; }
+    genLance(b); };
   const planifie = () => { clearTimeout(miniT); miniT = setTimeout(lanceMini, 300); };
-  addEventListener("message", m => { if (!mini || m.origin !== SITEO || !m.data || typeof m.data !== "object") return;
-    if (!mini.cadre.isConnected) return miniFin();
-    if (m.source !== mini.cadre.contentWindow) return;
-    if (m.data.loginail === "pret") return mini.cadre.contentWindow.postMessage({ loginail: "brouillon", br: mini.br }, SITEO);
-    if (m.data.loginail === "look-vivant") { mini.cadre.classList.add("vu"); mini.cadre._quand = performance.now(); return miniFin(); }
-    if (m.data.loginail === "look-rate") { mini.im._rate = 1; mini.cadre.remove(); return miniFin(); } });
   document.addEventListener("scroll", () => { dernierGeste = performance.now(); planifie(); }, true);
   document.addEventListener("visibilitychange", planifie);
 
@@ -591,7 +632,10 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
     pose(d, s); d.lookNom = meta.t; d.lookBase = meta.base || ""; d.lookPret = !!meta.pret;
     const fe = meta.pret && FETES.find(f => f.n === meta.t);
     if (fe) d.fetesNon = Object.assign({}, avant.fetesNon, { [fe.n]: new Date().getFullYear() });
+    const q = QUI() + "|", iSur = images.get(q + "sur"), iNeuf = images.get(q + (meta.id ? "moi:" + meta.id : meta.pret ? "pret:" + meta.t : "?"));
     if (!ecrit(d)) return;
+    /* 21/12 nuit : les images suivent tout de suite (celle de son look d'avant va dans ses looks gardés, celle du look posé devient « sur mon site ») ; elles sont refaites derrière */
+    if (iSur) range(q + "moi:" + ancien.id, { cle: "", html: iSur.html }); if (iNeuf) range(q + "sur", { cle: "", html: iNeuf.html }); else oublie(q + "sur");
     rafraichitMonSite(); mot(fe ? `Ton site est en mode ${fe.mode} ✓` : "Ton site est à jour ✓");
   };
   const rafraichitMonSite = () => { document.querySelectorAll('.vue[data-p="si"]').forEach(vu => { const y = vu.scrollTop; try { const h = VUES.si(); if (!gardeBloc(vu, h)) vu.innerHTML = h; } catch (e) {} vu.scrollTop = y; }); redessine();
@@ -668,5 +712,5 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
 
   /* l'écran Mon site déjà dessiné avant nous : on le redessine une fois */
   setTimeout(() => { try { if (document.querySelector('#E .vue[data-p="si"] .psi-gros')) rafraichitMonSite(); } catch (e) {} }, 0);
-  window.__choisirLook = { etat, prets, feteIci, liste, deplie: () => deplie, prep: () => prep && { montre: prep.montre, vivant: prep.vivant, change: prep.change, rate: prep.rate } };   /* pour les essais */
+  window.__choisirLook = { etat, prets, feteIci, liste, deplie: () => deplie, images: () => [...images.keys()], besoins: () => { besoinsVu = null; calcule(); return besoins.map(x => x.k); }, fabrique: () => !!(gen && gen.b), prep: () => prep && { montre: prep.montre, vivant: prep.vivant, change: prep.change, rate: prep.rate } };   /* pour les essais */
 })();
