@@ -93,10 +93,11 @@
   const sur = e => ({ k: "sur", t: e.nom || "Mon look", base: e.base, q: "Sur mon site" });
   let deplie = false;   /* reste ouvert sur Mon site (et après « Le mettre sur mon site ») ; 20/12 (Marie) : se referme dès qu'on va sur un autre onglet (Réglages…), replié au retour */
   const DCHEV = CHEV.replace('class="v9l-chev"', 'class="cl-chev"');
-  const rangee = () => { const e = etat(), tout = liste(e), reste = tout.slice(VUS);
+  /* 22/12 (Marie : « je voulais plus Voir tous […] elle les a tous ») : TOUS les looks dans la rangée, on glisse ; plus de case « Voir tous » */
+  const rangee = () => { const e = etat(), tout = liste(e), reste = [];
     const tous = reste.length ? `<button type="button" class="cl-t cl-tb" data-cl="tous" aria-label="Voir tous les looks"><span class="im">${reste.slice(0, 4).map(o => { const u = o.k === "pret" ? `url('${VG(o.n)}')` : fondDe(o.base); return `<i${fondStyle(u)}></i>`; }).join("")}</span><span class="nm">Voir tous</span><span class="q">${tout.length + 1} looks</span></button>` : "";
     /* 18/12 soir (Marie : « La 1, se déplie ») : un TITRE « Choisir mon look » comme « Mes réservations », petite flèche ; replié au départ */
-    return `<button type="button" class="cl-dep" data-cl="dep" aria-expanded="${deplie}"><h2 class="v9l-k cl-k">Choisir mon look</h2>${DCHEV}</button><div class="cl-pli${deplie ? " on" : ""}"><div class="cl-pli-in"><div class="cl-rang"><button type="button" class="cl-t cl-plus" data-cl="nouveau" aria-label="Faire un nouveau look"><span class="im">${PLUS}</span><span class="nm">Nouveau look</span></button>${tuile(sur(e))}${tout.slice(0, VUS).map(o => tuile(o)).join("")}${tous}</div></div></div>`; };
+    return `<button type="button" class="cl-dep" data-cl="dep" aria-expanded="${deplie}"><h2 class="v9l-k cl-k">Choisir mon look</h2>${DCHEV}</button><div class="cl-pli${deplie ? " on" : ""}"><div class="cl-pli-in"><div class="cl-rang"><button type="button" class="cl-t cl-plus" data-cl="nouveau" aria-label="Faire un nouveau look"><span class="im">${PLUS}</span><span class="nm">Nouveau look</span></button>${tuile(sur(e))}${tout.map(o => tuile(o)).join("")}</div></div></div>`; };
   const grille = () => { const e = etat(), pr = prets(e);
     return tuile(sur(e)) + (e.looks.length ? `<h3 class="cl-gt">Mes looks enregistrés</h3>` + e.looks.map(x => tuile({ k: "moi", id: x.id, t: x.t, base: x.base, q: quandTxt(x) })).join("") : "")
       + (pr.length ? `<h3 class="cl-gt">Looks tout prêts</h3>` + pr.map(n => tuile({ k: "pret", n })).join("") : ""); };
@@ -560,7 +561,7 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
     lue = true; planifie();
   })();
   const visible = el => { const r = el.getBoundingClientRect(), rep = el.closest(".cl-look") ? 500 : 0;   /* la rangée : aussi juste sous le bas de l'écran */
-    if (!r.width || r.bottom < -rep || r.top > innerHeight + rep || r.right < 0 || r.left > innerWidth + rep / 3) return false;
+    if (!r.width || r.bottom < -rep || r.top > innerHeight + rep || r.right < 0 || r.left > innerWidth + rep * 1.6) return false;
     if (tousOuvert && !el.closest(".cl-tous")) return false;   /* sous « Voir tous » : on ne la voit pas */
     return true; };   /* même repliée (elle a sa place sous le titre) : quand elle touche « Choisir mon look », ses looks sont déjà là */
   /* l'image gardée, posée dans la case (un cadre sans programme : sandbox) ; la nouvelle passe par-dessus l'ancienne, puis l'ancienne part */
