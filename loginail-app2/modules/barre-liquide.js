@@ -16,9 +16,10 @@
   const st = document.createElement("style");
   st.id = "barre-liquide";
   st.textContent = `
-/* la barre gonfle sous le doigt (propriété « scale » : s'ajoute au rapetissement quand on descend) */
+/* la barre gonfle sous le doigt (propriété « scale » : s'ajoute au rapetissement quand on descend) ;
+   21/12 (D375) : elle ne blanchit plus au toucher, le verre reste transparent */
 ${B}{scale:1;transition:transform .42s cubic-bezier(.2,.8,.2,1),scale .55s cubic-bezier(.3,1.45,.45,1),background-color .3s!important}
-${B}.bl-appui{scale:1.045;background-color:rgba(255,255,255,.66)!important;transition:transform .42s cubic-bezier(.2,.8,.2,1),scale .2s cubic-bezier(.2,.8,.2,1),background-color .15s!important}
+${B}.bl-appui{scale:1.045;transition:transform .42s cubic-bezier(.2,.8,.2,1),scale .2s cubic-bezier(.2,.8,.2,1),background-color .15s!important}
 /* la pastille : placée par ce module (transform), plus par « left » ; aucune ancienne animation */
 ${B} .glisse,${B}.bd-leve .glisse,${B} .glisse.vb-loupe,${B} .glisse.bd-pose{left:0!important;animation:none!important;will-change:transform;
   transition:background-color .28s ease,box-shadow .28s ease!important;transform-origin:50% 50%}
