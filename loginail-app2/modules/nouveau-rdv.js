@@ -452,16 +452,27 @@
     const quoi = ferme ? (d < auj0() ? "passé" : "fermé") : n ? loin : "complet", lu = ferme || !n ? quoi : oral;
     return `<button type="button" class="nr-j${meme(d, V.jour) ? " on" : ""}${!ferme && !n ? " plein" : ""}${ferme && !passe ? " nr-ferme" : ""}${r ? " retour" : ""}" data-nr="jour" data-t="${+d}"${passe ? " disabled" : ""} aria-label="${esc(court(d))}, ${lu}">${r ? '<span class="nr-marque">retour</span>' : ""}<small>${JC[d.getDay()]}</small><b>${d.getDate()}</b><i>${quoi}</i></button>`;
   }
-  function calendrier() {
-    const a0 = auj0(), m0 = V.calMois || new Date(V.lundi.getFullYear(), V.lundi.getMonth(), 1), premier = new Date(a0.getFullYear(), a0.getMonth(), 1);
+  /* 20/12 (Marie : « le bouton autre date, il faut tout simplement que ça affiche le mois […] avec le pouce, je peux aller à gauche, aller à droite ») :
+     « Autre date » montre UN seul mois (avant : deux mois l'un sous l'autre). Il suit le pouce : vers la gauche = le mois d'après, vers la droite =
+     celui d'avant (comme le calendrier de l'iPhone) ; les mois d'à côté sont déjà dessinés, collés à 12 px ; un mois passé résiste (élastique).
+     Les flèches ‹ › font le même glissé. Toujours 6 rangées : le calendrier ne saute pas d'un mois à l'autre. */
+  const moisCal = () => V.calMois || new Date(V.lundi.getFullYear(), V.lundi.getMonth(), 1);
+  const peutMoisAvant = () => { const a0 = auj0(); return moisCal() > new Date(a0.getFullYear(), a0.getMonth(), 1); };
+  function grilleMois(m, cote) {
+    if (!m) return '<div class="nr-cg" aria-hidden="true"></div>';
+    const a0 = auj0(), an = m.getFullYear(), mo = m.getMonth(), dec = (new Date(an, mo, 1).getDay() + 6) % 7, nb = new Date(an, mo + 1, 0).getDate();
     let h = "";
-    [0, 1].forEach(k => { const m = new Date(m0.getFullYear(), m0.getMonth() + k, 1), an = m.getFullYear(), mo = m.getMonth();
-      h += `<span class="nr-cm">${k === 0 ? `<button type="button" data-nr="cal-m" data-v="-1" aria-label="Mois d’avant"${m0 > premier ? "" : " disabled"}>${ico.ga}</button>` : "<i></i>"}${ML[mo]} ${an}${k === 0 ? `<button type="button" data-nr="cal-m" data-v="1" aria-label="Mois d’après">${ico.dr}</button>` : "<i></i>"}</span>`;
-      const dec = (new Date(an, mo, 1).getDay() + 6) % 7, nb = new Date(an, mo + 1, 0).getDate();
-      for (let i = 0; i < dec; i++) h += '<span class="nr-cc v"></span>';
-      for (let n = 1; n <= nb; n++) { const d = new Date(an, mo, n), L = libres(d, duree()), ok = L && L.length, va = ok || heuresDu(d, true);   /* 11/12 : fermé ou complet, il se touche quand même */
-        h += `<button type="button" class="nr-cc${ok ? "" : " off"}${meme(d, V.jour) ? " on" : ""}${meme(d, a0) ? " auj" : ""}" data-nr="jour" data-t="${+d}"${va ? "" : " disabled"}>${n}</button>`; } });
-    return `<div class="nr-cal nr-ap">${["L", "M", "M", "J", "V", "S", "D"].map(j => `<span class="nr-cj">${j}</span>`).join("")}${h}</div>`;
+    for (let i = 0; i < dec; i++) h += '<span class="nr-cc v"></span>';
+    for (let n = 1; n <= nb; n++) { const d = new Date(an, mo, n), L = libres(d, duree()), ok = L && L.length, va = ok || heuresDu(d, true);   /* 11/12 : fermé ou complet, il se touche quand même */
+      h += `<button type="button" class="nr-cc${ok ? "" : " off"}${meme(d, V.jour) ? " on" : ""}${meme(d, a0) ? " auj" : ""}" data-nr="jour" data-t="${+d}"${va ? "" : " disabled"}${cote ? ' tabindex="-1"' : ""}>${n}</button>`; }
+    for (let i = dec + nb; i < 42; i++) h += '<span class="nr-cc v"></span>';
+    return `<div class="nr-cg"${cote ? ' aria-hidden="true" inert' : ""}>${h}</div>`;
+  }
+  function calendrier() {
+    const m0 = moisCal(), an = m0.getFullYear(), mo = m0.getMonth(), avant = peutMoisAvant();
+    return `<div class="nr-cal nr-ap"><span class="nr-cm"><button type="button" data-nr="cal-m" data-v="-1" aria-label="Mois d’avant"${avant ? "" : " disabled"}>${ico.ga}</button><b>${ML[mo]} ${an}</b><button type="button" data-nr="cal-m" data-v="1" aria-label="Mois d’après">${ico.dr}</button></span>`
+      + `<div class="nr-cjs">${["L", "M", "M", "J", "V", "S", "D"].map(j => `<span class="nr-cj">${j}</span>`).join("")}</div>`
+      + `<div class="nr-cvue"><div class="nr-cpiste">${grilleMois(avant ? new Date(an, mo - 1, 1) : null, true)}${grilleMois(m0)}${grilleMois(new Date(an, mo + 1, 1), true)}</div></div></div>`;
   }
   function blocJournee() {
     if (V.perso && V.pd === "jour") return V.jour ? `<div class="nr-sous"><b>L’heure · ${esc(court(V.jour))}</b></div><div class="nr-vide">Toute la journée, de l’ouverture à la fermeture.</div>` : `<div class="nr-sous"><b>L’heure</b></div><div class="nr-vide">Touche un jour.</div>`;
@@ -616,7 +627,12 @@
     if (petite && ESSAI === "1" && V.cli && !V.perso) {}
     else if (petite) h += `<div class="nr-sous"><b>Quand</b></div><div class="nr-res">${ico.cal}<b>${esc(court(V.jour))} à ${hDit(V.heure)}<small>l’heure que tu as touchée</small></b><button type="button" class="nr-lien" data-nr="rouvre">Changer</button></div>`;
     else h += (laP() ? ligneSuivant() : "") + blocJours() + blocJournee();
+    /* 20/12 (Marie : « quand on swipe […] il y a le prénom le nom et l'écriture changée qui saute ») : chaque redessin (changer de semaine,
+       toucher un jour, une heure…) refaisait apparaître TOUT ce qui était déjà là (fondu + 4 px vers le bas) : le nom de la cliente
+       sautait à chaque semaine glissée. Seul ce qui arrive vraiment apparaît ; ce qui était déjà affiché reste immobile. */
+    const deja = new Set([...corps.querySelectorAll(".nr-ap")].map(x => x.className));
     corps.innerHTML = h; entete(); V.anime = false;
+    if (deja.size) corps.querySelectorAll(".nr-ap").forEach(x => { if (deja.has(x.className)) x.style.animation = "none"; });
     nr.querySelector(".nr-bas").innerHTML = bas();
     const no = nr.querySelector(".nr-note"); if (no) { no.hidden = !V.note; no.textContent = V.note; }
     if (sc) sc.scrollTop = haut;
@@ -769,6 +785,80 @@
     if (!G || !e.cancelable || e.touches.length !== 1) return;
     const t = e.touches[0], dx = Math.abs(t.clientX - G.x), dy = Math.abs(t.clientY - G.y);
     if (G.parti || (dx >= 3 && dx >= dy)) e.preventDefault();
+  }, { capture: true, passive: false });
+
+  /* ---------- 20/12 : « Autre date » : le mois suit le pouce (voir calendrier()) ----------
+     Le doigt est suivi 1 pour 1 dès 8 px de côté (un geste surtout vertical fait défiler la fenêtre comme avant).
+     Au lâcher : plus de 30 % de la largeur, ou un petit coup rapide → le mois d'à côté arrive (ressort sans rebond, parti à la vitesse du doigt) ;
+     sinon il revient. Rattrapé en plein vol : on y est tout de suite, et on repart de là. « Réduire les animations » : pas de glissé, le mois change. */
+  const W3 = 17, ECART_M = 12;
+  let CM = null, RM = 0, finM = null, avaleM = 0;
+  /* le doigt (ou la souris) qui vient de faire glisser le mois ne choisit pas le jour sous lui ; posé AVANT la réception des touchers de la fiche */
+  addEventListener("click", e => { if (Date.now() - avaleM < 80 && e.target.closest && e.target.closest("#E .nr .nr-cal")) { avaleM = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  const pisteM = () => { const nr = fiche(); return nr && nr.querySelector(".nr-cal .nr-cpiste"); };
+  function arriveM(sens) {
+    const m0 = moisCal(); V.calMois = new Date(m0.getFullYear(), m0.getMonth() + sens, 1);
+    dessine();
+    const nr = fiche(); if (nr) nr.querySelectorAll(".nr-ap").forEach(x => { x.style.animation = "none"; });   /* rien ne réapparaît */
+  }
+  /* ressort sans rebond (amortissement critique, ~0,35 s) ; x = décalage depuis le mois du milieu */
+  function ressortM(p, x, cible, v0, pas, apres) {
+    cancelAnimationFrame(RM); const x0 = x - cible, t0 = performance.now();
+    if (x0 && (v0 + W3 * x0) * x0 < 0) v0 = -W3 * x0;   /* un lancer très fort ne dépasse pas sa place */
+    const pose = xx => { p.style.transform = `translateX(${xx - pas}px)`; };
+    finM = () => { cancelAnimationFrame(RM); RM = 0; finM = null; pose(cible); apres(); };
+    const pas1 = now => {
+      if (!p.isConnected) { RM = 0; finM = null; return; }
+      const t = (now - t0) / 1000, e = Math.exp(-W3 * t), xx = cible + (x0 + (v0 + W3 * x0) * t) * e, vv = (v0 - W3 * (v0 + W3 * x0) * t) * e;
+      if (Math.abs(xx - cible) < .5 && Math.abs(vv) < 12) { finM(); return; }
+      pose(xx); RM = requestAnimationFrame(pas1);
+    };
+    RM = requestAnimationFrame(pas1);
+  }
+  const libereM = p => { p.style.transform = ""; p.style.willChange = ""; };
+  /* les flèches ‹ › : le même glissé */
+  function glisseMois(sens) {
+    if (finM) finM();
+    if (sens < 0 && !peutMoisAvant()) return;
+    const p = pisteM(); if (!p || reduit()) return arriveM(sens);
+    const pas = p.offsetWidth + ECART_M; p.style.willChange = "transform";
+    ressortM(p, 0, -sens * pas, 0, pas, () => arriveM(sens));
+  }
+  document.addEventListener("pointerdown", e => {
+    if (!V || !e.isPrimary || (e.pointerType === "mouse" && e.button)) return;
+    if (!(e.target.closest && e.target.closest("#E .nr .nr-cal .nr-cvue"))) return;
+    if (finM) finM();
+    const p = pisteM(); if (!p) return;
+    CM = { x0: e.clientX, sx: e.clientX, y0: e.clientY, id: e.pointerId, p, on: false, x: 0, tot: 0, pas: p.offsetWidth + ECART_M, h: [[e.timeStamp, e.clientX]] };
+  });
+  document.addEventListener("pointermove", e => {
+    const g = CM; if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+    if (!g.on) {
+      if (Math.abs(dx) < 8) return; if (Math.abs(dy) > Math.abs(dx)) { CM = null; return; }
+      g.on = true; g.x0 = e.clientX; try { g.p.setPointerCapture(e.pointerId); } catch (x) {} g.p.style.willChange = "transform";
+    }
+    let x = e.clientX - g.x0;
+    if (x > 0 && !peutMoisAvant()) x = x * 60 / (60 + x) * 1.2;   /* résiste : pas de mois passé */
+    g.x = x; g.tot = e.clientX - g.sx; g.p.style.transform = `translateX(${x - g.pas}px)`;
+    g.h.push([e.timeStamp, e.clientX]); if (g.h.length > 6) g.h.shift();
+  });
+  const lacheM = e => {
+    const g = CM; if (!g || e.pointerId !== g.id) return; CM = null; if (!g.on) return;
+    avaleM = Date.now();
+    const t1 = g.h[g.h.length - 1][0], h = g.h.filter(s => t1 - s[0] <= 100), [ta, xa] = h[0], [tb, xb] = h[h.length - 1];
+    const v = e.type === "pointercancel" ? 0 : (xb - xa) / Math.max(16, tb - ta) * 1000;   /* px/s, sur les 100 dernières ms */
+    /* 20/12 (Marie : « je dois swipe avec le pouce ») : décidé sur TOUT le trajet du pouce (les 8 premiers px comptent) ; un petit coup de pouce suffit (300 px/s) */
+    let sens = g.tot < -g.pas * .25 || v < -300 ? 1 : g.tot > g.pas * .25 || v > 300 ? -1 : 0;
+    if (sens < 0 && !peutMoisAvant()) sens = 0;
+    if (reduit()) { libereM(g.p); if (sens) arriveM(sens); return; }
+    ressortM(g.p, g.x, -sens * g.pas, sens ? v : v * .3, g.pas, () => sens ? arriveM(sens) : libereM(g.p));
+  };
+  document.addEventListener("pointerup", lacheM); document.addEventListener("pointercancel", lacheM);
+  document.addEventListener("touchmove", e => {
+    const g = CM; if (!g || !e.cancelable || e.touches.length !== 1) return;
+    const t = e.touches[0], dx = Math.abs(t.clientX - g.x0), dy = Math.abs(t.clientY - g.y0);
+    if (g.on || (dx >= 3 && dx >= dy)) e.preventDefault();
   }, { capture: true, passive: false });
 
   /* ---------- 18/12 (Marie : « quand j'ai cliqué sur le jour pour prendre un nouveau rendez-vous, c'est très bien, je veux juste pouvoir swiper
@@ -1151,7 +1241,7 @@
     if (a === "plus") { V.plus =V.plus.includes(i) ? V.plus.filter(x => x !== i) : V.plus.concat(i); sortHeure(); dessine(); return; }
     if (a === "sem") { changeSemaine(+b.dataset.v); return; }
     if (a === "cal") { V.cal = !V.cal; V.calMois = null; dessine(); return; }
-    if (a === "cal-m") { const m0 = V.calMois || new Date(V.lundi.getFullYear(), V.lundi.getMonth(), 1); V.calMois = new Date(m0.getFullYear(), m0.getMonth() + +b.dataset.v, 1); dessine(); return; }
+    if (a === "cal-m") { glisseMois(+b.dataset.v); return; }
     if (a === "jour") {
       /* 20/12 (Marie : « quand je réappuie dessus, il faudrait que ça me ferme le planning ») : le jour déjà choisi, retouché dans la bande des jours,
          referme le petit planning (comme la carte de la prestation) ; avant, il refaisait descendre la fenêtre jusqu'au planning */
@@ -1347,7 +1437,12 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-j.autre svg{width:17px;height:17px;color:var(--n9-bleu,#2F4C7A);stroke-width:2;margin:0 auto 3px;display:block}
 #E .nr-j.autre.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff}#E .nr-j.autre.on svg{color:#fff}
 #E .nr-indice{font-size:11px;color:#B9C3D0;text-align:center;margin-top:5px}
-#E .nr-cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;text-align:center;background:#fff;border-radius:16px;padding:8px 6px;margin-top:8px}
+#E .nr-cal{display:block;text-align:center;background:#fff;border-radius:16px;padding:8px 6px;margin-top:8px}
+#E .nr-cjs{display:grid;grid-template-columns:repeat(7,1fr)}
+#E .nr-cm b{font:inherit}
+#E .nr-cvue{overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}   /* 20/12 : un seul mois, il glisse au pouce */
+#E .nr-cpiste{display:flex;gap:12px;transform:translateX(calc(-100% - 12px))}
+#E .nr-cg{flex:0 0 100%;display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
 #E .nr-cj{font-size:11px;color:var(--n9-gris,#7A8699);padding-bottom:3px}
 #E .nr-cm{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font:600 14px LoginailTitre,"General Sans",Jost,sans-serif;padding:6px 2px 4px}
 #E .nr-cm button,#E .nr-cm i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center}

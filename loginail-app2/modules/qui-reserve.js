@@ -44,15 +44,41 @@
 
   const COCHE = '<svg width="13" height="10" viewBox="0 0 13 10"><path d="M1.5 5l3.5 3.5L11.5 1.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const choix = (k, t, s, on) => `<button class="qr-ch${on ? " on" : ""}" data-qr="choix" data-k="${k}" role="radio" aria-checked="${on}"><span class="qr-t"><b>${t}</b>${s ? `<small>${s}</small>` : ""}</span><span class="qr-co">${COCHE}</span></button>`;
-  const note = () => { if (!seul()) return "N’importe qui peut réserver sur ton site."; const n = sansNum();
-    return "Une personne qui n’est pas dans ta Clientèle peut te demander un rendez-vous : tu acceptes ou tu refuses."
-      + (n ? ` <b>${n} de tes clientes n’${n > 1 ? "ont" : "a"} pas de numéro</b> : ajoute-le dans sa fiche, sinon elle devra te faire une demande.` : ""); };
+  /* 20/12 (Marie : « le Sur ton site sert à rien » ; « être explicite que c'est grâce au numéro de téléphone » ;
+     « quand tu cliques sur 15 de tes clientes qui n'ont pas de numéro […] ça ouvre la fiche ») :
+     plus de sous-titre ; on dit que la cliente est reconnue à son numéro ; « N de tes clientes n'ont pas de numéro » est une ligne
+     à toucher → la liste de ces clientes → sa fiche ouverte sur le numéro → « Enregistrer » ramène à la liste (une de moins). */
+  const bas = () => { if (!seul()) return `<p class="qr-note">N’importe qui peut réserver, même une personne qui n’est pas dans ta Clientèle.</p>`;
+    const n = sansNum();
+    return `<p class="qr-note">Pour réserver, ta cliente tape son numéro de téléphone. S’il est dans sa fiche, elle réserve tout de suite. Sinon, elle te fait une demande : tu acceptes ou tu refuses.</p>`
+      + (n ? `<div class="qr-liste qr-sn-l"><button class="qr-ch qr-sn" data-qr="sansnum"><span class="qr-t"><b>${n} de tes clientes n’${n > 1 ? "ont" : "a"} pas de numéro</b><small>Ajoute-le pour qu’${n > 1 ? "elles puissent" : "elle puisse"} réserver</small></span>${CHEV}</button></div>` : ""); };
   function feuilleRegle() {
     const on = seul();
-    ouvre(`<h3>Qui peut réserver en ligne ?</h3><div class="sous">Sur ton site</div>
-<div class="qr-liste" role="radiogroup">${choix("tous", "Tout le monde", "", !on)}${choix("miennes", "Seulement mes clientes", "Celles de ta Clientèle, avec leur numéro", on)}</div>
-<p class="qr-note">${note()}</p>`);
+    ouvre(`<h3>Qui peut réserver en ligne ?</h3>
+<div class="qr-liste" role="radiogroup">${choix("tous", "Tout le monde", "", !on)}${choix("miennes", "Seulement mes clientes", "Reconnues grâce à leur numéro de téléphone", on)}</div>
+<div class="qr-bas">${bas()}</div>`);
   }
+  window.feuilleQuiReserve = feuilleRegle;   /* (global : la flèche ‹ de la fenêtre d'après la rouvre à jour, fleche-retour.js) */
+
+  /* ---------- 20/12 : les clientes sans numéro ---------- */
+  const nomC = c => (typeof nomCli === "function" ? nomCli(c) : [c.prenom, c.nom].filter(Boolean).join(" ")) || "Cliente";
+  const initC = c => ((String(c.prenom || "").trim().replace(/^@/, "").charAt(0) || "?") + String(c.nom || "").trim().charAt(0)).toUpperCase();
+  function feuilleSansNum() {
+    const L = (S.clientes || []).filter(c => !n9(c.telephone)).sort((a, b) => nomC(a).localeCompare(nomC(b), "fr"));
+    if (!L.length) return ouvre(`<h3>Clientes sans numéro</h3><div class="qr-f"><div class="qr-ok">${COCHE}</div><b class="qr-fin">Toutes tes clientes ont leur numéro</b><p class="qr-p">Elles peuvent toutes réserver en ligne.</p></div>`);
+    ouvre(`<h3>Clientes sans numéro</h3><div class="sous">${L.length} cliente${L.length > 1 ? "s" : ""}</div>
+<div class="v9-liste eg-liste qr-sn-liste">${L.map(c => `<div class="v9-r"><div class="v9-av eg-cl" data-qr-num="${esc(c.id)}" role="button" tabindex="0"><span class="eg-init">${esc(initC(c))}</span><div class="v9-tx"><b>${esc(nomC(c))}</b><span>Ajouter son numéro</span></div><span class="v9-chev">${CHEV.replace(' class="v9l-chev"', "")}</span></div></div>`).join("")}</div>`);
+  }
+  window.feuilleSansNumero = feuilleSansNum;
+  /* sa fiche s'ouvre déjà sur « Téléphone » (fiche.js, ficheNumero) ; « Enregistrer » ramène ici au lieu de l'Accueil */
+  let QR_NUM = null, QR_OK = null, QR_T = 0;
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-a="cli-ok"]');
+    if (b && QR_NUM && b.dataset.id === QR_NUM) { QR_OK = QR_NUM; QR_T = Date.now(); } }, true);
+  const fcli0 = feuilleCliente;
+  feuilleCliente = function (id) {
+    if (id && QR_OK === id && Date.now() - QR_T < 15e3) { QR_NUM = QR_OK = null; return window.feuilleSansNumero(); }
+    QR_NUM = QR_OK = null; return fcli0.apply(this, arguments); };
+  new MutationObserver(() => { if (!E.classList.contains("fe")) QR_NUM = QR_OK = null; }).observe(E, { attributes: true, attributeFilter: ["class"] });
 
   /* ---------- les demandes ---------- */
   S.demandes = S.demandes || [];
@@ -146,13 +172,16 @@
 
   /* ---------- les touchers ---------- */
   document.addEventListener("click", e => {
-    const t = e.target.closest && e.target.closest("[data-qr],[data-qr-d]"); if (!t) return;
+    const t = e.target.closest && e.target.closest("[data-qr],[data-qr-d],[data-qr-num]"); if (!t) return;
     if (t.hasAttribute("data-qr-d")) { e.stopPropagation(); e.preventDefault(); return feuilleDemande(t.dataset.qrD); }
+    if (t.hasAttribute("data-qr-num")) { e.stopPropagation(); e.preventDefault(); const id = t.dataset.qrNum;
+      if (typeof window.ficheNumero === "function") { window.ficheNumero(id); QR_NUM = id; } else feuilleCliente(id); return; }
     const k = t.dataset.qr; e.stopPropagation(); e.preventDefault();
-    if (k === "regle") { if (t.classList.contains("mr-dep") && t.closest(".mr-off")) return dit("Ouvre d’abord la réservation en ligne"); return feuilleRegle(); }
+    if (k === "regle") { if (t.classList.contains("mr-dep") && t.closest(".mr-off")) return dit("Ouvre d’abord la réservation en ligne"); return window.feuilleQuiReserve(); }
+    if (k === "sansnum") return window.feuilleSansNumero();
     if (k === "choix") { const on = t.dataset.k === "miennes"; if (on === seul()) return;
       ecrit(on); t.parentElement.querySelectorAll(".qr-ch").forEach(x => { const o = x === t; x.classList.toggle("on", o); x.setAttribute("aria-checked", String(o)); });
-      const n = t.closest(".fc").querySelector(".qr-note"); if (n) n.innerHTML = note();
+      const n = t.closest(".fc").querySelector(".qr-bas"); if (n) n.innerHTML = bas();
       E.querySelectorAll(".qr-v").forEach(x => x.textContent = resume());
       return dit(on ? "Seulement tes clientes peuvent réserver" : "Tout le monde peut réserver"); }
     if (k === "acc") return accepte(t);
@@ -171,6 +200,10 @@
 #E .qr-ch.on .qr-co{background:var(--n9-nuit,#1C2B4B);border-color:var(--n9-nuit,#1C2B4B)}#E .qr-ch.on .qr-co svg{opacity:1;transform:none}
 #E .qr-ch:active{background:rgba(28,43,75,.04)}
 #E .qr-note{margin:14px 6px 0;font-size:13.5px;line-height:1.45;color:var(--n9-gris,#6E7A8E)}#E .qr-note b{font-weight:500;color:var(--n9-nuit,#1C2B4B)}
+#E .qr-sn-l{margin-top:12px}
+#E .feuille .qr-sn-liste .eg-init{width:40px;height:40px;border-radius:50%;background:var(--n9-ciel,#CFE3F7);display:grid;place-items:center;flex:none;font:500 15px Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
+#E .qr-sn .v9l-chev{flex:none;color:rgba(28,43,75,.35)}
+#E .qr-sn .qr-t b{color:var(--n9-nuit,#1C2B4B)}
 #E .qr-pil{display:inline-block;margin-left:7px;padding:1px 9px;border-radius:99px;background:var(--n9-nuit,#1C2B4B);color:#fff;font:500 11px/1.6 Jost,sans-serif;font-style:normal;vertical-align:2px}
 #E .feuille .qr-d .qr-init{background:var(--n9-nuit,#1C2B4B)!important;color:#fff!important}
 #E .qr-f{text-align:center;padding-top:6px}

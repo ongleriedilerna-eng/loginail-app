@@ -39,7 +39,7 @@
   };
 
   /* ---------- RÉGLAGES ---------- */
-  const fid = () => { let o = null; try { o = (S.site && S.site.donnees && S.site.donnees.fidelite) || JSON.parse(localStorage.getItem("loginail-fidelite")); } catch (x) {} return Object.assign({ on: false, n: 10 }, o || {}); };
+  const fid = () => { let o = null; try { o = (JSON.parse(localStorage.getItem("loginail-brouillon") || "null") || {}).fidelite || (S.site && S.site.donnees && S.site.donnees.fidelite) || JSON.parse(localStorage.getItem("loginail-fidelite")); } catch (x) {} return Object.assign({ on: false, n: 10 }, o || {}); };
   const caisseJour = () => { const n = new Date(); return (S.tickets || []).filter(t => { const d = new Date(t.cree_le); return d.toDateString() === n.toDateString(); }).reduce((a, t) => a + (+t.total || 0), 0); };
   const re0 = VUES.re;
   VUES.re = () => {
