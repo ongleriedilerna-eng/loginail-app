@@ -3,7 +3,7 @@
    Pourquoi : le 11/12, Marie a déplacé un rendez-vous sans le vouloir (11 h 30 → 12 h 30) et l'appli ne gardait pas l'ancienne heure.
    Maquette qui fait foi : maquettes/historique-rdv-1112/histo-maquette.js.
    1) Réglages › Mon activité › « Historique » (la ligne est posée par v9-ecrans.js, data-hi="ouvre") : tous les changements de rendez-vous
-      (déplacé, remis, annulé, prix changé ; par toi ou par la cliente en ligne), rangés par jour, le plus récent en haut ;
+      (déplacé, remis, annulé, prix changé, supprimé ; par toi ou par la cliente en ligne), rangés par jour, le plus récent en haut ;
       « Remettre à 11 h 30 » sous le dernier changement d'un rendez-vous s'il a été déplacé ; « Effacer l'historique » avec une question avant.
       Les lignes viennent du SERVEUR : table rdv_historique, remplie par un déclencheur sur rendez_vous (serveur/sql/56-historique-rdv.sql),
       effacée toute seule après 6 mois. Dans le salon d'essai, demo-salon.js fait la même chose en mémoire.
@@ -142,7 +142,13 @@
 
   /* ---------- 1) la page Historique ---------- */
   let L = [], confirme = false;
-  const nomDe = r => { if (!r) return "Rendez-vous"; const c = r.clientes; return c ? [c.prenom, c.nom].filter(Boolean).join(" ") || "Cliente" : (r.titre || "Rendez-vous"); };
+  const COLS = "id,rendez_vous_id,cliente_id,rdv_debut,quand,type,par,ancien_debut,nouveau_debut,ancien_prix,nouveau_prix,clientes(prenom,nom),rendez_vous(id,debut,fin,statut,titre,clientes(prenom,nom))";
+  /* une ligne se montre si on sait encore de quel rendez-vous ou de quelle cliente elle parle */
+  const garde = e => !!(e.rendez_vous || e.cliente_id);
+  /* 21/12 (sql/83) : un rendez-vous supprimé n'est plus là (e.rendez_vous vide) : la cliente et le jour viennent de la ligne elle-même */
+  const cliDe = e => (e.rendez_vous && e.rendez_vous.clientes) || e.clientes || null;
+  const jourRdv = e => e.rendez_vous ? new Date(e.rendez_vous.debut) : e.rdv_debut ? new Date(e.rdv_debut) : null;
+  const nomDe = e => { const r = e.rendez_vous, c = cliDe(e); return c ? [c.prenom, c.nom].filter(Boolean).join(" ") || "Cliente" : (r && r.titre) || "Rendez-vous"; };
   function titreJour(d) {
     const auj = new Date(), hier = new Date(); hier.setDate(hier.getDate() - 1);
     return memeJour(d, auj) ? "Aujourd’hui" : memeJour(d, hier) ? "Hier" : Maj(jourLong(d)) + (d.getFullYear() !== auj.getFullYear() ? " " + d.getFullYear() : "");
@@ -150,7 +156,7 @@
   /* chaque ligne : ce qui a changé, par qui, et « Remettre » sous le dernier changement d'un rendez-vous déplacé */
   function prepare(rows) {
     const parRdv = {};
-    rows.forEach(e => { (parRdv[e.rendez_vous_id] = parRdv[e.rendez_vous_id] || []).push(e); });   /* déjà du plus récent au plus ancien */
+    rows.forEach(e => { const k = e.rendez_vous_id || "x" + e.id; (parRdv[k] = parRdv[k] || []).push(e); });   /* rendez-vous supprimé : chaque ligne seule */   /* déjà du plus récent au plus ancien */
     Object.values(parRdv).forEach(es => es.forEach((e, i) => {
       if (e.type !== "deplace") return;
       const avant = es.slice(i + 1).find(x => x.type === "deplace");
@@ -162,18 +168,20 @@
     return rows;
   }
   function ligne(e) {
-    const r = e.rendez_vous, prenom = r && r.clientes && r.clientes.prenom;
+    const r = e.rendez_vous, c = cliDe(e), prenom = c && c.prenom, j = jourRdv(e);
     const par = e.par === "cliente" ? "Par " + ec(prenom || "ta cliente") + ", en ligne" : "Par toi";
     const de = new Date(e.ancien_debut), a = new Date(e.nouveau_debut);
     let quoi = "";
     if (e.type === "deplace") quoi = e._remis ? "Remis à " + heure(a) + ", " + jourLong(a)
       : memeJour(de, a) ? "Déplacé de " + heure(de) + " à " + heure(a) + ", " + jourLong(a) : "Déplacé " + trajet(de, a);
-    else if (e.type === "annule") quoi = "Rendez-vous du " + (r ? jourLong(new Date(r.debut)) : "") + " annulé";
-    else if (e.type === "prix") quoi = "Prix changé de " + prix(e.ancien_prix) + " à " + prix(e.nouveau_prix) + (r ? ", " + jourLong(new Date(r.debut)) : "");
+    else if (e.type === "annule") quoi = j ? "Rendez-vous du " + jourLong(j) + " annulé" : "Rendez-vous annulé";
+    else if (e.type === "prix") quoi = "Prix changé de " + prix(e.ancien_prix) + " à " + prix(e.nouveau_prix) + (j ? ", " + jourLong(j) : "");
+    /* 21/12 (Marie : « j'ai supprimé son rendez-vous […] dans historique […] il n'y avait pas écrit ») */
+    else if (e.type === "supprime") quoi = j ? "Rendez-vous du " + jourLong(j) + " à " + heure(j) + " supprimé" : "Rendez-vous supprimé";
     const bouton = e._remettre ? `<button type="button" data-hi-remet="${ec(e.rendez_vous_id)}" data-de="${ec(e.ancien_debut)}" data-a2="${ec(e.nouveau_debut)}">Remettre ${ec(versOu(de, a))}</button>` : "";
-    return `<li><div class="hi-l1"><b>${ec(nomDe(r))}</b><span>${heure(new Date(e.quand))}</span></div><div class="hi-quoi">${quoi}</div><small>${par}</small>${bouton}</li>`;
+    return `<li><div class="hi-l1"><b>${ec(nomDe(e))}</b><span>${heure(new Date(e.quand))}</span></div><div class="hi-quoi">${quoi}</div><small>${par}</small>${bouton}</li>`;
   }
-  const VIDE = `<div class="hi-vide"><b>Rien pour l’instant</b>Chaque fois qu’un rendez-vous est déplacé, annulé ou change de prix, par toi ou par ta cliente, ça s’écrit ici. Ce qui a plus de 6 mois s’efface tout seul.</div>`;
+  const VIDE = `<div class="hi-vide"><b>Rien pour l’instant</b>Chaque fois qu’un rendez-vous est déplacé, annulé, supprimé ou change de prix, par toi ou par ta cliente, ça s’écrit ici. Ce qui a plus de 6 mois s’efface tout seul.</div>`;
   function html() {
     if (!L.length) return VIDE;
     /* 20/12 : « Effacer l'historique » EN HAUT (pilule), et sa question s'ouvre au même endroit ; en bas, seulement « 6 mois » */
@@ -189,10 +197,10 @@
   const dessine = () => { const p = pg(); if (p) { p.classList.remove("hi-attend"); p.innerHTML = html(); } };
   async function charge() {
     const { data, error } = await sb.from("rdv_historique")
-      .select("id,rendez_vous_id,quand,type,par,ancien_debut,nouveau_debut,ancien_prix,nouveau_prix,rendez_vous(id,debut,fin,statut,titre,clientes(prenom,nom))")
+      .select(COLS)
       .order("quand", { ascending: false }).limit(400);
     if (error) { console.warn(error); const p = pg(); if (p) { p.classList.remove("hi-attend"); p.innerHTML = `<div class="hi-vide"><b>Pas de réseau</b>Réessaie dans un instant.</div>`; } return; }
-    L = prepare((data || []).filter(e => e.rendez_vous)); dessine();
+    L = prepare((data || []).filter(garde)); dessine();
   }
 
   document.addEventListener("click", async e => {
@@ -281,18 +289,14 @@ html body #E .feuille .fc>.hi-mini{order:99!important;grid-column:1/-1}
   async function chargeMini(c, cle) {
     const n = ++MINI.n;
     let q = sb.from("rdv_historique")
-      .select("id,rendez_vous_id,quand,type,par,ancien_debut,nouveau_debut,ancien_prix,nouveau_prix,rendez_vous(id,debut,fin,statut,titre,clientes(prenom,nom))");
+      .select(COLS);
     if (c.type === "rdv") q = q.eq("rendez_vous_id", c.id);
-    else {
-      const ids = [...new Set([].concat(S.tous || [], S.rdv || []).filter(r => r && r.cliente_id === c.id).sort((a, b) => a.debut < b.debut ? 1 : -1).map(r => r.id))].slice(0, 150);
-      MINI.ids = ids;
-      if (!ids.length) { MINI.rows = []; return; }
-      q = q.in("rendez_vous_id", ids);
-    }
+    /* 21/12 (sql/83) : chaque ligne connaît sa cliente : ses rendez-vous supprimés comptent aussi */
+    else q = q.eq("cliente_id", c.id);
     const { data, error } = await q.order("quand", { ascending: false }).limit(200);
     if (n !== MINI.n || MINI.cle !== cle) return;   /* une autre fenêtre a été ouverte entre-temps */
     if (error) { console.warn(error); MINI.rows = []; return; }
-    MINI.rows = prepare((data || []).filter(e => e.rendez_vous));
+    MINI.rows = prepare((data || []).filter(garde));
     const c2 = cible(); if (c2 && c2.type + c2.id === cle) pose(c2);
   }
   let prevu = 0;
@@ -319,8 +323,8 @@ html body #E .feuille .fc>.hi-mini{order:99!important;grid-column:1/-1}
     if (k === "demande") { MINI.conf = true; pose(c); const f = c.fc.closest(".feuille"); if (f) f.scrollTo({ top: f.scrollHeight, behavior: RM() ? "auto" : "smooth" }); return; }
     if (k === "non") { MINI.conf = false; return pose(c); }
     if (b.disabled) return; b.disabled = true;
-    const cle = MINI.cle, ids = MINI.ids.slice();
-    const { error } = ids.length ? await sb.from("rdv_historique").delete().eq("pro_id", S.user.id).in("rendez_vous_id", ids) : { error: null };
+    const cle = MINI.cle;
+    const { error } = await sb.from("rdv_historique").delete().eq("pro_id", S.user.id).eq("cliente_id", c.id);
     b.disabled = false;
     if (error) return dit("Oups, ça n’a pas marché. Réessaie.");
     if (MINI.cle === cle) { MINI.rows = []; MINI.conf = false; const c2 = cible(); if (c2) pose(c2); }
