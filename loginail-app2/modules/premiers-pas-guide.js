@@ -72,6 +72,8 @@ html body #E .ppg-li b{flex:1;min-width:0;font-weight:500;font-size:16px;overflo
 html body #E .ppg-li small{color:#5B6478;font-size:14px;white-space:nowrap}
 @keyframes ppgentre{from{opacity:0;transform:translateY(10px) scale(.98)}}
 html body #E .ppg-b{flex:none;display:flex;flex-direction:column;gap:6px;padding-top:10px}
+html body #E .ppg-b label.ppg-cap{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 12px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html body #E .ppg-b label.ppg-cap input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 html body #E .ppg .ppg-g,html body #E .fc .ppg-g{height:54px;border-radius:16px;background:#1C2B4B;color:#fff;font-weight:500;font-size:17px;transition:transform .1s;width:100%;border:0;font-family:Jost,sans-serif;cursor:pointer}
 html body #E .ppg-g:active{transform:scale(.97)}
 html body #E .ppg .ppg-2{height:46px;font-weight:500;font-size:16px;color:#2F4C7A}
@@ -148,17 +150,6 @@ html body #E .feuille.feuille.feuille:has(.fc .ppf),html body #E .feuille.feuill
 html body #E .feuille:has(.fc .ppf) .v9a-liste,html body #E .feuille:has(.fc .eg-imp) .v9a-liste{background:#F3F6FA}
 html body #E .feuille .ppf-corps,html body #E .feuille .eg-imp{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
 /* les options, et « la tienne » en bas */
-html body #E .fc .ppf-photo{position:relative;display:flex;align-items:center;gap:14px;margin:0 0 4px;padding:12px 14px;border-radius:16px;background:#EEF6FD;color:#1C2B4B;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out,opacity .2s}
-html body #E .fc .ppf-photo:active{transform:scale(.98)}
-html body #E .fc .ppf-photo .i{width:44px;height:44px;flex:none;border-radius:13px;background:#fff;display:grid;place-items:center;color:#2F4C7A}
-html body #E .fc .ppf-photo .t{flex:1;min-width:0}
-html body #E .fc .ppf-photo b{display:block;font:500 16px/1.25 Jost,sans-serif}
-html body #E .fc .ppf-photo small{display:block;margin-top:2px;font:400 13.5px/1.3 Jost,sans-serif;color:#5B6478}
-html body #E .fc .ppf-photo input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-html body #E .fc .ppf-photo.lit{pointer-events:none;opacity:.6}
-html body #E .fc .ppf-photo.lit .i svg{animation:ppfPulse 1s ease-in-out infinite alternate}
-@keyframes ppfPulse{to{opacity:.35}}
-@media (prefers-reduced-motion:reduce){html body #E .fc .ppf-photo.lit .i svg{animation:none}}
 html body #E .fc .ppf-etat{margin:0;min-height:0;font:400 14px/1.35 Jost,sans-serif;color:#2F4C7A;text-align:center;text-wrap:balance}
 html body #E .fc .ppf-etat.on{margin:6px 4px 8px}
 html body #E .fc .ppf-l .ppf-pl{font-style:normal;color:#5B6478;font-size:14px;margin-right:-6px}
@@ -241,6 +232,8 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     return `<div class="ppg-p" data-i="${i}" data-sig="${esc(sig(i))}"><div class="ppg-c"><div class="ppg-ico">${SV(IC[e.ico], 34)}</div><div class="ppg-n">Étape ${i + 1} sur ${FIN}</div><h2>${T1}</h2><p>${T2}</p>
       <div class="ppg-l">${L.map(x => `<div class="ppg-li"><span class="ok">${SV(IC.coche, 15, 2.6)}</span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></div>`).join("")}</div></div>
       <div class="ppg-b">${ok || (fait(i) && e.pas) ? `<button class="ppg-g" data-ppg="suite">Continuer</button><button class="ppg-2" data-ppg="ouvre">${e.encore}</button>`
+        : e.k === "pr" ? `<button class="ppg-g" data-ppg="ouvre">Ajouter mes prestations à la main</button><label class="ppg-2 ppg-cap" role="button">Ajouter mes prestations en photo<input type="file" accept="image/*" multiple id="ppg-cap" aria-label="Ajouter mes prestations en photo"></label>`   /* 21/12 nuit (Marie : « ajouter mes prestations à la main ou ajouter mes prestations en photo […] elle a les deux et elle a pas un gros carré avec la photo ») ;
+           « à la main » en bleu : ça marche à tous les coups (Marie : « ajouter mes prestations en photo, faut vraiment que ça marche bien ») */
         : `<button class="ppg-g" data-ppg="ouvre">${e.bouton}</button>${e.pas ? `<button class="ppg-2" data-ppg="pas">Je n’en ai pas encore</button>` : `<button class="ppg-2" style="visibility:hidden" tabindex="-1">.</button>`}`}</div></div>`;
   }
   function barre() { if (!G) return; [...G.z.querySelectorAll(".ppg-bar i")].forEach((b, k) => b.classList.toggle("ok", G.n === FIN || fait(k)));
@@ -362,7 +355,6 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
       <div class="ppf-seg" role="tablist"><i class="ppf-pouce" aria-hidden="true"></i><button type="button" role="tab" data-ppg="pr-cote" data-p="0"${on(0)}>Prestations</button><button type="button" role="tab" data-ppg="pr-cote" data-p="1"${on(1)}>Options</button></div>
       <div class="ppf-pg">
         <div class="ppf-pp" role="tabpanel" aria-label="Prestations">
-          <label class="ppf-photo${LIT ? " lit" : ""}"><span class="i">${SV(IC.photo, 22, 1.7)}</span><span class="t"><b>Prendre en photo ma carte de prix</b><small>Ou une capture de ton Insta. Les prix s’écrivent tout seuls.</small></span><input type="file" accept="image/*" multiple id="ppf-cap" aria-label="Prendre en photo ma carte de prix"></label>
           <p class="ppf-etat${ETATP ? " on" : ""}" id="ppf-etat" role="status">${esc(ETATP)}</p>
           <div class="ppf-liste">${B.map(([x, k]) => ligne(x, k)).join("")}</div>${aj(false, "La tienne : pédicure, gel X…")}</div>
         <div class="ppf-pp" role="tabpanel" aria-label="Options">
@@ -383,8 +375,8 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   function reduitImg(f, max = 1600) { return new Promise(ok => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas");
     c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(im.src); ok(c.toDataURL("image/jpeg", .82)); };
     im.onerror = () => { URL.revokeObjectURL(im.src); ok(null); }; im.src = URL.createObjectURL(f); }); }
-  function etatPr(t, lit) { ETATP = t; LIT = !!lit; const p = E.querySelector(".fc #ppf-etat"), l = E.querySelector(".fc .ppf-photo");
-    if (p) { p.textContent = t; p.classList.toggle("on", !!t); } if (l) l.classList.toggle("lit", LIT); }
+  function etatPr(t, lit) { ETATP = t; LIT = !!lit; const p = E.querySelector(".fc #ppf-etat");
+    if (p) { p.textContent = t; p.classList.toggle("on", !!t); } }
   async function photoPr(fichiers) {
     if (LIT || !PRL) return; const ims = [];
     etatPr("Je lis tes prix…", true);
@@ -572,7 +564,9 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   }, true);
   document.addEventListener("submit", e => { if (e.target.dataset && e.target.dataset.ppf === "aj") { e.preventDefault(); ajoutePr(e.target); } }, true);
   ["input", "change"].forEach(ty => E.addEventListener(ty, e => {
-    const i = e.target; if (!i.closest || !i.closest(".fc")) return;
+    const i = e.target;
+    if (i.id === "ppg-cap") { if (ty === "change" && i.files && i.files.length) { const f = [...i.files]; i.value = ""; feuillePr(); photoPr(f); } return; }   /* « en photo », depuis l'étape : la fenêtre s'ouvre et lit tout de suite */
+    if (!i.closest || !i.closest(".fc")) return;
     if (i.id === "ppf-cap") { if (ty === "change" && i.files && i.files.length) { const f = [...i.files]; i.value = ""; photoPr(f); } return; }
     if (i.dataset.ppk != null && PRL) { const x = PRL[+i.dataset.ppk]; if (x) { if (i.classList.contains("ppf-px")) x.px = i.value.trim(); else x.d = +i.value; } return; }
     if (i.dataset.ppr) { if (ty === "input" && i.dataset.ppr !== "c" && autoForme(i, e)) return; if (i.dataset.ppr === "c") delete i.dataset.id; propose(i); compte(); }
