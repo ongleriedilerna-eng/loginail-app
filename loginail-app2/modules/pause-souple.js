@@ -34,8 +34,11 @@
     return m.filter(([u, v]) => v - u >= 15); };
   PS.hor = j => ((site().horaires || donnees().horaires) || [])[(new Date(j).getDay() + 6) % 7] || null;
   /* les rendez-vous du jour en minutes [début, fin] (annulés exclus) */
+  /* 21/12 (Marie : sur un jour fermé, « j'ai voulu cliquer sur l'horaire du 14 pour pouvoir mettre une pause ») : les blocs « Fermé »
+     (et les verrous « 🔒 Journée fermée » / « 🔒 Complet ») ferment le SITE, pas son temps à elle : ils ne prennent pas la place de la pause. */
+  const VERROU = PS.verrou = r => !r.cliente_id && /^(Fermé|🔒 Journée fermée|🔒 Complet)/.test(r.titre || "");
   PS.occ = j => { const d0 = new Date(j); d0.setHours(0, 0, 0, 0); const k = d0.toDateString();
-    return (((typeof S !== "undefined") && S.rdv) || []).filter(r => r.statut !== "annule" && new Date(r.debut).toDateString() === k)
+    return (((typeof S !== "undefined") && S.rdv) || []).filter(r => r.statut !== "annule" && !VERROU(r) && new Date(r.debut).toDateString() === k)
       .map(r => [(new Date(r.debut) - d0) / 6e4, (new Date(r.fin) - d0) / 6e4]); };
   /* 15/12 nuit (Marie : « faut juste qu'il y ait marqué enlever ma pause ou modifier ma pause », « 30 minutes, 1 heure, 1 h 30, 2 heures ») :
      la pause d'UN jour, posée à la main, dans donnees.pauses["AAAA-MM-JJ"] :
@@ -96,7 +99,7 @@
     for (let s = Math.ceil(g.ouv / PS.quart) * PS.quart; s + g.z <= g.fer; s += PS.quart) if (!touche(s, g.z, R || [])) L.push(s); return L; };
   /* qui gêne à cette place (le 1er rendez-vous touché), pour le dire avec son prénom */
   PS.gene = (j, s, z) => { const d0 = new Date(j); d0.setHours(0, 0, 0, 0); const k = d0.toDateString();
-    return (((typeof S !== "undefined") && S.rdv) || []).filter(r => r.statut !== "annule" && new Date(r.debut).toDateString() === k)
+    return (((typeof S !== "undefined") && S.rdv) || []).filter(r => r.statut !== "annule" && !VERROU(r) && new Date(r.debut).toDateString() === k)
       .find(r => (new Date(r.debut) - d0) / 6e4 < s + z && (new Date(r.fin) - d0) / 6e4 > s) || null; };
   PS.touche = touche;
   /* la pause du jour [début, fin] en minutes, ou null ; score(mur) = nombre d'heures libres avec ce mur */
@@ -377,7 +380,7 @@ html body #E#E .feuille .btn.pz-ok{display:block;width:100%;margin-top:14px!impo
   const limite = (j, s) => {
     const d0 = new Date(j); d0.setHours(0, 0, 0, 0); const k = d0.toDateString(), f0 = finJ(j, s), apresFerme = f0 === 1440;
     let fin = f0, qui = null;
-    ((typeof S !== "undefined" && S.rdv) || []).forEach(r => { if (r.statut === "annule" || new Date(r.debut).toDateString() !== k) return;
+    ((typeof S !== "undefined" && S.rdv) || []).forEach(r => { if (r.statut === "annule" || PS.verrou(r) || new Date(r.debut).toDateString() !== k) return;   /* 21/12 : « Fermé » ne prend pas la place */
       const a = (new Date(r.debut) - d0) / 6e4, b = (new Date(r.fin) - d0) / 6e4;
       if (a <= s && b > s) { fin = s; qui = r; } else if (a > s && a < fin) { fin = a; qui = r; } });
     const z = Math.max(0, fin - s);

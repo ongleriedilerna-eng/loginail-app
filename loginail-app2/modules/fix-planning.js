@@ -215,6 +215,11 @@ ${AG} .av-col.jc-ferme,${AG} .av-col.ferme,${AG} .av-col.d351-f{background-image
 html body #E#E#E#E#E#E .vue[data-p="ag"] .av-col.auj{background-image:none!important;background-color:var(--v-auj,color-mix(in srgb,var(--v-h1,#C8E6FC) 70%,#fff))!important}
 ${AG} .pap .pr.d351-plein,${AG} .av-g .av-b.bloc.d351-plein{background:transparent!important;box-shadow:none!important;border:0!important}
 ${AG} .pap .pr.d351-plein>*,${AG} .av-g .av-b.bloc.d351-plein>*{visibility:hidden}
+/* 21/12 (Marie : « j'ai voulu cliquer sur l'horaire du 14 pour mettre une pause, ça m'a demandé si je voulais réouvrir ce jour…
+   c'est uniquement si je clique sur mardi 22 qu'il faut me proposer ça ») : le bloc « Fermé » de toute la journée (invisible, seul le gris reste)
+   laisse passer le doigt : toucher une heure d'un jour fermé = la fenêtre de l'heure (Nouveau rendez-vous, Pause…), comme un jour ouvert.
+   Rouvrir le jour = toucher la date (« mar. 22 » en 3 jours / Semaine, « Fermé » à côté de la date en Jour). */
+${AG} .pap .pr.d351-plein,${AG} .av-g .av-b.bloc.d351-plein{pointer-events:none!important}
 ${AG} .pap .pr.d351-part,${AG} .av-g .av-b.bloc.d351-part{background:${GRIS}!important;box-shadow:none!important;border:0!important}
 ${AG} .pap .pr.d351-part>b,${AG} .av-g .av-b.bloc.d351-part,${AG} .av-g .av-b.bloc.d351-part *{color:rgba(28,43,75,.55)!important}
 ${AG} .av-g .av-b.bloc.d351-part{text-align:center}
