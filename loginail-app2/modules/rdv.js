@@ -155,7 +155,9 @@
   /* nouvelle cliente choisie : si la durée était « comme prévu », elle suit son temps en plus (D114) */
   const cliChoisie = c => { const avant = prevue(), suit = MD.dur === avant; MD.cli = c; cliZone(false); if (suit && prevue() !== avant) MD.dur = prevue(); horaire(); };
   /* le rendez-vous d'après, le même jour (D113 : le + et le rond s'arrêtent là) */
-  const suivant = () => { const deb = new Date(MD.r.debut); return S.rdv.filter(x => x.id !== MD.r.id && x.statut !== "annule" && new Date(x.debut) >= deb && new Date(x.debut).toDateString() === deb.toDateString()).sort((a, b) => new Date(a.debut) - new Date(b.debut))[0] || null; };
+  /* 21/12 : les rendez-vous du jour. Après un déplacement vers un jour que l'appli n'a pas en mémoire (une autre semaine), ce sont ceux relus pour ce jour (MD.jour). */
+  const autour = () => (MD && MD.jour) || S.rdv;
+  const suivant = () => { const deb = new Date(MD.r.debut); return autour().filter(x => x.id !== MD.r.id && x.statut !== "annule" && new Date(x.debut) >= deb && new Date(x.debut).toDateString() === deb.toDateString()).sort((a, b) => new Date(a.debut) - new Date(b.debut))[0] || null; };
   const nomSuivant = x => { if (!x.cliente_id) return /pause/i.test(x.titre || "") ? "ta pause" : "ton créneau bloqué"; const c = S.clientes.find(y => y.id === x.cliente_id); return (c ? String(c.prenom || "").replace(/^@+/, "") : "") || nomRdv(x) || "le rendez-vous suivant"; };
   /* 20/12 (D370) : la carte « Quand ». Elle répond à « est-ce que ça rentre ? » AVANT d'enregistrer : la réglette (plein = ce rendez-vous,
      clair = le temps libre jusqu'à la cliente suivante) et une phrase. La durée se règle avec − / + (15 min), en tirant le rond, ou au clavier.
@@ -192,7 +194,9 @@
   const noteMot = () => { const pn = document.querySelector(".fc .rv-pn"), n = pn && pn.querySelector("#rv-note"), em = pn && pn.querySelector('[data-rv="note"] em'); if (!em || !n) return;
     const v = n.value.trim(), o = pn.classList.contains("ouverte"); txt(em, o ? "Fermer" : v || "Ajouter"); em.classList.toggle("texte", !o && !!v); };
   document.addEventListener("input", e => { if (e.target.id === "rv-note") noteMot(); });
-  const feuilleModif = r => { const d0 = Math.max(15, Math.round((new Date(r.fin) - new Date(r.debut)) / 60000) || 60); MD = { r, sel: parTitre(r), d0, dur: d0, cli: null }; G = null; const t = somme(MD.sel);
+  /* g (21/12) : ce qu'elle avait changé sans l'enregistrer, quand la fenêtre revient après « Déplacer » (voir rvApresDeplace plus bas) */
+  const feuilleModif = (r, g) => { const d0 = Math.max(15, Math.round((new Date(r.fin) - new Date(r.debut)) / 60000) || 60); MD = { r, sel: g ? g.sel.slice() : parTitre(r), d0, dur: g ? g.dur : d0, cli: g ? g.cli : null, jour: (g && g.jour) || null }; G = null;
+    const t = somme(MD.sel), note = g ? g.note : r.note || "", ouv = g ? g.ouverte : !!r.note;
     ouvre(`<h3>Modifier le rendez-vous</h3>
       <div id="rv-cl"></div>
       <div class="rv-q" id="rv-hor"><div class="rv-qh"><span class="rv-jour"></span>${r.statut === "prevu" ? `<button type="button" class="rv-pil" data-a="decaler" data-id="${esc(r.id)}" aria-label="Déplacer le rendez-vous">Déplacer</button>` : ""}</div>
@@ -202,10 +206,40 @@
           <button type="button" class="rv-pm" data-rv="pas" data-p="15" aria-label="15 minutes de plus">+</button></div>
         <p class="rv-dur"></p><p class="rv-etat"></p></div>
       <div class="chips">${P().map((p, i) => `<button class="chip${MD.sel.includes(i) ? " on" : ""}" data-rvp="${i}">${esc(p.nom)}<span>${duree(p.duree || 60)}</span></button>`).join("")}</div>
-      <div class="rv-pn${r.note ? " ouverte" : ""}"><label class="rv-l"><span>Prix</span><span class="rv-px"><input id="rv-prix" inputmode="decimal" autocomplete="off" aria-label="Prix en euros" value="${r.prix ?? t.prix ?? ""}">€</span></label>
-        <button type="button" class="rv-l" data-rv="note" aria-expanded="${r.note ? "true" : "false"}"><span>Note</span><em></em></button>
-        <div class="rv-nd"><div><textarea id="rv-note" aria-label="Note" placeholder="Veut du rouge, 10 min de retard la dernière fois…">${esc(r.note || "")}</textarea></div></div></div>
-      <div class="rv-bas"><button class="btn" data-rv="ok">Enregistrer</button></div><i hidden data-retour="rdv:${esc(r.id)}"></i>`); cliZone(false); horaire(true); noteMot(); surveille(); };
+      <div class="rv-pn${ouv ? " ouverte" : ""}"><label class="rv-l"><span>Prix</span><span class="rv-px"><input id="rv-prix" inputmode="decimal" autocomplete="off" aria-label="Prix en euros" value="${esc(String(g ? g.prix : r.prix ?? t.prix ?? ""))}">€</span></label>
+        <button type="button" class="rv-l" data-rv="note" aria-expanded="${ouv ? "true" : "false"}"><span>Note</span><em></em></button>
+        <div class="rv-nd"><div><textarea id="rv-note" aria-label="Note" placeholder="Veut du rouge, 10 min de retard la dernière fois…">${esc(note)}</textarea></div></div></div>
+      <div class="rv-bas"><button class="btn" data-rv="ok">Enregistrer</button></div><i hidden data-retour="rdv:${esc(r.id)}"></i>`); cliZone(false); horaire(true); noteMot(); surveille();
+    /* un nom tapé dans « Changer » sans toucher la liste : il revient aussi (sans rouvrir le clavier) */
+    if (g && g.tape) { cliZone(true); const i = document.querySelector("#rv-cli"); if (i) { i.value = g.tape; i.blur(); cliPropose(); } } };
+
+  /* 21/12 (Marie : « Oui, fais-le ») · « Déplacer » touché DANS Modifier, avec des changements pas encore enregistrés (une prestation ajoutée,
+     la durée, le prix, la note, une autre cliente) : avant, le déplacement fermait tout et ces changements étaient perdus sans rien dire.
+     Maintenant, une fois le rendez-vous déplacé (c'est enregistré tout de suite, comme avant), Modifier revient avec la nouvelle heure
+     et tout ce qu'elle avait changé : elle voit si ça rentre à cette heure-là, et touche « Enregistrer ».
+     Rien de changé dans Modifier = comme avant : la fenêtre se ferme, avec le bandeau « Déplacé à … Annuler » (D263).
+     Le bouton « Déplacer » de la fiche du rendez-vous ne passe pas par ici (tout autre « Déplacer » touché efface DEP). */
+  let DEP = null;
+  const pareil = (a, b) => a.length === b.length && a.every(i => b.includes(i));
+  const garde = () => { const q = x => document.querySelector(".fc " + x), p = q("#rv-prix"), n = q("#rv-note"), pn = q(".rv-pn"), ic = q("#rv-cli"), r = MD.r, s0 = parTitre(r);
+    const g = { id: r.id, r, sel: MD.sel.slice(), dur: MD.dur, cli: MD.cli && MD.cli.id !== r.cliente_id ? MD.cli : null, prix: p ? p.value : "", note: n ? n.value : "", ouverte: !!pn && pn.classList.contains("ouverte"), tape: ic ? ic.value.trim() : "" };
+    return !pareil(g.sel, s0) || g.dur !== MD.d0 || g.cli || g.tape || g.prix.trim() !== String(r.prix ?? somme(s0).prix ?? "") || g.note.trim() !== String(r.note || "").trim() ? g : null; };
+  /* sur window, en capture : avant mes-dispos.js, qui remplace la fenêtre dès ce toucher (après, le prix et la note ne sont plus à l'écran) */
+  window.addEventListener("click", e => { const a = e.target.closest && e.target.closest('[data-a="decaler"]'); if (a) DEP = MD && a.closest(".fc #rv-hor") && a.dataset.id === MD.r.id ? garde() : null; }, true);
+  /* appelée par les deux « Déplacer » (petite fenêtre : app2.js, decaler-ok ; grand agenda : mes-dispos.js, deplace) une fois le rendez-vous déplacé.
+     Répond true = « Modifier est revenue, ne ferme pas la fenêtre et ne mets pas le bandeau ». */
+  window.rvApresDeplace = async (id, deb0, deb) => { const g = DEP; DEP = null; if (!g || g.id !== id) return false;
+    deb = new Date(deb); const j0 = new Date(deb); j0.setHours(0, 0, 0, 0); const auj = new Date(); auj.setHours(0, 0, 0, 0);
+    /* un jour hors de la semaine en mémoire : on relit ce jour-là, sinon « Rien après, tu as le temps » serait faux */
+    if (!((S.lundi && j0 >= S.lundi && j0 < plusJours(S.lundi, 7)) || (j0 >= auj && j0 < plusJours(auj, 2)))) {
+      let rep; try { rep = await sb.from("rendez_vous").select("*, clientes(id,prenom,nom,telephone), prestations(id,nom)").gte("debut", j0.toISOString()).lt("debut", plusJours(j0, 1).toISOString()).order("debut"); } catch (x) { rep = { error: x }; }
+      if (!rep || rep.error || !rep.data) return false; g.jour = rep.data; }
+    let r = S.rdv.find(x => x.id === id) || (g.jour || []).find(x => x.id === id);
+    if (!r) r = Object.assign({}, g.r, { debut: deb.toISOString(), fin: new Date(+deb + (new Date(g.r.fin) - new Date(g.r.debut))).toISOString() });
+    if (!S.rdv.some(x => x.id === id)) S.rdv.push(r);
+    feuilleModif(r, g);
+    dit(new Date(deb0).toDateString() === deb.toDateString() ? `Déplacé à ${hl(deb)} ✓` : `Déplacé au ${deb.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} à ${hl(deb)} ✓`);
+    return true; };
 
   /* le rond : il suit le doigt, là où on l'a attrapé (même rattrapé pendant qu'il revient) ; la durée change par crans de 15 min ; au bout,
      il résiste (élastique) puis revient au cran quand on lâche. Mini 15 min, maxi le rendez-vous suivant, comme le + (D113). Pas de vibration. */
@@ -237,9 +271,9 @@
     if (k === "cli-pick") { e.preventDefault(); const c = S.clientes.find(y => y.id === a.dataset.c); if (c) cliChoisie(c.id === MD.r.cliente_id ? null : c); return; }
     if (k === "modifier") feuilleModif(r);
     else if (k === "remplacer") { const d = new Date(r.debut); S.jour = new Date(d); S.jour.setHours(0, 0, 0, 0); feuilleNouveau(d.getHours() * 60 + d.getMinutes()); }
-    else if (k === "ok") { const r0 = MD.r, t = MD.sel.length ? somme(MD.sel) : null, deb = new Date(r0.debut), prix = parseFloat(String(document.querySelector("#rv-prix").value).replace(",", ".")), note = document.querySelector("#rv-note").value.trim();
+    else if (k === "ok") { const r0 = S.rdv.find(x => x.id === MD.r.id && +new Date(x.debut) === +new Date(MD.r.debut)) || MD.r, t = MD.sel.length ? somme(MD.sel) : null, deb = new Date(r0.debut), prix = parseFloat(String(document.querySelector("#rv-prix").value).replace(",", ".")), note = document.querySelector("#rv-note").value.trim();
       const v = { prix: isNaN(prix) ? null : prix, fin: new Date(+deb + MD.dur * 60000).toISOString() }; if (t) Object.assign(v, { prestation_id: P()[MD.sel[0]].id, titre: t.nom });
-      if (+new Date(v.fin) !== +new Date(r0.fin) && S.rdv.some(x => x.id !== r0.id && x.statut !== "annule" && new Date(x.debut) < new Date(v.fin) && new Date(x.fin) > deb)) return dit("La nouvelle durée déborde sur un autre rendez-vous");
+      if (+new Date(v.fin) !== +new Date(r0.fin) && autour().some(x => x.id !== r0.id && x.statut !== "annule" && new Date(x.debut) < new Date(v.fin) && new Date(x.fin) > deb)) return dit("La nouvelle durée déborde sur un autre rendez-vous");
       a.disabled = true;
       /* la cliente : celle choisie, ou le nom tapé sans toucher la liste (trouvée par son nom, sinon créée) */
       let cli = MD.cli; const ic = document.querySelector("#rv-cli"), tape = ic ? ic.value.trim() : "";
@@ -254,6 +288,7 @@
          le rendez-vous est mis à jour tout de suite à l'écran, on revient sur SA fenêtre, et la relecture du serveur se fait derrière. */
       Object.assign(r0, v, { note: note || null }); if (autre) r0.clientes = { id: autre.id, prenom: autre.prenom, nom: autre.nom, telephone: autre.telephone };
       if (t) r0.prestations = { id: v.prestation_id, nom: t.nom };
+      if (!S.rdv.some(x => x.id === r0.id)) S.rdv.push(r0);   /* 21/12 : déplacé dans une autre semaine juste avant, il n'est plus dans la semaine relue */
       MD = null; feuilleRdv(r0.id); rendu(); dit(autre ? `Rendez-vous modifié ✓ · maintenant pour ${autre.prenom || nomCli(autre)}` : "Rendez-vous modifié ✓");
       if (typeof relitDerriere === "function") relitDerriere(); else { chargeSemaine().then(rendu); chargeVisites(); } } }, true);
 

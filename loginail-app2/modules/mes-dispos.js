@@ -761,7 +761,9 @@
     try { await chargeSemaine(); } catch (e) {}
     try { chargeVisites(); } catch (e) {}
     /* 11/12 (D263) : le bandeau « Déplacé … » + « Annuler » (modules/historique.js) remplace « Rendez-vous déplacé au … ✓ » */
-    d.depEnCours = false; ferme(); rendu(); if (window.hiDeplace) hiDeplace(r.id, deb0, deb); else dit(`Rendez-vous déplacé au ${nomJour(x.d)} à ${hh(x.t)} ✓`);
+    /* 21/12 : parti de « Modifier » avec des changements pas enregistrés : Modifier revient avec eux (rdv.js, rvApresDeplace) */
+    const mod = !!window.rvApresDeplace && await window.rvApresDeplace(r.id, deb0, deb);
+    d.depEnCours = false; if (!mod) ferme(); rendu(); if (mod) { /* Modifier est revenue */ } else if (window.hiDeplace) hiDeplace(r.id, deb0, deb); else dit(`Rendez-vous déplacé au ${nomJour(x.d)} à ${hh(x.t)} ✓`);
   }
   /* 14/12 : un rendez-vous ouvert depuis la cloche (réservation en ligne) ou le « Prochain rendez-vous » de l'Accueil, hors de la semaine chargée,
      est dans S.cloche mais pas dans S.rdv : « Déplacer » (ici et l'ancienne fenêtre d'app2.js) ne trouvait rien et ne faisait RIEN.

@@ -910,7 +910,9 @@ E.addEventListener("click", async ev => {
       const { error } = await sb.from("rendez_vous").update({ debut: deb.toISOString(), fin: fin.toISOString() }).eq("id", r.id); if (error) { a.disabled = false; return oups(error); }
       const deb0 = r.debut; r.debut = deb.toISOString(); r.fin = fin.toISOString();   /* 02/12 : montré tout de suite, relu derrière */
       /* 11/12 (D263) : le bandeau « Déplacé à … » + « Annuler » (modules/historique.js) remplace « Rendez-vous décalé ✓ » */
-      ferme(); rendu(); if (window.hiDeplace) hiDeplace(r.id, deb0, deb); else dit("Rendez-vous décalé ✓"); relitDerriere(); }
+      /* 21/12 : parti de « Modifier » avec des changements pas enregistrés : Modifier revient avec eux (modules/rdv.js, rvApresDeplace) */
+      const mod = !!window.rvApresDeplace && await window.rvApresDeplace(r.id, deb0, deb);
+      if (!mod) ferme(); rendu(); if (mod) { /* Modifier est revenue : elle dit « Déplacé à … ✓ » elle-même */ } else if (window.hiDeplace) hiDeplace(r.id, deb0, deb); else dit("Rendez-vous décalé ✓"); relitDerriere(); }
     else if (k === "cli-nouv") feuilleCliente(null);
     else if (k === "cli-ok") { const v = { prenom: majMots($("#c-p", E).value.trim()), nom: majMots($("#c-n", E).value.trim()) || null, telephone: $("#c-t", E).value.trim() || null, email: $("#c-e", E).value.trim() || null, anniversaire: $("#c-a", E).value || null, notes: $("#c-no", E).value.trim() || null, ok_sms_anniv: !!($("#c-oka", E) && $("#c-oka", E).checked), instagram: igPropre($("#c-ig", E) && $("#c-ig", E).value) || null };
       if (!$("#c-ig", E)) delete v.instagram;   /* 09/12 (Marie) : plus de case Instagram ; on ne touche pas à celui déjà enregistré */
