@@ -10,6 +10,10 @@
    Le temps et la barre avancent SEULS sur l'iPhone. Quand l'étape finit sans que l'appli soit ouverte, l'iPhone montre
    tout seul l'étape d'après (« ensuite ») ; au-delà, il faut ouvrir l'appli (v1, sans serveur ; la suite par notification Apple
    est décrite dans docs/A-INTEGRER.md).
+   21/12 (Marie : « ok … et le 2 ok créer le ») : la carte avance SEULE, appli fermée. Ici on « relie » l'iPhone : une ligne dans
+   cartes_iphone (serveur/sql/84-carte-iphone.sql) avec les couleurs des prestations (comme le Planning), et sa clé donnée à
+   l'outil, qui envoie lui-même ses adresses Apple à la fonction serveur « carte ». Le serveur refait ensuite le même calcul
+   que etapes() ci-dessous, chaque minute, et met la carte à jour (ou l'allume à l'arrivée de la 1re cliente).
    Sur app.loginail.fr (navigateur) et dans une appli iPhone qui n'a pas l'outil : rien ne se passe. */
 (function () {
   const NUIT = "#1C2B4B";
@@ -111,9 +115,49 @@
     } finally { OCCUPE = false; }
   }
 
-  const go = () => { maj(); };
+  /* ---------- 21/12 : relier cet iPhone au serveur (une fois par ouverture, et quand les couleurs changent) ---------- */
+  const FONCTION = "https://scfhaombuptmrlkdhcsl.supabase.co/functions/v1/carte";
+  const PUBLIQUE = "sb_publishable_lYx1ZH0k3EFrUhZ3v0W8gw_yhGPOhbq";   /* la clé publique de l'appli (déjà dans app2.js), pas un secret */
+  let RELIE = "", RELIE_EN_COURS = false;
+  const platN = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  function couleurs() {   /* comme le Planning : « Une couleur par prestation » éteint = tout en bleu nuit */
+    const s = S_(), CP = window.__couleursPresta, o = { sans: document.documentElement.classList.contains("cp-sans-c"), n: {}, r: {} };
+    if (!s || !CP || !CP.couleur || o.sans) return o;
+    try { (s.prestations || []).forEach(p => { if (p && p.nom) o.n[platN(p.nom)] = CP.couleur(p.nom); }); } catch (e) {}
+    try { const t0 = Date.now() - 864e5, t1 = Date.now() + 8 * 864e5;   /* les rendez-vous d'hier à dans 8 jours */
+      [...(s.tous || []), ...(s.rdv || [])].forEach(r => { const d = r && r.debut ? +new Date(r.debut) : 0;
+        if (r && r.id && r.cliente_id && d > t0 && d < t1) { const c = cliente(r).couleur; if (c && c !== NUIT) o.r[r.id] = c; } }); } catch (e) {}
+    return o;
+  }
+  async function relie() {
+    const s = S_(); if (RELIE_EN_COURS || !s || !s.user || typeof sb === "undefined" || ABSENT) return;
+    const P = outil(); if (!P) return;
+    const c = couleurs(), cj = JSON.stringify(c), k = "pc-cle-" + s.user.id;
+    if (RELIE === cj) return;
+    RELIE_EN_COURS = true;
+    try {
+      let cle = ""; try { cle = localStorage.getItem(k) || ""; } catch (e) {}
+      if (cle) {
+        const { data, error } = await sb.from("cartes_iphone").update({ couleurs: c, vu_le: new Date().toISOString() }).eq("id", cle).select("id");
+        if (error) throw error;
+        if (!data || !data.length) cle = "";   /* ligne effacée (ou autre compte) : on en refait une */
+      }
+      if (!cle) {
+        const { data, error } = await sb.from("cartes_iphone").insert({ pro_id: s.user.id, couleurs: c }).select("id").single();
+        if (error) throw error;
+        cle = data.id; try { localStorage.setItem(k, cle); } catch (e) {}
+      }
+      await P.relier({ cle, adresse: FONCTION, apikey: PUBLIQUE });
+      RELIE = cj;
+    } catch (err) {
+      /* appli iPhone d'avant (outil sans « relier ») ou table pas encore créée : la carte marche comme avant, appli ouverte */
+      if (/UNIMPLEMENTED|not implemented/i.test(String((err && (err.code || err.message)) || err))) RELIE = cj;
+    } finally { RELIE_EN_COURS = false; }
+  }
+
+  const go = () => { maj(); if (natif()) relie(); };
   document.addEventListener("visibilitychange", go);   /* effacée en glissant : elle revient seulement à l'étape suivante (comme la maquette) */
   setInterval(() => { if (!document.hidden) go(); }, 30000);
   setTimeout(go, 1500); setTimeout(go, 6000);
-  window.__prochaineCliente = { etapes, journee, cliente, maj };
+  window.__prochaineCliente = { etapes, journee, cliente, maj, relie, couleurs };
 })();
