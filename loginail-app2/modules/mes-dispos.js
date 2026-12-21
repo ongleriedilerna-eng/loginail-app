@@ -215,11 +215,24 @@
   const memeMois = (d, m) => d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth();
   const dansMois = () => D.mo != null && colonnes().some(d => memeMois(d, moisD(D.mo)));
   const duMois = () => { const m = moisD(D.mo); return D.L.filter(j => j && memeMois(j.d, m)).flatMap(j => j.t.filter(garde).map(t => ({ d: j.d, t }))); };
-  const plage = () => {
+  /* plage0 = ses horaires seuls (sert à dire si une fermeture couvre toute sa journée) ; plage = ce que la grille montre */
+  const plage0 = () => {
     const H0 = [], H1 = []; horaires().forEach(h => { if (ouvert(h)) { H0.push(Math.floor(enMin(h.d) / 60)); H1.push(Math.ceil(enMin(h.f) / 60)); } });
     /* 14/12 : en « Déplacer », une heure choisie à la main avant ou après les horaires agrandit l'agenda : elle se voit en entier */
     if (D && D.dep && D.sel) choisies().forEach(x => { if (x.perso) { H0.push(Math.floor(x.t / 60)); H1.push(Math.min(24, Math.ceil((x.t + D.dep.dur) / 60))); } });
-    return H0.length ? [Math.min(...H0), Math.max(...H1)] : [9, 19];
+    return H0.length ? [Math.min(...H0), Math.max(...H1)] : null;
+  };
+  /* 21/12 (Marie : « j'ai une cliente jusqu'à 20h, mon créneau va jusqu'à 17h : elle s'affiche pas, j'ai failli mettre une dispo à 13h30 alors que
+     j'avais trop de clientes en bas ») : la grille s'arrêtait à la fermeture de ses horaires, un rendez-vous posé après (ou avant l'ouverture) était coupé.
+     Maintenant elle va jusqu'au bout de chaque rendez-vous des jours affichés (cliente ou rendez-vous perso ; pas les fermetures ni les verrous) :
+     la pro voit TOUTE sa journée avant de partager. Les heures libres, elles, ne changent pas (toujours dans ses horaires). */
+  const plage = () => {
+    const P = plage0(); if (!P) return [9, 19];
+    let [H0, H1] = P;
+    if (D && D.occ && D.occ.length && !moisV()) colonnes().forEach(d => { const a0 = +d, b0 = a0 + 864e5;
+      D.occ.forEach(o => { const r = o[2]; if (!r || o[0] >= b0 || o[1] <= a0 || /^🔒/.test(r.titre || "") || estFerm(r)) return;
+        H0 = Math.min(H0, Math.floor(Math.max(0, (o[0] - a0) / 6e4) / 60)); H1 = Math.max(H1, Math.ceil(Math.min(1440, (o[1] - a0) / 6e4) / 60)); }); });
+    return [H0, H1];
   };
 
   /* ---------- 4 · les prestations : celles qu'elle fait le plus d'abord ---------- */
@@ -285,7 +298,7 @@
      « 🔒 Complet » ne se dessine jamais (les vraies clientes sont déjà là). Une fermeture d'une partie du jour reste hachurée. */
   /* 20/12 : sauf « 🔒 Complet » (maximum de clientes) : il ferme le site, pas sa journée (la colonne reste ouverte, ses heures libres dedans) */
   const estFerm = r => r && !r.cliente_id && !/^🔒 Complet/.test(r.titre || "") && (/^🔒/.test(r.titre || "") || /^Fermé/.test(r.titre || ""));
-  const fermeTout = (d, H0, H1) => { const a0 = +d, A = a0 + H0 * 36e5, B = a0 + H1 * 36e5;
+  const fermeTout = d => { const [H0, H1] = plage0() || [9, 19], a0 = +d, A = a0 + H0 * 36e5, B = a0 + H1 * 36e5;   /* 21/12 : sur ses horaires, pas sur la grille agrandie par un rendez-vous tardif */
     return (D.occ || []).some(o => o[2] && estFerm(o[2]) && (/^🔒 Journée/.test(o[2].titre || "") ? o[0] < a0 + 864e5 && o[1] > a0 : o[0] <= A && o[1] >= B)); };
   function pris(d, H0, H1) {
     const a0 = +d, b0 = a0 + 864e5, A = H0 * 60, B = H1 * 60, tout = fermeTout(d, H0, H1);

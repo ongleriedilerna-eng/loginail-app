@@ -124,7 +124,10 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
   /* les choix */
   /* le site en GRAND par-dessus l'appli : pour voir (public) ou pour modifier (avec le panneau en bas) */
   const grand=(e,modif,tab)=>{let o=e.querySelector(".ms2-grand");if(o)o.remove();o=document.createElement("div");o.className="ms2-grand";
-    o.innerHTML=`<iframe title="Mon site en grand" src="${DEMO?url():`loginail-creer/pret.html?${modif?"appli=1":"public&appli=2"}&t=${Date.now()}`}"></iframe><button class="ms2-x" aria-label="Fermer">×</button>`;e.appendChild(o);
+    /* 21/12 (Marie : « j'ai cliqué sur Voir, il n'est pas affiché comme il faut ») : « Voir » ouvrait une VIEILLE copie du site rangée dans l'appli
+       (loginail-creer/pret.html, d'avant les en-têtes et les looks). Maintenant : le site d'aujourd'hui (loginail.fr), par la page de passage
+       (appli-pont.html?p=voir) qui reçoit son brouillon comme pour Personnaliser : exactement ce que ses clientes verront. */
+    o.innerHTML=`<iframe title="Mon site en grand" src="${DEMO?url():modif?`loginail-creer/pret.html?appli=1&t=${Date.now()}`:`${SITE}appli-pont.html?p=voir&t=${Date.now()}`}"></iframe><button class="ms2-x" aria-label="Fermer">×</button>`;e.appendChild(o);
     const f=o.querySelector("iframe");f.onload=()=>{try{if(tab){const bt=f.contentDocument.querySelector('[data-tab="'+tab+'"]');bt&&setTimeout(()=>bt.click(),600)}}catch(_){}};
     o.querySelector(".ms2-x").onclick=()=>ferme(e)};
   /* 09/11 : les pages de loginail.fr (cartes à glisser, personnalisation, présentoir) s'ouvrent par-dessus l'appli ; on leur passe le site, elles le renvoient modifié */
@@ -163,7 +166,7 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
       if(!pris)ecrit(Object.assign(lit(),m.data.br));document.querySelectorAll(".ecran").forEach(ferme);if(!pris)try{dit("Mon site est à jour ✓")}catch(_){}}});
   /* 26/11 : on redessine « Mon site » comme l'appli le fait (vernis.js, monsite-haut.js…) : sinon, après Personnaliser, l'ANCIENNE page revenait (« Mon style », gros bouton) */
   const PAGEV=()=>{try{if(typeof VUES!=="undefined"&&VUES.si)return VUES.si()}catch(_){}return PAGE()};
-  const ferme=e=>{const o=e.querySelector(".ms2-grand");if(o)o.remove();if(DEMO)return;rafraichit();document.querySelectorAll('.vue[data-p="si"]').forEach(vu=>{const y=vu.scrollTop;vu.innerHTML=PAGEV();vu.scrollTop=y})};
+  const ferme=e=>{const o=e.querySelector(".ms2-grand");if(o)o.remove();if(DEMO)return;rafraichit();document.querySelectorAll('.vue[data-p="si"]').forEach(vu=>{const y=vu.scrollTop,h=PAGEV();if(!(window.__gardeBloc&&window.__gardeBloc(vu,h)))vu.innerHTML=h;vu.scrollTop=y})};
   addEventListener("message",m=>{if(m.data==="loginail-site-enregistre"){document.querySelectorAll(".ecran").forEach(ferme);try{dit("Mon site est à jour ✓")}catch(_){}}});
   st.textContent+=`.ms2-grand{position:absolute;inset:0;z-index:95;background:#F6F3EF;animation:monte .3s both}.ms2-grand iframe{width:100%;height:100%;border:0;display:block}.ms2-grand.ms2-pont{background:var(--v-h2,#EEF6FD)}
 .ms2-grand.ms2-glisse::before{content:"Ton site arrive…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 15px Jost,-apple-system,system-ui,sans-serif;color:var(--v-doux,#5B6785);pointer-events:none}
@@ -184,7 +187,7 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
     rafraichit();
     if(DEMO)try{parent.postMessage({loginailSite:url()},"*")}catch(_){}   /* page d'accueil : le 2e écran (le site) change aussi */
     /* la page Mon site en dessous se met à jour */
-    if(!DEMO)document.querySelectorAll('.vue[data-p="si"]').forEach(vu=>{const y=vu.scrollTop;vu.innerHTML=PAGEV();vu.scrollTop=y});
+    if(!DEMO)document.querySelectorAll('.vue[data-p="si"]').forEach(vu=>{const y=vu.scrollTop,h=PAGEV();if(!(window.__gardeBloc&&window.__gardeBloc(vu,h)))vu.innerHTML=h;vu.scrollTop=y});
     if(k==="univ"){document.querySelectorAll('[data-ms2]').forEach(y=>{const kk=y.dataset.ms2,vv=y.dataset.v;const on=kk==="univ"?vv===v:kk==="style"?+vv===forme(b):kk==="couleur"?vv===b.couleur:kk==="mode"?vv===(b.mode||"jour"):kk==="fond"?vv===(b.fond||""):kk==="police"?vv===b.police:kk==="paillettes"?vv===b.paillettes:kk==="charmsoui"?(vv==="1")===!!(b.charms||[]).length:y.classList.contains("on");y.classList.toggle("on",on)})}
   },true);
 })();

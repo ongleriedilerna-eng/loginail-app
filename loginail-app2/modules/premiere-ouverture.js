@@ -248,7 +248,7 @@
     document.body.appendChild(d); const v = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return Math.round(v); } catch (e) { return 0; } }
 
   function montre(k, sens) {
-    PO.ecran = k; PO.tour++;
+    PO.ecran = k; PO.tour++; if (EN.f) enOublie();
     S.bloque = !!S.user && !S.pret;   /* compte pas encore abonné : l'appli ne se redessine pas par-dessus */
     E.innerHTML = H[k]() + bas();
     E.classList.toggle("ouv-m", (E1 === "m" || PRO || E1 === "photo") && TABLE);   /* titres des écrans suivants en Literata (D149) */
@@ -713,10 +713,267 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
 @media (prefers-reduced-motion:reduce){html #E .sp *,html #E .sp,html #E .cr-q,html #E .cr-attend .sp{transition:none!important;animation:none!important}}
 `; document.head.appendChild(st); }
 
+  /* ===== 21/12 · LA FEUILLE DU COMPTE (Marie : « je veux pas que les pages elles sautent […] quand j'appuie sur me connecter, ça s'ouvre et après,
+     ça met le clavier, donc ça se remet en l'air […] je veux que tout soit parfait ») =====
+     Avant : « Continuer avec un e-mail » ou « Me connecter » REMPLAÇAIT toute la page (bande vide en haut), le clavier s'ouvrait 0,42 s APRÈS (2 mouvements),
+     puis l'écran du code remplaçait encore tout : la case e-mail disparaissait clavier ouvert (l'iPhone garde alors l'écran poussé, vu le 14/12 dans
+     Nouveau rendez-vous) et le clavier retombait pour remonter 0,42 s plus tard.
+     Maintenant la 1re page (D339) ne bouge plus : UNE feuille blanche monte par-dessus la photo et le clavier monte EN MÊME TEMPS (curseur posé pendant
+     le toucher). Tout ce qui se touche (case, bouton) est dans le HAUT de la feuille, au-dessus du clavier : l'iPhone n'a aucune raison de pousser la page.
+     E-mail → code : la même feuille, le clavier reste ouvert (lettres → chiffres). UNE seule case pour le code (6 carrés dessinés) : le curseur ne saute plus
+     de case en case. Chaque message (« Il manque le @ », « Je vérifie ton code… ») s'écrit dans une place déjà réservée : rien ne se décale.
+     Fermer : la croix à droite (D248), tirer la feuille vers le bas, ou toucher la photo. ‹ à gauche : du code vers l'e-mail, clavier toujours ouvert.
+     Les anciens écrans « compte » et « code » ne servent plus qu'à ?avant et aux vieilles variantes ?e1=… */
+  const EN = { f: null, v: null, ouvert: false, px: null, envoi: false, verif: false, tic: 0, info: "", corr: "", code: "", avale: 0 };
+  const NATIF = () => !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+  const EN_X = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>';
+  const EN_R = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5L4.5 8l5.5 5.5"/></svg>';
+  const enPhrase = () => EN.info === "apple" ? "« Continuer avec Apple » marche dans l’appli iPhone. Ici, on passe par ton e-mail."
+    : EN.info === "panne" ? "La connexion avec Apple n’a pas marché. On passe par ton e-mail : c’est aussi rapide."
+    : PO.mode === "deja" ? "Le même que d’habitude : on t’envoie un code pour te connecter."
+    : "On t’envoie un code. Pas de mot de passe à retenir.";
+  const enPhraseCode = () => ESSAI ? "Ceci est un essai : aucun e-mail n’est envoyé. Tape <b>6 chiffres au hasard</b>."
+    : `Envoyé à <b>${esc(lis().mail || "")}</b>. Rien reçu ? Regarde dans tes spams.`;
+  const EN_P = {
+    mail: () => `<h2 class="en-t">Ton e-mail</h2>
+      <input class="en-s" id="en-m" type="email" inputmode="email" enterkeyhint="send" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ton@adresse.fr" aria-label="Ton e-mail" aria-describedby="en-m-aide" value="${esc(lis().mail || "")}">
+      <p class="en-aide" id="en-m-aide" role="status">${enPhrase()}</p>
+      <button class="en-btn" type="button" data-en="envoi">Recevoir mon code</button>`,
+    code: () => `<h2 class="en-t">Ton code</h2>
+      <div class="en-6" id="en-6"><input class="en-ci" id="en-c" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" enterkeyhint="done" aria-label="Ton code à 6 chiffres" aria-describedby="en-c-aide">${"<i></i>".repeat(6)}</div>
+      <p class="en-aide" id="en-c-aide" role="status">${enPhraseCode()}</p>
+      <button class="en-lien" type="button" data-en="renvoi">Renvoyer le code</button>`,
+  };
+  /* la phrase sous la case : l'aide normale, ou ce qui manque. Sa place est réservée (2 lignes) : le bouton d'en dessous ne bouge jamais. */
+  function enDit(a, faux, secoue) {
+    const f = EN.f, p = f && f.querySelector(".en-p:not(.sort)"); if (!p) return;
+    const z = $(".en-aide", p), i = $("input", p), bloc = $(".en-6", p) || i; EN.corr = "";
+    if (!a) { z.innerHTML = p.dataset.p === "code" ? enPhraseCode() : enPhrase(); z.classList.remove("faux"); bloc.classList.remove("faux"); i.removeAttribute("aria-invalid"); return; }
+    if (typeof a === "string") z.textContent = a; else { z.innerHTML = `${a.txt} <button type="button" class="en-corr" data-en="corrige">Corriger</button>`; EN.corr = a.corr || ""; }
+    z.classList.toggle("faux", !!faux); bloc.classList.toggle("faux", !!faux); if (faux) i.setAttribute("aria-invalid", "true"); else i.removeAttribute("aria-invalid");
+    if (secoue && !RM()) { bloc.classList.remove("tremble"); void bloc.offsetWidth; bloc.classList.add("tremble"); }
+  }
+  /* les 6 carrés du code : dessinés d'après la seule vraie case (invisible, posée par-dessus) */
+  function enCases() { const f = EN.f, i = f && $("#en-c", f); if (!i) return; const v = i.value;
+    f.querySelectorAll("#en-6 i").forEach((c, k) => { c.textContent = v[k] || ""; c.classList.toggle("plein", !!v[k]); c.classList.toggle("ici", k === Math.min(v.length, 5)); }); }
+  /* « Renvoyer le code » : le serveur refuse un 2e envoi avant 1 minute → le bouton dit dans combien de temps (jamais un refus sans explication) */
+  function enTic() { clearInterval(EN.tic);
+    const maj = () => { const f = EN.f, b = f && f.isConnected && $('[data-en="renvoi"]', f); if (!b) return clearInterval(EN.tic);
+      const r = Math.ceil(((lis().cd || 0) - Date.now()) / 1000); b.classList.toggle("att", r > 0); b.setAttribute("aria-disabled", r > 0 ? "true" : "false");
+      b.textContent = r > 0 ? `Renvoyer le code dans ${r} s` : "Renvoyer le code"; if (r <= 0) clearInterval(EN.tic); };
+    maj(); EN.tic = setInterval(maj, 1000); }
+  /* une étape de la feuille (e-mail, code). Le curseur passe de l'ancienne case à la nouvelle SANS trou : le clavier reste ouvert. */
+  function enEtape(k, sens) {
+    const f = EN.f, c = $(".en-c", f), vieux = c.querySelector(".en-p:not(.sort)");
+    const p = document.createElement("div"); p.className = "en-p"; p.dataset.p = k; p.innerHTML = EN_P[k](); c.appendChild(p);
+    $(".en-ret", f).hidden = k !== "code"; f.setAttribute("aria-label", k === "code" ? "Ton code" : "Ton e-mail");
+    note({ e: k === "code" ? "code" : "compte" });
+    const i = $("input", p); if (k === "code") { enCases(); enTic(); } else clearInterval(EN.tic);
+    if (vieux) { const a = document.activeElement; if (a && (f.contains(a) || a === EN.px)) i.focus({ preventScroll: true });
+      vieux.classList.add("sort"); vieux.inert = true;
+      if (!sens || RM() || !p.animate) vieux.remove();
+      else { vieux.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${-sens * 20}px)` }], { duration: 150, easing: "ease-out", fill: "forwards" });
+        p.animate([{ opacity: 0, transform: `translateX(${sens * 20}px)` }, { opacity: 1, transform: "none" }], { duration: 280, easing: "cubic-bezier(.23,1,.32,1)" });
+        setTimeout(() => vieux.remove(), 170); } }
+    return i;
+  }
+  /* garde-fou iPhone : si la page est quand même poussée pendant que la feuille est ouverte, on la remet tout de suite ; et la feuille connaît la hauteur
+     du clavier (très petits iPhone : son contenu peut alors défiler au lieu d'être caché) */
+  const enVV = () => { const vv = window.visualViewport, f = EN.f; if (!f || !f.isConnected) return;
+    if (EN.ouvert && (window.scrollY > 0 || (vv && vv.offsetTop > 0.5))) window.scrollTo(0, 0);
+    f.style.setProperty("--en-kb", (vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0) + "px");
+    const c = $(".en-c", f); if (c) f.classList.toggle("defile", c.scrollHeight > c.clientHeight + 1); };
+  function enGarde(on) { const vv = window.visualViewport, m = on ? "addEventListener" : "removeEventListener";
+    if (vv) { vv[m]("resize", enVV); vv[m]("scroll", enVV); } window[m]("scroll", enVV); if (on) enVV(); }
+  function enRemet() { const r = () => { if (window.scrollY || window.scrollX) window.scrollTo(0, 0); }; r(); setTimeout(r, 350); }
+  function enOublie() { clearInterval(EN.tic); enGarde(false); if (EN.px) EN.px.remove(); EN.f = EN.v = EN.px = null; EN.ouvert = EN.envoi = EN.verif = false; }
+  /* tirer la feuille vers le bas : elle suit le doigt (1 pour 1) ; lâchée d'un coup sec vers le bas ou passé 40 % : elle se ferme,
+     sinon elle revient. Biais accepté jusqu'à 60° (comme les autres fenêtres, 20/12). Vers le haut : elle résiste (élastique). */
+  function enGeste(f, v) { let g = null; const H = () => f.offsetHeight || 1;
+    f.addEventListener("pointerdown", e => { if (!EN.ouvert || (e.pointerType === "mouse" && e.button !== 0)) return; g = { id: e.pointerId, x: e.clientX, y: e.clientY, tire: false, pts: [] }; });
+    f.addEventListener("pointermove", e => { if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (!g.tire) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; const c = $(".en-c", f);
+        if (dy <= 0 || Math.abs(dx) > dy * 1.73 || (c && c.scrollTop > 0)) { g = null; return; }
+        g.tire = true; g.y0 = e.clientY; try { f.setPointerCapture(e.pointerId); } catch (x) {} f.classList.add("tire"); v.classList.add("tire"); }
+      const d = e.clientY - g.y0, h = H(), y = d >= 0 ? d : -(-d * h * .55) / (h + .55 * -d);
+      f.style.transform = `translateY(${y}px)`; v.style.opacity = String(Math.max(0, 1 - Math.max(0, y) / h));
+      g.pts.push([e.timeStamp, e.clientY]); while (g.pts.length > 2 && e.timeStamp - g.pts[0][0] > 100) g.pts.shift(); });
+    const lache = e => { if (!g || e.pointerId !== g.id) return; const G = g; g = null; if (!G.tire) return; f.classList.remove("tire"); v.classList.remove("tire");
+      const a = G.pts[0], b = G.pts[G.pts.length - 1], vit = a && b && b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0, d = e.clientY - G.y0;
+      EN.avale = Date.now() + 350;   /* le doigt qui lâche ne « touche » pas le bouton resté dessous */
+      if (e.type === "pointerup" && (vit > .5 || (d > H() * .4 && vit > -.1))) enFerme(); else { f.style.transform = ""; v.style.opacity = ""; } };
+    f.addEventListener("pointerup", lache); f.addEventListener("pointercancel", lache);
+    /* toucher un bouton ne retire pas le curseur de la case (ordinateur, Android) : le clavier ne retombe pas entre deux étapes */
+    f.addEventListener("mousedown", e => { if (e.target.closest("button")) e.preventDefault(); }); }
+  /* o.etape : « mail » (défaut) ou « code » · o.info : « apple » / « panne » (la phrase explique pourquoi on passe par l'e-mail) · o.sans : déjà ouverte, sans mouvement */
+  function enOuvre(mode, o) { o = o || {};
+    if (EN.f && !EN.f.isConnected) enOublie();
+    if (EN.ouvert) return;
+    let dep = null;   /* rouverte pendant qu'elle redescend : elle repart d'où elle est */
+    if (EN.f) { try { dep = new DOMMatrixReadOnly(getComputedStyle(EN.f).transform).m42; } catch (e) {} EN.f.remove(); if (EN.v) EN.v.remove(); enOublie(); }
+    PO.mode = mode; EN.info = o.info || ""; note({ mode });
+    const v = document.createElement("div"), f = document.createElement("div"); v.className = "en-v"; v.dataset.en = "ferme";
+    f.className = "en-f" + (E.clientHeight < 730 ? " bas" : "") + (E.clientHeight < 600 ? " mini" : ""); f.setAttribute("role", "dialog"); f.setAttribute("aria-modal", "true");
+    f.innerHTML = `<i class="en-poig" aria-hidden="true"></i><div class="en-tete"><button class="en-rond en-ret" type="button" data-en="retour" aria-label="Retour" hidden>${EN_R}</button><button class="en-rond" type="button" data-en="ferme" aria-label="Fermer">${EN_X}</button></div><div class="en-c"></div>`;
+    E.append(v, f); EN.f = f; EN.v = v; EN.ouvert = true;
+    const i = enEtape(o.etape || "mail", 0), fond = E.querySelector(".po-oa"); if (fond) { fond.inert = true; fond.setAttribute("aria-hidden", "true"); }
+    enGeste(f, v); enGarde(true);
+    if (o.sans || RM()) { if (o.sans) { f.classList.add("net"); v.classList.add("net"); } void f.offsetWidth; f.classList.add("on"); v.classList.add("on"); void f.offsetWidth; f.classList.remove("net"); v.classList.remove("net");
+      if (o.clavier !== false) i.focus({ preventScroll: true }); return; }
+    /* le curseur se pose PENDANT le toucher (sinon l'iPhone n'ouvre pas le clavier), dans une case invisible posée là où la vraie case va arriver :
+       l'iPhone voit une case déjà en place, au-dessus du clavier → il ne pousse pas la page. La feuille arrivée, le curseur passe dans la vraie case. */
+    const r = i.getBoundingClientRect(), e = E.getBoundingClientRect(), z = (e.width / E.offsetWidth) || 1; let m = 0; try { m = new DOMMatrixReadOnly(getComputedStyle(f).transform).m42 || 0; } catch (x) {}
+    const px = i.cloneNode(false); px.removeAttribute("id"); px.className = "en-px"; px.tabIndex = -1; px.setAttribute("aria-hidden", "true"); px.value = "";
+    px.style.cssText = `left:${(r.left - e.left) / z}px;top:${(r.top - e.top) / z - m}px;width:${r.width / z}px;height:${r.height / z}px`;
+    E.appendChild(px); EN.px = px; px.focus({ preventScroll: true });
+    if (dep != null) { f.classList.add("net"); f.style.transform = `translateY(${dep}px)`; void f.offsetWidth; f.classList.remove("net"); f.style.transform = ""; } else void f.offsetWidth;
+    f.classList.add("on"); v.classList.add("on");
+    const passe = () => { if (EN.px !== px) return; EN.px = null; const la = document.activeElement === px; if (px.value) { i.value += px.value; i.dispatchEvent(new Event("input", { bubbles: true })); }
+      if (la && i.isConnected) i.focus({ preventScroll: true }); px.remove(); };
+    f.addEventListener("transitionend", ev => { if (ev.target === f && ev.propertyName === "transform") passe(); }); setTimeout(passe, 620);
+  }
+  function enFerme() { if (!EN.ouvert) return; EN.ouvert = false; clearInterval(EN.tic);
+    const f = EN.f, v = EN.v, a = document.activeElement; if (a && (f.contains(a) || a === EN.px)) a.blur();   /* le clavier descend AVEC la feuille, la case existe encore */
+    if (EN.px) { EN.px.remove(); EN.px = null; }
+    if (["code", "compte"].includes(lis().e)) note({ e: "choix" });
+    const fond = E.querySelector(".po-oa"); if (fond) { fond.inert = false; fond.removeAttribute("aria-hidden"); }
+    f.style.transform = ""; v.style.opacity = ""; f.classList.remove("on", "tire"); v.classList.remove("on", "tire");
+    const fin = () => { if (EN.f !== f || EN.ouvert) return; f.remove(); v.remove(); enOublie(); enRemet(); };
+    f.addEventListener("transitionend", ev => { if (ev.target === f) fin(); }); setTimeout(fin, 520); enRemet();
+  }
+  async function enEnvoi(re) {
+    const f = EN.f; if (!f || EN.envoi) return; const i = $("#en-m", f), b = $(re ? '[data-en="renvoi"]' : ".en-btn", f);
+    const m = re ? lis().mail : (i.value || "").trim();
+    if (!re) { const a = aideMail(m);
+      /* une faute de frappe probable (gmial.com) : on la propose une fois ; si elle retouche « Recevoir mon code », on envoie quand même */
+      if (a && !(a.corr && i.dataset.vu === m)) { i.dataset.vu = m; enDit(a, typeof a === "string", true); if (document.activeElement !== i) i.focus({ preventScroll: true }); return; }
+      enDit(""); if (!/^\S+@\S+\.\S+$/.test(m || "")) return enDit("Vérifie ton adresse e-mail.", true, true); }
+    EN.envoi = true; const t0 = b.textContent; b.classList.add("occ"); b.textContent = re ? "Envoi…" : "Un instant…";
+    let error; try { ({ error } = await sb.auth.signInWithOtp({ email: m, options: { shouldCreateUser: PO.mode === "cree", data: { appli: 1 },
+      emailRedirectTo: /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "https://app.loginail.fr/" } })); } catch (e) { error = e; }
+    EN.envoi = false; if (EN.f !== f || !EN.ouvert) return;   /* fermée pendant l'attente */
+    b.classList.remove("occ"); b.textContent = t0;
+    if (error) { const inconnue = /signups? not allowed|not found|otp_disabled/i.test((error.code || "") + " " + (error.message || ""));
+      /* « Me connecter » avec une adresse inconnue : rien ne bloque. Le MÊME bouton, au même endroit, propose de créer le compte (Marie, 27/11). */
+      if (inconnue && PO.mode === "deja" && !re) { b.dataset.en = "creer"; b.textContent = "Créer mon compte"; return enDit("Tu n’as pas encore de compte avec cette adresse. On le crée ?"); }
+      return enDit(error.status === 429 ? "Attends une minute avant de redemander un code." : navigator.onLine === false ? "Pas d’internet pour l’instant. Réessaie dans un instant." : "Ça n’a pas marché. Réessaie dans un instant.", true); }
+    note({ mail: m, cd: Date.now() + 60000 });
+    if (re) { enTic(); enDit("Code renvoyé. Regarde aussi dans tes spams."); } else enEtape("code", 1);
+  }
+  async function enValide() {
+    const f = EN.f, i = f && $("#en-c", f); if (!i || i.value.length < 6 || EN.verif) return; EN.verif = true; EN.code = i.value; enDit("Je vérifie ton code…");
+    let data, error; try { ({ data, error } = await sb.auth.verifyOtp({ email: lis().mail, token: EN.code, type: "email" })); } catch (e) { error = e; }
+    if (EN.f !== f) { EN.verif = false; return; }
+    /* le clavier reste ouvert pendant la vérification : un mauvais code se retape tout de suite, rien ne s'est fermé */
+    if (error || !data || !data.session) { EN.verif = false; i.value = ""; enCases(); enDit("Ce n’est pas le bon code, ou il a expiré. Retape-le.", true, true); return; }
+    $("#en-6", f).classList.add("ok"); if (document.activeElement === i) i.blur();   /* la case existe encore quand le clavier part (sinon l'iPhone garde l'écran poussé) */
+    EN.verif = false; apresCode(data);
+  }
+  E.addEventListener("click", ev => { const b = ev.target.closest("[data-en]"); if (!b || !EN.f) return; ev.preventDefault(); ev.stopPropagation();
+    if (Date.now() < EN.avale) return; const k = b.dataset.en;
+    if (k === "ferme") enFerme();
+    else if (k === "retour") enEtape("mail", -1);
+    else if (k === "envoi") enEnvoi();
+    else if (k === "creer") { PO.mode = "cree"; note({ mode: "cree" }); b.dataset.en = "envoi"; b.textContent = "Recevoir mon code"; enEnvoi(); }
+    else if (k === "renvoi") { if (!b.classList.contains("att")) enEnvoi(true); }
+    else if (k === "corrige") { const i = $("#en-m", EN.f); if (i && EN.corr) { i.value = EN.corr; enDit(""); i.focus({ preventScroll: true }); } } });
+  E.addEventListener("input", ev => { const f = EN.f, t = ev.target; if (!f || !f.contains(t)) return;
+    if (t.id === "en-m") { const b = $(".en-btn", f);
+      if (b && b.dataset.en === "creer") { b.dataset.en = "envoi"; b.textContent = "Recevoir mon code"; enDit(""); }
+      else if (t.classList.contains("faux") || EN.corr) { const a = aideMail(t.value); enDit(a, typeof a === "string"); } }   /* la phrase se met à jour pendant qu'elle tape, et s'en va quand c'est bon */
+    else if (t.id === "en-c") { if (EN.verif) { t.value = EN.code; return; } const v = t.value.replace(/\D/g, "").slice(0, 6); if (t.value !== v) t.value = v;
+      if ($("#en-6", f).classList.contains("faux")) enDit(""); enCases(); if (v.length === 6) enValide(); } });
+  E.addEventListener("focusin", ev => { if (EN.f && ev.target.id === "en-c") { $("#en-6", EN.f).classList.add("act"); const t = ev.target; requestAnimationFrame(() => { try { t.setSelectionRange(t.value.length, t.value.length); } catch (e) {} }); } });
+  E.addEventListener("focusout", ev => { if (EN.f && ev.target.id === "en-c") $("#en-6", EN.f).classList.remove("act"); });
+  E.addEventListener("keydown", ev => { const f = EN.f; if (!f || !EN.ouvert) return;
+    if (ev.key === "Escape") { ev.preventDefault(); return enFerme(); }
+    if (ev.key === "Enter" && ev.target.id === "en-m") { ev.preventDefault(); const b = $(".en-btn", f); if (b) b.click(); } });
+  { const st = document.createElement("style"); st.textContent = `
+/* 21/12 · la feuille du compte (e-mail, code). Couleurs Ciel : bleu nuit #1C2B4B, ciel clair #EEF6FD ; mêmes arrondis que la 1re page (34 px la feuille, 16 px les boutons).
+   Mouvement : la courbe des feuilles de l'iPhone (cubic-bezier(.32,.72,0,1), 0,5 s à l'ouverture, 0,38 s à la fermeture), sans rebond (un bouton ne lance rien).
+   Une transition, pas une animation : elle se rattrape en cours de route (rouvrir pendant qu'elle se ferme, l'attraper au doigt). */
+#E .en-v{position:absolute;inset:0;z-index:60;background:none;opacity:0;transition:opacity .3s ease;touch-action:none}
+#E .en-v.on{opacity:1}
+#E .en-f{position:absolute;left:0;right:0;top:108px;bottom:0;z-index:61;display:flex;flex-direction:column;background:#fff;color:#1C2B4B;border-radius:34px 34px 0 0;box-shadow:0 -14px 44px -20px rgba(28,43,75,.4);transform:translateY(105%);transition:transform .38s cubic-bezier(.32,.72,0,1);touch-action:none;-webkit-user-select:none;user-select:none}
+#E .en-f.on{transform:none;transition-duration:.5s}
+#E .en-f.net,#E .en-f.tire,#E .en-v.net,#E .en-v.tire{transition:none}
+#E .en-f.bas{top:max(40px,calc(env(safe-area-inset-top,0px) + 8px))}
+#E .en-poig{position:absolute;left:50%;top:8px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:#D5DFEC}
+#E .en-tete{flex:none;display:flex;justify-content:space-between;align-items:center;height:44px;margin:16px 14px 0}
+#E .en-rond{position:relative;flex:none;width:44px;height:44px;margin:0;padding:0;border:0;background:none;color:#1C2B4B;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#E .en-rond::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#EEF3F8;transition:transform .11s ease-out,background-color .11s ease-out}
+#E .en-rond svg{position:relative;display:block;width:16px;height:16px;margin:auto}
+#E .en-rond:active::before{transform:scale(1.2);background:#E0EAF5}
+#E .en-rond[hidden]{display:block;visibility:hidden}
+#E .en-c{position:relative;flex:1 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:4px 24px calc(var(--en-kb,0px) + 20px);scrollbar-width:none}
+#E .en-f.defile .en-c{touch-action:pan-y}
+#E .en-p.sort{position:absolute;left:24px;right:24px;top:4px;pointer-events:none}
+#E .en-t{margin:0;padding:0;font:700 25px/30px LoginailTitre,Jost,sans-serif;letter-spacing:-.6px;color:#1C2B4B;text-align:left}
+#E .en-s{display:block;box-sizing:border-box;width:100%;height:54px;margin:14px 0 0;padding:0 16px;border:0;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px #C9D6E6;font:400 16px Jost,sans-serif;color:#1C2B4B;caret-color:#1C2B4B;outline:0;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text;transition:box-shadow .15s ease}
+#E .en-s::placeholder{color:#9AA5B8;opacity:1}
+#E .en-s:focus{box-shadow:inset 0 0 0 2px #1C2B4B}
+#E .en-s.faux{box-shadow:inset 0 0 0 2px #C9505F}
+#E .en-s.tremble,#E .en-6.tremble{animation:poTremble .32s cubic-bezier(.36,.07,.19,.97)}
+#E .en-aide{margin:8px 2px 0;padding:0;min-height:40px;font:400 14.5px/20px Jost,sans-serif;color:#5B6478;text-align:left;text-wrap:pretty}
+#E .en-aide.faux{color:#B3404F}
+#E .en-aide b{font-weight:500;color:#1C2B4B;overflow-wrap:anywhere}
+#E .en-aide.faux b{color:inherit}
+#E .en-corr{margin:-12px 0;padding:12px 6px;border:0;background:none;font:500 14.5px/20px Jost,sans-serif;color:#1C2B4B;text-decoration:underline;text-underline-offset:3px;cursor:pointer;touch-action:manipulation}
+#E .en-btn{display:block;box-sizing:border-box;width:100%;height:54px;margin:12px 0 0;padding:0 16px;border:0;border-radius:16px;background:#1C2B4B;color:#fff;font:500 17px/1 Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s ease-out,opacity .16s ease-out}
+#E .en-btn:active{transform:scale(.97);background:#2B3F66;transition-duration:.08s}
+#E .en-btn.occ{opacity:.78}
+#E .en-6{position:relative;display:flex;gap:8px;margin:14px 0 0}
+#E .en-6 i{flex:1 1 0;min-width:0;height:58px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #C9D6E6;display:grid;place-items:center;font:700 22px/1 LoginailTitre,Jost,sans-serif;font-style:normal;color:#1C2B4B;transition:box-shadow .15s ease,background-color .2s ease,color .2s ease}
+#E .en-6 i.plein{box-shadow:inset 0 0 0 1.5px #1C2B4B}
+#E .en-6.act i.ici{box-shadow:inset 0 0 0 2px #1C2B4B}
+#E .en-6.act i.ici:empty::after{content:"";width:2px;height:24px;border-radius:1px;background:#1C2B4B;animation:enCurseur 1.1s steps(1) infinite}
+#E .en-6.faux i{box-shadow:inset 0 0 0 2px #C9505F}
+#E .en-6.ok i{background:#1C2B4B;color:#fff;box-shadow:none}
+@keyframes enCurseur{50%{opacity:0}}
+#E .en-ci{position:absolute;inset:0;z-index:1;box-sizing:border-box;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:14px;background:transparent;color:transparent;caret-color:transparent;opacity:0;outline:0;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+#E .en-lien{display:inline-block;margin:0 0 0 -6px;padding:12px 8px;min-height:44px;border:0;background:none;font:500 15px/20px Jost,sans-serif;font-variant-numeric:tabular-nums;color:#1C2B4B;text-decoration:underline;text-decoration-color:#A9B6CB;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:opacity .12s ease-out}
+#E .en-lien:active{opacity:.55;transition:none}
+#E .en-lien.att{color:#6B7488;text-decoration:none;cursor:default}
+#E .en-lien.att:active{opacity:1}
+#E .en-px{position:absolute;z-index:59;box-sizing:border-box;margin:0;padding:0;border:0;background:transparent;color:transparent;caret-color:transparent;opacity:0;pointer-events:none;outline:0}
+/* petits iPhone (SE) et Safari avec ses barres : la feuille monte plus haut et se resserre, pour que le bouton reste au-dessus du clavier */
+#E .en-f.bas .en-tete{margin-top:12px}
+#E .en-f.bas .en-t{font-size:22px;line-height:28px}
+#E .en-f.bas .en-s{height:52px;margin-top:12px}
+#E .en-f.bas .en-aide{margin-top:6px}
+#E .en-f.bas .en-btn{height:52px;margin-top:10px}
+#E .en-f.bas .en-6{margin-top:12px}#E .en-f.bas .en-6 i{height:54px}
+/* tout petit iPhone (SE, ou « Zoom de l’écran ») : 568 px de haut, il reste 264 px au-dessus du clavier */
+#E .en-f.mini{top:max(28px,calc(env(safe-area-inset-top,0px) + 6px))}
+#E .en-f.mini .en-tete{margin-top:6px}
+#E .en-f.mini .en-c{padding-top:0}
+#E .en-f.mini .en-t{font-size:20px;line-height:24px}
+#E .en-f.mini .en-s{height:48px;margin-top:10px}
+#E .en-f.mini .en-aide{margin-top:4px}
+#E .en-f.mini .en-btn{height:48px;margin-top:6px}
+#E .en-f.mini .en-6{margin-top:10px}#E .en-f.mini .en-6 i{height:48px}
+/* la 1re page : le doigt se sent sur chaque bouton (il s'enfonce tout de suite, il revient en douceur), « Me connecter » a une vraie zone de toucher (44 px),
+   la petite ligne légale se lit (gris plus foncé : contraste 4,7 au lieu de 3,1) */
+html #E .po-oa-apple,html #E .po-oa-mail{-webkit-user-select:none;user-select:none;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s ease-out,opacity .16s ease-out}
+html #E .po-oa-apple:active,html #E .po-oa-mail:active{transition-duration:.08s}
+html #E .po-oa-apple:active{opacity:.86}
+html #E .po.po-oa .po-oa-mail:active{background:#DFECF9}
+html #E .po.po-oa p.po-oa-loi{color:#6B7488}
+html #E .po-oa-loi a{text-decoration-color:#A9B6CB}
+html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+@media (prefers-reduced-motion:reduce){
+  #E .en-f{transform:none;opacity:0;transition:opacity .2s ease}#E .en-f.on{opacity:1;transition-duration:.2s}
+  #E .en-6.act i.ici:empty::after,#E .en-s.tremble,#E .en-6.tremble{animation:none}
+  #E .en-rond::before,#E .en-btn,#E .po-oa-apple,#E .po-oa-mail{transition:none}
+}
+`; document.head.appendChild(st); }
+
   /* ---------- le départ : quand personne n'est connecté, sur téléphone ---------- */
   function depart() {
     const s = lis();
-    if (s.e === "code" && s.mail) { PO.mode = s.mode || "cree"; return montre("code", 0); }
+    if (s.e === "code" && s.mail) { PO.mode = s.mode || "cree";
+      if (OA) { montre("choix", 0); return enOuvre(PO.mode, { etape: "code", sans: true }); }   /* 21/12 : revenue de sa boîte mail → la feuille est déjà là, sur le code */
+      return montre("code", 0); }
     montre("choix", 0);
   }
   const ec0 = window.ecranConnexion;
@@ -751,10 +1008,12 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
     const b = t.closest("[data-po]"); if (!b) return;
     const k = b.dataset.po; if (k === "apple-ok") return;   /* l'essai : géré plus bas */
     ev.preventDefault(); ev.stopImmediatePropagation();
-    if (k === "cree" || k === "deja") { PO.mode = k; note({ mode: k }); montre("compte"); }
+    if (k === "cree" || k === "deja") { if (OA && PO.ecran === "choix") return enOuvre(k);   /* 21/12 : la feuille monte par-dessus la 1re page, le clavier avec */
+      PO.mode = k; note({ mode: k }); montre("compte"); }
     else if (k === "choix") montre("choix", -1);
     else if (k === "compte") montre("compte", -1);
-    else if (k === "apple") apple(b);
+    else if (k === "apple") { if (OA && PO.ecran === "choix" && !ESSAI && !NATIF()) return enOuvre("cree", { info: "apple" });   /* 21/12 : hors de l'appli iPhone, Apple ne marche pas → l'e-mail s'ouvre tout de suite (avant : un message glissé sous le bouton décalait tout) */
+      apple(b); }
     else if (k === "envoi" || k === "renvoi") envoi(b, k === "renvoi");
     else if (k === "deja-cree") { PO.mode = "cree"; note({ mode: "cree" }); envoi(b); }
     else if (k === "prenom-ok") prenomOk(b);
@@ -878,6 +1137,7 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
       const ici = !(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
       /* 18/12 (Marie : « répare-le ») : sur la 1re page (D339) il n'y a ni « ou » ni case e-mail : le message s'arrêtait sur une erreur et rien ne s'affichait.
          Maintenant il se pose juste sous le bouton Apple, au-dessus de « Continuer avec un e-mail ». La connexion Apple elle-même n'est pas touchée (rappel 🍎). */
+      if (OA && PO.ecran === "choix") return enOuvre(PO.mode === "deja" ? "deja" : "cree", { info: ici ? "apple" : "panne" });   /* 21/12 : plus de message glissé sous le bouton (il décalait tout) */
       const ap = $(".po-oa-apple", E), ou = $(".po-ou", E);
       const z = $(".po-inconnue", E) || (ap ? (ap.insertAdjacentHTML("afterend", '<div class="po-inconnue po-oa-info" role="status"></div>'), $(".po-inconnue", E))
         : ou ? (ou.insertAdjacentHTML("beforebegin", '<div class="po-inconnue" role="status"></div>'), $(".po-inconnue", E)) : null);
@@ -892,11 +1152,13 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
     try {
       const { data, error } = await sb.auth.verifyOtp({ email: lis().mail, token: c, type: "email" });
       if (error || !data.session) { $("#po-6", E).classList.remove("ok"); cs.forEach(x => { x.value = ""; x.classList.remove("plein"); }); cs[0].focus(); return dit("Code incorrect ou expiré"); }
-      note({ e: "prenom" });
-      if (ESSAI) { S.user = data.session.user; S.pret = false; if (PO.mode === "deja" || (TABLE && /^demo@/i.test(lis().mail || ""))) {   /* essai : demo@… = une pro déjà inscrite */ S.user = null; return demarre(data.session); } S.bloque = true; return TABLE ? entre() : montre("prenom"); }
-      demarre(data.session);   /* abonnée : son Accueil ; pas encore abonnée : son prénom, puis son site (window.__abo.ecran ci-dessus) */
+      apresCode(data);
     } finally { enCours = false; }
   }
+  /* le bon code : abonnée → son Accueil ; pas encore abonnée → son prénom, puis son site (window.__abo.ecran ci-dessus) */
+  function apresCode(data) { note({ e: "prenom" });
+    if (ESSAI) { S.user = data.session.user; S.pret = false; if (PO.mode === "deja" || (TABLE && /^demo@/i.test(lis().mail || ""))) {   /* essai : demo@… = une pro déjà inscrite */ S.user = null; return demarre(data.session); } S.bloque = true; return TABLE ? entre() : montre("prenom"); }
+    demarre(data.session); }
   async function prenomOk(b) {
     const p = Maj(($("#po-p", E).value || "").slice(0, 40)); if (!p) return aide($("#po-p", E), "Écris ton prénom.", true);
     b.disabled = true; note({ prenom: p });
