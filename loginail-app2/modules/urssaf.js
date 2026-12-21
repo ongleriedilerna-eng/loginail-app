@@ -272,7 +272,8 @@ html body #E .urs-k{font-size:15px;font-weight:500;letter-spacing:normal;text-tr
 #E .urs-prive{display:flex;gap:9px;align-items:flex-start;background:#fff;border-radius:20px;padding:14px 16px;font-size:13.5px;color:var(--v-fonce,#1C2B4B);line-height:1.42;margin-top:12px}
 #E .urs-prive svg{flex:none;margin-top:1px;color:var(--gris,#6E7A8E)}#E .urs-prive b{font-weight:500}
 html body #E .fc .urs-fait{width:100%;margin-top:14px}
-#E .urs-pas{display:grid;place-items:center;width:100%;height:48px;margin-top:14px;border-radius:14px;background:rgba(28,43,75,.06);color:var(--gris,#6E7A8E);font-size:15px}
+#E .urs-pas{display:grid;place-items:center;width:100%;height:52px;margin-top:14px;border-radius:999px;background:rgba(28,43,75,.06);color:var(--gris,#6E7A8E);font-size:15px}
+html.v9 #E#E:is(:has(>.vue.on:is([data-p="si"],[data-p="re"])),.c1-coul)>.feuille .urs-pas{height:54px}
 #E .urs-lig{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:9px 2px;border-bottom:1px solid var(--v-trait,#EFE9E4)}#E .urs-lig span{color:var(--gris)}#E .urs-lig b{font-weight:500;white-space:nowrap}
 #E .urs-info{background:#fff;border-radius:14px;padding:11px 13px;font-size:13px;color:var(--v-fonce,#1C2B4B);line-height:1.45;margin-top:12px}#E .urs-info b{font-weight:500}
 #E .urs-f{touch-action:pan-y}
