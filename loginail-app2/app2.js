@@ -409,7 +409,7 @@ function feuilleSuppr() {
 const VUES = { acc: vueAccueil, ag: vueAgenda, cl: vueClientes, si: vueSite, re: vueReglages };
 function rendu() {
   if (S.bloque) return;   /* 25/11 (D123) : écran d'abonnement affiché, on ne redessine pas l'appli par-dessus (rechargement toutes les minutes, retour dans l'appli) */
-  E.querySelectorAll(".vue").forEach(v => { const on = v.dataset.p === S.onglet; v.classList.toggle("on", on); if (on) { const h = VUES[v.dataset.p](); if (!garde(v, h) && !gardeHaut(v, h)) { v.innerHTML = h; const hh = v.querySelector(":scope>.v-haut"); if (hh) hh._cle = cleHaut(hh); } } else if (v.firstChild) v.innerHTML = ""; /* 13/11 (iPhone) : les pages cachées sont vidées, sinon l'iPhone envoyait parfois le toucher sur la page d'avant */ });
+  E.querySelectorAll(".vue").forEach(v => { const on = v.dataset.p === S.onglet; v.classList.toggle("on", on); if (on) { const h = VUES[v.dataset.p](); if (!garde(v, h) && !gardeHaut(v, h) && !(window.__gardeBloc && window.__gardeBloc(v, h))) { v.innerHTML = h; const hh = v.querySelector(":scope>.v-haut"); if (hh) hh._cle = cleHaut(hh); } } else if (v.firstChild && !(window.__gardeBloc && window.__gardeBloc(v, ""))) v.innerHTML = "";   /* 21/12 : la rangée « Choisir mon look » reste (cachée), ses petits sites ne se rechargent pas (choisir-look.js) */ /* 13/11 (iPhone) : les pages cachées sont vidées, sinon l'iPhone envoyait parfois le toucher sur la page d'avant */ });
   E.querySelectorAll("[data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === S.onglet && !!b.closest(".ong")));
   try { msFond(); } catch (e) { console.warn(e); }
 }

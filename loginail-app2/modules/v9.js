@@ -278,6 +278,9 @@ html.v9 #E .av-b .v9-billet svg{width:9px;height:9px}
       const msh = te.querySelector(".msh"); if (msh) msh.remove();
       te.insertAdjacentHTML("beforeend", `<div class="v-ronds"><button class="v-rondb" data-a="bio" aria-label="Partager mon site">${PARTAGE}</button></div>`);
       const b = brouillon() || {}, slug = (S.site && S.site.slug) || (b.nom ? enSlug(b.nom) : "");
+      /* 21/12 (Marie : « je veux pas que quand elle clique sur son nom […] ça lui ouvre son site en grand ») : le nom, l'adresse et la zone autour
+         ne se touchent plus. « Voir mon site » = seulement le rond avec l'œil, en haut. */
+      const zi = ap.querySelector(".v-img"); if (zi) { zi.removeAttribute("data-ms2"); zi.removeAttribute("role"); zi.removeAttribute("aria-label"); }
       const bas = ap.querySelector(".v-bas"); if (bas) bas.insertAdjacentHTML("afterbegin", `<div class="v9-adr">${slug ? "loginail.fr/" + esc(slug) : ""}</div>`);
       const ps = f.querySelector(".psi-gros"); if (ps) { ps.classList.add("v9-perso"); ps.innerHTML = "Personnaliser mon look";   /* 06/12 (Marie) : « mon look », plus « mon site » */ if (!enL) ps.insertAdjacentHTML("afterend", '<p class="v9-sous">Tes clientes pourront réserver toutes seules.</p>'); }
       f.querySelectorAll(".k").forEach(k => { if (k.textContent.trim() === "Mon contenu") k.textContent = "Ce que voient tes clientes"; });
@@ -330,7 +333,7 @@ html.v9 #E .vue[data-p="si"] .v-haut{position:relative;z-index:1}
 html.v9 body #E .vue[data-p="si"] .v-haut.v9-blanc .tete :is(h1,small){color:#fff!important;-webkit-text-fill-color:#fff;text-shadow:0 1px 14px rgba(0,0,0,.25)}
 /* sous la photo : le nom du salon et son adresse collés à gauche (alignés avec « Mon site »), Voir et Partager à droite (partager-site.js) */
 html.v9 #E .vue[data-p="si"] .v-apercu{height:226px!important;min-height:0!important;position:relative;margin-top:10px!important;padding:0!important;background:none!important;border-radius:0!important;box-shadow:none!important;overflow:visible}
-html.v9 #E .vue[data-p="si"] .v-apercu .v-img{position:absolute!important;inset:0!important;height:auto!important;border-radius:0!important;background:none!important;cursor:pointer}   /* la photo est dans .v9-photo ; ici il reste la zone à toucher pour Voir */
+html.v9 #E .vue[data-p="si"] .v-apercu .v-img{position:absolute!important;inset:0!important;height:auto!important;border-radius:0!important;background:none!important;pointer-events:none}   /* la photo est dans .v9-photo ; 21/12 : cette zone ne se touche plus */
 html.v9 #E .vue[data-p="si"] .v-apercu .v-img::after{content:none}
 html.v9 body #E .vue[data-p="si"].vf-si .v-apercu .v-nomsite{display:block!important;position:absolute!important;left:4px!important;right:124px!important;bottom:26px!important;top:auto!important;z-index:2;font:700 22px/1.1 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em;color:var(--n9-nuit)!important;text-align:left!important;text-shadow:none!important;transform:none!important}
 html.v9 body #E .vue[data-p="si"].vf-si .v-apercu .v-bas{display:block!important;position:absolute!important;left:4px;right:124px;bottom:4px;z-index:2;background:none!important;padding:0!important;pointer-events:none}

@@ -120,7 +120,44 @@
   let gauche = 0;
   document.addEventListener("scroll", e => { const r = e.target; if (r && r.classList && r.classList.contains("cl-rang")) gauche = r.scrollLeft; }, true);
   new MutationObserver(() => { if (deplie && typeof S === "object" && S && S.onglet && S.onglet !== "si") deplie = false; const r = document.querySelector('.vue[data-p="si"] .cl-rang'); if (r && !r._cl) { r._cl = 1; if (gauche) r.scrollLeft = gauche; } if (typeof planifie === "function") planifie(); }).observe(document.getElementById("E") || document.body, { childList: true, subtree: true });
-  const redessine = () => { document.querySelectorAll('.vue[data-p="si"]').forEach(vu => { const b = vu.querySelector(".cl-look"); if (b) { const g = b.querySelector(".cl-rang"), x = g ? g.scrollLeft : 0; b.innerHTML = rangee(); const g2 = b.querySelector(".cl-rang"); if (g2) { g2._cl = 1; g2.scrollLeft = x; } } });
+  /* ---------- 21/12 (Marie : « ça met du temps à s'afficher dans Choisir mon look, Mon look 2, Mon look 3 ») : la rangée RESTE ----------
+     Avant : chaque fois que Mon site se redessinait (retour sur l'onglet, un look posé, un nom changé…), la rangée était refaite de zéro, et ses petits
+     sites (un vrai site chargé par case, 1 à 3 s chacun sur un iPhone) repartaient tous du début, un par un.
+     Maintenant : la rangée est gardée telle quelle. Elle ne quitte jamais la page (un cadre qu'on déplace se recharge) : on change seulement ce qui a
+     changé autour d'elle (gardeBloc) et dedans (accorde : les cases restent à leur place dans la page, leur ORDRE à l'écran est donné par « order »).
+     Un petit site n'est rechargé que si ce qu'il montre a changé (cleMini). Pendant qu'on est sur un autre onglet, la rangée attend, cachée. */
+  const cleT = t => t.dataset.cl + "|" + (t.dataset.id || t.dataset.n || "");
+  const majTuile = (a, n) => { const h = n.outerHTML, appui = a.classList.contains("appui");
+    a.className = n.className + (appui ? " appui" : "");
+    [...a.attributes].forEach(x => { if (x.name !== "class" && x.name !== "style" && !n.hasAttribute(x.name)) a.removeAttribute(x.name); });
+    [...n.attributes].forEach(x => { if (x.name !== "class" && x.name !== "style") a.setAttribute(x.name, x.value); });
+    const ia = a.querySelector(":scope>.im"), inn = n.querySelector(":scope>.im");
+    if (ia && inn) { const bg = inn.style.backgroundImage; ia.style.backgroundImage = bg || ""; [...ia.childNodes].forEach(c => { if (!(c.classList && c.classList.contains("viv"))) c.remove(); }); ia.append(...inn.childNodes); }
+    [...a.childNodes].forEach(c => { if (c !== ia) c.remove(); }); a.append(...[...n.childNodes].filter(c => c !== inn));
+    a._html = h; };
+  const accorde = bloc => { const t = document.createElement("template"); t.innerHTML = rangee();
+    const dep = bloc.querySelector(".cl-dep"), pli = bloc.querySelector(".cl-pli"), rang = bloc.querySelector(".cl-rang"), nrang = t.content.querySelector(".cl-rang");
+    if (!dep || !pli || !rang || !nrang) { bloc.innerHTML = rangee(); return; }
+    dep.setAttribute("aria-expanded", deplie); pli.classList.toggle("on", deplie);
+    const vieux = new Map([...rang.children].map(x => [cleT(x), x]));
+    [...nrang.children].forEach((n, i) => { const k = cleT(n), a = vieux.get(k), h = n.outerHTML;
+      if (a) { vieux.delete(k); if (a._html !== h) majTuile(a, n); a.style.order = i; }
+      else { n._html = h; n.style.order = i; rang.appendChild(n); } });
+    vieux.forEach(x => x.remove()); rang._cl = 1; };
+  /* Mon site se redessine (h = son nouveau dessin ; "" = on quitte l'onglet) : tout change SAUF la rangée, qui reste dans la page. true = c'est fait. */
+  const gardeBloc = (v, h) => { try {
+    if (!v || v.dataset.p !== "si") return false;
+    const vieux = [...v.children].find(x => x.classList.contains("cl-look")); if (!vieux) return false;
+    if (!h) { [...v.childNodes].forEach(n => { if (n !== vieux) n.remove(); }); vieux.hidden = true; return true; }
+    const t = document.createElement("template"); t.innerHTML = h;
+    const neuf = [...t.content.children].find(x => x.classList.contains("cl-look")); if (!neuf) return false;
+    const avant = [], apres = []; let vu = false;
+    [...t.content.childNodes].forEach(n => { if (n === neuf) vu = true; else (vu ? apres : avant).push(n); });
+    [...v.childNodes].forEach(n => { if (n !== vieux) n.remove(); });
+    vieux.before(...avant); vieux.after(...apres); vieux.hidden = false; accorde(vieux); return true;
+  } catch (e) { console.error(e); return false; } };
+  window.__gardeBloc = gardeBloc;
+  const redessine = () => { document.querySelectorAll('.vue[data-p="si"]').forEach(vu => { const b = vu.querySelector(".cl-look"); if (b) accorde(b); });
     if (tousOuvert) tousOuvert.querySelector(".gr").innerHTML = grille();
     poseFete(); };
   /* après Personnaliser, l'appli redessine Mon site avec VUES.si (monsite.js) : rien à faire de plus */
@@ -145,6 +182,7 @@
 html body #E#E .vue[data-p="si"] .vf-duo{display:none!important}
 html #E .vue[data-p="si"] .cl-enl{margin:18px 0 0!important}
 #E .cl-look{margin:18px -16px 4px}
+#E .cl-look[hidden]{display:none!important}
 #E .cl-look h2.cl-k{margin:0 16px 10px}
 html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!important}
 .cl-dep{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;border:0;padding:0 36px 0 0;margin:0;background:none;cursor:pointer;text-align:left;font:inherit;-webkit-tap-highlight-color:transparent;color:${C}}
@@ -497,21 +535,30 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
      Au plus MAXV petits sites en même temps (le téléphone ne doit pas s'essouffler) : au-delà, ceux qu'on ne voit plus repartent. */
   const MAXV = 6;
   let mini = null, miniT = 0, dernierGeste = 0;
+  /* 21/12 : ce qu'un petit site montre (son site + le look posé dessus) : tant que ça n'a pas changé, il reste */
+  const cleMini = t => { const br = miniBr(t); return br ? JSON.stringify(br) + "|" + (t.dataset.cl === "pret" ? t.dataset.n : "") : ""; };
+  let perimeVu = null;
+  const perime = () => { const b = lu(); if (b === perimeVu) return; perimeVu = b;
+    document.querySelectorAll(".cl-look .cl-t .im > .viv").forEach(v => { const t = v.closest(".cl-t"); if (!v._cle || v._cle === cleMini(t)) return;
+      if (mini && mini.cadre === v) { clearTimeout(mini.to); mini = null; } try { v.src = "about:blank"; } catch (e) {} v.remove(); });
+    document.querySelectorAll(".cl-look .cl-t .im").forEach(im => { im._rate = 0; }); };
   const miniBr = t => { if (t.dataset.cl === "sur" || t.dataset.cl === "pret") return sansNous(lit()); const x = etat().looks.find(l => l.id === t.dataset.id); return x ? sansNous(pose(lit(), x.s)) : null; };
   const libere = () => { const vs = [...document.querySelectorAll(".cl-t .im > .viv.vu")]; if (vs.length < MAXV) return true;
     const loin = vs.filter(v => !visible(v.parentNode)).sort((a, b) => (a._quand || 0) - (b._quand || 0))[0]; if (!loin) return false;
     try { loin.src = "about:blank"; } catch (e) {} loin.remove(); return true; };
-  const visible = el => { const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false;
+  const visible = el => { const r = el.getBoundingClientRect(), rep = el.closest(".cl-look") ? 500 : 0;   /* la rangée : aussi juste sous le bas de l'écran */
+    if (!r.width || r.bottom < -rep || r.top > innerHeight + rep || r.right < 0 || r.left > innerWidth + rep / 3) return false;
     if (tousOuvert && !el.closest(".cl-tous")) return false;   /* sous « Voir tous » : on ne la voit pas */
-    const pl = el.closest(".cl-pli"); return !pl || pl.classList.contains("on"); };
+    return true; };   /* 21/12 : même repliée (elle a sa place sous le titre) : quand elle touche « Choisir mon look », ses looks sont déjà là */
   const miniFin = () => { const m = mini; if (!m) return; mini = null; clearTimeout(m.to);
     /* sur une seule adresse (essais), la page de l'aperçu a écrit dans la même mémoire : on la remet, si l'appli n'y a rien écrit entre-temps */
     remet();
-    planifie(); };
+    clearTimeout(miniT); miniT = setTimeout(lanceMini, 40); };   /* 21/12 : le suivant part tout de suite (avant : 0,3 s puis jusqu'à 0,7 s d'attente entre deux) */
   const lanceMini = () => { if (mini && !mini.cadre.isConnected) { const m = mini; miniFin(); m.cadre.src = "about:blank"; }   /* la rangée a été redessinée pendant qu'elle arrivait */
     if (mini || ap || modif || document.hidden || enCharge() || doigt) return;
     /* elle touche ou fait défiler : on attend qu'elle se pose (rien ne doit saccader sous son doigt) */
-    const calme = performance.now() - dernierGeste; if (calme < 700) { clearTimeout(miniT); miniT = setTimeout(lanceMini, 720 - calme); return; }
+    const calme = performance.now() - dernierGeste; if (calme < 350) { clearTimeout(miniT); miniT = setTimeout(lanceMini, 370 - calme); return; }
+    perime();
     const libres = sel => [...document.querySelectorAll(sel)].find(x => !x.querySelector(".viv") && !x._rate && visible(x));
     let im = libres('.cl-t[data-cl="sur"] .im, .cl-t[data-cl="moi"] .im');
     /* la fenêtre de l'aperçu : son site prêt avant qu'elle touche (dès que « Mon look » se voit) */
@@ -521,6 +568,7 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
     const t = im.closest(".cl-t"), br = miniBr(t); if (!br) { im._rate = 1; return; }
     const k = im.clientWidth / 393, v = document.createElement("iframe"); v.className = "viv"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.title = "Aperçu";
     v.style.height = Math.round(im.clientHeight / k) + "px"; v.style.transform = `scale(${k})`;
+    v._cle = cleMini(t);
     mini = { cadre: v, br, im };
     mini.to = setTimeout(() => { if (mini && mini.cadre === v) { im._rate = 1; v.remove(); miniFin(); } }, 25000);
     const n = t.dataset.cl === "pret" ? t.dataset.n : "";
@@ -546,7 +594,7 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
     if (!ecrit(d)) return;
     rafraichitMonSite(); mot(fe ? `Ton site est en mode ${fe.mode} ✓` : "Ton site est à jour ✓");
   };
-  const rafraichitMonSite = () => { document.querySelectorAll('.vue[data-p="si"]').forEach(vu => { const y = vu.scrollTop; try { vu.innerHTML = VUES.si(); } catch (e) {} vu.scrollTop = y; }); redessine();
+  const rafraichitMonSite = () => { document.querySelectorAll('.vue[data-p="si"]').forEach(vu => { const y = vu.scrollTop; try { const h = VUES.si(); if (!gardeBloc(vu, h)) vu.innerHTML = h; } catch (e) {} vu.scrollTop = y; }); redessine();
     if (document.querySelector('.vue.on[data-p="acc"]') && typeof rendu === "function") try { rendu(); } catch (e) {} };
 
   /* ---------- Modifier / + Nouveau look = Personnaliser (glisse.html), ouvert avec ce look déjà posé ---------- */
