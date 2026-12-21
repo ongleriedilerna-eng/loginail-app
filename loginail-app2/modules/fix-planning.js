@@ -208,6 +208,11 @@ html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54p
     s.textContent = `${AG} .pap.jc-ferme,${AG} .pap.jc-ferme .pl{background-image:none!important}
 ${AG} .pap.jc-ferme .pl{background-color:rgba(28,43,75,.07)!important}
 ${AG} .av-col.jc-ferme,${AG} .av-col.ferme,${AG} .av-col.d351-f{background-image:none!important;background-color:${GRIS}!important}
+/* 20/12 (D369, Marie : « la colonne d'aujourd'hui, c'est la même que celle de dimanche et c'est la même de quand je ferme un jour » ; choix « La 2 bleu ciel ») :
+   Semaine et 3 jours, toute la colonne d'aujourd'hui en bleu ciel léger (#DDEBFA en Ciel, --v-auj de vernis.js) ; les autres couleurs d'appli :
+   la même teinte claire tirée de leur pastel (h1). Fermé ou complet : reste bleu ciel, jamais le gris (le mot reste sous la date). Le rond, « auj. »
+   et le trait de l'heure ne changent pas. Plus fort que le gris ci-dessus (6 #E) : gagne aussi sur la semaine voisine qu'on fait glisser. */
+html body #E#E#E#E#E#E .vue[data-p="ag"] .av-col.auj{background-image:none!important;background-color:var(--v-auj,color-mix(in srgb,var(--v-h1,#C8E6FC) 70%,#fff))!important}
 ${AG} .pap .pr.d351-plein,${AG} .av-g .av-b.bloc.d351-plein{background:transparent!important;box-shadow:none!important;border:0!important}
 ${AG} .pap .pr.d351-plein>*,${AG} .av-g .av-b.bloc.d351-plein>*{visibility:hidden}
 ${AG} .pap .pr.d351-part,${AG} .av-g .av-b.bloc.d351-part{background:${GRIS}!important;box-shadow:none!important;border:0!important}
