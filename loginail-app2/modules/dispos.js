@@ -638,15 +638,20 @@
     let fs = 30 * K * s.pol[1]; const pol = z => `400 ${z}px ${s.pol[0]}, 'Great Vibes', cursive`; cx.font = pol(fs);
     while (cx.measureText(s.nom).width > CW - 2 * PADX && fs > 14 * K) { fs -= 2; cx.font = pol(fs); }
     let y = TOP + 26 * K + fs * .85; cx.fillStyle = a; cx.fillText(s.nom, W / 2, y);
-    /* 07/12 : le même haut que les autres images (ENTETE) : NOUVELLE DISPO / prestation (sinon le jour) / le jour · CRÉNEAU DE 45 MIN */
-    { const jour = `${JLONG[deb.getDay()]} ${deb.getDate()} ${MOIS[deb.getMonth()]}`, pres = tit && tit[2] ? String(tit[2]).trim() : pu ? pu.nom : "";
-      /* 20/12 (Marie : « il faut pas que ça me mette créneau de 1 heure, forcément on sait pas ; juste mercredi 23, 13h ») :
-         sans prestation choisie, AUCUNE durée sur l'image (on ne sait pas ce que la cliente prendra) ; la durée reste seulement si une prestation est choisie */
-      const duT = pu ? "créneau de " + dureeTxt(pu.vraie) : "";
-      y = ENTETE(cx, y + 4 * K, 1, CW, PADX, t, a, tit ? tit[0] + tit[1] : "Nouvelle dispo", pres || jour, [pres ? jour : "", duT].filter(Boolean).join(" · ")) - 14 * K; }
-    /* l'heure, en grand dans une pastille */
-    const hh = hTxt(deb.getHours() * 60 + deb.getMinutes()); cx.font = POLICE_H().replace("{f}", 40 * K); const hw = largeurFixe(cx, hh).w + 56 * K, hph = 74 * K;
-    cx.fillStyle = pil; rond(cx, W / 2 - hw / 2, y, hw, hph, hph / 2); cx.fill(); cx.fillStyle = t; cx.textBaseline = "middle"; ecritFixe(cx, hh, W / 2, y + hph / 2 + 2, "center");
+    /* 21/12 (Marie : « il y a juste marqué en grand 13h, je vois pas que c'est le 24 décembre » ; version E choisie : « tu mets jeudi 24 décembre, 13h »
+       dans un rectangle arrondi) : la date ET l'heure ensemble, sur UNE ligne, dans la pastille (« Jeudi 24 décembre, 13H00 »). Avant : l'heure seule
+       en très gros, la date en petit gris au-dessus (illisible dès qu'une prestation était choisie).
+       En haut : NOUVELLE DISPO, puis la prestation et « créneau de 45 min » seulement si une prestation est choisie (20/12 : sans prestation, aucune durée). */
+    { const pres = tit && tit[2] ? String(tit[2]).trim() : pu ? pu.nom : "", duT = pu ? "créneau de " + dureeTxt(pu.vraie) : "", petit = tit ? tit[0] + tit[1] : "Nouvelle dispo";
+      const jl = JLONG[deb.getDay()], txt = `${jl.charAt(0).toUpperCase() + jl.slice(1)} ${deb.getDate() === 1 ? "1er" : deb.getDate()} ${MOIS[deb.getMonth()]}, ${hTxt(deb.getHours() * 60 + deb.getMinutes())}`;
+      /* le bloc (haut + pastille) est centré entre le nom du salon et « loginail.fr » */
+      const hTete = (pres ? ENTETE_H : 54) * K, RW = CW - 2 * 16 * K, RH = 64 * K, bas = CB - 42 * K, y0 = y + 2 * K;
+      let yy = y0 + Math.max(0, (bas - y0 - hTete - RH) / 2);
+      if (pres) yy = ENTETE(cx, yy, 1, CW, PADX, t, a, petit, pres, duT); else { ENTETE(cx, yy, 1, CW, PADX, t, a, petit, "", ""); yy += hTete; }
+      /* la plus grande écriture qui tient sur une ligne (« Mercredi 23 septembre, 13H00 » rétrécit un peu) */
+      let z = 24 * K; const fo = () => { cx.font = `500 ${z}px Jost, sans-serif`; }; fo(); while (cx.measureText(txt).width > RW - 30 * K && z > 12 * K) { z -= 2; fo(); }
+      cx.fillStyle = pil; rond(cx, W / 2 - RW / 2, yy, RW, RH, 24 * K); cx.fill();
+      cx.fillStyle = t; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(txt, W / 2, yy + RH / 2 + 2); }
     cx.textBaseline = "middle"; cx.fillStyle = t; MARQUE(cx, W / 2, CB - 22 * K, 17 * K);
     { const ici = fontResa(cx, K, W - 2 * X - 8 * K), tw = cx.measureText(ici).width, pw2 = tw + 24 * K, ph = 25 * K, px = X + 4 * K, py = Math.min(CB + 16 * K, 1500);
       cx.save(); cx.shadowColor = "rgba(30,20,22,.22)"; cx.shadowBlur = 24; cx.shadowOffsetY = 8; cx.fillStyle = carte; rond(cx, px, py, pw2, ph, ph / 2); cx.fill(); cx.restore();
