@@ -78,6 +78,7 @@ html body #E .ppg .ppg-2{height:46px;font-weight:500;font-size:16px;color:#2F4C7
 html body #E .ppg-2:active{opacity:.6}
 html body #E .ppg-p.fin .ppg-c{justify-content:center;padding-top:0;margin-top:-40px}
 html body #E .ppg-p.fin .ppg-ico{background:#1C2B4B;color:#fff;border-radius:38px}
+html body #E .ppg-c p .ppg-ligne{display:block;margin-top:8px}html body #E .ppg-c p b{font-weight:600;color:#1C2B4B}
 @media (max-height:700px){html body #E .ppg-c{padding-top:18px}html body #E .ppg-ico{width:56px;height:56px;border-radius:18px;margin-bottom:14px}html body #E .ppg-ico svg{width:26px;height:26px}
   html body #E .ppg-c h2{font-size:23px}html body #E .ppg-c p{font-size:15px;margin-top:6px}html body #E .ppg-l{margin-top:14px}html body #E .ppg-li{padding:10px 12px}
   html body #E .ppg .ppg-g{height:50px}html body #E .ppg .ppg-2{height:42px}html body #E .ppg-p{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}}
@@ -229,10 +230,11 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   }
 
   /* ---------- le guide ---------- */
+  let PASSE = 0;   /* 21/12 nuit (D384) : le moment où le guide passe tout seul à la suite ; pendant ce temps, la page ne se redessine pas */
   let G = null;   /* { z, n } */
   const sig = i => JSON.stringify([liste(i), fait(i)]);
   function page(i) {
-    if (i === FIN) return `<div class="ppg-p fin" data-i="${FIN}"><div class="ppg-c"><div class="ppg-ico">${SV(IC.coche, 38, 2.2)}</div><h2>À toi de jouer, patronne.</h2><p>On te laisse gérer ton salon. Acompte, rappels, fidélité : le reste se règle dans Réglages, quand tu veux.</p></div><div class="ppg-b"><button class="ppg-g" data-ppg="fini">C’est parti</button><button class="ppg-2" data-ppg="reglages">Voir mes réglages</button></div></div>`;
+    if (i === FIN) return `<div class="ppg-p fin" data-i="${FIN}"><div class="ppg-c"><div class="ppg-ico">${SV(IC.coche, 38, 2.2)}</div><h2>À toi de jouer, patronne.</h2><p>On te laisse gérer ton salon.<span class="ppg-ligne">Acompte, rappels, fidélité : le reste se règle dans <b>Réglages</b>, quand tu veux.</span></p></div><div class="ppg-b"><button class="ppg-g" data-ppg="fini">C’est parti</button><button class="ppg-2" data-ppg="reglages">Voir mes réglages</button></div></div>`;
     const e = ETAPES[i], L = liste(i), ok = fait(i) && (L.length || e.k === "pr");
     /* 21/12 (D384, Marie : « on a l'impression qu'on n'est plus là ») : pas encore fait = on lui parle (voix, dit) ; elle vient d'ajouter = on lui répond (bravo) ; passé sans rien = le titre simple */
     const [T1, T2] = ok && L.length && e.bravo ? e.bravo : ok || (fait(i) && e.pas) ? [e.titre, e.phrase] : [e.voix || e.titre, e.dit || e.phrase];
@@ -252,7 +254,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   }
   /* ce qui vient d'être ajouté : la page se met à jour (sans bouger) */
   function maj() { if (!G || !G.z.isConnected || G.n === FIN) return; const P = G.z.querySelector(".ppg-pages"), v = P.querySelector(".ppg-p:not(.avant)"); if (!v) return;
-    if (v.dataset.sig !== sig(G.n)) v.outerHTML = page(G.n); barre(); }
+    if (!(PASSE && Date.now() - PASSE < 600) && v.dataset.sig !== sig(G.n)) v.outerHTML = page(G.n); barre(); }
   function ouvreGuide(i) {
     if (G && G.z.isConnected) { dessine(i == null ? premier() : i, 0); return; }
     const z = document.createElement("div"); z.className = "ppg"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Tes premiers pas");
@@ -266,6 +268,13 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     if (fini && PP()) PP().fini(); else PP() && PP().note("tard");
     setTimeout(() => z.remove(), RM() ? 0 : 520); try { rendu(); } catch (e) {}
   }
+  /* 21/12 nuit (D384, Marie : « il faut aller au plus vite […] qu'elle n'ait pas besoin d'appuyer sur continuer […] un message en mode plus que 3 étapes ») :
+     après ses prestations, comme déjà après ses horaires, le guide passe tout seul à l'étape suivante ; plus de page « C'est noté. » ni de « Continuer ».
+     Le mot qui répond (le premier de `bravo`) et ce qui reste sont dans le bandeau du haut, qui s'en va tout seul : pas d'écran d'attente en plus. */
+  const resteDit = i => { const r = ETAPES.filter((x, k) => k !== i && !fait(k)).length, b = (ETAPES[i].bravo || [""])[0];
+    return (b + " " + (r > 1 ? `Plus que ${r} étapes.` : r === 1 ? "Plus qu’une étape." : "")).trim() + " ✓"; };
+  const auGuide = k => !!(G && G.z.isConnected && ETAPES[G.n] && ETAPES[G.n].k === k);
+  const passe = () => { PASSE = Date.now(); setTimeout(() => { PASSE = 0; if (G && G.z.isConnected && G.n !== FIN) suite(); }, 380); };   /* à appeler AVANT rendu() : sinon la page se redessine en « C'est noté. / Continuer » un quart de seconde */
   function suite() { const n = G.n; let k = n + 1; while (k < FIN && fait(k)) k++; dessine(Math.min(FIN, k), 1); }
   window.__ppGuide = { ouvre: ouvreGuide, ferme: fermeGuide, maj };
 
@@ -304,8 +313,8 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     b.horaires = R.map(x => x.on ? Object.assign({ d: x.d, f: x.f }, midi && pd > x.d && pf < x.f ? { pd, pf } : {}) : null);   /* une journée courte (10 h – 15 h) sans pause si la pause n'est pas dedans */
     try { localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (x) { return err("Ça n’a pas marché, réessaie."); }
     if (S.site && S.site.donnees) S.site.donnees.horaires = b.horaires;
-    ferme(); try { rendu(); } catch (x) {} dit("Horaires enregistrés");
-    if (G && ETAPES[G.n] && ETAPES[G.n].k === "ho") setTimeout(suite, 380); else maj();   /* Marie : « ça sert à rien de me refaire appuyer sur Continuer » */
+    const ici = auGuide("ho"); if (ici) passe(); ferme(); try { rendu(); } catch (x) {} dit(ici ? resteDit(G.n) : "Horaires enregistrés");
+    if (!ici) maj();   /* Marie : « ça sert à rien de me refaire appuyer sur Continuer » */
   }
 
   /* ---------- 1 · Tes prestations ---------- */
@@ -426,7 +435,8 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
         if (error) throw error;
         const { data, error: e2 } = await sb.from("prestations").select("*").order("ordre").order("cree_le"); if (!e2 && data) S.prestations = data;
       }
-      ferme(); rendu(); maj(); dit(on.length > 1 ? `${on.length} prestations ajoutées ✓` : "Prestation ajoutée ✓");
+      const ici = auGuide("pr"); if (ici) passe(); ferme(); rendu();
+      if (ici) dit(resteDit(G.n)); else { maj(); dit(on.length > 1 ? `${on.length} prestations ajoutées ✓` : "Prestation ajoutée ✓"); }
     } catch (e) { console.error(e); b.disabled = false; b.textContent = "Réessayer"; dit("Oups, ça n’a pas marché. Réessaie."); }
   }
 
