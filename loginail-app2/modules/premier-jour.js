@@ -43,8 +43,8 @@
   const ecritBr = f => { const b = br(); f(b); localStorage.setItem("loginail-brouillon", JSON.stringify(b)); if (S.site) S.site.donnees = Object.assign({}, S.site.donnees, b); };   /* l'appli envoie au site toute seule */
   const regles = () => Object.assign({ acompte: true, montant: "15 €", frais: "Rien" }, br().regles || (S.site && S.site.donnees && S.site.donnees.regles) || {});
   const FID0 = { on: false, n: 10, cadeau: "−10 €" };
-  const fid = () => { let o = null; try { o = (S.site && S.site.donnees && S.site.donnees.fidelite) || JSON.parse(localStorage.getItem("loginail-fidelite")); } catch (e) {} return Object.assign({}, FID0, o || {}); };
-  const ecritFid = o => { try { localStorage.setItem("loginail-fidelite", JSON.stringify(o)); } catch (e) {} if (br().nom || S.site) ecritBr(b => { b.fidelite = o; }); };
+  const fid = () => { let o = null; try { o = (JSON.parse(localStorage.getItem("loginail-brouillon") || "null") || {}).fidelite || (S.site && S.site.donnees && S.site.donnees.fidelite) || JSON.parse(localStorage.getItem("loginail-fidelite")); } catch (e) {} return Object.assign({}, FID0, o || {}); };
+  const ecritFid = o => { try { localStorage.setItem("loginail-fidelite", JSON.stringify(o)); } catch (e) {} if (br().nom || S.site || localStorage.getItem("loginail-brouillon")) ecritBr(b => { b.fidelite = o; }); };
   const resaOn = () => !(window.__resaCoupee && window.__resaCoupee());
   const MONTANTS = ["10 €", "15 €", "20 €", "30 %"], FRAIS = ["10 €", "15 €", "20 €", "25 €", "30 €"], CADEAUX = ["−10 €", "−20 %", "Nail art offert"];
 
