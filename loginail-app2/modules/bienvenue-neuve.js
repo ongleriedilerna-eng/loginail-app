@@ -51,6 +51,7 @@ html body #E .ppg.bvn-suite.on .ppg-p{transform:none}
   let Z = null;
   function ouvre() {
     if (Z) return; const [a, b] = TITRE;
+    try { window.__agNeuve && window.__agNeuve(); } catch (e) {}   /* son Planning s'ouvrira en Semaine (agenda-vues.js) */
     const z = document.createElement("div"); z.className = "bvn"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Bienvenue");
     z.innerHTML = `<div class="bvn-logo" aria-hidden="true"><i></i>LOGINAIL</div>
 <div class="bvn-c"><h2><span data-t="1">${a}</span><span data-t="2">${b}</span></h2>

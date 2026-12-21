@@ -1006,6 +1006,10 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
   /* 09/12 (Marie : « plus on agrandit, plus ça passe sur 3 jours, 1 semaine, 1 mois ») : pincer-vues.js change de vue par ici,
      sans l'animation d'arrivée (c'est le geste qui la fait) */
   window.__agMode = () => mode;
+  /* 21/12 nuit (Marie : « le planning, quand elles arrivent, [...] directement en semaine et pas en jour ») : un compte tout neuf, qui n'a encore
+     rien choisi sur ce téléphone, commence en Semaine (bienvenue-neuve.js l'appelle une fois). Une pro déjà inscrite garde sa vue. */
+  window.__agNeuve = () => { try { if (localStorage.getItem(CLE)) return; } catch (e) { return; }
+    if (S.onglet === "ag") { window.__agVue("semaine"); return; } passe("semaine"); };
   window.__agVue = async (m, jour) => {
     if (occupe || !MODES.some(x => x[0] === m)) return false;
     menu(false); if (E.querySelector(".av-verre")) panneau(false);
