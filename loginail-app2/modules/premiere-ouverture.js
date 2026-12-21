@@ -408,11 +408,12 @@
     prestas: () => { let l = []; try { l = (typeof prestasDispo === "function" ? prestasDispo() : []) || []; } catch (e) {}
       if (!l.length) l = (brouillon() || {}).prestations || [];
       return l.filter(p => p && p.nom).map(p => ({ nom: String(p.nom), prix: p.prix, duree: +p.duree || 60 })); },
-    hor: () => { const h = (brouillon() || {}).horaires; if (!Array.isArray(h) || h.length !== 7) return "";
+    hor: h0 => { const h = h0 || (brouillon() || {}).horaires; if (!Array.isArray(h) || h.length !== 7) return "";
       const J = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"], o = h.map((x, i) => x && x.d && x.f ? i : -1).filter(i => i >= 0); if (!o.length) return "";
       const hh = t => { const [a, b] = String(t).split(":"); return `${+a} h${+b ? " " + b : ""}`; }, x = h[o[0]], suite = o.every((v, k) => !k || v === o[k - 1] + 1);
       const jours = o.length === 1 ? `Le ${J[o[0]]}` : suite ? `Du ${J[o[0]]} au ${J[o[o.length - 1]]}` : Maj(o.map(i => J[i]).join(", "));
-      return `${jours}, ${hh(x.d)} – ${hh(x.f)}`; },
+      /* 21/12 : des heures différentes selon les jours → on n'écrit que les jours (avant : les heures du 1er jour pour tous, donc faux) */
+      return o.every(i => h[i].d === x.d && h[i].f === x.f) ? `${jours}, ${hh(x.d)} – ${hh(x.f)}` : jours; },
     prenom: () => Maj(lis().prenom || (S.user && S.user.user_metadata && S.user.user_metadata.prenom) || ""),
     /* les couleurs de SON appli pour Personnaliser (comme monsite.js) */
     ap: () => { try { const cs = getComputedStyle(document.documentElement), h = k => (cs.getPropertyValue(k).trim().match(/^#([0-9a-f]{6})$/i) || [])[1];
@@ -426,7 +427,7 @@
   const eur = v => +v > 0 ? `${String(+v).replace(".", ",")} €` : "";
   const noteFr = n => (+n).toFixed(1).replace(".", ",");
   const regFr = r => [r.acompte ? `Acompte de ${r.montant} à la réservation` : "Sans acompte", `annulation gratuite jusqu’à ${(String(r.annulation).match(/\d+/) || ["48"])[0]} h avant`, `${(String(r.retard).match(/\d+/) || ["10"])[0]} min de retard acceptées`].concat(/\d/.test(r.frais || "") ? [`puis ${r.frais} si annulation tardive ou absence`] : []).join(", ") + ".";
-  const mini = (b, o) => { o = o || {}; const P = SD.prestas(), hor = SD.hor(), L = (P.length ? P : [{ nom: "Pose gel", prix: 55 }, { nom: "Remplissage", prix: 45 }, { nom: "Semi-permanent mains", prix: 30 }]).slice(0, 4);
+  const mini = (b, o) => { o = o || {}; const P = SD.prestas(), hor = SD.hor(o.hor || b.horaires), L = (P.length ? P : [{ nom: "Pose gel", prix: 55 }, { nom: "Remplissage", prix: 45 }, { nom: "Semi-permanent mains", prix: 30 }]).slice(0, 4);
     const tete = o.tete || (b.photos && b.photos[0] && b.photos[0].url), poses = o.poses || [], ph = tete || poses[0] || PH0, pr = SD.prenom(), nom = b.nom || (pr ? `Nails by ${pr}` : "Ton salon");
     const g = (v, t) => v ? esc(v) : `<span class="sp-g">${t}</span>`, adr = [b.rue, [b.cp, b.ville].filter(Boolean).join(" ")].filter(Boolean).join(", "), th = i => poses.length ? poses[i % poses.length] : PHP[i % PHP.length];
     return `<div class="sp"><div class="sp-in">
@@ -435,7 +436,7 @@
         <div class="sp-et" data-k="avis">${b.note ? `<i>★★★★★</i> ${noteFr(b.note)}, ${b.nbAvis || 0} avis Google` : `<span class="sp-g">Tes avis Google</span>`}</div><span class="sp-res">Réserver</span></div>
       <div class="sp-sec" data-k="poses"><small>Prestations</small>${L.map((p, i) => `<div class="sp-l"><img src="${esc(th(i))}" alt=""><span>${esc(p.nom)}</span><b>${eur(p.prix)}</b></div>`).join("")}</div>
       <div class="sp-sec"><small>Mes réalisations</small><div class="sp-real">${[0, 1, 2].map(i => `<img src="${esc(th(i + 1))}" alt="">`).join("")}</div></div>
-      ${hor ? `<div class="sp-sec"><small>Horaires</small><p>${esc(hor)}</p></div>` : ""}
+      ${hor || o.horGris ? `<div class="sp-sec" data-k="hor"><small>Horaires</small><p>${hor ? esc(hor) : '<span class="sp-g">Tes horaires</span>'}</p></div>` : ""}
       <div class="sp-sec" data-k="infos"><small>Infos pratiques</small><p data-k="adr">${g(adr, "Ton adresse")}</p><p data-k="tel">${g(b.telephone, "Ton téléphone")}</p><p data-k="ig">${g(b.insta, "Ton Instagram")}</p></div>
       <div class="sp-sec" data-k="regles"><small>Acompte, retard et annulation</small><p>${esc(regFr(o.reg || b.regles || REG0))}</p></div>
       <div class="sp-sec" data-k="avant"><small>Avant votre rendez-vous</small>${(b.avantRdv || AVANT0).map((x, i) => `<p class="sp-av"><i>${i + 1}</i>${esc(x)}</p>`).join("")}</div>
@@ -466,11 +467,16 @@
         z.innerHTML = ""; c.blur(); const ad = $('.cr-ap [data-k="adr"]', E); if (ad) { ad.textContent = `${p.name}, ${p.postcode} ${p.city}`; ad.classList.remove("sp-gris"); } }; }, 200); });
 
   /* --- la création en 10 étapes (19/12 nuit, Marie : « pas 7 sur 7 mais 10 sur 10 ») : une question à la fois, son site se remplit en haut --- */
-  const ETS = [
+  /* 21/12 (Marie, essai de l'acompte : « la création du site ne demande jamais les horaires » → son site partait en ligne sans aucune place) :
+     si elle n'a pas encore mis ses horaires (premiers pas passés avec « Plus tard »), la création les demande ICI, sans la faire sortir :
+     la même question que « Tes horaires » des premiers pas (un jour par ligne, ses heures, « Je ferme le midi »). Pas de « Plus tard » : sans horaires, aucune cliente ne peut réserver.
+     Elle les a déjà mis : rien ne change, 10 questions comme avant. */
+  const ETS0 = [
     { k: "nom", t: "Le nom de ton salon", s: "Il s’affiche en grand en haut de ton site." },
     { k: "photo", t: "Ta plus belle photo", s: "Elle sera tout en haut de ton site. Une pose dont tu es fière.", tard: 1 },
     { k: "poses", t: "Tes photos de poses", s: "Elles illustrent tes prestations et tes réalisations. Enregistre-les depuis ton Instagram, puis choisis-les ici.", tard: 1 },
     { k: "avis", t: "Tu as des avis Google ?", s: "Ta note s’affiche sur ton site : c’est ce qui rassure le plus une nouvelle cliente." },
+    { k: "hor", t: "Tes horaires", s: "Ouvre tes jours et mets tes heures. Tes clientes réservent seulement dedans." },
     { k: "adr", t: "Ton adresse", s: "Pour le plan et l’itinéraire de tes clientes.", tard: 1 },
     { k: "tel", t: "Ton téléphone", s: "Tes clientes pourront t’appeler ou t’écrire.", tard: 1 },
     { k: "ig", t: "Ton Instagram", s: "Tes clientes voient tes poses et peuvent te suivre.", tard: 1 },
@@ -479,11 +485,21 @@
     { k: "avant", t: "Avant le rendez-vous", s: "Ce que tes clientes lisent avant de venir. Touche une phrase pour l’enlever." },
   ];
   const CHOIX = { montant: ["10 €", "15 €", "20 €", "30 %"], retard: ["5 min", "10 min", "15 min"], annulation: ["24 h avant", "48 h avant", "72 h avant"], frais: ["Rien", "10 €", "15 €", "20 €", "25 €"] };
-  const CR = { i: 0, b: null, avis: "", av: null, tete: "", poses: [], reg: null };
+  const ETS = ETS0.filter(e => e.k !== "hor");   /* refaite à chaque départ (crDepart) */
+  const CR = { i: 0, b: null, avis: "", av: null, tete: "", poses: [], reg: null, hor: null };
+  const HJ3 = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"], HJN = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+  const HTX = v => { const [h, m] = String(v || "").split(":"); return h ? `${+h} h${m && m !== "00" ? " " + m : ""}` : ""; };   /* « 9 h », « 9 h 30 » : en texte, un toucher ouvre la roue de l'iPhone */
+  const crHeure = (cle, v, lab) => { const L = []; for (let x = 6 * 60; x <= 23 * 60; x += 15) L.push(`${String(x / 60 | 0).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`);
+    return `<label class="crh-t"><span>${HTX(v)}</span><select data-cr-h="${cle}" aria-label="${lab}">${L.map(x => `<option value="${x}"${x === v ? " selected" : ""}>${HTX(x)}</option>`).join("")}</select></label>`; };
+  const aDesHoraires = h => Array.isArray(h) && h.some(x => x && x.d && x.f);
+  /* ses horaires comme le site les lit : un jour fermé = null ; une journée courte (10 h – 15 h) n'a pas de pause si la pause n'est pas dedans */
+  const crHor = () => { const H = CR.hor; return H.j.map(x => x.on ? Object.assign({ d: x.d, f: x.f }, H.midi && H.pd > x.d && H.pf < x.f ? { pd: H.pd, pf: H.pf } : {}) : null); };
   const crDepart = () => {
     CR.b = Object.assign({ source: "main", nom: "", prenom: "", rue: "", cp: "", ville: "", telephone: "", position: null, placeId: "", lienGoogle: "", horaires: null, note: null, nbAvis: 0, avis: [], photos: [], prestations: [] }, brouillon() || {});
     if (ESSAI && !CR.b.nom) Object.assign(CR.b, { nom: "Nails by " + (SD.prenom() || "Léa") });
     const ph = (CR.b.photos || []).map(p => p.url).filter(Boolean); CR.tete = ph[0] || ""; CR.poses = ph.slice(1, 9);
+    ETS.splice(0, ETS.length, ...ETS0.filter(e => e.k !== "hor" || !aDesHoraires(CR.b.horaires)));
+    CR.hor = { j: HJ3.map((x, k) => ({ on: k >= 1 && k <= 5, d: "09:00", f: "19:00" })), midi: false, pd: "12:00", pf: "14:00", vu: false };   /* au départ : du mardi au samedi, 9 h – 19 h, comme les premiers pas */
     CR.i = 0; CR.apY = null; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); CR.reg = Object.assign({}, REG0, CR.b.regles || {}); };
   /* 19/12 nuit (Marie : « on devrait reprendre la photo Ton salon, comme ça elle change directement ») : pour le nom et la photo, l'aperçu est son vrai site,
      celui de Mon site (« Ton salon »), qui prend son nom et sa photo à mesure ; il ne bouge pas tout seul (&fixe) */
@@ -499,13 +515,13 @@
   /* le reste : son mini-site ; les étapes d'un même bloc (infos pratiques ; acompte, retard, annulation, avant le rendez-vous) gardent la même place : rien ne ressaute */
   const ANC = { tel: "adr", ig: "adr", acompte: "regles", avant: "regles" };
   function crApercu(k) { const ap = $(".cr-ap", E); if (!ap) return; if (k === "nom" || k === "photo") return crVit();
-    ap.innerHTML = mini(CR.b, { tete: CR.tete, poses: CR.poses, reg: CR.reg });
+    ap.innerHTML = mini(CR.b, { tete: CR.tete, poses: CR.poses, reg: CR.reg, hor: CR.hor && CR.hor.vu ? crHor() : null, horGris: ETS.some(x => x.k === "hor") });
     const el = ap.querySelector(`[data-k="${k}"]`), an = ap.querySelector(`[data-k="${ANC[k] || k}"]`) || el, inn = ap.querySelector(".sp-in"), sp = ap.querySelector(".sp"); if (!el || !inn) return;
     const sec = an.closest(".sp-sec,.sp-carte,.sp-haut") || an; el.classList.add("sp-ici");
     const y = Math.max(0, sec.offsetTop - 14);   /* sans butée en bas : une phrase ajoutée plus bas ne fait plus remonter l'aperçu */
     inn.style.transition = "none"; inn.style.transform = `translateY(${-(CR.apY == null ? y : CR.apY)}px)`; void inn.offsetWidth; inn.style.transition = "";
     if (CR.apY !== y) requestAnimationFrame(() => { inn.style.transform = `translateY(${-y}px)`; }); CR.apY = y; }
-  const AP = { photo: "photo", poses: "poses", adr: "adr", tel: "tel", ig: "ig", avis: "avis", acompte: "regles", regles: "regles", avant: "avant", nom: "nom" };
+  const AP = { photo: "photo", poses: "poses", hor: "hor", adr: "adr", tel: "tel", ig: "ig", avis: "avis", acompte: "regles", regles: "regles", avant: "avant", nom: "nom" };
   const puces = (cle, val, lab) => `<div class="cr-gr">${lab ? `<span class="cr-lab">${lab}</span>` : ""}<div class="cr-ch">${CHOIX[cle].map(m => `<button class="${val === m ? "on" : ""}" data-cr-ch="${cle}" data-v="${m}">${m.replace(" avant", "")}</button>`).join("")}</div></div>`;
   function crRend() { const e = ETS[CR.i], b = CR.b, q = $(".cr-q", E); if (!q) return;
     const pc = $(".po-cree", E); if (pc) pc.className = "po po-cree k-" + e.k;
@@ -519,6 +535,11 @@
     if (e.k === "poses") h += `<div class="cr-poses">${CR.poses.map((u, i) => `<div><img src="${esc(u)}" alt=""><button data-cr-del="${i}" aria-label="Enlever cette photo">×</button></div>`).join("")}${CR.poses.length < 8 ? `<label class="cr-plus"><input type="file" accept="image/*" multiple id="cr-fm"><span>+</span><small>${CR.poses.length ? "Ajouter" : "Mes photos"}</small></label>` : ""}</div>`;
     if (e.k === "adr") h += champ("po-sa", b.rue, false, 'autocomplete="off" autocorrect="off" placeholder="N° et rue"') + '<div class="sd-sug" id="po-sug" role="listbox"></div>'
       + `<div class="cr-2">${champ("cr-cp", b.cp, false, 'inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="Code postal"')}${champ("cr-ville", b.ville, false, 'autocomplete="address-level2" placeholder="Ville"')}</div>`;
+    if (e.k === "hor") { const H = CR.hor, et = innerWidth <= 360; H.vu = true;
+      h += `<div class="crh">${H.j.map((x, k) => `<div class="crh-r${x.on ? " on" : ""}"><button type="button" class="crh-sw" data-cr-hj="${k}" role="switch" aria-checked="${x.on}" aria-label="${HJN[k]}"></button><b>${et ? HJ3[k] : HJN[k]}</b>
+        <span class="crh-h">${crHeure("d" + k, x.d, HJN[k] + ", début")}<i>à</i>${crHeure("f" + k, x.f, HJN[k] + ", fin")}</span><span class="crh-ferme">Fermé</span></div>`).join("")}
+        <div class="crh-midi${H.midi ? " on" : ""}"><button type="button" class="crh-l crh-m" data-cr-hm role="switch" aria-checked="${H.midi}"><b>Je ferme le midi</b><span class="crh-sw"></span></button>
+          <div class="crh-l crh-mh"><b>De</b>${crHeure("pd", H.pd, "Pause, début")}<b>à</b>${crHeure("pf", H.pf, "Pause, fin")}</div></div></div>`; }
     if (e.k === "tel") h += champ("cr-v", b.telephone);
     if (e.k === "ig") h += champ("cr-v", String(b.insta || "").replace(/^@/, ""), true);
     if (e.k === "avis") h += `<div class="cr-oui"><button class="${CR.avis === "oui" ? "on" : ""}" data-po="cr-avis-oui">Oui, j’en ai</button><button data-po="cr-avis-non">Pas encore</button></div>`
@@ -540,7 +561,15 @@
     if (k === "nom") { clearTimeout(crApercu.t); crApercu.t = setTimeout(crVitDit, 120); return; }
     const t = k === "nom" ? ".sp-nom" : k === "tel" ? '[data-k="tel"]' : k === "ig" ? '[data-k="ig"]' : ""; const el = t && $(".cr-ap " + t, E); if (!el || ev.target.id !== "cr-v") return;
     el.textContent = v.trim() ? (k === "ig" ? "@" + v.trim().replace(/^@/, "") : v.trim()) : ({ nom: "Ton salon", tel: "Ton téléphone", ig: "Ton Instagram" })[k]; el.classList.toggle("sp-gris", !v.trim()); });
+  /* ses horaires : une heure changée s'écrit tout de suite, sur la ligne et sur son site ; chaque jour garde SES heures */
+  E.addEventListener("change", ev => { const s = ev.target; if (PO.ecran !== "salon" || !CR.b || !s.dataset || !s.dataset.crH) return;
+    const c = s.dataset.crH, t = s.previousElementSibling; if (t) t.textContent = HTX(s.value);
+    if (c === "pd" || c === "pf") CR.hor[c] = s.value; else CR.hor.j[+c.slice(1)][c[0]] = s.value;
+    $(".po-err", E).textContent = ""; crApercu("hor"); });
   E.addEventListener("click", ev => { if (PO.ecran !== "salon" || !CR.b) return;
+    const hj = ev.target.closest("[data-cr-hj]"); if (hj) { const x = CR.hor.j[+hj.dataset.crHj]; x.on = !x.on; hj.setAttribute("aria-checked", x.on); hj.parentNode.classList.toggle("on", x.on); $(".po-err", E).textContent = ""; crApercu("hor"); return; }
+    const hm = ev.target.closest("[data-cr-hm]"); if (hm) { CR.hor.midi = !CR.hor.midi; hm.setAttribute("aria-checked", CR.hor.midi); hm.parentNode.classList.toggle("on", CR.hor.midi); $(".po-err", E).textContent = ""; crApercu("hor");
+      if (CR.hor.midi) hm.parentNode.scrollIntoView({ block: "nearest", behavior: RM() ? "auto" : "smooth" }); return; }
     const a = ev.target.closest("[data-cr-av]"); if (a) { const x = CR.av[+a.dataset.crAv]; x.on = !x.on; a.classList.toggle("on", x.on); CR.b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); crApercu("avant"); return; }
     const c = ev.target.closest("[data-cr-ch]"); if (c) { CR.reg[c.dataset.crCh] = c.dataset.v; c.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === c)); crApercu("regles"); return; }
     const d = ev.target.closest("[data-cr-del]"); if (d) { CR.poses.splice(+d.dataset.crDel, 1); crRend(); } });
@@ -561,6 +590,11 @@
       if (e.k === "adr") { const rue = (($("#po-sa", E) || {}).value || "").trim(), cp = (($("#cr-cp", E) || {}).value || "").trim(), ville = (($("#cr-ville", E) || {}).value || "").trim();
         if (rue || cp || ville) { if (!rue || !ville) { err.textContent = "Il manque la rue ou la ville."; return; } if (cp && !/^\d{5}$/.test(cp)) { err.textContent = "Le code postal a 5 chiffres."; return; }
           Object.assign(b, { rue, cp, ville, position: SDadr && SDadr.rue === rue ? SDadr.o.position : null }); } }
+      if (e.k === "hor") { const H = CR.hor, non = t => { err.textContent = t; err.scrollIntoView({ block: "nearest" }); };
+        if (!H.j.some(x => x.on)) return non("Ouvre au moins un jour.");
+        const mal = H.j.findIndex(x => x.on && x.f <= x.d); if (mal >= 0) return non(`Le ${HJN[mal].toLowerCase()} : l’heure de fin doit être après le début.`);
+        if (H.midi && !(H.pd < H.pf)) return non("Ta pause du midi : la fin doit être après le début.");
+        b.horaires = crHor(); }
       if (e.k === "tel" && v) { if (v.replace(/\D/g, "").length < 10) { err.textContent = "Ton numéro n’a pas l’air complet."; return; } b.telephone = v; }
       if (e.k === "ig" && v) b.insta = "@" + v.replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "");
       if (e.k === "avis" && CR.avis === "oui") { if (!/^https?:\/\//.test(v)) { err.textContent = "Colle d’abord le lien de ta fiche Google."; return; }
@@ -689,6 +723,23 @@ html #E .cr-poses>div button{position:absolute;top:4px;right:4px;width:24px;heig
 html #E .cr-plus{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#fff;box-shadow:inset 0 0 0 1.5px #C9D3E2;color:#22355B;cursor:pointer}
 html #E .cr-plus input{position:absolute;width:1px;height:1px;opacity:0}html #E .cr-plus span{font-size:26px;line-height:1}html #E .cr-plus small{font:500 11px Jost,sans-serif}
 html #E .k-poses .cr-poses:not(:has(>div)){grid-template-columns:1fr}html #E .k-poses .cr-poses:not(:has(>div)) .cr-plus{aspect-ratio:auto;height:64px;flex-direction:row;gap:8px}html #E .k-poses .cr-poses:not(:has(>div)) .cr-plus small{font-size:15.5px}
+html #E .po-cree.k-hor .cr-ap{height:min(13vh,108px)}
+html #E .crh-r{display:flex;align-items:center;gap:10px;min-height:46px;padding:3px 8px 3px 10px;border-radius:14px}html #E .crh-r+.crh-r{margin-top:2px}html #E .crh-r.on{background:#fff}
+html #E .crh-r b{width:84px;flex:none;font:500 16px Jost,sans-serif;color:#1C2B4B;text-align:left}html #E .crh-r:not(.on) b{color:#98A2B3}
+html #E .crh-sw{flex:none;width:51px;height:31px;padding:0;border:0;border-radius:16px;background:#DCE3EE;position:relative;cursor:pointer;transition:background .2s;-webkit-tap-highlight-color:transparent}
+html #E .crh-sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.32,.72,0,1)}
+html #E .crh-r.on .crh-sw,html #E .crh-midi.on .crh-sw{background:#1C2B4B}html #E .crh-r.on .crh-sw::after,html #E .crh-midi.on .crh-sw::after{transform:translateX(20px)}
+html #E .crh-h{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px}html #E .crh-h i{font-style:normal;color:#5B6478;padding:0 2px}
+html #E .crh-t{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:38px;padding:0 4px;font:500 16px Jost,sans-serif;color:#1C2B4B;white-space:nowrap;cursor:pointer;border-bottom:1.5px solid #C9D3E2}
+html #E .crh-t select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;-webkit-appearance:none;appearance:none;border:0;cursor:pointer}html #E .crh-t:active{opacity:.6}
+html #E .crh-r:not(.on) .crh-h{display:none}html #E .crh-ferme{flex:1;text-align:right;color:#98A2B3;font:400 15px Jost,sans-serif}html #E .crh-r.on .crh-ferme{display:none}
+html #E .crh-midi{margin-top:10px;background:#fff;border-radius:16px}
+html #E .crh-l{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px 8px 16px;border:0;background:none;font:inherit;text-align:left}html #E .crh-l b{font:500 16px Jost,sans-serif;color:#1C2B4B}
+html #E .crh-m{justify-content:space-between;cursor:pointer;-webkit-tap-highlight-color:transparent}html #E .crh-m:active{opacity:.7}
+html #E .crh-mh{display:none;padding-top:0}html #E .crh-midi.on .crh-mh{display:flex}html #E .crh-mh .crh-t{flex:1}
+@media (max-width:360px){html #E .crh-r{gap:7px;padding:3px 6px 3px 8px;min-height:44px}html #E .crh-r b{width:40px;font-size:15px}html #E .crh-t{min-width:46px;font-size:15px}html #E .crh-r .crh-sw{transform:scale(.85);margin:0 -4px}}
+@media (max-height:700px){html #E .po-cree.k-hor .cr-ap{display:none}}
+@media (prefers-reduced-motion:reduce){html #E .crh-sw,html #E .crh-sw::after{transition:none}}
 html #E .cr-gr{margin-top:12px}html #E .cr-gr:first-of-type{margin-top:2px}
 html #E .cr-lab{display:block;margin:0 2px 7px;font:500 13.5px Jost,sans-serif;color:#22355B}
 html #E .cr-ch{display:flex;flex-wrap:wrap;gap:7px}
@@ -1165,6 +1216,17 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     if (!ESSAI) try { await sb.auth.updateUser({ data: { prenom: p } }); } catch (e) { console.error(e); }
     montre("enchantee");
   }
+
+  /* 21/12, le filet (même défaut : un site en ligne sans horaires = « Plus de place en ligne » pour toutes ses clientes) :
+     un site fait AVANT la question « Tes horaires », ou dont tous les jours ont été fermés, ne part pas en ligne sans au moins un jour ouvert.
+     Tout bouton qui met en ligne (« Mettre mon site en ligne », « Le mettre en ligne », Mon site › Mettre en ligne) ouvre d'abord la fenêtre « Mes horaires » de Mon site, celle qu'elle connaît.
+     Posé sur la fenêtre entière, en premier : il passe avant l'abonnement. Pas de brouillon dans le téléphone : on ne bloque rien. */
+  const sansHoraires = () => { const b = brouillon(); return !!(b && b.nom) && !aDesHoraires(b.horaires); };
+  addEventListener("click", ev => { const t = ev.target; if (!t || !t.closest || !E.contains(t) || !S.user || (S.site && S.site.en_ligne)) return;
+    if (!t.closest('[data-po="abo"],[data-pro-ligne],[data-cl="enligne"],[data-a="site"],[data-a="site-ok"]') || !MSF["ms-horaires"] || !sansHoraires()) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    ouvre(MSF["ms-horaires"]()); const so = $(".feuille .fc .sous", E); if (so) so.textContent = "Avant de mettre ton site en ligne, ouvre tes jours. Sans horaires, aucune cliente ne peut réserver.";
+  }, true);
 
   /* gratuit : tout ce qui met son site en ligne (Mon site › Mettre en ligne, la réservation en ligne) passe par l’abonnement (D140, D154) */
   E.addEventListener("click", ev => {
