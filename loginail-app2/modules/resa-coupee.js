@@ -43,6 +43,7 @@
     return { appel: tel, sms: tel, whatsapp: tel, insta: ig ? (ig[0] === "@" ? ig : "@" + ig) : "" }; };
   const resume = r => (r && r.m || []).map(k => (MOYENS.find(x => x[0] === k) || [])[1]).filter(Boolean).join(", ") || "rien de coché";
   window.__resaCoupee = coupee;
+  window.__resaCoupeeChoix = () => !!etat();   /* 22/12 : coupée exprès par la pro (pas seulement un site pas en ligne), pour « En prio » (en-prio.js) */
 
   /* ---------- Réglages : la ligne dit la vérité, et « Comment te contacter » apparaît quand c'est coupé ---------- */
 

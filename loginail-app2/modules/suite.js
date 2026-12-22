@@ -422,8 +422,9 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
     if (avant) m = avant.f;
     BL = { m, d: 60, base: Math.floor(m / 60) * 60, apM: m, apres: avant && avant.r.cliente_id ? String(nomRdv(avant.r)).split(" ")[0] : "" };
     /* 22/12 (Marie : « pour une fille qui coupe la réservation en ligne, le En prio, il sert à rien […] à la place, tu mets Bloquer, et Nouveau rendez-vous, tu le mets tout seul ») :
-       réservation en ligne coupée (ou pas encore de site) → « Nouveau rendez-vous » seul sur sa ligne, « Bloquer » dans la 1re tuile à la place d'« En prio » */
-    const prio = !!(window.EnPrio && EnPrio.sert());
+       réservation en ligne coupée → « Nouveau rendez-vous » seul sur sa ligne, « Bloquer » dans la 1re tuile à la place d'« En prio ».
+       Pas de site en ligne : « En prio » reste, la toucher explique qu'il faut un site (en-prio.js) */
+    const prio = !!(window.EnPrio && EnPrio.cas() !== "coupe");
     /* 25/11 (Marie, maquette site/idees/idee-creneau-date.html, version C) : en haut, la date en grand ; l'heure n'est que dans les 4 boutons */
     ouvre(`<h3 id="s5-h" class="s5-date">${JOURS[(j.getDay() + 6) % 7]} ${j.getDate()} ${MOIS[j.getMonth()]}</h3><div id="s5-ap" class="s5-ap">${BL.apres ? "juste après " + esc(BL.apres) : ""}</div>
       <div class="s5-quarts">${[0, 15, 30, 45].map(q => `<button data-s5="quart" data-m="${BL.base + q}" class="${BL.base + q === m ? "on" : ""}">${hC(BL.base + q)}</button>`).join("")}</div>

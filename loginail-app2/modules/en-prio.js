@@ -15,8 +15,17 @@
   const message = t => { if (typeof dit === "function") dit(t); };
   /* 22/12 (Marie : « tu écris visible en premier sur le site […] je mets pas cliente parce que je peux avoir des hommes ») */
   const MOT = "Visible en premier sur ton site";
-  /* 22/12 (Marie) : « En prio » ne sert que si on peut réserver sur son site (site en ligne, réservation pas coupée) */
-  const sert = () => typeof S !== "undefined" && !!S.site && !(window.__resaCoupee && window.__resaCoupee());
+  /* 22/12 (Marie) : « En prio » ne sert que si on peut réserver sur son site. 3 cas :
+     "coupe" = elle a coupé la réservation en ligne exprès → pas d'« En prio », « Bloquer » à la place (suite.js) ;
+     "site"  = pas de site, ou pas en ligne (gratuite, ou abonnement fini : le serveur éteint le site) → « En prio » reste, et la toucher explique
+               (Marie, 22/12 : « qu'elle puisse avoir le En prio, mais quand on clique dessus, ça met : tu n'as pas de site internet pour mettre ton créneau en avant ») ;
+     "oui"   = site en ligne, réservation ouverte */
+  const cas = () => { if (typeof S === "undefined") return "site"; if (window.__resaCoupeeChoix && window.__resaCoupeeChoix()) return "coupe"; return S.site && S.site.en_ligne !== false ? "oui" : "site"; };
+  const explique = () => ouvre(S.site
+    ? `<h3>Ton site n’est pas en ligne</h3><div class="sous">« En prio » met cette heure en premier sur ton site. Ça marche dès qu’il est en ligne.</div><button class="btn" data-pro-ligne style="margin-top:18px">Mettre mon site en ligne</button>`
+    : `<h3>Tu n’as pas encore de site</h3><div class="sous">« En prio » met cette heure en premier sur ton site. Il te faut donc un site en ligne.</div><button class="btn" data-prio-site style="margin-top:18px">Créer mon site</button>`);
+  /* « Créer mon site » : l'onglet Mon site (le défilé des looks, D391) */
+  document.addEventListener("click", e => { if (!(e.target.closest && e.target.closest("[data-prio-site]"))) return; e.preventDefault(); e.stopPropagation(); ferme(); S.onglet = "si"; rendu(); }, true);
   let SET = new Set(), QUI = null;
 
   async function charge() {
@@ -31,7 +40,7 @@
   }
   const gardeDemo = () => { try { localStorage.setItem(CLE, JSON.stringify([...SET])); } catch (e) {} };
 
-  const est = (j, m) => SET.has(cle(dateDe(j, m)));
+  const est = (j, m) => cas() === "oui" && SET.has(cle(dateDe(j, m)));
   const peint = (b, on) => { if (!b) return; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); };
   /* la tuile suit l'heure choisie dans les 4 boutons du quart d'heure */
   function maj() {
@@ -41,6 +50,7 @@
   }
 
   async function touche(b, d) {
+    if (cas() === "site") return explique();
     if (d.getTime() <= Date.now()) return message("Cette heure est déjà passée.");
     const k = cle(d), on = !SET.has(k);
     on ? SET.add(k) : SET.delete(k); peint(b, on);
@@ -58,7 +68,7 @@
     message(on ? MOT : "Plus en prio");
   }
 
-  window.EnPrio = { est, touche, charge, sert };
+  window.EnPrio = { est, touche, charge, cas };
   /* l'heure change dans les 4 boutons du quart d'heure : la tuile suit */
   document.addEventListener("click", e => { if (e.target.closest && e.target.closest('[data-s5="quart"]')) setTimeout(maj, 0); }, true);   /* en capture : le toucher du quart d'heure est arrêté plus loin (suite.js) */
   /* au démarrage (dès que la pro est connectée), et quand l'appli revient devant (heures mises sur un autre appareil) */
