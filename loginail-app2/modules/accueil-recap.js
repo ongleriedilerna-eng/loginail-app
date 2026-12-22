@@ -34,7 +34,7 @@
 
   /* ---------- la pause du jour : la même que le Planning et « Partager mes dispos » (pause-souple.js) ; rien si elle n'existe pas ce jour-là ---------- */
   function pauseDu(d) {
-    try { if (!window.PS) return null; const h = PS.hor(d); if (!h || !PS.regleJ(h, d)) return null;
+    try { if (!window.PS) return null; const h = PS.hor(d); if (!PS.regleJ(h, d)) return null;   /* 22/12 : aussi un jour de repos (h vide) */
       const R = PS.occ(d), p = PS.place(h, d, R, PS.score1h(h, R, d)); return p && p[1] > p[0] ? { a: p[0], b: p[1] } : null; } catch (e) { return null; }
   }
 
