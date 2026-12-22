@@ -76,7 +76,39 @@
   const B = "(?<![\\p{L}\\d])", F = "(?![\\p{L}])";
   const JOURSX = "lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche";
   const MOISX = "janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre";
+  /* 23/12 (Marie dit « pose en gel », l'iPhone écrit « pause Angèle ») : les mots du métier que le téléphone entend de travers.
+     Un mot qui veut aussi dire autre chose (franche, sablon) n'est changé que si elle a cette prestation. */
+  function metier(T) {
+    const R = (re, f) => { T = T.replace(new RegExp(B + "(?:" + re + ")" + F, "giu"), f); };
+    const a = re => prestasDispo().some(p => re.test(sansAccent(p.nom)));
+    R("beaut[ée]s?\\s+(?:de\\s*mains?|des\\s+mains?)", "beauté des mains");   /* sinon « demain » change le jour */
+    R("beaut[ée]s?\\s+(?:de|des)\\s+pieds?", "beauté des pieds");
+    R("(?:r?emplis|rempli[ts]?|en\\s+plis?)[\\s-]*sages?|r?emplissages?|en\\s+plissages?", "remplissage");
+    R("(?:semis?|demi|ce\\s+mi|c['’]est\\s+mi|si\\s+mi)[\\s-]+perman[ea]n(?:te?s?|s)?", "semi-permanent");
+    R("(?:nails?|nel(?:le)?|n[ée]|nez|mail)[\\s-]*(?:l['’]\\s*)?(?:arts?|lard)", "nail art");
+    R("(?:poly|polly|poli|polie|paul\\s*y)[\\s-]*(?:gels?|g[èe]le|jel)", "polygel");
+    R("(?:baby|b[ée]b[ée])[\\s-]*(?:boo?mers?|boumeurs?|boumers?)", "baby boomer");
+    R("gagnages?|gu[ée]nages?|gaine\\s+[âa]ges?", "gainage");
+    if (a(/french/)) R("franches?|frenche?s?|fr[eè]nche?", "french");
+    if (a(/chablon/)) R("sablons?|chablons?", "chablon");
+    if (a(/resine/)) R("raisins?|r[ée]sines?", "résine");
+    if (a(/depose/)) R("(?:des|d[èe]s|de)\\s+(?:poses?|pauses?)(?!\\s+(?:en\\s+)?(?:gels?|ang))|d[ée]pos[eé]e?s?|d[ée]poser", "dépose");
+    /* « pose en gel » : pause Angèle, pose angel, pause en gèle… Si elle a une cliente Angèle et que personne d'autre n'est dit sur la ligne, on garde Angèle */
+    const angele = clientes().some(c => /^angel/.test(sansAccent(c.prenom || "")));
+    R("(d[ée]pose|remplissage|poses?|pauses?|poser|pos[ée]e?s?|posent)\\s+(?:(ang[èe]l+e?s?)|(?:en\\s+|un\\s+)?(?:gels?|g[èe]l+es?|jel+e?s?))", (m, p, ang, pos) => {
+      if (ang && angele) {
+        const l0 = T.lastIndexOf("\n", pos) + 1, l1 = T.indexOf("\n", pos), reste = (T.slice(l0, pos) + " " + T.slice(pos + m.length, l1 < 0 ? undefined : l1)).replace(new RegExp(B + "(?:" + JOURSX + "|" + MOISX + "|demain|aujourd['’]hui|midi|heures?|" + NUMW + ")" + F + "|\\d+\\s*h?\\s*\\d*", "giu"), " ");
+        if (!quiDans(reste, sansAccent(reste))) return m;
+      }
+      return (/^(?:d|r)/i.test(p) ? p : "pose") + (ang || /\s(?:en|un)\s/i.test(m) ? " en" : "") + " gel";
+    });
+    R("pauses?(?=\\s+(?:am[ée]ricaine|capsules?|semi|vernis?|chablon|r[ée]sine|acrylique|polygel|french|compl[èe]te))", "pose");
+    return T;
+  }
+  /* jamais un prénom */
+  const JAMAIS_NOM = new Set("pose poses pause pauses gel gels remplissage depose semi permanent vernis french gainage polygel capsules capsule chablon resine acrylique ongle ongles mains pieds main pied beaute manucure".split(" "));
   function prepare(T) {
+    T = metier(T);
     const R = (re, f) => { T = T.replace(new RegExp(re, "giu"), f); };
     R("apr[èe]s[- ]midi", "aprem");   /* sinon « midi » y est lu comme 12 h */
     /* « midi et demie », « midi quinze », « midi » */
@@ -211,7 +243,7 @@
     if (best) W.forEach((w, i) => { if (best.tk.some(x => proche(w.n, x))) pris.add(i); });
     /* « pose gel » tout court : première pose ou remplissage ? On ne devine pas, on lui demande */
     r.presta = best && !egal ? best.p : null; r.flou = !!(best && egal);
-    const reste = W.filter((w, i) => !pris.has(i) && !VIDES.has(w.n) && w.n.length > 1);
+    const reste = W.filter((w, i) => !pris.has(i) && !VIDES.has(w.n) && !JAMAIS_NOM.has(w.n) && w.n.length > 1);
     /* sa cliente : le prénom (une lettre de différence permise dès 4 lettres), le nom en plus départage */
     let top = [], ts = 0, surs = new Set();
     clientes().forEach(c => { const pn = sansAccent(c.prenom || "").split(/[\s-]+/)[0], nn = sansAccent(c.nom || ""); let s = 0;
@@ -399,7 +431,7 @@
     const x = lis(l), d = x[x.length - 1]; if (!d || !(d.cli || d.neuve || d.cliChoix)) return false;
     const n = sansAccent(prepare(p)), m = marqueurs(n)[0], jourDit = D.lignes.some(y => marqueurs(sansAccent(prepare(y))).some(k => k.jour));
     if (m && m.jour && jourDit && !n.slice(0, m.a).trim()) return true;
-    const q = comprend({}, p, sansAccent(p)); return !!(d.cli && q.cli && q.cli !== d.cli);
+    const pp = metier(p), q = comprend({}, pp, sansAccent(pp)); return !!(d.cli && q.cli && q.cli !== d.cli);
   }
   const suivre = (l, p) => complet(l, p) || autre(l, p);
   function range(phrase) {   /* une phrase finie : la suite de la même ligne, ou une nouvelle */
