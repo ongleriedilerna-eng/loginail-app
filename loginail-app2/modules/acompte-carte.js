@@ -4,6 +4,28 @@
    Rien n'est décidé ici : l'argent est décidé par le serveur (sql/35, fonction « acompte »). */
 (function () {
   let C = null, lecture = null, choix = false;   /* C = { relie, peut_encaisser, actif, frais_acceptes } */
+  /* 22/12 (défaut n° 8 de l'essai de l'acompte, Marie : « à demander sur place, sans faire sortir la pro ») :
+     le serveur refuse d'allumer sans son nom, son SIRET (14 chiffres) et son médiateur (sql/35, « infos_legales »).
+     Avant : l'interrupteur revenait éteint, une phrase rouge renvoyait vers « Mes infos légales » (ailleurs), et un 2e toucher
+     effaçait la phrase et reposait l'avertissement des frais, en boucle. Maintenant : la ligne dit ce qui manque (« Il manque juste… », D103)
+     et les cases qui manquent s'ouvrent ICI, avec le look de « Mes infos légales » ; un seul bouton enregistre, envoie au serveur, puis allume.
+     forme = les cases ouvertes (ce qui manquait au toucher) ; saisie = ce qu'elle a écrit (gardé si l'écran se redessine) ; faute = la phrase d'erreur. */
+  let forme = null, saisie = {}, faute = "";
+  /* même lecture que legal.js : sur un téléphone sans brouillon complet, on part du site rangé dans le compte */
+  const litB = () => { let b = {}; try { b = JSON.parse(localStorage.getItem("loginail-brouillon")) || {}; } catch (_) {}
+    const d = typeof S === "object" && S.site && S.site.donnees; return d && !b.nom ? Object.assign(JSON.parse(JSON.stringify(d)), b) : b; };
+  const chiffres = v => String(v || "").replace(/\s/g, "");
+  const manque = () => { const L = litB().legal || {}, m = [];
+    if (!String(L.nomComplet || "").trim()) m.push("nom"); if (!/^\d{14}$/.test(chiffres(L.siret))) m.push("siret"); if (!String(L.mediateur || "").trim()) m.push("mediateur"); return m; };
+  const MOTS = { nom: "ton nom", siret: "ton SIRET", mediateur: "ton médiateur" };
+  const enumere = m => { const l = m.map(k => MOTS[k]); return l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0]; };
+  const ech = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  /* le brouillon part dans le coffre 0,7 s après chaque changement (app2.js) : ici on l'envoie tout de suite et on ATTEND, le serveur lit le coffre.
+     Vrai seulement si le coffre a bien reçu ces infos. */
+  const envoie = async L => { if (typeof S !== "object" || !S.site) return false;
+    try { pousseSite(); await envoieSite(); } catch (e) { return false; }
+    const l = (S.site && S.site.donnees && S.site.donnees.legal) || {};
+    return ["nomComplet", "siret", "mediateur"].every(k => String(l[k] || "") === String(L[k] || "")); };
 
   const appelle = async corps => {
     const { data, error } = await sb.functions.invoke("acompte", { body: corps });
@@ -15,22 +37,45 @@
   const petit = (t, rouge) => `<div class="sous" style="text-align:left;margin:8px 0 0;font-size:12px;line-height:1.5${rouge ? ";color:#A04A4A" : ""}">${t}</div>`;
   const ligne = (titre, sous, droite) => `<div class="liste" style="margin-top:12px"><div class="ligne"><div class="t">${titre}<span>${sous}</span></div>${droite || ""}</div></div>`;
 
-  function dessin() {
+  /* les cases qui manquent, comme dans « Mes infos légales » (mêmes mots, mêmes cases) ; vide = le dessin sans ce qu'elle a écrit (pour comparer) */
+  const cases = vide => { const v = k => vide ? "" : ech(saisie[k]), G = "font-size:16px;width:100%;box-sizing:border-box";
+    /* la phrase d'erreur se pose entre le mot et la case : au-dessus, le clavier de l'iPhone ne la cache jamais */
+    const c = (k, mot, reste) => `<label><span>${mot}</span><span data-ac-f="${k}" role="alert" hidden style="font-size:12.5px;line-height:1.4;letter-spacing:0;text-transform:none;color:#A04A4A"></span><input data-ac-i="${k}" value="${v(k)}" ${reste} style="${G}"></label>`;
+    return petit("Pour encaisser par carte, ton site doit les montrer. Écris-les ici, c’est tout.")
+      + `<div class="form" data-ac-form style="margin-top:10px">`
+      + (forme.includes("nom") ? c("nomComplet", "Prénom et nom", 'placeholder="Prénom Nom" autocomplete="name" autocapitalize="words" enterkeyhint="next"') : "")
+      + (forme.includes("siret") ? c("siret", "SIRET", 'placeholder="14 chiffres" inputmode="numeric" autocomplete="off" enterkeyhint="next"') : "")
+      + (forme.includes("mediateur") ? c("mediateur", "Nom du médiateur", 'placeholder="Nom du médiateur" autocomplete="off" enterkeyhint="next"')
+        + c("mediateurSite", 'Son site <em style="font-style:normal;letter-spacing:.04em;text-transform:none;color:#b0a69c;margin-left:4px">facultatif</em>', 'placeholder="www.exemple.fr" inputmode="url" autocapitalize="off" autocomplete="off" enterkeyhint="done"') : "")
+      + `</div>` + (forme.includes("mediateur") ? petit("Ton médiateur aide si un souci avec une cliente ne se règle pas entre vous. La loi en demande un.") : ""); };
+  const efface = z => { faute = ""; if (!z) return; z.querySelectorAll("[data-ac-f]").forEach(f => { f.textContent = ""; f.hidden = true; }); const g = z.querySelector("[data-ac-faute]"); if (g) g.innerHTML = ""; };
+  const FRAIS = "À savoir : Stripe te prend environ 1,5 % + 0,25 € par paiement (plus pour certaines cartes). Ces frais ne te sont pas rendus si tu rembourses. Une contestation à la banque coûte 20 €. Tu ne peux pas les faire payer à ta cliente.";
+
+  function dessin(vide) {
     if (!sb.functions) return petit("Le paiement par carte ne se règle pas dans la démonstration.");
     if (!C) return petit("Paiement par carte : un instant…");
     if (C.panne) return "";   /* serveur pas encore prêt : Bon à savoir reste comme avant */
     if (!C.relie || !C.peut_encaisser) return (C.relie ? petit("Stripe n’a pas fini de vérifier ton compte.") : "")
       + `<button class="btn clair" data-ac="relier" style="width:100%;margin-top:10px">${C.relie ? "Continuer avec Stripe" : "Relier mon compte (10 min)"}</button>`
       + petit("L’argent va sur ton compte Stripe, puis sur ta banque. 0 % de commission Loginail. Frais de carte : environ 1,5 % + 0,25 € par paiement.");
-    let h = ligne("Faire payer par carte", C.actif ? "Ta cliente paie l’acompte en réservant" : "Éteint : tu t’arranges avec ta cliente",
+    let h = ligne("Faire payer par carte", C.actif ? "Ta cliente paie l’acompte en réservant" : forme ? "Il manque juste " + enumere(forme) : choix ? "Avant d’allumer : une chose à savoir" : "Éteint : tu t’arranges avec ta cliente",
       `<button class="sw${C.actif ? " on" : ""}" data-ac="carte" aria-label="Faire payer l’acompte par carte"></button>`);
-    if (choix) h += petit("À savoir : Stripe te prend environ 1,5 % + 0,25 € par paiement (plus pour certaines cartes). Ces frais ne te sont pas rendus si tu rembourses. Une contestation à la banque coûte 20 €. Tu ne peux pas les faire payer à ta cliente.")
+    if (forme) h += cases(vide) + (C.frais_acceptes ? "" : petit(FRAIS)) + `<div data-ac-faute role="alert">${faute && !vide ? petit(faute, true) : ""}</div>`
+      + `<button class="btn" data-ac="infos" style="width:100%;margin-top:10px">${C.frais_acceptes ? "Enregistrer et allumer" : "J’ai compris, j’allume"}</button>`;
+    else if (choix) h += petit(FRAIS)
       + `<button class="btn" data-ac="accepte" style="width:100%;margin-top:10px">J’ai compris, j’allume</button>`;
     else if (C.actif) h += petit("Rendu tout seul si elle annule à temps, ou si c’est toi qui annules.");
     if (C.message) h += petit(C.message, true);
     return h;
   }
-  const pose = () => document.querySelectorAll("[data-ac-bloc]").forEach(z => { z.innerHTML = dessin(); });
+  /* rien n'est redessiné si rien n'a changé : une relecture (retour dans l'appli après avoir cherché son SIRET) n'enlève ni ce qu'elle écrit ni le clavier */
+  const pose = () => document.querySelectorAll("[data-ac-bloc]").forEach(z => { const g = dessin(true); if (z._g === g) return; z._g = g; z.innerHTML = dessin(); });
+  /* le panneau vient de s'ouvrir sous l'interrupteur : on le montre en entier s'il tient dans la fenêtre, sinon l'interrupteur (qui dit pourquoi) reste en haut */
+  const montre = () => { const z = document.querySelector("[data-ac-bloc]"), fc = z && z.closest(".fc"); if (!z || !fc) return;
+    const doux = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    requestAnimationFrame(() => { const r = z.getBoundingClientRect(), f = fc.getBoundingClientRect(), haut = f.top + 84, bas = Math.min(f.bottom, innerHeight) - 16;
+      if (r.top >= haut && r.bottom <= bas) return;
+      fc.scrollBy({ top: r.height <= bas - haut ? r.bottom - bas : r.top - haut, behavior: doux }); }); };
 
   async function lit() {
     if (!sb.functions) return pose();
@@ -44,7 +89,7 @@
     const avant = MSF[k]; if (typeof avant !== "function") return;
     MSF[k] = function () {
       const h = avant.apply(this, arguments);
-      choix = false; if (C) { delete C.message; if (C.panne) C = null; }
+      choix = false; forme = null; faute = ""; if (C) { delete C.message; if (C.panne) C = null; }
       setTimeout(lit, 0);
       return h.replace("<div data-ac-bloc></div>", `<div data-ac-bloc>${dessin()}</div>`);
     };
@@ -52,17 +97,26 @@
   /* retour de Stripe : on revient dans l'appli, l'état se met à jour tout seul */
   document.addEventListener("visibilitychange", () => { if (!document.hidden && document.querySelector("[data-ac-bloc]")) lit(); });
 
-  async function allume(on, frais) {
+  async function allume(on, frais, encore) {
     const { error } = await sb.rpc("acompte_activer", { p_actif: on, p_frais: !!frais });
     if (error) {
       const m = error.message || "";
       if (/frais/.test(m)) { choix = true; return pose(); }
-      choix = false;
-      C.message = /infos_legales/.test(m) ? "Complète d’abord « Mes infos légales » : ton nom, ton SIRET et ton médiateur."
-        : /compte/.test(m) ? "Ton compte Stripe n’est pas encore prêt." : "Ça n’a pas marché. Réessaie.";
+      if (/infos_legales/.test(m)) {
+        /* le serveur ne les a pas : elles manquent ici aussi → les cases s'ouvrent ; elles sont ici mais pas encore parties → on les envoie et on réessaie une fois */
+        const q = manque();
+        if (q.length) { choix = false; forme = q; faute = ""; pose(); return montre(); }
+        if (!encore && await envoie(litB().legal || {})) return allume(on, frais, true);
+        choix = false; forme = null;
+        C.message = typeof S === "object" && !S.site ? "Crée d’abord ton site, dans « Mon site » : c’est lui qui prend les réservations."
+          : "Tes infos ne sont pas encore arrivées. Regarde ta connexion, puis réessaie.";
+        return pose();
+      }
+      choix = false; forme = null;
+      C.message = /compte/.test(m) ? "Ton compte Stripe n’est pas encore prêt." : "Ça n’a pas marché. Réessaie.";
       return pose();
     }
-    choix = false; C.actif = on; if (on) C.frais_acceptes = true;
+    choix = false; forme = null; faute = ""; C.actif = on; if (on) { C.frais_acceptes = true; saisie = {}; }
     pose();
     dit(on ? "C’est allumé ✓" : "C’est éteint");
   }
@@ -90,9 +144,35 @@
       } catch (e) { if (w) w.close(); pose(); dit("Stripe ne s’est pas ouvert. Réessaie."); }
     } else if (k === "carte") {
       if (C.message) delete C.message;
-      if (choix) { choix = false; return pose(); }
-      if (!C.actif && !C.frais_acceptes) { choix = true; return pose(); }
+      if (choix || forme) { choix = false; forme = null; faute = ""; return pose(); }
+      if (!C.actif) {
+        /* ce qui manque se demande ICI, avant même d'appeler le serveur ; l'avertissement des frais est dans le même panneau : un seul bouton */
+        const q = manque();
+        if (q.length) { forme = q; faute = ""; pose(); return montre(); }
+        if (!C.frais_acceptes) { choix = true; pose(); return montre(); }
+      }
       a.disabled = true; await allume(!C.actif);
+    } else if (k === "infos") {
+      const z = a.closest("[data-ac-bloc]"), v = n => String(saisie[n] || "").trim();
+      z.querySelectorAll("[data-ac-i]").forEach(i => { saisie[i.dataset.acI] = i.value; });
+      /* une case fausse : la phrase se pose au-dessus d'elle, la case prend le curseur (encore dans le toucher : l'iPhone ouvre le clavier) et vient au milieu ;
+         autre chose (réseau) : la phrase est au-dessus du bouton */
+      const non = (t, champ) => { efface(z); const f = z.querySelector(champ ? `[data-ac-f="${champ}"]` : "[data-ac-faute]"), i = champ && z.querySelector(`[data-ac-i="${champ}"]`);
+        if (champ) { if (f) { f.textContent = t; f.hidden = false; } } else { faute = t; if (f) f.innerHTML = petit(t, true); }
+        if (i) { i.focus({ preventScroll: true }); i.closest("label").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } };
+      if (forme.includes("nom") && !v("nomComplet")) return non("Écris ton prénom et ton nom.", "nomComplet");
+      if (forme.includes("siret") && !/^\d{14}$/.test(chiffres(v("siret")))) return non(!v("siret") ? "Écris ton SIRET : 14 chiffres." : `Ton SIRET a 14 chiffres${/^\d+$/.test(chiffres(v("siret"))) ? " : tu en as écrit " + chiffres(v("siret")).length : ", sans lettres"}.`, "siret");
+      if (forme.includes("mediateur") && !v("mediateur")) return non("Écris le nom de ton médiateur.", "mediateur");
+      if (typeof S === "object" && !S.site) return non("Crée d’abord ton site, dans « Mon site » : c’est lui qui prend les réservations.", "");
+      const mot = a.textContent; a.disabled = true; a.textContent = "Un instant…";
+      const b = litB(), L = Object.assign({}, b.legal || {});
+      if (forme.includes("nom")) L.nomComplet = v("nomComplet");
+      if (forme.includes("siret")) L.siret = chiffres(v("siret"));
+      if (forme.includes("mediateur")) { L.mediateur = v("mediateur"); if (v("mediateurSite")) L.mediateurSite = v("mediateurSite"); }
+      b.legal = L;
+      let ok = true; try { localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (e) { ok = false; }
+      if (!ok || !(await envoie(L))) { a.disabled = false; a.textContent = mot; return non("Tes infos ne sont pas parties. Regarde ta connexion, puis réessaie.", ""); }
+      faute = ""; await allume(true, true);
     } else if (k === "accepte") {
       a.disabled = true; await allume(true, true);
     } else if (k === "pp-recu") {
@@ -121,6 +201,13 @@
       dit("Remboursement demandé ✓");
     }
   }, true);
+
+  /* ce qu'elle écrit est gardé (l'écran peut se redessiner) ; la phrase d'erreur part dès qu'elle corrige ; « Suivant » du clavier passe à la case d'après */
+  document.addEventListener("input", ev => { const i = ev.target; if (!i.matches || !i.matches("[data-ac-i]")) return;
+    saisie[i.dataset.acI] = i.value; efface(i.closest("[data-ac-bloc]")); }, true);
+  document.addEventListener("keydown", ev => { const i = ev.target; if (ev.key !== "Enter" || !i.matches || !i.matches("[data-ac-i]")) return;
+    ev.preventDefault(); const l = [...i.closest("[data-ac-form]").querySelectorAll("[data-ac-i]")], s = l[l.indexOf(i) + 1];
+    if (s) s.focus(); else i.blur(); }, true);
 
   /* 15/12 (D297) : la fiche d'un rendez-vous réservé en ligne quand la pro prend l'acompte par PayPal.
      L'appli ne sait pas si l'argent est arrivé : c'est la pro qui le dit (« Oui, reçu »). Rien n'est marqué « payé » tout seul. */

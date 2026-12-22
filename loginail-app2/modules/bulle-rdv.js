@@ -155,7 +155,8 @@
     const boite = document.createElement("div"); boite.className = "bl-boite" + (pres ? " bl-pres" : ""); boite.setAttribute("role", "dialog"); boite.setAttribute("aria-modal", "true");
     const inner = document.createElement("div"); inner.className = "bl-in"; boite.append(inner);
     E.append(voile, boite);
-    O = { voile, boite, inner, source: source || null, lignes: [], n: 0, attend: false, pres };
+    /* fiche : la bulle est née AVEC une fiche ouverte (elle partira avec elle) ; née sans fiche (« Prévenir Jade ? »), elle reste jusqu'au choix de la pro */
+    O = { voile, boite, inner, source: source || null, lignes: [], n: 0, attend: false, pres, fiche: E.classList.contains("fe") };
     contenu(html);
     if (pres) {   /* la fiche peut encore être en train de monter (ou grandir) : le menu reste collé sous son bouton */
       pose(boite, source);
@@ -218,6 +219,9 @@
   };
 
   document.addEventListener("keydown", e => { if (e.key === "Escape" && O) { e.stopPropagation(); e.preventDefault(); ferme(); } }, true);
-  /* la fiche se ferme (rendez-vous annulé, supprimé, absence notée, ou fermée autrement) : la bulle part avec elle */
-  new MutationObserver(() => { if (O && !E.classList.contains("fe")) ferme(); }).observe(E, { attributes: true, attributeFilter: ["class"] });
+  /* la fiche se ferme (rendez-vous annulé, supprimé, absence notée, ou fermée autrement) : la bulle part avec elle.
+     22/12 (défaut n° 10 de l'essai de l'acompte, Marie : « le SMS proposé disparaît avant qu'on ait pu le lire ») : seulement la bulle née avec une fiche.
+     « Prévenir Jade ? » monte APRÈS la fermeture de la fiche ; puis l'agenda se relit derrière et l'écran se redessine (sa classe est réécrite, sans changer) :
+     la bulle se refermait à ce moment-là, environ 1 seconde après être montée. Elle reste maintenant jusqu'à « Envoyer », « Non, merci » ou un toucher à côté. */
+  new MutationObserver(() => { if (O && O.fiche && !E.classList.contains("fe")) ferme(); }).observe(E, { attributes: true, attributeFilter: ["class"] });
 })();
