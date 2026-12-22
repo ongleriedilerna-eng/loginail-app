@@ -80,26 +80,35 @@
 #E .fr-rond:active{transform:scale(.95)}
 #E .fr-box.ouvert .fr-rond{background:var(--v-rose,#F4E3E3);border-color:transparent}
 #E .fr-box.ouvert .fr-rond svg{transform:rotate(45deg)}
-#E .fr-ex{display:flex;align-items:center;gap:10px;min-height:32px;padding-right:98px;font-size:14px;animation:pr-ap .25s ease both}
+/* 22/12 (Marie : « ça m'a mis des carrés… et des emojis alors qu'on a dit qu'on enlevait les emojis ») : comme dans « Nouveau rendez-vous » (20/12),
+   des LIGNES : nom, prix, rond qui se coche ; les 4 plus prises puis « Voir les X autres » ; « par ongle » choisi : − n + à la place du rond.
+   Les options choisies s'écrivent sous la prestation, prix alignés (cachées tant que la liste est ouverte : elles y sont cochées). */
+#E .fr-ex{order:3;flex:1 0 100%;box-sizing:border-box;min-width:0;display:flex;align-items:center;gap:12px;min-height:44px;margin:0;padding:4px 16px;border:0;background:none;box-shadow:inset 0 1px 0 var(--n9-trait,rgba(30,28,27,.08));color:var(--n9-nuit,#1C2B4B);font:500 16px/1.25 Jost,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:pr-ap .25s ease both}
 #E .fr-ex span{flex:1;min-width:0;overflow-wrap:anywhere}
-#E .fr-ex .em{flex:none;font-size:15px}
-#E .fr-ex b{flex:none;font-weight:400}
-#E .fr-ex:last-of-type{margin-bottom:6px}
+#E .fr-ex em{flex:none;font-style:normal}
+#E .fr-box.ouvert .fr-ex{display:none}
 #E .fr-tir{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s cubic-bezier(.2,.85,.25,1),opacity .25s}
 #E .fr-box.ouvert .fr-tir{grid-template-rows:1fr;opacity:1}
 #E .fr-tir>div{overflow:hidden;min-height:0}
-#E .fr-box:not(.ouvert) .fr-tir .pr-ca{visibility:hidden}
-#E .fr-dedans{margin-top:4px;padding:12px 9px 12px 0;border-top:1px solid rgba(30,28,27,.08)}
-#E .fr-q{margin:0 0 10px;font-size:15px;font-weight:500;color:var(--noir,#1E1C1B)}
-#E #pr-plus-f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#E #pr-plus-f .pr-ca{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;row-gap:4px;min-height:52px;height:100%;padding:7px 10px;border-radius:16px;background:var(--v-c,#F4EFEB)}
-#E #pr-plus-f .pr-ca.on{background:var(--v-acc,#B5475E)}
-#E #pr-plus-f .pr-ca .em{grid-row:1/3;font-size:17px}
-#E #pr-plus-f .pr-ca>span:last-child{grid-column:2;grid-row:1}
-#E #pr-plus-f .pr-ca b{font-size:14px;line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:none}
-#E #pr-plus-f .pr-ca small{margin-top:1px;font-size:12px}
-#E #pr-plus-f .pr-cpt{position:static;grid-column:2;grid-row:2;gap:2px}
-#E #pr-plus-f .pr-cpt u{width:28px;height:28px;font-size:16px}
+#E .fr-box:not(.ouvert) .fr-tir button{visibility:hidden}
+#E .fr-op{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;box-sizing:border-box;margin:0;padding:6px 16px;border:0;border-radius:0;background:none;box-shadow:inset 0 1px 0 var(--n9-trait,rgba(30,28,27,.08));color:var(--n9-nuit,#1C2B4B);font:400 16px/1.25 Jost,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .12s}
+#E .fr-op:active{background:rgba(28,43,75,.05)}
+#E .fr-op>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+#E .fr-op small{flex:none;font-size:15px;color:var(--n9-gris,#6B7588)}
+#E .fr-op.on{font-weight:500}
+#E .fr-op.on small{color:var(--n9-nuit,#1C2B4B)}
+#E .fr-ord{flex:none;display:grid;place-items:center;box-sizing:border-box;width:24px;height:24px;border-radius:50%;border:1.5px solid #C9D2DE;color:#fff;transition:background-color .15s,border-color .15s}
+#E .fr-ord svg{width:13px;height:13px;opacity:0;transform:scale(.5);transition:opacity .15s,transform .18s}
+#E .fr-op.on .fr-ord{background:var(--n9-nuit,#1C2B4B);border-color:var(--n9-nuit,#1C2B4B)}
+#E .fr-op.on .fr-ord svg{opacity:1;transform:none}
+#E .fr-ocpt{flex:none;display:none;align-items:center;gap:2px}
+#E .fr-op.on .fr-ocpt{display:flex}#E .fr-op.on .fr-ocpt+.fr-ord{display:none}
+#E .fr-ocpt em{min-width:24px;font-style:normal;text-align:center}
+#E .fr-ocpt u{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--n9-ciel,#C8E6FC);text-decoration:none;font-size:18px;line-height:1}
+#E .fr-ocpt u::after{content:"";position:absolute;inset:-8px -4px}
+#E .fr-ocpt u:active{transform:scale(.92)}
+#E .fr-ops:not(.tout) .fr-oautre,#E .fr-ops.tout .fr-voir{display:none}
+#E .fr-voir{display:block;width:100%;min-height:48px;margin:0;padding:0 16px;border:0;background:none;box-shadow:inset 0 1px 0 var(--n9-trait,rgba(30,28,27,.08));color:var(--n9-bleu,#2F4C7A);font:500 15px Jost,sans-serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #E .fr-bas{position:sticky;bottom:calc(-1 * (env(safe-area-inset-bottom,0px) + 22px));z-index:3;margin:14px -24px 0;padding:10px 24px calc(env(safe-area-inset-bottom,0px) + 22px);background:var(--v-c,#F4EFEB);box-shadow:0 -10px 20px -14px rgba(30,28,27,.25)}
 #E .feuille:has(.fr-bas){padding-bottom:0!important}
 #E .fr-l{display:flex;justify-content:space-between;gap:10px;padding:3px 4px;font-size:13.5px;color:var(--v-doux,#776D64)}
@@ -123,7 +132,7 @@
 #E #pr-plus-n .pr-cpt{position:static;order:3;margin-left:4px;gap:1px}
 #E #pr-plus-n .pr-cpt u{width:28px;height:28px;font-size:16px}
 #E #pr-plus-n+.pr-voir{display:none!important}
-@media (prefers-reduced-motion:reduce){#E .pr-ap,#E .pr-cases.tout .pr-ca.autre,#E .pr-der,#E .pr-tot b,#E .fr-btns .btn,#E .fr-tir,#E .fr-rond,#E .fr-ex{transition:none;animation:none}}`;
+@media (prefers-reduced-motion:reduce){#E .pr-ap,#E .pr-cases.tout .pr-ca.autre,#E .pr-der,#E .pr-tot b,#E .fr-btns .btn,#E .fr-tir,#E .fr-rond,#E .fr-ex,#E .fr-ord,#E .fr-ord svg{transition:none;animation:none}}`;
   document.head.appendChild(st);
 
   /* ---------- les morceaux communs ---------- */
@@ -140,6 +149,9 @@
     return c;
   }
   const casePlus = (p, i, autre) => `<button type="button" class="pr-ca${autre ? " autre" : ""}" data-pr="${i}"><span class="em" aria-hidden="true">${esc(LP.emo(p))}</span>${LP.parOngle(p) ? `<span class="pr-cpt"><u data-prm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-prm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<span><b>${esc(p.nom)}</b><small class="px"></small></span></button>`;
+  /* 22/12 : la même option en ligne, pour la fiche d'un rendez-vous (le « (par ongle) » du nom est déjà dit par le prix) */
+  const nomLigne = p => LP.parOngle(p) ? String(p.nom).replace(/\s*\(?\s*par ongle\s*\)?/i, "").trim() || p.nom : p.nom;
+  const ligneOpt = (p, i, autre) => `<button type="button" class="fr-op${autre ? " fr-oautre" : ""}" data-pr="${i}"><span>${esc(nomLigne(p))}</span><small class="px"></small>${LP.parOngle(p) ? `<span class="fr-ocpt"><u data-prm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-prm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<i class="fr-ord" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`;
   /* les petits plus : les 4 plus pris d'abord, « Voir les X autres » ouvre le reste et une recherche */
   function blocPlus(titre, sous, id) {
     const l = P(), u = usages(), I = l.map((p, i) => i).filter(i => LP.estPlus(l[i])).sort((a, b) => u[b] - u[a] || a - b);
@@ -151,16 +163,16 @@
   /* l'état des cases : SEL = { i: nombre } */
   function majCases(z, SEL) {
     const l = P();
-    z.querySelectorAll(".pr-ca[data-pr]").forEach(b => { const i = +b.dataset.pr, p = l[i]; if (!p) return; const on = i in SEL;
+    z.querySelectorAll(".pr-ca[data-pr],.fr-op[data-pr]").forEach(b => { const i = +b.dataset.pr, p = l[i]; if (!p) return; const on = i in SEL;
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
-      const em = b.querySelector(".pr-cpt em"); if (em) em.textContent = SEL[i] || 1;
+      const em = b.querySelector(".pr-cpt em,.fr-ocpt em"); if (em) em.textContent = SEL[i] || 1;
       const px = b.querySelector(".px"); if (!px) return;
       px.textContent = LP.estPlus(p) ? prixPlus(p, SEL[i], on) : [duree(+p.duree || 60), p.prix == null ? "sur devis" : (LP.type(p) === "des" ? "dès " : "") + montant(p.prix)].join(" · "); });
   }
   const saute = b => { if (!b) return; b.classList.remove("saute"); void b.offsetWidth; b.classList.add("saute"); setTimeout(() => b.classList.remove("saute"), 220); };
   /* le geste sur une case de petit plus ; vrai si quelque chose a changé */
   function touchePlus(t, SEL, ordre) {
-    const c = t.closest(".pr-ca[data-pr]"); if (!c) return false; const i = +c.dataset.pr, m = t.closest("[data-prm]");
+    const c = t.closest(".pr-ca[data-pr],.fr-op[data-pr]"); if (!c) return false; const i = +c.dataset.pr, m = t.closest("[data-prm]");
     if (m && i in SEL) { SEL[i] = Math.max(0, SEL[i] + +m.dataset.prm); if (!SEL[i]) { delete SEL[i]; ordre.splice(ordre.indexOf(i), 1); } return true; }
     if (i in SEL) { delete SEL[i]; ordre.splice(ordre.indexOf(i), 1); } else { SEL[i] = 1; ordre.push(i); }
     return true;
@@ -313,10 +325,10 @@
     const fc = E.querySelector(".feuille .fc"); if (!FX || !fc || !fc.querySelector(".fr-box")) return;
     const box = fc.querySelector(".fr-box"); majCases(box, FX.plus);
     const r = FX.r, b = baseDe(r), p0 = prixDe(b.prix), x = extras(), sx = sommeExtras(), ac = acompteDe(r), connu = p0 != null && sx != null && !prixBouge(Object.assign({}, r, { prix: b.prix, titre: b.titre }));
-    /* les petits plus choisis restent écrits sous la pose (emoji, nom, prix), ouvert ou fermé */
+    /* les petits plus choisis restent écrits sous la pose (nom, prix ; 22/12 : plus d'emoji) ; les toucher rouvre la liste */
     box.querySelectorAll(".fr-ex").forEach(e => e.remove());
-    box.querySelector(".fr-tir").insertAdjacentHTML("beforebegin", x.map(([p, n]) => { const px = prixDe(p.prix);
-      return `<div class="fr-ex"><span class="em" aria-hidden="true">${esc(LP.emo(p))}</span><span>${esc(p.nom + (n > 1 ? " ×" + n : ""))}</span><b>${px == null ? "sur devis" : esc(montant(px * n))}</b></div>`; }).join(""));
+    box.querySelector(".fr-ligne>.fr-rond").insertAdjacentHTML("beforebegin", x.map(([p, n]) => { const px = prixDe(p.prix);
+      return `<button type="button" class="fr-ex"><span>${esc(nomLigne(p) + (n > 1 ? " ×" + n : ""))}</span><em>${px == null ? "sur devis" : esc(montant(px * n))}</em></button>`; }).join(""));
     const total = connu ? p0 + sx : null, reste = total == null ? null : Math.max(0, total - ac);
     fc.querySelector(".fr-lignes").innerHTML = `<div class="fr-l"><span>Prévu · ${esc(b.titre || titreRdv(r) || "Rendez-vous")}</span><b>${p0 == null ? "" : esc(montant(p0))}</b></div>`
       + (x.length ? `<div class="fr-l plus"><span>+ ${esc(x.map(([p, n]) => p.nom + (n > 1 ? " ×" + n : "")).join(", "))}</span><b>${sx == null ? "" : esc(montant(sx))}</b></div>` : "")
@@ -332,12 +344,12 @@
     /* 16/12 (Marie : « oui, fais-le aussi ») : un rendez-vous marqué « C'est fini » mais pas encore encaissé (« Encaisser » est là) garde
        sa prestation (la toucher pour la changer) et « Ajouter autre chose ». Encaissé : son ticket est fait, on n'y touche plus. */
     if (!(r.statut === "prevu" || (r.statut === "fini" && en))) return;
-    /* D120 : tous les petits plus (les plus pris d'abord), sans « Voir les autres » ni recherche */
+    /* D120 : tous les petits plus, les plus pris d'abord ; 22/12 : les 4 premiers, puis « Voir les X autres » */
     const l = P(), u = usages(), I = l.map((p, i) => i).filter(i => LP.estPlus(l[i])).sort((a, c) => u[c] - u[a] || a - c); if (!I.length) return;
-    FX = { r, plus: {}, ordre: [] }; const b = baseDe(r), p0 = prixDe(b.prix);
+    FX = { r, plus: {}, ordre: [] }; const vues = I.length > 5 ? 4 : I.length, b = baseDe(r), p0 = prixDe(b.prix);
     const z = document.createElement("div"); z.className = "fr-box";
     z.innerHTML = `<div class="fr-ligne"><b>${esc(b.titre || titreRdv(r) || "Rendez-vous")}</b><span class="fr-px">${p0 == null ? "" : esc(montant(p0))}</span><button type="button" class="fr-rond" aria-expanded="false" aria-label="Autre chose en plus ?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button></div>`
-      + `<div class="fr-tir"><div><div class="fr-dedans"><p class="fr-q">Autre chose en plus ?</p><div class="pr-cases" id="pr-plus-f">${I.map(i => casePlus(l[i], i, false)).join("")}</div></div></div></div>`;
+      + `<div class="fr-tir"><div><div class="fr-ops" id="pr-plus-f">${I.map((i, k) => ligneOpt(l[i], i, k >= vues)).join("")}${I.length > vues ? `<button type="button" class="fr-voir">Voir les ${I.length - vues} autres</button>` : ""}</div></div></div>`;
     (en || fini).before(z);   /* puis remontée sous « Modifier / Déplacer », au-dessus de la fidélité (maquette D, voir plus bas) */
     const bas = document.createElement("div"); bas.className = "fr-bas"; bas.innerHTML = '<div class="fr-lignes" aria-live="polite"></div><div class="fr-btns"></div>';
     fc.appendChild(bas);
@@ -451,7 +463,7 @@
     if (l.classList.contains("fr-ligne") && ouvreChange(l)) return;
     const m = E.querySelector('.fc [data-rv="modifier"]'); if (m) m.click(); }, true);
   /* « Ajouter autre chose » s'ouvre : la liste des prestations se referme */
-  addEventListener("click", e => { const rd = e.target.closest && e.target.closest("#E .fc .fr-box .fr-rond"); if (rd) fermeChange(rd.closest(".fr-box").querySelector(".fr-ligne.fr-ch-ouvert")); }, true);
+  addEventListener("click", e => { const rd = e.target.closest && e.target.closest("#E .fc .fr-box :is(.fr-rond,.fr-ex)"); if (rd) fermeChange(rd.closest(".fr-box").querySelector(".fr-ligne.fr-ch-ouvert")); }, true);
   document.addEventListener("input", e => { if (!e.target.classList || !e.target.classList.contains("fr-cherche")) return;
     const q = plat(e.target.value).trim(), l = P(); e.target.parentNode.querySelectorAll(".fr-cr[data-frc]").forEach(b => { b.hidden = !!q && !plat(l[+b.dataset.frc]?.nom).includes(q); }); });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList && e.target.classList.contains("fr-cherche")) { e.preventDefault(); e.target.blur(); } });
@@ -489,14 +501,15 @@
   let rejoue = false;
   addEventListener("click", async e => {
     const t = e.target; if (!t.closest || !FX) return; const fc = t.closest(".feuille .fc"); if (!fc || !fc.querySelector(".fr-box")) return;
-    const rond = t.closest(".fr-box .fr-rond");
+    const voir = t.closest(".fr-box .fr-voir"); if (voir) { e.stopPropagation(); e.preventDefault(); voir.parentNode.classList.add("tout"); return; }
+    const rond = t.closest(".fr-box .fr-rond") || (t.closest(".fr-box .fr-ex") && fc.querySelector(".fr-box .fr-rond"));
     if (rond) { e.stopPropagation(); e.preventDefault(); const box = rond.closest(".fr-box"), o = box.classList.toggle("ouvert");
       rond.setAttribute("aria-expanded", o); rond.setAttribute("aria-label", o ? "Fermer" : "Autre chose en plus ?");
       /* ouvert : on montre la liste entière si elle passe sous les boutons du bas */
       if (o) setTimeout(() => { if (!box.isConnected || !box.classList.contains("ouvert")) return; const f = box.closest(".feuille"), bas = fc.querySelector(".fr-bas"); if (!f || !bas) return;
         const trop = box.getBoundingClientRect().bottom - bas.getBoundingClientRect().top + 12; if (trop > 0) f.scrollBy({ top: Math.min(trop, box.getBoundingClientRect().top - f.getBoundingClientRect().top - 8), behavior: "smooth" }); }, 360);
       return; }
-    if (t.closest(".fr-box .pr-ca[data-pr]")) { e.stopPropagation(); e.preventDefault(); touchePlus(t, FX.plus, FX.ordre); return majFin(); }
+    if (t.closest(".fr-box .fr-op[data-pr]")) { e.stopPropagation(); e.preventDefault(); touchePlus(t, FX.plus, FX.ordre); return majFin(); }
     const r = FX.r, b = baseDe(r);
     if (t.closest('[data-a="encaisser"]')) {   /* la caisse s'ouvre avec le prix et les lignes à jour ; rien n'est écrit tant qu'elle n'encaisse pas */
       if (FX.ordre.length) { const sx = sommeExtras(), p0 = prixDe(b.prix); r.titre = titreAvec(r); r.prix = p0 == null ? b.prix : p0 + (sx || 0); r._neuf = true; }
