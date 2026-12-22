@@ -333,7 +333,7 @@
     if (a.hasAttribute("data-pro-sw")) {
       if (!est() || P.occupe) return; const k = a.dataset.proSw, oui = !allume(k); P.occupe = true;
       try {
-        if (k === "acompte") ecritBr(b => { b.regles = __reglesAcompte(regles(), oui); });
+        if (k === "acompte") ecritBr(b => { b.regles = __acompteOuFrais(regles(), oui); });
         else { const col = k === "rappel" ? "rappel_off" : "anniv_off";
           const { data, error } = await sb.from("profils").update({ [col]: !oui }).eq("id", S.user.id).select().single();
           if (error) { console.error(error); return dit("Oups, ça n’a pas marché. Réessaie."); }
