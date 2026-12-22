@@ -1,4 +1,4 @@
-/* ===== 22/12 (D422, Marie : « demain, tu fais 9 h, midi, 14 h, 18 h », « on peut faire beaucoup mieux », puis « Le soleil ») =====
+/* ===== 22/12 (D424, Marie : « demain, tu fais 9 h, midi, 14 h, 18 h », « on peut faire beaucoup mieux », puis « Le soleil ») =====
    Accueil du soir, la carte « Demain » (ou « Jeudi »…) dit TOUTE la journée, plus seulement la 1re cliente :
    · un arc du matin au soir, un morceau par cliente, des pointillés quand il n'y a personne ; au milieu, en gros, « 9 h à midi » / « 14 h à 18 h » ;
    · on attrape le soleil et on le fait glisser : l'heure, le prénom et la prestation changent sous le doigt ; dans un trou : la pause, le rendez-vous perso, ou « Libre » (la vérité de l'agenda) ;
