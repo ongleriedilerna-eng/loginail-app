@@ -64,6 +64,8 @@
     const L = o.looks, N = L.length, tour = d => ((d % N) + N + N / 2) % N - N / 2;   /* l'écart le plus court entre deux looks, quand on tourne en rond */
     const C = [...deck.querySelectorAll(".sf-c")], A = [...R.querySelectorAll(".sf-amb img")], CH = [...deck.querySelectorAll(".sf-ch")], nom = deck.querySelector(".sf-nom span");
     const neuf = !o.deja; o.deja = true; clearInterval(o.auto);
+    /* À GARDER (Marie, 22/12 : « il est pas figé […] cet effet-là, je veux vraiment qu'il reste », D391) : à l'ouverture de « Mon site », la rangée arrive en glissant
+       (Tropical holo, puis elle se pose sur Gelée rose), puis elle avance toute seule. Ne pas l'enlever, ne pas le raccourcir, pas de fondu à la place. */
     let p = neuf && !doux.matches ? o.ici - 0.9 : o.ici, v = 0, cible = o.ici, raf = 0, G = null, devant = -1, RES = .62, AMO = 1;
     let cw = 200, ch = 430, pas = 100;
     const vivant = () => deck.isConnected, FV = A.map(() => null), CV = C.map(() => null), CZ = C.map(() => null), CO = C.map(() => null);   /* ce qui est déjà écrit : on ne réécrit que ce qui change */
