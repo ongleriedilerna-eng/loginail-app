@@ -5,12 +5,17 @@
 (function () {
   let C = null, lecture = null, choix = false;   /* C = { relie, peut_encaisser, actif, frais_acceptes } */
   /* 22/12 (défaut n° 8 de l'essai de l'acompte, Marie : « à demander sur place, sans faire sortir la pro ») :
-     le serveur refuse d'allumer sans son nom, son SIRET (14 chiffres) et son médiateur (sql/35, « infos_legales »).
+     le serveur refuse d'allumer sans son nom et son SIRET (14 chiffres) (« infos_legales » ; le médiateur ne bloque plus : sql/85).
      Avant : l'interrupteur revenait éteint, une phrase rouge renvoyait vers « Mes infos légales » (ailleurs), et un 2e toucher
      effaçait la phrase et reposait l'avertissement des frais, en boucle. Maintenant : la ligne dit ce qui manque (« Il manque juste… », D103)
      et les cases qui manquent s'ouvrent ICI, avec le look de « Mes infos légales » ; un seul bouton enregistre, envoie au serveur, puis allume.
      forme = les cases ouvertes (ce qui manquait au toucher) ; saisie = ce qu'elle a écrit (gardé si l'écran se redessine) ; faute = la phrase d'erreur. */
   let forme = null, saisie = {}, faute = "";
+  /* 22/12 (Marie : « le médiateur, faut pas que ça nous bloque : beaucoup ne l'ont pas ») : son nom et son SIRET manquent → l'interrupteur attend ;
+     son médiateur manque → la case est proposée dans le même panneau (jamais écrit « facultatif », « la loi en demande un »), mais elle allume sans.
+     exige = vrai seulement si le serveur le réclame encore (version d'avant sql/85) : alors on le demande vraiment, sans boucle. */
+  let exige = false;
+  const dur = m => exige ? m : m.filter(k => k !== "mediateur");
   /* même lecture que legal.js : sur un téléphone sans brouillon complet, on part du site rangé dans le compte */
   const litB = () => { let b = {}; try { b = JSON.parse(localStorage.getItem("loginail-brouillon")) || {}; } catch (_) {}
     const d = typeof S === "object" && S.site && S.site.donnees; return d && !b.nom ? Object.assign(JSON.parse(JSON.stringify(d)), b) : b; };
@@ -41,13 +46,13 @@
   const cases = vide => { const v = k => vide ? "" : ech(saisie[k]), G = "font-size:16px;width:100%;box-sizing:border-box";
     /* la phrase d'erreur se pose entre le mot et la case : au-dessus, le clavier de l'iPhone ne la cache jamais */
     const c = (k, mot, reste) => `<label><span>${mot}</span><span data-ac-f="${k}" role="alert" hidden style="font-size:12.5px;line-height:1.4;letter-spacing:0;text-transform:none;color:#A04A4A"></span><input data-ac-i="${k}" value="${v(k)}" ${reste} style="${G}"></label>`;
-    return petit("Pour encaisser par carte, ton site doit les montrer. Écris-les ici, c’est tout.")
+    return (dur(forme).some(k => k !== "mediateur") ? petit("Pour encaisser par carte, ton site doit les montrer. Écris-les ici, c’est tout.") : "")
       + `<div class="form" data-ac-form style="margin-top:10px">`
       + (forme.includes("nom") ? c("nomComplet", "Prénom et nom", 'placeholder="Prénom Nom" autocomplete="name" autocapitalize="words" enterkeyhint="next"') : "")
       + (forme.includes("siret") ? c("siret", "SIRET", 'placeholder="14 chiffres" inputmode="numeric" autocomplete="off" enterkeyhint="next"') : "")
       + (forme.includes("mediateur") ? c("mediateur", "Nom du médiateur", 'placeholder="Nom du médiateur" autocomplete="off" enterkeyhint="next"')
-        + c("mediateurSite", 'Son site <em style="font-style:normal;letter-spacing:.04em;text-transform:none;color:#b0a69c;margin-left:4px">facultatif</em>', 'placeholder="www.exemple.fr" inputmode="url" autocapitalize="off" autocomplete="off" enterkeyhint="done"') : "")
-      + `</div>` + (forme.includes("mediateur") ? petit("Ton médiateur aide si un souci avec une cliente ne se règle pas entre vous. La loi en demande un.") : ""); };
+        + c("mediateurSite", "Son site", 'placeholder="www.exemple.fr" inputmode="url" autocapitalize="off" autocomplete="off" enterkeyhint="done"') : "")
+      + `</div>` + (forme.includes("mediateur") ? petit("Ton médiateur aide si un souci avec une cliente ne se règle pas entre vous. La loi en demande un." + (exige ? "" : " Pas encore choisi ? Pas de souci, tu peux allumer sans.")) : ""); };
   const efface = z => { faute = ""; if (!z) return; z.querySelectorAll("[data-ac-f]").forEach(f => { f.textContent = ""; f.hidden = true; }); const g = z.querySelector("[data-ac-faute]"); if (g) g.innerHTML = ""; };
   const FRAIS = "À savoir : Stripe te prend environ 1,5 % + 0,25 € par paiement (plus pour certaines cartes). Ces frais ne te sont pas rendus si tu rembourses. Une contestation à la banque coûte 20 €. Tu ne peux pas les faire payer à ta cliente.";
 
@@ -58,9 +63,10 @@
     if (!C.relie || !C.peut_encaisser) return (C.relie ? petit("Stripe n’a pas fini de vérifier ton compte.") : "")
       + `<button class="btn clair" data-ac="relier" style="width:100%;margin-top:10px">${C.relie ? "Continuer avec Stripe" : "Relier mon compte (10 min)"}</button>`
       + petit("L’argent va sur ton compte Stripe, puis sur ta banque. 0 % de commission Loginail. Frais de carte : environ 1,5 % + 0,25 € par paiement.");
-    let h = ligne("Faire payer par carte", C.actif ? "Ta cliente paie l’acompte en réservant" : forme ? "Il manque juste " + enumere(forme) : choix ? "Avant d’allumer : une chose à savoir" : "Éteint : tu t’arranges avec ta cliente",
+    let h = ligne("Faire payer par carte", C.actif ? "Ta cliente paie l’acompte en réservant" : forme && dur(forme).length ? "Il manque juste " + enumere(dur(forme)) : choix || forme ? "Avant d’allumer : une chose à savoir" : "Éteint : tu t’arranges avec ta cliente",
       `<button class="sw${C.actif ? " on" : ""}" data-ac="carte" aria-label="Faire payer l’acompte par carte"></button>`);
-    if (forme) h += cases(vide) + (C.frais_acceptes ? "" : petit(FRAIS)) + `<div data-ac-faute role="alert">${faute && !vide ? petit(faute, true) : ""}</div>`
+    /* rien ne manque pour allumer (seul le médiateur est proposé) : la « chose à savoir », les frais, passe en premier */
+    if (forme) h += (dur(forme).length ? cases(vide) + (C.frais_acceptes ? "" : petit(FRAIS)) : (C.frais_acceptes ? "" : petit(FRAIS)) + cases(vide)) + `<div data-ac-faute role="alert">${faute && !vide ? petit(faute, true) : ""}</div>`
       + `<button class="btn" data-ac="infos" style="width:100%;margin-top:10px">${C.frais_acceptes ? "Enregistrer et allumer" : "J’ai compris, j’allume"}</button>`;
     else if (choix) h += petit(FRAIS)
       + `<button class="btn" data-ac="accepte" style="width:100%;margin-top:10px">J’ai compris, j’allume</button>`;
@@ -89,7 +95,7 @@
     const avant = MSF[k]; if (typeof avant !== "function") return;
     MSF[k] = function () {
       const h = avant.apply(this, arguments);
-      choix = false; forme = null; faute = ""; if (C) { delete C.message; if (C.panne) C = null; }
+      choix = false; forme = null; exige = false; faute = ""; if (C) { delete C.message; if (C.panne) C = null; }
       setTimeout(lit, 0);
       return h.replace("<div data-ac-bloc></div>", `<div data-ac-bloc>${dessin()}</div>`);
     };
@@ -105,8 +111,10 @@
       if (/infos_legales/.test(m)) {
         /* le serveur ne les a pas : elles manquent ici aussi → les cases s'ouvrent ; elles sont ici mais pas encore parties → on les envoie et on réessaie une fois */
         const q = manque();
-        if (q.length) { choix = false; forme = q; faute = ""; pose(); return montre(); }
+        if (dur(q).length) { choix = false; forme = q; faute = ""; pose(); return montre(); }
         if (!encore && await envoie(litB().legal || {})) return allume(on, frais, true);
+        /* tout est arrivé au serveur et il refuse encore : c'est lui qui réclame le médiateur (version d'avant sql/85) → on le demande ici */
+        if (encore && q.includes("mediateur")) { exige = true; choix = false; forme = ["mediateur"]; faute = ""; pose(); return montre(); }
         choix = false; forme = null;
         C.message = typeof S === "object" && !S.site ? "Crée d’abord ton site, dans « Mon site » : c’est lui qui prend les réservations."
           : "Tes infos ne sont pas encore arrivées. Regarde ta connexion, puis réessaie.";
@@ -116,7 +124,7 @@
       C.message = /compte/.test(m) ? "Ton compte Stripe n’est pas encore prêt." : "Ça n’a pas marché. Réessaie.";
       return pose();
     }
-    choix = false; forme = null; faute = ""; C.actif = on; if (on) { C.frais_acceptes = true; saisie = {}; }
+    choix = false; forme = null; exige = false; faute = ""; C.actif = on; if (on) { C.frais_acceptes = true; saisie = {}; }
     pose();
     dit(on ? "C’est allumé ✓" : "C’est éteint");
   }
@@ -144,11 +152,12 @@
       } catch (e) { if (w) w.close(); pose(); dit("Stripe ne s’est pas ouvert. Réessaie."); }
     } else if (k === "carte") {
       if (C.message) delete C.message;
-      if (choix || forme) { choix = false; forme = null; faute = ""; return pose(); }
+      if (choix || forme) { choix = false; forme = null; exige = false; faute = ""; return pose(); }
       if (!C.actif) {
-        /* ce qui manque se demande ICI, avant même d'appeler le serveur ; l'avertissement des frais est dans le même panneau : un seul bouton */
+        /* ce qui manque se demande ICI, avant même d'appeler le serveur ; l'avertissement des frais est dans le même panneau : un seul bouton.
+           Le médiateur seul n'ouvre pas de panneau : il est proposé quand un panneau s'ouvre de toute façon (nom, SIRET, ou les frais la 1re fois). */
         const q = manque();
-        if (q.length) { forme = q; faute = ""; pose(); return montre(); }
+        if (dur(q).length || (q.length && !C.frais_acceptes)) { forme = q; faute = ""; pose(); return montre(); }
         if (!C.frais_acceptes) { choix = true; pose(); return montre(); }
       }
       a.disabled = true; await allume(!C.actif);
@@ -162,13 +171,15 @@
         if (i) { i.focus({ preventScroll: true }); i.closest("label").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } };
       if (forme.includes("nom") && !v("nomComplet")) return non("Écris ton prénom et ton nom.", "nomComplet");
       if (forme.includes("siret") && !/^\d{14}$/.test(chiffres(v("siret")))) return non(!v("siret") ? "Écris ton SIRET : 14 chiffres." : `Ton SIRET a 14 chiffres${/^\d+$/.test(chiffres(v("siret"))) ? " : tu en as écrit " + chiffres(v("siret")).length : ", sans lettres"}.`, "siret");
-      if (forme.includes("mediateur") && !v("mediateur")) return non("Écris le nom de ton médiateur.", "mediateur");
+      if (exige && forme.includes("mediateur") && !v("mediateur")) return non("Écris le nom de ton médiateur.", "mediateur");
       if (typeof S === "object" && !S.site) return non("Crée d’abord ton site, dans « Mon site » : c’est lui qui prend les réservations.", "");
       const mot = a.textContent; a.disabled = true; a.textContent = "Un instant…";
+      /* elle n'a rien écrit de nouveau (médiateur laissé pour plus tard) : rien à ranger, on allume */
+      if (!forme.includes("nom") && !forme.includes("siret") && !v("mediateur") && !v("mediateurSite")) { faute = ""; return allume(true, true); }
       const b = litB(), L = Object.assign({}, b.legal || {});
       if (forme.includes("nom")) L.nomComplet = v("nomComplet");
       if (forme.includes("siret")) L.siret = chiffres(v("siret"));
-      if (forme.includes("mediateur")) { L.mediateur = v("mediateur"); if (v("mediateurSite")) L.mediateurSite = v("mediateurSite"); }
+      if (forme.includes("mediateur")) { if (v("mediateur")) L.mediateur = v("mediateur"); if (v("mediateurSite")) L.mediateurSite = v("mediateurSite"); }
       b.legal = L;
       let ok = true; try { localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (e) { ok = false; }
       if (!ok || !(await envoie(L))) { a.disabled = false; a.textContent = mot; return non("Tes infos ne sont pas parties. Regarde ta connexion, puis réessaie.", ""); }
