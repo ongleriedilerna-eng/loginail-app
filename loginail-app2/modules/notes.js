@@ -130,10 +130,13 @@
     }
     document.querySelectorAll("#E .vue[data-p='acc'] .ap-carte[data-rdv]").forEach(k => {
       const r = [...(S.rdv || []), ...(S.tous || [])].find(x => x.id === k.dataset.rdv), ns = r && r.cliente_id ? L.filter(n => !n.fait && n.c === r.cliente_id) : [];
-      const tx = ns.map(n => n.t).join(", "), z = k.querySelector(".nt-carte");
+      /* 22/12 (D422) : la carte « Demain » parle de toute la journée : les notes de TOUTES ses clientes, chacune avec son prénom */
+      const jour = k.querySelector(".ds"), J = jour ? jour.dataset.ds.split(",").map(i => [...(S.rdv || []), ...(S.tous || [])].find(x => x.id === i)).filter((x, i, T) => x && x.cliente_id && T.findIndex(y => y && y.cliente_id === x.cliente_id) === i) : [];
+      const pour = J.map(x => [String(((S.clientes || []).find(c => c.id === x.cliente_id) || x.clientes || {}).prenom || "").replace(/^@+/, "").trim() || nomRdv(x), L.filter(n => !n.fait && n.c === x.cliente_id).map(n => n.t).join(", ")]).filter(p => p[1]);
+      const tx = jour ? pour.map(p => p.join(" : ")).join(" / ") : ns.map(n => n.t).join(", "), z = k.querySelector(".nt-carte");
       if (!tx) { if (z) z.remove(); return; }
       if (z && z.dataset.tx === tx) return;
-      const h = `${IC_NOTE.replace(/width="20" height="20"/, 'width="17" height="17"')}<span><b>Ta note :</b> ${esc(tx)}</span>`;
+      const h = `${IC_NOTE.replace(/width="20" height="20"/, 'width="17" height="17"')}<span>${jour ? pour.map(p => `<b>Pour ${esc(p[0])} :</b> ${esc(p[1])}`).join("<br>") : `<b>Ta note :</b> ${esc(tx)}`}</span>`;
       const n = z || document.createElement("div"); n.className = "nt-carte"; n.dataset.nt = "ouvre"; n.dataset.tx = tx; n.innerHTML = h;
       if (!z) { const cl = k.querySelector(".ap-cli"); cl ? cl.after(n) : k.appendChild(n); }
     });

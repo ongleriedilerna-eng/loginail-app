@@ -253,5 +253,5 @@ ${A}.ar-f :focus-visible{outline:2px solid var(--n9-bleu,#2F4C7A);outline-offset
         data.forEach(x => [S.tous, S.rdv].forEach(l => (l || []).forEach(r => { if (r.id === x.id) { r.acompte = x.acompte; r.acompte_paye = x.acompte_paye; } })));
         const z = f.querySelector(".ar-sav"); if (z) z.innerHTML = savoir(H.duJour(H.tous(), d), d); }).catch(() => {}); }
   }
-  window.__apRecap = { ouvre, ferme: () => O && O.ferme(), ouvert: () => !!O };
+  window.__apRecap = { ouvre, pauseDu, ferme: () => O && O.ferme(), ouvert: () => !!O };
 })();

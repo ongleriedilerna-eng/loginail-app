@@ -128,8 +128,10 @@
         const titre = titreJour(d, now);
         const droite = demain ? `${JL[d.getDay()]} ${d.getDate()}` : dans < 7 ? `${d.getDate()} ${MOIS[d.getMonth()]}` : `dans ${dans} jours`;
         /* 17/12 (D333) : toucher la carte ouvre « Heure par heure » (accueil-recap.js) ; elle garde data-rdv pour la note de la cliente (notes.js) mais n'ouvre plus sa fiche (la fiche : toucher sa ligne dans le récap) ; le trait des 3 chiffres ne mène plus au Planning */
-        h += sec(titre, droite) + `<div class="ap-carte ap-tap" data-rdv="${esc(fut.id)}" data-ap-recap="demain" data-ap-d="${jourD(minuit(d))}" role="button" tabindex="0" aria-label="Voir la journée : ${esc(titre)}"><div class="ap-quand"><span class="ap-h">${hFr(d)}</span><span class="ap-d">${L.length > 1 ? "ta première cliente" : "ta cliente"}</span><span class="ap-vers" aria-hidden="true">${CHEV}</span></div>${cliente(fut)}${boutons(fut)}
-          <div class="ap-res ap-trait">${chiffres(L, now)}</div></div>`; }
+        /* 22/12 (D422, Marie : « Le soleil ») : toute la journée sur un arc (demain-soleil.js) ; sans lui, la carte d'avant (1re cliente, Appeler / Message, 3 chiffres) */
+        let soleil = ""; try { soleil = window.__demainSoleil ? __demainSoleil(L, d) : ""; } catch (e) { console.error(e); }
+        h += sec(titre, droite) + `<div class="ap-carte ap-tap" data-rdv="${esc(fut.id)}" data-ap-recap="demain" data-ap-d="${jourD(minuit(d))}" role="button" tabindex="0" aria-label="Voir la journée : ${esc(titre)}">${soleil || `<div class="ap-quand"><span class="ap-h">${hFr(d)}</span><span class="ap-d">${L.length > 1 ? "ta première cliente" : "ta cliente"}</span><span class="ap-vers" aria-hidden="true">${CHEV}</span></div>${cliente(fut)}${boutons(fut)}
+          <div class="ap-res ap-trait">${chiffres(L, now)}</div>`}</div>`; }
     }
     /* app2.js (chargeVisites) redessine l'Accueil quand S.tous arrive, si la carte dépend d'un autre jour : on lui laisse le repère qu'il cherche */
     if (autreJour) h += '<i class="v-prochain v-demain" style="display:none!important"></i>';
