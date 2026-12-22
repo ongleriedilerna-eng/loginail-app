@@ -107,6 +107,16 @@
 #E .fr-ocpt u{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--n9-ciel,#C8E6FC);text-decoration:none;font-size:18px;line-height:1}
 #E .fr-ocpt u::after{content:"";position:absolute;inset:-8px -4px}
 #E .fr-ocpt u:active{transform:scale(.92)}
+/* 22/12 (Marie) : valider les options cochées */
+#E .fr-op.fr-deja,#E .fr-rien{display:none}
+#E .fr-ops.vide .fr-rien{display:block;margin:0;padding:16px;font:400 15px/1.35 Jost,sans-serif;color:var(--n9-gris,#6B7588);text-align:left}
+#E .fr-ops.vide .fr-voir{display:none}
+#E .fr-okz{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .3s cubic-bezier(.2,.85,.25,1),opacity .2s,visibility .3s}
+#E .fr-box.a-valider .fr-okz{grid-template-rows:1fr;opacity:1;visibility:visible}
+#E .fr-okz>div{overflow:hidden;min-height:0}
+#E .fr-ok{display:block;width:calc(100% - 24px);height:48px;margin:10px 12px 12px;border:0;border-radius:24px;background:var(--n9-nuit,#1C2B4B);color:#fff;font:500 16px Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+#E .fr-ok:active{transform:scale(.97)}
+#E .fr-ok:disabled{opacity:.6}
 #E .fr-ops:not(.tout) .fr-oautre,#E .fr-ops.tout .fr-voir{display:none}
 #E .fr-voir{display:block;width:100%;min-height:48px;margin:0;padding:0 16px;border:0;background:none;box-shadow:inset 0 1px 0 var(--n9-trait,rgba(30,28,27,.08));color:var(--n9-bleu,#2F4C7A);font:500 15px Jost,sans-serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #E .fr-bas{position:sticky;bottom:calc(-1 * (env(safe-area-inset-bottom,0px) + 22px));z-index:3;margin:14px -24px 0;padding:10px 24px calc(env(safe-area-inset-bottom,0px) + 22px);background:var(--v-c,#F4EFEB);box-shadow:0 -10px 20px -14px rgba(30,28,27,.25)}
@@ -132,7 +142,7 @@
 #E #pr-plus-n .pr-cpt{position:static;order:3;margin-left:4px;gap:1px}
 #E #pr-plus-n .pr-cpt u{width:28px;height:28px;font-size:16px}
 #E #pr-plus-n+.pr-voir{display:none!important}
-@media (prefers-reduced-motion:reduce){#E .pr-ap,#E .pr-cases.tout .pr-ca.autre,#E .pr-der,#E .pr-tot b,#E .fr-btns .btn,#E .fr-tir,#E .fr-rond,#E .fr-ex,#E .fr-ord,#E .fr-ord svg{transition:none;animation:none}}`;
+@media (prefers-reduced-motion:reduce){#E .pr-ap,#E .pr-cases.tout .pr-ca.autre,#E .pr-der,#E .pr-tot b,#E .fr-btns .btn,#E .fr-tir,#E .fr-okz,#E .fr-ok,#E .fr-rond,#E .fr-ex,#E .fr-ord,#E .fr-ord svg{transition:none;animation:none}}`;
   document.head.appendChild(st);
 
   /* ---------- les morceaux communs ---------- */
@@ -319,11 +329,21 @@
   const baseDe = r => { if (!r._d109) r._d109 = { prix: r.prix, titre: r.titre }; return r._d109; };
   function extras() { const l = P(); return FX.ordre.map(i => [l[i], FX.plus[i]]).filter(([p]) => p); }
   const sommeExtras = () => { const x = extras(); return x.every(([p]) => prixDe(p.prix) == null) ? (x.length ? null : 0) : x.reduce((s, [p, n]) => s + (+p.prix || 0) * n, 0); };
-  const titreAvec = r => { const b = baseDe(r), x = extras(); return [b.titre || titreRdv(r)].concat(x.map(([p, n]) => p.nom + (n > 1 ? " ×" + n : ""))).filter(Boolean).join(" + "); };
+  const titreAvec = r => { const b = baseDe(r), x = extras(), M = LP.morceaux(b.titre || titreRdv(r));
+    /* 22/12 : déjà dans le rendez-vous (« Strass ×2 ») et encore choisie : on additionne, le nom ne s'écrit pas deux fois */
+    if (x.some(([p]) => M.some(m => m.nom === p.nom))) return M.map(m => { const e = x.find(([p]) => p.nom === m.nom); return [m.nom, m.n + (e ? e[1] : 0)]; })
+      .concat(x.filter(([p]) => !M.some(m => m.nom === p.nom)).map(([p, n]) => [p.nom, n])).map(([nom, n]) => nom + (n > 1 ? " ×" + n : "")).join(" + ");
+    return [b.titre || titreRdv(r)].concat(x.map(([p, n]) => p.nom + (n > 1 ? " ×" + n : ""))).filter(Boolean).join(" + "); };
   const acompteDe = r => r.acompte_paye ? +r.acompte || 0 : 0;
   function majFin() {
     const fc = E.querySelector(".feuille .fc"); if (!FX || !fc || !fc.querySelector(".fr-box")) return;
-    const box = fc.querySelector(".fr-box"); majCases(box, FX.plus);
+    const box = fc.querySelector(".fr-box");
+    /* 22/12 : une option déjà dans le rendez-vous n'est plus proposée (sauf « par ongle ») ; pour l'enlever : toucher la prestation */
+    { const l = P(), noms = LP.morceaux(baseDe(FX.r).titre || titreRdv(FX.r)).map(m => m.nom);
+      box.querySelectorAll(".fr-op[data-pr]").forEach(o => { const i = +o.dataset.pr, p = l[i], la = !!p && !LP.parOngle(p) && noms.includes(p.nom); o.classList.toggle("fr-deja", la);
+        if (la && i in FX.plus) { delete FX.plus[i]; FX.ordre = FX.ordre.filter(k => k !== i); } });
+      const ops = box.querySelector(".fr-ops"); if (ops) ops.classList.toggle("vide", !ops.querySelector(".fr-op:not(.fr-deja)")); }
+    majCases(box, FX.plus); box.classList.toggle("a-valider", FX.ordre.length > 0);
     const r = FX.r, b = baseDe(r), p0 = prixDe(b.prix), x = extras(), sx = sommeExtras(), ac = acompteDe(r), connu = p0 != null && sx != null && !prixBouge(Object.assign({}, r, { prix: b.prix, titre: b.titre }));
     /* les petits plus choisis restent écrits sous la pose (nom, prix ; 22/12 : plus d'emoji) ; les toucher rouvre la liste */
     box.querySelectorAll(".fr-ex").forEach(e => e.remove());
@@ -349,7 +369,8 @@
     FX = { r, plus: {}, ordre: [] }; const vues = I.length > 5 ? 4 : I.length, b = baseDe(r), p0 = prixDe(b.prix);
     const z = document.createElement("div"); z.className = "fr-box";
     z.innerHTML = `<div class="fr-ligne"><b>${esc(b.titre || titreRdv(r) || "Rendez-vous")}</b><span class="fr-px">${p0 == null ? "" : esc(montant(p0))}</span><button type="button" class="fr-rond" aria-expanded="false" aria-label="Autre chose en plus ?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button></div>`
-      + `<div class="fr-tir"><div><div class="fr-ops" id="pr-plus-f">${I.map((i, k) => ligneOpt(l[i], i, k >= vues)).join("")}${I.length > vues ? `<button type="button" class="fr-voir">Voir les ${I.length - vues} autres</button>` : ""}</div></div></div>`;
+      + `<div class="fr-tir"><div><div class="fr-ops" id="pr-plus-f">${I.map((i, k) => ligneOpt(l[i], i, k >= vues)).join("")}${I.length > vues ? `<button type="button" class="fr-voir">Voir les ${I.length - vues} autres</button>` : ""}<p class="fr-rien">Toutes tes options sont déjà dans ce rendez-vous.</p></div></div></div>`
+      + `<div class="fr-okz"><div><button type="button" class="fr-ok">Ajouter au rendez-vous</button></div></div>`;
     (en || fini).before(z);   /* puis remontée sous « Modifier / Déplacer », au-dessus de la fidélité (maquette D, voir plus bas) */
     const bas = document.createElement("div"); bas.className = "fr-bas"; bas.innerHTML = '<div class="fr-lignes" aria-live="polite"></div><div class="fr-btns"></div>';
     fc.appendChild(bas);
@@ -545,9 +566,36 @@
 #E .fc .fr-box .fr-cr.on em{color:var(--n9-nuit,#1E1C1B)}
 #E .fc .fr-box .fr-cherche{display:block;width:calc(100% - 24px);box-sizing:border-box;margin:8px 12px 4px;height:40px;padding:0 14px;border:0;border-radius:12px;background:rgba(30,28,27,.05);font:inherit;font-size:16px;color:inherit;outline:none}
 @media(prefers-reduced-motion:reduce){#E .fc .fr-box .fr-ch,#E .fc .fr-box .fr-ligne>b::after{transition:none}#E .fc .fr-box .fr-ligne>b.fr-pop{animation:none}}`; document.head.appendChild(st); }
+  /* 22/12 (Marie : « elle m'a dit je veux rajouter une French… je voulais juste appuyer sur OK ») : les options cochées s'enregistrent dans le
+     rendez-vous sans l'encaisser ni le finir. Le prix et l'heure de fin suivent, comme quand on touche la prestation. */
+  async function ajouteAuRdv(bouton) {
+    const r = FX && FX.r; if (!r || !FX.ordre.length || enCours) return;
+    enCours = true; bouton.disabled = true; await FILE;
+    const b = baseDe(r), x = extras(), sx = sommeExtras(), p0 = prixDe(b.prix), v = { titre: titreAvec(r), prix: p0 == null ? b.prix : Math.round((p0 + (sx || 0)) * 100) / 100, fin: r.fin };
+    const deb = new Date(r.debut), f = new Date(+new Date(r.fin) + x.reduce((s, [p, n]) => s + dureeDe(p, n), 0) * 60000); let mot = "";
+    if (deb > new Date()) {
+      if (S.rdv.some(y => y.id !== r.id && y.statut !== "annule" && new Date(y.debut) < f && new Date(y.fin) > deb)) mot = " · l’heure de fin reste " + hDit(new Date(r.fin));
+      else { v.fin = f.toISOString(); mot = " · tu finis à " + hDit(f); }
+    }
+    let error; try { ({ error } = await sb.from("rendez_vous").update(v).eq("id", r.id)); } catch (z) { error = z; }
+    enCours = false; bouton.disabled = false;
+    if (error) return dit("Oups, ça n’a pas marché. Réessaie.");   /* ses choix restent cochés */
+    [r, S.rdv.find(y => y.id === r.id)].forEach(y => { if (!y) return; Object.assign(y, v, { prestations: Object.assign({}, y.prestations, { nom: v.titre }) }); y._d109 = { prix: v.prix, titre: v.titre }; delete y._neuf; });
+    if (FX && FX.r === r && bouton.isConnected) {
+      FX.plus = {}; FX.ordre = [];
+      const box = bouton.closest(".fr-box"), t = box.querySelector(".fr-ligne>b"), px = box.querySelector(".fr-ligne>.fr-px"), rd = box.querySelector(".fr-rond");
+      box.classList.remove("ouvert"); rd.setAttribute("aria-expanded", "false"); rd.setAttribute("aria-label", "Autre chose en plus ?");
+      t.textContent = v.titre; t.classList.remove("fr-pop"); void t.offsetWidth; t.classList.add("fr-pop");
+      px.textContent = prixDe(v.prix) == null ? "" : montant(prixDe(v.prix)); saute(px); majFin();
+    }
+    try { rendu(); } catch (z) { console.warn(z); }
+    dit("Ajouté ✓" + mot);
+    if (typeof relitDerriere === "function") relitDerriere();
+  }
   let rejoue = false;
   addEventListener("click", async e => {
     const t = e.target; if (!t.closest || !FX) return; const fc = t.closest(".feuille .fc"); if (!fc || !fc.querySelector(".fr-box")) return;
+    const okb = t.closest(".fr-box .fr-ok"); if (okb) { e.stopPropagation(); e.preventDefault(); ajouteAuRdv(okb); return; }
     const voir = t.closest(".fr-box .fr-voir"); if (voir) { e.stopPropagation(); e.preventDefault(); voir.parentNode.classList.add("tout"); return; }
     const rond = t.closest(".fr-box .fr-rond") || (t.closest(".fr-box .fr-ex") && fc.querySelector(".fr-box .fr-rond"));
     if (rond) { e.stopPropagation(); e.preventDefault(); const box = rond.closest(".fr-box"), o = box.classList.toggle("ouvert");
