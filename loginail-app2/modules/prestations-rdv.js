@@ -324,9 +324,14 @@
   const sommeExtras = () => { const x = extras(); return x.every(([p]) => prixDe(p.prix) == null) ? (x.length ? null : 0) : x.reduce((s, [p, n]) => s + (+p.prix || 0) * n, 0); };
   const titreAvec = r => { const b = baseDe(r), x = extras(); return [b.titre || titreRdv(r)].concat(x.map(([p, n]) => p.nom + (n > 1 ? " ×" + n : ""))).filter(Boolean).join(" + "); };
   const acompteDe = r => r.acompte_paye ? +r.acompte || 0 : 0;
+  /* 22/12 : les options qui sont dans le rendez-vous, et combien → { n° : nombre } : ce sont elles qui sont cochées */
+  const dansRdv = () => { const l = P(), o = {}; LP.morceaux(baseDe(FX.r).titre || titreRdv(FX.r)).forEach(m => { const i = l.findIndex(p => p.nom === m.nom); if (i >= 0 && LP.estPlus(l[i])) o[i] = (o[i] || 0) + m.n; }); return o; };
+  /* liste des options ouverte : en haut, seulement la pose (les options se lisent à leur coche). Sinon le nom passe sur 2 lignes et tout descend sous le doigt */
+  const nomHaut = (titre, box) => { if (!box || !box.classList.contains("ouvert")) return titre; const l = P();
+    return LP.morceaux(titre).filter(m => { const p = l.find(q => q.nom === m.nom); return !p || !LP.estPlus(p); }).map(m => m.nom + (m.n > 1 ? " ×" + m.n : "")).join(" + ") || titre; };
   function majFin() {
     const fc = E.querySelector(".feuille .fc"); if (!FX || !fc || !fc.querySelector(".fr-box")) return;
-    const box = fc.querySelector(".fr-box"); majCases(box, FX.plus);
+    const box = fc.querySelector(".fr-box"); majCases(box, dansRdv());
     const r = FX.r, b = baseDe(r), p0 = prixDe(b.prix), x = extras(), sx = sommeExtras(), ac = acompteDe(r), connu = p0 != null && sx != null && !prixBouge(Object.assign({}, r, { prix: b.prix, titre: b.titre }));
     /* les petits plus choisis restent écrits sous la pose (nom, prix ; 22/12 : plus d'emoji) ; les toucher rouvre la liste */
     box.querySelectorAll(".fr-ex").forEach(e => e.remove());
@@ -421,26 +426,27 @@
   /* 22/12 : cocher ou décocher une option (enregistré tout de suite). Le prix et la durée suivent, en gardant ce qu'elle avait mis à la main ;
      les autres noms du rendez-vous, même inconnus, ne bougent pas. Plusieurs touchers de suite partent l'un après l'autre. */
   let FILE = Promise.resolve(), NO = 0, SUR = null;
-  function changeOption(i, bouton) {
+  function changeOption(i, bouton, veut) {   /* veut : combien elle en veut (0 = enlevée) ; sans lui, toucher ajoute ou enlève */
     const r = FX && FX.r, p = P()[i]; if (!r || !p || enCours) return;
     const fc = E.querySelector(".feuille .fc"), ligne = fc && fc.querySelector(".fr-box .fr-ligne"); if (!ligne) return;
-    const b = baseDe(r), M = LP.morceaux(b.titre || titreRdv(r)), ici = M.filter(m => m.nom === p.nom), ote = ici.length > 0;
-    const reste = M.filter(m => m.nom !== p.nom); if (ote && !reste.length) return dit("C’est tout ce qu’il y a dans ce rendez-vous");
-    const L = ote ? reste : M.concat([{ nom: p.nom, n: 1 }]), nom = L.map(m => m.nom + (m.n > 1 ? " ×" + m.n : "")).join(" + ");
-    const nb = ote ? ici.reduce((s, m) => s + m.n, 0) : 1, sens = ote ? -1 : 1, pu = prixDe(p.prix), p0 = prixDe(b.prix);
-    const prix = p0 == null || pu == null ? p0 : Math.max(0, Math.round((p0 + sens * pu * nb) * 100) / 100);
-    const deb = new Date(r.debut), d0 = Math.max(15, Math.round((new Date(r.fin) - deb) / 60000) || 60), mn = dureeDe(p, nb);
+    const b = baseDe(r), M = LP.morceaux(b.titre || titreRdv(r)), cur = M.filter(m => m.nom === p.nom).reduce((s, m) => s + m.n, 0);
+    const n = veut == null ? (cur ? 0 : 1) : veut, ote = n < cur; if (n === cur) return;
+    const reste = M.filter(m => m.nom !== p.nom); if (!n && !reste.length) return dit("C’est tout ce qu’il y a dans ce rendez-vous");
+    let mis = false; const L = n && cur ? M.filter(m => m.nom !== p.nom || (!mis && (mis = true))).map(m => m.nom === p.nom ? { nom: p.nom, n } : m) : n ? M.concat([{ nom: p.nom, n }]) : reste;
+    const nom = L.map(m => m.nom + (m.n > 1 ? " ×" + m.n : "")).join(" + "), pu = prixDe(p.prix), p0 = prixDe(b.prix);
+    const prix = p0 == null || pu == null ? p0 : Math.max(0, Math.round((p0 + pu * (n - cur)) * 100) / 100);
+    const deb = new Date(r.debut), d0 = Math.max(15, Math.round((new Date(r.fin) - deb) / 60000) || 60), mn = (n ? dureeDe(p, n) : 0) - (cur ? dureeDe(p, cur) : 0);
     const cli = S.clientes.find(c => c.id === r.cliente_id), tps = window.plusCliente ? plusCliente(cli) : 0;
     /* enlevée : jamais plus court que ce qui reste (son temps n'avait peut-être pas pu être ajouté), jamais plus long qu'avant */
     const besoin = L.reduce((s, m) => { const q = P().find(x => x.nom === m.nom); return s + (q ? dureeDe(q, m.n) : 0); }, 0) + tps;
-    const dn = ote ? Math.min(d0, Math.max(15, d0 - mn, besoin)) : d0 + mn;
+    const dn = ote ? Math.min(d0, Math.max(15, d0 + mn, besoin)) : d0 + mn;
     let fin = r.fin, mot = "";
     if (dn !== d0 && deb > new Date()) { const f = new Date(+deb + dn * 60000);
       if (!ote && S.rdv.some(x => x.id !== r.id && x.statut !== "annule" && new Date(x.debut) < f && new Date(x.fin) > deb)) mot = " · l’heure de fin reste " + hDit(new Date(r.fin));
       else { fin = f.toISOString(); mot = " · tu finis à " + hDit(f); } }
     const pose = (v, avecBouton) => { [r, S.rdv.find(x => x.id === r.id)].forEach(x => { if (!x) return; Object.assign(x, v, { prestations: Object.assign({}, x.prestations, { nom: v.titre }) }); x._d109 = { prix: v.prix, titre: v.titre }; });
       if (ligne.isConnected) { const t = ligne.querySelector(":scope>b"), x = ligne.querySelector(":scope>.fr-px"), noms = LP.morceaux(v.titre).map(m => m.nom);
-        if (t) t.textContent = v.titre; if (x) { x.textContent = prixDe(v.prix) == null ? "" : montant(prixDe(v.prix)); if (avecBouton) saute(x); }
+        if (t) t.textContent = nomHaut(v.titre, ligne.closest(".fr-box")); if (x) { x.textContent = prixDe(v.prix) == null ? "" : montant(prixDe(v.prix)); if (avecBouton) saute(x); }
         ligne.querySelectorAll(".fr-cr[data-opt]").forEach(c => { const q = P()[+c.dataset.frc], on = !!q && noms.includes(q.nom); if (c.classList.contains("on") === on) return;
           c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); c.querySelector("i").innerHTML = on ? CHEV : "";
           if (!on) { c.querySelector("b").textContent = q.nom; c.querySelector("small").textContent = duree(dureeDe(q, 1)); if (prixDe(q.prix) != null) c.querySelector("em").textContent = (LP.type && LP.type(q) === "des" ? "dès " : "") + montant(prixDe(q.prix)); } });
@@ -553,13 +559,18 @@
     const t = e.target; if (!t.closest || !FX) return; const fc = t.closest(".feuille .fc"); if (!fc || !fc.querySelector(".fr-box")) return;
     const voir = t.closest(".fr-box .fr-voir"); if (voir) { e.stopPropagation(); e.preventDefault(); voir.parentNode.classList.add("tout"); return; }
     const rond = t.closest(".fr-box .fr-rond") || (t.closest(".fr-box .fr-ex") && fc.querySelector(".fr-box .fr-rond"));
-    if (rond) { e.stopPropagation(); e.preventDefault(); const box = rond.closest(".fr-box"); const o = box.classList.toggle("ouvert"); if (window.__listeFiche) __listeFiche(box);
+    if (rond) { e.stopPropagation(); e.preventDefault(); const box = rond.closest(".fr-box"); const o = box.classList.toggle("ouvert");
+      { const n = box.querySelector(".fr-ligne>b"), v = nomHaut(baseDe(FX.r).titre || titreRdv(FX.r), box); if (n && v && n.textContent !== v) n.textContent = v; }
+      if (window.__listeFiche) __listeFiche(box);
       rond.setAttribute("aria-expanded", o); rond.setAttribute("aria-label", o ? "Fermer" : "Autre chose en plus ?");
       /* 22/12 : jamais de défilement tout seul vers l'historique. On ne défile que si elle avait descendu la fiche et que la liste s'ouvrirait hors de l'écran */
       if (o) setTimeout(() => { if (!box.isConnected || !box.classList.contains("ouvert")) return; const f = box.closest(".feuille"), bas = fc.querySelector(".fr-bas"); if (!f || !bas || f.getBoundingClientRect().bottom - rond.getBoundingClientRect().bottom >= 100) return;
         const trop = box.getBoundingClientRect().bottom - bas.getBoundingClientRect().top + 12; if (trop > 0) f.scrollBy({ top: Math.min(trop, box.getBoundingClientRect().top - f.getBoundingClientRect().top - 8), behavior: "smooth" }); }, 360);
       return; }
-    if (t.closest(".fr-box .fr-op[data-pr]")) { e.stopPropagation(); e.preventDefault(); touchePlus(t, FX.plus, FX.ordre); return majFin(); }
+    if (t.closest(".fr-box .fr-op[data-pr]")) { e.stopPropagation(); e.preventDefault();
+      /* 22/12 (Marie : « elle m'a dit je veux rajouter une French ») : cocher = c'est dans le rendez-vous, tout de suite ; décocher l'enlève. Rien à valider, rien à encaisser. */
+      const i = +t.closest(".fr-op").dataset.pr, a = dansRdv()[i] || 0, pas = t.closest("[data-prm]");
+      changeOption(i, null, pas ? Math.max(0, a + +pas.dataset.prm) : a ? 0 : 1); return; }
     const r = FX.r, b = baseDe(r);
     if (t.closest('[data-a="encaisser"]')) {   /* la caisse s'ouvre avec le prix et les lignes à jour ; rien n'est écrit tant qu'elle n'encaisse pas */
       if (FX.ordre.length) { const sx = sommeExtras(), p0 = prixDe(b.prix); r.titre = titreAvec(r); r.prix = p0 == null ? b.prix : p0 + (sx || 0); r._neuf = true; }
