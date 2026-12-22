@@ -27,7 +27,7 @@
 
   const st = document.createElement("style");
   st.textContent = `
-.c1-bulle{position:fixed;left:12px;right:12px;z-index:60;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;background:#fff;border-radius:22px;box-shadow:0 8px 28px rgba(28,43,75,.16),0 1px 3px rgba(28,43,75,.08);max-width:480px;margin:0 auto}
+.c1-bulle{position:absolute;left:12px;right:12px;z-index:60;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;background:#fff;border-radius:22px;box-shadow:0 8px 28px rgba(28,43,75,.16),0 1px 3px rgba(28,43,75,.08);max-width:480px;margin:0 auto}
 .c1-bulle.c1-entre{animation:c1-monte .45s cubic-bezier(.2,.8,.2,1) both}
 .c1-bulle.c1-part{animation:c1-descend .22s ease-in both}
 @keyframes c1-monte{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
@@ -46,8 +46,11 @@
   const surAccueil = () => S.onglet === "acc" && !E.classList.contains("fe") && !document.querySelector(".vis");
 
   let bulle = null;
-  const place = () => { if (!bulle) return; const n = document.querySelector("nav.ong"); const haut = n ? n.getBoundingClientRect().top : innerHeight - 80;
-    bulle.style.bottom = Math.max(12, innerHeight - haut + 10) + "px"; };
+  /* 22/12 (Marie : sur l'ordinateur, la bulle passait SOUS la barre et dépassait du téléphone) : la bulle se range DANS l'écran de l'appli
+     (plus dans la fenêtre), et la mesure se fait à l'échelle de cet écran, qui est rétréci quand le téléphone est dessiné sur un ordinateur. */
+  const place = () => { if (!bulle) return; const n = document.querySelector("nav.ong"), e = E.getBoundingClientRect(), k = (E.offsetHeight && e.height / E.offsetHeight) || 1;
+    const haut = n ? n.getBoundingClientRect().top : e.bottom - 80 * k;
+    bulle.style.bottom = Math.max(12, Math.round((e.bottom - haut) / k + 10)) + "px"; };
   const montre = () => {
     if (bulle) return;
     bulle = document.createElement("div"); bulle.className = "c1-bulle" + (RM() ? "" : " c1-entre"); bulle.setAttribute("role", "dialog"); bulle.setAttribute("aria-label", "Couleur de ton appli");
