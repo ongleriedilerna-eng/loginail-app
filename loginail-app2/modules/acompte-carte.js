@@ -129,6 +129,13 @@
     dit(on ? "C’est allumé ✓" : "C’est éteint");
   }
 
+  /* 22/12 : bouton « Revenir dans Loginail » de la page de retour de Stripe (loginail://) : l'iPhone envoie « retourStripe »,
+     on ferme la fenêtre posée par-dessus (close() la libère : Stripe pourra se rouvrir) et on relit l'état du compte */
+  window.addEventListener("retourStripe", async () => {
+    try { await window.Capacitor?.Plugins?.Browser?.close?.(); } catch (e) {}   /* déjà fermée : rien à faire */
+    if (document.querySelector("[data-ac-bloc]")) lit();
+  });
+
   document.addEventListener("click", async ev => {
     const a = ev.target.closest("[data-ac]"); if (!a) return;
     ev.preventDefault(); ev.stopPropagation();
