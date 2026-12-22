@@ -68,7 +68,7 @@
       ["fid", IC.coeur, "Carte de fidélité", !!f.on, f.on ? `Cadeau ${f.cadeau} toutes les ${f.n} visites` : "Pas de carte"],
       ["anniv", IC.gateau, "SMS d’anniversaire", !p.anniv_off, !p.anniv_off ? "Aux clientes fidèles qui ont dit oui" : "Pas de SMS d’anniversaire"],
       ["hor", IC.horloge, "Mon agenda suit mes horaires", localStorage.getItem("loginail-agenda-horaires") === "oui", localStorage.getItem("loginail-agenda-horaires") === "oui" ? "Il montre tes heures d’ouverture" : "Il montre toute la journée"],
-      ["frais", IC.sablier, "Frais d’annulation tardive", /\d/.test(r.frais || ""), /\d/.test(r.frais || "") ? `${r.frais} en cas d’annulation tardive ou d’absence` : "Pas de frais"],
+      r.acompte ? null : ["frais", IC.sablier, "Frais d’annulation tardive", /\d/.test(r.frais || ""), /\d/.test(r.frais || "") ? `${r.frais} en cas d’annulation tardive ou d’absence` : "Pas de frais"],
     ].filter(Boolean); };
   const choix = k => { const r = regles(), f = fid();
     if (k === "acompte") return `<div class="pj-ch">${MONTANTS.map(m => `<button data-pjc="montant" data-v="${m}" class="${r.montant === m ? "on" : ""}">${m}</button>`).join("")}</div>`;
@@ -125,7 +125,7 @@
     occupe = true; if (k !== "resa") { s.classList.toggle("on", oui); s.setAttribute("aria-checked", oui); }   /* 01/12 : il bascule au toucher, sans attendre */
     try {
       if (k === "resa") { const b = document.createElement("button"); b.dataset.a = "resa-sw"; b.hidden = true; E.appendChild(b); b.click(); b.remove(); return; }   /* resa-coupee.js : Non → « comment te contacter ? » */
-      if (k === "acompte") ecritBr(b => { b.regles = Object.assign({}, regles(), { acompte: oui }); });
+      if (k === "acompte") ecritBr(b => { b.regles = __reglesAcompte(regles(), oui); });
       if (k === "frais") ecritBr(b => { b.regles = Object.assign({}, regles(), { frais: oui ? "25 €" : "Rien" }); });
       if (k === "fid") { const o = fid(); o.on = oui; ecritFid(o); }
       if (k === "hor") localStorage.setItem("loginail-agenda-horaires", oui ? "oui" : "non");

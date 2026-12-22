@@ -501,7 +501,7 @@
     const ph = (CR.b.photos || []).map(p => p.url).filter(Boolean); CR.tete = ph[0] || ""; CR.poses = ph.slice(1, 9);
     ETS = ETS0.filter(e => (e.k !== "hor" || !aDesHoraires(CR.b.horaires)) && (!e.siManque || !SD.prestas().length));
     CR.hor = { j: HJ3.map((x, k) => ({ on: k >= 1 && k <= 5, d: "09:00", f: "19:00" })), midi: false, pd: "12:00", pf: "14:00", vu: false };   /* au départ : du mardi au samedi, 9 h – 19 h, comme les premiers pas */
-    CR.i = 0; CR.apY = null; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); CR.reg = Object.assign({}, REG0, CR.b.regles || {}); };
+    CR.i = 0; CR.apY = null; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); CR.reg = Object.assign({}, REG0, CR.b.regles || {}); if (CR.reg.acompte) CR.reg = __reglesAcompte(CR.reg, true); };
   /* 19/12 nuit (Marie : « on devrait reprendre la photo Ton salon, comme ça elle change directement ») : pour le nom et la photo, l'aperçu est son vrai site,
      celui de Mon site (« Ton salon »), qui prend son nom et sa photo à mesure ; il ne bouge pas tout seul (&fixe) */
   /* 22/12 (D391) : + &look= : l'aperçu des 1res étapes s'habille du look qu'elle avait devant elle dans le défilé (le site le lit dans pret.html ; un site qui ne le connaît pas encore l'ignore) */
@@ -539,6 +539,7 @@
     inn.style.transition = "none"; inn.style.transform = `translateY(${-(CR.apY == null ? y : CR.apY)}px)`; void inn.offsetWidth; inn.style.transition = "";
     if (CR.apY !== y) requestAnimationFrame(() => { inn.style.transform = `translateY(${-y}px)`; }); CR.apY = y; }
   const AP = { photos: "photo", prestas: "poses", contact: "tel", photo: "photo", poses: "poses", hor: "hor", adr: "adr", tel: "tel", ig: "ig", avis: "avis", acompte: "regles", regles: "regles", avant: "avant", nom: "nom" };
+  const crDit = () => `Si elle annule trop tard ou ne vient pas, <b>tu gardes ${/%/.test(CR.reg.montant) ? "son acompte" : "ses\u00a0" + esc(String(CR.reg.montant).replace(" ", "\u00a0"))}</b>.`;
   const puces = (cle, val, lab) => `<div class="cr-gr">${lab ? `<span class="cr-lab">${lab}</span>` : ""}<div class="cr-ch">${CHOIX[cle].map(m => `<button class="${val === m ? "on" : ""}" data-cr-ch="${cle}" data-v="${m}">${m.replace(" avant", "")}</button>`).join("")}</div></div>`;
   function crRend() { const e = ETS[CR.i], b = CR.b, q = $(".cr-q", E); if (!q) return;
     const pc = $(".po-cree", E); if (pc) pc.className = "po po-cree k-" + e.k + (CR.i === ETS.length - 1 ? " sv-attend-tous" : ""); crPrepare();
@@ -571,7 +572,7 @@
       + (CR.avis === "oui" ? champ("cr-v", b.lienGoogle) + '<p class="cr-note">Sur Google Maps : ouvre ta fiche, touche « Partager », puis « Copier le lien ».</p>' : "");
     if (e.k === "acompte" || e.k === "regles") h += `<div class="cr-oui"><button class="${CR.reg.acompte ? "on" : ""}" data-po="cr-ac-oui">Oui</button><button class="${CR.reg.acompte ? "" : "on"}" data-po="cr-ac-non">Non</button></div>`
       + (CR.reg.acompte ? `<div class="sx-rang">${puces("montant", CR.reg.montant, "Combien ?")}${window.__stripeQuoi ? __stripeQuoi.lien("Comment je reçois l’argent ?") : ""}</div>` : "") + (e.k === "regles" ? '<span class="cr-sep"></span>' : "");
-    if (e.k === "regles") h += puces("retard", CR.reg.retard, "Retard accepté") + puces("annulation", CR.reg.annulation, "Annulation gratuite jusqu’à") + puces("frais", CR.reg.frais, "Si elle annule trop tard ou ne vient pas");
+    if (e.k === "regles") h += puces("retard", CR.reg.retard, "Retard accepté") + puces("annulation", CR.reg.annulation, "Annulation gratuite jusqu’à") + (CR.reg.acompte ? `<p class="cr-dit">${crDit()}</p>` : puces("frais", CR.reg.frais, "Si elle annule trop tard ou ne vient pas"));   /* 22/12 (Marie : « les deux lignes, c'est bizarre ») : l'acompte gardé sert de frais, comme dans Réglages (D316) */
     if (e.k === "avant") h += `<div class="cr-av">${CR.av.map((a, i) => `<button class="${a.on ? "on" : ""}" data-cr-av="${i}"><i></i><span>${esc(a.x)}</span></button>`).join("")}
       <div class="cr-ajout"><input id="cr-av-n" placeholder="Ajouter une phrase à toi" enterkeyhint="done" maxlength="140"><button data-po="cr-av-plus" aria-label="Ajouter"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button></div></div>`;
     h += '<div class="po-err" role="alert"></div>';
@@ -601,7 +602,7 @@
     const hm = ev.target.closest("[data-cr-hm]"); if (hm) { CR.hor.midi = !CR.hor.midi; hm.setAttribute("aria-checked", CR.hor.midi); hm.parentNode.classList.toggle("on", CR.hor.midi); $(".po-err", E).textContent = ""; crApercu("hor");
       if (CR.hor.midi) hm.parentNode.scrollIntoView({ block: "nearest", behavior: RM() ? "auto" : "smooth" }); return; }
     const a = ev.target.closest("[data-cr-av]"); if (a) { const x = CR.av[+a.dataset.crAv]; x.on = !x.on; a.classList.toggle("on", x.on); CR.b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); crApercu("avant"); return; }
-    const c = ev.target.closest("[data-cr-ch]"); if (c) { CR.reg[c.dataset.crCh] = c.dataset.v; c.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === c)); crApercu("regles"); return; }
+    const c = ev.target.closest("[data-cr-ch]"); if (c) { CR.reg[c.dataset.crCh] = c.dataset.v; c.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === c)); { const d = $(".cr-dit", E); if (d) d.innerHTML = crDit(); } crApercu("regles"); return; }
     const d = ev.target.closest("[data-cr-del]"); if (d) { if (ETS[CR.i].k === "photos") { const L = (CR.tete ? [CR.tete] : []).concat(CR.poses); L.splice(+d.dataset.crDel, 1); CR.tete = L[0] || ""; CR.poses = L.slice(1); crRend(); } else { CR.poses.splice(+d.dataset.crDel, 1); crRend(); } return; }
     const hh = ev.target.closest("[data-cr-haut]"); if (hh) { const L = (CR.tete ? [CR.tete] : []).concat(CR.poses), [u] = L.splice(+hh.dataset.crHaut, 1); L.unshift(u); CR.tete = L[0]; CR.poses = L.slice(1); crRend(); } });
   /* les photos : réduites sur le téléphone avant d'être rangées (l'en-tête en 1200 px, les poses en 900 px) */
@@ -861,6 +862,7 @@ html #E .cr-ch{display:flex;flex-wrap:wrap;gap:7px}
 html #E .cr-ch button{min-height:40px;padding:0 16px;border:0;border-radius:99px;background:#fff;box-shadow:0 0 0 1.5px #DCE3EE;font:inherit;font-size:14.5px;color:#22355B;cursor:pointer;transition:transform .12s}
 html #E .cr-ch button:active{transform:scale(.95)}html #E .cr-ch button.on{background:#22355B;color:#fff;box-shadow:none}
 html #E .cr-oui+.cr-gr{margin-top:14px}
+html body #E .po .cr-dit{margin:14px 0 2px;padding:11px 14px;border-radius:16px;background:#E8EEF7;font-size:14px;line-height:1.4;color:#22355B;text-align:left}html body #E .po .cr-dit b{font-weight:600;color:inherit}
 html #E .cr-ajout{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-top:1px solid #EEF1F5}
 html #E .cr-ajout input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:15px;color:#1E1C1B;outline:none;padding:6px 0}
 html #E .cr-ajout button{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:#22355B;color:#fff;padding:0;display:grid;place-items:center;cursor:pointer}
@@ -1198,7 +1200,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     else if (k === "cr-retour") { if (CR.i > 0) { CR.i--; crRend(); } else { PO.dansAppli = false; squelette(); rendu(); } }
     else if (k === "cr-avis-oui") { CR.avis = "oui"; crRend(); }
     else if (k === "cr-avis-non") { CR.avis = "non"; crOk(true); }
-    else if (k === "cr-ac-oui" || k === "cr-ac-non") { CR.reg.acompte = k === "cr-ac-oui"; crRend(); }
+    else if (k === "cr-ac-oui" || k === "cr-ac-non") { CR.reg = __reglesAcompte(CR.reg, k === "cr-ac-oui"); crRend(); }
     else if (k === "cr-av-plus") crAjoute();
     else if (k === "cr-prestas") { if (window.__ppGuide && window.__ppGuide.prestations) window.__ppGuide.prestations(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }); }
     else if (k === "retour-appli") { clearTimeout(crPrepare.t); crOublie(); PO.dansAppli = false; squelette(); rendu(); }
