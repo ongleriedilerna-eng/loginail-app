@@ -76,7 +76,7 @@ ${F} .fr-ligne>.fr-px{padding-right:16px;font:700 15.5px/1.25 LoginailTitre,"Gen
 ${F} .fr-ligne>.fr-rond{order:4;flex:1 0 100%;box-sizing:border-box;min-width:0;display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;height:52px!important;margin:0!important;padding:0 16px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:inset 0 1px 0 var(--n9-trait)!important;
   color:var(--n9-bleu)!important;font:500 15px Jost,sans-serif!important;text-align:left;cursor:pointer}
 ${F} .fr-ligne>.fr-rond svg{width:18px!important;height:18px!important;margin:0!important;stroke-width:2!important;flex:none}
-${F} .fr-ligne>.fr-rond:active{background:rgba(31,43,64,.04)!important}
+${F} .fr-ligne>.fr-rond:active{background:rgba(31,43,64,.04)!important;transform:none!important}
 /* 22/12 : « Fin à 10 h 30 », − et + 10 min : les mêmes boutons que la fidélité */
 ${F} .fr-tp{order:4;flex:1 0 100%;box-sizing:border-box;min-width:0;min-height:52px;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px;box-shadow:inset 0 1px 0 var(--n9-trait);font:400 15px Jost,sans-serif;color:var(--n9-nuit);cursor:default}
 ${F} .fr-tp>span{flex:1;min-width:0;font-variant-numeric:tabular-nums}
