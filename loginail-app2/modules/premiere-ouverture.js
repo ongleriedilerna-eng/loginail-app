@@ -521,7 +521,7 @@
     const im = CR.look && window.__siteDefile ? window.__siteDefile.img(CR.look, 1) : "";
     if (!c) { ap.innerHTML = `<div class="cr-vit"${im ? ` style="background:#EAF1F9 url(${im}) center/cover no-repeat"` : ""}><iframe src="${VIT()}" title="Ton site" tabindex="-1" loading="eager"></iframe></div>`; c = $(".cr-vit", ap);
       const f = $("iframe", c), taille = () => { if (!c.isConnected) return; const k = c.clientWidth / 390; f.style.height = Math.round(c.clientHeight / k) + "px"; f.style.transform = `scale(${k})`; };
-      taille(); requestAnimationFrame(taille); f.addEventListener("load", () => { crVitDit(); setTimeout(() => { crVitDit(); c.classList.add("pret"); }, 350); }); }
+      CR.taille = taille; taille(); requestAnimationFrame(taille); f.addEventListener("load", () => { crVitDit(); setTimeout(() => { crVitDit(); c.classList.add("pret"); }, 350); }); }
     crVitDit(); }
   function crVitDit() { if ($(".cr-mo", E)) return void crModele("nom"); const f = $(".cr-vit iframe", E); if (!f || !f.contentWindow) return;
     const v = ($("#cr-v", E) && ETS[CR.i].k === "nom" ? $("#cr-v", E).value : CR.b.nom) || "";
@@ -540,7 +540,46 @@
     if (CR.apY !== y) requestAnimationFrame(() => { inn.style.transform = `translateY(${-y}px)`; }); CR.apY = y; }
   const AP = { photos: "photo", prestas: "poses", contact: "tel", photo: "photo", poses: "poses", hor: "hor", adr: "adr", tel: "tel", ig: "ig", avis: "avis", acompte: "regles", regles: "regles", avant: "avant", nom: "nom" };
   const puces = (cle, val, lab) => `<div class="cr-gr">${lab ? `<span class="cr-lab">${lab}</span>` : ""}<div class="cr-ch">${CHOIX[cle].map(m => `<button class="${val === m ? "on" : ""}" data-cr-ch="${cle}" data-v="${m}">${m.replace(" avant", "")}</button>`).join("")}</div></div>`;
-  function crRend() { const e = ETS[CR.i], b = CR.b, q = $(".cr-q", E); if (!q) return;
+  /* 22/12 soir (Marie : « quand le clavier s'ouvre pour le nom de ton salon, l'image se met tout en haut et ça la coupe ») : la case était sous le clavier,
+     alors l'iPhone poussait toute la page vers le haut. Maintenant la page se range AU-DESSUS du clavier, dans le même mouvement : l'image rapetisse en restant entière,
+     la case et le bouton montent. Vaut pour toutes les étapes où elle écrit ; quand la place manque (adresse, contact, très petits iPhone), l'image s'efface le temps d'écrire.
+     La page prend sa place finale PENDANT le toucher (l'iPhone regarde alors où est la case : visible, il ne pousse rien), le glissement est joué juste après. */
+  const CK = { on: false, h: 0, vu: false, t: 0, H0: 0 };
+  const ckCase = t => !!(t && t.matches && t.matches('#E .po-cree .cr-q input:not([type="file"])'));
+  const ckPrevu = () => { let h = 0; try { h = +localStorage.getItem("loginail-clavier") || 0; } catch (e) {} return h > 150 && h < innerHeight * .65 ? h : Math.min(Math.round(innerHeight * .56), screen.height >= 800 ? 380 : 304); };
+  function ckRange(on, h, joue) { const p = $(".po-cree", E); CK.on = on; CK.h = h; if (!p) return;
+    const ap = $(".cr-ap", p), q = $(".cr-q", p), bas = $(".po-bas", p), titre = $(".cr-t", q), corps = q.querySelector(".cr-s ~ *") || q, L = [ap, q, bas].concat(titre ? [titre] : []), rep = [ap, corps, bas, titre], av = L.map((x, i) => rep[i].getBoundingClientRect()), avant = p.classList.contains("clav");
+    L.forEach(x => x.getAnimations && x.getAnimations().forEach(a => { if (a.id === "ck") a.cancel(); }));
+    p.classList.remove("clav", "clav-s"); ap.style.height = ap.style.top = "";
+    if (on) { const haut = ap.offsetTop; p.style.setProperty("--ck", h + "px"); p.classList.add("clav");
+      const place = p.clientHeight - h - haut - q.scrollHeight - bas.offsetHeight - 14;   /* ce qui reste pour l'image */
+      if (p.classList.contains("k-nom") && place >= 120) ap.style.height = Math.min(place, av[0].height || place) + "px";
+      else { p.classList.add("clav-s"); ap.style.top = haut + "px"; } p.scrollTop = 0; }
+    if (CR.taille) CR.taille(); if ($(".cr-mo", ap)) crVitDit();
+    if (!joue || RM() || !ap.animate) return;
+    let fait = false; const glisse = () => { if (fait || !p.isConnected || CK.on !== on) return; fait = true; const o = { duration: 320, easing: "cubic-bezier(.32,.72,0,1)" };
+      const ar = L.map((x, i) => rep[i].getBoundingClientRect());   /* la case mène le mouvement ; le titre rattrape la petite phrase qui s'efface */
+      L.forEach((x, i) => { const r = ar[i]; let k = null;
+        if (i) { const dy = av[i].top - r.top - (i === 3 ? av[1].top - ar[1].top : 0); if (Math.abs(dy) > 1) k = [{ transform: `translateY(${dy}px)` }, { transform: "none" }]; }
+        else if (p.classList.contains("clav-s")) k = avant ? null : [{ opacity: 1 }, { opacity: 0 }];
+        else if (p.classList.contains("k-nom") && r.height && Math.abs(av[0].height - r.height) > 1) k = [{ transform: `scale(${av[0].height / r.height})` }, { transform: "none" }];
+        else if (!on) k = [{ opacity: 0 }, { opacity: 1 }];
+        if (k) x.animate(k, o).id = "ck"; }); }; setTimeout(glisse, 0); requestAnimationFrame(glisse); }   /* au premier des deux : avant que la place finale ne soit dessinée */
+  /* très petits iPhone : la case touchée peut être plus bas que ce qui se voit, on fait défiler les questions (pas la page) */
+  function ckMontre(c) { const q = $(".cr-q", E), b = c && c.closest(".po-champ"); if (!q || !b) return; const d = b.offsetTop - q.offsetTop, y = Math.max(0, d + b.offsetHeight + 8 - q.clientHeight); if (y > q.scrollTop) q.scrollTop = y; else if (d - 40 < q.scrollTop) q.scrollTop = Math.max(0, d - 40); }
+  function ckFerme(joue) { clearTimeout(CK.t); if (CK.on) ckRange(false, 0, joue); CK.vu = false; }
+  E.addEventListener("focusin", ev => { if (!ckCase(ev.target) || !matchMedia("(hover:none)").matches) return; if (CK.on) return void ckMontre(ev.target);
+    CK.H0 = innerHeight; CK.vu = false; ckRange(true, ckPrevu(), true); ckMontre(ev.target);
+    clearTimeout(CK.t); CK.t = setTimeout(() => { if (CK.on && !CK.vu) ckFerme(true); }, 1200); });   /* clavier branché en vrai (iPad) : rien ne s'est ouvert, la page reprend sa place */
+  E.addEventListener("focusout", ev => { if (CK.on && ckCase(ev.target) && !ckCase(ev.relatedTarget)) setTimeout(() => { if (CK.on && !ckCase(document.activeElement)) ckFerme(true); }, 0); });
+  { const vv = window.visualViewport, suit = () => { if (!$(".po-cree", E) || !ckCase(document.activeElement) || !matchMedia("(hover:none)").matches) return;
+      if (CK.on && (scrollY > 0 || vv.offsetTop > .5)) scrollTo(0, 0);   /* garde-fou : la page ne reste jamais poussée */
+      const h = Math.round(innerHeight - vv.height), pris = CK.H0 && CK.H0 - innerHeight > 120;   /* pris : le téléphone a déjà raccourci la page lui-même */
+      if (h > 120 || pris) { CK.vu = true; const n = pris ? 0 : h; if (!pris) try { localStorage.setItem("loginail-clavier", n); } catch (e) {}
+        if (!CK.on || Math.abs(n - CK.h) > 3) { ckRange(true, n, true); ckMontre(document.activeElement); } }
+      else if (CK.on && CK.vu) ckFerme(true); };   /* clavier rangé sans quitter la case (Android) */
+    if (vv) { vv.addEventListener("resize", suit); vv.addEventListener("scroll", suit); } }
+  function crRend() { const e = ETS[CR.i], b = CR.b, q = $(".cr-q", E); if (!q) return; ckFerme(false);
     const pc = $(".po-cree", E); if (pc) pc.className = "po po-cree k-" + e.k + (CR.i === ETS.length - 1 ? " sv-attend-tous" : ""); crPrepare();
     $(".cr-prog span", E).textContent = `${CR.i + 1} sur ${ETS.length}`; $(".cr-prog b", E).style.width = ((CR.i + 1) / ETS.length * 100) + "%";
     const ok = $('[data-po="cr-ok"]', E), tard = $(".cr-tard", E); tard.hidden = !(e.tard || (e.k === "avis" && CR.avis === "oui"));
@@ -779,7 +818,12 @@ html #E .cr-vit iframe{position:absolute;left:0;top:0;width:390px;border:0;trans
 html #E .cr-vit.pret iframe{opacity:1}
 /* 22/12 : l'aperçu dans le look qu'elle avait devant elle */
 html #E .cr-vit.cr-mo{aspect-ratio:auto;flex:none;background:none}
-html #E .cr-ap{position:relative}
+html #E .cr-ap{position:relative;transform-origin:50% 0}
+/* le clavier est ouvert : tout tient au-dessus de lui (ckRange) */
+html #E .po-cree.clav{padding-bottom:calc(var(--ck,0px) + 10px)!important;overflow:hidden}
+html #E .po-cree.clav .cr-s,html #E .po-cree.clav .cr-tard{display:none}html #E .po-cree.clav .cr-t{margin-bottom:10px!important}@media (max-width:380px){html #E .po-cree.clav .cr-t{font-size:23px!important}}
+html #E .po-cree.clav .cr-q{flex:1 1 0}html #E .po-cree.clav .po-bas{padding-top:8px;margin-top:0}
+html #E .po-cree.clav-s .cr-q{margin-top:10px}html #E .po-cree.clav-s .cr-ap{position:absolute;left:20px;right:20px;margin:0;opacity:0;pointer-events:none}
 html #E .sp.sp-mo{background:#fff var(--mf) center top/cover;box-shadow:0 0 0 1px rgba(34,53,91,.06),0 22px 40px -24px rgba(34,53,91,.45)}
 html #E .sp.sp-mo .sp-haut{margin:14px 14px 0;border-radius:14px;box-shadow:0 0 0 2px #fff}html #E .sp.sp-mo .sp-carte{margin-top:10px;background:var(--mc)}
 html #E .sp.sp-mo .sp-nom{font-family:var(--mp),'Playfair Display',serif;font-weight:400;color:var(--mn)}html #E .sp.sp-mo .sp-et,html #E .sp.sp-mo .sp-et i{color:var(--mt)}html #E .sp.sp-mo .sp-res{background:var(--mb);color:var(--mbt)}
