@@ -142,7 +142,9 @@
       const w = NAV ? null : window.open("about:blank", "_blank");
       a.disabled = true; a.textContent = "Un instant…";
       try {
-        const { url } = await appelle({ action: "relier" });
+        /* 22/12 : « appli » dit au serveur que la page s'ouvre par-dessus l'appli iPhone : la page de retour de Stripe
+           (loginail.fr/encaisser.html) ferme alors la fenêtre (loginail://) au lieu d'ouvrir Loginail version internet dedans */
+        const { url } = await appelle(NAV ? { action: "relier", appli: true } : { action: "relier" });
         if (!/^https:\/\/([a-z0-9-]+\.)*stripe\.com\//.test(url || "")) throw new Error("adresse");
         if (NAV) {
           try { NAV.removeAllListeners?.(); NAV.addListener?.("browserFinished", () => { if (document.querySelector("[data-ac-bloc]")) lit(); }); } catch (e) {}
