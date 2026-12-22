@@ -109,8 +109,8 @@
   addEventListener("resize", () => { const R = E.querySelector('.vue.on[data-p="si"]>.sv'); if (R) { taille(R); R.querySelectorAll(".sf-c").forEach(c => { const f = c.querySelector("iframe"); if (f) f.style.transform = `scale(${(c.clientWidth / 393).toFixed(4)})`; }); } });
 
   /* ==================== l'Accueil ==================== */
-  const carteAcc = () => { const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d), la = !!CL.image("sur");
-    return `<section class="sv-acc${t.s ? " s" : ""}${la ? "" : " sv-attend-sur"}" data-cle="${esc(JSON.stringify([nom, e.d.fond || "", t.css || "", plus()]))}" aria-label="Ton site"><div class="sv-acc-f" aria-hidden="true">${image(t)}<i style="--voile:${t.v}"></i></div>
+  const carteAcc = () => { const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d);
+    return `<section class="sv-acc${t.s ? " s" : ""} sv-attend-sur" data-cle="${esc(JSON.stringify([nom, e.d.fond || "", t.css || "", plus()]))}" aria-label="Ton site"><div class="sv-acc-f" aria-hidden="true">${image(t)}<i style="--voile:${t.v}"></i></div>
       <button type="button" class="sv-acc-im" data-sv="monsite" aria-label="Voir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button>
       <div class="sv-acc-t"><b>Tes clientes ne le voient pas encore.</b><button type="button" class="sv-go" data-sv="go">Mettre mon site en ligne</button></div></section>`; };
   const poseAcc = () => { if (!VUES.acc || poseAcc.fait) return; poseAcc.fait = true; const acc0 = VUES.acc;
@@ -126,9 +126,10 @@
         [...v.childNodes].forEach(n => { if (n !== vieux) n.remove(); }); vieux.before(...avant); vieux.after(...apres); return true; } } }
   } catch (e) { console.error(e); } return gb0 ? gb0(v, h) : false; };
   /* dans la carte : le bas de sa photo et son nom, écrits comme sur son site (l'image est lisible par l'appli : on cherche où est son nom) */
-  function monteAcc() { const c = E.querySelector('.vue.on[data-p="acc"]>.sv-acc'); if (!c) return; const im = c.querySelector(".sv-acc-im"), html = CL.image("sur"); if (!html) { if (!c.classList.contains("sv-attend-sur")) c.classList.add("sv-attend-sur"); if (!c._demande) { c._demande = 1; CL.planifie(); } return; }
-    c.classList.remove("sv-attend-sur"); if (im._html === html) return; pose(im, html, 770, CL.etat().d.fond); const f = im.lastElementChild; if (!f || f.tagName !== "IFRAME") return;
-    const l0 = f.onload; f.onload = () => { let y = 330; const k = im.clientWidth / 393, H = im.clientHeight / k; try { const D = f.contentDocument, b = D.querySelector(".btn-res,.reserver,[class*=reserv],a.btn,button") , h = [...D.querySelectorAll("h1,h2")].find(x => x.offsetHeight && x.getBoundingClientRect().top > 60), r = (b && b.offsetHeight ? b : h).getBoundingClientRect(); y = r.bottom + 34 - H; } catch (e) {}
+  function monteAcc() { const c = E.querySelector('.vue.on[data-p="acc"]>.sv-acc'); if (!c) return; const im = c.querySelector(".sv-acc-im"), html = CL.image("sur"), quoi = localStorage.getItem("loginail-brouillon") || "";
+    /* pas encore d'image, ou son site a changé depuis (sans repasser par « Mon site ») : choisir-look.js la refait, seulement s'il le faut (.sv-attend-sur) */
+    if (c._demande !== quoi) { c._demande = quoi; CL.planifie(); } if (!html || im._html === html) return; pose(im, html, 770, CL.etat().d.fond); const f = im.lastElementChild; if (!f || f.tagName !== "IFRAME") return;
+    const l0 = f.onload; f.onload = () => { let y = 330; const k = im.clientWidth / 393, H = im.clientHeight / k; try { const D = f.contentDocument, b = D.querySelector(".btn-res,.reserver,[class*=reserv],a.btn,button") , h = [...D.querySelectorAll("h1,h2")].find(x => x.offsetHeight && x.getBoundingClientRect().top > 60), r = (b && b.offsetHeight ? b : h).getBoundingClientRect(); y = r.bottom + 22 - H; } catch (e) {}
       y = Math.max(0, Math.min(770 - H, y)); f.style.transform = `scale(${k.toFixed(4)}) translateY(${(-y).toFixed(1)}px)`; l0(); }; }
 
   /* ==================== « J'ai fini » : son site devient la carte ==================== */
