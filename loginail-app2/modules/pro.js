@@ -377,5 +377,5 @@
 
   /* un renouvellement arrive pendant que l'appli est ouverte : on le passe au serveur */
   try { const np = NP(); if (np && np.addListener) np.addListener("transactionUpdated", t => { if (S.user && t && estLoginail(t.productIdentifier) && t.jwsRepresentation) envoie([t.jwsRepresentation]).then(() => lisLigne()).catch(() => {}); }); } catch (e) {}
-  window.LP_PRO = { est, ouvre: ecranPro, _ligne: l => { P.ligne = l; P.lu = P.charge = true; } };   /* _ligne : pour les essais automatiques seulement */
+  window.LP_PRO = { est, prix, essai: essaiPossible, ouvre: ecranPro, _ligne: l => { P.ligne = l; P.lu = P.charge = true; } };   /* _ligne : pour les essais automatiques seulement */
 })();

@@ -305,6 +305,8 @@ html.v9 #E .av-b .v9-billet svg{width:9px;height:9px}
     barreRaf = 0;
     const v = E.querySelector(':scope>.vue.on[data-p="si"]'), ph = v && v.querySelector(":scope>.v9-photo:not(.sans)");
     let x = "foncee";
+    const sv = v && v.querySelector(":scope>.sv:not([hidden])");   /* 22/12 : son site en grand (site-a-toi.js) : l'heure en blanc sur un look sombre */
+    if (sv && sv.classList.contains("sf-sombre") && !E.classList.contains("fe") && v.scrollTop < 60) { const el = document.elementFromPoint(innerWidth / 2, 6); if (el && v.contains(el)) x = "blanche"; }
     if (ph && !E.classList.contains("fe") && v.scrollTop < 260) { const el = document.elementFromPoint(innerWidth / 2, 6); if (el && v.contains(el)) x = "blanche"; }
     if (document.documentElement.dataset.v9Barre === x) return;
     document.documentElement.dataset.v9Barre = x;

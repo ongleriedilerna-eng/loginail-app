@@ -36,14 +36,17 @@
   const N = LOOKS.length, PERSP = 1100;
   const slug = n => n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const borne = (x, a, b) => Math.max(a, Math.min(b, x));
-  const tour = d => ((d % N) + N + N / 2) % N - N / 2;   /* l'écart le plus court entre deux looks, quand on tourne en rond */
   /* où poser les 3 charms autour de la carte de devant : [x, y (en cartes), taille, inclinaison] */
   const PLACES = [[-.55, -.3, .36, -14], [.56, -.04, .32, 12], [-.5, .3, .3, 9]];
   /* L'appli REDESSINE « Mon site » à chaque changement d'onglet et à chaque rendu() : ce qui doit durer est ici, pas dans l'écran.
      touche : elle a déjà fait glisser pendant cette ouverture de l'appli (on n'avance plus tout seul) · ici : le look resté devant (on le retrouve en revenant)
      · deja : l'écran a déjà été montré une fois (l'arrivée ne se rejoue pas, rien ne clignote quand l'appli redessine) */
-  let touche = false, ici = 0, deja = false, auto = 0, courant = null;
-  addEventListener("resize", () => { if (courant) courant(); });
+  /* 22/12 (retour de Lylian) : la même rangée sert aussi à « Mon site » quand elle A un site mais pas Loginail Plus (site-a-toi.js), avec SON site dans chaque
+     carte. o = { sel (où est la rangée), looks (les cartes : { n, s, v, c }), avance (seule, avant le 1er toucher), devant(l, R) (celui de devant change),
+     va(R, l) (toucher celui de devant), repos(R, i) (la rangée vient de s'arrêter), touche, ici, deja, auto, courant } */
+  const BASE = { sel: ".po.sf", looks: LOOKS, avance: true, devant: l => { window.__siteLook = l.n; }, va: R => { const b = R.querySelector('.po-btn[data-po="site-creer"]'); if (b) b.click(); }, touche: false, ici: 0, deja: false, auto: 0, courant: null };
+  const rangees = [BASE];
+  addEventListener("resize", () => rangees.forEach(o => { if (o.courant) o.courant(); }));
 
   const scene = () => `<div class="sd-scene sf-scene"><div class="sf-deck" role="group" aria-label="Les looks tout prêts, à faire glisser">${
     LOOKS.map((l, i) => `<div class="sf-c" data-i="${i}"><img src="${D}${slug(l.n)}.webp" alt="Look ${l.n}" draggable="false" decoding="async"></div>`).join("")}
@@ -52,18 +55,21 @@
   const fond = () => `<div class="sf-amb" aria-hidden="true">${LOOKS.map(l => `<img src="${D}${slug(l.n)}-flou.webp" alt="" draggable="false">`).join("")}<i class="sf-v1"></i><i class="sf-v2"></i></div>`;
 
   /* ---------- la rangée : une seule position p (en looks), tout le reste en découle ---------- */
-  function monte() {
-    const deck = [...E.querySelectorAll(".sf .sf-deck")].find(d => !d.dataset.ok), R = deck && deck.closest(".sf"); if (!deck) return; deck.dataset.ok = "1";
+  const aMonter = o => [...E.querySelectorAll(o.sel + " .sf-deck")].find(d => !d.dataset.ok);
+  function monte(o) {
+    o = o && o.looks ? o : BASE; if (!rangees.includes(o)) rangees.push(o);
+    const deck = aMonter(o), R = deck && deck.closest(".sf"); if (!deck) return; deck.dataset.ok = "1";
+    const L = o.looks, N = L.length, tour = d => ((d % N) + N + N / 2) % N - N / 2;   /* l'écart le plus court entre deux looks, quand on tourne en rond */
     const C = [...deck.querySelectorAll(".sf-c")], A = [...R.querySelectorAll(".sf-amb img")], CH = [...deck.querySelectorAll(".sf-ch")], nom = deck.querySelector(".sf-nom span");
-    const neuf = !deja; deja = true; clearInterval(auto);
-    let p = neuf && !doux.matches ? ici - 0.9 : ici, v = 0, cible = ici, raf = 0, G = null, devant = -1, RES = .62, AMO = 1;
+    const neuf = !o.deja; o.deja = true; clearInterval(o.auto);
+    let p = neuf && !doux.matches ? o.ici - 0.9 : o.ici, v = 0, cible = o.ici, raf = 0, G = null, devant = -1, RES = .62, AMO = 1;
     let cw = 200, ch = 430, pas = 100;
     const vivant = () => deck.isConnected, FV = A.map(() => null), CV = C.map(() => null), CZ = C.map(() => null), CO = C.map(() => null);   /* ce qui est déjà écrit : on ne réécrit que ce qui change */
     /* les tailles : lues une fois (et quand l'écran change), jamais à chaque image */
-    const mesure = () => { cw = C[0].offsetWidth || 200; ch = C[0].offsetHeight || 430; pas = Math.min(cw * .8, (deck.clientWidth || 390) * .5);
+    const mesure = () => { cw = C[0].offsetWidth || 200; ch = C[0].offsetHeight || 430; pas = Math.min(cw * (o.ecart || .8), (deck.clientWidth || 390) * (o.ecart ? .62 : .5));
       CH.forEach((x, k) => { const P = PLACES[k]; x.style.width = x.style.height = (cw * P[2]).toFixed(0) + "px"; x.style.left = `calc(50% + ${(cw * P[0]).toFixed(0)}px)`; x.style.top = `calc(50% + ${(ch * P[1]).toFixed(0)}px)`; x.style.setProperty("--r", P[3] + "deg"); }); };
     /* sous la barre du bas : même place, même arrondi (mesurés sur la vraie barre) */
-    const sousBarre = () => { const nav = E.querySelector(":scope>nav.ong") || E.querySelector("nav.ong"), amb = R.querySelector(".sf-amb"); if (!nav || !amb) return; let b = amb.querySelector(".sf-sb"); if (!b) { b = document.createElement("div"); b.className = "sf-sb"; amb.appendChild(b); }
+    const sousBarre = () => { const nav = E.querySelector(":scope>nav.ong") || E.querySelector("nav.ong"), amb = R.querySelector(".sf-amb"); if (!nav || !amb || o.sansBarre) return; let b = amb.querySelector(".sf-sb"); if (!b) { b = document.createElement("div"); b.className = "sf-sb"; amb.appendChild(b); }
       const rn = nav.getBoundingClientRect(), ra = amb.getBoundingClientRect(), k = ra.width / amb.offsetWidth || 1;
       b.style.left = ((rn.left - ra.left) / k).toFixed(1) + "px"; b.style.top = ((rn.top - ra.top) / k).toFixed(1) + "px"; b.style.width = (rn.width / k).toFixed(1) + "px"; b.style.height = (rn.height / k).toFixed(1) + "px"; b.style.borderRadius = getComputedStyle(nav).borderRadius; };
 
@@ -82,25 +88,25 @@
         if (vu) { A[i].style.opacity = o.toFixed(3); A[i].style.zIndex = i === id ? 2 : 1; } }
       /* le look de devant : son nom, la couleur des textes, ses charms */
       const n = ((Math.round(p) % N) + N) % N;
-      if (n !== devant) { devant = n; window.__siteLook = LOOKS[n].n; nom.textContent = LOOKS[n].n; R.classList.toggle("sf-sombre", !!LOOKS[n].s); R.style.setProperty("--voile", LOOKS[n].v || 0);
-        CH.forEach((x, k) => { const c = LOOKS[n].c[k]; x.style.backgroundImage = c ? `url(${D}charms/${c}.webp)` : "none"; x.dataset.la = c ? "1" : ""; }); }
+      if (n !== devant) { devant = n; nom.textContent = L[n].n; R.classList.toggle("sf-sombre", !!L[n].s); R.style.setProperty("--voile", L[n].v || 0); o.devant(L[n], R, n);
+        CH.forEach((x, k) => { const c = (L[n].c || [])[k]; x.style.backgroundImage = c ? `url(${D}charms/${c}.webp)` : "none"; x.dataset.la = c ? "1" : ""; }); }
       /* les charms tiennent à la carte de devant : ils se posent quand elle est en place, ils s'effacent dès qu'elle part */
       const pres = Math.abs(p - Math.round(p)) < .16;
       CH.forEach(x => { const vu = pres && !!x.dataset.la; if (x.classList.contains("sf-vu") !== vu) x.classList.toggle("sf-vu", vu); });
     }
 
     /* le ressort (réponse RES en secondes, amortissement AMO : 1 = sans rebond) ; il repart toujours de la position et de la vitesse du moment */
-    function anime(vers, v0, res, amo) { cible = vers; ici = ((Math.round(vers) % N) + N) % N; if (v0 != null) v = v0; RES = res || .42; AMO = amo || .82; deck.dataset.repos = "0"; if (raf) return; let t0 = 0;
+    function anime(vers, v0, res, amo) { cible = vers; o.ici = ((Math.round(vers) % N) + N) % N; if (v0 != null) v = v0; RES = res || .42; AMO = amo || .82; deck.dataset.repos = "0"; if (raf) return; let t0 = 0;
       const img = t => { if (!vivant()) { raf = 0; return; } let dt = t0 ? Math.min(.1, Math.max(.001, (t - t0) / 1000)) : 1 / 60; t0 = t;
         /* le ressort avance au vrai temps, par petits pas : sur un téléphone qui rame un instant, il saute des images mais ne ralentit pas */
         for (const w = 2 * Math.PI / RES; dt > 0; dt -= 1 / 120) { const h = Math.min(dt, 1 / 120); v += (-w * w * (p - cible) - 2 * AMO * w * v) * h; p += v * h; }
-        if (Math.abs(p - cible) < .002 && Math.abs(v) < .02) { p = cible; v = 0; raf = 0; pose(); deck.dataset.repos = "1"; return; }
+        if (Math.abs(p - cible) < .002 && Math.abs(v) < .02) { p = cible; v = 0; raf = 0; pose(); deck.dataset.repos = "1"; if (o.repos) o.repos(R, o.ici); return; }
         pose(); raf = requestAnimationFrame(img); };
       raf = requestAnimationFrame(img); }
     const arrete = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
 
     /* le doigt */
-    deck.addEventListener("pointerdown", e => { if (e.button) return; touche = true; clearInterval(auto);
+    deck.addEventListener("pointerdown", e => { if (e.button) return; o.touche = true; clearInterval(o.auto);
       arrete();   /* rattrapée en plein mouvement : elle reste où elle est, sous le doigt */
       G = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: p, h: [[e.timeStamp, e.clientX]], sens: 0, c: e.target.closest(".sf-c"), bouge: Math.abs(v) > .6 }; deck.dataset.repos = "0"; });
     deck.addEventListener("pointermove", e => { if (!G || e.pointerId !== G.id) return; const dx = e.clientX - G.x0, dy = e.clientY - G.y0;
@@ -116,24 +122,25 @@
         anime(but, vl, doux.matches ? .3 : .42, doux.matches ? 1 : .82); return; }
       if (g.sens === 0 && !g.bouge && g.c && e.type === "pointerup") { const d = Math.round(tour(+g.c.dataset.i - p));
         if (d) anime(Math.round(p) + d, 0, .45, 1);   /* un look de côté : il vient devant, sans rebond (elle n'a rien lancé) */
-        else { const b = R.querySelector('.po-btn[data-po="site-creer"]'); if (b) b.click(); } return; }   /* celui de devant : on y va */
+        else o.va(R, L[o.ici]); return; }   /* celui de devant : on y va */
       anime(Math.round(p), 0, .4, 1); };
     deck.addEventListener("pointerup", lache); deck.addEventListener("pointercancel", lache);
     ["touchstart", "touchmove"].forEach(k => deck.addEventListener(k, e => e.stopPropagation(), { passive: true }));   /* aucun autre geste de l'appli ne s'en mêle */
-    courant = () => { if (!vivant()) { courant = null; return; } mesure(); pose(); sousBarre(); };   /* l'écran tourne ou change de taille */
+    o.courant = () => { if (!vivant()) { o.courant = null; return; } mesure(); pose(); sousBarre(); };   /* l'écran tourne ou change de taille */
 
     /* la 1re fois : la rangée arrive en glissant. Ensuite (retour sur l'onglet, écran redessiné par l'appli) : tout est en place dès la 1re image, sans rien rejouer */
     deck.dataset.repos = "1"; if (!neuf) R.classList.add("sf-net", "sf-la");
-    mesure(); pose(); sousBarre(); setTimeout(() => { if (courant && vivant()) courant(); }, 600);
-    if (neuf) requestAnimationFrame(() => { R.classList.add("sf-la"); if (!doux.matches) anime(ici, 0, .7, 1); });
+    mesure(); pose(); sousBarre(); setTimeout(() => { if (o.courant && vivant()) o.courant(); }, 600);
+    if (neuf) requestAnimationFrame(() => { R.classList.add("sf-la"); if (!doux.matches) anime(o.ici, 0, .7, 1); });
     else requestAnimationFrame(() => requestAnimationFrame(() => R.classList.remove("sf-net")));
     /* elle avance toute seule tant qu'elle n'a pas touché */
-    if (!touche && !doux.matches) auto = setInterval(() => { if (!vivant() || touche) return clearInterval(auto); if (!document.hidden && !G) anime(Math.round(p) + 1, null, .85, 1); }, 2600);
+    if (o.avance && !o.touche && !doux.matches) o.auto = setInterval(() => { if (!vivant() || o.touche) return clearInterval(o.auto); if (!document.hidden && !G) anime(Math.round(p) + 1, null, .85, 1); }, 2600);
+    o.pose = () => { if (vivant()) { devant = -1; pose(); } };   /* une carte a changé (nom, « sur ton site ») : on réécrit celui de devant */
   }
 
   /* dès que l'écran est posé (avant même la prochaine image) : seulement s'il a déjà sa taille, sinon monte() s'en charge juste après */
-  const tot = () => { const d = [...E.querySelectorAll(".sf .sf-deck")].find(d => !d.dataset.ok); if (d && d.clientWidth) monte(); };
-  window.__siteDefile = { fond, scene, monte, tot, looks: () => LOOKS.map(l => l.n), ton: n => { const l = LOOKS.find(x => x.n === n); return l ? { s: !!l.s, v: l.v || 0 } : null; }, img: (n, flou) => D + slug(n) + (flou ? "-flou" : "") + ".webp" };
+  const tot = o => { o = o && o.looks ? o : BASE; const d = aMonter(o); if (d && d.clientWidth) monte(o); };
+  window.__siteDefile = { fond, scene, monte, tot, looks: () => LOOKS.map(l => l.n), ton: n => { const l = LOOKS.find(x => x.n === n); return l ? { s: !!l.s, v: l.v || 0 } : null; }, img: (n, flou) => D + slug(n) + (flou ? "-flou" : "") + ".webp", charms: n => (LOOKS.find(x => x.n === n) || { c: [] }).c };
 
   /* une nouvelle pro sans site : la 1re image arrive pendant qu'elle regarde son Accueil (l'onglet s'ouvre sans carte blanche) */
   setTimeout(() => { try { if (typeof S !== "undefined" && S.user && !S.site) [0, 1, N - 1].forEach(i => { new Image().src = D + slug(LOOKS[i].n) + ".webp"; new Image().src = D + slug(LOOKS[i].n) + "-flou.webp"; }); } catch (e) {} }, 5000);

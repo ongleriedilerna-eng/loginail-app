@@ -1183,6 +1183,10 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     try { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (e) { console.error(e); } finally { window.__pasSync = 0; }
     note({ erreur: "", fait: 1 });
     if (S.pret) {   /* déjà abonnée (Mon site, sans site) : on range son site tout de suite */
+      /* 22/12 (Marie, retour de Lylian : « on n'a pas d'effet waouh […] son site, il y est plus ») : son site ne quitte plus l'écran, il devient la grande carte (site-a-toi.js) ;
+         on le range pendant qu'elle le regarde */
+      if (window.__siteMoi) return void window.__siteMoi.moment({ ecran: E.querySelector(".po-prep"), br: b, teinte: m.data.teinte, range: async () => { await rangeBrouillonOublie(S.user, b); oublie(); await chargeTout(); },
+        fini: x => { if (x) console.error(x); else { PO.dansAppli = false; S.onglet = "si"; } squelette(); rendu(); if (x) dit("Oups, ton site n’a pas pu se ranger. Réessaie."); } });
       E.querySelector(".po-prep").insertAdjacentHTML("beforeend", '<div class="po-range" role="status"><i></i>Je range ton site…</div>');
       try { await rangeBrouillonOublie(S.user, b); oublie(); await chargeTout(); PO.dansAppli = false; S.onglet = "si"; squelette(); rendu(); dit("Ton site est prêt"); }
       catch (x) { console.error(x); squelette(); rendu(); dit("Oups, ton site n’a pas pu se ranger. Réessaie."); }

@@ -1,0 +1,228 @@
+/* 22/12 (Marie, retour de Lylian) — TANT QU'ELLE N'A PAS MIS SON SITE EN LIGNE : SON SITE, EN GRAND, PARTOUT.
+   Marie : « quand j'appuie sur C'est enregistré, c'est nul. On n'a pas d'effet waouh, son site, il y est plus. Il y a juste Mettre mon site en ligne avec le
+   petit Plus comme ça. Ça donne pas envie de cliquer […] dans Accueil, au lieu de mettre Ton site pour Noël […] il y ait son site […] faut qu'elle y pense […]
+   Et quand je suis dans Mon site, quand il est payé, c'est bon. Mais quand il n'est pas payé, il faut qu'il y ait vraiment un moyen pour qu'elle voie son look,
+   ou qu'elle voie tous les looks qu'il y a, et surtout qu'elle voie son site […] Le but, c'est quand même qu'elle finisse par acheter. »
+
+   UNE SEULE IDÉE : son site ne quitte plus jamais l'écran. Le défilé des looks (D391, validé : « Oui, on garde ») continue, mais avec SON site dans chaque carte.
+   1) « J'ai fini » dans Personnaliser → son site (le vrai, vivant) rétrécit et devient la grande carte du milieu ; tout l'écran prend la couleur de son look ;
+      un reflet de vernis passe une fois ; « Regarde-moi ça. » ; « Mettre mon site en ligne » ; « Plus tard ».
+   2) « Mon site » (brouillon) → la même carte, au même endroit ; à gauche et à droite, SON site dans les autres looks (sa photo, son nom) ; elle fait glisser.
+      Sur son look : « Mettre mon site en ligne ». Sur un autre : « Essayer ce look » (la fenêtre qui existe déjà : son vrai site qui bouge, « Le mettre sur mon site »).
+   3) Accueil → son site à la place de « Ton site pour Noël » (qui revient quand son site est en ligne).
+   Dès que son site est en ligne : rien de tout ça, « Mon site » comme avant (D289, D340, D392).
+
+   Change D340 (18/12, « La 1, la ligne ») SEULEMENT en brouillon : la ligne blanche « Mettre mon site en ligne [Plus] » devient un vrai bouton, à la taille de
+   « Créer mon site » (pas le gros bouton de 66 px qu'elle avait trouvé « énorme »), sous son site.
+   LES IMAGES : celles de « Choisir mon look » (choisir-look.js : le premier écran de SON site, figé, gardé dans le téléphone). En attendant une image : la couleur
+   du look et son nom, jamais le salon d'une autre. LE GESTE : la rangée du défilé (site-defile.js), la même.
+   Pas de vibration (jamais demandée ici). « Réduire les animations » : fondus, rien ne rétrécit, pas de reflet. */
+(function () {
+  "use strict";
+  if (typeof VUES === "undefined" || !VUES.si || !window.__siteDefile || !window.__choisirLook) return;
+  const DF = window.__siteDefile, CL = window.__choisirLook, doux = matchMedia("(prefers-reduced-motion: reduce)");
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ---------- la couleur de l'écran : le fond choisi dit de quel look il vient ---------- */
+  const FOND = { "Rayures roses": "Gelée rose", "Nuages qui passent": "Tête dans les nuages", "Reflets disco": "Cyber disco", "Léopard rose": "Léopard rose", "Rayures citron": "Été au Brésil",
+    "Nacre irisée": "Princesse nacrée", "Cœurs de verre": "Baladeur rose", "Marbrure holographique irisée scintillante": "Tropical holo", "Muguet et nœuds marine": "Piercings marine",
+    "Boules disco sur velours": "Disco cerisier", "Coquillages et perles": "Sirène gothique", "Bisous rouges": "Saint-Valentin", "Dentelle noire": "Halloween", "Mer et soleil": "Été",
+    "Printemps": "Printemps", "Tricot rouge et menthe": "Noël" };
+  /* 1 = fond sombre (textes blancs) ; sinon le voile blanc qui laisse lire les textes (0 = aucun) */
+  const SOMBRE = { "Cyber disco": 1, "Disco cerisier": 1, "Noël": 1, "Halloween": 1 };
+  const VOILE = { "Léopard rose": .5, "Princesse nacrée": .3, "Baladeur rose": .3, "Tropical holo": .45, "Piercings marine": .4, "Été": .35 };
+  const VIDE = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+  /* un fond choisi par elle (plus de 100) : sa couleur moyenne, lue sur son site (dans l'image figée, ou envoyée par Personnaliser à « J'ai fini ») et retenue ici */
+  const KT = "loginail-teintes"; let TE = {}; try { TE = JSON.parse(localStorage.getItem(KT) || "{}") || {}; } catch (e) {}
+  const RGB = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/g;
+  const retiens = (fond, x) => { if (!fond || FOND[fond] || !x || typeof x.c !== "string") return false; const g = typeof x.g === "string" && /^(repeating-)?(linear|radial|conic)-gradient\([\w\s(),.%#-]+\)$/.test(x.g) ? x.g : "", l = [...(g || x.c).matchAll(RGB)].map(m => [+m[1], +m[2], +m[3]]); if (!l.length) return false;
+    const c = [0, 1, 2].map(i => Math.round(l.reduce((a, k) => a + k[i], 0) / l.length)), n = { c, g }; if (JSON.stringify(TE[fond]) === JSON.stringify(n)) return false;
+    delete TE[fond]; TE[fond] = n; const k = Object.keys(TE); if (k.length > 20) delete TE[k[0]]; try { localStorage.setItem(KT, JSON.stringify(TE)); } catch (e) {} return true; };
+  const deLaCouleur = x => { const [r, g, b] = x.c, L = .3 * r + .59 * g + .11 * b, cl = x.c.map(v => Math.round(v + (255 - v) * .34)); return { n: "", s: L < 135 ? 1 : 0, v: L < 135 ? 0 : L < 200 ? .4 : .1, img: VIDE, css: `background:${x.g || `linear-gradient(170deg,rgb(${cl}),rgb(${x.c}))`}` }; };
+  const teinte = (b, fond) => b ? { n: b, s: SOMBRE[b] || 0, v: VOILE[b] || 0, img: DF.img(b, true) } : TE[fond] ? deLaCouleur(TE[fond]) : { n: "", s: 0, v: 0, img: VIDE };
+  const image = t => `<img src="${t.img}" alt="" draggable="false"${t.n ? "" : t.css ? ` style="${esc(t.css)}"` : ' class="sv-neutre"'}>`;
+
+  /* ---------- où elle en est ---------- */
+  const brouillonSeul = () => !!(typeof S === "object" && S && S.site && !S.site.en_ligne);
+  const plus = () => { try { return !!(window.LP_PRO && LP_PRO.est()); } catch (e) { return false; } };
+  /* le prix vient d'Apple (LP_PRO), jamais écrit en dur ici */
+  const prixTxt = () => { try { if (plus()) return "Il devient visible tout de suite."; return LP_PRO.essai() ? `7 jours gratuits, puis ${LP_PRO.prix()} par mois. Sans engagement.` : `${LP_PRO.prix()} par mois. Sans engagement.`; } catch (e) { return ""; } };
+  const nomSalon = d => (d && d.nom) || (S.site && S.site.donnees && S.site.donnees.nom) || "Mon site";
+
+  /* ---------- les cartes : son look d'abord, puis tout ce que « Choisir mon look » lui montre ---------- */
+  const cartes = () => { const e = CL.etat(), d = e.d || {};
+    const une = (k, cle, n, b, o, fond) => { const t = teinte(b, fond); return { k, fond, cle, n, s: t.s, v: t.v, t, c: k === "pret" ? DF.charms(b) : [], o }; };
+    const L = [une("sur", "sur", e.nom || "Ton look", FOND[d.fond] || (d.fond ? "" : e.base) || "", { k: "sur" }, d.fond)];
+    CL.liste(e).forEach(x => { if (x.k === "pret") L.push(une("pret", "pret:" + x.n, x.n, x.n, { k: "pret", n: x.n }));
+      else { const g = e.looks.find(l => l.id === x.id), f = g && g.s && g.s.fond; L.push(une("moi", "moi:" + x.id, x.t || "Mon look", FOND[f] || (f ? "" : x.base) || "", { k: "moi", id: x.id }, f)); } });
+    return L; };
+
+  /* le bouton qui met en ligne : le chemin qui existe déjà (data-pro-ligne, pro.js) : « Mes horaires » d'abord s'il n'y en a pas, puis Loginail Plus ;
+     déjà abonnée : la fenêtre qui le met en ligne */
+  const lance = () => { const v = E.querySelector(".vue.on"); if (!v) return; const w = document.createElement("div"); w.hidden = true; w.innerHTML = "<i data-pro-ligne></i>"; v.appendChild(w); w.firstChild.click(); w.remove(); };
+
+  /* ---------- son image dans une carte : la nouvelle passe par-dessus l'ancienne, puis l'ancienne part ---------- */
+  const redessine = () => setTimeout(() => { if (S.onglet === "si" || S.onglet === "acc") rendu(); }, 400);
+  function pose(ou, html, L, fond) { const w = ou.clientWidth; if (!w || !html || ou._html === html) return; ou._html = html;
+    const v = document.createElement("iframe"), vieux = [...ou.querySelectorAll(":scope>iframe")]; v.className = "sv-if"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.title = "Ton site"; v.setAttribute("sandbox", "allow-same-origin");
+    v.style.transform = `scale(${(w / 393).toFixed(4)})`; if (L) v.style.height = L + "px";
+    v.onload = () => { if (fond && !FOND[fond]) try { const t = v.contentDocument.querySelector(".f100 .tuile"), s = v.contentWindow.getComputedStyle(t); if (retiens(fond, { c: s.backgroundColor, g: /url\(/.test(s.backgroundImage) ? "" : s.backgroundImage })) redessine(); } catch (e) {}
+      v.classList.add("vu"); ou.classList.add("sv-la"); setTimeout(() => vieux.forEach(x => x.remove()), 320); };
+    v.srcdoc = html; ou.appendChild(v); }
+
+  /* ==================== Mon site ==================== */
+  const O = { sel: ".vue.on>.sv", looks: [], avance: false, sansBarre: true, ecart: .93, touche: false, ici: 0, deja: false, auto: 0, courant: null,
+    devant(l, R) { const n = R.querySelector(".sf-nom span"), b = R.querySelector(".sv-go"), p = R.querySelector(".sv-prix"); n.innerHTML = esc(l.n) + (l.k === "sur" ? "<small>Sur ton site</small>" : ""); R.dataset.autre = l.k === "sur" ? "" : "1";
+      const t = l.k === "sur" ? "Mettre mon site en ligne" : "Essayer ce look", q = l.k === "sur" ? prixTxt() : "Rien ne change tant que tu ne dis pas oui."; if (b.textContent !== t) b.textContent = t; if (p.textContent !== q) p.textContent = q; },
+    va(R, l) { if (!l) return; if (l.k !== "sur") return CL.apercu(l.o); const vo = R.parentNode.querySelector(".v-apercu .vf-voir"); if (vo) vo.click(); },
+    repos(R) { habille(R); CL.planifie(); } };
+  /* quelles images fabriquer d'abord : celles qu'elle a sous les yeux (choisir-look.js) */
+  window.__svRang = k => { const i = O.looks.findIndex(l => l.cle === k), N = O.looks.length; if (i < 0) return 99; const d = Math.abs(i - O.ici); return Math.min(d, N - d); };
+  /* son site dans les cartes proches (3 de chaque côté) ; les autres rendent leur place (le téléphone ne doit pas s'essouffler) */
+  function habille(R) { const C = [...R.querySelectorAll(".sf-c")], N = C.length;
+    C.forEach((c, i) => { const d = Math.min(Math.abs(i - O.ici), N - Math.abs(i - O.ici)), l = O.looks[i]; if (!l) return;
+      if (d > 4) { if (c._html) { c._html = ""; c.classList.remove("sv-la"); c.querySelectorAll("iframe").forEach(x => x.remove()); } return; }
+      if (d <= 3) pose(c, CL.image(l.cle), 0, l.fond); }); }
+
+  const cle = (L, nom) => JSON.stringify([nom, L.map(l => [l.cle, l.n, l.t.n || l.t.css || ""])]);
+  const hero = () => { const L = cartes(), nom = nomSalon(CL.etat().d);
+    return `<section class="sv sf" data-cle="${esc(cle(L, nom))}" aria-label="Ton site"><div class="sf-amb" aria-hidden="true">${L.map(l => image(l.t)).join("")}<i class="sf-v1"></i><i class="sf-v2"></i></div>
+      <h1 class="sv-h">${esc(nom)}</h1><p class="sv-p">Toi seule le vois pour l’instant.</p>
+      <div class="sd-scene sf-scene"><div class="sf-deck" role="group" aria-label="Ton site dans chaque look, à faire glisser">${L.map((l, i) => `<div class="sf-c" data-i="${i}">${image(l.t)}<b class="sv-nom${l.s ? " s" : ""}">${esc(nom)}</b></div>`).join("")}
+        <span class="sf-ch" data-k="0"></span><span class="sf-ch" data-k="1"></span><span class="sf-ch" data-k="2"></span><div class="sf-nom" aria-live="polite"><span></span></div></div></div>
+      <div class="sv-bas"><button type="button" class="sv-go" data-sv="go">Mettre mon site en ligne</button><p class="sv-prix"></p></div></section>`; };
+
+  const si0 = VUES.si;
+  VUES.si = () => { const h = si0(); if (!brouillonSeul() || !h || h.indexOf("v-haut-si") < 0) return h;
+    try { const t = document.createElement("template"); t.innerHTML = h; const f = t.content, haut = f.querySelector(".v-haut-si"); if (!haut) return h;
+      f.querySelectorAll(".v9-photo").forEach(x => x.remove()); haut.classList.add("sv-cache"); haut.setAttribute("aria-hidden", "true"); haut.insertAdjacentHTML("beforebegin", hero()); return t.innerHTML;
+    } catch (e) { console.error(e); return h; } };
+
+  /* la hauteur : du haut de l'écran jusqu'à la barre du bas ; ce qui suit (Choisir mon look, Mes réservations…) commence juste dessous */
+  function taille(R) { const v = R.closest(".vue"), nav = E.querySelector(":scope>nav.ong") || E.querySelector("nav.ong"); if (!v || !v.offsetWidth) return; const k = v.getBoundingClientRect().width / v.offsetWidth || 1, cs = getComputedStyle(v);
+    const bas = nav ? (nav.getBoundingClientRect().top - v.getBoundingClientRect().top) / k : v.clientHeight - 90;
+    R.style.margin = `-${cs.paddingTop} -${cs.paddingRight} 0 -${cs.paddingLeft}`; R.style.height = Math.max(440, Math.round(bas - 8)) + "px"; }
+  let der = "";
+  function monteSi() { const R = E.querySelector('.vue.on[data-p="si"]>.sv'); if (!R) return;
+    if (R.querySelector(".sf-deck:not([data-ok])")) { const L = cartes(), s = L[0].n + "|" + L[0].t.n; if (der && der !== s) O.ici = 0; der = s; if (O.ici >= L.length) O.ici = 0; O.looks = L; taille(R); DF.monte(O); habille(R); CL.planifie(); }
+    else { const p = R.querySelector(".sv-prix"); if (p && !R.dataset.autre) { const q = prixTxt(); if (p.textContent !== q) p.textContent = q; } } }
+  addEventListener("resize", () => { const R = E.querySelector('.vue.on[data-p="si"]>.sv'); if (R) { taille(R); R.querySelectorAll(".sf-c").forEach(c => { const f = c.querySelector("iframe"); if (f) f.style.transform = `scale(${(c.clientWidth / 393).toFixed(4)})`; }); } });
+
+  /* ==================== l'Accueil ==================== */
+  const carteAcc = () => { const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d), la = !!CL.image("sur");
+    return `<section class="sv-acc${t.s ? " s" : ""}${la ? "" : " sv-attend-sur"}" data-cle="${esc(JSON.stringify([nom, e.d.fond || "", t.css || "", plus()]))}" aria-label="Ton site"><div class="sv-acc-f" aria-hidden="true">${image(t)}<i style="--voile:${t.v}"></i></div>
+      <button type="button" class="sv-acc-im" data-sv="monsite" aria-label="Voir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button>
+      <div class="sv-acc-t"><b>Tes clientes ne le voient pas encore.</b><button type="button" class="sv-go" data-sv="go">Mettre mon site en ligne</button></div></section>`; };
+  const poseAcc = () => { if (!VUES.acc || poseAcc.fait) return; poseAcc.fait = true; const acc0 = VUES.acc;
+    VUES.acc = () => { const h = acc0(); if (!brouillonSeul() || !h || h.indexOf("v-haut-acc") < 0) return h;
+      try { const t = document.createElement("template"); t.innerHTML = h; const a = t.content.querySelector(".v-haut-acc"); if (!a) return h; a.insertAdjacentHTML("afterend", carteAcc()); return t.innerHTML; } catch (e) { console.error(e); return h; } };
+    try { if (document.querySelector('#E .vue.on[data-p="acc"]') && brouillonSeul() && typeof rendu === "function") rendu(); } catch (e) {} };
+  if (window.__dcl || document.readyState !== "loading") setTimeout(poseAcc, 0); else document.addEventListener("DOMContentLoaded", () => setTimeout(poseAcc, 0));
+  /* l'Accueil se redessine souvent : la carte reste dans la page si elle n'a pas changé (sinon son site clignoterait) */
+  const gb0 = window.__gardeBloc;
+  window.__gardeBloc = (v, h) => { try {
+    if (v && v.dataset.p === "acc" && h) { const vieux = [...v.children].find(x => x.classList.contains("sv-acc")); if (vieux) { const t = document.createElement("template"); t.innerHTML = h; const neuf = [...t.content.children].find(x => x.classList.contains("sv-acc"));
+      if (neuf && neuf.dataset.cle === vieux.dataset.cle) { const avant = [], apres = []; let vu = false; [...t.content.childNodes].forEach(n => { if (n === neuf) vu = true; else (vu ? apres : avant).push(n); });
+        [...v.childNodes].forEach(n => { if (n !== vieux) n.remove(); }); vieux.before(...avant); vieux.after(...apres); return true; } } }
+  } catch (e) { console.error(e); } return gb0 ? gb0(v, h) : false; };
+  /* dans la carte : le bas de sa photo et son nom, écrits comme sur son site (l'image est lisible par l'appli : on cherche où est son nom) */
+  function monteAcc() { const c = E.querySelector('.vue.on[data-p="acc"]>.sv-acc'); if (!c) return; const im = c.querySelector(".sv-acc-im"), html = CL.image("sur"); if (!html) { if (!c.classList.contains("sv-attend-sur")) c.classList.add("sv-attend-sur"); if (!c._demande) { c._demande = 1; CL.planifie(); } return; }
+    c.classList.remove("sv-attend-sur"); if (im._html === html) return; pose(im, html, 770, CL.etat().d.fond); const f = im.lastElementChild; if (!f || f.tagName !== "IFRAME") return;
+    const l0 = f.onload; f.onload = () => { let y = 330; const k = im.clientWidth / 393, H = im.clientHeight / k; try { const D = f.contentDocument, b = D.querySelector(".btn-res,.reserver,[class*=reserv],a.btn,button") , h = [...D.querySelectorAll("h1,h2")].find(x => x.offsetHeight && x.getBoundingClientRect().top > 60), r = (b && b.offsetHeight ? b : h).getBoundingClientRect(); y = r.bottom + 34 - H; } catch (e) {}
+      y = Math.max(0, Math.min(770 - H, y)); f.style.transform = `scale(${k.toFixed(4)}) translateY(${(-y).toFixed(1)}px)`; l0(); }; }
+
+  /* ==================== « J'ai fini » : son site devient la carte ==================== */
+  /* o = { ecran (.po-prep), br (son site), range (une promesse : on range son site), fini (affiche « Mon site ») } */
+  async function moment(o) {
+    const P = o.ecran, pont = P.querySelector(".po-pont"), f = pont.querySelector("iframe"), t = (retiens(o.br.fond, o.teinte), teinte(FOND[o.br.fond] || "", o.br.fond));
+    E.classList.add("sv-moment"); P.classList.add("sv-pose"); P.insertAdjacentHTML("afterbegin", `<section class="sv sf sv-mo sv-attend-sur${t.s ? " sf-sombre" : ""}" style="--voile:${t.v}"><div class="sf-amb" aria-hidden="true">${image(t)}<i class="sf-v1"></i><i class="sf-v2"></i></div>
+      <h1 class="sv-h">Regarde-moi ça.</h1><p class="sv-p">Ton site est prêt. Toi seule le vois pour l’instant.</p>
+      <div class="sd-scene sf-scene"><div class="sf-deck"><div class="sf-c sv-cible"></div></div></div>
+      <div class="sv-bas"><button type="button" class="sv-go" data-sv="mo-go">Mettre mon site en ligne</button><p class="sv-prix">${esc(prixTxt())}</p><button type="button" class="sv-tard" data-sv="mo-tard">Plus tard</button></div></section>`);
+    const M = P.querySelector(".sv-mo"), cible = M.querySelector(".sv-cible"), rc = cible.getBoundingClientRect(), rp = pont.getBoundingClientRect(), z = rp.width / pont.offsetWidth || 1;
+    const W = pont.offsetWidth, k = rc.width / rp.width, x = (rc.left - rp.left) / z, y = (rc.top - rp.top) / z, hc = rc.height / z / k;
+    f.style.height = Math.ceil(Math.max(pont.offsetHeight, hc)) + "px"; f.style.pointerEvents = "none"; pont.classList.add("sv-pont"); pont.style.height = hc.toFixed(1) + "px"; pont.style.borderRadius = (W * .11).toFixed(1) + "px"; pont.style.setProperty("--bord", (3 / k).toFixed(1) + "px");
+    M.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { M.classList.add("sv-la"); pont.classList.add("sv-la"); pont.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(4)})`; }));
+    if (!doux.matches) { const r = document.createElement("i"); r.className = "sv-reflet"; pont.appendChild(r); }
+    let erreur = null; const range = o.range().catch(e => { erreur = e || 1; }); setTimeout(() => range.then(() => CL.planifie()), 1500);
+    const choix = await new Promise(ok => M.addEventListener("click", e => { const b = e.target.closest("[data-sv]"); if (!b) return; e.stopPropagation(); ok(b.dataset.sv); }));
+    const b = M.querySelector(`[data-sv="${choix}"]`); M.classList.add("sv-prend"); const at = setTimeout(() => { b.textContent = "Un instant…"; }, 250); await range; clearTimeout(at); E.classList.remove("sv-moment");
+    if (erreur) return o.fini(erreur);
+    O.deja = true; O.ici = 0; o.fini(); if (choix === "mo-go") setTimeout(lance, 60);
+  }
+
+  /* ---------- branchements ---------- */
+  E.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-sv]"); if (!b) return; const k = b.dataset.sv;
+    if (k === "go") { const R = b.closest(".sv"); if (R && R.dataset.autre) return CL.apercu(O.looks[O.ici].o); return lance(); }
+    if (k === "monsite") { O.ici = 0; const n = E.querySelector('nav.ong [data-go="si"]'); if (n) n.click(); } });
+  const maj = () => { monteSi(); monteAcc(); };
+  new MutationObserver(maj).observe(E, { childList: true, subtree: true });
+  document.addEventListener("lgn-look-image", () => { const R = E.querySelector('.vue.on[data-p="si"]>.sv'); if (R) habille(R); monteAcc(); });
+  window.__siteMoi = { moment };
+
+  /* ---------- les styles ---------- */
+  const st = document.createElement("style");
+  st.textContent = `
+html #E .sv{position:relative;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;padding:calc(env(safe-area-inset-top,0px) + 62px) 0 0;color:#1C2B4B;text-align:center;border-radius:0 0 40px 40px;overflow:hidden;background:#EEF2F7;isolation:isolate}
+html #E .sv[hidden]{display:none}
+html #E .vue[data-p="si"]>.sv-cache{display:none!important}
+html #E .sv .sv-neutre,html #E .sv-acc .sv-neutre{background:linear-gradient(170deg,var(--n9-ciel,#D9E7F5),#fff)}
+html #E .sv .sv-h{margin:0;padding:0 20px;font:700 30px/1.06 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;color:#1C2B4B;-webkit-text-fill-color:currentColor;text-wrap:balance;transition:color .35s ease}
+html #E .sv .sv-p{margin:8px 0 0;padding:0 24px;font:400 14.5px/1.3 Jost,sans-serif;color:#2C3A57;transition:color .35s ease}
+html #E .sv .sd-scene{flex:1;min-height:0;margin:14px 0 0;width:100%}
+html #E .sv .sf-deck{padding:0}
+html #E .sv .sf-c{aspect-ratio:393/770;top:calc(50% - 24px);height:calc(100% - 60px)}
+html #E .sv .sf-c img{object-fit:cover}
+/* son site dans la carte : figé, à sa vraie taille puis réduit ; dessous, la couleur du look et son nom en attendant */
+html #E .sv-if{position:absolute;left:0;top:0;width:393px;height:770px;border:0;transform-origin:0 0;opacity:0;transition:opacity .28s ease;pointer-events:none}
+html #E .sv-if.vu{opacity:1}
+/* une vitre par-dessus : sinon c'est l'image (une petite page) qui reçoit le doigt au moteur Safari, même avec pointer-events:none, et la rangée ne glisse plus */
+html #E .sv .sf-c::after,html #E .sv-acc-im::after{content:"";position:absolute;inset:0;z-index:4}
+html #E .sv-nom{position:absolute;left:10px;right:10px;top:44%;font:700 21px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:#1C2B4B;text-align:center;text-wrap:balance;transition:opacity .28s ease}
+html #E .sv-nom.s{color:#fff}
+html #E .sv-la>.sv-nom{opacity:0}
+html #E .sv .sf-nom{height:44px}
+html #E .sv .sf-nom small{display:block;font:400 13px/18px Jost,sans-serif;letter-spacing:0;opacity:.8}
+html #E .sv .sv-bas{flex:none;position:relative;padding:12px 18px 18px}
+html #E#E .sv-go{display:block;width:100%;height:54px;border:0;border-radius:27px;background:var(--v-acc,#2F4C7A);color:#fff;font:500 17px Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 14px 28px -14px rgba(20,24,50,.55);transition:background-color .35s ease,color .35s ease,transform .12s cubic-bezier(.23,1,.32,1)}
+html #E#E .sv-go:active{transform:scale(.97)}
+html #E#E .sv.sf-sombre .sv-go,html #E#E .sv-acc.s .sv-go{background:#fff;color:#1C2B4B}
+html #E .sv .sv-prix{margin:9px 0 0;min-height:18px;font:400 14px/18px Jost,sans-serif;color:#2C3A57;transition:color .35s ease}
+html #E .sv.sf-sombre .sv-h{color:#fff}
+html #E .sv.sf-sombre :is(.sv-p,.sv-prix,.sv-tard){color:rgba(255,255,255,.92)}
+html #E .sv+.sv-cache+*{margin-top:0}
+/* ---- le moment (après « J'ai fini ») ---- */
+html #E.sv-moment>.toast{display:none!important}
+html #E .po-prep.sv-pose{background:#EEF2F7}
+html #E .sv-mo{position:absolute;inset:0;z-index:0;border-radius:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+html #E .sv-mo .sf-deck{opacity:1}
+html #E .sv-mo .sf-amb img{opacity:1!important;visibility:visible!important}
+html #E .sv-mo .sf-c.sv-cible{visibility:hidden;top:calc(50% - 4px);height:calc(100% - 20px);transform:translate(-50%,-50%)}
+html #E .sv-mo .sv-tard{display:block;width:100%;height:44px;margin-top:4px;border:0;background:none;font:500 16px Jost,sans-serif;color:#2C3A57;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html #E .sv-mo .sv-tard:active{opacity:.6}
+html #E .sv-mo :is(.sv-h,.sv-p,.sv-bas){opacity:0;transform:translateY(10px);transition:opacity .4s ease,transform .5s cubic-bezier(.23,1,.32,1)}
+html #E .sv-mo.sv-la :is(.sv-h,.sv-p,.sv-bas){opacity:1;transform:none}
+html #E .sv-mo.sv-la .sv-h{transition-delay:.34s}html #E .sv-mo.sv-la .sv-p{transition-delay:.42s}html #E .sv-mo.sv-la .sv-bas{transition-delay:.52s}
+html #E .sv-mo.sv-prend .sv-bas{pointer-events:none}
+html #E .po-pont.sv-pont{inset:0 auto auto 0;width:100%;overflow:hidden;transform-origin:0 0;z-index:1;box-shadow:0 0 0 var(--bord,5px) rgba(255,255,255,.95),0 60px 90px -50px rgba(16,20,48,.6);will-change:transform;transition:transform .72s cubic-bezier(.32,.72,0,1)}
+/* le reflet de vernis : une seule fois, quand la carte est posée */
+html #E .sv-reflet{position:absolute;top:-10%;bottom:-10%;left:0;width:55%;z-index:3;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.1) 30%,rgba(255,255,255,.62) 50%,rgba(255,255,255,.1) 70%,transparent);transform:translateX(-240%) skewX(-14deg);animation:svReflet 1s cubic-bezier(.45,.05,.3,1) .74s 1 both}
+@keyframes svReflet{to{transform:translateX(320%) skewX(-14deg)}}
+/* ---- l'Accueil ---- */
+html #E .sv-acc{position:relative;margin:14px 0 6px;border-radius:28px;overflow:hidden;isolation:isolate;box-shadow:0 18px 34px -26px rgba(28,43,75,.6);text-align:center}
+html #E .sv-acc-f{position:absolute;inset:0;z-index:-1}html #E .sv-acc-f img{width:100%;height:100%;object-fit:cover;display:block}
+html #E .sv-acc-f i{position:absolute;inset:0;background:rgba(255,255,255,calc(.1 + var(--voile,0)*.7))}html #E .sv-acc.s .sv-acc-f i{background:rgba(14,10,34,.18)}
+html #E .sv-acc-im{position:relative;display:block;width:100%;height:190px;padding:0;border:0;background:none;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html #E .sv-acc-t{position:relative;padding:12px 14px 14px}
+html #E .sv-acc-t>b{display:block;margin:0 0 10px;font:700 16px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:#1C2B4B;text-wrap:balance}
+html #E .sv-acc.s .sv-acc-t>b{color:#fff}
+html #E#E .sv-acc .sv-go{height:48px;border-radius:24px}
+@media (max-width:385px){html #E .sv .sv-prix{font-size:13.2px;letter-spacing:-.01em}}
+@media (max-width:360px){html #E .sv .sv-prix{min-height:36px}}   /* petit iPhone : le prix sur 2 lignes, la même place pour tous les looks (sinon la carte change de taille) */
+@media (max-height:720px){html #E .sv{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}html #E .sv .sv-h{font-size:27px}html #E .sv .sd-scene{margin-top:10px}html #E .sv .sv-bas{padding:10px 16px 14px}html #E#E .sv-go{height:50px}}
+@media (max-height:620px){html #E .sv{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}html #E .sv .sv-h{font-size:24px}html #E .sv .sv-p{margin-top:4px;font-size:13.5px}html #E .sv .sv-prix{font-size:13px;margin-top:6px}html #E .sv-mo .sv-tard{height:38px;margin-top:0}}
+@media (prefers-reduced-motion:reduce){html #E .po-pont.sv-pont{transition:none}html #E .sv-mo :is(.sv-h,.sv-p,.sv-bas){transform:none;transition:opacity .25s ease!important;transition-delay:0s!important}html #E#E .sv-go{transition:none}}
+`;
+  document.head.appendChild(st);
+  maj();
+})();

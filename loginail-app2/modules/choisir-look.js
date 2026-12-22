@@ -142,13 +142,16 @@
   const gardeBloc = (v, h) => { try {
     if (!v || v.dataset.p !== "si") return false;
     const vieux = [...v.children].find(x => x.classList.contains("cl-look")); if (!vieux) return false;
-    if (!h) { [...v.childNodes].forEach(n => { if (n !== vieux) n.remove(); }); vieux.hidden = true; return true; }
+    /* 22/12 (retour de Lylian) : tant qu'elle n'a pas Loginail Plus, SON site en grand (site-a-toi.js) reste lui aussi dans la page, sinon il clignoterait à chaque redessin */
+    const grand = [...v.children].find(x => x.classList.contains("sv")) || null;
+    if (!h) { [...v.childNodes].forEach(n => { if (n !== vieux && n !== grand) n.remove(); }); vieux.hidden = true; if (grand) grand.hidden = true; return true; }
     const t = document.createElement("template"); t.innerHTML = h;
     const neuf = [...t.content.children].find(x => x.classList.contains("cl-look")); if (!neuf) return false;
     const avant = [], apres = []; let vu = false;
-    [...t.content.childNodes].forEach(n => { if (n === neuf) vu = true; else (vu ? apres : avant).push(n); });
-    [...v.childNodes].forEach(n => { if (n !== vieux) n.remove(); });
-    vieux.before(...avant); vieux.after(...apres); vieux.hidden = false; accorde(vieux); return true;
+    const grandN = [...t.content.children].find(x => x.classList.contains("sv")), meme = grand && grandN && grand.dataset.cle === grandN.dataset.cle;
+    [...t.content.childNodes].forEach(n => { if (n === neuf) vu = true; else if (meme && n === grandN) return; else (vu ? apres : avant).push(n); });
+    [...v.childNodes].forEach(n => { if (n !== vieux && !(meme && n === grand)) n.remove(); });
+    vieux.before(...avant); vieux.after(...apres); vieux.hidden = false; if (meme) grand.hidden = false; accorde(vieux); return true;
   } catch (e) { console.error(e); return false; } };
   window.__gardeBloc = gardeBloc;
   const redessine = () => { document.querySelectorAll('.vue[data-p="si"]').forEach(vu => { const b = vu.querySelector(".cl-look"); if (b) accorde(b); });
@@ -159,7 +162,9 @@
   const carteFete = f => `<div class="pl-c cl-fe" data-fete="${esc(f.n)}"><span class="im" style="background-image:url('${VG(f.n)}')"></span>
     <b>${esc(f.titre)}</b><span class="q">Un toucher et ton site se met aux couleurs ${esc(f.cou)}. Tu remets ton look d'avant quand tu veux.</span>
     <div class="bts"><button type="button" class="pl-b" data-cl="fete">Essayer sur mon site</button><button type="button" class="pl-non" data-cl="fete-non">Pas cette année</button></div></div>`;
-  const feteVisible = () => { const f = feteIci(); if (!f || !S.site) return null; const e = etat(); if (e.non[f.n] === new Date().getFullYear() || e.nom === f.n) return null; return f; };
+  /* 22/12 (Marie, retour de Lylian : « au lieu de mettre Ton site pour Noël, parce que là […] pour l'instant, il y ait son site […] faut qu'elle y pense ») :
+     tant que son site n'est pas en ligne, pas de carte de fête : à sa place, SON site (site-a-toi.js) */
+  const feteVisible = () => { const f = feteIci(); if (!f || !S.site || !S.site.en_ligne) return null; const e = etat(); if (e.non[f.n] === new Date().getFullYear() || e.nom === f.n) return null; return f; };
   /* posé après accueil-parties.js (qui refait l'Accueil au DOMContentLoaded) : la carte arrive tout en haut, sous la date */
   const poseAcc = () => { if (!VUES.acc || poseAcc.fait) return; poseAcc.fait = true; const acc0 = VUES.acc;
     VUES.acc = () => { const h = acc0(); const f = feteVisible(); if (!f || !h || h.indexOf("v-haut-acc") < 0) return h;
@@ -542,12 +547,12 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
   const empreinte = o => hache(JSON.stringify(canon(o)));
   const images = new Map();   /* « qui|case » → { cle, html } */
   let base = null, lue = false;
-  const range = (k, v) => { images.set(k, v); try { if (base) base.transaction("images", "readwrite").objectStore("images").put(v, k); } catch (e) {} };
+  const range = (k, v) => { images.set(k, v); setTimeout(() => document.dispatchEvent(new CustomEvent("lgn-look-image")), 0); try { if (base) base.transaction("images", "readwrite").objectStore("images").put(v, k); } catch (e) {} };
   const oublie = k => { images.delete(k); try { if (base) base.transaction("images", "readwrite").objectStore("images").delete(k); } catch (e) {} };
   (async () => {
     base = await new Promise(ok => { try { const r = indexedDB.open("loginail-looks", 1); r.onupgradeneeded = () => r.result.createObjectStore("images"); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch (e) { ok(null); } });
     if (base) await new Promise(ok => { try { const tx = base.transaction("images"), rq = tx.objectStore("images").openCursor(); rq.onsuccess = () => { const c = rq.result; if (!c) return; if (c.value && c.value.html) images.set(c.key, c.value); c.continue(); }; tx.oncomplete = tx.onerror = tx.onabort = () => ok(); } catch (e) { ok(); } });
-    lue = true; planifie();
+    lue = true; planifie(); document.dispatchEvent(new CustomEvent("lgn-look-image"));
   })();
   const visible = el => { const r = el.getBoundingClientRect(), rep = el.closest(".cl-look") ? 500 : 0;   /* la rangée : aussi juste sous le bas de l'écran */
     if (!r.width || r.bottom < -rep || r.top > innerHeight + rep || r.right < 0 || r.left > innerWidth + rep * 1.6) return false;
@@ -601,10 +606,12 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
     document.querySelectorAll('.cl-look .cl-t .im').forEach(im => { const c = im.closest(".cl-t").dataset.cl; if ((c === "sur" || c === "moi" || c === "pret") && visible(im)) poseImage(im); });
     /* 2) celles qui manquent : fabriquées une par une, seulement sur Mon site, jamais sous son doigt ni pendant l'aperçu ou Personnaliser */
     if ((gen && gen.b) || ap || modif || doigt || enCharge()) return;
-    const surMonSite = !!document.querySelector('.vue.on[data-p="si"] .cl-look'); if (!surMonSite) { if (gen) genFin(); return; }
+    /* 22/12 : aussi l'image de SON look (elle seule) quand l'Accueil ou l'écran « Regarde-moi ça. » l'attend (site-a-toi.js) */
+    const surMonSite = !!document.querySelector('.vue.on[data-p="si"] .cl-look'), seulement = !surMonSite && !!document.querySelector("#E .sv-attend-sur"); if (!surMonSite && !seulement) { if (gen) genFin(); return; }
     const calme = performance.now() - dernierGeste; if (calme < 350) { clearTimeout(miniT); miniT = setTimeout(lanceMini, 370 - calme); return; }
     calcule();
-    const q = QUI() + "|", b = besoins.find(x => { const i = images.get(q + x.k); if (i && i.cle === x.cle) return false; const r = rates.get(x.k + "|" + x.cle); return !r || Date.now() - r > 60000; });
+    if (window.__svRang) besoins.sort((a, b) => window.__svRang(a.k) - window.__svRang(b.k));   /* d'abord ceux qu'elle a sous les yeux */
+    const q = QUI() + "|", b = besoins.find(x => { if (seulement && x.k !== "sur") return false; const i = images.get(q + x.k); if (i && i.cle === x.cle) return false; const r = rates.get(x.k + "|" + x.cle); return !r || Date.now() - r > 60000; });
     if (!b) { if (gen) genFin(); return; }
     /* la fenêtre de l'aperçu : son site prêt avant qu'elle touche (dès que son look a son image) */
     if (b.sorte !== "sur" && [...document.querySelectorAll('.cl-t[data-cl="sur"]')].some(visible) && !aJour(prep)) { if (gen) genFin(); if (prep && prep.voile.isConnected && prep.voile.parentNode === ecran()) charge(); else prechauffe(); return; }
@@ -770,7 +777,7 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
       if (deplie && pl) setTimeout(() => { const r = pl.getBoundingClientRect(), nav = document.querySelector("#E nav, nav"), bas = nav ? nav.getBoundingClientRect().top : innerHeight;
         if (r.bottom > bas - 12) { const sc = t.closest(".vue"); (sc || window).scrollBy({ top: r.bottom - bas + 12, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); } }, 420);
       return; }
-    if (k === "enligne") { const b = document.querySelector('#E .vue[data-p="si"] .po-fete button'); if (b) b.click(); else { const p = document.createElement("i"); p.setAttribute("data-pro-ouvre", ""); t.appendChild(p); p.click(); p.remove(); } return; }
+    if (k === "enligne") { const b = document.querySelector('#E .vue[data-p="si"] .po-fete button'); if (b) b.click(); else { const p = document.createElement("i"); p.setAttribute("data-pro-ouvre", ""); (t.parentNode || E).appendChild(p); p.click(); p.remove(); } return; }   /* à côté du bouton, pas dedans : dedans, le toucher revenait ici sans fin (22/12) */
     if (k === "nouveau") return personnaliser({ k: "nouveau" }, null);
     if (k === "sur") return apercu({ k: "sur" });
     if (k === "moi") return apercu({ k: "moi", id: t.dataset.id });
@@ -782,5 +789,5 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
 
   /* l'écran Mon site déjà dessiné avant nous : on le redessine une fois */
   setTimeout(() => { try { if (document.querySelector('#E .vue[data-p="si"] .psi-gros')) rafraichitMonSite(); } catch (e) {} }, 0);
-  window.__choisirLook = { etat, prets, feteIci, liste, deplie: () => deplie, images: () => [...images.keys()], besoins: () => { besoinsVu = null; calcule(); return besoins.map(x => x.k); }, fabrique: () => !!(gen && gen.b), prep: () => prep && { montre: prep.montre, vivant: prep.vivant, change: prep.change, rate: prep.rate } };   /* pour les essais */
+  window.__choisirLook = { image: k => { const x = images.get(QUI() + "|" + k); return x ? x.html : ""; }, apercu: o => apercu(o), planifie: () => planifie(), etat, prets, feteIci, liste, deplie: () => deplie, images: () => [...images.keys()], besoins: () => { besoinsVu = null; calcule(); return besoins.map(x => x.k); }, fabrique: () => !!(gen && gen.b), prep: () => prep && { montre: prep.montre, vivant: prep.vivant, change: prep.change, rate: prep.rate } };   /* pour les essais */
 })();
