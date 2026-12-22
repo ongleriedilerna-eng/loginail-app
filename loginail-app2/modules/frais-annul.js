@@ -22,13 +22,17 @@
   const acompteRecu = r => { if (!r || !(+r.acompte > 0)) return 0; const e = r.acompte_etat;
     return e ? (e === "paye" || e === "garde" ? +r.acompte : 0) : (r.acompte_paye ? +r.acompte : 0); };
   window.__acompteRecu = acompteRecu;
-  /* ce qu'elle doit si elle annule trop tard ou ne vient pas : les frais (sans acompte) ou l'acompte de ce rendez-vous (avec) ; jamais les deux :
-     l'acompte gardé = les frais, on ne demande que la différence si un jour les deux existent (vieux réglages) */
+  /* ce qu'elle doit si elle annule trop tard ou ne vient pas : les frais (sans acompte) ou l'acompte de ce rendez-vous (avec) ; jamais les deux */
   const acOn = () => regles().acompte !== false;
-  const du = r => Math.max(fraisDe(), acOn() ? (+r.acompte || 0) : 0);
+  /* 22/12 (Marie : « si elle annule ou ne vient pas, elle prend l'acompte, donc les deux lignes c'est bizarre ») : un acompte sur ce rendez-vous = c'est LUI, les frais ; jamais une différence en plus */
+  const du = r => acompteRecu(r) || (acOn() && +r.acompte > 0 ? +r.acompte : fraisDe());
   /* trop tard ? la limite figée à la réservation (acompte par carte, sql/35) fait foi, sinon la règle d'aujourd'hui */
   const tard = r => r.annul_limite ? Date.now() >= new Date(r.annul_limite).getTime() : (new Date(r.debut) - Date.now()) / 36e5 < delaiH();
   const calc = r => { const g = acompteRecu(r), m = Math.max(0, du(r) - g); return { m, eu: eu(m), ac: g, acEu: g ? eu(g) : "", delai: delaiH() + " h", nonRecu: !g && acOn() && +r.acompte > 0 && m > 0 && m <= +r.acompte }; };
+  /* l'acompte allumé ou éteint, partout pareil (création du site, premier jour, Réglages) : allumé, les frais se rangent dans fraisSans ; éteint, ils reviennent */
+  window.__reglesAcompte = (r, oui) => { const n = Object.assign({}, r, { acompte: !!oui });
+    if (oui) { if (/\d/.test(n.frais || "")) n.fraisSans = n.frais; n.frais = "Rien"; } else if (r.acompte) n.frais = /\d/.test(n.frais || "") ? n.frais : n.fraisSans || "Rien";
+    return n; };
   window.__fraisCalc = r => r ? calc(r) : null;
   /* 16/12 (D313) : pour « Qui annule ? » (suite.js) et le message tout prêt (message-frais.js) : ce qui se passe si elle annule maintenant, sinon null
      { m: frais à noter (0 si l'acompte gardé suffit), ac: acompte gardé } */
@@ -98,8 +102,7 @@
     }
     Q = { id: r.id, c: c.id, m, f, q: a.s === "absente" ? `Absence le ${court(d)}` : `Annulation tardive du ${court(d)}` };
     const quand = a.s === "absente" ? `Absence : ${qui}` : a.h < 1 ? `${qui} annule moins d’1 h avant` : a.h < 24 ? `${qui} annule ${Math.round(a.h)} h avant` : `${qui} annule ${Math.round(a.h / 24)} jour${a.h >= 48 ? "s" : ""} avant`;
-    const box = f.ac ? `<b>Frais : ${eu(m)} en plus de son acompte</b><small>Tu gardes déjà son acompte de ${f.acEu}. La différence s’ajoute à « À récupérer ».</small>`
-      : f.nonRecu ? `<b>Son acompte : ${eu(m)}</b><small>Tu ne l’as pas reçu : il s’ajoute à « À récupérer », sur sa fiche, en haut de Clientes, et sur son prochain rendez-vous.</small>`
+    const box = f.nonRecu ? `<b>Son acompte : ${eu(m)}</b><small>Tu ne l’as pas reçu : il s’ajoute à « À récupérer », sur sa fiche, en haut de Clientes, et sur son prochain rendez-vous.</small>`
       : `<b>Frais : ${eu(m)}</b><small>Ils s’ajoutent à « À récupérer » : sur sa fiche, en haut de Clientes, et sur son prochain rendez-vous.</small>`;
     ouvre(`<h3>${esc(quand)}</h3><div class="sous">Ta règle : annulation gratuite jusqu’à ${esc(regles().annulation)}</div>
       <div class="fa-box">${box}</div>

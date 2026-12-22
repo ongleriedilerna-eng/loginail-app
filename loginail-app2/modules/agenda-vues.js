@@ -92,6 +92,9 @@
 #E .av-b.av-fin>.av-f{display:block;margin-top:auto}
 html.v9 body #E#E .vue[data-p="ag"] .av-b.av-fin{padding-bottom:2px!important}   /* la fin ne colle pas au bord */
 #E .av-b.av-fin>.av-n{margin-top:auto}
+/* 22/12 (Marie : « l'heure de fin, on la met que quand il y a rien après, ou une pause, ou un rendez-vous bloqué ») : une cliente commence pile à cette heure-là,
+   son heure de début le dit déjà ; l'heure de fin garde sa place, invisible : rien ne bouge dans la case */
+#E .av-b.av-fin.av-suit>.av-f{visibility:hidden}
 #E .av-b>.av-n{font-weight:500;font-size:9.6px}
 /* 20/12 (Marie : « normalement, on met l'heure en premier ») : une case qui n'a la place que pour une ligne écrit l'heure puis le prénom, côte à côte (« 10:00 Audrey ») */
 #E .av-b.av-une{flex-direction:row!important;align-items:baseline!important;gap:.3em}
@@ -487,6 +490,8 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       }
       /* 18/12 : plus de rapetissement (egal-planning.js écrit la taille avec !important : il ne marchait déjà plus) ; un mot trop large finit par « … » */
     });
+    cases.forEach(c => c.classList.toggle("av-suit", !fond0(c) && cases.some(o => { if (o === c || o.parentNode !== c.parentNode || o.classList.contains("bloc") || o.dataset.de !== c.dataset.aMin) return false;
+      const [g, d] = bord.get(c), [g2, d2] = bord.get(o); return g2 < d - 1 && d2 > g + 1; })));
     ajustePz(z);
     if (deborde && vu.semaine === +S.lundi) z.scrollTop = vu.haut;   /* l'écran se redessine : elle reste où elle était */
   }
