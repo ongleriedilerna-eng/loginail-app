@@ -497,7 +497,10 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     const z = E.querySelector(".vue.on [data-av-z]"); if (!z) return;
     const e = E.getBoundingClientRect(), ech = e.width / E.offsetWidth || 1, o = E.querySelector(".ong"), ro = o && o.getBoundingClientRect();
     let haut = 0; for (let x = z; x && x !== E; x = x.offsetParent) haut += x.offsetTop;   /* sans l'animation d'arrivée */
-    const bas = ro && ro.height ? (ro.top - e.top) / ech : E.offsetHeight, dispo = Math.max(180, Math.round(bas - haut - 12)), v = dispo + "px";
+    /* 22/12 (Marie : « quand j'appuie plusieurs fois sur Planning, les prénoms grandissent, rétrécissent, changent ») : la barre du bas grossit sous le doigt
+       (barre-liquide.js, 4,5 %) et on la mesurait en plein mouvement : la grille gagnait ou perdait quelques points, et les noms changeaient de forme.
+       On prend sa place fixe (offsetTop), qui ne bouge pas quand elle grossit. */
+    const bas = ro && ro.height ? (o.offsetParent === E ? o.offsetTop : (ro.top - e.top) / ech) : E.offsetHeight, dispo = Math.max(180, Math.round(bas - haut - 12)), v = dispo + "px";
     if (z.hasAttribute("data-debut")) return repartit(z, dispo);
     if (z.style.height !== v) z.style.height = v;
   }

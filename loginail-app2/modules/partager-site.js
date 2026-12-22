@@ -21,14 +21,14 @@ html.v9 body #E#E .vue[data-p="si"].vf-si .v-apercu :is(.v-nomsite,.v-bas){right
 ${SI} .v-haut .v-ronds>[data-ps]{-webkit-tap-highlight-color:transparent}`;
   document.head.appendChild(st);
 
-  let raf = 0;
+  /* 22/12 (Marie : « quand je suis dans Mon site, ça saute ») : les 2 ronds arrivaient en 40 px, puis passaient à 44 px une image plus tard
+     et poussaient toute la page de 4 points. Ils sont posés avant que l'écran s'affiche, tout de suite à leur taille finale (v9-bulle). */
   const pose = () => {
-    raf = 0;
     const v = document.querySelector('#E>.vue.on[data-p="si"]'); if (!v) return;
     const r = v.querySelector(".v-haut .v-ronds"); if (!r || r.querySelector("[data-ps]")) return;
-    r.insertAdjacentHTML("beforeend", `<button type="button" class="v-rondb" data-ps="voir" aria-label="Voir mon site">${OEIL}</button><button type="button" class="v-rondb" data-ps="partage" aria-label="Partager mon site">${ENVOI}</button>`);
+    r.insertAdjacentHTML("beforeend", `<button type="button" class="v-rondb v9-bulle" data-ps="voir" aria-label="Voir mon site">${OEIL}</button><button type="button" class="v-rondb v9-bulle" data-ps="partage" aria-label="Partager mon site">${ENVOI}</button>`);
   };
-  new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(pose); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(pose).observe(document.documentElement, { childList: true, subtree: true });
   /* « Voir » = ce que faisait l'ancien bouton Voir (le site en grand) ; le toucher ne descend pas jusqu'à la photo */
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest('.vue[data-p="si"] .v-ronds>[data-ps]'); if (!b) return;

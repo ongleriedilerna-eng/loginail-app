@@ -407,9 +407,13 @@ function feuilleSuppr() {
     <div class="sous" style="margin-top:12px;font-size:12px">${appliIphone() ? "Ton abonnement Apple ne s’arrête pas tout seul : arrête-le aussi dans Réglages › ton nom › Abonnements. " : "Si tu as un abonnement, arrête-le aussi dans les réglages de ton iPhone (ton nom › Abonnements). "}Les tickets déjà donnés à tes clientes ne seront plus consultables.</div>`);
 }
 const VUES = { acc: vueAccueil, ag: vueAgenda, cl: vueClientes, si: vueSite, re: vueReglages };
+/* 22/12 (Marie : « quand j'appuie plusieurs fois sur Planning, les prénoms grandissent, rétrécissent », « dans Mon site, ça saute ») :
+   retoucher l'onglet déjà ouvert refaisait TOUT l'écran de zéro. Si rien n'a changé (même dessin), on ne refait plus rien :
+   on remonte seulement en haut. « rappui » ne vaut que pour ce toucher ; tous les autres redessins restent comme avant. */
+let rappui = false;
 function rendu() {
   if (S.bloque) return;   /* 25/11 (D123) : écran d'abonnement affiché, on ne redessine pas l'appli par-dessus (rechargement toutes les minutes, retour dans l'appli) */
-  E.querySelectorAll(".vue").forEach(v => { const on = v.dataset.p === S.onglet; v.classList.toggle("on", on); if (on) { const h = VUES[v.dataset.p](); if (!garde(v, h) && !gardeHaut(v, h) && !(window.__gardeBloc && window.__gardeBloc(v, h))) { v.innerHTML = h; const hh = v.querySelector(":scope>.v-haut"); if (hh) hh._cle = cleHaut(hh); } } else if (v.firstChild && !(window.__gardeBloc && window.__gardeBloc(v, ""))) v.innerHTML = "";   /* 21/12 : la rangée « Choisir mon look » reste (cachée), ses petits sites ne se rechargent pas (choisir-look.js) */ /* 13/11 (iPhone) : les pages cachées sont vidées, sinon l'iPhone envoyait parfois le toucher sur la page d'avant */ });
+  E.querySelectorAll(".vue").forEach(v => { const on = v.dataset.p === S.onglet; v.classList.toggle("on", on); if (on) { const h = VUES[v.dataset.p](); if (rappui && v._dessin === h && v.childElementCount) return; v._dessin = h; if (!garde(v, h) && !gardeHaut(v, h) && !(window.__gardeBloc && window.__gardeBloc(v, h))) { v.innerHTML = h; const hh = v.querySelector(":scope>.v-haut"); if (hh) hh._cle = cleHaut(hh); } } else { v._dessin = null; if (v.firstChild && !(window.__gardeBloc && window.__gardeBloc(v, ""))) v.innerHTML = ""; }   /* 21/12 : la rangée « Choisir mon look » reste (cachée), ses petits sites ne se rechargent pas (choisir-look.js) */ /* 13/11 (iPhone) : les pages cachées sont vidées, sinon l'iPhone envoyait parfois le toucher sur la page d'avant */ });
   E.querySelectorAll("[data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === S.onglet && !!b.closest(".ong")));
   try { msFond(); } catch (e) { console.warn(e); }
 }
@@ -823,7 +827,7 @@ E.addEventListener("click", async ev => {
      toucher l'onglet où l'on est déjà remonte en haut (comme sur l'iPhone). Les autres onglets repartent en haut, comme avant. */
   const go = t.closest("[data-go]"); if (go) { const v0 = E.querySelector(".vue.on"), de = S.onglet, vers = go.dataset.go;
     if (v0 && de && GARDE_PLACE.has(de)) PLACE[de] = placeDe(v0);
-    S.onglet = vers; ferme(); rendu(); const v1 = E.querySelector(".vue.on"); if (!v1) return;
+    S.onglet = vers; ferme(); rappui = vers === de; try { rendu(); } finally { rappui = false; } const v1 = E.querySelector(".vue.on"); if (!v1) return;
     const pl = vers !== de && GARDE_PLACE.has(vers) && PLACE[vers];
     v1.scrollTop = pl ? pl.y : 0;
     if (pl) { let mis = v1.scrollTop, fini = false; const recale = () => { const v = E.querySelector(".vue.on"); if (fini || !v || v !== v1) return; if (Math.abs(v.scrollTop - mis) > 2 && Math.abs(v.scrollTop - pl.y) > 2 && Math.abs(v.scrollTop - mis) < 80) { fini = true; return; } remetPlace(v, pl); mis = v.scrollTop; };

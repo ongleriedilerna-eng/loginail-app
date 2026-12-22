@@ -281,7 +281,8 @@ html body #E#E .av-pz,html body #E#E .av-pz.pz-tenu{background:repeating-linear-
       bs.forEach(b => { b.style.removeProperty("height"); const x = b.querySelector("b"); if (x) { x.style.removeProperty("width"); x.style.removeProperty("height"); x.style.removeProperty("font-size"); } });
       const lignes = Math.ceil(bs.length / 7), h0 = bs[0].offsetHeight, haut = bs[0].getBoundingClientRect().top;
       const ong = E.querySelector(".ong"), fab = E.querySelector(".v-fab:not([hidden])");
-      const bas = Math.min(ong ? ong.getBoundingClientRect().top : innerHeight, fab && fab.offsetParent ? fab.getBoundingClientRect().top : innerHeight) - 6;
+      const rE = E.getBoundingClientRect(), hautBarre = ong && (ong.offsetParent === E ? rE.top + ong.offsetTop * (rE.height / (E.offsetHeight || 1) || 1) : ong.getBoundingClientRect().top);   /* 22/12 : la place fixe de la barre, pas sa taille quand elle grossit sous le doigt */
+      const bas = Math.min(ong ? hautBarre : innerHeight, fab && fab.offsetParent ? fab.getBoundingClientRect().top : innerHeight) - 6;
       const ech = E.getBoundingClientRect().height / (E.offsetHeight || 1) || 1;
       const h = Math.floor((bas - haut) / ech / lignes - 4);   /* 4 = l'écart entre deux lignes */
       if (!(h < h0) || h < 30) return;
