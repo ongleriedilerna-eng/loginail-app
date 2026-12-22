@@ -470,7 +470,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
 
   /* ---------- 3 · Tes rendez-vous : les écrire ou les dicter ---------- */
   function feuilleRdv() {
-    ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Ajouter mes rendez-vous</h3><p>Ils arrivent dans ton planning</p></div><div class="v9a-liste">${[["crayon", "Les écrire", "Une ligne par rendez-vous", "ecrire"], ["micro", "Les dicter", "Tu parles, l’appli les écrit", "dicter"]]
+    ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Ajouter mes rendez-vous</h3><p>Ils arrivent dans ton planning</p></div><div class="v9a-liste">${[["crayon", "Les écrire", "Directement sur ton planning", "ecrire"], ["micro", "Les dicter", "Tu parles, l’appli les écrit", "dicter"]]
       .map(([ic, t, s, k]) => `<div class="v9a-l" data-ppg="${k}" role="button" tabindex="0" onclick=""><div class="v9a-av">${SV(IC[ic], 18)}</div><div class="v9a-tx"><b>${t}</b><span>${s}</span></div><span class="eg-chev"></span></div>`).join("")}</div></div>`);   /* la même liste que « Importer mes clientes » (egal-clientes.js) */
   }
   const AUJ = () => { const a = new Date(); a.setHours(0, 0, 0, 0); return a; };
@@ -595,7 +595,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     else if (a === "pr-sug") { const pp = b.closest(".ppf-pp"), fo = pp && pp.querySelector(".ppf-aj"); prendPr(b.dataset.n, !!(fo && fo.dataset.opt)); }
     else if (a === "pr-cote") vaCote(+b.dataset.p);
     else if (a === "pr-ok") enrPr(b);
-    else if (a === "ecrire") ecrire();
+    else if (a === "ecrire") window.ecrirePlanning ? window.ecrirePlanning({ fini: () => maj() }) : ecrire();   /* 22/12 (Marie) : elle écrit sur son planning (ecrire-planning.js), puis le guide continue */
     else if (a === "dicter") { ferme(); setTimeout(() => cache("", "a", "recopie").click(), 60); }   /* rdv-dicte.js : la dictée s'ouvre et écoute tout de suite */
     else if (a === "rdv-ok") enrRdv(b);
   }, true);

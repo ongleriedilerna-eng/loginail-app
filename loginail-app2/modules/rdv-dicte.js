@@ -275,6 +275,8 @@
     const k = t.dataset.dc;
     if (k === "mic") return parle();
     if (k === "fini") { if (!D.liste.length) return ecoute ? undefined : parle(); voixStop(); D.ouvert = null; return verif(); }
+    if (k === "coller") { voixStop(); D.voix = false; return saisie(); }
+    if (D.etape === 0 && k === "retour" && !D.liste.length && window.ecrirePlanning) { ferme(); return window.ecrirePlanning(); }   /* rien de dit : elle écrit sur son planning */
     if (D.etape === 0 && k === "retour") { voixStop(); D.voix = false; return saisie(); }   /* « Écrire » : le texte déjà dit est gardé */
     if (k === "retour" && D.voix) { voix(); return parle(); }
     if (ecoute && k) { ecoute.stop(); }
@@ -352,7 +354,7 @@
     const b = D && D.z.querySelector("#dc-ok"); if (!b || D.etape !== 0) return; const n = D.liste.length;
     b.disabled = false; b.textContent = n ? `J’ai fini, voir ${n > 1 ? "les " + n + " rendez-vous" : "le rendez-vous"}` : ecoute ? "Je t’écoute…" : "Parler";
     b.classList.toggle("dv-attend", !n && !!ecoute);
-    D.z.querySelector("#dv-aide").innerHTML = ecoute ? (n ? "Une erreur ? Dis « efface »" : "Prends ton temps, je range au fur et à mesure") : n ? '<button data-dc="mic">Continuer à parler</button>' : "";
+    D.z.querySelector("#dv-aide").innerHTML = ecoute ? (n ? "Une erreur ? Dis « efface »" : "Prends ton temps, je range au fur et à mesure") : n ? '<button data-dc="mic">Continuer à parler</button>' : '<button data-dc="coller">Coller un texte</button>';
     D.z.querySelector("#dv-o").classList.toggle("on", !!ecoute);
   }
   /* les barres ne bougent que quand elle parle */
