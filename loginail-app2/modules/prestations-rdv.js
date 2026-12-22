@@ -94,6 +94,8 @@
 #E .fr-op{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;box-sizing:border-box;margin:0;padding:6px 16px;border:0;border-radius:0;background:none;box-shadow:inset 0 1px 0 var(--n9-trait,rgba(30,28,27,.08));color:var(--n9-nuit,#1C2B4B);font:400 16px/1.25 Jost,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .12s}
 #E .fr-op:active{background:rgba(28,43,75,.05)}
 #E .fr-op>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+/* 22/12 (Marie : « écrire le temps que ça prend, comme dans Mes prestations ») : la durée sous le nom ; « par ongle » : elle suit le nombre d'ongles */
+#E .fr-op .fr-odu{display:block;margin-top:1px;font-weight:400;font-size:13px;line-height:1.25;color:var(--n9-gris,#6B7588)}
 #E .fr-op small{flex:none;font-size:15px;color:var(--n9-gris,#6B7588)}
 #E .fr-op.on{font-weight:500}
 #E .fr-op.on small{color:var(--n9-nuit,#1C2B4B)}
@@ -151,7 +153,7 @@
   const casePlus = (p, i, autre) => `<button type="button" class="pr-ca${autre ? " autre" : ""}" data-pr="${i}"><span class="em" aria-hidden="true">${esc(LP.emo(p))}</span>${LP.parOngle(p) ? `<span class="pr-cpt"><u data-prm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-prm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<span><b>${esc(p.nom)}</b><small class="px"></small></span></button>`;
   /* 22/12 : la même option en ligne, pour la fiche d'un rendez-vous (le « (par ongle) » du nom est déjà dit par le prix) */
   const nomLigne = p => LP.parOngle(p) ? String(p.nom).replace(/\s*\(?\s*par ongle\s*\)?/i, "").trim() || p.nom : p.nom;
-  const ligneOpt = (p, i, autre) => `<button type="button" class="fr-op${autre ? " fr-oautre" : ""}" data-pr="${i}"><span>${esc(nomLigne(p))}</span><small class="px"></small>${LP.parOngle(p) ? `<span class="fr-ocpt"><u data-prm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-prm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<i class="fr-ord" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`;
+  const ligneOpt = (p, i, autre) => `<button type="button" class="fr-op${autre ? " fr-oautre" : ""}" data-pr="${i}"><span>${esc(nomLigne(p))}<span class="fr-odu">${esc(duree(dureeDe(p, 1)))}</span></span><small class="px"></small>${LP.parOngle(p) ? `<span class="fr-ocpt"><u data-prm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-prm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<i class="fr-ord" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`;
   /* les petits plus : les 4 plus pris d'abord, « Voir les X autres » ouvre le reste et une recherche */
   function blocPlus(titre, sous, id) {
     const l = P(), u = usages(), I = l.map((p, i) => i).filter(i => LP.estPlus(l[i])).sort((a, b) => u[b] - u[a] || a - b);
@@ -166,6 +168,7 @@
     z.querySelectorAll(".pr-ca[data-pr],.fr-op[data-pr]").forEach(b => { const i = +b.dataset.pr, p = l[i]; if (!p) return; const on = i in SEL;
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
       const em = b.querySelector(".pr-cpt em,.fr-ocpt em"); if (em) em.textContent = SEL[i] || 1;
+      const du = b.querySelector(".fr-odu"); if (du) du.textContent = duree(dureeDe(p, SEL[i] || 1));
       const px = b.querySelector(".px"); if (!px) return;
       px.textContent = LP.estPlus(p) ? prixPlus(p, SEL[i], on) : [duree(+p.duree || 60), p.prix == null ? "sur devis" : (LP.type(p) === "des" ? "dès " : "") + montant(p.prix)].join(" · "); });
   }

@@ -30,7 +30,9 @@
   const tard = r => r.annul_limite ? Date.now() >= new Date(r.annul_limite).getTime() : (new Date(r.debut) - Date.now()) / 36e5 < delaiH();
   const calc = r => { const g = acompteRecu(r), m = Math.max(0, du(r) - g); return { m, eu: eu(m), ac: g, acEu: g ? eu(g) : "", delai: delaiH() + " h", nonRecu: !g && acOn() && +r.acompte > 0 && m > 0 && m <= +r.acompte }; };
   /* l'acompte allumé ou éteint, partout pareil (création du site, premier jour, Réglages) : allumé, les frais se rangent dans fraisSans ; éteint, ils reviennent */
-  window.__reglesAcompte = (r, oui) => { const n = Object.assign({}, r, { acompte: !!oui });
+  /* 22/12 : sans rien entre parenthèses, elle rend les règles du salon (legal.js), comme avant : la fiche d'un rendez-vous réservé en ligne en a besoin */
+  const lisRegles = window.__reglesAcompte;
+  window.__reglesAcompte = (r, oui) => { if (!r) return (lisRegles && lisRegles()) || {}; const n = Object.assign({}, r, { acompte: !!oui });
     if (oui) { if (/\d/.test(n.frais || "")) n.fraisSans = n.frais; n.frais = "Rien"; } else if (r.acompte) n.frais = /\d/.test(n.frais || "") ? n.frais : n.fraisSans || "Rien";
     return n; };
   window.__fraisCalc = r => r ? calc(r) : null;

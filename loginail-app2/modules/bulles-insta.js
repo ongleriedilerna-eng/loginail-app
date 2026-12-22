@@ -10,7 +10,9 @@
   const B = 'html.v9 body #E#E#E#E#E .vue :is(.v-ronds,.v-btns)>button.v9-bulle';
   const T = 'html.v9 body #E#E#E#E#E :is(.vue[data-p="cl"] [data-a="tri-menu"],[data-pr-tri])';
   const st = document.createElement("style"); st.textContent = `
-html.v9 body #E#E#E#E#E .vue :is(.v-ronds,.v-btns):has(>.v9-bulle){gap:10px!important}
+/* 22/12 : la bonne taille dès l'affichage (avant : 40 px, puis 44 une fois le rond habillé par v9-ecrans.js, et toute la page descendait de 4 px) */
+html.v9 body #E#E#E#E#E .vue :is(.v-ronds,.v-btns)>button:is(.ai-b,.v-rondb):not(.v9-bulle,.su-auj2){width:44px!important;height:44px!important}
+html.v9 body #E#E#E#E#E .vue :is(.v-ronds,.v-btns):has(>:is(.v9-bulle,.ai-b,.v-rondb)){gap:10px!important}
 ${B}{width:44px!important;height:44px!important;background:none!important;box-shadow:none!important;border-radius:50%!important;overflow:visible!important;transition:none!important;transform:none!important;isolation:isolate;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-touch-callout:none;user-select:none}
 ${B}:active{transform:none!important}
 ${B}::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:-1;border-radius:50%;
