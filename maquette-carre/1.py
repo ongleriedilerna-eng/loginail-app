@@ -1,0 +1,2 @@
+r("${A}.ar-av{stroke:#fff;stroke-dasharray:188.5;stroke-dashoffset:188.5}\n${A}.ar-co{stroke:#fff;stroke-dasharray:30;stroke-dashoffset:30}",
+"/* 22/12 (Marie : « il fait un petit trait avant de faire un validé ») : la coche mesure 34 et le code disait 30, le bout qui dépassait se voyait tout de suite */\n${A}.ar-av{stroke:#fff;stroke-dasharray:190;stroke-dashoffset:190}\n${A}.ar-co{stroke:#fff;stroke-dasharray:36;stroke-dashoffset:36}")
