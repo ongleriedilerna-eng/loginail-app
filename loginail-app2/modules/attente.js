@@ -54,7 +54,14 @@
     catch (e) { console.warn("liste d'attente", e); } finally { enCours = false; } };
   const duJour = d => ATT.filter(a => a.jour === ymd(d));
   document.addEventListener("loginail-pret", () => charge(true));
-  window.__att = { liste: () => ATT, charge, ymd };   /* 02/12 (D187) : la liste d'attente dans Clientes (modules/attente-pro.js) */
+  /* 22/12 : une cliente que la pro a mise sur plusieurs jours = UNE seule ligne (a.jours, a.ids) ; même tri partout (v9-clientes, retours-0512, fix-clientes) */
+  const groupes = () => { const G = new Map(), out = [];
+    ATT.slice().sort((x, y) => String(x.jour).localeCompare(String(y.jour)) || String(x.cree_le || "").localeCompare(String(y.cree_le || ""))).forEach(a => {
+      const k = a.cliente_id && a.origine === "pro" && a.jour !== "tous" ? a.cliente_id + "|" + (a.presta || "") : null, g = k && G.get(k);
+      if (g) { g.jours.push(a.jour); g.ids.push(a.id); return; }
+      const n = Object.assign({}, a, { jours: [a.jour], ids: [a.id] }); if (k) G.set(k, n); out.push(n); });
+    return out; };
+  window.__att = { liste: () => ATT, groupes, charge, ymd };   /* 02/12 (D187) : la liste d'attente dans Clientes (modules/attente-pro.js) */
   document.addEventListener("visibilitychange", () => { if (!document.hidden) charge(true); });
 
   /* la pastille, juste sous « Jeudi 19 · 1 rendez-vous · 45 € » */

@@ -92,19 +92,21 @@
     const L = (A.liste() || []).filter(a => a && (tous(a) || (deYmd(a.jour) && deYmd(a.jour) >= auj)))
       .filter(a => tous(a) || !meme(deYmd(a.jour), auj) || trou(deYmd(a.jour), +a.duree || 60) != null);
     /* une même cliente sur plusieurs jours = une seule ligne (son 1er jour) */
-    const vuQui = new Set(), U = [];
+    const vuQui = new Map(), U = [];
     L.slice().sort((x, y) => tous(x) - tous(y) || String(x.jour).localeCompare(String(y.jour)) || String(x.cree_le || "").localeCompare(String(y.cree_le || "")))
-      .forEach(a => { const k = String(a.telephone || "").replace(/\D/g, "") || a.prenom; if (vuQui.has(k)) return; vuQui.add(k); U.push(a); });
+      .forEach(a => { const k = String(a.telephone || "").replace(/\D/g, "") || a.prenom; if (vuQui.has(k)) { vuQui.get(k).push(a); return; } vuQui.set(k, [a]); U.push(a); });   /* 22/12 : on garde TOUS ses jours (avant : seulement le 1er, une place libérée un autre jour passait inaperçue) */
+    const lignesDe = a => [...vuQui.values()].find(l => l[0] === a) || [a];
     /* 18/12 (D336) : la 1re place de CHAQUE cliente (son jour, ou les 3 semaines si « n'importe quel jour ») ;
        lu = tous ses rendez-vous sont lus (S.tous) : avant, on ne devine pas un trou */
     const lu = Array.isArray(S.tous);
-    const T = U.map(a => { let pl = null, tot = null;
-      if (lu) { const jours = tous(a) ? Array.from({ length: 21 }, (_, k) => { const d = new Date(auj); d.setDate(d.getDate() + k); return d; }) : [deYmd(a.jour)];
+    const T = U.map(a0 => { let a = a0, pl = null, tot = null;
+      for (const a1 of lu ? lignesDe(a0) : []) { if (pl) break; a = a1; const jours = tous(a) ? Array.from({ length: 21 }, (_, k) => { const d = new Date(auj); d.setDate(d.getDate() + k); return d; }) : [deYmd(a.jour)];
         /* 20/12 (D363) : pas avant sa dernière visite + 14 jours (un jour précis demandé APRÈS sa visite : c'est voulu, on propose) */
         const v = venue(a), des = v && (tous(a) || !(+new Date(a.cree_le || 0) > v.t)) ? new Date(v.j.getFullYear(), v.j.getMonth(), v.j.getDate() + DELAI) : null;
         for (const j of jours) { const t = trou(j, +a.duree || 60); if (t == null) continue;
           if (des && j < des) { tot = v; continue; }   /* une place libre, mais trop tôt pour elle */
           pl = { j, t, k: a.id + "|" + ymd(j) + "|" + t }; break; } }
+      if (!pl) a = a0;
       return { a, pl, tot: pl ? null : tot }; });
     /* ordre : celles qui ont une place (la plus proche ; même place : CE jour avant « n'importe quel jour », puis la 1re inscrite), puis les autres */
     T.sort((x, y) => (!x.pl - !y.pl) || (x.pl && y.pl && ((+x.pl.j - +y.pl.j) || (x.pl.t - y.pl.t))) || (tous(x.a) - tous(y.a)) || String(x.a.cree_le || "").localeCompare(String(y.a.cree_le || "")));

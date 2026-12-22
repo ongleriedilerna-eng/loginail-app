@@ -62,6 +62,15 @@
     for (const j of jours.concat(loin)) { const d = cherche(j, true); if (d) return d; }
     return null; }
 
+  /* 22/12 (Marie : « est-ce qu'on peut pas mettre le prévenir dès qu'une place se libère là-dedans ? ») : les jours où elle devrait revenir
+     (de 2 à 4 semaines après, salon ouvert, au plus 92 jours : la limite du serveur, sql/73) = les jours où la mettre en liste d'attente */
+  function joursAttente(base) { const d0 = new Date(base.debut), auj = new Date(), out = []; auj.setHours(0, 0, 0, 0);
+    for (let j = MINI; j <= MAXI; j++) { const jour = jourPlus(d0, j); jour.setHours(0, 0, 0, 0); const o = ouvert(jour), k = Math.round((jour - auj) / 864e5);
+      if (!o || k < 1 || k > 91 || (window.jourFerie && window.jourFerie(jour))) continue;
+      const a = new Date(jour), z = new Date(jour); a.setHours(0, o[0], 0, 0); z.setHours(0, o[1], 0, 0);
+      if (!tousRdv().some(r => fermeBloc(r) && new Date(r.debut) <= a && new Date(r.fin) >= z)) out.push(jour); }
+    return out; }
+
   /* ce que la fenêtre « Nouveau rendez-vous » reçoit quand on touche le bouton */
   let PROP = null;
   function bloc(c, rdvs) {
@@ -79,9 +88,10 @@
   window.__suivantPour = c => { try {
     const rdvs = tousRdv().filter(r => r.cliente_id === c.id), now = new Date().toISOString();
     const proch = rdvs.filter(r => r.statut === "prevu" && r.fin >= now).sort((a, b) => a.debut.localeCompare(b.debut)); if (!proch.length) return null;
-    const BASE = proch[proch.length - 1], RY = rythme(rdvs), sem = RY.sem, d0 = new Date(BASE.debut), c1 = creneau(BASE, sem), jour = c1; if (!c1) return null;   /* rien de libre en 6 mois : pas de proposition (avant : un jour fermé, sans heure) */
+    const BASE = proch[proch.length - 1], RY = rythme(rdvs), sem = RY.sem, d0 = new Date(BASE.debut), c1 = creneau(BASE, sem), jour = c1;
+    if (!c1) return { vide: true, loin: true, attente: joursAttente(BASE) };   /* rien de libre en 6 mois : pas de proposition (avant : un jour fermé, sans heure) */
     const aMinuit = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), ecart = Math.round((aMinuit(jour) - aMinuit(d0)) / 864e5);   /* le VRAI écart, en jours */
-    return { jour, heure: c1.getHours() * 60 + c1.getMinutes(), sem, ecart, loin: ecart > MAXI, habitude: RY.sur && Math.round(ecart / 7) === sem, titre: BASE.titre || "" };
+    return { jour, heure: c1.getHours() * 60 + c1.getMinutes(), sem, ecart, loin: ecart > MAXI, attente: ecart > MAXI ? joursAttente(BASE) : [], habitude: RY.sur && Math.round(ecart / 7) === sem, titre: BASE.titre || "" };
   } catch (e) { console.error(e); return null; } };
   /* 10/12 (Marie, sur « Son prochain rendez-vous ? » après « C'est fini », quand elle n'a encore rien de prévu : « où est prendre le suivant là ? ») :
      le même bouton ; on compte depuis le rendez-vous qui vient de finir, avec SON rythme (3 semaines si on ne sait pas encore) */

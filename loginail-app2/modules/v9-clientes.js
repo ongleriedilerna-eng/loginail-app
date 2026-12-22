@@ -369,6 +369,10 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
   const deDate = s => { const [a, m, d] = String(s).split("-").map(Number); return new Date(a, m - 1, d); };
   const quand = s => { if (s === "tous") return "Dès qu’une place se libère"; const d = deDate(s), a = new Date(); a.setHours(0, 0, 0, 0); const k = Math.round((d - a) / 864e5);
     return k === 0 ? "Aujourd’hui" : k === 1 ? "Demain" : `${JOURS[(d.getDay() + 6) % 7]} ${d.getDate() === 1 ? "1er" : d.getDate()} ${MOISC[d.getMonth()]}`; };
+  /* 22/12 : plusieurs jours d'attente = « Mercredi 6 janv. ou vendredi 8 janv. », « Entre le 6 et le 20 janv. » */
+  const quandA = a => { const J = a.jours || [a.jour]; if (J.length < 2) return quand(a.jour); if (J.length === 2) return quand(J[0]) + " ou " + quand(J[1]).toLowerCase();
+    const x = deDate(J[0]), z = deDate(J[J.length - 1]), n = d => d.getDate() === 1 ? "1er" : d.getDate();
+    return `Entre le ${n(x)}${x.getMonth() === z.getMonth() ? "" : " " + MOISC[x.getMonth()]} et le ${n(z)} ${MOISC[z.getMonth()]}`; };
   const nomJour = d => `${JOURS[(d.getDay() + 6) % 7]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
   const cliDe = a => a.cliente_id && (S.clientes || []).find(c => c.id === a.cliente_id);
   const nomDe = a => { const c = cliDe(a); return c ? nomCli(c) : (a.prenom || ""); };
@@ -380,10 +384,10 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
     if (!c) { c = document.createElement("div"); c.className = "at-ecran v9a-cache"; c.hidden = true; document.body.appendChild(c); }
     const salon = (S.profil && S.profil.nom_salon) || "votre prothésiste";
     c.innerHTML = L.map(a => { const t = num(a.telephone), d = deDate(a.jour), nom = nomDe(a), cl = cliDe(a);
-      const txt = encodeURIComponent(`Bonjour ${String(a.prenom || nom).trim().split(" ")[0]}, c’est ${salon}. Une place s’est libérée ${a.jour === "tous" ? "" : nomJour(d).toLowerCase() + " "}pour votre ${(a.presta || "rendez-vous").toLowerCase()}. Elle vous intéresse ?`);
+      const txt = encodeURIComponent(`Bonjour ${String(a.prenom || nom).trim().split(" ")[0]}, c’est ${salon}. Une place s’est libérée ${a.jour === "tous" || (a.jours || []).length > 1 ? "" : nomJour(d).toLowerCase() + " "}pour votre ${(a.presta || "rendez-vous").toLowerCase()}. Elle vous intéresse ?`);
       const ig = cl && typeof igPropre === "function" ? igPropre(cl.instagram) : "";
       const liens = [t && `sms:${t}?&body=${txt}`, t && `tel:${t}`, ig && `https://ig.me/m/${encodeURIComponent(ig)}`].filter(Boolean);
-      return `<div class="at-p"><div class="at-tx"><b>${esc(nom)}</b><span>${esc(quand(a.jour) + ", " + (a.presta || "une prestation"))}</span><button class="v9-prop" hidden></button></div>${liens.map(h => `<a class="at-rv" href="${esc(h)}"></a>`).join("")}</div>`; }).join("");
+      return `<div class="at-p"><div class="at-tx"><b>${esc(nom)}</b><span>${esc(quandA(a) + ", " + (a.presta || "une prestation"))}</span><button class="v9-prop" hidden></button></div>${liens.map(h => `<a class="at-rv" href="${esc(h)}"></a>`).join("")}</div>`; }).join("");
   }
   /* 20/12 (Marie : « ça s'est ouvert en grand et ça me sert à rien parce que j'ai une seule cliente » ; « 3, et en bas, voir plus, et là, ça s'ouvre en grand ») :
      3 clientes au plus, la fenêtre à la hauteur de ce qu'elle contient (comme la liste vide, 06/12) ; plus de 3 : « Voir les N autres »,
@@ -392,11 +396,11 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
   const MAXA = 3; let toutA = false;
   function ouvreAttente() {
     const A = window.__att; if (!A) return false;
-    const L = A.liste().slice().sort((x, y) => String(x.jour).localeCompare(String(y.jour)) || String(x.cree_le || "").localeCompare(String(y.cree_le || "")));
+    const L = A.groupes();
     cache(L);
     const reste = toutA ? 0 : Math.max(0, L.length - MAXA);
     const lignes = L.slice(0, L.length - reste).map((a, i) => { const nom = nomDe(a);
-      return `<div class="v9a-l" data-v9a="${i}" role="button" tabindex="0"><div class="v9a-av">${esc(initiales(nom))}</div><div class="v9a-tx"><b>${esc(nom)}</b><span>${esc(quand(a.jour))}, ${esc(String(a.presta || "une prestation").toLowerCase())}</span></div>`
+      return `<div class="v9a-l" data-v9a="${i}" role="button" tabindex="0"><div class="v9a-av">${esc(initiales(nom))}</div><div class="v9a-tx"><b>${esc(nom)}</b><span>${esc(quandA(a))}, ${esc(String(a.presta || "une prestation").toLowerCase())}</span></div>`
         + (num(a.telephone) || cliDe(a) ? `<button class="v9a-prop" data-v9p="${i}">Proposer</button>` : "") + `</div>`; }).join("")
       + (reste ? `<div class="v9a-l v9a-voir" data-v9tout role="button" tabindex="0"><div class="v9a-tx"><b>Voir ${reste > 1 ? "les " + reste + " autres" : "l’autre"}</b></div><svg width="8" height="13" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l6 6-6 6"/></svg></div>` : "");
     ouvre(`<div class="v9s v9att${toutA && L.length > MAXA ? "" : " v9a-court"}"><div class="v9s-tete"><h3>En attente d’une place</h3></div>`

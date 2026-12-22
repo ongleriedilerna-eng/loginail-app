@@ -212,12 +212,12 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
   /* ---------- Liste d'attente : « Proposer » (v9.js) ---------- */
   const deDate = s => { const [a, m, d] = String(s).split("-").map(Number); return new Date(a, m - 1, d); };
   /* la personne derrière la ligne « Proposer » touchée : même tri que la liste (v9-clientes.js, ouvreAttente) */
-  const triee = () => (window.__att ? window.__att.liste() : []).slice().sort((x, y) => String(x.jour).localeCompare(String(y.jour)) || String(x.cree_le || "").localeCompare(String(y.cree_le || "")));
+  const triee = () => (window.__att ? window.__att.groupes() : []);
   let PI = -1;
   const laPersonne = () => { const L = [...document.querySelectorAll(".at-ecran .at-p")], p = L[PI]; if (!p) return null;
     const k = [...p.parentElement.children].indexOf(p); return p.parentElement.classList.contains("v9a-cache") ? triee()[k] || null : null; };
   const rouvreListe = () => { const v = E.querySelector('.vue.on [data-atp="voir"]'); if (v) v.click(); else ferme(); };
-  const enleve = async a => { const { error } = await sb.from("liste_attente").delete().eq("id", a.id); if (error) throw error; try { await window.__att.charge(true); } catch (x) {}
+  const enleve = async a => { const { error } = await sb.from("liste_attente").delete().in("id", a.ids || [a.id]); if (error) throw error; try { await window.__att.charge(true); } catch (x) {}
     rendu();   /* la pastille du sablier suit tout de suite */ };
   let ATTENTE = null;   /* le rendez-vous en cours de saisie pour une personne de la liste (C-07) */
   addEventListener("click", async e => {
@@ -247,7 +247,7 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
       if (window.ouvreNouveauRdv) {
         const nom = String(a.prenom || "").trim() + (a.nom ? " " + String(a.nom).trim() : "");
         const cli = c || { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) || "Cliente", tel: a.telephone || null };
-        return window.ouvreNouveauRdv("plus", null, null, { cli, presta: a.presta || null, jourChoisi: a.jour && a.jour !== "tous" ? deDate(a.jour) : null,   /* 17/12 (D320) : « n'importe quel jour » = pas de jour choisi */
+        return window.ouvreNouveauRdv("plus", null, null, { cli, presta: a.presta || null, jourChoisi: a.jour && a.jour !== "tous" && (a.jours || []).length < 2 ? deDate(a.jour) : null,   /* 17/12 (D320) : « n'importe quel jour » = pas de jour choisi */
           note: `Une fois noté, ${prenom} sort de la liste d’attente.`,
           apres: async () => { try { await enleve(a); setTimeout(() => dit(`${prenom} n’est plus en liste d’attente`), 2300); } catch (x) {} } });
       }

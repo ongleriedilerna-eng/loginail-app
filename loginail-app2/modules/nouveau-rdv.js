@@ -40,6 +40,7 @@
     vernis: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="10" y="2.5" width="4" height="7" rx="1.2"/><path d="M8.5 9.5h7v2h-7z"/><rect x="6" y="11.5" width="12" height="10" rx="3.2"/></svg>',
     bas: '<svg class="nr-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
     coche: '<svg class="nr-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+    cloche: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>',
     suivant: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4.5V8h-3.5"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     perso: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.3-3.4 4-5 7-5s5.7 1.6 7 5"/></svg>',
@@ -604,11 +605,46 @@
   }
   const suivantDe = () => V.cli && !V.cli.neuve && !V.perso && window.__suivantPour ? window.__suivantPour(V.cli) : null;
   function ligneSuivant() {
-    const s = suivantDe(); if (!s) return "";
+    const s = suivantDe(); if (!s || s.vide) return "";
     const j = jourDe(s.jour); if (V.jour && +V.jour === +j && (s.heure == null || V.heure === s.heure)) return "";
     const jl = JL[j.getDay()], nb = x => String(x).replace(/ /g, "\u00a0"),   /* « 6 janvier » et « 11 h » ne se coupent jamais en deux lignes */
       t = jl.charAt(0).toUpperCase() + jl.slice(1) + " " + nb(j.getDate() + " " + MLc[j.getMonth()]) + (s.heure != null ? ", " + nb(hDit(s.heure)) : "");
     return `<div class="nr-sous nr-sv-t nr-ap"><b>Le suivant${s.habitude ? ", comme d’habitude" : ""}</b></div><button type="button" class="nr-lg nr-sv nr-ap" data-nr="suivant"><span class="nr-ic">${ico.suivant}</span><span class="t"><b>${esc(t)}</b><small>${s.loin ? "1re place libre, " + Math.round(s.ecart / 7) + " semaines après" : s.ecart % 7 ? enSemaines(s.ecart) + " après" : enSemaines(s.ecart) + " jour pour jour"}</small></span>${ico.dr}</button>`;
+  }
+  /* 22/12 (Marie : « est-ce qu'on peut pas mettre le prévenir dès qu'une place se libère là-dedans ? ») : pas de place entre 2 et 4 semaines →
+     sous « Le suivant », une ligne qui la met dans la liste d'attente existante (D187, D320), seulement pour les jours où elle devrait revenir.
+     Une place se libère un de ces jours : l'Accueil la propose, ou Loginail prévient tout seul si l'interrupteur est allumé. Un 2e toucher la retire. */
+  const ymdA = d => window.__att.ymd(d);
+  const enAttente = s => { const J = new Set(s.attente.map(ymdA)); return window.__att.liste().filter(a => a.cliente_id === V.cli.id && a.origine === "pro" && J.has(String(a.jour).slice(0, 10))); };
+  function ligneAttente() {
+    const s = suivantDe(); if (!s || !s.loin || !(s.attente || []).length || !window.__att) return "";
+    const a = s.attente[0], z = s.attente[s.attente.length - 1], n = d => d.getDate() === 1 ? "1er" : d.getDate(), nb = x => String(x).replace(/ /g, "\u00a0");
+    const dates = +a === +z ? nb("le " + n(a) + " " + MLc[a.getMonth()]) : "entre " + nb("le " + n(a) + (a.getMonth() === z.getMonth() ? "" : " " + MLc[a.getMonth()])) + " et " + nb("le " + n(z) + " " + MLc[z.getMonth()]);
+    const on = enAttente(s).length > 0, auto = window.__attAuto && window.__attAuto.on();
+    return `<button type="button" class="nr-lg nr-att nr-ap${on ? " on" : ""}" data-nr="attente" aria-pressed="${on}"><span class="nr-ic">${on ? ico.coche : ico.cloche}</span><span class="t"><b>${on ? esc(prenomDe(V.cli)) + " est en attente" : "Prévenir dès qu’une place se libère"}</b><small>${on ? (auto ? "Elle aura un SMS, " : "Ton Accueil te le dira, ") + dates : dates.charAt(0).toUpperCase() + dates.slice(1)}</small></span>${on ? '<span class="nr-ret">Retirer</span>' : ""}</button>`;
+  }
+  let attEnvoi = false;
+  async function attendre() {
+    const s = suivantDe(); if (attEnvoi || !s || !(s.attente || []).length) return; const c = V.cli, deja = enAttente(s), prenom = prenomDe(c);
+    if (!deja.length && String(c.telephone || "").replace(/\D/g, "").length < 10) return dit("Ajoute son numéro dans sa fiche");
+    attEnvoi = true;
+    try {
+      let r;
+      if (deja.length) r = await sb.from("liste_attente").delete().in("id", deja.map(a => a.id));
+      else { const p = laP(), pris = new Set(window.__att.liste().filter(a => a.cliente_id === c.id).map(a => String(a.jour).slice(0, 10)));
+        r = await sb.from("liste_attente").insert(s.attente.map(ymdA).filter(j => !pris.has(j)).map(jour => ({ pro_id: S.user.id, jour, prenom: String(c.prenom || "").replace(/^@+/, "").trim().slice(0, 60) || prenom, telephone: String(c.telephone).slice(0, 30), email: c.email || null,
+          presta: String((p && p.nom) || "Rendez-vous").slice(0, 120), duree: duree(), origine: "pro", cliente_id: c.id }))); }
+      if (r.error) throw r.error;
+      await window.__att.charge(true); if (navigator.vibrate) navigator.vibrate(4);
+      if (V && V.cli === c) dessine();
+    } catch (e) { console.error(e); dit("Oups, ça n’a pas marché. Réessaie."); }
+    finally { attEnvoi = false; }
+  }
+  /* elle a sa place : un rendez-vous noté dans la période où elle attendait → elle n'attend plus (les autres jours s'effacent aussi) */
+  async function finAttente(id, jour) {
+    try { if (!window.__att) return; const L = window.__att.liste().filter(a => a.cliente_id === id && a.origine === "pro" && a.jour !== "tous"), J = L.map(a => String(a.jour).slice(0, 10)).sort(), j = ymdA(jour);
+      if (!J.length || j < J[0] || j > J[J.length - 1]) return;
+      const { error } = await sb.from("liste_attente").delete().in("id", L.map(a => a.id)); if (!error) await window.__att.charge(true); } catch (e) { console.warn("fin d'attente", e); }
   }
   function quandBillet() {
     const f = V.heure + duree();
@@ -668,7 +704,7 @@
     if (sc) sc.classList.toggle("nr-cherche", !!(petite && V.rech));
     if (petite && ESSAI === "1" && V.cli && !V.perso) {}
     else if (petite) h += `<div class="nr-sous"><b>Quand</b></div><div class="nr-res">${ico.cal}<b>${esc(court(V.jour))} à ${hDit(V.heure)}<small>l’heure que tu as touchée</small></b><button type="button" class="nr-lien" data-nr="rouvre">Changer</button></div>`;
-    else h += (laP() ? ligneSuivant() : "") + blocJours() + blocJournee();
+    else h += (laP() ? ligneSuivant() + ligneAttente() : "") + blocJours() + blocJournee();
     /* 20/12 (Marie : « quand on swipe […] il y a le prénom le nom et l'écriture changée qui saute ») : chaque redessin (changer de semaine,
        toucher un jour, une heure…) refaisait apparaître TOUT ce qui était déjà là (fondu + 4 px vers le bas) : le nom de la cliente
        sautait à chaque semaine glissée. Seul ce qui arrive vraiment apparaît ; ce qui était déjà affiché reste immobile. */
@@ -1189,6 +1225,7 @@
       const pr = prix();
       const { error } = await sb.from("rendez_vous").insert({ cliente_id: cli.id, prestation_id: (p && p.id) || null, titre: titre(), debut: deb.toISOString(), fin: fin.toISOString(), prix: pr, note: null });
       if (error) { lache(); return oups(error); }
+      finAttente(cli.id, deb);
       /* le planning se met sur ce jour : elle voit le rendez-vous à sa place */
       V.enCours = false; const nom = prenomDe(cli), apres = V.apres; V = null;
       ferme(); S.jour = new Date(j0); S.lundi = lundiDe(j0); S.papY = null;
@@ -1299,7 +1336,8 @@
       V.heure = +b.dataset.m; if (navigator.vibrate) navigator.vibrate(4); dessine(); return; }
     if (a === "autre-heure") { V.autreHeure = !V.autreHeure; dessine(); return; }
     if (a === "rouvre") { V.avantRouvre = { jour: V.jour, heure: V.heure, lundi: V.lundi }; V.rouvre = true; if (!heureOk()) V.heure = null; dessine(); return; }
-    if (a === "suivant") { const s = suivantDe(); if (s) { const j = jourDe(s.jour); V.lundi = lundiDe(j); if (pj(V.lundi, 5) < auj0()) V.lundi = pj(V.lundi, 7);
+    if (a === "attente") { attendre(); return; }
+    if (a === "suivant") { const s = suivantDe(); if (s && !s.vide) { const j = jourDe(s.jour); V.lundi = lundiDe(j); if (pj(V.lundi, 5) < auj0()) V.lundi = pj(V.lundi, 7);
       if (libres(j, duree(), false, true)) { V.jour = j; V.heure = s.heure; if (V.heure == null || !heureOk()) V.heure = null; } else V.jour = null; }
       if (navigator.vibrate) navigator.vibrate(4); dessine(); return; }
     if (a === "conflit-non") { V.conflit = false; V.heure = null; dessine(); return; }
@@ -1590,6 +1628,9 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-sous.nr-sv-t{margin:26px 2px 8px}
 #E .nr-sv{margin-bottom:12px}
+/* 22/12 : « Prévenir dès qu'une place se libère », sous « Le suivant » */
+#E .nr-att{margin:16px 0 12px}#E .nr-sv+.nr-att{margin-top:0}#E .nr-att.on .nr-ic{background:var(--n9-nuit,#1C2B4B);color:#fff}#E .nr-att.on .nr-ic svg{display:block;width:20px;height:20px;opacity:1;fill:none;stroke:#fff!important;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transform:none}
+#E .nr-ret{flex:none;font:400 15px Jost,sans-serif;color:var(--n9-bleu,#2F4C7A)}
 @media (prefers-reduced-motion:reduce){#E .nr-lg,#E .nr-qui{transition:none}#E .nr-lg:active{transform:none}}
 /* 16/12 (D318) : LA carte de la prestation (maquette site/idees/presta-rdv-1612/choisie-A-icone2.html) */
 #E .nr-haut+.nr-sous{margin-top:22px}

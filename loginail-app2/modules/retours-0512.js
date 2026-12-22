@@ -68,7 +68,7 @@ html.v9 #E .r5-on button.on{background:var(--n9-nuit,#1C2B4B);color:#fff}
      2. Liste d'attente : effacer (glisser à gauche, ou rester appuyée)
      ===================================================================== */
   /* même ordre que la liste (v9-clientes.js, ouvreAttente) */
-  const triee = () => (window.__att ? window.__att.liste() : []).slice().sort((x, y) => String(x.jour).localeCompare(String(y.jour)) || String(x.cree_le || "").localeCompare(String(y.cree_le || "")));
+  const triee = () => (window.__att ? window.__att.groupes() : []);
   const prenomDe = a => String((a && a.prenom) || "").trim().split(" ")[0] || "Elle";
   const rouvre = () => { const v = E.querySelector('.vue.on [data-atp="voir"]') || E.querySelector('[data-atp="voir"]'); if (v) v.click(); else ferme(); };
   async function efface(i, ligne) {
@@ -76,7 +76,7 @@ html.v9 #E .r5-on button.on{background:var(--n9-nuit,#1C2B4B);color:#fff}
     if (ligne && !reduit()) { ligne.style.height = ligne.offsetHeight + "px"; ligne.getBoundingClientRect(); ligne.classList.add("r5-part"); ligne.style.height = "0px"; ligne.style.minHeight = "0px"; ligne.style.paddingTop = ligne.style.paddingBottom = "0px"; }
     E.querySelectorAll(".r5-eff").forEach(x => { if (ligne && x === ligne._b && !reduit()) { x.classList.add("r5-fin"); x.style.height = "0px"; x.style.top = (parseFloat(x.style.top) || 0) + "px"; setTimeout(() => x.remove(), 280); } else x.remove(); });
     try {
-      const { error } = await sb.from("liste_attente").delete().eq("id", a.id); if (error) throw error;
+      const { error } = await sb.from("liste_attente").delete().in("id", a.ids || [a.id]); if (error) throw error;
       try { await window.__att.charge(true); } catch (_) {}
       vibre("succes");
       setTimeout(() => { if (E.querySelector(".fc .v9att")) rouvre(); rendu && rendu(); dit(`${prenomDe(a)} n’est plus en attente`); }, ligne && !reduit() ? 240 : 0);
