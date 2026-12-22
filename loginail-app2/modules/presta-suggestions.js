@@ -34,8 +34,8 @@
   };
   const catalogue = fam => fam === "plus" ? LP.PRETS.map(x => ({ nom: x.nom, duree: x.duree, parOngle: x.parOngle })) : PRESTAS;
   /* chaque mot tapé doit commencer un mot du nom (« po » → Pose…, « gel rem » → Remplissage gel) ; 3 lettres ou plus : aussi au milieu (« gel » → Polygel) */
-  function cherche(q, fam) {
-    const d = dejaLa(), L = catalogue(fam).filter(x => !d.has(plat(x.nom)));
+  function cherche(q, fam, deja) {
+    const d = deja || dejaLa(), L = catalogue(fam).filter(x => !d.has(plat(x.nom)));
     const qw = plat(q).split(" ").filter(Boolean);
     if (!qw.length) return L.slice(0, MAX).map(x => ({ x, mots: [] }));
     const r = [];
@@ -56,6 +56,11 @@
     return w ? `<b>${esc(m.slice(0, w.length))}</b>${esc(m.slice(w.length))}` : esc(m);
   }).join(" ");
 
+  /* 22/12 (Marie, retour de Lylian : « pour ajouter les prestations à la main, je veux qu'on fasse comme dans Réglages […] à peine j'appuie sur un M,
+     ça propose manucure, manucure russe ») : les mêmes propositions pour la fenêtre « Tes prestations » des premiers pas et de la création du site
+     (premiers-pas-guide.js). deja = les noms (à plat) à ne pas proposer. */
+  LP.suggere = (q, fam, deja) => cherche(q, fam, deja).map(({ x, mots }) => ({ nom: x.nom, duree: x.duree, parOngle: x.parOngle, html: gras(x.nom, mots) }));
+  LP.suggeree = (nom, fam) => catalogue(fam).find(y => y.nom === nom) || null;
   const famDe = fc => { const b = fc.querySelector("[data-cs-fam].on"); return b ? b.dataset.csFam : "presta"; };
   function dessine(fc) {
     const box = fc.querySelector(".ps-sug"), inp = fc.querySelector("[data-cs-nom]");

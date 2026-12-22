@@ -233,7 +233,7 @@
            pendant que Personnaliser arrive dessous, puis il s'efface */
         setTimeout(attendStyle, 0);
         return `<div class="po po-prep"><div class="po-pont"><iframe title="Choisis ton style" src="${SITE}appli-pont.html?${q}${SD.ap()}"></iframe></div>
-          <div class="cr-attend">${mini(brouillon() || {})}</div></div>`; }
+          ${attendHtml(brouillon() || {})}</div>`; }
       const q = new URLSearchParams({ p: s.zero ? "zero" : "creer", po: "1", sat: String(sat()), t: Date.now() }); if (s.lien && !s.zero) q.set("lien", s.lien); if (ESSAI) q.set("demo", "1");   /* essai : pas de vraie lecture de lien (payante) */
       return `<div class="po po-prep"><div class="po-pont"><iframe title="On prépare ton site" src="${SITE}appli-pont.html?${q}"></iframe></div></div>`; },
     plustard: () => `<div class="po po-tard"><div class="po-logo"><i></i>LOGINAIL</div>
@@ -653,14 +653,26 @@
     note({ salon: 1, zero: false, lien: "", erreur: "" }); montre("prepare"); }
   /* --- pendant que Personnaliser arrive (19/12 nuit, Marie : « il faut un effet différent, pour qu'elle sache qu'elle peut personnaliser son site à partir de maintenant ») :
          son site, au milieu ; il change de fond, de couleurs et d'écriture sous ses yeux, et le mot qui change s'allume dessous ; puis Personnaliser prend la place --- */
+  /* 22/12 (Marie, retour de Lylian : « une fois qu'il y a marqué Choisir mon style, il y a un carré tout moche. Et après, il y a marqué Ton style […] c'est un bug ») :
+     depuis le défilé (D391) elle a DÉJÀ choisi son look ; le petit site gris d'attente n'avait plus rien à voir avec lui, puis il partait trop tôt
+     (dès la page chargée) et on voyait « Ton style » au-dessus d'un écran vide « Ton site arrive… ».
+     Maintenant : tout l'écran prend le fond de SON look (l'image déjà floue du défilé), son nom en grand, ce qui se passe écrit dessous ;
+     et la couverture ne part que quand Personnaliser dit que son site est DESSINÉ (message « studio-pret », celui qu'écoute déjà choisir-look.js). Sans look choisi : le petit site d'avant. */
+  function attendHtml(b) { const DFa = window.__siteDefile, lk = b && b.lookNom, ton = lk && DFa && DFa.ton ? DFa.ton(lk) : null;
+    if (!ton) return `<div class="cr-attend">${mini(b)}</div>`;
+    return `<div class="cr-attend cr-at-look${ton.s ? " s" : ""}" style="--voile:${ton.v}" role="status"><img src="${DFa.img(lk, true)}" alt="" aria-hidden="true"><i aria-hidden="true"></i><b>${esc(b.nom || "Ton site")}</b><span>Je l’habille en ${esc(lk)}…</span></div>`; }
   function attendStyle() { const f = $(".po-pont iframe", E), w = $(".cr-attend", E); if (!f || !w) return; let n = 0, prets = false, t0 = Date.now(), k = 0;
     const sp = $(".sp", w), mots = w.querySelectorAll(".cr-mots span");
     const tourne = () => { if (!w.isConnected || w.classList.contains("part")) return; k = k % 3 + 1; sp.className = "sp th" + k; mots.forEach((m, i) => m.classList.toggle("on", i === k - 1)); setTimeout(tourne, 950); };
     /* 19/12 nuit (Marie : « ni 1 ni 2 […] le fond noir, on avait fait ça à la base ») : plus de « Maintenant, décore-le » ni de styles qui tournent ;
        son site attend, puis Personnaliser arrive avec sa visite foncée de la 1re fois */
-    const part = () => { if (!w.isConnected || w.classList.contains("part")) return; w.classList.add("part"); setTimeout(() => w.remove(), 500); };
+    const part = () => { removeEventListener("message", dessine); if (!w.isConnected || w.classList.contains("part")) return; w.classList.add("part"); setTimeout(() => w.remove(), 500); };
     const fin = () => setTimeout(part, Math.max(400, 400 - (Date.now() - t0)));   /* au moins un tour complet : fond, couleurs, écriture */
-    f.addEventListener("load", () => { if (++n >= 2 && !prets) { prets = true; fin(); } }); setTimeout(part, 9000); }
+    /* Personnaliser prévient quand son site est dessiné : c'est là que la couverture part (0,7 s au moins, pour qu'elle ne clignote pas).
+       Un Personnaliser qui ne prévient pas (ancienne page gardée par le téléphone) : 2,5 s après le chargement de la page. */
+    const dessine = m => { if (m.origin !== SITEO || m.source !== f.contentWindow || !m.data || m.data.loginail !== "studio-pret") return; prets = true; setTimeout(part, Math.max(0, 700 - (Date.now() - t0))); };
+    addEventListener("message", dessine);
+    f.addEventListener("load", () => { if (++n >= 2 && !prets) { prets = true; w.classList.contains("cr-at-look") ? setTimeout(part, 2500) : fin(); } }); setTimeout(part, 9000); }
 
   { const st = document.createElement("style"); st.textContent = `
 /* ===== 19/12 soir (D346) : son site en petit (Mon site sans site, la création en étapes) ===== */
@@ -748,6 +760,15 @@ html #E .sd-sug button b{display:block;font-weight:500;font-size:14.5px}html #E 
 /* pendant que Personnaliser arrive */
 html #E .cr-attend{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;background:#F4F6FA;transition:opacity .45s}
 html #E .cr-attend.part{opacity:0;pointer-events:none}
+/* 22/12 : l'attente dans SON look (fond flou du défilé, son nom, ce qui se passe) */
+html #E .cr-attend.cr-at-look{gap:10px;padding:30px 28px;background:#EEF2F7;text-align:center;overflow:hidden}
+html #E .cr-attend.cr-at-look.s{background:#1A1630}
+html #E .cr-attend.cr-at-look img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html #E .cr-attend.cr-at-look i{position:absolute;inset:0;background:rgba(255,255,255,calc(.18 + var(--voile,0)*.7))}
+html #E .cr-attend.cr-at-look.s i{background:rgba(14,10,34,.3)}
+html #E .cr-attend.cr-at-look b{position:relative;max-width:100%;font:700 34px/1.08 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;color:#1C2B4B;text-wrap:balance;overflow-wrap:anywhere}
+html #E .cr-attend.cr-at-look span{position:relative;font:400 17px/1.4 Jost,sans-serif;color:#1C2B4B}
+html #E .cr-attend.cr-at-look.s b,html #E .cr-attend.cr-at-look.s span{color:#fff}
 html #E .cr-at-t{font:700 24px/1.15 LoginailTitre,Jost,sans-serif;color:#22355B;text-align:center}
 html #E .cr-attend .sp{flex:none;width:min(70%,250px);height:min(52vh,420px);animation:crRespire 2.4s ease-in-out infinite}
 @keyframes crRespire{50%{transform:scale(1.02)}}

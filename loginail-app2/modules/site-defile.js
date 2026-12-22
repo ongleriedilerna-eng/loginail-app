@@ -133,7 +133,7 @@
 
   /* dès que l'écran est posé (avant même la prochaine image) : seulement s'il a déjà sa taille, sinon monte() s'en charge juste après */
   const tot = () => { const d = [...E.querySelectorAll(".sf .sf-deck")].find(d => !d.dataset.ok); if (d && d.clientWidth) monte(); };
-  window.__siteDefile = { fond, scene, monte, tot, looks: () => LOOKS.map(l => l.n), img: (n, flou) => D + slug(n) + (flou ? "-flou" : "") + ".webp" };
+  window.__siteDefile = { fond, scene, monte, tot, looks: () => LOOKS.map(l => l.n), ton: n => { const l = LOOKS.find(x => x.n === n); return l ? { s: !!l.s, v: l.v || 0 } : null; }, img: (n, flou) => D + slug(n) + (flou ? "-flou" : "") + ".webp" };
 
   /* une nouvelle pro sans site : la 1re image arrive pendant qu'elle regarde son Accueil (l'onglet s'ouvre sans carte blanche) */
   setTimeout(() => { try { if (typeof S !== "undefined" && S.user && !S.site) [0, 1, N - 1].forEach(i => { new Image().src = D + slug(LOOKS[i].n) + ".webp"; new Image().src = D + slug(LOOKS[i].n) + "-flou.webp"; }); } catch (e) {} }, 5000);

@@ -173,6 +173,11 @@ html body #E .fc .ppf-bas::before{content:"";position:absolute;left:0;right:0;bo
 html body #E .fc .ppf-bas .ppg-g{margin-top:0}
 html body #E .fc .ppf-tard{margin:6px 0 0;font:400 14px/1.3 Jost,sans-serif;color:#5B6478;text-align:center;text-wrap:balance}
 html body #E .fc .ppf2 .ppf-aj{margin-top:8px}
+/* 22/12 : pendant qu'elle écrit « La tienne », la liste à cocher s'efface ; le champ et ses propositions restent en haut, au-dessus du clavier */
+html body #E .fc .ppf-pp.ecrit .ppf-liste,html body #E .fc .ppf-pp.ecrit .ppf-sous,html body #E .fc .ppf-pp.ecrit .ppf-etat{display:none}
+html body #E .fc .ppf-pp.ecrit .ppf-aj{margin-top:2px}
+html body #E .fc .ppf.ecrit1 .v9s-tete p{display:none}
+html body #E .fc .ppf-sug{margin:12px 2px 6px}
 /* les horaires, jour par jour */
 html body #E .fc .pph-r{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 8px 4px 12px;border-radius:14px}
 html body #E .fc .pph-r+.pph-r{margin-top:2px}
@@ -348,6 +353,34 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     seg.addEventListener("pointerup", lache); seg.addEventListener("pointercancel", lache);
   }
   function vaCote(i) { if (Date.now() - TIRE2 < 350) return; const pg = E.querySelector(".fc .ppf-pg"); if (pg) pg.scrollTo({ left: i * pg.clientWidth, behavior: RM() ? "auto" : "smooth" }); }
+  /* 22/12 (Marie, retour de Lylian : « pour ajouter les prestations à la main, je veux qu'on fasse comme dans Réglages : il y a déjà marqué les plus demandées,
+     et à peine j'appuie sur un M, ça propose manucure, manucure russe, manucure semi-permanent ») : le champ « La tienne » propose comme « Nouvelle prestation »
+     de Réglages (presta-suggestions.js : la même liste, la même recherche, les mêmes pastilles). Dès qu'elle touche le champ, la liste à cocher s'efface :
+     le champ est en haut, « Les plus demandées » juste dessous, donc au-dessus du clavier. Un toucher = la prestation arrive cochée avec sa durée,
+     le curseur dans son prix. Une prestation déjà dans la liste (pas cochée) reste proposée : la toucher coche sa ligne, sans doublon. */
+  const SUG = `<div class="ps-sug ppf-sug" aria-label="Propositions" hidden><div class="ps-t">Les plus demandées</div><div class="ps-l"></div></div>`;
+  const platP = s => { const L = window.LOGI_PRESTA; return L && L.plat ? L.plat(s) : String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); };
+  function sugPr(inp) {
+    const f = inp.closest(".ppf-aj"), pp = inp.closest(".ppf-pp"), box = pp && pp.querySelector(".ppf-sug"), L = window.LOGI_PRESTA; if (!f || !box || !PRL || !L || !L.suggere) return;
+    /* champ vide : seulement des idées NOUVELLES (rien de ce qui est déjà dans sa liste, coché ou pas) ; dès une lettre : tout ce qui colle, sauf ce qui est déjà coché.
+       5 au plus, et la phrase du haut s'efface : 3 rangées de pastilles tiennent au-dessus du clavier d'un iPhone (haut du clavier vers 516 sur 852). */
+    const opt = !!f.dataset.opt, q = inp.value, r = L.suggere(q, opt ? "plus" : "presta", new Set(PRL.filter(x => q.trim() ? x.on : true).map(x => platP(x.n)))).slice(0, 5);
+    /* la fenêtre garde sa hauteur (elle ne saute pas) : la place de la liste et de la phrase du haut reste là, le champ remonte juste sous « Prestations / Options » */
+    if (!pp.classList.contains("ecrit")) { const fe = pp.closest(".ppf"), ph = fe && fe.querySelector(".v9s-tete p"), h = pp.offsetHeight + (ph ? ph.offsetHeight : 0);
+      pp.classList.add("ecrit"); if (fe) fe.classList.add("ecrit1"); pp.style.minHeight = h + "px";
+      const y = inp.getBoundingClientRect().top; if (y < 110 || y > 340) try { f.scrollIntoView({ block: "center" }); } catch (e) {} }
+    box.hidden = !r.length; box.querySelector(".ps-t").hidden = !!q.trim();
+    box.querySelector(".ps-l").innerHTML = r.map(x => `<button type="button" data-ppg="pr-sug" data-n="${esc(x.nom)}" aria-label="${esc(x.nom)}">${x.html}</button>`).join("");
+  }
+  function finSugPr(inp) { setTimeout(() => { if (!inp.isConnected || document.activeElement === inp) return; const pp = inp.closest(".ppf-pp"), box = pp && pp.querySelector(".ppf-sug"), fe = pp && pp.closest(".ppf"); if (pp) { pp.classList.remove("ecrit"); pp.style.minHeight = ""; } if (fe) fe.classList.remove("ecrit1"); if (box) box.hidden = true; }, 250); }
+  function prendPr(nom, opt) {
+    const L = window.LOGI_PRESTA, x = (L && L.suggeree && L.suggeree(nom, opt ? "plus" : "presta")) || { nom, duree: opt ? 10 : 60 };
+    let at = PRL.findIndex(l => platP(l.n) === platP(nom) && !!l.opt === opt);
+    if (at >= 0) PRL[at].on = true;
+    else { const k = opt ? PRL.length : PRL.findIndex(l => l.opt); at = k < 0 ? PRL.length : k; PRL.splice(at, 0, { n: x.nom, px: "", d: DU.includes(x.duree) ? x.duree : (opt ? 10 : 60), on: true, perso: true, opt }); }
+    listePr(at);
+    setTimeout(() => { const l = E.querySelector(`.fc .ppf-l[data-ppl="${at}"]`); if (l && l.scrollIntoView) l.scrollIntoView({ block: "center", behavior: RM() ? "auto" : "smooth" }); }, 80);
+  }
   function listePr(foc) {
     const [n, t] = btnPr(), ligne = (x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${esc(x.n)}</b>${choixDu(x.d, k)}${x.opt ? '<em class="ppf-pl">+</em>' : ""}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`;
     const B = PRL.map((x, k) => [x, k]).filter(([x]) => !x.opt), O = PRL.map((x, k) => [x, k]).filter(([x]) => x.opt);
@@ -358,10 +391,10 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
       <div class="ppf-pg">
         <div class="ppf-pp" role="tabpanel" aria-label="Prestations">
           <p class="ppf-etat${ETATP ? " on" : ""}" id="ppf-etat" role="status">${esc(ETATP)}</p>
-          <div class="ppf-liste">${B.map(([x, k]) => ligne(x, k)).join("")}</div>${aj(false, "La tienne : pédicure, gel X…")}</div>
+          <div class="ppf-liste">${B.map(([x, k]) => ligne(x, k)).join("")}</div>${aj(false, "La tienne : pédicure, gel X…")}${SUG}</div>
         <div class="ppf-pp" role="tabpanel" aria-label="Options">
           <p class="ppf-sous">Ce que tes clientes ajoutent en plus de leur prestation.</p>
-          <div class="ppf-liste">${O.map(([x, k]) => ligne(x, k)).join("")}</div>${aj(true, "La tienne : réparation, effet 3D…")}</div>
+          <div class="ppf-liste">${O.map(([x, k]) => ligne(x, k)).join("")}</div>${aj(true, "La tienne : réparation, effet 3D…")}${SUG}</div>
       </div>
       <div class="ppf-bas"><button class="ppg-g${n ? " pret" : ""}" data-ppg="pr-ok" id="ppf-ok">${t}</button><p class="ppf-tard">Tu pourras toujours modifier ou en rajouter plus tard.</p></div></div>`);   /* Marie, 21/12 soir : « il faut écrire […] tu pourras toujours modifier ou rajouter plus tard » : sous le bouton, là où on hésite, et visible des deux côtés */
     const pg = E.querySelector(".fc .ppf-pg"); pg.scrollLeft = PG * pg.clientWidth; suisPages(pg);
@@ -534,7 +567,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   /* ---------- les touchers ---------- */
   const DANS = t => t.closest && (t.closest(".ppg") || t.closest(".fc .ppf-aj,.fc .ppf-l,.fc [data-ppg],.fc .ppr-sug"));
   /* un bouton touché pendant qu'on écrit : le clavier reste, et le toucher n'est pas perdu (iPhone) */
-  document.addEventListener("mousedown", e => { const t = e.target; if (t.closest && t.closest('.fc .ppr-sug button,.fc [data-ppg="rdv-ok"],.fc [data-ppg="pr-ok"],.fc [data-ppg="pr-plus"]') && document.activeElement && document.activeElement.tagName === "INPUT") e.preventDefault(); }, true);
+  document.addEventListener("mousedown", e => { const t = e.target; if (t.closest && t.closest('.fc .ppr-sug button,.fc .ppf-sug button,.fc [data-ppg="rdv-ok"],.fc [data-ppg="pr-ok"],.fc [data-ppg="pr-plus"]') && document.activeElement && document.activeElement.tagName === "INPUT") e.preventDefault(); }, true);
   addEventListener("click", e => {
     const t = e.target; if (!DANS(t)) return;
     const s = t.closest(".ppr-sug button");
@@ -559,6 +592,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
       else if (k === "cl") cache("pp-b", "s5", "plusieurs").click();   /* la fenêtre de Clientèle (egal-clientes.js) : elle se souvient de ce bouton, il reste là */
       else feuilleRdv(); }
     else if (a === "pr-plus") ajoutePr(b.closest("form"));
+    else if (a === "pr-sug") { const pp = b.closest(".ppf-pp"), fo = pp && pp.querySelector(".ppf-aj"); prendPr(b.dataset.n, !!(fo && fo.dataset.opt)); }
     else if (a === "pr-cote") vaCote(+b.dataset.p);
     else if (a === "pr-ok") enrPr(b);
     else if (a === "ecrire") ecrire();
@@ -574,7 +608,9 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     if (i.dataset.ppk != null && PRL) { const x = PRL[+i.dataset.ppk]; if (x) { if (i.classList.contains("ppf-px")) x.px = i.value.trim(); else x.d = +i.value; } return; }
     if (i.dataset.ppr) { if (ty === "input" && i.dataset.ppr !== "c" && autoForme(i, e)) return; if (i.dataset.ppr === "c") delete i.dataset.id; propose(i); compte(); }
   }));
-  E.addEventListener("focusin", e => { const i = e.target; if (i.dataset && i.dataset.ppr && i.closest(".fc")) propose(i); });
+  E.addEventListener("focusin", e => { const i = e.target; if (i.dataset && i.dataset.ppr && i.closest(".fc")) propose(i); if (i.classList && i.classList.contains("ppf-nv") && i.closest(".fc")) sugPr(i); });
+  E.addEventListener("input", e => { const i = e.target; if (i.classList && i.classList.contains("ppf-nv") && i.closest(".fc")) sugPr(i); });
+  E.addEventListener("focusout", e => { const i = e.target; if (i.classList && i.classList.contains("ppf-nv") && i.closest(".fc")) finSugPr(i); });
   E.addEventListener("keydown", e => {
     const i = e.target; if (e.key !== "Enter" || !i.dataset) return;
     if (i.classList && i.classList.contains("ppf-nv") && i.closest(".fc")) { e.preventDefault(); ajoutePr(i.form); return; }
