@@ -152,19 +152,7 @@
     e.stopPropagation(); const d = new Date(b.dataset.d), L = lundiDe(d); S.jour = d; S.onglet = "ag";
     if (+L !== +S.lundi) { S.lundi = L; chargeSemaine().then(() => rendu()).catch(console.warn); } rendu();
   }, true);
-  /* A-05 : « Enlever » → la ligne part ET le chiffre de « À faire » baisse tout de suite ; plus de ligne → le titre et l'astuce s'en vont */
-  document.addEventListener("click", e => {
-    const b = e.target.closest && e.target.closest('#E [data-v9="enlever"]'); if (!b) return;
-    const r = b.closest(".v9-r"), l = r && r.closest("[data-v9-glisse]"); if (!l) return;
-    setTimeout(() => {
-      if (r.isConnected) r.remove();
-      if (!l.isConnected) return;
-      const n = l.querySelectorAll(".v9-r").length, t = l.previousElementSibling, sm = t && t.classList.contains("v9-h2") && t.querySelector("small");
-      if (n) { if (sm) sm.textContent = n; if (!l.querySelector(".v9-r[data-v9x]")) { const a = l.nextElementSibling; if (a && a.classList.contains("v9-astuce")) a.remove(); } return; }
-      const a = l.nextElementSibling; if (a && a.classList.contains("v9-astuce")) a.remove();
-      if (t && t.classList.contains("v9-h2")) t.remove(); l.remove();
-    }, 330);
-  }, true);
+  /* A-05 (la ligne enlevée fait baisser le chiffre de « À faire ») : modules/glisse-supprimer.js (22/12) */
 
   /* ---------- A-06 + A-27 : en changeant d'écran ---------- */
   /* A-06 : la bande du haut (gestes-iphone.js) ne se recalcule qu'au défilement ou en touchant la barre du bas ; en allant au Planning par
