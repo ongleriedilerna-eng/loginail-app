@@ -139,6 +139,7 @@
     else requestAnimationFrame(() => requestAnimationFrame(() => R.classList.remove("sf-net")));
     /* elle avance toute seule tant qu'elle n'a pas touché */
     if (o.avance && !o.touche && !doux.matches) o.auto = setInterval(() => { if (!vivant() || o.touche) return clearInterval(o.auto); if (!document.hidden && !G) anime(Math.round(p) + 1, null, .85, 1); }, 2600);
+    o.saute = i => { if (!vivant()) return; arrete(); G = null; v = 0; p = cible = o.ici = i; devant = -1; deck.dataset.repos = "1"; pose(); if (o.repos) o.repos(R, i); };   /* cette carte devant, tout de suite, sans mouvement */
     o.pose = () => { if (vivant()) { devant = -1; pose(); } };   /* une carte a changé (nom, « sur ton site ») : on réécrit celui de devant */
   }
 

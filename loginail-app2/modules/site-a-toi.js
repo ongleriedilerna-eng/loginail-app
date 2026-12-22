@@ -119,10 +119,12 @@
   function taille(R) { const v = R.closest(".vue"), nav = E.querySelector(":scope>nav.ong") || E.querySelector("nav.ong"); if (!v || !v.offsetWidth) return; const k = v.getBoundingClientRect().width / v.offsetWidth || 1, cs = getComputedStyle(v);
     const bas = nav ? (nav.getBoundingClientRect().top - v.getBoundingClientRect().top) / k : v.clientHeight - 90;
     R.style.margin = `-${cs.paddingTop} -${cs.paddingRight} 0 -${cs.paddingLeft}`; R.style.height = Math.max(440, Math.round(bas - 8)) + "px"; }
-  let der = "";
-  function monteSi() { const R = E.querySelector('.vue.on[data-p="si"]>.sv'); if (!R) return;
-    if (R.querySelector(".sf-deck:not([data-ok])")) { const L = cartes(), s = L[0].n + "|" + L[0].t.n; if (der && der !== s) O.ici = 0; der = s; if (O.ici >= L.length) O.ici = 0; O.looks = L; taille(R); DF.monte(O); habille(R); CL.planifie(); }
-    else { const p = R.querySelector(".sv-prix"); if (p && !R.dataset.autre) { const q = prixTxt(); if (p.textContent !== q) p.textContent = q; } } }
+  /* 22/12 (Marie : « quand elle revient sur Mon site, faut qu'il y ait marqué encore Mettre mon site en ligne, faut qu'il y ait son site tout le temps ») : dès qu'elle change d'onglet
+     et qu'elle revient, c'est SON site qui est devant. Tant qu'elle reste sur « Mon site » (elle essaie un look, elle ferme), le look qu'elle regardait ne bouge pas. */
+  let der = "", partie = false;
+  function monteSi() { if (S.onglet !== "si") partie = true; const R = E.querySelector('.vue.on[data-p="si"]>.sv'); if (!R) return; const revient = partie && S.onglet === "si"; if (revient) partie = false;
+    if (R.querySelector(".sf-deck:not([data-ok])")) { if (revient) O.ici = 0; const L = cartes(), s = L[0].n + "|" + L[0].t.n; if (der && der !== s) O.ici = 0; der = s; if (O.ici >= L.length) O.ici = 0; O.looks = L; taille(R); DF.monte(O); habille(R); CL.planifie(); }
+    else { if (revient && O.ici && O.saute) O.saute(0); const p = R.querySelector(".sv-prix"); if (p && !R.dataset.autre) { const q = prixTxt(); if (p.textContent !== q) p.textContent = q; } } }
   addEventListener("resize", () => { const R = E.querySelector('.vue.on[data-p="si"]>.sv'); if (R) { taille(R); R.querySelectorAll(".sf-c").forEach(c => { const f = c.querySelector("iframe"), m = c.querySelector(".mo"), z = (c.clientWidth / 393).toFixed(4); if (f) f.style.transform = `scale(${z})`; if (m) m.style.setProperty("--mo-z", z); }); } });
 
   /* ==================== l'Accueil ==================== */
