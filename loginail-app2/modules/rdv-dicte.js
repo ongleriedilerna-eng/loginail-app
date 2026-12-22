@@ -152,6 +152,7 @@
       const passe = jour && jour.sem && +jour.d === +j0() && k.m >= 7 * 60 && k.m < new Date().getHours() * 60 + new Date().getMinutes();
       const r = { jour: passe ? plusJ(jour.d, 7) : (jour && jour.d) || j0(), jourChoix: jour && jour.choix, m: k.m };
       if (k.m >= 60 && k.m < 7 * 60) r.heureChoix = [k.m, k.m + 12 * 60];   /* « 2 h » : du matin ? sûrement 14 h, mais on demande */
+      r.dit = (avant + " " + texte.slice(k.a, k.b) + " " + t).replace(/\s+/g, " ").trim();
       R.push(comprend(r, avant + " " + t, avantN + " " + tn));
       avant = suite[0]; avantN = suite[1];
     }
@@ -201,7 +202,7 @@
   /* on quitte l'écran « elle parle » : le haut et le bas d'avant */
   function normal() { D.z.classList.remove("dv"); D.z.querySelector(".dc-t h2").textContent = "Tes rendez-vous"; const b = D.z.querySelector(".dc-b"); if (b.querySelector("#dv-o")) b.innerHTML = `<button class="btn" data-dc="ok" id="dc-ok" disabled>Écris ou dicte tes rendez-vous</button>`; }
   function saisie() {
-    D.etape = 1; normal(); D.z.querySelector('[data-dc="retour"]').hidden = true; D.z.querySelector("#dc-p").textContent = "Dis-les comme tu les lis : « Lundi 9 h, Inès, pose gel ». Tu peux aussi coller un texte.";
+    D.etape = 1; normal(); D.z.querySelector("#dc-ok").dataset.dc = "ok"; D.z.querySelector('[data-dc="retour"]').hidden = true; D.z.querySelector("#dc-p").textContent = D.garde.length ? (D.garde.length > 1 ? `Tes ${D.garde.length} rendez-vous sont gardés. Écris les autres ici.` : "Ton rendez-vous est gardé. Écris les autres ici.") : "Dis-les comme tu les lis : « Lundi 9 h, Inès, pose gel ». Tu peux aussi coller un texte.";
     D.z.querySelector("#dc-c").innerHTML = `<div class="dc-zone"><textarea id="dc-txt" placeholder="${esc("Lundi\n9h Inès pose gel\n11h30 Sarah remplissage\nMardi 14h Camille french")}" autocapitalize="sentences" spellcheck="false"></textarea>
 </div>
       <div class="dc-micz"><button class="dc-mic" id="dc-mic" data-dc="mic" aria-label="Parler">${MIC}</button><span class="dc-mic-l" id="dc-mic-l">${Reco ? "Touche pour parler" : "Touche, puis le micro de ton clavier"}</span></div>
@@ -209,7 +210,7 @@
     const ta = D.z.querySelector("#dc-txt"); ta.value = D.texte || ""; compte();
   }
   function compte() {
-    const t = D.z.querySelector("#dc-txt"); D.texte = t ? t.value : D.texte; D.liste = lis(D.texte || "");
+    const t = D.z.querySelector("#dc-txt"); D.texte = t ? t.value : D.texte; D.liste = D.garde.concat(lis(D.texte || ""));
     const b = D.z.querySelector("#dc-ok"), n = D.liste.length;
     b.disabled = !n; b.textContent = n ? `Voir ${n > 1 ? "les " + n + " rendez-vous" : "le rendez-vous"}` : "Écris ou dicte tes rendez-vous";
   }
@@ -219,12 +220,12 @@
     D.liste.forEach(r => { const deb = new Date(r.jour); deb.setHours(0, r.m, 0, 0);
       r.deja = !!(r.cli && (S.tous || []).some(x => x.cliente_id === r.cli.id && x.statut !== "annule" && +new Date(x.debut) === +deb)); });
     const L = D.liste.filter(r => !r.retire && !r.deja), aRegler = L.filter(doute).length, neuves = L.filter(r => !r.cli && r.neuve).length;
-    D.z.querySelector("#dc-p").textContent = aRegler ? `Vérifie, et touche ceux marqués en orange.` : "Tout est bon ? Ajoute-les d'un coup.";
+    D.z.querySelector("#dc-p").textContent = "Une erreur ? Touche le rendez-vous pour le corriger.";
     const parJour = {}; D.liste.filter(r => !r.retire).sort((a, b) => a.jour - b.jour || a.m - b.m).forEach(r => { const k = +r.jour; (parJour[k] = parJour[k] || []).push(r); });
     D.z.querySelector("#dc-c").innerHTML = Object.keys(parJour).map(k => `<div class="dc-j">${nomJour(new Date(+k))}</div><div class="dc-l">${parJour[k].map(r => ligne(r)).join("")}</div>`).join("")
       + (neuves ? `<p class="dc-note">${neuves > 1 ? neuves + " nouvelles clientes seront créées" : "1 nouvelle cliente sera créée"}. Ajoute leur portable dans leur fiche pour le SMS de rappel.</p>` : `<p class="dc-note">La veille, le SMS de rappel part tout seul.</p>`);
-    const b = D.z.querySelector("#dc-ok"), n = L.length, ok = n && !aRegler;
-    b.disabled = !ok; b.textContent = !n ? "Aucun rendez-vous" : aRegler ? `Encore ${aRegler} à vérifier` : `Ajouter ${n > 1 ? "les " + n + " rendez-vous" : "le rendez-vous"}`;
+    const b = D.z.querySelector("#dc-ok"), n = L.length;
+    b.disabled = !n; b.dataset.dc = aRegler ? "verifie" : "ok"; b.textContent = !n ? "Aucun rendez-vous" : aRegler ? (aRegler > 1 ? `Vérifier les ${aRegler} en orange` : "Vérifier celui en orange") : `Ajouter ${n > 1 ? "les " + n + " rendez-vous" : "le rendez-vous"}`;
   }
   function ligne(r) {
     const i = D.liste.indexOf(r), dt = doute(r), court = d => JOURS[d.getDay()] + " " + d.getDate();
@@ -237,12 +238,33 @@
       if (r.jourChoix) x += `<div class="lab2">Quel jour ?</div>` + ch("dc-j", r.jourChoix.map(d => ({ t: nomJour(d) })));
       if (r.heureChoix) x += `<div class="lab2">Quelle heure ?</div>` + ch("dc-h", r.heureChoix.map(m => ({ t: hx(m) })));
       if (r.cliChoix) x += `<div class="lab2">Laquelle ?</div>` + ch("dc-c", r.cliChoix.map(c => ({ t: nomCli(c) })));
-      if (!r.cli && !r.cliChoix) x += `<div class="lab2">Son prénom et son nom</div><div style="display:flex;gap:8px"><input class="champ" id="dc-nom" value="${esc(r.neuve || "")}" autocapitalize="words" autocomplete="off" style="margin:0;flex:1"><button class="btn" data-dc="nom" style="width:auto;height:46px;padding:0 18px">OK</button></div>`;
-      x += `<div class="lab2">Prestation</div>` + ch("dc-p", prestasDispo().map(p => ({ t: p.nom, p })), y => y.p === r.presta) + `<button class="dc-suppr" data-dc="suppr">Retirer ce rendez-vous</button>`;
+      /* 22/12 (Marie : « imagine t'as écorché un prénom ») : tout se corrige, même quand l'appli était sûre d'elle */
+      if (r.dit) x = `<p class="dv-ent">Tu as dit « ${esc(r.dit)} »</p>` + x;
+      /* la question en orange d'abord, avec seulement ce qui ressemble à ce qu'elle a dit (« pose gel » : première pose ou remplissage) */
+      const mots = sansAccent(r.dit || "").split(/[^a-z]+/).filter(w => w.length > 3), toutes = prestasDispo(), pres = toutes.filter(p => sansAccent(p.nom).split(/[^a-z]+/).some(w => mots.includes(w)));
+      const court = dt === "presta" && pres.length && pres.length < toutes.length && !D.toutes;
+      const xp = `<div class="lab2">${dt === "presta" ? "Quelle prestation ?" : "Prestation"}</div>` + ch("dc-p", (court ? pres : toutes).map(p => ({ t: p.nom, p })), y => y.p === r.presta) + (court ? '<button class="dv-aut" data-dc="toutes">Une autre prestation</button>' : "");
+      if (dt === "presta") x += xp;
+      if (!r.cliChoix) x += `<div class="lab2">Cliente</div><input class="champ" id="dc-nom" value="${esc(r.cli ? nomCli(r.cli) : r.neuve || "")}" placeholder="Prénom et nom" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" style="margin:0"><div class="dc-ch dv-prop" id="dv-prop">${propose(r, "")}</div>`;
+      if (!r.jourChoix && !r.heureChoix) x += `<div class="dv-pas"><span>Jour</span><button data-dc-dj="-1" aria-label="Un jour avant">−</button><b>${nomJour(r.jour)}</b><button data-dc-dj="1" aria-label="Un jour après">+</button></div><div class="dv-pas"><span>Heure</span><button data-dc-dh="-15" aria-label="Un quart d’heure avant">−</button><b>${hx(r.m)}</b><button data-dc-dh="15" aria-label="Un quart d’heure après">+</button></div>`;
+      if (dt !== "presta") x += xp;
+      x += `<div class="dv-bas"><button class="dc-suppr" data-dc="suppr">Retirer</button>${dt ? "" : '<button class="dv-bon" data-dc="bon">C’est bon</button>'}</div>`;
     }
     if (r.deja) return `<div class="dc-r" style="opacity:.5;cursor:default"><span class="h">${hx(r.m)}</span><span class="q"><b>${esc(qui)}</b><span>${r.presta ? esc(r.presta.nom) : ""}</span></span><span class="tag">Déjà là</span></div>`;
     return `<button class="dc-r" data-dc-r="${i}"><span class="h">${hx(r.m)}</span><span class="q"><b>${esc(qui)}</b><span class="${dt ? "manque" : ""}">${sous}</span></span>${dt ? '<i class="pt"></i>' : !r.cli ? '<span class="tag">Nouvelle</span>' : ""}</button>`
       + (x ? `<div class="dc-x">${x}</div>` : "");
+  }
+  /* pendant qu'elle corrige le nom : ses clientes qui ressemblent, ou une nouvelle */
+  function propose(r, tape) {
+    const f = sansAccent((tape || "").trim()); if (!f && r.cli) return "";   /* sûre d’elle : rien à proposer tant qu’elle ne tape pas */
+    const base = f || sansAccent(r.cli ? r.cli.prenom || "" : (r.neuve || "").split(" ")[0]); if (!base) return "";
+    const L = clientes().map(c => { const n = sansAccent(nomCli(c)), p = n.split(/[\s-]+/)[0]; return { c, s: n.startsWith(base) ? 0 : n.split(/[\s-]+/).some(w => w.startsWith(base)) ? 1 : !f || f.length > 2 ? 2 + ecartL(p, base.split(/\s+/)[0]) : 9 }; }).filter(x => x.s <= 4 && x.c !== r.cli).sort((a, b) => a.s - b.s).slice(0, 4);
+    return L.map(x => `<button data-dc-cp="${esc(x.c.id)}">${esc(nomCli(x.c))}</button>`).join("") + (f && !clientes().some(c => sansAccent(nomCli(c)) === f) ? `<button data-dc="nom">Nouvelle : ${esc(tape.trim().replace(/(^|[\s-])\p{L}/gu, s => s.toUpperCase()))}</button>` : "");
+  }
+  function ecartL(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const v = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let p = v[0]; v[0] = i; for (let j = 1; j <= b.length; j++) { const t = v[j]; v[j] = Math.min(v[j] + 1, v[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return v[b.length] * (b.length > 3 ? 1 : 2); }
+  function verifie() {   /* « Vérifier les 3 en orange » : l'un après l'autre */
+    const i = D.liste.map((r, i) => ({ r, i })).filter(x => !x.r.retire && !x.r.deja && doute(x.r)).sort((a, b) => a.r.jour - b.r.jour || a.r.m - b.r.m)[0];
+    D.ouvert = i ? i.i : null; D.suit = !!i; D.toutes = false; verif(); const o = D.z.querySelector(".dc-x"); if (o) { const c = D.z.querySelector("#dc-c"), a = o.previousElementSibling.getBoundingClientRect().top - c.getBoundingClientRect().top; c.scrollBy({ top: a - 12, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }
   }
   async function ajoute() {
     const L = D.liste.filter(r => !r.retire && !r.deja), b = D.z.querySelector("#dc-ok"); b.disabled = true; b.textContent = "Un instant…";
@@ -262,34 +284,47 @@
     } catch (e) { console.error(e); b.disabled = false; b.textContent = "Réessayer"; dit("Oups, ça n’a pas marché. Réessaie."); }
   }
   function ferme() { if (ecoute) { const x = ecoute; ecoute = null; try { x.abort ? x.abort() : x.stop(); } catch (e) {} } if (!D) return; const z = D.z; z.classList.remove("on"); setTimeout(() => { z.remove(); relitDerriere(); }, 420); D = null; }
-  window.ouvreDicte = function () {
+  window.ouvreDicte = function (o) {
     if (D && D.z.isConnected) return; E.scrollTop = 0;
-    D = { z: ecran(), texte: "", liste: [], lignes: [], voix: VOIX }; VOIX ? voix() : saisie();
+    D = { z: ecran(), texte: "", liste: [], lignes: [], garde: [], voix: VOIX }; if (o && o.texte) D.voix = false; D.voix ? voix() : saisie();
     requestAnimationFrame(() => requestAnimationFrame(() => D.z.classList.add("on")));
   };
   let tmr;
-  E.addEventListener("input", e => { if (D && e.target.id === "dc-txt") { clearTimeout(tmr); tmr = setTimeout(compte, 150); } });
+  E.addEventListener("input", e => { if (D && e.target.id === "dc-nom" && D.liste[D.ouvert]) { D.z.querySelector("#dv-prop").innerHTML = propose(D.liste[D.ouvert], e.target.value); return; }
+    if (D && e.target.id === "dc-txt") { clearTimeout(tmr); tmr = setTimeout(compte, 150); } });
+  /* le clavier arrive : le prénom remonte en haut, ses propositions restent visibles dessous */
+  E.addEventListener("focusin", e => { if (!D || e.target.id !== "dc-nom") return; const c = D.z.querySelector("#dc-c"), va = () => { if (e.target.isConnected) c.scrollTop += e.target.getBoundingClientRect().top - c.getBoundingClientRect().top - 34; }; c.style.paddingBottom = "70vh"; va(); setTimeout(va, 350); });
+  E.addEventListener("focusout", e => { if (D && e.target.id === "dc-nom") setTimeout(() => { const c = D && D.z && D.z.querySelector("#dc-c"); if (c && document.activeElement.id !== "dc-nom") c.style.paddingBottom = ""; }, 250); });
+  E.addEventListener("keydown", e => { if (D && e.key === "Enter" && e.target.id === "dc-nom") { e.preventDefault(); const b = D.z.querySelector('#dv-prop [data-dc="nom"]') || D.z.querySelector("#dv-prop button"); if (e.target.value.trim() && b) b.click(); } });
   E.addEventListener("click", e => {
     if (!D || !D.z.contains(e.target)) return;
     const t = e.target.closest("button"); if (!t) return; e.stopPropagation();
     const k = t.dataset.dc;
     if (k === "mic") return parle();
     if (k === "fini") { if (!D.liste.length) return ecoute ? undefined : parle(); voixStop(); D.ouvert = null; return verif(); }
+    if (k === "coller") { voixStop(); D.voix = false; return saisie(); }
+    if (D.etape === 0 && k === "retour" && !D.liste.length && window.ecrirePlanning) { ferme(); return window.ecrirePlanning(); }   /* rien de dit : elle écrit sur son planning */
     if (D.etape === 0 && k === "retour") { voixStop(); D.voix = false; return saisie(); }   /* « Écrire » : le texte déjà dit est gardé */
-    if (k === "retour" && D.voix) { voix(); return parle(); }
+    if (k === "retour" && D.voix) { D.garde = D.liste.filter(r => !r.retire); D.texte = ""; D.derniere = ""; voix(); return parle(); }
     if (ecoute && k) { ecoute.stop(); }
     if (k === "x") return ferme();
     if (k === "retour") return saisie();
     if (k === "ex") { D.texte = EX(); saisie(); return; }
     if (k === "ok") { if (D.etape === 1) { compte(); D.ouvert = null; return verif(); } return ajoute(); }
-    if (k === "suppr") { D.liste[D.ouvert].retire = true; D.ouvert = null; return verif(); }
-    if (t.dataset.dcR != null) { const i = +t.dataset.dcR; D.ouvert = D.ouvert === i ? null : i; return verif(); }
+    if (k === "toutes") { D.toutes = true; return verif(); }
+    if (k === "verifie") return verifie();
+    if (k === "bon") { D.ouvert = null; return verif(); }
+    if (k === "suppr") { D.liste[D.ouvert].retire = true; D.ouvert = null; return D.suit ? verifie() : verif(); }
+    if (t.dataset.dcR != null) { const i = +t.dataset.dcR; D.ouvert = D.ouvert === i ? null : i; D.suit = false; D.toutes = false; return verif(); }
     const r = D.ouvert != null ? D.liste[D.ouvert] : null; if (!r) return;
-    const suite = () => { if (!doute(r)) D.ouvert = null; verif(); };
+    const suite = () => { if (doute(r)) return verif(); if (D.suit) return verifie(); D.ouvert = null; verif(); };
+    if (t.dataset.dcCp != null) { r.cli = clientes().find(c => String(c.id) === t.dataset.dcCp) || r.cli; r.neuve = null; r.cliChoix = null; return doute(r) ? verif() : suite(); }
+    if (t.dataset.dcDj) { const d = plusJ(r.jour, +t.dataset.dcDj); if (d >= j0()) r.jour = d; return verif(); }
+    if (t.dataset.dcDh) { r.m = Math.max(6 * 60, Math.min(22 * 60, r.m + +t.dataset.dcDh)); return verif(); }
     if (t.dataset.dcJ != null) { const c = r.jourChoix, d = c[+t.dataset.dcJ]; D.liste.forEach(x => { if (x.jourChoix === c) { x.jour = d; x.jourChoix = null; } }); return suite(); }   /* le jour vaut pour toute la journée dictée */
     if (t.dataset.dcH != null) { r.m = r.heureChoix[+t.dataset.dcH]; r.heureChoix = null; return suite(); }
     if (t.dataset.dcC != null) { r.cli = r.cliChoix[+t.dataset.dcC]; r.cliChoix = null; return suite(); }
-    if (k === "nom") { const v = (D.z.querySelector("#dc-nom").value || "").trim(); if (!v) return; r.neuve = v.replace(/(^|\s)\p{L}/gu, s => s.toUpperCase()); return suite(); }
+    if (k === "nom") { const v = (D.z.querySelector("#dc-nom").value || "").trim(); if (!v) return; const deja = clientes().find(c => sansAccent(nomCli(c)) === sansAccent(v)); r.cli = deja || undefined; r.neuve = deja ? null : v.replace(/(^|[\s-])\p{L}/gu, s => s.toUpperCase()); return suite(); }
     if (t.dataset.dcP != null) { r.presta = prestasDispo()[+t.dataset.dcP]; return suite(); }
   }, true);
   /* ---------- 03/12 soir (Marie : « la première fois, qu'elle puisse parler et ajouter directement tout son planning en parlant ») ----------
@@ -316,7 +351,7 @@
   const complet = (l, p) => { const x = lis(l), d = x[x.length - 1]; return !!(d && (d.cli || d.neuve || d.cliChoix) && (d.presta || heureDans(p))); };
   function range(phrase) {   /* une phrase finie : la suite de la même ligne, ou une nouvelle */
     phrase.split(/\b(?:efface|supprime|annule)\w*(?:[- ](?:le|la|ça|le dernier|la dernière))?\b/i).forEach((p, k) => {
-      if (k) D.lignes.pop();
+      if (k) { if (D.lignes.length) D.lignes.pop(); else D.garde.pop(); }
       p = p.replace(/^[\s,.;]+|[\s,.;]+$/g, ""); if (!p) return;
       const d = D.lignes.length - 1;
       if (d >= 0 && !complet(D.lignes[d], p)) D.lignes[d] += " " + p; else D.lignes.push(p);
@@ -334,7 +369,7 @@
   }
   function voixMontre(enCours) {
     if (!D || D.etape !== 0) return;
-    D.texte = toutDit(enCours); D.liste = lis(D.texte);
+    D.texte = toutDit(enCours); D.liste = D.garde.concat(lis(D.texte));
     const dit = D.z.querySelector("#dv-dit"), n = D.liste.length, bout = (enCours || "").trim() || (D.derniere || "");
     dit.classList.toggle("ex", !bout); dit.classList.toggle("passe", !!bout && !enCours);
     dit.textContent = bout ? (bout.length > 56 ? "…" + bout.slice(-54).replace(/^\S*\s/, "") : bout) : "« Lundi 9 h, Inès, pose gel »";
@@ -352,7 +387,7 @@
     const b = D && D.z.querySelector("#dc-ok"); if (!b || D.etape !== 0) return; const n = D.liste.length;
     b.disabled = false; b.textContent = n ? `J’ai fini, voir ${n > 1 ? "les " + n + " rendez-vous" : "le rendez-vous"}` : ecoute ? "Je t’écoute…" : "Parler";
     b.classList.toggle("dv-attend", !n && !!ecoute);
-    D.z.querySelector("#dv-aide").innerHTML = ecoute ? (n ? "Une erreur ? Dis « efface »" : "Prends ton temps, je range au fur et à mesure") : n ? '<button data-dc="mic">Continuer à parler</button>' : "";
+    D.z.querySelector("#dv-aide").innerHTML = ecoute ? (n ? "Une erreur ? Dis « efface »" : "Prends ton temps, je range au fur et à mesure") : n ? '<button data-dc="mic">Continuer à parler</button>' : '<button data-dc="coller">Coller un texte</button>';
     D.z.querySelector("#dv-o").classList.toggle("on", !!ecoute);
   }
   /* les barres ne bougent que quand elle parle */
@@ -426,6 +461,18 @@
 #E .dv-aide{margin:10px 0 0;height:20px;font-size:14px;line-height:20px;text-align:center;color:var(--gris,#6E7A8E)}
 #E .dv-aide button{border:0;background:none;padding:0 12px;font:inherit;font-weight:500;color:var(--v-acc,#2F4C7A);cursor:pointer}
 @media (prefers-reduced-motion:reduce){#E .dc-r.dv-n{animation:none}}
+#E .dv-ent{margin:2px 0 10px;font-size:14px;line-height:1.4;color:var(--gris,#6E7A8E)}
+#E .dv-prop{margin-top:8px}#E .dv-prop:empty{display:none}
+#E .dv-pas{display:flex;align-items:center;height:52px;margin-top:4px;font-size:15px}
+#E .dv-pas span{flex:1;min-width:0;color:var(--gris,#6E7A8E)}
+#E .dv-aut{height:44px;margin-top:2px;padding:0;border:0;background:none;color:var(--gris,#6E7A8E);font:400 14px/1 Jost,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#E #dc-nom:focus,#E #dc-nom:focus-visible{outline:none;border-color:var(--v-acc,#2F4C7A);box-shadow:0 0 0 1px var(--v-acc,#2F4C7A)}
+#E .dv-pas b{width:138px;flex:none;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
+#E .dv-pas button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--creme,#EEF3F8);font:400 22px/1 Jost,sans-serif;color:var(--noir,#1F2B40);cursor:pointer;touch-action:manipulation}
+#E .dv-pas button:active{transform:scale(.94)}
+#E .dv-bas{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:14px}
+#E .dv-bas .dc-suppr{margin:0;height:44px}
+#E .dv-bon{height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--v-acc,#2F4C7A);color:#fff;font:500 15px/1 Jost,sans-serif;cursor:pointer}
 #E .dc-in{position:relative;margin:4px 0 14px}
 #E .dc-in-b{display:flex;align-items:center;gap:14px;width:100%;padding:14px 44px 14px 14px;border:0;border-radius:18px;background:var(--v-acc,#2F4C7A);color:#fff;font:inherit;text-align:left;cursor:pointer;transition:transform .12s}
 #E .dc-in-b:active{transform:scale(.98)}
