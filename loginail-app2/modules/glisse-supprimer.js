@@ -1,7 +1,7 @@
 /* ===== 22/12 (Marie : « j'ai voulu glisser pour supprimer le rappel SMS pas parti : ça bug, et j'aime pas du tout le truc rouge avec écrit Enlever,
    il faut le faire version Apple ») =====
    Les lignes de l'Accueil qu'on enlève en glissant vers la gauche (rappel SMS pas parti, et celles de « À faire »), comme Mail sur l'iPhone d'aujourd'hui :
-   - petit glissement : un ROND rouge avec une corbeille (plus de bande rouge, plus de mot) ; la ligne reste ouverte, toucher le rond la supprime ;
+   - petit glissement : un ROND bleu nuit, comme les boutons de l’appli (Marie : « vraiment pas beau que ce soit rouge »), avec une corbeille (plus de bande rouge, plus de mot) ; la ligne reste ouverte, toucher le rond la supprime ;
    - grand glissement (plus de la moitié) : le rond s'étire avec le doigt, la corbeille saute au bord : lâcher = supprimé. Un coup rapide seul ne supprime jamais ;
    - toucher la ligne ouverte, toucher ailleurs ou faire défiler la referme (avant : toucher la ligne ouvrait le rendez-vous) ;
    - ressort qui garde la vitesse du doigt et qu'on peut rattraper (même réglage que glisse-paye.js) ;
@@ -69,7 +69,7 @@
   function supprime(s, v) {
     if (s.fini) return; s.fini = true; part1++; if (OUVERT === s) OUVERT = null;
     s.r.style.pointerEvents = "none";
-    if (!s.x) s.p.style.visibility = "hidden";   /* enlevée d'un toucher (« Bravo ! ») : pas de rond rouge */
+    if (!s.x) s.p.style.visibility = "hidden";   /* enlevée d'un toucher (« Bravo ! ») : pas de rond */
     ressort(s, -(s.l + 24), Math.min(v || 0, -1400), 0.3, () => replie(s), true);
   }
   function replie(s) {
@@ -149,8 +149,8 @@
   st.textContent = `html.v9 #E ${LISTE} .v9-r[data-v9x] .v9-av{z-index:1;-webkit-touch-callout:none}
 html.v9 #E .v9-r.ouvre .v9-av,html.v9 #E .v9-r.ouvre .v9-av:active{background:#fff}
 html.v9 #E .v9-enl{inset:0;width:100%;margin:0;padding:0;background:none;-webkit-tap-highlight-color:transparent}
-html.v9 #E .v9-enl .gs-p{position:absolute;right:${BORD}px;top:50%;height:${ROND}px;width:${ROND}px;margin-top:-${ROND / 2}px;border-radius:${ROND / 2}px;background:#FF3B30;color:#fff;transform-origin:calc(100% - ${ROND / 2}px) 50%}
-html.v9 #E .v9-enl:active .gs-p{background:#E0342A}
+html.v9 #E .v9-enl .gs-p{position:absolute;right:${BORD}px;top:50%;height:${ROND}px;width:${ROND}px;margin-top:-${ROND / 2}px;border-radius:${ROND / 2}px;background:var(--n9-nuit,#1C2B4B);color:#fff;transform-origin:calc(100% - ${ROND / 2}px) 50%}
+html.v9 #E .v9-enl:active .gs-p{opacity:.8!important}
 html.v9 #E .v9-enl .gs-p svg{position:absolute;right:${(ROND - 21) / 2}px;top:${(ROND - 21) / 2}px}`;
   document.head.appendChild(st);
 })();
