@@ -54,7 +54,12 @@
   function etapes(L, t, qui) {
     qui = qui || (x => cliente(x.r));
     const sec = ms => Math.round(ms / 1000);
-    const E = (g, d, debut, fin) => ({ gauche: g ? qui(g) : null, droite: d ? qui(d) : null, debut: sec(debut), fin: sec(fin) });
+    /* 22/12 (Marie : une cliente de 12 h 30 à 14 h, sa pause, puis Anna à 16 h 45 : « ça m'a mis que ma prochaine cliente arrivait à 14 h ») :
+       sous la suivante la carte écrit l'heure de FIN de celle qui est là. S'il y a un trou entre les deux, on écrit donc son heure
+       d'arrivée à la place de sa prestation : « Anna D. / à 16 h 45 ». Le même calcul est dans la fonction serveur « carte ». */
+    const plusTard = x => { const [h, m] = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(x.debut)).split(":");
+      return Object.assign({}, qui(x), { presta: "à " + Number(h) + " h" + (m === "00" ? "" : " " + m) }); };
+    const E = (g, d, debut, fin) => ({ gauche: g ? qui(g) : null, droite: g && d && d.debut > fin ? plusTard(d) : d ? qui(d) : null, debut: sec(debut), fin: sec(fin) });
     if (!L.length || t < L[0].debut) return null;                     /* avant la 1re cliente : rien */
     const i = L.findIndex(x => x.debut <= t && t < x.fin);
     if (i >= 0) {                                                      /* une cliente est au salon */
