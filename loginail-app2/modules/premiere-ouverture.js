@@ -632,7 +632,7 @@
      (les mêmes clés que ses looks enregistrés : en-tête, fond, couleurs, écriture, charms et leurs places) est dans looks-grand/designs.json,
      fabriqué par outils/essais/looks-designs.py à partir du vrai Personnaliser. Rien ne bloque la création : fichier absent ou look inconnu = comme avant. */
   const LOOK_D = "loginail-app2/looks-grand/designs.json?v=16"; let lookT = null;
-  const lookTable = () => lookT || (lookT = fetch(LOOK_D).then(r => r.ok ? r.json() : null).catch(() => null));
+  const lookTable = () => lookT || (lookT = fetch(LOOK_D).then(r => r.ok ? r.json() : null).catch(() => null).then(T => { lookTable.T = T; return T; }));
   function crLook(n) { CR.look = typeof n === "string" ? n : ""; if (CR.look) lookTable(); }
   async function crHabille(b) { if (!CR.look) return;
     const T = await Promise.race([lookTable(), new Promise(r => setTimeout(() => r(null), 2500))]), d = T && T[CR.look]; if (!d || typeof d !== "object") return;
@@ -640,8 +640,14 @@
     b.lookNom = CR.look; b.lookBase = CR.look; b.lookPret = true; }
   /* de quel look est son site en ce moment ? (l'en-tête, le fond, la couleur et l'écriture sont ceux d'un look) ; "" = un style à elle */
   const DESS = ["fond", "police", "couleur", "entete"], memeDess = (a, b) => DESS.every(k => (a[k] || "") === (b[k] || "")), photosDe = b => JSON.stringify(b.photos || []);
-  const crImage = b => lookTable().then(T => { const p = crImage.pris; if (!p || p.photos !== photosDe(b)) return "";
-    const n = Object.keys(T || {}).find(x => memeDess(T[x], b)); return n ? "pret:" + n : memeDess(p, b) ? null : ""; });   /* null = rien n'a changé : on garde l'image qu'on a */
+  const lookDe = b => { const T = lookTable.T || {}; return Object.keys(T).find(x => memeDess(T[x], b)) || ""; };
+  const crImage = b => lookTable().then(() => { const p = crImage.pris; if (!p || p.photos !== photosDe(b)) return "";
+    const n = lookDe(b); return n ? "pret:" + n : memeDess(p, b) ? null : ""; });   /* null = rien n'a changé : on garde l'image qu'on a */
+  /* elle a glissé vers un autre look dans Personnaliser : le nom écrit sous son site est celui du look qu'elle a VRAIMENT (avant : celui de départ restait).
+     Un nom qu'elle a donné elle-même ne bouge pas ; un fond à elle = « Mon look ». Rend true si le nom a changé. (choisir-look.js s'en sert aussi, dans « Mon site ») */
+  window.__lookNomme = (b, fondAvant) => { const a = b.lookNom || ""; if (a && a !== b.lookBase) return false; const n = lookDe(b);
+    if (n) { b.lookBase = n; b.lookNom = n; return n !== a; } if (!a || (b.fond || "") === (fondAvant || "")) return false; delete b.lookNom; delete b.lookBase; return true; };
+  window.__lookTable = lookTable;
   /* son site, tel qu'elle vient de le décrire, SANS look */
   async function crSite() { const b = CR.b;
     b.regles = Object.assign({}, CR.reg);
@@ -669,7 +675,7 @@
     montre("look"); window.__siteMoi.choix({ ecran: $(".po-look", E), br: b, devant: crDevant(),
       retour: () => montre("salon", -1), ferme: () => { PO.dansAppli = false; squelette(); rendu(); }, prend: crPrend }); }
   /* n = le look ("" = tout simple) ; couvre = son site, déjà en grand, qui reste devant pendant que Personnaliser arrive dessous (rien si l'image n'était pas prête) */
-  async function crPrend(n, charms, couvre) { const b = brouillon() || CR.b; crLook(n); await crHabille(b); if (n && !charms) { b.stickers = []; b.lookPret = false; }
+  async function crPrend(n, charms, couvre) { const b = brouillon() || CR.b; crLook(n); lookTable(); await crHabille(b); if (n && !charms) { b.stickers = []; b.lookPret = false; }
     if (!crRange(b)) return; crImage.pris = { photos: photosDe(b) }; DESS.forEach(k => { crImage.pris[k] = b[k]; }); window.__choisirLook.surSite(n ? "pret:" + n : "sur", !charms); if (!couvre) return montre("prepare");
     const P = $(".po-look", E); PO.ecran = "prepare"; const t = document.createElement("template"); t.innerHTML = H.prepare(); const pont = t.content.querySelector(".po-pont"); P.classList.remove("po-look"); P.classList.add("po-prep"); P.prepend(pont); couvre.classList.add("cr-attend"); }
   /* --- pendant que Personnaliser arrive (19/12 nuit, Marie : « il faut un effet différent, pour qu'elle sache qu'elle peut personnaliser son site à partir de maintenant ») :
@@ -1201,6 +1207,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     if (m.data.loginail === "po-erreur") { note({ erreur: String(m.data.erreur || "Ce lien n’a pas marché. Réessaie.") }); montre("lien", -1); return; }
     if (m.data.loginail !== "enregistre" || !m.data.br || typeof m.data.br !== "object") return;
     const s = lis(), b = Object.assign({}, m.data.br); if (s.prenom) { b.prenom = Maj(s.prenom); delete b.prenomDevine; }   /* son vrai prénom, pas celui deviné dans ses avis */
+    if (crImage.pris) window.__lookNomme(b, crImage.pris.fond);
     try { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (e) { console.error(e); } finally { window.__pasSync = 0; }
     note({ erreur: "", fait: 1 });
     if (S.pret) {   /* déjà abonnée (Mon site, sans site) : on range son site tout de suite */

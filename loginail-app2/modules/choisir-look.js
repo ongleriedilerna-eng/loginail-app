@@ -649,13 +649,15 @@ body>.cl-gen{position:fixed}
     const vu = document.querySelector('#E .vue[data-p="si"]') || document.querySelector(".vue.on"); if (!vu) { modif = null; return; }
     const b = document.createElement("button"); b.type = "button"; b.hidden = true; b.dataset.ms2 = "nouveau"; b.dataset.v = "perso"; vu.appendChild(b); b.click(); b.remove(); };
   /* « J'ai fini » de Personnaliser (monsite.js nous le passe d'abord) : true = c'est nous qui écrivons son site */
-  window.__lookFin = br => { const m = modif; modif = null; setTimeout(planifie, 1200);
+  /* le nom du look suit ce qu'elle a vraiment sur son site (premiere-ouverture.js, __lookNomme) */
+  const nommeLook = fond => { if (window.__lookTable) window.__lookTable().then(() => { const d = lit(); if (window.__lookNomme(d, fond) && ecrit(d)) redessine(); }).catch(() => {}); };
+  window.__lookFin = br => { const m = modif; modif = null; setTimeout(planifie, 1200); const fond0 = m && m.garde ? (JSON.parse(m.garde) || {}).fond : lit().fond;
     /* sur une seule adresse (essais), Personnaliser écrit dans la même mémoire que l'appli : on repart de son site tel qu'il était */
     if (m && m.garde != null) try { if (localStorage.getItem("loginail-brouillon") !== m.garde) localStorage.setItem("loginail-brouillon", m.garde); } catch (e) {}
     /* Personnaliser ouvert d'ailleurs : son look a changé, ce n'est plus le look tout prêt d'origine */
-    if (!m && br) { setTimeout(() => { const d = lit(); if (d.lookPret) { d.lookPret = false; ecrit(d); redessine(); } }, 0); return false; }
+    if (!m && br) { setTimeout(() => { const d = lit(); if (d.lookPret) { d.lookPret = false; ecrit(d); redessine(); } nommeLook(fond0); }, 0); return false; }
     if (!m || !br) return false;
-    if (m.k === "sur") { const d = Object.assign(lit(), sansNous(br)); d.lookPret = false; if (!ecrit(d)) return true; setTimeout(() => { rafraichitMonSite(); mot("Ton site est à jour ✓"); }, 60); return true; }
+    if (m.k === "sur") { const d = Object.assign(lit(), sansNous(br)); d.lookPret = false; if (!ecrit(d)) return true; nommeLook(fond0); setTimeout(() => { rafraichitMonSite(); mot("Ton site est à jour ✓"); }, 60); return true; }
     if (m.k === "moi" || m.k === "pret") { setTimeout(() => metSurSite(prend(br), { id: m.id, t: m.t, base: m.base, pret: false }, br), 60); return true; }
     if (m.k === "nouveau") { const d0 = lit(), n = (+d0.lookN || 1) + 1; d0.lookN = n; ecrit(d0); setTimeout(() => choixNouveau(br, "Mon look " + n), 380); return true; }
     return false; };
