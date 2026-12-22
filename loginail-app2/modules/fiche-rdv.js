@@ -45,7 +45,8 @@ ${F} .r5-ini{position:absolute;left:0;top:0;width:46px;height:46px;border-radius
 ${F} .r5-ini.r5-ini-cli{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
 ${F} .r5-ini.r5-ini-cli::after{content:"";position:absolute;inset:-6px;border-radius:50%}
 ${F} .r5-ini.r5-ini-cli:active{transform:scale(.92)}
-${F} .fiche-t>div:first-child h3{margin:0!important;font-size:22px!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 22/12 (Marie : « le G du nom de famille, il est coupé ») : la case du nom était trop basse et cachait le bas des g, j, p, q, y ; 6 px de place en plus, repris par la marge ; la flèche « › » (dessinée au milieu de la case) reste à sa hauteur : rien d'autre ne bouge */
+${F} .fiche-t>div:first-child h3{margin:0 0 -6px!important;padding-bottom:6px!important;background-position:right 2px top 6.2px!important;font-size:22px!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${F} .r5-quand{margin:2px 0 0;font:400 15px/1.35 Jost,sans-serif;color:var(--n9-gris)}
 ${F} .r5-quand span{white-space:nowrap}
 ${F} .fc>.sous.r5-enl{order:12;margin:10px 0 0 58px!important;text-align:left!important;font:400 13.5px/1.35 Jost,sans-serif!important;color:var(--n9-gris)!important}
