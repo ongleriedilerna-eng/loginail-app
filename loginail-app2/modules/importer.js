@@ -292,7 +292,6 @@
 html body #E .feuille .im-main .v9s-tete p{margin-top:2px}
 html body #E .im-tab{margin:14px 16px 0;background:#fff;border-radius:18px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
 html body #E .im-tab::-webkit-scrollbar{display:none}
-html body #E .im-un .im-l{grid-template-columns:1.25fr 1fr}
 html body #E .im-main .im-ok{touch-action:manipulation}
 html body #E#E#E .feuille .im-main .btn.im-ok.im-fini{background:#fff!important;background-image:none!important;color:var(--n9-nuit,#1C2B4B)!important;-webkit-text-fill-color:currentColor}
 html body #E .im-main.im-ecrit .imp-bilan{display:none}
@@ -313,13 +312,10 @@ html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 1
   document.head.appendChild(stM);
 
   const champ = (k, v, ph) => `<input data-k="${k}" value="${esc(v || "")}" placeholder="${ph}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next"${k === "t" ? ' type="tel" inputmode="tel"' : ' autocapitalize="words"'} aria-label="${ph}">`;
-  /* EN ESSAI (22/12), Marie choisit : UN = le prénom et le nom dans la même case (le 1er mot = le prénom) */
-  const UN = /[?&]ecr=b\b/.test(location.search);
-  const ligneM = (r = {}) => `<div class="im-l">${UN ? champ("pn", [r.p, r.n].filter(Boolean).join(" "), "Prénom et nom") : champ("p", r.p, "Prénom") + champ("n", r.n, "Nom")}${champ("t", r.t, "Téléphone")}</div>`;
+  const ligneM = (r = {}) => `<div class="im-l">${champ("p", r.p, "Prénom")}${champ("n", r.n, "Nom")}${champ("t", r.t, "Téléphone")}</div>`;
   const zoneM = () => E.querySelector(".fc .im-main");
   const lignesM = () => [...(zoneM() || document).querySelectorAll(".im-l")];
-  const valeurs = l => { if (!UN) return valeurs3(l); const m = net(l.querySelector('[data-k="pn"]').value).split(" "); return { p: m[0], n: m.slice(1).join(" "), t: net(l.querySelector('[data-k="t"]').value) }; };
-  const valeurs3 = l => ({ p: net(l.querySelector('[data-k="p"]').value), n: net(l.querySelector('[data-k="n"]').value), t: net(l.querySelector('[data-k="t"]').value) });
+  const valeurs = l => ({ p: net(l.querySelector('[data-k="p"]').value), n: net(l.querySelector('[data-k="n"]').value), t: net(l.querySelector('[data-k="t"]').value) });
   const vide = r => !r.p && !r.n && !r.t;
   const texteM = () => lignesM().map(valeurs).filter(r => !vide(r)).map(r => {
     const tel = r.t ? numero(r.t) : null;
@@ -347,7 +343,7 @@ html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 1
   function etatM(n, ecrites) {
     const z = zoneM(), b = z.querySelector(".im-ok"), i = document.activeElement, l = i && i.closest && z.contains(i) && i.closest(".im-l");
     const bas = l && l === lignesM().pop() && vide(valeurs(l));
-    const suite = { p: "Suivant : son nom", n: "Suivant : son téléphone", pn: "Suivant : son téléphone", t: "Cliente suivante" };
+    const suite = { p: "Suivant : son nom", n: "Suivant : son téléphone", t: "Cliente suivante" };
     z.classList.toggle("im-ecrit", !!l); caleM(!!l); if (l) montreM(i);   /* « à vérifier » seulement quand elle a fini d'écrire */
     b.dataset.fait = l ? (bas && ecrites ? "fini" : "suite") : "ajoute";
     b.classList.toggle("im-fini", b.dataset.fait === "fini");
@@ -384,13 +380,13 @@ html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 1
     if (k < 0) return;
     if (k + 1 >= tous.length || (i.dataset.k === "t" && vide(valeurs(i.closest(".im-l"))))) { i.blur(); return; }
     /* le prénom vide de la ligne du bas : c'est fini, on range le clavier pour voir « Ajouter » */
-    if ((i.dataset.k === "p" || i.dataset.k === "pn") && !i.value.trim() && i.closest(".im-l") === lignesM().pop()) { i.blur(); return; }
+    if (i.dataset.k === "p" && !i.value.trim() && i.closest(".im-l") === lignesM().pop()) { i.blur(); return; }
     tous[k + 1].focus();
   }
 
   window.importMain = function () {
     const L = relit();
-    ouvre(`<div class="v9s im-main${UN ? " im-un" : ""}"><div class="v9s-tete"><h3>Écrire mes clientes</h3><p>Une ligne par cliente</p></div>`
+    ouvre(`<div class="v9s im-main"><div class="v9s-tete"><h3>Écrire mes clientes</h3><p>Une ligne par cliente</p></div>`
       + `<div class="im-tab">${L.map(ligneM).join("")}</div>`
       + `<button class="btn im-ok" type="button" disabled>Ajouter</button></div>`);
     compteM();
