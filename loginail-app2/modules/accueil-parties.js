@@ -149,9 +149,9 @@
       const q = txt(c, ".q").replace(/ h 00\b/, " h").replace(/(\d{1,2}) (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) à/, "$1 à"), t = txt(c, ":scope>b").replace(/^Tu as une place/, "Une place");
       L.push(ligne({ ic: IC.agenda, t: esc(t), s: esc(q ? q + ", propose-lui" : "Propose-lui"), lien: b ? `<a class="ap-couvre" href="${esc(b.getAttribute("href"))}"${attrs(b, /^data-/)} aria-label="Lui proposer par SMS"></a>` : "",
         x: non ? `<button class="v9-cache"${attrs(non, /^data-/)} hidden></button>` : "" })); c.remove(); });
-    /* « Une place s'est libérée » (place-liberee.js) : toucher = partager en story */
+    /* « Une place s'est libérée » (place-liberee.js) : toucher = partager en story ; « Ton site pour Noël » (choisir-look.js, cl-fe) passe aussi ici : sa phrase seule */
     f.querySelectorAll(".pl-c").forEach(c => { const b = c.querySelector(".pl-b"), non = c.querySelector(".pl-non");
-      L.push(ligne({ ic: IC.story, t: esc(txt(c, ":scope>b") || "Une place s’est libérée"), s: esc([txt(c, ".q"), "partage-la en story"].filter(Boolean).join(", ")), attr: b ? attrs(b, /^data-/) : "",
+      L.push(ligne({ ic: IC.story, t: esc(txt(c, ":scope>b") || "Une place s’est libérée"), s: esc(c.classList.contains("cl-fe") ? txt(c, ".q") : [txt(c, ".q"), "partage-la en story"].filter(Boolean).join(", ")), attr: b ? attrs(b, /^data-/) : "",
         x: non ? `<button class="v9-cache"${attrs(non, /^data-/)} hidden></button>` : "" })); c.remove(); });
     /* « Bravo ! » (premiers-pas.js) : glisser = l'enlever (sa croix) */
     f.querySelectorAll(".pp-bravo").forEach(c => { const x = c.querySelector(".pp-x");
