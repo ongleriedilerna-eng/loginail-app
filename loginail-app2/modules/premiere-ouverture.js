@@ -428,7 +428,7 @@
   const REG0 = { acompte: true, montant: "15 €", retard: "10 min", annulation: "48 h avant", frais: "Rien" };
   const eur = v => +v > 0 ? `${String(+v).replace(".", ",")} €` : "";
   const noteFr = n => (+n).toFixed(1).replace(".", ",");
-  const regFr = r => [r.acompte ? `Acompte de ${r.montant} à la réservation` : "Sans acompte", `annulation gratuite jusqu’à ${(String(r.annulation).match(/\d+/) || ["48"])[0]} h avant`, `${(String(r.retard).match(/\d+/) || ["10"])[0]} min de retard acceptées`].concat(/\d/.test(r.frais || "") ? [`puis ${r.frais} si annulation tardive ou absence`] : []).join(", ") + ".";
+  const regFr = r => [r.acompte ? `Acompte de ${r.montant} à la réservation` : r.protege === "garantie" ? "Carte en garantie, rien à payer à la réservation" : "Sans acompte", `annulation gratuite jusqu’à ${(String(r.annulation).match(/\d+/) || ["48"])[0]} h avant`, `${(String(r.retard).match(/\d+/) || ["10"])[0]} min de retard acceptées`].concat(/\d/.test(r.frais || "") ? [`puis ${r.frais} si annulation tardive ou absence`] : []).join(", ") + ".";
   const mini = (b, o) => { o = o || {}; const P = SD.prestas(), hor = SD.hor(o.hor || b.horaires), L = (P.length ? P : [{ nom: "Pose gel", prix: 55 }, { nom: "Remplissage", prix: 45 }, { nom: "Semi-permanent mains", prix: 30 }]).slice(0, 4);
     const tete = o.tete || (b.photos && b.photos[0] && b.photos[0].url), poses = o.poses || [], ph = tete || poses[0] || PH0, pr = SD.prenom(), nom = b.nom || (pr ? `Nails by ${pr}` : "Ton salon");
     const g = (v, t) => v ? esc(v) : `<span class="sp-g">${t}</span>`, adr = [b.rue, [b.cp, b.ville].filter(Boolean).join(" ")].filter(Boolean).join(", "), th = i => poses.length ? poses[i % poses.length] : PHP[i % PHP.length];

@@ -91,48 +91,71 @@
   const BASE=sorte=>(sorte==="acompte"?window.__msgAcompteBase:window.__msgFraisBase)||{Vous:"",Tu:""};
   const CLE={frais:"msgAnnul",acompte:"msgAcompte"};
   const FRAIS=v=>{const l=["Rien","15 €","25 €"];return l.includes(v)?l:l.concat(v)};
-  const fraisSans=r=>r.acompte?(r.fraisSans||r.frais||"Rien"):(r.frais||"Rien");   /* vieux réglages : acompte ET frais, les frais sont gardés pour le jour où elle l’éteint */
+  const fraisSans=r=>modeDe(r)!=="rien"?(r.fraisSans||r.frais||"Rien"):(r.frais||"Rien");   /* vieux réglages : acompte ET frais, les frais sont gardés pour le jour où elle l’éteint */
   const msgBloc=(r,sorte)=>{const tu=r.tutoie==="Tu"?"Tu":"Vous",t=String(r[CLE[sorte]]||"").trim()||BASE(sorte)[tu];
-    return `<div data-lg-msgz${!r.acompte&&fraisSans(r)==="Rien"?" hidden":""}><div class="lab" style="margin-top:16px" data-lg-msgt>${sorte==="acompte"?"Ton message quand tu gardes son acompte":"Ton message quand tu comptes des frais"}</div>
+    return `<div data-lg-msgz${modeDe(r)==="garantie"||(!r.acompte&&fraisSans(r)==="Rien")?" hidden":""}><div class="lab" style="margin-top:16px" data-lg-msgt>${sorte==="acompte"?"Ton message quand tu gardes son acompte":"Ton message quand tu comptes des frais"}</div>
     <div class="sous" style="text-align:left;margin:0 0 8px;font-size:11.5px">Il t’est proposé tout prêt : tu peux encore le changer avant de l’envoyer.</div>
     ${puces("tutoie",["Vous","Tu"],tu)}
     <textarea class="msg" data-lg-msg data-sorte="${sorte}" style="height:150px;margin-top:8px;font-size:16px;line-height:1.4">${esc(t)}</textarea>
     <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px" data-lg-msga>${sorte==="acompte"?"[prénom], [jour et heure], [acompte], [délai] et [salon] se remplissent tout seuls.":"[prénom], [jour et heure], [frais], [délai] et [salon] se remplissent tout seuls. Pour être payée tout de suite, ajoute ton lien de paiement (PayPal, Wero, Lydia…)."}</div>
     <button type="button" class="chip" data-lg-rem style="margin-top:8px">Remettre le message de base</button></div>`};
+  /* 22/12 (D402, Marie : « Oui, on la garde » ; maquette site/idees/garantie-2212) : « En réservant, ta cliente donne » : un acompte, sa carte en garantie, ou rien.
+     Rangé dans regles : acompte (comme avant), protege = "acompte" | "garantie" | "rien", garantie = "50 %" ou "25 €". Vieux réglages : acompte éteint = « Rien ». */
+  const modeDe=r=>r.acompte?"acompte":r.protege==="garantie"?"garantie":"rien";
+  const MODES=[["acompte","Un acompte","Elle paie une partie en réservant. C’est déduit de son prix."],["garantie","Sa carte en garantie","Elle ne paie rien en réservant. Si elle ne vient pas, tu peux prélever."],["rien","Rien","Elle réserve avec son nom et son numéro."]];
+  const GARS=["30 %","50 %","25 €"],garDit=v=>{const x=String(v).replace(/ (?=[%€])/,"\u00a0");return /%/.test(x)?x+" du prix":x};   /* espace insécable : « 50 » et « % » restent sur la même ligne */
+  const choixGarantie=v=>{const autre=!GARS.includes(v),n=autre?parseInt(v,10)||"":"",pc=autre&&/%/.test(v);
+    return `<div class="chips" data-lg-ch="garantie">${GARS.map(x=>`<button class="chip${x===v?" on":""}" data-lg-c data-lg-v="${x}">${garDit(x)}</button>`).join("")}<button class="chip${autre?" on":""}" data-lg-c data-lg-autre>Autre montant</button></div>
+    <div data-lg-libre${autre?"":" hidden"}><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input class="champ" data-lg-gt value="${n}" inputmode="numeric" maxlength="3" placeholder="40" aria-label="Ton montant" style="width:96px;margin:0;font-size:16px"><div class="chips" data-lg-gunite>${["€","%"].map(u=>`<button class="chip${(u==="%")===pc?" on":""}" data-lg-c style="min-width:46px;min-height:44px;justify-content:center;align-items:center">${u}</button>`).join("")}</div></div>
+    <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px">Jamais plus que le prix de la prestation.</div></div>`};
+  /* sec = seulement regarder (la phrase bleue se met à jour pendant qu'elle tape) */
+  const litGarantie=(fc,sec)=>{const o=fc.querySelector('[data-lg-ch="garantie"] .on');if(!o)return{ok:true,val:"50 %"};if(o.dataset.lgV)return{ok:true,val:o.dataset.lgV};
+    const v=fc.querySelector("[data-lg-gt]").value.trim().replace(/[ €%]+$/,""),u=fc.querySelector("[data-lg-gunite] .on").textContent;
+    if(sec)return{ok:true,val:/^[0-9]+$/.test(v)&&+v>0?+v+" "+u:""};
+    if(!/^[0-9]+$/.test(v))return{ok:false,dit:"Écris ton montant en chiffres ronds"};
+    if(u==="%"&&(+v<1||+v>100))return{ok:false,dit:"Choisis entre 1 et 100 %"};
+    if(+v<1||+v>999)return{ok:false,dit:"Choisis entre 1 et 999 €"};
+    return{ok:true,val:+v+" "+u}};
   /* la phrase bleue qui dit ce qui va se passer, comme dans la maquette */
-  const ditTexte=(on,montant,delai,frais,pay)=>{const d=String(delai||"48 h avant").replace(" avant","");
+  const ditTexte=(mode,montant,delai,frais,pay,gar)=>{const on=mode==="acompte",d=String(delai||"48 h avant").replace(" avant","");
+    if(mode==="garantie")return `Elle annule plus de ${esc(d)} avant : rien n’est prélevé.<br><b>Plus tard, ou elle ne vient pas : tu peux prélever ${gar?esc(garDit(gar)):"ton montant"}. C’est toi qui décides.</b>`;
     if(on){const g=/%/.test(montant)?"son acompte":"ses "+esc(montant);
       return `Elle annule plus de ${esc(d)} avant : son acompte lui est rendu${pay==="carte"?", tout seul, sur sa carte":pay==="paypal"?" (sur PayPal, c’est toi qui le rends)":""}.<br><b>Plus tard, ou elle ne vient pas : tu gardes ${g}.</b>`}
     return frais==="Rien"?"Pas d’acompte, pas de frais : elle peut annuler quand elle veut."
       :`Pas d’acompte : si elle annule moins de ${esc(d)} avant, l’appli te propose de noter <b>${esc(frais)}</b> dans « À récupérer » et t’écrit le message.`};
-  const majDit=fc=>{if(!fc)return;const z=fc.querySelector("[data-lg-dit]");if(!z)return;const sw=fc.querySelector('[data-lg-sw="acompte"]'),on=!!(sw&&sw.classList.contains("on"));
+  const majDit=fc=>{if(!fc)return;const z=fc.querySelector("[data-lg-dit]");if(!z)return;const mo=fc.querySelector("[data-lg-mode].on"),mode=mo?mo.dataset.lgMode:"rien",on=mode==="acompte";
     const v=k=>((fc.querySelector(`[data-lg-ch="${k}"] .on`)||{}).textContent||""),mt=fc.querySelector('[data-lg-ch="montant"] [data-lg-autre].on')?((fc.querySelector("[data-lg-mt]")||{}).value||"").trim()+" "+((fc.querySelector("[data-lg-unite] .on")||{}).textContent||"€"):v("montant");
     const po=fc.querySelector("[data-lg-po].on"),fr=v("frais")||"Rien";
-    z.innerHTML=ditTexte(on,mt.trim(),v("annulation"),fr,po?po.dataset.lgPo:"");
-    const fz=fc.querySelector("[data-lg-fraisz]");if(fz)fz.hidden=on;
+    z.innerHTML=ditTexte(mode,mt.trim(),v("annulation"),fr,po?po.dataset.lgPo:"",mode==="garantie"?litGarantie(fc,true).val:"");
+    const fz=fc.querySelector("[data-lg-fraisz]");if(fz)fz.hidden=mode!=="rien";
     /* le message suit la page : acompte gardé (allumé) ou frais (éteint) ; rien à envoyer sans acompte ni frais */
-    const ta=fc.querySelector("[data-lg-msg]"),mz=fc.querySelector("[data-lg-msgz]");if(mz)mz.hidden=!on&&fr==="Rien";
+    const ta=fc.querySelector("[data-lg-msg]"),mz=fc.querySelector("[data-lg-msgz]");if(mz)mz.hidden=mode==="garantie"||(!on&&fr==="Rien");
     if(ta){const s=on?"acompte":"frais";if(ta.dataset.sorte!==s){const r=regles(lit()),o=fc.querySelector('[data-lg-ch="tutoie"] .on'),tu=o&&o.textContent==="Tu"?"Tu":"Vous";
       fc._msg=fc._msg||{};fc._msg[ta.dataset.sorte]=ta.value;ta.dataset.sorte=s;
       ta.value=fc._msg[s]!=null?fc._msg[s]:(String(r[CLE[s]]||"").trim()||BASE(s)[tu]);
       const t=fc.querySelector("[data-lg-msgt]");if(t)t.textContent=s==="acompte"?"Ton message quand tu gardes son acompte":"Ton message quand tu comptes des frais";
       const a=fc.querySelector("[data-lg-msga]");if(a)a.textContent=s==="acompte"?"[prénom], [jour et heure], [acompte], [délai] et [salon] se remplissent tout seuls.":"[prénom], [jour et heure], [frais], [délai] et [salon] se remplissent tout seuls. Pour être payée tout de suite, ajoute ton lien de paiement (PayPal, Wero, Lydia…)."}}};
   if(!document.getElementById("lg-dit-css")){const st=document.createElement("style");st.id="lg-dit-css";st.textContent=`.lg-dit{margin-top:12px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--n9-bleu,#2F4C7A) 9%,#fff);font-size:13.5px;line-height:1.4;color:var(--n9-bleu,#2F4C7A);text-align:left}.lg-dit b{font-weight:600}`;document.head.appendChild(st)}
-  MSF["ms-acannul"]=()=>{const r=regles(lit()),on=!!r.acompte,fr=fraisSans(r);
+  MSF["ms-acannul"]=()=>{const r=regles(lit()),mode=modeDe(r),on=mode==="acompte",fr=fraisSans(r),gar=String(r.garantie||"50 %");
     return croix+`<h3>Acompte et annulation</h3><div class="sous">Montré avant chaque réservation</div>
-    <div class="liste" style="margin-top:12px"><div class="ligne"><div class="t">Acompte à la réservation<span>Déduit du prix quand elle vient</span></div><button class="sw${on?" on":""}" data-lg-sw="acompte" aria-label="Acompte à la réservation"></button></div></div>
+    <div class="lab" style="margin-top:12px">En réservant, ta cliente donne</div>
+    <div class="lg-pay" role="radiogroup" aria-label="En réservant, ta cliente donne">${MODES.map(([k,t,s])=>`<div class="lg-po${k===mode?" on":""}" data-lg-mode="${k}" role="radio" aria-checked="${k===mode}" tabindex="0"><i></i><div><b>${t}</b><small>${s}</small></div></div>`).join("")}</div>
+    <div data-lg-garz${mode==="garantie"?"":" hidden"}><div class="lab" style="margin-top:16px">Si elle ne vient pas, tu prélèves</div>${choixGarantie(gar)}<div data-ac-gar></div></div>
     <div data-lg-acz${on?"":" hidden"}><div class="lab" style="margin-top:12px">Montant de l’acompte</div>${choixMontant(r.montant)}${choixPaiement(r)}</div>
     <div class="lab" style="margin-top:12px">Annulation gratuite jusqu’à</div>${puces("annulation",["24 h avant","48 h avant","72 h avant"],r.annulation)}
-    <div data-lg-fraisz${on?" hidden":""}><div class="lab" style="margin-top:12px">Plus tard, ou si elle ne vient pas</div>${puces("frais",FRAIS(fr),fr)}</div>
-    <div class="lg-dit" data-lg-dit>${ditTexte(on,r.montant,r.annulation,fr,on?r.paiement:"")}</div>
+    <div data-lg-fraisz${mode==="rien"?"":" hidden"}><div class="lab" style="margin-top:12px">Plus tard, ou si elle ne vient pas</div>${puces("frais",FRAIS(fr),fr)}</div>
+    <div class="lg-dit" data-lg-dit>${ditTexte(mode,r.montant,r.annulation,fr,on?r.paiement:"",gar)}</div>
     ${msgBloc(r,on?"acompte":"frais")}
     <div class="lab" style="margin-top:12px">Autre chose à dire <small>facultatif</small></div><textarea class="msg" data-lg-txt style="height:80px" placeholder="Par exemple : venez sans vernis">${esc(r.autre)}</textarea>
     <div class="sous" style="margin-top:10px;font-size:11.5px">Obligatoire : ces règles sont dans tes conditions de réservation, acceptées avant chaque réservation.</div>${ENR}`};
   /* les anciens chemins ouvrent la page unique (acompte-carte.js habille « ms-acannul » : on le relit à chaque fois) */
   ["ms-bon","ms-acompte","ms-annul"].forEach(k=>{MSF[k]=function(){return MSF["ms-acannul"].apply(this,arguments)}});
   const toast=(e,t)=>{const z=e&&e.querySelector(".toast");if(!z)return;z.textContent=t;z.classList.add("on");clearTimeout(z._t);z._t=setTimeout(()=>z.classList.remove("on"),2200)};
-  document.addEventListener("input",ev=>{if(ev.target.matches&&ev.target.matches("[data-lg-pp],[data-lg-mt]")){voitPaypal(ev.target.closest(".fc"));majDit(ev.target.closest(".fc"))}},true);
+  document.addEventListener("input",ev=>{if(ev.target.matches&&ev.target.matches("[data-lg-pp],[data-lg-mt],[data-lg-gt]")){voitPaypal(ev.target.closest(".fc"));majDit(ev.target.closest(".fc"))}},true);
   document.addEventListener("click",ev=>{const t=ev.target;
+    const md=t.closest("[data-lg-mode]");if(md){ev.stopPropagation();const fc=md.closest(".fc"),k=md.dataset.lgMode;
+      fc.querySelectorAll("[data-lg-mode]").forEach(x=>{const on=x===md;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)});
+      fc.querySelector("[data-lg-acz]").hidden=k!=="acompte";fc.querySelector("[data-lg-garz]").hidden=k!=="garantie";majDit(fc);return}
     const po=t.closest("[data-lg-po]");if(po&&!t.closest("input,button,a,label")){ev.stopPropagation();po.parentElement.querySelectorAll("[data-lg-po]").forEach(x=>{const on=x===po;x.classList.toggle("on",on);x.setAttribute("aria-checked",on);x.querySelector(".lg-pplus").hidden=!on});
       majDit(po.closest(".fc"));if(po.dataset.lgPo==="paypal"){voitPaypal(po.closest(".fc"));const i=po.querySelector("[data-lg-pp]");if(i&&!i.value)i.focus()}return}
     const rem=t.closest("[data-lg-rem]");if(rem){ev.stopPropagation();const fc=rem.closest(".fc"),ta=fc&&fc.querySelector("[data-lg-msg]"),o=fc&&fc.querySelector('[data-lg-ch="tutoie"] .on');if(ta){ta.value=BASE(ta.dataset.sorte)[o&&o.textContent==="Tu"?"Tu":"Vous"];}return}
@@ -143,13 +166,18 @@
         if(fc0&&fc0._msg)Object.keys(fc0._msg).forEach(k=>{const B=BASE(k),v=String(fc0._msg[k]||"").trim();if(!v||v===B.Vous||v===B.Tu)fc0._msg[k]=B[c.textContent==="Tu"?"Tu":"Vous"]})}
       c.parentElement.querySelectorAll("[data-lg-c]").forEach(x=>x.classList.toggle("on",x===c));
       if(c.parentElement.dataset.lgCh==="montant"){const z=c.parentElement.nextElementSibling,a=c.hasAttribute("data-lg-autre");z.hidden=!a;if(a)z.querySelector("input").focus();voitPaypal(c.closest(".fc"))}
+      if(c.parentElement.dataset.lgCh==="garantie"){const z=c.parentElement.nextElementSibling,a=c.hasAttribute("data-lg-autre");z.hidden=!a;if(a)z.querySelector("input").focus()}
       if(c.parentElement.dataset.lgCh==="retard"){const z=c.parentElement.nextElementSibling,a=c.hasAttribute("data-lg-rt-autre");z.hidden=!a;if(a)z.querySelector("input").focus()}majDit(c.closest(".fc"));return}
-    const sw=t.closest("[data-lg-sw]");if(sw){ev.stopPropagation();sw.classList.toggle("on");if(sw.dataset.lgSw==="acompte"){const z=sw.closest(".fc")&&sw.closest(".fc").querySelector("[data-lg-acz]");if(z)z.hidden=!sw.classList.contains("on");majDit(sw.closest(".fc"))}return}
+    const sw=t.closest("[data-lg-sw]");if(sw){ev.stopPropagation();sw.classList.toggle("on");return}
     const ok=t.closest("[data-lg-ok]");if(!ok)return;ev.stopPropagation();const fc=ok.closest(".fc"),e=ok.closest(".ecran"),b=lit();
     if(ok.dataset.lgOk==="legal"){const L=b.legal||{};fc.querySelectorAll("[data-lg]").forEach(i=>L[i.dataset.lg]=i.value.trim());L.siret=L.siret.replace(/\s/g,"");L.tvaNon=fc.querySelector('[data-lg-sw="tvaNon"]').classList.contains("on");
       if(L.siret&&!/^\d{14}$/.test(L.siret)){toast(e,"Le SIRET a 14 chiffres");return}b.legal=L}
-    else{const r=regles(b),avant=r.montant,M=fc.querySelector('[data-lg-ch="montant"]')?litMontant(fc):{ok:true},sw0=fc.querySelector('[data-lg-sw="acompte"]');if(sw0)r.acompte=sw0.classList.contains("on");
-      if(r.acompte&&!M.ok){toast(e,M.dit);return}const RT=litRetard(fc);if(!RT.ok){toast(e,RT.dit);return}fc.querySelectorAll("[data-lg-ch]").forEach(g=>{const o=g.querySelector(".on");if(o)r[g.dataset.lgCh]=o.textContent});if(!M.ok)r.montant=avant;else if(M.val)r.montant=M.val;if(RT.val)r.retard=RT.val;const tx=fc.querySelector("[data-lg-txt]");if(tx)r.autre=tx.value.trim();
+    else{const r=regles(b),avant=r.montant,M=fc.querySelector('[data-lg-ch="montant"]')?litMontant(fc):{ok:true},m0=fc.querySelector("[data-lg-mode].on");if(m0){r.protege=m0.dataset.lgMode;r.acompte=r.protege==="acompte"}
+      /* D402 : la garantie n'est écrite que si le serveur l'a allumée (Stripe relié, nom et SIRET) : jamais une règle affichée qui ne marche pas */
+      if(m0&&r.protege==="garantie"){const G=litGarantie(fc);if(!G.ok){toast(e,G.dit);return}r.garantie=G.val;
+        if(!fc._gar&&window.LOGI_ACOMPTE&&LOGI_ACOMPTE.garantie){const mot=ok.textContent;ok.disabled=true;ok.textContent="Un instant…";
+          LOGI_ACOMPTE.garantie(fc).then(x=>{ok.disabled=false;ok.textContent=mot;if(x===true){fc._gar=true;ok.click();fc._gar=false}else if(x)toast(e,x)});return}}
+      if(r.acompte&&!M.ok){toast(e,M.dit);return}const RT=litRetard(fc);if(!RT.ok){toast(e,RT.dit);return}fc.querySelectorAll('[data-lg-ch]:not([data-lg-ch="garantie"])').forEach(g=>{const o=g.querySelector(".on");if(o)r[g.dataset.lgCh]=o.textContent});if(!M.ok)r.montant=avant;else if(M.val)r.montant=M.val;if(RT.val)r.retard=RT.val;const tx=fc.querySelector("[data-lg-txt]");if(tx)r.autre=tx.value.trim();
       const po=fc.querySelector("[data-lg-po].on");if(po&&r.acompte){const k=po.dataset.lgPo;
         if(k==="paypal"){const n=nomPaypal(fc.querySelector("[data-lg-pp]").value);
           if(!n){toast(e,"Colle ton lien PayPal.me");fc.querySelector("[data-lg-pp]").focus();return}
@@ -158,8 +186,9 @@
         r.paiement=k;
         /* plus la carte : le serveur arrête aussi d'encaisser (D97) */
         if(k!=="carte"&&window.LOGI_ACOMPTE&&LOGI_ACOMPTE.eteindre)LOGI_ACOMPTE.eteindre()}
+      if(m0&&r.protege!=="garantie"&&window.LOGI_ACOMPTE&&LOGI_ACOMPTE.eteindreGarantie)LOGI_ACOMPTE.eteindreGarantie();
       /* 16/12 (D316) : acompte allumé = l'acompte gardé sert de frais, aucun frais en plus sur le site ni dans « À récupérer » */
-      if(fc.querySelector("[data-lg-fraisz]")){r.fraisSans=r.frais||"Rien";if(r.acompte)r.frais="Rien"}
+      if(fc.querySelector("[data-lg-fraisz]")){r.fraisSans=r.frais||"Rien";if(r.acompte||r.protege==="garantie")r.frais="Rien"}
       const mg=fc.querySelector("[data-lg-msg]");if(mg){const M=Object.assign({},fc._msg||{});M[mg.dataset.sorte||"frais"]=mg.value;
         Object.keys(M).forEach(k=>{if(!CLE[k])return;const v=String(M[k]||"").trim(),B=BASE(k);r[CLE[k]]=v===B.Vous||v===B.Tu?"":v})}b.regles=r}
     if(!ecrit(b))return;e.classList.remove("fe");if(typeof S==="object"&&(S.onglet==="acc"||ok.dataset.lgOk==="regles"))try{rendu()}catch(_){}const m=manque(b);toast(e,ok.dataset.lgOk==="legal"&&m.length?"Enregistré · il manque encore "+m.join(", "):"Enregistré ✓ · ton site est à jour");
@@ -167,7 +196,7 @@
   /* dans « Mon site » : la partie « Obligatoire » (avec ce qui manque) */
   const bloc=()=>{const b=lit(),m=manque(b),r=regles(b);
     return `<div class="lg-bloc"><div class="k">Obligatoire</div><div class="liste"><div class="ligne" data-a="ms-legal"><div class="t">Mes infos légales<span${m.length?' style="color:#A04A4A"':""}>${m.length?"Il manque "+m.join(", "):!(b.legal||{}).mediateur?"Nom et SIRET ✓ · pense à ton médiateur":"Complet ✓"}</span></div><span class="fl">›</span></div>
-    <div class="ligne" data-a="ms-bon"><div class="t">Bon à savoir<span>${r.acompte?"Acompte "+r.montant:"Sans acompte"} · annulation ${r.annulation}${r.frais&&r.frais!=="Rien"?" · frais "+r.frais:""}</span></div><span class="fl">›</span></div></div></div>`};
+    <div class="ligne" data-a="ms-bon"><div class="t">Bon à savoir<span>${r.acompte?"Acompte "+r.montant:modeDe(r)==="garantie"?"Carte en garantie":"Sans acompte"} · annulation ${r.annulation}${r.frais&&r.frais!=="Rien"?" · frais "+r.frais:""}</span></div><span class="fl">›</span></div></div></div>`};
   const pose=()=>document.querySelectorAll('.vue[data-p="si"]').forEach(vu=>{const ks=[...vu.querySelectorAll(".k")];const k=ks.find(x=>/Mon contenu/.test(x.textContent));if(!k)return;
     /* « Bon à savoir » passe dans « Obligatoire » */
     const vieux=k.nextElementSibling&&k.nextElementSibling.querySelector('.ligne[data-a="ms-bon"]');if(vieux)vieux.remove();
@@ -175,9 +204,9 @@
     const l=k.nextElementSibling;if(l){l.insertAdjacentHTML("afterend",html);vu.querySelector(".lg-bloc")._h=html}});
   const IC={acompte:'<path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h9"/>',retard:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',annul:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9.5 13.5l5 5M14.5 13.5l-5 5"/>'};
   /* 16/12 (D316) : deux lignes, « Acompte et annulation » + « Retard » (avant : Acompte / Retard / Annulation) */
-  const valAc=r=>r.acompte?r.montant+" · "+String(r.annulation||"48 h avant").replace(" avant",""):"Sans · "+String(r.annulation||"48 h avant").replace(" avant","");
+  const valAc=r=>r.acompte?r.montant+" · "+String(r.annulation||"48 h avant").replace(" avant",""):(modeDe(r)==="garantie"?"Garantie · ":"Sans · ")+String(r.annulation||"48 h avant").replace(" avant","");
   const trois=()=>{const r=regles(lit()),fr=!r.acompte&&r.frais&&r.frais!=="Rien"?" · frais "+r.frais:"";
-    return [["ms-acannul","Acompte et annulation",valAc(r),(r.acompte?"Acompte de "+r.montant+(r.paiement==="paypal"?" par PayPal":r.paiement==="carte"?" par carte":""):"Sans acompte")+" · annulation gratuite jusqu’à "+r.annulation+fr,IC.acompte],
+    return [["ms-acannul","Acompte et annulation",valAc(r),(r.acompte?"Acompte de "+r.montant+(r.paiement==="paypal"?" par PayPal":r.paiement==="carte"?" par carte":""):modeDe(r)==="garantie"?"Carte en garantie, "+garDit(String(r.garantie||"50 %")):"Sans acompte")+" · annulation gratuite jusqu’à "+r.annulation+fr,IC.acompte],
       ["ms-retard","Retard",r.retard,r.retard+" accepté",IC.retard]]};
   const coupe=()=>{document.querySelectorAll('.v9l[data-a="ms-bon"],.ligne[data-a="ms-bon"]').forEach(x=>{const T=trois();
     if(x.classList.contains("v9l"))x.replaceWith(...T.map(([a,t,v,,ic])=>{const n=x.cloneNode(true);n.dataset.a=a;const bb=n.querySelector(".v9l-txt b");if(bb)bb.textContent=t;const sm=n.querySelector(".v9l-txt small,.v9l-txt span");if(sm)sm.remove();

@@ -54,7 +54,7 @@
         + c("mediateurSite", "Son site", 'placeholder="www.exemple.fr" inputmode="url" autocapitalize="off" autocomplete="off" enterkeyhint="done"') : "")
       + `</div>` + (forme.includes("mediateur") ? petit("Ton médiateur aide si un souci avec une cliente ne se règle pas entre vous. La loi en demande un." + (exige ? "" : " Pas encore choisi ? Pas de souci, tu peux allumer sans.")) : ""); };
   const efface = z => { faute = ""; if (!z) return; z.querySelectorAll("[data-ac-f]").forEach(f => { f.textContent = ""; f.hidden = true; }); const g = z.querySelector("[data-ac-faute]"); if (g) g.innerHTML = ""; };
-  const FRAIS = "À savoir : Stripe te prend environ 1,5 % + 0,25 € par paiement (plus pour certaines cartes). Ces frais ne te sont pas rendus si tu rembourses. Une contestation à la banque coûte 20 €. Tu ne peux pas les faire payer à ta cliente.";
+  const FRAIS = "À savoir : Stripe te prend environ 1,5 % + 0,25 € par paiement (plus pour certaines cartes). Ces frais ne te sont pas rendus si tu rembourses. Si elle conteste à sa banque : 20 €, plus 20 € si tu réponds ; tu les récupères si tu gagnes. Tu ne peux pas les faire payer à ta cliente.";
 
   function dessin(vide) {
     if (!sb.functions) return petit("Le paiement par carte ne se règle pas dans la démonstration.");
@@ -74,8 +74,25 @@
     if (C.message) h += petit(C.message, true);
     return h;
   }
+  /* 22/12 (D402) : « Sa carte en garantie ». Pas d'interrupteur : la choisir puis « Enregistrer » l'allume. Les frais sont écrits juste au-dessus du bouton. */
+  const FRAIS_GAR = "Si tu prélèves, Stripe te prend environ 1,5 % + 0,25 €. Si elle conteste à sa banque : 20 €, plus 20 € si tu réponds. Tu les récupères si tu gagnes.";
+  function dessinGar(vide) {
+    if (!sb.functions) return petit("Dans la démonstration, aucune carte n’est demandée.");
+    if (!C) return petit("Un instant…");
+    if (C.panne) return petit("Impossible de lire ton compte Stripe. Regarde ta connexion, puis reviens ici.", true);
+    if (!C.relie || !C.peut_encaisser) return (C.relie ? petit("Stripe n’a pas fini de vérifier ton compte.") : "")
+      + `<button class="btn clair" data-ac="relier" style="width:100%;margin-top:12px">${C.relie ? "Continuer avec Stripe" : "Relier mon compte (10 min)"}</button>`
+      + petit("Il faut ton SIRET. L’argent va sur ton compte Stripe, puis sur ta banque. 0 % de commission Loginail. " + FRAIS_GAR);
+    const m = manqueGar();
+    return `<div class="g-ok"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Ton compte Stripe est relié</span></div>`
+      + petit(FRAIS_GAR) + (m.length ? casesGar(m, vide) : "") + `<div data-ac-faute role="alert"></div>`;
+  }
+  /* les cases restent ouvertes tant que ce n'est pas arrivé au serveur (GF = ce qui manquait quand la page s'est ouverte) */
+  let GF = null; const manqueGar = () => GF || (GF = manque().filter(k => k !== "mediateur"));
+  const casesGar = (m, vide) => { const f = forme, x = exige; forme = m; exige = false; const h = cases(vide); forme = f; exige = x; return h.replace("Pour encaisser par carte, ton site doit les montrer.", "Il manque ton nom ou ton SIRET : ton site doit les montrer."); };
   /* rien n'est redessiné si rien n'a changé : une relecture (retour dans l'appli après avoir cherché son SIRET) n'enlève ni ce qu'elle écrit ni le clavier */
-  const pose = () => document.querySelectorAll("[data-ac-bloc]").forEach(z => { const g = dessin(true); if (z._g === g) return; z._g = g; z.innerHTML = dessin(); });
+  const pose = () => { document.querySelectorAll("[data-ac-bloc]").forEach(z => { const g = dessin(true); if (z._g === g) return; z._g = g; z.innerHTML = dessin(); });
+    document.querySelectorAll("[data-ac-gar]").forEach(z => { const g = dessinGar(true); if (z._g === g) return; z._g = g; z.innerHTML = dessinGar(); }); };
   /* le panneau vient de s'ouvrir sous l'interrupteur : on le montre en entier s'il tient dans la fenêtre, sinon l'interrupteur (qui dit pourquoi) reste en haut */
   const montre = () => { const z = document.querySelector("[data-ac-bloc]"), fe = z && z.closest(".feuille"); if (!z || !fe) return;   /* c'est la fenêtre (.feuille) qui défile */
     const doux = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
@@ -95,9 +112,9 @@
     const avant = MSF[k]; if (typeof avant !== "function") return;
     MSF[k] = function () {
       const h = avant.apply(this, arguments);
-      choix = false; forme = null; exige = false; faute = ""; if (C) { delete C.message; if (C.panne) C = null; }
+      choix = false; forme = null; exige = false; faute = ""; GF = null; if (C) { delete C.message; if (C.panne) C = null; }
       setTimeout(lit, 0);
-      return h.replace("<div data-ac-bloc></div>", `<div data-ac-bloc>${dessin()}</div>`);
+      return h.replace("<div data-ac-bloc></div>", `<div data-ac-bloc>${dessin()}</div>`).replace("<div data-ac-gar></div>", `<div data-ac-gar>${dessinGar()}</div>`);
     };
   });
   /* retour de Stripe : on revient dans l'appli, l'état se met à jour tout seul */
@@ -224,7 +241,7 @@
 
   /* ce qu'elle écrit est gardé (l'écran peut se redessiner) ; la phrase d'erreur part dès qu'elle corrige ; « Suivant » du clavier passe à la case d'après */
   document.addEventListener("input", ev => { const i = ev.target; if (!i.matches || !i.matches("[data-ac-i]")) return;
-    saisie[i.dataset.acI] = i.value; efface(i.closest("[data-ac-bloc]")); }, true);
+    saisie[i.dataset.acI] = i.value; efface(i.closest("[data-ac-bloc],[data-ac-gar]")); }, true);
   document.addEventListener("keydown", ev => { const i = ev.target; if (ev.key !== "Enter" || !i.matches || !i.matches("[data-ac-i]")) return;
     ev.preventDefault(); const l = [...i.closest("[data-ac-form]").querySelectorAll("[data-ac-i]")], s = l[l.indexOf(i) + 1];
     if (s) s.focus(); else i.blur(); }, true);
@@ -256,11 +273,42 @@
   if (!document.getElementById("ac-pp-css")) { const st = document.createElement("style"); st.id = "ac-pp-css";
     st.textContent = `.ac-pp{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 11px;border-radius:999px;font-size:13px;font-weight:500;background:#FFF1DC;color:#8A5300}
       .ac-pp.ok{background:#E2F5EA;color:#1D6B3F}
+      #E .g-ok{display:flex;align-items:center;gap:10px;margin-top:12px;padding:13px 16px;border-radius:18px;background:#fff;font-size:15.5px;color:var(--n9-nuit,#1C2B4B)}
+      #E .g-ok svg{flex:none;color:var(--n9-bleu,#2F4C7A)}
       /* la case où elle écrit : comme sur l'iPhone, pas de cadre ajouté (sur ordinateur, le navigateur posait son trait orange : D294, jamais de jaune) */
       html body #E .fc [data-ac-i], html body #E .fc [data-ac-i]:focus{outline:none}`; document.head.appendChild(st); }
 
   /* appelé par feuilleRdv (app2.js) */
+  /* 22/12 (D402) : appelé par « Enregistrer » (legal.js) quand elle a choisi la garantie. Vrai = le serveur l'a allumée ; sinon la phrase à montrer ("" = déjà dite). */
+  async function allumeGarantie(fc) {
+    if (!sb.functions) return true;   /* la démonstration : rien à allumer */
+    const z = fc.querySelector("[data-ac-gar]"), doux = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", voir = x => x && x.scrollIntoView({ block: "center", behavior: doux });
+    if (!C || C.panne) { C = null; await lit(); }
+    if (!C || C.panne) return "Pas de connexion. Réessaie dans un instant.";
+    if (!C.peut_encaisser) { voir(z); return C.relie ? "Termine d’abord avec Stripe" : "Relie d’abord ton compte Stripe"; }
+    if (typeof S === "object" && !S.site) return "Crée d’abord ton site, dans « Mon site »";
+    const non = (t, champ) => { efface(z); const f = z.querySelector(`[data-ac-f="${champ}"]`), i = z.querySelector(`[data-ac-i="${champ}"]`); if (f) { f.textContent = t; f.hidden = false; }
+      if (i) { i.focus({ preventScroll: true }); voir(i.closest("label")); } return ""; };
+    const v = n => String((z.querySelector(`[data-ac-i="${n}"]`) || {}).value || "").trim(), m = manqueGar();
+    if (m.includes("nom") && !v("nomComplet")) return non("Écris ton prénom et ton nom.", "nomComplet");
+    if (m.includes("siret") && !/^\d{14}$/.test(chiffres(v("siret")))) return non("Ton SIRET a 14 chiffres.", "siret");
+    const b = litB(), L = Object.assign({}, b.legal || {});
+    if (m.length) { if (m.includes("nom")) L.nomComplet = v("nomComplet"); if (m.includes("siret")) L.siret = chiffres(v("siret")); b.legal = L;
+      try { localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (e) { return "Ça n’a pas marché. Réessaie."; }
+      if (!(await envoie(L))) return "Tes infos ne sont pas parties. Regarde ta connexion."; }
+    let r = await sb.rpc("garantie_activer", { p_actif: true, p_frais: true });
+    /* son nom et son SIRET sont dans le téléphone mais pas encore au serveur : on les envoie, puis on réessaie une fois */
+    if (r.error && /infos_legales/.test(r.error.message || "") && await envoie(L)) r = await sb.rpc("garantie_activer", { p_actif: true, p_frais: true });
+    if (r.error) return /compte/.test(r.error.message || "") ? "Ton compte Stripe n’est pas encore prêt" : "Ça n’a pas marché. Réessaie.";
+    C.garantie = true; C.actif = false; C.frais_acceptes = true; saisie = {}; GF = [];
+    return true;
+  }
+
   window.LOGI_ACOMPTE = {
+    garantie: fc => allumeGarantie(fc).catch(() => "Ça n’a pas marché. Réessaie."),
+    /* elle revient à l'acompte ou à « Rien » : le serveur arrête de demander les cartes ; les cartes déjà données restent valables pour LEUR rendez-vous */
+    eteindreGarantie() { if (C && C.garantie && sb.rpc) sb.rpc("garantie_activer", { p_actif: false, p_frais: false }).then(r => { if (!r.error) C.garantie = false; }); },
+    appelle,
     /* 20/12 (sql/82) : Mon site › Ma carte cadeau › « Paiement en ligne » a besoin du même compte Stripe */
     compte: () => C,
     lit: () => lit(),
@@ -271,6 +319,7 @@
        « carte » = payé par carte, le serveur le sait (acompte_etat) ; « paypal » = la pro a touché « Oui, reçu » sur un acompte PayPal. */
     par: r => !(r.acompte_paye && +r.acompte > 0) ? null : r.acompte_etat ? "carte" : (r.source === "en_ligne" && regles().paiement === "paypal" ? "paypal" : null),
     fiche(r) {
+      if (r.garantie_etat && window.__garantie) return __garantie.fiche(r);   /* 22/12 (D402) : carte-garantie.js */
       const e = r.acompte_etat; if (!e) return !this.paypal(r) ? "" : r.statut === "annule" || r.statut === "absente" ? fichePaypalFin(r) : fichePaypal(r);
       const s = euros(+r.acompte), lim = r.annul_limite ? new Date(r.annul_limite) : null;
       const quand = lim ? `${lim.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} à ${hm(lim)}` : "";

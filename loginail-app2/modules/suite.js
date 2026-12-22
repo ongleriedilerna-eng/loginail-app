@@ -1189,6 +1189,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
 #E .bl-q .qa-c:active{transform:scale(.97)}
 #E .bl-q .qa-c b{max-width:100%;font:500 17px/1.2 Jost,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .bl-q .qa-c small{max-width:100%;font:400 12.5px/1.25 Jost,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .bl-q .qa-c.gar small{white-space:normal;text-wrap:balance}
 #E .bl-q .qa-c.moi{background:rgba(28,43,75,.07);color:var(--n9-nuit,#1C2B4B)}#E .bl-q .qa-c.moi small{color:#6B778C}
 #E .bl-q .qa-c.elle{background:rgba(178,58,58,.11);color:#B23A3A}#E .bl-q .qa-c.elle small{color:#9A4545}
 #E .bl-q .qa-c:disabled{opacity:.6}
@@ -1219,7 +1220,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
         const jour = ec === 0 ? "aujourd’hui" : ec === 1 ? "demain" : d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
         const case2 = (cl, par, mot, sous) => `<button type="button" class="bl-bt qa-c ${cl}" data-a="statut" data-s="annule" data-ok="1" data-par="${par}" data-id="${b.dataset.id}"><b>${mot}</b><small>${sous}</small></button>`;
         __bulle.question({ titre: "Qui annule&nbsp;?", texte: esc(`${p ? p + " · " : ""}${jour} à ${hm(d)}`),
-          boutons: `<div class="qa-2">${case2("moi", "pro", "Moi", g ? (r.acompte_etat ? "Acompte rendu" : "Tu rends l’acompte") : mail ? "Un e-mail la prévient" : sms ? "Un SMS tout prêt" : "Préviens-la toi-même")}${case2("elle", "cliente_salon", esc(p || "Elle"), fr ? (fr.m ? (fr.ac ? "Acompte gardé + " + fr.eu : fr.nonRecu ? "Acompte dû : " + fr.eu : "Frais : " + fr.eu) : "Acompte gardé") : g ? "Acompte rendu" : "Sans frais")}</div>`
+          boutons: `<div class="qa-2">${case2("moi", "pro", "Moi", g ? (r.acompte_etat ? "Acompte rendu" : "Tu rends l’acompte") : mail ? "Un e-mail la prévient" : sms ? "Un SMS tout prêt" : "Préviens-la toi-même")}${case2(fr && fr.gar ? "elle gar" : "elle", "cliente_salon", esc(p || "Elle"), fr ? (fr.gar ? "Tu peux prélever " + fr.eu : fr.m ? (fr.ac ? "Acompte gardé + " + fr.eu : fr.nonRecu ? "Acompte dû : " + fr.eu : "Frais : " + fr.eu) : "Acompte gardé") : g ? "Acompte rendu" : "Sans frais")}</div>`
             + `<button type="button" class="bl-bt qa-garder" data-bl="non">Non, le garder</button>` });
         return;
       }

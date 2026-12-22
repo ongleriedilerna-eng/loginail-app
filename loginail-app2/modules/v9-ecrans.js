@@ -93,7 +93,7 @@
        le montant reste rattaché à son interrupteur, et Retard et Annulation ont CHACUN leur ligne, à part (ils comptent même sans acompte). */
     const R9 = Object.assign({ acompte: true, montant: "15 €", retard: "10 min", annulation: "48 h avant" }, B().regles || {});
     if (q("[data-pro-sw]")) prends(q('[data-a="ms-bon"]'));
-    if (q("[data-pro-sw]")) plusL.push(ligne({ ico: "euro", t: "Montant de l’acompte", val: R9.acompte === false ? "Sans" : R9.montant, at: ' data-a="ms-acompte"' }),
+    if (q("[data-pro-sw]")) plusL.push(ligne({ ico: "euro", t: "Montant de l’acompte", val: R9.acompte === false ? (R9.protege === "garantie" ? "Garantie" : "Sans") : R9.montant, at: ' data-a="ms-acompte"' }),
       ligne({ ico: "horloge", t: "Retard accepté", val: R9.retard, at: ' data-a="ms-retard"' }),
       ligne({ ico: "annul", t: "Annulation gratuite", val: String(R9.annulation).replace(" avant", "") + " avant", at: ' data-a="ms-annul"' }), L('[data-a="sms-info"]', { ico: "message", t: "Mon message de rappel", s: "Voir le message et recevoir un essai" }),
       ligne({ ico: "gateau", t: "Mon SMS d’anniversaire", s: "Le message envoyé le jour J", at: ' data-a="ms-anniv"' }), L(".ligne[data-jc]", { ico: "agenda", t: "Clientes par jour, au maximum" }));

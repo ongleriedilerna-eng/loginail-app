@@ -31,7 +31,7 @@
     const hor = q('.v9l[data-a="ms-horaires"]'); if (hor) { titre(hor, "Horaires"); sansSous(hor); }
     /* « Acompte et annulation » : le montant à droite */
     const bon = q('.v9l[data-a="ms-bon"]');
-    if (bon) { const r = b.regles || {}; titre(bon, "Acompte et annulation"); sansSous(bon); valeur(bon, r.acompte === false ? "Sans" : (r.montant || "15 €")); }
+    if (bon) { const r = b.regles || {}; titre(bon, "Acompte et annulation"); sansSous(bon); valeur(bon, r.acompte === false ? (r.protege === "garantie" ? "Garantie" : "Sans") : (r.montant || "15 €")); }
     /* « Mes infos légales » : « À remplir » en bleu tant que le nom et le SIRET manquent */
     const lg = q('.v9l[data-a="ms-legal"]');
     if (lg) { const L = b.legal || {}; if (!L.nomComplet || !/^\d{14}$/.test(String(L.siret || "").replace(/\s/g, ""))) valeur(lg, "À remplir", true); }

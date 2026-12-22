@@ -32,7 +32,9 @@
   window.__fraisCalc = r => r ? calc(r) : null;
   /* 16/12 (D313) : pour « Qui annule ? » (suite.js) et le message tout prêt (message-frais.js) : ce qui se passe si elle annule maintenant, sinon null
      { m: frais à noter (0 si l'acompte gardé suffit), ac: acompte gardé } */
-  window.__fraisAnnul = r => { if (!r || !r.cliente_id || !tard(r)) return null; const f = calc(r); return f.m || f.ac ? f : null; };
+  /* 22/12 (D402) : sa carte est en garantie : le montant accepté en réservant, jamais des frais en plus */
+  const gar = r => !!r && ["carte", "du"].includes(r.garantie_etat) && +r.garantie > 0;
+  window.__fraisAnnul = r => { if (!r || !r.cliente_id || !tard(r)) return null; if (gar(r)) return { m: +r.garantie, eu: eu(+r.garantie), ac: 0, acEu: "", delai: delaiH() + " h", gar: true }; const f = calc(r); return f.m || f.ac ? f : null; };
 
   let ATT = null, Q = null;
   /* on note ce qu'elle touche ; app2.js fait l'annulation comme d'habitude, puis on pose la question */
@@ -51,6 +53,7 @@
     }
     if (s !== "annule" && s !== "absente") return;
     if (!r.cliente_id) return;
+    if (gar(r)) { if (s === "absente" || a.dataset.par === "cliente_salon") ATT = { id: r.id, s, t: Date.now(), gar: true }; return; }   /* D402 : carte-garantie.js pose sa question */
     const h = (new Date(r.debut) - Date.now()) / 36e5, g = acompteRecu(r);
     /* 16/12 (D316) : annulée par la pro, ou à temps : son acompte reçu lui est rendu (carte : tout seul ; PayPal : la pro le rend) */
     if (s === "annule" && (a.dataset.par !== "cliente_salon" || !tard(r))) { if (g) ATT = { id: r.id, s, h, t: Date.now(), rendre: g, carte: !!r.acompte_etat }; return; }
@@ -65,7 +68,8 @@
     const r = (S.rdv || []).find(x => x.id === ATT.id);
     if (!r || r.statut !== ATT.s || E.classList.contains("fe")) return;
     const a = ATT; ATT = null;
-    if (a.s === "prevu") return enleve(r);
+    if (a.s === "prevu") { if (r.garantie_etat && window.__garantie) __garantie.remis(r); return enleve(r); }
+    if (a.gar) return window.__garantie && __garantie.demande(r, true);
     if (a.rendre) return rendre(r, a);
     question(r, a);
   }, 150);

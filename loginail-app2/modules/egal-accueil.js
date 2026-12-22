@@ -112,7 +112,7 @@
       const nom = r ? nomRdv(r) : ((x.querySelector(".v-t") || {}).firstChild || {}).textContent || "";
       let sous2 = "";
       if (r) { const d = new Date(r.debut), t = presta(titreRdv(r)); sous2 = `${JC2[d.getDay()]} ${d.getDate()} ${MC[d.getMonth()]}, ${hFr(d)}${t ? ", " + t : ""}`; }
-      return `<div class="v9-r"><div class="v9-av eg-cl${annul ? " eg-annul" : ""}" data-rdv="${esc(id)}" role="button" tabindex="0"><span class="eg-init">${esc(initiales(r, nom))}</span><div class="v9-tx"><b>${esc(nom)}</b>${sous2 ? `<span>${esc(sous2)}</span>` : ""}</div>${annul ? '<span class="v9-val eg-rouge">Annulé</span>' : ""}<span class="v9-chev">${CHEV}</span></div></div>`; });
+      return `<div class="v9-r"><div class="v9-av eg-cl${annul ? " eg-annul" : ""}" data-rdv="${esc(id)}" role="button" tabindex="0"><span class="eg-init">${esc(initiales(r, nom))}</span><div class="v9-tx"><b>${esc(nom)}</b>${sous2 ? `<span>${esc(sous2)}</span>` : ""}${annul && r && r.garantie_etat === "du" ? `<span class="eg-prel">Trop tard : tu peux prélever ${esc(euros(+r.garantie))}</span>` : ""}</div>${annul ? '<span class="v9-val eg-rouge">Annulé</span>' : ""}<span class="v9-chev">${CHEV}</span></div></div>`; });
     l.outerHTML = `<div class="v9-liste eg-liste eg-cloche">${L.join("")}</div>`;   /* eg-cloche : un appui = le planning (modules/agenda-vues.js, 07/12) */
     if (sous && (n || a)) sous.textContent = [n ? `${n} nouvelle${n > 1 ? "s" : ""}` : "", a ? `${a} annulée${a > 1 ? "s" : ""}` : ""].filter(Boolean).join(", ");
   }
@@ -266,6 +266,7 @@ html.v9 body #E .feuille.eg-f .eg-cl .eg-init{width:40px;height:40px;border-radi
 html.v9 body #E .feuille.eg-f .eg-cl .v9-tx b{display:block;font:500 16px/20px Jost,sans-serif;color:var(--n9-nuit)}
 html.v9 body #E .feuille.eg-f .eg-cl .v9-tx span{display:block;font:400 14px/18.2px Jost,sans-serif;color:var(--n9-gris);margin-top:2px}
 html.v9 body #E .feuille.eg-f .eg-cl.eg-annul .v9-tx span{text-decoration:line-through}
+html.v9 body #E .feuille.eg-f .eg-cl.eg-annul .v9-tx span.eg-prel{text-decoration:none;color:var(--n9-bleu,#2F4C7A);white-space:normal}
 html.v9 body #E .feuille.eg-f .eg-rouge{color:#D93A3F!important;font:400 15px Jost,sans-serif}
 html.v9 body #E .feuille.eg-f .v9-chev{display:flex;color:#B4BDCA}
 /* l'assistante */
