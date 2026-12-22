@@ -307,8 +307,9 @@
   /* ce qui manque pour encaisser en ligne : null = rien, sinon la phrase et, s'il y a lieu, le bouton qui y mène */
   const ccManque = async () => {
     const L = (ccLit().legal) || {};
-    if (!String(L.nomComplet || "").trim() || !/^\d{14}$/.test(String(L.siret || "").replace(/\s/g, "")) || !String(L.mediateur || "").trim())
-      return ["Complète d’abord « Mes infos légales » : ton nom, ton SIRET et ton médiateur. Ils sont écrits sur le reçu de ta cliente.", ""];
+    /* 22/12 (Marie) : le médiateur ne bloque plus le paiement par carte (sql/85) ; son nom et son SIRET, si */
+    if (!String(L.nomComplet || "").trim() || !/^\d{14}$/.test(String(L.siret || "").replace(/\s/g, "")))
+      return ["Complète d’abord « Mes infos légales » : ton nom et ton SIRET. Ils sont écrits sur le reçu de ta cliente.", ""];
     const A = window.LOGI_ACOMPTE; if (!A || !A.compte) return ["Le paiement par carte ne se règle pas ici pour l’instant.", ""];
     if (!A.compte() && A.lit) { try { await A.lit(); } catch (x) {} }
     const C = A.compte();
