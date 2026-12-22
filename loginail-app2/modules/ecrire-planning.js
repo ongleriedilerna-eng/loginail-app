@@ -158,6 +158,8 @@ html body #E#E#E#E.pe-serre .vue[data-p="ag"] .semaine{display:none!important}
   addEventListener("input", e => { if (P && e.target === champ()) { P.txt = e.target.value; P.cli = P.neuve = null; rangee(); } }, true);
   addEventListener("keydown", e => { if (!P || e.key !== "Enter" || e.target !== champ()) return; e.preventDefault(); e.stopPropagation();
     const b = rang().querySelector(".pe-r [data-pe-c],.pe-r [data-pe-n]"); if (b) b.click(); }, true);   /* la touche du clavier : la 1re cliente proposée */
+  /* revenu tout en haut, l'appli redéplie le grand mois : pas pendant qu'elle écrit (la case passerait sous le clavier) */
+  addEventListener("scroll", () => { if (P) requestAnimationFrame(() => { const v = P && vue(); if (v) v.classList.add("v9-replie"); }); }, { capture: true, passive: true });
   addEventListener("focusin", () => { if (P) clavierBientot(); }); addEventListener("focusout", () => { if (P) setTimeout(clavier, 60); });
   if (window.visualViewport) ["resize", "scroll"].forEach(x => visualViewport.addEventListener(x, clavier));
 })();
