@@ -31,21 +31,30 @@
     return tousRdv().some(r => fermeBloc(r) && new Date(r.debut) <= a && new Date(r.fin) >= b); };
   const PORTEE = 56;   /* on cherche jusqu'à 8 semaines après la date prévue (avant : 7 jours, puis on proposait le jour prévu même fermé) */
 
-  /* son rythme en semaines : l'écart du milieu entre ses 4 derniers rendez-vous (venue ou prévue), 3 si on ne sait pas encore */
+  /* son rythme en semaines : l'écart du milieu entre ses 4 derniers rendez-vous (venue ou prévue), 3 si on ne sait pas encore.
+     22/12 (Marie : « les remplissages, c'est 2, 3 ou 4 semaines […] je la mets 7 semaines après, je peux pas faire autrement ») :
+     seuls les écarts de 2 à 4 semaines disent son rythme ; un écart plus long (ou plus court : un ongle cassé) est un dépannage, il ne compte pas.
+     sur = « comme d'habitude » est vrai : on connaît son rythme ET son dernier écart n'était pas un dépannage */
+  const MINI = 14, MAXI = 28, normal = j => j >= MINI - 3 && j <= MAXI + 3;   /* à 3 jours près : 25 jours, c'est 4 semaines */
   function rythme(rdvs) { const l = (rdvs || []).filter(r => r.statut !== "annule" && r.statut !== "absente").map(r => new Date(r.debut)).sort((a, b) => a - b);
-    const ec = l.slice(1).map((d, i) => Math.round((d - l[i]) / 864e5)).filter(j => j >= 5).slice(-4).sort((a, b) => a - b);
+    const tous = l.slice(1).map((d, i) => Math.round((d - l[i]) / 864e5)).filter(j => j >= 5), ec = tous.filter(normal).slice(-4).sort((a, b) => a - b);
     if (!ec.length) return { sem: 3, sur: false };
-    return { sem: Math.max(1, Math.min(8, Math.round(ec[Math.floor(ec.length / 2)] / 7))), sur: true }; }
+    return { sem: Math.max(2, Math.min(4, Math.round(ec[Math.floor(ec.length / 2)] / 7))), sur: normal(tous[tous.length - 1]) }; }
 
-  /* le 1er créneau libre : le même jour de la semaine à la même heure d'abord, puis d'autres heures ce jour-là, puis les jours d'après */
-  function creneau(base, sem) { const d0 = new Date(base.debut), dur = new Date(base.fin) - d0, mn = d0.getHours() * 60 + d0.getMinutes();
-    for (let j = 0; j < PORTEE; j++) { const jour = jourPlus(d0, sem * 7 + j), o = ouvert(jour); if (!o) continue;
+  /* le 1er créneau libre : le même jour de la semaine à la même heure d'abord, puis d'autres heures ce jour-là, puis les jours d'après.
+     22/12 : toujours entre 2 et 4 semaines : de son rythme jusqu'à 4 semaines, sinon plus tôt (jusqu'à 2 semaines) ;
+     plus loin seulement si tout est fermé ou complet entre les deux (ses vacances) */
+  function creneau(base, sem) { const d0 = new Date(base.debut), dur = new Date(base.fin) - d0, mn = d0.getHours() * 60 + d0.getMinutes(), jours = [], maintenant = new Date();
+    for (let j = sem * 7; j <= MAXI; j++) jours.push(j);
+    for (let j = sem * 7 - 1; j >= MINI; j--) jours.push(j);
+    for (let j = MAXI + 1; j < sem * 7 + PORTEE; j++) jours.push(j);
+    for (const j of jours) { const jour = jourPlus(d0, j), o = ouvert(jour); if (!o) continue;
       if (window.jourFerie && window.jourFerie(jour)) continue;
       if (jourFerme(jour, o)) continue;   /* 20/12 : jamais un jour de vacances ou fermé */
       for (const m of [mn, mn - 30, mn + 30, mn - 60, mn + 60, mn - 120, mn + 120, o[0]]) { const f = m + dur / 60000;
         if (m < o[0] || f > o[1]) continue; if (o[2] != null && m < o[3] && f > o[2]) continue;   /* pas sur sa pause */
         const deb = new Date(jour); deb.setHours(0, m, 0, 0);
-        if (libre(deb, new Date(+deb + dur))) return deb; } }
+        if (deb > maintenant && libre(deb, new Date(+deb + dur))) return deb; } }
     return null; }
 
   /* ce que la fenêtre « Nouveau rendez-vous » reçoit quand on touche le bouton */
@@ -65,8 +74,9 @@
   window.__suivantPour = c => { try {
     const rdvs = tousRdv().filter(r => r.cliente_id === c.id), now = new Date().toISOString();
     const proch = rdvs.filter(r => r.statut === "prevu" && r.fin >= now).sort((a, b) => a.debut.localeCompare(b.debut)); if (!proch.length) return null;
-    const BASE = proch[proch.length - 1], sem = rythme(rdvs).sem, d0 = new Date(BASE.debut), c1 = creneau(BASE, sem), jour = c1 || jourPlus(d0, sem * 7);
-    return { jour, heure: c1 ? c1.getHours() * 60 + c1.getMinutes() : null, sem, pareil: jour.getDay() === d0.getDay(), titre: BASE.titre || "" };
+    const BASE = proch[proch.length - 1], RY = rythme(rdvs), sem = RY.sem, d0 = new Date(BASE.debut), c1 = creneau(BASE, sem), jour = c1 || jourPlus(d0, sem * 7);
+    const aMinuit = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), ecart = Math.round((aMinuit(jour) - aMinuit(d0)) / 864e5);   /* le VRAI écart, en jours */
+    return { jour, heure: c1 ? c1.getHours() * 60 + c1.getMinutes() : null, sem, ecart, habitude: RY.sur && Math.round(ecart / 7) === sem, titre: BASE.titre || "" };
   } catch (e) { console.error(e); return null; } };
   /* 10/12 (Marie, sur « Son prochain rendez-vous ? » après « C'est fini », quand elle n'a encore rien de prévu : « où est prendre le suivant là ? ») :
      le même bouton ; on compte depuis le rendez-vous qui vient de finir, avec SON rythme (3 semaines si on ne sait pas encore) */

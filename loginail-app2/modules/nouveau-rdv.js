@@ -471,7 +471,7 @@
     const t = lundi.getMonth() === fin.getMonth() ? `${lundi.getDate()} – ${fin.getDate()} ${MC[fin.getMonth()]}` : `${lundi.getDate()} ${MC[lundi.getMonth()]} – ${fin.getDate()} ${MC[fin.getMonth()]}`;
     return `<div class="nr-sous"><b>Le jour</b><span class="nr-sem"><button type="button" data-nr="sem" data-v="-1" aria-label="Semaine d’avant"${peutReculer() ? "" : " disabled"}>${ico.ga}</button><span>${t}</span><button type="button" data-nr="sem" data-v="1" aria-label="Semaine suivante">${ico.dr}</button></span></div>
       <div class="nr-bande"><button type="button" class="nr-j autre${V.cal ? " on" : ""}" data-nr="cal" aria-expanded="${V.cal}">${ico.cal}Autre<br>date</button>${jours.map(d => carteJour(d, ret)).join("")}</div>
-      <div class="nr-indice">fais glisser pour changer de semaine</div>${V.cal ? calendrier() : ""}`;
+      <div class="nr-indice">fais glisser pour changer de semaine</div>${V.cal ? calendrier() : ""}${ligneCompte()}`;
   }
   function carteJour(d, ret) {
     const L = libres(d, duree()), n = L ? L.length : 0, ferme = !L, r = meme(d, ret);
@@ -593,13 +593,22 @@
   /* 14/12 (Marie : « quand tu cliques sur prendre un rendez-vous, directement […] prendre le suivant comme à ses habitudes, 3 semaines jour pour jour », D285) :
      quand elle a déjà un rendez-vous prévu, « Le suivant, comme d'habitude » au-dessus du jour (calcul de modules/le-suivant.js : son rythme, même heure si libre) ;
      un toucher choisit la semaine, le jour et l'heure ; la ligne s'efface quand c'est déjà ce jour et cette heure. Remplace le bouton « Prendre le suivant » de la fiche. */
+  /* 22/12 : 45 jours → « 6 semaines et 3 jours » (moins d'une semaine : rien à traduire) */
+  const enSemaines = j => { const s = Math.floor(j / 7), r = j % 7; return [s ? s + " semaine" + (s > 1 ? "s" : "") : "", r ? r + " jour" + (r > 1 ? "s" : "") : ""].filter(Boolean).join(" et "); };
+  /* 22/12 (Marie : « pour le jour, en bas, tu mets à partir d'aujourd'hui, et quand je clique dessus, que ça m'écrive combien de jours ») :
+     sous les jours, une ligne qui dit d'où l'on compte ; un jour touché → le nombre exact de jours */
+  function ligneCompte() {
+    if (!V.jour) return `<div class="nr-compte">À partir d’aujourd’hui</div>`;
+    const j = Math.round((V.jour - auj0()) / J); if (j < 0) return "";
+    return `<div class="nr-compte" role="status">${j === 0 ? "C’est aujourd’hui" : `À partir d’aujourd’hui : <b>${j} jour${j > 1 ? "s" : ""}</b>${j >= 7 ? ` <span>soit ${enSemaines(j)}</span>` : ""}`}</div>`;
+  }
   const suivantDe = () => V.cli && !V.cli.neuve && !V.perso && window.__suivantPour ? window.__suivantPour(V.cli) : null;
   function ligneSuivant() {
     const s = suivantDe(); if (!s) return "";
     const j = jourDe(s.jour); if (V.jour && +V.jour === +j && (s.heure == null || V.heure === s.heure)) return "";
     const jl = JL[j.getDay()], nb = x => String(x).replace(/ /g, "\u00a0"),   /* « 6 janvier » et « 11 h » ne se coupent jamais en deux lignes */
       t = jl.charAt(0).toUpperCase() + jl.slice(1) + " " + nb(j.getDate() + " " + MLc[j.getMonth()]) + (s.heure != null ? ", " + nb(hDit(s.heure)) : "");
-    return `<div class="nr-sous nr-sv-t nr-ap"><b>Le suivant, comme d’habitude</b></div><button type="button" class="nr-lg nr-sv nr-ap" data-nr="suivant"><span class="nr-ic">${ico.suivant}</span><span class="t"><b>${esc(t)}</b><small>${s.sem} semaine${s.sem > 1 ? "s" : ""} ${s.pareil ? "jour pour jour" : "après"}</small></span>${ico.dr}</button>`;
+    return `<div class="nr-sous nr-sv-t nr-ap"><b>Le suivant${s.habitude ? ", comme d’habitude" : ""}</b></div><button type="button" class="nr-lg nr-sv nr-ap" data-nr="suivant"><span class="nr-ic">${ico.suivant}</span><span class="t"><b>${esc(t)}</b><small>${s.ecart % 7 ? enSemaines(s.ecart) + " après" : enSemaines(s.ecart) + " jour pour jour"}</small></span>${ico.dr}</button>`;
   }
   function quandBillet() {
     const f = V.heure + duree();
@@ -1470,6 +1479,9 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-j.autre svg{width:17px;height:17px;color:var(--n9-bleu,#2F4C7A);stroke-width:2;margin:0 auto 3px;display:block}
 #E .nr-j.autre.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff}#E .nr-j.autre.on svg{color:#fff}
 #E .nr-indice{font-size:11px;color:#B9C3D0;text-align:center;margin-top:5px}
+#E .nr-compte{font-size:14px;line-height:1.35;color:var(--n9-gris,#7A8699);text-align:center;margin-top:10px;min-height:38px;font-variant-numeric:tabular-nums}
+#E .nr-compte b{font-weight:500;color:var(--n9-nuit,#1C2B4B)}
+#E .nr-compte span{display:block}
 #E .nr-cal{display:block;text-align:center;background:#fff;border-radius:16px;padding:8px 6px;margin-top:8px}
 #E .nr-cjs{display:grid;grid-template-columns:repeat(7,1fr)}
 #E .nr-cm b{font:inherit}
