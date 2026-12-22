@@ -121,14 +121,37 @@
 #E .pw-lien{min-height:44px}
 #E .pw-lien{display:block;margin:10px auto 0;padding:6px 10px;border:0;background:none;font:14px Jost,-apple-system,sans-serif;color:var(--v-fonce,#1E1C1B);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #E .pw-lien.gris{color:var(--v-doux,#776D64);margin-top:2px}
-#E .pw-fini{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px 28px calc(30px + env(safe-area-inset-bottom))}
-#E .pw-fini h2{font-size:36px;margin-bottom:10px}
-#E .pw-fini p{margin:0 0 28px;color:var(--v-doux,#776D64);font-size:15px;line-height:1.55}
-#E .pw-fini .pw-achat{max-width:320px}
-#E .pw-inter{display:block;width:74px;height:42px;border-radius:99px;background:var(--v-acc,#B5475E);position:relative;margin:0 auto 24px}
-#E .pw-inter::after{content:"";position:absolute;left:5px;top:5px;width:32px;height:32px;border-radius:50%;background:#6B625C;animation:pw-allume .6s .25s cubic-bezier(.3,1.4,.5,1) both}
-@keyframes pw-allume{from{transform:none;background:#6B625C}to{transform:translateX(32px);background:#FBF6F3}}
-@media (prefers-reduced-motion:reduce){#E .pw,#E .pw.part{animation:none}#E .pw-inter::after{animation:none;transform:translateX(32px);background:#FBF6F3}}`;
+/* 22/12 (D393, Marie : « La A ») : l'écran d'après achat. Tout l'écran prend la couleur de l'icône, le vrai logo (pilule + ongle, celui de l'ouverture)
+   arrive éteint puis s'allume en grand, la couleur part du logo. Le bouton est collé en bas, « Plus tard » dessous.
+   Le titre : la règle générale de typo-ciel.js (#E .pw h2, 20 px) le rapetissait ; ici il fait 40. */
+#E .pw-fini{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;text-align:center;background:var(--v-c,#F4EFEB);animation:pw-fondu .2s ease both}
+@keyframes pw-fondu{from{opacity:0}}
+#E .pw-ciel{position:absolute;inset:0;background:var(--v-acc,#2F4C7A);background:linear-gradient(180deg,color-mix(in oklab,var(--v-acc,#2F4C7A) 60%,#fff) 0%,color-mix(in oklab,var(--v-acc,#2F4C7A) 84%,var(--v-fonce,#1C2B4B)) 42%,color-mix(in oklab,var(--v-acc,#2F4C7A) 42%,var(--v-fonce,#1C2B4B)) 100%);clip-path:circle(0px at var(--ox,50%) var(--oy,38%));transition:clip-path .6s cubic-bezier(.2,.7,.2,1)}
+#E .pw-fini.ciel .pw-ciel{background:linear-gradient(180deg,#86B1DC 0%,#5682B8 34%,#2F4C7A 100%)}
+#E .pw-fini.on .pw-ciel{clip-path:circle(150% at var(--ox,50%) var(--oy,38%))}
+#E .pw-haut{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(40px + env(safe-area-inset-top)) 28px 0}
+#E .pw-logo{width:196px;margin:0 0 36px}
+#E .pw-logo svg{display:block;width:100%;overflow:visible}
+#E .pw-logo .pil,#E .pw-logo .bord{fill:#D5DFEC;transition:fill .25s ease}
+#E .pw-logo .int{fill:#fff;transition:fill .25s ease}
+#E .pw-logo .ref{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;opacity:0;transition:opacity .25s ease .12s}
+#E .pw-logo .ongle{transform:translateX(-150px);transition:transform .42s cubic-bezier(.3,1.25,.5,1);transition:transform .42s linear(0,0.018,0.065,0.131,0.208,0.291,0.376,0.459,0.538,0.611,0.677,0.736,0.788,0.833,0.871,0.903,0.93,0.952,0.969,0.983,0.994,1.001,1.007,1.011,1.013,1.015,1.015,1.015,1.014,1.013,1.012,1.011,1.01,1.008,1.007,1.006,1.005,1.004,1.003,1.003,1)}
+#E .pw-fini.on .pw-logo .ongle{transform:none}
+#E .pw-fini.on .pw-logo .pil,#E .pw-fini.on .pw-logo .bord{fill:#fff}
+#E .pw-fini.on .pw-logo .int{fill:var(--v-acc,#2F4C7A);fill:color-mix(in oklab,var(--v-acc,#2F4C7A) 72%,#fff)}
+#E .pw-fini.ciel.on .pw-logo .int{fill:#6F9BCB}
+#E .pw-fini.on .pw-logo .ref{opacity:.9}
+#E .pw .pw-fini h2{margin:0 0 14px!important;font:700 40px/1.05 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;color:#fff}
+#E .pw-fini p{margin:0;color:#fff;font:400 16.5px/1.5 Jost,-apple-system,sans-serif;text-wrap:balance}
+#E .pw-bas{position:relative;flex:none;padding:0 24px calc(26px + env(safe-area-inset-bottom))}
+#E .pw-blanc{display:block;width:100%;min-height:56px;border:0;border-radius:99px;padding:0 18px;background:#fff;color:var(--v-fonce,#1C2B4B);font:500 17px Jost,-apple-system,sans-serif;cursor:pointer;transition:transform .1s ease-out}
+#E .pw-blanc:active{transform:scale(.97)}
+#E .pw-tard{display:block;margin:6px auto 0;min-height:44px;padding:0 16px;border:0;background:none;color:rgba(255,255,255,.9);font:400 15px Jost,-apple-system,sans-serif;cursor:pointer}
+#E .pw-fini .m{opacity:0;transform:translateY(10px);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
+#E .pw-fini.on .m{opacity:1;transform:none}
+#E .pw-fini.on .m1{transition-delay:.26s}#E .pw-fini.on .m2{transition-delay:.32s}#E .pw-fini.on .m3{transition-delay:.42s}#E .pw-fini.on .m4{transition-delay:.48s}
+@media (max-width:359px){#E .pw .pw-fini h2{font-size:33px!important}#E .pw-haut{padding-left:20px;padding-right:20px}#E .pw-logo{width:168px}#E .pw-fini p{font-size:15.5px}}
+@media (prefers-reduced-motion:reduce){#E .pw,#E .pw.part,#E .pw-fini{animation:none}#E .pw-ciel{clip-path:none;opacity:0;transition:opacity .2s ease}#E .pw-fini.on .pw-ciel{clip-path:none;opacity:1}#E .pw-logo .ongle{transition:none}#E .pw-fini .m{transform:none;transition:opacity .2s ease;transition-delay:0s!important}}`;
   document.head.appendChild(st);
 
   const CAD = '<svg viewBox="0 0 12 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="1.3" y="5.6" width="9.4" height="6.6" rx="2"/><path d="M3.4 5.6V4a2.6 2.6 0 0 1 5.2 0v1.6"/></svg>';
@@ -252,12 +275,28 @@
     c.querySelector(".pw-d").scrollTop = 0;
     if (NP() && !P.produits.mois) chargeProduit().then(p => { if (p && couche() && couche().querySelector("[data-pro-achat]")) ecranPro(true); });
   }
+  /* 22/12 (D393) : le vrai logo, comme à l'ouverture (index.html, .ouv) */
+  const LOGO_FINI = '<svg viewBox="-24 0 312 130" aria-hidden="true"><rect class="pil" x="0" y="5" width="225" height="120" rx="60"/><g class="ongle"><path class="bord" d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/><path class="int" d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z"/><path class="ref" d="M186 45C206 39 238 40 256 52"/></g></svg>';
   function ecranFini() {
     const c = couche(); if (!c) return; const enLigne = !!(S.site && S.site.en_ligne), aSite = !!(S.site || br().nom);
-    c.innerHTML = `<div class="pw-fini"><span class="pw-inter" aria-hidden="true"></span><h2>Tu as <em>Loginail Plus</em></h2>
-      <p>${enLigne ? "Ton site est en ligne.<br>Tes clientes peuvent réserver,<br>les rappels SMS partent tout seuls." : "Les rappels SMS partent tout seuls.<br>Plus qu’une chose : mettre ton site en ligne."}</p>
-      ${enLigne || !aSite ? `<button class="pw-achat" data-pro-ferme>C’est parti</button>` : `<button class="pw-achat" data-pro-site>Mettre mon site en ligne</button>`}</div>`;
+    /* en Ciel, le bleu exact de l'icône ; les autres couleurs d'appli prennent leur propre dégradé */
+    let ciel = true; try { const acc = getComputedStyle(E).getPropertyValue("--v-acc").trim().toUpperCase(); ciel = !acc || acc === "#2F4C7A"; } catch (e) {}
+    /* 3 cas. Avant, sans site : « Plus qu'une chose : mettre ton site en ligne » avec un bouton « C'est parti » qui fermait juste l'écran */
+    const phrase = enLigne ? "Ton site est en ligne. Tes clientes peuvent réserver, les rappels SMS partent tout seuls."
+      : `Les rappels SMS partent tout seuls.<br>Plus qu’une chose : ${aSite ? "mettre ton site en ligne" : "créer ton site"}.`;
+    const bas = enLigne ? `<button class="pw-blanc m m3" data-pro-ferme>C’est parti</button>`
+      : `<button class="pw-blanc m m3" data-pro-site>${aSite ? "Mettre mon site en ligne" : "Créer mon site"}</button><button class="pw-tard m m4" data-pro-ferme>Plus tard</button>`;
+    c.setAttribute("aria-label", "Tu as Loginail Plus");
+    c.innerHTML = `<div class="pw-fini${ciel ? " ciel" : ""}"><div class="pw-ciel" aria-hidden="true"></div>
+      <div class="pw-haut"><div class="pw-logo">${LOGO_FINI}</div><h2 class="m m1">Tu as<br>Loginail Plus</h2><p class="m m2">${phrase}</p></div>
+      <div class="pw-bas">${bas}</div></div>`;
     try { rendu(); } catch (e) {}
+    const f = c.querySelector(".pw-fini"); if (!f) return;
+    /* la couleur part du milieu du logo (mesuré, à l'échelle du faux téléphone sur ordinateur) */
+    try { const r = f.querySelector(".pw-logo").getBoundingClientRect(), R = f.getBoundingClientRect(), z = R.width / f.offsetWidth || 1;
+      f.style.setProperty("--ox", ((r.left + r.width / 2 - R.left) / z).toFixed(1) + "px"); f.style.setProperty("--oy", ((r.top + r.height / 2 - R.top) / z).toFixed(1) + "px"); } catch (e) {}
+    /* le logo arrive éteint, puis s'allume : un court instant pour qu'on voie le geste */
+    setTimeout(() => f.classList.add("on"), matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 320);
   }
   async function chargeProduit() {
     const np = NP(); if (!np || P.produits.mois) return P.produits.mois;
