@@ -608,7 +608,7 @@
     const j = jourDe(s.jour); if (V.jour && +V.jour === +j && (s.heure == null || V.heure === s.heure)) return "";
     const jl = JL[j.getDay()], nb = x => String(x).replace(/ /g, "\u00a0"),   /* « 6 janvier » et « 11 h » ne se coupent jamais en deux lignes */
       t = jl.charAt(0).toUpperCase() + jl.slice(1) + " " + nb(j.getDate() + " " + MLc[j.getMonth()]) + (s.heure != null ? ", " + nb(hDit(s.heure)) : "");
-    return `<div class="nr-sous nr-sv-t nr-ap"><b>Le suivant${s.habitude ? ", comme d’habitude" : ""}</b></div><button type="button" class="nr-lg nr-sv nr-ap" data-nr="suivant"><span class="nr-ic">${ico.suivant}</span><span class="t"><b>${esc(t)}</b><small>${s.ecart % 7 ? enSemaines(s.ecart) + " après" : enSemaines(s.ecart) + " jour pour jour"}</small></span>${ico.dr}</button>`;
+    return `<div class="nr-sous nr-sv-t nr-ap"><b>Le suivant${s.habitude ? ", comme d’habitude" : ""}</b></div><button type="button" class="nr-lg nr-sv nr-ap" data-nr="suivant"><span class="nr-ic">${ico.suivant}</span><span class="t"><b>${esc(t)}</b><small>${s.loin ? "1re place libre, " + enSemaines(s.ecart) + " après" : s.ecart % 7 ? enSemaines(s.ecart) + " après" : enSemaines(s.ecart) + " jour pour jour"}</small></span>${ico.dr}</button>`;
   }
   function quandBillet() {
     const f = V.heure + duree();
