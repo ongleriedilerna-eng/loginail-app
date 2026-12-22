@@ -3,7 +3,7 @@
    1) Plus de gros bouton « Mettre mon site en ligne » : en brouillon seulement, UNE ligne blanche comme « Réservation en ligne »
       (globe, « Mettre mon site en ligne », cadenas « Plus »), même action que l'ancien bouton. Avec Loginail Plus (site en ligne) : rien (D191).
    2) « Personnaliser mon look » est remplacé par UNE rangée « Choisir un look » : « + Nouveau look », son look (coché, « Sur mon site »),
-      la fête du moment, ses looks enregistrés (le plus récent d'abord), puis les looks tout prêts ; 4 looks puis « Voir tous ».
+      la fête du moment, ses looks enregistrés (le plus récent d'abord), puis les looks tout prêts ; 22/12 (D392) : tous, dans une bande qu'on glisse.
    3) Un toucher sur un look = la fenêtre du bas : la photo, puis son VRAI site avec ce look, qui bouge (loginail.fr : appli-pont.html?p=apercu
       → glisse-calque.html?apercu, perso/look-apercu.js) ; « Le mettre sur mon site » / « Le remettre… », « Modifier » (= Personnaliser avec ce look),
       « Supprimer ce look » (avec « Annuler »).
@@ -87,20 +87,16 @@
   /* une case : o = { k: "pret" | "moi" | "sur", n, t, q, base } */
   const tuile = (o, cl = "") => { const u = o.k === "pret" ? `url('${VG(o.n)}')` : fondDe(o.base), nom = o.k === "pret" ? o.n : (o.t || "Mon look");
     return `<button type="button" class="cl-t${o.k === "sur" ? " on" : ""}${u ? "" : " cl-vide"}${cl}" data-cl="${o.k}"${o.id ? ` data-id="${esc(o.id)}"` : ""}${o.k === "pret" ? ` data-n="${esc(o.n)}"` : ""} aria-label="${esc(nom)}"><span class="im"${fondStyle(u)}>${o.k === "pret" && estFete(o.n) ? `<i class="fete">${esc(o.n)}</i>` : ""}${u ? "" : `<i class="cl-sn">${esc(nom)}</i>`}${o.k === "sur" ? `<i class="ok">${COCHE}</i>` : ""}</span><span class="nm">${esc(nom)}</span>${o.q ? `<span class="q">${esc(o.q)}</span>` : ""}</button>`; };
-  const VUS = 3;
   const liste = e => { const pr = prets(e);
     return [...pr.filter(estFete).map(n => ({ k: "pret", n })), ...e.looks.map(x => ({ k: "moi", id: x.id, t: x.t, base: x.base, q: quandTxt(x) })), ...pr.filter(n => !estFete(n)).map(n => ({ k: "pret", n }))]; };
   const sur = e => ({ k: "sur", t: e.nom || "Mon look", base: e.base, q: "Sur mon site" });
   let deplie = false;   /* reste ouvert sur Mon site (et après « Le mettre sur mon site ») ; 20/12 (Marie) : se referme dès qu'on va sur un autre onglet (Réglages…), replié au retour */
   const DCHEV = CHEV.replace('class="v9l-chev"', 'class="cl-chev"');
   /* 22/12 (Marie : « je voulais plus Voir tous […] elle les a tous ») : TOUS les looks dans la rangée, on glisse ; plus de case « Voir tous » */
-  const rangee = () => { const e = etat(), tout = liste(e), reste = [];
-    const tous = reste.length ? `<button type="button" class="cl-t cl-tb" data-cl="tous" aria-label="Voir tous les looks"><span class="im">${reste.slice(0, 4).map(o => { const u = o.k === "pret" ? `url('${VG(o.n)}')` : fondDe(o.base); return `<i${fondStyle(u)}></i>`; }).join("")}</span><span class="nm">Voir tous</span><span class="q">${tout.length + 1} looks</span></button>` : "";
+  /* 22/12 (D392) : la rangée devient une bande qu'on glisse (voir « la bande » plus bas) ; la fenêtre « Tous les looks » n'existe plus */
+  const rangee = () => { const e = etat(), tout = liste(e);
     /* 18/12 soir (Marie : « La 1, se déplie ») : un TITRE « Choisir mon look » comme « Mes réservations », petite flèche ; replié au départ */
     return `<button type="button" class="cl-dep" data-cl="dep" aria-expanded="${deplie}"><h2 class="v9l-k cl-k">Choisir mon look</h2>${DCHEV}</button><div class="cl-pli${deplie ? " on" : ""}"><div class="cl-pli-in"><div class="cl-rang"><button type="button" class="cl-t cl-plus" data-cl="nouveau" aria-label="Faire un nouveau look"><span class="im">${PLUS}</span><span class="nm">Nouveau look</span></button>${tuile(sur(e))}${tout.map(o => tuile(o)).join("")}</div></div></div>`; };
-  const grille = () => { const e = etat(), pr = prets(e);
-    return tuile(sur(e)) + (e.looks.length ? `<h3 class="cl-gt">Mes looks enregistrés</h3>` + e.looks.map(x => tuile({ k: "moi", id: x.id, t: x.t, base: x.base, q: quandTxt(x) })).join("") : "")
-      + (pr.length ? `<h3 class="cl-gt">Looks tout prêts</h3>` + pr.map(n => tuile({ k: "pret", n })).join("") : ""); };
   const pro = () => { try { return !!(window.LP_PRO && LP_PRO.est()); } catch (e) { return false; } };
   const ligneEnLigne = () => `<div class="v9l-liste cl-enl"><div class="v9l" data-cl="enligne" role="button"><div class="v9l-ico">${window.V9ICO ? V9ICO("globe", 18) : GLOBE}</div><div class="v9l-txt"><b>Mettre mon site en ligne</b></div>${pro() ? CHEV : `<span class="v9l-plus">${CAD}Plus</span>`}</div></div>`;
 
@@ -117,10 +113,7 @@
       return t.innerHTML;
     } catch (e) { console.error(e); return h; }
   };
-  /* la rangée garde sa place quand l'écran se redessine */
-  let gauche = 0;
-  document.addEventListener("scroll", e => { const r = e.target; if (r && r.classList && r.classList.contains("cl-rang")) gauche = r.scrollLeft; }, true);
-  new MutationObserver(() => { if (deplie && typeof S === "object" && S && S.onglet && S.onglet !== "si") deplie = false; const r = document.querySelector('.vue[data-p="si"] .cl-rang'); if (r && !r._cl) { r._cl = 1; if (gauche) r.scrollLeft = gauche; } if (typeof planifie === "function") planifie(); }).observe(document.getElementById("E") || document.body, { childList: true, subtree: true });
+  new MutationObserver(() => { if (deplie && typeof S === "object" && S && S.onglet && S.onglet !== "si") deplie = false; if (typeof planifie === "function") planifie(); try { bande.demande(); } catch (e) {} }).observe(document.getElementById("E") || document.body, { childList: true, subtree: true });
   /* ---------- 21/12 (Marie : « ça met du temps à s'afficher dans Choisir mon look, Mon look 2, Mon look 3 ») : la rangée RESTE ----------
      Avant : chaque fois que Mon site se redessinait (retour sur l'onglet, un look posé, un nom changé…), la rangée était refaite de zéro, et ses petits
      sites (un vrai site chargé par case, 1 à 3 s chacun sur un iPhone) repartaient tous du début, un par un.
@@ -144,7 +137,7 @@
     [...nrang.children].forEach((n, i) => { const k = cleT(n), a = vieux.get(k), h = n.outerHTML;
       if (a) { vieux.delete(k); if (a._html !== h) majTuile(a, n); a.style.order = i; }
       else { n._html = h; n.style.order = i; rang.appendChild(n); } });
-    vieux.forEach(x => x.remove()); rang._cl = 1; };
+    vieux.forEach(x => x.remove()); rang._cl = 1; try { bande.demande(); } catch (e) {} };
   /* Mon site se redessine (h = son nouveau dessin ; "" = on quitte l'onglet) : tout change SAUF la rangée, qui reste dans la page. true = c'est fait. */
   const gardeBloc = (v, h) => { try {
     if (!v || v.dataset.p !== "si") return false;
@@ -159,7 +152,6 @@
   } catch (e) { console.error(e); return false; } };
   window.__gardeBloc = gardeBloc;
   const redessine = () => { document.querySelectorAll('.vue[data-p="si"]').forEach(vu => { const b = vu.querySelector(".cl-look"); if (b) accorde(b); });
-    if (tousOuvert) tousOuvert.querySelector(".gr").innerHTML = grille();
     poseFete(); };
   /* après Personnaliser, l'appli redessine Mon site avec VUES.si (monsite.js) : rien à faire de plus */
 
@@ -177,6 +169,8 @@
   const poseFete = () => { const f = feteVisible(); document.querySelectorAll(".cl-fe").forEach(c => { if (!f || c.dataset.fete !== f.n) c.remove(); }); };
 
   /* ---------- les styles ---------- */
+  /* la bande (D392) : une case = 72 × 141, 8 points entre deux, donc un look tous les 80 points ; celle du milieu × 1,25 */
+  const B_W = 72, B_H = 141, B_ECART = 8, B_PAS = B_W + B_ECART, B_GROS = 1.25, B_PLUS = B_W * (B_GROS - 1);
   const C = "var(--n9-nuit,#1C2B4B)", Cx = p => `color-mix(in srgb,var(--n9-nuit,#1C2B4B) ${p}%,transparent)`;
   const st = document.createElement("style");
   st.textContent = `
@@ -197,24 +191,29 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
 .cl-pli .cl-rang{opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .4s cubic-bezier(.32,.72,0,1)}
 .cl-pli.on .cl-rang{opacity:1;transform:none;transition-delay:.06s}
 @media (prefers-reduced-motion:reduce){.cl-pli,.cl-pli .cl-rang,.cl-dep .cl-chev{transition:none}}
-#E .cl-rang{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:4px 16px 8px;scroll-snap-type:x mandatory;scroll-padding:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+/* 22/12 (D392) : la bande qu'on glisse. Cases de 72 × 141, 8 points entre deux ; le premier et le dernier look peuvent venir au milieu (marges de côté) ;
+   22 points au-dessus et 34 dessous : la place de celle du milieu, qui grossit (× 1,25 = 90 × 176). Le défilement reste celui du téléphone. */
+#E .cl-rang{position:relative;display:flex;gap:${B_ECART}px;overflow-x:auto;overflow-y:hidden;padding:22px calc(50% - ${B_W / 2}px) 34px;scroll-snap-type:x mandatory;scroll-padding:0;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 #E .cl-rang::-webkit-scrollbar{display:none}
-.cl-t{position:relative;flex:none;width:96px;scroll-snap-align:start;border:0;padding:0;background:none;cursor:pointer;font:500 13px/1.25 Jost,sans-serif;color:${C};text-align:center;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-.cl-t .im{position:relative;display:block;width:96px;height:188px;border-radius:16px;overflow:hidden;background:#fff center top/cover no-repeat;box-shadow:0 1px 2px rgba(41,20,24,.08),0 6px 16px -10px rgba(41,20,24,.35);transition:transform .16s cubic-bezier(.32,.72,0,1);isolation:isolate;transform:translateZ(0)}
+#E .cl-rang.cl-libre{scroll-snap-type:none}
+#E .cl-rang.cl-tire{cursor:grabbing}
+.cl-t{position:relative;flex:none;width:${B_W}px;scroll-snap-align:center;transform-origin:50% ${B_H / 2}px;will-change:transform;border:0;padding:0;background:none;cursor:pointer;font:500 13px/1.25 Jost,sans-serif;color:${C};text-align:center;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.cl-t .im{position:relative;display:block;width:${B_W}px;height:${B_H}px;border-radius:12px;overflow:hidden;background:#fff center top/cover no-repeat;box-shadow:0 1px 2px rgba(41,20,24,.08),0 6px 16px -10px rgba(41,20,24,.35);transition:transform .16s cubic-bezier(.32,.72,0,1);isolation:isolate;transform:translateZ(0)}
 /* 20/12 (Marie : « quand je glisse, le rond validé clignote, il s'active, il se désactive ») : avant, la case s'enfonçait (:active) dès que le doigt
    la touchait, même pour glisser la rangée : sur iPhone, son site en petit (le cadre vivant) se redessinait à chaque fois et passait par-dessus la coche.
    Maintenant la case s'enfonce seulement pour un vrai toucher (comme les listes d'Apple), et la coche a sa propre couche, toujours au-dessus. */
 .cl-t.appui .im{transform:translateZ(0) scale(.95)}
-.cl-t .nm{display:block;margin-top:7px;padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-t .nm{display:block;margin-top:8px;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cl-t .q{display:block;font-size:12px;font-weight:400;color:${Cx(55)};margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* le nom et la petite ligne : seulement sous le look du milieu, en entier, centrés sous lui (la bande règle leur opacité) */
+.cl-t .nm,.cl-t .q{width:max-content;max-width:200px;margin-left:50%;transform:translateX(-50%);opacity:0}
 .cl-t.on .im{box-shadow:0 0 0 2.5px ${C},0 6px 16px -10px rgba(41,20,24,.35)}
-.cl-t .ok{position:absolute;right:7px;bottom:7px;width:24px;height:24px;border-radius:50%;background:${C};display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
-.cl-t .fete{position:absolute;left:6px;top:6px;max-width:calc(100% - 12px);padding:3px 7px;border-radius:99px;background:#fff;color:#B3263A;font:600 11px/1.2 Jost,sans-serif;font-style:normal;box-shadow:0 2px 8px -4px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-t .ok{position:absolute;right:6px;bottom:6px;width:20px;height:20px;border-radius:50%;background:${C};display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+.cl-t .ok svg{width:11px;height:11px}
+.cl-t .fete{position:absolute;left:5px;top:5px;max-width:calc(100% - 10px);padding:3px 7px;border-radius:99px;background:#fff;color:#B3263A;font:600 11px/1.2 Jost,sans-serif;font-style:normal;box-shadow:0 2px 8px -4px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cl-t.cl-vide .im{background:linear-gradient(var(--n9-ciel,#D9E7F5),#fff);display:grid;place-items:center}
 .cl-t .cl-sn{font:600 13px/1.2 Jost,sans-serif;font-style:normal;padding:0 8px;color:${C}}
 .cl-plus .im{background:transparent;box-shadow:inset 0 0 0 1.5px ${Cx(28)};display:grid;place-items:center;color:${C}}
-.cl-tb .im{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px;padding:7px;background:${Cx(6)};box-shadow:inset 0 0 0 1px ${Cx(10)}}
-.cl-tb .im i{border-radius:8px;background:#fff center top/cover no-repeat;box-shadow:0 1px 3px -1px rgba(41,20,24,.3)}
 /* 20/12 : la vignette vivante (son vrai site en tout petit) ; la coche et les mots restent au-dessus */
 .cl-t .im .viv{position:absolute;left:0;top:0;width:393px;border:0;transform-origin:0 0;opacity:0;transition:opacity .45s ease;pointer-events:none;background:#fff;z-index:0}
 .cl-t .im .viv.vu{opacity:1}
@@ -278,16 +277,6 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
 .cl-f .sup{display:block;margin:6px auto 0;padding:10px 16px;min-height:44px;border:0;background:none;font:500 15px Jost,sans-serif;color:#C0392B;cursor:pointer}
 .cl-ch .cl-f{padding-top:22px}
 .cl-ch p{margin:6px 0 16px;font:400 14.5px/1.4 Jost,sans-serif;color:${Cx(65)}}
-.cl-tous{z-index:96}
-.cl-tous .cl-f{left:0;right:0;bottom:0;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 40px);display:flex;flex-direction:column;padding:0;border-radius:30px 30px 0 0;text-align:left}
-.cl-tous .hd{position:relative;flex:none;padding:20px 60px 12px;text-align:center;font:600 19px/1.25 Jost,sans-serif;color:${C};touch-action:none}
-.cl-tous .hd .poig{margin:-10px auto 10px}
-.cl-tous .hd small{display:block;margin-top:2px;font:400 13.5px/1.3 Jost,sans-serif;color:${Cx(55)}}
-.cl-tous .cl-fx{top:14px}
-.cl-tous .gr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;align-content:start;padding:6px 16px calc(var(--sab,env(safe-area-inset-bottom,0px)) + 24px);touch-action:pan-y}
-.cl-tous .cl-t{width:100%;min-width:0}
-.cl-tous .cl-t .im{width:100%;height:0;padding-top:195.3%}
-.cl-tous .cl-gt{grid-column:1 / -1;margin:10px 0 -4px;font:500 17px Jost,sans-serif;color:${C};text-align:left}
 /* le petit mot en haut (avec « Annuler ») */
 .cl-mot{position:absolute;left:50%;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 18px);z-index:120;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);transform:translate(-50%,-10px);opacity:0;padding:12px 18px;border-radius:16px;background:${C};color:#fff;font:500 14.5px/1.3 Jost,sans-serif;white-space:nowrap;transition:opacity .25s,transform .3s cubic-bezier(.32,.72,0,1);pointer-events:none}
 .cl-mot.on{opacity:1;transform:translate(-50%,0)}
@@ -436,7 +425,7 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
   let grand = null;
   const grandit = (a, ouvrir) => {
     const p = a.p, f = a.fen.f, ph = p && p.ph, v = p && p.cadre;
-    if (grand || !ph || !v || !ph.isConnected || p.rate || !v.classList.contains("vu")) { a.fen.fermer(); fermeTous(); return ouvrir(); }
+    if (grand || !ph || !v || !ph.isConnected || p.rate || !v.classList.contains("vu")) { a.fen.fermer(); return ouvrir(); }
     const voile = p.voile, er = voile.getBoundingClientRect(), fr = f.getBoundingClientRect(), r0 = ph.getBoundingClientRect();
     const W = er.width, H = er.height, s = r0.width / W, k = W / 393, D = moins.matches ? 0 : 520;
     voile.style.pointerEvents = "none";
@@ -451,7 +440,7 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
       f.animate([{ backgroundColor: "#fff" }, { backgroundColor: "rgba(255,255,255,0)" }], { duration: D * .5, fill: "forwards" }),
       ...autres.map(n => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D * .35, fill: "forwards" }))];
     document.documentElement.classList.add("cl-grandit");   /* Personnaliser se charge dessous sans se montrer */
-    fermeTous(); ouvrir();
+    ouvrir();
     const g = grand = { fait: 0 };
     const fini = () => { if (g.fait) return; g.fait = 1; clearTimeout(t);
       document.documentElement.classList.remove("cl-grandit");
@@ -491,10 +480,10 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
     if (a.deja) devoile(p); else if (p.rate) p.ph.style.backgroundImage = u || "";
     const f = a.fen.f;
     const oui = f.querySelector(".oui"); if (oui) oui.onclick = async () => {
-      if (o.k === "moi") { a.fen.fermer(); fermeTous(); return metSurSite(x.s, { id: x.id, t: x.t, base: x.base, pret: !!x.pret }); }
+      if (o.k === "moi") { a.fen.fermer(); return metSurSite(x.s, { id: x.id, t: x.t, base: x.base, pret: !!x.pret }); }
       oui.classList.add("att"); oui.textContent = "Je le pose sur ton site…";
       const s = await designDe(a); if (!s) { oui.classList.remove("att"); oui.textContent = "Le mettre sur mon site"; return mot("Réessaie dans un instant"); }
-      a.fen.fermer(); fermeTous(); metSurSite(s, { t: o.n, base: o.n, pret: true }); };
+      a.fen.fermer(); metSurSite(s, { t: o.n, base: o.n, pret: true }); };
     f.querySelector(".mod").onclick = async () => { const m = f.querySelector(".mod");
       if (o.k === "sur") return grandit(a, () => personnaliser({ k: "sur" }, null));
       if (o.k === "moi") return grandit(a, () => personnaliser({ k: "moi", id: x.id, t: x.t, base: x.base }, x.s));
@@ -562,7 +551,6 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
   })();
   const visible = el => { const r = el.getBoundingClientRect(), rep = el.closest(".cl-look") ? 500 : 0;   /* la rangée : aussi juste sous le bas de l'écran */
     if (!r.width || r.bottom < -rep || r.top > innerHeight + rep || r.right < 0 || r.left > innerWidth + rep * 1.6) return false;
-    if (tousOuvert && !el.closest(".cl-tous")) return false;   /* sous « Voir tous » : on ne la voit pas */
     return true; };   /* même repliée (elle a sa place sous le titre) : quand elle touche « Choisir mon look », ses looks sont déjà là */
   /* l'image gardée, posée dans la case (un cadre sans programme : sandbox) ; la nouvelle passe par-dessus l'ancienne, puis l'ancienne part */
   const poseImage = im => { const t = im.closest(".cl-t"), e = images.get(QUI() + "|" + cleT2(t)); if (!e) return;
@@ -610,7 +598,7 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
     if (d.loginail === "look-rate") genRate(); });
   const lanceMini = () => { if (!lue || document.hidden) return;
     /* 1) les images qu'on a : tout de suite, dans toutes les cases qu'on voit */
-    document.querySelectorAll('.cl-look .cl-t .im, .cl-tous .cl-t .im').forEach(im => { const c = im.closest(".cl-t").dataset.cl; if ((c === "sur" || c === "moi" || c === "pret") && visible(im)) poseImage(im); });
+    document.querySelectorAll('.cl-look .cl-t .im').forEach(im => { const c = im.closest(".cl-t").dataset.cl; if ((c === "sur" || c === "moi" || c === "pret") && visible(im)) poseImage(im); });
     /* 2) celles qui manquent : fabriquées une par une, seulement sur Mon site, jamais sous son doigt ni pendant l'aperçu ou Personnaliser */
     if ((gen && gen.b) || ap || modif || doigt || enCharge()) return;
     const surMonSite = !!document.querySelector('.vue.on[data-p="si"] .cl-look'); if (!surMonSite) { if (gen) genFin(); return; }
@@ -668,13 +656,6 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
     c.f.querySelector(".non").onclick = () => { c.fermer(); garder(); };
     c.voile.addEventListener("click", e => { if (e.target === c.voile) garder(); }); };
 
-  /* ---------- « Voir tous » ---------- */
-  let tousOuvert = null, tousFen = null;
-  const ouvreTous = () => { if (tousFen && !tousFen.ferme) return;
-    tousFen = fenetre("cl-tous", `<div class="hd"><span class="poig" aria-hidden="true"></span>Tous les looks<small>Un toucher : tu le vois en grand</small><button type="button" class="cl-fx" aria-label="Fermer">${CROIX}</button></div><div class="gr">${grille()}</div>`, { label: "Tous les looks", tire: ".hd", fin: () => { tousOuvert = null; } });
-    tousOuvert = tousFen.f; setTimeout(planifie, 550); };   /* 20/12 : ses vignettes vivantes, une fois la fenêtre montée */
-  const fermeTous = () => { if (tousFen && !tousFen.ferme) tousFen.fermer(); tousOuvert = null; };
-
   /* ---------- 20/12 : la case s'enfonce seulement pour un vrai toucher ----------
      Comme les listes d'Apple dans ce qui défile : le doigt posé un court instant sans bouger = la case s'enfonce ; il glisse = rien ne s'allume
      (avant : chaque glissé de la rangée enfonçait et relâchait la case sous le doigt, et la coche de « Mon look » clignotait). Pendant que le doigt
@@ -682,7 +663,7 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
   let doigt = false, enf = null;
   ['pointerdown', 'wheel', 'touchmove'].forEach(t => document.addEventListener(t, () => { dernierGeste = performance.now(); }, { capture: true, passive: true }));
   const relache = () => { if (!enf) return; clearTimeout(enf.t); const c = enf.c; enf = null; c.classList.remove("appui"); };
-  document.addEventListener("pointerdown", e => { const c = e.target.closest && e.target.closest(".cl-look .cl-t, .cl-tous .cl-t"); if (!c || e.button > 0) return;
+  document.addEventListener("pointerdown", e => { const c = e.target.closest && e.target.closest(".cl-look .cl-t"); if (!c || e.button > 0) return;
     doigt = true; relache(); enf = { c, x: e.clientX, y: e.clientY, id: e.pointerId, t: setTimeout(() => { if (enf && enf.c === c) c.classList.add("appui"); }, 90) }; }, true);
   document.addEventListener("pointermove", e => { if (enf && e.pointerId === enf.id && Math.hypot(e.clientX - enf.x, e.clientY - enf.y) > 8) relache(); }, true);
   const leve = e => { doigt = false; if (!enf || e.pointerId !== enf.id) return planifie();
@@ -691,10 +672,96 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
   document.addEventListener("pointerup", leve, true); document.addEventListener("pointercancel", leve, true);
   document.addEventListener("scroll", e => { if (enf && e.target && e.target.contains && e.target.contains(enf.c)) relache(); }, true);
 
+  /* ---------- 22/12 · D392 (Marie, devant la bande des stories d'Instagram : « au lieu d'appuyer sur Voir tous, elle les a tous », « même le petit
+     côté où ça vibre », « un tout petit peu plus petit » ; puis « Oui, on la garde ») : LA BANDE ----------
+     Maquette qui a fait foi : site/idees/bande-looks-2112/bande-looks.js. Tous les looks à la suite (72 × 141) ; celui du MILIEU grossit (90 × 176)
+     et pousse ses voisins, il s'arrête toujours pile au milieu, son nom s'écrit seul dessous, en entier ; un cran (vibreCran, apple.js) à chaque look
+     qui passe au milieu ; à l'ouverture (et au retour sur Mon site), « Mon look » est au milieu.
+     Le doigt : c'est le défilement du téléphone lui-même (élan et arrêt d'Apple, « scroll-snap ») ; la taille de chaque case est recalculée à chaque
+     image depuis sa distance au milieu. Un look touché sur le côté vient au milieu (ressort sans rebond, rattrapable). À la souris : on tire la bande.
+     Pièges : Safari arrondit offsetLeft au point entier → les milieux sont COMPTÉS (une case tous les 80 points), pas mesurés ; on n'écrit que ce
+     qui change ; quand c'est le programme qui bouge la bande, on redessine tout de suite (l'annonce du défilement arrive parfois tard). */
+  const bande = (() => {
+    const borne = (x, a, b) => Math.max(a, Math.min(b, x));
+    const lent = matchMedia("(prefers-reduced-motion:reduce)");
+    const cran = () => { try { if (window.vibreCran) window.vibreCran(); } catch (e) {} };
+    /* les cases dans l'ordre où on les voit (accorde les range avec « order ») ; la case n est au milieu quand la bande a glissé de n × 80 points */
+    const mesure = r => { const ts = [...r.children].filter(x => x.classList.contains("cl-t")), rang = new Map(ts.map((t, i) => [t, i]));
+      ts.sort((a, b) => ((+a.style.order || 0) - (+b.style.order || 0)) || rang.get(a) - rang.get(b)); r._t = ts; };
+    const place = i => i * B_PAS;
+    /* à chaque image : u = distance au milieu, en cases. Celle du milieu grossit ; de 0 à 1 case d'écart elle rend sa place à la suivante
+       (rien ne saute) ; chaque case se décale d'une demi-« place en plus » du côté où elle est ; le nom n'apparaît que tout près du milieu. */
+    const ecrit = (x, v) => { if (x && x._bo !== v) { x._bo = v; x.style.opacity = v; } };
+    const peint = r => { if (!r._t || !r.clientWidth) return;
+      const pos = r.scrollLeft / B_PAS; let pres = -1, dmin = 1e9;
+      for (let i = 0; i < r._t.length; i++) { const t = r._t[i], u = i - pos, a = Math.abs(u);
+        const tr = a >= 1 ? `translate3d(${(B_PLUS / 2 * Math.sign(u)).toFixed(2)}px,0,0)` : `translate3d(${(B_PLUS / 2 * u).toFixed(2)}px,0,0) scale(${(1 + (B_GROS - 1) * (1 - a)).toFixed(4)})`;
+        if (t._bt !== tr) { t._bt = tr; t.style.transform = tr; }
+        const c = Math.max(0, 1 - 2.4 * a).toFixed(3);
+        ecrit(t.querySelector(":scope>.nm"), c); ecrit(t.querySelector(":scope>.q"), c);
+        if (a < dmin) { dmin = a; pres = i; } }
+      if (pres !== r._i) { if (r._i != null && performance.now() > (r._muet || 0)) cran(); r._i = pres; }
+      r._el = r._t[pres]; };
+    /* aller se poser sur un look : un ressort sans rebond (amorti critique, réponse 0,38 s), qui repart de l'élan du geste ; on le rattrape à tout moment */
+    const arrete = r => { if (r._anim) { cancelAnimationFrame(r._anim); r._anim = 0; r._muet = 0; } r.classList.remove("cl-libre"); };
+    const ressort = (r, cible, v0) => { arrete(r);
+      cible = borne(cible, 0, r.scrollWidth - r.clientWidth);
+      if (lent.matches) { r.scrollLeft = cible; peint(r); return; }   /* « réduire les animations » : il se pose, sans ressort */
+      r.classList.add("cl-libre");
+      let x = r.scrollLeft, v = v0 || 0, avant = performance.now(); const w = 2 * Math.PI / .38;
+      const pas = t => { const dt = Math.min(.034, Math.max(0, (t - avant) / 1000)) / 4; avant = t;
+        for (let k = 0; k < 4; k++) { v += (-w * w * (x - cible) - 2 * w * v) * dt; x += v * dt; }
+        if (Math.abs(x - cible) < .4 && Math.abs(v) < 12) { r.scrollLeft = cible; peint(r); r._anim = 0; r.classList.remove("cl-libre"); return; }
+        r.scrollLeft = x; peint(r); r._anim = requestAnimationFrame(pas); };
+      r._anim = requestAnimationFrame(pas); };
+    const va = (r, i, v0) => ressort(r, place(i), v0);
+    /* où l'élan l'emmène (la courbe du défilement d'Apple, un peu plus courte pour une souris) */
+    const projette = v => (v / 1000) * .996 / (1 - .996);
+    /* la souris (ordinateur, pour les essais) : on tire la bande ; lâchée, elle garde l'élan puis se pose. Le doigt, lui, garde le défilement du téléphone. */
+    let avale = 0;
+    const souris = r => { let g = null;
+      r.addEventListener("pointerdown", e => { arrete(r); if (e.pointerType !== "mouse" || e.button) return; g = { id: e.pointerId, x0: e.clientX, s0: r.scrollLeft, pris: false, pts: [] }; });
+      r.addEventListener("pointermove", e => { if (!g || e.pointerId !== g.id) return;
+        if (!g.pris) { if (Math.abs(e.clientX - g.x0) < 6) return; g.pris = true; g.x0 = e.clientX; g.s0 = r.scrollLeft; r.classList.add("cl-libre", "cl-tire"); try { r.setPointerCapture(g.id); } catch (_) {} }
+        r.scrollLeft = g.s0 - (e.clientX - g.x0); peint(r);
+        const t = performance.now(); g.pts.push([e.clientX, t]); while (g.pts.length > 2 && t - g.pts[0][1] > 90) g.pts.shift(); });
+      const fin = e => { if (!g || e.pointerId !== g.id) return; const o = g; g = null; if (!o.pris) return; r.classList.remove("cl-tire");
+        const p = o.pts, der = p[p.length - 1]; let v = 0;
+        if (p.length > 1 && performance.now() - der[1] < 80) { const dt = (der[1] - p[0][1]) / 1000; if (dt > .012) v = -(der[0] - p[0][0]) / dt; }
+        const vise = borne(r.scrollLeft + projette(v), 0, r.scrollWidth - r.clientWidth);
+        va(r, borne(Math.round(vise / B_PAS), 0, r._t.length - 1), v);
+        avale = performance.now() + 80; };   /* le relâché d'un tiré n'est pas un toucher : aucun look ne s'ouvre */
+      r.addEventListener("pointerup", fin); r.addEventListener("pointercancel", fin); };
+    let dem = 0;
+    const demande = () => { if (!dem) dem = requestAnimationFrame(tour); };
+    const prepare = r => { r._bande = 1;
+      /* pendant qu'un redessin est demandé (des looks viennent d'arriver ou de partir), la liste des cases n'est plus juste : on attend lui */
+      r.addEventListener("scroll", () => { if (!dem) peint(r); }, { passive: true });
+      ["touchstart", "wheel"].forEach(t => r.addEventListener(t, () => arrete(r), { passive: true }));
+      try { new ResizeObserver(demande).observe(r); } catch (e) {}
+      souris(r); };
+    function tour() { dem = 0;
+      document.querySelectorAll('#E .vue[data-p="si"] .cl-look .cl-rang').forEach(r => { if (!r._bande) prepare(r);
+        const w = r.clientWidth, w0 = r._w || 0; r._w = w; if (!w) return;
+        const el = r._el; mesure(r); if (!r._t.length) return;
+        if (!w0) {   /* la 1re fois, et à chaque retour sur Mon site : « Mon look » au milieu, sans cran */
+          arrete(r); const i = r._t.findIndex(t => t.dataset.cl === "sur"); r._muet = performance.now() + 500; r._i = null; if (i >= 0) r.scrollLeft = place(i); }
+        else if (el && !r._anim) {   /* un look ajouté ou enlevé avant celui du milieu : celui du milieu reste au milieu, sans cran */
+          const i = r._t.indexOf(el);
+          if (i >= 0) { r._i = i; if (Math.abs(r.scrollLeft - place(i)) > B_PAS / 2) r.scrollLeft = place(i); }
+          else r._muet = performance.now() + 300; }
+        peint(r); }); }
+    /* un look touché sur le côté : sa fenêtre s'ouvre comme avant ET il vient se poser au milieu (sans cran pendant qu'il arrive) */
+    const touche = t => { const r = t.parentNode; if (!r || !r._bande || !r._t) return; const i = r._t.indexOf(t); if (i >= 0 && i !== r._i) { r._muet = performance.now() + 700; va(r, i); } };
+    addEventListener("resize", demande);
+    return { demande, touche, avale: () => performance.now() < avale };
+  })();
+
   /* ---------- les touchers ---------- */
   document.addEventListener("click", e => {
     const t = e.target.closest && e.target.closest("[data-cl]"); if (!t || !t.closest(".cl-look,.cl-voile,.cl-fe,.cl-enl")) return;
     const k = t.dataset.cl; e.preventDefault(); e.stopPropagation();
+    if (t.classList.contains("cl-t") && t.closest(".cl-rang")) { if (bande.avale()) return; bande.touche(t); }   /* D392 : il vient au milieu */
     if (k === "dep") { deplie = !deplie; setTimeout(planifie, 450); t.setAttribute("aria-expanded", deplie); const pl = t.nextElementSibling; if (pl) pl.classList.toggle("on", deplie);
       /* si la rangée passe sous la barre du bas, l'écran glisse juste assez pour la montrer */
       if (deplie && pl) setTimeout(() => { const r = pl.getBoundingClientRect(), nav = document.querySelector("#E nav, nav"), bas = nav ? nav.getBoundingClientRect().top : innerHeight;
@@ -702,7 +769,6 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
       return; }
     if (k === "enligne") { const b = document.querySelector('#E .vue[data-p="si"] .po-fete button'); if (b) b.click(); else { const p = document.createElement("i"); p.setAttribute("data-pro-ouvre", ""); t.appendChild(p); p.click(); p.remove(); } return; }
     if (k === "nouveau") return personnaliser({ k: "nouveau" }, null);
-    if (k === "tous") return ouvreTous();
     if (k === "sur") return apercu({ k: "sur" });
     if (k === "moi") return apercu({ k: "moi", id: t.dataset.id });
     if (k === "pret") return apercu({ k: "pret", n: t.dataset.n });
