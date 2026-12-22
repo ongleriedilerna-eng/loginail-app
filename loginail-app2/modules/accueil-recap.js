@@ -180,8 +180,9 @@ ${A}.ar-hn{margin-top:6px;font:700 58px/1.05 LoginailTitre,Jost,sans-serif;lette
 ${A}.ar-hs{margin-top:4px;font:400 15px/1.3 Jost,sans-serif;opacity:.8}
 ${A}.ar-ring{display:block;margin:0 auto 10px}
 ${A}.ar-fd{stroke:rgba(255,255,255,.16)}
-${A}.ar-av{stroke:#fff;stroke-dasharray:188.5;stroke-dashoffset:188.5}
-${A}.ar-co{stroke:#fff;stroke-dasharray:30;stroke-dashoffset:30}
+/* 22/12 (Marie : « il fait un petit trait avant de faire un validé ») : la coche mesure 34 et le code disait 30, le bout qui dépassait se voyait tout de suite */
+${A}.ar-av{stroke:#fff;stroke-dasharray:190;stroke-dashoffset:190}
+${A}.ar-co{stroke:#fff;stroke-dasharray:36;stroke-dashoffset:36}
 ${A}.ar-f.on .ar-av{animation:ar-anneau .8s .3s cubic-bezier(.3,.7,.2,1) forwards}
 ${A}.ar-f.on .ar-co{animation:ar-coche .35s 1s ease-out forwards}
 @keyframes ar-anneau{to{stroke-dashoffset:0}}
