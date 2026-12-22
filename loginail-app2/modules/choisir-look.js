@@ -51,7 +51,8 @@
     Storage.prototype.setItem = function (k, v) { s0.call(this, k, v); if (this === localStorage && k === K) connu = String(v); };
     Storage.prototype.removeItem = function (k) { r0.call(this, k); if (this === localStorage && k === K) connu = null; }; } catch (e) {}
   const lu = () => LOC && connu != null ? connu : localStorage.getItem(K);
-  const remet = () => { if (!LOC || connu == null) return; try { if (localStorage.getItem(K) !== connu) localStorage.setItem(K, connu); } catch (e) {} };
+  /* 22/12 : pendant la création, son site n'est pas encore écrit ; si elle s'arrête avant la fin (efface), ce que la page cachée a laissé dans la mémoire commune part */
+  const remet = efface => { if (!LOC || window.__svBr) return; if (connu == null) { if (efface === true) try { localStorage.removeItem(K); } catch (e) {} return; } try { if (localStorage.getItem(K) !== connu) localStorage.setItem(K, connu); } catch (e) {} };
   const lit = () => { try { return JSON.parse(lu()) || {}; } catch (e) { return {}; } };
   let ecrits = 0;   /* 20/12 : chaque écriture de son site (les vignettes vivantes, sur une seule adresse, savent si elles peuvent remettre la mémoire) */
   const ecrit = d => { try { localStorage.setItem("loginail-brouillon", JSON.stringify(d)); ecrits++; return true; } catch (e) { mot("Plus de place sur ce téléphone"); return false; } };
@@ -223,6 +224,7 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
 .cl-t .im .viv{position:absolute;left:0;top:0;width:393px;border:0;transform-origin:0 0;opacity:0;transition:opacity .45s ease;pointer-events:none;background:#fff;z-index:0}
 .cl-t .im .viv.vu{opacity:1}
 .cl-t .im .viv.fige{transition:opacity .2s ease}
+body>.cl-gen{position:fixed}
 .cl-gen{position:absolute;left:0;top:0;width:393px;height:770px;border:0;opacity:0;pointer-events:none;z-index:-1}
 .cl-t .ok,.cl-t .fete,.cl-t .cl-sn{z-index:2;transform:translateZ(0)}
 /* 20/12 : le nom de ses looks se touche pour le changer */
@@ -544,7 +546,7 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
   const hache = s => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36) + s.length.toString(36); };
   /* l'empreinte de son site : la même quel que soit l'ordre de ses réglages (le serveur les range autrement) et sans les réglages vides */
   const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === "object" ? Object.keys(v).sort().reduce((o, k) => { const x = v[k]; if (x !== "" && x != null) o[k] = canon(x); return o; }, {}) : v;
-  const empreinte = o => hache(JSON.stringify(canon(o)));
+  const empreinte = o => { const x = Object.assign({}, o); delete x.regles; delete x.avantRdv; return hache(JSON.stringify(canon(x))); };   /* ses règles et ses conseils sont plus bas dans la page : ils ne changent pas l'image */
   const images = new Map();   /* « qui|case » → { cle, html } */
   let base = null, lue = false;
   const range = (k, v) => { images.set(k, v); setTimeout(() => document.dispatchEvent(new CustomEvent("lgn-look-image")), 0); try { if (base) base.transaction("images", "readwrite").objectStore("images").put(v, k); } catch (e) {} };
@@ -568,8 +570,9 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
   /* ce qu'il reste à fabriquer (recalculé seulement quand son site change) : son look, ses looks à elle, puis les looks tout prêts */
   let besoinsVu = null, besoins = [];
   const rates = new Map();
-  const calcule = () => { const b = lu() + "|" + QUI() + "|" + images.size; if (b === besoinsVu) return; besoinsVu = b;
-    const e = etat(), site = sansNous(lit()), hs = empreinte(site), q = QUI() + "|"; besoins = [];
+  /* 22/12 : window.__svBr = le site qu'elle est en train de créer (pas encore écrit) : ses images se préparent dès la dernière étape (premiere-ouverture.js, crPrepare) */
+  const calcule = () => { const neuf = window.__svBr || null, b = neuf ? neuf : lu() + "|" + QUI() + "|" + images.size; if (b === besoinsVu) return; besoinsVu = b;
+    const e = neuf ? { d: {}, looks: [], caches: [], non: {}, nom: "", base: "", pret: false } : etat(), site = sansNous(neuf || lit()), hs = empreinte(site), q = QUI() + "|"; besoins = [];
     const veut = (k, cle, sorte, n, br) => { const x = images.get(q + k); if (!x || x.cle !== cle) besoins.push({ k, cle, sorte, n, br }); };
     veut("sur", hs, "sur", "", site);
     e.looks.forEach(x => { const br = sansNous(pose(lit(), x.s)); veut("moi:" + x.id, empreinte(br), "moi", "", br); });
@@ -583,7 +586,7 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
   const genRate = () => { const g = gen; if (!g) return; if (g.b) rates.set(g.b.k + "|" + g.b.cle, Date.now()); genFin(); planifie(); };
   const genLance = b => {
     const surPlace = gen && gen.vivant && gen.change && !gen.moi && b.sorte !== "moi" && gen.cadre.isConnected && gen.site === empreinte(b.br);
-    if (!surPlace) { genFin(); const ec = ecran(); if (!ec) return;
+    if (!surPlace) { genFin(); const ec = document.querySelector("#E .sv-attend-tous") ? document.body : ecran(); if (!ec) return;   /* pendant la création, les écrans se remplacent : le cadre reste à part, il continue de l'un à l'autre */
       const v = document.createElement("iframe"); v.className = "cl-gen"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.title = "Aperçu";
       gen = { cadre: v, br: b.br, site: empreinte(b.br), moi: b.sorte === "moi", vivant: false, change: false };
       v.src = `${SITE}appli-pont.html?p=apercu&mini=1${b.n ? "&look=" + encodeURIComponent(b.n) : ""}&t=${Date.now()}`; ec.appendChild(v); }
@@ -604,11 +607,13 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
   const lanceMini = () => { if (!lue || document.hidden) return;
     /* 1) les images qu'on a : tout de suite, dans toutes les cases qu'on voit */
     document.querySelectorAll('.cl-look .cl-t .im').forEach(im => { const c = im.closest(".cl-t").dataset.cl; if ((c === "sur" || c === "moi" || c === "pret") && visible(im)) poseImage(im); });
+    if (gen && !gen.cadre.isConnected) genFin();   /* son écran est parti avec lui : on ne l'attend pas */
     /* 2) celles qui manquent : fabriquées une par une, seulement sur Mon site, jamais sous son doigt ni pendant l'aperçu ou Personnaliser */
     if ((gen && gen.b) || ap || modif || doigt || enCharge()) return;
     /* 22/12 : aussi l'image de SON look (elle seule) quand l'Accueil ou l'écran « Regarde-moi ça. » l'attend (site-a-toi.js) */
-    const surMonSite = !!document.querySelector('.vue.on[data-p="si"] .cl-look'), seulement = !surMonSite && !!document.querySelector("#E .sv-attend-sur"); if (!surMonSite && !seulement) { if (gen) genFin(); return; }
+    const surMonSite = !!document.querySelector('.vue.on[data-p="si"] .cl-look, #E .sv-attend-tous'), seulement = !surMonSite && !!document.querySelector("#E .sv-attend-sur"); if (!surMonSite && !seulement) { if (gen) genFin(); return; }
     const calme = performance.now() - dernierGeste; if (calme < 350) { clearTimeout(miniT); miniT = setTimeout(lanceMini, 370 - calme); return; }
+    if (!window.__svBr && document.querySelector("#E .po-cree.sv-attend-tous")) return;   /* création : son site n'est pas encore rassemblé */
     calcule();
     if (window.__svRang) besoins.sort((a, b) => window.__svRang(a.k) - window.__svRang(b.k));   /* d'abord ceux qu'elle a sous les yeux */
     const q = QUI() + "|", b = besoins.find(x => { if (seulement && x.k !== "sur") return false; const i = images.get(q + x.k); if (i && i.cle === x.cle) return false; const r = rates.get(x.k + "|" + x.cle); return !r || Date.now() - r > 60000; });
@@ -789,5 +794,5 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
 
   /* l'écran Mon site déjà dessiné avant nous : on le redessine une fois */
   setTimeout(() => { try { if (document.querySelector('#E .vue[data-p="si"] .psi-gros')) rafraichitMonSite(); } catch (e) {} }, 0);
-  window.__choisirLook = { image: k => { const x = images.get(QUI() + "|" + k); return x ? x.html : ""; }, apercu: o => apercu(o), planifie: () => planifie(), etat, prets, feteIci, liste, deplie: () => deplie, images: () => [...images.keys()], besoins: () => { besoinsVu = null; calcule(); return besoins.map(x => x.k); }, fabrique: () => !!(gen && gen.b), prep: () => prep && { montre: prep.montre, vivant: prep.vivant, change: prep.change, rate: prep.rate } };   /* pour les essais */
+  window.__choisirLook = { nu: sansDesign, remet, /* le look qu'elle vient de prendre devient l'image de son site tout de suite (la vraie est refaite derrière) ; rien = on l'oublie */ surSite: (k, sansCh) => { const q = QUI() + "|", x = k && images.get(q + k); if (!x) return oublie(q + "sur"); if (k !== "sur") range(q + "sur", { cle: "", html: sansCh ? x.html.replace("</head>", "<style>.lgn-sticker{display:none!important}</style></head>") : x.html }); }, image: k => { const x = images.get(QUI() + "|" + k); return x ? x.html : ""; }, apercu: o => apercu(o), planifie: () => planifie(), etat, prets, feteIci, liste, deplie: () => deplie, images: () => [...images.keys()], besoins: () => { besoinsVu = null; calcule(); return besoins.map(x => x.k); }, fabrique: () => !!(gen && gen.b), prep: () => prep && { montre: prep.montre, vivant: prep.vivant, change: prep.change, rate: prep.rate } };   /* pour les essais */
 })();

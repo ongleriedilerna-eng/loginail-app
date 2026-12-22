@@ -33,6 +33,8 @@
     { n: "Princesse nacrée", v: .3, c: ["papillonfeuille", "pantoufleverre", "telephonecadran"] },
     { n: "Baladeur rose", v: .3, c: ["baladeurecouteurs", "coeurgeleerose", "poudriernacre"] },
     { n: "Tropical holo", v: .45, c: ["voilierhibiscus", "poissonangeholo", "frangipanieremail"] }];
+  /* 22/12 : les 3 charms des looks qui ne sont pas dans le défilé de départ, mais que « Mon site » et « Lequel te ressemble ? » montrent (site-a-toi.js) */
+  const AUTRES = { "Sirène gothique": ["coquillenacre", "braceletcoquillages", "nautile"], "Disco cerisier": ["oursongelee", "papillonroseverre", "branchecerisier"], "Piercings marine": ["piercingcoeur", "piercingspirale", "piercingetoile4"], "Noël": ["sapin", "maisonpainepices", "sucreorge"] };
   const N = LOOKS.length, PERSP = 1100;
   const slug = n => n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const borne = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -140,7 +142,7 @@
 
   /* dès que l'écran est posé (avant même la prochaine image) : seulement s'il a déjà sa taille, sinon monte() s'en charge juste après */
   const tot = o => { o = o && o.looks ? o : BASE; const d = aMonter(o); if (d && d.clientWidth) monte(o); };
-  window.__siteDefile = { fond, scene, monte, tot, looks: () => LOOKS.map(l => l.n), ton: n => { const l = LOOKS.find(x => x.n === n); return l ? { s: !!l.s, v: l.v || 0 } : null; }, img: (n, flou) => D + slug(n) + (flou ? "-flou" : "") + ".webp", charms: n => (LOOKS.find(x => x.n === n) || { c: [] }).c };
+  window.__siteDefile = { /* le look qu'elle a VRAIMENT mis devant avec son doigt (rien si la rangée a seulement avancé toute seule) */ choisi: () => BASE.touche ? LOOKS[BASE.ici].n : "", fond, scene, monte, tot, looks: () => LOOKS.map(l => l.n), ton: n => { const l = LOOKS.find(x => x.n === n); return l ? { s: !!l.s, v: l.v || 0 } : null; }, img: (n, flou) => D + slug(n) + (flou ? "-flou" : "") + ".webp", charms: n => (LOOKS.find(x => x.n === n) || { c: AUTRES[n] || [] }).c };
 
   /* une nouvelle pro sans site : la 1re image arrive pendant qu'elle regarde son Accueil (l'onglet s'ouvre sans carte blanche) */
   setTimeout(() => { try { if (typeof S !== "undefined" && S.user && !S.site) [0, 1, N - 1].forEach(i => { new Image().src = D + slug(LOOKS[i].n) + ".webp"; new Image().src = D + slug(LOOKS[i].n) + "-flou.webp"; }); } catch (e) {} }, 5000);

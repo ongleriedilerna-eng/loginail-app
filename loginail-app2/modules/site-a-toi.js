@@ -9,7 +9,10 @@
       un reflet de vernis passe une fois ; « Regarde-moi ça. » ; « Mettre mon site en ligne » ; « Plus tard ».
    2) « Mon site » (brouillon) → la même carte, au même endroit ; à gauche et à droite, SON site dans les autres looks (sa photo, son nom) ; elle fait glisser.
       Sur son look : « Mettre mon site en ligne ». Sur un autre : « Essayer ce look » (la fenêtre qui existe déjà : son vrai site qui bouge, « Le mettre sur mon site »).
-   3) Accueil → son site à la place de « Ton site pour Noël » (qui revient quand son site est en ligne).
+   0) (22/12 soir, Marie : « là tu l'habilles en cyber machin […] j'ai pas demandé ça ») « Choisir mon look », à la fin de la création → « Lequel te ressemble ? » : SON site dans
+      chaque look, avec ou sans charms, ou tout simple. Celui qu'elle prend grandit jusqu'à remplir l'écran : c'est déjà Personnaliser.
+   3) Accueil → « Mettre mon site en ligne » : son site en entier au milieu, SES charms qui flottent autour (22/12 soir, Marie : « le rectangle, il est pas bien dans le rectangle […]
+      ce serait mieux […] mettre mon site en ligne, les trucs qui bougent un petit peu ») ; à la place de « Ton site pour Noël » (qui revient quand son site est en ligne).
    Dès que son site est en ligne : rien de tout ça, « Mon site » comme avant (D289, D340, D392).
 
    Change D340 (18/12, « La 1, la ligne ») SEULEMENT en brouillon : la ligne blanche « Mettre mon site en ligne [Plus] » devient un vrai bouton, à la taille de
@@ -67,19 +70,19 @@
     const v = document.createElement("iframe"), vieux = [...ou.querySelectorAll(":scope>iframe")]; v.className = "sv-if"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.title = "Ton site"; v.setAttribute("sandbox", "allow-same-origin");
     v.style.transform = `scale(${(w / 393).toFixed(4)})`; if (L) v.style.height = L + "px";
     v.onload = () => { if (fond && !FOND[fond]) try { const t = v.contentDocument.querySelector(".f100 .tuile"), s = v.contentWindow.getComputedStyle(t); if (retiens(fond, { c: s.backgroundColor, g: /url\(/.test(s.backgroundImage) ? "" : s.backgroundImage })) redessine(); } catch (e) {}
-      v.classList.add("vu"); ou.classList.add("sv-la"); setTimeout(() => vieux.forEach(x => x.remove()), 320); };
+      sansCharms(v); v.classList.add("vu"); ou.classList.add("sv-la"); setTimeout(() => vieux.forEach(x => x.remove()), 320); };
     v.srcdoc = html; ou.appendChild(v); }
 
   /* ==================== Mon site ==================== */
-  const O = { sel: ".vue.on>.sv", looks: [], avance: false, sansBarre: true, ecart: .93, touche: false, ici: 0, deja: false, auto: 0, courant: null,
+  const O1 = { sel: ".vue.on>.sv", looks: [], avance: false, sansBarre: true, ecart: .93, touche: false, ici: 0, deja: false, auto: 0, courant: null,
     devant(l, R) { const n = R.querySelector(".sf-nom span"), b = R.querySelector(".sv-go"), p = R.querySelector(".sv-prix"); n.innerHTML = esc(l.n) + (l.k === "sur" ? "<small>Sur ton site</small>" : ""); R.dataset.autre = l.k === "sur" ? "" : "1";
       const t = l.k === "sur" ? "Mettre mon site en ligne" : "Essayer ce look", q = l.k === "sur" ? prixTxt() : "Rien ne change tant que tu ne dis pas oui."; if (b.textContent !== t) b.textContent = t; if (p.textContent !== q) p.textContent = q; },
     va(R, l) { if (!l) return; if (l.k !== "sur") return CL.apercu(l.o); const vo = R.parentNode.querySelector(".v-apercu .vf-voir"); if (vo) vo.click(); },
-    repos(R) { habille(R); CL.planifie(); } };
+    repos(R) { habille(R); CL.planifie(); } }, O = O1;
   /* quelles images fabriquer d'abord : celles qu'elle a sous les yeux (choisir-look.js) */
-  window.__svRang = k => { const i = O.looks.findIndex(l => l.cle === k), N = O.looks.length; if (i < 0) return 99; const d = Math.abs(i - O.ici); return Math.min(d, N - d); };
+  window.__svRang = k => { const O = E.querySelector(".sv-attend-tous") ? OC : O1, i = O.looks.findIndex(l => l.cle === k), N = O.looks.length; if (i < 0) return 99; const d = Math.abs(i - O.ici); return Math.min(d, N - d); };
   /* son site dans les cartes proches (3 de chaque côté) ; les autres rendent leur place (le téléphone ne doit pas s'essouffler) */
-  function habille(R) { const C = [...R.querySelectorAll(".sf-c")], N = C.length;
+  function habille(R, O = O1) { const C = [...R.querySelectorAll(".sf-c")], N = C.length;
     C.forEach((c, i) => { const d = Math.min(Math.abs(i - O.ici), N - Math.abs(i - O.ici)), l = O.looks[i]; if (!l) return;
       if (d > 4) { if (c._html) { c._html = ""; c.classList.remove("sv-la"); c.querySelectorAll("iframe").forEach(x => x.remove()); } return; }
       if (d <= 3) pose(c, CL.image(l.cle), 0, l.fond); }); }
@@ -111,8 +114,9 @@
   /* ==================== l'Accueil ==================== */
   const carteAcc = () => { const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d);
     return `<section class="sv-acc${t.s ? " s" : ""} sv-attend-sur" data-cle="${esc(JSON.stringify([nom, e.d.fond || "", t.css || "", plus()]))}" aria-label="Ton site"><div class="sv-acc-f" aria-hidden="true">${image(t)}<i style="--voile:${t.v}"></i></div>
-      <button type="button" class="sv-acc-im" data-sv="monsite" aria-label="Voir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button>
-      <div class="sv-acc-t"><b>Tes clientes ne le voient pas encore.</b><button type="button" class="sv-go" data-sv="go">Mettre mon site en ligne</button></div></section>`; };
+      <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b>
+      <div class="sv-acc-sc"><button type="button" class="sv-acc-im" data-sv="monsite" aria-label="Voir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button><span class="sv-acc-ch" aria-hidden="true"></span></div>
+      <button type="button" class="sv-go" data-sv="go">Mettre mon site en ligne</button></section>`; };
   const poseAcc = () => { if (!VUES.acc || poseAcc.fait) return; poseAcc.fait = true; const acc0 = VUES.acc;
     VUES.acc = () => { const h = acc0(); if (!brouillonSeul() || !h || h.indexOf("v-haut-acc") < 0) return h;
       try { const t = document.createElement("template"); t.innerHTML = h; const a = t.content.querySelector(".v-haut-acc"); if (!a) return h; a.insertAdjacentHTML("afterend", carteAcc()); return t.innerHTML; } catch (e) { console.error(e); return h; } };
@@ -125,12 +129,60 @@
       if (neuf && neuf.dataset.cle === vieux.dataset.cle) { const avant = [], apres = []; let vu = false; [...t.content.childNodes].forEach(n => { if (n === neuf) vu = true; else (vu ? apres : avant).push(n); });
         [...v.childNodes].forEach(n => { if (n !== vieux) n.remove(); }); vieux.before(...avant); vieux.after(...apres); return true; } } }
   } catch (e) { console.error(e); } return gb0 ? gb0(v, h) : false; };
-  /* dans la carte : le bas de sa photo et son nom, écrits comme sur son site (l'image est lisible par l'appli : on cherche où est son nom) */
+  /* ses charms à elle, lus sur l'image de son site (toujours ceux qu'elle voit dessus) : les 5 plus grands, posés autour de la carte, qui flottent doucement.
+     Pas de charms sur son site : rien autour, c'est son site qui flotte (rien n'est ajouté qu'elle n'a pas choisi). */
+  const FLOTTE = [[10, 14, 74, -10, 5.2], [73, 4, 62, 12, 6.1], [76, 52, 78, 8, 5.6], [7, 60, 60, 9, 6.6], [27, 79, 46, -8, 4.8]];   /* gauche %, haut %, taille, penché, durée du flottement */
+  const flottent = (c, D) => { const z = c.querySelector(".sv-acc-ch"), L = [], vus = new Set();
+    [...D.querySelectorAll(".lgn-sticker")].forEach(x => { const i = x.tagName === "IMG" ? x : x.querySelector("img"); if (!i || !i.src || vus.has(i.src)) return; vus.add(i.src); const w = x.getBoundingClientRect().width; if (w) L.push([i.src, w]); });
+    const S5 = L.sort((a, b) => b[1] - a[1]).slice(0, 5), cle = S5.map(x => x[0]).join("|"); c.classList.toggle("sv-nu", !S5.length); if (z._cle === cle) return; z._cle = cle;
+    z.innerHTML = S5.map(([u], i) => { const [g, h, t, r, d] = FLOTTE[i]; return `<span style="left:${g}%;top:${h}%;width:${t}px;height:${t}px;--i:${i}"><img src="${esc(u)}" alt="" draggable="false" style="--r:${r}deg;--d:${d}s;--a:${(-i * 1.3).toFixed(1)}s"></span>`; }).join("");
+    z.querySelectorAll("img").forEach(i => { i.onerror = () => i.parentNode.remove(); }); };
   function monteAcc() { const c = E.querySelector('.vue.on[data-p="acc"]>.sv-acc'); if (!c) return; const im = c.querySelector(".sv-acc-im"), html = CL.image("sur"), quoi = localStorage.getItem("loginail-brouillon") || "";
     /* pas encore d'image, ou son site a changé depuis (sans repasser par « Mon site ») : choisir-look.js la refait, seulement s'il le faut (.sv-attend-sur) */
     if (c._demande !== quoi) { c._demande = quoi; CL.planifie(); } if (!html || im._html === html) return; pose(im, html, 770, CL.etat().d.fond); const f = im.lastElementChild; if (!f || f.tagName !== "IFRAME") return;
-    const l0 = f.onload; f.onload = () => { let y = 330; const k = im.clientWidth / 393, H = im.clientHeight / k; try { const D = f.contentDocument, b = D.querySelector(".btn-res,.reserver,[class*=reserv],a.btn,button") , h = [...D.querySelectorAll("h1,h2")].find(x => x.offsetHeight && x.getBoundingClientRect().top > 60), r = (b && b.offsetHeight ? b : h).getBoundingClientRect(); y = r.bottom + 22 - H; } catch (e) {}
-      y = Math.max(0, Math.min(770 - H, y)); f.style.transform = `scale(${k.toFixed(4)}) translateY(${(-y).toFixed(1)}px)`; l0(); }; }
+    const l0 = f.onload; f.onload = () => { try { flottent(c, f.contentDocument); } catch (e) {} l0(); }; }
+
+  /* ==================== « Lequel te ressemble ? » : elle choisit son look, sur SON site ==================== */
+  /* 22/12 soir. L'ordre : ceux que Marie a cités d'abord. « Tout simple » : son site sans aucun look (elle part de zéro). Rien n'avance tout seul : c'est elle qui choisit.
+     « Sans charms » : le look garde son fond, ses couleurs et son écriture ; les charms s'effacent sous ses yeux (elle n'a pas à les enlever un par un après). */
+  const ORDRE = ["Baladeur rose", "Sirène gothique", "Disco cerisier", "Princesse nacrée", "Piercings marine", "Cyber disco", "Gelée rose", "Léopard rose", "Tête dans les nuages", "Été au Brésil", "Tropical holo"];
+  let avecCh = true;
+  const sansCharms = v => { try { const D = v.contentDocument, R = D.documentElement; if (!E.querySelector(".sv-cx") || !D.body) return; if (!D.getElementById("svSans")) { const s = D.createElement("style"); s.id = "svSans";
+      s.textContent = "html body .lgn-sticker{transition:opacity .22s ease,scale .3s cubic-bezier(.34,1.56,.64,1)!important}html.sans-ch body .lgn-sticker{opacity:0!important;scale:.7!important}"; D.head.appendChild(s); }
+    R.classList.toggle("sans-ch", !avecCh); } catch (e) {} };
+  const OC = { sel: ".po-look>.sv-cx", looks: [], avance: false, sansBarre: true, ecart: .93, touche: false, ici: 0, deja: false, auto: 0, courant: null,
+    devant(l, R) { R.querySelector(".sf-nom span").textContent = l.n; R.querySelector(".sv-go").textContent = l.cle === "sur" ? "Je pars de zéro" : "Je prends " + l.n; R.querySelector(".sv-chm").classList.toggle("sv-rien", !l.ch); },
+    va(R) { R.querySelector('[data-sv="cx-ok"]').click(); }, repos(R) { habille(R, OC); CL.planifie(); } };
+  /* o = { ecran (.po-look), br (son site, sans look), devant (le look qu'elle avait mis devant dans le défilé), retour, ferme, prend(nom, charms, couvre) } */
+  function prepare(br, devant) {   /* la liste des looks et celui de devant : connus dès la dernière étape de la création, pour fabriquer d'abord les images qu'elle verra en premier */
+    const fe = CL.feteIci(), noms = ORDRE.slice(); if (fe) noms.splice(4, 0, fe.n);
+    OC.looks = noms.map(n => { const t = teinte(n); return { cle: "pret:" + n, n, s: t.s, v: t.v, t, c: DF.charms(n), ch: n !== "Léopard rose" }; }); { const t = teinte("", br.fond); OC.looks.push({ cle: "sur", n: "Tout simple", s: t.s, v: t.v, t, c: [], ch: 0 }); }
+    OC.ici = Math.max(0, noms.indexOf(devant)); }
+  function choix(o) {
+    prepare(o.br, o.devant); OC.deja = false; OC.touche = false; avecCh = true;
+    const nom = nomSalon(o.br);
+    o.ecran.insertAdjacentHTML("beforeend", `<section class="sv sf sv-cx sv-attend-tous" aria-label="Choisis ton look"><div class="sf-amb" aria-hidden="true">${OC.looks.map(l => image(l.t)).join("")}<i class="sf-v1"></i><i class="sf-v2"></i></div>
+      <div class="sv-cxt"><button type="button" class="cr-r" data-sv="cx-retour" aria-label="Retour">‹</button><button type="button" class="cr-x" data-sv="cx-x" aria-label="Fermer">×</button></div>
+      <h1 class="sv-h">Lequel te ressemble ?</h1><p class="sv-p">Fais glisser. Tu pourras tout changer après.</p>
+      <div class="sd-scene sf-scene"><div class="sf-deck" role="group" aria-label="Ton site dans chaque look, à faire glisser">${OC.looks.map((l, i) => `<div class="sf-c" data-i="${i}">${image(l.t)}<b class="sv-nom${l.s ? " s" : ""}">${esc(nom)}</b></div>`).join("")}
+        <span class="sf-ch" data-k="0"></span><span class="sf-ch" data-k="1"></span><span class="sf-ch" data-k="2"></span><div class="sf-nom" aria-live="polite"><span></span></div></div></div>
+      <div class="sv-bas"><div class="sv-chm" role="radiogroup" aria-label="Les charms"><i aria-hidden="true"></i><button type="button" role="radio" aria-checked="true" data-sv="cx-avec">Avec charms</button><button type="button" role="radio" aria-checked="false" data-sv="cx-sans">Sans charms</button></div>
+        <button type="button" class="sv-go" data-sv="cx-ok">Je prends celui-là</button></div></section>`);
+    const R = o.ecran.querySelector(".sv-cx"); let pris = false;
+    DF.monte(OC); habille(R, OC); CL.planifie();
+    R.addEventListener("click", async e => { const b = e.target.closest("[data-sv]"); if (!b) return; e.stopPropagation(); if (pris) return; const k = b.dataset.sv;
+      if (k === "cx-retour") return o.retour(); if (k === "cx-x") return o.ferme();
+      if (k === "cx-avec" || k === "cx-sans") { avecCh = k === "cx-avec"; R.classList.toggle("sv-ss", !avecCh); R.querySelectorAll(".sv-chm button").forEach(x => x.setAttribute("aria-checked", x === b)); R.querySelectorAll(".sf-c iframe").forEach(sansCharms); return; }
+      if (k !== "cx-ok") return; pris = true; const l = OC.looks[OC.ici], n = l.cle === "sur" ? "" : l.n, html = CL.image(l.cle);
+      R.classList.remove("sv-attend-tous"); if (!html) return o.prend(n, avecCh, null);
+      /* son site, à la vraie taille, posé exactement sur la carte ; il grandit et remplit l'écran. Personnaliser arrive dessous et prend la place, au même endroit */
+      const c = R.querySelector(`.sf-c[data-i="${OC.ici}"]`), rR = R.getBoundingClientRect(), z = rR.width / R.offsetWidth || 1, r = c.getBoundingClientRect(), W = R.offsetWidth, H = R.offsetHeight, k0 = r.width / z / W;
+      const G = document.createElement("div"); G.className = "sv-grand"; const f = document.createElement("iframe"); f.tabIndex = -1; f.title = "Ton site"; f.setAttribute("aria-hidden", "true"); f.setAttribute("sandbox", "allow-same-origin");
+      f.style.cssText = `width:393px;height:${Math.ceil(H / (W / 393))}px;transform:scale(${(W / 393).toFixed(4)})`; G.appendChild(f); G.insertAdjacentHTML("beforeend", '<span class="sv-outils" role="status">Je prépare tes outils…</span>');
+      const bas = Math.max(0, H - r.height / z / k0), depart = `translate(${((r.left - rR.left) / z).toFixed(1)}px,${((r.top - rR.top) / z).toFixed(1)}px) scale(${k0.toFixed(4)})`; G.style.transform = depart; G.style.clipPath = `inset(0 0 ${bas.toFixed(0)}px 0 round ${(W * .11).toFixed(0)}px)`;
+      await new Promise(ok => { f.onload = ok; f.srcdoc = html; R.appendChild(G); setTimeout(ok, 1500); }); sansCharms(f); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      G.classList.add("sv-la"); R.classList.add("sv-parti"); G.offsetWidth; G.style.transform = "none"; G.style.clipPath = "inset(0 0 0 0 round 0px)"; setTimeout(() => G.classList.add("sv-attente"), 1500);
+      o.prend(n, avecCh, R); }); }
 
   /* ==================== « J'ai fini » : son site devient la carte ==================== */
   /* o = { ecran (.po-prep), br (son site), range (une promesse : on range son site), fini (affiche « Mon site ») } */
@@ -145,6 +197,9 @@
     f.style.height = Math.ceil(Math.max(pont.offsetHeight, hc)) + "px"; f.style.pointerEvents = "none"; pont.classList.add("sv-pont"); pont.style.height = hc.toFixed(1) + "px"; pont.style.borderRadius = (W * .11).toFixed(1) + "px"; pont.style.setProperty("--bord", (3 / k).toFixed(1) + "px");
     M.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { M.classList.add("sv-la"); pont.classList.add("sv-la"); pont.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(4)})`; }));
     if (!doux.matches) { const r = document.createElement("i"); r.className = "sv-reflet"; pont.appendChild(r); }
+    /* l'image de son site dans « Mon site » et l'Accueil : celle du look qu'elle garde, déjà fabriquée pendant qu'elle choisissait (la vraie est refaite derrière).
+       Elle a changé de photo, ou elle a un style à elle : l'image d'avant ne ressort pas. */
+    if (o.image) o.image().then(k => { if (k === null) return; CL.surSite(k && CL.image(k) ? k : "", !(o.br.stickers || []).length); }).catch(() => {});
     let erreur = null; const range = o.range().catch(e => { erreur = e || 1; }); setTimeout(() => range.then(() => CL.planifie()), 1500);
     const choix = await new Promise(ok => M.addEventListener("click", e => { const b = e.target.closest("[data-sv]"); if (!b) return; e.stopPropagation(); ok(b.dataset.sv); }));
     const b = M.querySelector(`[data-sv="${choix}"]`); M.classList.add("sv-prend"); const at = setTimeout(() => { b.textContent = "Un instant…"; }, 250); await range; clearTimeout(at); E.classList.remove("sv-moment");
@@ -159,7 +214,7 @@
   const maj = () => { monteSi(); monteAcc(); };
   new MutationObserver(maj).observe(E, { childList: true, subtree: true });
   document.addEventListener("lgn-look-image", () => { const R = E.querySelector('.vue.on[data-p="si"]>.sv'); if (R) habille(R); monteAcc(); });
-  window.__siteMoi = { moment };
+  window.__siteMoi = { moment, choix, prepare };
 
   /* ---------- les styles ---------- */
   const st = document.createElement("style");
@@ -209,20 +264,51 @@ html #E .po-pont.sv-pont{inset:0 auto auto 0;width:100%;overflow:hidden;transfor
 /* le reflet de vernis : une seule fois, quand la carte est posée */
 html #E .sv-reflet{position:absolute;top:-10%;bottom:-10%;left:0;width:55%;z-index:3;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.1) 30%,rgba(255,255,255,.62) 50%,rgba(255,255,255,.1) 70%,transparent);transform:translateX(-240%) skewX(-14deg);animation:svReflet 1s cubic-bezier(.45,.05,.3,1) .74s 1 both}
 @keyframes svReflet{to{transform:translateX(320%) skewX(-14deg)}}
+/* ---- « Lequel te ressemble ? » ---- */
+html #E .po-look{padding:0;background:#EEF2F7;overflow:hidden}
+html #E .sv-cx{position:absolute;inset:0;border-radius:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 env(safe-area-inset-bottom,0px)}
+html #E .sv-cx.cr-attend{display:flex;gap:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 env(safe-area-inset-bottom,0px);align-items:stretch;justify-content:flex-start;background:none}
+html #E .sv-cxt{display:flex;justify-content:space-between;padding:0 18px;height:40px;margin-bottom:6px}
+html #E .sv-cx .sv-bas{padding-top:8px}
+html #E .sv-chm{position:relative;display:flex;width:250px;height:38px;margin:0 auto 12px;border-radius:19px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(28,43,75,.07);transition:opacity .2s ease,background-color .35s ease}
+html #E .sv-chm.sv-rien{opacity:0;pointer-events:none}
+html #E .sv-chm i{position:absolute;left:3px;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:16px;background:#fff;box-shadow:0 2px 7px rgba(20,24,50,.16);transition:transform .32s cubic-bezier(.32,.72,0,1)}
+html #E .sv-ss .sv-chm i{transform:translateX(100%)}
+html #E .sv-chm button{position:relative;flex:1;border:0;padding:0;background:none;font:500 14.5px Jost,sans-serif;color:#1C2B4B;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .25s ease}
+html #E .sv.sf-sombre .sv-chm{background:rgba(255,255,255,.2);box-shadow:none}
+html #E .sv.sf-sombre .sv-chm button[aria-checked="false"]{color:#fff}
+html #E .sv-ss .sf-ch{opacity:0!important}
+html #E .sv-grand{position:absolute;left:0;top:0;width:100%;height:100%;z-index:20;transform-origin:0 0;overflow:hidden;opacity:0;will-change:transform}
+html #E .sv-grand.sv-la{opacity:1;transition:transform .62s cubic-bezier(.32,.72,0,1),clip-path .62s cubic-bezier(.32,.72,0,1)}
+html #E .sv-grand iframe{display:block;border:0;transform-origin:0 0;pointer-events:none}
+html #E .sv-outils{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);transform:translate(-50%,8px);padding:11px 20px;border-radius:99px;background:rgba(255,255,255,.95);box-shadow:0 10px 26px -10px rgba(16,20,48,.45);font:500 15px/1.2 Jost,sans-serif;color:#1C2B4B;white-space:nowrap;opacity:0;transition:opacity .3s ease,transform .3s cubic-bezier(.23,1,.32,1)}
+html #E .sv-attente .sv-outils{opacity:1;transform:translate(-50%,0)}
+html #E .sv-cx.sv-parti :is(.sv-cxt,.sv-h,.sv-p,.sv-bas){opacity:0;pointer-events:none;transition:opacity .2s ease}
 /* ---- l'Accueil ---- */
-html #E .sv-acc{position:relative;margin:14px 0 6px;border-radius:28px;overflow:hidden;isolation:isolate;box-shadow:0 18px 34px -26px rgba(28,43,75,.6);text-align:center}
+html #E .sv-acc{position:relative;margin:14px 0 6px;padding:16px 14px 14px;border-radius:28px;overflow:hidden;isolation:isolate;box-shadow:0 18px 34px -26px rgba(28,43,75,.6);text-align:center}
 html #E .sv-acc-f{position:absolute;inset:0;z-index:-1}html #E .sv-acc-f img{width:100%;height:100%;object-fit:cover;display:block}
 html #E .sv-acc-f i{position:absolute;inset:0;background:rgba(255,255,255,calc(.1 + var(--voile,0)*.7))}html #E .sv-acc.s .sv-acc-f i{background:rgba(14,10,34,.18)}
-html #E .sv-acc-im{position:relative;display:block;width:100%;height:190px;padding:0;border:0;background:none;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
-html #E .sv-acc-t{position:relative;padding:12px 14px 14px}
-html #E .sv-acc-t>b{display:block;margin:0 0 10px;font:700 16px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:#1C2B4B;text-wrap:balance}
-html #E .sv-acc.s .sv-acc-t>b{color:#fff}
+html #E .sv-acc-h{display:block;font:700 17px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.015em;color:#1C2B4B;text-wrap:balance}
+html #E .sv-acc.s .sv-acc-h{color:#fff}
+/* son site, en entier, au milieu : la même carte que dans « Mon site », en petit */
+html #E .sv-acc-sc{position:relative;height:194px;margin:12px 0 14px}
+html #E .sv-acc-im{position:absolute;left:50%;top:0;height:100%;aspect-ratio:393/770;margin:0;padding:0;border:0;border-radius:11%/5.6%;transform:translateX(-50%);background:none;overflow:hidden;box-shadow:0 0 0 2.5px rgba(255,255,255,.95),0 20px 30px -18px rgba(16,20,48,.6);cursor:pointer;-webkit-tap-highlight-color:transparent}
+html #E .sv-acc-im .sv-nom{font-size:15px}
+html #E .sv-acc-ch{position:absolute;inset:0;max-width:360px;margin:0 auto;pointer-events:none}
+html #E .sv-acc-ch>span{position:absolute;animation:svPose .45s cubic-bezier(.34,1.56,.64,1) calc(var(--i)*60ms) backwards}
+html #E .sv-acc-ch img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(16,20,48,.22));transform:rotate(var(--r));animation:svFlotte var(--d) ease-in-out var(--a) infinite alternate}
+html #E .sv-acc.sv-nu .sv-acc-im{animation:svBerce 5.5s ease-in-out infinite alternate}
+@keyframes svPose{from{opacity:0;transform:scale(.8)}}
+@keyframes svFlotte{from{transform:translateY(5px) rotate(calc(var(--r) - 4deg))}to{transform:translateY(-7px) rotate(calc(var(--r) + 5deg))}}
+@keyframes svBerce{from{transform:translateX(-50%) translateY(2px)}to{transform:translateX(-50%) translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){html #E .sv-acc-ch>span,html #E .sv-acc-ch img,html #E .sv-acc.sv-nu .sv-acc-im{animation:none}}
+@media (max-height:620px){html #E .sv-acc-sc{height:176px;margin:12px 0 14px}}
 html #E#E .sv-acc .sv-go{height:48px;border-radius:24px}
 @media (max-width:385px){html #E .sv .sv-prix{font-size:13.2px;letter-spacing:-.01em}}
 @media (max-width:360px){html #E .sv .sv-prix{min-height:36px}}   /* petit iPhone : le prix sur 2 lignes, la même place pour tous les looks (sinon la carte change de taille) */
 @media (max-height:720px){html #E .sv{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}html #E .sv .sv-h{font-size:27px}html #E .sv .sd-scene{margin-top:10px}html #E .sv .sv-bas{padding:10px 16px 14px}html #E#E .sv-go{height:50px}}
-@media (max-height:620px){html #E .sv{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}html #E .sv .sv-h{font-size:24px}html #E .sv .sv-p{margin-top:4px;font-size:13.5px}html #E .sv .sv-prix{font-size:13px;margin-top:6px}html #E .sv-mo .sv-tard{height:38px;margin-top:0}}
-@media (prefers-reduced-motion:reduce){html #E .po-pont.sv-pont{transition:none}html #E .sv-mo :is(.sv-h,.sv-p,.sv-bas){transform:none;transition:opacity .25s ease!important;transition-delay:0s!important}html #E#E .sv-go{transition:none}}
+@media (max-height:620px){html #E .sv-chm{height:34px;margin-bottom:8px}html #E .sv-cxt{margin-bottom:-34px}html #E .sv{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}html #E .sv .sv-h{font-size:24px}html #E .sv .sv-p{margin-top:4px;font-size:13.5px}html #E .sv .sv-prix{font-size:13px;margin-top:6px}html #E .sv-mo .sv-tard{height:38px;margin-top:0}}
+@media (prefers-reduced-motion:reduce){html #E .po-pont.sv-pont,html #E .sv-grand.sv-la,html #E .sv-chm i{transition:none}html #E .sv-mo :is(.sv-h,.sv-p,.sv-bas){transform:none;transition:opacity .25s ease!important;transition-delay:0s!important}html #E#E .sv-go{transition:none}}
 `;
   document.head.appendChild(st);
   maj();

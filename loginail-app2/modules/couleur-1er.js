@@ -44,6 +44,10 @@
 
   /* l'Accueil est bien à l'écran, rien par-dessus */
   const surAccueil = () => S.onglet === "acc" && !E.classList.contains("fe") && !document.querySelector(".vis");
+  /* 22/12 (Marie : la carte « Mettre mon site en ligne » de l'Accueil) : la bulle ne se pose jamais sur ce bouton. Elle attend qu'il soit dégagé
+     (elle a fait défiler l'Accueil, ou l'écran est assez haut). 84 = la hauteur de la bulle et ses marges. */
+  const gene = () => { const b = E.querySelector('.vue.on[data-p="acc"] .sv-acc .sv-go'), n = document.querySelector("nav.ong"); if (!b || !n) return false;
+    const k = (E.offsetHeight && E.getBoundingClientRect().height / E.offsetHeight) || 1, r = b.getBoundingClientRect(), bas = n.getBoundingClientRect().top; return r.height > 0 && r.bottom > bas - 84 * k && r.top < bas; };
 
   let bulle = null;
   /* 22/12 (Marie : sur l'ordinateur, la bulle passait SOUS la barre et dépassait du téléphone) : la bulle se range DANS l'écran de l'appli
@@ -63,11 +67,13 @@
   /* après chaque changement d'écran : la bulle sur l'Accueil seulement ; Nuancier refermé avec une couleur choisie = fini */
   const suit = () => {
     if (!E.classList.contains("fe") && E.classList.contains("c1-coul")) { E.classList.remove("c1-coul"); if (actif && choisi()) return fini(); }
-    if (!actif) return; if (surAccueil()) { if (!bulle) montre(); else place(); } else cache(false); };
+    if (!actif) return; if (surAccueil() && !gene()) { if (!bulle) montre(); else place(); } else cache(surAccueil()); };
+  let arret = 0; const defile = () => { if (!actif || !E.querySelector(".sv-acc")) return; if (bulle && gene()) suit(); clearTimeout(arret); arret = setTimeout(suit, 160); };   /* elle s'efface tout de suite, et ne revient qu'une fois le défilement arrêté */
 
   if (typeof E !== "undefined" && E) {
     new MutationObserver(suit).observe(E, { childList: true, attributes: true, attributeFilter: ["class"] });
-    addEventListener("resize", place);
+    addEventListener("resize", () => { place(); suit(); });
+    E.addEventListener("scroll", defile, { capture: true, passive: true });
     E.addEventListener("click", e => {
       const b = e.target.closest && e.target.closest("[data-c1]"); if (!b) return;
       e.preventDefault(); e.stopPropagation();

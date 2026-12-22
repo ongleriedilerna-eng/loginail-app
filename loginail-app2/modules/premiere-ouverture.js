@@ -236,6 +236,7 @@
           ${attendHtml(brouillon() || {})}</div>`; }
       const q = new URLSearchParams({ p: s.zero ? "zero" : "creer", po: "1", sat: String(sat()), t: Date.now() }); if (s.lien && !s.zero) q.set("lien", s.lien); if (ESSAI) q.set("demo", "1");   /* essai : pas de vraie lecture de lien (payante) */
       return `<div class="po po-prep"><div class="po-pont"><iframe title="On prépare ton site" src="${SITE}appli-pont.html?${q}"></iframe></div></div>`; },
+    look: () => '<div class="po po-look"></div>',
     plustard: () => `<div class="po po-tard"><div class="po-logo"><i></i>LOGINAIL</div>
       <h2>Ton site <em>t’attend.</em></h2><p>Il est gardé dans ton compte, en brouillon. Tes clientes le verront dès que tu le mets en ligne.</p>
       <div class="po-prix"><b>49,99 € par mois</b><span>sans engagement</span></div>
@@ -292,7 +293,7 @@
     if (k === "prenom") { const i = $("#po-p", E); i.addEventListener("input", () => { if (i.classList.contains("faux")) aide(i, i.value.trim() ? "" : "Écris ton prénom.", false); }); setTimeout(() => i.focus(), 420); }
     if (k === "enchantee") { uneLigne(); setTimeout(paillettes, 250); }
     if (k === "lien") { const i = $("#po-l", E); i.addEventListener("input", () => { const b = $('[data-po="prepare"]', E); if (b) b.disabled = !i.value.trim(); $(".po-err", E).textContent = ""; }); }
-    if (!["prepare", "choix"].includes(k)) note({ e: k === "plustard" ? "abo" : k });
+    if (!["prepare", "choix", "look"].includes(k)) note({ e: k === "plustard" ? "abo" : k });
   }
   window.__po = {
     actif: () => !!E.querySelector(".po"),
@@ -526,10 +527,10 @@
   const AP = { photos: "photo", prestas: "poses", contact: "tel", photo: "photo", poses: "poses", hor: "hor", adr: "adr", tel: "tel", ig: "ig", avis: "avis", acompte: "regles", regles: "regles", avant: "avant", nom: "nom" };
   const puces = (cle, val, lab) => `<div class="cr-gr">${lab ? `<span class="cr-lab">${lab}</span>` : ""}<div class="cr-ch">${CHOIX[cle].map(m => `<button class="${val === m ? "on" : ""}" data-cr-ch="${cle}" data-v="${m}">${m.replace(" avant", "")}</button>`).join("")}</div></div>`;
   function crRend() { const e = ETS[CR.i], b = CR.b, q = $(".cr-q", E); if (!q) return;
-    const pc = $(".po-cree", E); if (pc) pc.className = "po po-cree k-" + e.k;
+    const pc = $(".po-cree", E); if (pc) pc.className = "po po-cree k-" + e.k + (CR.i === ETS.length - 1 ? " sv-attend-tous" : ""); crPrepare();
     $(".cr-prog span", E).textContent = `${CR.i + 1} sur ${ETS.length}`; $(".cr-prog b", E).style.width = ((CR.i + 1) / ETS.length * 100) + "%";
     const ok = $('[data-po="cr-ok"]', E), tard = $(".cr-tard", E); tard.hidden = !(e.tard || (e.k === "avis" && CR.avis === "oui"));
-    ok.textContent = CR.i === ETS.length - 1 ? "Choisir mon style" : "Suivant"; ok.hidden = e.k === "avis" && CR.avis !== "oui";
+    ok.textContent = CR.i === ETS.length - 1 ? "Choisir mon look" : "Suivant"; ok.hidden = e.k === "avis" && CR.avis !== "oui";
     const champ = (id, v, at, ph) => `<div class="po-champ cr-champ">${at ? '<span class="cr-at">@</span>' : ""}<input id="${id}" value="${esc(v || "")}" ${ph || (e.k === "tel" ? 'type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"' : e.k === "ig" ? 'autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ton.instagram"' : e.k === "avis" ? 'type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="Colle le lien de ta fiche Google"' : 'autocapitalize="words" autocomplete="organization" placeholder="Nails by Léa"')} enterkeyhint="next"></div>`;
     let h = `<h2 class="sd-h cr-t">${e.t}</h2><p class="cr-s">${e.s}</p>`;
     if (e.k === "nom") h += champ("cr-v", b.nom);
@@ -630,27 +631,47 @@
   /* 22/12 (D391) : le look qu'elle avait devant elle dans le défilé de « Mon site » : son site démarre habillé de ce look. Le design de chaque look
      (les mêmes clés que ses looks enregistrés : en-tête, fond, couleurs, écriture, charms et leurs places) est dans looks-grand/designs.json,
      fabriqué par outils/essais/looks-designs.py à partir du vrai Personnaliser. Rien ne bloque la création : fichier absent ou look inconnu = comme avant. */
-  const LOOK_D = "loginail-app2/looks-grand/designs.json"; let lookT = null;
+  const LOOK_D = "loginail-app2/looks-grand/designs.json?v=16"; let lookT = null;
   const lookTable = () => lookT || (lookT = fetch(LOOK_D).then(r => r.ok ? r.json() : null).catch(() => null));
   function crLook(n) { CR.look = typeof n === "string" ? n : ""; if (CR.look) lookTable(); }
   async function crHabille(b) { if (!CR.look) return;
     const T = await Promise.race([lookTable(), new Promise(r => setTimeout(() => r(null), 2500))]), d = T && T[CR.look]; if (!d || typeof d !== "object") return;
     Object.keys(d).forEach(k => { if (d[k] === null) delete b[k]; else b[k] = JSON.parse(JSON.stringify(d[k])); });
     b.lookNom = CR.look; b.lookBase = CR.look; b.lookPret = true; }
-  async function crFini() { const b = CR.b;
+  /* de quel look est son site en ce moment ? (l'en-tête, le fond, la couleur et l'écriture sont ceux d'un look) ; "" = un style à elle */
+  const DESS = ["fond", "police", "couleur", "entete"], memeDess = (a, b) => DESS.every(k => (a[k] || "") === (b[k] || "")), photosDe = b => JSON.stringify(b.photos || []);
+  const crImage = b => lookTable().then(T => { const p = crImage.pris; if (!p || p.photos !== photosDe(b)) return "";
+    const n = Object.keys(T || {}).find(x => memeDess(T[x], b)); return n ? "pret:" + n : memeDess(p, b) ? null : ""; });   /* null = rien n'a changé : on garde l'image qu'on a */
+  /* son site, tel qu'elle vient de le décrire, SANS look */
+  async function crSite() { const b = CR.b;
     b.regles = Object.assign({}, CR.reg);
     if (!b.avantRdv) b.avantRdv = CR.av.filter(y => y.on).map(y => y.x);
     { const n = (brouillon() || {}).prestations || []; if (n.length > (b.prestations || []).length) b.prestations = n; }
-    await crHabille(b);
     let L = (CR.tete ? [CR.tete] : []).concat(CR.poses);
     /* aucune photo (« Plus tard ») : la photo Loginail en attendant, comme l'écran le dit (jamais une case vide sur son site) */
-    if (!L.length) try { const bl = await (await fetch(PH0)).blob(); L = [await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(bl); })]; b.photosLoginail = true; } catch (e) {}
+    if (!L.length) try { if (!crSite.ph0) { const bl = await (await fetch(PH0)).blob(); crSite.ph0 = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(bl); }); } L = [crSite.ph0]; b.photosLoginail = true; } catch (e) {}
     b.photos = L.map(url => ({ url, auteurs: [] }));
     if (!(b.prestations || []).length) b.prestations = SD.prestas().map(p => ({ nom: p.nom, prix: +p.prix || 0, duree: p.duree }));
     if (b.prestations.length) b.tarifsVerifies = true;
     const pr = SD.prenom(); if (pr) b.prenom = pr;
-    try { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (e) { console.error(e); $(".po-err", E).textContent = "Tes photos sont trop lourdes pour ce téléphone. Enlève-en une ou deux."; return; } finally { window.__pasSync = 0; }
-    note({ salon: 1, zero: false, lien: "", erreur: "" }); montre("prepare"); }
+    return window.__choisirLook ? window.__choisirLook.nu(b) : Object.assign({}, b); }
+  const crRange = b => { try { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); return true; } catch (e) { console.error(e); const z = $(".po-err", E); if (z) z.textContent = "Tes photos sont trop lourdes pour ce téléphone. Enlève-en une ou deux."; return false; } finally { window.__pasSync = 0; } };
+  /* à la dernière étape (que des boutons, pas de clavier) : les images de SON site dans chaque look commencent à se fabriquer derrière (choisir-look.js) */
+  function crPrepare() { clearTimeout(crPrepare.t); if (!window.__choisirLook || !window.__siteMoi) return; if (CR.i !== ETS.length - 1) return crOublie();
+    crPrepare.t = setTimeout(async () => { const b = await crSite(); if (PO.ecran !== "salon" || CR.i !== ETS.length - 1) return; window.__svBr = b; window.__siteMoi.prepare(b, crDevant()); window.__choisirLook.planifie(); }, 350); }
+  const crOublie = () => { if (!window.__svBr) return; window.__svBr = null; window.__choisirLook.remet(true); };
+  const crDevant = () => window.__siteDefile && window.__siteDefile.choisi ? window.__siteDefile.choisi() : "";
+  /* 22/12 (Marie : « là tu l'habilles en cyber machin […] elle va dire : mais pourquoi il me l'a mis en cyber ? j'ai pas demandé ça ») : c'est ELLE qui choisit.
+     Avant : le look qui passait devant dans le défilé de « Mon site » (il avance tout seul) était posé sur son site sans rien lui dire.
+     Maintenant : la création reste neutre, puis « Lequel te ressemble ? » (site-a-toi.js) : SON site dans chaque look, avec ou sans charms, ou tout simple. */
+  async function crFini() { if (crFini.en) return; crFini.en = true; clearTimeout(crPrepare.t); let b; try { b = await crSite(); if (PO.ecran !== "salon" || !crRange(b)) return; } finally { crFini.en = false; } window.__svBr = null;
+    note({ salon: 1, zero: false, lien: "", erreur: "" }); if (!window.__siteMoi || !window.__siteMoi.choix) return montre("prepare");
+    montre("look"); window.__siteMoi.choix({ ecran: $(".po-look", E), br: b, devant: crDevant(),
+      retour: () => montre("salon", -1), ferme: () => { PO.dansAppli = false; squelette(); rendu(); }, prend: crPrend }); }
+  /* n = le look ("" = tout simple) ; couvre = son site, déjà en grand, qui reste devant pendant que Personnaliser arrive dessous (rien si l'image n'était pas prête) */
+  async function crPrend(n, charms, couvre) { const b = brouillon() || CR.b; crLook(n); await crHabille(b); if (n && !charms) { b.stickers = []; b.lookPret = false; }
+    if (!crRange(b)) return; crImage.pris = { photos: photosDe(b) }; DESS.forEach(k => { crImage.pris[k] = b[k]; }); window.__choisirLook.surSite(n ? "pret:" + n : "sur", !charms); if (!couvre) return montre("prepare");
+    const P = $(".po-look", E); PO.ecran = "prepare"; const t = document.createElement("template"); t.innerHTML = H.prepare(); const pont = t.content.querySelector(".po-pont"); P.classList.remove("po-look"); P.classList.add("po-prep"); P.prepend(pont); couvre.classList.add("cr-attend"); }
   /* --- pendant que Personnaliser arrive (19/12 nuit, Marie : « il faut un effet différent, pour qu'elle sache qu'elle peut personnaliser son site à partir de maintenant ») :
          son site, au milieu ; il change de fond, de couleurs et d'écriture sous ses yeux, et le mot qui change s'allume dessous ; puis Personnaliser prend la place --- */
   /* 22/12 (Marie, retour de Lylian : « une fois qu'il y a marqué Choisir mon style, il y a un carré tout moche. Et après, il y a marqué Ton style […] c'est un bug ») :
@@ -670,9 +691,9 @@
     const fin = () => setTimeout(part, Math.max(400, 400 - (Date.now() - t0)));   /* au moins un tour complet : fond, couleurs, écriture */
     /* Personnaliser prévient quand son site est dessiné : c'est là que la couverture part (0,7 s au moins, pour qu'elle ne clignote pas).
        Un Personnaliser qui ne prévient pas (ancienne page gardée par le téléphone) : 2,5 s après le chargement de la page. */
-    const dessine = m => { if (m.origin !== SITEO || m.source !== f.contentWindow || !m.data || m.data.loginail !== "studio-pret") return; prets = true; setTimeout(part, Math.max(0, 700 - (Date.now() - t0))); };
+    const dessine = m => { if (m.origin !== SITEO || m.source !== f.contentWindow || !m.data || m.data.loginail !== "studio-pret") return; prets = true; setTimeout(part, Math.max(0, (w.classList.contains("sv-cx") ? 950 : 700) - (Date.now() - t0))); };
     addEventListener("message", dessine);
-    f.addEventListener("load", () => { if (++n >= 2 && !prets) { prets = true; w.classList.contains("cr-at-look") ? setTimeout(part, 2500) : fin(); } }); setTimeout(part, 9000); }
+    f.addEventListener("load", () => { if (++n >= 2 && !prets) { prets = true; w.classList.contains("cr-at-look") || w.classList.contains("sv-cx") ? setTimeout(part, 2500) : fin(); } }); setTimeout(part, 9000); }
 
   { const st = document.createElement("style"); st.textContent = `
 /* ===== 19/12 soir (D346) : son site en petit (Mon site sans site, la création en étapes) ===== */
@@ -1143,7 +1164,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     else if (k === "voir" && LIBRE) { note({ voir: 1 }); entre(); }
     else if (k === "voir") { note({ voir: 1 }); S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran(); }   /* ancienne règle (?avant) : l’abonnement d’abord */
     else if (k === "pas-maintenant") { note({ voir: 0 }); montre(TABLE ? "salon" : "enchantee", -1); }
-    else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); crDepart(); crLook(window.__siteLook); montre("salon"); }   /* 19/12 soir (D346) : plus de lien à coller */
+    else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); crDepart(); crLook(""); montre("salon"); }   /* 19/12 soir (D346) : plus de lien à coller */
     else if (k === "cr-ok") crOk(false);
     else if (k === "cr-tard") crOk(true);
     else if (k === "cr-retour") { if (CR.i > 0) { CR.i--; crRend(); } else { PO.dansAppli = false; squelette(); rendu(); } }
@@ -1152,7 +1173,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     else if (k === "cr-ac-oui" || k === "cr-ac-non") { CR.reg.acompte = k === "cr-ac-oui"; crRend(); }
     else if (k === "cr-av-plus") crAjoute();
     else if (k === "cr-prestas") { if (window.__ppGuide && window.__ppGuide.prestations) window.__ppGuide.prestations(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }); }
-    else if (k === "retour-appli") { PO.dansAppli = false; squelette(); rendu(); }
+    else if (k === "retour-appli") { clearTimeout(crPrepare.t); crOublie(); PO.dansAppli = false; squelette(); rendu(); }
     else if (k === "coller") { const i = $("#po-l", E);
       try { const v = await navigator.clipboard.readText(); if (v && v.trim()) { i.value = v.trim(); i.dispatchEvent(new Event("input")); return; } } catch (e) {}
       i.focus(); $(".po-err", E).textContent = "Reste appuyée dans la case, puis touche « Coller »."; }
@@ -1185,7 +1206,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     if (S.pret) {   /* déjà abonnée (Mon site, sans site) : on range son site tout de suite */
       /* 22/12 (Marie, retour de Lylian : « on n'a pas d'effet waouh […] son site, il y est plus ») : son site ne quitte plus l'écran, il devient la grande carte (site-a-toi.js) ;
          on le range pendant qu'elle le regarde */
-      if (window.__siteMoi) return void window.__siteMoi.moment({ ecran: E.querySelector(".po-prep"), br: b, teinte: m.data.teinte, range: async () => { await rangeBrouillonOublie(S.user, b); oublie(); await chargeTout(); },
+      if (window.__siteMoi) return void window.__siteMoi.moment({ ecran: E.querySelector(".po-prep"), br: b, teinte: m.data.teinte, image: () => crImage(b), range: async () => { await rangeBrouillonOublie(S.user, b); oublie(); await chargeTout(); },
         fini: x => { if (x) console.error(x); else { PO.dansAppli = false; S.onglet = "si"; } squelette(); rendu(); if (x) dit("Oups, ton site n’a pas pu se ranger. Réessaie."); } });
       E.querySelector(".po-prep").insertAdjacentHTML("beforeend", '<div class="po-range" role="status"><i></i>Je range ton site…</div>');
       try { await rangeBrouillonOublie(S.user, b); oublie(); await chargeTout(); PO.dansAppli = false; S.onglet = "si"; squelette(); rendu(); dit("Ton site est prêt"); }
