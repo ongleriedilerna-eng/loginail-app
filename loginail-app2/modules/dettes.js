@@ -192,6 +192,7 @@ html body #E .vue .dt-qd em::after{transition:rotate ${DUREE}ms ${COURBE}!import
   document.head.appendChild(st2);
   const cliDe = r => r && r.cliente_id && S.clientes.find(c => c.id === r.cliente_id);
   const duPour = r => { const c = cliDe(r); return c && r.statut !== "annule" ? total(dettes(c)) : 0; };
+  window.__duPour = duPour;   /* 22/12 : le billet « Somme due » dans la journée sous le calendrier du Mois (mois-journee.js) */
   const acc0 = VUES.acc;
   VUES.acc = () => { const h = acc0(), f = document.createElement("div"); f.innerHTML = h; let n = 0;
     f.querySelectorAll(".v-l[data-rdv]").forEach(l => { const r = (S.rdv || []).find(x => x.id === l.dataset.rdv), m = duPour(r); if (!m) return; const t = l.querySelector(".v-t"); if (t) { t.insertAdjacentHTML("beforeend", `<span class="dt-pi">💸 ${eu(m)} à récupérer</span>`); n++; } });
