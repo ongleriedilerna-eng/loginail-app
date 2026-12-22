@@ -87,6 +87,13 @@ ${F} .rv-fid .t small{display:inline!important}
 ${F} .rv-fid .cf-mini{display:none!important}
 ${F} .rv-fid button{height:34px!important;padding:0 14px!important;border-radius:17px!important;background:var(--n9-ciel)!important;color:var(--n9-nuit)!important;font:500 14px Jost,sans-serif!important}
 
+/* 22/12 : une liste ouverte : pas d'historique, et la fidélité se replie pour qu'« Encaisser » reste à l'écran */
+${F} .fc.r5-liste>.hi-mini{display:none!important}
+${F} .fc.r5-liste:not(.r5-liste-fin) .fr-lignes{display:none!important}   /* le total est déjà écrit sur « Encaisser » */
+${F} .fc.r5-liste:not(.r5-liste-fin) .fr-box{border-radius:18px!important}
+${F} .rv-fid{overflow:hidden;max-height:90px;transition:max-height .35s cubic-bezier(.2,.85,.25,1),min-height .35s cubic-bezier(.2,.85,.25,1),opacity .2s}
+${F} .fc.r5-liste:not(.r5-liste-fin) .rv-fid{min-height:0;max-height:0;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){${F} .rv-fid{transition:none}}
 /* les gros boutons (ceux des autres modules aussi : « Remettre le rendez-vous », « Revoir son ticket »… prennent la même forme) */
 ${F} .fc .btn:not([data-s="fini"]){min-height:52px;border-radius:26px!important}
 ${F} .fr-lignes{order:48;margin:14px 4px 0!important}
@@ -175,14 +182,17 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
     setTimeout(() => { if (!f._r5monte) return; f._r5monte = false; f._r5max = ""; f.style.removeProperty("transition"); f.style.removeProperty("max-height"); }, doux ? 400 : 0);
   };
 
-  /* 22/12 (Marie : « quand j'appuie sur plus autre chose, ça m'enlève le prénom… faut pas que ça me bouge ») : ouvrir une liste dans la fiche
-     (« Ajouter autre chose », changer la prestation) fige la hauteur de la fenêtre : le nom et la ligne touchée restent où ils sont, la liste
-     s'ouvre dessous et se fait défiler. Tenu jusqu'à la fermeture. La case « Chercher » rend la hauteur (il faut la place du clavier). */
-  const estFige = f => { const g = f._r5fige; if (g && !g.box.isConnected) f._r5fige = null; return f._r5fige; };
-  window.__figeFiche = box => { const f = box && box.closest(".feuille.r5"); if (!f || estFige(f) || f._histoOuvert) return;
-    f._r5fige = { box, h: f.getBoundingClientRect().height }; f._r5max = f._r5fige.h + "px"; f.style.setProperty("max-height", f._r5max, "important"); };
-  window.__libereFiche = box => { const f = box && box.closest(".feuille.r5"); if (!f || !estFige(f)) return;
-    f._r5fige = null; f._r5max = ""; f._histoOuvert = true; f.style.removeProperty("max-height"); };
+  /* 22/12 (Marie : « ça me montait en haut, il y avait marqué historique et tout, alors que ça sert à rien », et « le bouton encaisser, il faut
+     descendre maintenant ») : une liste ouverte dans la fiche (« Ajouter autre chose », changer la prestation) agrandit la fenêtre juste ce qu'il
+     faut, sans jamais défiler toute seule : le prénom et « Encaisser » restent visibles. L'historique n'existe pas tant que la liste est ouverte,
+     et la fidélité laisse sa place. Refermée : on attend la fin du mouvement, puis tout revient comme avant. */
+  const listeOuverte = f => !!f.querySelector(".fc.r5-liste");
+  let tListe = 0;
+  window.__listeFiche = box => { const fc = box && box.closest(".feuille.r5 .fc"), f = fc && fc.closest(".feuille"); if (!f) return;
+    clearTimeout(tListe);
+    if (box.matches(".ouvert") || box.querySelector(".fr-ch-ouvert")) { fc.classList.add("r5-liste"); fc.classList.remove("r5-liste-fin"); f._r5max = ""; f.style.removeProperty("max-height"); return; }
+    fc.classList.add("r5-liste-fin");   /* la fidélité revient pendant que la liste se referme */
+    tListe = setTimeout(() => { fc.classList.remove("r5-liste", "r5-liste-fin"); if (f.scrollTop <= 6) f._histoOuvert = false; range(); }, 400); };
 
   const range = () => {
     const f = E.querySelector(".feuille"), fc = f && f.querySelector(".fc");
@@ -201,7 +211,7 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
     if (!f.classList.contains("r5-grand") && f.scrollHeight > f.clientHeight + 2) { f.style.transition = "none"; f.classList.add("r5-grand"); f.offsetHeight; f.style.transition = ""; }
     if (fe !== f) { fe = f; f.addEventListener("scroll", () => {
       if (f.classList.contains("r5") && f.scrollTop > 6 && !f.classList.contains("r5-grand")) f.classList.add("r5-grand");
-      if (f.classList.contains("r5") && f.scrollTop > 6 && !f._histoOuvert && !estFige(f) && f.style.getPropertyValue("max-height")) histoMonte(f);
+      if (f.classList.contains("r5") && f.scrollTop > 6 && !f._histoOuvert && !listeOuverte(f) && f.style.getPropertyValue("max-height")) histoMonte(f);
     }, { passive: true }); }
     /* 16/12 (Marie : « ça s'affiche en normal et après d'un coup ça s'affiche en grand pour m'afficher l'historique ; il faut que ça s'affiche
        en normal et que ce soit uniquement si je glisse que l'historique s'affiche ») : l'historique (historique.js) arrive du serveur APRÈS
@@ -210,8 +220,7 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
     const id0 = (fc.querySelector("[data-id]") || {}).dataset?.id || "";
     if (f._r5id !== id0) { f._r5id = id0; f._histoOuvert = false; }
     const hm = fc.querySelector(":scope>.hi-mini");
-    const fige = estFige(f);
-    if (fige) { const v = fige.h + "px"; if (f._r5max !== v || !f.style.getPropertyValue("max-height")) { f._r5max = v; f.style.setProperty("max-height", v, "important"); } if (hm && hm.style.opacity) hm.style.opacity = ""; }
+    if (listeOuverte(f)) { /* pas d'historique, la fenêtre suit la liste */ }
     else if (hm && !f._histoOuvert) {
       hm.style.display = "none"; const sans = f.scrollHeight; hm.style.display = "";
       const v = `min(${sans}px, calc(100% - max(54px, env(safe-area-inset-top,0px) + 10px)))`;

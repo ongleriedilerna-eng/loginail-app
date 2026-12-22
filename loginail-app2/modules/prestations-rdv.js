@@ -406,15 +406,14 @@
     const o = !ligne.classList.contains("fr-ch-ouvert");
     if (o) { z.querySelector(".fr-ch-in").innerHTML = listeChange(box);
       if (box.classList.contains("ouvert")) { const rd = box.querySelector(".fr-rond"); if (rd) rd.click(); } }   /* « Ajouter autre chose » se referme */
-    if (o && window.__figeFiche) __figeFiche(box);   /* 22/12 : rien ne bouge au-dessus, la liste s'ouvre dessous */
-    void z.offsetHeight; ligne.classList.toggle("fr-ch-ouvert", o); ligne.setAttribute("aria-expanded", o);
+    void z.offsetHeight; ligne.classList.toggle("fr-ch-ouvert", o); ligne.setAttribute("aria-expanded", o); if (window.__listeFiche) __listeFiche(box);
     /* seulement si elle avait défilé et que la liste s'ouvrirait hors de l'écran */
     if (o) setTimeout(() => { if (!ligne.classList.contains("fr-ch-ouvert")) return; const f = ligne.closest(".feuille"); if (!f) return;
       const zb = z.getBoundingClientRect(), fb = f.getBoundingClientRect(), trop = zb.bottom - fb.bottom + 16;
       if (trop > 0 && fb.bottom - zb.top < 100) f.scrollBy({ top: Math.min(trop, zb.top - fb.top - 80), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 330);
     return true;
   }
-  const fermeChange = ligne => { if (ligne) { ligne.classList.remove("fr-ch-ouvert"); ligne.setAttribute("aria-expanded", "false"); } };
+  const fermeChange = ligne => { if (ligne) { ligne.classList.remove("fr-ch-ouvert"); ligne.setAttribute("aria-expanded", "false"); if (window.__listeFiche) __listeFiche(ligne.closest(".fr-box")); } };
   let enCours = false;
   /* 22/12 : cocher ou décocher une option (enregistré tout de suite). Le prix et la durée suivent, en gardant ce qu'elle avait mis à la main ;
      les autres noms du rendez-vous, même inconnus, ne bougent pas. Plusieurs touchers de suite partent l'un après l'autre. */
@@ -510,7 +509,6 @@
     const m = E.querySelector('.fc [data-rv="modifier"]'); if (m) m.click(); }, true);
   /* « Ajouter autre chose » s'ouvre : la liste des prestations se referme */
   addEventListener("click", e => { const rd = e.target.closest && e.target.closest("#E .fc .fr-box :is(.fr-rond,.fr-ex)"); if (rd) fermeChange(rd.closest(".fr-box").querySelector(".fr-ligne.fr-ch-ouvert")); }, true);
-  document.addEventListener("focusin", e => { if (e.target.classList && e.target.classList.contains("fr-cherche") && window.__libereFiche) __libereFiche(e.target.closest(".fr-box")); });
   document.addEventListener("input", e => { if (!e.target.classList || !e.target.classList.contains("fr-cherche")) return;
     const q = plat(e.target.value).trim(), l = P(); e.target.parentNode.querySelectorAll(".fr-cr[data-frc]").forEach(b => { b.hidden = !!q && !plat(l[+b.dataset.frc]?.nom).includes(q); });
     e.target.parentNode.querySelectorAll(".fr-cg").forEach(t => { let n = t.nextElementSibling, vu = false; while (n && !n.classList.contains("fr-cg")) { vu = vu || !n.hidden; n = n.nextElementSibling; } t.hidden = !vu; }); });
@@ -552,9 +550,9 @@
     const t = e.target; if (!t.closest || !FX) return; const fc = t.closest(".feuille .fc"); if (!fc || !fc.querySelector(".fr-box")) return;
     const voir = t.closest(".fr-box .fr-voir"); if (voir) { e.stopPropagation(); e.preventDefault(); voir.parentNode.classList.add("tout"); return; }
     const rond = t.closest(".fr-box .fr-rond") || (t.closest(".fr-box .fr-ex") && fc.querySelector(".fr-box .fr-rond"));
-    if (rond) { e.stopPropagation(); e.preventDefault(); const box = rond.closest(".fr-box"); if (!box.classList.contains("ouvert") && window.__figeFiche) __figeFiche(box); const o = box.classList.toggle("ouvert");
+    if (rond) { e.stopPropagation(); e.preventDefault(); const box = rond.closest(".fr-box"); const o = box.classList.toggle("ouvert"); if (window.__listeFiche) __listeFiche(box);
       rond.setAttribute("aria-expanded", o); rond.setAttribute("aria-label", o ? "Fermer" : "Autre chose en plus ?");
-      /* 22/12 : rien ne bouge au-dessus. On ne défile que si elle avait descendu la fiche et que la liste s'ouvrirait hors de l'écran */
+      /* 22/12 : jamais de défilement tout seul vers l'historique. On ne défile que si elle avait descendu la fiche et que la liste s'ouvrirait hors de l'écran */
       if (o) setTimeout(() => { if (!box.isConnected || !box.classList.contains("ouvert")) return; const f = box.closest(".feuille"), bas = fc.querySelector(".fr-bas"); if (!f || !bas || f.getBoundingClientRect().bottom - rond.getBoundingClientRect().bottom >= 100) return;
         const trop = box.getBoundingClientRect().bottom - bas.getBoundingClientRect().top + 12; if (trop > 0) f.scrollBy({ top: Math.min(trop, box.getBoundingClientRect().top - f.getBoundingClientRect().top - 8), behavior: "smooth" }); }, 360);
       return; }
