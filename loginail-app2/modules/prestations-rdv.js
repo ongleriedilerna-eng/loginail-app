@@ -409,14 +409,14 @@
     const o = !ligne.classList.contains("fr-ch-ouvert");
     if (o) { z.querySelector(".fr-ch-in").innerHTML = listeChange(box);
       if (box.classList.contains("ouvert")) { const rd = box.querySelector(".fr-rond"); if (rd) rd.click(); } }   /* « Ajouter autre chose » se referme */
-    void z.offsetHeight; ligne.classList.toggle("fr-ch-ouvert", o); ligne.setAttribute("aria-expanded", o);
-    /* la liste passe sous le bas de l'écran : on la fait remonter doucement */
+    void z.offsetHeight; ligne.classList.toggle("fr-ch-ouvert", o); ligne.setAttribute("aria-expanded", o); if (window.__listeFiche) __listeFiche(box);
+    /* seulement si elle avait défilé et que la liste s'ouvrirait hors de l'écran */
     if (o) setTimeout(() => { if (!ligne.classList.contains("fr-ch-ouvert")) return; const f = ligne.closest(".feuille"); if (!f) return;
       const zb = z.getBoundingClientRect(), fb = f.getBoundingClientRect(), trop = zb.bottom - fb.bottom + 16;
-      if (trop > 0) f.scrollBy({ top: Math.min(trop, zb.top - fb.top - 80), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 330);
+      if (trop > 0 && fb.bottom - zb.top < 100) f.scrollBy({ top: Math.min(trop, zb.top - fb.top - 80), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 330);
     return true;
   }
-  const fermeChange = ligne => { if (ligne) { ligne.classList.remove("fr-ch-ouvert"); ligne.setAttribute("aria-expanded", "false"); } };
+  const fermeChange = ligne => { if (ligne) { ligne.classList.remove("fr-ch-ouvert"); ligne.setAttribute("aria-expanded", "false"); if (window.__listeFiche) __listeFiche(ligne.closest(".fr-box")); } };
   let enCours = false;
   /* 22/12 : cocher ou décocher une option (enregistré tout de suite). Le prix et la durée suivent, en gardant ce qu'elle avait mis à la main ;
      les autres noms du rendez-vous, même inconnus, ne bougent pas. Plusieurs touchers de suite partent l'un après l'autre. */
@@ -553,10 +553,10 @@
     const t = e.target; if (!t.closest || !FX) return; const fc = t.closest(".feuille .fc"); if (!fc || !fc.querySelector(".fr-box")) return;
     const voir = t.closest(".fr-box .fr-voir"); if (voir) { e.stopPropagation(); e.preventDefault(); voir.parentNode.classList.add("tout"); return; }
     const rond = t.closest(".fr-box .fr-rond") || (t.closest(".fr-box .fr-ex") && fc.querySelector(".fr-box .fr-rond"));
-    if (rond) { e.stopPropagation(); e.preventDefault(); const box = rond.closest(".fr-box"), o = box.classList.toggle("ouvert");
+    if (rond) { e.stopPropagation(); e.preventDefault(); const box = rond.closest(".fr-box"); const o = box.classList.toggle("ouvert"); if (window.__listeFiche) __listeFiche(box);
       rond.setAttribute("aria-expanded", o); rond.setAttribute("aria-label", o ? "Fermer" : "Autre chose en plus ?");
-      /* ouvert : on montre la liste entière si elle passe sous les boutons du bas */
-      if (o) setTimeout(() => { if (!box.isConnected || !box.classList.contains("ouvert")) return; const f = box.closest(".feuille"), bas = fc.querySelector(".fr-bas"); if (!f || !bas) return;
+      /* 22/12 : jamais de défilement tout seul vers l'historique. On ne défile que si elle avait descendu la fiche et que la liste s'ouvrirait hors de l'écran */
+      if (o) setTimeout(() => { if (!box.isConnected || !box.classList.contains("ouvert")) return; const f = box.closest(".feuille"), bas = fc.querySelector(".fr-bas"); if (!f || !bas || f.getBoundingClientRect().bottom - rond.getBoundingClientRect().bottom >= 100) return;
         const trop = box.getBoundingClientRect().bottom - bas.getBoundingClientRect().top + 12; if (trop > 0) f.scrollBy({ top: Math.min(trop, box.getBoundingClientRect().top - f.getBoundingClientRect().top - 8), behavior: "smooth" }); }, 360);
       return; }
     if (t.closest(".fr-box .fr-op[data-pr]")) { e.stopPropagation(); e.preventDefault(); touchePlus(t, FX.plus, FX.ordre); return majFin(); }
