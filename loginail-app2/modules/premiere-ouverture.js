@@ -483,7 +483,7 @@
     { k: "hor", t: "Tes horaires", s: "Ouvre tes jours et mets tes heures. Tes clientes réservent seulement dedans." },
     { k: "adr", t: "Ton adresse", s: "Pour le plan et l’itinéraire de tes clientes.", tard: 1 },
     { k: "contact", t: "Te contacter", s: "Tes clientes pourront t’appeler, t’écrire et voir tes poses.", tard: 1 },
-    { k: "regles", t: "Acompte, retard et annulation", s: "Tes clientes le lisent avant de réserver. L’acompte protège tes créneaux des lapins." },
+    { k: "regles", t: "Tes règles contre les lapins", s: "Tes clientes les lisent avant de réserver." },
   ];
   let ETS = ETS0.filter(e => e.k !== "hor" && !e.siManque);   /* refaite à chaque départ (crDepart) */
   const CHOIX = { montant: ["10 €", "15 €", "20 €", "30 %"], retard: ["5 min", "10 min", "15 min"], annulation: ["24 h avant", "48 h avant", "72 h avant"], frais: ["Rien", "10 €", "15 €", "20 €", "25 €"] };
@@ -539,7 +539,7 @@
     inn.style.transition = "none"; inn.style.transform = `translateY(${-(CR.apY == null ? y : CR.apY)}px)`; void inn.offsetWidth; inn.style.transition = "";
     if (CR.apY !== y) requestAnimationFrame(() => { inn.style.transform = `translateY(${-y}px)`; }); CR.apY = y; }
   const AP = { photos: "photo", prestas: "poses", contact: "tel", photo: "photo", poses: "poses", hor: "hor", adr: "adr", tel: "tel", ig: "ig", avis: "avis", acompte: "regles", regles: "regles", avant: "avant", nom: "nom" };
-  const crDit = () => `Si elle annule trop tard ou ne vient pas, <b>tu gardes ${/%/.test(CR.reg.montant) ? "son acompte" : "ses\u00a0" + esc(String(CR.reg.montant).replace(" ", "\u00a0"))}</b>.`;
+  const crDit = () => `Trop tard ou absente : <b>tu gardes ${/%/.test(CR.reg.montant) ? "son acompte" : "ses\u00a0" + esc(String(CR.reg.montant).replace(" ", "\u00a0"))}</b>.`;
   const puces = (cle, val, lab) => `<div class="cr-gr">${lab ? `<span class="cr-lab">${lab}</span>` : ""}<div class="cr-ch">${CHOIX[cle].map(m => `<button class="${val === m ? "on" : ""}" data-cr-ch="${cle}" data-v="${m}">${m.replace(" avant", "")}</button>`).join("")}</div></div>`;
   /* 22/12 soir (Marie : « quand le clavier s'ouvre pour le nom de ton salon, l'image se met tout en haut et ça la coupe ») : la case était sous le clavier,
      alors l'iPhone poussait toute la page vers le haut. Maintenant la page se range AU-DESSUS du clavier, dans le même mouvement : l'image rapetisse en restant entière,
@@ -567,7 +567,7 @@
         else if (!on) k = [{ opacity: 0 }, { opacity: 1 }];
         if (k) x.animate(k, o).id = "ck"; }); }; setTimeout(glisse, 0); requestAnimationFrame(glisse); }   /* au premier des deux : avant que la place finale ne soit dessinée */
   /* très petits iPhone : la case touchée peut être plus bas que ce qui se voit, on fait défiler les questions (pas la page) */
-  function ckMontre(c) { const q = $(".cr-q", E), b = c && c.closest(".po-champ"); if (!q || !b) return; const d = b.offsetTop - q.offsetTop, y = Math.max(0, d + b.offsetHeight + 8 - q.clientHeight); if (y > q.scrollTop) q.scrollTop = y; else if (d - 40 < q.scrollTop) q.scrollTop = Math.max(0, d - 40); }
+  function ckMontre(c) { const q = $(".cr-q", E), b = c && (c.closest(".po-champ") || c.closest(".rgl-case")); if (!q || !b) return; const d = b.offsetTop - q.offsetTop, y = Math.max(0, d + b.offsetHeight + 8 - q.clientHeight); if (y > q.scrollTop) q.scrollTop = y; else if (d - 40 < q.scrollTop) q.scrollTop = Math.max(0, d - 40); }
   function ckFerme(joue) { clearTimeout(CK.t); if (CK.on) ckRange(false, 0, joue); CK.vu = false; }
   E.addEventListener("focusin", ev => { if (!ckCase(ev.target) || !matchMedia("(hover:none)").matches) return; if (CK.on) return void ckMontre(ev.target);
     CK.H0 = innerHeight; CK.vu = false; ckRange(true, ckPrevu(), true); ckMontre(ev.target);
@@ -580,6 +580,36 @@
         if (!CK.on || Math.abs(n - CK.h) > 3) { ckRange(true, n, true); ckMontre(document.activeElement); } }
       else if (CK.on && CK.vu) ckFerme(true); };   /* clavier rangé sans quitter la case (Android) */
     if (vv) { vv.addEventListener("resize", suit); vv.addEventListener("scroll", suit); } }
+  /* ===== 22/12 : « Acompte, retard et annulation » plus belle, montant libre en € ou en % (Marie : « qu'elle écrive elle-même combien elle veut prendre », « un truc plus sympa »). version A « le gros montant », D410 ===== */
+  const RG = { der: { "€": 15, "%": 30 } };
+  const rgN = () => parseInt(CR.reg.montant, 10) || 15, rgU = () => /%/.test(CR.reg.montant) ? "%" : "€", rgMax = u => u === "%" ? 90 : 999;
+  const rgPose = (n, u) => { CR.reg.montant = `${Math.max(1, Math.min(rgMax(u), n))} ${u}`; RG.der[u] = rgN(); };
+  const rgNb = t => esc(String(t)).replace(/ /g, "\u00a0"), rgE = v => (Math.round(v * 100) % 100 ? v.toFixed(2).replace(".", ",") : Math.round(v)) + "\u00a0€";
+  const rgEx = () => { const p = SD.prestas().map(x => ({ nom: String(x.nom), prix: parseFloat(String(x.prix).replace(",", ".")) })).find(x => x.prix >= 20) || { nom: "Une pose", prix: 45 };
+    const a = Math.min(p.prix, rgU() === "%" ? p.prix * rgN() / 100 : rgN()); return { nom: p.nom, prix: p.prix, a, r: p.prix - a }; };
+  const rgSeg = (cle, L, val, dit) => `<div class="rgl-seg" role="group" aria-label="${dit}">${L.map(x => `<button type="button" class="${x === val ? "on" : ""}" aria-pressed="${x === val}" data-rgc="${cle}" data-v="${x}">${rgNb(x.replace(/ (min|h) ?(avant)?$/, ""))}</button>`).join("")}</div>`;
+  const rgUn = () => `<div class="rgl-seg rgl-un" role="group" aria-label="En euros ou en pourcentage"><button type="button" class="${rgU() === "€" ? "on" : ""}" data-rgu="€">En €</button><button type="button" class="${rgU() === "%" ? "on" : ""}" data-rgu="%">En %</button></div>`;
+  const rgCase = () => `<label class="rgl-case"><input id="rgl-m" value="${rgN()}" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done" aria-label="Ton montant d’acompte" style="width:${String(rgN()).length * .74 + .04}em"><span>${rgU()}</span></label>`;
+  const rgBas = () => { if (!CR.reg.acompte) return `<div class="rgl-t">Si elle annule trop tard ou ne vient pas, tu lui demandes</div>${rgSeg("frais", CHOIX.frais, CR.reg.frais, "Frais")}`;
+    const x = rgEx(); return `<div class="rgl-gros"><button type="button" class="rgl-pm" data-rgp="-5" aria-label="Moins"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>${rgCase()}<button type="button" class="rgl-pm" data-rgp="5" aria-label="Plus"><svg viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button></div>
+      ${rgUn()}<div class="rgl-ex"><div class="rgl-barre"><i style="width:${Math.max(6, x.a / x.prix * 100)}%"></i></div><div class="rgl-2"><span><b>${rgE(x.a)}</b> en réservant</span><span><b>${rgE(x.r)}</b> au salon</span></div><small>Exemple : ${esc(x.nom)} à ${rgE(x.prix)}</small></div>${window.__stripeQuoi ? `<div class="rgl-arg">${__stripeQuoi.lien("Comment je reçois l’argent ?")}</div>` : ""}`; };
+  const rgA = () => `<div class="rgl rgl-a"><div class="rgl-c"><button type="button" class="rgl-sw" data-rgac role="switch" aria-checked="${!!CR.reg.acompte}"><b>Demander un acompte</b><i></i></button><div class="rgl-bas">${rgBas()}</div></div>
+      <div class="rgl-c rgl-l"><div><b>Retard accepté<small>en minutes</small></b>${rgSeg("retard", CHOIX.retard, CR.reg.retard, "Retard accepté, en minutes")}</div><div><b>Annulation gratuite<small>heures avant</small></b>${rgSeg("annulation", CHOIX.annulation, CR.reg.annulation, "Annulation gratuite, heures avant")}</div></div>
+      <p class="rgl-fin">${rgFin()}</p></div>`;
+  const rgFin = () => !CR.reg.acompte ? "" : crDit();
+  const rgMaj = () => { const i = $("#rgl-m", E), z = $(".rgl", E); if (!z) return; if (i && document.activeElement !== i) i.value = rgN(); if (i) i.style.width = (Math.max(1, i.value.length) * .74 + .04) + "em";
+    { const x = rgEx(), b = z.querySelectorAll(".rgl-2 b"); if (b[0]) { b[0].textContent = rgE(x.a); b[1].textContent = rgE(x.r); $(".rgl-barre i", z).style.width = Math.max(6, x.a / x.prix * 100) + "%"; } $(".rgl-fin", z).innerHTML = rgFin(); }
+    crApercu("regles"); };
+  E.addEventListener("input", ev => { if (ev.target.id !== "rgl-m") return; const i = ev.target; i.value = i.value.replace(/\D/g, "").replace(/^0+/, ""); const u = rgU(); if (+i.value > rgMax(u)) i.value = rgMax(u); if (i.value) rgPose(+i.value, u); rgMaj(); });
+  E.addEventListener("focusin", ev => { if (ev.target.id === "rgl-m") { const i = ev.target; setTimeout(() => { try { i.setSelectionRange(0, 9); } catch (e) {} }, 0); } });
+  E.addEventListener("focusout", ev => { if (ev.target.id === "rgl-m") setTimeout(rgMaj, 0); });
+  E.addEventListener("keydown", ev => { if (ev.target.id === "rgl-m" && ev.key === "Enter") { ev.preventDefault(); ev.target.blur(); } });
+  E.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest(".rgl button"); if (!t) return; const d = t.dataset;
+    if ("rgac" in d) { const oui = !CR.reg.acompte; CR.reg = __reglesAcompte(CR.reg, oui);
+      t.setAttribute("aria-checked", oui); const z = $(".rgl-bas", E); z.innerHTML = rgBas(); z.animate && !RM() && z.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" }); return rgMaj(); }
+    if (d.rgp) { const n = rgN(), p = +d.rgp; rgPose(p > 0 ? Math.floor(n / 5) * 5 + 5 : Math.ceil(n / 5) * 5 - 5 || 5, rgU()); return rgMaj(); }
+    if (d.rgu) { if (d.rgu === rgU()) return; rgPose(RG.der[d.rgu], d.rgu); t.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === t)); $(".rgl-case span", E).textContent = d.rgu; const i = $("#rgl-m", E); i.value = rgN(); return rgMaj(); }
+    if (d.rgc) { CR.reg[d.rgc] = d.v; t.parentNode.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === t); x.setAttribute("aria-pressed", x === t); }); crApercu("regles"); } });
   function crRend() { const e = ETS[CR.i], b = CR.b, q = $(".cr-q", E); if (!q) return; ckFerme(false);
     const pc = $(".po-cree", E); if (pc) pc.className = "po po-cree k-" + e.k + (CR.i === ETS.length - 1 ? " sv-attend-tous" : ""); crPrepare();
     $(".cr-prog span", E).textContent = `${CR.i + 1} sur ${ETS.length}`; $(".cr-prog b", E).style.width = ((CR.i + 1) / ETS.length * 100) + "%";
@@ -609,9 +639,7 @@
     if (e.k === "ig") h += champ("cr-v", String(b.insta || "").replace(/^@/, ""), true);
     if (e.k === "avis") h += `<div class="cr-oui"><button class="${CR.avis === "oui" ? "on" : ""}" data-po="cr-avis-oui">Oui, j’en ai</button><button data-po="cr-avis-non">Pas encore</button></div>`
       + (CR.avis === "oui" ? champ("cr-v", b.lienGoogle) + '<p class="cr-note">Sur Google Maps : ouvre ta fiche, touche « Partager », puis « Copier le lien ».</p>' : "");
-    if (e.k === "acompte" || e.k === "regles") h += `<div class="cr-oui"><button class="${CR.reg.acompte ? "on" : ""}" data-po="cr-ac-oui">Oui</button><button class="${CR.reg.acompte ? "" : "on"}" data-po="cr-ac-non">Non</button></div>`
-      + (CR.reg.acompte ? `<div class="sx-rang">${puces("montant", CR.reg.montant, "Combien ?")}${window.__stripeQuoi ? __stripeQuoi.lien("Comment je reçois l’argent ?") : ""}</div>` : "") + (e.k === "regles" ? '<span class="cr-sep"></span>' : "");
-    if (e.k === "regles") h += puces("retard", CR.reg.retard, "Retard accepté") + puces("annulation", CR.reg.annulation, "Annulation gratuite jusqu’à") + (CR.reg.acompte ? `<p class="cr-dit">${crDit()}</p>` : puces("frais", CR.reg.frais, "Si elle annule trop tard ou ne vient pas"));   /* 22/12 (Marie : « les deux lignes, c'est bizarre ») : l'acompte gardé sert de frais, comme dans Réglages (D316) */
+    if (e.k === "regles") h += rgA();
     if (e.k === "avant") h += `<div class="cr-av">${CR.av.map((a, i) => `<button class="${a.on ? "on" : ""}" data-cr-av="${i}"><i></i><span>${esc(a.x)}</span></button>`).join("")}
       <div class="cr-ajout"><input id="cr-av-n" placeholder="Ajouter une phrase à toi" enterkeyhint="done" maxlength="140"><button data-po="cr-av-plus" aria-label="Ajouter"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button></div></div>`;
     h += '<div class="po-err" role="alert"></div>';
@@ -641,7 +669,7 @@
     const hm = ev.target.closest("[data-cr-hm]"); if (hm) { CR.hor.midi = !CR.hor.midi; hm.setAttribute("aria-checked", CR.hor.midi); hm.parentNode.classList.toggle("on", CR.hor.midi); $(".po-err", E).textContent = ""; crApercu("hor");
       if (CR.hor.midi) hm.parentNode.scrollIntoView({ block: "nearest", behavior: RM() ? "auto" : "smooth" }); return; }
     const a = ev.target.closest("[data-cr-av]"); if (a) { const x = CR.av[+a.dataset.crAv]; x.on = !x.on; a.classList.toggle("on", x.on); CR.b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); crApercu("avant"); return; }
-    const c = ev.target.closest("[data-cr-ch]"); if (c) { CR.reg[c.dataset.crCh] = c.dataset.v; c.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === c)); { const d = $(".cr-dit", E); if (d) d.innerHTML = crDit(); } crApercu("regles"); return; }
+    const c = ev.target.closest("[data-cr-ch]"); if (c) { CR.reg[c.dataset.crCh] = c.dataset.v; c.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === c)); crApercu("regles"); return; }
     const d = ev.target.closest("[data-cr-del]"); if (d) { if (ETS[CR.i].k === "photos") { const L = (CR.tete ? [CR.tete] : []).concat(CR.poses); L.splice(+d.dataset.crDel, 1); CR.tete = L[0] || ""; CR.poses = L.slice(1); crRend(); } else { CR.poses.splice(+d.dataset.crDel, 1); crRend(); } return; }
     const hh = ev.target.closest("[data-cr-haut]"); if (hh) { const L = (CR.tete ? [CR.tete] : []).concat(CR.poses), [u] = L.splice(+hh.dataset.crHaut, 1); L.unshift(u); CR.tete = L[0]; CR.poses = L.slice(1); crRend(); } });
   /* les photos : réduites sur le téléphone avant d'être rangées (l'en-tête en 1200 px, les poses en 900 px) */
@@ -905,8 +933,31 @@ html #E .cr-lab{display:block;margin:0 2px 7px;font:500 13.5px Jost,sans-serif;c
 html #E .cr-ch{display:flex;flex-wrap:wrap;gap:7px}
 html #E .cr-ch button{min-height:40px;padding:0 16px;border:0;border-radius:99px;background:#fff;box-shadow:0 0 0 1.5px #DCE3EE;font:inherit;font-size:14.5px;color:#22355B;cursor:pointer;transition:transform .12s}
 html #E .cr-ch button:active{transform:scale(.95)}html #E .cr-ch button.on{background:#22355B;color:#fff;box-shadow:none}
+html #E .po .rgl{color:#22355B;font-family:Jost,sans-serif;text-align:left}
+html body #E .po .rgl button{font-family:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+html #E .po .rgl div,html #E .po .rgl p{box-sizing:border-box}
+html body #E .po .rgl-c{border-radius:22px;background:#fff;padding:4px 16px 14px;box-shadow:0 6px 20px rgba(34,53,91,.06)}
+html body #E .po .rgl-c+.rgl-c{margin-top:10px}
+html body #E .po .rgl-sw{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0;background:none;font-size:16.5px}html body #E .po .rgl-sw b{font-weight:500}
+html body #E .po .rgl-sw i{position:relative;width:50px;height:30px;border-radius:99px;background:#D5DDE9;transition:background .2s}html body #E .po .rgl-sw i::after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(34,53,91,.25);transition:transform .28s cubic-bezier(.32,.72,0,1)}
+html body #E .po .rgl-sw[aria-checked=true] i{background:#22355B}html body #E .po .rgl-sw[aria-checked=true] i::after{transform:translateX(20px)}
+html body #E .po .rgl-gros{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+html body #E .po .rgl-pm{width:46px;height:46px;padding:0;border-radius:50%;background:#E4EFFB;display:grid;place-items:center;transition:transform .12s ease-out}html body #E .po .rgl-pm:active{transform:scale(.92)}html body #E .po .rgl-pm svg{width:20px;height:20px;fill:none;stroke:#22355B;stroke-width:2.2;stroke-linecap:round}
+html body #E .po .rgl-case{display:flex;align-items:baseline;justify-content:center;gap:.12em;font:700 56px/1 LoginailTitre,Jost,sans-serif;letter-spacing:-.03em;color:#22355B;cursor:text}
+html body #E .po .rgl-case input{box-sizing:content-box;min-width:0;height:1.08em!important;min-height:0!important;padding:0!important;margin:0;border:0;border-bottom:3px solid #C8E6FC;border-radius:0;background:none;outline:0;font:inherit!important;letter-spacing:inherit;color:inherit!important;text-align:center;box-shadow:none;-webkit-appearance:none}html body #E .po .rgl-case input:focus{border-color:#22355B}
+html body #E .po .rgl-case span{font-size:.62em}
+html body #E .po .rgl-seg{display:flex;gap:2px;padding:3px;border-radius:14px;background:#EAEFF6}html body #E .po .rgl-seg button{flex:1;min-width:46px;min-height:38px;padding:0 6px;border-radius:11px;background:none;font-size:15.5px;white-space:nowrap;transition:background .16s}html body #E .po .rgl-seg button.on{background:#fff;font-weight:600;box-shadow:0 2px 6px rgba(34,53,91,.14)}
+html body #E .po .rgl-un{width:168px;margin:0 auto}html body #E .po .rgl-un button{min-height:34px}
+html body #E .po .rgl-ex{margin-top:12px}html body #E .po .rgl-barre{height:10px;border-radius:99px;background:#E4EFFB;overflow:hidden}html body #E .po .rgl-barre i{display:block;height:100%;border-radius:99px;background:#22355B;transition:width .35s cubic-bezier(.32,.72,0,1)}
+html body #E .po .rgl-2{display:flex;justify-content:space-between;margin-top:7px;font-size:14.5px}html body #E .po .rgl-2 b{font-weight:600}html body #E .po .rgl-ex small{display:block;margin-top:3px;font-size:13px;color:#5B6475;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #E .po .rgl-t{margin:8px 0 9px;font-size:15px;line-height:1.3;color:#22355B}
+html body #E .po .rgl-arg{text-align:center;margin:0 0 -12px}html body #E .po .rgl-arg button{font-size:14.5px}
+html body #E .po .rgl-l{padding:4px 16px}html body #E .po .rgl-l>div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px}html body #E .po .rgl-l>div>b{font-weight:500;font-size:15.5px;line-height:1.2}html body #E .po .rgl-l small{display:block;font-weight:400;font-size:13px;color:#5B6475;margin-top:2px}html body #E .po .rgl-l .rgl-seg{flex:none}
+html body #E .po .rgl-fin{margin:12px 6px 2px;font-size:14.5px;line-height:1.4;color:#22355B;text-align:center}html body #E .po .rgl-fin b{font-weight:600;color:inherit}
+html #E .po-cree.k-regles .cr-ap{height:min(14vh,118px)}html #E .po .k-regles .cr-s{margin-bottom:10px}
+@media (max-width:340px){html #E .po-cree.k-regles .cr-t{font-size:20px!important}html body #E .po .rgl-c{padding-left:12px;padding-right:12px}html body #E .po .rgl-l>div>b{font-size:14.5px}html body #E .po .rgl-seg button{min-width:38px;font-size:14.5px}html body #E .po .rgl-case{font-size:48px}}
+@media (prefers-reduced-motion:reduce){html body #E .po .rgl *{transition:none!important}}
 html #E .cr-oui+.cr-gr{margin-top:14px}
-html body #E .po .cr-dit{margin:14px 0 2px;padding:11px 14px;border-radius:16px;background:#E8EEF7;font-size:14px;line-height:1.4;color:#22355B;text-align:left}html body #E .po .cr-dit b{font-weight:600;color:inherit}
 html #E .cr-ajout{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-top:1px solid #EEF1F5}
 html #E .cr-ajout input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:15px;color:#1E1C1B;outline:none;padding:6px 0}
 html #E .cr-ajout button{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:#22355B;color:#fff;padding:0;display:grid;place-items:center;cursor:pointer}
@@ -1244,7 +1295,6 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     else if (k === "cr-retour") { if (CR.i > 0) { CR.i--; crRend(); } else { PO.dansAppli = false; squelette(); rendu(); } }
     else if (k === "cr-avis-oui") { CR.avis = "oui"; crRend(); }
     else if (k === "cr-avis-non") { CR.avis = "non"; crOk(true); }
-    else if (k === "cr-ac-oui" || k === "cr-ac-non") { CR.reg = __reglesAcompte(CR.reg, k === "cr-ac-oui"); crRend(); }
     else if (k === "cr-av-plus") crAjoute();
     else if (k === "cr-prestas") { if (window.__ppGuide && window.__ppGuide.prestations) window.__ppGuide.prestations(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }); }
     else if (k === "retour-appli") { clearTimeout(crPrepare.t); crOublie(); PO.dansAppli = false; squelette(); rendu(); }
