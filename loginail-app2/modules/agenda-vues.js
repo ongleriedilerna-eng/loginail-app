@@ -251,7 +251,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     /* 18/12 (Marie : « la pause […] s'affiche pas quand je suis dans Semaine et dans 3 jours […] elle vient de s'afficher ») : les horaires du jour
        sont lus EXACTEMENT comme la vue Jour (pause.js → PS.hor : le site d'abord, le brouillon ensuite). Avant, ici c'était le brouillon d'abord :
        si les deux ne disaient pas la même chose, la pause pouvait être en Jour et pas en Semaine jusqu'à la relecture suivante. */
-    const pz = (j, i) => { try { if (!window.PS) return ""; const h = PS.hor(j) || HOR[W(j)]; if (!h || PS.fixe(j) == null || !PS.regleJ(h, j)) return "";
+    const pz = (j, i) => { try { if (!window.PS) return ""; const h = PS.hor(j) || HOR[W(j)]; if (PS.fixe(j) == null || !PS.regleJ(h, j)) return "";   /* 22/12 : aussi un jour de repos (h vide) */
       const R = R7[i].filter(x => !x.entier).map(x => [x.a, x.b]), p = PS.place(h, j, R, PS.score1h(h, R, j)); if (!p) return "";
       const a = Math.max(A, p[0]), b = Math.min(B, p[1]); if (b - a < 15) return "";
       const d0 = new Date(); d0.setHours(0, 0, 0, 0);   /* les jours à venir : la bande glisse au doigt (pause-souple.js) */

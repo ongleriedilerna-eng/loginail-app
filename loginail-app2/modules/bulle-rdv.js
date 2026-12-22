@@ -31,7 +31,7 @@
 #E .bl-in{padding:6px 0}
 #E .bl-tete{display:flex;align-items:center;gap:10px;padding:12px 12px 6px 22px}
 #E .bl-tete>div{flex:1;min-width:0}
-#E .bl-tete b{display:block;font:600 15px/1.25 "General Sans",LoginailTitre,Jost,sans-serif;color:#6B778C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#E .bl-tete b{display:block;padding-bottom:4px;margin-bottom:-4px;font:600 15px/1.25 "General Sans",LoginailTitre,Jost,sans-serif;color:#6B778C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .bl-tete small{display:block;margin-top:2px;font:400 13.5px/1.3 Jost,sans-serif;color:#6B778C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #E .bl-x{position:relative;width:32px;height:32px;flex:none;margin:0;padding:0;border:0;border-radius:50%;background:rgba(28,43,75,.07);display:grid;place-items:center;color:var(--n9-nuit,#1C2B4B);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
 #E .bl-x::before{content:"";position:absolute;inset:-6px}

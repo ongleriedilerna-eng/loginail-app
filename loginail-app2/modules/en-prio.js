@@ -13,6 +13,10 @@
   const cle = d => new Date(d).getTime();
   const dateDe = (j, m) => { const d = new Date(j); d.setHours(0, m, 0, 0); return d; };
   const message = t => { if (typeof dit === "function") dit(t); };
+  /* 22/12 (Marie : « tu écris visible en premier sur le site […] je mets pas cliente parce que je peux avoir des hommes ») */
+  const MOT = "Visible en premier sur ton site";
+  /* 22/12 (Marie) : « En prio » ne sert que si on peut réserver sur son site (site en ligne, réservation pas coupée) */
+  const sert = () => typeof S !== "undefined" && !!S.site && !(window.__resaCoupee && window.__resaCoupee());
   let SET = new Set(), QUI = null;
 
   async function charge() {
@@ -41,7 +45,7 @@
     const k = cle(d), on = !SET.has(k);
     on ? SET.add(k) : SET.delete(k); peint(b, on);
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
-    if (DEMO()) { gardeDemo(); return message(on ? "En prio : tes clientes la voient en premier" : "Plus en prio"); }
+    if (DEMO()) { gardeDemo(); return message(on ? MOT : "Plus en prio"); }
     b.disabled = true;
     let r;
     try { r = on ? await sb.from("heures_prio").insert({ debut: d.toISOString() }) : await sb.from("heures_prio").delete().eq("debut", d.toISOString()); }
@@ -51,10 +55,10 @@
       on ? SET.delete(k) : SET.add(k); peint(b, !on);
       return message(r.error.message === "trop" ? "Tu as déjà beaucoup d’heures en prio. Enlèves-en une." : "Ça ne s’est pas enregistré. Réessaie.");
     }
-    message(on ? "En prio : tes clientes la voient en premier" : "Plus en prio");
+    message(on ? MOT : "Plus en prio");
   }
 
-  window.EnPrio = { est, touche, charge };
+  window.EnPrio = { est, touche, charge, sert };
   /* l'heure change dans les 4 boutons du quart d'heure : la tuile suit */
   document.addEventListener("click", e => { if (e.target.closest && e.target.closest('[data-s5="quart"]')) setTimeout(maj, 0); }, true);   /* en capture : le toucher du quart d'heure est arrêté plus loin (suite.js) */
   /* au démarrage (dès que la pro est connectée), et quand l'appli revient devant (heures mises sur un autre appareil) */

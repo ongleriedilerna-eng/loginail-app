@@ -92,8 +92,14 @@
      Le site (resa-simu.js) et le serveur (sql/62) lisent déjà n'importe quelle minute posée à la main. */
   PS.quart = 15;
   /* la règle de CE jour : la pause habituelle, ou celle posée à la main avec sa durée ; null = pas de pause ce jour-là */
+  /* 22/12 (Marie : « je bosse pas le samedi normalement, sauf que ce jour-là, j'ai décidé de bosser », et pas de « Pause ») : un jour de repos
+     habituel n'a pas d'horaires (h vide) : la pause qu'ELLE y pose compte quand même, dans les heures de sa semaine (la plus tôt, la plus tard),
+     élargies à la pause elle-même. Rien ne change pour le site : ce jour-là, il ne propose toujours aucune heure. */
+  const ferme = h => !(h && h.d && h.f);
+  PS.semaine = () => { let a = 1440, b = 0; [].concat(site().horaires || donnees().horaires || []).forEach(h => { if (ferme(h)) return; a = Math.min(a, mn(h.d) ?? a); b = Math.max(b, mn(h.f) ?? b); });
+    return b > a ? [a, b] : [480, 1200]; };
   PS.regleJ = (h, j) => { const o = j ? PS.jourP(j) : null; if (o && o.non) return null;
-    if (o && o.z && h && h.d && h.f) { const ouv = mn(h.d) ?? 0, fer = mn(h.f) ?? 1440; return { pd: o.s, pf: o.s + o.z, z: o.z, w0: o.s, w1: o.s + o.z, ouv, fer, main: true }; }
+    if (o && o.z) { const w = ferme(h) ? PS.semaine() : null, ouv = w ? Math.min(w[0], o.s) : mn(h.d) ?? 0, fer = w ? Math.max(w[1], o.s + o.z) : mn(h.f) ?? 1440; return { pd: o.s, pf: o.s + o.z, z: o.z, w0: o.s, w1: o.s + o.z, ouv, fer, main: true }; }
     return PS.regle(h); };
   PS.libres = (h, R, j) => { const g = PS.regleJ(h, j); if (!g) return []; const L = [];
     for (let s = Math.ceil(g.ouv / PS.quart) * PS.quart; s + g.z <= g.fer; s += PS.quart) if (!touche(s, g.z, R || [])) L.push(s); return L; };
@@ -204,10 +210,14 @@
     G.b.classList.toggle("ps-sur", !P);
     G.b.innerHTML = P ? PS.texte(P[0], P[0] + P[1], true) : "<b>Plus de place libre</b><small>lâche, elle reste où elle était</small>";
   }, { capture: true, passive: false });
+  /* 22/12 : la fenêtre « Ta pause » s'ouvre dès que le doigt se lève ; le clic du MÊME toucher tombait alors sur le voile et la refermait aussitôt
+     (moteur Safari, vue Jour, tous les jours). Ce clic-là, et lui seul, est avalé. */
+  let AVALE = 0;
+  addEventListener("click", e => { if (!AVALE) return; const t = Date.now() - AVALE; AVALE = 0; if (t < 450) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   const lache = e => {
     if (!G || e.pointerId !== G.id) return; clearTimeout(G.tm); finTenue(); const g = G; G = null; e.stopPropagation(); if (g.tenu) GI(null);
     /* 15/12 nuit : un simple toucher (lâché avant 0,4 s) ouvre « Ta pause » ; le clic qui suit est avalé (PS.glisseA) */
-    if (!g.tenu) { PS.glisseA = Date.now(); if (e.type === "pointerup" && PS.feuillePause) PS.feuillePause(S.jour); return; }
+    if (!g.tenu) { PS.glisseA = Date.now(); if (e.type === "pointerup" && PS.feuillePause) { AVALE = Date.now(); PS.feuillePause(S.jour); } return; }
     PS.glisseA = Date.now();
     g.b.classList.remove("ps-tenu", "ps-sur"); g.b.classList.add("ps-va");
     if (!g.bouge) { vd("lache"); return; }   /* tenue puis lâchée sur place : elle se repose, rien ne change */
@@ -376,7 +386,9 @@ html body #E#E .feuille .btn.pz-ok{display:block;width:100%;margin-top:14px!impo
      21/12 (Marie : « même si j'ai personne après, si je clique dessus je veux que ça propose une pause, quitte à ce que ce soit jusqu'à la
      fin de la journée ») : touchée APRÈS la fermeture (19 h pour un salon qui ferme à 18 h), elle va jusqu'à minuit (comme « Bloquer »),
      au lieu de « Pas la place : ce moment est déjà pris ». */
-  const finJ = (j, s) => { const h = PS.hor(j), f = PS.mn(h && h.f); return f != null && f > s ? f : 1440; };
+  /* 22/12 : un jour de repos habituel (pas d'horaires), le tour complet va jusqu'à la fermeture la plus tardive de sa semaine */
+  const repos = j => { const h = PS.hor(j); return !(h && h.d && h.f); };
+  const finJ = (j, s) => { const h = PS.hor(j), f = repos(j) ? PS.semaine()[1] : PS.mn(h.f); return f != null && f > s ? f : 1440; };
   const limite = (j, s) => {
     const d0 = new Date(j); d0.setHours(0, 0, 0, 0); const k = d0.toDateString(), f0 = finJ(j, s), apresFerme = f0 === 1440;
     let fin = f0, qui = null;
@@ -386,7 +398,7 @@ html body #E#E .feuille .btn.pz-ok{display:block;width:100%;margin-top:14px!impo
     const z = Math.max(0, fin - s);
     const nom = qui ? (qui.cliente_id ? esc(String(nomRdv(qui)).split(" ")[0]) : esc(String(qui.titre || "ton rendez-vous").split(" — ")[0])) : "";
     const hf = hm(fin).replace(/ /g, "\u00a0");   /* 21/12 : « 18 h » jamais coupé sur deux lignes */
-    return { z, fin, txt: qui ? `jusqu’à <b>${nom}</b>, ${hf}` : apresFerme ? "jusqu’à la fin de la journée" : `jusqu’à la fermeture, ${hf}`, qui };
+    return { z, fin, txt: qui ? `jusqu’à <b>${nom}</b>, ${hf}` : apresFerme ? "jusqu’à la fin de la journée" : repos(j) ? `jusqu’à ${hf}` : `jusqu’à la fermeture, ${hf}`, qui };
   };
   let D = null;   /* le cadran ouvert : { pas[], ang[], i, a, L } */
   const cadranHTML = () => `<div class="pz-cad" role="slider" tabindex="0" aria-label="Durée de ta pause">

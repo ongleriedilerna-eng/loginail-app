@@ -34,7 +34,7 @@
 
   /* ---------- la pause du jour : la même que le Planning et « Partager mes dispos » (pause-souple.js) ; rien si elle n'existe pas ce jour-là ---------- */
   function pauseDu(d) {
-    try { if (!window.PS) return null; const h = PS.hor(d); if (!h || !PS.regleJ(h, d)) return null;
+    try { if (!window.PS) return null; const h = PS.hor(d); if (!PS.regleJ(h, d)) return null;   /* 22/12 : aussi un jour de repos (h vide) */
       const R = PS.occ(d), p = PS.place(h, d, R, PS.score1h(h, R, d)); return p && p[1] > p[0] ? { a: p[0], b: p[1] } : null; } catch (e) { return null; }
   }
 
@@ -131,7 +131,7 @@ ${A}.ar-tete{position:sticky;top:0;z-index:5;padding:22px 64px 12px;text-align:c
 ${A}.ar-tete::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;background:linear-gradient(var(--n9-fond,#EEF3F8),transparent);pointer-events:none;opacity:0;transition:opacity .2s ease}
 ${A}.ar-f.ar-defile .ar-tete::after{opacity:1}
 ${A}.ar-gr{position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(28,43,75,.18)}
-${A}.ar-tete h3{margin:0;font:700 22px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.015em;color:var(--n9-nuit,#1C2B4B);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${A}.ar-tete h3{margin:0 0 -6px;padding-bottom:6px;font:700 22px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.015em;color:var(--n9-nuit,#1C2B4B);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${A}.ar-tete p{margin:3px 0 0;font:400 14.5px/1.3 Jost,sans-serif;color:var(--n9-gris,#6E7A8E)}
 ${A}.ar-x{position:absolute;right:16px;top:20px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:#fff;color:var(--n9-nuit,#1C2B4B);display:grid;place-items:center;box-shadow:0 1px 2px rgba(28,43,75,.06);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .45s cubic-bezier(.2,.9,.25,1)}
 ${A}.ar-x:active{transform:scale(.92);transition:transform .1s ease-out}

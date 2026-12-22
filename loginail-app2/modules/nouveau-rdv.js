@@ -1565,7 +1565,7 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-qui{display:flex;align-items:flex-start;gap:12px;width:100%;padding:2px;border:0;background:none;text-align:left;color:var(--n9-nuit,#1C2B4B);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .1s ease-out}
 #E .nr-qui:active{opacity:.55}
 #E .nr-qui .t{flex:1;min-width:0}
-#E .nr-nomg{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font:700 30px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;color:var(--n9-nuit,#1C2B4B)}
+#E .nr-nomg{padding-bottom:6px;margin-bottom:-6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font:700 30px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;color:var(--n9-nuit,#1C2B4B)}
 #E .nr-qui small{display:block;margin-top:4px;font:400 14px/1.35 Jost,sans-serif;color:var(--n9-gris,#6B7588)}
 #E .nr-chg{flex:none;margin-top:12px;font:500 15px Jost,sans-serif;color:var(--n9-bleu,#2F4C7A)}
 #E .nr-lg{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 16px;border:0;border-radius:18px;background:#fff!important;box-shadow:0 1px 2px rgba(28,43,75,.04);text-align:left;color:var(--n9-nuit,#1C2B4B);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out,background-color .1s ease-out}
