@@ -4,7 +4,7 @@
    · on attrape le soleil et on le fait glisser : l'heure, le prénom et la prestation changent sous le doigt ; dans un trou : la pause, le rendez-vous perso, ou « Libre » (la vérité de l'agenda) ;
    · toucher un morceau de l'arc y emmène le soleil ; toucher le reste de la carte ouvre « Heure par heure » (accueil-recap.js, D333), où l'on touche une cliente pour l'appeler ou lui écrire.
    À l'arrivée, UNE fois par ouverture de l'appli et seulement quand la carte se voit : le soleil fait la journée puis revient au matin. « Réduire les animations » : il ne bouge que sous le doigt.
-   Appelé par accueil-parties.js (window.__demainSoleil) ; sans ce fichier, l'ancienne carte revient. Couleurs de l'appli (--n9-…), pour toutes les pros. */
+   Appelé par accueil-parties.js (window.__demainSoleil) ; sans ce fichier, l'ancienne carte revient. 23/12 (Marie : « en bleu ciel ») : carte CLAIRE, de la couleur de l'appli de chaque pro (--n9-ciel) ; l'arc est foncé d'un cran pour se voir avec les couleurs douces. */
 (function () {
   const NB = "\u00a0", MIN = 60000;
   const doux = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -101,28 +101,28 @@
 
   const A = 'html body #E .vue[data-p="acc"]', st = document.createElement("style"); st.id = "demain-soleil-css";
   st.textContent = `
-${A} .ap-carte:has(.ds){background:linear-gradient(180deg,var(--n9-nuit),var(--n9-bleu));background:linear-gradient(180deg,var(--n9-nuit),color-mix(in srgb,var(--n9-nuit) 35%,var(--n9-bleu)));padding:20px 18px 16px;color:#fff}
+${A} .ap-carte:has(.ds){background:var(--n9-ciel);background:linear-gradient(180deg,var(--n9-ciel),color-mix(in srgb,var(--n9-ciel) 45%,#fff));padding:20px 18px 16px;color:var(--n9-nuit)}
 html body #E#E .vue[data-p="acc"] .ap-carte.ap-tap:has(.ds-tient,.ds-t:active,.ds-sol:active){transform:none!important;opacity:1!important;filter:none!important}
 ${A} .ds{position:relative;max-width:340px;margin:0 auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 ${A} .ds svg{display:block;width:100%;overflow:visible}
-${A} .ds-f{fill:none;stroke:#fff;stroke-opacity:.3;stroke-width:3;stroke-dasharray:.1 9;stroke-linecap:round}
-${A} .ds-s{fill:none;stroke:var(--n9-ciel);stroke-width:11;stroke-linecap:round;opacity:.8;transition:opacity .2s ease-out}
-${A} .ds-choix .ds-s{opacity:.5}${A} .ds .ds-s:is(.on,.la){opacity:1}
+${A} .ds-f{fill:none;stroke:var(--n9-nuit);stroke-opacity:.35;stroke-width:3;stroke-dasharray:.1 9;stroke-linecap:round}
+${A} .ds-s{fill:none;stroke:var(--n9-bleu);stroke:color-mix(in srgb,var(--n9-bleu) 72%,var(--n9-nuit));stroke-width:11;stroke-linecap:round;opacity:.94;transition:opacity .2s ease-out}
+${A} .ds-choix .ds-s{opacity:.38}${A} .ds .ds-s:is(.on,.la){opacity:1}
 ${A} .ds-t{fill:none;stroke:transparent;stroke-width:44;pointer-events:stroke;cursor:pointer}
 ${A} .ds-sol{cursor:grab;touch-action:none}${A} .ds-m{fill:transparent;touch-action:none}
-${A} .ds-o{fill:#fff;transition:r .2s ease-out}${A} .ds-halo{fill:#fff;opacity:.22;transition:opacity .2s ease-out,r .2s ease-out}
-${A} .ds-tient .ds-sol{cursor:grabbing}${A} .ds-tient .ds-o{r:17px}${A} .ds-tient .ds-halo{r:32px;opacity:.3}
+${A} .ds-o{fill:#fff;filter:drop-shadow(0 2px 5px rgba(28,43,75,.35));transition:r .2s ease-out}${A} .ds-halo{fill:#fff;opacity:.55;transition:opacity .2s ease-out,r .2s ease-out}
+${A} .ds-tient .ds-sol{cursor:grabbing}${A} .ds-tient .ds-o{r:17px}${A} .ds-tient .ds-halo{r:32px;opacity:.65}
 ${A} .ds-tx{position:absolute;left:14%;right:14%;top:27%;bottom:20px;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none}
 ${A} .ds-r{max-width:100%}
-${A} .ds-r b{display:block;font:700 27px/1.14 LoginailTitre,Jost,sans-serif;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+${A} .ds-r b{display:block;font:700 27px/1.14 LoginailTitre,Jost,sans-serif;letter-spacing:-.03em;color:var(--n9-nuit);white-space:nowrap}
 ${A} .ds-long .ds-r b,${A} .ds .ds-vide b{font-size:21px;line-height:1.2}
-${A} .ds-r p{margin:8px 0 0;font:400 14px/1.25 Jost,sans-serif;color:#fff;opacity:.88}
+${A} .ds-r p{margin:8px 0 0;font:400 14px/1.25 Jost,sans-serif;color:var(--n9-nuit);opacity:.88}
 ${A} .ds .ds-un b{font-size:34px;line-height:1.05}
-${A} .ds-r strong{display:block;margin-top:5px;font:500 18px/1.2 Jost,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${A} .ds-r strong{display:block;margin-top:5px;font:500 18px/1.2 Jost,sans-serif;color:var(--n9-nuit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 ${A} .ds-un p{margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-${A} .ds-bouts{display:flex;justify-content:space-between;font:400 13px/1.2 Jost,sans-serif;color:#fff;opacity:.88;margin-top:2px}
+${A} .ds-bouts{display:flex;justify-content:space-between;font:400 13px/1.2 Jost,sans-serif;color:var(--n9-nuit);opacity:.88;margin-top:2px}
 ${A} .ds-bouts span{width:52px;text-align:center;white-space:nowrap}
-${A} .ap-carte:has(.ds) .nt-carte{background:rgba(255,255,255,.14)!important;margin-top:14px}${A} .ap-carte:has(.ds) .nt-carte,${A} .ap-carte:has(.ds) .nt-carte *{color:#fff!important}
+${A} .ap-carte:has(.ds) .nt-carte{background:rgba(255,255,255,.6)!important;margin-top:14px}${A} .ap-carte:has(.ds) .nt-carte,${A} .ap-carte:has(.ds) .nt-carte *{color:var(--n9-nuit)!important}
 @media (max-width:359px){${A} .ds-r b{font-size:22px}${A} .ds-long .ds-r b,${A} .ds .ds-vide b{font-size:17px}${A} .ds .ds-un b{font-size:27px}${A} .ds-r p{font-size:13px;margin-top:5px}${A} .ds-un p{margin-top:1px;-webkit-line-clamp:1}${A} .ds-r strong{font-size:16px;margin-top:3px}}
 @media (prefers-reduced-motion:reduce){${A} .ds-o,${A} .ds-halo,${A} .ds-s{transition:none}}
 `;
