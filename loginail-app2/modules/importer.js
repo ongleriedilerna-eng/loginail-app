@@ -280,6 +280,8 @@
      Importer › « Les écrire à la main » : une ligne par cliente, Prénom | Nom | Téléphone, rien d'autre.
      - « suivant » du clavier (ou les flèches au-dessus du clavier de l'iPhone) = la case d'après ; après le téléphone, la ligne d'après ;
      - le clavier des chiffres de l'iPhone n'a pas de touche « suivant » : un numéro français complet (10 chiffres) passe tout seul à la ligne d'après ;
+     - 22/12 (Marie : une fille l'a essayé, « elle n'a pas eu l'idée d'appuyer sur la flèche ») : un gros bouton JUSTE AU-DESSUS du clavier dit la suite
+       (« Suivant : son nom », « Suivant : son téléphone », « Cliente suivante »), puis « J'ai fini » ; la liste défile dans sa carte, le bouton ne bouge jamais ;
      - il y a toujours une ligne vide en bas ; une ligne vidée disparaît ;
      - ce qui est écrit est gardé (fenêtre fermée, appli quittée) jusqu'à « Ajouter » ;
      - « Ajouter » = le même contrôle que l'import (doublons, numéros fixes ou illisibles, même nom). Pour tous les salons, toutes les couleurs.
@@ -288,7 +290,11 @@
   const stM = document.createElement("style");
   stM.textContent = `
 html body #E .feuille .im-main .v9s-tete p{margin-top:2px}
-html body #E .im-tab{margin:14px 16px 0;background:#fff;border-radius:18px;overflow:hidden}
+html body #E .im-tab{margin:14px 16px 0;background:#fff;border-radius:18px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
+html body #E .im-tab::-webkit-scrollbar{display:none}
+html body #E .im-main .im-ok{touch-action:manipulation}
+html body #E#E#E .feuille .im-main .btn.im-ok.im-fini{background:#fff!important;background-image:none!important;color:var(--n9-nuit,#1C2B4B)!important;-webkit-text-fill-color:currentColor}
+html body #E .im-main.im-ecrit .imp-bilan{display:none}
 html body #E .im-l{display:grid;grid-template-columns:1fr 1fr 1.32fr;position:relative}
 html body #E .im-l+.im-l::before{content:"";position:absolute;left:14px;right:0;top:0;height:.5px;background:var(--n9-trait,rgba(31,43,64,.08));transform:scaleY(1)}
 html body #E .im-l input{all:unset;box-sizing:border-box;min-width:0;width:100%;height:50px;padding:0 10px 0 14px;font:400 16px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);-webkit-text-fill-color:currentColor;background:transparent;transition:background .15s ease-out;cursor:text}
@@ -300,6 +306,7 @@ html body #E .im-l.im-neuve{animation:im-neuve .22s cubic-bezier(.2,.9,.3,1)}
 @keyframes im-neuve{from{opacity:0;transform:translateY(-6px)}}
 html body #E .im-main .imp-bilan{margin:10px 20px 0}
 html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 16px 0}
+@media (max-height:600px){html body #E .im-tab{margin-top:4px}html body #E .im-main .im-ok{margin-top:8px}}
 @media (max-width:350px){html body #E .im-l{grid-template-columns:1fr 1fr 1.5fr}html body #E .im-l input{padding:0 6px 0 10px}html body #E .im-l input+input{padding-left:7px}}
 @media (prefers-reduced-motion:reduce){html body #E .im-l.im-neuve{animation:none}}`;
   document.head.appendChild(stM);
@@ -324,12 +331,42 @@ html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 1
     if (!der || !vide(valeurs(der))) { z.querySelector(".im-tab").insertAdjacentHTML("beforeend", ligneM()); const n = z.querySelector(".im-l:last-child"); if (der) n.classList.add("im-neuve"); }
     const b = z.querySelector(".im-ok"), texte = texteM(), r = prepare(texte, S.clientes || []), n = r.ajouts.length;
     let bil = z.querySelector(".imp-bilan");
-    if (!bil) { bil = document.createElement("div"); bil.className = "imp-bilan"; bil.setAttribute("aria-live", "polite"); b.before(bil); }
+    if (!bil) { bil = document.createElement("div"); bil.className = "imp-bilan"; bil.setAttribute("aria-live", "polite"); b.after(bil); }
     const ouvert = !!bil.querySelector("details[open]");
     bil.innerHTML = (r.deja ? `<div>${r.deja} déjà dans ta liste ou en double</div>` : "")
       + (r.verif.length ? `<details${ouvert ? " open" : ""}><summary>${r.verif.length} à vérifier · voir</summary><ul class="imp-liste">${liste(r.verif)}</ul></details>` : "");
-    b.disabled = !texte.trim();
-    b.textContent = n ? `Ajouter ${pluriel(n, "cliente")}` : "Ajouter";
+    etatM(n, !!texte.trim());
+  }
+
+  /* le bouton dit toujours la suite. Clavier ouvert : la case d'après ; ligne du bas encore vide : « J'ai fini » (range le clavier, n'ajoute rien :
+     un doigt parti trop vite après le numéro ne risque rien) ; clavier fermé : « Ajouter 4 clientes ». */
+  function etatM(n, ecrites) {
+    const z = zoneM(), b = z.querySelector(".im-ok"), i = document.activeElement, l = i && i.closest && z.contains(i) && i.closest(".im-l");
+    const bas = l && l === lignesM().pop() && vide(valeurs(l));
+    const suite = { p: "Suivant : son nom", n: "Suivant : son téléphone", t: "Cliente suivante" };
+    z.classList.toggle("im-ecrit", !!l); caleM(!!l); if (l) montreM(i);   /* « à vérifier » seulement quand elle a fini d'écrire */
+    b.dataset.fait = l ? (bas && ecrites ? "fini" : "suite") : "ajoute";
+    b.classList.toggle("im-fini", b.dataset.fait === "fini");
+    b.disabled = l ? !!bas && !ecrites : !ecrites;
+    const mot = l ? (bas && ecrites ? "J’ai fini" : suite[i.dataset.k]) : n ? `Ajouter ${pluriel(n, "cliente")}` : "Ajouter";
+    if (b.textContent !== mot) b.textContent = mot;
+    const p = z.querySelector(".v9s-tete p"), dit = bas && ecrites ? "Une autre ? Écris son prénom" : "Une ligne par cliente";
+    if (p.textContent !== dit) p.textContent = dit;
+  }
+
+  /* la carte s'arrête assez haut pour que le bouton reste au-dessus du clavier (380 px avec sa barre « OK », 304 sur un petit iPhone) */
+  function caleM(ecrit) {
+    const z = zoneM(); if (!z) return;
+    const f = z.closest(".feuille"), t = z.querySelector(".im-tab"), H = E.clientHeight, clav = !ecrit ? 60 : H > 740 ? 380 : 304;   /* clavier rangé : toute la liste se voit */
+    let y = 0; for (let e = t; e && e !== f; e = e.offsetParent) y += e.offsetTop;   /* sa place dans la fenêtre, même pendant qu'elle monte */
+    t.style.maxHeight = Math.max(50, H - clav - (f ? f.offsetTop : 0) - y - 14 - 52 - 8) + "px";
+  }
+  /* la ligne où elle écrit est toujours visible dans la carte */
+  function montreM(i) {
+    const t = i.closest(".im-tab"), l = i.closest(".im-l"); if (!t || !l) return;
+    const h = l.offsetTop - t.offsetTop, a = l.offsetParent === t ? l.offsetTop : h;
+    if (a + l.offsetHeight > t.scrollTop + t.clientHeight) t.scrollTop = a + l.offsetHeight - t.clientHeight;
+    else if (a < t.scrollTop) t.scrollTop = a;
   }
 
   /* une ligne vidée (pas celle du bas) disparaît quand on la quitte */
@@ -354,7 +391,7 @@ html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 1
       + `<button class="btn im-ok" type="button" disabled>Ajouter</button></div>`);
     compteM();
     /* le clavier s'ouvre tout de suite (encore dans le toucher, sinon l'iPhone refuse) */
-    const p = lignesM().pop(); if (p) p.querySelector('[data-k="p"]').focus({ preventScroll: true });
+    const p = lignesM().pop(); if (p) p.querySelector("input").focus({ preventScroll: true });
   };
 
   addEventListener("input", e => {
@@ -376,8 +413,10 @@ html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 1
   }, true);
 
   addEventListener("focusin", e => {
-    if (e.target.closest && e.target.closest(".fc .im-main .im-l")) { e.target.dataset.ch = e.target.value.replace(/\D/g, ""); setTimeout(range, 0); }
+    if (e.target.closest && e.target.closest(".fc .im-main .im-l")) { e.target.dataset.ch = e.target.value.replace(/\D/g, ""); montreM(e.target); setTimeout(() => { range(); compteM(); }, 0); }
   }, true);
+  /* toucher le bouton ne retire pas le curseur de la case : le clavier reste ouvert */
+  addEventListener("mousedown", e => { if (e.target.closest && e.target.closest(".fc .im-main .im-ok")) e.preventDefault(); }, true);
   addEventListener("focusout", e => {
     const i = e.target; if (!i.closest || !i.closest(".fc .im-main .im-l")) return;
     if (i.dataset.k === "t" && i.value.trim() && numero(i.value)) i.value = numero(i.value);
@@ -389,6 +428,9 @@ html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 1
     const b = e.target.closest && e.target.closest(".fc .im-main .im-ok"); if (!b) return;
     e.stopPropagation(); e.preventDefault();
     if (b.disabled) return;
+    const i = document.activeElement;
+    if (b.dataset.fait !== "ajoute") { if (b.dataset.fait === "fini") { b.dataset.t = Date.now(); if (i) i.blur(); } else if (i && i.closest(".im-l")) suivante(i); return; }
+    if (Date.now() - (b.dataset.t || 0) < 450) return;   /* deux touchers trop rapides sur « J'ai fini » n'ajoutent rien */
     ajoute(texteM(), b, () => { try { localStorage.removeItem(MAIN); } catch (x) {} const z = zoneM(); if (z) { z.querySelector(".im-tab").innerHTML = ""; compteM(); } });
   }, true);
 })();

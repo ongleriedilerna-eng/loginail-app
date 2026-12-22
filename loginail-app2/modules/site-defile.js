@@ -42,12 +42,16 @@
   const PLACES = [[-.55, -.3, .36, -14], [.56, -.04, .32, 12], [-.5, .3, .3, 9]];
   /* L'appli REDESSINE « Mon site » à chaque changement d'onglet et à chaque rendu() : ce qui doit durer est ici, pas dans l'écran.
      touche : elle a déjà fait glisser pendant cette ouverture de l'appli (on n'avance plus tout seul) · ici : le look resté devant (on le retrouve en revenant)
-     · deja : l'écran a déjà été montré une fois (l'arrivée ne se rejoue pas, rien ne clignote quand l'appli redessine) */
+     · deja : l'écran a déjà été montré une fois (« Lequel te ressemble ? » et « Mon site » avec un site : l'arrivée ne s'y rejoue pas) */
   /* 22/12 (retour de Lylian) : la même rangée sert aussi à « Mon site » quand elle A un site mais pas Loginail Plus (site-a-toi.js), avec SON site dans chaque
      carte. o = { sel (où est la rangée), looks (les cartes : { n, s, v, c }), avance (seule, avant le 1er toucher), devant(l, R) (celui de devant change),
      va(R, l) (toucher celui de devant), repos(R, i) (la rangée vient de s'arrêter), touche, ici, deja, auto, courant } */
-  const BASE = { sel: ".po.sf", looks: LOOKS, avance: true, devant: l => { window.__siteLook = l.n; }, va: R => { const b = R.querySelector('.po-btn[data-po="site-creer"]'); if (b) b.click(); }, touche: false, ici: 0, deja: false, auto: 0, courant: null };
+  const BASE = { sel: ".po.sf", looks: LOOKS, avance: true, devant: l => { window.__siteLook = l.n; }, va: R => { const b = R.querySelector('.po-btn[data-po="site-creer"]'); if (b) b.click(); }, touche: false, ici: 0, deja: false, auto: 0, courant: null, arrive: true, entre: true, mvt: null };
   const rangees = [BASE];
+  /* 22/12 soir (Marie : « je voulais que ça glisse, tu me l'as pas mise ») : l'arrivée ne se jouait qu'UNE fois par ouverture de l'appli ; en revenant sur l'onglet, tout était déjà posé,
+     et figé pour de bon une fois touché. Maintenant elle se joue à CHAQUE fois qu'elle arrive sur « Mon site » (arrive), et elle se pose sur le look laissé devant.
+     entre : elle vient d'un autre onglet · mvt : le mouvement en cours, repris là où il en est si l'appli redessine l'écran au milieu (avant : il sautait à la fin). */
+  new MutationObserver(() => { if (typeof S !== "undefined" && S.onglet !== "si") { BASE.entre = true; BASE.mvt = null; } }).observe(E, { childList: true, subtree: true });
   addEventListener("resize", () => rangees.forEach(o => { if (o.courant) o.courant(); }));
 
   const scene = () => `<div class="sd-scene sf-scene"><div class="sf-deck" role="group" aria-label="Les looks tout prêts, à faire glisser">${
@@ -63,10 +67,11 @@
     const deck = aMonter(o), R = deck && deck.closest(".sf"); if (!deck) return; deck.dataset.ok = "1";
     const L = o.looks, N = L.length, tour = d => ((d % N) + N + N / 2) % N - N / 2;   /* l'écart le plus court entre deux looks, quand on tourne en rond */
     const C = [...deck.querySelectorAll(".sf-c")], A = [...R.querySelectorAll(".sf-amb img")], CH = [...deck.querySelectorAll(".sf-ch")], nom = deck.querySelector(".sf-nom span");
-    const neuf = !o.deja; o.deja = true; clearInterval(o.auto);
+    const neuf = o.arrive ? o.entre : !o.deja; o.deja = true; o.entre = false; clearInterval(o.auto);
+    const M = !neuf && o.arrive && !doux.matches && o.mvt && performance.now() - o.mvt.t < 1000 ? o.mvt : null; o.mvt = null;
     /* À GARDER (Marie, 22/12 : « il est pas figé […] cet effet-là, je veux vraiment qu'il reste », D391) : à l'ouverture de « Mon site », la rangée arrive en glissant
        (Tropical holo, puis elle se pose sur Gelée rose), puis elle avance toute seule. Ne pas l'enlever, ne pas le raccourcir, pas de fondu à la place. */
-    let p = neuf && !doux.matches ? o.ici - 0.9 : o.ici, v = 0, cible = o.ici, raf = 0, G = null, devant = -1, RES = .62, AMO = 1;
+    let p = M ? M.p : neuf && !doux.matches ? o.ici - 0.9 : o.ici, v = 0, cible = o.ici, raf = 0, G = null, devant = -1, RES = .62, AMO = 1;
     let cw = 200, ch = 430, pas = 100;
     const vivant = () => deck.isConnected, FV = A.map(() => null), CV = C.map(() => null), CZ = C.map(() => null), CO = C.map(() => null);   /* ce qui est déjà écrit : on ne réécrit que ce qui change */
     /* les tailles : lues une fois (et quand l'écran change), jamais à chaque image */
@@ -104,10 +109,10 @@
       const img = t => { if (!vivant()) { raf = 0; return; } let dt = t0 ? Math.min(.1, Math.max(.001, (t - t0) / 1000)) : 1 / 60; t0 = t;
         /* le ressort avance au vrai temps, par petits pas : sur un téléphone qui rame un instant, il saute des images mais ne ralentit pas */
         for (const w = 2 * Math.PI / RES; dt > 0; dt -= 1 / 120) { const h = Math.min(dt, 1 / 120); v += (-w * w * (p - cible) - 2 * AMO * w * v) * h; p += v * h; }
-        if (Math.abs(p - cible) < .002 && Math.abs(v) < .02) { p = cible; v = 0; raf = 0; pose(); deck.dataset.repos = "1"; if (o.repos) o.repos(R, o.ici); return; }
-        pose(); raf = requestAnimationFrame(img); };
+        if (Math.abs(p - cible) < .002 && Math.abs(v) < .02) { p = cible; v = 0; raf = 0; o.mvt = null; pose(); deck.dataset.repos = "1"; if (o.repos) o.repos(R, o.ici); return; }
+        pose(); if (o.arrive) o.mvt = { p, v, vers: cible, res: RES, amo: AMO, t: performance.now() }; raf = requestAnimationFrame(img); };
       raf = requestAnimationFrame(img); }
-    const arrete = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
+    const arrete = () => { o.mvt = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } };
 
     /* le doigt */
     deck.addEventListener("pointerdown", e => { if (e.button) return; o.touche = true; clearInterval(o.auto);
@@ -132,11 +137,11 @@
     ["touchstart", "touchmove"].forEach(k => deck.addEventListener(k, e => e.stopPropagation(), { passive: true }));   /* aucun autre geste de l'appli ne s'en mêle */
     o.courant = () => { if (!vivant()) { o.courant = null; return; } mesure(); pose(); sousBarre(); };   /* l'écran tourne ou change de taille */
 
-    /* la 1re fois : la rangée arrive en glissant. Ensuite (retour sur l'onglet, écran redessiné par l'appli) : tout est en place dès la 1re image, sans rien rejouer */
+    /* elle arrive sur l'onglet : la rangée arrive en glissant, à chaque fois. Écran seulement redessiné par l'appli : tout est en place dès la 1re image, sans rien rejouer */
     deck.dataset.repos = "1"; if (!neuf) R.classList.add("sf-net", "sf-la");
     mesure(); pose(); sousBarre(); setTimeout(() => { if (o.courant && vivant()) o.courant(); }, 600);
     if (neuf) requestAnimationFrame(() => { R.classList.add("sf-la"); if (!doux.matches) anime(o.ici, 0, .7, 1); });
-    else requestAnimationFrame(() => requestAnimationFrame(() => R.classList.remove("sf-net")));
+    else { if (M) anime(M.vers, M.v, M.res, M.amo); requestAnimationFrame(() => requestAnimationFrame(() => R.classList.remove("sf-net"))); }
     /* elle avance toute seule tant qu'elle n'a pas touché */
     if (o.avance && !o.touche && !doux.matches) o.auto = setInterval(() => { if (!vivant() || o.touche) return clearInterval(o.auto); if (!document.hidden && !G) anime(Math.round(p) + 1, null, .85, 1); }, 2600);
     o.saute = i => { if (!vivant()) return; arrete(); G = null; v = 0; p = cible = o.ici = i; devant = -1; deck.dataset.repos = "1"; pose(); if (o.repos) o.repos(R, i); };   /* cette carte devant, tout de suite, sans mouvement */
