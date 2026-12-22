@@ -94,6 +94,8 @@
 #E .fr-op{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;box-sizing:border-box;margin:0;padding:6px 16px;border:0;border-radius:0;background:none;box-shadow:inset 0 1px 0 var(--n9-trait,rgba(30,28,27,.08));color:var(--n9-nuit,#1C2B4B);font:400 16px/1.25 Jost,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .12s}
 #E .fr-op:active{background:rgba(28,43,75,.05)}
 #E .fr-op>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+/* 22/12 (Marie : « écrire le temps que ça prend, comme dans Mes prestations ») : la durée sous le nom ; « par ongle » : elle suit le nombre d'ongles */
+#E .fr-op .fr-odu{display:block;margin-top:1px;font-weight:400;font-size:13px;line-height:1.25;color:var(--n9-gris,#6B7588)}
 #E .fr-op small{flex:none;font-size:15px;color:var(--n9-gris,#6B7588)}
 #E .fr-op.on{font-weight:500}
 #E .fr-op.on small{color:var(--n9-nuit,#1C2B4B)}
@@ -107,17 +109,6 @@
 #E .fr-ocpt u{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--n9-ciel,#C8E6FC);text-decoration:none;font-size:18px;line-height:1}
 #E .fr-ocpt u::after{content:"";position:absolute;inset:-8px -4px}
 #E .fr-ocpt u:active{transform:scale(.92)}
-/* 22/12 (Marie) : valider les options cochées */
-#E .fr-op.fr-deja,#E .fr-rien{display:none}
-#E .fr-ops.vide .fr-rien{display:block;margin:0;padding:16px;font:400 15px/1.35 Jost,sans-serif;color:var(--n9-gris,#6B7588);text-align:left}
-#E .fr-ops.vide .fr-voir{display:none}
-/* un petit « OK » au bout de la ligne « Ajouter autre chose » : la fenêtre ne grandit pas (Marie, 22/12 : « c'est trop gros, ça fait trop long ») */
-#E .fr-ok{display:none;order:5;flex:none;width:76px;height:52px;margin:0;padding:0;border:0;background:none;box-shadow:inset 0 1px 0 var(--n9-trait,rgba(30,28,27,.08));align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#E .fr-ok span{display:grid;place-items:center;width:52px;height:34px;border-radius:17px;background:var(--n9-nuit,#1C2B4B);color:#fff;font:500 15px Jost,sans-serif;animation:pr-ap .2s ease-out both;transition:transform .1s ease-out}
-#E .fr-ok:active span{transform:scale(.94)}
-#E .fr-ok:disabled{opacity:.6}
-#E .fr-box.a-valider .fr-ok{display:flex}
-html.v9 body #E .feuille.eg-rdv.r5 .fr-box.a-valider .fr-ligne>.fr-rond{flex:1 0 calc(100% - 76px)!important;margin-right:-12px!important}
 #E .fr-ops:not(.tout) .fr-oautre,#E .fr-ops.tout .fr-voir{display:none}
 #E .fr-voir{display:block;width:100%;min-height:48px;margin:0;padding:0 16px;border:0;background:none;box-shadow:inset 0 1px 0 var(--n9-trait,rgba(30,28,27,.08));color:var(--n9-bleu,#2F4C7A);font:500 15px Jost,sans-serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #E .fr-bas{position:sticky;bottom:calc(-1 * (env(safe-area-inset-bottom,0px) + 22px));z-index:3;margin:14px -24px 0;padding:10px 24px calc(env(safe-area-inset-bottom,0px) + 22px);background:var(--v-c,#F4EFEB);box-shadow:0 -10px 20px -14px rgba(30,28,27,.25)}
@@ -143,7 +134,7 @@ html.v9 body #E .feuille.eg-rdv.r5 .fr-box.a-valider .fr-ligne>.fr-rond{flex:1 0
 #E #pr-plus-n .pr-cpt{position:static;order:3;margin-left:4px;gap:1px}
 #E #pr-plus-n .pr-cpt u{width:28px;height:28px;font-size:16px}
 #E #pr-plus-n+.pr-voir{display:none!important}
-@media (prefers-reduced-motion:reduce){#E .pr-ap,#E .pr-cases.tout .pr-ca.autre,#E .pr-der,#E .pr-tot b,#E .fr-btns .btn,#E .fr-tir,#E .fr-ok span,#E .fr-rond,#E .fr-ex,#E .fr-ord,#E .fr-ord svg{transition:none;animation:none}}`;
+@media (prefers-reduced-motion:reduce){#E .pr-ap,#E .pr-cases.tout .pr-ca.autre,#E .pr-der,#E .pr-tot b,#E .fr-btns .btn,#E .fr-tir,#E .fr-rond,#E .fr-ex,#E .fr-ord,#E .fr-ord svg{transition:none;animation:none}}`;
   document.head.appendChild(st);
 
   /* ---------- les morceaux communs ---------- */
@@ -162,7 +153,7 @@ html.v9 body #E .feuille.eg-rdv.r5 .fr-box.a-valider .fr-ligne>.fr-rond{flex:1 0
   const casePlus = (p, i, autre) => `<button type="button" class="pr-ca${autre ? " autre" : ""}" data-pr="${i}"><span class="em" aria-hidden="true">${esc(LP.emo(p))}</span>${LP.parOngle(p) ? `<span class="pr-cpt"><u data-prm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-prm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<span><b>${esc(p.nom)}</b><small class="px"></small></span></button>`;
   /* 22/12 : la même option en ligne, pour la fiche d'un rendez-vous (le « (par ongle) » du nom est déjà dit par le prix) */
   const nomLigne = p => LP.parOngle(p) ? String(p.nom).replace(/\s*\(?\s*par ongle\s*\)?/i, "").trim() || p.nom : p.nom;
-  const ligneOpt = (p, i, autre) => `<button type="button" class="fr-op${autre ? " fr-oautre" : ""}" data-pr="${i}"><span>${esc(nomLigne(p))}</span><small class="px"></small>${LP.parOngle(p) ? `<span class="fr-ocpt"><u data-prm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-prm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<i class="fr-ord" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`;
+  const ligneOpt = (p, i, autre) => `<button type="button" class="fr-op${autre ? " fr-oautre" : ""}" data-pr="${i}"><span>${esc(nomLigne(p))}<span class="fr-odu">${esc(duree(dureeDe(p, 1)))}</span></span><small class="px"></small>${LP.parOngle(p) ? `<span class="fr-ocpt"><u data-prm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-prm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<i class="fr-ord" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`;
   /* les petits plus : les 4 plus pris d'abord, « Voir les X autres » ouvre le reste et une recherche */
   function blocPlus(titre, sous, id) {
     const l = P(), u = usages(), I = l.map((p, i) => i).filter(i => LP.estPlus(l[i])).sort((a, b) => u[b] - u[a] || a - b);
@@ -177,6 +168,7 @@ html.v9 body #E .feuille.eg-rdv.r5 .fr-box.a-valider .fr-ligne>.fr-rond{flex:1 0
     z.querySelectorAll(".pr-ca[data-pr],.fr-op[data-pr]").forEach(b => { const i = +b.dataset.pr, p = l[i]; if (!p) return; const on = i in SEL;
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
       const em = b.querySelector(".pr-cpt em,.fr-ocpt em"); if (em) em.textContent = SEL[i] || 1;
+      const du = b.querySelector(".fr-odu"); if (du) du.textContent = duree(dureeDe(p, SEL[i] || 1));
       const px = b.querySelector(".px"); if (!px) return;
       px.textContent = LP.estPlus(p) ? prixPlus(p, SEL[i], on) : [duree(+p.duree || 60), p.prix == null ? "sur devis" : (LP.type(p) === "des" ? "dès " : "") + montant(p.prix)].join(" · "); });
   }
@@ -330,21 +322,13 @@ html.v9 body #E .feuille.eg-rdv.r5 .fr-box.a-valider .fr-ligne>.fr-rond{flex:1 0
   const baseDe = r => { if (!r._d109) r._d109 = { prix: r.prix, titre: r.titre }; return r._d109; };
   function extras() { const l = P(); return FX.ordre.map(i => [l[i], FX.plus[i]]).filter(([p]) => p); }
   const sommeExtras = () => { const x = extras(); return x.every(([p]) => prixDe(p.prix) == null) ? (x.length ? null : 0) : x.reduce((s, [p, n]) => s + (+p.prix || 0) * n, 0); };
-  const titreAvec = r => { const b = baseDe(r), x = extras(), M = LP.morceaux(b.titre || titreRdv(r));
-    /* 22/12 : déjà dans le rendez-vous (« Strass ×2 ») et encore choisie : on additionne, le nom ne s'écrit pas deux fois */
-    if (x.some(([p]) => M.some(m => m.nom === p.nom))) return M.map(m => { const e = x.find(([p]) => p.nom === m.nom); return [m.nom, m.n + (e ? e[1] : 0)]; })
-      .concat(x.filter(([p]) => !M.some(m => m.nom === p.nom)).map(([p, n]) => [p.nom, n])).map(([nom, n]) => nom + (n > 1 ? " ×" + n : "")).join(" + ");
-    return [b.titre || titreRdv(r)].concat(x.map(([p, n]) => p.nom + (n > 1 ? " ×" + n : ""))).filter(Boolean).join(" + "); };
+  const titreAvec = r => { const b = baseDe(r), x = extras(); return [b.titre || titreRdv(r)].concat(x.map(([p, n]) => p.nom + (n > 1 ? " ×" + n : ""))).filter(Boolean).join(" + "); };
   const acompteDe = r => r.acompte_paye ? +r.acompte || 0 : 0;
+  /* 22/12 : les options qui sont dans le rendez-vous, et combien → { n° : nombre } : ce sont elles qui sont cochées */
+  const dansRdv = () => { const l = P(), o = {}; LP.morceaux(baseDe(FX.r).titre || titreRdv(FX.r)).forEach(m => { const i = l.findIndex(p => p.nom === m.nom); if (i >= 0 && LP.estPlus(l[i])) o[i] = (o[i] || 0) + m.n; }); return o; };
   function majFin() {
     const fc = E.querySelector(".feuille .fc"); if (!FX || !fc || !fc.querySelector(".fr-box")) return;
-    const box = fc.querySelector(".fr-box");
-    /* 22/12 : une option déjà dans le rendez-vous n'est plus proposée (sauf « par ongle ») ; pour l'enlever : toucher la prestation */
-    { const l = P(), noms = LP.morceaux(baseDe(FX.r).titre || titreRdv(FX.r)).map(m => m.nom);
-      box.querySelectorAll(".fr-op[data-pr]").forEach(o => { const i = +o.dataset.pr, p = l[i], la = !!p && !LP.parOngle(p) && noms.includes(p.nom); o.classList.toggle("fr-deja", la);
-        if (la && i in FX.plus) { delete FX.plus[i]; FX.ordre = FX.ordre.filter(k => k !== i); } });
-      const ops = box.querySelector(".fr-ops"); if (ops) ops.classList.toggle("vide", !ops.querySelector(".fr-op:not(.fr-deja)")); }
-    majCases(box, FX.plus); box.classList.toggle("a-valider", FX.ordre.length > 0);
+    const box = fc.querySelector(".fr-box"); majCases(box, dansRdv());
     const r = FX.r, b = baseDe(r), p0 = prixDe(b.prix), x = extras(), sx = sommeExtras(), ac = acompteDe(r), connu = p0 != null && sx != null && !prixBouge(Object.assign({}, r, { prix: b.prix, titre: b.titre }));
     /* les petits plus choisis restent écrits sous la pose (nom, prix ; 22/12 : plus d'emoji) ; les toucher rouvre la liste */
     box.querySelectorAll(".fr-ex").forEach(e => e.remove());
@@ -369,8 +353,8 @@ html.v9 body #E .feuille.eg-rdv.r5 .fr-box.a-valider .fr-ligne>.fr-rond{flex:1 0
     const l = P(), u = usages(), I = l.map((p, i) => i).filter(i => LP.estPlus(l[i])).sort((a, c) => u[c] - u[a] || a - c); if (!I.length) return;
     FX = { r, plus: {}, ordre: [] }; const vues = I.length > 5 ? 4 : I.length, b = baseDe(r), p0 = prixDe(b.prix);
     const z = document.createElement("div"); z.className = "fr-box";
-    z.innerHTML = `<div class="fr-ligne"><b>${esc(b.titre || titreRdv(r) || "Rendez-vous")}</b><span class="fr-px">${p0 == null ? "" : esc(montant(p0))}</span><button type="button" class="fr-rond" aria-expanded="false" aria-label="Autre chose en plus ?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button><button type="button" class="fr-ok" aria-label="Ajouter au rendez-vous"><span>OK</span></button></div>`
-      + `<div class="fr-tir"><div><div class="fr-ops" id="pr-plus-f">${I.map((i, k) => ligneOpt(l[i], i, k >= vues)).join("")}${I.length > vues ? `<button type="button" class="fr-voir">Voir les ${I.length - vues} autres</button>` : ""}<p class="fr-rien">Toutes tes options sont déjà dans ce rendez-vous.</p></div></div></div>`;
+    z.innerHTML = `<div class="fr-ligne"><b>${esc(b.titre || titreRdv(r) || "Rendez-vous")}</b><span class="fr-px">${p0 == null ? "" : esc(montant(p0))}</span><button type="button" class="fr-rond" aria-expanded="false" aria-label="Autre chose en plus ?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button></div>`
+      + `<div class="fr-tir"><div><div class="fr-ops" id="pr-plus-f">${I.map((i, k) => ligneOpt(l[i], i, k >= vues)).join("")}${I.length > vues ? `<button type="button" class="fr-voir">Voir les ${I.length - vues} autres</button>` : ""}</div></div></div>`;
     (en || fini).before(z);   /* puis remontée sous « Modifier / Déplacer », au-dessus de la fidélité (maquette D, voir plus bas) */
     const bas = document.createElement("div"); bas.className = "fr-bas"; bas.innerHTML = '<div class="fr-lignes" aria-live="polite"></div><div class="fr-btns"></div>';
     fc.appendChild(bas);
@@ -439,26 +423,28 @@ html.v9 body #E .feuille.eg-rdv.r5 .fr-box.a-valider .fr-ligne>.fr-rond{flex:1 0
   /* 22/12 : cocher ou décocher une option (enregistré tout de suite). Le prix et la durée suivent, en gardant ce qu'elle avait mis à la main ;
      les autres noms du rendez-vous, même inconnus, ne bougent pas. Plusieurs touchers de suite partent l'un après l'autre. */
   let FILE = Promise.resolve(), NO = 0, SUR = null;
-  function changeOption(i, bouton) {
+  function changeOption(i, bouton, veut) {   /* veut : combien elle en veut (0 = enlevée) ; sans lui, toucher ajoute ou enlève */
     const r = FX && FX.r, p = P()[i]; if (!r || !p || enCours) return;
     const fc = E.querySelector(".feuille .fc"), ligne = fc && fc.querySelector(".fr-box .fr-ligne"); if (!ligne) return;
-    const b = baseDe(r), M = LP.morceaux(b.titre || titreRdv(r)), ici = M.filter(m => m.nom === p.nom), ote = ici.length > 0;
-    const reste = M.filter(m => m.nom !== p.nom); if (ote && !reste.length) return dit("C’est tout ce qu’il y a dans ce rendez-vous");
-    const L = ote ? reste : M.concat([{ nom: p.nom, n: 1 }]), nom = L.map(m => m.nom + (m.n > 1 ? " ×" + m.n : "")).join(" + ");
-    const nb = ote ? ici.reduce((s, m) => s + m.n, 0) : 1, sens = ote ? -1 : 1, pu = prixDe(p.prix), p0 = prixDe(b.prix);
-    const prix = p0 == null || pu == null ? p0 : Math.max(0, Math.round((p0 + sens * pu * nb) * 100) / 100);
-    const deb = new Date(r.debut), d0 = Math.max(15, Math.round((new Date(r.fin) - deb) / 60000) || 60), mn = dureeDe(p, nb);
+    const b = baseDe(r), M = LP.morceaux(b.titre || titreRdv(r)), cur = M.filter(m => m.nom === p.nom).reduce((s, m) => s + m.n, 0);
+    const n = veut == null ? (cur ? 0 : 1) : veut, ote = n < cur; if (n === cur) return;
+    const reste = M.filter(m => m.nom !== p.nom); if (!n && !reste.length) return dit("C’est tout ce qu’il y a dans ce rendez-vous");
+    let mis = false; const L = n && cur ? M.filter(m => m.nom !== p.nom || (!mis && (mis = true))).map(m => m.nom === p.nom ? { nom: p.nom, n } : m) : n ? M.concat([{ nom: p.nom, n }]) : reste;
+    const nom = L.map(m => m.nom + (m.n > 1 ? " ×" + m.n : "")).join(" + "), pu = prixDe(p.prix), p0 = prixDe(b.prix);
+    const prix = p0 == null || pu == null ? p0 : Math.max(0, Math.round((p0 + pu * (n - cur)) * 100) / 100);
+    const deb = new Date(r.debut), d0 = Math.max(15, Math.round((new Date(r.fin) - deb) / 60000) || 60), mn = (n ? dureeDe(p, n) : 0) - (cur ? dureeDe(p, cur) : 0);
     const cli = S.clientes.find(c => c.id === r.cliente_id), tps = window.plusCliente ? plusCliente(cli) : 0;
     /* enlevée : jamais plus court que ce qui reste (son temps n'avait peut-être pas pu être ajouté), jamais plus long qu'avant */
     const besoin = L.reduce((s, m) => { const q = P().find(x => x.nom === m.nom); return s + (q ? dureeDe(q, m.n) : 0); }, 0) + tps;
-    const dn = ote ? Math.min(d0, Math.max(15, d0 - mn, besoin)) : d0 + mn;
+    const dn = ote ? Math.min(d0, Math.max(15, d0 + mn, besoin)) : d0 + mn;
     let fin = r.fin, mot = "";
     if (dn !== d0 && deb > new Date()) { const f = new Date(+deb + dn * 60000);
       if (!ote && S.rdv.some(x => x.id !== r.id && x.statut !== "annule" && new Date(x.debut) < f && new Date(x.fin) > deb)) mot = " · l’heure de fin reste " + hDit(new Date(r.fin));
       else { fin = f.toISOString(); mot = " · tu finis à " + hDit(f); } }
     const pose = (v, avecBouton) => { [r, S.rdv.find(x => x.id === r.id)].forEach(x => { if (!x) return; Object.assign(x, v, { prestations: Object.assign({}, x.prestations, { nom: v.titre }) }); x._d109 = { prix: v.prix, titre: v.titre }; });
       if (ligne.isConnected) { const t = ligne.querySelector(":scope>b"), x = ligne.querySelector(":scope>.fr-px"), noms = LP.morceaux(v.titre).map(m => m.nom);
-        if (t) t.textContent = v.titre; if (x) { x.textContent = prixDe(v.prix) == null ? "" : montant(prixDe(v.prix)); if (avecBouton) saute(x); }
+        /* liste ouverte : le nom ne change qu'à la fermeture, sinon il passe sur 2 lignes et tout descend sous le doigt */
+        if (t && !ligne.closest(".fr-box").classList.contains("ouvert")) t.textContent = v.titre; if (x) { x.textContent = prixDe(v.prix) == null ? "" : montant(prixDe(v.prix)); if (avecBouton) saute(x); }
         ligne.querySelectorAll(".fr-cr[data-opt]").forEach(c => { const q = P()[+c.dataset.frc], on = !!q && noms.includes(q.nom); if (c.classList.contains("on") === on) return;
           c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); c.querySelector("i").innerHTML = on ? CHEV : "";
           if (!on) { c.querySelector("b").textContent = q.nom; c.querySelector("small").textContent = duree(dureeDe(q, 1)); if (prixDe(q.prix) != null) c.querySelector("em").textContent = (LP.type && LP.type(q) === "des" ? "dès " : "") + montant(prixDe(q.prix)); } });
@@ -566,45 +552,22 @@ html.v9 body #E .feuille.eg-rdv.r5 .fr-box.a-valider .fr-ligne>.fr-rond{flex:1 0
 #E .fc .fr-box .fr-cr.on em{color:var(--n9-nuit,#1E1C1B)}
 #E .fc .fr-box .fr-cherche{display:block;width:calc(100% - 24px);box-sizing:border-box;margin:8px 12px 4px;height:40px;padding:0 14px;border:0;border-radius:12px;background:rgba(30,28,27,.05);font:inherit;font-size:16px;color:inherit;outline:none}
 @media(prefers-reduced-motion:reduce){#E .fc .fr-box .fr-ch,#E .fc .fr-box .fr-ligne>b::after{transition:none}#E .fc .fr-box .fr-ligne>b.fr-pop{animation:none}}`; document.head.appendChild(st); }
-  /* 22/12 (Marie : « elle m'a dit je veux rajouter une French… je voulais juste appuyer sur OK ») : les options cochées s'enregistrent dans le
-     rendez-vous sans l'encaisser ni le finir. Le prix et l'heure de fin suivent, comme quand on touche la prestation. */
-  async function ajouteAuRdv(bouton) {
-    const r = FX && FX.r; if (!r || !FX.ordre.length || enCours) return;
-    enCours = true; bouton.disabled = true; await FILE;
-    const b = baseDe(r), x = extras(), sx = sommeExtras(), p0 = prixDe(b.prix), v = { titre: titreAvec(r), prix: p0 == null ? b.prix : Math.round((p0 + (sx || 0)) * 100) / 100, fin: r.fin };
-    const deb = new Date(r.debut), f = new Date(+new Date(r.fin) + x.reduce((s, [p, n]) => s + dureeDe(p, n), 0) * 60000); let mot = "";
-    if (deb > new Date()) {
-      if (S.rdv.some(y => y.id !== r.id && y.statut !== "annule" && new Date(y.debut) < f && new Date(y.fin) > deb)) mot = " · l’heure de fin reste " + hDit(new Date(r.fin));
-      else { v.fin = f.toISOString(); mot = " · tu finis à " + hDit(f); }
-    }
-    let error; try { ({ error } = await sb.from("rendez_vous").update(v).eq("id", r.id)); } catch (z) { error = z; }
-    enCours = false; bouton.disabled = false;
-    if (error) return dit("Oups, ça n’a pas marché. Réessaie.");   /* ses choix restent cochés */
-    [r, S.rdv.find(y => y.id === r.id)].forEach(y => { if (!y) return; Object.assign(y, v, { prestations: Object.assign({}, y.prestations, { nom: v.titre }) }); y._d109 = { prix: v.prix, titre: v.titre }; delete y._neuf; });
-    if (FX && FX.r === r && bouton.isConnected) {
-      FX.plus = {}; FX.ordre = [];
-      const box = bouton.closest(".fr-box"), t = box.querySelector(".fr-ligne>b"), px = box.querySelector(".fr-ligne>.fr-px"), rd = box.querySelector(".fr-rond");
-      box.classList.remove("ouvert"); rd.setAttribute("aria-expanded", "false"); rd.setAttribute("aria-label", "Autre chose en plus ?");
-      t.textContent = v.titre; t.classList.remove("fr-pop"); void t.offsetWidth; t.classList.add("fr-pop");
-      px.textContent = prixDe(v.prix) == null ? "" : montant(prixDe(v.prix)); saute(px); majFin();
-    }
-    try { rendu(); } catch (z) { console.warn(z); }
-    dit("Ajouté ✓" + mot);
-    if (typeof relitDerriere === "function") relitDerriere();
-  }
   let rejoue = false;
   addEventListener("click", async e => {
     const t = e.target; if (!t.closest || !FX) return; const fc = t.closest(".feuille .fc"); if (!fc || !fc.querySelector(".fr-box")) return;
-    const okb = t.closest(".fr-box .fr-ok"); if (okb) { e.stopPropagation(); e.preventDefault(); ajouteAuRdv(okb); return; }
     const voir = t.closest(".fr-box .fr-voir"); if (voir) { e.stopPropagation(); e.preventDefault(); voir.parentNode.classList.add("tout"); return; }
     const rond = t.closest(".fr-box .fr-rond") || (t.closest(".fr-box .fr-ex") && fc.querySelector(".fr-box .fr-rond"));
     if (rond) { e.stopPropagation(); e.preventDefault(); const box = rond.closest(".fr-box"), o = box.classList.toggle("ouvert");
+      if (!o) { const n = box.querySelector(".fr-ligne>b"), v = baseDe(FX.r).titre || titreRdv(FX.r); if (n && v && n.textContent !== v) n.textContent = v; }
       rond.setAttribute("aria-expanded", o); rond.setAttribute("aria-label", o ? "Fermer" : "Autre chose en plus ?");
       /* ouvert : on montre la liste entière si elle passe sous les boutons du bas */
       if (o) setTimeout(() => { if (!box.isConnected || !box.classList.contains("ouvert")) return; const f = box.closest(".feuille"), bas = fc.querySelector(".fr-bas"); if (!f || !bas) return;
         const trop = box.getBoundingClientRect().bottom - bas.getBoundingClientRect().top + 12; if (trop > 0) f.scrollBy({ top: Math.min(trop, box.getBoundingClientRect().top - f.getBoundingClientRect().top - 8), behavior: "smooth" }); }, 360);
       return; }
-    if (t.closest(".fr-box .fr-op[data-pr]")) { e.stopPropagation(); e.preventDefault(); touchePlus(t, FX.plus, FX.ordre); return majFin(); }
+    if (t.closest(".fr-box .fr-op[data-pr]")) { e.stopPropagation(); e.preventDefault();
+      /* 22/12 (Marie : « elle m'a dit je veux rajouter une French ») : cocher = c'est dans le rendez-vous, tout de suite ; décocher l'enlève. Rien à valider, rien à encaisser. */
+      const i = +t.closest(".fr-op").dataset.pr, a = dansRdv()[i] || 0, pas = t.closest("[data-prm]");
+      changeOption(i, null, pas ? Math.max(0, a + +pas.dataset.prm) : a ? 0 : 1); return; }
     const r = FX.r, b = baseDe(r);
     if (t.closest('[data-a="encaisser"]')) {   /* la caisse s'ouvre avec le prix et les lignes à jour ; rien n'est écrit tant qu'elle n'encaisse pas */
       if (FX.ordre.length) { const sx = sommeExtras(), p0 = prixDe(b.prix); r.titre = titreAvec(r); r.prix = p0 == null ? b.prix : p0 + (sx || 0); r._neuf = true; }
