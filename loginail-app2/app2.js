@@ -278,7 +278,7 @@ const prestasDispo = () => { const l = prestasDuSite();
   if (!listeUnique()) return S.prestations.map(p => ({ id: p.id, nom: p.nom, duree: p.duree_min, prix: prixDe(p.prix) }));
   /* 20/12 (D356) : une prestation « Par taille » : l'agenda propose ses tailles (« Pose américaine M », vrai prix, vraie durée), pas la prestation « dès » */
   return l.filter(p => !(p && Array.isArray(p.tailles) && p.tailles.length && l.some(x => x && x.tailleDe === p.nom)))
-    .map(p => ({ id: (S.prestations.find(x => x.nom === p.nom) || {}).id || null, nom: p.nom, duree: +p.duree || 60, prix: prixDe(p.prix), famille: p.famille, emo: p.emo, parOngle: p.parOngle, typePrix: p.typePrix, tailleDe: p.tailleDe })); };
+    .map(p => ({ id: (S.prestations.find(x => x.nom === p.nom) || {}).id || null, nom: p.nom, duree: +p.duree || (window.LOGI_PRESTA && LOGI_PRESTA.estPlus && LOGI_PRESTA.estPlus(p) ? 10 : 60), prix: prixDe(p.prix), famille: p.famille, emo: p.emo, parOngle: p.parOngle, typePrix: p.typePrix, tailleDe: p.tailleDe })); };
 const titreRdv = r => (r.clientes && r.titre) || r.prestations?.nom || "";   /* 13/11 : titre = « Pose gel + Nail art » quand il y a plusieurs prestations */
 const nomRdv = r => r.clientes ? nomCli(r.clientes) : (r.titre || "Bloqué");
 
