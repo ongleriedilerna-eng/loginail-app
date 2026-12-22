@@ -422,7 +422,8 @@
   };
   /* --- son site en petit, pendant la création : sa photo, son nom, ses prestations (avec SES photos de poses, sinon celles de Loginail),
          ses réalisations, ses horaires, ses infos, ses règles, « Avant votre rendez-vous ». Ce qui manque encore est écrit en gris. --- */
-  const PH0 = IMG + "g-french-amande.webp", PHP = [1, 2, 3, 4, 5, 6].map(n => IMG + "m-" + n + ".webp");   /* 19/12 nuit : les 6 photos envoyées par Marie */
+  const PH0 = "loginail-app2/looks-grand/modeles/attente.webp",   /* 22/12 : tant qu'elle n'a pas mis sa photo, celle des looks du défilé : du premier au dernier écran, c'est le même site */
+     PHP = [1, 2, 3, 4, 5, 6].map(n => IMG + "m-" + n + ".webp");   /* 19/12 nuit : les 6 photos envoyées par Marie */
   const AVANT0 = ["Venez sans vernis ni semi-permanent, ou réservez une dépose en même temps.", "Ne coupez pas vos ongles avant une pose.", "Une allergie ? Dites-le-moi avant le rendez-vous.", "Une idée de modèle ? Envoyez-moi votre inspi en photo."];
   const REG0 = { acompte: true, montant: "15 €", retard: "10 min", annulation: "48 h avant", frais: "Rien" };
   const eur = v => +v > 0 ? `${String(+v).replace(".", ",")} €` : "";
@@ -505,20 +506,33 @@
      celui de Mon site (« Ton salon »), qui prend son nom et sa photo à mesure ; il ne bouge pas tout seul (&fixe) */
   /* 22/12 (D391) : + &look= : l'aperçu des 1res étapes s'habille du look qu'elle avait devant elle dans le défilé (le site le lit dans pret.html ; un site qui ne le connaît pas encore l'ignore) */
   const VIT = () => `${SITE}loginail-creer/pret.html?public&s=dilerna&apercu&vitrine=Ton%20salon&fixe${CR.look ? "&look=" + encodeURIComponent(CR.look) : ""}`;
-  function crVit() { const ap = $(".cr-ap", E); if (!ap) return; let c = $(".cr-vit", ap);
+  /* 22/12 (Marie : « il faudrait que ça soit le site qu'elle a tourné […] le site qui a fait qu'elle a cliqué sur Créer mon site. Si elle s'est arrêtée sur Léopard rose, en haut tu mets celui-là ») :
+     CR.devant = le look qui était devant au moment du clic. À TOUTES les étapes, l'aperçu est son site dans ce look : le modèle du look (looks-modeles.js), là tout de suite, avec son nom et sa photo ;
+     pour les étapes du bas de la page (prestations, horaires, adresse, contact), le petit site prend le fond, les couleurs, l'écriture et les charms de ce look.
+     Ce n'est que l'aperçu : rien n'est posé sur son site, c'est elle qui choisit à la fin (« Lequel te ressemble ? »). Sans look devant : l'aperçu neutre d'avant. */
+  const MO = window.__modele, VUEM = { nom: [0, 770], photo: [0, 535], avis: [226, 760] };   /* ce qu'on voit de son site : tout ; le haut avec sa photo ; la carte avec ses avis */
+  const moLook = () => MO && CR.devant && MO.a(CR.devant) ? CR.devant : "";
+  const moSite = () => { const v = $("#cr-v", E), b = CR.b || {}; return Object.assign({}, b, { nom: v && ETS[CR.i].k === "nom" ? v.value : b.nom, photos: CR.tete ? [{ url: CR.tete }] : CR.poses && CR.poses[0] ? [{ url: CR.poses[0] }] : [] }); };
+  function crModele(k) { const ap = $(".cr-ap", E), n = moLook(), [haut, bas] = VUEM[k], o = { attente: true }; if (!ap || !n) return false; let c = $(".cr-mo", ap);
+    if (!c) { ap.innerHTML = `<div class="cr-vit cr-mo" role="img" aria-label="Ton site">${MO.html(n, moSite(), o)}</div>`; c = $(".cr-mo", ap); }
+    const m = c.firstElementChild, pose = () => { if (!c.isConnected) return; const h = ap.clientHeight, z = h / (bas - haut); if (!h) return; c.style.width = Math.round(393 * z) + "px"; m.style.transform = `scale(${z.toFixed(4)}) translateY(${-haut}px)`; }; pose(); MO.maj(m, moSite(), o); requestAnimationFrame(pose); return true; }
+  function crVit() { const ap = $(".cr-ap", E); if (!ap) return; if (crModele("nom")) return; let c = $(".cr-vit", ap);
     /* 22/12 (D391) : avec un look choisi, l'image d'attente n'est plus la vitrine bleue : c'est le fond de SON look (flou), le temps que le site arrive */
     const im = CR.look && window.__siteDefile ? window.__siteDefile.img(CR.look, 1) : "";
     if (!c) { ap.innerHTML = `<div class="cr-vit"${im ? ` style="background:#EAF1F9 url(${im}) center/cover no-repeat"` : ""}><iframe src="${VIT()}" title="Ton site" tabindex="-1" loading="eager"></iframe></div>`; c = $(".cr-vit", ap);
       const f = $("iframe", c), taille = () => { if (!c.isConnected) return; const k = c.clientWidth / 390; f.style.height = Math.round(c.clientHeight / k) + "px"; f.style.transform = `scale(${k})`; };
       taille(); requestAnimationFrame(taille); f.addEventListener("load", () => { crVitDit(); setTimeout(() => { crVitDit(); c.classList.add("pret"); }, 350); }); }
     crVitDit(); }
-  function crVitDit() { const f = $(".cr-vit iframe", E); if (!f || !f.contentWindow) return;
+  function crVitDit() { if ($(".cr-mo", E)) return void crModele("nom"); const f = $(".cr-vit iframe", E); if (!f || !f.contentWindow) return;
     const v = ($("#cr-v", E) && ETS[CR.i].k === "nom" ? $("#cr-v", E).value : CR.b.nom) || "";
     try { f.contentWindow.postMessage({ loginailVitrine: { nom: v.trim(), photo: CR.tete || "" } }, "*"); } catch (e) {} }
   /* le reste : son mini-site ; les étapes d'un même bloc (infos pratiques ; acompte, retard, annulation, avant le rendez-vous) gardent la même place : rien ne ressaute */
   const ANC = { tel: "adr", ig: "adr", contact: "adr", acompte: "regles", avant: "regles" };
-  function crApercu(k) { const ap = $(".cr-ap", E); if (!ap) return; if (k === "nom" || k === "photo") return crVit();
-    ap.innerHTML = mini(CR.b, { tete: CR.tete, poses: CR.poses, reg: CR.reg, hor: CR.hor && CR.hor.vu ? crHor() : null, horGris: ETS.some(x => x.k === "hor") });
+  /* le petit site des étapes du bas, habillé du même look */
+  const crHabit = h => { const n = moLook(), t = n && MO.teintes(n); if (!t) return h; const ch = window.__siteDefile.charms(n) || [];
+    return h.replace('<div class="sp">', () => `<div class="sp sp-mo" style="--mf:url(${t.fond});--mc:${t.carte};--mt:${t.texte};--mn:${t.nom};--mb:${t.btn};--mbt:${t.btnT};--mp:'${t.pol}'">`) + `<span class="cr-chs" aria-hidden="true">${ch.slice(0, 3).map(x => `<img src="loginail-app2/looks-grand/charms/${x}.webp" alt="">`).join("")}</span>`; };
+  function crApercu(k) { const ap = $(".cr-ap", E); if (!ap) return; if (VUEM[k] && crModele(k)) return; if (k === "nom" || k === "photo") return crVit();
+    ap.innerHTML = crHabit(mini(CR.b, { tete: CR.tete, poses: CR.poses, reg: CR.reg, hor: CR.hor && CR.hor.vu ? crHor() : null, horGris: ETS.some(x => x.k === "hor") }));
     const el = ap.querySelector(`[data-k="${k}"]`), an = ap.querySelector(`[data-k="${ANC[k] || k}"]`) || el, inn = ap.querySelector(".sp-in"), sp = ap.querySelector(".sp"); if (!el || !inn) return;
     const sec = an.closest(".sp-sec,.sp-carte,.sp-haut") || an; el.classList.add("sp-ici");
     const y = Math.max(0, sec.offsetTop - 14);   /* sans butée en bas : une phrase ajoutée plus bas ne fait plus remonter l'aperçu */
@@ -666,7 +680,7 @@
   function crPrepare() { clearTimeout(crPrepare.t); if (!window.__choisirLook || !window.__siteMoi) return; if (CR.i !== ETS.length - 1) return crOublie();
     crPrepare.t = setTimeout(async () => { const b = await crSite(); if (PO.ecran !== "salon" || CR.i !== ETS.length - 1) return; window.__svBr = b; window.__siteMoi.prepare(b, crDevant()); window.__choisirLook.planifie(); }, 350); }
   const crOublie = () => { if (!window.__svBr) return; window.__svBr = null; window.__choisirLook.remet(true); };
-  const crDevant = () => window.__siteDefile && window.__siteDefile.choisi ? window.__siteDefile.choisi() : "";
+  const crDevant = () => CR.devant || "";   /* le look qu'elle avait devant elle quand elle a touché « Créer mon site » : c'est par lui que « Lequel te ressemble ? » commence */
   /* 22/12 (Marie : « là tu l'habilles en cyber machin […] elle va dire : mais pourquoi il me l'a mis en cyber ? j'ai pas demandé ça ») : c'est ELLE qui choisit.
      Avant : le look qui passait devant dans le défilé de « Mon site » (il avance tout seul) était posé sur son site sans rien lui dire.
      Maintenant : la création reste neutre, puis « Lequel te ressemble ? » (site-a-toi.js) : SON site dans chaque look, avec ou sans charms, ou tout simple. */
@@ -750,7 +764,7 @@ html #E .po-cree.k-nom .cr-ap,html #E .po-cree.k-photo .cr-ap{height:min(44vh,35
 html #E .po-cree.k-photos .cr-ap{height:min(30vh,250px)}html #E .po-cree.k-prestas .cr-ap{height:min(26vh,210px)}
 html #E .po-cree .cr-poses.cr-tout{grid-template-columns:repeat(3,1fr)}html #E .po-cree .cr-poses>div button{color:#fff!important;display:grid;place-items:center}html #E .cr-tout>div{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}html #E .cr-tout>div:active{transform:scale(.96)}
 html #E .cr-tout>div.haut{box-shadow:0 0 0 2.5px #22355B}html #E .po-cree .cr-tout em{color:#fff!important;-webkit-text-fill-color:#fff!important;position:absolute;left:5px;bottom:5px;padding:3px 8px;border-radius:99px;background:#22355B;color:#fff;font:500 11px Jost,sans-serif;font-style:normal}
-html #E .k-photos .cr-poses:not(:has(>div)){grid-template-columns:1fr}html #E .k-photos .cr-poses:not(:has(>div)) .cr-plus{aspect-ratio:auto;height:64px;flex-direction:row;gap:8px}html #E .k-photos .cr-poses:not(:has(>div)) .cr-plus small{font-size:15.5px}
+html #E .po-cree.k-photos .cr-poses.cr-tout:not(:has(>div)){grid-template-columns:1fr}html #E .k-photos .cr-poses:not(:has(>div)) .cr-plus{aspect-ratio:auto;height:64px;flex-direction:row;gap:8px}html #E .k-photos .cr-poses:not(:has(>div)) .cr-plus small{font-size:15.5px}
 html #E .cr-prl{margin-bottom:10px;padding:4px 14px;border-radius:16px;background:#fff}html #E .cr-prl p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:9px 0;border-bottom:1px solid #EEF1F6;font:400 15px Jost,sans-serif;color:#22355B}html #E .cr-prl p:last-child{border:0}html #E .cr-prl b{font-weight:500;white-space:nowrap}html #E .cr-prl .cr-g{color:#8A93A5;font-size:13.5px}
 html #E .cr-prb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:14px 16px;border:0;border-radius:16px;background:#EEF6FD;color:#22355B;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}html #E .cr-prb:active{transform:scale(.98)}html #E .cr-prb span{font:500 16px Jost,sans-serif}html #E .cr-prb small{font:400 13px Jost,sans-serif;color:#5B6475}
 html #E .cr-prb{align-items:center;text-align:center}
@@ -765,6 +779,16 @@ html #E .cr-ap .sp-in{padding-bottom:60vh}
 html #E .cr-vit{position:relative;height:100%;aspect-ratio:390/650;border-radius:22px;overflow:hidden;background:#EAF1F9 url(loginail-app2/bienvenue/vitrine-attente.webp) center top/100% auto no-repeat;box-shadow:0 0 0 1px rgba(34,53,91,.08),0 20px 36px -22px rgba(34,53,91,.45)}
 html #E .cr-vit iframe{position:absolute;left:0;top:0;width:390px;border:0;transform-origin:0 0;opacity:0;transition:opacity .45s;pointer-events:none}
 html #E .cr-vit.pret iframe{opacity:1}
+/* 22/12 : l'aperçu dans le look qu'elle avait devant elle */
+html #E .cr-vit.cr-mo{aspect-ratio:auto;flex:none;background:none}
+html #E .cr-ap{position:relative}
+html #E .sp.sp-mo{background:#fff var(--mf) center top/cover;box-shadow:0 0 0 1px rgba(34,53,91,.06),0 22px 40px -24px rgba(34,53,91,.45)}
+html #E .sp.sp-mo .sp-haut{margin:14px 14px 0;border-radius:14px;box-shadow:0 0 0 2px #fff}html #E .sp.sp-mo .sp-carte{margin-top:10px;background:var(--mc)}
+html #E .sp.sp-mo .sp-nom{font-family:var(--mp),'Playfair Display',serif;font-weight:400;color:var(--mn)}html #E .sp.sp-mo .sp-et,html #E .sp.sp-mo .sp-et i{color:var(--mt)}html #E .sp.sp-mo .sp-res{background:var(--mb);color:var(--mbt)}
+html #E .sp.sp-mo .sp-sec{margin:12px 12px 0;padding:12px 12px 9px;border-radius:15px;background:var(--mc)}html #E .sp.sp-mo .sp-sec small{color:var(--mn)}html #E .sp.sp-mo .sp-sec p,html #E .sp.sp-mo .sp-l{color:var(--mt)!important}
+html #E .sp.sp-mo .sp-l{border-color:rgba(255,255,255,.5)}html #E .sp.sp-mo .sp-l:last-child{border:0}html #E .sp.sp-mo .sp-g,html #E .sp.sp-mo .sp-gris{color:var(--mt)!important;opacity:.6}html #E .sp.sp-mo .sp-av i{background:rgba(255,255,255,.6)}
+html #E .cr-chs{position:absolute;left:50%;top:0;bottom:0;width:min(78%,260px);transform:translateX(-50%);pointer-events:none}html #E .cr-chs img{position:absolute;width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(16,20,48,.2))}
+html #E .cr-chs img:nth-child(1){right:-34px;top:6px;transform:rotate(12deg)}html #E .cr-chs img:nth-child(2){left:-34px;bottom:18px;transform:rotate(-12deg)}html #E .cr-chs img:nth-child(3){right:-28px;bottom:-10px;width:44px;height:44px;transform:rotate(-6deg)}
 html #E .cr-q{flex:0 1 auto;min-height:0;overflow-y:auto;padding:2px 4px 8px;margin:0 -4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}html #E .cr-q::-webkit-scrollbar{display:none}html #E .po-cree .po-bas{flex:none}html #E .cr-q.cr-in{animation:crIn .32s cubic-bezier(.2,.8,.2,1)}@keyframes crIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 html #E .po .cr-t{font-size:26px!important;margin-top:12px!important;text-align:left}
 html #E .po .cr-s{font-size:14px;color:#5B6475;margin:6px 0 12px}
@@ -1170,7 +1194,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     else if (k === "voir" && LIBRE) { note({ voir: 1 }); entre(); }
     else if (k === "voir") { note({ voir: 1 }); S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran(); }   /* ancienne règle (?avant) : l’abonnement d’abord */
     else if (k === "pas-maintenant") { note({ voir: 0 }); montre(TABLE ? "salon" : "enchantee", -1); }
-    else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); crDepart(); crLook(""); montre("salon"); }   /* 19/12 soir (D346) : plus de lien à coller */
+    else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); crDepart(); crLook(""); CR.devant = window.__siteLook || ""; if (window.__siteMoi && window.__siteMoi.avance) window.__siteMoi.avance(CR.devant); montre("salon"); }   /* 19/12 soir (D346) : plus de lien à coller */
     else if (k === "cr-ok") crOk(false);
     else if (k === "cr-tard") crOk(true);
     else if (k === "cr-retour") { if (CR.i > 0) { CR.i--; crRend(); } else { PO.dansAppli = false; squelette(); rendu(); } }

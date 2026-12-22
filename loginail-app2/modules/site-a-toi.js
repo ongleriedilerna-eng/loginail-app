@@ -64,10 +64,23 @@
      déjà abonnée : la fenêtre qui le met en ligne */
   const lance = () => { const v = E.querySelector(".vue.on"); if (!v) return; const w = document.createElement("div"); w.hidden = true; w.innerHTML = "<i data-pro-ligne></i>"; v.appendChild(w); w.firstChild.click(); w.remove(); };
 
+  /* ---------- pas encore d'image de son site dans ce look (elle met 1 à 2 s à se faire) ? le MODÈLE du look (looks-modeles.js), avec son nom et sa photo, tout de suite ----------
+     22/12 (Marie, devant des cartes où il n'y avait que « Nails by Léa » sur des couleurs : « que directement elle puisse avoir toute la vision »).
+     SON look à elle : seulement si c'est encore exactement un des looks prêts (sinon on montrerait un autre site que le sien) ; ses charms, seulement si elle n'y a pas touché. */
+  const MO = window.__modele, DESS = ["fond", "police", "couleur", "entete"], tableL = () => (window.__lookTable && window.__lookTable.T) || {};
+  const memeCh = (a, b) => (a || []).length === (b || []).length && (a || []).every((x, i) => x.n === b[i].n && Math.abs(x.x - b[i].x) < 2 && Math.abs(x.y - b[i].y) < 12);
+  const modele = (l, br, o) => { if (!MO || !l) return ""; if (l.cle.startsWith("pret:")) return MO.html(l.n, br, o);
+    let d = br; if (l.k === "moi") { const g = CL.etat().looks.find(x => "moi:" + x.id === l.cle); if (!g || !g.s) return ""; d = Object.assign({}, br, g.s); }
+    const T = tableL(), n = Object.keys(T).find(x => DESS.every(k => (T[x][k] || "") === (d[k] || ""))); return n ? MO.html(n, d, { sans: !memeCh(d.stickers, T[n].stickers) }) : ""; };
+  const poseModele = (ou, l, br) => { const w = ou.clientWidth, h = w && !ou._html ? modele(l, br) : ""; if (!h || ou._mo === h) return; ou._mo = h; ou.querySelectorAll(":scope>.mo").forEach(x => x.remove()); ou.insertAdjacentHTML("beforeend", h);
+    const m = ou.lastElementChild; m.style.setProperty("--mo-z", (w / 393).toFixed(4)); ou.classList.add("sv-la"); MO.regle(m); };
+  /* la table des looks (pour reconnaître le sien) arrive juste après : on repasse une fois */
+  const avecTable = fn => { if (avecTable.vu || !window.__lookTable) return; avecTable.vu = 1; window.__lookTable().then(fn).catch(() => {}); };
+
   /* ---------- son image dans une carte : la nouvelle passe par-dessus l'ancienne, puis l'ancienne part ---------- */
   const redessine = () => setTimeout(() => { if (S.onglet === "si" || S.onglet === "acc") rendu(); }, 400);
   function pose(ou, html, L, fond) { const w = ou.clientWidth; if (!w || !html || ou._html === html) return; ou._html = html;
-    const v = document.createElement("iframe"), vieux = [...ou.querySelectorAll(":scope>iframe")]; v.className = "sv-if"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.title = "Ton site"; v.setAttribute("sandbox", "allow-same-origin");
+    const v = document.createElement("iframe"), vieux = [...ou.querySelectorAll(":scope>iframe,:scope>.mo")]; v.className = "sv-if"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.title = "Ton site"; v.setAttribute("sandbox", "allow-same-origin");
     v.style.transform = `scale(${(w / 393).toFixed(4)})`; if (L) v.style.height = L + "px";
     v.onload = () => { if (fond && !FOND[fond]) try { const t = v.contentDocument.querySelector(".f100 .tuile"), s = v.contentWindow.getComputedStyle(t); if (retiens(fond, { c: s.backgroundColor, g: /url\(/.test(s.backgroundImage) ? "" : s.backgroundImage })) redessine(); } catch (e) {}
       sansCharms(v); v.classList.add("vu"); ou.classList.add("sv-la"); setTimeout(() => vieux.forEach(x => x.remove()), 320); };
@@ -84,8 +97,9 @@
   /* son site dans les cartes proches (3 de chaque côté) ; les autres rendent leur place (le téléphone ne doit pas s'essouffler) */
   function habille(R, O = O1) { const C = [...R.querySelectorAll(".sf-c")], N = C.length;
     C.forEach((c, i) => { const d = Math.min(Math.abs(i - O.ici), N - Math.abs(i - O.ici)), l = O.looks[i]; if (!l) return;
-      if (d > 4) { if (c._html) { c._html = ""; c.classList.remove("sv-la"); c.querySelectorAll("iframe").forEach(x => x.remove()); } return; }
-      if (d <= 3) pose(c, CL.image(l.cle), 0, l.fond); }); }
+      if (d > 4) { if (c._html || c._mo) { c._html = c._mo = ""; c.classList.remove("sv-la"); c.querySelectorAll("iframe,.mo").forEach(x => x.remove()); } return; }
+      if (d <= 3) { const v = CL.image(l.cle); if (v) pose(c, v, 0, l.fond); else poseModele(c, l, O === OC ? OC.br : CL.etat().d); } });
+    if (O === O1) avecTable(() => { const X = E.querySelector(O1.sel); if (X && O1.looks.length) habille(X); }); }
 
   const cle = (L, nom) => JSON.stringify([nom, L.map(l => [l.cle, l.n, l.t.n || l.t.css || ""])]);
   const hero = () => { const L = cartes(), nom = nomSalon(CL.etat().d);
@@ -109,16 +123,21 @@
   function monteSi() { const R = E.querySelector('.vue.on[data-p="si"]>.sv'); if (!R) return;
     if (R.querySelector(".sf-deck:not([data-ok])")) { const L = cartes(), s = L[0].n + "|" + L[0].t.n; if (der && der !== s) O.ici = 0; der = s; if (O.ici >= L.length) O.ici = 0; O.looks = L; taille(R); DF.monte(O); habille(R); CL.planifie(); }
     else { const p = R.querySelector(".sv-prix"); if (p && !R.dataset.autre) { const q = prixTxt(); if (p.textContent !== q) p.textContent = q; } } }
-  addEventListener("resize", () => { const R = E.querySelector('.vue.on[data-p="si"]>.sv'); if (R) { taille(R); R.querySelectorAll(".sf-c").forEach(c => { const f = c.querySelector("iframe"); if (f) f.style.transform = `scale(${(c.clientWidth / 393).toFixed(4)})`; }); } });
+  addEventListener("resize", () => { const R = E.querySelector('.vue.on[data-p="si"]>.sv'); if (R) { taille(R); R.querySelectorAll(".sf-c").forEach(c => { const f = c.querySelector("iframe"), m = c.querySelector(".mo"), z = (c.clientWidth / 393).toFixed(4); if (f) f.style.transform = `scale(${z})`; if (m) m.style.setProperty("--mo-z", z); }); } });
 
   /* ==================== l'Accueil ==================== */
   const carteAcc = () => { const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d);
     return `<section class="sv-acc${t.s ? " s" : ""} sv-attend-sur" data-cle="${esc(JSON.stringify([nom, e.d.fond || "", t.css || "", plus()]))}" aria-label="Ton site"><div class="sv-acc-f" aria-hidden="true">${image(t)}<i style="--voile:${t.v}"></i></div>
-      <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b>
+      <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b><button type="button" class="sv-acc-x" data-sv="acc-x" aria-label="Cacher jusqu’à demain">×</button>
       <div class="sv-acc-sc"><button type="button" class="sv-acc-im" data-sv="monsite" aria-label="Voir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button><span class="sv-acc-ch" aria-hidden="true"></span></div>
       <button type="button" class="sv-go" data-sv="go">Mettre mon site en ligne</button></section>`; };
+  /* 22/12 (Marie : « ça me dérange pas que tu lui mettes tous les jours, mais il faut une petite croix en haut pour qu'elle puisse l'enlever ») : enlevé pour aujourd'hui, il revient demain */
+  const KX = "loginail-acc-site", jourX = () => { const d = new Date(); return ((S.user && S.user.id) || "") + "|" + d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+  const cacheeAuj = () => { try { return localStorage.getItem(KX) === jourX(); } catch (e) { return false; } };
+  const enleve = c => { try { localStorage.setItem(KX, jourX()); } catch (e) {} const fin = () => { if (typeof rendu === "function") rendu(); if (c.isConnected) c.remove(); }; if (doux.matches || !c.animate) return fin();
+    c.style.pointerEvents = "none"; const h = c.offsetHeight, s = getComputedStyle(c), a = c.animate([{ height: h + "px", opacity: 1, marginTop: s.marginTop, marginBottom: s.marginBottom, paddingTop: s.paddingTop, paddingBottom: s.paddingBottom }, { opacity: 0, offset: .45 }, { height: "0px", opacity: 0, marginTop: "0px", marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px" }], { duration: 300, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" }); a.onfinish = fin; a.oncancel = fin; };
   const poseAcc = () => { if (!VUES.acc || poseAcc.fait) return; poseAcc.fait = true; const acc0 = VUES.acc;
-    VUES.acc = () => { const h = acc0(); if (!brouillonSeul() || !h || h.indexOf("v-haut-acc") < 0) return h;
+    VUES.acc = () => { const h = acc0(); if (!brouillonSeul() || cacheeAuj() || !h || h.indexOf("v-haut-acc") < 0) return h;
       try { const t = document.createElement("template"); t.innerHTML = h; const a = t.content.querySelector(".v-haut-acc"); if (!a) return h; a.insertAdjacentHTML("afterend", carteAcc()); return t.innerHTML; } catch (e) { console.error(e); return h; } };
     try { if (document.querySelector('#E .vue.on[data-p="acc"]') && brouillonSeul() && typeof rendu === "function") rendu(); } catch (e) {} };
   if (window.__dcl || document.readyState !== "loading") setTimeout(poseAcc, 0); else document.addEventListener("DOMContentLoaded", () => setTimeout(poseAcc, 0));
@@ -139,11 +158,12 @@
     z.querySelectorAll("img").forEach(i => { i.onerror = () => i.parentNode.remove(); }); };
   function monteAcc() { const c = E.querySelector('.vue.on[data-p="acc"]>.sv-acc'); if (!c) return; const im = c.querySelector(".sv-acc-im"), html = CL.image("sur"), quoi = localStorage.getItem("loginail-brouillon") || "";
     /* pas encore d'image, ou son site a changé depuis (sans repasser par « Mon site ») : choisir-look.js la refait, seulement s'il le faut (.sv-attend-sur) */
-    if (c._demande !== quoi) { c._demande = quoi; CL.planifie(); } if (!html || im._html === html) return; pose(im, html, 770, CL.etat().d.fond); const f = im.lastElementChild; if (!f || f.tagName !== "IFRAME") return;
+    if (c._demande !== quoi) { c._demande = quoi; CL.planifie(); } if (!html && !im._html && !im._mo) { poseModele(im, { cle: "sur", k: "sur" }, CL.etat().d); if (!im._mo) avecTable(monteAcc); } if (!html || im._html === html) return; pose(im, html, 770, CL.etat().d.fond); const f = im.lastElementChild; if (!f || f.tagName !== "IFRAME") return;
     const l0 = f.onload; f.onload = () => { try { flottent(c, f.contentDocument); } catch (e) {} l0(); }; }
 
   /* ==================== « Lequel te ressemble ? » : elle choisit son look, sur SON site ==================== */
-  /* 22/12 soir. L'ordre : ceux que Marie a cités d'abord. « Tout simple » : son site sans aucun look (elle part de zéro). Rien n'avance tout seul : c'est elle qui choisit.
+  /* 22/12 soir. L'ordre : ceux que Marie a cités d'abord. Rien n'avance tout seul : c'est elle qui choisit. « Partir de zéro » : son site sans aucun look, elle le fait dans Personnaliser
+     (Marie : « le Tout simple, tu me l'enlèves, et en bas : je pars de zéro […] pour pas que ça fasse 3 lignes »).
      « Sans charms » : le look garde son fond, ses couleurs et son écriture ; les charms s'effacent sous ses yeux (elle n'a pas à les enlever un par un après). */
   const ORDRE = ["Baladeur rose", "Sirène gothique", "Disco cerisier", "Princesse nacrée", "Piercings marine", "Cyber disco", "Gelée rose", "Léopard rose", "Tête dans les nuages", "Été au Brésil", "Tropical holo"];
   let avecCh = true;
@@ -151,13 +171,15 @@
       s.textContent = "html body .lgn-sticker{transition:opacity .22s ease,scale .3s cubic-bezier(.34,1.56,.64,1)!important}html.sans-ch body .lgn-sticker{opacity:0!important;scale:.7!important}"; D.head.appendChild(s); }
     R.classList.toggle("sans-ch", !avecCh); } catch (e) {} };
   const OC = { sel: ".po-look>.sv-cx", looks: [], avance: false, sansBarre: true, ecart: .93, touche: false, ici: 0, deja: false, auto: 0, courant: null,
-    devant(l, R) { R.querySelector(".sf-nom span").textContent = l.n; R.querySelector(".sv-go").textContent = l.cle === "sur" ? "Je pars de zéro" : "Je prends " + l.n; R.querySelector(".sv-chm").classList.toggle("sv-rien", !l.ch); },
+    devant(l, R) { R.querySelector(".sf-nom span").textContent = l.n; R.querySelector(".sv-go").textContent = "Je prends " + l.n; R.querySelector('[data-sv="cx-ch"]').disabled = !l.ch; },
     va(R) { R.querySelector('[data-sv="cx-ok"]').click(); }, repos(R) { habille(R, OC); CL.planifie(); } };
   /* o = { ecran (.po-look), br (son site, sans look), devant (le look qu'elle avait mis devant dans le défilé), retour, ferme, prend(nom, charms, couvre) } */
   function prepare(br, devant) {   /* la liste des looks et celui de devant : connus dès la dernière étape de la création, pour fabriquer d'abord les images qu'elle verra en premier */
     const fe = CL.feteIci(), noms = ORDRE.slice(); if (fe) noms.splice(4, 0, fe.n);
-    OC.looks = noms.map(n => { const t = teinte(n); return { cle: "pret:" + n, n, s: t.s, v: t.v, t, c: DF.charms(n), ch: n !== "Léopard rose" }; }); { const t = teinte("", br.fond); OC.looks.push({ cle: "sur", n: "Tout simple", s: t.s, v: t.v, t, c: [], ch: 0 }); }
+    OC.looks = noms.map(n => { const t = teinte(n); return { cle: "pret:" + n, n, s: t.s, v: t.v, t, c: DF.charms(n), ch: n !== "Léopard rose" }; }); OC.br = br;
     OC.ici = Math.max(0, noms.indexOf(devant)); }
+  /* pendant la création, sans se presser : les modèles des looks, en commençant par celui qu'elle a devant elle */
+  const avance = devant => { if (!MO) return; const fe = CL.feteIci(), l = ORDRE.concat(fe ? fe.n : []), i = Math.max(0, l.indexOf(devant)), N = l.length, d = k => Math.min(Math.abs(k - i), N - Math.abs(k - i)); MO.avance(l.map((n, k) => [n, d(k)]).sort((a, b) => a[1] - b[1]).map(x => x[0])); };
   function choix(o) {
     prepare(o.br, o.devant); OC.deja = false; OC.touche = false; avecCh = true;
     const nom = nomSalon(o.br);
@@ -166,21 +188,22 @@
       <h1 class="sv-h">Lequel te ressemble ?</h1><p class="sv-p">Fais glisser. Tu pourras tout changer après.</p>
       <div class="sd-scene sf-scene"><div class="sf-deck" role="group" aria-label="Ton site dans chaque look, à faire glisser">${OC.looks.map((l, i) => `<div class="sf-c" data-i="${i}">${image(l.t)}<b class="sv-nom${l.s ? " s" : ""}">${esc(nom)}</b></div>`).join("")}
         <span class="sf-ch" data-k="0"></span><span class="sf-ch" data-k="1"></span><span class="sf-ch" data-k="2"></span><div class="sf-nom" aria-live="polite"><span></span></div></div></div>
-      <div class="sv-bas"><div class="sv-chm" role="radiogroup" aria-label="Les charms"><i aria-hidden="true"></i><button type="button" role="radio" aria-checked="true" data-sv="cx-avec">Avec charms</button><button type="button" role="radio" aria-checked="false" data-sv="cx-sans">Sans charms</button></div>
-        <button type="button" class="sv-go" data-sv="cx-ok">Je prends celui-là</button></div></section>`);
+      <div class="sv-bas"><button type="button" class="sv-go" data-sv="cx-ok">Je prends celui-là</button>
+        <div class="sv-2"><button type="button" data-sv="cx-ch">Sans charms</button><button type="button" data-sv="cx-zero">Partir de zéro</button></div></div></section>`);
     const R = o.ecran.querySelector(".sv-cx"); let pris = false;
     DF.monte(OC); habille(R, OC); CL.planifie();
     R.addEventListener("click", async e => { const b = e.target.closest("[data-sv]"); if (!b) return; e.stopPropagation(); if (pris) return; const k = b.dataset.sv;
       if (k === "cx-retour") return o.retour(); if (k === "cx-x") return o.ferme();
-      if (k === "cx-avec" || k === "cx-sans") { avecCh = k === "cx-avec"; R.classList.toggle("sv-ss", !avecCh); R.querySelectorAll(".sv-chm button").forEach(x => x.setAttribute("aria-checked", x === b)); R.querySelectorAll(".sf-c iframe").forEach(sansCharms); return; }
-      if (k !== "cx-ok") return; pris = true; const l = OC.looks[OC.ici], n = l.cle === "sur" ? "" : l.n, html = CL.image(l.cle);
-      R.classList.remove("sv-attend-tous"); if (!html) return o.prend(n, avecCh, null);
+      if (k === "cx-ch") { avecCh = !avecCh; b.textContent = avecCh ? "Sans charms" : "Avec charms"; R.classList.toggle("sv-ss", !avecCh); R.querySelectorAll(".sf-c iframe").forEach(sansCharms); return; }
+      if (k === "cx-zero") { pris = true; R.classList.remove("sv-attend-tous"); return o.prend("", true, null); }
+      if (k !== "cx-ok") return; pris = true; const l = OC.looks[OC.ici], n = l.n, html = CL.image(l.cle), mo = !html && modele(l, o.br, { h: Math.ceil(R.offsetHeight / (R.offsetWidth / 393)), sans: !avecCh });
+      R.classList.remove("sv-attend-tous"); if (!html && !mo) return o.prend(n, avecCh, null);
       /* son site, à la vraie taille, posé exactement sur la carte ; il grandit et remplit l'écran. Personnaliser arrive dessous et prend la place, au même endroit */
       const c = R.querySelector(`.sf-c[data-i="${OC.ici}"]`), rR = R.getBoundingClientRect(), z = rR.width / R.offsetWidth || 1, r = c.getBoundingClientRect(), W = R.offsetWidth, H = R.offsetHeight, k0 = r.width / z / W;
       const G = document.createElement("div"); G.className = "sv-grand"; const f = document.createElement("iframe"); f.tabIndex = -1; f.title = "Ton site"; f.setAttribute("aria-hidden", "true"); f.setAttribute("sandbox", "allow-same-origin");
-      f.style.cssText = `width:393px;height:${Math.ceil(H / (W / 393))}px;transform:scale(${(W / 393).toFixed(4)})`; G.appendChild(f); G.insertAdjacentHTML("beforeend", '<span class="sv-outils" role="status">Je prépare tes outils…</span>');
+      f.style.cssText = `width:393px;height:${Math.ceil(H / (W / 393))}px;transform:scale(${(W / 393).toFixed(4)})`; if (html) G.appendChild(f); else { G.innerHTML = mo; G.firstElementChild.style.setProperty("--mo-z", (W / 393).toFixed(4)); } G.insertAdjacentHTML("beforeend", '<span class="sv-outils" role="status">Je prépare tes outils…</span>');
       const bas = Math.max(0, H - r.height / z / k0), depart = `translate(${((r.left - rR.left) / z).toFixed(1)}px,${((r.top - rR.top) / z).toFixed(1)}px) scale(${k0.toFixed(4)})`; G.style.transform = depart; G.style.clipPath = `inset(0 0 ${bas.toFixed(0)}px 0 round ${(W * .11).toFixed(0)}px)`;
-      await new Promise(ok => { f.onload = ok; f.srcdoc = html; R.appendChild(G); setTimeout(ok, 1500); }); sansCharms(f); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      if (html) { await new Promise(ok => { f.onload = ok; f.srcdoc = html; R.appendChild(G); setTimeout(ok, 1500); }); sansCharms(f); } else { R.appendChild(G); MO.regle(G.firstElementChild); } await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
       G.classList.add("sv-la"); R.classList.add("sv-parti"); G.offsetWidth; G.style.transform = "none"; G.style.clipPath = "inset(0 0 0 0 round 0px)"; setTimeout(() => G.classList.add("sv-attente"), 1500);
       o.prend(n, avecCh, R); }); }
 
@@ -210,11 +233,12 @@
   /* ---------- branchements ---------- */
   E.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-sv]"); if (!b) return; const k = b.dataset.sv;
     if (k === "go") { const R = b.closest(".sv"); if (R && R.dataset.autre) return CL.apercu(O.looks[O.ici].o); return lance(); }
+    if (k === "acc-x") { e.stopPropagation(); return enleve(b.closest(".sv-acc")); }
     if (k === "monsite") { O.ici = 0; const n = E.querySelector('nav.ong [data-go="si"]'); if (n) n.click(); } });
   const maj = () => { monteSi(); monteAcc(); };
   new MutationObserver(maj).observe(E, { childList: true, subtree: true });
   document.addEventListener("lgn-look-image", () => { const R = E.querySelector('.vue.on[data-p="si"]>.sv'); if (R) habille(R); monteAcc(); });
-  window.__siteMoi = { moment, choix, prepare };
+  window.__siteMoi = { moment, choix, prepare, avance };
 
   /* ---------- les styles ---------- */
   const st = document.createElement("style");
@@ -270,14 +294,14 @@ html #E .sv-cx{position:absolute;inset:0;border-radius:0;padding:calc(env(safe-a
 html #E .sv-cx.cr-attend{display:flex;gap:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 env(safe-area-inset-bottom,0px);align-items:stretch;justify-content:flex-start;background:none}
 html #E .sv-cxt{display:flex;justify-content:space-between;padding:0 18px;height:40px;margin-bottom:6px}
 html #E .sv-cx .sv-bas{padding-top:8px}
-html #E .sv-chm{position:relative;display:flex;width:250px;height:38px;margin:0 auto 12px;border-radius:19px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(28,43,75,.07);transition:opacity .2s ease,background-color .35s ease}
-html #E .sv-chm.sv-rien{opacity:0;pointer-events:none}
-html #E .sv-chm i{position:absolute;left:3px;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:16px;background:#fff;box-shadow:0 2px 7px rgba(20,24,50,.16);transition:transform .32s cubic-bezier(.32,.72,0,1)}
-html #E .sv-ss .sv-chm i{transform:translateX(100%)}
-html #E .sv-chm button{position:relative;flex:1;border:0;padding:0;background:none;font:500 14.5px Jost,sans-serif;color:#1C2B4B;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .25s ease}
-html #E .sv.sf-sombre .sv-chm{background:rgba(255,255,255,.2);box-shadow:none}
-html #E .sv.sf-sombre .sv-chm button[aria-checked="false"]{color:#fff}
-html #E .sv-ss .sf-ch{opacity:0!important}
+html #E .sv-2{display:flex;justify-content:center;gap:10px;margin-top:10px}
+html #E .sv-2 button{position:relative;flex:0 1 158px;height:40px;border:0;padding:0 8px;border-radius:20px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(28,43,75,.07);font:500 15px Jost,sans-serif;color:#1C2B4B;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,opacity .2s ease,background-color .35s ease,color .35s ease}
+html #E .sv-2 button::after{content:"";position:absolute;inset:-4px 0}html #E .sv-2 button:active{transform:scale(.97)}html #E .sv-2 button:disabled{opacity:.38;pointer-events:none}
+html #E .sv.sf-sombre .sv-2 button{background:rgba(255,255,255,.2);box-shadow:none;color:#fff}
+html #E .sv-acc-x{position:absolute;right:6px;top:6px;z-index:5;width:44px;height:44px;border:0;padding:0;background:none;font:400 21px/1 Jost,sans-serif;color:#1C2B4B;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html #E .sv-acc-x::before{content:"";position:absolute;inset:7px;z-index:-1;border-radius:50%;background:rgba(255,255,255,.62);transition:transform .12s ease-out}html #E .sv-acc-x:active::before{transform:scale(.92)}
+html #E .sv-acc.s .sv-acc-x{color:#fff}html #E .sv-acc.s .sv-acc-x::before{background:rgba(255,255,255,.22)}
+html #E .sv-ss .sf-ch,html #E .sv-ss .mo>.mo-ch{opacity:0!important}
 html #E .sv-grand{position:absolute;left:0;top:0;width:100%;height:100%;z-index:20;transform-origin:0 0;overflow:hidden;opacity:0;will-change:transform}
 html #E .sv-grand.sv-la{opacity:1;transition:transform .62s cubic-bezier(.32,.72,0,1),clip-path .62s cubic-bezier(.32,.72,0,1)}
 html #E .sv-grand iframe{display:block;border:0;transform-origin:0 0;pointer-events:none}
@@ -288,7 +312,7 @@ html #E .sv-cx.sv-parti :is(.sv-cxt,.sv-h,.sv-p,.sv-bas){opacity:0;pointer-event
 html #E .sv-acc{position:relative;margin:14px 0 6px;padding:16px 14px 14px;border-radius:28px;overflow:hidden;isolation:isolate;box-shadow:0 18px 34px -26px rgba(28,43,75,.6);text-align:center}
 html #E .sv-acc-f{position:absolute;inset:0;z-index:-1}html #E .sv-acc-f img{width:100%;height:100%;object-fit:cover;display:block}
 html #E .sv-acc-f i{position:absolute;inset:0;background:rgba(255,255,255,calc(.1 + var(--voile,0)*.7))}html #E .sv-acc.s .sv-acc-f i{background:rgba(14,10,34,.18)}
-html #E .sv-acc-h{display:block;font:700 17px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.015em;color:#1C2B4B;text-wrap:balance}
+html #E .sv-acc-h{display:block;padding:0 34px;font:700 17px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.015em;color:#1C2B4B;text-wrap:balance}
 html #E .sv-acc.s .sv-acc-h{color:#fff}
 /* son site, en entier, au milieu : la même carte que dans « Mon site », en petit */
 html #E .sv-acc-sc{position:relative;height:194px;margin:12px 0 14px}
@@ -307,8 +331,8 @@ html #E#E .sv-acc .sv-go{height:48px;border-radius:24px}
 @media (max-width:385px){html #E .sv .sv-prix{font-size:13.2px;letter-spacing:-.01em}}
 @media (max-width:360px){html #E .sv .sv-prix{min-height:36px}}   /* petit iPhone : le prix sur 2 lignes, la même place pour tous les looks (sinon la carte change de taille) */
 @media (max-height:720px){html #E .sv{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}html #E .sv .sv-h{font-size:27px}html #E .sv .sd-scene{margin-top:10px}html #E .sv .sv-bas{padding:10px 16px 14px}html #E#E .sv-go{height:50px}}
-@media (max-height:620px){html #E .sv-chm{height:34px;margin-bottom:8px}html #E .sv-cxt{margin-bottom:-34px}html #E .sv{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}html #E .sv .sv-h{font-size:24px}html #E .sv .sv-p{margin-top:4px;font-size:13.5px}html #E .sv .sv-prix{font-size:13px;margin-top:6px}html #E .sv-mo .sv-tard{height:38px;margin-top:0}}
-@media (prefers-reduced-motion:reduce){html #E .po-pont.sv-pont,html #E .sv-grand.sv-la,html #E .sv-chm i{transition:none}html #E .sv-mo :is(.sv-h,.sv-p,.sv-bas){transform:none;transition:opacity .25s ease!important;transition-delay:0s!important}html #E#E .sv-go{transition:none}}
+@media (max-height:620px){html #E .sv-2{margin-top:8px}html #E .sv-2 button{height:36px}html #E .sv-cxt{margin-bottom:-34px}html #E .sv{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}html #E .sv .sv-h{font-size:24px}html #E .sv .sv-p{margin-top:4px;font-size:13.5px}html #E .sv .sv-prix{font-size:13px;margin-top:6px}html #E .sv-mo .sv-tard{height:38px;margin-top:0}}
+@media (prefers-reduced-motion:reduce){html #E .po-pont.sv-pont,html #E .sv-grand.sv-la{transition:none}html #E .sv-mo :is(.sv-h,.sv-p,.sv-bas){transform:none;transition:opacity .25s ease!important;transition-delay:0s!important}html #E#E .sv-go{transition:none}}
 `;
   document.head.appendChild(st);
   maj();
