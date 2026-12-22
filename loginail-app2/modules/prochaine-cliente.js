@@ -68,7 +68,7 @@
      à droite, au-dessus de l'heure de FIN de l'étape, la carte dit ce qui commence à cette heure-là :
      · une cliente collée → « Anna D. / Semi-permanent » ;  · une pause qu'ELLE a posée → « Pause / puis Anna » ;
      · un créneau bloqué → « Bloqué / puis Anna » (jamais sa note : l'écran verrouillé se voit) ;  · rien de prévu → « Anna D. / à 16 h 45 ».
-     Et une fois la cliente partie : « Pause, arrive dans » ou « Libre, encore ». T = trous(…), les pauses et créneaux bloqués du jour.
+     Et une fois la cliente partie : « Pause » (carte calme) ou « Libre, encore ». T = trous(…), les pauses et créneaux bloqués du jour.
      « Je ferme le midi » ne compte pas : c'est pour le site seulement (D312). Le même calcul est dans la fonction serveur « carte ». */
   function etapes(L, t, qui, T) {
     qui = qui || (x => cliente(x.r));
@@ -104,7 +104,9 @@
       /* encaissée avant l'heure et la suivante collée : pas de trou à montrer, on part du début de celle qui est finie */
       const M = morceaux(a < n.debut ? a : av[av.length - 1].debut, n.debut);
       const j = M.findIndex(x => t < x.fin), m = M[j], s = M[j + 1];
-      if (m.mot === "Pause") return E(null, qui(n), m.debut, n.debut); /* sa pause : « arrive dans » compte jusqu'à la cliente */
+      /* sa pause (Marie, 22/12 : « il faut vraiment qu'elle souffle ») : pause: true = la carte calme, « Pause » en grand et « Anna arrive à
+         16 h 45 », sans compte à rebours (dessin de l'iPhone, prochain dépôt) ; d'ici là l'iPhone écrit « Pause, encore 2h 40min, Anna » */
+      if (m.mot === "Pause") return Object.assign(E(mot("Pause", ""), qui(n), m.debut, n.debut), { pause: true });
       return E(mot(m.mot, ""), s ? annonce(s, n) : qui(n), m.debut, m.fin);
     };
     const maintenant = etat(t);
