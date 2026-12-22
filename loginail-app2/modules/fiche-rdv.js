@@ -77,14 +77,6 @@ ${F} .fr-ligne>.fr-rond{order:4;flex:1 0 100%;box-sizing:border-box;min-width:0;
   color:var(--n9-bleu)!important;font:500 15px Jost,sans-serif!important;text-align:left;cursor:pointer}
 ${F} .fr-ligne>.fr-rond svg{width:18px!important;height:18px!important;margin:0!important;stroke-width:2!important;flex:none}
 ${F} .fr-ligne>.fr-rond:active{background:rgba(31,43,64,.04)!important;transform:none!important}
-/* 22/12 : « Fin à 10 h 30 », − et + 10 min : les mêmes boutons que la fidélité */
-${F} .fr-tp{order:4;flex:1 0 100%;box-sizing:border-box;min-width:0;min-height:52px;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px;box-shadow:inset 0 1px 0 var(--n9-trait);font:400 15px Jost,sans-serif;color:var(--n9-nuit);cursor:default}
-${F} .fr-tp>span{flex:1;min-width:0;font-variant-numeric:tabular-nums}
-${F} .fr-tp button{position:relative;flex:none;height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--n9-ciel);color:var(--n9-nuit);font:500 14px Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .1s ease-out,opacity .15s}
-${F} .fr-tp button[data-tpr="-10"]{width:34px;padding:0;font-size:18px;line-height:1}
-${F} .fr-tp button::after{content:"";position:absolute;inset:-9px -4px}
-${F} .fr-tp button:active{transform:scale(.95)}
-${F} .fr-tp button:disabled{opacity:.35}
 ${F} .rv-fid{order:31;margin:0!important;padding:12px 16px!important;background:#fff!important;border-radius:0 0 18px 18px!important;box-shadow:inset 0 1px 0 var(--n9-trait)!important;font:400 15px Jost,sans-serif!important;color:var(--n9-nuit)!important}
 ${F} .fc:not(:has(.fr-box)) .rv-fid{margin-top:16px!important;border-radius:18px!important;box-shadow:none!important}
 ${F} .rv-fid .t small{color:var(--n9-gris)!important;font-size:13px!important}
