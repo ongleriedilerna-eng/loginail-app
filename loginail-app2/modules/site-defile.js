@@ -1,0 +1,184 @@
+/* 22/12 · D391 (suite de D384) — « Mon site » AVANT d'avoir un site : LE DÉFILÉ DES LOOKS.
+   Marie, devant le petit téléphone rangé dans une case : « Non, non, non. […] ils sont là en mode ah ouais, trop stylé, vas-y, je crée mon site […]
+   Je m'en fous de prêt en 1 minute. Enfin, oui, c'est bien, tu peux écrire que c'est rapide […] fais un truc de fou. » Et avant : « il est trop
+   différent par rapport à ce qu'on propose de base […] quand elle va dans la personnalisation ». Devant la maquette : « Oui, on garde ».
+   Maquette qui fait foi : site/idees/suite-2112/site-defile.js (session Design). Ici : la même chose, écrite dans le vrai écran (premiere-ouverture.js, ecranSD).
+
+   L'IDÉE (une seule) : elle ESSAIE les looks comme des tenues. Les vrais looks tout prêts de « Choisir un look » (le salon d'exemple habillé de chaque look,
+   loginail-app2/looks-grand/), en grand, d'un bord à l'autre ; elle les fait glisser au doigt, et TOUT l'écran prend la couleur du look de devant
+   (le fond, le titre, le bouton), 3 de ses charms se posent autour, son nom est écrit dessous.
+   · le doigt : la rangée suit le doigt point pour point ; au lâcher elle continue à la vitesse du doigt et s'arrête sur un look (ressort) ;
+     on peut la rattraper en plein mouvement ; on tourne en rond (pas de bout) ; un toucher sur un look de côté l'amène devant ;
+     un toucher sur celui de devant = « Créer mon site » ;
+   · avant le 1er toucher, elle avance toute seule (un look toutes les 2,6 s) : ça montre le geste ; au 1er toucher elle s'arrête pour de bon ;
+   · UNE seule position p (en looks) : les cartes, le fond, le nom et les charms en découlent (rien ne se désaccorde si on revient en arrière) ;
+   · « réduire les animations » : pas d'avance toute seule, pas de rebond ; le doigt reste suivi.
+   Le look de devant est dans window.__siteLook : la création du site démarre avec lui (premiere-ouverture.js, crFini ; son design est dans
+   looks-grand/designs.json, fabriqué par outils/essais/looks-designs.py).
+   Pas de vibration à chaque look (proposée par Design) : Marie ne veut de vibrations que là où elle les a demandées (02/12, 17/12, 20/12).
+   Pièges (trouvés par Design) : « html #E .po i.on » devient un carré bleu → jamais de <i class="on"> ici ; la barre du bas en verre ne se lit plus
+   sur un look sombre → un fond blanc juste dessous (.sf-sb), mesuré sur la vraie barre ; les fonds sont des images DÉJÀ floues. */
+(function () {
+  "use strict";
+  if (typeof E === "undefined") return;
+  const doux = matchMedia("(prefers-reduced-motion: reduce)");
+  const D = "loginail-app2/looks-grand/";
+  /* n : le nom du look (celui de « Choisir un look ») · s : 1 = fond sombre (textes en blanc) · v : voile blanc sur un fond chargé (0 = aucun) · c : 3 de ses charms */
+  const LOOKS = [
+    { n: "Gelée rose", c: ["hibiscusrose", "cocktail", "geleerose"] },
+    { n: "Tête dans les nuages", c: ["planeteneon", "parachute", "fleursixties"] },
+    { n: "Cyber disco", s: 1, c: ["papillonpixel", "bouledecristal", "cybermanette"] },
+    { n: "Léopard rose", v: .5, c: [] },
+    { n: "Été au Brésil", c: ["palmieremail", "tournesol", "poissonange"] },
+    { n: "Princesse nacrée", v: .3, c: ["papillonfeuille", "pantoufleverre", "telephonecadran"] },
+    { n: "Baladeur rose", v: .3, c: ["baladeurecouteurs", "coeurgeleerose", "poudriernacre"] },
+    { n: "Tropical holo", v: .45, c: ["voilierhibiscus", "poissonangeholo", "frangipanieremail"] }];
+  const N = LOOKS.length, PERSP = 1100;
+  const slug = n => n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const borne = (x, a, b) => Math.max(a, Math.min(b, x));
+  const tour = d => ((d % N) + N + N / 2) % N - N / 2;   /* l'écart le plus court entre deux looks, quand on tourne en rond */
+  /* où poser les 3 charms autour de la carte de devant : [x, y (en cartes), taille, inclinaison] */
+  const PLACES = [[-.55, -.3, .36, -14], [.56, -.04, .32, 12], [-.5, .3, .3, 9]];
+  /* L'appli REDESSINE « Mon site » à chaque changement d'onglet et à chaque rendu() : ce qui doit durer est ici, pas dans l'écran.
+     touche : elle a déjà fait glisser pendant cette ouverture de l'appli (on n'avance plus tout seul) · ici : le look resté devant (on le retrouve en revenant)
+     · deja : l'écran a déjà été montré une fois (l'arrivée ne se rejoue pas, rien ne clignote quand l'appli redessine) */
+  let touche = false, ici = 0, deja = false, auto = 0, courant = null;
+  addEventListener("resize", () => { if (courant) courant(); });
+
+  const scene = () => `<div class="sd-scene sf-scene"><div class="sf-deck" role="group" aria-label="Les looks tout prêts, à faire glisser">${
+    LOOKS.map((l, i) => `<div class="sf-c" data-i="${i}"><img src="${D}${slug(l.n)}.webp" alt="Look ${l.n}" draggable="false" decoding="async"></div>`).join("")}
+    <span class="sf-ch" data-k="0"></span><span class="sf-ch" data-k="1"></span><span class="sf-ch" data-k="2"></span>
+    <div class="sf-nom" aria-live="polite"><span></span></div></div></div>`;
+  const fond = () => `<div class="sf-amb" aria-hidden="true">${LOOKS.map(l => `<img src="${D}${slug(l.n)}-flou.webp" alt="" draggable="false">`).join("")}<i class="sf-v1"></i><i class="sf-v2"></i></div>`;
+
+  /* ---------- la rangée : une seule position p (en looks), tout le reste en découle ---------- */
+  function monte() {
+    const deck = [...E.querySelectorAll(".sf .sf-deck")].find(d => !d.dataset.ok), R = deck && deck.closest(".sf"); if (!deck) return; deck.dataset.ok = "1";
+    const C = [...deck.querySelectorAll(".sf-c")], A = [...R.querySelectorAll(".sf-amb img")], CH = [...deck.querySelectorAll(".sf-ch")], nom = deck.querySelector(".sf-nom span");
+    const neuf = !deja; deja = true; clearInterval(auto);
+    let p = neuf && !doux.matches ? ici - 0.9 : ici, v = 0, cible = ici, raf = 0, G = null, devant = -1, RES = .62, AMO = 1;
+    let cw = 200, ch = 430, pas = 100;
+    const vivant = () => deck.isConnected, FV = A.map(() => null), CV = C.map(() => null), CZ = C.map(() => null), CO = C.map(() => null);   /* ce qui est déjà écrit : on ne réécrit que ce qui change */
+    /* les tailles : lues une fois (et quand l'écran change), jamais à chaque image */
+    const mesure = () => { cw = C[0].offsetWidth || 200; ch = C[0].offsetHeight || 430; pas = Math.min(cw * .8, (deck.clientWidth || 390) * .5);
+      CH.forEach((x, k) => { const P = PLACES[k]; x.style.width = x.style.height = (cw * P[2]).toFixed(0) + "px"; x.style.left = `calc(50% + ${(cw * P[0]).toFixed(0)}px)`; x.style.top = `calc(50% + ${(ch * P[1]).toFixed(0)}px)`; x.style.setProperty("--r", P[3] + "deg"); }); };
+    /* sous la barre du bas : même place, même arrondi (mesurés sur la vraie barre) */
+    const sousBarre = () => { const nav = E.querySelector(":scope>nav.ong") || E.querySelector("nav.ong"), amb = R.querySelector(".sf-amb"); if (!nav || !amb) return; let b = amb.querySelector(".sf-sb"); if (!b) { b = document.createElement("div"); b.className = "sf-sb"; amb.appendChild(b); }
+      const rn = nav.getBoundingClientRect(), ra = amb.getBoundingClientRect(), k = ra.width / amb.offsetWidth || 1;
+      b.style.left = ((rn.left - ra.left) / k).toFixed(1) + "px"; b.style.top = ((rn.top - ra.top) / k).toFixed(1) + "px"; b.style.width = (rn.width / k).toFixed(1) + "px"; b.style.height = (rn.height / k).toFixed(1) + "px"; b.style.borderRadius = getComputedStyle(nav).borderRadius; };
+
+    function pose() {
+      for (let i = 0; i < N; i++) { const d = tour(i - p), a = Math.abs(d), c = C[i];
+        if (a > 2.3) { if (CV[i] !== 0) { CV[i] = 0; c.style.visibility = "hidden"; } continue; }
+        if (CV[i] !== 1) { CV[i] = 1; c.style.visibility = ""; }
+        const z = Math.min(a, 2) * 70, zi = 100 - Math.round(a * 20), op = a > 1.5 ? borne(1 - (a - 1.5) / .8, 0, 1).toFixed(3) : "";
+        c.style.transform = `translate(-50%,-50%) translate3d(${(d * pas * (1 + z / PERSP)).toFixed(1)}px,0,${(-z).toFixed(1)}px) rotateY(${(-borne(d, -1, 1) * 22).toFixed(2)}deg) scale(${(1 - Math.min(a, 1) * .15 - Math.max(0, a - 1) * .07).toFixed(4)})`;
+        if (CZ[i] !== zi) { CZ[i] = zi; c.style.zIndex = zi; }
+        if (CO[i] !== op) { CO[i] = op; c.style.opacity = op; } }
+      /* le fond : le look de gauche dessous, celui de droite arrive par-dessus à mesure qu'on glisse (jamais de trou entre les deux) */
+      const g = Math.floor(p), f = p - g, ig = ((g % N) + N) % N, id = (ig + 1) % N;
+      for (let i = 0; i < N; i++) { const o = i === ig ? 1 : i === id ? f : 0, vu = o > 0;
+        if (FV[i] !== vu) { FV[i] = vu; A[i].style.visibility = vu ? "visible" : "hidden"; }   /* les 6 autres ne sont pas dessinées du tout */
+        if (vu) { A[i].style.opacity = o.toFixed(3); A[i].style.zIndex = i === id ? 2 : 1; } }
+      /* le look de devant : son nom, la couleur des textes, ses charms */
+      const n = ((Math.round(p) % N) + N) % N;
+      if (n !== devant) { devant = n; window.__siteLook = LOOKS[n].n; nom.textContent = LOOKS[n].n; R.classList.toggle("sf-sombre", !!LOOKS[n].s); R.style.setProperty("--voile", LOOKS[n].v || 0);
+        CH.forEach((x, k) => { const c = LOOKS[n].c[k]; x.style.backgroundImage = c ? `url(${D}charms/${c}.webp)` : "none"; x.dataset.la = c ? "1" : ""; }); }
+      /* les charms tiennent à la carte de devant : ils se posent quand elle est en place, ils s'effacent dès qu'elle part */
+      const pres = Math.abs(p - Math.round(p)) < .16;
+      CH.forEach(x => { const vu = pres && !!x.dataset.la; if (x.classList.contains("sf-vu") !== vu) x.classList.toggle("sf-vu", vu); });
+    }
+
+    /* le ressort (réponse RES en secondes, amortissement AMO : 1 = sans rebond) ; il repart toujours de la position et de la vitesse du moment */
+    function anime(vers, v0, res, amo) { cible = vers; ici = ((Math.round(vers) % N) + N) % N; if (v0 != null) v = v0; RES = res || .42; AMO = amo || .82; deck.dataset.repos = "0"; if (raf) return; let t0 = 0;
+      const img = t => { if (!vivant()) { raf = 0; return; } let dt = t0 ? Math.min(.1, Math.max(.001, (t - t0) / 1000)) : 1 / 60; t0 = t;
+        /* le ressort avance au vrai temps, par petits pas : sur un téléphone qui rame un instant, il saute des images mais ne ralentit pas */
+        for (const w = 2 * Math.PI / RES; dt > 0; dt -= 1 / 120) { const h = Math.min(dt, 1 / 120); v += (-w * w * (p - cible) - 2 * AMO * w * v) * h; p += v * h; }
+        if (Math.abs(p - cible) < .002 && Math.abs(v) < .02) { p = cible; v = 0; raf = 0; pose(); deck.dataset.repos = "1"; return; }
+        pose(); raf = requestAnimationFrame(img); };
+      raf = requestAnimationFrame(img); }
+    const arrete = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
+
+    /* le doigt */
+    deck.addEventListener("pointerdown", e => { if (e.button) return; touche = true; clearInterval(auto);
+      arrete();   /* rattrapée en plein mouvement : elle reste où elle est, sous le doigt */
+      G = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: p, h: [[e.timeStamp, e.clientX]], sens: 0, c: e.target.closest(".sf-c"), bouge: Math.abs(v) > .6 }; deck.dataset.repos = "0"; });
+    deck.addEventListener("pointermove", e => { if (!G || e.pointerId !== G.id) return; const dx = e.clientX - G.x0, dy = e.clientY - G.y0;
+      if (!G.sens) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; G.sens = Math.abs(dx) >= Math.abs(dy) ? 1 : 2;
+        if (G.sens === 1) { try { deck.setPointerCapture(G.id); } catch (x) {} G.x0 = e.clientX; G.p0 = p; G.h = []; } }   /* pas de saut au départ : on compte à partir d'ici */
+      if (G.sens !== 1) return;
+      p = G.p0 - (e.clientX - G.x0) / pas; G.h.push([e.timeStamp, e.clientX]); if (G.h.length > 6) G.h.shift(); pose(); });
+    const lache = e => { if (!G || e.pointerId !== G.id) return; const g = G; G = null;
+      if (g.sens === 1) { const h = g.h.filter(x => e.timeStamp - x[0] < 120), a = h[0], b = h[h.length - 1];
+        const vx = h.length > 1 && b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) * 1000 : 0, vl = -vx / pas;   /* la vitesse du doigt, en looks par seconde */
+        /* là où le geste allait (comme un défilement qui ralentit), puis le look le plus proche ; 2 looks au plus par geste */
+        const but = borne(Math.round(p + vl * .17), Math.round(g.p0) - 2, Math.round(g.p0) + 2);
+        anime(but, vl, doux.matches ? .3 : .42, doux.matches ? 1 : .82); return; }
+      if (g.sens === 0 && !g.bouge && g.c && e.type === "pointerup") { const d = Math.round(tour(+g.c.dataset.i - p));
+        if (d) anime(Math.round(p) + d, 0, .45, 1);   /* un look de côté : il vient devant, sans rebond (elle n'a rien lancé) */
+        else { const b = R.querySelector('.po-btn[data-po="site-creer"]'); if (b) b.click(); } return; }   /* celui de devant : on y va */
+      anime(Math.round(p), 0, .4, 1); };
+    deck.addEventListener("pointerup", lache); deck.addEventListener("pointercancel", lache);
+    ["touchstart", "touchmove"].forEach(k => deck.addEventListener(k, e => e.stopPropagation(), { passive: true }));   /* aucun autre geste de l'appli ne s'en mêle */
+    courant = () => { if (!vivant()) { courant = null; return; } mesure(); pose(); sousBarre(); };   /* l'écran tourne ou change de taille */
+
+    /* la 1re fois : la rangée arrive en glissant. Ensuite (retour sur l'onglet, écran redessiné par l'appli) : tout est en place dès la 1re image, sans rien rejouer */
+    deck.dataset.repos = "1"; if (!neuf) R.classList.add("sf-net", "sf-la");
+    mesure(); pose(); sousBarre(); setTimeout(() => { if (courant && vivant()) courant(); }, 600);
+    if (neuf) requestAnimationFrame(() => { R.classList.add("sf-la"); if (!doux.matches) anime(ici, 0, .7, 1); });
+    else requestAnimationFrame(() => requestAnimationFrame(() => R.classList.remove("sf-net")));
+    /* elle avance toute seule tant qu'elle n'a pas touché */
+    if (!touche && !doux.matches) auto = setInterval(() => { if (!vivant() || touche) return clearInterval(auto); if (!document.hidden && !G) anime(Math.round(p) + 1, null, .85, 1); }, 2600);
+  }
+
+  /* dès que l'écran est posé (avant même la prochaine image) : seulement s'il a déjà sa taille, sinon monte() s'en charge juste après */
+  const tot = () => { const d = [...E.querySelectorAll(".sf .sf-deck")].find(d => !d.dataset.ok); if (d && d.clientWidth) monte(); };
+  window.__siteDefile = { fond, scene, monte, tot, looks: () => LOOKS.map(l => l.n), img: (n, flou) => D + slug(n) + (flou ? "-flou" : "") + ".webp" };
+
+  /* une nouvelle pro sans site : la 1re image arrive pendant qu'elle regarde son Accueil (l'onglet s'ouvre sans carte blanche) */
+  setTimeout(() => { try { if (typeof S !== "undefined" && S.user && !S.site) [0, 1, N - 1].forEach(i => { new Image().src = D + slug(LOOKS[i].n) + ".webp"; new Image().src = D + slug(LOOKS[i].n) + "-flou.webp"; }); } catch (e) {} }, 5000);
+
+  const st = document.createElement("style");
+  st.textContent = `
+/* le fond : le look de devant, très flou, sur tout l'écran ; deux voiles pour que les textes se lisent (clair ou sombre) */
+html #E .po.sf{background:#EEF2F7;overflow:hidden}
+html #E .sf>*{position:relative;z-index:1}
+html #E .sf .sf-amb{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+html #E .sf .sf-amb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;visibility:hidden;will-change:opacity}   /* images déjà floues (120 px) : aucun flou à calculer sur le téléphone */
+html #E .sf .sf-amb i{position:absolute;inset:0;z-index:3;transition:opacity .35s ease}
+html #E .sf .sf-v1{opacity:var(--voile,0);background:linear-gradient(180deg,rgba(255,255,255,.62) 0,rgba(255,255,255,.3) 24%,rgba(255,255,255,.12) 55%,rgba(255,255,255,.5) 80%,rgba(255,255,255,.66) 100%)}
+html #E .sf .sf-v2{background:linear-gradient(180deg,rgba(14,10,34,.5) 0,rgba(14,10,34,.2) 26%,rgba(14,10,34,.1) 55%,rgba(14,10,34,.42) 82%,rgba(14,10,34,.55) 100%);opacity:0}
+html #E .sf.sf-sombre .sf-v1{opacity:0}html #E .sf.sf-sombre .sf-v2{opacity:1}
+/* la barre du bas de l'appli est en verre : sur un look sombre ses dessins bleu nuit ne se lisent plus → un fond blanc juste dessous, seulement sur cet écran */
+html #E .sf .sf-sb{position:absolute;z-index:4;background:#fff;opacity:0;transition:opacity .35s ease}
+html #E .sf.sf-sombre .sf-sb{opacity:.82}
+/* les textes */
+html #E .po.sf .sd-h{font:700 30px/1.06 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;color:#1C2B4B!important;-webkit-text-fill-color:currentColor!important;transition:color .35s ease}
+html #E .po.sf .sd-p{margin-top:8px;font-size:14.5px;color:#2C3A57;transition:color .35s ease}
+html #E .po.sf .st-sous{margin:10px auto 0;max-width:330px;font:400 14px/1.35 Jost,sans-serif;color:#2C3A57;text-align:center;text-wrap:balance;transition:color .35s ease}
+html #E .po.sf.sf-sombre .sd-h{color:#fff!important}
+html #E .po.sf.sf-sombre .sd-p,html #E .po.sf.sf-sombre .st-sous{color:rgba(255,255,255,.9)}
+html #E .sf .po-btn.nacre{transition:background-color .35s ease,color .35s ease,transform .12s cubic-bezier(.23,1,.32,1);box-shadow:0 14px 28px -14px rgba(20,24,50,.55)}
+html #E .sf.sf-sombre .po-btn.nacre{background:#fff;color:#1C2B4B}
+html #E .sf .po-bas{padding-top:16px}
+/* la rangée */
+html #E .sf .sd-scene{margin:14px -22px 0;width:auto;align-self:stretch;align-items:stretch}
+html #E .sf .sf-deck{position:relative;flex:1;min-width:0;height:100%;perspective:1100px;perspective-origin:50% 50%;touch-action:pan-y;cursor:grab;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;opacity:0;transition:opacity .4s ease}
+html #E .sf.sf-la .sf-deck{opacity:1}
+html #E .sf.sf-net,html #E .sf.sf-net *{transition:none!important}   /* l'appli vient de redessiner l'écran : tout se pose d'un coup, rien ne se rejoue */
+html #E .sf .sf-deck:active{cursor:grabbing}
+html #E .sf .sf-c{position:absolute;left:50%;top:calc(50% - 13px);height:calc(100% - 42px);aspect-ratio:390/844;border-radius:11%/5.1%;overflow:hidden;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.95),0 30px 46px -26px rgba(16,20,48,.6);will-change:transform;transform:translate(-50%,-50%);backface-visibility:hidden}
+html #E .sf .sf-c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+/* le nom du look (le même que dans « Choisir un look »), écrit sous la carte de devant */
+html #E .sf .sf-nom{position:absolute;left:0;right:0;bottom:0;z-index:300;text-align:center;pointer-events:none;font:700 16px/22px LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:#1C2B4B;transition:color .35s ease}
+html #E .sf.sf-sombre .sf-nom{color:#fff}
+/* ses charms : posés sur les bords de la carte de devant. Ils arrivent en grossissant un peu (jamais depuis rien), ils partent vite */
+html #E .sf .sf-ch{position:absolute;z-index:200;display:block;margin:0;background:center/contain no-repeat;pointer-events:none;transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(.7);opacity:0;transition:transform .16s cubic-bezier(.23,1,.32,1),opacity .14s cubic-bezier(.23,1,.32,1);filter:drop-shadow(0 8px 10px rgba(16,20,48,.28))}
+html #E .sf .sf-ch.sf-vu{transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1);opacity:1;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .18s cubic-bezier(.23,1,.32,1)}
+html #E .sf .sf-ch[data-k="1"].sf-vu{transition-delay:.06s}html #E .sf .sf-ch[data-k="2"].sf-vu{transition-delay:.12s}
+@media (prefers-reduced-motion:reduce){html #E .sf .sf-ch,html #E .sf .sf-ch.sf-vu{transition:opacity .2s ease;transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1)}html #E .sf .sf-deck{transition:none}}
+@media (max-height:780px){html #E .sf .sf-c{aspect-ratio:390/726}html #E .sf .sf-c img{object-position:50% 64%}}
+@media (max-height:720px){html #E .po.sf .sd-p{display:none}html #E .po.sf .sd-h{font-size:27px!important}html #E .po.sf .st-sous{margin-top:8px;font-size:13.5px}html #E .sf .sd-scene{margin-top:10px}html #E .sf .po-bas{padding-top:12px}}
+@media (max-height:620px){html #E .po.sf .sd-h{font-size:24px!important}html #E .sf .sf-c{aspect-ratio:390/640}html #E .sf .sf-c img{object-position:50% 58%}html #E .po.sf .st-sous{margin-top:6px;font-size:13px}html #E .sf .sd-scene{margin-top:6px}html #E .sf .po-bas{padding-top:8px}html #E .sf .sf-nom{font-size:14.5px}}`;
+  document.head.appendChild(st);
+})();
