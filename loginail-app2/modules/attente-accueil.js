@@ -51,9 +51,11 @@
     if (!Array.isArray(h) || h.length !== 7) return { d: "09:00", f: "19:00" }; return h[(j.getDay() + 6) % 7]; };
 
   /* le début du premier trou assez long pour cette durée, ce jour-là (en minutes de la journée), ou null */
-  function trou(j, duree) {
-    if (typeof window.__jourComplet === "function" && window.__jourComplet(j)) return null;
-    const h0 = hor(j); if (!h0) return null; const h = window.PS ? PS.h(h0, j) : h0;   /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour */
+  const trou = (j, duree) => { const T = trous(j, duree); return T.length ? T[0][0] : null; };
+  /* tous les trous assez longs de ce jour : [début, fin] (22/12 : attente-journee.js les montre dans le Planning) */
+  function trous(j, duree) {
+    if (typeof window.__jourComplet === "function" && window.__jourComplet(j)) return [];
+    const h0 = hor(j); if (!h0) return []; const h = window.PS ? PS.h(h0, j) : h0;   /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour */
     let a = mn(h.d) ?? 540; const b = mn(h.f) ?? 1140, pd = mn(h.pd), pf = mn(h.pf);
     if (meme(j, new Date())) { const n = new Date(); a = Math.max(a, Math.ceil((n.getHours() * 60 + n.getMinutes() + 30) / 15) * 15); }
     const pris = [...new Map([...(S.rdv || []), ...(S.tous || [])].map(r => [r.id, r])).values()]
@@ -61,8 +63,9 @@
       .map(r => { const d = new Date(r.debut), f = new Date(r.fin); return [d.getHours() * 60 + d.getMinutes(), meme(f, j) ? f.getHours() * 60 + f.getMinutes() : 1440]; });
     if (pd != null && pf != null && pf > pd) pris.push([pd, pf]);
     pris.sort((x, y) => x[0] - y[0]);
-    let t = a; for (const [d, f] of pris) { if (d - t >= duree) return t; t = Math.max(t, f); }
-    return b - t >= duree ? t : null;
+    const T = []; let t = a; for (const [d, f] of pris) { const e = Math.min(d, b); if (e - t >= duree) T.push([t, e]); t = Math.max(t, f); }
+    if (b - t >= duree) T.push([t, b]);
+    return T;
   }
   const heure = t => t % 60 ? `${Math.floor(t / 60)} h ${p2(t % 60)}` : `${Math.floor(t / 60)} h`;
   const leJour = j => { const auj = new Date(), dem = new Date(); dem.setDate(dem.getDate() + 1);
@@ -99,15 +102,19 @@
     /* 18/12 (D336) : la 1re place de CHAQUE cliente (son jour, ou les 3 semaines si « n'importe quel jour ») ;
        lu = tous ses rendez-vous sont lus (S.tous) : avant, on ne devine pas un trou */
     const lu = Array.isArray(S.tous);
-    const T = U.map(a0 => { let a = a0, pl = null, tot = null;
-      for (const a1 of lu ? lignesDe(a0) : []) { if (pl) break; a = a1; const jours = tous(a) ? Array.from({ length: 21 }, (_, k) => { const d = new Date(auj); d.setDate(d.getDate() + k); return d; }) : [deYmd(a.jour)];
+    const CH = vues().filter(k => k.startsWith("ch|"));
+    const T = U.map(a0 => { let a = a0, pl = null, tot = null; const J = new Map();
+      for (const a1 of lu ? lignesDe(a0) : []) { if (!pl) a = a1; const jours = tous(a1) ? Array.from({ length: 21 }, (_, k) => { const d = new Date(auj); d.setDate(d.getDate() + k); return d; }) : [deYmd(a1.jour)];
         /* 20/12 (D363) : pas avant sa dernière visite + 14 jours (un jour précis demandé APRÈS sa visite : c'est voulu, on propose) */
-        const v = venue(a), des = v && (tous(a) || !(+new Date(a.cree_le || 0) > v.t)) ? new Date(v.j.getFullYear(), v.j.getMonth(), v.j.getDate() + DELAI) : null;
-        for (const j of jours) { const t = trou(j, +a.duree || 60); if (t == null) continue;
+        const v = venue(a1), des = v && (tous(a1) || !(+new Date(a1.cree_le || 0) > v.t)) ? new Date(v.j.getFullYear(), v.j.getMonth(), v.j.getDate() + DELAI) : null;
+        for (const j of jours) { const t = trou(j, +a1.duree || 60); if (t == null) continue;
           if (des && j < des) { tot = v; continue; }   /* une place libre, mais trop tôt pour elle */
-          pl = { j, t, k: a.id + "|" + ymd(j) + "|" + t }; break; } }
+          J.set(ymd(j), j); if (!pl) pl = { j, t, k: a1.id + "|" + ymd(j) + "|" + t }; } }
       if (!pl) a = a0;
-      return { a, pl, tot: pl ? null : tot }; });
+      /* 22/12 : l'heure qu'elle a choisie elle-même dans le Planning (« ch| »), tant qu'elle est encore libre, passe avant la 1re place */
+      else { const m = CH.map(k => k.split("|")).filter(k => k[1] === String(a.id)).pop(), j = m && deYmd(m[2]), t = m && +m[3], d = +a.duree || 60;
+        if (j && j >= auj && trous(j, d).some(([x, y]) => t >= x && t + d <= y)) pl = { j, t, k: a.id + "|" + ymd(j) + "|" + t }; }
+      return { a, pl, tot: pl ? null : tot, jours: [...J.values()].sort((x, y) => x - y) }; });
     /* ordre : celles qui ont une place (la plus proche ; même place : CE jour avant « n'importe quel jour », puis la 1re inscrite), puis les autres */
     T.sort((x, y) => (!x.pl - !y.pl) || (x.pl && y.pl && ((+x.pl.j - +y.pl.j) || (x.pl.t - y.pl.t))) || (tous(x.a) - tous(y.a)) || String(x.a.cree_le || "").localeCompare(String(y.a.cree_le || "")));
     return { U, T, lu };
@@ -158,6 +165,9 @@
     const txt = `Bonjour${p ? " " + p : ""} ! ${moi ? "C’est " + moi + (salon ? " de " + salon : "") + ". " : salon ? "C’est " + salon + ". " : ""}Une place est libre ${jl} à ${heure(t).replace(" h ", "h").replace(/ h$/, "h")}${a.presta ? " pour votre " + String(a.presta).trim().toLowerCase() : ""}. Cela vous intéresse ?`;
     return `sms:${tel(a)}?&body=${encodeURIComponent(txt)}`; }
   const MAX = 5;
+  /* 22/12 : pour le Planning de sa place (attente-journee.js) */
+  const garde = (...K) => { try { localStorage.setItem(CLE, JSON.stringify(vues().filter(x => !K.includes(x)).concat(K).slice(-80))); } catch (x) {} };
+  window.__attPlaces = { trous, heure, sms, prenom, propose: (a, j, t) => { const k = a.id + "|" + ymd(j) + "|" + t; garde(k, "ch|" + k); } };
   function partie() {
     const { U, T, lu } = etat(); if (!U.length) return "";
     const n = U.length, vu = new Set(vues());
@@ -166,7 +176,7 @@
     /* UNE seule cliente, une place pas encore proposée ni refusée : la carte de couleur (D320) */
     const x0 = T[0];
     if (n === 1 && x0.pl && !propose(x0) && !refuse(x0) && (tel(x0.a) || recente(x0.a))) { const a = x0.a, p = prenom(a.prenom);
-      return h + `<div class="aa-c aa-a"><div class="aa-a-k">Une place pour ${html(p || "ta cliente")}</div><div class="aa-a-h">${Jour(leJour(x0.pl.j))}, ${heure(x0.pl.t)}</div>`
+      return h + `<div class="aa-c aa-a" data-aa="voir" data-aj-id="${html(a.id)}" role="button" tabindex="0"><div class="aa-a-k">Une place pour ${html(p || "ta cliente")}</div><div class="aa-a-h">${Jour(leJour(x0.pl.j))}, ${heure(x0.pl.t)}</div>`
         + `<div class="aa-a-p">${html(String(a.presta || "Une prestation").trim())}${tous(a) ? ", n’importe quel jour" : ""}</div>`
         + (recente(a) ? `<div class="aa-a-auto"><span aria-hidden="true"></span>Prévenue automatiquement</div></div>`
           : `<div class="aa-a-b"><button class="aa-a-non" data-aa="non" data-k="${html(x0.pl.k)}">Pas cette fois</button><a class="aa-a-oui" href="${html(sms(a, x0.pl.j, x0.pl.t))}" data-aa="sms" data-k="${html(x0.pl.k)}">Lui proposer</a></div></div>`); }
@@ -175,7 +185,7 @@
       const q = pl ? `<span class="aa-q">${nbsp("Libre " + leJour(pl.j))} ${nbsp("à " + heure(pl.t))}</span>` : tot ? `<span class="aa-q non">${venueTx(tot)}</span>` : lu ? `<span class="aa-q non">Pas encore de place libre</span>` : "";
       const b = recente(a) ? `<span class="aa-ok">Prévenue ✓</span>` : !pl || !tel(a) ? "" : vu.has(pl.k) ? `<span class="aa-ok">Proposé ✓</span>`
         : `<a class="aa-pro" href="${html(sms(a, pl.j, pl.t))}" data-aa="sms" data-k="${html(pl.k)}">Proposer</a>`;
-      return `<div class="aa-l" data-aa="voir" role="button" tabindex="0"><span class="aa-av">${html(ini(a.prenom))}</span><div class="aa-tx"><b>${html(prenom(a.prenom))}</b><small>${html(String(a.presta || "Une prestation").trim())}</small>${q}</div>${b}</div>`; };
+      return `<div class="aa-l" data-aa="voir"${pl ? ` data-aj-id="${html(a.id)}"` : ""} role="button" tabindex="0"><span class="aa-av">${html(ini(a.prenom))}</span><div class="aa-tx"><b>${html(prenom(a.prenom))}</b><small>${html(String(a.presta || "Une prestation").trim())}</small>${q}</div>${b}</div>`; };
     const reste = T.length - MAX;
     h += `<div class="ap-carte aa-liste">` + T.slice(0, reste > 0 ? MAX : T.length).map(ligne).join("")
       + (reste > 0 ? `<div class="aa-l aa-plus" data-aa="voir" role="button" tabindex="0"><div class="aa-tx"><b>Voir ${reste > 1 ? "les " + reste + " autres" : "l’autre"}</b></div><span class="aa-chev">${CHEV}</span></div>` : "") + `</div>`;
@@ -203,6 +213,8 @@
   addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("#E [data-aa]"); if (!b || !b.closest('.vue[data-p="acc"]')) return;
     e.stopPropagation(); if (b.dataset.aa !== "sms") e.preventDefault();
+    /* 22/12 : elle a une place → le Planning de ce jour-là, avec sa case (attente-journee.js) ; pas de place → la liste d'attente, comme avant */
+    if (b.dataset.aa === "voir" && b.dataset.ajId && window.__attJour) { const x = etat().T.find(x => String(x.a.id) === b.dataset.ajId); if (x && x.pl) { window.__attJour(x); return; } }
     if (b.dataset.aa === "voir") { const v = document.createElement("button"); v.type = "button"; v.hidden = true; v.setAttribute("data-atp", "voir");
       if (b.classList.contains("aa-plus")) v.setAttribute("data-att-tout", "");   /* 20/12 : « Voir les N autres » = la liste entière, en grand (v9-clientes.js) */
       (b.closest(".vue") || document.getElementById("E")).appendChild(v); v.click(); v.remove(); return; }
@@ -252,7 +264,7 @@ ${P} .aa-tx{flex:1;min-width:0}
 ${P} .aa-tx b{display:block;font:500 16px/1.25 Jost,sans-serif;color:var(--n9-nuit)}
 ${P} .aa-tx small{display:block;font:400 13.5px/1.3 Jost,sans-serif;color:var(--n9-gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${P} .aa-chev{color:var(--n9-gris);opacity:.6;flex:none}
-${P} .aa-a{background:var(--n9-bleu);color:#fff;border-radius:24px;padding:20px 18px 18px;text-align:center;box-shadow:0 14px 34px -22px var(--n9-bleu)}
+${P} .aa-a{cursor:pointer;-webkit-tap-highlight-color:transparent;background:var(--n9-bleu);color:#fff;border-radius:24px;padding:20px 18px 18px;text-align:center;box-shadow:0 14px 34px -22px var(--n9-bleu)}
 ${P} .aa-a-k{font:500 14px/1.3 Jost,sans-serif;opacity:.82}
 ${P} .aa-a-h{font:700 30px/1.1 LoginailTitre,Jost,sans-serif;font-size:min(30px,calc((100vw - 70px) / 11.8));letter-spacing:-.02em;margin-top:6px;white-space:nowrap}   /* sur UNE ligne, même « Dimanche 28, 10 h 45 » sur un iPhone de 320 px */
 ${P} .aa-a-p{font:400 14px/1.35 Jost,sans-serif;opacity:.82;margin-top:6px}
