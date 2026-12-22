@@ -125,7 +125,7 @@
     occupe = true; if (k !== "resa") { s.classList.toggle("on", oui); s.setAttribute("aria-checked", oui); }   /* 01/12 : il bascule au toucher, sans attendre */
     try {
       if (k === "resa") { const b = document.createElement("button"); b.dataset.a = "resa-sw"; b.hidden = true; E.appendChild(b); b.click(); b.remove(); return; }   /* resa-coupee.js : Non → « comment te contacter ? » */
-      if (k === "acompte") ecritBr(b => { b.regles = __acompteOuFrais(regles(), oui); });
+      if (k === "acompte") ecritBr(b => { b.regles = __basculeAcompte(regles(), oui); });
       if (k === "frais") ecritBr(b => { b.regles = Object.assign({}, regles(), { frais: oui ? "25 €" : "Rien" }); });
       if (k === "fid") { const o = fid(); o.on = oui; ecritFid(o); }
       if (k === "hor") localStorage.setItem("loginail-agenda-horaires", oui ? "oui" : "non");
