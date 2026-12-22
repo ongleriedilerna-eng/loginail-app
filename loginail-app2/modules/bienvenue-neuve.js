@@ -64,7 +64,10 @@ html body #E .ppg.bvn-suite.on .ppg-p{transform:none}
         if (g && !g.classList.contains("on")) { g.classList.add("bvn-suite"); setTimeout(() => g.classList.remove("bvn-suite"), 700); }   /* cette fois, le guide ne monte pas : il prend la suite */
         z.classList.add("suite"); setTimeout(ferme, 560, true); }
       else { if (window.__pp) window.__pp.note("tard");   /* 21/12 nuit : « Plus tard » = elle les reprendra depuis son Accueil ; après le tour de l'appli, le guide ne s'ouvre pas tout seul */
-        ferme(); } });
+        ferme();
+        /* 22/12 : son Accueil se redessine tout de suite. La carte du haut dépend de ce toucher (« On reste dans le coin. » à la place de « Tes premiers pas ») ;
+           sans ça elle n'arrivait qu'au prochain changement d'onglet (vu en ligne le 22/12 : plus rien d'autre ne redessinait l'Accueil à ce moment-là) */
+        try { if (typeof rendu === "function") rendu(); } catch (x) { console.warn(x); } } });
   }
   function ferme(net) { const z = Z; if (!z) return; Z = null; if (net === true) return z.remove(); z.classList.add("part"); setTimeout(() => z.remove(), 320); }
   window.__bvNeuve = { ouvre, ferme };
