@@ -387,14 +387,20 @@
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function listeChange(box) {
     const r = FX && FX.r; if (!r) return "";
-    const pris = itemsDe(baseDe(r).titre || titreRdv(r)).map(([i]) => i), l = sansPlus();
+    /* 22/12 (Marie : « il n'y a que pose américaine quand je clique dessus ») : les options aussi. En haut, ce qui est dans le rendez-vous (coché) ;
+       puis les autres prestations (en toucher une remplace) ; puis les options (en toucher une l'ajoute ou l'enlève, la liste reste ouverte) */
+    const it = itemsDe(baseDe(r).titre || titreRdv(r)), pris = it.map(([i]) => i), nb = i => (it.find(([k]) => k === i) || [0, 1])[1], u = usages(),
+      l = sansPlus(), O = P().map((p, i) => [p, i]).filter(([p]) => LP.estPlus(p)).sort((a, b) => u[b[1]] - u[a[1]] || a[1] - b[1]);
     const ligne = ([p, i]) => { const on = pris.includes(i), px = prixDe(p.prix);
-      return `<button type="button" class="fr-cr${on ? " on" : ""}" data-frc="${i}" aria-pressed="${on}"><span><b>${esc(p.nom)}</b><small>${esc(duree(+p.duree || 60))}</small></span><em>${px == null ? "sur devis" : (LP.type && LP.type(p) === "des" ? "dès " : "") + esc(montant(px))}</em><i>${on ? CHEV : ""}</i></button>`; };
-    return (l.length > 8 ? `<input class="fr-cherche" type="search" placeholder="Chercher une prestation" autocomplete="off" enterkeyhint="search">` : "") + l.map(ligne).join("");
+      const opt = LP.estPlus(p), n = on ? nb(i) : 1;
+      return `<button type="button" class="fr-cr${on ? " on" : ""}" data-frc="${i}"${opt ? ` data-opt="1"` : ""} aria-pressed="${on}"><span><b>${esc(p.nom + (n > 1 ? " ×" + n : ""))}</b><small>${esc(duree(opt ? dureeDe(p, n) : +p.duree || 60))}</small></span><em>${px == null ? "sur devis" : (LP.type && LP.type(p) === "des" ? "dès " : "") + esc(montant(px * n))}</em><i>${on ? CHEV : ""}</i></button>`; };
+    const g = (t, L) => L.length ? `<div class="fr-cg">${t}</div>` + L.map(ligne).join("") : "", oui = ([, i]) => pris.includes(i), non = x => !oui(x);
+    return (l.length + O.length > 8 ? `<input class="fr-cherche" type="search" placeholder="Chercher une prestation" autocomplete="off" enterkeyhint="search">` : "")
+      + (O.length ? g("Dans ce rendez-vous", l.filter(oui).concat(O.filter(oui))) + g(l.some(oui) ? "Changer la prestation" : "Prestations", l.filter(non)) + g("Options", O.filter(non)) : l.map(ligne).join(""));
   }
   function ouvreChange(ligne) {
     const box = ligne.closest(".fr-box"); if (!box || !FX) return false;
-    if (sansPlus().length < 2) return false;   /* une seule prestation au salon : rien à proposer, on garde « Modifier » */
+    if (P().length < 2) return false;   /* une seule prestation au salon : rien à proposer, on garde « Modifier » */
     let z = ligne.querySelector(":scope>.fr-ch");
     if (!z) { z = document.createElement("div"); z.className = "fr-ch"; z.innerHTML = '<div><div class="fr-ch-in"></div></div>'; ligne.append(z); }
     const o = !ligne.classList.contains("fr-ch-ouvert");
@@ -409,6 +415,45 @@
   }
   const fermeChange = ligne => { if (ligne) { ligne.classList.remove("fr-ch-ouvert"); ligne.setAttribute("aria-expanded", "false"); } };
   let enCours = false;
+  /* 22/12 : cocher ou décocher une option (enregistré tout de suite). Le prix et la durée suivent, en gardant ce qu'elle avait mis à la main ;
+     les autres noms du rendez-vous, même inconnus, ne bougent pas. Plusieurs touchers de suite partent l'un après l'autre. */
+  let FILE = Promise.resolve(), NO = 0, SUR = null;
+  function changeOption(i, bouton) {
+    const r = FX && FX.r, p = P()[i]; if (!r || !p || enCours) return;
+    const fc = E.querySelector(".feuille .fc"), ligne = fc && fc.querySelector(".fr-box .fr-ligne"); if (!ligne) return;
+    const b = baseDe(r), M = LP.morceaux(b.titre || titreRdv(r)), ici = M.filter(m => m.nom === p.nom), ote = ici.length > 0;
+    const reste = M.filter(m => m.nom !== p.nom); if (ote && !reste.length) return dit("C’est tout ce qu’il y a dans ce rendez-vous");
+    const L = ote ? reste : M.concat([{ nom: p.nom, n: 1 }]), nom = L.map(m => m.nom + (m.n > 1 ? " ×" + m.n : "")).join(" + ");
+    const nb = ote ? ici.reduce((s, m) => s + m.n, 0) : 1, sens = ote ? -1 : 1, pu = prixDe(p.prix), p0 = prixDe(b.prix);
+    const prix = p0 == null || pu == null ? p0 : Math.max(0, Math.round((p0 + sens * pu * nb) * 100) / 100);
+    const deb = new Date(r.debut), d0 = Math.max(15, Math.round((new Date(r.fin) - deb) / 60000) || 60), mn = dureeDe(p, nb);
+    const cli = S.clientes.find(c => c.id === r.cliente_id), tps = window.plusCliente ? plusCliente(cli) : 0;
+    /* enlevée : jamais plus court que ce qui reste (son temps n'avait peut-être pas pu être ajouté), jamais plus long qu'avant */
+    const besoin = L.reduce((s, m) => { const q = P().find(x => x.nom === m.nom); return s + (q ? dureeDe(q, m.n) : 0); }, 0) + tps;
+    const dn = ote ? Math.min(d0, Math.max(15, d0 - mn, besoin)) : d0 + mn;
+    let fin = r.fin, mot = "";
+    if (dn !== d0 && deb > new Date()) { const f = new Date(+deb + dn * 60000);
+      if (!ote && S.rdv.some(x => x.id !== r.id && x.statut !== "annule" && new Date(x.debut) < f && new Date(x.fin) > deb)) mot = " · l’heure de fin reste " + hDit(new Date(r.fin));
+      else { fin = f.toISOString(); mot = " · tu finis à " + hDit(f); } }
+    const pose = (v, avecBouton) => { [r, S.rdv.find(x => x.id === r.id)].forEach(x => { if (!x) return; Object.assign(x, v, { prestations: Object.assign({}, x.prestations, { nom: v.titre }) }); x._d109 = { prix: v.prix, titre: v.titre }; });
+      if (ligne.isConnected) { const t = ligne.querySelector(":scope>b"), x = ligne.querySelector(":scope>.fr-px"), noms = LP.morceaux(v.titre).map(m => m.nom);
+        if (t) t.textContent = v.titre; if (x) { x.textContent = prixDe(v.prix) == null ? "" : montant(prixDe(v.prix)); if (avecBouton) saute(x); }
+        ligne.querySelectorAll(".fr-cr[data-opt]").forEach(c => { const q = P()[+c.dataset.frc], on = !!q && noms.includes(q.nom); if (c.classList.contains("on") === on) return;
+          c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); c.querySelector("i").innerHTML = on ? CHEV : "";
+          if (!on) { c.querySelector("b").textContent = q.nom; c.querySelector("small").textContent = duree(dureeDe(q, 1)); if (prixDe(q.prix) != null) c.querySelector("em").textContent = (LP.type && LP.type(q) === "des" ? "dès " : "") + montant(prixDe(q.prix)); } });
+        majFin(); }
+      try { rendu(); } catch (z) { console.warn(z); } };
+    const v = { titre: nom, prix, fin }, no = ++NO;
+    if (!SUR || SUR.id !== r.id) SUR = { id: r.id, v: { titre: b.titre || titreRdv(r), prix: b.prix, fin: r.fin } };
+    const sur = SUR; pose(v, true);
+    FILE = FILE.then(async () => { let error; try { ({ error } = await sb.from("rendez_vous").update(v).eq("id", r.id)); } catch (x) { error = x; }
+      if (!error) sur.v = v;
+      if (no !== NO) return;   /* un autre toucher suit : c'est lui qui conclut */
+      SUR = null;
+      if (error) { pose(sur.v); return dit("Oups, ça n’a pas marché. Réessaie."); }
+      dit((ote ? "Enlevé ✓" : "Ajouté ✓") + mot);
+      if (typeof relitDerriere === "function") relitDerriere(); });
+  }
   async function change(i, bouton) {
     const r = FX && FX.r, l = P(), np = l[i]; if (!r || !np || enCours) return;
     const fc = E.querySelector(".feuille .fc"), ligne = fc && fc.querySelector(".fr-box .fr-ligne"); if (!ligne) return;
@@ -445,7 +490,7 @@
       if (x) { x.textContent = prix == null ? "" : montant(prix); saute(x); }
       majFin(); try { rendu(); } catch (z) { console.warn(z); } };
     setTimeout(() => { fermeChange(ligne); montre(); }, bouton ? 160 : 0);
-    enCours = true;
+    enCours = true; await FILE;   /* une option vient d'être touchée : son enregistrement passe d'abord */
     const { error } = await sb.from("rendez_vous").update(v).eq("id", r.id);
     enCours = false;
     if (error) { Object.assign(r, ancien); setTimeout(() => { if (ligne.isConnected) { const t = ligne.querySelector(":scope>b"), x = ligne.querySelector(":scope>.fr-px"); if (t) t.textContent = ancien.titre || titreRdv(r); if (x) x.textContent = prixDe(ancien.prix) == null ? "" : montant(prixDe(ancien.prix)); majFin(); } rendu(); }, 200);
@@ -456,7 +501,7 @@
   const hDit = d => d.getHours() + " h" + (d.getMinutes() ? " " + String(d.getMinutes()).padStart(2, "0") : "");
   addEventListener("click", e => { const t = e.target; if (!t.closest) return;
     const cr = t.closest("#E .fc .fr-box .fr-cr[data-frc]");
-    if (cr) { e.stopPropagation(); e.preventDefault(); change(+cr.dataset.frc, cr); return; }
+    if (cr) { e.stopPropagation(); e.preventDefault(); if (cr.dataset.opt) changeOption(+cr.dataset.frc, cr); else change(+cr.dataset.frc, cr); return; }
     if (t.closest("#E .fc .fr-box .fr-ch")) { e.stopPropagation(); return; }   /* la case « Chercher » */
     const l = t.closest("#E .fc .fr-box .fr-ligne, #E .fc .fiche-t .sous"); if (!l || t.closest(".fr-rond,button,a")) return;
     e.stopPropagation(); e.preventDefault();
@@ -465,7 +510,8 @@
   /* « Ajouter autre chose » s'ouvre : la liste des prestations se referme */
   addEventListener("click", e => { const rd = e.target.closest && e.target.closest("#E .fc .fr-box :is(.fr-rond,.fr-ex)"); if (rd) fermeChange(rd.closest(".fr-box").querySelector(".fr-ligne.fr-ch-ouvert")); }, true);
   document.addEventListener("input", e => { if (!e.target.classList || !e.target.classList.contains("fr-cherche")) return;
-    const q = plat(e.target.value).trim(), l = P(); e.target.parentNode.querySelectorAll(".fr-cr[data-frc]").forEach(b => { b.hidden = !!q && !plat(l[+b.dataset.frc]?.nom).includes(q); }); });
+    const q = plat(e.target.value).trim(), l = P(); e.target.parentNode.querySelectorAll(".fr-cr[data-frc]").forEach(b => { b.hidden = !!q && !plat(l[+b.dataset.frc]?.nom).includes(q); });
+    e.target.parentNode.querySelectorAll(".fr-cg").forEach(t => { let n = t.nextElementSibling, vu = false; while (n && !n.classList.contains("fr-cg")) { vu = vu || !n.hidden; n = n.nextElementSibling; } t.hidden = !vu; }); });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList && e.target.classList.contains("fr-cherche")) { e.preventDefault(); e.target.blur(); } });
   { const st = document.createElement("style"); st.textContent = `#E .fc .fr-box .fr-ligne b,#E .fc .fiche-t .sous{cursor:pointer}
 #E .fc .fr-box .fr-ligne>b{text-decoration:underline;text-decoration-color:rgba(30,28,27,.25);text-decoration-thickness:1px;text-underline-offset:4px}
@@ -486,7 +532,8 @@
 #E .fc .fr-box .fr-ch>div{min-height:0;overflow:hidden}
 #E .fc .fr-box .fr-ch-in{padding:0 0 6px;box-shadow:inset 0 1px 0 var(--n9-trait,rgba(30,28,27,.08))}
 #E .fc .fr-box .fr-cr{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;margin:0;padding:4px 12px 4px 16px;box-sizing:border-box;border:0;border-radius:0;background:none;color:var(--n9-nuit,#1E1C1B);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .12s}
-#E .fc .fr-box .fr-cr[hidden]{display:none}
+#E .fc .fr-box .fr-cr[hidden],#E .fc .fr-box .fr-cg[hidden]{display:none}
+#E .fc .fr-box .fr-cg{padding:14px 16px 2px;font:400 13px/1.25 Jost,sans-serif;color:var(--n9-gris,#8A847E);text-align:left}
 #E .fc .fr-box .fr-cr:active{background:rgba(31,43,64,.05)}
 #E .fc .fr-box .fr-cr>span{flex:1;min-width:0}
 #E .fc .fr-box .fr-cr b{display:block;text-decoration:none;font:400 15px/1.25 Jost,sans-serif;overflow-wrap:anywhere}

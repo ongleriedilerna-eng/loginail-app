@@ -39,34 +39,35 @@
 @media(prefers-reduced-motion:reduce){#E .fc .mp-dep{transition:none}#E .fc .mp-l{animation:none}}`;
   document.head.appendChild(st);
 
-  let SEL = [], OUVERT = false, Q = "";
+  let SEL = [], NB = {}, INC = [], OUVERT = false, Q = "";
   const sans = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const familles = () => { const l = P().map((p, i) => [p, i]); return { pr: l.filter(([p]) => !LP.estPlus(p)), pl: l.filter(([p]) => LP.estPlus(p)) }; };
 
   const lignesB = () => { const { pr, pl } = familles(), q = sans(Q).trim(), ok = ([p, i]) => !SEL.includes(i) && (!q || sans(p.nom).includes(q));
     const r = ([p, i]) => `<button type="button" class="mp-r" data-rvp="${i}"><span><b>${esc(p.nom)}</b><small>${dur(p)}</small></span><em>${px(p)}</em><i aria-hidden="true">+</i></button>`;
     const a = pr.filter(ok), b = pl.filter(ok);
-    return (a.length ? (b.length ? `<div class="mp-g">Prestations</div>` : "") + a.map(r).join("") : "") + (b.length ? `<div class="mp-g">Petits plus</div>` + b.map(r).join("") : "")
+    return (a.length ? (b.length ? `<div class="mp-g">Prestations</div>` : "") + a.map(r).join("") : "") + (b.length ? `<div class="mp-g">Options</div>` + b.map(r).join("") : "")
       + (!a.length && !b.length ? `<div class="mp-vide">${q ? "Rien à ce nom" : "Tout est déjà pris"}</div>` : ""); };
   const htmlB = () => { const l = P();
-    return `<div class="mp-carte${OUVERT ? " ouvert" : ""}">${SEL.map(i => l[i] ? `<div class="mp-l"><span><b>${esc(l[i].nom)}</b><small>${dur(l[i])}</small></span><em>${px(l[i])}</em><button type="button" class="mp-x" data-rvp="${i}" aria-label="Enlever ${esc(l[i].nom)}">−</button></div>` : "").join("")}
+    return `<div class="mp-carte${OUVERT ? " ouvert" : ""}">${SEL.map(i => l[i] ? `<div class="mp-l"><span><b>${esc(l[i].nom)}${NB[i] > 1 ? " ×" + NB[i] : ""}</b><small>${NB[i] > 1 && LP.parOngle(l[i]) ? duree((l[i].duree || 60) * Math.ceil(NB[i] / 2)) : dur(l[i])}</small></span><em>${NB[i] > 1 && px(l[i]) ? euros(l[i].prix * NB[i]) : px(l[i])}</em><button type="button" class="mp-x" data-rvp="${i}" aria-label="Enlever ${esc(l[i].nom)}">−</button></div>` : "").join("")}${INC.map(x => `<div class="mp-l"><span><b>${esc(x)}</b></span><button type="button" class="mp-x" data-rva="${esc(x)}" aria-label="Enlever ${esc(x)}">−</button></div>`).join("")}
       <button type="button" class="mp-aj" aria-expanded="${OUVERT}"><i aria-hidden="true">+</i><span>${OUVERT && SEL.length ? "Fermer la liste" : SEL.length ? "Ajouter une prestation" : "Choisir la prestation"}</span></button>
       <div class="mp-dep"><div>${l.length > 8 ? `<input class="mp-cherche" type="search" placeholder="Chercher" autocomplete="off" enterkeyhint="search" value="${esc(Q)}">` : ""}<div class="mp-rs">${lignesB()}</div></div></div></div>`; };
   const rend = z => { z.innerHTML = htmlB(); };
 
   /* la feuille Modifier s'ouvre : on remplace la grille de cases */
   new MutationObserver(() => { const c = document.querySelector(".fc .chips:not([data-mp])"); if (!c || !c.querySelector("[data-rvp]")) return;
-    SEL = [...c.querySelectorAll("[data-rvp].on")].map(b => +b.dataset.rvp); OUVERT = !SEL.length; Q = "";
+    SEL = [...c.querySelectorAll("[data-rvp].on")].map(b => +b.dataset.rvp); NB = {}; c.querySelectorAll("[data-rvp].on").forEach(b => { NB[+b.dataset.rvp] = +b.dataset.n || 1; }); INC = [...c.querySelectorAll("[data-rva]")].map(b => b.dataset.rva); OUVERT = !SEL.length; Q = "";
     const lab = c.previousElementSibling; if (lab && lab.classList.contains("lab2")) lab.remove();
     const z = document.createElement("div"); z.className = "mp"; z.dataset.mp = "1"; c.replaceWith(z); rend(z);
     /* sur un petit téléphone, le titre se coupait en « rendez- / vous » */
     const h3 = document.querySelector(".fc h3"); if (h3 && h3.textContent.trim() === "Modifier le rendez-vous") h3.innerHTML = 'Modifier le <span style="white-space:nowrap">rendez-vous</span>'; }).observe(document.body, { childList: true, subtree: true });
 
   /* avant rdv.js (window passe avant document) : on suit le même choix, puis on redessine une fois le clic fini */
-  addEventListener("click", e => { const t = e.target.closest && e.target.closest(".fc .mp [data-rvp], .fc .mp .mp-aj"); if (!t) return;
+  addEventListener("click", e => { const t = e.target.closest && e.target.closest(".fc .mp [data-rvp], .fc .mp [data-rva], .fc .mp .mp-aj"); if (!t) return;
     const z = t.closest(".mp");
     if (t.classList.contains("mp-aj")) { OUVERT = !OUVERT; const c = z.querySelector(".mp-carte"); c.classList.toggle("ouvert", OUVERT); t.setAttribute("aria-expanded", OUVERT); if (SEL.length) t.querySelector("span").textContent = OUVERT ? "Fermer la liste" : "Ajouter une prestation"; return; }
-    const i = +t.dataset.rvp, k = SEL.indexOf(i); if (k >= 0) SEL.splice(k, 1); else SEL.push(i);
+    if (t.dataset.rva != null) { INC = INC.filter(x => x !== t.dataset.rva); setTimeout(() => rend(z), 0); return; }
+    const i = +t.dataset.rvp, k = SEL.indexOf(i); if (k >= 0) { SEL.splice(k, 1); delete NB[i]; } else SEL.push(i);
     if (k < 0) { OUVERT = false; Q = ""; } else if (!SEL.length) OUVERT = true; setTimeout(() => rend(z), 0); }, true);
   addEventListener("input", e => { if (!e.target.classList || !e.target.classList.contains("mp-cherche")) return; Q = e.target.value; const r = e.target.closest(".mp").querySelector(".mp-rs"); if (r) r.innerHTML = lignesB(); }, true);
 })();

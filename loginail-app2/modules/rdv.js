@@ -15,8 +15,16 @@
 .fc .fiche-t .ronds.rv-ca{display:grid;grid-template-columns:repeat(2,40px);gap:8px;flex:none}.fc .fiche-t .ronds.rv-ca button{width:40px;height:40px}
 `;
   document.head.appendChild(st);
-  const P = () => prestasDispo(), parTitre = r => { const t = (r.titre || (r.prestations && r.prestations.nom) || "").split(" + "); return P().map((p, i) => t.includes(p.nom) ? i : -1).filter(i => i >= 0); };
-  const somme = l => ({ duree: l.reduce((s, i) => s + (P()[i].duree || 60), 0) || 60, prix: l.length && l.every(i => P()[i].prix == null) ? null : l.reduce((s, i) => s + (+P()[i].prix || 0), 0), nom: l.map(i => P()[i].nom).join(" + ") });
+  const P = () => prestasDispo(), 
+    /* 22/12 (Marie : « j'arrive même pas à trouver nail art ») : « Nail art ×3 » est relu comme « Nail art », 3 ongles. Avant, le nom entier était cherché :
+       l'option n'était pas dans « Modifier », et « Enregistrer » l'effaçait du rendez-vous sans rien dire. */
+    lisT = r => String(r.titre || (r.prestations && r.prestations.nom) || "").split(" + ").map(s => s.trim()).filter(Boolean).map(s => { if (P().some(p => p.nom === s)) return { nom: s, n: 1 }; const m = s.match(/^(.*?)\s*×\s*(\d+)$/); return m ? { nom: m[1], n: +m[2] || 1, brut: s } : { nom: s, n: 1 }; }),
+    parTitre = r => { const t = lisT(r).map(x => x.nom); return P().map((p, i) => t.includes(p.nom) ? i : -1).filter(i => i >= 0); },
+    nbTitre = r => { const N = {}; lisT(r).forEach(x => { const i = P().findIndex(p => p.nom === x.nom); if (i >= 0 && x.n > 1) N[i] = x.n; }); return N; },
+    /* un nom qui n'est plus dans ses prestations (renommée depuis), à côté d'une prestation connue : il reste dans le rendez-vous, avec son − */
+    inconnus = r => parTitre(r).length ? lisT(r).filter(x => !P().some(p => p.nom === x.nom)).map(x => x.brut || x.nom) : [];
+  const somme = (l, N = {}) => { const LP = window.LOGI_PRESTA, n = i => N[i] || 1, d = i => (P()[i].duree || 60) * (n(i) > 1 && LP && LP.parOngle(P()[i]) ? Math.ceil(n(i) / 2) : 1);
+    return { duree: l.reduce((s, i) => s + d(i), 0) || 60, prix: l.length && l.every(i => P()[i].prix == null) ? null : l.reduce((s, i) => s + (+P()[i].prix || 0) * n(i), 0), nom: l.map(i => P()[i].nom + (n(i) > 1 ? " ×" + n(i) : "")).join(" + ") }; };
 
   /* 1 · nouveau rendez-vous : on peut toucher plusieurs prestations */
   let SEL = [];
@@ -62,7 +70,7 @@
   const hl = d => d.getHours() + NB + "h" + (d.getMinutes() ? NB + String(d.getMinutes()).padStart(2, "0") : "");   /* « 15 h 30 », « 17 h » : ne se coupe jamais en deux lignes */
   const colle = t => String(t).replace(/(\d) (h|min)/g, "$1" + NB + "$2").replace(/h (\d)/g, "h" + NB + "$1");
   const calme = matchMedia("(prefers-reduced-motion:reduce)");
-  const prevue = () => MD.sel.length ? somme(MD.sel).duree + (window.plusCliente ? plusCliente(MD.cli || S.clientes.find(c => c.id === MD.r.cliente_id)) : 0) : MD.d0;   /* + le temps en plus de la cliente (D114) */
+  const prevue = () => MD.inc.length ? Math.max(15, MD.d0 + (MD.sel.length ? somme(MD.sel, MD.n).duree : 0) - somme(parTitre(MD.r), nbTitre(MD.r)).duree) : MD.sel.length ? somme(MD.sel, MD.n).duree + (window.plusCliente ? plusCliente(MD.cli || S.clientes.find(c => c.id === MD.r.cliente_id)) : 0) : MD.d0;   /* + le temps en plus de la cliente (D114) */
   /* 25/11 (Marie : « quand j'appuie sur Modifier, je veux pouvoir changer la personne qui a le rendez-vous ») : la cliente en haut,
      avec « Changer » → on tape la 1re lettre, comme dans « Nouveau rendez-vous » ; un nom inconnu crée la cliente à l'enregistrement.
      Le rappel SMS part à la nouvelle cliente (le serveur lit son numéro au moment d'envoyer). */
@@ -195,8 +203,8 @@
     const v = n.value.trim(), o = pn.classList.contains("ouverte"); txt(em, o ? "Fermer" : v || "Ajouter"); em.classList.toggle("texte", !o && !!v); };
   document.addEventListener("input", e => { if (e.target.id === "rv-note") noteMot(); });
   /* g (21/12) : ce qu'elle avait changé sans l'enregistrer, quand la fenêtre revient après « Déplacer » (voir rvApresDeplace plus bas) */
-  const feuilleModif = (r, g) => { const d0 = Math.max(15, Math.round((new Date(r.fin) - new Date(r.debut)) / 60000) || 60); MD = { r, sel: g ? g.sel.slice() : parTitre(r), d0, dur: g ? g.dur : d0, cli: g ? g.cli : null, jour: (g && g.jour) || null }; G = null;
-    const t = somme(MD.sel), note = g ? g.note : r.note || "", ouv = g ? g.ouverte : !!r.note;
+  const feuilleModif = (r, g) => { const d0 = Math.max(15, Math.round((new Date(r.fin) - new Date(r.debut)) / 60000) || 60); MD = { r, sel: g ? g.sel.slice() : parTitre(r), n: g ? Object.assign({}, g.n) : nbTitre(r), inc: g ? g.inc.slice() : inconnus(r), d0, dur: g ? g.dur : d0, cli: g ? g.cli : null, jour: (g && g.jour) || null }; G = null;
+    const t = somme(MD.sel, MD.n), note = g ? g.note : r.note || "", ouv = g ? g.ouverte : !!r.note;
     ouvre(`<h3>Modifier le rendez-vous</h3>
       <div id="rv-cl"></div>
       <div class="rv-q" id="rv-hor"><div class="rv-qh"><span class="rv-jour"></span>${r.statut === "prevu" ? `<button type="button" class="rv-pil" data-a="decaler" data-id="${esc(r.id)}" aria-label="Déplacer le rendez-vous">Déplacer</button>` : ""}</div>
@@ -205,7 +213,7 @@
           <div class="rv-reg" role="slider" tabindex="0" aria-label="Durée du rendez-vous"><div class="rv-rail"><i class="rv-fill"></i></div><i class="rv-suiv"></i><i class="rv-poi"><b></b></i></div>
           <button type="button" class="rv-pm" data-rv="pas" data-p="15" aria-label="15 minutes de plus">+</button></div>
         <p class="rv-dur"></p><p class="rv-etat"></p></div>
-      <div class="chips">${P().map((p, i) => `<button class="chip${MD.sel.includes(i) ? " on" : ""}" data-rvp="${i}">${esc(p.nom)}<span>${duree(p.duree || 60)}</span></button>`).join("")}</div>
+      <div class="chips">${P().map((p, i) => `<button class="chip${MD.sel.includes(i) ? " on" : ""}" data-rvp="${i}" data-n="${MD.n[i] || 1}">${esc(p.nom)}<span>${duree(p.duree || 60)}</span></button>`).join("")}${MD.inc.map(x => `<button class="chip on" data-rva="${esc(x)}">${esc(x)}</button>`).join("")}</div>
       <div class="rv-pn${ouv ? " ouverte" : ""}"><label class="rv-l"><span>Prix</span><span class="rv-px"><input id="rv-prix" inputmode="decimal" autocomplete="off" aria-label="Prix en euros" value="${esc(String(g ? g.prix : r.prix ?? t.prix ?? ""))}">€</span></label>
         <button type="button" class="rv-l" data-rv="note" aria-expanded="${ouv ? "true" : "false"}"><span>Note</span><em></em></button>
         <div class="rv-nd"><div><textarea id="rv-note" aria-label="Note" placeholder="Veut du rouge, 10 min de retard la dernière fois…">${esc(note)}</textarea></div></div></div>
@@ -222,8 +230,8 @@
   let DEP = null;
   const pareil = (a, b) => a.length === b.length && a.every(i => b.includes(i));
   const garde = () => { const q = x => document.querySelector(".fc " + x), p = q("#rv-prix"), n = q("#rv-note"), pn = q(".rv-pn"), ic = q("#rv-cli"), r = MD.r, s0 = parTitre(r);
-    const g = { id: r.id, r, sel: MD.sel.slice(), dur: MD.dur, cli: MD.cli && MD.cli.id !== r.cliente_id ? MD.cli : null, prix: p ? p.value : "", note: n ? n.value : "", ouverte: !!pn && pn.classList.contains("ouverte"), tape: ic ? ic.value.trim() : "" };
-    return !pareil(g.sel, s0) || g.dur !== MD.d0 || g.cli || g.tape || g.prix.trim() !== String(r.prix ?? somme(s0).prix ?? "") || g.note.trim() !== String(r.note || "").trim() ? g : null; };
+    const g = { id: r.id, r, sel: MD.sel.slice(), n: Object.assign({}, MD.n), inc: MD.inc.slice(), dur: MD.dur, cli: MD.cli && MD.cli.id !== r.cliente_id ? MD.cli : null, prix: p ? p.value : "", note: n ? n.value : "", ouverte: !!pn && pn.classList.contains("ouverte"), tape: ic ? ic.value.trim() : "" };
+    return !pareil(g.sel, s0) || somme(g.sel, g.n).nom !== somme(g.sel, nbTitre(r)).nom || g.inc.length !== inconnus(r).length || g.dur !== MD.d0 || g.cli || g.tape || g.prix.trim() !== String(r.prix ?? somme(s0, nbTitre(r)).prix ?? "") || g.note.trim() !== String(r.note || "").trim() ? g : null; };
   /* sur window, en capture : avant mes-dispos.js, qui remplace la fenêtre dès ce toucher (après, le prix et la note ne sont plus à l'écran) */
   window.addEventListener("click", e => { const a = e.target.closest && e.target.closest('[data-a="decaler"]'); if (a) DEP = MD && a.closest(".fc #rv-hor") && a.dataset.id === MD.r.id ? garde() : null; }, true);
   /* appelée par les deux « Déplacer » (petite fenêtre : app2.js, decaler-ok ; grand agenda : mes-dispos.js, deplace) une fois le rendez-vous déplacé.
@@ -260,8 +268,9 @@
   document.addEventListener("keydown", e => { const reg = e.target.closest && e.target.closest(".fc #rv-hor .rv-reg"); if (!reg || !MD) return; const d = /^Arrow(Right|Up)$/.test(e.key) ? PAS : /^Arrow(Left|Down)$/.test(e.key) ? -PAS : 0; if (!d) return;
     e.preventDefault(); const b = reg.parentNode.querySelector(`[data-p="${d}"]`); if (b && !b.disabled) { MD.dur = Math.max(PAS, MD.dur + d); horaire(); } });
 
-  document.addEventListener("click", async e => { const a = e.target.closest && e.target.closest("[data-rv],[data-rvp]"); if (!a) return; e.stopPropagation();
-    if (a.dataset.rvp != null) { const i = +a.dataset.rvp, k = MD.sel.indexOf(i); if (k >= 0) MD.sel.splice(k, 1); else MD.sel.push(i); a.classList.toggle("on", k < 0); const p = document.querySelector("#rv-prix"); if (p && MD.sel.length) p.value = somme(MD.sel).prix; MD.dur = prevue(); horaire(); return; }
+  document.addEventListener("click", async e => { const a = e.target.closest && e.target.closest("[data-rv],[data-rvp],[data-rva]"); if (!a) return; e.stopPropagation();
+    if (a.dataset.rva != null) { if (!MD) return; MD.inc = MD.inc.filter(x => x !== a.dataset.rva); horaire(); return; }   /* son prix et son temps ne sont plus connus : on ne touche ni à l'un ni à l'autre */
+    if (a.dataset.rvp != null) { const i = +a.dataset.rvp, k = MD.sel.indexOf(i), av = MD.sel.length ? somme(MD.sel, MD.n).prix : 0; if (k >= 0) { MD.sel.splice(k, 1); delete MD.n[i]; } else MD.sel.push(i); a.classList.toggle("on", k < 0); const p = document.querySelector("#rv-prix"); if (p && MD.sel.length) { const s = somme(MD.sel, MD.n).prix, x = parseFloat(String(p.value).replace(",", ".")); p.value = MD.inc.length && !isNaN(x) ? Math.max(0, Math.round((x + (s || 0) - (av || 0)) * 100) / 100) : s ?? ""; } MD.dur = prevue(); horaire(); return; }
     const k = a.dataset.rv, r = S.rdv.find(x => x.id === a.dataset.id) || (MD && MD.r);
     if (k === "dur") { MD.dur = Math.max(15, +a.dataset.d); horaire(); return; }
     if (k === "pas") { if (a.disabled) return; MD.dur = Math.max(15, MD.dur + (+a.dataset.p)); horaire(); return; }
@@ -273,8 +282,8 @@
     if (k === "cli-pick") { e.preventDefault(); const c = S.clientes.find(y => y.id === a.dataset.c); if (c) cliChoisie(c.id === MD.r.cliente_id ? null : c); return; }
     if (k === "modifier") feuilleModif(r);
     else if (k === "remplacer") { const d = new Date(r.debut); S.jour = new Date(d); S.jour.setHours(0, 0, 0, 0); feuilleNouveau(d.getHours() * 60 + d.getMinutes()); }
-    else if (k === "ok") { const r0 = S.rdv.find(x => x.id === MD.r.id && +new Date(x.debut) === +new Date(MD.r.debut)) || MD.r, t = MD.sel.length ? somme(MD.sel) : null, deb = new Date(r0.debut), prix = parseFloat(String(document.querySelector("#rv-prix").value).replace(",", ".")), note = document.querySelector("#rv-note").value.trim();
-      const v = { prix: isNaN(prix) ? null : prix, fin: new Date(+deb + MD.dur * 60000).toISOString() }; if (t) Object.assign(v, { prestation_id: P()[MD.sel[0]].id, titre: t.nom });
+    else if (k === "ok") { const r0 = S.rdv.find(x => x.id === MD.r.id && +new Date(x.debut) === +new Date(MD.r.debut)) || MD.r, t = MD.sel.length ? somme(MD.sel, MD.n) : null, deb = new Date(r0.debut), prix = parseFloat(String(document.querySelector("#rv-prix").value).replace(",", ".")), note = document.querySelector("#rv-note").value.trim();
+      const v = { prix: isNaN(prix) ? null : prix, fin: new Date(+deb + MD.dur * 60000).toISOString() }; if (t) Object.assign(v, { prestation_id: P()[MD.sel[0]].id, titre: t.nom = [t.nom].concat(MD.inc).join(" + ") });
       if (+new Date(v.fin) !== +new Date(r0.fin) && autour().some(x => x.id !== r0.id && x.statut !== "annule" && new Date(x.debut) < new Date(v.fin) && new Date(x.fin) > deb)) return dit("La nouvelle durée déborde sur un autre rendez-vous");
       a.disabled = true;
       /* la cliente : celle choisie, ou le nom tapé sans toucher la liste (trouvée par son nom, sinon créée) */
