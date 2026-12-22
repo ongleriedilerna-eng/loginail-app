@@ -97,17 +97,46 @@
     const couvre = r => !r.cliente_id && +new Date(r.debut) <= +jour + d0 * 6e4 && +new Date(r.fin) >= +jour + f * 6e4;
     if (tousRdv().some(r => couvre(r) && !(quandMeme && estFermeBloc(r)))) return null;
     if (tousRdv().some(r => couvre(r) && estFermeBloc(r))) ferme = true;
-    if (deja >= f) return null;
+    /* 22/12 : aujourd'hui, après sa fermeture, la pro peut encore noter un rendez-vous (« Une autre heure ») ; le jour reste « passé » pour le reste */
+    if (deja >= f && !quandMeme) return null;
     return { d0, f, pd, pf, deja, occ, pris, ferme };
   }
   /* les heures libres pour cette durée : collées aux rendez-vous (comme « Mes dispos ») ; toutes = chaque quart d'heure possible */
+  /* 22/12 (Marie : « mardi 22 décembre, il y avait de la place à 9h30 et ça l'a pas pris en compte », puis « il y a et 9h30 et 8h30 qui sont
+     possibles […] c'est pas très grave si des créneaux se chevauchent, il faut qu'on trouve une alternative ») — ICI SEULEMENT (la pro note à la main ;
+     le site et « Partager mes dispos » ne changent pas) :
+     · une heure d'aujourd'hui DÉJÀ COMMENCÉE reste proposée tant qu'elle n'est pas finie (à 9 h 40, « 9 h 30 → 11 h » se note encore ;
+       avant : retirée dès 9 h 31, en vert comme dans « Une autre heure ») ; « Une autre heure » garde toute sa journée, heures passées comprises ;
+     · LES DEUX BOUTS de chaque trou : l'heure collée à ce qui précède ET celle collée à ce qui suit (trou 14 h – 16 h 45, 1 h 30 : 14 h et 15 h 15).
+       Elles se chevauchent : on n'en note qu'une, l'autre s'en va toute seule. Pas ajoutée à moins de 30 min d'une heure déjà proposée. */
+  const ECART = 30;
   function libres(jour, duree, toutes, quandMeme) {
     const H = heuresDu(jour, quandMeme); if (!H) return null;
-    const murs = []; if (H.pd != null) murs.push([H.pd, H.pf]); if (H.deja > H.d0) murs.push([H.d0, H.deja]);
-    const bloque = (t, d) => murs.concat(H.occ).some(z => t < z[1] && t + d > z[0]);
-    if (!toutes && window.colleDispos) return window.colleDispos(H.d0, H.f, Math.max(PAS, duree), murs, H.occ).filter(t => !bloque(t, duree));
-    const out = []; for (let t = H.d0; t + duree <= H.f; t += toutes ? 15 : PAS) if (!bloque(t, duree)) out.push(t);
-    return out;
+    const pause = H.pd != null ? [[H.pd, H.pf]] : [], murs = pause.slice(); if (H.deja > H.d0) murs.push([H.d0, H.deja]);
+    const pris = (t, M) => M.concat(H.occ).some(z => t < z[1] && t + duree > z[0]);
+    if (toutes) { const out = []; for (let t = H.d0; t + duree <= H.f; t += 15) if (!pris(t, pause)) out.push(t); return out; }
+    const d = Math.max(PAS, duree), enCours = t => t + duree > H.deja;   /* pas encore finie (un autre jour : deja = -1, toujours vrai) */
+    let out;
+    if (window.colleDispos) out = window.colleDispos(H.d0, H.f, d, murs, H.occ).filter(t => !pris(t, murs));
+    else { out = []; for (let t = H.d0; t + duree <= H.f; t += PAS) if (!pris(t, murs)) out.push(t); }
+    const ajoute = t => { if (t >= H.d0 && t + duree <= H.f && enCours(t) && !pris(t, pause) && !out.some(x => Math.abs(x - t) < ECART)) out.push(t); };
+    /* l'heure déjà commencée : les mêmes heures collées, calculées sans le mur de « maintenant » */
+    if (H.deja > H.d0 && window.colleDispos) window.colleDispos(H.d0, H.f, d, pause, H.occ).forEach(t => { if (t < H.deja) ajoute(t); });
+    /* les deux bouts de chaque trou (les trous de la vraie journée : ouverture, pause, rendez-vous, fermeture) */
+    const B = pause.concat(H.occ).filter(z => z[1] > H.d0 && z[0] < H.f).sort((x, y) => x[0] - y[0]); let cur = H.d0;
+    const trou = (a, b) => { if (b - a < duree) return; ajoute(Math.ceil(a / 5) * 5); ajoute(Math.floor((b - duree) / 5) * 5); };
+    B.forEach(z => { if (z[0] > cur) trou(cur, z[0]); if (z[1] > cur) cur = z[1]; }); if (H.f > cur) trou(cur, H.f);
+    return out.sort((x, y) => x - y);
+  }
+  /* 22/12 (Marie : « admettons, ma cliente, elle peut que à 8h30. Il faut quand même que je puisse la mettre à 8h30 ») : dans « Une autre heure »,
+     les heures HORS de ses horaires (avant l'ouverture, après la fermeture), de 7 h à 22 h : chaque demi-heure, et les heures collées à ses rendez-vous
+     (18 h 15 après une cliente qui finit à 18 h 15). En pastel, comme sa pause : fermées sur son site, proposées à elle seule. */
+  function horsLibres(jour, duree, quandMeme) {
+    const H = heuresDu(jour, quandMeme); if (!H) return [];
+    const T0 = Math.min(H.d0, 7 * 60), T1 = Math.max(H.f, 22 * 60), C = new Set();
+    for (let t = Math.ceil(T0 / 30) * 30; t + duree <= T1; t += 30) C.add(t);
+    H.occ.forEach(z => { C.add(Math.ceil(z[1] / 5) * 5); C.add(Math.floor((z[0] - duree) / 5) * 5); });
+    return [...C].filter(t => t >= T0 && t + duree <= T1 && (t < H.d0 || t + duree > H.f) && !H.occ.some(z => t < z[1] && t + duree > z[0])).sort((x, y) => x - y);
   }
   /* 20/12 (Marie : « ça m'affiche pas les créneaux entre midi et 2 […] il faut quand même que ça puisse me les proposer […]
      une couleur un petit peu différente, beaucoup plus pastel, parce que c'est normalement des créneaux qui sont fermés sur le site ») :
@@ -115,13 +144,16 @@
      en pastel dans le petit planning et dans « Une autre heure ». Les rendez-vous déjà pris et l'heure passée restent des murs. */
   function pauseLibres(jour, duree, toutes, quandMeme) {
     const H = heuresDu(jour, quandMeme); if (!H || H.pd == null || !(H.pf > H.pd)) return [];
-    const murs = H.deja > H.d0 ? [[H.d0, H.deja]] : [];
-    const bloque = t => murs.concat(H.occ).some(z => t < z[1] && t + duree > z[0]);
+    /* 22/12 : aujourd'hui, une place déjà commencée reste tant qu'elle n'est pas finie ; « Une autre heure » (toutes) garde tout */
+    const bloque = t => (!toutes && t + duree <= H.deja) || H.occ.some(z => t < z[1] && t + duree > z[0]);
     const out = []; for (let t = H.pd; t < H.pf && t + duree <= H.f; t += toutes ? 15 : PAS) if (!bloque(t)) out.push(t);
     return out;
   }
   /* une heure qui tombe sur la pause du jour (pour la dessiner en pastel) */
   const surPause = (jour, m, d) => { const H = heuresDu(jour, true); return !!H && H.pd != null && m < H.pf && m + d > H.pd; };
+  /* 22/12 : une heure hors de ses horaires (avant l'ouverture, ou qui finit après la fermeture) : en pastel aussi */
+  const horsHoraires = (jour, m, d) => { const H = heuresDu(jour, true); return !!H && (m < H.d0 || m + d > H.f); };
+  const pastel = (jour, m, d) => surPause(jour, m, d) || horsHoraires(jour, m, d);
 
   /* la cliente : son rythme, son habituelle, son retour (même règle que « Elles devraient revenir », reviennent.js) */
   function visites(c) { const now = new Date(); return tousRdv().filter(r => r.cliente_id === c.id && r.statut !== "absente" && new Date(r.debut) < now).sort((a, b) => a.debut.localeCompare(b.debut)); }
@@ -298,7 +330,7 @@
   const duree = () => { if (V.perso) return typeof V.pd === "number" ? V.pd : 30; const p = laP(); return p ? (+p.duree || 60) + V.plus.reduce((t, i) => t + (+(P()[i] || {}).duree || 0), 0) : 60; };
   const prix = () => { const p = laP(); if (!p) return null; const l = [p].concat(V.plus.map(i => P()[i])); return l.every(x => x.prix == null) ? null : l.reduce((t, x) => t + (+x.prix || 0), 0); };
   const titre = () => { const p = laP(); return p ? [p].concat(V.plus.map(i => P()[i])).map(x => x.nom).join(" + ") : null; };
-  const heureOk = () => V.jour && V.heure != null && ((libres(V.jour, duree(), true, true) || []).includes(V.heure) || pauseLibres(V.jour, duree(), true, true).includes(V.heure));   /* 20/12 : une place de sa pause aussi */
+  const heureOk = () => V.jour && V.heure != null && ((libres(V.jour, duree(), true, true) || []).includes(V.heure) || pauseLibres(V.jour, duree(), true, true).includes(V.heure) || horsLibres(V.jour, duree(), true).includes(V.heure));   /* 20/12 : une place de sa pause aussi ; 22/12 : hors de ses horaires aussi */
 
   /* ---------- le dessin ---------- */
   function blocCliente() {
@@ -478,7 +510,7 @@
     if (V.perso && V.pd === "jour") return V.jour ? `<div class="nr-sous"><b>L’heure · ${esc(court(V.jour))}</b></div><div class="nr-vide">Toute la journée, de l’ouverture à la fermeture.</div>` : `<div class="nr-sous"><b>L’heure</b></div><div class="nr-vide">Touche un jour.</div>`;
     if (!V.jour) return `<div class="nr-sous"><b>L’heure</b></div><div class="nr-vide">Touche un jour : toute sa journée s’affiche ici.</div>`;
     const H = heuresDu(V.jour, true), lib = (libres(V.jour, duree(), false, true) || []).slice();
-    if (V.heure != null && !lib.includes(V.heure) && heureOk() && !surPause(V.jour, V.heure, duree())) lib.push(V.heure);   /* 20/12 : une heure de sa pause ne compte pas dans « X places libres » */
+    if (V.heure != null && !lib.includes(V.heure) && heureOk() && !pastel(V.jour, V.heure, duree())) lib.push(V.heure);   /* 20/12 : une heure de sa pause ne compte pas dans « X places libres » ; 22/12 : hors horaires non plus */
     const tout = (H ? H.pris : []).map(x => ({ m: x.m, pris: x.r })).concat(lib.map(m => ({ m }))).sort((a, b) => a.m - b.m || (a.pris ? -1 : 1));
     const nomC = V.cli ? (V.cli.neuve ? String(V.cli.nom).split(" ")[0] : prenomDe(V.cli)) : null;
     const qui = r => { const c = r.cliente_id && (S.clientes || []).find(x => x.id === r.cliente_id); return c ? prenomDe(c) : String(r.titre || "Pris").replace(/^🔒\s*/, ""); };
@@ -487,10 +519,10 @@
     if (H && H.ferme) h += `<div class="nr-ferme-mot">Ton salon est fermé ce jour-là. Tu peux quand même y noter un rendez-vous : tes clientes, elles, ne peuvent pas réserver.</div>`;
     /* 18/12 : plus de grille de cases : le petit planning (voir planning() plus bas) */
     /* 20/12 : un jour où il ne reste que sa pause s'affiche aussi (les places de pause, en pastel) */
-    h += tout.length || pauseLibres(V.jour, duree(), false, true).length || nbCol() > 1 ? planning(nomC, qui) + `<div class="nr-leg"><span><i class="l"></i>libre</span><span><i class="p"></i>déjà prise</span>${dePause ? '<span><i class="z"></i>ta pause, fermée sur ton site</span>' : ""}</div>` : `<div class="nr-vide">Rien d’ouvert ce jour-là.</div>`;
-    const toutes = (libres(V.jour, duree(), true, true) || []).concat(pauseLibres(V.jour, duree(), true, true)).filter((m, i, a) => a.indexOf(m) === i).sort((x, y) => x - y);
+    h += tout.length || pauseLibres(V.jour, duree(), false, true).length || nbCol() > 1 ? planning(nomC, qui) + `<div class="nr-leg"><span><i class="l"></i>libre</span><span><i class="p"></i>déjà prise</span>${dePause || deHors ? `<span><i class="z"></i>${dePause && deHors ? "ta pause ou hors de tes horaires, fermé sur ton site" : dePause ? "ta pause, fermée sur ton site" : "hors de tes horaires, fermé sur ton site"}</span>` : ""}</div>` : `<div class="nr-vide">Rien d’ouvert ce jour-là.</div>`;
+    const toutes = (libres(V.jour, duree(), true, true) || []).concat(pauseLibres(V.jour, duree(), true, true), horsLibres(V.jour, duree(), true)).filter((m, i, a) => a.indexOf(m) === i).sort((x, y) => x - y);
     if (toutes.length) h += `<button type="button" class="nr-autre-h" data-nr="autre-heure" aria-expanded="${V.autreHeure}">Une autre heure</button>`;
-    if (V.autreHeure) h += `<div class="nr-minutes nr-ap">${toutes.map(m => `<button type="button" class="${surPause(V.jour, m, duree()) ? "pz" : ""}${V.heure === m ? " on" : ""}" data-nr="heure" data-m="${m}">${hDit(m)}</button>`).join("")}</div>`;
+    if (V.autreHeure) h += `<div class="nr-minutes nr-ap">${toutes.map(m => `<button type="button" class="${pastel(V.jour, m, duree()) ? "pz" : ""}${V.heure === m ? " on" : ""}" data-nr="heure" data-m="${m}">${hDit(m)}</button>`).join("")}</div>`;
     return h;
   }
   /* 18/12 (Marie : « faut pas que ça s'affiche en ligne. Faut que ça s'affiche comme un planning […] en semaine […] en 3 […] en 1 ») :
@@ -502,9 +534,9 @@
   /* 20/12 : V.pgVue = la vue choisie en pinçant (pour ce rendez-vous seulement) ; sinon celle de son Planning */
   const nbCol = () => { if (V && V.pgVue) return V.pgVue; let m = ""; try { m = localStorage.getItem("loginail-agenda-vue") || ""; } catch (e) {} return m === "3j" ? 3 : m === "semaine" || m === "mois" ? 7 : 1; };
   const joursPg = n => n === 1 ? [V.jour] : n === 3 ? [0, 1, 2].map(i => pj(V.jour, i)) : [0, 1, 2, 3, 4, 5, 6].map(i => pj(lundiDe(V.jour), i));
-  let dePause = false;   /* 20/12 : le dernier petit planning montre au moins une place de pause → la légende le dit */
+  let dePause = false, deHors = false;   /* 20/12 : le dernier petit planning montre au moins une place de pause → la légende le dit ; 22/12 : ou une heure hors horaires */
   function planning(nomC, qui) {
-    const n = nbCol(), a0 = auj0(), d = duree(); dePause = false;
+    const n = nbCol(), a0 = auj0(), d = duree(); dePause = false; deHors = false;
     const jours = joursPg(n);
     let A = 24 * 60, B = 0;
     const C = jours.map(j => {
@@ -514,6 +546,7 @@
       if (choisi && V.heure != null && !lib.includes(V.heure) && heureOk()) lib.push(V.heure);
       lib.sort((x, y) => x - y);
       if (H && lib.some(m => surPause(j, m, d))) dePause = true;
+      if (H && lib.some(m => horsHoraires(j, m, d))) { deHors = true; lib.forEach(m => { A = Math.min(A, m); B = Math.max(B, m + d); }); }   /* 22/12 : 8 h 30 choisie avant l'ouverture : le planning commence plus tôt */
       const j1 = +j + J;
       const rd = tousRdv().filter(r => { const a = +new Date(r.debut); return a >= +j && a < j1 && !estFermeBloc(r); })
         .map(r => ({ r, a: (+new Date(r.debut) - j) / 6e4, b: Math.min(1440, (+new Date(r.fin) - j) / 6e4) }))
@@ -537,8 +570,8 @@
     h += C.map(c => `<div class="nr-pg-c${c.choisi && n > 1 ? " on" : ""}${c.ferme ? " ferme" : ""}">${traits}${c.rd.map(x => {
       const a = Math.max(A, x.a), b = Math.min(B, x.b);
       return `<span class="nr-pb pris" style="top:${y(a)}px;height:${haut(b - a)}px;left:calc(${(x.c / x.k * 100).toFixed(2)}% + 2px);width:calc(${(100 / x.k).toFixed(2)}% - 4px)" aria-label="${esc(hDit(Math.round(x.a)))}, ${esc(qui(x.r))}, déjà pris"><b>${hc(x.a)}</b> <small>${esc(qui(x.r))}</small></span>`; }).join("")}${c.lib.map((m, i) => {
-      const suiv = c.lib[i + 1], long = Math.min(d, suiv != null ? suiv - m : d, B - m), on = c.choisi && V.heure === m, pz = surPause(c.j, m, d);
-      return `<button type="button" class="nr-pb libre${pz ? " pz" : ""}${on ? " on" : ""}" data-nr="heure" data-m="${m}" data-t="${+c.j}" aria-pressed="${on}" aria-label="${esc(court(c.j))}, ${esc(hDit(m))}, ${pz ? "libre sur ta pause, fermé sur ton site" : "libre"}" style="top:${y(m)}px;height:${haut(long)}px"><b>${hc(m)}</b>${on && nomC ? ` <small>${esc(nomC)}</small>` : ""}</button>`; }).join("")}</div>`).join("");
+      const suiv = c.lib[i + 1], long = Math.min(d, suiv != null ? suiv - m : d, B - m), on = c.choisi && V.heure === m, pz = pastel(c.j, m, d), hh = pz && !surPause(c.j, m, d);
+      return `<button type="button" class="nr-pb libre${pz ? " pz" : ""}${on ? " on" : ""}" data-nr="heure" data-m="${m}" data-t="${+c.j}" aria-pressed="${on}" aria-label="${esc(court(c.j))}, ${esc(hDit(m))}, ${hh ? "libre hors de tes horaires, fermé sur ton site" : pz ? "libre sur ta pause, fermé sur ton site" : "libre"}" style="top:${y(m)}px;height:${haut(long)}px"><b>${hc(m)}</b>${on && nomC ? ` <small>${esc(nomC)}</small>` : ""}</button>${on && Math.min(d, B - m) - long >= 10 ? `<i class="nr-suite" aria-hidden="true" style="top:${(+y(m + long) - 9).toFixed(1)}px;height:${((Math.min(d, B - m) - long) / 60 * PXH + 7).toFixed(1)}px"></i>` : ""}`; }).join("")}</div>`).join("");
     return h + "</div></div>";
   }
   /* 06/12 (Marie : « quand il y a marqué le nom de la cliente, je m'attends à mieux » ; « Version 1 ») : la cliente choisie, tout tient dans un résumé */
@@ -1479,6 +1512,9 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-pb.libre{background:${VERT_F}!important;color:${VERT};cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s}
 #E .nr-pb.libre:active{transform:scale(.96)}
 #E .nr-pb.libre.on{background:${VERT}!important;color:#fff;box-shadow:0 3px 10px rgba(47,107,69,.3);z-index:1}
+/* 22/12 : l'heure choisie est coupée à la place libre suivante (pour qu'on puisse encore toucher l'autre) : un voile montre jusqu'où va VRAIMENT le rendez-vous (8 h 30 → 10 h) ; il ne prend pas les touchers */
+#E .nr-suite{position:absolute;left:2px;right:2px;z-index:1;pointer-events:none;border-radius:0 0 8px 8px;background:color-mix(in srgb,${VERT} 20%,transparent);box-shadow:inset 0 0 0 1.5px ${VERT}}
+#E .nr-pb.libre.on{z-index:2}
 /* 20/12 : une place sur sa pause (fermée sur le site) : le même vert, en beaucoup plus pastel, bord en pointillés ; touchée = le vert plein comme les autres */
 #E .nr-pb.libre.pz:not(.on){background:#F4FAF5!important;color:#7FA88C;border:1px dashed #C3DFCB}
 #E .nr-pb.libre.pz:not(.on) b{font-weight:400}
