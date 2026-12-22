@@ -570,7 +570,7 @@
     if (e.k === "avis") h += `<div class="cr-oui"><button class="${CR.avis === "oui" ? "on" : ""}" data-po="cr-avis-oui">Oui, j’en ai</button><button data-po="cr-avis-non">Pas encore</button></div>`
       + (CR.avis === "oui" ? champ("cr-v", b.lienGoogle) + '<p class="cr-note">Sur Google Maps : ouvre ta fiche, touche « Partager », puis « Copier le lien ».</p>' : "");
     if (e.k === "acompte" || e.k === "regles") h += `<div class="cr-oui"><button class="${CR.reg.acompte ? "on" : ""}" data-po="cr-ac-oui">Oui</button><button class="${CR.reg.acompte ? "" : "on"}" data-po="cr-ac-non">Non</button></div>`
-      + (CR.reg.acompte ? puces("montant", CR.reg.montant, "Combien ?") : "") + (e.k === "regles" ? '<span class="cr-sep"></span>' : "");
+      + (CR.reg.acompte ? `<div class="sx-rang">${puces("montant", CR.reg.montant, "Combien ?")}${window.__stripeQuoi ? __stripeQuoi.lien("Comment je reçois l’argent ?") : ""}</div>` : "") + (e.k === "regles" ? '<span class="cr-sep"></span>' : "");
     if (e.k === "regles") h += puces("retard", CR.reg.retard, "Retard accepté") + puces("annulation", CR.reg.annulation, "Annulation gratuite jusqu’à") + puces("frais", CR.reg.frais, "Si elle annule trop tard ou ne vient pas");
     if (e.k === "avant") h += `<div class="cr-av">${CR.av.map((a, i) => `<button class="${a.on ? "on" : ""}" data-cr-av="${i}"><i></i><span>${esc(a.x)}</span></button>`).join("")}
       <div class="cr-ajout"><input id="cr-av-n" placeholder="Ajouter une phrase à toi" enterkeyhint="done" maxlength="140"><button data-po="cr-av-plus" aria-label="Ajouter"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button></div></div>`;
