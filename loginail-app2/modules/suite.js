@@ -600,7 +600,7 @@ html body #E#E .feuille .s5-deux .btn.s5-part.s5-pause{flex:1 1 100%}
     const cr = t.closest('.vue.on .pap .pl[data-a="creneau"]'); if (cr && S.onglet === "ag" && !E.querySelector(".vue.on .calm") && (!window.__s5t || window.__s5t === cr || Date.now() - window.__s5d > 1500)) { e.stopPropagation(); e.preventDefault(); return feuilleCreneau(+cr.dataset.m); }
     const a = t.closest("[data-s5]"); if (!a) return; e.stopPropagation(); const k = a.dataset.s5;
     if (k === "quart") { BL.m = +a.dataset.m;
-      E.querySelectorAll('[data-s5="quart"]').forEach(b => b.classList.toggle("on", b === a)); const ap = E.querySelector("#s5-ap"); if (ap) ap.textContent = BL.apres && BL.m === BL.apM ? "juste après " + BL.apres : ""; }
+      E.querySelectorAll('[data-s5="quart"]').forEach(b => b.classList.toggle("on", b === a)); const ap = E.querySelector("#s5-ap"); if (ap) ap.textContent = BL.apres ? BL.m === BL.apM ? "juste après " + BL.apres : "\u00A0" : "";   /* 22/12 : la ligne garde sa place (la fenêtre ne change plus de hauteur) */ }
     else if (k === "rdv") feuilleNouveau(BL.m);
     else if (k === "bloquer") feuilleBloquer();
     else if (k === "bl-d") { BL.n = E.querySelector("#bl-n").value; BL.d = +a.dataset.d; BL.libre = false; BL.fj = false; BL.tj = false; feuilleBloquer(); }
