@@ -1112,13 +1112,17 @@ async function demarre(session) {
   /* 18/11 : au lancement, getSession et onAuthStateChange appellent tous les deux demarre → un seul chargement à la fois */
   if (!deja && S.user?.id === session.user.id && (E.querySelector(".ong") || S.demarre === session.user.id)) return;
   S.demarre = session.user.id; setTimeout(() => { if (S.demarre === session.user.id && !S.pret) S.demarre = null; }, 20000);
-  S.user = session.user; S.pret = false; if (!deja) { S.onglet = "acc"; /* 17/11 (Marie) : après une connexion, toujours l'Accueil */ E.innerHTML = '<div class="charge">LOGINAIL</div>'; }
+  /* 22/12 (Marie : « après mon code, l'animation du logo se fait mal, on dirait un bug ») : quand l'ouverture est déjà partie (elle vient de taper son code, ou de passer par Apple),
+     la page n'est plus effacée d'un coup : le logo arrive d'abord en fondu par-dessus (window.__ouvCouvre, index.html), et la page n'est vidée qu'une fois cachée (« vide »).
+     Le chargement part tout de suite, pendant le fondu : aucune attente en plus. À l'ouverture normale (logo encore là), rien ne change : « vide » n'existe pas. */
+  S.user = session.user; S.pret = false; let couv = null; if (!deja) { S.onglet = "acc"; /* 17/11 (Marie) : après une connexion, toujours l'Accueil */ try { couv = window.__ouvCouvre ? window.__ouvCouvre() : null; } catch (e) { couv = null; } if (!couv) E.innerHTML = '<div class="charge">LOGINAIL</div>'; }
+  const vide = couv ? couv.then(() => { if (S.user && S.user.id === session.user.id && !E.querySelector(".ong")) E.innerHTML = '<div class="charge">LOGINAIL</div>'; }) : null;
   /* 18/11 : « pret » = tout est chargé et affiché ; la notification attend ce moment pour ouvrir son rendez-vous */
   /* 08/12 (Marie : « ça dure 2 s quand j'ouvre l'appli ; j'aime bien la banque et Insta ») : avant, le logo restait tant qu'internet n'avait pas
      tout rendu (4 ou 5 allers-retours ≈ 2 s). Maintenant, comme Instagram : l'appli montre TOUT DE SUITE son dernier écran gardé dans le téléphone
      (même compte, moins de 14 jours), le logo part à 0,45 s, et les nouveautés arrivent derrière sans rien bouger. */
   const inst = deja ? null : lisInstant(session.user.id);
-  if (inst) { if ((window.__dcl === 0 || document.readyState === "loading")) await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));
+  if (inst) { if (vide) await vide; if ((window.__dcl === 0 || document.readyState === "loading")) await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));
     if (S.user && S.user.id === session.user.id) { Object.assign(S, inst); squelette(); rendu(); } }
   const affiche = deja || (inst && E.querySelector(".ong"));
   /* 15/12 (Marie, vidéo : « c'est encore trop long ») : le contrôle de l'abonnement et le chargement de l'agenda partaient l'un APRÈS l'autre
@@ -1130,10 +1134,10 @@ async function demarre(session) {
       if ((window.__dcl === 0 || document.readyState === "loading")) await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));
       try { await rangeBrouillonOublie(session.user); } catch (e) { console.error(e); } await chargeTout(); })();
     pCharge.catch(() => {});   /* une erreur de chargement est lue plus bas (après le contrôle) */
-    if (await pBloque) { S.demarre = null; return ecranInactif(); } await pCharge;
+    if (await pBloque) { if (vide) await vide; S.demarre = null; return ecranInactif(); } await pCharge; if (vide) await vide;
     if (!affiche || !E.querySelector(".ong")) { squelette(); rendu(); }
     else if (!E.classList.contains("fe")) { const v = E.querySelector(".vue.on"), y = v ? v.scrollTop : 0; rendu(); const v2 = E.querySelector(".vue.on"); if (v2) v2.scrollTop = y; }   /* une feuille ouverte n'est pas refermée : la page se met à jour au prochain affichage */
-    S.pret = true; S.demarre = null; gardeInstant(); document.dispatchEvent(new Event("loginail-pret")); } catch (e) { S.demarre = null; console.error(e);
+    S.pret = true; S.demarre = null; gardeInstant(); document.dispatchEvent(new Event("loginail-pret")); } catch (e) { S.demarre = null; console.error(e); if (vide) await vide;
     if (affiche && S.user && E.querySelector(".ong")) { dit("Pas de connexion : tes dernières infos"); return; }   /* sans réseau, elle garde son dernier écran au lieu d'une page d'erreur */
     E.innerHTML = '<div class="charge" style="flex-direction:column;gap:14px">Connexion impossible<span style="font-size:13px;letter-spacing:0;opacity:.7;text-transform:none">Vérifie ta connexion internet.</span><button class="btn" data-a="reessayer" style="width:auto;padding:12px 26px">Réessayer</button><button class="lien-t" data-a="deco">Se déconnecter</button></div>'; }
 }

@@ -188,6 +188,8 @@ html body #E#E.ecran.ouv-cache.ouv-go{opacity:1;transform:none;transition:opacit
    À la 1re ouverture (pas de compte), le mot ne s'envole plus avec la pilule : il glisse se poser sur le LOGINAIL de la 1re page (voir accueil() plus bas) ; à l'arrivée, l'ouverture disparaît d'un coup (aucun fondu, donc jamais deux mots). */
 .ouv .lg{width:72px}.ouv-bloc{gap:12px}   /* 19/12 soir (Marie : « il est vraiment beaucoup trop gros », « l'écriture LOGINAIL est top ») : la pilule passe de 112 à 72 px, le mot ne change pas */
 .ouv.oa-fin{visibility:hidden!important;transition:none!important}
+/* 22/12 (Marie : « après mon code, l'animation du logo se fait mal, on dirait un bug ») : le logo qui revient après une connexion (voir __ouvCouvre plus bas) est remis à zéro sans transition, puis arrive en fondu */
+.ouv.re,.ouv.re *{transition:none!important}
 </style>
 </head>
 <body>
@@ -212,6 +214,17 @@ var der=function(){if(!st.isConnected||!E.classList.contains("photo"))return;var
    et LE MÊME mot glisse jusqu'au LOGINAIL de la 1re page (déplacement mesuré sur la vraie position, 0,56 s, courbe Apple .32,.72,0,1) ; en même temps le fond devient transparent (0,42 s),
    la photo apparaît (1,04 → 1, 0,7 s) et la feuille blanche monte de 40 px (0,62 s, départ +0,14 s). Quand le mot est arrivé, il laisse sa place au LOGINAIL de la page, au pixel près :
    à aucun moment deux LOGINAIL. « Réduire les animations » : rien ne bouge, l'écran final tout de suite (ouvre() plus haut). Maquette : site/idees/ouverture-accueil-1812/index.html. */
+/* 22/12 (Marie : « après avoir mis mon code, l'animation se fait mal, on dirait qu'il y a un bug, pour le logo qui monte ») : une fois l'ouverture partie, se connecter
+   (code, Apple) remettait le logo D'UN COUP : la page de connexion disparaissait, écran vide 0,25 s (la visibilité avait 0,25 s de retard), puis le logo surgissait déjà allumé, puis montait.
+   Maintenant l'appli demande d'abord à être couverte (demarre() dans app2.js) : le fond et le logo ÉTEINT arrivent en fondu (0,22 s) PAR-DESSUS la page, qui n'est effacée qu'une fois cachée ;
+   le logo s'allume comme à l'ouverture (l'ongle bascule, LOGINAIL apparaît), et il s'envole au plus tôt 0,48 s après, quand l'appli est prête. Rien d'autre ne change (ouverture de tous les jours, 1re page).
+   « Réduire les animations » : rien ici, l'écran change d'un coup comme avant. */
+var tenu=0,tt;window.__ouvCouvre=function(){if(!parti||doux||!o.animate||getComputedStyle(o).display=="none")return null;
+clearTimeout(ta);clearTimeout(tr);clearTimeout(tt);range();if(mt){mt.cancel();mt=null}oaA.forEach(function(x){x.cancel()});oaA=[];if(oaH)oaH.style.opacity="";oaE=oaH=null;window.__ouvOA=0;
+parti=0;tenu=1;o.classList.add("re");lg.classList.remove("on");o.classList.remove("fin","monte","envol","oa-fin");void o.offsetWidth;o.classList.remove("re");
+var a=o.animate([{opacity:0},{opacity:1}],{duration:220,easing:"ease-out"});t0=Date.now()+60;setTimeout(function(){if(!parti)lg.classList.add("on")},140);
+tt=setTimeout(function(){if(tenu){tenu=0;vu()}},1500);/* filet : si l'appli n'efface jamais la page, le logo ne reste pas bloqué */
+return a.finished.then(function(){},function(){})};
 var oaA=[],oaE=null,oaH=null;function oaFin(){if(oaH)oaH.style.opacity="";o.classList.add("fin","oa-fin");oaA.slice(0,3).forEach(function(x){x.cancel()});oaE=oaH=null;window.__ouvOA=0}
 function accueil(oa,deja){var h=oa.querySelector(".po-oa-logo"),ph=oa.querySelector(".po-oa-ph"),fe=oa.querySelector(".po-oa-f"),mo=o.querySelector(".ouv-mot"),fd=o.querySelector(".ouv-fond"),im=ph&&ph.querySelector("img");if(!h||!ph||!fe||!mo||!fd){o.classList.add("fin");return}
 window.__ouvOA=1;h.style.opacity="0";oaE=oa;oaH=h;
@@ -223,7 +236,7 @@ fd.animate([{opacity:1},{opacity:0}],{duration:420,delay:80,easing:"ease-out",fi
 ph.animate([{opacity:0,transform:"scale(1.04)"},{opacity:1,transform:"none"}],{duration:700,delay:80,easing:C,fill:"backwards"}),
 fe.animate([{opacity:0,transform:"translateY(40px)"},{opacity:1,transform:"none"}],{duration:620,delay:140,easing:C,fill:"backwards"})];
 oaA[1].onfinish=function(){if(oaE===oa)oaFin()}}
-function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(parti){parti=0;clearTimeout(tr);range();lg.classList.add("on");if(mt){mt.cancel();mt=null}oaA.forEach(function(x){x.cancel()});oaA=[];if(oaH)oaH.style.opacity="";oaE=oaH=null;window.__ouvOA=0;o.classList.remove("fin","monte","envol","oa-fin")}}else if(oaE&&!oaE.isConnected){oaFin()}else if(!parti){clearTimeout(ta);ta=setTimeout(ouvre,Math.max(0,(E.querySelector(".po-oa")||E.classList.contains("photo")?1000:420)-(Date.now()-t0)))/* 19/12 (D343) : sur la photo de l'Accueil, le logo attend la vraie appli (au plus 1 s) : le changement photo → appli se fait sous le logo, plus de saut */}}new MutationObserver(vu).observe(E,{childList:true});vu()})()</script>
+function vu(){var c=E.querySelector(":scope>.charge");/* 22/12 : la page « Connexion impossible » (avec ses boutons) n'est pas un chargement : le logo s'en va, sinon il restait devant pour toujours et « Réessayer » ne se voyait pas */if(c&&c.querySelector("[data-a]"))c=null;if(c){tenu=0;clearTimeout(ta);if(parti){parti=0;clearTimeout(tr);range();lg.classList.add("on");if(mt){mt.cancel();mt=null}oaA.forEach(function(x){x.cancel()});oaA=[];if(oaH)oaH.style.opacity="";oaE=oaH=null;window.__ouvOA=0;o.classList.remove("fin","monte","envol","oa-fin")}}else if(oaE&&!oaE.isConnected){oaFin()}else if(!parti){if(tenu)return;/* 22/12 : le logo arrive par-dessus la page d'avant, il attend qu'elle soit effacée */clearTimeout(ta);ta=setTimeout(ouvre,Math.max(0,(E.querySelector(".po-oa")||E.classList.contains("photo")?1000:420)-(Date.now()-t0)))/* 19/12 (D343) : sur la photo de l'Accueil, le logo attend la vraie appli (au plus 1 s) : le changement photo → appli se fait sous le logo, plus de saut */}}new MutationObserver(vu).observe(E,{childList:true});vu()})()</script>
 <script>{const zc=()=>document.documentElement.style.setProperty("--z",Math.min(1,(innerHeight-40)/866,(innerWidth-30)/412).toFixed(3));zc();addEventListener("resize",zc)}</script>
 <script defer src="loginail-app2/vendor/supabase.js"></script>
 <script defer src="loginail-app2/vendor/qrcode.min.js"></script>
@@ -231,7 +244,7 @@ function vu(){var c=E.querySelector(":scope>.charge");if(c){clearTimeout(ta);if(
 <script defer src="loginail-app2/demo-salon.js?v=suppr2112"></script>
 <script defer src="loginail-app2/modules/fermer-site.js?v=feries1812"></script><!-- 11/12 : tôt, pour que le toucher d'une date passe avant le Planning -->
 <script defer src="loginail-creer/prestations-detail.js?v=tl2012"></script>
-<script defer src="loginail-app2/app2.js?v=looks2112"></script>
+<script defer src="loginail-app2/app2.js?v=logo2212"></script>
 <script defer src="loginail-app2/modules/photos-coffre.js?v=coffre1712"></script><!-- 17/12 : les photos du site vont dans le coffre (plus « Plus de place sur ce téléphone ») ; AVANT monsite.js -->
 <script defer src="loginail-app2/modules/fleche-retour.js?v=douce2012"></script>
 <script defer src="loginail-app2/modules/nouveau-rdv.js?v=moisglisse2012b"></script>
