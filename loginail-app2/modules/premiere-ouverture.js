@@ -903,6 +903,10 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
     const fin = () => { if (EN.f !== f || EN.ouvert) return; f.remove(); v.remove(); enOublie(); enRemet(); };
     f.addEventListener("transitionend", ev => { if (ev.target === f) fin(); }); setTimeout(fin, 520); enRemet();
   }
+  /* 22/12 : le salon de démonstration (pour l'examen de l'App Store, depuis le 12/11). Depuis la feuille du compte (21/12), taper demo@loginail.fr
+     demandait un vrai code par e-mail : la personne d'Apple restait bloquée. Comme avant : aucun e-mail, on ouvre le salon d'exemple. */
+  const estDemo = m => !ESSAI && /^demo@loginail\.fr$/i.test(m || "");
+  const entreDemo = () => { try { localStorage.setItem("loginail-demo", "1"); } catch (e) {} location.reload(); };
   async function enEnvoi(re) {
     const f = EN.f; if (!f || EN.envoi) return; const i = $("#en-m", f), b = $(re ? '[data-en="renvoi"]' : ".en-btn", f);
     const m = re ? lis().mail : (i.value || "").trim();
@@ -910,6 +914,7 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
       /* une faute de frappe probable (gmial.com) : on la propose une fois ; si elle retouche « Recevoir mon code », on envoie quand même */
       if (a && !(a.corr && i.dataset.vu === m)) { i.dataset.vu = m; enDit(a, typeof a === "string", true); if (document.activeElement !== i) i.focus({ preventScroll: true }); return; }
       enDit(""); if (!/^\S+@\S+\.\S+$/.test(m || "")) return enDit("Vérifie ton adresse e-mail.", true, true); }
+    if (estDemo(m)) return entreDemo();
     EN.envoi = true; const t0 = b.textContent; b.classList.add("occ"); b.textContent = re ? "Envoi…" : "Un instant…";
     let error; try { ({ error } = await sb.auth.signInWithOtp({ email: m, options: { shouldCreateUser: PO.mode === "cree", data: { appli: 1 },
       emailRedirectTo: /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "https://app.loginail.fr/" } })); } catch (e) { error = e; }
@@ -1164,6 +1169,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
       /* une faute de frappe probable (gmial.com) : on la propose une fois ; si elle touche encore « Recevoir mon code », on envoie quand même */
       if (a && !(a.corr && i.dataset.vu === m)) { i.dataset.vu = m; return aide(i, a, true); } aide(i, "", false); }
     if (!/^\S+@\S+\.\S+$/.test(m || "")) return dit("Vérifie ton adresse e-mail");
+    if (estDemo(m)) return entreDemo();
     const t0 = b.textContent; b.disabled = true; b.textContent = re ? "Envoi…" : "Un instant…";
     const { error } = await sb.auth.signInWithOtp({ email: m, options: { shouldCreateUser: PO.mode === "cree", data: { appli: 1 },
       emailRedirectTo: /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "https://app.loginail.fr/" } });
