@@ -708,9 +708,10 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
       cible = borne(cible, 0, r.scrollWidth - r.clientWidth);
       if (lent.matches) { r.scrollLeft = cible; peint(r); return; }   /* « réduire les animations » : il se pose, sans ressort */
       r.classList.add("cl-libre");
-      let x = r.scrollLeft, v = v0 || 0, avant = performance.now(); const w = 2 * Math.PI / .38;
-      const pas = t => { const dt = Math.min(.034, Math.max(0, (t - avant) / 1000)) / 4; avant = t;
-        for (let k = 0; k < 4; k++) { v += (-w * w * (x - cible) - 2 * w * v) * dt; x += v * dt; }
+      /* calculé d'après l'heure (la formule exacte du ressort), pas image par image : si le téléphone saute des images (une fenêtre qui
+         s'ouvre en même temps), le look arrive quand même à l'heure, sans ralentir */
+      const w = 2 * Math.PI / .38, A = r.scrollLeft - cible, B = (v0 || 0) + w * A, t0 = performance.now();
+      const pas = t => { const s = Math.max(0, (t - t0) / 1000), e = Math.exp(-w * s), x = cible + (A + B * s) * e, v = (B - w * (A + B * s)) * e;
         if (Math.abs(x - cible) < .4 && Math.abs(v) < 12) { r.scrollLeft = cible; peint(r); r._anim = 0; r.classList.remove("cl-libre"); return; }
         r.scrollLeft = x; peint(r); r._anim = requestAnimationFrame(pas); };
       r._anim = requestAnimationFrame(pas); };
