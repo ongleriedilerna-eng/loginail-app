@@ -71,11 +71,11 @@
   /* rien n'est redessiné si rien n'a changé : une relecture (retour dans l'appli après avoir cherché son SIRET) n'enlève ni ce qu'elle écrit ni le clavier */
   const pose = () => document.querySelectorAll("[data-ac-bloc]").forEach(z => { const g = dessin(true); if (z._g === g) return; z._g = g; z.innerHTML = dessin(); });
   /* le panneau vient de s'ouvrir sous l'interrupteur : on le montre en entier s'il tient dans la fenêtre, sinon l'interrupteur (qui dit pourquoi) reste en haut */
-  const montre = () => { const z = document.querySelector("[data-ac-bloc]"), fc = z && z.closest(".fc"); if (!z || !fc) return;
+  const montre = () => { const z = document.querySelector("[data-ac-bloc]"), fe = z && z.closest(".feuille"); if (!z || !fe) return;   /* c'est la fenêtre (.feuille) qui défile */
     const doux = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-    requestAnimationFrame(() => { const r = z.getBoundingClientRect(), f = fc.getBoundingClientRect(), haut = f.top + 84, bas = Math.min(f.bottom, innerHeight) - 16;
+    requestAnimationFrame(() => { const r = z.getBoundingClientRect(), f = fe.getBoundingClientRect(), haut = f.top + 76, bas = Math.min(f.bottom, innerHeight) - 16;   /* 76 : sous la croix */
       if (r.top >= haut && r.bottom <= bas) return;
-      fc.scrollBy({ top: r.height <= bas - haut ? r.bottom - bas : r.top - haut, behavior: doux }); }); };
+      fe.scrollBy({ top: r.height <= bas - haut ? r.bottom - bas : r.top - haut, behavior: doux }); }); };
 
   async function lit() {
     if (!sb.functions) return pose();
