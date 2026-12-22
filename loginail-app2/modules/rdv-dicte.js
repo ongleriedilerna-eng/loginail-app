@@ -205,7 +205,7 @@
     D.etape = 1; normal(); D.z.querySelector("#dc-ok").dataset.dc = "ok"; D.z.querySelector('[data-dc="retour"]').hidden = true; D.z.querySelector("#dc-p").textContent = D.garde.length ? (D.garde.length > 1 ? `Tes ${D.garde.length} rendez-vous sont gardés. Écris les autres ici.` : "Ton rendez-vous est gardé. Écris les autres ici.") : "Dis-les comme tu les lis : « Lundi 9 h, Inès, pose gel ». Tu peux aussi coller un texte.";
     D.z.querySelector("#dc-c").innerHTML = `<div class="dc-zone"><textarea id="dc-txt" placeholder="${esc("Lundi\n9h Inès pose gel\n11h30 Sarah remplissage\nMardi 14h Camille french")}" autocapitalize="sentences" spellcheck="false"></textarea>
 </div>
-      <div class="dc-micz"><button class="dc-mic" id="dc-mic" data-dc="mic" aria-label="Parler">${MIC}</button><span class="dc-mic-l" id="dc-mic-l">${Reco ? "Touche pour parler" : "Touche, puis le micro de ton clavier"}</span></div>
+      <div class="dc-micz"><button class="dc-mic" id="dc-mic" data-dc="mic" aria-label="Parler">${MIC}</button><span class="dc-mic-l" id="dc-mic-l">${VOIX ? "Touche pour parler" : "Touche, puis le micro de ton clavier"}</span></div>
       ${window.SB_DEMO || /salon-essai/.test(location.search) ? '<button class="dc-ex" data-dc="ex">Voir avec un exemple</button>' : ""}`;
     const ta = D.z.querySelector("#dc-txt"); ta.value = D.texte || ""; compte();
   }
@@ -339,7 +339,7 @@
   let ecoute = null, base = "";
   function micro(on) {
     const b = D && D.z.querySelector("#dc-mic"), l = D && D.z.querySelector("#dc-mic-l"); if (!b) return;
-    b.classList.toggle("on", on); l.textContent = on ? "Je t’écoute… touche pour arrêter" : (Reco ? "Touche pour parler" : "Touche, puis le micro de ton clavier");
+    b.classList.toggle("on", on); l.textContent = on ? "Je t’écoute… touche pour arrêter" : (VOIX ? "Touche pour parler" : "Touche, puis le micro de ton clavier");
   }
   /* ---------- 22/12 (Marie : « faut qu'elle appuie sur son truc iPhone, je trouve ça nul […] un truc un peu comme toi, là », « le plus chiant pour elle,
      ça va être de noter leurs rendez-vous de A à Z ») : ELLE PARLE, ET LES RENDEZ-VOUS SE RANGENT SOUS SES YEUX ----------
@@ -395,7 +395,9 @@
     [...o.children].forEach((i, k) => { i.style.transform = `scaleY(${(.25 + (force == null ? Math.random() : force * (.6 + .4 * Math.random())) * (1 - Math.abs(k - 3) * .16)).toFixed(2)})`; });
     clearTimeout(onde); onde = setTimeout(() => [...o.children].forEach(i => { i.style.transform = ""; }), 260); }
   function voixStop() { const e = ecoute; ecoute = null; if (e) { try { e.stop(); } catch (x) {} } }
-  function voixSansMicro() { voixStop(); if (!D || D.etape !== 0) return; dit("Autorise le micro dans les réglages, ou écris-les"); voixBouton(); }
+  /* raison (outil de l'appli iPhone) : "coupe" = un appel, l'appli quittée, 3 min sans un mot ; "indispo" = Apple ne répond pas ; sinon = pas autorisé */
+  function voixSansMicro(raison) { voixStop(); if (!D || D.etape !== 0) return;
+    dit(raison === "coupe" ? "Je n’écoute plus. Touche pour continuer à parler" : raison === "indispo" ? "La dictée ne répond pas. Vérifie ta connexion, ou écris-les" : NATIF ? "Autorise le micro : Réglages de l’iPhone, puis Loginail" : "Autorise le micro dans les réglages, ou écris-les"); voixMontre(""); }
   async function voixEcoute() {
     if (ecoute) return; let enCours = "", rates = 0;
     const recoit = (texte, fini) => { if (!D || D.etape !== 0) return; rates = 0; if (texte.trim()) D.derniere = texte.trim(); if (fini) { range(texte); enCours = ""; } else enCours = texte; voixMontre(enCours); };
@@ -403,9 +405,9 @@
     if (OUTIL) {
       const l = []; const moi = ecoute = { stop() { l.forEach(x => x.remove && x.remove()); OUTIL.arreter().catch(() => {}); } };
       try {
-        l.push(await OUTIL.addListener("texte", e => { if (ecoute === moi) recoit(e.texte || "", !!e.fini); }), await OUTIL.addListener("niveau", e => { if (ecoute === moi) vibre(e.niveau); }), await OUTIL.addListener("erreur", () => { if (ecoute === moi) voixSansMicro(); }));
+        l.push(await OUTIL.addListener("texte", e => { if (ecoute === moi) recoit(e.texte || "", !!e.fini); }), await OUTIL.addListener("niveau", e => { if (ecoute === moi) vibre(e.niveau); }), await OUTIL.addListener("erreur", e => { if (ecoute === moi) voixSansMicro(e && e.raison); }));
         await OUTIL.ecouter({ langue: "fr-FR", mots: [...new Set(clientes().map(c => c.prenom).concat(prestasDispo().map(p => p.nom)).filter(Boolean))].slice(0, 100) });
-      } catch (x) { voixSansMicro(); }
+      } catch (x) { if (ecoute === moi) voixSansMicro(x && x.code); }
       return voixBouton();
     }
     const lance = () => {
@@ -421,6 +423,7 @@
   function parle() {
     if (D && D.etape === 0) return voixEcoute();
     const ta = D.z.querySelector("#dc-txt");
+    if (OUTIL) { ta.blur(); D.voix = true; D.texte = ta.value; voix(); return voixEcoute(); }   /* l'appli iPhone écoute elle-même : plus besoin du micro du clavier */
     if (ecoute) { ecoute.stop(); return; }
     if (!Reco) { ta.focus(); return; }
     try {
