@@ -580,7 +580,7 @@
         if (!CK.on || Math.abs(n - CK.h) > 3) { ckRange(true, n, true); ckMontre(document.activeElement); } }
       else if (CK.on && CK.vu) ckFerme(true); };   /* clavier rangé sans quitter la case (Android) */
     if (vv) { vv.addEventListener("resize", suit); vv.addEventListener("scroll", suit); } }
-  /* ===== 22/12 : « Acompte, retard et annulation » plus belle, montant libre en € ou en % (Marie : « qu'elle écrive elle-même combien elle veut prendre », « un truc plus sympa »). version A « le gros montant », D410 ===== */
+  /* ===== 22/12 : « Acompte, retard et annulation » plus belle, montant libre en € ou en % (Marie : « qu'elle écrive elle-même combien elle veut prendre », « un truc plus sympa »). version A « le gros montant », D412 ===== */
   const RG = { der: { "€": 15, "%": 30 } };
   const rgN = () => parseInt(CR.reg.montant, 10) || 15, rgU = () => /%/.test(CR.reg.montant) ? "%" : "€", rgMax = u => u === "%" ? 90 : 999;
   const rgPose = (n, u) => { CR.reg.montant = `${Math.max(1, Math.min(rgMax(u), n))} ${u}`; RG.der[u] = rgN(); };
