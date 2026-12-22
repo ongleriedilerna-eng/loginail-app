@@ -210,10 +210,14 @@
     G.b.classList.toggle("ps-sur", !P);
     G.b.innerHTML = P ? PS.texte(P[0], P[0] + P[1], true) : "<b>Plus de place libre</b><small>lâche, elle reste où elle était</small>";
   }, { capture: true, passive: false });
+  /* 22/12 : la fenêtre « Ta pause » s'ouvre dès que le doigt se lève ; le clic du MÊME toucher tombait alors sur le voile et la refermait aussitôt
+     (moteur Safari, vue Jour, tous les jours). Ce clic-là, et lui seul, est avalé. */
+  let AVALE = 0;
+  addEventListener("click", e => { if (!AVALE) return; const t = Date.now() - AVALE; AVALE = 0; if (t < 450) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   const lache = e => {
     if (!G || e.pointerId !== G.id) return; clearTimeout(G.tm); finTenue(); const g = G; G = null; e.stopPropagation(); if (g.tenu) GI(null);
     /* 15/12 nuit : un simple toucher (lâché avant 0,4 s) ouvre « Ta pause » ; le clic qui suit est avalé (PS.glisseA) */
-    if (!g.tenu) { PS.glisseA = Date.now(); if (e.type === "pointerup" && PS.feuillePause) PS.feuillePause(S.jour); return; }
+    if (!g.tenu) { PS.glisseA = Date.now(); if (e.type === "pointerup" && PS.feuillePause) { AVALE = Date.now(); PS.feuillePause(S.jour); } return; }
     PS.glisseA = Date.now();
     g.b.classList.remove("ps-tenu", "ps-sur"); g.b.classList.add("ps-va");
     if (!g.bouge) { vd("lache"); return; }   /* tenue puis lâchée sur place : elle se repose, rien ne change */
