@@ -32,7 +32,17 @@ html body #E#E.bas-petit>.md-bas{translate:0 18px}
 ${R}:is(.md-bas,.jc-rond,.v-fab)[hidden]{display:none!important}
 ${R}:is(.md-bas,.jc-rond,.v-fab)::before{content:"";position:absolute;inset:-5px;border-radius:50%}
 ${R}:is(.md-bas,.jc-rond,.v-fab) svg{width:20px!important;height:20px!important}
-${R}:is(.md-bas,.jc-rond,.v-fab):is(:active,.vb-appui){transform:scale(.92)!important;transition:transform .12s ease-out,translate .35s cubic-bezier(.2,.8,.2,1)!important}
+/* 22/12 (Marie : « la flèche, le plus et Partager mes dispos, on a aussi ça ? […] les boutons en haut, quand on clique dessus, j'aime bien l'animation ») :
+   les 3 ronds du bas font maintenant comme les ronds du haut (bulles-insta.js, mesuré dans sa vidéo d'Instagram le 20/12) : le doigt posé, le ROND
+   grossit (×1,32 en 0,11 s, un tout petit dépassement) et se soulève (ombre plus large), le DESSIN garde sa taille ; le doigt levé, il revient (0,32 s).
+   Avant, ils rapetissaient un peu (×0,92). Le dessin est tenu à sa taille par l'échelle inverse (1 / 1,32), au même rythme que le rond.
+   Un toucher très rapide reste gros au moins 0,12 s (plus bas), pour qu'il se voie. « Réduire les animations » : l'ombre seulement. */
+${R}:is(.md-bas,.jc-rond,.v-fab){transition:transform .32s cubic-bezier(.34,1.3,.5,1),translate .35s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease-out,opacity .2s!important}
+${R}:is(.md-bas,.jc-rond,.v-fab) svg{transition:scale .32s cubic-bezier(.34,1.3,.5,1)}
+${R}:is(.md-bas,.jc-rond,.v-fab):is(:active,.vb-appui){transform:scale(1.32)!important;z-index:70!important;transition:transform .11s cubic-bezier(.3,1.25,.5,1),translate .35s cubic-bezier(.2,.8,.2,1),box-shadow .11s ease-out!important}
+${R}:is(.md-bas,.jc-rond,.v-fab):is(:active,.vb-appui) svg{scale:.7576;transition:scale .11s cubic-bezier(.3,1.25,.5,1)}
+${R}:is(.md-bas,.jc-rond):is(:active,.vb-appui){box-shadow:0 8px 18px -6px rgba(28,43,75,.34)!important}
+${R}.v-fab:is(:active,.vb-appui){box-shadow:0 8px 18px -6px color-mix(in srgb,${ACC} 78%,#000)!important}
 /* 17/12 (Marie : « la flèche qui retourne à aujourd'hui, on la met en haut du plus, et Partager mes dispos […] on le met à droite à côté du plus,
    à la place de la flèche ») : tout sous le pouce, à droite. « Partager mes dispos » à gauche du « + » (là où était la flèche) ;
    la flèche, quand on regarde un autre jour, AU-DESSUS du « + » (même écart de 12 px), et elle sort du « + » en montant. */
@@ -56,7 +66,7 @@ ${R}.v-fab{${plein}}
 html.v9 body #E#E#E#E.md-ouverte>.md-bas{z-index:90!important;${plein}}
 html.v9 body #E#E.md-vitre .feuille{animation:none!important}
 html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition:none!important;pointer-events:none!important}
-@media (prefers-reduced-motion:reduce){${R}:is(.md-bas,.jc-rond,.v-fab){transition:none!important}html.v9 body #E#E#E#E>.jc-rond.d118-ret,html.v9 body #E#E#E#E.vb-fleche-cote>.jc-rond.d118-ret{animation:none}}`;
+@media (prefers-reduced-motion:reduce){${R}:is(.md-bas,.jc-rond,.v-fab){transition:box-shadow .2s ease-out!important}${R}:is(.md-bas,.jc-rond,.v-fab):is(:active,.vb-appui){transform:none!important}${R}:is(.md-bas,.jc-rond,.v-fab) svg{scale:none!important;transition:none}html.v9 body #E#E#E#E>.jc-rond.d118-ret,html.v9 body #E#E#E#E.vb-fleche-cote>.jc-rond.d118-ret{animation:none}}`;
   document.head.appendChild(st);
 
   /* 17/12 : la flèche au-dessus du « + » cacherait-elle un jour du Mois (petit téléphone) ? On mesure après chaque dessin du Planning. */
@@ -79,7 +89,9 @@ html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition
   let src = null, t0 = 0, vitre = false, etaitOuverte = false, tDoigt = 0;
   E.addEventListener("pointerdown", e => {
     const b = e.target.closest && e.target.closest("#E>:is(.md-bas,.jc-rond,.v-fab)");
-    if (b) { b.classList.add("vb-appui"); const off = () => { b.classList.remove("vb-appui"); removeEventListener("pointerup", off, true); removeEventListener("pointercancel", off, true); };
+    if (b) { clearTimeout(b._vbT); b.classList.add("vb-appui"); const tA = Date.now();
+      /* 22/12 : un toucher très rapide reste gros au moins 0,12 s, comme les ronds du haut (sinon on ne le voit pas) */
+      const off = () => { b._vbT = setTimeout(() => b.classList.remove("vb-appui"), Math.max(0, 120 - (Date.now() - tA))); removeEventListener("pointerup", off, true); removeEventListener("pointercancel", off, true); };
       addEventListener("pointerup", off, true); addEventListener("pointercancel", off, true); }
     if (b && b.classList.contains("md-bas")) { etaitOuverte = E.classList.contains("md-ouverte"); tDoigt = Date.now(); }
     const s = e.target.closest && e.target.closest(SOURCES); if (s) { src = s; t0 = Date.now(); } }, true);
