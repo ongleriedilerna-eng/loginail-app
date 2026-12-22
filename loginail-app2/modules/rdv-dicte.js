@@ -104,7 +104,7 @@
     if (/^aujourd/.test(nom)) return { d: t };
     if (nom === "demain") return { d: plusJ(t, 1) };
     if (/^apres/.test(nom)) return { d: plusJ(t, 2) };
-    if (num == null) return w >= 0 ? { d: prochain(w) } : null;
+    if (num == null) return w >= 0 ? { d: prochain(w), sem: true } : null;
     if (w >= 0 && mois == null) {   /* « lundi 9 » : le prochain 9 qui tombe un lundi (3 mois) */
       for (let k = 0; k < 4; k++) { const d = new Date(t.getFullYear(), t.getMonth() + k, num); if (d >= t && d.getDate() === num && d.getDay() === w) return { d }; } }
     const d = dateDe(num, mois); if (!d) return w >= 0 ? { d: prochain(w) } : null;
@@ -148,7 +148,9 @@
       /* ce qui suit l'heure jusqu'au retour à la ligne (ou au point) est à elle ; le reste va au suivant */
       const c = tn.search(/[\n.;]/), suite = c >= 0 ? [t.slice(c + 1), tn.slice(c + 1)] : ["", ""];
       if (c >= 0) { t = t.slice(0, c); tn = tn.slice(0, c); }
-      const r = { jour: (jour && jour.d) || j0(), jourChoix: jour && jour.choix, m: k.m };
+      /* 22/12 : « mardi 10 h » dit un mardi à 23 h, c'est mardi prochain (« aujourd'hui 10 h » reste aujourd'hui) */
+      const passe = jour && jour.sem && +jour.d === +j0() && k.m >= 7 * 60 && k.m < new Date().getHours() * 60 + new Date().getMinutes();
+      const r = { jour: passe ? plusJ(jour.d, 7) : (jour && jour.d) || j0(), jourChoix: jour && jour.choix, m: k.m };
       if (k.m >= 60 && k.m < 7 * 60) r.heureChoix = [k.m, k.m + 12 * 60];   /* « 2 h » : du matin ? sûrement 14 h, mais on demande */
       R.push(comprend(r, avant + " " + t, avantN + " " + tn));
       avant = suite[0]; avantN = suite[1];
@@ -196,8 +198,10 @@
       <div class="dc-b"><button class="btn" data-dc="ok" id="dc-ok" disabled>Écris ou dicte tes rendez-vous</button></div>`;
     E.appendChild(z); return z;
   }
+  /* on quitte l'écran « elle parle » : le haut et le bas d'avant */
+  function normal() { D.z.classList.remove("dv"); D.z.querySelector(".dc-t h2").textContent = "Tes rendez-vous"; const b = D.z.querySelector(".dc-b"); if (b.querySelector("#dv-o")) b.innerHTML = `<button class="btn" data-dc="ok" id="dc-ok" disabled>Écris ou dicte tes rendez-vous</button>`; }
   function saisie() {
-    D.etape = 1; D.z.querySelector('[data-dc="retour"]').hidden = true; D.z.querySelector("#dc-p").textContent = "Dis-les comme tu les lis : « Lundi 9 h, Inès, pose gel ». Tu peux aussi coller un texte.";
+    D.etape = 1; normal(); D.z.querySelector('[data-dc="retour"]').hidden = true; D.z.querySelector("#dc-p").textContent = "Dis-les comme tu les lis : « Lundi 9 h, Inès, pose gel ». Tu peux aussi coller un texte.";
     D.z.querySelector("#dc-c").innerHTML = `<div class="dc-zone"><textarea id="dc-txt" placeholder="${esc("Lundi\n9h Inès pose gel\n11h30 Sarah remplissage\nMardi 14h Camille french")}" autocapitalize="sentences" spellcheck="false"></textarea>
 </div>
       <div class="dc-micz"><button class="dc-mic" id="dc-mic" data-dc="mic" aria-label="Parler">${MIC}</button><span class="dc-mic-l" id="dc-mic-l">${Reco ? "Touche pour parler" : "Touche, puis le micro de ton clavier"}</span></div>
@@ -210,7 +214,7 @@
     b.disabled = !n; b.textContent = n ? `Voir ${n > 1 ? "les " + n + " rendez-vous" : "le rendez-vous"}` : "Écris ou dicte tes rendez-vous";
   }
   function verif() {
-    D.etape = 2; D.z.querySelector('[data-dc="retour"]').hidden = false;
+    D.etape = 2; normal(); const rt = D.z.querySelector('[data-dc="retour"]'); rt.hidden = false; rt.textContent = D.voix ? "Reprendre" : "Modifier";
     /* déjà dans son planning (même cliente, même jour, même heure) : on ne l'ajoute pas 2 fois */
     D.liste.forEach(r => { const deb = new Date(r.jour); deb.setHours(0, r.m, 0, 0);
       r.deja = !!(r.cli && (S.tous || []).some(x => x.cliente_id === r.cli.id && x.statut !== "annule" && +new Date(x.debut) === +deb)); });
@@ -257,10 +261,10 @@
       chargeVisites(); setTimeout(ferme, 1700);
     } catch (e) { console.error(e); b.disabled = false; b.textContent = "Réessayer"; dit("Oups, ça n’a pas marché. Réessaie."); }
   }
-  function ferme() { if (ecoute) { try { ecoute.abort(); } catch (e) {} ecoute = null; } if (!D) return; const z = D.z; z.classList.remove("on"); setTimeout(() => { z.remove(); relitDerriere(); }, 420); D = null; }
+  function ferme() { if (ecoute) { const x = ecoute; ecoute = null; try { x.abort ? x.abort() : x.stop(); } catch (e) {} } if (!D) return; const z = D.z; z.classList.remove("on"); setTimeout(() => { z.remove(); relitDerriere(); }, 420); D = null; }
   window.ouvreDicte = function () {
     if (D && D.z.isConnected) return; E.scrollTop = 0;
-    D = { z: ecran(), texte: "", liste: [] }; saisie();
+    D = { z: ecran(), texte: "", liste: [], lignes: [], voix: VOIX }; VOIX ? voix() : saisie();
     requestAnimationFrame(() => requestAnimationFrame(() => D.z.classList.add("on")));
   };
   let tmr;
@@ -270,6 +274,9 @@
     const t = e.target.closest("button"); if (!t) return; e.stopPropagation();
     const k = t.dataset.dc;
     if (k === "mic") return parle();
+    if (k === "fini") { if (!D.liste.length) return ecoute ? undefined : parle(); voixStop(); D.ouvert = null; return verif(); }
+    if (D.etape === 0 && k === "retour") { voixStop(); D.voix = false; return saisie(); }   /* « Écrire » : le texte déjà dit est gardé */
+    if (k === "retour" && D.voix) { voix(); return parle(); }
     if (ecoute && k) { ecoute.stop(); }
     if (k === "x") return ferme();
     if (k === "retour") return saisie();
@@ -289,13 +296,95 @@
      Le gros micro : il écoute tout de suite (reconnaissance vocale de Safari, gratuite, en français).
      Si le téléphone ne la propose pas : on ouvre le clavier, elle touche le micro du clavier. */
   /* page en http (lien Wi-Fi d'essai) : Safari refuse le micro → on passe directement par le micro du clavier */
-  const Reco = window.isSecureContext && (window.SpeechRecognition || window.webkitSpeechRecognition);
+  /* 22/12 : dans l'appli iPhone, webkitSpeechRecognition existe mais n'écoute JAMAIS (réservé à Safari) : il faut l'outil « Dictee » de l'appli
+     (SFSpeechRecognizer d'Apple). Tant qu'il n'y est pas : le micro du clavier, comme avant. */
+  const CAP = window.Capacitor, NATIF = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform()), OUTIL = NATIF && CAP.Plugins && CAP.isPluginAvailable && CAP.isPluginAvailable("Dictee") ? CAP.Plugins.Dictee : null;
+  const Reco = !NATIF && window.isSecureContext && (window.SpeechRecognition || window.webkitSpeechRecognition);
+  const VOIX = !!(OUTIL || Reco);
   let ecoute = null, base = "";
   function micro(on) {
     const b = D && D.z.querySelector("#dc-mic"), l = D && D.z.querySelector("#dc-mic-l"); if (!b) return;
     b.classList.toggle("on", on); l.textContent = on ? "Je t’écoute… touche pour arrêter" : (Reco ? "Touche pour parler" : "Touche, puis le micro de ton clavier");
   }
+  /* ---------- 22/12 (Marie : « faut qu'elle appuie sur son truc iPhone, je trouve ça nul […] un truc un peu comme toi, là », « le plus chiant pour elle,
+     ça va être de noter leurs rendez-vous de A à Z ») : ELLE PARLE, ET LES RENDEZ-VOUS SE RANGENT SOUS SES YEUX ----------
+     - ce qu'elle dit s'écrit en grand ; chaque rendez-vous compris tombe dans son jour, sans rien toucher ;
+     - une pause ne coupe pas un rendez-vous (« lundi 9 h » … « Inès, pose gel ») ; elle peut réfléchir, on écoute toujours (Apple coupe au bout d'une minute : on relance) ;
+     - « efface » enlève le dernier ; « J'ai fini » = la liste à vérifier d'avant (orange = on lui demande), rien n'est ajouté sans elle. */
+  /* la ligne d'avant est-elle finie ? Elle a son heure et sa cliente, et sa prestation, OU la phrase qui suit a sa propre heure (« pose gel » pas encore claire) */
+  const heureDans = t => marqueurs(sansAccent(prepare(t))).some(k => k.m != null);
+  const complet = (l, p) => { const x = lis(l), d = x[x.length - 1]; return !!(d && (d.cli || d.neuve || d.cliChoix) && (d.presta || heureDans(p))); };
+  function range(phrase) {   /* une phrase finie : la suite de la même ligne, ou une nouvelle */
+    phrase.split(/\b(?:efface|supprime|annule)\w*(?:[- ](?:le|la|ça|le dernier|la dernière))?\b/i).forEach((p, k) => {
+      if (k) D.lignes.pop();
+      p = p.replace(/^[\s,.;]+|[\s,.;]+$/g, ""); if (!p) return;
+      const d = D.lignes.length - 1;
+      if (d >= 0 && !complet(D.lignes[d], p)) D.lignes[d] += " " + p; else D.lignes.push(p);
+    });
+  }
+  /* le texte complet : les lignes finies + ce qu'elle est en train de dire */
+  const toutDit = enCours => { const L = D.lignes.slice(), d = L.length - 1; enCours = (enCours || "").trim(); if (enCours) { if (d >= 0 && !complet(L[d], enCours)) L[d] += " " + enCours; else L.push(enCours); } return L.join("\n"); };
+  function voix() {
+    D.etape = 0; D.lignes = D.texte ? D.texte.split("\n").filter(l => l.trim()) : []; D.z.classList.add("dv");
+    const rt = D.z.querySelector('[data-dc="retour"]'); rt.hidden = false; rt.textContent = "Écrire";
+    D.z.querySelector(".dc-t h2").textContent = "Dis-moi tout"; D.z.querySelector("#dc-p").textContent = "Le jour, l’heure, la cliente, la prestation";
+    D.z.querySelector("#dc-c").innerHTML = `<p class="dv-dit" id="dv-dit" aria-live="polite"></p><div id="dv-l"></div>`;
+    D.z.querySelector(".dc-b").innerHTML = `<div class="dv-ondes" id="dv-o" aria-hidden="true">${"<i></i>".repeat(7)}</div><button class="btn" data-dc="fini" id="dc-ok"></button><p class="dv-aide" id="dv-aide"></p>`;
+    D.vus = 0; voixMontre("");
+  }
+  function voixMontre(enCours) {
+    if (!D || D.etape !== 0) return;
+    D.texte = toutDit(enCours); D.liste = lis(D.texte);
+    const dit = D.z.querySelector("#dv-dit"), n = D.liste.length, bout = (enCours || "").trim() || (D.derniere || "");
+    dit.classList.toggle("ex", !bout); dit.classList.toggle("passe", !!bout && !enCours);
+    dit.textContent = bout ? (bout.length > 56 ? "…" + bout.slice(-54).replace(/^\S*\s/, "") : bout) : "« Lundi 9 h, Inès, pose gel »";
+    /* rangés par jour, dans l'ordre des heures ; seul le nouveau arrive en glissant */
+    const parJour = {}; D.liste.forEach((x, i) => { const k = +x.jour; (parJour[k] = parJour[k] || []).push({ x, i }); });
+    D.z.querySelector("#dv-l").innerHTML = Object.keys(parJour).sort((a, b) => a - b).map(k => `<div class="dc-j">${nomJour(new Date(+k))}</div><div class="dc-l">${parJour[k].sort((a, b) => a.x.m - b.x.m).map(({ x, i }) => {
+      const qui = x.cli ? nomCli(x.cli) : x.cliChoix ? x.cliChoix[0].prenom || "" : x.neuve || "…";
+      return `<div class="dc-r${i >= D.vus ? " dv-n" : ""}${i === n - 1 ? " dv-d" : ""}"><span class="h">${hx(x.m)}</span><span class="q"><b>${esc(qui)}</b><span>${x.presta ? esc(x.presta.nom) : i === n - 1 ? "…" : "À préciser"}</span></span></div>`; }).join("")}</div>`).join("");
+    D.vus = n;
+    const der = D.z.querySelector(".dv-d"), c = D.z.querySelector("#dc-c");
+    if (der) { const a = der.getBoundingClientRect(), b = D.z.querySelector(".dc-b").getBoundingClientRect(); if (a.bottom > b.top - 8) c.scrollTop += a.bottom - b.top + 16; else if (a.top < c.getBoundingClientRect().top + 90) c.scrollTop += a.top - c.getBoundingClientRect().top - 90; }
+    voixBouton();
+  }
+  function voixBouton() {
+    const b = D && D.z.querySelector("#dc-ok"); if (!b || D.etape !== 0) return; const n = D.liste.length;
+    b.disabled = false; b.textContent = n ? `J’ai fini, voir ${n > 1 ? "les " + n + " rendez-vous" : "le rendez-vous"}` : ecoute ? "Je t’écoute…" : "Parler";
+    b.classList.toggle("dv-attend", !n && !!ecoute);
+    D.z.querySelector("#dv-aide").innerHTML = ecoute ? (n ? "Une erreur ? Dis « efface »" : "Prends ton temps, je range au fur et à mesure") : n ? '<button data-dc="mic">Continuer à parler</button>' : "";
+    D.z.querySelector("#dv-o").classList.toggle("on", !!ecoute);
+  }
+  /* les barres ne bougent que quand elle parle */
+  let onde; function vibre(force) { const o = D && D.z.querySelector("#dv-o"); if (!o) return;
+    [...o.children].forEach((i, k) => { i.style.transform = `scaleY(${(.25 + (force == null ? Math.random() : force * (.6 + .4 * Math.random())) * (1 - Math.abs(k - 3) * .16)).toFixed(2)})`; });
+    clearTimeout(onde); onde = setTimeout(() => [...o.children].forEach(i => { i.style.transform = ""; }), 260); }
+  function voixStop() { const e = ecoute; ecoute = null; if (e) { try { e.stop(); } catch (x) {} } }
+  function voixSansMicro() { voixStop(); if (!D || D.etape !== 0) return; dit("Autorise le micro dans les réglages, ou écris-les"); voixBouton(); }
+  async function voixEcoute() {
+    if (ecoute) return; let enCours = "", rates = 0;
+    const recoit = (texte, fini) => { if (!D || D.etape !== 0) return; rates = 0; if (texte.trim()) D.derniere = texte.trim(); if (fini) { range(texte); enCours = ""; } else enCours = texte; voixMontre(enCours); };
+    /* coupure (une minute, silence) : ce qui était en cours est gardé, et on réécoute tout de suite tant qu'elle n'a pas fini */
+    if (OUTIL) {
+      const l = []; const moi = ecoute = { stop() { l.forEach(x => x.remove && x.remove()); OUTIL.arreter().catch(() => {}); } };
+      try {
+        l.push(await OUTIL.addListener("texte", e => { if (ecoute === moi) recoit(e.texte || "", !!e.fini); }), await OUTIL.addListener("niveau", e => { if (ecoute === moi) vibre(e.niveau); }), await OUTIL.addListener("erreur", () => { if (ecoute === moi) voixSansMicro(); }));
+        await OUTIL.ecouter({ langue: "fr-FR", mots: [...new Set(clientes().map(c => c.prenom).concat(prestasDispo().map(p => p.nom)).filter(Boolean))].slice(0, 100) });
+      } catch (x) { voixSansMicro(); }
+      return voixBouton();
+    }
+    const lance = () => {
+      const rc = new Reco(); rc.lang = "fr-FR"; rc.continuous = true; rc.interimResults = true; let faits = 0;
+      const moi = { stop() { try { rc.stop(); } catch (x) {} } }; ecoute = moi;
+      rc.onresult = e => { if (ecoute !== moi) return; vibre(); let t = ""; for (let i = faits; i < e.results.length; i++) { if (e.results[i].isFinal) { faits = i + 1; recoit(e.results[i][0].transcript, true); t = ""; } else t += e.results[i][0].transcript; } if (t) recoit(t, false); };
+      rc.onerror = e => { if (ecoute === moi && /not-allowed|service|audio-capture/.test(e.error || "")) voixSansMicro(); };
+      rc.onend = () => { if (ecoute !== moi) return; if (enCours) { range(enCours); enCours = ""; voixMontre(""); } if (++rates > 8) { ecoute = null; return voixBouton(); } lance(); };
+      try { rc.start(); } catch (x) { ecoute = null; }
+    };
+    lance(); voixBouton();
+  }
   function parle() {
+    if (D && D.etape === 0) return voixEcoute();
     const ta = D.z.querySelector("#dc-txt");
     if (ecoute) { ecoute.stop(); return; }
     if (!Reco) { ta.focus(); return; }
@@ -322,6 +411,21 @@
     if (t) t.insertAdjacentHTML("afterend", carteD()); else f.insertAdjacentHTML("afterbegin", carteD()); return f.innerHTML; }; });
   const st2 = document.createElement("style");
   st2.textContent = `
+#E .dc.dv .dc-c{padding-bottom:210px}
+#E .dv-dit{position:sticky;top:-16px;z-index:1;margin:-16px -16px 6px;padding:20px 20px 12px;min-height:62px;background:linear-gradient(to bottom,var(--creme,#EEF3F8) calc(100% - 12px),transparent);font:700 23px/1.32 LoginailTitre,Jost,sans-serif;letter-spacing:-.015em;color:var(--noir,#1F2B40);transition:color .25s ease;text-wrap:pretty}
+#E .dv-dit.ex{color:#A9B3C2}
+#E .dv-dit.passe{color:#7F8A9E}
+#E .dc.dv .dc-r{cursor:default}
+#E .dc-r.dv-n{animation:dvn .28s cubic-bezier(.23,1,.32,1)}
+@keyframes dvn{from{opacity:0;transform:translateY(-10px)}}
+#E .dv-ondes{display:flex;align-items:center;justify-content:center;gap:6px;height:52px;margin-bottom:10px;opacity:0;transition:opacity .2s}
+#E .dv-ondes.on{opacity:1}
+#E .dv-ondes i{width:6px;height:46px;border-radius:3px;background:var(--v-acc,#2F4C7A);transform:scaleY(.14);transition:transform .16s cubic-bezier(.23,1,.32,1)}
+#E .dc.dv .dc-b{padding-top:34px;background:linear-gradient(to bottom,transparent,var(--creme,#EEF3F8) 34px)}
+#E#E .dc-b .btn.dv-attend{background:#fff!important;background-image:none!important;color:var(--noir,#1F2B40)!important;-webkit-text-fill-color:currentColor}
+#E .dv-aide{margin:10px 0 0;height:20px;font-size:14px;line-height:20px;text-align:center;color:var(--gris,#6E7A8E)}
+#E .dv-aide button{border:0;background:none;padding:0 12px;font:inherit;font-weight:500;color:var(--v-acc,#2F4C7A);cursor:pointer}
+@media (prefers-reduced-motion:reduce){#E .dc-r.dv-n{animation:none}}
 #E .dc-in{position:relative;margin:4px 0 14px}
 #E .dc-in-b{display:flex;align-items:center;gap:14px;width:100%;padding:14px 44px 14px 14px;border:0;border-radius:18px;background:var(--v-acc,#2F4C7A);color:#fff;font:inherit;text-align:left;cursor:pointer;transition:transform .12s}
 #E .dc-in-b:active{transform:scale(.98)}

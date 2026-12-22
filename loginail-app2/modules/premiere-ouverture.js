@@ -453,7 +453,7 @@
     return `<div class="po po-bienv po-dansvue sd-bienv${DF ? " sf" : ""}">${DF ? DF.fond() : ""}<div class="sd-titre"><h2 class="sd-h">Ton site va faire<br>des jalouses.</h2>
       <p class="sd-p">${P.length && hor ? "Tes prestations et tes horaires sont déjà dedans." : P.length ? "Tes prestations sont déjà dedans." : "On le fait ensemble."}</p></div>
       ${DF ? DF.scene() : `<div class="sd-scene"></div>`}
-      <div class="po-bas"><button class="po-btn nacre" data-po="site-creer">Créer mon site</button><p class="st-sous">Gratuit et prêt en 1 minute. Il reste en brouillon tant que tu ne le mets pas en ligne.</p></div></div>`; };
+      <div class="po-bas"><button class="po-btn nacre" data-po="site-creer">Essayer mon site gratuitement</button><p class="st-sous">Gratuit et prêt en 1 minute. Il reste en brouillon tant que tu ne le mets pas en ligne.</p></div></div>`; };
 
   /* --- l'adresse : la rue (avec de vraies adresses proposées), puis code postal et ville à part (19/12 nuit, Marie : « on peut pas tout mettre sur une seule ligne ») --- */
   let SDadr = null, tSD;
