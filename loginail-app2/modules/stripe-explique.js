@@ -54,18 +54,32 @@
   const fleche = `<svg viewBox="0 0 14 14" width="15" height="15" aria-hidden="true"><path d="M9 2L4 7l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const coche = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
   /* lecture = ouverte depuis le parcours « Bienvenue, patronne » (création du site, dernière page des premiers pas) : elle lit et essaie, elle reliera plus tard */
-  let lecture = false;
+  let lecture = false, gar = false;
   const bas = () => lecture ? `<p class="doux">Tu relieras ton compte quand tu veux : Mon site, puis Acompte et annulation.</p><button class="sx-b" data-sx="ferme">J’ai compris</button>`
     : `<button class="sx-b" data-sx="relier">Relier mon compte (10 min)</button>`;
   const ECRANS = {
     quoi: () => `<h3>Stripe, c’est quoi&nbsp;?</h3>
-      <p>C’est ta caisse pour les paiements par carte. Ta cliente paie, l’argent arrive sur ton compte Stripe, puis sur ta banque.</p>
+      <p>C’est ta caisse pour les paiements par carte. ${gar ? "Si tu prélèves une cliente, l’argent" : "Ta cliente paie, l’argent"} arrive sur ton compte Stripe, puis sur ta banque.</p>
       <p>Loginail ne touche jamais ton argent. Planity utilise Stripe aussi.</p>
       <div class="sx-t">Prépare 3 choses</div>
       <div class="sx-l"><div><b>Ta pièce d’identité</b><span>pour te reconnaître</span></div><div><b>Ton RIB</b><span>pour recevoir l’argent</span></div><div><b>Ton SIRET</b><span>14 chiffres</span></div></div>
       <p class="doux">Stripe peut aussi demander un justificatif de domicile.</p>
-      <p class="doux">Ouvrir ton compte est gratuit. Sur un acompte de 15 €, Stripe prend environ 0,50 €.</p>
+      <p class="doux">Ouvrir ton compte est gratuit. ${gar ? "Stripe prend environ 1,5 % + 0,25 €, seulement si tu prélèves." : "Sur un acompte de 15 €, Stripe prend environ 0,50 €."}</p>
       ${bas()}<button class="sx-c" data-sx="page">Voir ce que voit ma cliente</button>`,
+    /* 22/12 (D402) : ouverte depuis « Sa carte en garantie », la cliente ne paie rien en réservant (exemple : 50 € et 50 %, mêmes mots que son vrai écran) */
+    pageGar: () => `<h3>Ta cliente voit ça</h3>
+      <p>Touche « Ajouter ma carte », comme si tu étais elle. C’est un essai, rien n’est débité.</p>
+      <div class="sx-p"><small>Pose gel, 50 €<br>${maj(jour(7))} à 14h</small>
+        <div class="sx-l"><div><span>À payer aujourd’hui</span><b>0 €</b></div><div><span>Au salon, le jour même</span><b>50 €</b></div><div><span>Si vous ne venez pas</span><b>25 €</b></div></div>
+        <div class="sx-ch" style="margin-top:8px"><div>1234 1234 1234 1234</div><div><span>MM / AA</span><span>CVC</span></div></div>
+        <button class="re" data-sx="paie">Ajouter ma carte</button>
+        <small class="regle">Annulation gratuite avant le ${jour(5)} à 14h.</small></div>`,
+    finiGar: () => `<h3>C’est réservé</h3>
+      <div class="sx-p"><div class="sx-ok">${coche}</div><b>Sa carte est en garantie</b><div class="sx-l"><div><span>Prestation</span><b>Pose gel</b></div><div><span>Payé aujourd’hui</span><b>0 €</b></div></div></div>
+      <div class="sx-t">Et si elle ne vient pas</div>
+      <div class="sx-l"><div><b>Tu touches « Prélever »</b><span>25 €</span></div><div><b>Stripe prend</b><span>environ 0,60 €</span></div><div><b>Loginail prend</b><span>0 €</span></div><div><b>Pour toi</b><b>environ 24,40 €</b></div></div>
+      <p class="doux">C’est toi qui décides : rien n’est prélevé tout seul.</p>
+      ${bas()}<button class="sx-c" data-sx="page">Refaire l’essai</button>`,
     page: () => `<h3>Ta cliente voit ça</h3>
       <p>Touche « Réserver », comme si tu étais elle. C’est un essai, rien n’est débité.</p>
       <div class="sx-p"><small>Acompte, pose gel<br>${maj(jour(7))} à 14h</small><div class="gros">15,00 €</div>
@@ -85,7 +99,7 @@
     const sous = E.querySelector(".feuille"); if (sous) f.style.background = getComputedStyle(sous).backgroundColor;
     let ici = "";
     const met = k => { ici = k; f.classList.toggle("essai", k !== "quoi"); f.scrollTop = 0;
-      f.innerHTML = `${k === "quoi" ? "" : `<button class="sx-r sx-g" data-sx="${k === "fini" ? "page" : "quoi"}" aria-label="Retour">${fleche}</button>`}<button class="sx-r sx-x" data-sx="ferme" aria-label="Fermer">${croix}</button><div class="sx-corps">${ECRANS[k]()}</div>`; };
+      f.innerHTML = `${k === "quoi" ? "" : `<button class="sx-r sx-g" data-sx="${k === "fini" ? "page" : "quoi"}" aria-label="Retour">${fleche}</button>`}<button class="sx-r sx-x" data-sx="ferme" aria-label="Fermer">${croix}</button><div class="sx-corps">${ECRANS[gar && k !== "quoi" ? k + "Gar" : k]()}</div>`; };
     const change = k => { const c = f.querySelector(".sx-corps"); c.classList.add("part"); setTimeout(() => { if (!ouvert) return; met(k); const n = f.querySelector(".sx-corps"); n.classList.add("part"); n.offsetWidth; n.classList.remove("part"); }, 160); };
     met("quoi"); E.append(v, f); requestAnimationFrame(() => requestAnimationFrame(() => { v.classList.add("on"); f.classList.add("on"); }));
     const enleve = () => { v.remove(); f.remove(); ouvert = null; }, part = window.__tirable ? window.__tirable(v, f, { enleve }) : enleve;
@@ -102,8 +116,8 @@
   window.__stripeQuoi = { lien: t => `<button type="button" class="sx-lien" data-stripeq>${t}</button>` };
   /* sur window : passe avant acompte-carte.js. Compte déjà commencé (LOGI_ACOMPTE.compte().relie) : on ne s'arrête pas ici. */
   addEventListener("click", ev => { if (!ev.target.closest) return;
-    if (ev.target.closest("#E [data-stripeq]")) { ev.preventDefault(); ev.stopImmediatePropagation(); lecture = true; return ouvreX(); }
+    if (ev.target.closest("#E [data-stripeq]")) { ev.preventDefault(); ev.stopImmediatePropagation(); lecture = true; gar = false; return ouvreX(); }
     const a = ev.target.closest('[data-ac="relier"]'); if (!a || laisse || a.disabled) return;
     const A = window.LOGI_ACOMPTE, C = A && A.compte && A.compte(); if (C && C.relie) return;
-    ev.preventDefault(); ev.stopImmediatePropagation(); lecture = false; touche = a; ouvreX(); }, true);
+    ev.preventDefault(); ev.stopImmediatePropagation(); lecture = false; touche = a; gar = !!a.closest("[data-ac-gar]"); ouvreX(); }, true);
 })();
