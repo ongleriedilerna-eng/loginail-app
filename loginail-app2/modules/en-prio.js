@@ -21,11 +21,41 @@
                (Marie, 22/12 : « qu'elle puisse avoir le En prio, mais quand on clique dessus, ça met : tu n'as pas de site internet pour mettre ton créneau en avant ») ;
      "oui"   = site en ligne, réservation ouverte */
   const cas = () => { if (typeof S === "undefined") return "site"; if (window.__resaCoupeeChoix && window.__resaCoupeeChoix()) return "coupe"; return S.site && S.site.en_ligne !== false ? "oui" : "site"; };
-  const explique = () => ouvre(S.site
-    ? `<h3>Ton site n’est pas en ligne</h3><div class="sous">« En prio » met cette heure en premier sur ton site. Ça marche dès qu’il est en ligne.</div><button class="btn" data-pro-ligne style="margin-top:18px">Mettre mon site en ligne</button>`
-    : `<h3>Tu n’as pas encore de site</h3><div class="sous">« En prio » met cette heure en premier sur ton site. Il te faut donc un site en ligne.</div><button class="btn" data-prio-site style="margin-top:18px">Créer mon site</button>`);
-  /* « Créer mon site » : l'onglet Mon site (le défilé des looks, D391) */
-  document.addEventListener("click", e => { if (!(e.target.closest && e.target.closest("[data-prio-site]"))) return; e.preventDefault(); e.stopPropagation(); ferme(); S.onglet = "si"; rendu(); }, true);
+  /* 22/12 (Marie : « quand elle appuie sur la croix, il faut que ça retourne sur l'écran où elle était […] elle doit recliquer là où elle a cliqué ») :
+     l'explication se pose PAR-DESSUS la fenêtre de l'heure libre, sans la remplacer. Croix, toucher à côté ou tirer vers le bas (feuille-tirable.js) :
+     l'heure libre est toujours là, telle quelle. Pareil en refermant l'écran Loginail Plus. */
+  const st = document.createElement("style");
+  st.textContent = `#E .ep2-v{position:absolute;inset:0;z-index:83;background:rgba(20,24,36,.34);opacity:0;transition:opacity .25s}
+#E .ep2-v.on{opacity:1}
+#E .ep2-f{position:absolute;left:0;right:0;bottom:0;z-index:84;box-sizing:border-box;padding:30px 24px calc(26px + env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0;transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.9,.25,1);text-align:left;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#E .ep2-f.on{transform:none}
+#E .ep2-f::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:9px;background:rgba(30,28,27,.18)}
+#E .ep2-f h3{margin:0;padding-right:40px;text-wrap:balance;font:700 20px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:var(--n9-nuit,#1C2B4B);text-align:left}
+#E .ep2-f p{margin:14px 0 0;font-size:16px;line-height:1.45;color:var(--v-doux,#6E7A8E)}
+#E .ep2-f .ep2-b{display:block;width:100%;height:52px;margin-top:20px;padding:0 16px;border:0;border-radius:99px;background:var(--v-acc,#2F4C7A);color:#fff;font:500 16px Jost,sans-serif;cursor:pointer;transition:transform .1s ease-out;-webkit-tap-highlight-color:transparent}
+#E .ep2-f .ep2-b:active{transform:scale(.97)}
+#E .ep2-f .ep2-x{position:absolute;top:24px;right:16px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#fff;color:var(--n9-nuit,#1C2B4B);display:grid;place-items:center;cursor:pointer;transition:transform .1s ease-out;-webkit-tap-highlight-color:transparent}
+#E .ep2-f .ep2-x::after{content:"";position:absolute;inset:-6px}
+#E .ep2-f .ep2-x:active{transform:scale(.92)}
+@media (prefers-reduced-motion:reduce){#E .ep2-f{transition:opacity .2s;transform:none;opacity:0}#E .ep2-f.on{opacity:1}}`;
+  document.head.appendChild(st);
+  function explique() {
+    const E = document.getElementById("E"); if (!E || E.querySelector(".ep2-f")) return;
+    const site = !!S.site, v = document.createElement("div"), f = document.createElement("div"); v.className = "ep2-v"; f.className = "ep2-f";
+    f.setAttribute("role", "dialog"); f.setAttribute("aria-modal", "true"); f.setAttribute("aria-label", site ? "Ton site n’est pas en ligne" : "Tu n’as pas encore de site");
+    const sous = E.querySelector(".feuille"); f.style.background = (sous && getComputedStyle(sous).backgroundColor) || "#EEF3F8";   /* la couleur de la fenêtre d'en dessous, quelle que soit la couleur de l'appli */
+    f.innerHTML = `<button class="ep2-x" aria-label="Fermer"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>` + (site
+      ? `<h3>Ton site n’est pas en ligne</h3><p>« En prio » met cette heure en premier sur ton site. Ça marche dès qu’il est en ligne.</p><button class="ep2-b">Mettre mon site en ligne</button>`
+      : `<h3>Tu n’as pas encore de site</h3><p>« En prio » met cette heure en premier sur ton site. Il te faut donc un site en ligne.</p><button class="ep2-b">Créer mon site</button>`);
+    const enleve = () => { v.remove(); f.remove(); };
+    E.append(v, f); requestAnimationFrame(() => requestAnimationFrame(() => { v.classList.add("on"); f.classList.add("on"); }));
+    const part = window.__tirable ? window.__tirable(v, f, { enleve }) : enleve;
+    v.onclick = () => part(); f.querySelector(".ep2-x").onclick = () => part();
+    f.querySelector(".ep2-b").onclick = () => {
+      if (!site) { enleve(); ferme(); S.onglet = "si"; return rendu(); }   /* l'onglet Mon site : le défilé des looks (D391) */
+      if (window.LP_PRO && !LP_PRO.est()) { LP_PRO.ouvre(); return setTimeout(enleve, 320); }   /* l'écran Loginail Plus arrive dessus ; refermé, l'heure libre est là */
+      enleve(); if (typeof feuilleSite === "function") feuilleSite(); };
+  }
   let SET = new Set(), QUI = null;
 
   async function charge() {
