@@ -719,9 +719,9 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
     /* où l'élan l'emmène (la courbe du défilement d'Apple, un peu plus courte pour une souris) */
     const projette = v => (v / 1000) * .996 / (1 - .996);
     /* la souris (ordinateur, pour les essais) : on tire la bande ; lâchée, elle garde l'élan puis se pose. Le doigt, lui, garde le défilement du téléphone. */
-    let avale = 0;
+    let avale = false;   /* le relâché d'un tiré : le toucher qui suit (s'il arrive) est avalé, même s'il arrive en retard ; remis à zéro au prochain appui */
     const souris = r => { let g = null;
-      r.addEventListener("pointerdown", e => { arrete(r); if (e.pointerType !== "mouse" || e.button) return; g = { id: e.pointerId, x0: e.clientX, s0: r.scrollLeft, pris: false, pts: [] }; });
+      r.addEventListener("pointerdown", e => { arrete(r); avale = false; if (e.pointerType !== "mouse" || e.button) return; g = { id: e.pointerId, x0: e.clientX, s0: r.scrollLeft, pris: false, pts: [] }; });
       r.addEventListener("pointermove", e => { if (!g || e.pointerId !== g.id) return;
         if (!g.pris) { if (Math.abs(e.clientX - g.x0) < 6) return; g.pris = true; g.x0 = e.clientX; g.s0 = r.scrollLeft; r.classList.add("cl-libre", "cl-tire"); try { r.setPointerCapture(g.id); } catch (_) {} }
         r.scrollLeft = g.s0 - (e.clientX - g.x0); peint(r);
@@ -731,7 +731,7 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
         if (p.length > 1 && performance.now() - der[1] < 80) { const dt = (der[1] - p[0][1]) / 1000; if (dt > .012) v = -(der[0] - p[0][0]) / dt; }
         const vise = borne(r.scrollLeft + projette(v), 0, r.scrollWidth - r.clientWidth);
         va(r, borne(Math.round(vise / B_PAS), 0, r._t.length - 1), v);
-        avale = performance.now() + 80; };   /* le relâché d'un tiré n'est pas un toucher : aucun look ne s'ouvre */
+        avale = true; };   /* le relâché d'un tiré n'est pas un toucher : aucun look ne s'ouvre */
       r.addEventListener("pointerup", fin); r.addEventListener("pointercancel", fin); };
     let dem = 0;
     const demande = () => { if (!dem) dem = requestAnimationFrame(tour); };
@@ -755,7 +755,7 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
     /* un look touché sur le côté : sa fenêtre s'ouvre comme avant ET il vient se poser au milieu (sans cran pendant qu'il arrive) */
     const touche = t => { const r = t.parentNode; if (!r || !r._bande || !r._t) return; const i = r._t.indexOf(t); if (i >= 0 && i !== r._i) { r._muet = performance.now() + 700; va(r, i); } };
     addEventListener("resize", demande);
-    return { demande, touche, avale: () => performance.now() < avale };
+    return { demande, touche, avale: () => { const a = avale; avale = false; return a; } };
   })();
 
   /* ---------- les touchers ---------- */
