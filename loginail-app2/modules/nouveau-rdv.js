@@ -150,6 +150,14 @@
     const out = []; for (let t = H.pd; t < H.pf && t + duree <= H.f; t += toutes ? 15 : PAS) if (!bloque(t)) out.push(t);
     return out;
   }
+  /* 22/12 (Marie : « j'ai voulu ajouter le créneau à 17h30 et j'ai pas pu […] tu ne me le proposes pas ») : le jour choisi, l'heure juste après
+     son DERNIER rendez-vous est toujours proposée dans le petit planning, même si elle dépasse ses horaires ou si le salon est fermé ce jour-là
+     (avant : seulement dans « Une autre heure », en bas). En pastel, comme sa pause : fermée sur son site, proposée à elle seule. */
+  function apresDernier(jour, duree) {
+    const H = heuresDu(jour, true); if (!H || !H.pris.length) return [];
+    const m = Math.ceil(Math.max(...H.occ.map(z => z[1])) / 5) * 5;
+    return m + duree > H.deja && horsLibres(jour, duree, true).includes(m) ? [m] : [];
+  }
   /* une heure qui tombe sur la pause du jour (pour la dessiner en pastel) */
   const surPause = (jour, m, d) => { const H = heuresDu(jour, true); return !!H && H.pd != null && m < H.pf && m + d > H.pd; };
   /* 22/12 : une heure hors de ses horaires (avant l'ouverture, ou qui finit après la fermeture) : en pastel aussi */
@@ -544,6 +552,7 @@
       const choisi = meme(j, V.jour), passe = j < a0, H = passe ? null : heuresDu(j, choisi);
       const lib = H ? (libres(j, d, false, choisi) || []).slice() : [];
       if (H) pauseLibres(j, d, false, choisi).forEach(m => { if (!lib.includes(m)) lib.push(m); });   /* 20/12 : + les places de sa pause (pastel) */
+      if (H && choisi) apresDernier(j, d).forEach(m => { if (!lib.includes(m)) lib.push(m); });   /* 22/12 : + juste après sa dernière cliente */
       if (choisi && V.heure != null && !lib.includes(V.heure) && heureOk()) lib.push(V.heure);
       lib.sort((x, y) => x - y);
       if (H && lib.some(m => surPause(j, m, d))) dePause = true;
