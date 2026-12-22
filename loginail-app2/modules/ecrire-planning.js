@@ -8,7 +8,7 @@
   const st = document.createElement("style"), V = 'html.v9 body #E#E#E .vue[data-p="ag"]';
   st.textContent = `
 html body #E#E#E#E.pe>:is(.ong,.v-fab,.md-bas,.jc-rond,.vf-bas,.v-idx,.d118-ret){display:none!important}
-#E.pe .ppg{display:none!important}
+#E.pe .ppg,#E.pe .dc-in{display:none!important}
 #E.pe .vue[data-p="ag"] .pap{padding-bottom:460px!important}
 #E.pe .vue[data-p="ag"] .k .x-et{display:none!important}
 html body #E#E#E#E.pe-serre .vue[data-p="ag"] .semaine{display:none!important}
@@ -25,7 +25,15 @@ html body #E#E#E#E.pe-serre .vue[data-p="ag"] .semaine{display:none!important}
 #E .pe-r button{flex:none;height:44px;padding:0 16px;border:0;border-radius:999px;background:#fff;font:400 16px/1 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:transform .12s cubic-bezier(.23,1,.32,1)}
 #E .pe-r button.on{background:var(--v-acc,#2F4C7A);color:#fff}
 #E .pe-r span{flex:1;font-size:15px;text-align:center;color:var(--gris,#6E7A8E)}
-@media (prefers-reduced-motion:reduce){#E .pe-b,#E .pe-r{transition:none}}`;
+#E .pe-x .btn{display:block;width:calc(100% - 32px);margin:18px 16px 0}
+#E .pe-d{position:relative;height:192px;margin:16px 16px 0;border-radius:18px;background:#fff;overflow:hidden}
+#E .pe-d u{display:block;height:56px;padding:0 0 0 14px;margin-top:0;font:400 13px/1 Jost,sans-serif;color:var(--gris,#6E7A8E);text-decoration:none;box-shadow:inset 0 .5px 0 rgba(31,43,64,.12);position:relative;top:18px;line-height:22px}
+#E .pe-d i{position:absolute;left:62px;right:12px;height:54px;box-sizing:border-box;padding:8px 12px;background:var(--n9-past,#DCEBFA);box-shadow:inset 3px 0 0 var(--v-acc,#2F4C7A);font-style:normal;animation:pe-a .3s cubic-bezier(.23,1,.32,1) both}
+#E .pe-d i b{display:block;font:500 16px/1.2 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}#E .pe-d i span{font:400 13px/1.3 Jost,sans-serif;color:var(--gris,#6E7A8E)}
+#E .pe-d .d1{top:19px;animation-delay:1.1s}#E .pe-d .d2{top:75px;animation-delay:2s}
+#E .pe-d em{position:absolute;left:190px;top:34px;width:26px;height:26px;border-radius:50%;background:var(--v-acc,#2F4C7A);opacity:0;animation:pe-t .5s cubic-bezier(.23,1,.32,1) .65s}
+@keyframes pe-a{from{opacity:0;transform:translateY(-6px)}}@keyframes pe-t{0%{opacity:0;transform:scale(1.5)}50%{opacity:.45;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#E .pe-d i,#E .pe-d em{animation:none}#E .pe-b,#E .pe-r{transition:none}}`;
   document.head.appendChild(st);
 
   const HT = m => `${Math.floor(m / 60)} h${m % 60 ? " " + String(m % 60).padStart(2, "0") : ""}`;
@@ -56,7 +64,7 @@ html body #E#E#E#E.pe-serre .vue[data-p="ag"] .semaine{display:none!important}
 
   /* la case où elle écrit reste entre les jours et la rangée */
   function montre() { const p = pap(), b = p && p.querySelector(".pe-b"); if (!b) return; const r = rang().getBoundingClientRect(), t = p.getBoundingClientRect(), y = parseFloat(b.style.top), h = Math.max(80, r.top - t.top);
-    const but = Math.max(0, y - Math.min(90, h / 3)); if (Math.abs(p.scrollTop - but) > 30) p.scrollTo({ top: but, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }
+    const but = Math.max(0, y - Math.min(90, h / 3)); if (Math.abs(p.scrollTop - but) > 30 || y < p.scrollTop || y + b.offsetHeight > p.scrollTop + h) p.scrollTo({ top: but, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }
 
   /* ---------- la case et la rangée ---------- */
   function place() {   /* (re)pose la couche des touchers, la case et le bouton « J'ai fini » dans le planning tel qu'il vient d'être dessiné */
@@ -121,8 +129,15 @@ html body #E#E#E#E.pe-serre .vue[data-p="ag"] .semaine{display:none!important}
     file.then(() => { try { relitDerriere(); } catch (e) {} if (f) f(n); });
     if (n) dit(n > 1 ? `${n} rendez-vous ajoutés ✓` : "Rendez-vous ajouté ✓");
   }
+  /* 22/12 (Marie : « je veux pas quand même que ça aille direct dans un planning ») : d'abord, on montre le geste ; elle entre quand elle veut */
+  function explique(o) {
+    ouvre(`<div class="v9s pe-x"><div class="v9s-tete"><h3>Écris sur ton planning</h3><p>Touche une heure, écris son prénom, choisis la prestation. La suivante se place toute seule.</p></div>
+      <div class="pe-d" aria-hidden="true"><u>9 h</u><u>10 h</u><u>11 h</u><i class="d1"><b>Inès</b><span>Pose gel</span></i><i class="d2"><b>Sarah</b><span>Remplissage</span></i><em></em></div>
+      <button class="btn" type="button" data-pe-go>Ouvrir mon planning</button></div>`);
+    const b = E.querySelector(".fc [data-pe-go]"); if (b) b.onclick = e => { e.stopPropagation(); window.ecrirePlanning(Object.assign({}, o, { direct: true })); };
+  }
   window.ecrirePlanning = function (o) {
-    if (P) return; o = o || {}; try { ferme(); } catch (e) {}
+    if (P) return; o = o || {}; if (!o.direct) return explique(o); try { ferme(); } catch (e) {}
     if (!S.jour) S.jour = new Date(); S.onglet = "ag"; if (window.__agVue) window.__agVue("jour", S.jour);
     P = { m: null, n: 0, ecrits: [], fini: o.fini, jour: S.jour.toDateString() }; E.classList.add("pe");
     E.insertAdjacentHTML("beforeend", '<input class="pe-px" tabindex="-1" aria-hidden="true"><div class="pe-r"></div>'); rendu(); clavier();

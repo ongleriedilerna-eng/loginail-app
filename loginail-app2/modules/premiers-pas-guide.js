@@ -25,6 +25,7 @@
     agenda: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
     coche: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     crayon: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    colle: '<rect x="8.5" y="8.5" width="11" height="11.5" rx="2.2"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.7a2.2 2.2 0 0 0-2.2 2.2v7.1a2.2 2.2 0 0 0 2.2 2.2h1.8"/>',
     micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
     chev: '<path d="M9 5l7 7-7 7"/>',
     horloge: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
@@ -470,7 +471,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
 
   /* ---------- 3 · Tes rendez-vous : les écrire ou les dicter ---------- */
   function feuilleRdv() {
-    ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Ajouter mes rendez-vous</h3><p>Ils arrivent dans ton planning</p></div><div class="v9a-liste">${[["crayon", "Les écrire", "Directement sur ton planning", "ecrire"], ["micro", "Les dicter", "Tu parles, l’appli les écrit", "dicter"]]
+    ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Ajouter mes rendez-vous</h3><p>Ils arrivent dans ton planning</p></div><div class="v9a-liste">${[["micro", "Les dicter", "Le plus rapide : tu parles", "dicter"], ["crayon", "Les écrire", "Un par un, sur ton planning", "ecrire"], ["colle", "Coller un texte", "Depuis tes notes ou un message", "coller"]]
       .map(([ic, t, s, k]) => `<div class="v9a-l" data-ppg="${k}" role="button" tabindex="0" onclick=""><div class="v9a-av">${SV(IC[ic], 18)}</div><div class="v9a-tx"><b>${t}</b><span>${s}</span></div><span class="eg-chev"></span></div>`).join("")}</div></div>`);   /* la même liste que « Importer mes clientes » (egal-clientes.js) */
   }
   const AUJ = () => { const a = new Date(); a.setHours(0, 0, 0, 0); return a; };
@@ -596,6 +597,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     else if (a === "pr-cote") vaCote(+b.dataset.p);
     else if (a === "pr-ok") enrPr(b);
     else if (a === "ecrire") window.ecrirePlanning ? window.ecrirePlanning({ fini: () => maj() }) : ecrire();   /* 22/12 (Marie) : elle écrit sur son planning (ecrire-planning.js), puis le guide continue */
+    else if (a === "coller") { ferme(); setTimeout(() => window.ouvreDicte && window.ouvreDicte({ texte: true }), 60); }
     else if (a === "dicter") { ferme(); setTimeout(() => cache("", "a", "recopie").click(), 60); }   /* rdv-dicte.js : la dictée s'ouvre et écoute tout de suite */
     else if (a === "rdv-ok") enrRdv(b);
   }, true);
