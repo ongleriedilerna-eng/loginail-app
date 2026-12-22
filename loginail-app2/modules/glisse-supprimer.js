@@ -16,14 +16,14 @@
   const doux = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const zoomDe = () => { const r = E.getBoundingClientRect(); return E.offsetWidth ? r.width / E.offsetWidth : 1; };
   const plein = s => Math.max(s.l * 0.55, B + 64);
-  let G = null, OUVERT = null, part1 = 0, attend = false, avaleClic = 0, moi = false;
+  let G = null, OUVERT = null, part1 = 0, attend = false, avaleClic = 0, moi = false, INDICE = null;
 
   /* ---------- l'écran attend la fin du geste pour se redessiner ---------- */
   const occupe = () => { if (typeof S === "undefined" || S.onglet !== "acc" || !E.querySelector('.vue.on[data-p="acc"]')) return false;
     if (OUVERT && !OUVERT.r.isConnected) OUVERT = null;
-    return !!(OUVERT || part1 || (G && G.sens)); };
+    return !!(OUVERT || INDICE || part1 || (G && G.sens)); };
   const r0 = rendu; rendu = function () { if (moi) return;   /* la ligne est déjà partie de l'écran : redessiner tout l'Accueil faisait tressauter « À faire » d'une image */
-    if (occupe()) { attend = true; return; } attend = false; return r0.apply(this, arguments); };
+    if (occupe()) { attend = true; return; } attend = false; const v = r0.apply(this, arguments); bientot(900); return v; };
   const libre = () => { if (attend && !occupe()) rendu(); };
 
   function etat(r) {
@@ -36,7 +36,7 @@
   }
   function range(s) {   /* refermée : la ligne redevient comme avant */
     cancelAnimationFrame(s.raf); s.raf = 0; delete s.r.__gs; s.r.classList.remove("ouvre"); s.a.style.transition = ""; s.a.style.transform = "";
-    if (OUVERT === s) OUVERT = null; libre();
+    if (OUVERT === s) OUVERT = null; if (INDICE === s) INDICE = null; libre();
   }
 
   /* la ligne à x (≤ 0) ; le rond grandit, puis s'étire avec le doigt */
@@ -91,9 +91,30 @@
   }
   const compte = l => { const t = l.previousElementSibling, sm = t && t.classList.contains("v9-h2") && t.querySelector("small"); if (sm) sm.textContent = l.querySelectorAll(".v9-r").length; };
 
+  /* ---------- la 1re fois (Marie, 22/12 : « quand elle descend, qu'il y ait un petit effet pour qu'elle comprenne ») ----------
+     Dès qu'une ligne qui se glisse est bien visible et que l'écran ne bouge plus, elle glisse un peu toute seule, montre la corbeille, et revient. Pas de phrase.
+     Une fois par jour, 3 jours au plus, et plus jamais dès qu'elle a fait le geste elle-même. Un doigt posé pendant ce temps prend la main. */
+  const CLE = "loginail-glisse-indice", memoire = () => { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { return {}; } };
+  const note = o => { try { localStorage.setItem(CLE, JSON.stringify(o)); } catch (e) {} };
+  const sait = () => { const m = memoire(); if (!m.su) note({ ...m, su: 1 }); };
+  let tInd = 0, tTenue = 0;
+  function bientot(ms) { clearTimeout(tInd); tInd = setTimeout(indice, ms); }
+  function indice() {
+    if (document.hidden || G || occupe() || E.classList.contains("fe") || typeof S === "undefined" || S.onglet !== "acc") return;
+    const m = memoire(), j = new Date().toDateString(); if (m.su || (m.n || 0) >= 3 || m.j === j) return;
+    const c = E.getBoundingClientRect(), z = zoomDe(), haut = c.top + 70 * z, bas = c.bottom - 110 * z;   /* pas sous la bande du haut ni la barre du bas */
+    const r = [...E.querySelectorAll('.vue.on[data-p="acc"] ' + LISTE + " .v9-r[data-v9x]")].find(x => { const b = x.getBoundingClientRect(); if (!b.height || b.top < haut || b.bottom > bas) return false;
+      const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return t && x.contains(t); });   /* rien par-dessus (la visite, une fenêtre) */
+    if (!r || r.__gs) return;
+    note({ ...m, n: (m.n || 0) + 1, j });
+    const s = INDICE = etat(r);
+    ressort(s, -B, 0, 0.6, () => { tTenue = setTimeout(() => { if (INDICE === s) ressort(s, 0, 0, 0.55, () => range(s)); }, 650); });
+  }
+  const prendLaMain = () => { if (!INDICE) return; clearTimeout(tTenue); OUVERT = INDICE; INDICE = null; };   /* un doigt arrive : la ligne se comporte comme si elle l'avait ouverte */
+
   /* ---------- le doigt ---------- */
   function debut(x, y, t) {
-    G = null; if (!t || !t.closest) return;
+    prendLaMain(); G = null; if (!t || !t.closest) return;
     const r = t.closest(LISTE + " .v9-r[data-v9x]");
     if (OUVERT && OUVERT.r !== r) { if (OUVERT.r.isConnected) ferme(OUVERT); else OUVERT = null; }
     if (!r || !E.contains(r) || !r.querySelector(".v9-enl") || t.closest(".v9-enl")) return;
@@ -122,9 +143,9 @@
     if (e && e.cancelable) e.preventDefault(); if (e) e.stopPropagation(); avaleClic = Date.now();
     const s = g.s; if (!s) return libre();
     const v = vitesse(g.h, g.z), d = -s.x;
-    if (d > plein(s) && v < VITE) return supprime(s, v * 1000);
-    if (Math.abs(v) > VITE) return v < 0 ? ouvre(s, v * 1000) : ferme(s, v * 1000);
-    d > B * 0.5 ? ouvre(s, v * 1000) : ferme(s, v * 1000);
+    if (d > plein(s) && v < VITE) { sait(); return supprime(s, v * 1000); }
+    if (Math.abs(v) > VITE) return v < 0 ? (sait(), ouvre(s, v * 1000)) : ferme(s, v * 1000);
+    d > B * 0.5 ? (sait(), ouvre(s, v * 1000)) : ferme(s, v * 1000);
   }
   const lache = () => { const g = G; G = null; if (g && g.s) ferme(g.s); };
 
@@ -136,8 +157,8 @@
   document.addEventListener("mousemove", e => { if (G) e.buttons === 1 ? bouge(e.clientX, e.clientY, e) : lache(); }, true);
   document.addEventListener("mouseup", e => { if (G) fin(e); }, true);
   document.addEventListener("dragstart", e => { if (e.target.closest && e.target.closest(LISTE + " .v9-r[data-v9x]")) e.preventDefault(); }, true);   /* à la souris : « Écrire » est un lien */
-  document.addEventListener("scroll", () => { if (OUVERT && !G) ferme(OUVERT); }, { capture: true, passive: true });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { lache(); if (OUVERT) range(OUVERT); } });
+  document.addEventListener("scroll", () => { prendLaMain(); if (OUVERT && !G) ferme(OUVERT); if (!G) bientot(500); }, { capture: true, passive: true });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { lache(); prendLaMain(); if (OUVERT) range(OUVERT); } });
   addEventListener("click", e => {
     if (moi || !e.target.closest) return;
     const b = e.target.closest(LISTE + ' [data-v9="enlever"]');
