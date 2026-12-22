@@ -8,7 +8,7 @@
   const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
   const MOIS = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
   const MOISA = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
-  const VIDES = new Set("de du la le les des et avec pour chez a au aux rdv rendez vous puis ensuite apres une un madame mme mlle cliente clientes h heure heures sur en the l d s y elle il ok alors donc ca qui".split(" "));
+  const VIDES = new Set("de du la le les des et avec pour chez a au aux rdv rendez vous puis ensuite apres une un madame mme mlle cliente clientes h heure heures sur en the l d s y elle il ok alors donc ca qui euh heu hum ben bah ah oui non voila bonjour prochain prochaine semaine encore aussi c\'est est j\'ai ai on vient vers partir jusqu\'a jusqu note mets ajoute rajoute matin soir faut faire voudrait veut".split(" "));
   const st = document.createElement("style");
   st.textContent = `
 #E .dc{position:absolute;inset:0;z-index:80;background:var(--creme,#EEF3F8);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .42s cubic-bezier(.32,.72,0,1)}
@@ -78,14 +78,19 @@
   const MOISX = "janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre";
   function prepare(T) {
     const R = (re, f) => { T = T.replace(new RegExp(re, "giu"), f); };
+    R("apr[èe]s[- ]midi", "aprem");   /* sinon « midi » y est lu comme 12 h */
     /* « midi et demie », « midi quinze », « midi » */
     R(B + "midi" + F + "(?:\\s+et\\s+demie?|\\s+et\\s+quart|\\s+(" + NUMW + "))?", (m, x) => /demi/i.test(m) ? "12h30" : /quart/i.test(m) ? "12h15" : x ? "12h" + String(enChiffre(x)).padStart(2, "0") : "12h");
     /* « onze heures », « 11 heures », « 11 h » + « et demie / et quart / moins le quart / trente » */
-    R(B + "(\\d{1,2}|" + NUMW + ")\\s*(?:heures?|h)" + F + "(?:\\s*(\\d{2})(?!\\d)|\\s+(et\\s+demie?|et\\s+quart|moins\\s+le\\s+quart|moins\\s+(?:" + NUMW + "|\\d{1,2})|" + NUMW + "))?",
+    R(B + "(\\d{1,2}|" + NUMW + ")\\s*(?:heures?|h)" + F + "(?:\\s*(\\d{2})(?!\\d|\\s+(?:" + MOISX + "))|\\s+(et\\s+demie?|et\\s+quart|moins\\s+le\\s+quart|moins\\s+(?:" + NUMW + "|\\d{1,2})|" + NUMW + "(?!\\s+(?:" + MOISX + ")|[- ](?:et[- ])?" + NUMW + ")))?",
       (m, h, x1, x2) => { const x = x1 || x2; let H = /^\d+$/.test(h) ? +h : enChiffre(h), M = 0; if (x) { const y = x.toLowerCase();
         if (/demi/.test(y)) M = 30; else if (/quart/.test(y) && /moins/.test(y)) { H -= 1; M = 45; } else if (/quart/.test(y)) M = 15;
         else if (/moins/.test(y)) { const k = y.replace(/moins\s+/, ""); H -= 1; M = 60 - (/^\d+$/.test(k) ? +k : enChiffre(k)); } else M = /^\d+$/.test(y) ? +y : enChiffre(y); }
         return ` ${(H + 24) % 24}h${String(M).padStart(2, "0")} `; });
+    /* « 3 h de l'après-midi », « 8 h du soir », « 9 h du matin » */
+    R("(\\d{1,2})h(\\d{2})\\s+(?:de\\s+l['’]\\s*aprem|du\\s+soir|du\\s+matin)" + F, (m, h, x) => (/matin/i.test(m) || +h >= 12 ? h : +h + 12) + "h" + x + " ");
+    /* « quatorze décembre » */
+    R(B + "(" + NUMW + ")\\s+(" + MOISX + ")" + F, (m, x, mo) => enChiffre(x) + " " + mo);
     /* « lundi neuf », « le premier décembre », « le neuf » */
     R(B + "(" + JOURSX + "|le)\\s+(" + NUMW + ")" + F, (m, j, x) => j + " " + enChiffre(x));
     /* fautes de la dictée sur les prestations */
@@ -99,6 +104,13 @@
     for (let k = 0; k < 3; k++) { const d = new Date(t.getFullYear(), t.getMonth() + k, num); if (d >= t && d.getDate() === num) return d; }
     return null;
   }
+  /* 22/12 (Marie dicte « 14 décembre » le 22) : cette date vient de passer. On garde ce qu'elle a dit et on lui demande, on ne part pas un an plus tard en silence */
+  function dateQ(num, mois) {
+    const d = dateDe(num, mois), t = j0(); if (!d || mois == null) return d && { d };
+    let av = new Date(t.getFullYear(), mois, num); if (av >= t) av = new Date(t.getFullYear() - 1, mois, num);
+    if (av.getDate() === num && t - av < 92 * 864e5 && d - t > 240 * 864e5) { const c = [av, dateDe(num, null) || d]; c.passe = true; return { d: av, choix: c }; }
+    return { d };
+  }
   function jourDe(nom, num, mois) {
     const t = j0(), w = JOURS.indexOf(nom);
     if (/^aujourd/.test(nom)) return { d: t };
@@ -107,7 +119,9 @@
     if (num == null) return w >= 0 ? { d: prochain(w), sem: true } : null;
     if (w >= 0 && mois == null) {   /* « lundi 9 » : le prochain 9 qui tombe un lundi (3 mois) */
       for (let k = 0; k < 4; k++) { const d = new Date(t.getFullYear(), t.getMonth() + k, num); if (d >= t && d.getDate() === num && d.getDay() === w) return { d }; } }
-    const d = dateDe(num, mois); if (!d) return w >= 0 ? { d: prochain(w) } : null;
+    const q = dateQ(num, mois); if (!q) return w >= 0 ? { d: prochain(w) } : null;
+    if (q.choix && (w < 0 || q.d.getDay() === w)) return q;
+    const d = q.choix ? dateDe(num, mois) : q.d;
     if (w >= 0 && d.getDay() !== w) return { d, choix: [prochain(w), d] };   /* « lundi 9 décembre » alors que c'est un mercredi : on demande */
     return { d };
   }
@@ -116,18 +130,21 @@
     "(aujourd'?hui|apres[- ]demain|demain|(?:" + JOURS.join("|") + ")(?:\\s+(\\d{1,2})(?:er)?(?![ \\t]*(?:h|:|\\d))(?:\\s+(janv\\w*|fevr?\\w*|mars|avr\\w*|mai|juin|juil\\w*|aout|sept\\w*|oct\\w*|nov\\w*|dec\\w*)\\.?)?)?)",
     "\\b(\\d{1,2})[/](\\d{1,2})(?:[/]\\d{2,4})?\\b",
     "\\ble\\s+(\\d{1,2})(?:er)?(?:\\s+(janv\\w*|fevr?\\w*|mars|avr\\w*|mai|juin|juil\\w*|aout|sept\\w*|oct\\w*|nov\\w*|dec\\w*))?\\b",
-    "\\b(\\d{1,2})\\s*(?:h|:)\\s*(\\d{2})?(?![\\d/])"].join("|"), "g");
+    "\\b(\\d{1,2})\\s*(?:h|:)\\s*(\\d{2})?(?![\\d/])",
+    "\\b(\\d{1,2})(?:er)?\\s+(janv\\w*|fevr\\w*|mars|avril|mai|juin|juil\\w*|aout|sept\\w*|octo\\w*|nove\\w*|dece\\w*)\\b"].join("|"), "g");
   const moisDe = s => { if (!s) return null; const i = MOISN.findIndex(x => x.startsWith(s.slice(0, 4))); return i < 0 ? null : i; };
   function marqueurs(n) {
     const L = []; let m; RX.lastIndex = 0;
     while ((m = RX.exec(n))) {
       const a = m.index, b = a + m[0].length;
       if (m[1]) L.push({ a, b, jour: jourDe(m[1].split(/\s+/)[0], m[2] ? +m[2] : null, m[3] ? moisDe(m[3]) : null) });
-      else if (m[4]) { const d = +m[5] >= 1 && +m[5] <= 12 ? dateDe(+m[4], +m[5] - 1) : null; if (d) L.push({ a, b, jour: { d } }); }
-      else if (m[6]) { const d = dateDe(+m[6], m[7] ? moisDe(m[7]) : null); if (d) L.push({ a, b, jour: { d } }); }
+      else if (m[4]) { const q = +m[5] >= 1 && +m[5] <= 12 ? dateQ(+m[4], +m[5] - 1) : null; if (q) L.push({ a, b, jour: q }); }
+      else if (m[6]) { const q = dateQ(+m[6], m[7] ? moisDe(m[7]) : null); if (q) L.push({ a, b, jour: q }); }
       else if (m[8] != null) { const h = +m[8], mi = m[9] ? +m[9] : 0; if (h < 24 && mi < 60) L.push({ a, b, m: h * 60 + mi }); }
+      else if (m[10]) { const q = dateQ(+m[10], moisDe(m[11])); if (q) L.push({ a, b, jour: q }); }
     }
-    return L;
+    /* « de 14 h à 16 h », « entre 14 h et 16 h » : un seul rendez-vous, à 14 h */
+    return L.filter((k, i) => { const p = L[i - 1]; return !(p && k.m != null && p.m != null && k.m > p.m && /^\s*(?:a|et|-|jusqu'?a)\s*$/.test(n.slice(p.b, k.a)) && (/\b(?:de|entre)\s*$/.test(n.slice(0, p.a)) || /-/.test(n.slice(p.b, k.a)))); });
   }
   const mots = (t, n) => { const r = []; const re = /[a-z][a-z'-]*/g; let x; while ((x = re.exec(n))) r.push({ n: x[0].replace(/^[ld]'/, ""), o: t.slice(x.index, x.index + x[0].length).replace(/^[ldLD]'/, "") }); return r; };
   function ecart(a, b) {   /* nombre de lettres à changer pour passer de a à b (on s'arrête à 2) */
@@ -137,20 +154,46 @@
   }
   const proche = (w, t) => w === t || (w.length >= 4 && t.length >= 4 && (w.startsWith(t.slice(0, Math.max(4, t.length - 2))) || t.startsWith(w))) || (w.length >= 5 && t.length >= 5 && ecart(w, t) <= 1);
   const memePrenom = (w, p) => w === p || (p.length >= 4 && w.length >= 4 && ecart(w, p) <= 1);
+  /* 22/12 : « Marie » n'est pas « Marine ». Une lettre de différence passe toute seule seulement si ça se prononce pareil (Sara / Sarah, Inès / Inesse) ; sinon on demande */
+  const son = x => x.replace(/ph/g, "f").replace(/y/g, "i").replace(/qu|ck|c(?=[aou])/g, "k").replace(/h/g, "").replace(/z/g, "s").replace(/(.)\1+/g, "$1").replace(/(?:e|s|t|x)+$/, "");
   const clientes = () => (S.clientes || []).filter(c => !c.exemple && !String(c.id).startsWith("exemple-"));
+  /* 22/12 (Marie : « 14 décembre Léa à 15 h » donnait 15 h sans Léa, le mauvais jour) : on parle dans tous les ordres.
+     « lundi 9 h Léa », « Léa lundi à 9 h », « à 9 h Léa le 14 décembre », « Léa à 9 h, Sarah à 10 h » */
+  const COUPE = /[\n.;]/, uneLigne = x => !COUPE.test(x), bout = x => x.slice(x.lastIndexOf("\n") + 1);
+  const quiDans = (t, n) => { const x = comprend({}, t, n); return !!(x.cli || x.cliChoix || x.neuve); };
+  /* « 9 h pose gel Sarah 10 h » quand elle dit le prénom AVANT l'heure : où commence la suivante ? */
+  function debutSuivante(n, dejaPresta) {
+    if (dejaPresta) return 0;
+    const tk = new Set(prestasDispo().flatMap(p => sansAccent(p.nom).split(/[^a-z0-9]+/).filter(x => x.length > 1 && !VIDES.has(x)))), noms = clientes().map(c => sansAccent(c.prenom || "").split(/[\s-]+/)[0]).filter(Boolean);
+    let fin = 0, x; const re = /[a-z][a-z'-]*/g;
+    while ((x = re.exec(n))) { const w = x[0].replace(/^[ld]'/, ""), pr = [...tk].some(y => proche(w, y)); if (!pr && noms.some(p => memePrenom(w, p))) return x.index; if (pr) fin = x.index + x[0].length; }
+    return fin;
+  }
   function lis(texte) {
     texte = prepare(texte);
-    const n = sansAccent(texte), M = marqueurs(n), R = []; let jour = null, avant = "", avantN = "";
+    const n = sansAccent(texte), M = marqueurs(n), R = [], sansJour = [j0(), plusJ(j0(), 1)], mnt = new Date().getHours() * 60 + new Date().getMinutes(); let jour = null;
+    let avant = M.length ? bout(texte.slice(0, M[0].a)) : "", avantN = M.length ? bout(n.slice(0, M[0].a)) : "";
     for (let i = 0; i < M.length; i++) {
       const k = M[i], fin = i + 1 < M.length ? M[i + 1].a : texte.length;
       let t = texte.slice(k.b, fin), tn = n.slice(k.b, fin);
-      if (k.m == null) { jour = k.jour || jour; avant = t; avantN = tn; continue; }
+      if (k.m == null) { jour = k.jour || jour; avant = bout(avant) + " " + t; avantN = bout(avantN) + " " + tn; continue; }
+      const memeLigne = j => uneLigne(n.slice(Math.min(k.a, M[j].a), Math.max(k.a, M[j].a)));
+      const suivante = M.findIndex((x, j) => j > i && x.m != null && memeLigne(j)), derriere = M[i + 1] && M[i + 1].m == null && suivante < 0 && memeLigne(i + 1), jourAvant = M.some((x, j) => j < i && x.m == null && memeLigne(j));
+      let sien = jour, reste = ["", ""];
+      if (derriere && !jourAvant) {   /* le jour dit après l'heure, sur la même phrase : il est à elle */
+        const j = M[i + 1], f2 = i + 2 < M.length ? M[i + 2].a : texte.length; sien = jour = j.jour || jour; t += " " + texte.slice(j.b, f2); tn += " " + n.slice(j.b, f2); i++; }
+      if (suivante >= 0) {   /* plusieurs rendez-vous d'une traite, le prénom avant l'heure */
+        let d = suivante; while (true) { const e = M.findIndex((x, j) => j > d && x.m != null && memeLigne(j)); if (e < 0) break; d = e; }
+        const bn = n.slice(M[d].b), z = bn.search(COUPE), av = comprend({}, avant, avantN);
+        if (quiDans(avant, avantN) && !quiDans(texte.slice(M[d].b, z < 0 ? undefined : M[d].b + z), z < 0 ? bn : bn.slice(0, z))) { const c = debutSuivante(tn, !!av.presta || av.flou); reste = [t.slice(c), tn.slice(c)]; t = t.slice(0, c); tn = tn.slice(0, c); } }
       /* ce qui suit l'heure jusqu'au retour à la ligne (ou au point) est à elle ; le reste va au suivant */
-      const c = tn.search(/[\n.;]/), suite = c >= 0 ? [t.slice(c + 1), tn.slice(c + 1)] : ["", ""];
+      let c = tn.search(COUPE);
+      if (c >= 0 && !mots(t.slice(0, c), tn.slice(0, c)).length && !quiDans(avant, avantN)) { const c2 = tn.slice(c + 1).search(COUPE); t = t.slice(c + 1); tn = tn.slice(c + 1); c = c2; }   /* « 9 h » tout seul sur sa ligne, le prénom dessous */
+      const suite = c >= 0 ? [t.slice(c + 1), tn.slice(c + 1)] : reste;
       if (c >= 0) { t = t.slice(0, c); tn = tn.slice(0, c); }
       /* 22/12 : « mardi 10 h » dit un mardi à 23 h, c'est mardi prochain (« aujourd'hui 10 h » reste aujourd'hui) */
-      const passe = jour && jour.sem && +jour.d === +j0() && k.m >= 7 * 60 && k.m < new Date().getHours() * 60 + new Date().getMinutes();
-      const r = { jour: passe ? plusJ(jour.d, 7) : (jour && jour.d) || j0(), jourChoix: jour && jour.choix, m: k.m };
+      const passe = sien && sien.sem && +sien.d === +j0() && k.m >= 7 * 60 && k.m < mnt;
+      const r = { jour: passe ? plusJ(sien.d, 7) : (sien && sien.d) || j0(), jourChoix: sien ? sien.choix : k.m >= 7 * 60 && k.m < mnt ? sansJour : null, m: k.m };   /* aucun jour dit et l'heure est passée : on demande */
       if (k.m >= 60 && k.m < 7 * 60) r.heureChoix = [k.m, k.m + 12 * 60];   /* « 2 h » : du matin ? sûrement 14 h, mais on demande */
       r.dit = (avant + " " + texte.slice(k.a, k.b) + " " + t).replace(/\s+/g, " ").trim();
       R.push(comprend(r, avant + " " + t, avantN + " " + tn));
@@ -167,17 +210,19 @@
       if (hit && s > bs + 1e-9) { bs = s; best = { p, tk }; egal = false; } else if (hit && Math.abs(s - bs) < 1e-9) egal = true; });
     if (best) W.forEach((w, i) => { if (best.tk.some(x => proche(w.n, x))) pris.add(i); });
     /* « pose gel » tout court : première pose ou remplissage ? On ne devine pas, on lui demande */
-    r.presta = best && !egal ? best.p : null;
+    r.presta = best && !egal ? best.p : null; r.flou = !!(best && egal);
     const reste = W.filter((w, i) => !pris.has(i) && !VIDES.has(w.n) && w.n.length > 1);
     /* sa cliente : le prénom (une lettre de différence permise dès 4 lettres), le nom en plus départage */
-    let top = [], ts = 0;
+    let top = [], ts = 0, surs = new Set();
     clientes().forEach(c => { const pn = sansAccent(c.prenom || "").split(/[\s-]+/)[0], nn = sansAccent(c.nom || ""); let s = 0;
-      if (pn && reste.some(w => w.n === pn)) s += 3; else if (pn && reste.some(w => memePrenom(w.n, pn))) s += 2;
-      if (s && nn && reste.some(w => w.n === nn || memePrenom(w.n, nn))) s += 3;
+      if (pn && reste.some(w => w.n === pn)) { s += 3; surs.add(c); } else if (pn && reste.some(w => memePrenom(w.n, pn))) { s += 2; if (reste.some(w => memePrenom(w.n, pn) && son(w.n) === son(pn))) surs.add(c); }
+      if (s && nn && reste.some(w => w.n === nn || memePrenom(w.n, nn))) { s += 3; surs.add(c); }
       if (s > ts) { ts = s; top = [c]; } else if (s && s === ts) top.push(c); });
-    if (top.length === 1) r.cli = top[0];
+    const nm = reste.filter(w => /^[a-z]/.test(w.n)).slice(0, 2).map(w => w.o.charAt(0).toUpperCase() + w.o.slice(1)).join(" ");
+    if (top.length === 1 && surs.has(top[0])) r.cli = top[0];
+    else if (top.length && !top.some(c => surs.has(c))) { r.cliChoix = top; r.entendu = nm; }   /* ressemble à une cliente, sans être sûre */
     else if (top.length > 1) r.cliChoix = top;   /* 2 Inès : laquelle ? */
-    else { const nm = reste.filter(w => /^[a-z]/.test(w.n)).slice(0, 2).map(w => w.o.charAt(0).toUpperCase() + w.o.slice(1)); r.neuve = nm.join(" ") || null; }
+    else r.neuve = nm || null;
     return r;
   }
   /* ce qui reste à régler sur une ligne (dans l'ordre où on le demande) */
@@ -229,15 +274,15 @@
   }
   function ligne(r) {
     const i = D.liste.indexOf(r), dt = doute(r), court = d => JOURS[d.getDay()] + " " + d.getDate();
-    const qui = r.cli ? nomCli(r.cli) : r.cliChoix ? (r.cliChoix[0].prenom || "") : (r.neuve || "Qui ?");
-    const sous = dt === "jour" ? `${court(r.jourChoix[0])} ou ${court(r.jourChoix[1])} ?` : dt === "heure" ? `${hx(r.heureChoix[0])} ou ${hx(r.heureChoix[1])} ?`
-      : dt === "cli" ? `Laquelle ? Tu as ${r.cliChoix.length} ${esc(r.cliChoix[0].prenom || "")}` : dt === "nom" ? "Qui ?" : dt === "presta" ? "Quelle prestation ?" : esc(r.presta.nom);
+    const qui = r.cli ? nomCli(r.cli) : r.cliChoix ? r.entendu || r.cliChoix[0].prenom || "" : (r.neuve || "Qui ?");
+    const sous = dt === "jour" && r.jourChoix.passe ? "C’est déjà passé. Quel jour ?" : dt === "jour" ? `${court(r.jourChoix[0])} ou ${court(r.jourChoix[1])} ?` : dt === "heure" ? `${hx(r.heureChoix[0])} ou ${hx(r.heureChoix[1])} ?`
+      : dt === "cli" && r.entendu ? `C’est ${esc(nomCli(r.cliChoix[0]))} ?` : dt === "cli" ? `Laquelle ? Tu as ${r.cliChoix.length} ${esc(r.cliChoix[0].prenom || "")}` : dt === "nom" ? "Qui ?" : dt === "presta" ? "Quelle prestation ?" : esc(r.presta.nom);
     const ch = (attr, l, on) => `<div class="dc-ch">${l.map((x, k) => `<button data-${attr}="${k}" class="${on && on(x) ? "on" : ""}">${esc(x.t)}</button>`).join("")}</div>`;
     let x = "";
     if (D.ouvert === i) {
-      if (r.jourChoix) x += `<div class="lab2">Quel jour ?</div>` + ch("dc-j", r.jourChoix.map(d => ({ t: nomJour(d) })));
+      if (r.jourChoix) x += `<div class="lab2">${r.jourChoix.passe ? `Le ${r.jourChoix[0].getDate()} ${MOISA[r.jourChoix[0].getMonth()]} est déjà passé. Quel jour ?` : "Quel jour ?"}</div>` + ch("dc-j", r.jourChoix.map((d, i) => ({ t: nomJour(d) + (r.jourChoix.passe && !i ? ", c’est bien ça" : "") })));
       if (r.heureChoix) x += `<div class="lab2">Quelle heure ?</div>` + ch("dc-h", r.heureChoix.map(m => ({ t: hx(m) })));
-      if (r.cliChoix) x += `<div class="lab2">Laquelle ?</div>` + ch("dc-c", r.cliChoix.map(c => ({ t: nomCli(c) })));
+      if (r.cliChoix) x += `<div class="lab2">Laquelle ?</div>` + ch("dc-c", r.cliChoix.map(c => ({ t: nomCli(c) })).concat(r.entendu ? [{ t: "Nouvelle : " + r.entendu }] : []));
       /* 22/12 (Marie : « imagine t'as écorché un prénom ») : tout se corrige, même quand l'appli était sûre d'elle */
       if (r.dit) x = `<p class="dv-ent">Tu as dit « ${esc(r.dit)} »</p>` + x;
       /* la question en orange d'abord, avec seulement ce qui ressemble à ce qu'elle a dit (« pose gel » : première pose ou remplissage) */
@@ -319,11 +364,11 @@
     const r = D.ouvert != null ? D.liste[D.ouvert] : null; if (!r) return;
     const suite = () => { if (doute(r)) return verif(); if (D.suit) return verifie(); D.ouvert = null; verif(); };
     if (t.dataset.dcCp != null) { r.cli = clientes().find(c => String(c.id) === t.dataset.dcCp) || r.cli; r.neuve = null; r.cliChoix = null; return doute(r) ? verif() : suite(); }
-    if (t.dataset.dcDj) { const d = plusJ(r.jour, +t.dataset.dcDj); if (d >= j0()) r.jour = d; return verif(); }
+    if (t.dataset.dcDj) { const d = plusJ(r.jour, +t.dataset.dcDj); if (d >= j0() || d > r.jour) r.jour = d; return verif(); }
     if (t.dataset.dcDh) { r.m = Math.max(6 * 60, Math.min(22 * 60, r.m + +t.dataset.dcDh)); return verif(); }
     if (t.dataset.dcJ != null) { const c = r.jourChoix, d = c[+t.dataset.dcJ]; D.liste.forEach(x => { if (x.jourChoix === c) { x.jour = d; x.jourChoix = null; } }); return suite(); }   /* le jour vaut pour toute la journée dictée */
     if (t.dataset.dcH != null) { r.m = r.heureChoix[+t.dataset.dcH]; r.heureChoix = null; return suite(); }
-    if (t.dataset.dcC != null) { r.cli = r.cliChoix[+t.dataset.dcC]; r.cliChoix = null; return suite(); }
+    if (t.dataset.dcC != null) { r.cli = r.cliChoix[+t.dataset.dcC]; if (!r.cli) r.neuve = r.entendu; r.cliChoix = null; return suite(); }
     if (k === "nom") { const v = (D.z.querySelector("#dc-nom").value || "").trim(); if (!v) return; const deja = clientes().find(c => sansAccent(nomCli(c)) === sansAccent(v)); r.cli = deja || undefined; r.neuve = deja ? null : v.replace(/(^|[\s-])\p{L}/gu, s => s.toUpperCase()); return suite(); }
     if (t.dataset.dcP != null) { r.presta = prestasDispo()[+t.dataset.dcP]; return suite(); }
   }, true);
@@ -349,16 +394,24 @@
   /* la ligne d'avant est-elle finie ? Elle a son heure et sa cliente, et sa prestation, OU la phrase qui suit a sa propre heure (« pose gel » pas encore claire) */
   const heureDans = t => marqueurs(sansAccent(prepare(t))).some(k => k.m != null);
   const complet = (l, p) => { const x = lis(l), d = x[x.length - 1]; return !!(d && (d.cli || d.neuve || d.cliChoix) && (d.presta || heureDans(p))); };
+  /* elle passe à autre chose sans redire d'heure : « mardi… » quand la ligne a déjà son jour, ou une autre de ses clientes */
+  function autre(l, p) {
+    const x = lis(l), d = x[x.length - 1]; if (!d || !(d.cli || d.neuve || d.cliChoix)) return false;
+    const n = sansAccent(prepare(p)), m = marqueurs(n)[0], jourDit = D.lignes.some(y => marqueurs(sansAccent(prepare(y))).some(k => k.jour));
+    if (m && m.jour && jourDit && !n.slice(0, m.a).trim()) return true;
+    const q = comprend({}, p, sansAccent(p)); return !!(d.cli && q.cli && q.cli !== d.cli);
+  }
+  const suivre = (l, p) => complet(l, p) || autre(l, p);
   function range(phrase) {   /* une phrase finie : la suite de la même ligne, ou une nouvelle */
     phrase.split(/\b(?:efface|supprime|annule)\w*(?:[- ](?:le|la|ça|le dernier|la dernière))?\b/i).forEach((p, k) => {
       if (k) { if (D.lignes.length) D.lignes.pop(); else D.garde.pop(); }
       p = p.replace(/^[\s,.;]+|[\s,.;]+$/g, ""); if (!p) return;
       const d = D.lignes.length - 1;
-      if (d >= 0 && !complet(D.lignes[d], p)) D.lignes[d] += " " + p; else D.lignes.push(p);
+      if (d >= 0 && !suivre(D.lignes[d], p)) D.lignes[d] += " " + p; else D.lignes.push(p);
     });
   }
   /* le texte complet : les lignes finies + ce qu'elle est en train de dire */
-  const toutDit = enCours => { const L = D.lignes.slice(), d = L.length - 1; enCours = (enCours || "").trim(); if (enCours) { if (d >= 0 && !complet(L[d], enCours)) L[d] += " " + enCours; else L.push(enCours); } return L.join("\n"); };
+  const toutDit = enCours => { const L = D.lignes.slice(), d = L.length - 1; enCours = (enCours || "").trim(); if (enCours) { if (d >= 0 && !suivre(L[d], enCours)) L[d] += " " + enCours; else L.push(enCours); } return L.join("\n"); };
   function voix() {
     D.etape = 0; D.lignes = D.texte ? D.texte.split("\n").filter(l => l.trim()) : []; D.z.classList.add("dv");
     const rt = D.z.querySelector('[data-dc="retour"]'); rt.hidden = false; rt.textContent = "Écrire";
@@ -376,7 +429,7 @@
     /* rangés par jour, dans l'ordre des heures ; seul le nouveau arrive en glissant */
     const parJour = {}; D.liste.forEach((x, i) => { const k = +x.jour; (parJour[k] = parJour[k] || []).push({ x, i }); });
     D.z.querySelector("#dv-l").innerHTML = Object.keys(parJour).sort((a, b) => a - b).map(k => `<div class="dc-j">${nomJour(new Date(+k))}</div><div class="dc-l">${parJour[k].sort((a, b) => a.x.m - b.x.m).map(({ x, i }) => {
-      const qui = x.cli ? nomCli(x.cli) : x.cliChoix ? x.cliChoix[0].prenom || "" : x.neuve || "…";
+      const qui = x.cli ? nomCli(x.cli) : x.cliChoix ? x.entendu || x.cliChoix[0].prenom || "" : x.neuve || "…";
       return `<div class="dc-r${i >= D.vus ? " dv-n" : ""}${i === n - 1 ? " dv-d" : ""}"><span class="h">${hx(x.m)}</span><span class="q"><b>${esc(qui)}</b><span>${x.presta ? esc(x.presta.nom) : i === n - 1 ? "…" : "À préciser"}</span></span></div>`; }).join("")}</div>`).join("");
     D.vus = n;
     const der = D.z.querySelector(".dv-d"), c = D.z.querySelector("#dc-c");
