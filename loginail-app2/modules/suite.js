@@ -416,18 +416,32 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
   /* 23/11 (Marie) : les rendez-vous tombent souvent à 10h15, 10h45. 1) Si la cliente d'avant finit dans la demi-heure touchée, on démarre juste après elle ;
      2) 4 boutons au quart d'heure (10h · 10h15 · 10h30 · 10h45) pour changer l'heure d'un seul geste (cases de 15 min = trop petites pour le doigt). */
   const hC = m => Math.floor(m / 60) + "h" + (m % 60 ? p2(m % 60) : "");
-  const feuilleCreneau = m => { const j = S.jour;
+  /* 22/12 (Marie : « demain je finis à 17h30, je voulais mettre quelqu'un à 17h30 […] ça m'affiche 18h ») : sous un rendez-vous, l'heure où il finit
+     n'avait que 12 px (Semaine) à 20 px (Jour) de haut. Toucher dans les 45 min qui suivent la fin d'un rendez-vous = juste après lui.
+     t = l'heure exacte sous le doigt ; null = pas de rendez-vous juste au-dessus. */
+  const APRES = 45;
+  const justeApres = (t, jour) => {
+    const R = S.rdv.filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), jour) && !(!r.cliente_id && /^(Fermé|🔒)/.test(r.titre || "")))
+      .map(r => { const d = new Date(r.debut), f = new Date(r.fin); return [d.getHours() * 60 + d.getMinutes(), memeJour(d, f) ? f.getHours() * 60 + f.getMinutes() : 1440]; });
+    const f = Math.max(-1, ...R.map(x => x[1]).filter(x => x <= t));
+    return f >= 0 && t - f < APRES && !R.some(x => x[0] <= f && x[1] > f) ? f : null;
+  };
+  window.__justeApres = justeApres;   /* la même règle en 3 jours et en Semaine (agenda-vues.js) */
+  const feuilleCreneau = (m, t) => { const j = S.jour;
+    if (t != null) { const f = justeApres(t, j); if (f != null) m = f; }
     const avant = S.rdv.filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), j)).map(r => { const f = new Date(r.fin); return { r, f: f.getHours() * 60 + f.getMinutes() }; })
-      .filter(x => x.f > m && x.f < m + 30).sort((a, b) => b.f - a.f)[0];
+      .filter(x => x.f >= m && x.f < m + 30).sort((a, b) => b.f - a.f)[0];
     if (avant) m = avant.f;
     BL = { m, d: 60, base: Math.floor(m / 60) * 60, apM: m, apres: avant && avant.r.cliente_id ? String(nomRdv(avant.r)).split(" ")[0] : "" };
+    /* 22/12 : juste après un rendez-vous, les 4 boutons partent de sa fin (17h30 · 17h45 · 18h · 18h15) : les quarts d'heure d'avant sont pris par lui */
+    const quarts = avant ? [m, ...[1, 2, 3].map(q => Math.floor(m / 15) * 15 + 15 * q)] : [0, 15, 30, 45].map(q => BL.base + q);
     /* 22/12 (Marie : « pour une fille qui coupe la réservation en ligne, le En prio, il sert à rien […] à la place, tu mets Bloquer, et Nouveau rendez-vous, tu le mets tout seul ») :
        réservation en ligne coupée → « Nouveau rendez-vous » seul sur sa ligne, « Bloquer » dans la 1re tuile à la place d'« En prio ».
        Pas de site en ligne : « En prio » reste, la toucher explique qu'il faut un site (en-prio.js) */
     const prio = !!(window.EnPrio && EnPrio.cas() !== "coupe");
     /* 25/11 (Marie, maquette site/idees/idee-creneau-date.html, version C) : en haut, la date en grand ; l'heure n'est que dans les 4 boutons */
     ouvre(`<h3 id="s5-h" class="s5-date">${JOURS[(j.getDay() + 6) % 7]} ${j.getDate()} ${MOIS[j.getMonth()]}</h3><div id="s5-ap" class="s5-ap">${BL.apres ? "juste après " + esc(BL.apres) : ""}</div>
-      <div class="s5-quarts">${[0, 15, 30, 45].map(q => `<button data-s5="quart" data-m="${BL.base + q}" class="${BL.base + q === m ? "on" : ""}">${hC(BL.base + q)}</button>`).join("")}</div>
+      <div class="s5-quarts">${quarts.filter(q => q < 1440).map(q => `<button data-s5="quart" data-m="${q}" class="${q === m ? "on" : ""}">${hC(q)}</button>`).join("")}</div>
       <div class="s5-haut">${/* 20/12 (Marie : « si je veux juste bloquer, on fait comment ? » ; « Bloquer, on le met avant le bouton Nouveau rendez-vous ») : pilule blanche à gauche, ouvre « Rendez-vous perso » à l'heure touchée (nouveau-rdv.js, data-s5="perso") */""}${prio ? `<button class="btn clair s5-bloq" data-s5="perso" aria-label="Bloquer ce moment"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg><span>Bloquer</span></button>` : ""}<button class="btn s5-nouv" data-s5="rdv">Nouveau rendez-vous</button></div>
       <div class="s5-deux s5-tuiles">${/* 20/12 (D353, Marie : « ça fait beaucoup d'écriture », « je préfère les tuiles » ; « En prio » à gauche pour le pouce, puis Enregistrer, Copier, Pause) : 4 tuiles, icône + un mot */""}${prio ? `<button class="s5-tu${window.EnPrio && EnPrio.est(j, m) ? " on" : ""}" data-s5p="prio" aria-pressed="${window.EnPrio && EnPrio.est(j, m) ? "true" : "false"}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span>En prio</span></button>` : `<button class="s5-tu" data-s5="perso" aria-label="Bloquer ce moment"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg><span>Bloquer</span></button>`}<button class="s5-tu" data-s5p="image" aria-label="Enregistrer l’image"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v2a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-2"/></svg><span>Enregistrer</span></button><button class="s5-tu" data-s5p="copie" aria-label="Copier la dispo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 8.5V6.5a3 3 0 0 0-3-3h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h2"/></svg><span>Copier</span></button>${/* 22/12 (Marie : « je bosse pas le samedi normalement, sauf que ce jour-là, j'ai décidé de bosser ») : « Pause » tous les jours, même un jour de repos (avant : seulement un jour ouvert) */""}${window.PS ? `<button class="s5-tu" data-s5p="pause" aria-label="Prendre comme pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9.5h11v4.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M15.5 11h1.3a2.6 2.6 0 0 1 0 5.2h-1.6"/><path d="M8.5 3.5c-.7.9.7 1.6 0 3M12 3.5c-.7.9.7 1.6 0 3"/></svg><span>Pause</span></button>` : ""}</div>`); };
   { const st = document.createElement("style"); st.textContent = `
@@ -597,7 +611,7 @@ html body #E#E .feuille .s5-deux .btn.s5-part.s5-pause{flex:1 1 100%}
 
   document.addEventListener("click", async e => { const t = e.target; if (!t.closest) return;
     /* 13/11 (iPhone) : la fenêtre « 13h · nouveau rendez-vous · bloquer » ne s'ouvre que dans l'Agenda, sur la case vraiment touchée */
-    const cr = t.closest('.vue.on .pap .pl[data-a="creneau"]'); if (cr && S.onglet === "ag" && !E.querySelector(".vue.on .calm") && (!window.__s5t || window.__s5t === cr || Date.now() - window.__s5d > 1500)) { e.stopPropagation(); e.preventDefault(); return feuilleCreneau(+cr.dataset.m); }
+    const cr = t.closest('.vue.on .pap .pl[data-a="creneau"]'); if (cr && S.onglet === "ag" && !E.querySelector(".vue.on .calm") && (!window.__s5t || window.__s5t === cr || Date.now() - window.__s5d > 1500)) { e.stopPropagation(); e.preventDefault(); const b = cr.getBoundingClientRect(), m0 = +cr.dataset.m; return feuilleCreneau(m0, e.clientY && b.height ? m0 + Math.max(0, Math.min(.99, (e.clientY - b.top) / b.height)) * 30 : null); }
     const a = t.closest("[data-s5]"); if (!a) return; e.stopPropagation(); const k = a.dataset.s5;
     if (k === "quart") { BL.m = +a.dataset.m;
       E.querySelectorAll('[data-s5="quart"]').forEach(b => b.classList.toggle("on", b === a)); const ap = E.querySelector("#s5-ap"); if (ap) ap.textContent = BL.apres ? BL.m === BL.apM ? "juste après " + BL.apres : "\u00A0" : "";   /* 22/12 : la ligne garde sa place (la fenêtre ne change plus de hauteur) */ }
