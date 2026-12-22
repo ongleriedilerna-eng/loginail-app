@@ -773,7 +773,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     const roueOuverte = !!E.querySelector(".av-verre");   /* 16/12 : lu avant de ranger, sinon retoucher le titre la rouvrait aussitôt */
     if (roueOuverte && !t.closest(".av-verre,[data-av-voile]")) panneau(false);   /* un autre onglet, un autre bouton : le verre se range */
     if (S.onglet !== "ag") return;
-    if (Date.now() - avale < 400 && t.closest("[data-av-z],.nav-sem")) { e.preventDefault(); e.stopPropagation(); return; }
+    if (Date.now() - avale < 400 && t.closest("[data-av-z],.nav-sem,.mjb")) { e.preventDefault(); e.stopPropagation(); return; }
     const stop = () => { e.preventDefault(); e.stopPropagation(); };
     const a = t.closest("[data-av]");
     if (a) {
@@ -815,7 +815,12 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     }
     if (t.closest("[data-rdv]")) return;
     const j = t.closest("[data-av-j]");
-    if (j) { stop(); S.papY = null; va(new Date(j.dataset.avJ), () => passe("jour")); }
+    if (j) {
+      stop(); S.papY = null; const d = new Date(j.dataset.avJ), m0 = mode === "mois" && leMois();
+      /* 22/12 (D400, Marie : « La 1 ») : en Mois, toucher un jour montre sa journée sous le calendrier (mois-journee.js) ; le jour déjà montré s'ouvre, comme avant */
+      if (m0 && window.__moisJournee && !(memeJour(d, S.jour) && m0.getMonth() === d.getMonth() && m0.getFullYear() === d.getFullYear())) return choisit(d);
+      va(d, () => passe("jour"));
+    }
   }, true);
   addEventListener("keydown", e => { if (e.key === "Escape" && E.querySelector(".av-menu")) menu(false); });
 
@@ -892,6 +897,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     let ici = !!cible.closest('.vue.on[data-p="ag"] [data-av-z],.vue.on[data-p="ag"] .nav-sem');
     /* 10/12 (Marie : « je le faisais en bas, là où il n'y a pas les chiffres, faut que ça soit activé là aussi ») :
        le blanc autour de la grille (sous le mois, à côté) glisse aussi ; pas les boutons (ronds du haut, +, retour) */
+    if (!ici && cible.closest('.vue.on[data-p="ag"] .mjb')) ici = true;   /* 22/12 : la journée sous le calendrier du Mois aussi, même en partant d'une cliente */
     if (!ici && cible.closest('.vue.on[data-p="ag"]') && !cible.closest('button,a,input,select,textarea,label,[data-a],[data-go],.av-menu,.av-verre,.feuille')) ici = true;
     /* pendant la fin du glissé, le doigt tombe sur la voisine (qu'on ne peut pas toucher) : c'est bien la grille qu'elle reprend */
     if (!ici && finit && cible.closest('.vue.on[data-p="ag"]')) { const v = E.querySelector('.vue.on[data-p="ag"] .av-voisin'), r = v && v.getBoundingClientRect(); ici = !!r && y >= r.top && y <= r.bottom; }
@@ -943,6 +949,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     }
     const but = va ? -d * g.pas : 0, ms = calmeG.matches ? 1 : Math.max(150, Math.min(320, Math.abs(but - g.dx) / Math.max(Math.abs(vit), .9) * 2.4));
     const trans = `transform ${ms}ms cubic-bezier(.22,.8,.28,1)`;
+    if (va && mode === "mois") { const b = E.querySelector('.vue.on[data-p="ag"] .mjb'); if (b) b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.min(ms, 180), easing: "ease-out", fill: "forwards" }); }   /* un autre mois : la journée du dessous s'efface */
     deplace(g.z, but, trans);
     [1, -1].forEach(s => { if (g.v[s]) deplace(g.v[s].el, but + s * g.pas, trans); });
     let minuteur;
@@ -980,6 +987,25 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     if (G || finit) aRefaire = true; else rendu();   /* pas de nouveau dessin sous son doigt */
   };
 
+  /* 22/12 (D400) : en Mois, le jour touché. Une autre semaine : sa journée s'affiche tout de suite avec ce que le téléphone connaît déjà (S.tous),
+     puis elle est relue sur le serveur (recharge(), qui revient au jour d'avant s'il n'y a pas de réseau), comme quand on glisse une semaine. */
+  function choisit(d) {
+    if (occupe) return;
+    d = new Date(d); d.setHours(0, 0, 0, 0);
+    const l = lundiDe(d), f = plusJours(l, 7), change = +l !== +S.lundi;
+    if (change) {
+      if (!partiel) sur = { jour: S.jour, lundi: S.lundi, rdv: S.rdv };
+      const lu = AVANCE.get(+l);
+      S.rdv = lu ? lu.slice() : (S.tous || []).filter(r => new Date(r.debut) >= l && new Date(r.debut) < f && !(window.__estVerrou && window.__estVerrou(r))).map(r => Object.assign({}, r, { clientes: r.clientes || (S.clientes || []).find(c => c.id === r.cliente_id) }));
+      S.lundi = l; partiel = true;
+    }
+    S.jour = d; moisVu = null; entre = ""; rendu();
+    E.querySelector('.vue.on[data-p="ag"] .mjb')?.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+    if (change) recharge();
+  }
+  window.__agMois = () => leMois();
+  window.__agPartiel = () => partiel;
+
   document.addEventListener("touchstart", e => {
     if (e.touches.length !== 1) { if (G) lacheG(true); return; }
     const cible = e.target;
@@ -1001,7 +1027,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
   document.addEventListener("pointerup", e => { if (e.pointerType === "mouse") lacheG(false, e.timeStamp); }, true);
   /* semaine pas encore relue : une fiche incomplète (sans acompte) ferait encaisser trop */
   addEventListener("click", e => {
-    if (partiel && mode === "semaine" && S.onglet === "ag" && e.target.closest && e.target.closest('.vue.on[data-p="ag"] [data-rdv]')) { e.stopPropagation(); e.preventDefault(); dit("Un instant, la semaine arrive…"); }
+    if (partiel && (mode === "semaine" || mode === "mois") && S.onglet === "ag" && e.target.closest && e.target.closest('.vue.on[data-p="ag"] [data-rdv]')) { e.stopPropagation(); e.preventDefault(); dit(mode === "mois" ? "Un instant, la journée arrive…" : "Un instant, la semaine arrive…"); }
   }, true);
   /* 09/12 (Marie : « plus on agrandit, plus ça passe sur 3 jours, 1 semaine, 1 mois ») : pincer-vues.js change de vue par ici,
      sans l'animation d'arrivée (c'est le geste qui la fait) */

@@ -38,34 +38,79 @@
     return { nom: prenom ? (nom ? prenom + " " + initiale(nom) : prenom) : (nom || "Ta cliente"), prenom: prenom || nom || "Cliente", presta: titre, couleur };
   }
 
-  /* ---------- les rendez-vous de la journée (comme l'Accueil, accueil-parties.js) : clientes prévues, sans les annulées ni les finies ---------- */
+  /* ---------- les rendez-vous de la journée (comme l'Accueil, accueil-parties.js) : sans les annulées ; passee = encaissée ou absente ---------- */
   function journee(maint) {
     const s = S_(); if (!s) return [];
     const m = new Map(); (s.tous || []).forEach(r => m.set(r.id, r)); (s.rdv || []).forEach(r => m.set(r.id, r));
     const memeJ = d => d.getFullYear() === maint.getFullYear() && d.getMonth() === maint.getMonth() && d.getDate() === maint.getDate();
     return [...m.values()]
-      .filter(r => r && r.cliente_id && r.statut === "prevu" && r.debut && r.fin && memeJ(new Date(r.debut)) && !(window.__estVerrou && window.__estVerrou(r)))
-      .map(r => ({ debut: +new Date(r.debut), fin: +new Date(r.fin), r }))
+      .filter(r => r && r.cliente_id && r.statut !== "annule" && r.debut && r.fin && memeJ(new Date(r.debut)) && !(window.__estVerrou && window.__estVerrou(r)))
+      .map(r => ({ debut: +new Date(r.debut), fin: +new Date(r.fin), r, passee: r.statut !== "prevu" }))
       .filter(x => x.fin > x.debut)
       .sort((a, b) => a.debut - b.debut || a.fin - b.fin);
   }
 
+  /* ---------- 22/12 : les pauses qu'elle a posées et les créneaux bloqués du jour (les blocs « Fermé » ne ferment que le site : ignorés) ---------- */
+  function trous(maint) {
+    const s = S_(); if (!s) return [];
+    const m = new Map(); (s.tous || []).forEach(r => m.set(r.id, r)); (s.rdv || []).forEach(r => m.set(r.id, r));
+    const y = maint.getFullYear(), mo = maint.getMonth(), j = maint.getDate(), T = [];
+    m.forEach(r => { if (!r || r.cliente_id || r.statut === "annule" || !r.debut || !r.fin || /^(Fermé|🔒)/.test(r.titre || "")) return;
+      if (new Date(r.debut).toDateString() === maint.toDateString()) T.push({ debut: +new Date(r.debut), fin: +new Date(r.fin), mot: /pause/i.test(r.titre || "") ? "Pause" : "Bloqué" }); });
+    try { const PS = window.PS, o = PS && PS.jourP(maint), g = PS && PS.regle(PS.hor(maint)), z = o && !o.non ? o.z || (g && g.z) : 0;
+      if (z) T.push({ debut: +new Date(y, mo, j, 0, o.s), fin: +new Date(y, mo, j, 0, o.s + z), mot: "Pause" }); } catch (e) {}
+    return T;
+  }
+
   /* ---------- l'étape du moment, et celle d'après (heures en secondes depuis 1970) ---------- */
-  function etapes(L, t, qui) {
+  /* 22/12 (Marie : une cliente de 12 h 30 à 14 h, sa pause, puis Anna à 16 h 45 : « ça m'a mis que ma prochaine cliente arrivait à 14 h »,
+     « j'ai l'impression que je n'ai pas de pause », puis « quand elle a pas activé sa pause, le créneau il sera vide, donc qu'est-ce qu'on met ? ») :
+     à droite, au-dessus de l'heure de FIN de l'étape, la carte dit ce qui commence à cette heure-là :
+     · une cliente collée → « Anna D. / Semi-permanent » ;  · une pause qu'ELLE a posée → « Pause / puis Anna » ;
+     · un créneau bloqué → « Bloqué / puis Anna » (jamais sa note : l'écran verrouillé se voit) ;  · rien de prévu → « Anna D. / à 16 h 45 ».
+     Et une fois la cliente partie : « Pause » (carte calme) ou « Libre, encore ». T = trous(…), les pauses et créneaux bloqués du jour.
+     « Je ferme le midi » ne compte pas : c'est pour le site seulement (D312). Le même calcul est dans la fonction serveur « carte ». */
+  function etapes(L, t, qui, T) {
     qui = qui || (x => cliente(x.r));
-    const sec = ms => Math.round(ms / 1000);
-    const E = (g, d, debut, fin) => ({ gauche: g ? qui(g) : null, droite: d ? qui(d) : null, debut: sec(debut), fin: sec(fin) });
-    if (!L.length || t < L[0].debut) return null;                     /* avant la 1re cliente : rien */
-    const i = L.findIndex(x => x.debut <= t && t < x.fin);
-    if (i >= 0) {                                                      /* une cliente est au salon */
-      const c = L[i], n = L[i + 1] || null, n2 = L[i + 2] || null;
-      const ensuite = !n ? null : n.debut > c.fin ? E(null, n, c.fin, n.debut) : E(n, n2, n.debut, n.fin);
-      return { maintenant: E(c, n, c.debut, c.fin), ensuite };
-    }
-    const k = L.findIndex(x => x.debut > t);
-    if (k < 0) return null;                                            /* après la dernière : rien */
-    const n = L[k], finPrec = Math.max(L[0].debut, ...L.slice(0, k).map(x => x.fin).filter(f => f <= t));
-    return { maintenant: E(null, n, finPrec, n.debut), ensuite: E(n, L[k + 1] || null, n.debut, n.fin) };   /* pause */
+    const sec = ms => Math.round(ms / 1000), GRIS = "#C5CCD8", COURT = 15 * 6e4;
+    const heure = ms => { const [h, m] = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(ms)).split(":");
+      return Number(h) + " h" + (m === "00" ? "" : " " + m); };
+    const mot = (nom, presta) => ({ nom, prenom: nom, presta, couleur: GRIS });
+    const puis = x => { const q = qui(x); return "puis " + (q.nom === "Ta cliente" ? "ta cliente" : q.prenom); };
+    /* le temps entre deux clientes, coupé en morceaux « Pause », « Bloqué » et « Libre » ; un petit bout libre (moins de 15 min) collé à une pause en fait partie */
+    const morceaux = (a, b) => {
+      const M = []; let c = a;
+      (T || []).slice().sort((x, y) => x.debut - y.debut).forEach(x => {
+        let d = Math.max(x.debut, c); const f = Math.min(x.fin, b); if (f - d < 5 * 6e4) return;
+        if (d - c >= COURT) M.push({ mot: "Libre", debut: c, fin: d }); else d = c;
+        M.push({ mot: x.mot, debut: d, fin: f }); c = f; });
+      if (!M.length || b - c >= COURT) M.push({ mot: "Libre", debut: c, fin: b }); else M[M.length - 1].fin = b;
+      return M; };
+    /* à droite de la carte : ce qui commence quand l'étape finit. m = le morceau, n = la cliente suivante */
+    const annonce = (m, n) => m.mot === "Libre" ? Object.assign({}, qui(n), { presta: "à " + heure(n.debut) }) : mot(m.mot, puis(n));
+    const E = (gauche, droite, debut, fin) => ({ gauche, droite, debut: sec(debut), fin: sec(fin) });
+    /* 22/12 : une cliente encaissée (« C'est fini ») ou absente n'est plus au salon, mais la journée a commencé : la carte reste allumée */
+    const A = L.filter(x => !x.passee);
+    const etat = t => {
+      if (!L.length || t < L[0].debut) return null;                   /* avant la 1re cliente : rien */
+      const i = A.findIndex(x => x.debut <= t && t < x.fin);
+      if (i >= 0) {                                                    /* une cliente est au salon */
+        const c = A[i], n = A[i + 1] || null;
+        return E(qui(c), !n ? null : n.debut > c.fin ? annonce(morceaux(c.fin, n.debut)[0], n) : qui(n), c.debut, c.fin);
+      }
+      const k = A.findIndex(x => x.debut > t);
+      if (k < 0) return null;                                          /* après la dernière : rien */
+      const n = A[k], av = L.filter(x => x.debut <= t), a = Math.max(...av.map(x => x.fin));
+      /* encaissée avant l'heure et la suivante collée : pas de trou à montrer, on part du début de celle qui est finie */
+      const M = morceaux(a < n.debut ? a : av[av.length - 1].debut, n.debut);
+      const j = M.findIndex(x => t < x.fin), m = M[j], s = M[j + 1];
+      /* sa pause (Marie, 22/12 : « il faut vraiment qu'elle souffle ») : pause: true = la carte calme, « Pause » en grand et « Anna arrive à
+         16 h 45 », sans compte à rebours (dessin de l'iPhone, prochain dépôt) ; d'ici là l'iPhone écrit « Pause, encore 2h 40min, Anna » */
+      if (m.mot === "Pause") return Object.assign(E(mot("Pause", ""), qui(n), m.debut, n.debut), { pause: true });
+      return E(mot(m.mot, ""), s ? annonce(s, n) : qui(n), m.debut, m.fin);
+    };
+    const maintenant = etat(t);
+    return maintenant && { maintenant, ensuite: etat(maintenant.fin * 1000) };
   }
 
   /* ---------- envoyer à l'iPhone (seulement quand ça change) ---------- */
@@ -94,7 +139,7 @@
   async function maj() {
     if (!natif() || ABSENT || OCCUPE) return;
     const P = outil(); if (!P) { dire("absent", "Carte de l'écran verrouillé : outil absent de l'appli"); return; }
-    const s = S_(), e = s && s.user ? etapes(journee(new Date()), Date.now()) : null;
+    const s = S_(), e = s && s.user ? etapes(journee(new Date()), Date.now(), null, trous(new Date())) : null;
     const json = e ? JSON.stringify(e) : "";
     if (json === DERNIER) return;
     OCCUPE = true;
@@ -104,7 +149,7 @@
         const comment = String((r && r.comment) || "");
         if (/sactiv/i.test(comment)) dire("coupee", "Pour voir ta cliente sur l'écran verrouillé : Réglages › Loginail › Activités en direct");
         else if (r && r.montre === false) dire("refus", "Carte de l'écran verrouillé : " + (comment || "refusée"));
-        else { const q = e.maintenant.gauche || e.maintenant.droite; dire("ok", (q ? q.nom : "Ta journée") + " est sur ton écran verrouillé"); }
+        else { const q = [e.maintenant.gauche, e.maintenant.droite].find(x => x && !/^(Pause|Libre|Bloqué)$/.test(x.nom)); dire("ok", (q ? q.nom : "Ta journée") + " est sur ton écran verrouillé"); }
       } else await P.arreter();
       DERNIER = json;
     } catch (err) {
@@ -159,5 +204,5 @@
   document.addEventListener("visibilitychange", go);   /* effacée en glissant : elle revient seulement à l'étape suivante (comme la maquette) */
   setInterval(() => { if (!document.hidden) go(); }, 30000);
   setTimeout(go, 1500); setTimeout(go, 6000);
-  window.__prochaineCliente = { etapes, journee, cliente, maj, relie, couleurs };
+  window.__prochaineCliente = { etapes, journee, trous, cliente, maj, relie, couleurs };
 })();

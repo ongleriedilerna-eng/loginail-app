@@ -28,6 +28,12 @@
 #E .ar-ok .btn{height:46px;margin:8px 0 4px;font-size:14.5px;width:100%}
 #E .ar-voir{display:block;margin:10px auto 0;border:0;background:none;font:inherit;font-size:13px;color:var(--v-doux,#6B625C);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #E .ar-note{margin:12px 4px 0;font-size:12px;line-height:1.4;color:#8A817A;text-align:center}
+/* 22/12 (Marie : « j'ai cliqué sur 13h15 et puis 13h30, ça fait petit, grand, à cause des ajouts rapides ») : les deux phrases (la date prévue, « Pas assez de place »)
+   sont posées l'une sur l'autre, une seule se voit (pareil pour « Camille mardi à 13h15 », les 4 quarts d'heure) → la carte garde la hauteur de la plus longue, quelle que soit l'heure touchée */
+#E :is(.ar-c .tx,.ar-ok) .ar-q{display:grid}
+#E :is(.ar-c .tx,.ar-ok) .ar-q>i{grid-area:1/1;font-style:normal;min-width:0}
+#E :is(.ar-c .tx,.ar-ok) .ar-q>i[aria-hidden]{visibility:hidden}
+#E .ar-ok .btn[disabled]{opacity:.5}
 @media (prefers-reduced-motion:reduce){#E .ar-ok,#E .ar-c .plus{transition:none}}`;
   document.head.appendChild(st);
 
@@ -68,18 +74,19 @@
   const debutDe = m => { const d = new Date(S.jour); d.setHours(0, m, 0, 0); return d; };
 
   function bloc() {
-    const m = minute(); if (m == null) return "";
+    const m = minute(); if (m == null) return ""; const base = Math.floor(m / 60) * 60;
     const vus = tous ? L : L.slice(0, MONTRE);
     return `<div class="ar-t"><b>Ajout rapide</b><small>elles devraient revenir</small></div><div class="ar">${vus.map((x, i) => {
       const deb = debutDe(m), fin = new Date(+deb + x.dur * 60000), ok = libre(deb, fin), p = prixDe(x.der.prix), titre = x.der.titre || titreRdv(x.der) || ((S.prestations || []).find(p => p.id === x.der.prestation_id) || {}).nom || "Comme d’habitude";
       return `<div><button type="button" class="ar-c${ouvert === i ? " on" : ""}${ok ? "" : " non"}" data-ar="${i}" aria-expanded="${ouvert === i}"><span class="av">${esc(String(x.c.prenom || nomCli(x.c) || "?").charAt(0).toUpperCase())}</span>
-        <span class="tx"><b>${esc(nomCli(x.c))}</b><span>${ok ? quand(x) : `Pas assez de place : il lui faut ${du(x.dur)}`}</span><span>${esc(titre)} · ${rythme(x.ry)}</span></span><span class="plus" aria-hidden="true">+</span></button>
-        <div class="ar-ok${ouvert === i ? " on" : ""}"><div><p>${esc(x.c.prenom || nomCli(x.c))} ${esc(JOURS[(S.jour.getDay() + 6) % 7].toLowerCase())} à <b>${hC(m)}</b> · ${esc(titre)}<br>${hC(m)} – ${hC(m + x.dur)}${p == null ? "" : " · " + euros(p)}</p>
-        ${ok ? `<button type="button" class="btn" data-ar-ok="${i}"${ouvert === i ? "" : ' tabindex="-1" aria-hidden="true"'}>Ajouter ${esc(x.c.prenom || nomCli(x.c))} à ${hC(m)}</button>` : ""}</div></div></div>`; }).join("")}</div>
+        <span class="tx"><b>${esc(nomCli(x.c))}</b><span class="ar-q"><i${ok ? "" : ' aria-hidden="true"'}>${quand(x)}</i><i${ok ? ' aria-hidden="true"' : ""}>Pas assez de place : il lui faut ${du(x.dur)}</i></span><span>${esc(titre)} · ${rythme(x.ry)}</span></span><span class="plus" aria-hidden="true">+</span></button>
+        <div class="ar-ok${ouvert === i ? " on" : ""}"><div><p class="ar-q">${[0, 15, 30, 45].map(q => base + q).concat((m - base) % 15 ? m : []).map(n => `<i${n === m ? "" : ' aria-hidden="true"'}>${esc(x.c.prenom || nomCli(x.c))} ${esc(JOURS[(S.jour.getDay() + 6) % 7].toLowerCase())} à <b>${hC(n)}</b> · ${esc(titre)}<br>${hC(n)} – ${hC(n + x.dur)}${p == null ? "" : " · " + euros(p)}</i>`).join("")}</p>
+        ${ok ? `<button type="button" class="btn" data-ar-ok="${i}"${ouvert === i ? "" : ' tabindex="-1" aria-hidden="true"'}>Ajouter ${esc(x.c.prenom || nomCli(x.c))} à ${hC(m)}</button>` : `<button type="button" class="btn" disabled>Pas assez de place à ${hC(m)}</button>`}</div></div></div>`; }).join("")}</div>
       ${!tous && L.length > MONTRE ? `<button type="button" class="ar-voir" data-ar-tous>Voir les autres</button>` : ""}
       <div class="ar-note">D’après le rythme de chaque cliente. Celles qui ont déjà un rendez-vous ne sont pas proposées.</div>`;
   }
-  const redessine = () => { const z = E.querySelector(".fc .ar-z"); if (z) z.innerHTML = bloc(); };
+  /* 22/12 : la rangée de clientes reste où elle l'avait glissée (avant, elle revenait à la 1re à chaque heure touchée) */
+  const redessine = () => { const z = E.querySelector(".fc .ar-z"); if (!z) return; const a = z.querySelector(".ar"), x = a ? a.scrollLeft : 0; z.innerHTML = bloc(); const b = z.querySelector(".ar"); if (b && x) b.scrollLeft = x; };
 
   /* la fenêtre « 10h · Nouveau rendez-vous · Bloquer » vient de s'ouvrir : on ajoute la liste dessous */
   new MutationObserver(() => {
