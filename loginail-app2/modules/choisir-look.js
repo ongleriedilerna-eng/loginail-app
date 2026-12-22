@@ -737,17 +737,19 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
     const demande = () => { if (!dem) dem = requestAnimationFrame(tour); };
     const prepare = r => { r._bande = 1;
       /* pendant qu'un redessin est demandé (des looks viennent d'arriver ou de partir), la liste des cases n'est plus juste : on attend lui */
-      r.addEventListener("scroll", () => { if (!dem) peint(r); }, { passive: true });
+      r.addEventListener("scroll", () => { if (!dem || !r._t || r._t.length === r.children.length) peint(r); }, { passive: true });
       ["touchstart", "wheel"].forEach(t => r.addEventListener(t, () => arrete(r), { passive: true }));
       try { new ResizeObserver(demande).observe(r); } catch (e) {}
       souris(r); };
     function tour() { dem = 0;
       document.querySelectorAll('#E .vue[data-p="si"] .cl-look .cl-rang').forEach(r => { if (!r._bande) prepare(r);
         const w = r.clientWidth, w0 = r._w || 0; r._w = w; if (!w) return;
-        const el = r._el; mesure(r); if (!r._t.length) return;
+        const el = r._el, avant = r._t; mesure(r); if (!r._t.length) return;
+        /* la liste des cases a-t-elle changé ? (une image posée dans une case, ce n'est PAS un look en plus) */
+        const change = !avant || avant.length !== r._t.length || avant.some((t, k) => t !== r._t[k]);
         if (!w0) {   /* la 1re fois, et à chaque retour sur Mon site : « Mon look » au milieu, sans cran */
           arrete(r); const i = r._t.findIndex(t => t.dataset.cl === "sur"); r._muet = performance.now() + 500; r._i = null; if (i >= 0) r.scrollLeft = place(i); }
-        else if (el && !r._anim) {   /* un look ajouté ou enlevé avant celui du milieu : celui du milieu reste au milieu, sans cran */
+        else if (change && el && !r._anim) {   /* un look ajouté ou enlevé avant celui du milieu : celui du milieu reste au milieu, sans cran */
           const i = r._t.indexOf(el);
           if (i >= 0) { r._i = i; if (Math.abs(r.scrollLeft - place(i)) > B_PAS / 2) r.scrollLeft = place(i); }
           else r._muet = performance.now() + 300; }
