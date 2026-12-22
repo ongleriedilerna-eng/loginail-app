@@ -1,9 +1,10 @@
 /* ===== 15/12 (D295, Marie : « on lit pas de suite ce que c'est » pour « prévus demain » / « fin de journée », puis « Oui, c'est bon ») =====
    L'ACCUEIL SE LIT DANS L'ORDRE DU TEMPS, EN PARTIES TITRÉES. Maquette qui fait foi : maquettes/accueil-moments-1512/index.html.
    1 · le haut : « LUNDI » petit au-dessus, « 14 décembre » en gros (la cloche et les ronds restent à droite)
-   2 · « En ce moment » (seulement si une cliente est au salon) : point vert, nom, prestation, « encore 40 min », barre qui avance, heures dessous
-   3 · « Ensuite » + « dans 1 h 10 » : l'heure en gros, la cliente, Appeler / Message (plus de rond « 15 h 24 »)
-   4 · « Aujourd'hui » : « 4 clientes » (en journée « 2 sur 4 »), « à encaisser » (après encaissement « encaissés »), « tu finis » + la frise de la journée
+   22/12 (Marie : « il faut qu'on le mette en premier et qu'ensuite on mette le 16 h 45, arrive dans 1 heure ») : « Aujourd'hui » passe TOUT EN HAUT, à la même place toute la journée
+   2 · « Aujourd'hui » : « 4 clientes » (en journée « 2 sur 4 »), « à encaisser » (après encaissement « encaissés »), « tu finis » + la frise de la journée
+   3 · « En ce moment » (seulement si une cliente est au salon) : point vert, nom, prestation, « encore 40 min », barre qui avance, heures dessous
+   4 · « Ensuite » + « dans 1 h 10 » : l'heure en gros, la cliente, Appeler / Message (plus de rond « 15 h 24 »)
    5 · le soir (plus personne aujourd'hui) : « Journée finie » (bilan), puis « Demain » (ou le jour : « Jeudi ») avec sa 1re cliente et ses 3 chiffres
    6 · « À faire » : les cartes du bas (Bravo, Une place pour…, mois fermé, URSSAF) deviennent des lignes de la liste (icône carrée, titre, phrase, ›)
    Aucun trait jaune (D294). Couleurs de l'appli (--n9-…). Chargé EN DERNIER : il a le dernier mot sur l'Accueil (après rappel-sms.js, qui
@@ -107,14 +108,15 @@
     const reste = auj.some(r => new Date(r.fin) > now && r.statut === "prevu");
     const jourD = d => d.toISOString();
     let h = "", autreJour = false;
+    if (reste) {   /* 22/12 (Marie) : la journée d'abord, puis la cliente au salon et la suivante */
+      h += sec("Aujourd’hui") + `<div class="ap-carte ap-tap" data-ap-jour="${jourD(minuit(now))}" role="button" aria-label="Voir aujourd’hui dans le planning"><div class="ap-res">${chiffres(auj, now)}</div>${frise(auj, now)}</div>`;
+    }
     if (ici) { const d = new Date(ici.debut), f = new Date(ici.fin), p = Math.max(0, Math.min(1, (now - d) / Math.max(60000, f - d)));
       h += sec("En ce moment") + `<div class="ap-carte ap-tap" data-rdv="${esc(ici.id)}"><div class="ap-live"><span class="ap-point" aria-hidden="true"></span><div class="ap-qui"><b>${esc(nomRdv(ici))}</b><small>${esc(presta(titreRdv(ici)))}</small></div><div class="ap-reste">encore<br><b>${duree((f - now) / 60000)}</b></div></div>
         <div class="ap-barre" role="progressbar" aria-valuenow="${Math.round(p * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${(p * 100).toFixed(1)}%"></i></div><div class="ap-h2"><span>${hFr(d)}</span><span>${hFr(f)}</span></div></div>`; }
     if (proch) { const d = new Date(proch.debut);
       h += sec("Ensuite") + `<div class="ap-carte ap-tap" data-rdv="${esc(proch.id)}"><div class="ap-quand ap-quand-min"><span class="ap-h">${hFr(d)}</span>${minuteur(d, now)}</div>${cliente(proch)}${boutons(proch)}</div>`; }
-    if (auj.length && reste) {
-      h += sec("Aujourd’hui") + `<div class="ap-carte ap-tap" data-ap-jour="${jourD(minuit(now))}" role="button" aria-label="Voir aujourd’hui dans le planning"><div class="ap-res">${chiffres(auj, now)}</div>${frise(auj, now)}</div>`;
-    } else {
+    if (!reste) {
       if (auj.length) { const soir = now.getHours() >= 17;
         h += `<div class="ap-carte ap-tap ap-fini-c" data-ap-recap="fini" data-ap-d="${jourD(minuit(now))}" role="button" tabindex="0" aria-label="Voir le bilan de ma journée"><div class="ap-fini"><span class="ap-coche" aria-hidden="true">${IC.coche.replace('width="18" height="18"', 'width="22" height="22"').replace('stroke-width="1.8"', 'stroke-width="2.4"')}</span><div><b>Journée finie</b><small>${soir ? "Bonne soirée" : "Plus de cliente aujourd’hui"}</small></div><span class="ap-vers" aria-hidden="true">${CHEV}</span></div><div class="ap-res">${chiffres(auj, now, true)}</div></div>`; }
       else { const ferme = !horaires(now) && ((S.site && S.site.donnees && S.site.donnees.horaires) || []).length > 0; h += sec("Aujourd’hui") + `<div class="ap-carte ap-vide">${ferme ? "<b>Salon fermé aujourd’hui</b><small>Profite de ta journée</small>" : "<b>Pas de cliente aujourd’hui</b><small>Une cliente appelle ? Note-la ici.</small>"}<button class="ap-btn plein ap-ajout" data-a="nouveau">Ajouter un rendez-vous</button></div>`; }
