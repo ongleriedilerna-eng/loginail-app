@@ -235,7 +235,9 @@
   }
   if (!document.getElementById("ac-pp-css")) { const st = document.createElement("style"); st.id = "ac-pp-css";
     st.textContent = `.ac-pp{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 11px;border-radius:999px;font-size:13px;font-weight:500;background:#FFF1DC;color:#8A5300}
-      .ac-pp.ok{background:#E2F5EA;color:#1D6B3F}`; document.head.appendChild(st); }
+      .ac-pp.ok{background:#E2F5EA;color:#1D6B3F}
+      /* la case où elle écrit : comme sur l'iPhone, pas de cadre ajouté (sur ordinateur, le navigateur posait son trait orange : D294, jamais de jaune) */
+      html body #E .fc [data-ac-i], html body #E .fc [data-ac-i]:focus{outline:none}`; document.head.appendChild(st); }
 
   /* appelé par feuilleRdv (app2.js) */
   window.LOGI_ACOMPTE = {
