@@ -62,7 +62,7 @@ html.v9 #E .v9-val{font:400 15px Jost,sans-serif;color:var(--n9-gris);flex:none}
 html.v9 #E .v9-chev{color:#B4BDCA;flex:none;display:grid}
 html.v9 #E .v9-agir{flex:none;border:0;background:var(--n9-past);color:var(--n9-bleu);font:500 15px Jost,sans-serif;border-radius:16px;padding:7px 14px;cursor:pointer;text-decoration:none;transition:transform .12s ease-out}
 html.v9 #E .v9-agir:active{transform:scale(.94)}
-html.v9 #E .v9-enl{position:absolute;top:0;bottom:0;right:0;width:96px;border:0;background:#E5484D;color:#fff;font:500 15px Jost,sans-serif;cursor:pointer;visibility:hidden}
+html.v9 #E .v9-enl{position:absolute;border:0;font:inherit;cursor:pointer;visibility:hidden}
 html.v9 #E .v9-r.ouvre .v9-enl{visibility:visible}
 html.v9 #E .v9-r .v9-cache{display:none!important}
 html.v9 #E .v9-astuce{font:400 13px Jost,sans-serif;color:var(--n9-gris);padding:8px 8px 0}
@@ -539,8 +539,6 @@ html.v9 body #E .pro-carte.v9-plus.pcc .pro-b:active{transform:scale(.97)!import
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-v9]"); if (!b || !E.contains(b)) return;
     const k = b.dataset.v9;
-    if (k === "enlever") { e.stopPropagation(); const r = b.closest(".v9-r"), x = r && r.querySelector(".v9-cache"); if (x) { r.style.height = r.offsetHeight + "px"; r.offsetHeight; r.style.transition = "height .3s cubic-bezier(.2,.9,.3,1),opacity .2s"; r.style.height = "0px"; r.style.opacity = "0"; setTimeout(() => x.click(), 280); } return; }
-    if (b.closest(".v9-r.ouvre")) { e.stopPropagation(); ferme9(b.closest(".v9-r")); return; }
     if (k === "avis") { ouvre(`<h3>Demande des avis Google</h3><div class="avg v9-avis">${AVIS}</div>`); return; }
     if (k === "demain") { const d = new Date(b.dataset.d), L = lundiDe(d); S.jour = d; S.onglet = "ag"; if (+L !== +S.lundi) { S.lundi = L; chargeSemaine().then(() => rendu()).catch(console.warn); } rendu(); const v = E.querySelector(".vue.on"); if (v) v.scrollTop = 0; return; }
     if (k === "dispos") { menuDispos(b); return; }
@@ -564,31 +562,7 @@ html.v9 body #E .pro-carte.v9-plus.pcc .pro-b:active{transform:scale(.97)!import
     }, 320);
   }, true);
 
-  /* ---------- glisser une ligne de « À faire » vers la gauche pour l'enlever (suit le doigt, s'ouvre ou se referme selon l'élan) ---------- */
-  const OUV = -96; let G = null;
-  const ferme9 = r => { const a = r.querySelector(".v9-av"); a.style.transition = ""; a.style.transform = ""; setTimeout(() => r.classList.remove("ouvre"), 320); };
-  E.addEventListener("pointerdown", e => {
-    const a = e.target.closest && e.target.closest("[data-v9-glisse] .v9-r[data-v9x] .v9-av"); if (!a || e.button) return;
-    document.querySelectorAll("#E .v9-r.ouvre").forEach(r => { if (!r.contains(a)) ferme9(r); });
-    const r = a.parentNode, x0 = r.classList.contains("ouvre") ? OUV : 0;
-    G = { a, r, x: e.clientX, y: e.clientY, x0, dx: x0, sens: 0, h: [[e.clientX, e.timeStamp]] };
-  }, { passive: true });
-  E.addEventListener("pointermove", e => {
-    if (!G) return; const dx = e.clientX - G.x, dy = e.clientY - G.y;
-    if (!G.sens) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; G.sens = Math.abs(dx) > Math.abs(dy) ? "x" : "y"; if (G.sens === "x") { try { G.a.setPointerCapture(e.pointerId); } catch (x) {} G.r.classList.add("ouvre"); G.a.style.transition = "none"; } }
-    if (G.sens !== "x") return;
-    let v = G.x0 + dx; if (v > 0) v = v * .25; if (v < OUV * 1.6) v = OUV * 1.6 + (v - OUV * 1.6) * .25;   /* un peu de résistance aux bords */
-    G.dx = v; G.a.style.transform = `translateX(${v}px)`; G.h.push([e.clientX, e.timeStamp]); if (G.h.length > 5) G.h.shift();
-  }, { passive: true });
-  const lache = () => {
-    if (!G) return; const g = G; G = null; if (g.sens !== "x") return;
-    const [p0, p1] = [g.h[0], g.h[g.h.length - 1]], vit = p1[1] > p0[1] ? (p1[0] - p0[0]) / (p1[1] - p0[1]) * 1000 : 0;
-    const fin = g.dx + (vit / 1000) * .99 / (1 - .99);   /* là où l'élan l'emmène */
-    g.a.style.transition = ""; const ouvert = fin < OUV / 2;
-    g.a.style.transform = ouvert ? `translateX(${OUV}px)` : ""; if (!ouvert) setTimeout(() => g.r.classList.remove("ouvre"), 320);
-    const mange = ev => { ev.stopPropagation(); ev.preventDefault(); }; g.a.addEventListener("click", mange, { capture: true, once: true }); setTimeout(() => g.a.removeEventListener("click", mange, { capture: true }), 50);
-  };
-  E.addEventListener("pointerup", lache); E.addEventListener("pointercancel", lache);
+  /* glisser une ligne vers la gauche pour l'enlever : modules/glisse-supprimer.js (22/12) */
 
   /* ---------- Liste d'attente : « Proposer » (v9) ----------
      Sur chaque personne en attente : un bouton « Proposer » qui ouvre une fenêtre

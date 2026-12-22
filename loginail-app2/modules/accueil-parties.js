@@ -264,6 +264,13 @@ ${A} .ap-res.ap-trait{margin-top:16px;padding-top:14px;border-top:1px solid var(
 ${A} .ap .ap-num{margin-top:10px;border-radius:24px!important;box-shadow:0 1px 0 var(--n9-trait),0 14px 34px -26px rgba(28,43,75,.35)!important}
 /* la ligne s'aligne sur le dedans de la carte du dessus (18 px ; 16 px sur les petits écrans, comme la carte) : l'icône sous le rond de la cliente, « Ajouter » au bord des chiffres */
 @media (min-width:360px){${A} .ap .ap-num .v9-av{padding-left:18px;padding-right:18px}${A} .ap .ap-num .v9-r+.v9-r .v9-av::before{left:66px}}
+/* 22/12 (D418, Marie : « quand il manque un numéro, c'est important […] le mettre en foncé », puis « A, le carré foncé ») : « Le numéro de … » en foncé (la couleur foncée de l'appli choisie), « Ajouter » en blanc ; pareil dans la journée, quand la ligne est dans la liste « Demain » */
+html.v9 body #E#E#E .v9-r:has(>.v9-av[data-num-cli]),html.v9 body #E#E#E .v9-r:has(>.v9-av[data-num-cli])>.v9-av{background:var(--n9-nuit)!important}
+html.v9 body #E#E#E .v9-r:has(>.v9-av[data-num-cli]) .v9-tx b{color:#fff!important}
+html.v9 body #E#E#E .v9-r:has(>.v9-av[data-num-cli]) .v9-tx span{color:rgba(255,255,255,.82)!important}
+html.v9 body #E#E#E .v9-r:has(>.v9-av[data-num-cli]) .v9-ic{background:rgba(255,255,255,.16)!important;color:#fff!important}
+html.v9 body #E#E#E .v9-r:has(>.v9-av[data-num-cli]) .v9-agir{background:#fff!important;color:var(--n9-nuit)!important}
+html.v9 body #E#E#E .v9-r:has(>.v9-av[data-num-cli])+.v9-r:has(>.v9-av[data-num-cli])>.v9-av::before{border-top-color:rgba(255,255,255,.22)!important}
 /* 17/12 (D333) : le petit chevron › qui dit « touche-moi » à droite du titre de la carte (gris très clair) */
 ${A} .ap-vers{margin-left:auto;align-self:center;flex:none;display:flex;align-items:center;color:#B7C0CD}
 ${A} .ap-frise{position:relative;height:30px;border-radius:9px;background:var(--n9-past);margin:14px 0 6px}
