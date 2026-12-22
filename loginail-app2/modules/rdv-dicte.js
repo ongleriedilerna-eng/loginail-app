@@ -105,12 +105,55 @@
     R("pauses?(?=\\s+(?:am[ée]ricaine|capsules?|semi|vernis?|chablon|r[ée]sine|acrylique|polygel|french|compl[èe]te))", "pose");
     return T;
   }
+  /* 23/12 (Marie : « les mots en mode bref, du coup… faut vraiment que tout soit pris en compte ») : les mots de tous les jours, jamais un NOUVEAU prénom.
+     Une cliente déjà dans sa liste est toujours reconnue, même si elle s'appelle comme un de ces mots. */
+  const BANAL = new Set(("bref coup fait faits genre enfin bon bonne bien voila quoi truc machin chose choses style tiens tenez allez allo hop hein mdr carrement clairement franchement honnetement normalement justement voire peut-etre peut etre sinon sauf surtout seulement juste presque environ pile exactement plutot pardon desole desolee merci plait plaît svp revoir salut coucou attends attend attendez minute minutes seconde secondes euros euro balles " +
+    "je j tu il ils elles nous moi toi lui leur leurs me m te t se ce c cet cette ces ca cela ceci qu que qui quoi dont ou mon ma mes ton ta tes son sa ses notre votre vos nos s'il s'appelle appelle appellera t'as t'es n n'a n'est pas plus moins tres trop peu beaucoup tout tous toute toutes rien aucun aucune autre autres meme memes pareil idem " +
+    "suis es sont etait etaient sera seront serait as avons avez ont avait aura auront aurait vais vas va vont allait aller fais font faite faites fera ferai viennent viendra viendrait venir venait passe passera passer veulent veux vouloir voulait peux pouvoir pourra pourrait doit dois doivent devait crois pense penses sais sait savoir vois voit voir regarde regarder dis dit dire disait mettre met mettra ajouter rajouter marque marquer inscris inscrire bloque reserve reserver reserves prend prends prendre prendra prevu prevue prevoir confirme confirmer annule annuler efface effacer supprime supprimer change changer decale decaler deplace rappelle rappeler revient revenir reviendra recommence commence commencer commencera finit fini finir termine arrive arriver arrivera reste rester garde donne parle ecoute oublie oublier trompe trompee cherche demande faudra faudrait paye payee payer paie regle reglee doit " +
+    "nouvelle nouveau nouvelles ancienne ancien habituelle habituee reguliere premiere premier deuxieme troisieme derniere dernier petite petit grande grand jeune vieille dame fille femme copine amie ami soeur mere maman pere papa frere cousine tante niece belle-soeur belle-mere voisine collegue patronne fiancee mariee enceinte personne personnes gens client clients " +
+    "jour jours mois an ans annee semaines weekend week-end lendemain veille midi minuit aprem apres-midi apres apres-demain avant pendant depuis vers entre jusque dans dedans dehors chez sous contre sans comme car mais donc or ni si parce puisque quand lorsque alors ainsi aussi toujours jamais souvent parfois deja maintenant tard tot heure demi demie quart quarts fois tour debut milieu fin " +
+    "dure duree durera long longue court courte rapide vite couleur couleurs rouge bleu bleue vert verte noir noire blanc blanche nude beige dore doree argent paillettes paillette deco decoration motif motifs forme carre carree amande ballerine longueur casse cassee reparation reparer cadeau carte acompte message telephone numero portable adresse mail insta instagram photo " +
+    "dejeuner mange manger repas dentiste medecin docteur ecole courses conge conges vacances ferme fermee fermer repos perso libre rendez-vous rendezvous planning agenda journee matinee soiree prestation prestations service seance un deux trois quatre cinq six sept huit neuf dix onze douze vingt trente quarante cinquante en y au du des d'accord accord ok okay ouais ouai nan nickel parfait super top cool").split(" "));
+  const banal = w => BANAL.has(w) || VIDES.has(w) || JAMAIS_NOM.has(w) || w.split(/['-]/).filter(Boolean).every(x => x.length < 2 || BANAL.has(x) || VIDES.has(x));
   /* jamais un prénom */
   const JAMAIS_NOM = new Set("pose poses pause pauses gel gels remplissage depose semi permanent vernis french gainage polygel capsules capsule chablon resine acrylique ongle ongles mains pieds main pied beaute manucure".split(" "));
+  const jm = d => " " + d.getDate() + "/" + (d.getMonth() + 1) + " ";
+  function semaine(w, k) { const t = j0(), lun = plusJ(t, -((t.getDay() + 6) % 7)); return plusJ(lun, 7 * k + (w + 6) % 7); }   /* le jour w, k semaines après celle-ci */
+  /* « lundi non mardi », « 9 h, enfin non, plutôt 10 h », « Léa non pardon Emma » : c'est la 2e qui compte */
+  function corrige(T) {
+    const RC = new RegExp("[,\\s]+(?:(?:euh|enfin|attends?|ah|mais|oh)[,\\s]+)*(?:non|pardon|plut[oô]t|je\\s+me\\s+(?:suis\\s+)?tromp[ée]e?s?)(?:[,\\s]+(?:non|pardon|plut[oô]t|euh|enfin|c['’]est|c['’][ée]tait|je\\s+me\\s+(?:suis\\s+)?tromp[ée]e?s?|[àa]|le|vers|plus))*[,\\s]+(?=[\\p{L}\\d])", "iu");
+    return T.split("\n").map(l => { for (let k = 0; k < 6; k++) {
+      const m = RC.exec(l); if (!m) break; let av = l.slice(0, m.index), ap = l.slice(m.index + m[0].length); const na = sansAccent(av), np = sansAccent(ap), mk = marqueurs(np)[0], A = marqueurs(na);
+      const ote = x => { av = av.slice(0, x.a) + " " + av.slice(x.b); };
+      if (mk && !np.slice(0, mk.a).trim()) { const x = A.filter(y => (y.m == null) === (mk.m == null)).pop(); if (x) ote(x); }
+      else { const w = mots(ap, np)[0]; if (w) { const tk = prestasDispo().flatMap(p => sansAccent(p.nom).split(/[^a-z0-9]+/).filter(x => x.length > 2 && !VIDES.has(x))), pr = x => tk.some(y => proche(x, y)), dA = A.length ? A[A.length - 1].b : 0;
+        const vieux = mots(av, na).filter(x => pr(w.n) ? x.p >= dA && pr(x.n) : !banal(w.n) && !banal(x.n) && !pr(x.n) && !JOURS.includes(x.n) && !MOISN.some(y => x.n.startsWith(y)));
+        (pr(w.n) ? vieux : vieux.slice(-2)).reverse().forEach(x => { av = av.slice(0, x.p) + " ".repeat(x.o.length) + av.slice(x.p + x.o.length); }); } }
+      l = av + " " + ap; } return l; }).join("\n");
+  }
   function prepare(T) {
     T = metier(T);
     const R = (re, f) => { T = T.replace(new RegExp(re, "giu"), f); };
-    R("apr[èe]s[- ]midi", "aprem");   /* sinon « midi » y est lu comme 12 h */
+    const NB = "(?:\\d{1,3}|" + NUMW + ")", nb = x => /^\d+$/.test(x) ? +x : enChiffre(x);
+    /* ce qui n'est ni un jour ni une heure : téléphone, prix, durée, « tous les lundis » */
+    R("(?:\\+33|0)\\s?[1-9](?:[\\s.-]?\\d{2}){4}(?!\\d)", " ");
+    R(B + NB + "\\s*(?:minutes?|mn|min|euros?|€|balles)" + "(?![\\p{L}])", " ");
+    R(B + "(?:une?\\s+)?(?:petite\\s+)?(?:demi[- ]heure|quart\\s+d['’]heure)" + F + "|" + B + "(?:trois|3)\\s+quarts?\\s+d['’]heure", " ");
+    R(B + "(?:pendant|[çc]a\\s+(?:dure|prend|va\\s+durer)|dure(?:ra)?|dur[ée]e(?:\\s+de)?|compte|pr[ée]vois)\\s+(?:[àa]\\s+peu\\s+pr[èe]s\\s+|environ\\s+)?" + NB + "\\s*(?:heures?|h)" + F + "(?:\\s*\\d{2}(?!\\d)|\\s+et\\s+(?:demie?|quart)|\\s+" + NUMW + F + ")?", " ");
+    R(B + "tou(?:s|tes)\\s+les\\s+(?:(?:" + NB + ")\\s+)?(?:" + JOURSX + "|semaines?|mois|jours?)s?" + F, " ");
+    R(B + "apr[èe]s[- ]demain" + F, "après-demain");
+    /* « dans 3 jours », « dans deux semaines lundi », « lundi dans deux semaines », « mardi en huit », « jeudi de la semaine prochaine » */
+    const W = x => JOURS.indexOf(sansAccent(x));
+    R(B + "dans\\s+(" + NB + ")\\s+jours?" + F, (m, x) => jm(plusJ(j0(), nb(x))));
+    R(B + "dans\\s+(" + NB + ")\\s+semaines?[,\\s]+(?:le\\s+)?(" + JOURSX + ")" + F, (m, x, w) => jm(semaine(W(w), nb(x))));
+    R(B + "(" + JOURSX + ")\\s+dans\\s+(" + NB + ")\\s+semaines?" + F, (m, w, x) => jm(semaine(W(w), nb(x))));
+    R(B + "dans\\s+(" + NB + ")\\s+semaines?" + F, (m, x) => jm(plusJ(j0(), 7 * nb(x))));
+    R(B + "(" + JOURSX + ")\\s+en\\s+(huit|8|quinze|15)" + F, (m, w, x) => jm(plusJ(prochain(W(w)), /h|8/i.test(x) ? 7 : 14)));
+    R(B + "(" + JOURSX + ")\\s+(?:de\\s+)?(?:la\\s+)?semaine\\s+(?:prochaine|d['’]apr[èe]s|qui\\s+(?:vient|arrive))" + F, (m, w) => jm(semaine(W(w), 1)));
+    /* « la semaine prochaine, lundi…, mardi… » : tous les jours nommés ensuite, jusqu'à « cette semaine » */
+    const sp = new RegExp(B + "(?:la\\s+)?semaine\\s+(?:prochaine|d['’]apr[èe]s|qui\\s+(?:vient|arrive))[\\s,:.]+(?=(?:le\\s+)?(?:" + JOURSX + ")" + F + ")", "iu").exec(T);
+    if (sp) { const c = T.slice(sp.index + sp[0].length), z = c.search(/cette semaine/i), u = z < 0 ? c : c.slice(0, z); T = T.slice(0, sp.index) + u.replace(new RegExp(B + "(" + JOURSX + ")" + F + "(?!\\s+(?:\\d{1,2}(?!\\d)|" + NUMW + F + ")(?!\\s*(?:h|:|/)))", "giu"), (m, w) => jm(semaine(W(w), 1))) + (z < 0 ? "" : c.slice(z)); }
+    R("apr[èe]s[- ]midi|apr[èe]m" + F, "aprem");   /* sinon « midi » y est lu comme 12 h */
     /* « midi et demie », « midi quinze », « midi » */
     R(B + "midi" + F + "(?:\\s+et\\s+demie?|\\s+et\\s+quart|\\s+(" + NUMW + "))?", (m, x) => /demi/i.test(m) ? "12h30" : /quart/i.test(m) ? "12h15" : x ? "12h" + String(enChiffre(x)).padStart(2, "0") : "12h");
     /* « onze heures », « 11 heures », « 11 h » + « et demie / et quart / moins le quart / trente » */
@@ -118,16 +161,20 @@
       (m, h, x1, x2) => { const x = x1 || x2; let H = /^\d+$/.test(h) ? +h : enChiffre(h), M = 0; if (x) { const y = x.toLowerCase();
         if (/demi/.test(y)) M = 30; else if (/quart/.test(y) && /moins/.test(y)) { H -= 1; M = 45; } else if (/quart/.test(y)) M = 15;
         else if (/moins/.test(y)) { const k = y.replace(/moins\s+/, ""); H -= 1; M = 60 - (/^\d+$/.test(k) ? +k : enChiffre(k)); } else M = /^\d+$/.test(y) ? +y : enChiffre(y); }
+        if (x2 && !/quart|demi|moins/i.test(x2) && M % 5) return ` ${H % 24}h00 ${x2} `;   /* « 9 h une nouvelle » n'est pas 9 h 01 */
         return ` ${(H + 24) % 24}h${String(M).padStart(2, "0")} `; });
+    /* « à 9 Léa », « vers dix heures moins… » : l'heure dite sans « heure » */
+    R(B + "([àa]|vers)\\s+(\\d{1,2}|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|dix[- ]sept|dix[- ]huit|dix[- ]neuf)" + F + "(?!\\s*(?:h|:|/|%|\\d|heures?|" + MOISX + "|mains?|doigts?|ongles?|personnes?|jours?|semaines?))", (m, a, x) => { const h = nb(x); return h >= 7 && h <= 21 ? a + " " + h + "h00 " : m; });
     /* « 3 h de l'après-midi », « 8 h du soir », « 9 h du matin » */
-    R("(\\d{1,2})h(\\d{2})\\s+(?:de\\s+l['’]\\s*aprem|du\\s+soir|du\\s+matin)" + F, (m, h, x) => (/matin/i.test(m) || +h >= 12 ? h : +h + 12) + "h" + x + " ");
+    R("(\\d{1,2})h(\\d{2})\\s+(?:de\\s+l['’]\\s*aprem|du\\s+soir|du\\s+mat(?:in)?)" + F, (m, h, x) => (/mat(?:in)?$/i.test(m) || +h >= 12 ? h : +h + 12) + "h" + x + " ");
     /* « quatorze décembre » */
     R(B + "(" + NUMW + ")\\s+(" + MOISX + ")" + F, (m, x, mo) => enChiffre(x) + " " + mo);
     /* « lundi neuf », « le premier décembre », « le neuf » */
     R(B + "(" + JOURSX + "|le)\\s+(" + NUMW + ")" + F, (m, j, x) => j + " " + enChiffre(x));
     /* fautes de la dictée sur les prestations */
+    R("(aprem\\s+(?:(?:[àa]|vers)\\s+)?)([1-7])h", (m, a, h) => a + (+h + 12) + "h");
     R(B + "pauses?" + F, "pose"); R(B + "vsp" + F, "semi permanent"); R(B + "semi[- ]?perm" + F, "semi permanent");
-    return T;
+    return corrige(T);
   }
   function prochain(w) { const t = j0(); for (let k = 0; k < 7; k++) { const d = plusJ(t, k); if (d.getDay() === w) return d; } }
   function dateDe(num, mois) {   /* le prochain « num (mois) » à partir d'aujourd'hui */
@@ -169,16 +216,17 @@
     const L = []; let m; RX.lastIndex = 0;
     while ((m = RX.exec(n))) {
       const a = m.index, b = a + m[0].length;
-      if (m[1]) L.push({ a, b, jour: jourDe(m[1].split(/\s+/)[0], m[2] ? +m[2] : null, m[3] ? moisDe(m[3]) : null) });
+      if (m[1] && !m[2] && /^\s+prochain\b/.test(n.slice(b)) && JOURS.includes(m[1])) { const d = prochain(JOURS.indexOf(m[1])), e = semaine(d.getDay(), 1); L.push({ a, b, jour: +d === +e ? { d } : { d, choix: [d, e] } }); }   /* « jeudi prochain » dit un mardi : cette semaine ou la suivante ? on demande */
+      else if (m[1]) L.push({ a, b, jour: jourDe(m[1].split(/\s+/)[0], m[2] ? +m[2] : null, m[3] ? moisDe(m[3]) : null) });
       else if (m[4]) { const q = +m[5] >= 1 && +m[5] <= 12 ? dateQ(+m[4], +m[5] - 1) : null; if (q) L.push({ a, b, jour: q }); }
       else if (m[6]) { const q = dateQ(+m[6], m[7] ? moisDe(m[7]) : null); if (q) L.push({ a, b, jour: q }); }
       else if (m[8] != null) { const h = +m[8], mi = m[9] ? +m[9] : 0; if (h < 24 && mi < 60) L.push({ a, b, m: h * 60 + mi }); }
       else if (m[10]) { const q = dateQ(+m[10], moisDe(m[11])); if (q) L.push({ a, b, jour: q }); }
     }
     /* « de 14 h à 16 h », « entre 14 h et 16 h » : un seul rendez-vous, à 14 h */
-    return L.filter((k, i) => { const p = L[i - 1]; return !(p && k.m != null && p.m != null && k.m > p.m && /^\s*(?:a|et|-|jusqu'?a)\s*$/.test(n.slice(p.b, k.a)) && (/\b(?:de|entre)\s*$/.test(n.slice(0, p.a)) || /-/.test(n.slice(p.b, k.a)))); });
+    return L.filter((k, i) => { const p = L[i - 1]; return !(p && k.m != null && p.m != null && k.m > p.m && /^\s*(?:a|et|-|jusqu'? ?a)\s*$/.test(n.slice(p.b, k.a)) && (!/et/.test(n.slice(p.b, k.a)) ||/\b(?:de|entre)\s*$/.test(n.slice(0, p.a)) || /-/.test(n.slice(p.b, k.a)))); });
   }
-  const mots = (t, n) => { const r = []; const re = /[a-z][a-z'-]*/g; let x; while ((x = re.exec(n))) r.push({ n: x[0].replace(/^[ld]'/, ""), o: t.slice(x.index, x.index + x[0].length).replace(/^[ldLD]'/, "") }); return r; };
+  const mots = (t, n) => { const r = []; const re = /[a-z][a-z'-]*/g; let x; while ((x = re.exec(n))) { const e = /^[ld]'/.test(x[0]) ? 2 : 0; r.push({ n: x[0].slice(e), o: t.slice(x.index + e, x.index + x[0].length), p: x.index + e }); }; return r; };
   function ecart(a, b) {   /* nombre de lettres à changer pour passer de a à b (on s'arrête à 2) */
     if (Math.abs(a.length - b.length) > 1) return 2; const v = Array.from({ length: b.length + 1 }, (_, i) => i);
     for (let i = 1; i <= a.length; i++) { let p = v[0]; v[0] = i; for (let j = 1; j <= b.length; j++) { const t = v[j]; v[j] = Math.min(v[j] + 1, v[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } }
@@ -228,11 +276,14 @@
       const r = { jour: passe ? plusJ(sien.d, 7) : (sien && sien.d) || j0(), jourChoix: sien ? sien.choix : k.m >= 7 * 60 && k.m < mnt ? sansJour : null, m: k.m };   /* aucun jour dit et l'heure est passée : on demande */
       if (k.m >= 60 && k.m < 7 * 60) r.heureChoix = [k.m, k.m + 12 * 60];   /* « 2 h » : du matin ? sûrement 14 h, mais on demande */
       r.dit = (avant + " " + texte.slice(k.a, k.b) + " " + t).replace(/\s+/g, " ").trim();
+      r.ligne = n.slice(0, k.a).split("\n").length;
       R.push(comprend(r, avant + " " + t, avantN + " " + tn));
       avant = suite[0]; avantN = suite[1];
     }
+    /* « Léa 9 h remplissage 2 heures » : 2 heures, c'est la durée */
+    const seule = (r, i) => i > 0 && r.ligne === R[i - 1].ligne && r.m >= 60 && r.m <= 4 * 60 && !r.cli && !r.neuve && !r.cliChoix && !r.presta && !r.flou && !r.deux && (R[i - 1].cli || R[i - 1].neuve || R[i - 1].cliChoix);
     /* la même cliente, le même jour, à la même heure, dite 2 fois : une seule */
-    return R.filter((r, i) => !R.slice(0, i).some(x => +x.jour === +r.jour && x.m === r.m && x.cli && x.cli === r.cli));
+    return R.filter((r, i) => !seule(r, i)).filter((r, i, R) => !R.slice(0, i).some(x => +x.jour === +r.jour && x.m === r.m && x.cli && x.cli === r.cli));
   }
   function comprend(r, t, tn) {
     const W = mots(t, tn), P = prestasDispo(), pris = new Set();
@@ -243,6 +294,8 @@
     if (best) W.forEach((w, i) => { if (best.tk.some(x => proche(w.n, x))) pris.add(i); });
     /* « pose gel » tout court : première pose ou remplissage ? On ne devine pas, on lui demande */
     r.presta = best && !egal ? best.p : null; r.flou = !!(best && egal);
+    if (r.presta) { const large = /^(?:pose|gel|mains?|pieds?|ongles?|art)$/, dits = W.map((w, i) => i).filter(i => !pris.has(i) && !large.test(W[i].n)), p2 = P.filter(p => p !== best.p && sansAccent(p.nom).split(/[^a-z0-9]+/).some(x => x.length > 3 && !VIDES.has(x) && dits.some(i => W[i].n === x)));
+      if (p2.length) { r.deux = [best.p].concat(p2); r.presta = null; dits.forEach(i => { if (p2.some(p => sansAccent(p.nom).split(/[^a-z0-9]+/).includes(W[i].n))) pris.add(i); }); } }
     const reste = W.filter((w, i) => !pris.has(i) && !VIDES.has(w.n) && !JAMAIS_NOM.has(w.n) && w.n.length > 1);
     /* sa cliente : le prénom (une lettre de différence permise dès 4 lettres), le nom en plus départage */
     let top = [], ts = 0, surs = new Set();
@@ -250,9 +303,19 @@
       if (pn && reste.some(w => w.n === pn)) { s += 3; surs.add(c); } else if (pn && reste.some(w => memePrenom(w.n, pn))) { s += 2; if (reste.some(w => memePrenom(w.n, pn) && son(w.n) === son(pn))) surs.add(c); }
       if (s && nn && reste.some(w => w.n === nn || memePrenom(w.n, nn))) { s += 3; surs.add(c); }
       if (s > ts) { ts = s; top = [c]; } else if (s && s === ts) top.push(c); });
-    const nm = reste.filter(w => /^[a-z]/.test(w.n)).slice(0, 2).map(w => w.o.charAt(0).toUpperCase() + w.o.slice(1)).join(" ");
+    /* un nouveau prénom : le téléphone met une majuscule aux prénoms ; sinon, le 1er mot qui n'est pas un mot de tous les jours */
+    const libres = reste.filter(w => !banal(w.n)), maj = libres.filter(w => /^\p{Lu}\p{Ll}/u.test(w.o)), Q = maj.length ? maj : libres, G = [];
+    Q.forEach(w => { const g = G[G.length - 1], z = g && g[g.length - 1]; if (z && z.n === w.n) return; if (z && g.length < 2 && !t.slice(z.p + z.o.length, w.p).trim()) g.push(w); else G.push([w]); });
+    const bel = g => g.map(w => /^\p{Lu}+$/u.test(w.o) && w.o.length > 2 ? w.o.charAt(0) + w.o.slice(1).toLowerCase() : w.o.charAt(0).toUpperCase() + w.o.slice(1)).join(" ");
+    const nm = bel(G[0] || []);
+    if (top.length === 1 && surs.has(top[0]) && maj.length) {
+      const c = top[0], pn = sansAccent(c.prenom || "").split(/[\s-]+/)[0], nn = sansAccent(c.nom || ""), elle = w => memePrenom(w.n, pn) || (nn && memePrenom(w.n, nn)) || sansAccent((c.prenom || "") + " " + (c.nom || "")).split(/[\s-]+/).includes(w.n), ou = reste.find(w => memePrenom(w.n, pn));
+      const autre = G.find(g => g.some(w => !elle(w)));
+      if (autre && ou && /^\p{Ll}/u.test(ou.o)) { r.neuve = bel(autre); return r; }   /* « Léa veut du rose » : pas la cliente Rose */
+      if (autre) { r.cliChoix = top; r.entendu = bel(autre); return r; }   /* « Emma Dupont » alors qu'elle a Emma Petit, « Léa et Emma » : laquelle ? */
+    }
     if (top.length === 1 && surs.has(top[0])) r.cli = top[0];
-    else if (top.length && !top.some(c => surs.has(c))) { r.cliChoix = top; r.entendu = nm; }   /* ressemble à une cliente, sans être sûre */
+    else if (top.length && nm && !top.some(c => surs.has(c))) { r.cliChoix = top; r.entendu = nm; }   /* ressemble à une cliente, sans être sûre */
     else if (top.length > 1) r.cliChoix = top;   /* 2 Inès : laquelle ? */
     else r.neuve = nm || null;
     return r;
@@ -308,7 +371,7 @@
     const i = D.liste.indexOf(r), dt = doute(r), court = d => JOURS[d.getDay()] + " " + d.getDate();
     const qui = r.cli ? nomCli(r.cli) : r.cliChoix ? r.entendu || r.cliChoix[0].prenom || "" : (r.neuve || "Qui ?");
     const sous = dt === "jour" && r.jourChoix.passe ? "C’est déjà passé. Quel jour ?" : dt === "jour" ? `${court(r.jourChoix[0])} ou ${court(r.jourChoix[1])} ?` : dt === "heure" ? `${hx(r.heureChoix[0])} ou ${hx(r.heureChoix[1])} ?`
-      : dt === "cli" && r.entendu ? `C’est ${esc(nomCli(r.cliChoix[0]))} ?` : dt === "cli" ? `Laquelle ? Tu as ${r.cliChoix.length} ${esc(r.cliChoix[0].prenom || "")}` : dt === "nom" ? "Qui ?" : dt === "presta" ? "Quelle prestation ?" : esc(r.presta.nom);
+      : dt === "cli" && r.entendu ? `C’est ${esc(nomCli(r.cliChoix[0]))} ?` : dt === "cli" ? `Laquelle ? Tu as ${r.cliChoix.length} ${esc(r.cliChoix[0].prenom || "")}` : dt === "nom" ? "Qui ?" : dt === "presta" ? (r.deux ? "Tu en as dit 2 : laquelle ?" : "Quelle prestation ?") : esc(r.presta.nom);
     const ch = (attr, l, on) => `<div class="dc-ch">${l.map((x, k) => `<button data-${attr}="${k}" class="${on && on(x) ? "on" : ""}">${esc(x.t)}</button>`).join("")}</div>`;
     let x = "";
     if (D.ouvert === i) {
@@ -320,7 +383,7 @@
       /* la question en orange d'abord, avec seulement ce qui ressemble à ce qu'elle a dit (« pose gel » : première pose ou remplissage) */
       const mots = sansAccent(r.dit || "").split(/[^a-z]+/).filter(w => w.length > 3), toutes = prestasDispo(), pres = toutes.filter(p => sansAccent(p.nom).split(/[^a-z]+/).some(w => mots.includes(w)));
       const court = dt === "presta" && pres.length && pres.length < toutes.length && !D.toutes;
-      const xp = `<div class="lab2">${dt === "presta" ? "Quelle prestation ?" : "Prestation"}</div>` + ch("dc-p", (court ? pres : toutes).map(p => ({ t: p.nom, p })), y => y.p === r.presta) + (court ? '<button class="dv-aut" data-dc="toutes">Une autre prestation</button>' : "");
+      const xp = `<div class="lab2">${dt === "presta" ? (r.deux ? "Tu en as dit 2 : laquelle ?" : "Quelle prestation ?") : "Prestation"}</div>` + ch("dc-p", (court ? pres : toutes).map(p => ({ t: p.nom, p })), y => y.p === r.presta) + (court ? '<button class="dv-aut" data-dc="toutes">Une autre prestation</button>' : "");
       if (dt === "presta") x += xp;
       if (!r.cliChoix) x += `<div class="lab2">Cliente</div><input class="champ" id="dc-nom" value="${esc(r.cli ? nomCli(r.cli) : r.neuve || "")}" placeholder="Prénom et nom" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" style="margin:0"><div class="dc-ch dv-prop" id="dv-prop">${propose(r, "")}</div>`;
       if (!r.jourChoix && !r.heureChoix) x += `<div class="dv-pas"><span>Jour</span><button data-dc-dj="-1" aria-label="Un jour avant">−</button><b>${nomJour(r.jour)}</b><button data-dc-dj="1" aria-label="Un jour après">+</button></div><div class="dv-pas"><span>Heure</span><button data-dc-dh="-15" aria-label="Un quart d’heure avant">−</button><b>${hx(r.m)}</b><button data-dc-dh="15" aria-label="Un quart d’heure après">+</button></div>`;
@@ -433,7 +496,8 @@
     if (m && m.jour && jourDit && !n.slice(0, m.a).trim()) return true;
     const pp = metier(p), q = comprend({}, pp, sansAccent(pp)); return !!(d.cli && q.cli && q.cli !== d.cli);
   }
-  const suivre = (l, p) => complet(l, p) || autre(l, p);
+  const seCorrige = p => /^(?:(?:euh|enfin|attends?|ah|mais|oh)[\s,]+)*(?:non|pardon|plutot|je me (?:suis )?tromp\w*)\b/.test(sansAccent(p));   /* « … » une pause, puis « non, 10 h » : c'est la ligne d'avant qui change */
+  const suivre = (l, p) => !seCorrige(p) && (complet(l, p) || autre(l, p));
   function range(phrase) {   /* une phrase finie : la suite de la même ligne, ou une nouvelle */
     phrase.split(/\b(?:efface|supprime|annule)\w*(?:[- ](?:le|la|ça|le dernier|la dernière))?\b/i).forEach((p, k) => {
       if (k) { if (D.lignes.length) D.lignes.pop(); else D.garde.pop(); }
