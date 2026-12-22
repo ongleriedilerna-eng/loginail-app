@@ -77,6 +77,14 @@ ${F} .fr-ligne>.fr-rond{order:4;flex:1 0 100%;box-sizing:border-box;min-width:0;
   color:var(--n9-bleu)!important;font:500 15px Jost,sans-serif!important;text-align:left;cursor:pointer}
 ${F} .fr-ligne>.fr-rond svg{width:18px!important;height:18px!important;margin:0!important;stroke-width:2!important;flex:none}
 ${F} .fr-ligne>.fr-rond:active{background:rgba(31,43,64,.04)!important}
+/* 22/12 : « Fin à 10 h 30 », − et + 10 min : les mêmes boutons que la fidélité */
+${F} .fr-tp{order:4;flex:1 0 100%;box-sizing:border-box;min-width:0;min-height:52px;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px;box-shadow:inset 0 1px 0 var(--n9-trait);font:400 15px Jost,sans-serif;color:var(--n9-nuit);cursor:default}
+${F} .fr-tp>span{flex:1;min-width:0;font-variant-numeric:tabular-nums}
+${F} .fr-tp button{position:relative;flex:none;height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--n9-ciel);color:var(--n9-nuit);font:500 14px Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .1s ease-out,opacity .15s}
+${F} .fr-tp button[data-tpr="-10"]{width:34px;padding:0;font-size:18px;line-height:1}
+${F} .fr-tp button::after{content:"";position:absolute;inset:-9px -4px}
+${F} .fr-tp button:active{transform:scale(.95)}
+${F} .fr-tp button:disabled{opacity:.35}
 ${F} .rv-fid{order:31;margin:0!important;padding:12px 16px!important;background:#fff!important;border-radius:0 0 18px 18px!important;box-shadow:inset 0 1px 0 var(--n9-trait)!important;font:400 15px Jost,sans-serif!important;color:var(--n9-nuit)!important}
 ${F} .fc:not(:has(.fr-box)) .rv-fid{margin-top:16px!important;border-radius:18px!important;box-shadow:none!important}
 ${F} .rv-fid .t small{color:var(--n9-gris)!important;font-size:13px!important}
@@ -175,6 +183,15 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
     setTimeout(() => { if (!f._r5monte) return; f._r5monte = false; f._r5max = ""; f.style.removeProperty("transition"); f.style.removeProperty("max-height"); }, doux ? 400 : 0);
   };
 
+  /* 22/12 (Marie : « quand j'appuie sur plus autre chose, ça m'enlève le prénom… faut pas que ça me bouge ») : ouvrir une liste dans la fiche
+     (« Ajouter autre chose », changer la prestation) fige la hauteur de la fenêtre : le nom et la ligne touchée restent où ils sont, la liste
+     s'ouvre dessous et se fait défiler. Tenu jusqu'à la fermeture. La case « Chercher » rend la hauteur (il faut la place du clavier). */
+  const estFige = f => { const g = f._r5fige; if (g && !g.box.isConnected) f._r5fige = null; return f._r5fige; };
+  window.__figeFiche = box => { const f = box && box.closest(".feuille.r5"); if (!f || estFige(f) || f._histoOuvert) return;
+    f._r5fige = { box, h: f.getBoundingClientRect().height }; f._r5max = f._r5fige.h + "px"; f.style.setProperty("max-height", f._r5max, "important"); };
+  window.__libereFiche = box => { const f = box && box.closest(".feuille.r5"); if (!f || !estFige(f)) return;
+    f._r5fige = null; f._r5max = ""; f._histoOuvert = true; f.style.removeProperty("max-height"); };
+
   const range = () => {
     const f = E.querySelector(".feuille"), fc = f && f.querySelector(".fc");
     const contenu = !!(fc && fc.querySelector(".fiche-t[data-rvx]")), rdv = contenu && E.classList.contains("fe");
@@ -192,7 +209,7 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
     if (!f.classList.contains("r5-grand") && f.scrollHeight > f.clientHeight + 2) { f.style.transition = "none"; f.classList.add("r5-grand"); f.offsetHeight; f.style.transition = ""; }
     if (fe !== f) { fe = f; f.addEventListener("scroll", () => {
       if (f.classList.contains("r5") && f.scrollTop > 6 && !f.classList.contains("r5-grand")) f.classList.add("r5-grand");
-      if (f.classList.contains("r5") && f.scrollTop > 6 && !f._histoOuvert && f.style.getPropertyValue("max-height")) histoMonte(f);
+      if (f.classList.contains("r5") && f.scrollTop > 6 && !f._histoOuvert && !estFige(f) && f.style.getPropertyValue("max-height")) histoMonte(f);
     }, { passive: true }); }
     /* 16/12 (Marie : « ça s'affiche en normal et après d'un coup ça s'affiche en grand pour m'afficher l'historique ; il faut que ça s'affiche
        en normal et que ce soit uniquement si je glisse que l'historique s'affiche ») : l'historique (historique.js) arrive du serveur APRÈS
@@ -201,7 +218,9 @@ html.v9 body #E .r5-choisi{box-shadow:inset 0 0 0 2px var(--n9-nuit)!important}
     const id0 = (fc.querySelector("[data-id]") || {}).dataset?.id || "";
     if (f._r5id !== id0) { f._r5id = id0; f._histoOuvert = false; }
     const hm = fc.querySelector(":scope>.hi-mini");
-    if (hm && !f._histoOuvert) {
+    const fige = estFige(f);
+    if (fige) { const v = fige.h + "px"; if (f._r5max !== v || !f.style.getPropertyValue("max-height")) { f._r5max = v; f.style.setProperty("max-height", v, "important"); } if (hm && hm.style.opacity) hm.style.opacity = ""; }
+    else if (hm && !f._histoOuvert) {
       hm.style.display = "none"; const sans = f.scrollHeight; hm.style.display = "";
       const v = `min(${sans}px, calc(100% - max(54px, env(safe-area-inset-top,0px) + 10px)))`;
       if (f._r5max !== v) { f._r5max = v; f.style.setProperty("max-height", v, "important"); }

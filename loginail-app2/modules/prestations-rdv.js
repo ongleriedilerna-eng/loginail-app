@@ -327,7 +327,7 @@
     const r = FX.r, b = baseDe(r), p0 = prixDe(b.prix), x = extras(), sx = sommeExtras(), ac = acompteDe(r), connu = p0 != null && sx != null && !prixBouge(Object.assign({}, r, { prix: b.prix, titre: b.titre }));
     /* les petits plus choisis restent écrits sous la pose (nom, prix ; 22/12 : plus d'emoji) ; les toucher rouvre la liste */
     box.querySelectorAll(".fr-ex").forEach(e => e.remove());
-    box.querySelector(".fr-ligne>.fr-rond").insertAdjacentHTML("beforebegin", x.map(([p, n]) => { const px = prixDe(p.prix);
+    const rd0 = box.querySelector(".fr-ligne>.fr-rond"); if (rd0) rd0.insertAdjacentHTML("beforebegin", x.map(([p, n]) => { const px = prixDe(p.prix);
       return `<button type="button" class="fr-ex"><span>${esc(nomLigne(p) + (n > 1 ? " ×" + n : ""))}</span><em>${px == null ? "sur devis" : esc(montant(px * n))}</em></button>`; }).join(""));
     const total = connu ? p0 + sx : null, reste = total == null ? null : Math.max(0, total - ac);
     fc.querySelector(".fr-lignes").innerHTML = `<div class="fr-l"><span>Prévu · ${esc(b.titre || titreRdv(r) || "Rendez-vous")}</span><b>${p0 == null ? "" : esc(montant(p0))}</b></div>`
@@ -337,6 +337,33 @@
     const en = fc.querySelector('.fr-bas [data-a="encaisser"]');
     if (en) { const mot = "Encaisser" + (reste == null ? "" : " · " + montant(reste)); if (en.textContent !== mot) { const av = en.textContent; en.textContent = mot; if (av) saute(en); } }
   }
+  /* 22/12 (Marie : « ça va prendre un peu plus de temps que prévu… j'ai la flemme de mettre plus nail art… un truc en mode plus 10 minutes ») :
+     « Fin à 10 h 30 », − et + 10 min. Enregistré tout de suite ; ni le prix ni l'heure d'arrivée ne bougent, aucun message ne part.
+     Même règle que partout : on s'arrête à la cliente suivante, on ne déborde jamais sur elle ; jamais moins de 15 min. */
+  const dureeRdv = r => Math.round((new Date(r.fin) - new Date(r.debut)) / 60000);
+  const ligneTemps = r => { const h = new Date(); h.setHours(0, 0, 0, 0); if (r.statut !== "prevu" || new Date(r.fin) < h) return "";
+    return `<div class="fr-tp"><span aria-live="polite">Fin à ${hDit(new Date(r.fin))}</span><button type="button" data-tpr="-10" aria-label="10 minutes de moins"${dureeRdv(r) <= 15 ? " disabled" : ""}>−</button><button type="button" data-tpr="10" aria-label="10 minutes de plus">+ 10 min</button></div>`; };
+  let NT = 0, SURT = null;
+  function changeTemps(mn, bouton) {
+    const r = FX && FX.r; if (!r || enCours) return;
+    const deb = new Date(r.debut), f0 = new Date(r.fin); let f = new Date(Math.max(+deb + 15 * 60000, +f0 + mn * 60000));
+    if (mn > 0) { const ferme = x => !x.cliente_id && /^(Fermé|🔒)/.test(String(x.titre || ""));
+      const suiv = S.rdv.filter(x => x.id !== r.id && x.statut !== "annule" && !ferme(x) && new Date(x.debut) >= f0 && new Date(x.debut) < f).sort((a, b) => new Date(a.debut) - new Date(b.debut))[0];
+      if (suiv) { f = new Date(suiv.debut);
+        if (+f <= +f0) return dit((suiv.cliente_id ? nomRdv(suiv).trim().split(/\s+/)[0] : nomRdv(suiv)) + " est à " + hDit(f) + " : pas de place pour plus"); } }
+    if (+f === +f0) return;
+    const pose = fin => { [r, S.rdv.find(x => x.id === r.id)].forEach(x => { if (x) x.fin = fin; });
+      const z = E.querySelector(".feuille .fc .fr-tp"); if (z && FX && FX.r.id === r.id) { const t = z.querySelector("span"); t.textContent = "Fin à " + hDit(new Date(fin)); saute(t); z.querySelector('[data-tpr="-10"]').disabled = dureeRdv(r) <= 15; }
+      try { rendu(); } catch (x) { console.warn(x); } };
+    const no = ++NT, fin = f.toISOString(); if (!SURT || SURT.id !== r.id) SURT = { id: r.id, fin: r.fin };
+    const sur = SURT; pose(fin);
+    FILE = FILE.then(async () => { let error; try { ({ error } = await sb.from("rendez_vous").update({ fin }).eq("id", r.id)); } catch (x) { error = x; }
+      if (!error) sur.fin = fin;
+      if (no !== NT) return;   /* un autre toucher suit : c'est lui qui conclut */
+      SURT = null;
+      if (error) { pose(sur.fin); return dit("Oups, ça n’a pas marché. Réessaie."); }
+      if (typeof relitDerriere === "function") relitDerriere(); });
+  }
   function poseFin(id) {
     FX = null; const fc = E.querySelector(".feuille .fc"); if (!fc) return;
     const r = S.rdv.find(x => x.id === id) || (S.cloche || []).find(x => x.id === id); if (!r || !r.cliente_id) return;
@@ -345,10 +372,10 @@
        sa prestation (la toucher pour la changer) et « Ajouter autre chose ». Encaissé : son ticket est fait, on n'y touche plus. */
     if (!(r.statut === "prevu" || (r.statut === "fini" && en))) return;
     /* D120 : tous les petits plus, les plus pris d'abord ; 22/12 : les 4 premiers, puis « Voir les X autres » */
-    const l = P(), u = usages(), I = l.map((p, i) => i).filter(i => LP.estPlus(l[i])).sort((a, c) => u[c] - u[a] || a - c); if (!I.length) return;
+    const l = P(), u = usages(), I = l.map((p, i) => i).filter(i => LP.estPlus(l[i])).sort((a, c) => u[c] - u[a] || a - c);   /* 22/12 : un salon sans options a quand même la carte (changer la prestation, + 10 min), sans « Ajouter autre chose » */
     FX = { r, plus: {}, ordre: [] }; const vues = I.length > 5 ? 4 : I.length, b = baseDe(r), p0 = prixDe(b.prix);
     const z = document.createElement("div"); z.className = "fr-box";
-    z.innerHTML = `<div class="fr-ligne"><b>${esc(b.titre || titreRdv(r) || "Rendez-vous")}</b><span class="fr-px">${p0 == null ? "" : esc(montant(p0))}</span><button type="button" class="fr-rond" aria-expanded="false" aria-label="Autre chose en plus ?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button></div>`
+    z.innerHTML = `<div class="fr-ligne"><b>${esc(b.titre || titreRdv(r) || "Rendez-vous")}</b><span class="fr-px">${p0 == null ? "" : esc(montant(p0))}</span>${ligneTemps(r)}${I.length ? `<button type="button" class="fr-rond" aria-expanded="false" aria-label="Autre chose en plus ?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button>` : ""}</div>`
       + `<div class="fr-tir"><div><div class="fr-ops" id="pr-plus-f">${I.map((i, k) => ligneOpt(l[i], i, k >= vues)).join("")}${I.length > vues ? `<button type="button" class="fr-voir">Voir les ${I.length - vues} autres</button>` : ""}</div></div></div>`;
     (en || fini).before(z);   /* puis remontée sous « Modifier / Déplacer », au-dessus de la fidélité (maquette D, voir plus bas) */
     const bas = document.createElement("div"); bas.className = "fr-bas"; bas.innerHTML = '<div class="fr-lignes" aria-live="polite"></div><div class="fr-btns"></div>';
@@ -406,11 +433,12 @@
     const o = !ligne.classList.contains("fr-ch-ouvert");
     if (o) { z.querySelector(".fr-ch-in").innerHTML = listeChange(box);
       if (box.classList.contains("ouvert")) { const rd = box.querySelector(".fr-rond"); if (rd) rd.click(); } }   /* « Ajouter autre chose » se referme */
+    if (o && window.__figeFiche) __figeFiche(box);   /* 22/12 : rien ne bouge au-dessus, la liste s'ouvre dessous */
     void z.offsetHeight; ligne.classList.toggle("fr-ch-ouvert", o); ligne.setAttribute("aria-expanded", o);
-    /* la liste passe sous le bas de l'écran : on la fait remonter doucement */
+    /* seulement si elle avait défilé et que la liste s'ouvrirait hors de l'écran */
     if (o) setTimeout(() => { if (!ligne.classList.contains("fr-ch-ouvert")) return; const f = ligne.closest(".feuille"); if (!f) return;
       const zb = z.getBoundingClientRect(), fb = f.getBoundingClientRect(), trop = zb.bottom - fb.bottom + 16;
-      if (trop > 0) f.scrollBy({ top: Math.min(trop, zb.top - fb.top - 80), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 330);
+      if (trop > 0 && fb.bottom - zb.top < 100) f.scrollBy({ top: Math.min(trop, zb.top - fb.top - 80), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 330);
     return true;
   }
   const fermeChange = ligne => { if (ligne) { ligne.classList.remove("fr-ch-ouvert"); ligne.setAttribute("aria-expanded", "false"); } };
@@ -503,12 +531,15 @@
     const cr = t.closest("#E .fc .fr-box .fr-cr[data-frc]");
     if (cr) { e.stopPropagation(); e.preventDefault(); if (cr.dataset.opt) changeOption(+cr.dataset.frc, cr); else change(+cr.dataset.frc, cr); return; }
     if (t.closest("#E .fc .fr-box .fr-ch")) { e.stopPropagation(); return; }   /* la case « Chercher » */
+    const tp = t.closest("#E .fc .fr-box .fr-tp");
+    if (tp) { e.stopPropagation(); e.preventDefault(); const bt = t.closest("[data-tpr]"); if (bt && !bt.disabled) changeTemps(+bt.dataset.tpr, bt); return; }
     const l = t.closest("#E .fc .fr-box .fr-ligne, #E .fc .fiche-t .sous"); if (!l || t.closest(".fr-rond,button,a")) return;
     e.stopPropagation(); e.preventDefault();
     if (l.classList.contains("fr-ligne") && ouvreChange(l)) return;
     const m = E.querySelector('.fc [data-rv="modifier"]'); if (m) m.click(); }, true);
   /* « Ajouter autre chose » s'ouvre : la liste des prestations se referme */
   addEventListener("click", e => { const rd = e.target.closest && e.target.closest("#E .fc .fr-box :is(.fr-rond,.fr-ex)"); if (rd) fermeChange(rd.closest(".fr-box").querySelector(".fr-ligne.fr-ch-ouvert")); }, true);
+  document.addEventListener("focusin", e => { if (e.target.classList && e.target.classList.contains("fr-cherche") && window.__libereFiche) __libereFiche(e.target.closest(".fr-box")); });
   document.addEventListener("input", e => { if (!e.target.classList || !e.target.classList.contains("fr-cherche")) return;
     const q = plat(e.target.value).trim(), l = P(); e.target.parentNode.querySelectorAll(".fr-cr[data-frc]").forEach(b => { b.hidden = !!q && !plat(l[+b.dataset.frc]?.nom).includes(q); });
     e.target.parentNode.querySelectorAll(".fr-cg").forEach(t => { let n = t.nextElementSibling, vu = false; while (n && !n.classList.contains("fr-cg")) { vu = vu || !n.hidden; n = n.nextElementSibling; } t.hidden = !vu; }); });
@@ -550,10 +581,10 @@
     const t = e.target; if (!t.closest || !FX) return; const fc = t.closest(".feuille .fc"); if (!fc || !fc.querySelector(".fr-box")) return;
     const voir = t.closest(".fr-box .fr-voir"); if (voir) { e.stopPropagation(); e.preventDefault(); voir.parentNode.classList.add("tout"); return; }
     const rond = t.closest(".fr-box .fr-rond") || (t.closest(".fr-box .fr-ex") && fc.querySelector(".fr-box .fr-rond"));
-    if (rond) { e.stopPropagation(); e.preventDefault(); const box = rond.closest(".fr-box"), o = box.classList.toggle("ouvert");
+    if (rond) { e.stopPropagation(); e.preventDefault(); const box = rond.closest(".fr-box"); if (!box.classList.contains("ouvert") && window.__figeFiche) __figeFiche(box); const o = box.classList.toggle("ouvert");
       rond.setAttribute("aria-expanded", o); rond.setAttribute("aria-label", o ? "Fermer" : "Autre chose en plus ?");
-      /* ouvert : on montre la liste entière si elle passe sous les boutons du bas */
-      if (o) setTimeout(() => { if (!box.isConnected || !box.classList.contains("ouvert")) return; const f = box.closest(".feuille"), bas = fc.querySelector(".fr-bas"); if (!f || !bas) return;
+      /* 22/12 : rien ne bouge au-dessus. On ne défile que si elle avait descendu la fiche et que la liste s'ouvrirait hors de l'écran */
+      if (o) setTimeout(() => { if (!box.isConnected || !box.classList.contains("ouvert")) return; const f = box.closest(".feuille"), bas = fc.querySelector(".fr-bas"); if (!f || !bas || f.getBoundingClientRect().bottom - rond.getBoundingClientRect().bottom >= 100) return;
         const trop = box.getBoundingClientRect().bottom - bas.getBoundingClientRect().top + 12; if (trop > 0) f.scrollBy({ top: Math.min(trop, box.getBoundingClientRect().top - f.getBoundingClientRect().top - 8), behavior: "smooth" }); }, 360);
       return; }
     if (t.closest(".fr-box .fr-op[data-pr]")) { e.stopPropagation(); e.preventDefault(); touchePlus(t, FX.plus, FX.ordre); return majFin(); }
