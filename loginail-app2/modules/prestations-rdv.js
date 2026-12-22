@@ -111,12 +111,13 @@
 #E .fr-op.fr-deja,#E .fr-rien{display:none}
 #E .fr-ops.vide .fr-rien{display:block;margin:0;padding:16px;font:400 15px/1.35 Jost,sans-serif;color:var(--n9-gris,#6B7588);text-align:left}
 #E .fr-ops.vide .fr-voir{display:none}
-#E .fr-okz{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .3s cubic-bezier(.2,.85,.25,1),opacity .2s,visibility .3s}
-#E .fr-box.a-valider .fr-okz{grid-template-rows:1fr;opacity:1;visibility:visible}
-#E .fr-okz>div{overflow:hidden;min-height:0}
-#E .fr-ok{display:block;width:calc(100% - 24px);height:48px;margin:10px 12px 12px;border:0;border-radius:24px;background:var(--n9-nuit,#1C2B4B);color:#fff;font:500 16px Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
-#E .fr-ok:active{transform:scale(.97)}
+/* un petit « OK » au bout de la ligne « Ajouter autre chose » : la fenêtre ne grandit pas (Marie, 22/12 : « c'est trop gros, ça fait trop long ») */
+#E .fr-ok{display:none;order:5;flex:none;width:76px;height:52px;margin:0;padding:0;border:0;background:none;box-shadow:inset 0 1px 0 var(--n9-trait,rgba(30,28,27,.08));align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#E .fr-ok span{display:grid;place-items:center;width:52px;height:34px;border-radius:17px;background:var(--n9-nuit,#1C2B4B);color:#fff;font:500 15px Jost,sans-serif;animation:pr-ap .2s ease-out both;transition:transform .1s ease-out}
+#E .fr-ok:active span{transform:scale(.94)}
 #E .fr-ok:disabled{opacity:.6}
+#E .fr-box.a-valider .fr-ok{display:flex}
+html.v9 body #E .feuille.eg-rdv.r5 .fr-box.a-valider .fr-ligne>.fr-rond{flex:1 0 calc(100% - 76px)!important;margin-right:-12px!important}
 #E .fr-ops:not(.tout) .fr-oautre,#E .fr-ops.tout .fr-voir{display:none}
 #E .fr-voir{display:block;width:100%;min-height:48px;margin:0;padding:0 16px;border:0;background:none;box-shadow:inset 0 1px 0 var(--n9-trait,rgba(30,28,27,.08));color:var(--n9-bleu,#2F4C7A);font:500 15px Jost,sans-serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #E .fr-bas{position:sticky;bottom:calc(-1 * (env(safe-area-inset-bottom,0px) + 22px));z-index:3;margin:14px -24px 0;padding:10px 24px calc(env(safe-area-inset-bottom,0px) + 22px);background:var(--v-c,#F4EFEB);box-shadow:0 -10px 20px -14px rgba(30,28,27,.25)}
@@ -142,7 +143,7 @@
 #E #pr-plus-n .pr-cpt{position:static;order:3;margin-left:4px;gap:1px}
 #E #pr-plus-n .pr-cpt u{width:28px;height:28px;font-size:16px}
 #E #pr-plus-n+.pr-voir{display:none!important}
-@media (prefers-reduced-motion:reduce){#E .pr-ap,#E .pr-cases.tout .pr-ca.autre,#E .pr-der,#E .pr-tot b,#E .fr-btns .btn,#E .fr-tir,#E .fr-okz,#E .fr-ok,#E .fr-rond,#E .fr-ex,#E .fr-ord,#E .fr-ord svg{transition:none;animation:none}}`;
+@media (prefers-reduced-motion:reduce){#E .pr-ap,#E .pr-cases.tout .pr-ca.autre,#E .pr-der,#E .pr-tot b,#E .fr-btns .btn,#E .fr-tir,#E .fr-ok span,#E .fr-rond,#E .fr-ex,#E .fr-ord,#E .fr-ord svg{transition:none;animation:none}}`;
   document.head.appendChild(st);
 
   /* ---------- les morceaux communs ---------- */
@@ -368,9 +369,8 @@
     const l = P(), u = usages(), I = l.map((p, i) => i).filter(i => LP.estPlus(l[i])).sort((a, c) => u[c] - u[a] || a - c); if (!I.length) return;
     FX = { r, plus: {}, ordre: [] }; const vues = I.length > 5 ? 4 : I.length, b = baseDe(r), p0 = prixDe(b.prix);
     const z = document.createElement("div"); z.className = "fr-box";
-    z.innerHTML = `<div class="fr-ligne"><b>${esc(b.titre || titreRdv(r) || "Rendez-vous")}</b><span class="fr-px">${p0 == null ? "" : esc(montant(p0))}</span><button type="button" class="fr-rond" aria-expanded="false" aria-label="Autre chose en plus ?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button></div>`
-      + `<div class="fr-tir"><div><div class="fr-ops" id="pr-plus-f">${I.map((i, k) => ligneOpt(l[i], i, k >= vues)).join("")}${I.length > vues ? `<button type="button" class="fr-voir">Voir les ${I.length - vues} autres</button>` : ""}<p class="fr-rien">Toutes tes options sont déjà dans ce rendez-vous.</p></div></div></div>`
-      + `<div class="fr-okz"><div><button type="button" class="fr-ok">Ajouter au rendez-vous</button></div></div>`;
+    z.innerHTML = `<div class="fr-ligne"><b>${esc(b.titre || titreRdv(r) || "Rendez-vous")}</b><span class="fr-px">${p0 == null ? "" : esc(montant(p0))}</span><button type="button" class="fr-rond" aria-expanded="false" aria-label="Autre chose en plus ?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button><button type="button" class="fr-ok" aria-label="Ajouter au rendez-vous"><span>OK</span></button></div>`
+      + `<div class="fr-tir"><div><div class="fr-ops" id="pr-plus-f">${I.map((i, k) => ligneOpt(l[i], i, k >= vues)).join("")}${I.length > vues ? `<button type="button" class="fr-voir">Voir les ${I.length - vues} autres</button>` : ""}<p class="fr-rien">Toutes tes options sont déjà dans ce rendez-vous.</p></div></div></div>`;
     (en || fini).before(z);   /* puis remontée sous « Modifier / Déplacer », au-dessus de la fidélité (maquette D, voir plus bas) */
     const bas = document.createElement("div"); bas.className = "fr-bas"; bas.innerHTML = '<div class="fr-lignes" aria-live="polite"></div><div class="fr-btns"></div>';
     fc.appendChild(bas);
