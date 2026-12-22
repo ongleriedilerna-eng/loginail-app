@@ -501,7 +501,7 @@
     const ph = (CR.b.photos || []).map(p => p.url).filter(Boolean); CR.tete = ph[0] || ""; CR.poses = ph.slice(1, 9);
     ETS = ETS0.filter(e => (e.k !== "hor" || !aDesHoraires(CR.b.horaires)) && (!e.siManque || !SD.prestas().length));
     CR.hor = { j: HJ3.map((x, k) => ({ on: k >= 1 && k <= 5, d: "09:00", f: "19:00" })), midi: false, pd: "12:00", pf: "14:00", vu: false };   /* au départ : du mardi au samedi, 9 h – 19 h, comme les premiers pas */
-    CR.i = 0; CR.apY = null; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); CR.reg = Object.assign({}, REG0, CR.b.regles || {}); if (CR.reg.acompte) CR.reg = __reglesAcompte(CR.reg, true); };
+    CR.i = 0; CR.apY = null; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); CR.reg = Object.assign({}, REG0, CR.b.regles || {}); if (CR.reg.acompte) CR.reg = __basculeAcompte(CR.reg, true); };
   /* 19/12 nuit (Marie : « on devrait reprendre la photo Ton salon, comme ça elle change directement ») : pour le nom et la photo, l'aperçu est son vrai site,
      celui de Mon site (« Ton salon »), qui prend son nom et sa photo à mesure ; il ne bouge pas tout seul (&fixe) */
   /* 22/12 (D391) : + &look= : l'aperçu des 1res étapes s'habille du look qu'elle avait devant elle dans le défilé (le site le lit dans pret.html ; un site qui ne le connaît pas encore l'ignore) */
@@ -605,7 +605,7 @@
   E.addEventListener("focusout", ev => { if (ev.target.id === "rgl-m") setTimeout(rgMaj, 0); });
   E.addEventListener("keydown", ev => { if (ev.target.id === "rgl-m" && ev.key === "Enter") { ev.preventDefault(); ev.target.blur(); } });
   E.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest(".rgl button"); if (!t) return; const d = t.dataset;
-    if ("rgac" in d) { const oui = !CR.reg.acompte; CR.reg = __reglesAcompte(CR.reg, oui);
+    if ("rgac" in d) { const oui = !CR.reg.acompte; CR.reg = __basculeAcompte(CR.reg, oui);
       t.setAttribute("aria-checked", oui); const z = $(".rgl-bas", E); z.innerHTML = rgBas(); z.animate && !RM() && z.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" }); return rgMaj(); }
     if (d.rgp) { const n = rgN(), p = +d.rgp; rgPose(p > 0 ? Math.floor(n / 5) * 5 + 5 : Math.ceil(n / 5) * 5 - 5 || 5, rgU()); return rgMaj(); }
     if (d.rgu) { if (d.rgu === rgU()) return; rgPose(RG.der[d.rgu], d.rgu); t.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === t)); $(".rgl-case span", E).textContent = d.rgu; const i = $("#rgl-m", E); i.value = rgN(); return rgMaj(); }
