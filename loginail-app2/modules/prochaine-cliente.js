@@ -18,11 +18,19 @@
 (function () {
   const NUIT = "#1C2B4B";
   const natif = () => { try { const c = window.Capacitor; return !!(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } };
-  let OUTIL = null, ABSENT = false, DERNIER = null, OCCUPE = false;
+  let OUTIL = null, ABSENT = false, DERNIER = null, OCCUPE = false, ENCORE = false;
   const outil = () => { if (OUTIL || ABSENT) return OUTIL; try { const c = window.Capacitor;
       OUTIL = (c.Plugins && c.Plugins.ProchaineCliente) || (c.registerPlugin && c.registerPlugin("ProchaineCliente")) || null; } catch (e) { OUTIL = null; }
     if (!OUTIL) ABSENT = true; return OUTIL; };
   const S_ = () => { try { return S; } catch (e) { return null; } };
+
+  /* 23/12 (Marie : « activer ou désactiver le truc de l'écran verrouillé ») : Réglages › Mon appli › Écran verrouillé. Allumé au départ ; le choix est
+     gardé dans CET iPhone (comme les notifications). Éteint : la carte s'en va tout de suite ET la ligne de cet iPhone est effacée du serveur
+     (cartes_iphone), sinon il la rallumerait tout seul le lendemain. Pas de réseau à ce moment-là : on réessaie tant que ce n'est pas fait. */
+  const COUPE = "pc-coupe";
+  let NON = false; try { NON = localStorage.getItem(COUPE) === "1"; } catch (e) {}
+  const coupe = () => NON;
+  const dispo = () => natif() && !ABSENT;
 
   /* ---------- qui, quoi, quelle couleur ---------- */
   const initiale = n => { const t = String(n || "").trim(); return t ? t.charAt(0).toUpperCase() + "." : ""; };
@@ -127,6 +135,7 @@
     } catch (e) {}
     /* un peu après (l'écran d'ouverture est parti), et 5 s à l'écran pour avoir le temps de lire */
     setTimeout(() => {
+      if (NON) return;   /* 23/12 : éteint entre-temps */
       try {
         dit(texte); const z = document.querySelector(".toast.on");
         if (z) {   /* sur 2 lignes si besoin (le message habituel tient sur une ligne) */
@@ -139,9 +148,10 @@
   const raison = err => String((err && (err.message || err.code)) || err || "inconnue").slice(0, 90);
 
   async function maj() {
-    if (!natif() || ABSENT || OCCUPE) return;
+    if (OCCUPE) { ENCORE = true; return; }
+    if (!natif() || ABSENT) return;
     const P = outil(); if (!P) { dire("absent", "Carte de l'écran verrouillé : outil absent de l'appli"); return; }
-    const s = S_(), e = s && s.user ? etapes(journee(new Date()), Date.now(), null, trous(new Date())) : null;
+    const s = S_(), e = s && s.user && !NON ? etapes(journee(new Date()), Date.now(), null, trous(new Date())) : null;
     const json = e ? JSON.stringify(e) : "";
     if (json === DERNIER) return;
     OCCUPE = true;
@@ -159,7 +169,7 @@
         ABSENT = true;   /* appli iPhone sans l'outil (dépôt d'avant) */
         dire("absent", "Carte de l'écran verrouillé : outil absent de l'appli");
       } else dire("erreur", "Carte de l'écran verrouillé refusée : " + raison(err));
-    } finally { OCCUPE = false; }
+    } finally { OCCUPE = false; if (ENCORE) { ENCORE = false; maj(); } }   /* le choix a pu changer pendant l'envoi */
   }
 
   /* ---------- 21/12 : relier cet iPhone au serveur (une fois par ouverture, et quand les couleurs changent) ---------- */
@@ -177,6 +187,7 @@
     return o;
   }
   async function relie() {
+    if (NON) return delie();
     const s = S_(); if (RELIE_EN_COURS || !s || !s.user || typeof sb === "undefined" || ABSENT) return;
     const P = outil(); if (!P) return;
     const c = couleurs(), cj = JSON.stringify(c), k = "pc-cle-" + s.user.id;
@@ -199,12 +210,37 @@
     } catch (err) {
       /* appli iPhone d'avant (outil sans « relier ») ou table pas encore créée : la carte marche comme avant, appli ouverte */
       if (/UNIMPLEMENTED|not implemented/i.test(String((err && (err.code || err.message)) || err))) RELIE = cj;
-    } finally { RELIE_EN_COURS = false; }
+    } finally { RELIE_EN_COURS = false; if (NON) delie(); }
   }
+  /* 23/12 : l'inverse, quand elle éteint : la ligne de cet iPhone s'en va du serveur ; la clé n'est oubliée qu'une fois la ligne effacée */
+  async function delie() {
+    const s = S_(); if (RELIE_EN_COURS || !s || !s.user || typeof sb === "undefined") return;
+    const k = "pc-cle-" + s.user.id; let cle = ""; try { cle = localStorage.getItem(k) || ""; } catch (e) {}
+    if (!cle) { RELIE = ""; return; }
+    RELIE_EN_COURS = true;
+    try {
+      const { error } = await sb.from("cartes_iphone").delete().eq("id", cle);
+      if (!error) { RELIE = ""; try { localStorage.removeItem(k); } catch (e) {} }
+    } catch (e) {} finally { RELIE_EN_COURS = false; if (!NON) relie(); }
+  }
+  async function regle(on) {
+    NON = !on; try { on ? localStorage.removeItem(COUPE) : localStorage.setItem(COUPE, "1"); } catch (e) {}
+    DERNIER = null; maj(); relie();
+    if (!on) return dit("Plus rien sur ton écran verrouillé");
+    /* coupé dans l'iPhone lui-même : l'appli ne peut pas le rallumer à sa place, elle dit où aller */
+    let possible = true; try { const r = await outil().etat(); possible = !(r && r.possible === false); } catch (e) {}
+    dit(possible ? "C’est activé ✓" : "Active aussi « Activités en direct » dans Réglages › Loginail");
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest('[data-pc="ecran"]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const on = NON; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); regle(on);
+    try { rendu(); } catch (x) {}   /* la ligne derrière passe à « Oui » ou « Non » */
+  }, true);
 
   const go = () => { maj(); if (natif()) relie(); };
   document.addEventListener("visibilitychange", go);   /* effacée en glissant : elle revient seulement à l'étape suivante (comme la maquette) */
   setInterval(() => { if (!document.hidden) go(); }, 30000);
   setTimeout(go, 1500); setTimeout(go, 6000);
-  window.__prochaineCliente = { etapes, journee, trous, cliente, maj, relie, couleurs };
+  window.__prochaineCliente = { etapes, journee, trous, cliente, maj, relie, couleurs, coupe, dispo, regle };
 })();
