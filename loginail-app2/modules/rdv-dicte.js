@@ -587,13 +587,14 @@
     } catch (e) { ecoute = null; micro(false); ta.focus(); }
   }
 
-  /* ---------- l'entrée, la 1re fois : en haut du Planning et des Clientes ; sur l'Accueil, c'est le pas 2 de « Tes 3 premiers pas » ---------- */
+  /* ---------- l'entrée, la 1re fois : en haut du Planning ; sur l'Accueil, c'est le pas 2 de « Tes 3 premiers pas » ----------
+     23/12 (tour « plus intuitive », Marie : « ok ») : plus en haut de Clientèle. « Dicte ton planning » y parlait du Planning, au-dessus d'une liste de clientes. */
   const cleD = () => "loginail-dicte-vu-" + ((S.user && S.user.id) || "");
   const aDesRdv = () => (S.tous || []).concat(S.rdv || []).some(r => r && r.cliente_id && !r.exemple && !String(r.cliente_id).startsWith("exemple-"));
   const montreD = () => { try { if (localStorage.getItem(cleD())) return false; } catch (e) {} return window.__dicteForce || !aDesRdv(); };
   const MIC = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
   const carteD = () => `<div class="dc-in" data-dc-in><button class="dc-in-b" data-dc-go><i>${MIC}</i><span><b>Dicte ton planning</b><small>Dis tes rendez-vous, ils se rangent tout seuls.</small></span></button><button class="dc-in-x" data-dc-in-x aria-label="Enlever"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>`;
-  ["ag", "cl"].forEach(k => { const v0 = VUES[k]; VUES[k] = () => { const h = v0(); if (!montreD()) return h;
+  ["ag"].forEach(k => { const v0 = VUES[k]; VUES[k] = () => { const h = v0(); if (!montreD()) return h;
     const f = document.createElement("div"); f.innerHTML = h; const t = f.querySelector(".tete");
     if (t) t.insertAdjacentHTML("afterend", carteD()); else f.insertAdjacentHTML("afterbegin", carteD()); return f.innerHTML; }; });
   const st2 = document.createElement("style");

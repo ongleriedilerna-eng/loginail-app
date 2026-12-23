@@ -67,7 +67,7 @@
       ["rappel", IC.bulle, "Rappel SMS la veille", !p.rappel_off, !p.rappel_off ? "Envoyé tout seul vers 18 h · moins de lapins" : "Pas de rappel"],
       ["fid", IC.coeur, "Carte de fidélité", !!f.on, f.on ? `Cadeau ${f.cadeau} toutes les ${f.n} visites` : "Pas de carte"],
       ["anniv", IC.gateau, "SMS d’anniversaire", !p.anniv_off, !p.anniv_off ? "Aux clientes fidèles qui ont dit oui" : "Pas de SMS d’anniversaire"],
-      ["hor", IC.horloge, "Mon agenda suit mes horaires", localStorage.getItem("loginail-agenda-horaires") === "oui", localStorage.getItem("loginail-agenda-horaires") === "oui" ? "Il montre tes heures d’ouverture" : "Il va de 8 h à 20 h"],
+      ["hor", IC.horloge, "Le Planning suit mes horaires", localStorage.getItem("loginail-agenda-horaires") === "oui", localStorage.getItem("loginail-agenda-horaires") === "oui" ? "Il montre tes heures d’ouverture" : "Il va de 8 h à 20 h"],
       r.acompte ? null : ["frais", IC.sablier, "Frais d’annulation tardive", /\d/.test(r.frais || ""), /\d/.test(r.frais || "") ? `${r.frais} en cas d’annulation tardive ou d’absence` : "Pas de frais"],
     ].filter(Boolean); };
   const choix = k => { const r = regles(), f = fid();

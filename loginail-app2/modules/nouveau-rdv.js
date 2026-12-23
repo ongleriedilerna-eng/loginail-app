@@ -381,7 +381,9 @@
   /* 09/12 (5e retouche, Marie : « tu vas le mettre à droite de Tape son prénom […] au même endroit, comme ça il n'y a rien qui change […] elle a juste à écrire, au lieu d'écrire le nom de la cliente, elle écrit le rendez-vous […] on enlève l'écriture C'est quoi ») :
      la pilule est sur la ligne du champ, à droite ; touchée, c'est le même champ au même endroit qui dit « C'est quoi ? ».
      Le champ est redessiné : la pilule naît dans son ancien état (V.pv) et entete() la bascule après coup, pour que le rond glisse. */
-  const pilule = () => `<button type="button" class="nr-pil${V.pv ? " on" : ""}" role="switch" aria-checked="${!!V.perso}" aria-label="Rendez-vous perso" data-nr="${V.perso ? "mode-cli" : "perso"}"><i></i><span class="c">Cliente</span><span class="p">Perso</span></button>`;
+  /* 23/12 (tour « plus intuitive », Marie : « ok ») : les DEUX mots se voient, « Cliente │ Perso », au même endroit et sur la même ligne.
+     Avant, l'interrupteur n'écrivait qu'un mot : une nouvelle ne savait pas que « Perso » existait. Le côté Perso garde la couleur des rendez-vous perso du Planning (D250). */
+  const pilule = () => `<div class="nr-seg${V.pv ? " on" : ""}" role="group" aria-label="Rendez-vous avec une cliente, ou perso"><i></i><button type="button" class="c" data-nr="mode-cli" aria-pressed="${!V.perso}">Cliente</button><button type="button" class="p" data-nr="perso" aria-pressed="${!!V.perso}">Perso</button></div>`;
   function blocPerso() {
     return `<div class="nr-rang"><label class="nr-champ nr-quoi">${ico.crayon}<input id="nr-quoi" type="text" maxlength="40" placeholder="C’est quoi ?" value="${esc(V.quoi)}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="C’est quoi ? (facultatif)"></label>${pilule()}</div>
       <div class="nr-sous"><b>Combien de temps</b></div>
@@ -677,7 +679,7 @@
   }
 
   function entete() {   /* le titre suit : « Nouveau rendez-vous » ou « Rendez-vous perso » */
-    const t = fiche() && fiche().querySelector(":scope > .nr-tete h3"); if (t) t.textContent = V.perso ? "Rendez-vous perso" : "Nouveau rendez-vous"; const pl = fiche() && fiche().querySelector(".nr-corps .nr-pil"); if (pl && pl.classList.contains("on") !== !!V.perso) { void pl.offsetWidth; pl.classList.toggle("on", !!V.perso); } V.pv = !!V.perso;
+    const t = fiche() && fiche().querySelector(":scope > .nr-tete h3"); if (t) t.textContent = V.perso ? "Rendez-vous perso" : "Nouveau rendez-vous"; const pl = fiche() && fiche().querySelector(".nr-corps .nr-seg"); if (pl && pl.classList.contains("on") !== !!V.perso) { void pl.offsetWidth; pl.classList.toggle("on", !!V.perso); } V.pv = !!V.perso;
   }
 
 
@@ -1331,7 +1333,7 @@
     if (a === "nouvelle") { const nom = V.cherche.trim(); if (!nom) return; fermeClavier(); V.cli = { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) }; V.cherche = ""; dessine(); remetVue(); ouvreSiRien(); return; }
     /* 12/12 : changer de cliente efface la prestation qui venait d'elle (« comme avant ») ; celle que la pro a choisie elle-même reste */
     if (a === "autre-cli") { if (!V.prestaFixe && V.cli && commeAvant() && bases().length > 1) { V.p = null; V.plus = []; } V.prestaOuverte = false; V.autres = false; V.q = ""; V.cli = null; V.cherche = ""; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(true); return; }
-    if (a === "mode-cli") { if (!V.perso) return; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(); const q = nr.querySelector("#nr-cli"); if (q && b.classList.contains("nr-pil")) q.focus({ preventScroll: true }); return; }
+    if (a === "mode-cli") { if (!V.perso) return; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(); const q = nr.querySelector("#nr-cli"); if (q && b.closest(".nr-seg")) q.focus({ preventScroll: true }); return; }
     if (a === "perso" || a === "mode-perso") { if (V.perso) return; V.perso = true; V.cli = null; V.cherche = ""; dessine(); const q = nr.querySelector("#nr-quoi"); if (q) q.focus({ preventScroll: true }); return; }
     if (a === "pd") { const v = b.dataset.v; V.pd = /^\d+$/.test(v) ? +v : v; V.conflit = false; if (V.pd !== "jour") sortHeure(); dessine(); return; }
     if (a === "p1-d") { if (V.p1) { V.p1.d = i; dessine(); } return; }
@@ -1547,18 +1549,16 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-quand .nr-qcal{width:44px;height:44px;border-radius:50%;background:var(--n9-past,#E6F1FB);display:grid;place-items:center;flex:none}
 #E .nr-quand .nr-qcal svg{width:20px;height:20px;fill:none;stroke:var(--n9-bleu,#2F4C7A);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-rang{display:flex;gap:8px;align-items:center;margin:12px 0 0;padding:0!important}#E .nr-rang .nr-champ{flex:1;min-width:0}#E .nr-rang .nr-quoi{margin-top:0}
-#E .nr-pil{position:relative;display:block;flex:none;width:112px;height:44px;margin:0;padding:0!important;border-radius:22px;background:rgba(118,118,128,.14)!important;box-shadow:none!important;overflow:hidden;transition:background-color .25s ease}
-#E .nr-pil::after{content:"";position:absolute;inset:-4px -6px}
-#E .nr-pil i{position:absolute;top:3px;left:3px;width:38px;height:38px;border-radius:19px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.06);transform-origin:left center;transition:transform .38s cubic-bezier(.25,1,.35,1)}
-#E .nr-pil span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font:500 15px Jost,sans-serif;transition:opacity .2s ease,transform .34s cubic-bezier(.25,1,.35,1)}
-#E .nr-pil .c{left:44px;right:8px;color:var(--n9-nuit,#1C2B4B)}
-#E .nr-pil .p{left:8px;right:44px;color:#fff;opacity:0;transform:translateX(-10px)}
-#E .nr-pil.on{background:var(--rv-tres,var(--v-acc,#2F4C7A))!important}
-#E .nr-pil.on i{transform:translateX(68px);transform-origin:right center}
-#E .nr-pil.on .c{opacity:0;transform:translateX(10px)}
-#E .nr-pil.on .p{opacity:1;transform:none}
-#E .nr-pil:active i{transform:scaleX(1.18)}#E .nr-pil.on:active i{transform:translateX(68px) scaleX(1.18)}
-@media (prefers-reduced-motion:reduce){#E .nr-pil i,#E .nr-pil span{transition:opacity .2s ease}}
+#E .nr-seg{position:relative;display:flex;flex:none;width:136px;height:44px;margin:0;padding:3px;box-sizing:border-box;border-radius:22px;background:rgba(118,118,128,.14)}
+#E .nr-seg i{position:absolute;top:3px;left:3px;width:65px;height:38px;border-radius:19px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.06);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+#E .nr-seg button{position:relative;flex:1;min-width:0;height:38px;min-height:0;margin:0;padding:0!important;border:0!important;border-radius:19px;background:none!important;box-shadow:none!important;font:500 15px Jost,sans-serif;color:#5B6B85;transition:color .2s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#E .nr-seg button::after{content:"";position:absolute;inset:-6px -1px}
+#E .nr-seg:not(.on) .c{color:var(--n9-nuit,#1C2B4B);font-weight:600}
+#E .nr-seg.on i{transform:translateX(65px)}
+#E .nr-seg.on .p{color:var(--n9-nuit,#1C2B4B);font-weight:600}
+#E .nr-seg button:active{opacity:.55}
+@media (max-width:360px){#E .nr-seg{width:122px}#E .nr-seg i{width:58px}#E .nr-seg.on i{transform:translateX(58px)}#E .nr-seg button{font-size:14px}#E #nr-cli::placeholder{font-size:14px}}
+@media (prefers-reduced-motion:reduce){#E .nr-seg i{transition:none}}
 #E .nr-petits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
 #E .nr-pe{border-radius:12px;padding:8px 4px;font-size:13px;text-align:center;background:var(--n9-past,#E6F1FB)!important;line-height:1.2;min-height:44px;overflow-wrap:anywhere}
 #E .nr-pe em{display:block;font-style:normal;color:var(--n9-gris,#7A8699);font-size:11.5px;margin-top:1px}

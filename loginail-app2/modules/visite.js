@@ -557,14 +557,14 @@ html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transpare
      on comprend pas où est quoi » ; « mets-toi dans la peau d'une prothésiste qui démarre ») : avant chaque partie de l'appli,
      on éclaire SON rond dans la barre du bas (« nav-… ») et le doigt le touche ; puis ce qu'il y a dedans. Les dispos par message
      passent avec le Planning (on ne revient plus en arrière). Phrases réécrites : ce qu'elle vit, sans mot technique. */
-  const NOMS = { acc: "Accueil", ag: "Planning", cl: "Clientes", si: "Mon site", re: "Réglages" };
+  const NOMS = { acc: "Accueil", ag: "Planning", cl: "Clientèle", si: "Mon site", re: "Réglages" };
   /* 21/12 nuit : 5 écrans, un par rond du bas (les phrases de Marie, validées le 01/12 et le 19/12 ; « Ton planning » est nouvelle : le geste de pincer) */
   const ET = [
     ["acc", "e-jour+e-auj", "Ta journée", "Qui arrive, ce que tu encaisses, et à quelle heure tu finis."],
     ["ag", "e-sem", "Ton planning", "Pince avec deux doigts : le jour, la semaine, le mois."],
     ["cl", "e-notes", "Tu te souviens de tout", "Son métier, son chat, son café : un toucher, c’est noté."],
     ["si", "e-site", "Ton site, à ton image", "En-tête, fond, écriture, charms : touche, ça change sur ton site."],
-    ["re", "e-reg", "Tes règles", "Acompte, rappels, fidélité : tu choisis."]].map(e => e.map(s => s.replace(/ ([:?!])/g, " $1")));
+    ["re", "e-reg", "Tes règles", "Rappels, fidélité, caisse : tu choisis."]].map(e => e.map(s => s.replace(/ ([:?!])/g, " $1")));
 
   let V = null;   /* la visite ouverte : { o (le calque), n (l'étape), cible (partie éclairée si autre que celle de l'étape), mins, boucle } */
   const q = s => V.o.querySelector(s), qa = s => [...V.o.querySelectorAll(s)];
@@ -710,7 +710,7 @@ html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transpare
       appuie(null, bo.querySelector(".vz-partage"), 700, () => bo.classList.add("vz-enr"));
       tard(2300, () => { bo.classList.remove("vz-enr"); V.o.classList.add("vz-igon"); ig.classList.add("vz-poste"); V.cible = "e-ig"; [80, 560].forEach(t => tard(t, place)); });
       tard(3000, () => q(".vz-vues").classList.add("vz-vu"));
-      [[2300, "Tu la postes sur Instagram."], [3700, "Ta cliente la voit et touche « Réserver »…"], [5700, "…elle choisit son heure…"], [8000, "…et c’est dans ton agenda. Sans rien faire !"]].forEach(dit);
+      [[2300, "Tu la postes sur Instagram."], [3700, "Ta cliente la voit et touche « Réserver »…"], [5700, "…elle choisit son heure…"], [8000, "…et c’est dans ton Planning. Sans rien faire !"]].forEach(dit);
       tard(3700, () => ig.classList.add("vz-cli"));
       const R = ig.querySelector(".vz-resa"), H1 = R.querySelector('[data-h="1"]');
       appuie(null, ig.querySelector(".vz-lien"), 4500, () => ig.classList.add("vz-rs"));
@@ -739,7 +739,7 @@ html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transpare
     ["ag", "Ton planning", "Pince avec deux doigts : le jour, la semaine, le mois."],
     ["cl", "Tes clientes", "Son métier, son chat, son café : tu te souviens de tout."],
     ["si", "Ton site", "En-tête, fond, écriture, charms : il est à ton image."],
-    ["re", "Tes réglages", "Acompte, rappels, fidélité : c’est toi qui choisis."]].map(e => e.map(s => s.replace(/ ([:?!])/g, "\u00a0$1")));
+    ["re", "Tes réglages", "Rappels, fidélité, caisse : c’est toi qui choisis."]].map(e => e.map(s => s.replace(/ ([:?!])/g, "\u00a0$1")));
   const rondReel = p => E.querySelector(`:scope>nav.ong [data-go="${p}"]`);
   const vaSur = p => { if (S.onglet === p) return; const b = rondReel(p); if (b) b.click(); else { S.onglet = p; try { rendu(); } catch (e) {} } };   /* son vrai rond du bas, comme si elle le touchait */
   /* son Planning : la vue qu'elle avait avant qu'on lui montre le geste ; on la lui rend avant de quitter la page (le changement de vue prend un instant) */

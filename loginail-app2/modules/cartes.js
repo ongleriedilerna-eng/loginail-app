@@ -401,7 +401,7 @@
   function montre() {
     const c = VUE.id && (G.liste || []).find(x => x.id === VUE.id);
     const h = VUE.e === "creer" ? ecranCreer() : VUE.e === "prete" && c ? ecranPrete(c) : VUE.e === "carte" && c ? ecranCarte(c) : ecranListe();
-    ouvre(`<div class="cc-ecran">${h}</div>`); }
+    ouvre(`<div class="cc-ecran">${h}</div>`); if (VUE.e === "liste") indiceCC(); }
   async function ouvreCadeau() { VUE = { e: "liste", id: null }; montre(); if (PRO()) { await charge(true); if (E.querySelector(".fc .cc-ecran") && VUE.e === "liste") montre(); } }
   window.__carteCadeau = { ouvre: ouvreCadeau, charge, image: imageCad, liste: () => G.liste };
 
@@ -477,16 +477,18 @@
   /* ---------- 09/12 (Marie : « quand on glisse, ça propose d'effacer, et on met Effacer oui ou non ») ----------
      Une carte de la liste glissée vers la gauche : le rouge « Effacer » apparaît derrière (même geste que la liste d'attente, retours-0512.js :
      la ligne suit le doigt 1:1, puis un ressort qui garde l'élan). Toucher « Effacer » (ou glisser jusqu'au bout) → « Effacer la carte de Léa ? Non / Oui, effacer ».
-     La vente reste dans la caisse (un ticket ne s'efface jamais). */
+     La vente reste dans la caisse (un ticket ne s'efface jamais).
+     23/12 : la bande n'est plus rouge et n'a plus de mot : bleu nuit + corbeille (règle de Marie du 22/12, glisse-supprimer.js). */
   const POUB = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>';
   const st3 = document.createElement("style");
   st3.textContent = `
 #E .cc-ecran .cc-bl{position:relative}
 #E .cc-ecran .cc-bl>.cc-l[data-cc="ouvre"]{position:relative;z-index:1;background:#fff;touch-action:pan-y;will-change:transform;-webkit-user-select:none;user-select:none}
 #E .cc-ecran .cc-bl>.cc-l.cc-part{transition:height .26s ease,min-height .26s ease,padding .26s ease,opacity .2s;overflow:hidden;opacity:0}
-#E .cc-eff{position:absolute;right:0;z-index:0;display:flex;align-items:center;justify-content:flex-start;width:0;overflow:hidden;border:0;padding:0;background:#E5484D;color:#fff;font:500 15px Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#E .cc-eff{position:absolute;right:0;z-index:0;display:flex;align-items:center;justify-content:flex-start;width:0;overflow:hidden;border:0;padding:0;background:var(--n9-nuit,#1C2B4B);color:#fff;font:500 15px Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #E .cc-eff>span{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;width:96px;height:100%;will-change:transform}
-#E .cc-eff:active{background:#C93A3F}
+#E .cc-eff:active{background:#14203A}
+#E .cc-eff svg{width:21px;height:21px}
 .cc-sup-fond{position:fixed;inset:0;z-index:320;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(30,20,22,.4);touch-action:none;cursor:pointer;animation:ccSupF .18s ease both}
 .cc-sup-boite{box-sizing:border-box;cursor:default;width:100%;max-width:340px;border-radius:24px;background:#fff;padding:22px 18px 18px;text-align:center;font:300 14px/1.5 Jost,sans-serif;color:var(--v-doux,#6B625C);animation:ccSupB .22s cubic-bezier(.2,.85,.25,1) both}
 .cc-sup-boite b{display:block;margin-bottom:6px;font-weight:500;font-size:17px;line-height:1.3;color:var(--v-fonce,#1E1C1B);overflow-wrap:anywhere}
@@ -502,7 +504,7 @@
   const ligneCC = t => t && t.closest && t.closest('.fc .cc-ecran .cc-bl>.cc-l[data-cc="ouvre"]');
   const large = l => l.offsetWidth || 340, loin = l => -Math.max(170, large(l) * .6);
   const rouge = l => { if (l._b && l._b.isConnected) return l._b; const bl = l.parentElement;
-    bl.insertAdjacentHTML("beforeend", `<button type="button" class="cc-eff" data-id="${l.dataset.id}"><span>${POUB}Effacer</span></button>`);
+    bl.insertAdjacentHTML("beforeend", `<button type="button" class="cc-eff" data-id="${l.dataset.id}"><span>${POUB}</span></button>`);
     const b = bl.lastElementChild; b.style.top = l.offsetTop + "px"; b.style.height = l.offsetHeight + "px"; b.setAttribute("aria-label", "Effacer cette carte cadeau"); return (l._b = b); };
   const pose = (l, x) => { l._x = x; l.style.transform = x ? `translateX(${x}px)` : ""; const b = l._b; if (!b) return;
     const w = Math.min(large(l), Math.max(0, -x)); b.style.width = w + "px"; b.firstElementChild.style.transform = w < 96 ? `translateX(${w - 96}px)` : ""; };
@@ -519,15 +521,34 @@
   const range = l => { if (!l) return; const b = l._b; l._b = null; if (b) b.remove(); l.style.transform = ""; l._x = 0; };
   const referme = (l, vite, v0) => { if (!l) return; l.classList.remove("cc-ouv"); if (vite) { arrete(l); range(l); return; } ressort(l, 0, v0, () => range(l)); };
   const refermeTout = sauf => E.querySelectorAll(".cc-ecran .cc-l.cc-ouv").forEach(x => { if (x !== sauf) referme(x); });
+  /* ---------- 23/12 (tour « plus intuitive », Marie : « ok ») : le geste se montre tout seul ----------
+     Rien n'annonçait qu'une carte s'efface en la glissant. La 1re carte de la liste glisse un peu toute seule, montre la corbeille, et revient. Pas de phrase.
+     Une fois par jour, 3 jours au plus, et plus jamais dès qu'elle a glissé une carte elle-même (mêmes règles que glisse-supprimer.js, Marie, 22/12 :
+     « un petit effet pour qu'elle comprenne »). Un doigt posé pendant ce temps prend la main. */
+  const CLE_I = "loginail-cc-glisse-indice", memI = () => { try { return JSON.parse(localStorage.getItem(CLE_I)) || {}; } catch (_) { return {}; } };
+  const noteI = o => { try { localStorage.setItem(CLE_I, JSON.stringify(o)); } catch (_) {} };
+  const saitCC = () => { const m = memI(); if (!m.su) noteI({ ...m, su: 1 }); };
+  let IND = null, tI = 0, tI2 = 0;
+  const finIndice = () => { clearTimeout(tI); clearTimeout(tI2); const l = IND; IND = null; if (l && l.isConnected) l.classList.add("cc-ouv"); };   /* un doigt arrive : comme si elle l'avait ouverte */
+  function indiceCC() {
+    clearTimeout(tI); tI = setTimeout(() => {
+      if (IND || GL || document.hidden || VUE.e !== "liste" || document.querySelector(".cc-sup-fond")) return;
+      const m = memI(), j = new Date().toDateString(); if (m.su || (m.n || 0) >= 3 || m.j === j) return;
+      const l = E.querySelector('.fc .cc-ecran .cc-bl>.cc-l[data-cc="ouvre"]'); if (!l || l._x || l.classList.contains("cc-part")) return;
+      const b = l.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (!b.height || !t || !l.contains(t)) return;   /* bien à l'écran, rien par-dessus */
+      noteI({ ...m, n: (m.n || 0) + 1, j }); IND = l; rouge(l);
+      ressort(l, OUV, 0, () => { tI2 = setTimeout(() => { if (IND !== l) return; IND = null; referme(l); }, 650); });
+    }, 900);
+  }
   E.addEventListener("pointerdown", e => {
-    if (e.button) return; const l = ligneCC(e.target); refermeTout(l);
+    if (e.button) return; if (IND) finIndice(); const l = ligneCC(e.target); refermeTout(l);
     if (!l || l.classList.contains("cc-part")) return; arrete(l);
     GL = { l, x: e.clientX, y: e.clientY, x0: l._x || 0, dx: l._x || 0, sens: 0, loin: false, h: [[e.clientX, e.timeStamp]] };
   }, { passive: true });
   E.addEventListener("pointermove", e => {
     if (!GL) return; const dx = e.clientX - GL.x, dy = e.clientY - GL.y;
     if (!GL.sens) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; GL.sens = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
-      if (GL.sens === "x") { try { GL.l.setPointerCapture(e.pointerId); } catch (_) {} rouge(GL.l); GL.x = e.clientX - (GL.dx - GL.x0); }
+      if (GL.sens === "x") { saitCC(); try { GL.l.setPointerCapture(e.pointerId); } catch (_) {} rouge(GL.l); GL.x = e.clientX - (GL.dx - GL.x0); }
       else if (!GL.x0) { GL = null; return; } }
     if (GL.sens !== "x") return;
     const W = large(GL.l); let v = GL.x0 + (e.clientX - GL.x); if (v > 0) v *= .2; if (v < -W) v = -W + (v + W) * .25;   /* résistance aux bords */

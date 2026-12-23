@@ -11,6 +11,7 @@
   P.nom = '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>';   /* 23/12 (D446) : « Nom du salon » */
   P.insta = '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.5 7.5h.01"/>';
   P.cloche = '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>';   /* 04/12 (R-14) */
+  P.tour = '<circle cx="12" cy="12" r="8.5"/><path d="M15.4 8.6l-1.9 4.9-4.9 1.9 1.9-4.9z"/>';   /* 23/12 : une boussole, « Revoir le tour de l’appli » */
   const ico = (n, t) => `<svg width="${t || 18}" height="${t || 18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n] || ""}</svg>`;
   const CHEV = '<svg class="v9l-chev" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l6 6-6 6"/></svg>';
   const dom = h => { const t = document.createElement("template"); t.innerHTML = h; return t.content; };
@@ -81,7 +82,7 @@
     /* 04/12 (R-01, R-02) : « Heures de mon agenda ». La ligne garde le nom « ag-h » : retours-2211.js en a besoin pour enregistrer le choix
        (sans lui, chaque choix faisait une erreur et rien n'était gardé). Les heures s'écrivent « 9 h ». */
     const agendaH = l => { const de = l.querySelector('[data-ag="de"]'), a = l.querySelector('[data-ag="a"]'); if (!de || !a) return "";
-      return `<div class="v9l fixe v9l-mes ag-h"><div class="v9l-ico">${ico("horloge")}</div><div class="v9l-txt"><b>Heures de mon agenda</b><span>Seulement pour toi, tes clientes ne voient pas ce réglage</span></div><div class="ag-sel"><span>De</span>${de.outerHTML}<span>à</span>${a.outerHTML}</div></div>`; };
+      return `<div class="v9l fixe v9l-mes ag-h"><div class="v9l-ico">${ico("horloge")}</div><div class="v9l-txt"><b>Heures de mon Planning</b><span>Seulement pour toi, tes clientes ne voient pas ce réglage</span></div><div class="ag-sel"><span>De</span>${de.outerHTML}<span>à</span>${a.outerHTML}</div></div>`; };
     /* 04/12 (R-13) : abonnée, les 4 interrupteurs qu'elle paie (pro.js) restent là, sans cadenas ; gratuite, les lignes « Plus » ouvrent l'écran Loginail Plus */
     const plusEls = [...new Set([...f.querySelectorAll(".pro-liste > .ligne, .ligne[data-pro-ouvre], [data-cc]")])];
     const plusL = plusEls.map(el => { prends(el); const sw = el.querySelector("button.sw"); if (sw) prends(sw);
@@ -136,7 +137,7 @@
         L('[data-a="prestas"]', { ico: "liste", t: "Mes prestations", s: "" }),
         /* 15/12 (Marie : « l'agenda suit les horaires […] je veux que ça soit avec mon appli ») : l'interrupteur et les heures de l'agenda
            sont rangés dans « Mon appli », sous Mes prestations. Le groupe « Mon salon » n'existe plus dans Réglages. */
-        agSw ? ligne({ ico: "agenda", t: "L’agenda suit mes horaires", s: agSw.classList.contains("on") ? "Oui : tes heures d’ouverture" : "Non : de 8 h à 20 h", inter: inter(prends(agSw)), fixe: 1 }) : "",
+        agSw ? ligne({ ico: "agenda", t: "Le Planning suit mes horaires", s: agSw.classList.contains("on") ? "Oui : tes heures d’ouverture" : "Non : de 8 h à 20 h", inter: inter(prends(agSw)), fixe: 1 }) : "",
         agMes ? (prends(agMes), agendaH(agMes)) : ""]),
       /* 15/12 (Marie : « mon salon, avec prénom, salon, ville, téléphone, ben ça faut que ce soit sur le site ») : la ligne « Mon salon » part dans
          Mon site › Sur mon site (VUES.si plus bas). Elle est « prise » ici pour ne pas retomber dans « Autres réglages ». */
@@ -154,7 +155,10 @@
       groupe("Mes données", [L('[data-s5="plusieurs"]', { ico: "import", t: "Importer mes clientes", s: "Depuis mes contacts ou un fichier" }), L('[data-a="export"]', { ico: "dl", t: "Télécharger mes données" })]),
       /* 17/12 soir : « Mon abonnement », « Restaurer mes achats » (Apple les demande), « Se déconnecter » et « Supprimer mon compte »
          sont rangés ensemble dans « Mon compte » (la carte du haut, FEN.compte plus bas), comme la carte du haut des Réglages de l'iPhone */
+      /* 23/12 (tour « plus intuitive », Marie : « ok ») : le tour de l'appli ne se retrouvait que 7 jours, en bas de l'Accueil. Il est ici pour toujours
+         (data-vis="revoir" : visite.js l'ouvre, dans sa vraie appli, sans rien y changer). */
       groupe("Aide", [L('[data-a="aide"]', { ico: "bulle", t: "Besoin d’aide ?", s: "Écrire à Loginail sur WhatsApp" }),
+        window.__visite ? ligne({ ico: "tour", t: "Revoir le tour de l’appli", at: ' data-vis="revoir"' }) : "",
         L('[data-a="lien"]', { ico: "info", t: "Mentions légales", s: "" }), L('[data-a="lien2"]', { ico: "cadenas", t: "Confidentialité", s: "" }),
         ligne({ ico: "info", t: "Conditions d’abonnement", at: ' data-a="lien3"' })])
     ];

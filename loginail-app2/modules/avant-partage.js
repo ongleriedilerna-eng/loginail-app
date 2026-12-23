@@ -48,7 +48,7 @@
   /* iara ne documente pas de réglage pour couper : d'où « ou bloque tes heures libres » */
   const gestes = () => montre(`<h3>D’abord, 2 gestes</h3><div class="sous">Pour ne jamais avoir deux clientes à la même heure.</div>
 <ol class="s5-gestes"><li><i>1</i><span><b>Coupe la réservation en ligne</b> de ton ancienne appli (ou bloque tes heures libres), mais garde ton compte le temps de recopier.</span></li>
-<li><i>2</i><span><b>Recopie tes rendez-vous à venir</b> dans ton agenda Loginail. Ces heures se ferment toutes seules sur ton site.</span></li></ol>
+<li><i>2</i><span><b>Recopie tes rendez-vous à venir</b> dans ton Planning Loginail. Ces heures se ferment toutes seules sur ton site.</span></li></ol>
 <button class="btn" data-ap="noter">Les noter maintenant</button><button class="btn ap-2" data-ap="fait">C’est déjà fait, je partage</button>`);
 
   /* on rejoue le bouton qu'elle avait touché, dans le même toucher : sinon l'iPhone refuse de copier et de partager */

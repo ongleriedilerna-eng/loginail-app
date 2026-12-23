@@ -66,7 +66,7 @@
     let titre, info, oui = "", non = "Non, le garder";
     if (cas === "oui") {
       titre = `Supprimer le rendez-vous ${de}&nbsp;?`;
-      info = "Il disparaît de ton agenda et de sa fiche.";
+      info = "Il disparaît de ton Planning et de sa fiche.";
       if (futur) info += fort(rappel || `Aucun message ne part.`);
       if (attente) info += window.__attAuto && window.__attAuto.on() ? "<br>Ta liste d’attente sera prévenue qu’une place se libère." : "<br>Une cliente attend une place : l’Accueil te la proposera.";   /* 17/12 (D320) : rien ne part si l'interrupteur est éteint */
       oui = `<button type="button" class="bl-bt rouge" data-sr="oui" data-id="${esc(r.id)}">Oui, supprimer</button>`;

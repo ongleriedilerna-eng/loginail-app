@@ -642,7 +642,7 @@ const brouillon = () => { try { return JSON.parse(localStorage.getItem("loginail
 const enSlug = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 function feuilleSite() {
   const b = brouillon(), slug = S.site?.slug || enSlug(b?.nom || S.profil.nom_salon);
-  ouvre(`<h3>Mon site sur internet</h3><div class="sous">Les réservations arrivent toutes seules dans ton agenda.</div>
+  ouvre(`<h3>Mon site sur internet</h3><div class="sous">Les réservations arrivent toutes seules dans ton Planning.</div>
     <div class="lab2">Son adresse</div><input class="champ" id="site-slug" value="${esc(slug)}" autocapitalize="off" autocomplete="off">
     <div class="sous" style="text-align:left;font-size:12px">Seulement des lettres, des chiffres et des tirets.</div>
     <button class="btn" data-a="site-ok"${b ? "" : " disabled"}>${S.site?.en_ligne ? "Mettre à jour mon site" : "Mettre mon site en ligne"}</button>`);

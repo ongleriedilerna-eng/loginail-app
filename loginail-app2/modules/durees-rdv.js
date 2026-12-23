@@ -128,7 +128,7 @@
     LISTE = [];
     try { await chargeSemaine(); chargeVisites(); } catch (e) { console.error(e); }
     ferme(); rendu();
-    dit(rates ? `${faits} mis à jour, ${rates} à revoir dans l’agenda` : faits > 1 ? `${faits} rendez-vous mis à jour ✓` : "Rendez-vous mis à jour ✓");
+    dit(rates ? `${faits} mis à jour, ${rates} à revoir dans le Planning` : faits > 1 ? `${faits} rendez-vous mis à jour ✓` : "Rendez-vous mis à jour ✓");
   }
 
   document.addEventListener("click", e => {
