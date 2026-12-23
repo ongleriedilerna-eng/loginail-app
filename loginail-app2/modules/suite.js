@@ -295,8 +295,13 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
     const c = e.target.closest(".cg-page [data-cgd]:not(:disabled)"), vole = !!(P && P.anim);
     D = { id: e.pointerId, x0: e.clientX, y0: e.clientY, k: cal.offsetWidth / (cal.getBoundingClientRect().width || 1), c, mode: null, h: [[e.timeStamp, e.clientX]], souris: e.pointerType === "mouse" };
     if (vole) { cancelAnimationFrame(P.anim); P.anim = 0; D.mode = "page"; D.de = P.x; D.but = P.but; }
-    else if (c) D.t = setTimeout(() => { if (!D || D.mode || !c.isConnected) return; D.mode = "choix"; if (D.souris) dispatchEvent(new MouseEvent("mouseup")); cranCG(); choisitCG(c); }, TENIR_CG); }, true);
+    else if (c) { const prevu = performance.now() + TENIR_CG, tenu = () => { if (!D || D.mode || !c.isConnected) return;
+      /* l'appli s'est figée un instant : le doigt a peut-être déjà bougé, on lui laisse le temps de le dire */
+      if (performance.now() - prevu > 50 && !D.tard) { D.tard = true; D.t = setTimeout(tenu, 120); return; }
+      D.mode = "choix"; if (D.souris) dispatchEvent(new MouseEvent("mouseup")); cranCG(); choisitCG(c); }; D.t = setTimeout(tenu, TENIR_CG); } }, true);
   const bougeCG = (x, y, t) => { const dx = x - D.x0, dy = y - D.y0, ax = Math.abs(dx), ay = Math.abs(dy);
+    /* il avait bougé AVANT la fin de l'appui (l'heure du doigt fait foi) : c'était un glissement, on rend les jours comme ils étaient */
+    if (D.mode === "choix" && !D.sur) { if (Math.hypot(dx, dy) < 8) return; D.sur = true; if (t - D.h[0][0] < TENIR_CG) { CG.sel = new Set(D.avant); peintCG(); D.mode = null; } }
     if (!D.mode) { if (Math.hypot(dx, dy) < 8) return; clearTimeout(D.t);
       /* un pouce qui descend en biais ferme la fenêtre (même règle que feuille-pouce.js) ; sinon, de côté = on change de page */
       const f = E.querySelector(".feuille"); if (ax <= ay * (dy > 0 && f && f.scrollTop <= 0 ? 1.75 : 1.1)) { D = null; return; }
@@ -309,7 +314,7 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
     if (!d.mode) { if (!coupe && d.c && d.c.isConnected) { choisitCG(d.c); D = null; } return; }
     if (d.mode !== "page" || !P) return;
     if (!P.piste.isConnected) { P = null; return; }
-    const t = e ? e.timeStamp : 0, h = d.h.filter((p, i, l) => t - p[0] < 100 || (l.length === 2 && t - l[1][0] < 100)), v = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) * d.k / Math.max(1, h[h.length - 1][0] - h[0][0]) * 1000 : 0;
+    const t = e ? e.timeStamp : 0, L = d.h.length - 1, h = t - d.h[L][0] < 100 ? d.h.filter((p, i) => i >= L - 1 || t - p[0] < 100) : [] /* doigt resté immobile = pas d'élan */, v = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) * d.k / Math.max(1, h[h.length - 1][0] - h[0][0]) * 1000 : 0;
     /* lancée : la page d'à côté ; posée doucement : la plus proche */
     const k = coupe ? d.but : Math.abs(v) > 150 ? d.but - Math.sign(v) : Math.max(d.but - 1, Math.min(d.but + 1, Math.round(-P.x / P.W)));
     vaP(k, coupe ? 0 : v); }
