@@ -32,7 +32,10 @@
      · Un jour précis : la règle ne joue que si elle est venue APRÈS s'être inscrite (elle a eu sa place entre-temps) ;
        inscrite après sa visite pour ce jour-là, c'est voulu (une réparation, les pieds…) : on propose.
      · Une place écartée pour ça et aucune autre : sa ligne dit « Venue il y a 4 jours » au lieu de « Pas encore de place libre ».
-     Même règle dans la fonction « attente » du serveur (SMS et e-mail automatiques) : serveur/a-deployer-attente-delai. */
+     Même règle dans la fonction « attente » du serveur (SMS et e-mail automatiques) : serveur/a-deployer-attente-delai.
+   23/12 (Marie : « les En attente, si je glisse, faut que ça me propose d'enlever, comme Rappel SMS pas parti ») : la ligne (ou la carte)
+     se glisse vers la gauche (glisse-supprimer.js, même corbeille). Elle quitte l'ACCUEIL seulement : la cliente reste dans la liste
+     d'attente (Clientèle › sablier). Retenu dans le téléphone par inscription : si elle s'inscrit de nouveau, elle revient. */
 (function () {
   const A = window.__att; if (!A || typeof VUES === "undefined") return;
   const p2 = n => String(n).padStart(2, "0");
@@ -40,6 +43,8 @@
   const html = s => typeof esc === "function" ? esc(s) : String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const CLE = "loginail-attente-proposee";   /* les places déjà proposées ou refusées (« Pas cette fois »), dans le téléphone */
   const vues = () => { try { return JSON.parse(localStorage.getItem(CLE) || "[]"); } catch (e) { return []; } };
+  const CACHE = "loginail-attente-enlevee";   /* 23/12 : les inscriptions enlevées de l'Accueil en glissant */
+  const enlevees = () => { try { return JSON.parse(localStorage.getItem(CACHE) || "[]"); } catch (e) { return []; } };
   const mn = t => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || "")); return m ? +m[1] * 60 + +m[2] : null; };
   const deYmd = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
   const ymd = d => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
@@ -92,8 +97,9 @@
   /* qui attend encore (un jour passé, ou aujourd'hui sans plus aucune place = plus sur l'Accueil) et la place à proposer */
   function etat() {
     const auj = new Date(); auj.setHours(0, 0, 0, 0);
-    const L = (A.liste() || []).filter(a => a && (tous(a) || (deYmd(a.jour) && deYmd(a.jour) >= auj)))
+    const non = new Set(enlevees()), L0 = (A.liste() || []).filter(a => a && (tous(a) || (deYmd(a.jour) && deYmd(a.jour) >= auj)))
       .filter(a => tous(a) || !meme(deYmd(a.jour), auj) || trou(deYmd(a.jour), +a.duree || 60) != null);
+    const L = L0.filter(a => !non.has(String(a.id)));
     /* une même cliente sur plusieurs jours = une seule ligne (son 1er jour) */
     const vuQui = new Map(), U = [];
     L.slice().sort((x, y) => tous(x) - tous(y) || String(x.jour).localeCompare(String(y.jour)) || String(x.cree_le || "").localeCompare(String(y.cree_le || "")))
@@ -114,10 +120,10 @@
       /* 22/12 : l'heure qu'elle a choisie elle-même dans le Planning (« ch| »), tant qu'elle est encore libre, passe avant la 1re place */
       else { const m = CH.map(k => k.split("|")).filter(k => k[1] === String(a.id)).pop(), j = m && deYmd(m[2]), t = m && +m[3], d = +a.duree || 60;
         if (j && j >= auj && trous(j, d).some(([x, y]) => t >= x && t + d <= y)) pl = { j, t, k: a.id + "|" + ymd(j) + "|" + t }; }
-      return { a, pl, tot: pl ? null : tot, jours: [...J.values()].sort((x, y) => x - y) }; });
+      return { a, pl, ids: lignesDe(a0).map(x => x.id), tot: pl ? null : tot, jours: [...J.values()].sort((x, y) => x - y) }; });
     /* ordre : celles qui ont une place (la plus proche ; même place : CE jour avant « n'importe quel jour », puis la 1re inscrite), puis les autres */
     T.sort((x, y) => (!x.pl - !y.pl) || (x.pl && y.pl && ((+x.pl.j - +y.pl.j) || (x.pl.t - y.pl.t))) || (tous(x.a) - tous(y.a)) || String(x.a.cree_le || "").localeCompare(String(y.a.cree_le || "")));
-    return { U, T, lu };
+    return { U, T, lu, moins: L.length < L0.length };
   }
 
   /* l'interrupteur, gardé sur le serveur (profils.attente_auto, sql/73) */
@@ -168,26 +174,30 @@
   /* 22/12 : pour le Planning de sa place (attente-journee.js) */
   const garde = (...K) => { try { localStorage.setItem(CLE, JSON.stringify(vues().filter(x => !K.includes(x)).concat(K).slice(-80))); } catch (x) {} };
   window.__attPlaces = { trous, heure, sms, prenom, propose: (a, j, t) => { const k = a.id + "|" + ymd(j) + "|" + t; garde(k, "ch|" + k); } };
+  const combien = n => `${n} cliente${n > 1 ? "s" : ""}`;
   function partie() {
-    const { U, T, lu } = etat(); if (!U.length) return "";
+    const { U, T, lu, moins } = etat(); if (!U.length) return "";
     const n = U.length, vu = new Set(vues());
     const propose = x => x.pl && vu.has(x.pl.k), refuse = x => x.pl && vu.has("non|" + x.pl.k);
-    let h = `<div class="ap-sec"><h2>En attente</h2><span>${n} cliente${n > 1 ? "s" : ""}</span></div>`;
+    let h = `<div class="ap-sec"><h2>En attente</h2><span>${combien(n)}</span></div>`;
+    /* 23/12 : la corbeille derrière la ligne (glisse-supprimer.js touche le bouton caché) */
+    const enl = x => `<button class="v9-enl" data-v9="enlever">Enlever</button><button class="v9-cache" data-aa-off="${html(x.ids.join(","))}" data-nom="${html(prenom(x.a.prenom))}" hidden></button>`;
     /* UNE seule cliente, une place pas encore proposée ni refusée : la carte de couleur (D320) */
     const x0 = T[0];
-    if (n === 1 && x0.pl && !propose(x0) && !refuse(x0) && (tel(x0.a) || recente(x0.a))) { const a = x0.a, p = prenom(a.prenom);
-      return h + `<div class="aa-c aa-a" data-aa="voir" data-aj-id="${html(a.id)}" role="button" tabindex="0"><div class="aa-a-k">Une place pour ${html(p || "ta cliente")}</div><div class="aa-a-h">${Jour(leJour(x0.pl.j))}, ${heure(x0.pl.t)}</div>`
+    /* une autre vient d'être enlevée : celle qui reste garde sa ligne (elle ne devient pas la carte d'un coup) */
+    if (n === 1 && !moins && x0.pl && !propose(x0) && !refuse(x0) && (tel(x0.a) || recente(x0.a))) { const a = x0.a, p = prenom(a.prenom);
+      return h + `<div data-aa-glisse><div class="v9-r aa-r" data-v9x><div class="v9-av aa-c aa-a" data-aa="voir" data-aj-id="${html(a.id)}" role="button" tabindex="0"><div class="aa-a-k">Une place pour ${html(p || "ta cliente")}</div><div class="aa-a-h">${Jour(leJour(x0.pl.j))}, ${heure(x0.pl.t)}</div>`
         + `<div class="aa-a-p">${html(String(a.presta || "Une prestation").trim())}${tous(a) ? ", n’importe quel jour" : ""}</div>`
-        + (recente(a) ? `<div class="aa-a-auto"><span aria-hidden="true"></span>Prévenue automatiquement</div></div>`
-          : `<div class="aa-a-b"><button class="aa-a-non" data-aa="non" data-k="${html(x0.pl.k)}">Pas cette fois</button><a class="aa-a-oui" href="${html(sms(a, x0.pl.j, x0.pl.t))}" data-aa="sms" data-k="${html(x0.pl.k)}">Lui proposer</a></div></div>`); }
+        + (recente(a) ? `<div class="aa-a-auto"><span aria-hidden="true"></span>Prévenue automatiquement</div>`
+          : `<div class="aa-a-b"><button class="aa-a-non" data-aa="non" data-k="${html(x0.pl.k)}">Pas cette fois</button><a class="aa-a-oui" href="${html(sms(a, x0.pl.j, x0.pl.t))}" data-aa="sms" data-k="${html(x0.pl.k)}">Lui proposer</a></div>`) + `</div>${enl(x0)}</div></div>`; }
     /* sinon : la liste, une ligne par cliente */
-    const ligne = ({ a, pl, tot }) => {
+    const ligne = x => { const { a, pl, tot } = x;
       const q = pl ? `<span class="aa-q">${nbsp("Libre " + leJour(pl.j))} ${nbsp("à " + heure(pl.t))}</span>` : tot ? `<span class="aa-q non">${venueTx(tot)}</span>` : lu ? `<span class="aa-q non">Pas encore de place libre</span>` : "";
       const b = recente(a) ? `<span class="aa-ok">Prévenue ✓</span>` : !pl || !tel(a) ? "" : vu.has(pl.k) ? `<span class="aa-ok">Proposé ✓</span>`
         : `<a class="aa-pro" href="${html(sms(a, pl.j, pl.t))}" data-aa="sms" data-k="${html(pl.k)}">Proposer</a>`;
-      return `<div class="aa-l" data-aa="voir"${pl ? ` data-aj-id="${html(a.id)}"` : ""} role="button" tabindex="0"><span class="aa-av">${html(ini(a.prenom))}</span><div class="aa-tx"><b>${html(prenom(a.prenom))}</b><small>${html(String(a.presta || "Une prestation").trim())}</small>${q}</div>${b}</div>`; };
+      return `<div class="v9-r aa-r" data-v9x><div class="v9-av aa-l" data-aa="voir"${pl ? ` data-aj-id="${html(a.id)}"` : ""} role="button" tabindex="0"><span class="aa-av">${html(ini(a.prenom))}</span><div class="aa-tx"><b>${html(prenom(a.prenom))}</b><small>${html(String(a.presta || "Une prestation").trim())}</small>${q}</div>${b}</div>${enl(x)}</div>`; };
     const reste = T.length - MAX;
-    h += `<div class="ap-carte aa-liste">` + T.slice(0, reste > 0 ? MAX : T.length).map(ligne).join("")
+    h += `<div class="ap-carte aa-liste" data-aa-glisse>` + T.slice(0, reste > 0 ? MAX : T.length).map(ligne).join("")
       + (reste > 0 ? `<div class="aa-l aa-plus" data-aa="voir" role="button" tabindex="0"><div class="aa-tx"><b>Voir ${reste > 1 ? "les " + reste + " autres" : "l’autre"}</b></div><span class="aa-chev">${CHEV}</span></div>` : "") + `</div>`;
     return h;
   }
@@ -211,7 +221,15 @@
      Toucher une ligne = la liste d'attente (le même toucher que le rond sablier de Clientèle, v9-clientes.js).
      Sur window en capture : passe AVANT l'écoute [data-atp="voir"] (sinon « Proposer » ouvrirait aussi la liste). */
   addEventListener("click", e => {
+    const off = e.target.closest && e.target.closest("#E [data-aa-off]");
+    if (off) { e.stopPropagation(); e.preventDefault();
+      const ids = off.dataset.aaOff.split(","); try { localStorage.setItem(CACHE, JSON.stringify(enlevees().filter(x => !ids.includes(x)).concat(ids).slice(-200))); } catch (x) {}
+      const l = off.closest("[data-aa-glisse]"), t = l && l.previousElementSibling, sp = t && t.classList.contains("ap-sec") && t.querySelector("span"), n = etat().U.length;
+      if (sp && n) sp.textContent = combien(n);
+      if (n && l && l.querySelector(".aa-plus")) setTimeout(() => { try { rendu(); } catch (x) {} }, 0);   /* la suivante prend la place libérée */
+      dit(`${off.dataset.nom || "Elle"} reste dans ta liste d’attente`); return; }
     const b = e.target.closest && e.target.closest("#E [data-aa]"); if (!b || !b.closest('.vue[data-p="acc"]')) return;
+    if (b.closest(".v9-r.ouvre")) return;   /* la ligne est en train d'être glissée : glisse-supprimer.js avale le toucher */
     e.stopPropagation(); if (b.dataset.aa !== "sms") e.preventDefault();
     /* 22/12 : elle a une place → le Planning de ce jour-là, avec sa case (attente-journee.js) ; pas de place → la liste d'attente, comme avant */
     if (b.dataset.aa === "voir" && b.dataset.ajId && window.__attJour) { const x = etat().T.find(x => String(x.a.id) === b.dataset.ajId); if (x && x.pl) { window.__attJour(x); return; } }
@@ -255,9 +273,15 @@
      et la page sautait d'environ 90 px (mesuré : 788 → 877). Sans ancrage, la page reste où elle est et ce qui est dessous remonte avec la carte. */
   st.textContent = `
 #E .vue[data-p="acc"]{overflow-anchor:none}
-${P} .aa-l{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-${P} .aa-l + .aa-l{border-top:1px solid var(--n9-trait)}
-${P} .aa-liste .aa-l:first-child{padding-top:2px}${P} .aa-liste .aa-l:last-child{padding-bottom:0}
+${P} .aa-l{display:flex;align-items:center;gap:12px;padding:12px 18px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+${P} .ap-carte.aa-liste{padding:8px 0 6px;overflow:hidden}
+${P} .aa-liste .aa-r .aa-l::before{display:none}
+${P} .aa-liste>*+*::before{content:"";position:absolute;z-index:2;top:0;left:18px;right:18px;border-top:1px solid var(--n9-trait)}
+${P} .aa-plus{position:relative}
+${P} .aa-r .aa-l:active{background:#fff}${P} .aa-r.ouvre .aa-l{opacity:1}
+${P} [data-aa-glisse]>.aa-r:has(>.aa-a){overflow:visible}
+${P} .aa-r .aa-a{display:block;min-height:0}${P} .aa-r.ouvre .aa-a,${P} .aa-r.ouvre .aa-a:active{background:var(--n9-bleu)}
+@media (max-width:359px){${P} .ap-carte.aa-liste{padding:6px 0 4px}${P} .aa-l{padding-left:16px;padding-right:16px}${P} .aa-liste>*+*::before{left:16px;right:16px}}
 ${P} .aa-l:active{opacity:.6}
 ${P} .aa-av{width:38px;height:38px;border-radius:50%;background:var(--n9-ciel);color:var(--n9-nuit);display:grid;place-items:center;font:500 14px Jost,sans-serif;flex:none}
 ${P} .aa-tx{flex:1;min-width:0}

@@ -48,8 +48,22 @@ ${CL} .v-cherche>[data-a="tri-menu"] svg{width:20px;height:20px}
 html.v9 body #E#E#E :is(.vue[data-p="cl"] [data-a="tri-menu"],[data-pr-tri]):not(.plein){width:44px!important;height:44px!important;min-width:44px!important;margin:0 -4px 0 -6px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--n9-nuit,#1C2B4B)!important;transform:none!important;-webkit-tap-highlight-color:transparent;transition:opacity .15s!important}
 html.v9 body #E#E#E :is(.vue[data-p="cl"] [data-a="tri-menu"],[data-pr-tri]):not(.plein):active{opacity:.5!important}
 html.v9 body #E#E#E :is(.vue[data-p="cl"] [data-a="tri-menu"],[data-pr-tri]):not(.plein) svg{width:24px!important;height:24px!important}
+/* 23/12 (Marie : « les trois traits, c'est nul ») : à la place, le tri choisi écrit en mots, dans la même forme que la recherche (40 px, coins 12), en blanc :
+   on voit d'un coup d'œil comment c'est rangé, et que ça se touche. Le doigt posé : il se tasse un peu, tout de suite. */
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"]{position:relative!important;inset:auto!important;flex:none!important;display:flex!important;align-items:center;justify-content:center;gap:7px;width:auto!important;min-width:0!important;height:40px!important;
+  margin:0!important;padding:0 12px!important;border:0!important;border-radius:12px!important;background:#fff!important;color:var(--n9-nuit,#1C2B4B)!important;font:500 16px/1 Jost,sans-serif!important;white-space:nowrap;
+  box-shadow:0 1px 2px rgba(28,43,75,.06),0 2px 8px rgba(28,43,75,.05)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1!important;transform:none!important;transition:transform .2s cubic-bezier(.2,.8,.2,1)!important;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"]:is(:active,.vb-appui){transform:scale(.96)!important;transition-duration:.1s!important}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"]::before{content:""!important;display:block!important;position:absolute!important;inset:-3px 0!important;background:none!important;box-shadow:none!important;transform:none!important;scale:1!important}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"] svg{width:9px!important;height:14px!important;flex:none;opacity:.55}
+@media (prefers-reduced-motion:reduce){html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"]:is(:active,.vb-appui){transform:none!important;opacity:.6!important}}
+/* pendant qu'elle tape un nom, la recherche prend toute la largeur ; le petit titre du tri a le même bord gauche que les autres */
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche:has(#cherche:focus)>[data-a="tri-menu"]{display:none!important}
+${CL} .k:has(+.carte.v-liste){margin-left:4px!important;padding-left:0!important}
+@media (max-height:600px){${CL} .v-cherche>.tris button[data-t]{padding-top:6px!important;padding-bottom:6px!important}}
 /* le menu « Trier mes clientes » : sous le rond, aligné à droite, titre gris, pas de fond sur le choix, la coche à droite */
-${CL} .v-cherche>.tris{right:44px!important;left:auto!important;top:56px!important;width:250px!important;min-width:0!important;box-sizing:border-box;border-radius:18px!important;padding:6px!important;
+${CL} .v-cherche>.tris{right:36px!important;left:auto!important;top:56px!important;width:250px!important;min-width:0!important;box-sizing:border-box;border-radius:18px!important;padding:6px!important;
   background:rgba(255,255,255,.95)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 18px 40px -10px rgba(28,43,75,.3),0 0 0 .5px rgba(28,43,75,.08)!important;
   transform-origin:calc(100% - 20px) 0;animation:egMenu .3s cubic-bezier(.2,.9,.25,1.1) both}
 @keyframes egMenu{from{opacity:0;transform:scale(.6)}}

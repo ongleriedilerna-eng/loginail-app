@@ -209,6 +209,10 @@ async function chargeVisites() { try { const { data, error } = await toutLire(()
     S.vis = m; if ((S.onglet === "cl" || accTous) && E.querySelector(".ong") && !E.classList.contains("fe") && !E.querySelector(".feuille.on,.voile.on")) rendu(); } catch (e) {} }
 /* 21/11 (Marie) : « Pas venues depuis 2 mois » et « Anniversaire ce mois » sont dans le rond (plus de rangée de pilules) */
 const TRIS = [["az", "A à Z"], ["vues", "Vues récemment"], ["proch", "Prochain rendez-vous"], ["neuves", "Fiches récentes"], ["partie", "Sans visite depuis 2 mois"], ["anniv", "Anniversaire ce mois"]];
+/* 23/12 (Marie : « le bouton les trois traits pour changer l'ordre, c'est nul ») : le bouton dit le tri choisi, en mots (courts : il est à côté de la recherche), avec les deux petits chevrons de l'iPhone */
+const TRI_COURT = { proch: "Prochain rdv", partie: "Sans visite", anniv: "Anniversaires" };
+const triMot = () => TRI_COURT[S.tri] || (TRIS.find(t => t[0] === S.tri) || TRIS[0])[1];
+const triBouton = () => `<span class="tri-mot">${triMot()}</span><svg viewBox="0 0 10 16" width="9" height="14" aria-hidden="true"><path d="M1.5 6L5 2.5 8.5 6M1.5 10L5 13.5 8.5 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const MOISC = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."], jourCourt = d => { const x = new Date(d); return x.getDate() + " " + MOISC[x.getMonth()]; };
 /* 17/11 : les créneaux annulés que la pro a supprimés, en attente que l'e-mail de la cliente parte (voir « rdv-suppr ») */
 const SUPP = (() => { try { return JSON.parse(localStorage.getItem("loginail-a-suppr") || "{}"); } catch (e) { return {}; } })();
@@ -355,7 +359,7 @@ function vueClientes() {
   const sous = c => { const w = v(c); return S.tri === "vues" ? (w.der ? "Dernière visite le " + jourCourt(w.der) : "Aucune visite") : S.tri === "proch" ? (w.proch ? "Prochain : " + jourCourt(w.proch) : "Pas de rendez-vous prévu") : S.tri === "neuves" && c.cree_le ? "Fiche créée le " + jourCourt(c.cree_le) : (c.telephone || "Pas de numéro"); };
   return tete("Clientèle", `${S.clientes.length} fiche${S.clientes.length > 1 ? "s" : ""}`)
     + `<div style="display:flex;gap:8px;align-items:center;position:relative"><label class="cherche" style="flex:1;margin:0">${I.lo}<input id="cherche" value="${esc(S.cherche)}" placeholder="Rechercher un nom" style="border:0;background:none;font:inherit;font-size:16px;flex:1;outline:none;min-width:0">${S.cherche ? `<button data-a="cherche-x" aria-label="Effacer la recherche" class="cherche-x"><svg viewBox="0 0 24 24" width="9" height="9"><path d="M7 7l10 10M17 7L7 17"/></svg></button>` : ""}</label>
-      <button data-a="tri-menu" aria-label="Trier" style="flex:none;width:50px;height:50px;border-radius:50%;border:0;background:${S.tri === "az" ? "#fff" : "var(--noir,#1E1C1B)"};color:${S.tri === "az" ? "inherit" : "#fff"};display:grid;place-items:center;padding:0"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7.5h16M4 12h11M4 16.5h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <button data-a="tri-menu" aria-haspopup="true" aria-expanded="${!!S.triOuvert}" aria-label="Trier : ${(TRIS.find(t => t[0] === S.tri) || TRIS[0])[1]}">${triBouton()}</button>
       ${S.triOuvert ? `<div class="tris" style="position:absolute;right:0;top:58px;z-index:20;background:#fff;border-radius:18px;padding:6px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45);min-width:230px">${TRIS.map(t => `<button data-a="tri" data-t="${t[0]}" style="display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:${S.tri === t[0] ? "rgba(30,28,27,.06)" : "none"};border-radius:12px;padding:12px 14px;font:inherit;font-size:14.5px;text-align:left">${t[1]}<span>${S.tri === t[0] ? "✓" : ""}</span></button>`).join("")}</div>` : ""}</div>`
     + `<button class="btn" data-a="cli-nouv" style="width:100%;margin-top:10px">Ajouter une fiche</button>`
     + ((() => { const ligne = c => `<div class="cli" data-cli="${c.id}"><div class="av">${esc((String(c.prenom || "").replace(/^@+/, "") || "?")[0].toUpperCase())}${esc((c.nom || "")[0] || "")}</div><div class="t"><b>${esc(nomCli(c))}</b><span>${esc(sous(c))}</span></div><em style="font-style:normal;font-size:12px;opacity:.6;white-space:nowrap">${v(c).n ? v(c).n + " visite" + (v(c).n > 1 ? "s" : "") + " ›" : "›"}</em></div>`;
@@ -424,7 +428,7 @@ function rendu() {
    ouvrir, fermer ou choisir un tri redessinait TOUT Clientèle, ronds du haut compris ; l'iPhone redessine leur verre (le flou) en retard → ils clignotaient,
    et le rond Trier, remplacé sous le doigt, ne répondait pas. Maintenant, si le haut n'a pas changé (à part le rond de tri et son menu),
    on le garde tel quel : seuls le rond de tri, son menu et la liste en dessous changent. */
-const cleHaut = n => { const c = n.cloneNode(true); c.querySelectorAll(".tris").forEach(x => x.remove()); const b = c.querySelector('[data-a="tri-menu"]'); if (b) { b.removeAttribute("class"); b.removeAttribute("style"); } return c.outerHTML; };
+const cleHaut = n => { const c = n.cloneNode(true); c.querySelectorAll(".tris").forEach(x => x.remove()); const b = c.querySelector('[data-a="tri-menu"]'); if (b) { ["class", "style", "aria-label", "aria-expanded"].forEach(a => b.removeAttribute(a)); b.textContent = ""; } return c.outerHTML; };
 function gardeHaut(v, h) {
   if (v.dataset.p !== "cl") return false;
   const vieux = v.querySelector(":scope>.v-haut"); if (!vieux || !vieux._cle) return false;
@@ -432,7 +436,8 @@ function gardeHaut(v, h) {
   if (!neuf || cleHaut(neuf) !== vieux._cle) return false;
   const tv = vieux.querySelector('[data-a="tri-menu"]'), tn = neuf.querySelector('[data-a="tri-menu"]');
   if (tv && tn) {
-    ["class", "style"].forEach(a => tn.hasAttribute(a) ? tv.setAttribute(a, tn.getAttribute(a)) : tv.removeAttribute(a));
+    ["class", "style", "aria-label", "aria-expanded"].forEach(a => tn.hasAttribute(a) ? tv.setAttribute(a, tn.getAttribute(a)) : tv.removeAttribute(a));
+    if (tv.innerHTML !== tn.innerHTML) tv.innerHTML = tn.innerHTML;   /* 23/12 : le mot du tri choisi */
     const mv = vieux.querySelector(".tris"), mn = neuf.querySelector(".tris");
     if (mv && mn) mv.replaceWith(mn); else if (mv) mv.remove(); else if (mn) tv.after(mn);
   }
