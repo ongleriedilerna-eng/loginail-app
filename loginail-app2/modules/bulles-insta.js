@@ -46,7 +46,7 @@ ${T}:not(.plein):is(.v9-appui,:active)::before{scale:1.15;background:rgba(255,25
   document.head.appendChild(st);
   /* le ? écrit → dessiné du même trait */
   const q = () => E.querySelectorAll(".vue :is(.v-ronds,.v-btns)>button.v9-bulle .v9-q").forEach(s => { s.outerHTML = Q; });
-  new MutationObserver(() => requestAnimationFrame(q)).observe(E, { childList: true, subtree: true }); q();
+  new MutationObserver(q).observe(E, { childList: true, subtree: true }); q();
   /* doigt posé = le rond grossit ; doigt levé, parti ou annulé = il revient (au moins 0,12 s gros, pour qu'un toucher rapide se voie) */
   const sel = '.vue :is(.v-ronds,.v-btns)>button.v9-bulle,[data-pr-tri]'; let cur = null, t0 = 0;
   const lache = () => { const b = cur; cur = null; if (!b) return; setTimeout(() => b.classList.remove("v9-appui"), Math.max(0, 120 - (Date.now() - t0))); };
