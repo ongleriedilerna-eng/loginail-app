@@ -139,23 +139,6 @@ html body #E .fc .ppr-sug button{flex:none;height:40px;padding:0 15px;border-rad
 html body #E .fc .ppr-sug span{font-size:14px;color:#5B6478;padding:6px 4px}
 html body #E .fc .ppf-l b{word-break:normal;overflow-wrap:normal;hyphens:none}
 @media (max-width:360px){html body #E .fc .ppf-l{gap:7px;padding:9px 4px}html body #E .fc .ppf-l b{font-size:15px}html body #E .fc .ppf-du{padding:0 5px;font-size:13px}html body #E .fc .ppf-px{width:42px;font-size:14px}}
-html body #E .fc .pph-j{display:flex;gap:6px;margin:4px 0 14px}
-html body #E .fc .pph-d{flex:1;min-width:0;height:46px;border-radius:14px;background:#F3F6FA;color:#5B6478;font:500 15px Jost,sans-serif;border:0;padding:0;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
-html body #E .fc .pph-d.on{background:#1C2B4B;color:#fff}
-html body #E .fc .pph-l{display:flex;align-items:center;gap:10px;background:#F3F6FA;border-radius:16px;padding:8px 10px 8px 16px;min-height:54px}
-html body #E .fc .pph-l b{font:500 16px Jost,sans-serif;color:#1C2B4B}
-html body #E .fc .pph-l input{flex:1;min-width:0;height:38px;border:0;border-radius:11px;background:#fff;font:500 16px Jost,sans-serif;color:#1C2B4B;text-align:center;padding:0 6px}
-html body #E .fc .pph-midi{margin-top:10px;background:#F3F6FA;border-radius:16px}
-html body #E .fc .pph-midi .pph-l{background:none}
-html body #E .fc .pph-m{justify-content:space-between;cursor:pointer}
-html body #E .fc .pph-sw{flex:none;width:51px;height:31px;border-radius:16px;background:#E3EAF3;position:relative;transition:background .2s}
-html body #E .fc .pph-sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.32,.72,0,1)}
-html body #E .fc .pph-midi.on .pph-sw{background:#1C2B4B}html body #E .fc .pph-midi.on .pph-sw::after{transform:translateX(20px)}
-html body #E .fc .pph-mh{display:none;padding-top:0}html body #E .fc .pph-midi.on .pph-mh{display:flex}
-html body #E .fc .pph-note{margin:12px 2px 0;font-size:14px;line-height:1.35;color:#5B6478;text-align:center}
-html body #E .fc .pph-err{margin:6px 0 0;min-height:18px;font-size:14px;color:#B3261E;text-align:center}
-html body #E .fc .pph .ppg-g{margin-top:6px}
-@media (max-width:360px){html body #E .fc .pph-j{gap:4px}html body #E .fc .pph-d{font-size:13.5px;height:42px}}
 /* 19/12 nuit (Marie : « je préférais avant », « ça se met en grand ») : comme la maquette validée, la fenêtre est blanche et prend la place de ce qu'elle montre */
 html body #E .feuille.feuille.feuille:has(.fc .ppf),html body #E .feuille.feuille.feuille:has(.fc .eg-imp){top:auto!important;height:auto!important;max-height:calc(100% - 54px)!important;overflow-y:auto;background:#fff!important}
 html body #E .feuille:has(.fc .ppf) .v9a-liste,html body #E .feuille:has(.fc .eg-imp) .v9a-liste{background:#F3F6FA}
@@ -190,21 +173,6 @@ html body #E .fc .ppf-pp.ecrit .ppf-aj{margin-top:2px}
 html body #E .fc .ppf.ecrit1 .v9s-tete p{display:none}
 html body #E .fc .ppf-sug{margin:12px 2px 6px}
 /* les horaires, jour par jour */
-html body #E .fc .pph-r{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 8px 4px 12px;border-radius:14px}
-html body #E .fc .pph-r+.pph-r{margin-top:2px}
-html body #E .fc .pph-r.on{background:#F3F6FA}
-html body #E .fc .pph-r .pph-sw{cursor:pointer}html body #E .fc .pph-r.on .pph-sw{background:#1C2B4B}html body #E .fc .pph-r.on .pph-sw::after{transform:translateX(20px)}
-html body #E .fc .pph-r b{width:76px;flex:none;font:500 16px Jost,sans-serif;color:#1C2B4B;text-align:left}
-html body #E .fc .pph-r:not(.on) b{color:#98A2B3}
-html body #E .fc .pph-h{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px}
-html body #E .fc .pph-t{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:36px;padding:0 4px;font:500 16px Jost,sans-serif;color:#1C2B4B;white-space:nowrap;cursor:pointer;border-bottom:1.5px solid #C9D3E2}
-html body #E .fc .pph-t select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;-webkit-appearance:none;appearance:none;border:0;cursor:pointer}
-html body #E .fc .pph-t:active{opacity:.6}
-html body #E .fc .pph-mh .pph-t{flex:1}
-html body #E .fc .pph-h i{font-style:normal;color:#5B6478;padding:0 2px}
-html body #E .fc .pph-r:not(.on) .pph-h{display:none}
-html body #E .fc .pph-ferme{flex:1;text-align:right;color:#98A2B3;font-size:15px}html body #E .fc .pph-r.on .pph-ferme{display:none}
-@media (max-width:360px){html body #E .fc .pph-r{gap:7px;padding:4px 6px 4px 8px}html body #E .fc .pph-r b{width:40px;font-size:15px}html body #E .fc .pph-t{min-width:44px;font-size:15px}html body #E .fc .pph-r .pph-sw{transform:scale(.85);margin:0 -4px}}
 html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
 @media (prefers-reduced-motion:reduce){html body #E .ppg,html body #E .ppg-p,html body #E .ppg-bar i::after{transition:none}html body #E .ppg-li,html body #E .ppr-neuve{animation:none}}`;
   document.head.appendChild(st);
@@ -306,38 +274,15 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   window.__ppGuide = { ouvre: ouvreGuide, ferme: fermeGuide, maj, prestations: (fin, photos) => { PRFIN = fin || null; feuillePr(); if (photos && photos.length) photoPr(photos); } };   /* 22/12 : avec des photos, la fenêtre s'ouvre et lit tout de suite (comme « en photo » de l'étape 1) */
 
   /* ---------- 2 · Tes horaires : les jours d'un toucher, les heures une seule fois (comme la plupart des prothésistes) ---------- */
-  /* 19/12 nuit (Marie : « pourquoi le lundi et le dimanche pas foncés ? », « des jours, le vendredi, elle fait que 10 h – 15 h ») : un jour par ligne,
-     un interrupteur (ouvert / fermé) et SES heures ; la pause du midi pour tous */
-  /* 19/12 nuit (Marie : « pas le rond de l'heure, on voit pas le 0 de la fin ») : l'heure s'écrit « 9 h », « 9 h 30 », en texte ; un toucher ouvre la roue de l'iPhone */
-  const HTX = v => { const [h, m] = String(v || "").split(":"); return h ? `${+h} h${m && m !== "00" ? " " + m : ""}` : ""; };
-  const heure = (cl, v, lab, id) => { const L = []; for (let x = 6 * 60; x <= 23 * 60; x += 15) L.push(`${String(x / 60 | 0).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`);
-    if (v && !L.includes(v)) L.push(v), L.sort();
-    return `<label class="pph-t ${cl}"><span>${HTX(v)}</span><select${id ? ` id="${id}"` : ""} class="${cl}-s" aria-label="${lab}">${L.map(x => `<option value="${x}"${x === v ? " selected" : ""}>${HTX(x)}</option>`).join("")}</select></label>`; };
+  /* 24/12 (Marie : « Épurée ») : la liste des horaires est commune à toute l'appli (horaires-epures.js) ; un jour par ligne, ses heures, sa pause */
   function feuilleHor() {
-    const H = horaires(), deja = H.some(Boolean), x0 = H.find(Boolean) || {}, midi = !!x0.pd, JN = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
-    const J = HJ.map((j, k) => { const x = deja ? H[k] : (k >= 1 && k <= 5 ? { d: "09:00", f: "19:00" } : null); return { on: !!x, d: (x && x.d) || x0.d || "09:00", f: (x && x.f) || x0.f || "19:00" }; });
-    ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Tes horaires</h3><p>Ouvre tes jours, puis mets tes heures.</p></div><div class="ppf-corps pph">
-      ${J.map((x, k) => `<div class="pph-r${x.on ? " on" : ""}" data-k="${k}"><span class="pph-sw" data-ppg="hor-j" role="switch" aria-checked="${x.on}" aria-label="${JN[k]}"></span><b>${innerWidth <= 360 ? HJ[k] : JN[k]}</b>
-        <span class="pph-h">${heure("pph-de", x.d, JN[k] + ", début")}<i>à</i>${heure("pph-a", x.f, JN[k] + ", fin")}</span><span class="pph-ferme">Fermé</span></div>`).join("")}
-      <div class="pph-midi${midi ? " on" : ""}"><div class="pph-l pph-m" data-ppg="hor-midi" role="button" onclick=""><b>Je ferme le midi</b><span class="pph-sw" role="switch" aria-checked="${midi}"></span></div>
-        <div class="pph-l pph-mh"><b>De</b>${heure("pph-pd", x0.pd || "12:00", "Pause, début", "pph-pd")}<b>à</b>${heure("pph-pf", x0.pf || "14:00", "Pause, fin", "pph-pf")}</div></div>
-      <p class="pph-err" id="pph-err" aria-live="polite"></p>
-      <button class="ppg-g pret" data-ppg="hor-ok">Enregistrer mes horaires</button></div></div>`);
-    TOUCHE = new Set();
+    ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Tes horaires</h3><p>Allume tes jours, règle tes heures.</p></div><div class="ppf-corps">${__horaires.html(__horaires.etat(horaires(), true), { neuf: true, bas: '<button type="button" class="ppg-g pret" data-ppg="hor-ok">Enregistrer mes horaires</button>' })}</div></div>`);
   }
-  let TOUCHE = new Set();
-  /* une heure changée : son texte suit */
-  E.addEventListener("change", e => { const i = e.target; if (!i.closest || i.tagName !== "SELECT" || !i.closest(".fc .pph")) return; const tx = s => { const t = s.previousElementSibling; if (t) t.textContent = HTX(s.value); };
-    tx(i); });   /* chaque jour garde SES heures : rien ne se recopie tout seul (le vendredi 10 h – 15 h ne change pas les autres jours) */
   function enrHor() {
-    const fc = E.querySelector(".fc"); if (!fc) return; const v = id => (fc.querySelector(id) || {}).value || "", err = t => { fc.querySelector("#pph-err").textContent = t; };
-    const R = [...fc.querySelectorAll(".pph-r")].map(r => ({ on: r.classList.contains("on"), d: r.querySelector(".pph-de-s").value, f: r.querySelector(".pph-a-s").value }));
-    const midi = fc.querySelector(".pph-midi").classList.contains("on"), pd = v("#pph-pd"), pf = v("#pph-pf"), JN = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
-    if (!R.some(x => x.on)) return err("Ouvre au moins un jour.");
-    const mal = R.findIndex(x => x.on && (!x.d || !x.f || x.f <= x.d)); if (mal >= 0) return err(`Le ${JN[mal]} : l’heure de fin doit être après le début.`);
-    if (midi && !(pd < pf)) return err("Ta pause du midi : la fin doit être après le début.");
+    const fc = E.querySelector(".fc"), e = __horaires.de(fc); if (!e) return; const err = t => __horaires.dit(fc, t);
+    if (!e.j.some(x => x.on)) return err("Allume au moins un jour.");
     const b = (typeof brouillon === "function" && brouillon()) || {};
-    b.horaires = R.map(x => x.on ? Object.assign({ d: x.d, f: x.f }, midi && pd > x.d && pf < x.f ? { pd, pf } : {}) : null);   /* une journée courte (10 h – 15 h) sans pause si la pause n'est pas dedans */
+    b.horaires = __horaires.lire(e);
     try { localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (x) { return err("Ça n’a pas marché, réessaie."); }
     if (S.site && S.site.donnees) S.site.donnees.horaires = b.horaires;
     const ici = auGuide("ho"); if (ici) passe(); ferme(); try { rendu(); } catch (x) {} dit(ici ? resteDit(G.n) : "Horaires enregistrés");
@@ -608,8 +553,6 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     else if (a === "fini") fermeGuide(true);
     else if (a === "reglages") { fermeGuide(true); S.onglet = "re"; try { rendu(); } catch (x) {} }
     else if (a === "hor-ok") enrHor();
-    else if (a === "hor-j") { const r = b.closest(".pph-r"), on = !r.classList.contains("on"); r.classList.toggle("on", on); b.setAttribute("aria-checked", on); }
-    else if (a === "hor-midi") { const m = b.closest(".pph-midi"), on = !m.classList.contains("on"); m.classList.toggle("on", on); m.querySelector(".pph-sw").setAttribute("aria-checked", on); }
     else if (a === "suite") suite();
     else if (a === "pas") { PP() && PP().note(ETAPES[G.n].pas); suite(); }
     else if (a === "cl-facon") ajouteCl(b.dataset.k);

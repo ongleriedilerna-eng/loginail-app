@@ -530,7 +530,7 @@
     { k: "photos", t: "Tes photos", s: "Tes plus belles poses. Touche celle qui ira tout en haut de ton site.", tard: 1 },
     { k: "prestas", t: "Tes prestations", s: "Ce que tes clientes pourront réserver, avec tes prix.", tard: 1, siManque: 1 },
     { k: "avis", t: "Tu as des avis Google ?", s: "Ta note s’affiche sur ton site : c’est ce qui rassure le plus une nouvelle cliente." },
-    { k: "hor", t: "Tes horaires", s: "Ouvre tes jours et mets tes heures. Tes clientes réservent seulement dedans." },
+    { k: "hor", t: "Tes horaires", s: "Allume tes jours, règle tes heures. Tes clientes réservent seulement dedans." },
     { k: "adr", t: "Ton adresse", s: "Pour le plan et l’itinéraire de tes clientes.", tard: 1 },
     { k: "contact", t: "Te contacter", s: "Tes clientes pourront t’appeler, t’écrire et voir tes poses.", tard: 1 },
     { k: "regles", t: "Tes règles contre les lapins", s: "Tes clientes les lisent avant de réserver." },
@@ -539,19 +539,13 @@
   let ETS = ETS0.filter(e => e.k !== "hor" && !e.siManque);   /* refaite à chaque départ (crDepart) */
   const CHOIX = { montant: ["10 €", "15 €", "20 €", "30 %"], retard: ["5 min", "10 min", "15 min"], annulation: ["24 h avant", "48 h avant", "72 h avant"], frais: ["Rien", "10 €", "15 €", "20 €", "25 €"] };
   const CR = { i: 0, b: null, avis: "", av: null, tete: "", poses: [], reg: null, hor: null };
-  const HJ3 = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"], HJN = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
-  const HTX = v => { const [h, m] = String(v || "").split(":"); return h ? `${+h} h${m && m !== "00" ? " " + m : ""}` : ""; };   /* « 9 h », « 9 h 30 » : en texte, un toucher ouvre la roue de l'iPhone */
-  const crHeure = (cle, v, lab) => { const L = []; for (let x = 6 * 60; x <= 23 * 60; x += 15) L.push(`${String(x / 60 | 0).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`);
-    return `<label class="crh-t"><span>${HTX(v)}</span><select data-cr-h="${cle}" aria-label="${lab}">${L.map(x => `<option value="${x}"${x === v ? " selected" : ""}>${HTX(x)}</option>`).join("")}</select></label>`; };
   const aDesHoraires = h => Array.isArray(h) && h.some(x => x && x.d && x.f);
-  /* ses horaires comme le site les lit : un jour fermé = null ; une journée courte (10 h – 15 h) n'a pas de pause si la pause n'est pas dedans */
-  const crHor = () => { const H = CR.hor; return H.j.map(x => x.on ? Object.assign({ d: x.d, f: x.f }, H.midi && H.pd > x.d && H.pf < x.f ? { pd: H.pd, pf: H.pf } : {}) : null); };
   const crDepart = () => {
     CR.b = Object.assign({ source: "main", nom: "", prenom: "", rue: "", cp: "", ville: "", telephone: "", position: null, placeId: "", lienGoogle: "", horaires: null, note: null, nbAvis: 0, avis: [], photos: [], prestations: [] }, brouillon() || {});
     if (ESSAI && !CR.b.nom) Object.assign(CR.b, { nom: "Nails by " + (SD.prenom() || "Léa") });
     const ph = (CR.b.photos || []).map(p => p.url).filter(Boolean); CR.tete = ph[0] || ""; CR.poses = ph.slice(1, 9);
     ETS = ETS0.filter(e => (e.k !== "hor" || !aDesHoraires(CR.b.horaires)) && (!e.siManque || !SD.prestas().length));
-    CR.hor = { j: HJ3.map((x, k) => ({ on: k >= 1 && k <= 5, d: "09:00", f: "19:00" })), midi: false, pd: "12:00", pf: "14:00", vu: false };   /* au départ : du mardi au samedi, 9 h – 19 h, comme les premiers pas */
+    CR.hor = __horaires.etat(null, true); CR.horVu = false;   /* au départ : du mardi au samedi, 9 h – 19 h, comme les premiers pas */
     CR.i = 0; CR.apY = null; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); CR.reg = Object.assign({}, REG0, CR.b.regles || {}); if (CR.reg.acompte) CR.reg = __reglesAcompte(CR.reg, true); };
   /* 19/12 nuit (Marie : « on devrait reprendre la photo Ton salon, comme ça elle change directement ») : pour le nom et la photo, l'aperçu est son vrai site,
      celui de Mon site (« Ton salon »), qui prend son nom et sa photo à mesure ; il ne bouge pas tout seul (&fixe) */
@@ -583,7 +577,7 @@
   const crHabit = h => { const n = moLook(), t = n && MO.teintes(n); if (!t) return h; const ch = window.__siteDefile.charms(n) || [];
     return h.replace('<div class="sp">', () => `<div class="sp sp-mo" style="--mf:url(${t.fond});--mc:${t.carte};--mt:${t.texte};--mn:${t.nom};--mb:${t.btn};--mbt:${t.btnT};--mp:'${t.pol}'">`) + `<span class="cr-chs" aria-hidden="true">${ch.slice(0, 3).map(x => `<img src="loginail-app2/looks-grand/charms/${x}.webp" alt="">`).join("")}</span>`; };
   function crApercu(k) { const ap = $(".cr-ap", E); if (!ap) return; if (VUEM[k] && crModele(k)) return; if (k === "nom" || k === "photo") return crVit();
-    ap.innerHTML = crHabit(mini(CR.b, { tete: CR.tete, poses: CR.poses, reg: CR.reg, hor: CR.hor && CR.hor.vu ? crHor() : null, horGris: ETS.some(x => x.k === "hor") }));
+    ap.innerHTML = crHabit(mini(CR.b, { tete: CR.tete, poses: CR.poses, reg: CR.reg, hor: CR.horVu ? __horaires.lire(CR.hor) : null, horGris: ETS.some(x => x.k === "hor") }));
     const el = ap.querySelector(`[data-k="${k}"]`), an = ap.querySelector(`[data-k="${ANC[k] || k}"]`) || el, inn = ap.querySelector(".sp-in"), sp = ap.querySelector(".sp"); if (!el || !inn) return;
     const sec = an.closest(".sp-sec,.sp-carte,.sp-haut") || an; el.classList.add("sp-ici");
     const y = Math.max(0, sec.offsetTop - 14);   /* sans butée en bas : une phrase ajoutée plus bas ne fait plus remonter l'aperçu */
@@ -698,11 +692,7 @@
     if (e.k === "poses") h += `<div class="cr-poses">${CR.poses.map((u, i) => `<div><img src="${esc(u)}" alt=""><button data-cr-del="${i}" aria-label="Enlever cette photo">×</button></div>`).join("")}${CR.poses.length < 8 ? `<label class="cr-plus"><input type="file" accept="image/*" multiple id="cr-fm"><span>+</span><small>${CR.poses.length ? "Ajouter" : "Mes photos"}</small></label>` : ""}</div>`;
     if (e.k === "adr") h += champ("po-sa", b.rue, false, 'autocomplete="off" autocorrect="off" placeholder="N° et rue"') + '<div class="sd-sug" id="po-sug" role="listbox"></div>'
       + `<div class="cr-2">${champ("cr-cp", b.cp, false, 'inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="Code postal"')}${champ("cr-ville", b.ville, false, 'autocomplete="address-level2" placeholder="Ville"')}</div>`;
-    if (e.k === "hor") { const H = CR.hor, et = innerWidth <= 360; H.vu = true;
-      h += `<div class="crh">${H.j.map((x, k) => `<div class="crh-r${x.on ? " on" : ""}"><button type="button" class="crh-sw" data-cr-hj="${k}" role="switch" aria-checked="${x.on}" aria-label="${HJN[k]}"></button><b>${et ? HJ3[k] : HJN[k]}</b>
-        <span class="crh-h">${crHeure("d" + k, x.d, HJN[k] + ", début")}<i>à</i>${crHeure("f" + k, x.f, HJN[k] + ", fin")}</span><span class="crh-ferme">Fermé</span></div>`).join("")}
-        <div class="crh-midi${H.midi ? " on" : ""}"><button type="button" class="crh-l crh-m" data-cr-hm role="switch" aria-checked="${H.midi}"><b>Je ferme le midi</b><span class="crh-sw"></span></button>
-          <div class="crh-l crh-mh"><b>De</b>${crHeure("pd", H.pd, "Pause, début")}<b>à</b>${crHeure("pf", H.pf, "Pause, fin")}</div></div></div>`; }
+    if (e.k === "hor") { h += __horaires.html(CR.hor, { carte: true, neuf: !CR.horVu, change: () => { const z = $(".po-err", E); if (z) z.textContent = ""; crApercu("hor"); } }); CR.horVu = true; }   /* 24/12 (Marie : « Épurée ») : la même liste que les premiers pas (horaires-epures.js) */
     if (e.k === "tel") h += champ("cr-v", b.telephone);
     if (e.k === "ig") h += champ("cr-v", String(b.insta || "").replace(/^@/, ""), true);
     if (e.k === "avis") h += `<div class="cr-oui"><button class="${CR.avis === "oui" ? "on" : ""}" data-po="cr-avis-oui">Oui, j’en ai</button><button data-po="cr-avis-non">Pas encore</button></div>`
@@ -728,15 +718,7 @@
   /* 22/12 : « Ajouter mes prestations en photo » (création du site) : la fenêtre des premiers pas s'ouvre et lit la carte de prix tout de suite */
   E.addEventListener("change", ev => { const i = ev.target; if (!i || i.id !== "cr-prcap" || PO.ecran !== "salon" || !CR.b || !i.files || !i.files.length) return;
     const f = [...i.files]; i.value = ""; if (window.__ppGuide && window.__ppGuide.prestations) window.__ppGuide.prestations(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }, f); });
-  /* ses horaires : une heure changée s'écrit tout de suite, sur la ligne et sur son site ; chaque jour garde SES heures */
-  E.addEventListener("change", ev => { const s = ev.target; if (PO.ecran !== "salon" || !CR.b || !s.dataset || !s.dataset.crH) return;
-    const c = s.dataset.crH, t = s.previousElementSibling; if (t) t.textContent = HTX(s.value);
-    if (c === "pd" || c === "pf") CR.hor[c] = s.value; else CR.hor.j[+c.slice(1)][c[0]] = s.value;
-    $(".po-err", E).textContent = ""; crApercu("hor"); });
   E.addEventListener("click", ev => { if (PO.ecran !== "salon" || !CR.b) return;
-    const hj = ev.target.closest("[data-cr-hj]"); if (hj) { const x = CR.hor.j[+hj.dataset.crHj]; x.on = !x.on; hj.setAttribute("aria-checked", x.on); hj.parentNode.classList.toggle("on", x.on); $(".po-err", E).textContent = ""; crApercu("hor"); return; }
-    const hm = ev.target.closest("[data-cr-hm]"); if (hm) { CR.hor.midi = !CR.hor.midi; hm.setAttribute("aria-checked", CR.hor.midi); hm.parentNode.classList.toggle("on", CR.hor.midi); $(".po-err", E).textContent = ""; crApercu("hor");
-      if (CR.hor.midi) hm.parentNode.scrollIntoView({ block: "nearest", behavior: RM() ? "auto" : "smooth" }); return; }
     const a = ev.target.closest("[data-cr-av]"); if (a) { const x = CR.av[+a.dataset.crAv]; x.on = !x.on; a.classList.toggle("on", x.on); CR.b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); crApercu("avant"); return; }
     const c = ev.target.closest("[data-cr-ch]"); if (c) { CR.reg[c.dataset.crCh] = c.dataset.v; c.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === c)); crApercu("regles"); return; }
     const d = ev.target.closest("[data-cr-del]"); if (d) { if (ETS[CR.i].k === "photos") { const L = (CR.tete ? [CR.tete] : []).concat(CR.poses); L.splice(+d.dataset.crDel, 1); CR.tete = L[0] || ""; CR.poses = L.slice(1); crRend(); } else { CR.poses.splice(+d.dataset.crDel, 1); crRend(); } return; }
@@ -758,11 +740,8 @@
       if (e.k === "adr") { const rue = (($("#po-sa", E) || {}).value || "").trim(), cp = (($("#cr-cp", E) || {}).value || "").trim(), ville = (($("#cr-ville", E) || {}).value || "").trim();
         if (rue || cp || ville) { if (!rue || !ville) { err.textContent = "Il manque la rue ou la ville."; return; } if (cp && !/^\d{5}$/.test(cp)) { err.textContent = "Le code postal a 5 chiffres."; return; }
           Object.assign(b, { rue, cp, ville, position: SDadr && SDadr.rue === rue ? SDadr.o.position : null }); } }
-      if (e.k === "hor") { const H = CR.hor, non = t => { err.textContent = t; err.scrollIntoView({ block: "nearest" }); };
-        if (!H.j.some(x => x.on)) return non("Ouvre au moins un jour.");
-        const mal = H.j.findIndex(x => x.on && x.f <= x.d); if (mal >= 0) return non(`Le ${HJN[mal].toLowerCase()} : l’heure de fin doit être après le début.`);
-        if (H.midi && !(H.pd < H.pf)) return non("Ta pause du midi : la fin doit être après le début.");
-        b.horaires = crHor(); }
+      if (e.k === "hor") { if (!CR.hor.j.some(x => x.on)) { err.textContent = "Allume au moins un jour."; err.scrollIntoView({ block: "nearest" }); return; }
+        b.horaires = __horaires.lire(CR.hor); }
       if (e.k === "contact") { const t = (($("#cr-tel", E) || {}).value || "").trim(), g = (($("#cr-ig", E) || {}).value || "").trim();
         if (t && t.replace(/\D/g, "").length < 10) { err.textContent = "Ton numéro n’a pas l’air complet."; return; } b.telephone = t;
         b.insta = g ? "@" + g.replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "") : ""; }
@@ -994,22 +973,7 @@ html #E .cr-plus{display:flex;flex-direction:column;align-items:center;justify-c
 html #E .cr-plus input{position:absolute;width:1px;height:1px;opacity:0}html #E .cr-plus span{font-size:26px;line-height:1}html #E .cr-plus small{font:500 11px Jost,sans-serif}
 html #E .k-poses .cr-poses:not(:has(>div)){grid-template-columns:1fr}html #E .k-poses .cr-poses:not(:has(>div)) .cr-plus{aspect-ratio:auto;height:64px;flex-direction:row;gap:8px}html #E .k-poses .cr-poses:not(:has(>div)) .cr-plus small{font-size:15.5px}
 html #E .po-cree.k-hor .cr-ap{height:min(13vh,108px)}
-html #E .crh-r{display:flex;align-items:center;gap:10px;min-height:46px;padding:3px 8px 3px 10px;border-radius:14px}html #E .crh-r+.crh-r{margin-top:2px}html #E .crh-r.on{background:#fff}
-html #E .crh-r b{width:84px;flex:none;font:500 16px Jost,sans-serif;color:#1C2B4B;text-align:left}html #E .crh-r:not(.on) b{color:#98A2B3}
-html #E .crh-sw{flex:none;width:51px;height:31px;padding:0;border:0;border-radius:16px;background:#DCE3EE;position:relative;cursor:pointer;transition:background .2s;-webkit-tap-highlight-color:transparent}
-html #E .crh-sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.32,.72,0,1)}
-html #E .crh-r.on .crh-sw,html #E .crh-midi.on .crh-sw{background:#1C2B4B}html #E .crh-r.on .crh-sw::after,html #E .crh-midi.on .crh-sw::after{transform:translateX(20px)}
-html #E .crh-h{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px}html #E .crh-h i{font-style:normal;color:#5B6478;padding:0 2px}
-html #E .crh-t{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:38px;padding:0 4px;font:500 16px Jost,sans-serif;color:#1C2B4B;white-space:nowrap;cursor:pointer;border-bottom:1.5px solid #C9D3E2}
-html #E .crh-t select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;-webkit-appearance:none;appearance:none;border:0;cursor:pointer}html #E .crh-t:active{opacity:.6}
-html #E .crh-r:not(.on) .crh-h{display:none}html #E .crh-ferme{flex:1;text-align:right;color:#98A2B3;font:400 15px Jost,sans-serif}html #E .crh-r.on .crh-ferme{display:none}
-html #E .crh-midi{margin-top:10px;background:#fff;border-radius:16px}
-html #E .crh-l{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px 8px 16px;border:0;background:none;font:inherit;text-align:left}html #E .crh-l b{font:500 16px Jost,sans-serif;color:#1C2B4B}
-html #E .crh-m{justify-content:space-between;cursor:pointer;-webkit-tap-highlight-color:transparent}html #E .crh-m:active{opacity:.7}
-html #E .crh-mh{display:none;padding-top:0}html #E .crh-midi.on .crh-mh{display:flex}html #E .crh-mh .crh-t{flex:1}
-@media (max-width:360px){html #E .crh-r{gap:7px;padding:3px 6px 3px 8px;min-height:44px}html #E .crh-r b{width:40px;font-size:15px}html #E .crh-t{min-width:46px;font-size:15px}html #E .crh-r .crh-sw{transform:scale(.85);margin:0 -4px}}
 @media (max-height:700px){html #E .po-cree.k-hor .cr-ap{display:none}}
-@media (prefers-reduced-motion:reduce){html #E .crh-sw,html #E .crh-sw::after{transition:none}}
 html #E .cr-gr{margin-top:12px}html #E .cr-gr:first-of-type{margin-top:2px}
 html #E .cr-lab{display:block;margin:0 2px 7px;font:500 13.5px Jost,sans-serif;color:#22355B}
 html #E .cr-ch{display:flex;flex-wrap:wrap;gap:7px}
@@ -1540,7 +1504,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
   addEventListener("click", ev => { const t = ev.target; if (!t || !t.closest || !E.contains(t) || !S.user || (S.site && S.site.en_ligne)) return;
     if (!t.closest('[data-po="abo"],[data-pro-ligne],[data-cl="enligne"],[data-a="site"],[data-a="site-ok"]') || !MSF["ms-horaires"] || !sansHoraires()) return;
     ev.preventDefault(); ev.stopImmediatePropagation();
-    ouvre(MSF["ms-horaires"]()); const so = $(".feuille .fc .sous", E); if (so) so.textContent = "Avant de mettre ton site en ligne, ouvre tes jours. Sans horaires, aucune cliente ne peut réserver.";
+    ouvre(MSF["ms-horaires"]()); const so = $(".feuille .fc .sous", E); if (so) so.textContent = "Avant de mettre ton site en ligne, allume tes jours. Sans horaires, aucune cliente ne peut réserver.";
   }, true);
 
   /* gratuit : tout ce qui met son site en ligne (Mon site › Mettre en ligne, la réservation en ligne) passe par l’abonnement (D140, D154) */
