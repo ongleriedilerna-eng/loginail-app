@@ -462,7 +462,7 @@ const VUES = { acc: vueAccueil, ag: vueAgenda, cl: vueClientes, si: vueSite, re:
 let rappui = false;
 function rendu() {
   if (S.bloque) return;   /* 25/11 (D123) : écran d'abonnement affiché, on ne redessine pas l'appli par-dessus (rechargement toutes les minutes, retour dans l'appli) */
-  E.querySelectorAll(".vue").forEach(v => { const on = v.dataset.p === S.onglet; v.classList.toggle("on", on); if (on) { const h = VUES[v.dataset.p](); if (rappui && v._dessin === h && v.childElementCount) return; v._dessin = h; if (!garde(v, h) && !gardeHaut(v, h) && !(window.__gardeBloc && window.__gardeBloc(v, h))) { v.innerHTML = h; const hh = v.querySelector(":scope>.v-haut"); if (hh) hh._cle = cleHaut(hh); } } else { v._dessin = null; if (v.firstChild && !(window.__gardeBloc && window.__gardeBloc(v, ""))) v.innerHTML = ""; }   /* 21/12 : la rangée « Choisir mon look » reste (cachée), ses petits sites ne se rechargent pas (choisir-look.js) */ /* 13/11 (iPhone) : les pages cachées sont vidées, sinon l'iPhone envoyait parfois le toucher sur la page d'avant */ });
+  E.querySelectorAll(".vue").forEach(v => { const on = v.dataset.p === S.onglet; v.classList.toggle("on", on); if (on) { const h = VUES[v.dataset.p](); if (rappui && v._dessin === h && v.childElementCount) return; v._dessin = h; if (!garde(v, h) && !gardeHaut(v, h) && !gardeRonds(v, h) && !(window.__gardeBloc && window.__gardeBloc(v, h))) { v.innerHTML = h; const hh = v.querySelector(":scope>.v-haut"); if (hh) hh._cle = cleHaut(hh); if (v.dataset.p === "ag") v.querySelectorAll(RONDS_AG + ">button").forEach(b => { b._src = b.outerHTML; }); } } else { v._dessin = null; if (v.firstChild && !(window.__gardeBloc && window.__gardeBloc(v, ""))) v.innerHTML = ""; }   /* 21/12 : la rangée « Choisir mon look » reste (cachée), ses petits sites ne se rechargent pas (choisir-look.js) */ /* 13/11 (iPhone) : les pages cachées sont vidées, sinon l'iPhone envoyait parfois le toucher sur la page d'avant */ });
   E.querySelectorAll("[data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === S.onglet && !!b.closest(".ong")));
   try { msFond(); } catch (e) { console.warn(e); }
 }
@@ -490,6 +490,43 @@ function gardeHaut(v, h) {
   [...t.childNodes].forEach(n => { if (n === neuf) vu = true; else (vu ? apres : avant).push(n); });
   [...v.childNodes].forEach(n => { if (n !== vieux && !(n.classList && n.classList.contains("v-ban"))) n.remove(); });
   vieux.before(...avant); v.append(...apres);
+  return true;
+}
+/* 23/12 (Marie : « le Fermer mon salon clignote quand je vais à gauche et à droite du planning ») : chaque glissé (et la relecture de la semaine juste après)
+   refaisait TOUT le Planning, ronds du haut compris : le cadenas renaissait vide, recevait son dessin et son verre après coup, et l'iPhone redessinait
+   ce verre (le flou) en retard. Maintenant les ronds (et la ligne qui les porte) restent LES MÊMES, jamais retirés de la page : on ne change
+   que ce qui est autour. Un rond qui arrive, qui part, ou son petit nombre qui change : seul celui-là bouge. _src = le rond tel que l'écran l'a écrit. */
+const RONDS_AG = ":scope>.v-haut>.tete>.v-ronds";
+function gardeRonds(v, h) {
+  if (v.dataset.p !== "ag") return false;
+  const z = v.querySelector(RONDS_AG); if (!z || !z.firstElementChild) return false;
+  const t = document.createElement("div"); t.innerHTML = h; const nz = t.querySelector(RONDS_AG); if (!nz) return false;
+  const cle = b => ["su", "plus", "av", "at", "atp", "md", "a", "s5"].map(k => b.dataset[k] || "").join("|");
+  const restent = new Map([...z.children].filter(b => b._src).map(b => [cle(b), b])), neufs = [...nz.children], L = [];
+  neufs.forEach(n => {
+    const src = n.outerHTML, b = restent.get(cle(n)); n._src = src;
+    if (!b) return L.push(n);
+    restent.delete(cle(n));
+    if (b._src !== src) {
+      const d = document.createElement("div"); d.innerHTML = b._src; const o = d.firstElementChild, dess = x => [...x.querySelectorAll("svg")].map(s => s.outerHTML).join("");
+      if (dess(o) !== dess(n)) { b.replaceWith(n); return L.push(n); }
+      o.classList.forEach(c => { if (!n.classList.contains(c)) b.classList.remove(c); }); n.classList.forEach(c => { if (!o.classList.contains(c)) b.classList.add(c); });
+      [...o.attributes].forEach(x => { if (x.name !== "class" && !n.hasAttribute(x.name)) b.removeAttribute(x.name); });
+      const sans = x => [...x.childNodes].filter(y => y.nodeName !== "svg"), txt = x => sans(x).map(y => y.outerHTML || y.data).join("");
+      if (txt(o) !== txt(n)) { sans(b).forEach(y => y.remove()); b.append(...sans(n)); }
+      b._src = src;
+    }
+    [...n.attributes].forEach(x => { if (x.name !== "class" && x.name !== "style" && b.getAttribute(x.name) !== x.value) b.setAttribute(x.name, x.value); });
+    b.removeAttribute("data-tv-ok");   /* agenda-vues.js remesure le nom du mois à chaque dessin */
+    L.push(b);
+  });
+  [...z.childNodes].forEach(x => { if (!L.includes(x)) x.remove(); });
+  L.forEach((b, i) => { if (b.parentNode !== z) i ? L[i - 1].after(b) : z.prepend(b); });
+  for (let a = z, b = nz; a !== v; a = a.parentNode, b = b.parentNode) {
+    [...a.attributes].forEach(x => b.hasAttribute(x.name) || a.removeAttribute(x.name)); [...b.attributes].forEach(x => a.getAttribute(x.name) !== x.value && a.setAttribute(x.name, x.value));
+    const pa = a.parentNode, ap = [...b.parentNode.childNodes], i = ap.indexOf(b);
+    [...pa.childNodes].forEach(x => { if (x !== a) x.remove(); }); a.before(...ap.slice(0, i)); a.after(...ap.slice(i + 1));
+  }
   return true;
 }
 function garde(v, h) {
