@@ -92,7 +92,7 @@
   const BRAC = [["o-coeurchrome", 9, 26, 15], ["o-noeud", 29, 58, 18], ["cerisedisco-grand", 50, 70, 24], ["o-etoileargent", 71, 58, 18], ["o-coeurperles", 91, 26, 15]];
   const BRACELET = () => `<div class="po-photo grand po-doux"><div class="po-bz"><div class="po-dt">Besoin<span class="po-tw">${TNP2.map((m, k) => `<span class="${k ? "" : "on"}">${m} ?</span>`).join("")}</span></div><div class="po-brc" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M2 18 Q50 118 98 18" fill="none" stroke="#C9A46A" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>${BRAC.map(([n, x, y, w]) => `<div class="po-brk" style="--x:${x}%;--y:${y}%;--w:${w}%"><span><img src="${IMG}c-${n}.webp" alt=""></span></div>`).join("")}</div></div></div>`;
   /* 18/12 (D339, Marie) : la 1re page n'a plus le rond de charms (D170). En haut, la photo « pinceau pailleté » avec LOGINAIL posé dessus (une brume claire pour qu'il se lise) ;
-     dessous, la feuille blanche qui monte sur la photo : « Ton / Tes … » qui change toutes les 2 s, la phrase, « Continuer avec Apple », « Continuer avec un e-mail », « Me connecter ».
+     dessous, la feuille blanche qui monte sur la photo : « Ton / Tes … » qui change toutes les 3 s environ, la phrase, « Continuer avec Apple », « Continuer avec un e-mail », « Me connecter ».
      Les boutons gardent EXACTEMENT leurs actions (data-po apple / cree / deja, liens lien3 / lien2). L'ouverture (index.html) fait monter SON « LOGINAIL » pile sur .po-oa-logo :
      un seul LOGINAIL à l'écran, jamais deux. Maquette : site/idees/ouverture-accueil-1812/index.html (photo n° 14 = img/p24.webp). */
   const MOTS = ["Ton planning", "Tes résas en ligne", "Tes acomptes", "Tes rappels SMS", "Tes fiches clientes", "Ta caisse", "Ton bilan", "Ton site"];
@@ -305,26 +305,27 @@
     montre, lis,
   };
 
-  /* 18/12 (D339) : « Ton planning », « Tes résas en ligne »… toutes les 2 s. L'ancien mot SORT d'abord (180 ms, monte de 8 px et se floute),
-     PUIS le nouveau entre (260 ms, depuis 8 px plus bas) : un seul mot dans la boîte à la fois, jamais l'un sur l'autre (le défaut d'avant : les deux se croisaient).
+  /* 18/12 (D339) : « Ton planning », « Tes résas en ligne »… 23/12 (Marie : « ça va un petit peu trop vite ») : chaque mot reste 2,6 s bien posé (avant : 1,6 s), compté une fois l'ouverture finie. L'ancien mot SORT d'abord (220 ms, monte de 8 px et se floute),
+     PUIS le nouveau entre (320 ms, depuis 8 px plus bas) : un seul mot dans la boîte à la fois, jamais l'un sur l'autre (le défaut d'avant : les deux se croisaient).
      « Réduire les animations » : fondu seulement. Le plus long (« Tes fiches clientes ») tient sur une ligne, même sur iPhone SE ; sinon l'écriture rapetisse (jamais coupé). */
   function motsOA() {
     const z = $(".po-oa-mot", E); if (!z) return;
     requestAnimationFrame(() => { if (!z.isConnected) return; const W = z.clientWidth, m = document.createElement("span"); m.style.visibility = "hidden"; z.appendChild(m); let L = 0;
       MOTS.forEach(t => { m.textContent = t; L = Math.max(L, m.getBoundingClientRect().width); }); m.remove();
       if (W && L > W) z.style.fontSize = Math.floor(parseFloat(getComputedStyle(z).fontSize) * W / L * 10) / 10 + "px"; });
-    let i = 0, occupe = false;
+    const POSE = 2600; let i = 0, occupe = false, pose = performance.now();
     const t = setInterval(() => {
       const vieux = z.querySelector("span"); if (!z.isConnected || !vieux) return clearInterval(t);
-      if (occupe || document.hidden || window.__ouvOA) return;   /* l'ouverture n'est pas finie, ou le mot d'avant bouge encore : on attend le tour suivant */
+      if (occupe || document.hidden || window.__ouvOA) { pose = performance.now(); return; }   /* l'ouverture n'est pas finie, ou le mot bouge encore : son temps de lecture n'a pas commencé */
+      if (performance.now() - pose < POSE) return;
       occupe = true; i = (i + 1) % MOTS.length;
       const moins = RM(), neuf = document.createElement("span"); neuf.textContent = MOTS[i];
       const sortie = moins ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: "translateY(0)", filter: "blur(0)" }, { opacity: 0, transform: "translateY(-8px)", filter: "blur(3px)" }];
       const entree = moins ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateY(8px)", filter: "blur(3px)" }, { opacity: 1, transform: "translateY(0)", filter: "blur(0)" }];
-      const a = vieux.animate(sortie, { duration: 180, easing: "ease-in", fill: "forwards" });
+      const a = vieux.animate(sortie, { duration: 220, easing: "ease-in", fill: "forwards" });
       a.onfinish = a.oncancel = () => { vieux.remove(); if (!z.isConnected) return; z.appendChild(neuf);
-        const b = neuf.animate(entree, { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" }); b.onfinish = b.oncancel = () => { occupe = false; }; };
-    }, 2000);
+        const b = neuf.animate(entree, { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" }); b.onfinish = b.oncancel = () => { occupe = false; }; };
+    }, 100);
   }
   /* « Enchantée, Marie » sur UNE ligne : l'écriture rapetisse si le prénom est long */
   function uneLigne() { const h = $("#po-une", E); if (!h) return; let f = 44; h.style.fontSize = f + "px";

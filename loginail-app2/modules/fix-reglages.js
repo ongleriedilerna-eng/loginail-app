@@ -93,7 +93,10 @@ html.v9 #E .vue[data-p="si"] .v-apercu [data-v-partage]{display:none!important}
 
   /* ================= R-27 : la fiche d'une prestation ================= */
   const estP = f => !!(f && f.querySelector('[data-cs-ok="presta"]'));
-  const etatP = f => JSON.stringify([...f.querySelectorAll("input,textarea,select")].filter(i => i.type !== "file").map(i => i.value).concat([...f.querySelectorAll(".on")].map(x => x.className + (x.dataset.csD || ""))));
+  const etatP = f => JSON.stringify([...f.querySelectorAll("input,textarea,select")].filter(i => i.type !== "file").map(i => i.value)
+    /* 23/12 : ce qui est choisi, lu sur le bouton, jamais sur ses classes : le bouton qui gonfle sous le doigt (barre-doigt.js) passait pour un changement, et le retour au pouce repartait en arrière */
+    .concat([...f.querySelectorAll(".on")].map(x => [...x.attributes].filter(a => /^data-(cs|pf)-/.test(a.name)).map(a => a.name + "=" + a.value).join()).filter(Boolean))
+    .concat([...f.querySelectorAll(".pf-ph img")].map(x => x.getAttribute("src"))));   /* une photo ajoutée ou retirée compte aussi */
 
   /* chaque fois que la fenêtre change, on prépare ce qu'il faut */
   function prepare() {

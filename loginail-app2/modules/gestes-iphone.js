@@ -82,7 +82,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
       let dt = Math.min(0.1, (now - t) / 1000); t = now;   /* le ressort suit l'horloge, même si une image arrive en retard */
       while (dt > 0) { const h = Math.min(dt, 1 / 240); v += (-k * (x - cible) - c * v) * h; x += v * h; dt -= h; }
       if (Math.abs(x - cible) < 0.4 && Math.abs(v) < 8) { x = cible; image(x); fini = true; return fin && fin(); }
-      image(x); id = requestAnimationFrame(pas);
+      image(x); if (!fini) id = requestAnimationFrame(pas);
     };
     id = requestAnimationFrame(pas);
     return { stop: () => { cancelAnimationFrame(id); fini = true; }, x: () => x, v: () => v, fini: () => fini };
@@ -132,7 +132,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     B = null; document.documentElement.classList.remove("gi-tenu");
     const part = x > W * 0.35 || (va > 500 && x > 8);   /* loin, ou un geste rapide */
     if (RT && part && !RT.reste && doux.matches) return revenue();
-    if (RT && part && !RT.reste) { R = ressort(x, W + 24, Math.max(va, 600), { amorti: 1, reponse: 0.3 }, pose, () => { R = null; revenue(); }); return; }
+    if (RT && part && !RT.reste) { R = ressort(x, W + 24, Math.max(va, 600), { amorti: 1, reponse: 0.3 }, x => { pose(x); if (x >= W && R) { R.stop(); R = null; revenue(); } }, () => { if (R) { R = null; revenue(); } }); return; }   /* 23/12 : sortie de l'écran = la liste est là tout de suite, on peut la toucher */
     if (RT) {   /* pas assez loin : elle revient ; ou elle a écrit quelque chose : elle revient et la question se pose */
       const r = RT, fin = () => { R = null; RT = null; oteCopie(); nettoie(); if (part) r.va(); };
       if (doux.matches) fin(); else R = ressort(x, 0, part ? 0 : va, { amorti: 1, reponse: 0.28 }, pose, fin);
