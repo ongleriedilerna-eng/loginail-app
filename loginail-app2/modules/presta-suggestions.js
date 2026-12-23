@@ -75,7 +75,7 @@
     if (!ok) return;
     const fc = ok.closest(".fc"), inp = fc && fc.querySelector("[data-cs-nom]");
     if (!inp || fc.querySelector(".ps-sug")) return;
-    const ap = fc.querySelector(".cs-emo-aide") || inp.closest(".form");
+    const ap = inp.closest(".cs-nl") || inp.closest(".form");
     ap.insertAdjacentHTML("afterend", `<div class="ps-sug" aria-label="Propositions"><div class="ps-t">Les plus demandées</div><div class="ps-l"></div></div>`);
     dessine(fc);
   }
