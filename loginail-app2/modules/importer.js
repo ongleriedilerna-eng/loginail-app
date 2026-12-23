@@ -278,10 +278,12 @@
   /* =====================================================================
      16/12 (Marie : « il ne faut pas que ça ouvre une nouvelle fiche […] elle a juste à écrire et appuyer sur la flèche de son clavier »)
      Importer › « Les écrire à la main » : une ligne par cliente, Prénom | Nom | Téléphone, rien d'autre.
-     - « suivant » du clavier (ou les flèches au-dessus du clavier de l'iPhone) = la case d'après ; après le téléphone, la ligne d'après ;
-     - le clavier des chiffres de l'iPhone n'a pas de touche « suivant » : un numéro français complet (10 chiffres) passe tout seul à la ligne d'après ;
-     - 22/12 (Marie : une fille l'a essayé, « elle n'a pas eu l'idée d'appuyer sur la flèche ») : un gros bouton JUSTE AU-DESSUS du clavier dit la suite
-       (« Suivant : son nom », « Suivant : son téléphone », « Cliente suivante »), puis « J'ai fini » ; la liste défile dans sa carte, le bouton ne bouge jamais ;
+     - la touche du clavier de l'iPhone = la case d'après ; 23/12 (Marie : « que la flèche du clavier devienne bleue ») : enterkeyhint="go", la seule
+       touche bleue avec une flèche (« next » donne la même en gris) ;
+     - le clavier des chiffres de l'iPhone n'a pas cette touche : un numéro français complet (10 chiffres) passe tout seul à la ligne d'après ; sans numéro,
+       elle touche la ligne du dessous, toujours visible ;
+     - 23/12 (Marie : « le bouton suivant son nom, suivant son téléphone, je le veux pas […] je veux que le bouton ajouter tant de clientes ») : un seul
+       bouton au-dessus du clavier, « Ajouter 3 clientes » ; la liste défile dans sa carte, le bouton ne bouge jamais ;
      - il y a toujours une ligne vide en bas ; une ligne vidée disparaît ;
      - ce qui est écrit est gardé (fenêtre fermée, appli quittée) jusqu'à « Ajouter » ;
      - « Ajouter » = le même contrôle que l'import (doublons, numéros fixes ou illisibles, même nom). Pour tous les salons, toutes les couleurs.
@@ -293,7 +295,6 @@ html body #E .feuille .im-main .v9s-tete p{margin-top:2px}
 html body #E .im-tab{margin:14px 16px 0;background:#fff;border-radius:18px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
 html body #E .im-tab::-webkit-scrollbar{display:none}
 html body #E .im-main .im-ok{touch-action:manipulation}
-html body #E#E#E .feuille .im-main .btn.im-ok.im-fini{background:#fff!important;background-image:none!important;color:var(--n9-nuit,#1C2B4B)!important;-webkit-text-fill-color:currentColor}
 html body #E .im-main.im-ecrit .imp-bilan{display:none}
 html body #E .im-l{display:grid;grid-template-columns:1fr 1fr 1.32fr;position:relative}
 html body #E .im-l+.im-l::before{content:"";position:absolute;left:14px;right:0;top:0;height:.5px;background:var(--n9-trait,rgba(31,43,64,.08));transform:scaleY(1)}
@@ -306,12 +307,13 @@ html body #E .im-l.im-neuve{animation:im-neuve .22s cubic-bezier(.2,.9,.3,1)}
 @keyframes im-neuve{from{opacity:0;transform:translateY(-6px)}}
 html body #E .im-main .imp-bilan{margin:10px 20px 0}
 html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 16px 0}
-@media (max-height:600px){html body #E .im-tab{margin-top:4px}html body #E .im-main .im-ok{margin-top:8px}}
+/* petit iPhone, clavier ouvert : tout se resserre pour garder deux lignes au-dessus du clavier */
+@media (max-height:600px){html body #E .im-tab{margin-top:4px}html body #E .im-main .im-ok{margin-top:8px}html body #E .im-main.im-ecrit .v9s-tete p{display:none}html body #E .im-main.im-ecrit .im-l input{height:42px}html body #E#E#E .feuille .im-main.im-ecrit .btn.im-ok{height:44px;min-height:44px;padding-top:0;padding-bottom:0}}
 @media (max-width:350px){html body #E .im-l{grid-template-columns:1fr 1fr 1.5fr}html body #E .im-l input{padding:0 6px 0 10px}html body #E .im-l input+input{padding-left:7px}}
 @media (prefers-reduced-motion:reduce){html body #E .im-l.im-neuve{animation:none}}`;
   document.head.appendChild(stM);
 
-  const champ = (k, v, ph) => `<input data-k="${k}" value="${esc(v || "")}" placeholder="${ph}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next"${k === "t" ? ' type="tel" inputmode="tel"' : ' autocapitalize="words"'} aria-label="${ph}">`;
+  const champ = (k, v, ph) => `<input data-k="${k}" value="${esc(v || "")}" placeholder="${ph}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go"${k === "t" ? ' type="tel" inputmode="tel"' : ' autocapitalize="words"'} aria-label="${ph}">`;
   const ligneM = (r = {}) => `<div class="im-l">${champ("p", r.p, "Prénom")}${champ("n", r.n, "Nom")}${champ("t", r.t, "Téléphone")}</div>`;
   const zoneM = () => E.querySelector(".fc .im-main");
   const lignesM = () => [...(zoneM() || document).querySelectorAll(".im-l")];
@@ -338,35 +340,30 @@ html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 1
     etatM(n, !!texte.trim());
   }
 
-  /* le bouton dit toujours la suite. Clavier ouvert : la case d'après ; ligne du bas encore vide : « J'ai fini » (range le clavier, n'ajoute rien :
-     un doigt parti trop vite après le numéro ne risque rien) ; clavier fermé : « Ajouter 4 clientes ». */
+  /* le bouton compte les clientes, clavier ouvert ou fermé ; pendant l'envoi (« Un instant… »), on n'y touche pas */
   function etatM(n, ecrites) {
     const z = zoneM(), b = z.querySelector(".im-ok"), i = document.activeElement, l = i && i.closest && z.contains(i) && i.closest(".im-l");
-    const bas = l && l === lignesM().pop() && vide(valeurs(l));
-    const suite = { p: "Suivant : son nom", n: "Suivant : son téléphone", t: "Cliente suivante" };
     z.classList.toggle("im-ecrit", !!l); caleM(!!l); if (l) montreM(i);   /* « à vérifier » seulement quand elle a fini d'écrire */
-    b.dataset.fait = l ? (bas && ecrites ? "fini" : "suite") : "ajoute";
-    b.classList.toggle("im-fini", b.dataset.fait === "fini");
-    b.disabled = l ? !!bas && !ecrites : !ecrites;
-    const mot = l ? (bas && ecrites ? "J’ai fini" : suite[i.dataset.k]) : n ? `Ajouter ${pluriel(n, "cliente")}` : "Ajouter";
+    if (b.dataset.envoi) return;
+    b.disabled = !ecrites;
+    const mot = n ? `Ajouter ${pluriel(n, "cliente")}` : "Ajouter";
     if (b.textContent !== mot) b.textContent = mot;
-    const p = z.querySelector(".v9s-tete p"), dit = bas && ecrites ? "Une autre ? Écris son prénom" : "Une ligne par cliente";
-    if (p.textContent !== dit) p.textContent = dit;
   }
 
   /* la carte s'arrête assez haut pour que le bouton reste au-dessus du clavier (380 px avec sa barre « OK », 304 sur un petit iPhone) */
   function caleM(ecrit) {
     const z = zoneM(); if (!z) return;
-    const f = z.closest(".feuille"), t = z.querySelector(".im-tab"), H = E.clientHeight, clav = !ecrit ? 60 : H > 740 ? 380 : 304;   /* clavier rangé : toute la liste se voit */
+    const f = z.closest(".feuille"), t = z.querySelector(".im-tab"), b = z.querySelector(".im-ok"), H = E.clientHeight, clav = !ecrit ? 60 : H > 740 ? 380 : 304;   /* clavier rangé : toute la liste se voit */
     let y = 0; for (let e = t; e && e !== f; e = e.offsetParent) y += e.offsetTop;   /* sa place dans la fenêtre, même pendant qu'elle monte */
-    t.style.maxHeight = Math.max(50, H - clav - (f ? f.offsetTop : 0) - y - 14 - 52 - 8) + "px";
+    t.style.maxHeight = Math.max(50, H - clav - (f ? f.offsetTop : 0) - y - (parseFloat(getComputedStyle(b).marginTop) || 14) - b.offsetHeight - (H > 600 ? 8 : 4)) + "px";
   }
-  /* la ligne où elle écrit est toujours visible dans la carte */
+  /* la ligne où elle écrit est toujours visible dans la carte, et celle du dessous aussi : c'est là qu'elle touche s'il n'y a pas de numéro */
   function montreM(i) {
     const t = i.closest(".im-tab"), l = i.closest(".im-l"); if (!t || !l) return;
-    const h = l.offsetTop - t.offsetTop, a = l.offsetParent === t ? l.offsetTop : h;
-    if (a + l.offsetHeight > t.scrollTop + t.clientHeight) t.scrollTop = a + l.offsetHeight - t.clientHeight;
-    else if (a < t.scrollTop) t.scrollTop = a;
+    const T = t.getBoundingClientRect(), k = T.height / t.offsetHeight || 1, haut = (l.getBoundingClientRect().top - T.top) / k + t.scrollTop;
+    const bas = haut + Math.min((l.nextElementSibling ? 2 : 1) * l.offsetHeight, t.clientHeight);   /* pas la place pour deux : la sienne en haut, la suivante dépasse */
+    if (bas > t.scrollTop + t.clientHeight) t.scrollTop = bas - t.clientHeight;
+    else if (haut < t.scrollTop) t.scrollTop = haut;
   }
 
   /* une ligne vidée (pas celle du bas) disparaît quand on la quitte */
@@ -428,9 +425,14 @@ html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 1
     const b = e.target.closest && e.target.closest(".fc .im-main .im-ok"); if (!b) return;
     e.stopPropagation(); e.preventDefault();
     if (b.disabled) return;
-    const i = document.activeElement;
-    if (b.dataset.fait !== "ajoute") { if (b.dataset.fait === "fini") { b.dataset.t = Date.now(); if (i) i.blur(); } else if (i && i.closest(".im-l")) suivante(i); return; }
-    if (Date.now() - (b.dataset.t || 0) < 450) return;   /* deux touchers trop rapides sur « J'ai fini » n'ajoutent rien */
-    ajoute(texteM(), b, () => { try { localStorage.removeItem(MAIN); } catch (x) {} const z = zoneM(); if (z) { z.querySelector(".im-tab").innerHTML = ""; compteM(); } });
+    const i = document.activeElement, ecrit = i && i.closest && i.closest(".im-main .im-l");
+    if (ecrit) i.blur();
+    /* touché en pleine écriture avec un numéro pas fini ou un prénom oublié : le clavier se range et « à vérifier » le dit ; un 2e toucher ajoute */
+    const doute = lignesM().map(valeurs).some(r => !vide(r) && (!r.p || (r.t && !numero(r.t))));
+    if (ecrit && doute) { compteM(); const d = zoneM().querySelector(".imp-bilan details"); if (d) d.open = true; b.dataset.t = Date.now(); return; }
+    if (Date.now() - (b.dataset.t || 0) < 450) return;   /* deux touchers trop rapides n'ajoutent rien */
+    b.dataset.envoi = "1";
+    ajoute(texteM(), b, () => { try { localStorage.removeItem(MAIN); } catch (x) {} const z = zoneM(); if (z) { z.querySelector(".im-tab").innerHTML = ""; compteM(); } })
+      .then(() => { delete b.dataset.envoi; if (b.isConnected && zoneM()) compteM(); });
   }, true);
 })();
