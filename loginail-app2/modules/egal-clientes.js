@@ -131,9 +131,6 @@ html.v9 #E .fc.v9-fc .sv-b .sv-fl{font-size:0!important;width:9px;height:15px;fl
 /* « Elle me doit quelque chose » : le + de la maquette, 16 px */
 html.v9 #E .fc.v9-fc .dt-plus{display:flex!important;align-items:center;gap:12px;width:100%;margin:4px 0 0!important;padding:8px 14px!important;font:500 16px Jost,sans-serif!important;color:var(--n9-bleu)!important;background:none!important;border:0!important;text-align:left}
 html.v9 #E .fc.v9-fc .dt-plus svg{flex:none}
-/* « Aucune annulation au dernier moment » : une ligne blanche avec son cœur */
-html.v9 #E .fc.v9-fc .an-ok{display:flex;align-items:center;gap:12px;margin-top:10px!important;padding:12px 14px!important;border-radius:18px!important;background:#fff!important;box-shadow:0 1px 2px rgba(28,43,75,.04);font:400 15.5px Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40)!important}
-html.v9 #E .fc.v9-fc .an-ok .eg-ic{flex:none;width:32px;height:32px;border-radius:10px;background:var(--n9-past);color:var(--n9-nuit);display:grid;place-items:center}
 html.v9 #E .fc.v9-fc .eg-astuce{font:400 14px/1.4 Jost,sans-serif;color:var(--n9-gris);margin:4px 4px 0}
 /* Notes : « + 15 » choisi → la phrase de la maquette */
 html.v9 #E .fc.v9-notes .fi-carte>.fi-lg.fi-cache{display:flex!important}
@@ -254,7 +251,6 @@ ${CL} .dt-li>div{padding:10px 14px 10px 16px!important;gap:12px!important}
     const sm = fc.querySelector(".sv-b small"); if (sm) { const m = /^(\d+) semaines? après/.exec(sm.textContent); if (m) sm.textContent = `Dans ${m[1]} semaine${+m[1] > 1 ? "s" : ""}, son rythme`; }
     fc.querySelectorAll(".sv-l>div").forEach(d => { const f = d.firstChild; if (f && f.nodeType === 3) { const t = heures(f.textContent); if (t !== f.textContent) f.textContent = t; } });
     const dt = fc.querySelector(".dt-plus"); if (dt && !dt.querySelector("svg")) { const f = dt.firstChild; if (f && f.nodeType === 3) f.textContent = f.textContent.replace(/^[＋+]\s*/, ""); dt.insertAdjacentHTML("afterbegin", ic("plus", 18, 2)); }
-    const an = fc.querySelector(".an-ok"); if (an && !an.querySelector(".eg-ic")) { an.textContent = an.textContent.replace(/^✓\s*/, ""); an.insertAdjacentHTML("afterbegin", `<span class="eg-ic">${ic("coeur", 17)}</span>`); }
     fc.querySelectorAll(".fi-t3 small").forEach(s => { if (s.textContent === "aucune visite") { s.textContent = "pour l’instant"; const b = s.parentElement.querySelector("b"); if (b && b.textContent.trim() === "—") b.textContent = "Aucune visite"; } });
     const vis = fc.querySelector(".fi-carte.v9-vis"); if (vis && !vis.querySelector("[data-rdv]") && /Rien pour l’instant/.test(vis.textContent)) vis.outerHTML = '<p class="eg-astuce">Aucune visite pour l’instant.</p>';
     if (fc.classList.contains("v9-notes")) notes(fc);
