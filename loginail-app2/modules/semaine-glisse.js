@@ -42,7 +42,9 @@
     return r.top;
   }
   const colSous = x => { const l = COLS(); let best = null, d = Infinity; l.forEach(c => { const r = c.getBoundingClientRect(), e = x < r.left ? r.left - x : x > r.right ? x - r.right : 0; if (e < d) { d = e; best = c; } }); return best; };
-  const occupe = (deb, fin, id) => S.rdv.some(r => r.id !== id && r.statut !== "annule" && !(!r.cliente_id && /^🔒 Complet/.test(r.titre || "")) && new Date(r.debut) < fin && new Date(r.fin) > deb);
+  /* 23/12 (Marie : « Oui, corrige ») : un jour « Fermé… » ou « 🔒 … » ferme le site, pas son temps à elle (comme l'Ajout rapide et « Nouveau rendez-vous ») */
+  const jourFerme = r => !r.cliente_id && /^(Fermé|🔒)/.test(r.titre || "");
+  const occupe = (deb, fin, id) => S.rdv.some(r => r.id !== id && r.statut !== "annule" && !jourFerme(r) && new Date(r.debut) < fin && new Date(r.fin) > deb);
 
   function debut(el, x, y) {
     if (G) fin(true);
@@ -95,7 +97,7 @@
     deplaceVite(g.r, c.deb, c.fin, async () => {
       const { data: pris, error: e1 } = await sb.from("rendez_vous").select("id,statut,titre,cliente_id").lt("debut", c.fin.toISOString()).gt("fin", c.deb.toISOString());
       if (e1) throw e1;
-      if ((pris || []).some(x => x.id !== id && x.statut !== "annule" && !(window.__estVerrou && __estVerrou(x)))) return "Ce créneau vient d’être pris";
+      if ((pris || []).some(x => x.id !== id && x.statut !== "annule" && !jourFerme(x))) return "Ce créneau vient d’être pris";
       const { data, error } = await sb.from("rendez_vous").update({ debut: c.deb.toISOString(), fin: c.fin.toISOString() })
         .eq("id", id).eq("debut", deb0).eq("statut", "prevu").select("id");   /* seulement s'il n'a pas bougé entre-temps */
       if (error || !data || !data.length) throw error || new Error("pas trouvé");
