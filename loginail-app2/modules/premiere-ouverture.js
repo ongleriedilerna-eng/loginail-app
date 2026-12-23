@@ -734,7 +734,7 @@
     crRend(); if (rate) $(".po-err", E).textContent = rate > 1 ? `${rate} photos ne s’ouvrent pas.` : "Une photo ne s’ouvre pas."; }
   function crAjoute() { const n = $("#cr-av-n", E), t = n && n.value.trim(); if (!t) { if (n) n.focus(); return; }
     CR.av.push({ x: t, on: true }); CR.b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); crRend(); const m = $("#cr-av-n", E); if (m) m.focus(); }
-  async function crOk(passe) { const e = ETS[CR.i], b = CR.b, err = $(".po-err", E), v = (($("#cr-v", E) || {}).value || "").trim();
+  async function crOk(passe) { const e = ETS[CR.i], b = CR.b, err = $(".po-err", E); let v = (($("#cr-v", E) || {}).value || "").trim();
     if (!passe) {
       if (e.k === "nom") { if (!v) { err.textContent = "Écris le nom de ton salon."; return; } b.nom = v; }
       if (e.k === "adr") { const rue = (($("#po-sa", E) || {}).value || "").trim(), cp = (($("#cr-cp", E) || {}).value || "").trim(), ville = (($("#cr-ville", E) || {}).value || "").trim();
@@ -750,9 +750,15 @@
         b.insta = g ? "@" + g.replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "") : ""; }
       if (e.k === "tel" && v) { if (v.replace(/\D/g, "").length < 10) { err.textContent = "Ton numéro n’a pas l’air complet."; return; } b.telephone = v; }
       if (e.k === "ig" && v) b.insta = "@" + v.replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "");
-      if (e.k === "avis" && CR.avis === "oui") { if (!/^https?:\/\//.test(v)) { err.textContent = "Colle d’abord le lien de ta fiche Google."; return; }
+      if (e.k === "avis" && CR.avis === "oui") { v = lienGoogleDe(v); if (!v) { err.textContent = "Colle d’abord le lien de ta fiche Google."; return; }
+        /* 23/12 : le lien « Partager » de Google (share.google) donne le nom, pas la ville : sans ville ni téléphone, on la demande ici */
+        const cv = $("#cr-gv", E), vg = ((cv && cv.value) || b.ville || (S.profil || {}).ville || "").trim(), tg = b.telephone || (S.profil || {}).telephone || "";
+        if (lienPartageGoogle(v) && !vg && !tg) { if (!cv) { const m = $("#cr-v", E), c = m.closest(".po-champ") || m, n = c.cloneNode(true), i = n.matches("input") ? n : $("input", n);
+            i.id = "cr-gv"; i.value = ""; i.type = "text"; i.inputMode = "text"; i.placeholder = "Ta ville"; i.setAttribute("autocomplete", "address-level2"); i.setAttribute("autocapitalize", "words"); c.after(n); i.focus(); } else cv.focus();
+          err.textContent = "Écris aussi ta ville, pour trouver ta fiche à coup sûr."; return; }
+        if (cv && vg && !b.ville) b.ville = vg;
         b.lienGoogle = v; const ok = $('[data-po="cr-ok"]', E); ok.disabled = true; ok.textContent = "Je lis tes avis…";
-        let g = null; try { g = ESSAI ? { note: 4.9, nbAvis: 48, avis: [], placeId: "", lienGoogle: v } : (await sb.functions.invoke("lire-fiche", { body: { lien: v } })).data; } catch (x) { console.warn(x); }
+        let g = null; try { g = ESSAI ? { note: 4.9, nbAvis: 48, avis: [], placeId: "", lienGoogle: v } : (await sb.functions.invoke("lire-fiche", { body: { lien: v, ville: vg, telephone: tg } })).data; } catch (x) { console.warn(x); }
         ok.disabled = false;
         if (!(g && !g.erreur && g.note && (g.sourceAvis || "Google") === "Google")) { crRend(); $(".po-err", E).textContent = "Je n’ai pas trouvé tes avis avec ce lien. Vérifie-le, ou touche « Plus tard »."; return; }
         Object.assign(b, { note: g.note, nbAvis: g.nbAvis || 0, sourceAvis: g.sourceAvis || "Google", avis: (g.avis || []).filter(a => a && a.texte).map(a => ({ auteur: a.auteur, note: a.note, texte: a.texte })), placeId: g.placeId || b.placeId, lienGoogle: g.lienGoogle || v });

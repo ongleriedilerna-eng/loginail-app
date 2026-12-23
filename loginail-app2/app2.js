@@ -566,6 +566,12 @@ function feuilleSite() {
     <button class="btn" data-a="site-ok"${b ? "" : " disabled"}>${S.site?.en_ligne ? "Mettre à jour mon site" : "Mettre mon site en ligne"}</button>`);
 }
 /* 20/12 : la case « Fiche Google » reste vide ; en gris, le nom de la fiche déjà reliée (jamais le long lien de Google, illisible) */
+/* 23/12 (Marie : le lien « Partager » de Google refusé) : Google donne maintenant share.google/… (ou g.co/kgs/…, ou l'adresse de la recherche).
+   Ces liens donnent le nom du salon, pas son adresse : on envoie aussi sa ville et son téléphone, pour ne jamais lire la fiche d'un autre salon du même nom. */
+const lienGoogleDe = t => { t = String(t || "").trim(); const h = (t.match(/https?:\/\/\S+/i) || [])[0] || (/^\S+\.\S+\/\S+$/.test(t) ? "https://" + t : "");
+  return /^https?:\/\/(([a-z0-9-]+\.)*(google\.(com|[a-z]{2}|com?\.[a-z]{2})|goo\.gl)|share\.google|g\.co\/kgs)\//i.test(h) ? h : ""; };
+const lienPartageGoogle = l => /^https?:\/\/(share\.google\/|g\.co\/kgs\/|(www\.)?google\.(com|[a-z]{2}|com?\.[a-z]{2})\/(search\?|share\.google\?))/i.test(l);
+window.lienGoogleDe = lienGoogleDe; window.lienPartageGoogle = lienPartageGoogle;
 const ficheGoogleAide = () => { const b = (S.site && brouillon()) || {}; return b.placeId ? `${String(b.nomGoogle || b.nom || "Reliée").trim()} ✓` : "Colle ton lien Google Maps"; };
 function feuilleSalon() {
   const p = S.profil;
@@ -950,12 +956,14 @@ E.addEventListener("click", async ev => {
          → son site les montre, et « Demande des avis Google » (avis.js) se sert de la même fiche (profils.place_id). Seulement Google (D359). */
       const bg = S.site && brouillon(), gv = (($("#s-g", E) || {}).value || "").trim();
       if (bg && gv) {   /* elle a collé un lien : on (re)lit sa fiche */
-        if (!/^https?:\/\/([a-z0-9-]+\.)*(google\.[a-z.]+|goo\.gl)\//i.test(gv)) return dit("Ce n’est pas un lien Google Maps");
+        const lg = lienGoogleDe(gv), vg = $("#s-v", E).value.trim(), tg = $("#s-t", E).value.trim();
+        if (!lg) return dit("Ce n’est pas un lien Google");
+        if (lienPartageGoogle(lg) && !vg && !tg) { $("#s-v", E).focus(); return dit("Écris aussi ta ville"); }
         const t0 = a.textContent; a.disabled = true; a.textContent = "Je lis tes avis…"; let g = null;
-        try { g = window.SB_DEMO ? { placeId: "demo", lienGoogle: gv, note: 4.9, nbAvis: 48, sourceAvis: "Google", avis: [] } : (await sb.functions.invoke("lire-fiche", { body: { lien: gv } })).data; } catch (x) { console.warn(x); }
+        try { g = window.SB_DEMO ? { placeId: "demo", lienGoogle: lg, note: 4.9, nbAvis: 48, sourceAvis: "Google", avis: [] } : (await sb.functions.invoke("lire-fiche", { body: { lien: lg, ville: vg, telephone: tg } })).data; } catch (x) { console.warn(x); }
         a.disabled = false; a.textContent = t0;
         if (!(g && !g.erreur && g.placeId && (g.sourceAvis || "Google") === "Google")) return dit("Fiche Google pas trouvée");
-        Object.assign(bg, { placeId: g.placeId, nomGoogle: g.nom || bg.nomGoogle || "", lienGoogle: g.lienGoogle || gv, note: g.note || null, nbAvis: g.nbAvis || 0, sourceAvis: "Google",
+        Object.assign(bg, { placeId: g.placeId, nomGoogle: g.nom || bg.nomGoogle || "", lienGoogle: g.lienGoogle || lg, note: g.note || null, nbAvis: g.nbAvis || 0, sourceAvis: "Google",
           avis: (g.avis || []).filter(x => x && x.texte).map(x => ({ auteur: x.auteur, note: x.note, texte: x.texte })) });
         localStorage.setItem("loginail-brouillon", JSON.stringify(bg)); pousseSite();
         await sb.from("profils").update({ place_id: g.placeId === "demo" ? null : g.placeId }).eq("id", S.user.id);
