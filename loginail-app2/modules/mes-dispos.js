@@ -586,11 +586,14 @@
   { let x0 = null, y0 = 0, dx = 0, hor = null, pid = null;
     E.addEventListener("pointerdown", e => { if (!ouverte() || !e.target.closest || !e.target.closest(".md .md-liste") || E.querySelector(".md.menu-on")) return; x0 = e.clientX; y0 = e.clientY; dx = 0; hor = null; pid = e.pointerId; }, true);
     E.addEventListener("pointermove", e => { if (x0 == null || e.pointerId !== pid) return; if (PZ) { x0 = null; return; }
+      if (!hor && window.__feuilleTiree && window.__feuilleTiree()) { x0 = null; tiree = true; return; }   /* 23/12 : la page descend avec le pouce (feuille-pouce.js) */
       if (document.documentElement.classList.contains("gi-tenu")) { x0 = null; const sg = z(".md-sg"); if (sg) { sg.style.transition = "none"; sg.style.transform = ""; } return; }   /* 14/12 : la page part avec le doigt (gestes-iphone.js) */
       dx = e.clientX - x0; const dy = e.clientY - y0;
       if (hor == null && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) hor = Math.abs(dx) > Math.abs(dy) * 1.2;
       if (!hor) return; e.preventDefault(); const sg = z(".md-sg"), bord = (D.wk <= premiere() && dx > 0) || (D.wk >= derniere() && dx < 0) ? .3 : 1;
       if (sg) { sg.style.transition = "none"; sg.style.transform = `translateX(${dx * bord}px)`; } }, { capture: true, passive: false });
+    let tiree = false;   /* tirée puis lâchée : le clic qui suit (souris) ne choisit pas une heure */
+    ["pointerup", "pointercancel"].forEach(k => E.addEventListener(k, () => { if (tiree) { tiree = false; glisse = Date.now(); } }, true));
     const fin = e => { if (x0 == null || e.pointerId !== pid) return; const d = dx, h = hor; x0 = null; if (!h) return;
       glisse = Date.now(); versSemaine(d < -50 ? 1 : d > 50 ? -1 : 0); };
     E.addEventListener("pointerup", fin, true); E.addEventListener("pointercancel", fin, true); }

@@ -37,7 +37,7 @@
     { k: "ho", ico: "horloge", titre: "Tes horaires", phrase: "Tes jours et tes heures. Tes clientes réservent seulement dedans.", bouton: "Mettre mes horaires", encore: "Les changer",
       voix: "Maintenant, tes horaires.", dit: "Tes jours et tes heures.<br>Tes clientes ne réservent que dedans.", bravo: ["Parfait.", "On ramène tes clientes ?"] },
     { k: "cl", ico: "clientes", titre: "Tes clientes", phrase: "Depuis ton téléphone, un fichier ou à la main. Rien à retaper.", bouton: "Ajouter mes clientes", pas: "pas1", encore: "En ajouter d’autres",
-      voix: "On ramène tes clientes.", dit: "Depuis ton téléphone, un fichier ou à la main. Tu ne retapes rien.", bravo: ["Elles sont là.", "Plus qu’une étape : tes rendez-vous déjà prévus."],
+      voix: "On ramène tes clientes.", dit: "Écris déjà celles de cette semaine. Les autres viendront petit à petit.", bravo: ["Elles sont là.", "Plus qu’une étape : tes rendez-vous déjà prévus."],
       une: ["Une seule cliente ?", "OK, on a compris : t’as eu la flemme.<br>T’inquiète, tu mettras les autres plus tard."] },   /* 23/12 (Marie : « elles sont là, mais c'est quand il y en a plusieurs […] on a compris que t'as eu la flemme ») : une seule = ce mot-là */
     { k: "rdv", ico: "agenda", titre: "Tes rendez-vous déjà prévus", phrase: "Écris-les ou dicte-les. Les rappels SMS partiront tout seuls.", bouton: "Ajouter mes rendez-vous", pas: "pas2", encore: "En ajouter d’autres",
       voix: "Et tes rendez-vous déjà prévus.", dit: "Écris-les ou dicte-les.<br>Les rappels SMS partiront tout seuls.", bravo: ["Tout y est.", "Ton planning est à jour."] }];
@@ -86,6 +86,15 @@ html body #E .ppg-c p .ppg-ligne{display:block;margin-top:8px}html body #E .ppg-
 @media (max-height:700px){html body #E .ppg-c{padding-top:18px}html body #E .ppg-ico{width:56px;height:56px;border-radius:18px;margin-bottom:14px}html body #E .ppg-ico svg{width:26px;height:26px}
   html body #E .ppg-c h2{font-size:23px}html body #E .ppg-c p{font-size:15px;margin-top:6px}html body #E .ppg-l{margin-top:14px}html body #E .ppg-li{padding:10px 12px}
   html body #E .ppg .ppg-g{height:50px}html body #E .ppg .ppg-2{height:42px}html body #E .ppg-p{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}}
+/* 24/12 : les 3 façons d'ajouter ses clientes */
+html body #E .ppg-fa{flex:none;width:100%;display:flex;flex-direction:column;gap:10px}
+html body #E .ppg .ppg-fa button{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border-radius:18px;background:#EEF6FD;text-align:left;font-weight:500;font-size:17px;line-height:1.25;color:#1C2B4B;transition:transform .1s,background .15s}
+html body #E .ppg .ppg-fa button:active{transform:scale(.97);background:#DCEDFB}
+html body #E .ppg-fa svg{flex:none;color:#2F4C7A}html body #E .ppg-fa span{flex:1;min-width:0}html body #E .ppg-fa svg:last-child{color:#8A97AD}
+html body #E .ppg .ppg-fa button:first-child{background:#1C2B4B;color:#fff;min-height:78px}html body #E .ppg .ppg-fa button:first-child:active{background:#2A3C63}
+html body #E .ppg-fa button:first-child svg{color:#C8E6FC}html body #E .ppg-fa small{display:block;margin-top:2px;font-weight:400;font-size:15px;color:#C8E6FC}
+@media (max-width:350px){html body #E .ppg .ppg-fa button{padding-left:12px;padding-right:12px;gap:10px}}
+@media (max-height:700px){html body #E .ppg-fa{gap:8px}html body #E .ppg .ppg-fa button{min-height:54px;font-size:16px}html body #E .ppg .ppg-fa button:first-child{min-height:62px}}
 /* les fenêtres du bas (dans la feuille de l'appli) */
 html body #E .fc .ppf-corps{padding:12px 16px 0}
 html body #E .fc .ppf-sous{margin:4px 2px 12px;font-size:15px;line-height:1.4;color:#5B6478;text-align:center;text-wrap:balance}
@@ -227,6 +236,21 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
       .concat(R.length > 4 ? [[`Et ${R.length - 4} autre${R.length > 5 ? "s" : ""}`, ""]] : []);
   }
 
+  /* 24/12 (D457, Marie : « j'ai peur qu'elle a trop la flemme », « il vaut mieux qu'elles les écrivent à la main, je trouve ça hyper intuitif », puis « Celles de la semaine ») :
+     « On ramène tes clientes. » montre tout de suite les 3 façons de faire, « à la main » en premier et conseillé (une fenêtre de moins à passer). Maquette : site/idees/clientes-flemme-2312. */
+  const ICCL = {
+    main: '<path d="M7 3.5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM9 3.5v17M12.5 8.5h3.5M12.5 12h3.5"/>',
+    contacts: '<rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.8 18.6h2.4"/>',
+    fichier: '<rect x="4" y="4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="2"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="2"/>'
+  };
+  const facons = () => `<div class="ppg-fa">${[["main", "Les écrire à la main<small>C’est ce qu’on te conseille</small>"], ["contacts", "Depuis mon téléphone"], ["fichier", "Depuis Planity ou ailleurs"]]
+    .map(([k, x]) => `<button data-ppg="cl-facon" data-k="${k}">${SV(ICCL[k], 25)}<span>${x}</span>${SV(IC.chev, 17, 2.2)}</button>`).join("")}</div>`;
+  function ajouteCl(k) {
+    if (k === "main" && typeof window.importMain === "function") return window.importMain();
+    cache("pp-b", "s5", "plusieurs").click();   /* la fenêtre de Clientèle (egal-clientes.js), et tout de suite la bonne ligne */
+    const l = E.querySelector(`.fc .eg-imp [data-eg-imp="${k}"]`); if (l) l.click();
+  }
+
   /* ---------- le guide ---------- */
   let PASSE = 0;   /* 21/12 nuit (D384) : le moment où le guide passe tout seul à la suite ; pendant ce temps, la page ne se redessine pas */
   let G = null;   /* { z, n } */
@@ -236,9 +260,10 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     const e = ETAPES[i], L = liste(i), ok = fait(i) && (L.length || e.k === "pr");
     /* 21/12 (D384, Marie : « on a l'impression qu'on n'est plus là ») : pas encore fait = on lui parle (voix, dit) ; elle vient d'ajouter = on lui répond (bravo) ; passé sans rien = le titre simple */
     const [T1, T2] = ok && L.length && e.bravo ? (e.une && vraiesCli().length === 1 ? e.une : e.bravo) : ok || (fait(i) && e.pas) ? [e.titre, e.phrase] : [e.voix || e.titre, e.dit || e.phrase];
+    const choixCl = e.k === "cl" && !ok && !fait(i);
     return `<div class="ppg-p" data-i="${i}" data-sig="${esc(sig(i))}"><div class="ppg-c"><div class="ppg-ico">${SV(IC[e.ico], 34)}</div><div class="ppg-n">Étape ${i + 1} sur ${FIN}</div><h2>${T1}</h2><p>${T2}</p>
-      <div class="ppg-l">${L.map(x => `<div class="ppg-li"><span class="ok">${SV(IC.coche, 15, 2.6)}</span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></div>`).join("")}</div></div>
-      <div class="ppg-b">${ok || (fait(i) && e.pas) ? `<button class="ppg-g" data-ppg="suite">Continuer</button><button class="ppg-2" data-ppg="ouvre">${e.encore}</button>`
+      <div class="ppg-l">${L.map(x => `<div class="ppg-li"><span class="ok">${SV(IC.coche, 15, 2.6)}</span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></div>`).join("")}</div>${choixCl ? facons() : ""}</div>
+      <div class="ppg-b">${choixCl ? `<button class="ppg-2" data-ppg="pas">Je débute, je n’en ai pas encore</button>` : ok || (fait(i) && e.pas) ? `<button class="ppg-g" data-ppg="suite">Continuer</button><button class="ppg-2" data-ppg="ouvre">${e.encore}</button>`
         : e.k === "pr" ? `<button class="ppg-g" data-ppg="ouvre">Ajouter mes prestations à la main</button><label class="ppg-2 ppg-cap" role="button">Ajouter mes prestations en photo<input type="file" accept="image/*" multiple id="ppg-cap" aria-label="Ajouter mes prestations en photo"></label>`   /* 21/12 nuit (Marie : « ajouter mes prestations à la main ou ajouter mes prestations en photo […] elle a les deux et elle a pas un gros carré avec la photo ») ;
            « à la main » en bleu : ça marche à tous les coups (Marie : « ajouter mes prestations en photo, faut vraiment que ça marche bien ») */
         : `<button class="ppg-g" data-ppg="ouvre">${e.bouton}</button>${e.pas ? `<button class="ppg-2" data-ppg="pas">Je n’en ai pas encore</button>` : `<button class="ppg-2" style="visibility:hidden" tabindex="-1">.</button>`}`}</div></div>`;
@@ -587,6 +612,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     else if (a === "hor-midi") { const m = b.closest(".pph-midi"), on = !m.classList.contains("on"); m.classList.toggle("on", on); m.querySelector(".pph-sw").setAttribute("aria-checked", on); }
     else if (a === "suite") suite();
     else if (a === "pas") { PP() && PP().note(ETAPES[G.n].pas); suite(); }
+    else if (a === "cl-facon") ajouteCl(b.dataset.k);
     else if (a === "ouvre") { const n = G ? G.n : 0;
       const k = ETAPES[n].k;
       if (k === "pr") feuillePr();
