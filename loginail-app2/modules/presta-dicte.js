@@ -21,7 +21,7 @@
   const chiffres = T => T.replace(re(NUM), (m, p, tout) => /^une?$/i.test(m) && !/(?:niveau|num[ée]ro)\s$/i.test(tout.slice(0, p)) && !/^\s*(?:h(?:eures?)?|euros?|€)(?![\p{L}])/iu.test(tout.slice(p + m.length)) ? m : String(valeur(m)));
 
   /* les mots du métier que le téléphone entend de travers. Ici on ne parle QUE de prestations : pas de prénom à protéger. */
-  function metier(T) {
+  function mots0(T) {
     const R = (x, y) => { T = T.replace(re(x), y); };
     T = T.replace(/[’`]/g, "'").replace(/[\u00a0\u202f]/g, " ");
     R("(?:r?emplis|rempli[ts]?|en\\s+plis?)[\\s-]*sages?|r?emplissages?|en\\s+plissages?", "remplissage");
@@ -29,21 +29,81 @@
     R("(?:nails?|nel(?:le)?|n[ée]|nez|mail|naille)[\\s-]*(?:l'\\s*)?(?:arts?|lard)", "nail art");
     R("(?:poly|polly|poli|polie|paul\\s*y)[\\s-]*(?:gels?|g[èe]le|jel)", "polygel");
     R("(?:baby|b[ée]b[ée])[\\s-]*(?:boo?mers?|boumeurs?|boumers?)", "baby boomer");
-    R("gagnages?|gu[ée]nages?|gaine\\s+[âa]ges?", "gainage");
+    R("gagnages?|gu[ée]nages?|gaine?\\s+[âa]ges?", "gainage");
     R("franches?|frenche?s?|fr[eè]nche?", "french");
     R("sablons?|chablons?", "chablon");
     R("raisins?|r[ée]sines?", "résine");
     R("b[iy]\\s*abe?|biabs?|byabs?|b\\.?\\s?i\\.?\\s?a\\.?\\s?b\\.?", "BIAB");
     R("(?:gels?|jel|g[èe]le)[\\s-]*(?:x|ix|ixe)|g[ée]lix", "gel X");
-    R("cat\\s*(?:eyes?|aill?es?|a[iï]e?s?)|quatre\\s+ailes", "cat eyes");
+    R("cat\\s*(?:eyes?|aill?es?|a[iïy]e?s?)|quatre\\s+ailes", "cat eyes");
+    R("(manucures?)\\s+(?:rus|rousses?|ruses?|russes)", "$1 russe"); R("(?:quatre|cat|cape?|cab)[\\s-]*s(?:u|o|ou)l{1,2}e?s?", "capsules"); R("(?:baby|b[ée]b[ée])[\\s-]*(?:boum|boom)e?s?", "baby boomer");
     R("cromes?|cr[ôo]mes?|chromes?", "chrome");
     R("stra(?:ss?|ce)s?", "strass");
-    R("d[ée]\\s+pos(?:es?|er)|d[ée]pos[eé]e?s?|d[ée]poser", "dépose");
+    R("d[ée]s?\\s+pos(?:e|er)|d[ée]pos[eé]e?s?|d[ée]poser", "dépose");
     R("p[ée]dis?cures?|p[ée]dicures?", "pédicure"); R("manucures?|manicures?|main\\s+cures?", "manucure");
-    R("(d[ée]pose|remplissage|poses?|pauses?|poser)\\s+(?:ang[èe]l+e?s?|(?:en\\s+|un\\s+)?(?:gels?|g[èe]l+es?|jel+e?s?))(?!\\s*x(?![\\p{L}]))", (m, p) => (/^[dr]/i.test(p) ? p : "pose") + " gel");
+    R("(d[ée]pose|remplissage|poses?|pauses?|poser)\\s+(?:ang[èe]l+[aei]?s?|en\\s+j'ai\\s+l[ea]?|(?:en\\s+|un\\s+|au\\s+)?(?:gels?|g[èe]l+es?|jel+e?s?))(?!\\s*x(?![\\p{L}]))", (m, p) => (/^[dr]/i.test(p) ? p : "pose") + " gel");
     R("pauses?|poser", "pose");
     return T;
   }
+
+  /* ---------- 24/12 (Marie : « il faut vraiment que ce soit pose, P-O-S-E […] gel X, G-E-L-X […] exactement comme toi ») : RECONNAÎTRE AU SON ----------
+     Le téléphone écrit des mots qui n'ont rien à voir mais qui SONNENT pareil (« aux Angèle » = pose en gel, « j'ai l'X » = gel X, « Félix » aussi).
+     Chaque mot inconnu est transformé en son, puis comparé au vocabulaire des ongles ; assez proche = écrit juste. Un mot normal (LIBRE) n'est jamais touché. */
+  const VOY = "aeiouyAIOE";
+  function son(t) {
+    let x = String(t).toLowerCase().replace(/œ/g, "e").replace(/[éèêë]/g, "E").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zE]+/g, " ").trim();
+    return x.split(/ +/).map(w => {
+      if (w === "x") return "iks"; if (w === "l" || w === "d" || w === "j" || w === "s" || w === "c") return w === "c" ? "s" : w; if (w === "et" || w === "les" || w === "des" || w === "mes" || w === "ses") return w[0] === "e" ? "e" : w[0] + "e";
+      w = w.replace(/E/g, "é").replace(/(?:er|ez|ed)$/, m => w.length > 3 && !/[mv]er$/.test(w) ? "é" : m).replace(/([^aeiouyé])ent$/, "$1Aé".slice(0, 3)).replace(/(?:es|e)$/, m => w.length > 2 ? "" : m).replace(/([aeiouyénrl])(?:s|t|d|ts|ds|p)$/, "$1").replace(/ux$/, "u").replace(/(nt|nd)s?$/, "n");
+      w = w.replace(/ph/g, "f").replace(/sch|sh|ch/g, "S").replace(/gn/g, "n").replace(/h/g, "").replace(/eau|au/g, "o").replace(/ou|oo/g, "U").replace(/oi/g, "wa").replace(/(?:ai|ei|ay|ey)n(?![aeiouyénAIO])|(?:i|y|u)[nm](?![aeiouyénmAIO])/g, "I").replace(/(?:a|e)[nm](?![aeiouyénmAIO])/g, "A").replace(/o[nm](?![aeiouyénmAIO])/g, "O")
+        .replace(/ai|ei|ay|ey|é/g, "e").replace(/eu/g, "e").replace(/([aeiouyU])s(?=[aeiouyUAIO]|$)/g, "$1z").replace(/ss|sc(?=[eiy])|ç/g, "s").replace(/c(?=[eiy])/g, "s").replace(/qu|q|ck|c/g, "k").replace(/ge(?=[aoU])/g, "j").replace(/g(?=[eiyI])|j/g, "j").replace(/gu(?=[eiy])/g, "g").replace(/x/g, "ks").replace(/w(?!a)/g, "v").replace(/y/g, "i");
+      return w.replace(/(.)\1+/g, "$1"); }).join("").replace(/(.)\1+/g, "$1");
+  }
+  /* [ce qu'on écrit, d'autres façons dont ça sonne] */
+  const VOC = [["remplissage"], ["semi-permanent"], ["capsules"], ["chablon", "sablon"], ["gainage", "gain âge", "gaine âge", "gueinage"], ["manucure"], ["pédicure"], ["américaine"], ["polygel", "poli gel", "paulie gel"], ["acrygel", "acri gel"], ["acrylique"], ["résine"], ["dépose"], ["première pose"],
+    ["BIAB", "biabe", "bi abe", "byabe", "viabe", "bil abe"], ["gel X", "gélix", "jélix", "gel ixe", "hélix", "félix"], ["en gel", "angèle"], ["french", "frenche", "franche", "frinche", "frèneche"], ["baby boomer", "bébé boumeur", "bébi boumeur", "babi boumeur"], ["nail art", "nel art", "nélar", "néle arte"], ["chrome", "crome"], ["strass", "strasse"], ["paillettes", "payettes"], ["stickers", "stikeur", "stiqueurs"],
+    ["cat eyes", "quatailles", "cataïlle", "cat aille", "catail", "quatre ailes"], ["foil", "foïl", "foille", "foyle"], ["ombré"], ["stiletto", "stilétto"], ["ballerine"], ["amande"], ["builder", "bildeur", "bile d'heure"], ["rubber base", "reubeur baise", "robert baise", "robeur base", "rubeur base"], ["press-on", "press on", "pressonne", "presse on", "prestone"], ["popits", "popite", "pop ite"],
+    ["vernis"], ["beauté des mains"], ["beauté des pieds"], ["paraffine"], ["gommage"], ["massage"], ["réparation"], ["renfort"], ["rallongement"], ["allongement"], ["extensions"], ["effet miroir"], ["effet velours"], ["aurora"], ["glazed donut", "glacé donut", "glaise donut", "glèzde donute", "glaise donutte"], ["stamping", "stampigne", "stampine"], ["aquarelle"], ["marbré"], ["encapsulage"], ["cuticules"], ["nettoyage"], ["bijoux"], ["décoration"], ["entretien"]];
+  const SONS = VOC.flatMap(v => v.map((x, k) => ({ s: son(x), v: v[0], m: new Set(v[0].toLowerCase().split(/[\s-]+/)) })));
+  const LIBRE = new Set((VOC.map(v => v[0]).join(" ") + " pose poses gel gels remplissages déposes capsule mains main pieds pied ongle ongles doigt doigts soin soins russe couleur couleurs unie uni simple simples complète complet complexe court courte courts courtes long longue longs longues moyen moyenne moyens niveau forme carré carrée effet miroir velours sucre fleur fleurs papillon coeur motif motifs dessin dessins noël halloween fraise fruit glacé glacée baby cat jet reine père mère fille duo solo atelier cadeau carte éclat supplément longueur changement incarné levée dentaires spécial spéciale urgence urgent domicile déplacement hydratant hydratante coco kit retouches ponçage pose polissage embout embouts callosités gel-coat protéine kératine traitement mini maxi demi-pose débutante modèle élève amie parrainage mariage mariée enfant enfants homme femme express classique naturel naturelle français française blanche blanc rose rouge nude noir mat matte brillant top base coat avec sans plus ou et en au aux de du des la le les un une par pour sur mon ma mes ton ta tes nouvelle nouveau cliente forfait pack duo spa bain vapeur masque huile limage lime coupe retouche retrait repose reconstruction cassé cassé cassée dégradé dégradée semaine semaines mois jour jours extérieure extérieur autre salon concurrente rallonge taille numéro premier première deuxième deux trois main-pied jambe massage relief 3d tout toute toutes petit petite grand grande " +
+    "je j'ai fais fait c'est ça ca coûte coute dure prend vaut prix tarif durée environ minimum euh heu hum ben bah bon alors donc coup genre bref voilà tu vois sais aussi ok hein quoi merci puis ensuite après apres non pardon plutôt plutot enfin attends attend oui bonjour prestation prestations option options efface effacer supprime supprimer annule enlève ajoute rajoute mets note partir dès gratuit gratuite offert offerte chaque unité il y a on qui est à que dans pendant compte propose facture demande prends dernier dernière tromper trompé trompée me suis regarde carte ma attends l'ongle ongle l'unité s'il te plaît ").toLowerCase().split(/[\s-]+/).filter(Boolean));
+  const COUPE = new Set("heure heures h euro euros balles minute minutes min mn demi demie quart quarts moins efface supprime annule non pardon puis ensuite avec sans par partir cent cents".split(" ").concat(Object.keys(U)));
+  function ecart(a, b, max) { if (Math.abs(a.length - b.length) > max) return 9; let v = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(v[j] + 1, n[j - 1] + 1, v[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); v = n; } return v[b.length]; }
+  const memo = new Map();
+  const PRES = new Set(["AO", "OA", "AI", "IA", "fv", "vf", "bp", "pb", "kg", "gk", "td", "dt", "Sj", "jS", "sz", "zs", "SS"]);   /* deux débuts qui se confondent à l'oreille */
+  function entendu(w) {   /* w : 1 à 4 mots. Un mot normal qui n'est pas dans ce qu'on propose (« les », « je ») : il faut le son EXACT */
+    if (memo.has(w)) return memo.get(w); const a = son(w), M = w.toLowerCase().split(/[\s-]+/), n = M.length; let r = null, m = 9;
+    if (a.length >= 3) SONS.forEach(x => { if (x.s.length < 5 && n > 1) return; const libre = M.some(y => LIBRE.has(y) && !x.m.has(y));
+      const max = libre ? 0 : x.s.length >= 9 ? 2 : x.s.length >= 5 || (x.s.length === 4 && (a[0] === x.s[0] || PRES.has(a[0] + x.s[0]))) ? 1 : 0, d = ecart(a, x.s, max); if (d <= max && d < m) { m = d; r = x.v; } });
+    if (memo.size > 3000) memo.clear(); memo.set(w, r ? { v: r, d: m } : null); return memo.get(w);
+  }
+  function auSon(T) {
+    return T.replace(/[\p{L}'][\p{L}'\-]*(?: +[\p{L}'][\p{L}'\-]*)*/gu, suite => {
+      const W = suite.split(/ +/), R = []; let i = 0;
+      while (i < W.length) { let b = null, nb = 1;
+        for (let n = Math.min(4, W.length - i); n >= 1; n--) { const g = W.slice(i, i + n), p = g.map(x => x.toLowerCase()); if (p.some(x => COUPE.has(x))) continue;
+          const L = p.filter(x => LIBRE.has(x) || LIBRE.has(x.replace(/s$/, "")) || x.split("-").every(y => LIBRE.has(y))).length; if (L && n === 1) continue;
+          const e = entendu(g.join(" ")); if (e && !(L === n && e.d) && (!b || e.d < b.d)) { b = e; nb = n; } }
+        R.push(b ? b.v : W[i]); i += nb; }
+      return R.join(" "); });
+  }
+  /* « aux Angèle » : le mot d'avant a été avalé. Tout seul au début, « Angèle » ou « au gel » ne peut être que « pose gel ». */
+  function metier(T) {
+    const D0 = "(?<=^|\\n|[\\d€,.;]\\s*|(?<![\\p{L}])(?:euros?|heures?|h|minutes?|min|demie?|quart|puis|ensuite|et|la|une|ma|alors|euh|fais|fait|ongle)\\s+)", ANG = "(?:en\\s+gels?|ang[èe]l+[aei]?s?|en\\s+g[èe]les?|un\\s+gel|anges?)";
+    T = T.replace(/[’`]/g, "'").replace(new RegExp(D0 + "(?:(?:aux?|hauts?|oh|[oôh]|eaux?|poste?s?|bosse|grosse?|chose|cause|peaux?|pots?|prose|beaux?|dose|rose|pousse|posent|posez|pauline)\\s+)?" + ANG + F, "giu"), "pose gel")
+      .replace(new RegExp(D0 + "(?:aux?|oh|eaux?|peaux?|pots?|poste?s?|chose|cause|pousse)\\s+(gels?|g[èe]les?|jel|g[ée]lix|polygel|am[ée]ricaines?|capsules?)" + F, "giu"), "pose $1");
+    /* un mot sans rapport devant « en gel » (« hop Angèle ») : c'était « pose » */
+    T = mots0(auSon(mots0(T))).replace(/(\p{L}[\p{L}'\-]*)\s+en gelé?e?s?(?!\p{L})/giu, (m, a) => { const w = plat(a); return VOCS.has(w) || VOCS.has(w.replace(/s$/, "")) ? a + " gel" : /^(?:et|puis|ensuite|la|une|le|ma|euh|alors|fais|fait|euros?|heures?|minutes?|h|demie?|quart|avec|sans|plus)$/.test(w) ? a + " pose gel" : "pose gel"; });
+    return T;
+  }
+  /* la phrase en grand : ce qu'elle a dit, écrit juste (« pose gel 1 h 30 45 € ») */
+  const joli = t => chiffres(metier(t)).replace(/(\d+)\s*(?:heures?|h)(?![\p{L}])\s*/giu, "$1 h ").replace(/ h\s+et\s+demie?(?![\p{L}])/giu, " h 30").replace(/ h\s+et\s+quart(?![\p{L}])/giu, " h 15").replace(/[\s,]*(?<![\d,.])(\d+(?:[.,]\d+)?)\s*(?:euros?|€)(?![\p{L}])/giu, (m, p, q) => (q ? ", " : "") + p + " €").replace(/(\d+)\s*(?:minutes?|mn)(?![\p{L}])/giu, "$1 min").replace(/\s+/g, " ").trim();
+  window.__joliPresta = joli;
+  /* le téléphone hésite entre plusieurs phrases : on garde celle où il y a le plus de mots des ongles (à égalité, sa première) */
+  const VOCS = new Set(VOC.flatMap(v => plat(v[0]).split(" ")).concat("pose", "gel", "capsule", "semi", "mains", "pieds", "russe", "soin", "ongle"));
+  const note = t => { const w = plat(t).split(" "); return w.filter(x => VOCS.has(x)).length; };
+  const meilleure = r => { let b = r[0].transcript; for (let i = 1; i < r.length; i++) if (note(r[i].transcript) > note(b)) b = r[i].transcript; return b; };
 
   /* le début d'une nouvelle prestation, quand elle n'a dit ni prix ni durée pour celle d'avant */
   const TETE = "(?:remplissage|manucure|p[ée]dicure|d[ée]pose|gainage|beaut[ée]s?\\s+des|r[ée]paration|soin|poses?|semi-permanent|BIAB|french|nail art|baby boomer|chrome|strass|cat eyes)";
@@ -62,7 +122,7 @@
   /* les mots de tous les jours, enlevés partout ; les petits mots, enlevés au bord du nom seulement */
   const DIT = re("[çc]a\\s+(?:co[uû]te|fait|dure|prend|vaut|va)|c'est(?:\\s+[àa])?|c'[ée]tait|je\\s+(?:le|la|les)?\\s*(?:fais|fait|prends|propose|facture|demande|mets|compte|vends)|j'ai|il\\s+y\\s+a|y\\s+a|on\\s+a|qui\\s+(?:dure|co[uû]te|est|fait)|au\\s+prix\\s+de|(?:le|son|au)\\s+(?:prix|tarif)(?:\\s+est)?|prix|tarif|(?:la\\s+|une\\s+|sa\\s+)?dur[ée]e|pendant|environ|[àa]\\s+peu\\s+pr[èe]s|compte[rz]?|euh+|heu+|hum+|ben|bah|bon|alors|donc|du\\s+coup|genre|bref|voil[àa]|tu\\s+(?:vois|sais)|aussi|ok|hein|quoi|merci|bonjour|pareil(?:le)?|co[uû]te|dure|vaut|prestations?|options?|ajoute[rz]?|rajoute[rz]?|mets|note[rz]?|en\\s+tout|minimum|[àa]\\s+chaque\\s+fois");
   const BORD = "et|en|de|du|des|d'|[àa]|au|aux|le|la|les|l'|une?|pour|avec|sur|mon|ma|mes|ses|plus|puis|ensuite|apr[èe]s|l[àa]|que|qui|dans|je|on|oui|ou";
-  const bord0 = new RegExp("^(?:[\\s,.;:!?\\-–+]+|(?:" + BORD + ")(?![\\p{L}'])|(?:d'|l'))+", "iu"), bord1 = new RegExp("(?:[\\s,.;:!?\\-–+]+|(?<![\\p{L}])(?:" + BORD + "))+$", "iu");
+  const bord0 = new RegExp("^(?:[\\s,.;:!?\\-–+]+|(?:" + BORD + ")(?![\\p{L}'])|(?:d'|l'))+", "iu"), bord1 = new RegExp("(?:[\\s,.;:!?\\-–+]+|(?<![\\p{L}\\-])(?:" + BORD + "))+$", "iu");
   function propre(t) { let x = t.replace(DIT, " ").replace(/[,;:.!?]+/g, " ").replace(/\s+/g, " ").trim(), a; do { a = x; x = x.replace(bord0, "").replace(bord1, "").trim(); } while (x !== a); return x; }
 
   /* son nom comme il est écrit partout dans Loginail (« pose en gel » → « Pose gel ») ; rien de connu = ses mots à elle */
@@ -176,7 +236,7 @@
       <div class="dc-b">${VOIX ? `<div class="dv-ondes" id="dp-o" aria-hidden="true">${"<i></i>".repeat(7)}</div>` : ""}<button class="btn" data-dp="fini" id="dp-ok"></button><p class="dv-aide" id="dp-aide"></p></div>`;
     E.appendChild(z); D = { z, o: o || {}, lignes: VOIX ? GARDE.slice() : [], liste: [], vus: 0, derniere: "" }; if (!VOIX) $d("#dp-txt").value = GARDE.join("\n"); montre("");
     requestAnimationFrame(() => requestAnimationFrame(() => z.classList.add("on")));
-    if (VOIX) ecouter(); else { const t = $d("#dp-txt"); t.addEventListener("input", () => montre("")); try { t.focus({ preventScroll: true }); } catch (e) {} }
+    if (VOIX) ecouter(); else { const t = $d("#dp-txt"); t.addEventListener("input", () => montre("")); t.addEventListener("blur", () => { if (D && t.value.trim()) t.value = t.value.split("\n").map(joli).join("\n"); });   /* corrigé quand elle a fini : jamais pendant que le clavier écrit */ try { t.focus({ preventScroll: true }); } catch (e) {} }
   };
   window.ouvreDictePrestas.oublie = () => { GARDE = []; };   /* enregistré : on repart à zéro la prochaine fois */
   function ferme() { stop(); if (!D) return; GARDE = VOIX ? D.lignes.concat(D.enCours || []) : $d("#dp-txt").value.split("\n").filter(l => l.trim()); const z = D.z; D = null; z.classList.remove("on"); if (z.contains(document.activeElement)) document.activeElement.blur(); setTimeout(() => z.remove(), 420); }
@@ -184,7 +244,7 @@
   function montre(enCours) {
     if (!D) return; D.enCours = (enCours || "").trim(); const T = VOIX ? D.lignes.concat((enCours || "").trim() || []).join("\n") : $d("#dp-txt").value;
     D.liste = lis(T); const n = D.liste.length;
-    if (VOIX) { const p = $d("#dp-dit"), b = (enCours || "").trim() || D.derniere;
+    if (VOIX) { const p = $d("#dp-dit"), b = joli((enCours || "").trim() || D.derniere);
       p.classList.toggle("ex", !b); p.classList.toggle("passe", !!b && !enCours);
       p.textContent = b ? (b.length > 56 ? "…" + b.slice(-54).replace(/^\S*\s/, "") : b) : "« Pose gel, 1 h 30, 45 euros »"; }
     $d("#dp-l").innerHTML = n ? `<div class="dc-l">${D.liste.map((x, i) => { const der = i === n - 1 && !!(VOIX ? enCours : 0);   /* celle qu'elle est en train de dire : on attend la suite avant de demander le prix */
@@ -217,15 +277,15 @@
       try {
         l.push(await OUTIL.addListener("texte", e => { if (ecoute === moi) recoit(e.texte || "", !!e.fini); }), await OUTIL.addListener("niveau", e => { if (ecoute === moi) vibre(e.niveau); }), await OUTIL.addListener("erreur", e => { if (ecoute === moi) sansMicro(e && e.raison); }));
         if (ecoute !== moi) { l.forEach(x => x.remove && x.remove()); return; }   /* fermé pendant qu'on préparait le micro : on n'écoute pas */
-        await OUTIL.ecouter({ langue: "fr-FR", mots: [...new Set(connus().map(x => x.nom))].slice(0, 100) });
+        await OUTIL.ecouter({ langue: "fr-FR", mots: [...new Set(["pose en gel", "pose gel", "gel X", "remplissage gel"].concat(VOC.map(v => v[0]), connus().map(x => x.nom)))].slice(0, 100) });
         if (ecoute !== moi) OUTIL.arreter().catch(() => {});
       } catch (x) { if (ecoute === moi) sansMicro(x && x.code); }
       return bouton();
     }
     const lance = () => {
-      const rc = new Reco(); rc.lang = "fr-FR"; rc.continuous = true; rc.interimResults = true; let faits = 0;
+      const rc = new Reco(); rc.lang = "fr-FR"; rc.continuous = true; rc.interimResults = true; rc.maxAlternatives = 5; let faits = 0;
       const moi = ecoute = { stop() { try { rc.stop(); } catch (x) {} } };
-      rc.onresult = e => { if (ecoute !== moi) return; vibre(); let t = ""; for (let i = faits; i < e.results.length; i++) { if (e.results[i].isFinal) { faits = i + 1; recoit(e.results[i][0].transcript, true); t = ""; } else t += e.results[i][0].transcript; } if (t) recoit(t, false); };
+      rc.onresult = e => { if (ecoute !== moi) return; vibre(); let t = ""; for (let i = faits; i < e.results.length; i++) { if (e.results[i].isFinal) { faits = i + 1; recoit(meilleure(e.results[i]), true); t = ""; } else t += e.results[i][0].transcript; } if (t) recoit(t, false); };
       rc.onerror = e => { if (ecoute === moi && /not-allowed|service|audio-capture/.test(e.error || "")) sansMicro(); };
       /* Apple coupe au bout d'une minute ou d'un silence : ce qui était en cours est gardé, et on réécoute */
       rc.onend = () => { if (ecoute !== moi) return; if (enCours) { D.lignes.push(enCours); enCours = ""; montre(""); } if (++rates > 8) { ecoute = null; return bouton(); } lance(); };
