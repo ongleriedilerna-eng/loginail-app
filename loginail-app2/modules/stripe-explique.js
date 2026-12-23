@@ -17,6 +17,7 @@
   #E .sx-f h3{margin:0;min-height:36px;display:flex;align-items:center;padding-right:44px;font:700 22px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.015em;color:inherit;text-align:left}
   #E .sx-f.suite h3{padding-left:48px}
   #E .sx-f p{margin:10px 0 0;font-size:16.5px;line-height:1.42;color:inherit}
+  #E .sx-f p b{font-weight:700;color:var(--n9-nuit,#1C2B4B)}
   #E .sx-f p.doux{font-size:14px;color:#56647C}
   #E .sx-l{margin:18px 0 0;padding:4px 16px;border-radius:18px;background:#fff}
   #E .sx-l>div{display:flex;justify-content:space-between;gap:14px;padding:12px 0;font-size:16px;line-height:1.3}
@@ -49,7 +50,7 @@
   const lignes = L => `<div class="sx-l">${L.map(([g, d, fort]) => `<div><b>${g}</b><${fort ? "b" : "span"}>${d}</${fort ? "b" : "span"}></div>`).join("")}</div>`;
   const ECRANS = {
     quoi: () => `<h3>Stripe, c’est quoi&nbsp;?</h3>
-      <p>Un service de paiement, comme PayPal. ${gar ? "Ta cliente enregistre sa carte" : "Ta cliente paie par carte ou Apple Pay"}, et l’argent arrive sur ta banque.</p>
+      <p><b>Un service de paiement</b>, comme PayPal. <b>${gar ? "Ta cliente enregistre sa carte" : "Ta cliente paie par carte ou Apple Pay"}</b>, et l’argent arrive sur ta banque.</p>
       <div class="sx-t">Ils utilisent Stripe aussi</div>
       ${lignes(QUI)}
       ${gar ? "" : `<div class="sx-t">Tu préfères PayPal&nbsp;?</div>
