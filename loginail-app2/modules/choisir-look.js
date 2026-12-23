@@ -272,6 +272,10 @@ body>.cl-gen{position:fixed}
 @keyframes cl-tourne{to{transform:rotate(1turn)}}
 .cl-voile.cache{visibility:hidden;pointer-events:none!important;background:transparent!important}
 .cl-grandit .ms2-grand.ms2-glisse{opacity:0}
+/* 23/12 (Marie : « je clique sur Modifier et des fois ça me remet en arrière ») : pendant que son site grandit, Personnaliser est dessous, invisible, mais il
+   recevait les doigts : toucher en haut à gauche = sa flèche ‹ = tout se fermait. Tant qu'on ne voit pas ses boutons (jusqu'à la fin du fondu), le haut ne répond pas (un glissé sur le site, si). */
+.cl-garde .ms2-grand.ms2-glisse::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 64px);z-index:3}
+.cl-garde .ms2-grand.ms2-glisse .ms2-x{pointer-events:none}
 @media (prefers-reduced-motion:reduce){.cl-att{animation-duration:2s}}
 .cl-ap .tps{position:absolute;left:8px;bottom:8px;z-index:2;padding:3px 8px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font:500 11px Jost,sans-serif}
 .cl-f b.ti{display:block;margin-top:12px;font:600 19px/1.25 Jost,sans-serif;color:${C}}
@@ -374,7 +378,10 @@ body>.cl-gen{position:fixed}
   const mesure = p => { const ph = p.ph, v = p.cadre; if (!v || !ph.clientWidth) return; const k = ph.clientWidth / 393; v.style.height = Math.round(ph.clientHeight / k) + "px"; v.style.transform = `scale(${k})`; };
   const jette = () => { const p = prep; prep = null; if (!p) return; p.attend.splice(0).forEach(fn => fn(null)); if (p.cadre) { try { p.cadre.src = "about:blank"; } catch (e) {} } p.voile.remove(); };
   /* (re)charge son site dans la fenêtre : n = un look tout prêt posé dessus ; br = son site à montrer (un de ses looks) */
-  const charge = (n = "", br = null, montre = n) => { const p = prep;
+  /* 23/12 (Marie : « quand je clique sur un look, ça met mon site au lieu de direct me le mettre lui ») : la fabrique des petites images et cette fenêtre
+     passent par la MÊME mémoire de loginail.fr ; chargées en même temps, l'une lisait le site de l'autre. Une seule à la fois : la fabrique s'arrête
+     (ce qu'elle faisait reste à faire, elle reprend après). */
+  const charge = (n = "", br = null, montre = n) => { const p = prep; genFin();
     if (p.cadre) { try { p.cadre.src = "about:blank"; } catch (e) {} p.cadre.remove(); }
     p.br = br || sansNous(lit()); p.moi = !!br; p.cle = cleSite(); p.montre = montre; p.vivant = false; p.rate = false; p.change = false; p.demande = 0; p.t0 = performance.now();
     p.ph.classList.remove("ok", "rate"); p.ph.style.backgroundImage = "";
@@ -396,7 +403,15 @@ body>.cl-gen{position:fixed}
     if (p.change && p.vivant && !p.moi && o.k !== "moi") { p.demande = ++demandes; p.montre = want; p.vivant = false; p.t0 = performance.now(); ecrire(p, { loginail: "look-montre", n: want, id: p.demande }); return false; }
     if (o.k === "moi") charge("", sansNous(pose(lit(), x.s)), want); else charge(want);
     return false; };
-  const devoile = p => { p.cadre.classList.add("vu"); p.ph.classList.add("ok");
+  /* 23/12 : le look touché est là TOUT DE SUITE : son image de la rangée (la même, déjà dans le téléphone), en attendant qu'il bouge */
+  const imageDirecte = (p, k) => { p.ph.querySelectorAll(".cl-direct").forEach(v => v.remove()); const e = images.get(QUI() + "|" + k), l = p.ph.clientWidth / 393; if (!l) return;
+    /* son image n'est pas encore fabriquée : le modèle du look (looks-modeles.js), avec sa photo et son nom */
+    if (!e) { const M = window.__modele, h = M && k.startsWith("pret:") ? M.html(k.slice(5), lit(), { h: Math.ceil(p.ph.clientHeight / l) }) : ""; if (!h) return;
+      p.cadre.insertAdjacentHTML("beforebegin", h); const m = p.cadre.previousElementSibling; m.classList.add("cl-direct"); m.style.setProperty("--mo-z", l.toFixed(4)); m.style.cssText += ";z-index:1;width:393px;height:var(--mo-h);border-radius:0;background:var(--mo-c)";   /* « .ph div » (index.html) l'aplatissait */
+      m.querySelectorAll(".mo-tx").forEach(x => { x.style.cssText += ";height:auto;width:353px;border-radius:24px;background:var(--mo-c)"; }); M.regle(m); return; }
+    const v = document.createElement("iframe"); v.className = "viv cl-direct"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.title = "Aperçu"; v.setAttribute("sandbox", "allow-same-origin");
+    v.style.height = Math.round(p.ph.clientHeight / l) + "px"; v.style.transform = `scale(${l})`; v.onload = () => v.classList.add("vu"); v.srcdoc = e.html; p.ph.insertBefore(v, p.cadre); };
+  const devoile = p => { p.cadre.classList.add("vu"); p.ph.classList.add("ok"); setTimeout(() => { if (p.cadre && p.cadre.classList.contains("vu")) p.ph.querySelectorAll(".cl-direct").forEach(v => v.remove()); }, 400);
     if (ap && ap.p === p) { const ms = Math.round(performance.now() - ap.t0); window.__lookTemps.push({ look: ap.o.n || ap.nom || "", ms, pret: !!ap.deja });
       if (TEMPS) { p.ph.querySelectorAll(".tps").forEach(s => s.remove()); const s = document.createElement("span"); s.className = "tps"; s.textContent = "Arrivé en " + (ms / 1000).toFixed(1).replace(".", ",") + " s"; p.ph.appendChild(s); } } };
   addEventListener("message", m => {
@@ -419,7 +434,7 @@ body>.cl-gen{position:fixed}
   const propre = a => { remet();
     /* la fenêtre cachée revient à son site à elle (sur place si possible), sans bouger */
     const p = a.p; if (!p || prep !== p) return;
-    setTimeout(() => { if (prep !== p || (ap && ap.p === p)) return;
+    setTimeout(() => { if (prep !== p || (ap && ap.p === p) || modif) return;   /* 23/12 : jamais pendant Personnaliser (voir « libere ») */
       if (!aJour(p)) { if (!enCharge()) charge(); return; }
       if (p.montre === "" && !p.rate) { if (p.vivant) ecrire(p, { loginail: "look-pause", on: true }); return; }
       montre(p, "", { k: "sur" }); }, 450); };
@@ -430,6 +445,10 @@ body>.cl-gen{position:fixed}
      se range sans bouger. Plus d'écran « Ton site arrive… » sur ce chemin. Son site pas encore là dans la photo = comme avant. */
   const ESS = "cubic-bezier(.32,.72,0,1)";   /* la courbe des fenêtres d'iOS */
   let grand = null;
+  /* 23/12 (Marie : « des fois, ça me remet en arrière ») : l'aperçu, la fabrique d'images et Personnaliser rangent tous le site à montrer au MÊME endroit
+     (la mémoire de loginail.fr). Un aperçu encore en train de charger quand elle touche « Modifier » écrivait après Personnaliser : il s'ouvrait sur
+     l'ancien look. Un aperçu pas fini est donc arrêté là (il se recharge au retour), et rien ne se charge à côté tant que Personnaliser est ouvert. */
+  const libere = p => { if (!p.cadre) return; try { p.cadre.src = "about:blank"; } catch (e) {} p.cadre.remove(); p.cadre = null; p.vivant = false; p.rate = true; p.cle = null; p.attend.splice(0).forEach(fn => fn(null)); };
   const grandit = (a, ouvrir) => {
     const p = a.p, f = a.fen.f, ph = p && p.ph, v = p && p.cadre;
     if (grand || !ph || !v || !ph.isConnected || p.rate || !v.classList.contains("vu")) { a.fen.fermer(); return ouvrir(); }
@@ -446,13 +465,14 @@ body>.cl-gen{position:fixed}
                   { transform: "translate(0px,0px) scale(1)", clipPath: "inset(0px 0px 0px 0px round 0px)" }], { duration: D, easing: ESS, fill: "both" }),
       f.animate([{ backgroundColor: "#fff" }, { backgroundColor: "rgba(255,255,255,0)" }], { duration: D * .5, fill: "forwards" }),
       ...autres.map(n => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D * .35, fill: "forwards" }))];
-    document.documentElement.classList.add("cl-grandit");   /* Personnaliser se charge dessous sans se montrer */
+    document.documentElement.classList.add("cl-grandit", "cl-garde");   /* Personnaliser se charge dessous sans se montrer */
     ouvrir();
     const g = grand = { fait: 0 };
     const fini = () => { if (g.fait) return; g.fait = 1; clearTimeout(t);
+      const voit = () => document.documentElement.classList.remove("cl-garde"); setTimeout(voit, 600);   /* au plus tard */
       document.documentElement.classList.remove("cl-grandit");
       const fin = ph.animate([{ opacity: 1 }, { opacity: 0 }], { duration: moins.matches ? 0 : 220, fill: "forwards" });
-      const range = () => a.fen.fermer(() => { anims.concat(fin).forEach(x => x.cancel()); ph.style.cssText = ""; garde.remove(); mesure(p); if (grand === g) grand = null; });
+      const range = () => { voit(); a.fen.fermer(() => { anims.concat(fin).forEach(x => x.cancel()); ph.style.cssText = ""; garde.remove(); mesure(p); if (grand === g) grand = null; }); };
       fin.onfinish = range; fin.oncancel = range; };
     g.fini = fini;
     const t = setTimeout(fini, 9000);   /* Personnaliser trop lent : on le montre quand même */
@@ -480,7 +500,7 @@ body>.cl-gen{position:fixed}
     const a = { o, x, nom, p, u, t0: performance.now() };
     p.ph.style.backgroundImage = "";
     a.deja = montre(p, o.k === "sur" ? "" : o.k === "pret" ? o.n : "moi:" + x.id, o, x);
-    mesure(p);
+    mesure(p); if (a.deja) p.ph.querySelectorAll(".cl-direct").forEach(v => v.remove()); else imageDirecte(p, o.k === "sur" ? "sur" : o.k === "pret" ? "pret:" + o.n : "moi:" + x.id);
     if (p.vivant) ecrire(p, { loginail: "look-pause", on: false });
     a.fen = fenetre("cl-ap", apres, { voile: p.voile, avant, garde: true, label: nom, fin: () => { if (ap === a) ap = null; if (p.vivant) ecrire(p, { loginail: "look-pause", on: true }); propre(a); if (a.renomme) redessine(); setTimeout(planifie, 600); } });
     ap = a;
@@ -575,7 +595,7 @@ body>.cl-gen{position:fixed}
     const e = neuf ? { d: {}, looks: [], caches: [], non: {}, nom: "", base: "", pret: false } : etat(), site = sansNous(neuf || lit()), hs = empreinte(site), q = QUI() + "|"; besoins = [];
     const veut = (k, cle, sorte, n, br) => { const x = images.get(q + k); if (!x || x.cle !== cle) besoins.push({ k, cle, sorte, n, br }); };
     veut("sur", hs, "sur", "", site);
-    e.looks.forEach(x => { const br = sansNous(pose(lit(), x.s)); veut("moi:" + x.id, empreinte(br), "moi", "", br); });
+    e.looks.forEach(x => { const br = sansNous(pose(lit(), x.s)); veut("moi:" + x.id, "2312|" + empreinte(br), "moi", "", br); });   /* 2312 : refaites une fois (avant, certaines montraient son site d'aujourd'hui à la place du look) */
     prets(e).forEach(n => veut("pret:" + n, hs + "|" + n, "pret", n, site));
     /* le ménage : les images des looks qu'elle n'a plus */
     const bons = new Set(["sur", ...e.looks.map(x => "moi:" + x.id), ...FETES.map(f => "pret:" + f.n), ...MARIE.map(n => "pret:" + n)]);
@@ -609,7 +629,7 @@ body>.cl-gen{position:fixed}
     document.querySelectorAll('.cl-look .cl-t .im').forEach(im => { const c = im.closest(".cl-t").dataset.cl; if ((c === "sur" || c === "moi" || c === "pret") && visible(im)) poseImage(im); });
     if (gen && !gen.cadre.isConnected) genFin();   /* son écran est parti avec lui : on ne l'attend pas */
     /* 2) celles qui manquent : fabriquées une par une, seulement sur Mon site, jamais sous son doigt ni pendant l'aperçu ou Personnaliser */
-    if ((gen && gen.b) || ap || modif || doigt || enCharge()) return;
+    if ((gen && gen.b) || ap || modif || doigt || enCharge() || document.querySelector(".ms2-grand")) return;
     /* 22/12 : aussi l'image de SON look (elle seule) quand l'Accueil ou l'écran « Regarde-moi ça. » l'attend (site-a-toi.js) */
     const surMonSite = !!document.querySelector('.vue.on[data-p="si"] .cl-look, #E .sv-attend-tous'), seulement = !surMonSite && !!document.querySelector("#E .sv-attend-sur"); if (!surMonSite && !seulement) { if (gen) genFin(); return; }
     const calme = performance.now() - dernierGeste; if (calme < 350) { clearTimeout(miniT); miniT = setTimeout(lanceMini, 370 - calme); return; }
@@ -644,14 +664,15 @@ body>.cl-gen{position:fixed}
 
   /* ---------- Modifier / + Nouveau look = Personnaliser (glisse.html), ouvert avec ce look déjà posé ---------- */
   let modif = null;   /* { k: "sur" | "moi" | "pret" | "nouveau", id, t, base, s } */
-  window.__lookBrDepart = () => modif && modif.s ? sansNous(pose(lit(), modif.s)) : null;
-  const personnaliser = (m, s) => { modif = Object.assign({}, m, { s: s || null, garde: lu() });
+  window.__lookBrDepart = () => { genFin(); return modif && modif.s ? sansNous(pose(lit(), modif.s)) : null; };   /* 23/12 : Personnaliser et « Voir » lisent la même mémoire : la fabrique s'arrête d'abord */
+  const personnaliser = (m, s) => { genFin(); if (enCharge()) libere(prep);   /* 23/12 */
+    modif = Object.assign({}, m, { s: s || null, garde: lu() });
     const vu = document.querySelector('#E .vue[data-p="si"]') || document.querySelector(".vue.on"); if (!vu) { modif = null; return; }
     const b = document.createElement("button"); b.type = "button"; b.hidden = true; b.dataset.ms2 = "nouveau"; b.dataset.v = "perso"; vu.appendChild(b); b.click(); b.remove(); };
   /* « J'ai fini » de Personnaliser (monsite.js nous le passe d'abord) : true = c'est nous qui écrivons son site */
   /* le nom du look suit ce qu'elle a vraiment sur son site (premiere-ouverture.js, __lookNomme) */
   const nommeLook = fond => { if (window.__lookTable) window.__lookTable().then(() => { const d = lit(); if (window.__lookNomme(d, fond) && ecrit(d)) redessine(); }).catch(() => {}); };
-  window.__lookFin = br => { const m = modif; modif = null; setTimeout(planifie, 1200); const fond0 = m && m.garde ? (JSON.parse(m.garde) || {}).fond : lit().fond;
+  window.__lookFin = br => { const m = modif; modif = null; setTimeout(planifie, 1200); if (prep) propre({ p: prep }); const fond0 = m && m.garde ? (JSON.parse(m.garde) || {}).fond : lit().fond;
     /* sur une seule adresse (essais), Personnaliser écrit dans la même mémoire que l'appli : on repart de son site tel qu'il était */
     if (m && m.garde != null) try { if (localStorage.getItem("loginail-brouillon") !== m.garde) localStorage.setItem("loginail-brouillon", m.garde); } catch (e) {}
     /* Personnaliser ouvert d'ailleurs : son look a changé, ce n'est plus le look tout prêt d'origine */

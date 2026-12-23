@@ -148,7 +148,7 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
        « Ton site arrive… » de l'appli (::before de .ms2-glisse) ; la page de passage (appli-pont.html) et Personnaliser (glisse.html) montrent
        le même, à la même place, dans la même couleur : on ne voit pas qu'elles se succèdent */
     const fr=o.querySelector("iframe"),src=`${SITE}appli-pont.html?p=${v}${v==="perso"&&persoVue()?"&vu=1":""}${v==="perso"?"&sa="+hautEcran()+couleursAppli():""}&t=${Date.now()}`;if(v==="perso")fr.src=src;else requestAnimationFrame(()=>setTimeout(()=>{if(fr.isConnected)fr.src=src},200));   /* 15/12 nuit : Personnaliser part tout de suite (plus d'animation à laisser partir avant) */
-    o.querySelector(".ms2-x").onclick=()=>ferme(e)};
+    o.querySelector(".ms2-x").onclick=()=>{try{window.__lookFin&&window.__lookFin(null)}catch(_){}ferme(e)}};   /* 23/12 : sorti par la flèche de l'appli = « Modifier » est fini aussi */
   /* 15/12 (D293) : le nouvel écran Personnaliser (loginail.fr/loginail-creer/glisse.html) montre une visite foncée la 1re fois.
      Elle est retenue PAR COMPTE, comme la visite de l'appli (D176) : user_metadata.visite_perso (+ ce téléphone) ; on lui dit « &vu=1 ». */
   const CLEP=()=>"loginail-visite-perso-"+((typeof S!=="undefined"&&S.user&&S.user.id)||"");
