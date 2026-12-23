@@ -509,7 +509,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     /* 22/12 (Marie : « quand j'appuie plusieurs fois sur Planning, les prénoms grandissent, rétrécissent, changent ») : la barre du bas grossit sous le doigt
        (barre-liquide.js, 4,5 %) et on la mesurait en plein mouvement : la grille gagnait ou perdait quelques points, et les noms changeaient de forme.
        On prend sa place fixe (offsetTop), qui ne bouge pas quand elle grossit. */
-    const bas = ro && ro.height ? (o.offsetParent === E ? o.offsetTop : (ro.top - e.top) / ech) : E.offsetHeight, dispo = Math.max(180, Math.round(bas - haut - 12)), v = dispo + "px";
+    const bas = ro && ro.height ? (o.offsetParent === E ? o.offsetTop : (ro.top - e.top) / ech) : E.offsetHeight, dispo = window.__peDispo && window.__peDispo(haut) || Math.max(180, Math.round(bas - haut - 12)), v = dispo + "px";
     if (z.hasAttribute("data-debut")) return repartit(z, dispo);
     if (z.style.height !== v) z.style.height = v;
   }
@@ -923,6 +923,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     if (mode !== "mois") { const jv = vers || mode === "3j" ? vers || plusJours(S.jour, 3 * d) : plusJours(S.jour, 7 * d); (window.__voisinDeco || []).forEach(fn => { try { fn(el, jv, rdv); } catch (x) { console.error(x); } }); }
     z.after(el);
     if (el.hasAttribute("data-debut")) { repartit(el, z.offsetHeight); const g0 = z.classList.contains("defile") && el.classList.contains("defile"); el.scrollTop = g0 ? z.scrollTop : 0; }
+    if (window.__peVoisin) window.__peVoisin(el, z);   /* 23/12 : elle écrit sur sa semaine (ecrire-planning.js) */
     return { el, lundi, rdv };
   };
   const range = g => { E.querySelectorAll(".av-voisin").forEach(x => x.remove()); if (g && g.vue) g.vue.style.overflowX = g.ox || ""; };
