@@ -489,8 +489,9 @@
     const passe = ferme && !heuresDu(d, true);
     /* 17/12 (Marie, version A : « au lieu de 3 libres, qu'il y ait écrit 2 sem., 3 semaines ») : sous chaque jour, dans combien de temps il tombe
        (arrondi à la semaine la plus proche : 18 jours = « 3 sem. ») ; le nombre de places se voit en touchant le jour. « complet » et « fermé » restent. */
-    const e = Math.round((d - auj0()) / J), loin = e <= 0 ? "auj." : e === 1 ? "demain" : e < 7 ? e + " jours" : Math.round(e / 7) + " sem.";
-    const oral = e <= 0 ? "aujourd’hui" : e === 1 ? "demain" : e < 7 ? "dans " + e + " jours" : "dans " + Math.round(e / 7) + " semaine" + (Math.round(e / 7) > 1 ? "s" : "");
+    const e = Math.round((d - auj0()) / J), p = avantCeJour(d), k = p ? Math.round((d - p) / J) : e,   /* 23/12 : depuis son rendez-vous précédent, comme la ligne sous les jours */
+      loin = e <= 0 ? "auj." : e === 1 ? "demain" : k < 7 ? k + (k > 1 ? " jours" : " jour") : Math.round(k / 7) + " sem.";
+    const oral = e <= 0 ? "aujourd’hui" : e === 1 ? "demain" : (p ? "" : "dans ") + (k < 7 ? k + (k > 1 ? " jours" : " jour") : Math.round(k / 7) + " semaine" + (Math.round(k / 7) > 1 ? "s" : "")) + (p ? " après son rendez-vous" : "");
     const quoi = ferme ? (d < auj0() ? "passé" : "fermé") : n ? loin : "complet", lu = ferme || !n ? quoi : oral;
     return `<button type="button" class="nr-j${meme(d, V.jour) ? " on" : ""}${!ferme && !n ? " plein" : ""}${ferme && !passe ? " nr-ferme" : ""}${r ? " retour" : ""}" data-nr="jour" data-t="${+d}"${passe ? " disabled" : ""} aria-label="${esc(court(d))}, ${lu}">${r ? '<span class="nr-marque">retour</span>' : ""}<small>${JC[d.getDay()]}</small><b>${d.getDate()}</b><i>${quoi}</i></button>`;
   }
@@ -608,7 +609,21 @@
   const enSemaines = j => { const s = Math.floor(j / 7), r = j % 7; return [s ? s + " semaine" + (s > 1 ? "s" : "") : "", r ? r + " jour" + (r > 1 ? "s" : "") : ""].filter(Boolean).join(" et "); };
   /* 22/12 (Marie : « pour le jour, en bas, tu mets à partir d'aujourd'hui, et quand je clique dessus, que ça m'écrive combien de jours ») :
      sous les jours, une ligne qui dit d'où l'on compte ; un jour touché → le nombre exact de jours */
+  /* 23/12 (Marie : « à partir de son précédent rendez-vous […] soit si elle en a pas, à partir d'aujourd'hui ») : on compte depuis son rendez-vous
+     juste avant le jour touché (venu ou prévu, celui d'aujourd'hui compris, jamais une absence) ; pas de jour touché : depuis son dernier.
+     Aucun avant : à partir d'aujourd'hui, comme avant. */
+  function avantCeJour(jour) {
+    if (!V.cli || V.cli.neuve || V.perso) return null;
+    const L = tousRdv().filter(r => r.cliente_id === V.cli.id && r.statut !== "absente" && r.statut !== "annule").map(r => +jourDe(r.debut)).filter(t => !jour || t < +jour);
+    return L.length ? new Date(Math.max(...L)) : null;
+  }
   function ligneCompte() {
+    const p = avantCeJour(V.jour);
+    if (p) {
+      const n = V.jour ? Math.round((V.jour - p) / J) : 0, an = p.getFullYear() < new Date().getFullYear() ? " " + p.getFullYear() : "",
+        d = +p === +auj0() ? "d’aujourd’hui" : `du ${an ? dateCourte(p) + an : (p.getDate() === 1 ? "1er" : p.getDate()) + " " + MLc[p.getMonth()]}`.replace(/ /g, "\u00a0");
+      return `<div class="nr-compte" role="status">À partir de son rendez-vous ${d}${n ? ` <span><b>${n} jour${n > 1 ? "s" : ""}</b>${n >= 7 ? ", soit " + enSemaines(n) : ""}</span>` : ""}</div>`;
+    }
     if (!V.jour) return `<div class="nr-compte">À partir d’aujourd’hui</div>`;
     const j = Math.round((V.jour - auj0()) / J); if (j < 0) return "";
     return `<div class="nr-compte" role="status">${j === 0 ? "C’est aujourd’hui" : `À partir d’aujourd’hui : <b>${j} jour${j > 1 ? "s" : ""}</b>${j >= 7 ? ` <span>soit ${enSemaines(j)}</span>` : ""}`}</div>`;
