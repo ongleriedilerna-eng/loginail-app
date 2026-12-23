@@ -178,7 +178,7 @@ html body #E .fc textarea#av-tx{display:block;width:100%;box-sizing:border-box;h
     else if (k === "ok") { const l = ($("#av-lien", E).value || "").trim(), t = ($("#av-tx", E).value || "").trim();
       if (l && !/^https:\/\/\S+\.\S+/.test(l)) return dit("Colle un lien qui commence par https://");
       if (ECHANGE.test(t)) return dit("Pas de réduction ni de cadeau contre un avis : c’est interdit");
-      ferme(); ecrit({ lien: l, texte: t === TEXTE0 ? "" : t }, "C’est enregistré ✓"); rendu(); }
+      ecrit({ lien: l, texte: t === TEXTE0 ? "" : t }, "C’est enregistré ✓"); if (!(window.__fideliteDela && window.__fideliteDela())) ferme(); rendu(); }
   }, true);
   /* la fenêtre refermée après un « Envoyer » : l'Accueil se redessine (sous-titre à jour, « C'est fait pour ce soir ✓ ») */
   let REDESSINE = false;
