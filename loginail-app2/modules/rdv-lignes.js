@@ -16,8 +16,8 @@ ${Z}-tab{margin:14px 16px 0;background:#fff;border-radius:18px;overflow:hidden a
 ${Z}-tab::-webkit-scrollbar{display:none}
 ${Z}-l{position:relative}
 ${Z}-l+.rlg-l::before{content:"";position:absolute;left:14px;right:0;top:0;height:.5px;background:var(--n9-trait,rgba(31,43,64,.08))}
-${Z}-g{display:grid;grid-template-columns:.88fr 1.12fr 91px 67px}
-${Z}-g input{all:unset;box-sizing:border-box;min-width:0;width:100%;height:50px;padding:0 2px 0 9px;font:400 16px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);-webkit-text-fill-color:currentColor;text-overflow:ellipsis;transition:background .15s ease-out;cursor:text}
+${Z}-g{display:grid;grid-template-columns:.84fr 1.16fr 91px 67px}
+${Z}-g input{all:unset;box-sizing:border-box;min-width:0;width:100%;height:50px;padding:0 2px 0 9px;font:400 16px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);-webkit-text-fill-color:currentColor;letter-spacing:-.015em;text-overflow:ellipsis;transition:background .15s ease-out;cursor:text}
 ${Z}-g input:first-child{padding-left:14px}
 ${Z}-g input+input{box-shadow:inset .5px 0 0 var(--n9-trait,rgba(31,43,64,.08))}
 ${Z}-g input[inputmode]{font-variant-numeric:tabular-nums;letter-spacing:-.02em;padding-right:0}
