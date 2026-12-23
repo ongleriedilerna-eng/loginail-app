@@ -170,14 +170,18 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
   const motCG = () => toutFermeCG() ? (CG.sel.size > 1 ? "Rouvrir ces " + CG.sel.size + " jours" : "Rouvrir ce jour") : libCG(CG.sel.size);
   const MOIS_L = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   /* les jours déjà fermés en entier (pour les montrer barrés) */
-  const fermeCG = s => (S.tous || []).concat(S.rdv || []).some(r => r && !r.cliente_id && r.statut !== "annule" && /^Fermé/.test(r.titre || "") && iso(new Date(r.debut)) === s && new Date(r.fin) - new Date(r.debut) >= 20 * 36e5);
+  /* 23/12 : une page se dessine PENDANT que le doigt glisse : les rendez-vous sont rangés par jour une seule fois par page (IDX), pas relus 42 fois */
+  let IDX = null;
+  const rangeCG = () => { const m = new Map(); (S.tous || []).concat(S.rdv || []).forEach(r => { if (!r) return; const s = iso(new Date(r.debut)); m.has(s) ? m.get(s).push(r) : m.set(s, [r]); }); return m; };
+  const duJourCG = s => IDX ? IDX.get(s) || [] : (S.tous || []).concat(S.rdv || []).filter(r => r && iso(new Date(r.debut)) === s);
+  const fermeCG = s => duJourCG(s).some(r => !r.cliente_id && r.statut !== "annule" && /^Fermé/.test(r.titre || "") && new Date(r.fin) - new Date(r.debut) >= 20 * 36e5);
   /* 14/12 (Marie : « les jours déjà fermés, il faut qu'on sache qu'ils sont fermés : un cadenas ; les jours barrés = les jours complets ») :
      complet = elle y travaille, il n'est pas fermé, et le site ne peut plus y prendre personne : verrou « 🔒 Complet », maximum de clientes
      atteint, ou plus aucune place pour sa prestation la plus courte (dans ses horaires, hors pause, rien de pris pendant).
      L'heure qu'il est ne compte pas : aujourd'hui n'est pas « complet » juste parce que la journée avance. */
   const enMinCG = t => { const [h, m] = String(t || "").split(":").map(Number); return h * 60 + (m || 0); };
   const completCG = x => { const s = iso(x), h = horCG(x); if (!okCG(x) || fermeCG(s) || !h || !h.d || !h.f) return false;
-    const vus = new Map(); (S.tous || []).concat(S.rdv || []).forEach(r => { if (r && r.statut !== "annule" && iso(new Date(r.debut)) === s) vus.set(r.id || r.debut + r.titre, r); });
+    const vus = new Map(); duJourCG(s).forEach(r => { if (r.statut !== "annule") vus.set(r.id || r.debut + r.titre, r); });
     const du = [...vus.values()];
     if (du.some(r => !r.cliente_id && r.titre === "🔒 Complet")) return true;
     const m = S.profil && S.profil.max_clientes, mx = Array.isArray(m) && m.length === 7 ? m[(x.getDay() + 6) % 7] : null;
@@ -189,18 +193,35 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
     for (let d = ouv; d + dur <= fin; d += 15) if (!murs.some(z => z[0] < d + dur && z[1] > d)) return false;
     return true; };
   const CAD_CG = '<svg class="cg-lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-  const grilleCG = () => { const ref = new Date((CG.ref || iso(new Date())) + "T00:00:00"), mois = CG.vue === "mois";
-    let a, nb, titre;
-    if (mois) { const p = new Date(ref.getFullYear(), ref.getMonth(), 1); a = new Date(p); a.setDate(1 - (p.getDay() + 6) % 7); nb = 42; /* 19/12 : toujours 6 lignes, comme le calendrier de l'iPhone : la fenêtre ne saute plus d'un mois à l'autre (fermer-fluide.js) */ titre = MOIS_L[ref.getMonth()].replace(/^./, c => c.toUpperCase()) + " " + ref.getFullYear(); }
-    else { a = new Date(ref); a.setDate(a.getDate() - (a.getDay() + 6) % 7); nb = 7; const b = new Date(a); b.setDate(b.getDate() + 6); titre = a.getMonth() === b.getMonth() ? `Du ${a.getDate()} au ${b.getDate()} ${MOIS_L[b.getMonth()]}` : `Du ${a.getDate()} ${MOIS_L[a.getMonth()]} au ${b.getDate()} ${MOIS_L[b.getMonth()]}`; }
-    const t = auj0(), passe = mois ? new Date(ref.getFullYear(), ref.getMonth(), 0) < t : (() => { const b = new Date(a); b.setDate(b.getDate() + 6); return b < t; })();
-    let cases = "";
+  /* 23/12 (Marie : « que je puisse swiper à gauche et à droite et que ça passe les mois, pareil pour semaine », « que ça se voie en semaine
+     comme sur l'agenda, en mode lundi mardi ») : le calendrier est fait de PAGES (un mois ou une semaine), qui se suivent sous le doigt.
+     La Semaine est une petite semaine d'agenda : « lun. 21 », les heures, ses clientes à leur place ; toute la colonne se touche. */
+  const enMois = () => CG.vue === "mois", refCG = () => CG.ref || iso(new Date());
+  const lundiCG = d => { const a = new Date(d); a.setDate(a.getDate() - (a.getDay() + 6) % 7); return a; };
+  /* la page n plus loin (n < 0 : avant), et le nombre de pages qu'on peut remonter (0 = on est déjà à aujourd'hui) */
+  const decaleCG = (ref, n) => { const r = new Date(ref + "T00:00:00"); if (!n) return ref; if (enMois()) r.setMonth(r.getMonth() + n, 1); else r.setDate(r.getDate() + 7 * n); return iso(r); };
+  const reculCG = ref => { const r = new Date(ref + "T00:00:00"), t = auj0(); return Math.min(0, enMois() ? (t.getFullYear() - r.getFullYear()) * 12 + t.getMonth() - r.getMonth() : Math.round((lundiCG(t) - lundiCG(r)) / 6048e5)); };
+  const titreCG = ref => { const d = new Date(ref + "T00:00:00"); if (enMois()) return MOIS_L[d.getMonth()].replace(/^./, c => c.toUpperCase()) + " " + d.getFullYear();
+    const a = lundiCG(d), b = new Date(a); b.setDate(b.getDate() + 6); return a.getMonth() === b.getMonth() ? `Du ${a.getDate()} au ${b.getDate()} ${MOIS_L[b.getMonth()]}` : `Du ${a.getDate()} ${MOIS_L[a.getMonth()]} au ${b.getDate()} ${MOIS_L[b.getMonth()]}`; };
+  /* Semaine : les heures montrées = ses horaires (les mêmes pour toutes les semaines : rien ne change de hauteur en glissant) */
+  const heuresCG = () => { let a = 1440, b = 0; for (let i = 0; i < 7; i++) { const x = new Date(2026, 0, 5 + i), h = horCG(x); if (h && h.d && h.f) { a = Math.min(a, enMinCG(h.d)); b = Math.max(b, enMinCG(h.f)); } }
+    return a < b ? [Math.floor(a / 60) * 60, Math.ceil(b / 60) * 60] : [540, 1140]; };
+  const colonneCG = (x, A, B) => { const s = iso(x), vus = new Map(); duJourCG(s).forEach(r => { if (r.statut !== "annule" && !(!r.cliente_id && /^🔒/.test(r.titre || "")) && new Date(r.fin) - new Date(r.debut) < 20 * 36e5) vus.set(r.id || r.debut + r.titre, r); });
+    const L = [...vus.values()].sort((r, q) => new Date(r.debut) - new Date(q.debut));
+    return { n: L.filter(r => r.cliente_id).length, h: L.map(r => { const m = t => { const d = new Date(t); return iso(d) === s ? d.getHours() * 60 + d.getMinutes() : 1440; };
+      const u = Math.max(A, Math.min(B - 15, m(r.debut))), v = Math.max(u + 15, Math.min(B, m(r.fin))), c = r.cliente_id && (r.clientes || (S.clientes || []).find(y => y.id === r.cliente_id)), f = !r.cliente_id && /^Fermé/.test(r.titre || "");
+      return `<i class="cg-r${r.cliente_id ? "" : f ? " f" : " p"}" style="top:${((u - A) / (B - A) * 100).toFixed(2)}%;height:calc(${((v - u) / (B - A) * 100).toFixed(2)}% - 1px)">${v - u >= 40 ? esc(f ? "" : c ? c.prenom || c.nom || "" : r.titre || "") : ""}</i>`; }).join("") }; };
+  const pageCG = r0 => { const ref = new Date(r0 + "T00:00:00"), mois = enMois(), t = auj0(), nb = mois ? 42 : 7; /* 19/12 : un mois a toujours 6 lignes, comme le calendrier de l'iPhone : la fenêtre ne saute plus d'un mois à l'autre */
+    const a = lundiCG(mois ? new Date(ref.getFullYear(), ref.getMonth(), 1) : ref), [A, B] = heuresCG(); let cases = ""; IDX = rangeCG();
     for (let i = 0; i < nb; i++) { const x = new Date(a); x.setDate(a.getDate() + i); const s = iso(x);
       if (mois && x.getMonth() !== ref.getMonth()) { cases += `<span class="cg-v"></span>`; continue; }
-      const ok = okCG(x), f = fermeCG(s), co = !f && completCG(x);
-      cases += `<button type="button" class="cg-c${ok ? "" : " non"}${f ? " ferme" : ""}${co ? " complet" : ""}${memeJour(x, t) ? " auj" : ""}" data-cgd="${s}"${ok ? "" : " disabled"} aria-label="${x.getDate()} ${MOIS_L[x.getMonth()]}${f ? ", déjà fermé" : co ? ", complet" : ""}"><b>${x.getDate()}</b>${f ? CAD_CG : ""}</button>`; }
-    return `<div class="cg-cal"><div class="cg-nav"><button type="button" data-su="cg-nav" data-n="-1" aria-label="${mois ? "Mois" : "Semaine"} d’avant"${passe || (mois ? new Date(ref.getFullYear(), ref.getMonth(), 1) <= t : a <= t) ? " disabled" : ""}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>${titre}</b><button type="button" data-su="cg-nav" data-n="1" aria-label="${mois ? "Mois" : "Semaine"} d’après"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
-      <div class="cg-g cg-l">${["L", "M", "M", "J", "V", "S", "D"].map(l => `<i>${l}</i>`).join("")}</div><div class="cg-g cg-jours">${cases}</div></div>`; };
+      const ok = okCG(x), f = fermeCG(s), co = !f && completCG(x), auj = memeJour(x, t), c = mois ? null : colonneCG(x, A, B);
+      cases += `<button type="button" class="cg-c${ok ? "" : " non"}${f ? " ferme" : ""}${co ? " complet" : ""}${auj ? " auj" : ""}" data-cgd="${s}"${ok ? "" : " disabled"} aria-label="${c ? JOURS[(x.getDay() + 6) % 7] + " " : ""}${x.getDate()} ${MOIS_L[x.getMonth()]}${f ? ", déjà fermé" : co ? ", complet" : ""}${c && c.n ? `, ${c.n} rendez-vous` : ""}">${c ? `<small>${auj ? "auj" : ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"][i]}.</small>` : ""}<b>${x.getDate()}</b>${f ? CAD_CG : ""}${c ? `<span class="cg-col">${c.h}</span>` : ""}</button>`; }
+    IDX = null; let hh = ""; if (!mois) for (let m = A + 60; m < B; m += 60) hh += `<i style="top:${((m - A) / (B - A) * 100).toFixed(2)}%"><em>${m / 60}</em></i>`;
+    return `<div class="cg-page">${mois ? "" : `<div class="cg-hh" aria-hidden="true">${hh}</div>`}<div class="cg-g cg-jours">${cases}</div></div>`; };
+  const grilleCG = () => { const mois = enMois(), mot = mois ? "Mois" : "Semaine", fl = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+    return `<div class="cg-cal ${mois ? "cg-30" : "cg-7"}"><div class="cg-nav"><button type="button" data-su="cg-nav" data-n="-1" aria-label="${mot} d’avant"${reculCG(refCG()) ? "" : " disabled"}>${fl("M15 5l-7 7 7 7")}</button><b aria-live="polite">${titreCG(refCG())}</b><button type="button" data-su="cg-nav" data-n="1" aria-label="${mot} d’après">${fl("M9 5l7 7-7 7")}</button></div>
+      ${mois ? `<div class="cg-g cg-l">${["L", "M", "M", "J", "V", "S", "D"].map(l => `<i>${l}</i>`).join("")}</div>` : ""}<div class="cg-piste">${pageCG(refCG())}</div></div>`; };
   /* les jours choisis se rejoignent (même ligne) : une seule pilule, comme la réglette « Durée » */
   const peintCG = () => { const f = E.querySelector(".feuille"); if (!f) return; const cs = [...f.querySelectorAll(".cg-jours>*")];
     cs.forEach((c, i) => { const on = !!c.dataset.cgd && CG.sel.has(c.dataset.cgd), col = i % 7;
@@ -232,18 +253,76 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
     CG.attente = null; const fait = jours.length, mot = CG.moment === "ma" ? ["matin fermé", "matins fermés"] : CG.moment === "ap" ? ["après-midi fermé", "après-midis fermés"] : ["Jour fermé", "jours fermés"];
     const pv = { jours: jours.map(x => { const d = new Date(x.debut); d.setHours(0, 0, 0, 0); return d; }), moment: CG.moment };
     await chargeSemaine(); chargeVisites(); ferme(); rendu(); document.dispatchEvent(new CustomEvent("loginail-ferme", { detail: pv })); dit((fait > 1 ? fait + " " + mot[1] : mot[0].replace(/^./, c => c.toUpperCase())) + " ✓" + (deja ? ` (${deja} ${deja > 1 ? "l’étaient" : "l’était"} déjà)` : "")); };
-  let DR = null;
-  const sousDoigt = e => { const el = document.elementFromPoint(e.clientX, e.clientY), c = el && el.closest && el.closest(".cg-jours>[data-cgd]"); return c && DR.cs.indexOf(c); };
-  const appliqueCG = i => { if (i == null || i < 0) return; CG.sel = new Set(DR.avant); const [a, b] = DR.a <= i ? [DR.a, i] : [i, DR.a];
-    for (let k = a; k <= b; k++) { const c = DR.cs[k]; if (c.disabled) continue; DR.ajoute ? CG.sel.add(c.dataset.cgd) : CG.sel.delete(c.dataset.cgd); } peintCG(); };
-  document.addEventListener("pointerdown", e => { const c = e.target.closest && e.target.closest(".cg-jours>[data-cgd]"); if (!c || c.disabled) return;
-    e.preventDefault(); e.stopPropagation(); const cs = [...c.parentNode.querySelectorAll(":scope>[data-cgd]")];
-    DR = { cs, a: cs.indexOf(c), ajoute: !CG.sel.has(c.dataset.cgd), avant: new Set(CG.sel), id: e.pointerId }; CG.du = CG.au = null; CG.touche = true; appliqueCG(DR.a); }, true);
-  document.addEventListener("pointermove", e => { if (!DR || e.pointerId !== DR.id) return; e.preventDefault(); appliqueCG(sousDoigt(e)); }, { capture: true, passive: false });
-  const finDR = e => { if (DR && (!e || e.pointerId === DR.id)) DR = null; };
-  document.addEventListener("pointerup", finDR, true); document.addEventListener("pointercancel", finDR, true);
-  /* le doigt sur la grille ne fait ni défiler ni descendre la fenêtre */
-  ["touchstart", "touchmove"].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest(".cg-jours")) { e.stopPropagation(); if (t === "touchmove") e.preventDefault(); } }, { capture: true, passive: false }));
+  /* 23/12 : les doigts sur le calendrier.
+     - toucher un jour : il se choisit (ou s'enlève) ;
+     - glisser de côté : le mois / la semaine suit le doigt 1 pour 1, et se pose là où on le lance ; on peut le rattraper en route ;
+       avant aujourd'hui il n'y a rien : ça résiste (élastique) ;
+     - rester appuyée sur un jour, puis glisser : tous les jours traversés se choisissent (07/12 : avant, sans attendre) ;
+     - vers le haut ou le bas : la fenêtre défile ou se ferme, comme partout (feuille-pouce.js). */
+  const TENIR_CG = 260, RAIDE = 16, calmeCG = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+  const cranCG = () => { try { window.vibreCran && window.vibreCran(); } catch (e) {} };
+  let P = null, D = null;   /* P = les pages qui glissent ; D = le doigt */
+  const pisteCG = () => { const c = E.querySelector(".feuille .cg-piste"); if (!c) return P = null; if (P && P.piste === c) return P;
+    if (P) cancelAnimationFrame(P.anim);
+    return P = { piste: c, ref: refCG(), min: reculCG(refCG()), W: c.offsetWidth || 1, x: 0, but: 0, vu: 0, anim: 0, pages: new Map([[0, c.querySelector(".cg-page")]]) }; };
+  const poseP = x => { P.x = x; const u = Math.floor(-x / P.W), neuf = [];
+    for (const k of [u, u + 1]) if (k >= P.min && !P.pages.has(k) && Math.abs(k * P.W + x) < P.W) { P.piste.insertAdjacentHTML("beforeend", pageCG(decaleCG(P.ref, k))); const el = P.piste.lastElementChild; el.classList.add("cg-cote"); P.pages.set(k, el); neuf.push(el); }
+    if (neuf.length) peintCG();
+    P.pages.forEach((el, k) => { el.style.transform = `translateX(${(k * P.W + x).toFixed(2)}px)`; });
+    voitP(Math.max(P.min, Math.round(-x / P.W))); };
+  /* le titre et les flèches disent la page qu'on voit le plus */
+  const voitP = k => { if (k === P.vu) return; P.vu = k; const n = P.piste.parentNode.querySelector(".cg-nav"), b = n.querySelector("b"); b.textContent = titreCG(decaleCG(P.ref, k)); n.querySelector('[data-n="-1"]').disabled = k <= P.min;
+    if (D && D.mode === "page") cranCG(); };
+  const finP = () => { cancelAnimationFrame(P.anim); voitP(P.but); const el = P.pages.get(P.but); P.pages.forEach(x => { if (x !== el) x.remove(); }); el.classList.remove("cg-cote"); el.style.transform = ""; P = null; };
+  /* ressort sans rebond, parti à la vitesse du doigt ; CG.ref dit tout de suite où on va (Le matin, Jour… touchés en route : rien de perdu) */
+  const vaP = (k, vit) => { P.but = Math.max(P.min, k); CG.ref = decaleCG(P.ref, P.but); cancelAnimationFrame(P.anim); const but = -P.but * P.W;
+    if (calmeCG()) { poseP(but); const el = P.pages.get(P.but); finP(); try { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" }); } catch (e) {} return; }
+    const p = P, x0 = P.x - but, t0 = performance.now();
+    const pas = now => { if (P !== p) return; if (!p.piste.isConnected) { P = null; return; }
+      const t = Math.max(0, now - t0) / 1000, e = Math.exp(-RAIDE * t), x = (x0 + (vit + RAIDE * x0) * t) * e, v = (vit - RAIDE * (vit + RAIDE * x0) * t) * e;
+      if (Math.abs(x) < .5 && Math.abs(v) < 8) { poseP(but); return finP(); }
+      poseP(but + x); p.anim = requestAnimationFrame(pas); };
+    p.anim = requestAnimationFrame(pas); };
+  const casesCG = () => { const p = P ? P.pages.get(P.but) : E.querySelector(".feuille .cg-page"); return p ? [...p.querySelectorAll("[data-cgd]")] : []; };
+  const sousDoigt = (x, y) => D.cs.findIndex(c => { const r = c.getBoundingClientRect(); return x >= r.left && x < r.right && y >= r.top - 3 && y <= r.bottom + 3; });
+  const appliqueCG = i => { if (i < 0 || i === D.vu) return; if (D.vu != null) cranCG(); D.vu = i; CG.sel = new Set(D.avant); const [a, b] = D.a <= i ? [D.a, i] : [i, D.a];
+    for (let k = a; k <= b; k++) { const c = D.cs[k]; if (c.disabled) continue; D.ajoute ? CG.sel.add(c.dataset.cgd) : CG.sel.delete(c.dataset.cgd); } peintCG(); };
+  const choisitCG = c => { D = D || {}; D.cs = casesCG(); D.a = D.cs.indexOf(c); D.ajoute = !CG.sel.has(c.dataset.cgd); D.avant = new Set(CG.sel); D.vu = null; CG.du = CG.au = null; CG.touche = true; appliqueCG(D.a); };
+  document.addEventListener("pointerdown", e => { const cal = e.target.closest && e.target.closest("#E .feuille .cg-cal"); if (!cal || e.button || e.target.closest("[data-su]")) return;
+    if (D) { const autre = e.pointerId !== D.id; lacheCG(null, true); if (autre) return; }   /* 2e doigt : on lâche ; le même : son « levé » s'est perdu, on repart */
+    /* presque arrivée : elle se pose, et le toucher compte ; encore en route : le doigt la rattrape */
+    if (P && P.anim && Math.abs(P.x + P.but * P.W) < 8) finP();
+    const c = e.target.closest(".cg-page [data-cgd]:not(:disabled)"), vole = !!(P && P.anim);
+    D = { id: e.pointerId, x0: e.clientX, y0: e.clientY, k: cal.offsetWidth / (cal.getBoundingClientRect().width || 1), c, mode: null, h: [[e.timeStamp, e.clientX]], souris: e.pointerType === "mouse" };
+    if (vole) { cancelAnimationFrame(P.anim); P.anim = 0; D.mode = "page"; D.de = P.x; D.but = P.but; }
+    else if (c) D.t = setTimeout(() => { if (!D || D.mode || !c.isConnected) return; D.mode = "choix"; if (D.souris) dispatchEvent(new MouseEvent("mouseup")); cranCG(); choisitCG(c); }, TENIR_CG); }, true);
+  const bougeCG = (x, y, t) => { const dx = x - D.x0, dy = y - D.y0, ax = Math.abs(dx), ay = Math.abs(dy);
+    if (!D.mode) { if (Math.hypot(dx, dy) < 8) return; clearTimeout(D.t);
+      /* un pouce qui descend en biais ferme la fenêtre (même règle que feuille-pouce.js) ; sinon, de côté = on change de page */
+      const f = E.querySelector(".feuille"); if (ax <= ay * (dy > 0 && f && f.scrollTop <= 0 ? 1.75 : 1.1)) { D = null; return; }
+      if (!pisteCG()) { D = null; return; } D.mode = "page"; D.x0 += Math.sign(dx) * Math.min(8, ax); D.de = P.x; D.but = P.but; }
+    if (D.mode === "choix") return appliqueCG(sousDoigt(x, y));
+    const max = -P.min * P.W; let n = D.de + (x - D.x0) * D.k; if (n > max) { const d = n - max; n = max + d * P.W * .55 / (P.W + .55 * d); }
+    poseP(n); D.h.push([t, x]);   /* l'heure du doigt (pas celle du calcul) : la vitesse reste juste même si une image saute */
+    while (D.h.length > 2 && t - D.h[0][0] > 100) D.h.shift(); };
+  function lacheCG(e, coupe) { if (!D) return; const d = D; clearTimeout(d.t); D = null;
+    if (!d.mode) { if (!coupe && d.c && d.c.isConnected) { choisitCG(d.c); D = null; } return; }
+    if (d.mode !== "page" || !P) return;
+    if (!P.piste.isConnected) { P = null; return; }
+    const t = e ? e.timeStamp : 0, h = d.h.filter((p, i, l) => t - p[0] < 100 || (l.length === 2 && t - l[1][0] < 100)), v = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) * d.k / Math.max(1, h[h.length - 1][0] - h[0][0]) * 1000 : 0;
+    /* lancée : la page d'à côté ; posée doucement : la plus proche */
+    const k = coupe ? d.but : Math.abs(v) > 150 ? d.but - Math.sign(v) : Math.max(d.but - 1, Math.min(d.but + 1, Math.round(-P.x / P.W)));
+    vaP(k, coupe ? 0 : v); }
+  document.addEventListener("pointermove", e => { if (D && e.pointerId === D.id) bougeCG(e.clientX, e.clientY, e.timeStamp); }, true);
+  document.addEventListener("pointerup", e => { if (D && e.pointerId === D.id) lacheCG(e); }, true);
+  document.addEventListener("pointercancel", e => { if (D && e.pointerId === D.id) lacheCG(e, true); }, true);
+  /* le geste est à nous : ni la page ni la fenêtre ne bougent en même temps (sur l'iPhone, Safari décide au tout premier mouvement) */
+  document.addEventListener("touchmove", e => { if (!D) return; const t = e.touches[0]; if (D.mode) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); }
+    else if (e.cancelable && Math.abs(t.clientX - D.x0) > 1.75 * Math.abs(t.clientY - D.y0)) e.preventDefault(); }, { capture: true, passive: false });
+  document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("#E .feuille .cg-cal")) e.preventDefault(); }, true);
+  /* au clavier et avec VoiceOver (pas de doigt posé) */
+  document.addEventListener("click", e => { const c = !e.detail && e.target.closest && e.target.closest("#E .feuille .cg-page [data-cgd]"); if (c && !c.disabled) { choisitCG(c); D = null; } }, true);
+  window.__cgSel = () => [...CG.sel].sort();   /* egal-fermer.js : les dates du bloc bleu, même quand on regarde un autre mois */
   { const st = document.createElement("style"); st.id = "cg-cal-css";
     st.textContent = `#E .feuille .cg-cal{background:#fff;border-radius:18px;padding:10px 10px 12px;margin:0 0 16px;box-shadow:0 1px 2px rgba(28,43,75,.05)}
 #E .feuille .cg-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 6px}
@@ -252,7 +331,30 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
 #E .feuille .cg-nav button:active{transform:scale(.9)}#E .feuille .cg-nav button:disabled{opacity:.3}
 #E .feuille .cg-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:0;row-gap:6px}
 #E .feuille .cg-l i{font:500 11px/1 Jost,sans-serif;font-style:normal;text-align:center;color:var(--n9-gris,#6E7A8E);padding:4px 0 6px}
-#E .feuille .cg-jours{touch-action:none;-webkit-user-select:none;user-select:none}
+#E .feuille .cg-cal{position:relative;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#E .feuille .cg-piste{position:relative;margin:0 -10px}
+#E .feuille .cg-page{position:relative;box-sizing:border-box;width:100%;padding:0 10px}
+#E .feuille .cg-page.cg-cote{position:absolute;top:0;left:0}
+#E .feuille .cg-c:disabled{pointer-events:none}
+#E .feuille .cg-c:active:not(.on) b{opacity:.5}
+#E#E#E#E#E .feuille .cg-7 .cg-page{padding-left:28px}
+#E#E#E#E#E .feuille .cg-7 .cg-c{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;height:auto;min-width:0;padding:7px 0 6px;overflow:hidden;text-align:center}
+#E .feuille .cg-7 .cg-c{border-radius:14px}
+#E#E#E#E#E .feuille .cg-7 .cg-c small{font:400 11.5px/1.2 Jost,sans-serif;color:var(--n9-gris,#6E7A8E);pointer-events:none}
+#E#E#E#E#E .feuille .cg-7 .cg-c b{font-size:17px;line-height:24px}
+#E#E#E#E#E .feuille .cg-7 .cg-c.auj small{color:inherit;font-weight:500}
+#E#E#E#E#E .feuille .cg-7 .cg-c.auj::after{content:none}
+#E#E#E#E#E .feuille .cg-7 .cg-c .cg-lk{position:absolute;top:38px;left:calc(50% - 5.5px)}
+#E#E#E#E#E .feuille .cg-7 .cg-c.lk-mi .cg-lk{left:calc(100% - 5.5px)}
+#E#E#E#E#E .feuille .cg-7 .cg-c.lk-mi{overflow:visible;z-index:1}
+#E#E#E#E#E .feuille .cg-7 .cg-col{position:relative;display:block;height:186px;margin-top:16px;pointer-events:none}
+#E .feuille .cg-7 .cg-r{position:absolute;left:1.5px;right:1.5px;box-sizing:border-box;overflow:hidden;padding:0 2px;border-radius:4px;background:var(--rv-fonce,#BCC6D5);color:var(--rv-txt,#1F2B40);font:500 9.5px/12.5px Jost,sans-serif;font-style:normal;text-align:left;white-space:nowrap;letter-spacing:-.01em}
+#E .feuille .cg-7 .cg-r.p{background:var(--rv-tres,#C9D1DD)}#E .feuille .cg-7 .cg-r.f{background:rgba(28,43,75,.1)}
+#E .feuille .cg-7 .cg-c.on .cg-r{background:rgba(255,255,255,.2);color:#fff}
+#E#E#E#E#E .feuille .cg-7 .cg-c.on small{color:rgba(255,255,255,.8)}
+#E .feuille .cg-7 .cg-hh{position:absolute;left:10px;right:10px;bottom:6px;height:186px;pointer-events:none}
+#E .feuille .cg-7 .cg-hh i{position:absolute;left:18px;right:0;border-top:1px solid rgba(28,43,75,.07)}
+#E .feuille .cg-7 .cg-hh em{position:absolute;right:calc(100% + 4px);top:-6px;font:400 10px/12px Jost,sans-serif;font-style:normal;color:var(--n9-gris,#6E7A8E)}
 #E .feuille .cg-c{height:42px;border:0;margin:0;padding:0;background:transparent;border-radius:21px;display:grid;place-items:center;color:var(--n9-nuit,#1C2B4B);font:400 16px/1 Jost,sans-serif;-webkit-tap-highlight-color:transparent;cursor:pointer;transition:background-color .15s ease-out,color .15s ease-out,border-radius .15s ease-out}
 #E .feuille .cg-c b{font-weight:inherit;pointer-events:none}
 #E .feuille .cg-c.auj b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
@@ -275,6 +377,7 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
 #E .feuille .cg-c.on.jd{border-top-right-radius:0;border-bottom-right-radius:0}
 #E .feuille [data-su="cg-ok"]:disabled{opacity:.45}
 @media (max-width:350px){#E .feuille .cg-c{height:38px;font-size:15px}#E .feuille .cg-cal{padding:8px 6px 10px}}
+@media (max-width:350px){#E#E#E#E#E .feuille .cg-7 .cg-page{padding-left:24px}#E .feuille .cg-7 .cg-hh i{left:14px}#E .feuille .cg-7 .cg-hh em{font-size:9px}#E .feuille .cg-7 .cg-r{font-size:8.5px;padding:0 1px;left:1px;right:1px}}
 @media (prefers-reduced-motion:reduce){#E .feuille .cg-c,#E .feuille .cg-nav button{transition:none}}`;
     document.head.appendChild(st); }
   const ag0 = VUES.ag;
@@ -314,7 +417,7 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
       const v = E.querySelector(".vue.on"), vue = v && v.querySelector(".av-m") ? "mois" : v && v.querySelector(".av-g") ? "sem" : "jour", j0 = S.jour && S.jour >= auj0() ? S.jour : new Date();
       CG = { vue, moment: "jour", ref: iso(j0), sel: vue === "jour" ? plageCG(iso(j0), iso(j0)) : new Set() }; feuilleConges(); }
     else if (k === "cg-vue") { CG.vue = a.dataset.v; CG.du = CG.au = null; if (!CG.touche && CG.vue !== "jour") CG.sel = new Set(); if (!CG.touche && CG.vue === "jour") CG.sel = plageCG(iso(S.jour), iso(S.jour)); const s0 = joursCG()[0]; CG.ref = iso(s0 && s0 >= auj0() ? s0 : new Date()); feuilleConges(); }
-    else if (k === "cg-nav") { const r = new Date((CG.ref || iso(new Date())) + "T00:00:00"); if (CG.vue === "mois") r.setMonth(r.getMonth() + +a.dataset.n, 1); else r.setDate(r.getDate() + 7 * +a.dataset.n); CG.ref = iso(r); feuilleConges(); }
+    else if (k === "cg-nav") { if (pisteCG()) vaP(P.but + +a.dataset.n, 0); }   /* 23/12 : les flèches font le même glissement que le doigt */
     else if (k === "cg-mo") { CG.moment = a.dataset.m; feuilleConges(); }
     else if (k === "cg-ok") { const L = joursCG(); if (!L.length) return dit("Choisis d’abord tes jours"); if (L.length > 62) return dit("2 mois au maximum");
       if (toutFermeCG()) { /* 11/12 : rouvrir les jours déjà fermés (tous les blocs « Fermé » de ces jours) */

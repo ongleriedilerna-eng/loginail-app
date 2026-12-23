@@ -133,6 +133,7 @@ ${P} .feuille .fc>.jc-note.fs-t{background:#fff;border-radius:20px;padding:14px 
     const du = fc.querySelector("#cg-du"), au = fc.querySelector("#cg-au");
     let L;
     if (du && au && du.value) { L = []; for (let d = date(du.value); d <= date(au.value || du.value) && L.length < 70; d.setDate(d.getDate() + 1)) L.push(new Date(d)); }
+    else if (window.__cgSel) L = window.__cgSel().map(date);   /* 23/12 : tous les jours choisis, même ceux d'un autre mois */
     else L = [...fc.querySelectorAll(".cg-jours .cg-c.on[data-cgd]")].map(c => date(c.dataset.cgd));
     if (!n) return "Tes clientes peuvent réserver";
     if (!L.length || L.length < n) return n > 1 ? "Sur plusieurs semaines" : "";
