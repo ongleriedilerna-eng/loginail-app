@@ -106,7 +106,9 @@
       const j = M.findIndex(x => t < x.fin), m = M[j], s = M[j + 1];
       /* sa pause (Marie, 22/12 : « il faut vraiment qu'elle souffle ») : pause: true = la carte calme, « Pause » en grand et « Anna arrive à
          16 h 45 », sans compte à rebours (dessin de l'iPhone, prochain dépôt) ; d'ici là l'iPhone écrit « Pause, encore 2h 40min, Anna » */
-      if (m.mot === "Pause") return Object.assign(E(mot("Pause", ""), qui(n), m.debut, n.debut), { pause: true });
+      /* 23/12 (Marie : « 10 min avant… pause, et puis l'heure, et puis la cliente ») : les 10 dernières minutes avant la cliente,
+         la carte redevient « Pause · encore 10min · Anna D. » : elle sait qu'il faut se remettre en place */
+      if (m.mot === "Pause") { const p = E(mot("Pause", ""), qui(n), m.debut, n.debut); return t < n.debut - 10 * 6e4 ? Object.assign(p, { pause: true }) : p; }
       return E(mot(m.mot, ""), s ? annonce(s, n) : qui(n), m.debut, m.fin);
     };
     const maintenant = etat(t);
