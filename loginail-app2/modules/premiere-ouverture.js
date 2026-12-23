@@ -434,16 +434,16 @@
      le petit site montre « Bon à savoir » comme le vrai (designs-site.js) : les règles d'abord, en trois gros chiffres, puis ses infos ; et une étape de plus, la dernière,
      où elle touche ce qui est vrai chez elle. Mêmes données que Mon site › Bon à savoir (b.apropos + b.savoirPlus) : elle y retrouve tout. */
   const SAV = [["Pour venir", [["pk:gratuit", "Parking gratuit"], ["pk:payant", "Parking payant à côté"], ["pk:aucun", "Pas de parking"], ["fauteuil", "Accès en fauteuil roulant"]]],
-    ["Pour payer", [["pa:carte", "Carte bancaire"], ["pa:nfc", "Sans contact"], ["pa:especes", "Espèces"], ["pa:cheque", "Chèque"]]],
+    ["Pour payer", [["pa:carte", "Carte bancaire"], ["pa:nfc", "Sans contact"], ["pa:especes", "Espèces"], ["pa:cheque", "Chèque"], ["pa:virement", "Virement"], ["pa:paypal", "PayPal"]]],
     ["Au salon", [["toilettes", "Toilettes sur place"], ["enfants", "Enfants bienvenus"], ["animaux", "Animaux bienvenus"], ["+Thé, café ou eau offerts"], ["+Wi-Fi gratuit"], ["+Salon climatisé"], ["+Outils stérilisés"]]]];
   const savPlus = b => (Array.isArray(b.savoirPlus) ? b.savoirPlus : []).filter(Boolean);
   const savEst = (b, id) => { const A = b.apropos || {}, P = A.parking || {}, M = A.paiement || {};
     if (id[0] === "+") return savPlus(b).includes(id.slice(1));
     return !!({ "pk:gratuit": P.freeParkingLot || P.freeGarageParking || P.freeStreetParking, "pk:payant": P.paidParkingLot || P.paidGarageParking || P.paidStreetParking, "pk:aucun": P.aucun,
-      "pa:carte": M.acceptsCreditCards || M.acceptsDebitCards, "pa:nfc": M.acceptsNfc, "pa:especes": M.acceptsCash || M.acceptsCashOnly, "pa:cheque": M.acceptsChecks,
+      "pa:carte": M.acceptsCreditCards || M.acceptsDebitCards, "pa:nfc": M.acceptsNfc, "pa:especes": M.acceptsCash || M.acceptsCashOnly, "pa:cheque": M.acceptsChecks, "pa:virement": M.acceptsTransfer, "pa:paypal": M.acceptsPaypal,
       fauteuil: (A.accessibilite || {}).wheelchairAccessibleEntrance === true, toilettes: A.toilettes === true, enfants: A.enfants === true, animaux: A.animaux === true })[id]; };
   /* les lignes, comme le site les écrit */
-  const savLignes = b => { const A = b.apropos || {}, on = id => savEst(b, id), pa = [["pa:carte", "carte bancaire"], ["pa:nfc", "sans contact"], ["pa:especes", "espèces"], ["pa:cheque", "chèque"]].filter(x => on(x[0])).map(x => x[1]);
+  const savLignes = b => { const A = b.apropos || {}, on = id => savEst(b, id), pa = [["pa:carte", "carte bancaire"], ["pa:nfc", "sans contact"], ["pa:especes", "espèces"], ["pa:cheque", "chèque"], ["pa:virement", "virement"], ["pa:paypal", "PayPal"]].filter(x => on(x[0])).map(x => x[1]);
     const t = pa.length === 1 && pa[0] === "espèces" ? "espèces uniquement" : pa.join(", ");
     return [A.toilettes === true ? ["toilettes", "Toilettes sur place"] : A.toilettes === false ? ["toilettes", "Pas de toilettes sur place"] : 0, on("pk:gratuit") ? ["pk", "Parking gratuit"] : on("pk:payant") ? ["pk", "Parking payant à proximité"] : on("pk:aucun") ? ["pk", "Pas de parking à proximité"] : 0,
       on("fauteuil") ? ["fauteuil", "Entrée accessible en fauteuil roulant"] : (A.accessibilite || {}).wheelchairAccessibleEntrance === false ? ["fauteuil", "Entrée non accessible en fauteuil roulant"] : 0, t ? ["pa", Maj(t)] : 0, on("enfants") ? ["enfants", "Enfants bienvenus"] : 0, on("animaux") ? ["animaux", "Animaux bienvenus"] : 0]
@@ -464,8 +464,8 @@
   const savPose = (id, on) => { const b = CR.b, A = b.apropos = Object.assign({}, b.apropos || {}), [g, v] = id.split(":");
     if (id[0] === "+") b.savoirPlus = savPlus(b).filter(x => x !== id.slice(1)).concat(on ? [id.slice(1)] : []);
     else if (g === "pk") A.parking = !on ? {} : v === "gratuit" ? { freeParkingLot: true } : v === "payant" ? { paidParkingLot: true } : { aucun: true };
-    else if (g === "pa") { const p = ["carte", "nfc", "especes", "cheque"].filter(x => x === v ? on : savEst(b, "pa:" + x)), a = x => p.includes(x);
-      A.paiement = p.length ? { acceptsCreditCards: a("carte"), acceptsDebitCards: a("carte"), acceptsNfc: a("nfc"), acceptsCash: a("especes"), acceptsChecks: a("cheque"), acceptsCashOnly: p.length === 1 && a("especes") } : {}; }
+    else if (g === "pa") { const p = ["carte", "nfc", "especes", "cheque", "virement", "paypal"].filter(x => x === v ? on : savEst(b, "pa:" + x)), a = x => p.includes(x);
+      A.paiement = p.length ? { acceptsCreditCards: a("carte"), acceptsDebitCards: a("carte"), acceptsNfc: a("nfc"), acceptsCash: a("especes"), acceptsChecks: a("cheque"), acceptsTransfer: a("virement"), acceptsPaypal: a("paypal"), acceptsCashOnly: p.length === 1 && a("especes") } : {}; }
     else if (id === "fauteuil") { A.accessibilite = Object.assign({}, A.accessibilite || {}); if (on) A.accessibilite.wheelchairAccessibleEntrance = true; else delete A.accessibilite.wheelchairAccessibleEntrance; }
     else if (on) A[id] = true; else delete A[id]; };
   const savPlein = id => { const g = id.split(":")[0], deja = savLignes(CR.b); return !(id[0] !== "+" && deja.some(x => x[0] === g)) && (deja.length >= SAVMAX || (id[0] === "+" && savPlus(CR.b).length >= 6)); };
