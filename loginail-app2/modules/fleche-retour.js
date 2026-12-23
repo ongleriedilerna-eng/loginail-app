@@ -41,7 +41,8 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
   }
 
   /* ---------- la pile ---------- */
-  let PILE = [], ICI = null, RET = false, AVANCE = 0;   /* ICI = la fenêtre à l'écran : { sig, appel, noeuds, cls, y } */
+  let PILE = [], ICI = null, RET = false, AVANCE = 0, DOIGT = false;   /* ICI = la fenêtre à l'écran : { sig, appel, noeuds, cls, y } */
+  const genre = () => [...E.classList].filter(c => /^(v9-|fe-|md-|c1-)/.test(c)).sort().join(" ");   /* la sorte de fenêtre (verre, page, bas) : une marque posée sur #E */
   const vide = () => { PILE = []; ICI = null; };
   window.__rfPile = () => ({ pile: PILE.map(p => p.sig + (p.appel ? " [" + p.appel.k + "]" : "")), ici: ICI && ICI.sig });   /* (pour les essais) */
   function regarde() {
@@ -49,7 +50,7 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
     const f = fc(), x = croix(f); if (!f || !x) return;
     const sig = signe(f), appel = x.__rfAppel || null;
     /* même croix = même fenêtre (un module a seulement changé son titre, ex. « Prestations et prix » → « Mes prestations ») */
-    if (ICI && (ICI.x === x || ICI.sig === sig)) { ICI.x = x; ICI.sig = sig; ICI.noeuds = [...f.children]; ICI.cls = feuille().className; ICI.fcl = f.className; if (appel) ICI.appel = appel; return; }
+    if (ICI && (ICI.x === x || ICI.sig === sig)) { ICI.x = x; ICI.sig = sig; ICI.noeuds = [...f.children]; ICI.cls = feuille().className; ICI.fcl = f.className; ICI.ecl = genre(); if (appel) ICI.appel = appel; return; }
     if (RET) { PILE.pop(); RET = false; }                         /* on vient de toucher ‹ : c'est la fenêtre d'avant */
     else if (AVANCE && ICI && Date.now() - AVANCE < 1500) { PILE.push(ICI); if (PILE.length > 8) PILE = PILE.slice(-8); }   /* une visite touchée dans la fiche : toujours par-dessus */
     else {
@@ -59,7 +60,7 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
       if (PILE.length > 8) PILE = PILE.slice(-8);
     }
     AVANCE = 0;
-    ICI = { x, sig, appel, noeuds: [...f.children], cls: feuille().className, fcl: f.className, y: 0 };
+    ICI = { x, sig, appel, noeuds: [...f.children], cls: feuille().className, fcl: f.className, ecl: genre(), y: 0 };
   }
   /* 16/12 (Marie : « quand je clique sur Ses visites, je veux quand même avoir une flèche de retour ») : une visite touchée dans
      « Ses visites » ouvre TOUJOURS une nouvelle fenêtre par-dessus la fiche, même si c'est le rendez-vous d'où on venait
@@ -154,7 +155,7 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
   }).observe(E, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 
   /* ---------- revenir ---------- */
-  const glisse = () => { const f = fc(); if (f && f.animate && !calme.matches) f.animate([{ transform: "translateX(-28px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" }); };
+  const glisse = () => { const f = fc(); if (!DOIGT && f && f.animate && !calme.matches) f.animate([{ transform: "translateX(-28px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" }); };
   /* la fenêtre arrive parfois en deux temps (les cartes de la fiche, puis ses rendez-vous) : on la remet à sa place dès qu'elle a grandi
      (même méthode que fiche.js « rattrape »), et on arrête dès que le doigt touche */
   function aSaPlace(z, y) {
@@ -192,11 +193,56 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
     if (!c || !f.querySelector(":scope>.rf-ret")) return;
     e.stopPropagation(); e.preventDefault(); quitteCase();
     if (!t.classList.contains("rf-ret")) { vide(); return ferme(); }          /* × : tout fermer */
+    retour(c);
+  }, true);
+
+  /* ‹ : la fenêtre d'avant (la flèche ET le pouce qui glisse vers la droite passent ici) */
+  function retour(c) {
+    const f = fc();
     if (c === "repere") { fermeOuRetour(); glisse(); return; }               /* ‹ : la fenêtre d'avant */
     if (c === "nr") { if (window.__nrReplie()) { glisse(); plusTard(); } return; }   /* ‹ : replie les créneaux, retour au résumé */
     /* une prestation ou une option (fix-reglages.js R-27) : sa propre croix revient déjà à la liste, et demande
        « Quitter sans enregistrer ? » si elle a écrit quelque chose → la flèche fait exactement ça */
-    if (f.querySelector('[data-cs-ok="presta"]')) { RET = true; PASSE = true; try { croix(f).click(); } finally { PASSE = false; } return; }
+    if (f.querySelector('[data-cs-ok="presta"]')) {
+      const p = PILE[PILE.length - 1], s0 = signe(f);
+      RET = true; PASSE = true; try { croix(f).click(); } finally { PASSE = false; }
+      if (p && ouvert() && signe(fc()) !== s0) [":scope>h3", ":scope>.sous"].forEach(q => {      /* elle retrouve le titre qu'elle avait (« Mes prestations »), il ne change pas sous ses yeux */
+        const n = fc().querySelector(q), v = p.noeuds.find(m => m.matches && m.matches(q.slice(7))); if (n && v && !n.children.length) n.textContent = v.textContent; });
+      if (p && p.y && ouvert() && signe(fc()) !== s0) aSaPlace(feuille(), p.y);   /* 23/12 : la liste revient là où elle l'avait laissée, pas tout en haut */
+      return; }
     revient();
-  }, true);
+  }
+
+  /* 23/12 (Marie : « dans semi-renforcé, quand je fais le geste avec le pouce de gauche à droite, ça devrait faire un retour ») :
+     le geste lui-même est dans gestes-iphone.js ; ici on lui dit s'il y a une fenêtre d'avant, à quoi elle ressemble, et comment y revenir.
+     null = pas de fenêtre d'avant : le geste ferme, comme avant. */
+  window.__rfGeste = () => {
+    const f = fc(), c = cible(f), x = croix(f); if (!c || !x) return null;
+    if (!f.querySelector(":scope>.rf-ret") && !x.classList.contains("fe-retour")) return null;
+    /* rien ne part sur le côté : elle a écrit quelque chose (la question se pose dans la fenêtre), ou ce sont les créneaux qui se replient */
+    const reste = c === "nr" || !!(window.__fxPrestaChange && window.__fxPrestaChange());
+    return { reste, copie: () => copie(PILE[PILE.length - 1]),
+      va: () => { quitteCase(); DOIGT = window.__rfDoigt = !reste; try { if (c === "nr") { if (window.__nrReplie()) { glisse(); plusTard(); } } else retour(c); } finally { setTimeout(() => { DOIGT = window.__rfDoigt = false; }, 60); } } };
+  };
+  /* de partout sur la fiche d'une prestation ou d'une option (ailleurs : depuis le bord gauche). Pas sur ce qui glisse déjà de côté, ni sur la case où elle écrit. */
+  window.__rfPartout = t => {
+    const f = fc(); if (!f || !f.contains(t) || !f.querySelector('[data-cs-ok="presta"]') || !cible(f)) return false;
+    for (let n = t; n && n !== f; n = n.parentElement) {
+      if (n === document.activeElement && n.matches("input,textarea,select")) return false;
+      const s = getComputedStyle(n);
+      if (n.matches("input[type=range]") || s.touchAction === "none" || (/auto|scroll/.test(s.overflowX) && n.scrollWidth > n.clientWidth + 1)) return false;
+    }
+    return true;
+  };
+  /* la fenêtre d'avant, en image, posée dessous pendant le geste */
+  function copie(p) {
+    const z = feuille(); if (!p || !z || p.ecl !== genre()) return null;
+    const c = z.cloneNode(false), g = fc().cloneNode(false);
+    c.className = p.cls; if (p.fcl) g.className = p.fcl;
+    p.noeuds.forEach(n => g.appendChild(n.cloneNode(true))); c.appendChild(g);
+    c.querySelectorAll("[id]").forEach(n => n.removeAttribute("id")); c.removeAttribute("id");
+    c.classList.add("rf-copie"); c.inert = true; c.setAttribute("aria-hidden", "true");
+    [["animation", "none"], ["transition", "none"], ["pointer-events", "none"], ["z-index", "81"]].forEach(([k, v]) => c.style.setProperty(k, v, "important"));
+    z.after(c); c.scrollTop = p.y || 0; return c;
+  }
 })();

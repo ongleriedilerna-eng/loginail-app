@@ -99,10 +99,16 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   /* 14/12 : la place de départ de la fenêtre, lue sur elle (fenêtre de verre : translateY(-50%) ; page « Partager mes dispos » : aucune).
      Écrit en « important » : la page « Partager mes dispos » (v9-rdv.js) bloque sinon tout déplacement (transform:none!important), elle ne suivait pas le doigt. */
   let BASE = "";
+  /* 23/12 (Marie : « dans semi-renforcé, le geste avec le pouce de gauche à droite devrait faire un retour ») : quand il y a une fenêtre d'avant
+     (flèche ‹), le geste y revient au lieu de tout fermer. La fenêtre d'avant est posée dessous et arrive avec le doigt (fleche-retour.js __rfGeste). */
+  let RT = null, CP = null, HC = 0, tCP = 0;
+  const oteCopie = () => { clearTimeout(tCP); if (CP) CP.remove(); CP = null; };
+  const poseCopie = p => { if (CP) CP.style.setProperty("transform", `translate(${-0.28 * largeur() * (1 - p)}px,${HC * (1 - p)}px)${BASE}`, "important"); };
   function pose(x) {
     const { f, voile, vue, ong } = pieces(); if (!f) return;
     const p = borne(x / largeur(), 0, 1);
     f.style.setProperty("transition", "none", "important"); f.style.setProperty("transform", `translateX(${x}px)${BASE}`, "important");
+    if (RT) { poseCopie(p); return; }   /* l'écran de derrière et le voile ne bougent pas : une fenêtre reste ouverte */
     if (voile) { voile.style.transition = "none"; voile.style.opacity = String(1 - p); }
     const fond = `scale(${0.93 + 0.07 * p}) translateY(${-6 * (1 - p)}px)`;
     if (vue) { vue.style.transition = "none"; vue.style.transform = fond; vue.style.borderRadius = 22 * (1 - p) + "px"; }
@@ -111,14 +117,27 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   function nettoie() {
     const { f, voile, vue, ong } = pieces();
     [voile, vue, ong].forEach(el => { if (el) { el.style.transition = "none"; el.style.transform = ""; el.style.opacity = ""; el.style.borderRadius = ""; } });
-    if (f) { f.style.setProperty("transition", "none", "important"); f.style.transform = ""; }
+    if (f) { f.style.setProperty("transition", "none", "important"); f.style.transform = ""; f.style.removeProperty("z-index"); }
     void E.offsetWidth;
     [f, voile, vue, ong].forEach(el => { if (el) el.style.transition = ""; });
+  }
+  /* sortie sur le côté : on affiche vraiment la fenêtre d'avant sous sa copie, puis on enlève la copie (rien ne clignote) */
+  function revenue() {
+    const r = RT; RT = null;
+    if (CP) { CP.style.setProperty("z-index", "83", "important"); CP.style.setProperty("transform", BASE.trim() || "none", "important"); }
+    try { r.va(); } finally { nettoie(); tCP = setTimeout(oteCopie, 160); }
   }
   function lache(v) {
     const W = largeur(), x = B.x, va = v;
     B = null; document.documentElement.classList.remove("gi-tenu");
     const part = x > W * 0.35 || (va > 500 && x > 8);   /* loin, ou un geste rapide */
+    if (RT && part && !RT.reste && doux.matches) return revenue();
+    if (RT && part && !RT.reste) { R = ressort(x, W + 24, Math.max(va, 600), { amorti: 1, reponse: 0.3 }, pose, () => { R = null; revenue(); }); return; }
+    if (RT) {   /* pas assez loin : elle revient ; ou elle a écrit quelque chose : elle revient et la question se pose */
+      const r = RT, fin = () => { R = null; RT = null; oteCopie(); nettoie(); if (part) r.va(); };
+      if (doux.matches) fin(); else R = ressort(x, 0, part ? 0 : va, { amorti: 1, reponse: 0.28 }, pose, fin);
+      return;
+    }
     if (doux.matches) {   /* réduire les animations : pas de ressort, un court fondu */
       if (part) { const { f } = pieces(); if (f) { f.style.setProperty("transition", "opacity .18s", "important"); f.style.opacity = "0"; } setTimeout(() => { E.__giFerme = Date.now(); ferme(); requestAnimationFrame(() => { nettoie(); const g = pieces().f; if (g) g.style.opacity = ""; }); }, 180); }
       else nettoie();
@@ -148,7 +167,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     /* 17/12 : les jours de « Nouveau rendez-vous » glissent d'une semaine à l'autre : la fenêtre ne part pas avec eux */
     if (cible.closest(".nr-bande, .nr-pg, .urs-bas, .urs-page")) return false;   /* 18/12 : le petit planning de l'heure aussi (périodes d'à côté) ; 20/12 : le rond « Tous les mois / Tous les 3 mois » de la déclaration URSSAF et sa page qu'on tourne au pouce */
     /* 14/12 : la page « Partager mes dispos » se referme en glissant à droite de partout, pas seulement depuis le bord (mes-dispos.js dit où) */
-    if (gx > BORD && !(window.__mdGlisseFerme && window.__mdGlisseFerme(cible))) return false;
+    if (gx > BORD && !(window.__mdGlisseFerme && window.__mdGlisseFerme(cible)) && !(window.__rfPartout && window.__rfPartout(cible))) return false;
     B = { x0: x, y0: y, base: 0, x: 0, on: false, h: [] }; return false;
   }
   function bougeBord(x, y, e) {
@@ -158,7 +177,9 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
       if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { B = null; return; }   /* elle fait défiler la fenêtre */
       if (dx < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
       B.on = true; B.x0 = x; document.documentElement.classList.add("gi-tenu");
-      { const f = pieces().f, t = f ? getComputedStyle(f).transform : "none"; BASE = t && t !== "none" ? " " + t : ""; }    /* à partir d'ici, plus de saut : on part de 0 */
+      { const f = pieces().f, t = f ? getComputedStyle(f).transform : "none"; BASE = t && t !== "none" ? " " + t : "";
+        oteCopie(); RT = (window.__rfGeste && window.__rfGeste()) || null;
+        if (RT && !RT.reste && !doux.matches) { CP = RT.copie(); if (CP) { HC = Math.max(0, CP.offsetHeight - f.offsetHeight); f.style.setProperty("z-index", "82", "important"); } } }    /* à partir d'ici, plus de saut : on part de 0 */
       const i = E.querySelector(".gi-indice"); if (i) i.remove();
     }
     if (e.cancelable) e.preventDefault(); e.stopPropagation();
@@ -182,7 +203,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   addEventListener("mousemove", e => { if (B) bougeBord(e.clientX, e.clientY, e); }, true);
   addEventListener("mouseup", e => { if (B && B.on) { finBord(e); avaleClic = Date.now(); } else B = null; }, true);
   let avaleClic = 0;
-  addEventListener("click", e => { if (Date.now() - avaleClic < 400) { e.stopPropagation(); e.preventDefault(); avaleClic = 0; } }, true);
+  addEventListener("click", e => { if (e.isTrusted && Date.now() - avaleClic < 400) { e.stopPropagation(); e.preventDefault(); avaleClic = 0; } }, true);
 
   /* 03/12 (Marie : « le trait pour swipe à droite, il sert à rien, pour fermer elle baisse son doigt ») : plus de petite barre au bord gauche ; le geste reste */
 
