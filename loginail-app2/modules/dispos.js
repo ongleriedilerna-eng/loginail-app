@@ -57,7 +57,7 @@
      passe avant la copie déjà partie en ligne, comme site() plus bas. Avant, l'image gardée en mémoire restait l'ancienne
      tant que l'envoi n'était pas fini (et pour toujours s'il ratait). */
   const donnees = () => Object.assign({}, S.site && S.site.donnees, brouillon());
-  const horaires = () => donnees().horaires || [];
+  const horaires = () => horairesPro(donnees().horaires || []);   /* 23/12 : 8 h → 20 h quand l'agenda ne suit pas ses horaires (app2.js) */
   /* la prestation la plus courte (au moins 30 min : c'est le pas du site de réservation) */
   /* 21/11 soir : la durée HABITUELLE (médiane), plus la plus courte — sinon « 9h, 9h30, 10h… » pour une seule cliente */
   /* 13/12 (Marie : « uniquement des prestations, pas des options ») : une option (nail art, chrome…) ne fait jamais une dispo seule */
@@ -115,9 +115,9 @@
       const debut = mn(h.d), finJ = mn(h.f); let pd = h.pd ? mn(h.pd) : null, pf = h.pf ? mn(h.pf) : null;
       const passe = d < now && !auj;                                       /* jours passés : plus rien à réserver */
       const deja = auj ? now.getHours() * 60 + now.getMinutes() + 60 : -1;   /* comme le site : pas dans l'heure qui vient */
-      const occ = pris.map(r => [(new Date(r.debut) - d) / 60000, (new Date(r.fin) - d) / 60000, !r.cliente_id]);   /* en minutes depuis minuit de ce jour (marche aussi pour les congés de plusieurs jours) */
+      const occ = pris.map(r => { const m = [(new Date(r.debut) - d) / 60000, (new Date(r.fin) - d) / 60000]; return (!r.cliente_id && m[0] < 1440 && m[1] > 0 ? blocPro(h, m, r.titre) : m).concat(!r.cliente_id); });   /* en minutes depuis minuit de ce jour (marche aussi pour les congés de plusieurs jours) */
       /* 14/12 PAUSE SOUPLE (pause-souple.js) : la pause de CE jour, elle peut bouger d'1 h */
-      if (window.PS && (PS.regle(h) || PS.jourP(d))) { const p = PS.place(h, d, occ, PS.score1h(h, occ, d)); pd = p ? p[0] : null; pf = p ? p[1] : null; }   /* 15/12 nuit : aussi la pause d'un jour (durée choisie, ou « pas de pause ») */
+      if (window.PS && (PS.regle(h) || PS.jourP(d))) { const hs = h.site || h, p = PS.place(hs, d, occ, PS.score1h(hs, occ, d)); pd = p ? p[0] : null; pf = p ? p[1] : null; }   /* 15/12 nuit : aussi la pause d'un jour (durée choisie, ou « pas de pause ») */
       /* congés : un moment bloqué (sans cliente) couvre toute la journée → comme fermé */
       if (occ.some(z => z[2] && z[0] <= debut && z[1] >= finJ)) { jours.push({ d, i, ferme: true, conges: true, libres: [] }); continue; }
       /* deux places proposées ne se chevauchent jamais (sinon 9h, 9h30, 10h… pour une seule cliente)

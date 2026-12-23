@@ -131,7 +131,7 @@
         L('[data-a="prestas"]', { ico: "liste", t: "Mes prestations", s: "" }),
         /* 15/12 (Marie : « l'agenda suit les horaires […] je veux que ça soit avec mon appli ») : l'interrupteur et les heures de l'agenda
            sont rangés dans « Mon appli », sous Mes prestations. Le groupe « Mon salon » n'existe plus dans Réglages. */
-        agSw ? ligne({ ico: "agenda", t: "L’agenda suit mes horaires", s: agSw.classList.contains("on") ? "Oui : tes heures d’ouverture" : "Non : de 7 h à 22 h", inter: inter(prends(agSw)), fixe: 1 }) : "",
+        agSw ? ligne({ ico: "agenda", t: "L’agenda suit mes horaires", s: agSw.classList.contains("on") ? "Oui : tes heures d’ouverture" : "Non : de 8 h à 20 h", inter: inter(prends(agSw)), fixe: 1 }) : "",
         agMes ? (prends(agMes), agendaH(agMes)) : ""]),
       /* 15/12 (Marie : « mon salon, avec prénom, salon, ville, téléphone, ben ça faut que ce soit sur le site ») : la ligne « Mon salon » part dans
          Mon site › Moi et mon salon (VUES.si plus bas). Elle est « prise » ici pour ne pas retomber dans « Autres réglages ». */
