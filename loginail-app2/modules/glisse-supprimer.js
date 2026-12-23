@@ -11,7 +11,7 @@
    À charger en dernier (il passe devant rendu). */
 (function () {
   const E = document.getElementById("E"); if (!E) return;
-  const DEPART = 10, ROND = 44, BORD = 12, B = ROND + 2 * BORD, VITE = 0.35, LISTE = "[data-v9-glisse]";
+  const DEPART = 10, ROND = 44, BORD = 12, B = ROND + 2 * BORD, VITE = 0.35, LISTE = ":is([data-v9-glisse],[data-aa-glisse])";   /* 23/12 : aussi « En attente » (attente-accueil.js) */
   const ICONE = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v1.5M6.5 6.5l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12M10.2 10.5v6M13.8 10.5v6"/></svg>';
   const doux = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const zoomDe = () => { const r = E.getBoundingClientRect(); return E.offsetWidth ? r.width / E.offsetWidth : 1; };
@@ -74,7 +74,7 @@
   }
   function replie(s) {
     const l = s.r.closest(LISTE), seule = l && l.querySelectorAll(".v9-r").length < 2;
-    const t = seule && l.previousElementSibling, titre = t && t.classList.contains("v9-h2") ? t : null;
+    const t = seule && l.previousElementSibling, titre = t && (t.classList.contains("v9-h2") || t.classList.contains("ap-sec")) ? t : null;
     const quoi = (seule ? [l, titre] : [s.r]).filter(Boolean);
     let fait = false; const fin = () => { if (fait) return; fait = true; part1--;
       const x = s.r.querySelector(".v9-cache");
