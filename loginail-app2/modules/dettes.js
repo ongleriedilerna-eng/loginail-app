@@ -113,6 +113,15 @@ html body #E#E .fc .btn[data-dt="ok"]:active{transform:scale(.97);box-shadow:0 3
   const cleD = x => JSON.stringify(x);
   const caisseOn = () => { try { return typeof CAISSE === "function" && !!CAISSE(); } catch (e) { return false; } };
   const numInterne = () => (typeof numeroSecret === "function" ? numeroSecret() : null);   /* tiré au hasard, jamais devinable (app2.js) */
+  /* « Par mon lien » (lien-paiement.js, D315) : le serveur n'accepte que 4 façons de payer (espèces, carte, virement, en ligne).
+     Comme pour « Encaisser », le ticket est « en_ligne » + details.paye_par (le nom du lien : PayPal, Lydia…) : c'est ce que lisent
+     le carré « Par mon lien » de Ma caisse et le livre des recettes. Ici pas de QR code à scanner : elle vient de dire que c'est payé. */
+  const facon = m => { if (m !== "lien") return { moyen: m, par: null };
+    let l = "", nom = "";
+    try { l = (S.profil && S.profil.lien_paiement) || localStorage.getItem("loginail-lien-paiement") || ""; } catch (e) {}
+    try { if (!l) { const g = (S.site && S.site.donnees && S.site.donnees.regles) || {}; if (g.paypal) l = "paypal.me/" + g.paypal; } } catch (e) {}
+    try { const p = l && window.__lienPaiement ? __lienPaiement.propre(l) : ""; if (p) nom = __lienPaiement.nomDuLien(p); } catch (e) {}
+    return { moyen: "en_ligne", par: nom ? { par: "lien", nom } : { par: "lien" } }; };
   const resteRdv = r => Math.round(Math.max(0, (prixDe(r.prix) || 0) - (r.acompte_paye ? +r.acompte || 0 : 0)) * 100) / 100;
   const debutFenetre = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); d.setHours(0, 0, 0, 0); return d; };   /* depuis quand l'appli a tous les tickets en tête (chargeSemaine) */
   /* la somme notée est-elle le reste à payer de ce rendez-vous, encore sans ticket ? */
@@ -127,13 +136,13 @@ html body #E#E .fc .btn[data-dt="ok"]:active{transform:scale(.97);box-shadow:0 3
   }
   /* UNE somme due payée → son ticket, puis elle s'efface. Rend { t, repris, montre } ou null (elle a lu pourquoi). */
   async function paieUne(c, x, moyen) {
-    let t = null, repris = false, montre = false;
+    let t = null, repris = false, montre = false; const f = facon(moyen);
     const r = x.r ? await rdvRegle(x.r, c) : null; if (r === false) return null;
     if (r) {
       const dej = await ticketDuRdv(r.id); if (dej.error) { dit("Pas de réseau, réessaie"); return null; }
       if ((dej.data || [])[0]) { t = dej.data[0]; repris = true; }   /* ce rendez-vous a été encaissé entre-temps : l'argent est déjà dans la caisse */
       else if (Math.abs(+x.m - resteRdv(r)) < 0.005) {
-        K = { r, moyen, envoi: "qr", cc: null };
+        K = Object.assign({ r, moyen: f.moyen, envoi: "qr", cc: null }, f.par ? { paye_par: f.par } : {});
         t = await encaisser(Math.round((+x.m + (r.acompte_paye ? +r.acompte || 0 : 0)) * 100) / 100); if (!t) return null; montre = true; }
     }
     if (!t) {
@@ -141,8 +150,8 @@ html body #E#E .fc .btn[data-dt="ok"]:active{transform:scale(.97);box-shadow:0 3
       if (neuf) { const k0 = cleD(x), x2 = Object.assign({}, x, { t: neuf });
         if (!(await change(c, l => { const i = l.findIndex(y => cleD(y) === k0); if (i >= 0) l[i] = x2; return l; }))) return null; x = x2; }
       const tid = x.t || null, m = Math.round(+x.m * 100) / 100;
-      const details = Object.assign({}, typeof legal === "function" ? legal() : {}, { cliente: nomCli(c), date_presta: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), lignes: [{ nom: x.q || "Somme due", prix: m, qte: 1 }] });
-      const w = await ecritTicket(tid, tid ? () => deuxFois(() => sb.from("tickets").select("*").eq("id", tid).limit(1)) : async () => ({ data: [] }), { rendez_vous_id: null, total: m, acompte_deduit: 0, paye_au_salon: m, moyen, envoye_par: "qr", details });
+      const details = Object.assign({}, typeof legal === "function" ? legal() : {}, { cliente: nomCli(c), date_presta: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), lignes: [{ nom: x.q || "Somme due", prix: m, qte: 1 }] }, f.par ? { paye_par: f.par } : {});
+      const w = await ecritTicket(tid, tid ? () => deuxFois(() => sb.from("tickets").select("*").eq("id", tid).limit(1)) : async () => ({ data: [] }), { rendez_vous_id: null, total: m, acompte_deduit: 0, paye_au_salon: m, moyen: f.moyen, envoye_par: "qr", details });
       if (!w.t) { if (sansReseau(w.error)) dit(tid ? "Pas de réseau. Touche Encaisser à nouveau : rien ne sera compté deux fois." : "Pas de réseau, réessaie"); else oups(w.error || new Error("ticket")); return null; }
       t = w.t; repris = !!w.repris; S.tickets = [t].concat((S.tickets || []).filter(y => y.id !== t.id));
     }
