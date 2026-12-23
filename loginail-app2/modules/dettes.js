@@ -98,6 +98,103 @@ html body #E#E .fc .btn[data-dt="ok"]:active{transform:scale(.97);box-shadow:0 3
     return ok;
   }
 
+  /* ---------- 23/12 (tour complet du 23/12, G4 : « une dette marquée Payé n'entre jamais dans la caisse ») ----------
+     Avant : « Payé » / « C'est payé » effaçait seulement la somme due. L'argent reçu n'était ni dans « Ma caisse », ni dans le livre
+     des recettes, ni dans le total à déclarer à l'URSSAF. Maintenant, caisse allumée, « Payé » ouvre une petite fenêtre
+     « Camille te paie 25 € · Payé comment ? », puis « Encaisser 25 € » : un ticket du jour est écrit, PUIS la somme due s'efface.
+     - La somme due est le reste à payer d'un rendez-vous resté sans ticket (« À payer la prochaine fois ? ») : elle retient ce
+       rendez-vous (r). Payée, c'est le ticket DE ce rendez-vous, par le même chemin que « Encaisser » : il quitte « À encaisser »,
+       sa fiche dit « Encaissé ✓ », l'acompte payé en ligne est compté. S'il a déjà son ticket (elle a touché « Encaisser » entre-temps) :
+       pas de 2e ticket, la somme due s'efface seulement.
+     - Sinon (somme notée à la main, frais d'annulation, une partie du prix) : un ticket à part, sans rendez-vous.
+     - Jamais deux fois : chaque somme due porte le numéro interne de SON ticket (t), écrit avant le ticket. Un envoi coupé puis
+       refait retombe sur le même ticket (ecritTicket, app2.js).
+     Caisse éteinte : comme avant, rien à écrire. Le glissé (glisse-paye.js) « touche » le même bouton : il ouvre la même fenêtre. */
+  const cleD = x => JSON.stringify(x);
+  const caisseOn = () => { try { return typeof CAISSE === "function" && !!CAISSE(); } catch (e) { return false; } };
+  const numInterne = () => (typeof numeroSecret === "function" ? numeroSecret() : null);   /* tiré au hasard, jamais devinable (app2.js) */
+  const resteRdv = r => Math.round(Math.max(0, (prixDe(r.prix) || 0) - (r.acompte_paye ? +r.acompte || 0 : 0)) * 100) / 100;
+  const debutFenetre = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); d.setHours(0, 0, 0, 0); return d; };   /* depuis quand l'appli a tous les tickets en tête (chargeSemaine) */
+  /* la somme notée est-elle le reste à payer de ce rendez-vous, encore sans ticket ? */
+  const regle = (r, m, pour) => !!r && !!pour && caisseOn() && r.statut !== "annule" && r.statut !== "absente" && prixDe(r.prix) > 0 && Math.abs(m - resteRdv(r)) < 0.005
+    && new Date(r.debut) >= debutFenetre() && !(typeof ticketDe === "function" && ticketDe(r));
+  /* le rendez-vous qu'une somme due règle, relu en entier (acompte compris) ; false = pas de réseau (elle l'a lu) */
+  async function rdvRegle(id, c) {
+    let r = (S.rdv || []).find(y => y.id === id);
+    if (!r) { const q = await deuxFois(() => sb.from("rendez_vous").select("*, clientes(id,prenom,nom,telephone), prestations(id,nom)").eq("id", id).limit(1));
+      if (q.error) { dit("Pas de réseau, réessaie"); return false; } r = (q.data || [])[0] || null; }
+    return r && r.cliente_id === c.id && r.statut !== "annule" && r.statut !== "absente" ? r : null;
+  }
+  /* UNE somme due payée → son ticket, puis elle s'efface. Rend { t, repris, montre } ou null (elle a lu pourquoi). */
+  async function paieUne(c, x, moyen) {
+    let t = null, repris = false, montre = false;
+    const r = x.r ? await rdvRegle(x.r, c) : null; if (r === false) return null;
+    if (r) {
+      const dej = await ticketDuRdv(r.id); if (dej.error) { dit("Pas de réseau, réessaie"); return null; }
+      if ((dej.data || [])[0]) { t = dej.data[0]; repris = true; }   /* ce rendez-vous a été encaissé entre-temps : l'argent est déjà dans la caisse */
+      else if (Math.abs(+x.m - resteRdv(r)) < 0.005) {
+        K = { r, moyen, envoi: "qr", cc: null };
+        t = await encaisser(Math.round((+x.m + (r.acompte_paye ? +r.acompte || 0 : 0)) * 100) / 100); if (!t) return null; montre = true; }
+    }
+    if (!t) {
+      const neuf = x.t ? null : numInterne();   /* une somme notée avant le 23/12 n'a pas encore son numéro : on l'écrit d'abord */
+      if (neuf) { const k0 = cleD(x), x2 = Object.assign({}, x, { t: neuf });
+        if (!(await change(c, l => { const i = l.findIndex(y => cleD(y) === k0); if (i >= 0) l[i] = x2; return l; }))) return null; x = x2; }
+      const tid = x.t || null, m = Math.round(+x.m * 100) / 100;
+      const details = Object.assign({}, typeof legal === "function" ? legal() : {}, { cliente: nomCli(c), date_presta: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), lignes: [{ nom: x.q || "Somme due", prix: m, qte: 1 }] });
+      const w = await ecritTicket(tid, tid ? () => deuxFois(() => sb.from("tickets").select("*").eq("id", tid).limit(1)) : async () => ({ data: [] }), { rendez_vous_id: null, total: m, acompte_deduit: 0, paye_au_salon: m, moyen, envoye_par: "qr", details });
+      if (!w.t) { if (sansReseau(w.error)) dit(tid ? "Pas de réseau. Touche Encaisser à nouveau : rien ne sera compté deux fois." : "Pas de réseau, réessaie"); else oups(w.error || new Error("ticket")); return null; }
+      t = w.t; repris = !!w.repris; S.tickets = [t].concat((S.tickets || []).filter(y => y.id !== t.id));
+    }
+    /* le ticket existe : la somme due s'efface (si cet envoi rate, la retoucher retrouve le même ticket, sans en refaire) */
+    const k1 = cleD(x);
+    if (!(await change(c, l => { const i = l.findIndex(y => cleD(y) === k1); if (i >= 0) l.splice(i, 1); return l; }))) { dit(`Ticket n° ${t.numero} enregistré ✓ mais la somme due est restée : touche Payé à nouveau`); return null; }
+    return { t, repris, montre };
+  }
+  /* cette somme règle un rendez-vous qui a DÉJÀ son ticket (elle a touché « Encaisser » entre-temps) : rien à encaisser, elle s'efface */
+  async function dejaEnCaisse(c, x, t, ou) {
+    const k1 = cleD(x); if (!(await change(c, l => { const i = l.findIndex(y => cleD(y) === k1); if (i >= 0) l.splice(i, 1); return l; }))) return;
+    try { N().montre(); } catch (e) {} rendu();
+    if (ou && ou !== "fiche" && ou !== "liste" && E.classList.contains("fe") && E.querySelector(".fc .fiche-t")) feuilleRdv(ou);   /* le rendez-vous ouvert : sa ligne « À récupérer » s'en va */
+    dit(`Déjà dans ta caisse : ticket n° ${t.numero} ✓`);
+  }
+  let PA = null;   /* la fenêtre « … te paie » : { c, cle, l: les sommes, moyen, ou: d'où elle vient } */
+  /* cle = la somme touchée (vide = toutes celles de la cliente) ; ou = "fiche", "liste" (Clientèle) ou le numéro du rendez-vous ouvert.
+     Son nom commence par « feuille » : la flèche ‹ sait la rouvrir (fleche-retour.js). Rouverte une fois la somme réglée (‹ depuis le
+     ticket), elle dit « C'est réglé » : jamais un bouton « Encaisser » pour une somme qui n'est plus due. */
+  window.feuilleSommePayee = function (cid, cle, ou) {
+    const c = S.clientes.find(y => y.id === cid); if (!c) return;
+    const tous = dettes(c), l = cle ? tous.filter(y => cleD(y) === cle).slice(0, 1) : tous;
+    if (!l.length) { PA = null; return ouvre(`<h3>C’est réglé ✓</h3><div class="sous">${esc(prenom(c))} ne te doit plus cette somme.</div><button class="btn" data-a="fermer" style="margin-top:16px">C’est bon</button>`); }
+    if (l.length === 1 && l[0].r && typeof ticketDe === "function") { const t0 = ticketDe({ id: l[0].r }); if (t0) return dejaEnCaisse(c, l[0], t0, ou); }
+    PA = { c, cle, l, ou, moyen: (PA && PA.c === c && PA.moyen) || "especes" };
+    const pour = l.map(y => y.q).filter(Boolean), s = esc(eu(total(l))).replace(" €", "\u00a0€");
+    ouvre(`<h3>${esc(prenom(c))} te paie ${s}</h3>${pour.length ? `<div class="sous">${esc(pour.join(" · "))}</div>` : ""}
+      <div class="lab2" style="text-align:center">Payé comment ?</div><div class="pc-g" style="justify-content:center">${MOYENS.map(m => `<button class="chip${m[0] === PA.moyen ? " on" : ""}" data-dtm="${m[0]}">${m[1]}</button>`).join("")}</div>
+      <button class="btn" data-dtp="ok" style="margin-top:16px">Encaisser ${s}</button>
+      <div style="text-align:center;font-size:12.5px;color:var(--v-doux,#776D64);margin-top:10px;line-height:1.45">Ça entre dans ta caisse d’aujourd’hui, avec son ticket.</div>`);
+  };
+  document.addEventListener("click", async e => {
+    const m = e.target.closest && e.target.closest("[data-dtm]");
+    if (m) { e.stopPropagation(); e.preventDefault(); if (PA) PA.moyen = m.dataset.dtm; m.parentElement.querySelectorAll(".chip").forEach(b => b.classList.toggle("on", b === m)); return; }
+    const b = e.target.closest && e.target.closest("[data-dtp]"); if (!b) return; e.stopPropagation(); e.preventDefault();
+    if (!PA || b.disabled) return;
+    const pa = PA, c = pa.c, mot = b.textContent; b.disabled = true; b.textContent = "Un instant…";
+    let fait = [], rate = false;
+    try { for (const x of pa.l) {
+      if (!dettes(c).some(y => cleD(y) === cleD(x))) continue;   /* déjà réglée entre-temps */
+      const res = await paieUne(c, x, pa.moyen); if (!res) { rate = true; break; } fait.push(Object.assign(res, { m: +x.m })); } }
+    catch (x) { console.error(x); rate = true; dit("Pas enregistré, réessaie"); }
+    if (b.isConnected) { b.disabled = false; b.textContent = mot; }
+    if (!fait.length) { if (!rate) window.feuilleSommePayee(c.id, pa.cle, pa.ou); return; }   /* tout était déjà réglé (un autre appareil) : « C'est réglé » */
+    PA = null; try { N().montre(); } catch (x) {} rendu();
+    if (rate) return window.feuilleSommePayee(c.id, pa.cle, pa.ou);   /* une partie est encaissée, le reste est encore à l'écran */
+    const der = fait[fait.length - 1];
+    if (!der.montre) montreQR(der.t, !der.repris);   /* « 25 € encaissés » (un ticket repris : sans la fête) */
+    if (fait.length > 1) dit(`${prenom(c)} t’a payé ${eu(fait.reduce((s, f) => s + f.m, 0))} ✓`);
+    else if (der.repris && !der.montre) dit(`Déjà dans ta caisse : ticket n° ${der.t.numero} ✓`);
+  }, true);
+
   /* ---------- en haut de Clientes ---------- */
   let VOIR = false;
   const qui = () => S.clientes.map(c => ({ c, l: dettes(c) })).filter(x => x.l.length);
@@ -166,7 +263,9 @@ html body #E .vue .dt-qd em::after{transition:rotate ${DUREE}ms ${COURBE}!import
     if (k === "ok" && SA) {
       const m = montant(E.querySelector("[data-dt-m]")?.value); if (m == null) { E.querySelector("[data-dt-m]")?.focus(); return dit("Écris la somme due"); }
       const c = SA.c, pour = SA.pour === "Autre chose" ? "" : SA.pour; a.disabled = true;
-      if (!(await change(c, l => l.concat({ m, q: pour, j: new Date().toISOString().slice(0, 10) })))) { a.disabled = false; return; }
+      /* 23/12 (G4) : la somme retient le numéro interne de son futur ticket (t) et, si elle est le reste à payer d'un rendez-vous sans ticket, ce rendez-vous (r) */
+      const r0 = SA.r || derniere(c), nt = numInterne(), neuve = Object.assign({ m, q: pour, j: new Date().toISOString().slice(0, 10) }, nt ? { t: nt } : {}, regle(r0, m, pour) ? { r: r0.id } : {});
+      if (!(await change(c, l => l.concat(neuve)))) { a.disabled = false; return; }
       /* 01/12 (Marie) : depuis la fin du rendez-vous → on revient au rendez-vous et on le termine (« C'est fini » : fidélité, le suivant…) */
       if (SA.r) { const id = SA.r.id; SA = null; feuilleRdv(id); rendu(); dit(`Noté : ${prenom(c)} te doit ${eu(m)}`);
         const fin = E.querySelector(`.fc [data-a="statut"][data-s="fini"][data-id="${id}"]`); if (fin) setTimeout(() => fin.click(), 350); return; }
@@ -174,6 +273,7 @@ html body #E .vue .dt-qd em::after{transition:rotate ${DUREE}ms ${COURBE}!import
     }
     if (k === "paye") {
       const c = S.clientes.find(x => x.id === a.dataset.c); if (!c) return; const i = +a.dataset.i, x = dettes(c)[i]; if (!x) return;
+      if (caisseOn()) return window.feuilleSommePayee(c.id, cleD(x), a.closest(".dt-li") ? "liste" : "fiche");   /* 23/12 (G4) : l'argent entre dans la caisse */
       a.disabled = true;
       if (!(await change(c, l => { l.splice(i, 1); return l; }))) { a.disabled = false; return; }
       N().montre(); rendu(); dit(`${prenom(c)} t’a payé ${eu(+x.m)} ✓`);
@@ -218,10 +318,12 @@ html body #E .vue .dt-qd em::after{transition:rotate ${DUREE}ms ${COURBE}!import
   const fr0 = feuilleRdv;
   feuilleRdv = function (id) { const v = fr0.apply(this, arguments);
     try { const r = S.rdv.find(x => x.id === id) || (S.cloche || []).find(x => x.id === id), c = cliDe(r), l = c ? dettes(c) : [], z = E.querySelector(".fc .fiche-t");
-      if (l.length && z && r.statut !== "annule") z.insertAdjacentHTML("afterend", l.map((d, i) => `<div class="dt-ban"><span>💸</span><div><b>À récupérer : ${esc(eu(+d.m))}</b><small>${esc(d.q || "")}${d.j ? (d.q ? " · " : "") + "noté le " + court(d.j) : ""}</small></div><button data-dtb="${i}" data-c="${esc(c.id)}">C’est payé</button></div>`).join("")); } catch (e) { console.error(e); }
+      if (l.length && z && r.statut !== "annule") z.insertAdjacentHTML("afterend", l.map((d, i) => `<div class="dt-ban"><span>💸</span><div><b>À récupérer : ${esc(eu(+d.m))}</b><small>${esc(d.q || "")}${d.j ? (d.q ? " · " : "") + "noté le " + court(d.j) : ""}</small></div><button data-dtb="${i}" data-c="${esc(c.id)}" data-r="${esc(r.id)}">C’est payé</button></div>`).join("")); } catch (e) { console.error(e); }
     return v; };
   document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-dtb]"); if (!b) return; e.stopPropagation(); e.preventDefault();
-    const c = S.clientes.find(x => x.id === b.dataset.c), i = +b.dataset.dtb, x = c && dettes(c)[i]; if (!x) return; b.disabled = true;
+    const c = S.clientes.find(x => x.id === b.dataset.c), i = +b.dataset.dtb, x = c && dettes(c)[i]; if (!x) return;
+    if (caisseOn()) return window.feuilleSommePayee(c.id, cleD(x), b.dataset.r || "fiche");   /* 23/12 (G4) */
+    b.disabled = true;
     if (!(await change(c, l => { l.splice(i, 1); return l; }))) { b.disabled = false; return; }
     const ban = b.closest(".dt-ban"); if (ban) ban.remove(); E.querySelectorAll(".fc [data-dtb]").forEach((y, k) => { y.dataset.dtb = k; });
     rendu(); dit(`${prenom(c)} t’a payé ${eu(+x.m)} ✓`); }, true);
@@ -252,13 +354,15 @@ html body #E .vue .dt-qd em::after{transition:rotate ${DUREE}ms ${COURBE}!import
     /* 15/12 (Marie : « y a 2 fois, donc c'est un bug ») : la fiche montre déjà « À récupérer : 25 € · C'est payé » juste au-dessus
        (feuilleRdv, plus haut). Cette ligne-ci ne sert plus que si ce bandeau n'est pas là : jamais les deux à la fois. */
     if (E.querySelector(".fc .dt-ban")) { if (ex) ex.remove(); return; }
-    const pour = l.map(d => d.q).filter(Boolean).join(" · "), h = `<span>💸 À récupérer aussi : <b>${esc(eu(total(l)))}</b>${pour ? `<small>${esc(pour)}</small>` : ""}</span><button data-dtall="${esc(c.id)}">Payé</button>`;
+    const pour = l.map(d => d.q).filter(Boolean).join(" · "), h = `<span>💸 À récupérer aussi : <b>${esc(eu(total(l)))}</b>${pour ? `<small>${esc(pour)}</small>` : ""}</span><button data-dtall="${esc(c.id)}" data-r="${esc(r.id)}">Payé</button>`;
     if (ex) { if (ex._h !== h) { ex.innerHTML = h; ex._h = h; } return; }
     const d = document.createElement("div"); d.className = "dt-bas"; d.innerHTML = h; d._h = h; btns.parentElement.insertBefore(d, btns);
   };
   new MutationObserver(() => { if (E.querySelector(".fc .fr-btns")) basDette(); }).observe(E, { childList: true, subtree: true });
   document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-dtall]"); if (!b) return; e.stopPropagation(); e.preventDefault();
-    const c = S.clientes.find(x => x.id === b.dataset.dtall), l = c ? dettes(c) : []; if (!l.length) return; b.disabled = true;
+    const c = S.clientes.find(x => x.id === b.dataset.dtall), l = c ? dettes(c) : []; if (!l.length) return;
+    if (caisseOn()) return window.feuilleSommePayee(c.id, l.length > 1 ? "" : cleD(l[0]), b.dataset.r || "fiche");   /* 23/12 (G4) */
+    b.disabled = true;
     if (!(await change(c, () => []))) { b.disabled = false; return; }
     E.querySelectorAll(".fc .dt-ban, .fc .dt-bas").forEach(x => x.remove());
     rendu(); dit(`${prenom(c)} t’a payé ${eu(total(l))} ✓`); }, true);

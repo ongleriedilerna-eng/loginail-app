@@ -85,7 +85,8 @@
   }
 
   /* ---------- « Journée finie » : Le chiffre d'abord ---------- */
-  const encDe = L => L.filter(r => r.statut !== "absente").map(H.ticket).filter(Boolean).reduce((s, t) => s + (+t.total || 0) + (+t.acompte_deduit || 0), 0);
+  /* 23/12 (tour complet, G1) : le total d'un ticket contient déjà l'acompte payé en ligne ; il n'est plus ajouté une 2e fois (comme « Ma caisse ») */
+  const encDe = L => L.filter(r => r.statut !== "absente").map(H.ticket).filter(Boolean).reduce((s, t) => s + (+t.total || 0), 0);
   function fini(d) {
     const L = H.duJour(H.tous(), d), venues = L.filter(r => r.statut !== "absente");
     const caisse = typeof CAISSE === "function" ? !!CAISSE() : true;

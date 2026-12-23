@@ -252,6 +252,20 @@ window.__attendDeplace = id => (DEP_ATT[id] ? DEP_ATT[id].p : Promise.resolve(nu
 /* 02/12 (Marie : « l'appli met du temps, je mets du temps à enregistrer ») : avant, les 4 lectures partaient l'une APRÈS l'autre
    (4 allers-retours avec le serveur à chaque enregistrement) ; maintenant elles partent toutes en même temps (1 seul temps d'attente). */
 let SEQ_SEM = 0;
+/* 23/12 (tour complet, G3 : « un vieux rendez-vous déjà encaissé propose encore Encaisser ») : S.tickets ne garde que les tickets
+   créés depuis le 1er du mois dernier. Un rendez-vous plus ancien, déjà encaissé, n'avait donc « pas de ticket » : sa fiche reproposait
+   « Encaisser », et un toucher créait un 2e ticket, daté d'aujourd'hui. Quand la semaine affichée contient des rendez-vous plus vieux
+   que cette fenêtre, on lit LEURS tickets (une seule lecture en plus, seulement dans ce cas). Rangés à part (TK_VIEUX, par rendez-vous) :
+   S.tickets garde son sens (les 2 derniers mois), les totaux ne changent pas. */
+const TK_VIEUX = {};
+async function ticketsAnciens(d0) {
+  if (S.profil && S.profil.caisse_active === false) return;
+  const connus = new Set((S.tickets || []).map(t => t.rendez_vous_id));
+  const ids = (S.rdv || []).filter(r => r.cliente_id && r.statut !== "annule" && new Date(r.debut) < d0 && !TK_VIEUX[r.id] && !connus.has(r.id)).map(r => r.id);
+  if (!ids.length) return;
+  try { const { data, error } = await sb.from("tickets").select("*").in("rendez_vous_id", ids).order("cree_le", { ascending: true });
+    if (error || !data) return; data.forEach(t => { if (t.rendez_vous_id && !TK_VIEUX[t.rendez_vous_id]) TK_VIEUX[t.rendez_vous_id] = t; }); } catch (e) { console.warn(e); }
+}
 async function chargeSemaine() {
   const n0 = ++SEQ_SEM, de = S.lundi, a = plusJours(S.lundi, 7), sel = "*, clientes(id,prenom,nom,telephone), prestations(id,nom)";
   /* 25/11 (Marie : « 2 fois, l'accueil ne mettait ni la prochaine cliente ni celle en cours ») : S.rdv ne contenait que la semaine
@@ -276,6 +290,7 @@ async function chargeSemaine() {
   S.cloche = [...((cA && cA.data) || []), ...((cB && cB.data) || [])];
   garderDeplaces();   /* 17/12 : un déplacement pas encore confirmé reste à sa nouvelle place */
   if (t && !t.error && t.data) S.tickets = t.data; else if (!S.tickets) S.tickets = [];   /* 04/12 (T-46) : jamais vidé par une lecture ratée */
+  await ticketsAnciens(d0);   /* 23/12 (G3) : rien à lire tant qu'on regarde les 2 derniers mois */
 }
 /* 22/11 (Marie : « oui, une seule ») : dès qu'elle a un site, SA liste (celle que les clientes réservent) sert partout : Réglages, agenda, Mon site.
    L'ancienne table « prestations » ne sert plus que sans site, et à garder le lien des rendez-vous (modules/liste-unique.js). */
@@ -622,7 +637,7 @@ const NOM_MOYEN = { especes: "espèces", carte: "carte", virement: "virement", e
 /* 16/12 (D315) : payé avec le lien de la pro (PayPal, Lydia…) = ticket « en_ligne » + details.paye_par (modules/lien-paiement.js) */
 const nomMoyenT = t => t.details?.paye_par?.par === "lien" ? (t.details.paye_par.nom || "mon lien") : (NOM_MOYEN[t.moyen] || "");
 const CAISSE = () => S.profil.caisse_active !== false;
-const ticketDe = r => (S.tickets || []).find(t => t.rendez_vous_id === r.id);
+const ticketDe = r => (S.tickets || []).find(t => t.rendez_vous_id === r.id) || TK_VIEUX[r.id];   /* 23/12 (G3) : aussi le ticket d'un vieux rendez-vous */
 const resteDe = r => Math.max(0, (+r.prix || 0) - (r.acompte_paye ? +r.acompte || 0 : 0));
 const duMois = () => { const m = new Date(); return (S.tickets || []).filter(t => { const d = new Date(t.cree_le); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }); };
 /* 09/12 (D241, idée de Marie : « une fille qui commence l'appli au milieu du mois ») : « Déjà encaissé avant Loginail ».
@@ -690,39 +705,80 @@ const sansReseau = e => !!e && !e.code && /fetch|network|load failed|réseau|int
 async function deuxFois(f) { let r; try { r = await f(); } catch (e) { r = { data: null, error: e }; }
   if (r && r.error && sansReseau(r.error)) { await new Promise(o => setTimeout(o, 900)); try { r = await f(); } catch (e) { r = { data: null, error: e }; } }
   return r; }
+/* 23/12 (tour complet du 23/12, G2 « un seul Encaisser peut créer deux tickets » et G3 « un vieux rendez-vous déjà encaissé
+   propose encore Encaisser ») : UN rendez-vous = UN ticket, jamais deux, jamais zéro.
+   a) on cherche d'abord N'IMPORTE QUEL ticket de ce rendez-vous (avant : seulement ceux de moins de 15 minutes → un rendez-vous
+      encaissé la veille, ou sur un autre appareil 20 minutes plus tôt, recevait un 2e ticket) ;
+   b) l'envoi du ticket n'est plus refait à l'aveugle (deuxFois ne sert plus qu'aux lectures et aux gestes sans danger). Avant : la
+      réponse du 1er envoi se perdait, le 2e envoi tombait sur « numéro déjà pris » (pris par le 1er, bien arrivé), l'appli croyait à
+      un autre téléphone, redemandait un numéro et créait un 2e ticket. Maintenant, réponse perdue ou « déjà pris » : on RELIT le serveur ;
+   c) un encaissement déjà parti pour ce rendez-vous (réseau lent, elle a refermé puis rouvert la fenêtre) n'en lance pas un 2e ;
+   d) la façon de payer et la carte cadeau sont celles de la fenêtre où elle a touché « Encaisser » (k), pas celles d'une fenêtre rouverte entre-temps.
+   Ce qui reste au serveur : deux appareils qui encaissent le même rendez-vous à la même seconde. La règle « un ticket par rendez-vous »
+   est prête (serveur/a-deployer-caisse-2312/) ; une fois posée, l'appli lit son refus (« déjà pris ») et reprend le ticket de l'autre appareil. */
+const ticketDuRdv = id => deuxFois(() => sb.from("tickets").select("*").eq("rendez_vous_id", id).order("cree_le", { ascending: false }).limit(1));
+/* un numéro interne tiré au hasard par le téléphone, aussi impossible à deviner que ceux du serveur (c'est le secret du lien du ticket,
+   lire_ticket) : jamais calculé à partir d'autre chose, jamais avec Math.random. Rien si le téléphone ne sait pas tirer au sort. */
+const numeroSecret = () => { try { const b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+  const h = [...b].map(v => (v + 256).toString(16).slice(1)).join(""); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`; } catch (e) { return null; } };
+/* écrit UN ticket. relit() = « le serveur l'a-t-il déjà ? ». tid (facultatif) = son numéro interne choisi d'avance, le même à chaque
+   essai : il sert quand rien d'autre ne permet de retrouver le ticket (une somme due payée, modules/dettes.js).
+   Rend { t } (écrit), { t, repris } (il existait déjà), { error } (rien d'écrit, vérifié) ou { error, flou } (pas pu vérifier). */
+async function ecritTicket(tid, relit, ligne) {
+  let avecId = !!tid, coupures = 0, error = null;
+  for (let i = 0; i < 4; i++) {
+    const n = await deuxFois(() => sb.rpc("prochain_numero")); if (n.error) return { error: n.error };
+    let ins; try { ins = await sb.from("tickets").insert(Object.assign(avecId ? { id: tid } : {}, ligne, { numero: n.data })).select().single(); } catch (e) { ins = { data: null, error: e }; }
+    if (ins && ins.data) return { t: ins.data };
+    error = (ins && ins.error) || new Error("ticket");
+    const perdu = sansReseau(error), pris = String(error.code) === "23505";
+    if (perdu || pris) {
+      /* réponse perdue (le ticket a pu arriver quand même) ou « déjà pris » (ce ticket existe, ou un autre appareil vient de prendre le numéro) */
+      const re = await relit(); if (re.error) return { error: re.error, flou: true };
+      if ((re.data || [])[0]) return { t: re.data[0], repris: pris };
+      if (perdu) { if (!avecId || coupures++) return { error }; await new Promise(o => setTimeout(o, 900)); }   /* un seul 2e essai, et seulement avec un numéro interne (le serveur refuse alors un doublon) */
+      continue;   /* « déjà pris » sans ticket pour nous = le numéro du ticket : on en redemande un */
+    }
+    if (avecId) { avecId = false; continue; }   /* le serveur ne veut pas de notre numéro interne (ne devrait pas arriver) : on écrit comme avant, sans */
+    break;
+  }
+  return { error };
+}
+const ENC_COURS = {};
 async function encaisser(total) {
-  const r = K.r, reste = aPayer(r, total), lg = legal(), d = new Date(r.debut); let cc = ccDe(r, total);
-  /* 1) déjà un ticket pour ce rendez-vous, fait il y a moins de 15 minutes ? = l'essai d'avant a été coupé : on le reprend */
-  const dej = await deuxFois(() => sb.from("tickets").select("*").eq("rendez_vous_id", r.id).gte("cree_le", new Date(Date.now() - 15 * 60000).toISOString()).order("cree_le", { ascending: false }).limit(1));
+  const k = K, r = k.r; if (!r) return;
+  const c = ENC_COURS[r.id]; if (c && Date.now() - c.t < 25000) return dit("Un instant : cet encaissement est déjà en cours.");
+  const moi = ENC_COURS[r.id] = { t: Date.now() };
+  try { return await encaisseVrai(k, r, total); } finally { if (ENC_COURS[r.id] === moi) delete ENC_COURS[r.id]; }
+}
+/* rend le ticket quand il existe (écrit ou repris), rien sinon (elle a lu pourquoi) */
+async function encaisseVrai(k, r, total) {
+  const reste = aPayer(r, total), lg = legal(), d = new Date(r.debut); let cc = ccDe(r, total);
+  /* 1) ce rendez-vous a déjà un ticket (peu importe quand, peu importe l'appareil) ? on le reprend */
+  const dej = await ticketDuRdv(r.id);
   if (dej.error) return dit("Pas de réseau : rien n’est encaissé. Réessaie.");
-  let t = (dej.data || [])[0] || null; const repris = !!t;
+  let t = (dej.data || [])[0] || null, repris = !!t;
   if (!t) {
     /* le rendez-vous prend le prix final : le bilan et la fiche de la cliente disent comme le ticket */
     /* 23/11 (D109) : les petits plus ajoutés à la fin du rendez-vous changent aussi son titre (modules/prestations-rdv.js) */
     if (prixDe(r.prix) !== total || r._neuf) { const { error } = await deuxFois(() => sb.from("rendez_vous").update(r._neuf ? { prix: total, titre: r.titre } : { prix: total }).eq("id", r.id)); if (error) return oups(error); r.prix = total; delete r._neuf; r._d109 = null; }
     const details = Object.assign(lg, { cliente: nomRdv(r), date_presta: d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), lignes: window.__lignesTicket ? __lignesTicket(r, total) : [{ nom: titreRdv(r) || "Prestation", prix: total, qte: 1 }] });
-    if (cc > 0 && K.cc.presta && window.__ccEnc && __ccEnc.libre && !(await __ccEnc.libre(K.cc))) {
-      K.cc = null; const z = document.getElementById("k-cc"); if (z) z.innerHTML = __ccEnc.ligne(r); majFinal(); return dit("Cette carte a déjà servi"); }
+    if (cc > 0 && k.cc.presta && window.__ccEnc && __ccEnc.libre && !(await __ccEnc.libre(k.cc))) {
+      k.cc = null; if (k === K) { const z = document.getElementById("k-cc"); if (z) z.innerHTML = __ccEnc.ligne(r); majFinal(); } return dit("Cette carte a déjà servi"); }
     /* 15/12 (Marie) : l'acompte reçu par PayPal est écrit tel quel dans le livre des recettes (l'argent est sur son PayPal, pas sur sa banque) */
     { const ap = r.acompte_paye && window.LOGI_ACOMPTE && LOGI_ACOMPTE.par ? LOGI_ACOMPTE.par(r) : null; if (ap) details.acompte_par = ap; }
-    if (K.paye_par) details.paye_par = K.paye_par;   /* 16/12 (D315) : « Oui, j'ai reçu » avec le lien de la pro */
-    if (cc > 0) { details.lignes = details.lignes.concat([{ nom: "Payé avec la carte cadeau n° " + String(K.cc.numero).padStart(4, "0") + (K.cc.presta ? " · " + K.cc.presta : "") + " (déjà encaissée)", prix: -cc, qte: 1 }]); details.carte_cadeau = { id: K.cc.id, numero: String(K.cc.numero).padStart(4, "0"), montant: cc }; }
-    /* 2) le ticket : son numéro est redemandé si un autre téléphone vient de prendre le même (règle « un numéro = un ticket » du serveur) */
-    let error = null;
-    for (let i = 0; i < 3 && !t; i++) {
-      const n = await deuxFois(() => sb.rpc("prochain_numero")); if (n.error) return oups(n.error);
-      const ins = await deuxFois(() => sb.from("tickets").insert({ rendez_vous_id: r.id, numero: n.data, total: Math.round((total - cc) * 100) / 100, acompte_deduit: r.acompte_paye ? +r.acompte || 0 : 0, paye_au_salon: reste, moyen: K.moyen, envoye_par: K.envoi, details }).select().single());
-      error = ins.error; t = ins.data || null;
-      if (error && error.code !== "23505") break;
-      /* coupure juste après l'envoi : le ticket a pu arriver quand même → on le relit au lieu d'en refaire un */
-      if (error && sansReseau(error)) { const re = await deuxFois(() => sb.from("tickets").select("*").eq("rendez_vous_id", r.id).eq("numero", n.data).limit(1)); t = (re.data || [])[0] || null; }
-    }
-    if (!t) return error && sansReseau(error) ? dit("Pas de réseau : rien n’est encaissé. Réessaie.") : oups(error || new Error("ticket"));
+    if (k.paye_par) details.paye_par = k.paye_par;   /* 16/12 (D315) : « Oui, j'ai reçu » avec le lien de la pro */
+    if (cc > 0) { details.lignes = details.lignes.concat([{ nom: "Payé avec la carte cadeau n° " + String(k.cc.numero).padStart(4, "0") + (k.cc.presta ? " · " + k.cc.presta : "") + " (déjà encaissée)", prix: -cc, qte: 1 }]); details.carte_cadeau = { id: k.cc.id, numero: String(k.cc.numero).padStart(4, "0"), montant: cc }; }
+    /* 2) le ticket, une seule fois (ecritTicket) : réponse perdue ou « déjà pris » → on relit les tickets de ce rendez-vous */
+    const w = await ecritTicket(null, () => ticketDuRdv(r.id), { rendez_vous_id: r.id, total: Math.round((total - cc) * 100) / 100, acompte_deduit: r.acompte_paye ? +r.acompte || 0 : 0, paye_au_salon: reste, moyen: k.moyen, envoye_par: k.envoi, details });
+    t = w.t || null; if (w.repris) repris = true;
+    if (!t) return w.flou && sansReseau(w.error) ? dit("Pas de réseau. Touche Encaisser à nouveau : rien ne sera compté deux fois.") : sansReseau(w.error) ? dit("Pas de réseau : rien n’est encaissé. Réessaie.") : oups(w.error || new Error("ticket"));
   }
+  if (t.rendez_vous_id && !(S.tickets || []).some(x => x.id === t.id)) TK_VIEUX[t.rendez_vous_id] = t;   /* la fiche dit « Encaissé ✓ » tout de suite, même pour un vieux ticket */
   const aFaire = [];
   /* 3) la carte cadeau (celle notée sur le ticket : la même si on reprend un essai coupé) */
   const ccT = t.details && t.details.carte_cadeau; if (ccT) cc = +ccT.montant || 0;
-  if (cc > 0 && window.__ccEnc) { const c = (K.cc && (!ccT || K.cc.id === ccT.id)) ? K.cc : { id: ccT.id, numero: ccT.numero };
+  if (cc > 0 && window.__ccEnc) { const c = (k.cc && (!ccT || k.cc.id === ccT.id)) ? k.cc : { id: ccT.id, numero: ccT.numero };
     let ok = false; try { ok = await __ccEnc.utilise(c, cc, r, t); } catch (e) { console.error(e); } if (ok === false) aFaire.push("la carte cadeau n’est pas débitée"); }
   /* 4) le rendez-vous passe à « fini » (vérifié) */
   if (r.statut === "prevu" || repris) { const f = await deuxFois(() => sb.from("rendez_vous").update({ statut: "fini" }).eq("id", r.id).select("id"));
@@ -730,11 +786,11 @@ async function encaisser(total) {
   try { await chargeSemaine(); } catch (e) { console.warn(e); } chargeVisites(); rendu();
   /* 5) ce qui reste à faire, dit clairement (toucher « Encaisser » à nouveau finit sans refaire de ticket) */
   const reste2 = aFaire.length ? `Ticket n° ${t.numero} enregistré ✓ mais ${aFaire.join(" et ")} : touche Encaisser à nouveau` : "";
-  if (K.envoi === "qr") { montreQR(t, !reste2 && !repris); if (reste2) dit(reste2); else if (repris) dit(`Déjà encaissé : ticket n° ${t.numero} ✓`); return; }
+  if (k.envoi === "qr") { montreQR(t, !reste2 && !repris); if (reste2) dit(reste2); else if (repris) dit(`Déjà encaissé : ticket n° ${t.numero} ✓`); return t; }
   const mail = S.clientes.find(c => c.id === r.cliente_id)?.email || "";
   const corps = `Bonjour ${r.clientes?.prenom || ""},\n\nVoici votre ticket n° ${t.numero} :\n${TICKET_URL(t.id)}\n\nMerci et à bientôt !\n${lg.salon}`;
   location.href = `mailto:${encodeURIComponent(mail)}?subject=${encodeURIComponent("Votre ticket · " + lg.salon)}&body=${encodeURIComponent(corps)}`;
-  ferme(); dit(reste2 || "Encaissé ✓ · ton e-mail s’ouvre");
+  ferme(); dit(reste2 || "Encaissé ✓ · ton e-mail s’ouvre"); return t;
 }
 /* 13/12 (idées des vidéos, Marie : « Oui, on continue ») : encaisser = le plus gros moment de sa journée ; avant, on tombait sur un QR froid
    (« Le ticket, si besoin »). Maintenant, juste après un encaissement : un rond qui se gonfle, une coche qui se dessine, « 45 € encaissés ».
@@ -1014,7 +1070,7 @@ E.addEventListener("click", async ev => {
     else if (k === "voir-ticket") { const p = $("#k-pap", E); p.hidden = !p.hidden; a.textContent = p.hidden ? "Voir son ticket ›" : "Cacher le ticket ‹"; }
     else if (k === "encaisser-ok") { const f = finalDe(); if (f == null) { $("#k-prix", E)?.focus(); return dit("Écris le prix final"); }
       a.disabled = true; a.textContent = "Un instant…"; await encaisser(f); if (a.isConnected && $("#k-prix", E)) { a.disabled = false; majFinal(); } }
-    else if (k === "qr-voir") { const t = (S.tickets || []).find(x => x.id === a.dataset.t); if (t) montreQR(t); }
+    else if (k === "qr-voir") { const t = (S.tickets || []).find(x => x.id === a.dataset.t) || Object.values(TK_VIEUX).find(x => x.id === a.dataset.t); if (t) montreQR(t); }
     else if (k === "caisse") feuilleCaisse();
     else if (k === "caisse-sw") { const on = !CAISSE(); const { data, error } = await sb.from("profils").update({ caisse_active: on }).eq("id", S.user.id).select().single(); if (error) return oups(error); S.profil = data; feuilleCaisse(); rendu(); dit(on ? "Caisse activée" : "Caisse arrêtée · tes tickets sont gardés"); }
     else if (k === "avant") feuilleAvant();
