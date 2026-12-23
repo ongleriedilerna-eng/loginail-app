@@ -75,7 +75,7 @@
     try { window.__rfPose && window.__rfPose(); } catch (e) {}
     const h1 = f.getBoundingClientRect().height;
     H = h1;
-    if (!avant || calme.matches || !f.animate) return;
+    if (!avant || calme.matches || !f.animate || window.__rfDoigt) return;   /* 23/12 : revenue avec le pouce, elle est déjà à sa place */
     if (getComputedStyle(f).transform !== "none" && getComputedStyle(f).transform !== "") return;   /* elle monte encore, ou le doigt la tire */
     /* 2 · la fenêtre glisse de l'ancienne hauteur à la nouvelle (le haut bouge, le bas reste collé en bas).
        Pas avec « height » : plusieurs fenêtres ont leur hauteur verrouillée (!important, ex. la fiche d'un rendez-vous), une animation n'y peut rien.

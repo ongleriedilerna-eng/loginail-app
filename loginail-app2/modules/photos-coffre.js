@@ -130,7 +130,7 @@
         if (!data || data.length < 100) break;
       }
     } catch (e) { console.warn("coffre photos (liste)", e); return 0; }
-    let refs = lu(); try { refs += JSON.stringify((S.site && S.site.donnees) || {}); } catch (e) {}
+    let refs = lu() + (window.__photoEnlevee || ""); try { refs += JSON.stringify((S.site && S.site.donnees) || {}); } catch (e) {}
     const vieux = f => { const t = Date.parse(f.created_at || f.updated_at || ""); return !t || Date.now() - t > DELAI_MENAGE; };
     const partir = tous.filter(f => /^site-[0-9a-f]+\.jpg$/.test(f.name) && !refs.includes(`/${moi}/${f.name}`) && vieux(f)).map(f => `${moi}/${f.name}`);
     if (!partir.length) return 0;
