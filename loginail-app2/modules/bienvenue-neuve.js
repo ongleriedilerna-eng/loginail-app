@@ -10,6 +10,8 @@
   if (typeof E === "undefined" || !E) return;
   /* 21/12 soir (Marie : « bienvenue patronne, c'est sympa », « on va te laisser gérer ton salon, mais avant ça voici un petit coup de pouce pour bien démarrer ») */
   const TITRE = ["Bienvenue,", "patronne."];
+  /* 23/12 (Marie : « le logo il est pas bon ») : c'était un interrupteur ordinaire (rond blanc). Le vrai logo : la pilule + l'ongle + son reflet (D318), le même dessin qu'à l'ouverture (charge-perso.js) */
+  const LOGO = '<svg viewBox="0 0 282 130"><rect x="0" y="5" width="225" height="120" rx="60"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/><path class="int" d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z"/><path class="ref" d="M186 45C206 39 238 40 256 52"/></svg>';
   const st = document.createElement("style");
   st.textContent = `
 html body #E .bvn{position:absolute;inset:0;z-index:74;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 30px) 24px calc(env(safe-area-inset-bottom,0px) + 24px);background:#EEF6FD;color:#1C2B4B;font-family:Jost,sans-serif;text-align:center;opacity:0;transition:opacity .3s ease}
@@ -17,8 +19,8 @@ html body #E .bvn.on{opacity:1}
 html body #E .bvn.part{opacity:0;pointer-events:none}
 html body #E .bvn button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
 html body #E .bvn-logo{flex:none;display:flex;align-items:center;gap:9px;font:700 13px/1 LoginailTitre,Jost,sans-serif;letter-spacing:.2em;color:#1C2B4B}
-html body #E .bvn-logo i{width:32px;height:18px;border-radius:99px;background:#1C2B4B;position:relative}
-html body #E .bvn-logo i::after{content:"";position:absolute;right:2.5px;top:2.5px;width:13px;height:13px;border-radius:50%;background:#fff}
+html body #E .bvn-logo svg{display:block;width:50px;height:auto;overflow:visible;fill:#1C2B4B}
+html body #E .bvn-logo .int{fill:#EEF6FD}html body #E .bvn-logo .ref{fill:none;stroke:#1C2B4B;stroke-width:9;stroke-linecap:round;opacity:.85}
 html body #E .bvn-c{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:5vh}
 html body #E .bvn h2{margin:0;font:700 48px/1.02 LoginailTitre,Jost,sans-serif;letter-spacing:-.03em;color:#1C2B4B;text-wrap:balance;max-width:330px}
 html body #E .bvn h2 span{display:block}
@@ -53,7 +55,7 @@ html body #E .ppg.bvn-suite.on .ppg-p{transform:none}
     if (Z) return; const [a, b] = TITRE;
     try { window.__agNeuve && window.__agNeuve(); } catch (e) {}   /* son Planning s'ouvrira en Semaine (agenda-vues.js) */
     const z = document.createElement("div"); z.className = "bvn"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Bienvenue");
-    z.innerHTML = `<div class="bvn-logo" aria-hidden="true"><i></i>LOGINAIL</div>
+    z.innerHTML = `<div class="bvn-logo" aria-hidden="true">${LOGO}LOGINAIL</div>
 <div class="bvn-c"><h2><span data-t="1">${a}</span><span data-t="2">${b}</span></h2>
 <p class="bvn-p" data-t="3">On va te laisser gérer ton salon.<small>Mais avant ça, voici un petit coup de pouce pour bien démarrer.</small></p></div>
 <div class="bvn-b" data-t="4"><button class="bvn-g" data-bvn="va">On y va</button><button class="bvn-2" data-bvn="tard">Plus tard</button></div>`;
