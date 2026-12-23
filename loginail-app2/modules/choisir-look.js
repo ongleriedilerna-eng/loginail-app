@@ -26,11 +26,11 @@
     { n: "Été", titre: "Ton site pour l'été", cou: "de l'été", mode: "été", j: [6, 21], avant: 20 },
     { n: "Halloween", titre: "Ton site pour Halloween", cou: "d'Halloween", mode: "Halloween", j: [10, 31], avant: 20 },
     { n: "Noël", titre: "Ton site pour Noël", cou: "de Noël", mode: "Noël", j: [12, 25], avant: 30 }];
-  /* les looks de Marie dans la rangée (loginail.fr/loginail-creer/perso/looks-marie.js, même ordre) ; 23/12 : SA liste (« Dans Choisir mon look : Miami, Citron chrome… »), 10 looks et pas plus :
-     « il y a beaucoup trop de trucs […] que ça les fasse chier de tout supprimer » */
-  const MARIE = ["Miami", "Citron chrome", "Baddie bleue", "Zèbre fuchsia", "Baladeur rose", "Chrome glacé", "Après-ski", "Damier rose", "Disco vinyle", "Cœurs chromés"];
+  /* les looks de Marie dans la rangée (loginail.fr/loginail-creer/perso/looks-marie.js, même ordre) ; 23/12 : 8 looks et pas plus, UNE COULEUR CHACUN
+     (« il y a beaucoup trop de trucs », puis « trop de couleurs similaires » ; « Oui, tes 8 ») */
+  const MARIE = ["Miami", "Citron chrome", "Baddie bleue", "Zèbre fuchsia", "Vert acide", "Disco vinyle", "Chrome glacé", "Rio"];
   /* tous les autres (les 10 d'avant, et le reste des 25 de la story) : seulement à la création de son site, dans « Lequel te ressemble ? » (site-a-toi.js) : elle en prend un, elle n'a rien à supprimer après */
-  const CREATION = ["Cyber disco", "Tête dans les nuages", "Piercings marine", "Gelée rose", "Princesse nacrée", "Été au Brésil", "Disco cerisier", "Léopard rose", "Tropical holo", "Sirène gothique", "Chrome noir", "Sunny", "Fleurs de verre", "Vichy bleu", "Papillon holo", "Perles et strass", "Rio", "Vert acide", "Cerise coquette", "Rubis léopard", "Orchidée", "Strass et damier", "Zèbre glacier", "Léopard lilas"];
+  const CREATION = ["Cyber disco", "Tête dans les nuages", "Piercings marine", "Gelée rose", "Princesse nacrée", "Été au Brésil", "Disco cerisier", "Léopard rose", "Tropical holo", "Sirène gothique", "Baladeur rose", "Après-ski", "Damier rose", "Cœurs chromés", "Chrome noir", "Sunny", "Fleurs de verre", "Vichy bleu", "Papillon holo", "Perles et strass", "Cerise coquette", "Rubis léopard", "Orchidée", "Strass et damier", "Zèbre glacier", "Léopard lilas"];
   const slug = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const VG = n => "loginail-app2/looks/" + slug(n) + ".webp";
   const aPhoto = n => !!n && (MARIE.includes(n) || CREATION.includes(n) || FETES.some(f => f.n === n));
