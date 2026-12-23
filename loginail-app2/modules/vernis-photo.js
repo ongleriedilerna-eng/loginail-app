@@ -96,7 +96,7 @@
         ok++; if (cases[k].t) cases[k].t.querySelector("img") && (cases[k].t.querySelector("img").style.opacity = "1");
       }
       /* la fenêtre est refaite à neuf (croix, vernis…) SANS remonter : elle garde sa place, la dernière photo ajoutée reste en vue */
-      const ouverte = g && g.isConnected && document.querySelector(".feuille .vp-g") === g;
+      const ouverte = g && !!document.querySelector(".feuille .vp-g");   /* 23/12 : même si la grille a été refaite entre-temps (une photo enlevée ou remise pendant l'ajout) */
       if (ouverte) { const y = fe.scrollTop; ouvre(MSF["ms-photos"]()); fe.scrollTop = y;
         const g2 = document.querySelector(".feuille .vp-g"), der = g2 && g2.lastElementChild; if (ok && der) descend(fe, der); }
       cases.forEach(c => { if (c.u) try { URL.revokeObjectURL(c.u); } catch (_) {} });
