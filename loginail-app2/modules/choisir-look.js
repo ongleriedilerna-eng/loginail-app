@@ -26,12 +26,14 @@
     { n: "Été", titre: "Ton site pour l'été", cou: "de l'été", mode: "été", j: [6, 21], avant: 20 },
     { n: "Halloween", titre: "Ton site pour Halloween", cou: "d'Halloween", mode: "Halloween", j: [10, 31], avant: 20 },
     { n: "Noël", titre: "Ton site pour Noël", cou: "de Noël", mode: "Noël", j: [12, 25], avant: 30 }];
-  /* les looks de Marie (loginail.fr/loginail-creer/perso/looks-marie.js, même ordre) ; 23/12 : 23 nouveaux, choisis un par un par Marie, devant les 11 d'avant */
-  const MARIE = ["Miami", "Citron chrome", "Baddie bleue", "Sunny", "Zèbre fuchsia", "Fleurs de verre", "Vichy bleu", "Papillon holo", "Perles et strass", "Rio", "Chrome glacé", "Après-ski", "Printemps", "Vert acide", "Damier rose", "Cerise coquette", "Rubis léopard", "Orchidée", "Strass et damier", "Chrome noir", "Zèbre glacier", "Disco vinyle", "Léopard lilas", "Cœurs chromés",
+  /* les looks de Marie qu'on montre dans la rangée (loginail.fr/loginail-creer/perso/looks-marie.js, même ordre) ; 23/12 (Marie : « on va en garder que quelques-uns ») : 5 nouveaux, puis les 11 d'avant */
+  const MARIE = ["Miami", "Citron chrome", "Baddie bleue", "Zèbre fuchsia", "Chrome noir",
     "Cyber disco", "Tête dans les nuages", "Piercings marine", "Gelée rose", "Princesse nacrée", "Été au Brésil", "Disco cerisier", "Léopard rose", "Tropical holo", "Baladeur rose", "Sirène gothique"];
+  /* ses autres modèles : seulement à la création de son site, dans « Lequel te ressemble ? » (site-a-toi.js) : elle en prend un, elle n'a rien à supprimer après */
+  const CREATION = ["Sunny", "Fleurs de verre", "Vichy bleu", "Papillon holo", "Perles et strass", "Rio", "Chrome glacé", "Après-ski", "Vert acide", "Damier rose", "Cerise coquette", "Rubis léopard", "Orchidée", "Strass et damier", "Zèbre glacier", "Disco vinyle", "Léopard lilas", "Cœurs chromés"];
   const slug = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const VG = n => "loginail-app2/looks/" + slug(n) + ".webp";
-  const aPhoto = n => !!n && (MARIE.includes(n) || FETES.some(f => f.n === n));
+  const aPhoto = n => !!n && (MARIE.includes(n) || CREATION.includes(n) || FETES.some(f => f.n === n));
   const Q = location.search;
   /* la fête du moment : de J-20 (Noël J-30) jusqu'au jour J ; &fete=Noël pour les essais */
   const feteIci = () => { const q = new URLSearchParams(Q).get("fete"); if (q) return FETES.find(f => f.n === q) || null;
@@ -72,9 +74,8 @@
   const fondDe = base => aPhoto(base) ? `url('${VG(base)}')` : sienne();
 
   /* les looks tout prêts qu'on lui montre (sans celui qui est sur son site, sans ceux qu'elle a supprimés ; une fête seulement à sa période) */
-  /* 23/12 : « Printemps » est aussi dans MARIE (Marie l'a gardé pour toute l'année) : hors de sa période, c'est un look comme les autres, à sa place dans la rangée */
   const duMoment = n => { const fi = feteIci(); return !!fi && fi.n === n; };
-  const prets = e => [...new Set(FETES.map(f => f.n).filter(duMoment).concat(MARIE))].filter(n => !(e.pret && e.nom === n) && !e.caches.includes(n) && !e.looks.some(x => x.pret && x.t === n));
+  const prets = e => FETES.map(f => f.n).filter(duMoment).concat(MARIE).filter(n => !(e.pret && e.nom === n) && !e.caches.includes(n) && !e.looks.some(x => x.pret && x.t === n));
 
   /* ---------- les dessins ---------- */
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -580,7 +581,7 @@ body>.cl-gen{position:fixed}
   const visible = el => { const r = el.getBoundingClientRect(), rep = el.closest(".cl-look") ? 500 : 0;   /* la rangée : aussi juste sous le bas de l'écran */
     if (!r.width || r.bottom < -rep || r.top > innerHeight + rep || r.right < -rep || r.left > innerWidth + rep * 1.6) return false;
     return true; };   /* même repliée (elle a sa place sous le titre) : quand elle touche « Choisir mon look », ses looks sont déjà là */
-  /* 23/12 : 35 looks au lieu de 11 : une case partie loin sur le côté rend sa place (le téléphone ne doit pas s'essouffler), et l'image d'un look tout prêt n'est fabriquée
+  /* 23/12 : jusqu'à 36 looks à la création, et 8 à elle dans la rangée : une case partie loin sur le côté rend sa place (le téléphone ne doit pas s'essouffler), et l'image d'un look tout prêt n'est fabriquée
      que s'il est assez près dans la rangée (une quinzaine de cases) ou dans les cartes (5 de chaque côté) ; les suivants dès qu'elle s'en approche */
   const loin = el => { const r = el.getBoundingClientRect(); return !!r.width && (r.right < -900 || r.left > innerWidth + 1100); };
   const pres = (b, R) => b.sorte !== "pret" || (window.__svRang && window.__svRang(b.k) <= 5) || (R[b.k] !== undefined && R[b.k] < 15);
@@ -603,9 +604,9 @@ body>.cl-gen{position:fixed}
     const veut = (k, cle, sorte, n, br) => { const x = images.get(q + k); if (!x || x.cle !== cle) besoins.push({ k, cle, sorte, n, br }); };
     veut("sur", hs, "sur", "", site);
     e.looks.forEach(x => { const br = sansNous(pose(lit(), x.s)); veut("moi:" + x.id, "2312|" + empreinte(br), "moi", "", br); });   /* 2312 : refaites une fois (avant, certaines montraient son site d'aujourd'hui à la place du look) */
-    prets(e).forEach(n => veut("pret:" + n, hs + "|" + n, "pret", n, site));
+    (neuf ? [...new Set(prets(e).concat(CREATION, "Printemps"))] : prets(e)).forEach(n => veut("pret:" + n, hs + "|" + n, "pret", n, site));   /* neuf : pendant la création, tous les modèles */
     /* le ménage : les images des looks qu'elle n'a plus */
-    const bons = new Set(["sur", ...e.looks.map(x => "moi:" + x.id), ...FETES.map(f => "pret:" + f.n), ...MARIE.map(n => "pret:" + n)]);
+    const bons = new Set(["sur", ...e.looks.map(x => "moi:" + x.id), ...FETES.map(f => "pret:" + f.n), ...MARIE.concat(neuf ? CREATION : []).map(n => "pret:" + n)]);
     [...images.keys()].forEach(key => { if (key.startsWith(q) && !bons.has(key.slice(q.length))) oublie(key); }); };
   /* le cadre caché qui fabrique : gen = { cadre, site (l'empreinte du site chargé), moi, vivant, change, b (le besoin en cours), id, to } */
   let gen = null;
