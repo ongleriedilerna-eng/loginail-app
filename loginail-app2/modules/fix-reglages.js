@@ -139,6 +139,9 @@ html.v9 #E .vue[data-p="si"] .v-apercu [data-v-partage]{display:none!important}
   }
   const versListe = f => { f.innerHTML = MSF["ms-presta"](); const z = f.closest(".feuille"); if (z) z.scrollTop = 0; };
 
+  /* 23/12 : le retour au pouce demande d'abord si elle a écrit quelque chose (fleche-retour.js) */
+  window.__fxPrestaChange = () => { const f = fc(); return estP(f) && !!f.__fxP && etatP(f) !== f.__fxP; };
+
   /* les touchers : sur window, AVANT contenu.js et app2.js (qui écoutent sur document) */
   window.addEventListener("click", e => {
     const t = e.target; if (!t.closest) return;
