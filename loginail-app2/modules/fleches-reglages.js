@@ -12,7 +12,8 @@
   const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   const cle = sw => { const a = [...sw.attributes].find(x => x.name.startsWith("data-")); return "fl-" + (a ? (a.value || a.name).replace(/[^a-z0-9-]/gi, "") : "x"); };
   /* 19/12 (Marie, D347) : une phrase sous le titre de certaines fenêtres, pour dire ce que fait l'interrupteur */
-  const SOUS_T = { "fl-anniv": "Seulement pour tes clientes fidèles : celles qui ont rendez-vous le mois de leur anniversaire." };
+  const SOUS_T = { "fl-anniv": "Seulement pour tes clientes fidèles : celles qui ont rendez-vous le mois de leur anniversaire.",
+    "fl-ecran": "Ta cliente du moment et le temps qui reste, sans déverrouiller ton iPhone." };
   const re0 = VUES.re;
   VUES.re = () => {
     const h = re0(), t = document.createElement("template"); t.innerHTML = h;
