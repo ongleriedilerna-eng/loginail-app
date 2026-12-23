@@ -668,7 +668,7 @@ body>.cl-gen{position:fixed}
     if (iSur) range(q + "moi:" + ancien.id, { cle: "", html: iSur.html }); if (iNeuf) range(q + "sur", { cle: "", html: iNeuf.html }); else oublie(q + "sur");
     rafraichitMonSite(); mot(fe ? `Ton site est en mode ${fe.mode} ✓` : "Ton site est à jour ✓");
   };
-  const rafraichitMonSite = () => { document.querySelectorAll('.vue[data-p="si"]').forEach(vu => { const y = vu.scrollTop; try { const h = VUES.si(); if (!gardeBloc(vu, h)) vu.innerHTML = h; } catch (e) {} vu.scrollTop = y; }); redessine();
+  const rafraichitMonSite = () => { document.querySelectorAll('.vue[data-p="si"]').forEach(vu => { const y = vu.scrollTop; try { const h = VUES.si(); if (!gardeBloc(vu, h)) vu.innerHTML = h; } catch (e) {} vu.scrollTop = y; }); if (window.__fondHaut) __fondHaut(); redessine();
     if (document.querySelector('.vue.on[data-p="acc"]') && typeof rendu === "function") try { rendu(); } catch (e) {} };
 
   /* ---------- Modifier / + Nouveau look = Personnaliser (glisse.html), ouvert avec ce look déjà posé ---------- */
