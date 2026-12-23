@@ -74,8 +74,6 @@ html body #E .ppg-li b{flex:1;min-width:0;font-weight:500;font-size:16px;overflo
 html body #E .ppg-li small{color:#5B6478;font-size:14px;white-space:nowrap}
 @keyframes ppgentre{from{opacity:0;transform:translateY(10px) scale(.98)}}
 html body #E .ppg-b{flex:none;display:flex;flex-direction:column;gap:6px;padding-top:10px}
-html body #E .ppg-b label.ppg-cap{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 12px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
-html body #E .ppg-b label.ppg-cap input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 html body #E .ppg .ppg-g,html body #E .fc .ppg-g{height:54px;border-radius:16px;background:#1C2B4B;color:#fff;font-weight:500;font-size:17px;transition:transform .1s;width:100%;border:0;font-family:Jost,sans-serif;cursor:pointer}
 html body #E .ppg-g:active{transform:scale(.97)}
 html body #E .ppg .ppg-2{height:46px;font-weight:500;font-size:16px;color:#2F4C7A}
@@ -167,6 +165,7 @@ html body #E .fc .ppf-l .ppf-pl{font-style:normal;color:#5B6478;font-size:14px;m
 html body #E .fc .ppf-aj{margin:12px 0 0}
 /* 21/12 soir (D384) : Tes prestations en deux côtés qu'on glisse (Prestations / Options) ; sélecteur = celui de egal-fermer.js (D373) */
 html body #E .fc .ppf2{padding-bottom:0}
+html body #E .fc .ppf-l.on .ppf-px:placeholder-shown{box-shadow:inset 0 0 0 1.5px #E3A15C}
 /* le vide sous la fenêtre (66 à 70 px, prévu pour d'autres fenêtres) : ici le bouton est collé en bas, il garde sa propre marge */
 html body #E .feuille.feuille.feuille:has(.fc .ppf2){padding-bottom:0!important}
 html body #E .fc .ppf-seg{position:relative;display:flex;margin:8px 16px 10px;padding:3px;border-radius:99px;background:rgba(28,43,75,.07);touch-action:pan-y;user-select:none;-webkit-user-select:none}
@@ -264,8 +263,9 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     return `<div class="ppg-p" data-i="${i}" data-sig="${esc(sig(i))}"><div class="ppg-c"><div class="ppg-ico">${SV(IC[e.ico], 34)}</div><div class="ppg-n">Étape ${i + 1} sur ${FIN}</div><h2>${T1}</h2><p>${T2}</p>
       <div class="ppg-l">${L.map(x => `<div class="ppg-li"><span class="ok">${SV(IC.coche, 15, 2.6)}</span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></div>`).join("")}</div>${choixCl ? facons() : ""}</div>
       <div class="ppg-b">${choixCl ? `<button class="ppg-2" data-ppg="pas">Je débute, je n’en ai pas encore</button>` : ok || (fait(i) && e.pas) ? `<button class="ppg-g" data-ppg="suite">Continuer</button><button class="ppg-2" data-ppg="ouvre">${e.encore}</button>`
-        : e.k === "pr" ? `<button class="ppg-g" data-ppg="ouvre">Ajouter mes prestations à la main</button><label class="ppg-2 ppg-cap" role="button">Ajouter mes prestations en photo<input type="file" accept="image/*" multiple id="ppg-cap" aria-label="Ajouter mes prestations en photo"></label>`   /* 21/12 nuit (Marie : « ajouter mes prestations à la main ou ajouter mes prestations en photo […] elle a les deux et elle a pas un gros carré avec la photo ») ;
-           « à la main » en bleu : ça marche à tous les coups (Marie : « ajouter mes prestations en photo, faut vraiment que ça marche bien ») */
+        : e.k === "pr" ? `<button class="ppg-g" data-ppg="ouvre">Ajouter mes prestations à la main</button><button class="ppg-2" data-ppg="pr-dicter">Dicter mes prestations</button>`   /* 21/12 nuit (Marie : « ajouter mes prestations à la main ou ajouter mes prestations en photo […] elle a les deux et elle a pas un gros carré avec la photo ») ;
+           « à la main » en bleu : ça marche à tous les coups (Marie : « ajouter mes prestations en photo, faut vraiment que ça marche bien »).
+           23/12 (Marie : « je l'ai fait en photo et ça a pas marché […] il faut plutôt ajouter en mode dictée ») : « Dicter » remplace « en photo » (presta-dicte.js) */
         : `<button class="ppg-g" data-ppg="ouvre">${e.bouton}</button>${e.pas ? `<button class="ppg-2" data-ppg="pas">Je n’en ai pas encore</button>` : `<button class="ppg-2" style="visibility:hidden" tabindex="-1">.</button>`}`}</div></div>`;
   }
   function barre() { if (!G) return; [...G.z.querySelectorAll(".ppg-bar i")].forEach((b, k) => b.classList.toggle("ok", G.n === FIN || fait(k)));
@@ -303,7 +303,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   function suite() { const n = G.n; let k = n + 1; while (k < FIN && fait(k)) k++; dessine(Math.min(FIN, k), 1); }
   /* 20/12 : la création du site ouvre la même fenêtre « Tes prestations » quand il n'y en a aucune ; fin() la prévient quand c'est enregistré */
   let PRFIN = null;
-  window.__ppGuide = { ouvre: ouvreGuide, ferme: fermeGuide, maj, prestations: (fin, photos) => { PRFIN = fin || null; feuillePr(); if (photos && photos.length) photoPr(photos); } };   /* 22/12 : avec des photos, la fenêtre s'ouvre et lit tout de suite (comme « en photo » de l'étape 1) */
+  window.__ppGuide = { ouvre: ouvreGuide, ferme: fermeGuide, maj, prestations: fin => { PRFIN = fin || null; feuillePr(); }, dicter: fin => { PRFIN = fin || null; dictePr(); } };   /* 23/12 : dicter = la voix, puis cette même fenêtre avec tout coché */
 
   /* ---------- 2 · Tes horaires : les jours d'un toucher, les heures une seule fois (comme la plupart des prothésistes) ---------- */
   /* 19/12 nuit (Marie : « pourquoi le lundi et le dimanche pas foncés ? », « des jours, le vendredi, elle fait que 10 h – 15 h ») : un jour par ligne,
@@ -351,7 +351,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   const COURANTES = [["Pose gel", 45, 90], ["Remplissage gel", 35, 90], ["Pose capsules", 55, 120], ["Gainage", 40, 60], ["Semi-permanent", 30, 45], ["Manucure", 25, 45], ["Dépose", 15, 30]];
   const DU = [5, 10, 15, 30, 45, 60, 75, 90, 105, 120, 150, 180];
   let PRL = null;
-  const choixDu = (d, k) => `<select class="ppf-du" data-ppk="${k}" aria-label="Durée">${DU.map(x => `<option value="${x}"${x === d ? " selected" : ""}>${duree(x)}</option>`).join("")}</select>`;
+  const choixDu = (d, k) => `<select class="ppf-du" data-ppk="${k}" aria-label="Durée">${(DU.includes(d) ? DU : DU.concat(d).sort((a, b) => a - b)).map(x => `<option value="${x}"${x === d ? " selected" : ""}>${duree(x)}</option>`).join("")}</select>`;
   const btnPr = () => { const a = PRL.filter(x => x.on && !x.opt).length, o = PRL.filter(x => x.on && x.opt).length, n = a + o, pl = (k, m) => `${k} ${m}${k > 1 ? "s" : ""}`;
     if (o) return [n, a ? `Ajouter ${pl(a, "prestation")} et ${pl(o, "option")}` : `Ajouter ${o > 1 ? "ces " + o + " options" : "cette option"}`];   /* ce qui est coché de l'autre côté ne se voit pas : le bouton le dit */
     return [n, n ? `Ajouter ${n > 1 ? "ces " + n + " prestations" : "cette prestation"}` : "Touche celles que tu fais"]; };
@@ -409,7 +409,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     setTimeout(() => { const l = E.querySelector(`.fc .ppf-l[data-ppl="${at}"]`); if (l && l.scrollIntoView) l.scrollIntoView({ block: "center", behavior: RM() ? "auto" : "smooth" }); }, 80);
   }
   function listePr(foc) {
-    const [n, t] = btnPr(), ligne = (x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${esc(x.n)}</b>${choixDu(x.d, k)}${x.opt ? '<em class="ppf-pl">+</em>' : ""}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`;
+    const [n, t] = btnPr(), ligne = (x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${esc(x.n)}</b>${choixDu(x.d, k)}${x.opt ? '<em class="ppf-pl">+</em>' : ""}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" placeholder=" " inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`;
     const B = PRL.map((x, k) => [x, k]).filter(([x]) => !x.opt), O = PRL.map((x, k) => [x, k]).filter(([x]) => x.opt);
     const aj = (opt, ph) => `<form class="ppf-aj" data-ppf="aj"${opt ? ' data-opt="1"' : ""}><span class="ppf-plus">+</span><input class="ppf-nv" placeholder="${ph}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="${opt ? "Une autre option" : "Une autre prestation"}"><button type="button" data-ppg="pr-plus">Ajouter</button></form>`;
     const on = i => PG === i ? ' class="on" aria-selected="true"' : ' aria-selected="false"';
@@ -427,44 +427,25 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     const pg = E.querySelector(".fc .ppf-pg"); pg.scrollLeft = PG * pg.clientWidth; suisPages(pg);
     if (foc != null) { const i = E.querySelector(`.fc .ppf-px[data-ppk="${foc}"]`); if (i) setTimeout(() => { i.focus(); try { i.select(); } catch (e) {} }, 60); }
   }
-  /* 20/12 (Marie : « Prendre en photo ma carte de prix, ça c'est trop bien », « Oui, ajoute-la ») : la même photo que la création du site
-     (loginail-creer/manque.html, D252) : 1 à 3 photos ou captures, lues par lire-fiche (« tarifs ») ; ce qui est trouvé arrive coché avec son prix,
-     en haut de sa partie (prestations ou options) ; une prestation qu'elle a déjà n'est pas ajoutée deux fois. Elle vérifie, puis « Ajouter ». */
-  let LIT = false, ETATP = "";
-  const plat = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  let ETATP = "";
   const prixTx = v => { const n = +v; return v == null || v === "" || isNaN(n) ? "" : String(Math.round(n * 100) / 100).replace(".", ","); };
-  const dureeProche = (m, d) => { m = +m; if (!m) return d; return DU.reduce((a, x) => Math.abs(x - m) < Math.abs(a - m) ? x : a, DU[0]); };
-  function reduitImg(f, max = 1600) { return new Promise(ok => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas");
-    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(im.src); ok(c.toDataURL("image/jpeg", .82)); };
-    im.onerror = () => { URL.revokeObjectURL(im.src); ok(null); }; im.src = URL.createObjectURL(f); }); }
-  function etatPr(t, lit) { ETATP = t; LIT = !!lit; const p = E.querySelector(".fc #ppf-etat");
-    if (p) { p.textContent = t; p.classList.toggle("on", !!t); } }
-  async function photoPr(fichiers) {
-    if (LIT || !PRL) return; const ims = [];
-    etatPr("Je lis tes prix…", true);
-    for (const f of [...fichiers].slice(0, 3)) { const r = await reduitImg(f); if (r) ims.push(r); }
-    if (!ims.length) return etatPr("Cette image ne s’ouvre pas. Essaie une autre photo.", false);
-    let t = null;
-    try { const nom = (S.site && S.site.donnees && S.site.donnees.nom) || "";
-      const r = sb.functions ? await sb.functions.invoke("lire-fiche", { body: { quoi: "tarifs", nom, images: ims } }) : null; t = r && !r.error ? r.data : null; } catch (e) { t = null; }
-    if (!t) return etatPr("Pas de connexion. Réessaie dans un instant.", false);
-    const deja = new Set((typeof prestasDispo === "function" ? prestasDispo() : []).map(p => plat(p.nom)));
-    let n = 0;
-    (t.prestations || []).filter(p => p && p.nom && !deja.has(plat(p.nom))).forEach(p => {
-      const px = prixTx(p.prix), x = PRL.find(l => plat(l.n) === plat(p.nom));
-      if (x) { if (px) x.px = px; x.on = true; n++; return; }
-      const nom = String(p.nom).trim(), opt = estOpt(nom), d = dureeProche(p.duree_min, opt ? 10 : 60);
-      const at = opt ? Math.max(0, PRL.findIndex(l => l.opt)) : 0;
-      PRL.splice(opt && PRL.findIndex(l => l.opt) < 0 ? PRL.length : at, 0, { n: nom[0].toUpperCase() + nom.slice(1), px, d, on: true, perso: true, opt }); n++;
-      });
-    ETATP = n ? `${n} prix trouvé${n > 1 ? "s" : ""}. Vérifie qu’ils sont encore bons.` : "Je n’ai pas trouvé de prix sur cette image. Essaie une autre photo, ou écris-les."; LIT = false;
-    if (E.querySelector(".fc .ppf")) listePr();
+  /* 23/12 (Marie : « il faut plutôt ajouter en mode dictée ») : ce qu'elle a dit arrive coché, en haut de son côté, dans l'ordre où elle l'a dit.
+     Un prix pas dit reste VIDE (jamais le prix d'exemple) ; une prestation qu'elle a déjà n'est pas ajoutée deux fois. */
+  function dictePr() { if (!window.ouvreDictePrestas) return feuillePr(); window.ouvreDictePrestas({ fini: L => feuillePr(L), ecrire: () => feuillePr() }); }
+  function poseDites(L, deja) {
+    const N = L.filter(x => !deja.has(platP(x.nom))), sans = N.filter(x => x.px == null).length, D2 = L.length - N.length;
+    PRL = PRL.filter(l => !N.some(x => platP(x.nom) === platP(l.n)));
+    const F = N.map(x => ({ n: x.nom, px: prixTx(x.px), d: x.d || x.hab || 60, on: true, perso: true, opt: !!x.opt, ong: !!x.ong, des: !!x.des }));
+    PRL = F.filter(x => !x.opt).concat(PRL.filter(x => !x.opt), F.filter(x => x.opt), PRL.filter(x => x.opt));
+    if (F.length && F.every(x => x.opt)) PG = 1;
+    ETATP = [N.length ? `${N.length} notée${N.length > 1 ? "s" : ""}. ${sans ? (sans > 1 ? `Il manque ${sans} prix.` : "Il manque un prix.") : "Vérifie les prix et les durées."}` : "", D2 ? (D2 > 1 ? `${D2} sont déjà dans ta liste.` : "Une est déjà dans ta liste.") : ""].filter(Boolean).join(" ");
   }
-  function feuillePr() {
-    ETATP = ""; LIT = false; PG = 0;
+  function feuillePr(dites) {
+    ETATP = ""; PG = 0;
     const deja = new Set((typeof prestasDispo === "function" ? prestasDispo() : []).map(p => String(p.nom).trim().toLowerCase()));
     PRL = COURANTES.filter(c => !deja.has(c[0].toLowerCase())).map(([n, px, d]) => ({ n, px: String(px), d, on: false }))
       .concat(OPTIONS.filter(c => !deja.has(c[0].toLowerCase())).map(([n, px, d]) => ({ n, px: String(px), d, on: false, opt: true })));
+    if (dites && dites.length) poseDites(dites, new Set((typeof prestasDispo === "function" ? prestasDispo() : []).map(p => platP(p.nom))));
     listePr();
   }
   function ajoutePr(f) { const i = (f && f.querySelector && f.querySelector("input")) || E.querySelector(".fc .ppf-nv"), n = ((i && i.value) || "").trim(); if (!n) { i && i.focus(); return; }
@@ -480,7 +461,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
       if (listeUnique()) {   /* la liste du site fait foi (liste-unique.js) : c'est celle que ses clientes réservent */
         const br = brouillon() || {}; br.prestations = br.prestations || []; window.__listeUnique?.avant(br);
         on.forEach(x => { const L = window.LOGI_PRESTA, pr = x.opt && L && L.pretDe ? L.pretDe(x.n) : null;
-          br.prestations.push(Object.assign({ nom: x.n, duree: x.d, prix: prixDe(x.px), famille: x.opt ? "plus" : "presta" }, pr ? { emo: pr.emo, parOngle: pr.parOngle } : {})); });
+          br.prestations.push(Object.assign({ nom: x.n, duree: x.d, prix: prixDe(x.px), famille: x.opt ? "plus" : "presta" }, pr ? { emo: pr.emo, parOngle: pr.parOngle } : {}, x.ong ? { parOngle: true } : {}, x.des ? { typePrix: "des" } : {})); });
         localStorage.setItem("loginail-brouillon", JSON.stringify(br)); if (S.site) S.site.donnees = Object.assign({}, S.site.donnees, br);
       } else {
         const rows = on.map(x => ({ nom: x.n, prix: prixDe(x.px), duree_min: x.d }));
@@ -489,6 +470,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
         if (error) throw error;
         const { data, error: e2 } = await sb.from("prestations").select("*").order("ordre").order("cree_le"); if (!e2 && data) S.prestations = data;
       }
+      window.ouvreDictePrestas && window.ouvreDictePrestas.oublie();
       const ici = auGuide("pr"); if (ici) passe(); ferme(); rendu();
       if (PRFIN) { const f = PRFIN; PRFIN = null; try { f(); } catch (x) { console.warn(x); } }   /* 20/12 : la création du site attend ses prestations */
       if (ici) dit(resteDit(G.n)); else { maj(); dit(on.length > 1 ? `${on.length} prestations ajoutées ✓` : "Prestation ajoutée ✓"); }
@@ -620,6 +602,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
       else if (k === "ho") feuilleHor();
       else if (k === "cl") cache("pp-b", "s5", "plusieurs").click();   /* la fenêtre de Clientèle (egal-clientes.js) : elle se souvient de ce bouton, il reste là */
       else feuilleRdv(); }
+    else if (a === "pr-dicter") { PRFIN = null; dictePr(); }
     else if (a === "pr-plus") ajoutePr(b.closest("form"));
     else if (a === "pr-sug") { const pp = b.closest(".ppf-pp"), fo = pp && pp.querySelector(".ppf-aj"); prendPr(b.dataset.n, !!(fo && fo.dataset.opt)); }
     else if (a === "pr-cote") vaCote(+b.dataset.p);
@@ -633,9 +616,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   document.addEventListener("submit", e => { if (e.target.dataset && e.target.dataset.ppf === "aj") { e.preventDefault(); ajoutePr(e.target); } }, true);
   ["input", "change"].forEach(ty => E.addEventListener(ty, e => {
     const i = e.target;
-    if (i.id === "ppg-cap") { if (ty === "change" && i.files && i.files.length) { const f = [...i.files]; i.value = ""; feuillePr(); photoPr(f); } return; }   /* « en photo », depuis l'étape : la fenêtre s'ouvre et lit tout de suite */
     if (!i.closest || !i.closest(".fc")) return;
-    if (i.id === "ppf-cap") { if (ty === "change" && i.files && i.files.length) { const f = [...i.files]; i.value = ""; photoPr(f); } return; }
     if (i.dataset.ppk != null && PRL) { const x = PRL[+i.dataset.ppk]; if (x) { if (i.classList.contains("ppf-px")) x.px = i.value.trim(); else x.d = +i.value; } return; }
     if (i.dataset.ppr) { if (ty === "input" && i.dataset.ppr !== "c" && autoForme(i, e)) return; if (i.dataset.ppr === "c") delete i.dataset.id; propose(i); compte(); }
   }));
