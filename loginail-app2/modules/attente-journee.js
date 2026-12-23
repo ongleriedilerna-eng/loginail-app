@@ -82,9 +82,11 @@ html body #E#E#E#E.aj>:is(.ong,.v-fab,.md-bas,.jc-rond,.vf-bas,.v-idx,.d118-ret)
 
   async function va(j, m) { P.vise = m; const ok = await window.__agVue("jour", j); if (P) P.vise = null; return ok; }
 
-  function quitte(seul) {
+  /* 23/12 : elle redescend par le même chemin (sauf si on change d'onglet) */
+  function quitte(seul) { if (!P) return; if (seul || !window.__oaPage || S.onglet !== "ag") { if (window.__oaPage) __oaPage.annule(); return sort(seul); } __oaPage.descend(() => sort()); }
+  function sort(seul) {
     if (!P) return; const R = P.retour; P = null; E.classList.remove("aj");
-    E.querySelectorAll(".aj-r,.aj-b,.aj-cl,.aj-fin").forEach(x => x.remove()); const v = vue(); if (v) v.classList.remove("v9-replie");
+    E.querySelectorAll(".aj-r,.aj-b,.aj-cl,.aj-fin").forEach(x => { if (!x.closest(".oa-copie")) x.remove(); }); const v = vue(); if (v) v.classList.remove("v9-replie");
     if (!seul) { S.onglet = "acc"; rendu(); }
     const remet = () => { const s = R.sc && defile(); if (s) s.scrollTop = R.y; };
     remet(); Promise.resolve(window.__agVue(R.mode, R.jour)).then(() => { if (!seul && S.onglet === "acc") remet(); });   /* le Planning retrouve sa vue et son jour */
@@ -94,10 +96,12 @@ html body #E#E#E#E.aj>:is(.ong,.v-fab,.md-bas,.jc-rond,.vf-bas,.v-idx,.d118-ret)
   window.__attJour = async x => {
     if (P || !Pl() || !window.__agVue || !x || !x.pl) return false;
     const s = defile(); P = { x, m: null, jour: null, pret: true, vise: x.pl.t, retour: { mode: window.__agMode(), jour: S.jour ? new Date(S.jour) : new Date(), sc: !!s, y: s ? s.scrollTop : 0 } };
-    P.pret = false; E.classList.add("aj"); E.insertAdjacentHTML("beforeend", '<div class="aj-r"></div>');
+    P.pret = false; if (window.__oaPage) __oaPage.prepare();   /* 23/12 : le Planning monte par-dessus l'Accueil (ouvertures-accueil.js) */
+    E.classList.add("aj"); E.insertAdjacentHTML("beforeend", '<div class="aj-r"></div>');
     const o = S.onglet; S.onglet = "ag"; P.pret = true;
     const av = window.__agVue; const ok = await av("jour", x.pl.j);
-    if (!ok && P) { S.onglet = o; quitte(); return false; }
+    if (!ok && P) { S.onglet = o; if (window.__oaPage) __oaPage.annule(); sort(); return false; }
+    if (P && window.__oaPage) __oaPage.monte();
     return true;
   };
 
