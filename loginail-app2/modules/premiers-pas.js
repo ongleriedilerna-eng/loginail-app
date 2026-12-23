@@ -39,7 +39,7 @@
   const P = [
     ["Note tes prestations", "Tes poses, remplissages, prix et durées. Tes rendez-vous les reprennent tout seuls.", `<button class="pp-b" data-a="prestas">Ajouter mes prestations</button>`, "Tes prestations sont là"],
     ["Importe tes clientes", "Depuis tes contacts, un fichier ou à la main. Rien à retaper.", `<button class="pp-b" data-s5="plusieurs">Importer mes clientes</button>${PASSE("pas1")}`, "Tes clientes sont là"],
-    ["Note tes rendez-vous déjà prévus", "Ceux de ton ancien agenda : tout est au même endroit, les rappels SMS partent tout seuls.", `<button class="pp-b" data-a="recopie">Dicter mes rendez-vous</button>${PASSE("pas2")}`, "Tes rendez-vous sont là"]];
+    ["Note tes rendez-vous déjà prévus", "Ceux de ton ancien agenda : tout est au même endroit, les rappels SMS partent tout seuls.", `<button class="pp-b" data-noter>Noter mes rendez-vous</button>${PASSE("pas2")}`, "Tes rendez-vous sont là"]];
   const ICO = ['<path d="M10 3h4v4h-4z"/><path d="M8.5 7h7l1.5 3v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9z"/><path d="M7 13h10"/>',
     '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 5.2a3.3 3.3 0 0 1 0 6.6M18 14.8c1.9.6 3.1 2.3 3.5 5.2"/>',

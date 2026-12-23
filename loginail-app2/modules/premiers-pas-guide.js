@@ -471,9 +471,10 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
 
   /* ---------- 3 · Tes rendez-vous : les écrire ou les dicter ---------- */
   function feuilleRdv() {
-    ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Ajouter mes rendez-vous</h3><p>Ils arrivent dans ton planning</p></div><div class="v9a-liste">${[["micro", "Les dicter", "Le plus rapide : tu parles", "dicter"], ["crayon", "Les écrire", "Un par un, sur ton planning", "ecrire"], ["colle", "Coller un texte", "Depuis tes notes ou un message", "coller"]]
+    ouvre(`<div class="v9s ppf"><div class="v9s-tete"><h3>Ajouter mes rendez-vous</h3><p>Ils arrivent dans ton planning</p></div><div class="v9a-liste">${[["crayon", "Les écrire", "Une ligne par rendez-vous", "lignes"], ["agenda", "Sur mon planning", "Tu touches une heure, tu écris", "ecrire"], ["colle", "Coller un texte", "Depuis tes notes ou un message", "coller"], ["micro", "Les dicter", "Tu parles, tu vérifies après", "dicter"]]
       .map(([ic, t, s, k]) => `<div class="v9a-l" data-ppg="${k}" role="button" tabindex="0" onclick=""><div class="v9a-av">${SV(IC[ic], 18)}</div><div class="v9a-tx"><b>${t}</b><span>${s}</span></div><span class="eg-chev"></span></div>`).join("")}</div></div>`);   /* la même liste que « Importer mes clientes » (egal-clientes.js) */
   }
+  window.noterRdv = feuilleRdv;
   const AUJ = () => { const a = new Date(); a.setHours(0, 0, 0, 0); return a; };
   function joursProches() { const r = [], a = AUJ(); for (let k = 0; r.length < 12 && k < 20; k++) { const d = plusJours(a, k); if (!d.getDay()) continue;
     r.push({ d, t: k === 0 ? "Aujourd’hui" : k === 1 ? "Demain" : `${JC[d.getDay()].replace(".", "")[0].toUpperCase() + JC[d.getDay()].replace(".", "").slice(1)} ${d.getDate()}` }); } return r; }
@@ -596,6 +597,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     else if (a === "pr-sug") { const pp = b.closest(".ppf-pp"), fo = pp && pp.querySelector(".ppf-aj"); prendPr(b.dataset.n, !!(fo && fo.dataset.opt)); }
     else if (a === "pr-cote") vaCote(+b.dataset.p);
     else if (a === "pr-ok") enrPr(b);
+    else if (a === "lignes") window.rdvLignes ? window.rdvLignes({ fini: () => maj() }) : ecrire();   /* 23/12 (Marie) : cliente, prestation, jour, heure sur une ligne (rdv-lignes.js) */
     else if (a === "ecrire") window.ecrirePlanning ? window.ecrirePlanning({ fini: () => maj() }) : ecrire();   /* 22/12 (Marie) : elle écrit sur son planning (ecrire-planning.js), puis le guide continue */
     else if (a === "coller") { ferme(); setTimeout(() => window.ouvreDicte && window.ouvreDicte({ texte: true }), 60); }
     else if (a === "dicter") { ferme(); setTimeout(() => cache("", "a", "recopie").click(), 60); }   /* rdv-dicte.js : la dictée s'ouvre et écoute tout de suite */
