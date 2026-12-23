@@ -443,7 +443,8 @@ ${A}:has(>.cg-cad):has(>.at-rond)>button.v-rondb>svg{width:18px!important;height
       b.classList.remove("plein");
     });
   };
-  new MutationObserver(() => requestAnimationFrame(bulles)).observe(E, { childList: true, subtree: true });
+  /* 23/12 : tout de suite, avant que l'écran se dessine (avant : à l'image d'après, le rond se voyait vide un instant) */
+  new MutationObserver(bulles).observe(E, { childList: true, subtree: true });
 
   /* ---------- Planning Jour : le haut se replie quand on descend (Marie : « si je descends dans Jour, je veux que ça ferme le haut ») ----------
      Comme le Calendrier d'Apple : le titre et le mois s'effacent, la semaine et le jour restent ; on remonte tout en haut = tout revient.
