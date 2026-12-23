@@ -754,7 +754,7 @@
         /* 23/12 : le lien « Partager » de Google (share.google) donne le nom, pas la ville : sans ville ni téléphone, on la demande ici */
         const cv = $("#cr-gv", E), vg = ((cv && cv.value) || b.ville || (S.profil || {}).ville || "").trim(), tg = b.telephone || (S.profil || {}).telephone || "";
         if (lienPartageGoogle(v) && !vg && !tg) { if (!cv) { const m = $("#cr-v", E), c = m.closest(".po-champ") || m, n = c.cloneNode(true), i = n.matches("input") ? n : $("input", n);
-            i.id = "cr-gv"; i.value = ""; i.type = "text"; i.inputMode = "text"; i.placeholder = "Ta ville"; i.setAttribute("autocomplete", "address-level2"); i.setAttribute("autocapitalize", "words"); c.after(n); i.focus(); } else cv.focus();
+            i.id = "cr-gv"; i.value = ""; i.type = "text"; i.inputMode = "text"; i.placeholder = "Ta ville"; i.setAttribute("autocomplete", "address-level2"); i.setAttribute("autocapitalize", "words"); n.style.marginTop = "10px"; c.after(n); i.focus(); } else cv.focus();
           err.textContent = "Écris aussi ta ville, pour trouver ta fiche à coup sûr."; return; }
         if (cv && vg && !b.ville) b.ville = vg;
         b.lienGoogle = v; const ok = $('[data-po="cr-ok"]', E); ok.disabled = true; ok.textContent = "Je lis tes avis…";
