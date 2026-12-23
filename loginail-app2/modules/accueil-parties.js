@@ -36,7 +36,9 @@
   /* les 3 chiffres d'un jour ; « 2 sur 4 » quand la journée est commencée ; « encaissés » dès qu'un ticket existe */
   function chiffres(L, now, bilan) {
     const venues = L.filter(r => r.statut !== "absente"), finies = L.filter(r => new Date(r.fin) <= now || r.statut === "fini" || r.statut === "absente").length;
-    const enc = venues.map(ticket).filter(Boolean).reduce((s, t) => s + (+t.total || 0) + (+t.acompte_deduit || 0), 0);
+    /* 23/12 (tour complet, G1) : le total d'un ticket CONTIENT déjà l'acompte payé en ligne (total = payé au salon + acompte).
+       Avant, l'acompte était ajouté une 2e fois : l'Accueil disait 75 € quand « Ma caisse » disait 55 €. Même calcul partout : la somme des totaux. */
+    const enc = venues.map(ticket).filter(Boolean).reduce((s, t) => s + (+t.total || 0), 0);
     const prevu = venues.reduce((s, r) => s + (prixDe(r.prix) || 0), 0);
     const deb = Math.min(...L.map(r => +new Date(r.debut))), fin = Math.max(...L.map(r => +new Date(r.fin)));
     const n = bilan ? `${venues.length}` : finies && finies < L.length ? `${finies} <small>sur ${L.length}</small>` : `${L.length}`;
@@ -52,7 +54,7 @@
   window.__ligneHautAcc = () => {
     const L = duJour(tous(), new Date()), venues = L.filter(r => r.statut !== "absente");
     if (!venues.length) return "Pas de cliente aujourd’hui";
-    const enc = venues.map(ticket).filter(Boolean).reduce((s, t) => s + (+t.total || 0) + (+t.acompte_deduit || 0), 0);
+    const enc = venues.map(ticket).filter(Boolean).reduce((s, t) => s + (+t.total || 0), 0);   /* 23/12 (G1) : l'acompte est déjà dans le total */
     const prevu = venues.reduce((s, r) => s + (prixDe(r.prix) || 0), 0);
     const argent = enc > 0 ? `${euros(Math.round(enc))} ${enc > 1 ? "encaissés" : "encaissé"}` : prevu > 0 ? `${euros(Math.round(prevu))} à encaisser` : "";
     return `${venues.length} ${venues.length > 1 ? "clientes" : "cliente"}` + (argent ? ", " + argent : "");
