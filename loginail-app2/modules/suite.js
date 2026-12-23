@@ -370,10 +370,12 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
   const coteG = x => { if (G && !G.on && Math.abs(x - G.x) > 6) { clearTimeout(G.t); G = null; } };
   E.addEventListener("touchmove", e => coteG(e.touches[0].clientX), { capture: true, passive: true });
   document.addEventListener("mousemove", e => coteG(e.clientX), true);
+  /* 23/12 : un jour « Fermé… » ou « 🔒 … » ferme le site, pas son temps à elle : ses rendez-vous s'y déplacent (comme en Semaine, semaine-glisse.js) */
+  const libreG = (deb, fin, sauf) => !prisLe(deb, sauf).some(r => !(!r.cliente_id && /^(Fermé|🔒)/.test(r.titre || "")) && new Date(r.debut) < fin && new Date(r.fin) > deb);
   const finG = async () => { if (!G) return; clearTimeout(G.t); GI(null); const g = G; G = null; if (g.sc) g.sc.style.overflowY = g.ov || ""; if (!g.on) return; avale = Date.now(); g.el.classList.remove("su-tient");
     if (!g.el.isConnected) { rendu(); return; }   /* 14/12 : la vue a changé sous le doigt (pincement) : on n'enregistre rien */
     const mn = Math.round(g.dy / (g.ech || R) * 30); if (!mn) { vd("lache"); g.el.style.transform = ""; return; } const deb = new Date(+new Date(g.r.debut) + mn * 60000), fin = new Date(+new Date(g.r.fin) + mn * 60000);
-    if (!memeJour(deb, new Date(g.r.debut)) || deb.getHours() * 60 + deb.getMinutes() < OUV || !libre(deb, fin, g.r.id)) { vd("non"); rendu(); return dit(libre(deb, fin, g.r.id) ? "Trop tôt ou trop tard" : "Ce créneau est déjà pris"); }
+    if (!memeJour(deb, new Date(g.r.debut)) || deb.getHours() * 60 + deb.getMinutes() < OUV || !libreG(deb, fin, g.r.id)) { vd("non"); rendu(); return dit(libreG(deb, fin, g.r.id) ? "Trop tôt ou trop tard" : "Ce créneau est déjà pris"); }
     /* 17/12 : posée tout de suite, enregistrée derrière (deplaceVite, app2.js) ; avant, on attendait le serveur puis la relecture de la semaine */
     const deb0 = g.r.debut, id = g.r.id; vd("pose");
     deplaceVite(g.r, deb, fin, async () => { const { error } = await sb.from("rendez_vous").update({ debut: deb.toISOString(), fin: fin.toISOString() }).eq("id", id); return error ? "Oups, ça n’a pas marché. Réessaie." : null; });
