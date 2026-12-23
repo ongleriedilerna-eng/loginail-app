@@ -135,6 +135,7 @@
     } catch (e) {}
     /* un peu après (l'écran d'ouverture est parti), et 5 s à l'écran pour avoir le temps de lire */
     setTimeout(() => {
+      if (NON) return;   /* 23/12 : éteint entre-temps */
       try {
         dit(texte); const z = document.querySelector(".toast.on");
         if (z) {   /* sur 2 lignes si besoin (le message habituel tient sur une ligne) */
