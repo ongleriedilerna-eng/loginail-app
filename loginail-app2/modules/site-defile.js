@@ -79,7 +79,7 @@
   /* 22/12 (retour de Lylian) : la même rangée sert aussi à « Mon site » quand elle A un site mais pas Loginail Plus (site-a-toi.js), avec SON site dans chaque
      carte. o = { sel (où est la rangée), looks (les cartes : { n, s, v, c }), avance (seule, avant le 1er toucher), devant(l, R) (celui de devant change),
      va(R, l) (toucher celui de devant), repos(R, i) (la rangée vient de s'arrêter), touche, ici, deja, auto, courant } */
-  const BASE = { sel: ".po.sf", looks: LOOKS, avance: true, devant: l => { window.__siteLook = l.n; }, va: R => { const b = R.querySelector('.po-btn[data-po="site-creer"]'); if (b) b.click(); }, touche: false, ici: 0, deja: false, auto: 0, courant: null, arrive: true, entre: true, mvt: null };
+  const BASE = { sel: ".po.sf", looks: LOOKS, avance: true, devant: l => { window.__siteLook = l.n; }, va: R => { const b = R.querySelector('.po-btn[data-po="site-creer"]'); if (b) b.click(); }, touche: false, ici: 0, deja: false, auto: 0, courant: null, arrive: true, entre: true, mvt: null, cote: true };
   const rangees = [BASE];
   /* 22/12 soir (Marie : « je voulais que ça glisse, tu me l'as pas mise ») : l'arrivée ne se jouait qu'UNE fois par ouverture de l'appli ; en revenant sur l'onglet, tout était déjà posé,
      et figé pour de bon une fois touché. Maintenant elle se joue à CHAQUE fois qu'elle arrive sur « Mon site » (arrive), et elle se pose sur le look laissé devant.
@@ -153,7 +153,9 @@
       arrete();   /* rattrapée en plein mouvement : elle reste où elle est, sous le doigt */
       G = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: p, h: [[e.timeStamp, e.clientX]], sens: 0, c: e.target.closest(".sf-c"), bouge: Math.abs(v) > .6 }; deck.dataset.repos = "0"; });
     deck.addEventListener("pointermove", e => { if (!G || e.pointerId !== G.id) return; const dx = e.clientX - G.x0, dy = e.clientY - G.y0;
-      if (!G.sens) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; G.sens = Math.abs(dx) >= Math.abs(dy) ? 1 : 2;
+      if (!G.sens) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (o.cote) { G.loin = true; if (Math.abs(dx) < 8) return; G.sens = 1; }   /* 23/12 : cet écran ne monte ni ne descend → un geste de travers fait glisser aussi */
+        else G.sens = Math.abs(dx) >= Math.abs(dy) ? 1 : 2;
         if (G.sens === 1) { try { deck.setPointerCapture(G.id); } catch (x) {} G.x0 = e.clientX; G.p0 = p; G.h = []; } }   /* pas de saut au départ : on compte à partir d'ici */
       if (G.sens !== 1) return;
       p = G.p0 - (e.clientX - G.x0) / pas; G.h.push([e.timeStamp, e.clientX]); if (G.h.length > 6) G.h.shift(); pose(); });
@@ -163,7 +165,7 @@
         /* là où le geste allait (comme un défilement qui ralentit), puis le look le plus proche ; 2 looks au plus par geste */
         const but = borne(Math.round(p + vl * .17), Math.round(g.p0) - 2, Math.round(g.p0) + 2);
         anime(but, vl, doux.matches ? .3 : .42, doux.matches ? 1 : .82); return; }
-      if (g.sens === 0 && !g.bouge && g.c && e.type === "pointerup") { const d = Math.round(tour(+g.c.dataset.i - p));
+      if (g.sens === 0 && !g.loin && !g.bouge && g.c && e.type === "pointerup") { const d = Math.round(tour(+g.c.dataset.i - p));
         if (d) anime(Math.round(p) + d, 0, .45, 1);   /* un look de côté : il vient devant, sans rebond (elle n'a rien lancé) */
         else o.va(R, L[o.ici]); return; }   /* celui de devant : on y va */
       anime(Math.round(p), 0, .4, 1); };
@@ -212,6 +214,12 @@ html #E .po.sf.sf-sombre .sd-p,html #E .po.sf.sf-sombre .st-sous{color:rgba(255,
 html #E .sf .po-btn.nacre{transition:background-color .35s ease,color .35s ease,transform .12s cubic-bezier(.23,1,.32,1);box-shadow:0 14px 28px -14px rgba(20,24,50,.55)}
 html #E .sf.sf-sombre .po-btn.nacre{background:#fff;color:#1C2B4B}
 html #E .sf .po-bas{padding-top:16px}
+/* 23/12 (Marie : « je veux pas que ça glisse en haut et en bas ce truc […] quand elle swipe, c'est plus stylé ») : « Ton site va faire des jalouses. » ne glisse
+   QUE sur les côtés. Avant : actualise.js rend chaque écran défilable d'1 px (le rebond de l'iPhone, voulu ailleurs), et la rangée laissait le doigt faire monter
+   la page (pan-y). Ici tout tient dans l'écran : rien à faire défiler, donc ni rebond ni page qui monte. Seulement cet écran-là : son site en grand (.sv) a une suite dessous. */
+html #E .vue:has(>.sd-bienv.sf){overflow:hidden;overscroll-behavior:none;touch-action:none}
+html #E .vue:has(>.sd-bienv.sf)::before{content:none}
+html #E .sd-bienv.sf,html #E .sd-bienv.sf *,html #E .sd-bienv.sf .sf-deck{touch-action:none}
 /* la rangée */
 html #E .sf .sd-scene{margin:14px -22px 0;width:auto;align-self:stretch;align-items:stretch}
 html #E .sf .sf-deck{position:relative;flex:1;min-width:0;height:100%;perspective:1100px;perspective-origin:50% 50%;touch-action:pan-y;cursor:grab;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;opacity:0;transition:opacity .4s ease}
