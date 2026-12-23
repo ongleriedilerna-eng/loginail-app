@@ -572,6 +572,7 @@ function feuilleRdv(id) {
     ${t ? `<div class="ronds"><button data-href="tel:${esc(t)}" aria-label="Appeler">${I.tel}</button><button data-href="sms:${esc(t)}" aria-label="Message">${I.msg}</button></div>` : ""}</div>
     ${r.source === "en_ligne" ? `<div class="sous" style="text-align:left;margin:10px 0 0">Réservé en ligne${window.LOGI_ACOMPTE && LOGI_ACOMPTE.paypal && LOGI_ACOMPTE.paypal(r) ? " · acompte par PayPal" : r.acompte && !r.acompte_etat ? " · acompte de " + euros(r.acompte) + (r.acompte_paye ? " payé" : " (à régler au salon)") : ""}</div>${window.LOGI_ACOMPTE ? LOGI_ACOMPTE.fiche(r) : ""}` : ""}
     ${CAISSE() && r.cliente_id && r.statut !== "annule" && r.statut !== "absente" ? (ticketDe(r) ? `<div class="sous" style="text-align:left;margin:12px 0 0">Encaissé ✓ · ticket n° ${esc(ticketDe(r).numero)}</div><button class="btn clair" data-a="qr-voir" data-t="${ticketDe(r).id}" style="margin-top:10px">Revoir son ticket</button>`
+      : exempleEncaisse(r) ? `<div class="sous" style="text-align:left;margin:12px 0 0">Encaissé ✓<br>Cliente d’exemple : rien n’est compté dans ta caisse.</div>`
       : `<button class="btn" data-a="encaisser" data-id="${r.id}" style="margin-top:16px">Encaisser${prixBouge(r) ? "" : " · " + euros(resteDe(r))}</button>`) : ""}
     ${r.statut === "prevu" ? `<button class="btn${CAISSE() && r.cliente_id ? " clair" : ""}" data-a="statut" data-s="fini" data-id="${r.id}" style="margin-top:${CAISSE() && r.cliente_id ? 8 : 16}px">C’est fini</button>
     <div class="petits"><button data-a="decaler" data-id="${r.id}">Décaler</button><button data-a="statut" data-s="absente" data-id="${r.id}">Absence</button><button data-a="statut" data-s="annule" data-id="${r.id}">Annuler ${r.cliente_id ? "son" : "le"} rendez-vous</button></div>`
@@ -712,6 +713,9 @@ const NOM_MOYEN = { especes: "espèces", carte: "carte", virement: "virement", e
 const nomMoyenT = t => t.details?.paye_par?.par === "lien" ? (t.details.paye_par.nom || "mon lien") : (NOM_MOYEN[t.moyen] || "");
 const CAISSE = () => S.profil.caisse_active !== false;
 const ticketDe = r => (S.tickets || []).find(t => t.rendez_vous_id === r.id) || TK_VIEUX[r.id];   /* 23/12 (G3) : aussi le ticket d'un vieux rendez-vous */
+/* 23/12 : le rendez-vous d'une « Cliente d'exemple » (modules/exemples.js) n'a jamais de ticket ; « encaissé » pour de faux = noté dans ce téléphone seulement */
+const rdvExemple = r => !!r && (r.exemple === true || String(r.id).indexOf("exemple-") === 0);
+const exempleEncaisse = r => rdvExemple(r) && !!(window.__exempleEncaisse && __exempleEncaisse(r.id));
 const resteDe = r => Math.max(0, (+r.prix || 0) - (r.acompte_paye ? +r.acompte || 0 : 0));
 const duMois = () => { const m = new Date(); return (S.tickets || []).filter(t => { const d = new Date(t.cree_le); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }); };
 /* 09/12 (D241, idée de Marie : « une fille qui commence l'appli au milieu du mois ») : « Déjà encaissé avant Loginail ».
@@ -750,14 +754,15 @@ document.addEventListener("click", e => { const b = e.target.closest?.("[data-kp
   i.value = b.dataset.kp === "depart" ? String(prixDe(K.r.prix) ?? "").replace(".", ",") : String(Math.round(((finalDe() || 0) + +b.dataset.kp) * 100) / 100).replace(".", ",");
   majFinal(); }, true);
 function feuilleEncaisser(id) {
-  const r = S.rdv.find(x => x.id === id); if (!r) return; K = { r, moyen: "especes", envoi: "qr", cc: window.__ccEnc ? __ccEnc.pre() : null };
+  const r = S.rdv.find(x => x.id === id); if (!r) return; const ex = rdvExemple(r);   /* une cliente d'exemple : jamais de vraie carte cadeau dessus */
+  K = { r, moyen: "especes", envoi: "qr", cc: window.__ccEnc && !ex ? __ccEnc.pre() : null };
   const reste = resteDe(r), d = new Date(r.debut), lg = legal();
   ouvre(`<h3>Encaisser</h3><div class="sous">${esc(nomRdv(r))} · ${esc(titreRdv(r))}</div>
     <div class="lab2" style="text-align:center"><label for="k-prix">Prix final</label></div>
     <div class="k-final"><input id="k-prix" inputmode="decimal" autocomplete="off" value="${String(prixDe(r.prix) ?? "").replace(".", ",")}" placeholder="0"><span>€</span></div>
     <div class="k-plus">${[5, 10, 15].map(n => `<button type="button" data-kp="${n}">+ ${n} €</button>`).join("")}${prixDe(r.prix) == null ? "" : '<button type="button" data-kp="depart">Prix de départ</button>'}</div>
     ${r.acompte_paye && +r.acompte ? `<div class="k-reste"><span>Acompte déjà payé : ${euros(+r.acompte)}</span><span>Reste : <b data-k-reste>${ecritEuros(reste)}</b></span></div>` : ""}
-    <div id="k-cc">${window.__ccEnc ? __ccEnc.ligne(r) : ""}</div>
+    ${ex ? "" : `<div id="k-cc">${window.__ccEnc ? __ccEnc.ligne(r) : ""}</div>`}
     <div class="lab2" style="text-align:center">Elle paie</div><div class="pc-g" style="justify-content:center">${MOYENS.map(m => `<button class="chip${m[0] === "especes" ? " on" : ""}" data-km="${m[0]}">${m[1]}</button>`).join("")}</div>
     <div class="lab2">Son ticket <button data-a="voir-ticket" style="float:right;border:0;background:none;font:inherit;font-size:11px;letter-spacing:0;text-transform:none;text-decoration:underline;cursor:pointer;color:var(--noir)">Voir son ticket ›</button></div>
     <div class="nt-papier" id="k-pap" hidden><div class="nt-h"><div><b>${esc(lg.salon)}</b><span>${esc(lg.adresse)}</span></div><div class="nt-n">Ticket n° (à l’encaissement)<span>${d.toLocaleDateString("fr-FR")}</span></div></div>
@@ -765,7 +770,7 @@ function feuilleEncaisser(id) {
       ${r.acompte_paye && +r.acompte ? `<div class="nt-l nt-g"><span>Acompte déjà payé</span><b>− ${euros(+r.acompte)}</b></div>` : ""}<div class="nt-l nt-g"><span>Payé au salon</span><b data-k-reste>${ecritEuros(reste)}</b></div>
       <div class="nt-pied">${lg.tvaNon ? "TVA non applicable, art. 293 B du CGI · " : ""}${lg.siret ? "SIRET " + esc(lg.siret) : '<span style="color:#A04A4A">SIRET à compléter dans Mon site</span>'}</div></div>
     <button class="btn" data-a="encaisser-ok" style="margin-top:16px">${prixDe(r.prix) == null ? "Écris le prix final" : "Encaisser " + ecritEuros(reste)}</button>
-    <div style="text-align:center;font-size:12.5px;color:var(--v-doux,#776D64);margin-top:10px;line-height:1.45">Ensuite, un scan du QR code, et le ticket arrive sur le téléphone.</div>`);
+    <div style="text-align:center;font-size:12.5px;color:var(--v-doux,#776D64);margin-top:10px;line-height:1.45">${ex ? "C’est une cliente d’exemple : essaie, rien n’est compté." : "Ensuite, un scan du QR code, et le ticket arrive sur le téléphone."}</div>`);
   if (K.cc) majFinal();
 }
 /* 04/12 (T-47) : encaisser sans laisser l'argent « dans le vide ». Le serveur ne sait pas encore tout faire d'un coup (proposition :
@@ -825,8 +830,26 @@ async function encaisser(total) {
   const moi = ENC_COURS[r.id] = { t: Date.now() };
   try { return await encaisseVrai(k, r, total); } finally { if (ENC_COURS[r.id] === moi) delete ENC_COURS[r.id]; }
 }
+/* 23/12 (Marie : « Corrige-le ») : « Encaisser » sur le rendez-vous d'une « Cliente d'exemple » répondait « Pas de réseau » : l'appli
+   demandait au serveur le ticket d'un rendez-vous qui n'existe que dans ce téléphone. Une cliente d'exemple s'encaisse POUR DE FAUX :
+   la nouvelle pro voit le geste jusqu'au bout (« 55 € encaissés ») et lit que rien n'est compté.
+   Rien ne part au serveur : ni ticket, ni numéro de ticket, ni carte cadeau, ni e-mail ; rien dans « Ma caisse », le bilan ou l'URSSAF.
+   Le rendez-vous prend son prix final et passe à « fini » : gardé dans ce téléphone, comme tout changement sur un exemple. */
+async function encaisseExemple(r, total) {
+  const maj = {}; if (prixDe(r.prix) !== total || r._neuf) { maj.prix = total; if (r._neuf) maj.titre = r.titre; } if (r.statut === "prevu") maj.statut = "fini";
+  if (Object.keys(maj).length) {
+    let f; try { f = await sb.from("rendez_vous").update(maj).eq("id", r.id).select("id"); } catch (e) { f = { data: null, error: e }; }
+    if (!f || f.error || !(f.data || []).length) return oups((f && f.error) || new Error("exemple"));
+    if ("prix" in maj) { delete r._neuf; r._d109 = null; } Object.assign(r, maj);
+  }
+  if (window.__exempleEncaisse) __exempleEncaisse(r.id, true);
+  try { await chargeSemaine(); } catch (e) { console.warn(e); } chargeVisites(); rendu();
+  montreQR({ exemple: true, total }, true);
+  return null;
+}
 /* rend le ticket quand il existe (écrit ou repris), rien sinon (elle a lu pourquoi) */
 async function encaisseVrai(k, r, total) {
+  if (rdvExemple(r)) return encaisseExemple(r, total);
   const reste = aPayer(r, total), lg = legal(), d = new Date(r.debut); let cc = ccDe(r, total);
   /* 1) ce rendez-vous a déjà un ticket (peu importe quand, peu importe l'appareil) ? on le reprend */
   const dej = await ticketDuRdv(r.id);
@@ -870,7 +893,7 @@ async function encaisseVrai(k, r, total) {
    (« Le ticket, si besoin »). Maintenant, juste après un encaissement : un rond qui se gonfle, une coche qui se dessine, « 45 € encaissés ».
    Revoir un vieux ticket (qr-voir) : la fenêtre d'avant, sans fête. Pas de vibration (Marie, 02/12). Réduire les animations : tout est déjà posé. */
 function montreQR(t, fete) {
-  let svg = ""; try { const q = qrcode(0, "M"); q.addData(TICKET_URL(t.id)); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) {}
+  let svg = ""; if (!t.exemple) try { const q = qrcode(0, "M"); q.addData(TICKET_URL(t.id)); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) {}
   if (fete && !document.getElementById("enc-fete-st")) { const st = document.createElement("style"); st.id = "enc-fete-st";
     st.textContent = `.enc-fete{text-align:center;padding:4px 0 2px}
 .enc-rond{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:var(--acc,#2F4C7A);display:grid;place-items:center;animation:encRond .55s linear(0,.058,.193,.358,.523,.67,.791,.884,.951,.995,1.021,1.034,1.038,1.037,1.032,1.025,1.019,1.013,1.008,1.005,1.002,1) both}
@@ -882,11 +905,11 @@ function montreQR(t, fete) {
 @media (prefers-reduced-motion:reduce){.enc-rond,.enc-somme{animation:none}.enc-rond path{stroke-dashoffset:0;animation:none}}`;
     document.head.appendChild(st); }
   const haut = fete
-    ? `<div class="enc-fete" role="status"><div class="enc-rond" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><p class="enc-somme">${euros(+t.total || 0)} encaissés</p></div><div class="sous">Le ticket, si elle le veut : un scan avec l’appareil photo de son téléphone.</div>`
+    ? `<div class="enc-fete" role="status"><div class="enc-rond" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><p class="enc-somme">${euros(+t.total || 0)} encaissés</p></div><div class="sous">${t.exemple ? "C’est une cliente d’exemple : rien n’est compté dans ta caisse.<br>Avec une vraie cliente, le QR code de son ticket s’affiche ici." : "Le ticket, si elle le veut : un scan avec l’appareil photo de son téléphone."}</div>`
     : `<h3>Le ticket, si besoin</h3><div class="sous">Un scan avec l’appareil photo du téléphone, et le ticket est gardé.<br>Pas besoin de ticket ? Touche « C’est bon ».</div>`;
   ouvre(`${haut}
-    <div style="width:${fete ? 190 : 220}px;margin:6px auto 18px;background:#fff;border-radius:18px;padding:12px">${svg}</div>
-    <button class="btn" data-a="fermer">${fete ? "C’est bon" : "C’est bon, encaissé ✓"}</button>`);
+    ${t.exemple ? "" : `<div style="width:${fete ? 190 : 220}px;margin:6px auto 18px;background:#fff;border-radius:18px;padding:12px">${svg}</div>`}
+    <button class="btn" data-a="fermer"${t.exemple ? ' style="margin-top:18px"' : ""}>${fete ? "C’est bon" : "C’est bon, encaissé ✓"}</button>`);
 }
 function feuilleCaisse() {
   const m = new Date(), L = duMois();

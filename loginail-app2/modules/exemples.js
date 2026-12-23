@@ -26,6 +26,10 @@
     if (!window.SB_DEMO) { const o = lit(); o.fini = 1; ecrit(o); try { sb.auth.updateUser({ data: { exemples_finis: true } }).catch(() => {}); } catch (e) {} }
     ["clientes", "rdv", "tous"].forEach(k => { if (S[k]) S[k] = S[k].filter(x => !x.exemple); }); }
   window.exemplesActifs = () => actif();
+  /* 23/12 : « Encaisser » sur un exemple se fait pour de faux (app2.js, encaisseExemple). On retient seulement, dans ce téléphone, que cet
+     exemple a été « encaissé » : sa fiche dit « Encaissé ✓ ». Ce n'est pas un ticket : rien dans la caisse, le bilan ni l'URSSAF. */
+  window.__exempleEncaisse = (id, oui) => { if (!est(id)) return false; const o = lit(); if (oui === undefined) return !!(o.enc && o.enc[id]);
+    o.enc = o.enc || {}; if (oui) o.enc[id] = 1; else delete o.enc[id]; ecrit(o); return !!oui; };
 
   /* ---------- les exemples ---------- */
   /* 19/12 soir (Marie : « que ça s'affiche dès 8 h, elle voit les 3 d'un coup ») : 9 h, 10 h 45, 13 h 30 (le Planning s'ouvre à 8 h, fix-planning.js) */
@@ -146,7 +150,10 @@
       if (c.table === "clientes" && (c.op === "insert" || c.op === "upsert") && r && !r.error) finit();
       return r; }
     /* une lecture */
-    if (c.table === "tickets") return reel();
+    /* 23/12 (Marie : « Corrige-le ») : un exemple n'a jamais de ticket, on ne le demande donc pas au serveur. Avant, « le ticket du
+       rendez-vous exemple-r1 ? » partait quand même : le serveur refusait ce numéro (ce n'en est pas un), « Encaisser » répondait
+       « Pas de réseau » et « Supprimer le rendez-vous » « Oups, ça n'a pas marché ». */
+    if (c.table === "tickets") return c.ex.length && !c.reel ? rep([], c) : reel();
     const base = () => c.table === "clientes" ? clientes() : rdvs();
     if (c.ex.length && !c.reel) return rep(trie(base().filter(r => passe(r, c.f)), c.ordre), c);
     const r = await reel();
