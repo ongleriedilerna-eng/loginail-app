@@ -37,7 +37,8 @@
     { k: "ho", ico: "horloge", titre: "Tes horaires", phrase: "Tes jours et tes heures. Tes clientes réservent seulement dedans.", bouton: "Mettre mes horaires", encore: "Les changer",
       voix: "Maintenant, tes horaires.", dit: "Tes jours et tes heures.<br>Tes clientes ne réservent que dedans.", bravo: ["Parfait.", "On ramène tes clientes ?"] },
     { k: "cl", ico: "clientes", titre: "Tes clientes", phrase: "Depuis ton téléphone, un fichier ou à la main. Rien à retaper.", bouton: "Ajouter mes clientes", pas: "pas1", encore: "En ajouter d’autres",
-      voix: "On ramène tes clientes.", dit: "Depuis ton téléphone, un fichier ou à la main. Tu ne retapes rien.", bravo: ["Elles sont là.", "Plus qu’une étape : tes rendez-vous déjà prévus."] },
+      voix: "On ramène tes clientes.", dit: "Depuis ton téléphone, un fichier ou à la main. Tu ne retapes rien.", bravo: ["Elles sont là.", "Plus qu’une étape : tes rendez-vous déjà prévus."],
+      une: ["Une seule cliente ?", "OK, on a compris : t’as eu la flemme.<br>T’inquiète, tu mettras les autres plus tard."] },   /* 23/12 (Marie : « elles sont là, mais c'est quand il y en a plusieurs […] on a compris que t'as eu la flemme ») : une seule = ce mot-là */
     { k: "rdv", ico: "agenda", titre: "Tes rendez-vous déjà prévus", phrase: "Écris-les ou dicte-les. Les rappels SMS partiront tout seuls.", bouton: "Ajouter mes rendez-vous", pas: "pas2", encore: "En ajouter d’autres",
       voix: "Et tes rendez-vous déjà prévus.", dit: "Écris-les ou dicte-les.<br>Les rappels SMS partiront tout seuls.", bravo: ["Tout y est.", "Ton planning est à jour."] }];
   window.__ppEtapes = ETAPES;
@@ -234,7 +235,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     if (i === FIN) return `<div class="ppg-p fin" data-i="${FIN}"><div class="ppg-c"><div class="ppg-ico">${SV(IC.coche, 38, 2.2)}</div><h2>À toi de jouer, patronne.</h2><p>On te laisse gérer ton salon.<span class="ppg-ligne">Rappels, fidélité, caisse : le reste se règle dans <b>Réglages</b>, quand tu veux.</span></p>${window.__stripeQuoi ? __stripeQuoi.lien("Les acomptes, comment ça marche ?") : ""}</div><div class="ppg-b"><button class="ppg-g" data-ppg="fini">C’est parti</button><button class="ppg-2" data-ppg="reglages">Voir mes réglages</button></div></div>`;
     const e = ETAPES[i], L = liste(i), ok = fait(i) && (L.length || e.k === "pr");
     /* 21/12 (D384, Marie : « on a l'impression qu'on n'est plus là ») : pas encore fait = on lui parle (voix, dit) ; elle vient d'ajouter = on lui répond (bravo) ; passé sans rien = le titre simple */
-    const [T1, T2] = ok && L.length && e.bravo ? e.bravo : ok || (fait(i) && e.pas) ? [e.titre, e.phrase] : [e.voix || e.titre, e.dit || e.phrase];
+    const [T1, T2] = ok && L.length && e.bravo ? (e.une && vraiesCli().length === 1 ? e.une : e.bravo) : ok || (fait(i) && e.pas) ? [e.titre, e.phrase] : [e.voix || e.titre, e.dit || e.phrase];
     return `<div class="ppg-p" data-i="${i}" data-sig="${esc(sig(i))}"><div class="ppg-c"><div class="ppg-ico">${SV(IC[e.ico], 34)}</div><div class="ppg-n">Étape ${i + 1} sur ${FIN}</div><h2>${T1}</h2><p>${T2}</p>
       <div class="ppg-l">${L.map(x => `<div class="ppg-li"><span class="ok">${SV(IC.coche, 15, 2.6)}</span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></div>`).join("")}</div></div>
       <div class="ppg-b">${ok || (fait(i) && e.pas) ? `<button class="ppg-g" data-ppg="suite">Continuer</button><button class="ppg-2" data-ppg="ouvre">${e.encore}</button>`

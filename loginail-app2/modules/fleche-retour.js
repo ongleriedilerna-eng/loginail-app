@@ -33,6 +33,7 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
     if (!f) return "";
     const h = f.querySelector("h1,h2,h3,.fi-nom");
     const t = (h ? h.textContent : "").trim().replace(/\s+/g, " ").slice(0, 60);
+    if (f.querySelector("[data-cs-ong]")) return "Mes prestations|liste";   /* 23/12 : après « Enregistrer » ou « Supprimer », la liste revient sous le nom « Prestations et prix » : c'est la même fenêtre, pas une nouvelle par-dessus la fiche */
     if (f.querySelector(":scope>.fi-sw")) return t + "|fiche";
     /* 16/12 : un rendez-vous = son nom ET son numéro. Avant, deux rendez-vous de la même cliente avaient la même signature :
        Planning → un rendez-vous → son nom → « Ses visites » → une autre visite = « on revient au 1er » → plus de flèche */
