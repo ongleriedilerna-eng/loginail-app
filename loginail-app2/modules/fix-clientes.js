@@ -163,6 +163,9 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
   addEventListener("click", e => {
     const a = e.target.closest && e.target.closest('[data-dt="paye"]'); if (!a || !window.__notes) return;
     const c = (S.clientes || []).find(x => x.id === a.dataset.c); if (!c) return; const i = +a.dataset.i, l0 = window.__notes.lit(c).d || [], x = l0[i]; if (!x) return;
+    /* 23/12 (tour complet, G4) : avec la caisse, « Payé » ouvre « Payé comment ? » et écrit un ticket (dettes.js). Pas de barre « Annuler » :
+       elle remettrait la dette alors que le ticket reste dans la caisse. */
+    try { if (window.__sommePayeeParLaCaisse && window.__sommePayeeParLaCaisse(c)) return; } catch (x0) {}
     const garde = JSON.parse(JSON.stringify(x)), n0 = l0.length, t0 = Date.now();
     const att = setInterval(() => { const n = (window.__notes.lit(c).d || []).length; if (n >= n0 && Date.now() - t0 < 4000) return; clearInterval(att); if (n >= n0) return;
       E.querySelectorAll(".fx-annul").forEach(z => z.remove()); const t = E.querySelector(".toast"); if (t) t.classList.remove("on");

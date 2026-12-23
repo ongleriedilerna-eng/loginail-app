@@ -114,6 +114,10 @@ html body #E#E .fc .btn[data-dt="ok"]:active{transform:scale(.97);box-shadow:0 3
   const caisseOn = () => { try { return typeof CAISSE === "function" && !!CAISSE(); } catch (e) { return false; } };
   /* une « Cliente d'exemple » (exemples.js) n'existe que dans l'appli : rien d'elle n'entre dans la caisse. Sa somme due s'efface comme avant, sans ticket. */
   const vraie = c => !!c && !c.exemple && String(c.id).indexOf("exemple-") !== 0;
+  /* fix-clientes.js : sa barre « Camille t'a payé 25 € ✓ · Annuler » ne vaut que quand « Payé » efface la somme tout de suite (caisse éteinte,
+     cliente d'exemple). Avec la caisse, un ticket est écrit : on ne l'annule pas en remettant la dette (au prochain « Payé », elle ferait un 2e ticket).
+     C'est la fenêtre « Payé comment ? » qui sert de confirmation : la barre ne doit pas sortir. */
+  window.__sommePayeeParLaCaisse = c => caisseOn() && vraie(c);
   const numInterne = () => (typeof numeroSecret === "function" ? numeroSecret() : null);   /* tiré au hasard, jamais devinable (app2.js) */
   /* « Par mon lien » (lien-paiement.js, D315) : le serveur n'accepte que 4 façons de payer (espèces, carte, virement, en ligne).
      Comme pour « Encaisser », le ticket est « en_ligne » + details.paye_par (le nom du lien : PayPal, Lydia…) : c'est ce que lisent
