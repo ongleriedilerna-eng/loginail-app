@@ -374,7 +374,10 @@ body>.cl-gen{position:fixed}
   const mesure = p => { const ph = p.ph, v = p.cadre; if (!v || !ph.clientWidth) return; const k = ph.clientWidth / 393; v.style.height = Math.round(ph.clientHeight / k) + "px"; v.style.transform = `scale(${k})`; };
   const jette = () => { const p = prep; prep = null; if (!p) return; p.attend.splice(0).forEach(fn => fn(null)); if (p.cadre) { try { p.cadre.src = "about:blank"; } catch (e) {} } p.voile.remove(); };
   /* (re)charge son site dans la fenêtre : n = un look tout prêt posé dessus ; br = son site à montrer (un de ses looks) */
-  const charge = (n = "", br = null, montre = n) => { const p = prep;
+  /* 23/12 (Marie : « quand je clique sur un look, ça met mon site au lieu de direct me le mettre lui ») : la fabrique des petites images et cette fenêtre
+     passent par la MÊME mémoire de loginail.fr ; chargées en même temps, l'une lisait le site de l'autre. Une seule à la fois : la fabrique s'arrête
+     (ce qu'elle faisait reste à faire, elle reprend après). */
+  const charge = (n = "", br = null, montre = n) => { const p = prep; genFin();
     if (p.cadre) { try { p.cadre.src = "about:blank"; } catch (e) {} p.cadre.remove(); }
     p.br = br || sansNous(lit()); p.moi = !!br; p.cle = cleSite(); p.montre = montre; p.vivant = false; p.rate = false; p.change = false; p.demande = 0; p.t0 = performance.now();
     p.ph.classList.remove("ok", "rate"); p.ph.style.backgroundImage = "";
@@ -396,7 +399,15 @@ body>.cl-gen{position:fixed}
     if (p.change && p.vivant && !p.moi && o.k !== "moi") { p.demande = ++demandes; p.montre = want; p.vivant = false; p.t0 = performance.now(); ecrire(p, { loginail: "look-montre", n: want, id: p.demande }); return false; }
     if (o.k === "moi") charge("", sansNous(pose(lit(), x.s)), want); else charge(want);
     return false; };
-  const devoile = p => { p.cadre.classList.add("vu"); p.ph.classList.add("ok");
+  /* 23/12 : le look touché est là TOUT DE SUITE : son image de la rangée (la même, déjà dans le téléphone), en attendant qu'il bouge */
+  const imageDirecte = (p, k) => { p.ph.querySelectorAll(".cl-direct").forEach(v => v.remove()); const e = images.get(QUI() + "|" + k), l = p.ph.clientWidth / 393; if (!l) return;
+    /* son image n'est pas encore fabriquée : le modèle du look (looks-modeles.js), avec sa photo et son nom */
+    if (!e) { const M = window.__modele, h = M && k.startsWith("pret:") ? M.html(k.slice(5), lit(), { h: Math.ceil(p.ph.clientHeight / l) }) : ""; if (!h) return;
+      p.cadre.insertAdjacentHTML("beforebegin", h); const m = p.cadre.previousElementSibling; m.classList.add("cl-direct"); m.style.setProperty("--mo-z", l.toFixed(4)); m.style.cssText += ";z-index:1;width:393px;height:var(--mo-h);border-radius:0;background:var(--mo-c)";   /* « .ph div » (index.html) l'aplatissait */
+      m.querySelectorAll(".mo-tx").forEach(x => { x.style.cssText += ";height:auto;width:353px;border-radius:24px;background:var(--mo-c)"; }); M.regle(m); return; }
+    const v = document.createElement("iframe"); v.className = "viv cl-direct"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.title = "Aperçu"; v.setAttribute("sandbox", "allow-same-origin");
+    v.style.height = Math.round(p.ph.clientHeight / l) + "px"; v.style.transform = `scale(${l})`; v.onload = () => v.classList.add("vu"); v.srcdoc = e.html; p.ph.insertBefore(v, p.cadre); };
+  const devoile = p => { p.cadre.classList.add("vu"); p.ph.classList.add("ok"); setTimeout(() => { if (p.cadre.classList.contains("vu")) p.ph.querySelectorAll(".cl-direct").forEach(v => v.remove()); }, 400);
     if (ap && ap.p === p) { const ms = Math.round(performance.now() - ap.t0); window.__lookTemps.push({ look: ap.o.n || ap.nom || "", ms, pret: !!ap.deja });
       if (TEMPS) { p.ph.querySelectorAll(".tps").forEach(s => s.remove()); const s = document.createElement("span"); s.className = "tps"; s.textContent = "Arrivé en " + (ms / 1000).toFixed(1).replace(".", ",") + " s"; p.ph.appendChild(s); } } };
   addEventListener("message", m => {
@@ -480,7 +491,7 @@ body>.cl-gen{position:fixed}
     const a = { o, x, nom, p, u, t0: performance.now() };
     p.ph.style.backgroundImage = "";
     a.deja = montre(p, o.k === "sur" ? "" : o.k === "pret" ? o.n : "moi:" + x.id, o, x);
-    mesure(p);
+    mesure(p); if (a.deja) p.ph.querySelectorAll(".cl-direct").forEach(v => v.remove()); else imageDirecte(p, o.k === "sur" ? "sur" : o.k === "pret" ? "pret:" + o.n : "moi:" + x.id);
     if (p.vivant) ecrire(p, { loginail: "look-pause", on: false });
     a.fen = fenetre("cl-ap", apres, { voile: p.voile, avant, garde: true, label: nom, fin: () => { if (ap === a) ap = null; if (p.vivant) ecrire(p, { loginail: "look-pause", on: true }); propre(a); if (a.renomme) redessine(); setTimeout(planifie, 600); } });
     ap = a;
@@ -575,7 +586,7 @@ body>.cl-gen{position:fixed}
     const e = neuf ? { d: {}, looks: [], caches: [], non: {}, nom: "", base: "", pret: false } : etat(), site = sansNous(neuf || lit()), hs = empreinte(site), q = QUI() + "|"; besoins = [];
     const veut = (k, cle, sorte, n, br) => { const x = images.get(q + k); if (!x || x.cle !== cle) besoins.push({ k, cle, sorte, n, br }); };
     veut("sur", hs, "sur", "", site);
-    e.looks.forEach(x => { const br = sansNous(pose(lit(), x.s)); veut("moi:" + x.id, empreinte(br), "moi", "", br); });
+    e.looks.forEach(x => { const br = sansNous(pose(lit(), x.s)); veut("moi:" + x.id, "2312|" + empreinte(br), "moi", "", br); });   /* 2312 : refaites une fois (avant, certaines montraient son site d'aujourd'hui à la place du look) */
     prets(e).forEach(n => veut("pret:" + n, hs + "|" + n, "pret", n, site));
     /* le ménage : les images des looks qu'elle n'a plus */
     const bons = new Set(["sur", ...e.looks.map(x => "moi:" + x.id), ...FETES.map(f => "pret:" + f.n), ...MARIE.map(n => "pret:" + n)]);
@@ -609,7 +620,7 @@ body>.cl-gen{position:fixed}
     document.querySelectorAll('.cl-look .cl-t .im').forEach(im => { const c = im.closest(".cl-t").dataset.cl; if ((c === "sur" || c === "moi" || c === "pret") && visible(im)) poseImage(im); });
     if (gen && !gen.cadre.isConnected) genFin();   /* son écran est parti avec lui : on ne l'attend pas */
     /* 2) celles qui manquent : fabriquées une par une, seulement sur Mon site, jamais sous son doigt ni pendant l'aperçu ou Personnaliser */
-    if ((gen && gen.b) || ap || modif || doigt || enCharge()) return;
+    if ((gen && gen.b) || ap || modif || doigt || enCharge() || document.querySelector(".ms2-grand")) return;
     /* 22/12 : aussi l'image de SON look (elle seule) quand l'Accueil ou l'écran « Regarde-moi ça. » l'attend (site-a-toi.js) */
     const surMonSite = !!document.querySelector('.vue.on[data-p="si"] .cl-look, #E .sv-attend-tous'), seulement = !surMonSite && !!document.querySelector("#E .sv-attend-sur"); if (!surMonSite && !seulement) { if (gen) genFin(); return; }
     const calme = performance.now() - dernierGeste; if (calme < 350) { clearTimeout(miniT); miniT = setTimeout(lanceMini, 370 - calme); return; }
@@ -644,7 +655,7 @@ body>.cl-gen{position:fixed}
 
   /* ---------- Modifier / + Nouveau look = Personnaliser (glisse.html), ouvert avec ce look déjà posé ---------- */
   let modif = null;   /* { k: "sur" | "moi" | "pret" | "nouveau", id, t, base, s } */
-  window.__lookBrDepart = () => modif && modif.s ? sansNous(pose(lit(), modif.s)) : null;
+  window.__lookBrDepart = () => { genFin(); return modif && modif.s ? sansNous(pose(lit(), modif.s)) : null; };   /* 23/12 : Personnaliser et « Voir » lisent la même mémoire : la fabrique s'arrête d'abord */
   const personnaliser = (m, s) => { modif = Object.assign({}, m, { s: s || null, garde: lu() });
     const vu = document.querySelector('#E .vue[data-p="si"]') || document.querySelector(".vue.on"); if (!vu) { modif = null; return; }
     const b = document.createElement("button"); b.type = "button"; b.hidden = true; b.dataset.ms2 = "nouveau"; b.dataset.v = "perso"; vu.appendChild(b); b.click(); b.remove(); };
