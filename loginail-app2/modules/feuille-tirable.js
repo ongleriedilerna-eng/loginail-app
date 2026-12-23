@@ -28,7 +28,7 @@
         if ((bord != null && x >= bord) || (Math.abs(x - cible) < .5 && Math.abs(vv) < 8)) { anim = 0; pose(bord != null ? bord : cible); apres(); return; }
         pose(x); anim = requestAnimationFrame(pas); };
       anim = requestAnimationFrame(pas); };
-    const ferme = (vit = 0) => { if (fini) return; G = null; if (o.part) o.part();   /* 23/12 : elle s'en va (l'écran derrière revient avec elle) */
+    const ferme = (vit = 0) => { if (fini) return; G = null; f.classList.add("ft-part"); if (o.part) o.part();   /* 23/12 : elle s'en va (l'écran derrière revient avec elle) */
       if (doux.matches) { cancelAnimationFrame(anim); f.style.transition = "opacity .2s"; f.style.opacity = "0"; if (v) { v.style.transition = "opacity .2s"; v.style.opacity = "0"; } fini = true; setTimeout(enleve, 220); return; }
       if (!f.style.transform) prend();
       ressort(H() + 80, Math.max(vit, 0), enleve, H()); };   /* elle vise un peu plus bas que l'écran : elle sort franchement, sans ralentir au bord */

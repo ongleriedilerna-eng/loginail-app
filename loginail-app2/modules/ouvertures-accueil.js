@@ -6,6 +6,7 @@
      s'efface d'abord (0,1 s), puis la page arrive ; pareil au retour. Jamais deux textes l'un sur l'autre.
    - Loginail Plus (pro.js) : monte du bas aussi, se tire vers le bas avec le pouce (feuille-tirable.js).
    - toutes les fenêtres : le départ attend que la fenêtre soit dessinée (2 images) ; avant, le dessin mangeait le début du mouvement.
+   - Journée finie, Demain, Ta story est prête : l'écran derrière recule et le voile est clair, comme partout (D217) ; En attente : le Planning monte par-dessus l'Accueil.
    mes-dispos.js pose #E.md-monte (Accueil) ou #E.md-place (Planning) avant d'ouvrir. « Réduire les animations » : un simple fondu. */
 (function () {
   if (typeof E === "undefined" || !E) return;
@@ -33,12 +34,22 @@ ${P}.oa-rentre>.vue.on{animation:oa-rentre .22s .09s ease-out backwards}
 ${P}.oa-rentre>.ong>*{animation:oa-page .22s .09s ease-out backwards!important}
 }
 @keyframes oa-page{from{opacity:0}}@keyframes oa-rentre{from{opacity:0}}@keyframes oa-part{to{opacity:0}}
-/* 3 · Loginail Plus monte du bas, l'écran derrière recule (comme D217) */
-html #E:has(>.pw.on:not(.part))>.vue.on{transform:scale(.93) translateY(-6px);border-radius:22px;overflow:hidden}
-html #E:has(>.pw.on:not(.part))>.ong{transform:scale(.93) translateY(-6px)}
-html #E:has(>.pw.on:not(.part))>.voile{opacity:1}
-#E .gi-bande{transition:opacity .2s ease}html #E:has(>.pw.on:not(.part))>.gi-bande{opacity:0!important}
-@media (prefers-reduced-motion:reduce){html #E:has(>.pw.on)>.vue.on,html #E:has(>.pw.on)>.ong{transform:none}}`;
+/* 3 · les fenêtres à part (Loginail Plus, Journée finie / Demain, Ta story est prête) : l'écran derrière recule, voile clair (D217), même courbe */
+html #E:has(>:is(.pw,.ar-f,.pl-f).on:not(.ft-part))>.vue.on{transform:scale(.93) translateY(-6px);border-radius:22px;overflow:hidden;box-shadow:0 18px 44px -18px rgba(28,43,75,.35)}
+html #E:has(>:is(.pw,.ar-f,.pl-f).on:not(.ft-part))>.ong{transform:scale(.93) translateY(-6px)}
+html #E:has(>.pw.on:not(.ft-part))>.voile{opacity:1}
+#E .gi-bande{transition:opacity .2s ease}html #E:has(>:is(.pw,.ar-f,.pl-f).on:not(.ft-part))>.gi-bande{opacity:0!important}
+html body #E>:is(.ar-voile,.pl-voile),#E .oa-voile{background:rgba(246,238,236,.5);-webkit-backdrop-filter:blur(8px) saturate(1.15);backdrop-filter:blur(8px) saturate(1.15)}
+@media (prefers-reduced-transparency:reduce){html body #E>:is(.ar-voile,.pl-voile),#E .oa-voile{background:rgba(246,238,236,.9);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-motion:no-preference){html body #E>:is(.ar-f,.pl-f){transition:transform .45s ${C}}}
+@media (prefers-reduced-motion:reduce){html #E:has(>:is(.pw,.ar-f,.pl-f).on:not(.ft-part))>:is(.vue.on,.ong){transform:none}}
+/* 4 · En attente : la page qui monte (plus bas) */
+#E .oa-copie{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--n9-fond,#EEF3F8)}
+#E .oa-copie>.vue{display:block}#E .oa-copie *{transition:none!important}#E .oa-copie .aj-b{animation:none!important}
+html.v9 body #E#E .oa-copie.oa-rep .vue .v-haut-ag>:is(.tete,.nav-sem){max-height:0!important;opacity:0!important;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important}
+#E .oa-copie.oa-aj :is(.ppg,.dc-in,.k .x-et){display:none!important}#E .oa-copie.oa-aj .vue .pap{padding-bottom:150px!important}
+#E .oa-voile{position:absolute;inset:0;pointer-events:none}
+#E.oa-net .vue[data-p="ag"] *{transition:none!important}`;
   document.head.appendChild(st);
 
   /* le départ attend que la fenêtre soit dessinée : on retient le mouvement 2 images, puis il part de 0 (le bouton touché réagit déjà, lui) */
@@ -48,6 +59,51 @@ html #E:has(>.pw.on:not(.part))>.voile{opacity:1}
     L.forEach(a => a.pause());
     requestAnimationFrame(() => requestAnimationFrame(() => L.forEach(a => { if (a.playState === "paused") a.play(); })));
   };
+  /* ---------- En attente (attente-journee.js) : le Planning monte par-dessus l'Accueil et redescend par le même chemin.
+     Avant : l'Accueil disparaissait d'un coup, puis le haut du Planning se repliait sous les yeux.
+     prepare() : une image de l'écran d'avant, posée dessus le temps que le Planning se dessine ; monte() ; descend(change) : change() remet l'écran d'avant dessous. */
+  const G0 = "scale(.93) translateY(-6px)", num = n => { try { return new DOMMatrixReadOnly(getComputedStyle(n).transform).m42 || 0; } catch (e) { return 0; } };
+  const vueOn = () => E.querySelector(":scope>.vue.on");
+  let PG = null;   /* les mouvements en cours */
+  const finit = () => { if (!PG) return; const p = PG; PG = null; p.A.forEach(a => a.cancel()); p.N.forEach(n => n.remove()); p.V.forEach(v => { v.style.zIndex = v.style.background = ""; }); E.classList.remove("oa-net"); };
+  function image(L, z) {   /* une copie immobile, défilée au même endroit, sans les petits sites (ils se rechargeraient) */
+    const c = document.createElement("div"); c.className = "oa-copie"; c.setAttribute("aria-hidden", "true"); c.inert = true; c.style.zIndex = z;
+    if (E.classList.contains("aj")) c.classList.add("oa-aj"); if (L[0] && L[0].classList.contains("v9-replie")) c.classList.add("oa-rep");   /* son état à elle : le vrai écran change pendant qu'elle part */
+    const def = [];
+    L.filter(Boolean).forEach(n => { const k = n.cloneNode(true); k.querySelectorAll("iframe").forEach(x => { x.removeAttribute("src"); x.removeAttribute("srcdoc"); }); k.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
+      const a = [n, ...n.querySelectorAll("*")], b = [k, ...k.querySelectorAll("*")]; a.forEach((x, i) => { if (x.scrollTop || x.scrollLeft) def.push([b[i], x.scrollTop, x.scrollLeft]); });
+      k.style.transform = "none"; c.append(k); });
+    E.append(c); def.forEach(([x, y, w]) => { x.scrollTop = y; x.scrollLeft = w; }); return c; }
+  const voile = z => { const v = document.createElement("div"); v.className = "oa-voile"; v.style.zIndex = z; E.append(v); return v; };
+  window.__oaPage = {
+    prepare() { finit(); PG = { A: [], N: [image([vueOn(), E.querySelector(":scope>.ong")], 75)], V: [] }; E.classList.add("oa-net"); },
+    annule: finit,
+    monte() {
+      const p = PG, v = vueOn(), b = E.querySelector(":scope>.aj-r"); if (!p || !v) return finit();
+      const c = p.N[0];
+      if (doux.matches) { const a = c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease-out", fill: "forwards" }); p.A.push(a); a.finished.then(() => PG === p && finit(), () => {}); return; }
+      /* le Planning est dessiné sous l'image : on attend 2 images, puis il part du bas, par-dessus */
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (PG !== p) return;
+        const o = { duration: 450, easing: C, fill: "both" }, w = voile(61); p.N.push(w);
+        c.style.zIndex = 60; v.style.zIndex = 62; v.style.background = "var(--n9-fond,#EEF3F8)"; p.V.push(v); if (b) { b.style.zIndex = 63; p.V.push(b); }
+        p.A.push(...[...c.children].map(n => n.animate([{ transform: "none" }, { transform: G0 }], o)), w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "both" }));
+        const M = [v, b].filter(Boolean).map(n => n.animate([{ transform: `translateY(${E.offsetHeight}px)`, borderRadius: "28px 28px 0 0" }, { borderRadius: "28px 28px 0 0", offset: .7 }, { transform: "none", borderRadius: "0px" }], o)); p.A.push(...M);
+        E.classList.remove("oa-net"); M[0].finished.then(() => PG === p && finit(), () => {}); }));
+    },
+    descend(change) {
+      const v = vueOn(), y = v ? num(v) : 0;   /* fermée pendant qu'elle monte : elle repart de là où elle est */
+      if (!v) { finit(); return change(); }
+      const c = image([v, E.querySelector(":scope>.aj-r")], 75); c.style.transform = `translateY(${y}px)`;
+      finit(); change();
+      if (doux.matches) { const a = c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease-out", fill: "forwards" }); PG = { A: [a], N: [c], V: [] }; const p = PG; a.finished.then(() => PG === p && finit(), () => {}); return; }
+      const w = voile(74), p = PG = { A: [], N: [c, w], V: [] };
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (PG !== p) return;
+        const o = { duration: 400, easing: C, fill: "both" }, d = vueOn(), q = E.querySelector(":scope>.ong");
+        p.A.push(...[d, q].filter(Boolean).map(n => n.animate([{ transform: G0 }, { transform: "none" }], o)), w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "both" }));
+        const a = c.animate([{ transform: `translateY(${y}px)` }, { transform: `translateY(${E.offsetHeight + 20}px)` }], o); c.style.borderRadius = "28px 28px 0 0"; p.A.push(a);
+        a.finished.then(() => PG === p && finit(), () => {}); }));
+    } };
+
   const rien = () => E.classList.remove("oa-rentre", "oa-arrive");
   /* fini = quand le mouvement est vraiment fini (pas une minuterie : un téléphone occupé peut prendre du retard) */
   E.addEventListener("animationend", e => { const n = e.animationName;
