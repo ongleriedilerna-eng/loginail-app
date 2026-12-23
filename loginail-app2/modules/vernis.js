@@ -272,9 +272,10 @@
       z.insertAdjacentHTML("beforeend", `<button class="v-rondb plein" data-a="cli-nouv" aria-label="Ajouter une fiche">${svg(IC.plus, 20)}</button>`); te.appendChild(z); }
     [...f.children].filter(x => x.matches('.btn[data-a="cli-nouv"]')).forEach(b => b.remove());
     const lab = f.querySelector("label.cherche"), row = lab && lab.parentElement;
-    if (row) { row.removeAttribute("style"); row.className = "v-cherche"; const tb = row.querySelector('[data-a="tri-menu"]'); if (tb) { tb.removeAttribute("style"); tb.className = "v-rondb" + (S.tri !== "az" ? " plein" : ""); }
+    if (row) { row.removeAttribute("style"); row.className = "v-cherche"; const tb = row.querySelector('[data-a="tri-menu"]'); if (tb) { tb.removeAttribute("style"); tb.className = "v-tri"; }
       }
-    if (g && !S.cherche.trim()) { const v = f.querySelector(".blanche.vide"); if (v) v.outerHTML = `<div class="blanche vide"><b>Personne pour l’instant</b><span>Aucune cliente dans « ${(TRIS.find(x => x[0] === S.tri) || [, ""])[1]} ».</span></div>`; }
+    if (g && !S.cherche.trim()) { const v = f.querySelector(".blanche.vide"); if (v) v.outerHTML = S.tri === "partie" && !S.tous ? `<div class="blanche vide"><b>Un instant…</b><span>Tes visites arrivent.</span></div>`   /* 23/12 : le tri reste d’une ouverture à l’autre ; les visites pas encore lues, on ne dit pas « personne » */
+        : `<div class="blanche vide"><b>Personne pour l’instant</b><span>Aucune cliente dans « ${(TRIS.find(x => x[0] === S.tri) || [, ""])[1]} ».</span></div>`; }
     const carte = f.querySelector(".carte");
     if (carte && S.tri === "az" && !S.cherche.trim()) { const k = carte.previousElementSibling; if (k && k.classList.contains("k")) k.remove();
       const frag = document.createDocumentFragment(); let cur = null;

@@ -140,7 +140,7 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
     const v = E.querySelector('.vue.on[data-p="cl"]');
     if (v) {
       /* C-18 : en petit écran, « Rechercher une c… » coupé → « Rechercher » ; « … prochain rendez-vous le 8 déc. » coupé → la date d'abord */
-      const i = v.querySelector("#cherche"), ph = innerWidth < 360 ? "Rechercher" : "Rechercher un nom"; if (i && i.placeholder !== ph) i.placeholder = ph;
+      const i = v.querySelector("#cherche"), az = S.tri === "az", ph = innerWidth < 360 ? (az ? "Rechercher" : "Nom") : az ? "Rechercher un nom" : "Rechercher";   /* 23/12 : le mot du tri prend de la place */ if (i && i.placeholder !== ph) i.placeholder = ph;
       v.querySelectorAll(".cli[data-cli] .t>span").forEach(sp => { const m = /^(\d+ visites?) · prochain rendez-vous le (.+)$/.exec(sp.textContent); if (m) sp.textContent = `Rendez-vous le ${m[2]}, ${m[1]}`;
         else if (/^Prochain rendez-vous le /.test(sp.textContent)) sp.textContent = sp.textContent.replace(/^Prochain rendez-vous le /, "Rendez-vous le "); });
       /* C-20 : une cliente qui n'a que son Instagram : « @manon.nails_13 », sans parenthèses */
@@ -186,8 +186,9 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
     const tot = (window.__notes.lit(c).d || []).reduce((s, x) => s + (+x.m || 0), 0);
     if (tot > 0) p.insertAdjacentHTML("afterend", `<p>Reste dû : ${(Math.round(tot * 100) % 100 ? tot.toFixed(2).replace(".", ",") : String(Math.round(tot)))} € : c’est effacé aussi.</p>`); }).observe(document.body, { childList: true });
 
-  /* C-14 : le tri choisi ne reste plus pour toujours : à chaque ouverture de l'appli, on repart de « A à Z » (toutes les clientes) */
-  try { S.tri = "az"; } catch (e) {}
+  /* 23/12 (Marie : « même quand je ferme l'appli, je veux que ça reste comme ça ; si je rechange, que ça rechange ») : le tri choisi reste
+     (loginail-tri, lu au démarrage par app2.js). Avant (C-14, 04/12) on repartait de « A à Z » à chaque ouverture. Un tri inconnu → A à Z. */
+  try { if (!TRIS.some(t => t[0] === S.tri)) S.tri = "az"; } catch (e) {}
   let raf = 0;
   new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; try { liste(); passe(); } catch (e) { console.error(e); } }); }).observe(E, { childList: true, subtree: true });
 
