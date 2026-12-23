@@ -15,7 +15,7 @@
 .fc .fiche-t .ronds.rv-ca{display:grid;grid-template-columns:repeat(2,40px);gap:8px;flex:none}.fc .fiche-t .ronds.rv-ca button{width:40px;height:40px}
 `;
   document.head.appendChild(st);
-  const P = () => prestasDispo(), 
+  const P = () => prestasDispo(MD && !document.querySelector(".fc .chips[data-multi]") ? MD.r : null),   /* 23/12 : les prix du jour de CE rendez-vous (tarifs-janvier.js) */
     /* 22/12 (Marie : « j'arrive même pas à trouver nail art ») : « Nail art ×3 » est relu comme « Nail art », 3 ongles. Avant, le nom entier était cherché :
        l'option n'était pas dans « Modifier », et « Enregistrer » l'effaçait du rendez-vous sans rien dire. */
     lisT = r => String(r.titre || (r.prestations && r.prestations.nom) || "").split(" + ").map(s => s.trim()).filter(Boolean).map(s => { if (P().some(p => p.nom === s)) return { nom: s, n: 1 }; const m = s.match(/^(.*?)\s*×\s*(\d+)$/); return m ? { nom: m[1], n: +m[2] || 1, brut: s } : { nom: s, n: 1 }; }),
@@ -65,7 +65,7 @@
   /* 24/11 (Marie, D113) : « Horaire » 10:00 → 11:30 avec − / + (15 min) : une cliente plus lente garde son vrai temps.
      La durée part de la vraie durée du rendez-vous (avant, « Enregistrer » la remettait à celle de la prestation).
      Le + s'arrête au rendez-vous suivant ; changer de prestation remet la durée prévue. */
-  let MD = null;
+  let MD = null; window.__rvEnCours = () => MD && MD.r;
   const PAS = 15, NB = "\u00a0";
   const hl = d => d.getHours() + NB + "h" + (d.getMinutes() ? NB + String(d.getMinutes()).padStart(2, "0") : "");   /* « 15 h 30 », « 17 h » : ne se coupe jamais en deux lignes */
   const colle = t => String(t).replace(/(\d) (h|min)/g, "$1" + NB + "$2").replace(/h (\d)/g, "h" + NB + "$1");
