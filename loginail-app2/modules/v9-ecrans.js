@@ -41,7 +41,7 @@
   const ecrit = sh => { const a = document.activeElement; return !!(a && sh.contains(a) && a.matches("input,textarea,select")); };
   function rafraichit() {
     const k = OUV; setTimeout(() => { const sh = E.querySelector(".fc .v9sh"); if (!sh || sh.dataset.v9sh !== k || ecrit(sh)) return;
-      if (S.onglet === "re" || k === "couleur") VUES.re(); else if (S.onglet === "si") VUES.si();   /* 09/12 : le Nuancier peut aussi être ouvert sur l'Accueil (couleur-1er.js) */
+      if (S.onglet === "re" || k === "couleur" || k === "fid") VUES.re(); else if (S.onglet === "si") VUES.si();   /* 09/12 : le Nuancier peut aussi être ouvert sur l'Accueil (couleur-1er.js) */
       const f = FEN[k], c = E.querySelector(".feuille"), y = c ? c.scrollTop : 0;
       if (f) { sh.innerHTML = `<h3>${f[0]}</h3>${f[1] ? `<p class="v9sh-s">${f[1]}</p>` : ""}${f[2]}`; if (c) c.scrollTop = y; } }, 120);
   }

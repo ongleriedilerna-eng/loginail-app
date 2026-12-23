@@ -966,7 +966,7 @@ E.addEventListener("click", async ev => {
         Object.assign(bg, { placeId: g.placeId, nomGoogle: g.nom || bg.nomGoogle || "", lienGoogle: g.lienGoogle || lg, note: g.note || null, nbAvis: g.nbAvis || 0, sourceAvis: "Google",
           avis: (g.avis || []).filter(x => x && x.texte).map(x => ({ auteur: x.auteur, note: x.note, texte: x.texte })) });
         localStorage.setItem("loginail-brouillon", JSON.stringify(bg)); pousseSite();
-        await sb.from("profils").update({ place_id: g.placeId === "demo" ? null : g.placeId }).eq("id", S.user.id);
+        await sb.from("profils").update({ place_id: g.placeId === "demo" ? null : g.placeId }).eq("id", S.user.id); if (S.profil) S.profil.place_id = g.placeId === "demo" ? null : g.placeId;   /* 23/12 : le lien d'avis suit tout de suite (fidelite.js, avis.js) */
       }
       const v = { prenom: $("#s-p", E).value.trim() || null, nom_salon: $("#s-s", E).value.trim() || null, telephone: $("#s-t", E).value.trim() || null, ville: $("#s-v", E).value.trim() || null };
       const avant = S.profil || {};

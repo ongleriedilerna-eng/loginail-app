@@ -666,6 +666,67 @@
     try { await M.savePhoto({ path: await enDataUrl(blob), fileName: nom.replace(/\.jpg$/, "") }); dit("Image enregistrée dans tes photos ✓"); }
     catch (err) { const m = String((err && err.message) || err || ""); if (/denied|refus|permission|authori/i.test(m)) dit("Autorise Loginail dans Réglages › Loginail › Photos"); else partageFichier(blob, nom, "Image enregistrée ✓"); } } };
 
+  /* ---------- 23/12 (Marie : « comme partager mes dispos, mais ça fait partager ma fiche Google […] une jolie story avec laissez-moi un avis ») ----------
+     La story « avis Google » : même fond, même écriture et mêmes couleurs que son site, 3 dessins au choix (modules/fidelite.js).
+     Dessous, une case blanche vide pour l'autocollant « Lien » d'Instagram. Jamais de note chiffrée (elle peut être vieille), jamais de cadeau contre un avis (interdit). */
+  const etoile5 = (cx, x, y, r, rot, coul) => { cx.save(); cx.translate(x, y); cx.rotate(rot || 0); cx.beginPath();
+    for (let i = 0; i < 10; i++) { const q = i % 2 ? r * .5 : r, an = -Math.PI / 2 + i * Math.PI / 5; cx[i ? "lineTo" : "moveTo"](Math.cos(an) * q, Math.sin(an) * q); }
+    cx.closePath(); cx.fillStyle = cx.strokeStyle = coul; cx.lineJoin = "round"; cx.lineWidth = r * .26; cx.stroke(); cx.fill(); cx.restore(); };
+  async function dessineAvis(n) {
+    await Promise.all([chargeFonds(), chargePolices()]);
+    { const nom = Object.assign({}, S.site && S.site.donnees, brouillon()).fond; if (nom && !(window.F100 && F100.idx[nom] != null)) await fondsDuSite().catch(() => {}); }
+    const s = site(), c = document.createElement("canvas"); c.width = W; c.height = H; const cx = c.getContext("2d");
+    c.__sansFond = !!(donnees().fond && !s.fond);   /* internet a manqué : on montre l'image, mais on ne la garde pas */
+    const D = [["Laissez-moi", "un avis"], ["Vous aimez", "vos ongles ?"], ["Merci"]][n], pol = z => `400 ${z}px ${s.pol[0]}, 'Great Vibes', cursive`;
+    try { await Promise.all([`60px ${s.pol[0]}`, `400 12px Jost`, `500 12px Jost`].map(f => document.fonts.load(f, s.nom + D.join(" ") + "?éà"))); } catch (e) {}
+    await fond(cx, s);
+    const t = s.sombre ? "#F3F0EC" : melange(s.acc, "#1E1C1B", .45), a = s.sombre ? melange(s.acc, "#FFFFFF", .7) : s.acc,
+      carte = s.sombre ? "rgba(18,18,20,.82)" : "rgba(255,250,248,.93)", pil = s.sombre ? "rgba(255,255,255,.13)" : melange(s.acc, "#FFFFFF", .85);
+    const X = 34 * K, CW = W - 2 * X, CH = 372 * K, TOP = 90 * K, CB = TOP + CH, M = W / 2;
+    cx.save(); cx.shadowColor = "rgba(30,20,22,.28)"; cx.shadowBlur = 40; cx.shadowOffsetY = 18; cx.fillStyle = carte; rond(cx, X, TOP, CW, CH, 30 * K); cx.fill(); cx.restore();
+    const ecris = (txt, y, z, max, coul, police) => { cx.font = police(z); while (cx.measureText(txt).width > max && z > 10 * K) { z -= 2; cx.font = police(z); } cx.fillStyle = coul; cx.textAlign = "center"; cx.fillText(txt, M, y); };
+    const jost = g => z => `${g} ${z}px Jost, sans-serif`;
+    cx.textBaseline = "alphabetic";
+    /* le grand titre : toutes ses lignes à la même taille */
+    const titre = (L, y, z, inter) => { cx.font = pol(z); while (Math.max(...L.map(x => cx.measureText(x).width)) > CW - 40 * K && z > 20 * K) { z -= 3; cx.font = pol(z); }
+      cx.fillStyle = a; cx.textAlign = "center"; L.forEach((x, i) => cx.fillText(x, M, y + i * z * inter)); };
+    ecris(s.nom, TOP + 46 * K, 21 * K * s.pol[1], CW - 50 * K, t, pol);
+    if (n === 0) {
+      titre(D, TOP + 122 * K, 50 * K * s.pol[1], 1.12);
+      [-2, -1, 0, 1, 2].forEach(i => etoile5(cx, M + i * 50 * K, TOP + 252 * K + Math.abs(i) ** 2 * 5 * K, (23 - Math.abs(i) * 2.6) * K, i * .13, a));
+      ecris("Un petit mot sur Google", TOP + 322 * K, 19 * K, CW - 44 * K, t, jost(500));
+    } else if (n === 1) {
+      titre(D, TOP + 112 * K, 46 * K * s.pol[1], 1.12);
+      /* un avis encore vide, à remplir */
+      const bx = X + 24 * K, by = TOP + 206 * K, bw = CW - 48 * K, bh = 118 * K; cx.fillStyle = pil; rond(cx, bx, by, bw, bh, 22 * K); cx.fill();
+      [0, 1, 2, 3, 4].forEach(i => etoile5(cx, bx + (31 + i * 30) * K, by + 35 * K, 11.5 * K, 0, a));
+      cx.textAlign = "left"; cx.fillStyle = t; cx.font = jost(400)(18 * K); cx.fillText("Écrivez votre avis ici", bx + 21 * K, by + 84 * K);
+      const lw = cx.measureText("Écrivez votre avis ici").width; cx.fillStyle = a; cx.fillRect(bx + 25 * K + lw, by + 67 * K, 2 * K, 22 * K);
+    } else {
+      titre(D, TOP + 154 * K, 88 * K * s.pol[1], 1);
+      [-2, -1, 0, 1, 2].forEach(i => etoile5(cx, M + i * 34 * K, TOP + 204 * K, 13 * K, 0, a));
+      ecris("Votre avis sur Google", TOP + 264 * K, 19 * K, CW - 44 * K, t, jost(500));
+      ecris("fait connaître mon salon", TOP + 292 * K, 19 * K, CW - 44 * K, t, jost(400));
+    }
+    cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = t; MARQUE(cx, M, CB - 21 * K, 15 * K);
+    /* 2 de ses charms, posés sur les coins de la carte */
+    if (s.charms[0]) await charmSur(cx, s.charms[0], W - X - 50 * K, TOP - 32 * K, 74 * K, .2);
+    if (s.charms[1]) await charmSur(cx, s.charms[1], X - 22 * K, CB - 40 * K, 66 * K, -.2);
+    /* 23/12 (Marie : « une case blanche avec rien, sur Insta tu peux directement mettre le truc ») : la place de l'autocollant « Lien », toujours blanche comme lui */
+    { const pw = 236 * K, ph = 62 * K, py = CB + 24 * K; cx.save(); cx.shadowColor = "rgba(30,20,22,.24)"; cx.shadowBlur = 30; cx.shadowOffsetY = 10; cx.fillStyle = "#fff"; rond(cx, M - pw / 2, py, pw, ph, 20 * K); cx.fill(); cx.restore(); }
+    return c;
+  }
+  const AVIS = {};
+  window.__storyAvis = { NB: 3,
+    cle: () => JSON.stringify(donnees()),
+    image: n => { const k = n + "|" + JSON.stringify(donnees()); return AVIS[k] || (AVIS[k] = dessineAvis(n).then(c => { if (c.__sansFond) delete AVIS[k]; return new Promise((ok, ko) => c.toBlob(b => b ? ok({ blob: b, url: URL.createObjectURL(b) }) : ko(new Error("vide")), "image/jpeg", .93)); }).catch(e => { delete AVIS[k]; throw e; })); },
+    /* le lien de SA fiche Google est copié dans le toucher ; l'image va dans Photos (appli iPhone) ou le menu Partager */
+    partage: async (n, u) => { let copieOk = Promise.resolve(false); try { copieOk = navigator.clipboard.writeText(u).then(() => true, () => false); } catch (e) {}
+      const v = await window.__storyAvis.image(n), P = MEDIA(), nom = "avis-google.jpg", ok = await copieOk;
+      if (!P) return partageFichier(v.blob, nom, ok ? "Ton lien d’avis est copié ✓" : "Image enregistrée ✓");
+      try { await P.savePhoto({ path: await enDataUrl(v.blob), fileName: "avis-google" }); dit(ok ? "Dans tes photos ✓ Ton lien est copié" : "Image enregistrée dans tes photos ✓"); }
+      catch (err) { const m = String((err && err.message) || err || ""); if (/denied|refus|permission|authori/i.test(m)) dit("Autorise Loginail dans Réglages › Loginail › Photos"); else return partageFichier(v.blob, nom, "Image enregistrée ✓"); } } };
+
   /* ---------- 5 · la feuille d'aperçu ---------- */
   const lien = () => S.site && S.site.en_ligne && S.site.slug ? lienDuSite(S.site) : "";
   const copie = () => { const u = lien(); if (!u) return Promise.resolve(false); try { return navigator.clipboard.writeText(u).then(() => true, () => false); } catch (e) { return Promise.resolve(false); } };
