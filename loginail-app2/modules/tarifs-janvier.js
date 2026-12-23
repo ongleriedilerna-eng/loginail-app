@@ -94,7 +94,7 @@
   /* contenu.js : elle modifie une prestation. Même prix : son prix de janvier reste (aussi pour ses tailles, réécrites à chaque fois).
      Prix changé : le prix préparé ne veut plus rien dire, on l'enlève. Rend vrai s'il est perdu. */
   const memes = (a, b) => prixDe(a.prix) === prixDe(b.prix) && JSON.stringify((a.tailles || []).map(t => [t.n, prixDe(t.prix)])) === JSON.stringify((b.tailles || []).map(t => [t.n, prixDe(t.prix)]));
-  window.__tarifsPrevus = { plie, garde(avant, vieux, b, p) {
+  window.__tarifsPrevus = { plie, visible, garde(avant, vieux, b, p) {
     if (!avant || !avant.prixLe) return false; const T = (b.prestations || []).filter(x => x && x.tailleDe && x.tailleDe === p.nom);
     if (!memes(avant, p)) { delete p.prixLe; return true; }
     T.forEach(x => { const o = vieux.find(y => y && y.tailleDe === avant.nom && y.taille === x.taille); if (o && o.prixLe) x.prixLe = o.prixLe; }); return false; } };
@@ -124,7 +124,6 @@
 #E .tj-pret{display:flex;align-items:center;gap:12px;text-align:left;padding:16px 18px;cursor:pointer}
 #E .tj-pret .tj-tx{flex:1;min-width:0}#E .tj-pret b{font-size:16px}
 #E .tj-voir{flex:none;font:500 15px Jost,sans-serif;color:${N};background:var(--n9-past,#EEF6FD);padding:9px 14px;border-radius:99px}
-html body #E#E#E .tj-f h3{padding:0 40px!important;text-align:center!important;font-size:22px!important}
 #E .tj-c b{text-wrap:balance}
 #E .tj-k{margin:20px 4px 8px;font:500 15px/1.2 Jost,sans-serif;color:${G};text-align:left}
 #E .tj-t{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -146,13 +145,15 @@ html body #E#E#E .tj-f h3{padding:0 40px!important;text-align:center!important;f
 #E .tj-ann{display:block;width:100%;min-height:44px;border:0;background:none;color:${G};font:500 15px Jost,sans-serif;cursor:pointer}
 #E .tj-bas{position:sticky;bottom:calc(var(--tj-pb,0px) * -1);z-index:2;margin:0 calc(var(--tj-pl,0px) * -1) calc(var(--tj-pb,0px) * -1);background:var(--tj-fond,#EEF3F8);padding:12px var(--tj-pl,0px) max(20px,calc(env(safe-area-inset-bottom,0px) + 8px))}
 #E .tj-bas::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:22px;pointer-events:none;background:linear-gradient(transparent,var(--tj-fond,#EEF3F8))}
-@media (max-width:359px){html body #E#E#E .tj-f h3{font-size:19px!important}#E .tj-l{padding-left:12px;gap:0}#E .tj-b{width:40px}#E .tj-p{width:56px}#E .tj-n b{font-size:15px}}
+@media (max-width:359px){#E .tj-l{padding-left:12px;gap:0}#E .tj-b{width:40px}#E .tj-p{width:56px}#E .tj-n b{font-size:15px}}
 #E .tj-bas .btn{width:100%;margin:0}#E .tj-bas .btn:disabled{opacity:.4}
 #E .tj-gain{display:none;margin:0 0 10px;text-align:center;font:400 15px/1.35 Jost,sans-serif;color:${G}}#E .tj-gain.on{display:block}#E .tj-gain b{font-weight:600;color:${N}}
 @media (prefers-reduced-motion:reduce){#E .tj-t button,#E .tj-b{transition:none}}`;
   document.head.appendChild(st);
 
-  const acc0 = VUES.acc; VUES.acc = function () { const h = acc0.apply(this, arguments); if (!visible()) return h; const f = document.createElement("template"); f.innerHTML = h;
-    const a = f.content.querySelector(".v-haut-acc") || f.content.querySelector(".v-haut"); if (!a) return h; f.content.querySelectorAll(".cl-fe").forEach(x => x.remove()); a.insertAdjacentHTML("afterend", carte()); return f.innerHTML; };
-  if (S.user && S.onglet === "acc") rendu();
+  /* en tout dernier : accueil-parties.js range les cartes en lignes, celle-ci reste une carte en haut */
+  const pose = () => { const acc0 = VUES.acc; VUES.acc = function () { const h = acc0.apply(this, arguments); if (!visible()) return h; const f = document.createElement("template"); f.innerHTML = h;
+      const a = f.content.querySelector(".v-haut-acc") || f.content.querySelector(".v-haut"); if (!a) return h; a.insertAdjacentHTML("afterend", carte()); return f.innerHTML; };
+    if (S.user && S.onglet === "acc") rendu(); };
+  document.readyState === "complete" ? pose() : addEventListener("DOMContentLoaded", pose);
 })();

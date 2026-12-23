@@ -168,7 +168,7 @@
   const feteVisible = () => { const f = feteIci(); if (!f || !S.site || !S.site.en_ligne) return null; const e = etat(); if (e.non[f.n] === new Date().getFullYear() || e.nom === f.n) return null; return f; };
   /* posé après accueil-parties.js (qui refait l'Accueil au DOMContentLoaded) : la carte arrive tout en haut, sous la date */
   const poseAcc = () => { if (!VUES.acc || poseAcc.fait) return; poseAcc.fait = true; const acc0 = VUES.acc;
-    VUES.acc = () => { const h = acc0(); const f = feteVisible(); if (!f || !h || h.indexOf("v-haut-acc") < 0) return h;
+    VUES.acc = () => { const h = acc0(); const f = window.__tarifsPrevus && __tarifsPrevus.visible() ? null : feteVisible(); /* 23/12 : « Tu changes tes tarifs en janvier ? » prend sa place */ if (!f || !h || h.indexOf("v-haut-acc") < 0) return h;
       try { const t = document.createElement("template"); t.innerHTML = h; const a = t.content.querySelector(".v-haut-acc"); if (!a) return h; a.insertAdjacentHTML("afterend", carteFete(f)); return t.innerHTML; } catch (e) { return h; } };
     try { if (document.querySelector('#E .vue.on[data-p="acc"]') && typeof rendu === "function" && feteVisible()) rendu(); } catch (e) {} };
   if (window.__dcl || document.readyState !== "loading") setTimeout(poseAcc, 0); else document.addEventListener("DOMContentLoaded", () => setTimeout(poseAcc, 0));
