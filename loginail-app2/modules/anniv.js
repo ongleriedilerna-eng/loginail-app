@@ -46,7 +46,7 @@
       S.profil=data||Object.assign(S.profil||{},{anniv_off:off});const f=E.querySelector(".feuille"),y=f?f.scrollTop:0;ouvre(MSF["ms-anniv"](v));if(f)f.scrollTop=y;rendu();dit(off?"SMS d’anniversaire coupés":"SMS d’anniversaire activés ✓");return}
     if(b.dataset.an==="ok"){const v=E.querySelector("#an-m").value.replace(/\s+/g," ").trim();b.disabled=true;
       const {data,error}=await sb.from("profils").update({msg_anniv:v===DEF?null:v}).eq("id",S.user.id).select().single();
-      if(error){b.disabled=false;return dit("Oups, ça n’a pas marché. Réessaie.")}S.profil=data;ferme();dit("Ton message d’anniversaire est enregistré ✓")}},true);
+      if(error){b.disabled=false;return dit("Oups, ça n’a pas marché. Réessaie.")}S.profil=data;if(!(window.__fideliteDela&&window.__fideliteDela()))ferme();dit("Ton message d’anniversaire est enregistré ✓")}},true);
   const ajoute=()=>document.querySelectorAll('.vue[data-p="re"]').forEach(v=>{if(v.querySelector(".sa-ligne"))return;const k=[...v.querySelectorAll(".k")].find(x=>/SMS à mes clientes/.test(x.textContent));if(!k)return;
     const l=k.nextElementSibling;if(l&&l.classList.contains("liste"))l.insertAdjacentHTML("beforeend",ligne())});
   new MutationObserver(ajoute).observe(document.body,{childList:true,subtree:true});setTimeout(ajoute,600);
