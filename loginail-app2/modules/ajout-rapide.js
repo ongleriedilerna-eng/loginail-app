@@ -69,7 +69,10 @@
     });
     return out.sort((a, b) => Math.abs(a.ecart) - Math.abs(b.ecart) || a.ecart - b.ecart).slice(0, MAX);
   }
-  const libre = (deb, fin) => !(S.rdv || []).some(r => r.statut !== "annule" && new Date(r.debut) < fin && new Date(r.fin) > deb);
+  /* 23/12 (Marie : « pas assez de place… juste parce que c'est un jour fermé ? ») : « Fermé… » et « 🔒 … » ferment le site, pas son temps à elle.
+     Même règle que « Nouveau rendez-vous » (nouveau-rdv.js, estFermeBloc) : ils ne prennent jamais la place d'une cliente. */
+  const jourFerme = r => !r.cliente_id && /^(Fermé|🔒)/.test(String(r.titre || ""));
+  const libre = (deb, fin) => !(S.rdv || []).some(r => r.statut !== "annule" && !jourFerme(r) && new Date(r.debut) < fin && new Date(r.fin) > deb);
   const minute = () => { const q = E.querySelector('.fc [data-s5="quart"].on'); return q ? +q.dataset.m : null; };
   const debutDe = m => { const d = new Date(S.jour); d.setHours(0, m, 0, 0); return d; };
 
@@ -114,7 +117,7 @@
       /* relu juste avant : une cliente a pu réserver en ligne pendant ce temps */
       const { data: pris, error: e1 } = await sb.from("rendez_vous").select("id,statut,titre,cliente_id").lt("debut", fin.toISOString()).gt("fin", deb.toISOString());
       if (e1) throw e1;
-      if ((pris || []).some(r => r.statut !== "annule" && !(window.__estVerrou && __estVerrou(r)))) { await chargeSemaine(); ferme(); rendu(); return dit("Ce créneau vient d’être pris"); }
+      if ((pris || []).some(r => r.statut !== "annule" && !jourFerme(r))) { await chargeSemaine(); ferme(); rendu(); return dit("Ce créneau vient d’être pris"); }
       const { error } = await sb.from("rendez_vous").insert({ cliente_id: x.c.id, prestation_id: x.der.prestation_id || null, titre: x.der.titre || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: x.der.prix ?? null });
       if (error) throw error;
       ferme(); await chargeSemaine(); chargeVisites(); rendu();
