@@ -3,6 +3,9 @@
    Elle touche un jour et une heure ; en bas, la barre dit lesquels (les 4 quarts pour ajuster), elle écrit le prénom, touche la cliente.
    Le clavier descend et découvre toutes ses prestations d'un coup ; un toucher : c'est posé, la case d'après se place à la suite, ou elle touche un autre jour.
    Glisser = une autre semaine. Toucher un rendez-vous qu'elle vient d'écrire : « Enlever ». window.ecrirePlanning({ fini }) l'ouvre.
+   24/12 (Marie : « montre-lui bien qu'elle peut pincer pour ouvrir en grand », « mets le petit plus, la flèche retour », « le J'ai fini, il est pas assez visible ») :
+   écarter deux doigts = 3 jours en grand, les rapprocher = la semaine (pincer-vues.js) ; à l'ouverture, le geste se montre tout seul une fois ; le « + » place la case
+   à la 1re heure libre ; « Revenir à aujourd'hui » quand aujourd'hui n'est plus à l'écran ; ‹ en haut à gauche recule d'un pas ; « J'ai fini » plein, dans sa couleur.
    La grille garde sa taille : la barre et le clavier passent devant, la grille défile dessous jusqu'à la case (rien ne se resserre). */
 (function () {
   if (typeof E === "undefined" || !E) return;
@@ -13,8 +16,17 @@ html body #E#E#E#E.pe>:is(.ong,.v-fab,.md-bas,.jc-rond,.vf-bas,.v-idx,.d118-ret)
 html body #E#E#E#E.pe .vue[data-p="ag"] :is(.av-tete,.k){display:none!important}
 html body #E#E#E#E.pe .vue[data-p="ag"] .nav-sem{display:flex!important;align-items:center;margin-bottom:12px!important}
 html body #E#E#E#E.pe-serre .vue[data-p="ag"] .nav-sem{display:none!important}
-html body #E#E#E#E.pe .vue[data-p="ag"] .nav-sem>.pe-fin{display:block!important;flex:none;width:auto!important;height:44px!important;margin:0 0 0 auto!important;padding:0 18px!important;border:0;border-radius:999px;background:#fff;font:500 16px/44px Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);cursor:pointer;touch-action:manipulation;transition:transform .12s cubic-bezier(.23,1,.32,1)}
-#E .pe-fin:active,#E .pe-r button:active{transform:scale(.97)}
+html body #E#E#E#E.pe .vue[data-p="ag"] .nav-sem>.pe-fin{display:block!important;flex:none;width:auto!important;height:44px!important;margin:0 0 0 auto!important;padding:0 20px!important;border:0;border-radius:999px;background:var(--v-acc,#2F4C7A)!important;font:500 17px/44px Jost,sans-serif;color:#fff!important;cursor:pointer;touch-action:manipulation;transition:transform .12s cubic-bezier(.23,1,.32,1)}
+html body #E#E#E#E.pe .vue[data-p="ag"] .nav-sem>.pe-ret{order:-1;display:grid!important;place-items:center;flex:none;width:44px!important;height:44px!important;margin:0 8px 0 -10px!important;padding:0!important;border:0;border-radius:50%;background:none!important;color:var(--n9-nuit,#1C2B4B)!important;cursor:pointer;touch-action:manipulation;transition:transform .12s cubic-bezier(.23,1,.32,1)}
+#E.pe .nav-sem .av-an{display:none!important}
+#E.pe .nav-sem .pe-fin:active,#E.pe .nav-sem .pe-ret:active,#E .pe-r button:active{transform:scale(.97)}
+#E .pe-rd{position:absolute;right:20px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:59;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:#fff;color:var(--n9-nuit,#1C2B4B);box-shadow:0 6px 16px -6px rgba(28,43,75,.4);cursor:pointer;touch-action:manipulation;transition:transform .16s cubic-bezier(.23,1,.32,1),opacity .16s ease-out}
+#E .pe-rd::before{content:"";position:absolute;inset:-4px;border-radius:50%}
+#E .pe-rd:active{transform:scale(1.2)}
+#E .pe-plus{background:var(--v-acc,#2F4C7A);color:#fff}
+#E .pe-auj{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+#E .pe-rd.non{opacity:0;transform:scale(.8);pointer-events:none}
+#E .pe-dg{position:absolute;z-index:58;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:color-mix(in srgb,var(--v-acc,#2F4C7A) 62%,transparent);box-shadow:0 0 0 2px #fff,0 3px 10px rgba(28,43,75,.25);opacity:0;pointer-events:none;transition:transform .7s cubic-bezier(.77,0,.175,1),opacity .2s ease-out}
 html body #E#E#E#E.pe .vue[data-p="ag"] .av-g{position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 #E.pe .av-g::-webkit-scrollbar{display:none}
 html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top:0;z-index:4;border-radius:0!important;background-color:var(--v-c,#EEF3F8)!important}
@@ -27,6 +39,7 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
 #E .pe-dis{display:none;height:68px;flex-direction:column;justify-content:center;gap:4px;text-align:center;font:500 17px/1.15 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B)}
 #E .pe-dis small{font:400 14px/1.2 Jost,sans-serif;color:var(--gris,#6E7A8E)}
 #E .pe-r.vide .pe-dis{display:flex}#E .pe-r.vide :is(.pe-l,.pe-c,.pe-p){display:none}
+#E .av-g3 .pe-b{padding:4px 4px 0 8px;font-size:13px;line-height:16px}
 #E .pe-l{display:flex;align-items:center;gap:12px;height:44px;margin:8px 14px 0;padding:0 14px;border-radius:14px;background:#fff}
 #E .pe-l b{flex:none;font:500 15px/1 Jost,sans-serif;color:var(--v-acc,#2F4C7A);font-variant-numeric:tabular-nums;white-space:nowrap}
 #E .pe-l input{all:unset;flex:1;min-width:0;height:44px;font:500 17px/1.2 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);-webkit-text-fill-color:currentColor;cursor:text}
@@ -51,7 +64,7 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
 #E .pe-d i small{display:block;font:400 11px/1.2 Jost,sans-serif;color:var(--gris,#6E7A8E)}
 #E .pe-d em{position:absolute;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--v-acc,#2F4C7A);opacity:0;animation:pe-t .5s cubic-bezier(.23,1,.32,1) both}
 @keyframes pe-a{from{opacity:0}}@keyframes pe-h{from{opacity:0;transform:translateY(-6px)}}@keyframes pe-t{0%{opacity:0;transform:scale(1.5)}50%{opacity:.45;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){#E .pe-d i,#E .pe-d em,#E .pe-b{animation:none}#E .pe-b,#E .pe-r{transition:none}}`;
+@media (prefers-reduced-motion:reduce){#E .pe-d i,#E .pe-d em,#E .pe-b{animation:none}#E .pe-b,#E .pe-r,#E .pe-rd{transition:none}}`;
   document.head.appendChild(st);
 
   const HT = m => `${Math.floor(m / 60)} h${m % 60 ? " " + String(m % 60).padStart(2, "0") : ""}`, H2 = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
@@ -63,7 +76,9 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
   const jourM = d => { d = new Date(d); return d.getHours() * 60 + d.getMinutes(); };
   /* un jour « Fermé » ferme le site, pas son planning : elle peut y écrire (comme le Planning, agenda-vues.js) */
   const compte = r => r.statut !== "annule" && !(!r.cliente_id && /^(Fermé|🔒 Journée fermée|🔒 Complet)/.test(r.titre || ""));
-  const duJour = () => (S.rdv || []).filter(r => compte(r) && new Date(r.debut).toDateString() === P.j.toDateString()).map(r => ({ a: jourM(r.debut), b: jourM(r.fin) || 1440 }));
+  const tousR = () => { const a = new Date(S.lundi), b = plusJours(a, 7), ici = r => { const d = new Date(r.debut); return d >= a && d < b; }; return (S.rdv || []).concat((S.tous || []).filter(r => !ici(r) && !(S.rdv || []).some(x => x.id === r.id))); };   /* la semaine lue fait foi ; au-delà (3 jours à cheval), ce que le téléphone connaît */
+  const colonnes = () => { const z = grille(); return z ? [...z.querySelectorAll(".av-col")] : []; }, jourC = c => new Date(c.dataset.avJ), voitJour = d => colonnes().some(c => jourC(c).toDateString() === d.toDateString()), grand = () => !!window.__agMode && window.__agMode() === "3j";
+  const duJour = () => tousR().filter(r => compte(r) && new Date(r.debut).toDateString() === P.j.toDateString()).map(r => ({ a: jourM(r.debut), b: jourM(r.fin) || 1440 }));
   /* la 1re heure libre à partir de m (null : la journée est finie) */
   function libre(m) { const L = duJour(); for (let k = 0; k < 40; k++) { const x = L.find(r => m >= r.a && m < r.b); if (!x) break; m = x.b; } m = Math.ceil(m / 15) * 15; return m <= 21 * 60 ? m : null; }
   /* les traits des heures donnent l'échelle : [minute, place] du 1er, et les points par minute */
@@ -103,11 +118,13 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
   /* ---------- la case dans la grille ---------- */
   function place() {   /* (re)pose ce qu'il faut sur la semaine telle qu'elle vient d'être dessinée */
     const v = vue(), z = grille(); if (!P || !v || !z) return;
-    const n = v.querySelector(".nav-sem"); if (n && !n.querySelector(".pe-fin")) n.insertAdjacentHTML("beforeend", '<button class="pe-fin" type="button">J’ai fini</button>');
+    const n = v.querySelector(".nav-sem"); if (n && !n.querySelector(".pe-fin")) n.insertAdjacentHTML("beforeend", '<button class="pe-ret" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button class="pe-fin" type="button">J’ai fini</button>');
+    const b = n && n.querySelector("span>b"), fi = n && n.querySelector(".pe-fin");   /* un mois au nom long, un petit iPhone : le mois rapetisse, « J'ai fini » reste entier */
+    if (b && fi && n.offsetWidth) { const k = n.getBoundingClientRect().width / n.offsetWidth || 1, max = n.getBoundingClientRect().right - (fi.offsetWidth + 10) * k; let fs = parseFloat(getComputedStyle(b).fontSize); while (b.getBoundingClientRect().right > max && fs > 17) b.style.setProperty("font-size", --fs + "px", "important"); }
     if (!z.querySelector(".pe-cl")) { const c = document.createElement("div"); c.className = "pe-cl"; z.appendChild(c); }
     laCase(); cale();
   }
-  function laCase() { const z = grille(); if (!z) return; let b = z.querySelector(".pe-b"); const e = echelle(z), col = P.m != null && e && [...z.querySelectorAll(".av-col")].find(c => new Date(c.dataset.avJ).toDateString() === P.j.toDateString());
+  function laCase() { const z = grille(); if (!z) return; let b = z.querySelector(".pe-b"); const e = echelle(z), col = P.m != null && e && colonnes().find(c => jourC(c).toDateString() === P.j.toDateString());
     if (!col) { if (b) b.remove(); return; }
     if (b && b.parentNode !== col) { b.remove(); b = null; }
     if (!b) { b = document.createElement("div"); b.className = "pe-b"; b.innerHTML = "<b></b><span></span>"; col.appendChild(b); }
@@ -119,8 +136,9 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
   const met = (el, h) => { if (el.innerHTML !== h) { el.innerHTML = h; el.scrollLeft = 0; el.scrollTop = 0; } };
   function barre() {
     const r = rang(); if (!P || !r) return; const vide = P.m == null && !P.sel, c = r.querySelector(".pe-c"), i = champ();
-    r.classList.toggle("vide", vide); r.querySelector(".pe-l").style.pointerEvents = P.sel ? "none" : "";
-    if (vide) return met(r.querySelector(".pe-dis"), P.plein ? "Journée remplie<small>Touche un autre jour</small>" : "Touche un jour et une heure<small>Glisse pour changer de semaine</small>");
+    r.classList.toggle("vide", vide); if (grand()) P.pince = true;
+    E.querySelector(".pe-plus").classList.toggle("non", !vide); E.querySelector(".pe-auj").classList.toggle("non", !vide || !colonnes().length || voitJour(new Date())); r.querySelector(".pe-l").style.pointerEvents = P.sel ? "none" : "";
+    if (vide) return met(r.querySelector(".pe-dis"), P.plein ? "Journée remplie<small>Touche un autre jour</small>" : `Touche un jour et une heure<small>${grand() ? "Rapproche deux doigts pour revoir ta semaine" : P.pince ? "Glisse pour changer de semaine" : "Écarte deux doigts pour voir en grand"}</small>`);
     const d = P.sel ? new Date(P.sel.debut) : P.j, m = P.sel ? jourM(d) : P.m;
     r.querySelector(".pe-l b").textContent = `${JC[d.getDay()]} ${d.getDate()}, ${HT(m)}`;
     if (P.sel) { i.value = nomRdv(P.sel); c.classList.add("h"); return met(c, '<button type="button" data-pe-garde>Garder</button><button type="button" data-pe-ote>Enlever</button>'); }
@@ -135,7 +153,7 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
       P.pr = L; met(r.querySelector(".pe-p"), L.map((p, n) => `<button type="button" data-pe-p="${n}">${rond(p)}<span>${esc(p.nom)}<small>${duree(+p.duree || 60)}</small></span></button>`).join("") || '<button type="button" class="seul" data-pe-p="-1"><span>Poser le rendez-vous</span></button>'); }
   }
   function ecrisA(j, m, garde) {   /* la case va à ce jour, à cette heure ; le curseur dans la barre */
-    P.j = new Date(j); S.jour = new Date(j); P.m = m; P.sel = null; P.plein = false;
+    P.j = new Date(j); if (!grand()) S.jour = new Date(j); P.m = m; P.sel = null; P.plein = false;
     if (!garde) { P.cli = P.neuve = null; P.txt = ""; }
     const i = champ(); barre(); i.value = P.txt || ""; laCase(); if (!P.cli && !P.neuve) i.focus({ preventScroll: true }); clavierBientot(); montre();
   }
@@ -150,8 +168,8 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
     let c = cli; if (!c) { c = { id: "pe-c" + ++no, prenom: neuve.split(" ")[0], nom: neuve.split(" ").slice(1).join(" ") || null }; S.clientes.push(c); P.neuves.push(c); }
     const r = { id: "pe-r" + ++no, cliente_id: c.id, clientes: { prenom: c.prenom, nom: c.nom, telephone: c.telephone || null }, prestation_id: (p && p.id) || null, titre: (p && p.nom) || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: p ? prixSuite(p.nom, p.prix ?? null, deb) : null, statut: "prevu", source: "manuel" };
     /* elle recopie de vraies heures : un rendez-vous qu'elle vient d'écrire s'arrête quand le suivant commence, et celui-ci s'arrête au suivant déjà posé */
-    const raccourcis = (S.rdv || []).filter(x => P.ecrits.includes(x) && +new Date(x.debut) < +deb && +new Date(x.fin) > +deb); raccourcis.forEach(x => { x.fin = deb.toISOString(); });
-    const apres = (S.rdv || []).filter(x => x.statut !== "annule" && +new Date(x.debut) > +deb && +new Date(x.debut) < +fin).map(x => +new Date(x.debut)); if (apres.length) { fin = new Date(Math.min(...apres)); r.fin = fin.toISOString(); }
+    const raccourcis = P.ecrits.filter(x => x.statut !== "annule" && +new Date(x.debut) < +deb && +new Date(x.fin) > +deb); raccourcis.forEach(x => { x.fin = deb.toISOString(); (S.rdv || []).concat(S.tous || []).forEach(y => { if (y.id === x.id) y.fin = x.fin; }); });
+    const apres = tousR().filter(x => x.statut !== "annule" && +new Date(x.debut) > +deb && +new Date(x.debut) < +fin).map(x => +new Date(x.debut)); if (apres.length) { fin = new Date(Math.min(...apres)); r.fin = fin.toISOString(); }
     P.ecrits.push(r); r.pe0 = r.id; S.rdv.push(r); if (S.tous) S.tous.push(r); P.n++;
     file = file.then(async () => { try {
       if (String(c.id).startsWith("pe-c")) { const { data, error } = await sb.from("clientes").insert({ prenom: c.prenom, nom: c.nom }).select().single(); if (error) throw error; const vieux = c.id; Object.assign(c, data); (S.rdv || []).concat(S.tous || []).forEach(x => { if (x.cliente_id === vieux) x.cliente_id = c.id; }); }
@@ -179,7 +197,8 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
   const r0 = rendu; rendu = function () {
     const z = P && grille(), y = z ? z.scrollTop : 0, v = r0.apply(this, arguments);
     if (P) { if (S.onglet !== "ag") { quitte(); return v; }
-      const autre = P.l && +S.lundi !== P.l; P.l = +S.lundi; place(); P.y = y; const q = grille(); if (q) q.scrollTop = y; if (autre) repos(); }
+      place(); P.y = y; const q = grille(); if (q) q.scrollTop = y;
+      if (q && (P.m != null && !voitJour(P.j) || P.sel && !voitJour(new Date(P.sel.debut)))) repos(); else barre(); }
     return v; };
   /* agenda-vues.js donne sa taille à la nouvelle grille juste après le dessin : la barre se recale derrière, avant l'affichage */
   new MutationObserver(() => { const z = P && grille(); if (!z || z.dataset.pe === z.dataset.cale || !z.dataset.cale) return; z.dataset.pe = z.dataset.cale; place(); if (P.y) z.scrollTop = P.y; montre(P.m != null || !!P.sel); }).observe(E, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-cale"] });
@@ -187,8 +206,8 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
   window.__peVoisin = (el, z) => { if (!P || !P.R) return; el.style.setProperty("grid-template-rows", `${HT_J}px ${P.R}px`, "important"); const c = document.createElement("div"); c.className = "pe-cl"; c.style.height = z.querySelector(".pe-cl").style.height; el.appendChild(c); el.scrollTop = z.scrollTop; };
 
   function quitte() {
-    if (!P) return; const f = P.fini, n = P.n; P = null; const i = document.activeElement; if (i && i.blur) i.blur(); E.classList.remove("pe", "pe-serre");
-    E.querySelectorAll(".pe-r,.pe-safe,.pe-b,.pe-cl,.pe-fin").forEach(x => x.remove()); if (S.onglet === "ag") rendu();
+    if (!P) return; finMontre(); const f = P.fini, n = P.n; P = null; const i = document.activeElement; if (i && i.blur) i.blur(); E.classList.remove("pe", "pe-serre");
+    E.querySelectorAll(".pe-r,.pe-safe,.pe-b,.pe-cl,.pe-fin,.pe-ret,.pe-rd").forEach(x => x.remove()); if (S.onglet === "ag") rendu();
     file.then(() => { try { relitDerriere(); } catch (e) {} if (f) f(n); });
     if (n > 0) dit(n > 1 ? `${n} rendez-vous ajoutés ✓` : "Rendez-vous ajouté ✓");
   }
@@ -203,17 +222,52 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
   window.ecrirePlanning = function (o) {
     if (P) return; o = o || {}; if (!o.direct) return explique(o); try { ferme(); } catch (e) {}
     if (!S.jour) S.jour = new Date(); S.onglet = "ag"; { const i = document.activeElement; if (i && i.blur) i.blur(); }
-    P = { j: S.jour, m: null, n: 0, ecrits: [], neuves: [], fini: o.fini, h0: E.offsetHeight }; E.classList.add("pe");
-    E.insertAdjacentHTML("beforeend", '<div class="pe-safe" style="position:absolute;visibility:hidden;pointer-events:none;width:0;height:env(safe-area-inset-bottom,0px)"></div><div class="pe-r vide"><div class="pe-dis" role="status"></div><div class="pe-l"><b></b><input placeholder="Prénom de la cliente" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Prénom de la cliente"></div><div class="pe-c"></div><div class="pe-p"></div></div>');
-    barre(); if (window.__agVue) window.__agVue("semaine", S.jour); rendu(); clavier();
+    P = { j: new Date(S.jour), m: null, n: 0, ecrits: [], neuves: [], fini: o.fini, h0: E.offsetHeight }; E.classList.add("pe");
+    E.insertAdjacentHTML("beforeend", '<div class="pe-safe" style="position:absolute;visibility:hidden;pointer-events:none;width:0;height:env(safe-area-inset-bottom,0px)"></div><div class="pe-r vide"><div class="pe-dis" role="status"></div><div class="pe-l"><b></b><input placeholder="Prénom de la cliente" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Prénom de la cliente"></div><div class="pe-c"></div><div class="pe-p"></div></div><button class="pe-rd pe-auj non" type="button" aria-label="Revenir à aujourd’hui"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="pe-rd pe-plus" type="button" aria-label="Ajouter un rendez-vous"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>');
+    barre(); if (window.__agVue) window.__agVue("semaine", S.jour); rendu(); clavier(); montrePince();
   };
+
+  /* ---------- 24/12 : le geste se montre tout seul, une fois : deux doigts s'écartent, sa semaine s'ouvre sur 3 jours, puis revient ; dès qu'elle touche, on lui laisse la main ---------- */
+  let MT = 0, nMT = 0;   /* MT : le numéro de la démonstration en cours (0 : aucune) ; en changer l'arrête */
+  const VU = "loginail-pe-pince";
+  function finMontre() { MT = 0; E.querySelectorAll(".pe-dg").forEach(d => { d.style.opacity = 0; setTimeout(() => d.remove(), 220); }); const z = grille(); if (z && z.getAnimations) z.getAnimations().forEach(a => a.id === "pe-m" && a.cancel()); }
+  async function montrePince() {
+    try { if (localStorage.getItem(VU)) return; } catch (e) {}
+    if (calme.matches || !window.__agVue) return;
+    const moi = MT = ++nMT, D = [], la = () => MT === moi && P && S.onglet === "ag" && grille(), dors = ms => new Promise(f => setTimeout(f, ms));
+    const doigts = loin => D.forEach((d, i) => { const k = (i ? 1 : -1) * (loin ? 78 : 24); d.style.transform = `translate(${k}px,${-k}px)`; }), voit = o => D.forEach(d => { d.style.opacity = o; });
+    const zoome = (a, b, ms) => { const z = grille(); if (z && z.animate) { const x = z.animate([{ transform: `scale(${a})`, opacity: a < 1 ? .5 : 1 }, { transform: `scale(${b})`, opacity: b > 1.05 || b < .95 ? .6 : 1 }], { duration: ms, easing: "cubic-bezier(.32,.72,0,1)" }); x.id = "pe-m"; } };
+    /* internet lent : la vue refuse de changer tant qu'une semaine arrive ; on attend un peu, sinon on arrête là (elle la reverra la prochaine fois) */
+    const passe = async (m, j) => { for (let i = 0; i < 14 && la(); i++) { if (await window.__agVue(m, j)) return la(); await dors(200); } return false; };
+    await dors(900); if (!la()) return;
+    const z = grille(), j = new Date(S.jour); for (let i = 0; i < 2; i++) { const d = document.createElement("b"); d.className = "pe-dg"; d.style.left = z.offsetLeft + z.offsetWidth / 2 + "px"; d.style.top = z.offsetTop + z.offsetHeight * .45 + "px"; E.appendChild(d); D.push(d); }
+    doigts(false); D[0].offsetWidth; voit(1);
+    await dors(450); if (!la()) return; doigts(true); zoome(1, 1.14, 560);
+    await dors(540); if (!la()) return; if (!await passe("3j", plusJours(j, -1))) return MT === moi && finMontre(); zoome(.88, 1, 320);
+    await dors(600); if (!la()) return; voit(0);
+    await dors(1500); if (!la()) return; voit(1);
+    await dors(300); if (!la()) return; doigts(false); zoome(1, .88, 560);
+    await dors(540); if (!la()) return; if (!await passe("semaine", j)) return MT === moi && finMontre(); P.pince = false; barre(); zoome(1.12, 1, 320);
+    await dors(450); if (!la()) return; try { localStorage.setItem(VU, "1"); } catch (e) {} finMontre();
+  }
+  addEventListener("pointerdown", () => { if (P && MT) finMontre(); }, true);
+  /* pincer reste entre la semaine et les 3 jours pendant qu'elle écrit (pincer-vues.js) */
+  window.__peBorne = vers => !!P && vers !== "semaine" && vers !== "3j";
+
+  /* le « + » : la 1re heure libre, à partir de maintenant, dans les jours qu'elle voit (pas un jour fermé) */
+  function plus() {
+    const now = new Date(), j0 = new Date(now); j0.setHours(0, 0, 0, 0); const L = colonnes().filter(c => !c.classList.contains("ferme") && !tousR().some(r => r.statut !== "annule" && /^Fermé/.test(r.titre || "") && new Date(r.debut).toDateString() === jourC(c).toDateString()));
+    const bons = L.filter(c => jourC(c) >= j0), avant = P.j;
+    for (const c of bons.length ? bons : L) { P.j = jourC(c); const auj = P.j.toDateString() === now.toDateString(), m = libre(Math.max(540, auj ? jourM(now) : 0)); if (m != null && m < 19 * 60) return ecrisA(P.j, m); }
+    P.j = avant; repos();
+  }
+  /* ‹ : un pas en arrière (les prestations, puis la case, puis elle sort ; ce qui est écrit reste écrit) */
+  function recule() { if (P.cli || P.neuve) { P.cli = P.neuve = null; barre(); champ().focus({ preventScroll: true }); return clavierBientot(); } if (P.m != null || P.sel) return repos(); quitte(); }
 
   /* toucher la barre ou la grille ne retire pas le curseur de la case */
   addEventListener("mousedown", e => { if (P && e.target.closest && e.target.closest(".pe-c button,.pe-cl") && ecrit()) e.preventDefault(); }, true);
-  /* pincer changerait de vue : pas pendant qu'elle écrit */
-  addEventListener("touchstart", e => { if (P && e.touches.length > 1) e.stopImmediatePropagation(); }, { capture: true, passive: true });
   function touche(x, y) {
-    const z = grille(), e = z && echelle(z); if (!e) return; const cols = [...z.querySelectorAll(".av-col")], col = cols.find(c => { const b = c.getBoundingClientRect(); return x >= b.left && x < b.right; }) || (x < cols[0].getBoundingClientRect().left ? null : cols[6]); if (!col) return;
+    const z = grille(), e = z && echelle(z); if (!e) return; const cols = [...z.querySelectorAll(".av-col")], col = cols.find(c => { const b = c.getBoundingClientRect(); return x >= b.left && x < b.right; }) || (x < cols[0].getBoundingClientRect().left ? null : cols[cols.length - 1]); if (!col) return;
     const j = new Date(col.dataset.avJ), rc = col.getBoundingClientRect(), k = rc.height / col.offsetHeight || 1, tete = z.querySelector(".av-tj").getBoundingClientRect(), avant = P.j; P.j = j; let m;
     if (y < tete.bottom) m = libre(9 * 60);   /* la date : sa 1re heure libre */
     else {
@@ -227,6 +281,9 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
   addEventListener("click", e => {
     if (!P || !e.target.closest) return; const t = e.target, stop = () => { e.stopPropagation(); e.preventDefault(); };
     if (t.closest(".pe-fin")) { stop(); return quitte(); }
+    if (t.closest(".pe-ret")) { stop(); return recule(); }
+    if (t.closest(".pe-plus")) { stop(); return plus(); }
+    if (t.closest(".pe-auj")) { stop(); const d = new Date(); d.setHours(0, 0, 0, 0); if (!(window.__agRevient && window.__agRevient(d))) window.__agVue(window.__agMode(), d); return; }
     if (t.closest(".pe-cl")) { if (e.defaultPrevented) return; stop(); return touche(e.clientX, e.clientY); }
     const b = t.closest(".pe-r button"); if (!b) return; stop();
     if (b.dataset.peH) return ecrisA(P.j, +b.dataset.peH, true);

@@ -550,7 +550,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
   }
   /* 20/12 (Marie : « quand je suis sur planning semaine et que je passe à 3j, que ça se mette sur le lundi mardi mercredi ») :
      de Semaine à 3 jours (roue, menu ou pincer), les 3 jours commencent au lundi de la semaine qu'elle regardait. */
-  const passe = m => { if (mode === "semaine" && m === "3j" && S.lundi) S.jour = new Date(S.lundi); mode = m; try { localStorage.setItem(CLE, m); } catch (e) {} };
+  const passe = m => { if (mode === "semaine" && m === "3j" && S.lundi && !(window.__peBorne && window.__peBorne("jour"))) /* 24/12 : quand elle écrit, on ouvre les jours sous ses doigts */ S.jour = new Date(S.lundi); mode = m; try { localStorage.setItem(CLE, m); } catch (e) {} };
 
   /* une autre semaine, une autre date : si le réseau manque, on reste où on était */
   async function va(jour, apres) {
