@@ -1312,7 +1312,10 @@ async function demarre(session) {
   if (!session) { S.user = null; oublieInstant(); ecranConnexion(); return; }   /* 08/12 : déconnectée (où que ce soit) = plus de dernier écran gardé */
   S.cxNeuve = false;
   /* 18/11 : au lancement, getSession et onAuthStateChange appellent tous les deux demarre → un seul chargement à la fois */
-  if (!deja && S.user?.id === session.user.id && (E.querySelector(".ong") || S.demarre === session.user.id)) return;
+  /* 23/12 (Marie : « j'ai cliqué sur repartir de zéro, ça m'a mis dans l'accueil ») : pendant la création de son site, la barre du bas n'est plus dans la page.
+     Dès que la connexion disait quelque chose (explications de Personnaliser notées dans son compte, retour dans l'appli, jeton renouvelé), l'appli se croyait
+     fermée et redémarrait sur l'Accueil, son site perdu. « S.pret » = déjà chargée pour ce compte : on ne redémarre pas. */
+  if (!deja && S.user?.id === session.user.id && (S.pret || E.querySelector(".ong") || S.demarre === session.user.id)) return;
   S.demarre = session.user.id; setTimeout(() => { if (S.demarre === session.user.id && !S.pret) S.demarre = null; }, 20000);
   /* 22/12 (Marie : « après mon code, l'animation du logo se fait mal, on dirait un bug ») : quand l'ouverture est déjà partie (elle vient de taper son code, ou de passer par Apple),
      la page n'est plus effacée d'un coup : le logo arrive d'abord en fondu par-dessus (window.__ouvCouvre, index.html), et la page n'est vidée qu'une fois cachée (« vide »).
@@ -1337,7 +1340,8 @@ async function demarre(session) {
       try { await rangeBrouillonOublie(session.user); } catch (e) { console.error(e); } await chargeTout(); })();
     pCharge.catch(() => {});   /* une erreur de chargement est lue plus bas (après le contrôle) */
     if (await pBloque) { if (vide) await vide; S.demarre = null; return ecranInactif(); } await pCharge; if (vide) await vide;
-    if (!affiche || !E.querySelector(".ong")) { squelette(); rendu(); }
+    if (E.querySelector(".po-cree,.po-look,.po-prep")) { /* 23/12 : elle a ouvert « Créer mon site » pendant le chargement (écran gardé, internet lent) : on ne la sort pas de là */ }
+    else if (!affiche || !E.querySelector(".ong")) { squelette(); rendu(); }
     else if (!E.classList.contains("fe")) { const v = E.querySelector(".vue.on"), y = v ? v.scrollTop : 0; rendu(); const v2 = E.querySelector(".vue.on"); if (v2) v2.scrollTop = y; }   /* une feuille ouverte n'est pas refermée : la page se met à jour au prochain affichage */
     S.pret = true; S.demarre = null; gardeInstant(); document.dispatchEvent(new Event("loginail-pret")); } catch (e) { S.demarre = null; console.error(e); if (vide) await vide;
     if (affiche && S.user && E.querySelector(".ong")) { dit("Pas de connexion : tes dernières infos"); return; }   /* sans réseau, elle garde son dernier écran au lieu d'une page d'erreur */
