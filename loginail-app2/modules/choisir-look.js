@@ -645,7 +645,7 @@ body>.cl-gen{position:fixed}
     const calme = performance.now() - dernierGeste; if (calme < 350) { clearTimeout(miniT); miniT = setTimeout(lanceMini, 370 - calme); return; }
     if (!window.__svBr && document.querySelector("#E .po-cree.sv-attend-tous")) return;   /* création : son site n'est pas encore rassemblé */
     calcule();
-    const R = rangs(), rang = b => b.sorte === "sur" ? -1 : Math.min(window.__svRang ? window.__svRang(b.k) : 99, R[b.k] === undefined ? 99 : R[b.k]);
+    const R = rangs(), rang = b => b.sorte === "sur" ? -1 : Math.min(window.__svRang ? window.__svRang(b.k) : 99, R[b.k] === undefined ? 99 : R[b.k]) - (b.sorte === "moi" ? 4 : 0);   /* 24/12 : les siens un peu avant : un modèle a déjà sa photo en attendant, un look à elle n'a rien */
     besoins.sort((a, b) => rang(a) - rang(b));   /* d'abord ceux qu'elle a sous les yeux */
     const q = QUI() + "|", b = besoins.find(x => { if (seulement ? x.k !== "sur" : !pres(x, R)) return false; const i = images.get(q + x.k); if (i && i.cle === x.cle) return false; const r = rates.get(x.k + "|" + x.cle); return !r || Date.now() - r > 60000; });
     if (!b) { if (gen) genFin(); return; }
