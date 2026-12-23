@@ -814,7 +814,8 @@ body>.cl-gen{position:fixed}
     if (k === "dep") { deplie = !deplie; setTimeout(planifie, 450); t.setAttribute("aria-expanded", deplie); const pl = t.nextElementSibling; if (pl) pl.classList.toggle("on", deplie);
       /* si la rangée passe sous la barre du bas, l'écran glisse juste assez pour la montrer */
       if (deplie && pl) setTimeout(() => { const r = pl.getBoundingClientRect(), nav = document.querySelector("#E nav, nav"), bas = nav ? nav.getBoundingClientRect().top : innerHeight;
-        if (r.bottom > bas - 12) { const sc = t.closest(".vue"); (sc || window).scrollBy({ top: r.bottom - bas + 12, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); } }, 420);
+        const fin = r.top + pl.firstElementChild.scrollHeight;   /* 24/12 : la hauteur une fois ouverte, pas celle du moment : sur un téléphone lent, la rangée s'ouvrait encore et ses looks restaient sous la barre */
+        if (fin > bas - 12) { const sc = t.closest(".vue"); (sc || window).scrollBy({ top: fin - bas + 12, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); } }, 420);
       return; }
     if (k === "enligne") { const b = document.querySelector('#E .vue[data-p="si"] .po-fete button'); if (b) b.click(); else { const p = document.createElement("i"); p.setAttribute("data-pro-ouvre", ""); (t.parentNode || E).appendChild(p); p.click(); p.remove(); } return; }   /* à côté du bouton, pas dedans : dedans, le toucher revenait ici sans fin (22/12) */
     if (k === "nouveau") return personnaliser({ k: "nouveau" }, null);
