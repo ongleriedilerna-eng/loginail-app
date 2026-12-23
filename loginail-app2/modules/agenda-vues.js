@@ -851,8 +851,10 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
   const lisAvance = () => {
     if (!S.lundi) return;   /* même en Jour : elle peut passer en Semaine à tout moment */
     const n = ++tourAv;
-    [-1, 1].forEach(async d => {
-      const l = plusJours(S.lundi, 7 * d), k = +l; if (AVANCE.has(k)) return;
+    /* 23/12 : la semaine d'aujourd'hui aussi, pour que la flèche « Revenir à aujourd'hui » arrive directement juste */
+    const ls = [plusJours(S.lundi, -7), plusJours(S.lundi, 7)], la = lundiDe(new Date()); if (!ls.some(l => +l === +la)) ls.push(la);
+    ls.forEach(async l => {
+      const k = +l; if (AVANCE.has(k)) return;
       try {
         const { data, error } = await sb.from("rendez_vous").select(SEL).gte("debut", l.toISOString()).lt("debut", plusJours(l, 7).toISOString()).order("debut");
         if (error || n !== tourAv) return;
@@ -875,12 +877,12 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     }; }
   /* 17/12 (vidéos de Marie : en glissant, une image montrait la nouvelle semaine collée à gauche, sous l'ancienne, puis elle sautait à sa place) :
      la voisine reçoit sa place (x) AVANT d'être posée dans la page ; elle n'existe jamais à la mauvaise place, même une image. */
-  const voisin = (z, d, x) => {
+  const voisin = (z, d, x, vers) => {
     let h, lundi = null, rdv = null; const e0 = entre; entre = "";
-    if (mode === "mois") { const m = leMois(), m0 = moisVu; moisVu = new Date(m.getFullYear(), m.getMonth() + d, 1); try { h = calendrier(); } finally { moisVu = m0; } }
+    if (mode === "mois") { const m = leMois(), m0 = moisVu; moisVu = vers ? new Date(vers.getFullYear(), vers.getMonth(), 1) : new Date(m.getFullYear(), m.getMonth() + d, 1); try { h = calendrier(); } finally { moisVu = m0; } }
     else {
-      const j3 = mode === "3j" ? plusJours(S.jour, 3 * d) : null;   /* 07/12 : en 3 jours, les 3 jours d'après (ou d'avant) */
-      lundi = j3 ? lundiDe(j3) : plusJours(S.lundi, 7 * d); const f = plusJours(lundi, 7), avant = { lundi: S.lundi, rdv: S.rdv, jour: S.jour };
+      const j3 = mode === "3j" ? vers || plusJours(S.jour, 3 * d) : null;   /* 07/12 : en 3 jours, les 3 jours d'après (ou d'avant) */
+      lundi = j3 ? lundiDe(j3) : vers ? lundiDe(vers) : plusJours(S.lundi, 7 * d); const f = plusJours(lundi, 7), avant = { lundi: S.lundi, rdv: S.rdv, jour: S.jour };
       const lu = AVANCE.get(+lundi);
       rdv = lu ? lu.slice() : (S.tous || []).filter(r => new Date(r.debut) >= lundi && new Date(r.debut) < f && !(window.__estVerrou && window.__estVerrou(r))).map(r => Object.assign({}, r, { clientes: r.clientes || (S.clientes || []).find(c => c.id === r.cliente_id) }));
       try { S.lundi = lundi; S.rdv = rdv; if (j3) S.jour = j3; h = grille(); } finally { Object.assign(S, avant); }
@@ -895,7 +897,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     if (x != null) { el.style.animation = "none"; el.style.transition = "none"; el.style.transform = `translateX(${x}px)`; }
     /* 12/12 (Marie, vidéo : la semaine « sautait » en arrivant) : ce que les autres modules ajoutent au Planning (jours fermés hachurés,
        rond du jour choisi, jours fériés) est posé dès le glissé, pas seulement au 2e dessin. Chaque module s'inscrit dans window.__voisinDeco. */
-    if (mode !== "mois") { const jv = mode === "3j" ? plusJours(S.jour, 3 * d) : plusJours(S.jour, 7 * d); (window.__voisinDeco || []).forEach(fn => { try { fn(el, jv, rdv); } catch (x) { console.error(x); } }); }
+    if (mode !== "mois") { const jv = vers || mode === "3j" ? vers || plusJours(S.jour, 3 * d) : plusJours(S.jour, 7 * d); (window.__voisinDeco || []).forEach(fn => { try { fn(el, jv, rdv); } catch (x) { console.error(x); } }); }
     z.after(el);
     if (el.hasAttribute("data-debut")) { repartit(el, z.offsetHeight); const g0 = z.classList.contains("defile") && el.classList.contains("defile"); el.scrollTop = g0 ? z.scrollTop : 0; }
     return { el, lundi, rdv };
@@ -949,17 +951,21 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     const va = !annule && (loin > Math.min(72, g.pas * .22) ? vit * d < .3 : loin > 18 && (-vit * d > .4 || (vit * d <= 0 && t - g.t0 < 250)));
     if (va && !g.v[d]) { g.v[d] = voisin(g.z, d, g.dx + d * g.pas); deplace(g.v[d].el, g.dx + d * g.pas); g.v[d].el.offsetWidth; }
     if (va) g.v[d].el.style.visibility = "";
+    const but = va ? -d * g.pas : 0, ms = calmeG.matches ? 1 : Math.max(150, Math.min(320, Math.abs(but - g.dx) / Math.max(Math.abs(vit), .9) * 2.4));
+    parsG(g, d, va, but, ms, "cubic-bezier(.22,.8,.28,1)");
+  };
+  /* la grille part vers sa place, puis le Planning est redessiné (glissé du doigt, ou flèche « Revenir à aujourd'hui » : vers = ce jour-là) */
+  const parsG = (g, d, va, but, ms, courbe, vers) => {
     /* 12/12 (Marie, vidéo : « 15 rendez-vous » restait écrit sur la nouvelle semaine, puis passait à 18) : le nombre change dès qu'elle lâche */
     if (va && mode !== "mois") {
       const k = [...E.querySelectorAll('.vue.on[data-p="ag"] .k')].find(x => /rendez-vous/.test(x.textContent));
       if (k) {
-        const L = mode === "3j" ? plusJours(S.jour, 3 * d) : g.v[d].lundi, fin = plusJours(L, mode === "3j" ? 3 : 7);
+        const L = mode === "3j" ? vers || plusJours(S.jour, 3 * d) : g.v[d].lundi, fin = plusJours(L, mode === "3j" ? 3 : 7);
         const n = (g.v[d].rdv || []).filter(r => r.cliente_id && r.statut !== "annule" && new Date(r.debut) >= L && new Date(r.debut) < fin).length;
         k.textContent = mode === "3j" ? (n ? `${n} rendez-vous sur 3 jours` : "Aucun rendez-vous sur ces 3 jours") : (n ? `${n} rendez-vous cette semaine` : "Aucun rendez-vous cette semaine");
       }
     }
-    const but = va ? -d * g.pas : 0, ms = calmeG.matches ? 1 : Math.max(150, Math.min(320, Math.abs(but - g.dx) / Math.max(Math.abs(vit), .9) * 2.4));
-    const trans = `transform ${ms}ms cubic-bezier(.22,.8,.28,1)`;
+    const trans = `transform ${ms}ms ${courbe}`;
     if (va && mode === "mois") { const b = E.querySelector('.vue.on[data-p="ag"] .mjb'); if (b) b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.min(ms, 180), easing: "ease-out", fill: "forwards" }); }   /* un autre mois : la journée du dessous s'efface */
     deplace(g.z, but, trans);
     [1, -1].forEach(s => { if (g.v[s]) deplace(g.v[s].el, but + s * g.pas, trans); });
@@ -968,12 +974,13 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       clearTimeout(minuteur); finit = null; range(g);
       if (!va) { g.z.style.transition = ""; g.z.style.transform = ""; g.z.style.animation = ""; if (aRefaire) { aRefaire = false; rendu(); } return; }
       const nomAvant = mode === "mois" ? null : MOIS[plusJours(S.lundi, 3).getMonth()];   /* le mois écrit en haut (celui du jeudi) */
-      if (mode === "mois") { const m = leMois(); moisVu = new Date(m.getFullYear(), m.getMonth() + d, 1); }
+      if (mode === "mois" && vers) choisit(vers);
+      else if (mode === "mois") { const m = leMois(); moisVu = new Date(m.getFullYear(), m.getMonth() + d, 1); }
       else {
         if (!partiel) sur = { jour: S.jour, lundi: S.lundi, rdv: S.rdv };   /* dernière semaine vraiment lue : on y revient s'il n'y a pas de réseau */
-        S.jour = plusJours(S.jour, (mode === "3j" ? 3 : 7) * d); S.lundi = g.v[d].lundi; S.rdv = g.v[d].rdv; partiel = true;
+        S.jour = vers || plusJours(S.jour, (mode === "3j" ? 3 : 7) * d); S.lundi = g.v[d].lundi; S.rdv = g.v[d].rdv; partiel = true;
       }
-      entre = ""; aRefaire = false; rendu();
+      entre = ""; aRefaire = false; if (!(mode === "mois" && vers)) rendu();
       /* le nom du mois arrive du bon côté ; 06/12 (Marie : « le mois bouge ») : en Semaine, seulement s'il change (décembre → janvier) */
       if (mode === "mois" || MOIS[plusJours(S.lundi, 3).getMonth()] !== nomAvant) E.querySelectorAll('.vue.on[data-p="ag"] .nav-sem').forEach(x => x.classList.add(d > 0 ? "sa-d" : "sa-g"));
       if (mode !== "mois") recharge();
@@ -1014,6 +1021,22 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     E.querySelector('.vue.on[data-p="ag"] .mjb')?.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
     if (change) recharge();
   }
+  /* 23/12 (Marie) : la flèche « Revenir à aujourd'hui » (suite.js) : la page d'aujourd'hui revient en glissant, tout de suite, du bon côté,
+     comme quand on la ramène du doigt. Répond false si ce n'est pas possible (suite.js fait alors comme avant). */
+  window.__agRevient = jour => {
+    if (S.onglet !== "ag" || occupe || S.moisOuvert || E.classList.contains("fe")) return false;
+    if (mode === "jour") return !!(window.__jgVers && window.__jgVers(jour));
+    if (finit) finit(); if (G) { const g = G; G = null; range(g); }
+    const z = E.querySelector('.vue.on[data-p="ag"] [data-av-z]'); if (!z) return false;
+    const la = mode === "mois" ? leMois() : mode === "3j" ? S.jour : S.lundi, but = mode === "mois" ? new Date(jour.getFullYear(), jour.getMonth(), 1) : mode === "3j" ? jour : lundiDe(jour);
+    if (+la === +but || memeJour(la, but)) { if (mode === "mois") choisit(jour); else { S.jour = jour; entre = ""; rendu(); } return true; }
+    const d = but > la ? 1 : -1, vue = z.closest(".vue"), g = { z, vue, dx: 0, pas: z.offsetWidth + ECART, ox: vue.style.overflowX, v: {} };
+    vue.style.overflowX = "hidden";
+    g.v[d] = voisin(z, d, d * g.pas, jour); deplace(z, 0); g.v[d].el.offsetWidth;
+    parsG(g, d, true, -d * g.pas, calmeG.matches ? 1 : 380, "cubic-bezier(.32,.72,0,1)", jour);
+    return true;
+  };
+  window.__agLu = l => AVANCE.get(+l);
   window.__agMois = () => leMois();
   window.__agPartiel = () => partiel;
 
