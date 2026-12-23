@@ -194,13 +194,13 @@
       <h1 class="sv-h">Lequel te ressemble ?</h1><p class="sv-p">Fais glisser. Tu pourras tout changer après.</p>
       <div class="sd-scene sf-scene"><div class="sf-deck" role="group" aria-label="Ton site dans chaque look, à faire glisser">${OC.looks.map((l, i) => `<div class="sf-c" data-i="${i}">${image(l.t)}<b class="sv-nom${l.s ? " s" : ""}">${esc(nom)}</b></div>`).join("")}
         <span class="sf-ch" data-k="0"></span><span class="sf-ch" data-k="1"></span><span class="sf-ch" data-k="2"></span><div class="sf-nom" aria-live="polite"><span></span></div></div></div>
-      <div class="sv-bas"><button type="button" class="sv-go" data-sv="cx-ok">Je prends celui-là</button>
-        <div class="sv-2"><button type="button" data-sv="cx-ch">Sans charms</button><button type="button" data-sv="cx-zero">Partir de zéro</button></div></div></section>`);
+      <div class="sv-bas"><button type="button" class="sv-charms" role="switch" aria-checked="true" data-sv="cx-ch">Charms<i aria-hidden="true"></i></button><button type="button" class="sv-go" data-sv="cx-ok">Je prends celui-là</button>
+        <button type="button" class="sv-rien" data-sv="cx-zero">Partir de zéro</button></div></section>`);
     const R = o.ecran.querySelector(".sv-cx"); let pris = false;
     DF.monte(OC); habille(R, OC); CL.planifie();
     R.addEventListener("click", async e => { const b = e.target.closest("[data-sv]"); if (!b) return; e.stopPropagation(); if (pris) return; const k = b.dataset.sv;
       if (k === "cx-retour") return o.retour(); if (k === "cx-x") return o.ferme();
-      if (k === "cx-ch") { avecCh = !avecCh; b.textContent = avecCh ? "Sans charms" : "Avec charms"; R.classList.toggle("sv-ss", !avecCh); R.querySelectorAll(".sf-c iframe").forEach(sansCharms); return; }
+      if (k === "cx-ch") { avecCh = !avecCh; b.setAttribute("aria-checked", avecCh); R.classList.toggle("sv-ss", !avecCh); R.querySelectorAll(".sf-c iframe").forEach(sansCharms); return; }
       /* 24/12 (Marie : « ça me met un écran petit et après l'écran grand, au lieu que ça fasse exactement comme sur un site déjà prêt ») : « Partir de zéro » = le même mouvement,
          avec son site SANS look (son image est fabriquée en premier, choisir-look.js) ; avant : le petit site d'attente au milieu, puis Personnaliser en grand */
       const zero = k === "cx-zero"; if (!zero && k !== "cx-ok") return; pris = true; const l = zero ? { cle: "sur", n: "" } : OC.looks[OC.ici], n = l.n, ch = zero || avecCh, haut = { h: Math.ceil(R.offsetHeight / (R.offsetWidth / 393)), sans: !avecCh };
@@ -302,10 +302,21 @@ html #E .sv-cx{position:absolute;inset:0;border-radius:0;padding:calc(env(safe-a
 html #E .sv-cx.cr-attend{display:flex;gap:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 env(safe-area-inset-bottom,0px);align-items:stretch;justify-content:flex-start;background:none}
 html #E .sv-cxt{display:flex;justify-content:space-between;padding:0 18px;height:40px;margin-bottom:6px}
 html #E .sv-cx .sv-bas{padding-top:8px}
-html #E .sv-2{display:flex;justify-content:center;gap:10px;margin-top:10px}
-html #E .sv-2 button{position:relative;flex:0 1 158px;height:40px;border:0;padding:0 8px;border-radius:20px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(28,43,75,.07);font:500 15px Jost,sans-serif;color:#1C2B4B;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,opacity .2s ease,background-color .35s ease,color .35s ease}
-html #E .sv-2 button::after{content:"";position:absolute;inset:-4px 0}html #E .sv-2 button:active{transform:scale(.97)}html #E .sv-2 button:disabled{opacity:.38;pointer-events:none}
-html #E .sv.sf-sombre .sv-2 button{background:rgba(255,255,255,.2);box-shadow:none;color:#fff}
+/* 24/12 (Marie : « avec les charms et partir de zéro, on le voit pas assez », puis « sur l'iPhone, il y a un rond noir », puis « La 2 ») : « Partir de zéro » = un grand bouton, de la taille de « Je prends… » ;
+   les charms = un interrupteur sur la ligne du nom du look (nom à gauche, charms à droite). Jamais tout en haut, près du rond noir. Look sans charms : il s'efface, rien ne bouge. */
+html #E .sv-cx .sf-nom{padding-left:22px;text-align:left;line-height:36px}
+html #E .sv-charms{position:absolute;right:18px;top:-44px;z-index:5;display:flex;align-items:center;gap:9px;height:36px;margin:0;padding:0 5px 0 15px;border:0;border-radius:18px;background:rgba(255,255,255,.72);font:500 15px Jost,sans-serif;color:#1C2B4B;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,opacity .2s ease,background-color .35s ease,color .35s ease}
+html #E .sv-charms::after{content:"";position:absolute;inset:-4px 0}html #E :is(.sv-charms,.sv-rien):active{transform:scale(.97)}html #E .sv-charms:disabled{opacity:0;pointer-events:none}
+html #E .sv-charms i{position:relative;width:44px;height:26px;border-radius:13px;background:#C3CAD6;transition:background-color .25s ease}
+html #E .sv-charms i::after{content:"";position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(20,24,50,.25);transition:transform .28s cubic-bezier(.32,.72,0,1),background-color .35s ease}
+html #E .sv-charms[aria-checked="true"] i{background:var(--v-acc,#2F4C7A)}html #E .sv-charms[aria-checked="true"] i::after{transform:translateX(18px)}
+html #E .sv.sf-sombre .sv-charms{background:rgba(255,255,255,.2);color:#fff}html #E .sv.sf-sombre .sv-charms:not([aria-checked="true"]) i{background:rgba(255,255,255,.35)}
+html #E .sv.sf-sombre .sv-charms[aria-checked="true"] i{background:#fff}html #E .sv.sf-sombre .sv-charms[aria-checked="true"] i::after{background:#1C2B4B}
+html #E#E .sv-rien{display:block;width:100%;height:54px;margin:10px 0 0;padding:0;border:0;border-radius:27px;background:#fff;box-shadow:0 14px 28px -14px rgba(20,24,50,.4);font:500 17px Jost,sans-serif;color:#1C2B4B;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s cubic-bezier(.23,1,.32,1),background-color .35s ease,color .35s ease}
+html #E#E .sv.sf-sombre .sv-rien{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85);color:#fff}
+@media (max-width:360px){html #E .sv-cx .sf-nom{padding-left:18px;font-size:13.2px}html #E .sv-charms{right:16px;gap:7px;padding-left:12px;font-size:14px}}
+@media (max-height:720px){html #E#E .sv-rien{height:50px}}@media (max-height:620px){html #E#E .sv-cx .sv-go,html #E#E .sv-rien{height:46px}html #E#E .sv-rien{margin-top:8px}}
+@media (prefers-reduced-motion:reduce){html #E .sv-charms i::after{transition:none}}
 html #E .sv-acc-x{position:absolute;right:6px;top:6px;z-index:5;width:44px;height:44px;border:0;padding:0;background:none;font:400 21px/1 Jost,sans-serif;color:#1C2B4B;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html #E .sv-acc-x::before{content:"";position:absolute;inset:7px;z-index:-1;border-radius:50%;background:rgba(255,255,255,.62);transition:transform .12s ease-out}html #E .sv-acc-x:active::before{transform:scale(.92)}
 html #E .sv-acc.s .sv-acc-x{color:#fff}html #E .sv-acc.s .sv-acc-x::before{background:rgba(255,255,255,.22)}
@@ -342,7 +353,7 @@ html #E#E .sv-acc .sv-go{height:48px;border-radius:24px}
 @media (max-width:385px){html #E .sv .sv-prix{font-size:13.2px;letter-spacing:-.01em}}
 @media (max-width:360px){html #E .sv .sv-prix{min-height:36px}}   /* petit iPhone : le prix sur 2 lignes, la même place pour tous les looks (sinon la carte change de taille) */
 @media (max-height:720px){html #E .sv{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}html #E .sv .sv-h{font-size:27px}html #E .sv .sd-scene{margin-top:10px}html #E .sv .sv-bas{padding:10px 16px 14px}html #E#E .sv-go{height:50px}}
-@media (max-height:620px){html #E .sv-2{margin-top:8px}html #E .sv-2 button{height:36px}html #E .sv-cxt{margin-bottom:-34px}html #E .sv{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}html #E .sv .sv-h{font-size:24px}html #E .sv .sv-p{margin-top:4px;font-size:13.5px}html #E .sv .sv-prix{font-size:13px;margin-top:6px}html #E .sv-mo .sv-tard{height:38px;margin-top:0}}
+@media (max-height:620px){html #E .sv-cxt{margin-bottom:-34px}html #E .sv{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}html #E .sv .sv-h{font-size:24px}html #E .sv .sv-p{margin-top:4px;font-size:13.5px}html #E .sv .sv-prix{font-size:13px;margin-top:6px}html #E .sv-mo .sv-tard{height:38px;margin-top:0}}
 @media (prefers-reduced-motion:reduce){html #E .po-pont.sv-pont,html #E .sv-grand.sv-la,html #E .sv-grand.sv-zero.sv-la{transition:none}html #E .sv-mo :is(.sv-h,.sv-p,.sv-bas){transform:none;transition:opacity .25s ease!important;transition-delay:0s!important}html #E#E .sv-go{transition:none}}
 `;
   document.head.appendChild(st);
