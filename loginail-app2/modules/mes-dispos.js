@@ -528,6 +528,9 @@
        sur aujourd'hui, à l'heure qu'il est (elle ne se ferme pas). La flèche en haut à gauche du matin est enlevée. */
     /* 18/12 : la fenêtre prend sa forme de page TOUT DE SUITE (avant, l'observateur plus bas le faisait juste après : la 1re grille était
        mesurée dans une petite fenêtre, les heures écrasées, puis elles grandissaient d'un coup) */
+    /* 23/12 : depuis le Planning, il se transforme sur place ; d'ailleurs (Accueil), la page monte du bas (ouvertures-accueil.js) */
+    if (page) { const pl = S.onglet === "ag"; E.classList.toggle("md-place", pl); E.classList.toggle("md-monte", !pl); }
+    else E.classList.remove("md-place", "md-monte");
     if (page) { ouvre(PAGE()); D.entre = true; const f = E.querySelector(".feuille"); if (f && f.querySelector(".fc>.md.page")) f.classList.add("md-f", "md-page"); }
     else ouvre(`<div class="md"><div class="md-tete"><h3 class="md-titre">Partager mes dispos</h3><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><span class="md-dur"></span></div>
       <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>

@@ -79,9 +79,8 @@
 #E .pro-lien{display:block;margin-top:8px;padding:2px 0;border:0;background:none;font:13.5px Jost,-apple-system,sans-serif;color:var(--v-acc,#B5475E);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #E .pro-caisse{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:16px 18px;border-radius:22px;background:#fff;cursor:pointer;font-size:15px}
 #E .pro-caisse b{font:650 24px LoginailTitre,Jost,sans-serif;white-space:nowrap}
-#E .pw{position:absolute;inset:0;z-index:85;background:var(--v-c,#F4EFEB);display:flex;flex-direction:column;animation:pw-in .3s cubic-bezier(.2,.7,.2,1)}
-#E .pw.part{animation:pw-out .2s ease-in forwards}
-@keyframes pw-in{from{transform:translateY(40px);opacity:0}}@keyframes pw-out{to{transform:translateY(30px);opacity:0}}
+#E .pw{position:absolute;inset:0;z-index:85;background:var(--v-c,#F4EFEB);display:flex;flex-direction:column;overflow:hidden;border-radius:28px 28px 0 0;transform:translateY(102%);transition:transform .45s cubic-bezier(.32,.72,0,1),border-radius .15s .3s}
+#E .pw.on{transform:none}#E .pw.on:not(.part){border-radius:0}
 #E .pw-d{flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:calc(64px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));scrollbar-width:none}
 #E .pw h2{margin:0 0 18px;font:650 33px/1.12 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:var(--v-fonce,#1E1C1B)}
 #E .pw h2 em{color:var(--v-acc,#B5475E);font-style:normal}
@@ -151,7 +150,7 @@
 #E .pw-fini.on .m{opacity:1;transform:none}
 #E .pw-fini.on .m1{transition-delay:.26s}#E .pw-fini.on .m2{transition-delay:.32s}#E .pw-fini.on .m3{transition-delay:.42s}#E .pw-fini.on .m4{transition-delay:.48s}
 @media (max-width:359px){#E .pw .pw-fini h2{font-size:33px!important}#E .pw-haut{padding-left:20px;padding-right:20px}#E .pw-logo{width:168px}#E .pw-fini p{font-size:15.5px}}
-@media (prefers-reduced-motion:reduce){#E .pw,#E .pw.part,#E .pw-fini{animation:none}#E .pw-ciel{clip-path:none;opacity:0;transition:opacity .2s ease}#E .pw-fini.on .pw-ciel{clip-path:none;opacity:1}#E .pw-logo .ongle{transition:none}#E .pw-fini .m{transform:none;transition:opacity .2s ease;transition-delay:0s!important}}`;
+@media (prefers-reduced-motion:reduce){#E .pw{transform:none;opacity:0;transition:opacity .2s}#E .pw.on{opacity:1}#E .pw-fini{animation:none}#E .pw-ciel{clip-path:none;opacity:0;transition:opacity .2s ease}#E .pw-fini.on .pw-ciel{clip-path:none;opacity:1}#E .pw-logo .ongle{transition:none}#E .pw-fini .m{transform:none;transition:opacity .2s ease;transition-delay:0s!important}}`;
   document.head.appendChild(st);
 
   const CAD = '<svg viewBox="0 0 12 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="1.3" y="5.6" width="9.4" height="6.6" rx="2"/><path d="M3.4 5.6V4a2.6 2.6 0 0 1 5.2 0v1.6"/></svg>';
@@ -249,12 +248,13 @@
   /* ---------- l'écran « Passe à Loginail Pro » ---------- */
   /* 02/12 soir (D191, maquette site/idees/pro-0212 « C ») : les 5 choses du Pro (site, réservations, SMS, cartes cadeaux D184, dépenses D172) */
   const CINQ = '<div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span><b>Ton site en ligne</b><small>Tes clientes te trouvent et voient tes ongles</small></span></div><div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></span><span><b>Tes réservations 24 h/24</b><small>Même pendant que tu poses</small></span></div><div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10H10l-4 3.5v-3.5H4z"/></svg></span><span><b>Tes rappels SMS illimités</b><small>Moins de lapins</small></span></div><div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M3.5 13h17M12 9v11.5M12 9c-1.5-4-6-4-5-1.2.6 1.2 5 1.2 5 1.2zm0 0c1.5-4 6-4 5-1.2-.6 1.2-5 1.2-5 1.2z"/></svg></span><span><b>Tes cartes cadeaux</b><small>De l’argent en plus, sans travail en plus</small></span></div><div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V7M15 20v-5M20 20V4"/></svg></span><span><b>Tes dépenses</b><small>Ce qu’il te reste vraiment, chaque mois</small></span></div>';
-  const couche = () => E.querySelector(":scope>.pw");
-  const fermePw = () => { const c = couche(); if (!c) return; c.classList.add("part"); setTimeout(() => c.remove(), matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 200); };
+  const couche = () => E.querySelector(":scope>.pw:not(.part)");
+  /* 23/12 (Marie : « tout ce qu'on touche, ça s'ouvre pas en mode joli ») : elle monte du bas et repart par le même chemin ; le pouce la tire (feuille-tirable.js) */
+  const fermePw = () => { const c = couche(); if (c) c.__ferme(); };
   function ecranPro(garde) {
     if (!garde) P.choix = "mois";   /* D200 : « au mois » choisi d'office à chaque ouverture */
     const c = couche() || document.createElement("div");
-    c.className = "pw"; c.setAttribute("role", "dialog"); c.setAttribute("aria-modal", "true"); c.setAttribute("aria-label", "Passe à Loginail Plus");
+    const neuf = !c.isConnected; c.className = neuf ? "pw" : "pw on"; c.setAttribute("role", "dialog"); c.setAttribute("aria-modal", "true"); c.setAttribute("aria-label", "Passe à Loginail Plus");
     const k = P.choix, essai = essaiPossible(), periode = k === "an" ? "chaque année" : "chaque mois";
     const ligneChoix = (q, titre, sous) => `<button class="pw-ch" role="radio" aria-checked="${k === q}" data-pro-choix="${q}"><span class="pw-rond" aria-hidden="true"></span><span class="t"><b>${titre}</b><small>${sous}</small></span><span class="pw-px">${esc(prix(q))}</span></button>`;
     /* 04/12 (R-34) : « sans engagement » seulement pour le mois ; à l'année on paie un an d'un coup.
@@ -273,7 +273,10 @@
       <div class="pw-legal">${essai ? `7 jours gratuits pour un 1er abonnement, puis ${esc(prix(k))} ${parQuoi(k)}.` : `${esc(prix(k))} ${parQuoi(k)}.`} L’abonnement se renouvelle tout seul ${periode}, sauf si tu l’arrêtes au moins 24 h avant la fin de la période en cours, dans les réglages de ton iPhone (ton nom, puis Abonnements). Le paiement est prélevé sur ton compte Apple.<br><a data-a="lien3">Conditions</a> <a data-a="lien2">Confidentialité</a></div>
       <button class="pw-lien" data-pro-restaurer>Restaurer mes achats</button>
       <button class="pw-lien gris" data-pro-ferme>Plus tard</button></div>`;
-    if (!c.isConnected) E.appendChild(c);
+    if (neuf) { E.appendChild(c);
+      const v = E.classList.contains("fe") ? null : E.querySelector(":scope>.voile");   /* le voile clair s'éclaircit avec elle ; ouverte par-dessus une fenêtre, il reste */
+      c.__ferme = window.__tirable(v, c, { defile: () => c.querySelector(".pw-d"), part: () => c.classList.add("part"), enleve: () => { c.remove(); if (v) v.style.opacity = v.style.transition = ""; } });
+      requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add("on"))); }
     c.querySelector(".pw-d").scrollTop = 0;
     if (NP() && !P.produits.mois) chargeProduit().then(p => { if (p && couche() && couche().querySelector("[data-pro-achat]")) ecranPro(true); });
   }
