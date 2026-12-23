@@ -273,9 +273,9 @@ body>.cl-gen{position:fixed}
 .cl-voile.cache{visibility:hidden;pointer-events:none!important;background:transparent!important}
 .cl-grandit .ms2-grand.ms2-glisse{opacity:0}
 /* 23/12 (Marie : « je clique sur Modifier et des fois ça me remet en arrière ») : pendant que son site grandit, Personnaliser est dessous, invisible, mais il
-   recevait les doigts : toucher en haut à gauche = sa flèche ‹ = tout se fermait. Tant qu'on ne voit pas ses boutons, le haut ne répond pas (un glissé sur le site, si). */
-.cl-grandit .ms2-grand.ms2-glisse::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 64px);z-index:3}
-.cl-grandit .ms2-grand.ms2-glisse .ms2-x{pointer-events:none}
+   recevait les doigts : toucher en haut à gauche = sa flèche ‹ = tout se fermait. Tant qu'on ne voit pas ses boutons (jusqu'à la fin du fondu), le haut ne répond pas (un glissé sur le site, si). */
+.cl-garde .ms2-grand.ms2-glisse::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 64px);z-index:3}
+.cl-garde .ms2-grand.ms2-glisse .ms2-x{pointer-events:none}
 @media (prefers-reduced-motion:reduce){.cl-att{animation-duration:2s}}
 .cl-ap .tps{position:absolute;left:8px;bottom:8px;z-index:2;padding:3px 8px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font:500 11px Jost,sans-serif}
 .cl-f b.ti{display:block;margin-top:12px;font:600 19px/1.25 Jost,sans-serif;color:${C}}
@@ -454,13 +454,14 @@ body>.cl-gen{position:fixed}
                   { transform: "translate(0px,0px) scale(1)", clipPath: "inset(0px 0px 0px 0px round 0px)" }], { duration: D, easing: ESS, fill: "both" }),
       f.animate([{ backgroundColor: "#fff" }, { backgroundColor: "rgba(255,255,255,0)" }], { duration: D * .5, fill: "forwards" }),
       ...autres.map(n => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D * .35, fill: "forwards" }))];
-    document.documentElement.classList.add("cl-grandit");   /* Personnaliser se charge dessous sans se montrer */
+    document.documentElement.classList.add("cl-grandit", "cl-garde");   /* Personnaliser se charge dessous sans se montrer */
     ouvrir();
     const g = grand = { fait: 0 };
     const fini = () => { if (g.fait) return; g.fait = 1; clearTimeout(t);
+      const voit = () => document.documentElement.classList.remove("cl-garde"); setTimeout(voit, 600);   /* au plus tard */
       document.documentElement.classList.remove("cl-grandit");
       const fin = ph.animate([{ opacity: 1 }, { opacity: 0 }], { duration: moins.matches ? 0 : 220, fill: "forwards" });
-      const range = () => a.fen.fermer(() => { anims.concat(fin).forEach(x => x.cancel()); ph.style.cssText = ""; garde.remove(); mesure(p); if (grand === g) grand = null; });
+      const range = () => { voit(); a.fen.fermer(() => { anims.concat(fin).forEach(x => x.cancel()); ph.style.cssText = ""; garde.remove(); mesure(p); if (grand === g) grand = null; }); };
       fin.onfinish = range; fin.oncancel = range; };
     g.fini = fini;
     const t = setTimeout(fini, 9000);   /* Personnaliser trop lent : on le montre quand même */
