@@ -527,7 +527,7 @@
      Elle les a déjà mis : rien ne change, 6 écrans. (22/12 : les deux réunis, les 6 écrans + les horaires s'il en manque.) */
   const ETS0 = [
     { k: "nom", t: "Le nom de ton salon", s: "Il s’affiche en grand en haut de ton site." },
-    { k: "photos", t: "Tes photos", s: "Tes plus belles poses. Touche celle qui ira tout en haut de ton site.", tard: 1 },
+    { k: "photos", t: "Tes photos", s: "Ajoute tes plus belles poses.", tard: 1 },
     { k: "prestas", t: "Tes prestations", s: "Ce que tes clientes pourront réserver, avec tes prix.", tard: 1, siManque: 1 },
     { k: "avis", t: "Tu as des avis Google ?", s: "Ta note s’affiche sur ton site : c’est ce qui rassure le plus une nouvelle cliente." },
     { k: "hor", t: "Tes horaires", s: "Ouvre tes jours et mets tes heures. Tes clientes réservent seulement dedans." },
@@ -538,7 +538,12 @@
   ];
   let ETS = ETS0.filter(e => e.k !== "hor" && !e.siManque);   /* refaite à chaque départ (crDepart) */
   const CHOIX = { montant: ["10 €", "15 €", "20 €", "30 %"], retard: ["5 min", "10 min", "15 min"], annulation: ["24 h avant", "48 h avant", "72 h avant"], frais: ["Rien", "10 €", "15 €", "20 €", "25 €"] };
-  const CR = { i: 0, b: null, avis: "", av: null, tete: "", poses: [], reg: null, hor: null };
+  const CR = { i: 0, b: null, avis: "", av: null, tete: "", poses: [], toutes: [], choisie: 0, reg: null, hor: null };
+  /* 23/12 (Marie : « il faut pas que quand on clique dessus, ça la change et ça la mette en haut à gauche […] ça reste au même endroit et il y a le carré bleu ») :
+     CR.toutes = ses photos dans l'ordre où elle les a mises (il ne change jamais) ; CR.choisie = le numéro de sa préférée, celle du haut de son site.
+     CR.tete et CR.poses (l'aperçu, l'enregistrement) en découlent. */
+  const crPhotos = (L, i) => { CR.toutes = L; CR.choisie = L[i] ? i : 0; CR.tete = L[CR.choisie] || ""; CR.poses = L.filter((_, k) => k !== CR.choisie); };
+  const crPhDit = () => { const n = CR.toutes.length; return n > 1 ? "Touche ta préférée : elle s’affiche en grand sur ton site." : n ? "Elle s’affiche en grand sur ton site. Ajoutes-en d’autres !" : "Ajoute tes plus belles poses."; };
   const HJ3 = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"], HJN = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
   const HTX = v => { const [h, m] = String(v || "").split(":"); return h ? `${+h} h${m && m !== "00" ? " " + m : ""}` : ""; };   /* « 9 h », « 9 h 30 » : en texte, un toucher ouvre la roue de l'iPhone */
   const crHeure = (cle, v, lab) => { const L = []; for (let x = 6 * 60; x <= 23 * 60; x += 15) L.push(`${String(x / 60 | 0).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`);
@@ -549,7 +554,7 @@
   const crDepart = () => {
     CR.b = Object.assign({ source: "main", nom: "", prenom: "", rue: "", cp: "", ville: "", telephone: "", position: null, placeId: "", lienGoogle: "", horaires: null, note: null, nbAvis: 0, avis: [], photos: [], prestations: [] }, brouillon() || {});
     if (ESSAI && !CR.b.nom) Object.assign(CR.b, { nom: "Nails by " + (SD.prenom() || "Léa") });
-    const ph = (CR.b.photos || []).map(p => p.url).filter(Boolean); CR.tete = ph[0] || ""; CR.poses = ph.slice(1, 9);
+    const ph = (CR.b.photos || []).map(p => p.url).filter(Boolean); { const L = CR.toutes, memes = L.length && L.length === ph.length && L.every(u => ph.includes(u)); crPhotos(memes ? L : ph.slice(0, 9), memes ? L.indexOf(ph[0]) : 0); }   /* elle revient : ses photos sont restées à leur place */
     ETS = ETS0.filter(e => (e.k !== "hor" || !aDesHoraires(CR.b.horaires)) && (!e.siManque || !SD.prestas().length));
     CR.hor = { j: HJ3.map((x, k) => ({ on: k >= 1 && k <= 5, d: "09:00", f: "19:00" })), midi: false, pd: "12:00", pf: "14:00", vu: false };   /* au départ : du mardi au samedi, 9 h – 19 h, comme les premiers pas */
     CR.i = 0; CR.apY = null; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); CR.reg = Object.assign({}, REG0, CR.b.regles || {}); if (CR.reg.acompte) CR.reg = __reglesAcompte(CR.reg, true); };
@@ -561,12 +566,13 @@
      CR.devant = le look qui était devant au moment du clic. À TOUTES les étapes, l'aperçu est son site dans ce look : le modèle du look (looks-modeles.js), là tout de suite, avec son nom et sa photo ;
      pour les étapes du bas de la page (prestations, horaires, adresse, contact), le petit site prend le fond, les couleurs, l'écriture et les charms de ce look.
      Ce n'est que l'aperçu : rien n'est posé sur son site, c'est elle qui choisit à la fin (« Lequel te ressemble ? »). Sans look devant : l'aperçu neutre d'avant. */
-  const MO = window.__modele, VUEM = { nom: [0, 770], photo: [0, 535], avis: [226, 760] };   /* ce qu'on voit de son site : tout ; le haut avec sa photo ; la carte avec ses avis */
+  const MO = window.__modele, VUEM = { nom: [517, 793], photo: [0, 535], avis: [226, 760] };   /* ce qu'on voit de son site : le carré où s'écrit son nom, sans la photo (23/12, Marie : « le nom de ton salon, faut que ça soit le carré là où on voit le nom, tout simplement » ; la photo n'arrive qu'à « Tes photos ») ; le haut avec sa photo ; la carte avec ses avis */
   const moLook = () => MO && CR.devant && MO.a(CR.devant) ? CR.devant : "";
   const moSite = () => { const v = $("#cr-v", E), b = CR.b || {}; return Object.assign({}, b, { nom: v && ETS[CR.i].k === "nom" ? v.value : b.nom, photos: CR.tete ? [{ url: CR.tete }] : CR.poses && CR.poses[0] ? [{ url: CR.poses[0] }] : [] }); };
   function crModele(k) { const ap = $(".cr-ap", E), n = moLook(), [haut, bas] = VUEM[k], o = { attente: true }; if (!ap || !n) return false; let c = $(".cr-mo", ap);
     if (!c) { ap.innerHTML = `<div class="cr-vit cr-mo" role="img" aria-label="Ton site">${MO.html(n, moSite(), o)}</div>`; c = $(".cr-mo", ap); }
-    const m = c.firstElementChild, pose = () => { if (!c.isConnected) return; const h = ap.clientHeight, z = h / (bas - haut); if (!h) return; c.style.width = Math.round(393 * z) + "px"; m.style.transform = `scale(${z.toFixed(4)}) translateY(${-haut}px)`; }; pose(); MO.maj(m, moSite(), o); requestAnimationFrame(pose); return true; }
+    const m = c.firstElementChild, pose = () => { if (!c.isConnected) return; const h = ap.clientHeight, z = Math.min(h / (bas - haut), ap.clientWidth / 393); if (!h) return; c.style.width = Math.round(393 * z) + "px"; c.style.height = Math.round((bas - haut) * z) + "px"; m.style.transform = `scale(${z.toFixed(4)}) translateY(${-haut}px)`; }; pose(); MO.maj(m, moSite(), o); requestAnimationFrame(pose);
+    if (c.dataset.k && c.dataset.k !== k && c.animate && !RM()) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" }); c.dataset.k = k; return true; }
   function crVit() { const ap = $(".cr-ap", E); if (!ap) return; if (crModele("nom")) return; let c = $(".cr-vit", ap);
     /* 22/12 (D391) : avec un look choisi, l'image d'attente n'est plus la vitrine bleue : c'est le fond de SON look (flou), le temps que le site arrive */
     const im = CR.look && window.__siteDefile ? window.__siteDefile.img(CR.look, 1) : "";
@@ -684,14 +690,14 @@
     const ok = $('[data-po="cr-ok"]', E), tard = $(".cr-tard", E); tard.hidden = !(e.tard || (e.k === "avis" && CR.avis === "oui"));
     ok.textContent = CR.i === ETS.length - 1 ? "Choisir mon look" : "Suivant"; ok.hidden = (e.k === "avis" && CR.avis !== "oui") || (e.k === "prestas" && !SD.prestas().length);   /* rien d'ajouté : ses deux boutons et « Plus tard », un seul bouton bleu à la fois */
     const champ = (id, v, at, ph) => `<div class="po-champ cr-champ">${at ? '<span class="cr-at">@</span>' : ""}<input id="${id}" value="${esc(v || "")}" ${ph || (e.k === "tel" ? 'type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"' : e.k === "ig" ? 'autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ton.instagram"' : e.k === "avis" ? 'type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="Colle le lien de ta fiche Google"' : 'autocapitalize="words" autocomplete="organization" placeholder="Nails by Léa"')} enterkeyhint="next"></div>`;
-    let h = `<h2 class="sd-h cr-t">${e.t}</h2><p class="cr-s">${e.s}</p>`;
+    let h = `<h2 class="sd-h cr-t">${e.t}</h2><p class="cr-s">${e.k === "photos" ? crPhDit() : e.s}</p>`;
     if (e.k === "nom") h += champ("cr-v", b.nom);
-    if (e.k === "photos") { const L = (CR.tete ? [CR.tete] : []).concat(CR.poses);
-      h += `<div class="cr-poses cr-tout">${L.map((u, i) => `<div class="${i ? "" : "haut"}"${i ? ` data-cr-haut="${i}" role="button" aria-label="Mettre en haut de mon site"` : ""}><img src="${esc(u)}" alt="">${i ? "" : "<em>En haut</em>"}<button data-cr-del="${i}" aria-label="Enlever cette photo">×</button></div>`).join("")}${L.length < 9 ? `<label class="cr-plus"><input type="file" accept="image/*" multiple id="cr-fm"><span>+</span><small>${L.length ? "Ajouter" : "Choisir dans mes photos"}</small></label>` : ""}</div>`
+    if (e.k === "photos") { const L = CR.toutes;
+      h += `<div class="cr-poses cr-tout">${L.map((u, i) => `<div class="${i === CR.choisie ? "haut" : ""}" data-cr-haut="${i}" role="button" tabindex="0" aria-pressed="${i === CR.choisie}" aria-label="Photo ${i + 1}, la mettre en grand sur mon site"><img src="${esc(u)}" alt=""><em>Ta préférée</em><button data-cr-del="${i}" aria-label="Enlever cette photo">×</button></div>`).join("")}${L.length < 9 ? `<label class="cr-plus"><input type="file" accept="image/*" multiple id="cr-fm"><span>+</span><small>${L.length ? "Ajouter" : "Choisir dans mes photos"}</small></label>` : ""}</div>`
         + (L.length ? "" : '<p class="cr-note">Plus tard : une photo Loginail en attendant.</p>'); }
     if (e.k === "prestas") { const P = SD.prestas();
       h += (P.length ? `<div class="cr-prl">${P.slice(0, 6).map(p => `<p><span>${esc(p.nom)}</span><b>${p.prix ? esc(String(p.prix)) + " €" : ""}</b></p>`).join("")}${P.length > 6 ? `<p class="cr-g">et ${P.length - 6} autre${P.length > 7 ? "s" : ""}</p>` : ""}</div>` : "")
-        + `<button class="${P.length ? "cr-pr2" : "po-btn nacre cr-pr1"}" data-po="cr-prestas">${P.length ? "Ajouter une autre prestation" : "Ajouter mes prestations à la main"}</button><label class="cr-pr2" role="button">Ajouter mes prestations en photo<input type="file" accept="image/*" multiple id="cr-prcap" aria-label="Ajouter mes prestations en photo"></label>`; }   /* 22/12 : les deux mêmes boutons que l'étape 1 des premiers pas (D384) : la fenêtre n'a plus de carré photo. Marie, devant deux boutons presque transparents : « on voit pas le ajouter à la main et le ajouter en photo » : le 1er en bleu, le 2e en blanc avec son contour */
+        + `<button class="${P.length ? "cr-pr2" : "po-btn nacre cr-pr1"}" data-po="cr-prestas">${P.length ? "Ajouter une autre prestation" : "Ajouter mes prestations à la main"}</button><button class="cr-pr2" data-po="cr-dicter">Dicter mes prestations</button>`; }   /* 23/12 (Marie : la photo « a pas marché […] plutôt ajouter en mode dictée ») : « Dicter » remplace « en photo ». 22/12 : les deux mêmes boutons que l'étape 1 des premiers pas (D384) : la fenêtre n'a plus de carré photo. Marie, devant deux boutons presque transparents : « on voit pas le ajouter à la main et le ajouter en photo » : le 1er en bleu, le 2e en blanc avec son contour */
     if (e.k === "contact") h += `<span class="cr-lab">Téléphone</span>${champ("cr-tel", b.telephone, false, 'type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"')}
       <span class="cr-lab">Instagram</span>${champ("cr-ig", String(b.insta || "").replace(/^@/, ""), true, 'autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ton.instagram"')}`;
     if (e.k === "photo") h += `<label class="cr-photo"><input type="file" accept="image/*" id="cr-f"><img src="${esc(CR.tete || PH0)}" alt=""><span>${CR.tete ? "Changer de photo" : "Choisir dans mes photos"}</span></label>${CR.tete ? "" : '<p class="cr-note">Plus tard : une photo Loginail en attendant.</p>'}`;
@@ -716,6 +722,8 @@
     crApercu(AP[e.k]); if (e.k === "savoir") savCale();
     const f = $("#cr-f", E); if (f) f.onchange = crPhoto; const fm = $("#cr-fm", E); if (fm) fm.onchange = crPoses;
     const v = $("#cr-v", E) || $("#po-sa", E) || $("#cr-tel", E); if (v && !matchMedia("(hover:none)").matches) setTimeout(() => v.focus(), 60); }
+  /* 23/12 : elle touche le carré de son nom = elle écrit */
+  E.addEventListener("click", ev => { if (PO.ecran === "salon" && CR.b && ETS[CR.i].k === "nom" && ev.target.closest(".cr-mo")) { const v = $("#cr-v", E); if (v) v.focus({ preventScroll: true }); } });
   /* ce qu'elle tape s'écrit tout de suite sur son site */
   E.addEventListener("input", ev => { if (PO.ecran !== "salon" || !CR.b) return; const k = ETS[CR.i].k, v = ev.target.value || "";
     if (k === "adr") { const el = $('.cr-ap [data-k="adr"]', E); if (!el) return; const t = [($("#po-sa", E) || {}).value, [($("#cr-cp", E) || {}).value, ($("#cr-ville", E) || {}).value].filter(x => x && x.trim()).join(" ")].filter(x => x && x.trim()).join(", ");
@@ -725,9 +733,6 @@
       el.textContent = v.trim() ? (q === "ig" ? "@" + v.trim().replace(/^@/, "") : v.trim()) : (q === "ig" ? "Ton Instagram" : "Ton téléphone"); el.classList.toggle("sp-gris", !v.trim()); return; }
     const t = k === "nom" ? ".sp-nom" : k === "tel" ? '[data-k="tel"]' : k === "ig" ? '[data-k="ig"]' : ""; const el = t && $(".cr-ap " + t, E); if (!el || ev.target.id !== "cr-v") return;
     el.textContent = v.trim() ? (k === "ig" ? "@" + v.trim().replace(/^@/, "") : v.trim()) : ({ nom: "Ton salon", tel: "Ton téléphone", ig: "Ton Instagram" })[k]; el.classList.toggle("sp-gris", !v.trim()); });
-  /* 22/12 : « Ajouter mes prestations en photo » (création du site) : la fenêtre des premiers pas s'ouvre et lit la carte de prix tout de suite */
-  E.addEventListener("change", ev => { const i = ev.target; if (!i || i.id !== "cr-prcap" || PO.ecran !== "salon" || !CR.b || !i.files || !i.files.length) return;
-    const f = [...i.files]; i.value = ""; if (window.__ppGuide && window.__ppGuide.prestations) window.__ppGuide.prestations(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }, f); });
   /* ses horaires : une heure changée s'écrit tout de suite, sur la ligne et sur son site ; chaque jour garde SES heures */
   E.addEventListener("change", ev => { const s = ev.target; if (PO.ecran !== "salon" || !CR.b || !s.dataset || !s.dataset.crH) return;
     const c = s.dataset.crH, t = s.previousElementSibling; if (t) t.textContent = HTX(s.value);
@@ -739,16 +744,17 @@
       if (CR.hor.midi) hm.parentNode.scrollIntoView({ block: "nearest", behavior: RM() ? "auto" : "smooth" }); return; }
     const a = ev.target.closest("[data-cr-av]"); if (a) { const x = CR.av[+a.dataset.crAv]; x.on = !x.on; a.classList.toggle("on", x.on); CR.b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); crApercu("avant"); return; }
     const c = ev.target.closest("[data-cr-ch]"); if (c) { CR.reg[c.dataset.crCh] = c.dataset.v; c.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === c)); crApercu("regles"); return; }
-    const d = ev.target.closest("[data-cr-del]"); if (d) { if (ETS[CR.i].k === "photos") { const L = (CR.tete ? [CR.tete] : []).concat(CR.poses); L.splice(+d.dataset.crDel, 1); CR.tete = L[0] || ""; CR.poses = L.slice(1); crRend(); } else { CR.poses.splice(+d.dataset.crDel, 1); crRend(); } return; }
-    const hh = ev.target.closest("[data-cr-haut]"); if (hh) { const L = (CR.tete ? [CR.tete] : []).concat(CR.poses), [u] = L.splice(+hh.dataset.crHaut, 1); L.unshift(u); CR.tete = L[0]; CR.poses = L.slice(1); crRend(); } });
+    const d = ev.target.closest("[data-cr-del]"); if (d) { if (ETS[CR.i].k === "photos") { const x = +d.dataset.crDel, c = CR.choisie; crPhotos(CR.toutes.filter((_, k) => k !== x), x === c ? 0 : c - (x < c)); crRend(); } else { CR.poses.splice(+d.dataset.crDel, 1); crRend(); } return; }
+    const hh = ev.target.closest("[data-cr-haut]"); if (hh) { const i = +hh.dataset.crHaut; if (i === CR.choisie) return; crPhotos(CR.toutes, i);
+      hh.parentNode.querySelectorAll("[data-cr-haut]").forEach(x => { x.classList.toggle("haut", x === hh); x.setAttribute("aria-pressed", x === hh); }); crApercu("photo"); } });
   /* les photos : réduites sur le téléphone avant d'être rangées (l'en-tête en 1200 px, les poses en 900 px) */
   const reduit = (f, max, q) => new Promise((ok, non) => { const u = URL.createObjectURL(f), im = new Image();
     im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
       c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", q)); };
     im.onerror = () => { URL.revokeObjectURL(u); non(); }; im.src = u; });
   async function crPhoto() { const f = this.files && this.files[0]; if (!f) return; try { CR.tete = await reduit(f, 1600, .88); crRend(); } catch (e) { $(".po-err", E).textContent = "Cette photo ne s’ouvre pas. Essaie une autre."; } }
-  async function crPoses() { const tout = ETS[CR.i].k === "photos", L = [...(this.files || [])].slice(0, (tout && !CR.tete ? 9 : 8) - CR.poses.length); let rate = 0;
-    for (const f of L) { try { if (tout && !CR.tete) CR.tete = await reduit(f, 1600, .88); else CR.poses.push(await reduit(f, 900, .78)); } catch (e) { rate++; } }
+  async function crPoses() { const tout = ETS[CR.i].k === "photos", L = [...(this.files || [])].slice(0, tout ? 9 - CR.toutes.length : 8 - CR.poses.length); let rate = 0;
+    for (const f of L) { try { if (tout) { const u = await (CR.toutes.length ? reduit(f, 900, .78) : reduit(f, 1600, .88)); crPhotos(CR.toutes.concat(u), CR.choisie); } else CR.poses.push(await reduit(f, 900, .78)); } catch (e) { rate++; } }
     crRend(); if (rate) $(".po-err", E).textContent = rate > 1 ? `${rate} photos ne s’ouvrent pas.` : "Une photo ne s’ouvre pas."; }
   function crAjoute() { const n = $("#cr-av-n", E), t = n && n.value.trim(); if (!t) { if (n) n.focus(); return; }
     CR.av.push({ x: t, on: true }); CR.b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); crRend(); const m = $("#cr-av-n", E); if (m) m.focus(); }
@@ -906,13 +912,12 @@ html #E .cr-ap{flex:none;height:min(36vh,300px);display:flex;justify-content:cen
 html #E .cr-ap .sp{width:min(78%,260px);max-height:none;pointer-events:none}
 html #E .po-cree.k-nom .cr-ap,html #E .po-cree.k-photo .cr-ap{height:min(44vh,350px)}
 html #E .po-cree.k-photos .cr-ap{height:min(30vh,250px)}html #E .po-cree.k-prestas .cr-ap{height:min(26vh,210px)}
-html #E .po-cree .cr-poses.cr-tout{grid-template-columns:repeat(3,1fr)}html #E .po-cree .cr-poses>div button{color:#fff!important;display:grid;place-items:center}html #E .cr-tout>div{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}html #E .cr-tout>div:active{transform:scale(.96)}
-html #E .cr-tout>div.haut{box-shadow:0 0 0 2.5px #22355B}html #E .po-cree .cr-tout em{color:#fff!important;-webkit-text-fill-color:#fff!important;position:absolute;left:5px;bottom:5px;padding:3px 8px;border-radius:99px;background:#22355B;color:#fff;font:500 11px Jost,sans-serif;font-style:normal}
+html #E .po-cree .cr-poses.cr-tout{grid-template-columns:repeat(3,1fr);gap:10px}html #E .po-cree .cr-poses>div button{color:#fff!important;display:grid;place-items:center}html #E .cr-tout>div{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}html #E .cr-tout>div:active{transform:scale(.96)}
+html #E .cr-tout>div{transition:transform .15s,box-shadow .18s ease-out}html #E .cr-tout>div.haut{box-shadow:0 0 0 1.5px #F4F6FA,0 0 0 4px #2F4E7E}html #E .po-cree .cr-tout em{color:#fff!important;-webkit-text-fill-color:#fff!important;position:absolute;left:5px;bottom:5px;padding:3px 8px;border-radius:99px;background:#2F4E7E;color:#fff;font:500 11px Jost,sans-serif;font-style:normal;opacity:0;transition:opacity .18s ease-out;pointer-events:none}html #E .po-cree .cr-tout>div.haut em{opacity:1}
 html #E .po-cree.k-photos .cr-poses.cr-tout:not(:has(>div)){grid-template-columns:1fr}html #E .k-photos .cr-poses:not(:has(>div)) .cr-plus{aspect-ratio:auto;height:64px;flex-direction:row;gap:8px}html #E .k-photos .cr-poses:not(:has(>div)) .cr-plus small{font-size:15.5px}
 html #E .cr-prl{margin-bottom:10px;padding:4px 14px;border-radius:16px;background:#fff}html #E .cr-prl p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:9px 0;border-bottom:1px solid #EEF1F6;font:400 15px Jost,sans-serif;color:#22355B}html #E .cr-prl p:last-child{border:0}html #E .cr-prl b{font-weight:500;white-space:nowrap}html #E .cr-prl .cr-g{color:#8A93A5;font-size:13.5px}
 html #E .cr-pr1{display:block;max-width:none;margin-top:6px}
 html #E .cr-pr2{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:54px;margin-top:10px;padding:0 14px;border:0;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px #C9D3E2;font:500 16px Jost,sans-serif;color:#22355B;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}html #E .cr-pr2:active{transform:scale(.98)}
-html #E .cr-pr2 input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 html #E .k-contact .cr-lab{display:block;margin:10px 0 6px;font:500 13px Jost,sans-serif;color:#5B6475}html #E .k-contact .cr-lab:first-of-type{margin-top:2px}
 html #E .cr-sep{display:block;height:6px}
 html #E .po-cree.k-acompte .cr-ap,html #E .po-cree.k-regles .cr-ap,html #E .po-cree.k-avant .cr-ap{height:min(24vh,200px)}
@@ -923,6 +928,7 @@ html #E .cr-vit iframe{position:absolute;left:0;top:0;width:390px;border:0;trans
 html #E .cr-vit.pret iframe{opacity:1}
 /* 22/12 : l'aperçu dans le look qu'elle avait devant elle */
 html #E .cr-vit.cr-mo{aspect-ratio:auto;flex:none;background:none}
+html #E .po-cree.k-nom .cr-ap:has(.cr-mo){height:min(calc((100vw - 40px)*.702),34vh,250px)}html #E .po-cree.k-nom .cr-mo .mo{height:800px}html #E .po-cree.k-nom .cr-mo .mo-ph{visibility:hidden}
 html #E .cr-ap{position:relative;transform-origin:50% 0}
 /* le clavier est ouvert : tout tient au-dessus de lui (ckRange) */
 html #E .po-cree.clav{padding-bottom:calc(var(--ck,0px) + 10px)!important;overflow:hidden}
@@ -1388,6 +1394,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     else if (k === "cr-avis-oui") { CR.avis = "oui"; crRend(); }
     else if (k === "cr-avis-non") { CR.avis = "non"; crOk(true); }
     else if (k === "cr-av-plus") crAjoute();
+    else if (k === "cr-dicter") { if (window.__ppGuide && window.__ppGuide.dicter) window.__ppGuide.dicter(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }); }
     else if (k === "cr-prestas") { if (window.__ppGuide && window.__ppGuide.prestations) window.__ppGuide.prestations(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }); }
     else if (k === "retour-appli") { clearTimeout(crPrepare.t); crOublie(); PO.dansAppli = false; squelette(); rendu(); }
     else if (k === "coller") { const i = $("#po-l", E);
