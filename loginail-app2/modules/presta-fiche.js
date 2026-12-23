@@ -48,6 +48,7 @@
 #E .fc:has(.pf-ligne) .chips.ch-dur{gap:6px!important}
 #E .fc:has(.pf-ligne) .chips.ch-dur .chip{min-height:0!important;height:38px;padding:0 2px!important;border-radius:12px!important;font-size:13px!important;justify-content:center}
 #E .fc:has(.pf-ligne) textarea.pf-texte{height:62px;padding:8px 12px}
+@media (max-width:350px){#E .fc:has(.pf-ligne) [data-cs-nom]::placeholder{font-size:14px}}   /* 23/12 : l'exemple tient en entier sur les petits téléphones */
 #E .pf-magie{display:inline-flex;align-items:center;gap:6px;margin-top:7px;height:32px;padding:0 13px 0 10px;border:0;border-radius:16px;background:var(--v-rose,#F5E6E4);color:#8a2f50;font:inherit;font-size:13px;cursor:pointer;transition:transform .12s}
 #E .pf-magie:active{transform:scale(.96)}
 #E .pf-magie i{font-style:normal;color:var(--v-acc,#B03562);font-size:14px;display:inline-block;transition:transform .25s}
@@ -91,6 +92,17 @@
 
   const montantDe = v => { const s = String(v || "").replace(/[\s€]/g, "").replace(",", "."); return /^\d+(\.\d{1,2})?$/.test(s) ? +s : null; };
   const q = s => E.querySelector(".fc " + s);
+  /* 23/12 (Marie : « je veux pas que le texte soit coupé ») : la case « C'est quoi ? » grandit avec le texte, on voit toujours tout.
+     garde : un texte proposé ne la rétrécit pas, sinon « Une autre idée » bougerait sous le doigt ; elle rétrécit seulement quand on écrit dedans. */
+  function grandit(z, garde) {
+    if (!z || !z.isConnected || !z.offsetWidth) return;
+    const avant = z.style.height ? z.offsetHeight : 0, f = z.closest(".feuille"), y = f ? f.scrollTop : 0;
+    z.style.height = ""; const bord = z.offsetHeight - z.clientHeight, h = Math.max(z.offsetHeight, z.scrollHeight + bord, garde && z.value ? avant : 0);
+    z.style.height = h + "px"; if (f && f.scrollTop !== y) f.scrollTop = y;
+  }
+  /* à l'ouverture, au retour d'« Une option » et si la largeur change (téléphone tourné) */
+  const RO = window.ResizeObserver ? new ResizeObserver(l => l.forEach(x => { const z = x.target, w = z.offsetWidth; if (z._large !== w) { z._large = w; requestAnimationFrame(() => grandit(z)); } })) : null;
+  const surveille = () => { const z = q("[data-pf-texte]"); if (!z) return; grandit(z); if (RO) { z._large = z.offsetWidth; RO.disconnect(); RO.observe(z); } };
 
   function haut(p, i) {
     const nouvelle = i < 0;
@@ -107,6 +119,7 @@
   }
   function bas(p) {
     const d = String(p.detail || "").slice(0, K.MAX);
+    requestAnimationFrame(surveille);   /* la fiche vient d'être posée */
     return `<div class="pf-lab"><span>C’est quoi ? · facultatif</span><em data-pf-n>${d.length} / ${K.MAX}</em></div>
       <textarea class="pf-texte" data-pf-texte maxlength="${K.MAX}" placeholder="En une phrase, ce que ta cliente va avoir.">${K.esc(d)}</textarea>
       <button type="button" class="pf-magie" data-pf-prop><i>✨</i><span>${d.trim() ? "Une autre idée" : "Écris-le pour moi"}</span></button>
@@ -127,7 +140,7 @@
     return F.photos.map((p, k) => `<div class="pf-ph"><img src="${K.esc(p.url)}" alt=""><button type="button" data-pf-x="${k}" aria-label="Retirer la photo"><i>×</i></button></div>`).join("")
       + `<button type="button" class="pf-plus" data-pf-plus aria-label="Ajouter une photo"${F.photos.length >= K.MAX_PHOTOS ? " hidden" : ""}>+</button>`;
   }
-  function maj() {
+  function maj(ecrit) {
     if (!F || !q("[data-pf-texte]")) return;
     const nom = q("[data-cs-nom]").value.trim(), zone = q("[data-pf-texte]"), prop = (K.proposeTous ? K.proposeTous(nom)[0] : K.propose(nom)) || "";
     if (!F.choisi && nom) F.type = K.typeConseille(nom);
@@ -136,6 +149,7 @@
     q(".pf-prix").hidden = F.type === "devis" || F.type === "taille";
     const bl = q(".tl-bloc"); if (bl) bl.hidden = F.type !== "taille";
     const m = montantDe(q("[data-cs-prix]").value), d = q("[data-cs-d].on");
+    grandit(zone, ecrit !== true);
     q("[data-pf-n]").textContent = `${zone.value.length} / ${K.MAX}`;
     q("[data-pf-prop] span").textContent = zone.value.trim() ? "Une autre idée" : "Écris-le pour moi";
     q("[data-pf-vn]").textContent = nom || "Ta prestation";
@@ -179,8 +193,8 @@
   document.addEventListener("input", e => {
     if (F && e.target.matches("[data-pf-tp],[data-pf-td]")) { const x = e.target, k = +(x.dataset.pfTp ?? x.dataset.pfTd); if (F.tailles[k]) F.tailles[k][x.dataset.pfTp != null ? "prix" : "duree"] = x.value; return maj(); }
     if (!F || !e.target.matches("[data-cs-nom],[data-cs-prix],[data-pf-texte]")) return;
-    if (e.target.matches("[data-pf-texte]")) F.texteTouche = true;
-    maj();
+    const ici = e.target.matches("[data-pf-texte]"); if (ici) F.texteTouche = true;
+    maj(ici);
   });
   document.addEventListener("change", async e => {
     if (!F || !e.target.matches("[data-pf-file]")) return;
