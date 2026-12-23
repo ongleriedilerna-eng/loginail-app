@@ -20,7 +20,7 @@
   const W = 16;   /* ressort sans rebond (amortissement critique, ~0,35 s) */
   const F = () => E.querySelector(".feuille"), V = () => E.querySelector(":scope>.voile");
   const ouverte = () => E.classList.contains("fe");
-  let y = 0, anim = 0, G = null, avale = 0, sort = false;
+  let y = 0, anim = 0, G = null, avale = 0, sort = false, doigt = false;
   const H = () => { const f = F(); return (f && f.offsetHeight) || 1; };
   const fixe = (el, p, val) => { if (el) { if (val === "") el.style.removeProperty(p); else el.style.setProperty(p, val, "important"); } };
   const pose = ny => { y = ny; const f = F(), v = V();
@@ -49,7 +49,8 @@
       if (!ouverte()) range(false); else range(true); };
     if (doux.matches) { fin(); return; }
     ressort(H() + 80, Math.max(vit, 0), fin, H()); };
-  const remonte = vit => { if (doux.matches) { range(true); return; } ressort(0, vit, () => range(false)); };
+  /* 23/12 : R = la place où elle doit se poser quand ce n'est pas tout en haut (nouveau-rdv.js, __feuilleRepos) */
+  const remonte = (vit, R) => { const fin = d => { if (R) R.fini(); range(d); }; if (doux.matches) { fin(true); return; } if (R) R.part(); ressort(R ? R.d : 0, vit, () => fin(false)); };
 
   /* ce qui a son propre geste ou où l'on écrit : on n'y touche pas.
      20/12 (Marie : « quand j'appuie sur mes mois ouverts, il faut qu'un petit geste du pouce vers le bas ferme le truc ; là il faut que je mette mon pouce
@@ -68,12 +69,18 @@
     return false; };
   const defile = (f, t) => { for (let n = t; n && n !== E; n = n.parentElement) { if (n.scrollTop > 0) return true; if (n === f) break; } return false; };
 
+  /* 23/12 (Marie : « je ferme le clavier puis je descends le pouce […] ça s'ouvre encore et ça se referme ») : un module qui change la taille de la
+     fenêtre (nouveau-rdv.js, clavier fermé) demande d'abord ici si elle est tenue, si elle revient ou si elle part : on ne la change jamais sous le doigt */
+  window.__feuilleTenue = () => { const f = F(); return !!(doigt || G || anim || sort || (f && f.style.transform)); };
+  /* le clavier qui se range fait parfois redescendre la page entière pendant le geste : on l'enlève du calcul, la fenêtre reste sous le pouce */
+  const hautE = () => E.getBoundingClientRect().top;
+
   const debut = (cx, cy, t) => { const f = F(); G = null;
     if (!ouverte() || !f || !t || !f.contains(t) || sort) return;
-    if (anim) { prend(); G = { x: cx, y: cy, on: true, base: cy - y, h: [], t }; return; }   /* on la rattrape en plein vol */
+    if (anim) { prend(); G = { x: cx, y: cy, e: hautE(), on: true, base: cy - y, y0: y, h: [], t }; return; }   /* on la rattrape en plein vol */
     if (aSonGeste(t, f)) return;
-    G = { x: cx, y: cy, on: false, h: [], t }; };
-  const bouge = (cx, cy, e) => { if (!G) return; const dx = cx - G.x, dy = cy - G.y, f = F();
+    G = { x: cx, y: cy, e: hautE(), t0: performance.now(), on: false, h: [], t }; };
+  const bouge = (cx, cy, e) => { if (!G) return; cy -= hautE() - G.e; const dx = cx - G.x, dy = cy - G.y, f = F();
     if (!f || !ouverte()) { G = null; return; }
     /* 20/12 soir (Marie : « il glisse que quand je suis à droite ») : tenu de la main droite, le pouce posé à GAUCHE descend en arc, en biais.
        Avant, dès que le biais dépassait 45° (plus de côté que de bas), la fenêtre ne suivait pas : seul le côté droit, où le pouce descend
@@ -84,19 +91,21 @@
     if (!G.on) { if (Math.hypot(dx, dy) < 8) { if (descend && dy >= 4 && e.cancelable && !defile(f, G.t)) e.preventDefault(); return; }
       if (e.defaultPrevented || !descend || defile(f, G.t)) { G = null; return; }   /* de côté, vers le haut, ou la fenêtre défile : on la laisse */
       if (G.t.matches && G.t.matches("input,textarea") && G.t === document.activeElement) { G = null; return; }   /* à la souris, appuyer dans la case l'a rendue active : on sélectionne le texte, on ne tire pas */
-      prend(); G.on = true; G.base = G.y - y; }   /* elle reste sous le point où le pouce l'a prise */
+      prend(); G.on = true; G.base = G.y - y; G.y0 = y; G.h.push([G.t0, y]); }   /* 23/12 : l'élan se compte dès que le pouce se pose (un lancer très court ne donne que 2 ou 3 images) */   /* elle reste sous le point où le pouce l'a prise */
     if (e.cancelable) e.preventDefault(); e.stopPropagation();
     const d = cy - G.base; pose(d >= 0 ? d : -elastique(-d, H()));
     const t = performance.now(); G.h.push([t, y]); while (G.h.length > 2 && t - G.h[0][0] > 100) G.h.shift(); };
   const lache = () => { const g = G; G = null; if (!g || !g.on) return; avale = Date.now();
-    const t = performance.now(), h = g.h.filter(p => t - p[0] < 100);   /* pouce resté immobile avant de lâcher = pas d'élan : elle reste où on décide */
+    const t = performance.now(); let h = g.h.filter(p => t - p[0] < 100); if (h.length === 1) h = g.h.slice(-2);   /* pouce resté immobile avant de lâcher = pas d'élan : elle reste où on décide */
     const vit = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / Math.max(1, h[h.length - 1][0] - h[0][0]) * 1000 : 0;
-    if (vit > 450 || (y > Math.min(H() * .3, 140) && vit > -200)) part(vit); else remonte(Math.min(vit, 0)); };
+    const R = window.__feuilleRepos ? window.__feuilleRepos() : null, bas = R ? R.d : 0, tire = R ? Math.max(y - g.y0, y - bas) : y;   /* tirée de combien, depuis là où le pouce l'a prise */
+    if (vit > 450 || (tire > Math.min(H() * .3, 140) && vit > -200)) part(vit); else remonte(y < bas ? vit : Math.min(vit, 0), R); };
 
   /* au doigt (iPhone) */
-  E.addEventListener("touchstart", e => { if (e.touches.length !== 1) { if (G && G.on) lache(); G = null; return; } debut(e.touches[0].clientX, e.touches[0].clientY, e.target); }, { passive: true });
+  E.addEventListener("touchstart", e => { doigt = true; if (e.touches.length !== 1) { if (G && G.on) lache(); G = null; return; } debut(e.touches[0].clientX, e.touches[0].clientY, e.target); }, { passive: true });
   E.addEventListener("touchmove", e => { if (G && e.touches.length === 1) bouge(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
   E.addEventListener("touchend", lache); E.addEventListener("touchcancel", lache);
+  ["touchend", "touchcancel"].forEach(k => addEventListener(k, e => { doigt = !!(e.touches && e.touches.length); }, { capture: true, passive: true }));
   /* à la souris (ordinateur, format téléphone) */
   E.addEventListener("mousedown", e => { if (!e.button && !("ontouchstart" in window && e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) debut(e.clientX, e.clientY, e.target); });
   addEventListener("mousemove", e => { if (G && e.buttons === 1) bouge(e.clientX, e.clientY, e); }, true);

@@ -710,7 +710,7 @@
 
   const fiche = () => E.querySelector(".feuille .fc > .nr");
   function dessine(focus) {
-    const nr = fiche(); if (!nr || !V) return;
+    const nr = fiche(); if (!nr || !V) return; finRetrecit();
     const corps = nr.querySelector(".nr-corps"), sc = E.querySelector(".feuille"), haut = sc ? sc.scrollTop : 0;
     const petite0 = V.depart === "heure" && !V.rouvre && V.jour && V.heure != null;
     let h;
@@ -1382,14 +1382,56 @@
       if (q) w.querySelector(".nr-ogrille").classList.add("tout"); w.querySelectorAll(".nr-oc").forEach(x => { x.hidden = !!q && !x.dataset.n.includes(q); if (!x.hidden) n++; }); const r = w.querySelector(".nr-orien"); if (r) r.hidden = n > 0; }
   });
   /* 16/12 : la case « Tape son prénom » touchée → la petite fenêtre s'ouvre en grand (elle monte, 0,28 s) ; quittée sans rien d'écrit → elle redevient petite */
+  /* 23/12 (Marie : « je ferme le clavier puis je descends le pouce pour fermer le nouveau rdv, ça s'ouvre encore et ça se referme ») : 0,3 s après le
+     clavier, la fenêtre passait de grande à petite D'UN COUP (331 px), même tenue par le pouce : elle lui échappait, puis se fermait.
+     Maintenant elle redescend en douceur (l'inverse de sa montée), et jamais sous le doigt : tenue ou en train de partir, elle attend ; relâchée,
+     elle redevient petite ; fermée, elle ne change plus. Attrapée pendant qu'elle redescend, elle s'arrête là et suit le pouce. */
+  const RAPIDE = { duration: 280, easing: "cubic-bezier(.2,.9,.25,1)", fill: "forwards" };
+  const enY = el => { try { return new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 || 0; } catch (e) { return 0; } };
+  const tenue = () => !!(window.__feuilleTenue && window.__feuilleTenue());
+  let RT = null;   /* le rétrécissement en cours ou en attente : { f, bas, a: [animations], t: minuterie, y: décalage gardé du bouton du bas } */
+  function finRetrecit() { if (!RT) return; const r = RT; RT = null; clearTimeout(r.t); r.a.forEach(x => x.cancel()); if (r.bas) r.bas.style.transform = r.bas.style.transition = ""; }
+  /* de combien elle doit descendre pour être petite (d), et de combien « Noter » change de place dedans (db) */
+  const mesureR = (sc, bas) => { const t = bas ? bas.style.transform : "", ou = () => bas ? bas.getBoundingClientRect().bottom - sc.getBoundingClientRect().top : 0;
+    if (bas) bas.style.transform = ""; const h0 = sc.offsetHeight, b0 = ou(); sc.classList.remove("nr-cherche"); const d = h0 - sc.offsetHeight, db = ou() - b0;
+    sc.classList.add("nr-cherche"); if (bas) bas.style.transform = t; return { d, db }; };
+  /* le pouce la relâche sans la fermer alors qu'elle devait redevenir petite : elle va DIRECTEMENT à sa petite place (pas tout en haut puis en bas) ;
+     feuille-pouce.js la demande au lâcher, l'y amène avec son ressort, et appelle fini() une fois arrivée */
+  window.__feuilleRepos = () => {
+    const sc = E.querySelector(".feuille.nr-f.nr-court.nr-cherche"), a = document.activeElement;
+    if (!sc || !V || (a && a.id === "nr-cli") || String(V.cherche || "").trim()) return null;
+    const bas = sc.querySelector(".nr-bas"), m = mesureR(sc, bas);
+    return { d: m.d, part() { if (bas) { bas.style.transition = `transform .28s ${RAPIDE.easing}`; bas.style.transform = `translateY(${m.db}px)`; } },
+      fini() { V && (V.rech = false); sc.classList.remove("nr-cherche"); if (RT) finRetrecit(); if (bas) bas.style.transform = bas.style.transition = ""; } };
+  };
+  function retrecit(sc) {
+    if (RT) return; RT = { f: sc, bas: sc.querySelector(".nr-bas"), a: [], y: 0 }; const r = RT;
+    const essaie = () => {
+      if (RT !== r) return;
+      if (!V || !sc.classList.contains("nr-cherche") || !E.classList.contains("fe")) { finRetrecit(); return; }
+      if (tenue()) { r.t = setTimeout(essaie, 50); return; }
+      const bas = r.bas, { d, db } = mesureR(sc, bas);
+      if (d <= 4 || reduit() || !sc.animate) { sc.classList.remove("nr-cherche"); finRetrecit(); return; }
+      r.a = [sc.animate([{ transform: "translateY(0)" }, { transform: `translateY(${d}px)` }], RAPIDE)];
+      if (bas) r.a.push(bas.animate([{ transform: `translateY(${r.y}px)` }, { transform: `translateY(${db}px)` }], RAPIDE));   /* « Noter » reste au bord de l'écran */
+      r.a[0].onfinish = () => { if (RT !== r) return; sc.classList.remove("nr-cherche"); finRetrecit(); };
+      const guette = () => { if (RT !== r || !r.a.length) return;
+        if (!sc.style.transform) { requestAnimationFrame(guette); return; }   /* le pouce vient de l'attraper (feuille-pouce.js la pose elle-même) */
+        r.y = bas ? enY(bas) : 0; if (bas) bas.style.transform = `translateY(${r.y}px)`; r.a.forEach(x => { x.onfinish = null; x.cancel(); }); r.a = []; r.t = setTimeout(essaie, 50); };
+      requestAnimationFrame(guette);
+    };
+    essaie();
+  }
   function cherche(on) {
     if (!V) return; V.rech = !!on && !V.cli && !V.perso;
     const sc = E.querySelector(".feuille.nr-f"); if (!sc) return;
     const vrai = V.rech && sc.classList.contains("nr-court");
+    if (vrai && RT) { const y = tenue() ? 0 : enY(sc); finRetrecit(); if (y > 1 && sc.animate) sc.animate([{ transform: `translateY(${y}px)` }, { transform: "translateY(0)" }], { duration: 280, easing: RAPIDE.easing }); return; }   /* la case retouchée en route : elle remonte d'où elle est */
     if (sc.classList.contains("nr-cherche") === vrai) return;
-    const h0 = sc.offsetHeight; sc.classList.toggle("nr-cherche", vrai);
+    if (!vrai) { if (sc.classList.contains("nr-court")) retrecit(sc); else sc.classList.remove("nr-cherche"); return; }
+    const h0 = sc.offsetHeight; sc.classList.add("nr-cherche");
     const d = sc.offsetHeight - h0;
-    if (vrai && d > 4 && !reduit() && sc.animate) sc.animate([{ transform: `translateY(${d}px)` }, { transform: "translateY(0)" }], { duration: 280, easing: "cubic-bezier(.2,.9,.25,1)" });
+    if (d > 4 && !reduit() && sc.animate) sc.animate([{ transform: `translateY(${d}px)` }, { transform: "translateY(0)" }], { duration: 280, easing: RAPIDE.easing });
   }
   document.addEventListener("focusin", e => { if (V && e.target && e.target.id === "nr-cli") cherche(true); });
   document.addEventListener("focusout", e => { if (!V || !e.target || e.target.id !== "nr-cli") return;
