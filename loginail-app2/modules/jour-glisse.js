@@ -47,10 +47,10 @@
   const deplace = (el, x, trans) => { el.style.animation = "none"; el.style.transition = trans || "none"; el.style.transform = `translateX(${x}px)`; };
 
   /* la journée voisine ; une autre semaine = dessinée avec ce que le téléphone connaît déjà, puis relue dans le coffre */
-  const voisine = (v, d) => {
-    const jour = plusJours(S.jour, d), lundi = lundiDe(jour), autre = +lundi !== +S.lundi, avant = { jour: S.jour, lundi: S.lundi, rdv: S.rdv }, h0 = [OUV, FERM];
+  const voisine = (v, d, vers) => {
+    const jour = vers || plusJours(S.jour, d), lundi = lundiDe(jour), autre = +lundi !== +S.lundi, avant = { jour: S.jour, lundi: S.lundi, rdv: S.rdv }, h0 = [OUV, FERM];
     let rdv = S.rdv, h;
-    if (autre) { const f = plusJours(lundi, 7); rdv = (S.tous || []).filter(r => new Date(r.debut) >= lundi && new Date(r.debut) < f).map(r => Object.assign({}, r, { clientes: S.clientes.find(c => c.id === r.cliente_id) })); }
+    if (autre) { const f = plusJours(lundi, 7), lu = window.__agLu && window.__agLu(lundi); rdv = lu ? lu.slice() : (S.tous || []).filter(r => new Date(r.debut) >= lundi && new Date(r.debut) < f).map(r => Object.assign({}, r, { clientes: S.clientes.find(c => c.id === r.cliente_id) })); }
     try { Object.assign(S, { jour, lundi, rdv }); h = VUES.ag(); }
     finally { Object.assign(S, avant); VUES.ag(); [OUV, FERM] = h0; }   /* le 2e dessin remet ce que l'agenda retient (« Aujourd’hui ») */
     const el = v.cloneNode(false); el.classList.add("jg-voisine"); el.setAttribute("aria-hidden", "true"); el.innerHTML = h; v.after(el);
@@ -134,7 +134,11 @@
     if (va && g.v[d] && !g.v[d].autre) { const bs = [...g.vue.querySelectorAll(".semaine button[data-jour]")], c = bs.find(b => memeJour(new Date(b.dataset.jour), g.v[d].jour));
       if (c) { bs.forEach(b => b.classList.toggle("on", b === c)); } }
     const but = va ? -d * g.pas : 0, ms = calme.matches ? 1 : Math.max(150, Math.min(320, Math.abs(but - g.dx) / Math.max(Math.abs(vit), .9) * 2.4));
-    const trans = `transform ${ms}ms cubic-bezier(.22,.8,.28,1)`;
+    pars(g, d, va, but, ms, "cubic-bezier(.22,.8,.28,1)");
+  };
+  /* la journée part vers sa place, puis le Planning est redessiné (glissé du doigt, ou flèche « Revenir à aujourd'hui ») */
+  const pars = (g, d, va, but, ms, courbe) => {
+    const trans = `transform ${ms}ms ${courbe}`;
     g.corps.forEach(x => deplace(x, but, trans));
     [1, -1].forEach(s => { if (g.v[s]) deplace(g.v[s].el, but + s * g.pas, trans); });
     let minuteur;
@@ -149,13 +153,13 @@
       const n = g.v[d], autre = +n.lundi !== +S.lundi;
       /* dernière semaine vraiment lue : on y revient s'il n'y a pas de réseau */
       if (autre && !partiel) sur = { jour: S.jour, lundi: S.lundi, rdv: S.rdv };
-      const p0 = g.vue.querySelector(".pap"); window.__jgHeure = p0 ? minuteHaut(p0) : null;
+      const p0 = g.vue.querySelector(".pap"); window.__jgHeure = g.heure != null ? g.heure : p0 ? minuteHaut(p0) : null;
       S.jour = n.jour; S.lundi = n.lundi;
       if (autre) { S.rdv = n.rdv; partiel = true; }
       if (sansDessin) aRefaire = true;
       else {
         rendu();
-        if (autre) E.querySelectorAll(`${VUE} .nav-sem,${VUE} .semaine`).forEach(x => x.classList.add(d > 0 ? "sa-d" : "sa-g"));
+        if (autre && g.heure == null) E.querySelectorAll(`${VUE} .nav-sem,${VUE} .semaine`).forEach(x => x.classList.add(d > 0 ? "sa-d" : "sa-g"));
       }
       if (autre) recharge();
       return but;
@@ -167,6 +171,29 @@
     if (el0) el0.addEventListener("transitionend", fini);
     pose.attend = () => { attendu = true; clearTimeout(minuteur); };
     minuteur = setTimeout(() => fini(), ms + 250);
+  };
+  /* 23/12 (Marie : « j'aime pas l'animation quand on retourne sur le planning du jour avec la flèche ») : avant, la flèche attendait internet,
+     changeait la journée d'un coup, puis les heures défilaient toutes seules. Maintenant aujourd'hui revient en glissant, tout de suite, du bon côté
+     (de la gauche si on regardait plus tard, de la droite si on regardait avant), déjà posé à l'heure qu'il est. Appelé par agenda-vues.js. */
+  window.__jgVers = jour => {
+    if (pose) pose();
+    D = null; range(); if (aRefaire) rendu();
+    const vue = E.querySelector(VUE), p = vue && vue.querySelector(".pap");
+    if (!p || memeJour(S.jour, jour)) return false;
+    const d = jour > S.jour ? 1 : -1, g = { vue, corps: corps(vue), pas: p.offsetWidth + ECART, dx: 0, v: {} }, n = g.v[d] = voisine(vue, d, jour), pn = n.el.querySelector(".pap");
+    if (pn) {
+      const t = pn.querySelector(".v-now"), prs = [...pn.querySelectorAll(":scope>.pr:not(.barre)")].map(x => x.offsetTop);
+      if (t || prs.length) pn.scrollTop = Math.max(0, t ? t.offsetTop - 90 : Math.min(...prs) - 30);
+      g.heure = minuteHaut(pn);
+    }
+    if (!n.autre) vue.querySelectorAll(".semaine button[data-jour]").forEach(b => b.classList.toggle("on", memeJour(new Date(b.dataset.jour), jour)));
+    else for (const q of [".nav-sem", ".semaine"]) {   /* une autre semaine : ses dates (et son mois) arrivent dès l'appui, pas à la fin */
+      const x = vue.querySelector(q), y = n.el.querySelector(q); if (!x || !y || x.innerHTML === y.innerHTML) continue;
+      x.innerHTML = y.innerHTML; if (x.animate) x.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
+    }
+    deplace(n.el, d * g.pas); n.el.offsetWidth;
+    pars(g, d, true, -d * g.pas, calme.matches ? 1 : 380, "cubic-bezier(.32,.72,0,1)");
+    return true;
   };
   const recharge = async () => {
     const moi = ++demande, lundi = +S.lundi;
