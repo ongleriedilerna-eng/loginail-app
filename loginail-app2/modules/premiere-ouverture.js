@@ -429,6 +429,55 @@
   const eur = v => +v > 0 ? `${String(+v).replace(".", ",")} €` : "";
   const noteFr = n => (+n).toFixed(1).replace(".", ",");
   const regFr = r => [r.acompte ? `Acompte de ${r.montant} à la réservation` : r.protege === "garantie" ? "Carte en garantie, rien à payer à la réservation" : "Sans acompte", `annulation gratuite jusqu’à ${(String(r.annulation).match(/\d+/) || ["48"])[0]} h avant`, `${(String(r.retard).match(/\d+/) || ["10"])[0]} min de retard acceptées`].concat(/\d/.test(r.frais || "") ? [`puis ${r.frais} si annulation tardive ou absence`] : []).join(", ") + ".";
+  /* 23/12 (Marie : « acompte, annulation, retard, comme ça c'est pas beau et on le lit pas », « en premier dans Bon à savoir », « fais-nous comme les étapes […] comme ça elle rajoute des trucs si besoin ») :
+     le petit site montre « Bon à savoir » comme le vrai (designs-site.js) : les règles d'abord, en trois gros chiffres, puis ses infos ; et une étape de plus, la dernière,
+     où elle touche ce qui est vrai chez elle. Mêmes données que Mon site › Bon à savoir (b.apropos + b.savoirPlus) : elle y retrouve tout. */
+  const SAV = [["Pour venir", [["pk:gratuit", "Parking gratuit"], ["pk:payant", "Parking payant à côté"], ["pk:aucun", "Pas de parking"], ["fauteuil", "Accès en fauteuil roulant"]]],
+    ["Pour payer", [["pa:carte", "Carte bancaire"], ["pa:nfc", "Sans contact"], ["pa:especes", "Espèces"], ["pa:cheque", "Chèque"]]],
+    ["Au salon", [["toilettes", "Toilettes sur place"], ["enfants", "Enfants bienvenus"], ["animaux", "Animaux bienvenus"], ["+Thé, café ou eau offerts"], ["+Wi-Fi gratuit"], ["+Salon climatisé"], ["+Outils stérilisés"]]]];
+  const savPlus = b => (Array.isArray(b.savoirPlus) ? b.savoirPlus : []).filter(Boolean);
+  const savEst = (b, id) => { const A = b.apropos || {}, P = A.parking || {}, M = A.paiement || {};
+    if (id[0] === "+") return savPlus(b).includes(id.slice(1));
+    return !!({ "pk:gratuit": P.freeParkingLot || P.freeGarageParking || P.freeStreetParking, "pk:payant": P.paidParkingLot || P.paidGarageParking || P.paidStreetParking, "pk:aucun": P.aucun,
+      "pa:carte": M.acceptsCreditCards || M.acceptsDebitCards, "pa:nfc": M.acceptsNfc, "pa:especes": M.acceptsCash || M.acceptsCashOnly, "pa:cheque": M.acceptsChecks,
+      fauteuil: (A.accessibilite || {}).wheelchairAccessibleEntrance === true, toilettes: A.toilettes === true, enfants: A.enfants === true, animaux: A.animaux === true })[id]; };
+  /* les lignes, comme le site les écrit */
+  const savLignes = b => { const A = b.apropos || {}, on = id => savEst(b, id), pa = [["pa:carte", "carte bancaire"], ["pa:nfc", "sans contact"], ["pa:especes", "espèces"], ["pa:cheque", "chèque"]].filter(x => on(x[0])).map(x => x[1]);
+    const t = pa.length === 1 && pa[0] === "espèces" ? "espèces uniquement" : pa.join(", ");
+    return [A.toilettes === true ? ["toilettes", "Toilettes sur place"] : A.toilettes === false ? ["toilettes", "Pas de toilettes sur place"] : 0, on("pk:gratuit") ? ["pk", "Parking gratuit"] : on("pk:payant") ? ["pk", "Parking payant à proximité"] : on("pk:aucun") ? ["pk", "Pas de parking à proximité"] : 0,
+      on("fauteuil") ? ["fauteuil", "Entrée accessible en fauteuil roulant"] : (A.accessibilite || {}).wheelchairAccessibleEntrance === false ? ["fauteuil", "Entrée non accessible en fauteuil roulant"] : 0, t ? ["pa", Maj(t)] : 0, on("enfants") ? ["enfants", "Enfants bienvenus"] : 0, on("animaux") ? ["animaux", "Animaux bienvenus"] : 0]
+      .filter(Boolean).concat(savPlus(b).map(x => ["+" + x, x])); };
+  const SAVMAX = 9;   /* + les règles = 10 lignes au plus sur sa page (09/12) */
+  const savMini = (b, r, neuf) => { const n = (v, d) => (String(v || "").match(/\d+/) || [d])[0], u = /%/.test(r.montant) ? "%" : "€", c = (x, y, t) => `<span><b>${x}<i>${y}</i></b>${t}</span>`;
+    const fin = !r.acompte && r.protege === "garantie" ? `${esc(r.garantie || "50 %")}${/€/.test(r.garantie || "") ? "" : " du prix"}` : /\d/.test(r.frais || "") ? `${esc(r.frais)} de frais` : r.acompte ? "acompte gardé" : "";
+    return `<small>Bon à savoir</small><div class="sp-rg">${r.acompte ? c(n(r.montant, 15), u, "d’acompte") : c(0, "€", "en réservant")}${c(n(r.annulation, 48), "h", "avant, annulation gratuite")}${c(n(r.retard, 10), "min", "de retard maximum")}</div>${fin ? `<p class="sp-rgp">Annulation tardive ou absence : ${fin}.</p>` : ""}`
+      + `<div class="sp-sv">${savLignes(b).map(([k, t]) => `<p${neuf && neuf === k ? ' class="neuf"' : ""}>${esc(t)}</p>`).join("")}</div>`; };
+  const savPuce = (id, t) => `<button type="button" class="${savEst(CR.b, id) ? "on" : ""}" aria-pressed="${savEst(CR.b, id)}" data-sav="${esc(id)}">${esc(t || id.slice(1))}</button>`;
+  const savHtml = () => { const tout = SAV.flatMap(g => g[1].map(x => x[0])), elle = savPlus(CR.b).map(x => "+" + x).filter(x => !tout.includes(x));
+    return `<div class="sav">${SAV.map(([t, L], i) => `<div class="cr-gr"><span class="cr-lab">${t}</span><div class="cr-ch">${L.map(x => savPuce(...x)).join("")}${i === 2 ? elle.map(x => savPuce(x)).join("") : ""}</div></div>`).join("")}
+      <div class="po-champ cr-champ sav-n"><input id="sav-n" placeholder="Écrire autre chose" maxlength="90" autocomplete="off" enterkeyhint="done" aria-label="Écrire autre chose"><button type="button" data-savok aria-label="Ajouter"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button></div></div>`; };
+  const savVoit = neuf => { const z = $('.cr-ap [data-k="regles"]', E); if (z) z.innerHTML = savMini(CR.b, CR.reg, neuf); savCale(); };
+  /* le petit site descend juste ce qu'il faut pour que la ligne ajoutée se voie */
+  const savCale = () => { const ap = $(".cr-ap", E), s = ap && $('[data-k="regles"]', ap), inn = ap && $(".sp-in", ap); if (!s || !inn || ETS[CR.i].k !== "savoir") return;
+    const y = Math.max(0, s.offsetTop - 14, s.offsetTop + s.offsetHeight - ap.clientHeight + 10); CR.apY = y; inn.style.transform = `translateY(${-y}px)`; };
+  const savPose = (id, on) => { const b = CR.b, A = b.apropos = Object.assign({}, b.apropos || {}), [g, v] = id.split(":");
+    if (id[0] === "+") b.savoirPlus = savPlus(b).filter(x => x !== id.slice(1)).concat(on ? [id.slice(1)] : []);
+    else if (g === "pk") A.parking = !on ? {} : v === "gratuit" ? { freeParkingLot: true } : v === "payant" ? { paidParkingLot: true } : { aucun: true };
+    else if (g === "pa") { const p = ["carte", "nfc", "especes", "cheque"].filter(x => x === v ? on : savEst(b, "pa:" + x)), a = x => p.includes(x);
+      A.paiement = p.length ? { acceptsCreditCards: a("carte"), acceptsDebitCards: a("carte"), acceptsNfc: a("nfc"), acceptsCash: a("especes"), acceptsChecks: a("cheque"), acceptsCashOnly: p.length === 1 && a("especes") } : {}; }
+    else if (id === "fauteuil") { A.accessibilite = Object.assign({}, A.accessibilite || {}); if (on) A.accessibilite.wheelchairAccessibleEntrance = true; else delete A.accessibilite.wheelchairAccessibleEntrance; }
+    else if (on) A[id] = true; else delete A[id]; };
+  const savPlein = id => { const g = id.split(":")[0], deja = savLignes(CR.b); return !(id[0] !== "+" && deja.some(x => x[0] === g)) && (deja.length >= SAVMAX || (id[0] === "+" && savPlus(CR.b).length >= 6)); };
+  const savDit = t => { const z = $(".po-err", E); if (z) z.textContent = t || ""; };
+  const savAjoute = () => { const i = $("#sav-n", E); if (!i) return true; const t = Maj(i.value.replace(/\s+/g, " ")); if (!t) return true; const id = "+" + t;
+    if (!savEst(CR.b, id)) { if (savPlein(id)) { savDit("Ta page est pleine : enlève une ligne pour en ajouter une autre."); return false; } savPose(id, true); }
+    i.value = ""; const ch = [...E.querySelectorAll("[data-sav]")].find(x => x.dataset.sav === id); if (ch) { ch.classList.add("on"); ch.setAttribute("aria-pressed", "true"); } else $(".sav .cr-gr:nth-of-type(3) .cr-ch", E).insertAdjacentHTML("beforeend", savPuce(id));
+    savDit(); savVoit(id); return true; };
+  E.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-sav],[data-savok]"); if (!t || !CR.b) return;
+    if ("savok" in t.dataset) { const i = $("#sav-n", E); if (!i.value.trim()) return i.focus(); if (savAjoute()) i.blur(); return; }
+    const id = t.dataset.sav, on = !savEst(CR.b, id); if (on && savPlein(id)) return savDit("Ta page est pleine : enlève une ligne pour en ajouter une autre.");
+    savPose(id, on); savDit(); E.querySelectorAll("[data-sav]").forEach(x => { const o = savEst(CR.b, x.dataset.sav); x.classList.toggle("on", o); x.setAttribute("aria-pressed", o); }); savVoit(on ? (id[0] === "+" ? id : id.split(":")[0]) : ""); });
+  E.addEventListener("keydown", ev => { if (ev.target.id === "sav-n" && ev.key === "Enter") { ev.preventDefault(); if (savAjoute()) ev.target.blur(); } });
   const mini = (b, o) => { o = o || {}; const P = SD.prestas(), hor = SD.hor(o.hor || b.horaires), L = (P.length ? P : [{ nom: "Pose gel", prix: 55 }, { nom: "Remplissage", prix: 45 }, { nom: "Semi-permanent mains", prix: 30 }]).slice(0, 4);
     const tete = o.tete || (b.photos && b.photos[0] && b.photos[0].url), poses = o.poses || [], ph = tete || poses[0] || PH0, pr = SD.prenom(), nom = b.nom || (pr ? `Nails by ${pr}` : "Ton salon");
     const g = (v, t) => v ? esc(v) : `<span class="sp-g">${t}</span>`, adr = [b.rue, [b.cp, b.ville].filter(Boolean).join(" ")].filter(Boolean).join(", "), th = i => poses.length ? poses[i % poses.length] : PHP[i % PHP.length];
@@ -440,7 +489,7 @@
       <div class="sp-sec"><small>Mes réalisations</small><div class="sp-real">${[0, 1, 2].map(i => `<img src="${esc(th(i + 1))}" alt="">`).join("")}</div></div>
       ${hor || o.horGris ? `<div class="sp-sec" data-k="hor"><small>Horaires</small><p>${hor ? esc(hor) : '<span class="sp-g">Tes horaires</span>'}</p></div>` : ""}
       <div class="sp-sec" data-k="infos"><small>Infos pratiques</small><p data-k="adr">${g(adr, "Ton adresse")}</p><p data-k="tel">${g(b.telephone, "Ton téléphone")}</p><p data-k="ig">${g(b.insta, "Ton Instagram")}</p></div>
-      <div class="sp-sec" data-k="regles"><small>Acompte, retard et annulation</small><p>${esc(regFr(o.reg || b.regles || REG0))}</p></div>
+      <div class="sp-sec" data-k="regles">${savMini(b, o.reg || b.regles || REG0)}</div>
       <div class="sp-sec" data-k="avant"><small>Avant votre rendez-vous</small>${(b.avantRdv || AVANT0).map((x, i) => `<p class="sp-av"><i>${i + 1}</i>${esc(x)}</p>`).join("")}</div>
       </div></div>`; };
 
@@ -484,6 +533,7 @@
     { k: "adr", t: "Ton adresse", s: "Pour le plan et l’itinéraire de tes clientes.", tard: 1 },
     { k: "contact", t: "Te contacter", s: "Tes clientes pourront t’appeler, t’écrire et voir tes poses.", tard: 1 },
     { k: "regles", t: "Tes règles contre les lapins", s: "Tes clientes les lisent avant de réserver." },
+    { k: "savoir", t: "Et chez toi ?", s: "Ton « Bon à savoir » : touche ce qui est vrai." },
   ];
   let ETS = ETS0.filter(e => e.k !== "hor" && !e.siManque);   /* refaite à chaque départ (crDepart) */
   const CHOIX = { montant: ["10 €", "15 €", "20 €", "30 %"], retard: ["5 min", "10 min", "15 min"], annulation: ["24 h avant", "48 h avant", "72 h avant"], frais: ["Rien", "10 €", "15 €", "20 €", "25 €"] };
@@ -538,7 +588,7 @@
     const y = Math.max(0, sec.offsetTop - 14);   /* sans butée en bas : une phrase ajoutée plus bas ne fait plus remonter l'aperçu */
     inn.style.transition = "none"; inn.style.transform = `translateY(${-(CR.apY == null ? y : CR.apY)}px)`; void inn.offsetWidth; inn.style.transition = "";
     if (CR.apY !== y) requestAnimationFrame(() => { inn.style.transform = `translateY(${-y}px)`; }); CR.apY = y; }
-  const AP = { photos: "photo", prestas: "poses", contact: "tel", photo: "photo", poses: "poses", hor: "hor", adr: "adr", tel: "tel", ig: "ig", avis: "avis", acompte: "regles", regles: "regles", avant: "avant", nom: "nom" };
+  const AP = { photos: "photo", prestas: "poses", contact: "tel", photo: "photo", poses: "poses", hor: "hor", adr: "adr", tel: "tel", ig: "ig", avis: "avis", acompte: "regles", regles: "regles", savoir: "regles", avant: "avant", nom: "nom" };
   const crDit = () => `Trop tard ou absente : <b>tu gardes ${/%/.test(CR.reg.montant) ? "son acompte" : "ses\u00a0" + esc(String(CR.reg.montant).replace(" ", "\u00a0"))}</b>.`;
   const puces = (cle, val, lab) => `<div class="cr-gr">${lab ? `<span class="cr-lab">${lab}</span>` : ""}<div class="cr-ch">${CHOIX[cle].map(m => `<button class="${val === m ? "on" : ""}" data-cr-ch="${cle}" data-v="${m}">${m.replace(" avant", "")}</button>`).join("")}</div></div>`;
   /* 22/12 soir (Marie : « quand le clavier s'ouvre pour le nom de ton salon, l'image se met tout en haut et ça la coupe ») : la case était sous le clavier,
@@ -640,11 +690,12 @@
     if (e.k === "avis") h += `<div class="cr-oui"><button class="${CR.avis === "oui" ? "on" : ""}" data-po="cr-avis-oui">Oui, j’en ai</button><button data-po="cr-avis-non">Pas encore</button></div>`
       + (CR.avis === "oui" ? champ("cr-v", b.lienGoogle) + '<p class="cr-note">Sur Google Maps : ouvre ta fiche, touche « Partager », puis « Copier le lien ».</p>' : "");
     if (e.k === "regles") h += rgA();
+    if (e.k === "savoir") h += savHtml();
     if (e.k === "avant") h += `<div class="cr-av">${CR.av.map((a, i) => `<button class="${a.on ? "on" : ""}" data-cr-av="${i}"><i></i><span>${esc(a.x)}</span></button>`).join("")}
       <div class="cr-ajout"><input id="cr-av-n" placeholder="Ajouter une phrase à toi" enterkeyhint="done" maxlength="140"><button data-po="cr-av-plus" aria-label="Ajouter"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button></div></div>`;
     h += '<div class="po-err" role="alert"></div>';
     q.innerHTML = h; q.classList.remove("cr-in"); void q.offsetWidth; q.classList.add("cr-in");
-    crApercu(AP[e.k]);
+    crApercu(AP[e.k]); if (e.k === "savoir") savCale();
     const f = $("#cr-f", E); if (f) f.onchange = crPhoto; const fm = $("#cr-fm", E); if (fm) fm.onchange = crPoses;
     const v = $("#cr-v", E) || $("#po-sa", E) || $("#cr-tel", E); if (v && !matchMedia("(hover:none)").matches) setTimeout(() => v.focus(), 60); }
   /* ce qu'elle tape s'écrit tout de suite sur son site */
@@ -706,6 +757,7 @@
         if (!(g && !g.erreur && g.note && (g.sourceAvis || "Google") === "Google")) { crRend(); $(".po-err", E).textContent = "Je n’ai pas trouvé tes avis avec ce lien. Vérifie-le, ou touche « Plus tard »."; return; }
         Object.assign(b, { note: g.note, nbAvis: g.nbAvis || 0, sourceAvis: g.sourceAvis || "Google", avis: (g.avis || []).filter(a => a && a.texte).map(a => ({ auteur: a.auteur, note: a.note, texte: a.texte })), placeId: g.placeId || b.placeId, lienGoogle: g.lienGoogle || v });
         crApercu("avis"); await dort(800); }
+      if (e.k === "savoir" && !savAjoute()) return;
       if (e.k === "avant") { const n = $("#cr-av-n", E); if (n && n.value.trim()) crAjoute(); b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); }
     }
     if (CR.i < ETS.length - 1) { CR.i++; return crRend(); }
@@ -954,6 +1006,16 @@ html body #E .po .rgl-t{margin:8px 0 9px;font-size:15px;line-height:1.3;color:#2
 html body #E .po .rgl-arg{text-align:center;margin:0 0 -12px}html body #E .po .rgl-arg button{font-size:14.5px}
 html body #E .po .rgl-l{padding:4px 16px}html body #E .po .rgl-l>div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px}html body #E .po .rgl-l>div>b{font-weight:500;font-size:15.5px;line-height:1.2}html body #E .po .rgl-l small{display:block;font-weight:400;font-size:13px;color:#5B6475;margin-top:2px}html body #E .po .rgl-l .rgl-seg{flex:none}
 html body #E .po .rgl-fin{margin:12px 6px 2px;font-size:14.5px;line-height:1.4;color:#22355B;text-align:center}html body #E .po .rgl-fin b{font-weight:600;color:inherit}
+html #E .sp-rg{display:grid;grid-template-columns:repeat(3,1fr);margin:6px 0 5px;padding:8px 0 7px;border-radius:11px;background:rgba(34,30,40,.05)}html #E .sp.sp-mo .sp-rg{background:rgba(255,255,255,.55)}
+html #E .sp-rg>span{padding:0 4px;text-align:center;font:500 8.5px/1.2 Jost,sans-serif;color:#3B2A22}html #E .sp-rg>span+span{border-left:1px solid rgba(34,30,40,.12)}html #E .sp.sp-mo .sp-rg>span{color:var(--mt)}
+html #E .sp-rg b{display:block;margin-bottom:2px;font:600 18px/1 Jost,sans-serif;letter-spacing:-.02em}html #E .sp-rg i{margin-left:2px;font-size:.62em;font-style:normal;letter-spacing:0}
+html #E .sp-sec p.sp-rgp{font-size:9px!important;font-weight:500!important}
+html #E .sp-sv{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;margin-top:5px}html #E .sp-sv p{position:relative;margin:0!important;padding-left:12px;font-size:9.5px!important;line-height:1.25!important;overflow-wrap:anywhere}
+html #E .sp-sv p::before{content:"";position:absolute;left:2px;top:4px;width:4px;height:4px;border-radius:50%;background:currentColor}
+html #E .sp-sv .neuf{animation:spNeuf .42s cubic-bezier(.2,.9,.3,1.2) both}@keyframes spNeuf{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+html #E .po-cree.k-savoir .cr-ap{height:min(23vh,196px)}html #E .sav{padding-bottom:4px}html #E .sav .cr-ch button{padding:0 14px}
+html #E .sav-n{margin-top:14px;padding-right:6px!important}html #E .po .sav-n:focus-within{box-shadow:0 0 0 2px #22355B}html #E .sav-n button{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#22355B;display:grid;place-items:center;cursor:pointer}html #E .sav-n svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+@media (max-height:620px){html #E .po-cree.k-savoir .cr-ap{height:118px}}
 html #E .po-cree.k-regles .cr-ap{height:min(14vh,118px)}html #E .po .k-regles .cr-s{margin-bottom:10px}
 @media (max-width:340px){html #E .po-cree.k-regles .cr-t{font-size:20px!important}html body #E .po .rgl-c{padding-left:12px;padding-right:12px}html body #E .po .rgl-l>div>b{font-size:14.5px}html body #E .po .rgl-seg button{min-width:38px;font-size:14.5px}html body #E .po .rgl-case{font-size:48px}}
 @media (prefers-reduced-motion:reduce){html body #E .po .rgl *{transition:none!important}}
