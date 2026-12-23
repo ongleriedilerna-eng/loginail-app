@@ -561,12 +561,13 @@
      CR.devant = le look qui était devant au moment du clic. À TOUTES les étapes, l'aperçu est son site dans ce look : le modèle du look (looks-modeles.js), là tout de suite, avec son nom et sa photo ;
      pour les étapes du bas de la page (prestations, horaires, adresse, contact), le petit site prend le fond, les couleurs, l'écriture et les charms de ce look.
      Ce n'est que l'aperçu : rien n'est posé sur son site, c'est elle qui choisit à la fin (« Lequel te ressemble ? »). Sans look devant : l'aperçu neutre d'avant. */
-  const MO = window.__modele, VUEM = { nom: [0, 770], photo: [0, 535], avis: [226, 760] };   /* ce qu'on voit de son site : tout ; le haut avec sa photo ; la carte avec ses avis */
+  const MO = window.__modele, VUEM = { nom: [517, 793], photo: [0, 535], avis: [226, 760] };   /* ce qu'on voit de son site : le carré où s'écrit son nom, sans la photo (23/12, Marie : « le nom de ton salon, faut que ça soit le carré là où on voit le nom, tout simplement » ; la photo n'arrive qu'à « Tes photos ») ; le haut avec sa photo ; la carte avec ses avis */
   const moLook = () => MO && CR.devant && MO.a(CR.devant) ? CR.devant : "";
   const moSite = () => { const v = $("#cr-v", E), b = CR.b || {}; return Object.assign({}, b, { nom: v && ETS[CR.i].k === "nom" ? v.value : b.nom, photos: CR.tete ? [{ url: CR.tete }] : CR.poses && CR.poses[0] ? [{ url: CR.poses[0] }] : [] }); };
   function crModele(k) { const ap = $(".cr-ap", E), n = moLook(), [haut, bas] = VUEM[k], o = { attente: true }; if (!ap || !n) return false; let c = $(".cr-mo", ap);
     if (!c) { ap.innerHTML = `<div class="cr-vit cr-mo" role="img" aria-label="Ton site">${MO.html(n, moSite(), o)}</div>`; c = $(".cr-mo", ap); }
-    const m = c.firstElementChild, pose = () => { if (!c.isConnected) return; const h = ap.clientHeight, z = h / (bas - haut); if (!h) return; c.style.width = Math.round(393 * z) + "px"; m.style.transform = `scale(${z.toFixed(4)}) translateY(${-haut}px)`; }; pose(); MO.maj(m, moSite(), o); requestAnimationFrame(pose); return true; }
+    const m = c.firstElementChild, pose = () => { if (!c.isConnected) return; const h = ap.clientHeight, z = Math.min(h / (bas - haut), ap.clientWidth / 393); if (!h) return; c.style.width = Math.round(393 * z) + "px"; c.style.height = Math.round((bas - haut) * z) + "px"; m.style.transform = `scale(${z.toFixed(4)}) translateY(${-haut}px)`; }; pose(); MO.maj(m, moSite(), o); requestAnimationFrame(pose);
+    if (c.dataset.k && c.dataset.k !== k && c.animate && !RM()) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" }); c.dataset.k = k; return true; }
   function crVit() { const ap = $(".cr-ap", E); if (!ap) return; if (crModele("nom")) return; let c = $(".cr-vit", ap);
     /* 22/12 (D391) : avec un look choisi, l'image d'attente n'est plus la vitrine bleue : c'est le fond de SON look (flou), le temps que le site arrive */
     const im = CR.look && window.__siteDefile ? window.__siteDefile.img(CR.look, 1) : "";
@@ -699,6 +700,8 @@
     crApercu(AP[e.k]); if (e.k === "savoir") savCale();
     const f = $("#cr-f", E); if (f) f.onchange = crPhoto; const fm = $("#cr-fm", E); if (fm) fm.onchange = crPoses;
     const v = $("#cr-v", E) || $("#po-sa", E) || $("#cr-tel", E); if (v && !matchMedia("(hover:none)").matches) setTimeout(() => v.focus(), 60); }
+  /* 23/12 : elle touche le carré de son nom = elle écrit */
+  E.addEventListener("click", ev => { if (PO.ecran === "salon" && CR.b && ETS[CR.i].k === "nom" && ev.target.closest(".cr-mo")) { const v = $("#cr-v", E); if (v) v.focus({ preventScroll: true }); } });
   /* ce qu'elle tape s'écrit tout de suite sur son site */
   E.addEventListener("input", ev => { if (PO.ecran !== "salon" || !CR.b) return; const k = ETS[CR.i].k, v = ev.target.value || "";
     if (k === "adr") { const el = $('.cr-ap [data-k="adr"]', E); if (!el) return; const t = [($("#po-sa", E) || {}).value, [($("#cr-cp", E) || {}).value, ($("#cr-ville", E) || {}).value].filter(x => x && x.trim()).join(" ")].filter(x => x && x.trim()).join(", ");
@@ -906,6 +909,7 @@ html #E .cr-vit iframe{position:absolute;left:0;top:0;width:390px;border:0;trans
 html #E .cr-vit.pret iframe{opacity:1}
 /* 22/12 : l'aperçu dans le look qu'elle avait devant elle */
 html #E .cr-vit.cr-mo{aspect-ratio:auto;flex:none;background:none}
+html #E .po-cree.k-nom .cr-ap:has(.cr-mo){height:min(calc((100vw - 40px)*.702),34vh,250px)}html #E .po-cree.k-nom .cr-mo .mo{height:800px}html #E .po-cree.k-nom .cr-mo .mo-ph{visibility:hidden}
 html #E .cr-ap{position:relative;transform-origin:50% 0}
 /* le clavier est ouvert : tout tient au-dessus de lui (ckRange) */
 html #E .po-cree.clav{padding-bottom:calc(var(--ck,0px) + 10px)!important;overflow:hidden}
