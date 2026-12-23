@@ -12,7 +12,6 @@
 #E .an-det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.2,.8,.2,1)}#E .an-det.on{grid-template-rows:1fr}#E .an-det>div{overflow:hidden}
 #E .an-det p{display:flex;justify-content:space-between;gap:10px;margin:6px 4px 0;padding:9px 12px;border-radius:12px;background:#F4EFEB;font-size:13px}
 #E .an-det em{font-style:normal;color:var(--v-acc,#9A5B62);text-align:right}
-#E .an-ok{margin-top:10px;padding:11px 14px;border-radius:18px;background:#fff;font-size:13.5px;color:#4F6B4A;text-align:left}
 @media (prefers-reduced-motion:reduce){#E .an-det,#E .an-l .fl{transition:none}}`;
   document.head.appendChild(st);
 
@@ -28,7 +27,7 @@
     const an = RDV.filter(r => r.statut === "annule" && (r.annule_par === "cliente" || r.annule_par === "cliente_salon") && r.annule_le)
       .map(r => ({ r, h: (new Date(r.debut) - new Date(r.annule_le)) / 36e5 })).filter(x => x.h < lim);
     const abs = RDV.filter(r => r.statut === "absente");
-    if (!an.length && !abs.length) return RDV.some(r => r.statut !== "annule") ? `<div class="an-ok">✓ Aucune annulation au dernier moment</div>` : "";
+    if (!an.length && !abs.length) return "";   /* 23/12 (Marie : « ça sert à rien, et comme ça c'est plus petit ») : rien à signaler = plus de ligne « Aucune annulation au dernier moment » */
     const l = an.map(x => ({ d: new Date(x.r.debut), t: avant(Math.max(0, x.h)) })).concat(abs.map(r => ({ d: new Date(r.debut), t: "absence" }))).sort((a, b) => b.d - a.d);
     const ouvert = OUV === c.id;
     return `<button class="an-l" data-anl="${esc(c.id)}" aria-expanded="${ouvert}"><span class="n">${l.length}</span><div><b>${[an.length ? `Annulé au dernier moment : ${an.length} fois` : "", abs.length ? `Absence : ${abs.length} fois` : ""].filter(Boolean).join(" · ")}</b><small>${an.length ? `Moins de ${lim} h avant (ta règle d’annulation)` : "Touche pour voir les dates"}</small></div><span class="fl">›</span></button>
