@@ -82,7 +82,8 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
   /* la 1re heure libre à partir de m (null : la journée est finie) */
   function libre(m) { const L = duJour(); for (let k = 0; k < 40; k++) { const x = L.find(r => m >= r.a && m < r.b); if (!x) break; m = x.b; } m = Math.ceil(m / 15) * 15; return m <= 21 * 60 ? m : null; }
   /* les traits des heures donnent l'échelle : [minute, place] du 1er, et les points par minute */
-  function echelle(z) { const U = [...z.querySelector(".av-col").querySelectorAll("u[data-m]")]; if (U.length < 2) return null; const a = U[0], b = U[U.length - 1], ya = parseFloat(a.style.top), yb = parseFloat(b.style.top); return { m: +a.dataset.m, y: ya, p: (yb - ya) / (b.dataset.m - a.dataset.m) }; }
+  function echelle(z) { if (!z.dataset.cale) return null;   /* pas encore à sa taille (agenda-vues.js la donne juste après) : rien ne se pose au mauvais endroit */
+    const U = [...z.querySelector(".av-col").querySelectorAll("u[data-m]")]; if (U.length < 2) return null; const a = U[0], b = U[U.length - 1], ya = parseFloat(a.style.top), yb = parseFloat(b.style.top); return { m: +a.dataset.m, y: ya, p: (yb - ya) / (b.dataset.m - a.dataset.m) }; }
   const champ = () => E.querySelector(".pe-l input"), rang = () => E.querySelector(".pe-r"), ecrit = () => { const i = champ(); return !!i && document.activeElement === i; };
   const clientes = () => (S.clientes || []).filter(c => !c.exemple && !String(c.id).startsWith("exemple-"));
   const prestas = () => typeof prestasDispo === "function" ? prestasDispo() : [];
