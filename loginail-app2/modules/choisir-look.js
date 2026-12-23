@@ -9,7 +9,7 @@
       « Supprimer ce look » (avec « Annuler »).
    4) Accueil : 20 jours avant une fête (Noël : 30), la carte « Ton site pour Noël » (« Essayer sur mon site » / « Pas cette année »).
    OÙ C'EST GARDÉ (décision Produit, 18/12) : dans son site lui-même (le brouillon « loginail-brouillon », qui part tout seul sur le serveur dans
-   sites.donnees, voir pousseSite d'app2.js) : donnees.looks = ses looks enregistrés (8 au plus ; chacun = tout le design de son site : en-tête, fond,
+   sites.donnees, voir pousseSite d'app2.js) : donnees.looks = ses looks enregistrés (30 au plus, MAXL ; chacun = tout le design de son site : en-tête, fond,
    couleurs, écriture, charms et leurs places…), donnees.lookNom / lookBase = le nom et le look de départ de celui qui est sur son site,
    donnees.looksCaches = les looks tout prêts qu'elle a supprimés, donnees.fetesNon = « Pas cette année ». Rien de personnel : seulement du design.
    Les photos des looks tout prêts sont dans l'appli (loginail-app2/looks/*.webp, son site de démo habillé avec chaque look) ; un look à elle garde
@@ -66,6 +66,7 @@
   const ajd = () => { const x = new Date(); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
   const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
   const quandTxt = x => { if (x.q) return x.q; if (!x.quand) return ""; if (x.quand === ajd()) return "Jusqu'à aujourd'hui"; const p = x.quand.split("-"); return "Jusqu'au " + (+p[2]) + " " + MOIS[+p[1] - 1]; };
+  const MAXL = 30;   /* 23/12 (Marie : « elle a plein de trucs dans choisir mon look, et à chaque fois qu'elle les regarde, elle se dit : ils étaient vraiment stylés ») : avant 8, et le 9e effaçait le plus ancien sans rien dire */
   const nid = () => "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   /* la photo de son salon (celle du haut de Mon site), pour ses looks à elle qui ne viennent d'aucun look tout prêt */
   let photoSalon = "";
@@ -221,6 +222,7 @@ html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!import
 .cl-t .fete{position:absolute;left:5px;top:5px;max-width:calc(100% - 10px);padding:3px 7px;border-radius:99px;background:#fff;color:#B3263A;font:600 11px/1.2 Jost,sans-serif;font-style:normal;box-shadow:0 2px 8px -4px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cl-t.cl-vide .im{background:linear-gradient(var(--n9-ciel,#D9E7F5),#fff);display:grid;place-items:center}
 .cl-t .cl-sn{font:600 13px/1.2 Jost,sans-serif;font-style:normal;padding:0 8px;color:${C}}
+.cl-t .im .viv.vu~.cl-sn{display:none}   /* 23/12 : pas encore de photo : son nom n'attend que l'image ; dès qu'elle est là, il ne s'écrit plus par-dessus (il est déjà sous la case) */
 .cl-plus .im{background:transparent;box-shadow:inset 0 0 0 1.5px ${Cx(28)};display:grid;place-items:center;color:${C}}
 /* 20/12 : la vignette vivante (son vrai site en tout petit) ; la coche et les mots restent au-dessus */
 .cl-t .im .viv{position:absolute;left:0;top:0;width:393px;border:0;transform-origin:0 0;opacity:0;transition:opacity .45s ease;pointer-events:none;background:#fff;z-index:0}
@@ -581,10 +583,10 @@ body>.cl-gen{position:fixed}
   const visible = el => { const r = el.getBoundingClientRect(), rep = el.closest(".cl-look") ? 500 : 0;   /* la rangée : aussi juste sous le bas de l'écran */
     if (!r.width || r.bottom < -rep || r.top > innerHeight + rep || r.right < -rep || r.left > innerWidth + rep * 1.6) return false;
     return true; };   /* même repliée (elle a sa place sous le titre) : quand elle touche « Choisir mon look », ses looks sont déjà là */
-  /* 23/12 : jusqu'à 36 looks à la création, et 8 à elle dans la rangée : une case partie loin sur le côté rend sa place (le téléphone ne doit pas s'essouffler), et l'image d'un look tout prêt n'est fabriquée
+  /* 23/12 : jusqu'à 36 looks à la création, et 8 à elle dans la rangée : une case partie loin sur le côté rend sa place (le téléphone ne doit pas s'essouffler), et l'image d'un look (tout prêt ou à elle) n'est fabriquée
      que s'il est assez près dans la rangée (une quinzaine de cases) ou dans les cartes (5 de chaque côté) ; les suivants dès qu'elle s'en approche */
   const loin = el => { const r = el.getBoundingClientRect(); return !!r.width && (r.right < -900 || r.left > innerWidth + 1100); };
-  const pres = (b, R) => b.sorte !== "pret" || (window.__svRang && window.__svRang(b.k) <= 5) || (R[b.k] !== undefined && R[b.k] < 15);
+  const pres = (b, R) => b.sorte === "sur" || (window.__svRang && window.__svRang(b.k) <= 5) || (R[b.k] !== undefined && R[b.k] < 15);
   /* à combien de cases du milieu de l'écran est chaque look de la rangée : celui qu'elle a sous les yeux d'abord */
   const rangs = () => { const R = {}; document.querySelectorAll(".cl-look .cl-t").forEach(t => { const r = t.getBoundingClientRect(); if (r.width) R[cleT2(t)] = Math.abs(r.left + r.width / 2 - innerWidth / 2) / 80; }); return R; };
   /* l'image gardée, posée dans la case (un cadre sans programme : sandbox) ; la nouvelle passe par-dessus l'ancienne, puis l'ancienne part */
@@ -654,11 +656,11 @@ body>.cl-gen{position:fixed}
   document.addEventListener("scroll", () => { dernierGeste = performance.now(); planifie(); }, true);
   document.addEventListener("visibilitychange", planifie);
 
-  /* ---------- mettre un look sur son site : celui d'avant part dans ses looks enregistrés (8 au plus) ---------- */
+  /* ---------- mettre un look sur son site : celui d'avant part dans ses looks enregistrés ---------- */
   const metSurSite = (s, meta, br) => {
     const d = br ? Object.assign(lit(), sansNous(br)) : lit();
     const avant = lit(), ancien = { id: nid(), t: avant.lookNom || "Mon look", base: avant.lookBase || "", pret: !!avant.lookPret, quand: ajd(), s: prend(avant) };
-    d.looks = [ancien, ...(Array.isArray(avant.looks) ? avant.looks : []).filter(l => l.id !== meta.id)].slice(0, 8);
+    d.looks = [ancien, ...(Array.isArray(avant.looks) ? avant.looks : []).filter(l => l.id !== meta.id)].slice(0, MAXL);
     pose(d, s); d.lookNom = meta.t; d.lookBase = meta.base || ""; d.lookPret = !!meta.pret;
     const fe = meta.pret && FETES.find(f => f.n === meta.t);
     if (fe) d.fetesNon = Object.assign({}, avant.fetesNon, { [fe.n]: new Date().getFullYear() });
@@ -695,7 +697,7 @@ body>.cl-gen{position:fixed}
     const c = fenetre("cl-ch", `<b class="ti">Ton nouveau look est prêt</b><p>Tu le mets sur ton site maintenant, ou tu le gardes pour plus tard dans « Choisir mon look ».</p><button type="button" class="bt oui">Le mettre sur mon site</button><button type="button" class="bt non">Le garder pour plus tard</button>`, { label: "Ton nouveau look est prêt" });
     let fait = false;
     const garder = () => { if (fait) return; fait = true; const d = Object.assign(lit(), sansDesign(br));   /* ses textes et photos changés dans Personnaliser restent ; son look ne change pas */
-      d.looks = [{ id: nid(), t, base, q: "Pas encore mis", s: prend(br) }, ...(Array.isArray(d.looks) ? d.looks : [])].slice(0, 8); if (!ecrit(d)) return; rafraichitMonSite(); mot("Gardé dans « Choisir mon look » ✓"); };
+      d.looks = [{ id: nid(), t, base, q: "Pas encore mis", s: prend(br) }, ...(Array.isArray(d.looks) ? d.looks : [])].slice(0, MAXL); if (!ecrit(d)) return; rafraichitMonSite(); mot("Gardé dans « Choisir mon look » ✓"); };
     c.f.querySelector(".oui").onclick = () => { fait = true; c.fermer(); metSurSite(prend(br), { t, base, pret: false }, br); };
     c.f.querySelector(".non").onclick = () => { c.fermer(); garder(); };
     c.voile.addEventListener("click", e => { if (e.target === c.voile) garder(); }); };
