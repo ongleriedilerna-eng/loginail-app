@@ -667,6 +667,12 @@ const nomSalon = () => (S.site && (brouillon() || {}).nom) || (S.profil && S.pro
 function feuilleNomSalon() {
   ouvre(`<h3>Nom du salon</h3><div class="sous">Tout en haut de ton site</div><div class="form" style="margin-top:12px"><label>Nom du salon<input id="s-s" value="${esc(nomSalon())}" placeholder="Nom de ton salon" autocomplete="off"></label></div><button class="btn" data-a="nom-salon-ok">Enregistrer</button>`);
 }
+/* 23/12 (D446, Marie : « Oui, ajoute-la ») : son Instagram, affiché sur le site, ne se changeait plus après la création. Rangé dans b.insta = "@nom" ; vide = la partie disparaît du site */
+const nomInsta = v => { v = String(v || "").trim(); const u = v.match(/instagram\.com\/([^/?#\s]+)/i); return (u ? u[1] : v).replace(/^@+/, "").trim(); };
+function feuilleInsta() {
+  const ig = nomInsta((brouillon() || {}).insta);
+  ouvre(`<h3>Mon Instagram</h3><div class="sous">En bas de ton site</div><div class="form" style="margin-top:12px"><label>Ton nom Instagram<input id="s-ig" value="${ig ? "@" + esc(ig) : ""}" placeholder="@ton.instagram" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></label></div><button class="btn" data-a="mon-insta-ok">Enregistrer</button>`);
+}
 function feuillePrestas() {
   if (listeUnique() && MSF["ms-presta"]) return ouvre(MSF["ms-presta"]());   /* le même écran que Mon site › Prestations et prix */
   ouvre(`<h3>Mes prestations</h3><div class="liste" style="margin-top:12px">${S.prestations.map(p => `<div class="ligne" data-a="presta" data-id="${p.id}"><div class="t">${esc(p.nom)}<span>${duree(p.duree_min)}</span></div><em>${euros(p.prix) || "Sans prix"}</em><span class="fl">›</span></div>`).join("") || '<div class="ligne"><div class="t">Aucune prestation</div></div>'}</div>
@@ -917,7 +923,7 @@ const placeDe = v => { const r = v.getBoundingClientRect(), x = r.left + Math.mi
 const remetPlace = (v, pl) => { if (!v || !pl) return; let l = pl.cle ? v.querySelector(pl.cle) : null;
   if (!l && pl.txt) l = [...v.querySelectorAll(".ligne,button,[data-a]")].find(e => (e.textContent || "").trim().slice(0, 40) === pl.txt);
   if (!l) { v.scrollTop = pl.y; return; } const d = (l.getBoundingClientRect().top - v.getBoundingClientRect().top) - pl.haut; if (Math.abs(d) > 1) v.scrollTop += d; };
-const GARDE_1 = new Set(["nouveau-ok", "cli-ok", "presta-ok", "presta-suppr", "statut", "rdv-suppr", "decaler-ok", "site-ok", "salon-ok", "nom-salon-ok", "caisse-sw", "avant-ok", "resa-sw", "export", "livre-dl"]);
+const GARDE_1 = new Set(["nouveau-ok", "cli-ok", "presta-ok", "presta-suppr", "statut", "rdv-suppr", "decaler-ok", "site-ok", "salon-ok", "nom-salon-ok", "mon-insta-ok", "caisse-sw", "avant-ok", "resa-sw", "export", "livre-dl"]);
 E.addEventListener("click", async ev => {
   const t = ev.target;
   const hr = t.closest("[data-href]"); if (hr) { if (hr.hasAttribute("data-neuf")) window.open(hr.dataset.href, "_blank", "noopener"); else location.href = hr.dataset.href; return; }
@@ -1038,6 +1044,12 @@ E.addEventListener("click", async ev => {
       if (error) return /duplicate|unique/i.test(error.message) ? dit("Cette adresse est déjà prise") : oups(error); S.site = data; ferme(); rendu(); dit("Ton site est en ligne ✓"); }
     else if (k === "salon") feuilleSalon();
     else if (k === "nom-salon") feuilleNomSalon();
+    else if (k === "mon-insta") feuilleInsta();
+    else if (k === "mon-insta-ok") {   /* le brouillon part en ligne tout seul (pousseSite) */
+      const ig = nomInsta($("#s-ig", E).value); if (ig && !/^[a-z0-9._]{1,30}$/i.test(ig)) return dit("Vérifie ton nom Instagram");
+      const b = brouillon(); if (!b) return dit("Crée d’abord ton site");
+      const v = ig ? "@" + ig : ""; if ((b.insta || "") !== v) { b.insta = v; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); }
+      ferme(); rendu(); dit("C’est enregistré ✓"); }
     else if (k === "nom-salon-ok") {   /* 23/12 : écrit EXACTEMENT comme elle le tape (20/12), dans sa fiche ET sur son site */
       const nom = $("#s-s", E).value.trim(); if (!nom) return dit("Écris le nom de ton salon");
       const { data, error } = await sb.from("profils").update({ nom_salon: nom }).eq("id", S.user.id).select().single(); if (error) return oups(error); S.profil = data;
