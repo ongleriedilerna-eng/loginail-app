@@ -97,7 +97,7 @@
 #E .pw-ic svg{width:18px;height:18px}
 #E .pw-inc b{display:block;font-weight:500;font-size:16px;line-height:1.25;color:var(--v-fonce,#1E1C1B)}
 #E .pw-inc small{display:block;font-size:13.5px;line-height:1.3;color:var(--v-doux,#776D64);margin-top:1px}
-@container (max-height:460px){#E .pw .pw-inc small{display:none}#E .pw .pw-inc b{font-size:15.5px}#E .pw .pw-vu{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:12px}#E .pw .pw-prix{margin-top:2px}#E .pw .pw-inc{margin-top:10px}#E .pw .pw-ic{width:28px;height:28px}}
+@container (max-height:450px){#E .pw .pw-inc small{display:none}#E .pw .pw-inc b{font-size:15.5px}#E .pw .pw-vu{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:12px}#E .pw .pw-prix{margin-top:2px}#E .pw .pw-inc{margin-top:10px}#E .pw .pw-ic{width:28px;height:28px}}
 /* 24/12 : au mois / à l'année côte à côte, juste au-dessus du bouton */
 #E .pw-pied{position:relative;z-index:1;flex:none;padding:10px 24px calc(12px + env(safe-area-inset-bottom));background:var(--v-c,#F4EFEB)}
 #E .pw-pied::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:22px;background:linear-gradient(to top,var(--v-c,#F4EFEB),transparent);pointer-events:none}
@@ -107,7 +107,8 @@
 #E .pw-ch[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--v-acc,#B5475E)}
 #E .pw-ch small{display:block;font-size:13.5px;line-height:20px;color:var(--v-doux,#776D64);white-space:nowrap}
 #E .pw-ch b{display:block;font-weight:500;font-size:18px;line-height:1.25;white-space:nowrap}
-#E .pw-puis{margin:8px 0 0;font-size:13.5px;line-height:1.3;text-align:center;color:var(--v-doux,#776D64)}
+@media (max-width:359px){#E .pw .pw-puis{min-height:34px}}
+#E .pw-puis{margin:8px -14px 0;font-size:13px;line-height:17px;text-align:center;text-wrap:balance;color:var(--v-doux,#776D64)}
 #E .pw-eco{display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;background:var(--v-rose,#F5E6E4);color:var(--v-acc,#B5475E);font-size:12px;line-height:18px;font-weight:500}
 #E .pro-fin{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:22px;background:var(--v-rose,#F5E6E4);color:var(--v-fonce,#1E1C1B);font-size:14.5px;line-height:1.45;cursor:pointer}
 #E .pro-fin b{font-weight:500}
@@ -271,7 +272,7 @@
     /* 04/12 (R-34) : « sans engagement » seulement pour le mois ; à l'année on paie un an d'un coup.
        24/12 : le prix et le bouton ont leur place à eux en bas (.pw-pied, HORS de la liste qui défile) : ils ne peuvent plus rien cacher.
        La liste prend la hauteur qui reste ; petit téléphone : elle se serre, puis les petites phrases s'en vont. */
-    const apres = k === "an" ? "soit 42,50 € par mois" : "sans engagement";
+    const apres = k === "an" ? "soit 42,50 € par mois" : "le prix d’une pose, sans engagement";
     c.innerHTML = `<button class="pw-x" data-pro-ferme aria-label="Fermer">×</button><div class="pw-d"><div class="pw-vu"><h2>Passe à <em>Loginail Plus</em></h2>
       ${essai ? `<div class="pw-prix"><b>7 jours gratuits</b></div>` : ""}
       <div class="pw-inc">${INCLUS}</div></div>
