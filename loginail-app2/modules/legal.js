@@ -51,7 +51,7 @@
     const v=fc.querySelector("[data-lg-mt]").value.trim().replace(/[ €%]+$/,""),u=fc.querySelector("[data-lg-unite] .on").textContent;
     if(!/^[0-9]+$/.test(v))return{ok:false,dit:"Écris ton montant en chiffres ronds"};
     if(u==="%"&&(+v<1||+v>90))return{ok:false,dit:"Choisis entre 1 et 90 %"};
-    if(+v<1||+v>999)return{ok:false,dit:"Choisis entre 1 et 999 €"};
+    if(+v<1||+v>150)return{ok:false,dit:"Choisis entre 1 et 150 €"};   /* 23/12 (Marie) : 150 € au plus, comme à la création du site */
     return{ok:true,val:+v+" "+u}};
   /* 16/12 (Marie : « 5, 10, 15 et l'autre carré, tu mets Autre, et quand elle clique dessus, elle met ce qu'elle veut ») : retard libre, en minutes.
      Rangé « 20 min » comme les autres : le site, les mails et les conditions lisent le chiffre.
