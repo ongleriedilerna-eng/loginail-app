@@ -214,7 +214,7 @@ async function chargeVisites() { try { const { data, error } = await toutLire(()
 /* 21/11 (Marie) : « Pas venues depuis 2 mois » et « Anniversaire ce mois » sont dans le rond (plus de rangée de pilules) */
 const TRIS = [["az", "A à Z"], ["vues", "Vues récemment"], ["proch", "Prochain rendez-vous"], ["neuves", "Fiches récentes"], ["partie", "Sans visite depuis 2 mois"], ["anniv", "Anniversaire ce mois"]];
 /* 23/12 (Marie : « le bouton les trois traits pour changer l'ordre, c'est nul ») : le bouton dit le tri choisi, en mots (courts : il est à côté de la recherche), avec les deux petits chevrons de l'iPhone */
-const TRI_COURT = { vues: "Récentes", proch: "Prochain", neuves: "Nouvelles", partie: "Sans visite", anniv: "Anniv." };   /* 23/12 soir : à côté de la loupe, sur la ligne du titre */
+const TRI_COURT = { proch: "Prochain rdv", partie: "Sans visite", anniv: "Anniversaires" };
 const triMot = () => TRI_COURT[S.tri] || (TRIS.find(t => t[0] === S.tri) || TRIS[0])[1];
 const triBouton = () => `<span class="tri-mot">${triMot()}</span><svg viewBox="0 0 10 16" width="9" height="14" aria-hidden="true"><path d="M1.5 6L5 2.5 8.5 6M1.5 10L5 13.5 8.5 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const MOISC = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."], jourCourt = d => { const x = new Date(d); return x.getDate() + " " + MOISC[x.getMonth()]; };
