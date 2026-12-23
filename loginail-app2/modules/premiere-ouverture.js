@@ -434,16 +434,16 @@
      le petit site montre « Bon à savoir » comme le vrai (designs-site.js) : les règles d'abord, en trois gros chiffres, puis ses infos ; et une étape de plus, la dernière,
      où elle touche ce qui est vrai chez elle. Mêmes données que Mon site › Bon à savoir (b.apropos + b.savoirPlus) : elle y retrouve tout. */
   const SAV = [["Pour venir", [["pk:gratuit", "Parking gratuit"], ["pk:payant", "Parking payant à côté"], ["pk:aucun", "Pas de parking"], ["fauteuil", "Accès en fauteuil roulant"]]],
-    ["Pour payer", [["pa:carte", "Carte bancaire"], ["pa:nfc", "Sans contact"], ["pa:especes", "Espèces"], ["pa:cheque", "Chèque"]]],
+    ["Pour payer", [["pa:carte", "Carte bancaire"], ["pa:nfc", "Sans contact"], ["pa:especes", "Espèces"], ["pa:cheque", "Chèque"], ["pa:virement", "Virement"], ["pa:paypal", "PayPal"]]],
     ["Au salon", [["toilettes", "Toilettes sur place"], ["enfants", "Enfants bienvenus"], ["animaux", "Animaux bienvenus"], ["+Thé, café ou eau offerts"], ["+Wi-Fi gratuit"], ["+Salon climatisé"], ["+Outils stérilisés"]]]];
   const savPlus = b => (Array.isArray(b.savoirPlus) ? b.savoirPlus : []).filter(Boolean);
   const savEst = (b, id) => { const A = b.apropos || {}, P = A.parking || {}, M = A.paiement || {};
     if (id[0] === "+") return savPlus(b).includes(id.slice(1));
     return !!({ "pk:gratuit": P.freeParkingLot || P.freeGarageParking || P.freeStreetParking, "pk:payant": P.paidParkingLot || P.paidGarageParking || P.paidStreetParking, "pk:aucun": P.aucun,
-      "pa:carte": M.acceptsCreditCards || M.acceptsDebitCards, "pa:nfc": M.acceptsNfc, "pa:especes": M.acceptsCash || M.acceptsCashOnly, "pa:cheque": M.acceptsChecks,
+      "pa:carte": M.acceptsCreditCards || M.acceptsDebitCards, "pa:nfc": M.acceptsNfc, "pa:especes": M.acceptsCash || M.acceptsCashOnly, "pa:cheque": M.acceptsChecks, "pa:virement": M.acceptsTransfer, "pa:paypal": M.acceptsPaypal,
       fauteuil: (A.accessibilite || {}).wheelchairAccessibleEntrance === true, toilettes: A.toilettes === true, enfants: A.enfants === true, animaux: A.animaux === true })[id]; };
   /* les lignes, comme le site les écrit */
-  const savLignes = b => { const A = b.apropos || {}, on = id => savEst(b, id), pa = [["pa:carte", "carte bancaire"], ["pa:nfc", "sans contact"], ["pa:especes", "espèces"], ["pa:cheque", "chèque"]].filter(x => on(x[0])).map(x => x[1]);
+  const savLignes = b => { const A = b.apropos || {}, on = id => savEst(b, id), pa = [["pa:carte", "carte bancaire"], ["pa:nfc", "sans contact"], ["pa:especes", "espèces"], ["pa:cheque", "chèque"], ["pa:virement", "virement"], ["pa:paypal", "PayPal"]].filter(x => on(x[0])).map(x => x[1]);
     const t = pa.length === 1 && pa[0] === "espèces" ? "espèces uniquement" : pa.join(", ");
     return [A.toilettes === true ? ["toilettes", "Toilettes sur place"] : A.toilettes === false ? ["toilettes", "Pas de toilettes sur place"] : 0, on("pk:gratuit") ? ["pk", "Parking gratuit"] : on("pk:payant") ? ["pk", "Parking payant à proximité"] : on("pk:aucun") ? ["pk", "Pas de parking à proximité"] : 0,
       on("fauteuil") ? ["fauteuil", "Entrée accessible en fauteuil roulant"] : (A.accessibilite || {}).wheelchairAccessibleEntrance === false ? ["fauteuil", "Entrée non accessible en fauteuil roulant"] : 0, t ? ["pa", Maj(t)] : 0, on("enfants") ? ["enfants", "Enfants bienvenus"] : 0, on("animaux") ? ["animaux", "Animaux bienvenus"] : 0]
@@ -464,8 +464,8 @@
   const savPose = (id, on) => { const b = CR.b, A = b.apropos = Object.assign({}, b.apropos || {}), [g, v] = id.split(":");
     if (id[0] === "+") b.savoirPlus = savPlus(b).filter(x => x !== id.slice(1)).concat(on ? [id.slice(1)] : []);
     else if (g === "pk") A.parking = !on ? {} : v === "gratuit" ? { freeParkingLot: true } : v === "payant" ? { paidParkingLot: true } : { aucun: true };
-    else if (g === "pa") { const p = ["carte", "nfc", "especes", "cheque"].filter(x => x === v ? on : savEst(b, "pa:" + x)), a = x => p.includes(x);
-      A.paiement = p.length ? { acceptsCreditCards: a("carte"), acceptsDebitCards: a("carte"), acceptsNfc: a("nfc"), acceptsCash: a("especes"), acceptsChecks: a("cheque"), acceptsCashOnly: p.length === 1 && a("especes") } : {}; }
+    else if (g === "pa") { const p = ["carte", "nfc", "especes", "cheque", "virement", "paypal"].filter(x => x === v ? on : savEst(b, "pa:" + x)), a = x => p.includes(x);
+      A.paiement = p.length ? { acceptsCreditCards: a("carte"), acceptsDebitCards: a("carte"), acceptsNfc: a("nfc"), acceptsCash: a("especes"), acceptsChecks: a("cheque"), acceptsTransfer: a("virement"), acceptsPaypal: a("paypal"), acceptsCashOnly: p.length === 1 && a("especes") } : {}; }
     else if (id === "fauteuil") { A.accessibilite = Object.assign({}, A.accessibilite || {}); if (on) A.accessibilite.wheelchairAccessibleEntrance = true; else delete A.accessibilite.wheelchairAccessibleEntrance; }
     else if (on) A[id] = true; else delete A[id]; };
   const savPlein = id => { const g = id.split(":")[0], deja = savLignes(CR.b); return !(id[0] !== "+" && deja.some(x => x[0] === g)) && (deja.length >= SAVMAX || (id[0] === "+" && savPlus(CR.b).length >= 6)); };
@@ -510,7 +510,7 @@
   E.addEventListener("input", ev => { if (ev.target.id !== "po-sa") return; const c = ev.target, v = c.value.trim(), z = $("#po-sug", E); SDadr = null; clearTimeout(tSD);
     if (!z) return; if (v.length < 4) { z.innerHTML = ""; return; }
     tSD = setTimeout(async () => { const r = await fetch("https://data.geopf.fr/geocodage/search?index=address&autocomplete=1&limit=4&q=" + encodeURIComponent(v)).then(x => x.json()).catch(() => null);
-      if (c.value.trim() !== v || !z.isConnected) return; const l = ((r && r.features) || []).filter(f => f.properties.type !== "municipality");
+      if (c.value.trim() !== v || !z.isConnected || /^cr-(cp|ville)$/.test(document.activeElement.id)) return; const l = ((r && r.features) || []).filter(f => f.properties.type !== "municipality");
       z.innerHTML = l.map((f, n) => `<button type="button" role="option" data-sdadr="${n}"><b>${esc(f.properties.name)}</b><small>${esc(f.properties.postcode)} ${esc(f.properties.city)}</small></button>`).join("");
       z.onclick = e => { const b = e.target.closest("[data-sdadr]"); if (!b) return; const f = l[+b.dataset.sdadr], p = f.properties;
         c.value = p.name; $("#cr-cp", E).value = p.postcode; $("#cr-ville", E).value = p.city;
@@ -561,12 +561,13 @@
      CR.devant = le look qui était devant au moment du clic. À TOUTES les étapes, l'aperçu est son site dans ce look : le modèle du look (looks-modeles.js), là tout de suite, avec son nom et sa photo ;
      pour les étapes du bas de la page (prestations, horaires, adresse, contact), le petit site prend le fond, les couleurs, l'écriture et les charms de ce look.
      Ce n'est que l'aperçu : rien n'est posé sur son site, c'est elle qui choisit à la fin (« Lequel te ressemble ? »). Sans look devant : l'aperçu neutre d'avant. */
-  const MO = window.__modele, VUEM = { nom: [0, 770], photo: [0, 535], avis: [226, 760] };   /* ce qu'on voit de son site : tout ; le haut avec sa photo ; la carte avec ses avis */
+  const MO = window.__modele, VUEM = { nom: [517, 793], photo: [0, 535], avis: [226, 760] };   /* ce qu'on voit de son site : le carré où s'écrit son nom, sans la photo (23/12, Marie : « le nom de ton salon, faut que ça soit le carré là où on voit le nom, tout simplement » ; la photo n'arrive qu'à « Tes photos ») ; le haut avec sa photo ; la carte avec ses avis */
   const moLook = () => MO && CR.devant && MO.a(CR.devant) ? CR.devant : "";
   const moSite = () => { const v = $("#cr-v", E), b = CR.b || {}; return Object.assign({}, b, { nom: v && ETS[CR.i].k === "nom" ? v.value : b.nom, photos: CR.tete ? [{ url: CR.tete }] : CR.poses && CR.poses[0] ? [{ url: CR.poses[0] }] : [] }); };
   function crModele(k) { const ap = $(".cr-ap", E), n = moLook(), [haut, bas] = VUEM[k], o = { attente: true }; if (!ap || !n) return false; let c = $(".cr-mo", ap);
     if (!c) { ap.innerHTML = `<div class="cr-vit cr-mo" role="img" aria-label="Ton site">${MO.html(n, moSite(), o)}</div>`; c = $(".cr-mo", ap); }
-    const m = c.firstElementChild, pose = () => { if (!c.isConnected) return; const h = ap.clientHeight, z = h / (bas - haut); if (!h) return; c.style.width = Math.round(393 * z) + "px"; m.style.transform = `scale(${z.toFixed(4)}) translateY(${-haut}px)`; }; pose(); MO.maj(m, moSite(), o); requestAnimationFrame(pose); return true; }
+    const m = c.firstElementChild, pose = () => { if (!c.isConnected) return; const h = ap.clientHeight, z = Math.min(h / (bas - haut), ap.clientWidth / 393); if (!h) return; c.style.width = Math.round(393 * z) + "px"; c.style.height = Math.round((bas - haut) * z) + "px"; m.style.transform = `scale(${z.toFixed(4)}) translateY(${-haut}px)`; }; pose(); MO.maj(m, moSite(), o); requestAnimationFrame(pose);
+    if (c.dataset.k && c.dataset.k !== k && c.animate && !RM()) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" }); c.dataset.k = k; return true; }
   function crVit() { const ap = $(".cr-ap", E); if (!ap) return; if (crModele("nom")) return; let c = $(".cr-vit", ap);
     /* 22/12 (D391) : avec un look choisi, l'image d'attente n'est plus la vitrine bleue : c'est le fond de SON look (flou), le temps que le site arrive */
     const im = CR.look && window.__siteDefile ? window.__siteDefile.img(CR.look, 1) : "";
@@ -595,19 +596,25 @@
   /* 22/12 soir (Marie : « quand le clavier s'ouvre pour le nom de ton salon, l'image se met tout en haut et ça la coupe ») : la case était sous le clavier,
      alors l'iPhone poussait toute la page vers le haut. Maintenant la page se range AU-DESSUS du clavier, dans le même mouvement : l'image rapetisse en restant entière,
      la case et le bouton montent. Vaut pour toutes les étapes où elle écrit ; quand la place manque (adresse, contact, très petits iPhone), l'image s'efface le temps d'écrire.
+     23/12 (Marie, « Ton adresse » : « quand je clique dessus, ça me cache le truc en haut ») : pour l'adresse et le contact, le petit site reste lui aussi : il se raccourcit
+     et garde sous les yeux la ligne qu'elle remplit (ckVise). Les adresses proposées se rangent en une rangée à la place de « Suivant » (rien ne se décale), et s'en vont dès
+     qu'elle passe au code postal ou à la ville : avant, elles restaient ouvertes et poussaient le titre et la rue hors de l'écran.
      La page prend sa place finale PENDANT le toucher (l'iPhone regarde alors où est la case : visible, il ne pousse rien), le glissement est joué juste après. */
   const CK = { on: false, h: 0, vu: false, t: 0, H0: 0 };
   const ckCase = t => !!(t && t.matches && t.matches('#E .po-cree .cr-q input:not([type="file"])'));
   const ckPrevu = () => { let h = 0; try { h = +localStorage.getItem("loginail-clavier") || 0; } catch (e) {} return h > 150 && h < innerHeight * .65 ? h : Math.min(Math.round(innerHeight * .56), screen.height >= 800 ? 380 : 304); };
   function ckRange(on, h, joue) { const p = $(".po-cree", E); CK.on = on; CK.h = h; if (!p) return;
-    const ap = $(".cr-ap", p), q = $(".cr-q", p), bas = $(".po-bas", p), titre = $(".cr-t", q), corps = q.querySelector(".cr-s ~ *") || q, L = [ap, q, bas].concat(titre ? [titre] : []), rep = [ap, corps, bas, titre], av = L.map((x, i) => rep[i].getBoundingClientRect()), avant = p.classList.contains("clav");
-    L.forEach(x => x.getAnimations && x.getAnimations().forEach(a => { if (a.id === "ck") a.cancel(); }));
-    p.classList.remove("clav", "clav-s"); ap.style.height = ap.style.top = "";
-    if (on) { const haut = ap.offsetTop; p.style.setProperty("--ck", h + "px"); p.classList.add("clav");
-      const place = p.clientHeight - h - haut - q.scrollHeight - bas.offsetHeight - 14;   /* ce qui reste pour l'image */
+    const ap = $(".cr-ap", p), q = $(".cr-q", p), bas = $(".po-bas", p), titre = $(".cr-t", q), corps = q.querySelector(".cr-s ~ *") || q, L = [ap, q, bas].concat(titre ? [titre] : []), rep = [ap, corps, bas, titre], av = L.map((x, i) => rep[i].getBoundingClientRect()), avant = p.classList.contains("clav"), avS = p.classList.contains("clav-s"),
+      petit = /\bk-(adr|contact)\b/.test(p.className), sp = petit ? $(".sp", ap) : null, spH = sp ? sp.getBoundingClientRect().height : 0;
+    L.concat(sp || []).forEach(x => x.getAnimations && x.getAnimations().forEach(a => { if (a.id === "ck") a.cancel(); }));
+    p.classList.remove("clav", "clav-s", "clav-p"); ap.style.height = ap.style.top = "";
+    if (on) { const haut = ap.offsetTop, plein = ap.offsetHeight; p.style.setProperty("--ck", h + "px"); p.classList.add("clav");
+      const reste = () => p.clientHeight - h - haut - q.scrollHeight - bas.offsetHeight - 14; let place = reste();   /* ce qui reste pour l'image */
+      if (sp && place < 64) { p.classList.add("clav-p"); place = reste(); }   /* Safari avec ses barres, petits iPhone : tout se resserre un peu plus */
       if (p.classList.contains("k-nom") && place >= 120) ap.style.height = Math.min(place, av[0].height || place) + "px";
-      else { p.classList.add("clav-s"); ap.style.top = haut + "px"; } p.scrollTop = 0; }
-    if (CR.taille) CR.taille(); if ($(".cr-mo", ap)) crVitDit();
+      else if (sp && place >= 54) ap.style.height = Math.min(place, plein) + "px";
+      else { p.classList.remove("clav-p"); p.classList.add("clav-s"); ap.style.top = haut + "px"; } p.scrollTop = 0; }
+    if (CR.taille) CR.taille(); if ($(".cr-mo", ap)) crVitDit(); if (petit) ckVise(document.activeElement);
     if (!joue || RM() || !ap.animate) return;
     let fait = false; const glisse = () => { if (fait || !p.isConnected || CK.on !== on) return; fait = true; const o = { duration: 320, easing: "cubic-bezier(.32,.72,0,1)" };
       const ar = L.map((x, i) => rep[i].getBoundingClientRect());   /* la case mène le mouvement ; le titre rattrape la petite phrase qui s'efface */
@@ -615,12 +622,18 @@
         if (i) { const dy = av[i].top - r.top - (i === 3 ? av[1].top - ar[1].top : 0); if (Math.abs(dy) > 1) k = [{ transform: `translateY(${dy}px)` }, { transform: "none" }]; }
         else if (p.classList.contains("clav-s")) k = avant ? null : [{ opacity: 1 }, { opacity: 0 }];
         else if (p.classList.contains("k-nom") && r.height && Math.abs(av[0].height - r.height) > 1) k = [{ transform: `scale(${av[0].height / r.height})` }, { transform: "none" }];
-        else if (!on) k = [{ opacity: 0 }, { opacity: 1 }];
+        else if (sp && !avS) { const h = sp.getBoundingClientRect().height; if (Math.abs(spH - h) > 1) sp.animate([{ height: spH + "px" }, { height: h + "px" }], o).id = "ck"; }   /* le bas du petit site suit le titre */
+        else if (!on || avS) k = [{ opacity: 0 }, { opacity: 1 }];
         if (k) x.animate(k, o).id = "ck"; }); }; setTimeout(glisse, 0); requestAnimationFrame(glisse); }   /* au premier des deux : avant que la place finale ne soit dessinée */
   /* très petits iPhone : la case touchée peut être plus bas que ce qui se voit, on fait défiler les questions (pas la page) */
   function ckMontre(c) { const q = $(".cr-q", E), b = c && (c.closest(".po-champ") || c.closest(".rgl-case")); if (!q || !b) return; const d = b.offsetTop - q.offsetTop, y = Math.max(0, d + b.offsetHeight + 8 - q.clientHeight); if (y > q.scrollTop) q.scrollTop = y; else if (d - 40 < q.scrollTop) q.scrollTop = Math.max(0, d - 40); }
+  /* le petit site raccourci montre la ligne de la case touchée (adresse, téléphone, Instagram) ; clavier fermé, il reprend sa place */
+  function ckVise(c) { const ap = $(".po-cree .cr-ap", E), inn = ap && $(".sp-in", ap); if (!inn || CR.apY == null) return; let y = CR.apY;
+    const el = CK.on && ap.style.height && $(`[data-k="${c && c.id === "cr-ig" ? "ig" : c && c.id === "cr-tel" ? "tel" : "adr"}"]`, ap);
+    if (el) y = Math.max(y, Math.round(el.getBoundingClientRect().bottom - inn.getBoundingClientRect().top + 14 - ap.clientHeight)); inn.style.transform = `translateY(${-y}px)`; }
   function ckFerme(joue) { clearTimeout(CK.t); if (CK.on) ckRange(false, 0, joue); CK.vu = false; }
-  E.addEventListener("focusin", ev => { if (!ckCase(ev.target) || !matchMedia("(hover:none)").matches) return; if (CK.on) return void ckMontre(ev.target);
+  E.addEventListener("focusin", ev => { if (!ckCase(ev.target)) return; const z = $("#po-sug", E); if (z && ev.target.id !== "po-sa") z.innerHTML = "";   /* la rue est finie : ses propositions s'en vont */
+    if (!matchMedia("(hover:none)").matches) return; if (CK.on) { ckVise(ev.target); return void ckMontre(ev.target); }
     CK.H0 = innerHeight; CK.vu = false; ckRange(true, ckPrevu(), true); ckMontre(ev.target);
     clearTimeout(CK.t); CK.t = setTimeout(() => { if (CK.on && !CK.vu) ckFerme(true); }, 1200); });   /* clavier branché en vrai (iPad) : rien ne s'est ouvert, la page reprend sa place */
   E.addEventListener("focusout", ev => { if (CK.on && ckCase(ev.target) && !ckCase(ev.relatedTarget)) setTimeout(() => { if (CK.on && !ckCase(document.activeElement)) ckFerme(true); }, 0); });
@@ -663,6 +676,9 @@
     if (d.rgp) { const n = rgN(), p = +d.rgp; rgPose(p > 0 ? Math.floor(n / 5) * 5 + 5 : Math.ceil(n / 5) * 5 - 5 || 5, rgU()); return rgMaj(); }
     if (d.rgu) { if (d.rgu === rgU()) return; rgPose(RG.der[d.rgu], d.rgu); t.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === t)); $(".rgl-case span", E).textContent = d.rgu; const i = $("#rgl-m", E); i.value = rgN(); return rgMaj(); }
     if (d.rgc) { CR.reg[d.rgc] = d.v; t.parentNode.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === t); x.setAttribute("aria-pressed", x === t); }); crApercu("regles"); } });
+  /* 23/12 (Marie : « quand je fais suivant, le « et chez toi », je le vois pas ») : une nouvelle étape s'ouvre toujours tout en haut ; la même étape redessinée (photo enlevée…) garde sa place.
+     overflow coupé un instant : sur l'iPhone, la page qui glisse encore sur sa lancée redescendrait toute seule. */
+  const crHaut = q => { q.style.overflowY = "hidden"; q.scrollTop = 0; const p = $(".po-cree", E); if (p) p.scrollTop = 0; requestAnimationFrame(() => { q.style.overflowY = ""; q.scrollTop = 0; }); };
   function crRend() { const e = ETS[CR.i], b = CR.b, q = $(".cr-q", E); if (!q) return; ckFerme(false);
     const pc = $(".po-cree", E); if (pc) pc.className = "po po-cree k-" + e.k + (CR.i === ETS.length - 1 ? " sv-attend-tous" : ""); crPrepare();
     $(".cr-prog span", E).textContent = `${CR.i + 1} sur ${ETS.length}`; $(".cr-prog b", E).style.width = ((CR.i + 1) / ETS.length * 100) + "%";
@@ -697,14 +713,16 @@
     if (e.k === "avant") h += `<div class="cr-av">${CR.av.map((a, i) => `<button class="${a.on ? "on" : ""}" data-cr-av="${i}"><i></i><span>${esc(a.x)}</span></button>`).join("")}
       <div class="cr-ajout"><input id="cr-av-n" placeholder="Ajouter une phrase à toi" enterkeyhint="done" maxlength="140"><button data-po="cr-av-plus" aria-label="Ajouter"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button></div></div>`;
     h += '<div class="po-err" role="alert"></div>';
-    q.innerHTML = h; q.classList.remove("cr-in"); void q.offsetWidth; q.classList.add("cr-in");
+    q.innerHTML = h; if (q.dataset.k !== e.k) { q.dataset.k = e.k; crHaut(q); } q.classList.remove("cr-in"); void q.offsetWidth; q.classList.add("cr-in");
     crApercu(AP[e.k]); if (e.k === "savoir") savCale();
     const f = $("#cr-f", E); if (f) f.onchange = crPhoto; const fm = $("#cr-fm", E); if (fm) fm.onchange = crPoses;
     const v = $("#cr-v", E) || $("#po-sa", E) || $("#cr-tel", E); if (v && !matchMedia("(hover:none)").matches) setTimeout(() => v.focus(), 60); }
+  /* 23/12 : elle touche le carré de son nom = elle écrit */
+  E.addEventListener("click", ev => { if (PO.ecran === "salon" && CR.b && ETS[CR.i].k === "nom" && ev.target.closest(".cr-mo")) { const v = $("#cr-v", E); if (v) v.focus({ preventScroll: true }); } });
   /* ce qu'elle tape s'écrit tout de suite sur son site */
   E.addEventListener("input", ev => { if (PO.ecran !== "salon" || !CR.b) return; const k = ETS[CR.i].k, v = ev.target.value || "";
     if (k === "adr") { const el = $('.cr-ap [data-k="adr"]', E); if (!el) return; const t = [($("#po-sa", E) || {}).value, [($("#cr-cp", E) || {}).value, ($("#cr-ville", E) || {}).value].filter(x => x && x.trim()).join(" ")].filter(x => x && x.trim()).join(", ");
-      el.textContent = t || "Ton adresse"; el.classList.toggle("sp-gris", !t); return; }
+      el.textContent = t || "Ton adresse"; el.classList.toggle("sp-gris", !t); if (CK.on) ckVise(ev.target); return; }
     if (k === "nom") { clearTimeout(crApercu.t); crApercu.t = setTimeout(crVitDit, 120); return; }
     if (k === "contact") { const q = ev.target.id === "cr-tel" ? "tel" : ev.target.id === "cr-ig" ? "ig" : ""; const el = q && $(`.cr-ap [data-k="${q}"]`, E); if (!el) return;
       el.textContent = v.trim() ? (q === "ig" ? "@" + v.trim().replace(/^@/, "") : v.trim()) : (q === "ig" ? "Ton Instagram" : "Ton téléphone"); el.classList.toggle("sp-gris", !v.trim()); return; }
@@ -908,12 +926,19 @@ html #E .cr-vit iframe{position:absolute;left:0;top:0;width:390px;border:0;trans
 html #E .cr-vit.pret iframe{opacity:1}
 /* 22/12 : l'aperçu dans le look qu'elle avait devant elle */
 html #E .cr-vit.cr-mo{aspect-ratio:auto;flex:none;background:none}
+html #E .po-cree.k-nom .cr-ap:has(.cr-mo){height:min(calc((100vw - 40px)*.702),34vh,250px)}html #E .po-cree.k-nom .cr-mo .mo{height:800px}html #E .po-cree.k-nom .cr-mo .mo-ph{visibility:hidden}
 html #E .cr-ap{position:relative;transform-origin:50% 0}
 /* le clavier est ouvert : tout tient au-dessus de lui (ckRange) */
 html #E .po-cree.clav{padding-bottom:calc(var(--ck,0px) + 10px)!important;overflow:hidden}
 html #E .po-cree.clav .cr-s,html #E .po-cree.clav .cr-tard{display:none}html #E .po-cree.clav .cr-t{margin-bottom:10px!important}@media (max-width:380px){html #E .po-cree.clav .cr-t{font-size:23px!important}}
 html #E .po-cree.clav .cr-q{flex:1 1 0}html #E .po-cree.clav .po-bas{padding-top:8px;margin-top:0}
 html #E .po-cree.clav-s .cr-q{margin-top:10px}html #E .po-cree.clav-s .cr-ap{position:absolute;left:20px;right:20px;margin:0;opacity:0;pointer-events:none}
+/* 23/12 : adresse et contact, clavier ouvert : des cases un peu moins hautes laissent la place au petit site ; les adresses proposées en une rangée, à la place de « Suivant » */
+html #E .po-cree.clav.k-adr .po-champ{height:50px}html #E .po-cree.clav.k-contact .po-champ{height:46px}html #E .po-cree.clav.k-contact .cr-lab{margin:6px 0 3px}html #E .po-cree.clav.k-contact .cr-lab:first-of-type{margin-top:0}
+html #E .po-cree.clav-p .cr-t{font-size:22px!important;margin:6px 0 7px!important}html #E .po-cree.clav-p .cr-ap{margin:4px 0 0}html #E .po-cree.clav.clav-p.k-adr .po-champ{height:44px}html #E .po-cree.clav-p .cr-2{margin-top:8px}html #E .po-cree.clav-p .cr-q{padding-bottom:3px}
+html #E .po-cree.clav .sd-sug:not(:empty){position:absolute;z-index:4;left:0;right:0;bottom:calc(var(--ck,0px) + 2px);margin:0;padding:8px 20px;flex-direction:row;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding:0 20px;scrollbar-width:none}html #E .po-cree.clav .sd-sug::-webkit-scrollbar{display:none}
+html #E .po-cree.clav .sd-sug button{flex:0 0 auto;width:auto;max-width:82%;height:54px;padding:0 16px;scroll-snap-align:start}html #E .po-cree.clav .sd-sug b,html #E .po-cree.clav .sd-sug small{display:block;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html #E .po-cree.clav:has(.sd-sug:not(:empty)) .po-bas{visibility:hidden}
 html #E .sp.sp-mo{background:#fff var(--mf) center top/cover;box-shadow:0 0 0 1px rgba(34,53,91,.06),0 22px 40px -24px rgba(34,53,91,.45)}
 html #E .sp.sp-mo .sp-haut{margin:14px 14px 0;border-radius:14px;box-shadow:0 0 0 2px #fff}html #E .sp.sp-mo .sp-carte{margin-top:10px;background:var(--mc)}
 html #E .sp.sp-mo .sp-nom{font-family:var(--mp),'Playfair Display',serif;font-weight:400;color:var(--mn)}html #E .sp.sp-mo .sp-et,html #E .sp.sp-mo .sp-et i{color:var(--mt)}html #E .sp.sp-mo .sp-res{background:var(--mb);color:var(--mbt)}

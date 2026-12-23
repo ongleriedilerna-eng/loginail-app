@@ -63,7 +63,12 @@
      ouvert (case active), ou texte trop long qui défile, la case garde son geste (curseur, sélection, défilement). */
   const caseLibre = n => n.matches("textarea,input:not([type=range])") && n !== document.activeElement
     && !(n.tagName === "TEXTAREA" && n.scrollHeight > n.clientHeight + 1);
-  const aSonGeste = (t, f) => { for (let n = t; n && n !== f; n = n.parentElement) {
+  /* 23/12 (Marie : « dans Partager mes dispos, mon pouce, faut que je le mette super haut pour fermer ») : le calendrier (.md-liste) prend presque toute
+     la page et bloquait le geste, seul le titre se laissait tirer. Il ne défile pas de haut en bas (mes-dispos.js) : glisser vers le bas dessus tire
+     maintenant la page. De côté = la semaine d'à côté (au-delà de 50° de biais), deux doigts = pincer, la pause tenue 0,4 s = la déplacer, comme avant.
+     Dans « Déplacer » (.md.dep), rien ne change : le doigt dans les heures ne ferme pas. */
+  const surDispos = t => !!(t && t.closest && t.closest(".fc .md.page .md-liste"));
+  const aSonGeste = (t, f) => { if (surDispos(t)) return false; for (let n = t; n && n !== f; n = n.parentElement) {
       if (n.matches && n.matches("input,textarea,select,[contenteditable],.idx,.md-liste") && !caseLibre(n)) return true;
       const ta = getComputedStyle(n).touchAction; if (ta === "none" || ta === "pan-x" || ta === "pinch-zoom") return true; }
     return false; };
@@ -72,6 +77,8 @@
   /* 23/12 (Marie : « je ferme le clavier puis je descends le pouce […] ça s'ouvre encore et ça se referme ») : un module qui change la taille de la
      fenêtre (nouveau-rdv.js, clavier fermé) demande d'abord ici si elle est tenue, si elle revient ou si elle part : on ne la change jamais sous le doigt */
   window.__feuilleTenue = () => { const f = F(); return !!(doigt || G || anim || sort || (f && f.style.transform)); };
+  /* 23/12 : la page est en train d'être tirée vers le bas : les gestes de côté (semaine d'à côté, retour) se taisent */
+  window.__feuilleTiree = () => !!(G && G.on);
   /* le clavier qui se range fait parfois redescendre la page entière pendant le geste : on l'enlève du calcul, la fenêtre reste sous le pouce */
   const hautE = () => E.getBoundingClientRect().top;
 
@@ -81,13 +88,13 @@
     if (aSonGeste(t, f)) return;
     G = { x: cx, y: cy, e: hautE(), t0: performance.now(), on: false, h: [], t }; };
   const bouge = (cx, cy, e) => { if (!G) return; cy -= hautE() - G.e; const dx = cx - G.x, dy = cy - G.y, f = F();
-    if (!f || !ouverte()) { G = null; return; }
+    if (!f || !ouverte() || (!G.on && window.__mdPauseTenue)) { G = null; return; }   /* la pause tenue dans Partager mes dispos : c'est elle qui bouge (à la souris aussi) */
     /* 20/12 soir (Marie : « il glisse que quand je suis à droite ») : tenu de la main droite, le pouce posé à GAUCHE descend en arc, en biais.
        Avant, dès que le biais dépassait 45° (plus de côté que de bas), la fenêtre ne suivait pas : seul le côté droit, où le pouce descend
        droit, marchait. Maintenant elle suit tout geste qui DESCEND, jusqu'à 60° de biais (comme les fenêtres de l'iPhone) ; un vrai glissé
        de côté (interrupteur, liste qui défile de côté) reste à lui.
        Et sur l'iPhone, Safari décide au tout premier mouvement si c'est lui qui fait défiler : dès que le pouce part vers le bas, on le garde. */
-    const descend = dy > 0 && Math.abs(dx) <= dy * 1.75;
+    const descend = dy > 0 && Math.abs(dx) <= (surDispos(G.t) ? dy / 1.2 : dy * 1.75);
     if (!G.on) { if (Math.hypot(dx, dy) < 8) { if (descend && dy >= 4 && e.cancelable && !defile(f, G.t)) e.preventDefault(); return; }
       if (e.defaultPrevented || !descend || defile(f, G.t)) { G = null; return; }   /* de côté, vers le haut, ou la fenêtre défile : on la laisse */
       if (G.t.matches && G.t.matches("input,textarea") && G.t === document.activeElement) { G = null; return; }   /* à la souris, appuyer dans la case l'a rendue active : on sélectionne le texte, on ne tire pas */
