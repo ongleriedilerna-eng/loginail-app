@@ -217,8 +217,9 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     const trois = mode === "3j", W = j => (j.getDay() + 6) % 7;
     const J = trois ? [0, 1, 2].map(i => plusJours(S.jour, i)) : [0, 1, 2, 3, 4, 5, 6].map(i => plusJours(S.lundi, i)), HOR = ((brouillon() || (S.site && S.site.donnees) || {}).horaires) || [];
     let [A, B] = heuresAgenda().map(x => x * 60);
-    if (localStorage.getItem("loginail-agenda-horaires") === "oui") {
-      const h = HOR.filter(x => x && x.d && x.f), mn = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+    const h = HOR.filter(x => x && x.d && x.f), mn = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+    if (!agendaSuit()) h.forEach(x => { A = Math.min(A, Math.floor(mn(x.d) / 60) * 60); B = Math.max(B, Math.ceil(mn(x.f) / 60) * 60); });   /* 23/12 : 8 h → 20 h, plus large si ses horaires le sont (app2.js) */
+    else {
       if (h.length) { A = Math.floor(Math.min(...h.map(x => mn(x.d))) / 60) * 60; B = Math.ceil(Math.max(...h.map(x => mn(x.f))) / 60) * 60; }
       A = Math.min(A, 8 * 60); B = Math.max(B, 18 * 60 + 30);   /* 20/12 (Marie) : comme le Jour (app2.js), au moins 8 h → 18 h 30, même si le site dit 9 h → 17 h */
     }
