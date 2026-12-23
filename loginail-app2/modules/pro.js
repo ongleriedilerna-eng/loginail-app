@@ -225,7 +225,9 @@
     /* 03/12 (D208, garde-fou) : « Ton essai finit dans 2 jours » (seulement si elle n'a pas déjà arrêté) */
     const l = P.ligne;
     if (l && l.statut === "essai" && l.essai_fin && !l.arret_prevu && !l.offert) {
-      const reste = Math.ceil((new Date(l.essai_fin) - Date.now()) / 864e5);
+      /* 23/12 : on compte les JOURS du calendrier, plus des tranches de 24 h : un essai qui finit aujourd'hui à 15 h disait « finit demain » le matin même, et elle était débitée l'après-midi */
+      const jour0 = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
+      const reste = Math.round((jour0(l.essai_fin) - jour0(Date.now())) / 864e5);
       if (reste >= 0 && reste <= 2) {
         const an = l.apple_produit === PRODUITS.an, quand = reste <= 0 ? "aujourd’hui" : reste === 1 ? "demain" : "dans 2 jours";
         const tete = f.querySelector(".v-haut") || f.querySelector(".tete");

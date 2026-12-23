@@ -144,6 +144,10 @@ const tete = (t, s, d) => `<div class="tete"><div><small>${s || ""}</small><h1>$
 /* 25/11 (D123) : dans l'appli iPhone, on crée son compte ici (code par e-mail, mail « Bienvenue » avec le code : serveur/mails/activer.html, .Data.appli) */
 const appliIphone = () => { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } };
 function ecranConnexion(envoye) {
+  /* 23/12 : cette page est l'ANCIENNE entrée ; la vraie (modules/premiere-ouverture.js) la remplace dès que son fichier est lu. Sur un réseau lent, l'appli savait « personne n'est connecté »
+     AVANT d'avoir lu ce fichier : la vieille page s'affichait quelques secondes, puis la vraie la remplaçait d'un coup. Tant que les fichiers de l'appli ne sont pas tous lus (window.__dcl, index.html),
+     on ne dessine rien : l'écran de l'ouverture reste, puis on redemande l'entrée, qui est alors la vraie (elle arrive aussi vite qu'avant : mesuré, ≈ 0,6 s). Si ce fichier manque vraiment, cette page reste le filet. */
+  if (!envoye && window.__dcl === 0) { document.addEventListener("DOMContentLoaded", () => { if (!S.user && !E.querySelector(".po,.cx,.ong")) window.ecranConnexion(); }, { once: true }); return; }
   if (!envoye && !appliIphone()) S.cxNeuve = false;
   E.innerHTML = `<div class="vue on"><div class="cx"><div class="marque">LOGINAIL</div>
     ${envoye ? (/[?&]parcours/.test(location.search) ? `<h1>Ceci est un essai.</h1><div class="ok">Aucun e-mail n’est envoyé ici. Tape <b>6 chiffres au hasard</b> pour entrer et voir l’appli d’une nouvelle prothésiste.</div>` : `<h1>Regarde tes e-mails.</h1><div class="ok">Nous venons d’envoyer un e-mail à <b>${esc(envoye)}</b>. ${S.cxNeuve ? "Tape le code à 6 chiffres qu’il contient." : "Le code est dans son titre."}</div>`) + `
@@ -154,7 +158,7 @@ function ecranConnexion(envoye) {
       <button class="lien-t" data-a="cx-deja">J’ai déjà un compte</button>`
     : `<h1>Ton espace pro.</h1><p>Entre ton adresse e-mail : on t’envoie un code pour te connecter, sans mot de passe.</p>
       <input id="cx-mail" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr"><button class="btn" data-a="cx-envoi">Recevoir mon code</button>
-      ${appliIphone() ? `<div class="cx-neuve" style="margin-top:26px;border-radius:18px;background:#fff;padding:14px 16px;font-size:13.5px;line-height:1.5;text-align:left"><b style="font-weight:500">Nouvelle sur Loginail ?</b><br>Crée ton compte en 1 minute : ton 1er mois est offert.<button data-a="cx-creer" style="display:block;margin-top:8px;padding:0;border:0;background:none;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;color:inherit;cursor:pointer">Créer mon compte ›</button></div>` : ""}
+      ${appliIphone() ? `<div class="cx-neuve" style="margin-top:26px;border-radius:18px;background:#fff;padding:14px 16px;font-size:13.5px;line-height:1.5;text-align:left"><b style="font-weight:500">Nouvelle sur Loginail ?</b><br>Crée ton compte en 1 minute : l’appli est gratuite.<button data-a="cx-creer" style="display:block;margin-top:8px;padding:0;border:0;background:none;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;color:inherit;cursor:pointer">Créer mon compte ›</button></div>` : ""}
       ${/^https?:$/.test(location.protocol) && !appliIphone() && !/[?&]parcours/.test(location.search) ? `<div class="cx-neuve" style="margin-top:26px;border-radius:18px;background:#fff;padding:14px 16px;font-size:13.5px;line-height:1.5;text-align:left"><b style="font-weight:500">Pas encore de compte ?</b><br>Ton espace pro se crée en même temps que ton site, en 3 minutes.<a href="https://loginail.fr" style="display:block;margin-top:8px;font-weight:500;text-decoration:underline;text-underline-offset:3px;color:inherit">Créer mon site sur loginail.fr ›</a></div>` : ""}`}
     <p class="cx-legal" style="margin-top:22px;font-size:12px;line-height:1.5;opacity:.7">En te connectant, tu acceptes ${/^https?:$/.test(location.protocol) ? 'nos <a data-a="lien3" style="text-decoration:underline">conditions</a> et ' : ""}notre <a data-a="lien2" style="text-decoration:underline">politique de confidentialité</a>.</p>
     </div></div><div class="toast"></div>`;
@@ -192,11 +196,11 @@ async function rafraichitSite() {
 /* 12/11 (Marie) : pour chaque cliente — combien de fois elle est venue, sa dernière visite, son prochain rendez-vous */
 /* 04/12 (T-50) : le serveur rend 1 000 lignes au plus par demande ; on lit page par page (1 000 à la fois) jusqu'au bout.
    fabrique = () => la demande (sans range) ; rend { data, error } comme une demande normale. */
-async function toutLire(fabrique) {
+async function toutLire(fabrique, cle) {   /* 23/12 : « cle » = la colonne qui range les lignes (« id » partout, sauf la table « sites » qui n'en a pas) */
   const q0 = fabrique(); if (!q0 || typeof q0.range !== "function") return await q0;   /* salon d'essai : tout d'un coup */
   const PAGE = 1000, tout = [];
   for (let i = 0; i < 500; i++) {
-    const { data, error } = await (i ? fabrique() : q0).order("id", { ascending: true }).range(i * PAGE, i * PAGE + PAGE - 1);
+    const { data, error } = await (i ? fabrique() : q0).order(cle || "id", { ascending: true }).range(i * PAGE, i * PAGE + PAGE - 1);
     if (error) return { data: null, error }; tout.push(...(data || [])); if (!data || data.length < PAGE) break; }
   return { data: tout, error: null };
 }
@@ -314,17 +318,31 @@ function calMois() { const v = S.moisVu || (S.moisVu = new Date(S.jour.getFullYe
   return `<div class="calm" style="position:absolute;right:0;top:56px;z-index:30;width:min(310px,calc(100vw - 40px));border-radius:26px;padding:14px 14px 12px;background:rgba(255,255,255,.9);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);border:1px solid rgba(255,255,255,.9);box-shadow:0 24px 50px -22px rgba(0,0,0,.5)">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><button data-a="mois-nav" data-n="-1" aria-label="Mois d’avant" style="width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.8);font-size:18px;padding:0">‹</button><b style="font-weight:500;font-size:15px;text-transform:capitalize">${MOIS[mo]} ${an}</b><button data-a="mois-nav" data-n="1" aria-label="Mois d’après" style="width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.8);font-size:18px;padding:0">›</button></div>
     <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center">${["L", "M", "M", "J", "V", "S", "D"].map(l => `<small style="font-size:10.5px;font-weight:500;opacity:.5;padding:4px 0">${l}</small>`).join("")}${c}</div></div>`; }
-const heuresAgenda = () => [7, 22];   /* 07/12 (Marie : « enlève Heures de mon agenda, ça sert à rien ») : plus de réglage, toujours 7 h → 22 h */   /* 22/11 : ses heures à elle, 7 h → 22 h sinon */
+/* 23/12 (Marie : « les horaires c'est par rapport au site pour les résas ; quand je veux pas que l'agenda suive, faut que ça mette 8h jusqu'à 20h,
+   comme ça je peux proposer des créneaux en photo sur Insta à 8h ») : « L'agenda suit mes horaires » éteint = 8 h → 20 h (avant : 7 h → 22 h),
+   dans le Planning ET dans « Partager mes dispos » (grille, message, image). Le site, lui, garde toujours ses horaires.
+   Si ses horaires vont plus loin (7 h ou 21 h), on ne les coupe pas. */
+const heuresAgenda = () => [8, 20];
+const agendaSuit = () => localStorage.getItem("loginail-agenda-horaires") === "oui";
+const hMin = t => +String(t).slice(0, 2) * 60 + +String(t).slice(3, 5), hTxt = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+/* les horaires vus par la pro : ceux du site, élargis à 8 h → 20 h quand l'agenda ne les suit pas ; h.site = ceux du site. Un jour fermé reste fermé. */
+const horairesPro = hor => agendaSuit() ? hor : (hor || []).map(h => h && h.d && h.f
+  ? Object.assign({}, h, { d: hTxt(Math.min(hMin(h.d), heuresAgenda()[0] * 60)), f: hTxt(Math.max(hMin(h.f), heuresAgenda()[1] * 60)), site: h }) : h);
+/* « Journée bloquée » va de l'ouverture à la fermeture du SITE, « Bloqué jusqu'au soir » s'arrête à la fermeture : ils ferment aussi les heures ajoutées
+   avant et après. z = [début, fin] en minutes, sans cliente ; rend [début, fin] agrandi. */
+const blocPro = (h, z, titre) => { if (!h || !h.site) return z; const a = hMin(h.site.d), b = hMin(h.site.f), tout = z[0] <= a && z[1] >= b, bl = /^(Bloqué|Fermé)/.test(titre || "");
+  return [tout || (bl && z[0] <= a && z[1] > a) ? Math.min(z[0], 0) : z[0], tout || (bl && z[1] >= b && z[0] < b) ? Math.max(z[1], 1440) : z[1]]; };
 function vueAgenda() {
   const L = S.lundi, F = plusJours(L, 6), j = S.jour;
   /* 13/11 (Marie) : la journée suit ses horaires (ceux de son site) ; s'il y a un rendez-vous plus tôt ou plus tard, on l'affiche quand même */
-  /* 22/11 (Marie) : par défaut l'agenda montre 7h → 22h ; seulement si elle choisit « Mon agenda suit mes horaires », ses horaires à elle */
-  const suitH = localStorage.getItem("loginail-agenda-horaires") === "oui", hor = !suitH ? undefined : ((S.site && S.site.donnees && S.site.donnees.horaires) || (brouillon() || {}).horaires || [])[(j.getDay() + 6) % 7], mn = t => +String(t).slice(0, 2) * 60 + +String(t).slice(3, 5);
-  const fermeJ = hor === null, duJ = S.rdv.filter(r => memeJour(new Date(r.debut), j) && r.statut !== "annule");
-  /* 13/11 (Marie) : une demi-heure de marge avant et après ses horaires (9h-18h → 8h30-18h30), c'est plus joli */ OUV = hor && hor.d ? Math.floor(mn(hor.d) / 30) * 30 - 30 : heuresAgenda()[0] * 60; FERM = hor && hor.f ? Math.ceil(mn(hor.f) / 30) * 30 + 30 : heuresAgenda()[1] * 60;
+  /* 22/11 (Marie) : par défaut l'agenda montre 8 h → 20 h (23/12 ; avant 7 h → 22 h) ; seulement si elle choisit « Mon agenda suit mes horaires », ses horaires à elle */
+  const suitH = agendaSuit(), hor = ((S.site && S.site.donnees && S.site.donnees.horaires) || (brouillon() || {}).horaires || [])[(j.getDay() + 6) % 7], mn = t => +String(t).slice(0, 2) * 60 + +String(t).slice(3, 5);
+  const fermeJ = suitH && hor === null, duJ = S.rdv.filter(r => memeJour(new Date(r.debut), j) && r.statut !== "annule");
+  /* 13/11 (Marie) : une demi-heure de marge avant et après ses horaires (9h-18h → 8h30-18h30), c'est plus joli */ OUV = suitH && hor && hor.d ? Math.floor(mn(hor.d) / 30) * 30 - 30 : heuresAgenda()[0] * 60; FERM = suitH && hor && hor.f ? Math.ceil(mn(hor.f) / 30) * 30 + 30 : heuresAgenda()[1] * 60;
   /* 20/12 (Marie : « j'ai mis 9-17 sur mon site, ça a changé mon planning, je préférais en 8-18:30, c'était plus joli ») : les horaires du site ne font plus
      rétrécir le planning ; il montre toujours AU MOINS 8 h → 18 h 30, et s'agrandit seulement si les horaires (ou un rendez-vous) vont plus loin */
   if (suitH) { OUV = Math.min(OUV, 8 * 60); FERM = Math.max(FERM, 18 * 60 + 30); }
+  else if (hor && hor.d && hor.f) { OUV = Math.min(OUV, Math.floor(mn(hor.d) / 60) * 60); FERM = Math.max(FERM, Math.ceil(mn(hor.f) / 60) * 60); }
   duJ.forEach(r => { const a = new Date(r.debut), b = new Date(r.fin); if (b - a > 20 * 3600000) return; OUV = Math.min(OUV, Math.floor((a.getHours() * 60 + a.getMinutes()) / 60) * 60); FERM = Math.max(FERM, Math.ceil((b.getHours() * 60 + b.getMinutes()) / 60) * 60); });
   const rond = "width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;padding:0";
   let h = tete("Planning", `${MOIS[j.getMonth()]} ${j.getFullYear()}`, `<div style="display:flex;gap:8px;position:relative"><button data-a="mois" aria-label="Voir le mois" style="${rond};background:#fff"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="5.5" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><button data-a="nouveau" aria-label="Nouveau rendez-vous" style="${rond};background:var(--v-acc,#B5475E);color:#fff;font-size:26px;font-weight:300;line-height:1">+</button>${S.moisOuvert ? calMois() : ""}</div>`);
@@ -400,7 +418,8 @@ function vueReglages() {
 }
 async function exporteDonnees() {
   const t = ["profils", "prestations", "clientes", "rendez_vous", "tickets", "sites", "notes_pro"], out = { exporte_le: new Date().toISOString(), compte: S.user.email };
-  for (const n of t) { const { data, error } = await toutLire(() => sb.from(n).select("*")); if (error) { if (n === "notes_pro") continue; return oups(error); } out[n] = data; }   /* 16/12 : « Mes notes » (sql/72) ; ignoré tant que la table n'existe pas */   /* 04/12 (T-50) : par pages, l'export est complet */
+  /* 23/12 : « Télécharger mes données » répondait « Oups » sur TOUS les vrais comptes : la table « sites » n'a pas de colonne « id » (sa clé est pro_id), le serveur refusait le rangement (erreur 42703). Le salon d'essai ne le montrait pas. Obligatoire (RGPD). */
+  for (const n of t) { const { data, error } = await toutLire(() => sb.from(n).select("*"), n === "sites" ? "pro_id" : "id"); if (error) { if (n === "notes_pro") continue; return oups(error); } out[n] = data; }   /* 16/12 : « Mes notes » (sql/72) ; ignoré tant que la table n'existe pas */   /* 04/12 (T-50) : par pages, l'export est complet */
   partageFichier(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }), "mes-donnees-loginail-" + new Date().toISOString().slice(0, 10) + ".json", "Tes données sont téléchargées ✓");
 }
 function feuilleSuppr() {
