@@ -1103,6 +1103,7 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
     code: () => `<h2 class="en-t">Ton code</h2>
       <div class="en-6" id="en-6"><input class="en-ci" id="en-c" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" enterkeyhint="done" aria-label="Ton code à 6 chiffres" aria-describedby="en-c-aide">${"<i></i>".repeat(6)}</div>
       <p class="en-aide" id="en-c-aide" role="status">${enPhraseCode()}</p>
+      <button class="en-btn" type="button" data-en="colle">Coller mon code</button>
       <button class="en-lien" type="button" data-en="renvoi">Renvoyer le code</button>`,
   };
   /* la phrase sous la case : l'aide normale, ou ce qui manque. Sa place est réservée (2 lignes) : le bouton d'en dessous ne bouge jamais. */
@@ -1117,6 +1118,17 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
   /* les 6 carrés du code : dessinés d'après la seule vraie case (invisible, posée par-dessus) */
   function enCases() { const f = EN.f, i = f && $("#en-c", f); if (!i) return; const v = i.value;
     f.querySelectorAll("#en-6 i").forEach((c, k) => { c.textContent = v[k] || ""; c.classList.toggle("plein", !!v[k]); c.classList.toggle("ici", k === Math.min(v.length, 5)); }); }
+  /* 24/12 (Marie : « c'est hyper chiant de pas pouvoir copier-coller » le code reçu dans Gmail). L'iPhone ne propose « Coller » que dans une case qu'il croit visible :
+     la vraie case était à opacity:0 (WebKit : moins de 1 % = pas de menu). Elle est à 2 % (invisible à l'œil), et un bouton colle le code en un geste.
+     Le code est retrouvé même copié avec des espaces ou la phrase autour (maxlength le coupait). */
+  const enTrouve = t => { t = String(t || ""); const six = x => (x.match(/\d+/g) || []).find(n => n.length === 6);
+    return six(t) || six(t.replace(/(\d)[\s\u00A0\u200B.-]+(?=\d)/g, "$1")) || ""; };
+  function enColle(t) { const f = EN.f, i = f && $("#en-c", f); if (!i || EN.verif) return; const c = enTrouve(t);
+    if (!c) return enDit("Ce que tu as copié n’est pas le code. Copie les 6 chiffres du mail.", true);
+    i.value = c; i.dispatchEvent(new Event("input", { bubbles: true })); }
+  async function enColler() { const f = EN.f; let t;
+    try { t = await navigator.clipboard.readText(); } catch (e) { if (EN.f === f && EN.ouvert) { const i = $("#en-c", f); if (i) i.focus({ preventScroll: true }); enDit("Reste appuyée sur les carrés, puis touche « Coller »."); } return; }
+    if (EN.f === f && EN.ouvert) enColle(t); }
   /* « Renvoyer le code » : le serveur refuse un 2e envoi avant 1 minute → le bouton dit dans combien de temps (jamais un refus sans explication) */
   function enTic() { clearInterval(EN.tic);
     const maj = () => { const f = EN.f, b = f && f.isConnected && $('[data-en="renvoi"]', f); if (!b) return clearInterval(EN.tic);
@@ -1242,6 +1254,7 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
     else if (k === "envoi") enEnvoi();
     else if (k === "creer") { PO.mode = "cree"; note({ mode: "cree" }); b.dataset.en = "envoi"; b.textContent = "Recevoir mon code"; enEnvoi(); }
     else if (k === "renvoi") { if (!b.classList.contains("att")) enEnvoi(true); }
+    else if (k === "colle") enColler();
     else if (k === "corrige") { const i = $("#en-m", EN.f); if (i && EN.corr) { i.value = EN.corr; enDit(""); i.focus({ preventScroll: true }); } } });
   E.addEventListener("input", ev => { const f = EN.f, t = ev.target; if (!f || !f.contains(t)) return;
     if (t.id === "en-m") { const b = $(".en-btn", f);
@@ -1249,6 +1262,7 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
       else if (t.classList.contains("faux") || EN.corr) { const a = aideMail(t.value); enDit(a, typeof a === "string"); } }   /* la phrase se met à jour pendant qu'elle tape, et s'en va quand c'est bon */
     else if (t.id === "en-c") { if (EN.verif) { t.value = EN.code; return; } const v = t.value.replace(/\D/g, "").slice(0, 6); if (t.value !== v) t.value = v;
       if ($("#en-6", f).classList.contains("faux")) enDit(""); enCases(); if (v.length === 6) enValide(); } });
+  E.addEventListener("paste", ev => { if (!EN.f || ev.target.id !== "en-c") return; ev.preventDefault(); enColle(ev.clipboardData && ev.clipboardData.getData("text")); });
   E.addEventListener("focusin", ev => { if (EN.f && ev.target.id === "en-c") { $("#en-6", EN.f).classList.add("act"); const t = ev.target; requestAnimationFrame(() => { try { t.setSelectionRange(t.value.length, t.value.length); } catch (e) {} }); } });
   E.addEventListener("focusout", ev => { if (EN.f && ev.target.id === "en-c") $("#en-6", EN.f).classList.remove("act"); });
   E.addEventListener("keydown", ev => { const f = EN.f; if (!f || !EN.ouvert) return;
@@ -1296,7 +1310,7 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
 #E .en-6.faux i{box-shadow:inset 0 0 0 2px #C9505F}
 #E .en-6.ok i{background:#1C2B4B;color:#fff;box-shadow:none}
 @keyframes enCurseur{50%{opacity:0}}
-#E .en-ci{position:absolute;inset:0;z-index:1;box-sizing:border-box;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:14px;background:transparent;color:transparent;caret-color:transparent;opacity:0;outline:0;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+#E .en-ci{position:absolute;inset:0;z-index:1;box-sizing:border-box;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:14px;background:transparent;font-size:16px;color:transparent;caret-color:transparent;opacity:.02;outline:0;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
 #E .en-lien{display:inline-block;margin:0 0 0 -6px;padding:12px 8px;min-height:44px;border:0;background:none;font:500 15px/20px Jost,sans-serif;font-variant-numeric:tabular-nums;color:#1C2B4B;text-decoration:underline;text-decoration-color:#A9B6CB;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:opacity .12s ease-out}
 #E .en-lien:active{opacity:.55;transition:none}
 #E .en-lien.att{color:#6B7488;text-decoration:none;cursor:default}
