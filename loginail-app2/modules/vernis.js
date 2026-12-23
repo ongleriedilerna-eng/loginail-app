@@ -103,18 +103,23 @@
   const ban = () => { const v = lit("loginail-appli-bandeau", null); return v === "oui" || (v !== "non" && lit("loginail-appli-couleurs", "") === "oui"); };
   const fondDuSite = () => { const b = brouillon() || {}; return b.fond || (S.site && S.site.donnees && S.site.donnees.fond) || ""; };
   let FOND = { nom: "", html: "" }, FP = null;
-  const prepareFond = () => { const f = fondDuSite(); if (!f) return Promise.resolve(); if (FOND.nom === f) return Promise.resolve(); if (FP) return FP;
-    FP = new Promise(res => { const go = () => { try { const i = F100.idx[f]; if (i != null) { FOND = { nom: f, html: '<div class="f100">' + F100.tuile(i) + "</div>" };
-          if (!document.getElementById("mcCss") && window.FONDS100) { const c = document.createElement("style"); c.id = "mcCss"; c.textContent = FONDS100.css; document.head.appendChild(c); } } } catch (e) {} FP = null; res(); };
-      if (window.F100) return go(); addEventListener("f100", go, { once: true });
-      if (window.__chargeF100) __chargeF100().then(ok => { if (!ok) { FP = null; res(); } }); else { FP = null; res(); } });   /* 04/12 (T-52) : les fonds de loginail.fr lus dans une boîte fermée (fix-donnees-memoire.js), plus exécutés dans l'appli */
+  /* 23/12 (Marie : « il est toujours activé, mais j'ai plus mon fond du haut ») : dès le 2e changement de look, l'attente d'avant (déjà finie) restait rangée dans FP :
+     le nouveau fond n'était plus jamais préparé, jusqu'à la fermeture de l'appli. Maintenant FP ne sert que pendant le chargement de la liste des fonds, et on relit son fond après. */
+  const prepareFond = () => { const f = fondDuSite(); if (!f || FOND.nom === f) return Promise.resolve();
+    if (window.F100) { try { const i = F100.idx[f]; if (i != null) { FOND = { nom: f, html: '<div class="f100">' + F100.tuile(i) + "</div>" };
+          if (!document.getElementById("mcCss") && window.FONDS100) { const c = document.createElement("style"); c.id = "mcCss"; c.textContent = FONDS100.css; document.head.appendChild(c); } } } catch (e) {} return Promise.resolve(); }
+    if (!FP) FP = Promise.resolve(window.__chargeF100 ? __chargeF100() : false).catch(() => false).then(() => { FP = null; return window.F100 ? prepareFond() : undefined; });   /* 04/12 (T-52) : les fonds de loginail.fr lus dans une boîte fermée (fix-donnees-memoire.js), plus exécutés dans l'appli */
     return FP; };
+  /* 23/12 : « Mon site » est redessiné par plusieurs modules sans passer par rendu() (un look posé, une photo, un texte, une prestation) : le fond du haut partait avec. Il est remis avant que l'image s'affiche */
+  const REMET = new MutationObserver(() => { const v = E.querySelector(".vue.on"); if (v && v.dataset.p === "si" && ban() && !v.querySelector(":scope>.v-ban")) bandeau(); });
   const bandeau = () => { const v = E.querySelector(".vue.on"); if (!v) return; let bd = v.querySelector(":scope>.v-ban");
+    if (v.dataset.p === "si" && !v._fondVu) { v._fondVu = 1; REMET.observe(v, { childList: true }); }
     const voulu = ban() && !!fondDuSite(), pret = voulu && FOND.nom === fondDuSite() && FOND.html;
     v.classList.toggle("v-avecban", !!pret);
     if (!pret) { if (bd) bd.remove(); if (voulu) prepareFond().then(() => { if (FOND.nom === fondDuSite()) bandeau(); }); return; }
     if (!bd) { bd = document.createElement("div"); bd.className = "v-ban"; bd.setAttribute("aria-hidden", "true"); v.prepend(bd); }
     if (bd.dataset.f !== FOND.nom) { bd.innerHTML = FOND.html; bd.dataset.f = FOND.nom; } };
+  window.__fondHaut = () => { try { bandeau(); } catch (e) {} };   /* 23/12 : choisir-look.js, quand un look vient d'être posé (le fond a changé) */
   /* « Mon site » n'a plus le fond du site derrière tout l'écran : c'est le haut rosé partout (ou le bandeau ci-dessus) */
   msFond = function () { E.classList.remove("ms-f"); };
 
