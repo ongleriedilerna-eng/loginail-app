@@ -63,7 +63,7 @@
   st.textContent = `.ep-groupe{margin-top:14px}.ep-titre{display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8A817A;margin:0 4px 6px}
 .ep-titre svg{width:13px;height:13px}
 .cli .ep-mark{display:inline-flex;vertical-align:-2px;margin-left:5px;opacity:.45}.cli .ep-mark svg{width:13px;height:13px}
-.cli.ep-tenu{transform:scale(.97);background:rgba(30,28,27,.05)!important;transition:transform .2s ease,background .2s}
+.cli.ep-tenu{transform:scale(.97);background:rgba(30,28,27,.05)!important;transition:transform .2s ease .13s,background .2s .13s}
 .ep-voile{position:fixed;inset:0;z-index:300;background:rgba(30,20,22,.18);animation:epv .18s ease both}@keyframes epv{from{opacity:0}}
 .ep-menu{position:fixed;z-index:301;left:22px;right:22px;max-width:280px;background:#fff;border-radius:18px;padding:6px;box-shadow:0 22px 50px -18px rgba(0,0,0,.45);animation:epm .2s cubic-bezier(.2,.85,.25,1) both;transform-origin:top left}
 @keyframes epm{from{opacity:0;transform:scale(.92)}}
