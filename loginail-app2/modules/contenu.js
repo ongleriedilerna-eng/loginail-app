@@ -44,8 +44,8 @@
 #E .cs-pret.fixe .cs-rond,#E .cs-pret.fixe .cs-rond:before,#E .cs-pret.fixe .cs-rond path{transition:none!important}
 @media (prefers-reduced-motion:reduce){#E .cs-rond:before,#E .cs-pret.on .cs-rond:before{transition:opacity .15s!important;transform:none;opacity:0}#E .cs-pret.on .cs-rond:before{opacity:1}#E .cs-rond path,#E .cs-pret.on .cs-rond path{transition:none!important}}
 #E .cs-auto{margin:5px 2px 0;font-size:12px;line-height:1.3;text-align:left;color:var(--v-acc,#9A5B62)}#E .cs-auto:empty{display:none}
-/* un petit plus : nom, prix, durée, « par ongle » (maquette) ; « C'est quoi ? » et les photos sont pour les prestations */
-#E .fc:has(.cs-fam [data-cs-fam="plus"].on) :is([data-pf-texte],.pf-magie,.pf-phl),#E .fc:has(.cs-fam [data-cs-fam="plus"].on) .pf-lab:has(+[data-pf-texte]){display:none!important}
+/* un petit plus : nom, prix, durée, « par ongle » (maquette) ; « C'est quoi ? » est pour les prestations ; 23/12 : les photos aussi pour une option (presta-fiche.js) */
+#E .fc:has(.cs-fam [data-cs-fam="plus"].on) :is([data-pf-texte],.pf-magie),#E .fc:has(.cs-fam [data-cs-fam="plus"].on) .pf-lab:has(+[data-pf-texte]){display:none!important}
 #E .fc:has(.cs-fam) .form{margin-top:10px!important}
 #E .cs-fam{display:flex;gap:0;margin-top:8px;padding:3px;border:1px solid rgba(30,28,27,.12);border-radius:14px;background:#fff;height:42px;box-sizing:border-box}
 #E .cs-fam button{flex:1;min-width:0;height:34px;border:0;border-radius:11px;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer;transition:background .2s,color .2s}
