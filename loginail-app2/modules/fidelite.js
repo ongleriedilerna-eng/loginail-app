@@ -13,7 +13,7 @@
   const ligne = (ic, t, s, attr) => `<div class="v9-r"><div class="v9-av"${attr} role="button" tabindex="0"><span class="v9-ic">${ic}</span><div class="v9-tx"><b>${t}</b>${s ? `<span>${s}</span>` : ""}</div>${CHEV}</div></div>`;
   const lien = () => { try { return (window.__avis && window.__avis.lien()) || ""; } catch (e) { return ""; } };
   const NOMS = ["Laissez-moi un avis", "Vous aimez vos ongles ?", "Merci"];
-  let IDX = 0, RETOUR = false;
+  let IDX = 0;
 
   const st = document.createElement("style");
   st.textContent = `
@@ -34,7 +34,7 @@ html.v9 #E .fa .v9-liste{margin:22px 16px 0;text-align:left}
   document.head.appendChild(st);
 
   function ouvreFa() {
-    RETOUR = false; const ok = !!lien();
+    const ok = !!lien();
     ouvre(`<div class="v9s fa"><div class="v9s-tete"><h3>Fidélité et avis</h3><p>${ok ? "Glisse et choisis ta story" : "Relie ta fiche Google une seule fois"}</p></div>
       <div class="fa-rang" aria-label="Choisis ta story">${NOMS.map((n, i) => `<button class="fa-s${i === IDX ? " on" : ""}" data-fa="${i}" aria-label="Story : ${n}"></button>`).join("")}</div>
       <div class="fa-pts">${NOMS.map((n, i) => `<button data-fa="${i}" class="${i === IDX ? "on" : ""}" aria-label="${n}"><i></i></button>`).join("")}</div>
@@ -54,12 +54,16 @@ html.v9 #E .fa .v9-liste{margin:22px 16px 0;text-align:left}
 
   addEventListener("click", e => { const t = e.target; if (!t.closest) return;
     if (t.closest("[data-fa-vers]")) { if (t.closest('[data-v9f="fid"]') && !(window.V9FEN && V9FEN.fid)) try { VUES.re(); } catch (x) {}   /* la fenêtre « Carte de fidélité » est fabriquée par l'écran Réglages */
-      setTimeout(() => { RETOUR = true; }, 60); return; }   /* une fenêtre ouverte d'ici : la fermer ramène ici (D399) */
+      return; }
     const b = t.closest("[data-fa]"); if (!b || !E.contains(b)) return; e.stopPropagation(); e.preventDefault(); const k = b.dataset.fa;
     if (k === "ouvre") return ouvreFa();
     if (k === "go") { if (b.disabled) return; b.disabled = true; window.__storyAvis.partage(IDX, lien()).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
     const r = E.querySelector(".fc .fa-rang"); if (r && r._va) r._va(+k); }, true);
-  new MutationObserver(() => { if (RETOUR && !E.classList.contains("fe")) { RETOUR = false; if (S.onglet === "acc") ouvreFa(); } }).observe(E, { attributes: true, attributeFilter: ["class"] });
+  /* 23/12 soir (Marie : « demander un avis par message, ça me ferme le truc et après ça me le réouvre ») : cette fenêtre se rouvrait toute seule dès qu'on
+     fermait (croix, à côté, pouce, Enregistrer), même après ‹. Le retour est déjà fait par fleche-retour.js : ‹ revient ici, × ferme (D248).
+     Après « Enregistrer », on revient ici sans que rien ne se ferme : avis.js et anniv.js demandent __fideliteDela(). */
+  window.__fideliteDela = () => { const P = window.__rfPile ? window.__rfPile().pile : [], d = P[P.length - 1] || ""; if (S.onglet !== "acc" || !E.classList.contains("fe") || !d.startsWith("Fidélité et avis|")) return false;
+    const a = document.activeElement; if (a && a.blur) a.blur(); ouvreFa(); return true; };
 
   /* les fonds de son site déjà lus : la 1re story se prépare pendant qu'elle regarde l'Accueil ; sinon dès que son doigt se pose sur la ligne */
   const avance = () => { try { if (S.user && window.__storyAvis) window.__storyAvis.image(IDX).catch(() => {}); } catch (e) {} };

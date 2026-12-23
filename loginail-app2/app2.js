@@ -214,7 +214,7 @@ async function chargeVisites() { try { const { data, error } = await toutLire(()
 /* 21/11 (Marie) : « Pas venues depuis 2 mois » et « Anniversaire ce mois » sont dans le rond (plus de rangée de pilules) */
 const TRIS = [["az", "A à Z"], ["vues", "Vues récemment"], ["proch", "Prochain rendez-vous"], ["neuves", "Fiches récentes"], ["partie", "Sans visite depuis 2 mois"], ["anniv", "Anniversaire ce mois"]];
 /* 23/12 (Marie : « le bouton les trois traits pour changer l'ordre, c'est nul ») : le bouton dit le tri choisi, en mots (courts : il est à côté de la recherche), avec les deux petits chevrons de l'iPhone */
-const TRI_COURT = { proch: "Prochain rdv", partie: "Sans visite", anniv: "Anniversaires" };
+const TRI_COURT = { vues: "Récentes", proch: "Prochain", neuves: "Nouvelles", partie: "Sans visite", anniv: "Anniv." };   /* 23/12 soir : à côté de la loupe, sur la ligne du titre */
 const triMot = () => TRI_COURT[S.tri] || (TRIS.find(t => t[0] === S.tri) || TRIS[0])[1];
 const triBouton = () => `<span class="tri-mot">${triMot()}</span><svg viewBox="0 0 10 16" width="9" height="14" aria-hidden="true"><path d="M1.5 6L5 2.5 8.5 6M1.5 10L5 13.5 8.5 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const MOISC = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."], jourCourt = d => { const x = new Date(d); return x.getDate() + " " + MOISC[x.getMonth()]; };
@@ -417,7 +417,7 @@ function vueClientes() {
   else if (S.tri === "neuves") L = L.slice().sort((x, y) => (y.cree_le || "").localeCompare(x.cree_le || ""));
   const sous = c => { const w = v(c); return S.tri === "vues" ? (w.der ? "Dernière visite le " + jourCourt(w.der) : "Aucune visite") : S.tri === "proch" ? (w.proch ? "Prochain : " + jourCourt(w.proch) : "Pas de rendez-vous prévu") : S.tri === "neuves" && c.cree_le ? "Fiche créée le " + jourCourt(c.cree_le) : (c.telephone || "Pas de numéro"); };
   return tete("Clientèle", `${S.clientes.length} fiche${S.clientes.length > 1 ? "s" : ""}`)
-    + `<div style="display:flex;gap:8px;align-items:center;position:relative"><label class="cherche" style="flex:1;margin:0">${I.lo}<input id="cherche" value="${esc(S.cherche)}" placeholder="Rechercher un nom" style="border:0;background:none;font:inherit;font-size:16px;flex:1;outline:none;min-width:0">${S.cherche ? `<button data-a="cherche-x" aria-label="Effacer la recherche" class="cherche-x"><svg viewBox="0 0 24 24" width="9" height="9"><path d="M7 7l10 10M17 7L7 17"/></svg></button>` : ""}</label>
+    + `<div style="display:flex;gap:8px;align-items:center;position:relative"><label class="cherche" style="flex:1;margin:0">${I.lo}<input id="cherche" value="${esc(S.cherche)}" placeholder="Rechercher un nom" style="border:0;background:none;font:inherit;font-size:16px;flex:1;outline:none;min-width:0">${`<button data-a="cherche-x" aria-label="${S.cherche ? "Effacer" : "Fermer"} la recherche" class="cherche-x"><svg viewBox="0 0 24 24" width="9" height="9"><path d="M7 7l10 10M17 7L7 17"/></svg></button>`}</label>
       <button data-a="tri-menu" aria-haspopup="true" aria-expanded="${!!S.triOuvert}" aria-label="Trier : ${(TRIS.find(t => t[0] === S.tri) || TRIS[0])[1]}">${triBouton()}</button>
       ${S.triOuvert ? `<div class="tris" style="position:absolute;right:0;top:58px;z-index:20;background:#fff;border-radius:18px;padding:6px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45);min-width:230px">${TRIS.map(t => `<button data-a="tri" data-t="${t[0]}" style="display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:${S.tri === t[0] ? "rgba(30,28,27,.06)" : "none"};border-radius:12px;padding:12px 14px;font:inherit;font-size:14.5px;text-align:left">${t[1]}<span>${S.tri === t[0] ? "✓" : ""}</span></button>`).join("")}</div>` : ""}</div>`
     + `<button class="btn" data-a="cli-nouv" style="width:100%;margin-top:10px">Ajouter une fiche</button>`
@@ -991,6 +991,8 @@ E.addEventListener("change", ev => { if (ev.target.id !== "ph-in") return; const
   E.addEventListener("pointermove", ev => { if (ev.target.closest(".idx") && (ev.buttons || ev.pointerType === "touch")) vers(ev); }); }
 /* 20/12 : tirer la fenêtre vers le bas avec le pouce → modules/feuille-pouce.js (elle suit le pouce, plus de fermeture d'un coup à 90 px) */
 /* 21/11 : une seule mise à jour par image, même si elle tape vite ; la case n'est plus refaite (voir garde) */
+/* 23/12 soir : toucher la croix de la recherche ne quitte pas la case (sinon la loupe se refermait sous le doigt avant que la croix réponde) */
+E.addEventListener("mousedown", ev => { if (ev.target.closest && ev.target.closest(".cherche-x")) ev.preventDefault(); });
 let _rc = 0; E.addEventListener("input", ev => { if (ev.target.id === "cherche") { S.cherche = ev.target.value; if (_rc) return; _rc = requestAnimationFrame(() => { _rc = 0; rendu(); const i = $("#cherche", E); if (i && document.activeElement !== i) { const pos = i.value.length; i.focus(); i.setSelectionRange(pos, pos); } }); } });
 /* 04/12 (T-45) : les boutons d'app2.js protégés du double toucher (__unSeul, modules/fix-donnees-memoire.js) ; « encaisser-ok » se protège déjà lui-même */
 const PLACE = {}, GARDE_PLACE = new Set(["cl", "re"]);
@@ -1073,7 +1075,7 @@ E.addEventListener("click", async ev => {
       if (attendre) { suppLater(id, new Date(r0.annule_le).getTime() + 2 * 60000); }
       else { const { error } = await sb.from("rendez_vous").delete().eq("id", id); if (error) return oups(error); }
       ferme(); await chargeSemaine(); rendu(); dit("Créneau supprimé ✓"); }
-    else if (k === "cherche-x") { /* 21/11 (Marie) : la croix efface la recherche, le clavier reste ouvert */ S.cherche = ""; const i0 = $("#cherche", E); if (i0) { i0.value = ""; i0.focus(); } rendu(); }
+    else if (k === "cherche-x") { /* 21/11 (Marie) : la croix efface la recherche, le clavier reste ouvert */ const i0 = $("#cherche", E); if (!S.cherche && !(i0 && i0.value)) { if (i0) i0.blur(); return; }   /* 23/12 soir : rien d’écrit → la recherche redevient une loupe */ S.cherche = ""; if (i0) { i0.value = ""; i0.focus(); } rendu(); }
     else if (k === "tri-menu") { S.triOuvert = !S.triOuvert; rendu(); }
     else if (k === "tri") { S.tri = a.dataset.t; S.triOuvert = false; try { localStorage.setItem("loginail-tri", S.tri); } catch (x) {} rendu(); }
     else if (k === "sms-info") ouvre(`<h3>Rappel la veille</h3><div class="sous">La veille au soir, chaque cliente qui a rendez-vous le lendemain reçoit un SMS. Tu n’as rien à faire.</div>
