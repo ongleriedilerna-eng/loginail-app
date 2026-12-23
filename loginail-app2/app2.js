@@ -144,6 +144,10 @@ const tete = (t, s, d) => `<div class="tete"><div><small>${s || ""}</small><h1>$
 /* 25/11 (D123) : dans l'appli iPhone, on crée son compte ici (code par e-mail, mail « Bienvenue » avec le code : serveur/mails/activer.html, .Data.appli) */
 const appliIphone = () => { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } };
 function ecranConnexion(envoye) {
+  /* 23/12 : cette page est l'ANCIENNE entrée ; la vraie (modules/premiere-ouverture.js) la remplace dès que son fichier est lu. Sur un réseau lent, l'appli savait « personne n'est connecté »
+     AVANT d'avoir lu ce fichier : la vieille page s'affichait quelques secondes, puis la vraie la remplaçait d'un coup. Tant que les fichiers de l'appli ne sont pas tous lus (window.__dcl, index.html),
+     on ne dessine rien : l'écran de l'ouverture reste, puis on redemande l'entrée, qui est alors la vraie (elle arrive aussi vite qu'avant : mesuré, ≈ 0,6 s). Si ce fichier manque vraiment, cette page reste le filet. */
+  if (!envoye && window.__dcl === 0) { document.addEventListener("DOMContentLoaded", () => { if (!S.user && !E.querySelector(".po,.cx,.ong")) window.ecranConnexion(); }, { once: true }); return; }
   if (!envoye && !appliIphone()) S.cxNeuve = false;
   E.innerHTML = `<div class="vue on"><div class="cx"><div class="marque">LOGINAIL</div>
     ${envoye ? (/[?&]parcours/.test(location.search) ? `<h1>Ceci est un essai.</h1><div class="ok">Aucun e-mail n’est envoyé ici. Tape <b>6 chiffres au hasard</b> pour entrer et voir l’appli d’une nouvelle prothésiste.</div>` : `<h1>Regarde tes e-mails.</h1><div class="ok">Nous venons d’envoyer un e-mail à <b>${esc(envoye)}</b>. ${S.cxNeuve ? "Tape le code à 6 chiffres qu’il contient." : "Le code est dans son titre."}</div>`) + `
@@ -154,7 +158,7 @@ function ecranConnexion(envoye) {
       <button class="lien-t" data-a="cx-deja">J’ai déjà un compte</button>`
     : `<h1>Ton espace pro.</h1><p>Entre ton adresse e-mail : on t’envoie un code pour te connecter, sans mot de passe.</p>
       <input id="cx-mail" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr"><button class="btn" data-a="cx-envoi">Recevoir mon code</button>
-      ${appliIphone() ? `<div class="cx-neuve" style="margin-top:26px;border-radius:18px;background:#fff;padding:14px 16px;font-size:13.5px;line-height:1.5;text-align:left"><b style="font-weight:500">Nouvelle sur Loginail ?</b><br>Crée ton compte en 1 minute : ton 1er mois est offert.<button data-a="cx-creer" style="display:block;margin-top:8px;padding:0;border:0;background:none;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;color:inherit;cursor:pointer">Créer mon compte ›</button></div>` : ""}
+      ${appliIphone() ? `<div class="cx-neuve" style="margin-top:26px;border-radius:18px;background:#fff;padding:14px 16px;font-size:13.5px;line-height:1.5;text-align:left"><b style="font-weight:500">Nouvelle sur Loginail ?</b><br>Crée ton compte en 1 minute : l’appli est gratuite.<button data-a="cx-creer" style="display:block;margin-top:8px;padding:0;border:0;background:none;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;color:inherit;cursor:pointer">Créer mon compte ›</button></div>` : ""}
       ${/^https?:$/.test(location.protocol) && !appliIphone() && !/[?&]parcours/.test(location.search) ? `<div class="cx-neuve" style="margin-top:26px;border-radius:18px;background:#fff;padding:14px 16px;font-size:13.5px;line-height:1.5;text-align:left"><b style="font-weight:500">Pas encore de compte ?</b><br>Ton espace pro se crée en même temps que ton site, en 3 minutes.<a href="https://loginail.fr" style="display:block;margin-top:8px;font-weight:500;text-decoration:underline;text-underline-offset:3px;color:inherit">Créer mon site sur loginail.fr ›</a></div>` : ""}`}
     <p class="cx-legal" style="margin-top:22px;font-size:12px;line-height:1.5;opacity:.7">En te connectant, tu acceptes ${/^https?:$/.test(location.protocol) ? 'nos <a data-a="lien3" style="text-decoration:underline">conditions</a> et ' : ""}notre <a data-a="lien2" style="text-decoration:underline">politique de confidentialité</a>.</p>
     </div></div><div class="toast"></div>`;
@@ -192,11 +196,11 @@ async function rafraichitSite() {
 /* 12/11 (Marie) : pour chaque cliente — combien de fois elle est venue, sa dernière visite, son prochain rendez-vous */
 /* 04/12 (T-50) : le serveur rend 1 000 lignes au plus par demande ; on lit page par page (1 000 à la fois) jusqu'au bout.
    fabrique = () => la demande (sans range) ; rend { data, error } comme une demande normale. */
-async function toutLire(fabrique) {
+async function toutLire(fabrique, cle) {   /* 23/12 : « cle » = la colonne qui range les lignes (« id » partout, sauf la table « sites » qui n'en a pas) */
   const q0 = fabrique(); if (!q0 || typeof q0.range !== "function") return await q0;   /* salon d'essai : tout d'un coup */
   const PAGE = 1000, tout = [];
   for (let i = 0; i < 500; i++) {
-    const { data, error } = await (i ? fabrique() : q0).order("id", { ascending: true }).range(i * PAGE, i * PAGE + PAGE - 1);
+    const { data, error } = await (i ? fabrique() : q0).order(cle || "id", { ascending: true }).range(i * PAGE, i * PAGE + PAGE - 1);
     if (error) return { data: null, error }; tout.push(...(data || [])); if (!data || data.length < PAGE) break; }
   return { data: tout, error: null };
 }
@@ -400,7 +404,8 @@ function vueReglages() {
 }
 async function exporteDonnees() {
   const t = ["profils", "prestations", "clientes", "rendez_vous", "tickets", "sites", "notes_pro"], out = { exporte_le: new Date().toISOString(), compte: S.user.email };
-  for (const n of t) { const { data, error } = await toutLire(() => sb.from(n).select("*")); if (error) { if (n === "notes_pro") continue; return oups(error); } out[n] = data; }   /* 16/12 : « Mes notes » (sql/72) ; ignoré tant que la table n'existe pas */   /* 04/12 (T-50) : par pages, l'export est complet */
+  /* 23/12 : « Télécharger mes données » répondait « Oups » sur TOUS les vrais comptes : la table « sites » n'a pas de colonne « id » (sa clé est pro_id), le serveur refusait le rangement (erreur 42703). Le salon d'essai ne le montrait pas. Obligatoire (RGPD). */
+  for (const n of t) { const { data, error } = await toutLire(() => sb.from(n).select("*"), n === "sites" ? "pro_id" : "id"); if (error) { if (n === "notes_pro") continue; return oups(error); } out[n] = data; }   /* 16/12 : « Mes notes » (sql/72) ; ignoré tant que la table n'existe pas */   /* 04/12 (T-50) : par pages, l'export est complet */
   partageFichier(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }), "mes-donnees-loginail-" + new Date().toISOString().slice(0, 10) + ".json", "Tes données sont téléchargées ✓");
 }
 function feuilleSuppr() {
