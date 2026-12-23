@@ -261,7 +261,7 @@ const TK_VIEUX = {};
 async function ticketsAnciens(d0) {
   if (S.profil && S.profil.caisse_active === false) return;
   const connus = new Set((S.tickets || []).map(t => t.rendez_vous_id));
-  const ids = (S.rdv || []).filter(r => r.cliente_id && r.statut !== "annule" && new Date(r.debut) < d0 && !TK_VIEUX[r.id] && !connus.has(r.id)).map(r => r.id);
+  const ids = (S.rdv || []).filter(r => r.cliente_id && !r.exemple && r.statut !== "annule" && new Date(r.debut) < d0 && !TK_VIEUX[r.id] && !connus.has(r.id)).map(r => r.id);   /* jamais les « Cliente d'exemple » (exemples.js) : le serveur ne les connaît pas */
   if (!ids.length) return;
   try { const { data, error } = await sb.from("tickets").select("*").in("rendez_vous_id", ids).order("cree_le", { ascending: true });
     if (error || !data) return; data.forEach(t => { if (t.rendez_vous_id && !TK_VIEUX[t.rendez_vous_id]) TK_VIEUX[t.rendez_vous_id] = t; }); } catch (e) { console.warn(e); }

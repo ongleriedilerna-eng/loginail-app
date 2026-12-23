@@ -112,6 +112,8 @@ html body #E#E .fc .btn[data-dt="ok"]:active{transform:scale(.97);box-shadow:0 3
      Caisse éteinte : comme avant, rien à écrire. Le glissé (glisse-paye.js) « touche » le même bouton : il ouvre la même fenêtre. */
   const cleD = x => JSON.stringify(x);
   const caisseOn = () => { try { return typeof CAISSE === "function" && !!CAISSE(); } catch (e) { return false; } };
+  /* une « Cliente d'exemple » (exemples.js) n'existe que dans l'appli : rien d'elle n'entre dans la caisse. Sa somme due s'efface comme avant, sans ticket. */
+  const vraie = c => !!c && !c.exemple && String(c.id).indexOf("exemple-") !== 0;
   const numInterne = () => (typeof numeroSecret === "function" ? numeroSecret() : null);   /* tiré au hasard, jamais devinable (app2.js) */
   /* « Par mon lien » (lien-paiement.js, D315) : le serveur n'accepte que 4 façons de payer (espèces, carte, virement, en ligne).
      Comme pour « Encaisser », le ticket est « en_ligne » + details.paye_par (le nom du lien : PayPal, Lydia…) : c'est ce que lisent
@@ -125,7 +127,7 @@ html body #E#E .fc .btn[data-dt="ok"]:active{transform:scale(.97);box-shadow:0 3
   const resteRdv = r => Math.round(Math.max(0, (prixDe(r.prix) || 0) - (r.acompte_paye ? +r.acompte || 0 : 0)) * 100) / 100;
   const debutFenetre = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); d.setHours(0, 0, 0, 0); return d; };   /* depuis quand l'appli a tous les tickets en tête (chargeSemaine) */
   /* la somme notée est-elle le reste à payer de ce rendez-vous, encore sans ticket ? */
-  const regle = (r, m, pour) => !!r && !!pour && caisseOn() && r.statut !== "annule" && r.statut !== "absente" && prixDe(r.prix) > 0 && Math.abs(m - resteRdv(r)) < 0.005
+  const regle = (r, m, pour) => !!r && !!pour && !r.exemple && caisseOn() && r.statut !== "annule" && r.statut !== "absente" && prixDe(r.prix) > 0 && Math.abs(m - resteRdv(r)) < 0.005
     && new Date(r.debut) >= debutFenetre() && !(typeof ticketDe === "function" && ticketDe(r));
   /* le rendez-vous qu'une somme due règle, relu en entier (acompte compris) ; false = pas de réseau (elle l'a lu) */
   async function rdvRegle(id, c) {
@@ -282,7 +284,7 @@ html body #E .vue .dt-qd em::after{transition:rotate ${DUREE}ms ${COURBE}!import
     }
     if (k === "paye") {
       const c = S.clientes.find(x => x.id === a.dataset.c); if (!c) return; const i = +a.dataset.i, x = dettes(c)[i]; if (!x) return;
-      if (caisseOn()) return window.feuilleSommePayee(c.id, cleD(x), a.closest(".dt-li") ? "liste" : "fiche");   /* 23/12 (G4) : l'argent entre dans la caisse */
+      if (caisseOn() && vraie(c)) return window.feuilleSommePayee(c.id, cleD(x), a.closest(".dt-li") ? "liste" : "fiche");   /* 23/12 (G4) : l'argent entre dans la caisse */
       a.disabled = true;
       if (!(await change(c, l => { l.splice(i, 1); return l; }))) { a.disabled = false; return; }
       N().montre(); rendu(); dit(`${prenom(c)} t’a payé ${eu(+x.m)} ✓`);
@@ -331,7 +333,7 @@ html body #E .vue .dt-qd em::after{transition:rotate ${DUREE}ms ${COURBE}!import
     return v; };
   document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-dtb]"); if (!b) return; e.stopPropagation(); e.preventDefault();
     const c = S.clientes.find(x => x.id === b.dataset.c), i = +b.dataset.dtb, x = c && dettes(c)[i]; if (!x) return;
-    if (caisseOn()) return window.feuilleSommePayee(c.id, cleD(x), b.dataset.r || "fiche");   /* 23/12 (G4) */
+    if (caisseOn() && vraie(c)) return window.feuilleSommePayee(c.id, cleD(x), b.dataset.r || "fiche");   /* 23/12 (G4) */
     b.disabled = true;
     if (!(await change(c, l => { l.splice(i, 1); return l; }))) { b.disabled = false; return; }
     const ban = b.closest(".dt-ban"); if (ban) ban.remove(); E.querySelectorAll(".fc [data-dtb]").forEach((y, k) => { y.dataset.dtb = k; });
@@ -370,7 +372,7 @@ html body #E .vue .dt-qd em::after{transition:rotate ${DUREE}ms ${COURBE}!import
   new MutationObserver(() => { if (E.querySelector(".fc .fr-btns")) basDette(); }).observe(E, { childList: true, subtree: true });
   document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-dtall]"); if (!b) return; e.stopPropagation(); e.preventDefault();
     const c = S.clientes.find(x => x.id === b.dataset.dtall), l = c ? dettes(c) : []; if (!l.length) return;
-    if (caisseOn()) return window.feuilleSommePayee(c.id, l.length > 1 ? "" : cleD(l[0]), b.dataset.r || "fiche");   /* 23/12 (G4) */
+    if (caisseOn() && vraie(c)) return window.feuilleSommePayee(c.id, l.length > 1 ? "" : cleD(l[0]), b.dataset.r || "fiche");   /* 23/12 (G4) */
     b.disabled = true;
     if (!(await change(c, () => []))) { b.disabled = false; return; }
     E.querySelectorAll(".fc .dt-ban, .fc .dt-bas").forEach(x => x.remove());
