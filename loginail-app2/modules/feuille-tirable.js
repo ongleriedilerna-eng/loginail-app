@@ -6,7 +6,7 @@
    du doigt ; sinon elle remonte, vite, sans rebond. On peut la rattraper en route (pendant qu'elle s'ouvre, remonte ou part).
    Petit téléphone où la fenêtre défile : on la tire seulement quand elle est tout en haut. Un glissé qui part sur un bouton n'appuie pas dessus.
    À la souris aussi (ordinateur). « Réduire les animations » : le doigt est suivi, au lâcher un court fondu.
-   window.__tirable(voile, fenetre, { enleve, echap }) → rend la fonction « fermer » (sans élan : même chemin que le doigt).
+   window.__tirable(voile, fenetre, { enleve, echap, defile (le morceau qui défile dedans), part }) → rend la fonction « fermer » (sans élan : même chemin que le doigt).
    enleve() : appelée quand elle est sortie de l'écran (par défaut : on enlève voile et fenêtre) ; echap : Échap ferme (par défaut oui). */
 (function () {
   const doux = matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,7 +28,7 @@
         if ((bord != null && x >= bord) || (Math.abs(x - cible) < .5 && Math.abs(vv) < 8)) { anim = 0; pose(bord != null ? bord : cible); apres(); return; }
         pose(x); anim = requestAnimationFrame(pas); };
       anim = requestAnimationFrame(pas); };
-    const ferme = (vit = 0) => { if (fini) return; G = null;
+    const ferme = (vit = 0) => { if (fini) return; G = null; f.classList.add("ft-part"); if (o.part) o.part();   /* 23/12 : elle s'en va (l'écran derrière revient avec elle) */
       if (doux.matches) { cancelAnimationFrame(anim); f.style.transition = "opacity .2s"; f.style.opacity = "0"; if (v) { v.style.transition = "opacity .2s"; v.style.opacity = "0"; } fini = true; setTimeout(enleve, 220); return; }
       if (!f.style.transform) prend();
       ressort(H() + 80, Math.max(vit, 0), enleve, H()); };   /* elle vise un peu plus bas que l'écran : elle sort franchement, sans ralentir au bord */
@@ -37,8 +37,8 @@
     const debut = (cx, cy, cible) => { if (fini || !cible || !f.contains(cible)) return; G = { x: cx, y: cy, on: false, h: [] }; if (anim) { prend(); G.on = true; G.base = cy - y; } };
     const bouge = (cx, cy, e) => { if (!G) return; const dx = cx - G.x, dy = cy - G.y;
       if (!G.on) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-        const peutDefiler = f.scrollHeight > f.clientHeight + 1;
-        if (Math.abs(dx) > Math.abs(dy) || (peutDefiler && (dy < 0 || f.scrollTop > 0))) { G = null; return; }   /* de côté, ou la fenêtre défile : on la laisse */
+        const z = (o.defile && o.defile()) || f, peutDefiler = z.scrollHeight > z.clientHeight + 1;
+        if (Math.abs(dx) > Math.abs(dy) || (peutDefiler && (dy < 0 || z.scrollTop > 0))) { G = null; return; }   /* de côté, ou la fenêtre défile : on la laisse */
         prend(); G.on = true; G.base = cy - y; }
       if (e.cancelable) e.preventDefault(); e.stopPropagation();   /* c'est elle qui bouge : ni la page, ni « tirer pour fermer » de la grande fenêtre derrière */
       const d = cy - G.base; pose(d >= 0 ? d : -elastique(-d, H()));

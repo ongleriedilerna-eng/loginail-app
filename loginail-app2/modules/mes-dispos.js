@@ -36,7 +36,8 @@
 
   /* ---------- 1 · les heures libres (inchangé depuis D106) ---------- */
   const enMin = t => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
-  const horaires = () => ((S.site && S.site.donnees) || brouillon() || {}).horaires || [];
+  /* 23/12 : « L'agenda suit mes horaires » éteint = 8 h → 20 h ici aussi (horairesPro, app2.js) ; h.site = les horaires du site */
+  const horaires = () => horairesPro(((S.site && S.site.donnees) || brouillon() || {}).horaires || []);
   const ouvert = h => !!(h && h.d && h.f);
   /* 27/11 (Marie : « quelqu'un de 10h à midi, pose américaine 1h30 : ça me met 8h, alors que le mieux c'est 8h30 ») :
      les heures libres se COLLENT aux rendez-vous, pour ne pas laisser de trou. Dans chaque moment libre :
@@ -82,9 +83,9 @@
     const ouv = enMin(h.d), fin = enMin(h.f);
     let pd = h.pd && h.pf ? enMin(h.pd) : null, pf = pd != null ? enMin(h.pf) : null;
     const deja = memeJour(jour, now) ? now.getHours() * 60 + now.getMinutes() + MARGE : -1;
-    const R = occ.map(z => [(z[0] - +jour) / 60000, (z[1] - +jour) / 60000]);
+    const R = occ.map(z => { const m = [(z[0] - +jour) / 60000, (z[1] - +jour) / 60000]; return z[2] && !z[2].cliente_id && m[0] < 1440 && m[1] > 0 ? blocPro(h, m, z[2].titre) : m; });
     /* 14/12 PAUSE SOUPLE (pause-souple.js, même règle que le site et sql/62) : la pause du jour est placée là où elle laisse le plus d'heures libres pour CETTE prestation */
-    if (window.PS && (PS.regle(h) || PS.jourP(jour))) { /* 15/12 nuit : aussi la pause d'un jour */ const avant = deja > ouv ? [[ouv, deja]] : [], p = PS.place(h, jour, R, w => (tout ? chaque : colle)(ouv, fin, dur, avant.concat([w]), R).length); pd = p ? p[0] : null; pf = p ? p[1] : null; }
+    if (window.PS && (PS.regle(h) || PS.jourP(jour))) { /* 15/12 nuit : aussi la pause d'un jour */ const hs = h.site || h, o1 = enMin(hs.d), f1 = enMin(hs.f), avant = deja > o1 ? [[o1, deja]] : [], p = PS.place(hs, jour, R, w => (tout ? chaque : colle)(o1, f1, dur, avant.concat([w]), R).length);   /* 23/12 : sur les horaires du SITE, la même pause que lui */ pd = p ? p[0] : null; pf = p ? p[1] : null; }
     /* 07/12 (Marie : « même si je ferme le midi, c'est pour le site et les résa en ligne ; il faut que dans Planning ET Partager mes dispos
        il y ait mes dispos entre midi et deux ») : les heures qui touchent la pause sont marquées « hors » (L.hors) ; le site, lui, ne les propose pas.
        17/12 (Marie : « le lundi 8 j'ai 8h, 9h30, midi, 14h… pourquoi pas 8h, 9h30, 11h ? » puis « la pause, c'est uniquement pour mon site ;
@@ -94,6 +95,7 @@
        (placée comme sur le site, voir PS.place plus haut : ce sont exactement celles que le site refuserait à cause de la pause). */
     const L = (tout ? chaque : colle)(ouv, fin, dur, deja > ouv ? [[ouv, deja]] : [], R);
     L.hors = new Set(pd != null && pf > pd ? L.filter(t => t < pf && t + dur > pd) : []);
+    L.hh = new Set(h.site ? L.filter(t => t < enMin(h.site.d) || t + dur > enMin(h.site.f)) : []);   /* 23/12 : hors des horaires du site, en vert clair comme la pause : à elle seule de les proposer */
     L.pz = pd != null && pf > pd ? [pd, pf] : null;   /* 20/12 : la pause du jour, dessinée et déplaçable (plus bas, « la pause se déplace ici aussi ») */
     return L;
   }
@@ -117,7 +119,7 @@
        (maximum de clientes atteint, sql/40) couvre toute la journée pour fermer le SITE ; ici, comme pour la pause (17/12) et les mois fermés (15/12),
        il ne compte pas : la pro voit et partage ses vraies heures libres. « 🔒 Journée fermée » (posé par elle) bloque toujours. */
     const occ = D.occ.filter(o => !(o[2] && ((D.dep && o[2].id === D.dep.id) || (!o[2].cliente_id && /^🔒 Complet/.test(o[2].titre || "")))));   /* 29/11 : en « Déplacer », sa propre place compte comme libre */
-    for (let i = 0; i < HORIZON; i++) { const d = plusJours(auj, i), t = LIBRES(d, dur(), occ, hor, now, toutes()); D.L.push({ d, i, t, h: t.hors, pz: t.pz }); }
+    for (let i = 0; i < HORIZON; i++) { const d = plusJours(auj, i), t = LIBRES(d, dur(), occ, hor, now, toutes()); D.L.push({ d, i, t, h: t.hors, hh: t.hh, pz: t.pz }); }
   }
   const cle = (d, t) => +d + ":" + t;
   /* par tranches : au-delà de 1 000 lignes, le serveur ne rend pas tout et une heure prise semblerait libre */
@@ -216,8 +218,8 @@
   const dansMois = () => D.mo != null && colonnes().some(d => memeMois(d, moisD(D.mo)));
   const duMois = () => { const m = moisD(D.mo); return D.L.filter(j => j && memeMois(j.d, m)).flatMap(j => j.t.filter(garde).map(t => ({ d: j.d, t }))); };
   /* plage0 = ses horaires seuls (sert à dire si une fermeture couvre toute sa journée) ; plage = ce que la grille montre */
-  const plage0 = () => {
-    const H0 = [], H1 = []; horaires().forEach(h => { if (ouvert(h)) { H0.push(Math.floor(enMin(h.d) / 60)); H1.push(Math.ceil(enMin(h.f) / 60)); } });
+  const plage0 = site => {
+    const H0 = [], H1 = []; horaires().forEach(x => { const h = (site && x && x.site) || x; if (ouvert(h)) { H0.push(Math.floor(enMin(h.d) / 60)); H1.push(Math.ceil(enMin(h.f) / 60)); } });
     /* 14/12 : en « Déplacer », une heure choisie à la main avant ou après les horaires agrandit l'agenda : elle se voit en entier */
     if (D && D.dep && D.sel) choisies().forEach(x => { if (x.perso) { H0.push(Math.floor(x.t / 60)); H1.push(Math.min(24, Math.ceil((x.t + D.dep.dur) / 60))); } });
     return H0.length ? [Math.min(...H0), Math.max(...H1)] : null;
@@ -298,7 +300,7 @@
      « 🔒 Complet » ne se dessine jamais (les vraies clientes sont déjà là). Une fermeture d'une partie du jour reste hachurée. */
   /* 20/12 : sauf « 🔒 Complet » (maximum de clientes) : il ferme le site, pas sa journée (la colonne reste ouverte, ses heures libres dedans) */
   const estFerm = r => r && !r.cliente_id && !/^🔒 Complet/.test(r.titre || "") && (/^🔒/.test(r.titre || "") || /^Fermé/.test(r.titre || ""));
-  const fermeTout = d => { const [H0, H1] = plage0() || [9, 19], a0 = +d, A = a0 + H0 * 36e5, B = a0 + H1 * 36e5;   /* 21/12 : sur ses horaires, pas sur la grille agrandie par un rendez-vous tardif */
+  const fermeTout = d => { const [H0, H1] = plage0(true) || [9, 19], a0 = +d, A = a0 + H0 * 36e5, B = a0 + H1 * 36e5;   /* 21/12 : sur ses horaires, pas sur la grille agrandie par un rendez-vous tardif */
     return (D.occ || []).some(o => o[2] && estFerm(o[2]) && (/^🔒 Journée/.test(o[2].titre || "") ? o[0] < a0 + 864e5 && o[1] > a0 : o[0] <= A && o[1] >= B)); };
   function pris(d, H0, H1) {
     const a0 = +d, b0 = a0 + 864e5, A = H0 * 60, B = H1 * 60, tout = fermeTout(d, H0, H1);
@@ -342,8 +344,8 @@
       const T = j ? j.t.filter(garde) : [];
       const P = D.dep ? choisies().filter(x => x.perso && memeJour(x.d, d) && !T.includes(x.t)) : [];
       return `<div class="md-cj${ferme ? " gris" : ""}"><div class="md-cjt${auj ? " auj" : ""}${D.n === 1 ? " long" : ""}"${tj}>${teteJour(d, auj)}</div><div class="md-cjc" style="height:${(H1 - H0) * H}px">${Array.from({ length: H1 - H0 }, (_, i) => `<i style="top:${i * H}px"></i>`).join("")}${pris(d, H0, H1)}${pzBande(d, j, ferme, H0)}${T.map(t => {
-        const on = D.sel.has(cle(j.d, t)), hs = j.h && j.h.has(t);
-        return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${hs ? " md-midi" : ""}${hb / 60 * H < 20 ? " mini" : ""}${hb / 60 * H < 15 ? " micro" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}${hs ? ", pendant ta pause, pas sur le site" : ""}" style="top:${(t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}${P.map(x => `<button data-md="perso-x" class="md-bl on md-perso" aria-label="Nouvelle heure : ${nomJour(d)} à ${hh(x.t)}" style="top:${Math.max(0, x.t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(x.t)}</button>`).join("")}</div></div>`;
+        const on = D.sel.has(cle(j.d, t)), pz = j.h && j.h.has(t), hh1 = !pz && j.hh && j.hh.has(t), hs = pz || hh1;
+        return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${hs ? " md-midi" : ""}${hh1 ? " md-hh" : ""}${hb / 60 * H < 20 ? " mini" : ""}${hb / 60 * H < 15 ? " micro" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}${pz ? ", pendant ta pause, pas sur le site" : hh1 ? ", hors de tes horaires, pas sur le site" : ""}" style="top:${(t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}${P.map(x => `<button data-md="perso-x" class="md-bl on md-perso" aria-label="Nouvelle heure : ${nomJour(d)} à ${hh(x.t)}" style="top:${Math.max(0, x.t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(x.t)}</button>`).join("")}</div></div>`;
     }).join("") + "</div>";
     return g;
   }
@@ -526,6 +528,9 @@
        sur aujourd'hui, à l'heure qu'il est (elle ne se ferme pas). La flèche en haut à gauche du matin est enlevée. */
     /* 18/12 : la fenêtre prend sa forme de page TOUT DE SUITE (avant, l'observateur plus bas le faisait juste après : la 1re grille était
        mesurée dans une petite fenêtre, les heures écrasées, puis elles grandissaient d'un coup) */
+    /* 23/12 : depuis le Planning, il se transforme sur place ; d'ailleurs (Accueil), la page monte du bas (ouvertures-accueil.js) */
+    if (page) { const pl = S.onglet === "ag"; E.classList.toggle("md-place", pl); E.classList.toggle("md-monte", !pl); }
+    else E.classList.remove("md-place", "md-monte");
     if (page) { ouvre(PAGE()); D.entre = true; const f = E.querySelector(".feuille"); if (f && f.querySelector(".fc>.md.page")) f.classList.add("md-f", "md-page"); }
     else ouvre(`<div class="md"><div class="md-tete"><h3 class="md-titre">Partager mes dispos</h3><button class="md-presta" data-md="presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation"></button><span class="md-dur"></span></div>
       <div class="md-menu" role="listbox" aria-label="Pour quelle prestation ?"></div>
@@ -1360,7 +1365,7 @@ html body #E#E#E .md.page .md-noter{grid-column:2}
       setTimeout(() => { if (!D || !D.occ) return; pose(D, D.occ); dessine(); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 240); };
     document.addEventListener("pointerdown", e => {
       if (!ouverte() || (e.pointerType === "mouse" && e.button)) return;
-      const t = e.target.closest && e.target.closest(".fc .md .md-pzb, .fc .md .md-bl.md-midi"); if (!t) return;
+      const t = e.target.closest && e.target.closest(".fc .md .md-pzb, .fc .md .md-bl.md-midi:not(.md-hh)"); if (!t) return;
       const col = t.closest(".md-cjc"), b = col && col.querySelector(".md-pzb"); if (!b) return;
       if (G) lache(null, true);
       const j = new Date(+b.dataset.d), h = PS.hor(j), g = PS.regleJ(h, j); if (!g) return;
@@ -1368,7 +1373,7 @@ html body #E#E#E .md.page .md-noter{grid-column:2}
       const a = +b.dataset.a, z = +b.dataset.z;
       G = { b, col, j, id: e.pointerId, x0: e.clientX, y0: e.clientY, a, z, s: a, t: a, R, V: PS.libres(h, R, j), lo: Math.ceil(g.ouv / PS.quart) * PS.quart, hi: g.fer - z, on: false, bouge: false, vu: null, cache: [] };
       G.tm = setTimeout(() => { if (!G || G.b !== b || !b.isConnected) return; G.on = true; window.__mdPauseTenue = true;
-        G.cache = [...col.querySelectorAll(".md-bl.md-midi")]; G.cache.forEach(x => { x.style.visibility = "hidden"; });
+        G.cache = [...col.querySelectorAll(".md-bl.md-midi:not(.md-hh)")]; G.cache.forEach(x => { x.style.visibility = "hidden"; });
         b.classList.add("tenu"); b.innerHTML = `<span>${hh(a)} – ${hh(a + z)}</span>`; vd("prend");
         GI({ el: b, deb: aJ(j, a), fin: aJ(j, a + z), x: G.x0, y: G.y0, nom: "Ta pause", ligne2: JRS[j.getDay()] + "\u00a0" + j.getDate() });
         try { b.setPointerCapture(G.id); } catch (x) {} }, TENIR);

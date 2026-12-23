@@ -1,7 +1,7 @@
 /* ===== 12/12 (Marie : « un endroit dans Mon site pour fermer mon salon » ; « tous les mois marqués ouvert ou fermé, elle ferme janvier
    jusqu'à ce qu'elle décide de l'ouvrir » ; « un groupe exprès » ; « dans Accueil, lui rappeler quand elle a toujours pas ouvert décembre ») =====
    Maquette qui fait foi : tel/fermer-resa-1212 (« Après »), validée : « c'est bon, tu peux tout mettre en ligne et tu peux coder ».
-   1) Mon site : un groupe « Mes réservations » tout en haut (avant « Ce que je propose ») :
+   1) Mon site : un groupe « Mes réservations » tout en haut (avant « Sur mon site ») :
       Réservation en ligne (le MÊME interrupteur que Réglages : data-a="resa-sw", resa-coupee.js) · Mes mois ouverts · Fermer quelques jours · Clientes par jour.
       Coupée → les 3 lignes du dessous pâlissent. Sans Loginail Plus : la seule ligne « Réservation en ligne » avec « Plus ».
    2) Mes mois ouverts : les 12 mois à venir, un interrupteur chacun. Fermés = sites.donnees.moisFermes ["2027-01", …], rangé dans le brouillon
@@ -98,7 +98,7 @@ ${lMois()}${lJours()}${ligne("max", "Clientes par jour", ' data-mr="max" role="b
   const si0 = VUES.si;
   VUES.si = () => { const h = si0(); if (!S.user || h.includes("mr-k")) return h;
     const f = document.createElement("div"); f.innerHTML = h;
-    const k = [...f.querySelectorAll(".v9l-k")].find(x => /Ce que je propose/.test(x.textContent)); if (!k) return h;
+    const k = [...f.querySelectorAll(".v9l-k")].find(x => /Sur mon site/.test(x.textContent)); if (!k) return h;
     k.insertAdjacentHTML("beforebegin", groupe()); return f.innerHTML; };
 
   /* ---------- 3 · Réglages › Réservation en ligne : la fenêtre (fleches-reglages.js, V9FEN["fl-resa-sw"]) reçoit les 2 lignes sous « Clientes par jour » ---------- */
