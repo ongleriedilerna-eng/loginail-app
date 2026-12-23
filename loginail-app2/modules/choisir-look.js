@@ -26,12 +26,14 @@
     { n: "Été", titre: "Ton site pour l'été", cou: "de l'été", mode: "été", j: [6, 21], avant: 20 },
     { n: "Halloween", titre: "Ton site pour Halloween", cou: "d'Halloween", mode: "Halloween", j: [10, 31], avant: 20 },
     { n: "Noël", titre: "Ton site pour Noël", cou: "de Noël", mode: "Noël", j: [12, 25], avant: 30 }];
-  /* les 11 looks de Marie (loginail.fr/loginail-creer/perso/looks-marie.js, même ordre) */
-  const MARIE = ["Cyber disco", "Tête dans les nuages", "Piercings marine", "Gelée rose", "Princesse nacrée", "Été au Brésil", "Disco cerisier", "Léopard rose", "Tropical holo", "Baladeur rose", "Sirène gothique"];
+  /* les looks de Marie dans la rangée (loginail.fr/loginail-creer/perso/looks-marie.js, même ordre) ; 23/12 : 8 looks et pas plus, UNE COULEUR CHACUN
+     (« il y a beaucoup trop de trucs », puis « trop de couleurs similaires » ; « Oui, tes 8 ») */
+  const MARIE = ["Miami", "Citron chrome", "Baddie bleue", "Zèbre fuchsia", "Vert acide", "Disco vinyle", "Chrome glacé", "Rio"];
+  /* tous les autres (les 10 d'avant, et le reste des 25 de la story) : seulement à la création de son site, dans « Lequel te ressemble ? » (site-a-toi.js) : elle en prend un, elle n'a rien à supprimer après */
+  const CREATION = ["Cyber disco", "Tête dans les nuages", "Piercings marine", "Gelée rose", "Princesse nacrée", "Été au Brésil", "Disco cerisier", "Léopard rose", "Tropical holo", "Sirène gothique", "Baladeur rose", "Après-ski", "Damier rose", "Cœurs chromés", "Chrome noir", "Sunny", "Fleurs de verre", "Vichy bleu", "Papillon holo", "Perles et strass", "Cerise coquette", "Rubis léopard", "Orchidée", "Strass et damier", "Zèbre glacier", "Léopard lilas"];
   const slug = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const VG = n => "loginail-app2/looks/" + slug(n) + ".webp";
-  const aPhoto = n => !!n && (MARIE.includes(n) || FETES.some(f => f.n === n));
-  const estFete = n => FETES.some(f => f.n === n);
+  const aPhoto = n => !!n && (MARIE.includes(n) || CREATION.includes(n) || FETES.some(f => f.n === n));
   const Q = location.search;
   /* la fête du moment : de J-20 (Noël J-30) jusqu'au jour J ; &fete=Noël pour les essais */
   const feteIci = () => { const q = new URLSearchParams(Q).get("fete"); if (q) return FETES.find(f => f.n === q) || null;
@@ -72,8 +74,8 @@
   const fondDe = base => aPhoto(base) ? `url('${VG(base)}')` : sienne();
 
   /* les looks tout prêts qu'on lui montre (sans celui qui est sur son site, sans ceux qu'elle a supprimés ; une fête seulement à sa période) */
-  const prets = e => { const fi = feteIci();
-    return FETES.map(f => f.n).concat(MARIE).filter(n => !(e.pret && e.nom === n) && !e.caches.includes(n) && !e.looks.some(x => x.pret && x.t === n) && (!estFete(n) || (fi && fi.n === n))); };
+  const duMoment = n => { const fi = feteIci(); return !!fi && fi.n === n; };
+  const prets = e => FETES.map(f => f.n).filter(duMoment).concat(MARIE).filter(n => !(e.pret && e.nom === n) && !e.caches.includes(n) && !e.looks.some(x => x.pret && x.t === n));
 
   /* ---------- les dessins ---------- */
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -87,9 +89,9 @@
   const fondStyle = u => u ? ` style="background-image:${esc(u).replace(/&#39;/g, "'")}"` : "";
   /* une case : o = { k: "pret" | "moi" | "sur", n, t, q, base } */
   const tuile = (o, cl = "") => { const u = o.k === "pret" ? `url('${VG(o.n)}')` : fondDe(o.base), nom = o.k === "pret" ? o.n : (o.t || "Mon look");
-    return `<button type="button" class="cl-t${o.k === "sur" ? " on" : ""}${u ? "" : " cl-vide"}${cl}" data-cl="${o.k}"${o.id ? ` data-id="${esc(o.id)}"` : ""}${o.k === "pret" ? ` data-n="${esc(o.n)}"` : ""} aria-label="${esc(nom)}"><span class="im"${fondStyle(u)}>${o.k === "pret" && estFete(o.n) ? `<i class="fete">${esc(o.n)}</i>` : ""}${u ? "" : `<i class="cl-sn">${esc(nom)}</i>`}${o.k === "sur" ? `<i class="ok">${COCHE}</i>` : ""}</span><span class="nm">${esc(nom)}</span>${o.q ? `<span class="q">${esc(o.q)}</span>` : ""}</button>`; };
+    return `<button type="button" class="cl-t${o.k === "sur" ? " on" : ""}${u ? "" : " cl-vide"}${cl}" data-cl="${o.k}"${o.id ? ` data-id="${esc(o.id)}"` : ""}${o.k === "pret" ? ` data-n="${esc(o.n)}"` : ""} aria-label="${esc(nom)}"><span class="im"${fondStyle(u)}>${o.k === "pret" && duMoment(o.n) ? `<i class="fete">${esc(o.n)}</i>` : ""}${u ? "" : `<i class="cl-sn">${esc(nom)}</i>`}${o.k === "sur" ? `<i class="ok">${COCHE}</i>` : ""}</span><span class="nm">${esc(nom)}</span>${o.q ? `<span class="q">${esc(o.q)}</span>` : ""}</button>`; };
   const liste = e => { const pr = prets(e);
-    return [...pr.filter(estFete).map(n => ({ k: "pret", n })), ...e.looks.map(x => ({ k: "moi", id: x.id, t: x.t, base: x.base, q: quandTxt(x) })), ...pr.filter(n => !estFete(n)).map(n => ({ k: "pret", n }))]; };
+    return [...pr.filter(duMoment).map(n => ({ k: "pret", n })), ...e.looks.map(x => ({ k: "moi", id: x.id, t: x.t, base: x.base, q: quandTxt(x) })), ...pr.filter(n => !duMoment(n)).map(n => ({ k: "pret", n }))]; };
   const sur = e => ({ k: "sur", t: e.nom || "Mon look", base: e.base, q: "Sur mon site" });
   let deplie = false;   /* reste ouvert sur Mon site (et après « Le mettre sur mon site ») ; 20/12 (Marie) : se referme dès qu'on va sur un autre onglet (Réglages…), replié au retour */
   const DCHEV = CHEV.replace('class="v9l-chev"', 'class="cl-chev"');
@@ -577,8 +579,14 @@ body>.cl-gen{position:fixed}
     lue = true; planifie(); document.dispatchEvent(new CustomEvent("lgn-look-image"));
   })();
   const visible = el => { const r = el.getBoundingClientRect(), rep = el.closest(".cl-look") ? 500 : 0;   /* la rangée : aussi juste sous le bas de l'écran */
-    if (!r.width || r.bottom < -rep || r.top > innerHeight + rep || r.right < 0 || r.left > innerWidth + rep * 1.6) return false;
+    if (!r.width || r.bottom < -rep || r.top > innerHeight + rep || r.right < -rep || r.left > innerWidth + rep * 1.6) return false;
     return true; };   /* même repliée (elle a sa place sous le titre) : quand elle touche « Choisir mon look », ses looks sont déjà là */
+  /* 23/12 : jusqu'à 36 looks à la création, et 8 à elle dans la rangée : une case partie loin sur le côté rend sa place (le téléphone ne doit pas s'essouffler), et l'image d'un look tout prêt n'est fabriquée
+     que s'il est assez près dans la rangée (une quinzaine de cases) ou dans les cartes (5 de chaque côté) ; les suivants dès qu'elle s'en approche */
+  const loin = el => { const r = el.getBoundingClientRect(); return !!r.width && (r.right < -900 || r.left > innerWidth + 1100); };
+  const pres = (b, R) => b.sorte !== "pret" || (window.__svRang && window.__svRang(b.k) <= 5) || (R[b.k] !== undefined && R[b.k] < 15);
+  /* à combien de cases du milieu de l'écran est chaque look de la rangée : celui qu'elle a sous les yeux d'abord */
+  const rangs = () => { const R = {}; document.querySelectorAll(".cl-look .cl-t").forEach(t => { const r = t.getBoundingClientRect(); if (r.width) R[cleT2(t)] = Math.abs(r.left + r.width / 2 - innerWidth / 2) / 80; }); return R; };
   /* l'image gardée, posée dans la case (un cadre sans programme : sandbox) ; la nouvelle passe par-dessus l'ancienne, puis l'ancienne part */
   const poseImage = im => { const t = im.closest(".cl-t"), e = images.get(QUI() + "|" + cleT2(t)); if (!e) return;
     const vs = [...im.querySelectorAll(":scope > .viv")], der = vs[vs.length - 1]; if (der && der._html === e.html) return;
@@ -596,9 +604,9 @@ body>.cl-gen{position:fixed}
     const veut = (k, cle, sorte, n, br) => { const x = images.get(q + k); if (!x || x.cle !== cle) besoins.push({ k, cle, sorte, n, br }); };
     veut("sur", hs, "sur", "", site);
     e.looks.forEach(x => { const br = sansNous(pose(lit(), x.s)); veut("moi:" + x.id, "2312|" + empreinte(br), "moi", "", br); });   /* 2312 : refaites une fois (avant, certaines montraient son site d'aujourd'hui à la place du look) */
-    prets(e).forEach(n => veut("pret:" + n, hs + "|" + n, "pret", n, site));
+    (neuf ? [...new Set(prets(e).concat(CREATION, "Printemps"))] : prets(e)).forEach(n => veut("pret:" + n, hs + "|" + n, "pret", n, site));   /* neuf : pendant la création, tous les modèles */
     /* le ménage : les images des looks qu'elle n'a plus */
-    const bons = new Set(["sur", ...e.looks.map(x => "moi:" + x.id), ...FETES.map(f => "pret:" + f.n), ...MARIE.map(n => "pret:" + n)]);
+    const bons = new Set(["sur", ...e.looks.map(x => "moi:" + x.id), ...FETES.map(f => "pret:" + f.n), ...MARIE.concat(neuf ? CREATION : []).map(n => "pret:" + n)]);
     [...images.keys()].forEach(key => { if (key.startsWith(q) && !bons.has(key.slice(q.length))) oublie(key); }); };
   /* le cadre caché qui fabrique : gen = { cadre, site (l'empreinte du site chargé), moi, vivant, change, b (le besoin en cours), id, to } */
   let gen = null;
@@ -626,7 +634,7 @@ body>.cl-gen{position:fixed}
     if (d.loginail === "look-rate") genRate(); });
   const lanceMini = () => { if (!lue || document.hidden) return;
     /* 1) les images qu'on a : tout de suite, dans toutes les cases qu'on voit */
-    document.querySelectorAll('.cl-look .cl-t .im').forEach(im => { const c = im.closest(".cl-t").dataset.cl; if ((c === "sur" || c === "moi" || c === "pret") && visible(im)) poseImage(im); });
+    document.querySelectorAll('.cl-look .cl-t .im').forEach(im => { const c = im.closest(".cl-t").dataset.cl; if (loin(im)) return im.querySelectorAll(":scope > .viv").forEach(x => x.remove()); if ((c === "sur" || c === "moi" || c === "pret") && visible(im)) poseImage(im); });
     if (gen && !gen.cadre.isConnected) genFin();   /* son écran est parti avec lui : on ne l'attend pas */
     /* 2) celles qui manquent : fabriquées une par une, seulement sur Mon site, jamais sous son doigt ni pendant l'aperçu ou Personnaliser */
     if ((gen && gen.b) || ap || modif || doigt || enCharge() || document.querySelector(".ms2-grand")) return;
@@ -635,8 +643,9 @@ body>.cl-gen{position:fixed}
     const calme = performance.now() - dernierGeste; if (calme < 350) { clearTimeout(miniT); miniT = setTimeout(lanceMini, 370 - calme); return; }
     if (!window.__svBr && document.querySelector("#E .po-cree.sv-attend-tous")) return;   /* création : son site n'est pas encore rassemblé */
     calcule();
-    if (window.__svRang) besoins.sort((a, b) => window.__svRang(a.k) - window.__svRang(b.k));   /* d'abord ceux qu'elle a sous les yeux */
-    const q = QUI() + "|", b = besoins.find(x => { if (seulement && x.k !== "sur") return false; const i = images.get(q + x.k); if (i && i.cle === x.cle) return false; const r = rates.get(x.k + "|" + x.cle); return !r || Date.now() - r > 60000; });
+    const R = rangs(), rang = b => b.sorte === "sur" ? -1 : Math.min(window.__svRang ? window.__svRang(b.k) : 99, R[b.k] === undefined ? 99 : R[b.k]);
+    besoins.sort((a, b) => rang(a) - rang(b));   /* d'abord ceux qu'elle a sous les yeux */
+    const q = QUI() + "|", b = besoins.find(x => { if (seulement ? x.k !== "sur" : !pres(x, R)) return false; const i = images.get(q + x.k); if (i && i.cle === x.cle) return false; const r = rates.get(x.k + "|" + x.cle); return !r || Date.now() - r > 60000; });
     if (!b) { if (gen) genFin(); return; }
     /* la fenêtre de l'aperçu : son site prêt avant qu'elle touche (dès que son look a son image) */
     if (b.sorte !== "sur" && [...document.querySelectorAll('.cl-t[data-cl="sur"]')].some(visible) && !aJour(prep)) { if (gen) genFin(); if (prep && prep.voile.isConnected && prep.voile.parentNode === ecran()) charge(); else prechauffe(); return; }

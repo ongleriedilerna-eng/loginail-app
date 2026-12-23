@@ -30,10 +30,11 @@
   const FOND = { "Rayures roses": "Gelée rose", "Nuages qui passent": "Tête dans les nuages", "Reflets disco": "Cyber disco", "Léopard rose": "Léopard rose", "Rayures citron": "Été au Brésil",
     "Nacre irisée": "Princesse nacrée", "Cœurs de verre": "Baladeur rose", "Marbrure holographique irisée scintillante": "Tropical holo", "Muguet et nœuds marine": "Piercings marine",
     "Boules disco sur velours": "Disco cerisier", "Coquillages et perles": "Sirène gothique", "Bisous rouges": "Saint-Valentin", "Dentelle noire": "Halloween", "Mer et soleil": "Été",
-    "Printemps": "Printemps", "Tricot rouge et menthe": "Noël" };
+    "Printemps": "Printemps", "Tricot rouge et menthe": "Noël",
+    /* 23/12 */ "Collage disco rétro, fleurs et chrome": "Miami", "Rubans chromés sur fond jaune beurre": "Citron chrome", "Satin bleu aux fleurs de perles": "Baddie bleue", "Fleurs crème sur bleu": "Sunny", "Satin rose aux fleurs de perles": "Zèbre fuchsia", "Vichy bleu et cœurs": "Vichy bleu", "Dentelle Chantilly sur satin bleu poudré": "Perles et strass", "Peinture bleue et jaune": "Rio", "Reflets holographiques aux papillons argentés": "Chrome glacé", "Étoiles chrome cobalt sur bleu glacé": "Après-ski", "Papillons et hibiscus en gelée brillante": "Vert acide", "Damier rose et chrome": "Damier rose", "Vichy rouge": "Cerise coquette", "Cerises sur léopard gris": "Rubis léopard", "Rubans fluides pourpres et magenta": "Orchidée", "Damier ondulé bleu et noir": "Strass et damier", "Chrome liquide": "Chrome noir", "Fourrure zébrée bleu nuit et bleu glacier": "Zèbre glacier", "Fourrure léopard lilas aux teintes prune": "Léopard lilas", "Cœurs chromés dans une brume lavande": "Cœurs chromés" };
   /* 1 = fond sombre (textes blancs) ; sinon le voile blanc qui laisse lire les textes (0 = aucun) */
-  const SOMBRE = { "Cyber disco": 1, "Disco cerisier": 1, "Noël": 1, "Halloween": 1 };
-  const VOILE = { "Léopard rose": .5, "Princesse nacrée": .3, "Baladeur rose": .3, "Tropical holo": .45, "Piercings marine": .4, "Été": .35 };
+  const SOMBRE = { "Cyber disco": 1, "Disco cerisier": 1, "Noël": 1, "Halloween": 1, "Damier rose": 1, "Orchidée": 1, "Strass et damier": 1, "Chrome noir": 1, "Zèbre glacier": 1, "Disco vinyle": 1, "Léopard lilas": 1 };
+  const VOILE = { "Léopard rose": .5, "Princesse nacrée": .3, "Baladeur rose": .3, "Tropical holo": .45, "Piercings marine": .4, "Été": .35, "Miami": .95, "Rio": 1, "Cerise coquette": .6, "Cœurs chromés": .6, "Papillon holo": .55, "Zèbre fuchsia": .45, "Vert acide": .4, "Chrome glacé": .4, "Perles et strass": .35, "Citron chrome": .35, "Rubis léopard": .35, "Baddie bleue": .25, "Sunny": .25, "Fleurs de verre": .25 };
   const VIDE = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   /* un fond choisi par elle (plus de 100) : sa couleur moyenne, lue sur son site (dans l'image figée, ou envoyée par Personnaliser à « J'ai fini ») et retenue ici */
   const KT = "loginail-teintes"; let TE = {}; try { TE = JSON.parse(localStorage.getItem(KT) || "{}") || {}; } catch (e) {}
@@ -167,7 +168,10 @@
   /* 22/12 soir. L'ordre : ceux que Marie a cités d'abord. Rien n'avance tout seul : c'est elle qui choisit. « Partir de zéro » : son site sans aucun look, elle le fait dans Personnaliser
      (Marie : « le Tout simple, tu me l'enlèves, et en bas : je pars de zéro […] pour pas que ça fasse 3 lignes »).
      « Sans charms » : le look garde son fond, ses couleurs et son écriture ; les charms s'effacent sous ses yeux (elle n'a pas à les enlever un par un après). */
-  const ORDRE = ["Baladeur rose", "Sirène gothique", "Disco cerisier", "Princesse nacrée", "Piercings marine", "Cyber disco", "Gelée rose", "Léopard rose", "Tête dans les nuages", "Été au Brésil", "Tropical holo"];
+  /* 23/12 : les 25 modèles acceptés par Marie d'abord, dans l'ordre du défilé ; la rangée tourne en rond, donc les 10 d'avant sont au milieu : des deux côtés, elle voit d'abord les nouveaux */
+  const ORDRE = ["Miami", "Citron chrome", "Baddie bleue", "Zèbre fuchsia", "Vert acide", "Disco vinyle", "Chrome glacé", "Rio", "Baladeur rose", "Chrome noir", "Sunny", "Cerise coquette", "Papillon holo",
+    "Sirène gothique", "Disco cerisier", "Princesse nacrée", "Piercings marine", "Cyber disco", "Gelée rose", "Léopard rose", "Tête dans les nuages", "Été au Brésil", "Tropical holo",
+    "Damier rose", "Après-ski", "Léopard lilas", "Fleurs de verre", "Strass et damier", "Orchidée", "Perles et strass", "Rubis léopard", "Zèbre glacier", "Printemps", "Vichy bleu", "Cœurs chromés"];
   let avecCh = true;
   const sansCharms = v => { try { const D = v.contentDocument, R = D.documentElement; if (!E.querySelector(".sv-cx") || !D.body) return; if (!D.getElementById("svSans")) { const s = D.createElement("style"); s.id = "svSans";
       s.textContent = "html body .lgn-sticker{transition:opacity .22s ease,scale .3s cubic-bezier(.34,1.56,.64,1)!important}html.sans-ch body .lgn-sticker{opacity:0!important;scale:.7!important}"; D.head.appendChild(s); }
@@ -177,11 +181,11 @@
     va(R) { R.querySelector('[data-sv="cx-ok"]').click(); }, repos(R) { habille(R, OC); CL.planifie(); } };
   /* o = { ecran (.po-look), br (son site, sans look), devant (le look qu'elle avait mis devant dans le défilé), retour, ferme, prend(nom, charms, couvre) } */
   function prepare(br, devant) {   /* la liste des looks et celui de devant : connus dès la dernière étape de la création, pour fabriquer d'abord les images qu'elle verra en premier */
-    const fe = CL.feteIci(), noms = ORDRE.slice(); if (fe) noms.splice(4, 0, fe.n);
+    const fe = CL.feteIci(), noms = ORDRE.slice(); if (fe) { const k = noms.indexOf(fe.n); if (k >= 0) noms.splice(k, 1); noms.splice(4, 0, fe.n); }
     OC.looks = noms.map(n => { const t = teinte(n); return { cle: "pret:" + n, n, s: t.s, v: t.v, t, c: DF.charms(n), ch: n !== "Léopard rose" }; }); OC.br = br;
     OC.ici = Math.max(0, noms.indexOf(devant)); }
   /* pendant la création, sans se presser : les modèles des looks, en commençant par celui qu'elle a devant elle */
-  const avance = devant => { if (!MO) return; const fe = CL.feteIci(), l = ORDRE.concat(fe ? fe.n : []), i = Math.max(0, l.indexOf(devant)), N = l.length, d = k => Math.min(Math.abs(k - i), N - Math.abs(k - i)); MO.avance(l.map((n, k) => [n, d(k)]).sort((a, b) => a[1] - b[1]).map(x => x[0])); };
+  const avance = devant => { if (!MO) return; const fe = CL.feteIci(), l = ORDRE.concat(fe ? fe.n : []), i = Math.max(0, l.indexOf(devant)), N = l.length, d = k => Math.min(Math.abs(k - i), N - Math.abs(k - i)); MO.avance(l.map((n, k) => [n, d(k)]).sort((a, b) => a[1] - b[1]).slice(0, 11).map(x => x[0])); };   /* 23/12 : 35 looks : les 11 plus proches d'avance, les autres quand elle s'en approche */
   function choix(o) {
     prepare(o.br, o.devant); OC.deja = false; OC.touche = false; avecCh = true;
     const nom = nomSalon(o.br);

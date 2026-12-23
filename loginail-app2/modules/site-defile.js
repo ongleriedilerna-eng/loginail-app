@@ -4,8 +4,8 @@
    différent par rapport à ce qu'on propose de base […] quand elle va dans la personnalisation ». Devant la maquette : « Oui, on garde ».
    Maquette qui fait foi : site/idees/suite-2112/site-defile.js (session Design). Ici : la même chose, écrite dans le vrai écran (premiere-ouverture.js, ecranSD).
 
-   L'IDÉE (une seule) : elle ESSAIE les looks comme des tenues. Les vrais looks tout prêts de « Choisir un look » (le salon d'exemple habillé de chaque look,
-   loginail-app2/looks-grand/), en grand, d'un bord à l'autre ; elle les fait glisser au doigt, et TOUT l'écran prend la couleur du look de devant
+   L'IDÉE (une seule) : elle ESSAIE les looks comme des tenues. Les vrais looks tout prêts (un salon d'exemple habillé de chaque look,
+   loginail-app2/looks-grand/filles/), en grand, d'un bord à l'autre ; elle les fait glisser au doigt, et TOUT l'écran prend la couleur du look de devant
    (le fond, le titre, le bouton), 3 de ses charms se posent autour, son nom est écrit dessous.
    · le doigt : la rangée suit le doigt point pour point ; au lâcher elle continue à la vitesse du doigt et s'arrête sur un look (ressort) ;
      on peut la rattraper en plein mouvement ; on tourne en rond (pas de bout) ; un toucher sur un look de côté l'amène devant ;
@@ -24,7 +24,11 @@
   const doux = matchMedia("(prefers-reduced-motion: reduce)");
   const D = "loginail-app2/looks-grand/";
   /* n : le nom du look (celui de « Choisir un look ») · s : 1 = fond sombre (textes en blanc) · v : voile blanc sur un fond chargé (0 = aucun) · c : 3 de ses charms */
-  const LOOKS = [
+  /* 23/12 (Marie : « quand tu as commencé à créer son compte, il y a plein de sites […] tu mets tous ceux que j'ai acceptés ») : ses 25 modèles, les mêmes que dans la story et
+     le Reel « Reste appuyée » (looks-grand/filles/ : ses portraits faits avec ChatGPT, 16 ou 17 charms). L'ordre : jamais deux couleurs proches côte à côte.
+     s et v : les mêmes que SOMBRE et VOILE de site-a-toi.js. Fabriqué par marketing/reste-appuyee-2312/ajoute_defile.py. */
+  /* les 8 d'avant (22/12) : plus dans ce défilé, mais « Mon site » et « Lequel te ressemble ? » s'en servent encore */
+  const ANCIENS = [
     { n: "Gelée rose", c: ["hibiscusrose", "cocktail", "geleerose"] },
     { n: "Tête dans les nuages", c: ["planeteneon", "parachute", "fleursixties"] },
     { n: "Cyber disco", s: 1, c: ["papillonpixel", "bouledecristal", "cybermanette"] },
@@ -34,8 +38,37 @@
     { n: "Baladeur rose", v: .3, c: ["baladeurecouteurs", "coeurgeleerose", "poudriernacre"] },
     { n: "Tropical holo", v: .45, c: ["voilierhibiscus", "poissonangeholo", "frangipanieremail"] }];
   /* 22/12 : les 3 charms des looks qui ne sont pas dans le défilé de départ, mais que « Mon site » et « Lequel te ressemble ? » montrent (site-a-toi.js) */
-  const AUTRES = { "Sirène gothique": ["coquillenacre", "braceletcoquillages", "nautile"], "Disco cerisier": ["oursongelee", "papillonroseverre", "branchecerisier"], "Piercings marine": ["piercingcoeur", "piercingspirale", "piercingetoile4"], "Noël": ["sapin", "maisonpainepices", "sucreorge"] };
-  const N = LOOKS.length, PERSP = 1100;
+  const AUTRES = { "Sirène gothique": ["coquillenacre", "braceletcoquillages", "nautile"], "Disco cerisier": ["oursongelee", "papillonroseverre", "branchecerisier"], "Piercings marine": ["piercingcoeur", "piercingspirale", "piercingetoile4"], "Noël": ["sapin", "maisonpainepices", "sucreorge"],
+    /* 23/12 : les 23 modèles choisis par Marie */ "Miami": ["cocktailtropical", "hibiscusverre", "appareilphotostrass"], "Citron chrome": ["cdchrome", "frangipanieremail", "coeurchrome"], "Baddie bleue": ["casquettepapillon", "pincepapillonholo", "animalvirtuel"], "Sunny": ["glacealeaubleue", "frangipanieremail", "ballonplage"], "Zèbre fuchsia": ["boomboxzebre", "mulezebre", "clapetzebre"], "Fleurs de verre": ["orchideemauve", "coeurchrome", "noeudroseverre"], "Vichy bleu": ["oursongelee", "hibiscusverre", "plateforme"], "Papillon holo": ["cdchrome", "papillon", "casqueargent"], "Perles et strass": ["noeudperle", "papilloncyber", "epinglenourrice"], "Rio": ["pelican", "drapeaubresil", "palmiersurf"], "Chrome glacé": ["coeurchrome", "papilloncyber", "noeudargentpoli"], "Après-ski": ["bonnetsnowboard", "moufletricot", "floconcristal"], "Vert acide": ["lecteurmp3", "sacpython", "telephonefixe"], "Damier rose": ["bouledisco", "coeurrouge", "appareilphotostrass"], "Cerise coquette": ["cerisedisco", "noeudcerise", "cupcakecerise"], "Rubis léopard": ["escarpinrouge", "seauchampagneleopard", "verrecerise"], "Orchidée": ["bouledisco-rose", "orchideeviolette", "parfumcoeur"], "Strass et damier": ["coeurzebre", "noeudjeanstrass", "bouledisco-bleue"], "Chrome noir": ["coeurepinesargent", "cadenascoeur", "flammechrome"], "Zèbre glacier": ["bouledisco-bleue", "coeurcristal", "microstrassbleu"], "Disco vinyle": ["bottedisco", "boulefacettes", "papillonprune"], "Léopard lilas": ["clapetlilas", "babiesplateforme", "baladeurlilas"], "Cœurs chromés": ["appareilinstantane", "coeurchrome", "papillon"], "Printemps": ["tulipe", "branchecerisier", "margueriteblanche"] };
+
+  const charmsDe = n => (ANCIENS.find(x => x.n === n) || { c: AUTRES[n] || [] }).c;
+  const LOOKS = [
+    { n: "Miami", v: .95, c: charmsDe("Miami") },
+    { n: "Citron chrome", v: .35, c: charmsDe("Citron chrome") },
+    { n: "Baddie bleue", v: .25, c: charmsDe("Baddie bleue") },
+    { n: "Zèbre fuchsia", v: .45, c: charmsDe("Zèbre fuchsia") },
+    { n: "Vert acide", v: .4, c: charmsDe("Vert acide") },
+    { n: "Disco vinyle", s: 1, c: charmsDe("Disco vinyle") },
+    { n: "Chrome glacé", v: .4, c: charmsDe("Chrome glacé") },
+    { n: "Rio", v: 1, c: charmsDe("Rio") },
+    { n: "Baladeur rose", v: .3, c: charmsDe("Baladeur rose") },
+    { n: "Chrome noir", s: 1, c: charmsDe("Chrome noir") },
+    { n: "Sunny", v: .25, c: charmsDe("Sunny") },
+    { n: "Cerise coquette", v: .6, c: charmsDe("Cerise coquette") },
+    { n: "Papillon holo", v: .55, c: charmsDe("Papillon holo") },
+    { n: "Damier rose", s: 1, c: charmsDe("Damier rose") },
+    { n: "Après-ski", c: charmsDe("Après-ski") },
+    { n: "Léopard lilas", s: 1, c: charmsDe("Léopard lilas") },
+    { n: "Fleurs de verre", v: .25, c: charmsDe("Fleurs de verre") },
+    { n: "Strass et damier", s: 1, c: charmsDe("Strass et damier") },
+    { n: "Orchidée", s: 1, c: charmsDe("Orchidée") },
+    { n: "Perles et strass", v: .35, c: charmsDe("Perles et strass") },
+    { n: "Rubis léopard", v: .35, c: charmsDe("Rubis léopard") },
+    { n: "Zèbre glacier", s: 1, c: charmsDe("Zèbre glacier") },
+    { n: "Printemps", c: charmsDe("Printemps") },
+    { n: "Vichy bleu", c: charmsDe("Vichy bleu") },
+    { n: "Cœurs chromés", v: .6, c: charmsDe("Cœurs chromés") }];
+  const N = LOOKS.length, PERSP = 1100, F = D + "filles/", LOIN = 3.6;   /* LOIN : une grande image se charge quand elle est à moins de 4 cartes du milieu (25 images : jamais toutes d'un coup) */
   const slug = n => n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const borne = (x, a, b) => Math.max(a, Math.min(b, x));
   /* où poser les 3 charms autour de la carte de devant : [x, y (en cartes), taille, inclinaison] */
@@ -55,7 +88,7 @@
   addEventListener("resize", () => rangees.forEach(o => { if (o.courant) o.courant(); }));
 
   const scene = () => `<div class="sd-scene sf-scene"><div class="sf-deck" role="group" aria-label="Les looks tout prêts, à faire glisser">${
-    LOOKS.map((l, i) => `<div class="sf-c" data-i="${i}"><img src="${D}${slug(l.n)}.webp" alt="Look ${l.n}" draggable="false" decoding="async"></div>`).join("")}
+    LOOKS.map((l, i) => { const e = Math.abs(i - BASE.ici); return `<div class="sf-c" data-i="${i}" style="background:#fff url(${D}${slug(l.n)}-flou.webp) center/cover"><img ${Math.min(e, N - e) < LOIN ? "src" : "data-s"}="${F}${slug(l.n)}.webp" alt="Look ${l.n}" draggable="false" decoding="async"></div>`; }).join("")}
     <span class="sf-ch" data-k="0"></span><span class="sf-ch" data-k="1"></span><span class="sf-ch" data-k="2"></span>
     <div class="sf-nom" aria-live="polite"><span></span></div></div></div>`;
   const fond = () => `<div class="sf-amb" aria-hidden="true">${LOOKS.map(l => `<img src="${D}${slug(l.n)}-flou.webp" alt="" draggable="false">`).join("")}<i class="sf-v1"></i><i class="sf-v2"></i></div>`;
@@ -70,10 +103,10 @@
     const neuf = o.arrive ? o.entre : !o.deja; o.deja = true; o.entre = false; clearInterval(o.auto);
     const M = !neuf && o.arrive && !doux.matches && o.mvt && performance.now() - o.mvt.t < 1000 ? o.mvt : null; o.mvt = null;
     /* À GARDER (Marie, 22/12 : « il est pas figé […] cet effet-là, je veux vraiment qu'il reste », D391) : à l'ouverture de « Mon site », la rangée arrive en glissant
-       (Tropical holo, puis elle se pose sur Gelée rose), puis elle avance toute seule. Ne pas l'enlever, ne pas le raccourcir, pas de fondu à la place. */
+       (le dernier look, Cœurs chromés, puis elle se pose sur le premier, Miami ; jusqu'au 23/12 : Tropical holo puis Gelée rose), puis elle avance toute seule. Ne pas l'enlever, ne pas le raccourcir, pas de fondu à la place. */
     let p = M ? M.p : neuf && !doux.matches ? o.ici - 0.9 : o.ici, v = 0, cible = o.ici, raf = 0, G = null, devant = -1, RES = .62, AMO = 1;
     let cw = 200, ch = 430, pas = 100;
-    const vivant = () => deck.isConnected, FV = A.map(() => null), CV = C.map(() => null), CZ = C.map(() => null), CO = C.map(() => null);   /* ce qui est déjà écrit : on ne réécrit que ce qui change */
+    const vivant = () => deck.isConnected, FV = A.map(() => null), IL = C.map(c => c.querySelector("img[data-s]")), CV = C.map(() => null), CZ = C.map(() => null), CO = C.map(() => null);   /* ce qui est déjà écrit : on ne réécrit que ce qui change */
     /* les tailles : lues une fois (et quand l'écran change), jamais à chaque image */
     const mesure = () => { cw = C[0].offsetWidth || 200; ch = C[0].offsetHeight || 430; pas = Math.min(cw * (o.ecart || .8), (deck.clientWidth || 390) * (o.ecart ? .62 : .5));
       CH.forEach((x, k) => { const P = PLACES[k]; x.style.width = x.style.height = (cw * P[2]).toFixed(0) + "px"; x.style.left = `calc(50% + ${(cw * P[0]).toFixed(0)}px)`; x.style.top = `calc(50% + ${(ch * P[1]).toFixed(0)}px)`; x.style.setProperty("--r", P[3] + "deg"); }); };
@@ -84,6 +117,7 @@
 
     function pose() {
       for (let i = 0; i < N; i++) { const d = tour(i - p), a = Math.abs(d), c = C[i];
+        if (IL[i] && a < LOIN) { IL[i].src = IL[i].dataset.s; IL[i] = null; }
         if (a > 2.3) { if (CV[i] !== 0) { CV[i] = 0; c.style.visibility = "hidden"; } continue; }
         if (CV[i] !== 1) { CV[i] = 1; c.style.visibility = ""; }
         const z = Math.min(a, 2) * 70, zi = 100 - Math.round(a * 20), op = a > 1.5 ? borne(1 - (a - 1.5) / .8, 0, 1).toFixed(3) : "";
@@ -93,7 +127,7 @@
       /* le fond : le look de gauche dessous, celui de droite arrive par-dessus à mesure qu'on glisse (jamais de trou entre les deux) */
       const g = Math.floor(p), f = p - g, ig = ((g % N) + N) % N, id = (ig + 1) % N;
       for (let i = 0; i < N; i++) { const o = i === ig ? 1 : i === id ? f : 0, vu = o > 0;
-        if (FV[i] !== vu) { FV[i] = vu; A[i].style.visibility = vu ? "visible" : "hidden"; }   /* les 6 autres ne sont pas dessinées du tout */
+        if (FV[i] !== vu) { FV[i] = vu; A[i].style.visibility = vu ? "visible" : "hidden"; }   /* les autres ne sont pas dessinées du tout */
         if (vu) { A[i].style.opacity = o.toFixed(3); A[i].style.zIndex = i === id ? 2 : 1; } }
       /* le look de devant : son nom, la couleur des textes, ses charms */
       const n = ((Math.round(p) % N) + N) % N;
@@ -150,10 +184,10 @@
 
   /* dès que l'écran est posé (avant même la prochaine image) : seulement s'il a déjà sa taille, sinon monte() s'en charge juste après */
   const tot = o => { o = o && o.looks ? o : BASE; const d = aMonter(o); if (d && d.clientWidth) monte(o); };
-  window.__siteDefile = { /* le look qu'elle a VRAIMENT mis devant avec son doigt (rien si la rangée a seulement avancé toute seule) */ choisi: () => BASE.touche ? LOOKS[BASE.ici].n : "", fond, scene, monte, tot, looks: () => LOOKS.map(l => l.n), ton: n => { const l = LOOKS.find(x => x.n === n); return l ? { s: !!l.s, v: l.v || 0 } : null; }, img: (n, flou) => D + slug(n) + (flou ? "-flou" : "") + ".webp", charms: n => (LOOKS.find(x => x.n === n) || { c: AUTRES[n] || [] }).c };
+  window.__siteDefile = { /* le look qu'elle a VRAIMENT mis devant avec son doigt (rien si la rangée a seulement avancé toute seule) */ choisi: () => BASE.touche ? LOOKS[BASE.ici].n : "", fond, scene, monte, tot, looks: () => LOOKS.map(l => l.n), ton: n => { const l = LOOKS.concat(ANCIENS).find(x => x.n === n); return l ? { s: !!l.s, v: l.v || 0 } : null; }, img: (n, flou) => D + slug(n) + (flou ? "-flou" : "") + ".webp", charms: charmsDe };
 
   /* une nouvelle pro sans site : la 1re image arrive pendant qu'elle regarde son Accueil (l'onglet s'ouvre sans carte blanche) */
-  setTimeout(() => { try { if (typeof S !== "undefined" && S.user && !S.site) [0, 1, N - 1].forEach(i => { new Image().src = D + slug(LOOKS[i].n) + ".webp"; new Image().src = D + slug(LOOKS[i].n) + "-flou.webp"; }); } catch (e) {} }, 5000);
+  setTimeout(() => { try { if (typeof S !== "undefined" && S.user && !S.site) [0, 1, N - 1].forEach(i => { new Image().src = F + slug(LOOKS[i].n) + ".webp"; new Image().src = D + slug(LOOKS[i].n) + "-flou.webp"; }); } catch (e) {} }, 5000);
 
   const st = document.createElement("style");
   st.textContent = `

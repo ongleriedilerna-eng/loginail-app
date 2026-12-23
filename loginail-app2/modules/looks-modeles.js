@@ -25,7 +25,30 @@
     "Printemps": ["printemps", 1, "Oswald-500-latin.woff2", "#edc9d1", "#9a5d6b", "#7a1f33", "#7a1f33", "#ffffff", "#621929"],
     "Été": ["ete", 1, "Oswald-500-latin.woff2", "#dae7d0", "#5e7454", "#1e1c1b", "#1e1c1b", "#ffffff", "#181616"],
     "Halloween": ["halloween", 1, "Oswald-500-latin.woff2", "#f6f3ef", "#1e1c1b", "#1e1c1b", "#ff5a14", "#ffffff", "#cc4810"],
-    "Noël": ["noel", 1, "Oswald-500-latin.woff2", "#f1c6cc", "#a01c2e", "#c8243a", "#e3122c", "#ffffff", "#b60e23"]
+    "Noël": ["noel", 1, "Oswald-500-latin.woff2", "#f1c6cc", "#a01c2e", "#c8243a", "#e3122c", "#ffffff", "#b60e23"],
+    "Miami": ["miami", 1, "TradeWinds-latin.woff2", "#f1c6d2", "#b4587a", "#c2185b", "#e0457b", "#ffffff", "#b33762"],
+    "Citron chrome": ["citron-chrome", 1, "FrauncesItalique-latin.woff2", "#f1e6c6", "#8a7230", "#8a4b00", "#d9780f", "#ffffff", "#ae600c"],
+    "Baddie bleue": ["baddie-bleue", 1, "RubikBubbles-400-latin.woff2", "#cedbe9", "#4f6f93", "#1c4e9c", "#2f6fd0", "#ffffff", "#2659a6"],
+    "Sunny": ["sunny", 1, "FrauncesItalique-latin.woff2", "#c6e2f1", "#2f7ba0", "#1e5fa8", "#f08a24", "#ffffff", "#c06e1d"],
+    "Zèbre fuchsia": ["zebre-fuchsia", 1, "Griffy-latin.woff2", "#f1c6d2", "#b4587a", "#c4006a", "#e5007d", "#ffffff", "#b70064"],
+    "Fleurs de verre": ["fleurs-de-verre", 1, "KaushanScript-latin.woff2", "#f1c6d2", "#b4587a", "#c2447f", "#d85c97", "#ffffff", "#ad4a79"],
+    "Vichy bleu": ["vichy-bleu", 1, "KaushanScript-latin.woff2", "#cedbe9", "#4f6f93", "#63aaf2", "#f08ec2", "#ffffff", "#c0729b"],
+    "Papillon holo": ["papillon-holo", 1, "KaushanScript-latin.woff2", "#d6caed", "#7b62a8", "#8a4fb5", "#a05cc8", "#ffffff", "#804aa0"],
+    "Perles et strass": ["perles-et-strass", 1, "KaushanScript-latin.woff2", "#c6e2f1", "#2f7ba0", "#2a5b9c", "#3e78c4", "#ffffff", "#32609d"],
+    "Rio": ["rio", 1, "TradeWinds-latin.woff2", "#f1e6c6", "#8a7230", "#0b6b3a", "#0e8a4b", "#ffffff", "#0b6e3c"],
+    "Chrome glacé": ["chrome-glace", 1, "Knewave-400-latin.woff2", "#dadadd", "#55565e", "#2a2c33", "#23252b", "#ffffff", "#1c1e22"],
+    "Après-ski": ["apres-ski", 1, "Fredoka-600-latin.woff2", "#c6e2f1", "#2f7ba0", "#1c4e9c", "#2f6fd0", "#ffffff", "#2659a6"],
+    "Vert acide": ["vert-acide", 1, "Knewave-400-latin.woff2", "#dce7d0", "#6b8560", "#4b6b00", "#6e9a00", "#ffffff", "#587b00"],
+    "Damier rose": ["damier-rose", 1, "RubikBubbles-400-latin.woff2", "#f1c6d2", "#b4587a", "#c2003f", "#e0114f", "#ffffff", "#b30e3f"],
+    "Cerise coquette": ["cerise-coquette", 1, "Vibur-latin.woff2", "#f1c6d2", "#b4587a", "#7a1f33", "#e3122c", "#ffffff", "#b60e23"],
+    "Rubis léopard": ["rubis-leopard", 1, "Rochester-latin.woff2", "#eccfcb", "#9c6b66", "#7a1f33", "#7c1218", "#ffffff", "#630e13"],
+    "Orchidée": ["orchidee", 1, "LilyScriptOne-400-latin.woff2", "#f1c6d2", "#b4587a", "#a8125f", "#cc1f78", "#ffffff", "#a31960"],
+    "Strass et damier": ["strass-et-damier", 1, "Knewave-400-latin.woff2", "#c6e2f1", "#2f7ba0", "#0f2a5c", "#111111", "#ffffff", "#0e0e0e"],
+    "Chrome noir": ["chrome-noir", 1, "UnifrakturCook-latin.woff2", "#dadadd", "#55565e", "#1e1c1b", "#1e1c1b", "#ffffff", "#181616"],
+    "Zèbre glacier": ["zebre-glacier", 1, "Monoton-400-latin.woff2", "#c6e2f1", "#2f7ba0", "#14305e", "#1f4a8c", "#ffffff", "#193b70"],
+    "Disco vinyle": ["disco-vinyle", 1, "LilyScriptOne-400-latin.woff2", "#d6caed", "#7b62a8", "#5b1280", "#7a1fa8", "#ffffff", "#621986"],
+    "Léopard lilas": ["leopard-lilas", 1, "RubikBubbles-400-latin.woff2", "#d6caed", "#7b62a8", "#6b2fa0", "#7b3fc0", "#ffffff", "#62329a"],
+    "Cœurs chromés": ["c-urs-chromes", 1, "RubikBubbles-400-latin.woff2", "#d6caed", "#7b62a8", "#6b2fa0", "#8a46cc", "#ffffff", "#6e38a3"]
   /*FIN*/ };
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const a = n => !!L[n], fam = n => "mo-" + L[n][0];
