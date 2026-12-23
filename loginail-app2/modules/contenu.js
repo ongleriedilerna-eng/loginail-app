@@ -135,7 +135,7 @@
     ${window.__domicile?__domicile.bloc(b):""}
     <button class="btn" data-cs-ok="adresse" style="width:100%;margin-top:14px">Enregistrer</button>`};
   /* --- À propos de moi --- */
-  MSF["ms-apropos"]=()=>{const b=lit();return croix+`<h3>À propos de moi</h3><div class="sous">Quelques lignes, avec tes mots</div>
+  MSF["ms-apropos"]=()=>{const b=lit();return croix+`<h3>À propos de moi</h3><div class="sous">Ta photo et quelques mots</div>${window.PH2_BLOC?PH2_BLOC("moi"):""}
     <textarea class="msg" data-cs-txt style="height:170px" placeholder="Par exemple : Passionnée par les ongles, je vous accueille dans mon salon…">${esc(b.presentation)}</textarea>
     <button class="btn" data-cs-ok="apropos" style="width:100%;margin-top:12px">Enregistrer</button>`};
   /* --- après chaque enregistrement : la page Mon site et l'aperçu se mettent à jour --- */

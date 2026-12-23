@@ -27,7 +27,7 @@
     <input type="file" accept="image/*" hidden data-ph2-in="${type}">
     <button class="btn" data-ph2-ed="${type}" style="width:100%;margin-top:12px">${u?"Modifier la photo":"Choisir une photo"}</button>
     ${u?"":`<button class="btn clair" data-a="fermer" style="width:100%;margin-top:9px">Plus tard</button>`}`};
-  MSF["ms-salon"]=()=>feuille("salon");MSF["ms-photo"]=()=>feuille("moi");
+  MSF["ms-salon"]=()=>feuille("salon");MSF["ms-photo"]=()=>(MSF["ms-apropos"]||(()=>feuille("moi")))();   /* 23/12 : une seule fenêtre pour sa photo et son texte */
   /* 17/12 (Marie : « Mon salon » rangé dans « Le salon ») : la photo du salon, en petit, en haut de la fenêtre « Le salon » (app2.js feuilleSalon).
      Même toucher que la grande : la photo ou « Modifier la photo » ouvre l'écran « Ton salon » (photo-cadre.js) ; sans photo, les photos de l'iPhone. */
   { const s3=document.createElement("style");s3.textContent=`.ph2w.phc-mini{margin:14px 0 12px;text-align:center}
@@ -37,7 +37,15 @@
 .ph2w.phc-mini .ph2-mod:active{opacity:.55}
 .ph2w.phc-mini .ph2 svg{width:38px;height:38px}
 @media (max-height:700px){.ph2w.phc-mini{display:flex;align-items:center;gap:14px;margin:10px 0 10px;text-align:left}.ph2w.phc-mini .ph2.salon{width:72px;margin:0;border-radius:14px;flex:none}.ph2w.phc-mini .ph2-mod{margin:0}.ph2w.phc-mini .ph2 svg{width:28px;height:28px}}`;document.head.appendChild(s3); }
-  const bloc=type=>{const u=salonUrl(lit());
+  /* 23/12 (Marie : « il y a ma photo en bas, les deux peuvent être réunis ») : « Ma photo » est en haut de « À propos de moi » (contenu.js), au-dessus du texte */
+  { const s4=document.createElement("style");s4.textContent=`html body #E#E#E .feuille .ph2w.phc-apropos{width:auto;margin:16px 0 12px;text-align:center}
+.ph2w.phc-apropos .ph2.rond{width:128px;height:128px;margin:0 auto}
+.ph2w.phc-apropos .ph2-et{right:calc(50% - 66px);bottom:38px}
+.ph2w.phc-apropos .ph2-mod{display:inline-block;margin-top:4px;border:0;background:none;padding:6px 14px;min-height:40px;font:500 15px Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ph2w.phc-apropos .ph2-mod:active{opacity:.55}`;document.head.appendChild(s4); }
+  const blocMoi=()=>{const u=lit().quiPhoto||"",m=u?"Modifier ma photo":"Ajouter ma photo";
+    return `<div class="ph2w phc-apropos" data-ph2-bloc="moi"><div class="ph2 rond" data-ph2-ed="moi" role="button" aria-label="${m}">${u?`<img src="${u}" alt="">`:icP}</div>${u?`<button type="button" class="ph2-et" data-ph2-ed="moi" aria-label="${m}">${PINCEAU}</button>`:""}<button type="button" class="ph2-mod" data-ph2-ed="moi">${m}</button><input type="file" accept="image/*" hidden data-ph2-in="moi"></div>`};
+  const bloc=type=>{if(type==="moi")return blocMoi();const u=salonUrl(lit());
     return `<div class="ph2w phc-mini" data-ph2-bloc="${type}"><div class="ph2 salon" data-ph2-ed="${type}" role="button" aria-label="${u?"Modifier la photo du salon":"Ajouter une photo du salon"}">${u?`<img src="${u}" alt="">`:icS}</div>
     <button type="button" class="ph2-mod" data-ph2-ed="${type}">${u?"Modifier la photo":"Ajouter une photo"}</button><input type="file" accept="image/*" hidden data-ph2-in="${type}"></div>`};
   window.PH2_BLOC=bloc;
@@ -51,7 +59,7 @@
     else{b.quiPhoto=url||null;b.quiPhotoOrig=url?r.orig:null;b.quiCadrage=url?r.cadrage:null}
     if(!ecrit(b)){try{dit("Photo trop lourde, essaies-en une autre")}catch(_){}return}
     try{dit(url?"Photo enregistrée ✓":"Photo retirée")}catch(_){}
-    document.querySelectorAll('.vue[data-p="si"]').forEach(vu=>{const y=vu.scrollTop;try{vu.innerHTML=MS.rgk()}catch(_){}vu.scrollTop=y});
+    document.querySelectorAll('.vue[data-p="si"]').forEach(vu=>{const y=vu.scrollTop;try{vu.innerHTML=VUES.si()   /* 23/12 : l'écran d'aujourd'hui, plus l'ancien « Mon site » derrière la fenêtre */}catch(_){}vu.scrollTop=y});
     /* dans « Le salon » (photo en petit) : on ne redessine QUE la photo, ce qu'elle a tapé dans les cases reste */
     const mini=document.querySelector(".ph2w[data-ph2-bloc]");if(mini){mini.outerHTML=bloc(mini.dataset.ph2Bloc);return}
     const op=document.querySelector(".ph2w");if(op){const box=op.parentElement;box.innerHTML=feuille(type)}};
