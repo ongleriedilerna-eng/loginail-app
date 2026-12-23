@@ -723,17 +723,6 @@
       el.textContent = v.trim() ? (q === "ig" ? "@" + v.trim().replace(/^@/, "") : v.trim()) : (q === "ig" ? "Ton Instagram" : "Ton téléphone"); el.classList.toggle("sp-gris", !v.trim()); return; }
     const t = k === "nom" ? ".sp-nom" : k === "tel" ? '[data-k="tel"]' : k === "ig" ? '[data-k="ig"]' : ""; const el = t && $(".cr-ap " + t, E); if (!el || ev.target.id !== "cr-v") return;
     el.textContent = v.trim() ? (k === "ig" ? "@" + v.trim().replace(/^@/, "") : v.trim()) : ({ nom: "Ton salon", tel: "Ton téléphone", ig: "Ton Instagram" })[k]; el.classList.toggle("sp-gris", !v.trim()); });
-<<<<<<< HEAD
-  /* 22/12 : « Ajouter mes prestations en photo » (création du site) : la fenêtre des premiers pas s'ouvre et lit la carte de prix tout de suite */
-  E.addEventListener("change", ev => { const i = ev.target; if (!i || i.id !== "cr-prcap" || PO.ecran !== "salon" || !CR.b || !i.files || !i.files.length) return;
-    const f = [...i.files]; i.value = ""; if (window.__ppGuide && window.__ppGuide.prestations) window.__ppGuide.prestations(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }, f); });
-=======
-  /* ses horaires : une heure changée s'écrit tout de suite, sur la ligne et sur son site ; chaque jour garde SES heures */
-  E.addEventListener("change", ev => { const s = ev.target; if (PO.ecran !== "salon" || !CR.b || !s.dataset || !s.dataset.crH) return;
-    const c = s.dataset.crH, t = s.previousElementSibling; if (t) t.textContent = HTX(s.value);
-    if (c === "pd" || c === "pf") CR.hor[c] = s.value; else CR.hor.j[+c.slice(1)][c[0]] = s.value;
-    $(".po-err", E).textContent = ""; crApercu("hor"); });
->>>>>>> origin/main
   E.addEventListener("click", ev => { if (PO.ecran !== "salon" || !CR.b) return;
     const a = ev.target.closest("[data-cr-av]"); if (a) { const x = CR.av[+a.dataset.crAv]; x.on = !x.on; a.classList.toggle("on", x.on); CR.b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); crApercu("avant"); return; }
     const c = ev.target.closest("[data-cr-ch]"); if (c) { CR.reg[c.dataset.crCh] = c.dataset.v; c.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === c)); crApercu("regles"); return; }
