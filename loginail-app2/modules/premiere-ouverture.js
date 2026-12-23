@@ -664,6 +664,9 @@
     if (d.rgp) { const n = rgN(), p = +d.rgp; rgPose(p > 0 ? Math.floor(n / 5) * 5 + 5 : Math.ceil(n / 5) * 5 - 5 || 5, rgU()); return rgMaj(); }
     if (d.rgu) { if (d.rgu === rgU()) return; rgPose(RG.der[d.rgu], d.rgu); t.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === t)); $(".rgl-case span", E).textContent = d.rgu; const i = $("#rgl-m", E); i.value = rgN(); return rgMaj(); }
     if (d.rgc) { CR.reg[d.rgc] = d.v; t.parentNode.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === t); x.setAttribute("aria-pressed", x === t); }); crApercu("regles"); } });
+  /* 23/12 (Marie : « quand je fais suivant, le « et chez toi », je le vois pas ») : une nouvelle étape s'ouvre toujours tout en haut ; la même étape redessinée (photo enlevée…) garde sa place.
+     overflow coupé un instant : sur l'iPhone, la page qui glisse encore sur sa lancée redescendrait toute seule. */
+  const crHaut = q => { q.style.overflowY = "hidden"; q.scrollTop = 0; const p = $(".po-cree", E); if (p) p.scrollTop = 0; requestAnimationFrame(() => { q.style.overflowY = ""; q.scrollTop = 0; }); };
   function crRend() { const e = ETS[CR.i], b = CR.b, q = $(".cr-q", E); if (!q) return; ckFerme(false);
     const pc = $(".po-cree", E); if (pc) pc.className = "po po-cree k-" + e.k + (CR.i === ETS.length - 1 ? " sv-attend-tous" : ""); crPrepare();
     $(".cr-prog span", E).textContent = `${CR.i + 1} sur ${ETS.length}`; $(".cr-prog b", E).style.width = ((CR.i + 1) / ETS.length * 100) + "%";
@@ -698,7 +701,7 @@
     if (e.k === "avant") h += `<div class="cr-av">${CR.av.map((a, i) => `<button class="${a.on ? "on" : ""}" data-cr-av="${i}"><i></i><span>${esc(a.x)}</span></button>`).join("")}
       <div class="cr-ajout"><input id="cr-av-n" placeholder="Ajouter une phrase à toi" enterkeyhint="done" maxlength="140"><button data-po="cr-av-plus" aria-label="Ajouter"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button></div></div>`;
     h += '<div class="po-err" role="alert"></div>';
-    q.innerHTML = h; q.classList.remove("cr-in"); void q.offsetWidth; q.classList.add("cr-in");
+    q.innerHTML = h; if (q.dataset.k !== e.k) { q.dataset.k = e.k; crHaut(q); } q.classList.remove("cr-in"); void q.offsetWidth; q.classList.add("cr-in");
     crApercu(AP[e.k]); if (e.k === "savoir") savCale();
     const f = $("#cr-f", E); if (f) f.onchange = crPhoto; const fm = $("#cr-fm", E); if (fm) fm.onchange = crPoses;
     const v = $("#cr-v", E) || $("#po-sa", E) || $("#cr-tel", E); if (v && !matchMedia("(hover:none)").matches) setTimeout(() => v.focus(), 60); }
