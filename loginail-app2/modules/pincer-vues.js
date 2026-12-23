@@ -61,7 +61,7 @@
   };
   const cible = (dir, x, y) => {
     const m = mode(), k = ORDRE.indexOf(m) + dir; if (k < 0 || k >= ORDRE.length) return null;
-    const vers = ORDRE[k];
+    const vers = ORDRE[k]; if (window.__peBorne && window.__peBorne(vers)) return null;   /* 24/12 : elle écrit sur son planning (ecrire-planning.js) : semaine ou 3 jours */
     if (dir > 0) return { vers, jour: S.jour };   /* plus large : autour du jour où elle est */
     const s = jourSous(x, y); if (!s) return { vers, jour: S.jour };
     if (vers === "3j" && s.n === 7) {   /* de la semaine aux 3 jours : la colonne touchée reste à peu près sous le doigt */
@@ -147,7 +147,8 @@
       });
       return;
     }
-    P.s = elastique(brut, m === "mois");
+    const bout = window.__peBorne && window.__peBorne(ORDRE[ORDRE.indexOf(m) + (brut < 1 ? 1 : -1)]);   /* au bout : ça résiste */
+    P.s = bout ? 1 + (brut - 1) * .25 : elastique(brut, m === "mois");
     if (P.z && P.z.isConnected) dessine(P.z, P.s);
   };
   window.addEventListener("touchmove", bouge, { capture: true, passive: false });

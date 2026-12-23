@@ -697,7 +697,7 @@
         + (L.length ? "" : '<p class="cr-note">Plus tard : une photo Loginail en attendant.</p>'); }
     if (e.k === "prestas") { const P = SD.prestas();
       h += (P.length ? `<div class="cr-prl">${P.slice(0, 6).map(p => `<p><span>${esc(p.nom)}</span><b>${p.prix ? esc(String(p.prix)) + " €" : ""}</b></p>`).join("")}${P.length > 6 ? `<p class="cr-g">et ${P.length - 6} autre${P.length > 7 ? "s" : ""}</p>` : ""}</div>` : "")
-        + `<button class="${P.length ? "cr-pr2" : "po-btn nacre cr-pr1"}" data-po="cr-prestas">${P.length ? "Ajouter une autre prestation" : "Ajouter mes prestations à la main"}</button><label class="cr-pr2" role="button">Ajouter mes prestations en photo<input type="file" accept="image/*" multiple id="cr-prcap" aria-label="Ajouter mes prestations en photo"></label>`; }   /* 22/12 : les deux mêmes boutons que l'étape 1 des premiers pas (D384) : la fenêtre n'a plus de carré photo. Marie, devant deux boutons presque transparents : « on voit pas le ajouter à la main et le ajouter en photo » : le 1er en bleu, le 2e en blanc avec son contour */
+        + `<button class="${P.length ? "cr-pr2" : "po-btn nacre cr-pr1"}" data-po="cr-prestas">${P.length ? "Ajouter une autre prestation" : "Ajouter mes prestations à la main"}</button><button class="cr-pr2" data-po="cr-dicter">Dicter mes prestations</button>`; }   /* 23/12 (Marie : la photo « a pas marché […] plutôt ajouter en mode dictée ») : « Dicter » remplace « en photo ». 22/12 : les deux mêmes boutons que l'étape 1 des premiers pas (D384) : la fenêtre n'a plus de carré photo. Marie, devant deux boutons presque transparents : « on voit pas le ajouter à la main et le ajouter en photo » : le 1er en bleu, le 2e en blanc avec son contour */
     if (e.k === "contact") h += `<span class="cr-lab">Téléphone</span>${champ("cr-tel", b.telephone, false, 'type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"')}
       <span class="cr-lab">Instagram</span>${champ("cr-ig", String(b.insta || "").replace(/^@/, ""), true, 'autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ton.instagram"')}`;
     if (e.k === "photo") h += `<label class="cr-photo"><input type="file" accept="image/*" id="cr-f"><img src="${esc(CR.tete || PH0)}" alt=""><span>${CR.tete ? "Changer de photo" : "Choisir dans mes photos"}</span></label>${CR.tete ? "" : '<p class="cr-note">Plus tard : une photo Loginail en attendant.</p>'}`;
@@ -733,9 +733,6 @@
       el.textContent = v.trim() ? (q === "ig" ? "@" + v.trim().replace(/^@/, "") : v.trim()) : (q === "ig" ? "Ton Instagram" : "Ton téléphone"); el.classList.toggle("sp-gris", !v.trim()); return; }
     const t = k === "nom" ? ".sp-nom" : k === "tel" ? '[data-k="tel"]' : k === "ig" ? '[data-k="ig"]' : ""; const el = t && $(".cr-ap " + t, E); if (!el || ev.target.id !== "cr-v") return;
     el.textContent = v.trim() ? (k === "ig" ? "@" + v.trim().replace(/^@/, "") : v.trim()) : ({ nom: "Ton salon", tel: "Ton téléphone", ig: "Ton Instagram" })[k]; el.classList.toggle("sp-gris", !v.trim()); });
-  /* 22/12 : « Ajouter mes prestations en photo » (création du site) : la fenêtre des premiers pas s'ouvre et lit la carte de prix tout de suite */
-  E.addEventListener("change", ev => { const i = ev.target; if (!i || i.id !== "cr-prcap" || PO.ecran !== "salon" || !CR.b || !i.files || !i.files.length) return;
-    const f = [...i.files]; i.value = ""; if (window.__ppGuide && window.__ppGuide.prestations) window.__ppGuide.prestations(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }, f); });
   /* ses horaires : une heure changée s'écrit tout de suite, sur la ligne et sur son site ; chaque jour garde SES heures */
   E.addEventListener("change", ev => { const s = ev.target; if (PO.ecran !== "salon" || !CR.b || !s.dataset || !s.dataset.crH) return;
     const c = s.dataset.crH, t = s.previousElementSibling; if (t) t.textContent = HTX(s.value);
@@ -866,7 +863,7 @@
        Un Personnaliser qui ne prévient pas (ancienne page gardée par le téléphone) : 2,5 s après le chargement de la page. */
     const dessine = m => { if (m.origin !== SITEO || m.source !== f.contentWindow || !m.data || m.data.loginail !== "studio-pret") return; prets = true; setTimeout(part, Math.max(0, (w.classList.contains("sv-cx") ? 950 : 700) - (Date.now() - t0))); };
     addEventListener("message", dessine);
-    f.addEventListener("load", () => { if (++n >= 2 && !prets) { prets = true; w.classList.contains("cr-at-look") || w.classList.contains("sv-cx") ? setTimeout(part, 2500) : fin(); } }); setTimeout(part, 9000); }
+    f.addEventListener("load", () => { if (++n >= 2 && !prets) { prets = true; w.classList.contains("sv-cx") ? setTimeout(part, 15000) : w.classList.contains("cr-at-look") ? setTimeout(part, 2500) : fin(); } }); setTimeout(part, w.classList.contains("sv-cx") ? 20000 : 9000); }   /* 24/12 : son site en grand (sv-cx) reste jusqu'à ce que Personnaliser soit vraiment dessiné ; avant, il partait 2,5 s après la page chargée et on voyait « Ton site arrive… » sur un écran vide */
 
   { const st = document.createElement("style"); st.textContent = `
 /* ===== 19/12 soir (D346) : son site en petit (Mon site sans site, la création en étapes) ===== */
@@ -921,7 +918,6 @@ html #E .po-cree.k-photos .cr-poses.cr-tout:not(:has(>div)){grid-template-column
 html #E .cr-prl{margin-bottom:10px;padding:4px 14px;border-radius:16px;background:#fff}html #E .cr-prl p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:9px 0;border-bottom:1px solid #EEF1F6;font:400 15px Jost,sans-serif;color:#22355B}html #E .cr-prl p:last-child{border:0}html #E .cr-prl b{font-weight:500;white-space:nowrap}html #E .cr-prl .cr-g{color:#8A93A5;font-size:13.5px}
 html #E .cr-pr1{display:block;max-width:none;margin-top:6px}
 html #E .cr-pr2{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:54px;margin-top:10px;padding:0 14px;border:0;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px #C9D3E2;font:500 16px Jost,sans-serif;color:#22355B;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}html #E .cr-pr2:active{transform:scale(.98)}
-html #E .cr-pr2 input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 html #E .k-contact .cr-lab{display:block;margin:10px 0 6px;font:500 13px Jost,sans-serif;color:#5B6475}html #E .k-contact .cr-lab:first-of-type{margin-top:2px}
 html #E .cr-sep{display:block;height:6px}
 html #E .po-cree.k-acompte .cr-ap,html #E .po-cree.k-regles .cr-ap,html #E .po-cree.k-avant .cr-ap{height:min(24vh,200px)}
@@ -1398,6 +1394,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     else if (k === "cr-avis-oui") { CR.avis = "oui"; crRend(); }
     else if (k === "cr-avis-non") { CR.avis = "non"; crOk(true); }
     else if (k === "cr-av-plus") crAjoute();
+    else if (k === "cr-dicter") { if (window.__ppGuide && window.__ppGuide.dicter) window.__ppGuide.dicter(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }); }
     else if (k === "cr-prestas") { if (window.__ppGuide && window.__ppGuide.prestations) window.__ppGuide.prestations(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }); }
     else if (k === "retour-appli") { clearTimeout(crPrepare.t); crOublie(); PO.dansAppli = false; squelette(); rendu(); }
     else if (k === "coller") { const i = $("#po-l", E);

@@ -194,9 +194,9 @@
   function prepare(br, devant) {   /* la liste des looks et celui de devant : connus dès la dernière étape de la création, pour fabriquer d'abord les images qu'elle verra en premier */
     const fe = CL.feteIci(), noms = ORDRE.slice(); if (fe) { const k = noms.indexOf(fe.n); if (k >= 0) noms.splice(k, 1); noms.splice(4, 0, fe.n); }
     OC.looks = noms.map(n => { const t = teinte(n); return { cle: "pret:" + n, n, s: t.s, v: t.v, t, c: DF.charms(n), ch: n !== "Léopard rose" }; }); OC.br = br;
-    OC.ici = Math.max(0, noms.indexOf(devant)); }
+    OC.ici = Math.max(0, noms.indexOf(devant)); if (MO) MO.avance(["nu"]); }
   /* pendant la création, sans se presser : les modèles des looks, en commençant par celui qu'elle a devant elle */
-  const avance = devant => { if (!MO) return; const fe = CL.feteIci(), l = ORDRE.concat(fe ? fe.n : []), i = Math.max(0, l.indexOf(devant)), N = l.length, d = k => Math.min(Math.abs(k - i), N - Math.abs(k - i)); MO.avance(l.map((n, k) => [n, d(k)]).sort((a, b) => a[1] - b[1]).slice(0, 11).map(x => x[0])); };   /* 23/12 : 35 looks : les 11 plus proches d'avance, les autres quand elle s'en approche */
+  const avance = devant => { if (!MO) return; const fe = CL.feteIci(), l = ORDRE.concat(fe ? fe.n : []), i = Math.max(0, l.indexOf(devant)), N = l.length, d = k => Math.min(Math.abs(k - i), N - Math.abs(k - i)); const P = l.map((n, k) => [n, d(k)]).sort((a, b) => a[1] - b[1]).slice(0, 11).map(x => x[0]); P.splice(1, 0, "nu"); MO.avance(P); };   /* 23/12 : 35 looks : les 11 plus proches d'avance, les autres quand elle s'en approche */
   function choix(o) {
     prepare(o.br, o.devant); OC.deja = false; OC.touche = false; avecCh = true;
     const nom = nomSalon(o.br);
@@ -212,17 +212,19 @@
     R.addEventListener("click", async e => { const b = e.target.closest("[data-sv]"); if (!b) return; e.stopPropagation(); if (pris) return; const k = b.dataset.sv;
       if (k === "cx-retour") return o.retour(); if (k === "cx-x") return o.ferme();
       if (k === "cx-ch") { avecCh = !avecCh; b.textContent = avecCh ? "Sans charms" : "Avec charms"; R.classList.toggle("sv-ss", !avecCh); R.querySelectorAll(".sf-c iframe").forEach(sansCharms); return; }
-      if (k === "cx-zero") { pris = true; R.classList.remove("sv-attend-tous"); return o.prend("", true, null); }
-      if (k !== "cx-ok") return; pris = true; const l = OC.looks[OC.ici], n = l.n, html = CL.image(l.cle), mo = !html && modele(l, o.br, { h: Math.ceil(R.offsetHeight / (R.offsetWidth / 393)), sans: !avecCh });
-      R.classList.remove("sv-attend-tous"); if (!html && !mo) return o.prend(n, avecCh, null);
+      /* 24/12 (Marie : « ça me met un écran petit et après l'écran grand, au lieu que ça fasse exactement comme sur un site déjà prêt ») : « Partir de zéro » = le même mouvement,
+         avec son site SANS look (son image est fabriquée en premier, choisir-look.js) ; avant : le petit site d'attente au milieu, puis Personnaliser en grand */
+      const zero = k === "cx-zero"; if (!zero && k !== "cx-ok") return; pris = true; const l = zero ? { cle: "sur", n: "" } : OC.looks[OC.ici], n = l.n, ch = zero || avecCh, haut = { h: Math.ceil(R.offsetHeight / (R.offsetWidth / 393)), sans: !avecCh };
+      const html = zero && CL.besoins().includes("sur") ? "" : CL.image(l.cle), mo = !html && (zero ? MO ? MO.html("nu", o.br, haut) : "" : modele(l, o.br, haut));
+      R.classList.remove("sv-attend-tous"); if (!html && !mo) return o.prend(n, ch, null);
       /* son site, à la vraie taille, posé exactement sur la carte ; il grandit et remplit l'écran. Personnaliser arrive dessous et prend la place, au même endroit */
       const c = R.querySelector(`.sf-c[data-i="${OC.ici}"]`), rR = R.getBoundingClientRect(), z = rR.width / R.offsetWidth || 1, r = c.getBoundingClientRect(), W = R.offsetWidth, H = R.offsetHeight, k0 = r.width / z / W;
-      const G = document.createElement("div"); G.className = "sv-grand"; const f = document.createElement("iframe"); f.tabIndex = -1; f.title = "Ton site"; f.setAttribute("aria-hidden", "true"); f.setAttribute("sandbox", "allow-same-origin");
+      const G = document.createElement("div"); G.className = "sv-grand" + (zero ? " sv-zero" : ""); if (zero) R.classList.add("sv-pzero"); const f = document.createElement("iframe"); f.tabIndex = -1; f.title = "Ton site"; f.setAttribute("aria-hidden", "true"); f.setAttribute("sandbox", "allow-same-origin");
       f.style.cssText = `width:393px;height:${Math.ceil(H / (W / 393))}px;transform:scale(${(W / 393).toFixed(4)})`; if (html) G.appendChild(f); else { G.innerHTML = mo; G.firstElementChild.style.setProperty("--mo-z", (W / 393).toFixed(4)); } G.insertAdjacentHTML("beforeend", '<span class="sv-outils" role="status">Je prépare tes outils…</span>');
       const bas = Math.max(0, H - r.height / z / k0), depart = `translate(${((r.left - rR.left) / z).toFixed(1)}px,${((r.top - rR.top) / z).toFixed(1)}px) scale(${k0.toFixed(4)})`; G.style.transform = depart; G.style.clipPath = `inset(0 0 ${bas.toFixed(0)}px 0 round ${(W * .11).toFixed(0)}px)`;
       if (html) { await new Promise(ok => { f.onload = ok; f.srcdoc = html; R.appendChild(G); setTimeout(ok, 1500); }); sansCharms(f); } else { R.appendChild(G); MO.regle(G.firstElementChild); } await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
       G.classList.add("sv-la"); R.classList.add("sv-parti"); G.offsetWidth; G.style.transform = "none"; G.style.clipPath = "inset(0 0 0 0 round 0px)"; setTimeout(() => G.classList.add("sv-attente"), 1500);
-      o.prend(n, avecCh, R); }); }
+      o.prend(n, ch, R); }); }
 
   /* ==================== « J'ai fini » : son site devient la carte ==================== */
   /* o = { ecran (.po-prep), br (son site), range (une promesse : on range son site), fini (affiche « Mon site ») } */
@@ -321,6 +323,9 @@ html #E .sv-acc.s .sv-acc-x{color:#fff}html #E .sv-acc.s .sv-acc-x::before{backg
 html #E .sv-ss .sf-ch,html #E .sv-ss .mo>.mo-ch{opacity:0!important}
 html #E .sv-grand{position:absolute;left:0;top:0;width:100%;height:100%;z-index:20;transform-origin:0 0;overflow:hidden;opacity:0;will-change:transform}
 html #E .sv-grand.sv-la{opacity:1;transition:transform .62s cubic-bezier(.32,.72,0,1),clip-path .62s cubic-bezier(.32,.72,0,1)}
+/* « Partir de zéro » : le look de la carte s'efface sous son site sans look, pendant qu'il grandit */
+html #E .sv-grand.sv-zero.sv-la{transition:transform .62s cubic-bezier(.32,.72,0,1),clip-path .62s cubic-bezier(.32,.72,0,1),opacity .18s ease}
+html #E .sv-cx.sv-pzero .sf-ch{opacity:0!important;transition:opacity .15s ease!important}
 html #E .sv-grand iframe{display:block;border:0;transform-origin:0 0;pointer-events:none}
 html #E .sv-outils{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);transform:translate(-50%,8px);padding:11px 20px;border-radius:99px;background:rgba(255,255,255,.95);box-shadow:0 10px 26px -10px rgba(16,20,48,.45);font:500 15px/1.2 Jost,sans-serif;color:#1C2B4B;white-space:nowrap;opacity:0;transition:opacity .3s ease,transform .3s cubic-bezier(.23,1,.32,1)}
 html #E .sv-attente .sv-outils{opacity:1;transform:translate(-50%,0)}
@@ -349,7 +354,7 @@ html #E#E .sv-acc .sv-go{height:48px;border-radius:24px}
 @media (max-width:360px){html #E .sv .sv-prix{min-height:36px}}   /* petit iPhone : le prix sur 2 lignes, la même place pour tous les looks (sinon la carte change de taille) */
 @media (max-height:720px){html #E .sv{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}html #E .sv .sv-h{font-size:27px}html #E .sv .sd-scene{margin-top:10px}html #E .sv .sv-bas{padding:10px 16px 14px}html #E#E .sv-go{height:50px}}
 @media (max-height:620px){html #E .sv-2{margin-top:8px}html #E .sv-2 button{height:36px}html #E .sv-cxt{margin-bottom:-34px}html #E .sv{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}html #E .sv .sv-h{font-size:24px}html #E .sv .sv-p{margin-top:4px;font-size:13.5px}html #E .sv .sv-prix{font-size:13px;margin-top:6px}html #E .sv-mo .sv-tard{height:38px;margin-top:0}}
-@media (prefers-reduced-motion:reduce){html #E .po-pont.sv-pont,html #E .sv-grand.sv-la{transition:none}html #E .sv-mo :is(.sv-h,.sv-p,.sv-bas){transform:none;transition:opacity .25s ease!important;transition-delay:0s!important}html #E#E .sv-go{transition:none}}
+@media (prefers-reduced-motion:reduce){html #E .po-pont.sv-pont,html #E .sv-grand.sv-la,html #E .sv-grand.sv-zero.sv-la{transition:none}html #E .sv-mo :is(.sv-h,.sv-p,.sv-bas){transform:none;transition:opacity .25s ease!important;transition-delay:0s!important}html #E#E .sv-go{transition:none}}
 `;
   document.head.appendChild(st);
   maj();

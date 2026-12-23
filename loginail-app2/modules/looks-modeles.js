@@ -50,6 +50,8 @@
     "Léopard lilas": ["leopard-lilas", 1, "RubikBubbles-400-latin.woff2", "#d6caed", "#7b62a8", "#6b2fa0", "#7b3fc0", "#ffffff", "#62329a"],
     "Cœurs chromés": ["c-urs-chromes", 1, "RubikBubbles-400-latin.woff2", "#d6caed", "#7b62a8", "#6b2fa0", "#8a46cc", "#ffffff", "#6e38a3"]
   /*FIN*/ };
+  /* 24/12 : son site SANS look (« Partir de zéro »), aux couleurs de départ de Personnaliser ; ce n'est pas un look : il n'est jamais dans la liste */
+  L.nu = ["nu", 0, "Oswald-500-latin.woff2", "#eccfcb", "#9c6b66", "#7a1f33", "#c8326a", "#ffffff", "#9c6b66"];
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const a = n => !!L[n], fam = n => "mo-" + L[n][0];
   /* ce qui est à elle */
@@ -75,7 +77,7 @@
   /* à l'avance, sans se presser : ce qu'elle va voir (dans l'iPhone tout est déjà dans l'appli ; sur le site de l'appli, ça arrive d'internet) */
   const vues = {}; let file = [], court = 0; const suite = () => { while (court < 3 && file.length) { const i = vues[file[0]] = new Image(); court++; i.onload = i.onerror = () => { court--; suite(); }; i.src = file.shift(); } };
   const avance = noms => { noms.filter(a).forEach(n => { [D + L[n][0] + "-fond.webp", L[n][1] ? D + L[n][0] + "-charms.webp" : ""].forEach(u => { if (u && !(u in vues)) { vues[u] = 1; file.push(u); } }); }); suite(); noms.filter(a).forEach(police); };
-  window.__modele = { a, html, regle, maj, teintes, avance, looks: () => Object.keys(L) };
+  window.__modele = { a, html, regle, maj, teintes, avance, looks: () => Object.keys(L).filter(n => n !== "nu") };
 
   const st = document.createElement("style"); st.textContent = `.mo{position:absolute;left:0;top:0;width:393px;height:var(--mo-h,770px);overflow:hidden;transform:scale(var(--mo-z,1));transform-origin:0 0;background:var(--mo-c);pointer-events:none;text-align:center;font:400 16px Jost,sans-serif;-webkit-user-select:none;user-select:none}
 html #E#E .mo>img{position:absolute;left:0;top:0;width:393px;height:852px;max-width:none;display:block;object-fit:cover;object-position:0 0;margin:0;border:0;border-radius:0;filter:none;transform:none;animation:none;opacity:1;z-index:auto;transition:opacity .22s ease}html #E#E .mo>img[hidden]{display:none}
