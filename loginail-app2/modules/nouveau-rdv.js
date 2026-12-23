@@ -193,7 +193,8 @@
   }
 
   /* les prestations : bases (dans la grille) et petits plus (jamais dans la grille) */
-  const P = () => (typeof prestasDispo === "function" ? prestasDispo() : []) || [];
+  /* 23/12 : les prix du jour choisi (tarifs préparés pour le 1er janvier) ; midi : jamais le mauvais jour */
+  const P = () => (typeof prestasDispo === "function" ? prestasDispo(V && V.jour ? +V.jour + 432e5 : null) : []) || [];
   const bases = () => P().map((p, i) => i).filter(i => !estPlus(P()[i]));
   const plusL = () => P().map((p, i) => i).filter(i => estPlus(P()[i]));
   /* ---------- 18/12 (Marie, D338 : « l'option, en fait, tu les affiches pas […] on peut faire mieux » ; idée 2 « la fenêtre » choisie sur 3 téléphones) ----------

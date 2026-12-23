@@ -134,16 +134,18 @@
     if(i>=0&&(!b.prestations[i]||b.prestations[i].nom!==ancien)){r.annule();rend("Ta liste a changé : rouvre la prestation");return false}
     window.__listeUnique?.avant(b);
     const fam=(fc.querySelector("[data-cs-fam].on")||{}).dataset?.csFam,og=fc.querySelector("[data-cs-ongle]");
+    const vieux=JSON.parse(JSON.stringify(b.prestations));
     const p=i>=0?b.prestations[i]:{};Object.assign(p,{nom,duree:d},r.champs);if(p.cachee!==true)delete p.cachee;if(!Array.isArray(p.tailles)||!p.tailles.length)delete p.tailles;if(i<0)b.prestations.push(p);
     /* 20/12 (Marie, D356) : « Par taille » : une VRAIE prestation par taille, juste après elle (« Pose américaine M », son prix, sa durée, tailleDe) :
        le serveur la vérifie et la réserve comme les autres ; les listes (appli, site) ne la montrent pas. Renommée ou repassée en prix fixe : on refait / on enlève. */
     window.__tailles?.ecrit(b,p,ancien);
+    const perdu=i>=0&&window.__tarifsPrevus?.garde(vieux[i],vieux,b,p);   /* 23/12 : son prix de janvier reste, sauf si elle vient de changer le prix */
     /* 23/11 (D109) : la famille, l'émoticône et « par ongle » sont enregistrés avec la prestation (le site des clientes les lit aussi) */
     if(fam==="plus"){p.famille="plus";p.emo=EMO.perso?EMO.val:devine(nom);p.parOngle=!!(og&&og.classList.contains("on"));if(LP.proposeTous(nom).includes(String(p.detail||"").trim()))p.detail=""}else if(fam){p.famille="presta";delete p.emo;delete p.parOngle}
     if(!ecrit(b)){r.annule();rend("Pas de place sur ton téléphone : rien n’est enregistré");return false}
     r.menage();apres(null,"");majListe();
     if(fc.contains(ok))fc.innerHTML=MSF["ms-presta"]();
-    toast(e,"Prestation enregistrée ✓ · ton site est à jour");return true;
+    toast(e,perdu?"Prestation enregistrée. Son prix de janvier est à refaire":"Prestation enregistrée ✓ · ton site est à jour");return true;
   }
   /* 20/12 : une option « Déjà écrite pour toi » ajoutée d'un toucher (nom, emoji, durée, par ongle ; pas de prix = « sur devis » pour ses clientes, jamais « +0 € »).
      2e retour de Marie (« plus fluide quand ça monte en haut ») : la ligne cochée se soulève (ombre, un peu plus grande) et glisse jusqu'à sa place dans

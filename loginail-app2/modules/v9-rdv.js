@@ -134,7 +134,7 @@
       if (!cli) { const mots = nom.split(/\s+/), prenom = mots.shift();
         const { data, error } = await sb.from("clientes").insert({ prenom, nom: mots.join(" ") || null, telephone: null }).select().single();
         if (error) { lache(); return oups(error); } cli = data; S.clientes.push(data); }
-      const { error } = await sb.from("rendez_vous").insert({ cliente_id: cli.id, prestation_id: (p && p.id) || null, titre: (p && p.nom) || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: p && p.prix != null ? p.prix : null, note: null });
+      const { error } = await sb.from("rendez_vous").insert({ cliente_id: cli.id, prestation_id: (p && p.id) || null, titre: (p && p.nom) || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: p && p.prix != null ? prixSuite(p.nom, p.prix, deb) : null, note: null });
       if (error) { lache(); return oups(error); }
       /* le planning se met sur ce jour : elle voit le rendez-vous à sa place */
       ferme(); S.jour = new Date(j0); S.lundi = lundiDe(j0); S.papY = null;

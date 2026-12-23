@@ -80,7 +80,7 @@
     const m = minute(); if (m == null) return ""; const base = Math.floor(m / 60) * 60;
     const vus = tous ? L : L.slice(0, MONTRE);
     return `<div class="ar-t"><b>Ajout rapide</b><small>elles devraient revenir</small></div><div class="ar">${vus.map((x, i) => {
-      const deb = debutDe(m), fin = new Date(+deb + x.dur * 60000), ok = libre(deb, fin), p = prixDe(x.der.prix), titre = x.der.titre || titreRdv(x.der) || ((S.prestations || []).find(p => p.id === x.der.prestation_id) || {}).nom || "Comme d’habitude";
+      const deb = debutDe(m), fin = new Date(+deb + x.dur * 60000), ok = libre(deb, fin), p = prixDe(prixSuite(x.der.titre || titreRdv(x.der), x.der.prix, deb)), titre = x.der.titre || titreRdv(x.der) || ((S.prestations || []).find(p => p.id === x.der.prestation_id) || {}).nom || "Comme d’habitude";
       return `<div><button type="button" class="ar-c${ouvert === i ? " on" : ""}${ok ? "" : " non"}" data-ar="${i}" aria-expanded="${ouvert === i}"><span class="av">${esc(String(x.c.prenom || nomCli(x.c) || "?").charAt(0).toUpperCase())}</span>
         <span class="tx"><b>${esc(nomCli(x.c))}</b><span class="ar-q"><i${ok ? "" : ' aria-hidden="true"'}>${quand(x)}</i><i${ok ? ' aria-hidden="true"' : ""}>Pas assez de place : il lui faut ${du(x.dur)}</i></span><span>${esc(titre)} · ${rythme(x.ry)}</span></span><span class="plus" aria-hidden="true">+</span></button>
         <div class="ar-ok${ouvert === i ? " on" : ""}"><div><p class="ar-q">${[0, 15, 30, 45].map(q => base + q).concat((m - base) % 15 ? m : []).map(n => `<i${n === m ? "" : ' aria-hidden="true"'}>${esc(x.c.prenom || nomCli(x.c))} ${esc(JOURS[(S.jour.getDay() + 6) % 7].toLowerCase())} à <b>${hC(n)}</b> · ${esc(titre)}<br>${hC(n)} – ${hC(n + x.dur)}${p == null ? "" : " · " + euros(p)}</i>`).join("")}</p>
@@ -118,7 +118,7 @@
       const { data: pris, error: e1 } = await sb.from("rendez_vous").select("id,statut,titre,cliente_id").lt("debut", fin.toISOString()).gt("fin", deb.toISOString());
       if (e1) throw e1;
       if ((pris || []).some(r => r.statut !== "annule" && !jourFerme(r))) { await chargeSemaine(); ferme(); rendu(); return dit("Ce créneau vient d’être pris"); }
-      const { error } = await sb.from("rendez_vous").insert({ cliente_id: x.c.id, prestation_id: x.der.prestation_id || null, titre: x.der.titre || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: x.der.prix ?? null });
+      const { error } = await sb.from("rendez_vous").insert({ cliente_id: x.c.id, prestation_id: x.der.prestation_id || null, titre: x.der.titre || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: prixSuite(x.der.titre || titreRdv(x.der), x.der.prix ?? null, deb) });
       if (error) throw error;
       ferme(); await chargeSemaine(); chargeVisites(); rendu();
       dit(`${x.c.prenom || nomCli(x.c)} : noté à ${hC(m)} ✓`);
