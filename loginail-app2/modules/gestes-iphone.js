@@ -172,6 +172,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   }
   function bougeBord(x, y, e) {
     if (!B) return;
+    if (!B.on && window.__feuilleTiree && window.__feuilleTiree()) { B = null; return; }   /* 23/12 : elle descend déjà avec le pouce (feuille-pouce.js) */
     const z = zoomDe(), dx = (x - B.x0) / z, dy = (y - B.y0) / z;
     if (!B.on) {
       if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { B = null; return; }   /* elle fait défiler la fenêtre */

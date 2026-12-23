@@ -417,7 +417,7 @@ function vueClientes() {
   else if (S.tri === "neuves") L = L.slice().sort((x, y) => (y.cree_le || "").localeCompare(x.cree_le || ""));
   const sous = c => { const w = v(c); return S.tri === "vues" ? (w.der ? "Dernière visite le " + jourCourt(w.der) : "Aucune visite") : S.tri === "proch" ? (w.proch ? "Prochain : " + jourCourt(w.proch) : "Pas de rendez-vous prévu") : S.tri === "neuves" && c.cree_le ? "Fiche créée le " + jourCourt(c.cree_le) : (c.telephone || "Pas de numéro"); };
   return tete("Clientèle", `${S.clientes.length} fiche${S.clientes.length > 1 ? "s" : ""}`)
-    + `<div style="display:flex;gap:8px;align-items:center;position:relative"><label class="cherche" style="flex:1;margin:0">${I.lo}<input id="cherche" value="${esc(S.cherche)}" placeholder="Rechercher un nom" style="border:0;background:none;font:inherit;font-size:16px;flex:1;outline:none;min-width:0">${S.cherche ? `<button data-a="cherche-x" aria-label="Effacer la recherche" class="cherche-x"><svg viewBox="0 0 24 24" width="9" height="9"><path d="M7 7l10 10M17 7L7 17"/></svg></button>` : ""}</label>
+    + `<div style="display:flex;gap:8px;align-items:center;position:relative"><label class="cherche" style="flex:1;margin:0">${I.lo}<input id="cherche" value="${esc(S.cherche)}" placeholder="Rechercher un nom" style="border:0;background:none;font:inherit;font-size:16px;flex:1;outline:none;min-width:0">${`<button data-a="cherche-x" aria-label="${S.cherche ? "Effacer" : "Fermer"} la recherche" class="cherche-x"><svg viewBox="0 0 24 24" width="9" height="9"><path d="M7 7l10 10M17 7L7 17"/></svg></button>`}</label>
       <button data-a="tri-menu" aria-haspopup="true" aria-expanded="${!!S.triOuvert}" aria-label="Trier : ${(TRIS.find(t => t[0] === S.tri) || TRIS[0])[1]}">${triBouton()}</button>
       ${S.triOuvert ? `<div class="tris" style="position:absolute;right:0;top:58px;z-index:20;background:#fff;border-radius:18px;padding:6px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45);min-width:230px">${TRIS.map(t => `<button data-a="tri" data-t="${t[0]}" style="display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:${S.tri === t[0] ? "rgba(30,28,27,.06)" : "none"};border-radius:12px;padding:12px 14px;font:inherit;font-size:14.5px;text-align:left">${t[1]}<span>${S.tri === t[0] ? "✓" : ""}</span></button>`).join("")}</div>` : ""}</div>`
     + `<button class="btn" data-a="cli-nouv" style="width:100%;margin-top:10px">Ajouter une fiche</button>`
@@ -991,6 +991,8 @@ E.addEventListener("change", ev => { if (ev.target.id !== "ph-in") return; const
   E.addEventListener("pointermove", ev => { if (ev.target.closest(".idx") && (ev.buttons || ev.pointerType === "touch")) vers(ev); }); }
 /* 20/12 : tirer la fenêtre vers le bas avec le pouce → modules/feuille-pouce.js (elle suit le pouce, plus de fermeture d'un coup à 90 px) */
 /* 21/11 : une seule mise à jour par image, même si elle tape vite ; la case n'est plus refaite (voir garde) */
+/* 23/12 soir : toucher la croix de la recherche ne quitte pas la case (sinon la loupe se refermait sous le doigt avant que la croix réponde) */
+E.addEventListener("mousedown", ev => { if (ev.target.closest && ev.target.closest(".cherche-x")) ev.preventDefault(); });
 let _rc = 0; E.addEventListener("input", ev => { if (ev.target.id === "cherche") { S.cherche = ev.target.value; if (_rc) return; _rc = requestAnimationFrame(() => { _rc = 0; rendu(); const i = $("#cherche", E); if (i && document.activeElement !== i) { const pos = i.value.length; i.focus(); i.setSelectionRange(pos, pos); } }); } });
 /* 04/12 (T-45) : les boutons d'app2.js protégés du double toucher (__unSeul, modules/fix-donnees-memoire.js) ; « encaisser-ok » se protège déjà lui-même */
 const PLACE = {}, GARDE_PLACE = new Set(["cl", "re"]);
@@ -1073,7 +1075,7 @@ E.addEventListener("click", async ev => {
       if (attendre) { suppLater(id, new Date(r0.annule_le).getTime() + 2 * 60000); }
       else { const { error } = await sb.from("rendez_vous").delete().eq("id", id); if (error) return oups(error); }
       ferme(); await chargeSemaine(); rendu(); dit("Créneau supprimé ✓"); }
-    else if (k === "cherche-x") { /* 21/11 (Marie) : la croix efface la recherche, le clavier reste ouvert */ S.cherche = ""; const i0 = $("#cherche", E); if (i0) { i0.value = ""; i0.focus(); } rendu(); }
+    else if (k === "cherche-x") { /* 21/11 (Marie) : la croix efface la recherche, le clavier reste ouvert */ const i0 = $("#cherche", E); if (!S.cherche && !(i0 && i0.value)) { if (i0) i0.blur(); return; }   /* 23/12 soir : rien d’écrit → la recherche redevient une loupe */ S.cherche = ""; if (i0) { i0.value = ""; i0.focus(); } rendu(); }
     else if (k === "tri-menu") { S.triOuvert = !S.triOuvert; rendu(); }
     else if (k === "tri") { S.tri = a.dataset.t; S.triOuvert = false; try { localStorage.setItem("loginail-tri", S.tri); } catch (x) {} rendu(); }
     else if (k === "sms-info") ouvre(`<h3>Rappel la veille</h3><div class="sous">La veille au soir, chaque cliente qui a rendez-vous le lendemain reçoit un SMS. Tu n’as rien à faire.</div>
@@ -1312,7 +1314,10 @@ async function demarre(session) {
   if (!session) { S.user = null; oublieInstant(); ecranConnexion(); return; }   /* 08/12 : déconnectée (où que ce soit) = plus de dernier écran gardé */
   S.cxNeuve = false;
   /* 18/11 : au lancement, getSession et onAuthStateChange appellent tous les deux demarre → un seul chargement à la fois */
-  if (!deja && S.user?.id === session.user.id && (E.querySelector(".ong") || S.demarre === session.user.id)) return;
+  /* 23/12 (Marie : « j'ai cliqué sur repartir de zéro, ça m'a mis dans l'accueil ») : pendant la création de son site, la barre du bas n'est plus dans la page.
+     Dès que la connexion disait quelque chose (explications de Personnaliser notées dans son compte, retour dans l'appli, jeton renouvelé), l'appli se croyait
+     fermée et redémarrait sur l'Accueil, son site perdu. « S.pret » = déjà chargée pour ce compte : on ne redémarre pas. */
+  if (!deja && S.user?.id === session.user.id && (S.pret || E.querySelector(".ong") || S.demarre === session.user.id)) return;
   S.demarre = session.user.id; setTimeout(() => { if (S.demarre === session.user.id && !S.pret) S.demarre = null; }, 20000);
   /* 22/12 (Marie : « après mon code, l'animation du logo se fait mal, on dirait un bug ») : quand l'ouverture est déjà partie (elle vient de taper son code, ou de passer par Apple),
      la page n'est plus effacée d'un coup : le logo arrive d'abord en fondu par-dessus (window.__ouvCouvre, index.html), et la page n'est vidée qu'une fois cachée (« vide »).
@@ -1337,7 +1342,8 @@ async function demarre(session) {
       try { await rangeBrouillonOublie(session.user); } catch (e) { console.error(e); } await chargeTout(); })();
     pCharge.catch(() => {});   /* une erreur de chargement est lue plus bas (après le contrôle) */
     if (await pBloque) { if (vide) await vide; S.demarre = null; return ecranInactif(); } await pCharge; if (vide) await vide;
-    if (!affiche || !E.querySelector(".ong")) { squelette(); rendu(); }
+    if (E.querySelector(".po-cree,.po-look,.po-prep")) { /* 23/12 : elle a ouvert « Créer mon site » pendant le chargement (écran gardé, internet lent) : on ne la sort pas de là */ }
+    else if (!affiche || !E.querySelector(".ong")) { squelette(); rendu(); }
     else if (!E.classList.contains("fe")) { const v = E.querySelector(".vue.on"), y = v ? v.scrollTop : 0; rendu(); const v2 = E.querySelector(".vue.on"); if (v2) v2.scrollTop = y; }   /* une feuille ouverte n'est pas refermée : la page se met à jour au prochain affichage */
     S.pret = true; S.demarre = null; gardeInstant(); document.dispatchEvent(new Event("loginail-pret")); } catch (e) { S.demarre = null; console.error(e); if (vide) await vide;
     if (affiche && S.user && E.querySelector(".ong")) { dit("Pas de connexion : tes dernières infos"); return; }   /* sans réseau, elle garde son dernier écran au lieu d'une page d'erreur */
