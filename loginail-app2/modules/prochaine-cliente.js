@@ -145,12 +145,15 @@
       } catch (e) {}
     }, 2500);
   };
+  /* 23/12 (Marie : « ça m'a mis comme quoi la carte, je sais pas quoi, c'était verrouillé ») : la 154 a été fabriquée SANS la carte, et l'appli l'annonçait
+     avec des mots techniques. Une panne ne s'affiche plus jamais à la prothésiste : seulement dans le journal. */
+  const muet = t => { try { console.warn("Carte de l'écran verrouillé :", t); } catch (e) {} };
   const raison = err => String((err && (err.message || err.code)) || err || "inconnue").slice(0, 90);
 
   async function maj() {
     if (OCCUPE) { ENCORE = true; return; }
     if (!natif() || ABSENT) return;
-    const P = outil(); if (!P) { dire("absent", "Carte de l'écran verrouillé : outil absent de l'appli"); return; }
+    const P = outil(); if (!P) return;
     const s = S_(), e = s && s.user && !NON ? etapes(journee(new Date()), Date.now(), null, trous(new Date())) : null;
     const json = e ? JSON.stringify(e) : "";
     if (json === DERNIER) return;
@@ -160,15 +163,14 @@
         const r = await P.montrer({ json });
         const comment = String((r && r.comment) || "");
         if (/sactiv/i.test(comment)) dire("coupee", "Pour voir ta cliente sur l'écran verrouillé : Réglages › Loginail › Activités en direct");
-        else if (r && r.montre === false) dire("refus", "Carte de l'écran verrouillé : " + (comment || "refusée"));
+        else if (r && r.montre === false) muet(comment || "refusée");
         else { const q = [e.maintenant.gauche, e.maintenant.droite].find(x => x && !/^(Pause|Libre|Bloqué)$/.test(x.nom)); dire("ok", (q ? q.nom : "Ta journée") + " est sur ton écran verrouillé"); }
       } else await P.arreter();
       DERNIER = json;
     } catch (err) {
       if (/UNIMPLEMENTED|not implemented|n'est pas/i.test(String((err && (err.code || err.message)) || err))) {
         ABSENT = true;   /* appli iPhone sans l'outil (dépôt d'avant) */
-        dire("absent", "Carte de l'écran verrouillé : outil absent de l'appli");
-      } else dire("erreur", "Carte de l'écran verrouillé refusée : " + raison(err));
+      } else muet("refusée : " + raison(err));
     } finally { OCCUPE = false; if (ENCORE) { ENCORE = false; maj(); } }   /* le choix a pu changer pendant l'envoi */
   }
 
@@ -223,10 +225,12 @@
       if (!error) { RELIE = ""; try { localStorage.removeItem(k); } catch (e) {} }
     } catch (e) {} finally { RELIE_EN_COURS = false; if (!NON) relie(); }
   }
-  async function regle(on) {
+  /* l'outil de la carte est-il vraiment dans cette appli iPhone ? (carte-proposee.js) */
+  async function presente() { if (!natif() || ABSENT || !outil()) return false; try { await outil().etat(); return true; } catch (e) { return false; } }
+  async function regle(on, mot) {
     NON = !on; try { on ? localStorage.removeItem(COUPE) : localStorage.setItem(COUPE, "1"); } catch (e) {}
     DERNIER = null; maj(); relie();
-    if (!on) return dit("Plus rien sur ton écran verrouillé");
+    if (!on) return dit(mot || "Plus rien sur ton écran verrouillé");
     /* coupé dans l'iPhone lui-même : l'appli ne peut pas le rallumer à sa place, elle dit où aller */
     let possible = true; try { const r = await outil().etat(); possible = !(r && r.possible === false); } catch (e) {}
     dit(possible ? "C’est activé ✓" : "Active aussi « Activités en direct » dans Réglages › Loginail");
@@ -242,5 +246,5 @@
   document.addEventListener("visibilitychange", go);   /* effacée en glissant : elle revient seulement à l'étape suivante (comme la maquette) */
   setInterval(() => { if (!document.hidden) go(); }, 30000);
   setTimeout(go, 1500); setTimeout(go, 6000);
-  window.__prochaineCliente = { etapes, journee, trous, cliente, maj, relie, couleurs, coupe, dispo, regle };
+  window.__prochaineCliente = { etapes, journee, trous, cliente, maj, relie, couleurs, coupe, dispo, presente, regle };
 })();
