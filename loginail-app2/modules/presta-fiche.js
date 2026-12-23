@@ -66,6 +66,15 @@
 #E .pf-site .ligne{gap:12px}
 #E .pf-site .t span{overflow-wrap:anywhere}
 #E .pf-site .t span b{font-weight:500;color:var(--noir,#1E1C1B)}
+/* 23/12 (Marie) : une option a aussi ses photos, en grand, juste avant « Sur mon site » : la cliente comprend « Nail art niveau 1 » d'un coup d'œil */
+#E .fc:has([data-cs-fam="plus"].on) .pf-phl{display:block;margin-top:16px}
+#E .fc:has([data-cs-fam="plus"].on) .pf-phl .pf-lab{font-size:16px;font-weight:500;color:inherit}
+#E .pf-aide{margin:2px 0 12px;font-size:14px;line-height:1.35;text-align:left;color:var(--v-doux,#776D64)}
+#E .fc:has([data-cs-fam="plus"].on) .pf-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#E .fc:has([data-cs-fam="plus"].on) :is(.pf-ph,.pf-plus){width:auto;height:auto;aspect-ratio:1}
+#E .fc:has([data-cs-fam="plus"].on) .pf-ph img{position:absolute;inset:0;border-radius:16px}
+#E .fc:has([data-cs-fam="plus"].on) .pf-ph button{right:-8px;top:-8px}
+#E .fc:has([data-cs-fam="plus"].on) .pf-plus{border-radius:16px;font-size:28px}
 /* 20/12 (Marie, D356) : « Par taille » : une ligne par taille (prix, durée) ; le prix et la durée uniques se cachent */
 #E .pf-ligne .pf-types button{padding:0 2px}
 #E .tl-bloc{margin-top:2px}
@@ -101,7 +110,7 @@
     return `<div class="pf-lab"><span>C’est quoi ? · facultatif</span><em data-pf-n>${d.length} / ${K.MAX}</em></div>
       <textarea class="pf-texte" data-pf-texte maxlength="${K.MAX}" placeholder="En une phrase, ce que ta cliente va avoir.">${K.esc(d)}</textarea>
       <button type="button" class="pf-magie" data-pf-prop><i>✨</i><span>${d.trim() ? "Une autre idée" : "Écris-le pour moi"}</span></button>
-      <div class="pf-phl"><div class="pf-lab"><span>Photos · facultatif, ${K.MAX_PHOTOS} au plus</span></div><div class="pf-photos">${vignettes()}</div></div><input type="file" accept="image/*" multiple hidden data-pf-file>
+      <div class="pf-phl"><div class="pf-lab"><span>${K.estPlus(p) ? "Montre-lui en photo" : `Photos · facultatif, ${K.MAX_PHOTOS} au plus`}</span></div>${K.estPlus(p) ? `<p class="pf-aide">Facultatif. Ta cliente les voit quand elle touche cette option en réservant. ${K.MAX_PHOTOS} photos au plus.</p>` : ""}<div class="pf-photos">${vignettes()}</div></div><input type="file" accept="image/*" multiple hidden data-pf-file>
       <div class="liste pf-site"><div class="ligne"><div class="t">Sur mon site<span data-pf-oui${F.cachee ? " hidden" : ""}>Ta cliente verra : <b data-pf-vn>${K.esc(p.nom || "Ta prestation")}</b>, <span data-pf-vp>${K.esc(p.nom ? K.meta({ ...p, duree: +p.duree || 60 }) : "")}</span></span><span data-pf-non${F.cachee ? "" : " hidden"}>Cachée : tes clientes ne la voient pas. Toi, tu la mets dans ton agenda.</span></div><button type="button" class="sw${F.cachee ? "" : " on"}" data-pf-site role="switch" aria-checked="${!F.cachee}" aria-label="Sur mon site"></button></div></div>`;
   }
   /* D356 : un prix vide = cette taille n'est pas gardée */

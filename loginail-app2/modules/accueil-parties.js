@@ -177,23 +177,27 @@
     const P = parties(now);
     haut.insertAdjacentHTML("afterend", P.html);
     const ap = f.querySelector(".ap");
-    /* le rappel SMS pas parti (rappel-sms.js) : juste sous les parties */
-    f.querySelectorAll(".rs-liste").forEach(x => ap.after(x));
+    /* le rappel SMS pas parti (rappel-sms.js) : à la fin des parties, donc sous « Ensuite » et AVANT « En attente » (attente-accueil.js l'ajoute après) ; 23/12 : avant, sous « En attente » */
+    f.querySelectorAll(".rs-liste").forEach(x => ap.appendChild(x));
     /* 6 · « À faire » : après les parties ; les cartes du bas deviennent des lignes */
     const lignes = versLignes(f);
     let liste = f.querySelector("[data-v9-glisse]:not(.rs-liste)"), titre = liste && liste.previousElementSibling && liste.previousElementSibling.classList.contains("v9-h2") ? liste.previousElementSibling : null;
     if (!liste && lignes.length) { ap.insertAdjacentHTML("afterend", '<div class="v9-h2">À faire <small></small></div><div class="v9-liste" data-v9-glisse></div>'); liste = f.querySelector("[data-v9-glisse]:not(.rs-liste)"); titre = liste.previousElementSibling; }
     if (liste) { liste.insertAdjacentHTML("beforeend", lignes.join(""));
-      const apres = f.querySelector(".rs-liste") || ap; if (titre) apres.after(titre); (titre || apres).after(liste);
+      if (titre) ap.after(titre); (titre || ap).after(liste);
       const sm = titre && titre.querySelector("small"); if (sm) sm.textContent = liste.querySelectorAll(".v9-r").length; }
     /* le soir : la partie « Demain » est déjà en haut ; l'ancienne ligne « Demain » des raccourcis s'en va
        20/12 (Marie : « en dessous de ce carré-là, tu mets un autre carré avec le numéro de Anissa, mais tu réécris pas demain ») : les lignes « Le numéro de … »
        (v9.js, clientes de ce jour-là sans numéro) montent en carré JUSTE SOUS la carte du jour ; avant, elles restaient plus bas sous un 2e titre « Demain ».
        Seulement si c'est bien le même jour que la carte ; sinon rien ne bouge (comme avant). */
-    if (P.autreJour) f.querySelectorAll('.v9-av[data-v9="demain"]').forEach(a => { const l = a.closest(".v9-liste"); if (!l) return;
+    /* 23/12 (Marie : « faut que ça soit pas un « demain » mais plutôt un truc à part […] après le « ensuite » et avant le en attente […] quand y a pas de num c'est important ») :
+       dans la journée, le carré foncé sort de la liste « Demain » du bas : seul, sans titre, sous « Ensuite » et avant « En attente » ; le jour passe dans sa phrase (« Demain à 14 h, … »). Le soir : sous la carte du jour, comme avant. */
+    f.querySelectorAll('.v9-av[data-v9="demain"]').forEach(a => { const l = a.closest(".v9-liste"); if (!l) return;
       const t = l.previousElementSibling, carte = ap.querySelector('.ap-carte[data-ap-recap="demain"]'), num = [...l.querySelectorAll(".v9-av[data-num-cli]")].map(x => x.closest(".v9-r")).filter(Boolean);
-      if (num.length && carte && a.dataset.d && carte.dataset.apD && memeJour(new Date(a.dataset.d), new Date(carte.dataset.apD))) { const c = document.createElement("div"); c.className = "v9-liste ap-num"; num.forEach(x => c.appendChild(x)); carte.after(c); }
-      a.closest(".v9-r").remove(); if (!l.querySelector(".v9-r")) { if (t && t.classList.contains("v9-h2")) t.remove(); l.remove(); } });
+      if (num.length) { const c = document.createElement("div"), j = a.dataset.d ? new Date(a.dataset.d) : null; c.className = "v9-liste ap-num"; num.forEach(x => c.appendChild(x));
+        if (P.autreJour && carte && j && carte.dataset.apD && memeJour(j, new Date(carte.dataset.apD))) carte.after(c);
+        else { c.classList.add("ap-num-seul"); if (j) c.querySelectorAll(".v9-tx span").forEach(x => { x.textContent = `${memeJour(j, plusJours(minuit(now), 1)) ? "Demain" : JOURS[(j.getDay() + 6) % 7]} à ${x.textContent}`; }); ap.appendChild(c); } }
+      if (P.autreJour) a.closest(".v9-r").remove(); if (!l.querySelector(".v9-r")) { if (t && t.classList.contains("v9-h2")) t.remove(); l.remove(); } });
     return f.innerHTML;
   }
 
@@ -264,6 +268,7 @@ ${A} .ap-res span{display:block;font:400 13px/1.25 Jost,sans-serif;color:var(--n
 ${A} .ap-res.ap-trait{margin-top:16px;padding-top:14px;border-top:1px solid var(--n9-trait)}
 /* 20/12 : « Le numéro de … » en carré juste sous la carte du jour : même arrondi et même ombre que la carte, 10 px d'écart (comme entre un titre et sa carte) */
 ${A} .ap .ap-num{margin-top:10px;border-radius:24px!important;box-shadow:0 1px 0 var(--n9-trait),0 14px 34px -26px rgba(28,43,75,.35)!important}
+${A} .ap .ap-num.ap-num-seul,${A} .ap>.rs-liste{margin-top:22px}${A} .ap .ap-num-seul .v9-tx span{text-wrap:balance}
 /* la ligne s'aligne sur le dedans de la carte du dessus (18 px ; 16 px sur les petits écrans, comme la carte) : l'icône sous le rond de la cliente, « Ajouter » au bord des chiffres */
 @media (min-width:360px){${A} .ap .ap-num .v9-av{padding-left:18px;padding-right:18px}${A} .ap .ap-num .v9-r+.v9-r .v9-av::before{left:66px}}
 /* 22/12 (D418, Marie : « quand il manque un numéro, c'est important […] le mettre en foncé », puis « A, le carré foncé ») : « Le numéro de … » en foncé (la couleur foncée de l'appli choisie), « Ajouter » en blanc ; pareil dans la journée, quand la ligne est dans la liste « Demain » */

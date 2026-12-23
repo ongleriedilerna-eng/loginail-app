@@ -41,7 +41,7 @@
   const ecrit = sh => { const a = document.activeElement; return !!(a && sh.contains(a) && a.matches("input,textarea,select")); };
   function rafraichit() {
     const k = OUV; setTimeout(() => { const sh = E.querySelector(".fc .v9sh"); if (!sh || sh.dataset.v9sh !== k || ecrit(sh)) return;
-      if (S.onglet === "re" || k === "couleur") VUES.re(); else if (S.onglet === "si") VUES.si();   /* 09/12 : le Nuancier peut aussi être ouvert sur l'Accueil (couleur-1er.js) */
+      if (S.onglet === "re" || k === "couleur" || k === "fid") VUES.re(); else if (S.onglet === "si") VUES.si();   /* 09/12 : le Nuancier peut aussi être ouvert sur l'Accueil (couleur-1er.js) */
       const f = FEN[k], c = E.querySelector(".feuille"), y = c ? c.scrollTop : 0;
       if (f) { sh.innerHTML = `<h3>${f[0]}</h3>${f[1] ? `<p class="v9sh-s">${f[1]}</p>` : ""}${f[2]}`; if (c) c.scrollTop = y; } }, 120);
   }
@@ -194,7 +194,7 @@
       L('[data-a="ms-presta"]', { ico: "liste", t: "Mes prestations", s: "" }),
       L('[data-a="ms-photos"]', { ico: "photo", t: "Mes réalisations", s: "" }),
       L('[data-a="ms-apropos"]', { ico: "coeur", t: "À propos de moi", s: "" }),
-      L('[data-a="ms-photo"]', { ico: "photo", t: "Ma photo", s: "" }),
+      "",   /* 23/12 (Marie : « les deux peuvent être réunis ») : plus de ligne « Ma photo », elle est dans « À propos de moi » ; la place vide garde les numéros de G(…) */
       L('[data-a="ms-salon"]', { ico: "salon", t: "Le salon", s: "" }),   /* 09/12 (Marie : « enlève aussi la phrase ») : plus de « La photo de ton salon » ; 04/12 (R-22) : plus « Mon salon », qui voulait dire autre chose dans Réglages */
       ligne({ ico: "liste", t: "Avant le rendez-vous", s: avant && !avant.length ? "Caché sur ton site" : "Tes conseils avant de venir", val: "", at: ' data-a="ms-avant"' }),
       ligne({ ico: "info", t: "Bon à savoir", s: "Toilettes, parking, accès, paiement", val: nbSav ? "" : "À remplir", fort: !nbSav, at: ' data-a="ms-savoir"' }),
@@ -223,7 +223,7 @@
     /* 17/12 (Marie : « Mon salon et Le salon, les deux sont trop similaires ; mets Mon salon à l'intérieur de Le salon ») : plus de ligne « Mon salon ».
        « Le salon » ouvre UNE fenêtre : la photo du salon en haut, puis prénom, nom du salon, ville, téléphone (app2.js feuilleSalon). */
     const leSalon = ligne({ ico: "salon", t: "Le salon", s: "", at: ' data-a="salon" role="button"' });
-    par.appendChild(dom(groupe("Ce que je propose", [G(0), G(1), cc]) + groupe("Moi et mon salon", [G(2), G(3), leSalon])
+    par.appendChild(dom(groupe("Ce que je propose", [G(0), G(1), cc]) + groupe("Moi et mon salon", [G(2), leSalon])
       /* 12/12 (D272, Marie : « Oui, je garde ») : « Avant de venir » + « Horaires et adresse » = UN groupe « Infos pratiques », le nom de la partie du site (D266),
          dans l'ordre du site : Horaires, Adresse, Bon à savoir, Avant le rendez-vous, puis Acompte, Retard, Annulation (legal.js coupe « ac » en 3 lignes) */
       + groupe("Infos pratiques", [G(7), G(8), G(6), G(5), ac])

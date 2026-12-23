@@ -8,14 +8,16 @@
    - l'Accueil se redessine chaque minute : il attend que la ligne soit refermée (avant : la ligne se refermait toute seule sous le doigt) ;
    - la place se referme avec ses marges, et le titre « À faire » s'il n'y a plus rien (avant : un saut à la fin).
    Remplace le geste de v9.js et A-05 de fix-accueil.js. La ligne dit elle-même quoi faire : on « touche » son bouton caché .v9-cache.
+   23/12 (Marie : « je glisse une grande carte, la poubelle est toute petite […] un truc un peu plus carré en long ») : derrière une GRANDE carte
+     (« En attente », une seule cliente), la corbeille est un bloc de la hauteur de la carte, mêmes coins, qui s'élargit avec le doigt. Les lignes gardent le rond.
    À charger en dernier (il passe devant rendu). */
 (function () {
   const E = document.getElementById("E"); if (!E) return;
-  const DEPART = 10, ROND = 44, BORD = 12, B = ROND + 2 * BORD, VITE = 0.35, LISTE = "[data-v9-glisse]";
+  const DEPART = 10, ROND = 44, BORD = 12, B = ROND + 2 * BORD, VITE = 0.35, HAUTE = 120, BG = 100, ECART = 10, LISTE = ":is([data-v9-glisse],[data-aa-glisse])";   /* 23/12 : aussi « En attente » (attente-accueil.js) */
   const ICONE = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v1.5M6.5 6.5l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12M10.2 10.5v6M13.8 10.5v6"/></svg>';
   const doux = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const zoomDe = () => { const r = E.getBoundingClientRect(); return E.offsetWidth ? r.width / E.offsetWidth : 1; };
-  const plein = s => Math.max(s.l * 0.55, B + 64);
+  const plein = s => Math.max(s.l * 0.55, s.B + 64);
   let G = null, OUVERT = null, part1 = 0, attend = false, avaleClic = 0, moi = false, INDICE = null;
 
   /* ---------- l'écran attend la fin du geste pour se redessiner ---------- */
@@ -30,7 +32,8 @@
     if (r.__gs) return r.__gs;
     const a = r.querySelector(".v9-av"), b = r.querySelector(".v9-enl");
     b.innerHTML = `<span class="gs-p">${ICONE}</span>`; b.setAttribute("aria-label", "Supprimer");
-    const s = { r, a, b, p: b.firstChild, i: b.firstChild.firstChild, x: 0, raf: 0, pl: false, l: r.offsetWidth };
+    const s = { r, a, b, p: b.firstChild, i: b.firstChild.firstChild, x: 0, raf: 0, pl: false, l: r.offsetWidth, g: r.offsetHeight > HAUTE };
+    s.B = s.g ? BG : B; b.classList.toggle("gs-g", s.g);
     r.classList.add("ouvre"); a.style.transition = "none";
     r.__gs = s; return s;
   }
@@ -42,11 +45,11 @@
   /* la ligne à x (≤ 0) ; le rond grandit, puis s'étire avec le doigt */
   function pose(s, x) {
     s.x = x; s.a.style.transform = x ? `translate3d(${x}px,0,0)` : "";
-    const d = Math.max(0, -x), k = Math.min(1, d / B), larg = Math.max(ROND, d - 2 * BORD), pl = d > plein(s);
+    const d = Math.max(0, -x), k = Math.min(1, d / s.B), larg = s.g ? Math.max(0, d - ECART) : Math.max(ROND, d - 2 * BORD), pl = d > plein(s);
     s.p.style.width = larg.toFixed(1) + "px";
-    s.p.style.opacity = Math.min(1, k * 1.4).toFixed(3); s.p.style.transform = `scale(${(0.5 + 0.5 * k).toFixed(3)})`;
+    s.p.style.opacity = Math.min(1, k * 1.4).toFixed(3); s.p.style.transform = s.g ? "" : `scale(${(0.5 + 0.5 * k).toFixed(3)})`;
     if (pl !== s.pl) { s.pl = pl; s.i.style.transition = doux() ? "none" : "transform .32s cubic-bezier(.2,.9,.25,1)"; clearTimeout(s.ti); s.ti = setTimeout(() => { s.i.style.transition = ""; }, 330); }
-    s.i.style.transform = `translate3d(${(pl ? -(larg - ROND) : -(larg - ROND) / 2).toFixed(1)}px,0,0)`;   /* au milieu, puis collée au bord de la ligne */
+    s.i.style.transform = `translate3d(${(pl ? -(larg - ROND - (s.g ? 12 : 0)) : -(larg - ROND) / 2).toFixed(1)}px,0,0)`;   /* au milieu, puis collée au bord de la ligne */
   }
 
   /* ressort sans rebond (amorti critique), depuis la place de la ligne et la vitesse du doigt (px/s) */
@@ -63,7 +66,7 @@
     s.raf = requestAnimationFrame(pas);
   }
   const ferme = (s, v) => { if (OUVERT === s) OUVERT = null; ressort(s, 0, v || 0, 0.32, () => range(s)); };
-  const ouvre = (s, v) => { if (OUVERT && OUVERT !== s) ferme(OUVERT); OUVERT = s; ressort(s, -B, v || 0, 0.38, libre); };
+  const ouvre = (s, v) => { if (OUVERT && OUVERT !== s) ferme(OUVERT); OUVERT = s; ressort(s, -s.B, v || 0, 0.38, libre); };
 
   /* supprimer : la ligne part à gauche, la place se referme, puis on touche son bouton caché */
   function supprime(s, v) {
@@ -74,7 +77,7 @@
   }
   function replie(s) {
     const l = s.r.closest(LISTE), seule = l && l.querySelectorAll(".v9-r").length < 2;
-    const t = seule && l.previousElementSibling, titre = t && t.classList.contains("v9-h2") ? t : null;
+    const t = seule && l.previousElementSibling, titre = t && (t.classList.contains("v9-h2") || t.classList.contains("ap-sec")) ? t : null;
     const quoi = (seule ? [l, titre] : [s.r]).filter(Boolean);
     let fait = false; const fin = () => { if (fait) return; fait = true; part1--;
       const x = s.r.querySelector(".v9-cache");
@@ -108,7 +111,7 @@
     if (!r || r.__gs) return;
     note({ ...m, n: (m.n || 0) + 1, j });
     const s = INDICE = etat(r);
-    ressort(s, -B, 0, 0.6, () => { tTenue = setTimeout(() => { if (INDICE === s) ressort(s, 0, 0, 0.55, () => range(s)); }, 650); });
+    ressort(s, -s.B, 0, 0.6, () => { tTenue = setTimeout(() => { if (INDICE === s) ressort(s, 0, 0, 0.55, () => range(s)); }, 650); });
   }
   const prendLaMain = () => { if (!INDICE) return; clearTimeout(tTenue); OUVERT = INDICE; INDICE = null; };   /* un doigt arrive : la ligne se comporte comme si elle l'avait ouverte */
 
@@ -145,7 +148,7 @@
     const v = vitesse(g.h, g.z), d = -s.x;
     if (d > plein(s) && v < VITE) { sait(); return supprime(s, v * 1000); }
     if (Math.abs(v) > VITE) return v < 0 ? (sait(), ouvre(s, v * 1000)) : ferme(s, v * 1000);
-    d > B * 0.5 ? (sait(), ouvre(s, v * 1000)) : ferme(s, v * 1000);
+    d > s.B * 0.5 ? (sait(), ouvre(s, v * 1000)) : ferme(s, v * 1000);
   }
   const lache = () => { const g = G; G = null; if (g && g.s) ferme(g.s); };
 
@@ -171,6 +174,8 @@
 html.v9 #E .v9-r.ouvre .v9-av,html.v9 #E .v9-r.ouvre .v9-av:active{background:#fff}
 html.v9 #E .v9-enl{inset:0;width:100%;margin:0;padding:0;background:none;-webkit-tap-highlight-color:transparent}
 html.v9 #E .v9-enl .gs-p{position:absolute;right:${BORD}px;top:50%;height:${ROND}px;width:${ROND}px;margin-top:-${ROND / 2}px;border-radius:${ROND / 2}px;background:var(--n9-nuit,#1C2B4B);color:#fff;transform-origin:calc(100% - ${ROND / 2}px) 50%}
+html.v9 #E .v9-enl.gs-g .gs-p{right:0;top:0;height:100%;margin-top:0;border-radius:24px;overflow:hidden}
+html.v9 #E .v9-enl.gs-g .gs-p svg{width:26px;height:26px;right:9px;top:calc(50% - 13px)}
 html.v9 #E .v9-enl:active .gs-p{opacity:.8!important}
 html.v9 #E .v9-enl .gs-p svg{position:absolute;right:${(ROND - 21) / 2}px;top:${(ROND - 21) / 2}px}`;
   document.head.appendChild(st);
