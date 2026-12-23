@@ -820,12 +820,12 @@ html body #E#E .feuille .s5-deux .btn.s5-part.s5-pause{flex:1 1 100%}
     const cl = loin ? (avant ? "" : " arrive") : " part";
     return h.replace('<button data-a="mois"', `<button data-su="auj" aria-label="Revenir à aujourd’hui" class="su-auj2${cl}"${loin ? "" : ' tabindex="-1" aria-hidden="true"'}><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Aujourd’hui</button><button data-a="mois"`); };
   const re0 = VUES.re; VUES.re = () => { const h = re0(), on = localStorage.getItem("loginail-agenda-horaires") === "oui";
-    const l = `<div class="ligne"><div class="t">Veux-tu que ton agenda suive tes horaires ?<span>${on ? "Oui : comme sur ton site" : "Non : de 8 h à 20 h"}</span></div><button class="sw${on ? " on" : ""}" data-su="ag-hor" aria-label="Mon agenda suit mes horaires"></button></div>`;
+    const l = `<div class="ligne"><div class="t">Veux-tu que ton Planning suive tes horaires ?<span>${on ? "Oui : comme sur ton site" : "Non : de 8 h à 20 h"}</span></div><button class="sw${on ? " on" : ""}" data-su="ag-hor" aria-label="Le Planning suit mes horaires"></button></div>`;
     for (const rep of ['<div class="k">Mes réservations</div><div class="liste">', '<div class="k">Mon salon</div><div class="liste">', '<div class="k">Mes données</div><div class="liste">']) if (h.includes(rep)) return h.replace(rep, rep + l);
     return h; };
   document.addEventListener("click", async e => { const t = e.target; if (!t.closest) return;
     if (t.closest('[data-su="auj"]')) { e.stopPropagation(); e.preventDefault(); const d = auj(); if (window.__agRevient && window.__agRevient(d)) return; S.jour = d; S.lundi = plusJours(d, -((d.getDay() + 6) % 7)); await chargeSemaine(); rendu(); return; }
-    if (t.closest('[data-su="ag-hor"]')) { e.stopPropagation(); e.preventDefault(); const on = localStorage.getItem("loginail-agenda-horaires") === "oui"; localStorage.setItem("loginail-agenda-horaires", on ? "non" : "oui"); rendu(); dit(on ? "L’agenda va de 8 h à 20 h" : "L’agenda suit tes horaires"); } }, true);
+    if (t.closest('[data-su="ag-hor"]')) { e.stopPropagation(); e.preventDefault(); const on = localStorage.getItem("loginail-agenda-horaires") === "oui"; localStorage.setItem("loginail-agenda-horaires", on ? "non" : "oui"); rendu(); dit(on ? "Ton Planning va de 8 h à 20 h" : "Ton Planning suit tes horaires"); } }, true);
 })();
 
 /* ===== 13/11 (Marie, essai iPhone 3) : heures bien centrées · cliente qu'on retrouve en tapant la 1re lettre · accueil : 5 rendez-vous puis « voir les autres »,

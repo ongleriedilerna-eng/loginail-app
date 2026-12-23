@@ -379,7 +379,7 @@ ${CL} .dt-li>div{padding:10px 14px 10px 16px!important;gap:12px!important}
       /* 19/12 nuit (Marie : « pourquoi Importer ? », « mes contacts et un fichier, j'ai l'impression que c'est pareil ») : depuis les premiers pas, « Ajouter mes clientes »,
          « contacts » dit ce qui va se passer (l'iPhone les envoie en un fichier depuis l'app Contacts) */
       const pp = !!b.closest(".ppg");
-      ouvre(`<div class="v9s eg-imp"><div class="v9s-tete"><h3>${pp ? "Ajouter mes clientes" : "Importer mes clientes"}</h3><p>Elles arrivent dans Clientes</p></div><div class="v9a-liste">`
+      ouvre(`<div class="v9s eg-imp"><div class="v9s-tete"><h3>${pp ? "Ajouter mes clientes" : "Importer mes clientes"}</h3><p>Elles arrivent dans Clientèle</p></div><div class="v9a-liste">`
         + ligneImp("contacts", "tel", "Depuis mes contacts", "Ton iPhone les envoie en 3 gestes") + ligneImp("fichier", "doc", "Depuis un fichier", "Planity, Excel ou autre") + `</div></div>`);
       return;
     }

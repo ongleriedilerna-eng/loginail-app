@@ -73,7 +73,7 @@
   function feuille() {
     const b = courant(); if (!b) return;
     const dit2 = (d, p) => `${duree(+d || 60)} · ${prixDe(p) == null ? "sans prix" : euros(prixDe(p))}`;
-    ouvre(`<h3>Une seule liste</h3><div class="sous">Pour chacune, touche ce qui est juste. Ça vaudra pour ton agenda et pour ton site.</div>
+    ouvre(`<h3>Une seule liste</h3><div class="sous">Pour chacune, touche ce qui est juste. Ça vaudra pour ton Planning et pour ton site.</div>
       ${ecarts(b).diff.map(({ t, i }) => { const p = i >= 0 ? b.prestations[i] : null;
         return `<div class="lu-c" data-id="${esc(t.id)}"><div class="lu-n">${esc(nomDe(p ? p.nom : t.nom))}${p && nomDe(p.nom) !== nomDe(t.nom) ? `<small>Avant : ${esc(nomDe(t.nom))}</small>` : ""}</div><div class="lu-ch">
           <button class="on" data-lu="choix" data-v="site" aria-pressed="true"><small>${p ? "Sur ton site" : "Pas sur ton site"}</small>${p ? dit2(p.duree, p.prix) : "Ne pas l’ajouter"}</button>

@@ -49,6 +49,9 @@
   const gene = () => { const b = E.querySelector('.vue.on[data-p="acc"] .sv-acc .sv-go'), n = document.querySelector("nav.ong"); if (!b || !n) return false;
     const k = (E.offsetHeight && E.getBoundingClientRect().height / E.offsetHeight) || 1, r = b.getBoundingClientRect(), bas = n.getBoundingClientRect().top; return r.height > 0 && r.bottom > bas - 84 * k && r.top < bas; };
 
+  /* 23/12 (tour « plus intuitive », Marie : « ok ») : le premier jour, son Accueil lui proposait DEUX choses à la fois : la carte « Faire le tour » en haut
+     et cette bulle en bas. Une seule : tant que la carte du tour est là (la-suite.js), la bulle attend. Tour fait ou carte fermée : elle arrive. */
+  const tourLa = () => !!E.querySelector('.vue.on[data-p="acc"] [data-ls-carte="tour"]');
   let bulle = null;
   /* 22/12 (Marie : sur l'ordinateur, la bulle passait SOUS la barre et dépassait du téléphone) : la bulle se range DANS l'écran de l'appli
      (plus dans la fenêtre), et la mesure se fait à l'échelle de cet écran, qui est rétréci quand le téléphone est dessiné sur un ordinateur. */
@@ -67,7 +70,7 @@
   /* après chaque changement d'écran : la bulle sur l'Accueil seulement ; Nuancier refermé avec une couleur choisie = fini */
   const suit = () => {
     if (!E.classList.contains("fe") && E.classList.contains("c1-coul")) { E.classList.remove("c1-coul"); if (actif && choisi()) return fini(); }
-    if (!actif) return; if (surAccueil() && !gene()) { if (!bulle) montre(); else place(); } else cache(surAccueil()); };
+    if (!actif) return; if (surAccueil() && !gene() && !tourLa()) { if (!bulle) montre(); else place(); } else cache(surAccueil()); };
   let arret = 0; const defile = () => { if (!actif || !E.querySelector(".sv-acc")) return; if (bulle && gene()) suit(); clearTimeout(arret); arret = setTimeout(suit, 160); };   /* elle s'efface tout de suite, et ne revient qu'une fois le défilement arrêté */
 
   if (typeof E !== "undefined" && E) {

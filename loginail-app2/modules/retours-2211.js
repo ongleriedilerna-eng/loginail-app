@@ -80,7 +80,7 @@
       mes.after(suit);
       if (false) {   /* 07/12 : « Heures de mon agenda » enlevée (Marie) */
         const [de, a] = heuresAgenda();
-        suit.insertAdjacentHTML("afterend", `<div class="ligne ag-h"><div class="t">Mes heures à moi<span>Ton site ne change pas</span></div><div class="ag-sel"><select data-ag="de" aria-label="Début de mon agenda">${options(5, 12, de)}</select>à<select data-ag="a" aria-label="Fin de mon agenda">${options(14, 23, a)}</select></div></div>`);
+        suit.insertAdjacentHTML("afterend", `<div class="ligne ag-h"><div class="t">Mes heures à moi<span>Ton site ne change pas</span></div><div class="ag-sel"><select data-ag="de" aria-label="Début de mon Planning">${options(5, 12, de)}</select>à<select data-ag="a" aria-label="Fin de mon Planning">${options(14, 23, a)}</select></div></div>`);
       }
     }
     return f.innerHTML;
@@ -94,7 +94,7 @@
     if (!e.target.matches || !e.target.matches("[data-ag]")) return;
     const z = e.target.closest(".ag-h"), de = z.querySelector('[data-ag="de"]').value, a = z.querySelector('[data-ag="a"]').value;
     localStorage.setItem("loginail-agenda-heures", de + "-" + a);
-    rendu(); dit(`Ton agenda va de ${de} h à ${a} h`);
+    rendu(); dit(`Ton Planning va de ${de} h à ${a} h`);
   });
 
   /* ---------- 5 + 6 · Nouveau rendez-vous ---------- */

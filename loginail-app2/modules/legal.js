@@ -86,7 +86,7 @@
   MSF["ms-retard"]=()=>{const r=regles(lit());return croix+`<h3>Retard</h3><div class="sous">Le retard que tu acceptes, montré avant chaque réservation</div>
     <div class="lab" style="margin-top:12px">Retard accepté</div>${choixRetard(r.retard)}${ENR}`};
   /* 16/12 (D313, Marie : « je veux pouvoir modifier le message […] imagine la personne, je la tutoie ») : le message tout prêt (message-frais.js).
-     « Vous » ou « Tu » ; texte libre ; les mots entre crochets se remplissent seuls. Vide = le message de Loginail.
+     « Vous » ou « Tu » ; texte libre ; les mots entre accolades se remplissent seuls. Vide = le message de Loginail.
      16/12 (D316) : deux messages, selon la page : « quand tu gardes son acompte » (allumé) ou « quand tu comptes des frais » (éteint). */
   const BASE=sorte=>(sorte==="acompte"?window.__msgAcompteBase:window.__msgFraisBase)||{Vous:"",Tu:""};
   const CLE={frais:"msgAnnul",acompte:"msgAcompte"};
@@ -97,7 +97,7 @@
     <div class="sous" style="text-align:left;margin:0 0 8px;font-size:11.5px">Il t’est proposé tout prêt : tu peux encore le changer avant de l’envoyer.</div>
     ${puces("tutoie",["Vous","Tu"],tu)}
     <textarea class="msg" data-lg-msg data-sorte="${sorte}" style="height:150px;margin-top:8px;font-size:16px;line-height:1.4">${esc(t)}</textarea>
-    <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px" data-lg-msga>${sorte==="acompte"?"[prénom], [jour et heure], [acompte], [délai] et [salon] se remplissent tout seuls.":"[prénom], [jour et heure], [frais], [délai] et [salon] se remplissent tout seuls. Pour être payée tout de suite, ajoute ton lien de paiement (PayPal, Wero, Lydia…)."}</div>
+    <div class="sous" style="text-align:left;margin-top:6px;font-size:11.5px" data-lg-msga>${sorte==="acompte"?"{prénom}, {jour et heure}, {acompte}, {délai} et {salon} se remplissent tout seuls.":"{prénom}, {jour et heure}, {frais}, {délai} et {salon} se remplissent tout seuls. Pour être payée tout de suite, ajoute ton lien de paiement (PayPal, Wero, Lydia…)."}</div>
     <button type="button" class="chip" data-lg-rem style="margin-top:8px">Remettre le message de base</button></div>`};
   /* 22/12 (D402, Marie : « Oui, on la garde » ; maquette site/idees/garantie-2212) : « En réservant, ta cliente donne » : un acompte, sa carte en garantie, ou rien.
      Rangé dans regles : acompte (comme avant), protege = "acompte" | "garantie" | "rien", garantie = "50 %" ou "25 €". Vieux réglages : acompte éteint = « Rien ». */
@@ -134,7 +134,7 @@
       fc._msg=fc._msg||{};fc._msg[ta.dataset.sorte]=ta.value;ta.dataset.sorte=s;
       ta.value=fc._msg[s]!=null?fc._msg[s]:(String(r[CLE[s]]||"").trim()||BASE(s)[tu]);
       const t=fc.querySelector("[data-lg-msgt]");if(t)t.textContent=s==="acompte"?"Ton message quand tu gardes son acompte":"Ton message quand tu comptes des frais";
-      const a=fc.querySelector("[data-lg-msga]");if(a)a.textContent=s==="acompte"?"[prénom], [jour et heure], [acompte], [délai] et [salon] se remplissent tout seuls.":"[prénom], [jour et heure], [frais], [délai] et [salon] se remplissent tout seuls. Pour être payée tout de suite, ajoute ton lien de paiement (PayPal, Wero, Lydia…)."}}};
+      const a=fc.querySelector("[data-lg-msga]");if(a)a.textContent=s==="acompte"?"{prénom}, {jour et heure}, {acompte}, {délai} et {salon} se remplissent tout seuls.":"{prénom}, {jour et heure}, {frais}, {délai} et {salon} se remplissent tout seuls. Pour être payée tout de suite, ajoute ton lien de paiement (PayPal, Wero, Lydia…)."}}};
   if(!document.getElementById("lg-dit-css")){const st=document.createElement("style");st.id="lg-dit-css";st.textContent=`.lg-dit{margin-top:12px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--n9-bleu,#2F4C7A) 9%,#fff);font-size:13.5px;line-height:1.4;color:var(--n9-bleu,#2F4C7A);text-align:left}.lg-dit b{font-weight:600}`;document.head.appendChild(st)}
   MSF["ms-acannul"]=()=>{const r=regles(lit()),mode=modeDe(r),on=mode==="acompte",fr=fraisSans(r),gar=String(r.garantie||"50 %");
     return croix+`<h3>Acompte et annulation</h3><div class="sous">Montré avant chaque réservation</div>

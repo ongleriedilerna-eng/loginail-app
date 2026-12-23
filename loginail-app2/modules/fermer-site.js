@@ -85,6 +85,9 @@
       if (error) ({ error } = await sb.from("rendez_vous").update({ statut: "annule" }).in("id", ids));   /* si l'effacement est refusé : on l'annule */
       if (error) { console.error(error); btn.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
     }
+    /* 23/12 (vu en essayant le tour) : la grande liste (S.tous) n'était relue qu'après le dessin : le jour restait écrit « Fermé » jusqu'au prochain
+       changement d'écran. On retire tout de suite les blocs effacés. */
+    if (ids.length && Array.isArray(S.tous)) S.tous = S.tous.filter(r => !ids.includes(r.id));
     document.dispatchEvent(new CustomEvent("loginail-rouvre", { detail: { jour: debutJ(d) } }));   /* 18/12 : un férié rouvert ne se referme plus tout seul (feries-fermes.js) */
     await recharge(`${court(d)} rouvert sur ton site ✓`);
   }
@@ -107,6 +110,10 @@
     else return;
     if (isNaN(d) || debutJ(d) < debutJ(new Date())) return;   /* un jour passé : le geste d'avant */
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    /* 23/12 (tour « plus intuitive », Marie : « ok ») : en vue Jour, le chiffre du jour ouvrait UNE fenêtre (« Fermer ce jour sur mon site ») et le mot
+       « Ouvert », à droite de la date, une AUTRE (« Fermer ma journée », D351) pour la même chose. Une seule : le chiffre ouvre celle du mot.
+       Jour déjà fermé par un bloc « Fermé » : le mot ouvre déjà la fenêtre d'ici (fix-planning.js), rien ne change. 3 jours et Semaine : rien ne change. */
+    if (sj) { const mot = E.querySelector('.vue.on[data-p="ag"] .x-et[data-jc="rond"]'); if (mot) return mot.click(); }
     feuille(d).catch(x => { console.error(x); dit("Oups, ça n’a pas marché. Réessaie."); });
   }, true);
 

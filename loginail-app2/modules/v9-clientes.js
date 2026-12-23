@@ -274,7 +274,7 @@ html.v9 body #E .vue[data-p="re"] .v9-compte{margin-top:0!important}
     chargeQ(q).then(r => { DP.cache[q] = r; DP.nVu[q] = r.n || 0; if (j === DP.jeton) dessineStory();
       /* 05/12 : l'autre (semaine ↔ mois) se prépare tout de suite, pour qu'elle s'affiche d'un coup quand elle touche */
       if (typeof window.__dispoImage === "function") { const o = q === "mois" ? "sem" : "mois"; setTimeout(() => { window.__dispoImage(o, DP.nVu[o] != null ? DP.nVu[o] : o === "mois" ? moisN() : 0).catch(() => {}); }, 300); } })
-      .catch(e => { console.error(e); if (j !== DP.jeton) return; const st0 = E.querySelector(".fc .v9dp .st-j"); if (st0 && !DP.cache[q]) { st0.classList.remove("charge"); st0.innerHTML = "<p>Je n’arrive pas à lire ton agenda. Vérifie ta connexion.</p>"; } });
+      .catch(e => { console.error(e); if (j !== DP.jeton) return; const st0 = E.querySelector(".fc .v9dp .st-j"); if (st0 && !DP.cache[q]) { st0.classList.remove("charge"); st0.innerHTML = "<p>Je n’arrive pas à lire ton Planning. Vérifie ta connexion.</p>"; } });
   }
   function ouvreDispos() {
     const u = lien().replace(/^https?:\/\//, "");

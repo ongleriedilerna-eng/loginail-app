@@ -267,7 +267,7 @@
         ${ligneChoix("an", `À l’année<span class="pw-eco">−15 %</span>`, "Soit 42,50 € par mois")}
       </div>
       <div class="pw-inc">${CINQ}</div>
-      <p class="pw-pose">L’agenda, tes clientes et ta caisse restent gratuits.</p>
+      <p class="pw-pose">Le Planning, tes clientes et ta caisse restent gratuits.</p>
       <div class="pw-esp"></div>
       <button class="pw-achat" data-pro-achat>${essai ? "Essayer 7 jours gratuits" : "M’abonner"}</button>
       <div class="pw-legal">${essai ? `7 jours gratuits pour un 1er abonnement, puis ${esc(prix(k))} ${parQuoi(k)}.` : `${esc(prix(k))} ${parQuoi(k)}.`} L’abonnement se renouvelle tout seul ${periode}, sauf si tu l’arrêtes au moins 24 h avant la fin de la période en cours, dans les réglages de ton iPhone (ton nom, puis Abonnements). Le paiement est prélevé sur ton compte Apple.<br><a data-a="lien3">Conditions</a> <a data-a="lien2">Confidentialité</a></div>

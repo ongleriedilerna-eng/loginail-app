@@ -231,7 +231,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   let G = null;   /* { z, n } */
   const sig = i => JSON.stringify([liste(i), fait(i)]);
   function page(i) {
-    if (i === FIN) return `<div class="ppg-p fin" data-i="${FIN}"><div class="ppg-c"><div class="ppg-ico">${SV(IC.coche, 38, 2.2)}</div><h2>À toi de jouer, patronne.</h2><p>On te laisse gérer ton salon.<span class="ppg-ligne">Acompte, rappels, fidélité : le reste se règle dans <b>Réglages</b>, quand tu veux.</span></p>${window.__stripeQuoi ? __stripeQuoi.lien("Les acomptes, comment ça marche ?") : ""}</div><div class="ppg-b"><button class="ppg-g" data-ppg="fini">C’est parti</button><button class="ppg-2" data-ppg="reglages">Voir mes réglages</button></div></div>`;
+    if (i === FIN) return `<div class="ppg-p fin" data-i="${FIN}"><div class="ppg-c"><div class="ppg-ico">${SV(IC.coche, 38, 2.2)}</div><h2>À toi de jouer, patronne.</h2><p>On te laisse gérer ton salon.<span class="ppg-ligne">Rappels, fidélité, caisse : le reste se règle dans <b>Réglages</b>, quand tu veux.</span></p>${window.__stripeQuoi ? __stripeQuoi.lien("Les acomptes, comment ça marche ?") : ""}</div><div class="ppg-b"><button class="ppg-g" data-ppg="fini">C’est parti</button><button class="ppg-2" data-ppg="reglages">Voir mes réglages</button></div></div>`;
     const e = ETAPES[i], L = liste(i), ok = fait(i) && (L.length || e.k === "pr");
     /* 21/12 (D384, Marie : « on a l'impression qu'on n'est plus là ») : pas encore fait = on lui parle (voix, dit) ; elle vient d'ajouter = on lui répond (bravo) ; passé sans rien = le titre simple */
     const [T1, T2] = ok && L.length && e.bravo ? e.bravo : ok || (fait(i) && e.pas) ? [e.titre, e.phrase] : [e.voix || e.titre, e.dit || e.phrase];

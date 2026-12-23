@@ -2,19 +2,20 @@
    Annulation tardive « à sa demande » → « Oui, 25 € de frais » (frais-annul.js) → la bulle du bas « Prévenir Léa ? » montre le message déjà écrit,
    que la pro peut changer en le touchant. « Envoyer par SMS » ouvre Messages, « Envoyer par e-mail » ouvre son appli de mail ; sans numéro ni e-mail,
    « Copier le message » (à coller sur Instagram). Rien ne part tout seul : c'est toujours la pro qui touche Envoyer (comme prevenir-sms.js).
-   Son message de base est dans Réglages › Annulation (legal.js) : « Vous » ou « Tu », texte libre ; [prénom], [jour et heure], [frais], [délai], [salon]
+   Son message de base est dans Réglages › Annulation (legal.js) : « Vous » ou « Tu », texte libre ; {prénom}, {jour et heure}, {frais}, {délai}, {salon}
+   23/12 (tour « plus intuitive ») : les mots s'écrivent entre accolades, {prénom}, comme dans les autres messages de l'appli ; les crochets d'un message déjà écrit marchent toujours.
    se remplissent seuls. Aux clientes : « vous » par défaut (D67).
    Le lien de paiement : c'est la pro qui colle le sien dans son message (PayPal, Wero…), Loginail n'en crée pas (Marie, 16/12). */
 (function () {
   const BASE = {
-    Vous: "Bonjour [prénom], votre rendez-vous [jour et heure] chez [salon] est bien annulé. Comme indiqué à la réservation, une annulation moins de [délai] avant entraîne [frais] de frais, à régler lors de votre prochain rendez-vous. Merci de votre compréhension.",
-    Tu: "Coucou [prénom], ton rendez-vous [jour et heure] chez [salon] est bien annulé. Comme je te l’avais dit, une annulation moins de [délai] avant, c’est [frais] de frais, à régler à ton prochain rendez-vous. Merci !"
+    Vous: "Bonjour {prénom}, votre rendez-vous {jour et heure} chez {salon} est bien annulé. Comme indiqué à la réservation, une annulation moins de {délai} avant entraîne {frais} de frais, à régler lors de votre prochain rendez-vous. Merci de votre compréhension.",
+    Tu: "Coucou {prénom}, ton rendez-vous {jour et heure} chez {salon} est bien annulé. Comme je te l’avais dit, une annulation moins de {délai} avant, c’est {frais} de frais, à régler à ton prochain rendez-vous. Merci !"
   };
   window.__msgFraisBase = BASE;
   /* 16/12 (D316) : acompte payé puis annulation trop tard : pas de frais en plus, « votre acompte est conservé » (Réglages › Acompte et annulation) */
   const BASE_AC = {
-    Vous: "Bonjour [prénom], votre rendez-vous [jour et heure] chez [salon] est bien annulé. Comme indiqué à la réservation, une annulation moins de [délai] avant ne permet pas de récupérer l’acompte : votre acompte de [acompte] est conservé. Merci de votre compréhension.",
-    Tu: "Coucou [prénom], ton rendez-vous [jour et heure] chez [salon] est bien annulé. Comme je te l’avais dit, une annulation moins de [délai] avant, l’acompte n’est pas rendu : je garde ton acompte de [acompte]. Merci !"
+    Vous: "Bonjour {prénom}, votre rendez-vous {jour et heure} chez {salon} est bien annulé. Comme indiqué à la réservation, une annulation moins de {délai} avant ne permet pas de récupérer l’acompte : votre acompte de {acompte} est conservé. Merci de votre compréhension.",
+    Tu: "Coucou {prénom}, ton rendez-vous {jour et heure} chez {salon} est bien annulé. Comme je te l’avais dit, une annulation moins de {délai} avant, l’acompte n’est pas rendu : je garde ton acompte de {acompte}. Merci !"
   };
   window.__msgAcompteBase = BASE_AC;
   const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -28,13 +29,13 @@
     const R = regles(), tu = R.tutoie === "Tu" ? "Tu" : "Vous", ac = +f.ac > 0 && !(+f.m > 0);
     /* acompte gardé, rien en plus : le message « acompte conservé » ; acompte gardé + une différence : le message des frais + une phrase sur l'acompte */
     let t = ac ? (String(R.msgAcompte || "").trim() || BASE_AC[tu]) : (String(R.msgAnnul || "").trim() || BASE[tu]);
-    if (+f.ac > 0 && !ac && !/\[acompte\]/.test(t)) t += tu === "Tu" ? " Je garde aussi ton acompte de [acompte]." : " Votre acompte de [acompte] est aussi conservé.";
+    if (+f.ac > 0 && !ac && !/[\[{]acompte[\]}]/.test(t)) t += tu === "Tu" ? " Je garde aussi ton acompte de {acompte}." : " Votre acompte de {acompte} est aussi conservé.";
     const d = new Date(r.debut), p = String(c.prenom || "").trim(), salon = String((S.profil && S.profil.nom_salon) || "").trim();
     const j0 = new Date(); j0.setHours(0, 0, 0, 0); const ec = Math.round((new Date(d).setHours(0, 0, 0, 0) - j0) / 864e5);
     const jour = (ec === 0 ? "d’aujourd’hui" : ec === 1 ? "de demain" : "du " + d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })) + " à " + heure(d);
-    return t.replace(/\s*\[prénom\]/g, p ? " " + p : "").replace(/^\s+/, "")
-      .replace(/\s*chez \[salon\]/g, salon ? " chez " + salon : "").replace(/\[salon\]/g, salon)
-      .replace(/\[jour et heure\]/g, jour).replace(/\[frais\]/g, f.eu || "").replace(/\[acompte\]/g, f.acEu || "").replace(/\[délai\]/g, f.delai);
+    return t.replace(/\s*[\[{]prénom[\]}]/g, p ? " " + p : "").replace(/^\s+/, "")
+      .replace(/\s*chez [\[{]salon[\]}]/g, salon ? " chez " + salon : "").replace(/[\[{]salon[\]}]/g, salon)
+      .replace(/[\[{]jour et heure[\]}]/g, jour).replace(/[\[{]frais[\]}]/g, f.eu || "").replace(/[\[{]acompte[\]}]/g, f.acEu || "").replace(/[\[{]délai[\]}]/g, f.delai);
   };
 
   const st = document.createElement("style");

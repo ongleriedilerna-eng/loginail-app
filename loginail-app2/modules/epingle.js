@@ -113,7 +113,7 @@
 
   const retire = () => document.querySelectorAll(".ep-voile,.ep-menu").forEach(x => x.remove());
   const ferme = () => { retire(); racine.classList.remove("ep-appui"); };
-  function menu(el) { retire(); const id = el.dataset.cli, c = S.clientes.find(x => x.id === id); if (!c) return; const on = lit().includes(id), r = el.getBoundingClientRect();
+  function menu(el) { sait(); retire(); const id = el.dataset.cli, c = S.clientes.find(x => x.id === id); if (!c) return; const on = lit().includes(id), r = el.getBoundingClientRect();
     document.body.insertAdjacentHTML("beforeend", `<div class="ep-voile"></div><div class="ep-menu" role="menu"><div class="ep-nom">${esc(nomCli(c) || "Cliente")}</div>
       <button data-ep="pin" data-id="${id}">${PIN}${on ? "Désépingler" : "Épingler en haut"}</button><button data-ep="modif" data-id="${id}">${IC.crayon}Modifier</button><button data-ep="suppr" data-id="${id}" class="rouge">${IC.poubelle}Supprimer</button></div>`);
     const m = document.querySelector(".ep-menu"), h = m.offsetHeight, bas = r.bottom + 8 + h < innerHeight - 90;
@@ -124,4 +124,43 @@
     if (k === "pin") { const l = lit(), on = l.includes(id); if (!on && l.length >= MAX) return dit(MAX + " épingles au plus : enlèves-en une d’abord"); change(id, !on); rendu(); dit(on ? "Cliente désépinglée" : "Épinglée en haut de ta liste ✓"); }
     else if (k === "modif" || k === "suppr") { feuilleCliente(id); setTimeout(() => { const m = document.querySelector('.fc [data-fi="modifier"]'); if (m) m.click();
       if (k === "suppr") setTimeout(() => { const s = document.querySelector('.fc [data-sup="1"]'); if (s) s.click(); }, 80); }, 60); } }, true);
+
+  /* 3 · 23/12 (tour « plus intuitive », Marie : « ok ») : le geste se montre UNE fois
+     Rien n'annonçait l'appui long. La 1re fois qu'elle ouvre Clientèle avec au moins 6 fiches et aucune épinglée : un doigt se pose sur la 1re ligne
+     (elle s'enfonce comme sous son doigt) et une bulle dit quoi faire. Même dessin que le geste de pincer du Planning (la-suite.js, D384).
+     Au premier toucher, ça s'en va. Plus jamais ensuite, ni si elle a déjà fait l'appui long elle-même. */
+  const cleI = () => "loginail-epingle-indice-" + ((S.user && S.user.id) || "x");
+  const vuI = () => { try { return !!localStorage.getItem(cleI()); } catch (e) { return true; } };
+  function sait() { try { localStorage.setItem(cleI(), "1"); } catch (e) {} }
+  const stI = document.createElement("style");
+  stI.textContent = `#E .ep-ind{position:absolute;inset:0;z-index:300;pointer-events:none;opacity:0;transition:opacity .25s cubic-bezier(.23,1,.32,1)}
+#E .ep-ind.on{opacity:1}
+#E .ep-ind b{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(34,53,91,.2);border:2px solid rgba(34,53,91,.5);box-shadow:0 6px 16px -6px rgba(34,53,91,.5);transform:scale(1.16);transition:transform .32s cubic-bezier(.32,.72,0,1)}
+#E .ep-ind.appuie b{transform:scale(.86)}
+#E .ep-ind p{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 36px);margin:0;padding:12px 18px;border-radius:20px;background:#22355B;color:#fff;font:500 15.5px/1.3 Jost,system-ui,sans-serif;text-align:center;text-wrap:balance;box-shadow:0 14px 34px -14px rgba(20,30,50,.55)}
+@media (prefers-reduced-motion:reduce){#E .ep-ind,#E .ep-ind b{transition:none}}`;
+  document.head.appendChild(stI);
+  let IND = null;
+  const finI = () => { if (!IND) return; const i = IND; IND = null; i.t.forEach(clearTimeout); removeEventListener("pointerdown", finI, true); removeEventListener("touchstart", finI, true);
+    i.l.classList.remove("ep-tenu"); i.o.classList.remove("on"); setTimeout(() => i.o.remove(), 260); };
+  function indice() {
+    const EE = document.getElementById("E");
+    if (IND || !EE || !S.user || S.onglet !== "cl" || vuI() || lit().length) return;
+    if (EE.classList.contains("fe") || document.querySelector(".vis,.ep-menu,.ppg.on,.bvn.on")) return;   /* une fenêtre, le tour ou le mot d'accueil est devant */
+    const L = [...EE.querySelectorAll('.vue.on[data-p="cl"] .cli[data-cli]')]; if (L.length < 6) return;
+    const l = L[0], R = EE.getBoundingClientRect(), k = EE.offsetWidth ? R.width / EE.offsetWidth : 1, r = l.getBoundingClientRect();
+    const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!r.height || !t || !l.contains(t)) return;   /* la 1re ligne est bien à l'écran, rien par-dessus */
+    const x = (r.left - R.left + r.width * .5) / k, y = (r.top - R.top + r.height / 2) / k, pt = (r.bottom - R.top) / k + 16;
+    const o = document.createElement("div"); o.className = "ep-ind"; o.setAttribute("role", "status");
+    o.innerHTML = `<b style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"></b><p style="top:${pt.toFixed(1)}px">Reste appuyée sur un nom pour l’épingler en haut</p>`;
+    EE.appendChild(o); sait();
+    IND = { o, l, t: [] }; const tard = (ms, f) => IND.t.push(setTimeout(() => { if (IND && IND.o === o) f(); }, ms));
+    requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
+    const appuie = on => { o.classList.toggle("appuie", on); l.classList.toggle("ep-tenu", on); };
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) tard(4200, finI);
+    else { tard(700, () => appuie(true)); tard(1900, () => appuie(false)); tard(2800, () => appuie(true)); tard(4000, () => appuie(false)); tard(5200, finI); }
+    addEventListener("pointerdown", finI, true); addEventListener("touchstart", finI, true);   /* au premier toucher, ça s'en va : son geste passe */
+  }
+  /* elle arrive dans Clientèle : on laisse la page se poser, puis on montre */
+  addEventListener("click", e => { const b = e.target.closest && e.target.closest('nav.ong [data-go="cl"]'); if (b) setTimeout(indice, 700); });
 })();

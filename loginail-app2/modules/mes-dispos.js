@@ -329,7 +329,7 @@
     return `<div class="md-pzb" data-d="${+d}" data-a="${a}" data-z="${b - a}" aria-label="Ta pause, ${hh(a)} – ${hh(b)} : reste appuyée puis glisse pour la déplacer" style="top:${(a / 60 - H0) * H}px;height:${(b - a) / 60 * H}px"><span>Pause</span></div>`; };
   function grille() {
     /* 18/12 : plus de « Je regarde ton agenda… » sur une page vide : pendant la 1re lecture, la grille est déjà là (jours, heures), sans rien dedans (sq) */
-    if (D.etat === "erreur") return '<div class="md-vide" role="alert">Je n’arrive pas à lire ton agenda. Vérifie ta connexion.<button class="md-lien" data-md="encore">Réessayer</button></div>';
+    if (D.etat === "erreur") return '<div class="md-vide" role="alert">Je n’arrive pas à lire ton Planning. Vérifie ta connexion.<button class="md-lien" data-md="encore">Réessayer</button></div>';
     /* 14/12 (idées des vidéos : « un écran vide dit quoi faire ») : avant, seulement « Ajoute tes horaires dans Mon site » (sans bouton) */
     if (!horaires().some(ouvert)) return '<div class="md-vide">Tu n’as pas encore mis tes horaires : je ne peux pas te dire ce qu’il te reste.<button type="button" class="md-btn" data-a="ms-horaires">Mettre mes horaires</button></div>';
     if (moisV()) return grilleMois();
@@ -800,7 +800,7 @@
   }, true);
   /* sur window, avec un nom en « feuille… » : la flèche ‹ du grand agenda sait rouvrir cette petite fenêtre (fleche-retour.js) */
   window.feuilleDeplacerRdv = id => { const r = (S.rdv || []).find(y => y.id === id); if (r) deuxChoix(r); };
-  const depDe = r => ({ id: r.id, dur: Math.max(PAS, Math.round((new Date(r.fin) - new Date(r.debut)) / 6e4)) || 60, nom: nomRdv(r), titre: titreRdv(r) || (r.cliente_id ? "Rendez-vous" : "Créneau bloqué") });
+  const depDe = r => ({ id: r.id, dur: Math.max(PAS, Math.round((new Date(r.fin) - new Date(r.debut)) / 6e4)) || 60, nom: nomRdv(r), titre: titreRdv(r) || (r.cliente_id ? "Rendez-vous" : "Rendez-vous perso") });
   const ouvreAgenda = r => ouvrir(new Date(r.debut) < new Date() ? new Date() : new Date(r.debut), depDe(r));
 
   /* ---------- 16/12 (Marie : « quand on appuie sur Déplacer, il faut 2 propositions : un jour, je l'écris à la main, ou alors choisir un autre jour,
@@ -814,12 +814,12 @@
   const IC_AG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 9.8h17M8 3v3.6M16 3v3.6"/></svg>';
   function deuxChoix(r) {
     const d = new Date(r.debut), t = d.getHours() * 60 + d.getMinutes(), vj = `${d.getFullYear()}-${p2d(d.getMonth() + 1)}-${p2d(d.getDate())}`, vh = `${p2d(d.getHours())}:${p2d(d.getMinutes())}`;
-    ouvre(`<h3>${r.cliente_id ? "Déplacer le rendez-vous" : "Déplacer ce créneau"}</h3><div class="sous dq-sous">${esc(nomRdv(r))}${titreRdv(r) && r.cliente_id ? " · " + esc(titreRdv(r)) : ""}<br>prévu ${jCourt(d)} à ${hh(t)}</div>
+    ouvre(`<h3>Déplacer le rendez-vous</h3><div class="sous dq-sous">${esc(nomRdv(r))}${titreRdv(r) && r.cliente_id ? " · " + esc(titreRdv(r)) : ""}<br>prévu ${jCourt(d)} à ${hh(t)}</div>
       <div class="dq" data-v0="${vj} ${vh}">
         <div class="dq-l"><span>Quand</span><span class="dq-2"><label class="dq-chip"><b class="dq-jt">${jCourt(d)}</b><input id="dc-j" type="date" value="${vj}" aria-label="Nouveau jour"></label><label class="dq-chip"><b class="dq-ht">${hh(t)}</b><input id="dc-h" type="time" step="300" value="${vh}" aria-label="Nouvelle heure"></label></span></div>
       </div>
       <button class="btn dq-ok" data-a="decaler-ok" data-id="${r.id}" disabled>Déplacer</button>
-      ${horaires().some(ouvert) ? `<button class="btn clair dq-ag" data-dq="agenda" data-id="${r.id}">${IC_AG}<span>Choisir dans mon agenda</span></button>` : ""}`);
+      ${horaires().some(ouvert) ? `<button class="btn clair dq-ag" data-dq="agenda" data-id="${r.id}">${IC_AG}<span>Choisir dans mon Planning</span></button>` : ""}`);
   }
   /* le jour ou l'heure changés : les pastilles et le bouton le disent (« Déplacer au ven. 18 déc. à 10h ») */
   function dqMaj() {

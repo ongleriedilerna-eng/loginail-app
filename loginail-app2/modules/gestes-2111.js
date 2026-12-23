@@ -135,15 +135,21 @@
         <button class="btn" data-vc="suppr" style="margin-top:8px">Supprimer ${m.le}</button>
         ${G.length > 1 ? `<button class="lien-t" data-vc="un">Rouvrir seulement le ${JOURS[(d.getDay() + 6) % 7].toLowerCase()} ${jj(d)}</button>` : ""}<div class="vc-z"></div>`); }
     const a = new Date(r.debut), b = new Date(r.fin);
-    ouvre(`<h3>Créneau bloqué</h3><div class="sous">${JOURS[(a.getDay() + 6) % 7]} ${jj(a)} · ${hm(a)} – ${hm(b)}${r.titre && r.titre !== "Bloqué" ? " · " + esc(r.titre) : ""}</div>
+    /* 23/12 (tour « plus intuitive », Marie : « ok ») : la fiche reprend SON mot (« Dentiste ») et dit « Rendez-vous perso », comme la fenêtre où elle l'a noté.
+       Avant : « Créneau bloqué », « Débloquer ce créneau », « 12:30 – 13:30 » (trois mots pour une seule chose, et une heure écrite autrement qu'ailleurs). */
+    const nomP = nomPerso(r), jr = JOURS[(a.getDay() + 6) % 7], hrs = b - a >= 20 * 36e5 ? "toute la journée" : `${hD(a)} à ${hD(b)}`;
+    ouvre(`<h3>${nomP ? esc(nomP) : "Rendez-vous perso"}</h3><div class="sous">${nomP ? `Rendez-vous perso · ${jr.toLowerCase()} ${a.getDate()}, ${hrs}` : `${jr} ${jj(a)}, ${hrs}`}</div>
       <button class="btn clair" data-vc="modif" style="margin-top:16px">Modifier</button>
-      <button class="btn clair" data-a="decaler" data-id="${r.id}" style="margin-top:8px">Déplacer ce créneau</button>
-      <button class="btn" data-vc="suppr" style="margin-top:8px">Débloquer ce créneau</button><div class="vc-z"></div>`); };
+      <button class="btn clair" data-a="decaler" data-id="${r.id}" style="margin-top:8px">Déplacer</button>
+      <button class="btn" data-vc="suppr" style="margin-top:8px">Supprimer</button><div class="vc-z"></div>`); };
+  /* son mot à elle, s'il y en a un (« Bloqué » et « Perso » = pas de nom) ; l'heure comme partout dans l'appli : « 12 h 30 » */
+  function nomPerso(r) { const t = (r && r.titre || "").trim(); return t && !/^(Bloqué|Perso)$/.test(t) ? t : ""; }
+  function hD(d) { return d.getHours() + " h" + (d.getMinutes() ? " " + p2(d.getMinutes()) : ""); }
   /* 03/12 (Marie : « il n'y a pas marqué modifier ») : changer ce qu'elle a écrit et les heures du créneau bloqué */
   const hIn = d => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
-  const feuilleModif = () => { const r = VC.r, a = new Date(r.debut), b = new Date(r.fin), txt = r.titre && r.titre !== "Bloqué" ? r.titre : "";
+  const feuilleModif = () => { const r = VC.r, a = new Date(r.debut), b = new Date(r.fin), txt = nomPerso(r);
     const st = 'font-size:16px;width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block';
-    ouvre(`<h3>Modifier ce créneau</h3><div class="sous">${JOURS[(a.getDay() + 6) % 7]} ${jj(a)}</div>
+    ouvre(`<h3>Modifier</h3><div class="sous">Rendez-vous perso · ${JOURS[(a.getDay() + 6) % 7].toLowerCase()} ${jj(a)}</div>
       <div class="lab2">Pourquoi ? <small style="text-transform:none;letter-spacing:0;opacity:.6">facultatif</small></div><input class="champ" id="vc-n" maxlength="40" placeholder="Pause, médecin, formation…" value="${esc(txt)}" style="${st}">
       <div class="lab2">De</div><input class="champ" id="vc-de" type="time" step="300" value="${hIn(a)}" style="${st}">
       <div class="lab2">Jusqu’à</div><input class="champ" id="vc-a" type="time" step="300" value="${hIn(b)}" style="${st}">
@@ -158,7 +164,7 @@
   document.addEventListener("click", async e => { const t = e.target.closest ? e.target : null; if (!t) return;
     /* toucher un bloc fermé / bloqué (agenda, accueil) : la fiche des vacances, pas celle d'un rendez-vous */
     const el = t.closest("[data-rdv]"); if (el && !t.closest(".fc")) { const r = tous().find(x => x.id === el.dataset.rdv); if (r && !r.cliente_id) { e.stopPropagation(); e.preventDefault(); feuilleBloc(r); return; } }
-    const dc = t.closest('.fc [data-a="decaler"]'); if (dc && VC && VC.r.id === dc.dataset.id) setTimeout(() => { const h = E.querySelector(".fc h3"); if (h && /rendez-vous/.test(h.textContent)) h.textContent = "Déplacer ce créneau"; }, 30);
+    const dc = t.closest('.fc [data-a="decaler"]'); if (dc && VC && VC.r.id === dc.dataset.id) setTimeout(() => { const h = E.querySelector(".fc h3"); if (h && /créneau/.test(h.textContent)) h.textContent = "Déplacer le rendez-vous"; }, 30);
     const a = t.closest("[data-vc]"); if (!a || !VC) return; e.stopPropagation(); e.preventDefault(); const k = a.dataset.vc, m = motsDe(VC.r), G = VC.G;
     if (k === "non") { const z = E.querySelector(".fc .vc-z"); if (z) z.innerHTML = ""; return; }
     if (k === "rdv") { const j = new Date(VC.r.debut); j.setHours(0, 0, 0, 0); VC = null; return window.ouvreNouveauRdv(null, null, null, { jourChoisi: j }); }
@@ -171,13 +177,13 @@
       if (tous().some(x => x.id !== r.id && x.cliente_id && x.statut !== "annule" && new Date(x.debut) < fin && new Date(x.fin) > deb)) return dit("Il y a déjà un rendez-vous à cette heure-là");
       a.disabled = true; const ch = { titre: note || "Bloqué", debut: deb.toISOString(), fin: fin.toISOString() };
       const { error } = await sb.from("rendez_vous").update(ch).eq("id", r.id); if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
-      if (S.tous) S.tous = S.tous.map(x => x.id === r.id ? Object.assign({}, x, ch) : x); await recharge(); ferme(); rendu(); return dit("Créneau modifié ✓"); }
-    if (k === "suppr") return estFerme(VC.r) ? confirme(`Supprimer ${m.le} ?`, `${periodeTxt(G)} : ces jours redeviennent ouverts, tes clientes pourront réserver.`, "suppr-ok") : confirme("Débloquer ce créneau ?", "Tes clientes pourront de nouveau réserver à cette heure-là.", "suppr-ok");
+      if (S.tous) S.tous = S.tous.map(x => x.id === r.id ? Object.assign({}, x, ch) : x); await recharge(); ferme(); rendu(); return dit("C’est modifié ✓"); }
+    if (k === "suppr") return estFerme(VC.r) ? confirme(`Supprimer ${m.le} ?`, `${periodeTxt(G)} : ces jours redeviennent ouverts, tes clientes pourront réserver.`, "suppr-ok") : confirme("Supprimer ce rendez-vous perso ?", "Tes clientes pourront de nouveau réserver à cette heure-là.", "suppr-ok");
     if (k === "un") return confirme(`Rouvrir ce jour-là ?`, `Le reste de ${m.mon.replace(/^(mes|mon|ma) /, s => ({ "mes ": "tes ", "mon ": "ton ", "ma ": "ta " })[s])} ne bouge pas.`, "un-ok");
     if (k === "suppr-ok" || k === "un-ok") { const ids = k === "un-ok" ? [VC.r.id] : G.map(x => x.id); a.disabled = true;
       const { error } = await sb.from("rendez_vous").delete().in("id", ids); if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
       if (S.tous) S.tous = S.tous.filter(x => !ids.includes(x.id)); await recharge(); ferme(); rendu();
-      return dit(k === "un-ok" ? "Jour rouvert ✓" : estFerme(VC.r) ? (m.raison === "Vacances" ? "Vacances supprimées ✓" : "C’est rouvert ✓") : "Créneau débloqué ✓"); }
+      return dit(k === "un-ok" ? "Jour rouvert ✓" : estFerme(VC.r) ? (m.raison === "Vacances" ? "Vacances supprimées ✓" : "C’est rouvert ✓") : "Rendez-vous perso supprimé ✓"); }
     if (k === "dep-ok") { const d = E.querySelector("#vc-du").value, f = E.querySelector("#vc-au").value; if (!d || !f || f < d) return dit("Vérifie les deux dates");
       const n = Math.round((new Date(f) - new Date(d)) / 864e5) + 1; if (n > 60) return dit("60 jours au maximum");
       const jours = []; for (let i = 0; i < n; i++) { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() + i); const y = new Date(x); y.setHours(23, 59, 0, 0); jours.push({ cliente_id: null, prestation_id: null, titre: VC.r.titre, debut: x.toISOString(), fin: y.toISOString(), prix: null }); }

@@ -65,7 +65,7 @@
   let ONG="presta";   /* l'onglet ouvert ; il reste après un enregistrement */
   const ongHtml=(nB,nA)=>`<div class="cs-ong" data-cur="${ONG}" role="tablist" aria-label="Prestations ou options"><i aria-hidden="true"></i><button type="button" role="tab" data-cs-ong="presta" class="${ONG==="presta"?"on":""}" aria-selected="${ONG==="presta"}">Prestations<small>${nB}</small></button><button type="button" role="tab" data-cs-ong="plus" class="${ONG==="plus"?"on":""}" aria-selected="${ONG==="plus"}">Options<small>${nA}</small></button></div>`;
   MSF["ms-presta"]=()=>{const l=lit().prestations||[],I=l.map((p,i)=>i).filter(i=>!(l[i]&&l[i].tailleDe)),B=I.filter(i=>!LP.estPlus(l[i])),A=I.filter(i=>LP.estPlus(l[i])),deja=new Set(l.map(p=>LP.plat(p.nom)).concat(A.map(i=>(LP.pretDe(l[i].nom)||{}).nom).filter(Boolean).map(LP.plat))),prets=LP.PRETS.map((x,k)=>k).filter(k=>!deja.has(LP.plat(LP.PRETS[k].nom)));
-    return croix+`<h3>Prestations et prix</h3><div class="sous">La même liste pour ton agenda et ton site</div>${ongHtml(B.length,A.length)}
+    return croix+`<h3>Prestations et prix</h3><div class="sous">La même liste pour ton Planning et ton site</div>${ongHtml(B.length,A.length)}
     <div class="cs-sec" data-cs-sec="presta"><div class="cs-st">Prestations</div><p class="cs-sp">Ce que la cliente réserve : les poses, les déposes, les soins.</p>
     <div class="liste">${B.map(i=>ligneP(l[i],i)).join("")||'<div class="ligne"><div class="t">Aucune prestation pour l’instant</div></div>'}</div></div>
     <div class="cs-sec" data-cs-sec="plus"><div class="cs-st">Options</div><p class="cs-sp">Ce qui s’ajoute à une prestation : nail art, chrome, strass… Proposés juste après, dans « Et avec ça ? ».</p>
