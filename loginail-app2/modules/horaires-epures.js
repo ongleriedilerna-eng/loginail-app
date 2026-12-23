@@ -98,7 +98,7 @@ ${R} .he-r:not(.on) .he-t{opacity:0;visibility:hidden}
 ${R} .he-a{font:500 18.5px/24px Jost,sans-serif;color:#2F6CA8}
 ${R} .he-b{font:400 14px/18px Jost,sans-serif;color:#64718A}
 ${R} .he-b i{font-style:normal}${R} .he-r:not(.he-mi):not(.he-p) .he-b i,${R} .he-sp .he-b{display:none}
-${R} .he-t em{font-style:normal!important;font-weight:400;color:#7A879B!important;padding:0 5px}${R} .he-t .he-b em{padding:0 3px;color:inherit!important}
+${R} .he-t em{font-style:normal!important;font-weight:400;color:#7A879B!important;-webkit-text-fill-color:currentColor!important;padding:0 5px}${R} .he-t .he-b em{padding:0 3px;color:inherit!important}
 ${R} .he-q{position:relative;display:inline-block;cursor:pointer}${R} .he-q:active{opacity:.5}
 ${R} .he-q select{position:absolute;left:-6px;width:calc(100% + 12px);opacity:0;margin:0;padding:0;border:0;min-height:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
 ${R} .he-a select{bottom:0;height:33px}${R} .he-b select{top:0;height:27px}${R} .he-sp .he-a select{bottom:-10px;height:44px}
