@@ -632,9 +632,14 @@ const ficheGoogleAide = () => { const b = (S.site && brouillon()) || {}; return 
 function feuilleSalon() {
   const p = S.profil;
   /* 17/12 (Marie : « Mon salon et Le salon, c'est trop similaire ; mets Mon salon à l'intérieur de Le salon ») : UNE fenêtre « Le salon » =
-     la photo du salon en haut (modules/photos.js, PH2_BLOC) + prénom, nom du salon, ville, téléphone. */
-  ouvre(`<h3>Le salon</h3>${window.PH2_BLOC ? PH2_BLOC("salon") : ""}<div class="form" style="margin-top:12px"><label>Mon prénom<input id="s-p" value="${esc(p.prenom)}"></label><label>Nom du salon<input id="s-s" value="${esc((S.site && (brouillon() || {}).nom) || p.nom_salon)}"></label>
+     la photo du salon en haut (modules/photos.js, PH2_BLOC) + prénom, ville, téléphone, fiche Google (23/12 : le nom a sa propre ligne). */
+  ouvre(`<h3>Le salon</h3>${window.PH2_BLOC ? PH2_BLOC("salon") : ""}<div class="form" style="margin-top:12px"><label>Mon prénom<input id="s-p" value="${esc(p.prenom)}"></label>
     <label>Téléphone<input id="s-t" value="${esc(p.telephone)}" inputmode="tel"></label><label>Ville<input id="s-v" value="${esc(p.ville)}"></label><label>Fiche Google<input id="s-g" value="" placeholder="${esc(ficheGoogleAide())}" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div><button class="btn" data-a="salon-ok">Enregistrer</button>`);
+}
+/* 23/12 (Marie : « si je commence par le nom, bah le nom ») : le nom, écrit en premier sur le site, a sa ligne en premier dans Mon site (avant : dans « Le salon ») */
+const nomSalon = () => (S.site && (brouillon() || {}).nom) || (S.profil && S.profil.nom_salon) || "";
+function feuilleNomSalon() {
+  ouvre(`<h3>Nom du salon</h3><div class="sous">Tout en haut de ton site</div><div class="form" style="margin-top:12px"><label>Nom du salon<input id="s-s" value="${esc(nomSalon())}" placeholder="Nom de ton salon" autocomplete="off"></label></div><button class="btn" data-a="nom-salon-ok">Enregistrer</button>`);
 }
 function feuillePrestas() {
   if (listeUnique() && MSF["ms-presta"]) return ouvre(MSF["ms-presta"]());   /* le même écran que Mon site › Prestations et prix */
@@ -886,7 +891,7 @@ const placeDe = v => { const r = v.getBoundingClientRect(), x = r.left + Math.mi
 const remetPlace = (v, pl) => { if (!v || !pl) return; let l = pl.cle ? v.querySelector(pl.cle) : null;
   if (!l && pl.txt) l = [...v.querySelectorAll(".ligne,button,[data-a]")].find(e => (e.textContent || "").trim().slice(0, 40) === pl.txt);
   if (!l) { v.scrollTop = pl.y; return; } const d = (l.getBoundingClientRect().top - v.getBoundingClientRect().top) - pl.haut; if (Math.abs(d) > 1) v.scrollTop += d; };
-const GARDE_1 = new Set(["nouveau-ok", "cli-ok", "presta-ok", "presta-suppr", "statut", "rdv-suppr", "decaler-ok", "site-ok", "salon-ok", "caisse-sw", "avant-ok", "resa-sw", "export", "livre-dl"]);
+const GARDE_1 = new Set(["nouveau-ok", "cli-ok", "presta-ok", "presta-suppr", "statut", "rdv-suppr", "decaler-ok", "site-ok", "salon-ok", "nom-salon-ok", "caisse-sw", "avant-ok", "resa-sw", "export", "livre-dl"]);
 E.addEventListener("click", async ev => {
   const t = ev.target;
   const hr = t.closest("[data-href]"); if (hr) { if (hr.hasAttribute("data-neuf")) window.open(hr.dataset.href, "_blank", "noopener"); else location.href = hr.dataset.href; return; }
@@ -1006,6 +1011,12 @@ E.addEventListener("click", async ev => {
       const { data, error } = await sb.from("sites").upsert({ pro_id: S.user.id, slug, donnees: d, en_ligne: true, maj: new Date().toISOString() }).select().single();
       if (error) return /duplicate|unique/i.test(error.message) ? dit("Cette adresse est déjà prise") : oups(error); S.site = data; ferme(); rendu(); dit("Ton site est en ligne ✓"); }
     else if (k === "salon") feuilleSalon();
+    else if (k === "nom-salon") feuilleNomSalon();
+    else if (k === "nom-salon-ok") {   /* 23/12 : écrit EXACTEMENT comme elle le tape (20/12), dans sa fiche ET sur son site */
+      const nom = $("#s-s", E).value.trim(); if (!nom) return dit("Écris le nom de ton salon");
+      const { data, error } = await sb.from("profils").update({ nom_salon: nom }).eq("id", S.user.id).select().single(); if (error) return oups(error); S.profil = data;
+      const b = S.site && brouillon(); if (b && b.nom !== nom) { b.nom = nom; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); }
+      ferme(); rendu(); dit("C’est enregistré ✓"); }
     else if (k === "salon-ok") {
       /* 20/12 (Marie : « qu'elle puisse mettre sa page Google autre part, genre dans les réglages ») : « Fiche Google ».
          Elle colle le lien de sa fiche Google Maps → on lit sa note, son nombre d'avis et ses avis (fonction lire-fiche, comme à la création)
@@ -1024,14 +1035,14 @@ E.addEventListener("click", async ev => {
         localStorage.setItem("loginail-brouillon", JSON.stringify(bg)); pousseSite();
         await sb.from("profils").update({ place_id: g.placeId === "demo" ? null : g.placeId }).eq("id", S.user.id); if (S.profil) S.profil.place_id = g.placeId === "demo" ? null : g.placeId;   /* 23/12 : le lien d'avis suit tout de suite (fidelite.js, avis.js) */
       }
-      const v = { prenom: $("#s-p", E).value.trim() || null, nom_salon: $("#s-s", E).value.trim() || null, telephone: $("#s-t", E).value.trim() || null, ville: $("#s-v", E).value.trim() || null };
+      const v = { prenom: $("#s-p", E).value.trim() || null, telephone: $("#s-t", E).value.trim() || null, ville: $("#s-v", E).value.trim() || null };
       const avant = S.profil || {};
       const { data, error } = await sb.from("profils").update(v).eq("id", S.user.id).select().single(); if (error) return oups(error); S.profil = data;
       /* 20/12 (Marie : « dans Salon, si je l'écris en petit, il faut que ce soit petit ; si je l'écris en grand, en grand ») : ce qu'elle tape ici
          va AUSSI sur son site, EXACTEMENT comme elle l'a écrit (avant : seulement dans sa fiche, le site gardait le nom de Google, « DILERNA »).
-         Le nom : toujours ; prénom, ville, téléphone : seulement ceux qu'elle vient de changer. Le brouillon part en ligne tout seul (pousseSite). */
+         Le nom a sa fenêtre (nom-salon-ok, 23/12) ; prénom, ville, téléphone : seulement ceux qu'elle vient de changer. Le brouillon part en ligne tout seul (pousseSite). */
       const b = S.site && brouillon(); if (b) { let ch = false; const met = (k, x) => { if (x && b[k] !== x) { b[k] = x; ch = true; } };
-        met("nom", v.nom_salon); if (v.prenom !== (avant.prenom || null)) met("prenom", v.prenom);
+        if (v.prenom !== (avant.prenom || null)) met("prenom", v.prenom);
         if (v.ville !== (avant.ville || null)) met("ville", v.ville); if (v.telephone !== (avant.telephone || null)) met("telephone", v.telephone);
         if (ch) localStorage.setItem("loginail-brouillon", JSON.stringify(b)); }
       ferme(); rendu(); dit("C’est enregistré ✓"); }
