@@ -58,6 +58,28 @@ html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"]:is(:a
 html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"]::before{content:""!important;display:block!important;position:absolute!important;inset:-3px 0!important;background:none!important;box-shadow:none!important;transform:none!important;scale:1!important}
 html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"] svg{width:9px!important;height:14px!important;flex:none;opacity:.55}
 @media (prefers-reduced-motion:reduce){html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"]:is(:active,.vb-appui){transform:none!important;opacity:.6!important}}
+/* 24/12 (Marie : « une petite loupe à droite, et à côté un truc de A à Z » ; sur la ligne du titre : « c'est trop haut » ; puis « c'est trop petit » ; puis « La 1 ») :
+   sur leur propre ligne, sous le titre, à droite, sans cadre : le tri écrit en mots (22 px), puis la loupe (29 px, 48 px à toucher). Touchée, la loupe s'ouvre
+   vers la gauche sur toute la largeur (le tri lui laisse la place) ; croix : efface, puis referme. Collée en haut quand on descend, comme avant.
+   Une seule case, toujours là : le clavier s'ouvre au toucher. */
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche{margin-top:6px!important;padding-bottom:6px!important;gap:4px!important;justify-content:flex-end;pointer-events:none}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche>*{pointer-events:auto}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"]{height:48px!important;padding:0 10px!important;gap:8px!important;font-size:22px!important;background:none!important;box-shadow:none!important}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche>[data-a="tri-menu"] svg{width:12px!important;height:19px!important;opacity:.7!important}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche{order:2;position:relative;flex:0 0 48px!important;min-width:0;height:48px!important;padding:0 0 0 11px!important;border-radius:15px!important;gap:10px!important;overflow:hidden;background:#fff!important;color:var(--n9-nuit,#1C2B4B)!important;cursor:text;
+  box-shadow:0 1px 2px rgba(28,43,75,.06),0 2px 8px rgba(28,43,75,.05)!important;transition:flex-grow .32s cubic-bezier(.32,.72,0,1),background .2s ease,transform .2s cubic-bezier(.2,.8,.2,1);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche>svg{width:23px!important;height:23px!important;flex:none;stroke-width:1.9}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche>input{font-size:19px!important;opacity:0;transition:opacity .16s ease}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche>.cherche-x{opacity:0;pointer-events:none;margin-right:10px!important;flex:none}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche:not(:is(:focus-within,:has(#cherche:not(:placeholder-shown)))){background:none!important;box-shadow:none!important;margin-right:-8px!important;cursor:pointer}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche:not(:is(:focus-within,:has(#cherche:not(:placeholder-shown))))>svg{width:29px!important;height:29px!important}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche:not(:is(:focus-within,:has(#cherche:not(:placeholder-shown)))):active{transform:scale(.94);transition-duration:.32s,.2s,.1s}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche:is(:focus-within,:has(#cherche:not(:placeholder-shown))){flex-grow:1!important}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche:is(:focus-within,:has(#cherche:not(:placeholder-shown)))>input{opacity:1}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche:is(:focus-within,:has(#cherche:not(:placeholder-shown)))>.cherche-x{opacity:1;pointer-events:auto}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche:has(#cherche:not(:placeholder-shown))>[data-a="tri-menu"]{display:none!important}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche>.tris{top:58px!important}
+@media (prefers-reduced-motion:reduce){html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche{transition:none}html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche:active{transform:none!important}}
 /* pendant qu'elle tape un nom, la recherche prend toute la largeur ; le petit titre du tri a le même bord gauche que les autres */
 html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche:has(#cherche:focus)>[data-a="tri-menu"]{display:none!important}
 ${CL} .k:has(+.carte.v-liste){margin-left:4px!important;padding-left:0!important}
