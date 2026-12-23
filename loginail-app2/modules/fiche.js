@@ -60,6 +60,11 @@
      (#mod-notes : 3 « # » pour passer devant les règles v9 qui cachent « Le temps qu'il lui faut » hors de l'ancien onglet Notes). */
   st.textContent += `
 #E .fc>.fi-sw[hidden]{display:none!important}
+/* 23/12 : la fiche courte (tant que le bouton .fi-suite est là) : la suite est cachée, la fenêtre s'arrête juste sous le bouton */
+html.v9 body #E .fc:has(>.fi-suite)>:is(.ph-bloc,.ph-carte,.fi-sv,.fi-sv~*:not(.fi-suite,.fe-x,.rf-ret)){display:none!important}
+html.v9 body #E .feuille.feuille:has(>.fc>:is(.fi-suite,.fi-attend)){height:auto!important}
+html.v9 body #E .feuille.feuille:has(>.fc>:is(.fi-suite,.fi-attend)){padding-bottom:max(20px,env(safe-area-inset-bottom,0px))!important}
+html.v9 #E .fc .mn-bt.fi-suite{margin-top:14px}
 html.v9 #E .fc.v9-fc>.v9-fa{margin-bottom:6px}
 html.v9 #E .fc .mn-bt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin:10px 0 0;border:0;border-radius:23px;background:var(--n9-past,#E6F1FB);color:var(--n9-nuit,#1C2B4B);font:500 15px Jost,sans-serif;cursor:pointer;transition:transform .1s ease-out}
 html.v9 #E .fc .mn-bt:active{transform:scale(.97)}
@@ -204,6 +209,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     montre: () => { if (!E.classList.contains("fe")) return; if (MODIF && $("#mod-notes", E)) redessineMod(); else if ($(".fi-sw", E)) montre(true); } };
 
   /* ---------- la fiche ---------- */
+  let SUITE = null;   /* 23/12 : la cliente dont elle a touché « Ses poses, visites et notes » : sa fiche est ouverte en entier */
   let ID = null, ONG = "fiche", RDV = null, TOUT = false, SAISIE = null, OUV = null, RANGE = false, TOUS = false, DRAG = null, ORD = null, VUS = new Set();
   /* un nom long : l'écriture rapetisse (jusqu'à 23 px) ; s'il ne tient toujours pas, il passe sur 2 lignes plutôt que d'être coupé */
   const nomTient = () => { const n = document.querySelector(".fc .fi-nom"); if (!n) return; if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { if (n.isConnected) nomTient(); }); let t = 30; n.style.fontSize = ""; n.classList.remove("long");
@@ -216,7 +222,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     <!-- 09/12 (Marie) : plus de rond Instagram dans la fiche -->
     <button class="fi-rond" data-fi="modifier" aria-label="Modifier la fiche">${IC.crayon}</button></div></div>
     <div class="fi-sw" hidden></div>`;   /* 05/12 (D215) : plus de pilule « Fiche / Notes » ; le repère reste (voir les styles) */
-  function pageFiche(c) { if (!RDV) return `<div class="sous" style="padding:30px 0">Je cherche ses rendez-vous…</div>`;
+  function pageFiche(c) { if (!RDV) return `<div class="sous${SUITE ? "" : " fi-attend"}" style="padding:30px 0${SUITE ? "" : ";min-height:300px;box-sizing:border-box"}">Je cherche ses rendez-vous…</div>`;
     const now = new Date().toISOString(), ok = RDV.filter(r => r.statut !== "annule"), proch = ok.filter(r => r.fin >= now && r.statut === "prevu").sort((a, b) => a.debut.localeCompare(b.debut)), hist = ok.filter(r => r.fin < now || r.statut === "fini" || r.statut === "absente");
     const venues = hist.filter(r => r.statut !== "absente"), e = etatFid(venues.length + litNotes(c).fp), d = x => new Date(x), jj = x => `${JOURS3[d(x).getDay()]} ${jourCourt(x)}`;
     let h = "";
@@ -235,10 +241,19 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     /* 01/12 (D183) : la carte de fidélité « E · les ronds, en doux », la même que dans Réglages, en petit ; « Envoyer sa carte » = l'image + le texte (modules/cartes.js) */
     if (e.f.on && window.__carteFid) h += `<div class="fi-k">Sa carte de fidélité</div>${__carteFid.html({ salon: S.profil.nom_salon, n: e.f.n, fait: e.fait, cadeau: e.f.cadeau, pret: e.pret, petite: true })}
       ${c.telephone ? `<button class="cf-env" data-cf-envoie="${c.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/></svg>Envoyer sa carte à ${esc(c.prenom || "la cliente")}</button>` : ""}`;
-    h += `<div class="fi-k">Historique</div>`;
+    h += `<div class="fi-k fi-sv">Historique</div>`;
     h += hist.length ? `<div class="fi-carte">${(TOUT ? hist : hist.slice(0, 4)).map(r => `<div class="fi-lg" data-rdv="${r.id}"><div>${d(r.debut).getDate()} ${MOISC[d(r.debut).getMonth()]} ${d(r.debut).getFullYear()}<span>${esc((r.prestations && r.prestations.nom) || r.titre || "Rendez-vous")}${r.statut === "absente" ? " · absence" : ""}</span></div><em>${r.statut === "absente" ? "" : euros(r.prix)}</em></div>`).join("")}</div>${hist.length > 4 && !TOUT ? `<button class="fi-lien" data-fi="tout">Voir tout (${hist.length})</button>` : ""}`
       : `<div class="fi-carte"><div class="fi-lg"><div>Rien pour l’instant<span>Ses rendez-vous passés s’afficheront ici.</span></div></div></div>`;
-    return h + `<div id="fi-sais">${blocSais(c)}</div>`; }
+    return h + `<div id="fi-sais">${blocSais(c)}</div>` + (SUITE ? "" : BT_SUITE); }
+  /* 23/12 (Marie : « que ça s'arrête avant "aucune annulation" […] comme ça c'est plus petit ») : la fiche s'arrête à ses visites, la fenêtre prend juste
+     cette hauteur ; ses poses, ses visites et ce que je sais sont derrière ce bouton. Ouvert, ça le reste tant qu'on est sur cette cliente
+     (retour d'un rendez-vous, de « Modifier »…) ; une autre ouverture repart en petit. */
+  const BT_SUITE = `<button type="button" class="mn-bt fi-suite" data-fi="suite" aria-expanded="false">Ses poses, visites et notes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>`;
+  function ouvreSuite(b) { SUITE = ID; const f = b.closest(".feuille"), fc = b.closest(".fc"); if (!f || !fc) return;
+    const cache = [...fc.children].filter(n => !n.offsetHeight), h0 = f.getBoundingClientRect().height; b.remove(); const h1 = f.getBoundingClientRect().height;
+    if (!f.animate || calmeF.matches) return;
+    if (h1 > h0 + 1) f.animate([{ maxHeight: h0 + "px" }, { maxHeight: h1 + "px" }], { duration: 360, easing: "cubic-bezier(.32,.72,0,1)" });
+    cache.forEach(n => { if (n.offsetHeight) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" }); }); }
   /* « Ce que je sais » en petits carrés : 2 lignes de 5 (10 au plus, dans son ordre), « + » pour le reste ; Ranger = glisser */
   function blocSais(c) { let tout = carres(c); if (ORD) { const p = k => { const i = ORD.indexOf(k); return i < 0 ? 999 : i; }; tout = tout.slice().sort((x, y) => (x.libre ? 1000 : p(x.id)) - (y.libre ? 1000 : p(y.id))); }
     const vus = tout.slice(0, RANGE || TOUS ? tout.length : 10);
@@ -336,6 +351,8 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     if (MODIF) { MODIF = false; ALLER = false; if (!direct && (doigt || window.__fermeDoigt) && !RETOUR && S.clientes.some(x => x.id === ID)) { montre(); glisse(-1); } return; }
     if (!RETOUR) return; if (doigt || window.__fermeDoigt) retour(); else RETOUR = null; })
     .observe(E, { attributes: true, attributeFilter: ["class"] });
+  /* 23/12 : la fenêtre s'est vraiment fermée (pas un retour, juste au-dessus) : la prochaine fiche s'ouvre en petit */
+  new MutationObserver(() => { if (!E.classList.contains("fe")) SUITE = null; }).observe(E, { attributes: true, attributeFilter: ["class"] });
   /* 23/11 (Marie : « on cale ses rdv direct ») : depuis la fiche, « Prendre un rendez-vous » ouvre Mes dispos ;
      « Noter le RDV » ouvre le formulaire avec son nom déjà écrit (seulement si on vient bien de Mes dispos ouvert depuis sa fiche) */
   let POUR = null; const nouveau0 = feuilleNouveau;
@@ -352,7 +369,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   window.__numDirect = () => NUM;
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-a="cli-ok"]'); if (b && NUM && MODIF && b.dataset.id === NUM) NUM_OK = NUM; }, true);
   feuilleCliente = function (id) { if (id && NUM_OK === id) { NUM = null; NUM_OK = null; MODIF = false; return ferme(); }   /* « Enregistrer » : retour à l'Accueil */
-    NUM = null; NUM_OK = null; if (!id) return formulaire(id); RETOUR = null; ID = id; ONG = "fiche"; RDV = MEMO.get(id) || null; TOUT = false; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
+    NUM = null; NUM_OK = null; if (!id) return formulaire(id); RETOUR = null; ID = id; ONG = "fiche"; RDV = MEMO.get(id) || null; TOUT = false; if (SUITE !== id) SUITE = null; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
   /* 07/12 (Marie : « sur Ajouter pour le numéro, faut directement que ça ouvre le numéro de téléphone ») : les « Ajouter » du numéro
      (Accueil : « Le numéro de … », « Pense à lui demander son numéro ») ouvrent sa fiche DÉJÀ en « Modifier », le curseur dans « Téléphone », clavier ouvert.
      La case est déplacée par l'habillage (v9-ecrans.js, juste après) : on la reprend aussitôt, dans le même toucher (sinon iPhone n'ouvre pas le clavier). */
@@ -366,6 +383,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     if (k === "prdv") { if (!c || !window.mesDispos) return; POUR = c.id; window.mesDispos(true);
       const t = $(".fc .md h3", E); if (t) t.insertAdjacentHTML("afterend", `<div class="md-pour">Pour <b>${esc(titreNom(c))}</b></div>`); }
     else if (k === "tout") { TOUT = true; montre(true); }
+    else if (k === "suite") ouvreSuite(a);
     else if (k === "ouv") { OUV = OUV === a.dataset.q ? null : a.dataset.q; SAISIE = null; montre(true); }
     /* Oui / Non / un choix ; retoucher la réponse déjà choisie l'efface (= « je ne sais pas ») */
     else if (k === "rep" && c) { const q = a.dataset.q, r = a.dataset.r, o = litNotes(c), x = o.s.find(y => y.q === q);
