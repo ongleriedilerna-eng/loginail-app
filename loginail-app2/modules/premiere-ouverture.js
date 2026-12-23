@@ -863,7 +863,7 @@
        Un Personnaliser qui ne prévient pas (ancienne page gardée par le téléphone) : 2,5 s après le chargement de la page. */
     const dessine = m => { if (m.origin !== SITEO || m.source !== f.contentWindow || !m.data || m.data.loginail !== "studio-pret") return; prets = true; setTimeout(part, Math.max(0, (w.classList.contains("sv-cx") ? 950 : 700) - (Date.now() - t0))); };
     addEventListener("message", dessine);
-    f.addEventListener("load", () => { if (++n >= 2 && !prets) { prets = true; w.classList.contains("cr-at-look") || w.classList.contains("sv-cx") ? setTimeout(part, 2500) : fin(); } }); setTimeout(part, 9000); }
+    f.addEventListener("load", () => { if (++n >= 2 && !prets) { prets = true; w.classList.contains("sv-cx") ? setTimeout(part, 15000) : w.classList.contains("cr-at-look") ? setTimeout(part, 2500) : fin(); } }); setTimeout(part, w.classList.contains("sv-cx") ? 20000 : 9000); }   /* 24/12 : son site en grand (sv-cx) reste jusqu'à ce que Personnaliser soit vraiment dessiné ; avant, il partait 2,5 s après la page chargée et on voyait « Ton site arrive… » sur un écran vide */
 
   { const st = document.createElement("style"); st.textContent = `
 /* ===== 19/12 soir (D346) : son site en petit (Mon site sans site, la création en étapes) ===== */
