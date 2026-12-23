@@ -414,7 +414,7 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
       if (num) window.__fxOuvreLien(`sms:${num}?&body=${encodeURIComponent(txt)}`);
       else { try { navigator.clipboard.writeText(txt).then(() => dit("Copié ! Colle-le dans son Instagram ou son WhatsApp"), () => dit("Je n’arrive pas à copier le message")); } catch (x) { dit("Je n’arrive pas à copier le message"); } } }
     else if (k === "rep-ok") { const r = REP.r, deb = new Date(a.dataset.d), fin = new Date(+deb + (new Date(r.fin) - new Date(r.debut))); a.disabled = true;
-      const { error } = await sb.from("rendez_vous").insert({ cliente_id: r.cliente_id, prestation_id: r.prestation_id || null, titre: r.titre || titreRdv(r) || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: r.prix ?? null });
+      const { error } = await sb.from("rendez_vous").insert({ cliente_id: r.cliente_id, prestation_id: r.prestation_id || null, titre: r.titre || titreRdv(r) || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: prixSuite(r.titre || titreRdv(r), r.prix ?? null, deb) });
       if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); } await chargeSemaine(); chargeVisites(); ferme(); rendu(); dit("Rendez-vous pris ✓"); }
     else if (k === "conges" && a.dataset.j) { /* 12/12 : depuis « Fermer ce jour » (fermer-site.js) : le mois, ce jour déjà choisi */
       CG = { vue: "mois", moment: "jour", ref: a.dataset.j, sel: new Set([a.dataset.j]), touche: true }; feuilleConges(); }

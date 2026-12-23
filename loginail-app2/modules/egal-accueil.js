@@ -169,6 +169,8 @@
       /* 06/12 (Marie : « on avait dit qu'on mettait le WhatsApp directement ») : le « ? » est maintenant dans Réglages,
          la fenêtre « Besoin d'aide ? » (WhatsApp direct, sans questions) doit aussi s'y appliquer, pas seulement sur l'Accueil */
       a = E.classList.contains("fe") && (accOn() || aideT) && MIENNES.test(t) && !fc.querySelector(".v9s");
+    /* 23/12 : pendant qu'elle se ferme, elle garde son dessin (avant, il s'enlevait tout de suite : la croix sautait à gauche, les cases perdaient leur forme) */
+    if (!E.classList.contains("fe")) return;
     f.classList.toggle("eg-f", a); if (!a || fc.dataset.egVu === t + fc.childElementCount) return;
     if (t === "Réservations en ligne") cloche(fc);
     else if (t === "L’assistante Loginail" && fc.querySelector(".ai-l")) aide(fc);

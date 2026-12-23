@@ -553,7 +553,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
           c = neuves[bas]; }
         const s = l.querySelector(".ppr-p select"), p = s ? P[+s.value] : null, deb = jourDe(val(l, "j")); deb.setHours(0, minutesDe(val(l, "h")), 0, 0);
         const fin = new Date(+deb + ((p && +p.duree) || 60) * 60000);
-        R.push({ cliente_id: c.id, prestation_id: (p && p.id) || null, titre: (p && p.nom) || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: p ? p.prix ?? null : null });
+        R.push({ cliente_id: c.id, prestation_id: (p && p.id) || null, titre: (p && p.nom) || null, debut: deb.toISOString(), fin: fin.toISOString(), prix: p ? prixSuite(p.nom, p.prix ?? null, deb) : null });
       }
       const { error } = await sb.from("rendez_vous").insert(R); if (error) throw error;
       ferme(); dit(R.length > 1 ? `${R.length} rendez-vous ajoutés ✓` : "Rendez-vous ajouté ✓");

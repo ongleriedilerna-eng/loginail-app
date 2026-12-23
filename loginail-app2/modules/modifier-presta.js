@@ -5,7 +5,7 @@
    Le choix passe toujours par data-rvp (rdv.js) : prix, durée et Enregistrer ne changent pas. */
 (function () {
   const LP = window.LOGI_PRESTA; if (!LP || !LP.estPlus || typeof prestasDispo !== "function") return;
-  const P = () => prestasDispo(), px = p => p.prix == null || p.prix === "" ? "" : euros(+p.prix), dur = p => duree(p.duree || 60);
+  const P = () => prestasDispo(window.__rvEnCours ? __rvEnCours() : null), px = p => p.prix == null || p.prix === "" ? "" : euros(+p.prix), dur = p => duree(p.duree || 60);
   const st = document.createElement("style");
   st.textContent = `
 #E .fc .mp{margin:10px 0 0;text-align:left}

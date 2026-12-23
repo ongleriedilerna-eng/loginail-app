@@ -297,11 +297,37 @@ async function chargeSemaine() {
 const prixDe = v => { if (v == null || String(v).trim() === "") return null; const n = +String(v).replace(",", "."); return isNaN(n) ? null : n; };   /* vide = sans prix, jamais 0 € */
 const listeUnique = () => !!(S.site && S.site.donnees && S.site.donnees.nom);
 const prestasDuSite = () => { if (!listeUnique()) return []; const b = brouillon(); return (b && b.nom ? b : S.site.donnees).prestations || []; };
-const prestasDispo = () => { const l = prestasDuSite();
-  if (!listeUnique()) return S.prestations.map(p => ({ id: p.id, nom: p.nom, duree: p.duree_min, prix: prixDe(p.prix) }));
+/* 23/12 (Marie : « Oui, code-le ») : les tarifs préparés à l'avance (tarifs-janvier.js). Une prestation garde « prix » (celui d'aujourd'hui) et
+   prixLe = { le: "2027-01-01", prix: 60 }. Le prix suit la DATE DU RENDEZ-VOUS (comme le serveur, sql/87) :
+   prestasDispo() = les prix d'aujourd'hui ; prestasDispo(date) = ceux de ce jour-là ; prestasDispo(rendez-vous) = ceux de son jour, mais un
+   rendez-vous déjà pris à l'ancien prix le garde pour ce qu'il a déjà. */
+const _fmtJour = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" });
+const jourParis = d => _fmtJour.format(d == null ? new Date() : new Date(d));
+const prixAuJour = (p, jour) => { const x = p && p.prixLe, n = x && x.le && x.le <= jour ? prixDe(x.prix) : null; return prixDe(p.prix) == null ? null : n == null ? prixDe(p.prix) : n; };
+/* sans site : la même chose, rangée dans la table prestations (colonnes prix_le, prix_apres, prix_avant) */
+const deTable = p => ({ nom: p.nom, prix: p.prix, prixLe: p.prix_le ? { le: p.prix_le, prix: p.prix_apres } : undefined, prixAvant: p.prix_avant != null ? { prix: p.prix_avant } : undefined });
+/* « Pose + Strass ×3 » → la somme avec prix(p) ; null si un nom n'est pas dans la liste, ou si rien n'a de prix */
+const sommeTitre = (titre, l, prix) => { let s = 0, vu = false;
+  for (const t of String(titre || "").split(" + ").map(x => x.trim()).filter(Boolean)) { let p = l.find(x => x.nom === t), n = 1;
+    if (!p) { const m = t.match(/^(.*?)\s*×\s*(\d+)$/); if (m) { p = l.find(x => x.nom === m[1]); n = +m[2] || 1; } } if (!p) return null;
+    const v = prix(p); if (v != null) { s += v * n; vu = true; } }
+  return vu ? Math.round(s * 100) / 100 : null; };
+/* le prix à noter pour un rendez-vous pris aujourd'hui : s'il est au tarif d'aujourd'hui, il passe à celui de son jour ; un prix à part ne bouge pas.
+   En janvier, reprendre un rendez-vous de décembre (encore à l'ancien prix, prixAvant) donne aussi le nouveau. */
+const ancienPrix = p => prixDe(p.prixLe ? p.prix : p.prixAvant ? p.prixAvant.prix : p.prix);
+const prixSuite = (titre, prix, deb) => { const l = prestasDispo(), v = prixDe(prix); if (v == null || !l.some(p => p.prixLe || p.prixAvant)) return prix;
+  if (sommeTitre(titre, l, p => p.prix) !== v && sommeTitre(titre, l, ancienPrix) !== v) return prix; const j = jourParis(deb), n = sommeTitre(titre, l, p => prixAuJour(p, j)); return n == null ? prix : n; };
+const prestasDispo = quand => { const l = prestasDuSite(), r = quand && quand.debut ? quand : null, auj = jourParis(); let jour = null, garde = null;
+  const prixP = p => { if (!p.prixLe && !(r && p.prixAvant)) return prixDe(p.prix); if (jour == null) { jour = quand ? jourParis(r ? r.debut : quand) : auj;
+      const L = listeUnique() ? l : S.prestations.map(deTable), t = r && (r._d109 ? r._d109.titre : r.titre), px = r && prixDe(r._d109 ? r._d109.prix : r.prix);
+      garde = t && px != null && sommeTitre(t, L, ancienPrix) === px ? new Set(t.split(" + ").map(x => x.replace(/\s*×\s*\d+$/, "").trim())) : null; }
+    return garde && garde.has(p.nom) ? ancienPrix(p) : prixAuJour(p, jour); };
+  /* le jour est passé mais « prix » pas encore remplacé (tarifs-janvier.js, serveur) : l'ancien prix passe dans prixAvant */
+  const suite = p => p.prixLe && p.prixLe.le <= auj ? { prixAvant: { prix: p.prix } } : { prixLe: p.prixLe, prixAvant: p.prixAvant };
+  if (!listeUnique()) return S.prestations.map(p => { const x = deTable(p); return Object.assign({ id: p.id, nom: p.nom, duree: p.duree_min, prix: prixP(x) }, suite(x)); });
   /* 20/12 (D356) : une prestation « Par taille » : l'agenda propose ses tailles (« Pose américaine M », vrai prix, vraie durée), pas la prestation « dès » */
   return l.filter(p => !(p && Array.isArray(p.tailles) && p.tailles.length && l.some(x => x && x.tailleDe === p.nom)))
-    .map(p => ({ id: (S.prestations.find(x => x.nom === p.nom) || {}).id || null, nom: p.nom, duree: +p.duree || (window.LOGI_PRESTA && LOGI_PRESTA.estPlus && LOGI_PRESTA.estPlus(p) ? 10 : 60), prix: prixDe(p.prix), famille: p.famille, emo: p.emo, parOngle: p.parOngle, typePrix: p.typePrix, tailleDe: p.tailleDe })); };
+    .map(p => ({ id: (S.prestations.find(x => x.nom === p.nom) || {}).id || null, nom: p.nom, duree: +p.duree || (window.LOGI_PRESTA && LOGI_PRESTA.estPlus && LOGI_PRESTA.estPlus(p) ? 10 : 60), prix: prixP(p), ...suite(p), famille: p.famille, emo: p.emo, parOngle: p.parOngle, typePrix: p.typePrix, tailleDe: p.tailleDe })); };
 const titreRdv = r => (r.clientes && r.titre) || r.prestations?.nom || "";   /* 13/11 : titre = « Pose gel + Nail art » quand il y a plusieurs prestations */
 const nomRdv = r => r.clientes ? nomCli(r.clientes) : (r.titre || "Bloqué");
 
@@ -451,7 +477,7 @@ const VUES = { acc: vueAccueil, ag: vueAgenda, cl: vueClientes, si: vueSite, re:
 let rappui = false;
 function rendu() {
   if (S.bloque) return;   /* 25/11 (D123) : écran d'abonnement affiché, on ne redessine pas l'appli par-dessus (rechargement toutes les minutes, retour dans l'appli) */
-  E.querySelectorAll(".vue").forEach(v => { const on = v.dataset.p === S.onglet; v.classList.toggle("on", on); if (on) { const h = VUES[v.dataset.p](); if (rappui && v._dessin === h && v.childElementCount) return; v._dessin = h; if (!garde(v, h) && !gardeHaut(v, h) && !gardeRonds(v, h) && !(window.__gardeBloc && window.__gardeBloc(v, h))) { v.innerHTML = h; const hh = v.querySelector(":scope>.v-haut"); if (hh) hh._cle = cleHaut(hh); if (v.dataset.p === "ag") v.querySelectorAll(RONDS_AG + ">button").forEach(b => { b._src = b.outerHTML; }); } } else { v._dessin = null; if (v.firstChild && !(window.__gardeBloc && window.__gardeBloc(v, ""))) v.innerHTML = ""; }   /* 21/12 : la rangée « Choisir mon look » reste (cachée), ses petits sites ne se rechargent pas (choisir-look.js) */ /* 13/11 (iPhone) : les pages cachées sont vidées, sinon l'iPhone envoyait parfois le toucher sur la page d'avant */ });
+  E.querySelectorAll(":scope>.vue").forEach(v => { const on = v.dataset.p === S.onglet; v.classList.toggle("on", on); if (on) { const h = VUES[v.dataset.p](); if (rappui && v._dessin === h && v.childElementCount) return; v._dessin = h; if (!garde(v, h) && !gardeHaut(v, h) && !gardeRonds(v, h) && !(window.__gardeBloc && window.__gardeBloc(v, h))) { v.innerHTML = h; const hh = v.querySelector(":scope>.v-haut"); if (hh) hh._cle = cleHaut(hh); if (v.dataset.p === "ag") v.querySelectorAll(RONDS_AG + ">button").forEach(b => { b._src = b.outerHTML; }); } } else { v._dessin = null; if (v.firstChild && !(window.__gardeBloc && window.__gardeBloc(v, ""))) v.innerHTML = ""; }   /* 21/12 : la rangée « Choisir mon look » reste (cachée), ses petits sites ne se rechargent pas (choisir-look.js) */ /* 13/11 (iPhone) : les pages cachées sont vidées, sinon l'iPhone envoyait parfois le toucher sur la page d'avant */ });
   E.querySelectorAll("[data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === S.onglet && !!b.closest(".ong")));
   try { msFond(); } catch (e) { console.warn(e); }
 }
@@ -647,9 +673,20 @@ const ficheGoogleAide = () => { const b = (S.site && brouillon()) || {}; return 
 function feuilleSalon() {
   const p = S.profil;
   /* 17/12 (Marie : « Mon salon et Le salon, c'est trop similaire ; mets Mon salon à l'intérieur de Le salon ») : UNE fenêtre « Le salon » =
-     la photo du salon en haut (modules/photos.js, PH2_BLOC) + prénom, nom du salon, ville, téléphone. */
-  ouvre(`<h3>Le salon</h3>${window.PH2_BLOC ? PH2_BLOC("salon") : ""}<div class="form" style="margin-top:12px"><label>Mon prénom<input id="s-p" value="${esc(p.prenom)}"></label><label>Nom du salon<input id="s-s" value="${esc((S.site && (brouillon() || {}).nom) || p.nom_salon)}"></label>
+     la photo du salon en haut (modules/photos.js, PH2_BLOC) + prénom, ville, téléphone, fiche Google (23/12 : le nom a sa propre ligne). */
+  ouvre(`<h3>Le salon</h3>${window.PH2_BLOC ? PH2_BLOC("salon") : ""}<div class="form" style="margin-top:12px"><label>Mon prénom<input id="s-p" value="${esc(p.prenom)}"></label>
     <label>Téléphone<input id="s-t" value="${esc(p.telephone)}" inputmode="tel"></label><label>Ville<input id="s-v" value="${esc(p.ville)}"></label><label>Fiche Google<input id="s-g" value="" placeholder="${esc(ficheGoogleAide())}" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div><button class="btn" data-a="salon-ok">Enregistrer</button>`);
+}
+/* 23/12 (Marie : « si je commence par le nom, bah le nom ») : le nom, écrit en premier sur le site, a sa ligne en premier dans Mon site (avant : dans « Le salon ») */
+const nomSalon = () => (S.site && (brouillon() || {}).nom) || (S.profil && S.profil.nom_salon) || "";
+function feuilleNomSalon() {
+  ouvre(`<h3>Nom du salon</h3><div class="sous">Tout en haut de ton site</div><div class="form" style="margin-top:12px"><label>Nom du salon<input id="s-s" value="${esc(nomSalon())}" placeholder="Nom de ton salon" autocomplete="off"></label></div><button class="btn" data-a="nom-salon-ok">Enregistrer</button>`);
+}
+/* 23/12 (D446, Marie : « Oui, ajoute-la ») : son Instagram, affiché sur le site, ne se changeait plus après la création. Rangé dans b.insta = "@nom" ; vide = la partie disparaît du site */
+const nomInsta = v => { v = String(v || "").trim(); const u = v.match(/instagram\.com\/([^/?#\s]+)/i); return (u ? u[1] : v).replace(/^@+/, "").trim(); };
+function feuilleInsta() {
+  const ig = nomInsta((brouillon() || {}).insta);
+  ouvre(`<h3>Mon Instagram</h3><div class="sous">En bas de ton site</div><div class="form" style="margin-top:12px"><label>Ton nom Instagram<input id="s-ig" value="${ig ? "@" + esc(ig) : ""}" placeholder="@ton.instagram" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></label></div><button class="btn" data-a="mon-insta-ok">Enregistrer</button>`);
 }
 function feuillePrestas() {
   if (listeUnique() && MSF["ms-presta"]) return ouvre(MSF["ms-presta"]());   /* le même écran que Mon site › Prestations et prix */
@@ -942,7 +979,7 @@ const placeDe = v => { const r = v.getBoundingClientRect(), x = r.left + Math.mi
 const remetPlace = (v, pl) => { if (!v || !pl) return; let l = pl.cle ? v.querySelector(pl.cle) : null;
   if (!l && pl.txt) l = [...v.querySelectorAll(".ligne,button,[data-a]")].find(e => (e.textContent || "").trim().slice(0, 40) === pl.txt);
   if (!l) { v.scrollTop = pl.y; return; } const d = (l.getBoundingClientRect().top - v.getBoundingClientRect().top) - pl.haut; if (Math.abs(d) > 1) v.scrollTop += d; };
-const GARDE_1 = new Set(["nouveau-ok", "cli-ok", "presta-ok", "presta-suppr", "statut", "rdv-suppr", "decaler-ok", "site-ok", "salon-ok", "caisse-sw", "avant-ok", "resa-sw", "export", "livre-dl"]);
+const GARDE_1 = new Set(["nouveau-ok", "cli-ok", "presta-ok", "presta-suppr", "statut", "rdv-suppr", "decaler-ok", "site-ok", "salon-ok", "nom-salon-ok", "mon-insta-ok", "caisse-sw", "avant-ok", "resa-sw", "export", "livre-dl"]);
 E.addEventListener("click", async ev => {
   const t = ev.target;
   const hr = t.closest("[data-href]"); if (hr) { if (hr.hasAttribute("data-neuf")) window.open(hr.dataset.href, "_blank", "noopener"); else location.href = hr.dataset.href; return; }
@@ -997,7 +1034,7 @@ E.addEventListener("click", async ev => {
       const gene = S.rdv.filter(r => r.statut !== "annule" && new Date(r.debut) < fin && new Date(r.fin) > deb);
       if (gene.length && !window.__forceCreneau) return window.__demandeCreneau ? window.__demandeCreneau(gene, deb, fin) : dit("Ce créneau est déjà pris");
       window.__forceCreneau = false;
-      const { error } = await sb.from("rendez_vous").insert({ cliente_id: cli?.id || null, prestation_id: p?.id || null, titre: cli ? (p?.nom || null) : (saisie || "Bloqué"), debut: deb.toISOString(), fin: fin.toISOString(), prix: p?.prix ?? null, note: (cli && $("#n-note", E) && $("#n-note", E).value.trim()) || null });
+      const { error } = await sb.from("rendez_vous").insert({ cliente_id: cli?.id || null, prestation_id: p?.id || null, titre: cli ? (p?.nom || null) : (saisie || "Bloqué"), debut: deb.toISOString(), fin: fin.toISOString(), prix: p ? prixSuite(p.nom, p.prix ?? null, deb) : null, note: (cli && $("#n-note", E) && $("#n-note", E).value.trim()) || null });
       if (error) return oups(error); ferme(); try { await chargeSemaine(); } catch (x) { console.warn(x); }   /* 04/12 : le rendez-vous EST noté ; une relecture ratée ne dit plus « Oups » (qui faisait réessayer = doublon) */
       rendu(); chargeVisites(); dit(tp ? `Rendez-vous enregistré ✓ · + ${tp} min pour ${cli.prenom || "elle"}` : "Rendez-vous enregistré ✓"); }
     else if (k === "statut") { const { error } = await sb.from("rendez_vous").update(a.dataset.par === "cliente_salon" ? { statut: a.dataset.s, annule_par: "cliente_salon" } : { statut: a.dataset.s }).eq("id", a.dataset.id); if (error) return oups(error);
@@ -1062,6 +1099,18 @@ E.addEventListener("click", async ev => {
       const { data, error } = await sb.from("sites").upsert({ pro_id: S.user.id, slug, donnees: d, en_ligne: true, maj: new Date().toISOString() }).select().single();
       if (error) return /duplicate|unique/i.test(error.message) ? dit("Cette adresse est déjà prise") : oups(error); S.site = data; ferme(); rendu(); dit("Ton site est en ligne ✓"); }
     else if (k === "salon") feuilleSalon();
+    else if (k === "nom-salon") feuilleNomSalon();
+    else if (k === "mon-insta") feuilleInsta();
+    else if (k === "mon-insta-ok") {   /* le brouillon part en ligne tout seul (pousseSite) */
+      const ig = nomInsta($("#s-ig", E).value); if (ig && !/^[a-z0-9._]{1,30}$/i.test(ig)) return dit("Vérifie ton nom Instagram");
+      const b = brouillon(); if (!b) return dit("Crée d’abord ton site");
+      const v = ig ? "@" + ig : ""; if ((b.insta || "") !== v) { b.insta = v; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); }
+      ferme(); rendu(); dit("C’est enregistré ✓"); }
+    else if (k === "nom-salon-ok") {   /* 23/12 : écrit EXACTEMENT comme elle le tape (20/12), dans sa fiche ET sur son site */
+      const nom = $("#s-s", E).value.trim(); if (!nom) return dit("Écris le nom de ton salon");
+      const { data, error } = await sb.from("profils").update({ nom_salon: nom }).eq("id", S.user.id).select().single(); if (error) return oups(error); S.profil = data;
+      const b = S.site && brouillon(); if (b && b.nom !== nom) { b.nom = nom; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); }
+      ferme(); rendu(); dit("C’est enregistré ✓"); }
     else if (k === "salon-ok") {
       /* 20/12 (Marie : « qu'elle puisse mettre sa page Google autre part, genre dans les réglages ») : « Fiche Google ».
          Elle colle le lien de sa fiche Google Maps → on lit sa note, son nombre d'avis et ses avis (fonction lire-fiche, comme à la création)
@@ -1080,14 +1129,14 @@ E.addEventListener("click", async ev => {
         localStorage.setItem("loginail-brouillon", JSON.stringify(bg)); pousseSite();
         await sb.from("profils").update({ place_id: g.placeId === "demo" ? null : g.placeId }).eq("id", S.user.id); if (S.profil) S.profil.place_id = g.placeId === "demo" ? null : g.placeId;   /* 23/12 : le lien d'avis suit tout de suite (fidelite.js, avis.js) */
       }
-      const v = { prenom: $("#s-p", E).value.trim() || null, nom_salon: $("#s-s", E).value.trim() || null, telephone: $("#s-t", E).value.trim() || null, ville: $("#s-v", E).value.trim() || null };
+      const v = { prenom: $("#s-p", E).value.trim() || null, telephone: $("#s-t", E).value.trim() || null, ville: $("#s-v", E).value.trim() || null };
       const avant = S.profil || {};
       const { data, error } = await sb.from("profils").update(v).eq("id", S.user.id).select().single(); if (error) return oups(error); S.profil = data;
       /* 20/12 (Marie : « dans Salon, si je l'écris en petit, il faut que ce soit petit ; si je l'écris en grand, en grand ») : ce qu'elle tape ici
          va AUSSI sur son site, EXACTEMENT comme elle l'a écrit (avant : seulement dans sa fiche, le site gardait le nom de Google, « DILERNA »).
-         Le nom : toujours ; prénom, ville, téléphone : seulement ceux qu'elle vient de changer. Le brouillon part en ligne tout seul (pousseSite). */
+         Le nom a sa fenêtre (nom-salon-ok, 23/12) ; prénom, ville, téléphone : seulement ceux qu'elle vient de changer. Le brouillon part en ligne tout seul (pousseSite). */
       const b = S.site && brouillon(); if (b) { let ch = false; const met = (k, x) => { if (x && b[k] !== x) { b[k] = x; ch = true; } };
-        met("nom", v.nom_salon); if (v.prenom !== (avant.prenom || null)) met("prenom", v.prenom);
+        if (v.prenom !== (avant.prenom || null)) met("prenom", v.prenom);
         if (v.ville !== (avant.ville || null)) met("ville", v.ville); if (v.telephone !== (avant.telephone || null)) met("telephone", v.telephone);
         if (ch) localStorage.setItem("loginail-brouillon", JSON.stringify(b)); }
       ferme(); rendu(); dit("C’est enregistré ✓"); }
@@ -1095,6 +1144,7 @@ E.addEventListener("click", async ev => {
     else if (k === "presta") feuillePresta(a.dataset.id || null);
     else if (k === "presta-ok") { const nom = $("#p-n", E).value.trim(); if (!nom) return dit("Écris le nom"); const d = $(".chip.on[data-nd]", E);
       const v = { nom, prix: prixDe($("#p-p", E).value), duree_min: d ? +d.dataset.nd : 60 }, id = a.dataset.id;
+      { const p0 = id && S.prestations.find(p => p.id === id); if (p0 && p0.prix_le && prixDe(p0.prix) !== v.prix) v.prix_le = v.prix_apres = null; }   /* 23/12 : elle change le prix : celui préparé pour janvier est à refaire */
       const range = async () => (id ? await sb.from("prestations").update(v).eq("id", id) : await sb.from("prestations").insert(v)).error;
       let error = await range();
       if (error && error.code === "23502" && v.prix === null) { v.prix = 0; error = await range(); }   /* 22/11 : cet ancien écran (sans site) marche aussi si la colonne refuse le vide (sql/01 : not null) */

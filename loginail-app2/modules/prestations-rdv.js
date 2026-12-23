@@ -9,7 +9,7 @@
    Titre d'un rendez-vous : « Pose américaine + Chrome + Strass et bijoux ×3 » (LOGI_PRESTA.morceaux le relit). */
 (function () {
   const LP = window.LOGI_PRESTA; if (!LP || !LP.estPlus) return;   /* K = la caisse (app2.js) */
-  const P = () => prestasDispo();
+  const P = () => prestasDispo(FX && FX.r && !E.querySelector(".pr-z") ? FX.r : null);   /* 23/12 : les prix du jour de CE rendez-vous (tarifs-janvier.js) */
   const st = document.createElement("style");
   st.textContent = `
 #E .pr-z{text-align:left}

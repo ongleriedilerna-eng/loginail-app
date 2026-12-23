@@ -7,6 +7,8 @@
   if (!document.documentElement.classList.contains("v9")) return;
   const P = {"palette": "<path d=\"M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.5-1-2 0-3s2.5 0 4-1 3-3 3-5c0-4-4-7-9-7z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1\"/><circle cx=\"11\" cy=\"7.5\" r=\"1\"/><circle cx=\"15.5\" cy=\"8.5\" r=\"1\"/>", "fond": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><path d=\"M3 9h18\"/>", "salon": "<path d=\"M3 10l9-6 9 6M5 9v11h14V9M10 20v-6h4v6\"/>", "liste": "<path d=\"M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01\"/>", "horloge": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "agenda": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18\"/>", "message": "<path d=\"M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z\"/>", "euro": "<path d=\"M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h9\"/>", "gateau": "<path d=\"M4 21h16M5 21v-7h14v7M8 14v-3M12 14v-3M16 14v-3M8 8V7M12 8V6M16 8V7\"/>", "cadeau": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"5\" rx=\"1\"/><path d=\"M5 13v8h14v-8M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zM12 8s2-5 4.5-3.5S15 8 12 8z\"/>", "carte": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"3\"/><path d=\"M2.5 10h19M6 15h4\"/>", "etoile": "<path d=\"M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16.2 6.6 19.2l1.3-6-4.5-4 6-.6z\"/>", "bilan": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "caisse": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"2.5\"/><circle cx=\"12\" cy=\"12.5\" r=\"2.5\"/><path d=\"M6 9.5h.01M18 15.5h.01\"/>", "relance": "<path d=\"M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4\"/>", "urssaf": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4M16 3v4M12 13v3M12 18.5h.01\"/>", "import": "<path d=\"M7.5 8H6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-6a3 3 0 0 0-3-3h-1.5\"/><path d=\"M12 2.5v12M8 10.5l4 4 4-4\"/>", "dl": "<path d=\"M12 3v12M7 10l5 5 5-5M4 21h16\"/>", "poubelle": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14\"/>", "bulle": "<path d=\"M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5M12 8h.01\"/>", "cadenas": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "photo": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><circle cx=\"9\" cy=\"10\" r=\"2\"/><path d=\"M21 16l-5-5-9 9\"/>", "coeur": "<path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\"/>", "lieu": "<path d=\"M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>", "lien": "<path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/>", "balance": "<path d=\"M12 4v16M7 20h10M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z\"/>"};
   P.annul = '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9.5 13.5l5 5M14.5 13.5l-5 5"/>';   /* 09/12 soir : la ligne « Annulation gratuite » des Réglages */
+  P.nom = '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>';   /* 23/12 (D446) : « Nom du salon » */
+  P.insta = '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.5 7.5h.01"/>';
   P.cloche = '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>';   /* 04/12 (R-14) */
   const ico = (n, t) => `<svg width="${t || 18}" height="${t || 18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n] || ""}</svg>`;
   const CHEV = '<svg class="v9l-chev" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l6 6-6 6"/></svg>';
@@ -112,7 +114,7 @@
       const nu = h => h ? h.replace(/(<div class="v9l-txt"><b>[^<]*<\/b>)<span>[\s\S]*?<\/span>/, "$1") : "";
       /* 17/12 soir (Marie : « deux fois Acompte, deux fois Réservation… il faut trier tout ça » ; « j'adore comment ça trie ») : ce que voient les clientes
          ou qui change leur réservation est SEULEMENT dans Mon site (Réservation en ligne et Clientes par jour › Mes réservations ; Acompte, Retard,
-         Annulation › Infos pratiques ; Carte cadeau › Ce que je propose). Ces lignes restent « prises » ici (pas de retour dans « Autres réglages »).
+         Annulation › Infos pratiques ; Carte cadeau › Sur mon site). Ces lignes restent « prises » ici (pas de retour dans « Autres réglages »).
          Il ne reste que des SMS : le groupe s'appelle « Mes SMS » (Marie : « en mode SMS »), et « Mon message de relance » le rejoint. */
       void res, jc, ac, bon, rt, au; cadeau7 = "";
       plusL.splice(0, plusL.length, nu(rs), sous(nu(mr)), nu(an), sous(nu(ma)), ...reste7); }
@@ -127,14 +129,14 @@
         q('[data-su="notif-sw"]') ? ligne({ ico: "cloche", t: "Notifications", s: "Être prévenue quand une réservation est prise", inter: inter(prends(q('[data-su="notif-sw"]'))), fixe: 1 }) : "",
         /* 15/12 (Marie : « dans Réglages, là où il y a Mon appli, faut que tu mettes mes prestations […] je les vois dans l'appli ») :
            « Mes prestations » revient dans Réglages › Mon appli (agenda, nouveau rendez-vous, caisse s'en servent, même sans site en ligne).
-           Même fenêtre que Mon site › Ce que je propose (feuillePrestas → MSF["ms-presta"]), qui la garde aussi. Remplace D280. */
+           Même fenêtre que Mon site › Sur mon site (feuillePrestas → MSF["ms-presta"]), qui la garde aussi. Remplace D280. */
         L('[data-a="prestas"]', { ico: "liste", t: "Mes prestations", s: "" }),
         /* 15/12 (Marie : « l'agenda suit les horaires […] je veux que ça soit avec mon appli ») : l'interrupteur et les heures de l'agenda
            sont rangés dans « Mon appli », sous Mes prestations. Le groupe « Mon salon » n'existe plus dans Réglages. */
         agSw ? ligne({ ico: "agenda", t: "L’agenda suit mes horaires", s: agSw.classList.contains("on") ? "Oui : tes heures d’ouverture" : "Non : de 8 h à 20 h", inter: inter(prends(agSw)), fixe: 1 }) : "",
         agMes ? (prends(agMes), agendaH(agMes)) : ""]),
       /* 15/12 (Marie : « mon salon, avec prénom, salon, ville, téléphone, ben ça faut que ce soit sur le site ») : la ligne « Mon salon » part dans
-         Mon site › Moi et mon salon (VUES.si plus bas). Elle est « prise » ici pour ne pas retomber dans « Autres réglages ». */
+         Mon site › Sur mon site (VUES.si plus bas). Elle est « prise » ici pour ne pas retomber dans « Autres réglages ». */
       (prends(q('[data-a="salon"].ligne, .ligne[data-a="salon"]')), ""),
       /* 13/12 (D280, remplacée le 15/12 : « Mes prestations » est de nouveau dans Réglages › Mon appli, plus haut).
          13/12 (D281) : « Mes horaires » n'est PLUS dans Réglages, seulement dans Mon site › Infos pratiques › Horaires. Lignes « prises ». */
@@ -154,7 +156,7 @@
         ligne({ ico: "info", t: "Conditions d’abonnement", at: ' data-a="lien3"' })])
     ];
     /* 17/12 soir (Marie : « Oui, code tout ») : la carte du haut (v9.js, prénom + adresse mail) ouvre « Mon compte ». Le salon (prénom, salon, ville,
-       téléphone, photo) n'est plus ici : il est seulement dans Mon site › Moi et mon salon › Le salon (ce que voient les clientes). */
+       téléphone, photo) n'est plus ici : il est seulement dans Mon site › Sur mon site › Le salon (ce que voient les clientes). */
     { const aboL = L('[data-a="abo-gerer"]', { ico: "carte", t: "Mon abonnement" })   /* iPhone : abonnement.js (gérer chez Apple) */
         || (window.LP_PRO && LP_PRO.est() ? ligne({ ico: "carte", t: "Mon abonnement", val: "Loginail Plus", at: ' data-pro-gerer role="button"' })
           : ligne({ ico: "carte", t: "Mon abonnement", val: "Pas encore", at: ' data-pro-ouvre role="button"' }));
@@ -223,11 +225,16 @@
     /* 17/12 (Marie : « Mon salon et Le salon, les deux sont trop similaires ; mets Mon salon à l'intérieur de Le salon ») : plus de ligne « Mon salon ».
        « Le salon » ouvre UNE fenêtre : la photo du salon en haut, puis prénom, nom du salon, ville, téléphone (app2.js feuilleSalon). */
     const leSalon = ligne({ ico: "salon", t: "Le salon", s: "", at: ' data-a="salon" role="button"' });
-    par.appendChild(dom(groupe("Ce que je propose", [G(0), G(1), cc]) + groupe("Moi et mon salon", [G(2), leSalon])
-      /* 12/12 (D272, Marie : « Oui, je garde ») : « Avant de venir » + « Horaires et adresse » = UN groupe « Infos pratiques », le nom de la partie du site (D266),
-         dans l'ordre du site : Horaires, Adresse, Bon à savoir, Avant le rendez-vous, puis Acompte, Retard, Annulation (legal.js coupe « ac » en 3 lignes) */
-      + groupe("Infos pratiques", [G(7), G(8), G(6), G(5), ac])
-      + groupe("Mon lien et mes infos légales", [infos[1], infos[2]])));
+    /* 23/12 (D446, Marie : « que ça soit la même genre : si je commence par le nom, bah le nom, puis les presta […] ») : les lignes dans l'ordre EXACT du site,
+       de haut en bas (le même pour les 6 styles, relevé sur pret.html + designs-site.js) : Nom, Mes prestations, Mes réalisations, À propos de moi, Le salon et son adresse,
+       Carte cadeau, puis « Infos pratiques » (Horaires ; Bon à savoir commence par l'acompte, l'annulation et le retard ; Avant le rendez-vous), puis tout en bas les infos légales.
+       Ce qui ne se voit pas sur le site (adresse web, Google) finit la liste. Le site change d'ordre → changer ici aussi. mes-reservations.js se pose avant « Sur mon site ». */
+    const leNom = ligne({ ico: "nom", t: "Nom du salon", val: typeof nomSalon === "function" ? nomSalon() : b.nom, at: ' data-a="nom-salon" role="button"' });
+    /* 23/12 (Marie : « Oui, ajoute-la ») : sur le site, l'Instagram vient juste après Infos pratiques */
+    const monIg = ligne({ ico: "insta", t: "Mon Instagram", val: b.insta || "À remplir", at: ' data-a="mon-insta" role="button"' });
+    par.appendChild(dom(groupe("Sur mon site", [leNom, G(0), G(1), G(2), leSalon, G(8), cc])
+      + groupe("Infos pratiques", [G(7), ac, G(6), G(5)])   /* legal.js coupe « ac » en 2 lignes : Acompte et annulation, Retard */
+      + groupe("Mes liens et mes infos légales", [monIg, infos[2], infos[1]])));
     /* 07/12 soir (Marie : « le bouton pour fermer les jours ou semaines doit être dans le planning plutôt ») : plus de ligne ni de rond « Fermer des jours » ici ; le rond est en haut du Planning (plus bas) */
     const d = document.createElement("div"); d.appendChild(f); return d.innerHTML;
   };
@@ -741,6 +748,8 @@ html.v9 #E .v9l+.v9l::before{content:"";position:absolute;top:0;left:64px;right:
 html.v9 #E .v9l-ico{width:34px;height:34px;border-radius:10px;background:var(--n9-past,#E6F1FB);display:grid;place-items:center;flex:none;color:var(--n9-bleu,#2F4C7A)}
 /* 07/12 : la ligne rattachée à l'interrupteur du dessus (ex. « Mon message de rappel » sous « Rappel SMS la veille ») : même retrait que le texte, sans pastille, sans trait au-dessus */
 html.v9 #E .v9l.v9l-sous{min-height:48px;padding-top:4px;padding-bottom:10px}
+html.v9 #E .v9l:is([data-a="nom-salon"],[data-a="mon-insta"]) .v9l-txt{flex:1 0 auto;white-space:nowrap}
+html.v9 #E .v9l:is([data-a="nom-salon"],[data-a="mon-insta"]) .v9l-val{flex:0 1 auto;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.v9 #E .v9l.v9l-sous .v9l-ico{visibility:hidden;height:0}
 html.v9 #E .v9l.v9l-sous .v9l-txt b{font-weight:400;font-size:15px;color:var(--n9-bleu,#2F4C7A)}
 html.v9 #E .v9l.v9l-sous::before,html.v9 #E .v9l.v9l-sous::after{border-top:0!important;box-shadow:none!important}
