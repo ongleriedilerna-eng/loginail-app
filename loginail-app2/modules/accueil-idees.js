@@ -38,7 +38,7 @@
     const ap = f.querySelector(".ap");
     if (L.length && ap) {
       let liste = f.querySelector("[data-v9-glisse]:not(.rs-liste)");
-      if (!liste) { (f.querySelector(".rs-liste") || ap).insertAdjacentHTML("afterend", '<div class="v9-h2">À faire <small></small></div><div class="v9-liste" data-v9-glisse></div>'); liste = f.querySelector("[data-v9-glisse]:not(.rs-liste)"); }
+      if (!liste) { ap.insertAdjacentHTML("afterend", '<div class="v9-h2">À faire <small></small></div><div class="v9-liste" data-v9-glisse></div>'); liste = f.querySelector("[data-v9-glisse]:not(.rs-liste)"); }
       liste.insertAdjacentHTML("afterbegin", L.join(""));   /* l'argent d'abord */
       const sm = liste.previousElementSibling && liste.previousElementSibling.querySelector("small"); if (sm) sm.textContent = liste.querySelectorAll(".v9-r").length;
     }
