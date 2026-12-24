@@ -4,7 +4,7 @@
    · on attrape le soleil et on le fait glisser : l'heure, le prénom et la prestation changent sous le doigt ; dans un trou : la pause, le rendez-vous perso, ou « Libre » (la vérité de l'agenda) ;
    · toucher un morceau de l'arc y emmène le soleil ; toucher le reste de la carte ouvre « Heure par heure » (accueil-recap.js, D333), où l'on touche une cliente pour l'appeler ou lui écrire.
    À l'arrivée, UNE fois par ouverture de l'appli et seulement quand la carte se voit : le soleil fait la journée puis revient au matin. « Réduire les animations » : il ne bouge que sous le doigt.
-   24/12 (D506, Marie : « pour la journée d'aujourd'hui, un peu dans le même délire de la journée de demain ») : AUSSI la carte « Aujourd'hui », dans la journée : le soleil est à l'heure
+   24/12 (D509, Marie : « pour la journée d'aujourd'hui, un peu dans le même délire de la journée de demain ») : AUSSI la carte « Aujourd'hui », dans la journée : le soleil est à l'heure
    qu'il est et avance avec elle ; derrière lui les clientes passées pâlissent ; au milieu « encore 3 clientes », l'argent, « Tu finis à… » ; on le fait glisser pour regarder, il revient tout
    seul à maintenant. À l'arrivée, il monte du matin jusqu'à maintenant, une fois.
    Appelé par accueil-parties.js (window.__demainSoleil) ; sans ce fichier, l'ancienne carte revient. 23/12 (Marie : « en bleu ciel ») : carte CLAIRE, de la couleur de l'appli de chaque pro (--n9-ciel) ; l'arc est foncé d'un cran pour se voir avec les couleurs douces. */
@@ -151,7 +151,7 @@ ${A} .ds-un p{margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-bo
 ${A} .ds-bouts{display:flex;justify-content:space-between;font:400 13px/1.2 Jost,sans-serif;color:var(--n9-nuit);opacity:.88;margin-top:2px}
 ${A} .ds-bouts span{width:52px;text-align:center;white-space:nowrap}
 ${A} .ap-carte:has(.ds) .nt-carte{background:rgba(255,255,255,.6)!important;margin-top:14px}${A} .ap-carte:has(.ds) .nt-carte,${A} .ap-carte:has(.ds) .nt-carte *{color:var(--n9-nuit)!important}
-/* 24/12 (D506) : « Aujourd'hui », un peu plus basse que « Demain » : dessous, « Appeler / Message » sert toute la journée */
+/* 24/12 (D509) : « Aujourd'hui », un peu plus basse que « Demain » : dessous, « Appeler / Message » sert toute la journée */
 ${A} .ap-carte:has(.ds-auj){padding:15px 18px 12px}${A} .ds-auj{max-width:292px}${A} .ds-auj .ds-bouts{margin:-5px -8px 0}${A} .ds-auj .ds-tx{top:24%;bottom:13px}
 ${A} .ds .ds-s.passe{opacity:.3}${A} .ds .ds-s.ici{stroke:var(--n9-nuit);opacity:1}${A} .ds-choix .ds-s:is(.passe,.ici){opacity:.3}${A} .ds .ds-s.on{opacity:1}
 ${A} .ds-ici{fill:#fff;opacity:0;transition:opacity .2s ease-out}${A} .ds-choix .ds-ici{opacity:1}

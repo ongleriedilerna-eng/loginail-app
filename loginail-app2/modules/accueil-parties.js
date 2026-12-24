@@ -7,7 +7,7 @@
    4 · « Ensuite » + « dans 1 h 10 » : l'heure en gros, la cliente, Appeler / Message (plus de rond « 15 h 24 »)
    5 · le soir (plus personne aujourd'hui) : « Journée finie » (bilan), puis « Demain » (ou le jour : « Jeudi ») avec sa 1re cliente et ses 3 chiffres
    6 · « À faire » : les cartes du bas (Bravo, Une place pour…, mois fermé, URSSAF) deviennent des lignes de la liste (icône carrée, titre, phrase, ›)
-   24/12 (D506) : « Aujourd'hui » = le soleil à l'heure qu'il est ; ses 3 chiffres et sa frise sont dans la fenêtre qui s'ouvre
+   24/12 (D509) : « Aujourd'hui » = le soleil à l'heure qu'il est ; ses 3 chiffres et sa frise sont dans la fenêtre qui s'ouvre
    Aucun trait jaune (D294). Couleurs de l'appli (--n9-…). Chargé EN DERNIER : il a le dernier mot sur l'Accueil (après rappel-sms.js, qui
    pose son propre dessin à DOMContentLoaded : on se pose après lui). Les touchers réutilisent ceux d'avant (data-rdv, data-href, data-pa, data-pl, data-v9…). */
 (function () {
@@ -111,7 +111,7 @@
     const jourD = d => d.toISOString();
     let h = "", autreJour = false;
     if (reste) {   /* 22/12 (Marie) : la journée d'abord, puis la cliente au salon et la suivante */
-      /* 24/12 (D506, Marie : « un peu dans le même délire de la journée de demain ») : le soleil de « Demain », à l'heure qu'il est (demain-soleil.js) ; toucher la carte ouvre
+      /* 24/12 (D509, Marie : « un peu dans le même délire de la journée de demain ») : le soleil de « Demain », à l'heure qu'il est (demain-soleil.js) ; toucher la carte ouvre
          sa journée : les 3 chiffres et le trait bleu, puis « Heure par heure » (accueil-recap.js). Sans l'un des deux, la carte d'avant, qui ouvre le Planning. */
       let sol = ""; try { sol = window.__demainSoleil && window.__apRecap ? __demainSoleil(auj, now, true) : ""; } catch (e) { console.error(e); }
       h += sec("Aujourd’hui") + (sol ? `<div class="ap-carte ap-tap" data-ap-jour="${jourD(minuit(now))}" data-ap-recap="jour" data-ap-d="${jourD(minuit(now))}" role="button" tabindex="0" aria-label="Voir ma journée heure par heure">${sol}</div>` : `<div class="ap-carte ap-tap" data-ap-jour="${jourD(minuit(now))}" role="button" aria-label="Voir aujourd’hui dans le planning"><div class="ap-res">${chiffres(auj, now)}</div>${frise(auj, now)}</div>`);
@@ -230,7 +230,7 @@
 
   /* ---------- le dessin : la maquette (General Sans = LoginailTitre, grossie de 120 % : 26,67 px ici = 32 px) ---------- */
   /* 18/12 (Marie : « Ta journée… on a changé, il faut que tu le recodes ») : les mêmes styles servent aussi à la fausse page Accueil de la visite (visite.js) */
-  /* 24/12 (D506) : les 3 chiffres et le trait bleu, à part : la fenêtre « Aujourd'hui » (accueil-recap.js) porte exactement le même habit */
+  /* 24/12 (D509) : les 3 chiffres et le trait bleu, à part : la fenêtre « Aujourd'hui » (accueil-recap.js) porte exactement le même habit */
   const RES = A => `${A} .ap-res{display:grid;grid-template-columns:repeat(3,1fr)}
 ${A} .ap-res>div{min-width:0}
 ${A} .ap-res>div+div{border-left:1px solid var(--n9-trait);padding-left:14px}

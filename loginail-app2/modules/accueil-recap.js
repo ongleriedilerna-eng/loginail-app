@@ -2,7 +2,7 @@
    Sur l'Accueil du soir, toucher une carte ouvre une fenêtre du bas :
    · la carte « Demain »       → « Heure par heure » (maquette A : 3 chiffres, la journée en liste avec la pause du midi et les places libres, « À savoir ») ;
    · la carte « Journée finie » → « Le chiffre d'abord » (maquette B : grand carré avec l'anneau et le montant encaissé, comparaison avec la semaine d'avant, ses clientes).
-   · 24/12 (D506) : dans la journée, la carte « Aujourd'hui » → les 3 chiffres et le trait bleu (accueil-parties.js), puis « Heure par heure » ; ce qui est passé pâlit, une coche quand c'est encaissé.
+   · 24/12 (D509) : dans la journée, la carte « Aujourd'hui » → les 3 chiffres et le trait bleu (accueil-parties.js), puis « Heure par heure » ; ce qui est passé pâlit, une coche quand c'est encaissé.
    Maquette qui fait foi : site/idees/accueil-recap-1712/index.html (CONTENU.A.demain et CONTENU.B.fini). Les cartes et leurs touchers : accueil-parties.js (window.__apAide).
    RIEN D'INVENTÉ : « À savoir » ne montre que ce qui existe vraiment (acompte déjà versé, anniversaire de la cliente, 1re visite) ; la comparaison n'apparaît que
    s'il y a eu des clientes le même jour de la semaine d'avant ; « 1 cliente à encaisser » n'apparaît que s'il en reste une.
