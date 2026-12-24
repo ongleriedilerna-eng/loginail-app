@@ -284,6 +284,8 @@
        elle touche la ligne du dessous, toujours visible ;
      - 23/12 (Marie : « le bouton suivant son nom, suivant son téléphone, je le veux pas […] je veux que le bouton ajouter tant de clientes ») : un seul
        bouton au-dessus du clavier, « Ajouter 3 clientes » ; la liste défile dans sa carte, le bouton ne bouge jamais ;
+     - 24/12 (Marie : « dans le téléphone, il n'y a plus la flèche bleue […] ça nous fait recliquer ») : la même flèche bleue, posée au-dessus du clavier à
+       droite du bouton, fait passer à la case d'après ; elle reste là tant que le clavier est ouvert, pour que rien ne bouge d'une case à l'autre ;
      - il y a toujours une ligne vide en bas ; une ligne vidée disparaît ;
      - ce qui est écrit est gardé (fenêtre fermée, appli quittée) jusqu'à « Ajouter » ;
      - « Ajouter » = le même contrôle que l'import (doublons, numéros fixes ou illisibles, même nom). Pour tous les salons, toutes les couleurs.
@@ -306,9 +308,13 @@ html body #E .im-l input:focus{background:var(--n9-past,#E6F1FB)}
 html body #E .im-l.im-neuve{animation:im-neuve .22s cubic-bezier(.2,.9,.3,1)}
 @keyframes im-neuve{from{opacity:0;transform:translateY(-6px)}}
 html body #E .im-main .imp-bilan{margin:10px 20px 0}
-html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 16px 0}
+html body #E .im-main .im-bas{display:flex}
+html body #E .im-main .im-ok{display:block;flex:1;min-width:0;width:auto;margin:14px 16px 0}
+html body #E .im-main .im-fl{all:unset;box-sizing:border-box;display:none;flex:none;place-items:center;width:60px;margin:14px 16px 0 -6px;border-radius:999px;background:#007AFF;color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .1s ease-out}
+html body #E .im-main.im-ecrit .im-fl{display:grid}
+html body #E .im-main .im-fl:active{background:#0066D6}
 /* petit iPhone, clavier ouvert : tout se resserre pour garder deux lignes au-dessus du clavier */
-@media (max-height:600px){html body #E .im-tab{margin-top:4px}html body #E .im-main .im-ok{margin-top:8px}html body #E .im-main.im-ecrit .v9s-tete p{display:none}html body #E .im-main.im-ecrit .im-l input{height:42px}html body #E#E#E .feuille .im-main.im-ecrit .btn.im-ok{height:44px;min-height:44px;padding-top:0;padding-bottom:0}}
+@media (max-height:600px){html body #E .im-tab{margin-top:4px}html body #E .im-main .im-ok,html body #E .im-main .im-fl{margin-top:8px}html body #E .im-main.im-ecrit .v9s-tete p{display:none}html body #E .im-main.im-ecrit .im-l input{height:42px}html body #E#E#E .feuille .im-main.im-ecrit .btn.im-ok{height:44px;min-height:44px;padding-top:0;padding-bottom:0}}
 @media (max-width:350px){html body #E .im-l{grid-template-columns:1fr 1fr 1.5fr}html body #E .im-l input{padding:0 6px 0 10px}html body #E .im-l input+input{padding-left:7px}}
 @media (prefers-reduced-motion:reduce){html body #E .im-l.im-neuve{animation:none}}`;
   document.head.appendChild(stM);
@@ -333,7 +339,7 @@ html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 1
     if (!der || !vide(valeurs(der))) { z.querySelector(".im-tab").insertAdjacentHTML("beforeend", ligneM()); const n = z.querySelector(".im-l:last-child"); if (der) n.classList.add("im-neuve"); }
     const b = z.querySelector(".im-ok"), texte = texteM(), r = prepare(texte, S.clientes || []), n = r.ajouts.length;
     let bil = z.querySelector(".imp-bilan");
-    if (!bil) { bil = document.createElement("div"); bil.className = "imp-bilan"; bil.setAttribute("aria-live", "polite"); b.after(bil); }
+    if (!bil) { bil = document.createElement("div"); bil.className = "imp-bilan"; bil.setAttribute("aria-live", "polite"); b.closest(".im-bas").after(bil); }
     const ouvert = !!bil.querySelector("details[open]");
     bil.innerHTML = (r.deja ? `<div>${r.deja} déjà dans ta liste ou en double</div>` : "")
       + (r.verif.length ? `<details${ouvert ? " open" : ""}><summary>${r.verif.length} à vérifier · voir</summary><ul class="imp-liste">${liste(r.verif)}</ul></details>` : "");
@@ -385,7 +391,7 @@ html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 1
     const L = relit();
     ouvre(`<div class="v9s im-main"><div class="v9s-tete"><h3>Écrire mes clientes</h3><p>Une ligne par cliente</p></div>`
       + `<div class="im-tab">${L.map(ligneM).join("")}</div>`
-      + `<button class="btn im-ok" type="button" disabled>Ajouter</button></div>`);
+      + `<div class="im-bas"><button class="btn im-ok" type="button" disabled>Ajouter</button><button class="im-fl" type="button" tabindex="-1" aria-label="Case suivante"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg></button></div></div>`);
     compteM();
     /* le clavier s'ouvre tout de suite (encore dans le toucher, sinon l'iPhone refuse) */
     const p = lignesM().pop(); if (p) p.querySelector("input").focus({ preventScroll: true });
@@ -413,7 +419,13 @@ html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 1
     if (e.target.closest && e.target.closest(".fc .im-main .im-l")) { e.target.dataset.ch = e.target.value.replace(/\D/g, ""); montreM(e.target); setTimeout(() => { range(); compteM(); }, 0); }
   }, true);
   /* toucher le bouton ne retire pas le curseur de la case : le clavier reste ouvert */
-  addEventListener("mousedown", e => { if (e.target.closest && e.target.closest(".fc .im-main .im-ok")) e.preventDefault(); }, true);
+  addEventListener("mousedown", e => { if (e.target.closest && e.target.closest(".fc .im-main .im-bas")) e.preventDefault(); }, true);
+  /* la flèche bleue au-dessus du clavier = la touche bleue du clavier (celui des chiffres n'en a pas) */
+  addEventListener("click", e => {
+    if (!e.target.closest || !e.target.closest(".fc .im-main .im-fl")) return;
+    e.stopPropagation(); e.preventDefault();
+    const i = document.activeElement; if (i && i.closest && i.closest(".im-main .im-l")) suivante(i);
+  }, true);
   addEventListener("focusout", e => {
     const i = e.target; if (!i.closest || !i.closest(".fc .im-main .im-l")) return;
     if (i.dataset.k === "t" && i.value.trim() && numero(i.value)) i.value = numero(i.value);
