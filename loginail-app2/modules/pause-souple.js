@@ -48,6 +48,15 @@
      PS.jourP(j) → { s, z } (z null = durée habituelle), { non: true } ou null (rien de posé : pause automatique). */
   PS.jourP = j => { const k = iso(j), v = String((site().pauses || {})[k] ?? (donnees().pauses || {})[k] ?? "");
     if (v === "non") return { non: true }; const m = /^(\d{1,4})(?:\+(\d{1,4}))?$/.exec(v); return m ? { s: +m[1], z: m[2] ? +m[2] : null } : null; };
+  /* 24/12 (Marie : « j'arrive pas à swiper ma semaine ») : la pause posée, le Planning se redessine un instant après. Si elle a déjà reposé le doigt,
+     la case sous son doigt disparaissait et son glissé était perdu : on attend qu'elle l'ait relevé (et que son toucher ait compté). */
+  let doigts = 0, leve = 0;
+  const compte = e => { doigts = e.touches.length; if (!doigts) leve = Date.now(); };
+  ["touchstart", "touchend", "touchcancel"].forEach(k => addEventListener(k, compte, { capture: true, passive: true }));
+  PS.redessine = (depuis, n = 0) => {
+    if (n < 40 && (doigts || (leve > depuis + 80 && Date.now() - leve < 350))) return void setTimeout(PS.redessine, 150, depuis, n + 1);
+    if (typeof rendu === "function") (window.__agRedessine || rendu)();
+  };
   PS.fixe = j => { const o = PS.jourP(j); return o && !o.non ? o.s : null; };
   /* elle pose sa pause à la main (null = elle redevient automatique) : gardé dans les données de son site, qui partent au serveur (app2.js, pousseSite) */
   /* m = minute de début (z = durée, gardée si on ne la donne pas), "non" = pas de pause ce jour-là, null = redevient automatique */
@@ -229,7 +238,7 @@
     vd("pose");
     voulu(S.jour, { z: g.Z, de: P[1] });
     if (P[1] < g.Z && typeof dit === "function") dit(`Ta pause : ${hm(P[0])} – ${hm(P[0] + P[1])} ✓`);
-    setTimeout(() => { if (typeof rendu === "function") rendu(); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 280);
+    setTimeout(PS.redessine, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 280, Date.now());
   };
   document.addEventListener("pointerup", lache, true);
   document.addEventListener("pointercancel", lache, true);
@@ -322,7 +331,7 @@
     if (!PS.pose(g.j, g.s)) { vd("non"); pose(g.a); return; }
     vd("pose");
     if (typeof dit === "function") dit(`Ta pause : ${hm(g.s)} – ${hm(g.s + g.z)} ✓`);
-    setTimeout(() => { if (typeof rendu === "function") rendu(); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 280);
+    setTimeout(PS.redessine, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 280, Date.now());
   };
   document.addEventListener("pointerup", lache, true);
   document.addEventListener("pointercancel", e => { if (G && G.on) lache(e); else oublie(); }, true);

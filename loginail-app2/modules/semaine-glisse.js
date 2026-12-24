@@ -46,11 +46,11 @@
   const jourFerme = r => !r.cliente_id && /^(Fermé|🔒)/.test(r.titre || "");
   const occupe = (deb, fin, id) => S.rdv.some(r => r.id !== id && r.statut !== "annule" && !jourFerme(r) && new Date(r.debut) < fin && new Date(r.fin) > deb);
 
-  function debut(el, x, y) {
+  function debut(el, x, y, q0) {
     if (G) fin(true);
     const r = S.rdv.find(v => v.id === el.dataset.rdv), col = el.closest(".av-col");
     if (!r || r.statut !== "prevu" || !col || el.hasAttribute("data-entier")) return;
-    G = { el, r, col, x, y, on: false, t: setTimeout(() => {
+    G = { el, r, col, x, y, q0, on: false, t: setTimeout(() => {
       if (!G || !el.isConnected) { G = null; return; }
       G.on = true; G.dur = new Date(r.fin) - new Date(r.debut);
       G.m0 = minDe(new Date(r.debut)); G.y0 = el.getBoundingClientRect().top; G.dy0 = y - G.y0;
@@ -59,8 +59,11 @@
       bouge(x, y);
     }, TENIR) };
   }
-  function bouge(x, y) {
+  function bouge(x, y, q) {
     if (!G) return;
+    /* 24/12 (Marie : « j'arrive pas à swiper ma semaine ») : quand le téléphone rame, l'appui long se déclenchait avant d'avoir vu le doigt partir : le glissé attrapait
+       la cliente et pouvait la déplacer. L'heure VRAIE du doigt dit s'il est parti avant l'appui long : la cliente reste à sa place, la semaine glisse. */
+    if (G.on && !G.tard && q != null && G.q0 != null && Math.hypot(x - G.x, y - G.y) > BOUGE) { if (q - G.q0 < TENIR) return void fin(true); G.tard = true; }
     if (!G.on) { if (Math.hypot(x - G.x, y - G.y) > BOUGE) { clearTimeout(G.t); G = null; } return; }
     const col = colSous(x) || G.col, z = col.parentElement, A = +z.dataset.debut, B = +z.dataset.fin, dm = G.dur / 60000;
     /* le haut de la case suit le doigt (là où elle l'a attrapée), au quart d'heure */
@@ -112,19 +115,19 @@
   /* sur window, en premier : tant qu'elle tient un rendez-vous, la semaine ne glisse pas et la grille ne défile pas */
   addEventListener("touchstart", e => {
     if (S.onglet !== "ag" || E.classList.contains("fe") || e.touches.length !== 1 || !e.target.closest) { if (G) fin(true); return; }
-    const el = e.target.closest(".vue.on .av-g .av-b[data-rdv]"); if (el) debut(el, e.touches[0].clientX, e.touches[0].clientY);
+    const el = e.target.closest(".vue.on .av-g .av-b[data-rdv]"); if (el) debut(el, e.touches[0].clientX, e.touches[0].clientY, e.timeStamp);
   }, { capture: true, passive: true });
   addEventListener("touchmove", e => {
     if (!G) return;
     if (e.touches.length > 1) return fin(true);   /* 14/12 : un 2e doigt = elle pince, le rendez-vous revient à sa place */
-    bouge(e.touches[0].clientX, e.touches[0].clientY);
+    bouge(e.touches[0].clientX, e.touches[0].clientY, e.timeStamp);
     if (G && G.on) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); }
   }, { capture: true, passive: false });
   addEventListener("touchend", e => { if (G && G.on) e.stopPropagation(); fin(false); }, true);
   addEventListener("touchcancel", () => fin(true), true);
   /* sur ordinateur, à la souris */
-  addEventListener("mousedown", e => { if (e.button || S.onglet !== "ag" || E.classList.contains("fe") || !e.target.closest) return; const el = e.target.closest(".vue.on .av-g .av-b[data-rdv]"); if (el) debut(el, e.clientX, e.clientY); }, true);
-  addEventListener("mousemove", e => { if (G) { bouge(e.clientX, e.clientY); if (G && G.on) e.preventDefault(); } }, true);
+  addEventListener("mousedown", e => { if (e.button || S.onglet !== "ag" || E.classList.contains("fe") || !e.target.closest) return; const el = e.target.closest(".vue.on .av-g .av-b[data-rdv]"); if (el) debut(el, e.clientX, e.clientY, e.timeStamp); }, true);
+  addEventListener("mousemove", e => { if (G) { bouge(e.clientX, e.clientY, e.timeStamp); if (G && G.on) e.preventDefault(); } }, true);
   addEventListener("mouseup", () => fin(false), true);
   /* le toucher qui suit le dépôt n'ouvre pas le rendez-vous */
   addEventListener("click", e => { if (Date.now() - avale < 500 && e.target.closest && e.target.closest(".av-g")) { e.stopPropagation(); e.preventDefault(); } }, true);
