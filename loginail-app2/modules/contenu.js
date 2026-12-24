@@ -51,6 +51,10 @@
 #E .cs-ongle i{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(30,28,27,.35);box-sizing:border-box;display:grid;place-items:center}
 #E .cs-ongle.on i{background:var(--v-acc,#B5475E);border-color:transparent}#E .cs-ongle.on i::after{content:"✓";color:#fff;font-size:13px;font-style:normal}
 .cs-sup{display:block;width:100%;margin-top:9px;border:0;background:none;color:#A04A4A;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+#E .cs-bas2{display:flex;gap:10px;margin-top:14px}
+html body #E#E .cs-bas2 .btn{flex:1.35;min-width:0;width:auto;height:54px!important;margin:0!important;padding:0 8px!important;border-radius:27px!important;font-size:17px!important;white-space:nowrap}
+html body #E#E .cs-bas2 .btn.clair{flex:1;background:#fff!important;color:var(--n9-nuit,#1C2B4B)!important;border:0!important}
+#E .cs-faites{margin:2px 4px 0;font-size:14px;line-height:1.35;text-align:left;color:var(--v-doux,#776D64);overflow-wrap:anywhere}#E .cs-faites b{font-weight:500;color:var(--n9-nuit,#1C2B4B)}
 #E .cs-nl{display:flex;align-items:center;gap:10px}#E .cs-nl>label{flex:1;min-width:0;padding-left:0!important}
 #E .cs-cachee{display:block;margin-top:2px;font-size:12px;color:var(--v-doux,#776D64)}#E .cs-cachee:before{content:'';display:inline-block;width:6px;height:6px;margin:0 6px 1px 0;border-radius:50%;background:currentColor;opacity:.55}`;
   document.head.appendChild(st);
@@ -88,8 +92,27 @@
     </div>${famHtml(p,i,pre)}${__prestaFiche.haut(p,i)}
     <div class="lab" style="margin-top:12px">Durée</div><div class="chips ch-dur" data-cs-dur>${dureesPour(p.duree).map(d=>`<button class="chip${d===(+p.duree||60)?" on":""}" data-cs-d="${d}">${duree(d)}</button>`).join("")}</div>
     ${__prestaFiche.bas(p)}
-    <button class="btn" data-cs-ok="presta" data-i="${i}" style="width:100%;margin-top:10px">Enregistrer</button>
+    ${i>=0?`<button class="btn" data-cs-ok="presta" data-i="${i}" style="width:100%;margin-top:10px">Enregistrer</button>`
+      :`<div class="cs-bas2"><button type="button" class="btn clair" data-cs-suite aria-label="Enregistrer, puis en ajouter une autre">+ Une autre</button><button class="btn vb-btn" data-cs-ok="presta" data-i="-1">Enregistrer</button></div>`}
     ${i>=0?`<button class="cs-sup" data-cs-sup="${i}">Supprimer ${LP.estPlus(p)?"cette option":"cette prestation"}</button>`:""}`};
+  /* 24/12 (Marie : « il y a marqué enregistrer, mais imagine je vais ajouter plein d'options d'un coup, et pareil pour mes prestations ») :
+     « + Une autre » enregistre ET rouvre une fiche vide à la même place, curseur dans le nom. Les deux boutons sont à la fin de la fiche, là où était « Enregistrer » (Marie : « moi j'aimais bien ») : pas collés à l'écran.
+     Sous le titre : celles qu'elle vient d'ajouter. Fiche vide après une première = le bouton foncé dit « J'ai fini » (retour à la liste). */
+  let SUITE=[],ENCHAINE=false,DERRIERE=0;
+  /* l'écran derrière (tous les petits aperçus du site) est lourd : refait UNE fois, quand elle quitte la fiche (« J'ai fini », ‹, ×), pas à chaque ajout */
+  const plusTard=()=>{clearTimeout(DERRIERE);DERRIERE=setTimeout(()=>{if(document.querySelector("#E.fe .cs-faites"))return plusTard();apres(null,"");majListe()},400)};
+  const vierge=fc=>!["[data-cs-nom]","[data-cs-prix]"].some(q=>{const z=fc.querySelector(q);return z&&z.value.trim()});
+  const motOk=fc=>{const ok=fc.querySelector('[data-cs-ok="presta"][data-i="-1"]');if(ok&&!ok.disabled){const m=SUITE.length&&vierge(fc)?"J’ai fini":"Enregistrer";if(ok.textContent.trim()!==m)ok.textContent=m}};
+  document.addEventListener("input",e=>{if(SUITE.length&&e.target.matches&&e.target.matches("[data-cs-nom],[data-cs-prix]")){const fc=e.target.closest(".fc");if(fc)motOk(fc)}});
+  /* une fiche vide à la même place : la croix et la flèche restent (pour les autres modules c'est la même fenêtre, rien ne clignote) */
+  function ficheSuivante(fc){
+    const ecrivait=fc.contains(document.activeElement)&&document.activeElement.matches("input,textarea"),plus=ONG==="plus";
+    const t=document.createElement("template");t.innerHTML=pedit(-1);t.content.querySelectorAll(":scope>.fe-x").forEach(n=>n.remove());
+    const h=t.content.querySelector("h3");if(h)h.insertAdjacentHTML("afterend",`<p class="cs-faites" role="status"><b>${SUITE.length} ajoutée${SUITE.length>1?"s":""}</b> : ${LP.esc(SUITE.slice().reverse().join(", "))}</p>`);
+    [...fc.childNodes].forEach(n=>{if(!(n.nodeType===1&&n.matches(".fe-x,.rf-place,.cb-bande")))n.remove()});fc.append(t.content);
+    const z=fc.closest(".feuille");if(z)z.scrollTop=0;motOk(fc);
+    const n=fc.querySelector("[data-cs-nom]");if(n&&ecrivait)n.focus({preventScroll:true});   /* clavier déjà ouvert : il reste ouvert ; sinon elle voit les propositions */
+  }
   /* --- Horaires --- */
   /* 24/12 (Marie : « Épurée ») : la même liste que les premiers pas (horaires-epures.js), avec une pause par jour */
   MSF["ms-horaires"]=()=>croix+`<h3>Mes horaires</h3><div class="sous">Tes clientes réservent seulement dans ces heures</div>`+__horaires.html(__horaires.etat(lit().horaires),{carte:true,note:"Ta pause peut bouger d’1 h si ça laisse une place à une cliente. Tu la glisses aussi au doigt dans le Planning.",bas:'<button class="btn" data-cs-ok="horaires" style="width:100%">Enregistrer</button>'});
@@ -118,8 +141,11 @@
   const majListe=()=>{if(S.onglet==="re"||S.onglet==="acc")rendu()};
   /* 22/11 (D80) : la fiche complète ; les photos partent d'abord, puis la liste est relue (elle a pu changer pendant l'envoi) */
   async function enregistrePresta(ok,fc,e){
-    if(ok.disabled)return false;const nom=fc.querySelector("[data-cs-nom]").value.trim();if(!nom){toast(e,"Écris le nom de la prestation");return false}
-    const i=+ok.dataset.i,ancien=i>=0?((lit().prestations||[])[i]||{}).nom:null,dd=fc.querySelector("[data-cs-d].on"),d=dd?+dd.dataset.csD:60;
+    const enchaine=ENCHAINE;ENCHAINE=false;
+    if(ok.disabled)return false;const i=+ok.dataset.i,nom=fc.querySelector("[data-cs-nom]").value.trim();
+    if(i<0&&!nom&&SUITE.length&&vierge(fc)){if(enchaine)fc.querySelector("[data-cs-nom]").focus();else{SUITE=[];fc.innerHTML=MSF["ms-presta"]()}return false}   /* « J'ai fini » */
+    if(!nom){dit(ONG==="plus"&&i<0?"Écris le nom de l’option":"Écris le nom de la prestation");return false}   /* dit(), pas toast() : boutons-verre.js rend le bouton tout de suite (avant : « ••• » bloqué 12 s) */
+    const ancien=i>=0?((lit().prestations||[])[i]||{}).nom:null,dd=fc.querySelector("[data-cs-d].on"),d=dd?+dd.dataset.csD:60;
     ok.disabled=true;ok.textContent="Un instant…";
     const r=await __prestaFiche.prepare(),rend=m=>{ok.disabled=false;ok.textContent="Enregistrer";dit(m)};
     if(r.erreur){rend(r.erreur);return false}
@@ -136,8 +162,10 @@
     /* 23/11 (D109) : la famille, l'émoticône et « par ongle » sont enregistrés avec la prestation (le site des clientes les lit aussi) */
     if(fam==="plus"){p.famille="plus";p.emo=EMO.perso?EMO.val:devine(nom);p.parOngle=!!(og&&og.classList.contains("on"));if(LP.proposeTous(nom).includes(String(p.detail||"").trim()))p.detail=""}else if(fam){p.famille="presta";delete p.emo;delete p.parOngle}
     if(!ecrit(b)){r.annule();rend("Pas de place sur ton téléphone : rien n’est enregistré");return false}
-    r.menage();apres(null,"");majListe();
-    if(fc.contains(ok))fc.innerHTML=MSF["ms-presta"]();
+    r.menage();
+    if(enchaine&&i<0&&fc.contains(ok)){SUITE.push(nom);ficheSuivante(fc);dit(`${nom} : enregistrée ✓`);plusTard();return true}
+    clearTimeout(DERRIERE);apres(null,"");majListe();
+    if(fc.contains(ok)){SUITE=[];fc.innerHTML=MSF["ms-presta"]()}
     toast(e,perdu?"Prestation enregistrée. Son prix de janvier est à refaire":"Prestation enregistrée ✓ · ton site est à jour");return true;
   }
   /* 20/12 : une option « Déjà écrite pour toi » ajoutée d'un toucher (nom, emoji, durée, par ongle ; pas de prix = « sur devis » pour ses clientes, jamais « +0 € »).
@@ -185,7 +213,8 @@
   document.addEventListener("click",ev=>{const t=ev.target;if(t.closest&&!t.closest(".feuille")&&t.closest("[data-a]"))ONG="presta"},true);
   document.addEventListener("click",ev=>{const t=ev.target;const fc=t.closest(".fc"),e=t.closest(".ecran");
     const on=t.closest("[data-cs-ong]");if(on&&fc){ev.stopPropagation();metOng(fc,on.dataset.csOng);return}
-    const op=t.closest("[data-cs-p]");if(op&&fc){ev.stopPropagation();fc.innerHTML=pedit(+op.dataset.csP);return}
+    const op=t.closest("[data-cs-p]");if(op&&fc){ev.stopPropagation();SUITE=[];fc.innerHTML=pedit(+op.dataset.csP);return}
+    const su=t.closest("[data-cs-suite]");if(su&&fc){ev.stopPropagation();const o=fc.querySelector('[data-cs-ok="presta"]');if(o&&!o.disabled){ENCHAINE=true;try{o.click()}finally{ENCHAINE=false}}return}   /* par le vrai bouton : la couleur et le reste suivent (couleurs-presta.js…) */
     const fm=t.closest("[data-cs-fam]");if(fm&&fc){ev.stopPropagation();if(FAM)FAM.choisi=true;metFam(fc,fm.dataset.csFam);const z=fc.querySelector("[data-cs-auto]");if(z)z.textContent="";return}
     const og=t.closest("[data-cs-ongle]");if(og){ev.stopPropagation();const on=!og.classList.contains("on");og.classList.toggle("on",on);og.setAttribute("aria-pressed",on);return}
     /* 20/12 : toucher la ligne coche le rond ; retoucher dans la demi-seconde décoche (rien n'est ajouté) ; sinon la ligne monte dans ses options (ajoutePret) */

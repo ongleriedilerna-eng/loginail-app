@@ -29,6 +29,8 @@
   const dejaLa = () => {
     let l = [];
     try { if (typeof S !== "undefined" && S) l = (S.site && S.site.donnees && S.site.donnees.prestations) || S.prestations || []; } catch (e) {}
+    /* 24/12 : « + Une autre » : celle qu'elle vient d'enregistrer (dans le téléphone, pas encore relue) n'est plus proposée */
+    try { l = l.concat((JSON.parse(localStorage.getItem("loginail-brouillon")) || {}).prestations || []); } catch (e) {}
     /* « Nail art (par ongle) » compte pour « Nail art » (la règle des options déjà écrites) */
     return new Set(l.flatMap(p => [plat(p && p.nom), plat((LP.pretDe(p && p.nom) || {}).nom)]).filter(Boolean));
   };
