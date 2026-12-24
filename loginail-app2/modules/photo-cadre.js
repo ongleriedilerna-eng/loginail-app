@@ -134,8 +134,8 @@
     if (!(await met(o.src, o.neuve ? null : o.cadrage))) return null;
     ed.classList.add("ouvert"); ed.setAttribute("aria-hidden", "false"); aide.classList.remove("cache");
     placeCadre(); dessine();
-    /* nette : la même photo en plus grand, prête un peu après ; elle prend la place sans rien bouger (le cadrage est en proportions) */
-    if (o.nette) { const b = br; Promise.resolve(o.nette()).then(u => u && charge(u).then(im => { if (!im || br !== b || !fin || im.naturalWidth <= b.w) return;
+    /* nette : la même photo en plus grand, préparée une fois l'écran ouvert (sinon il s'ouvre par à-coups) ; elle prend la place sans rien bouger (le cadrage est en proportions) */
+    if (o.nette) { const b = br; new Promise(ok => setTimeout(ok, 350)).then(() => br === b && fin ? o.nette() : null).then(u => u && charge(u).then(im => { if (!im || br !== b || !fin || im.naturalWidth <= b.w) return;
       image = im; b.src = u; b.w = im.naturalWidth; b.h = im.naturalHeight; img.src = u; })).catch(() => {}); }
     return new Promise(ok => { fin = ok; }); };
   const ferme = r => { ed.classList.remove("ouvert"); ed.setAttribute("aria-hidden", "true"); conf.classList.remove("ouvert"); cancelAnimationFrame(ressort);
