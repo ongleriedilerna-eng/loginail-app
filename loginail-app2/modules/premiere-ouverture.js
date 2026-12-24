@@ -1127,11 +1127,10 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
       <p class="en-aide" id="en-m-aide" role="status">${enPhrase()}</p>
       <button class="en-btn" type="button" data-en="envoi">Recevoir mon code</button>`,
     /* 24/12 (Marie : « la manière où il y a marqué pour coller le code, elle est un peu horrible ») : la grosse barre bleu nuit écrasait les carrés.
-       Tout est centré, la phrase passe au-dessus, « Coller » devient un petit bouton ciel. */
+       Tout est centré, la phrase passe au-dessus. Pas de bouton « Coller » : on colle dans les carrés (voir enColle). */
     code: () => `<h2 class="en-t">Ton code</h2>
       <p class="en-aide" id="en-c-aide" role="status">${enPhraseCode()}</p>
       <div class="en-6" id="en-6"><input class="en-ci" id="en-c" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" enterkeyhint="done" aria-label="Ton code à 6 chiffres" aria-describedby="en-c-aide">${"<i></i>".repeat(6)}</div>
-      <button class="en-colle" type="button" data-en="colle"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="4" width="12" height="13.5" rx="3"/><rect x="7" y="2.2" width="6" height="3.8" rx="1.6"/></svg>Coller</button>
       <button class="en-lien" type="button" data-en="renvoi">Renvoyer le code</button>`,
   };
   /* la phrase sous la case : l'aide normale, ou ce qui manque. Sa place est réservée (2 lignes) : le bouton d'en dessous ne bouge jamais. */
@@ -1147,16 +1146,15 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
   function enCases() { const f = EN.f, i = f && $("#en-c", f); if (!i) return; const v = i.value;
     f.querySelectorAll("#en-6 i").forEach((c, k) => { c.textContent = v[k] || ""; c.classList.toggle("plein", !!v[k]); c.classList.toggle("ici", k === Math.min(v.length, 5)); }); }
   /* 24/12 (Marie : « c'est hyper chiant de pas pouvoir copier-coller » le code reçu dans Gmail). L'iPhone ne propose « Coller » que dans une case qu'il croit visible :
-     la vraie case était à opacity:0 (WebKit : moins de 1 % = pas de menu). Elle est à 2 % (invisible à l'œil), et un bouton colle le code en un geste.
+     la vraie case était à opacity:0 (WebKit : moins de 1 % = pas de menu). Elle est à 2 % (invisible à l'œil).
+     Le bouton « Coller » du matin est RETIRÉ (Marie, 24/12) : lire le presse-papiers depuis l'appli fait demander l'autorisation par l'iPhone, puis une bulle « Coller ».
+     Le « Coller » de l'iPhone, reste appuyée sur les carrés, ne demande rien : ne jamais remettre navigator.clipboard.readText ici.
      Le code est retrouvé même copié avec des espaces ou la phrase autour (maxlength le coupait). */
   const enTrouve = t => { t = String(t || ""); const six = x => (x.match(/\d+/g) || []).find(n => n.length === 6);
     return six(t) || six(t.replace(/(\d)[\s\u00A0\u200B.-]+(?=\d)/g, "$1")) || ""; };
   function enColle(t) { const f = EN.f, i = f && $("#en-c", f); if (!i || EN.verif) return; const c = enTrouve(t);
     if (!c) return enDit("Ce que tu as copié n’est pas le code. Copie les 6 chiffres du mail.", true);
     i.value = c; i.dispatchEvent(new Event("input", { bubbles: true })); }
-  async function enColler() { const f = EN.f; let t;
-    try { t = await navigator.clipboard.readText(); } catch (e) { if (EN.f === f && EN.ouvert) { const i = $("#en-c", f); if (i) i.focus({ preventScroll: true }); enDit("Reste appuyée sur les carrés, puis touche « Coller »."); } return; }
-    if (EN.f === f && EN.ouvert) enColle(t); }
   /* « Renvoyer le code » : le serveur refuse un 2e envoi avant 1 minute → le bouton dit dans combien de temps (jamais un refus sans explication) */
   function enTic() { clearInterval(EN.tic);
     const maj = () => { const f = EN.f, b = f && f.isConnected && $('[data-en="renvoi"]', f); if (!b) return clearInterval(EN.tic);
@@ -1282,7 +1280,6 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
     else if (k === "envoi") enEnvoi();
     else if (k === "creer") { PO.mode = "cree"; note({ mode: "cree" }); b.dataset.en = "envoi"; b.textContent = "Recevoir mon code"; enEnvoi(); }
     else if (k === "renvoi") { if (!b.classList.contains("att")) enEnvoi(true); }
-    else if (k === "colle") enColler();
     else if (k === "corrige") { const i = $("#en-m", EN.f); if (i && EN.corr) { i.value = EN.corr; enDit(""); i.focus({ preventScroll: true }); } } });
   E.addEventListener("input", ev => { const f = EN.f, t = ev.target; if (!f || !f.contains(t)) return;
     if (t.id === "en-m") { const b = $(".en-btn", f);
@@ -1344,7 +1341,7 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
 #E .en-lien.att{color:#6B7488;text-decoration:none;cursor:default}
 #E .en-lien.att:active{opacity:1}
 #E .en-px{position:absolute;z-index:59;box-sizing:border-box;margin:0;padding:0;border:0;background:transparent;color:transparent;caret-color:transparent;opacity:0;pointer-events:none;outline:0}
-/* le code (24/12) : tout au milieu, des carrés pleins et doux (plus de cadres vides), « Coller » en petit bouton ciel */
+/* le code (24/12) : tout au milieu, des carrés pleins et doux (plus de cadres vides) */
 #E .en-p[data-p=code]{text-align:center}
 #E .en-p[data-p=code] .en-t{text-align:center}
 #E .en-p[data-p=code] .en-aide{margin:6px 0 0;text-align:center;text-wrap:balance}
@@ -1356,10 +1353,6 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
 #E .en-p[data-p=code] .en-6.faux i{background:#FBEDEF}
 #E .en-p[data-p=code] .en-6.faux.act i.ici{background:#fff;box-shadow:inset 0 0 0 2px #C9505F}
 #E .en-p[data-p=code] .en-6.ok i,#E .en-p[data-p=code] .en-6.ok.act i.ici{background:#C8E6FC;color:#1C2B4B;box-shadow:none}
-#E .en-colle{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;margin:16px 0 0;padding:0 22px 0 18px;border:0;border-radius:22px;background:#C8E6FC;color:#1C2B4B;font:500 16.5px/1 Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s ease-out}
-#E .en-colle:active{transform:scale(.96);background:#B2DAF8;transition-duration:.08s}
-#E .en-colle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
-#E .en-colle svg rect+rect{fill:#C8E6FC}
 #E .en-p[data-p=code] .en-lien{display:block;margin:4px auto 0;text-decoration:none}
 /* petits iPhone (SE) et Safari avec ses barres : la feuille monte plus haut et se resserre, pour que le bouton reste au-dessus du clavier */
 #E .en-f.bas .en-tete{margin-top:12px}
@@ -1377,8 +1370,8 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
 #E .en-f.mini .en-aide{margin-top:4px}
 #E .en-f.mini .en-btn{height:48px;margin-top:6px}
 #E .en-f.mini .en-6{margin-top:10px}#E .en-f.mini .en-6 i{height:48px}
-#E .en-f.bas .en-p[data-p=code] .en-6{margin-top:14px}#E .en-f.bas .en-p[data-p=code] .en-6 i{height:56px}#E .en-f.bas .en-colle{margin-top:12px}
-#E .en-f.mini .en-p[data-p=code] .en-aide{margin-top:2px}#E .en-f.mini .en-p[data-p=code] .en-6{margin-top:8px}#E .en-f.mini .en-p[data-p=code] .en-6{gap:7px}#E .en-f.mini .en-p[data-p=code] .en-6 i{height:48px;font-size:24px}#E .en-f.mini .en-p .en-colle{height:40px;margin-top:8px}#E .en-f.mini .en-p[data-p=code] .en-lien{margin-top:0}
+#E .en-f.bas .en-p[data-p=code] .en-6{margin-top:14px}#E .en-f.bas .en-p[data-p=code] .en-6 i{height:56px}
+#E .en-f.mini .en-p[data-p=code] .en-aide{margin-top:2px}#E .en-f.mini .en-p[data-p=code] .en-6{margin-top:8px}#E .en-f.mini .en-p[data-p=code] .en-6{gap:7px}#E .en-f.mini .en-p[data-p=code] .en-6 i{height:48px;font-size:24px}#E .en-f.mini .en-p[data-p=code] .en-lien{margin-top:0}
 /* la 1re page : le doigt se sent sur chaque bouton (il s'enfonce tout de suite, il revient en douceur), « Me connecter » a une vraie zone de toucher (44 px),
    la petite ligne légale se lit (gris plus foncé : contraste 4,7 au lieu de 3,1) */
 html #E .po-oa-apple,html #E .po-oa-mail{-webkit-user-select:none;user-select:none;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s ease-out,opacity .16s ease-out}
@@ -1391,7 +1384,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
 @media (prefers-reduced-motion:reduce){
   #E .en-f{transform:none;opacity:0;transition:opacity .2s ease}#E .en-f.on{opacity:1;transition-duration:.2s}
   #E .en-6.act i.ici:empty::after,#E .en-s.tremble,#E .en-6.tremble{animation:none}
-  #E .en-rond::before,#E .en-btn,#E .en-colle,#E .en-6 i,#E .po-oa-apple,#E .po-oa-mail{transition:none}
+  #E .en-rond::before,#E .en-btn,#E .en-6 i,#E .po-oa-apple,#E .po-oa-mail{transition:none}
 }
 `; document.head.appendChild(st); }
 
