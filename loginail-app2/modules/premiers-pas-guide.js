@@ -176,6 +176,15 @@ html body #E .fc .ppf-pp.ecrit.prix .ppf-l.ici{margin-top:0}
 html body #E .fc .ppf-pp.ecrit.prix .ppf-aj{margin-top:8px}
 html body #E .fc .ppf-pp.ecrit.prix .ppf-sug{display:none}
 html body #E .fc .ppf.ecrit1 .v9s-tete p{display:none}
+/* 24/12 (Marie : « quand je mets 2 heures […] ça me remet toutes les autres prestations au lieu de juste me remettre le petit trait bleu ») : les durées, à la place du champ « La tienne », pile sa hauteur : rien ne bouge */
+html body #E .fc .ppf-pp.dure .ppf-aj{display:none}
+html body #E .fc button.ppf-du{min-width:65px}@media (max-width:360px){html body #E .fc button.ppf-du{min-width:50px}}
+html body #E .fc .ppf-dus{display:flex;align-items:center;gap:8px;height:50px;margin-top:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;animation:ppfDus .16s ease-out}
+html body #E .fc .ppf-dus::-webkit-scrollbar{display:none}
+html body #E .fc .ppf-dus button{flex:none;height:40px;padding:0 15px;border-radius:20px;background:#fff;border:1px solid #DDE5EF;font:400 15.5px Jost,sans-serif;color:#1C2B4B;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+html body #E .fc .ppf-dus button:active{transform:scale(.97)}
+html body #E .fc .ppf-dus button.on{background:#1C2B4B;border-color:#1C2B4B;color:#fff}
+@keyframes ppfDus{from{opacity:0}}
 html body #E .fc .ppf-sug{margin:12px 2px 6px}
 /* les horaires, jour par jour */
 html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
@@ -305,7 +314,8 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   const COURANTES = [["Pose gel", 45, 90], ["Remplissage gel", 35, 90], ["Pose capsules", 55, 120], ["Gainage", 40, 60], ["Semi-permanent", 30, 45], ["Manucure", 25, 45], ["Dépose", 15, 30]];
   const DU = [5, 10, 15, 30, 45, 60, 75, 90, 105, 120, 150, 180];
   let PRL = null;
-  const choixDu = (d, k) => `<select class="ppf-du" data-ppk="${k}" aria-label="Durée">${(DU.includes(d) ? DU : DU.concat(d).sort((a, b) => a - b)).map(x => `<option value="${x}"${x === d ? " selected" : ""}>${duree(x)}</option>`).join("")}</select>`;
+  const dus = d => DU.includes(d) ? DU : DU.concat(d).sort((a, b) => a - b);
+  const choixDu = (d, k) => `<select class="ppf-du" data-ppk="${k}" aria-label="Durée">${dus(d).map(x => `<option value="${x}"${x === d ? " selected" : ""}>${duree(x)}</option>`).join("")}</select>`;
   const btnPr = () => { const a = PRL.filter(x => x.on && !x.opt).length, o = PRL.filter(x => x.on && x.opt).length, n = a + o, pl = (k, m) => `${k} ${m}${k > 1 ? "s" : ""}`;
     if (o) return [n, a ? `Ajouter ${pl(a, "prestation")} et ${pl(o, "option")}` : `Ajouter ${o > 1 ? "ces " + o + " options" : "cette option"}`];   /* ce qui est coché de l'autre côté ne se voit pas : le bouton le dit */
     return [n, n ? `Ajouter ${n > 1 ? "ces " + n + " prestations" : "cette prestation"}` : "Touche celles que tu fais"]; };
@@ -358,8 +368,23 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   function finSugPr(inp) { setTimeout(() => { if (!inp.isConnected) return; const pp = inp.closest(".ppf-pp"), a = document.activeElement; if (!pp || !pp.classList.contains("ecrit") || a === inp && (!inp.classList.contains("ppf-px") || pp.classList.contains("prix"))) return;
       if (a && pp.contains(a) && (a.classList.contains("ppf-nv") || pp.classList.contains("prix") && a.closest(".ppf-l.ici"))) return;   /* du nom au prix, du prix à la durée ou à la prestation d'après */
       const box = pp.querySelector(".ppf-sug"), fe = pp.closest(".ppf"), l = pp.querySelector(".ppf-l.ici"), vu = pp.classList.contains("prix");
-      pp.classList.remove("ecrit", "prix"); pp.style.minHeight = ""; if (fe) fe.classList.remove("ecrit1"); if (box) box.hidden = true;
+      pp.classList.remove("ecrit", "prix"); fermeDu(pp); if (l) { const d = l.querySelector("button.ppf-du"), k = +l.dataset.ppl; if (d && PRL && PRL[k]) d.outerHTML = choixDu(PRL[k].d, k); } pp.style.minHeight = ""; if (fe) fe.classList.remove("ecrit1"); if (box) box.hidden = true;
       if (l) { l.classList.remove("ici"); if (vu) try { l.scrollIntoView({ block: "center" }); } catch (e) {} } }, 250); }
+  /* 24/12 (Marie : « le temps, peut-être qu'elle veut le changer en premier ») : le menu du téléphone prenait le curseur au prix, le clavier se fermait,
+     et toute la liste revenait. Sur la ligne qu'elle écrit, la durée est un bouton : ses durées s'ouvrent dessous, le curseur reste dans le prix, le clavier reste ouvert. */
+  function fermeDu(pp) { const z = pp.querySelector(".ppf-dus"); if (z) { z.remove(); const f = pp.closest(".feuille"); if (f && pp.classList.contains("prix")) f.scrollTop = 0; } pp.classList.remove("dure"); const b = pp.querySelector("button.ppf-du"); if (b) b.setAttribute("aria-expanded", "false"); }
+  function ouvreDu(b) {
+    const l = b.closest(".ppf-l"), pp = b.closest(".ppf-pp"), x = PRL[+l.dataset.ppl]; if (!x) return; if (pp.classList.contains("dure")) return fermeDu(pp);
+    l.insertAdjacentHTML("afterend", `<div class="ppf-dus" role="group" aria-label="Durée de ${esc(x.n)}">${dus(x.d).map(d => `<button type="button" data-ppg="pr-du" data-d="${d}"${d === x.d ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'}>${duree(d)}</button>`).join("")}</div>`);
+    pp.classList.add("dure"); b.setAttribute("aria-expanded", "true");
+    const z = pp.querySelector(".ppf-dus"), o = z.querySelector(".on"); if (o) z.scrollLeft = o.offsetLeft - z.offsetLeft - (z.clientWidth - o.offsetWidth) / 2;
+    const f = pp.closest(".feuille"), vv = window.visualViewport, d = z.getBoundingClientRect().bottom + 8 - (vv ? vv.height : innerHeight); if (f && d > 0) f.scrollTop += d;   /* petit iPhone : les durées remontent au-dessus du clavier */
+  }
+  function prendDu(b) {
+    const pp = b.closest(".ppf-pp"), l = pp.querySelector(".ppf-l.ici"), x = l && PRL[+l.dataset.ppl]; if (!x) return;
+    x.d = +b.dataset.d; const t = l.querySelector("button.ppf-du"), px = l.querySelector(".ppf-px"); if (t) { t.textContent = duree(x.d); t.setAttribute("aria-label", "Durée : " + duree(x.d)); }
+    fermeDu(pp); if (document.activeElement !== px) px.focus({ preventScroll: true });
+  }
   function prendPr(nom, opt) {
     const L = window.LOGI_PRESTA, x = (L && L.suggeree && L.suggeree(nom, opt ? "plus" : "presta")) || { nom, duree: opt ? 10 : 60 };
     let at = PRL.findIndex(l => platP(l.n) === platP(nom) && !!l.opt === opt);
@@ -374,7 +399,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     ecritPr(pp); pps.forEach((p, i) => { p.querySelector(".ppf-liste").innerHTML = PRL.map((x, k) => !!x.opt === !!i ? lignePr(x, k) : "").join(""); });
     const [n, t] = btnPr(), b = E.querySelector("#ppf-ok"), nv = pp.querySelector(".ppf-nv"), l = pp.querySelector(`.ppf-l[data-ppl="${at}"]`), px = l.querySelector(".ppf-px"), f = pp.closest(".feuille");
     if (b) { b.classList.toggle("pret", n > 0); b.textContent = t; }
-    l.classList.add("ici"); pp.classList.add("prix"); if (nv) nv.value = ""; if (f) f.scrollTop = 0;
+    fermeDu(pp); l.classList.add("ici"); pp.classList.add("prix"); l.querySelector(".ppf-du").outerHTML = `<button type="button" class="ppf-du" aria-expanded="false" aria-label="Durée : ${duree(PRL[at].d)}">${duree(PRL[at].d)}</button>`; if (nv) nv.value = ""; if (f) f.scrollTop = 0;
     px.focus({ preventScroll: true }); try { px.select(); } catch (e) {}
   }
   const lignePr = (x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${esc(x.n)}</b>${choixDu(x.d, k)}${x.opt ? '<em class="ppf-pl">+</em>' : ""}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" placeholder=" " inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`;
@@ -545,13 +570,13 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   /* ---------- les touchers ---------- */
   const DANS = t => t.closest && (t.closest(".ppg") || t.closest(".fc .ppf-aj,.fc .ppf-l,.fc [data-ppg],.fc .ppr-sug"));
   /* un bouton touché pendant qu'on écrit : le clavier reste, et le toucher n'est pas perdu (iPhone) */
-  document.addEventListener("mousedown", e => { const t = e.target; if (t.closest && t.closest('.fc .ppr-sug button,.fc .ppf-sug button,.fc [data-ppg="rdv-ok"],.fc [data-ppg="pr-ok"],.fc [data-ppg="pr-plus"]') && document.activeElement && document.activeElement.tagName === "INPUT") e.preventDefault(); }, true);
+  document.addEventListener("mousedown", e => { const t = e.target; if (t.closest && t.closest('.fc .ppr-sug button,.fc .ppf-sug button,.fc [data-ppg="rdv-ok"],.fc [data-ppg="pr-ok"],.fc [data-ppg="pr-plus"],.fc button.ppf-du,.fc .ppf-dus button') && document.activeElement && document.activeElement.tagName === "INPUT") e.preventDefault(); }, true);
   addEventListener("click", e => {
     const t = e.target; if (!DANS(t)) return;
     const s = t.closest(".ppr-sug button");
     if (s) { e.stopPropagation(); const S2 = s.closest(".ppr-sug"), l = S2.previousElementSibling, inp = l && l.querySelector(`[data-ppr="${S2.dataset.k}"]`); if (inp) rempli(inp, s.dataset.pps, s.dataset.ppid); return; }
     const r = t.closest(".fc .ppf-l");
-    if (r) { if (t.closest(".ppf-px,.ppf-du")) return; e.stopPropagation(); const x = PRL[+r.dataset.ppl]; if (!x) return; x.on = !x.on; r.classList.toggle("on", x.on);
+    if (r) { const d = t.closest("button.ppf-du"); if (d) { e.stopPropagation(); ouvreDu(d); return; } if (t.closest(".ppf-px,.ppf-du")) return; e.stopPropagation(); const x = PRL[+r.dataset.ppl]; if (!x) return; x.on = !x.on; r.classList.toggle("on", x.on);
       const [n, txt] = btnPr(), b = E.querySelector("#ppf-ok"); if (b) { b.classList.toggle("pret", n > 0); b.textContent = txt; } return; }
     const b = t.closest("[data-ppg]"); if (!b) return; e.stopPropagation(); e.preventDefault();
     const a = b.dataset.ppg;
@@ -571,6 +596,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     else if (a === "pr-dicter") { PRFIN = null; dictePr(); }
     else if (a === "pr-plus") ajoutePr(b.closest("form"));
     else if (a === "pr-sug") { const pp = b.closest(".ppf-pp"), fo = pp && pp.querySelector(".ppf-aj"); prendPr(b.dataset.n, !!(fo && fo.dataset.opt)); }
+    else if (a === "pr-du") prendDu(b);
     else if (a === "pr-cote") vaCote(+b.dataset.p);
     else if (a === "pr-ok") enrPr(b);
     else if (a === "lignes") window.rdvLignes ? window.rdvLignes({ fini: () => maj() }) : ecrire();   /* 23/12 (Marie) : cliente, prestation, jour, heure sur une ligne (rdv-lignes.js) */
