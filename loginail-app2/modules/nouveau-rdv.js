@@ -1319,9 +1319,9 @@
       if (RELAIS !== px) return;
       const la = document.activeElement === px, ouverte = V && E.classList.contains("fe");
       /* arrivée = tout en haut de sa course ET immobile 3 images de suite (le + relance la montée juste après l'ouverture : v9-rdv.js) ;
-         tant qu'elle bouge ou que le pouce la tient, on attend ; 1 s au plus sans le pouce */
+         tant qu'elle bouge ou que le pouce la tient, on attend, même si le téléphone rame (4 s au plus sans le pouce) */
       const y = f.getBoundingClientRect().top; fixe = y === y0 && Math.abs(enY(f)) < .5 ? fixe + 1 : 0; y0 = y;
-      if (la && ouverte && (tenue() || (fixe < 3 && performance.now() - t0 < 1000))) { requestAnimationFrame(suit); return; }
+      if (la && ouverte && (tenue() || (fixe < 3 && performance.now() - t0 < 4000))) { requestAnimationFrame(suit); return; }
       RELAIS = null; const c = ouverte && fiche() && fiche().querySelector("#nr-cli");
       if (la && c) { if (px.value) { c.value += px.value; c.dispatchEvent(new Event("input", { bubbles: true })); }
         c.focus({ preventScroll: true }); const n = c.value.length; try { c.setSelectionRange(n, n); } catch (x) {} }
