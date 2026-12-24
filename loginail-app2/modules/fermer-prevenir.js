@@ -97,6 +97,7 @@
     if (P.story && !P.blob) { const p = P; p.prep = p.prep || dessineStory(T.story).then(b => { p.blob = b; return b; }).catch(e => { console.warn("story", e); return null; }); }
   };
   document.addEventListener("loginail-ferme", e => {
+    if (e.detail && e.detail.refait) return;   /* 24/12 : « Refermer » (rouvert.js) remet juste comme avant : rien à prévenir */
     /* on ferme depuis le Planning, Mon site n'est pas à l'écran : on lit sa photo et son nom dans l'écran Mon site (sans l'afficher) */
     let src = document.querySelector(".v-apercu");
     if (!src) { try { const t = document.createElement("div"); t.innerHTML = VUES.si(); src = t.querySelector(".v-apercu"); } catch (x) {} }
@@ -114,20 +115,28 @@
   const finBandeau = vite => { const b = BD; if (!b) return; BD = null; clearTimeout(b.t); b.cache.forEach(x => x.classList.remove("fp-cache"));
     b.el.classList.remove("on"); setTimeout(() => b.el.remove(), vite ? 0 : 300); };
   function bandeau(p) {
-    finBandeau(true);
     const L = p.L, dem = p.moment === "ma" ? " le matin" : p.moment === "ap" ? " l’après-midi" : "";
     const quoi = L.length === 1 ? `${JS[L[0].getDay()].replace(/^./, c => c.toUpperCase())} ${n1(L[0])} fermé${dem}` : `${L.length} jours fermés`;
+    montre({ titre: quoi + " ✓", sous: "Tes clientes ne sont pas encore prévenues", bouton: "Prévenir", ms: 10000, fait: () => { finBandeau(true); if (P) feuille(); } });
+  }
+  /* 24/12 : le même bandeau pour « Fermé · Prévenir » et « Créneau réouvert · Refermer » (rouvert.js). fait() qui répond false = raté : le bandeau reste, elle peut réessayer. */
+  function montre({ titre, sous, bouton, fait, ms }) {
+    finBandeau(true);
     const el = document.createElement("div"); el.className = "fp-band"; el.setAttribute("role", "status");
-    el.innerHTML = `<div><b>${esc(quoi)} ✓</b><small>Tes clientes ne sont pas encore prévenues</small></div><button type="button" data-fp="prevenir">Prévenir</button>`;
+    el.innerHTML = `<div><b>${esc(titre)}</b><small>${esc(sous)}</small></div><button type="button">${esc(bouton)}</button>`;
+    const bt = el.lastChild;
+    bt.addEventListener("click", async e => { e.stopPropagation(); e.preventDefault(); if (bt.disabled) return; bt.disabled = true;
+      const moi = BD; if (moi) clearTimeout(moi.t);
+      const r = await fait(); if (!moi || BD !== moi) return;
+      if (r === false) { bt.disabled = false; moi.t = setTimeout(() => finBandeau(), ms); } else finBandeau(); });
     /* les ronds flottants du bas (+, calendrier, retour) s'effacent le temps du bandeau */
     const H = E.getBoundingClientRect().bottom;
     const cache = [...E.querySelectorAll("button")].filter(x => { if (x.closest(".feuille")) return false; const r = x.getBoundingClientRect(), q = getComputedStyle(x).position; return r.width && r.top > H - 260 && r.bottom < H - 70 && (q === "fixed" || q === "absolute"); });
     cache.forEach(x => x.classList.add("fp-cache"));
     E.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
-    BD = { el, cache, t: setTimeout(() => finBandeau(), 10000) };
+    BD = { el, cache, t: setTimeout(() => finBandeau(), ms) };
   }
-  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('[data-fp="prevenir"]'); if (!a) return;
-    e.stopPropagation(); e.preventDefault(); finBandeau(true); if (P) feuille(); }, true);
+  window.__bandeau = { montre, fin: finBandeau };
   document.addEventListener("click", async e => { const a = e.target.closest && e.target.closest("[data-fp]"); if (!a || !P) return; e.stopPropagation(); const k = a.dataset.fp;
     if (k === "site" || k === "story") { P[k] = !P[k]; feuille(); return; }
     if (k === "enr") { const p = P, nomF = "fermeture-" + iso(p.L[0]);
@@ -151,6 +160,7 @@
 #E .fp-band small{display:block;font:400 12.5px/1.3 Jost,sans-serif;opacity:.75;margin-top:2px}
 #E .fp-band button{flex:none;border:0;border-radius:99px;background:#fff;color:var(--n9-nuit,#1C2B4B);font:500 14px Jost,sans-serif;padding:10px 14px;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
 #E .fp-band button:active{transform:scale(.95)}
+#E .fp-band button:disabled{opacity:.6}
 #E .fp-cache{opacity:0!important;pointer-events:none!important;transition:opacity .2s ease}
 @media (prefers-reduced-motion:reduce){#E .fp-band{transform:none;transition:opacity .2s ease}#E .fp-band button:active{transform:none}}
 html body #E .feuille .fc>h3.fp-t{font:500 17px/1.25 Jost,sans-serif!important;letter-spacing:.04em!important;text-transform:uppercase!important;text-align:center!important;margin:6px 40px 0!important;padding:0!important;color:var(--n9-nuit,#1C2B4B)!important;text-wrap:balance}

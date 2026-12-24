@@ -181,8 +181,10 @@
     if (k === "suppr") return estFerme(VC.r) ? confirme(`Supprimer ${m.le} ?`, `${periodeTxt(G)} : ces jours redeviennent ouverts, tes clientes pourront réserver.`, "suppr-ok") : confirme("Supprimer ce rendez-vous perso ?", "Tes clientes pourront de nouveau réserver à cette heure-là.", "suppr-ok");
     if (k === "un") return confirme(`Rouvrir ce jour-là ?`, `Le reste de ${m.mon.replace(/^(mes|mon|ma) /, s => ({ "mes ": "tes ", "mon ": "ton ", "ma ": "ta " })[s])} ne bouge pas.`, "un-ok");
     if (k === "suppr-ok" || k === "un-ok") { const ids = k === "un-ok" ? [VC.r.id] : G.map(x => x.id); a.disabled = true;
+      const rv = estFerme(VC.r) && window.__rouvert ? __rouvert.avant(k === "un-ok" ? [VC.r] : G) : null;   /* 24/12 : « Refermer » en bas (rouvert.js) */
       const { error } = await sb.from("rendez_vous").delete().in("id", ids); if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
       if (S.tous) S.tous = S.tous.filter(x => !ids.includes(x.id)); await recharge(); ferme(); rendu();
+      if (rv) return __rouvert.montre(rv);
       return dit(k === "un-ok" ? "Jour rouvert ✓" : estFerme(VC.r) ? (m.raison === "Vacances" ? "Vacances supprimées ✓" : "C’est rouvert ✓") : "Rendez-vous perso supprimé ✓"); }
     if (k === "dep-ok") { const d = E.querySelector("#vc-du").value, f = E.querySelector("#vc-au").value; if (!d || !f || f < d) return dit("Vérifie les deux dates");
       const n = Math.round((new Date(f) - new Date(d)) / 864e5) + 1; if (n > 60) return dit("60 jours au maximum");

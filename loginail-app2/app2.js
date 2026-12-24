@@ -1067,7 +1067,10 @@ E.addEventListener("click", async ev => {
       const annul = !c0 || new Date(r0.debut) < new Date() ? "Rendez-vous annulé" : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((c0.email || "").trim()) ? "Annulé · la cliente reçoit un e-mail dans 1 minute" : a.dataset.par === "cliente_salon" || (window.__smsAnnulPrevu && __smsAnnulPrevu(r0)) ? "Rendez-vous annulé" : "Annulé · pense à prévenir la cliente (pas d’e-mail)";   /* 16/12 : pas d'e-mail mais un numéro → la question « Prévenir X ? » (prevenir-sms.js) */
       /* 02/12 : on montre tout de suite le nouvel état, la relecture du serveur se fait derrière (plus d'attente) */
       if (r0) { r0.statut = a.dataset.s; if (a.dataset.s === "annule") r0.annule_le = new Date().toISOString(); }
-      ferme(); rendu(); dit({ fini: "C’est noté ✓", absente: "Absence notée", annule: annul, prevu: "Remis comme prévu" }[a.dataset.s]); relitDerriere(); }
+      ferme(); rendu();
+      /* 24/12 (Marie) : « Rouvrir ce créneau ? » d'un rendez-vous perso : « Créneau réouvert » + « Refermer » en bas (rouvert.js) */
+      const rv = a.dataset.s === "annule" && r0 && !r0.cliente_id && window.__rouvert ? __rouvert.avant([r0], true) : null;
+      if (rv) __rouvert.montre(rv); else dit({ fini: "C’est noté ✓", absente: "Absence notée", annule: annul, prevu: "Remis comme prévu" }[a.dataset.s]); relitDerriere(); }
     /* 17/11 (Marie) : rendez-vous annulé → « Supprimer le créneau » : il disparaît de l'agenda.
        Si la pro vient d'annuler et que l'e-mail « Rendez-vous annulé » n'est pas encore parti (il part 1 minute après), on attend 2 minutes avant d'effacer pour de bon. */
     else if (k === "rdv-suppr") { const id = a.dataset.id, r0 = (S.rdv || []).concat(S.cloche || []).find(x => x.id === id);

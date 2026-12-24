@@ -67,7 +67,7 @@
     if (!o) ferme();
     try { await chargeSemaine(); } catch (x) { console.error(x); }
     try { chargeVisites(); } catch (x) {}
-    rendu(); if (o) o.fin(); dit(msg);
+    rendu(); if (o) o.fin(); if (typeof msg === "function") msg(); else dit(msg);
   }
 
   async function fermerJour(d, btn) {
@@ -79,7 +79,8 @@
   }
 
   async function rouvrirJour(d, btn) {
-    const ids = (ICI && ICI.fermes || []).map(r => r.id);
+    const ids = (ICI && ICI.fermes || []).map(r => r.id), o = ICI && ICI.o;
+    const t = window.__rouvert && __rouvert.avant(ICI && ICI.fermes);   /* 24/12 : « Créneau réouvert » + « Refermer » en bas (rouvert.js) */
     if (ids.length) {
       let { error } = await sb.from("rendez_vous").delete().in("id", ids);
       if (error) ({ error } = await sb.from("rendez_vous").update({ statut: "annule" }).in("id", ids));   /* si l'effacement est refusé : on l'annule */
@@ -89,7 +90,7 @@
        changement d'écran. On retire tout de suite les blocs effacés. */
     if (ids.length && Array.isArray(S.tous)) S.tous = S.tous.filter(r => !ids.includes(r.id));
     document.dispatchEvent(new CustomEvent("loginail-rouvre", { detail: { jour: debutJ(d) } }));   /* 18/12 : un férié rouvert ne se referme plus tout seul (feries-fermes.js) */
-    await recharge(`${court(d)} rouvert sur ton site ✓`);
+    await recharge(t ? () => __rouvert.montre(t, () => { if (o && E.querySelector(".fc .md.page")) o.fin(); }) : `${court(d)} rouvert sur ton site ✓`);
   }
 
   /* les touchers (avant le Planning, agenda-vues.js, et avant la fiche du rendez-vous) */
