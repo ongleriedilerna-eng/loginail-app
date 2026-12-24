@@ -19,7 +19,7 @@
   st.textContent = `
 html.v9 #E .fa-rang{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:8px calc(50% - var(--fl)/2) 30px;--fl:min(236px,28vh)}
 html.v9 #E .fa-rang::-webkit-scrollbar{display:none}
-html.v9 #E .fa-s{all:unset;box-sizing:border-box;flex:none;width:var(--fl);aspect-ratio:9/16;scroll-snap-align:center;border-radius:22px;overflow:hidden;background:#E9EDF2;box-shadow:0 14px 26px -14px rgba(28,43,75,.45);cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s;transform:scale(.93);opacity:.6;-webkit-tap-highlight-color:transparent}
+html.v9 #E .fa-s{all:unset;box-sizing:border-box;flex:none;width:var(--fl);aspect-ratio:9/16;scroll-snap-align:center;border-radius:calc(var(--fl)*.093);overflow:hidden;background:#E9EDF2;box-shadow:0 14px 26px -14px rgba(28,43,75,.45);cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s;transform:scale(.93);opacity:.6;-webkit-tap-highlight-color:transparent}
 html.v9 #E .fa-s:empty{animation:v9pulse 1s ease-in-out infinite alternate}
 html.v9 #E .fa-s.on{transform:none;opacity:1}
 html.v9 #E .fa-s img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;animation:fa-vient .22s ease-out}
@@ -28,14 +28,20 @@ html.v9 #E .fa-pts{display:flex;justify-content:center;margin:-16px 0 0}
 html.v9 #E .fa-pts button{all:unset;box-sizing:border-box;width:22px;height:24px;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html.v9 #E .fa-pts i{width:7px;height:7px;border-radius:50%;background:var(--n9-nuit);opacity:.2;transition:opacity .2s}html.v9 #E .fa-pts .on i{opacity:1}
 html.v9 #E .fa .v9-gros{margin-top:8px}
-html.v9 #E .fa-dit{margin:10px 28px 0;font:400 14.500px/1.350 Jost,sans-serif;color:var(--n9-gris);text-align:center}
-html.v9 #E .fa .v9-liste{margin:22px 16px 0;text-align:left}
+html.v9 #E .fa-dit{margin:10px 14px 0;font:400 14px/1.350 Jost,sans-serif;color:var(--n9-gris);text-align:center}
+html.v9 #E .fa .v9-liste{margin:18px 16px 0;text-align:left}
+/* 25/12 (Marie : « que les photos soient un peu moins grandes, qu’on voie dans le tel jusqu’au SMS ») : la story prend la place qui reste une fois le bouton,
+   la phrase et les 3 lignes posés (--fk = leur hauteur) ; tout se voit sans descendre. cqh = la hauteur de la fenêtre, barre de l’iPhone retirée. */
+@supports (width:1cqh){html.v9 #E .feuille:has(.fa){container-type:size;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px)!important}
+html.v9 #E .v9s.fa{padding-bottom:0}html.v9 #E .fa{--fk:437px}html.v9 #E .fa.fa-seul{--fk:389px}
+html.v9 #E .fa-rang{--fl:clamp(100px,(100cqh - var(--fk))*.5625,236px)}
+@container (max-height:650px){html.v9 #E .fa{--fk:409px}html.v9 #E .fa.fa-seul{--fk:363px}html.v9 #E .fa .v9-gros{height:50px}html.v9 #E .fa .v9-liste{margin-top:14px}html.v9 #E .fa .v9-av{min-height:54px;padding-top:9px;padding-bottom:9px}html.v9 #E .fa-dit{margin-top:8px}}}
 @media (prefers-reduced-motion:reduce){html.v9 #E .fa-s,html.v9 #E .fa-s:empty,html.v9 #E .fa-s img{transition:none;animation:none}}`;
   document.head.appendChild(st);
 
   function ouvreFa() {
     const ok = !!lien();
-    ouvre(`<div class="v9s fa"><div class="v9s-tete"><h3>Fidélité et avis</h3><p>${ok ? "Glisse et choisis ta story" : "Relie ta fiche Google une seule fois"}</p></div>
+    ouvre(`<div class="v9s fa${ok ? "" : " fa-seul"}"><div class="v9s-tete"><h3>Fidélité et avis</h3><p>${ok ? "Glisse et choisis ta story" : "Relie ta fiche Google une seule fois"}</p></div>
       <div class="fa-rang" aria-label="Choisis ta story">${NOMS.map((n, i) => `<button class="fa-s${i === IDX ? " on" : ""}" data-fa="${i}" aria-label="Story : ${n}"></button>`).join("")}</div>
       <div class="fa-pts">${NOMS.map((n, i) => `<button data-fa="${i}" class="${i === IDX ? "on" : ""}" aria-label="${n}"><i></i></button>`).join("")}</div>
       ${ok ? `<button class="v9-gros" data-fa="go">Partager en story</button><p class="fa-dit">Ton lien d’avis Google se copie tout seul. Dans Instagram, mets l’autocollant « Lien » sur la case blanche et colle.</p>`
@@ -44,6 +50,8 @@ html.v9 #E .fa .v9-liste{margin:22px 16px 0;text-align:left}
     const r = E.querySelector(".fc .fa-rang"); if (!r) return;
     const pos = i => { const b = r.children[i]; return b.offsetLeft + b.offsetWidth / 2 - r.offsetLeft - r.clientWidth / 2; };
     r.scrollLeft = pos(IDX); r._va = i => r.scrollTo({ left: pos(i), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    /* 25/12 : revenue par ‹, la fenêtre est la même mais le navigateur a remis les stories au début : on voyait la 1re, c’est la 3e qui partait. On remet au milieu celle qui est choisie. */
+    if (window.ResizeObserver) new ResizeObserver(() => { if (r.clientWidth) r.scrollLeft = pos(IDX); }).observe(r);
     r.addEventListener("scroll", () => { let m = 0, d = 1e9; [...r.children].forEach((b, i) => { const e = Math.abs(pos(i) - r.scrollLeft); if (e < d) { d = e; m = i; } });
       if (m === IDX) return; IDX = m; [...r.children].forEach((b, i) => b.classList.toggle("on", i === m)); E.querySelectorAll(".fc .fa-pts button").forEach((b, i) => b.classList.toggle("on", i === m)); }, { passive: true });
     /* celle qu'elle regarde d'abord, puis les autres, une par une (toutes ensemble, la première attendait les deux autres) */
