@@ -8,15 +8,16 @@
    - Mauvaise heure : elle glisse le doigt sans le lever, la bulle s'en va et rien ne s'ouvre.
    - Elle fait défiler : rien ne s'allume. C'est appui-vrai.js qui dit quand on appuie vraiment (« appui » / « appui-leve » / « appui-fin »).
    - Après un toucher, la bulle reste un instant, puis part pendant que la fenêtre monte (elle est sous le voile : z-index 79).
+   - Couleur : celle de l'appli, un peu foncée, pour que le blanc se lise aussi en rose poudré ou en lilas.
    Rien ne prend le doigt (pointer-events) ni ne pousse le reste (position absolue). « Réduire les animations » : elle apparaît sans grandir. */
 (() => {
   const E = document.getElementById("E"); if (!E || window.__heureVisee) return; window.__heureVisee = true;
   const st = document.createElement("style"); st.textContent = `
-#E .hv-case{position:absolute;left:1px;right:1px;z-index:7;box-sizing:border-box;border-radius:4px;background:var(--v-acc,#2F4C7A);pointer-events:none;animation:hv-fondu .12s ease-out both}
-#E .hv-bulle{position:absolute;z-index:79;box-sizing:border-box;min-width:78px;padding:11px 16px 12px;border-radius:18px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;color:#fff;-webkit-text-fill-color:#fff;background:var(--v-acc,#2F4C7A);pointer-events:none;transform-origin:var(--hv-x,50%) calc(100% + 8px);box-shadow:0 14px 30px -10px color-mix(in srgb,var(--v-acc,#2F4C7A) 70%,transparent),0 2px 6px rgba(28,43,75,.12);animation:hv-pop .26s cubic-bezier(.2,1.3,.4,1) both}
+#E .hv-case{position:absolute;left:1px;right:1px;z-index:7;box-sizing:border-box;border-radius:4px;background:color-mix(in srgb,var(--v-acc,#2F4C7A) 74%,var(--v-fonce,#1C2B4B));pointer-events:none;animation:hv-fondu .12s ease-out both}
+#E .hv-bulle{position:absolute;z-index:79;box-sizing:border-box;min-width:78px;padding:11px 16px 12px;border-radius:18px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;color:#fff;-webkit-text-fill-color:#fff;background:color-mix(in srgb,var(--v-acc,#2F4C7A) 74%,var(--v-fonce,#1C2B4B));pointer-events:none;transform-origin:var(--hv-x,50%) calc(100% + 8px);box-shadow:0 14px 30px -10px color-mix(in srgb,var(--v-acc,#2F4C7A) 70%,transparent),0 2px 6px rgba(28,43,75,.12);animation:hv-pop .26s cubic-bezier(.2,1.3,.4,1) both}
 #E .hv-bulle b{display:block;font:700 19px/1 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em}
-#E .hv-bulle small{display:block;margin-bottom:5px;font:400 12.5px/1 Jost,sans-serif;opacity:.85}
-#E .hv-bulle::after{content:"";position:absolute;left:var(--hv-x,50%);bottom:-5px;width:14px;height:14px;margin-left:-7px;border-radius:0 0 4px 0;transform:rotate(45deg);background:var(--v-acc,#2F4C7A)}
+#E .hv-bulle small{display:block;margin-bottom:5px;font:400 12.5px/1 Jost,sans-serif}
+#E .hv-bulle::after{content:"";position:absolute;left:var(--hv-x,50%);bottom:-5px;width:14px;height:14px;margin-left:-7px;border-radius:0 0 4px 0;transform:rotate(45deg);background:color-mix(in srgb,var(--v-acc,#2F4C7A) 74%,var(--v-fonce,#1C2B4B))}
 #E .hv-case.hv-part{animation:none;opacity:0;transition:opacity .18s ease-out}
 #E .hv-bulle.hv-part{animation:none;opacity:0;transform:scale(.95);transition:opacity .18s ease-out,transform .18s cubic-bezier(.23,1,.32,1)}
 @keyframes hv-pop{from{opacity:0;transform:scale(.6)}40%{opacity:1}to{opacity:1;transform:none}}
