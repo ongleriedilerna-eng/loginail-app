@@ -1004,6 +1004,26 @@ const placeDe = v => { const r = v.getBoundingClientRect(), x = r.left + Math.mi
 const remetPlace = (v, pl) => { if (!v || !pl) return; let l = pl.cle ? v.querySelector(pl.cle) : null;
   if (!l && pl.txt) l = [...v.querySelectorAll(".ligne,button,[data-a]")].find(e => (e.textContent || "").trim().slice(0, 40) === pl.txt);
   if (!l) { v.scrollTop = pl.y; return; } const d = (l.getBoundingClientRect().top - v.getBoundingClientRect().top) - pl.haut; if (Math.abs(d) > 1) v.scrollTop += d; };
+/* 24/12 (Marie : « quand on réappuie dessus, ça se remet en haut, mais ça fait pas le défilement, du coup ça fait pas quali ») : toucher l'onglet où
+   l'on est déjà fait DÉFILER la page jusqu'en haut, très vite (moins d'une demi-seconde), comme Instagram. Avant : elle sautait en haut d'un coup.
+   Part de là où elle est, part doucement et freine en arrivant ; un doigt posé sur la page l'arrête tout de suite. Très loin (longue liste de clientes) :
+   on part de 5 écrans plus bas que le haut, sinon l'iPhone n'a pas le temps de dessiner ce qui passe. « Réduire les animations » : tout de suite en haut. */
+let monteStop = null, monteVue = null;
+function monteEnHaut(v) {
+  if (monteStop) { if (monteVue === v) return; monteStop(); }
+  const h = v.clientHeight || 700, de = Math.min(v.scrollTop, h * 5);
+  if (de <= 1 || matchMedia("(prefers-reduced-motion: reduce)").matches) { v.scrollTop = 0; return; }
+  const duree = 300 + Math.min(180, de / h * 60), GESTES = ["touchstart", "wheel", "mousedown"]; let id = 0, avant = 0, passe = 0;
+  const stop = () => { cancelAnimationFrame(id); GESTES.forEach(g => v.removeEventListener(g, stop)); monteStop = monteVue = null; };
+  monteStop = stop; monteVue = v; GESTES.forEach(g => v.addEventListener(g, stop, { passive: true }));
+  const pas = t => {
+    if (!v.isConnected || !v.classList.contains("on")) return stop();
+    passe += avant ? Math.min(34, Math.max(0, t - avant)) : 0; avant = t;   /* si le téléphone se fige un instant, elle reprend où elle en était : jamais de saut */
+    const k = Math.min(1, passe / duree);
+    v.scrollTop = k < 1 ? de * Math.pow(1 - Math.pow(k, 1.4), 3.2) : 0;
+    if (k < 1) id = requestAnimationFrame(pas); else stop(); };
+  id = requestAnimationFrame(pas);
+}
 const GARDE_1 = new Set(["nouveau-ok", "cli-ok", "presta-ok", "presta-suppr", "statut", "rdv-suppr", "decaler-ok", "site-ok", "salon-ok", "nom-salon-ok", "mon-insta-ok", "caisse-sw", "avant-ok", "resa-sw", "export", "livre-dl"]);
 E.addEventListener("click", async ev => {
   const t = ev.target;
@@ -1012,7 +1032,9 @@ E.addEventListener("click", async ev => {
      toucher l'onglet où l'on est déjà remonte en haut (comme sur l'iPhone). Les autres onglets repartent en haut, comme avant. */
   const go = t.closest("[data-go]"); if (go) { const v0 = E.querySelector(".vue.on"), de = S.onglet, vers = go.dataset.go;
     if (v0 && de && GARDE_PLACE.has(de)) PLACE[de] = placeDe(v0);
+    const y0 = v0 && vers === de ? v0.scrollTop : 0; if (monteStop && vers !== de) monteStop();
     S.onglet = vers; ferme(); rappui = vers === de; try { rendu(); } finally { rappui = false; } const v1 = E.querySelector(".vue.on"); if (!v1) return;
+    if (vers === de) { if (Math.abs(v1.scrollTop - y0) > 1) v1.scrollTop = y0; monteEnHaut(v1); return; }
     const pl = vers !== de && GARDE_PLACE.has(vers) && PLACE[vers];
     v1.scrollTop = pl ? pl.y : 0;
     if (pl) { let mis = v1.scrollTop, fini = false; const recale = () => { const v = E.querySelector(".vue.on"); if (fini || !v || v !== v1) return; if (Math.abs(v.scrollTop - mis) > 2 && Math.abs(v.scrollTop - pl.y) > 2 && Math.abs(v.scrollTop - mis) < 80) { fini = true; return; } remetPlace(v, pl); mis = v.scrollTop; };
@@ -1151,7 +1173,7 @@ E.addEventListener("click", async ev => {
         const t0 = a.textContent; a.disabled = true; a.textContent = "Je lis tes avis…"; let g = null;
         try { g = window.SB_DEMO ? { placeId: "demo", lienGoogle: lg, note: 4.9, nbAvis: 48, sourceAvis: "Google", avis: [] } : (await sb.functions.invoke("lire-fiche", { body: { lien: lg, ville: vg, telephone: tg } })).data; } catch (x) { console.warn(x); }
         a.disabled = false; a.textContent = t0;
-        if (!(g && !g.erreur && g.placeId && (g.sourceAvis || "Google") === "Google")) return dit("Fiche Google pas trouvée");
+        if (!(g && !g.erreur && g.placeId && (g.sourceAvis || "Google") === "Google")) { if (lienPartageGoogle(lg)) { $("#s-v", E).focus(); return dit(vg ? "Fiche pas trouvée : vérifie ta ville" : "Écris aussi ta ville"); } return dit("Fiche Google pas trouvée"); }   /* 24/12 : lien share.google sans la bonne ville */
         Object.assign(bg, { placeId: g.placeId, nomGoogle: g.nom || bg.nomGoogle || "", lienGoogle: g.lienGoogle || lg, note: g.note || null, nbAvis: g.nbAvis || 0, sourceAvis: "Google",
           avis: (g.avis || []).filter(x => x && x.texte).map(x => ({ auteur: x.auteur, note: x.note, texte: x.texte })) });
         localStorage.setItem("loginail-brouillon", JSON.stringify(bg)); pousseSite();
@@ -1231,9 +1253,9 @@ const ecranInactif = () => window.__abo.ecran();
    (bug du vrai compte de Marie : le lien l'avait renvoyée sur l'accueil de l'appli), l'appli le range à la connexion.
    Même logique que range() de fin.html ; seulement s'il n'y a pas encore de site. */
 /* 27/11 (D128) : aussi pour « Créer mon site » DANS l'appli (modules/creer-site.js) : le site arrive de Personnaliser (b0), pas de l'e-mail */
-async function rangeBrouillonOublie(user, b0) {
+async function rangeBrouillonOublie(user, b0, enBrouillon) {   /* 24/12 : enBrouillon = son site n'est pas fini (elle est sortie avant « J'ai fini ») : jamais en ligne, même abonnée */
   /* 27/11 (D128, « le lien avant le compte ») : son site fait à la 1re ouverture est dans le téléphone, en entier : c'est lui qu'on range (celui du compte est allégé) */
-  const bPo = !b0 && window.__po ? window.__po.brouillon() : null;
+  const bPo = !b0 && window.__po ? window.__po.brouillon() : null; if (bPo && window.__po.lis().seul) enBrouillon = true;
   /* 28/11 (gratuit) : elle vient de payer depuis « Mettre mon site en ligne » → son site passe en ligne */
   const libre = !!(window.__abo && window.__abo.gratuit && window.__abo.gratuit());
   if (!libre && window.__po && window.__po.veutEnLigne()) { const { data: s0 } = await sb.from("sites").select("slug,en_ligne").maybeSingle();
@@ -1255,7 +1277,7 @@ async function rangeBrouillonOublie(user, b0) {
   const d = { ...b }; delete d.univers; delete d.exempleFictif; delete d._charmsU;
   const base = String(b.nom || b.prenom || "mon-salon").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 34) || "mon-salon";
   for (let n = 1; n <= 30; n++) { const slug = (n === 1 ? base : base + "-" + n).padEnd(3, "0");
-    const { error } = await sb.from("sites").insert({ pro_id: user.id, slug, donnees: d, en_ligne: !libre }); if (!error) break;
+    const { error } = await sb.from("sites").insert({ pro_id: user.id, slug, donnees: d, en_ligne: !libre && !enBrouillon }); if (!error) break;
     if (!/duplicate|unique/i.test(error.message)) throw error; }
   if (!b0 && !window.SB_DEMO) await sb.auth.updateUser({ data: { brouillon: null } });
 }

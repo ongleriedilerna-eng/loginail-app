@@ -415,27 +415,17 @@ html.v9 body #E .pro-carte.v9-plus .pro-prix{font:500 15px Jost,sans-serif!impor
    « Gérer mon abonnement » reste (loi : arrêter un abonnement doit être facile ; Apple aussi) : c'est la 1re ligne de « Avec Loginail Plus » */
 html.v9 body #E#E .vue[data-p="re"] .pro-carte.est{display:none!important}
 html.v9 body #E .pro-carte.v9-plus .pro-b{position:static!important;display:block!important;margin-top:14px!important;width:100%!important;height:48px!important;border:0!important;border-radius:24px!important;background:var(--n9-nuit)!important;color:#fff!important;font:500 16px Jost,sans-serif!important;transform:none!important}
-/* 22/12 (Marie, retour de Lylian : « remets mieux le carré Loginail Plus, faut qu'on le voie mieux et que ça claque plus parce que ça va pas là ») :
-   la carte était bleu très pâle sur fond pâle, au milieu de cartes blanches. Elle passe en PLEINE COULEUR, la même que l'écran d'après achat
-   « Tu as Loginail Plus » (D393) : le bleu de l'icône en Ciel, la couleur de son appli sinon ; le vrai logo allumé en haut à droite ;
-   textes blancs, bouton blanc. Contraste mesuré sur les 32 couleurs d'appli : titre (grand) 3,2 au pire, petits textes 4,8 au pire (Pêche).
-   Même hauteur qu'avant (elle voit toujours « Mon appli » dessous). Pas d'animation : Réglages s'ouvre des dizaines de fois par jour. */
-html.v9 body #E#E .vue[data-p="re"] .pro-carte.v9-plus.pcc{position:relative!important;overflow:hidden!important;background:var(--v-acc,#2F4C7A)!important;background:linear-gradient(165deg,var(--v-acc,#2F4C7A) 0%,color-mix(in oklab,var(--v-acc,#2F4C7A) 76%,var(--v-fonce,#1C2B4B)) 30%,color-mix(in oklab,var(--v-acc,#2F4C7A) 48%,var(--v-fonce,#1C2B4B)) 100%)!important;box-shadow:0 18px 30px -18px color-mix(in srgb,var(--v-acc,#2F4C7A) 85%,transparent),inset 0 1px 0 rgba(255,255,255,.28)!important}
-html.v9 body #E#E .vue[data-p="re"] .pro-carte.v9-plus.pcc.ciel{background:linear-gradient(165deg,#6090C8 0%,#4672AB 26%,#2F4C7A 72%,#263F68 100%)!important}
-html.v9 body #E .vue[data-p="re"] .pro-carte.v9-plus.pcc h3{display:flex!important;align-items:center!important;min-height:36px!important;margin:0 96px 0 0!important;font:700 28px/1.1 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important;color:#fff!important}
-html.v9 body #E .pro-carte.v9-plus.pcc .pcc-logo{position:absolute;top:22px;right:20px;width:84px;pointer-events:none}
-html.v9 body #E .pro-carte.v9-plus.pcc .pcc-logo svg{display:block;width:100%;overflow:visible}
-html.v9 body #E .pro-carte.v9-plus.pcc .pcc-logo .pil,html.v9 body #E .pro-carte.v9-plus.pcc .pcc-logo .bord{fill:#fff}
-html.v9 body #E .pro-carte.v9-plus.pcc .pcc-logo .int{fill:var(--v-acc,#2F4C7A);fill:color-mix(in oklab,var(--v-acc,#2F4C7A) 72%,#fff)}
-html.v9 body #E .pro-carte.v9-plus.pcc.ciel .pcc-logo .int{fill:#6F9BCB}
-html.v9 body #E .pro-carte.v9-plus.pcc .pcc-logo .ref{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;opacity:.9}
+/* 24/12 (Marie : « le Loginail Plus, il y a un dégradé, on peut mettre […] notre joli bleu ciel », puis « faut pas qu'il y ait le logo dans Loginail Plus, ça fait vraiment moche ») :
+   remplace la carte foncée en dégradé du 22/12. Bleu ciel UNI (--v-h1 : #C8E6FC en Ciel, la teinte claire de son appli sinon), sans logo, textes et bouton foncés ;
+   même couleur que « On reste dans le coin. » (la-suite.js) et les bulles du tour (visite.js). Même hauteur qu'avant. */
+html.v9 body #E#E .vue[data-p="re"] .pro-carte.v9-plus.pcc{background:var(--v-h1,#C8E6FC)!important;box-shadow:none!important}
+html.v9 body #E .vue[data-p="re"] .pro-carte.v9-plus.pcc h3{display:flex!important;align-items:center!important;min-height:36px!important;font:700 28px/1.1 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.02em!important}
 html.v9 body #E .pro-carte.v9-plus.pcc .p7{margin-top:14px!important}
-html.v9 body #E .pro-carte.v9-plus.pcc .p7 li{color:#fff!important}
-html.v9 body #E .pro-carte.v9-plus.pcc .p7 i{background:rgba(255,255,255,.2)!important;color:#fff!important}
-html.v9 body #E .pro-carte.v9-plus.pcc .pro-prix{color:#fff!important}
-html.v9 body #E .pro-carte.v9-plus.pcc .pro-b{height:50px!important;border-radius:25px!important;background:#fff!important;color:var(--v-fonce,#1C2B4B)!important;font:600 16px Jost,sans-serif!important;transition:transform .1s ease-out!important}
+html.v9 body #E .pro-carte.v9-plus.pcc .p7 li,html.v9 body #E .pro-carte.v9-plus.pcc .pro-prix{color:var(--v-fonce,#1C2B4B)!important}
+html.v9 body #E .pro-carte.v9-plus.pcc .p7 i{background:rgba(255,255,255,.55)!important;color:var(--v-fonce,#1C2B4B)!important}
+html.v9 body #E .pro-carte.v9-plus.pcc .pro-b{height:50px!important;border-radius:25px!important;font:600 16px Jost,sans-serif!important;transition:transform .1s ease-out!important}
 html.v9 body #E .pro-carte.v9-plus.pcc .pro-b:active{transform:scale(.97)!important}
-@media (max-width:350px){html.v9 body #E .vue[data-p="re"] .pro-carte.v9-plus.pcc h3{font-size:24px!important;margin-right:78px!important}html.v9 body #E .pro-carte.v9-plus.pcc .pcc-logo{width:68px;top:24px}}
+@media (max-width:350px){html.v9 body #E .vue[data-p="re"] .pro-carte.v9-plus.pcc h3{font-size:24px!important}}
 `;
 
   /* ---------- ce que d'autres fichiers posent APRÈS l'affichage (plus-fin.js : la carte Loginail Plus, « Voir mon site ») ---------- */
@@ -480,7 +470,6 @@ html.v9 body #E .pro-carte.v9-plus.pcc .pro-b:active{transform:scale(.97)!import
   const CB = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>';
   const CHEV9 = '<svg class="v9l-chev" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l6 6-6 6"/></svg>';
   /* 22/12 : le vrai logo, allumé (celui de « Tu as Loginail Plus », pro.js) */
-  const LOGO9 = '<svg viewBox="-4 0 290 130" aria-hidden="true"><rect class="pil" x="0" y="5" width="225" height="120" rx="60"/><path class="bord" d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/><path class="int" d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z"/><path class="ref" d="M186 45C206 39 238 40 256 52"/></svg>';
   function abo9(v) {
     const pc = v.querySelector(".pro-carte.est"), l = v.querySelector("[data-v9abo]");
     if (!pc) { if (l) l.remove(); return; }
@@ -502,10 +491,7 @@ html.v9 body #E .pro-carte.v9-plus.pcc .pro-b:active{transform:scale(.97)!import
      habillée AVANT d'être affichée (dans VUES.re, plus haut) ; ici ne reste qu'un filet. */
   function habillePlus(pc) { if (!pc || pc.classList.contains("v9-plus")) return;
       pc.classList.add("v9-plus");
-      if (!pc.classList.contains("est")) {   /* 22/12 : la carte en pleine couleur (voir le style .pcc) ; Ciel = le bleu de l'icône, comme l'écran d'après achat */
-        let ciel = true; try { const acc = getComputedStyle(E).getPropertyValue("--v-acc").trim().toUpperCase(); ciel = !acc || acc === "#2F4C7A"; } catch (e) {}
-        pc.classList.add("pcc"); pc.classList.toggle("ciel", ciel);
-        if (!pc.querySelector(".pcc-logo")) pc.insertAdjacentHTML("afterbegin", `<span class="pcc-logo" aria-hidden="true">${LOGO9}</span>`); }
+      if (!pc.classList.contains("est")) pc.classList.add("pcc");   /* 24/12 : bleu ciel uni, sans logo (voir le style .pcc) */
       const bt = pc.querySelector(".pro-b"), px = pc.querySelector(".pro-prix"), pp = pc.querySelector("p");
       if (bt && px && /7 jours gratuits/.test(px.textContent) && /Activer/.test(bt.textContent)) {
         px.innerHTML = "49,99 € par mois, <b>sans engagement</b>"; bt.textContent = "Essayer 7 jours gratuits"; }
@@ -545,7 +531,7 @@ html.v9 body #E .pro-carte.v9-plus.pcc .pro-b:active{transform:scale(.97)!import
     const b = e.target.closest && e.target.closest("[data-v9]"); if (!b || !E.contains(b)) return;
     const k = b.dataset.v9;
     if (k === "avis") { ouvre(`<h3>Demande des avis Google</h3><div class="avg v9-avis">${AVIS}</div>`); return; }
-    if (k === "demain") { const d = new Date(b.dataset.d), L = lundiDe(d); S.jour = d; S.onglet = "ag"; if (+L !== +S.lundi) { S.lundi = L; chargeSemaine().then(() => rendu()).catch(console.warn); } rendu(); const v = E.querySelector(".vue.on"); if (v) v.scrollTop = 0; return; }
+    if (k === "demain") { __agOuvre(b.dataset.d); return; }
     if (k === "dispos") { menuDispos(b); return; }
   }, true);
 

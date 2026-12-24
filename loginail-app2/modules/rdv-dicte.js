@@ -439,7 +439,8 @@
       chargeVisites(); setTimeout(ferme, 1700);
     } catch (e) { console.error(e); b.disabled = false; b.textContent = "Réessayer"; dit("Oups, ça n’a pas marché. Réessaie."); }
   }
-  function ferme() { if (ecoute) { const x = ecoute; ecoute = null; try { x.abort ? x.abort() : x.stop(); } catch (e) {} } if (!D) return; const z = D.z; z.classList.remove("on"); setTimeout(() => { z.remove(); relitDerriere(); }, 420); D = null; }
+  function ferme() { if (ecoute) { const x = ecoute; ecoute = null; try { x.abort ? x.abort() : x.stop(); } catch (e) {} } if (!D) return; const z = D.z; z.classList.remove("on"); { const a = document.activeElement; if (a && z.contains(a) && a.blur) a.blur(); }   /* 24/12 (Marie) : le clavier descend avec la fenêtre, pas après */
+    setTimeout(() => { z.remove(); relitDerriere(); }, 420); D = null; }
   window.ouvreDicte = function (o) {
     if (D && D.z.isConnected) return; E.scrollTop = 0;
     D = { z: ecran(), texte: "", liste: [], lignes: [], garde: [], voix: VOIX }; if (o && o.texte) { D.voix = false; D.colle = true; } D.voix ? voix() : saisie();
@@ -612,13 +613,20 @@
      23/12 (tour « plus intuitive », Marie : « ok ») : plus en haut de Clientèle. « Dicte ton planning » y parlait du Planning, au-dessus d'une liste de clientes. */
   const cleD = () => "loginail-dicte-vu-" + ((S.user && S.user.id) || "");
   const aDesRdv = () => (S.tous || []).concat(S.rdv || []).some(r => r && r.cliente_id && !r.exemple && !String(r.cliente_id).startsWith("exemple-"));
-  const montreD = () => { try { if (localStorage.getItem(cleD())) return false; } catch (e) {} return window.__dicteForce || !aDesRdv(); };
+  /* 24/12 (Marie : « le gros carré, ça fait vraiment pas joli […] beaucoup plus fin, juste une petite bulle […] qu'il soit là que le premier jour ou le deuxième jour ») :
+     une petite bulle dans la place vide à gauche des ronds (le planning ne descend plus), le 1er jour où elle ouvre son Planning et le lendemain, ou jusqu'à son 1er rendez-vous. */
+  const cleJ = () => "loginail-ajout-rdv-1er-" + ((S.user && S.user.id) || "");
+  const minuit = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const deuxJours = () => { try { const v = localStorage.getItem(cleJ()), d = v && new Date(+v);
+      if (!d || isNaN(d)) { if (S.pret && S.onglet === "ag") localStorage.setItem(cleJ(), String(Date.now())); return true; }
+      return Math.round((minuit(new Date()) - minuit(d)) / 864e5) < 2; } catch (e) { return true; } };
+  const montreD = () => { try { if (localStorage.getItem(cleD())) return false; } catch (e) {} return window.__dicteForce || (!aDesRdv() && deuxJours()); };
   const MIC = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
   const CRAYON = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
-  const carteD = () => `<div class="dc-in" data-dc-in><button class="dc-in-b" data-noter><i>${CRAYON}</i><span><b>Note tes rendez-vous</b><small>Ceux de ton ancien agenda, une ligne chacun.</small></span></button><button class="dc-in-x" data-dc-in-x aria-label="Enlever"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>`;
+  const carteD = () => `<button class="dc-in" data-dc-in data-noter>${CRAYON}<span>Ajouter mes rendez-vous</span></button>`;
   ["ag"].forEach(k => { const v0 = VUES[k]; VUES[k] = () => { const h = v0(); if (!montreD()) return h;
     const f = document.createElement("div"); f.innerHTML = h; const t = f.querySelector(".tete");
-    if (t) t.insertAdjacentHTML("afterend", carteD()); else f.insertAdjacentHTML("afterbegin", carteD()); return f.innerHTML; }; });
+    if (!t) return h; t.insertAdjacentHTML("afterbegin", carteD()); return f.innerHTML; }; });
   const st2 = document.createElement("style");
   st2.textContent = `
 #E .dc.dv .dc-c{padding-bottom:210px}
@@ -648,15 +656,13 @@
 #E .dv-bas{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:14px}
 #E .dv-bas .dc-suppr{margin:0;height:44px}
 #E .dv-bon{height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--v-acc,#2F4C7A);color:#fff;font:500 15px/1 Jost,sans-serif;cursor:pointer}
-#E .dc-in{position:relative;margin:4px 0 14px}
-#E .dc-in-b{display:flex;align-items:center;gap:14px;width:100%;padding:14px 44px 14px 14px;border:0;border-radius:18px;background:var(--v-acc,#2F4C7A);color:#fff;font:inherit;text-align:left;cursor:pointer;transition:transform .12s}
-#E .dc-in-b:active{transform:scale(.98)}
-#E .dc-in-b i{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
-#E .dc-in-b i svg,#E .dc-mic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
-#E .dc-in-b b{display:block;font-weight:500;font-size:16px}
-#E .dc-in-b small{display:block;font-size:13px;line-height:1.3;opacity:.85;margin-top:1px}
-#E .dc-in-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer}
-#E .dc-in-x svg{width:12px;height:12px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
+html.v9 body #E#E#E .av-tete>.dc-in{display:flex;align-items:center;gap:8px;flex:none;order:-1;height:44px;margin:0 auto 0 0;padding:0 16px 0 13px;border:0;border-radius:22px;background:var(--v-h1,#C8E6FC);color:var(--n9-nuit,#1C2B4B);font:500 15px/1 Jost,sans-serif;white-space:nowrap;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+html.v9 body #E#E#E .av-tete>.dc-in:active{transform:scale(1.04);transition-duration:.12s}
+#E .dc-in svg{flex:none;width:18px;height:18px}
+#E .dc-in svg,#E .dc-mic svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.v9 body #E#E#E .av-tete:has(>.dc-in)>div:not(.v-ronds){display:none}
+@media (max-width:370px){html.v9 body #E#E#E .av-tete>.dc-in{padding:0 12px;font-size:14px}#E .dc-in svg{display:none}}
+@media (max-width:350px){html.v9 body #E#E#E .av-tete>.dc-in{padding:0 10px;font-size:13.5px}}
 #E .dc-micz{display:flex;flex-direction:column;align-items:center;margin:22px 0 4px}
 #E .dc-mic{position:relative;width:76px;height:76px;border:0;border-radius:50%;background:var(--v-acc,#2F4C7A);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .12s,background .2s}
 #E .dc-mic svg{width:30px;height:30px}
@@ -670,8 +676,6 @@
 @media (prefers-reduced-motion:reduce){#E .dc-mic.on::before{animation:none}}`;
   document.head.appendChild(st2);
   addEventListener("click", e => {
-    const x = e.target.closest && e.target.closest("[data-dc-in-x]");
-    if (x) { e.stopPropagation(); try { localStorage.setItem(cleD(), "1"); } catch (er) {} const c = x.closest("[data-dc-in]"); c.style.transition = "opacity .2s"; c.style.opacity = 0; setTimeout(rendu, 200); return; }
     const g = e.target.closest && e.target.closest('[data-dc-go],[data-a="recopie"]');
     if (g) { e.preventDefault(); e.stopPropagation(); ouvreDicte(); parle(); }   /* elle a touché « Dicte » : on écoute tout de suite */
   }, true);

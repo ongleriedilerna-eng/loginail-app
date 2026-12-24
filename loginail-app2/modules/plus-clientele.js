@@ -1,13 +1,15 @@
 /* ===== 11/12 (Marie : « le plus pour la nouvelle fiche, quand tu es dans la clientèle, tu peux plutôt le mettre en bas à droite,
    exactement comme le plus du nouveau rendez-vous, au même endroit. Et il faut qu'il s'ouvre pareil ») =====
    Clientèle : le « + » du haut (data-a="cli-nouv") est caché ; un rond « + » se pose en bas à droite, à la place exacte du « + » du Planning
-   (même classe .v-fab : même taille, même couleur, même ligne, vitre-bas.js). « Nouvelle fiche » grandit depuis ce rond et y retourne
-   en se fermant (vitre-bas.js ouvre depuis tout #E>.v-fab). Caché sur l'écran « Liste d'attente » (là, le bouton est « Mettre en attente »).
+   (même classe .v-fab : même taille, même couleur, même ligne, vitre-bas.js). « Nouvelle fiche » monte du bas, comme « Nouveau rendez-vous »
+   (24/12, D484 : vitre-bas.js, tout #E>.v-fab). Caché sur l'écran « Liste d'attente » (là, le bouton est « Mettre en attente »).
    À charger APRÈS vitre-bas.js. */
 (function () {
   if (typeof E === "undefined" || !E || typeof rendu !== "function") return;
   const st = document.createElement("style");
-  st.textContent = `html.v9 body #E .vue[data-p="cl"] .v-ronds>[data-a="cli-nouv"]{display:none!important}`;
+  st.textContent = `html.v9 body #E .vue[data-p="cl"] .v-ronds>[data-a="cli-nouv"]{display:none!important}
+/* 24/12 : la marge invisible du « + » (5 px) s'arrête au bord du rond à droite : sur un petit iPhone, elle prenait l'appui des lettres V, W, X */
+html body #E>.v-fab-cl::before{right:0!important}`;
   document.head.appendChild(st);
   let B = null;
   const pose = () => {
@@ -35,7 +37,33 @@
     const ok = E.querySelector('.feuille .fc [data-a="cli-ok"]'); if (!ok || ok.dataset.id) return;
     range();
     const p = E.querySelector(".feuille .fc #c-p"); if (!p || p.value) return;
-    p.focus({ preventScroll: true });
-    queueMicrotask(() => { if (p.isConnected && document.activeElement !== p && !p.value) p.focus({ preventScroll: true }); });
+    poseCurseur(p);
   });
+  /* 24/12 (D484) : la fenêtre monte du bas ; un curseur posé dans « Prénom » pendant qu'elle monte se dessinait au mauvais endroit sur l'iPhone
+     (vu par Marie le même jour dans « Nouveau rendez-vous »). Même méthode que nouveau-rdv.js : une case invisible, posée là où « Prénom » va arriver,
+     ouvre le clavier PENDANT le toucher ; la fenêtre arrivée, le curseur passe dans la vraie case, avec les lettres déjà tapées. */
+  const doux = matchMedia("(prefers-reduced-motion: reduce)");
+  let RELAIS = null;
+  function poseCurseur(p) {
+    if (RELAIS) { RELAIS.remove(); RELAIS = null; }
+    const f = E.querySelector(".feuille");
+    if (doux.matches) { p.focus({ preventScroll: true }); return; }
+    const decale = () => { try { return new DOMMatrixReadOnly(getComputedStyle(f).transform).m42 || 0; } catch (x) { return 0; } };
+    const r = p.getBoundingClientRect(), e = E.getBoundingClientRect(), z = (e.width / E.offsetWidth) || 1, px = p.cloneNode(false);
+    px.removeAttribute("id"); px.removeAttribute("placeholder"); px.tabIndex = -1; px.setAttribute("aria-label", "Prénom");
+    px.style.cssText = `position:absolute;z-index:59;box-sizing:border-box;margin:0;padding:0;border:0;background:transparent;color:transparent;caret-color:transparent;opacity:0;pointer-events:none;outline:0;font-size:16px;left:${(r.left - e.left) / z}px;top:${(r.top - e.top) / z - decale()}px;width:${r.width / z}px;height:${r.height / z}px`;
+    E.appendChild(px); RELAIS = px; px.focus({ preventScroll: true });
+    const t0 = performance.now(); let y0 = null, fixe = 0;
+    const suit = () => {
+      if (RELAIS !== px) return;
+      const la = document.activeElement === px, ouverte = E.classList.contains("fe"), y = f.getBoundingClientRect().top;
+      fixe = y === y0 && Math.abs(decale()) < .5 ? fixe + 1 : 0; y0 = y;   /* arrivée = en place ET immobile 3 images de suite */
+      if (la && ouverte && ((window.__feuilleTenue && __feuilleTenue()) || (fixe < 3 && performance.now() - t0 < 4000))) { requestAnimationFrame(suit); return; }
+      RELAIS = null; const c = ouverte && E.querySelector(".feuille .fc #c-p");
+      if (la && c) { if (px.value) { c.value += px.value; c.dispatchEvent(new Event("input", { bubbles: true })); }
+        c.focus({ preventScroll: true }); const n = c.value.length; try { c.setSelectionRange(n, n); } catch (x) {} }
+      else if (la) px.blur();   /* fermée en route : le clavier s'en va */
+      px.remove(); };
+    requestAnimationFrame(suit);
+  }
 })();

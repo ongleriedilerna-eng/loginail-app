@@ -67,8 +67,13 @@
   /* ---------- 2) BLOQUER : « Fermer mon salon » monte du bas ---------- */
   /* verre.js l'ouvre en carré au milieu (#E.fe-verre) ; en v9, une classe v9-cg remet la fenêtre du bas, comme la maquette. */
   const AIDE = "Pour rouvrir : touche un jour au cadenas ici, ou sa date dans ton planning.";
+  /* 24/12 (Marie : « j'ai cliqué sur Fermer mon salon et ça a buggé un peu ») : la fenêtre surgissait d'un coup, pleine hauteur. Son « transform:none » était
+     en !important, plus fort que l'animation v9cg-monte : elle jouait sans rien bouger. Sans !important, elle monte vraiment du bas.
+     v9cg-deja = une fenêtre était déjà ouverte (Choisir d'autres jours, Fermer plusieurs jours) : elle change sur place, elle ne remonte pas du bas. */
+  let OUVERTE = false;
   const conges9 = () => {
-    const f = E.querySelector(".feuille"), cg = !!(f && f.querySelector('[data-su="cg-ok"]'));
+    const f = E.querySelector(".feuille"), cg = !!(f && f.querySelector('[data-su="cg-ok"]')), fe = E.classList.contains("fe"), deja = OUVERTE; OUVERTE = fe;
+    if (!fe) { if (E.classList.contains("v9cg-deja")) E.classList.remove("v9cg-deja"); /* toujours vérifier avant : enlever une classe absente relance l'observateur, sans fin */ } else if (cg && deja && !E.classList.contains("v9-cg")) E.classList.add("v9cg-deja");
     if (cg !== E.classList.contains("v9-cg")) E.classList.toggle("v9-cg", cg);
     if (!cg) return;
     /* la fenêtre est réécrite à chaque choix (Vacances, dates) : on repère le titre déjà arrangé */
@@ -108,8 +113,9 @@ html.v9 body #E .vue[data-p="ag"] .av-m.v9-m .v9m-pts i{display:block!important;
 /* ---------- Bloquer : « Fermer mon salon » monte du bas (maquette .feuille + .fs) ---------- */
 html.v9 body #E.v9-cg .feuille{left:0!important;right:0!important;top:auto!important;bottom:0!important;height:auto!important;max-height:calc(100% - 30px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
   border:0!important;border-radius:28px 28px 0 0!important;background:var(--n9-fond,#EEF3F8)!important;box-shadow:0 -8px 30px rgba(10,16,30,.12)!important;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 60px)!important;opacity:1!important}
-html.v9 body #E.v9-cg.fe .feuille{transform:none!important;pointer-events:auto!important;transition:none!important;animation:v9cg-monte .42s cubic-bezier(.2,.9,.3,1) backwards!important}
+html.v9 body #E.v9-cg.fe .feuille{transform:none;pointer-events:auto!important;transition:none!important;animation:v9cg-monte .42s cubic-bezier(.2,.9,.3,1) backwards!important}
 html.v9 body #E.v9-cg:not(.fe) .feuille{transform:translateY(105%)!important;pointer-events:none!important;animation:none!important;transition:transform .32s cubic-bezier(.3,.7,.3,1)!important}
+html.v9 body #E.v9-cg.v9cg-deja.fe .feuille{animation:none!important}
 @keyframes v9cg-monte{from{transform:translateY(100%)}}
 html.v9 body #E.v9-cg .feuille>.poig{display:block!important;position:absolute!important;top:7px;left:50%;width:38px!important;height:5px!important;margin:0 0 0 -19px!important;border-radius:3px!important;background:rgba(31,43,64,.18)!important;z-index:3}
 html.v9 body #E.v9-cg .feuille>.fc{padding:66px 20px 0!important;margin:0!important;position:relative}

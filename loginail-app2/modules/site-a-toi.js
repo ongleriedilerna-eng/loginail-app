@@ -48,6 +48,8 @@
 
   /* ---------- où elle en est ---------- */
   const brouillonSeul = () => !!(typeof S === "object" && S && S.site && !S.site.en_ligne);
+  /* 24/12 : elle s'est arrêtée au milieu des questions (premiere-ouverture.js) : ses réponses, et le look qu'elle regardait */
+  const enCours = () => { try { return !S.site && window.__po && window.__po.cours ? window.__po.cours() : null; } catch (e) { return null; } };
   const plus = () => { try { return !!(window.LP_PRO && LP_PRO.est()); } catch (e) { return false; } };
   /* le prix vient d'Apple (LP_PRO), jamais écrit en dur ici */
   const prixTxt = () => { try { if (plus()) return "Il devient visible tout de suite."; return LP_PRO.essai() ? `7 jours gratuits, puis ${LP_PRO.prix()} par mois. Sans engagement.` : `${LP_PRO.prix()} par mois. Sans engagement.`; } catch (e) { return ""; } };
@@ -72,6 +74,7 @@
   const memeCh = (a, b) => (a || []).length === (b || []).length && (a || []).every((x, i) => x.n === b[i].n && Math.abs(x.x - b[i].x) < 2 && Math.abs(x.y - b[i].y) < 12);
   const modele = (l, br, o) => { if (!MO || !l) return ""; if (l.cle.startsWith("pret:")) return MO.html(l.n, br, o);
     let d = br; if (l.k === "moi") { const g = CL.etat().looks.find(x => "moi:" + x.id === l.cle); if (!g || !g.s) return ""; d = Object.assign({}, br, g.s); }
+    if (DESS.every(k => !d[k])) return MO.html("nu", d, o);   /* 24/12 : pas encore de look : son site tout simple */
     const T = tableL(), n = Object.keys(T).find(x => DESS.every(k => (T[x][k] || "") === (d[k] || ""))); return n ? MO.html(n, d, { sans: !memeCh(d.stickers, T[n].stickers) }) : ""; };
   const poseModele = (ou, l, br) => { const w = ou.clientWidth, h = w && !ou._html ? modele(l, br) : ""; if (!h || ou._mo === h) return; ou._mo = h; ou.querySelectorAll(":scope>.mo").forEach(x => x.remove()); ou.insertAdjacentHTML("beforeend", h);
     const m = ou.lastElementChild; m.style.setProperty("--mo-z", (w / 393).toFixed(4)); ou.classList.add("sv-la"); MO.regle(m); };
@@ -129,7 +132,14 @@
   addEventListener("resize", () => { const R = E.querySelector('.vue.on[data-p="si"]>.sv'); if (R) { taille(R); R.querySelectorAll(".sf-c").forEach(c => { const f = c.querySelector("iframe"), m = c.querySelector(".mo"), z = (c.clientWidth / 393).toFixed(4); if (f) f.style.transform = `scale(${z})`; if (m) m.style.setProperty("--mo-z", z); }); } });
 
   /* ==================== l'Accueil ==================== */
-  const carteAcc = () => { const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d);
+  /* 24/12 : la même carte, avec « Finir mon site » : son nom et sa photo dans le look qu'elle regardait en répondant */
+  const lookCours = c => MO && c.devant && MO.a(c.devant) ? c.devant : "nu";
+  const carteCours = c => { const t = teinte(c.devant || "", ""), nom = nomSalon(c.b);
+    return `<section class="sv-acc sv-nu${t.s ? " s" : ""}" data-cle="${esc(JSON.stringify(["cours", nom, c.devant, c.k]))}" aria-label="Ton site"><div class="sv-acc-f" aria-hidden="true">${image(t)}<i style="--voile:${t.v}"></i></div>
+      <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b><button type="button" class="sv-acc-x" data-sv="acc-x" aria-label="Cacher">×</button>
+      <div class="sv-acc-sc"><button type="button" class="sv-acc-im" data-po="site-creer" aria-label="Finir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button></div>
+      <button type="button" class="sv-go" data-po="site-creer">Finir mon site</button></section>`; };
+  const carteAcc = () => { const co = enCours(); if (co) return carteCours(co); const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d);
     return `<section class="sv-acc${t.s ? " s" : ""} sv-attend-sur" data-cle="${esc(JSON.stringify([nom, e.d.fond || "", t.css || "", plus()]))}" aria-label="Ton site"><div class="sv-acc-f" aria-hidden="true">${image(t)}<i style="--voile:${t.v}"></i></div>
       <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b><button type="button" class="sv-acc-x" data-sv="acc-x" aria-label="Cacher">×</button>
       <div class="sv-acc-sc"><button type="button" class="sv-acc-im" data-sv="monsite" aria-label="Voir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button><span class="sv-acc-ch" aria-hidden="true"></span></div>
@@ -142,7 +152,7 @@
   let memX = null;   /* le téléphone refuse de garder quelque chose : au moins jusqu'à la fermeture de l'appli */
   const litX = u => { if (memX && memX.u === u) return memX; try { const v = localStorage.getItem(KX) || ""; if (v[0] === "{") { const o = JSON.parse(v); return o.u === u ? o : null; } if (v && v.split("|")[0] === u) return { u, j: "", r: 0 }; } catch (e) {} return null; };   /* « compte|jour » : ce que la croix gardait avant le 24/12 */
   const noteX = o => { memX = o; try { localStorage.setItem(KX, JSON.stringify(o)); } catch (e) {} };
-  const montrable = () => { const u = S.user && S.user.id; if (!brouillonSeul() || !u) return false; const n = new Date(), h = n.getHours(); let o = litX(u); if (!o) noteX(o = { u, j: jourX(n), r: 0 });
+  const montrable = () => { const u = S.user && S.user.id; if (!u || !(brouillonSeul() || enCours())) return false; const n = new Date(), h = n.getHours(); let o = litX(u); if (!o) noteX(o = { u, j: jourX(n), r: 0 });
     return +n >= o.r && (o.j === jourX(n) || h >= SOIR || h < NUIT); };
   const range19 = () => { const n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate(), SOIR); if (t - n < 2 * 3600000) t.setDate(t.getDate() + 1); noteX({ u: S.user.id, j: "", r: +t }); };
   const enleve = c => { range19(); const fin = () => { if (typeof rendu === "function") rendu(); if (c.isConnected) c.remove(); }; if (doux.matches || !c.animate) return fin();
@@ -150,7 +160,7 @@
   const poseAcc = () => { if (!VUES.acc || poseAcc.fait) return; poseAcc.fait = true; const acc0 = VUES.acc;
     VUES.acc = () => { const h = acc0(); if (!montrable() || !h || h.indexOf("v-haut-acc") < 0) return h;
       try { const t = document.createElement("template"); t.innerHTML = h; const a = t.content.querySelector(".v-haut-acc"); if (!a) return h; a.insertAdjacentHTML("afterend", carteAcc()); return t.innerHTML; } catch (e) { console.error(e); return h; } };
-    try { if (document.querySelector('#E .vue.on[data-p="acc"]') && brouillonSeul() && typeof rendu === "function") rendu(); } catch (e) {} };
+    try { if (document.querySelector('#E .vue.on[data-p="acc"]') && (brouillonSeul() || enCours()) && typeof rendu === "function") rendu(); } catch (e) {} };
   /* 24/12 : posée APRÈS tous les autres (accueil-parties.js refait l'Accueil au DOMContentLoaded). Avant, sur un réseau un peu lent, elle se posait trop tôt et finissait tout en bas, sous « À faire ». */
   if (window.__dcl || document.readyState === "complete") setTimeout(poseAcc, 0); else document.addEventListener("DOMContentLoaded", () => setTimeout(poseAcc, 0));
   /* l'appli était restée ouverte : quand elle y revient, la carte est là (ou n'y est plus) selon l'heure ; jamais pendant qu'elle regarde l'Accueil, il sauterait */
@@ -170,7 +180,9 @@
     const S5 = L.sort((a, b) => b[1] - a[1]).slice(0, 5), cle = S5.map(x => x[0]).join("|"); c.classList.toggle("sv-nu", !S5.length); if (z._cle === cle) return; z._cle = cle;
     z.innerHTML = S5.map(([u], i) => { const [g, h, t, r, d] = FLOTTE[i]; return `<span style="left:${g}%;top:${h}%;width:${t}px;height:${t}px;--i:${i}"><img src="${esc(u)}" alt="" draggable="false" style="--r:${r}deg;--d:${d}s;--a:${(-i * 1.3).toFixed(1)}s"></span>`; }).join("");
     z.querySelectorAll("img").forEach(i => { i.onerror = () => i.parentNode.remove(); }); };
-  function monteAcc() { const c = E.querySelector('.vue.on[data-p="acc"]>.sv-acc'); if (!c) return; const im = c.querySelector(".sv-acc-im"), html = CL.image("sur"), quoi = localStorage.getItem("loginail-brouillon") || "";
+  function monteAcc() { const c = E.querySelector('.vue.on[data-p="acc"]>.sv-acc'); if (!c) return; const co = enCours();
+    if (co) { const im = c.querySelector(".sv-acc-im"), w = im.clientWidth; if (!MO || !w || im._mo) return; im._mo = MO.html(lookCours(co), co.b); im.insertAdjacentHTML("beforeend", im._mo); const m = im.lastElementChild; m.style.setProperty("--mo-z", (w / 393).toFixed(4)); im.classList.add("sv-la"); MO.regle(m); return; }
+    const im = c.querySelector(".sv-acc-im"), html = CL.image("sur"), quoi = localStorage.getItem("loginail-brouillon") || "";
     /* pas encore d'image, ou son site a changé depuis (sans repasser par « Mon site ») : choisir-look.js la refait, seulement s'il le faut (.sv-attend-sur) */
     if (c._demande !== quoi) { c._demande = quoi; CL.planifie(); } if (!html && !im._html && !im._mo) { poseModele(im, { cle: "sur", k: "sur" }, CL.etat().d); if (!im._mo) avecTable(monteAcc); } if (!html || im._html === html) return; pose(im, html, 770, CL.etat().d.fond); const f = im.lastElementChild; if (!f || f.tagName !== "IFRAME") return;
     const l0 = f.onload; f.onload = () => { try { flottent(c, f.contentDocument); } catch (e) {} l0(); }; }
@@ -311,7 +323,7 @@ html #E .sv-reflet{position:absolute;top:-10%;bottom:-10%;left:0;width:55%;z-ind
 html #E .po-look{padding:0;background:#EEF2F7;overflow:hidden}
 html #E .sv-cx{position:absolute;inset:0;border-radius:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 env(safe-area-inset-bottom,0px)}
 html #E .sv-cx.cr-attend{display:flex;gap:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 env(safe-area-inset-bottom,0px);align-items:stretch;justify-content:flex-start;background:none}
-html #E .sv-cxt{display:flex;justify-content:space-between;padding:0 18px;height:40px;margin-bottom:6px}
+html #E .sv-cxt{position:relative;z-index:6;display:flex;justify-content:space-between;padding:0 18px;height:40px;margin-bottom:6px}
 html #E .sv-cx .sv-bas{padding-top:8px}
 /* 24/12 (Marie : « avec les charms et partir de zéro, on le voit pas assez », puis « sur l'iPhone, il y a un rond noir », puis « La 2 ») : « Partir de zéro » = un grand bouton, de la taille de « Je prends… » ;
    les charms = un interrupteur sur la ligne du nom du look (nom à gauche, charms à droite). Jamais tout en haut, près du rond noir. Look sans charms : il s'efface, rien ne bouge. */
@@ -321,8 +333,8 @@ html #E .sv-charms::after{content:"";position:absolute;inset:-4px 0}html #E :is(
 html #E .sv-charms i{position:relative;width:44px;height:26px;border-radius:13px;background:#C3CAD6;transition:background-color .25s ease}
 html #E .sv-charms i::after{content:"";position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(20,24,50,.25);transition:transform .28s cubic-bezier(.32,.72,0,1),background-color .35s ease}
 html #E .sv-charms[aria-checked="true"] i{background:var(--v-acc,#2F4C7A)}html #E .sv-charms[aria-checked="true"] i::after{transform:translateX(18px)}
-html #E .sv.sf-sombre .sv-charms{background:rgba(255,255,255,.2);color:#fff}html #E .sv.sf-sombre .sv-charms:not([aria-checked="true"]) i{background:rgba(255,255,255,.35)}
-html #E .sv.sf-sombre .sv-charms[aria-checked="true"] i{background:#fff}html #E .sv.sf-sombre .sv-charms[aria-checked="true"] i::after{background:#1C2B4B}
+/* 24/12 (Marie : « parfois c'est pas bleu foncé, c'est bleu clair ») : le même interrupteur bleu foncé partout ; sur un look foncé, seule sa pastille devient plus blanche */
+html #E .sv.sf-sombre .sv-charms{background:rgba(255,255,255,.92)}
 html #E#E .sv-rien{display:block;width:100%;height:54px;margin:10px 0 0;padding:0;border:0;border-radius:27px;background:#fff;box-shadow:0 14px 28px -14px rgba(20,24,50,.4);font:500 17px Jost,sans-serif;color:#1C2B4B;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s cubic-bezier(.23,1,.32,1),background-color .35s ease,color .35s ease}
 html #E#E .sv.sf-sombre .sv-rien{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85);color:#fff}
 @media (max-width:360px){html #E .sv-cx .sf-nom{padding-left:18px;font-size:13.2px}html #E .sv-charms{right:16px;gap:7px;padding-left:12px;font-size:14px}}

@@ -263,7 +263,7 @@
       const montre = () => { if (!lg.isConnected) return; z.textContent = FONC[n]; z.classList.remove("out"); void z.offsetWidth; z.classList.add("in"); setTimeout(() => lg.classList.add("on"), PROV ? 650 : 900); };
       if (RM()) { lg.classList.add("on"); } else { setTimeout(montre, PROV ? 900 : 500); const tour = () => { if (!lg.isConnected) return; lg.classList.remove("on"); z.classList.remove("in"); z.classList.add("out"); setTimeout(() => { n = (n + 1) % FONC.length; montre(); setTimeout(tour, PROV ? 2900 : 2600); }, PROV ? 380 : 600); }; setTimeout(tour, PROV ? 3800 : 3100); } }
     E.classList.toggle("ouv-shop", (E1 === "shop" || E1 === "orbite") && TABLE);
-    if (k === "choix" && OA) motsOA();
+    if (k === "choix" && OA) { motsOA(); if (window.pinceauVernit) window.pinceauVernit($(".po-oa-ph", E)); }   /* 24/12 : le pinceau pose le vernis, puis scintille (pinceau-vernit.js) */
     if (k === "choix" && (E1 === "bracelet")) requestAnimationFrame(() => { const tw = $(".po-tw", E); if (!tw) return; const W = tw.clientWidth; let m = 1; tw.querySelectorAll("span").forEach(sp => { const r = document.createRange(); r.selectNodeContents(sp); const w = r.getBoundingClientRect().width; if (w > W) m = Math.min(m, W / w); }); if (m < 1) tw.style.fontSize = Math.floor(m * 100) + "%"; });   /* 29/11 : tous les mots à la même taille */
     E.classList.toggle("mc-glisse", E1 === "doux" && MC === "glisse"); E.classList.toggle("mc-ecrit", E1 === "doux" && MC === "ecrit"); E.classList.toggle("mc-un", E1 === "doux" && MC !== "glisse" && MC !== "d170"); E.classList.toggle("mc-d170", E1 === "doux" && MC === "d170"); E.classList.toggle("mc-lettres", E1 === "doux" && MC === "lettres"); E.classList.toggle("mc-plume", E1 === "doux" && MC === "plume");
     if (k === "choix" && E1 === "doux" && (MC === "lettres" || MC === "plume") && !RM()) { const S = [...E.querySelectorAll(".po-tw span")], M = S.map(x => x.textContent), z = S[0]; let i = 0;
@@ -302,7 +302,7 @@
     justeApresCompte: () => ["choix", "compte", "code"].includes(PO.ecran),   /* 15/12 : sans attendre (abonnement.js) */
     veutEnLigne: v => { try { if (v === false) localStorage.removeItem(EK); else return localStorage.getItem(EK) === "1"; } catch (e) {} return false; },
     brouillon: () => { if (!lis().fait) return null; try { const b = JSON.parse(localStorage.getItem("loginail-brouillon")); return b && b.nom ? b : null; } catch (e) { return null; } },
-    montre, lis,
+    montre, lis, cours: () => cours(),
   };
 
   /* 18/12 (D339) : « Ton planning », « Tes résas en ligne »… 23/12 (Marie : « ça va un petit peu trop vite ») : chaque mot reste 2,6 s bien posé (avant : 1,6 s), compté une fois l'ouverture finie. L'ancien mot SORT d'abord (220 ms, monte de 8 px et se floute),
@@ -498,12 +498,12 @@
          tout prêts, en grand, qu'on fait glisser ; tout l'écran prend la couleur du look de devant. Il remplace le site Dilerna « Ton salon » du 19/12
          et le petit téléphone du 21/12 (refusé : « là, c'est de la merde […] fais un truc de fou »). Textes de D391. Le look de devant (window.__siteLook)
          part avec elle dans la création : son site démarre habillé de ce look (crFini). Sans le fichier du défilé : le titre, la phrase et le bouton seuls. --- */
-  const ecranSD = () => { const P = SD.prestas(), hor = SD.hor(), DF = window.__siteDefile;
+  const ecranSD = () => { const co = cours(), P = SD.prestas(), hor = SD.hor(), DF = window.__siteDefile;
     if (DF) { Promise.resolve().then(DF.tot); requestAnimationFrame(DF.monte); setTimeout(DF.monte, 0); }   /* dès que l'écran est posé, donc avant sa 1re image (rien ne clignote, même redessiné au milieu d'une image) ; puis à l'image suivante ; le 3e appel : page cachée, où les images ne passent pas */
     return `<div class="po po-bienv po-dansvue sd-bienv${DF ? " sf" : ""}">${DF ? DF.fond() : ""}<div class="sd-titre"><h2 class="sd-h">Ton site va faire<br>des jalouses.</h2>
-      <p class="sd-p">${P.length && hor ? "Tes prestations et tes horaires sont déjà dedans." : P.length ? "Tes prestations sont déjà dedans." : "On le fait ensemble."}</p></div>
+      <p class="sd-p">${co ? "Tes réponses sont gardées, on reprend où tu en étais." : P.length && hor ? "Tes prestations et tes horaires sont déjà dedans." : P.length ? "Tes prestations sont déjà dedans." : "On le fait ensemble."}</p></div>
       ${DF ? DF.scene() : `<div class="sd-scene"></div>`}
-      <div class="po-bas"><button class="po-btn nacre" data-po="site-creer">Essayer mon site gratuitement</button><p class="st-sous">Prêt en 1 minute. Il reste en brouillon tant que tu ne le mets pas en ligne.</p></div></div>`; };
+      <div class="po-bas"><button class="po-btn nacre" data-po="site-creer">${co ? "Finir mon site" : "Essayer mon site gratuitement"}</button><p class="st-sous">Prêt en 1 minute. Il reste en brouillon tant que tu ne le mets pas en ligne.</p></div></div>`; };
 
   /* --- l'adresse : la rue (avec de vraies adresses proposées), puis code postal et ville à part (19/12 nuit, Marie : « on peut pas tout mettre sur une seule ligne ») --- */
   let SDadr = null, tSD;
@@ -545,13 +545,45 @@
   const crPhotos = (L, i) => { CR.toutes = L; CR.choisie = L[i] ? i : 0; CR.tete = L[CR.choisie] || ""; CR.poses = L.filter((_, k) => k !== CR.choisie); };
   const crPhDit = () => { const n = CR.toutes.length; return n > 1 ? "Touche ta préférée : elle s’affiche en grand sur ton site." : n ? "Elle s’affiche en grand sur ton site. Ajoutes-en d’autres !" : "Ajoute tes plus belles poses."; };
   const aDesHoraires = h => Array.isArray(h) && h.some(x => x && x.d && x.f);
-  const crDepart = () => {
-    CR.b = Object.assign({ source: "main", nom: "", prenom: "", rue: "", cp: "", ville: "", telephone: "", position: null, placeId: "", lienGoogle: "", horaires: null, note: null, nbAvis: 0, avis: [], photos: [], prestations: [] }, brouillon() || {});
+  /* ===== 24/12 (Marie : « même quand c'est pas enregistré […] il faut qu'il y ait marqué Tes clientes ne le voient pas encore et le site en ligne ; elle peut faire un retour,
+     ne pas finaliser son site parce qu'elle fait quelque chose ») : ELLE PART AVANT « J'AI FINI », SON SITE NE SE PERD PLUS.
+     1) Les questions sont finies (CR.fini) : son site est rangé dans son compte, en brouillon, dès qu'elle prend un look ou qu'elle sort (garde, sors). Appli coupée avant :
+        « fait » le range à la prochaine ouverture. L'Accueil et « Mon site » le montrent comme les autres (site-a-toi.js).
+     2) Elle s'arrête au milieu des questions : ses réponses restent dans le téléphone (cours) ; « Finir mon site » la remet à la même question. */
+  const KC = "loginail-po-cours", coursOublie = () => { try { localStorage.removeItem(KC); } catch (e) {} };
+  let coursTxt = "", coursObj = null;
+  const cours = () => { if (!S.user || S.site) return null; let x = ""; try { x = localStorage.getItem(KC) || ""; } catch (e) {} if (x !== coursTxt) { coursTxt = x; try { coursObj = JSON.parse(x || "null"); } catch (e) { coursObj = null; } }
+    return coursObj && coursObj.u === S.user.id && coursObj.b && coursObj.b.nom ? coursObj : null; };
+  const coursNote = () => { if (!S.pret || !S.user || S.site || CR.fini || !CR.b || PO.ecran !== "salon" || !PO.dansAppli) return; const e = ETS[CR.i], b = Object.assign({}, CR.b), v = (($("#cr-v", E) || {}).value || "").trim(); if (e.k === "nom" && v) b.nom = v; if (!b.nom) return;
+    b.photos = (CR.tete ? [CR.tete] : []).concat(CR.poses).map(url => ({ url, auteurs: [] })); b.regles = Object.assign({}, CR.reg); const o = { u: S.user.id, k: e.k, avis: CR.avis, devant: CR.devant || "", b };
+    try { localStorage.setItem(KC, JSON.stringify(o)); } catch (x) { b.photos = []; try { localStorage.setItem(KC, JSON.stringify(o)); } catch (y) {} } };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) coursNote(); }); addEventListener("pagehide", coursNote);
+  try { sb.auth.onAuthStateChange(e => { if (e === "SIGNED_OUT") coursOublie(); }); } catch (e) {}
+  /* ranger son site. gMien = le compte dont on a créé le site pendant cette création : on ne met à jour QUE celui-là (jamais un site fait sur un autre téléphone) */
+  let gFile = Promise.resolve(), gMien = "";
+  const garde = (b, fini) => { const u = S.user; if (!S.pret || !u) return Promise.resolve();
+    const p = gFile.then(async () => { if (!S.user || S.user.id !== u.id) return;
+      if (gMien !== u.id) { const { data: deja, error } = await sb.from("sites").select("slug").maybeSingle(); if (error) throw error; if (deja) return; await rangeBrouillonOublie(u, b, !fini); const { data: la } = await sb.from("sites").select("slug").maybeSingle(); if (!la) throw new Error("site pas rangé"); gMien = u.id; return; }
+      const d = Object.assign({}, b); delete d.univers; delete d.exempleFictif; delete d._charmsU; const m = { donnees: d, maj: new Date().toISOString() }; if (fini && window.__abo && window.__abo.gratuit && !window.__abo.gratuit()) m.en_ligne = true;   /* déjà abonnée : comme avant, en ligne quand elle a fini */
+      const { error } = await sb.from("sites").update(m).eq("pro_id", u.id); if (error) throw error;
+      await sb.from("profils").update({ site_style: b.style || 1, site_couleur: b.couleur || "noir", site_mode: b.mode || "jour" }).eq("id", u.id); });
+    gFile = p.catch(() => {}); return p; };
+  /* elle sort de la création : son site est là tout de suite, il finit de se ranger derrière */
+  async function sors() { const fini = CR.fini && S.pret && S.user && !S.site;
+    if (!fini) coursNote(); else if (PO.ecran === "salon") { const b = await crSite(); if (PO.ecran !== "salon") return; crRange(b); }
+    const b = fini ? brouillon() : null; CR.fini = false; PO.dansAppli = false; if (b && b.nom) S.site = { slug: "", en_ligne: false, donnees: b }; squelette(); rendu(); if (b && b.nom) finitDeRanger(b); }
+  let aRanger = null;
+  const finitDeRanger = async b => { aRanger = null; try { await garde(b); { const n = brouillon(); if (n && n.nom && JSON.stringify(n) !== JSON.stringify(b)) await garde(n); }   /* changé pendant qu'on rangeait */
+      oublie(); await chargeTout(); if (!E.querySelector(".po-cree,.po-look,.po-prep") && !E.classList.contains("fe")) rendu(); } catch (e) { console.error(e); aRanger = b; setTimeout(() => { if (aRanger === b && S.user) finitDeRanger(b); }, 8000); } };   /* pas d'internet : on réessaie toutes les 8 s, dès qu'il revient, et à la prochaine ouverture (« fait ») */
+  addEventListener("online", () => { if (aRanger && S.pret) finitDeRanger(aRanger); });
+  const crDepart = () => { const c = cours();
+    CR.b = Object.assign({ source: "main", nom: "", prenom: "", rue: "", cp: "", ville: "", telephone: "", position: null, placeId: "", lienGoogle: "", horaires: null, note: null, nbAvis: 0, avis: [], photos: [], prestations: [] }, (c ? JSON.parse(JSON.stringify(c.b)) : brouillon()) || {}); CR.fini = false;
     if (ESSAI && !CR.b.nom) Object.assign(CR.b, { nom: "Nails by " + (SD.prenom() || "Léa") });
     const ph = (CR.b.photos || []).map(p => p.url).filter(Boolean); { const L = CR.toutes, memes = L.length && L.length === ph.length && L.every(u => ph.includes(u)); crPhotos(memes ? L : ph.slice(0, 9), memes ? L.indexOf(ph[0]) : 0); }   /* elle revient : ses photos sont restées à leur place */
     ETS = ETS0.filter(e => (e.k !== "hor" || !aDesHoraires(CR.b.horaires)) && (!e.siManque || !SD.prestas().length));
     CR.hor = __horaires.etat(null, true); CR.horVu = false;   /* au départ : du mardi au samedi, 9 h – 19 h, comme les premiers pas */
-    CR.i = 0; CR.apY = null; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); CR.reg = Object.assign({}, REG0, CR.b.regles || {}); if (CR.reg.acompte) CR.reg = __reglesAcompte(CR.reg, true); };
+    CR.i = 0; CR.apY = null; CR.gv = null; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); CR.reg = Object.assign({}, REG0, CR.b.regles || {}); if (CR.reg.acompte) CR.reg = __reglesAcompte(CR.reg, true);
+    if (c) { const n = ETS0.findIndex(e => e.k === c.k), i = ETS.findIndex(e => ETS0.indexOf(e) >= n); CR.i = i < 0 ? ETS.length - 1 : i; if (c.avis) CR.avis = c.avis; } };
   /* 19/12 nuit (Marie : « on devrait reprendre la photo Ton salon, comme ça elle change directement ») : pour le nom et la photo, l'aperçu est son vrai site,
      celui de Mon site (« Ton salon »), qui prend son nom et sa photo à mesure ; il ne bouge pas tout seul (&fixe) */
   /* 22/12 (D391) : + &look= : l'aperçu des 1res étapes s'habille du look qu'elle avait devant elle dans le défilé (le site le lit dans pret.html ; un site qui ne le connaît pas encore l'ignore) */
@@ -574,7 +606,7 @@
       const f = $("iframe", c), taille = () => { if (!c.isConnected) return; const k = c.clientWidth / 390; f.style.height = Math.round(c.clientHeight / k) + "px"; f.style.transform = `scale(${k})`; };
       CR.taille = taille; taille(); requestAnimationFrame(taille); f.addEventListener("load", () => { crVitDit(); setTimeout(() => { crVitDit(); c.classList.add("pret"); }, 350); }); }
     crVitDit(); }
-  function crVitDit() { if ($(".cr-mo", E)) return void crModele("nom"); const f = $(".cr-vit iframe", E); if (!f || !f.contentWindow) return;
+  function crVitDit() { if ($(".cr-mo", E)) { const k = AP[ETS[CR.i].k]; return void crModele(VUEM[k] ? k : "nom"); }   /* 24/12 : chaque étape garde SON cadrage ; avant, le clavier des avis remettait celui du nom, avec une bande blanche dessous */ const f = $(".cr-vit iframe", E); if (!f || !f.contentWindow) return;
     const v = ($("#cr-v", E) && ETS[CR.i].k === "nom" ? $("#cr-v", E).value : CR.b.nom) || "";
     try { f.contentWindow.postMessage({ loginailVitrine: { nom: v.trim(), photo: CR.tete || "" } }, "*"); } catch (e) {} }
   /* le reste : son mini-site ; les étapes d'un même bloc (infos pratiques ; acompte, retard, annulation, avant le rendez-vous) gardent la même place : rien ne ressaute */
@@ -683,8 +715,9 @@
     $(".cr-prog span", E).textContent = `${CR.i + 1} sur ${ETS.length}`; $(".cr-prog b", E).style.width = ((CR.i + 1) / ETS.length * 100) + "%";
     const ok = $('[data-po="cr-ok"]', E), tard = $(".cr-tard", E); tard.hidden = !(e.tard || (e.k === "avis" && CR.avis === "oui"));
     ok.textContent = CR.i === ETS.length - 1 ? "Choisir mon look" : "Suivant"; ok.hidden = (e.k === "avis" && CR.avis !== "oui") || (e.k === "prestas" && !SD.prestas().length);   /* rien d'ajouté : ses deux boutons et « Plus tard », un seul bouton bleu à la fois */
-    const champ = (id, v, at, ph) => `<div class="po-champ cr-champ">${at ? '<span class="cr-at">@</span>' : ""}<input id="${id}" value="${esc(v || "")}" ${ph || (e.k === "tel" ? 'type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"' : e.k === "ig" ? 'autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ton.instagram"' : e.k === "avis" ? 'type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="Colle le lien de ta fiche Google"' : 'autocapitalize="words" autocomplete="organization" placeholder="Nails by Léa"')} enterkeyhint="next"></div>`;
-    let h = `<h2 class="sd-h cr-t">${e.t}</h2><p class="cr-s">${e.k === "photos" ? crPhDit() : e.s}</p>`;
+    const champ = (id, v, at, ph) => `<div class="po-champ cr-champ">${at ? '<span class="cr-at">@</span>' : ""}<input id="${id}" value="${esc(v || "")}" ${ph || (e.k === "tel" ? 'type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"' : e.k === "ig" ? 'autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ton.instagram"' : e.k === "avis" ? 'type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="Colle le lien de ta fiche Google"' : 'autocapitalize="words" autocomplete="organization" placeholder="Nails by Léa"')} enterkeyhint="${e.k === "nom" ? "go" : "next"}"></div>`;   /* 24/12 (Marie : « qu'il y ait une flèche bleue, que ça fasse suivant ») : le nom du salon, touche bleue du clavier = « Suivant » */
+    const veutVille = e.k === "avis" && CR.avis === "oui" && CR.gv != null;   /* 24/12 : le lien ne suffit pas, l'écran devient une seule question */
+    let h = `<h2 class="sd-h cr-t">${veutVille ? "Dans quelle ville ?" : e.t}</h2><p class="cr-s">${veutVille ? "Ton lien donne le nom de ton salon, pas sa ville. Avec les deux, je trouve ta fiche." : e.k === "photos" ? crPhDit() : e.k === "adr" && b.adrGoogle && b.rue ? "Trouvée sur ta fiche Google. Vérifie qu’elle est juste." : e.s}</p>`;
     if (e.k === "nom") h += champ("cr-v", b.nom);
     if (e.k === "photos") { const L = CR.toutes;
       h += `<div class="cr-poses cr-tout">${L.map((u, i) => `<div class="${i === CR.choisie ? "haut" : ""}" data-cr-haut="${i}" role="button" tabindex="0" aria-pressed="${i === CR.choisie}" aria-label="Photo ${i + 1}, la mettre en grand sur mon site"><img src="${esc(u)}" alt=""><em>Ta préférée</em><button data-cr-del="${i}" aria-label="Enlever cette photo">×</button></div>`).join("")}${L.length < 9 ? `<label class="cr-plus"><input type="file" accept="image/*" multiple id="cr-fm"><span>+</span><small>${L.length ? "Ajouter" : "Choisir dans mes photos"}</small></label>` : ""}</div>`
@@ -701,17 +734,20 @@
     if (e.k === "hor") { h += __horaires.html(CR.hor, { carte: true, neuf: !CR.horVu, change: () => { const z = $(".po-err", E); if (z) z.textContent = ""; crApercu("hor"); } }); CR.horVu = true; }   /* 24/12 (Marie : « Épurée ») : la même liste que les premiers pas (horaires-epures.js) */
     if (e.k === "tel") h += champ("cr-v", b.telephone);
     if (e.k === "ig") h += champ("cr-v", String(b.insta || "").replace(/^@/, ""), true);
-    if (e.k === "avis") h += `<div class="cr-oui"><button class="${CR.avis === "oui" ? "on" : ""}" data-po="cr-avis-oui">Oui, j’en ai</button><button data-po="cr-avis-non">Pas encore</button></div>`
+    if (veutVille) h += `<span class="cr-lab">La ville de ton salon</span>${champ("cr-gv", CR.gv, false, 'type="text" autocapitalize="words" autocomplete="address-level2" placeholder="Ta ville"').replace(/enterkeyhint="\w+"/, 'enterkeyhint="go"')}<div class="po-err" role="alert"></div><div class="cr-gv"><span class="cr-lab">Ton lien Google</span>${champ("cr-v", b.lienGoogle)}</div>`;
+    else if (e.k === "avis") h += `<div class="cr-oui"><button class="${CR.avis === "oui" ? "on" : ""}" data-po="cr-avis-oui">Oui, j’en ai</button><button data-po="cr-avis-non">Pas encore</button></div>`
       + (CR.avis === "oui" ? champ("cr-v", b.lienGoogle) + '<p class="cr-note">Sur Google Maps : ouvre ta fiche, touche « Partager », puis « Copier le lien ».</p>' : "");
     if (e.k === "regles") h += rgA();
     if (e.k === "savoir") h += savHtml();
     if (e.k === "avant") h += `<div class="cr-av">${CR.av.map((a, i) => `<button class="${a.on ? "on" : ""}" data-cr-av="${i}"><i></i><span>${esc(a.x)}</span></button>`).join("")}
       <div class="cr-ajout"><input id="cr-av-n" placeholder="Ajouter une phrase à toi" enterkeyhint="done" maxlength="140"><button data-po="cr-av-plus" aria-label="Ajouter"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button></div></div>`;
-    h += '<div class="po-err" role="alert"></div>';
-    q.innerHTML = h; if (q.dataset.k !== e.k) { q.dataset.k = e.k; crHaut(q); } q.classList.remove("cr-in"); void q.offsetWidth; q.classList.add("cr-in");
-    crApercu(AP[e.k]); if (e.k === "savoir") savCale();
+    if (!veutVille) h += '<div class="po-err" role="alert"></div>';
+    /* 24/12 (Marie, « Tu as des avis Google ? » : « quand je clique, il va de gauche à droite ») : la page ne glisse de côté que quand on CHANGE d'étape.
+       La même étape redessinée (« Oui, j'en ai », une photo ajoutée ou enlevée, une phrase en plus…) reste immobile. */
+    const neuf = q.dataset.k !== e.k; q.innerHTML = h; q.classList.remove("cr-in"); if (neuf) { q.dataset.k = e.k; crHaut(q); void q.offsetWidth; q.classList.add("cr-in"); }
+    if (neuf || e.k !== "avis") crApercu(AP[e.k]);   /* « Oui, j'en ai » ne change rien à son site : il n'est pas refabriqué */ if (e.k === "savoir") savCale();
     const f = $("#cr-f", E); if (f) f.onchange = crPhoto; const fm = $("#cr-fm", E); if (fm) fm.onchange = crPoses;
-    const v = $("#cr-v", E) || $("#po-sa", E) || $("#cr-tel", E); if (v && !matchMedia("(hover:none)").matches) setTimeout(() => v.focus(), 60); }
+    const v = $("#cr-gv", E) || $("#cr-v", E) || $("#po-sa", E) || $("#cr-tel", E); if (v && !matchMedia("(hover:none)").matches) setTimeout(() => v.focus(), 60); }
   /* 23/12 : elle touche le carré de son nom = elle écrit */
   E.addEventListener("click", ev => { if (PO.ecran === "salon" && CR.b && ETS[CR.i].k === "nom" && ev.target.closest(".cr-mo")) { const v = $("#cr-v", E); if (v) v.focus({ preventScroll: true }); } });
   /* ce qu'elle tape s'écrit tout de suite sur son site */
@@ -740,12 +776,12 @@
     crRend(); if (rate) $(".po-err", E).textContent = rate > 1 ? `${rate} photos ne s’ouvrent pas.` : "Une photo ne s’ouvre pas."; }
   function crAjoute() { const n = $("#cr-av-n", E), t = n && n.value.trim(); if (!t) { if (n) n.focus(); return; }
     CR.av.push({ x: t, on: true }); CR.b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); crRend(); const m = $("#cr-av-n", E); if (m) m.focus(); }
-  async function crOk(passe) { const e = ETS[CR.i], b = CR.b, err = $(".po-err", E); let v = (($("#cr-v", E) || {}).value || "").trim();
+  async function crOk(passe) { const e = ETS[CR.i], b = CR.b, err = $(".po-err", E); let v = (($("#cr-v", E) || {}).value || "").trim(); if (passe) CR.gv = null;
     if (!passe) {
       if (e.k === "nom") { if (!v) { err.textContent = "Écris le nom de ton salon."; return; } b.nom = v; }
       if (e.k === "adr") { const rue = (($("#po-sa", E) || {}).value || "").trim(), cp = (($("#cr-cp", E) || {}).value || "").trim(), ville = (($("#cr-ville", E) || {}).value || "").trim();
         if (rue || cp || ville) { if (!rue || !ville) { err.textContent = "Il manque la rue ou la ville."; return; } if (cp && !/^\d{5}$/.test(cp)) { err.textContent = "Le code postal a 5 chiffres."; return; }
-          Object.assign(b, { rue, cp, ville, position: SDadr && SDadr.rue === rue ? SDadr.o.position : null }); } }
+          Object.assign(b, { adrGoogle: !!b.adrGoogle && rue === b.rue && cp === b.cp && ville === b.ville, rue, cp, ville, position: SDadr && SDadr.rue === rue ? SDadr.o.position : rue === b.rue && cp === b.cp && ville === b.ville ? b.position : null }); } }
       if (e.k === "hor") { if (!CR.hor.j.some(x => x.on)) { err.textContent = "Allume au moins un jour."; err.scrollIntoView({ block: "nearest" }); return; }
         b.horaires = __horaires.lire(CR.hor); }
       if (e.k === "contact") { const t = (($("#cr-tel", E) || {}).value || "").trim(), g = (($("#cr-ig", E) || {}).value || "").trim();
@@ -754,17 +790,26 @@
       if (e.k === "tel" && v) { if (v.replace(/\D/g, "").length < 10) { err.textContent = "Ton numéro n’a pas l’air complet."; return; } b.telephone = v; }
       if (e.k === "ig" && v) b.insta = "@" + v.replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "");
       if (e.k === "avis" && CR.avis === "oui") { v = lienGoogleDe(v); if (!v) { err.textContent = "Colle d’abord le lien de ta fiche Google."; return; }
-        /* 23/12 : le lien « Partager » de Google (share.google) donne le nom, pas la ville : sans ville ni téléphone, on la demande ici */
-        const cv = $("#cr-gv", E), vg = ((cv && cv.value) || b.ville || (S.profil || {}).ville || "").trim(), tg = b.telephone || (S.profil || {}).telephone || "";
-        if (lienPartageGoogle(v) && !vg && !tg) { if (!cv) { const m = $("#cr-v", E), c = m.closest(".po-champ") || m, n = c.cloneNode(true), i = n.matches("input") ? n : $("input", n);
-            i.id = "cr-gv"; i.value = ""; i.type = "text"; i.inputMode = "text"; i.placeholder = "Ta ville"; i.setAttribute("autocomplete", "address-level2"); i.setAttribute("autocapitalize", "words"); n.style.marginTop = "10px"; c.after(n); i.focus(); } else cv.focus();
-          err.textContent = "Écris aussi ta ville, pour trouver ta fiche à coup sûr."; return; }
-        if (cv && vg && !b.ville) b.ville = vg;
-        b.lienGoogle = v; const ok = $('[data-po="cr-ok"]', E); ok.disabled = true; ok.textContent = "Je lis tes avis…";
-        let g = null; try { g = ESSAI ? { note: 4.9, nbAvis: 48, avis: [], placeId: "", lienGoogle: v } : (await sb.functions.invoke("lire-fiche", { body: { lien: v, ville: vg, telephone: tg } })).data; } catch (x) { console.warn(x); }
+        /* 24/12 (Marie : « j'ai mis mon lien share.google, il veut pas le trouver ») : ce lien donne le nom, pas la ville. L'appli avait son téléphone (inscription), donc ne demandait
+           jamais la ville ; et si ce numéro n'est pas celui de sa fiche, le serveur répond « introuvable ». Maintenant : on essaie avec ce qu'on sait déjà ; pas trouvé = l'écran demande « Dans quelle ville ? » (déjà remplie si on la connaît : elle peut être fausse), et elle réessaie. */
+        const cv = $("#cr-gv", E), part = lienPartageGoogle(v), vg = (cv ? cv.value : b.ville || (S.profil || {}).ville || "").trim(), tg = b.telephone || (S.profil || {}).telephone || "";
+        b.lienGoogle = v; if (cv) CR.gv = vg;
+        const ville = (dit, attendu) => { CR.gv = vg; crRend(); const z = $(".po-err", E); z.textContent = dit; if (dit) z.scrollIntoView({ block: "nearest" }); else crHaut($(".cr-q", E)); const i = $("#cr-gv", E); if (i && !(attendu && matchMedia("(hover:none)").matches)) i.focus({ preventScroll: true }); };   /* après une attente, l'iPhone n'ouvre pas le clavier : la page monterait puis redescendrait */
+        if (part && !vg && (cv || !tg)) return ville(cv ? "Écris la ville de ton salon." : "");
+        const ok = $('[data-po="cr-ok"]', E); ok.disabled = true; ok.textContent = "Je lis tes avis…";
+        let g = null; try { g = ESSAI ? { note: 4.9, nbAvis: 48, avis: [], placeId: "", lienGoogle: v, adresse: "12 Rue des Lilas, 13008 Marseille, France" } : (await sb.functions.invoke("lire-fiche", { body: { lien: v, ville: vg, telephone: tg } })).data; } catch (x) { console.warn(x); }
         ok.disabled = false;
-        if (!(g && !g.erreur && g.note && (g.sourceAvis || "Google") === "Google")) { crRend(); $(".po-err", E).textContent = "Je n’ai pas trouvé tes avis avec ce lien. Vérifie-le, ou touche « Plus tard »."; return; }
+        if (PO.ecran !== "salon" || ETS[CR.i] !== e) return;   /* elle est revenue en arrière pendant la lecture */
+        if (!(g && !g.erreur && g.note && (g.sourceAvis || "Google") === "Google")) {
+          if (part) return ville(cv ? "Je n’ai pas trouvé ta fiche. Vérifie le lien et la ville, ou touche « Plus tard »." : "", true);
+          crRend(); $(".po-err", E).textContent = "Je n’ai pas trouvé tes avis avec ce lien. Vérifie-le, ou touche « Plus tard »."; return; }
+        CR.gv = null;
         Object.assign(b, { note: g.note, nbAvis: g.nbAvis || 0, sourceAvis: g.sourceAvis || "Google", avis: (g.avis || []).filter(a => a && a.texte).map(a => ({ auteur: a.auteur, note: a.note, texte: a.texte })), placeId: g.placeId || b.placeId, lienGoogle: g.lienGoogle || v });
+        /* 24/12 (Marie : « direct, je dois marquer la ville… c'est trop bizarre ») : sa fiche Google donne aussi son adresse ; « Ton adresse » arrive remplie, elle vérifie.
+           Jamais par-dessus une adresse qu'elle a écrite elle-même. */
+        const ad = !b.rue && String(g.adresse || "").match(/^(?:(.+?),\s*)?(\d{5})\s+([^,]+)(?:,\s*France)?$/);
+        if (ad) Object.assign(b, { rue: (ad[1] || "").trim(), cp: ad[2], ville: ad[3].trim(), position: g.position || null, adrGoogle: true });
+        else if (cv && vg && !b.ville) b.ville = vg;
         crApercu("avis"); await dort(800); }
       if (e.k === "savoir" && !savAjoute()) return;
       if (e.k === "avant") { const n = $("#cr-av-n", E); if (n && n.value.trim()) crAjoute(); b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); }
@@ -814,12 +859,12 @@
      Avant : le look qui passait devant dans le défilé de « Mon site » (il avance tout seul) était posé sur son site sans rien lui dire.
      Maintenant : la création reste neutre, puis « Lequel te ressemble ? » (site-a-toi.js) : SON site dans chaque look, avec ou sans charms, ou tout simple. */
   async function crFini() { if (crFini.en) return; crFini.en = true; clearTimeout(crPrepare.t); let b; try { b = await crSite(); if (PO.ecran !== "salon" || !crRange(b)) return; } finally { crFini.en = false; } window.__svBr = null;
-    note({ salon: 1, zero: false, lien: "", erreur: "" }); if (!window.__siteMoi || !window.__siteMoi.choix) return montre("prepare");
+    coursOublie(); CR.fini = true; note(Object.assign({ salon: 1, zero: false, lien: "", erreur: "" }, S.pret ? { fait: 1, seul: 1 } : {})); if (!window.__siteMoi || !window.__siteMoi.choix) return montre("prepare");
     montre("look"); window.__siteMoi.choix({ ecran: $(".po-look", E), br: b, devant: crDevant(),
-      retour: () => montre("salon", -1), ferme: () => { PO.dansAppli = false; squelette(); rendu(); }, prend: crPrend }); }
+      retour: () => montre("salon", -1), ferme: sors, prend: crPrend }); }
   /* n = le look ("" = tout simple) ; couvre = son site, déjà en grand, qui reste devant pendant que Personnaliser arrive dessous (rien si l'image n'était pas prête) */
   async function crPrend(n, charms, couvre) { const b = brouillon() || CR.b; crLook(n); lookTable(); await crHabille(b); if (n && !charms) { b.stickers = []; b.lookPret = false; }
-    if (!crRange(b)) return; crImage.pris = { photos: photosDe(b) }; DESS.forEach(k => { crImage.pris[k] = b[k]; }); window.__choisirLook.surSite(n ? "pret:" + n : "sur", !charms); if (!couvre) return montre("prepare");
+    if (!crRange(b)) return; garde(b).catch(e => console.error(e)); crImage.pris = { photos: photosDe(b) }; DESS.forEach(k => { crImage.pris[k] = b[k]; }); window.__choisirLook.surSite(n ? "pret:" + n : "sur", !charms); if (!couvre) return montre("prepare");
     const P = $(".po-look", E); PO.ecran = "prepare"; const t = document.createElement("template"); t.innerHTML = H.prepare(); const pont = t.content.querySelector(".po-pont"); P.classList.remove("po-look"); P.classList.add("po-prep"); P.prepend(pont); couvre.classList.add("cr-attend"); }
   /* --- pendant que Personnaliser arrive (19/12 nuit, Marie : « il faut un effet différent, pour qu'elle sache qu'elle peut personnaliser son site à partir de maintenant ») :
          son site, au milieu ; il change de fond, de couleurs et d'écriture sous ses yeux, et le mot qui change s'allume dessous ; puis Personnaliser prend la place --- */
@@ -930,7 +975,7 @@ html #E .cr-chs img:nth-child(1){right:-34px;top:6px;transform:rotate(12deg)}htm
 html #E .cr-q{flex:0 1 auto;min-height:0;overflow-y:auto;padding:2px 4px 8px;margin:0 -4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}html #E .cr-q::-webkit-scrollbar{display:none}html #E .po-cree .po-bas{flex:none}html #E .cr-q.cr-in{animation:crIn .32s cubic-bezier(.2,.8,.2,1)}@keyframes crIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 html #E .po .cr-t{font-size:26px!important;margin-top:12px!important;text-align:left}
 html #E .po .cr-s{font-size:14px;color:#5B6475;margin:6px 0 12px}
-html #E .cr-champ{margin-top:0}html #E .cr-at{color:#8A93A3;font:400 16px Jost,sans-serif;margin-right:-6px}
+html #E .cr-champ{margin-top:0}html #E .cr-gv{margin-top:14px}html #E .cr-gv .po-champ{margin-top:0}html #E .cr-at{color:#8A93A3;font:400 16px Jost,sans-serif;margin-right:-6px}
 html #E .po .cr-note{font-size:12.5px;color:#7A8394;margin:8px 2px 0}
 html #E .cr-photo{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px #DCE3EE;cursor:pointer;position:relative}
 html #E .cr-photo input{position:absolute;width:1px;height:1px;opacity:0}
@@ -1057,17 +1102,19 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
     : EN.info === "panne" ? "La connexion avec Apple n’a pas marché. On passe par ton e-mail : c’est aussi rapide."
     : PO.mode === "deja" ? "Le même que d’habitude : on t’envoie un code pour te connecter."
     : "On t’envoie un code. Pas de mot de passe à retenir.";
-  const enPhraseCode = () => ESSAI ? "Ceci est un essai : aucun e-mail n’est envoyé. Tape <b>6 chiffres au hasard</b>."
-    : `Envoyé à <b>${esc(lis().mail || "")}</b>. Rien reçu ? Regarde dans tes spams.`;
+  const enPhraseCode = () => ESSAI ? "Ceci est un essai : aucun e-mail n’est envoyé. <br>Tape <b>6 chiffres au hasard</b>."
+    : `Envoyé à <b>${esc(lis().mail || "")}</b><br>Rien reçu ? Regarde dans tes spams.`;
   const EN_P = {
     mail: () => `<h2 class="en-t">Ton e-mail</h2>
       <input class="en-s" id="en-m" type="email" inputmode="email" enterkeyhint="send" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ton@adresse.fr" aria-label="Ton e-mail" aria-describedby="en-m-aide" value="${esc(lis().mail || "")}">
       <p class="en-aide" id="en-m-aide" role="status">${enPhrase()}</p>
       <button class="en-btn" type="button" data-en="envoi">Recevoir mon code</button>`,
+    /* 24/12 (Marie : « la manière où il y a marqué pour coller le code, elle est un peu horrible ») : la grosse barre bleu nuit écrasait les carrés.
+       Tout est centré, la phrase passe au-dessus, « Coller » devient un petit bouton ciel. */
     code: () => `<h2 class="en-t">Ton code</h2>
-      <div class="en-6" id="en-6"><input class="en-ci" id="en-c" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" enterkeyhint="done" aria-label="Ton code à 6 chiffres" aria-describedby="en-c-aide">${"<i></i>".repeat(6)}</div>
       <p class="en-aide" id="en-c-aide" role="status">${enPhraseCode()}</p>
-      <button class="en-btn" type="button" data-en="colle">Coller mon code</button>
+      <div class="en-6" id="en-6"><input class="en-ci" id="en-c" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" enterkeyhint="done" aria-label="Ton code à 6 chiffres" aria-describedby="en-c-aide">${"<i></i>".repeat(6)}</div>
+      <button class="en-colle" type="button" data-en="colle"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="4" width="12" height="13.5" rx="3"/><rect x="7" y="2.2" width="6" height="3.8" rx="1.6"/></svg>Coller</button>
       <button class="en-lien" type="button" data-en="renvoi">Renvoyer le code</button>`,
   };
   /* la phrase sous la case : l'aide normale, ou ce qui manque. Sa place est réservée (2 lignes) : le bouton d'en dessous ne bouge jamais. */
@@ -1280,6 +1327,23 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
 #E .en-lien.att{color:#6B7488;text-decoration:none;cursor:default}
 #E .en-lien.att:active{opacity:1}
 #E .en-px{position:absolute;z-index:59;box-sizing:border-box;margin:0;padding:0;border:0;background:transparent;color:transparent;caret-color:transparent;opacity:0;pointer-events:none;outline:0}
+/* le code (24/12) : tout au milieu, des carrés pleins et doux (plus de cadres vides), « Coller » en petit bouton ciel */
+#E .en-p[data-p=code]{text-align:center}
+#E .en-p[data-p=code] .en-t{text-align:center}
+#E .en-p[data-p=code] .en-aide{margin:6px 0 0;text-align:center;text-wrap:balance}
+#E .en-p[data-p=code] .en-aide b{display:inline-block;max-width:calc(100% - 66px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+#E .en-p[data-p=code] .en-6{margin-top:18px}
+#E .en-p[data-p=code] .en-6 i{height:62px;border-radius:16px;background:#EAF3FC;box-shadow:none;font-size:27px;letter-spacing:-.4px}
+#E .en-p[data-p=code] .en-6.act i.ici{background:#fff;box-shadow:inset 0 0 0 2px #1C2B4B,0 6px 16px -8px rgba(28,43,75,.35)}
+#E .en-p[data-p=code] .en-6.act i.ici:empty::after{height:26px}
+#E .en-p[data-p=code] .en-6.faux i{background:#FBEDEF}
+#E .en-p[data-p=code] .en-6.faux.act i.ici{background:#fff;box-shadow:inset 0 0 0 2px #C9505F}
+#E .en-p[data-p=code] .en-6.ok i,#E .en-p[data-p=code] .en-6.ok.act i.ici{background:#C8E6FC;color:#1C2B4B;box-shadow:none}
+#E .en-colle{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;margin:16px 0 0;padding:0 22px 0 18px;border:0;border-radius:22px;background:#C8E6FC;color:#1C2B4B;font:500 16.5px/1 Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s ease-out}
+#E .en-colle:active{transform:scale(.96);background:#B2DAF8;transition-duration:.08s}
+#E .en-colle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+#E .en-colle svg rect+rect{fill:#C8E6FC}
+#E .en-p[data-p=code] .en-lien{display:block;margin:4px auto 0;text-decoration:none}
 /* petits iPhone (SE) et Safari avec ses barres : la feuille monte plus haut et se resserre, pour que le bouton reste au-dessus du clavier */
 #E .en-f.bas .en-tete{margin-top:12px}
 #E .en-f.bas .en-t{font-size:22px;line-height:28px}
@@ -1296,6 +1360,8 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
 #E .en-f.mini .en-aide{margin-top:4px}
 #E .en-f.mini .en-btn{height:48px;margin-top:6px}
 #E .en-f.mini .en-6{margin-top:10px}#E .en-f.mini .en-6 i{height:48px}
+#E .en-f.bas .en-p[data-p=code] .en-6{margin-top:14px}#E .en-f.bas .en-p[data-p=code] .en-6 i{height:56px}#E .en-f.bas .en-colle{margin-top:12px}
+#E .en-f.mini .en-p[data-p=code] .en-aide{margin-top:2px}#E .en-f.mini .en-p[data-p=code] .en-6{margin-top:8px}#E .en-f.mini .en-p[data-p=code] .en-6{gap:7px}#E .en-f.mini .en-p[data-p=code] .en-6 i{height:48px;font-size:24px}#E .en-f.mini .en-p .en-colle{height:40px;margin-top:8px}#E .en-f.mini .en-p[data-p=code] .en-lien{margin-top:0}
 /* la 1re page : le doigt se sent sur chaque bouton (il s'enfonce tout de suite, il revient en douceur), « Me connecter » a une vraie zone de toucher (44 px),
    la petite ligne légale se lit (gris plus foncé : contraste 4,7 au lieu de 3,1) */
 html #E .po-oa-apple,html #E .po-oa-mail{-webkit-user-select:none;user-select:none;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s ease-out,opacity .16s ease-out}
@@ -1308,7 +1374,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
 @media (prefers-reduced-motion:reduce){
   #E .en-f{transform:none;opacity:0;transition:opacity .2s ease}#E .en-f.on{opacity:1;transition-duration:.2s}
   #E .en-6.act i.ici:empty::after,#E .en-s.tremble,#E .en-6.tremble{animation:none}
-  #E .en-rond::before,#E .en-btn,#E .po-oa-apple,#E .po-oa-mail{transition:none}
+  #E .en-rond::before,#E .en-btn,#E .en-colle,#E .en-6 i,#E .po-oa-apple,#E .po-oa-mail{transition:none}
 }
 `; document.head.appendChild(st); }
 
@@ -1365,16 +1431,17 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     else if (k === "voir" && LIBRE) { note({ voir: 1 }); entre(); }
     else if (k === "voir") { note({ voir: 1 }); S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran(); }   /* ancienne règle (?avant) : l’abonnement d’abord */
     else if (k === "pas-maintenant") { note({ voir: 0 }); montre(TABLE ? "salon" : "enchantee", -1); }
-    else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); crDepart(); crLook(""); CR.devant = window.__siteLook || ""; if (window.__siteMoi && window.__siteMoi.avance) window.__siteMoi.avance(CR.devant); montre("salon"); }   /* 19/12 soir (D346) : plus de lien à coller */
+    else if (k === "site-creer") { PO.dansAppli = true; gMien = ""; note({ erreur: "" }); crDepart(); crLook(""); { const c = cours(), DF = window.__siteDefile; CR.devant = c ? (S.onglet === "si" && DF && DF.choisi && DF.choisi()) || c.devant : window.__siteLook || ""; } if (window.__siteMoi && window.__siteMoi.avance) window.__siteMoi.avance(CR.devant); const suite = window.__entreeSite && moLook() && (!cours() || (S.onglet === "si" && !CR.i)) ? window.__entreeSite.avant(CR.devant) : null; montre("salon", suite ? 0 : 1); if (suite) suite(); }   /* 24/12 : le modèle de devant s'ouvre (essayer-entree.js) ; pas quand elle reprend au milieu */   /* 19/12 soir (D346) : plus de lien à coller */
     else if (k === "cr-ok") crOk(false);
     else if (k === "cr-tard") crOk(true);
-    else if (k === "cr-retour") { if (CR.i > 0) { CR.i--; crRend(); } else { PO.dansAppli = false; squelette(); rendu(); } }
-    else if (k === "cr-avis-oui") { CR.avis = "oui"; crRend(); }
+    else if (k === "cr-retour") { if (CR.gv != null && ETS[CR.i].k === "avis") { CR.gv = null; crRend(); } else if (CR.i > 0) { CR.i--; crRend(); } else sors(); }
+    else if (k === "cr-avis-oui") { if (CR.avis === "oui") return;   /* déjà choisi : le lien collé reste */
+      CR.avis = "oui"; crRend(); if (!RM()) [...E.querySelectorAll('.cr-oui ~ .po-champ,.cr-oui ~ .cr-note,.po-cree [data-po="cr-ok"],.po-cree .cr-tard')].forEach(x => x.animate && x.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.23,1,.32,1)" })); }
     else if (k === "cr-avis-non") { CR.avis = "non"; crOk(true); }
     else if (k === "cr-av-plus") crAjoute();
     else if (k === "cr-dicter") { if (window.__ppGuide && window.__ppGuide.dicter) window.__ppGuide.dicter(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }); }
     else if (k === "cr-prestas") { if (window.__ppGuide && window.__ppGuide.prestations) window.__ppGuide.prestations(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }); }
-    else if (k === "retour-appli") { clearTimeout(crPrepare.t); crOublie(); PO.dansAppli = false; squelette(); rendu(); }
+    else if (k === "retour-appli") { clearTimeout(crPrepare.t); crOublie(); sors(); }
     else if (k === "coller") { const i = $("#po-l", E);
       try { const v = await navigator.clipboard.readText(); if (v && v.trim()) { i.value = v.trim(); i.dispatchEvent(new Event("input")); return; } } catch (e) {}
       i.focus(); $(".po-err", E).textContent = "Reste appuyée dans la case, puis touche « Coller »."; }
@@ -1392,26 +1459,26 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
   }, true);
   E.addEventListener("keydown", ev => { if (ev.key !== "Enter") return; const sv = { "po-sa": "#cr-cp", "cr-cp": "#cr-ville" }[ev.target.id]; if (sv) { ev.preventDefault(); const x = $(sv, E); if (x) x.focus(); return; }
     if (ev.target.id === "cr-av-n") { ev.preventDefault(); crAjoute(); return; }
-    const m = { "po-l": "prepare", "po-m": "envoi", "po-p": "prenom-ok", "cr-v": "cr-ok", "cr-ville": "cr-ok", "cr-ig": "cr-ok" }[ev.target.id]; if (!m) return; ev.preventDefault(); const b = $(`[data-po="${m}"]`, E); if (b && !b.disabled) b.click(); });
+    const m = { "po-l": "prepare", "po-m": "envoi", "po-p": "prenom-ok", "cr-v": "cr-ok", "cr-gv": "cr-ok", "cr-ville": "cr-ok", "cr-ig": "cr-ok" }[ev.target.id]; if (!m) return; ev.preventDefault(); const b = $(`[data-po="${m}"]`, E); if (b && !b.disabled) b.click(); });
 
   /* ---------- la création revient : son site, ou une erreur de lien ---------- */
   addEventListener("message", async m => {
     if (m.origin !== SITEO || !m.data || typeof m.data !== "object" || PO.ecran !== "prepare" || !E.querySelector(".po-pont")) return;
     if (m.data.loginail === "pret") { if (lis().salon) { const f = $(".po-pont iframe", E); if (f && f.contentWindow === m.source) f.contentWindow.postMessage({ loginail: "brouillon", br: brouillon() || {} }, SITEO); } return; }
-    if (m.data.loginail === "enregistre" && m.data.rien && lis().salon) { PO.dansAppli = false; squelette(); rendu(); return; }
+    if (m.data.loginail === "enregistre" && m.data.rien && lis().salon) return void sors();
     if (m.data.loginail === "po-erreur") { note({ erreur: String(m.data.erreur || "Ce lien n’a pas marché. Réessaie.") }); montre("lien", -1); return; }
     if (m.data.loginail !== "enregistre" || !m.data.br || typeof m.data.br !== "object") return;
     const s = lis(), b = Object.assign({}, m.data.br); if (s.prenom) { b.prenom = Maj(s.prenom); delete b.prenomDevine; }   /* son vrai prénom, pas celui deviné dans ses avis */
     if (crImage.pris) window.__lookNomme(b, crImage.pris.fond);
     try { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (e) { console.error(e); } finally { window.__pasSync = 0; }
-    note({ erreur: "", fait: 1 });
+    note({ erreur: "", fait: 1, seul: 0 }); CR.fini = false;
     if (S.pret) {   /* déjà abonnée (Mon site, sans site) : on range son site tout de suite */
       /* 22/12 (Marie, retour de Lylian : « on n'a pas d'effet waouh […] son site, il y est plus ») : son site ne quitte plus l'écran, il devient la grande carte (site-a-toi.js) ;
          on le range pendant qu'elle le regarde */
-      if (window.__siteMoi) return void window.__siteMoi.moment({ ecran: E.querySelector(".po-prep"), br: b, teinte: m.data.teinte, image: () => crImage(b), range: async () => { await rangeBrouillonOublie(S.user, b); oublie(); await chargeTout(); },
+      if (window.__siteMoi) return void window.__siteMoi.moment({ ecran: E.querySelector(".po-prep"), br: b, teinte: m.data.teinte, image: () => crImage(b), range: async () => { await garde(b, true); oublie(); await chargeTout(); },
         fini: x => { if (x) console.error(x); else { PO.dansAppli = false; S.onglet = "si"; } squelette(); rendu(); if (x) dit("Oups, ton site n’a pas pu se ranger. Réessaie."); } });
       E.querySelector(".po-prep").insertAdjacentHTML("beforeend", '<div class="po-range" role="status"><i></i>Je range ton site…</div>');
-      try { await rangeBrouillonOublie(S.user, b); oublie(); await chargeTout(); PO.dansAppli = false; S.onglet = "si"; squelette(); rendu(); dit("Ton site est prêt"); }
+      try { await garde(b, true); oublie(); await chargeTout(); PO.dansAppli = false; S.onglet = "si"; squelette(); rendu(); dit("Ton site est prêt"); }
       catch (x) { console.error(x); squelette(); rendu(); dit("Oups, ton site n’a pas pu se ranger. Réessaie."); }
       return; }
     if (LIBRE) return entre();   /* 28/11 (Marie) : son site est fait → directement son Accueil, sans payer (site en brouillon) */
@@ -1551,7 +1618,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
 
   /* ---------- l'Accueil : « Ton site est en ligne » ---------- */
   document.addEventListener("loginail-pret", () => {
-    const s = lis(); if (!S.user) return;
+    const s = lis(); if (!S.user) return; if (S.site) coursOublie();
     if (S.poMisEnLigne && S.site && S.site.slug) { S.poMisEnLigne = false; oublie(); S.poFete = lienDuSite(S.site); S.onglet = "acc"; rendu(); return; }
     if (!s.fait) { if (S.site || s.voir) oublie(); return; }
     oublie();

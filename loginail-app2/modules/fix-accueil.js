@@ -149,8 +149,7 @@
   /* A-35 : les chiffres (à la capture : sinon la carte, autour, ouvre le rendez-vous de la cliente) */
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest('#E .v-chiffres[data-facc="jour"]'); if (!b) return;
-    e.stopPropagation(); const d = new Date(b.dataset.d), L = lundiDe(d); S.jour = d; S.onglet = "ag";
-    if (+L !== +S.lundi) { S.lundi = L; chargeSemaine().then(() => rendu()).catch(console.warn); } rendu();
+    e.stopPropagation(); window.__agOuvre(b.dataset.d);
   }, true);
   /* A-05 (la ligne enlevée fait baisser le chiffre de « À faire ») : modules/glisse-supprimer.js (22/12) */
 
@@ -169,7 +168,7 @@
   document.addEventListener("scroll", e => { const v = e.target; if (v && v.classList && v.classList.contains("vue") && v.classList.contains("on") && v.dataset.p === "acc" && pAvant === "acc") posAcc = v.scrollTop; }, true);
   /* toucher l'onglet Accueil quand on y est déjà : on remonte tout en haut (comme sur iPhone) */
   document.addEventListener("click", e => { const o = e.target.closest && e.target.closest('#E .ong [data-go="acc"]'); if (!o) return;
-    const v = E.querySelector(":scope>.vue.on"); if (v && v.dataset.p === "acc") { posAcc = 0; v.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); } }, true);
+    const v = E.querySelector(":scope>.vue.on"); if (v && v.dataset.p === "acc") { posAcc = 0; } }, true);   /* 24/12 : c'est app2.js (monteEnHaut) qui fait défiler, comme pour les autres onglets */
 
   /* ---------- A-19 : la croix des fenêtres reste en haut à droite quand on descend dans une longue fenêtre ---------- */
   window.__feXFixe = true;

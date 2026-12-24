@@ -297,10 +297,11 @@ html body #E .vue .dt-qd em::after{transition:rotate ${DUREE}ms ${COURBE}!import
   /* ---------- 24/11 (Marie : « faut que ça le mette quelque part d'autre pour que je m'en souvienne ») : le jour où elle revient ----------
      Maquette maquettes/retours-2411/dette-annul.html. « 💸 15 € à récupérer » sur son rendez-vous (Accueil, agenda Jour, Semaine) et en haut du rendez-vous ouvert,
      avec « Elle m'a payé ». La somme n'est PAS ajoutée à « Encaisser » : le ticket détaille ce qui a été fait ce jour-là. */
+  /* 24/12 (Marie : « je préfère qu'il n'y ait pas d'emoji ») : plus de billet 💸 devant « À récupérer », nulle part. */
   const st2 = document.createElement("style");
   st2.textContent = `#E .dt-pi{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:99px;background:var(--v-h2,#F7E9EC);color:var(--v-acc,#9A5B62);font-size:12px;font-weight:400;line-height:1.5;white-space:nowrap}
 #E .dt-ban{display:flex;align-items:center;gap:10px;margin-top:12px;padding:11px 13px;border-radius:16px;background:var(--v-h2,#F7E9EC);text-align:left}
-#E .dt-ban>span{flex:none;font-size:17px}#E .dt-ban>div{flex:1;min-width:0}#E .dt-ban b{display:block;font-weight:500;color:var(--v-acc,#9A5B62);font-size:14.5px}#E .dt-ban small{display:block;font-size:12.5px;color:var(--v-doux,#776D64);overflow-wrap:anywhere}
+#E .dt-ban>div{flex:1;min-width:0}#E .dt-ban b{display:block;font-weight:500;color:var(--v-acc,#9A5B62);font-size:14.5px}#E .dt-ban small{display:block;font-size:12.5px;color:var(--v-doux,#776D64);overflow-wrap:anywhere}
 #E .dt-ban button{flex:none;height:34px;padding:0 12px;border-radius:99px;border:1px solid color-mix(in srgb,var(--v-acc,#B5475E) 30%,transparent);background:#fff;color:var(--v-acc,#B5475E);font:inherit;font-size:12.5px;cursor:pointer}
 #E .dt-ag{margin-left:4px;font-style:normal}
 #E .vue .pr span .dt-rap,#E .pr .dt-rap{font-weight:700!important;color:var(--v-acc,#9A5B62);white-space:nowrap}`;
@@ -310,14 +311,14 @@ html body #E .vue .dt-qd em::after{transition:rotate ${DUREE}ms ${COURBE}!import
   window.__duPour = duPour;   /* 22/12 : le billet « Somme due » dans la journée sous le calendrier du Mois (mois-journee.js) */
   const acc0 = VUES.acc;
   VUES.acc = () => { const h = acc0(), f = document.createElement("div"); f.innerHTML = h; let n = 0;
-    f.querySelectorAll(".v-l[data-rdv]").forEach(l => { const r = (S.rdv || []).find(x => x.id === l.dataset.rdv), m = duPour(r); if (!m) return; const t = l.querySelector(".v-t"); if (t) { t.insertAdjacentHTML("beforeend", `<span class="dt-pi">💸 ${eu(m)} à récupérer</span>`); n++; } });
+    f.querySelectorAll(".v-l[data-rdv]").forEach(l => { const r = (S.rdv || []).find(x => x.id === l.dataset.rdv), m = duPour(r); if (!m) return; const t = l.querySelector(".v-t"); if (t) { t.insertAdjacentHTML("beforeend", `<span class="dt-pi">${eu(m)} à récupérer</span>`); n++; } });
     return n ? f.innerHTML : h; };
   const ag1 = VUES.ag;
   VUES.ag = () => { const h = ag1(), f = document.createElement("div"); f.innerHTML = h; let n = 0;
     /* 24/11 nuit (Marie : « après "Remplissage", en gras, RAP 25 ») : en vue Jour, à la suite de la prestation ; en Semaine (étroit), un 💸 */
     f.querySelectorAll(".pr[data-rdv], .av-b[data-rdv]").forEach(el => { const r = (S.rdv || []).find(x => x.id === el.dataset.rdv), m = duPour(r); if (!m) return;
       const z = el.classList.contains("pr") ? (el.querySelector(":scope > span") || el.querySelector(":scope > b")) : el.querySelector(".av-n"); if (!z) return;
-      z.insertAdjacentHTML("beforeend", el.classList.contains("pr") ? ` · <b class="dt-rap">À récup. ${esc(eu(m))}</b>` : '<i class="dt-ag" title="À récupérer">💸</i>'); n++; });
+      z.insertAdjacentHTML("beforeend", el.classList.contains("pr") ? ` · <b class="dt-rap">À récup. ${esc(eu(m))}</b>` : '<i class="dt-ag" title="À récupérer">€</i>'); n++; });
     return n ? f.innerHTML : h; };
   /* 18/12 (Marie : « quand je swipe la semaine, le petit carré quand les clientes te doivent de l'argent vient toujours après ») :
      la semaine qui glisse (agenda-vues.js, voisin) est dessinée par grille(), sans passer par VUES.ag : le billet n'arrivait
@@ -328,12 +329,12 @@ html body #E .vue .dt-qd em::after{transition:rotate ${DUREE}ms ${COURBE}!import
       const r = l.find(x => x.id === el.dataset.rdv) || (S.rdv || []).find(x => x.id === el.dataset.rdv); if (!duPour(r)) return;
       z.insertAdjacentHTML("beforeend", document.documentElement.classList.contains("v9")
         ? '<i class="v9-billet" title="Somme due" aria-label="Somme due"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></i>'
-        : '<i class="dt-ag" title="À récupérer">💸</i>'); });
+        : '<i class="dt-ag" title="À récupérer">€</i>'); });
   });
   const fr0 = feuilleRdv;
   feuilleRdv = function (id) { const v = fr0.apply(this, arguments);
     try { const r = S.rdv.find(x => x.id === id) || (S.cloche || []).find(x => x.id === id), c = cliDe(r), l = c ? dettes(c) : [], z = E.querySelector(".fc .fiche-t");
-      if (l.length && z && r.statut !== "annule") z.insertAdjacentHTML("afterend", l.map((d, i) => `<div class="dt-ban"><span>💸</span><div><b>À récupérer : ${esc(eu(+d.m))}</b><small>${esc(d.q || "")}${d.j ? (d.q ? " · " : "") + "noté le " + court(d.j) : ""}</small></div><button data-dtb="${i}" data-c="${esc(c.id)}" data-r="${esc(r.id)}">C’est payé</button></div>`).join("")); } catch (e) { console.error(e); }
+      if (l.length && z && r.statut !== "annule") z.insertAdjacentHTML("afterend", l.map((d, i) => `<div class="dt-ban"><div><b>À récupérer : ${esc(eu(+d.m))}</b><small>${esc(d.q || "")}${d.j ? (d.q ? " · " : "") + "noté le " + court(d.j) : ""}</small></div><button data-dtb="${i}" data-c="${esc(c.id)}" data-r="${esc(r.id)}">C’est payé</button></div>`).join("")); } catch (e) { console.error(e); }
     return v; };
   document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-dtb]"); if (!b) return; e.stopPropagation(); e.preventDefault();
     const c = S.clientes.find(x => x.id === b.dataset.c), i = +b.dataset.dtb, x = c && dettes(c)[i]; if (!x) return;
@@ -369,7 +370,7 @@ html body #E .vue .dt-qd em::after{transition:rotate ${DUREE}ms ${COURBE}!import
     /* 15/12 (Marie : « y a 2 fois, donc c'est un bug ») : la fiche montre déjà « À récupérer : 25 € · C'est payé » juste au-dessus
        (feuilleRdv, plus haut). Cette ligne-ci ne sert plus que si ce bandeau n'est pas là : jamais les deux à la fois. */
     if (E.querySelector(".fc .dt-ban")) { if (ex) ex.remove(); return; }
-    const pour = l.map(d => d.q).filter(Boolean).join(" · "), h = `<span>💸 À récupérer aussi : <b>${esc(eu(total(l)))}</b>${pour ? `<small>${esc(pour)}</small>` : ""}</span><button data-dtall="${esc(c.id)}" data-r="${esc(r.id)}">Payé</button>`;
+    const pour = l.map(d => d.q).filter(Boolean).join(" · "), h = `<span>À récupérer aussi : <b>${esc(eu(total(l)))}</b>${pour ? `<small>${esc(pour)}</small>` : ""}</span><button data-dtall="${esc(c.id)}" data-r="${esc(r.id)}">Payé</button>`;
     if (ex) { if (ex._h !== h) { ex.innerHTML = h; ex._h = h; } return; }
     const d = document.createElement("div"); d.className = "dt-bas"; d.innerHTML = h; d._h = h; btns.parentElement.insertBefore(d, btns);
   };

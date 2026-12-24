@@ -104,6 +104,8 @@ html.v9 body #E#E .vue[data-p="ag"] .av-b.av-fin{padding-bottom:2px!important}  
 #E .av-b.av-une>.av-h{flex:none}
 #E .av-b.av-une>.av-n{flex:1 1 0;min-width:0;white-space:nowrap}
 html.v9 body #E#E#E .vue[data-p="ag"] .av-b.av-une.av-bas{padding-top:0!important;padding-bottom:0!important;align-items:center!important}   /* case très basse : la ligne au milieu, rien de coupé en bas */
+html.v9 body #E#E#E#E#E .vue[data-p="ag"] .av-g .av-b.av-seul{padding-top:0!important;padding-bottom:0!important;justify-content:center!important}   /* 24/12 */
+html.v9 body #E#E#E#E#E .vue[data-p="ag"] .av-g .av-b>.av-n{overflow-x:clip!important;overflow-y:visible!important}   /* 24/12 : la queue des g, p, y (« Peggy ») n'est plus rognée */
 #E .av-b>.av-p{font-size:8.8px}
 #E .av-b.bloc{background:#E6E0DA}
 #E .av-b.fini{background:var(--v-s2,var(--v-h2,#F8EBED));color:#51474A}
@@ -421,8 +423,8 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       /* la case dit ce qui tient, jamais une ligne coupée en deux : on mesure pour de vrai (chaque ligne a sa taille d'écriture).
          D'abord la pose saute, puis l'heure : il reste toujours le prénom (le détail s'ouvre en touchant la case). */
       const hr = c.querySelector(".av-h"), nm = c.querySelector(".av-n"), nt = nm && nm.querySelector(".av-nt"), p = c.querySelector(".av-p:not(.av-n)");
-      [hr, nm, p].forEach(t => { if (t) { t.style.display = ""; t.style.removeProperty("font-size"); } }); c.classList.remove("av-une", "av-bas");
-      if (p) { p.style.maxHeight = ""; p.style.whiteSpace = "nowrap"; }
+      [hr, nm, p].forEach(t => { if (t) { t.style.display = ""; t.style.removeProperty("font-size"); } }); c.classList.remove("av-une", "av-bas", "av-seul");
+      if (p) { p.textContent = p.dataset.t || (p.dataset.t = p.textContent); p.style.maxHeight = ""; p.style.whiteSpace = "nowrap"; }
       const fond = c.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(c).paddingBottom) || 0) + .5;
       const tient = () => [...c.children].every(t => t.style.display === "none" || t.getBoundingClientRect().bottom <= fond);
       /* 18/12 (Marie : « j'arrive pas à avoir son prénom et son nom quand je suis dans Semaine et dans 3 jours ») : avant, la case gardait
@@ -487,10 +489,15 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       }
       if (serre && nm && !tient() && !c.classList.contains("av-bas")) nm.style.display = "none";   /* 20/12 : une case « heure + prénom » sur une ligne, centrée, reste lisible : on ne cache plus le prénom (avant : « 10:00 » tout seul) */
       /* (règle d'avant, gardée pour les autres cases) raccourcie par la suivante et trop fine pour le prénom entier : la couleur seule (jamais un prénom coupé en deux) */
+      /* 24/12 (Marie : « les trucs coupés, c'est pas normal ») : un rendez-vous de 15 ou 20 min : son prénom au milieu de la case, plus rien de mangé en bas */
+      if (nm && hr && hr.style.display === "none" && c.getBoundingClientRect().height < 18) c.classList.add("av-seul");
       if (p && p.style.display !== "none") {   /* de la place en plus : la pose peut aller à la ligne (sans pousser l'heure de fin hors de la case) */
         const fin = c.classList.contains("av-fin") ? c.querySelector(".av-f").getBoundingClientRect().height : 0;
         const lp = parseFloat(getComputedStyle(p).lineHeight) || lg, lignes = Math.max(1, Math.floor((fond - fin - p.getBoundingClientRect().top) / lp + .01));
         p.style.maxHeight = lignes * lp + "px"; p.style.whiteSpace = lignes > 1 ? "normal" : "nowrap";
+        /* 24/12 : une pose trop large garde ses mots entiers : « Semi » et pas « Semi-re… », « Pose » et pas « Pose a… » */
+        const trop = () => p.scrollWidth > p.clientWidth || p.scrollHeight > p.clientHeight + 1;
+        if (trop()) { const M = p.dataset.t.split(/(?=[\s-])/); while (M.length > 1) { M.pop(); if (/^[\s-]*(de|du|des|et|avec|au|à|en|par|sans|\+|&|-)?$/i.test(M[M.length - 1])) continue; p.textContent = M.join("").trim(); if (!trop()) break; } if (trop()) p.textContent = p.dataset.t; }
       }
       /* 18/12 : plus de rapetissement (egal-planning.js écrit la taille avec !important : il ne marchait déjà plus) ; un mot trop large finit par « … » */
     });
@@ -795,6 +802,8 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     return m;
   }
 
+  window.__minuteVisee = minuteTouchee;   /* 24/12 : la case foncée sous le doigt (heure-visee.js) */
+
   /* Sur téléphone, le toucher est « aimanté » par le bouton voisin, jusqu'à 14 px : une heure vide ouvrait la date (donc le Jour)
      ou le rendez-vous d'à côté. On garde le point réel du doigt ; à 3 px ou moins d'un rendez-vous, c'est bien lui qu'elle visait. */
   let doigt = null;
@@ -1020,7 +1029,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     g.z.addEventListener("transitionend", fini);
     minuteur = setTimeout(() => fini(), ms + 250);
   };
-  const recharge = async () => {
+  const recharge = async discret => {   /* discret : si rien n'a changé, l'écran n'est pas refait */
     const moi = ++demande, lundi = +S.lundi;
     try { await chargeSemaine(); }
     catch (e) {
@@ -1031,19 +1040,21 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     }
     if (moi !== demande || +S.lundi !== lundi) return;
     partiel = false; sur = null;
-    if (G || finit) aRefaire = true; else rendu();   /* pas de nouveau dessin sous son doigt */
+    if (G || finit) aRefaire = true; else if (discret) { rappui = true; try { rendu(); } finally { rappui = false; } } else rendu();   /* pas de nouveau dessin sous son doigt */
   };
 
   /* 22/12 (D400) : en Mois, le jour touché. Une autre semaine : sa journée s'affiche tout de suite avec ce que le téléphone connaît déjà (S.tous),
      puis elle est relue sur le serveur (recharge(), qui revient au jour d'avant s'il n'y a pas de réseau), comme quand on glisse une semaine. */
+  /* une semaine pas encore relue : ce que le téléphone connaît déjà */
+  const connus = l => { const f = plusJours(l, 7); return (S.tous || []).filter(r => new Date(r.debut) >= l && new Date(r.debut) < f && !(window.__estVerrou && window.__estVerrou(r))).map(r => Object.assign({}, r, { clientes: r.clientes || (S.clientes || []).find(c => c.id === r.cliente_id) })); };
   function choisit(d) {
     if (occupe) return;
     d = new Date(d); d.setHours(0, 0, 0, 0);
-    const l = lundiDe(d), f = plusJours(l, 7), change = +l !== +S.lundi;
+    const l = lundiDe(d), change = +l !== +S.lundi;
     if (change) {
       if (!partiel) sur = { jour: S.jour, lundi: S.lundi, rdv: S.rdv };
       const lu = AVANCE.get(+l);
-      S.rdv = lu ? lu.slice() : (S.tous || []).filter(r => new Date(r.debut) >= l && new Date(r.debut) < f && !(window.__estVerrou && window.__estVerrou(r))).map(r => Object.assign({}, r, { clientes: r.clientes || (S.clientes || []).find(c => c.id === r.cliente_id) }));
+      S.rdv = lu ? lu.slice() : connus(l);
       S.lundi = l; partiel = true;
     }
     S.jour = d; moisVu = null; entre = ""; rendu();
@@ -1064,6 +1075,24 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     g.v[d] = voisin(z, d, d * g.pas, jour); deplace(z, 0); g.v[d].el.offsetWidth;
     parsG(g, d, true, -d * g.pas, calmeG.matches ? 1 : 380, "cubic-bezier(.32,.72,0,1)", jour);
     return true;
+  };
+  /* 24/12 (Marie : « si dans le planning je suis dans 2 semaines, et que dans Accueil j'appuie sur la journée de demain, l'écran saute ») :
+     l'Accueil ouvrait le Planning avec les rendez-vous de l'AUTRE semaine, puis redessinait tout quand internet répondait.
+     Maintenant la journée arrive juste du premier coup, avec la semaine d'aujourd'hui déjà lue à l'avance (AVANCE), à sa bonne heure ;
+     la relecture se fait derrière et ne redessine rien si rien n'a changé (« rappui », app2.js).
+     Appelé par v9.js (Demain), accueil-parties.js (Voir dans le Planning) et fix-accueil.js (les chiffres du jour). */
+  window.__agOuvre = jour => {
+    const d = new Date(jour); d.setHours(0, 0, 0, 0);
+    const l = lundiDe(d), change = +l !== +S.lundi;
+    if (change) {
+      const lu = AVANCE.get(+l), avant = { jour: S.jour, lundi: S.lundi, rdv: S.rdv };
+      S.rdv = lu ? lu.slice() : connus(l);
+      S.lundi = l; partiel = !lu; sur = lu ? null : avant;   /* semaine vraiment lue : sans réseau, on reste sur la bonne journée */
+    }
+    if (!S.jour || !memeJour(new Date(S.jour), d)) S.papY = null;   /* le même jour : elle retrouve l'heure où elle était */
+    S.jour = d; S.onglet = "ag"; moisVu = null; entre = ""; rendu();
+    const v = E.querySelector(".vue.on"); if (v) v.scrollTop = 0;
+    if (change) recharge(true);
   };
   window.__agLu = l => AVANCE.get(+l);
   window.__agMois = () => leMois();
