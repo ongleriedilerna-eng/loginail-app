@@ -16,6 +16,7 @@
   st.textContent = `
 html body #E .bvn{position:absolute;inset:0;z-index:74;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 30px) 24px calc(env(safe-area-inset-bottom,0px) + 24px);background:#EEF6FD;color:#1C2B4B;font-family:Jost,sans-serif;text-align:center;opacity:0;transition:opacity .3s ease}
 html body #E .bvn.on{opacity:1}
+html body #E .bvn.pose{opacity:1}   /* 25/12 : elle attend, déjà entière, sous le logo de l'ouverture */
 html body #E .bvn.part{opacity:0;pointer-events:none}
 html body #E .bvn button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
 html body #E .bvn-logo{flex:none;display:flex;align-items:center;gap:9px;font:700 13px/1 LoginailTitre,Jost,sans-serif;letter-spacing:.2em;color:#1C2B4B}
@@ -59,8 +60,13 @@ html body #E .ppg.bvn-suite.on .ppg-p{transform:none}
 <div class="bvn-c"><h2><span data-t="1">${a}</span><span data-t="2">${b}</span></h2>
 <p class="bvn-p" data-t="3">On va te laisser gérer ton salon.<small>Mais avant ça, voici un petit coup de pouce pour bien démarrer.</small></p></div>
 <div class="bvn-b" data-t="4"><button class="bvn-g" data-bvn="va">On y va</button><button class="bvn-2" data-bvn="tard">Plus tard</button></div>`;
+    const attend = window.__ouvLa && window.__ouvLa(); if (attend) z.className = "bvn pose";   /* AVANT de la poser : sinon elle arriverait en fondu et on verrait l'Accueil */
     E.appendChild(z); Z = z;
-    requestAnimationFrame(() => requestAnimationFrame(() => z.classList.add("on")));
+    /* 25/12 (Marie : « qu'il s'arrête pile poil sur le Loginail en haut de bienvenue patronne ») : si le logo de l'ouverture est encore à l'écran (elle vient de taper son code),
+       la page attend dessous et le logo vient se poser sur le sien (bienvenue() dans index.html), qui lance le titre (__va). Sinon, comme avant : elle apparaît en fondu. */
+    const va = () => z.classList.add("on");
+    if (attend) { z.__va = va; setTimeout(va, 3000); }   /* filet : le titre arrive quoi qu'il se passe */
+    else requestAnimationFrame(() => requestAnimationFrame(va));
     z.addEventListener("click", e => { const k = e.target.closest && e.target.closest("[data-bvn]"); if (!k) return; e.stopPropagation();
       if (k.dataset.bvn === "va" && window.__ppGuide) { window.__ppGuide.ouvre(); const g = E.querySelector(".ppg");
         if (g && !g.classList.contains("on")) { g.classList.add("bvn-suite"); setTimeout(() => g.classList.remove("bvn-suite"), 700); }   /* cette fois, le guide ne monte pas : il prend la suite */
