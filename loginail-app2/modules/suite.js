@@ -695,7 +695,7 @@ html body #E .feuille .s5-net li b{font-weight:600!important}
   /* 21/11 (Marie) : comme sur loginail.fr « Créer mon site » : une pastille par appli, « Touche la tienne », et les étapes VRAIES de chaque appli
      (vérifiées le 21/11 dans leurs pages d'aide : Planity et Booksy n'ont pas de bouton pour la pro, il faut leur écrire ; Treatwell et Fresha, oui) */
   const IMP = {
-    planity: { n: "Planity", c: "#1E1C1B", mail: "contact@planity.com", h: ["T’inquiète, le mail est déjà écrit.", "On gère. Toi, tu appuies sur « Envoyer »."], bt: "Ouvrir le mail tout prêt",
+    planity: { n: "Planity", c: "#1E1C1B", mail: "contact@planity.com", h: ["Écrire un mail ? La flemme.", "Du coup, on l’a fait à ta place."], bt: "Ouvrir le mail tout prêt",
       t: ["Envoie-le depuis <b>l’adresse mail de ton compte Planity</b>. Pas la peine d’appeler, ils disent non.", "Ils t’envoient ton fichier, ou ils activent pour toi le bouton <b>Clients › Fichier client › Gestion › Exporter</b>.", "Reviens ici avec le fichier, et on range tes clientes."],
       note: "On leur demande aussi tes rendez-vous à venir, pour que tu puisses les recopier. En attendant, écris déjà à la main tes clientes de cette semaine." },
     booksy: { n: "Booksy", c: "#2E7D74", mail: "info.fr@booksy.com", h: ["Booksy aussi veut un mail.", "T’inquiète, on l’a écrit aussi."], bt: "Ouvrir le mail tout prêt", t: ["Envoie-le depuis <b>l’adresse mail de ton compte Booksy</b>. Tu étais chez Kiute ? C’est pareil.", "Ils t’envoient <b>la liste de tes clientes</b> par mail.", "Reviens ici avec le fichier, et on range tes clientes."] },
