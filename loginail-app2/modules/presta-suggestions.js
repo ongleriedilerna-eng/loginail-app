@@ -8,10 +8,11 @@
   const LP = window.LOGI_PRESTA;
   if (!LP) return;
   /* [nom, minutes] : les plus demandées d'abord (l'ordre sert aussi au tri des propositions) */
-  const PRESTAS = [["Pose américaine", 90], ["Pose gel", 90], ["Remplissage gel", 90], ["Semi-permanent mains", 45], ["Pose Gel X", 90], ["Dépose gel", 30],
-    ["Pose capsules gel", 120], ["Gainage gel", 60], ["BIAB", 60], ["Manucure", 45], ["Manucure russe", 60], ["Manucure + semi-permanent", 60],
+  /* 25/12 (Marie : « c'est ce qu'on fait le plus ») : ses 6 en tête, écrites comme dans « Tes prestations » des premiers pas (premiers-pas-guide.js, COURANTES) */
+  const PRESTAS = [["Extension Gel-X (américaine)", 90], ["Extension capsule gel", 90], ["Remplissage gel", 60], ["Dépose/repose Gel-X", 105], ["Semi-permanent", 45], ["Dépose gel", 30],
+    ["Gainage gel", 60], ["BIAB", 60], ["Manucure", 45], ["Manucure russe", 60], ["Manucure + semi-permanent", 60],
     ["Semi-permanent pieds", 45], ["Beauté des mains", 30], ["Beauté des pieds", 60], ["Pédicure + semi-permanent", 60], ["Pose gel pieds", 60],
-    ["Pose chablon", 120], ["Pose polygel", 90], ["Remplissage polygel", 90], ["Pose acrylique", 120], ["Remplissage acrylique", 90],
+    ["Pose gel", 90], ["Pose américaine", 90], ["Pose Gel X", 90], ["Pose capsules gel", 120], ["Semi-permanent mains", 45], ["Pose chablon", 120], ["Pose polygel", 90], ["Remplissage polygel", 90], ["Pose acrylique", 120], ["Remplissage acrylique", 90],
     ["Pose résine", 120], ["Remplissage résine", 90], ["Pose vernis", 30], ["Soin des mains", 30],
     ["Dépose semi-permanent", 15], ["Dépose capsules", 30], ["Dépose acrylique", 30]].map(([nom, duree]) => ({ nom, duree }));
   const MAX = 6;
