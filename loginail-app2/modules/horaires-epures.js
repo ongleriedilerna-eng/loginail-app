@@ -49,16 +49,18 @@
   function maj(Z, e, garde) {
     const met = (r, c, v, a, b, sans, mot) => { const s = r.querySelector(`[data-he-v="${c}"]`); s.previousElementSibling.textContent = v == null ? mot || "" : T(v); if (s !== garde) s.innerHTML = choix(a, b, v, sans); };
     Z.querySelectorAll(".he-r").forEach(r => { const k = r.dataset.heK, m = k === "m", x = m ? e.midi : e.j[k];
-      r.classList.toggle("on", x.on); r.querySelector(".he-s").setAttribute("aria-checked", x.on); r.querySelectorAll("select").forEach(s => { s.disabled = !x.on; });
+      r.classList.toggle("on", x.on); r.classList.toggle("he-long", (m ? x.pd : x.d) % 60 > 0 && (m ? x.pf : x.f) % 60 > 0); r.querySelector(".he-s").setAttribute("aria-checked", x.on); r.querySelectorAll("select").forEach(s => { s.disabled = !x.on; });
       if (m) { met(r, "d", x.pd, TOT, TARD - 15); met(r, "f", x.pf, x.pd + 15, TARD); return; }
       const p = pause(e, x); r.classList.toggle("he-p", !!p); r.classList.toggle("he-sp", !e.midi.on);
       met(r, "d", x.d, TOT, TARD - 15); met(r, "f", x.f, x.d + 15, TARD);
       met(r, "pd", p ? p.pd : null, x.d + 15, x.f - 30, 1, "sans pause"); met(r, "pf", p ? p.pf : null, (p ? p.pd : x.d) + 15, x.f - 15); });
   }
+  /* « 10 h 45 à 19 h 45 » : si une ligne n'a plus la place, tous les jours s'écrivent en court (« Mer »), sur n'importe quel téléphone */
+  const court = Z => { Z.classList.remove("he-court"); const g = [...Z.querySelectorAll(".he-r.on")].some(r => { const n = document.createRange(); n.selectNodeContents(r.querySelector(".he-n")); return r.querySelector(".he-t").getBoundingClientRect().left - n.getBoundingClientRect().right < 8; }); Z.classList.toggle("he-court", g); };
   const pose = z => { const Z = z && z.closest && z.closest("[data-he]"), P = Z && POSES.get(Z.dataset.he); return P ? { Z, e: P.e, o: P.o } : null; };
   const de = f => { const z = f && f.querySelector("[data-he]"), P = z && POSES.get(z.dataset.he); return P ? P.e : null; };
   const dit = (f, t) => { const z = f && f.querySelector(".he-err"); if (z) z.textContent = t || ""; };
-  const suite = (P, garde) => { P.Z.classList.remove("he-neuf"); maj(P.Z, P.e, garde); dit(P.Z, ""); if (P.o.change) P.o.change(P.e); };
+  const suite = (P, garde) => { P.Z.classList.remove("he-neuf"); maj(P.Z, P.e, garde); court(P.Z); dit(P.Z, ""); if (P.o.change) P.o.change(P.e); };
 
   /* ---------- ses touchers ---------- */
   document.addEventListener("change", ev => { const s = ev.target; if (!s.dataset || !s.dataset.heV) return; const P = pose(s); if (!P) return;
@@ -76,7 +78,7 @@
     const k = b.closest(".he-r").dataset.heK, x = k === "m" ? P.e.midi : P.e.j[k]; x.on = !x.on; suite(P); });
 
   /* le bouton reste en bas de la fenêtre : il descend jusqu'au bord, quel que soit le blanc que la fenêtre garde sous elle */
-  const cale = () => { const Z = E.querySelector(".feuille [data-he]:not([data-he-cale])"), z = Z && Z.querySelector(".he-z"); if (!z) return; Z.setAttribute("data-he-cale", "");
+  const cale = () => { E.querySelectorAll("[data-he]:not([data-he-vu])").forEach(x => { x.setAttribute("data-he-vu", ""); court(x); }); const Z = E.querySelector(".feuille [data-he]:not([data-he-cale])"), z = Z && Z.querySelector(".he-z"); if (!z) return; Z.setAttribute("data-he-cale", "");
     const f = Z.closest(".feuille"), pb = x => parseFloat(getComputedStyle(x).paddingBottom) || 0, g = Z.getBoundingClientRect(), F = f.getBoundingClientRect(), pf = pb(f); let p = pf; for (let x = Z.parentElement; x && x !== f; x = x.parentElement) p += pb(x);
     Z.style.marginBottom = -p + "px"; z.style.bottom = -pf + "px"; z.style.setProperty("--he-fond", getComputedStyle(f).backgroundColor);
     const m = Math.round(g.left - F.left); z.style.margin = `0 ${-m}px`; z.style.paddingLeft = z.style.paddingRight = m + "px"; };
@@ -89,19 +91,24 @@ ${R} .he-r{position:relative;display:flex;align-items:center;min-height:60px;bor
 ${R} .he-r:first-child{border-top:0}
 ${R} .he-lm{margin-top:12px;border-radius:18px;background:#EEF6FD;padding:0 14px;margin-left:-14px;margin-right:-14px}
 ${R}.he-carte .he-l{background:#fff;border-radius:22px;padding:0 16px;margin-left:0;margin-right:0;box-shadow:0 1px 2px rgba(28,43,75,.04)}
-${R} .he-n{flex:none;font:700 18px/1.1 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;transition:color .25s}
-${R} .he-n u{text-decoration:none}
+${R} .he-n{flex:none;font:700 17.5px/1.1 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;transition:color .25s}
+${R} .he-n u{text-decoration:none}${R}.he-court .he-n u{display:none}
 ${R} .he-r:not(.on) .he-n{color:#98A5B8}
 ${R} .he-c{position:relative;flex:1;min-width:0;height:58px;display:flex;align-items:center;justify-content:flex-end;padding-right:14px}
 ${R} .he-t{display:flex;flex-direction:column;align-items:flex-end;transition:opacity .25s;white-space:nowrap}
 ${R} .he-r:not(.on) .he-t{opacity:0;visibility:hidden}
-${R} .he-a{font:500 18.5px/24px Jost,sans-serif;color:#2F6CA8}
+${R} .he-a{font:500 17.5px/24px Jost,sans-serif;color:#2F6CA8}
 ${R} .he-b{font:400 14px/18px Jost,sans-serif;color:#64718A}
 ${R} .he-b i{font-style:normal}${R} .he-r:not(.he-mi):not(.he-p) .he-b i,${R} .he-sp .he-b{display:none}
-${R} .he-t em{font-style:normal!important;font-weight:400;color:#7A879B!important;-webkit-text-fill-color:currentColor!important;padding:0 5px}${R} .he-t .he-b em{padding:0 3px;color:inherit!important}
+${R} .he-t em{font-style:normal!important;font-weight:400;color:#7A879B!important;-webkit-text-fill-color:currentColor!important;padding:0 4px}${R} .he-t .he-b em{padding:0 3px;color:inherit!important}
 ${R} .he-q{position:relative;display:inline-block;cursor:pointer}${R} .he-q:active{opacity:.5}
 ${R} .he-q select{position:absolute;left:-6px;width:calc(100% + 12px);opacity:0;margin:0;padding:0;border:0;min-height:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
-${R} .he-a select{bottom:0;height:33px}${R} .he-b select{top:0;height:27px}${R} .he-sp .he-a select{bottom:-10px;height:44px}
+/* 24/12 (Marie : « vendredi, elle veut faire que 12 h, comment on fait ? ») : chaque heure est une pastille, on voit qu'elle se touche ; la pause est du même bleu */
+${R} .he-a{display:flex;align-items:center;margin-bottom:2px}
+${R} .he-a .he-q{height:29px;line-height:29px;padding:0 8px;border-radius:10px;background:#E6F1FB}${R}:not(.he-carte) .he-mi .he-a .he-q{background:#fff}
+${R} .he-long .he-a{font-size:16px}${R} .he-long .he-a .he-q{padding:0 5px}
+${R} .he-b .he-q{color:#2F6CA8}
+${R} .he-a select{bottom:-2px;height:36px}${R} .he-b select{top:0;height:25px}${R} .he-sp .he-a select{bottom:-8px;height:44px}
 ${R} .he-f{position:absolute;right:14px;font:400 16px/1 Jost,sans-serif;color:#7A879B;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 ${R} .he-r:not(.on) .he-f{opacity:1}
 ${R} .he-s{flex:none;width:48px;height:44px;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;display:flex;align-items:center}
@@ -120,7 +127,7 @@ ${R}.he-neuf .on .he-t{animation:he-mots .3s ease calc(260ms + var(--i)*55ms) ba
 ${R}.he-neuf .on .he-f{animation:he-ferme .2s ease calc(260ms + var(--i)*55ms) backwards}
 ${R}.he-neuf .on .he-n{animation:he-nom .3s ease calc(260ms + var(--i)*55ms) backwards}
 /* petit iPhone : « Ven », sinon le jour touche sa pause */
-@media (max-width:360px){${R} .he-n{font-size:16px}${R} .he-n u{display:none}${R} .he-a{font-size:17px}${R} .he-b{font-size:13.5px}${R} .he-c{padding-right:10px}${R} .he-f{right:10px;font-size:15px}${R} .he-lm{margin-left:-6px;margin-right:-6px;padding:0 6px}${R}.he-carte .he-l{padding:0 12px}}
+@media (max-width:360px){${R} .he-n{font-size:16px}${R} .he-n u{display:none}${R} .he-a{font-size:16px}${R} .he-a .he-q{padding:0 6px}${R} .he-long .he-a{font-size:15px}${R} .he-long .he-a .he-q{padding:0 4px}${R} .he-b{font-size:13.5px}${R} .he-c{padding-right:10px}${R} .he-f{right:10px;font-size:15px}${R} .he-lm{margin-left:-6px;margin-right:-6px;padding:0 6px}${R}.he-carte .he-l{padding:0 12px}}
 @media (prefers-reduced-motion:reduce){${R} *,${R} *::before,${R} *::after{transition:none!important;animation:none!important}}`;
   document.head.appendChild(st);
   window.__horaires = { etat, lire, html, de, dit };
