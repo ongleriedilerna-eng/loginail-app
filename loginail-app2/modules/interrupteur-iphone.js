@@ -8,45 +8,47 @@
    Compétences apple-design + gestures : ressorts (amortissement / réponse), réponse au toucher immédiate, interruptible.
    L'écran peut se redessiner pendant le geste : le dessin est fait par un « double » posé par-dessus l'interrupteur,
    qui ne dépend pas du redessin ; le vrai interrupteur est caché le temps du geste.
-   Remplace la partie 1 de boutons-verre.js. Le « tic » de D180 (apple.js) reste. */
+   Remplace la partie 1 de boutons-verre.js.
+   24/12 (Marie : « sur iPhone, le bouton il est plus élégant », « il y a une petite vibration et nous on l'a pas fait ») : mesuré chez Apple.
+   - Au repos (image officielle, Human Interface Guidelines, Toggles, iOS 26) : rail 64 × 28 gris #E4E4E4, rond blanc 39 × 24 à 2 px du bord,
+     TOUT PLAT : aucune ombre, aucun trait dessous (c'est ce qui faisait lourd chez nous).
+   - Sous le doigt (vidéo d'Apple WWDC25 n° 284, vers 17 min 45, image par image) : le verre fait paraître le rail plus PETIT au milieu
+     (il ne le grossit pas), avec deux reflets clairs au-dessus et au-dessous, un bord fin foncé en haut à gauche, clair en bas à droite, et une
+     lueur de la couleur de l'appli dessous. Dessiné point par point (dessine) : on suit le trajet de la lumière dans le verre.
+   - La vibration : window.vibreInter (apple.js), quand il bascule (doigt levé, ou loupe qui passe le milieu quand on la glisse).
+   - Les interrupteurs dessinés à part (création du site, 1ers horaires, maximum de clientes) prennent la même forme ici. */
 (function () {
   if (typeof E === "undefined" || !E) return;
-  const ON = "var(--n9-bleu,var(--v-acc,#B5475E))", OFF = "rgba(120,120,128,.16)";
+  const ON = "var(--n9-bleu,var(--v-acc,#B5475E))", OFF = "#E4E4E4";
   const S = "html body #E .sw.sw.sw.sw";
   const CSS = `
 ${S}{width:64px!important;height:28px!important;min-width:64px;border-radius:99px!important;border:0!important;padding:0!important;
   background:${OFF}!important;box-shadow:none!important;touch-action:pan-y;-webkit-tap-highlight-color:transparent;
   transition:background-color .25s ease!important;transform:none!important;opacity:1!important}
 ${S}.on{background:${ON}!important}
-${S}::after{content:""!important;display:block!important;position:absolute!important;top:2px!important;left:2px!important;width:38px!important;height:24px!important;
+${S}::after{content:""!important;display:block!important;position:absolute!important;top:2px!important;left:2px!important;width:39px!important;height:24px!important;
   border-radius:99px!important;border:0!important;background:#fff!important;transform:none!important;
-  box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.04)!important;
+  box-shadow:none!important;
   transition:left .3s cubic-bezier(.3,1.25,.5,1)!important}
-${S}.on::after{left:24px!important}
+${S}.on::after{left:23px!important}
 ${S}::before{content:""!important;display:block!important;position:absolute!important;inset:-8px -4px!important}   /* le doigt garde une zone de 44 px (v9 l'avait enlevée) */
 ${S}[disabled]{opacity:.5!important}
 ${S}.sw-cache{opacity:0!important}   /* pas « visibility:hidden » : le bouton doit encore recevoir le doigt */
 .sw-g{position:fixed;left:0;top:0;width:64px;height:28px;transform-origin:0 0;pointer-events:none;z-index:2147483000;contain:layout}
 .sw-g>i{position:absolute;inset:0;border-radius:99px;background:${OFF}}
 .sw-g>i.sw-g-on{background:var(--sw-on,#2F4C7A);opacity:0}
-.sw-g>u,.sw-g>em{position:absolute;left:2px;top:2px;width:38px;height:24px;border-radius:99px;text-decoration:none}
-.sw-g>u{overflow:hidden;-webkit-mask-image:-webkit-radial-gradient(white,black)}
-.sw-g>em.sw-g-o1{box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.04)}
-.sw-g>em.sw-g-o2{opacity:0;box-shadow:0 10px 22px rgba(0,0,0,.14),0 2px 5px rgba(0,0,0,.1)}
-.sw-g>u>s{position:absolute;left:0;top:0;width:64px;height:28px;text-decoration:none}
-.sw-g>u>s>i{position:absolute;inset:0;border-radius:99px;background:${OFF}}
-.sw-g>u>s>i.sw-g-on{background:var(--sw-on,#2F4C7A);opacity:0}
-.sw-g>u>b{position:absolute;inset:0;border-radius:inherit}
-.sw-g>u>b.sw-g-blanc{background:#fff}
-.sw-g>u>b.sw-g-verre{opacity:0;
-  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 45%,rgba(255,255,255,0) 70%,rgba(255,255,255,.12));
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),inset 0 1.5px 1px #fff,inset 0 -1.5px 2px rgba(0,0,0,.08),
-    inset 4px 0 5px -2px rgba(255,255,255,.7),inset -4px 0 5px -2px rgba(255,255,255,.7),inset 0 0 0 1.5px rgba(0,0,0,.03)}
-@media (prefers-reduced-transparency:reduce){.sw-g>u>b.sw-g-verre{background:rgba(255,255,255,.92)}}`;
+.sw-g>em{position:absolute;border-radius:99px;opacity:0;box-shadow:0 7px 16px rgba(var(--sw-rgb),.2),0 0 1.5px rgba(0,0,0,.22)}   /* la lueur sous le verre */
+.sw-g>canvas{position:absolute;left:-14px;top:-8px;width:92px;height:44px}
+/* 24/12 : ceux dessinés à part (création du site, 1ers horaires, maximum de clientes) : même rail, même rond plat */
+html body #E :is(.crh-sw,.pph-sw,.jc-sw,.rgl-sw i){width:64px!important;height:28px!important;border-radius:99px!important;box-shadow:none!important}
+html body #E :is(.crh-r:not(.on) .crh-sw,.crh-midi:not(.on) .crh-sw,.pph-r:not(.on) .pph-sw,.pph-midi:not(.on) .pph-sw,.jc-sw:not(.on),.rgl-sw:not([aria-checked=true]) i){background:${OFF}!important}
+html body #E :is(.crh-sw,.pph-sw,.jc-sw,.rgl-sw i)::after{left:2px!important;top:2px!important;width:39px!important;height:24px!important;border-radius:99px!important;box-shadow:none!important}
+html body #E :is(.crh-r.on .crh-sw,.crh-midi.on .crh-sw,.pph-r.on .pph-sw,.pph-midi.on .pph-sw,.jc-sw.on,.rgl-sw[aria-checked=true] i)::after{transform:translateX(21px)!important}
+@media (max-width:360px){html body #E :is(.crh-r .crh-sw,.pph-r .pph-sw){transform:scale(.8)!important;margin:0 -7px!important}}`;
   /* posé à la fin, après les styles des autres modules (certains écrans redessinaient l'interrupteur à leur façon) */
   const pose = () => { const o = document.getElementById("interrupteur-iphone"); if (o) o.remove(); document.head.insertAdjacentHTML("beforeend", `<style id="interrupteur-iphone">${CSS}</style>`); };
   pose(); addEventListener("load", pose);
-  const doux = matchMedia("(prefers-reduced-motion: reduce)");
+  const doux = matchMedia("(prefers-reduced-motion: reduce)"), opaque = matchMedia("(prefers-reduced-transparency: reduce)");
 
   /* ---------- ressorts façon Apple : réponse (s) + amortissement (1 = sans rebond) ---------- */
   const R = (x) => ({ x, v: 0, c: x, k: 0, d: 0 });
@@ -54,21 +56,53 @@ ${S}.sw-cache{opacity:0!important}   /* pas « visibility:hidden » : le bouton 
   const pas = (r, dt) => { const a = -r.k * (r.x - r.c) - r.d * r.v; r.v += a * dt; r.x += r.v * dt; };
   const calme = r => Math.abs(r.x - r.c) < .25 && Math.abs(r.v) < 3;   /* moins d’un quart de point : invisible */
 
-  const W = 64, CX0 = 21, CX1 = 43, MIL = 32;
-  const RW = 38, RH = 24, LW = 56, LH = 36;   /* rond au repos / loupe */
+  const W = 64, CX0 = 21.5, CX1 = 42.5, MIL = 32;
+  const RW = 39, RH = 24, LW = 56, LH = 36;   /* rond au repos / loupe */
   const cle = s => [...s.attributes].filter(a => /^(data-|aria-label|id)/.test(a.name) && !/^aria-(pressed|checked)$/.test(a.name) && a.name !== "data-o").map(a => a.name + "=" + a.value).join("|");
   const elastique = (d, dim = 22, c = .55) => (d * dim * c) / (dim + c * Math.abs(d));   /* au-delà du bout : ça résiste */
 
   let G = null;   /* le geste en cours : { s, k, g (le double), cx, w, h, verre, rail, doigt, on, ... } */
 
+  /* une couleur écrite par le navigateur → [r, v, b, opacité] */
+  const lit = c => { const m = String(c).match(/[\d.]+/g); if (!m || m.length < 3) return null; const k = /^color\(/.test(c) ? 255 : 1; return [m[0] * k, m[1] * k, m[2] * k, m[3] === undefined ? 1 : +m[3]]; };
+  /* la couleur de la carte sous l'interrupteur : c'est elle qu'on voit dans les reflets du verre */
+  const fondDe = s => { const L = []; for (let n = s.parentElement; n; n = n.parentElement) { const c = lit(getComputedStyle(n).backgroundColor); if (c && c[3] > 0) { L.push(c); if (c[3] >= 1) break; } }
+    let f = [255, 255, 255]; while (L.length) { const c = L.pop(); f = f.map((v, i) => v + (c[i] - v) * c[3]); } return f; };
+  const GRIS = [228, 228, 228], borne = x => x < 0 ? 0 : x > 1 ? 1 : x;
+  /* le rond / la loupe, point par point : cx = son milieu, w × h = sa taille, vr = 0 rond blanc … 1 verre, ro = rail éteint … allumé */
+  const dessine = (o, cx, w, h, vr, ro) => {
+    const { k, img, cv, fond, coul } = o, D = img.data, LX = cv.width, LY = cv.height; D.fill(0);
+    const R = h / 2, bout = Math.max(0, w / 2 - R), blanc = opaque.matches ? 1 - .1 * vr : 1 - vr;
+    const rail = GRIS.map((v, i) => { const c = v + (coul[i] - v) * ro; return c + (255 - c) * .06 * vr; }), sombre = coul.map(v => v * .35);
+    const x0 = Math.max(0, Math.floor((cx - w / 2 + 14) * k) - 1), x1 = Math.min(LX, Math.ceil((cx + w / 2 + 14) * k) + 1);
+    const y0 = Math.max(0, Math.floor((22 - R) * k) - 1), y1 = Math.min(LY, Math.ceil((22 + R) * k) + 1);
+    for (let Y = y0; Y < y1; Y++) for (let X = x0; X < x1; X++) {
+      const px = (X + .5) / k - 14 - cx, py = (Y + .5) / k - 22, qx = px > bout ? px - bout : px < -bout ? px + bout : 0;
+      const d = Math.sqrt(qx * qx + py * py), t = R - d, a = borne(t * k + .5); if (a <= 0) continue;   /* t = distance au bord du verre */
+      const nx = d ? qx / d : 0, ny = d ? py / d : 0;
+      /* au milieu le verre rapetisse ce qu'il y a derrière ; près du bord il le replie vers l'intérieur */
+      const e = t < 8 ? 1 - Math.max(0, t) / 8 : 0, pli = 11.6 * vr * e * e;
+      const sx = cx + px * (1 + .15 * vr) - pli * nx - 32, sy = py * (1 + .3 * vr) - pli * ny;
+      const rx = Math.abs(sx) > 18 ? Math.abs(sx) - 18 : 0, dans = borne((14 - Math.sqrt(rx * rx + sy * sy)) * 1.6 + .5);
+      const lum = -(nx * .5 + ny * .86);   /* la lumière vient d'en haut à gauche */
+      const noir = lum > 0 ? lum * .5 * borne(1 - t / 1.1) : 0, clair = lum < 0 ? -lum * (.75 * borne(1 - t / 1.2) + .22 * borne(1 - t / 6)) : 0;
+      const j = (Y * LX + X) * 4;
+      for (let i = 0; i < 3; i++) { let c = fond[i] + (rail[i] - fond[i]) * dans; c += (sombre[i] - c) * noir; c += (255 - c) * clair; D[j + i] = c + (255 - c) * blanc; }
+      D[j + 3] = a * 255;
+    }
+    o.ctx.putImageData(img, 0, 0);
+  };
   const cree = s => {
     const g = document.createElement("div"); g.className = "sw-g";
-    g.innerHTML = '<i></i><i class="sw-g-on"></i><em class="sw-g-o1"></em><em class="sw-g-o2"></em><u><s><i></i><i class="sw-g-on"></i></s><b class="sw-g-blanc"></b><b class="sw-g-verre"></b></u>';
+    g.innerHTML = '<i></i><i class="sw-g-on"></i><em></em><canvas></canvas>';
     /* la couleur « allumé » de l'appli (le double est posé hors de l'écran de l'appli : on la lui donne) */
     const cs = getComputedStyle(s); g.style.setProperty("--sw-on", cs.getPropertyValue("--n9-bleu").trim() || cs.getPropertyValue("--v-acc").trim() || "#B5475E");
     document.body.appendChild(g);
+    const railOn = g.querySelector(".sw-g-on"), cv = g.querySelector("canvas"), k = Math.min(4, Math.max(2, Math.ceil(devicePixelRatio || 2)));
+    const coul = (lit(getComputedStyle(railOn).backgroundColor) || [47, 76, 122]).slice(0, 3); g.style.setProperty("--sw-rgb", coul.map(Math.round).join(","));
+    cv.width = 92 * k; cv.height = 44 * k; const ctx = cv.getContext("2d");
     const on = s.classList.contains("on");
-    const o = { s, k: cle(s), g, p: g.querySelector("u"), blanc: g.querySelector(".sw-g-blanc"), verre: g.querySelector(".sw-g-verre"), railOn: [...g.querySelectorAll(".sw-g-on")], o1: g.querySelector(".sw-g-o1"), o2: g.querySelector(".sw-g-o2"), mag: g.querySelector("s"),
+    const o = { s, cle: cle(s), k, g, railOn, lueur: g.querySelector("em"), cv, ctx, img: ctx.createImageData(cv.width, cv.height), coul, fond: fondDe(s),
       on, cx: R(on ? CX1 : CX0), w: R(RW), h: R(RH), vr: R(0), rail: R(on ? 1 : 0), doigt: true, t: performance.now(), lacheA: 0, fin: 0 };
     s.classList.add("sw-cache");
     return o;
@@ -76,7 +110,7 @@ ${S}.sw-cache{opacity:0!important}   /* pas « visibility:hidden » : le bouton 
   /* le vrai interrupteur (l'écran a pu être redessiné : on le retrouve par ses attributs) */
   const vrai = o => {
     if (o.s.isConnected) return o.s;
-    const n = [...E.querySelectorAll(".sw")].find(x => cle(x) === o.k);
+    const n = [...E.querySelectorAll(".sw")].find(x => cle(x) === o.cle);
     if (n) { o.s = n; n.classList.add("sw-cache"); }
     return n || null;
   };
@@ -111,13 +145,9 @@ ${S}.sw-cache{opacity:0!important}   /* pas « visibility:hidden » : le bouton 
     /* l'élan étire un peu la loupe dans le sens où elle va */
     const et = Math.min(9, Math.abs(o.cx.v) * .02 * o.vr.x);
     const w = o.w.x + et, h = o.h.x - et * .35, cx = o.cx.x;
-    const L = cx - w / 2, T = 14 - h / 2, geo = `width:${w}px;height:${h}px;left:${L}px;top:${T}px`;
-    o.p.style.cssText = geo; o.o1.style.cssText = geo; o.o2.style.cssText = geo;
-    const vr = Math.max(0, Math.min(1, o.vr.x));
-    o.verre.style.opacity = vr; o.blanc.style.opacity = 1 - vr; o.o2.style.opacity = vr; o.o1.style.opacity = 1 - vr;
-    /* à travers la loupe : le rail, un peu grossi autour du centre de la loupe (comme du verre bombé) */
-    o.mag.style.transformOrigin = `${cx}px 14px`; o.mag.style.transform = `translate(${-L}px,${-T}px) scale(${1 + .22 * vr})`;
-    const ro = Math.max(0, Math.min(1, o.rail.x)); o.railOn.forEach(x => x.style.opacity = ro);
+    const vr = borne(o.vr.x), ro = borne(o.rail.x);
+    o.lueur.style.cssText = `width:${w}px;height:${h}px;left:${cx - w / 2}px;top:${14 - h / 2}px;opacity:${vr}`;
+    o.railOn.style.opacity = ro; dessine(o, cx, w, h, vr, ro);
     /* fini : plus de doigt, tout est posé, et le vrai interrupteur est bien du même côté */
     if (!o.doigt && o.vr.c === 0 && [o.cx, o.w, o.h, o.vr, o.rail].every(calme)) {
       const vraiOn = s.classList.contains("on");
@@ -129,13 +159,14 @@ ${S}.sw-cache{opacity:0!important}   /* pas « visibility:hidden » : le bouton 
   const lance = () => { dernier = 0; requestAnimationFrame(boucle); };
 
   /* ---------- le doigt ---------- */
+  const vibre = () => { try { window.vibreInter && window.vibreInter(); } catch (e) {} };
   let P = null;   /* { x0, y0, z, cx0, bouge } */
   E.addEventListener("pointerdown", e => {
     const s = e.target.closest && e.target.closest(".sw"); if (!s || s.disabled || (e.button && e.button !== 0) || doux.matches) return;
     if (G) termine(G);
     G = cree(s); loupe(G, true); lance();
     const r = s.getBoundingClientRect();
-    P = { x0: e.clientX, y0: e.clientY, z: (r.width / (s.offsetWidth || W)) || 1, cx0: G.cx.x, bouge: false };
+    P = { x0: e.clientX, y0: e.clientY, z: (r.width / (s.offsetWidth || W)) || 1, cx0: G.cx.x, bouge: false, cote: G.on };
   }, true);
   addEventListener("pointermove", e => {
     if (!P || !G) return; const dx = e.clientX - P.x0, dy = e.clientY - P.y0;
@@ -148,7 +179,8 @@ ${S}.sw-cache{opacity:0!important}   /* pas « visibility:hidden » : le bouton 
       const t = performance.now(), avant = G.cx.x;
       G.cx.v = (cx - avant) / Math.max(.008, (t - (G.tm || t)) / 1000); G.tm = t;
       G.cx.x = cx; G.cx.c = cx; G.suit = true;
-      regle(G.rail, cx > MIL ? 1 : 0, .22, 1);   /* le rail change de couleur quand la loupe passe le milieu */
+      const cote = cx > MIL; regle(G.rail, cote ? 1 : 0, .22, 1);   /* le rail change de couleur quand la loupe passe le milieu… */
+      if (cote !== P.cote) { P.cote = cote; vibre(); }   /* …et ça vibre à cet instant */
     }
   }, true);
   const leve = e => {
@@ -159,7 +191,8 @@ ${S}.sw-cache{opacity:0!important}   /* pas « visibility:hidden » : le bouton 
     if (p.bouge) {
       /* glissé : on bascule seulement si la loupe a passé le milieu (en tenant compte de l'élan) */
       const fin = o.cx.x + o.cx.v * .08 > MIL;
-      vers(o, fin);
+      vers(o, fin); if (fin !== p.cote) vibre();   /* basculé par l'élan, la loupe n'avait pas passé le milieu sous le doigt */
+      o.s._swVibre = Date.now();   /* déjà vibré : le « clic » qui suit ne vibre pas une 2e fois (apple.js) */
       if (fin !== avant && e.type === "pointerup" && !o.s.disabled) o.s.click();
       o.s._swPasClic = Date.now();   /* sur iPhone, un doigt qui a bougé ne fait pas de « clic » : on l'a fait nous-mêmes */
     } else if (e.type === "pointerup") {

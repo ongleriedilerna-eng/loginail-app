@@ -47,6 +47,19 @@
       if (vib0) vib0(5);
     } catch (e) {}
   };
+  /* 24/12 (Marie : « il y a une petite vibration dans un iPhone quand on appuie [Mon fond en haut] et nous on l'a pas fait, faut qu'on le fasse ») :
+     3e exception, les interrupteurs. La même que celle d'Apple : un seul coup léger (UIImpactFeedbackStyleLight, comme l'interrupteur de
+     Safari : code public de WebKit, PageClientImplIOS.mm, performSwitchHapticFeedback), au moment où il bascule. */
+  let dernierInter = 0;
+  window.vibreInter = function () {
+    const h = H(), c = window.Capacitor, t = Date.now();
+    if (t - dernierInter < 60) return; dernierInter = t;
+    try {
+      if (h) { h.impact({ style: "LIGHT" }); return; }
+      if (c && c.isNativePlatform && c.isNativePlatform()) return;
+      if (vib0) vib0(10);
+    } catch (e) {}
+  };
   if (SANS_VIBRER) try { Object.defineProperty(navigator, "vibrate", { value: () => false, configurable: true }); } catch (e) {}
   window.tic = function (genre) {
     const h = H(); if (!h || SANS_VIBRER) return;
@@ -73,7 +86,11 @@
       if (i && !doux.matches) { ong.classList.remove("rebond"); void ong.offsetWidth; ong.classList.add("rebond"); setTimeout(() => ong.classList.remove("rebond"), 450); }
       return;
     }
-    if (de(".sw")) tic("choix");
+    /* un interrupteur, ou la ligne entière quand c'est elle qu'on touche (mois ouverts, horaires, anniversaire, maximum de clientes…) */
+    const sw = de(".sw,[role=switch],.v9m-ok,.pph-m") || (de("button") && de("button").querySelector(".jc-sw"));
+    if (!sw || sw.disabled) return;
+    const deja = ch.find(n => n._swVibre); if (deja) { const t = deja._swVibre; deja._swVibre = 0; if (Date.now() - t < 600) return; }
+    vibreInter();
   }, true);
 
   /* 4 · la barre du bas (D185) : plus fine quand on descend (dans n'importe quel bloc qui défile de l'écran, ex. la vue Jour),
