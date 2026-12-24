@@ -106,7 +106,7 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
   let tkb; const clavierBientot = () => { clavier(); clearTimeout(tkb); tkb = setTimeout(() => { if (P) { P.vu = true; clavier(); montre(); } }, 900); };
 
   /* la grille : toujours la même taille (agenda-vues.js la demande ici) ; ce que la barre cache s'ajoute sous la grille, pour pouvoir défiler */
-  window.__peDispo = haut => P ? Math.max(300, P.h0 - haut - VIDE - bas() - 8) : 0;
+  window.__peDispo = haut => P ? Math.max(300, P.h0 - haut - VIDE - bas() - 8) : window.__ajDispo ? window.__ajDispo(haut) : 0;   /* 24/12 : ou la semaine d'une cliente en attente (attente-journee.js) */
   const HT_J = 58;
   function cale() { const z = grille(); if (!P || !z || !z.dataset.cale) return; const e = echelle(z), c = z.querySelector(".pe-cl"); if (!e || !c) return;
     const R = Math.round(e.y + e.p * (+z.dataset.fin - e.m)), rz = z.getBoundingClientRect(), re = E.getBoundingClientRect(), k = re.width / E.offsetWidth || 1, plein = z.clientHeight, vu = Math.max(60, Math.min(plein, E.offsetHeight - VISIBLE - (rz.top - re.top) / k - 4));
@@ -253,7 +253,7 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
   }
   addEventListener("pointerdown", () => { if (P && MT) finMontre(); }, true);
   /* pincer reste entre la semaine et les 3 jours pendant qu'elle écrit (pincer-vues.js) */
-  window.__peBorne = vers => !!P && vers !== "semaine" && vers !== "3j";
+  window.__peBorne = vers => (!!P || E.classList.contains("aj")) && vers !== "semaine" && vers !== "3j";
 
   /* le « + » : la 1re heure libre, à partir de maintenant, dans les jours qu'elle voit (pas un jour fermé) */
   function plus() {
