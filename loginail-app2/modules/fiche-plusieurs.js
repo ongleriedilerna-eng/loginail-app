@@ -82,12 +82,12 @@
   /* 29/11 : toucher la carte (pas ses boutons) ouvrait l'agenda sur la semaine de ce rendez-vous.
      02/12 (Marie : « pouvoir cliquer sur les prochains rdv de la cliente ») : toucher la carte ouvre CE rendez-vous (comme « Voir »),
      et la croix ramène à sa fiche. */
-  let appui = null, t0 = 0, x0 = 0, y0 = 0, pos0 = null;
+  let attA = 0, appui = null, t0 = 0, x0 = 0, y0 = 0, pos0 = null;
   const carteSous = t => t && t.closest && !t.closest("button") ? t.closest(".fc .fp-sem") : null;
   const lache = () => { const c = appui; appui = null; if (!c) return; const reste = Math.max(0, 130 - (Date.now() - t0)); setTimeout(() => c.classList.remove("fp-appui"), reste); };
   /* où sont la rangée et la fiche au moment de l'appui : si l'une des deux défile vraiment, c'est un glissé, pas un toucher */
   const pos = c => { const car = c.closest(".fp-car"), f = c.closest(".feuille"); return [car ? car.scrollLeft : 0, f ? f.scrollTop : 0]; };
-  addEventListener("pointerdown", e => { const c = carteSous(e.target); if (!c) return; appui = c; t0 = Date.now(); x0 = e.clientX; y0 = e.clientY; pos0 = pos(c); c.classList.add("fp-appui"); }, true);
+  addEventListener("pointerdown", e => { const c = carteSous(e.target); if (!c) return; appui = c; t0 = Date.now(); x0 = e.clientX; y0 = e.clientY; pos0 = pos(c); clearTimeout(attA); attA = setTimeout(() => { if (appui === c) { t0 = Date.now(); c.classList.add("fp-appui"); } }, e.pointerType === "mouse" ? 0 : 130); }, true);   /* 24/12 : pas quand elle fait défiler (comme appui-vrai.js) */
   addEventListener("pointermove", e => { if (appui && Math.hypot(e.clientX - x0, e.clientY - y0) > 9) lache(); }, true);
   ["pointerup", "pointercancel"].forEach(n => addEventListener(n, lache, true));
   /* (la carte qui rétrécit fait elle-même un petit « scroll » dans Safari : on ne lâche que si ça a bougé pour de vrai) */

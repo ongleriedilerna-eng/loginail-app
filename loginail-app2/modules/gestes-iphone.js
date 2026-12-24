@@ -59,7 +59,7 @@
 .gi-menu button.rouge,.ep-menu button.rouge{color:#C0392B!important}
 .ep-menu .ep-nom{padding:10px 16px 6px!important;font-size:12.5px}
 html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
-#E [data-rdv].gi-presse{transform:scale(.97);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#E [data-rdv].gi-presse{transform:scale(.97);transition:transform .45s cubic-bezier(.2,.8,.2,1) .13s}
 #E .gi-leve{visibility:hidden}
 @media (prefers-reduced-motion:reduce){
   #E .gi-indice{animation:none;opacity:.8;transition:opacity .4s}

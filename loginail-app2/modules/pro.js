@@ -81,42 +81,44 @@
 #E .pro-caisse b{font:650 24px LoginailTitre,Jost,sans-serif;white-space:nowrap}
 #E .pw{position:absolute;inset:0;z-index:85;background:var(--v-c,#F4EFEB);display:flex;flex-direction:column;overflow:hidden;border-radius:28px 28px 0 0;transform:translateY(102%);transition:transform .45s cubic-bezier(.32,.72,0,1),border-radius .15s .3s}
 #E .pw.on{transform:none}#E .pw.on:not(.part){border-radius:0}
-#E .pw-d{flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:calc(64px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));scrollbar-width:none}
-#E .pw h2{margin:0 0 18px;font:650 33px/1.12 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:var(--v-fonce,#1E1C1B)}
+#E .pw-d{flex:1;min-height:0;overflow-y:auto;padding:0 24px 20px;scrollbar-width:none;container-type:size}
+#E .pw-vu{box-sizing:border-box;min-height:min(100cqh,540px + env(safe-area-inset-top));display:flex;flex-direction:column;padding:calc(22px + env(safe-area-inset-top)) 0 18px}
+#E .pw h2{margin:0 52px 0 0;font:650 33px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:var(--v-fonce,#1E1C1B)}
+#E .pw-vu h2{white-space:nowrap}
+@media (max-width:350px){#E .pw .pw-vu h2{font-size:18px!important}}
 #E .pw h2 em{color:var(--v-acc,#B5475E);font-style:normal}
 #E .pw-prix b{display:block;white-space:nowrap;font:650 min(32px,8.4vw)/1.15 LoginailTitre,Jost,sans-serif;color:var(--v-fonce,#1E1C1B)}
 #E .pw-prix span{display:block;margin-top:2px;font-size:14px;color:var(--v-doux,#776D64)}
 /* 02/12 soir (D191, Marie : « La C ») : les 5 choses du Pro, chacune avec son icône rose clair et une petite phrase */
-#E .pw-inc{margin-top:24px;display:flex;flex-direction:column;gap:16px}
+#E .pw-prix{margin-top:8px}
+#E .pw-inc{margin-top:14px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
 #E .pw-inc>div{display:flex;align-items:center;gap:13px}
 #E .pw-ic{flex:none;width:32px;height:32px;border-radius:9px;background:var(--v-rose,#F5E6E4);color:var(--v-acc,#B5475E);display:grid;place-items:center}
 #E .pw-ic svg{width:18px;height:18px}
-#E .pw-inc b{display:block;font-weight:500;font-size:16px;line-height:1.3;color:var(--v-fonce,#1E1C1B)}
-#E .pw-inc small{display:block;font-size:13.5px;line-height:1.35;color:var(--v-doux,#776D64);margin-top:1px}
-/* 03/12 (D200) : au mois / à l'année, deux lignes à cocher (la ligne choisie prend la couleur de son appli) */
-#E .pw-choix{margin-top:22px;display:flex;flex-direction:column;gap:10px}
-#E .pw-ch{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:18px;border:1.5px solid var(--v-ligne,#E9E1DA);background:#fff;text-align:left;font:15px Jost,-apple-system,sans-serif;color:var(--v-fonce,#1E1C1B);cursor:pointer;transition:transform .1s ease-out,border-color .2s}
-#E .pw-ch:active{transform:scale(.98)}
-#E .pw-ch[aria-checked="true"]{border-color:var(--v-acc,#B5475E)}
-#E .pw-rond{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--v-ligne,#D9CFC7);display:grid;place-items:center;transition:border-color .2s}
-#E .pw-ch[aria-checked="true"] .pw-rond{border-color:var(--v-acc,#B5475E)}
-#E .pw-ch[aria-checked="true"] .pw-rond::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--v-acc,#B5475E)}
-#E .pw-ch .t{flex:1;min-width:0}
-#E .pw-ch b{display:block;font-weight:500;font-size:16px}
-#E .pw-ch small{display:block;font-size:13px;color:var(--v-doux,#776D64);margin-top:1px}
-#E .pw-ch .pw-px{flex:none;text-align:right;font-weight:500;white-space:nowrap}
-#E .pw-eco{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;background:var(--v-rose,#F5E6E4);color:var(--v-acc,#B5475E);font-size:12px;font-weight:500;vertical-align:1px}
+#E .pw-inc b{display:block;font-weight:500;font-size:16px;line-height:1.25;color:var(--v-fonce,#1E1C1B)}
+#E .pw-inc small{display:block;font-size:13.5px;line-height:1.3;color:var(--v-doux,#776D64);margin-top:1px}
+@container (max-height:450px){#E .pw .pw-inc small{display:none}#E .pw .pw-inc b{font-size:15.5px}#E .pw .pw-vu{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:12px}#E .pw .pw-prix{margin-top:2px}#E .pw .pw-inc{margin-top:10px}#E .pw .pw-ic{width:28px;height:28px}}
+/* 24/12 : au mois / à l'année côte à côte, juste au-dessus du bouton */
+#E .pw-pied{position:relative;z-index:1;flex:none;padding:10px 24px calc(12px + env(safe-area-inset-bottom));background:var(--v-c,#F4EFEB)}
+#E .pw-pied::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:22px;background:linear-gradient(to top,var(--v-c,#F4EFEB),transparent);pointer-events:none}
+#E .pw-choix{display:flex;gap:10px}
+#E .pw-ch{flex:1;min-width:0;padding:9px 14px 10px;border-radius:18px;border:0;box-shadow:inset 0 0 0 1px var(--v-ligne,#E9E1DA);background:#fff;text-align:left;font:15px Jost,-apple-system,sans-serif;color:var(--v-fonce,#1E1C1B);cursor:pointer;transition:transform .1s ease-out,box-shadow .2s}
+#E .pw-ch:active{transform:scale(.97)}
+#E .pw-ch[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--v-acc,#B5475E)}
+#E .pw-ch small{display:block;font-size:13.5px;line-height:20px;color:var(--v-doux,#776D64);white-space:nowrap}
+#E .pw-ch b{display:block;font-weight:500;font-size:18px;line-height:1.25;white-space:nowrap}
+@media (max-width:359px){#E .pw .pw-puis{min-height:34px}}
+#E .pw-puis{margin:8px -14px 0;font-size:13px;line-height:17px;text-align:center;text-wrap:balance;color:var(--v-doux,#776D64)}
+#E .pw-eco{display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;background:var(--v-rose,#F5E6E4);color:var(--v-acc,#B5475E);font-size:12px;line-height:18px;font-weight:500}
 #E .pro-fin{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:22px;background:var(--v-rose,#F5E6E4);color:var(--v-fonce,#1E1C1B);font-size:14.5px;line-height:1.45;cursor:pointer}
 #E .pro-fin b{font-weight:500}
 #E .pro-fin span.l{color:var(--v-acc,#B5475E);white-space:nowrap}
-#E .pw-pose{margin:20px 0 0;font-size:14px;line-height:1.5;color:var(--v-doux,#776D64)}
-#E .pw-esp{flex:1;min-height:22px}
-#E .pw-achat{display:block;width:100%;border:0;border-radius:99px;padding:16px 18px;background:var(--v-acc,#B5475E);color:#fff;font:500 15.5px Jost,-apple-system,sans-serif;cursor:pointer;transition:transform .12s}
+#E .pw-pose{margin:0;font-size:14px;line-height:1.5;color:var(--v-doux,#776D64)}
+#E .pw-achat{display:block;width:100%;margin-top:10px;border:0;border-radius:99px;padding:16px 18px;background:var(--v-acc,#B5475E);color:#fff;font:500 15.5px Jost,-apple-system,sans-serif;cursor:pointer;transition:transform .12s}
 #E .pw-achat[disabled]{opacity:.6}
 #E .pw-legal{margin-top:12px;font-size:11.5px;line-height:1.5;color:var(--v-doux,#776D64);text-align:center}
 #E .pw-legal a{text-decoration:underline;text-underline-offset:2px;cursor:pointer;color:inherit;display:inline-block;padding:12px 10px;font-size:13px}
 #E .pw-x{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(30,28,27,.07);color:var(--v-fonce,#1E1C1B);font:300 26px/1 Jost,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0}
-#E .pw-d>.pw-achat{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1;flex:none;box-shadow:0 0 0 12px var(--v-c,#F4EFEB)}
 #E .pw-lien{min-height:44px}
 #E .pw-lien{display:block;margin:10px auto 0;padding:6px 10px;border:0;background:none;font:14px Jost,-apple-system,sans-serif;color:var(--v-fonce,#1E1C1B);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #E .pw-lien.gris{color:var(--v-doux,#776D64);margin-top:2px}
@@ -247,7 +249,17 @@
 
   /* ---------- l'écran « Passe à Loginail Pro » ---------- */
   /* 02/12 soir (D191, maquette site/idees/pro-0212 « C ») : les 5 choses du Pro (site, réservations, SMS, cartes cadeaux D184, dépenses D172) */
-  const CINQ = '<div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span><b>Ton site en ligne</b><small>Tes clientes te trouvent et voient tes ongles</small></span></div><div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></span><span><b>Tes réservations 24 h/24</b><small>Même pendant que tu poses</small></span></div><div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10H10l-4 3.5v-3.5H4z"/></svg></span><span><b>Tes rappels SMS illimités</b><small>Moins de lapins</small></span></div><div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M3.5 13h17M12 9v11.5M12 9c-1.5-4-6-4-5-1.2.6 1.2 5 1.2 5 1.2zm0 0c1.5-4 6-4 5-1.2-.6 1.2-5 1.2-5 1.2z"/></svg></span><span><b>Tes cartes cadeaux</b><small>De l’argent en plus, sans travail en plus</small></span></div><div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V7M15 20v-5M20 20V4"/></svg></span><span><b>Tes dépenses</b><small>Ce qu’il te reste vraiment, chaque mois</small></span></div>';
+  /* 24/12 (Marie : « il cache le truc avec marqué tes dépenses », « t'es sûr, il n'y a rien de plus ? ») : les 8 choses DÉJÀ comprises (rien d'ajouté au Plus, D191) */
+  const INCLUS = [
+    ['<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', "Ton site en ligne", "Tes clientes te trouvent et voient tes ongles"],
+    ['<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>', "Tes réservations 24 h/24", "Elles réservent et déplacent sans t’écrire"],
+    ['<path d="M4 5.5h16v10H10l-4 3.5v-3.5H4z"/>', "Tes rappels SMS illimités", "Moins de lapins"],
+    ['<rect x="3" y="6" width="18" height="12.5" rx="2.5"/><path d="M3 10.5h18M7 15h4"/>', "L’acompte à la réservation", "Ou sa carte en garantie, c’est toi qui choisis"],
+    ['<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', "Tes places annulées reproposées", "Ta liste d’attente est prévenue toute seule"],
+    ['<path d="M5 20v-7h14v7zM4 20h16M12 13V9.5M12 6.8c-.8-.9-.8-1.8 0-2.8.8 1 .8 1.9 0 2.8z"/>', "Le SMS d’anniversaire", "Il part tout seul à tes clientes fidèles"],
+    ['<rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M3.5 13h17M12 9v11.5M12 9c-1.5-4-6-4-5-1.2.6 1.2 5 1.2 5 1.2zm0 0c1.5-4 6-4 5-1.2-.6 1.2-5 1.2-5 1.2z"/>', "Tes cartes cadeaux", "De l’argent en plus, sans travail en plus"],
+    ['<path d="M5 20V12M10 20V7M15 20v-5M20 20V4"/>', "Tes dépenses", "Ce qu’il te reste vraiment, chaque mois"]
+  ].map(([d, t, p]) => `<div><span class="pw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span><span><b>${t}</b><small>${p}</small></span></div>`).join("");
   const couche = () => E.querySelector(":scope>.pw:not(.part)");
   /* 23/12 (Marie : « tout ce qu'on touche, ça s'ouvre pas en mode joli ») : elle monte du bas et repart par le même chemin ; le pouce la tire (feuille-tirable.js) */
   const fermePw = () => { const c = couche(); if (c) c.__ferme(); };
@@ -256,23 +268,20 @@
     const c = couche() || document.createElement("div");
     const neuf = !c.isConnected; c.className = neuf ? "pw" : "pw on"; c.setAttribute("role", "dialog"); c.setAttribute("aria-modal", "true"); c.setAttribute("aria-label", "Passe à Loginail Plus");
     const k = P.choix, essai = essaiPossible(), periode = k === "an" ? "chaque année" : "chaque mois";
-    const ligneChoix = (q, titre, sous) => `<button class="pw-ch" role="radio" aria-checked="${k === q}" data-pro-choix="${q}"><span class="pw-rond" aria-hidden="true"></span><span class="t"><b>${titre}</b><small>${sous}</small></span><span class="pw-px">${esc(prix(q))}</span></button>`;
+    const choix = (q, titre) => `<button class="pw-ch" role="radio" aria-checked="${k === q}" data-pro-choix="${q}"><small>${titre}</small><b>${esc(prix(q))}</b></button>`;
     /* 04/12 (R-34) : « sans engagement » seulement pour le mois ; à l'année on paie un an d'un coup.
-       (R-33) : une croix en haut, toujours visible, et le bouton d'achat reste collé en bas de l'écran. */
-    const apres = k === "an" ? "soit 15 % de moins" : "sans engagement";
-    c.innerHTML = `<button class="pw-x" data-pro-ferme aria-label="Fermer">×</button><div class="pw-d"><h2>Passe à<br><em>Loginail Plus</em></h2>
-      <div class="pw-prix">${essai ? `<b>7 jours gratuits</b><span>puis ${esc(prix(k))} ${parQuoi(k)}, ${apres}</span>` : `<b>${esc(prix(k))} ${parQuoi(k)}</b><span>${apres === "sans engagement" ? "Sans engagement" : "Soit 15 % de moins qu’au mois"}</span>`}</div>
-      <div class="pw-choix" role="radiogroup" aria-label="Au mois ou à l’année">
-        ${ligneChoix("mois", "Au mois", "Le prix d’une pose")}
-        ${ligneChoix("an", `À l’année<span class="pw-eco">−15 %</span>`, "Soit 42,50 € par mois")}
-      </div>
-      <div class="pw-inc">${CINQ}</div>
+       24/12 : le prix et le bouton ont leur place à eux en bas (.pw-pied, HORS de la liste qui défile) : ils ne peuvent plus rien cacher.
+       La liste prend la hauteur qui reste ; petit téléphone : elle se serre, puis les petites phrases s'en vont. */
+    const apres = k === "an" ? "soit 42,50 € par mois" : "le prix d’une pose, sans engagement";
+    c.innerHTML = `<button class="pw-x" data-pro-ferme aria-label="Fermer">×</button><div class="pw-d"><div class="pw-vu"><h2>Passe à <em>Loginail Plus</em></h2>
+      ${essai ? `<div class="pw-prix"><b>7 jours gratuits</b></div>` : ""}
+      <div class="pw-inc">${INCLUS}</div></div>
       <p class="pw-pose">Le Planning, tes clientes et ta caisse restent gratuits.</p>
-      <div class="pw-esp"></div>
-      <button class="pw-achat" data-pro-achat>${essai ? "Essayer 7 jours gratuits" : "M’abonner"}</button>
       <div class="pw-legal">${essai ? `7 jours gratuits pour un 1er abonnement, puis ${esc(prix(k))} ${parQuoi(k)}.` : `${esc(prix(k))} ${parQuoi(k)}.`} L’abonnement se renouvelle tout seul ${periode}, sauf si tu l’arrêtes au moins 24 h avant la fin de la période en cours, dans les réglages de ton iPhone (ton nom, puis Abonnements). Le paiement est prélevé sur ton compte Apple.<br><a data-a="lien3">Conditions</a> <a data-a="lien2">Confidentialité</a></div>
-      <button class="pw-lien" data-pro-restaurer>Restaurer mes achats</button>
-      <button class="pw-lien gris" data-pro-ferme>Plus tard</button></div>`;
+      <button class="pw-lien" data-pro-restaurer>Restaurer mes achats</button></div>
+      <div class="pw-pied"><div class="pw-choix" role="radiogroup" aria-label="Au mois ou à l’année">${choix("mois", "Au mois")}${choix("an", `À l’année<span class="pw-eco">−15 %</span>`)}</div>
+      <button class="pw-achat" data-pro-achat>${essai ? "Essayer 7 jours gratuits" : "M’abonner"}</button>
+      <p class="pw-puis">${essai ? "Puis " : ""}${esc(prix(k))} ${parQuoi(k)}, ${apres}</p></div>`;
     if (neuf) { E.appendChild(c);
       const v = E.classList.contains("fe") ? null : E.querySelector(":scope>.voile");   /* le voile clair s'éclaircit avec elle ; ouverte par-dessus une fenêtre, il reste */
       c.__ferme = window.__tirable(v, c, { defile: () => c.querySelector(".pw-d"), part: () => c.classList.add("part"), enleve: () => { c.remove(); if (v) v.style.opacity = v.style.transition = ""; } });
@@ -325,7 +334,7 @@
     const t = e.target; if (!t.closest) return;
     const a = t.closest("[data-pro-choix],[data-pro-ouvre],[data-pro-ligne],[data-pro-ferme],[data-pro-achat],[data-pro-restaurer],[data-pro-gerer],[data-pro-site],[data-pro-sw]"); if (!a) return;
     e.stopPropagation(); e.preventDefault();
-    if (a.hasAttribute("data-pro-choix")) { if (P.choix !== a.dataset.proChoix) { const d = a.closest(".pw-d"), y = d ? d.scrollTop : 0; P.choix = a.dataset.proChoix; ecranPro(true); const d2 = couche() && couche().querySelector(".pw-d"); if (d2) d2.scrollTop = y; } return; }
+    if (a.hasAttribute("data-pro-choix")) { if (P.choix !== a.dataset.proChoix) { const d = couche() && couche().querySelector(".pw-d"), y = d ? d.scrollTop : 0; P.choix = a.dataset.proChoix; ecranPro(true); const d2 = couche() && couche().querySelector(".pw-d"); if (d2) d2.scrollTop = y; } return; }
     if (a.hasAttribute("data-pro-ouvre")) return ecranPro();
     if (a.hasAttribute("data-pro-ligne")) { if (!est()) return ecranPro(); return typeof feuilleSite === "function" && feuilleSite(); }
     if (a.hasAttribute("data-pro-ferme")) return fermePw();
