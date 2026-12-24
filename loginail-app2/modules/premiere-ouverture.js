@@ -944,7 +944,7 @@ html #E .sp-notif i{flex:none;width:22px;height:22px;border-radius:7px;backgroun
 html #E .sp-notif span{font:600 10px/1.25 Jost,sans-serif;color:#1E1C1B}html #E .sp-notif em{display:block;font-style:normal;font-weight:400;color:#6B625C}
 html #E .sp-ici{animation:spIci 1.1s ease .25s}@keyframes spIci{0%,100%{box-shadow:0 0 0 0 rgba(34,53,91,0)}35%{box-shadow:0 0 0 3px rgba(34,53,91,.35)}}
 /* la création */
-html #E .po-cree{padding:max(14px,calc(env(safe-area-inset-top) + 8px)) 20px calc(18px + env(safe-area-inset-bottom,0px))!important;background:#F4F6FA}
+html #E .po-cree{padding:max(14px,calc(env(safe-area-inset-top) + 8px)) 20px calc(18px + env(safe-area-inset-bottom,0px))!important;background:#F4F6FA;--sw-ici:#2F4C7A}   /* 24/12 (Marie : appli en Rose bonbon, « Demander un acompte » était rose et « Suivant » bleu) : les interrupteurs de la création ont la couleur de « Suivant », pas celle de l'appli */
 html #E .cr-tete{flex:none;display:flex;align-items:center;gap:12px;height:40px}
 html #E .cr-r,html #E .cr-x{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:#fff;color:#22355B;font-size:22px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(34,53,91,.12)}
 html #E .cr-prog{flex:1;text-align:center}html #E .cr-prog span{display:block;font:500 12.5px Jost,sans-serif;color:#5B6475}
