@@ -7,7 +7,7 @@
 (() => {
   const E = document.getElementById("E"); if (!E || !window.PointerEvent) return;
   const ATTENTE = 130, BOUGE = 6, TOUCHER = 10, MINI = 120, ELAN = 90;
-  const TOUT_DE_SUITE = ".ong,.v-ronds,.v-btns,.v-rondb,.v-fab,.md-bas,.jc-rond";
+  const TOUT_DE_SUITE = ".ong,.v-ronds,.v-btns,.v-rondb,.v-fab,.md-bas,.jc-rond,.md-auj";
 
   /* 1 · les styles : chaque feuille est traitée une seule fois, les nouvelles au toucher suivant */
   const vues = new WeakSet(), ACTIF = /:active(?![\w-])/g;

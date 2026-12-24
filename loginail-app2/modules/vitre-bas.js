@@ -64,6 +64,8 @@ ${R}.v-fab{${plein}}
 /* 10/12 (Marie : « il faut que le rond reste en bas […] et elle peut réappuyer sur le rond au lieu d'appuyer sur la croix ») :
    page ouverte, le rond reste posé par-dessus, allumé (plein, couleur de l'appli) ; le retoucher referme la page */
 html.v9 body #E#E#E#E.md-ouverte>.md-bas{z-index:90!important;${plein}}
+/* 24/12 (Marie) : page ouverte, il glisse à la place du « + » (caché) ; la flèche est au-dessus de lui, comme dans le Planning (mes-dispos.js) */
+html.v9 body #E#E#E#E.md-ouverte>.md-bas{translate:58px 0}html.v9 body #E#E#E#E.md-ouverte.bas-petit>.md-bas{translate:58px 18px}
 html.v9 body #E#E.md-vitre .feuille{animation:none!important}
 html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition:none!important;pointer-events:none!important}
 @media (prefers-reduced-motion:reduce){${R}:is(.md-bas,.jc-rond,.v-fab){transition:box-shadow .2s ease-out!important}${R}:is(.md-bas,.jc-rond,.v-fab):is(:active,.vb-appui){transform:none!important}${R}:is(.md-bas,.jc-rond,.v-fab) svg{scale:none!important;transition:none}html.v9 body #E#E#E#E>.jc-rond.d118-ret,html.v9 body #E#E#E#E.vb-fleche-cote>.jc-rond.d118-ret{animation:none}}`;

@@ -108,7 +108,7 @@
     const pris = (data || []).filter(r => r.statut !== "annule" && !(!r.cliente_id && /^🔒 Complet/.test(r.titre || "")));
     const H = horaires(), dur = dur0 || dureeMin(), now = new Date(), jours = [];
     for (let d = new Date(de); d < a; d = plusJours(d, 1)) {
-      const i = (d.getDay() + 6) % 7, h = H[i], auj = memeJour(d, now);
+      const i = (d.getDay() + 6) % 7, h = window.__horDispo ? window.__horDispo(d, H) : H[i], auj = memeJour(d, now);   /* 24/12 : ou un jour de repos qu'elle a ouvert dans Partager mes dispos */
       if (!h || !h.d || !h.f) { jours.push({ d, i, ferme: true, libres: [] }); continue; }
       /* 15/12 (Marie : « même si c'est fermé sur mon site, je veux quand même partager mes dispos ») : un mois fermé dans Mon site › Mes mois ouverts
          ne ferme QUE la réservation en ligne ; ici on montre ses vraies heures libres (avant : photo vide, plus d'heures du tout). */
