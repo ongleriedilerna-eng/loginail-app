@@ -531,7 +531,9 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
   /* 22/12 (Marie : « demain je finis à 17h30, je voulais mettre quelqu'un à 17h30 […] ça m'affiche 18h ») : sous un rendez-vous, l'heure où il finit
      n'avait que 12 px (Semaine) à 20 px (Jour) de haut. Toucher dans les 45 min qui suivent la fin d'un rendez-vous = juste après lui.
      t = l'heure exacte sous le doigt ; null = pas de rendez-vous juste au-dessus. */
-  const APRES = 45;
+  /* 24/12 (Marie : « je clique sur un carré pour mettre ma pause […] elle commence vers le bas […] on clique sur les deux carrés ») : 60 min = les DEUX carrés
+     sous la cliente. Avec 45, toucher le bas du 2e carré d'un trou d'1 h donnait 12h30 au lieu de 12h ; l'autre heure reste dans les 4 boutons. */
+  const APRES = 60;
   const justeApres = (t, jour) => {
     const R = S.rdv.filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), jour) && !(!r.cliente_id && /^(Fermé|🔒)/.test(r.titre || "")))
       .map(r => { const d = new Date(r.debut), f = new Date(r.fin); return [d.getHours() * 60 + d.getMinutes(), memeJour(d, f) ? f.getHours() * 60 + f.getMinutes() : 1440]; });
