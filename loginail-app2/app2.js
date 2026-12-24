@@ -1004,6 +1004,26 @@ const placeDe = v => { const r = v.getBoundingClientRect(), x = r.left + Math.mi
 const remetPlace = (v, pl) => { if (!v || !pl) return; let l = pl.cle ? v.querySelector(pl.cle) : null;
   if (!l && pl.txt) l = [...v.querySelectorAll(".ligne,button,[data-a]")].find(e => (e.textContent || "").trim().slice(0, 40) === pl.txt);
   if (!l) { v.scrollTop = pl.y; return; } const d = (l.getBoundingClientRect().top - v.getBoundingClientRect().top) - pl.haut; if (Math.abs(d) > 1) v.scrollTop += d; };
+/* 24/12 (Marie : « quand on réappuie dessus, ça se remet en haut, mais ça fait pas le défilement, du coup ça fait pas quali ») : toucher l'onglet où
+   l'on est déjà fait DÉFILER la page jusqu'en haut, très vite (moins d'une demi-seconde), comme Instagram. Avant : elle sautait en haut d'un coup.
+   Part de là où elle est, part doucement et freine en arrivant ; un doigt posé sur la page l'arrête tout de suite. Très loin (longue liste de clientes) :
+   on part de 5 écrans plus bas que le haut, sinon l'iPhone n'a pas le temps de dessiner ce qui passe. « Réduire les animations » : tout de suite en haut. */
+let monteStop = null, monteVue = null;
+function monteEnHaut(v) {
+  if (monteStop) { if (monteVue === v) return; monteStop(); }
+  const h = v.clientHeight || 700, de = Math.min(v.scrollTop, h * 5);
+  if (de <= 1 || matchMedia("(prefers-reduced-motion: reduce)").matches) { v.scrollTop = 0; return; }
+  const duree = 300 + Math.min(180, de / h * 60), GESTES = ["touchstart", "wheel", "mousedown"]; let id = 0, avant = 0, passe = 0;
+  const stop = () => { cancelAnimationFrame(id); GESTES.forEach(g => v.removeEventListener(g, stop)); monteStop = monteVue = null; };
+  monteStop = stop; monteVue = v; GESTES.forEach(g => v.addEventListener(g, stop, { passive: true }));
+  const pas = t => {
+    if (!v.isConnected || !v.classList.contains("on")) return stop();
+    passe += avant ? Math.min(34, Math.max(0, t - avant)) : 0; avant = t;   /* si le téléphone se fige un instant, elle reprend où elle en était : jamais de saut */
+    const k = Math.min(1, passe / duree);
+    v.scrollTop = k < 1 ? de * Math.pow(1 - Math.pow(k, 1.4), 3.2) : 0;
+    if (k < 1) id = requestAnimationFrame(pas); else stop(); };
+  id = requestAnimationFrame(pas);
+}
 const GARDE_1 = new Set(["nouveau-ok", "cli-ok", "presta-ok", "presta-suppr", "statut", "rdv-suppr", "decaler-ok", "site-ok", "salon-ok", "nom-salon-ok", "mon-insta-ok", "caisse-sw", "avant-ok", "resa-sw", "export", "livre-dl"]);
 E.addEventListener("click", async ev => {
   const t = ev.target;
@@ -1012,7 +1032,9 @@ E.addEventListener("click", async ev => {
      toucher l'onglet où l'on est déjà remonte en haut (comme sur l'iPhone). Les autres onglets repartent en haut, comme avant. */
   const go = t.closest("[data-go]"); if (go) { const v0 = E.querySelector(".vue.on"), de = S.onglet, vers = go.dataset.go;
     if (v0 && de && GARDE_PLACE.has(de)) PLACE[de] = placeDe(v0);
+    const y0 = v0 && vers === de ? v0.scrollTop : 0; if (monteStop && vers !== de) monteStop();
     S.onglet = vers; ferme(); rappui = vers === de; try { rendu(); } finally { rappui = false; } const v1 = E.querySelector(".vue.on"); if (!v1) return;
+    if (vers === de) { if (Math.abs(v1.scrollTop - y0) > 1) v1.scrollTop = y0; monteEnHaut(v1); return; }
     const pl = vers !== de && GARDE_PLACE.has(vers) && PLACE[vers];
     v1.scrollTop = pl ? pl.y : 0;
     if (pl) { let mis = v1.scrollTop, fini = false; const recale = () => { const v = E.querySelector(".vue.on"); if (fini || !v || v !== v1) return; if (Math.abs(v.scrollTop - mis) > 2 && Math.abs(v.scrollTop - pl.y) > 2 && Math.abs(v.scrollTop - mis) < 80) { fini = true; return; } remetPlace(v, pl); mis = v.scrollTop; };
