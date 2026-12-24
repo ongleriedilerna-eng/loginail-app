@@ -280,12 +280,12 @@
      Importer › « Les écrire à la main » : une ligne par cliente, Prénom | Nom | Téléphone, rien d'autre.
      - la touche du clavier de l'iPhone = la case d'après ; 23/12 (Marie : « que la flèche du clavier devienne bleue ») : enterkeyhint="go", la seule
        touche bleue avec une flèche (« next » donne la même en gris) ;
-     - le clavier des chiffres de l'iPhone n'a pas cette touche : un numéro français complet (10 chiffres) passe tout seul à la ligne d'après ; sans numéro,
-       elle touche la ligne du dessous, toujours visible ;
+     - 24/12 (Marie : « la flèche bleue, là où il y a le clavier, pas à côté de ajouter ») : le clavier des gros chiffres (tel, numeric) n'a pas cette touche ;
+       type="number" SANS inputmode ouvre celui qui l'a, chiffres en haut, touche bleue à la même place que pour le nom. Une case « number » n'accepte ni
+       espaces ni « + » : pendant qu'elle écrit, des chiffres seuls (« + » devient 00) ; dès qu'elle en sort, la case repasse en « tel », joli numéro ;
+     - un numéro français complet (10 chiffres) passe tout seul à la ligne d'après ;
      - 23/12 (Marie : « le bouton suivant son nom, suivant son téléphone, je le veux pas […] je veux que le bouton ajouter tant de clientes ») : un seul
        bouton au-dessus du clavier, « Ajouter 3 clientes » ; la liste défile dans sa carte, le bouton ne bouge jamais ;
-     - 24/12 (Marie : « dans le téléphone, il n'y a plus la flèche bleue […] ça nous fait recliquer ») : la même flèche bleue, posée au-dessus du clavier à
-       droite du bouton, fait passer à la case d'après ; elle reste là tant que le clavier est ouvert, pour que rien ne bouge d'une case à l'autre ;
      - il y a toujours une ligne vide en bas ; une ligne vidée disparaît ;
      - ce qui est écrit est gardé (fenêtre fermée, appli quittée) jusqu'à « Ajouter » ;
      - « Ajouter » = le même contrôle que l'import (doublons, numéros fixes ou illisibles, même nom). Pour tous les salons, toutes les couleurs.
@@ -303,24 +303,26 @@ html body #E .im-l+.im-l::before{content:"";position:absolute;left:14px;right:0;
 html body #E .im-l input{all:unset;box-sizing:border-box;min-width:0;width:100%;height:50px;padding:0 10px 0 14px;font:400 16px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);-webkit-text-fill-color:currentColor;background:transparent;transition:background .15s ease-out;cursor:text}
 html body #E .im-l input+input{box-shadow:inset .5px 0 0 var(--n9-trait,rgba(31,43,64,.08));padding-left:10px}
 html body #E .im-l input[data-k="t"]{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+html body #E .im-l input[type="number"]{-webkit-appearance:none;-moz-appearance:textfield;appearance:textfield}
+html body #E .im-l input::-webkit-inner-spin-button,html body #E .im-l input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 html body #E .im-l input::placeholder{color:#A9B2C0;-webkit-text-fill-color:#A9B2C0;opacity:1}
 html body #E .im-l input:focus{background:var(--n9-past,#E6F1FB)}
 html body #E .im-l.im-neuve{animation:im-neuve .22s cubic-bezier(.2,.9,.3,1)}
 @keyframes im-neuve{from{opacity:0;transform:translateY(-6px)}}
 html body #E .im-main .imp-bilan{margin:10px 20px 0}
-html body #E .im-main .im-bas{display:flex}
-html body #E .im-main .im-ok{display:block;flex:1;min-width:0;width:auto;margin:14px 16px 0}
-html body #E .im-main .im-fl{all:unset;box-sizing:border-box;display:none;flex:none;place-items:center;width:60px;margin:14px 16px 0 -6px;border-radius:999px;background:#007AFF;color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .1s ease-out}
-html body #E .im-main.im-ecrit .im-fl{display:grid}
-html body #E .im-main .im-fl:active{background:#0066D6}
+html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 16px 0}
 /* petit iPhone, clavier ouvert : tout se resserre pour garder deux lignes au-dessus du clavier */
-@media (max-height:600px){html body #E .im-tab{margin-top:4px}html body #E .im-main .im-ok,html body #E .im-main .im-fl{margin-top:8px}html body #E .im-main.im-ecrit .v9s-tete p{display:none}html body #E .im-main.im-ecrit .im-l input{height:42px}html body #E#E#E .feuille .im-main.im-ecrit .btn.im-ok{height:44px;min-height:44px;padding-top:0;padding-bottom:0}}
+@media (max-height:600px){html body #E .im-tab{margin-top:4px}html body #E .im-main .im-ok{margin-top:8px}html body #E .im-main.im-ecrit .v9s-tete p{display:none}html body #E .im-main.im-ecrit .im-l input{height:42px}html body #E#E#E .feuille .im-main.im-ecrit .btn.im-ok{height:44px;min-height:44px;padding-top:0;padding-bottom:0}}
 @media (max-width:350px){html body #E .im-l{grid-template-columns:1fr 1fr 1.5fr}html body #E .im-l input{padding:0 6px 0 10px}html body #E .im-l input+input{padding-left:7px}}
 @media (prefers-reduced-motion:reduce){html body #E .im-l.im-neuve{animation:none}}`;
   document.head.appendChild(stM);
 
-  const champ = (k, v, ph) => `<input data-k="${k}" value="${esc(v || "")}" placeholder="${ph}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go"${k === "t" ? ' type="tel" inputmode="tel"' : ' autocapitalize="words"'} aria-label="${ph}">`;
+  const champ = (k, v, ph) => `<input data-k="${k}" value="${esc(v || "")}" placeholder="${ph}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go"${k === "t" ? ` type="${v ? "tel" : "number"}"` : ' autocapitalize="words"'} aria-label="${ph}">`;
   const ligneM = (r = {}) => `<div class="im-l">${champ("p", r.p, "Prénom")}${champ("n", r.n, "Nom")}${champ("t", r.t, "Téléphone")}</div>`;
+  /* la case du téléphone : « number » pour écrire (la touche bleue), « tel » pour montrer le numéro */
+  const chiffresM = v => { const t = String(v || "").trim(); return (/^\+/.test(t) ? "00" : "") + t.replace(/\(0\)/g, "").replace(/\D/g, ""); };
+  const pourEcrire = i => { if (i.type === "number") return; const v = chiffresM(i.value); i.type = "number"; i.value = v; };
+  const pourMontrer = i => { const v = i.value.trim(); if (!v) { if (i.type !== "number") i.type = "number"; return; } if (i.type !== "tel") i.type = "tel"; i.value = numero(v) || v; };
   const zoneM = () => E.querySelector(".fc .im-main");
   const lignesM = () => [...(zoneM() || document).querySelectorAll(".im-l")];
   const valeurs = l => ({ p: net(l.querySelector('[data-k="p"]').value), n: net(l.querySelector('[data-k="n"]').value), t: net(l.querySelector('[data-k="t"]').value) });
@@ -339,7 +341,7 @@ html body #E .im-main .im-fl:active{background:#0066D6}
     if (!der || !vide(valeurs(der))) { z.querySelector(".im-tab").insertAdjacentHTML("beforeend", ligneM()); const n = z.querySelector(".im-l:last-child"); if (der) n.classList.add("im-neuve"); }
     const b = z.querySelector(".im-ok"), texte = texteM(), r = prepare(texte, S.clientes || []), n = r.ajouts.length;
     let bil = z.querySelector(".imp-bilan");
-    if (!bil) { bil = document.createElement("div"); bil.className = "imp-bilan"; bil.setAttribute("aria-live", "polite"); b.closest(".im-bas").after(bil); }
+    if (!bil) { bil = document.createElement("div"); bil.className = "imp-bilan"; bil.setAttribute("aria-live", "polite"); b.after(bil); }
     const ouvert = !!bil.querySelector("details[open]");
     bil.innerHTML = (r.deja ? `<div>${r.deja} déjà dans ta liste ou en double</div>` : "")
       + (r.verif.length ? `<details${ouvert ? " open" : ""}><summary>${r.verif.length} à vérifier · voir</summary><ul class="imp-liste">${liste(r.verif)}</ul></details>` : "");
@@ -384,6 +386,7 @@ html body #E .im-main .im-fl:active{background:#0066D6}
     if (k + 1 >= tous.length || (i.dataset.k === "t" && vide(valeurs(i.closest(".im-l"))))) { i.blur(); return; }
     /* le prénom vide de la ligne du bas : c'est fini, on range le clavier pour voir « Ajouter » */
     if (i.dataset.k === "p" && !i.value.trim() && i.closest(".im-l") === lignesM().pop()) { i.blur(); return; }
+    if (tous[k + 1].dataset.k === "t") pourEcrire(tous[k + 1]);
     tous[k + 1].focus();
   }
 
@@ -391,7 +394,7 @@ html body #E .im-main .im-fl:active{background:#0066D6}
     const L = relit();
     ouvre(`<div class="v9s im-main"><div class="v9s-tete"><h3>Écrire mes clientes</h3><p>Une ligne par cliente</p></div>`
       + `<div class="im-tab">${L.map(ligneM).join("")}</div>`
-      + `<div class="im-bas"><button class="btn im-ok" type="button" disabled>Ajouter</button><button class="im-fl" type="button" tabindex="-1" aria-label="Case suivante"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg></button></div></div>`);
+      + `<button class="btn im-ok" type="button" disabled>Ajouter</button></div>`);
     compteM();
     /* le clavier s'ouvre tout de suite (encore dans le toucher, sinon l'iPhone refuse) */
     const p = lignesM().pop(); if (p) p.querySelector("input").focus({ preventScroll: true });
@@ -403,12 +406,23 @@ html body #E .im-main .im-fl:active{background:#0066D6}
       const ch = i.value.replace(/\D/g, ""), avant = i.dataset.ch || "";
       i.dataset.ch = ch;
       /* 10 chiffres en 0… qui viennent d'être complétés au bout (tapés ou collés) : joli numéro et ligne d'après */
-      if (/^0[1-9]\d{8}$/.test(ch) && avant.length < 10 && i.selectionStart === i.value.length) {
-        i.value = numero(ch); compteM(); garde(); return suivante(i);
+      if (/^0[1-9]\d{8}$/.test(ch) && avant.length < 10 && (i.selectionStart == null || i.selectionStart === i.value.length)) {
+        compteM(); garde(); return suivante(i);   /* en sortant de la case, le numéro devient joli (focusout) */
       }
     }
     compteM(); garde();
   }, true);
+
+  /* chiffres seuls dans la case du téléphone : l'espace, le point ou un numéro collé (« +32 470 12 34 56 ») ne la vident pas */
+  addEventListener("beforeinput", e => {
+    const i = e.target, d = e.data; if (d == null || !/\D/.test(d) || !i.closest || i.type !== "number" || !i.closest(".fc .im-main .im-l")) return;
+    e.preventDefault();
+    const v = d.trim() === "+" ? (i.value ? "" : "00") : chiffresM(d); if (!v) return;
+    i.value = v.length >= 8 ? v : i.value + v;   /* un numéro entier collé remplace, un bout s'ajoute */
+    i.dispatchEvent(new Event("input", { bubbles: true }));
+  }, true);
+  /* toucher un numéro déjà écrit : ses chiffres seuls, juste avant que le clavier s'ouvre */
+  addEventListener("mousedown", e => { const i = e.target; if (i.closest && i.closest(".fc .im-main .im-l") && i.dataset.k === "t" && i !== document.activeElement) pourEcrire(i); }, true);
 
   addEventListener("keydown", e => {
     const i = e.target; if (e.key !== "Enter" || e.isComposing || !i.closest || !i.closest(".fc .im-main .im-l")) return;
@@ -419,16 +433,10 @@ html body #E .im-main .im-fl:active{background:#0066D6}
     if (e.target.closest && e.target.closest(".fc .im-main .im-l")) { e.target.dataset.ch = e.target.value.replace(/\D/g, ""); montreM(e.target); setTimeout(() => { range(); compteM(); }, 0); }
   }, true);
   /* toucher le bouton ne retire pas le curseur de la case : le clavier reste ouvert */
-  addEventListener("mousedown", e => { if (e.target.closest && e.target.closest(".fc .im-main .im-bas")) e.preventDefault(); }, true);
-  /* la flèche bleue au-dessus du clavier = la touche bleue du clavier (celui des chiffres n'en a pas) */
-  addEventListener("click", e => {
-    if (!e.target.closest || !e.target.closest(".fc .im-main .im-fl")) return;
-    e.stopPropagation(); e.preventDefault();
-    const i = document.activeElement; if (i && i.closest && i.closest(".im-main .im-l")) suivante(i);
-  }, true);
+  addEventListener("mousedown", e => { if (e.target.closest && e.target.closest(".fc .im-main .im-ok")) e.preventDefault(); }, true);
   addEventListener("focusout", e => {
     const i = e.target; if (!i.closest || !i.closest(".fc .im-main .im-l")) return;
-    if (i.dataset.k === "t" && i.value.trim() && numero(i.value)) i.value = numero(i.value);
+    if (i.dataset.k === "t") pourMontrer(i);
     if (i.dataset.k !== "t" && i.value.trim()) i.value = maj(i.value);
     setTimeout(() => { range(); compteM(); garde(); }, 0);
   }, true);
