@@ -603,7 +603,7 @@ body>.cl-gen{position:fixed}
   /* ce qu'il reste à fabriquer (recalculé seulement quand son site change) : son look, ses looks à elle, puis les looks tout prêts */
   /* 24/12 (Marie : « j'ai encore fait partir de zéro, c'est tout blanc derrière ») : son site SANS look prend le fond de départ de Personnaliser (perso-pilote.js, P.FOND_DEPART). L'image gardée du temps du départ blanc
      ressortait, puisque ses textes et ses photos n'avaient pas changé. Changer ce mot à chaque changement du fond de départ : l'image est refaite. */
-  const DEPART = "noir";
+  const DEPART = "champagne";
   let besoinsVu = null, besoins = [];
   const rates = new Map();
   /* 22/12 : window.__svBr = le site qu'elle est en train de créer (pas encore écrit) : ses images se préparent dès la dernière étape (premiere-ouverture.js, crPrepare) */
