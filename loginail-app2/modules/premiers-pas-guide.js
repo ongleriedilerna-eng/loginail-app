@@ -252,7 +252,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     barre();
   }
   /* ce qui vient d'être ajouté : la page se met à jour (sans bouger) */
-  function maj() { if (!G || !G.z.isConnected || G.n === FIN) return; const P = G.z.querySelector(".ppg-pages"), v = P.querySelector(".ppg-p:not(.avant)"); if (!v) return;
+  function maj() { if (!G || !G.z.isConnected || G.n === FIN || rdvNotes(1)) return; const P = G.z.querySelector(".ppg-pages"), v = P.querySelector(".ppg-p:not(.avant)"); if (!v) return;
     if (!(PASSE && Date.now() - PASSE < 600) && v.dataset.sig !== sig(G.n)) v.outerHTML = page(G.n); barre(); }
   function ouvreGuide(i) {
     if (G && G.z.isConnected) { dessine(i == null ? premier() : i, 0); return; }
@@ -278,6 +278,17 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   const auGuide = k => !!(G && G.z.isConnected && ETAPES[G.n] && ETAPES[G.n].k === k);
   const passe = () => { PASSE = Date.now(); setTimeout(() => { PASSE = 0; if (G && G.z.isConnected && G.n !== FIN) suite(); }, 380); };   /* à appeler AVANT rendu() : sinon la page se redessine en « C'est noté. / Continuer » un quart de seconde */
   function suite() { const n = G.n; let k = n + 1; while (k < FIN && fait(k)) k++; dessine(Math.min(FIN, k), 1); }
+  /* 24/12 (Marie : « à partir du moment où elle a appuyé sur J'ai fini […] tu la mets directement dans À toi de jouer, patronne ») : ses rendez-vous notés
+     (sur son planning, écrits, collés ou dictés), plus de page « Tout y est. / Continuer / En ajouter d'autres » : la dernière page tout de suite.
+     RDV0 : combien elle en avait en ouvrant ; RECULE : sortie du planning par la flèche ‹, elle n'a pas dit qu'elle avait fini → l'étape reste là. */
+  let RDV0 = null, RECULE = false;
+  addEventListener("pointerdown", e => { RECULE = !!(e.target.closest && e.target.closest(".pe-ret")); }, true);
+  function rdvNotes(sens) {
+    if (RDV0 == null || RECULE || !auGuide("rdv") || E.classList.contains("pe") || rdvAVenir().length <= RDV0) return false;
+    RDV0 = null; dessine(FIN, sens); return true;
+  }
+  /* l'enregistrement a raté pour tous (plus de réseau) : on ne lui dit pas que c'est fini, l'étape revient */
+  const planningFini = () => { if (G && G.n === FIN && !fait(FIN - 1)) dessine(FIN - 1, 0); else maj(); };
   /* 20/12 : la création du site ouvre la même fenêtre « Tes prestations » quand il n'y en a aucune ; fin() la prévient quand c'est enregistré */
   let PRFIN = null;
   window.__ppGuide = { ouvre: ouvreGuide, ferme: fermeGuide, maj, prestations: fin => { PRFIN = fin || null; feuillePr(); }, dicter: fin => { PRFIN = fin || null; dictePr(); } };   /* 23/12 : dicter = la voix, puis cette même fenêtre avec tout coché */
@@ -567,14 +578,14 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
       if (k === "pr") feuillePr();
       else if (k === "ho") feuilleHor();
       else if (k === "cl") cache("pp-b", "s5", "plusieurs").click();   /* la fenêtre de Clientèle (egal-clientes.js) : elle se souvient de ce bouton, il reste là */
-      else feuilleRdv(); }
+      else { RDV0 = rdvAVenir().length; feuilleRdv(); } }
     else if (a === "pr-dicter") { PRFIN = null; dictePr(); }
     else if (a === "pr-plus") ajoutePr(b.closest("form"));
     else if (a === "pr-sug") { const pp = b.closest(".ppf-pp"), fo = pp && pp.querySelector(".ppf-aj"); prendPr(b.dataset.n, !!(fo && fo.dataset.opt)); }
     else if (a === "pr-cote") vaCote(+b.dataset.p);
     else if (a === "pr-ok") enrPr(b);
     else if (a === "lignes") window.rdvLignes ? window.rdvLignes({ fini: () => maj() }) : ecrire();   /* 23/12 (Marie) : cliente, prestation, jour, heure sur une ligne (rdv-lignes.js) */
-    else if (a === "ecrire") window.ecrirePlanning ? window.ecrirePlanning({ fini: () => maj() }) : ecrire();   /* 22/12 (Marie) : elle écrit sur son planning (ecrire-planning.js), puis le guide continue */
+    else if (a === "ecrire") window.ecrirePlanning ? window.ecrirePlanning({ fini: planningFini }) : ecrire();   /* 22/12 (Marie) : elle écrit sur son planning (ecrire-planning.js), puis le guide continue */
     else if (a === "coller") { ferme(); setTimeout(() => window.ouvreDicte && window.ouvreDicte({ texte: true }), 60); }
     else if (a === "dicter") { ferme(); setTimeout(() => cache("", "a", "recopie").click(), 60); }   /* rdv-dicte.js : la dictée s'ouvre et écoute tout de suite */
     else if (a === "rdv-ok") enrRdv(b);
@@ -605,6 +616,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   /* ---------- quand : après la visite (une seule fois), et quand ce qu'elle ajoute change ---------- */
   document.addEventListener("loginail-visite-finie", () => { const p = PP(); if (!p || !p.montre() || p.lit().guide || p.lit().tard || premier() === FIN) return; setTimeout(() => ouvreGuide(), 450); });
   /* une fenêtre qui se ferme (import, dictée…) : la page du guide se remet à jour */
-  new MutationObserver(() => { if (G) setTimeout(maj, 60); }).observe(E, { attributes: true, attributeFilter: ["class"] });
+  let PE = false;   /* elle quitte « Sur mon planning » : le guide réapparaît déjà sur la bonne page, l'ancienne étape ne se voit jamais */
+  new MutationObserver(() => { const avant = PE; PE = E.classList.contains("pe"); if (G && !(avant && !PE && rdvNotes(0))) setTimeout(maj, 60); }).observe(E, { attributes: true, attributeFilter: ["class"] });
   new MutationObserver(ms => { if (G && ms.some(m => [...m.removedNodes].some(n => n.classList && n.classList.contains("dc")))) setTimeout(maj, 300); }).observe(E, { childList: true });
 })();
