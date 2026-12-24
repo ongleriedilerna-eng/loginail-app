@@ -57,7 +57,8 @@
 #E .pf-phl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 #E .pf-phl .pf-lab{margin:0!important}
 #E .pf-phl .pf-photos{padding:0;gap:8px}
-#E .pf-phl .pf-ph,#E .pf-phl .pf-plus{width:42px;height:42px;font-size:20px}
+#E .pf-phl .pf-ph,#E .pf-phl .pf-plus{width:60px;height:60px;font-size:22px}   /* 24/12 : 42 → 60, sinon la croix couvrait le milieu : toucher la photo l'enlevait */
+#E .pf-ph [data-pf-x]{width:34px;height:34px;z-index:1}
 #E .pf-vu1{margin-top:12px;font-size:12px;color:var(--v-doux,#776D64);text-align:center;line-height:1.4;overflow-wrap:anywhere}
 #E .pf-vu1 b{color:var(--noir,#1E1C1B);font-weight:500}
 #E .fc:has(.pf-ligne) [data-cs-ok="presta"]{margin-top:12px!important}
@@ -75,6 +76,13 @@
 #E .fc:has([data-cs-fam="plus"].on) .pf-ph img{position:absolute;inset:0;border-radius:16px}
 #E .fc:has([data-cs-fam="plus"].on) .pf-ph button{right:-8px;top:-8px}
 #E .fc:has([data-cs-fam="plus"].on) .pf-plus{border-radius:16px;font-size:28px}
+/* 24/12 (Marie : « il faut qu'elle puisse agrandir, modifier ») : toucher une photo ouvre l'écran « Ta photo » (photo-cadre.js), en carré comme sur son site */
+#E .pf-ph .pf-ed{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:none;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+#E .pf-ph .pf-ed:active{transform:scale(.97)}
+#E .pf-ph .pf-ed i{display:none}
+#E .fc:has([data-cs-fam="plus"].on) .pf-ph .pf-ed{right:0;top:0}
+#E .fc:has([data-cs-fam="plus"].on) .pf-ph .pf-ed i{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.86);box-shadow:0 2px 8px rgba(0,0,0,.22)}
+#E .pf-ph .pf-ed svg{width:15px;height:15px;fill:none;stroke:var(--n9-nuit,#1C2B4B);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* 20/12 (Marie, D356) : « Par taille » : une ligne par taille (prix, durée) ; le prix et la durée uniques se cachent */
 #E .pf-ligne .pf-types button{padding:0 2px}
 #E .tl-bloc{margin-top:2px}
@@ -124,8 +132,18 @@
   const NOMS_T = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
   const taillesOk = () => F.tailles.map(t => ({ n: t.n, prix: montantDe(t.prix), duree: Math.round(+t.duree) })).filter(t => t.prix != null && t.duree >= 5 && t.duree <= 720);
   function vignettes() {
-    return F.photos.map((p, k) => `<div class="pf-ph"><img src="${K.esc(p.url)}" alt=""><button type="button" data-pf-x="${k}" aria-label="Retirer la photo"><i>×</i></button></div>`).join("")
+    return F.photos.map((p, k) => `<div class="pf-ph"><button type="button" class="pf-ed" data-pf-ed="${k}" aria-label="Agrandir ou recadrer la photo ${k + 1}"><img src="${K.esc(p.url)}" alt=""><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5.5l3 3M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg></i></button><button type="button" data-pf-x="${k}" aria-label="Retirer la photo"><i>×</i></button></div>`).join("")
       + `<button type="button" class="pf-plus" data-pf-plus aria-label="Ajouter une photo"${F.photos.length >= K.MAX_PHOTOS ? " hidden" : ""}>+</button>`;
+  }
+  const redessine = () => { if (q(".pf-photos")) q(".pf-photos").innerHTML = vignettes(); maj(); };
+  /* l'écran « Ta photo » : p = une photo déjà là, ou rien pour une nouvelle (« Annuler » = elle n'est pas ajoutée) */
+  async function cadre(p, neuve) {
+    const fiche = F, r = await window.PHOTO_CADRE.ouvre({ forme: "carre", titre: "Ta photo", src: neuve || p.orig || p.url, cadrage: neuve ? null : p.cadrage, neuve: !!neuve });
+    if (!r || fiche !== F) return;
+    const n = { url: r.url, neuve: true, orig: r.orig, cadrage: r.cadrage }, k = p ? fiche.photos.indexOf(p) : fiche.photos.length;
+    if (k < 0) return;
+    if (r.enleve) { if (p) fiche.photos.splice(k, 1); } else if (k < K.MAX_PHOTOS) fiche.photos[k] = n;
+    redessine();
   }
   function maj() {
     if (!F || !q("[data-pf-texte]")) return;
@@ -147,7 +165,7 @@
 
   addEventListener("click", e => {
     if (!F || !e.target.closest || !q("[data-pf-texte]")) return;
-    const t = e.target.closest("[data-pf-t],[data-pf-prop],[data-pf-x],[data-pf-plus],[data-pf-site],[data-pf-tadd]");
+    const t = e.target.closest("[data-pf-t],[data-pf-prop],[data-pf-x],[data-pf-ed],[data-pf-plus],[data-pf-site],[data-pf-tadd]");
     if (!t) { if (e.target.closest("[data-cs-d]")) setTimeout(maj); return; }
     e.preventDefault(); e.stopPropagation();
     if (t.hasAttribute("data-pf-site")) {
@@ -172,6 +190,7 @@
       F.texteTouche = true; z.classList.remove("ecrit"); void z.offsetWidth; z.classList.add("ecrit");
       t.classList.add("tourne"); setTimeout(() => t.classList.remove("tourne"), 260);
     }
+    else if (t.hasAttribute("data-pf-ed")) { const p = F.photos[+t.dataset.pfEd]; if (p && window.PHOTO_CADRE) cadre(p); return; }
     else if (t.hasAttribute("data-pf-plus")) return q("[data-pf-file]").click();
     else { F.photos.splice(+t.dataset.pfX, 1); q(".pf-photos").innerHTML = vignettes(); }
     maj();
@@ -185,12 +204,14 @@
   document.addEventListener("change", async e => {
     if (!F || !e.target.matches("[data-pf-file]")) return;
     const fiche = F, fs = [...e.target.files].slice(0, K.MAX_PHOTOS - F.photos.length); e.target.value = "";
-    let rate = 0;
+    let rate = 0; const P = window.PHOTO_CADRE;
+    /* une seule photo : elle la place et l'agrandit tout de suite ; plusieurs : elles arrivent toutes, elle touche celle qu'elle veut reprendre */
+    if (P && fs.length === 1) { const o = await P.enImage(fs[0], 1800); if (fiche !== F) return; return o ? cadre(null, o) : dit("Cette photo ne s’ouvre pas, essaies-en une autre"); }
     for (const f of fs) {
-      try { const d = await K.reduit(f, 1000, 330000); if (fiche.photos.length < K.MAX_PHOTOS) fiche.photos.push({ url: d, neuve: true }); } catch (err) { rate++; }
+      try { const d = await K.reduit(f, 1000, 330000), orig = P && await P.enImage(f, 1800); if (fiche.photos.length < K.MAX_PHOTOS) fiche.photos.push({ url: d, neuve: true, orig }); } catch (err) { rate++; }
     }
     if (fiche !== F || !q(".pf-photos")) return;
-    q(".pf-photos").innerHTML = vignettes(); maj();
+    redessine();
     if (rate) dit("Cette photo ne s’ouvre pas, essaies-en une autre");
   });
 
