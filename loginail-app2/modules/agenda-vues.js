@@ -903,6 +903,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       } catch (e) { /* sans réseau : la voisine se dessine comme avant, puis se relit */ }
     });
   };
+  window.__agOublieAvance = () => { AVANCE.clear(); tourAv++; setTimeout(lisAvance, 0); };   /* 24/12 : les clientes d'exemple s'en vont (exemples.js) */
   { const cs0 = chargeSemaine;
     chargeSemaine = async function () {
       AVANCE.clear(); tourAv++;
