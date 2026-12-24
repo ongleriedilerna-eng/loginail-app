@@ -321,8 +321,8 @@ html #E .sv-charms::after{content:"";position:absolute;inset:-4px 0}html #E :is(
 html #E .sv-charms i{position:relative;width:44px;height:26px;border-radius:13px;background:#C3CAD6;transition:background-color .25s ease}
 html #E .sv-charms i::after{content:"";position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(20,24,50,.25);transition:transform .28s cubic-bezier(.32,.72,0,1),background-color .35s ease}
 html #E .sv-charms[aria-checked="true"] i{background:var(--v-acc,#2F4C7A)}html #E .sv-charms[aria-checked="true"] i::after{transform:translateX(18px)}
-html #E .sv.sf-sombre .sv-charms{background:rgba(255,255,255,.2);color:#fff}html #E .sv.sf-sombre .sv-charms:not([aria-checked="true"]) i{background:rgba(255,255,255,.35)}
-html #E .sv.sf-sombre .sv-charms[aria-checked="true"] i{background:#fff}html #E .sv.sf-sombre .sv-charms[aria-checked="true"] i::after{background:#1C2B4B}
+/* 24/12 (Marie : « parfois c'est pas bleu foncé, c'est bleu clair ») : le même interrupteur bleu foncé partout ; sur un look foncé, seule sa pastille devient plus blanche */
+html #E .sv.sf-sombre .sv-charms{background:rgba(255,255,255,.92)}
 html #E#E .sv-rien{display:block;width:100%;height:54px;margin:10px 0 0;padding:0;border:0;border-radius:27px;background:#fff;box-shadow:0 14px 28px -14px rgba(20,24,50,.4);font:500 17px Jost,sans-serif;color:#1C2B4B;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s cubic-bezier(.23,1,.32,1),background-color .35s ease,color .35s ease}
 html #E#E .sv.sf-sombre .sv-rien{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85);color:#fff}
 @media (max-width:360px){html #E .sv-cx .sf-nom{padding-left:18px;font-size:13.2px}html #E .sv-charms{right:16px;gap:7px;padding-left:12px;font-size:14px}}

@@ -802,6 +802,8 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     return m;
   }
 
+  window.__minuteVisee = minuteTouchee;   /* 24/12 : la case foncée sous le doigt (heure-visee.js) */
+
   /* Sur téléphone, le toucher est « aimanté » par le bouton voisin, jusqu'à 14 px : une heure vide ouvrait la date (donc le Jour)
      ou le rendez-vous d'à côté. On garde le point réel du doigt ; à 3 px ou moins d'un rendez-vous, c'est bien lui qu'elle visait. */
   let doigt = null;
@@ -1027,7 +1029,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     g.z.addEventListener("transitionend", fini);
     minuteur = setTimeout(() => fini(), ms + 250);
   };
-  const recharge = async () => {
+  const recharge = async discret => {   /* discret : si rien n'a changé, l'écran n'est pas refait */
     const moi = ++demande, lundi = +S.lundi;
     try { await chargeSemaine(); }
     catch (e) {
@@ -1038,19 +1040,21 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     }
     if (moi !== demande || +S.lundi !== lundi) return;
     partiel = false; sur = null;
-    if (G || finit) aRefaire = true; else rendu();   /* pas de nouveau dessin sous son doigt */
+    if (G || finit) aRefaire = true; else if (discret) { rappui = true; try { rendu(); } finally { rappui = false; } } else rendu();   /* pas de nouveau dessin sous son doigt */
   };
 
   /* 22/12 (D400) : en Mois, le jour touché. Une autre semaine : sa journée s'affiche tout de suite avec ce que le téléphone connaît déjà (S.tous),
      puis elle est relue sur le serveur (recharge(), qui revient au jour d'avant s'il n'y a pas de réseau), comme quand on glisse une semaine. */
+  /* une semaine pas encore relue : ce que le téléphone connaît déjà */
+  const connus = l => { const f = plusJours(l, 7); return (S.tous || []).filter(r => new Date(r.debut) >= l && new Date(r.debut) < f && !(window.__estVerrou && window.__estVerrou(r))).map(r => Object.assign({}, r, { clientes: r.clientes || (S.clientes || []).find(c => c.id === r.cliente_id) })); };
   function choisit(d) {
     if (occupe) return;
     d = new Date(d); d.setHours(0, 0, 0, 0);
-    const l = lundiDe(d), f = plusJours(l, 7), change = +l !== +S.lundi;
+    const l = lundiDe(d), change = +l !== +S.lundi;
     if (change) {
       if (!partiel) sur = { jour: S.jour, lundi: S.lundi, rdv: S.rdv };
       const lu = AVANCE.get(+l);
-      S.rdv = lu ? lu.slice() : (S.tous || []).filter(r => new Date(r.debut) >= l && new Date(r.debut) < f && !(window.__estVerrou && window.__estVerrou(r))).map(r => Object.assign({}, r, { clientes: r.clientes || (S.clientes || []).find(c => c.id === r.cliente_id) }));
+      S.rdv = lu ? lu.slice() : connus(l);
       S.lundi = l; partiel = true;
     }
     S.jour = d; moisVu = null; entre = ""; rendu();
@@ -1071,6 +1075,24 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     g.v[d] = voisin(z, d, d * g.pas, jour); deplace(z, 0); g.v[d].el.offsetWidth;
     parsG(g, d, true, -d * g.pas, calmeG.matches ? 1 : 380, "cubic-bezier(.32,.72,0,1)", jour);
     return true;
+  };
+  /* 24/12 (Marie : « si dans le planning je suis dans 2 semaines, et que dans Accueil j'appuie sur la journée de demain, l'écran saute ») :
+     l'Accueil ouvrait le Planning avec les rendez-vous de l'AUTRE semaine, puis redessinait tout quand internet répondait.
+     Maintenant la journée arrive juste du premier coup, avec la semaine d'aujourd'hui déjà lue à l'avance (AVANCE), à sa bonne heure ;
+     la relecture se fait derrière et ne redessine rien si rien n'a changé (« rappui », app2.js).
+     Appelé par v9.js (Demain), accueil-parties.js (Voir dans le Planning) et fix-accueil.js (les chiffres du jour). */
+  window.__agOuvre = jour => {
+    const d = new Date(jour); d.setHours(0, 0, 0, 0);
+    const l = lundiDe(d), change = +l !== +S.lundi;
+    if (change) {
+      const lu = AVANCE.get(+l), avant = { jour: S.jour, lundi: S.lundi, rdv: S.rdv };
+      S.rdv = lu ? lu.slice() : connus(l);
+      S.lundi = l; partiel = !lu; sur = lu ? null : avant;   /* semaine vraiment lue : sans réseau, on reste sur la bonne journée */
+    }
+    if (!S.jour || !memeJour(new Date(S.jour), d)) S.papY = null;   /* le même jour : elle retrouve l'heure où elle était */
+    S.jour = d; S.onglet = "ag"; moisVu = null; entre = ""; rendu();
+    const v = E.querySelector(".vue.on"); if (v) v.scrollTop = 0;
+    if (change) recharge(true);
   };
   window.__agLu = l => AVANCE.get(+l);
   window.__agMois = () => leMois();

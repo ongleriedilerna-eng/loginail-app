@@ -114,7 +114,7 @@ html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54p
   const aj0 = window.__agAjuste; if (aj0) window.__agAjuste = p => { aj0(p); arrange(p); };
 
   /* ---------- P-12 : en arrivant sur un autre jour, on se place sur son 1er rendez-vous (ou l'ouverture) ; aujourd'hui, juste avant maintenant ---------- */
-  const place = p => {
+  const place = (p, direct) => {
     const n = p.querySelector(".v-now"), prs = [...p.querySelectorAll(":scope>.pr:not(.barre)")].filter(x => x.offsetParent);
     let y;
     if (n && memeJour(S.jour, new Date())) y = n.offsetTop - 90;
@@ -124,7 +124,7 @@ html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54p
     y = Math.max(0, Math.min(Math.round(y), p.scrollHeight - p.clientHeight));
     if (Math.abs(p.scrollTop - y) < 4) return;
     S.papY = y;
-    if (doux.matches || !p.scrollTo) p.scrollTop = y; else p.scrollTo({ top: y, behavior: "smooth" });
+    if (direct || doux.matches || !p.scrollTo) p.scrollTop = y; else p.scrollTo({ top: y, behavior: "smooth" });
   };
 
   /* ---------- P-10 / D351 (20/12, Marie : « la pause et les jours fermés se ressemblent trop » ; « fermé en grille unie… on comprend
@@ -251,11 +251,11 @@ html body #E#E .av-pz,html body #E#E .av-pz.pz-tenu{background:repeating-linear-
   rendu = function () {
     const out = r0.apply(this, arguments);
     try {
-      const k = [S.onglet, modeAg(), S.jour ? new Date(S.jour).toDateString() : ""].join("|"), change = k !== cle, autreJour = !!cle && cle.split("|")[2] !== k.split("|")[2] && S.onglet === "ag" && modeAg() === "jour"; cle = k;
+      const k = [S.onglet, modeAg(), S.jour ? new Date(S.jour).toDateString() : ""].join("|"), change = k !== cle, autreJour = !!cle && cle.split("|")[2] !== k.split("|")[2] && S.onglet === "ag" && modeAg() === "jour", arrive = !cle.startsWith("ag|"); cle = k;
       /* P-04 : changement de jour, de vue ou d'onglet → le haut revient */
       if (change) E.querySelectorAll('.vue[data-p="ag"].v9-replie').forEach(v => v.classList.remove("v9-replie"));
       const p = E.querySelector('.vue.on[data-p="ag"] .pap');
-      if (p) { arrange(p); if (autreJour && window.__jgHeure == null) place(p); }   /* 12/12 : au glissé, jour-glisse.js garde la même heure */
+      if (p) { arrange(p); if (autreJour && window.__jgHeure == null) place(p, arrive); }   /* 24/12 : en venant d'un autre onglet, déjà à la bonne heure (rien ne défile tout seul) */   /* 12/12 : au glissé, jour-glisse.js garde la même heure */
       mois();
     } catch (e) { console.warn(e); }
     return out;
@@ -283,8 +283,8 @@ html body #E#E .av-pz,html body #E#E .av-pz.pz-tenu{background:repeating-linear-
       bs.forEach(b => { b.style.removeProperty("height"); const x = b.querySelector("b"); if (x) { x.style.removeProperty("width"); x.style.removeProperty("height"); x.style.removeProperty("font-size"); } });
       const lignes = Math.ceil(bs.length / 7), h0 = bs[0].offsetHeight, haut = bs[0].getBoundingClientRect().top;
       const ong = E.querySelector(".ong"), fab = E.querySelector(".v-fab:not([hidden])");
-      const rE = E.getBoundingClientRect(), hautBarre = ong && (ong.offsetParent === E ? rE.top + ong.offsetTop * (rE.height / (E.offsetHeight || 1) || 1) : ong.getBoundingClientRect().top);   /* 22/12 : la place fixe de la barre, pas sa taille quand elle grossit sous le doigt */
-      const bas = Math.min(ong ? hautBarre : innerHeight, fab && fab.offsetParent ? fab.getBoundingClientRect().top : innerHeight) - 6;
+      const rE = E.getBoundingClientRect(), fixe = x => x.offsetParent === E ? rE.top + x.offsetTop * (rE.height / (E.offsetHeight || 1) || 1) : x.getBoundingClientRect().top, hautBarre = ong && fixe(ong);   /* 22/12 : la place fixe de la barre, pas sa taille quand elle grossit sous le doigt */
+      const bas = Math.min(ong ? hautBarre : innerHeight, fab && fab.offsetParent ? fixe(fab) : innerHeight) - 6;   /* 24/12 : le rond « + » aussi : il grossit en arrivant, et les cases du mois changeaient de hauteur (petit iPhone) */
       const ech = E.getBoundingClientRect().height / (E.offsetHeight || 1) || 1;
       const h = Math.floor((bas - haut) / ech / lignes - 4);   /* 4 = l'écart entre deux lignes */
       if (!(h < h0) || h < 30) return;

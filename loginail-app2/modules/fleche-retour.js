@@ -45,6 +45,7 @@ html body #E#E#E .feuille .fc>.fe-x.rf-ret:active{transform:scale(.92);transitio
   let PILE = [], ICI = null, RET = false, AVANCE = 0, DOIGT = false;   /* ICI = la fenêtre à l'écran : { sig, appel, noeuds, cls, y } */
   const genre = () => [...E.classList].filter(c => /^(v9-|fe-|md-|c1-)/.test(c)).sort().join(" ");   /* la sorte de fenêtre (verre, page, bas) : une marque posée sur #E */
   const vide = () => { PILE = []; ICI = null; };
+  window.__rfOublie = vide;   /* 24/12 : à appeler juste avant ouvre() quand la fenêtre d'avant est FINIE (clientes enregistrées) : la nouvelle la remplace, ‹ n'y ramène pas */
   window.__rfPile = () => ({ pile: PILE.map(p => p.sig + (p.appel ? " [" + p.appel.k + "]" : "")), ici: ICI && ICI.sig });   /* (pour les essais) */
   function regarde() {
     if (!ouvert()) { vide(); return; }
