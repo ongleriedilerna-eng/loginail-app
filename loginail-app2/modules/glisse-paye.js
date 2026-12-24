@@ -1,11 +1,11 @@
 /* ===== 16/12 (Marie : « si je glisse le "à récupérer 30 €", faut que ça me mette c'est payé. Faut le bouton c'est payé, mais faut que si je glisse, ça marche aussi ») =====
    Une somme à récupérer se règle aussi EN GLISSANT, comme un mail qu'on glisse dans l'iPhone :
-   - le rendez-vous ouvert : « 💸 À récupérer : 30 € · C'est payé » (.dt-ban) et la ligne du bas « À récupérer aussi » (.dt-bas) ;
+   - le rendez-vous ouvert : « À récupérer : 30 € · C'est payé » (.dt-ban) et la ligne du bas « À récupérer aussi » (.dt-bas) ;
    - la fiche de la cliente : « À récupérer : 30 € · Payé » (.dt-l).
 
    20/12 (Marie : « il faut revoir quand ça glisse, c'est pas assez Apple ») : le geste refait comme Mail sur l'iPhone.
-   - Vert d'Apple (#34C759), plus celui de Google.
-   - Petit glissement : la ligne RESTE OUVERTE sur un bouton vert « ✓ Payé » qu'on touche (comme « Lu » dans Mail).
+   - 24/12 (Marie : « le payé, il est vert, il faut qu'on le mette bleu foncé ») : fond bleu nuit, le même que le rond « Supprimer » (glisse-supprimer.js).
+   - Petit glissement : la ligne RESTE OUVERTE sur un bouton bleu nuit « ✓ Payé » qu'on touche (comme « Lu » dans Mail).
      Toucher la ligne, toucher ailleurs ou faire défiler la referme. Un petit coup rapide l'ouvre aussi.
    - Grand glissement (plus de la moitié) : le ✓ « saute » et suit le bord de la ligne = « si tu lâches, c'est fait ».
      On lâche là → la ligne part du côté du pouce, puis c'est exactement comme toucher son bouton (même enregistrement,
@@ -27,7 +27,7 @@
 
   let G = null, OUVERT = null, avaleClic = 0, moiQuiClique = false;
 
-  /* la ligne passe dans une enveloppe (même place, mêmes marges, mêmes arrondis) qui porte le fond vert et son bouton */
+  /* la ligne passe dans une enveloppe (même place, mêmes marges, mêmes arrondis) qui porte le fond bleu nuit et son bouton */
   function etat(row, btn, z) {
     if (row.__gp && row.__gp.w.isConnected) return row.__gp;
     const cs = getComputedStyle(row), w = document.createElement("div");
@@ -48,7 +48,7 @@
     if (OUVERT === s) OUVERT = null;
   }
 
-  /* place la ligne à x (px) et règle le fond vert : le ✓ reste au bord tant qu'on n'a pas dépassé la moitié, puis suit la ligne */
+  /* place la ligne à x (px) et règle le fond : le ✓ reste au bord tant qu'on n'a pas dépassé la moitié, puis suit la ligne */
   function pose(s, x) {
     s.x = x;
     s.row.style.transform = x ? `translate3d(${x}px,0,0)` : "";
@@ -63,6 +63,8 @@
     const k = Math.min(1, a / (B * 0.75));
     s.c.style.transform = `translate3d(${(s.cote < 0 ? -pos : pos).toFixed(1)}px,0,0) scale(${(0.6 + 0.4 * k).toFixed(3)})`;
     s.c.style.opacity = k.toFixed(3);
+    /* 24/12 : le bleu nuit ne se pose que du côté qui s'ouvre (et un peu sous la ligne) : sinon un fin trait foncé se voyait dans les coins de l'autre côté */
+    const cache = Math.max(0, s.l - a - 40).toFixed(1); s.f.style.clipPath = s.cote < 0 ? `inset(0 0 0 ${cache}px)` : `inset(0 ${cache}px 0 0)`;
   }
 
   /* ressort sans rebond (amorti critique, comme Apple), qui part de là où est la ligne et de la vitesse du doigt (px/s) */
@@ -119,7 +121,7 @@
     G = null;
     if (!t || !t.closest) return;
     if (OUVERT && (!OUVERT.w.isConnected || !OUVERT.w.contains(t))) { if (OUVERT.w.isConnected) ferme(OUVERT); else OUVERT = null; }
-    if (t.closest(".gp-f") || t.closest("input,textarea,select")) return;   /* le bouton vert garde son toucher */
+    if (t.closest(".gp-f") || t.closest("input,textarea,select")) return;   /* le bouton « Payé » garde son toucher */
     const row = t.closest(LIGNES); if (!row || !E.contains(row)) return;
     const btn = row.querySelector(BOUTON); if (!btn || btn.disabled) return;
     const s0 = row.__gp && row.__gp.w.isConnected ? row.__gp : null, z = zoomDe(), r = E.getBoundingClientRect();
@@ -187,8 +189,8 @@
   const st = document.createElement("style"); st.id = "glisse-paye-css";
   st.textContent = `#E .gp-w{position:relative;overflow:hidden;isolation:isolate}
 #E .gp-w>:not(.gp-f){position:relative;z-index:1}
-#E .gp-f{position:absolute;inset:0;display:block;width:100%;margin:0;padding:0;border:0;border-radius:0;background:#34C759;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#E .gp-f:active{background:#2DB14F}
+#E .gp-f{position:absolute;inset:0;display:block;width:100%;margin:0;padding:0;border:0;border-radius:0;background:var(--n9-nuit,#1C2B4B);color:#fff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#E .gp-f:active{background:color-mix(in srgb,var(--n9-nuit,#1C2B4B) 86%,#fff)}
 #E .gp-c{position:absolute;top:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transform-origin:center;will-change:transform}
 #E .gp-f.droite .gp-c{left:auto;right:0}
 #E .gp-c b{font-weight:600;font-size:13px;letter-spacing:.01em;line-height:1}

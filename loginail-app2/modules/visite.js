@@ -359,7 +359,7 @@ html.tour-vrai .c1-bulle{display:none!important}   /* la bulle « couleur de ton
 #E .vis .vz-d1 .vz-dg{opacity:1}
 #E .vis .vz-d2 .vz-dg1{transform:translate(-24px,22px)}#E .vis .vz-d2 .vz-dg2{transform:translate(24px,-22px)}
 /* la vraie barre rapetisse quand une page défile juste après un toucher (apple.js, « bas-petit ») : pas celle du tour, qui garde sa taille et n'a pas de contour */
-html body #E.bas-petit:not(.fe) .vis nav.ong.o1.o1{transform:none!important}
+html body #E.bas-petit .vis nav.ong.o1.o1{transform:none!important}
 html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transparent!important}
 @media (max-height:640px){#E .vis-bas{margin-top:8px}#E .vis-suiv{height:40px;min-width:104px;font-size:15px}
   #E .vis [data-e="e-notes"] .vz-fid{display:none}   /* petit iPhone : la bulle a maintenant son bouton, la fiche s'arrête à « Sa vie » */

@@ -670,6 +670,15 @@
     const fin = e => { if (x0 == null || e.pointerId !== pid) return; const d = dx, h = hor; x0 = null; if (!h) return;
       glisse = Date.now(); versSemaine(d < -50 ? 1 : d > 50 ? -1 : 0); };
     E.addEventListener("pointerup", fin, true); E.addEventListener("pointercancel", fin, true); }
+  /* 24/12 : ordinateur, deux doigts de côté sur le pavé tactile = changer de semaine (un seul pas par geste, l'élan qui suit ne compte pas) */
+  { let W = null, t = 0;
+    E.addEventListener("wheel", e => {
+      if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.2 || !ouverte() || !e.target.closest || !e.target.closest(".fc .md .md-liste") || E.querySelector(".md.menu-on")) return;
+      e.preventDefault(); if (!W) { glFini(); W = { x: 0, fait: false }; }
+      clearTimeout(t); t = setTimeout(() => { const w = W; W = null; if (w && !w.fait && ouverte()) versSemaine(Math.abs(w.x) < 45 ? 0 : Math.sign(w.x)); }, W.fait ? 160 : 320);
+      if (W.fait) return; W.x += e.deltaX; const s = Math.sign(W.x), sg = z(".md-sg"), bord = (s < 0 && D.wk <= premiere()) || (s > 0 && D.wk >= derniere());
+      if (sg) { sg.style.transition = "none"; sg.style.transform = `translateX(${-W.x * (bord ? .3 : 1)}px)`; }
+      if (Math.abs(W.x) > 70) { W.fait = true; versSemaine(s); } }, { passive: false }); }
   let glisse = 0;   /* après un glisser, le « clic » qui suit ne choisit pas une heure */
   /* 14/12 (Marie : « quand j'ouvre Partager mes dispos, si je glisse le pouce à droite, ça referme ») : sur la PAGE, glisser vers la droite
      la referme de partout (pas seulement depuis le bord gauche) : en haut, sur la barre du bas, et sur le calendrier quand il n'y a rien avant
@@ -1492,7 +1501,10 @@ html body #E#E#E .md.page .md-noter{grid-column:2}
     }, true);
     document.addEventListener("pointermove", e => {
       if (!G || e.pointerId !== G.id) return;
-      const dy = e.clientY - G.y0;
+      const dy = e.clientY - G.y0, dx = e.clientX - G.x0;
+      /* 24/12 (Marie : « j'arrive pas à swiper ma semaine ») : un doigt posé un instant sur la pause (qu'on ne voit pas) la prenait, la semaine ne bougeait plus.
+         La pause ne va que de haut en bas : si le doigt part de côté, on la rend et c'est la semaine qui glisse. */
+      if (G.on && !G.bouge && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy) * 1.2) { lache(null, true); return; }
       if (!G.on) { if (Math.hypot(e.clientX - G.x0, dy) > BOUGE) { clearTimeout(G.tm); G = null; } return; }
       e.preventDefault(); e.stopPropagation();
       if (!G.bouge && Math.abs(dy) < 4) return; G.bouge = true;

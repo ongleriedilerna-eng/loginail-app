@@ -291,8 +291,10 @@
   document.addEventListener("pointermove", e => {
     if (!G || e.pointerId !== G.id) return;
     const dx = e.clientX - G.x0, dy = e.clientY - G.y0;
+    /* 24/12 (Marie : « j'arrive pas à swiper ma semaine ») : tenue puis partie de côté = elle change de semaine, la pause (de haut en bas seulement) reste où elle est */
+    if (G.on && !G.bouge && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy) * 1.2) return lache(null);
     if (!G.on) { if (Math.hypot(dx, dy) > BOUGE_AVANT) oublie(); return; }   /* parti avant 0,4 s : défilement ou semaine qui glisse */
-    e.preventDefault(); e.stopPropagation(); G.bouge = true;
+    e.preventDefault(); e.stopPropagation(); if (!G.bouge && Math.abs(dy) < 4) return; G.bouge = true;
     let t = minA(G.P, G.y1 + dy);
     if (t < G.lo) t = G.lo + caou(t - G.lo); else if (t > G.hi) t = G.hi + caou(t - G.hi);
     const top0 = G.P[0][0], y = yDe(G.P, t); G.b.style.top = (y - top0) + "px"; G.b.style.height = Math.max(8, yDe(G.P, t + G.z) - y) + "px";

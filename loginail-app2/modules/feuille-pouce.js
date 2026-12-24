@@ -40,7 +40,11 @@
       pose(x); anim = requestAnimationFrame(pas); };
     anim = requestAnimationFrame(pas); };
   /* sortie au pouce : la fenêtre quitte l'écran, PUIS on ferme (ou on revient à la fenêtre d'avant) */
+  /* 24/12 (Marie : « quand je ferme Nouveau rendez-vous, le clavier il suit pas, il suit plus tard ») : le clavier ne se rangeait
+     qu'une fois la fenêtre sortie de l'écran. Maintenant il descend AVEC elle, dès que le pouce la lâche pour fermer. */
+  const rangeClavier = () => { const f = F(); if (!f) return; const a = document.activeElement; if (a && a !== document.body && (f.contains(a) || (a.tabIndex === -1 && /^(INPUT|TEXTAREA)$/.test(a.tagName) && E.contains(a))) && a.blur) a.blur();   /* ou la case cachée qui tient le clavier pendant qu'elle arrive (nouveau-rdv.js, poseCurseur) */ };
   const part = vit => {
+    rangeClavier();
     const fin = () => { sort = true; window.__fermeDoigt = true;
       try { if (typeof fermeOuRetour === "function") fermeOuRetour(); else E.classList.remove("fe"); }
       finally { setTimeout(() => { window.__fermeDoigt = false; }); }
@@ -86,7 +90,10 @@
     if (!ouverte() || !f || !t || !f.contains(t) || sort) return;
     if (anim) { prend(); G = { x: cx, y: cy, e: hautE(), on: true, base: cy - y, y0: y, h: [], t }; return; }   /* on la rattrape en plein vol */
     if (aSonGeste(t, f)) return;
-    G = { x: cx, y: cy, e: hautE(), t0: performance.now(), on: false, h: [], t }; };
+    /* 24/12 (Marie : « je glisse pour voir les prochains rendez-vous, des fois ça me ferme la page ») : sur une rangée qui défile de côté, le pouce qui part
+       de côté descend toujours un peu (il tourne autour de la main) : la fenêtre ne suit que s'il va franchement vers le bas (gestes-iphone.js, __rangeeDeCote) */
+    const rg = window.__rangeeDeCote && window.__rangeeDeCote(t);
+    G = { x: cx, y: cy, e: hautE(), t0: performance.now(), on: false, h: [], t, rangee: !!(rg && rg.petite) }; };
   const bouge = (cx, cy, e) => { if (!G) return; cy -= hautE() - G.e; const dx = cx - G.x, dy = cy - G.y, f = F();
     if (!f || !ouverte() || (!G.on && window.__mdPauseTenue)) { G = null; return; }   /* la pause tenue dans Partager mes dispos : c'est elle qui bouge (à la souris aussi) */
     /* 20/12 soir (Marie : « il glisse que quand je suis à droite ») : tenu de la main droite, le pouce posé à GAUCHE descend en arc, en biais.
@@ -94,18 +101,19 @@
        droit, marchait. Maintenant elle suit tout geste qui DESCEND, jusqu'à 60° de biais (comme les fenêtres de l'iPhone) ; un vrai glissé
        de côté (interrupteur, liste qui défile de côté) reste à lui.
        Et sur l'iPhone, Safari décide au tout premier mouvement si c'est lui qui fait défiler : dès que le pouce part vers le bas, on le garde. */
-    const descend = dy > 0 && Math.abs(dx) <= (surDispos(G.t) ? dy / 1.2 : dy * 1.75);
+    const descend = dy > 0 && Math.abs(dx) <= (G.rangee || surDispos(G.t) ? dy / 1.2 : dy * 1.75);
     if (!G.on) { if (Math.hypot(dx, dy) < 8) { if (descend && dy >= 4 && e.cancelable && !defile(f, G.t)) e.preventDefault(); return; }
       if (e.defaultPrevented || !descend || defile(f, G.t)) { G = null; return; }   /* de côté, vers le haut, ou la fenêtre défile : on la laisse */
       if (G.t.matches && G.t.matches("input,textarea") && G.t === document.activeElement) { G = null; return; }   /* à la souris, appuyer dans la case l'a rendue active : on sélectionne le texte, on ne tire pas */
       prend(); G.on = true; G.base = G.y - y; G.y0 = y; G.h.push([G.t0, y]); }   /* 23/12 : l'élan se compte dès que le pouce se pose (un lancer très court ne donne que 2 ou 3 images) */   /* elle reste sous le point où le pouce l'a prise */
     if (e.cancelable) e.preventDefault(); e.stopPropagation();
-    const d = cy - G.base; pose(d >= 0 ? d : -elastique(-d, H()));
+    G.dx = Math.abs(dx); const d = cy - G.base; pose(d >= 0 ? d : -elastique(-d, H()));
     const t = performance.now(); G.h.push([t, y]); while (G.h.length > 2 && t - G.h[0][0] > 100) G.h.shift(); };
   const lache = () => { const g = G; G = null; if (!g || !g.on) return; avale = Date.now();
     const t = performance.now(); let h = g.h.filter(p => t - p[0] < 100); if (h.length === 1) h = g.h.slice(-2);   /* pouce resté immobile avant de lâcher = pas d'élan : elle reste où on décide */
     const vit = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / Math.max(1, h[h.length - 1][0] - h[0][0]) * 1000 : 0;
     const R = window.__feuilleRepos ? window.__feuilleRepos() : null, bas = R ? R.d : 0, tire = R ? Math.max(y - g.y0, y - bas) : y;   /* tirée de combien, depuis là où le pouce l'a prise */
+    if (g.rangee && g.dx > y) { remonte(Math.min(vit, 0), R); return; }   /* 24/12 : parti vers le bas mais fini de côté, sur une rangée : elle voulait faire défiler, la fenêtre reste */
     if (vit > 450 || (tire > Math.min(H() * .3, 140) && vit > -200)) part(vit); else remonte(y < bas ? vit : Math.min(vit, 0), R); };
 
   /* au doigt (iPhone) */

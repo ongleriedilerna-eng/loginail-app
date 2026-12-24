@@ -104,6 +104,8 @@ html.v9 body #E#E .vue[data-p="ag"] .av-b.av-fin{padding-bottom:2px!important}  
 #E .av-b.av-une>.av-h{flex:none}
 #E .av-b.av-une>.av-n{flex:1 1 0;min-width:0;white-space:nowrap}
 html.v9 body #E#E#E .vue[data-p="ag"] .av-b.av-une.av-bas{padding-top:0!important;padding-bottom:0!important;align-items:center!important}   /* case très basse : la ligne au milieu, rien de coupé en bas */
+html.v9 body #E#E#E#E#E .vue[data-p="ag"] .av-g .av-b.av-seul{padding-top:0!important;padding-bottom:0!important;justify-content:center!important}   /* 24/12 */
+html.v9 body #E#E#E#E#E .vue[data-p="ag"] .av-g .av-b>.av-n{overflow-x:clip!important;overflow-y:visible!important}   /* 24/12 : la queue des g, p, y (« Peggy ») n'est plus rognée */
 #E .av-b>.av-p{font-size:8.8px}
 #E .av-b.bloc{background:#E6E0DA}
 #E .av-b.fini{background:var(--v-s2,var(--v-h2,#F8EBED));color:#51474A}
@@ -421,8 +423,8 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       /* la case dit ce qui tient, jamais une ligne coupée en deux : on mesure pour de vrai (chaque ligne a sa taille d'écriture).
          D'abord la pose saute, puis l'heure : il reste toujours le prénom (le détail s'ouvre en touchant la case). */
       const hr = c.querySelector(".av-h"), nm = c.querySelector(".av-n"), nt = nm && nm.querySelector(".av-nt"), p = c.querySelector(".av-p:not(.av-n)");
-      [hr, nm, p].forEach(t => { if (t) { t.style.display = ""; t.style.removeProperty("font-size"); } }); c.classList.remove("av-une", "av-bas");
-      if (p) { p.style.maxHeight = ""; p.style.whiteSpace = "nowrap"; }
+      [hr, nm, p].forEach(t => { if (t) { t.style.display = ""; t.style.removeProperty("font-size"); } }); c.classList.remove("av-une", "av-bas", "av-seul");
+      if (p) { p.textContent = p.dataset.t || (p.dataset.t = p.textContent); p.style.maxHeight = ""; p.style.whiteSpace = "nowrap"; }
       const fond = c.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(c).paddingBottom) || 0) + .5;
       const tient = () => [...c.children].every(t => t.style.display === "none" || t.getBoundingClientRect().bottom <= fond);
       /* 18/12 (Marie : « j'arrive pas à avoir son prénom et son nom quand je suis dans Semaine et dans 3 jours ») : avant, la case gardait
@@ -487,10 +489,15 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       }
       if (serre && nm && !tient() && !c.classList.contains("av-bas")) nm.style.display = "none";   /* 20/12 : une case « heure + prénom » sur une ligne, centrée, reste lisible : on ne cache plus le prénom (avant : « 10:00 » tout seul) */
       /* (règle d'avant, gardée pour les autres cases) raccourcie par la suivante et trop fine pour le prénom entier : la couleur seule (jamais un prénom coupé en deux) */
+      /* 24/12 (Marie : « les trucs coupés, c'est pas normal ») : un rendez-vous de 15 ou 20 min : son prénom au milieu de la case, plus rien de mangé en bas */
+      if (nm && hr && hr.style.display === "none" && c.getBoundingClientRect().height < 18) c.classList.add("av-seul");
       if (p && p.style.display !== "none") {   /* de la place en plus : la pose peut aller à la ligne (sans pousser l'heure de fin hors de la case) */
         const fin = c.classList.contains("av-fin") ? c.querySelector(".av-f").getBoundingClientRect().height : 0;
         const lp = parseFloat(getComputedStyle(p).lineHeight) || lg, lignes = Math.max(1, Math.floor((fond - fin - p.getBoundingClientRect().top) / lp + .01));
         p.style.maxHeight = lignes * lp + "px"; p.style.whiteSpace = lignes > 1 ? "normal" : "nowrap";
+        /* 24/12 : une pose trop large garde ses mots entiers : « Semi » et pas « Semi-re… », « Pose » et pas « Pose a… » */
+        const trop = () => p.scrollWidth > p.clientWidth || p.scrollHeight > p.clientHeight + 1;
+        if (trop()) { const M = p.dataset.t.split(/(?=[\s-])/); while (M.length > 1) { M.pop(); if (/^[\s-]*(de|du|des|et|avec|au|à|en|par|sans|\+|&|-)?$/i.test(M[M.length - 1])) continue; p.textContent = M.join("").trim(); if (!trop()) break; } if (trop()) p.textContent = p.dataset.t; }
       }
       /* 18/12 : plus de rapetissement (egal-planning.js écrit la taille avec !important : il ne marchait déjà plus) ; un mot trop large finit par « … » */
     });
@@ -1088,6 +1095,14 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
   document.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && !e.button) debutG(e.clientX, e.clientY, e.target, e.timeStamp); }, true);
   document.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && e.buttons && G) suitG(e.clientX, e.clientY, e); }, { capture: true, passive: false });
   document.addEventListener("pointerup", e => { if (e.pointerType === "mouse") lacheG(false, e.timeStamp); }, true);
+  /* 24/12 (Marie : « j'arrive pas à swiper ma semaine ») : sur ordinateur, deux doigts de côté sur le pavé tactile font pareil (un pas par geste) */
+  { let W = null, t = 0;
+    document.addEventListener("wheel", e => {
+      if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.2) return;
+      if (!W) { if (!debutG(e.clientX, e.clientY, e.target, e.timeStamp)) return; W = { x: e.clientX, y: e.clientY, d: 0, fait: false }; }
+      e.preventDefault(); clearTimeout(t); const attend = () => { t = setTimeout(() => { const w = W; W = null; if (w && !w.fait) lacheG(Math.abs(w.d) < 45); }, W.fait ? 160 : 320); };
+      if (W.fait) return attend(); W.d += e.deltaX; suitG(W.x - W.d, W.y, e); attend();   /* après le dessin de la semaine d'à côté, qui peut être long */
+      if (G && Math.abs(W.d) > 90) { W.fait = true; lacheG(false, e.timeStamp); } }, { capture: true, passive: false }); }
   /* semaine pas encore relue : une fiche incomplète (sans acompte) ferait encaisser trop */
   addEventListener("click", e => {
     if (partiel && (mode === "semaine" || mode === "mois") && S.onglet === "ag" && e.target.closest && e.target.closest('.vue.on[data-p="ag"] [data-rdv]')) { e.stopPropagation(); e.preventDefault(); dit(mode === "mois" ? "Un instant, la journée arrive…" : "Un instant, la semaine arrive…"); }
