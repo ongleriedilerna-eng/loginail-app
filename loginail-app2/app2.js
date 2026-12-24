@@ -1312,7 +1312,8 @@ const reglesPhoto = rs => { let t = ""; for (const r of rs) {
     else if (r.type === 4 || r.type === 12) { const i = reglesPhoto(r.cssRules); if (i) t += (r.type === 4 ? "@media " + r.media.mediaText : "@supports " + r.conditionText) + "{" + i + "}\n"; }
     else if (r.type !== 7) t += r.cssText + "\n"; }   /* 7 = animations : coupées sur la photo */
   return t; };
-function gardePhoto() { try { if (!S.user || !S.pret || S.onglet !== "acc" || E.classList.contains("fe") || E.classList.contains("photo") || !E.querySelector(".ong") || document.querySelector(".pont")) return;
+/* 24/12 : jamais pendant la visite « la caméra » (visite-camera.js) : l'écran y est rapetissé et décalé, il se rouvrait comme ça la fois d'après. La photo d'avant reste. */
+function gardePhoto() { try { if (document.querySelector(".sc-haut")) return; if (!S.user || !S.pret || S.onglet !== "acc" || E.classList.contains("fe") || E.classList.contains("photo") || !E.querySelector(".ong") || document.querySelector(".pont")) return;
     const css = [...document.querySelectorAll("style")].filter(s => !s.hasAttribute("data-fixe") && s.id !== "photo-css" && !s.closest("#E") && s.sheet)
       .map(s => { try { return reglesPhoto(s.sheet.cssRules); } catch (e) { return s.textContent; } }).join("\n");
     const c = E.cloneNode(true); c.querySelectorAll(".vue:not(.on),.feuille .fc,.toast").forEach(x => { x.innerHTML = ""; }); c.querySelectorAll(".pont,.voile.on").forEach(x => x.classList.contains("voile") ? x.classList.remove("on") : x.remove());

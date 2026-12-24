@@ -154,5 +154,9 @@ html.sc-on:not(.plein) .tel{overflow:clip;overflow-clip-margin:content-box}   /*
       v.rendue = true; document.documentElement.classList.remove("tour-vrai"); if (auBout === true && v.note) v.note(); try { rendu(); } catch (e) {}
       tard(260, () => { const s = sel(".vue.on"); if (s) s.scrollTop = 0; vers({ fx: 0, fy: 0, fw: W(), fh: H(), r: 0, s: 1, x: 0, y: 0 }, .5); tard(RM() ? 30 : 620, fin); }); })); }
 
+  /* elle quitte l'appli au milieu de la visite : la vue de son Planning gardée dans le téléphone (agenda-vues.js) est la sienne, pas celle qu'on lui montrait */
+  const quitte = () => { if (V && M0 != null) try { localStorage.setItem("loginail-agenda-vue", M0); } catch (e) {} };
+  addEventListener("pagehide", quitte); document.addEventListener("visibilitychange", () => { if (document.hidden) quitte(); });
+
   window.__visiteCamera = { ouvre, ferme, ouverte: () => !!V && !V.rendue, etat: () => V && { n: V.n, l: V.l.length, fini: !!V.fini } };
 })();
