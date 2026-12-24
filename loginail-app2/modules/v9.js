@@ -545,7 +545,7 @@ html.v9 body #E .pro-carte.v9-plus.pcc .pro-b:active{transform:scale(.97)!import
     const b = e.target.closest && e.target.closest("[data-v9]"); if (!b || !E.contains(b)) return;
     const k = b.dataset.v9;
     if (k === "avis") { ouvre(`<h3>Demande des avis Google</h3><div class="avg v9-avis">${AVIS}</div>`); return; }
-    if (k === "demain") { const d = new Date(b.dataset.d), L = lundiDe(d); S.jour = d; S.onglet = "ag"; if (+L !== +S.lundi) { S.lundi = L; chargeSemaine().then(() => rendu()).catch(console.warn); } rendu(); const v = E.querySelector(".vue.on"); if (v) v.scrollTop = 0; return; }
+    if (k === "demain") { __agOuvre(b.dataset.d); return; }
     if (k === "dispos") { menuDispos(b); return; }
   }, true);
 
