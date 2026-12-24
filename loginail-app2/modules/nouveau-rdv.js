@@ -739,6 +739,10 @@
     corps.innerHTML = h; entete(); V.anime = false;
     if (deja.size) corps.querySelectorAll(".nr-ap").forEach(x => { if (deja.has(x.className)) x.style.animation = "none"; });
     nr.querySelector(".nr-bas").innerHTML = bas();
+    /* 24/12 (Marie : « quand est-ce qu'on l'enlève ? ») : ouverte par le +, tant qu'elle n'a pas choisi de cliente, « En noter plusieurs d'un coup »
+       collée sous le bouton (visible sans descendre, même dans Safari), mène à « Écrire mes rendez-vous ». 30 jours sans s'en servir : la ligne s'en va toute seule (rdv-lignes.js). */
+    if (V.depart === "plus" && !V.cli && !V.perso && window.rdvLignes && window.rdvLignes.proposee && window.rdvLignes.proposee())
+      nr.querySelector(".nr-bas").insertAdjacentHTML("beforeend", `<button type="button" class="nr-plusieurs" data-plusieurs><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>En noter plusieurs d’un coup</button>`);
     const no = nr.querySelector(".nr-note"); if (no) { no.hidden = !V.note; no.textContent = V.note; }
     if (sc) sc.scrollTop = haut;
     if (focus) { const i = nr.querySelector("#nr-cli"); if (i) { i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) {} } }
@@ -1666,6 +1670,11 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 @media (max-width:359px){#E .nr-p1-d{grid-template-columns:repeat(3,minmax(0,1fr))}#E .nr-p1-2{width:100%}}
 #E .nr-vide{font-size:13px;color:var(--n9-gris,#7A8699);padding:6px 2px}#E .nr-vide.c{text-align:center;padding:20px 4px}
 #E .nr-bas{position:sticky;bottom:0;z-index:5;margin:6px -16px 0;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 18px);background:linear-gradient(color-mix(in srgb,var(--n9-fond,#F8FBFE) 0%,transparent),var(--n9-fond,#F8FBFE) 30%)}
+#E .nr-plusieurs{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin:6px 0 -10px;padding:0 12px;border:0;background:none;color:var(--n9-nuit,#1C2B4B);font-weight:500;font-size:16px;line-height:1.25;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:transform .14s cubic-bezier(.23,1,.32,1),opacity .14s}
+#E .nr-bas:has(.nr-plusieurs){background:linear-gradient(color-mix(in srgb,var(--n9-fond,#F8FBFE) 0%,transparent),var(--n9-fond,#F8FBFE) 11px)}
+#E .nr-plusieurs svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#E .nr-plusieurs:active{transform:scale(.97);opacity:.65}
+#E .nr:has(#nr-cli:not(:placeholder-shown)) .nr-plusieurs{visibility:hidden}
 #E .nr-noter{display:block;width:100%;min-height:56px;border-radius:999px;background:var(--n9-nuit,#1C2B4B)!important;color:#fff!important;font-weight:500;font-size:15.5px;padding:6px 18px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 24px -10px rgba(28,43,75,.45)}
 #E .nr-noter small{display:block;font-weight:400;font-size:12.5px;color:rgba(255,255,255,.78);white-space:normal;line-height:1.3}
 #E .nr-noter.attend{background:color-mix(in srgb,var(--n9-nuit,#1C2B4B) 22%,#fff)!important;box-shadow:none}
