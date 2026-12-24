@@ -117,7 +117,7 @@
       return t.innerHTML;
     } catch (e) { console.error(e); return h; }
   };
-  new MutationObserver(() => { if (deplie && typeof S === "object" && S && S.onglet && S.onglet !== "si") deplie = false; if (typeof planifie === "function") planifie(); try { bande.demande(); } catch (e) {} }).observe(document.getElementById("E") || document.body, { childList: true, subtree: true });
+  new MutationObserver(() => { if (deplie && typeof S === "object" && S && S.onglet && S.onglet !== "si") { deplie = false; rend(); } if (typeof planifie === "function") planifie(); try { bande.demande(); } catch (e) {} }).observe(document.getElementById("E") || document.body, { childList: true, subtree: true });
   /* ---------- 21/12 (Marie : « ça met du temps à s'afficher dans Choisir mon look, Mon look 2, Mon look 3 ») : la rangée RESTE ----------
      Avant : chaque fois que Mon site se redessinait (retour sur l'onglet, un look posé, un nom changé…), la rangée était refaite de zéro, et ses petits
      sites (un vrai site chargé par case, 1 à 3 s chacun sur un iPhone) repartaient tous du début, un par un.
@@ -231,6 +231,7 @@ html body #E#E .cl-dep:is(:active,.bd-pop){opacity:.6!important}
 .cl-t .im .viv{position:absolute;left:0;top:0;width:393px;border:0;transform-origin:0 0;opacity:0;transition:opacity .45s ease;pointer-events:none;background:#fff;z-index:0}
 .cl-t .im .viv.vu{opacity:1}
 .cl-t .im .viv.fige{transition:opacity .2s ease}
+.cl-t .im .viv.plat{width:100%;height:100%;object-fit:cover;object-position:center top}
 body>.cl-gen{position:fixed}
 .cl-gen{position:absolute;left:0;top:0;width:393px;height:770px;border:0;opacity:0;pointer-events:none;z-index:-1}
 .cl-t .ok,.cl-t .fete,.cl-t .cl-sn{z-index:2;transform:translateZ(0)}
@@ -350,7 +351,7 @@ body>.cl-gen{position:fixed}
     const fen = { voile, f, fermer(apres) { if (ferme) return; ferme = true; voile.style.pointerEvents = "none"; if (opts.fin) opts.fin(); va(H(), fen._v || 0, () => { cache(); if (apres) apres(); }); }, get ferme() { return ferme; } };
     if (moins.matches) { f.style.opacity = 0; f.style.transform = "none"; requestAnimationFrame(() => { f.style.transition = "opacity .2s"; f.style.opacity = 1; voile.style.background = "rgba(20,16,18,.4)"; }); }
     else { met(H()); requestAnimationFrame(() => { if (!ferme) va(0); }); }
-    voile.addEventListener("click", e => { if (e.target === voile) fen.fermer(); }, sig);
+    const ne = performance.now(); voile.addEventListener("click", e => { if (e.target === voile && performance.now() - ne > 450) fen.fermer(); }, sig);   /* 25/12 : deux appuis rapides sur un look : le 2e ne referme pas la fenêtre qui monte */
     const x = f.querySelector(".cl-fx"); if (x) x.addEventListener("click", () => fen.fermer(), sig);
     /* tirer vers le bas (gestures : le doigt garde sa prise, 10 px avant de décider, élastique vers le haut) */
     const zone = opts.tire ? f.querySelector(opts.tire) : f; let g = null;
@@ -592,9 +593,53 @@ body>.cl-gen{position:fixed}
   const pres = (b, R) => b.sorte === "sur" || (window.__svRang && window.__svRang(b.k) <= 5) || (R[b.k] !== undefined && R[b.k] < 15);
   /* à combien de cases du milieu de l'écran est chaque look de la rangée : celui qu'elle a sous les yeux d'abord */
   const rangs = () => { const R = {}; document.querySelectorAll(".cl-look .cl-t").forEach(t => { const r = t.getBoundingClientRect(); if (r.width) R[cleT2(t)] = Math.abs(r.left + r.width / 2 - innerWidth / 2) / 80; }); return R; };
+  /* ---------- 25/12 (Marie : « Choisir mon look, quand je clique dessus ça met du temps ; j'ai cliqué vite deux trois fois, ça m'a refait charger l'appli ») : des PHOTOS PLATES ----------
+     Mesuré : rangée FERMÉE, jusqu'à 15 cases portaient chacune une page web entière (3 000 éléments, 200 animations en pause), plus son site chargé en cachette :
+     l'appui attendait 0,6 s et plus, et l'iPhone finissait par couper la page. Maintenant chaque look figé (html) est photographié UNE fois (« plat », un JPEG
+     d'environ 50 Ko, gardé avec lui) et la case ne montre que cette photo. La page figée ne sert plus dans la rangée que si la photo n'a pas pu se faire.
+     Pièges : Safari dessine parfois la page sans ses images les premières fois → on redessine, et on compare avec la même page SANS images ; les grandes images
+     sont réduites avant (« Citron chrome », 17 charms : 7 Mo d'un coup, Safari refusait la page ; 200 points par charm suffisent) ; Safari pose les ombres (box-shadow) à côté, en gris → enlevées, elles ne se voient pas à cette taille. */
+  const P_L = 393, P_K = .75; let platEnCours = false;
+  const attends = ms => new Promise(ok => setTimeout(ok, ms));
+  const enDonnees = b => new Promise((ok, non) => { const l = new FileReader(); l.onload = () => ok(l.result); l.onerror = non; l.readAsDataURL(b); });
+  const cherche = async u => { const q = await fetch(u); if (!q.ok) throw new Error(q.status + " " + u); return q.blob(); };
+  const reduite = async (u, max) => { const b = await cherche(u); if (!/^image\/(png|jpe?g|webp)/.test(b.type)) return enDonnees(b);
+    const o = URL.createObjectURL(b); try { const i = new Image(); i.src = o; await i.decode(); const k = max / Math.max(i.naturalWidth, i.naturalHeight); if (k >= 1) return enDonnees(b);
+      const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k)); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height);
+      return c.toDataURL(b.type === "image/jpeg" ? "image/jpeg" : "image/png", .85); } finally { URL.revokeObjectURL(o); } };
+  const photographie = async (html, H) => {
+    const D = new DOMParser().parseFromString(html, "text/html"), ici = (D.querySelector("base") || {}).href || SITE, faits = new Map();
+    const une = (u, max) => { const k = new URL(u, ici).href; if (!faits.has(k)) faits.set(k, max ? reduite(k, max).catch(() => cherche(k).then(enDonnees)) : cherche(k).then(enDonnees)); return faits.get(k); };
+    const css = async t => { const us = [...new Set([...t.matchAll(/url\((['"]?)(?!data:|#)([^'")]+)\1\)/g)].map(m => m[2]))]; for (const u of us) t = t.split(u).join(await une(u)); return t; };
+    for (const x of D.querySelectorAll("style")) x.textContent = await css(x.textContent);
+    for (const x of D.querySelectorAll("[style]")) { const t = x.getAttribute("style"); if (/url\(/.test(t)) x.setAttribute("style", await css(t)); }
+    for (const x of D.querySelectorAll("img[src]")) { const u = x.getAttribute("src"); if (!u.startsWith("data:")) x.setAttribute("src", await une(u, x.closest(".lgn-sticker") ? 200 : 420)); x.removeAttribute("srcset"); }
+    const plus = D.createElement("style"); plus.textContent = "*,*::before,*::after{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}"; D.head.appendChild(plus);
+    const page = new XMLSerializer().serializeToString(D.documentElement);
+    const dessin = async t => { const i = new Image(); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${P_L}" height="${H}"><foreignObject width="100%" height="100%">${t}</foreignObject></svg>`); await i.decode(); return i; };
+    const toile = (l, h) => { const c = document.createElement("canvas"); c.width = l; c.height = h; return c; };
+    const grain = i => { const c = toile(24, 48), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(i, 0, 0, 24, 48); return g.getImageData(0, 0, 24, 48).data; };
+    const nu = grain(await dessin(page.replace(/data:image\/[^"')&\s]+/g, "data:,"))), im = await dessin(page);
+    for (let n = 0; n < 5; n++) { await attends(n ? 200 : 60); const a = grain(im); let d = 0; for (let k = 0; k < a.length; k++) d += Math.abs(a[k] - nu[k]);
+      if (d / a.length < 4 || n < 1) continue;   /* pas encore d'image dedans */
+      await attends(120); const c = toile(Math.round(P_L * P_K), Math.round(H * P_K)), g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      return c.toDataURL("image/jpeg", .86); }
+    return ""; };
+  /* une photo à la fois, quand elle ne touche à rien ; true = il y en avait une à faire */
+  const photoSuivante = R => { if (platEnCours) return true; const q = QUI() + "|", H = Math.round(B_H * P_L / B_W);
+    const k = Object.keys(R).sort((a, b) => R[a] - R[b]).find(x => { const e = images.get(q + x); return e && e.html && !e.plat && !e.platRate && R[x] < 15; }); if (!k) return false;
+    const e = images.get(q + k); platEnCours = true;
+    photographie(e.html, H).catch(x => { console.warn("photo du look", k, x); return ""; }).then(p => { platEnCours = false; if (p) e.plat = p; else e.platRate = true;   /* raté : pas gardé dans le téléphone, on réessaie à la prochaine ouverture de l'appli */
+      if (p && images.get(q + k) === e) try { if (base) base.transaction("images", "readwrite").objectStore("images").put(e, q + k); } catch (x) {}
+      planifie(); }); return true; };
   /* l'image gardée, posée dans la case (un cadre sans programme : sandbox) ; la nouvelle passe par-dessus l'ancienne, puis l'ancienne part */
   const poseImage = im => { const t = im.closest(".cl-t"), e = images.get(QUI() + "|" + cleT2(t)); if (!e) return;
-    const vs = [...im.querySelectorAll(":scope > .viv")], der = vs[vs.length - 1]; if (der && der._html === e.html) return;
+    const vs = [...im.querySelectorAll(":scope > .viv")], der = vs[vs.length - 1];
+    if (e.plat) { if (der && der._plat === e.plat) return; const i = new Image(); i.className = "viv fige plat"; i.alt = ""; i.draggable = false; i._plat = e.plat; i.decoding = "async";
+      i.onload = () => { i.classList.add("vu"); setTimeout(() => vs.forEach(x => x.remove()), 350); }; i.src = e.plat; if (der) der.after(i); else im.prepend(i); return; }
+    /* pas encore de photo : la page figée, seulement rangée ouverte et sous ses yeux ; un modèle a déjà la sienne dessous, il attend */
+    const r = im.getBoundingClientRect(); if (!deplie || r.right < 0 || r.left > innerWidth || (t.dataset.cl === "pret" && !e.platRate)) return;
+    if (der && (der._html === e.html || (der._plat && !e.platRate))) return;   /* l'ancienne photo reste le temps que la nouvelle se fasse */
     const k = im.clientWidth / 393; if (!k) return;
     const v = document.createElement("iframe"); v.className = "viv fige"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.title = "Aperçu"; v.setAttribute("sandbox", "allow-same-origin"); v._html = e.html;
     v.style.height = Math.round(im.clientHeight / k) + "px"; v.style.transform = `scale(${k})`;
@@ -640,6 +685,8 @@ body>.cl-gen{position:fixed}
       try { g.cadre.contentWindow.postMessage({ loginail: "look-pause", on: true }, SITEO); } catch (e) {}
       clearTimeout(miniT); miniT = setTimeout(lanceMini, 40); return; }
     if (d.loginail === "look-rate") genRate(); });
+  /* 25/12 : son site préparé pour l'aperçu est le plus lourd : seulement quand elle ne touche plus à rien depuis 1,2 s (sinon il se chargeait pendant qu'elle ouvre ou glisse) ; un look touché avant montre son image tout de suite */
+  const tropTot = calme => { if (calme >= 1200) return false; clearTimeout(miniT); miniT = setTimeout(lanceMini, 1220 - calme); return true; };
   const lanceMini = () => { if (!lue || document.hidden) return;
     /* 1) les images qu'on a : tout de suite, dans toutes les cases qu'on voit */
     document.querySelectorAll('.cl-look .cl-t .im').forEach(im => { const c = im.closest(".cl-t").dataset.cl; if (loin(im)) return im.querySelectorAll(":scope > .viv").forEach(x => x.remove()); if ((c === "sur" || c === "moi" || c === "pret") && visible(im)) poseImage(im); });
@@ -648,16 +695,20 @@ body>.cl-gen{position:fixed}
     if ((gen && gen.b) || ap || modif || doigt || enCharge() || document.querySelector(".ms2-grand")) return;
     /* 22/12 : aussi l'image de SON look (elle seule) quand l'Accueil ou l'écran « Regarde-moi ça. » l'attend (site-a-toi.js) */
     const surMonSite = !!document.querySelector('.vue.on[data-p="si"] .cl-look, #E .sv-attend-tous'), seulement = !surMonSite && !!document.querySelector("#E .sv-attend-sur"); if (!surMonSite && !seulement) { if (gen) genFin(); return; }
-    const calme = performance.now() - dernierGeste; if (calme < 350) { clearTimeout(miniT); miniT = setTimeout(lanceMini, 370 - calme); return; }
+    const calme = performance.now() - dernierGeste; const pause = surMonSite && !deplie && !window.__svBr && document.querySelector('.vue.on[data-p="si"] .cl-look') ? 2500 : 350;   /* 25/12 : rangée fermée, rien de lourd tant qu'elle vient d'arriver : l'appui sur le titre répond tout de suite */
+    if (calme < pause) { clearTimeout(miniT); miniT = setTimeout(lanceMini, pause + 20 - calme); return; }
     if (!window.__svBr && document.querySelector("#E .po-cree.sv-attend-tous")) return;   /* création : son site n'est pas encore rassemblé */
     calcule();
-    const R = rangs(), rang = b => b.sorte === "sur" ? -1 : Math.min(window.__svRang ? window.__svRang(b.k) : 99, R[b.k] === undefined ? 99 : R[b.k]) - (b.sorte === "moi" ? 4 : 0);   /* 24/12 : les siens un peu avant : un modèle a déjà sa photo en attendant, un look à elle n'a rien */
+    const R = rangs(); if (!seulement && !window.__svBr && photoSuivante(R)) return;
+    const rang = b => b.sorte === "sur" ? -1 : Math.min(window.__svRang ? window.__svRang(b.k) : 99, R[b.k] === undefined ? 99 : R[b.k]) - (b.sorte === "moi" ? 4 : 0);   /* 24/12 : les siens un peu avant : un modèle a déjà sa photo en attendant, un look à elle n'a rien */
     besoins.sort((a, b) => rang(a) - rang(b));   /* d'abord ceux qu'elle a sous les yeux */
     const q = QUI() + "|", b = besoins.find(x => { if (seulement ? x.k !== "sur" : !pres(x, R)) return false; const i = images.get(q + x.k); if (i && i.cle === x.cle) return false; const r = rates.get(x.k + "|" + x.cle); return !r || Date.now() - r > 60000; });
-    if (!b) { if (gen) genFin(); return; }
+    if (!b) { if (gen) genFin(); if (deplie && surMonSite && !window.__svBr && !aJour(prep) && !tropTot(calme)) prechauffe(); return; }
     /* la fenêtre de l'aperçu : son site prêt avant qu'elle touche (dès que son look a son image) */
-    if (b.sorte !== "sur" && [...document.querySelectorAll('.cl-t[data-cl="sur"]')].some(visible) && !aJour(prep)) { if (gen) genFin(); if (prep && prep.voile.isConnected && prep.voile.parentNode === ecran()) charge(); else prechauffe(); return; }
+    if (deplie && b.sorte !== "sur" && [...document.querySelectorAll('.cl-t[data-cl="sur"]')].some(visible) && !aJour(prep)) { if (gen) genFin(); if (tropTot(calme)) return; if (prep && prep.voile.isConnected && prep.voile.parentNode === ecran()) charge(); else prechauffe(); return; }
     genLance(b); };
+  /* 25/12 : rangée fermée depuis 4 s = son site préparé en cachette rend sa mémoire (avant, il restait là dans tous les onglets) */
+  let rendT = 0; const rend = () => { clearTimeout(rendT); rendT = setTimeout(() => { if (deplie || ap || modif || grand || !prep || !prep.voile.classList.contains("cache")) return; jette(); }, 4000); };
   const planifie = () => { clearTimeout(miniT); miniT = setTimeout(lanceMini, 300); };
   document.addEventListener("scroll", () => { dernierGeste = performance.now(); planifie(); }, true);
   document.addEventListener("visibilitychange", planifie);
@@ -673,7 +724,7 @@ body>.cl-gen{position:fixed}
     const q = QUI() + "|", iSur = images.get(q + "sur"), iNeuf = images.get(q + (meta.id ? "moi:" + meta.id : meta.pret ? "pret:" + meta.t : "?"));
     if (!ecrit(d)) return;
     /* 21/12 nuit : les images suivent tout de suite (celle de son look d'avant va dans ses looks gardés, celle du look posé devient « sur mon site ») ; elles sont refaites derrière */
-    if (iSur) range(q + "moi:" + ancien.id, { cle: "", html: iSur.html }); if (iNeuf) range(q + "sur", { cle: "", html: iNeuf.html }); else oublie(q + "sur");
+    if (iSur) range(q + "moi:" + ancien.id, { cle: "", html: iSur.html, plat: iSur.plat }); if (iNeuf) range(q + "sur", { cle: "", html: iNeuf.html, plat: iNeuf.plat }); else oublie(q + "sur");
     rafraichitMonSite(); mot(fe ? `Ton site est en mode ${fe.mode} ✓` : "Ton site est à jour ✓");
   };
   const rafraichitMonSite = () => { document.querySelectorAll('.vue[data-p="si"]').forEach(vu => { const y = vu.scrollTop; try { const h = VUES.si(); if (!gardeBloc(vu, h)) vu.innerHTML = h; } catch (e) {} vu.scrollTop = y; }); if (window.__fondHaut) __fondHaut(); redessine();
@@ -817,7 +868,7 @@ body>.cl-gen{position:fixed}
      Maintenant UN seul mouvement : la hauteur de la rangée et le défilement avancent ensemble, à chaque image. Retoucher la flèche en route repart d'où on en est. */
   const courbe = x => { let a = 0, b = 1; for (let i = 0; i < 18; i++) { const m = (a + b) / 2; if (.96 * m * (1 - m) * (1 - m) + m * m * m < x) a = m; else b = m; }   /* cubic-bezier(.32,.72,0,1), la même que la flèche */
     const m = (a + b) / 2; return 2.16 * m * (1 - m) * (1 - m) + 3 * m * m * (1 - m) + m * m * m; };
-  let stopPli = null, descendu = null;   /* descendu : de combien la page est descendue toute seule en ouvrant */
+  let stopPli = null, pliFini = 0, pliDebut = 0, descendu = null;   /* pliFini : 25/12, l'heure où la rangée a fini de bouger */   /* descendu : de combien la page est descendue toute seule en ouvrant */
   const deroule = (dep, pl) => { if (stopPli) stopPli();
     const haut = x => x.getBoundingClientRect().height, z0 = dep.getBoundingClientRect().width / (dep.offsetWidth || 1), z = z0 && Math.abs(z0 - 1) > .01 ? z0 : 1;   /* z : le téléphone est dessiné plus petit sur l'ordinateur */
     const sc = dep.closest(".vue"), h0 = haut(pl) / z, plein = haut(pl.querySelector(".cl-rang")) / z, h1 = deplie ? plein : 0;
@@ -831,7 +882,7 @@ body>.cl-gen{position:fixed}
     const pose = p => { pl.style.gridTemplateRows = (h0 + (h1 - h0) * p) + "px"; if (bouge && !doigt) sc.scrollTop = s0 + bouge * p; };
     const fin = () => { cancelAnimationFrame(raf); if (sc) ["touchstart", "wheel"].forEach(n => sc.removeEventListener(n, lache)); stopPli = null; };
     stopPli = fin; if (sc) ["touchstart", "wheel"].forEach(n => sc.addEventListener(n, lache, { passive: true }));
-    const arrive = () => { pose(1); pl.style.gridTemplateRows = ""; if (manque && !doigt) descendu = { sc, de: s0, fin: sc.scrollTop }; fin(); };
+    const arrive = () => { pliFini = performance.now(); pose(1); pl.style.gridTemplateRows = ""; if (manque && !doigt) descendu = { sc, de: s0, fin: sc.scrollTop }; fin(); };
     /* 25/12 : l'iPhone met parfois 0,1 s à dessiner les photos des looks ; la rangée sautait alors d'un coup à moitié ouverte. Elle n'avance jamais de plus de 25 ms par image (0,2 s rattrapée au plus) */
     let der = 0, reste = 200;
     const pas = t => { if (!t0) t0 = der = t; const perdu = Math.min(reste, Math.max(0, t - der - 25)); reste -= perdu; t0 += perdu; der = t; const p = Math.min(1, (t - t0) / 400);
@@ -843,7 +894,11 @@ body>.cl-gen{position:fixed}
     const t = e.target.closest && e.target.closest("[data-cl]"); if (!t || !t.closest(".cl-look,.cl-voile,.cl-fe,.cl-enl")) return;
     const k = t.dataset.cl; e.preventDefault(); e.stopPropagation();
     if (t.classList.contains("cl-t") && t.closest(".cl-rang")) { if (bande.avale()) return; bande.touche(t); }   /* D392 : il vient au milieu */
-    if (k === "dep") { deplie = !deplie; setTimeout(planifie, 450); t.setAttribute("aria-expanded", deplie); const pl = t.nextElementSibling;
+    if (k === "dep") {
+      /* 25/12 : elle retouche parce qu'elle ne voit encore rien → ces appuis-là ne comptent pas (e.timeStamp = quand son doigt a touché, même si le téléphone était occupé). Avant, le 2e refermait, le 3e rouvrait… */
+      if (stopPli ? performance.now() - pliDebut < 3000 : e.timeStamp < pliFini) return;
+      pliDebut = performance.now(); if (gen && gen.b) genFin();   /* rien ne se fabrique pendant qu'elle ouvre ; ça reprend après */
+      deplie = !deplie; if (!deplie) rend(); setTimeout(planifie, 450); t.setAttribute("aria-expanded", deplie); const pl = t.nextElementSibling;
       if (pl) deroule(t, pl);
       return; }
     if (k === "enligne") { const b = document.querySelector('#E .vue[data-p="si"] .po-fete button'); if (b) b.click(); else { const p = document.createElement("i"); p.setAttribute("data-pro-ouvre", ""); (t.parentNode || E).appendChild(p); p.click(); p.remove(); } return; }   /* à côté du bouton, pas dedans : dedans, le toucher revenait ici sans fin (22/12) */
@@ -859,5 +914,5 @@ body>.cl-gen{position:fixed}
   /* l'écran Mon site déjà dessiné avant nous : on le redessine une fois */
   setTimeout(() => { try { if (document.querySelector('#E .vue[data-p="si"] .psi-gros')) rafraichitMonSite(); } catch (e) {} }, 0);
   /* arrete (24/12) : elle a pris son look, la page cachée qui fabrique les images rend sa mémoire tout de suite (site-a-toi.js) */
-  window.__choisirLook = { nu: sansDesign, remet, arrete: () => { clearTimeout(miniT); genFin(); }, /* le look qu'elle vient de prendre devient l'image de son site tout de suite (la vraie est refaite derrière) ; rien = on l'oublie */ surSite: (k, sansCh) => { const q = QUI() + "|", x = k && images.get(q + k); if (!x) return oublie(q + "sur"); if (k !== "sur") range(q + "sur", { cle: "", html: sansCh ? x.html.replace("</head>", "<style>.lgn-sticker{display:none!important}</style></head>") : x.html }); }, image: k => { const x = images.get(QUI() + "|" + k); return x ? x.html : ""; }, apercu: o => apercu(o), planifie: () => planifie(), etat, prets, feteIci, liste, deplie: () => deplie, images: () => [...images.keys()], besoins: () => { besoinsVu = null; calcule(); return besoins.map(x => x.k); }, fabrique: () => !!(gen && gen.b), prep: () => prep && { montre: prep.montre, vivant: prep.vivant, change: prep.change, rate: prep.rate } };   /* pour les essais */
+  window.__choisirLook = { nu: sansDesign, remet, arrete: () => { clearTimeout(miniT); genFin(); }, /* le look qu'elle vient de prendre devient l'image de son site tout de suite (la vraie est refaite derrière) ; rien = on l'oublie */ surSite: (k, sansCh) => { const q = QUI() + "|", x = k && images.get(q + k); if (!x) return oublie(q + "sur"); if (k !== "sur") range(q + "sur", { cle: "", html: sansCh ? x.html.replace("</head>", "<style>.lgn-sticker{display:none!important}</style></head>") : x.html, plat: sansCh ? "" : x.plat }); }, image: k => { const x = images.get(QUI() + "|" + k); return x ? x.html : ""; }, apercu: o => apercu(o), planifie: () => planifie(), etat, prets, feteIci, liste, deplie: () => deplie, images: () => [...images.keys()], besoins: () => { besoinsVu = null; calcule(); return besoins.map(x => x.k); }, fabrique: () => !!(gen && gen.b), prep: () => prep && { montre: prep.montre, vivant: prep.vivant, change: prep.change, rate: prep.rate } };   /* pour les essais */
 })();

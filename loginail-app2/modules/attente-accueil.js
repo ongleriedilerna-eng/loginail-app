@@ -227,7 +227,7 @@
       const l = off.closest("[data-aa-glisse]"), t = l && l.previousElementSibling, sp = t && t.classList.contains("ap-sec") && t.querySelector("span"), n = etat().U.length;
       if (sp && n) sp.textContent = combien(n);
       if (n && l && l.querySelector(".aa-plus")) setTimeout(() => { try { rendu(); } catch (x) {} }, 0);   /* la suivante prend la place libérée */
-      dit(`${off.dataset.nom || "Elle"} reste dans ta liste d’attente`); return; }
+      dit("Supprimé de tes raccourcis"); return; }   /* 25/12 (Marie : « supprimé de vos raccourcis ») ; avant : « Léa reste dans ta liste d’attente » */
     const b = e.target.closest && e.target.closest("#E [data-aa]"); if (!b || !b.closest('.vue[data-p="acc"]')) return;
     if (b.closest(".v9-r.ouvre")) return;   /* la ligne est en train d'être glissée : glisse-supprimer.js avale le toucher */
     e.stopPropagation(); if (b.dataset.aa !== "sms") e.preventDefault();
