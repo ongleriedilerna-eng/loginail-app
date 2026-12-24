@@ -16,11 +16,21 @@
      (il ne le grossit pas), avec deux reflets clairs au-dessus et au-dessous, un bord fin foncé en haut à gauche, clair en bas à droite, et une
      lueur de la couleur de l'appli dessous. Dessiné point par point (dessine) : on suit le trajet de la lumière dans le verre.
    - La vibration : window.vibreInter (apple.js), quand il bascule (doigt levé, ou loupe qui passe le milieu quand on la glisse).
-   - Les interrupteurs dessinés à part (création du site, 1ers horaires, maximum de clientes) prennent la même forme ici. */
+   24/12 (Marie : « il faut le faire de partout là où il y a le bouton interrupteur ») : LE MÊME PARTOUT. Ceux qui étaient dessinés à part
+   (horaires et acompte de la création du site, 1ers horaires, mois ouverts, maximum de clientes) et ceux de Personnaliser (loginail-site,
+   perso/interrupteur-iphone.js = CE MÊME FICHIER, à recopier à chaque changement) ont le même dessin, le verre, le glissé et la vibration.
+   Un nouvel interrupteur : class="sw" (+ "on"), et rien d'autre à faire. */
 (function () {
-  if (typeof E === "undefined" || !E) return;
-  const ON = "var(--n9-bleu,var(--v-acc,#B5475E))", OFF = "#E4E4E4";
+  const APPLI = !!document.getElementById("E"), RAC = document.getElementById("E") || document.body; if (!RAC) return;   /* l'appli, ou Personnaliser */
+  /* le rail de chaque interrupteur, et les lignes qui sont UN SEUL bouton (toucher le mot bascule aussi) */
+  const RAILS = ".sw,.crh-sw,.pph-sw,.jc-sw,.rgl-sw i,.he-s>span,.adr-sw i,.interr i", LIGNES = '.mr-m,.crh-m,.pph-m,.rgl-sw,.he-s,.adr-sw,.interr,[data-jc="pj"]';
+  const hote = s => s.closest(LIGNES) || s;
+  const est = s => { const b = s.closest(".rgl-sw"); if (b) return b.getAttribute("aria-checked") === "true";
+    const l = s.closest(".adr-sw,.interr") || (s.closest(".he-s") && s.closest(".he-r")) || (s.matches(".crh-sw,.pph-sw") ? s.closest(".crh-r,.crh-midi,.pph-r,.pph-midi") : s); return !!l && l.classList.contains("on"); };
+  const ON = APPLI ? "var(--sw-ici,var(--n9-bleu,var(--v-acc,#B5475E)))" : "var(--a-acc,#2F4C7A)", OFF = "#E4E4E4";
   const S = "html body #E .sw.sw.sw.sw";
+  const A = APPLI ? "html body #E :is(.crh-sw,.pph-sw,.jc-sw,.rgl-sw i)" : "html body :is(.adr-sw,.interr) i";
+  const AON = APPLI ? "html body #E :is(.crh-r.on .crh-sw,.crh-midi.on .crh-sw,.pph-r.on .pph-sw,.pph-midi.on .pph-sw,.jc-sw.on,.rgl-sw[aria-checked=true] i)" : "html body :is(.adr-sw,.interr).on i";
   const CSS = `
 ${S}{width:64px!important;height:28px!important;min-width:64px;border-radius:99px!important;border:0!important;padding:0!important;
   background:${OFF}!important;box-shadow:none!important;touch-action:pan-y;-webkit-tap-highlight-color:transparent;
@@ -39,12 +49,20 @@ ${S}.sw-cache{opacity:0!important}   /* pas « visibility:hidden » : le bouton 
 .sw-g>i.sw-g-on{background:var(--sw-on,#2F4C7A);opacity:0}
 .sw-g>em{position:absolute;border-radius:99px;opacity:0;box-shadow:0 7px 16px rgba(var(--sw-rgb),.2),0 0 1.5px rgba(0,0,0,.22)}   /* la lueur sous le verre */
 .sw-g>canvas{position:absolute;left:-14px;top:-8px;width:92px;height:44px}
-/* 24/12 : ceux dessinés à part (création du site, 1ers horaires, maximum de clientes) : même rail, même rond plat */
-html body #E :is(.crh-sw,.pph-sw,.jc-sw,.rgl-sw i){width:64px!important;height:28px!important;border-radius:99px!important;box-shadow:none!important}
-html body #E :is(.crh-r:not(.on) .crh-sw,.crh-midi:not(.on) .crh-sw,.pph-r:not(.on) .pph-sw,.pph-midi:not(.on) .pph-sw,.jc-sw:not(.on),.rgl-sw:not([aria-checked=true]) i){background:${OFF}!important}
-html body #E :is(.crh-sw,.pph-sw,.jc-sw,.rgl-sw i)::after{left:2px!important;top:2px!important;width:39px!important;height:24px!important;border-radius:99px!important;box-shadow:none!important}
-html body #E :is(.crh-r.on .crh-sw,.crh-midi.on .crh-sw,.pph-r.on .pph-sw,.pph-midi.on .pph-sw,.jc-sw.on,.rgl-sw[aria-checked=true] i)::after{transform:translateX(21px)!important}
-@media (max-width:360px){html body #E :is(.crh-r .crh-sw,.pph-r .pph-sw){transform:scale(.8)!important;margin:0 -7px!important}}`;
+/* 24/12 : ceux dessinés à part : même rail, même rond plat, même couleur */
+${A}{flex:none!important;position:relative!important;width:64px!important;height:28px!important;padding:0!important;border:0!important;border-radius:99px!important;box-shadow:none!important;background:${OFF}!important;transition:background-color .25s ease!important;touch-action:pan-y}
+${A}::after{content:""!important;display:block!important;position:absolute!important;left:2px!important;top:2px!important;width:39px!important;height:24px!important;border-radius:99px!important;background:#fff!important;box-shadow:none!important;transform:none!important;transition:transform .3s cubic-bezier(.3,1.25,.5,1)!important}
+${AON}{background:${ON}!important}
+${AON}::after{transform:translateX(21px)!important}
+/* les horaires « Épurée » (D464) gardent leur bleu ciel et leur entrée l'un après l'autre (donc sans !important sur la couleur et la place du rond) */
+html body #E#E .he-s{--sw-ici:#8CC4F0;width:64px;touch-action:pan-y}
+html body #E#E .he .he-s>span{width:64px;height:28px;border-radius:99px;background:${OFF}}
+html body #E#E .he .he-s>span::after{left:2px;top:2px;width:39px;height:24px;border-radius:99px;box-shadow:none;transition:transform .3s cubic-bezier(.3,1.25,.5,1)}
+html body #E#E .he .he-r.on .he-s>span{background:${ON}}html body #E#E .he .he-r.on .he-s>span::after{transform:translateX(21px)}
+html body ${APPLI ? "#E#E " : ""}:is(${RAILS}).sw-cache{opacity:0!important}
+html body :is(${LIGNES}){touch-action:pan-y}
+@media (max-width:360px){html body #E :is(.crh-r .crh-sw,.pph-r .pph-sw){transform:scale(.8)!important;margin:0 -7px!important}}
+@media (prefers-reduced-motion:reduce){${A},${A}::after{transition:none!important}}`;
   /* posé à la fin, après les styles des autres modules (certains écrans redessinaient l'interrupteur à leur façon) */
   const pose = () => { const o = document.getElementById("interrupteur-iphone"); if (o) o.remove(); document.head.insertAdjacentHTML("beforeend", `<style id="interrupteur-iphone">${CSS}</style>`); };
   pose(); addEventListener("load", pose);
@@ -59,6 +77,7 @@ html body #E :is(.crh-r.on .crh-sw,.crh-midi.on .crh-sw,.pph-r.on .pph-sw,.pph-m
   const W = 64, CX0 = 21.5, CX1 = 42.5, MIL = 32;
   const RW = 39, RH = 24, LW = 56, LH = 36;   /* rond au repos / loupe */
   const cle = s => [...s.attributes].filter(a => /^(data-|aria-label|id)/.test(a.name) && !/^aria-(pressed|checked)$/.test(a.name) && a.name !== "data-o").map(a => a.name + "=" + a.value).join("|");
+  const cleH = s => cle(hote(s));   /* une ligne redessinée se retrouve par ses repères à elle */
   const elastique = (d, dim = 22, c = .55) => (d * dim * c) / (dim + c * Math.abs(d));   /* au-delà du bout : ça résiste */
 
   let G = null;   /* le geste en cours : { s, k, g (le double), cx, w, h, verre, rail, doigt, on, ... } */
@@ -96,13 +115,13 @@ html body #E :is(.crh-r.on .crh-sw,.crh-midi.on .crh-sw,.pph-r.on .pph-sw,.pph-m
     const g = document.createElement("div"); g.className = "sw-g";
     g.innerHTML = '<i></i><i class="sw-g-on"></i><em></em><canvas></canvas>';
     /* la couleur « allumé » de l'appli (le double est posé hors de l'écran de l'appli : on la lui donne) */
-    const cs = getComputedStyle(s); g.style.setProperty("--sw-on", cs.getPropertyValue("--n9-bleu").trim() || cs.getPropertyValue("--v-acc").trim() || "#B5475E");
+    const cs = getComputedStyle(s); g.style.setProperty("--sw-on", cs.getPropertyValue("--sw-ici").trim() || cs.getPropertyValue("--n9-bleu").trim() || cs.getPropertyValue(APPLI ? "--v-acc" : "--a-acc").trim() || (APPLI ? "#B5475E" : "#2F4C7A"));
     document.body.appendChild(g);
     const railOn = g.querySelector(".sw-g-on"), cv = g.querySelector("canvas"), k = Math.min(4, Math.max(2, Math.ceil(devicePixelRatio || 2)));
     const coul = (lit(getComputedStyle(railOn).backgroundColor) || [47, 76, 122]).slice(0, 3); g.style.setProperty("--sw-rgb", coul.map(Math.round).join(","));
     cv.width = 92 * k; cv.height = 44 * k; const ctx = cv.getContext("2d");
-    const on = s.classList.contains("on");
-    const o = { s, cle: cle(s), k, g, railOn, lueur: g.querySelector("em"), cv, ctx, img: ctx.createImageData(cv.width, cv.height), coul, fond: fondDe(s),
+    const on = est(s);
+    const o = { s, cle: cleH(s), k, g, railOn, lueur: g.querySelector("em"), cv, ctx, img: ctx.createImageData(cv.width, cv.height), coul, fond: fondDe(s),
       on, cx: R(on ? CX1 : CX0), w: R(RW), h: R(RH), vr: R(0), rail: R(on ? 1 : 0), doigt: true, t: performance.now(), lacheA: 0, fin: 0 };
     s.classList.add("sw-cache");
     return o;
@@ -110,11 +129,11 @@ html body #E :is(.crh-r.on .crh-sw,.crh-midi.on .crh-sw,.pph-r.on .pph-sw,.pph-m
   /* le vrai interrupteur (l'écran a pu être redessiné : on le retrouve par ses attributs) */
   const vrai = o => {
     if (o.s.isConnected) return o.s;
-    const n = [...E.querySelectorAll(".sw")].find(x => cle(x) === o.cle);
+    const n = [...RAC.querySelectorAll(RAILS)].find(x => cleH(x) === o.cle);
     if (n) { o.s = n; n.classList.add("sw-cache"); }
     return n || null;
   };
-  const termine = o => { o.g.remove(); E.querySelectorAll(".sw.sw-cache").forEach(x => x.classList.remove("sw-cache")); if (G === o) G = null; };
+  const termine = o => { o.g.remove(); RAC.querySelectorAll(".sw-cache").forEach(x => x.classList.remove("sw-cache")); if (G === o) G = null; };
 
   const loupe = (o, oui) => {
     if (oui) { regle(o.w, LW, .26, .6); regle(o.h, LH, .26, .6); regle(o.vr, 1, .18, 1); }
@@ -150,7 +169,7 @@ html body #E :is(.crh-r.on .crh-sw,.crh-midi.on .crh-sw,.pph-r.on .pph-sw,.pph-m
     o.railOn.style.opacity = ro; dessine(o, cx, w, h, vr, ro);
     /* fini : plus de doigt, tout est posé, et le vrai interrupteur est bien du même côté */
     if (!o.doigt && o.vr.c === 0 && [o.cx, o.w, o.h, o.vr, o.rail].every(calme)) {
-      const vraiOn = s.classList.contains("on");
+      const vraiOn = est(s);
       if (vraiOn !== o.on && t - o.lacheA < 1500) { vers(o, vraiOn); }   /* l'appli a refusé (ou a mis du temps) : on revient */
       else return termine(o);
     }
@@ -161,8 +180,11 @@ html body #E :is(.crh-r.on .crh-sw,.crh-midi.on .crh-sw,.pph-r.on .pph-sw,.pph-m
   /* ---------- le doigt ---------- */
   const vibre = () => { try { window.vibreInter && window.vibreInter(); } catch (e) {} };
   let P = null;   /* { x0, y0, z, cx0, bouge } */
-  E.addEventListener("pointerdown", e => {
-    const s = e.target.closest && e.target.closest(".sw"); if (!s || s.disabled || (e.button && e.button !== 0) || doux.matches) return;
+  const trouve = e => { const c = e.target.closest ? e.target : null; if (!c) return null; const s = c.closest(RAILS); if (s) return s;
+    const l = c.closest(LIGNES), q = l && l.querySelector(RAILS); if (!q) return null;   /* le doigt est sur la ligne : le verre seulement s'il est posé sur l'interrupteur */
+    const r = q.getBoundingClientRect(); return e.clientX > r.left - 8 && e.clientX < r.right + 8 && e.clientY > r.top - 10 && e.clientY < r.bottom + 10 ? q : null; };
+  RAC.addEventListener("pointerdown", e => {
+    const s = trouve(e); if (!s || s.disabled || hote(s).disabled || (e.button && e.button !== 0) || doux.matches) return;
     if (G) termine(G);
     G = cree(s); loupe(G, true); lance();
     const r = s.getBoundingClientRect();
@@ -171,7 +193,7 @@ html body #E :is(.crh-r.on .crh-sw,.crh-midi.on .crh-sw,.pph-r.on .pph-sw,.pph-m
   addEventListener("pointermove", e => {
     if (!P || !G) return; const dx = e.clientX - P.x0, dy = e.clientY - P.y0;
     if (!P.bouge && Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {   /* elle fait défiler l'écran : on laisse tout comme avant */
-      G.doigt = false; G.lacheA = performance.now(); G.suit = false; vers(G, G.s.classList.contains("on")); loupe(G, false); P = null; return; }
+      G.doigt = false; G.lacheA = performance.now(); G.suit = false; vers(G, est(G.s)); loupe(G, false); P = null; return; }
     if (P.bouge || Math.abs(dx) > 6) {
       if (!P.bouge) { P.bouge = true; P.x0 = e.clientX; P.cx0 = G.cx.x; }   /* départ sans saut */
       let cx = P.cx0 + (e.clientX - P.x0) / P.z;
@@ -187,14 +209,13 @@ html body #E :is(.crh-r.on .crh-sw,.crh-midi.on .crh-sw,.pph-r.on .pph-sw,.pph-m
     if (!P || !G) { P = null; return; }
     const o = G, p = P; P = null;
     o.doigt = false; o.suit = false; o.lacheA = performance.now();
-    const avant = o.s.classList.contains("on");
+    const avant = est(o.s), h = hote(o.s);
     if (p.bouge) {
       /* glissé : on bascule seulement si la loupe a passé le milieu (en tenant compte de l'élan) */
       const fin = o.cx.x + o.cx.v * .08 > MIL;
       vers(o, fin); if (fin !== p.cote) vibre();   /* basculé par l'élan, la loupe n'avait pas passé le milieu sous le doigt */
-      o.s._swVibre = Date.now();   /* déjà vibré : le « clic » qui suit ne vibre pas une 2e fois (apple.js) */
-      if (fin !== avant && e.type === "pointerup" && !o.s.disabled) o.s.click();
-      o.s._swPasClic = Date.now();   /* sur iPhone, un doigt qui a bougé ne fait pas de « clic » : on l'a fait nous-mêmes */
+      if (fin !== avant && e.type === "pointerup" && !o.s.disabled && !h.disabled) { h._swVibre = 1; o.s.click(); h._swVibre = 0; }   /* déjà vibré : ce clic-là ne vibre pas (apple.js) */
+      h._swPasClic = Date.now();   /* sur iPhone, un doigt qui a bougé ne fait pas de « clic » : on l'a fait nous-mêmes */
     } else if (e.type === "pointerup") {
       vers(o, !avant);   /* toucher simple : le clic de l'appli arrive juste après */
     } else { vers(o, avant); }
@@ -202,8 +223,11 @@ html body #E :is(.crh-r.on .crh-sw,.crh-midi.on .crh-sw,.pph-r.on .pph-sw,.pph-m
   addEventListener("pointerup", leve, true);
   addEventListener("pointercancel", leve, true);
   /* un glissé ne doit pas basculer une deuxième fois avec le « clic » qui peut suivre */
-  addEventListener("click", e => {
-    const s = e.target.closest && E.contains(e.target) && e.target.closest(".sw"); if (!s) return;
-    if (s._swPasClic && Date.now() - s._swPasClic < 600) { s._swPasClic = 0; e.preventDefault(); e.stopImmediatePropagation(); }
-  }, true);
+  const pasClic = e => { const n = e.isTrusted && e.composedPath().find(x => x._swPasClic); return n && Date.now() - n._swPasClic < 600 ? n : null; };
+  window.__interDejaFait = e => !!pasClic(e) || e.composedPath().some(x => x._swVibre);   /* apple.js : ne pas vibrer deux fois */
+  if (!APPLI) {   /* Personnaliser est dans un cadre : c'est l'appli autour qui fait vibrer l'iPhone (apple.js écoute « vibre ») */
+    window.vibreInter = () => { if (parent !== window) (location.hostname === "loginail.fr" ? ["https://app.loginail.fr", "capacitor://localhost"] : [location.origin]).forEach(o => { try { parent.postMessage({ loginail: "vibre" }, o); } catch (x) {} }); };
+    addEventListener("click", e => { const l = e.target.closest && e.target.closest(".adr-sw,.interr"); if (l && !l.disabled && !window.__interDejaFait(e)) vibre(); }, true);
+  }
+  addEventListener("click", e => { const n = pasClic(e); if (n) { n._swPasClic = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 })();

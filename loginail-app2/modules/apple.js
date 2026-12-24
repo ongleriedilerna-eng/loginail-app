@@ -60,6 +60,8 @@
       if (vib0) vib0(10);
     } catch (e) {}
   };
+  /* Personnaliser (loginail.fr, dans un cadre) ne peut pas faire vibrer l'iPhone lui-même : il nous le demande */
+  addEventListener("message", m => { if ((m.origin === "https://loginail.fr" || m.origin === location.origin) && m.data && m.data.loginail === "vibre") window.vibreInter(); });
   if (SANS_VIBRER) try { Object.defineProperty(navigator, "vibrate", { value: () => false, configurable: true }); } catch (e) {}
   window.tic = function (genre) {
     const h = H(); if (!h || SANS_VIBRER) return;
@@ -89,7 +91,7 @@
     /* un interrupteur, ou la ligne entière quand c'est elle qu'on touche (mois ouverts, horaires, anniversaire, maximum de clientes…) */
     const sw = de(".sw,[role=switch],.v9m-ok,.pph-m") || (de("button") && de("button").querySelector(".jc-sw"));
     if (!sw || sw.disabled) return;
-    const deja = ch.find(n => n._swVibre); if (deja) { const t = deja._swVibre; deja._swVibre = 0; if (Date.now() - t < 600) return; }
+    if (window.__interDejaFait && window.__interDejaFait(e)) return;   /* glissé du doigt : déjà vibré au milieu */
     vibreInter();
   }, true);
 
