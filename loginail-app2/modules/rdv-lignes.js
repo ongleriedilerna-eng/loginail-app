@@ -214,6 +214,12 @@ ${Z}.rlg-ecrit .rlg-ok{margin-top:10px}
     const l = lignes().pop(); if (l) { const i = cel(l, "c"); i.focus({ preventScroll: true }); montreChoix(i); compte(); }   /* dans le toucher, sinon l'iPhone n'ouvre pas le clavier */
   };
 
+  /* 24/12 (Marie : « on doit l'enlever à un moment donné, non ? ») : « En noter plusieurs d'un coup », en bas du + du Planning (nouveau-rdv.js).
+     Les 30 jours partent de la 1re fois où elle la voit et repartent de zéro à chaque fois qu'elle s'en sert ; après, la ligne ne revient plus. */
+  const CLEP = () => "loginail-plusieurs-" + ((S.user && S.user.id) || ""), TRENTE = 30 * 864e5;
+  const sert = () => { try { localStorage.setItem(CLEP(), Date.now()); } catch (e) {} };
+  window.rdvLignes.proposee = () => { try { const t = +localStorage.getItem(CLEP()); if (!t) { sert(); return true; } return Date.now() - t < TRENTE; } catch (e) { return true; } };
+
   async function enregistre() {
     const b = zone().querySelector(".rlg-ok"), L = lignes().map(l => ({ l, ...lit(l) })).filter(r => bonne(r) && !double(r)); if (!L.length || envoi) return;
     envoi = true; b.disabled = true; b.textContent = "Un instant…"; const neuves = {};
@@ -227,7 +233,7 @@ ${Z}.rlg-ecrit .rlg-ok{margin-top:10px}
         const ap = autres.map(x => +new Date(x.debut)).filter(x => x > +r.deb && x < fin); if (ap.length) fin = Math.min(...ap);   /* elle recopie de vraies heures : il s'arrête quand le suivant commence (comme « écrire sur mon planning ») */
         return { cliente_id: r.cli.id, prestation_id: r.p.id || null, titre: r.p.nom, debut: r.deb.toISOString(), fin: new Date(fin).toISOString(), prix: r.p.libre ? null : prixSuite(r.p.nom, r.p.prix ?? null, r.deb) }; });
       const { error } = await sb.from("rendez_vous").insert(R); if (error) throw error;
-      try { localStorage.removeItem(CLE()); } catch (e) {}
+      try { localStorage.removeItem(CLE()); } catch (e) {} if (window.rdvLignes.proposee()) sert();
       envoi = false; if (zone()) { zone().querySelector(".rlg-tab").innerHTML = ""; ferme(); } dit(R.length > 1 ? `${R.length} rendez-vous ajoutés ✓` : "Rendez-vous ajouté ✓");
       const f = FINI; try { chargeVisites(); } catch (e) {} Promise.resolve(relitDerriere()).then(() => f && f(R.length), () => f && f(R.length));
     } catch (e) { console.error(e); envoi = false; garde(); if (zone()) compte(); dit("Oups, ça n’a pas marché. Réessaie."); }
@@ -254,6 +260,7 @@ ${Z}.rlg-ecrit .rlg-ok{margin-top:10px}
   addEventListener("click", e => {
     const t = e.target; if (!t.closest) return; const stop = () => { e.stopPropagation(); e.preventDefault(); };
     if (t.closest("[data-noter]")) { stop(); return window.noterRdv ? window.noterRdv() : window.rdvLignes(); }
+    if (t.closest("[data-plusieurs]")) { stop(); sert(); return window.rdvLignes(); }
     if (!t.closest(".fc .rlg")) return;
     const c = t.closest("[data-rl-c]"); if (c) { stop(); const i = document.activeElement; if (cestElle(i) && CH[+c.dataset.rlC]) { prend(i, CH[+c.dataset.rlC]); garde(); } return; }
     if (t.closest("[data-rl-x]")) { stop(); t.closest(".rlg-l").remove(); compte(); return garde(); }
