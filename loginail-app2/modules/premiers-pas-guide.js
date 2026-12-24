@@ -256,10 +256,13 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     PP() && PP().note("guide");
     requestAnimationFrame(() => requestAnimationFrame(() => z.classList.add("on")));
   }
-  function fermeGuide(fini) {
-    if (!G) return; const z = G.z; G = null; z.classList.remove("on"); document.documentElement.classList.remove("ppg-on");
+  /* 24/12 (Marie : « À toi de jouer, patronne […] au lieu de me mettre dans accueil, ça m'a mis dans planning ») : « Sur mon planning » met le Planning
+     derrière le guide (ecrire-planning.js) ; en partant, on arrive donc toujours sur l'Accueil, en haut (ou là où elle l'a demandé : Réglages). */
+  function fermeGuide(fini, ou) {
+    if (!G) return; const z = G.z; G = null; S.onglet = ou || "acc"; z.classList.remove("on"); document.documentElement.classList.remove("ppg-on");
     if (fini && PP()) PP().fini(); else PP() && PP().note("tard");
     setTimeout(() => z.remove(), RM() ? 0 : 520); try { rendu(); } catch (e) {}
+    const vu = E.querySelector(":scope>.vue.on"); if (vu) vu.scrollTop = 0;
   }
   /* 21/12 nuit (D384, Marie : « il faut aller au plus vite […] qu'elle n'ait pas besoin d'appuyer sur continuer […] un message en mode plus que 3 étapes ») :
      après ses prestations, comme déjà après ses horaires, le guide passe tout seul à l'étape suivante ; plus de page « C'est noté. » ni de « Continuer ».
@@ -534,7 +537,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     const a = b.dataset.ppg;
     if (a === "tard") fermeGuide(false);
     else if (a === "fini") fermeGuide(true);
-    else if (a === "reglages") { fermeGuide(true); S.onglet = "re"; try { rendu(); } catch (x) {} }
+    else if (a === "reglages") fermeGuide(true, "re");
     else if (a === "hor-ok") enrHor();
     else if (a === "suite") suite();
     else if (a === "pas") { PP() && PP().note(ETAPES[G.n].pas); suite(); }
