@@ -41,7 +41,7 @@
 .hi-band.on{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
 /* la barre du bas rapetisse quand on fait défiler (barre-insta.js : 62 px, scale(.84) translateY(4px), posée sur son bord du bas) :
    son haut descend de 62 × 0,16 + 4 × 0,84 = 13,28 px ; le bandeau descend pareil, il reste 12 px au-dessus */
-#E.bas-petit:not(.fe) .hi-band{translate:0 13.28px}
+#E.bas-petit .hi-band{translate:0 13.28px}
 .hi-band span{overflow:hidden;text-overflow:ellipsis}
 .hi-band button{flex:none;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:color-mix(in srgb,var(--v-acc,#B5475E) 16%,#fff);color:var(--v-fonce,#1C2B4B);font:600 15px Jost,system-ui,sans-serif;
   cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
