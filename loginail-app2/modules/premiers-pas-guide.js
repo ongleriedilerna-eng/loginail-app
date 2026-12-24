@@ -169,6 +169,12 @@ html body #E .fc .ppf2 .ppf-aj{margin-top:8px}
 /* 22/12 : pendant qu'elle écrit « La tienne », la liste à cocher s'efface ; le champ et ses propositions restent en haut, au-dessus du clavier */
 html body #E .fc .ppf-pp.ecrit .ppf-liste,html body #E .fc .ppf-pp.ecrit .ppf-sous,html body #E .fc .ppf-pp.ecrit .ppf-etat{display:none}
 html body #E .fc .ppf-pp.ecrit .ppf-aj{margin-top:2px}
+/* 24/12 (Marie : « ça m'a mis tout en haut […] j'arrive pas à voir ce que j'écris ») : après « Ajouter », sa ligne seule prend la place où elle écrivait, au-dessus du clavier */
+html body #E .fc .ppf-pp.ecrit.prix .ppf-liste{display:block}
+html body #E .fc .ppf-pp.ecrit.prix .ppf-l:not(.ici){display:none}
+html body #E .fc .ppf-pp.ecrit.prix .ppf-l.ici{margin-top:0}
+html body #E .fc .ppf-pp.ecrit.prix .ppf-aj{margin-top:8px}
+html body #E .fc .ppf-pp.ecrit.prix .ppf-sug{display:none}
 html body #E .fc .ppf.ecrit1 .v9s-tete p{display:none}
 html body #E .fc .ppf-sug{margin:12px 2px 6px}
 /* les horaires, jour par jour */
@@ -332,29 +338,45 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
      le curseur dans son prix. Une prestation déjà dans la liste (pas cochée) reste proposée : la toucher coche sa ligne, sans doublon. */
   const SUG = `<div class="ps-sug ppf-sug" aria-label="Propositions" hidden><div class="ps-t">Les plus demandées</div><div class="ps-l"></div></div>`;
   const platP = s => { const L = window.LOGI_PRESTA; return L && L.plat ? L.plat(s) : String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); };
+  function ecritPr(pp) { if (pp.classList.contains("ecrit")) return false;
+    const fe = pp.closest(".ppf"), ph = fe && fe.querySelector(".v9s-tete p"), h = pp.offsetHeight + (ph ? ph.offsetHeight : 0);
+    pp.classList.add("ecrit"); if (fe) fe.classList.add("ecrit1"); pp.style.minHeight = h + "px"; return true; }
   function sugPr(inp) {
     const f = inp.closest(".ppf-aj"), pp = inp.closest(".ppf-pp"), box = pp && pp.querySelector(".ppf-sug"), L = window.LOGI_PRESTA; if (!f || !box || !PRL || !L || !L.suggere) return;
     /* champ vide : seulement des idées NOUVELLES (rien de ce qui est déjà dans sa liste, coché ou pas) ; dès une lettre : tout ce qui colle, sauf ce qui est déjà coché.
        5 au plus, et la phrase du haut s'efface : 3 rangées de pastilles tiennent au-dessus du clavier d'un iPhone (haut du clavier vers 516 sur 852). */
     const opt = !!f.dataset.opt, q = inp.value, r = L.suggere(q, opt ? "plus" : "presta", new Set(PRL.filter(x => q.trim() ? x.on : true).map(x => platP(x.n)))).slice(0, 5);
     /* la fenêtre garde sa hauteur (elle ne saute pas) : la place de la liste et de la phrase du haut reste là, le champ remonte juste sous « Prestations / Options » */
-    if (!pp.classList.contains("ecrit")) { const fe = pp.closest(".ppf"), ph = fe && fe.querySelector(".v9s-tete p"), h = pp.offsetHeight + (ph ? ph.offsetHeight : 0);
-      pp.classList.add("ecrit"); if (fe) fe.classList.add("ecrit1"); pp.style.minHeight = h + "px";
-      const y = inp.getBoundingClientRect().top; if (y < 110 || y > 340) try { f.scrollIntoView({ block: "center" }); } catch (e) {} }
+    pp.classList.remove("prix");
+    if (ecritPr(pp)) { const y = inp.getBoundingClientRect().top; if (y < 110 || y > 340) try { f.scrollIntoView({ block: "center" }); } catch (e) {} }
     box.hidden = !r.length; box.querySelector(".ps-t").hidden = !!q.trim();
     box.querySelector(".ps-l").innerHTML = r.map(x => `<button type="button" data-ppg="pr-sug" data-n="${esc(x.nom)}" aria-label="${esc(x.nom)}">${x.html}</button>`).join("");
   }
-  function finSugPr(inp) { setTimeout(() => { if (!inp.isConnected || document.activeElement === inp) return; const pp = inp.closest(".ppf-pp"), box = pp && pp.querySelector(".ppf-sug"), fe = pp && pp.closest(".ppf"); if (pp) { pp.classList.remove("ecrit"); pp.style.minHeight = ""; } if (fe) fe.classList.remove("ecrit1"); if (box) box.hidden = true; }, 250); }
+  function finSugPr(inp) { setTimeout(() => { if (!inp.isConnected) return; const pp = inp.closest(".ppf-pp"), a = document.activeElement; if (!pp || !pp.classList.contains("ecrit") || a === inp && (!inp.classList.contains("ppf-px") || pp.classList.contains("prix"))) return;
+      if (a && pp.contains(a) && (a.classList.contains("ppf-nv") || pp.classList.contains("prix") && a.closest(".ppf-l.ici"))) return;   /* du nom au prix, du prix à la durée ou à la prestation d'après */
+      const box = pp.querySelector(".ppf-sug"), fe = pp.closest(".ppf"), l = pp.querySelector(".ppf-l.ici"), vu = pp.classList.contains("prix");
+      pp.classList.remove("ecrit", "prix"); pp.style.minHeight = ""; if (fe) fe.classList.remove("ecrit1"); if (box) box.hidden = true;
+      if (l) { l.classList.remove("ici"); if (vu) try { l.scrollIntoView({ block: "center" }); } catch (e) {} } }, 250); }
   function prendPr(nom, opt) {
     const L = window.LOGI_PRESTA, x = (L && L.suggeree && L.suggeree(nom, opt ? "plus" : "presta")) || { nom, duree: opt ? 10 : 60 };
     let at = PRL.findIndex(l => platP(l.n) === platP(nom) && !!l.opt === opt);
     if (at >= 0) PRL[at].on = true;
     else { const k = opt ? PRL.length : PRL.findIndex(l => l.opt); at = k < 0 ? PRL.length : k; PRL.splice(at, 0, { n: x.nom, px: "", d: DU.includes(x.duree) ? x.duree : (opt ? 10 : 60), on: true, perso: true, opt }); }
-    listePr(at);
-    setTimeout(() => { const l = E.querySelector(`.fc .ppf-l[data-ppl="${at}"]`); if (l && l.scrollIntoView) l.scrollIntoView({ block: "center", behavior: RM() ? "auto" : "smooth" }); }, 80);
+    posePr(at);
   }
-  function listePr(foc) {
-    const [n, t] = btnPr(), ligne = (x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${esc(x.n)}</b>${choixDu(x.d, k)}${x.opt ? '<em class="ppf-pl">+</em>' : ""}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" placeholder=" " inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`;
+  /* 24/12 : avant, « Ajouter » refaisait toute la fenêtre : elle repartait en haut, et la nouvelle ligne arrivait tout en bas, derrière le clavier.
+     Maintenant seules les lignes changent ; le curseur passe du nom au prix PENDANT le toucher (le clavier reste ouvert), et sa ligne est juste là où elle écrivait. */
+  function posePr(at) {
+    const pps = E.querySelectorAll(".fc .ppf2 .ppf-pp"), pp = pps[PRL[at].opt ? 1 : 0]; if (!pp) return listePr();
+    ecritPr(pp); pps.forEach((p, i) => { p.querySelector(".ppf-liste").innerHTML = PRL.map((x, k) => !!x.opt === !!i ? lignePr(x, k) : "").join(""); });
+    const [n, t] = btnPr(), b = E.querySelector("#ppf-ok"), nv = pp.querySelector(".ppf-nv"), l = pp.querySelector(`.ppf-l[data-ppl="${at}"]`), px = l.querySelector(".ppf-px"), f = pp.closest(".feuille");
+    if (b) { b.classList.toggle("pret", n > 0); b.textContent = t; }
+    l.classList.add("ici"); pp.classList.add("prix"); if (nv) nv.value = ""; if (f) f.scrollTop = 0;
+    px.focus({ preventScroll: true }); try { px.select(); } catch (e) {}
+  }
+  const lignePr = (x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${esc(x.n)}</b>${choixDu(x.d, k)}${x.opt ? '<em class="ppf-pl">+</em>' : ""}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" placeholder=" " inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`;
+  function listePr() {
+    const [n, t] = btnPr(), ligne = lignePr;
     const B = PRL.map((x, k) => [x, k]).filter(([x]) => !x.opt), O = PRL.map((x, k) => [x, k]).filter(([x]) => x.opt);
     const aj = (opt, ph) => `<form class="ppf-aj" data-ppf="aj"${opt ? ' data-opt="1"' : ""}><span class="ppf-plus">+</span><input class="ppf-nv" placeholder="${ph}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="${opt ? "Une autre option" : "Une autre prestation"}"><button type="button" data-ppg="pr-plus">Ajouter</button></form>`;
     const on = i => PG === i ? ' class="on" aria-selected="true"' : ' aria-selected="false"';
@@ -370,7 +392,6 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
       </div>
       <div class="ppf-bas"><button class="ppg-g${n ? " pret" : ""}" data-ppg="pr-ok" id="ppf-ok">${t}</button><p class="ppf-tard">Tu pourras toujours modifier ou en rajouter plus tard.</p></div></div>`);   /* Marie, 21/12 soir : « il faut écrire […] tu pourras toujours modifier ou rajouter plus tard » : sous le bouton, là où on hésite, et visible des deux côtés */
     const pg = E.querySelector(".fc .ppf-pg"); pg.scrollLeft = PG * pg.clientWidth; suisPages(pg);
-    if (foc != null) { const i = E.querySelector(`.fc .ppf-px[data-ppk="${foc}"]`); if (i) setTimeout(() => { i.focus(); try { i.select(); } catch (e) {} }, 60); }
   }
   let ETATP = "";
   const prixTx = v => { const n = +v; return v == null || v === "" || isNaN(n) ? "" : String(Math.round(n * 100) / 100).replace(".", ","); };
@@ -396,8 +417,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   function ajoutePr(f) { const i = (f && f.querySelector && f.querySelector("input")) || E.querySelector(".fc .ppf-nv"), n = ((i && i.value) || "").trim(); if (!n) { i && i.focus(); return; }
     const nom = n[0].toUpperCase() + n.slice(1), opt = f && f.dataset ? !!f.dataset.opt : estOpt(nom);   /* écrite côté Options = une option ; elle arrive en bas de son côté, cochée, le curseur dans son prix */
     const k = opt ? PRL.length : PRL.findIndex(x => x.opt); const at = k < 0 ? PRL.length : k;
-    PRL.splice(at, 0, { n: nom, px: "", d: opt ? 10 : 60, on: true, perso: true, opt }); listePr(at);
-    setTimeout(() => { const l = E.querySelector(`.fc .ppf-l[data-ppl="${at}"]`); if (l && l.scrollIntoView) l.scrollIntoView({ block: "center", behavior: "smooth" }); }, 80); }
+    PRL.splice(at, 0, { n: nom, px: "", d: opt ? 10 : 60, on: true, perso: true, opt }); posePr(at); }
   async function enrPr(b) {
     const on = PRL.filter(x => x.on);
     if (!on.length) { E.querySelectorAll(".fc .ppf-l").forEach((l, k) => l.animate && l.animate([{ transform: "none" }, { transform: "translateX(4px)" }, { transform: "none" }], { duration: 220, delay: k * 20 })); return; }
@@ -565,7 +585,9 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   }));
   E.addEventListener("focusin", e => { const i = e.target; if (i.dataset && i.dataset.ppr && i.closest(".fc")) propose(i); if (i.classList && i.classList.contains("ppf-nv") && i.closest(".fc")) sugPr(i); });
   E.addEventListener("input", e => { const i = e.target; if (i.classList && i.classList.contains("ppf-nv") && i.closest(".fc")) sugPr(i); });
-  E.addEventListener("focusout", e => { const i = e.target; if (i.classList && i.classList.contains("ppf-nv") && i.closest(".fc")) finSugPr(i); });
+  E.addEventListener("focusout", e => { const i = e.target; if (i.classList && (i.classList.contains("ppf-nv") || i.closest(".ppf-l.ici")) && i.closest(".fc")) finSugPr(i); });
+  { const vv = window.visualViewport, remet = () => { if ((scrollY > 0 || vv.offsetTop > .5) && E.querySelector(".fc .ppf-pp.ecrit")) scrollTo(0, 0); };   /* 24/12 : ce qu'elle écrit est déjà en haut ; si l'iPhone pousse quand même la page, on la remet */
+    if (vv) { vv.addEventListener("resize", remet); vv.addEventListener("scroll", remet); } }
   E.addEventListener("keydown", e => {
     const i = e.target; if (e.key !== "Enter" || !i.dataset) return;
     if (i.classList && i.classList.contains("ppf-nv") && i.closest(".fc")) { e.preventDefault(); ajoutePr(i.form); return; }
