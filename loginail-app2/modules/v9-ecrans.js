@@ -24,7 +24,7 @@
       : `${o.val ? `<span class="v9l-val${o.fort ? " fort" : ""}">${esc(o.val)}</span>` : ""}${o.chev === false ? "" : CHEV}`;
     return `<div class="v9l${o.fixe ? " fixe" : ""}"${o.at || ""}><div class="v9l-ico">${ico(o.ico)}</div><div class="v9l-txt"><b>${esc(o.t)}</b>${o.s ? `<span>${esc(o.s)}</span>` : ""}</div>${droite}</div>`;
   };
-  const groupe = (t, l) => { l = l.filter(Boolean); return l.length ? `<h2 class="v9l-k">${t}</h2><div class="v9l-liste">${l.join("")}</div>` : ""; };
+  const groupe = (t, l, grand) => { l = l.filter(Boolean); return l.length ? `<h2 class="v9l-k${grand ? " v9l-grand" : ""}">${t}</h2><div class="v9l-liste">${l.join("")}</div>` : ""; };
   const inter = sw => sw ? `<span class="v9l-sw">${sw.outerHTML}</span>` : "";
 
   /* ---------- les fenêtres qui montent du bas (contenu d'avant, mêmes boutons) ---------- */
@@ -239,7 +239,9 @@
     const leNom = ligne({ ico: "nom", t: "Nom du salon", val: typeof nomSalon === "function" ? nomSalon() : b.nom, at: ' data-a="nom-salon" role="button"' });
     /* 23/12 (Marie : « Oui, ajoute-la ») : sur le site, l'Instagram vient juste après Infos pratiques */
     const monIg = ligne({ ico: "insta", t: "Mon Instagram", val: b.insta || "À remplir", at: ' data-a="mon-insta" role="button"' });
-    par.appendChild(dom(groupe("Sur mon site", [leNom, G(0), G(1), G(2), leSalon, G(8), cc])
+    /* 24/12 (Marie : « mets-le en plus grand et en gras, comme ça on garde des catégories, parce qu'Infos pratiques c'est sur [mon] site ») :
+       « Sur mon site » est le GRAND titre ; « Infos pratiques » et « Mes liens… » sont ses catégories, en plus petit dessous. */
+    par.appendChild(dom(groupe("Sur mon site", [leNom, G(0), G(1), G(2), leSalon, G(8), cc], true)
       + groupe("Infos pratiques", [G(7), ac, G(6), G(5)])   /* legal.js coupe « ac » en 2 lignes : Acompte et annulation, Retard */
       + groupe("Mes liens et mes infos légales", [monIg, infos[2], infos[1]])));
     /* 07/12 soir (Marie : « le bouton pour fermer les jours ou semaines doit être dans le planning plutôt ») : plus de ligne ni de rond « Fermer des jours » ici ; le rond est en haut du Planning (plus bas) */
