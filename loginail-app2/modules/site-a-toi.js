@@ -324,11 +324,11 @@ html #E .po-look{padding:0;background:#EEF2F7;overflow:hidden}
 html #E .sv-cx{position:absolute;inset:0;border-radius:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 env(safe-area-inset-bottom,0px)}
 html #E .sv-cx.cr-attend{display:flex;gap:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 env(safe-area-inset-bottom,0px);align-items:stretch;justify-content:flex-start;background:none}
 html #E .sv-cxt{position:relative;z-index:6;display:flex;justify-content:space-between;padding:0 18px;height:40px;margin-bottom:6px}
-html #E .sv-cx .sv-bas{padding-top:8px}
+html #E .sv-cx .sv-bas{padding-top:8px}html #E#E .sv-cx:not(.sf-sombre) .sv-go{background:#2F4C7A}   /* 24/12 : comme « Suivant » juste avant, pas la couleur de l'appli */
 /* 24/12 (Marie : « avec les charms et partir de zéro, on le voit pas assez », puis « sur l'iPhone, il y a un rond noir », puis « La 2 ») : « Partir de zéro » = un grand bouton, de la taille de « Je prends… » ;
    les charms = un interrupteur sur la ligne du nom du look (nom à gauche, charms à droite). Jamais tout en haut, près du rond noir. Look sans charms : il s'efface, rien ne bouge. */
 html #E .sv-cx .sf-nom{padding-left:22px;text-align:left;line-height:36px}
-html #E .sv-charms{position:absolute;right:18px;top:-44px;z-index:5;display:flex;align-items:center;gap:9px;height:36px;margin:0;padding:0 5px 0 15px;border:0;border-radius:18px;background:rgba(255,255,255,.72);font:500 15px Jost,sans-serif;color:#1C2B4B;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,opacity .2s ease,background-color .35s ease,color .35s ease}
+html #E .sv-charms{--sw-ici:#2F4C7A;position:absolute;right:18px;top:-44px;z-index:5;display:flex;align-items:center;gap:9px;height:36px;margin:0;padding:0 5px 0 15px;border:0;border-radius:18px;background:rgba(255,255,255,.72);font:500 15px Jost,sans-serif;color:#1C2B4B;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,opacity .2s ease,background-color .35s ease,color .35s ease}
 html #E .sv-charms::after{content:"";position:absolute;inset:-4px 0}html #E :is(.sv-charms,.sv-rien):active{transform:scale(.97)}html #E .sv-charms:disabled{opacity:0;pointer-events:none}
 html #E .sv-charms i{position:relative;width:44px;height:26px;border-radius:13px;background:#C3CAD6;transition:background-color .25s ease}
 html #E .sv-charms i::after{content:"";position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(20,24,50,.25);transition:transform .28s cubic-bezier(.32,.72,0,1),background-color .35s ease}
