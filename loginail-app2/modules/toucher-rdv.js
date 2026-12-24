@@ -23,7 +23,7 @@ html.gi-tenu ${C}:is(.tr-appui,.tr-lache){scale:none;transition:none}
 @media (prefers-reduced-motion:reduce){${C}.tr-appui{scale:none;filter:brightness(.94)}${C}.tr-lache{transition:filter .2s}}`;
   document.head.appendChild(st);
 
-  const ATTENTE = 60, MINI = 130, BOUGE = 8;
+  const ATTENTE = 130, MINI = 130, BOUGE = 8;
   let P = null;   /* le doigt posé : { el, x, y, id, t (minuterie avant de gonfler), t0 (heure où il a gonflé) } */
   const tenu = el => el.classList.contains("su-tient") || el.classList.contains("sg-tient");   /* elle le déplace */
   const gonfle = p => { clearTimeout(p.t); p.t = 0; if (p.t0 || !p.el.isConnected) return; clearTimeout(p.el._trL); p.el.classList.remove("tr-lache"); p.el.classList.add("tr-appui"); p.t0 = Date.now(); };

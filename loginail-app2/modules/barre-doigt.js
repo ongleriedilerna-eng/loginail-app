@@ -91,22 +91,22 @@ html body #E .bd-lache{transition:transform .45s cubic-bezier(.3,1.35,.5,1),filt
 
   /* ---------- 2 · les boutons gonflent sous le doigt ---------- */
   const PAS = '.sw,.ong *,.pap *,.vb-btn,.v-btns .ai-b,.v-rondb,[data-a="tri-menu"],:disabled,.liste>.ligne';
-  let P = null;   /* { el, x, y, id } */
+  let P = null;   /* { el, d } */
   const relache = () => {
     if (!P) return; const el = P.el; P = null;
-    removeEventListener("pointermove", bougeP, true); removeEventListener("pointerup", relache, true); removeEventListener("pointercancel", relache, true);
     el.classList.add("bd-lache"); el.classList.remove("bd-pop");
     clearTimeout(el._bdL); el._bdL = setTimeout(() => el.classList.remove("bd-lache"), 460);
   };
-  const bougeP = e => { if (P && e.pointerId === P.id && Math.hypot(e.clientX - P.x, e.clientY - P.y) > 12) relache(); };   /* elle fait défiler : le bouton se repose */
-  E.addEventListener("pointerdown", e => {
-    if (P || (e.pointerType === "mouse" && e.button)) return;
+  /* 24/12 (Marie : « quand elle descend, ça fait comme si on appuyait dessus ») : avant, le bouton gonflait dès le doigt posé, même pour faire défiler ;
+     maintenant c'est appui-vrai.js qui dit quand on appuie vraiment (« appui ») et quand c'est fini (« appui-fin ») */
+  addEventListener("appui-fin", e => { if (P && P.d === e.detail) relache(); });
+  E.addEventListener("appui", e => {
+    relache();
     const el = e.target.closest && e.target.closest('button,[role=button],a[href],a[data-a]');
     if (!el || !E.contains(el) || el.matches(PAS) || el.closest(".ong,.pap")) return;
     const r = el.getBoundingClientRect(), m = Math.max(r.width, r.height); if (!m || getComputedStyle(el).display === "inline") return;
     el.style.setProperty("--bd-pop", m <= 64 ? 1.12 : m <= 160 ? 1.06 : 1.03);
     el.classList.remove("bd-lache"); el.classList.add("bd-pop");
-    P = { el, x: e.clientX, y: e.clientY, id: e.pointerId };
-    addEventListener("pointermove", bougeP, true); addEventListener("pointerup", relache, true); addEventListener("pointercancel", relache, true);
+    P = { el, d: e.detail };
   }, true);
 })();
