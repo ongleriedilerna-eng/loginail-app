@@ -55,8 +55,7 @@
 #E .cs-ongle i{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(30,28,27,.35);box-sizing:border-box;display:grid;place-items:center}
 #E .cs-ongle.on i{background:var(--v-acc,#B5475E);border-color:transparent}#E .cs-ongle.on i::after{content:"✓";color:#fff;font-size:13px;font-style:normal}
 .cs-sup{display:block;width:100%;margin-top:9px;border:0;background:none;color:#A04A4A;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
-html body #E#E .feuille:has(.cs-bas2){padding-bottom:0!important}
-#E .cs-bas2{position:sticky;bottom:0;z-index:4;display:flex;gap:10px;margin:14px -16px 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:linear-gradient(color-mix(in srgb,var(--n9-fond,#EEF3F8) 0%,transparent),var(--n9-fond,#EEF3F8) 26%)}
+#E .cs-bas2{display:flex;gap:10px;margin-top:14px}
 html body #E#E .cs-bas2 .btn{flex:1.35;min-width:0;width:auto;height:54px!important;margin:0!important;padding:0 8px!important;border-radius:27px!important;font-size:17px!important;white-space:nowrap}
 html body #E#E .cs-bas2 .btn.clair{flex:1;background:#fff!important;color:var(--n9-nuit,#1C2B4B)!important;border:0!important}
 #E .cs-faites{margin:2px 4px 0;font-size:14px;line-height:1.35;text-align:left;color:var(--v-doux,#776D64);overflow-wrap:anywhere}#E .cs-faites b{font-weight:500;color:var(--n9-nuit,#1C2B4B)}
@@ -101,7 +100,7 @@ html body #E#E .cs-bas2 .btn.clair{flex:1;background:#fff!important;color:var(--
       :`<div class="cs-bas2"><button type="button" class="btn clair" data-cs-suite aria-label="Enregistrer, puis en ajouter une autre">+ Une autre</button><button class="btn vb-btn" data-cs-ok="presta" data-i="-1">Enregistrer</button></div>`}
     ${i>=0?`<button class="cs-sup" data-cs-sup="${i}">Supprimer ${LP.estPlus(p)?"cette option":"cette prestation"}</button>`:""}`};
   /* 24/12 (Marie : « il y a marqué enregistrer, mais imagine je vais ajouter plein d'options d'un coup, et pareil pour mes prestations ») :
-     « + Une autre » enregistre ET rouvre une fiche vide à la même place, curseur dans le nom. Les deux boutons restent collés en bas de la fenêtre.
+     « + Une autre » enregistre ET rouvre une fiche vide à la même place, curseur dans le nom. Les deux boutons sont à la fin de la fiche, là où était « Enregistrer » (Marie : « moi j'aimais bien ») : pas collés à l'écran.
      Sous le titre : celles qu'elle vient d'ajouter. Fiche vide après une première = le bouton foncé dit « J'ai fini » (retour à la liste). */
   let SUITE=[],ENCHAINE=false,DERRIERE=0;
   /* l'écran derrière (tous les petits aperçus du site) est lourd : refait UNE fois, quand elle quitte la fiche (« J'ai fini », ‹, ×), pas à chaque ajout */
