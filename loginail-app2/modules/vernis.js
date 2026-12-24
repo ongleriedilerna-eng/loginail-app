@@ -323,7 +323,8 @@
       const ci = s && cs.find(z => z.l === s.dataset.l), vu = E.querySelector(".vue.on"); if (!ci || !vu) return;
       clearTimeout(fin); sp.forEach(x => x.classList.toggle("on", x === s)); fin = setTimeout(() => s.classList.remove("on"), 320);
       /* la lettre s'arrête juste sous la bande du haut ; si la recherche était là, elle s'en va (plus-fin.js, 24/12) */
-      vu.scrollTop += ci.el.getBoundingClientRect().top - vu.getBoundingClientRect().top - 70;
+      const rv = vu.getBoundingClientRect(), z = rv.height / (vu.offsetHeight || rv.height) || 1;   /* z : sur ordinateur, le téléphone est rapetissé pour tenir dans l'écran */
+      vu.scrollTop += (ci.el.getBoundingClientRect().top - rv.top) / z - 70;
       const c = window.Capacitor, h = c && c.isNativePlatform && c.isNativePlatform() && c.Plugins && c.Plugins.Haptics; if (h) try { h.impact({ style: "LIGHT" }); } catch (e) {} };
     let fin = 0, p = null, bouge = 0, avale = 0;
     const dessus = e => { if (ix.hidden || !ix.isConnected || !ix.offsetWidth || !(e.target.closest && e.target.closest('.vue.on[data-p="cl"]'))) return false;
