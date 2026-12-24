@@ -283,7 +283,18 @@
     /* « Léa 9 h remplissage 2 heures » : 2 heures, c'est la durée */
     const seule = (r, i) => i > 0 && r.ligne === R[i - 1].ligne && r.m >= 60 && r.m <= 4 * 60 && !r.cli && !r.neuve && !r.cliChoix && !r.presta && !r.flou && !r.deux && (R[i - 1].cli || R[i - 1].neuve || R[i - 1].cliChoix);
     /* la même cliente, le même jour, à la même heure, dite 2 fois : une seule */
-    return R.filter((r, i) => !seule(r, i)).filter((r, i, R) => !R.slice(0, i).some(x => +x.jour === +r.jour && x.m === r.m && x.cli && x.cli === r.cli));
+    return sansHeure(texte, n, M, R.filter((r, i) => !seule(r, i)).filter((r, i, R) => !R.slice(0, i).some(x => +x.jour === +r.jour && x.m === r.m && x.cli && x.cli === r.cli)));
+  }
+  /* 23/12 (Marie dit « Mathilde, 15 octobre, pour une pose de gainage » : rien ne s'affichait) : un jour et une cliente sans heure = un rendez-vous, on demande l'heure.
+     Pas quand la ligne d'après commence par une heure (« Mardi Léa » puis « 10 h … » : c'est la suite). */
+  function sansHeure(texte, n, M, R) {
+    let p = 0; const L = n.split("\n").map((x, i) => { const a = p; p += x.length + 1; return { a, b: a + x.length, ligne: i + 1, x }; });
+    L.forEach((l, i) => { const K = M.filter(k => k.a >= l.a && k.a < l.b), j = K.find(k => k.m == null && k.jour); if (!j || K.some(k => k.m != null)) return;
+      const s = L.slice(i + 1).find(y => y.x.trim()), h = s && M.find(k => k.a >= s.a && k.a < s.b); if (h && h.m != null && !n.slice(s.a, h.a).replace(/[^a-z0-9]/g, "")) return;
+      let t = texte.slice(l.a, l.b); K.forEach(k => { t = t.slice(0, k.a - l.a) + " ".repeat(k.b - k.a) + t.slice(k.b - l.a); });
+      const r = comprend({ jour: j.jour.d, jourChoix: j.jour.choix || null, m: null, ligne: l.ligne, dit: texte.slice(l.a, l.b).replace(/\s+/g, " ").trim() }, t, sansAccent(t));
+      if (r.cli || r.cliChoix || r.neuve) { const q = R.findIndex(x => x.ligne > l.ligne); q < 0 ? R.push(r) : R.splice(q, 0, r); } });
+    return R;
   }
   function comprend(r, t, tn) {
     const W = mots(t, tn), P = prestasDispo(), pris = new Set();
@@ -321,12 +332,12 @@
     return r;
   }
   /* ce qui reste à régler sur une ligne (dans l'ordre où on le demande) */
-  const doute = r => r.jourChoix ? "jour" : r.heureChoix ? "heure" : r.cliChoix ? "cli" : (!r.cli && !r.neuve) ? "nom" : !r.presta ? "presta" : null;
+  const doute = r => r.jourChoix ? "jour" : r.heureChoix ? "heure" : r.m == null ? "sansh" : r.cliChoix ? "cli" : (!r.cli && !r.neuve) ? "nom" : !r.presta ? "presta" : null;
   window.__lisRdv = lis;   /* pour les essais */
 
   /* ---------- l'écran ---------- */
   let D = null;
-  const hx = m => Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
+  const hx = m => m == null ? "…" : Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
   const nomJour = d => JOURS[d.getDay()] + " " + d.getDate() + " " + MOISA[d.getMonth()];
   const EX = () => { const c = clientes(), p = prestasDispo(), nm = i => c[i] ? (c[i].prenom || "") : ["Inès", "Sarah", "Camille", "Léa"][i], pr = i => p[i] ? p[i].nom.split(/[-–]/).pop().trim().toLowerCase() : "pose gel";
     return `Lundi\n9h ${nm(0)} ${pr(0)}\n11h30 ${nm(1)} ${pr(1)}\n14h ${nm(2)} ${pr(2)}\n\nMardi\n10h ${nm(3)} ${pr(3)}\n15h Jessica ${pr(1)}`; };
@@ -342,23 +353,25 @@
   /* on quitte l'écran « elle parle » : le haut et le bas d'avant */
   function normal() { D.z.classList.remove("dv"); D.z.querySelector(".dc-t h2").textContent = "Tes rendez-vous"; const b = D.z.querySelector(".dc-b"); if (b.querySelector("#dv-o")) b.innerHTML = `<button class="btn" data-dc="ok" id="dc-ok" disabled>Écris ou dicte tes rendez-vous</button>`; }
   function saisie() {
-    D.etape = 1; normal(); D.z.querySelector("#dc-ok").dataset.dc = "ok"; D.z.querySelector('[data-dc="retour"]').hidden = true; D.z.querySelector("#dc-p").textContent = D.garde.length ? (D.garde.length > 1 ? `Tes ${D.garde.length} rendez-vous sont gardés. Écris les autres ici.` : "Ton rendez-vous est gardé. Écris les autres ici.") : "Dis-les comme tu les lis : « Lundi 9 h, Inès, pose gel ». Tu peux aussi coller un texte.";
+    D.etape = 1; normal(); D.z.querySelector("#dc-ok").dataset.dc = "ok"; D.z.querySelector('[data-dc="retour"]').hidden = true; D.z.querySelector("#dc-p").textContent = D.garde.length ? (D.garde.length > 1 ? `Tes ${D.garde.length} rendez-vous sont gardés. Écris les autres ici.` : "Ton rendez-vous est gardé. Écris les autres ici.") : D.colle ? "Depuis tes notes, un message ou ton ancien agenda." : VOIX ? "Un par ligne : « Lundi 9 h, Inès, pose gel »" : "Dis-les comme tu les lis : « Lundi 9 h, Inès, pose gel ». Tu peux aussi coller un texte.";
     D.z.querySelector("#dc-c").innerHTML = `<div class="dc-zone"><textarea id="dc-txt" placeholder="${esc("Lundi\n9h Inès pose gel\n11h30 Sarah remplissage\nMardi 14h Camille french")}" autocapitalize="sentences" spellcheck="false"></textarea>
 </div>
-      <div class="dc-micz"><button class="dc-mic" id="dc-mic" data-dc="mic" aria-label="Parler">${MIC}</button><span class="dc-mic-l" id="dc-mic-l">${VOIX ? "Touche pour parler" : "Touche, puis le micro de ton clavier"}</span></div>
+      ${D.colle && navigator.clipboard && navigator.clipboard.readText ? '<button class="dc-ex dc-colle" data-dc="presse">Coller</button>' : ""}
+      ${D.colle || VOIX ? "" : `<div class="dc-micz"><button class="dc-mic" id="dc-mic" data-dc="mic" aria-label="Parler">${MIC}</button><span class="dc-mic-l" id="dc-mic-l">Touche, puis le micro de ton clavier</span></div>`}
       ${window.SB_DEMO || /salon-essai/.test(location.search) ? '<button class="dc-ex" data-dc="ex">Voir avec un exemple</button>' : ""}`;
-    const ta = D.z.querySelector("#dc-txt"); ta.value = D.texte || ""; compte();
+    const ta = D.z.querySelector("#dc-txt"); ta.value = D.texte || ""; compte(); if (D.colle) D.z.querySelector(".dc-t h2").textContent = "Coller un texte";
   }
+  const VIDEB = () => D.colle ? "Colle ton texte ici" : VOIX ? "Écris tes rendez-vous" : "Écris ou dicte tes rendez-vous";
   function compte() {
     const t = D.z.querySelector("#dc-txt"); D.texte = t ? t.value : D.texte; D.liste = D.garde.concat(lis(D.texte || ""));
     const b = D.z.querySelector("#dc-ok"), n = D.liste.length;
-    b.disabled = !n; b.textContent = n ? `Voir ${n > 1 ? "les " + n + " rendez-vous" : "le rendez-vous"}` : "Écris ou dicte tes rendez-vous";
+    b.disabled = !n; b.textContent = n ? `Voir ${n > 1 ? "les " + n + " rendez-vous" : "le rendez-vous"}` : VIDEB();
   }
   function verif() {
     D.etape = 2; normal(); const rt = D.z.querySelector('[data-dc="retour"]'); rt.hidden = false; rt.textContent = D.voix ? "Reprendre" : "Modifier";
     /* déjà dans son planning (même cliente, même jour, même heure) : on ne l'ajoute pas 2 fois */
     D.liste.forEach(r => { const deb = new Date(r.jour); deb.setHours(0, r.m, 0, 0);
-      r.deja = !!(r.cli && (S.tous || []).some(x => x.cliente_id === r.cli.id && x.statut !== "annule" && +new Date(x.debut) === +deb)); });
+      r.deja = !!(r.cli && r.m != null && (S.tous || []).some(x => x.cliente_id === r.cli.id && x.statut !== "annule" && +new Date(x.debut) === +deb)); });
     const L = D.liste.filter(r => !r.retire && !r.deja), aRegler = L.filter(doute).length, neuves = L.filter(r => !r.cli && r.neuve).length;
     D.z.querySelector("#dc-p").textContent = "Une erreur ? Touche le rendez-vous pour le corriger.";
     const parJour = {}; D.liste.filter(r => !r.retire).sort((a, b) => a.jour - b.jour || a.m - b.m).forEach(r => { const k = +r.jour; (parJour[k] = parJour[k] || []).push(r); });
@@ -371,12 +384,13 @@
     const i = D.liste.indexOf(r), dt = doute(r), court = d => JOURS[d.getDay()] + " " + d.getDate();
     const qui = r.cli ? nomCli(r.cli) : r.cliChoix ? r.entendu || r.cliChoix[0].prenom || "" : (r.neuve || "Qui ?");
     const sous = dt === "jour" && r.jourChoix.passe ? "C’est déjà passé. Quel jour ?" : dt === "jour" ? `${court(r.jourChoix[0])} ou ${court(r.jourChoix[1])} ?` : dt === "heure" ? `${hx(r.heureChoix[0])} ou ${hx(r.heureChoix[1])} ?`
-      : dt === "cli" && r.entendu ? `C’est ${esc(nomCli(r.cliChoix[0]))} ?` : dt === "cli" ? `Laquelle ? Tu as ${r.cliChoix.length} ${esc(r.cliChoix[0].prenom || "")}` : dt === "nom" ? "Qui ?" : dt === "presta" ? (r.deux ? "Tu en as dit 2 : laquelle ?" : "Quelle prestation ?") : esc(r.presta.nom);
+      : dt === "sansh" ? "À quelle heure ?" : dt === "cli" && r.entendu ? `C’est ${esc(nomCli(r.cliChoix[0]))} ?` : dt === "cli" ? `Laquelle ? Tu as ${r.cliChoix.length} ${esc(r.cliChoix[0].prenom || "")}` : dt === "nom" ? "Qui ?" : dt === "presta" ? (r.deux ? "Tu en as dit 2 : laquelle ?" : "Quelle prestation ?") : esc(r.presta.nom);
     const ch = (attr, l, on) => `<div class="dc-ch">${l.map((x, k) => `<button data-${attr}="${k}" class="${on && on(x) ? "on" : ""}">${esc(x.t)}</button>`).join("")}</div>`;
     let x = "";
     if (D.ouvert === i) {
       if (r.jourChoix) x += `<div class="lab2">${r.jourChoix.passe ? `Le ${r.jourChoix[0].getDate()} ${MOISA[r.jourChoix[0].getMonth()]} est déjà passé. Quel jour ?` : "Quel jour ?"}</div>` + ch("dc-j", r.jourChoix.map((d, i) => ({ t: nomJour(d) + (r.jourChoix.passe && !i ? ", c’est bien ça" : "") })));
       if (r.heureChoix) x += `<div class="lab2">Quelle heure ?</div>` + ch("dc-h", r.heureChoix.map(m => ({ t: hx(m) })));
+      if (dt === "sansh") x += `<div class="lab2">À quelle heure ?</div>` + ch("dc-hh", heuresLibres(r).map(m => ({ t: hx(m) })));
       if (r.cliChoix) x += `<div class="lab2">Laquelle ?</div>` + ch("dc-c", r.cliChoix.map(c => ({ t: nomCli(c) })).concat(r.entendu ? [{ t: "Nouvelle : " + r.entendu }] : []));
       /* 22/12 (Marie : « imagine t'as écorché un prénom ») : tout se corrige, même quand l'appli était sûre d'elle */
       if (r.dit) x = `<p class="dv-ent">Tu as dit « ${esc(r.dit)} »</p>` + x;
@@ -386,7 +400,7 @@
       const xp = `<div class="lab2">${dt === "presta" ? (r.deux ? "Tu en as dit 2 : laquelle ?" : "Quelle prestation ?") : "Prestation"}</div>` + ch("dc-p", (court ? pres : toutes).map(p => ({ t: p.nom, p })), y => y.p === r.presta) + (court ? '<button class="dv-aut" data-dc="toutes">Une autre prestation</button>' : "");
       if (dt === "presta") x += xp;
       if (!r.cliChoix) x += `<div class="lab2">Cliente</div><input class="champ" id="dc-nom" value="${esc(r.cli ? nomCli(r.cli) : r.neuve || "")}" placeholder="Prénom et nom" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" style="margin:0"><div class="dc-ch dv-prop" id="dv-prop">${propose(r, "")}</div>`;
-      if (!r.jourChoix && !r.heureChoix) x += `<div class="dv-pas"><span>Jour</span><button data-dc-dj="-1" aria-label="Un jour avant">−</button><b>${nomJour(r.jour)}</b><button data-dc-dj="1" aria-label="Un jour après">+</button></div><div class="dv-pas"><span>Heure</span><button data-dc-dh="-15" aria-label="Un quart d’heure avant">−</button><b>${hx(r.m)}</b><button data-dc-dh="15" aria-label="Un quart d’heure après">+</button></div>`;
+      if (!r.jourChoix && !r.heureChoix && r.m != null) x += `<div class="dv-pas"><span>Jour</span><button data-dc-dj="-1" aria-label="Un jour avant">−</button><b>${nomJour(r.jour)}</b><button data-dc-dj="1" aria-label="Un jour après">+</button></div><div class="dv-pas"><span>Heure</span><button data-dc-dh="-15" aria-label="Un quart d’heure avant">−</button><b>${hx(r.m)}</b><button data-dc-dh="15" aria-label="Un quart d’heure après">+</button></div>`;
       if (dt !== "presta") x += xp;
       x += `<div class="dv-bas"><button class="dc-suppr" data-dc="suppr">Retirer</button>${dt ? "" : '<button class="dv-bon" data-dc="bon">C’est bon</button>'}</div>`;
     }
@@ -394,6 +408,8 @@
     return `<button class="dc-r" data-dc-r="${i}"><span class="h">${hx(r.m)}</span><span class="q"><b>${esc(qui)}</b><span class="${dt ? "manque" : ""}">${sous}</span></span>${dt ? '<i class="pt"></i>' : !r.cli ? '<span class="tag">Nouvelle</span>' : ""}</button>`
       + (x ? `<div class="dc-x">${x}</div>` : "");
   }
+  /* les heures encore libres ce jour-là, de 8 h à 20 h */
+  const heuresLibres = r => Array.from({ length: 25 }, (_, i) => 480 + i * 30).filter(m => { const d = new Date(r.jour); d.setHours(0, m, 0, 0); return !(S.tous || []).some(x => x.statut !== "annule" && !x.exemple && +new Date(x.debut) <= +d && +new Date(x.fin) > +d) && !D.liste.some(x => x !== r && !x.retire && +x.jour === +r.jour && x.m === m); });
   /* pendant qu'elle corrige le nom : ses clientes qui ressemblent, ou une nouvelle */
   function propose(r, tape) {
     const f = sansAccent((tape || "").trim()); if (!f && r.cli) return "";   /* sûre d’elle : rien à proposer tant qu’elle ne tape pas */
@@ -426,7 +442,7 @@
   function ferme() { if (ecoute) { const x = ecoute; ecoute = null; try { x.abort ? x.abort() : x.stop(); } catch (e) {} } if (!D) return; const z = D.z; z.classList.remove("on"); setTimeout(() => { z.remove(); relitDerriere(); }, 420); D = null; }
   window.ouvreDicte = function (o) {
     if (D && D.z.isConnected) return; E.scrollTop = 0;
-    D = { z: ecran(), texte: "", liste: [], lignes: [], garde: [], voix: VOIX }; if (o && o.texte) D.voix = false; D.voix ? voix() : saisie();
+    D = { z: ecran(), texte: "", liste: [], lignes: [], garde: [], voix: VOIX }; if (o && o.texte) { D.voix = false; D.colle = true; } D.voix ? voix() : saisie();
     requestAnimationFrame(() => requestAnimationFrame(() => D.z.classList.add("on")));
   };
   let tmr;
@@ -442,8 +458,9 @@
     const k = t.dataset.dc;
     if (k === "mic") return parle();
     if (k === "fini") { if (!D.liste.length) return ecoute ? undefined : parle(); voixStop(); D.ouvert = null; return verif(); }
-    if (k === "coller") { voixStop(); D.voix = false; return saisie(); }
-    if (D.etape === 0 && k === "retour" && !D.liste.length && window.ecrirePlanning) { ferme(); return window.ecrirePlanning(); }   /* rien de dit : elle écrit sur son planning */
+    if (k === "coller") { voixStop(); D.voix = false; D.colle = true; return saisie(); }
+    if (k === "presse") { navigator.clipboard.readText().then(x => { const ta = D && D.z.querySelector("#dc-txt"); if (!ta || !x.trim()) return ta && dit("Rien à coller. Copie d’abord ton texte."); ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + x.trim(); compte(); }).catch(() => { const ta = D && D.z.querySelector("#dc-txt"); if (ta) ta.focus(); }); return; }   /* l'iPhone demande « Coller » : si elle refuse, le clavier s'ouvre */
+    if (D.etape === 0 && k === "retour" && !D.liste.length && window.rdvLignes) { ferme(); return window.rdvLignes(); }   /* rien de dit : elle les écrit, une ligne chacun */
     if (D.etape === 0 && k === "retour") { voixStop(); D.voix = false; return saisie(); }   /* « Écrire » : le texte déjà dit est gardé */
     if (k === "retour" && D.voix) { D.garde = D.liste.filter(r => !r.retire); D.texte = ""; D.derniere = ""; voix(); return parle(); }
     if (ecoute && k) { ecoute.stop(); }
@@ -463,6 +480,7 @@
     if (t.dataset.dcDh) { r.m = Math.max(6 * 60, Math.min(22 * 60, r.m + +t.dataset.dcDh)); return verif(); }
     if (t.dataset.dcJ != null) { const c = r.jourChoix, d = c[+t.dataset.dcJ]; D.liste.forEach(x => { if (x.jourChoix === c) { x.jour = d; x.jourChoix = null; } }); return suite(); }   /* le jour vaut pour toute la journée dictée */
     if (t.dataset.dcH != null) { r.m = r.heureChoix[+t.dataset.dcH]; r.heureChoix = null; return suite(); }
+    if (t.dataset.dcHh != null) { r.m = heuresLibres(r)[+t.dataset.dcHh]; return suite(); }
     if (t.dataset.dcC != null) { r.cli = r.cliChoix[+t.dataset.dcC]; if (!r.cli) r.neuve = r.entendu; r.cliChoix = null; return suite(); }
     if (k === "nom") { const v = (D.z.querySelector("#dc-nom").value || "").trim(); if (!v) return; const deja = clientes().find(c => sansAccent(nomCli(c)) === sansAccent(v)); r.cli = deja || undefined; r.neuve = deja ? null : v.replace(/(^|[\s-])\p{L}/gu, s => s.toUpperCase()); return suite(); }
     if (t.dataset.dcP != null) { r.presta = prestasDispo()[+t.dataset.dcP]; return suite(); }
@@ -488,10 +506,11 @@
      - « efface » enlève le dernier ; « J'ai fini » = la liste à vérifier d'avant (orange = on lui demande), rien n'est ajouté sans elle. */
   /* la ligne d'avant est-elle finie ? Elle a son heure et sa cliente, et sa prestation, OU la phrase qui suit a sa propre heure (« pose gel » pas encore claire) */
   const heureDans = t => marqueurs(sansAccent(prepare(t))).some(k => k.m != null);
-  const complet = (l, p) => { const x = lis(l), d = x[x.length - 1]; return !!(d && (d.cli || d.neuve || d.cliChoix) && (d.presta || heureDans(p))); };
+  const complet = (l, p) => { const x = lis(l), d = x[x.length - 1]; return !!(d && d.m != null && (d.cli || d.neuve || d.cliChoix) && (d.presta || heureDans(p))); };
   /* elle passe à autre chose sans redire d'heure : « mardi… » quand la ligne a déjà son jour, ou une autre de ses clientes */
   function autre(l, p) {
     const x = lis(l), d = x[x.length - 1]; if (!d || !(d.cli || d.neuve || d.cliChoix)) return false;
+    if (d.m == null) { const pq = prepare(p), nq = sansAccent(pq); if (marqueurs(nq).length && quiDans(pq, nq)) return true; }   /* la précédente n'a pas d'heure, celle-ci a son jour ou son heure ET son prénom */
     const n = sansAccent(prepare(p)), m = marqueurs(n)[0], jourDit = D.lignes.some(y => marqueurs(sansAccent(prepare(y))).some(k => k.jour));
     if (m && m.jour && jourDit && !n.slice(0, m.a).trim()) return true;
     const pp = metier(p), q = comprend({}, pp, sansAccent(pp)); return !!(d.cli && q.cli && q.cli !== d.cli);
@@ -519,9 +538,9 @@
   function voixMontre(enCours) {
     if (!D || D.etape !== 0) return;
     D.texte = toutDit(enCours); D.liste = D.garde.concat(lis(D.texte));
-    const dit = D.z.querySelector("#dv-dit"), n = D.liste.length, bout = (enCours || "").trim() || (D.derniere || "");
+    const dit = D.z.querySelector("#dv-dit"), n = D.liste.length; let bout = (enCours || "").trim() || (D.derniere || "");
     dit.classList.toggle("ex", !bout); dit.classList.toggle("passe", !!bout && !enCours);
-    dit.textContent = bout ? (bout.length > 56 ? "…" + bout.slice(-54).replace(/^\S*\s/, "") : bout) : "« Lundi 9 h, Inès, pose gel »";
+    bout = ecritBien(bout); dit.textContent = bout ? (bout.length > 56 ? "…" + bout.slice(-54).replace(/^\S*\s/, "") : bout) : "« Lundi 9 h, Inès, pose gel »";
     /* rangés par jour, dans l'ordre des heures ; seul le nouveau arrive en glissant */
     const parJour = {}; D.liste.forEach((x, i) => { const k = +x.jour; (parJour[k] = parJour[k] || []).push({ x, i }); });
     D.z.querySelector("#dv-l").innerHTML = Object.keys(parJour).sort((a, b) => a - b).map(k => `<div class="dc-j">${nomJour(new Date(+k))}</div><div class="dc-l">${parJour[k].sort((a, b) => a.x.m - b.x.m).map(({ x, i }) => {
@@ -532,6 +551,8 @@
     if (der) { const a = der.getBoundingClientRect(), b = D.z.querySelector(".dc-b").getBoundingClientRect(); if (a.bottom > b.top - 8) c.scrollTop += a.bottom - b.top + 16; else if (a.top < c.getBoundingClientRect().top + 90) c.scrollTop += a.top - c.getBoundingClientRect().top - 90; }
     voixBouton();
   }
+  /* 23/12 (Marie : « quand elle dit pose, c'est P-O-S-E ») : l'iPhone écrit « pause » ; à l'écran aussi on écrit le mot du métier */
+  const ecritBien = t => metier(t).replace(new RegExp(B + "(p)auses?" + F + "(?!\\s+(?:d[ée]j|repas|midi|caf[ée]|clope))", "giu"), (m, p) => p + "ose");
   function voixBouton() {
     const b = D && D.z.querySelector("#dc-ok"); if (!b || D.etape !== 0) return; const n = D.liste.length;
     b.disabled = false; b.textContent = n ? `J’ai fini, voir ${n > 1 ? "les " + n + " rendez-vous" : "le rendez-vous"}` : ecoute ? "Je t’écoute…" : "Parler";
@@ -593,7 +614,8 @@
   const aDesRdv = () => (S.tous || []).concat(S.rdv || []).some(r => r && r.cliente_id && !r.exemple && !String(r.cliente_id).startsWith("exemple-"));
   const montreD = () => { try { if (localStorage.getItem(cleD())) return false; } catch (e) {} return window.__dicteForce || !aDesRdv(); };
   const MIC = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
-  const carteD = () => `<div class="dc-in" data-dc-in><button class="dc-in-b" data-dc-go><i>${MIC}</i><span><b>Dicte ton planning</b><small>Dis tes rendez-vous, ils se rangent tout seuls.</small></span></button><button class="dc-in-x" data-dc-in-x aria-label="Enlever"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>`;
+  const CRAYON = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+  const carteD = () => `<div class="dc-in" data-dc-in><button class="dc-in-b" data-noter><i>${CRAYON}</i><span><b>Note tes rendez-vous</b><small>Ceux de ton ancien agenda, une ligne chacun.</small></span></button><button class="dc-in-x" data-dc-in-x aria-label="Enlever"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>`;
   ["ag"].forEach(k => { const v0 = VUES[k]; VUES[k] = () => { const h = v0(); if (!montreD()) return h;
     const f = document.createElement("div"); f.innerHTML = h; const t = f.querySelector(".tete");
     if (t) t.insertAdjacentHTML("afterend", carteD()); else f.insertAdjacentHTML("afterbegin", carteD()); return f.innerHTML; }; });
@@ -642,6 +664,7 @@
 #E .dc-mic.on{background:#D6453D}
 #E .dc-mic.on::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid #D6453D;opacity:.5;animation:dcpouls 1.4s ease-out infinite}
 @keyframes dcpouls{from{transform:scale(.9);opacity:.6}to{transform:scale(1.25);opacity:0}}
+#E .dc-colle{height:44px;padding:0 22px;border-radius:999px;background:#fff;font-size:16px;font-weight:500}
 #E .dc-mic-l{margin-top:10px;font-size:14px;color:var(--gris,#6E7A8E)}
 #E .dc-zone textarea{min-height:150px!important;padding-bottom:16px!important}
 @media (prefers-reduced-motion:reduce){#E .dc-mic.on::before{animation:none}}`;
