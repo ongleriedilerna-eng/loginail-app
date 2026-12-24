@@ -5,7 +5,7 @@
      on attend le suivant ; encore raté, les autres commencent et le chien viendra un autre dimanche. Ensuite une par semaine (7 jours après la dernière qu'elle a VUE), toute la journée ;
      la croix la range. Chacune une seule fois, dans l'ordre de PUBS. Pour en ajouter : une ligne dans PUBS + l'image (1083 × 1200) dans loginail-app2/pub/.
    JAMAIS : si elle a Loginail Plus, ou si on n'a pas pu lire son abonnement (réseau). La statue (« ton site est encore en brouillon ») seulement si elle a un site en brouillon.
-   UNE SEULE CARTE : la fête du site en ligne et les tarifs de janvier passent d'abord ; la 1re semaine, ses premiers pas, le tour et « N'appuie pas » aussi. Après, ils laissent leur place ce jour-là.
+   UNE SEULE CARTE : la fête du site en ligne passe d'abord ; la 1re semaine, ses premiers pas, le tour et « N'appuie pas » aussi. Après, ils laissent leur place ce jour-là, et la question des tarifs de janvier aussi (elle dure 2 semaines : elle aurait caché le chien du 27 décembre).
    Rangé par compte (user_metadata.pub_loginail) et sur ce téléphone : d = le dernier jour où elle en a vu une, v = lesquelles, x = croix. Chargé APRÈS site-a-toi.js et ta-story.js.
    L'appli iPhone rassemble tous les fichiers en un seul : pas de document.currentScript ici, l'adresse des images part de la page. */
 (function () {
@@ -55,7 +55,7 @@
   /* elle l'a vraiment sous les yeux : c'est noté */
   const vue = () => { const c = !document.hidden && E.querySelector('.vue.on[data-p="acc"]>.lpub'); if (!c) return; const o = lit(); if (o.d !== auj()) note({ d: auj(), v: o.v.concat(c.dataset.lpub) }); };
 
-  const TOUJOURS = ".po-fete,.tj-c", DEBUT = '[data-pp-carte],[data-ls-carte="tour"],.ts-secret', PETITES = '.sv-acc,.ts-petite,[data-ls-carte="site"]';
+  const TOUJOURS = ".po-fete", DEBUT = '[data-pp-carte],[data-ls-carte="tour"],.ts-secret', PETITES = '.tj-c,.sv-acc,.ts-petite,[data-ls-carte="site"]';
   const pose = () => { if (pose.fait || !VUES.acc) return; pose.fait = true; const acc0 = VUES.acc;
     VUES.acc = () => { const h = acc0(), j = duJour(); if (!j || !h || h.indexOf("v-haut-acc") < 0) return h;
       try { const t = document.createElement("template"); t.innerHTML = h; const a = t.content.querySelector(".v-haut-acc"), c = arrivee(), semaine1 = !!c && ecart(new Date(), c) < 7;
