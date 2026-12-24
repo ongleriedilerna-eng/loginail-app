@@ -744,9 +744,9 @@ html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transpare
   /* ---------- 22/12 : LE TOUR DANS SA VRAIE APPLI ---------- */
   /* 24/12 (Marie : « tu montres pas qu'elle peut aller dans mes notes, là où elle peut voir les réservations en ligne, qu'elle peut cliquer sur la journée d'aujourd'hui,
      partager mes dispos, fidélité ») : sur chaque page, le tour montre aussi les vrais boutons. page · titre · phrase · le vrai bouton entouré (rien = toute la page) · f : dans la fiche d'une cliente */
-  const dans = (p, x) => E.querySelector(`.vue.on[data-p="${p}"] ${x}`), LIGNE = ".cli[data-cli]";
+  const dans = (p, x) => E.querySelector(`.vue.on[data-p="${p}"] ${x}`), LIGNE = ".cli[data-cli]", FINIE = '.ap-carte[data-ap-recap="fini"]';
   const TOUT = [
-    ["acc", "Ta journée", "Touche-la : ton planning du jour s’ouvre.", () => dans("acc", ".ap-carte[data-ap-jour]")],
+    ["acc", "Ta journée", "Touche-la : ton planning du jour s’ouvre.", () => dans("acc", ".ap-carte[data-ap-jour]") || dans("acc", FINIE)],
     ["acc", "Tes notes", "Une commande, une idée de pose : écris-la ici.", () => E.querySelector('[data-nt="ouvre"]')],
     ["acc", "Tes réservations", "Une cliente réserve en ligne ? Tu le vois ici.", () => E.querySelector("[data-v-cloche]")],
     ["ag", "Ton planning", "Pince avec deux doigts : le jour, la semaine, le mois."],
@@ -831,6 +831,8 @@ html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transpare
     if (!(S.clientes || []).length) ETV.splice(ETV.findIndex(e => e[0] === "si"), 0, ["cl", "Tes clientes", "Son métier, son chat, son café\u00a0: tu te souviens de tout."]);
     E.appendChild(o); V = { o, n: -1, vrai: true, cible: null, mins: [], boucle: 0 }; E.classList.remove("bas-petit"); document.documentElement.classList.add("tour-vrai");
     try { rendu(); } catch (e) {}   /* son Accueil, sans la carte qui proposait le tour */
+    /* 24/12 : sa journée est finie (« Journée finie » à la place de sa journée) : l'anneau entoure cette carte, qui ouvre son bilan */
+    if (!E.querySelector(".ap-carte[data-ap-jour]") && E.querySelector(FINIE)) ETV[0] = [ETV[0][0], ETV[0][1], "Touche-la\u00a0: le bilan de ta journée s’ouvre.", ETV[0][3]];
     const suite = () => { if (!V || V.n < 0) return; V.n < ETV.length - 1 ? etapeV(V.n + 1) : ferme(true); };
     q(".vis-capte").onclick = e => { if (!V || V.n < 0) return; const r = V.o.getBoundingClientRect(); if (V.n > 0 && e.clientX - r.left < r.width * .28) return etapeV(V.n - 1); suite(); };
     q(".vis-suiv").onclick = e => { e.stopPropagation(); suite(); };
