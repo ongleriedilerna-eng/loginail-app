@@ -23,14 +23,14 @@
 (function () {
   const APPLI = !!document.getElementById("E"), RAC = document.getElementById("E") || document.body; if (!RAC) return;   /* l'appli, ou Personnaliser */
   /* le rail de chaque interrupteur, et les lignes qui sont UN SEUL bouton (toucher le mot bascule aussi) */
-  const RAILS = ".sw,.crh-sw,.pph-sw,.jc-sw,.rgl-sw i,.he-s>span,.adr-sw i,.interr i", LIGNES = '.mr-m,.crh-m,.pph-m,.rgl-sw,.he-s,.adr-sw,.interr,[data-jc="pj"]';
+  const RAILS = ".sw,.crh-sw,.pph-sw,.jc-sw,.rgl-sw i,.sv-charms i,.he-s>span,.adr-sw i,.interr i", LIGNES = '.mr-m,.crh-m,.pph-m,.rgl-sw,.sv-charms,.he-s,.adr-sw,.interr,[data-jc="pj"]';
   const hote = s => s.closest(LIGNES) || s;
-  const est = s => { const b = s.closest(".rgl-sw"); if (b) return b.getAttribute("aria-checked") === "true";
+  const est = s => { const b = s.closest(".rgl-sw,.sv-charms"); if (b) return b.getAttribute("aria-checked") === "true";
     const l = s.closest(".adr-sw,.interr") || (s.closest(".he-s") && s.closest(".he-r")) || (s.matches(".crh-sw,.pph-sw") ? s.closest(".crh-r,.crh-midi,.pph-r,.pph-midi") : s); return !!l && l.classList.contains("on"); };
   const ON = APPLI ? "var(--sw-ici,var(--n9-bleu,var(--v-acc,#B5475E)))" : "var(--a-acc,#2F4C7A)", OFF = "#E4E4E4";
   const S = "html body #E .sw.sw.sw.sw";
-  const A = APPLI ? "html body #E :is(.crh-sw,.pph-sw,.jc-sw,.rgl-sw i)" : "html body :is(.adr-sw,.interr) i";
-  const AON = APPLI ? "html body #E :is(.crh-r.on .crh-sw,.crh-midi.on .crh-sw,.pph-r.on .pph-sw,.pph-midi.on .pph-sw,.jc-sw.on,.rgl-sw[aria-checked=true] i)" : "html body :is(.adr-sw,.interr).on i";
+  const A = APPLI ? "html body #E :is(.crh-sw,.pph-sw,.jc-sw,.rgl-sw i,.sv-charms i)" : "html body :is(.adr-sw,.interr) i";
+  const AON = APPLI ? "html body #E :is(.crh-r.on .crh-sw,.crh-midi.on .crh-sw,.pph-r.on .pph-sw,.pph-midi.on .pph-sw,.jc-sw.on,.rgl-sw[aria-checked=true] i,.sv-charms[aria-checked=true] i)" : "html body :is(.adr-sw,.interr).on i";
   const CSS = `
 ${S}{width:64px!important;height:28px!important;min-width:64px;border-radius:99px!important;border:0!important;padding:0!important;
   background:${OFF}!important;box-shadow:none!important;touch-action:pan-y;-webkit-tap-highlight-color:transparent;
@@ -50,18 +50,20 @@ ${S}.sw-cache{opacity:0!important}   /* pas « visibility:hidden » : le bouton 
 .sw-g>em{position:absolute;border-radius:99px;opacity:0;box-shadow:0 7px 16px rgba(var(--sw-rgb),.2),0 0 1.5px rgba(0,0,0,.22)}   /* la lueur sous le verre */
 .sw-g>canvas{position:absolute;left:-14px;top:-8px;width:92px;height:44px}
 /* 24/12 : ceux dessinés à part : même rail, même rond plat, même couleur */
-${A}{display:block!important;flex:none!important;position:relative!important;width:64px!important;height:28px!important;padding:0!important;border:0!important;border-radius:99px!important;box-shadow:none!important;background:${OFF}!important;transition:background-color .25s ease!important;touch-action:pan-y}
+${A}{display:block!important;flex:none!important;position:relative!important;width:64px!important;height:28px!important;padding:0!important;border:0!important;border-radius:99px!important;box-shadow:none!important;background:var(--sw-vide,${OFF})!important;transition:background-color .25s ease!important;touch-action:pan-y}
 ${A}::after{content:""!important;display:block!important;position:absolute!important;left:2px!important;top:2px!important;width:39px!important;height:24px!important;border-radius:99px!important;background:#fff!important;box-shadow:none!important;transform:none!important;transition:transform .3s cubic-bezier(.3,1.25,.5,1)!important}
 ${AON}{background:${ON}!important}
 ${AON}::after{transform:translateX(21px)!important}
 /* les horaires « Épurée » (D464) gardent leur bleu ciel et leur entrée l'un après l'autre (donc sans !important sur la couleur et la place du rond) */
+/* « Charms » sous un look (D461) : sur une photo foncée, bleu ciel allumé et gris moyen éteint, pour qu'on voie les deux */
+html body #E#E .sv.sf-sombre .sv-charms{--sw-ici:#8CC4F0;--sw-vide:#7C8294;--sw-fond:#565B70}
 html body #E#E .he-s{--sw-ici:#8CC4F0;width:64px;touch-action:pan-y}
 html body #E#E .he .he-s>span{width:64px;height:28px;border-radius:99px;background:${OFF}}
 html body #E#E .he .he-s>span::after{left:2px;top:2px;width:39px;height:24px;border-radius:99px;box-shadow:none;transition:transform .3s cubic-bezier(.3,1.25,.5,1)}
 html body #E#E .he .he-r.on .he-s>span{background:${ON}}html body #E#E .he .he-r.on .he-s>span::after{transform:translateX(21px)}
 html body ${APPLI ? "#E#E " : ""}:is(${RAILS}).sw-cache{opacity:0!important}
 html body :is(${LIGNES}){touch-action:pan-y}
-@media (max-width:360px){html body #E :is(.crh-r .crh-sw,.pph-r .pph-sw){transform:scale(.8)!important;margin:0 -7px!important}}
+@media (max-width:360px){html body #E#E .sv-charms i{transform:scale(.8);margin:0 -6.4px}html body #E :is(.crh-r .crh-sw,.pph-r .pph-sw){transform:scale(.8)!important;margin:0 -7px!important}}
 @media (prefers-reduced-motion:reduce){${A},${A}::after{transition:none!important}}`;
   /* posé à la fin, après les styles des autres modules (certains écrans redessinaient l'interrupteur à leur façon) */
   const pose = () => { const o = document.getElementById("interrupteur-iphone"); if (o) o.remove(); document.head.insertAdjacentHTML("beforeend", `<style id="interrupteur-iphone">${CSS}</style>`); };
@@ -90,9 +92,9 @@ html body :is(${LIGNES}){touch-action:pan-y}
   const GRIS = [228, 228, 228], borne = x => x < 0 ? 0 : x > 1 ? 1 : x;
   /* le rond / la loupe, point par point : cx = son milieu, w × h = sa taille, vr = 0 rond blanc … 1 verre, ro = rail éteint … allumé */
   const dessine = (o, cx, w, h, vr, ro) => {
-    const { k, img, cv, fond, coul } = o, D = img.data, LX = cv.width, LY = cv.height; D.fill(0);
+    const { k, img, cv, fond, coul, vide } = o, D = img.data, LX = cv.width, LY = cv.height; D.fill(0);
     const R = h / 2, bout = Math.max(0, w / 2 - R), blanc = opaque.matches ? 1 - .1 * vr : 1 - vr;
-    const rail = GRIS.map((v, i) => { const c = v + (coul[i] - v) * ro; return c + (255 - c) * .06 * vr; }), sombre = coul.map(v => v * .35);
+    const rail = vide.map((v, i) => { const c = v + (coul[i] - v) * ro; return c + (255 - c) * .06 * vr; }), sombre = coul.map(v => v * .35);
     const x0 = Math.max(0, Math.floor((cx - w / 2 + 14) * k) - 1), x1 = Math.min(LX, Math.ceil((cx + w / 2 + 14) * k) + 1);
     const y0 = Math.max(0, Math.floor((22 - R) * k) - 1), y1 = Math.min(LY, Math.ceil((22 + R) * k) + 1);
     for (let Y = y0; Y < y1; Y++) for (let X = x0; X < x1; X++) {
@@ -120,8 +122,10 @@ html body :is(${LIGNES}){touch-action:pan-y}
     const railOn = g.querySelector(".sw-g-on"), cv = g.querySelector("canvas"), k = Math.min(4, Math.max(2, Math.ceil(devicePixelRatio || 2)));
     const coul = (lit(getComputedStyle(railOn).backgroundColor) || [47, 76, 122]).slice(0, 3); g.style.setProperty("--sw-rgb", coul.map(Math.round).join(","));
     cv.width = 92 * k; cv.height = 44 * k; const ctx = cv.getContext("2d");
+    const hexa = n => { const h = cs.getPropertyValue(n).trim(); return /^#[0-9a-f]{6}$/i.test(h) ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : null; }, vide = hexa("--sw-vide");
+    if (vide) g.firstChild.style.background = `rgb(${vide})`;
     const on = est(s);
-    const o = { s, cle: cleH(s), k, g, railOn, lueur: g.querySelector("em"), cv, ctx, img: ctx.createImageData(cv.width, cv.height), coul, fond: fondDe(s),
+    const o = { s, cle: cleH(s), k, g, railOn, lueur: g.querySelector("em"), cv, ctx, img: ctx.createImageData(cv.width, cv.height), coul, vide: vide || GRIS, fond: hexa("--sw-fond") || fondDe(s),
       on, cx: R(on ? CX1 : CX0), w: R(RW), h: R(RH), vr: R(0), rail: R(on ? 1 : 0), doigt: true, t: performance.now(), lacheA: 0, fin: 0 };
     s.classList.add("sw-cache");
     return o;
