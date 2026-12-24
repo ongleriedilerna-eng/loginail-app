@@ -6,7 +6,7 @@
    « Continuer avec Stripe » (compte déjà commencé) y va directement : elle a déjà lu.
    Posée PAR-DESSUS « Acompte et annulation » (D399) : croix, toucher à côté, tirer vers le bas ramènent là où elle était.
    Aussi dans le parcours « Bienvenue, patronne » (Marie, 22/12 : « en même temps, et dans celle de bienvenue patronne ») : un lien sur l'écran Acompte de la création
-   et sur « À toi de jouer, patronne. ».
+   (24/12 : plus sur « À toi de jouer, patronne. », Marie : « ça sert à rien que ce soit là »).
    Maquette : site/idees/stripe-explique-2212. */
 (function () {
   const st = document.createElement("style"); st.textContent = `
@@ -40,7 +40,7 @@
   @media (prefers-reduced-motion:reduce){#E .sx-f{transition:opacity .2s;transform:none;opacity:0}#E .sx-f.on{opacity:1}}`; document.head.appendChild(st);
   const croix = `<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
   const fleche = `<svg viewBox="0 0 14 14" width="15" height="15" aria-hidden="true"><path d="M9 2L4 7l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  /* lecture = ouverte depuis le parcours « Bienvenue, patronne » (création du site, dernière page des premiers pas) : elle lit et essaie, elle reliera plus tard */
+  /* lecture = ouverte depuis le parcours « Bienvenue, patronne » (création du site) : elle lit et essaie, elle reliera plus tard */
   let lecture = false, gar = false;
   const optPaypal = () => [...document.querySelectorAll('#E [data-lg-po="paypal"]')].find(x => x.offsetParent);
   const bas = () => lecture ? `<p class="doux">Tu choisiras Stripe ou PayPal quand tu veux : Mon site, puis Acompte et annulation.</p><button class="sx-b" data-sx="ferme">J’ai compris</button>`
@@ -85,7 +85,7 @@
       if (k === "paypal") { const o = optPaypal(); part(); if (o) { o.click(); setTimeout(() => { const n = optPaypal(); n && n.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 120); } return; }
       change(k); });
   }
-  /* le petit lien du parcours de bienvenue (premiere-ouverture.js et premiers-pas-guide.js) */
+  /* le petit lien du parcours de bienvenue (premiere-ouverture.js) */
   window.__stripeQuoi = { lien: t => `<button type="button" class="sx-lien" data-stripeq>${t}</button>` };
   /* sur window : passe avant acompte-carte.js. Compte déjà commencé (LOGI_ACOMPTE.compte().relie) : on ne s'arrête pas ici. */
   addEventListener("click", ev => { if (!ev.target.closest) return;
