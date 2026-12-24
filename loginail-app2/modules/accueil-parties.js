@@ -61,8 +61,7 @@
   };
 
   /* 17/12 (D333) : « Voir dans le Planning » (le toucher d'avant des cartes) et le titre d'un autre jour (« Demain », « Jeudi »…), partagés avec la fenêtre du récap (accueil-recap.js) */
-  const versPlanning = d => { const L = lundiDe(d); S.jour = d; S.onglet = "ag";
-    if (+L !== +S.lundi) { S.lundi = L; chargeSemaine().then(() => rendu()).catch(console.warn); } rendu(); };
+  const versPlanning = d => window.__agOuvre(d);   /* 24/12 : agenda-vues.js, la bonne semaine du premier coup */
   const titreJour = (d, now) => { const demain = memeJour(d, plusJours(minuit(now), 1)), dans = Math.round((minuit(d) - minuit(now)) / 864e5);
     return demain ? "Demain" : dans < 7 ? JOURS[(d.getDay() + 6) % 7] : `${JOURS[(d.getDay() + 6) % 7]} ${d.getDate()}`; };
   window.__apAide = { tous, duJour, ticket, initiales, presta, hFr, duree, minuit, versPlanning, titreJour, JL };

@@ -114,7 +114,7 @@ html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54p
   const aj0 = window.__agAjuste; if (aj0) window.__agAjuste = p => { aj0(p); arrange(p); };
 
   /* ---------- P-12 : en arrivant sur un autre jour, on se place sur son 1er rendez-vous (ou l'ouverture) ; aujourd'hui, juste avant maintenant ---------- */
-  const place = p => {
+  const place = (p, direct) => {
     const n = p.querySelector(".v-now"), prs = [...p.querySelectorAll(":scope>.pr:not(.barre)")].filter(x => x.offsetParent);
     let y;
     if (n && memeJour(S.jour, new Date())) y = n.offsetTop - 90;
@@ -124,7 +124,7 @@ html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54p
     y = Math.max(0, Math.min(Math.round(y), p.scrollHeight - p.clientHeight));
     if (Math.abs(p.scrollTop - y) < 4) return;
     S.papY = y;
-    if (doux.matches || !p.scrollTo) p.scrollTop = y; else p.scrollTo({ top: y, behavior: "smooth" });
+    if (direct || doux.matches || !p.scrollTo) p.scrollTop = y; else p.scrollTo({ top: y, behavior: "smooth" });
   };
 
   /* ---------- P-10 / D351 (20/12, Marie : « la pause et les jours fermés se ressemblent trop » ; « fermé en grille unie… on comprend
@@ -251,11 +251,11 @@ html body #E#E .av-pz,html body #E#E .av-pz.pz-tenu{background:repeating-linear-
   rendu = function () {
     const out = r0.apply(this, arguments);
     try {
-      const k = [S.onglet, modeAg(), S.jour ? new Date(S.jour).toDateString() : ""].join("|"), change = k !== cle, autreJour = !!cle && cle.split("|")[2] !== k.split("|")[2] && S.onglet === "ag" && modeAg() === "jour"; cle = k;
+      const k = [S.onglet, modeAg(), S.jour ? new Date(S.jour).toDateString() : ""].join("|"), change = k !== cle, autreJour = !!cle && cle.split("|")[2] !== k.split("|")[2] && S.onglet === "ag" && modeAg() === "jour", arrive = !cle.startsWith("ag|"); cle = k;
       /* P-04 : changement de jour, de vue ou d'onglet → le haut revient */
       if (change) E.querySelectorAll('.vue[data-p="ag"].v9-replie').forEach(v => v.classList.remove("v9-replie"));
       const p = E.querySelector('.vue.on[data-p="ag"] .pap');
-      if (p) { arrange(p); if (autreJour && window.__jgHeure == null) place(p); }   /* 12/12 : au glissé, jour-glisse.js garde la même heure */
+      if (p) { arrange(p); if (autreJour && window.__jgHeure == null) place(p, arrive); }   /* 24/12 : en venant d'un autre onglet, déjà à la bonne heure (rien ne défile tout seul) */   /* 12/12 : au glissé, jour-glisse.js garde la même heure */
       mois();
     } catch (e) { console.warn(e); }
     return out;
