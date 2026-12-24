@@ -103,7 +103,9 @@ html body #E#E .cs-bas2 .btn.clair{flex:1;background:#fff!important;color:var(--
   /* 24/12 (Marie : « il y a marqué enregistrer, mais imagine je vais ajouter plein d'options d'un coup, et pareil pour mes prestations ») :
      « + Une autre » enregistre ET rouvre une fiche vide à la même place, curseur dans le nom. Les deux boutons restent collés en bas de la fenêtre.
      Sous le titre : celles qu'elle vient d'ajouter. Fiche vide après une première = le bouton foncé dit « J'ai fini » (retour à la liste). */
-  let SUITE=[],ENCHAINE=false;
+  let SUITE=[],ENCHAINE=false,DERRIERE=0;
+  /* l'écran derrière (tous les petits aperçus du site) est lourd : refait UNE fois, quand elle quitte la fiche (« J'ai fini », ‹, ×), pas à chaque ajout */
+  const plusTard=()=>{clearTimeout(DERRIERE);DERRIERE=setTimeout(()=>{if(document.querySelector("#E.fe .cs-faites"))return plusTard();apres(null,"");majListe()},400)};
   const vierge=fc=>!["[data-cs-nom]","[data-cs-prix]"].some(q=>{const z=fc.querySelector(q);return z&&z.value.trim()});
   const motOk=fc=>{const ok=fc.querySelector('[data-cs-ok="presta"][data-i="-1"]');if(ok&&!ok.disabled){const m=SUITE.length&&vierge(fc)?"J’ai fini":"Enregistrer";if(ok.textContent.trim()!==m)ok.textContent=m}};
   document.addEventListener("input",e=>{if(SUITE.length&&e.target.matches&&e.target.matches("[data-cs-nom],[data-cs-prix]")){const fc=e.target.closest(".fc");if(fc)motOk(fc)}});
@@ -169,8 +171,8 @@ html body #E#E .cs-bas2 .btn.clair{flex:1;background:#fff!important;color:var(--
     if(fam==="plus"){p.famille="plus";p.emo=EMO.perso?EMO.val:devine(nom);p.parOngle=!!(og&&og.classList.contains("on"));if(LP.proposeTous(nom).includes(String(p.detail||"").trim()))p.detail=""}else if(fam){p.famille="presta";delete p.emo;delete p.parOngle}
     if(!ecrit(b)){r.annule();rend("Pas de place sur ton téléphone : rien n’est enregistré");return false}
     r.menage();
-    if(enchaine&&i<0&&fc.contains(ok)){SUITE.push(nom);ficheSuivante(fc);dit(`${nom} : enregistrée ✓`);clearTimeout(enregistrePresta.t);enregistrePresta.t=setTimeout(()=>{apres(null,"");majListe()},700);return true}   /* l'écran derrière se refait après, sans gêner la fiche */
-    apres(null,"");majListe();
+    if(enchaine&&i<0&&fc.contains(ok)){SUITE.push(nom);ficheSuivante(fc);dit(`${nom} : enregistrée ✓`);plusTard();return true}
+    clearTimeout(DERRIERE);apres(null,"");majListe();
     if(fc.contains(ok)){SUITE=[];fc.innerHTML=MSF["ms-presta"]()}
     toast(e,perdu?"Prestation enregistrée. Son prix de janvier est à refaire":"Prestation enregistrée ✓ · ton site est à jour");return true;
   }
