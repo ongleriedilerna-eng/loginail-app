@@ -200,6 +200,7 @@ html body #E#E.ecran.ouv-cache.ouv-go{opacity:1;transform:none;transition:opacit
 (function(){try{var h=document.documentElement;document.querySelectorAll("style").forEach(function(s){s.setAttribute("data-fixe","")});
 if(!h.classList.contains("ouv-vite")||/[?&](parcours|salon-neuf)/.test(location.search))return;
 var p=JSON.parse(localStorage.getItem("loginail-photo")||"null");if(!p||!p.e||!p.u||Date.now()-p.t>14*864e5)return;
+/* 24/12 : une photo prise pendant la visite (écran rapetissé, en ligne 20 minutes) est jetée */if(/(^| )(sc-on|tour-vrai)( |$)/.test(p.h||"")){localStorage.removeItem("loginail-photo");return}
 var u;if(localStorage.getItem("loginail-demo")==="1"){var i=JSON.parse(localStorage.getItem("loginail-instant")||"null");u=i&&i.u}else{var k=JSON.parse(localStorage.getItem("sb-scfhaombuptmrlkdhcsl-auth-token")||"null");u=k&&k.refresh_token&&k.user&&k.user.id}
 if(!u||p.u!==u)return;
 /* 12/12 (Marie : « mon application est censée être rose et là c'est bleu ») : la photo remettait AUSSI les couleurs de l'ouverture d'avant (--ouv-*) ; une photo prise en Ciel rouvrait le logo en bleu, puis se ré-enregistrait en bleu à chaque fois. Maintenant : les couleurs de l'ouverture restent celles de la couleur choisie, et une photo prise dans une autre couleur n'est pas montrée (ouverture normale). */
@@ -246,7 +247,7 @@ function vu(){var c=E.querySelector(":scope>.charge");/* 22/12 : la page « Conn
 <script defer src="loginail-app2/demo-salon.js?v=suppr2112"></script>
 <script defer src="loginail-app2/modules/fermer-site.js?v=rouvert2412"></script><!-- 11/12 : tôt, pour que le toucher d'une date passe avant le Planning -->
 <script defer src="loginail-creer/prestations-detail.js?v=phrases2412"></script>
-<script defer src="loginail-app2/app2.js?v=suppr2412b"></script>
+<script defer src="loginail-app2/app2.js?v=camera2412b"></script>
 <script defer src="loginail-app2/modules/photos-coffre.js?v=moi2312"></script><!-- 17/12 : les photos du site vont dans le coffre (plus « Plus de place sur ce téléphone ») ; AVANT monsite.js -->
 <script defer src="loginail-app2/modules/fleche-retour.js?v=fini2412"></script>
 <script defer src="loginail-app2/modules/nouveau-rdv.js?v=sansex2412"></script>
@@ -261,7 +262,7 @@ function vu(){var c=E.querySelector(":scope>.charge");/* 22/12 : la page « Conn
 <script defer src="loginail-app2/modules/contenu.js?v=hepures2412b"></script>
 <script defer src="loginail-app2/modules/presta-suggestions.js?v=suite2412"></script>
 <script defer src="loginail-app2/modules/legal.js?v=acmax2312"></script>
-<script defer src="loginail-app2/modules/bon-a-savoir.js?v=paypal2412"></script>
+<script defer src="loginail-app2/modules/bon-a-savoir.js?v=savoir2412"></script>
 <script defer src="loginail-app2/modules/importer.js?v=clavierbleu2412b"></script>
 <script defer src="loginail-app2/modules/anniv.js?v=loupe2412"></script>
 <script defer src="loginail-app2/modules/fiche.js?v=sort2412"></script>
@@ -324,7 +325,7 @@ function vu(){var c=E.querySelector(":scope>.charge");/* 22/12 : la page « Conn
 <script defer src="loginail-app2/modules/rdv-dicte.js?v=ciel2412"></script>
 <script defer src="loginail-app2/modules/looks-modeles.js?v=aura2412"></script><!-- 22/12 (Marie : « ça met du temps à charger ») : chaque look déjà prêt dans l'appli, avec son nom et sa photo -->
 <script defer src="loginail-app2/modules/pinceau-vernit.js?v=net2412"></script>
-<script defer src="loginail-app2/modules/premiere-ouverture.js?v=spirale2412c"></script>
+<script defer src="loginail-app2/modules/premiere-ouverture.js?v=plante2412c"></script>
 <script defer src="loginail-app2/modules/essayer-entree.js?v=essai2412"></script><script defer src="loginail-app2/modules/site-defile.js?v=essai2412"></script><!-- 22/12 (D391) : « Mon site » avant d'avoir un site : le défilé des looks -->
 <script defer src="loginail-app2/modules/pro.js?v=plus2412"></script>
 <script defer src="loginail-app2/modules/apple.js?v=calme2412"></script>
@@ -342,7 +343,8 @@ function vu(){var c=E.querySelector(":scope>.charge");/* 22/12 : la page « Conn
 <!-- 04/12 (D210, v9) : ni « tirer vers le bas = personnaliser » (glisser-site.js) : le bouton « Personnaliser mon site » revient sous « Mettre mon site en ligne » -->
 <!-- 04/12 (D210, v9) : Mon site redevient simple (aperçu en petit rectangle + 2 boutons) : le téléphone 3D (monsite-3d.js) n est plus chargé -->
 <script defer src="loginail-app2/modules/typo-ciel.js?v=quand2112"></script>
-<script defer src="loginail-app2/modules/visite.js?v=auj2412"></script>
+<script defer src="loginail-app2/modules/visite-camera.js?v=camera2412b"></script><!-- 24/12 : la visite dans sa vraie appli, « la caméra » (avant visite.js) -->
+<script defer src="loginail-app2/modules/visite.js?v=camera2412"></script>
 <script defer src="loginail-app2/modules/v9.js?v=ciel2412"></script>
 <script defer src="loginail-app2/modules/v9-ecrans.js?v=surmonsite2412"></script>
 <!-- 20/12 (Marie, vidéo Instagram) : les ronds du haut en verre, qui grossissent sous le doigt comme le + et le cœur d'Instagram -->
@@ -435,7 +437,7 @@ function vu(){var c=E.querySelector(":scope>.charge");/* 22/12 : la page « Conn
 <!-- 22/12 (Marie : « quand je clique sur un carré du planning, je veux une animation, comme Apple ») : en vue Jour, le carré du rendez-vous gonfle un peu sous le doigt et se repose avec un petit ressort, comme les boutons ; les 3 ronds du bas grossissent comme les ronds du haut (vitre-bas.js) -->
 <script defer src="loginail-app2/modules/toucher-rdv.js?v=appui2412"></script>
 <!-- 22/12 (Marie, retour de Lylian) : tant que son site n'est pas en ligne, SON site en grand partout : après « J'ai fini », dans « Mon site » (dans chaque look), sur l'Accueil (après choisir-look.js) -->
-<script defer src="loginail-app2/modules/site-a-toi.js?v=acbleu2412"></script>
+<script defer src="loginail-app2/modules/site-a-toi.js?v=plante2412c"></script>
 <!-- 22/12 (D400, Marie : « La 1 ») : Planning › Mois : la journée du jour touché sous le calendrier, avec le dessin de la vue Jour (chargé en DERNIER) -->
 <script defer src="loginail-app2/modules/mois-journee.js?v=entier2412"></script>
 <!-- 22/12 (Marie : « écrire directement sur le planning ») -->
