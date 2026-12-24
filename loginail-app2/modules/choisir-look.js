@@ -191,15 +191,18 @@ html #E .vue[data-p="si"] .cl-enl{margin:18px 0 0!important}
 html #E#E .cl-look h2.cl-k{padding-left:20px!important;padding-right:20px!important}
 .cl-dep{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;border:0;padding:0 36px 0 0;margin:0;background:none;cursor:pointer;text-align:left;font:inherit;-webkit-tap-highlight-color:transparent;color:${C}}
 .cl-dep h2{pointer-events:none}
-.cl-dep:active{opacity:.6}
+/* 24/12 (Marie : « le mot, il saute un petit peu ») : sous le doigt, les boutons grossissent (barre-doigt.js) ou rétrécissent (apple.css) ; celui-ci prend toute
+   la largeur, le mot partait de 6 points sur le côté puis revenait. Un titre ne bouge pas : il pâlit seulement, le temps de l'appui. */
+html body #E#E .cl-dep:is(:active,.bd-pop,.bd-lache){transform:none!important;filter:none!important;animation:none!important}
+html body #E#E .cl-dep:is(:active,.bd-pop){opacity:.6!important}
 .cl-dep .cl-chev{flex:none;margin-top:20px;opacity:.55;transition:transform .35s cubic-bezier(.32,.72,0,1)}
 .cl-dep[aria-expanded="true"] .cl-chev{transform:rotate(90deg)}
-.cl-pli{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.32,.72,0,1)}
+.cl-pli{display:grid;grid-template-rows:0fr}   /* la hauteur : « deroule », avec le défilement */
 .cl-pli.on{grid-template-rows:1fr}
 .cl-pli-in{overflow:hidden;min-height:0}
 .cl-pli .cl-rang{opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .4s cubic-bezier(.32,.72,0,1)}
 .cl-pli.on .cl-rang{opacity:1;transform:none;transition-delay:.06s}
-@media (prefers-reduced-motion:reduce){.cl-pli,.cl-pli .cl-rang,.cl-dep .cl-chev{transition:none}}
+@media (prefers-reduced-motion:reduce){.cl-pli .cl-rang,.cl-dep .cl-chev{transition:none}}
 /* 22/12 (D392) : la bande qu'on glisse. Cases de 72 × 141, 8 points entre deux ; le premier et le dernier look peuvent venir au milieu (marges de côté) ;
    22 points au-dessus et 34 dessous : la place de celle du milieu, qui grossit (× 1,25 = 90 × 176). Le défilement reste celui du téléphone. */
 #E .cl-rang{position:relative;display:flex;gap:${B_ECART}px;overflow-x:auto;overflow-y:hidden;padding:22px calc(50% - ${B_W / 2}px) 34px;scroll-snap-type:x mandatory;scroll-padding:0;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
@@ -806,16 +809,33 @@ body>.cl-gen{position:fixed}
     return { demande, touche, avale: () => { const a = avale; avale = false; return a; } };
   })();
 
+  /* ---------- 24/12 (Marie : « quand je descends la flèche, le mot saute […] mes réservations, il s'arrête, puis après il redescend ») ----------
+     Avant : la rangée s'ouvrait, tout s'arrêtait, puis l'écran glissait dans un 2e mouvement pour la sortir de sous la barre du bas.
+     Maintenant UN seul mouvement : la hauteur de la rangée et le défilement avancent ensemble, à chaque image. Retoucher la flèche en route repart d'où on en est. */
+  const courbe = x => { let a = 0, b = 1; for (let i = 0; i < 18; i++) { const m = (a + b) / 2; if (.96 * m * (1 - m) * (1 - m) + m * m * m < x) a = m; else b = m; }   /* cubic-bezier(.32,.72,0,1), la même que la flèche */
+    const m = (a + b) / 2; return 2.16 * m * (1 - m) * (1 - m) + 3 * m * m * (1 - m) + m * m * m; };
+  let stopPli = null;
+  const deroule = (dep, pl) => { if (stopPli) stopPli();
+    const haut = x => x.getBoundingClientRect().height, z0 = dep.getBoundingClientRect().width / (dep.offsetWidth || 1), z = z0 && Math.abs(z0 - 1) > .01 ? z0 : 1;   /* z : le téléphone est dessiné plus petit sur l'ordinateur */
+    const sc = dep.closest(".vue"), h0 = haut(pl) / z, plein = haut(pl.querySelector(".cl-rang")) / z, h1 = deplie ? plein : 0;
+    const nav = document.querySelector("#E nav, nav"), bas = nav ? nav.getBoundingClientRect().top : innerHeight;
+    const s0 = sc ? sc.scrollTop : 0, manque = deplie && sc ? Math.max(0, pl.getBoundingClientRect().top + plein * z - (bas - 12)) / z : 0;
+    pl.classList.toggle("on", deplie);   /* après les mesures : « on » donne tout de suite la hauteur finie */
+    let raf = 0, t0 = 0, doigt = false; const lache = () => { doigt = true; };   /* elle fait défiler elle-même : on ne touche plus au défilement */
+    const pose = p => { pl.style.gridTemplateRows = (h0 + (h1 - h0) * p) + "px"; if (manque && !doigt) sc.scrollTop = s0 + manque * p; };
+    const fin = () => { cancelAnimationFrame(raf); if (sc) ["touchstart", "wheel"].forEach(n => sc.removeEventListener(n, lache)); stopPli = null; };
+    stopPli = fin; if (sc) ["touchstart", "wheel"].forEach(n => sc.addEventListener(n, lache, { passive: true }));
+    const pas = t => { if (!t0) t0 = t; const p = Math.min(1, (t - t0) / 400);
+      if (p < 1) { pose(courbe(p)); raf = requestAnimationFrame(pas); } else { pose(1); pl.style.gridTemplateRows = ""; fin(); } };
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) { pose(1); pl.style.gridTemplateRows = ""; fin(); } else { pose(0); raf = requestAnimationFrame(pas); } };
+
   /* ---------- les touchers ---------- */
   document.addEventListener("click", e => {
     const t = e.target.closest && e.target.closest("[data-cl]"); if (!t || !t.closest(".cl-look,.cl-voile,.cl-fe,.cl-enl")) return;
     const k = t.dataset.cl; e.preventDefault(); e.stopPropagation();
     if (t.classList.contains("cl-t") && t.closest(".cl-rang")) { if (bande.avale()) return; bande.touche(t); }   /* D392 : il vient au milieu */
-    if (k === "dep") { deplie = !deplie; setTimeout(planifie, 450); t.setAttribute("aria-expanded", deplie); const pl = t.nextElementSibling; if (pl) pl.classList.toggle("on", deplie);
-      /* si la rangée passe sous la barre du bas, l'écran glisse juste assez pour la montrer */
-      if (deplie && pl) setTimeout(() => { const r = pl.getBoundingClientRect(), nav = document.querySelector("#E nav, nav"), bas = nav ? nav.getBoundingClientRect().top : innerHeight;
-        const fin = r.top + pl.firstElementChild.scrollHeight;   /* 24/12 : la hauteur une fois ouverte, pas celle du moment : sur un téléphone lent, la rangée s'ouvrait encore et ses looks restaient sous la barre */
-        if (fin > bas - 12) { const sc = t.closest(".vue"); (sc || window).scrollBy({ top: fin - bas + 12, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); } }, 420);
+    if (k === "dep") { deplie = !deplie; setTimeout(planifie, 450); t.setAttribute("aria-expanded", deplie); const pl = t.nextElementSibling;
+      if (pl) deroule(t, pl);
       return; }
     if (k === "enligne") { const b = document.querySelector('#E .vue[data-p="si"] .po-fete button'); if (b) b.click(); else { const p = document.createElement("i"); p.setAttribute("data-pro-ouvre", ""); (t.parentNode || E).appendChild(p); p.click(); p.remove(); } return; }   /* à côté du bouton, pas dedans : dedans, le toucher revenait ici sans fin (22/12) */
     if (k === "nouveau") return personnaliser({ k: "nouveau" }, null);
