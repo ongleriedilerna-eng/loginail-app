@@ -457,7 +457,16 @@ html body #E#E .feuille .btn.pz-ok{display:block;width:100%;margin-top:14px!impo
       <div class="pz-note">Seulement ce jour-là. Pour la déplacer, fais-la glisser.</div>`);
     monteCadran(p[1] - p[0]); };
   /* « Prendre comme pause » à l'heure m : on choisit combien de temps */
-  PS.feuillePrendre = (j, m) => { j = new Date(j); j.setHours(0, 0, 0, 0); const g = PS.regle(PS.hor(j));
+  /* 24/12 (Marie : « Oui, fabrique-la ») : dans un PETIT trou entre deux rendez-vous (15 min à 1 h 30), « Pause » remplit tout le trou, sans cadran ;
+     elle vise le trou, pas une heure. Plus grand trou, ou personne avant / après : le cadran. Elle a choisi une autre heure dans les 4 boutons
+     (direct = false, suite.js) : le cadran aussi. Pour raccourcir : toucher la pause (« Ta pause »). */
+  const PETIT = 90;
+  PS.petitTrou = (j, m) => { const R = PS.occ(j); if (R.some(([a, b]) => a <= m && b > m)) return null;
+    const a = Math.max(-1, ...R.map(x => x[1]).filter(x => x <= m)), b = Math.min(1e4, ...R.map(x => x[0]).filter(x => x > m));
+    return a >= 0 && b <= 1440 && b - a >= 15 && b - a <= PETIT ? [a, b] : null; };
+  PS.feuillePrendre = (j, m, direct) => { j = new Date(j); j.setHours(0, 0, 0, 0); const g = PS.regle(PS.hor(j));
+    const T = direct ? PS.petitTrou(j, m) : null, avant = PS.fixe(j);
+    if (T && PS.pose(j, T[0], T[1] - T[0])) { ferme(); rendu(); dit(`Ta pause${avant != null && avant !== T[0] ? " est déplacée" : ""} : ${hm(T[0])} – ${hm(T[1])} ✓`); return; }
     F = { j, s: m, z: null, mode: "prendre" };
     ouvre(`<h3 class="s5-date">Ta pause</h3><div class="pz-sous">${jourTxt(j)}, à partir de ${hm(m)}</div>
       <div class="pz-lab">Tourne avec ton pouce</div>${cadranHTML()}

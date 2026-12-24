@@ -618,7 +618,7 @@ html body #E#E .feuille .s5-deux .btn.s5-part.s5-pause{flex:1 1 100%}
     /* 15/12 nuit (Marie : « 30 minutes, 1 heure, 1 h 30, 2 heures ») : « Prendre comme pause » demande combien de temps (pause-souple.js) */
     /* 20/12 (D353) : « En prio » = cette heure proposée en haut de la réservation en ligne (en-prio.js) */
     if (b.dataset.s5p === "prio") { if (window.EnPrio) EnPrio.touche(b, d); return; }
-    if (b.dataset.s5p === "pause") { if (window.PS && PS.feuillePrendre) PS.feuillePrendre(S.jour, m); return; }
+    if (b.dataset.s5p === "pause") { if (window.PS && PS.feuillePrendre) PS.feuillePrendre(S.jour, m, m === BL.apM); return; }   /* 24/12 : l'heure proposée, pas changée → un petit trou se remplit d'un coup */
     if (b.dataset.s5p === "copie") { const jr = `${JOURS[(d.getDay() + 6) % 7].toLowerCase()} ${d.getDate() === 1 ? "1er" : d.getDate()} ${MOIS[d.getMonth()]}`,
         txt = `Bonjour ! Il me reste :\n• ${jr} à ${hC(m)}\nEst-ce que ça vous va ?`, fait = () => dit("Ta dispo est copiée ✓ Colle-la dans ton message");
       const vieux = () => { const z = document.createElement("textarea"); z.value = txt; z.setAttribute("readonly", ""); z.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(z); z.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (x) {} z.remove(); ok ? fait() : dit("Je n’arrive pas à copier le message"); };
