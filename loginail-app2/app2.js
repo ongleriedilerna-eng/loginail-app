@@ -1231,9 +1231,9 @@ const ecranInactif = () => window.__abo.ecran();
    (bug du vrai compte de Marie : le lien l'avait renvoyée sur l'accueil de l'appli), l'appli le range à la connexion.
    Même logique que range() de fin.html ; seulement s'il n'y a pas encore de site. */
 /* 27/11 (D128) : aussi pour « Créer mon site » DANS l'appli (modules/creer-site.js) : le site arrive de Personnaliser (b0), pas de l'e-mail */
-async function rangeBrouillonOublie(user, b0) {
+async function rangeBrouillonOublie(user, b0, enBrouillon) {   /* 24/12 : enBrouillon = son site n'est pas fini (elle est sortie avant « J'ai fini ») : jamais en ligne, même abonnée */
   /* 27/11 (D128, « le lien avant le compte ») : son site fait à la 1re ouverture est dans le téléphone, en entier : c'est lui qu'on range (celui du compte est allégé) */
-  const bPo = !b0 && window.__po ? window.__po.brouillon() : null;
+  const bPo = !b0 && window.__po ? window.__po.brouillon() : null; if (bPo && window.__po.lis().seul) enBrouillon = true;
   /* 28/11 (gratuit) : elle vient de payer depuis « Mettre mon site en ligne » → son site passe en ligne */
   const libre = !!(window.__abo && window.__abo.gratuit && window.__abo.gratuit());
   if (!libre && window.__po && window.__po.veutEnLigne()) { const { data: s0 } = await sb.from("sites").select("slug,en_ligne").maybeSingle();
@@ -1255,7 +1255,7 @@ async function rangeBrouillonOublie(user, b0) {
   const d = { ...b }; delete d.univers; delete d.exempleFictif; delete d._charmsU;
   const base = String(b.nom || b.prenom || "mon-salon").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 34) || "mon-salon";
   for (let n = 1; n <= 30; n++) { const slug = (n === 1 ? base : base + "-" + n).padEnd(3, "0");
-    const { error } = await sb.from("sites").insert({ pro_id: user.id, slug, donnees: d, en_ligne: !libre }); if (!error) break;
+    const { error } = await sb.from("sites").insert({ pro_id: user.id, slug, donnees: d, en_ligne: !libre && !enBrouillon }); if (!error) break;
     if (!/duplicate|unique/i.test(error.message)) throw error; }
   if (!b0 && !window.SB_DEMO) await sb.auth.updateUser({ data: { brouillon: null } });
 }
