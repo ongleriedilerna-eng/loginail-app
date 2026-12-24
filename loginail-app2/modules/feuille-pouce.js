@@ -40,7 +40,11 @@
       pose(x); anim = requestAnimationFrame(pas); };
     anim = requestAnimationFrame(pas); };
   /* sortie au pouce : la fenêtre quitte l'écran, PUIS on ferme (ou on revient à la fenêtre d'avant) */
+  /* 24/12 (Marie : « quand je ferme Nouveau rendez-vous, le clavier il suit pas, il suit plus tard ») : le clavier ne se rangeait
+     qu'une fois la fenêtre sortie de l'écran. Maintenant il descend AVEC elle, dès que le pouce la lâche pour fermer. */
+  const rangeClavier = () => { const f = F(); if (!f) return; const a = document.activeElement; if (a && a !== document.body && (f.contains(a) || (a.tabIndex === -1 && /^(INPUT|TEXTAREA)$/.test(a.tagName) && E.contains(a))) && a.blur) a.blur();   /* ou la case cachée qui tient le clavier pendant qu'elle arrive (nouveau-rdv.js, poseCurseur) */ };
   const part = vit => {
+    rangeClavier();
     const fin = () => { sort = true; window.__fermeDoigt = true;
       try { if (typeof fermeOuRetour === "function") fermeOuRetour(); else E.classList.remove("fe"); }
       finally { setTimeout(() => { window.__fermeDoigt = false; }); }
