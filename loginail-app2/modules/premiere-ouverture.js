@@ -545,6 +545,13 @@
   const crPhotos = (L, i) => { CR.toutes = L; CR.choisie = L[i] ? i : 0; CR.tete = L[CR.choisie] || ""; CR.poses = L.filter((_, k) => k !== CR.choisie); };
   const crPhDit = () => { const n = CR.toutes.length; return n > 1 ? "Touche ta préférée : elle s’affiche en grand sur ton site." : n ? "Elle s’affiche en grand sur ton site. Ajoutes-en d’autres !" : "Ajoute tes plus belles poses."; };
   const aDesHoraires = h => Array.isArray(h) && h.some(x => x && x.d && x.f);
+  /* 24/12 (Marie : « Oui, fais-le ») : les horaires de sa fiche Google → ceux de l'appli (lundi d'abord, { d, f, pd, pf } ou null).
+     Deux ouvertures le même jour = une pause entre les deux (le plus grand trou). Ferme après minuit = 23 h 45. Ouvert 24 h/24 (Google n'écrit pas de fermeture) ou rien : null, l'appli garde son départ. */
+  const horGoogle = L => { const J = [[], [], [], [], [], [], []], hm = m => `${String(m / 60 | 0).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`, mn = x => (+x.hour || 0) * 60 + (+x.minute || 0);
+    for (const p of Array.isArray(L) ? L : []) { if (!p || !p.open || !p.close) return null; const a = mn(p.open), f = p.close.day === p.open.day ? mn(p.close) : 1425; if (f > a && J[(p.open.day + 6) % 7]) J[(p.open.day + 6) % 7].push([a, f]); }
+    const H = J.map(x => { if (!x.length) return null; x.sort((a, b) => a[0] - b[0]); let fin = x[0][1], trou = null; for (const [a, f] of x.slice(1)) { if (a - fin >= 15 && (!trou || a - fin > trou[1] - trou[0])) trou = [fin, a]; fin = Math.max(fin, f); }
+      return Object.assign({ d: hm(x[0][0]), f: hm(fin) }, trou ? { pd: hm(trou[0]), pf: hm(trou[1]) } : {}); });
+    return aDesHoraires(H) ? H : null; };
   /* ===== 24/12 (Marie : « même quand c'est pas enregistré […] il faut qu'il y ait marqué Tes clientes ne le voient pas encore et le site en ligne ; elle peut faire un retour,
      ne pas finaliser son site parce qu'elle fait quelque chose ») : ELLE PART AVANT « J'AI FINI », SON SITE NE SE PERD PLUS.
      1) Les questions sont finies (CR.fini) : son site est rangé dans son compte, en brouillon, dès qu'elle prend un look ou qu'elle sort (garde, sors). Appli coupée avant :
@@ -558,7 +565,7 @@
   const CASES = ["cr-v", "po-sa", "cr-cp", "cr-ville", "cr-tel", "cr-ig"];
   const crTape = () => { if (!CR.b || PO.ecran !== "salon" || !ETS[CR.i]) return; const t = {}; CASES.forEach(id => { const x = $("#" + id, E); if (x) t[id] = x.value; }); if (Object.keys(t).length) (CR.tape = CR.tape || {})[ETS[CR.i].k] = t; };
   const coursNote = () => { if (!S.pret || !S.user || S.site || CR.fini || !CR.b || PO.ecran !== "salon" || !PO.dansAppli) return; const e = ETS[CR.i], b = Object.assign({}, CR.b), v = (($("#cr-v", E) || {}).value || "").trim(); if (e.k === "nom" && v) b.nom = v; if (!b.nom) return;
-    b.photos = (CR.tete ? [CR.tete] : []).concat(CR.poses).map(url => ({ url, auteurs: [] })); b.regles = Object.assign({}, CR.reg); crTape(); const o = { u: S.user.id, k: e.k, tape: CR.tape, avis: CR.avis, devant: CR.devant || "", b };
+    b.photos = (CR.tete ? [CR.tete] : []).concat(CR.poses).map(url => ({ url, auteurs: [] })); b.regles = Object.assign({}, CR.reg); crTape(); const o = { u: S.user.id, k: e.k, tape: CR.tape, avis: CR.avis, devant: CR.devant || "", b }; if (CR.horG || CR.horSien) Object.assign(o, { hor: __horaires.lire(CR.hor), horG: CR.horG, horSien: CR.horSien });   /* ses horaires pas encore validés (ceux de Google, ou touchés) */
     try { localStorage.setItem(KC, JSON.stringify(o)); } catch (x) { b.photos = []; try { localStorage.setItem(KC, JSON.stringify(o)); } catch (y) {} } };
   document.addEventListener("visibilitychange", () => { if (document.hidden) coursNote(); }); addEventListener("pagehide", coursNote);
   try { sb.auth.onAuthStateChange(e => { if (e === "SIGNED_OUT") coursOublie(); }); } catch (e) {}
@@ -585,9 +592,9 @@
     if (ESSAI && !CR.b.nom) Object.assign(CR.b, { nom: "Nails by " + (SD.prenom() || "Léa") });
     const ph = (CR.b.photos || []).map(p => p.url).filter(Boolean); { const L = CR.toutes, memes = L.length && L.length === ph.length && L.every(u => ph.includes(u)); crPhotos(memes ? L : ph.slice(0, 9), memes ? L.indexOf(ph[0]) : 0); }   /* elle revient : ses photos sont restées à leur place */
     ETS = ETS0.filter(e => (e.k !== "hor" || !aDesHoraires(CR.b.horaires)) && (!e.siManque || !SD.prestas().length));
-    CR.hor = __horaires.etat(null, true); CR.horVu = false;   /* au départ : du mardi au samedi, 9 h – 19 h, comme les premiers pas */
-    CR.i = 0; CR.apY = null; CR.gv = null; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); CR.reg = Object.assign({}, REG0, CR.b.regles || {}); if (CR.reg.acompte) CR.reg = __reglesAcompte(CR.reg, true);
-    if (c) { const n = ETS0.findIndex(e => e.k === c.k), i = ETS.findIndex(e => ETS0.indexOf(e) >= n); CR.i = i < 0 ? ETS.length - 1 : i; if (c.avis) CR.avis = c.avis; } };
+    CR.hor = __horaires.etat(null, true); CR.horVu = CR.horG = CR.horSien = false;   /* au départ : du mardi au samedi, 9 h – 19 h, comme les premiers pas */
+    CR.i = 0; CR.apY = null; CR.gv = null; CR.lu = CR.b.note && CR.b.placeId ? CR.b.lienGoogle : ""; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); CR.reg = Object.assign({}, REG0, CR.b.regles || {}); if (CR.reg.acompte) CR.reg = __reglesAcompte(CR.reg, true);
+    if (c) { const n = ETS0.findIndex(e => e.k === c.k), i = ETS.findIndex(e => ETS0.indexOf(e) >= n); CR.i = i < 0 ? ETS.length - 1 : i; if (c.avis) CR.avis = c.avis; if (aDesHoraires(c.hor)) { CR.hor = __horaires.etat(c.hor); CR.horG = !!c.horG; CR.horSien = !!c.horSien; } } };
   /* 19/12 nuit (Marie : « on devrait reprendre la photo Ton salon, comme ça elle change directement ») : pour le nom et la photo, l'aperçu est son vrai site,
      celui de Mon site (« Ton salon »), qui prend son nom et sa photo à mesure ; il ne bouge pas tout seul (&fixe) */
   /* 22/12 (D391) : + &look= : l'aperçu des 1res étapes s'habille du look qu'elle avait devant elle dans le défilé (le site le lit dans pret.html ; un site qui ne le connaît pas encore l'ignore) */
@@ -721,7 +728,7 @@
     ok.textContent = CR.i === ETS.length - 1 ? "Choisir mon look" : "Suivant"; ok.hidden = (e.k === "avis" && CR.avis !== "oui") || (e.k === "prestas" && !SD.prestas().length);   /* rien d'ajouté : ses deux boutons et « Plus tard », un seul bouton bleu à la fois */
     const champ = (id, v, at, ph) => `<div class="po-champ cr-champ">${at ? '<span class="cr-at">@</span>' : ""}<input id="${id}" value="${esc(v || "")}" ${ph || (e.k === "tel" ? 'type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"' : e.k === "ig" ? 'autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ton.instagram"' : e.k === "avis" ? 'type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="Colle le lien de ta fiche Google"' : 'autocapitalize="words" autocomplete="organization" placeholder="Nails by Léa"')} enterkeyhint="${e.k === "nom" ? "go" : "next"}"></div>`;   /* 24/12 (Marie : « qu'il y ait une flèche bleue, que ça fasse suivant ») : le nom du salon, touche bleue du clavier = « Suivant » */
     const veutVille = e.k === "avis" && CR.avis === "oui" && CR.gv != null;   /* 24/12 : le lien ne suffit pas, l'écran devient une seule question */
-    let h = `<h2 class="sd-h cr-t">${veutVille ? "Dans quelle ville ?" : e.t}</h2><p class="cr-s">${veutVille ? "Ton lien donne le nom de ton salon, pas sa ville. Avec les deux, je trouve ta fiche." : e.k === "photos" ? crPhDit() : e.k === "adr" && b.adrGoogle && b.rue ? "Trouvée sur ta fiche Google. Vérifie qu’elle est juste." : e.s}</p>`;
+    let h = `<h2 class="sd-h cr-t">${veutVille ? "Dans quelle ville ?" : e.t}</h2><p class="cr-s">${veutVille ? "Ton lien donne le nom de ton salon, pas sa ville. Avec les deux, je trouve ta fiche." : e.k === "photos" ? crPhDit() : e.k === "adr" && b.adrGoogle && b.rue ? "Trouvée sur ta fiche Google. Vérifie qu’elle est juste." : e.k === "hor" && CR.horG && !CR.horSien ? "Trouvés sur ta fiche Google. Vérifie-les : tes clientes réservent seulement dedans." : e.s}</p>`;
     if (e.k === "nom") h += champ("cr-v", b.nom);
     if (e.k === "photos") { const L = CR.toutes;
       h += `<div class="cr-poses cr-tout">${L.map((u, i) => `<div class="${i === CR.choisie ? "haut" : ""}" data-cr-haut="${i}" role="button" tabindex="0" aria-pressed="${i === CR.choisie}" aria-label="Photo ${i + 1}, la mettre en grand sur mon site"><img src="${esc(u)}" alt=""><em>Ta préférée</em><button data-cr-del="${i}" aria-label="Enlever cette photo">×</button></div>`).join("")}${L.length < 9 ? `<label class="cr-plus"><input type="file" accept="image/*" multiple id="cr-fm"><span>+</span><small>${L.length ? "Ajouter" : "Choisir dans mes photos"}</small></label>` : ""}</div>`
@@ -735,7 +742,7 @@
     if (e.k === "poses") h += `<div class="cr-poses">${CR.poses.map((u, i) => `<div><img src="${esc(u)}" alt=""><button data-cr-del="${i}" aria-label="Enlever cette photo">×</button></div>`).join("")}${CR.poses.length < 8 ? `<label class="cr-plus"><input type="file" accept="image/*" multiple id="cr-fm"><span>+</span><small>${CR.poses.length ? "Ajouter" : "Mes photos"}</small></label>` : ""}</div>`;
     if (e.k === "adr") h += champ("po-sa", b.rue, false, 'autocomplete="off" autocorrect="off" placeholder="N° et rue"') + '<div class="sd-sug" id="po-sug" role="listbox"></div>'
       + `<div class="cr-2">${champ("cr-cp", b.cp, false, 'inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="Code postal"')}${champ("cr-ville", b.ville, false, 'autocomplete="address-level2" placeholder="Ville"')}</div>`;
-    if (e.k === "hor") { h += __horaires.html(CR.hor, { carte: true, neuf: !CR.horVu, change: () => { const z = $(".po-err", E); if (z) z.textContent = ""; crApercu("hor"); } }); CR.horVu = true; }   /* 24/12 (Marie : « Épurée ») : la même liste que les premiers pas (horaires-epures.js) */
+    if (e.k === "hor") { h += __horaires.html(CR.hor, { carte: true, neuf: !CR.horVu, change: () => { CR.horSien = true; const z = $(".po-err", E); if (z) z.textContent = ""; crApercu("hor"); } }); CR.horVu = true; }   /* 24/12 (Marie : « Épurée ») : la même liste que les premiers pas (horaires-epures.js) */
     if (e.k === "tel") h += champ("cr-v", b.telephone);
     if (e.k === "ig") h += champ("cr-v", String(b.insta || "").replace(/^@/, ""), true);
     if (veutVille) h += `<span class="cr-lab">La ville de ton salon</span>${champ("cr-gv", CR.gv, false, 'type="text" autocapitalize="words" autocomplete="address-level2" placeholder="Ta ville"').replace(/enterkeyhint="\w+"/, 'enterkeyhint="go"')}<div class="po-err" role="alert"></div><div class="cr-gv"><span class="cr-lab">Ton lien Google</span>${champ("cr-v", b.lienGoogle)}</div>`;
@@ -795,7 +802,7 @@
         b.insta = g ? "@" + g.replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "") : ""; }
       if (e.k === "tel" && v) { if (v.replace(/\D/g, "").length < 10) { err.textContent = "Ton numéro n’a pas l’air complet."; return; } b.telephone = v; }
       if (e.k === "ig" && v) b.insta = "@" + v.replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "");
-      if (e.k === "avis" && CR.avis === "oui") { v = lienGoogleDe(v); if (!v) { err.textContent = "Colle d’abord le lien de ta fiche Google."; return; }
+      if (e.k === "avis" && CR.avis === "oui" && !(v && v === CR.lu)) {   /* 24/12 : déjà lu (elle est revenue en arrière) : on avance ; le lien que Google renvoie (maps.google.com/?cid=…) ne se relit pas, elle voyait « pas trouvé » */ v = lienGoogleDe(v); if (!v) { err.textContent = "Colle d’abord le lien de ta fiche Google."; return; }
         /* 24/12 (Marie : « j'ai mis mon lien share.google, il veut pas le trouver ») : ce lien donne le nom, pas la ville. L'appli avait son téléphone (inscription), donc ne demandait
            jamais la ville ; et si ce numéro n'est pas celui de sa fiche, le serveur répond « introuvable ». Maintenant : on essaie avec ce qu'on sait déjà ; pas trouvé = l'écran demande « Dans quelle ville ? » (déjà remplie si on la connaît : elle peut être fausse), et elle réessaie. */
         const cv = $("#cr-gv", E), part = lienPartageGoogle(v), vg = (cv ? cv.value : b.ville || (S.profil || {}).ville || "").trim(), tg = b.telephone || (S.profil || {}).telephone || "";
@@ -803,19 +810,21 @@
         const ville = (dit, attendu) => { CR.gv = vg; crRend(); const z = $(".po-err", E); z.textContent = dit; if (dit) z.scrollIntoView({ block: "nearest" }); else crHaut($(".cr-q", E)); const i = $("#cr-gv", E); if (i && !(attendu && matchMedia("(hover:none)").matches)) i.focus({ preventScroll: true }); };   /* après une attente, l'iPhone n'ouvre pas le clavier : la page monterait puis redescendrait */
         if (part && !vg && (cv || !tg)) return ville(cv ? "Écris la ville de ton salon." : "");
         const ok = $('[data-po="cr-ok"]', E); ok.disabled = true; ok.textContent = "Je lis tes avis…";
-        let g = null; try { g = ESSAI ? { note: 4.9, nbAvis: 48, avis: [], placeId: "", lienGoogle: v, adresse: "12 Rue des Lilas, 13008 Marseille, France" } : (await sb.functions.invoke("lire-fiche", { body: { lien: v, ville: vg, telephone: tg } })).data; } catch (x) { console.warn(x); }
+        let g = null; try { g = ESSAI ? { note: 4.9, nbAvis: 48, avis: [], placeId: "", lienGoogle: v, adresse: "12 Rue des Lilas, 13008 Marseille, France", horaires: [2, 3, 4, 5, 6].map(day => ({ open: { day, hour: 9, minute: 30 }, close: { day, hour: 18, minute: 30 } })) } : (await sb.functions.invoke("lire-fiche", { body: { lien: v, ville: vg, telephone: tg } })).data; } catch (x) { console.warn(x); }
         ok.disabled = false;
         if (PO.ecran !== "salon" || ETS[CR.i] !== e) return;   /* elle est revenue en arrière pendant la lecture */
         if (!(g && !g.erreur && g.note && (g.sourceAvis || "Google") === "Google")) {
           if (part) return ville(cv ? "Je n’ai pas trouvé ta fiche. Vérifie le lien et la ville, ou touche « Plus tard »." : "", true);
           crRend(); $(".po-err", E).textContent = "Je n’ai pas trouvé tes avis avec ce lien. Vérifie-le, ou touche « Plus tard »."; return; }
         CR.gv = null;
-        Object.assign(b, { note: g.note, nbAvis: g.nbAvis || 0, sourceAvis: g.sourceAvis || "Google", avis: (g.avis || []).filter(a => a && a.texte).map(a => ({ auteur: a.auteur, note: a.note, texte: a.texte })), placeId: g.placeId || b.placeId, lienGoogle: g.lienGoogle || v });
+        Object.assign(b, { note: g.note, nbAvis: g.nbAvis || 0, sourceAvis: g.sourceAvis || "Google", avis: (g.avis || []).filter(a => a && a.texte).map(a => ({ auteur: a.auteur, note: a.note, texte: a.texte })), placeId: g.placeId || b.placeId, lienGoogle: g.lienGoogle || v }); CR.lu = b.lienGoogle;
         /* 24/12 (Marie : « direct, je dois marquer la ville… c'est trop bizarre ») : sa fiche Google donne aussi son adresse ; « Ton adresse » arrive remplie, elle vérifie.
            Jamais par-dessus une adresse qu'elle a écrite elle-même. */
         const ad = !b.rue && String(g.adresse || "").match(/^(?:(.+?),\s*)?(\d{5})\s+([^,]+)(?:,\s*France)?$/);
         if (ad) Object.assign(b, { rue: (ad[1] || "").trim(), cp: ad[2], ville: ad[3].trim(), position: g.position || null, adrGoogle: true });
         else if (cv && vg && !b.ville) b.ville = vg;
+        /* et ses horaires : « Tes horaires » arrive réglé comme sur Google ; jamais si elle les a déjà touchés ou validés */
+        const hg = !CR.horSien && !aDesHoraires(b.horaires) && ETS.some(x => x.k === "hor") && horGoogle(g.horaires); if (hg) { CR.hor = __horaires.etat(hg); CR.horG = true; }
         crApercu("avis"); await dort(800); }
       if (e.k === "savoir" && !savAjoute()) return;
       if (e.k === "avant") { const n = $("#cr-av-n", E); if (n && n.value.trim()) crAjoute(); b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); }

@@ -64,6 +64,8 @@ ${R}.v-fab{${plein}}
 /* 10/12 (Marie : « il faut que le rond reste en bas […] et elle peut réappuyer sur le rond au lieu d'appuyer sur la croix ») :
    page ouverte, le rond reste posé par-dessus, allumé (plein, couleur de l'appli) ; le retoucher referme la page */
 html.v9 body #E#E#E#E.md-ouverte>.md-bas{z-index:90!important;${plein}}
+/* 24/12 (Marie) : page ouverte, il glisse à la place du « + » (caché) ; la flèche est au-dessus de lui, comme dans le Planning (mes-dispos.js) */
+html.v9 body #E#E#E#E.md-ouverte>.md-bas{translate:58px 0}html.v9 body #E#E#E#E.md-ouverte.bas-petit>.md-bas{translate:58px 18px}
 /* 24/12 (D484, Marie : « quand j'appuie sur plus […] la manière dont elle s'ouvre, c'est vraiment pas joli », puis « 1, elle monte », pour Clientèle ET le Planning) :
    « Nouvelle fiche » et « Nouveau rendez-vous » ne grandissent plus depuis le « + » (le cadre coupait les mots en deux et tout le formulaire gonflait
    comme une image) : la fenêtre MONTE DU BAS d'un seul mouvement, avec le clavier, et redescend par le même chemin, comme dans l'Accueil (D449, même courbe).

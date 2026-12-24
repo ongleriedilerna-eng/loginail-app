@@ -969,7 +969,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       G.pas = G.z.offsetWidth + ECART; G.ox = G.vue.style.overflowX; G.vue.style.overflowX = "hidden";
     }
     if (e.cancelable) e.preventDefault();
-    e.stopPropagation();
+    e.stopPropagation(); G.vu = Date.now();
     G.pts.push([x, e.timeStamp]); if (G.pts.length > 6) G.pts.shift();
     G.x1 = x;
     const dx = (x - G.x0) / G.ech, d = dx < 0 ? 1 : -1;
@@ -982,7 +982,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     if (!G) return;
     const g = G; G = null;
     if (!g.on) { if (aRefaire) setTimeout(() => { if (aRefaire && !G && !finit) { aRefaire = false; rendu(); } }, 350); return; }   /* d'abord son toucher, ensuite le dessin */
-    avale = Date.now();
+    avale = Date.now(); if (window.PS) PS.glisseA = avale;   /* 24/12 : parti de la pause, le « clic » qui suit n'ouvre pas « Ta pause » (pause-souple.js) */
     /* les mêmes règles que la journée : la distance du pouce, ou un petit coup rapide (durées = l'heure du doigt) */
     const t = quand == null ? g.pts[g.pts.length - 1][1] : quand, pts = g.pts.filter(p => t - p[1] < 110), a = pts[0], b = pts[pts.length - 1];
     const vit = a && b && b[1] > a[1] ? (b[0] - a[0]) / g.ech / (b[1] - a[1]) : 0, d = g.dx < 0 ? 1 : -1, loin = Math.abs(g.dx);
@@ -1097,6 +1097,16 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
   window.__agLu = l => AVANCE.get(+l);
   window.__agMois = () => leMois();
   window.__agPartiel = () => partiel;
+  /* 24/12 (Marie : « j'arrive pas à swiper ma semaine ») : un rafraîchissement qui arrive pendant qu'elle glisse attend la fin du geste (comme en Jour,
+     jour-glisse.js), sinon la semaine était remplacée sous son doigt et son glissé perdu. Au plus 2 s sans mouvement : l'appli ne reste jamais figée. */
+  const enGeste = () => S.onglet === "ag" && mode !== "jour" && (!!finit || !!(G && G.on && G.z.isConnected && Date.now() - G.vu < 2000));
+  const r24 = rendu; let guet = 0;
+  rendu = function () {
+    if (!enGeste()) return r24.apply(this, arguments);
+    aRefaire = true;
+    if (!guet) guet = setInterval(() => { if (!aRefaire) { clearInterval(guet); guet = 0; } else if (!enGeste()) { clearInterval(guet); guet = 0; aRefaire = false; rendu(); } }, 400);
+  };
+  window.__agRedessine = () => { if (G || finit) aRefaire = true; else rendu(); };   /* redessiner sans couper son geste (pause-souple.js) */
 
   document.addEventListener("touchstart", e => {
     if (e.touches.length !== 1) { if (G) lacheG(true); return; }
@@ -1117,6 +1127,14 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
   document.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && !e.button) debutG(e.clientX, e.clientY, e.target, e.timeStamp); }, true);
   document.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && e.buttons && G) suitG(e.clientX, e.clientY, e); }, { capture: true, passive: false });
   document.addEventListener("pointerup", e => { if (e.pointerType === "mouse") lacheG(false, e.timeStamp); }, true);
+  /* 24/12 (Marie : « j'arrive pas à swiper ma semaine ») : sur ordinateur, deux doigts de côté sur le pavé tactile font pareil (un pas par geste) */
+  { let W = null, t = 0;
+    document.addEventListener("wheel", e => {
+      if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.2) return;
+      if (!W) { if (!debutG(e.clientX, e.clientY, e.target, e.timeStamp)) return; W = { x: e.clientX, y: e.clientY, d: 0, fait: false }; }
+      e.preventDefault(); clearTimeout(t); const attend = () => { t = setTimeout(() => { const w = W; W = null; if (w && !w.fait) lacheG(Math.abs(w.d) < 45); }, W.fait ? 160 : 320); };
+      if (W.fait) return attend(); W.d += e.deltaX; suitG(W.x - W.d, W.y, e); attend();   /* après le dessin de la semaine d'à côté, qui peut être long */
+      if (G && Math.abs(W.d) > 90) { W.fait = true; lacheG(false, e.timeStamp); } }, { capture: true, passive: false }); }
   /* semaine pas encore relue : une fiche incomplète (sans acompte) ferait encaisser trop */
   addEventListener("click", e => {
     if (partiel && (mode === "semaine" || mode === "mois") && S.onglet === "ag" && e.target.closest && e.target.closest('.vue.on[data-p="ag"] [data-rdv]')) { e.stopPropagation(); e.preventDefault(); dit(mode === "mois" ? "Un instant, la journée arrive…" : "Un instant, la semaine arrive…"); }
