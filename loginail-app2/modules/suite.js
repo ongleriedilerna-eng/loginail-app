@@ -531,7 +531,9 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
   /* 22/12 (Marie : « demain je finis à 17h30, je voulais mettre quelqu'un à 17h30 […] ça m'affiche 18h ») : sous un rendez-vous, l'heure où il finit
      n'avait que 12 px (Semaine) à 20 px (Jour) de haut. Toucher dans les 45 min qui suivent la fin d'un rendez-vous = juste après lui.
      t = l'heure exacte sous le doigt ; null = pas de rendez-vous juste au-dessus. */
-  const APRES = 45;
+  /* 24/12 (Marie : « je clique sur un carré pour mettre ma pause […] elle commence vers le bas […] on clique sur les deux carrés ») : 60 min = les DEUX carrés
+     sous la cliente. Avec 45, toucher le bas du 2e carré d'un trou d'1 h donnait 12h30 au lieu de 12h ; l'autre heure reste dans les 4 boutons. */
+  const APRES = 60;
   const justeApres = (t, jour) => {
     const R = S.rdv.filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), jour) && !(!r.cliente_id && /^(Fermé|🔒)/.test(r.titre || "")))
       .map(r => { const d = new Date(r.debut), f = new Date(r.fin); return [d.getHours() * 60 + d.getMinutes(), memeJour(d, f) ? f.getHours() * 60 + f.getMinutes() : 1440]; });
@@ -616,7 +618,7 @@ html body #E#E .feuille .s5-deux .btn.s5-part.s5-pause{flex:1 1 100%}
     /* 15/12 nuit (Marie : « 30 minutes, 1 heure, 1 h 30, 2 heures ») : « Prendre comme pause » demande combien de temps (pause-souple.js) */
     /* 20/12 (D353) : « En prio » = cette heure proposée en haut de la réservation en ligne (en-prio.js) */
     if (b.dataset.s5p === "prio") { if (window.EnPrio) EnPrio.touche(b, d); return; }
-    if (b.dataset.s5p === "pause") { if (window.PS && PS.feuillePrendre) PS.feuillePrendre(S.jour, m); return; }
+    if (b.dataset.s5p === "pause") { if (window.PS && PS.feuillePrendre) PS.feuillePrendre(S.jour, m, m === BL.apM); return; }   /* 24/12 : l'heure proposée, pas changée → un petit trou se remplit d'un coup */
     if (b.dataset.s5p === "copie") { const jr = `${JOURS[(d.getDay() + 6) % 7].toLowerCase()} ${d.getDate() === 1 ? "1er" : d.getDate()} ${MOIS[d.getMonth()]}`,
         txt = `Bonjour ! Il me reste :\n• ${jr} à ${hC(m)}\nEst-ce que ça vous va ?`, fait = () => dit("Ta dispo est copiée ✓ Colle-la dans ton message");
       const vieux = () => { const z = document.createElement("textarea"); z.value = txt; z.setAttribute("readonly", ""); z.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(z); z.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (x) {} z.remove(); ok ? fait() : dit("Je n’arrive pas à copier le message"); };

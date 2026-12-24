@@ -259,7 +259,7 @@ html.public .hc-bas{bottom:44px}
 
 /* Salon */
 .cadre{height:430px;overflow:hidden;margin:0 -26px}
-.cadre img{width:100%;height:560px;object-fit:cover;will-change:transform}
+.cadre img{display:block;width:100%;height:100%;object-fit:cover}/* 24/12 (Marie : « la photo du salon, elle descend chelou ») : la photo reste fixe dans son cadre, plus de glissement en descendant */
 .leg{font-size:12px;color:#6f665e;margin-top:12px;letter-spacing:.04em}
 
 /* Bon à savoir */
@@ -2011,7 +2011,7 @@ function savoirListe(t){
   if(pk.length)l.push(["Parking : "+pk.join(", ")]);else if(P.aucun)l.push(["Pas de parking à proximité"]);
   const AC=A.accessibilite||{};
   if(AC.wheelchairAccessibleEntrance===true)l.push(["Entrée accessible en fauteuil roulant"]);else if(AC.wheelchairAccessibleEntrance===false)l.push(["Entrée non accessible en fauteuil roulant"]);
-  const PA=A.paiement||{},pa=PA.acceptsCashOnly?["espèces uniquement"]:[(PA.acceptsCreditCards||PA.acceptsDebitCards)&&"carte bancaire",PA.acceptsNfc&&"sans contact",PA.acceptsCash&&"espèces",PA.acceptsChecks&&"chèque"].filter(Boolean);/* 11/12 : le chèque (appli, Mon site › Bon à savoir) */
+  const PA=A.paiement||{},pa=PA.acceptsCashOnly?["espèces uniquement"]:[(PA.acceptsCreditCards||PA.acceptsDebitCards)&&"carte bancaire",PA.acceptsNfc&&"sans contact",PA.acceptsCash&&"espèces",PA.acceptsChecks&&"chèque",PA.acceptsTransfer&&"virement",PA.acceptsPaypal&&"PayPal"].filter(Boolean);/* 11/12 : le chèque (appli, Mon site › Bon à savoir) */
   if(pa.length)l.push(["Paiement : "+pa.join(", ")]);
   /* 09/12 (Marie : « corrige ») : avant, « Acompte, retard et annulation · à remplir » restait écrit même quand la pro avait réglé ses règles.
      Maintenant : ses vraies règles (Mon site › Acompte, retard, annulation), les mêmes que celles montrées en réservant (resa-simu.js, legal-site.js). */
@@ -2325,7 +2325,7 @@ function site(t,v,lang){
     <a class="bouton r" href="${D.fiche}" target="_blank" rel="noopener">★ &nbsp;${t.laisser}</a></div>`:""}
   <div class="sec">${ti(t.apropos,"apropos")}<p class="mots">${mots}</p>${t.bioSuite?`<details class="suite-bio"><summary>${t.lireSuite||"Lire la suite"}</summary><p>${t.bioSuite}</p></details>`:""}</div>
   ${D.salon?`<div class="sec">${ti(t.salon)}
-    <div class="cadre"><img data-para="0.18" src="${P(D.salon)}" alt=""></div><div class="leg r">${D.rue}, ${D.ville}</div></div>`:""}
+    <div class="cadre"><img src="${P(D.salon)}" alt=""></div><div class="leg r">${D.rue}, ${D.ville}</div></div>`:""}
   ${D.offres.length?`<div class="sec">${ti(t.offres)}<div class="offres">${D.offres.map((o,k)=>`<div class="offre r" style="--d:${k*.08}s"><b>${o.t}</b><span>${o.p}</span></div>`).join("")}</div><div class="rem vide">${t.exPlus}</div></div>`:""}
   <div class="sec">${ti(t.visite)}${VISITE(t)}</div>
   <div class="sec">${ti(t.savoir)}${savoir.map(s=>`<div class="puce r">${s[0]}${s[1]?`<span class="vide">${s[1]}</span>`:""}</div>`).join("")}${D.savoirPlus.map(s=>`<div class="puce r">${s}</div>`).join("")}</div>

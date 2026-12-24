@@ -131,19 +131,30 @@
   /* ==================== l'Accueil ==================== */
   const carteAcc = () => { const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d);
     return `<section class="sv-acc${t.s ? " s" : ""} sv-attend-sur" data-cle="${esc(JSON.stringify([nom, e.d.fond || "", t.css || "", plus()]))}" aria-label="Ton site"><div class="sv-acc-f" aria-hidden="true">${image(t)}<i style="--voile:${t.v}"></i></div>
-      <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b><button type="button" class="sv-acc-x" data-sv="acc-x" aria-label="Cacher jusqu’à demain">×</button>
+      <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b><button type="button" class="sv-acc-x" data-sv="acc-x" aria-label="Cacher">×</button>
       <div class="sv-acc-sc"><button type="button" class="sv-acc-im" data-sv="monsite" aria-label="Voir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button><span class="sv-acc-ch" aria-hidden="true"></span></div>
       <button type="button" class="sv-go" data-sv="go">Mettre mon site en ligne</button></section>`; };
-  /* 22/12 (Marie : « ça me dérange pas que tu lui mettes tous les jours, mais il faut une petite croix en haut pour qu'elle puisse l'enlever ») : enlevé pour aujourd'hui, il revient demain */
-  const KX = "loginail-acc-site", jourX = () => { const d = new Date(); return ((S.user && S.user.id) || "") + "|" + d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
-  const cacheeAuj = () => { try { return localStorage.getItem(KX) === jourX(); } catch (e) { return false; } };
-  const enleve = c => { try { localStorage.setItem(KX, jourX()); } catch (e) {} const fin = () => { if (typeof rendu === "function") rendu(); if (c.isConnected) c.remove(); }; if (doux.matches || !c.animate) return fin();
+  /* 22/12 (Marie : « ça me dérange pas que tu lui mettes tous les jours, mais il faut une petite croix en haut pour qu'elle puisse l'enlever »)
+     24/12 (Marie : « une fois par jour […] à partir de 19 h », « le premier jour tu lui mets dès qu'elle arrive, et quand elle met la croix on lui met à 19 h ») :
+     le premier jour, la carte est là dès qu'elle arrive ; après, seulement le soir (de 19 h à 5 h du matin). La croix la range jusqu'au prochain 19 h
+     (croix touchée après 17 h : celui du lendemain, sinon elle reviendrait tout de suite). Rangé par compte : j = son premier jour, r = quand elle peut revenir. */
+  const KX = "loginail-acc-site", SOIR = 19, NUIT = 5, jourX = d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  let memX = null;   /* le téléphone refuse de garder quelque chose : au moins jusqu'à la fermeture de l'appli */
+  const litX = u => { if (memX && memX.u === u) return memX; try { const v = localStorage.getItem(KX) || ""; if (v[0] === "{") { const o = JSON.parse(v); return o.u === u ? o : null; } if (v && v.split("|")[0] === u) return { u, j: "", r: 0 }; } catch (e) {} return null; };   /* « compte|jour » : ce que la croix gardait avant le 24/12 */
+  const noteX = o => { memX = o; try { localStorage.setItem(KX, JSON.stringify(o)); } catch (e) {} };
+  const montrable = () => { const u = S.user && S.user.id; if (!brouillonSeul() || !u) return false; const n = new Date(), h = n.getHours(); let o = litX(u); if (!o) noteX(o = { u, j: jourX(n), r: 0 });
+    return +n >= o.r && (o.j === jourX(n) || h >= SOIR || h < NUIT); };
+  const range19 = () => { const n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate(), SOIR); if (t - n < 2 * 3600000) t.setDate(t.getDate() + 1); noteX({ u: S.user.id, j: "", r: +t }); };
+  const enleve = c => { range19(); const fin = () => { if (typeof rendu === "function") rendu(); if (c.isConnected) c.remove(); }; if (doux.matches || !c.animate) return fin();
     c.style.pointerEvents = "none"; const h = c.offsetHeight, s = getComputedStyle(c), a = c.animate([{ height: h + "px", opacity: 1, marginTop: s.marginTop, marginBottom: s.marginBottom, paddingTop: s.paddingTop, paddingBottom: s.paddingBottom }, { opacity: 0, offset: .45 }, { height: "0px", opacity: 0, marginTop: "0px", marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px" }], { duration: 300, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" }); a.onfinish = fin; a.oncancel = fin; };
   const poseAcc = () => { if (!VUES.acc || poseAcc.fait) return; poseAcc.fait = true; const acc0 = VUES.acc;
-    VUES.acc = () => { const h = acc0(); if (!brouillonSeul() || cacheeAuj() || !h || h.indexOf("v-haut-acc") < 0) return h;
+    VUES.acc = () => { const h = acc0(); if (!montrable() || !h || h.indexOf("v-haut-acc") < 0) return h;
       try { const t = document.createElement("template"); t.innerHTML = h; const a = t.content.querySelector(".v-haut-acc"); if (!a) return h; a.insertAdjacentHTML("afterend", carteAcc()); return t.innerHTML; } catch (e) { console.error(e); return h; } };
     try { if (document.querySelector('#E .vue.on[data-p="acc"]') && brouillonSeul() && typeof rendu === "function") rendu(); } catch (e) {} };
-  if (window.__dcl || document.readyState !== "loading") setTimeout(poseAcc, 0); else document.addEventListener("DOMContentLoaded", () => setTimeout(poseAcc, 0));
+  /* 24/12 : posée APRÈS tous les autres (accueil-parties.js refait l'Accueil au DOMContentLoaded). Avant, sur un réseau un peu lent, elle se posait trop tôt et finissait tout en bas, sous « À faire ». */
+  if (window.__dcl || document.readyState === "complete") setTimeout(poseAcc, 0); else document.addEventListener("DOMContentLoaded", () => setTimeout(poseAcc, 0));
+  /* l'appli était restée ouverte : quand elle y revient, la carte est là (ou n'y est plus) selon l'heure ; jamais pendant qu'elle regarde l'Accueil, il sauterait */
+  document.addEventListener("visibilitychange", () => { try { if (document.hidden || S.onglet !== "acc" || E.classList.contains("fe")) return; const v = E.querySelector('.vue.on[data-p="acc"]'); if (v && v.querySelector(".v-haut-acc") && !!v.querySelector(":scope>.sv-acc") !== montrable()) rendu(); } catch (e) { console.error(e); } });
   /* l'Accueil se redessine souvent : la carte reste dans la page si elle n'a pas changé (sinon son site clignoterait) */
   const gb0 = window.__gardeBloc;
   window.__gardeBloc = (v, h) => { try {
@@ -183,9 +194,9 @@
   function prepare(br, devant) {   /* la liste des looks et celui de devant : connus dès la dernière étape de la création, pour fabriquer d'abord les images qu'elle verra en premier */
     const fe = CL.feteIci(), noms = ORDRE.slice(); if (fe) { const k = noms.indexOf(fe.n); if (k >= 0) noms.splice(k, 1); noms.splice(4, 0, fe.n); }
     OC.looks = noms.map(n => { const t = teinte(n); return { cle: "pret:" + n, n, s: t.s, v: t.v, t, c: DF.charms(n), ch: n !== "Léopard rose" }; }); OC.br = br;
-    OC.ici = Math.max(0, noms.indexOf(devant)); }
+    OC.ici = Math.max(0, noms.indexOf(devant)); if (MO) MO.avance(["nu"]); }
   /* pendant la création, sans se presser : les modèles des looks, en commençant par celui qu'elle a devant elle */
-  const avance = devant => { if (!MO) return; const fe = CL.feteIci(), l = ORDRE.concat(fe ? fe.n : []), i = Math.max(0, l.indexOf(devant)), N = l.length, d = k => Math.min(Math.abs(k - i), N - Math.abs(k - i)); MO.avance(l.map((n, k) => [n, d(k)]).sort((a, b) => a[1] - b[1]).slice(0, 11).map(x => x[0])); };   /* 23/12 : 35 looks : les 11 plus proches d'avance, les autres quand elle s'en approche */
+  const avance = devant => { if (!MO) return; const fe = CL.feteIci(), l = ORDRE.concat(fe ? fe.n : []), i = Math.max(0, l.indexOf(devant)), N = l.length, d = k => Math.min(Math.abs(k - i), N - Math.abs(k - i)); const P = l.map((n, k) => [n, d(k)]).sort((a, b) => a[1] - b[1]).slice(0, 11).map(x => x[0]); P.splice(1, 0, "nu"); MO.avance(P); };   /* 23/12 : 35 looks : les 11 plus proches d'avance, les autres quand elle s'en approche */
   function choix(o) {
     prepare(o.br, o.devant); OC.deja = false; OC.touche = false; avecCh = true;
     const nom = nomSalon(o.br);
@@ -201,17 +212,19 @@
     R.addEventListener("click", async e => { const b = e.target.closest("[data-sv]"); if (!b) return; e.stopPropagation(); if (pris) return; const k = b.dataset.sv;
       if (k === "cx-retour") return o.retour(); if (k === "cx-x") return o.ferme();
       if (k === "cx-ch") { avecCh = !avecCh; b.textContent = avecCh ? "Sans charms" : "Avec charms"; R.classList.toggle("sv-ss", !avecCh); R.querySelectorAll(".sf-c iframe").forEach(sansCharms); return; }
-      if (k === "cx-zero") { pris = true; R.classList.remove("sv-attend-tous"); return o.prend("", true, null); }
-      if (k !== "cx-ok") return; pris = true; const l = OC.looks[OC.ici], n = l.n, html = CL.image(l.cle), mo = !html && modele(l, o.br, { h: Math.ceil(R.offsetHeight / (R.offsetWidth / 393)), sans: !avecCh });
-      R.classList.remove("sv-attend-tous"); if (!html && !mo) return o.prend(n, avecCh, null);
+      /* 24/12 (Marie : « ça me met un écran petit et après l'écran grand, au lieu que ça fasse exactement comme sur un site déjà prêt ») : « Partir de zéro » = le même mouvement,
+         avec son site SANS look (son image est fabriquée en premier, choisir-look.js) ; avant : le petit site d'attente au milieu, puis Personnaliser en grand */
+      const zero = k === "cx-zero"; if (!zero && k !== "cx-ok") return; pris = true; const l = zero ? { cle: "sur", n: "" } : OC.looks[OC.ici], n = l.n, ch = zero || avecCh, haut = { h: Math.ceil(R.offsetHeight / (R.offsetWidth / 393)), sans: !avecCh };
+      const html = zero && CL.besoins().includes("sur") ? "" : CL.image(l.cle), mo = !html && (zero ? MO ? MO.html("nu", o.br, haut) : "" : modele(l, o.br, haut));
+      R.classList.remove("sv-attend-tous"); if (!html && !mo) return o.prend(n, ch, null);
       /* son site, à la vraie taille, posé exactement sur la carte ; il grandit et remplit l'écran. Personnaliser arrive dessous et prend la place, au même endroit */
       const c = R.querySelector(`.sf-c[data-i="${OC.ici}"]`), rR = R.getBoundingClientRect(), z = rR.width / R.offsetWidth || 1, r = c.getBoundingClientRect(), W = R.offsetWidth, H = R.offsetHeight, k0 = r.width / z / W;
-      const G = document.createElement("div"); G.className = "sv-grand"; const f = document.createElement("iframe"); f.tabIndex = -1; f.title = "Ton site"; f.setAttribute("aria-hidden", "true"); f.setAttribute("sandbox", "allow-same-origin");
+      const G = document.createElement("div"); G.className = "sv-grand" + (zero ? " sv-zero" : ""); if (zero) R.classList.add("sv-pzero"); const f = document.createElement("iframe"); f.tabIndex = -1; f.title = "Ton site"; f.setAttribute("aria-hidden", "true"); f.setAttribute("sandbox", "allow-same-origin");
       f.style.cssText = `width:393px;height:${Math.ceil(H / (W / 393))}px;transform:scale(${(W / 393).toFixed(4)})`; if (html) G.appendChild(f); else { G.innerHTML = mo; G.firstElementChild.style.setProperty("--mo-z", (W / 393).toFixed(4)); } G.insertAdjacentHTML("beforeend", '<span class="sv-outils" role="status">Je prépare tes outils…</span>');
       const bas = Math.max(0, H - r.height / z / k0), depart = `translate(${((r.left - rR.left) / z).toFixed(1)}px,${((r.top - rR.top) / z).toFixed(1)}px) scale(${k0.toFixed(4)})`; G.style.transform = depart; G.style.clipPath = `inset(0 0 ${bas.toFixed(0)}px 0 round ${(W * .11).toFixed(0)}px)`;
       if (html) { await new Promise(ok => { f.onload = ok; f.srcdoc = html; R.appendChild(G); setTimeout(ok, 1500); }); sansCharms(f); } else { R.appendChild(G); MO.regle(G.firstElementChild); } await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
       G.classList.add("sv-la"); R.classList.add("sv-parti"); G.offsetWidth; G.style.transform = "none"; G.style.clipPath = "inset(0 0 0 0 round 0px)"; setTimeout(() => G.classList.add("sv-attente"), 1500);
-      o.prend(n, avecCh, R); }); }
+      o.prend(n, ch, R); }); }
 
   /* ==================== « J'ai fini » : son site devient la carte ==================== */
   /* o = { ecran (.po-prep), br (son site), range (une promesse : on range son site), fini (affiche « Mon site ») } */
@@ -310,6 +323,9 @@ html #E .sv-acc.s .sv-acc-x{color:#fff}html #E .sv-acc.s .sv-acc-x::before{backg
 html #E .sv-ss .sf-ch,html #E .sv-ss .mo>.mo-ch{opacity:0!important}
 html #E .sv-grand{position:absolute;left:0;top:0;width:100%;height:100%;z-index:20;transform-origin:0 0;overflow:hidden;opacity:0;will-change:transform}
 html #E .sv-grand.sv-la{opacity:1;transition:transform .62s cubic-bezier(.32,.72,0,1),clip-path .62s cubic-bezier(.32,.72,0,1)}
+/* « Partir de zéro » : le look de la carte s'efface sous son site sans look, pendant qu'il grandit */
+html #E .sv-grand.sv-zero.sv-la{transition:transform .62s cubic-bezier(.32,.72,0,1),clip-path .62s cubic-bezier(.32,.72,0,1),opacity .18s ease}
+html #E .sv-cx.sv-pzero .sf-ch{opacity:0!important;transition:opacity .15s ease!important}
 html #E .sv-grand iframe{display:block;border:0;transform-origin:0 0;pointer-events:none}
 html #E .sv-outils{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);transform:translate(-50%,8px);padding:11px 20px;border-radius:99px;background:rgba(255,255,255,.95);box-shadow:0 10px 26px -10px rgba(16,20,48,.45);font:500 15px/1.2 Jost,sans-serif;color:#1C2B4B;white-space:nowrap;opacity:0;transition:opacity .3s ease,transform .3s cubic-bezier(.23,1,.32,1)}
 html #E .sv-attente .sv-outils{opacity:1;transform:translate(-50%,0)}
@@ -338,7 +354,7 @@ html #E#E .sv-acc .sv-go{height:48px;border-radius:24px}
 @media (max-width:360px){html #E .sv .sv-prix{min-height:36px}}   /* petit iPhone : le prix sur 2 lignes, la même place pour tous les looks (sinon la carte change de taille) */
 @media (max-height:720px){html #E .sv{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}html #E .sv .sv-h{font-size:27px}html #E .sv .sd-scene{margin-top:10px}html #E .sv .sv-bas{padding:10px 16px 14px}html #E#E .sv-go{height:50px}}
 @media (max-height:620px){html #E .sv-2{margin-top:8px}html #E .sv-2 button{height:36px}html #E .sv-cxt{margin-bottom:-34px}html #E .sv{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}html #E .sv .sv-h{font-size:24px}html #E .sv .sv-p{margin-top:4px;font-size:13.5px}html #E .sv .sv-prix{font-size:13px;margin-top:6px}html #E .sv-mo .sv-tard{height:38px;margin-top:0}}
-@media (prefers-reduced-motion:reduce){html #E .po-pont.sv-pont,html #E .sv-grand.sv-la{transition:none}html #E .sv-mo :is(.sv-h,.sv-p,.sv-bas){transform:none;transition:opacity .25s ease!important;transition-delay:0s!important}html #E#E .sv-go{transition:none}}
+@media (prefers-reduced-motion:reduce){html #E .po-pont.sv-pont,html #E .sv-grand.sv-la,html #E .sv-grand.sv-zero.sv-la{transition:none}html #E .sv-mo :is(.sv-h,.sv-p,.sv-bas){transform:none;transition:opacity .25s ease!important;transition-delay:0s!important}html #E#E .sv-go{transition:none}}
 `;
   document.head.appendChild(st);
   maj();

@@ -65,9 +65,12 @@ html body #E .vue[data-p="cl"].vf-colle label.cherche{background:rgba(255,255,25
 html body #E .vue[data-p="cl"] .v-cherche::before{content:"";position:absolute;inset:-1px 0 0 0;z-index:-1;pointer-events:none;opacity:var(--gi-acc,0);
   background:color-mix(in srgb,var(--n9-fond,var(--v-c,#EEF3F8)) 84%,transparent);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
   border-bottom:1px solid rgba(28,43,75,.07)}
-/* 20/12 : on remonte → la recherche collée glisse sous la bande et s'en va (cr-part, posé plus bas par sens()) ; le trait de la bande revient */
+/* 24/12 : on descend → elle part avec la page (cr-libre) ; on remonte → elle glisse de sous la bande ; cr-part = elle s'en va (posés plus bas par sens()) */
 html body #E .vue[data-p="cl"] .v-cherche{transition:transform .34s cubic-bezier(.32,.72,0,1),opacity .22s ease}
-html body #E .vue[data-p="cl"].cr-part .v-cherche{transform:translateY(-100%);opacity:0;pointer-events:none}
+html body #E .vue[data-p="cl"].cr-part .v-cherche{transform:translateY(calc(-1 * var(--cr-d,100%)));opacity:var(--cr-o,0);pointer-events:none}
+html body #E#E#E .vue[data-p="cl"].cr-libre .v-cherche{position:relative!important;top:auto!important}
+html body #E#E#E .vue[data-p="cl"]:is(.cr-libre,.cr-net) .v-cherche{transition:none!important}
+html body #E#E#E .vue[data-p="cl"].cr-libre .v-cherche::before{opacity:0}
 #E.cr-part .gi-verre::after{opacity:1!important}
 @media (prefers-reduced-motion:reduce){html body #E .vue[data-p="cl"] .v-cherche{transition:opacity .2s ease}html body #E .vue[data-p="cl"].cr-part .v-cherche{transform:none}}
 @media (prefers-reduced-transparency:reduce){html body #E .vue[data-p="cl"] .v-cherche::before{background:var(--n9-fond,var(--v-c,#EEF3F8));-webkit-backdrop-filter:none;backdrop-filter:none}}
@@ -208,20 +211,43 @@ html body #E .semaine button:not(.on):not(.jc-off) b{color:${ACC}!important}
     const er = E.getBoundingClientRect(), z = er.height / (E.offsetHeight || er.height) || 1;
     return (c.getBoundingClientRect().top - er.top) / z;   /* (filet : mesurée à l'écran) */
   }
-  /* 20/12 (Marie : « quand je descends, c'est bien qu'il y ait marqué Rechercher un nom, mais quand je vais pour aller en haut, il faut qu'il s'en aille ») :
-     collée en haut, la recherche suit le sens du doigt. On descend : elle reste. On remonte (12 px) : elle glisse sous la bande et s'en va.
-     On redescend (6 px) ou elle retrouve sa place dans la page : elle revient. Jamais pendant qu'on écrit dedans ou que le menu Trier est ouvert.
-     Le rebond en bas de la liste (iPhone) ne compte pas comme « remonter ». */
+  /* 24/12 (Marie : « quand on clique sur une cliente, rechercher et vues récemment doit partir […] il doit s'afficher quand on va vers le haut ») :
+     remplace la règle du 20/12 (qui faisait l'inverse). Comme la barre de Safari sur l'iPhone :
+     - on descend : la recherche s'en va AVEC la page, sous la bande (cr-libre : elle n'est plus collée, rien ne bouge en retard) ;
+     - on remonte de 12 px : elle glisse de sous la bande et reste collée, puis retrouve sa place tout en haut ;
+     - on redescend de 8 px, ou on ouvre une fiche : elle repart (cr-part, puis cr-libre une fois sortie).
+     Toujours là pendant qu'on écrit, tant qu'un nom est tapé ou que le menu Trier est ouvert. Le rebond en bas de la liste et les lettres A-Z ne la font pas venir. */
+  const DUREE = 360;
+  const etat = (v, e) => { v._cr = e; clearTimeout(v._crT); v.classList.toggle("cr-libre", e === "libre"); v.classList.toggle("cr-part", e === "part");
+    if (e === "part") v._crT = setTimeout(() => { if (v._cr === "part") { etat(v, "libre"); trait(v); } }, DUREE); };
+  const trait = v => E.classList.toggle("cr-part", v.dataset.p === "cl" && v._cr !== "la" && v.classList.contains("on"));
+  /* où elle s'en va : sa vraie place dans la page si on en voit encore un bout (près du haut), sinon entièrement sous la bande */
+  const sortie = (v, c, tout) => { const b = E.querySelector(".gi-bande"), h = c.offsetHeight, d = tout || v._crN == null ? h : Math.max(0, Math.min(h, (b ? b.offsetHeight : 52) - (v._crN - v.scrollTop)));
+    v.style.setProperty("--cr-d", d + "px"); v.style.setProperty("--cr-o", d >= h ? "0" : "1"); };
+  const vient = (v, c) => { sortie(v, c, true); v.classList.add("cr-net"); etat(v, "part"); void v.offsetHeight; v.classList.remove("cr-net"); etat(v, "la"); v._crV = performance.now(); };
   function sens(v, c, colle) {
-    const s = v.scrollTop, avant = v._crS == null ? s : v._crS, d = s - avant, max = v.scrollHeight - v.clientHeight;
-    v._crS = s;
-    let part = v.classList.contains("cr-part");
-    const occupe = !c || c.contains(document.activeElement) || !!(c.querySelector("input") || {}).value || [...c.querySelectorAll(".tris")].some(t => t.offsetHeight > 0);
-    if (!colle || s <= 0 || occupe) { part = false; v._crC = 0; }
-    else if (d < 0 && avant < max - 1) { v._crC = Math.min(v._crC || 0, 0) + d; if (v._crC <= -12) part = true; }
-    else if (d > 0) { v._crC = Math.max(v._crC || 0, 0) + d; if (v._crC >= 6) part = false; }
-    v.classList.toggle("cr-part", part); E.classList.toggle("cr-part", part && v.classList.contains("on"));
+    if (!c) { trait(v); return; }
+    const s = v.scrollTop, avant = v._crS == null ? s : v._crS, d = s - avant, max = v.scrollHeight - v.clientHeight, i = c.querySelector("input");
+    v._crS = s; if (!v._cr) etat(v, "libre");
+    if (v._cr === "libre") v._crN = hautDe(c, v) + s;   /* sa place dans la page */
+    const ecrit = !!(i && i.value), occupe = ecrit || (i && i === document.activeElement) || [...c.querySelectorAll(".tris")].some(t => t.offsetHeight > 0);
+    v._crC = d * (v._crC || 0) < 0 ? d : (v._crC || 0) + d;   /* le chemin fait dans le même sens */
+    if (occupe) { if (v._cr !== "la") etat(v, "la"); v._crC = 0; }
+    else if (E.classList.contains("fe")) { if (colle && v._cr === "la") etat(v, "part"); v._crC = 0; }
+    else if (!colle || s <= 0) { if (v._cr === "part" || (v._cr === "la" && performance.now() - (v._crV || 0) > DUREE)) etat(v, "libre"); }
+    else if (E.querySelector(".v-idx span.on")) { if (v._cr === "la") etat(v, "part"); v._crC = 0; }
+    else if (d > 0) { if (v._cr === "la" && v._crC >= 8) etat(v, "part"); }
+    else if (d < 0 && avant < max - 1 && v._crC <= -12 && v._cr !== "la") {
+      const b = E.querySelector(".gi-bande");
+      if (v._cr === "part") { etat(v, "la"); v._crV = performance.now(); }                     /* rattrapée en route : elle repart d'où elle est */
+      else if (hautDe(c, v) + c.offsetHeight <= (b ? b.offsetHeight : 52)) vient(v, c);         /* encore un bout visible : elle revient avec la page */
+    }
+    if (v._cr === "part") sortie(v, c);
+    trait(v);
   }
+  /* une fiche s'ouvre : la recherche part en même temps que l'écran recule */
+  let feAvant = false;
+  new MutationObserver(() => { const fe = E.classList.contains("fe"); if (fe === feAvant) return; feAvant = fe; bas(); }).observe(E, { attributes: true, attributeFilter: ["class"] });
   document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("vue")) bas(); }, true);
   /* on écrit dans la recherche : elle revient tout de suite */
   document.addEventListener("focusin", e => { if (e.target && e.target.closest && e.target.closest('#E .vue[data-p="cl"] .v-cherche')) bas(); }, true);

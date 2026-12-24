@@ -92,7 +92,7 @@
   const BRAC = [["o-coeurchrome", 9, 26, 15], ["o-noeud", 29, 58, 18], ["cerisedisco-grand", 50, 70, 24], ["o-etoileargent", 71, 58, 18], ["o-coeurperles", 91, 26, 15]];
   const BRACELET = () => `<div class="po-photo grand po-doux"><div class="po-bz"><div class="po-dt">Besoin<span class="po-tw">${TNP2.map((m, k) => `<span class="${k ? "" : "on"}">${m} ?</span>`).join("")}</span></div><div class="po-brc" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M2 18 Q50 118 98 18" fill="none" stroke="#C9A46A" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>${BRAC.map(([n, x, y, w]) => `<div class="po-brk" style="--x:${x}%;--y:${y}%;--w:${w}%"><span><img src="${IMG}c-${n}.webp" alt=""></span></div>`).join("")}</div></div></div>`;
   /* 18/12 (D339, Marie) : la 1re page n'a plus le rond de charms (D170). En haut, la photo « pinceau pailleté » avec LOGINAIL posé dessus (une brume claire pour qu'il se lise) ;
-     dessous, la feuille blanche qui monte sur la photo : « Ton / Tes … » qui change toutes les 2 s, la phrase, « Continuer avec Apple », « Continuer avec un e-mail », « Me connecter ».
+     dessous, la feuille blanche qui monte sur la photo : « Ton / Tes … » qui change toutes les 3 s environ, la phrase, « Continuer avec Apple », « Continuer avec un e-mail », « Me connecter ».
      Les boutons gardent EXACTEMENT leurs actions (data-po apple / cree / deja, liens lien3 / lien2). L'ouverture (index.html) fait monter SON « LOGINAIL » pile sur .po-oa-logo :
      un seul LOGINAIL à l'écran, jamais deux. Maquette : site/idees/ouverture-accueil-1812/index.html (photo n° 14 = img/p24.webp). */
   const MOTS = ["Ton planning", "Tes résas en ligne", "Tes acomptes", "Tes rappels SMS", "Tes fiches clientes", "Ta caisse", "Ton bilan", "Ton site"];
@@ -305,26 +305,27 @@
     montre, lis,
   };
 
-  /* 18/12 (D339) : « Ton planning », « Tes résas en ligne »… toutes les 2 s. L'ancien mot SORT d'abord (180 ms, monte de 8 px et se floute),
-     PUIS le nouveau entre (260 ms, depuis 8 px plus bas) : un seul mot dans la boîte à la fois, jamais l'un sur l'autre (le défaut d'avant : les deux se croisaient).
+  /* 18/12 (D339) : « Ton planning », « Tes résas en ligne »… 23/12 (Marie : « ça va un petit peu trop vite ») : chaque mot reste 2,6 s bien posé (avant : 1,6 s), compté une fois l'ouverture finie. L'ancien mot SORT d'abord (220 ms, monte de 8 px et se floute),
+     PUIS le nouveau entre (320 ms, depuis 8 px plus bas) : un seul mot dans la boîte à la fois, jamais l'un sur l'autre (le défaut d'avant : les deux se croisaient).
      « Réduire les animations » : fondu seulement. Le plus long (« Tes fiches clientes ») tient sur une ligne, même sur iPhone SE ; sinon l'écriture rapetisse (jamais coupé). */
   function motsOA() {
     const z = $(".po-oa-mot", E); if (!z) return;
     requestAnimationFrame(() => { if (!z.isConnected) return; const W = z.clientWidth, m = document.createElement("span"); m.style.visibility = "hidden"; z.appendChild(m); let L = 0;
       MOTS.forEach(t => { m.textContent = t; L = Math.max(L, m.getBoundingClientRect().width); }); m.remove();
       if (W && L > W) z.style.fontSize = Math.floor(parseFloat(getComputedStyle(z).fontSize) * W / L * 10) / 10 + "px"; });
-    let i = 0, occupe = false;
+    const POSE = 2600; let i = 0, occupe = false, pose = performance.now();
     const t = setInterval(() => {
       const vieux = z.querySelector("span"); if (!z.isConnected || !vieux) return clearInterval(t);
-      if (occupe || document.hidden || window.__ouvOA) return;   /* l'ouverture n'est pas finie, ou le mot d'avant bouge encore : on attend le tour suivant */
+      if (occupe || document.hidden || window.__ouvOA) { pose = performance.now(); return; }   /* l'ouverture n'est pas finie, ou le mot bouge encore : son temps de lecture n'a pas commencé */
+      if (performance.now() - pose < POSE) return;
       occupe = true; i = (i + 1) % MOTS.length;
       const moins = RM(), neuf = document.createElement("span"); neuf.textContent = MOTS[i];
       const sortie = moins ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: "translateY(0)", filter: "blur(0)" }, { opacity: 0, transform: "translateY(-8px)", filter: "blur(3px)" }];
       const entree = moins ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateY(8px)", filter: "blur(3px)" }, { opacity: 1, transform: "translateY(0)", filter: "blur(0)" }];
-      const a = vieux.animate(sortie, { duration: 180, easing: "ease-in", fill: "forwards" });
+      const a = vieux.animate(sortie, { duration: 220, easing: "ease-in", fill: "forwards" });
       a.onfinish = a.oncancel = () => { vieux.remove(); if (!z.isConnected) return; z.appendChild(neuf);
-        const b = neuf.animate(entree, { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" }); b.onfinish = b.oncancel = () => { occupe = false; }; };
-    }, 2000);
+        const b = neuf.animate(entree, { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" }); b.onfinish = b.oncancel = () => { occupe = false; }; };
+    }, 100);
   }
   /* « Enchantée, Marie » sur UNE ligne : l'écriture rapetisse si le prénom est long */
   function uneLigne() { const h = $("#po-une", E); if (!h) return; let f = 44; h.style.fontSize = f + "px";
@@ -433,16 +434,16 @@
      le petit site montre « Bon à savoir » comme le vrai (designs-site.js) : les règles d'abord, en trois gros chiffres, puis ses infos ; et une étape de plus, la dernière,
      où elle touche ce qui est vrai chez elle. Mêmes données que Mon site › Bon à savoir (b.apropos + b.savoirPlus) : elle y retrouve tout. */
   const SAV = [["Pour venir", [["pk:gratuit", "Parking gratuit"], ["pk:payant", "Parking payant à côté"], ["pk:aucun", "Pas de parking"], ["fauteuil", "Accès en fauteuil roulant"]]],
-    ["Pour payer", [["pa:carte", "Carte bancaire"], ["pa:nfc", "Sans contact"], ["pa:especes", "Espèces"], ["pa:cheque", "Chèque"]]],
+    ["Pour payer", [["pa:carte", "Carte bancaire"], ["pa:nfc", "Sans contact"], ["pa:especes", "Espèces"], ["pa:cheque", "Chèque"], ["pa:virement", "Virement"], ["pa:paypal", "PayPal"]]],
     ["Au salon", [["toilettes", "Toilettes sur place"], ["enfants", "Enfants bienvenus"], ["animaux", "Animaux bienvenus"], ["+Thé, café ou eau offerts"], ["+Wi-Fi gratuit"], ["+Salon climatisé"], ["+Outils stérilisés"]]]];
   const savPlus = b => (Array.isArray(b.savoirPlus) ? b.savoirPlus : []).filter(Boolean);
   const savEst = (b, id) => { const A = b.apropos || {}, P = A.parking || {}, M = A.paiement || {};
     if (id[0] === "+") return savPlus(b).includes(id.slice(1));
     return !!({ "pk:gratuit": P.freeParkingLot || P.freeGarageParking || P.freeStreetParking, "pk:payant": P.paidParkingLot || P.paidGarageParking || P.paidStreetParking, "pk:aucun": P.aucun,
-      "pa:carte": M.acceptsCreditCards || M.acceptsDebitCards, "pa:nfc": M.acceptsNfc, "pa:especes": M.acceptsCash || M.acceptsCashOnly, "pa:cheque": M.acceptsChecks,
+      "pa:carte": M.acceptsCreditCards || M.acceptsDebitCards, "pa:nfc": M.acceptsNfc, "pa:especes": M.acceptsCash || M.acceptsCashOnly, "pa:cheque": M.acceptsChecks, "pa:virement": M.acceptsTransfer, "pa:paypal": M.acceptsPaypal,
       fauteuil: (A.accessibilite || {}).wheelchairAccessibleEntrance === true, toilettes: A.toilettes === true, enfants: A.enfants === true, animaux: A.animaux === true })[id]; };
   /* les lignes, comme le site les écrit */
-  const savLignes = b => { const A = b.apropos || {}, on = id => savEst(b, id), pa = [["pa:carte", "carte bancaire"], ["pa:nfc", "sans contact"], ["pa:especes", "espèces"], ["pa:cheque", "chèque"]].filter(x => on(x[0])).map(x => x[1]);
+  const savLignes = b => { const A = b.apropos || {}, on = id => savEst(b, id), pa = [["pa:carte", "carte bancaire"], ["pa:nfc", "sans contact"], ["pa:especes", "espèces"], ["pa:cheque", "chèque"], ["pa:virement", "virement"], ["pa:paypal", "PayPal"]].filter(x => on(x[0])).map(x => x[1]);
     const t = pa.length === 1 && pa[0] === "espèces" ? "espèces uniquement" : pa.join(", ");
     return [A.toilettes === true ? ["toilettes", "Toilettes sur place"] : A.toilettes === false ? ["toilettes", "Pas de toilettes sur place"] : 0, on("pk:gratuit") ? ["pk", "Parking gratuit"] : on("pk:payant") ? ["pk", "Parking payant à proximité"] : on("pk:aucun") ? ["pk", "Pas de parking à proximité"] : 0,
       on("fauteuil") ? ["fauteuil", "Entrée accessible en fauteuil roulant"] : (A.accessibilite || {}).wheelchairAccessibleEntrance === false ? ["fauteuil", "Entrée non accessible en fauteuil roulant"] : 0, t ? ["pa", Maj(t)] : 0, on("enfants") ? ["enfants", "Enfants bienvenus"] : 0, on("animaux") ? ["animaux", "Animaux bienvenus"] : 0]
@@ -463,8 +464,8 @@
   const savPose = (id, on) => { const b = CR.b, A = b.apropos = Object.assign({}, b.apropos || {}), [g, v] = id.split(":");
     if (id[0] === "+") b.savoirPlus = savPlus(b).filter(x => x !== id.slice(1)).concat(on ? [id.slice(1)] : []);
     else if (g === "pk") A.parking = !on ? {} : v === "gratuit" ? { freeParkingLot: true } : v === "payant" ? { paidParkingLot: true } : { aucun: true };
-    else if (g === "pa") { const p = ["carte", "nfc", "especes", "cheque"].filter(x => x === v ? on : savEst(b, "pa:" + x)), a = x => p.includes(x);
-      A.paiement = p.length ? { acceptsCreditCards: a("carte"), acceptsDebitCards: a("carte"), acceptsNfc: a("nfc"), acceptsCash: a("especes"), acceptsChecks: a("cheque"), acceptsCashOnly: p.length === 1 && a("especes") } : {}; }
+    else if (g === "pa") { const p = ["carte", "nfc", "especes", "cheque", "virement", "paypal"].filter(x => x === v ? on : savEst(b, "pa:" + x)), a = x => p.includes(x);
+      A.paiement = p.length ? { acceptsCreditCards: a("carte"), acceptsDebitCards: a("carte"), acceptsNfc: a("nfc"), acceptsCash: a("especes"), acceptsChecks: a("cheque"), acceptsTransfer: a("virement"), acceptsPaypal: a("paypal"), acceptsCashOnly: p.length === 1 && a("especes") } : {}; }
     else if (id === "fauteuil") { A.accessibilite = Object.assign({}, A.accessibilite || {}); if (on) A.accessibilite.wheelchairAccessibleEntrance = true; else delete A.accessibilite.wheelchairAccessibleEntrance; }
     else if (on) A[id] = true; else delete A[id]; };
   const savPlein = id => { const g = id.split(":")[0], deja = savLignes(CR.b); return !(id[0] !== "+" && deja.some(x => x[0] === g)) && (deja.length >= SAVMAX || (id[0] === "+" && savPlus(CR.b).length >= 6)); };
@@ -509,7 +510,7 @@
   E.addEventListener("input", ev => { if (ev.target.id !== "po-sa") return; const c = ev.target, v = c.value.trim(), z = $("#po-sug", E); SDadr = null; clearTimeout(tSD);
     if (!z) return; if (v.length < 4) { z.innerHTML = ""; return; }
     tSD = setTimeout(async () => { const r = await fetch("https://data.geopf.fr/geocodage/search?index=address&autocomplete=1&limit=4&q=" + encodeURIComponent(v)).then(x => x.json()).catch(() => null);
-      if (c.value.trim() !== v || !z.isConnected) return; const l = ((r && r.features) || []).filter(f => f.properties.type !== "municipality");
+      if (c.value.trim() !== v || !z.isConnected || /^cr-(cp|ville)$/.test(document.activeElement.id)) return; const l = ((r && r.features) || []).filter(f => f.properties.type !== "municipality");
       z.innerHTML = l.map((f, n) => `<button type="button" role="option" data-sdadr="${n}"><b>${esc(f.properties.name)}</b><small>${esc(f.properties.postcode)} ${esc(f.properties.city)}</small></button>`).join("");
       z.onclick = e => { const b = e.target.closest("[data-sdadr]"); if (!b) return; const f = l[+b.dataset.sdadr], p = f.properties;
         c.value = p.name; $("#cr-cp", E).value = p.postcode; $("#cr-ville", E).value = p.city;
@@ -526,7 +527,7 @@
      Elle les a déjà mis : rien ne change, 6 écrans. (22/12 : les deux réunis, les 6 écrans + les horaires s'il en manque.) */
   const ETS0 = [
     { k: "nom", t: "Le nom de ton salon", s: "Il s’affiche en grand en haut de ton site." },
-    { k: "photos", t: "Tes photos", s: "Tes plus belles poses. Touche celle qui ira tout en haut de ton site.", tard: 1 },
+    { k: "photos", t: "Tes photos", s: "Ajoute tes plus belles poses.", tard: 1 },
     { k: "prestas", t: "Tes prestations", s: "Ce que tes clientes pourront réserver, avec tes prix.", tard: 1, siManque: 1 },
     { k: "avis", t: "Tu as des avis Google ?", s: "Ta note s’affiche sur ton site : c’est ce qui rassure le plus une nouvelle cliente." },
     { k: "hor", t: "Tes horaires", s: "Ouvre tes jours et mets tes heures. Tes clientes réservent seulement dedans." },
@@ -537,7 +538,12 @@
   ];
   let ETS = ETS0.filter(e => e.k !== "hor" && !e.siManque);   /* refaite à chaque départ (crDepart) */
   const CHOIX = { montant: ["10 €", "15 €", "20 €", "30 %"], retard: ["5 min", "10 min", "15 min"], annulation: ["24 h avant", "48 h avant", "72 h avant"], frais: ["Rien", "10 €", "15 €", "20 €", "25 €"] };
-  const CR = { i: 0, b: null, avis: "", av: null, tete: "", poses: [], reg: null, hor: null };
+  const CR = { i: 0, b: null, avis: "", av: null, tete: "", poses: [], toutes: [], choisie: 0, reg: null, hor: null };
+  /* 23/12 (Marie : « il faut pas que quand on clique dessus, ça la change et ça la mette en haut à gauche […] ça reste au même endroit et il y a le carré bleu ») :
+     CR.toutes = ses photos dans l'ordre où elle les a mises (il ne change jamais) ; CR.choisie = le numéro de sa préférée, celle du haut de son site.
+     CR.tete et CR.poses (l'aperçu, l'enregistrement) en découlent. */
+  const crPhotos = (L, i) => { CR.toutes = L; CR.choisie = L[i] ? i : 0; CR.tete = L[CR.choisie] || ""; CR.poses = L.filter((_, k) => k !== CR.choisie); };
+  const crPhDit = () => { const n = CR.toutes.length; return n > 1 ? "Touche ta préférée : elle s’affiche en grand sur ton site." : n ? "Elle s’affiche en grand sur ton site. Ajoutes-en d’autres !" : "Ajoute tes plus belles poses."; };
   const HJ3 = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"], HJN = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
   const HTX = v => { const [h, m] = String(v || "").split(":"); return h ? `${+h} h${m && m !== "00" ? " " + m : ""}` : ""; };   /* « 9 h », « 9 h 30 » : en texte, un toucher ouvre la roue de l'iPhone */
   const crHeure = (cle, v, lab) => { const L = []; for (let x = 6 * 60; x <= 23 * 60; x += 15) L.push(`${String(x / 60 | 0).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`);
@@ -548,7 +554,7 @@
   const crDepart = () => {
     CR.b = Object.assign({ source: "main", nom: "", prenom: "", rue: "", cp: "", ville: "", telephone: "", position: null, placeId: "", lienGoogle: "", horaires: null, note: null, nbAvis: 0, avis: [], photos: [], prestations: [] }, brouillon() || {});
     if (ESSAI && !CR.b.nom) Object.assign(CR.b, { nom: "Nails by " + (SD.prenom() || "Léa") });
-    const ph = (CR.b.photos || []).map(p => p.url).filter(Boolean); CR.tete = ph[0] || ""; CR.poses = ph.slice(1, 9);
+    const ph = (CR.b.photos || []).map(p => p.url).filter(Boolean); { const L = CR.toutes, memes = L.length && L.length === ph.length && L.every(u => ph.includes(u)); crPhotos(memes ? L : ph.slice(0, 9), memes ? L.indexOf(ph[0]) : 0); }   /* elle revient : ses photos sont restées à leur place */
     ETS = ETS0.filter(e => (e.k !== "hor" || !aDesHoraires(CR.b.horaires)) && (!e.siManque || !SD.prestas().length));
     CR.hor = { j: HJ3.map((x, k) => ({ on: k >= 1 && k <= 5, d: "09:00", f: "19:00" })), midi: false, pd: "12:00", pf: "14:00", vu: false };   /* au départ : du mardi au samedi, 9 h – 19 h, comme les premiers pas */
     CR.i = 0; CR.apY = null; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); CR.reg = Object.assign({}, REG0, CR.b.regles || {}); if (CR.reg.acompte) CR.reg = __reglesAcompte(CR.reg, true); };
@@ -560,12 +566,13 @@
      CR.devant = le look qui était devant au moment du clic. À TOUTES les étapes, l'aperçu est son site dans ce look : le modèle du look (looks-modeles.js), là tout de suite, avec son nom et sa photo ;
      pour les étapes du bas de la page (prestations, horaires, adresse, contact), le petit site prend le fond, les couleurs, l'écriture et les charms de ce look.
      Ce n'est que l'aperçu : rien n'est posé sur son site, c'est elle qui choisit à la fin (« Lequel te ressemble ? »). Sans look devant : l'aperçu neutre d'avant. */
-  const MO = window.__modele, VUEM = { nom: [0, 770], photo: [0, 535], avis: [226, 760] };   /* ce qu'on voit de son site : tout ; le haut avec sa photo ; la carte avec ses avis */
+  const MO = window.__modele, VUEM = { nom: [517, 793], photo: [0, 535], avis: [226, 760] };   /* ce qu'on voit de son site : le carré où s'écrit son nom, sans la photo (23/12, Marie : « le nom de ton salon, faut que ça soit le carré là où on voit le nom, tout simplement » ; la photo n'arrive qu'à « Tes photos ») ; le haut avec sa photo ; la carte avec ses avis */
   const moLook = () => MO && CR.devant && MO.a(CR.devant) ? CR.devant : "";
   const moSite = () => { const v = $("#cr-v", E), b = CR.b || {}; return Object.assign({}, b, { nom: v && ETS[CR.i].k === "nom" ? v.value : b.nom, photos: CR.tete ? [{ url: CR.tete }] : CR.poses && CR.poses[0] ? [{ url: CR.poses[0] }] : [] }); };
   function crModele(k) { const ap = $(".cr-ap", E), n = moLook(), [haut, bas] = VUEM[k], o = { attente: true }; if (!ap || !n) return false; let c = $(".cr-mo", ap);
     if (!c) { ap.innerHTML = `<div class="cr-vit cr-mo" role="img" aria-label="Ton site">${MO.html(n, moSite(), o)}</div>`; c = $(".cr-mo", ap); }
-    const m = c.firstElementChild, pose = () => { if (!c.isConnected) return; const h = ap.clientHeight, z = h / (bas - haut); if (!h) return; c.style.width = Math.round(393 * z) + "px"; m.style.transform = `scale(${z.toFixed(4)}) translateY(${-haut}px)`; }; pose(); MO.maj(m, moSite(), o); requestAnimationFrame(pose); return true; }
+    const m = c.firstElementChild, pose = () => { if (!c.isConnected) return; const h = ap.clientHeight, z = Math.min(h / (bas - haut), ap.clientWidth / 393); if (!h) return; c.style.width = Math.round(393 * z) + "px"; c.style.height = Math.round((bas - haut) * z) + "px"; m.style.transform = `scale(${z.toFixed(4)}) translateY(${-haut}px)`; }; pose(); MO.maj(m, moSite(), o); requestAnimationFrame(pose);
+    if (c.dataset.k && c.dataset.k !== k && c.animate && !RM()) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" }); c.dataset.k = k; return true; }
   function crVit() { const ap = $(".cr-ap", E); if (!ap) return; if (crModele("nom")) return; let c = $(".cr-vit", ap);
     /* 22/12 (D391) : avec un look choisi, l'image d'attente n'est plus la vitrine bleue : c'est le fond de SON look (flou), le temps que le site arrive */
     const im = CR.look && window.__siteDefile ? window.__siteDefile.img(CR.look, 1) : "";
@@ -594,19 +601,25 @@
   /* 22/12 soir (Marie : « quand le clavier s'ouvre pour le nom de ton salon, l'image se met tout en haut et ça la coupe ») : la case était sous le clavier,
      alors l'iPhone poussait toute la page vers le haut. Maintenant la page se range AU-DESSUS du clavier, dans le même mouvement : l'image rapetisse en restant entière,
      la case et le bouton montent. Vaut pour toutes les étapes où elle écrit ; quand la place manque (adresse, contact, très petits iPhone), l'image s'efface le temps d'écrire.
+     23/12 (Marie, « Ton adresse » : « quand je clique dessus, ça me cache le truc en haut ») : pour l'adresse et le contact, le petit site reste lui aussi : il se raccourcit
+     et garde sous les yeux la ligne qu'elle remplit (ckVise). Les adresses proposées se rangent en une rangée à la place de « Suivant » (rien ne se décale), et s'en vont dès
+     qu'elle passe au code postal ou à la ville : avant, elles restaient ouvertes et poussaient le titre et la rue hors de l'écran.
      La page prend sa place finale PENDANT le toucher (l'iPhone regarde alors où est la case : visible, il ne pousse rien), le glissement est joué juste après. */
   const CK = { on: false, h: 0, vu: false, t: 0, H0: 0 };
   const ckCase = t => !!(t && t.matches && t.matches('#E .po-cree .cr-q input:not([type="file"])'));
   const ckPrevu = () => { let h = 0; try { h = +localStorage.getItem("loginail-clavier") || 0; } catch (e) {} return h > 150 && h < innerHeight * .65 ? h : Math.min(Math.round(innerHeight * .56), screen.height >= 800 ? 380 : 304); };
   function ckRange(on, h, joue) { const p = $(".po-cree", E); CK.on = on; CK.h = h; if (!p) return;
-    const ap = $(".cr-ap", p), q = $(".cr-q", p), bas = $(".po-bas", p), titre = $(".cr-t", q), corps = q.querySelector(".cr-s ~ *") || q, L = [ap, q, bas].concat(titre ? [titre] : []), rep = [ap, corps, bas, titre], av = L.map((x, i) => rep[i].getBoundingClientRect()), avant = p.classList.contains("clav");
-    L.forEach(x => x.getAnimations && x.getAnimations().forEach(a => { if (a.id === "ck") a.cancel(); }));
-    p.classList.remove("clav", "clav-s"); ap.style.height = ap.style.top = "";
-    if (on) { const haut = ap.offsetTop; p.style.setProperty("--ck", h + "px"); p.classList.add("clav");
-      const place = p.clientHeight - h - haut - q.scrollHeight - bas.offsetHeight - 14;   /* ce qui reste pour l'image */
+    const ap = $(".cr-ap", p), q = $(".cr-q", p), bas = $(".po-bas", p), titre = $(".cr-t", q), corps = q.querySelector(".cr-s ~ *") || q, L = [ap, q, bas].concat(titre ? [titre] : []), rep = [ap, corps, bas, titre], av = L.map((x, i) => rep[i].getBoundingClientRect()), avant = p.classList.contains("clav"), avS = p.classList.contains("clav-s"),
+      petit = /\bk-(adr|contact)\b/.test(p.className), sp = petit ? $(".sp", ap) : null, spH = sp ? sp.getBoundingClientRect().height : 0;
+    L.concat(sp || []).forEach(x => x.getAnimations && x.getAnimations().forEach(a => { if (a.id === "ck") a.cancel(); }));
+    p.classList.remove("clav", "clav-s", "clav-p"); ap.style.height = ap.style.top = "";
+    if (on) { const haut = ap.offsetTop, plein = ap.offsetHeight; p.style.setProperty("--ck", h + "px"); p.classList.add("clav");
+      const reste = () => p.clientHeight - h - haut - q.scrollHeight - bas.offsetHeight - 14; let place = reste();   /* ce qui reste pour l'image */
+      if (sp && place < 64) { p.classList.add("clav-p"); place = reste(); }   /* Safari avec ses barres, petits iPhone : tout se resserre un peu plus */
       if (p.classList.contains("k-nom") && place >= 120) ap.style.height = Math.min(place, av[0].height || place) + "px";
-      else { p.classList.add("clav-s"); ap.style.top = haut + "px"; } p.scrollTop = 0; }
-    if (CR.taille) CR.taille(); if ($(".cr-mo", ap)) crVitDit();
+      else if (sp && place >= 54) ap.style.height = Math.min(place, plein) + "px";
+      else { p.classList.remove("clav-p"); p.classList.add("clav-s"); ap.style.top = haut + "px"; } p.scrollTop = 0; }
+    if (CR.taille) CR.taille(); if ($(".cr-mo", ap)) crVitDit(); if (petit) ckVise(document.activeElement);
     if (!joue || RM() || !ap.animate) return;
     let fait = false; const glisse = () => { if (fait || !p.isConnected || CK.on !== on) return; fait = true; const o = { duration: 320, easing: "cubic-bezier(.32,.72,0,1)" };
       const ar = L.map((x, i) => rep[i].getBoundingClientRect());   /* la case mène le mouvement ; le titre rattrape la petite phrase qui s'efface */
@@ -614,12 +627,18 @@
         if (i) { const dy = av[i].top - r.top - (i === 3 ? av[1].top - ar[1].top : 0); if (Math.abs(dy) > 1) k = [{ transform: `translateY(${dy}px)` }, { transform: "none" }]; }
         else if (p.classList.contains("clav-s")) k = avant ? null : [{ opacity: 1 }, { opacity: 0 }];
         else if (p.classList.contains("k-nom") && r.height && Math.abs(av[0].height - r.height) > 1) k = [{ transform: `scale(${av[0].height / r.height})` }, { transform: "none" }];
-        else if (!on) k = [{ opacity: 0 }, { opacity: 1 }];
+        else if (sp && !avS) { const h = sp.getBoundingClientRect().height; if (Math.abs(spH - h) > 1) sp.animate([{ height: spH + "px" }, { height: h + "px" }], o).id = "ck"; }   /* le bas du petit site suit le titre */
+        else if (!on || avS) k = [{ opacity: 0 }, { opacity: 1 }];
         if (k) x.animate(k, o).id = "ck"; }); }; setTimeout(glisse, 0); requestAnimationFrame(glisse); }   /* au premier des deux : avant que la place finale ne soit dessinée */
   /* très petits iPhone : la case touchée peut être plus bas que ce qui se voit, on fait défiler les questions (pas la page) */
   function ckMontre(c) { const q = $(".cr-q", E), b = c && (c.closest(".po-champ") || c.closest(".rgl-case")); if (!q || !b) return; const d = b.offsetTop - q.offsetTop, y = Math.max(0, d + b.offsetHeight + 8 - q.clientHeight); if (y > q.scrollTop) q.scrollTop = y; else if (d - 40 < q.scrollTop) q.scrollTop = Math.max(0, d - 40); }
+  /* le petit site raccourci montre la ligne de la case touchée (adresse, téléphone, Instagram) ; clavier fermé, il reprend sa place */
+  function ckVise(c) { const ap = $(".po-cree .cr-ap", E), inn = ap && $(".sp-in", ap); if (!inn || CR.apY == null) return; let y = CR.apY;
+    const el = CK.on && ap.style.height && $(`[data-k="${c && c.id === "cr-ig" ? "ig" : c && c.id === "cr-tel" ? "tel" : "adr"}"]`, ap);
+    if (el) y = Math.max(y, Math.round(el.getBoundingClientRect().bottom - inn.getBoundingClientRect().top + 14 - ap.clientHeight)); inn.style.transform = `translateY(${-y}px)`; }
   function ckFerme(joue) { clearTimeout(CK.t); if (CK.on) ckRange(false, 0, joue); CK.vu = false; }
-  E.addEventListener("focusin", ev => { if (!ckCase(ev.target) || !matchMedia("(hover:none)").matches) return; if (CK.on) return void ckMontre(ev.target);
+  E.addEventListener("focusin", ev => { if (!ckCase(ev.target)) return; const z = $("#po-sug", E); if (z && ev.target.id !== "po-sa") z.innerHTML = "";   /* la rue est finie : ses propositions s'en vont */
+    if (!matchMedia("(hover:none)").matches) return; if (CK.on) { ckVise(ev.target); return void ckMontre(ev.target); }
     CK.H0 = innerHeight; CK.vu = false; ckRange(true, ckPrevu(), true); ckMontre(ev.target);
     clearTimeout(CK.t); CK.t = setTimeout(() => { if (CK.on && !CK.vu) ckFerme(true); }, 1200); });   /* clavier branché en vrai (iPad) : rien ne s'est ouvert, la page reprend sa place */
   E.addEventListener("focusout", ev => { if (CK.on && ckCase(ev.target) && !ckCase(ev.relatedTarget)) setTimeout(() => { if (CK.on && !ckCase(document.activeElement)) ckFerme(true); }, 0); });
@@ -632,23 +651,25 @@
     if (vv) { vv.addEventListener("resize", suit); vv.addEventListener("scroll", suit); } }
   /* ===== 22/12 : « Acompte, retard et annulation » plus belle, montant libre en € ou en % (Marie : « qu'elle écrive elle-même combien elle veut prendre », « un truc plus sympa »). version A « le gros montant », D412 ===== */
   const RG = { der: { "€": 15, "%": 30 } };
-  const rgN = () => parseInt(CR.reg.montant, 10) || 15, rgU = () => /%/.test(CR.reg.montant) ? "%" : "€", rgMax = u => u === "%" ? 90 : 999;
+  const rgN = () => parseInt(CR.reg.montant, 10) || 15, rgU = () => /%/.test(CR.reg.montant) ? "%" : "€", rgMax = u => u === "%" ? 90 : 150;   /* 23/12 (Marie : « ça doit s'arrêter à 150 ») : 999 € avant ; Réglages : legal.js, même limite */
   const rgPose = (n, u) => { CR.reg.montant = `${Math.max(1, Math.min(rgMax(u), n))} ${u}`; RG.der[u] = rgN(); };
   const rgNb = t => esc(String(t)).replace(/ /g, "\u00a0"), rgE = v => (Math.round(v * 100) % 100 ? v.toFixed(2).replace(".", ",") : Math.round(v)) + "\u00a0€";
   const rgEx = () => { const p = SD.prestas().map(x => ({ nom: String(x.nom), prix: parseFloat(String(x.prix).replace(",", ".")) })).find(x => x.prix >= 20) || { nom: "Une pose", prix: 45 };
     const a = Math.min(p.prix, rgU() === "%" ? p.prix * rgN() / 100 : rgN()); return { nom: p.nom, prix: p.prix, a, r: p.prix - a }; };
+  /* au maximum : le + pâlit et la petite ligne le dit, sinon « 300 » qui devient « 150 » ressemble à une panne */
+  const rgFull = () => rgN() >= rgMax(rgU()), rgNote = () => { const x = rgEx(); return rgFull() ? `${rgMax(rgU())}\u00a0${rgU()} au plus. Exemple à ${rgE(x.prix)}` : `Exemple : ${esc(x.nom)} à ${rgE(x.prix)}`; };
   const rgSeg = (cle, L, val, dit) => `<div class="rgl-seg" role="group" aria-label="${dit}">${L.map(x => `<button type="button" class="${x === val ? "on" : ""}" aria-pressed="${x === val}" data-rgc="${cle}" data-v="${x}">${rgNb(x.replace(/ (min|h) ?(avant)?$/, ""))}</button>`).join("")}</div>`;
   const rgUn = () => `<div class="rgl-seg rgl-un" role="group" aria-label="En euros ou en pourcentage"><button type="button" class="${rgU() === "€" ? "on" : ""}" data-rgu="€">En €</button><button type="button" class="${rgU() === "%" ? "on" : ""}" data-rgu="%">En %</button></div>`;
   const rgCase = () => `<label class="rgl-case"><input id="rgl-m" value="${rgN()}" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done" aria-label="Ton montant d’acompte" style="width:${String(rgN()).length * .74 + .04}em"><span>${rgU()}</span></label>`;
   const rgBas = () => { if (!CR.reg.acompte) return `<div class="rgl-t">Si elle annule trop tard ou ne vient pas, tu lui demandes</div>${rgSeg("frais", CHOIX.frais, CR.reg.frais, "Frais")}`;
-    const x = rgEx(); return `<div class="rgl-gros"><button type="button" class="rgl-pm" data-rgp="-5" aria-label="Moins"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>${rgCase()}<button type="button" class="rgl-pm" data-rgp="5" aria-label="Plus"><svg viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button></div>
-      ${rgUn()}<div class="rgl-ex"><div class="rgl-barre"><i style="width:${Math.max(6, x.a / x.prix * 100)}%"></i></div><div class="rgl-2"><span><b>${rgE(x.a)}</b> en réservant</span><span><b>${rgE(x.r)}</b> au salon</span></div><small>Exemple : ${esc(x.nom)} à ${rgE(x.prix)}</small></div>${window.__stripeQuoi ? `<div class="rgl-arg">${__stripeQuoi.lien("Comment je reçois l’argent ?")}</div>` : ""}`; };
+    const x = rgEx(); return `<div class="rgl-gros"><button type="button" class="rgl-pm" data-rgp="-5" aria-label="Moins"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>${rgCase()}<button type="button" class="rgl-pm" data-rgp="5" aria-label="Plus" aria-disabled="${rgFull()}"><svg viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button></div>
+      ${rgUn()}<div class="rgl-ex"><div class="rgl-barre"><i style="width:${Math.max(6, x.a / x.prix * 100)}%"></i></div><div class="rgl-2"><span><b>${rgE(x.a)}</b> en réservant</span><span><b>${rgE(x.r)}</b> au salon</span></div><small>${rgNote()}</small></div>${window.__stripeQuoi ? `<div class="rgl-arg">${__stripeQuoi.lien("Comment je reçois l’argent ?")}</div>` : ""}`; };
   const rgA = () => `<div class="rgl rgl-a"><div class="rgl-c"><button type="button" class="rgl-sw" data-rgac role="switch" aria-checked="${!!CR.reg.acompte}"><b>Demander un acompte</b><i></i></button><div class="rgl-bas">${rgBas()}</div></div>
       <div class="rgl-c rgl-l"><div><b>Retard accepté<small>en minutes</small></b>${rgSeg("retard", CHOIX.retard, CR.reg.retard, "Retard accepté, en minutes")}</div><div><b>Annulation gratuite<small>heures avant</small></b>${rgSeg("annulation", CHOIX.annulation, CR.reg.annulation, "Annulation gratuite, heures avant")}</div></div>
       <p class="rgl-fin">${rgFin()}</p></div>`;
   const rgFin = () => !CR.reg.acompte ? "" : crDit();
   const rgMaj = () => { const i = $("#rgl-m", E), z = $(".rgl", E); if (!z) return; if (i && document.activeElement !== i) i.value = rgN(); if (i) i.style.width = (Math.max(1, i.value.length) * .74 + .04) + "em";
-    { const x = rgEx(), b = z.querySelectorAll(".rgl-2 b"); if (b[0]) { b[0].textContent = rgE(x.a); b[1].textContent = rgE(x.r); $(".rgl-barre i", z).style.width = Math.max(6, x.a / x.prix * 100) + "%"; } $(".rgl-fin", z).innerHTML = rgFin(); }
+    { const x = rgEx(), b = z.querySelectorAll(".rgl-2 b"); if (b[0]) { b[0].textContent = rgE(x.a); b[1].textContent = rgE(x.r); $(".rgl-barre i", z).style.width = Math.max(6, x.a / x.prix * 100) + "%"; $(".rgl-ex small", z).innerHTML = rgNote(); $('[data-rgp="5"]', z).setAttribute("aria-disabled", rgFull()); } $(".rgl-fin", z).innerHTML = rgFin(); }
     crApercu("regles"); };
   E.addEventListener("input", ev => { if (ev.target.id !== "rgl-m") return; const i = ev.target; i.value = i.value.replace(/\D/g, "").replace(/^0+/, ""); const u = rgU(); if (+i.value > rgMax(u)) i.value = rgMax(u); if (i.value) rgPose(+i.value, u); rgMaj(); });
   E.addEventListener("focusin", ev => { if (ev.target.id === "rgl-m") { const i = ev.target; setTimeout(() => { try { i.setSelectionRange(0, 9); } catch (e) {} }, 0); } });
@@ -660,20 +681,23 @@
     if (d.rgp) { const n = rgN(), p = +d.rgp; rgPose(p > 0 ? Math.floor(n / 5) * 5 + 5 : Math.ceil(n / 5) * 5 - 5 || 5, rgU()); return rgMaj(); }
     if (d.rgu) { if (d.rgu === rgU()) return; rgPose(RG.der[d.rgu], d.rgu); t.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === t)); $(".rgl-case span", E).textContent = d.rgu; const i = $("#rgl-m", E); i.value = rgN(); return rgMaj(); }
     if (d.rgc) { CR.reg[d.rgc] = d.v; t.parentNode.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === t); x.setAttribute("aria-pressed", x === t); }); crApercu("regles"); } });
+  /* 23/12 (Marie : « quand je fais suivant, le « et chez toi », je le vois pas ») : une nouvelle étape s'ouvre toujours tout en haut ; la même étape redessinée (photo enlevée…) garde sa place.
+     overflow coupé un instant : sur l'iPhone, la page qui glisse encore sur sa lancée redescendrait toute seule. */
+  const crHaut = q => { q.style.overflowY = "hidden"; q.scrollTop = 0; const p = $(".po-cree", E); if (p) p.scrollTop = 0; requestAnimationFrame(() => { q.style.overflowY = ""; q.scrollTop = 0; }); };
   function crRend() { const e = ETS[CR.i], b = CR.b, q = $(".cr-q", E); if (!q) return; ckFerme(false);
     const pc = $(".po-cree", E); if (pc) pc.className = "po po-cree k-" + e.k + (CR.i === ETS.length - 1 ? " sv-attend-tous" : ""); crPrepare();
     $(".cr-prog span", E).textContent = `${CR.i + 1} sur ${ETS.length}`; $(".cr-prog b", E).style.width = ((CR.i + 1) / ETS.length * 100) + "%";
     const ok = $('[data-po="cr-ok"]', E), tard = $(".cr-tard", E); tard.hidden = !(e.tard || (e.k === "avis" && CR.avis === "oui"));
     ok.textContent = CR.i === ETS.length - 1 ? "Choisir mon look" : "Suivant"; ok.hidden = (e.k === "avis" && CR.avis !== "oui") || (e.k === "prestas" && !SD.prestas().length);   /* rien d'ajouté : ses deux boutons et « Plus tard », un seul bouton bleu à la fois */
     const champ = (id, v, at, ph) => `<div class="po-champ cr-champ">${at ? '<span class="cr-at">@</span>' : ""}<input id="${id}" value="${esc(v || "")}" ${ph || (e.k === "tel" ? 'type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"' : e.k === "ig" ? 'autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ton.instagram"' : e.k === "avis" ? 'type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="Colle le lien de ta fiche Google"' : 'autocapitalize="words" autocomplete="organization" placeholder="Nails by Léa"')} enterkeyhint="next"></div>`;
-    let h = `<h2 class="sd-h cr-t">${e.t}</h2><p class="cr-s">${e.s}</p>`;
+    let h = `<h2 class="sd-h cr-t">${e.t}</h2><p class="cr-s">${e.k === "photos" ? crPhDit() : e.s}</p>`;
     if (e.k === "nom") h += champ("cr-v", b.nom);
-    if (e.k === "photos") { const L = (CR.tete ? [CR.tete] : []).concat(CR.poses);
-      h += `<div class="cr-poses cr-tout">${L.map((u, i) => `<div class="${i ? "" : "haut"}"${i ? ` data-cr-haut="${i}" role="button" aria-label="Mettre en haut de mon site"` : ""}><img src="${esc(u)}" alt="">${i ? "" : "<em>En haut</em>"}<button data-cr-del="${i}" aria-label="Enlever cette photo">×</button></div>`).join("")}${L.length < 9 ? `<label class="cr-plus"><input type="file" accept="image/*" multiple id="cr-fm"><span>+</span><small>${L.length ? "Ajouter" : "Choisir dans mes photos"}</small></label>` : ""}</div>`
+    if (e.k === "photos") { const L = CR.toutes;
+      h += `<div class="cr-poses cr-tout">${L.map((u, i) => `<div class="${i === CR.choisie ? "haut" : ""}" data-cr-haut="${i}" role="button" tabindex="0" aria-pressed="${i === CR.choisie}" aria-label="Photo ${i + 1}, la mettre en grand sur mon site"><img src="${esc(u)}" alt=""><em>Ta préférée</em><button data-cr-del="${i}" aria-label="Enlever cette photo">×</button></div>`).join("")}${L.length < 9 ? `<label class="cr-plus"><input type="file" accept="image/*" multiple id="cr-fm"><span>+</span><small>${L.length ? "Ajouter" : "Choisir dans mes photos"}</small></label>` : ""}</div>`
         + (L.length ? "" : '<p class="cr-note">Plus tard : une photo Loginail en attendant.</p>'); }
     if (e.k === "prestas") { const P = SD.prestas();
       h += (P.length ? `<div class="cr-prl">${P.slice(0, 6).map(p => `<p><span>${esc(p.nom)}</span><b>${p.prix ? esc(String(p.prix)) + " €" : ""}</b></p>`).join("")}${P.length > 6 ? `<p class="cr-g">et ${P.length - 6} autre${P.length > 7 ? "s" : ""}</p>` : ""}</div>` : "")
-        + `<button class="${P.length ? "cr-pr2" : "po-btn nacre cr-pr1"}" data-po="cr-prestas">${P.length ? "Ajouter une autre prestation" : "Ajouter mes prestations à la main"}</button><label class="cr-pr2" role="button">Ajouter mes prestations en photo<input type="file" accept="image/*" multiple id="cr-prcap" aria-label="Ajouter mes prestations en photo"></label>`; }   /* 22/12 : les deux mêmes boutons que l'étape 1 des premiers pas (D384) : la fenêtre n'a plus de carré photo. Marie, devant deux boutons presque transparents : « on voit pas le ajouter à la main et le ajouter en photo » : le 1er en bleu, le 2e en blanc avec son contour */
+        + `<button class="${P.length ? "cr-pr2" : "po-btn nacre cr-pr1"}" data-po="cr-prestas">${P.length ? "Ajouter une autre prestation" : "Ajouter mes prestations à la main"}</button><button class="cr-pr2" data-po="cr-dicter">Dicter mes prestations</button>`; }   /* 23/12 (Marie : la photo « a pas marché […] plutôt ajouter en mode dictée ») : « Dicter » remplace « en photo ». 22/12 : les deux mêmes boutons que l'étape 1 des premiers pas (D384) : la fenêtre n'a plus de carré photo. Marie, devant deux boutons presque transparents : « on voit pas le ajouter à la main et le ajouter en photo » : le 1er en bleu, le 2e en blanc avec son contour */
     if (e.k === "contact") h += `<span class="cr-lab">Téléphone</span>${champ("cr-tel", b.telephone, false, 'type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"')}
       <span class="cr-lab">Instagram</span>${champ("cr-ig", String(b.insta || "").replace(/^@/, ""), true, 'autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ton.instagram"')}`;
     if (e.k === "photo") h += `<label class="cr-photo"><input type="file" accept="image/*" id="cr-f"><img src="${esc(CR.tete || PH0)}" alt=""><span>${CR.tete ? "Changer de photo" : "Choisir dans mes photos"}</span></label>${CR.tete ? "" : '<p class="cr-note">Plus tard : une photo Loginail en attendant.</p>'}`;
@@ -694,22 +718,21 @@
     if (e.k === "avant") h += `<div class="cr-av">${CR.av.map((a, i) => `<button class="${a.on ? "on" : ""}" data-cr-av="${i}"><i></i><span>${esc(a.x)}</span></button>`).join("")}
       <div class="cr-ajout"><input id="cr-av-n" placeholder="Ajouter une phrase à toi" enterkeyhint="done" maxlength="140"><button data-po="cr-av-plus" aria-label="Ajouter"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button></div></div>`;
     h += '<div class="po-err" role="alert"></div>';
-    q.innerHTML = h; q.classList.remove("cr-in"); void q.offsetWidth; q.classList.add("cr-in");
+    q.innerHTML = h; if (q.dataset.k !== e.k) { q.dataset.k = e.k; crHaut(q); } q.classList.remove("cr-in"); void q.offsetWidth; q.classList.add("cr-in");
     crApercu(AP[e.k]); if (e.k === "savoir") savCale();
     const f = $("#cr-f", E); if (f) f.onchange = crPhoto; const fm = $("#cr-fm", E); if (fm) fm.onchange = crPoses;
     const v = $("#cr-v", E) || $("#po-sa", E) || $("#cr-tel", E); if (v && !matchMedia("(hover:none)").matches) setTimeout(() => v.focus(), 60); }
+  /* 23/12 : elle touche le carré de son nom = elle écrit */
+  E.addEventListener("click", ev => { if (PO.ecran === "salon" && CR.b && ETS[CR.i].k === "nom" && ev.target.closest(".cr-mo")) { const v = $("#cr-v", E); if (v) v.focus({ preventScroll: true }); } });
   /* ce qu'elle tape s'écrit tout de suite sur son site */
   E.addEventListener("input", ev => { if (PO.ecran !== "salon" || !CR.b) return; const k = ETS[CR.i].k, v = ev.target.value || "";
     if (k === "adr") { const el = $('.cr-ap [data-k="adr"]', E); if (!el) return; const t = [($("#po-sa", E) || {}).value, [($("#cr-cp", E) || {}).value, ($("#cr-ville", E) || {}).value].filter(x => x && x.trim()).join(" ")].filter(x => x && x.trim()).join(", ");
-      el.textContent = t || "Ton adresse"; el.classList.toggle("sp-gris", !t); return; }
+      el.textContent = t || "Ton adresse"; el.classList.toggle("sp-gris", !t); if (CK.on) ckVise(ev.target); return; }
     if (k === "nom") { clearTimeout(crApercu.t); crApercu.t = setTimeout(crVitDit, 120); return; }
     if (k === "contact") { const q = ev.target.id === "cr-tel" ? "tel" : ev.target.id === "cr-ig" ? "ig" : ""; const el = q && $(`.cr-ap [data-k="${q}"]`, E); if (!el) return;
       el.textContent = v.trim() ? (q === "ig" ? "@" + v.trim().replace(/^@/, "") : v.trim()) : (q === "ig" ? "Ton Instagram" : "Ton téléphone"); el.classList.toggle("sp-gris", !v.trim()); return; }
     const t = k === "nom" ? ".sp-nom" : k === "tel" ? '[data-k="tel"]' : k === "ig" ? '[data-k="ig"]' : ""; const el = t && $(".cr-ap " + t, E); if (!el || ev.target.id !== "cr-v") return;
     el.textContent = v.trim() ? (k === "ig" ? "@" + v.trim().replace(/^@/, "") : v.trim()) : ({ nom: "Ton salon", tel: "Ton téléphone", ig: "Ton Instagram" })[k]; el.classList.toggle("sp-gris", !v.trim()); });
-  /* 22/12 : « Ajouter mes prestations en photo » (création du site) : la fenêtre des premiers pas s'ouvre et lit la carte de prix tout de suite */
-  E.addEventListener("change", ev => { const i = ev.target; if (!i || i.id !== "cr-prcap" || PO.ecran !== "salon" || !CR.b || !i.files || !i.files.length) return;
-    const f = [...i.files]; i.value = ""; if (window.__ppGuide && window.__ppGuide.prestations) window.__ppGuide.prestations(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }, f); });
   /* ses horaires : une heure changée s'écrit tout de suite, sur la ligne et sur son site ; chaque jour garde SES heures */
   E.addEventListener("change", ev => { const s = ev.target; if (PO.ecran !== "salon" || !CR.b || !s.dataset || !s.dataset.crH) return;
     const c = s.dataset.crH, t = s.previousElementSibling; if (t) t.textContent = HTX(s.value);
@@ -721,16 +744,17 @@
       if (CR.hor.midi) hm.parentNode.scrollIntoView({ block: "nearest", behavior: RM() ? "auto" : "smooth" }); return; }
     const a = ev.target.closest("[data-cr-av]"); if (a) { const x = CR.av[+a.dataset.crAv]; x.on = !x.on; a.classList.toggle("on", x.on); CR.b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); crApercu("avant"); return; }
     const c = ev.target.closest("[data-cr-ch]"); if (c) { CR.reg[c.dataset.crCh] = c.dataset.v; c.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === c)); crApercu("regles"); return; }
-    const d = ev.target.closest("[data-cr-del]"); if (d) { if (ETS[CR.i].k === "photos") { const L = (CR.tete ? [CR.tete] : []).concat(CR.poses); L.splice(+d.dataset.crDel, 1); CR.tete = L[0] || ""; CR.poses = L.slice(1); crRend(); } else { CR.poses.splice(+d.dataset.crDel, 1); crRend(); } return; }
-    const hh = ev.target.closest("[data-cr-haut]"); if (hh) { const L = (CR.tete ? [CR.tete] : []).concat(CR.poses), [u] = L.splice(+hh.dataset.crHaut, 1); L.unshift(u); CR.tete = L[0]; CR.poses = L.slice(1); crRend(); } });
+    const d = ev.target.closest("[data-cr-del]"); if (d) { if (ETS[CR.i].k === "photos") { const x = +d.dataset.crDel, c = CR.choisie; crPhotos(CR.toutes.filter((_, k) => k !== x), x === c ? 0 : c - (x < c)); crRend(); } else { CR.poses.splice(+d.dataset.crDel, 1); crRend(); } return; }
+    const hh = ev.target.closest("[data-cr-haut]"); if (hh) { const i = +hh.dataset.crHaut; if (i === CR.choisie) return; crPhotos(CR.toutes, i);
+      hh.parentNode.querySelectorAll("[data-cr-haut]").forEach(x => { x.classList.toggle("haut", x === hh); x.setAttribute("aria-pressed", x === hh); }); crApercu("photo"); } });
   /* les photos : réduites sur le téléphone avant d'être rangées (l'en-tête en 1200 px, les poses en 900 px) */
   const reduit = (f, max, q) => new Promise((ok, non) => { const u = URL.createObjectURL(f), im = new Image();
     im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
       c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", q)); };
     im.onerror = () => { URL.revokeObjectURL(u); non(); }; im.src = u; });
   async function crPhoto() { const f = this.files && this.files[0]; if (!f) return; try { CR.tete = await reduit(f, 1600, .88); crRend(); } catch (e) { $(".po-err", E).textContent = "Cette photo ne s’ouvre pas. Essaie une autre."; } }
-  async function crPoses() { const tout = ETS[CR.i].k === "photos", L = [...(this.files || [])].slice(0, (tout && !CR.tete ? 9 : 8) - CR.poses.length); let rate = 0;
-    for (const f of L) { try { if (tout && !CR.tete) CR.tete = await reduit(f, 1600, .88); else CR.poses.push(await reduit(f, 900, .78)); } catch (e) { rate++; } }
+  async function crPoses() { const tout = ETS[CR.i].k === "photos", L = [...(this.files || [])].slice(0, tout ? 9 - CR.toutes.length : 8 - CR.poses.length); let rate = 0;
+    for (const f of L) { try { if (tout) { const u = await (CR.toutes.length ? reduit(f, 900, .78) : reduit(f, 1600, .88)); crPhotos(CR.toutes.concat(u), CR.choisie); } else CR.poses.push(await reduit(f, 900, .78)); } catch (e) { rate++; } }
     crRend(); if (rate) $(".po-err", E).textContent = rate > 1 ? `${rate} photos ne s’ouvrent pas.` : "Une photo ne s’ouvre pas."; }
   function crAjoute() { const n = $("#cr-av-n", E), t = n && n.value.trim(); if (!t) { if (n) n.focus(); return; }
     CR.av.push({ x: t, on: true }); CR.b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); crRend(); const m = $("#cr-av-n", E); if (m) m.focus(); }
@@ -839,7 +863,7 @@
        Un Personnaliser qui ne prévient pas (ancienne page gardée par le téléphone) : 2,5 s après le chargement de la page. */
     const dessine = m => { if (m.origin !== SITEO || m.source !== f.contentWindow || !m.data || m.data.loginail !== "studio-pret") return; prets = true; setTimeout(part, Math.max(0, (w.classList.contains("sv-cx") ? 950 : 700) - (Date.now() - t0))); };
     addEventListener("message", dessine);
-    f.addEventListener("load", () => { if (++n >= 2 && !prets) { prets = true; w.classList.contains("cr-at-look") || w.classList.contains("sv-cx") ? setTimeout(part, 2500) : fin(); } }); setTimeout(part, 9000); }
+    f.addEventListener("load", () => { if (++n >= 2 && !prets) { prets = true; w.classList.contains("sv-cx") ? setTimeout(part, 15000) : w.classList.contains("cr-at-look") ? setTimeout(part, 2500) : fin(); } }); setTimeout(part, w.classList.contains("sv-cx") ? 20000 : 9000); }   /* 24/12 : son site en grand (sv-cx) reste jusqu'à ce que Personnaliser soit vraiment dessiné ; avant, il partait 2,5 s après la page chargée et on voyait « Ton site arrive… » sur un écran vide */
 
   { const st = document.createElement("style"); st.textContent = `
 /* ===== 19/12 soir (D346) : son site en petit (Mon site sans site, la création en étapes) ===== */
@@ -888,13 +912,12 @@ html #E .cr-ap{flex:none;height:min(36vh,300px);display:flex;justify-content:cen
 html #E .cr-ap .sp{width:min(78%,260px);max-height:none;pointer-events:none}
 html #E .po-cree.k-nom .cr-ap,html #E .po-cree.k-photo .cr-ap{height:min(44vh,350px)}
 html #E .po-cree.k-photos .cr-ap{height:min(30vh,250px)}html #E .po-cree.k-prestas .cr-ap{height:min(26vh,210px)}
-html #E .po-cree .cr-poses.cr-tout{grid-template-columns:repeat(3,1fr)}html #E .po-cree .cr-poses>div button{color:#fff!important;display:grid;place-items:center}html #E .cr-tout>div{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}html #E .cr-tout>div:active{transform:scale(.96)}
-html #E .cr-tout>div.haut{box-shadow:0 0 0 2.5px #22355B}html #E .po-cree .cr-tout em{color:#fff!important;-webkit-text-fill-color:#fff!important;position:absolute;left:5px;bottom:5px;padding:3px 8px;border-radius:99px;background:#22355B;color:#fff;font:500 11px Jost,sans-serif;font-style:normal}
+html #E .po-cree .cr-poses.cr-tout{grid-template-columns:repeat(3,1fr);gap:10px}html #E .po-cree .cr-poses>div button{color:#fff!important;display:grid;place-items:center}html #E .cr-tout>div{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}html #E .cr-tout>div:active{transform:scale(.96)}
+html #E .cr-tout>div{transition:transform .15s,box-shadow .18s ease-out}html #E .cr-tout>div.haut{box-shadow:0 0 0 1.5px #F4F6FA,0 0 0 4px #2F4E7E}html #E .po-cree .cr-tout em{color:#fff!important;-webkit-text-fill-color:#fff!important;position:absolute;left:5px;bottom:5px;padding:3px 8px;border-radius:99px;background:#2F4E7E;color:#fff;font:500 11px Jost,sans-serif;font-style:normal;opacity:0;transition:opacity .18s ease-out;pointer-events:none}html #E .po-cree .cr-tout>div.haut em{opacity:1}
 html #E .po-cree.k-photos .cr-poses.cr-tout:not(:has(>div)){grid-template-columns:1fr}html #E .k-photos .cr-poses:not(:has(>div)) .cr-plus{aspect-ratio:auto;height:64px;flex-direction:row;gap:8px}html #E .k-photos .cr-poses:not(:has(>div)) .cr-plus small{font-size:15.5px}
 html #E .cr-prl{margin-bottom:10px;padding:4px 14px;border-radius:16px;background:#fff}html #E .cr-prl p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:9px 0;border-bottom:1px solid #EEF1F6;font:400 15px Jost,sans-serif;color:#22355B}html #E .cr-prl p:last-child{border:0}html #E .cr-prl b{font-weight:500;white-space:nowrap}html #E .cr-prl .cr-g{color:#8A93A5;font-size:13.5px}
 html #E .cr-pr1{display:block;max-width:none;margin-top:6px}
 html #E .cr-pr2{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:54px;margin-top:10px;padding:0 14px;border:0;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px #C9D3E2;font:500 16px Jost,sans-serif;color:#22355B;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}html #E .cr-pr2:active{transform:scale(.98)}
-html #E .cr-pr2 input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 html #E .k-contact .cr-lab{display:block;margin:10px 0 6px;font:500 13px Jost,sans-serif;color:#5B6475}html #E .k-contact .cr-lab:first-of-type{margin-top:2px}
 html #E .cr-sep{display:block;height:6px}
 html #E .po-cree.k-acompte .cr-ap,html #E .po-cree.k-regles .cr-ap,html #E .po-cree.k-avant .cr-ap{height:min(24vh,200px)}
@@ -905,12 +928,19 @@ html #E .cr-vit iframe{position:absolute;left:0;top:0;width:390px;border:0;trans
 html #E .cr-vit.pret iframe{opacity:1}
 /* 22/12 : l'aperçu dans le look qu'elle avait devant elle */
 html #E .cr-vit.cr-mo{aspect-ratio:auto;flex:none;background:none}
+html #E .po-cree.k-nom .cr-ap:has(.cr-mo){height:min(calc((100vw - 40px)*.702),34vh,250px)}html #E .po-cree.k-nom .cr-mo .mo{height:800px}html #E .po-cree.k-nom .cr-mo .mo-ph{visibility:hidden}
 html #E .cr-ap{position:relative;transform-origin:50% 0}
 /* le clavier est ouvert : tout tient au-dessus de lui (ckRange) */
 html #E .po-cree.clav{padding-bottom:calc(var(--ck,0px) + 10px)!important;overflow:hidden}
 html #E .po-cree.clav .cr-s,html #E .po-cree.clav .cr-tard{display:none}html #E .po-cree.clav .cr-t{margin-bottom:10px!important}@media (max-width:380px){html #E .po-cree.clav .cr-t{font-size:23px!important}}
 html #E .po-cree.clav .cr-q{flex:1 1 0}html #E .po-cree.clav .po-bas{padding-top:8px;margin-top:0}
 html #E .po-cree.clav-s .cr-q{margin-top:10px}html #E .po-cree.clav-s .cr-ap{position:absolute;left:20px;right:20px;margin:0;opacity:0;pointer-events:none}
+/* 23/12 : adresse et contact, clavier ouvert : des cases un peu moins hautes laissent la place au petit site ; les adresses proposées en une rangée, à la place de « Suivant » */
+html #E .po-cree.clav.k-adr .po-champ{height:50px}html #E .po-cree.clav.k-contact .po-champ{height:46px}html #E .po-cree.clav.k-contact .cr-lab{margin:6px 0 3px}html #E .po-cree.clav.k-contact .cr-lab:first-of-type{margin-top:0}
+html #E .po-cree.clav-p .cr-t{font-size:22px!important;margin:6px 0 7px!important}html #E .po-cree.clav-p .cr-ap{margin:4px 0 0}html #E .po-cree.clav.clav-p.k-adr .po-champ{height:44px}html #E .po-cree.clav-p .cr-2{margin-top:8px}html #E .po-cree.clav-p .cr-q{padding-bottom:3px}
+html #E .po-cree.clav .sd-sug:not(:empty){position:absolute;z-index:4;left:0;right:0;bottom:calc(var(--ck,0px) + 2px);margin:0;padding:8px 20px;flex-direction:row;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding:0 20px;scrollbar-width:none}html #E .po-cree.clav .sd-sug::-webkit-scrollbar{display:none}
+html #E .po-cree.clav .sd-sug button{flex:0 0 auto;width:auto;max-width:82%;height:54px;padding:0 16px;scroll-snap-align:start}html #E .po-cree.clav .sd-sug b,html #E .po-cree.clav .sd-sug small{display:block;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html #E .po-cree.clav:has(.sd-sug:not(:empty)) .po-bas{visibility:hidden}
 html #E .sp.sp-mo{background:#fff var(--mf) center top/cover;box-shadow:0 0 0 1px rgba(34,53,91,.06),0 22px 40px -24px rgba(34,53,91,.45)}
 html #E .sp.sp-mo .sp-haut{margin:14px 14px 0;border-radius:14px;box-shadow:0 0 0 2px #fff}html #E .sp.sp-mo .sp-carte{margin-top:10px;background:var(--mc)}
 html #E .sp.sp-mo .sp-nom{font-family:var(--mp),'Playfair Display',serif;font-weight:400;color:var(--mn)}html #E .sp.sp-mo .sp-et,html #E .sp.sp-mo .sp-et i{color:var(--mt)}html #E .sp.sp-mo .sp-res{background:var(--mb);color:var(--mbt)}
@@ -1000,7 +1030,7 @@ html body #E .po .rgl-sw{display:flex;align-items:center;justify-content:space-b
 html body #E .po .rgl-sw i{position:relative;width:50px;height:30px;border-radius:99px;background:#D5DDE9;transition:background .2s}html body #E .po .rgl-sw i::after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(34,53,91,.25);transition:transform .28s cubic-bezier(.32,.72,0,1)}
 html body #E .po .rgl-sw[aria-checked=true] i{background:#22355B}html body #E .po .rgl-sw[aria-checked=true] i::after{transform:translateX(20px)}
 html body #E .po .rgl-gros{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
-html body #E .po .rgl-pm{width:46px;height:46px;padding:0;border-radius:50%;background:#E4EFFB;display:grid;place-items:center;transition:transform .12s ease-out}html body #E .po .rgl-pm:active{transform:scale(.92)}html body #E .po .rgl-pm svg{width:20px;height:20px;fill:none;stroke:#22355B;stroke-width:2.2;stroke-linecap:round}
+html body #E .po .rgl-pm{width:46px;height:46px;padding:0;border-radius:50%;background:#E4EFFB;display:grid;place-items:center;transition:transform .12s ease-out}html body #E .po .rgl-pm:active{transform:scale(.92)}html body #E .po .rgl-pm[aria-disabled=true]{opacity:.35;transform:none}html body #E .po .rgl-pm svg{width:20px;height:20px;fill:none;stroke:#22355B;stroke-width:2.2;stroke-linecap:round}
 html body #E .po .rgl-case{display:flex;align-items:baseline;justify-content:center;gap:.12em;font:700 56px/1 LoginailTitre,Jost,sans-serif;letter-spacing:-.03em;color:#22355B;cursor:text}
 html body #E .po .rgl-case input{box-sizing:content-box;min-width:0;height:1.08em!important;min-height:0!important;padding:0!important;margin:0;border:0;border-bottom:3px solid #C8E6FC;border-radius:0;background:none;outline:0;font:inherit!important;letter-spacing:inherit;color:inherit!important;text-align:center;box-shadow:none;-webkit-appearance:none}html body #E .po .rgl-case input:focus{border-color:#22355B}
 html body #E .po .rgl-case span{font-size:.62em}
@@ -1073,6 +1103,7 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
     code: () => `<h2 class="en-t">Ton code</h2>
       <div class="en-6" id="en-6"><input class="en-ci" id="en-c" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" enterkeyhint="done" aria-label="Ton code à 6 chiffres" aria-describedby="en-c-aide">${"<i></i>".repeat(6)}</div>
       <p class="en-aide" id="en-c-aide" role="status">${enPhraseCode()}</p>
+      <button class="en-btn" type="button" data-en="colle">Coller mon code</button>
       <button class="en-lien" type="button" data-en="renvoi">Renvoyer le code</button>`,
   };
   /* la phrase sous la case : l'aide normale, ou ce qui manque. Sa place est réservée (2 lignes) : le bouton d'en dessous ne bouge jamais. */
@@ -1087,6 +1118,17 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
   /* les 6 carrés du code : dessinés d'après la seule vraie case (invisible, posée par-dessus) */
   function enCases() { const f = EN.f, i = f && $("#en-c", f); if (!i) return; const v = i.value;
     f.querySelectorAll("#en-6 i").forEach((c, k) => { c.textContent = v[k] || ""; c.classList.toggle("plein", !!v[k]); c.classList.toggle("ici", k === Math.min(v.length, 5)); }); }
+  /* 24/12 (Marie : « c'est hyper chiant de pas pouvoir copier-coller » le code reçu dans Gmail). L'iPhone ne propose « Coller » que dans une case qu'il croit visible :
+     la vraie case était à opacity:0 (WebKit : moins de 1 % = pas de menu). Elle est à 2 % (invisible à l'œil), et un bouton colle le code en un geste.
+     Le code est retrouvé même copié avec des espaces ou la phrase autour (maxlength le coupait). */
+  const enTrouve = t => { t = String(t || ""); const six = x => (x.match(/\d+/g) || []).find(n => n.length === 6);
+    return six(t) || six(t.replace(/(\d)[\s\u00A0\u200B.-]+(?=\d)/g, "$1")) || ""; };
+  function enColle(t) { const f = EN.f, i = f && $("#en-c", f); if (!i || EN.verif) return; const c = enTrouve(t);
+    if (!c) return enDit("Ce que tu as copié n’est pas le code. Copie les 6 chiffres du mail.", true);
+    i.value = c; i.dispatchEvent(new Event("input", { bubbles: true })); }
+  async function enColler() { const f = EN.f; let t;
+    try { t = await navigator.clipboard.readText(); } catch (e) { if (EN.f === f && EN.ouvert) { const i = $("#en-c", f); if (i) i.focus({ preventScroll: true }); enDit("Reste appuyée sur les carrés, puis touche « Coller »."); } return; }
+    if (EN.f === f && EN.ouvert) enColle(t); }
   /* « Renvoyer le code » : le serveur refuse un 2e envoi avant 1 minute → le bouton dit dans combien de temps (jamais un refus sans explication) */
   function enTic() { clearInterval(EN.tic);
     const maj = () => { const f = EN.f, b = f && f.isConnected && $('[data-en="renvoi"]', f); if (!b) return clearInterval(EN.tic);
@@ -1212,6 +1254,7 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
     else if (k === "envoi") enEnvoi();
     else if (k === "creer") { PO.mode = "cree"; note({ mode: "cree" }); b.dataset.en = "envoi"; b.textContent = "Recevoir mon code"; enEnvoi(); }
     else if (k === "renvoi") { if (!b.classList.contains("att")) enEnvoi(true); }
+    else if (k === "colle") enColler();
     else if (k === "corrige") { const i = $("#en-m", EN.f); if (i && EN.corr) { i.value = EN.corr; enDit(""); i.focus({ preventScroll: true }); } } });
   E.addEventListener("input", ev => { const f = EN.f, t = ev.target; if (!f || !f.contains(t)) return;
     if (t.id === "en-m") { const b = $(".en-btn", f);
@@ -1219,6 +1262,7 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
       else if (t.classList.contains("faux") || EN.corr) { const a = aideMail(t.value); enDit(a, typeof a === "string"); } }   /* la phrase se met à jour pendant qu'elle tape, et s'en va quand c'est bon */
     else if (t.id === "en-c") { if (EN.verif) { t.value = EN.code; return; } const v = t.value.replace(/\D/g, "").slice(0, 6); if (t.value !== v) t.value = v;
       if ($("#en-6", f).classList.contains("faux")) enDit(""); enCases(); if (v.length === 6) enValide(); } });
+  E.addEventListener("paste", ev => { if (!EN.f || ev.target.id !== "en-c") return; ev.preventDefault(); enColle(ev.clipboardData && ev.clipboardData.getData("text")); });
   E.addEventListener("focusin", ev => { if (EN.f && ev.target.id === "en-c") { $("#en-6", EN.f).classList.add("act"); const t = ev.target; requestAnimationFrame(() => { try { t.setSelectionRange(t.value.length, t.value.length); } catch (e) {} }); } });
   E.addEventListener("focusout", ev => { if (EN.f && ev.target.id === "en-c") $("#en-6", EN.f).classList.remove("act"); });
   E.addEventListener("keydown", ev => { const f = EN.f; if (!f || !EN.ouvert) return;
@@ -1266,7 +1310,7 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
 #E .en-6.faux i{box-shadow:inset 0 0 0 2px #C9505F}
 #E .en-6.ok i{background:#1C2B4B;color:#fff;box-shadow:none}
 @keyframes enCurseur{50%{opacity:0}}
-#E .en-ci{position:absolute;inset:0;z-index:1;box-sizing:border-box;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:14px;background:transparent;color:transparent;caret-color:transparent;opacity:0;outline:0;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+#E .en-ci{position:absolute;inset:0;z-index:1;box-sizing:border-box;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:14px;background:transparent;font-size:16px;color:transparent;caret-color:transparent;opacity:.02;outline:0;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
 #E .en-lien{display:inline-block;margin:0 0 0 -6px;padding:12px 8px;min-height:44px;border:0;background:none;font:500 15px/20px Jost,sans-serif;font-variant-numeric:tabular-nums;color:#1C2B4B;text-decoration:underline;text-decoration-color:#A9B6CB;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:opacity .12s ease-out}
 #E .en-lien:active{opacity:.55;transition:none}
 #E .en-lien.att{color:#6B7488;text-decoration:none;cursor:default}
@@ -1364,6 +1408,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     else if (k === "cr-avis-oui") { CR.avis = "oui"; crRend(); }
     else if (k === "cr-avis-non") { CR.avis = "non"; crOk(true); }
     else if (k === "cr-av-plus") crAjoute();
+    else if (k === "cr-dicter") { if (window.__ppGuide && window.__ppGuide.dicter) window.__ppGuide.dicter(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }); }
     else if (k === "cr-prestas") { if (window.__ppGuide && window.__ppGuide.prestations) window.__ppGuide.prestations(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }); }
     else if (k === "retour-appli") { clearTimeout(crPrepare.t); crOublie(); PO.dansAppli = false; squelette(); rendu(); }
     else if (k === "coller") { const i = $("#po-l", E);

@@ -50,7 +50,7 @@ ${T}:not(.plein):is(.v9-appui,:active)::before{scale:1.15;background:rgba(255,25
   /* doigt posé = le rond grossit ; doigt levé, parti ou annulé = il revient (au moins 0,12 s gros, pour qu'un toucher rapide se voie) */
   const sel = '.vue :is(.v-ronds,.v-btns)>button.v9-bulle,[data-pr-tri]'; let cur = null, t0 = 0;
   const lache = () => { const b = cur; cur = null; if (!b) return; setTimeout(() => b.classList.remove("v9-appui"), Math.max(0, 120 - (Date.now() - t0))); };
-  E.addEventListener("pointerdown", e => { const b = e.target.closest && e.target.closest(sel); if (!b) return; cur = b; t0 = Date.now(); b.classList.add("v9-appui"); }, true);
-  ["pointerup", "pointercancel"].forEach(n => addEventListener(n, lache, true));
+  E.addEventListener("appui", e => { const b = e.target.closest && e.target.closest(sel); if (!b) return; cur = b; t0 = Date.now(); b.classList.add("v9-appui"); }, true);   /* 24/12 : appui-vrai.js, pas quand elle fait défiler */
+  addEventListener("appui-fin", lache);
   E.addEventListener("pointerleave", e => { if (cur && e.target === cur) lache(); }, true);
 })();
