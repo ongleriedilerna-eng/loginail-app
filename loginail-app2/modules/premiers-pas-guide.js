@@ -322,9 +322,14 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
 
   /* ---------- 1 · Tes prestations ---------- */
   /* 19/12 nuit (Marie : « il y a les prestations classiques et il y a les options aussi ») : les options les plus courantes (rangées comme dans Mon site › Options) */
-  const OPTIONS = [["French", 10, 15], ["Nail art", 5, 10], ["Chrome", 10, 10], ["Strass et bijoux", 5, 5], ["Baby boomer", 10, 15], ["Allongement", 10, 15]];
+  /* 25/12 (Marie : « en options tu mets French, puis nail art niveau 1, 2, 3, puis freestyle 1, 2, 3 ») : un NIVEAU = un prix pour toute la pose, jamais par ongle (prestations-detail.js, parOngle) */
+  const OPTIONS = [["French", 10, 15], ["Nail art niveau 1", 5, 15], ["Nail art niveau 2", 10, 30], ["Nail art niveau 3", 15, 45],
+    ["Freestyle niveau 1", 20, 30], ["Freestyle niveau 2", 30, 45], ["Freestyle niveau 3", 40, 60], ["Chrome", 10, 10], ["Strass et bijoux", 5, 5], ["Baby boomer", 10, 15], ["Allongement", 10, 15]];
   const estOpt = n => { const L = window.LOGI_PRESTA; return !!(L && L.estPlus && L.estPlus({ nom: n })); };
-  const COURANTES = [["Pose gel", 45, 90], ["Remplissage gel", 35, 90], ["Pose capsules", 55, 120], ["Gainage", 40, 60], ["Semi-permanent", 30, 45], ["Manucure", 25, 45], ["Dépose", 15, 30]];
+  /* 25/12 (Marie : « mets celles-là, vu que c'est ce qu'on fait le plus ») : les 6 premières, leur ordre, leurs prix et leurs durées sont les siens.
+     Jamais « + » dans un nom : il sépare les prestations dans le titre d'un rendez-vous. */
+  const COURANTES = [["Extension Gel-X (américaine)", 60, 90], ["Extension capsule gel", 55, 90], ["Remplissage gel", 50, 60], ["Dépose/repose Gel-X", 70, 105],
+    ["Semi-permanent", 30, 45], ["Dépose gel", 20, 30], ["Gainage", 40, 60], ["Manucure", 25, 45]];
   const DU = [5, 10, 15, 30, 45, 60, 75, 90, 105, 120, 150, 180];
   let PRL = null;
   const dus = d => DU.includes(d) ? DU : DU.concat(d).sort((a, b) => a - b);
@@ -426,7 +431,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
       <div class="ppf-pg">
         <div class="ppf-pp" role="tabpanel" aria-label="Prestations">
           <p class="ppf-etat${ETATP ? " on" : ""}" id="ppf-etat" role="status">${esc(ETATP)}</p>
-          <div class="ppf-liste">${B.map(([x, k]) => ligne(x, k)).join("")}</div>${aj(false, "La tienne : pédicure, gel X…")}${SUG}</div>
+          <div class="ppf-liste">${B.map(([x, k]) => ligne(x, k)).join("")}</div>${aj(false, "La tienne : pédicure, BIAB…")}${SUG}</div>
         <div class="ppf-pp" role="tabpanel" aria-label="Options">
           <p class="ppf-sous">Ce que tes clientes ajoutent en plus de leur prestation.</p>
           <div class="ppf-liste">${O.map(([x, k]) => ligne(x, k)).join("")}</div>${aj(true, "La tienne : réparation, effet 3D…")}${SUG}</div>
@@ -467,7 +472,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
       if (listeUnique()) {   /* la liste du site fait foi (liste-unique.js) : c'est celle que ses clientes réservent */
         const br = brouillon() || {}; br.prestations = br.prestations || []; window.__listeUnique?.avant(br);
         on.forEach(x => { const L = window.LOGI_PRESTA, pr = x.opt && L && L.pretDe ? L.pretDe(x.n) : null;
-          br.prestations.push(Object.assign({ nom: x.n, duree: x.d, prix: prixDe(x.px), famille: x.opt ? "plus" : "presta" }, pr ? { emo: pr.emo, parOngle: pr.parOngle } : {}, x.ong ? { parOngle: true } : {}, x.des ? { typePrix: "des" } : {})); });
+          br.prestations.push(Object.assign({ nom: x.n, duree: x.d, prix: prixDe(x.px), famille: x.opt ? "plus" : "presta" }, pr ? { emo: pr.emo, parOngle: L.parOngle({ nom: x.n }) } : {}, x.ong ? { parOngle: true } : {}, x.des ? { typePrix: "des" } : {})); });
         localStorage.setItem("loginail-brouillon", JSON.stringify(br)); if (S.site) S.site.donnees = Object.assign({}, S.site.donnees, br);
       } else {
         const rows = on.map(x => ({ nom: x.n, prix: prixDe(x.px), duree_min: x.d }));
