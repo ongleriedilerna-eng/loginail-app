@@ -97,7 +97,7 @@
     const pap = f.querySelector(".pap"), auj = debutJ(new Date());
     if (pap) {
       const j = debutJ(S.jour), e = etat(j);
-      if (e.k !== "ouvert") pap.classList.add("jc-ferme");
+      if (e.k === "ferme") pap.classList.add("jc-ferme");
       anime = "";
     }
     /* 24/11 nuit (Marie : « le jour où je suis fermée, le carré au lieu de noir, grisé ») : un jour fermé dans ses horaires, choisi = carré gris */
@@ -105,8 +105,8 @@
     hachure(f);
     return f.innerHTML;
   };
-  /* les colonnes d'un jour fermé ou complet, hachurées ; aussi sur la semaine voisine qu'on fait glisser (agenda-vues.js) */
-  const hachure = (f, liste) => f.querySelectorAll(".av-col[data-av-j]").forEach(c => { if (etat(new Date(c.dataset.avJ), liste).k !== "ouvert") c.classList.add("jc-ferme"); });
+  /* les colonnes d'un jour fermé (24/12 : plus un jour complet, voir fix-planning.js), grisées ; aussi sur la semaine voisine qu'on fait glisser (agenda-vues.js) */
+  const hachure = (f, liste) => f.querySelectorAll(".av-col[data-av-j]").forEach(c => { if (etat(new Date(c.dataset.avJ), liste).k === "ferme") c.classList.add("jc-ferme"); });
   (window.__voisinDeco = window.__voisinDeco || []).push((f, j, rdv) => hachure(f, rdv));
 
   /* ---------- 24/11 soir (Marie : « ça prend trop de place… un petit rond à côté du + ») : le cadenas à gauche du « + » ----------
