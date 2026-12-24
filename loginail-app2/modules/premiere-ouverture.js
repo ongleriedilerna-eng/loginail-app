@@ -263,7 +263,7 @@
       const montre = () => { if (!lg.isConnected) return; z.textContent = FONC[n]; z.classList.remove("out"); void z.offsetWidth; z.classList.add("in"); setTimeout(() => lg.classList.add("on"), PROV ? 650 : 900); };
       if (RM()) { lg.classList.add("on"); } else { setTimeout(montre, PROV ? 900 : 500); const tour = () => { if (!lg.isConnected) return; lg.classList.remove("on"); z.classList.remove("in"); z.classList.add("out"); setTimeout(() => { n = (n + 1) % FONC.length; montre(); setTimeout(tour, PROV ? 2900 : 2600); }, PROV ? 380 : 600); }; setTimeout(tour, PROV ? 3800 : 3100); } }
     E.classList.toggle("ouv-shop", (E1 === "shop" || E1 === "orbite") && TABLE);
-    if (k === "choix" && OA) motsOA();
+    if (k === "choix" && OA) { motsOA(); if (window.pinceauVernit) window.pinceauVernit($(".po-oa-ph", E)); }   /* 24/12 : le pinceau pose le vernis, puis scintille (pinceau-vernit.js) */
     if (k === "choix" && (E1 === "bracelet")) requestAnimationFrame(() => { const tw = $(".po-tw", E); if (!tw) return; const W = tw.clientWidth; let m = 1; tw.querySelectorAll("span").forEach(sp => { const r = document.createRange(); r.selectNodeContents(sp); const w = r.getBoundingClientRect().width; if (w > W) m = Math.min(m, W / w); }); if (m < 1) tw.style.fontSize = Math.floor(m * 100) + "%"; });   /* 29/11 : tous les mots à la même taille */
     E.classList.toggle("mc-glisse", E1 === "doux" && MC === "glisse"); E.classList.toggle("mc-ecrit", E1 === "doux" && MC === "ecrit"); E.classList.toggle("mc-un", E1 === "doux" && MC !== "glisse" && MC !== "d170"); E.classList.toggle("mc-d170", E1 === "doux" && MC === "d170"); E.classList.toggle("mc-lettres", E1 === "doux" && MC === "lettres"); E.classList.toggle("mc-plume", E1 === "doux" && MC === "plume");
     if (k === "choix" && E1 === "doux" && (MC === "lettres" || MC === "plume") && !RM()) { const S = [...E.querySelectorAll(".po-tw span")], M = S.map(x => x.textContent), z = S[0]; let i = 0;
@@ -606,7 +606,7 @@
       const f = $("iframe", c), taille = () => { if (!c.isConnected) return; const k = c.clientWidth / 390; f.style.height = Math.round(c.clientHeight / k) + "px"; f.style.transform = `scale(${k})`; };
       CR.taille = taille; taille(); requestAnimationFrame(taille); f.addEventListener("load", () => { crVitDit(); setTimeout(() => { crVitDit(); c.classList.add("pret"); }, 350); }); }
     crVitDit(); }
-  function crVitDit() { if ($(".cr-mo", E)) return void crModele("nom"); const f = $(".cr-vit iframe", E); if (!f || !f.contentWindow) return;
+  function crVitDit() { if ($(".cr-mo", E)) { const k = AP[ETS[CR.i].k]; return void crModele(VUEM[k] ? k : "nom"); }   /* 24/12 : chaque étape garde SON cadrage ; avant, le clavier des avis remettait celui du nom, avec une bande blanche dessous */ const f = $(".cr-vit iframe", E); if (!f || !f.contentWindow) return;
     const v = ($("#cr-v", E) && ETS[CR.i].k === "nom" ? $("#cr-v", E).value : CR.b.nom) || "";
     try { f.contentWindow.postMessage({ loginailVitrine: { nom: v.trim(), photo: CR.tete || "" } }, "*"); } catch (e) {} }
   /* le reste : son mini-site ; les étapes d'un même bloc (infos pratiques ; acompte, retard, annulation, avant le rendez-vous) gardent la même place : rien ne ressaute */
@@ -1102,17 +1102,19 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
     : EN.info === "panne" ? "La connexion avec Apple n’a pas marché. On passe par ton e-mail : c’est aussi rapide."
     : PO.mode === "deja" ? "Le même que d’habitude : on t’envoie un code pour te connecter."
     : "On t’envoie un code. Pas de mot de passe à retenir.";
-  const enPhraseCode = () => ESSAI ? "Ceci est un essai : aucun e-mail n’est envoyé. Tape <b>6 chiffres au hasard</b>."
-    : `Envoyé à <b>${esc(lis().mail || "")}</b>. Rien reçu ? Regarde dans tes spams.`;
+  const enPhraseCode = () => ESSAI ? "Ceci est un essai : aucun e-mail n’est envoyé. <br>Tape <b>6 chiffres au hasard</b>."
+    : `Envoyé à <b>${esc(lis().mail || "")}</b><br>Rien reçu ? Regarde dans tes spams.`;
   const EN_P = {
     mail: () => `<h2 class="en-t">Ton e-mail</h2>
       <input class="en-s" id="en-m" type="email" inputmode="email" enterkeyhint="send" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ton@adresse.fr" aria-label="Ton e-mail" aria-describedby="en-m-aide" value="${esc(lis().mail || "")}">
       <p class="en-aide" id="en-m-aide" role="status">${enPhrase()}</p>
       <button class="en-btn" type="button" data-en="envoi">Recevoir mon code</button>`,
+    /* 24/12 (Marie : « la manière où il y a marqué pour coller le code, elle est un peu horrible ») : la grosse barre bleu nuit écrasait les carrés.
+       Tout est centré, la phrase passe au-dessus, « Coller » devient un petit bouton ciel. */
     code: () => `<h2 class="en-t">Ton code</h2>
-      <div class="en-6" id="en-6"><input class="en-ci" id="en-c" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" enterkeyhint="done" aria-label="Ton code à 6 chiffres" aria-describedby="en-c-aide">${"<i></i>".repeat(6)}</div>
       <p class="en-aide" id="en-c-aide" role="status">${enPhraseCode()}</p>
-      <button class="en-btn" type="button" data-en="colle">Coller mon code</button>
+      <div class="en-6" id="en-6"><input class="en-ci" id="en-c" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" enterkeyhint="done" aria-label="Ton code à 6 chiffres" aria-describedby="en-c-aide">${"<i></i>".repeat(6)}</div>
+      <button class="en-colle" type="button" data-en="colle"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="4" width="12" height="13.5" rx="3"/><rect x="7" y="2.2" width="6" height="3.8" rx="1.6"/></svg>Coller</button>
       <button class="en-lien" type="button" data-en="renvoi">Renvoyer le code</button>`,
   };
   /* la phrase sous la case : l'aide normale, ou ce qui manque. Sa place est réservée (2 lignes) : le bouton d'en dessous ne bouge jamais. */
@@ -1325,6 +1327,23 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
 #E .en-lien.att{color:#6B7488;text-decoration:none;cursor:default}
 #E .en-lien.att:active{opacity:1}
 #E .en-px{position:absolute;z-index:59;box-sizing:border-box;margin:0;padding:0;border:0;background:transparent;color:transparent;caret-color:transparent;opacity:0;pointer-events:none;outline:0}
+/* le code (24/12) : tout au milieu, des carrés pleins et doux (plus de cadres vides), « Coller » en petit bouton ciel */
+#E .en-p[data-p=code]{text-align:center}
+#E .en-p[data-p=code] .en-t{text-align:center}
+#E .en-p[data-p=code] .en-aide{margin:6px 0 0;text-align:center;text-wrap:balance}
+#E .en-p[data-p=code] .en-aide b{display:inline-block;max-width:calc(100% - 66px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+#E .en-p[data-p=code] .en-6{margin-top:18px}
+#E .en-p[data-p=code] .en-6 i{height:62px;border-radius:16px;background:#EAF3FC;box-shadow:none;font-size:27px;letter-spacing:-.4px}
+#E .en-p[data-p=code] .en-6.act i.ici{background:#fff;box-shadow:inset 0 0 0 2px #1C2B4B,0 6px 16px -8px rgba(28,43,75,.35)}
+#E .en-p[data-p=code] .en-6.act i.ici:empty::after{height:26px}
+#E .en-p[data-p=code] .en-6.faux i{background:#FBEDEF}
+#E .en-p[data-p=code] .en-6.faux.act i.ici{background:#fff;box-shadow:inset 0 0 0 2px #C9505F}
+#E .en-p[data-p=code] .en-6.ok i,#E .en-p[data-p=code] .en-6.ok.act i.ici{background:#C8E6FC;color:#1C2B4B;box-shadow:none}
+#E .en-colle{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;margin:16px 0 0;padding:0 22px 0 18px;border:0;border-radius:22px;background:#C8E6FC;color:#1C2B4B;font:500 16.5px/1 Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s ease-out}
+#E .en-colle:active{transform:scale(.96);background:#B2DAF8;transition-duration:.08s}
+#E .en-colle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+#E .en-colle svg rect+rect{fill:#C8E6FC}
+#E .en-p[data-p=code] .en-lien{display:block;margin:4px auto 0;text-decoration:none}
 /* petits iPhone (SE) et Safari avec ses barres : la feuille monte plus haut et se resserre, pour que le bouton reste au-dessus du clavier */
 #E .en-f.bas .en-tete{margin-top:12px}
 #E .en-f.bas .en-t{font-size:22px;line-height:28px}
@@ -1341,6 +1360,8 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
 #E .en-f.mini .en-aide{margin-top:4px}
 #E .en-f.mini .en-btn{height:48px;margin-top:6px}
 #E .en-f.mini .en-6{margin-top:10px}#E .en-f.mini .en-6 i{height:48px}
+#E .en-f.bas .en-p[data-p=code] .en-6{margin-top:14px}#E .en-f.bas .en-p[data-p=code] .en-6 i{height:56px}#E .en-f.bas .en-colle{margin-top:12px}
+#E .en-f.mini .en-p[data-p=code] .en-aide{margin-top:2px}#E .en-f.mini .en-p[data-p=code] .en-6{margin-top:8px}#E .en-f.mini .en-p[data-p=code] .en-6{gap:7px}#E .en-f.mini .en-p[data-p=code] .en-6 i{height:48px;font-size:24px}#E .en-f.mini .en-p .en-colle{height:40px;margin-top:8px}#E .en-f.mini .en-p[data-p=code] .en-lien{margin-top:0}
 /* la 1re page : le doigt se sent sur chaque bouton (il s'enfonce tout de suite, il revient en douceur), « Me connecter » a une vraie zone de toucher (44 px),
    la petite ligne légale se lit (gris plus foncé : contraste 4,7 au lieu de 3,1) */
 html #E .po-oa-apple,html #E .po-oa-mail{-webkit-user-select:none;user-select:none;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s ease-out,opacity .16s ease-out}
@@ -1353,7 +1374,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
 @media (prefers-reduced-motion:reduce){
   #E .en-f{transform:none;opacity:0;transition:opacity .2s ease}#E .en-f.on{opacity:1;transition-duration:.2s}
   #E .en-6.act i.ici:empty::after,#E .en-s.tremble,#E .en-6.tremble{animation:none}
-  #E .en-rond::before,#E .en-btn,#E .po-oa-apple,#E .po-oa-mail{transition:none}
+  #E .en-rond::before,#E .en-btn,#E .en-colle,#E .en-6 i,#E .po-oa-apple,#E .po-oa-mail{transition:none}
 }
 `; document.head.appendChild(st); }
 
