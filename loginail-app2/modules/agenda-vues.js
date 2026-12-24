@@ -802,6 +802,8 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     return m;
   }
 
+  window.__minuteVisee = minuteTouchee;   /* 24/12 : la case foncée sous le doigt (heure-visee.js) */
+
   /* Sur téléphone, le toucher est « aimanté » par le bouton voisin, jusqu'à 14 px : une heure vide ouvrait la date (donc le Jour)
      ou le rendez-vous d'à côté. On garde le point réel du doigt ; à 3 px ou moins d'un rendez-vous, c'est bien lui qu'elle visait. */
   let doigt = null;
