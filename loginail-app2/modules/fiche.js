@@ -65,6 +65,11 @@ html.v9 body #E .fc:has(>.fi-suite)>:is(.ph-bloc,.ph-carte,.fi-sv,.fi-sv~*:not(.
 html.v9 body #E .feuille.feuille:has(>.fc>:is(.fi-suite,.fi-attend)){height:auto!important}
 html.v9 body #E .feuille.feuille:has(>.fc>:is(.fi-suite,.fi-attend)){padding-bottom:max(20px,env(safe-area-inset-bottom,0px))!important}
 html.v9 #E .fc .mn-bt.fi-suite{margin-top:14px}
+/* 24/12 : elle pousse la fiche plus haut que son bas : le bouton s'étire sous le pouce et se remplit (plus bas, « tirer pour ouvrir la suite ») */
+html.v9 #E .fc .mn-bt.fi-suite{position:relative;isolation:isolate;overflow:hidden}
+html.v9 #E .fc .mn-bt.fi-suite::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--n9-ciel,#C8E6FC);transform:scaleY(var(--tire,0));transform-origin:50% 100%}
+html.v9 #E .fc .mn-bt.fi-suite.tire{transform:none;transition:none}
+html.v9 #E .fc .mn-bt.fi-suite.tire svg{transform:translateY(calc(var(--tire,0)*7px)) scale(calc(1 + var(--tire,0)*.35))}
 html.v9 #E .fc.v9-fc>.v9-fa{margin-bottom:6px}
 html.v9 #E .fc .mn-bt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin:10px 0 0;border:0;border-radius:23px;background:var(--n9-past,#E6F1FB);color:var(--n9-nuit,#1C2B4B);font:500 15px Jost,sans-serif;cursor:pointer;transition:transform .1s ease-out}
 html.v9 #E .fc .mn-bt:active{transform:scale(.97)}
@@ -249,11 +254,66 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
      cette hauteur ; ses poses, ses visites et ce que je sais sont derrière ce bouton. Ouvert, ça le reste tant qu'on est sur cette cliente
      (retour d'un rendez-vous, de « Modifier »…) ; une autre ouverture repart en petit. */
   const BT_SUITE = `<button type="button" class="mn-bt fi-suite" data-fi="suite" aria-expanded="false">Ses poses, visites et notes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>`;
-  function ouvreSuite(b) { SUITE = ID; const f = b.closest(".feuille"), fc = b.closest(".fc"); if (!f || !fc) return;
-    const cache = [...fc.children].filter(n => !n.offsetHeight), h0 = f.getBoundingClientRect().height; b.remove(); const h1 = f.getBoundingClientRect().height;
+  function ouvreSuite(b, tenu) { SUITE = ID; const f = b.closest(".feuille"), fc = b.closest(".fc"); if (!f || !fc) return;
+    const cache = [...fc.children].filter(n => !n.offsetHeight), h0 = f.getBoundingClientRect().height; if (tenu) { b.className = ""; b.style.cssText = "display:none!important"; } else b.remove(); const h1 = f.getBoundingClientRect().height;
     if (!f.animate || calmeF.matches) return;
     if (h1 > h0 + 1) f.animate([{ maxHeight: h0 + "px" }, { maxHeight: h1 + "px" }], { duration: 360, easing: "cubic-bezier(.32,.72,0,1)" });
     cache.forEach(n => { if (n.offsetHeight) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" }); }); }
+  /* 24/12 (Marie : « si elle glisse encore le pouce, que ça fasse une petite vibration, comme quand on veut charger un truc […] et du coup elle peut
+     directement glisser en bas ») : TIRER POUR OUVRIR LA SUITE. Arrivée en bas de la fiche courte, elle pousse encore vers le haut : le bouton résiste,
+     s'étire et se remplit ; plein = un petit coup (apple.js, seulement dans l'appli iPhone), la suite s'ouvre et le MÊME geste la fait défiler, avec l'élan
+     du pouce au lâcher. Lâché avant = il reprend sa forme. Toucher le bouton marche toujours. Vers le bas ou de côté : rien ici (feuille-pouce.js). */
+  { const SEUIL = 90, elast = d => (d * 120 * .55) / (120 + .55 * d), PLEIN = elast(SEUIL);
+    let G = null, anim = 0, avale = 0;
+    const bouton = () => E.classList.contains("fe") ? $(".feuille>.fc>.fi-suite", E) : null;
+    const bas = f => f.scrollHeight - f.clientHeight;
+    const arrete = () => { cancelAnimationFrame(anim); anim = 0; };
+    const forme = (b, h, e) => { const f = b.closest(".feuille");
+      if (e <= 0) { b.classList.remove("tire"); b.style.height = ""; b.style.removeProperty("--tire"); return; }
+      b.classList.add("tire"); b.style.height = h + e + "px"; b.style.setProperty("--tire", Math.min(1, e / PLEIN).toFixed(3)); if (f) f.scrollTop = bas(f); };   /* on reste tout en bas : le bouton entier se voit */
+    const revient = (b, h, e0) => { if (calmeF.matches || e0 <= 0) return forme(b, h, 0); const t0 = performance.now();
+      const pas = n => { const t = (n - t0) / 1000, e = e0 * (1 + 18 * t) * Math.exp(-18 * t); if (e < .5 || !b.isConnected) { anim = 0; return forme(b, h, 0); } forme(b, h, e); anim = requestAnimationFrame(pas); };
+      anim = requestAnimationFrame(pas); };
+    /* le même ralenti qu'un défilement d'iPhone (0,998 par milliseconde), calculé sur le temps écoulé : pareil sur un téléphone lent */
+    const elan = (f, v) => { if (calmeF.matches || Math.abs(v) < 60) return; let y = f.scrollTop, fait = 0; const t0 = performance.now();
+      const pas = n => { const x = Math.exp(-Math.max(0, n - t0) / 500), d = v * .5 * (1 - x), m = bas(f); y = Math.max(0, Math.min(m, y + d - fait)); fait = d; f.scrollTop = y;
+        if (Math.abs(v * x) < 12 || !f.isConnected || !E.classList.contains("fe") || (y <= 0 && v < 0) || (y >= m && !f.getAnimations().length)) { anim = 0; return; } anim = requestAnimationFrame(pas); };
+      anim = requestAnimationFrame(pas); };
+    const ouvreTire = b => { try { window.vibreInter && window.vibreInter(); } catch (_) {} ouvreSuite(b, true); };
+    const debut = (x, y, t, h) => { arrete(); G = null; const b = bouton(), f = b && b.closest(".feuille"); if (!b || !f.contains(t) || f.style.transform) return;
+      if (b.classList.contains("tire")) forme(b, 0, 0);
+      const reste = Math.max(0, bas(f) - f.scrollTop); if (reste > 80) return;   /* loin du bas : la fiche défile, comme d'habitude ; presque en bas : un seul geste finit de descendre PUIS tire */
+      G = { x, y, b, f, h: b.offsetHeight, s0: f.scrollTop, reste, e: 0, on: false, ouv: false, p: [[h, y]] }; };
+    const bouge = (x, y, ev) => { if (!G) return; const dx = x - G.x; let d = G.y - y;
+      if (!G.on) { if (d <= 0 || Math.abs(dx) > d) { if (Math.hypot(dx, d) > 8) G = null; return; }
+        if (ev.cancelable === false) { G = null; return; } ev.preventDefault(); if (d < 8) return; G.on = true; G.y -= 8; d -= 8; }
+      if (ev.cancelable) ev.preventDefault(); ev.stopPropagation();
+      const t = ev.timeStamp; G.p.push([t, y]); while (G.p.length > 2 && t - G.p[0][0] > 100) G.p.shift();
+      if (G.ouv) { G.s = Math.max(0, Math.min(bas(G.f), G.s + G.l - y)); G.l = y; G.f.scrollTop = G.s; return; }
+      if (!G.b.isConnected) { const b = bouton(); if (!b) { G = null; return; } G.b = b; }   /* la fiche vient d'être redessinée (réponse du serveur) */
+      if (G.reste) { d -= G.reste; if (d <= 0) { if (G.e) forme(G.b, G.h, G.e = 0); G.f.scrollTop = G.s0 + Math.max(0, G.reste + d); return; } }
+      G.e = d > 0 ? elast(d) : 0; if (!calmeF.matches) forme(G.b, G.h, G.e);
+      if (d >= SEUIL) { ouvreTire(G.b); G.ouv = true; G.l = y; G.s = G.f.scrollTop; } };
+    const lache = h => { const g = G; G = null; if (!g || !g.on) return;
+      const der = g.p[g.p.length - 1][0], p = h - der > 100 ? [] : g.p.filter(q => der - q[0] < 100), n = p.length, v = n > 1 ? (p[0][1] - p[n - 1][1]) / Math.max(1, p[n - 1][0] - p[0][0]) * 1000 : 0;
+      if (g.ouv) { g.b.remove(); return elan(g.f, v); }
+      if (!g.b.isConnected) return;
+      if (v > 450 && g.e > 12) { ouvreTire(g.b); g.b.remove(); return elan(g.f, v); }   /* un coup de pouce rapide suffit */
+      if (g.e <= 0) return elan(g.f, v); revient(g.b, g.h, g.e); };
+    /* au doigt : le bouton touché reste là, invisible, jusqu'au lâcher (ouvreSuite, « tenu ») : l'iPhone n'envoie la suite du geste qu'à l'endroit
+       touché ; enlevé trop tôt, le défilement s'arrêterait net et le reste de l'appli ne saurait pas que le doigt s'est levé. On écoute aussi cet
+       endroit lui-même : la fiche peut être redessinée sous le pouce (réponse du serveur). */
+    const bougeT = e => { if (G && e.touches.length === 1) bouge(e.touches[0].clientX, e.touches[0].clientY, e); };
+    const finT = e => { const t = e.currentTarget; t.removeEventListener("touchmove", bougeT); t.removeEventListener("touchend", finT); t.removeEventListener("touchcancel", finT); lache(e.timeStamp); };
+    E.addEventListener("touchstart", e => { if (e.touches.length !== 1) { lache(e.timeStamp); return; } debut(e.touches[0].clientX, e.touches[0].clientY, e.target, e.timeStamp); if (!G) return;
+      const t = e.target; t.addEventListener("touchmove", bougeT, { passive: false }); t.addEventListener("touchend", finT); t.addEventListener("touchcancel", finT); }, { capture: true, passive: true });
+    /* à la souris (ordinateur, format téléphone) */
+    E.addEventListener("mousedown", e => { if (!e.button && !(e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) debut(e.clientX, e.clientY, e.target, e.timeStamp); }, true);
+    addEventListener("mousemove", e => { if (!G || e.buttons !== 1) return; bouge(e.clientX, e.clientY, e); if (G && G.on) getSelection().removeAllRanges(); }, true);   /* le texte ne se surligne pas */
+    addEventListener("mouseup", e => { if (!G) return; if (G.on) avale = Date.now(); lache(e.timeStamp); }, true);   /* le « clic » qui suit un glissé à la souris n'appuie sur rien ; au doigt il n'y en a pas */
+    E.addEventListener("wheel", arrete, { capture: true, passive: true });
+    addEventListener("click", e => { if (avale && Date.now() - avale < 400 && E.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } avale = 0; }, true);
+  }
   /* « Ce que je sais » en petits carrés : 2 lignes de 5 (10 au plus, dans son ordre), « + » pour le reste ; Ranger = glisser */
   function blocSais(c) { let tout = carres(c); if (ORD) { const p = k => { const i = ORD.indexOf(k); return i < 0 ? 999 : i; }; tout = tout.slice().sort((x, y) => (x.libre ? 1000 : p(x.id)) - (y.libre ? 1000 : p(y.id))); }
     const vus = tout.slice(0, RANGE || TOUS ? tout.length : 10);

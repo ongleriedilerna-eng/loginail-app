@@ -1576,7 +1576,7 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
   box-shadow:0 10px 30px rgba(20,25,40,.18),0 2px 6px rgba(20,25,40,.1);transform:translate(-50%,12px) scale(.96);opacity:0;
   transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .2s ease,translate .42s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .nr-fin.on{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
-#E.bas-petit:not(.fe) .nr-fin{translate:0 13.28px}
+#E.bas-petit .nr-fin{translate:0 13.28px}
 .nr-fin>i{flex:none;width:30px;height:30px;border-radius:50%;background:${VERT_F};display:grid;place-items:center;transform:scale(.4);opacity:0}
 .nr-fin.on>i{animation:nr-coche .45s cubic-bezier(.34,1.56,.64,1) .08s forwards}
 .nr-fin>i svg{width:18px;height:18px;fill:none;stroke:${VERT};stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20}
