@@ -14,7 +14,7 @@
        puis s'écartent, « Pince avec deux doigts pour changer de vue ». Rien ne change dans son planning ; au premier toucher, ça s'en va.
    3 · 24/12 (Marie : « faire le tour […] il faudrait qu'on le mette direct […] et c'est juste si elle appuie sur passer » qu'on propose la carte) :
        ses premiers pas finis (« C'est parti »), LE TOUR DÉMARRE TOUT SEUL, une fois ; la carte « On reste dans le coin. » n'est plus là que pour celle
-       qui l'a passé (« Passer », dans la bulle), qui a dit « Plus tard » au mot d'accueil, ou qui est partie dans ses réglages.
+       qui l'a passé (« Passer », dans la bulle) ou qui a dit « Plus tard » au mot d'accueil.
    Gardé dans son compte (user_metadata.la_suite) + sur ce téléphone. Chargé APRÈS premiers-pas.js et visite.js. */
 (function () {
   if (typeof E === "undefined" || !E || typeof VUES === "undefined") return;
@@ -147,7 +147,7 @@
   }, true);
 
   /* ---------- 3 · ses premiers pas finis : le tour démarre tout seul ---------- */
-  /* premiers-pas-guide.js appelle __pp.fini() quand elle touche « C'est parti » (onglet Accueil) ou « Voir mes réglages » (onglet Réglages : on la laisse y aller).
+  /* premiers-pas-guide.js appelle __pp.fini() quand elle touche « C'est parti ».
      Le guide descend en un peu plus d'une demi-seconde : le tour arrive juste après, sur son Accueil déjà posé. */
   if (PP() && PP().fini) { const fini0 = PP().fini; PP().fini = () => { fini0();
     if (S.onglet !== "acc" || quoi() !== "tour") return;
