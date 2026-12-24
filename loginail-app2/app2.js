@@ -1228,7 +1228,9 @@ E.addEventListener("click", async ev => {
     else if (k === "suppr") feuilleSuppr();
     else if (k === "suppr-ok") { if (($("#suppr-ok", E).value || "").trim().toUpperCase() !== "SUPPRIMER") return dit("Écris SUPPRIMER pour confirmer");
       a.disabled = true; a.textContent = "Suppression…"; if (window.__prestaFiche && !(await window.__prestaFiche.effaceTout())) { a.disabled = false; a.textContent = "Supprimer définitivement"; return dit("Tes photos n’ont pas toutes pu être effacées : réessaie avec une bonne connexion."); } const { error } = await sb.rpc("supprimer_mon_compte"); if (error) { a.disabled = false; a.textContent = "Supprimer définitivement"; return oups(error); }
-      try { localStorage.removeItem("loginail-brouillon"); } catch (e) {} oublieInstant(); await sb.auth.signOut(); S.user = null; ecranConnexion(); }
+      const parti = S.user.id; ferme(); try { localStorage.removeItem("loginail-brouillon"); } catch (e) {} oublieInstant(); await sb.auth.signOut(); S.user = null;
+      if (!window.SB_DEMO) try { __memoire.oublieCompte(parti); __poseTeinte(); __iconeSuit(); __prochaineCliente.maj(); } catch (e) { console.warn(e); }   /* 24/12 : plus rien d'elle dans le téléphone, l'appli et son icône reviennent en Ciel, la carte de l'écran verrouillé part */
+      ecranConnexion(); }
     else if (k === "aide") window.open("https://wa.me/33745266189?text=" + encodeURIComponent("Bonjour Loginail, j’ai besoin d’aide : "), "_blank", "noopener");   /* 12/11 (Marie) : WhatsApp, son numéro pour commencer */
     else if (k === "lien") window.open("https://loginail.fr/mentions-legales.html?appli=1", "_blank", "noopener");
     else if (k === "lien2") window.open("https://loginail.fr/confidentialite.html?appli=1", "_blank", "noopener");
@@ -1336,7 +1338,7 @@ function montreInstantTot() { try { finPhoto(); if (S.user || E.querySelector(".
 if ((window.__dcl === 0 || document.readyState === "loading")) document.addEventListener("DOMContentLoaded", montreInstantTot, { once: true }); else setTimeout(montreInstantTot, 0);
 async function demarre(session) {
   const deja = !!session && S.instant === session.user.id && !!E.querySelector(".ong"); S.instant = null;   /* 09/12 : écran gardé déjà montré par montreInstantTot */
-  if (!session) { S.user = null; oublieInstant(); ecranConnexion(); return; }   /* 08/12 : déconnectée (où que ce soit) = plus de dernier écran gardé */
+  if (!session) { if (S.user) ferme(); /* 24/12 : déconnectée pendant qu’une fenêtre est ouverte (compte supprimé sur un autre téléphone…) : elle ne reste pas sur l’accueil */ S.user = null; oublieInstant(); ecranConnexion(); return; }   /* 08/12 : déconnectée (où que ce soit) = plus de dernier écran gardé */
   S.cxNeuve = false;
   /* 18/11 : au lancement, getSession et onAuthStateChange appellent tous les deux demarre → un seul chargement à la fois */
   /* 23/12 (Marie : « j'ai cliqué sur repartir de zéro, ça m'a mis dans l'accueil ») : pendant la création de son site, la barre du bas n'est plus dans la page.
