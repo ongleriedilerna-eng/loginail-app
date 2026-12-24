@@ -55,8 +55,8 @@ ${A}::after{content:""!important;display:block!important;position:absolute!impor
 ${AON}{background:${ON}!important}
 ${AON}::after{transform:translateX(21px)!important}
 /* les horaires « Épurée » (D464) gardent leur bleu ciel et leur entrée l'un après l'autre (donc sans !important sur la couleur et la place du rond) */
-/* « Charms » sous un look (D461) : sur une photo foncée, bleu ciel allumé et gris moyen éteint, pour qu'on voie les deux */
-html body #E#E .sv.sf-sombre .sv-charms{--sw-ici:#8CC4F0;--sw-vide:#7C8294;--sw-fond:#565B70}
+/* « Charms » sous un look (D461) : sur une photo foncée, pastille blanche : bleu foncé allumé comme partout, gris plus marqué éteint pour qu'on voie le rail */
+html body #E#E .sv.sf-sombre .sv-charms{--sw-vide:#C3CAD6;--sw-fond:#ECECEE}
 html body #E#E .he-s{--sw-ici:#8CC4F0;width:64px;touch-action:pan-y}
 html body #E#E .he .he-s>span{width:64px;height:28px;border-radius:99px;background:${OFF}}
 html body #E#E .he .he-s>span::after{left:2px;top:2px;width:39px;height:24px;border-radius:99px;box-shadow:none;transition:transform .3s cubic-bezier(.3,1.25,.5,1)}
