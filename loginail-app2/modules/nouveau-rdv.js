@@ -2,8 +2,8 @@
    Maquettes qui font foi : site/idees/fiche-rdv-0612/sans-glisser.html (la fiche entière) et prestations.html, version A « Grille » (D223).
    Le « + » (partout : Planning, Accueil…) ET « Nouveau rendez-vous » du petit menu d'une heure touchée (Bloquer / Partager restent)
    ouvrent CETTE fiche. Ordre : la cliente → la prestation → le jour → l'heure.
-   · Cliente : « Tape son prénom » (liste trouvée + « Nouvelle cliente « … » ») ; sans rien tapé : « Devraient revenir : » puis 3 clientes au plus,
-     sur une seule ligne (mêmes règles que reviennent.js). Choisie → une ligne (rond + nom + « devrait revenir vers le … ») + « Changer ».
+   · Cliente : « Tape son prénom » (liste trouvée + « Nouvelle cliente « … » ») ; sans rien tapé : rien dessous (24/12 : « Devraient revenir »
+     enlevé par Marie, pour que rien ne bouge entre Cliente et Perso). Choisie → une ligne (rond + nom + « devrait revenir vers le … ») + « Changer ».
    · Prestation : grille 2 colonnes, rien de choisi d'avance sauf son habituelle (« habituelle »). Choisie → la grille se range :
      « Prestation : Remplissage », « 1 h 15 · 45 € » + « Changer » (ni cadre ni logo) ; les petits plus en 3 cases dessous.
      D223 : 1 prestation → choisie toute seule, pas de « Changer » ; 2 à 6 → toutes (nombre impair : la dernière sur toute la largeur) ;
@@ -179,10 +179,6 @@
     /* le jour marqué « retour » : le 1er jour ouvert à partir du jour prévu (un dimanche → le lundi) */
     let jour = attendu < a0 ? a0 : attendu; for (let k = 0; k < 14 && !heuresDu(jour); k++) jour = pj(jour, 1);
     return { attendu, jour, reste: ry - dep };
-  }
-  function devraient() {
-    return (S.clientes || []).map(c => ({ c, r: retourDe(c) })).filter(x => x.r && x.r.reste <= 7)
-      .sort((a, b) => a.r.reste - b.r.reste || String(a.c.prenom).localeCompare(String(b.c.prenom))).slice(0, 3);
   }
   const dateCourte = d => `${d.getDate() === 1 ? "1er" : d.getDate()} ${MC[d.getMonth()]}`;
   function sousCliente(c) {
@@ -364,10 +360,9 @@
       if (pres.length) { res.push(...pres); h += `<div class="nr-tvd">Tu voulais dire ?</div>`; }
       h += `<div class="nr-trouvees">${res.map(x => { const hb = habituelleDe(x); return `<button type="button" data-nr="cli" data-id="${esc(x.id)}"><span class="nr-rond">${esc((prenomDe(x)[0] || "?").toUpperCase())}</span><span class="nr-nom">${esc(nomCli(x))}</span><small>${hb ? esc(P()[hb.i].nom) : ""}</small></button>`; }).join("")}
         <button type="button" data-nr="nouvelle"><span class="nr-rond">+</span><span class="nr-nom">Nouvelle fiche « ${esc(V.cherche.trim())} »</span></button></div>`;
-    } else {
-      const L = devraient();
-      if (L.length) h += `<div class="nr-propose"><span class="nr-pt">Devraient<br>revenir :</span>${L.map(x => `<button type="button" data-nr="cli" data-id="${esc(x.c.id)}">${esc(prenomDe(x.c))}<em>${x.r.reste < 0 ? "retard" : esc(dateCourte(x.r.attendu))}</em></button>`).join("")}${"<span></span>".repeat(3 - L.length)}</div>`;
     }
+    /* 24/12 (Marie : « j'aime pas qu'il y ait marqué Devraient revenir […] quand je change, je veux que ce soit au même endroit ») : rien sous la case tant qu'elle n'a rien tapé.
+       La rangée poussait « Prestation » plus bas que « Combien de temps ». Les clientes à relancer restent sur l'Accueil (reviennent.js). */
     /* 06/12 (Marie) : « Bloquer ce créneau » devient un rendez-vous perso, ici, sous les clientes */
     /* 06/12 (Marie : « la version 1, avec en dessous Rendez-vous perso, tout simplement ») : un simple bouton, sans rond ni dessin */
     /* 09/12 (4e retouche, Marie : « tu fais une pilule […] quand elle active la pilule, il n'y a pas marqué cliente, mais il y a marqué perso ») : une pilule-interrupteur sous le titre (.nr-pil, statique, suit V.perso dans entete()) : « Cliente » (rond blanc à gauche) → touchée, le rond glisse à droite, elle devient foncée et dit « Perso » ; (3e retouche « Comme Apple » = Cliente | Perso, remplacée) ; la partie Perso devient du très foncé des rendez-vous perso du Planning (D250) ; « La cliente » et « Plutôt une fiche » enlevés (l'interrupteur fait l'aller-retour) */
@@ -461,7 +456,7 @@
     const tete = `<span class="nr-ic">${ico.vernis}</span><span class="t${fondu}">${t}</span>${ouvrable() ? ico.bas : ""}`;
     const haut = ouvrable() ? `<button type="button" class="nr-choix" data-nr="presta-carte" aria-expanded="${ouv}">${tete}</button>`
       : `<div class="nr-choix"${vide ? ' aria-disabled="true"' : ""}>${tete}</div>`;
-    return `<div class="nr-carte${ouv ? " ouverte" : ""}${vide ? " vide" : ""}${seule ? " seule" : ""}">${haut}${ouvrable() ? `<div class="nr-depli"><div><div class="nr-pl">${listeCarte()}</div></div></div>` : ""}</div>`;
+    return `<div class="nr-carte${V.cli ? "" : " sanscli"}${ouv ? " ouverte" : ""}${vide ? " vide" : ""}${seule ? " seule" : ""}">${haut}${ouvrable() ? `<div class="nr-depli"><div><div class="nr-pl">${listeCarte()}</div></div></div>` : ""}</div>`;
   }
   /* une ligne de la liste : nom + durée dessous (« · la dernière fois » en vert pour la sienne), prix à droite, coche sur la choisie */
   function lignePresta(i, hb) {
@@ -712,7 +707,24 @@
   }
 
   const fiche = () => E.querySelector(".feuille .fc > .nr");
-  function dessine(focus) {
+  /* 24/12 (Marie : « le clavier, il faut le laisser ouvert […] pour écrire directement dans client ou perso […] des fois quand je vais dans perso, il est un petit peu buggé ») :
+     Cliente <-> Perso remplaçait la case par une autre : l'iPhone baissait puis remontait le clavier. Maintenant c'est LA MÊME case qui change de nom
+     (« Tape son prénom » / « C'est quoi ? ») : le curseur ne la quitte jamais, le clavier ne bouge pas. Seul ce qui est dessous est redessiné. */
+  const enEcrit = () => { const a = document.activeElement; return a && (a.id === "nr-cli" || a.id === "nr-quoi") ? a : null; };
+  /* poser le doigt sur « Cliente » ou « Perso » retirait déjà le curseur de la case, avant même le toucher : ici il y reste */
+  document.addEventListener("mousedown", e => { if (enEcrit() && e.target.closest && e.target.closest("#E .nr .nr-seg")) e.preventDefault(); }, true);
+  function memeCase(corps, h) {
+    const rang = corps.querySelector(":scope > .nr-rang"), i = enEcrit(); if (!rang || !i || !rang.contains(i)) return false;
+    const t = document.createElement("div"); t.innerHTML = h;
+    const r2 = t.querySelector(":scope > .nr-rang"), i2 = r2 && r2.querySelector("input"); if (!i2) return false;
+    ["id", "placeholder", "maxlength", "autocapitalize", "enterkeyhint", "aria-label"].forEach(k => i2.hasAttribute(k) ? i.setAttribute(k, i2.getAttribute(k)) : i.removeAttribute(k));
+    if (i.value !== i2.value) i.value = i2.value;
+    const l = i.closest("label"), l2 = i2.closest("label"), d = l.querySelector("svg"), d2 = l2.querySelector("svg"); l.className = l2.className; if (d && d2) d.replaceWith(d2);
+    const b2 = r2.querySelectorAll(".nr-seg button"); rang.querySelectorAll(".nr-seg button").forEach((b, n) => b2[n] && b.setAttribute("aria-pressed", b2[n].getAttribute("aria-pressed")));
+    r2.remove(); [...corps.childNodes].forEach(n => { if (n !== rang) n.remove(); }); rang.after(...t.childNodes);
+    return true;
+  }
+  function dessine(focus, garde) {
     const nr = fiche(); if (!nr || !V) return; finRetrecit();
     const corps = nr.querySelector(".nr-corps"), sc = E.querySelector(".feuille"), haut = sc ? sc.scrollTop : 0;
     const petite0 = V.depart === "heure" && !V.rouvre && V.jour && V.heure != null;
@@ -727,7 +739,7 @@
        la recherche, elle est à un certain endroit ; quand il y en a moins, elle est beaucoup plus basse ») : la petite fenêtre suivait la hauteur de
        la liste trouvée, donc la case montait et descendait à chaque lettre. Pendant qu'elle cherche, la fenêtre est GRANDE (comme Plans ou Contacts) :
        la case reste fixe en haut, seule la liste sous elle change. La cliente choisie → la fenêtre redevient petite. */
-    if (V.cli || V.perso) V.rech = false;
+    if (V.cli) V.rech = false;   /* 24/12 : « Perso » aussi garde la grande fenêtre tant qu'elle écrit (avant : la case tombait derrière le clavier) */
     if (sc) sc.classList.toggle("nr-cherche", !!(petite && V.rech));
     if (petite && ESSAI === "1" && V.cli && !V.perso) {}
     else if (petite) h += `<div class="nr-sous"><b>Quand</b></div><div class="nr-res">${ico.cal}<b>${esc(court(V.jour))} à ${hDit(V.heure)}<small>l’heure que tu as touchée</small></b><button type="button" class="nr-lien" data-nr="rouvre">Changer</button></div>`;
@@ -736,13 +748,18 @@
        toucher un jour, une heure…) refaisait apparaître TOUT ce qui était déjà là (fondu + 4 px vers le bas) : le nom de la cliente
        sautait à chaque semaine glissée. Seul ce qui arrive vraiment apparaît ; ce qui était déjà affiché reste immobile. */
     const deja = new Set([...corps.querySelectorAll(".nr-ap")].map(x => x.className));
-    corps.innerHTML = h; entete(); V.anime = false;
+    if (!(garde && memeCase(corps, h))) {
+      /* la case va disparaître : le clavier se ferme d'abord proprement (sinon l'iPhone garde l'écran poussé, voir fermeClavier) */
+      const a = enEcrit(); if (a && !focus && corps.contains(a)) a.blur();
+      corps.innerHTML = h; }
+    entete(); V.anime = false;
     if (deja.size) corps.querySelectorAll(".nr-ap").forEach(x => { if (deja.has(x.className)) x.style.animation = "none"; });
     nr.querySelector(".nr-bas").innerHTML = bas();
     /* 24/12 (Marie : « quand est-ce qu'on l'enlève ? ») : ouverte par le +, tant qu'elle n'a pas choisi de cliente, « En noter plusieurs d'un coup »
        collée sous le bouton (visible sans descendre, même dans Safari), mène à « Écrire mes rendez-vous ». 30 jours sans s'en servir : la ligne s'en va toute seule (rdv-lignes.js). */
-    if (V.depart === "plus" && !V.cli && !V.perso && window.rdvLignes && window.rdvLignes.proposee && window.rdvLignes.proposee())
-      nr.querySelector(".nr-bas").insertAdjacentHTML("beforeend", `<button type="button" class="nr-plusieurs" data-plusieurs><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>En noter plusieurs d’un coup</button>`);
+    /* 24/12 : en Perso elle garde sa place, vide : le bouton du bas ne bouge pas entre Cliente et Perso */
+    if (V.depart === "plus" && !V.cli && window.rdvLignes && window.rdvLignes.proposee && window.rdvLignes.proposee())
+      nr.querySelector(".nr-bas").insertAdjacentHTML("beforeend", `<button type="button" class="nr-plusieurs" data-plusieurs${V.perso ? ' style="visibility:hidden" tabindex="-1" aria-hidden="true"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>En noter plusieurs d’un coup</button>`);
     const no = nr.querySelector(".nr-note"); if (no) { no.hidden = !V.note; no.textContent = V.note; }
     if (sc) sc.scrollTop = haut;
     if (focus) { const i = nr.querySelector("#nr-cli"); if (i) { i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) {} } }
@@ -1367,8 +1384,8 @@
     if (a === "nouvelle") { const nom = V.cherche.trim(); if (!nom) return; fermeClavier(); V.cli = { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) }; V.cherche = ""; dessine(); remetVue(); ouvreSiRien(); return; }
     /* 12/12 : changer de cliente efface la prestation qui venait d'elle (« comme avant ») ; celle que la pro a choisie elle-même reste */
     if (a === "autre-cli") { if (!V.prestaFixe && V.cli && commeAvant() && bases().length > 1) { V.p = null; V.plus = []; } V.prestaOuverte = false; V.autres = false; V.q = ""; V.cli = null; V.cherche = ""; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(true); return; }
-    if (a === "mode-cli") { if (!V.perso) return; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(); const q = nr.querySelector("#nr-cli"); if (q && b.closest(".nr-seg")) q.focus({ preventScroll: true }); return; }
-    if (a === "perso" || a === "mode-perso") { if (V.perso) return; V.perso = true; V.cli = null; V.cherche = ""; dessine(); const q = nr.querySelector("#nr-quoi"); if (q) q.focus({ preventScroll: true }); return; }
+    if (a === "mode-cli") { if (!V.perso) return; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(false, true); const q = nr.querySelector("#nr-cli"); if (q && q !== document.activeElement && b.closest(".nr-seg")) q.focus({ preventScroll: true }); return; }
+    if (a === "perso" || a === "mode-perso") { if (V.perso) return; V.perso = true; V.cli = null; V.cherche = ""; dessine(false, true); const q = nr.querySelector("#nr-quoi"); if (q && q !== document.activeElement) q.focus({ preventScroll: true }); return; }
     if (a === "pd") { const v = b.dataset.v; V.pd = /^\d+$/.test(v) ? +v : v; V.conflit = false; if (V.pd !== "jour") sortHeure(); dessine(); return; }
     if (a === "p1-d") { if (V.p1) { V.p1.d = i; dessine(); } return; }
     if (a === "p1-ok") { premiere(); return; }
@@ -1435,8 +1452,8 @@
   /* le pouce la relâche sans la fermer alors qu'elle devait redevenir petite : elle va DIRECTEMENT à sa petite place (pas tout en haut puis en bas) ;
      feuille-pouce.js la demande au lâcher, l'y amène avec son ressort, et appelle fini() une fois arrivée */
   window.__feuilleRepos = () => {
-    const sc = E.querySelector(".feuille.nr-f.nr-court.nr-cherche"), a = document.activeElement;
-    if (!sc || !V || (a && a.id === "nr-cli") || String(V.cherche || "").trim()) return null;
+    const sc = E.querySelector(".feuille.nr-f.nr-court.nr-cherche");
+    if (!sc || !V || enEcrit() || String(V.cherche || "").trim()) return null;
     const bas = sc.querySelector(".nr-bas"), m = mesureR(sc, bas);
     return { d: m.d, part() { if (bas) { bas.style.transition = `transform .28s ${RAPIDE.easing}`; bas.style.transform = `translateY(${m.db}px)`; } },
       fini() { V && (V.rech = false); sc.classList.remove("nr-cherche"); if (RT) finRetrecit(); if (bas) bas.style.transform = bas.style.transition = ""; } };
@@ -1460,7 +1477,7 @@
     essaie();
   }
   function cherche(on) {
-    if (!V) return; V.rech = !!on && !V.cli && !V.perso;
+    if (!V) return; V.rech = !!on && !V.cli;
     const sc = E.querySelector(".feuille.nr-f"); if (!sc) return;
     const vrai = V.rech && sc.classList.contains("nr-court");
     if (vrai && RT) { const y = tenue() ? 0 : enY(sc); finRetrecit(); if (y > 1 && sc.animate) sc.animate([{ transform: `translateY(${y}px)` }, { transform: "translateY(0)" }], { duration: 280, easing: RAPIDE.easing }); return; }   /* la case retouchée en route : elle remonte d'où elle est */
@@ -1470,9 +1487,9 @@
     const d = sc.offsetHeight - h0;
     if (d > 4 && !reduit() && sc.animate) sc.animate([{ transform: `translateY(${d}px)` }, { transform: "translateY(0)" }], { duration: 280, easing: RAPIDE.easing });
   }
-  document.addEventListener("focusin", e => { if (V && e.target && e.target.id === "nr-cli") cherche(true); });
-  document.addEventListener("focusout", e => { if (!V || !e.target || e.target.id !== "nr-cli") return;
-    setTimeout(() => { const a = document.activeElement; if (V && !(a && a.id === "nr-cli") && !String(V.cherche || "").trim()) cherche(false); }, 300); });
+  document.addEventListener("focusin", e => { if (V && e.target && (e.target.id === "nr-cli" || e.target.id === "nr-quoi")) cherche(true); });
+  document.addEventListener("focusout", e => { if (!V || !e.target || (e.target.id !== "nr-cli" && e.target.id !== "nr-quoi")) return;
+    setTimeout(() => { if (V && !enEcrit() && !String(V.cherche || "").trim()) cherche(false); }, 300); });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "nr-p1-nom") { e.preventDefault(); const q = fiche() && fiche().querySelector("#nr-p1-prix"); if (q) q.focus(); return; }
     if (e.key === "Enter" && e.target && (e.target.id === "nr-p1-prix" || e.target.id === "nr-cli" || e.target.id === "nr-quoi" || e.target.id === "nr-cherche-p")) { e.preventDefault(); e.target.blur(); } });
   /* la feuille garde sa forme tant que la fiche est là ; fermée → on oublie tout */
@@ -1533,10 +1550,6 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-trouvees .nr-rond{width:28px;height:28px;font-size:13px}
 #E .nr-trouvees .nr-nom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #E .nr-trouvees small{color:var(--n9-gris,#7A8699);font-size:12.5px;white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
-#E .nr-propose{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin-top:8px}
-#E .nr-pt{font-size:12px;color:var(--n9-gris,#7A8699);line-height:1.2;margin:0 2px}
-#E .nr-propose button{background:#fff;border-radius:12px;padding:7px 4px;font-size:14px;text-align:center;line-height:1.2;min-width:0;min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#E .nr-propose em{display:block;font-style:normal;color:var(--n9-gris,#7A8699);font-size:11.5px}
 #E .nr-res{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px}
 #E .nr-res>svg{width:19px;height:19px;color:var(--n9-bleu,#2F4C7A);stroke-width:2;flex:none}
 #E .nr-res>b{flex:1;min-width:0;font-weight:500;font-size:15.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
@@ -1545,7 +1558,8 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-case{position:relative;background:#fff!important;border-radius:12px;padding:10px 12px;font-size:14px;text-align:left;line-height:1.2;min-height:44px;overflow-wrap:anywhere}
 #E .nr-case.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff}
 #E .nr-case.large{grid-column:1/-1}
-#E .nr-durees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#E .nr-durees .nr-case{text-align:center;padding:8px 4px;line-height:1.15;display:grid;place-items:center}
+/* 24/12 : « Combien de temps » (Perso) et la carte « Prestation » (Cliente) ont la même hauteur, 94 px : en passant de l'un à l'autre, « Le jour » reste au même endroit */
+#E .nr-durees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:44px;gap:6px}#E .nr-durees .nr-case{text-align:center;padding:4px;line-height:1.15;display:grid;place-items:center;box-sizing:border-box;min-height:0;height:44px}
 #E .nr-rond.nr-rp{background:var(--n9-nuit,#1C2B4B);color:#fff}#E .nr-rond.nr-rp svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-perso-l{margin-top:10px}#E .nr-perso-l button{font-weight:500}#E .nr-quoi{margin-top:8px}#E .nr-quoi svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-billet{background:#fff;border-radius:18px;overflow:hidden}
@@ -1562,7 +1576,7 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
   box-shadow:0 10px 30px rgba(20,25,40,.18),0 2px 6px rgba(20,25,40,.1);transform:translate(-50%,12px) scale(.96);opacity:0;
   transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .2s ease,translate .42s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .nr-fin.on{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
-#E.bas-petit:not(.fe) .nr-fin{translate:0 13.28px}
+#E.bas-petit .nr-fin{translate:0 13.28px}
 .nr-fin>i{flex:none;width:30px;height:30px;border-radius:50%;background:${VERT_F};display:grid;place-items:center;transform:scale(.4);opacity:0}
 .nr-fin.on>i{animation:nr-coche .45s cubic-bezier(.34,1.56,.64,1) .08s forwards}
 .nr-fin>i svg{width:18px;height:18px;fill:none;stroke:${VERT};stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20}
@@ -1713,7 +1727,7 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-q div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 #E .nr-q button{height:46px;border-radius:23px;background:var(--n9-past,#E6F1FB)!important;font-weight:500}
 #E .nr-q button.oui{background:var(--n9-nuit,#1C2B4B)!important;color:#fff}
-@media (max-width:359px){#E .nr h3{font-size:19px!important}#E .nr-bande{gap:3px}#E .nr-j b{font-size:15px}#E .nr-j i{font-size:8.5px}#E .nr-j.autre{font-size:10px}#E .nr-journee{gap:5px}#E .nr-h b{font-size:13.5px}#E .nr-propose button{font-size:13px}#E .nr-sem{font-size:12px;gap:4px}}
+@media (max-width:359px){#E .nr h3{font-size:19px!important}#E .nr-bande{gap:3px}#E .nr-j b{font-size:15px}#E .nr-j i{font-size:8.5px}#E .nr-j.autre{font-size:10px}#E .nr-journee{gap:5px}#E .nr-h b{font-size:13.5px}#E .nr-sem{font-size:12px;gap:4px}}
 @media (prefers-reduced-motion:reduce){#E .nr-ap,#E .nr-secoue{animation:none}}`;
   st.textContent += `
 /* 14/12 (D285) : le nom en grand, la prestation et « Le suivant » en lignes blanches séparées (!important : la règle générale des boutons de la fenêtre les rendait transparents, Marie : « faut que ce soit en blanc ») */
@@ -1742,6 +1756,7 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-haut+.nr-sous{margin-top:22px}
 #E .nr-carte{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(28,43,75,.04)}
 #E .nr .nr-choix{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:13px 14px;text-align:left;color:var(--n9-nuit,#1C2B4B);box-sizing:border-box}
+#E .nr .nr-carte.sanscli .nr-choix{min-height:94px}
 #E .nr button.nr-choix:active{transform:none;background:#F4F7FA}
 #E .nr-carte .nr-ic{width:34px;height:34px;border-radius:10px;background:var(--n9-past,#E6F1FB);color:var(--n9-nuit,#1C2B4B)}
 #E .nr-carte .nr-ic svg{width:18px;height:18px;stroke-width:1.7}

@@ -4,6 +4,9 @@
      Sans site : table prestations (prix_le, prix_apres). Les calculs (prixAuJour, prixSuite, prestasDispo(date)) sont dans app2.js.
    - Le prix suit la date du rendez-vous, ici, sur son site (resa-simu.js) et au serveur (sql/87). Un rendez-vous déjà pris garde son prix.
    - Le jour J : le serveur remplace « prix » (toutes les heures) ; ici aussi, dès que l'appli s'ouvre. L'ancien prix reste dans prixAvant.
+   - 24/12 (Marie : « tout en haut, une fois qu'ils sont prêts, on s'en fout de modifier, on n'a qu'à descendre. Et il faut aussi qu'on puisse glisser pour supprimer ») :
+     prêts, ce n'est plus une carte en haut mais UNE petite ligne sous « Demain », matin comme soir (pas de « Demain » : après les parties du jour, avant « À faire »). La toucher ouvre ses prix ;
+     la glisser l'enlève de l'Accueil (glisse-supprimer.js) et ne touche PAS aux prix préparés. « Garder mes prix d'aujourd'hui » : la question revient en haut.
    - Cette carte prend la place de « Ton site pour Noël » pendant ces 2 semaines. « Je garde mes prix » : plus rien jusqu'à l'année d'après. */
 (() => {
   const TJ = { prix: {}, tout: 0, occupe: false };
@@ -14,12 +17,15 @@
   const liste = () => { const vus = new Set(); return prestasDispo().filter(p => p.prix > 0 && !vus.has(cleDe(p.nom, p.prix)) && vus.add(cleDe(p.nom, p.prix))).map(p => Object.assign(p, { k: cleDe(p.nom, p.prix) })); };
   const pret = () => liste().some(p => p.prixLe && p.prixLe.le === le());
   const NON = "loginail-tarifs-non", non = () => { try { return localStorage.getItem(NON) === an() + ":" + S.user.id; } catch (e) { return false; } };
+  const VU = "loginail-tarifs-vu", vu = () => { try { return localStorage.getItem(VU) === an() + ":" + S.user.id; } catch (e) { return false; } };   /* la ligne « prêts » glissée */
   const visible = () => { if (!S.user) return false; const j = (new Date(an(), 0, 1) - new Date()) / 864e5; return j > 0 && j <= 14 && !non() && liste().length > 0; };
 
   /* ---------- la carte de l'Accueil ---------- */
-  const carte = () => pret()
-    ? `<div class="pl-c tj-c tj-pret" data-tj="ouvre" role="button" tabindex="0"><span class="tj-tx"><b>Tes tarifs de janvier sont prêts</b><span class="q">Ils changent tout seuls le 1er janvier.</span></span><span class="tj-voir">Modifier</span></div>`
-    : `<div class="pl-c tj-c"><b>Tu changes tes tarifs en janvier\u00a0?</b><span class="q">Prépare-les maintenant, ils changeront tout seuls le 1er janvier.</span>
+  const COCHE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const CHEV = '<svg width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l6 6-6 6"/></svg>';
+  const ligneP = () => `<div class="v9-liste tj-ligne" data-v9-glisse><div class="v9-r ap-l" data-v9x><div class="v9-av tj-pret" data-tj="ouvre" role="button" tabindex="0"><span class="v9-ic">${COCHE}</span><div class="v9-tx"><b>Tarifs de janvier prêts</b></div><span class="v9-chev">${CHEV}</span></div><button class="v9-enl" data-v9="enlever">Enlever</button><button class="v9-cache" data-tj="vu" hidden></button></div></div>`;
+  const carte = () =>
+    `<div class="pl-c tj-c"><b>Tu changes tes tarifs en janvier\u00a0?</b><span class="q">Prépare-les maintenant, ils changeront tout seuls le 1er janvier.</span>
        <button type="button" class="pl-b" data-tj="ouvre">Préparer mes tarifs</button><button type="button" class="pl-non" data-tj="non">Je garde mes prix</button></div>`;
 
   /* ---------- la fenêtre ---------- */
@@ -103,10 +109,12 @@
   document.addEventListener("click", async e => {
     const a = e.target.closest && e.target.closest("[data-tj]"); if (!a) return; e.stopPropagation(); const k = a.dataset.tj; if (TJ.occupe) return;
     if (k === "ouvre") return fenetre();
+    if (k === "vu") { try { localStorage.setItem(VU, an() + ":" + S.user.id); } catch (x) {} return rendu(); }   /* glissée : les prix préparés restent */
     if (k === "non") { try { localStorage.setItem(NON, an() + ":" + S.user.id); } catch (x) {} rendu(); return dit("D’accord, tes prix ne bougent pas"); }
     if (k === "tout") { const x = +a.dataset.e; TJ.tout = TJ.tout === x ? 0 : x; const L = liste(); L.forEach(p => { if (!estPlus(p)) met(p.k, p.prix + TJ.tout); }); return maj(true); }
     if (k === "plus" || k === "moins") { const c = a.closest(".tj-l").dataset.k, p = liste().find(x => x.k === c); if (!p) return; if (document.activeElement) document.activeElement.blur(); met(c, prixTj(p) + (k === "plus" ? 1 : -1)); TJ.tout = 0; return maj(true); }
     if (k === "ok" || k === "annule") { TJ.occupe = true; if (k === "ok") maj(false); const ok = await enregistre(k === "ok" ? TJ.prix : {}); TJ.occupe = false; if (!ok) return maj(true);
+      try { localStorage.removeItem(VU); } catch (x) {}
       ferme(); rendu(); return dit(k === "ok" ? "C’est noté" : "Tes prix ne bougent pas"); }
   }, true);
   document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".tj-pret")) { e.preventDefault(); fenetre(); } if (e.key === "Enter" && e.target.closest && e.target.closest(".tj-p")) e.target.blur(); });
@@ -121,9 +129,8 @@
 #E .tj-c .q{color:${G}!important;font:400 15px/1.35 Jost,sans-serif!important;text-wrap:balance}
 #E .tj-c .pl-b{height:48px;padding:0;background:${N};font-size:16px}
 #E .tj-c .pl-non{min-height:44px;font-size:15px;color:${G}}
-#E .tj-pret{display:flex;align-items:center;gap:12px;text-align:left;padding:16px 18px;cursor:pointer}
-#E .tj-pret .tj-tx{flex:1;min-width:0}#E .tj-pret b{font-size:16px}
-#E .tj-voir{flex:none;font:500 15px Jost,sans-serif;color:${N};background:var(--n9-past,#EEF6FD);padding:9px 14px;border-radius:99px}
+html body #E .tj-ligne{margin:10px 0 0;border-radius:24px!important;box-shadow:0 1px 0 var(--n9-trait,#E3E9F1),0 14px 34px -26px rgba(28,43,75,.35)!important}
+html body #E .tj-ligne.tj-seule{margin-top:22px}
 #E .tj-c b{text-wrap:balance}
 #E .tj-k{margin:20px 4px 8px;font:500 15px/1.2 Jost,sans-serif;color:${G};text-align:left}
 #E .tj-t{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -153,7 +160,12 @@
 
   /* en tout dernier : accueil-parties.js range les cartes en lignes, celle-ci reste une carte en haut */
   const pose = () => { const acc0 = VUES.acc; VUES.acc = function () { const h = acc0.apply(this, arguments); if (!visible()) return h; const f = document.createElement("template"); f.innerHTML = h;
-      const a = f.content.querySelector(".v-haut-acc") || f.content.querySelector(".v-haut"); if (!a) return h; a.insertAdjacentHTML("afterend", carte()); return f.innerHTML; };
+      const F = f.content, a = F.querySelector(".v-haut-acc") || F.querySelector(".v-haut"); if (!a) return h;
+      if (!pret()) a.insertAdjacentHTML("afterend", carte());
+      else { if (vu()) return h; let d = F.querySelector('.ap-carte[data-ap-recap="demain"]'); if (d && d.nextElementSibling && d.nextElementSibling.classList.contains("ap-num")) d = d.nextElementSibling;   /* « Le numéro de … » reste collé à la carte du jour */
+        if (!d) { const x = F.querySelector('.v9-av[data-v9="demain"]'); d = x && x.closest(".v9-liste"); }   /* en journée, « Demain » est une liste plus bas */
+        const o = d || F.querySelector(".ap") || a; o.insertAdjacentHTML("afterend", ligneP()); if (!d) o.nextElementSibling.classList.add("tj-seule"); }
+      return f.innerHTML; };
     if (S.user && S.onglet === "acc") rendu(); };
   document.readyState === "complete" ? pose() : addEventListener("DOMContentLoaded", pose);
 })();
