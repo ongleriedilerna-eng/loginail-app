@@ -90,7 +90,7 @@ html body #E .bd-lache{transition:transform .45s cubic-bezier(.3,1.35,.5,1),filt
   }, true);
 
   /* ---------- 2 · les boutons gonflent sous le doigt ---------- */
-  const PAS = '.sw,.ong *,.pap *,.vb-btn,.v-btns .ai-b,.v-rondb,[data-a="tri-menu"],:disabled,.liste>.ligne,.v9l';   /* 24/12 (Marie : « Nuancier c'est normal, Notifications ça fait pas la même chose ») : une ligne de liste se teinte, elle ne gonfle jamais */
+  const PAS = '.sw,.ong *,.pap *,.vb-btn,.v-btns .ai-b,.v-rondb,[data-a="tri-menu"],:disabled,.liste>.ligne,.v9l,.v9-av,.aa-l';   /* 24/12 (Marie : « Nuancier c'est normal, Notifications ça fait pas la même chose ») : une ligne de liste se teinte, elle ne gonfle jamais ; 25/12 (« tu l'as pas fait pareil pour l'Accueil ») : les lignes de l'Accueil aussi (.v9-av, .aa-l) */
   let P = null;   /* { el, d } */
   const relache = () => {
     if (!P) return; const el = P.el; P = null;

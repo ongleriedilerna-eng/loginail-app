@@ -52,6 +52,11 @@
   const jourDe = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
   const auj0 = () => jourDe(new Date());
   const pj = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  /* 25/12 (Marie : « j'ai voulu reprendre un rendez-vous pour elle, et ça m'a proposé à partir du « 21 passé » au lieu d'à partir d'aujourd'hui ») :
+     la bande des jours allait toujours du lundi au samedi : un jeudi, elle commençait par trois jours « passé » qu'on ne peut pas toucher.
+     Maintenant elle commence AUJOURD'HUI et montre 6 jours (le dimanche se prend dans « Autre date », comme avant) ; glisser = les 7 jours d'après.
+     debutDe(d) = le premier jour de la bande où tombe d (jamais avant aujourd'hui) ; V.lundi garde son nom, mais c'est ce premier jour. */
+  const debutDe = d => { let a = auj0(); if (!a.getDay()) a = pj(a, 1); return pj(a, 7 * Math.max(0, Math.floor(Math.round((jourDe(d) - a) / J) / 7))); };
   const meme = (a, b) => !!a && !!b && a.toDateString() === b.toDateString();
   const sansAcc = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
   const enMin = t => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
@@ -297,17 +302,17 @@
   /* ---------- l'état de la fiche ---------- */
   let V = null;
   function neuf(depart, jour, m) {
-    const a0 = auj0(); let lundi = lundiDe(a0); if (pj(lundi, 5) < a0) lundi = pj(lundi, 7);   /* dimanche : la semaine qui vient */
+    const lundi = debutDe(auj0());
     V = { depart, cli: null, cherche: "", p: null, plus: [], prestaOuverte: false, lundi, jour: null, heure: null, cal: false, calMois: null,
       autreHeure: false, rouvre: false, conflit: false, enCours: false, autres: false, q: "", note: "", apres: null, perso: false, pd: null, quoi: "", pv: false };
-    if (depart === "heure" && jour) { V.jour = jourDe(jour); V.heure = m; V.lundi = lundiDe(V.jour); }
+    if (depart === "heure" && jour) { V.jour = jourDe(jour); V.heure = m; V.lundi = debutDe(V.jour); }
     const b = bases(); if (b.length === 1) V.p = b[0];   /* D223 : une seule prestation → choisie toute seule */
   }
   /* la cliente choisie : son habituelle (et ses petits plus) se cochent, la semaine de son retour s'ouvre (si aucun jour n'est encore choisi) */
   function choisitCli(c) {
     V.cli = c; V.cherche = "";
     const hb = habituelleDe(c); if (hb && bases().length > 1 && !V.prestaFixe) { V.p = hb.i; V.plus = hb.plus.slice(); V.prestaOuverte = false; }
-    const r = retourDe(c); if (r && !V.jour) { V.lundi = lundiDe(r.jour); if (pj(V.lundi, 5) < auj0()) V.lundi = pj(V.lundi, 7); }
+    const r = retourDe(c); if (r && !V.jour) V.lundi = debutDe(r.jour);
   }
   /* une prestation donnée par son numéro (Mes dispos) ou par son nom (liste d'attente : « Remplissage », « remplissage gel »…) */
   function trouvePresta(x) {
@@ -327,10 +332,10 @@
     /* 09/12 (« Le suivant » de la fiche cliente) : le titre exact de son rendez-vous (« Remplissage + French ») = sa prestation ET ses petits plus */
     if (o.titre) { const L = P(), idx = new Map(L.map((p, n) => [String(p.nom), n])), ms = morceaux(o.titre).map(m => idx.get(m.nom)).filter(n => n != null);
       const b = ms.find(n => !estPlus(L[n])); if (b != null) { V.p = b; V.plus = ms.filter(n => estPlus(L[n])); V.prestaOuverte = false; V.prestaFixe = true; } }
-    if (o.jourChoisi) { const j = jourDe(o.jourChoisi); V.lundi = lundiDe(j); if (pj(V.lundi, 5) < auj0()) V.lundi = pj(V.lundi, 7);
+    if (o.jourChoisi) { const j = jourDe(o.jourChoisi); V.lundi = debutDe(j);
       if (libres(j, duree(), false, true)) V.jour = j; }   /* un jour passé : seulement sa semaine (11/12 : un jour fermé se choisit quand même) */
     if (o.heure != null && V.jour) { V.heure = o.heure; if (!heureOk()) V.heure = null; }   /* 09/12 : l'heure déjà choisie, seulement si elle est libre */
-    if (o.semaine && lundiDe(o.semaine) > V.lundi) V.lundi = lundiDe(o.semaine);   /* 24/12 : le « + » de « Sur mon planning » s'ouvre sur la semaine qu'elle regarde */
+    if (o.semaine && debutDe(o.semaine) > V.lundi) V.lundi = debutDe(o.semaine);   /* 24/12 : le « + » de « Sur mon planning » s'ouvre sur la semaine qu'elle regarde */
     V.avant = o.avant || null; V.note = o.note || ""; V.apres = typeof o.apres === "function" ? o.apres : null;
   }
   const laP = () => V.p == null ? null : P()[V.p];
@@ -475,7 +480,7 @@
 
   function blocJours() {
     const r = V.cli && retourDe(V.cli), ret = r ? r.jour : null;
-    const lundi = V.lundi, jours = [0, 1, 2, 3, 4, 5].map(k => pj(lundi, k)), fin = jours[5];
+    const lundi = V.lundi, jours = [0, 1, 2, 3, 4, 5, 6].map(k => pj(lundi, k)).filter(d => d.getDay()), fin = jours[5];   /* 6 jours, sans le dimanche */
     const t = lundi.getMonth() === fin.getMonth() ? `${lundi.getDate()} – ${fin.getDate()} ${MC[fin.getMonth()]}` : `${lundi.getDate()} ${MC[lundi.getMonth()]} – ${fin.getDate()} ${MC[fin.getMonth()]}`;
     return `<div class="nr-sous"><b>Le jour</b><span class="nr-sem"><button type="button" data-nr="sem" data-v="-1" aria-label="Semaine d’avant"${peutReculer() ? "" : " disabled"}>${ico.ga}</button><span>${t}</span><button type="button" data-nr="sem" data-v="1" aria-label="Semaine suivante">${ico.dr}</button></span></div>
       <div class="nr-bande"><button type="button" class="nr-j autre${V.cal ? " on" : ""}" data-nr="cal" aria-expanded="${V.cal}">${ico.cal}Autre<br>date</button>${jours.map(d => carteJour(d, ret)).join("")}</div>
@@ -872,7 +877,7 @@
   };
 
   /* ---------- la semaine suit le doigt (glisser à gauche = semaine suivante) ---------- */
-  const peutReculer = () => V && pj(V.lundi, -2) >= auj0();   /* le samedi de la semaine d'avant n'est pas passé */
+  const peutReculer = () => V && V.lundi > debutDe(auj0());   /* la bande d'avant commencerait avant aujourd'hui */
   function ressort(b) { b.style.transition = "transform .3s cubic-bezier(.2,.9,.25,1.2)"; b.style.transform = "translateX(0)"; }
   function changeSemaine(sens) {
     const nr = fiche(), b = nr && nr.querySelector(".nr-bande");
@@ -1007,7 +1012,7 @@
   /* dessine « L'heure » d'un autre jour sans toucher à ce qui est choisi */
   function avecJour(j, fn) {
     const s = { jour: V.jour, lundi: V.lundi, heure: V.heure, autreHeure: V.autreHeure };
-    try { V.jour = j; V.lundi = lundiDe(j); V.autreHeure = false; if (!heureOk()) V.heure = null; return fn(); } finally { Object.assign(V, s); }
+    try { V.jour = j; V.lundi = debutDe(j); V.autreHeure = false; if (!heureOk()) V.heure = null; return fn(); } finally { Object.assign(V, s); }
   }
   const sousDe = z => { let s = z.previousElementSibling; while (s && !s.classList.contains("nr-sous")) s = s.previousElementSibling; return s; };
   /* la voisine reçoit sa place AVANT d'être posée (comme la semaine voisine du Planning, 17/12) : jamais une image au mauvais endroit */
@@ -1029,7 +1034,7 @@
   const rangeP = g => { [1, -1].forEach(s => { const n = g.v[s]; if (n) n.el.remove(); }); g.v = {}; Object.assign(g.z.style, { transform: "", transition: "", willChange: "", animation: "" }); if (g.sc) g.sc.style.overflowX = g.ox; };
   function arriveP(g, d, fondu) {
     const j = g.v[d].j; rangeP(g);
-    V.jour = j; V.lundi = lundiDe(j); V.calMois = null; V.autreHeure = false; if (!heureOk()) V.heure = null;
+    V.jour = j; V.lundi = debutDe(j); V.calMois = null; V.autreHeure = false; if (!heureOk()) V.heure = null;
     dessine();
     /* la nouvelle période est déjà à sa place : rien ne réapparaît (pas d'apparition « nr-ap ») */
     const nr = fiche(); if (!nr) return;
@@ -1150,7 +1155,7 @@
   function marcheP(n, jour, x, y, dir) {
     stopAP();
     V.pgVue = n;
-    if (jour && !meme(jour, V.jour)) { V.jour = jour; V.lundi = lundiDe(jour); V.calMois = null; V.autreHeure = false; if (!heureOk()) V.heure = null; }
+    if (jour && !meme(jour, V.jour)) { V.jour = jour; V.lundi = debutDe(jour); V.calMois = null; V.autreHeure = false; if (!heureOk()) V.heure = null; }
     dessine();
     const nr = fiche(); if (nr) nr.querySelectorAll(".nr-ap").forEach(el => { el.style.animation = "none"; });
     cranP();
@@ -1405,19 +1410,19 @@
       /* 20/12 (Marie : « quand je réappuie dessus, il faudrait que ça me ferme le planning ») : le jour déjà choisi, retouché dans la bande des jours,
          referme le petit planning (comme la carte de la prestation) ; avant, il refaisait descendre la fenêtre jusqu'au planning */
       if (b.classList.contains("nr-j") && V.jour && meme(new Date(+b.dataset.t), V.jour)) { V.jour = null; V.heure = null; V.autreHeure = false; dessine(); return; }
-      V.jour = new Date(+b.dataset.t); V.lundi = lundiDe(V.jour); V.cal = false; V.calMois = null; V.autreHeure = false;
+      V.jour = new Date(+b.dataset.t); V.lundi = debutDe(V.jour); V.cal = false; V.calMois = null; V.autreHeure = false;
       if (!heureOk()) V.heure = null;
       dessine();
       const j = nr.querySelector(".nr-journee"), sc = E.querySelector(".feuille");
       if (j && sc) sc.scrollTo({ top: sc.scrollTop + j.getBoundingClientRect().top - sc.getBoundingClientRect().top - 90, behavior: reduit() ? "auto" : "smooth" });
       return;
     }
-    if (a === "heure") { if (b.dataset.t && !meme(new Date(+b.dataset.t), V.jour)) { V.jour = new Date(+b.dataset.t); V.lundi = lundiDe(V.jour); V.autreHeure = false; }   /* 18/12 : une place d'une autre colonne du petit planning */
+    if (a === "heure") { if (b.dataset.t && !meme(new Date(+b.dataset.t), V.jour)) { V.jour = new Date(+b.dataset.t); V.lundi = debutDe(V.jour); V.autreHeure = false; }   /* 18/12 : une place d'une autre colonne du petit planning */
       V.heure = +b.dataset.m; if (navigator.vibrate) navigator.vibrate(4); dessine(); return; }
     if (a === "autre-heure") { V.autreHeure = !V.autreHeure; dessine(); return; }
     if (a === "rouvre") { V.avantRouvre = { jour: V.jour, heure: V.heure, lundi: V.lundi }; V.rouvre = true; if (!heureOk()) V.heure = null; dessine(); return; }
     if (a === "attente") { attendre(); return; }
-    if (a === "suivant") { const s = suivantDe(); if (s && !s.vide) { const j = jourDe(s.jour); V.lundi = lundiDe(j); if (pj(V.lundi, 5) < auj0()) V.lundi = pj(V.lundi, 7);
+    if (a === "suivant") { const s = suivantDe(); if (s && !s.vide) { const j = jourDe(s.jour); V.lundi = debutDe(j);
       if (libres(j, duree(), false, true)) { V.jour = j; V.heure = s.heure; if (V.heure == null || !heureOk()) V.heure = null; } else V.jour = null; }
       if (navigator.vibrate) navigator.vibrate(4); dessine(); return; }
     if (a === "conflit-non") { V.conflit = false; V.heure = null; dessine(); return; }
