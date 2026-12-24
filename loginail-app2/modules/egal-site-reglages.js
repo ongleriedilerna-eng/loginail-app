@@ -232,9 +232,6 @@ ${F} .fc.eg-salon .form label:has(#s-v){order:3}${F} .fc.eg-salon .form label:ha
 ${F} .fc.eg-salon .form input{height:50px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;border-radius:0!important;font:400 16px Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40)!important}
 ${F} .fc.eg-salon>.vb-btn{margin-top:16px!important}
 ${F} .fc.eg-salon .form input::placeholder{color:var(--n9-gris,#6E7A8E)!important;opacity:.75!important}
-/* « Mes horaires » : petites cases grises « de … à … » (maquette), les heures restent écrites « 9 h » (règle Loginail) */
-${F} .fc :is(.cs-h[data-cs-j],.cs-p) .cs-hr{text-transform:lowercase;gap:10px!important}
-${F} .fc :is(.cs-h[data-cs-j],.cs-p) .cs-hr :is(input,select){flex:0 0 92px!important;height:34px!important;line-height:34px!important;border-radius:10px!important;background:rgba(31,43,64,.06)!important;font:400 16px Jost,sans-serif!important}
 `;
   /* l'écran déjà dessiné avant ce fichier : on le redessine une fois */
   try { if (S && (S.onglet === "si" || S.onglet === "re") && typeof rendu === "function") rendu(); } catch (x) {}
