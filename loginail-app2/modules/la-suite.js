@@ -36,7 +36,7 @@
     const o = lit(), pp = PP(), tour = !VI().faite() && !o.tour;
     if (pp && pp.montre()) return tour && !pp.etat().some(Boolean) ? "tour" : null;
     if (tour) return "tour";
-    return !S.site && !o.site ? "site" : null;
+    return !S.site && !o.site && !(window.__po && window.__po.cours && window.__po.cours()) ? "site" : null;   /* 24/12 : elle a commencé son site : « Finir mon site » (site-a-toi.js), pas deux cartes */
   };
   const X = '<button class="ls-x" data-ls="ferme" aria-label="Enlever"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   /* la phrase du site dit seulement ce qui est vrai : ses prestations et ses horaires, si elle les a mis */
