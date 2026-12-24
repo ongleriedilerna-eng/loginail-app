@@ -50,6 +50,8 @@
     "Léopard lilas": ["leopard-lilas", 1, "RubikBubbles-400-latin.woff2", "#d6caed", "#7b62a8", "#6b2fa0", "#7b3fc0", "#ffffff", "#62329a"],
     "Cœurs chromés": ["c-urs-chromes", 1, "RubikBubbles-400-latin.woff2", "#d6caed", "#7b62a8", "#6b2fa0", "#8a46cc", "#ffffff", "#6e38a3"]
   /*FIN*/ };
+  /* 24/12 : son site SANS look (« Partir de zéro »), aux couleurs de départ de Personnaliser ; ce n'est pas un look : il n'est jamais dans la liste */
+  L.nu = ["nu", 0, "DMSerifDisplay-400-latin.woff2", "#ffffff", "#484645", "#1e1c1b", "#1e1c1b", "#ffffff", "#181616"];
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const a = n => !!L[n], fam = n => "mo-" + L[n][0];
   /* ce qui est à elle */
@@ -63,7 +65,7 @@
       <div class="mo-tx"><span class="mo-k">${esc(metier(b, o))}</span><b class="mo-nom">${esc(nom(b))}</b><span class="${clN(b, av)}"><em>★★★★★</em><span>${esc(av)}</span></span><span class="mo-r">Réserver un créneau</span></div>${l[1] ? `<img class="mo-ch" src="${D + l[0]}-charms.webp" alt="" draggable="false"${o.sans ? " hidden" : ""}>` : ""}</div>`; }
   /* le nom tient toujours sur une ligne, et le bouton ne dépasse jamais : EXACTEMENT le calcul du vrai site (loginail-creer/perso/perso-pilote.js, ajusteBouton),
      sinon le nom sauterait quand la vraie image prend la place */
-  function regle(m) { if (!m || !m.isConnected || !m.offsetWidth) return; const h = m.querySelector(".mo-nom"), t = m.querySelector(".mo-tx"), b = m.querySelector(".mo-r"); if (!h) return; let k = 44, i = 0; h.style.fontSize = ""; t.style.translate = "";
+  function regle(m) { if (!m || !m.isConnected || !m.offsetWidth) return; const h = m.querySelector(".mo-nom"), t = m.querySelector(".mo-tx"), b = m.querySelector(".mo-r"); if (!h) return; h.style.fontSize = ""; t.style.translate = ""; let k = parseFloat(getComputedStyle(h).fontSize) || 44, i = 0;
     while ((h.scrollWidth > h.clientWidth + 1 || h.scrollWidth > 345) && k > 18 && i++ < 40) { k *= .95; h.style.fontSize = k.toFixed(1) + "px"; }
     const d = Math.ceil(t.offsetTop + b.offsetTop + b.offsetHeight - (m.offsetHeight - 30)); if (d > 0 && d < 82) t.style.translate = `0 -${d}px`; }
   function maj(m, b, o) { if (!m) return; o = o || {}; const av = avis(b, o), h = m.querySelector(".mo-nom"), n = m.querySelector(".mo-n"), ph = m.querySelector(".mo-ph"), u = photo(b);
@@ -75,7 +77,7 @@
   /* à l'avance, sans se presser : ce qu'elle va voir (dans l'iPhone tout est déjà dans l'appli ; sur le site de l'appli, ça arrive d'internet) */
   const vues = {}; let file = [], court = 0; const suite = () => { while (court < 3 && file.length) { const i = vues[file[0]] = new Image(); court++; i.onload = i.onerror = () => { court--; suite(); }; i.src = file.shift(); } };
   const avance = noms => { noms.filter(a).forEach(n => { [D + L[n][0] + "-fond.webp", L[n][1] ? D + L[n][0] + "-charms.webp" : ""].forEach(u => { if (u && !(u in vues)) { vues[u] = 1; file.push(u); } }); }); suite(); noms.filter(a).forEach(police); };
-  window.__modele = { a, html, regle, maj, teintes, avance, looks: () => Object.keys(L) };
+  window.__modele = { a, html, regle, maj, teintes, avance, looks: () => Object.keys(L).filter(n => n !== "nu") };
 
   const st = document.createElement("style"); st.textContent = `.mo{position:absolute;left:0;top:0;width:393px;height:var(--mo-h,770px);overflow:hidden;transform:scale(var(--mo-z,1));transform-origin:0 0;background:var(--mo-c);pointer-events:none;text-align:center;font:400 16px Jost,sans-serif;-webkit-user-select:none;user-select:none}
 html #E#E .mo>img{position:absolute;left:0;top:0;width:393px;height:852px;max-width:none;display:block;object-fit:cover;object-position:0 0;margin:0;border:0;border-radius:0;filter:none;transform:none;animation:none;opacity:1;z-index:auto;transition:opacity .22s ease}html #E#E .mo>img[hidden]{display:none}
@@ -85,5 +87,7 @@ html #E .mo-k{display:block;font:400 10.5px/15px Jost,sans-serif;letter-spacing:
 html #E .mo-nom{display:block;margin:10px 0 12px;font:400 44px/1.02 var(--mo-p),'Playfair Display',serif;letter-spacing:normal;white-space:nowrap;color:var(--mo-n)}
 html #E .mo-n{display:flex;align-items:center;gap:8px;box-sizing:border-box;height:32px;margin-bottom:6px;padding-top:12px;border-top:1px solid rgba(246,243,239,.5);font:400 13px/19px Jost,sans-serif;letter-spacing:.78px;color:var(--mo-t);opacity:.9}html #E .mo-n.mo-non{display:none}html #E .mo-n.mo-g{opacity:.6}
 html #E .mo-n em{font:400 11px/16px Jost,sans-serif;font-style:normal;letter-spacing:2px;color:var(--mo-e)}
-html #E .mo-r{display:block;height:52px;margin-top:16px;padding:0 30px;border-radius:26px;background:var(--mo-b);color:var(--mo-bt);font:500 11px/52px Jost,sans-serif;letter-spacing:2.64px;text-transform:uppercase;white-space:nowrap;box-shadow:0 14px 26px -16px rgba(0,0,0,.6)}`; document.head.appendChild(st);
+html #E .mo-r{display:block;height:52px;margin-top:16px;padding:0 30px;border-radius:26px;background:var(--mo-b);color:var(--mo-bt);font:500 11px/52px Jost,sans-serif;letter-spacing:2.64px;text-transform:uppercase;white-space:nowrap;box-shadow:0 14px 26px -16px rgba(0,0,0,.6)}
+/* 24/12 : son site sans look, mesuré sur le vrai site (Magazine) : le nom en 40 px, le bouton dans la même écriture */
+html #E .mo[data-modele="nu"] .mo-nom{font-size:40px}html #E .mo[data-modele="nu"] .mo-r{font:400 18.9px/52px var(--mo-p),'Playfair Display',serif;letter-spacing:normal;text-transform:none}`; document.head.appendChild(st);
 })();

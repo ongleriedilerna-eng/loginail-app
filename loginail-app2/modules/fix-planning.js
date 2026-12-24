@@ -135,6 +135,8 @@ html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54p
        (maximum de clientes) = gris UNI, sans rayures ; un moment fermé (le matin…) = le même gris uni, avec son mot en petit ;
      · vue Jour : à droite de la date, « 🔒 Fermé » ou « 🔒 Complet » dans la couleur de l'appli, à la place de « X rendez-vous » ;
      · 3 jours et Semaine : « Fermé » / « Complet » en petit, centré en haut de la colonne du jour.
+     24/12 (Marie : « quand c'est complet, il y a pas besoin que ce soit grisé… quand c'est fermé, oui ») : le gris = SEULEMENT fermé ;
+       un jour complet garde le fond d'un jour ouvert, avec le mot « Complet » aux mêmes endroits.
      L'état se relit à chaque dessin : rouvrir la journée fait partir le mot tout de suite. */
   const ag0 = VUES.ag;
   const CADJ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -157,7 +159,7 @@ html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54p
   const colonnes3 = (f, liste) => f.querySelectorAll(".av-col[data-av-j]").forEach(c => {
     c.querySelectorAll(":scope>.x-fc").forEach(x => x.remove());
     const e = etatJ(new Date(c.dataset.avJ), liste);
-    c.classList.toggle("d351-f", e !== "ouvert");
+    c.classList.toggle("d351-f", e === "ferme");
     c.querySelectorAll(".av-b.bloc:not(.perso)").forEach(b => { const r = b.dataset.rdv && (rdvDe(b.dataset.rdv) || (liste || []).find(x => String(x.id) === String(b.dataset.rdv))); b.classList.add(r && entier(r) ? "d351-plein" : "d351-part"); });
     const g = c.parentElement, tj = g && [...g.children].find(x => x.classList && x.classList.contains("av-tj") && x.dataset.avJ === c.dataset.avJ);
     if (tj) {
@@ -174,7 +176,7 @@ html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54p
       const p = f.querySelector(".pap");
       if (p) {
         const e = etatJ(new Date(S.jour));
-        p.classList.toggle("jc-ferme", e !== "ouvert");
+        p.classList.toggle("jc-ferme", e === "ferme");
         p.querySelectorAll(":scope>.pr[data-rdv]").forEach(x => { const r = rdvDe(x.dataset.rdv); if (estFerme(r)) x.classList.add(entier(r) ? "d351-plein" : "d351-part"); });
         const k = f.querySelector(".k.v9-jour");
         /* 20/12 (D351, Marie : « si elle clique là-dessus, que ça puisse réouvrir ou refermer… c'est bien qu'il y ait marqué fermé, ouvert » ;

@@ -363,6 +363,7 @@ html.v9 #E .vue:is([data-p="si"],[data-p="re"]) .k{font:500 20px Jost,sans-serif
          le prénom + l'adresse mail ; elle ouvre la fenêtre Mon compte (v9-ecrans.js, FEN.compte). */
       const p = S.profil || {}, pr = String(p.prenom || "").trim(), mail = (S.user && S.user.email) || "";
       haut.insertAdjacentHTML("afterend", `<div class="v9-compte" data-v9f="compte" role="button" tabindex="0"><div class="v9-init">${esc((pr[0] || mail[0] || "?").toUpperCase())}</div><div class="v9-tx"><b>${esc(pr || "Mon compte")}</b><span>${esc(mail)}</span></div>${CHEV}</div>`);
+      habillePlus(f.querySelector(".pro-carte"));   /* 24/12 : dans sa forme finale dès le 1er affichage */
       return f.innerHTML;
     } catch (e) { console.error(e); return h; }
   };
@@ -494,7 +495,12 @@ html.v9 body #E .pro-carte.v9-plus.pcc .pro-b:active{transform:scale(.97)!import
     const v = E.querySelector(":scope>.vue.on"); if (!v) return;
     if (v.dataset.p === "si") { const vo = v.querySelector(".v-apercu .vf-voir"); if (vo && vo.textContent !== "Voir") vo.textContent = "Voir"; }
     if (v.dataset.p === "re") abo9(v);
-    if (v.dataset.p === "re") { const pc = v.querySelector(".pro-carte"); if (pc && !pc.classList.contains("v9-plus")) {
+    if (v.dataset.p === "re") habillePlus(v.querySelector(".pro-carte"));
+  }
+  /* 24/12 (Marie, sans Loginail Plus : « ça affiche Essayer, puis ça fait un petit bug […] ça va me remonter le truc en haut ») : la carte sortait en petit
+     (« Activer », 233 px), puis était habillée après l'affichage (« Essayer 7 jours gratuits », 308 px) : toute la page glissait de 85 px. Elle est maintenant
+     habillée AVANT d'être affichée (dans VUES.re, plus haut) ; ici ne reste qu'un filet. */
+  function habillePlus(pc) { if (!pc || pc.classList.contains("v9-plus")) return;
       pc.classList.add("v9-plus");
       if (!pc.classList.contains("est")) {   /* 22/12 : la carte en pleine couleur (voir le style .pcc) ; Ciel = le bleu de l'icône, comme l'écran d'après achat */
         let ciel = true; try { const acc = getComputedStyle(E).getPropertyValue("--v-acc").trim().toUpperCase(); ciel = !acc || acc === "#2F4C7A"; } catch (e) {}
@@ -514,8 +520,7 @@ html.v9 body #E .pro-carte.v9-plus.pcc .pro-b:active{transform:scale(.97)!import
           ["message", "Le rappel SMS"], ["gateau", "SMS d’anniversaire"], ["cadeau", "Cartes cadeaux"], ["bilan", "Ce qu’il te reste"]];
         const ul = `<ul class="p7">${SEPT.map(([i, t]) => `<li><i aria-hidden="true">${I(i, 17)}</i>${t}</li>`).join("")}</ul>`;
         if (pp) { pp.insertAdjacentHTML("afterend", ul); pp.remove(); } else { const h3 = pc.querySelector("h3"); if (h3) h3.insertAdjacentHTML("afterend", ul); }
-      } } }
-  }
+      } }
   let raf9 = 0;
   new MutationObserver(() => { if (!raf9) raf9 = requestAnimationFrame(apres9); }).observe(E, { childList: true, subtree: true });
 

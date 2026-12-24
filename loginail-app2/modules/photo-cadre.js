@@ -6,11 +6,12 @@
    · « Changer de photo » = les photos de son iPhone ; « Enlever » = une question ;
    · « Annuler » = rien ne change ; « C'est bon » = la photo recadrée part sur son site.
    La photo d'origine et le cadrage sont gardés : elle peut revenir plus tard et dé-zoomer.
-   PHOTO_CADRE.ouvre({ src, forme: "rond" | "salon", cadrage, titre, neuve }) → Promise :
+   PHOTO_CADRE.ouvre({ src, forme: "rond" | "salon" | "carre", cadrage, titre, neuve }) → Promise :
      { url, orig, cadrage } (C'est bon) · { enleve: true } (Enlever) · null (Annuler) */
 (() => {
   const D = document;
-  const FORMES = { rond: { w: 1, h: 1, sortie: [600, 600] }, salon: { w: 4, h: 5, sortie: [880, 1100] } };
+  const FORMES = { rond: { w: 1, h: 1, sortie: [600, 600] }, salon: { w: 4, h: 5, sortie: [880, 1100] },
+    carre: { w: 1, h: 1, sortie: [1000, 1000], source: 1800, poids: 330000 } };   /* 24/12 : les photos d'une option ou d'une prestation, carrées comme sur son site */
   const CSS = `
 #pcEdit{position:fixed;inset:0;z-index:2147483000;background:#121722;color:#fff;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .2s ease;font-family:Jost,sans-serif;-webkit-user-select:none;user-select:none}
 #pcEdit.ouvert{opacity:1;pointer-events:auto}
@@ -128,7 +129,7 @@
     image = im; br = Object.assign({ src, s: 1, cx: .5, cy: .5 }, cd || {}); br.w = im.naturalWidth; br.h = im.naturalHeight; img.src = src; return true; };
   const ouvre = async o => { pose(); fo = FORMES[o.forme] || FORMES.rond;
     q(".pcTitre").textContent = o.titre || "Ta photo"; ed.setAttribute("aria-label", o.titre || "Ta photo");
-    conf.querySelector(".pcConfT").textContent = o.forme === "salon" ? "Enlever la photo du salon ?" : "Enlever ta photo ?";
+    conf.querySelector(".pcConfT").textContent = o.forme === "salon" ? "Enlever la photo du salon ?" : o.forme === "carre" ? "Enlever cette photo ?" : "Enlever ta photo ?";
     if (!(await met(o.src, o.neuve ? null : o.cadrage))) return null;
     ed.classList.add("ouvert"); ed.setAttribute("aria-hidden", "false"); aide.classList.remove("cache");
     placeCadre(); dessine();
@@ -137,9 +138,11 @@
     const f = fin; fin = null; if (f) f(r); };
 
   /* « C'est bon » : on découpe exactement ce qu'on voit dans le cadre */
-  const decoupe = () => { const [ow, oh] = fo.sortie, k = ow / F.w, p = place(br.w, br.h, F.w, F.h, br), cv = D.createElement("canvas");
+  const decoupe = () => { const p = place(br.w, br.h, F.w, F.h, br), r = fo.poids ? Math.min(1, Math.max(.4, F.w * br.w / p.w / fo.sortie[0])) : 1,   /* carré : jamais plus grand que la vraie photo */
+      ow = Math.round(fo.sortie[0] * r), oh = Math.round(fo.sortie[1] * r), k = ow / F.w, cv = D.createElement("canvas");
     cv.width = ow; cv.height = oh; const g = cv.getContext("2d"); g.imageSmoothingQuality = "high";
-    g.drawImage(image, p.x * k, p.y * k, p.w * k, p.h * k); return cv.toDataURL("image/jpeg", .85); };
+    g.drawImage(image, p.x * k, p.y * k, p.w * k, p.h * k);
+    let d = ""; for (const q of fo.poids ? [.85, .75, .62, .5] : [.85]) { d = cv.toDataURL("image/jpeg", q); if (!fo.poids || d.length <= fo.poids) break; } return d; };
   q(".pcAnnuler").onclick = () => ferme(null);
   q(".pcOk").onclick = () => { if (!br) return ferme(null); revient(); cancelAnimationFrame(ressort);
     const s1 = Math.min(4, Math.max(1, br.s)), p1 = place(br.w, br.h, F.w, F.h, { s: s1, cx: br.cx, cy: br.cy }); Object.assign(br, { s: s1, cx: p1.cx, cy: p1.cy });
@@ -168,7 +171,7 @@
 
   const fi = q(".pcFichier");
   q(".pcChanger").onclick = () => fi.click();
-  fi.onchange = async () => { const f = fi.files[0]; fi.value = ""; if (!f) return; const u = await enImage(f, fo === FORMES.rond ? 1000 : 1400);
+  fi.onchange = async () => { const f = fi.files[0]; fi.value = ""; if (!f) return; const u = await enImage(f, fo.source || (fo === FORMES.rond ? 1000 : 1400));
     if (!u) return dire("Oups, cette photo n'a pas marché : essaie une autre"); if (await met(u, null)) dessine(); };
   q(".pcEnlever").onclick = () => conf.classList.add("ouvert");
   conf.querySelector(".pcNon").onclick = () => conf.classList.remove("ouvert");

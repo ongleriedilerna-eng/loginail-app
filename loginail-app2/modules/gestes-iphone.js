@@ -37,7 +37,14 @@
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s ease}
 #E .gi-bande.gi-t .gi-pt{opacity:1}
 @media (prefers-reduced-motion:reduce){#E .gi-verre,#E .gi-pt{transition:none}}
-#E.fe .gi-bande{opacity:0!important}
+/* 24/12 (Marie : « clientèle, il vient vraiment plus tard et du coup ça fait un gros bug ») : avant, la bande s'éteignait dès qu'une fiche s'ouvrait
+   et revenait en fondu après sa fermeture, alors que le reste de l'écran (et la recherche) était déjà là. Maintenant elle fait partie de l'écran :
+   elle recule et revient avec lui (mêmes valeurs qu'apple.css, partie 11 ; --gi-oy = le bas de l'écran, son point d'appui), sous le voile. */
+html #E#E .gi-bande{transform-origin:50% var(--gi-oy,100vh);transition:transform .45s cubic-bezier(.2,.7,.2,1),border-radius .45s cubic-bezier(.2,.7,.2,1),opacity .2s ease}
+#E .gi-verre{border-radius:inherit}
+html #E#E.fe .gi-bande{transform:scale(.93) translateY(-6px);border-radius:22px 22px 0 0;pointer-events:none}
+html #E#E.fe.md-place .gi-bande{opacity:0!important}
+@media (prefers-reduced-motion:reduce){html #E#E .gi-bande{transition:opacity .2s ease}html #E#E.fe .gi-bande{transform:none;border-radius:0}}
 /* 3 · le menu de l'appui long (rendez-vous) et celui des clientes (epingle.js) : même dessin */
 .gi-voile,.ep-voile{position:fixed;inset:0;z-index:300;background:rgba(246,243,239,.32)!important;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
   animation:gi-voile .22s ease-out both}
@@ -59,7 +66,7 @@
 .gi-menu button.rouge,.ep-menu button.rouge{color:#C0392B!important}
 .ep-menu .ep-nom{padding:10px 16px 6px!important;font-size:12.5px}
 html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
-#E [data-rdv].gi-presse{transform:scale(.97);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#E [data-rdv].gi-presse{transform:scale(.97);transition:transform .45s cubic-bezier(.2,.8,.2,1) .13s}
 #E .gi-leve{visibility:hidden}
 @media (prefers-reduced-motion:reduce){
   #E .gi-indice{animation:none;opacity:.8;transition:opacity .4s}
@@ -93,7 +100,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   /* ================= 1 · retour en glissant du bord gauche ================= */
   const BORD = 24;
   let B = null, R = null;          /* B : le doigt ; R : le ressort en cours */
-  const pieces = () => ({ f: E.querySelector(".feuille"), voile: E.querySelector(":scope>.voile"), vue: E.querySelector(":scope>.vue.on"), ong: E.querySelector(":scope>.ong") });
+  const pieces = () => ({ f: E.querySelector(".feuille"), voile: E.querySelector(":scope>.voile"), vue: E.querySelector(":scope>.vue.on"), ong: E.querySelector(":scope>.ong"), haut: E.querySelector(":scope>.gi-bande") });
   const largeur = () => E.offsetWidth || 393;
   /* une seule position → tout le reste en découle (la fenêtre, le voile, l'écran de derrière) */
   /* 14/12 : la place de départ de la fenêtre, lue sur elle (fenêtre de verre : translateY(-50%) ; page « Partager mes dispos » : aucune).
@@ -105,7 +112,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   const oteCopie = () => { clearTimeout(tCP); if (CP) CP.remove(); CP = null; };
   const poseCopie = p => { if (CP) CP.style.setProperty("transform", `translate(${-0.28 * largeur() * (1 - p)}px,${HC * (1 - p)}px)${BASE}`, "important"); };
   function pose(x) {
-    const { f, voile, vue, ong } = pieces(); if (!f) return;
+    const { f, voile, vue, ong, haut } = pieces(); if (!f) return;
     const p = borne(x / largeur(), 0, 1);
     f.style.setProperty("transition", "none", "important"); f.style.setProperty("transform", `translateX(${x}px)${BASE}`, "important");
     if (RT) { poseCopie(p); return; }   /* l'écran de derrière et le voile ne bougent pas : une fenêtre reste ouverte */
@@ -113,13 +120,14 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     const fond = `scale(${0.93 + 0.07 * p}) translateY(${-6 * (1 - p)}px)`;
     if (vue) { vue.style.transition = "none"; vue.style.transform = fond; vue.style.borderRadius = 22 * (1 - p) + "px"; }
     if (ong) { ong.style.transition = "none"; ong.style.transform = fond; }
+    if (haut) { const r = 22 * (1 - p) + "px"; haut.style.transition = "none"; haut.style.transform = fond; haut.style.borderRadius = r + " " + r + " 0 0"; }
   }
   function nettoie() {
-    const { f, voile, vue, ong } = pieces();
-    [voile, vue, ong].forEach(el => { if (el) { el.style.transition = "none"; el.style.transform = ""; el.style.opacity = ""; el.style.borderRadius = ""; } });
+    const { f, voile, vue, ong, haut } = pieces();
+    [voile, vue, ong, haut].forEach(el => { if (el) { el.style.transition = "none"; el.style.transform = ""; el.style.opacity = ""; el.style.borderRadius = ""; } });
     if (f) { f.style.setProperty("transition", "none", "important"); f.style.transform = ""; f.style.removeProperty("z-index"); }
     void E.offsetWidth;
-    [f, voile, vue, ong].forEach(el => { if (el) el.style.transition = ""; });
+    [f, voile, vue, ong, haut].forEach(el => { if (el) el.style.transition = ""; });
   }
   /* sortie sur le côté : on affiche vraiment la fenêtre d'avant sous sa copie, puis on enlève la copie (rien ne clignote) */
   function revenue() {
@@ -235,17 +243,25 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   const texteDe = h1 => { const el = h1.querySelector("em"), lab = el ? h1.querySelector("small") : null;
     const t = (el || h1).textContent.replace(/\s+/g, " ").trim();
     if (!lab) return t; const j = lab.textContent.replace(/\s+/g, " ").trim().toLowerCase(); return j ? j.charAt(0).toUpperCase() + j.slice(1) + " " + t : t; };
+  /* le bas d'un élément, en px depuis le haut de l'écran, mesuré dans la page (le recul d'une fenêtre ne le fausse pas) */
+  const basDans = (el, v) => { let y = 0, n = el; while (n && n !== v) { y += n.offsetTop; n = n.offsetParent; }
+    return n === v ? y + el.offsetHeight - v.scrollTop + v.offsetTop : (el.getBoundingClientRect().bottom - E.getBoundingClientRect().top) / (zoomDe() || 1); };
+  let vuePosee = null;
   function dessine() {
     if (!bande.isConnected) E.appendChild(bande);
     const v = E.querySelector(":scope>.vue.on"), k = v && v.dataset.p;
+    E.style.setProperty("--gi-oy", E.offsetHeight + "px");
+    /* une fenêtre est ouverte par-dessus le même écran : la bande reste comme elle était (24/12) */
+    if (v && v === vuePosee && E.classList.contains("fe") && !E.classList.contains("gl-si")) return;
+    vuePosee = v;
     E.style.setProperty("--gi-acc", v ? accRecherche(v, k, bande.offsetHeight) : "0");
-    /* Planning (son haut à lui), une fenêtre ouverte par-dessus, Mon site en ligne (le panneau qui glisse, glisser-site.js) : rien */
-    const h1 = v && PAGES.test(k) && !E.classList.contains("fe") && !E.classList.contains("gl-si") ? v.querySelector("h1") : null;
+    /* Planning (son haut à lui), Mon site en ligne (le panneau qui glisse, glisser-site.js) : rien */
+    const h1 = v && PAGES.test(k) && !E.classList.contains("gl-si") ? v.querySelector("h1") : null;
     if (!h1) return eteint();
     const tx = texteDe(h1); if (pt.textContent !== tx) pt.textContent = tx;
-    const z = zoomDe() || 1, er = E.getBoundingClientRect(), s = v.scrollTop, hb = bande.offsetHeight;
+    const s = v.scrollTop, hb = bande.offsetHeight;
     /* le verre : dès que le contenu passe dessous ; le petit titre : quand le bas du grand titre est passé sous la bande */
-    const verreOn = s > 4, basTitre = (h1.getBoundingClientRect().bottom - er.top) / z, titreOn = s > 0 && basTitre < hb - 4;
+    const verreOn = s > 4, basTitre = basDans(h1, v), titreOn = s > 0 && basTitre < hb - 4;
     bande.classList.toggle("gi-v", verreOn); bande.classList.toggle("gi-t", titreOn); vu(verreOn);
   }
   document.addEventListener("scroll", e => { const t = e.target; if (t && t.classList && t.classList.contains("vue") && t.classList.contains("on")) dessine(); }, true);
@@ -255,6 +271,13 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   const mo = new MutationObserver(recs => { if (recs.some(r => r.target === E && r.type === "childList")) branche(); demande(); });
   const branche = () => { mo.disconnect(); mo.observe(E, { childList: true, attributes: true, attributeFilter: ["class"] });
     E.querySelectorAll(":scope>.vue").forEach(x => mo.observe(x, { childList: true, attributes: true, attributeFilter: ["class"] })); };
+  /* 24/12 : l'écran, plus lourd à dessiner, commence parfois son recul quelques images après la bande : on cale la bande sur lui, image par image, tant qu'il n'est pas parti */
+  const trajet = el => el && el.getAnimations ? el.getAnimations().find(a => a.transitionProperty === "transform") : null;
+  let feVu = false, tCale = 0;
+  const cale = n => { cancelAnimationFrame(tCale); const a = trajet(E.querySelector(":scope>.vue.on")), b = trajet(bande); if (!a || !b) { if (n > 0) tCale = requestAnimationFrame(() => cale(n - 1)); return; }
+    const t = a.currentTime || 0; if (t < 1 && n > 0) { if (b.playState !== "paused") b.pause(); b.currentTime = 0; } else { if (Math.abs((b.currentTime || 0) - t) > 4) b.currentTime = t; if (b.playState === "paused") b.play(); }
+    if (n > 0) tCale = requestAnimationFrame(() => cale(n - 1)); };
+  new MutationObserver(() => { const fe = E.classList.contains("fe"); if (fe === feVu) return; feVu = fe; if (!doux.matches) cale(30); }).observe(E, { attributes: true, attributeFilter: ["class"] });
   branche();
   /* toucher la bande = remonter tout en haut (comme la barre d'état de l'iPhone) */
   bande.addEventListener("click", e => { const v = E.querySelector(":scope>.vue.on"); if (!v || !bande.classList.contains("gi-vu")) return; e.stopPropagation(); v.scrollTo({ top: 0, behavior: doux.matches ? "auto" : "smooth" }); });

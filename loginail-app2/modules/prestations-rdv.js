@@ -263,7 +263,7 @@
   const DEF = { t: 0, fin: 0 };
   /* 24/11 nuit : un toucher sur « Enregistrer » compte TOUJOURS du premier coup, même si la feuille défile ou si le bouton change sous le doigt :
      on retient le bouton touché ; au lever du doigt (sans avoir glissé), on l'appuie nous-mêmes et on empêche le clic de l'iPhone (pas de double). */
-  const OKS = '.feuille .fc [data-a="nouveau-ok"], .feuille .fc [data-cs-ok="presta"]';
+  const OKS = '.feuille .fc [data-a="nouveau-ok"], .feuille .fc [data-cs-ok="presta"], .feuille .fc [data-cs-suite]';
   let TB = null;
   addEventListener("touchstart", e => { if (e.target.closest && e.target.closest(".feuille")) clearTimeout(DEF.t);
     const b = e.touches.length === 1 && e.target.closest && e.target.closest(OKS); TB = b ? { b, x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null; }, { capture: true, passive: true });
