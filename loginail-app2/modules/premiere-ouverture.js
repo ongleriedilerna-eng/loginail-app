@@ -1079,7 +1079,7 @@ html #E .sp-sec p.sp-rgp{font-size:9px!important;font-weight:500!important}
 html #E .sp-sv{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;margin-top:5px}html #E .sp-sv p{position:relative;margin:0!important;padding-left:12px;font-size:9.5px!important;line-height:1.25!important;overflow-wrap:anywhere}
 html #E .sp-sv p::before{content:"";position:absolute;left:2px;top:4px;width:4px;height:4px;border-radius:50%;background:currentColor}
 html #E .sp-sv .neuf{animation:spNeuf .42s cubic-bezier(.2,.9,.3,1.2) both}@keyframes spNeuf{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
-html #E .po-cree.k-savoir .cr-ap{height:min(23vh,196px)}html #E .sav{padding-bottom:4px}html #E .sav .cr-ch button{padding:0 14px}
+html #E .po-cree.k-savoir .cr-ap{height:min(23vh,196px)}html #E .sav{padding-bottom:4px}html #E .sav .cr-ch button{padding:8px 14px;line-height:1.3;border-radius:20px;text-align:left}
 html #E .sav-n{margin-top:14px;padding-right:6px!important}html #E .po .sav-n:focus-within{box-shadow:0 0 0 2px #22355B}html #E .sav-n button{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#22355B;display:grid;place-items:center;cursor:pointer}html #E .sav-n svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
 @media (max-height:620px){html #E .po-cree.k-savoir .cr-ap{height:118px}}
 html #E .po-cree.k-regles .cr-ap{height:min(14vh,118px)}html #E .po .k-regles .cr-s{margin-bottom:10px}

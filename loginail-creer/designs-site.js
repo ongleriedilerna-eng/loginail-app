@@ -179,7 +179,8 @@ html.iph .ecran .grand>.x{top:52px!important}
 .ecran .dz-i .dz-jh span:last-child{min-width:0;text-align:right}
 .ecran .dz-i .dz-adr{margin:8px 0 0;font:400 14px/1.45 Jost,system-ui,sans-serif;color:#7A6D70}
 .ecran .dz-i .dz-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.ecran .dz-i .dz-btns.un{grid-template-columns:1fr}
+/* 24/12 : « dz-un », plus « un » : la règle .un de pret.html (absolue, invisible) étalait ce bouton seul sur toute la partie, une cliente appelait sans le vouloir */
+.ecran .dz-i .dz-btns.dz-un{grid-template-columns:1fr}
 .ecran .dz-i .dz-btns a{display:block;padding:13px 0;border:1.5px solid var(--dz-a);border-radius:999px;text-align:center;text-decoration:none;font:600 15px/1.2 Jost,system-ui,sans-serif;color:var(--dz-a);
   -webkit-tap-highlight-color:transparent;transition:transform .12s ease-out}
 .ecran .dz-i .dz-btns a:active{transform:scale(.97)}
@@ -429,7 +430,7 @@ html.iph .ecran .grand>.x{top:52px!important}
     const adr = D.cache ? `<p class="dz-adr">${esc(m.cache)}</p>` : (!salonVu && D.rue ? `<p class="dz-adr">${esc(D.rue)}, ${esc(D.cp || "")}</p>` : "");
     const b1 = `<div class="dz-carte dz-c-h"><h4>${esc(m.hor)}</h4><div class="dz-etat${e.ok ? " ok" : ""}"><i></i><div>${esc(e.b)}${e.s ? `<small>${esc(e.s)}</small>` : ""}</div></div>`
       + semaine(t) + listeH(t) + grandH(t, m, e, HG[lang(ecran)] || HG.fr) + adr
-      + (btns.length ? `<div class="dz-btns${btns.length === 1 ? " un" : ""}">${btns.join("")}</div>` : "") + `</div>`;
+      + (btns.length ? `<div class="dz-btns${btns.length === 1 ? " dz-un" : ""}">${btns.join("")}</div>` : "") + `</div>`;
     /* Bon à savoir : une info par ligne, les conditions (acompte, retard, annulation) en gris dessous */
     let l = []; try { l = typeof savoirListe === "function" ? savoirListe(t) : []; } catch (x) { l = []; }
     let regle = ""; try { regle = typeof regleLigne === "function" ? regleLigne(t) : ""; } catch (x) { regle = ""; }
