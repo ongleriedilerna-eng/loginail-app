@@ -180,13 +180,14 @@
     else { if (M) anime(M.vers, M.v, M.res, M.amo); requestAnimationFrame(() => requestAnimationFrame(() => R.classList.remove("sf-net"))); }
     /* elle avance toute seule tant qu'elle n'a pas touché */
     if (o.avance && !o.touche && !doux.matches) o.auto = setInterval(() => { if (!vivant() || o.touche) return clearInterval(o.auto); if (!document.hidden && !G) anime(Math.round(p) + 1, null, .85, 1); }, 2600);
+    o.fige = () => { arrete(); clearInterval(o.auto); G = null; return C; };   /* 24/12 : elle a touché « Essayer mon site » : la rangée ne bouge plus (essayer-entree.js) */
     o.saute = i => { if (!vivant()) return; arrete(); G = null; v = 0; p = cible = o.ici = i; devant = -1; deck.dataset.repos = "1"; pose(); if (o.repos) o.repos(R, i); };   /* cette carte devant, tout de suite, sans mouvement */
     o.pose = () => { if (vivant()) { devant = -1; pose(); } };   /* une carte a changé (nom, « sur ton site ») : on réécrit celui de devant */
   }
 
   /* dès que l'écran est posé (avant même la prochaine image) : seulement s'il a déjà sa taille, sinon monte() s'en charge juste après */
   const tot = o => { o = o && o.looks ? o : BASE; const d = aMonter(o); if (d && d.clientWidth) monte(o); };
-  window.__siteDefile = { /* le look qu'elle a VRAIMENT mis devant avec son doigt (rien si la rangée a seulement avancé toute seule) */ choisi: () => BASE.touche ? LOOKS[BASE.ici].n : "", fond, scene, monte, tot, looks: () => LOOKS.map(l => l.n), ton: n => { const l = LOOKS.concat(ANCIENS).find(x => x.n === n); return l ? { s: !!l.s, v: l.v || 0 } : null; }, img: (n, flou) => D + slug(n) + (flou ? "-flou" : "") + ".webp", charms: charmsDe };
+  window.__siteDefile = { fige: n => { const C = BASE.fige && BASE.fige(), i = LOOKS.findIndex(l => l.n === n); return C && C[i]; }, /* le look qu'elle a VRAIMENT mis devant avec son doigt (rien si la rangée a seulement avancé toute seule) */ choisi: () => BASE.touche ? LOOKS[BASE.ici].n : "", fond, scene, monte, tot, looks: () => LOOKS.map(l => l.n), ton: n => { const l = LOOKS.concat(ANCIENS).find(x => x.n === n); return l ? { s: !!l.s, v: l.v || 0 } : null; }, img: (n, flou) => D + slug(n) + (flou ? "-flou" : "") + ".webp", charms: charmsDe };
 
   /* une nouvelle pro sans site : la 1re image arrive pendant qu'elle regarde son Accueil (l'onglet s'ouvre sans carte blanche) */
   setTimeout(() => { try { if (typeof S !== "undefined" && S.user && !S.site) [0, 1, N - 1].forEach(i => { new Image().src = F + slug(LOOKS[i].n) + ".webp"; new Image().src = D + slug(LOOKS[i].n) + "-flou.webp"; }); } catch (e) {} }, 5000);
