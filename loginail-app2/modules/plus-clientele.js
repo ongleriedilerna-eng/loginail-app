@@ -7,7 +7,9 @@
 (function () {
   if (typeof E === "undefined" || !E || typeof rendu !== "function") return;
   const st = document.createElement("style");
-  st.textContent = `html.v9 body #E .vue[data-p="cl"] .v-ronds>[data-a="cli-nouv"]{display:none!important}`;
+  st.textContent = `html.v9 body #E .vue[data-p="cl"] .v-ronds>[data-a="cli-nouv"]{display:none!important}
+/* 24/12 : la marge invisible du « + » (5 px) s'arrête au bord du rond à droite : sur un petit iPhone, elle prenait l'appui des lettres V, W, X */
+html body #E>.v-fab-cl::before{right:0!important}`;
   document.head.appendChild(st);
   let B = null;
   const pose = () => {
