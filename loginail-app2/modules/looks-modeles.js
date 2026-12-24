@@ -51,7 +51,7 @@
     "Cœurs chromés": ["c-urs-chromes", 1, "RubikBubbles-400-latin.woff2", "#d6caed", "#7b62a8", "#6b2fa0", "#8a46cc", "#ffffff", "#6e38a3"]
   /*FIN*/ };
   /* 24/12 : son site SANS look (« Partir de zéro »), aux couleurs de départ de Personnaliser ; ce n'est pas un look : il n'est jamais dans la liste */
-  L.nu = ["nu", 0, "DMSerifDisplay-400-latin.woff2", "#ffffff", "#484645", "#1e1c1b", "#1e1c1b", "#ffffff", "#181616"];
+  L.nu = ["nu-noir", 0, "DMSerifDisplay-400-latin.woff2", "#ffffff", "#484645", "#1e1c1b", "#1e1c1b", "#ffffff", "#181616"];
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const a = n => !!L[n], fam = n => "mo-" + L[n][0];
   /* ce qui est à elle */

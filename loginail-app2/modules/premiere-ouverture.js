@@ -554,8 +554,11 @@
   let coursTxt = "", coursObj = null;
   const cours = () => { if (!S.user || S.site) return null; let x = ""; try { x = localStorage.getItem(KC) || ""; } catch (e) {} if (x !== coursTxt) { coursTxt = x; try { coursObj = JSON.parse(x || "null"); } catch (e) { coursObj = null; } }
     return coursObj && coursObj.u === S.user.id && coursObj.b && coursObj.b.nom ? coursObj : null; };
+  /* 24/12 (Marie : « j'ai dû tout retaper ») : une case à moitié écrite (sans « Suivant ») est gardée aussi, étape par étape */
+  const CASES = ["cr-v", "po-sa", "cr-cp", "cr-ville", "cr-tel", "cr-ig"];
+  const crTape = () => { if (!CR.b || PO.ecran !== "salon" || !ETS[CR.i]) return; const t = {}; CASES.forEach(id => { const x = $("#" + id, E); if (x) t[id] = x.value; }); if (Object.keys(t).length) (CR.tape = CR.tape || {})[ETS[CR.i].k] = t; };
   const coursNote = () => { if (!S.pret || !S.user || S.site || CR.fini || !CR.b || PO.ecran !== "salon" || !PO.dansAppli) return; const e = ETS[CR.i], b = Object.assign({}, CR.b), v = (($("#cr-v", E) || {}).value || "").trim(); if (e.k === "nom" && v) b.nom = v; if (!b.nom) return;
-    b.photos = (CR.tete ? [CR.tete] : []).concat(CR.poses).map(url => ({ url, auteurs: [] })); b.regles = Object.assign({}, CR.reg); const o = { u: S.user.id, k: e.k, avis: CR.avis, devant: CR.devant || "", b };
+    b.photos = (CR.tete ? [CR.tete] : []).concat(CR.poses).map(url => ({ url, auteurs: [] })); b.regles = Object.assign({}, CR.reg); crTape(); const o = { u: S.user.id, k: e.k, tape: CR.tape, avis: CR.avis, devant: CR.devant || "", b };
     try { localStorage.setItem(KC, JSON.stringify(o)); } catch (x) { b.photos = []; try { localStorage.setItem(KC, JSON.stringify(o)); } catch (y) {} } };
   document.addEventListener("visibilitychange", () => { if (document.hidden) coursNote(); }); addEventListener("pagehide", coursNote);
   try { sb.auth.onAuthStateChange(e => { if (e === "SIGNED_OUT") coursOublie(); }); } catch (e) {}
@@ -570,13 +573,14 @@
     gFile = p.catch(() => {}); return p; };
   /* elle sort de la création : son site est là tout de suite, il finit de se ranger derrière */
   async function sors() { const fini = CR.fini && S.pret && S.user && !S.site;
-    if (!fini) coursNote(); else if (PO.ecran === "salon") { const b = await crSite(); if (PO.ecran !== "salon") return; crRange(b); }
+    if (!fini) coursNote(); else if (PO.ecran === "salon") { const b = await crSite(); if (CR.avant) { await crHabille(b); if (!(CR.avant.stickers || []).length) { b.stickers = []; b.lookPret = false; } } if (PO.ecran !== "salon") return; crRange(b); }
+    else if (CR.avant) crRange(CR.avant); CR.avant = null;
     const b = fini ? brouillon() : null; CR.fini = false; PO.dansAppli = false; if (b && b.nom) S.site = { slug: "", en_ligne: false, donnees: b }; squelette(); rendu(); if (b && b.nom) finitDeRanger(b); }
   let aRanger = null;
   const finitDeRanger = async b => { aRanger = null; try { await garde(b); { const n = brouillon(); if (n && n.nom && JSON.stringify(n) !== JSON.stringify(b)) await garde(n); }   /* changé pendant qu'on rangeait */
       oublie(); await chargeTout(); if (!E.querySelector(".po-cree,.po-look,.po-prep") && !E.classList.contains("fe")) rendu(); } catch (e) { console.error(e); aRanger = b; setTimeout(() => { if (aRanger === b && S.user) finitDeRanger(b); }, 8000); } };   /* pas d'internet : on réessaie toutes les 8 s, dès qu'il revient, et à la prochaine ouverture (« fait ») */
   addEventListener("online", () => { if (aRanger && S.pret) finitDeRanger(aRanger); });
-  const crDepart = () => { const c = cours();
+  const crDepart = () => { const c = cours(); CR.tape = c && c.tape || {}; CR.avant = null;
     CR.b = Object.assign({ source: "main", nom: "", prenom: "", rue: "", cp: "", ville: "", telephone: "", position: null, placeId: "", lienGoogle: "", horaires: null, note: null, nbAvis: 0, avis: [], photos: [], prestations: [] }, (c ? JSON.parse(JSON.stringify(c.b)) : brouillon()) || {}); CR.fini = false;
     if (ESSAI && !CR.b.nom) Object.assign(CR.b, { nom: "Nails by " + (SD.prenom() || "Léa") });
     const ph = (CR.b.photos || []).map(p => p.url).filter(Boolean); { const L = CR.toutes, memes = L.length && L.length === ph.length && L.every(u => ph.includes(u)); crPhotos(memes ? L : ph.slice(0, 9), memes ? L.indexOf(ph[0]) : 0); }   /* elle revient : ses photos sont restées à leur place */
@@ -745,7 +749,9 @@
     /* 24/12 (Marie, « Tu as des avis Google ? » : « quand je clique, il va de gauche à droite ») : la page ne glisse de côté que quand on CHANGE d'étape.
        La même étape redessinée (« Oui, j'en ai », une photo ajoutée ou enlevée, une phrase en plus…) reste immobile. */
     const neuf = q.dataset.k !== e.k; q.innerHTML = h; q.classList.remove("cr-in"); if (neuf) { q.dataset.k = e.k; crHaut(q); void q.offsetWidth; q.classList.add("cr-in"); }
+    const tp = neuf && (CR.tape || {})[e.k]; if (tp) CASES.forEach(id => { const x = $("#" + id, E); if (x && id in tp) x.value = tp[id]; });   /* ce qu'elle avait commencé à écrire */
     if (neuf || e.k !== "avis") crApercu(AP[e.k]);   /* « Oui, j'en ai » ne change rien à son site : il n'est pas refabriqué */ if (e.k === "savoir") savCale();
+    if (tp && (e.k === "adr" || e.k === "contact")) ["cr-ville", "cr-tel", "cr-ig"].forEach(id => { const x = $("#" + id, E); if (x) x.dispatchEvent(new Event("input", { bubbles: true })); });   /* et sur son petit site */
     const f = $("#cr-f", E); if (f) f.onchange = crPhoto; const fm = $("#cr-fm", E); if (fm) fm.onchange = crPoses;
     const v = $("#cr-gv", E) || $("#cr-v", E) || $("#po-sa", E) || $("#cr-tel", E); if (v && !matchMedia("(hover:none)").matches) setTimeout(() => v.focus(), 60); }
   /* 23/12 : elle touche le carré de son nom = elle écrit */
@@ -814,7 +820,7 @@
       if (e.k === "savoir" && !savAjoute()) return;
       if (e.k === "avant") { const n = $("#cr-av-n", E); if (n && n.value.trim()) crAjoute(); b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); }
     }
-    if (CR.i < ETS.length - 1) { CR.i++; return crRend(); }
+    if (CR.tape) delete CR.tape[e.k]; if (CR.i < ETS.length - 1) { CR.i++; return crRend(); }
     crFini(); }
   /* 22/12 (D391) : le look qu'elle avait devant elle dans le défilé de « Mon site » : son site démarre habillé de ce look. Le design de chaque look
      (les mêmes clés que ses looks enregistrés : en-tête, fond, couleurs, écriture, charms et leurs places) est dans looks-grand/designs.json,
@@ -858,13 +864,15 @@
   /* 22/12 (Marie : « là tu l'habilles en cyber machin […] elle va dire : mais pourquoi il me l'a mis en cyber ? j'ai pas demandé ça ») : c'est ELLE qui choisit.
      Avant : le look qui passait devant dans le défilé de « Mon site » (il avance tout seul) était posé sur son site sans rien lui dire.
      Maintenant : la création reste neutre, puis « Lequel te ressemble ? » (site-a-toi.js) : SON site dans chaque look, avec ou sans charms, ou tout simple. */
-  async function crFini() { if (crFini.en) return; crFini.en = true; clearTimeout(crPrepare.t); let b; try { b = await crSite(); if (PO.ecran !== "salon" || !crRange(b)) return; } finally { crFini.en = false; } window.__svBr = null;
+  /* dou = elle revient de Personnaliser (la flèche, « Abandonner ») : l'écran d'avant, « Lequel te ressemble ? ». Son site avec le look déjà pris est mis de côté (CR.avant) :
+     si elle sort par la croix sans en reprendre un, c'est lui qui reste (sors). */
+  async function crFini(dou) { if (crFini.en) return; crFini.en = true; clearTimeout(crPrepare.t); let b; try { CR.avant = dou ? brouillon() : null; b = await crSite(); if ((!dou && PO.ecran !== "salon") || !crRange(b)) return dou ? sors() : undefined; } finally { crFini.en = false; } window.__svBr = null;
     coursOublie(); CR.fini = true; note(Object.assign({ salon: 1, zero: false, lien: "", erreur: "" }, S.pret ? { fait: 1, seul: 1 } : {})); if (!window.__siteMoi || !window.__siteMoi.choix) return montre("prepare");
-    montre("look"); window.__siteMoi.choix({ ecran: $(".po-look", E), br: b, devant: crDevant(),
+    montre("look", dou ? -1 : undefined); window.__siteMoi.choix({ ecran: $(".po-look", E), br: b, devant: dou && CR.look || crDevant(),
       retour: () => montre("salon", -1), ferme: sors, prend: crPrend }); }
   /* n = le look ("" = tout simple) ; couvre = son site, déjà en grand, qui reste devant pendant que Personnaliser arrive dessous (rien si l'image n'était pas prête) */
   async function crPrend(n, charms, couvre) { const b = brouillon() || CR.b; crLook(n); lookTable(); await crHabille(b); if (n && !charms) { b.stickers = []; b.lookPret = false; }
-    if (!crRange(b)) return; garde(b).catch(e => console.error(e)); crImage.pris = { photos: photosDe(b) }; DESS.forEach(k => { crImage.pris[k] = b[k]; }); window.__choisirLook.surSite(n ? "pret:" + n : "sur", !charms); if (!couvre) return montre("prepare");
+    if (!crRange(b)) return; CR.avant = null; garde(b).catch(e => console.error(e)); crImage.pris = { photos: photosDe(b) }; DESS.forEach(k => { crImage.pris[k] = b[k]; }); window.__choisirLook.surSite(n ? "pret:" + n : "sur", !charms); if (!couvre) return montre("prepare");
     const P = $(".po-look", E); PO.ecran = "prepare"; const t = document.createElement("template"); t.innerHTML = H.prepare(); const pont = t.content.querySelector(".po-pont"); P.classList.remove("po-look"); P.classList.add("po-prep"); P.prepend(pont); couvre.classList.add("cr-attend"); }
   /* --- pendant que Personnaliser arrive (19/12 nuit, Marie : « il faut un effet différent, pour qu'elle sache qu'elle peut personnaliser son site à partir de maintenant ») :
          son site, au milieu ; il change de fond, de couleurs et d'écriture sous ses yeux, et le mot qui change s'allume dessous ; puis Personnaliser prend la place --- */
@@ -1434,7 +1442,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     else if (k === "site-creer") { PO.dansAppli = true; gMien = ""; note({ erreur: "" }); crDepart(); crLook(""); { const c = cours(), DF = window.__siteDefile; CR.devant = c ? (S.onglet === "si" && DF && DF.choisi && DF.choisi()) || c.devant : window.__siteLook || ""; } if (window.__siteMoi && window.__siteMoi.avance) window.__siteMoi.avance(CR.devant); const suite = window.__entreeSite && moLook() && (!cours() || (S.onglet === "si" && !CR.i)) ? window.__entreeSite.avant(CR.devant) : null; montre("salon", suite ? 0 : 1); if (suite) suite(); }   /* 24/12 : le modèle de devant s'ouvre (essayer-entree.js) ; pas quand elle reprend au milieu */   /* 19/12 soir (D346) : plus de lien à coller */
     else if (k === "cr-ok") crOk(false);
     else if (k === "cr-tard") crOk(true);
-    else if (k === "cr-retour") { if (CR.gv != null && ETS[CR.i].k === "avis") { CR.gv = null; crRend(); } else if (CR.i > 0) { CR.i--; crRend(); } else sors(); }
+    else if (k === "cr-retour") { if (CR.gv != null && ETS[CR.i].k === "avis") { CR.gv = null; crRend(); } else if (CR.i > 0) { crTape(); CR.i--; crRend(); } else sors(); }
     else if (k === "cr-avis-oui") { if (CR.avis === "oui") return;   /* déjà choisi : le lien collé reste */
       CR.avis = "oui"; crRend(); if (!RM()) [...E.querySelectorAll('.cr-oui ~ .po-champ,.cr-oui ~ .cr-note,.po-cree [data-po="cr-ok"],.po-cree .cr-tard')].forEach(x => x.animate && x.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.23,1,.32,1)" })); }
     else if (k === "cr-avis-non") { CR.avis = "non"; crOk(true); }
@@ -1465,7 +1473,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
   addEventListener("message", async m => {
     if (m.origin !== SITEO || !m.data || typeof m.data !== "object" || PO.ecran !== "prepare" || !E.querySelector(".po-pont")) return;
     if (m.data.loginail === "pret") { if (lis().salon) { const f = $(".po-pont iframe", E); if (f && f.contentWindow === m.source) f.contentWindow.postMessage({ loginail: "brouillon", br: brouillon() || {} }, SITEO); } return; }
-    if (m.data.loginail === "enregistre" && m.data.rien && lis().salon) return void sors();
+    if (m.data.loginail === "enregistre" && m.data.rien && lis().salon) return void (CR.fini && CR.b ? crFini(true) : sors());
     if (m.data.loginail === "po-erreur") { note({ erreur: String(m.data.erreur || "Ce lien n’a pas marché. Réessaie.") }); montre("lien", -1); return; }
     if (m.data.loginail !== "enregistre" || !m.data.br || typeof m.data.br !== "object") return;
     const s = lis(), b = Object.assign({}, m.data.br); if (s.prenom) { b.prenom = Maj(s.prenom); delete b.prenomDevine; }   /* son vrai prénom, pas celui deviné dans ses avis */
