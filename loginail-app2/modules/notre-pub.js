@@ -93,7 +93,7 @@ html #E .lpub .lpub-b{all:unset;box-sizing:border-box;position:absolute;left:16p
 #E .lpub .lpub-b::after{content:"";position:absolute;left:-16px;bottom:-16px;width:100vw;height:400px}
 html #E .lpub .lpub-x{all:unset;background:none;position:absolute;right:2px;top:2px;z-index:9;width:44px;height:44px;display:grid;place-items:center;color:#1C2B4B;cursor:pointer;-webkit-tap-highlight-color:transparent}html #E .lpub .lpub-x::before{content:"";position:absolute;inset:8px;z-index:-1;border-radius:50%;background:rgba(255,255,255,.86)}
 html #E .lpub :is(.lpub-x,.lpub-b):focus-visible{outline:3px solid #8CC8F5;outline-offset:3px}
-@media (max-width:360px){html #E .lpub .lpub-t{font-size:19px}}
+@media (max-width:360px){html #E .lpub .lpub-t{font-size:18px}}
 @media (prefers-reduced-motion:reduce){html #E .lpub .lpub-b{transition:none}}`; document.head.appendChild(st);
   window.__notrePub = { duJour, lit, PUBS };   /* pour les essais */
 })();
