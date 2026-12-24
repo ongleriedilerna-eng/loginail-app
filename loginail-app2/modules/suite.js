@@ -542,11 +542,15 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
     return f >= 0 && t - f < APRES && !R.some(x => x[0] <= f && x[1] > f) ? f : null;
   };
   window.__justeApres = justeApres;   /* la même règle en 3 jours et en Semaine (agenda-vues.js) */
-  const feuilleCreneau = (m, t) => { const j = S.jour;
+  /* 24/12 : l'heure que la fenêtre va proposer, calculée à part : la case foncée sous le doigt (heure-visee.js) montre exactement la même */
+  const creneauVise = (m, t, j) => {
     if (t != null) { const f = justeApres(t, j); if (f != null) m = f; }
     const avant = S.rdv.filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), j)).map(r => { const f = new Date(r.fin); return { r, f: f.getHours() * 60 + f.getMinutes() }; })
       .filter(x => x.f >= m && x.f < m + 30).sort((a, b) => b.f - a.f)[0];
-    if (avant) m = avant.f;
+    return { m: avant ? avant.f : m, avant };
+  };
+  window.__creneauVise = creneauVise;
+  const feuilleCreneau = (m, t) => { const j = S.jour, vise = creneauVise(m, t, j), avant = vise.avant; m = vise.m;
     BL = { m, d: 60, base: Math.floor(m / 60) * 60, apM: m, apres: avant && avant.r.cliente_id ? String(nomRdv(avant.r)).split(" ")[0] : "" };
     /* 22/12 : juste après un rendez-vous, les 4 boutons partent de sa fin (17h30 · 17h45 · 18h · 18h15) : les quarts d'heure d'avant sont pris par lui */
     const quarts = avant ? [m, ...[1, 2, 3].map(q => Math.floor(m / 15) * 15 + 15 * q)] : [0, 15, 30, 45].map(q => BL.base + q);
