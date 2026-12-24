@@ -62,7 +62,7 @@ html #E .ong button.rebond svg{animation:ap-rebond .42s cubic-bezier(.3,.7,.3,1)
 
 /* 10 · tout ce qui se touche réagit tout de suite : un peu plus sombre et un tout petit peu plus petit, puis revient en douceur */
 html #E :is(button,[role=button],a,[data-a],[data-go],[data-rdv],[data-c]):not(.sw):not(.pap *):not(:disabled){-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.3,.7,.3,1),opacity .25s ease}
-html #E :is(button,[role=button],a,[data-go],[data-rdv],[data-c]):not(.sw):not(.ong button):not(.pap *):not(:disabled):active{transform:scale(.96);opacity:.72;transition:none}
+html #E :is(button,[role=button],a,[data-go],[data-rdv],[data-c]):not(.sw):not(.v9l):not(.ong button):not(.pap *):not(:disabled):active{transform:scale(.96);opacity:.72;transition:none}
 html #E .ong button:active{opacity:.6;transition:none}
 html #E .liste>.ligne[data-a]:active{transform:none;opacity:1}
 

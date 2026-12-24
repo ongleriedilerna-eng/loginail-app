@@ -376,7 +376,17 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   /* 17/12 (vidéo de Marie : sa fiche → « Voir » le rendez-vous → ‹ : « Je cherche ses rendez-vous… » clignotait) : on garde ce qu'on a déjà lu
      de chaque cliente ; sa fiche se rouvre tout de suite avec, et se met à jour quand le serveur répond. */
   const MEMO = new Map();
-  async function chargeRdv() { const id = ID; const { data } = await sb.from("rendez_vous").select("*, prestations(id,nom)").eq("cliente_id", id).order("debut", { ascending: false }); if (ID !== id) return; RDV = data || []; MEMO.set(id, RDV); if (ONG === "fiche" && E.classList.contains("fe") && $(".fi-sw", E)) montre(true); }
+  /* 24/12 (vidéo de Marie : « j'ouvre une cliente, ça bugue, y a « je cherche ses rendez-vous » avant d'ouvrir sa page ») : l'appli a déjà TOUS les rendez-vous
+     du salon en mémoire (S.tous, lus au démarrage) : la fiche s'ouvre tout de suite complète avec eux, puis relit le serveur et ne se redessine QUE si quelque
+     chose a vraiment changé. _leger : ces rendez-vous n'ont pas tous leurs détails (note, acompte) ; ils sont complétés dès que le serveur répond.
+     Le message d'attente ne sert plus que dans les toutes premières secondes, avant cette lecture. Sans réseau : on garde ce qu'on sait (avant : « aucun rendez-vous »). */
+  const deMemoire = id => { if (!Array.isArray(S.tous) || !S.tous.length) return null; const N = new Map((S.prestations || []).map(p => [p.id, p.nom]));
+    return S.tous.filter(r => r.cliente_id === id).sort((a, b) => b.debut.localeCompare(a.debut)).map(r => Object.assign({ prestations: N.has(r.prestation_id) ? { id: r.prestation_id, nom: N.get(r.prestation_id) } : null, _leger: true }, r)); };
+  async function chargeRdv() { const id = ID; let data = null; try { ({ data } = await sb.from("rendez_vous").select("*, prestations(id,nom)").eq("cliente_id", id).order("debut", { ascending: false })); } catch (e) {}
+    if (data) (S.rdv || []).forEach(x => { if (!x._leger) return; const r = data.find(y => y.id === x.id); if (r) { delete x._leger; Object.assign(x, r); } });
+    if (ID !== id || (!data && RDV)) return; const c = S.clientes.find(x => x.id === id), avant = RDV && c ? pageFiche(c) : ""; RDV = data || []; MEMO.set(id, RDV);
+    if (avant && avant === pageFiche(c)) return;
+    if (ONG === "fiche" && E.classList.contains("fe") && $(".fi-sw", E)) montre(true); }
 
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest(".fc [data-rdv], .fc [data-a='decaler']"); if (!a || !RDV) return; const id = a.dataset.rdv || a.dataset.id; if (S.rdv.some(x => x.id === id)) return;
     const r = RDV.find(x => x.id === id), c = S.clientes.find(x => x.id === ID); if (r) S.rdv.push(Object.assign({}, r, { clientes: c ? { id: c.id, prenom: c.prenom, nom: c.nom, telephone: c.telephone } : null })); }, true);
@@ -429,7 +439,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
   window.__numDirect = () => NUM;
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-a="cli-ok"]'); if (b && NUM && MODIF && b.dataset.id === NUM) NUM_OK = NUM; }, true);
   feuilleCliente = function (id) { if (id && NUM_OK === id) { NUM = null; NUM_OK = null; MODIF = false; return ferme(); }   /* « Enregistrer » : retour à l'Accueil */
-    NUM = null; NUM_OK = null; if (!id) return formulaire(id); RETOUR = null; ID = id; ONG = "fiche"; RDV = MEMO.get(id) || null; TOUT = false; if (SUITE !== id) SUITE = null; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
+    NUM = null; NUM_OK = null; if (!id) return formulaire(id); RETOUR = null; ID = id; ONG = "fiche"; RDV = MEMO.get(id) || deMemoire(id); TOUT = false; if (SUITE !== id) SUITE = null; SAISIE = null; OUV = null; RANGE = false; TOUS = false; DRAG = null; ORD = null; VUS = new Set(); montre(); chargeRdv(); };
   /* 07/12 (Marie : « sur Ajouter pour le numéro, faut directement que ça ouvre le numéro de téléphone ») : les « Ajouter » du numéro
      (Accueil : « Le numéro de … », « Pense à lui demander son numéro ») ouvrent sa fiche DÉJÀ en « Modifier », le curseur dans « Téléphone », clavier ouvert.
      La case est déplacée par l'habillage (v9-ecrans.js, juste après) : on la reprend aussitôt, dans le même toucher (sinon iPhone n'ouvre pas le clavier). */
