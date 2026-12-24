@@ -29,6 +29,7 @@
         pose(x); anim = requestAnimationFrame(pas); };
       anim = requestAnimationFrame(pas); };
     const ferme = (vit = 0) => { if (fini) return; G = null; f.classList.add("ft-part"); if (o.part) o.part();   /* 23/12 : elle s'en va (l'écran derrière revient avec elle) */
+      { const a = document.activeElement; if (a && a !== document.body && f.contains(a) && a.blur) a.blur(); }   /* 24/12 (Marie) : le clavier descend avec elle, pas après */
       if (doux.matches) { cancelAnimationFrame(anim); f.style.transition = "opacity .2s"; f.style.opacity = "0"; if (v) { v.style.transition = "opacity .2s"; v.style.opacity = "0"; } fini = true; setTimeout(enleve, 220); return; }
       if (!f.style.transform) prend();
       ressort(H() + 80, Math.max(vit, 0), enleve, H()); };   /* elle vise un peu plus bas que l'écran : elle sort franchement, sans ralentir au bord */
