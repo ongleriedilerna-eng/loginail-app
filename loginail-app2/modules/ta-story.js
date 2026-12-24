@@ -240,14 +240,14 @@
       <b class="ts-t">N’appuie pas.</b><button type="button" class="ts-dome" data-ts="dome" aria-label="N’appuie pas. ${PEUR[k]}"><i></i><b></b></button><p>${PEUR[k]}</p><button type="button" class="ts-cx" ${croix} aria-label="Cacher">${CROIX}</button></section>`;
   /* la petite carte, avec le vrai bouton */
   const petite = (k, titre, sous, bouton, croix, plus) => `<section class="ts-c ts-petite${plus || ""}" data-ts-k="${k}" data-cle="tp|${k}|${esc(qui())}|${esc(bouton)}" aria-label="Ta story"><div class="ts-f" aria-hidden="true"></div><button type="button" class="ts-mini" data-ts="mini" aria-label="Voir ta story"></button>
-      <div class="ts-d"><b class="ts-t">${titre}</b><p>${sous}</p><button type="button" class="ts-b" data-ts="${k === "l" ? "poste" : "va"}">${bouton}</button></div><button type="button" class="ts-cx" ${croix} aria-label="Cacher">${CROIX}</button></section>`;
+      <div class="ts-d"><b class="ts-t">${titre}</b>${sous ? `<p>${sous}</p>` : ""}<button type="button" class="ts-b" data-ts="${k === "l" ? "poste" : "va"}">${bouton}</button></div><button type="button" class="ts-cx" ${croix} aria-label="Cacher">${CROIX}</button></section>`;
   const carte = { /* site-a-toi.js : en brouillon (et création commencée : « N'appuie pas. » une fois, puis sa carte « Finir mon site ») */
     brouillon: () => vue("b") ? petite("b", "Ta story<br>est prête", "Il manque juste ton site en ligne.", "Mettre mon site en ligne", 'data-sv="acc-x"', " sv-acc sv-attend-sur") : secret("b", 'data-sv="acc-x"', " sv-acc sv-attend-sur"),
     cours: () => vue("s") ? "" : secret("s", 'data-sv="acc-x"', " sv-acc"),
     /* la-suite.js : pas de site */
     sans: () => (vue("s") ? petite("s", "Et si c’était<br>ton site ?", "Ta story t’attend.", "Créer mon site", 'data-ls="ferme"') : secret("s", 'data-ls="ferme"')).replace("<section ", '<section data-ls-carte="site" '),
-    /* premiere-ouverture.js : son site vient de passer en ligne */
-    ligne: () => petite("l", "Ton site<br>est en ligne", "Ta story est prête.", "Poster ma story", 'data-po="fete-x"', " sv-attend-sur") };
+    /* premiere-ouverture.js : son site vient de passer en ligne. Une seule annonce (Marie, 24/12 : « il y a 2 trucs, ça fait trop ») : plus de « Ta story est prête. » dessous */
+    ligne: () => petite("l", "Ton site<br>est en ligne", "", "Poster ma story", 'data-po="fete-x"', " sv-attend-sur") };
   function majCartes() { E.querySelectorAll(".vue.on .ts-c").forEach(c => { const v = prete(); if (!v) return bientot(); if (c._v === v) return; const neuf = !c._v; c._v = v;
       ["clair", "fonce", "nuit", "vif"].forEach(k => c.style.setProperty("--ts-" + k, v[k])); c.classList.toggle("ts-s", v.sombre); c.querySelector(".ts-f").style.backgroundImage = `url(${v.fondP})`;
       const z = c.querySelector(".ts-ch3"); if (z) z.innerHTML = v.charms.map(([u], i) => `<img src="${esc(u)}" alt="" draggable="false" class="ts-k${i}">`).join("");

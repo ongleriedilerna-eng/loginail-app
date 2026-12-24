@@ -153,7 +153,7 @@
   let memX = null;   /* le téléphone refuse de garder quelque chose : au moins jusqu'à la fermeture de l'appli */
   const litX = u => { if (memX && memX.u === u) return memX; try { const v = localStorage.getItem(KX) || ""; if (v[0] === "{") { const o = JSON.parse(v); return o.u === u ? o : null; } if (v && v.split("|")[0] === u) return { u, j: "", r: 0 }; } catch (e) {} return null; };   /* « compte|jour » : ce que la croix gardait avant le 24/12 */
   const noteX = o => { memX = o; try { localStorage.setItem(KX, JSON.stringify(o)); } catch (e) {} };
-  const montrable = () => { const u = S.user && S.user.id; if (!u || !(brouillonSeul() || enCours())) return false;
+  const montrable = () => { const u = S.user && S.user.id; if (!u || S.poFete || !(brouillonSeul() || enCours())) return false;   /* S.poFete : « Ton site est en ligne » est déjà là */
     try { if (window.__laSuite && window.__laSuite.quoi() === "tour") return false; } catch (e) {}   /* 24/12 (D502) : jamais deux grandes cartes ; « Tu veux un tour de l'appli ? » d'abord */ const n = new Date(), h = n.getHours(); let o = litX(u); if (!o) noteX(o = { u, j: jourX(n), r: 0 });
     return +n >= o.r && (o.j === jourX(n) || h >= SOIR || h < NUIT); };
   const range19 = () => { const n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate(), SOIR); if (t - n < 2 * 3600000) t.setDate(t.getDate() + 1); noteX({ u: S.user.id, j: "", r: +t }); };
