@@ -60,6 +60,11 @@ ${AG} .pap .pr:not(.v-une)>span>strong{order:-1;display:block;font:400 11.5px/1.
 ${AG} .pap .pr:not(.v-une)>b{order:0;display:block;line-height:1.1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${AG} .pap .pr:not(.v-une)>span>.v9-presta{order:1;display:block;font:400 12.5px/1.15 Jost,sans-serif!important;color:inherit!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${AG} .pap .pr.v-une>span>.v9-presta{display:none!important}
+/* 24/12 (Marie : « les trucs coupés, c'est pas normal ») : trop bas pour 3 lignes (environ 1 h 05 à 1 h 10) : l'heure et le nom sur la 1re ligne, la prestation dessous */
+${AG} .pap .pr.v-deux:not(.v-une){flex-flow:row wrap!important;align-content:center!important;align-items:baseline!important;gap:1px 8px!important;padding-top:0!important;padding-bottom:0!important}
+${AG} .pap .pr.v-deux:not(.v-une)>span>strong{flex:none;font-size:14px!important;line-height:1.2!important}
+${AG} .pap .pr.v-deux:not(.v-une)>b{flex:1 1 0;min-width:0;font-size:14px!important;line-height:1.2!important}
+${AG} .pap .pr.v-deux:not(.v-une)>span>.v9-presta{flex:0 0 100%;min-width:0;line-height:1.2!important}
 /* 12/12 (D279, Marie : choix 2 · petit globe) : un petit globe devant l'heure à la place de l'étiquette « en ligne » (Jour, 3 jours, Semaine) ;
    « en ligne » reste lu par VoiceOver ; le globe prend la couleur de l'appli */
 html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr em.en-ligne{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
