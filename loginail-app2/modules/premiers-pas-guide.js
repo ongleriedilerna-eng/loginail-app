@@ -106,7 +106,7 @@ html body #E .fc .ppf-l+.ppf-l{margin-top:2px}
 html body #E .fc .ppf-l.on{background:#EEF6FD}
 html body #E .fc .ppf-c{width:24px;height:24px;flex:none;border-radius:12px;box-shadow:inset 0 0 0 1.5px #C5CEDB;display:grid;place-items:center;color:transparent;transition:background .15s,box-shadow .15s}
 html body #E .fc .ppf-l.on .ppf-c{background:#1C2B4B;box-shadow:none;color:#fff}
-html body #E .fc .ppf-l b{flex:1;min-width:0;font:500 16px/1.25 Jost,sans-serif;color:#1C2B4B}
+html body #E .fc .ppf-l b{flex:1;min-width:0;font:500 16px/1.25 Jost,sans-serif;color:#1C2B4B;text-wrap:balance}
 html body #E .fc .ppf-du{appearance:none;-webkit-appearance:none;flex:none;height:34px;border:0;border-radius:10px;background:#F3F6FA;padding:0 8px;font:400 14px Jost,sans-serif;color:#5B6478;text-align:center;text-align-last:center;outline:none;cursor:pointer}
 html body #E .fc .ppf-l.on .ppf-du{background:#fff;color:#1C2B4B}
 html body #E .fc .ppf-px{all:unset;box-sizing:border-box;flex:none;width:52px;height:34px;border-radius:10px;background:#F3F6FA;padding:0 6px;text-align:right;font:400 15px Jost,sans-serif;color:#1C2B4B;-webkit-text-fill-color:#1C2B4B}
