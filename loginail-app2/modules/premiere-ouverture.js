@@ -263,7 +263,7 @@
       const montre = () => { if (!lg.isConnected) return; z.textContent = FONC[n]; z.classList.remove("out"); void z.offsetWidth; z.classList.add("in"); setTimeout(() => lg.classList.add("on"), PROV ? 650 : 900); };
       if (RM()) { lg.classList.add("on"); } else { setTimeout(montre, PROV ? 900 : 500); const tour = () => { if (!lg.isConnected) return; lg.classList.remove("on"); z.classList.remove("in"); z.classList.add("out"); setTimeout(() => { n = (n + 1) % FONC.length; montre(); setTimeout(tour, PROV ? 2900 : 2600); }, PROV ? 380 : 600); }; setTimeout(tour, PROV ? 3800 : 3100); } }
     E.classList.toggle("ouv-shop", (E1 === "shop" || E1 === "orbite") && TABLE);
-    if (k === "choix" && OA) motsOA();
+    if (k === "choix" && OA) { motsOA(); if (window.pinceauVernit) window.pinceauVernit($(".po-oa-ph", E)); }   /* 24/12 : le pinceau pose le vernis, puis scintille (pinceau-vernit.js) */
     if (k === "choix" && (E1 === "bracelet")) requestAnimationFrame(() => { const tw = $(".po-tw", E); if (!tw) return; const W = tw.clientWidth; let m = 1; tw.querySelectorAll("span").forEach(sp => { const r = document.createRange(); r.selectNodeContents(sp); const w = r.getBoundingClientRect().width; if (w > W) m = Math.min(m, W / w); }); if (m < 1) tw.style.fontSize = Math.floor(m * 100) + "%"; });   /* 29/11 : tous les mots à la même taille */
     E.classList.toggle("mc-glisse", E1 === "doux" && MC === "glisse"); E.classList.toggle("mc-ecrit", E1 === "doux" && MC === "ecrit"); E.classList.toggle("mc-un", E1 === "doux" && MC !== "glisse" && MC !== "d170"); E.classList.toggle("mc-d170", E1 === "doux" && MC === "d170"); E.classList.toggle("mc-lettres", E1 === "doux" && MC === "lettres"); E.classList.toggle("mc-plume", E1 === "doux" && MC === "plume");
     if (k === "choix" && E1 === "doux" && (MC === "lettres" || MC === "plume") && !RM()) { const S = [...E.querySelectorAll(".po-tw span")], M = S.map(x => x.textContent), z = S[0]; let i = 0;
@@ -302,7 +302,7 @@
     justeApresCompte: () => ["choix", "compte", "code"].includes(PO.ecran),   /* 15/12 : sans attendre (abonnement.js) */
     veutEnLigne: v => { try { if (v === false) localStorage.removeItem(EK); else return localStorage.getItem(EK) === "1"; } catch (e) {} return false; },
     brouillon: () => { if (!lis().fait) return null; try { const b = JSON.parse(localStorage.getItem("loginail-brouillon")); return b && b.nom ? b : null; } catch (e) { return null; } },
-    montre, lis,
+    montre, lis, cours: () => cours(),
   };
 
   /* 18/12 (D339) : « Ton planning », « Tes résas en ligne »… 23/12 (Marie : « ça va un petit peu trop vite ») : chaque mot reste 2,6 s bien posé (avant : 1,6 s), compté une fois l'ouverture finie. L'ancien mot SORT d'abord (220 ms, monte de 8 px et se floute),
@@ -498,12 +498,12 @@
          tout prêts, en grand, qu'on fait glisser ; tout l'écran prend la couleur du look de devant. Il remplace le site Dilerna « Ton salon » du 19/12
          et le petit téléphone du 21/12 (refusé : « là, c'est de la merde […] fais un truc de fou »). Textes de D391. Le look de devant (window.__siteLook)
          part avec elle dans la création : son site démarre habillé de ce look (crFini). Sans le fichier du défilé : le titre, la phrase et le bouton seuls. --- */
-  const ecranSD = () => { const P = SD.prestas(), hor = SD.hor(), DF = window.__siteDefile;
+  const ecranSD = () => { const co = cours(), P = SD.prestas(), hor = SD.hor(), DF = window.__siteDefile;
     if (DF) { Promise.resolve().then(DF.tot); requestAnimationFrame(DF.monte); setTimeout(DF.monte, 0); }   /* dès que l'écran est posé, donc avant sa 1re image (rien ne clignote, même redessiné au milieu d'une image) ; puis à l'image suivante ; le 3e appel : page cachée, où les images ne passent pas */
     return `<div class="po po-bienv po-dansvue sd-bienv${DF ? " sf" : ""}">${DF ? DF.fond() : ""}<div class="sd-titre"><h2 class="sd-h">Ton site va faire<br>des jalouses.</h2>
-      <p class="sd-p">${P.length && hor ? "Tes prestations et tes horaires sont déjà dedans." : P.length ? "Tes prestations sont déjà dedans." : "On le fait ensemble."}</p></div>
+      <p class="sd-p">${co ? "Tes réponses sont gardées, on reprend où tu en étais." : P.length && hor ? "Tes prestations et tes horaires sont déjà dedans." : P.length ? "Tes prestations sont déjà dedans." : "On le fait ensemble."}</p></div>
       ${DF ? DF.scene() : `<div class="sd-scene"></div>`}
-      <div class="po-bas"><button class="po-btn nacre" data-po="site-creer">Essayer mon site gratuitement</button><p class="st-sous">Prêt en 1 minute. Il reste en brouillon tant que tu ne le mets pas en ligne.</p></div></div>`; };
+      <div class="po-bas"><button class="po-btn nacre" data-po="site-creer">${co ? "Finir mon site" : "Essayer mon site gratuitement"}</button><p class="st-sous">Prêt en 1 minute. Il reste en brouillon tant que tu ne le mets pas en ligne.</p></div></div>`; };
 
   /* --- l'adresse : la rue (avec de vraies adresses proposées), puis code postal et ville à part (19/12 nuit, Marie : « on peut pas tout mettre sur une seule ligne ») --- */
   let SDadr = null, tSD;
@@ -545,13 +545,45 @@
   const crPhotos = (L, i) => { CR.toutes = L; CR.choisie = L[i] ? i : 0; CR.tete = L[CR.choisie] || ""; CR.poses = L.filter((_, k) => k !== CR.choisie); };
   const crPhDit = () => { const n = CR.toutes.length; return n > 1 ? "Touche ta préférée : elle s’affiche en grand sur ton site." : n ? "Elle s’affiche en grand sur ton site. Ajoutes-en d’autres !" : "Ajoute tes plus belles poses."; };
   const aDesHoraires = h => Array.isArray(h) && h.some(x => x && x.d && x.f);
-  const crDepart = () => {
-    CR.b = Object.assign({ source: "main", nom: "", prenom: "", rue: "", cp: "", ville: "", telephone: "", position: null, placeId: "", lienGoogle: "", horaires: null, note: null, nbAvis: 0, avis: [], photos: [], prestations: [] }, brouillon() || {});
+  /* ===== 24/12 (Marie : « même quand c'est pas enregistré […] il faut qu'il y ait marqué Tes clientes ne le voient pas encore et le site en ligne ; elle peut faire un retour,
+     ne pas finaliser son site parce qu'elle fait quelque chose ») : ELLE PART AVANT « J'AI FINI », SON SITE NE SE PERD PLUS.
+     1) Les questions sont finies (CR.fini) : son site est rangé dans son compte, en brouillon, dès qu'elle prend un look ou qu'elle sort (garde, sors). Appli coupée avant :
+        « fait » le range à la prochaine ouverture. L'Accueil et « Mon site » le montrent comme les autres (site-a-toi.js).
+     2) Elle s'arrête au milieu des questions : ses réponses restent dans le téléphone (cours) ; « Finir mon site » la remet à la même question. */
+  const KC = "loginail-po-cours", coursOublie = () => { try { localStorage.removeItem(KC); } catch (e) {} };
+  let coursTxt = "", coursObj = null;
+  const cours = () => { if (!S.user || S.site) return null; let x = ""; try { x = localStorage.getItem(KC) || ""; } catch (e) {} if (x !== coursTxt) { coursTxt = x; try { coursObj = JSON.parse(x || "null"); } catch (e) { coursObj = null; } }
+    return coursObj && coursObj.u === S.user.id && coursObj.b && coursObj.b.nom ? coursObj : null; };
+  const coursNote = () => { if (!S.pret || !S.user || S.site || CR.fini || !CR.b || PO.ecran !== "salon" || !PO.dansAppli) return; const e = ETS[CR.i], b = Object.assign({}, CR.b), v = (($("#cr-v", E) || {}).value || "").trim(); if (e.k === "nom" && v) b.nom = v; if (!b.nom) return;
+    b.photos = (CR.tete ? [CR.tete] : []).concat(CR.poses).map(url => ({ url, auteurs: [] })); b.regles = Object.assign({}, CR.reg); const o = { u: S.user.id, k: e.k, avis: CR.avis, devant: CR.devant || "", b };
+    try { localStorage.setItem(KC, JSON.stringify(o)); } catch (x) { b.photos = []; try { localStorage.setItem(KC, JSON.stringify(o)); } catch (y) {} } };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) coursNote(); }); addEventListener("pagehide", coursNote);
+  try { sb.auth.onAuthStateChange(e => { if (e === "SIGNED_OUT") coursOublie(); }); } catch (e) {}
+  /* ranger son site. gMien = le compte dont on a créé le site pendant cette création : on ne met à jour QUE celui-là (jamais un site fait sur un autre téléphone) */
+  let gFile = Promise.resolve(), gMien = "";
+  const garde = (b, fini) => { const u = S.user; if (!S.pret || !u) return Promise.resolve();
+    const p = gFile.then(async () => { if (!S.user || S.user.id !== u.id) return;
+      if (gMien !== u.id) { const { data: deja, error } = await sb.from("sites").select("slug").maybeSingle(); if (error) throw error; if (deja) return; await rangeBrouillonOublie(u, b, !fini); const { data: la } = await sb.from("sites").select("slug").maybeSingle(); if (!la) throw new Error("site pas rangé"); gMien = u.id; return; }
+      const d = Object.assign({}, b); delete d.univers; delete d.exempleFictif; delete d._charmsU; const m = { donnees: d, maj: new Date().toISOString() }; if (fini && window.__abo && window.__abo.gratuit && !window.__abo.gratuit()) m.en_ligne = true;   /* déjà abonnée : comme avant, en ligne quand elle a fini */
+      const { error } = await sb.from("sites").update(m).eq("pro_id", u.id); if (error) throw error;
+      await sb.from("profils").update({ site_style: b.style || 1, site_couleur: b.couleur || "noir", site_mode: b.mode || "jour" }).eq("id", u.id); });
+    gFile = p.catch(() => {}); return p; };
+  /* elle sort de la création : son site est là tout de suite, il finit de se ranger derrière */
+  async function sors() { const fini = CR.fini && S.pret && S.user && !S.site;
+    if (!fini) coursNote(); else if (PO.ecran === "salon") { const b = await crSite(); if (PO.ecran !== "salon") return; crRange(b); }
+    const b = fini ? brouillon() : null; CR.fini = false; PO.dansAppli = false; if (b && b.nom) S.site = { slug: "", en_ligne: false, donnees: b }; squelette(); rendu(); if (b && b.nom) finitDeRanger(b); }
+  let aRanger = null;
+  const finitDeRanger = async b => { aRanger = null; try { await garde(b); { const n = brouillon(); if (n && n.nom && JSON.stringify(n) !== JSON.stringify(b)) await garde(n); }   /* changé pendant qu'on rangeait */
+      oublie(); await chargeTout(); if (!E.querySelector(".po-cree,.po-look,.po-prep") && !E.classList.contains("fe")) rendu(); } catch (e) { console.error(e); aRanger = b; setTimeout(() => { if (aRanger === b && S.user) finitDeRanger(b); }, 8000); } };   /* pas d'internet : on réessaie toutes les 8 s, dès qu'il revient, et à la prochaine ouverture (« fait ») */
+  addEventListener("online", () => { if (aRanger && S.pret) finitDeRanger(aRanger); });
+  const crDepart = () => { const c = cours();
+    CR.b = Object.assign({ source: "main", nom: "", prenom: "", rue: "", cp: "", ville: "", telephone: "", position: null, placeId: "", lienGoogle: "", horaires: null, note: null, nbAvis: 0, avis: [], photos: [], prestations: [] }, (c ? JSON.parse(JSON.stringify(c.b)) : brouillon()) || {}); CR.fini = false;
     if (ESSAI && !CR.b.nom) Object.assign(CR.b, { nom: "Nails by " + (SD.prenom() || "Léa") });
     const ph = (CR.b.photos || []).map(p => p.url).filter(Boolean); { const L = CR.toutes, memes = L.length && L.length === ph.length && L.every(u => ph.includes(u)); crPhotos(memes ? L : ph.slice(0, 9), memes ? L.indexOf(ph[0]) : 0); }   /* elle revient : ses photos sont restées à leur place */
     ETS = ETS0.filter(e => (e.k !== "hor" || !aDesHoraires(CR.b.horaires)) && (!e.siManque || !SD.prestas().length));
     CR.hor = __horaires.etat(null, true); CR.horVu = false;   /* au départ : du mardi au samedi, 9 h – 19 h, comme les premiers pas */
-    CR.i = 0; CR.apY = null; CR.gv = null; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); CR.reg = Object.assign({}, REG0, CR.b.regles || {}); if (CR.reg.acompte) CR.reg = __reglesAcompte(CR.reg, true); };
+    CR.i = 0; CR.apY = null; CR.gv = null; CR.avis = CR.b.note ? "oui" : ""; CR.av = (CR.b.avantRdv || AVANT0).map(x => ({ x, on: true })); CR.reg = Object.assign({}, REG0, CR.b.regles || {}); if (CR.reg.acompte) CR.reg = __reglesAcompte(CR.reg, true);
+    if (c) { const n = ETS0.findIndex(e => e.k === c.k), i = ETS.findIndex(e => ETS0.indexOf(e) >= n); CR.i = i < 0 ? ETS.length - 1 : i; if (c.avis) CR.avis = c.avis; } };
   /* 19/12 nuit (Marie : « on devrait reprendre la photo Ton salon, comme ça elle change directement ») : pour le nom et la photo, l'aperçu est son vrai site,
      celui de Mon site (« Ton salon »), qui prend son nom et sa photo à mesure ; il ne bouge pas tout seul (&fixe) */
   /* 22/12 (D391) : + &look= : l'aperçu des 1res étapes s'habille du look qu'elle avait devant elle dans le défilé (le site le lit dans pret.html ; un site qui ne le connaît pas encore l'ignore) */
@@ -574,7 +606,7 @@
       const f = $("iframe", c), taille = () => { if (!c.isConnected) return; const k = c.clientWidth / 390; f.style.height = Math.round(c.clientHeight / k) + "px"; f.style.transform = `scale(${k})`; };
       CR.taille = taille; taille(); requestAnimationFrame(taille); f.addEventListener("load", () => { crVitDit(); setTimeout(() => { crVitDit(); c.classList.add("pret"); }, 350); }); }
     crVitDit(); }
-  function crVitDit() { if ($(".cr-mo", E)) return void crModele("nom"); const f = $(".cr-vit iframe", E); if (!f || !f.contentWindow) return;
+  function crVitDit() { if ($(".cr-mo", E)) { const k = AP[ETS[CR.i].k]; return void crModele(VUEM[k] ? k : "nom"); }   /* 24/12 : chaque étape garde SON cadrage ; avant, le clavier des avis remettait celui du nom, avec une bande blanche dessous */ const f = $(".cr-vit iframe", E); if (!f || !f.contentWindow) return;
     const v = ($("#cr-v", E) && ETS[CR.i].k === "nom" ? $("#cr-v", E).value : CR.b.nom) || "";
     try { f.contentWindow.postMessage({ loginailVitrine: { nom: v.trim(), photo: CR.tete || "" } }, "*"); } catch (e) {} }
   /* le reste : son mini-site ; les étapes d'un même bloc (infos pratiques ; acompte, retard, annulation, avant le rendez-vous) gardent la même place : rien ne ressaute */
@@ -827,12 +859,12 @@
      Avant : le look qui passait devant dans le défilé de « Mon site » (il avance tout seul) était posé sur son site sans rien lui dire.
      Maintenant : la création reste neutre, puis « Lequel te ressemble ? » (site-a-toi.js) : SON site dans chaque look, avec ou sans charms, ou tout simple. */
   async function crFini() { if (crFini.en) return; crFini.en = true; clearTimeout(crPrepare.t); let b; try { b = await crSite(); if (PO.ecran !== "salon" || !crRange(b)) return; } finally { crFini.en = false; } window.__svBr = null;
-    note({ salon: 1, zero: false, lien: "", erreur: "" }); if (!window.__siteMoi || !window.__siteMoi.choix) return montre("prepare");
+    coursOublie(); CR.fini = true; note(Object.assign({ salon: 1, zero: false, lien: "", erreur: "" }, S.pret ? { fait: 1, seul: 1 } : {})); if (!window.__siteMoi || !window.__siteMoi.choix) return montre("prepare");
     montre("look"); window.__siteMoi.choix({ ecran: $(".po-look", E), br: b, devant: crDevant(),
-      retour: () => montre("salon", -1), ferme: () => { PO.dansAppli = false; squelette(); rendu(); }, prend: crPrend }); }
+      retour: () => montre("salon", -1), ferme: sors, prend: crPrend }); }
   /* n = le look ("" = tout simple) ; couvre = son site, déjà en grand, qui reste devant pendant que Personnaliser arrive dessous (rien si l'image n'était pas prête) */
   async function crPrend(n, charms, couvre) { const b = brouillon() || CR.b; crLook(n); lookTable(); await crHabille(b); if (n && !charms) { b.stickers = []; b.lookPret = false; }
-    if (!crRange(b)) return; crImage.pris = { photos: photosDe(b) }; DESS.forEach(k => { crImage.pris[k] = b[k]; }); window.__choisirLook.surSite(n ? "pret:" + n : "sur", !charms); if (!couvre) return montre("prepare");
+    if (!crRange(b)) return; garde(b).catch(e => console.error(e)); crImage.pris = { photos: photosDe(b) }; DESS.forEach(k => { crImage.pris[k] = b[k]; }); window.__choisirLook.surSite(n ? "pret:" + n : "sur", !charms); if (!couvre) return montre("prepare");
     const P = $(".po-look", E); PO.ecran = "prepare"; const t = document.createElement("template"); t.innerHTML = H.prepare(); const pont = t.content.querySelector(".po-pont"); P.classList.remove("po-look"); P.classList.add("po-prep"); P.prepend(pont); couvre.classList.add("cr-attend"); }
   /* --- pendant que Personnaliser arrive (19/12 nuit, Marie : « il faut un effet différent, pour qu'elle sache qu'elle peut personnaliser son site à partir de maintenant ») :
          son site, au milieu ; il change de fond, de couleurs et d'écriture sous ses yeux, et le mot qui change s'allume dessous ; puis Personnaliser prend la place --- */
@@ -1399,17 +1431,17 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     else if (k === "voir" && LIBRE) { note({ voir: 1 }); entre(); }
     else if (k === "voir") { note({ voir: 1 }); S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran(); }   /* ancienne règle (?avant) : l’abonnement d’abord */
     else if (k === "pas-maintenant") { note({ voir: 0 }); montre(TABLE ? "salon" : "enchantee", -1); }
-    else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); crDepart(); crLook(""); CR.devant = window.__siteLook || ""; if (window.__siteMoi && window.__siteMoi.avance) window.__siteMoi.avance(CR.devant); const suite = window.__entreeSite && moLook() ? window.__entreeSite.avant(CR.devant) : null; montre("salon", suite ? 0 : 1); if (suite) suite(); }   /* 24/12 : le modèle de devant s'ouvre (essayer-entree.js) */   /* 19/12 soir (D346) : plus de lien à coller */
+    else if (k === "site-creer") { PO.dansAppli = true; gMien = ""; note({ erreur: "" }); crDepart(); crLook(""); { const c = cours(), DF = window.__siteDefile; CR.devant = c ? (S.onglet === "si" && DF && DF.choisi && DF.choisi()) || c.devant : window.__siteLook || ""; } if (window.__siteMoi && window.__siteMoi.avance) window.__siteMoi.avance(CR.devant); const suite = window.__entreeSite && moLook() && (!cours() || (S.onglet === "si" && !CR.i)) ? window.__entreeSite.avant(CR.devant) : null; montre("salon", suite ? 0 : 1); if (suite) suite(); }   /* 24/12 : le modèle de devant s'ouvre (essayer-entree.js) ; pas quand elle reprend au milieu */   /* 19/12 soir (D346) : plus de lien à coller */
     else if (k === "cr-ok") crOk(false);
     else if (k === "cr-tard") crOk(true);
-    else if (k === "cr-retour") { if (CR.gv != null && ETS[CR.i].k === "avis") { CR.gv = null; crRend(); } else if (CR.i > 0) { CR.i--; crRend(); } else { PO.dansAppli = false; squelette(); rendu(); } }
+    else if (k === "cr-retour") { if (CR.gv != null && ETS[CR.i].k === "avis") { CR.gv = null; crRend(); } else if (CR.i > 0) { CR.i--; crRend(); } else sors(); }
     else if (k === "cr-avis-oui") { if (CR.avis === "oui") return;   /* déjà choisi : le lien collé reste */
       CR.avis = "oui"; crRend(); if (!RM()) [...E.querySelectorAll('.cr-oui ~ .po-champ,.cr-oui ~ .cr-note,.po-cree [data-po="cr-ok"],.po-cree .cr-tard')].forEach(x => x.animate && x.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.23,1,.32,1)" })); }
     else if (k === "cr-avis-non") { CR.avis = "non"; crOk(true); }
     else if (k === "cr-av-plus") crAjoute();
     else if (k === "cr-dicter") { if (window.__ppGuide && window.__ppGuide.dicter) window.__ppGuide.dicter(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }); }
     else if (k === "cr-prestas") { if (window.__ppGuide && window.__ppGuide.prestations) window.__ppGuide.prestations(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }); }
-    else if (k === "retour-appli") { clearTimeout(crPrepare.t); crOublie(); PO.dansAppli = false; squelette(); rendu(); }
+    else if (k === "retour-appli") { clearTimeout(crPrepare.t); crOublie(); sors(); }
     else if (k === "coller") { const i = $("#po-l", E);
       try { const v = await navigator.clipboard.readText(); if (v && v.trim()) { i.value = v.trim(); i.dispatchEvent(new Event("input")); return; } } catch (e) {}
       i.focus(); $(".po-err", E).textContent = "Reste appuyée dans la case, puis touche « Coller »."; }
@@ -1433,20 +1465,20 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
   addEventListener("message", async m => {
     if (m.origin !== SITEO || !m.data || typeof m.data !== "object" || PO.ecran !== "prepare" || !E.querySelector(".po-pont")) return;
     if (m.data.loginail === "pret") { if (lis().salon) { const f = $(".po-pont iframe", E); if (f && f.contentWindow === m.source) f.contentWindow.postMessage({ loginail: "brouillon", br: brouillon() || {} }, SITEO); } return; }
-    if (m.data.loginail === "enregistre" && m.data.rien && lis().salon) { PO.dansAppli = false; squelette(); rendu(); return; }
+    if (m.data.loginail === "enregistre" && m.data.rien && lis().salon) return void sors();
     if (m.data.loginail === "po-erreur") { note({ erreur: String(m.data.erreur || "Ce lien n’a pas marché. Réessaie.") }); montre("lien", -1); return; }
     if (m.data.loginail !== "enregistre" || !m.data.br || typeof m.data.br !== "object") return;
     const s = lis(), b = Object.assign({}, m.data.br); if (s.prenom) { b.prenom = Maj(s.prenom); delete b.prenomDevine; }   /* son vrai prénom, pas celui deviné dans ses avis */
     if (crImage.pris) window.__lookNomme(b, crImage.pris.fond);
     try { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (e) { console.error(e); } finally { window.__pasSync = 0; }
-    note({ erreur: "", fait: 1 });
+    note({ erreur: "", fait: 1, seul: 0 }); CR.fini = false;
     if (S.pret) {   /* déjà abonnée (Mon site, sans site) : on range son site tout de suite */
       /* 22/12 (Marie, retour de Lylian : « on n'a pas d'effet waouh […] son site, il y est plus ») : son site ne quitte plus l'écran, il devient la grande carte (site-a-toi.js) ;
          on le range pendant qu'elle le regarde */
-      if (window.__siteMoi) return void window.__siteMoi.moment({ ecran: E.querySelector(".po-prep"), br: b, teinte: m.data.teinte, image: () => crImage(b), range: async () => { await rangeBrouillonOublie(S.user, b); oublie(); await chargeTout(); },
+      if (window.__siteMoi) return void window.__siteMoi.moment({ ecran: E.querySelector(".po-prep"), br: b, teinte: m.data.teinte, image: () => crImage(b), range: async () => { await garde(b, true); oublie(); await chargeTout(); },
         fini: x => { if (x) console.error(x); else { PO.dansAppli = false; S.onglet = "si"; } squelette(); rendu(); if (x) dit("Oups, ton site n’a pas pu se ranger. Réessaie."); } });
       E.querySelector(".po-prep").insertAdjacentHTML("beforeend", '<div class="po-range" role="status"><i></i>Je range ton site…</div>');
-      try { await rangeBrouillonOublie(S.user, b); oublie(); await chargeTout(); PO.dansAppli = false; S.onglet = "si"; squelette(); rendu(); dit("Ton site est prêt"); }
+      try { await garde(b, true); oublie(); await chargeTout(); PO.dansAppli = false; S.onglet = "si"; squelette(); rendu(); dit("Ton site est prêt"); }
       catch (x) { console.error(x); squelette(); rendu(); dit("Oups, ton site n’a pas pu se ranger. Réessaie."); }
       return; }
     if (LIBRE) return entre();   /* 28/11 (Marie) : son site est fait → directement son Accueil, sans payer (site en brouillon) */
@@ -1586,7 +1618,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
 
   /* ---------- l'Accueil : « Ton site est en ligne » ---------- */
   document.addEventListener("loginail-pret", () => {
-    const s = lis(); if (!S.user) return;
+    const s = lis(); if (!S.user) return; if (S.site) coursOublie();
     if (S.poMisEnLigne && S.site && S.site.slug) { S.poMisEnLigne = false; oublie(); S.poFete = lienDuSite(S.site); S.onglet = "acc"; rendu(); return; }
     if (!s.fait) { if (S.site || s.voir) oublie(); return; }
     oublie();
