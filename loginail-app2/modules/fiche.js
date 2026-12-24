@@ -298,7 +298,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
       const der = g.p[g.p.length - 1][0], p = h - der > 100 ? [] : g.p.filter(q => der - q[0] < 100), n = p.length, v = n > 1 ? (p[0][1] - p[n - 1][1]) / Math.max(1, p[n - 1][0] - p[0][0]) * 1000 : 0;
       if (g.ouv) { g.b.remove(); return elan(g.f, v); }
       if (!g.b.isConnected) return;
-      if (v > 600 && g.e > 12) { ouvreTire(g.b); g.b.remove(); return elan(g.f, v); }   /* un coup de pouce rapide suffit */
+      if (v > 450 && g.e > 12) { ouvreTire(g.b); g.b.remove(); return elan(g.f, v); }   /* un coup de pouce rapide suffit */
       if (g.e <= 0) return elan(g.f, v); revient(g.b, g.h, g.e); };
     /* au doigt : le bouton touché reste là, invisible, jusqu'au lâcher (ouvreSuite, « tenu ») : l'iPhone n'envoie la suite du geste qu'à l'endroit
        touché ; enlevé trop tôt, le défilement s'arrêterait net et le reste de l'appli ne saurait pas que le doigt s'est levé. On écoute aussi cet
