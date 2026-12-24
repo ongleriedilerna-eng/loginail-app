@@ -50,7 +50,7 @@ ${S}.sw-cache{opacity:0!important}   /* pas « visibility:hidden » : le bouton 
 .sw-g>em{position:absolute;border-radius:99px;opacity:0;box-shadow:0 7px 16px rgba(var(--sw-rgb),.2),0 0 1.5px rgba(0,0,0,.22)}   /* la lueur sous le verre */
 .sw-g>canvas{position:absolute;left:-14px;top:-8px;width:92px;height:44px}
 /* 24/12 : ceux dessinés à part : même rail, même rond plat, même couleur */
-${A}{flex:none!important;position:relative!important;width:64px!important;height:28px!important;padding:0!important;border:0!important;border-radius:99px!important;box-shadow:none!important;background:${OFF}!important;transition:background-color .25s ease!important;touch-action:pan-y}
+${A}{display:block!important;flex:none!important;position:relative!important;width:64px!important;height:28px!important;padding:0!important;border:0!important;border-radius:99px!important;box-shadow:none!important;background:${OFF}!important;transition:background-color .25s ease!important;touch-action:pan-y}
 ${A}::after{content:""!important;display:block!important;position:absolute!important;left:2px!important;top:2px!important;width:39px!important;height:24px!important;border-radius:99px!important;background:#fff!important;box-shadow:none!important;transform:none!important;transition:transform .3s cubic-bezier(.3,1.25,.5,1)!important}
 ${AON}{background:${ON}!important}
 ${AON}::after{transform:translateX(21px)!important}
