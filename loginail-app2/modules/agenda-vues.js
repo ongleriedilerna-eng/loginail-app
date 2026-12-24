@@ -782,11 +782,16 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     const U = [...col.querySelectorAll("u[data-m]")].map(u => [+u.dataset.m, u.getBoundingClientRect().top]);
     U.forEach(u => { if (u[1] <= y + 5) m = u[0]; });
     /* 22/12 (Marie : « ça m'affiche 18h au lieu de me proposer 17h30 ») : juste sous un rendez-vous, c'est l'heure où il finit (suite.js) */
-    if (U.length > 1 && window.__justeApres) { const f = window.__justeApres(U[0][0] + (y - U[0][1]) / (U[1][1] - U[0][1]) * 60, jour); if (f != null) return f; }
+    const t = U.length > 1 ? U[0][0] + (y - U[0][1]) / (U[1][1] - U[0][1]) * 60 : null;   /* l'heure exacte sous le doigt */
+    if (t != null && window.__justeApres) { const f = window.__justeApres(t, jour); if (f != null) return f; }
     /* 21/12 : un bloc « Fermé » (ou un verrou 🔒) ferme le site, pas l'heure : sinon toucher 12 h 30 d'un jour fermé proposait 23 h 59 */
-    S.rdv.filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), jour) && !(!r.cliente_id && /^(Fermé|🔒 Journée fermée|🔒 Complet)/.test(r.titre || "")))
+    const R = S.rdv.filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), jour) && !(!r.cliente_id && /^(Fermé|🔒 Journée fermée|🔒 Complet)/.test(r.titre || "")))
       .map(r => [min(new Date(r.debut)), memeJour(new Date(r.fin), jour) ? min(new Date(r.fin)) : 1440])
-      .sort((a, b) => a[0] - b[0]).forEach(([a, b]) => { if (a <= m && b > m && b < 1440) m = b; });
+      .sort((a, b) => a[0] - b[0]);
+    /* 24/12 (Marie : la pause, « au lieu de commencer en haut de la cliente, elle commence vers le bas ») : touché juste AU-DESSUS d'une cliente (les 5 px
+       de marge visaient déjà son heure), on reste au-dessus d'elle ; avant, la pause sautait sous la cliente */
+    if (t != null && R.some(([a, b]) => a <= m && b > m && t < a)) { const h = U.filter(u => u[0] <= t).pop(); if (h) m = h[0]; }
+    R.forEach(([a, b]) => { if (a <= m && b > m && b < 1440) m = b; });
     return m;
   }
 
