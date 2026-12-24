@@ -1,5 +1,5 @@
 /* ===== 22/11 (Marie : « si je suis sur l'agenda et que je glisse, que ça passe au jour d'après ») =====
-   Glisser dans les heures = jour d'après (vers la gauche) / jour d'avant (vers la droite). En haut, ça change toujours la semaine (suite.js).
+   Glisser dans les heures = jour d'après (vers la gauche) / jour d'avant (vers la droite). En haut, sur la bande des dates, ça change la semaine (même geste, plus bas : D.sem).
    La journée suit le doigt, la voisine est collée à côté, et on peut la rattraper en route.
    Chargé APRÈS vernis.js et gestes-2111.js : il se sert de leur dessin (échelle des heures = window.__agAjuste). */
 (function () {
@@ -60,16 +60,30 @@
     return { el, jour, lundi, rdv, autre };
   };
 
+  /* 24/12 (Marie : « Oui, corrige ») : LA BANDE DES DATES. Avant (suite.js), les dates glissaient mais la journée du dessous s'effaçait puis attendait
+     internet : écran vide si le réseau est lent, avec encore l'ancien jour écrit. Maintenant c'est le geste des heures, d'une semaine à la fois :
+     les dates ET la journée suivent le doigt, la semaine d'à côté est déjà collée, et elle est relue après (recharge()).
+     Les dates voisines sont celles du vrai dessin de la semaine voisine : rien ne saute à l'arrivée. */
+  const ECART_B = 22;
+  const colle = (bande, n, d) => {
+    const y = n.el.querySelector(".semaine"); if (!y) return;
+    const c = document.createElement("div"); c.className = "sem-v"; c.dataset.d = d; c.setAttribute("aria-hidden", "true"); c.innerHTML = y.innerHTML;
+    c.style.cssText = `position:absolute;top:0;bottom:0;width:100%;box-sizing:border-box;padding:inherit;left:calc(${d * 100}% + ${d * ECART_B}px);display:grid;grid-template-columns:repeat(7,1fr);gap:inherit;pointer-events:none`;
+    if (getComputedStyle(bande).position === "static") bande.style.position = "relative";
+    bande.appendChild(c);
+  };
+
   const demarre = () => {
     const p = D.vue.querySelector(".pap");
     /* sur ordinateur, le téléphone dessiné est réduit (zoom) : on compte le doigt à son échelle */
     D.ech = innerWidth >= 700 ? +getComputedStyle(document.documentElement).getPropertyValue("--z") || 1 : 1;
     D.on = true; D.corps = corps(D.vue); D.pas = p.offsetWidth + ECART;
+    if (D.sem) { D.bande = D.vue.querySelector(".semaine"); D.pasB = D.bande ? D.bande.offsetWidth + ECART_B : 0; }
   };
   const bouge = dx => {
     D.dx = dx; const d = dx < 0 ? 1 : -1;
-    if (!D.v[d]) D.v[d] = voisine(D.vue, d);
-    D.corps.forEach(x => deplace(x, dx));
+    if (!D.v[d]) { D.v[d] = voisine(D.vue, d, D.sem ? plusJours(S.jour, 7 * d) : null); if (D.bande) colle(D.bande, D.v[d], d); }
+    D.corps.forEach(x => deplace(x, dx)); if (D.bande) deplace(D.bande, dx);
     [1, -1].forEach(s => { const n = D.v[s]; if (!n) return; n.el.style.visibility = s === d ? "" : "hidden"; deplace(n.el, dx + s * D.pas); });
   };
 
@@ -81,17 +95,24 @@
     if (S.onglet !== "ag" || E.classList.contains("fe") || S.moisOuvert || !cible.closest) { attend(); return; }
     let v = E.querySelector(VUE); if (!v) return;
     let reste = 0;
-    if (pose) {
+    /* la bande des dates (et le mois écrit au-dessus) : une semaine à la fois */
+    let haut = cible.closest(".semaine,.nav-sem");
+    if (!haut && pose && pose.sem) { const b = v.querySelector(".semaine"), r = b && b.getBoundingClientRect(); if (r && y >= r.top && y <= r.bottom) haut = b; }   /* en route, le doigt tombe entre deux semaines : c'est bien la bande qu'elle reprend */
+    const sem = !!haut && v.contains(haut) && !!v.querySelector(":scope>.pap");
+    if (pose && sem) {   /* elle reprend pendant que ça finit de glisser : la semaine continue sous son doigt, un jour est posé tout de suite */
+      const p = v.querySelector(".pap"), la = pose.sem && p ? new DOMMatrix(getComputedStyle(p).transform).m41 : null, but = pose();
+      if (la != null) reste = la - but; v = E.querySelector(VUE); if (!v || !v.querySelector(".pap")) return;
+    } else if (pose) {
       const k = [...v.children].find(e => e.classList.contains("k")), p = v.querySelector(".pap");
       const bon = k && p && cible.closest('.vue[data-p="ag"]') && !cible.closest("button") && y >= k.getBoundingClientRect().top;
       if (!bon) { attend(); return; }
       const la = new DOMMatrix(getComputedStyle(p).transform).m41, but = pose();
       reste = la - but; v = E.querySelector(VUE); if (!v) return;
-    } else {
+    } else if (!sem) {
       const z = cible.closest(".pap,.k,.blanche");
-      if (!z || z.parentElement !== v || v.querySelector(".semaine.glisse")) return;
+      if (!z || z.parentElement !== v) return;
     }
-    D = { x0: x, x1: x, t0: quand, y, reste, vue: v, on: false, dx: 0, ech: 1, v: {}, pts: [[x, quand]] };
+    D = { x0: x, x1: x, t0: quand, y, reste, sem, vue: v, on: false, dx: 0, ech: 1, v: {}, pts: [[x, quand]] };
     if (reste) { demarre(); bouge(reste); }
     /* la journée touchée vient d'être redessinée : ses touchers n'arrivent plus à la page, on les écoute sur elle */
     if (!cible.isConnected) {
@@ -127,25 +148,38 @@
     const t = quand == null ? g.pts[g.pts.length - 1][1] : quand, pts = g.pts.filter(p => t - p[1] < 110), a = pts[0], b = pts[pts.length - 1];
     const vit = a && b && b[1] > a[1] ? (b[0] - a[0]) / g.ech / (b[1] - a[1]) : 0, doigt = (g.x1 - g.x0) / g.ech, d = doigt < 0 ? 1 : -1, loin = Math.abs(doigt);
     /* on décide sur le trajet du pouce, même si elle a rattrapé la journée en route : chaque coup de pouce = un jour */
-    const va = !annule && (loin > Math.min(72, g.pas * .22) ? vit * d < .3 : loin > 18 && (-vit * d > .4 || (vit * d <= 0 && t - g.t0 < 250)));   /* même coup rapide que la semaine */
-    if (va && !g.v[d]) { g.v[d] = voisine(g.vue, d); deplace(g.v[d].el, g.dx + d * g.pas); g.v[d].el.offsetWidth; }
+    let va = !annule && (loin > Math.min(72, g.pas * .22) ? vit * d < .3 : loin > 18 && (-vit * d > .4 || (vit * d <= 0 && t - g.t0 < 250)));   /* même coup rapide que la semaine */
+    if (g.sem && !annule && !va) va = loin > 45 ? vit * d < .3 : loin > 18 && t - g.t0 < 250 && vit * d <= 0;   /* la bande des dates : les mêmes petits coups qu'avant suffisent */
+    if (va && !g.v[d]) { g.v[d] = voisine(g.vue, d, g.sem ? plusJours(S.jour, 7 * d) : null); if (g.bande) colle(g.bande, g.v[d], d); deplace(g.v[d].el, g.dx + d * g.pas); g.v[d].el.offsetWidth; }
     if (va) [1, -1].forEach(s => { if (g.v[s]) g.v[s].el.style.visibility = ""; });
     /* 17/12 (vidéos de Marie : le rond restait sur l'ancien jour pendant toute l'arrivée du nouveau) : le rond passe au nouveau jour dès qu'elle lâche */
     if (va && g.v[d] && !g.v[d].autre) { const bs = [...g.vue.querySelectorAll(".semaine button[data-jour]")], c = bs.find(b => memeJour(new Date(b.dataset.jour), g.v[d].jour));
       if (c) { bs.forEach(b => b.classList.toggle("on", b === c)); } }
     const but = va ? -d * g.pas : 0, ms = calme.matches ? 1 : Math.max(150, Math.min(320, Math.abs(but - g.dx) / Math.max(Math.abs(vit), .9) * 2.4));
-    pars(g, d, va, but, ms, "cubic-bezier(.22,.8,.28,1)");
+    if (!g.sem) return pars(g, d, va, but, ms, "cubic-bezier(.22,.8,.28,1)");
+    /* une semaine d'un coup : la même arrivée douce que la flèche « Revenir à aujourd'hui », plus courte si le pouce va vite */
+    if (va) autresDates(g.vue, g.v[d].el, [".nav-sem"]);
+    pars(g, d, va, but, calme.matches ? 1 : va ? Math.max(240, Math.min(380, ms * 1.3)) : ms, "cubic-bezier(.32,.72,0,1)");
+  };
+  /* les dates (et le mois) d'une autre semaine arrivent dès maintenant, pas à la fin ; rien ne bouge si c'est déjà écrit pareil */
+  const autresDates = (vue, el, quoi) => {
+    for (const q of quoi) {
+      const x = vue.querySelector(q), y = el.querySelector(q); if (!x || !y || x.innerHTML === y.innerHTML) continue;
+      x.innerHTML = y.innerHTML; if (x.animate) x.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
+    }
   };
   /* la journée part vers sa place, puis le Planning est redessiné (glissé du doigt, ou flèche « Revenir à aujourd'hui ») */
   const pars = (g, d, va, but, ms, courbe) => {
     const trans = `transform ${ms}ms ${courbe}`;
     g.corps.forEach(x => deplace(x, but, trans));
+    if (g.bande) deplace(g.bande, va ? -d * g.pasB : 0, trans);
     [1, -1].forEach(s => { if (g.v[s]) deplace(g.v[s].el, but + s * g.pas, trans); });
     let minuteur;
     pose = (sansDessin, reste) => {
       clearTimeout(minuteur); pose = null; range();
       if (!va || reste) {
-        g.corps.forEach(x => { x.style.transition = ""; x.style.transform = ""; });
+        g.corps.concat(g.bande || []).forEach(x => { x.style.transition = ""; x.style.transform = ""; });
+        if (g.bande) g.bande.querySelectorAll(":scope>.sem-v").forEach(x => x.remove());
         const p = g.vue.querySelector(".pap"); if (p) S.papY = p.scrollTop;
         if (aRefaire && !sansDessin) rendu();
         return but;
@@ -159,11 +193,12 @@
       if (sansDessin) aRefaire = true;
       else {
         rendu();
-        if (autre && g.heure == null) E.querySelectorAll(`${VUE} .nav-sem,${VUE} .semaine`).forEach(x => x.classList.add(d > 0 ? "sa-d" : "sa-g"));
+        if (autre && g.heure == null && !g.sem) E.querySelectorAll(`${VUE} .nav-sem,${VUE} .semaine`).forEach(x => x.classList.add(d > 0 ? "sa-d" : "sa-g"));
       }
       if (autre) recharge();
       return but;
     };
+    pose.sem = !!g.sem;
     /* 17/12 (vidéos de Marie : la journée arrivait puis sautait) : on redessine quand le glissé est VRAIMENT fini (transitionend) ;
        sur l'iPhone il démarre parfois en retard. Le minuteur ne sert que de secours. */
     let attendu = false; const pose0 = pose, el0 = g.corps[0];
@@ -187,10 +222,7 @@
       g.heure = minuteHaut(pn);
     }
     if (!n.autre) vue.querySelectorAll(".semaine button[data-jour]").forEach(b => b.classList.toggle("on", memeJour(new Date(b.dataset.jour), jour)));
-    else for (const q of [".nav-sem", ".semaine"]) {   /* une autre semaine : ses dates (et son mois) arrivent dès l'appui, pas à la fin */
-      const x = vue.querySelector(q), y = n.el.querySelector(q); if (!x || !y || x.innerHTML === y.innerHTML) continue;
-      x.innerHTML = y.innerHTML; if (x.animate) x.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
-    }
+    else autresDates(vue, n.el, [".nav-sem", ".semaine"]);   /* une autre semaine : ses dates (et son mois) arrivent dès l'appui, pas à la fin */
     deplace(n.el, d * g.pas); n.el.offsetWidth;
     pars(g, d, true, -d * g.pas, calme.matches ? 1 : 380, "cubic-bezier(.32,.72,0,1)");
     return true;
