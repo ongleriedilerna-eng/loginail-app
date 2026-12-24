@@ -51,6 +51,8 @@
     const p = P; if (!p || e.pointerId !== p.id) return; P = null; clearTimeout(p.t);
     const fin = () => setTimeout(() => eteint(p), Math.max(0, MINI - (Date.now() - p.t0)));
     if (p.t0) return fin();
+    /* toucher très rapide : « appui » n'arrive qu'après le clic, donc après l'ouverture de la fenêtre. « appui-leve » part tout de suite (heure-visee.js : la case foncée du Planning) */
+    if (p.l[0] && p.l[0].isConnected) p.l[0].dispatchEvent(new CustomEvent("appui-leve", { bubbles: true, detail: p }));
     requestAnimationFrame(() => { if (P) return; allume(p); if (p.t0) fin(); });   /* après le clic : ce qui mesure le bouton le voit à sa vraie taille */
   }, { capture: true, passive: true });
   addEventListener("pointercancel", lache, { capture: true, passive: true });
