@@ -103,8 +103,12 @@
   let doigt = 0; const bouge = () => { doigt = Date.now(); };
   addEventListener("touchmove", bouge, { capture: true, passive: true }); addEventListener("touchend", bouge, { capture: true, passive: true });
   addEventListener("wheel", bouge, { capture: true, passive: true });
+  /* 24/12 (Marie : « jour, 3 jours, semaine, mois […] quand je glisse, ça fait changer la taille de la barre, petit, grand ») :
+     dans le Planning, la barre garde toujours sa taille, dans les 4 vues ; ailleurs (Accueil, Clientes…) elle rapetisse toujours en descendant */
+  const barreFixe = () => { const oui = typeof S !== "undefined" && S.onglet === "ag"; if (oui && E.classList.contains("bas-petit")) E.classList.remove("bas-petit"); return oui; };
   document.addEventListener("scroll", e => {
     const v = e.target; if (!v || !v.closest || !E.contains(v) || v.closest(".ong,.feuille,.voile")) return;
+    if (barreFixe()) { y0.set(v, v.scrollTop); return; }
     const y = v.scrollTop, d = y - (y0.get(v) || 0);
     if (Date.now() - doigt > 1500) { if (y < 30) E.classList.remove("bas-petit"); y0.set(v, y); return; }
     if (y > v.scrollHeight - v.clientHeight) return;   /* 09/12 : le rebond de l'iPhone en bas de la liste ne fait pas revenir la barre */
@@ -116,6 +120,7 @@
 
   let nav = null, g = null;
   const place = () => {
+    barreFixe();   /* arrivée dans le Planning sans toucher la barre (une carte de l'Accueil) */
     if (!nav || !g || nav.classList.contains("bd-leve")) return;   /* 02/12 : le doigt tient la bulle (barre-doigt.js) */
     const b = nav.querySelector("button.on"); if (!b) { g.style.opacity = "0"; return; }
     const l = b.offsetLeft + "px", w = b.offsetWidth + "px";
