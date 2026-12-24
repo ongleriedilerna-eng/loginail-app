@@ -107,12 +107,12 @@
   /* ---------- 23/11 (Marie, D109-D110) : deux familles, les « prestations » (poses, déposes, soins) et les « petits plus » ----------
      Rangé tout seul d'après le nom, la pro peut changer. Dans sites.donnees.prestations : famille "plus" ou "presta", emo, parOngle.
      Sans famille enregistrée (salons déjà en ligne) : la règle du nom. La même règle sert à l'appli et au site des clientes. */
-  const ART = /nail ?art|deco|strass|paillette|french|baby ?boomer|chrome|miroir|cat ?eye|oeil de chat|cass|effet|sticker|bijou|perle|foil|ombre|marbre|aquarelle|\b3 ?d\b|^allongement|forme|stiletto|amande|ballerine|aurora|glazed|donut|stamping|\bneon\b|renfort|builder/;
+  const ART = /nail ?art|deco|strass|paillette|french|baby ?boomer|chrome|miroir|cat ?eye|oeil de chat|cass|effet|sticker|bijou|perle|foil|ombre|marbre|aquarelle|\b3 ?d\b|^allongement|forme|stiletto|amande|ballerine|aurora|glazed|donut|stamping|\bneon\b|renfort|builder|free ?style/;
   /* une pose ou un soin reste une prestation, même avec « french » ou « effet » dans son nom (« Semi french », « Pose gel effet miroir ») */
   const BASE = /\bpose|gainage|semi|remplissage|capsule|chablon|manucure|pedicure|beaute des|soin|vernis|polygel|acryl|resine|extension|rallong|biab|entretien|retouche|retrait/;
   const estPlusNom = nom => { const n = plat(nom); return !!n && ART.test(n) && !BASE.test(n); };
   /* les petits plus « Déjà écrits pour toi » : [nom, émoticône, minutes, par ongle, mots reconnus] — validés par Marie le 23/11 */
-  const PRETS = [["Chrome", "🪞", 10, 0, /chrome|miroir/], ["Strass et bijoux", "💎", 5, 1, /strass|bijou|perle/], ["French", "🤍", 15, 0, /french/], ["Nail art", "🎨", 10, 1, /nail ?art|deco/],
+  const PRETS = [["Chrome", "🪞", 10, 0, /chrome|miroir/], ["Strass et bijoux", "💎", 5, 1, /strass|bijou|perle/], ["French", "🤍", 15, 0, /french/], ["Nail art", "🎨", 10, 1, /nail ?art|deco|free ?style/],
     ["Baby boomer", "🌸", 15, 0, /baby ?boomer/], ["Cat eyes", "🐈", 10, 0, /cat ?eye|oeil de chat/], ["Paillettes", "🌟", 5, 0, /paillette/], ["Ongle cassé", "🩹", 10, 1, /cass|reparation/],
     ["Sticker", "🦋", 5, 1, /sticker/], ["Foil", "🍂", 10, 0, /foil/], ["Ombré", "🌅", 15, 0, /ombre/], ["Marbré", "🤍", 15, 0, /marbre/], ["Aquarelle", "🖌", 15, 0, /aquarelle/],
     ["Gel 3D", "🌷", 15, 1, /\b3 ?d\b/], ["Effet velours", "🧸", 10, 0, /velours/], ["Effet sucre", "🍭", 10, 0, /sucre/], ["Allongement", "📏", 15, 0, /allongement/],
@@ -123,7 +123,9 @@
   const estPlus = p => !!p && (p.famille === "plus" || (p.famille !== "presta" && estPlusNom(p.nom)));
   const estDepose = p => { const n = plat(p && p.nom); return /depose|retrait/.test(n) && !/ repose/.test(n.replace("sans repose", "")); };
   const emo = p => (p && p.emo) || (pretDe(p && p.nom) || {}).emo || "💅";
-  const parOngle = p => !!p && (p.parOngle != null ? !!p.parOngle : /par ongle|\/ ?ongle/.test(plat(p.nom)) || !!(estPlusNom(p.nom) && (pretDe(p.nom) || {}).parOngle));
+  /* 25/12 (Marie : « nail art niveau 1, 2, 3, freestyle 1, 2, 3 ») : un niveau ou un freestyle = un prix pour toute la pose, pas par ongle (sauf si elle le coche) */
+  const ENTIER = /\bniv(eau)?\b|free ?style/;
+  const parOngle = p => !!p && (p.parOngle != null ? !!p.parOngle : /par ongle|\/ ?ongle/.test(plat(p.nom)) || !!(estPlusNom(p.nom) && !ENTIER.test(plat(p.nom)) && (pretDe(p.nom) || {}).parOngle));
   /* « Strass et bijoux ×3 » : le nom et le nombre d'ongles, dans le titre d'un rendez-vous */
   const morceaux = titre => String(titre || "").split(" + ").map(s => s.trim()).filter(Boolean).map(s => { const m = s.match(/^(.*?)\s*×\s*(\d+)$/); return m ? { nom: m[1], n: +m[2] } : { nom: s, n: 1 }; });
 
