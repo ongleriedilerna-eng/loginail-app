@@ -289,7 +289,10 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     const tx = texteDe(h1); if (pt.textContent !== tx) pt.textContent = tx;
     const s = v.scrollTop, hb = bande.offsetHeight;
     /* le verre : dès que le contenu passe dessous ; le petit titre : quand le bas du grand titre est passé sous la bande */
-    const verreOn = s > 4, basTitre = basDans(h1, v), titreOn = s > 0 && basTitre < hb - 4;
+    const basTitre = basDans(h1, v), titreOn = s > 0 && basTitre < hb - 4;
+    /* 25/12 (vidéo de Marie) : Mon site a sa photo jusqu'en haut de l'écran. Dès 5 px de défilement, la bande claire coupait la photo en deux et cachait
+       Voir et Partager. Sur la photo, comme l'iPhone : elle arrive avec le petit titre, quand « Mon site » est passé dessous. */
+    const surPhoto = k === "si" && !!v.querySelector(":scope>.v9-photo:not(.sans)"), verreOn = surPhoto ? titreOn : s > 4;
     bande.classList.toggle("gi-v", verreOn); bande.classList.toggle("gi-t", titreOn); vu(verreOn);
   }
   document.addEventListener("scroll", e => { const t = e.target; if (t && t.classList && t.classList.contains("vue") && t.classList.contains("on")) dessine(); }, true);
