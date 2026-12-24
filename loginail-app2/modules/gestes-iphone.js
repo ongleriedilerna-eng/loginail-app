@@ -141,7 +141,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     const part = x > W * 0.35 || (va > 500 && x > 8);   /* loin, ou un geste rapide */
     /* 24/12 (Marie : « quand je ferme Nouveau rendez-vous, le clavier il suit pas, il suit plus tard ») :
        le clavier part en même temps que la fenêtre, pas une fois qu'elle est sortie */
-    if (part) { const { f } = pieces(); if (f) { const a = document.activeElement; if (a && a !== document.body && f.contains(a) && a.blur) a.blur(); } }
+    if (part) { const { f } = pieces(); if (f) { const a = document.activeElement; if (a && a !== document.body && (f.contains(a) || (a.tabIndex === -1 && /^(INPUT|TEXTAREA)$/.test(a.tagName) && E.contains(a))) && a.blur) a.blur();   /* ou la case cachée qui tient le clavier pendant qu'elle arrive (nouveau-rdv.js, poseCurseur) */ } }
     if (RT && part && !RT.reste && doux.matches) return revenue();
     if (RT && part && !RT.reste) { R = ressort(x, W + 24, Math.max(va, 600), { amorti: 1, reponse: 0.3 }, x => { pose(x); if (x >= W && R) { R.stop(); R = null; revenue(); } }, () => { if (R) { R = null; revenue(); } }); return; }   /* 23/12 : sortie de l'écran = la liste est là tout de suite, on peut la toucher */
     if (RT) {   /* pas assez loin : elle revient ; ou elle a écrit quelque chose : elle revient et la question se pose */
