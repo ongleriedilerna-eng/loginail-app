@@ -339,9 +339,16 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
 #E .vis-vrai>.vz-dg2{transform:translate(var(--ex),calc(var(--ey) * -1))}
 #E .vis-vrai.vz-d1>.vz-dg{opacity:1}
 #E .vis-vrai.vz-d2>.vz-dg1{transform:translate(calc(var(--ex) * -.38),calc(var(--ey) * .38))}#E .vis-vrai.vz-d2>.vz-dg2{transform:translate(calc(var(--ex) * .38),calc(var(--ey) * -.38))}
+/* 24/12 : le vrai bouton dont on parle reste net, entouré ; le reste de la page s'éclaircit (jamais de noir, D217) */
+#E .vis-cible{position:absolute;z-index:8;box-sizing:border-box;pointer-events:none;opacity:0;box-shadow:0 0 0 3px var(--v-fonce,#1C2B4B),0 0 0 2000px rgba(238,243,248,.72);transition:left .42s cubic-bezier(.32,.72,0,1),top .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1),height .42s cubic-bezier(.32,.72,0,1),border-radius .42s,opacity .25s ease}
+#E .vis-cible.on{opacity:1}#E .vis-vrai.vz-part .vis-cible{opacity:0}
+#E .vis-vrai .vis-bulle{transition:opacity .28s cubic-bezier(.23,1,.32,1),transform .28s cubic-bezier(.23,1,.32,1),bottom .42s cubic-bezier(.32,.72,0,1)}
+#E .vis-vrai .vis-pts i.on{width:30px;background:linear-gradient(var(--v-fonce,#1C2B4B),var(--v-fonce,#1C2B4B)) 0/calc(var(--f,1)*100%) 100% no-repeat,color-mix(in srgb,var(--v-fonce,#1C2B4B) 26%,transparent)}
+@media (max-width:350px){#E .vis-vrai .vis-bulle.vis-bulle h2{font-size:19px;padding:0 34px}}
+html.tour-vrai #E [data-pp-carte],html.tour-vrai #E .dc-in{display:none!important}   /* une seule chose à la fois : ces cartes reviennent après le tour */
 html.tour-vrai .c1-bulle{display:none!important}   /* la bulle « couleur de ton appli » attend la fin du tour : une seule chose à la fois */
 @media (max-height:640px){#E .vis-vrai .vis-bulle{padding:12px 12px 10px}#E .vis-vrai .vis-bulle h2{font-size:21px}#E .vis-vrai .vis-bulle p{font-size:15px;margin-top:4px}}
-@media (prefers-reduced-motion:reduce){#E .vis-vrai .vis-bulle,#E .vis-queue,#E .vis-vrai>.vz-dg{transition:none}}
+@media (prefers-reduced-motion:reduce){#E .vis-vrai .vis-bulle,#E .vis-queue,#E .vis-cible,#E .vis-vrai>.vz-dg{transition:none}}
 /* Ton planning : deux doigts se rapprochent, la semaine devient le mois ; ils s'écartent, la semaine revient (comme le vrai geste, pincer-vues.js) */
 #E .vis [data-e="e-sem"]{position:relative;overflow:hidden;border-radius:18px}
 #E .vis [data-e="e-sem"] .av-g{transform-origin:50% 45%;transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .3s cubic-bezier(.23,1,.32,1)}
@@ -735,12 +742,23 @@ html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transpare
   }
 
   /* ---------- 22/12 : LE TOUR DANS SA VRAIE APPLI ---------- */
-  const ETV = [
-    ["acc", "Ta journée", "Qui arrive, ce que tu encaisses, et à quelle heure tu finis."],
+  /* 24/12 (Marie : « tu montres pas qu'elle peut aller dans mes notes, là où elle peut voir les réservations en ligne, qu'elle peut cliquer sur la journée d'aujourd'hui,
+     partager mes dispos, fidélité ») : sur chaque page, le tour montre aussi les vrais boutons. page · titre · phrase · le vrai bouton entouré (rien = toute la page) · f : dans la fiche d'une cliente */
+  const dans = (p, x) => E.querySelector(`.vue.on[data-p="${p}"] ${x}`), LIGNE = ".cli[data-cli]";
+  const TOUT = [
+    ["acc", "Ta journée", "Touche-la : ton planning du jour s’ouvre.", () => dans("acc", ".ap-carte[data-ap-jour]")],
+    ["acc", "Tes notes", "Une commande, une idée de pose : écris-la ici.", () => E.querySelector('[data-nt="ouvre"]')],
+    ["acc", "Tes réservations", "Une cliente réserve en ligne ? Tu le vois ici.", () => E.querySelector("[data-v-cloche]")],
     ["ag", "Ton planning", "Pince avec deux doigts : le jour, la semaine, le mois."],
-    ["cl", "Tes clientes", "Son métier, son chat, son café : tu te souviens de tout."],
+    ["ag", "Tes dispos", "Tes heures libres, prêtes à envoyer ou à mettre en story.", () => E.querySelector('.md-bas[data-md="ouvre"]')],
+    ["cl", "Tes clientes", "Touche un prénom : toute sa fiche s’ouvre.", () => dans("cl", LIGNE)],
+    ["cl", "Sa fiche", "Ses poses, son métier, son café : tu te souviens de tout.", () => E.querySelector('.feuille [data-fi="suite"]'), 1],
     ["si", "Ton site", "En-tête, fond, écriture, charms : il est à ton image."],
-    ["re", "Tes réglages", "Rappels, fidélité, caisse : c’est toi qui choisis."]].map(e => e.map(s => s.replace(/ ([:?!])/g, "\u00a0$1")));
+    ["re", "Tes réglages", "Rappels, caisse, couleurs : c’est toi qui choisis."],
+    ["re", "Ta carte de fidélité", "Allume-la : les visites se comptent toutes seules.", () => dans("re", '[data-v9f="fid"]')]].map(e => e.map(x => typeof x === "string" ? x.replace(/ ([:?!])/g, "\u00a0$1") : x));
+  let ETV = TOUT; const PG = ["acc", "ag", "cl", "si", "re"];
+  const ficheOuverte = () => E.classList.contains("fe") && !!E.querySelector('.feuille [data-fi]');
+  const fermeFiche = () => { const x = ficheOuverte() && E.querySelector('.feuille [data-a="fermer"]'); if (x) x.click(); return !!x; };
   const rondReel = p => E.querySelector(`:scope>nav.ong [data-go="${p}"]`);
   const vaSur = p => { if (S.onglet === p) return; const b = rondReel(p); if (b) b.click(); else { S.onglet = p; try { rendu(); } catch (e) {} } };   /* son vrai rond du bas, comme si elle le touchait */
   /* son Planning : la vue qu'elle avait avant qu'on lui montre le geste ; on la lui rend avant de quitter la page (le changement de vue prend un instant) */
@@ -750,14 +768,22 @@ html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transpare
     Promise.resolve(window.__agVue(M0)).then(ok => { if (!ok && n < 10) return setTimeout(() => rends(puis, n + 1), 180); M0 = null; puis && puis(); }, () => { M0 = null; puis && puis(); }); };
   function placeV() {
     if (!V || !V.vrai || V.n < 0) return;
-    const z = zoom(), O = V.o.getBoundingClientRect(), nv = E.querySelector(":scope>nav.ong"), bulle = q(".vis-bulle"), qu = q(".vis-queue"), b = rondReel(ETV[V.n][0]);
-    const nt = nv ? nv.getBoundingClientRect().top : O.bottom - 76 * z;
-    bulle.style.bottom = Math.round((O.bottom - nt) / z + 16) + "px";   /* toujours au même endroit : juste au-dessus de la barre du bas */
-    const B = bulle.getBoundingClientRect();
-    if (b && qu) { const r = b.getBoundingClientRect(); qu.style.transform = `translateX(${((r.left + r.width / 2 - B.left) / z).toFixed(1)}px) rotate(45deg)`; }   /* la pointe, sur le rond de la page */
+    const z = zoom(), O = V.o.getBoundingClientRect(), nv = E.querySelector(":scope>nav.ong"), bulle = q(".vis-bulle"), qu = q(".vis-queue"), an = q(".vis-cible"), [p, , , vise, fiche] = ETV[V.n];
+    const nt = O.top + (nv ? nv.offsetTop : V.o.offsetHeight - 76) * z, bh = bulle.offsetHeight * z;
+    let base = nt - 16 * z, pointe = rondReel(p);   /* la bulle, toujours au même endroit : juste au-dessus de la barre du bas */
+    let c = vise && S.onglet === p && !!fiche === ficheOuverte() ? vise() : null, r = c && c.getBoundingClientRect(); if (r && !r.width) c = r = null;
+    if (r && r.top >= nt - 130 * z) { base = Math.min(base, r.top - 20 * z); pointe = c; }   /* un bouton du bas : la bulle se pose au-dessus de lui et le montre du bout de sa pointe */
+    bulle.style.bottom = Math.round((O.bottom - base) / z) + "px";
+    const L = O.left + bulle.offsetLeft * z, W = bulle.offsetWidth * z;
+    if (pointe && qu) { const k = pointe.getBoundingClientRect(); qu.style.transform = `translateX(${(Math.max(26 * z, Math.min(W - 26 * z, k.left + k.width / 2 - L)) / z).toFixed(1)}px) rotate(45deg)`; }
+    an.classList.toggle("on", !!r);
+    if (r) { const rond = Math.abs(r.width - r.height) < 3, m = rond ? 5 : 4, ray = rond ? 999 : (parseFloat(getComputedStyle(c).borderTopLeftRadius) || 14) + m;
+      const pose = () => { an.style.left = ((r.left - O.left) / z - m).toFixed(1) + "px"; an.style.top = ((r.top - O.top) / z - m).toFixed(1) + "px"; an.style.width = (r.width / z + 2 * m).toFixed(1) + "px"; an.style.height = (r.height / z + 2 * m).toFixed(1) + "px"; an.style.borderRadius = Math.min(ray, (r.height / z + 2 * m) / 2) + "px"; };
+      if (V.sec !== p + !!fiche) { an.style.transition = "opacity .25s ease"; pose(); void an.offsetWidth; an.style.transition = ""; V.sec = p + !!fiche; } else pose(); }   /* sur la même page, l'anneau glisse d'un bouton à l'autre ; sur une autre page, il apparaît à sa place */
+    const B = { bottom: base };
     /* les deux doigts : au milieu de ce qu'elle voit de son planning, au-dessus de la bulle ; sur un petit écran ils s'écartent moins, ou pas de doigts du tout */
     const zn = E.querySelector('.vue.on[data-p="ag"] [data-av-z]');
-    if (zn) { const r = zn.getBoundingClientRect(), haut = Math.max(r.top, O.top) - 30 * z, bas = B.bottom - bulle.offsetHeight * z - 14 * z, place = (bas - haut) / z, ey = Math.min(58, place / 2 - 24);
+    if (zn) { const r = zn.getBoundingClientRect(), haut = Math.max(r.top, O.top) - 30 * z, bas = B.bottom - bh - 14 * z, place = (bas - haut) / z, ey = Math.min(58, place / 2 - 24);
       V.doigts = ey >= 34;
       qa(".vz-dg").forEach(d => { d.style.left = ((r.left + r.width / 2 - O.left) / z).toFixed(1) + "px"; d.style.top = (((haut + bas) / 2 - O.top) / z).toFixed(1) + "px";
         d.style.setProperty("--ey", Math.max(34, ey).toFixed(1) + "px"); d.style.setProperty("--ex", (Math.max(34, ey) * 62 / 58).toFixed(1) + "px"); }); }
@@ -774,20 +800,35 @@ html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transpare
       tard(3500, () => pose(true)); tard(3950, () => pres(!serre)); tard(4300, () => vue(m0)); tard(4950, () => pose(false));
       if (n < 1) tard(6500, () => tour(n + 1)); };
     tour(0); } };
+  /* amène la page à l'étape : le haut de la page, ou plus bas si le bouton montré est caché sous la bulle */
+  const cadre = (p, vise) => { const v = E.querySelector(`.vue.on[data-p="${p}"]`); if (!v) return; const c = vise && vise(); if (!c || !v.contains(c)) { if (v.scrollTop) v.scrollTo({ top: 0, behavior: RM() ? "auto" : "smooth" }); return; }
+    const z = zoom(), O = V.o.getBoundingClientRect(), r = c.getBoundingClientRect(), nv = E.querySelector(":scope>nav.ong"), libre = O.top + (nv ? nv.offsetTop : V.o.offsetHeight - 76) * z - q(".vis-bulle").offsetHeight * z - 44 * z;
+    if (r.bottom > libre || r.top < O.top + 60 * z) v.scrollTo({ top: Math.max(0, v.scrollTop + (r.top + r.height / 2 - (O.top + (libre - O.top) * .62)) / z), behavior: RM() ? "auto" : "smooth" }); };
   function etapeV(i) {
     if (!V) return; V.mins.forEach(clearTimeout); V.mins = []; V.o.classList.remove("vz-d1", "vz-d2");
-    V.n = i; const [p, t, tx] = ETV[i], b = q(".vis-bulle");
+    const avant = V.n < 0 ? null : ETV[V.n]; V.n = i; const [p, t, tx, vise, fiche] = ETV[i], b = q(".vis-bulle"), meme = avant && avant[0] === p && !fiche && !avant[4];
     b.querySelector("h2").textContent = t; b.querySelector("p").textContent = tx; b.classList.remove("vz-entre"); void b.offsetWidth; b.classList.add("vz-entre");
-    qa(".vis-pts i").forEach((d, k) => d.classList.toggle("on", k === i)); q(".vis-suiv").textContent = i === ETV.length - 1 ? "Terminer" : "Suivant";
-    placeV();   /* la pointe part tout de suite vers le rond suivant, pendant que la page change */
-    /* la bulle répond d'abord (ses mots changent, la pointe glisse) ; sa page s'ouvre un instant après : « Mon site » met un moment à se dessiner, la pointe ne doit pas l'attendre */
-    rends(() => { if (!V || V.n !== i) return; tard(40, () => { vaSur(p); placeV(); }); tard(140, placeV); tard(480, placeV); if (JV[p]) tard(620, () => JV[p]()); });
+    /* 5 points, un par page ; celui de la page se remplit au fil de ses boutons */
+    const ici = ETV.filter(e => e[0] === p), pg = PG.indexOf(p); qa(".vis-pts i").forEach((d, k) => { d.classList.toggle("on", k === pg); d.style.setProperty("--f", k === pg ? (ici.indexOf(ETV[i]) + 1) / ici.length : 0); });
+    q(".vis-suiv").textContent = i === ETV.length - 1 ? "Terminer" : "Suivant";
+    if (!meme) q(".vis-cible").classList.remove("on");
+    if (!meme && !fiche) placeV();   /* la pointe part tout de suite vers le rond suivant, pendant que la page change */
+    /* la bulle répond d'abord ; sa page s'ouvre un instant après : « Mon site » met un moment à se dessiner, la pointe ne doit pas l'attendre */
+    const suis = d => d.forEach(ms => tard(ms, placeV));
+    rends(() => { if (!V || V.n !== i) return; const ferm = !fiche && fermeFiche() ? 380 : 0;
+      tard(ferm + 40, () => { vaSur(p);
+        if (fiche) { if (!ficheOuverte()) { const l = dans("cl", LIGNE); if (l) l.click(); } tard(740, () => { const f = E.querySelector(".feuille"), c = vise(); if (!f || !c) return; const O = V.o.getBoundingClientRect(), k = (c.getBoundingClientRect().bottom - O.bottom) / zoom() + 14;   /* petit iPhone : le bouton est plus bas dans la fiche, on l'amène en bas de l'écran */
+            if (k > 0) f.scrollTo({ top: f.scrollTop + k, behavior: RM() ? "auto" : "smooth" }); }); return suis([420, 720, 780, 1000, 1250]); }
+        cadre(p, vise); suis(meme ? [0, 180, 420, 700] : [140, 480, 800]); });
+      if (JV[p] && !vise) tard(ferm + 620, () => JV[p]()); });
   }
   function ouvreV(depart) {
     const o = document.createElement("div"); o.className = "vis vis-vrai vz-sans"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Le tour de l’appli");
-    o.innerHTML = `<div class="vis-capte" role="button" aria-label="Suite"></div><b class="vz-dg vz-dg1"></b><b class="vz-dg vz-dg2"></b>
+    o.innerHTML = `<div class="vis-capte" role="button" aria-label="Suite"></div><i class="vis-cible" aria-hidden="true"></i><b class="vz-dg vz-dg1"></b><b class="vz-dg vz-dg2"></b>
 <div class="vis-bulle" aria-live="polite"><button class="vis-x" type="button" aria-label="Fermer le tour"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2></h2><p></p>
-<div class="vis-bas"><span class="vis-pts" aria-hidden="true">${"<i></i>".repeat(ETV.length)}</span><button class="vis-suiv" type="button">Suivant</button></div><i class="vis-queue" aria-hidden="true"></i></div>`;
+<div class="vis-bas"><span class="vis-pts" aria-hidden="true">${"<i></i>".repeat(PG.length)}</span><button class="vis-suiv" type="button">Suivant</button></div><i class="vis-queue" aria-hidden="true"></i></div>`;
+    ETV = TOUT.filter(e => (!e[4] && e[1] !== "Tes clientes") || (S.clientes || []).length).concat([]);   /* aucune cliente : pas de fiche à ouvrir */
+    if (!(S.clientes || []).length) ETV.splice(ETV.findIndex(e => e[0] === "si"), 0, ["cl", "Tes clientes", "Son métier, son chat, son café\u00a0: tu te souviens de tout."]);
     E.appendChild(o); V = { o, n: -1, vrai: true, cible: null, mins: [], boucle: 0 }; E.classList.remove("bas-petit"); document.documentElement.classList.add("tour-vrai");
     try { rendu(); } catch (e) {}   /* son Accueil, sans la carte qui proposait le tour */
     const suite = () => { if (!V || V.n < 0) return; V.n < ETV.length - 1 ? etapeV(V.n + 1) : ferme(true); };
@@ -820,7 +861,7 @@ html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transpare
   }
   function ferme(auBout) {
     if (!V) return; const o = V.o, vrai = V.vrai; if (auBout === true) noteTour(); V.mins.forEach(clearTimeout); clearTimeout(V.boucle); removeEventListener("resize", place); removeEventListener("resize", placeV); V = null;
-    o.classList.remove("vz-d1", "vz-d2"); document.documentElement.classList.remove("tour-vrai");
+    o.classList.remove("vz-d1", "vz-d2"); document.documentElement.classList.remove("tour-vrai"); if (vrai) fermeFiche();
     const fin = () => o.remove();
     if (RM()) fin(); else { o.classList.add("vz-part"); setTimeout(fin, 300); }
     const apres = () => { S.onglet = "acc"; try { rendu(); } catch (e) {}
