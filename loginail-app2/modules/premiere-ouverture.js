@@ -448,7 +448,10 @@
     return [A.toilettes === true ? ["toilettes", "Toilettes sur place"] : A.toilettes === false ? ["toilettes", "Pas de toilettes sur place"] : 0, on("pk:gratuit") ? ["pk", "Parking gratuit"] : on("pk:payant") ? ["pk", "Parking payant à proximité"] : on("pk:aucun") ? ["pk", "Pas de parking à proximité"] : 0,
       on("fauteuil") ? ["fauteuil", "Entrée accessible en fauteuil roulant"] : (A.accessibilite || {}).wheelchairAccessibleEntrance === false ? ["fauteuil", "Entrée non accessible en fauteuil roulant"] : 0, t ? ["pa", Maj(t)] : 0, on("enfants") ? ["enfants", "Enfants bienvenus"] : 0, on("animaux") ? ["animaux", "Animaux bienvenus"] : 0]
       .filter(Boolean).concat(savPlus(b).map(x => ["+" + x, x])); };
-  const SAVMAX = 9;   /* + les règles = 10 lignes au plus sur sa page (09/12) */
+  /* 24/12 (Marie : « ta page est pleine, enlève une ligne […] si elle a beaucoup de trucs à écrire, comment on fait ? ») : elle touche et écrit tout ce qu'elle veut
+     (20 phrases à elle au plus) ; son site montre les 10 premières lignes, puis « Voir les X autres » (designs-site.js, SAV_VUES : mêmes nombres) */
+  const SAVPLUS = 20, SAVVUES = 10;
+  const savNote = () => { const z = $(".sav-note", E), n = savLignes(CR.b).length; if (!z) return; z.hidden = n <= SAVVUES + 2; z.textContent = z.hidden ? "" : `Ta page montre les ${SAVVUES} premières lignes. Les autres s’ouvrent avec « Voir les ${n - SAVVUES} autres ».`; };
   const savMini = (b, r, neuf) => { const n = (v, d) => (String(v || "").match(/\d+/) || [d])[0], u = /%/.test(r.montant) ? "%" : "€", c = (x, y, t) => `<span><b>${x}<i>${y}</i></b>${t}</span>`;
     const fin = !r.acompte && r.protege === "garantie" ? `${esc(r.garantie || "50 %")}${/€/.test(r.garantie || "") ? "" : " du prix"}` : /\d/.test(r.frais || "") ? `${esc(r.frais)} de frais` : r.acompte ? "acompte gardé" : "";
     return `<small>Bon à savoir</small><div class="sp-rg">${r.acompte ? c(n(r.montant, 15), u, "d’acompte") : c(0, "€", "en réservant")}${c(n(r.annulation, 48), "h", "avant, annulation gratuite")}${c(n(r.retard, 10), "min", "de retard maximum")}</div>${fin ? `<p class="sp-rgp">Annulation tardive ou absence : ${fin}.</p>` : ""}`
@@ -456,8 +459,8 @@
   const savPuce = (id, t) => `<button type="button" class="${savEst(CR.b, id) ? "on" : ""}" aria-pressed="${savEst(CR.b, id)}" data-sav="${esc(id)}">${esc(t || id.slice(1))}</button>`;
   const savHtml = () => { const tout = SAV.flatMap(g => g[1].map(x => x[0])), elle = savPlus(CR.b).map(x => "+" + x).filter(x => !tout.includes(x));
     return `<div class="sav">${SAV.map(([t, L], i) => `<div class="cr-gr"><span class="cr-lab">${t}</span><div class="cr-ch">${L.map(x => savPuce(...x)).join("")}${i === 2 ? elle.map(x => savPuce(x)).join("") : ""}</div></div>`).join("")}
-      <div class="po-champ cr-champ sav-n"><input id="sav-n" placeholder="Écrire autre chose" maxlength="90" autocomplete="off" enterkeyhint="done" aria-label="Écrire autre chose"><button type="button" data-savok aria-label="Ajouter"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button></div></div>`; };
-  const savVoit = neuf => { const z = $('.cr-ap [data-k="regles"]', E); if (z) z.innerHTML = savMini(CR.b, CR.reg, neuf); savCale(); };
+      <div class="po-champ cr-champ sav-n"><input id="sav-n" placeholder="Écrire autre chose" maxlength="90" autocomplete="off" enterkeyhint="done" aria-label="Écrire autre chose"><button type="button" data-savok aria-label="Ajouter"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button></div><p class="cr-note sav-note" hidden></p></div>`; };
+  const savVoit = neuf => { const z = $('.cr-ap [data-k="regles"]', E); if (z) z.innerHTML = savMini(CR.b, CR.reg, neuf); savCale(); savNote(); };
   /* le petit site descend juste ce qu'il faut pour que la ligne ajoutée se voie */
   const savCale = () => { const ap = $(".cr-ap", E), s = ap && $('[data-k="regles"]', ap), inn = ap && $(".sp-in", ap); if (!s || !inn || ETS[CR.i].k !== "savoir") return;
     const y = Math.max(0, s.offsetTop - 14, s.offsetTop + s.offsetHeight - ap.clientHeight + 10); CR.apY = y; inn.style.transform = `translateY(${-y}px)`; };
@@ -468,15 +471,16 @@
       A.paiement = p.length ? { acceptsCreditCards: a("carte"), acceptsDebitCards: a("carte"), acceptsNfc: a("nfc"), acceptsCash: a("especes"), acceptsChecks: a("cheque"), acceptsTransfer: a("virement"), acceptsPaypal: a("paypal"), acceptsCashOnly: p.length === 1 && a("especes") } : {}; }
     else if (id === "fauteuil") { A.accessibilite = Object.assign({}, A.accessibilite || {}); if (on) A.accessibilite.wheelchairAccessibleEntrance = true; else delete A.accessibilite.wheelchairAccessibleEntrance; }
     else if (on) A[id] = true; else delete A[id]; };
-  const savPlein = id => { const g = id.split(":")[0], deja = savLignes(CR.b); return !(id[0] !== "+" && deja.some(x => x[0] === g)) && (deja.length >= SAVMAX || (id[0] === "+" && savPlus(CR.b).length >= 6)); };
+  const savPlein = id => id[0] === "+" && savPlus(CR.b).length >= SAVPLUS;
+  const SAVTROP = `Tu as déjà ${SAVPLUS} phrases à toi : enlève-en une pour en ajouter une autre.`;
   const savDit = t => { const z = $(".po-err", E); if (z) z.textContent = t || ""; };
   const savAjoute = () => { const i = $("#sav-n", E); if (!i) return true; const t = Maj(i.value.replace(/\s+/g, " ")); if (!t) return true; const id = "+" + t;
-    if (!savEst(CR.b, id)) { if (savPlein(id)) { savDit("Ta page est pleine : enlève une ligne pour en ajouter une autre."); return false; } savPose(id, true); }
+    if (!savEst(CR.b, id)) { if (savPlein(id)) { savDit(SAVTROP); return false; } savPose(id, true); }
     i.value = ""; const ch = [...E.querySelectorAll("[data-sav]")].find(x => x.dataset.sav === id); if (ch) { ch.classList.add("on"); ch.setAttribute("aria-pressed", "true"); } else $(".sav .cr-gr:nth-of-type(3) .cr-ch", E).insertAdjacentHTML("beforeend", savPuce(id));
     savDit(); savVoit(id); return true; };
   E.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-sav],[data-savok]"); if (!t || !CR.b) return;
     if ("savok" in t.dataset) { const i = $("#sav-n", E); if (!i.value.trim()) return i.focus(); if (savAjoute()) i.blur(); return; }
-    const id = t.dataset.sav, on = !savEst(CR.b, id); if (on && savPlein(id)) return savDit("Ta page est pleine : enlève une ligne pour en ajouter une autre.");
+    const id = t.dataset.sav, on = !savEst(CR.b, id); if (on && savPlein(id)) return savDit(SAVTROP);
     savPose(id, on); savDit(); E.querySelectorAll("[data-sav]").forEach(x => { const o = savEst(CR.b, x.dataset.sav); x.classList.toggle("on", o); x.setAttribute("aria-pressed", o); }); savVoit(on ? (id[0] === "+" ? id : id.split(":")[0]) : ""); });
   E.addEventListener("keydown", ev => { if (ev.target.id === "sav-n" && ev.key === "Enter") { ev.preventDefault(); if (savAjoute()) ev.target.blur(); } });
   const mini = (b, o) => { o = o || {}; const P = SD.prestas(), hor = SD.hor(o.hor || b.horaires), L = (P.length ? P : [{ nom: "Pose gel", prix: 55 }, { nom: "Remplissage", prix: 45 }, { nom: "Semi-permanent mains", prix: 30 }]).slice(0, 4);
@@ -594,7 +598,7 @@
   async function sors() { const fini = CR.fini && S.pret && S.user && !S.site;
     if (!fini) coursNote(); else if (PO.ecran === "salon") { const b = await crSite(); if (CR.avant) { await crHabille(b); if (!(CR.avant.stickers || []).length) { b.stickers = []; b.lookPret = false; } } if (PO.ecran !== "salon") return; crRange(b); }
     else if (CR.avant) crRange(CR.avant); CR.avant = null;
-    const b = fini ? brouillon() : null; CR.fini = false; PO.dansAppli = false; if (b && b.nom) S.site = { slug: "", en_ligne: false, donnees: b }; squelette(); rendu(); if (b && b.nom) finitDeRanger(b); }
+    const b = fini ? brouillon() : null; CR.fini = false; PO.dansAppli = false; ouvertNote(); if (b && b.nom) S.site = { slug: "", en_ligne: false, donnees: b }; squelette(); rendu(); if (b && b.nom) finitDeRanger(b); }
   let aRanger = null;
   const finitDeRanger = async b => { aRanger = null; try { await garde(b); { const n = brouillon(); if (n && n.nom && JSON.stringify(n) !== JSON.stringify(b)) await garde(n); }   /* changé pendant qu'on rangeait */
       oublie(); await chargeTout(); if (!E.querySelector(".po-cree,.po-look,.po-prep") && !E.classList.contains("fe")) rendu(); } catch (e) { console.error(e); aRanger = b; setTimeout(() => { if (aRanger === b && S.user) finitDeRanger(b); }, 8000); } };   /* pas d'internet : on réessaie toutes les 8 s, dès qu'il revient, et à la prochaine ouverture (« fait ») */
@@ -769,7 +773,7 @@
        La même étape redessinée (« Oui, j'en ai », une photo ajoutée ou enlevée, une phrase en plus…) reste immobile. */
     const neuf = q.dataset.k !== e.k; q.innerHTML = h; q.classList.remove("cr-in"); if (neuf) { q.dataset.k = e.k; crHaut(q); void q.offsetWidth; q.classList.add("cr-in"); }
     const tp = neuf && (CR.tape || {})[e.k]; if (tp) CASES.forEach(id => { const x = $("#" + id, E); if (x && tp[id]) x.value = tp[id]; });   /* ce qu'elle avait commencé à écrire ; une case laissée vide n'efface pas ce que Google a rempli */
-    if (neuf || e.k !== "avis") crApercu(AP[e.k]);   /* « Oui, j'en ai » ne change rien à son site : il n'est pas refabriqué */ if (e.k === "savoir") savCale();
+    if (neuf || e.k !== "avis") crApercu(AP[e.k]);   /* « Oui, j'en ai » ne change rien à son site : il n'est pas refabriqué */ if (e.k === "savoir") { savCale(); savNote(); }
     if (tp && (e.k === "adr" || e.k === "contact")) ["cr-ville", "cr-tel", "cr-ig"].forEach(id => { const x = $("#" + id, E); if (x) x.dispatchEvent(new Event("input", { bubbles: true })); });   /* et sur son petit site */
     const f = $("#cr-f", E); if (f) f.onchange = crPhoto; const fm = $("#cr-fm", E); if (fm) fm.onchange = crPoses;
     const v = $("#cr-gv", E) || $("#cr-v", E) || $("#po-sa", E) || $("#cr-tel", E); if (v && !matchMedia("(hover:none)").matches) setTimeout(() => v.focus(), 60); }
@@ -846,7 +850,7 @@
   /* 22/12 (D391) : le look qu'elle avait devant elle dans le défilé de « Mon site » : son site démarre habillé de ce look. Le design de chaque look
      (les mêmes clés que ses looks enregistrés : en-tête, fond, couleurs, écriture, charms et leurs places) est dans looks-grand/designs.json,
      fabriqué par outils/essais/looks-designs.py à partir du vrai Personnaliser. Rien ne bloque la création : fichier absent ou look inconnu = comme avant. */
-  const LOOK_D = "loginail-app2/looks-grand/designs.json?v=17"; let lookT = null;
+  const LOOK_D = "loginail-app2/looks-grand/designs.json?v=18"; let lookT = null;
   const lookTable = () => lookT || (lookT = fetch(LOOK_D).then(r => r.ok ? r.json() : null).catch(() => null).then(T => { lookTable.T = T; return T; }));
   function crLook(n) { CR.look = typeof n === "string" ? n : ""; if (CR.look) lookTable(); }
   async function crHabille(b) { if (!CR.look) return;
@@ -890,11 +894,28 @@
   async function crFini(dou) { if (crFini.en) return; crFini.en = true; clearTimeout(crPrepare.t); let b; try { CR.avant = dou ? brouillon() : null; b = await crSite(); if ((!dou && PO.ecran !== "salon") || !crRange(b)) return dou ? sors() : undefined; } finally { crFini.en = false; } window.__svBr = null;
     coursOublie(); CR.fini = true; note(Object.assign({ salon: 1, zero: false, lien: "", erreur: "" }, S.pret ? { fait: 1, seul: 1 } : {})); if (!window.__siteMoi || !window.__siteMoi.choix) return montre("prepare");
     montre("look", dou ? -1 : undefined); window.__siteMoi.choix({ ecran: $(".po-look", E), br: b, devant: dou && CR.look || crDevant(),
-      retour: () => montre("salon", -1), ferme: sors, prend: crPrend }); }
+      retour: () => { montre("salon", -1); ouvertNote(); }, ferme: sors, prend: crPrend }); ouvertNote(); }
+  /* ===== 24/12 (vidéo de Marie, appli iPhone : « Partir de zéro » l'a renvoyée sur l'Accueil) : L'IPHONE A COUPÉ LA PAGE PENDANT QU'ELLE CRÉE SON SITE → ELLE Y REVIENT.
+     Quand la page est trop lourde, l'iPhone la coupe et l'appli repart de son logo. Un petit mot dans le téléphone dit « Lequel te ressemble ? ou Personnaliser est ouvert, sous ses yeux ».
+     Il est retiré dès qu'elle en sort, ou qu'elle quitte l'appli (document caché) : s'il est là au démarrage, c'est que la page a été coupée. Une seule reprise si ça recoupe dans les 2 minutes
+     (jamais de boucle) : l'Accueil, avec son site rangé, comme avant. */
+  const KO = "loginail-po-ouvert"; let repris = null, nRepris = 0, voileR = null;
+  const ouvertNote = () => { try { const la = S.pret && S.user && PO.dansAppli && CR.fini && !document.hidden && E.querySelector(".po-look,.po-prep") && (PO.ecran === "look" || PO.ecran === "prepare");
+    if (la) localStorage.setItem(KO, JSON.stringify({ u: S.user.id, ou: PO.ecran, look: CR.look || "", devant: CR.devant || "", t: Date.now(), n: nRepris })); else localStorage.removeItem(KO); } catch (e) {} };
+  document.addEventListener("visibilitychange", ouvertNote);
+  const voileLeve = () => { const v = voileR; voileR = null; if (v) { v.style.opacity = 0; setTimeout(() => v.remove(), 260); } };
+  try { const o = JSON.parse(localStorage.getItem(KO) || "null"); localStorage.removeItem(KO); if (o && o.u && !(o.n && Date.now() - o.t < 120000)) { repris = o; nRepris = 1;
+    voileR = document.createElement("div"); voileR.setAttribute("role", "status"); voileR.textContent = "Je rouvre ton site…"; voileR.style.cssText = "position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:#EEF2F7;color:#1C2B4B;font:500 17px Jost,sans-serif;transition:opacity .25s ease"; E.after(voileR); voileR._t = setTimeout(voileLeve, 10000); } } catch (e) {}
+  const reprend = () => { const o = repris; repris = null; if (!o) return; const b = brouillon(); if (!S.user || o.u !== S.user.id || !b || !b.nom || (S.site && S.site.en_ligne)) return voileLeve();
+    try { gMien = S.site ? S.user.id : ""; S.site = null; PO.dansAppli = true;   /* exactement comme juste avant la coupure : son site est rangé dans son compte, la création continue */
+      note({ salon: 1, zero: false, lien: "", erreur: "", fait: 1, seul: 1 }); crDepart(); CR.fini = true; CR.devant = o.devant; crLook(o.look); lookTable();
+      if (o.ou === "look") crFini(true).finally(voileLeve); else { crImage.pris = { photos: photosDe(b) }; DESS.forEach(k => { crImage.pris[k] = b[k]; }); montre("prepare"); ouvertNote();
+        /* « Je rouvre ton site… » reste jusqu'à ce que Personnaliser soit dessiné (15 s au plus) : pas le petit site d'attente (Marie, 23/12) */
+        if (voileR) { clearTimeout(voileR._t); voileR._t = setTimeout(voileLeve, 15000); const vu = m => { if (m.origin !== SITEO || !m.data || m.data.loginail !== "studio-pret") return; removeEventListener("message", vu); setTimeout(voileLeve, 1250); }; addEventListener("message", vu); } } } catch (e) { console.error(e); voileLeve(); } };
   /* n = le look ("" = tout simple) ; couvre = son site, déjà en grand, qui reste devant pendant que Personnaliser arrive dessous (rien si l'image n'était pas prête) */
   async function crPrend(n, charms, couvre) { const b = brouillon() || CR.b; crLook(n); lookTable(); await crHabille(b); if (n && !charms) { b.stickers = []; b.lookPret = false; }
-    if (!crRange(b)) return; CR.avant = null; garde(b).catch(e => console.error(e)); crImage.pris = { photos: photosDe(b) }; DESS.forEach(k => { crImage.pris[k] = b[k]; }); window.__choisirLook.surSite(n ? "pret:" + n : "sur", !charms); if (!couvre) return montre("prepare");
-    const P = $(".po-look", E); PO.ecran = "prepare"; const t = document.createElement("template"); t.innerHTML = H.prepare(); const pont = t.content.querySelector(".po-pont"); P.classList.remove("po-look"); P.classList.add("po-prep"); P.prepend(pont); couvre.classList.add("cr-attend"); }
+    if (!crRange(b)) return; CR.avant = null; garde(b).catch(e => console.error(e)); crImage.pris = { photos: photosDe(b) }; DESS.forEach(k => { crImage.pris[k] = b[k]; }); window.__choisirLook.surSite(n ? "pret:" + n : "sur", !charms); if (!couvre) { montre("prepare"); return ouvertNote(); }
+    if (couvre._pose) await couvre._pose; const P = $(".po-look", E); if (!P) return; PO.ecran = "prepare"; const t = document.createElement("template"); t.innerHTML = H.prepare(); const pont = t.content.querySelector(".po-pont"); P.classList.remove("po-look"); P.classList.add("po-prep"); P.prepend(pont); couvre.classList.add("cr-attend"); ouvertNote(); }
   /* --- pendant que Personnaliser arrive (19/12 nuit, Marie : « il faut un effet différent, pour qu'elle sache qu'elle peut personnaliser son site à partir de maintenant ») :
          son site, au milieu ; il change de fond, de couleurs et d'écriture sous ses yeux, et le mot qui change s'allume dessous ; puis Personnaliser prend la place --- */
   /* 22/12 (Marie, retour de Lylian : « une fois qu'il y a marqué Choisir mon style, il y a un carré tout moche. Et après, il y a marqué Ton style […] c'est un bug ») :
@@ -1090,7 +1111,7 @@ html #E .sp-sec p.sp-rgp{font-size:9px!important;font-weight:500!important}
 html #E .sp-sv{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;margin-top:5px}html #E .sp-sv p{position:relative;margin:0!important;padding-left:12px;font-size:9.5px!important;line-height:1.25!important;overflow-wrap:anywhere}
 html #E .sp-sv p::before{content:"";position:absolute;left:2px;top:4px;width:4px;height:4px;border-radius:50%;background:currentColor}
 html #E .sp-sv .neuf{animation:spNeuf .42s cubic-bezier(.2,.9,.3,1.2) both}@keyframes spNeuf{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
-html #E .po-cree.k-savoir .cr-ap{height:min(23vh,196px)}html #E .sav{padding-bottom:4px}html #E .sav .cr-ch button{padding:0 14px}
+html #E .po-cree.k-savoir .cr-ap{height:min(23vh,196px)}html #E .sav{padding-bottom:4px}html #E .sav .cr-ch button{padding:8px 14px;line-height:1.3;border-radius:20px;text-align:left}
 html #E .sav-n{margin-top:14px;padding-right:6px!important}html #E .po .sav-n:focus-within{box-shadow:0 0 0 2px #22355B}html #E .sav-n button{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#22355B;display:grid;place-items:center;cursor:pointer}html #E .sav-n svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
 @media (max-height:620px){html #E .po-cree.k-savoir .cr-ap{height:118px}}
 html #E .po-cree.k-regles .cr-ap{height:min(14vh,118px)}html #E .po .k-regles .cr-s{margin-bottom:10px}
@@ -1496,7 +1517,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     const s = lis(), b = Object.assign({}, m.data.br); if (s.prenom) { b.prenom = Maj(s.prenom); delete b.prenomDevine; }   /* son vrai prénom, pas celui deviné dans ses avis */
     if (crImage.pris) window.__lookNomme(b, crImage.pris.fond);
     try { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (e) { console.error(e); } finally { window.__pasSync = 0; }
-    note({ erreur: "", fait: 1, seul: 0 }); CR.fini = false;
+    note({ erreur: "", fait: 1, seul: 0 }); CR.fini = false; ouvertNote();
     if (S.pret) {   /* déjà abonnée (Mon site, sans site) : on range son site tout de suite */
       /* 22/12 (Marie, retour de Lylian : « on n'a pas d'effet waouh […] son site, il y est plus ») : son site ne quitte plus l'écran, il devient la grande carte (site-a-toi.js) ;
          on le range pendant qu'elle le regarde */
@@ -1650,6 +1671,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     if (S.site && S.site.slug && S.site.en_ligne !== false) { S.poFete = lienDuSite(S.site); S.onglet = "acc"; rendu(); }
     else rendu();
   });
+  document.addEventListener("loginail-pret", reprend);   /* 24/12 : après celui du dessus, qui range la 1re ouverture */
   /* gratuit : son site est fait mais pas en ligne → la carte qui donne envie de payer, en haut de l'Accueil et de Mon site */
   const pret = () => `<div class="po-fete po-pret"><b>Ton site est prêt</b><small>Il est en brouillon : toi seule le vois. Mets-le en ligne pour que tes clientes le voient et réservent.</small><button class="po-part nacre" data-po="abo">Mettre mon site en ligne</button></div>`;
   const enHaut = (h, c) => { const f = document.createElement("div"); f.innerHTML = h; const tt = f.querySelector(".tete") || (f.querySelector("h1") && f.querySelector("h1").parentElement);

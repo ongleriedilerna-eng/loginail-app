@@ -213,6 +213,9 @@
     OC.ici = Math.max(0, noms.indexOf(devant)); if (MO) MO.avance(["nu"]); }
   /* pendant la création, sans se presser : les modèles des looks, en commençant par celui qu'elle a devant elle */
   const avance = devant => { if (!MO) return; const fe = CL.feteIci(), l = ORDRE.concat(fe ? fe.n : []), i = Math.max(0, l.indexOf(devant)), N = l.length, d = k => Math.min(Math.abs(k - i), N - Math.abs(k - i)); const P = l.map((n, k) => [n, d(k)]).sort((a, b) => a[1] - b[1]).slice(0, 11).map(x => x[0]); P.splice(1, 0, "nu"); MO.avance(P); };   /* 23/12 : 35 looks : les 11 plus proches d'avance, les autres quand elle s'en approche */
+  /* 24/12 (vidéo de Marie, appli iPhone : « Partir de zéro » → écran blanc, le logo, puis l'Accueil) : Personnaliser se chargeait PAR-DESSUS les 36 cartes, leurs fonds et la page cachée
+     qui fabrique les images ; trop lourd, l'iPhone coupait la page et l'appli repartait de zéro. Maintenant on rend d'abord tout ce qu'elle ne voit pas : il reste la carte de devant et ses deux voisines. */
+  const allege = R => { const N = OC.looks.length; R.querySelectorAll(".sf-c").forEach((c, i) => { const d = Math.abs(i - OC.ici); if (Math.min(d, N - d) > 1) { c._html = c._mo = ""; c.textContent = ""; } }); R.querySelectorAll(".sf-amb img").forEach(x => { if (x.style.visibility !== "visible") x.remove(); }); };
   function choix(o) {
     prepare(o.br, o.devant); OC.deja = false; OC.touche = false; avecCh = true;
     const nom = nomSalon(o.br);
@@ -232,7 +235,7 @@
          avec son site SANS look (son image est fabriquée en premier, choisir-look.js) ; avant : le petit site d'attente au milieu, puis Personnaliser en grand */
       const zero = k === "cx-zero"; if (!zero && k !== "cx-ok") return; pris = true; const l = zero ? { cle: "sur", n: "" } : OC.looks[OC.ici], n = l.n, ch = zero || avecCh, haut = { h: Math.ceil(R.offsetHeight / (R.offsetWidth / 393)), sans: !avecCh };
       const html = zero && CL.besoins().includes("sur") ? "" : CL.image(l.cle), mo = !html && (zero ? MO ? MO.html("nu", o.br, haut) : "" : modele(l, o.br, haut));
-      R.classList.remove("sv-attend-tous"); if (!html && !mo) return o.prend(n, ch, null);
+      R.classList.remove("sv-attend-tous"); CL.arrete(); if (!html && !mo) return o.prend(n, ch, null); allege(R);
       /* son site, à la vraie taille, posé exactement sur la carte ; il grandit et remplit l'écran. Personnaliser arrive dessous et prend la place, au même endroit */
       const c = R.querySelector(`.sf-c[data-i="${OC.ici}"]`), rR = R.getBoundingClientRect(), z = rR.width / R.offsetWidth || 1, r = c.getBoundingClientRect(), W = R.offsetWidth, H = R.offsetHeight, k0 = r.width / z / W;
       const G = document.createElement("div"); G.className = "sv-grand" + (zero ? " sv-zero" : ""); if (zero) R.classList.add("sv-pzero"); const f = document.createElement("iframe"); f.tabIndex = -1; f.title = "Ton site"; f.setAttribute("aria-hidden", "true"); f.setAttribute("sandbox", "allow-same-origin");
@@ -240,6 +243,8 @@
       const bas = Math.max(0, H - r.height / z / k0), depart = `translate(${((r.left - rR.left) / z).toFixed(1)}px,${((r.top - rR.top) / z).toFixed(1)}px) scale(${k0.toFixed(4)})`; G.style.transform = depart; G.style.clipPath = `inset(0 0 ${bas.toFixed(0)}px 0 round ${(W * .11).toFixed(0)}px)`;
       if (html) { await new Promise(ok => { f.onload = ok; f.srcdoc = html; R.appendChild(G); setTimeout(ok, 1500); }); sansCharms(f); } else { R.appendChild(G); MO.regle(G.firstElementChild); } await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
       G.classList.add("sv-la"); R.classList.add("sv-parti"); G.offsetWidth; G.style.transform = "none"; G.style.clipPath = "inset(0 0 0 0 round 0px)"; setTimeout(() => G.classList.add("sv-attente"), 1500);
+      /* son site couvre tout l'écran : les cartes et les fonds, dessous, s'en vont ; Personnaliser ne se charge qu'après (crPrend attend _pose) */
+      R._pose = new Promise(ok => setTimeout(() => { R.querySelectorAll(".sf-amb,.sd-scene").forEach(x => x.remove()); setTimeout(ok, 60); }, 660));
       o.prend(n, ch, R); }); }
 
   /* ==================== « J'ai fini » : son site devient la carte ==================== */

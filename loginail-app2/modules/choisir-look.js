@@ -601,13 +601,16 @@ body>.cl-gen{position:fixed}
     v.onload = () => { v.classList.add("vu"); v._quand = performance.now(); setTimeout(() => vs.forEach(x => x.remove()), 350); };
     v.srcdoc = e.html; if (der) der.after(v); else im.prepend(v); };
   /* ce qu'il reste à fabriquer (recalculé seulement quand son site change) : son look, ses looks à elle, puis les looks tout prêts */
+  /* 24/12 (Marie : « j'ai encore fait partir de zéro, c'est tout blanc derrière ») : son site SANS look prend le fond de départ de Personnaliser (perso-pilote.js, P.FOND_DEPART). L'image gardée du temps du départ blanc
+     ressortait, puisque ses textes et ses photos n'avaient pas changé. Changer ce mot à chaque changement du fond de départ : l'image est refaite. */
+  const DEPART = "aura";
   let besoinsVu = null, besoins = [];
   const rates = new Map();
   /* 22/12 : window.__svBr = le site qu'elle est en train de créer (pas encore écrit) : ses images se préparent dès la dernière étape (premiere-ouverture.js, crPrepare) */
   const calcule = () => { const neuf = window.__svBr || null, b = neuf ? neuf : lu() + "|" + QUI() + "|" + images.size; if (b === besoinsVu) return; besoinsVu = b;
     const e = neuf ? { d: {}, looks: [], caches: [], non: {}, nom: "", base: "", pret: false } : etat(), site = sansNous(neuf || lit()), hs = empreinte(site), q = QUI() + "|"; besoins = [];
     const veut = (k, cle, sorte, n, br) => { const x = images.get(q + k); if (!x || x.cle !== cle) besoins.push({ k, cle, sorte, n, br }); };
-    veut("sur", hs, "sur", "", site);
+    veut("sur", (site.fond ? "" : DEPART + "|") + hs, "sur", "", site);
     e.looks.forEach(x => { const br = sansNous(pose(lit(), x.s)); veut("moi:" + x.id, "2312|" + empreinte(br), "moi", "", br); });   /* 2312 : refaites une fois (avant, certaines montraient son site d'aujourd'hui à la place du look) */
     (neuf ? [...new Set(prets(e).concat(CREATION, "Printemps"))] : prets(e)).forEach(n => veut("pret:" + n, hs + "|" + n, "pret", n, site));   /* neuf : pendant la création, tous les modèles */
     /* le ménage : les images des looks qu'elle n'a plus */
@@ -849,5 +852,6 @@ body>.cl-gen{position:fixed}
 
   /* l'écran Mon site déjà dessiné avant nous : on le redessine une fois */
   setTimeout(() => { try { if (document.querySelector('#E .vue[data-p="si"] .psi-gros')) rafraichitMonSite(); } catch (e) {} }, 0);
-  window.__choisirLook = { nu: sansDesign, remet, /* le look qu'elle vient de prendre devient l'image de son site tout de suite (la vraie est refaite derrière) ; rien = on l'oublie */ surSite: (k, sansCh) => { const q = QUI() + "|", x = k && images.get(q + k); if (!x) return oublie(q + "sur"); if (k !== "sur") range(q + "sur", { cle: "", html: sansCh ? x.html.replace("</head>", "<style>.lgn-sticker{display:none!important}</style></head>") : x.html }); }, image: k => { const x = images.get(QUI() + "|" + k); return x ? x.html : ""; }, apercu: o => apercu(o), planifie: () => planifie(), etat, prets, feteIci, liste, deplie: () => deplie, images: () => [...images.keys()], besoins: () => { besoinsVu = null; calcule(); return besoins.map(x => x.k); }, fabrique: () => !!(gen && gen.b), prep: () => prep && { montre: prep.montre, vivant: prep.vivant, change: prep.change, rate: prep.rate } };   /* pour les essais */
+  /* arrete (24/12) : elle a pris son look, la page cachée qui fabrique les images rend sa mémoire tout de suite (site-a-toi.js) */
+  window.__choisirLook = { nu: sansDesign, remet, arrete: () => { clearTimeout(miniT); genFin(); }, /* le look qu'elle vient de prendre devient l'image de son site tout de suite (la vraie est refaite derrière) ; rien = on l'oublie */ surSite: (k, sansCh) => { const q = QUI() + "|", x = k && images.get(q + k); if (!x) return oublie(q + "sur"); if (k !== "sur") range(q + "sur", { cle: "", html: sansCh ? x.html.replace("</head>", "<style>.lgn-sticker{display:none!important}</style></head>") : x.html }); }, image: k => { const x = images.get(QUI() + "|" + k); return x ? x.html : ""; }, apercu: o => apercu(o), planifie: () => planifie(), etat, prets, feteIci, liste, deplie: () => deplie, images: () => [...images.keys()], besoins: () => { besoinsVu = null; calcule(); return besoins.map(x => x.k); }, fabrique: () => !!(gen && gen.b), prep: () => prep && { montre: prep.montre, vivant: prep.vivant, change: prep.change, rate: prep.rate } };   /* pour les essais */
 })();

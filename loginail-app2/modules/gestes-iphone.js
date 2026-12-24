@@ -128,6 +128,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     if (f) { f.style.setProperty("transition", "none", "important"); f.style.transform = ""; f.style.removeProperty("z-index"); }
     void E.offsetWidth;
     [f, voile, vue, ong, haut].forEach(el => { if (el) el.style.transition = ""; });
+    E.querySelectorAll(":scope>.vue").forEach(v => { if (v !== vue && v.style.transform) v.style.transform = v.style.borderRadius = v.style.transition = ""; });   /* un écran quitté pendant le geste */
   }
   /* sortie sur le côté : on affiche vraiment la fenêtre d'avant sous sa copie, puis on enlève la copie (rien ne clignote) */
   function revenue() {
@@ -215,8 +216,22 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     if (e && e.cancelable) e.preventDefault(); if (e) e.stopPropagation();
     lache(vitesse(B.h));
   }
+  /* le morceau touché n'est plus dans la page : ses évènements n'arrivent plus à la fenêtre du navigateur, on les prend sur lui */
+  const suitDoigt = n => { if (!n || !n.addEventListener) return;
+    const va = e => { if (!n.isConnected && B && e.touches.length === 1) bougeBord(e.touches[0].clientX, e.touches[0].clientY, e); };
+    const fin = e => { if (e.touches && e.touches.length) return; n.removeEventListener("touchmove", va); n.removeEventListener("touchend", fin); n.removeEventListener("touchcancel", fin); if (!n.isConnected) { if (e.type === "touchcancel" && B && B.on) lache(0); else finBord(e); B = null; } };
+    n.addEventListener("touchmove", va, { passive: false }); n.addEventListener("touchend", fin); n.addEventListener("touchcancel", fin); };
+  /* filet : la fenêtre est fermée et plus rien ne bouge → l'écran derrière est rendu à sa place, quoi qu'il se soit passé */
+  new MutationObserver(() => { if (E.classList.contains("fe") || R) return; if (B) { B = null; document.documentElement.classList.remove("gi-tenu"); }
+    if ([...E.querySelectorAll(":scope>.vue,:scope>.ong,:scope>.gi-bande")].some(x => x.style.transform && !x.classList.contains("gl-vue"))) {
+      E.querySelectorAll(":scope>.vue,:scope>.ong,:scope>.gi-bande").forEach(x => { if (!x.classList.contains("gl-vue")) x.style.transition = x.style.transform = x.style.borderRadius = ""; }); } })
+    .observe(E, { attributes: true, attributeFilter: ["class"] });
   /* au doigt (iPhone) : sur la fenêtre, en premier, pour passer avant « glisser vers le bas pour fermer » et les autres gestes */
-  addEventListener("touchstart", e => { if (e.touches.length !== 1) { B = null; return; } const t = e.touches[0]; if (debutBord(t.clientX, t.clientY, e.target, e)) e.stopPropagation(); }, { capture: true, passive: true });
+  /* 24/12 (captures de Marie : « j'ai enlevé Réglages en haut, ça fait bizarre ; dans le Planning, il descend ») : le geste du bord s'arrêtait sans finir
+     quand un 2e doigt touchait l'écran, ou quand la fenêtre se redessinait sous le doigt (l'iPhone envoie alors la fin du geste à un morceau qui n'est
+     plus dans la page : personne ne l'entendait). L'écran derrière restait rétréci (93 %), coins arrondis, sur tous les onglets.
+     Maintenant un geste commencé se finit toujours, et une fenêtre fermée rend toujours sa place à l'écran (plus bas, « filet »). */
+  addEventListener("touchstart", e => { if (e.touches.length !== 1) { if (B && B.on) lache(0); B = null; return; } const t = e.touches[0]; if (B && B.on) lache(0); if (debutBord(t.clientX, t.clientY, e.target, e)) e.stopPropagation(); if (B) suitDoigt(e.target); }, { capture: true, passive: true });
   addEventListener("touchmove", e => { if (B) bougeBord(e.touches[0].clientX, e.touches[0].clientY, e); }, { capture: true, passive: false });
   addEventListener("touchend", finBord, { capture: true, passive: false });
   addEventListener("touchcancel", () => { if (B && B.on) lache(0); B = null; }, true);
@@ -287,7 +302,9 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   /* 24/12 : l'écran, plus lourd à dessiner, commence parfois son recul quelques images après la bande : on cale la bande sur lui, image par image, tant qu'il n'est pas parti */
   const trajet = el => el && el.getAnimations ? el.getAnimations().find(a => a.transitionProperty === "transform") : null;
   let feVu = false, tCale = 0;
-  const cale = n => { cancelAnimationFrame(tCale); const a = trajet(E.querySelector(":scope>.vue.on")), b = trajet(bande); if (!a || !b) { if (n > 0) tCale = requestAnimationFrame(() => cale(n - 1)); return; }
+  const cale = n => { cancelAnimationFrame(tCale); const a = trajet(E.querySelector(":scope>.vue.on")), b = trajet(bande);
+    /* 24/12 : l'écran a changé d'onglet ou a été redessiné pendant l'attente : la bande repart toute seule (avant : en pause pour toujours, petite) */
+    if (!a || !b || n <= 0) { if (b && b.playState === "paused") b.play(); if (n > 0) tCale = requestAnimationFrame(() => cale(n - 1)); return; }
     const t = a.currentTime || 0; if (t < 1 && n > 0) { if (b.playState !== "paused") b.pause(); b.currentTime = 0; } else { if (Math.abs((b.currentTime || 0) - t) > 4) b.currentTime = t; if (b.playState === "paused") b.play(); }
     if (n > 0) tCale = requestAnimationFrame(() => cale(n - 1)); };
   new MutationObserver(() => { const fe = E.classList.contains("fe"); if (fe === feVu) return; feVu = fe; if (!doux.matches) cale(30); }).observe(E, { attributes: true, attributeFilter: ["class"] });

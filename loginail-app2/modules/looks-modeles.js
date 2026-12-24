@@ -51,7 +51,7 @@
     "Cœurs chromés": ["c-urs-chromes", 1, "RubikBubbles-400-latin.woff2", "#d6caed", "#7b62a8", "#6b2fa0", "#8a46cc", "#ffffff", "#6e38a3"]
   /*FIN*/ };
   /* 24/12 : son site SANS look (« Partir de zéro »), aux couleurs de départ de Personnaliser ; ce n'est pas un look : il n'est jamais dans la liste */
-  L.nu = ["nu-noir", 0, "DMSerifDisplay-400-latin.woff2", "#ffffff", "#484645", "#1e1c1b", "#1e1c1b", "#ffffff", "#181616"];
+  L.nu = ["nu-aura", 0, "Shrikhand-400-latin.woff2", "#cedbe9", "#4f6f93", "#1f2e5c", "#24344f", "#ffffff", "#1d2a3f"];
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const a = n => !!L[n], fam = n => "mo-" + L[n][0];
   /* ce qui est à elle */
@@ -88,6 +88,9 @@ html #E .mo-nom{display:block;margin:10px 0 12px;font:400 44px/1.02 var(--mo-p),
 html #E .mo-n{display:flex;align-items:center;gap:8px;box-sizing:border-box;height:32px;margin-bottom:6px;padding-top:12px;border-top:1px solid rgba(246,243,239,.5);font:400 13px/19px Jost,sans-serif;letter-spacing:.78px;color:var(--mo-t);opacity:.9}html #E .mo-n.mo-non{display:none}html #E .mo-n.mo-g{opacity:.6}
 html #E .mo-n em{font:400 11px/16px Jost,sans-serif;font-style:normal;letter-spacing:2px;color:var(--mo-e)}
 html #E .mo-r{display:block;height:52px;margin-top:16px;padding:0 30px;border-radius:26px;background:var(--mo-b);color:var(--mo-bt);font:500 11px/52px Jost,sans-serif;letter-spacing:2.64px;text-transform:uppercase;white-space:nowrap;box-shadow:0 14px 26px -16px rgba(0,0,0,.6)}
-/* 24/12 : son site sans look, mesuré sur le vrai site (Magazine) : le nom en 40 px, le bouton dans la même écriture */
-html #E .mo[data-modele="nu"] .mo-nom{font-size:40px}html #E .mo[data-modele="nu"] .mo-r{font:400 18.9px/52px var(--mo-p),'Playfair Display',serif;letter-spacing:normal;text-transform:none}`; document.head.appendChild(st);
+/* 24/12 (D515) : son site sans look = le départ fait par Marie, mesuré sur le vrai site : la photo en Portrait à bords droits (la même découpe que le site, son ombre à part), le nom en 36 px, le bouton dans la même écriture */
+html #E .mo[data-modele="nu"] .mo-ph{left:-2.5px;top:60px;width:398px;height:474px;border-radius:0;box-shadow:none;clip-path:path("M39.3 24 L358.7 24 L358.7 416 L39.3 416 Z")}
+.mo[data-modele="nu"]::after{content:"";position:absolute;left:36.8px;top:84px;width:319.4px;height:392px;box-shadow:0 18px 44px rgba(60,30,40,.38)}
+html #E .mo[data-modele="nu"] .mo-tx{top:536px;z-index:1}
+html #E .mo[data-modele="nu"] .mo-nom{font-size:36px}html #E .mo[data-modele="nu"] .mo-r{font:400 17.2px/52px var(--mo-p),'Playfair Display',serif;letter-spacing:normal;text-transform:none}`; document.head.appendChild(st);
 })();

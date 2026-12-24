@@ -64,17 +64,16 @@ html #E#E .av-l textarea{background:none!important;box-shadow:none!important;bor
 #E .av-liste .av-l:last-of-type:has(+ .av-plus[hidden]){border-bottom:0}`;
   document.head.appendChild(st);
 
-  const MAXEX = 6;
-  /* 09/12 (Marie : « sur sa page, un maximum de 10 trucs ») : Bon à savoir montre 10 lignes au plus sur son site.
-     Les réponses (toilettes, fauteuil, parking, paiement, enfants et animaux si oui) et la ligne de l'acompte comptent ; « En plus » prend la place qui reste. */
-  const MAXPAGE = 10;
+  const MAXEX = 20;
+  /* 24/12 (Marie : « si elle a beaucoup de trucs à écrire, comment on fait ? ») : plus de « page pleine ». Elle écrit jusqu'à 20 phrases ;
+     son site montre les 10 premières lignes (la règle du 09/12), puis « Voir les X autres » (designs-site.js, SAV_VUES : mêmes nombres). */
+  const VUES_SITE = 10;
   const fixes = fc => { const on = k => fc.querySelectorAll(`[data-bs="${k}"] .on`).length > 0, oui = k => !!fc.querySelector(`[data-bs="${k}"] [data-v="oui"].on`);
-    return 1 + ["toilettes", "fauteuil", "parking", "paiement"].filter(on).length + ["enfants", "animaux"].filter(oui).length; };
-  const place = fc => Math.max(0, Math.min(MAXEX, MAXPAGE - fixes(fc)));
-  const majPlace = fc => { if (!fc || !fc.querySelector("[data-bs-idees]")) return; const n = fc.querySelectorAll(".bs-ex").length, plein = n >= place(fc);
+    return ["toilettes", "fauteuil", "parking", "paiement"].filter(on).length + ["enfants", "animaux"].filter(oui).length; };
+  const majPlace = fc => { if (!fc || !fc.querySelector("[data-bs-idees]")) return; const n = fc.querySelectorAll(".bs-ex").length, plein = n >= MAXEX, nb = fixes(fc) + n;
     const p = fc.querySelector("[data-bs-explus]"); if (p) p.hidden = plein;
     fc.querySelectorAll("[data-bs-idees],[data-bs-autres],.bs-idt").forEach(x => { x.hidden = plein; });
-    const m = fc.querySelector("[data-bs-max]"); if (m) m.hidden = !plein; };
+    const m = fc.querySelector("[data-bs-max]"); if (m) { m.hidden = nb <= VUES_SITE + 2; m.textContent = m.hidden ? "" : `Ta page montre les ${VUES_SITE} premières lignes. Les autres s’ouvrent avec « Voir les ${nb - VUES_SITE} autres ».`; } };
   /* une question Oui | Non sur une ligne (09/12, Marie : la 1, « Oui | Non ») */
   const pil = (cle, t, v) => `<div class="ligne"><div class="t">${t}</div><div class="bs-pil" data-bs="${cle}" role="group" aria-label="${t}">${[["oui", "Oui"], ["non", "Non"]].map(([k, m]) => `<button type="button" data-v="${k}" class="${ouiNon(v).includes(k) ? "on" : ""}" aria-pressed="${ouiNon(v).includes(k)}">${m}</button>`).join("")}</div></div>`;
   /* une liste à cocher (un seul choix, ou plusieurs avec multi) */
@@ -102,7 +101,7 @@ html #E#E .av-l textarea{background:none!important;box-shadow:none!important;bor
         <div class="bs-exs">${(Array.isArray(b0.savoirPlus) ? b0.savoirPlus : []).map(ligneEx).join("")}<button type="button" class="bs-plus" data-bs-explus${(b0.savoirPlus || []).length >= MAXEX ? " hidden" : ""}>+ Écrire autre chose</button></div>
         <div class="bs-idt">Des idées <small>touche pour ajouter</small></div><div class="liste bs-cases bs-idees" data-bs-idees>${idees(b0.savoirPlus || [])}</div>
         <button type="button" class="bs-autres" data-bs-autres>D’autres idées</button>
-        <div class="bs-aide" data-bs-max hidden>Ta page montre 10 lignes au plus dans « Bon à savoir » : enlève une ligne pour en ajouter une autre.</div>
+        <div class="bs-aide" data-bs-max hidden></div>
         <div class="bs-aide">Tes clientes le lisent au « vous ».</div></div>
       <button class="btn" data-bs-ok="savoir" style="width:100%;margin-top:14px">Enregistrer</button>`;
   };
@@ -153,7 +152,7 @@ html #E#E .av-l textarea{background:none!important;box-shadow:none!important;bor
       p.insertAdjacentHTML("beforebegin", ligneAvant(ia.querySelector("span").textContent, 0)); ia.remove(); renumerote(fc);
       const z = fc.querySelector("[data-av-idees]"); if (z && !z.children.length) { tourAv++; z.innerHTML = ideesAv([...fc.querySelectorAll("[data-bs-av]")].map(x => x.value.trim())); } return; }
     if (t.closest("[data-av-autres]")) { ev.stopPropagation(); tourAv++; fc.querySelector("[data-av-idees]").innerHTML = ideesAv([...fc.querySelectorAll("[data-bs-av]")].map(x => x.value.trim())); return; }
-    const id = t.closest("[data-bs-idee]"); if (id) { ev.stopPropagation(); const p = fc.querySelector("[data-bs-explus]"); if (fc.querySelectorAll(".bs-ex").length >= place(fc)) return;
+    const id = t.closest("[data-bs-idee]"); if (id) { ev.stopPropagation(); const p = fc.querySelector("[data-bs-explus]"); if (fc.querySelectorAll(".bs-ex").length >= MAXEX) return;
       p.insertAdjacentHTML("beforebegin", ligneEx(id.querySelector("span").textContent)); id.remove(); majPlace(fc); return; }
     if (t.closest("[data-bs-autres]")) { ev.stopPropagation(); tour++; const deja = [...fc.querySelectorAll("[data-bs-ex]")].map(x => x.value.trim()); fc.querySelector("[data-bs-idees]").innerHTML = idees(deja); return; }
     if (t.closest("[data-bs-explus]")) { ev.stopPropagation(); const p = t.closest("[data-bs-explus]"); p.insertAdjacentHTML("beforebegin", ligneEx("")); p.hidden = fc.querySelectorAll(".bs-ex").length >= MAXEX; p.previousElementSibling.querySelector("textarea").focus(); return; }
@@ -167,7 +166,7 @@ html #E#E .av-l textarea{background:none!important;box-shadow:none!important;bor
       const yn = k => { const v = val(k)[0]; return v === "oui" ? true : v === "non" ? false : null; };
       const pose = (o, k, v) => { if (v == null) delete o[k]; else o[k] = v; };
       pose(A, "toilettes", yn("toilettes")); pose(A, "enfants", yn("enfants")); pose(A, "animaux", yn("animaux"));
-      b.savoirPlus = [...fc.querySelectorAll("[data-bs-ex]")].map(x => x.value.replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, place(fc));
+      b.savoirPlus = [...fc.querySelectorAll("[data-bs-ex]")].map(x => x.value.replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, MAXEX);
       const AC = Object.assign({}, A.accessibilite || {}); pose(AC, "wheelchairAccessibleEntrance", yn("fauteuil")); A.accessibilite = AC;
       /* le parking et le paiement : on ne réécrit que ce qu'elle a touché (l'import Google peut en savoir plus, par exemple « parking couvert ») */
       if (touche("parking")) { const p = val("parking")[0]; A.parking = p === "gratuit" ? { freeParkingLot: true } : p === "payant" ? { paidParkingLot: true } : p === "aucun" ? { aucun: true } : {}; }

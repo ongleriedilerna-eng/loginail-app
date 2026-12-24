@@ -32,7 +32,7 @@
 
   /* ---------- l'abonnement (lu une fois au démarrage, puis après un achat) ---------- */
   async function lisLigne() {
-    if (!demo()) try { const { data, error } = await sb.from("abonnements").select("*").maybeSingle(); if (!error) P.ligne = data || null; } catch (e) { console.warn(e); }
+    if (!demo()) try { const { data, error } = await sb.from("abonnements").select("*").maybeSingle(); if (!error) { P.ligne = data || null; P.sur = true; } } catch (e) { console.warn(e); }
     P.lu = true;
   }
   /* salon d'essai : gratuit = site en brouillon, Pro = site en ligne (comme pour une vraie pro) */
@@ -46,7 +46,7 @@
   if (typeof ct0 === "function") window.chargeTout = async function () {
     const u = S.user && S.user.id;
     if (!u || P.qui === u) return ct0.apply(this, arguments);
-    P.qui = u; P.ligne = null; P.lu = false; P.charge = true;   /* une autre pro sur le même téléphone : on relit le sien */
+    P.qui = u; P.ligne = null; P.lu = P.sur = false; P.charge = true;   /* une autre pro sur le même téléphone : on relit le sien */
     const l = lisLigne().then(() => { if (est() && S.pret) try { rendu(); } catch (e) {} });   /* lu après l'affichage (réseau lent) : comme avant */
     const r = await ct0.apply(this, arguments);
     await Promise.race([l, new Promise(ok => setTimeout(ok, 2500))]);
@@ -391,5 +391,5 @@
 
   /* un renouvellement arrive pendant que l'appli est ouverte : on le passe au serveur */
   try { const np = NP(); if (np && np.addListener) np.addListener("transactionUpdated", t => { if (S.user && t && estLoginail(t.productIdentifier) && t.jwsRepresentation) envoie([t.jwsRepresentation]).then(() => lisLigne()).catch(() => {}); }); } catch (e) {}
-  window.LP_PRO = { est, prix, essai: essaiPossible, ouvre: ecranPro, _ligne: l => { P.ligne = l; P.lu = P.charge = true; } };   /* _ligne : pour les essais automatiques seulement */
+  window.LP_PRO = { est, sait: () => demo() || !!P.sur, prix, essai: essaiPossible, ouvre: ecranPro, _ligne: l => { P.ligne = l; P.lu = P.charge = P.sur = true; } };   /* _ligne : pour les essais automatiques seulement */
 })();
