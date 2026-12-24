@@ -9,8 +9,8 @@
    La grille garde sa taille : la barre et le clavier passent devant, la grille défile dessous jusqu'à la case (rien ne se resserre).
    24/12 après-midi (Marie : « j'ai appuyé sur la pause pour l'enlever […] il y a marqué juste prénom de la cliente », « c'est pas du tout sympa à utiliser ») :
    la bande tassée devient une vraie CARTE qui monte du bas : l'heure en grand (− et + d'un quart d'heure), ses clientes à toucher (le clavier ne vient que si elle
-   veut taper), « Sarah vient pour quoi ? », et en premier ce qu'elle a fait la dernière fois. Toucher sa pause ouvre « Ta pause » (durée, enlever), comme dans le
-   Planning ; « Cliente / Pause » pose une pause. Une fois noté, la carte redescend : elle revoit sa semaine, et « À la suite » reprend juste après. */
+   veut taper), « Sarah vient pour quoi ? », et en premier ce qu'elle a fait la dernière fois. Ses pauses ne se montrent pas
+   ici (Marie : « juste mets pas les pauses tout simplement ») : elles restent dans le Planning ; une cliente notée dessus prend sa place, comme là-bas. Une fois noté, la carte redescend : elle revoit sa semaine, et « À la suite » reprend juste après. */
 (function () {
   if (typeof E === "undefined" || !E) return;
   const st = document.createElement("style");
@@ -34,6 +34,7 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .nav-sem>.pe-ret{order:-1;display:grid!i
 html body #E#E#E#E.pe .vue[data-p="ag"] .av-g{position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 #E.pe .av-g::-webkit-scrollbar{display:none}
 html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top:0;z-index:4;border-radius:0!important;background-color:var(--v-c,#EEF3F8)!important}
+html body #E#E#E#E.pe .vue[data-p="ag"] .av-pz{display:none!important}
 #E .pe-cl{position:absolute;left:0;right:0;top:0;z-index:6;touch-action:pan-y;cursor:pointer}
 #E .pe-b{position:absolute;left:1px;right:1px;z-index:3;box-sizing:border-box;overflow:hidden;padding:3px 2px 0 5px;border-radius:4px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--v-acc,#2F4C7A);font:400 9.5px/11px Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);pointer-events:none;transition:top .24s cubic-bezier(.23,1,.32,1),height .24s cubic-bezier(.23,1,.32,1);animation:pe-a .2s cubic-bezier(.23,1,.32,1)}
 #E .pe-b b{display:block;font-weight:500;font-variant-numeric:tabular-nums}
@@ -62,7 +63,7 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
 #E .pe-q{display:none;flex:1;min-width:0;align-items:center;gap:12px;padding:0 6px}
 #E .pe-q b{flex:1;min-width:0;font:700 20px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.015em;color:var(--n9-nuit,#1C2B4B);overflow-wrap:anywhere}
 #E .pe-q button{position:relative;flex:none;height:44px;padding:0;background:none;font:400 15px/1 Jost,sans-serif;text-decoration:underline;text-underline-offset:3px}
-#E .pe-r:is(.quoi,.sel) .pe-q{display:flex}#E .pe-r:is(.quoi,.sel) :is(.pe-in,.nr-seg),#E .pe-r.sel :is(.pe-pm,.pe-q button){display:none}
+#E .pe-r:is(.quoi,.sel) .pe-q{display:flex}#E .pe-r:is(.quoi,.sel) .pe-in,#E .pe-r.sel :is(.pe-pm,.pe-q button){display:none}
 #E .pe-p{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;align-content:start;gap:8px;box-sizing:border-box;margin-top:12px;padding:0 14px calc(18px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 #E .pe-p::-webkit-scrollbar{display:none}
 #E .pe-p button{display:flex;align-items:center;gap:10px;min-width:0;min-height:58px;padding:8px 12px;border-radius:16px;text-align:left}
@@ -76,7 +77,7 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
 #E .pe-p .der em{flex:none;font:400 15px/1.2 Jost,sans-serif;font-style:normal;white-space:nowrap}
 #E .pe-p .mil{justify-content:center;text-align:center;font:500 16px/1.2 Jost,sans-serif}
 #E .pe-p .mil svg{flex:none}
-@media (max-width:350px){#E .pe-h{gap:6px;padding:20px 10px 0 14px}#E .pe-h>span b{font-size:25px}#E .pe-pm button{width:44px}#E .pe-pm button+button::before{margin-left:-44px}#E .pe-p span{font-size:15px}#E .pe-p u{width:30px;height:30px}#E .pe-l .nr-seg{width:124px}#E .pe-l .nr-seg i{width:59px}#E .pe-q b{font-size:17px}#E .pe-dis.fait{gap:8px;padding-left:14px;padding-right:14px}#E .pe-dis button{padding:0 14px}}
+@media (max-width:350px){#E .pe-h{gap:6px;padding:20px 10px 0 14px}#E .pe-h>span b{font-size:25px}#E .pe-pm button{width:44px}#E .pe-pm button+button::before{margin-left:-44px}#E .pe-p span{font-size:15px}#E .pe-p u{width:30px;height:30px}#E .pe-q b{font-size:17px}#E .pe-dis.fait{gap:8px;padding-left:14px;padding-right:14px}#E .pe-dis button{padding:0 14px}}
 #E .pe-x .btn{display:block;width:calc(100% - 32px);margin:18px 16px 0}
 #E .pe-d{position:relative;display:grid;grid-template-columns:repeat(5,1fr);height:196px;margin:16px 16px 0;padding:0 6px;border-radius:18px;background:#fff;overflow:hidden}
 #E .pe-d u{position:relative;padding-top:12px;font:400 12px/1.2 Jost,sans-serif;color:var(--gris,#6E7A8E);text-align:center;text-decoration:none}
@@ -101,10 +102,8 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
   const tousR = () => { const a = new Date(S.lundi), b = plusJours(a, 7), ici = r => { const d = new Date(r.debut); return d >= a && d < b; }; return (S.rdv || []).concat((S.tous || []).filter(r => !ici(r) && !(S.rdv || []).some(x => x.id === r.id))); };   /* la semaine lue fait foi ; au-delà (3 jours à cheval), ce que le téléphone connaît */
   const colonnes = () => { const z = grille(); return z ? [...z.querySelectorAll(".av-col")] : []; }, jourC = c => new Date(c.dataset.avJ), voitJour = d => colonnes().some(c => jourC(c).toDateString() === d.toDateString()), grand = () => !!window.__agMode && window.__agMode() === "3j";
   const duJour = () => tousR().filter(r => compte(r) && new Date(r.debut).toDateString() === P.j.toDateString()).map(r => ({ a: jourM(r.debut), b: jourM(r.fin) || 1440 }));
-  /* la pause de ce jour-là, lue sur le DESSIN (ce qu'elle voit est ce qu'elle touche, même si ses horaires ne sont pas encore arrivés) : ses morceaux [début, fin] */
-  const pausesDe = j => { const c = colonnes().find(c => jourC(c).toDateString() === new Date(j).toDateString()); return c ? [...c.querySelectorAll(".av-pz")].map(z => [+z.dataset.de, +z.dataset.aMin]) : []; };
   /* la 1re heure libre à partir de m (null : la journée est finie) */
-  function libre(m, pz) { const L = duJour(); if (pz) pausesDe(P.j).forEach(z => L.push({ a: z[0], b: z[1] })); for (let k = 0; k < 40; k++) { const x = L.find(r => m >= r.a && m < r.b); if (!x) break; m = x.b; } m = Math.ceil(m / 15) * 15; return m <= 21 * 60 ? m : null; }
+  function libre(m) { const L = duJour(); for (let k = 0; k < 40; k++) { const x = L.find(r => m >= r.a && m < r.b); if (!x) break; m = x.b; } m = Math.ceil(m / 15) * 15; return m <= 21 * 60 ? m : null; }
   /* les traits des heures donnent l'échelle : [minute, place] du 1er, et les points par minute */
   function echelle(z) { if (!z.dataset.cale) return null;   /* pas encore à sa taille (agenda-vues.js la donne juste après) : rien ne se pose au mauvais endroit */
     const U = [...z.querySelector(".av-col").querySelectorAll("u[data-m]")]; if (U.length < 2) return null; const a = U[0], b = U[U.length - 1], ya = parseFloat(a.style.top), yb = parseFloat(b.style.top); return { m: +a.dataset.m, y: ya, p: (yb - ya) / (b.dataset.m - a.dataset.m) }; }
@@ -169,13 +168,13 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
     E.querySelector(".pe-plus").classList.toggle("non", !vide); E.querySelector(".pe-auj").classList.toggle("non", !vide || !colonnes().length || voitJour(new Date()));
     const A = P.apres; dis.classList.toggle("fait", !!A);
     if (A) met(dis, `<span>${esc(A.nom)}<small>${A.dit}</small></span>${A.m == null ? "" : `<button type="button" data-pe-suite>À la suite, ${HT(A.m)}</button>`}`);
-    else met(dis, `<span>Touche un jour et une heure<small>${E.querySelector('.vue.on[data-p="ag"] .av-g[data-av-z] .av-pz') ? "Touche une pause pour la changer ou l’enlever" : grand() ? "Rapproche deux doigts pour revoir ta semaine" : P.pince ? "Glisse pour changer de semaine" : "Écarte deux doigts pour voir en grand"}</small></span>`);
+    else met(dis, `<span>Touche un jour et une heure<small>${grand() ? "Rapproche deux doigts pour revoir ta semaine" : P.pince ? "Glisse pour changer de semaine" : "Écarte deux doigts pour voir en grand"}</small></span>`);
     if (vide) return;   /* la carte redescend telle quelle, avec ce qu'elle montrait */
     const d = P.sel ? new Date(P.sel.debut) : P.j, m = P.sel ? jourM(d) : P.m, choisie = P.cli || P.neuve;
     r.classList.toggle("sel", !!P.sel); r.classList.toggle("quoi", !!choisie && !P.sel);
     r.querySelector(".pe-h>span").innerHTML = `${jourTxt(d)}<b>${HT(m)}${P.sel ? " à " + HT(jourM(P.sel.fin) || 1440) : ""}</b>`;
     if (P.sel) { const mien = P.ecrits.includes(P.sel), f = jourM(P.sel.fin) || 1440; q.textContent = nomRdv(P.sel) || P.sel.titre || "Rendez-vous";
-      const s = P.j; P.j = new Date(d); const n = libre(f, true); P.j = s; P.selM = n;
+      const s = P.j; P.j = new Date(d); const n = libre(f); P.j = s; P.selM = n;
       return met(liste, (n == null ? "" : `<button type="button" class="mil${mien ? "" : " seul"}" data-pe-apres>À la suite, ${HT(n)}</button>`) + (mien ? `<button type="button" class="mil${n == null ? " seul" : ""}" data-pe-ote>${TR("M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10.3 10.5v5.5M13.7 10.5v5.5")}Enlever</button>` : "")); }
     if (!choisie) { const f = plat((P.txt || "").trim()), L = (f ? clientes().filter(c => { const n = plat(nomCli(c)); return n.startsWith(f) || n.split(/[\s-]+/).some(w => w.startsWith(f)); }) : rangees()).slice(0, f ? 6 : 60);
       const N = f && !L.some(c => plat(nomCli(c)) === f) ? `<button type="button" data-pe-n class="${L.length ? "" : "seul"}"><u>${TR("M12 6v12M6 12h12")}</u><span>${esc(maju(P.txt))}<small>Nouvelle cliente</small></span></button>` : "";
@@ -189,15 +188,11 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
   function ecrisA(j, m, garde) {   /* la case va à ce jour, à cette heure ; la carte monte. Le clavier ne vient tout seul que si elle n'a encore aucune cliente à toucher */
     P.j = new Date(j); if (!grand()) S.jour = new Date(j); P.m = m; P.sel = null; P.apres = null;
     if (!garde) { P.cli = P.neuve = null; P.txt = ""; }
-    const i = champ(); barre(); i.value = P.txt || ""; laCase(); if (!garde && !clientes().length) i.focus({ preventScroll: true }); clavierBientot(); montre();
+    const i = champ(); barre(); i.value = P.txt || ""; laCase(); rang().inert = false; if (!garde && !clientes().length) i.focus({ preventScroll: true }); clavierBientot(); montre();
   }
   function choisitCli(c, neuve) { P.cli = c; P.neuve = neuve; P.txt = c ? nomCli(c) : neuve; const i = champ(); i.value = P.txt; barre(); rang().querySelector(".pe-p").scrollTop = 0; laCase(); i.blur(); clavier(); montre(); }
   function choisitRdv(r) { P.sel = r; P.m = null; P.cli = P.neuve = null; P.txt = ""; P.apres = null; barre(); laCase(); champ().blur(); clavier(); montre(); }
   function repos(apres) { P.m = null; P.sel = P.cli = P.neuve = null; P.txt = ""; P.apres = apres || null; barre(); laCase(); champ().blur(); clavier(); montre(); }
-  /* sa pause : la même fenêtre que dans le Planning (pause-souple.js) */
-  const sansGlisser = () => { const n = E.querySelector(".fc .pz-note"); if (n && /glisser/.test(n.textContent)) n.textContent = "Seulement ce jour-là."; };   /* ici, on ne la glisse pas */
-  function pause(j) { repos(); window.PS.feuillePause(new Date(j)); sansGlisser(); }
-  function poseUnePause() { const j = new Date(P.j), m = P.m, g = rang().querySelector(".nr-seg"); g.classList.add("on"); champ().blur(); setTimeout(() => { if (!P) return; repos(); setTimeout(() => g.classList.remove("on"), 400); window.PS.feuillePrendre(j, m, true); }, 180); }
   /* − et + : un quart d'heure ; une heure déjà prise se saute */
   function quart(d) { const L = duJour(); let m = P.m + d; for (let k = 0; k < 20; k++) { const x = L.find(r => m >= r.a && m < r.b); if (!x) break; m = d > 0 ? x.b : x.a - 15; } if (m < 360 || m > 1320) return; ecrisA(P.j, m, true); }
 
@@ -217,7 +212,7 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
       for (const x of raccourcis) { const { error: e2 } = await sb.from("rendez_vous").update({ fin: x.fin }).eq("id", x.id); if (e2) throw e2; }
       const w = new Date(S.lundi), t = +new Date(r.debut); if (t >= +w && t < +plusJours(w, 7) && !S.rdv.some(x => x.id === r.id)) { S.rdv.push(r); rendu(); }   /* la semaine relue pendant l'enregistrement */
     } catch (e) { console.error(e); const enl = L => { const i = (L || []).indexOf(r); if (i >= 0) L.splice(i, 1); }; enl(S.rdv); enl(S.tous); dit(`${c.prenom} n’a pas été enregistrée. Réessaie.`); rendu(); } });
-    const m = libre(jourM(fin) || 1440, true), nom = String(c.prenom || nomCli(c)).trim(); P.cli = P.neuve = null; P.txt = ""; P.m = null;
+    const m = libre(jourM(fin) || 1440), nom = String(c.prenom || nomCli(c)).trim(); P.cli = P.neuve = null; P.txt = ""; P.m = null;
     rendu(); repos({ nom: "C’est noté", dit: `${esc(nom)}, ${HT(jourM(deb)).replace(/ /g, "\u00a0")}`, j: jour, m });
   }
   /* elle s'est trompée : le rendez-vous qu'elle vient d'écrire s'enlève, et la case se rouvre à cette heure-là */
@@ -263,7 +258,7 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
     if (P) return; o = o || {}; if (!o.direct) return explique(o); try { ferme(); } catch (e) {}
     if (!S.jour) S.jour = new Date(); S.onglet = "ag"; { const i = document.activeElement; if (i && i.blur) i.blur(); }
     P = { j: new Date(S.jour), m: null, n: 0, ecrits: [], neuves: [], fini: o.fini, h0: E.offsetHeight }; E.classList.add("pe");
-    E.insertAdjacentHTML("beforeend", '<div class="pe-safe" style="position:absolute;visibility:hidden;pointer-events:none;width:0;height:env(safe-area-inset-bottom,0px)"></div><div class="pe-dis" role="status"></div><div class="pe-r" role="group" aria-label="Noter un rendez-vous"><div class="pe-h"><span></span><div class="pe-pm"><button type="button" data-pe-q="-15" aria-label="Un quart d’heure plus tôt">' + TR("M6 12h12") + '</button><button type="button" data-pe-q="15" aria-label="Un quart d’heure plus tard">' + TR("M12 6v12M6 12h12") + '</button></div><button class="pe-fx" type="button" aria-label="Fermer">' + TR("M6.5 6.5l11 11M17.5 6.5l-11 11") + '</button></div><div class="pe-l"><label class="pe-in">' + TR("M10.8 17.1a6.3 6.3 0 1 0 0-12.6 6.3 6.3 0 0 0 0 12.6M15.5 15.5 20 20") + '<input placeholder="Son prénom" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Prénom de la cliente"></label><div class="nr-seg" role="group" aria-label="Une cliente, ou une pause"><i></i><button type="button" class="c" data-pe-cote="c">Cliente</button><button type="button" class="p" data-pe-cote="p">Pause</button></div><div class="pe-q"><b></b><button type="button" data-pe-chg>Changer</button></div></div><div class="pe-p"></div></div><button class="pe-rd pe-auj non" type="button" aria-label="Revenir à aujourd’hui"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="pe-rd pe-plus" type="button" aria-label="Ajouter un rendez-vous"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>');
+    E.insertAdjacentHTML("beforeend", '<div class="pe-safe" style="position:absolute;visibility:hidden;pointer-events:none;width:0;height:env(safe-area-inset-bottom,0px)"></div><div class="pe-dis" role="status"></div><div class="pe-r" role="group" aria-label="Noter un rendez-vous"><div class="pe-h"><span></span><div class="pe-pm"><button type="button" data-pe-q="-15" aria-label="Un quart d’heure plus tôt">' + TR("M6 12h12") + '</button><button type="button" data-pe-q="15" aria-label="Un quart d’heure plus tard">' + TR("M12 6v12M6 12h12") + '</button></div><button class="pe-fx" type="button" aria-label="Fermer">' + TR("M6.5 6.5l11 11M17.5 6.5l-11 11") + '</button></div><div class="pe-l"><label class="pe-in">' + TR("M10.8 17.1a6.3 6.3 0 1 0 0-12.6 6.3 6.3 0 0 0 0 12.6M15.5 15.5 20 20") + '<input placeholder="Son prénom" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Prénom de la cliente"></label><div class="pe-q"><b></b><button type="button" data-pe-chg>Changer</button></div></div><div class="pe-p"></div></div><button class="pe-rd pe-auj non" type="button" aria-label="Revenir à aujourd’hui"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="pe-rd pe-plus" type="button" aria-label="Ajouter un rendez-vous"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>');
     barre(); if (window.__agVue) window.__agVue("semaine", S.jour); rendu(); clavier(); montrePince();
   };
 
@@ -298,7 +293,7 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
   function plus() {
     const now = new Date(), j0 = new Date(now); j0.setHours(0, 0, 0, 0); const L = colonnes().filter(c => !c.classList.contains("ferme") && !tousR().some(r => r.statut !== "annule" && /^Fermé/.test(r.titre || "") && new Date(r.debut).toDateString() === jourC(c).toDateString()));
     const bons = L.filter(c => jourC(c) >= j0), avant = P.j;
-    for (const c of bons.length ? bons : L) { P.j = jourC(c); const auj = P.j.toDateString() === now.toDateString(), m = libre(Math.max(540, auj ? jourM(now) : 0), true); if (m != null && m < 19 * 60) return ecrisA(P.j, m); }
+    for (const c of bons.length ? bons : L) { P.j = jourC(c); const auj = P.j.toDateString() === now.toDateString(), m = libre(Math.max(540, auj ? jourM(now) : 0)); if (m != null && m < 19 * 60) return ecrisA(P.j, m); }
     P.j = avant; repos();
   }
   /* ‹ : un pas en arrière (les prestations, puis la case, puis elle sort ; ce qui est écrit reste écrit) */
@@ -309,12 +304,11 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
   function touche(x, y) {
     const z = grille(), e = z && echelle(z); if (!e) return; const cols = [...z.querySelectorAll(".av-col")], col = cols.find(c => { const b = c.getBoundingClientRect(); return x >= b.left && x < b.right; }) || (x < cols[0].getBoundingClientRect().left ? null : cols[cols.length - 1]); if (!col) return;
     const j = new Date(col.dataset.avJ), rc = col.getBoundingClientRect(), k = rc.height / col.offsetHeight || 1, tete = z.querySelector(".av-tj").getBoundingClientRect(), avant = P.j; P.j = j; let m;
-    if (y < tete.bottom) m = libre(9 * 60, true);   /* la date : sa 1re heure libre */
+    if (y < tete.bottom) m = libre(9 * 60);   /* la date : sa 1re heure libre */
     else {
       const b = [...col.querySelectorAll(".av-b[data-rdv]")].find(b => { const r = b.getBoundingClientRect(); return y >= r.top && y <= r.bottom && x >= r.left && x <= r.right; }), r = b && P.ecrits.find(r => String(r.id) === b.dataset.rdv || r.pe0 === b.dataset.rdv)   /* enregistré entre-temps : la case dessinée garde son 1er numéro */;
       if (r) { P.j = avant; return choisitRdv(r); }
       const autre = b && tousR().find(r => String(r.id) === b.dataset.rdv); if (autre && compte(autre)) { P.j = avant; return choisitRdv(autre); }   /* déjà dans son planning : on dit qui c'est, et « À la suite » */
-      const mt = e.m + ((y - rc.top) / k - e.y) / e.p, pz = pausesDe(j).some(z => mt >= z[0] && mt < z[1]); if (pz) { P.j = avant; return pause(j); }
       m = libre(Math.max(0, Math.floor((e.m + ((y - rc.top) / k - e.y) / e.p) / 30) * 30)); }
     if (m == null) return repos({ nom: "Journée remplie", dit: "Touche un autre jour" });
     /* le prénom déjà écrit suit la case : elle a juste changé d'avis sur l'heure */
@@ -330,7 +324,6 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-g>:is(.av-tj,em){position:sticky;top
     const b = t.closest(".pe-r button,.pe-dis button"); if (!b) return; stop(); const D = b.dataset;
     if (b.classList.contains("pe-fx")) return repos();
     if (D.peQ) return quart(+D.peQ);
-    if (D.peCote) return D.peCote === "p" ? poseUnePause() : undefined;
     if (D.peChg != null) return recule();
     if (D.peSuite != null) return ecrisA(P.apres.j, P.apres.m);
     if (D.peApres != null) return ecrisA(new Date(P.sel.debut).setHours(0, 0, 0, 0), P.selM);
