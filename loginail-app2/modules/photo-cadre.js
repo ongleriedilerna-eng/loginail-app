@@ -96,7 +96,7 @@
     const k = Math.min(1, max / Math.max(im.width, im.height)), cv = D.createElement("canvas");
     cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); ok(cv.toDataURL("image/jpeg", .82)); }; r.readAsDataURL(fi); });
 
-  let br = null, F = {}, fo = FORMES.rond, fin = null, image = null;
+  let br = null, F = {}, fo = FORMES.rond, fin = null, image = null, nette = null;
   const ouvert = () => ed.classList.contains("ouvert");
   const chemin = (w, h) => { if (fo === FORMES.rond) { const r = w / 2; return `M0 ${r}A${r} ${r} 0 1 0 ${w} ${r}A${r} ${r} 0 1 0 0 ${r}Z`; }
     const r = 18; return `M${r} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`; };
@@ -134,9 +134,7 @@
     if (!(await met(o.src, o.neuve ? null : o.cadrage))) return null;
     ed.classList.add("ouvert"); ed.setAttribute("aria-hidden", "false"); aide.classList.remove("cache");
     placeCadre(); dessine();
-    /* nette : la même photo en plus grand, préparée une fois l'écran ouvert (sinon il s'ouvre par à-coups) ; elle prend la place sans rien bouger (le cadrage est en proportions) */
-    if (o.nette) { const b = br; new Promise(ok => setTimeout(ok, 350)).then(() => br === b && fin ? o.nette() : null).then(u => u && charge(u).then(im => { if (!im || br !== b || !fin || im.naturalWidth <= b.w) return;
-      image = im; b.src = u; b.w = im.naturalWidth; b.h = im.naturalHeight; img.src = u; })).catch(() => {}); }
+    nette = o.nette || null;
     return new Promise(ok => { fin = ok; }); };
   const ferme = r => { ed.classList.remove("ouvert"); ed.setAttribute("aria-hidden", "true"); conf.classList.remove("ouvert"); cancelAnimationFrame(ressort);
     const f = fin; fin = null; if (f) f(r); };
@@ -148,7 +146,10 @@
     g.drawImage(image, p.x * k, p.y * k, p.w * k, p.h * k);
     let d = ""; for (const q of fo.poids ? [.85, .75, .62, .5] : [.85]) { d = cv.toDataURL("image/jpeg", q); if (!fo.poids || d.length <= fo.poids) break; } return d; };
   q(".pcAnnuler").onclick = () => ferme(null);
-  q(".pcOk").onclick = () => { if (!br) return ferme(null); revient(); cancelAnimationFrame(ressort);
+  /* nette : la même photo en plus grand, préparée seulement à « C'est bon » : le faire pendant qu'elle place sa photo figeait l'écran une demi-seconde. Le cadrage est en proportions : rien ne bouge */
+  const affine = async () => { const f = nette, b = br; nette = null; if (!f) return; try { const u = await f(), im = u && await charge(u); if (im && br === b && fin && im.naturalWidth > b.w) { image = im; b.src = u; b.w = im.naturalWidth; b.h = im.naturalHeight; } } catch (e) {} };
+  let finit = false;
+  q(".pcOk").onclick = async () => { if (finit) return; if (!br) return ferme(null); if (nette) { finit = true; await affine(); finit = false; if (!fin) return; } revient(); cancelAnimationFrame(ressort);
     const s1 = Math.min(4, Math.max(1, br.s)), p1 = place(br.w, br.h, F.w, F.h, { s: s1, cx: br.cx, cy: br.cy }); Object.assign(br, { s: s1, cx: p1.cx, cy: p1.cy });
     let url = ""; try { url = decoupe(); } catch (e) {}
     if (!url) { dire("Oups, cette photo n'a pas marché : essaie une autre"); return; }
@@ -176,7 +177,7 @@
   const fi = q(".pcFichier");
   q(".pcChanger").onclick = () => fi.click();
   fi.onchange = async () => { const f = fi.files[0]; fi.value = ""; if (!f) return; const u = await enImage(f, fo.source || (fo === FORMES.rond ? 1000 : 1400));
-    if (!u) return dire("Oups, cette photo n'a pas marché : essaie une autre"); if (await met(u, null)) dessine(); };
+    if (!u) return dire("Oups, cette photo n'a pas marché : essaie une autre"); nette = null; if (await met(u, null)) dessine(); };
   q(".pcEnlever").onclick = () => conf.classList.add("ouvert");
   conf.querySelector(".pcNon").onclick = () => conf.classList.remove("ouvert");
   conf.onclick = e => { if (e.target === conf) conf.classList.remove("ouvert"); };
