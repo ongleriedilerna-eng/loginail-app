@@ -509,7 +509,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     /* 22/12 (Marie : « quand j'appuie plusieurs fois sur Planning, les prénoms grandissent, rétrécissent, changent ») : la barre du bas grossit sous le doigt
        (barre-liquide.js, 4,5 %) et on la mesurait en plein mouvement : la grille gagnait ou perdait quelques points, et les noms changeaient de forme.
        On prend sa place fixe (offsetTop), qui ne bouge pas quand elle grossit. */
-    const bas = ro && ro.height ? (o.offsetParent === E ? o.offsetTop : (ro.top - e.top) / ech) : E.offsetHeight, dispo = Math.max(180, Math.round(bas - haut - 12)), v = dispo + "px";
+    const bas = ro && ro.height ? (o.offsetParent === E ? o.offsetTop : (ro.top - e.top) / ech) : E.offsetHeight, dispo = window.__peDispo && window.__peDispo(haut) || Math.max(180, Math.round(bas - haut - 12)), v = dispo + "px";
     if (z.hasAttribute("data-debut")) return repartit(z, dispo);
     if (z.style.height !== v) z.style.height = v;
   }
@@ -550,7 +550,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
   }
   /* 20/12 (Marie : « quand je suis sur planning semaine et que je passe à 3j, que ça se mette sur le lundi mardi mercredi ») :
      de Semaine à 3 jours (roue, menu ou pincer), les 3 jours commencent au lundi de la semaine qu'elle regardait. */
-  const passe = m => { if (mode === "semaine" && m === "3j" && S.lundi) S.jour = new Date(S.lundi); mode = m; try { localStorage.setItem(CLE, m); } catch (e) {} };
+  const passe = m => { if (mode === "semaine" && m === "3j" && S.lundi && !(window.__peBorne && window.__peBorne("jour"))) /* 24/12 : quand elle écrit, on ouvre les jours sous ses doigts */ S.jour = new Date(S.lundi); mode = m; try { localStorage.setItem(CLE, m); } catch (e) {} };
 
   /* une autre semaine, une autre date : si le réseau manque, on reste où on était */
   async function va(jour, apres) {
@@ -782,11 +782,16 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     const U = [...col.querySelectorAll("u[data-m]")].map(u => [+u.dataset.m, u.getBoundingClientRect().top]);
     U.forEach(u => { if (u[1] <= y + 5) m = u[0]; });
     /* 22/12 (Marie : « ça m'affiche 18h au lieu de me proposer 17h30 ») : juste sous un rendez-vous, c'est l'heure où il finit (suite.js) */
-    if (U.length > 1 && window.__justeApres) { const f = window.__justeApres(U[0][0] + (y - U[0][1]) / (U[1][1] - U[0][1]) * 60, jour); if (f != null) return f; }
+    const t = U.length > 1 ? U[0][0] + (y - U[0][1]) / (U[1][1] - U[0][1]) * 60 : null;   /* l'heure exacte sous le doigt */
+    if (t != null && window.__justeApres) { const f = window.__justeApres(t, jour); if (f != null) return f; }
     /* 21/12 : un bloc « Fermé » (ou un verrou 🔒) ferme le site, pas l'heure : sinon toucher 12 h 30 d'un jour fermé proposait 23 h 59 */
-    S.rdv.filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), jour) && !(!r.cliente_id && /^(Fermé|🔒 Journée fermée|🔒 Complet)/.test(r.titre || "")))
+    const R = S.rdv.filter(r => r.statut !== "annule" && memeJour(new Date(r.debut), jour) && !(!r.cliente_id && /^(Fermé|🔒 Journée fermée|🔒 Complet)/.test(r.titre || "")))
       .map(r => [min(new Date(r.debut)), memeJour(new Date(r.fin), jour) ? min(new Date(r.fin)) : 1440])
-      .sort((a, b) => a[0] - b[0]).forEach(([a, b]) => { if (a <= m && b > m && b < 1440) m = b; });
+      .sort((a, b) => a[0] - b[0]);
+    /* 24/12 (Marie : la pause, « au lieu de commencer en haut de la cliente, elle commence vers le bas ») : touché juste AU-DESSUS d'une cliente (les 5 px
+       de marge visaient déjà son heure), on reste au-dessus d'elle ; avant, la pause sautait sous la cliente */
+    if (t != null && R.some(([a, b]) => a <= m && b > m && t < a)) { const h = U.filter(u => u[0] <= t).pop(); if (h) m = h[0]; }
+    R.forEach(([a, b]) => { if (a <= m && b > m && b < 1440) m = b; });
     return m;
   }
 
@@ -923,6 +928,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     if (mode !== "mois") { const jv = vers || mode === "3j" ? vers || plusJours(S.jour, 3 * d) : plusJours(S.jour, 7 * d); (window.__voisinDeco || []).forEach(fn => { try { fn(el, jv, rdv); } catch (x) { console.error(x); } }); }
     z.after(el);
     if (el.hasAttribute("data-debut")) { repartit(el, z.offsetHeight); const g0 = z.classList.contains("defile") && el.classList.contains("defile"); el.scrollTop = g0 ? z.scrollTop : 0; }
+    if (window.__peVoisin) window.__peVoisin(el, z);   /* 23/12 : elle écrit sur sa semaine (ecrire-planning.js) */
     return { el, lundi, rdv };
   };
   const range = g => { E.querySelectorAll(".av-voisin").forEach(x => x.remove()); if (g && g.vue) g.vue.style.overflowX = g.ox || ""; };

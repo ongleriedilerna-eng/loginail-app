@@ -74,7 +74,10 @@
 
   /* ---------- 1 · l'Accueil : seulement avant la date limite ---------- */
   const acc0 = VUES.acc;
-  VUES.acc = () => { const h = acc0(); if (!S.user || OFF()) return h;
+  /* 24/12 (Marie : « ça fait peur quand t'arrives et tu vois ça […] au bout d'une semaine ») : rien sur l'Accueil la 1re semaine du compte ;
+     la carte de « Mon bilan » et l'interrupteur de Réglages sont là dès le début, pour celle qui les cherche. */
+  const arrive = () => { const c = S.user && S.user.created_at; return !!c && AUJ() - new Date(c) < 7 * 864e5; };
+  VUES.acc = () => { const h = acc0(); if (!S.user || OFF() || arrive()) return h;
     const p = laPeriode(); if (p.enCours || !finie(p.r, AUJ()).fenetre || lit(cleCache(p), "") === "1") return h;
     const f = document.createElement("div"); f.innerHTML = h; const haut = f.querySelector(".v-haut");
     if (haut) haut.insertAdjacentHTML("afterend", carte(p, true)); else f.insertAdjacentHTML("afterbegin", carte(p, true));

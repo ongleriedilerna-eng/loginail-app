@@ -160,9 +160,9 @@ html body #E .vb-btn.vb-ok .vb-coche path{animation:vb-trace .35s .05s forwards 
 
   /* ---------- 3 · ronds du haut : gonflent au toucher (iOS n'allume :active qu'au relâcher sur certains éléments : on pose la classe nous-mêmes) ---------- */
   const RONDS = '.v-btns .ai-b,.v-rondb,.vue[data-p="cl"] [data-a="tri-menu"]';
-  E.addEventListener("pointerdown", e => { const r = e.target.closest && e.target.closest(RONDS); if (!r) return; r.classList.add("vb-appui");
-    const off = () => { r.classList.remove("vb-appui"); removeEventListener("pointerup", off, true); removeEventListener("pointercancel", off, true); };
-    addEventListener("pointerup", off, true); addEventListener("pointercancel", off, true); }, true);
+  /* 24/12 : c'est appui-vrai.js qui dit quand on appuie (tout de suite pour les ronds du haut ; « A à Z », dans la liste, seulement si elle ne fait pas défiler) */
+  E.addEventListener("appui", e => { const r = e.target.closest && e.target.closest(RONDS); if (!r) return; r.classList.add("vb-appui");
+    const off = z => { if (z.detail !== e.detail) return; r.classList.remove("vb-appui"); removeEventListener("appui-fin", off); }; addEventListener("appui-fin", off); }, true);
 
   /* ---------- 4 · la pastille de la barre du bas fait une loupe quand elle glisse ---------- */
   let gx = null;

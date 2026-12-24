@@ -131,19 +131,30 @@
   /* ==================== l'Accueil ==================== */
   const carteAcc = () => { const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d);
     return `<section class="sv-acc${t.s ? " s" : ""} sv-attend-sur" data-cle="${esc(JSON.stringify([nom, e.d.fond || "", t.css || "", plus()]))}" aria-label="Ton site"><div class="sv-acc-f" aria-hidden="true">${image(t)}<i style="--voile:${t.v}"></i></div>
-      <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b><button type="button" class="sv-acc-x" data-sv="acc-x" aria-label="Cacher jusqu’à demain">×</button>
+      <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b><button type="button" class="sv-acc-x" data-sv="acc-x" aria-label="Cacher">×</button>
       <div class="sv-acc-sc"><button type="button" class="sv-acc-im" data-sv="monsite" aria-label="Voir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button><span class="sv-acc-ch" aria-hidden="true"></span></div>
       <button type="button" class="sv-go" data-sv="go">Mettre mon site en ligne</button></section>`; };
-  /* 22/12 (Marie : « ça me dérange pas que tu lui mettes tous les jours, mais il faut une petite croix en haut pour qu'elle puisse l'enlever ») : enlevé pour aujourd'hui, il revient demain */
-  const KX = "loginail-acc-site", jourX = () => { const d = new Date(); return ((S.user && S.user.id) || "") + "|" + d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
-  const cacheeAuj = () => { try { return localStorage.getItem(KX) === jourX(); } catch (e) { return false; } };
-  const enleve = c => { try { localStorage.setItem(KX, jourX()); } catch (e) {} const fin = () => { if (typeof rendu === "function") rendu(); if (c.isConnected) c.remove(); }; if (doux.matches || !c.animate) return fin();
+  /* 22/12 (Marie : « ça me dérange pas que tu lui mettes tous les jours, mais il faut une petite croix en haut pour qu'elle puisse l'enlever »)
+     24/12 (Marie : « une fois par jour […] à partir de 19 h », « le premier jour tu lui mets dès qu'elle arrive, et quand elle met la croix on lui met à 19 h ») :
+     le premier jour, la carte est là dès qu'elle arrive ; après, seulement le soir (de 19 h à 5 h du matin). La croix la range jusqu'au prochain 19 h
+     (croix touchée après 17 h : celui du lendemain, sinon elle reviendrait tout de suite). Rangé par compte : j = son premier jour, r = quand elle peut revenir. */
+  const KX = "loginail-acc-site", SOIR = 19, NUIT = 5, jourX = d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  let memX = null;   /* le téléphone refuse de garder quelque chose : au moins jusqu'à la fermeture de l'appli */
+  const litX = u => { if (memX && memX.u === u) return memX; try { const v = localStorage.getItem(KX) || ""; if (v[0] === "{") { const o = JSON.parse(v); return o.u === u ? o : null; } if (v && v.split("|")[0] === u) return { u, j: "", r: 0 }; } catch (e) {} return null; };   /* « compte|jour » : ce que la croix gardait avant le 24/12 */
+  const noteX = o => { memX = o; try { localStorage.setItem(KX, JSON.stringify(o)); } catch (e) {} };
+  const montrable = () => { const u = S.user && S.user.id; if (!brouillonSeul() || !u) return false; const n = new Date(), h = n.getHours(); let o = litX(u); if (!o) noteX(o = { u, j: jourX(n), r: 0 });
+    return +n >= o.r && (o.j === jourX(n) || h >= SOIR || h < NUIT); };
+  const range19 = () => { const n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate(), SOIR); if (t - n < 2 * 3600000) t.setDate(t.getDate() + 1); noteX({ u: S.user.id, j: "", r: +t }); };
+  const enleve = c => { range19(); const fin = () => { if (typeof rendu === "function") rendu(); if (c.isConnected) c.remove(); }; if (doux.matches || !c.animate) return fin();
     c.style.pointerEvents = "none"; const h = c.offsetHeight, s = getComputedStyle(c), a = c.animate([{ height: h + "px", opacity: 1, marginTop: s.marginTop, marginBottom: s.marginBottom, paddingTop: s.paddingTop, paddingBottom: s.paddingBottom }, { opacity: 0, offset: .45 }, { height: "0px", opacity: 0, marginTop: "0px", marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px" }], { duration: 300, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" }); a.onfinish = fin; a.oncancel = fin; };
   const poseAcc = () => { if (!VUES.acc || poseAcc.fait) return; poseAcc.fait = true; const acc0 = VUES.acc;
-    VUES.acc = () => { const h = acc0(); if (!brouillonSeul() || cacheeAuj() || !h || h.indexOf("v-haut-acc") < 0) return h;
+    VUES.acc = () => { const h = acc0(); if (!montrable() || !h || h.indexOf("v-haut-acc") < 0) return h;
       try { const t = document.createElement("template"); t.innerHTML = h; const a = t.content.querySelector(".v-haut-acc"); if (!a) return h; a.insertAdjacentHTML("afterend", carteAcc()); return t.innerHTML; } catch (e) { console.error(e); return h; } };
     try { if (document.querySelector('#E .vue.on[data-p="acc"]') && brouillonSeul() && typeof rendu === "function") rendu(); } catch (e) {} };
-  if (window.__dcl || document.readyState !== "loading") setTimeout(poseAcc, 0); else document.addEventListener("DOMContentLoaded", () => setTimeout(poseAcc, 0));
+  /* 24/12 : posée APRÈS tous les autres (accueil-parties.js refait l'Accueil au DOMContentLoaded). Avant, sur un réseau un peu lent, elle se posait trop tôt et finissait tout en bas, sous « À faire ». */
+  if (window.__dcl || document.readyState === "complete") setTimeout(poseAcc, 0); else document.addEventListener("DOMContentLoaded", () => setTimeout(poseAcc, 0));
+  /* l'appli était restée ouverte : quand elle y revient, la carte est là (ou n'y est plus) selon l'heure ; jamais pendant qu'elle regarde l'Accueil, il sauterait */
+  document.addEventListener("visibilitychange", () => { try { if (document.hidden || S.onglet !== "acc" || E.classList.contains("fe")) return; const v = E.querySelector('.vue.on[data-p="acc"]'); if (v && v.querySelector(".v-haut-acc") && !!v.querySelector(":scope>.sv-acc") !== montrable()) rendu(); } catch (e) { console.error(e); } });
   /* l'Accueil se redessine souvent : la carte reste dans la page si elle n'a pas changé (sinon son site clignoterait) */
   const gb0 = window.__gardeBloc;
   window.__gardeBloc = (v, h) => { try {

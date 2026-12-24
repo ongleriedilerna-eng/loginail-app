@@ -140,7 +140,7 @@ html.v9 #E .fc.v9-mod .v9m-l .fx-err{flex:0 0 calc(100% - 116px);min-width:0;mar
     const v = E.querySelector('.vue.on[data-p="cl"]');
     if (v) {
       /* C-18 : en petit écran, « Rechercher une c… » coupé → « Rechercher » ; « … prochain rendez-vous le 8 déc. » coupé → la date d'abord */
-      const i = v.querySelector("#cherche"), az = S.tri === "az", ph = innerWidth < 360 ? (az ? "Rechercher" : "Nom") : az ? "Rechercher un nom" : "Rechercher";   /* 23/12 : le mot du tri prend de la place */ if (i && i.placeholder !== ph) i.placeholder = ph;
+      const i = v.querySelector("#cherche"), ph = "Rechercher un nom";   /* 23/12 soir : ouverte, elle prend toute la largeur */ if (i && i.placeholder !== ph) i.placeholder = ph;
       v.querySelectorAll(".cli[data-cli] .t>span").forEach(sp => { const m = /^(\d+ visites?) · prochain rendez-vous le (.+)$/.exec(sp.textContent); if (m) sp.textContent = `Rendez-vous le ${m[2]}, ${m[1]}`;
         else if (/^Prochain rendez-vous le /.test(sp.textContent)) sp.textContent = sp.textContent.replace(/^Prochain rendez-vous le /, "Rendez-vous le "); });
       /* C-20 : une cliente qui n'a que son Instagram : « @manon.nails_13 », sans parenthèses */
