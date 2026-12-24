@@ -48,13 +48,14 @@
     return `<div class="ls-c${a}" data-ls-carte="${k}"><h3>${t}</h3><p>${p}</p><button class="ls-b" data-ls="va">${b}</button>${X}</div>`; };
 
   const st = document.createElement("style");
+  /* 24/12 (Marie) : le carré en bleu ciel uni, la même couleur que la carte Loginail Plus et les bulles du tour ; suit la couleur de son appli */
   st.textContent = `
-#E .ls-c{position:relative;margin:14px 0 6px;border-radius:24px;background:#fff;color:var(--n9-nuit,#1C2B4B);padding:18px 18px 16px;box-shadow:0 1px 0 #E3E9F1,0 14px 34px -26px rgba(28,43,75,.35);text-align:left}
+#E .ls-c{position:relative;margin:14px 0 6px;border-radius:24px;background:var(--v-h1,#C8E6FC);color:var(--n9-nuit,#1C2B4B);padding:18px 18px 16px;text-align:left}
 #E .ls-c h3{margin:0;padding-right:38px;font:700 20px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.015em;color:var(--n9-nuit,#1C2B4B);text-wrap:balance}
-#E .ls-c p{margin:6px 0 14px;font:400 15.5px/1.4 Jost,sans-serif;color:#5B6478;text-wrap:pretty}
-#E .ls-b{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;height:44px;padding:0 22px;border-radius:22px;background:var(--n9-bleu,#2F4C7A);color:#fff;font:500 16px Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+#E .ls-c p{margin:6px 0 14px;font:400 15.5px/1.4 Jost,sans-serif;color:color-mix(in srgb,var(--v-fonce,#1C2B4B) 88%,var(--v-h1,#C8E6FC));text-wrap:pretty}
+#E .ls-b{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;height:44px;padding:0 22px;border-radius:22px;background:var(--v-fonce,#1C2B4B);color:#fff;font:500 16px Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
 #E .ls-b:active{transform:scale(.97)}
-#E .ls-x{position:absolute;top:12px;right:12px;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:#F3F6FA;color:#5B6478;display:grid;place-items:center;cursor:pointer;transition:transform .1s;-webkit-tap-highlight-color:transparent}
+#E .ls-x{position:absolute;top:12px;right:12px;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.5);color:var(--v-fonce,#1C2B4B);display:grid;place-items:center;cursor:pointer;transition:transform .1s;-webkit-tap-highlight-color:transparent}
 #E .ls-x::before{content:"";position:absolute;inset:-7px}
 #E .ls-x:active{transform:scale(.92)}
 #E .ls-c.ls-arrive{animation:lsArrive .45s cubic-bezier(.32,.72,0,1) .18s backwards}
