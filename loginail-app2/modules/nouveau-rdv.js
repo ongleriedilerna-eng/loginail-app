@@ -1300,6 +1300,36 @@
   /* une fenêtre qui s'ouvre ou un autre onglet : le bandeau s'en va */
   document.addEventListener("click", e => { if (FB && FB.classList.contains("on") && !e.target.closest(".nr-fin") && e.target.closest("[data-go], nav, [data-a]")) fbCache(); }, true);
 
+  /* 24/12 (Marie : « quand j'ouvre nouveau rendez-vous, le trait de clavier va d'abord dans la cliente avant d'aller dans Tape son prénom ») :
+     la case recevait le curseur pendant que la fenêtre montait encore, et l'iPhone dessine le trait là où est la case à ce moment-là.
+     Même méthode que la feuille du compte (premiere-ouverture.js) : une case invisible, posée là où la vraie va arriver, ouvre le clavier PENDANT
+     le toucher ; la fenêtre arrivée, le curseur passe dans la vraie case, avec les lettres déjà tapées. */
+  let RELAIS = null;
+  function poseCurseur() {
+    const q = fiche() && fiche().querySelector("#nr-cli"), f = E.querySelector(".feuille"); if (!q || !f) return;
+    if (RELAIS) { RELAIS.remove(); RELAIS = null; }
+    if (reduit()) { q.focus({ preventScroll: true }); return; }
+    cherche(true);   /* ouverte par une heure : elle prend sa grande taille tout de suite, comme quand la case est touchée */
+    const r = q.getBoundingClientRect(), e = E.getBoundingClientRect(), z = (e.width / E.offsetWidth) || 1, px = q.cloneNode(false);
+    px.removeAttribute("id"); px.removeAttribute("placeholder"); px.tabIndex = -1; px.value = "";
+    px.style.cssText = `position:absolute;z-index:59;box-sizing:border-box;margin:0;padding:0;border:0;background:transparent;color:transparent;caret-color:transparent;opacity:0;pointer-events:none;outline:0;font-size:16px;left:${(r.left - e.left) / z}px;top:${(r.top - e.top) / z - enY(f)}px;width:${r.width / z}px;height:${r.height / z}px`;
+    E.appendChild(px); RELAIS = px; px.focus({ preventScroll: true });
+    const t0 = performance.now(); let y0 = null, fixe = 0;
+    const suit = () => {
+      if (RELAIS !== px) return;
+      const la = document.activeElement === px, ouverte = V && E.classList.contains("fe");
+      /* arrivée = tout en haut de sa course ET immobile 3 images de suite (le + relance la montée juste après l'ouverture : v9-rdv.js) ;
+         tant qu'elle bouge ou que le pouce la tient, on attend, même si le téléphone rame (4 s au plus sans le pouce) */
+      const y = f.getBoundingClientRect().top; fixe = y === y0 && Math.abs(enY(f)) < .5 ? fixe + 1 : 0; y0 = y;
+      if (la && ouverte && (tenue() || (fixe < 3 && performance.now() - t0 < 4000))) { requestAnimationFrame(suit); return; }
+      RELAIS = null; const c = ouverte && fiche() && fiche().querySelector("#nr-cli");
+      if (la && c) { if (px.value) { c.value += px.value; c.dispatchEvent(new Event("input", { bubbles: true })); }
+        c.focus({ preventScroll: true }); const n = c.value.length; try { c.setSelectionRange(n, n); } catch (x) {} }
+      else if (la) px.blur();   /* fermée ou cliente touchée en route : le clavier s'en va */
+      px.remove(); };
+    requestAnimationFrame(suit);
+  }
+
   /* ---------- les touchers ---------- */
   const stop = e => { e.preventDefault(); e.stopImmediatePropagation(); };
   const sortHeure = () => { if (V.jour && V.heure != null && V.depart === "plus" && !heureOk()) V.heure = null; if (V.depart === "heure" && V.rouvre && V.heure != null && !heureOk()) V.heure = null; };
@@ -1310,7 +1340,7 @@
       stop(e); ouvrir("plus");
       /* 15/12 (Marie : « quand on clique sur plus, je veux que direct le clavier s'ouvre pour juste avoir à taper le prénom ») :
          le curseur va dans « Tape son prénom » PENDANT le toucher (sinon l'iPhone refuse d'ouvrir le clavier) */
-      const q = E.querySelector(".feuille .fc > .nr #nr-cli"); if (q) q.focus({ preventScroll: true });
+      poseCurseur();
       return;
     }
     /* 06/12 : la fiche cliente, « Prendre un rendez-vous » : la cliente est déjà choisie (avant : Mes dispos, puis l'ancienne fenêtre) */
@@ -1324,7 +1354,7 @@
       stop(e); ouvrir("heure", S.jour, m); if (s5.dataset.s5 === "perso") { V.perso = true; dessine(); return; }
       /* 20/12 (Marie : « quand je clique sur un jour et une heure et que j'appuie sur Nouveau rdv, que ça me mette direct le clavier pour écrire dans "Tape son prénom" ») :
          comme le « + » (15/12) : le curseur va dans le champ PENDANT le toucher, sinon l'iPhone refuse d'ouvrir le clavier */
-      const ch = E.querySelector(".feuille .fc > .nr #nr-cli"); if (ch && !V.cli) ch.focus({ preventScroll: true });
+      if (!V.cli) poseCurseur();
       return; }
     const nr = t.closest("#E .nr"); if (!nr || !V) return;
     const b = t.closest("[data-nr]"); if (!b) return;
