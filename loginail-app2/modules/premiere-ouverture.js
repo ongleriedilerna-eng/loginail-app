@@ -97,7 +97,7 @@
      un seul LOGINAIL à l'écran, jamais deux. Maquette : site/idees/ouverture-accueil-1812/index.html (photo n° 14 = img/p24.webp). */
   const MOTS = ["Ton planning", "Tes résas en ligne", "Tes acomptes", "Tes rappels SMS", "Tes fiches clientes", "Ta caisse", "Ton bilan", "Ton site"];
   const OA = E1 === "doux" && TABLE;
-  const DOUX = () => `<div class="po po-oa"><div class="po-oa-ph" aria-hidden="true"><img src="${IMG}accueil-pinceau.webp" alt="" decoding="async"></div><h1 class="po-oa-logo">LOGINAIL</h1>
+  const DOUX = () => `<div class="po po-oa"><div class="po-oa-ph" aria-hidden="true"><img src="${IMG}accueil-pinceau.webp?v=net2412" alt="" decoding="async"></div><h1 class="po-oa-logo">LOGINAIL</h1>
       <div class="po-oa-f"><div class="po-oa-mot" aria-hidden="true"><span>${MOTS[0]}</span></div><p class="po-oa-phr">L’appli <b>gratuite</b> des prothésistes ongulaires</p>
       <button class="po-oa-apple" data-po="apple">${POMME}Continuer avec Apple</button><button class="po-oa-mail" data-po="cree">Continuer avec un e-mail</button>
       <p class="po-oa-loi">En continuant, tu acceptes les <a data-a="lien3">conditions</a> et la <a data-a="lien2">confidentialité</a>.</p>
