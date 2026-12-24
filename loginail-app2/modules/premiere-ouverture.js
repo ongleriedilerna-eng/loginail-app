@@ -1096,7 +1096,7 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
   }
   /* les 6 carrés du code : dessinés d'après la seule vraie case (invisible, posée par-dessus) */
   function enCases() { const f = EN.f, i = f && $("#en-c", f); if (!i) return; const v = i.value;
-    f.querySelectorAll("#en-6 i").forEach((c, k) => { c.textContent = v[k] || ""; c.classList.toggle("plein", !!v[k]); c.classList.toggle("ici", k === Math.min(v.length, 5)); }); $("#en-6", f).classList.toggle("ecrit", !!v); $(".en-colle", f).classList.toggle("ecrit", !!v); }
+    f.querySelectorAll("#en-6 i").forEach((c, k) => { c.textContent = v[k] || ""; c.classList.toggle("plein", !!v[k]); c.classList.toggle("ici", k === Math.min(v.length, 5)); }); }
   /* 24/12 (Marie : « c'est hyper chiant de pas pouvoir copier-coller » le code reçu dans Gmail). L'iPhone ne propose « Coller » que dans une case qu'il croit visible :
      la vraie case était à opacity:0 (WebKit : moins de 1 % = pas de menu). Elle est à 2 % (invisible à l'œil), et un bouton colle le code en un geste.
      Le code est retrouvé même copié avec des espaces ou la phrase autour (maxlength le coupait). */
@@ -1114,11 +1114,10 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
       const r = Math.ceil(((lis().cd || 0) - Date.now()) / 1000); b.classList.toggle("att", r > 0); b.setAttribute("aria-disabled", r > 0 ? "true" : "false");
       b.textContent = r > 0 ? `Renvoyer le code dans ${r} s` : "Renvoyer le code"; if (r <= 0) clearInterval(EN.tic); };
     maj(); EN.tic = setInterval(maj, 1000); }
-  const CODE_B = /[?&]codeb/.test(location.search);   /* MAQUETTE : 2e version, à enlever une fois le choix fait */
   /* une étape de la feuille (e-mail, code). Le curseur passe de l'ancienne case à la nouvelle SANS trou : le clavier reste ouvert. */
   function enEtape(k, sens) {
     const f = EN.f, c = $(".en-c", f), vieux = c.querySelector(".en-p:not(.sort)");
-    const p = document.createElement("div"); p.className = "en-p" + (CODE_B ? " vb" : ""); p.dataset.p = k; p.innerHTML = EN_P[k](); c.appendChild(p);
+    const p = document.createElement("div"); p.className = "en-p"; p.dataset.p = k; p.innerHTML = EN_P[k](); c.appendChild(p);
     $(".en-ret", f).hidden = k !== "code"; f.setAttribute("aria-label", k === "code" ? "Ton code" : "Ton e-mail");
     note({ e: k === "code" ? "code" : "compte" });
     const i = $("input", p); if (k === "code") { enCases(); enTic(); } else clearInterval(EN.tic);
@@ -1308,24 +1307,11 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
 #E .en-p[data-p=code] .en-6.faux i{background:#FBEDEF}
 #E .en-p[data-p=code] .en-6.faux.act i.ici{background:#fff;box-shadow:inset 0 0 0 2px #C9505F}
 #E .en-p[data-p=code] .en-6.ok i,#E .en-p[data-p=code] .en-6.ok.act i.ici{background:#C8E6FC;color:#1C2B4B;box-shadow:none}
-#E .en-colle{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;margin:16px 0 0;padding:0 22px 0 18px;border:0;border-radius:22px;background:#C8E6FC;color:#1C2B4B;font:500 16.5px/1 Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s ease-out,opacity .18s ease-out}
+#E .en-colle{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;margin:16px 0 0;padding:0 22px 0 18px;border:0;border-radius:22px;background:#C8E6FC;color:#1C2B4B;font:500 16.5px/1 Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s ease-out}
 #E .en-colle:active{transform:scale(.96);background:#B2DAF8;transition-duration:.08s}
 #E .en-colle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 #E .en-colle svg rect+rect{fill:#C8E6FC}
 #E .en-p[data-p=code] .en-lien{display:block;margin:4px auto 0;text-decoration:none}
-/* VERSION B : une seule grande case, « Coller » dedans, à droite ; il s'efface dès le premier chiffre et le code glisse au milieu */
-#E .en-p.vb .en-6{height:66px;border-radius:20px;background:#EAF3FC;gap:0;padding:0 118px 0 12px;box-sizing:border-box;transition:background-color .2s ease,box-shadow .15s ease}
-#E .en-p.vb .en-6.act{background:#fff;box-shadow:inset 0 0 0 2px #1C2B4B}
-#E .en-p.vb .en-6.faux{background:#FBEDEF}#E .en-p.vb .en-6.faux.act{box-shadow:inset 0 0 0 2px #C9505F}
-#E .en-p.vb .en-6.ok{background:#C8E6FC;box-shadow:none}
-#E .en-p.vb[data-p=code] .en-6 i,#E .en-p.vb[data-p=code] .en-6.act i.ici,#E .en-p.vb[data-p=code] .en-6.faux i,#E .en-p.vb[data-p=code] .en-6.faux.act i.ici,#E .en-p.vb[data-p=code] .en-6.ok i{height:66px;background:none;box-shadow:none;transition:transform .32s cubic-bezier(.23,1,.32,1)}
-#E .en-p.vb .en-6 i:empty::before{content:"";width:13px;height:3px;border-radius:2px;background:#A9C3DD;grid-area:1/1}
-#E .en-p.vb .en-6.act i.ici:empty::before{display:none}
-#E .en-p.vb .en-6.ecrit i{transform:translateX(53px)}
-#E .en-p.vb .en-ci{border-radius:20px}
-#E .en-p.vb .en-colle{position:relative;z-index:2;float:right;margin:-55px 11px 0 0;padding:0 16px 0 12px;gap:6px;border-radius:14px}
-#E .en-p.vb .en-colle.ecrit{opacity:0;pointer-events:none}
-#E .en-p.vb .en-lien{clear:both;padding-top:16px}
 /* petits iPhone (SE) et Safari avec ses barres : la feuille monte plus haut et se resserre, pour que le bouton reste au-dessus du clavier */
 #E .en-f.bas .en-tete{margin-top:12px}
 #E .en-f.bas .en-t{font-size:22px;line-height:28px}
@@ -1342,8 +1328,8 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
 #E .en-f.mini .en-aide{margin-top:4px}
 #E .en-f.mini .en-btn{height:48px;margin-top:6px}
 #E .en-f.mini .en-6{margin-top:10px}#E .en-f.mini .en-6 i{height:48px}
-#E .en-f.bas .en-p[data-p=code] .en-6{margin-top:14px}#E .en-f.bas .en-p[data-p=code]:not(.vb) .en-6 i{height:56px}#E .en-f.bas .en-colle{margin-top:12px}#E .en-f.bas .en-p.vb .en-colle{margin-top:-55px}
-#E .en-f.mini .en-p[data-p=code] .en-aide{margin-top:2px}#E .en-f.mini .en-p[data-p=code] .en-6{margin-top:8px}#E .en-f.mini .en-p[data-p=code]:not(.vb) .en-6{gap:7px}#E .en-f.mini .en-p[data-p=code]:not(.vb) .en-6 i{height:48px;font-size:24px}#E .en-f.mini .en-p:not(.vb) .en-colle{height:40px;margin-top:8px}#E .en-f.mini .en-p[data-p=code] .en-lien{margin-top:0}
+#E .en-f.bas .en-p[data-p=code] .en-6{margin-top:14px}#E .en-f.bas .en-p[data-p=code] .en-6 i{height:56px}#E .en-f.bas .en-colle{margin-top:12px}
+#E .en-f.mini .en-p[data-p=code] .en-aide{margin-top:2px}#E .en-f.mini .en-p[data-p=code] .en-6{margin-top:8px}#E .en-f.mini .en-p[data-p=code] .en-6{gap:7px}#E .en-f.mini .en-p[data-p=code] .en-6 i{height:48px;font-size:24px}#E .en-f.mini .en-p .en-colle{height:40px;margin-top:8px}#E .en-f.mini .en-p[data-p=code] .en-lien{margin-top:0}
 /* la 1re page : le doigt se sent sur chaque bouton (il s'enfonce tout de suite, il revient en douceur), « Me connecter » a une vraie zone de toucher (44 px),
    la petite ligne légale se lit (gris plus foncé : contraste 4,7 au lieu de 3,1) */
 html #E .po-oa-apple,html #E .po-oa-mail{-webkit-user-select:none;user-select:none;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s ease-out,opacity .16s ease-out}
