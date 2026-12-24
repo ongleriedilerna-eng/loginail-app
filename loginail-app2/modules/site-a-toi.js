@@ -323,7 +323,7 @@ html #E .sv-reflet{position:absolute;top:-10%;bottom:-10%;left:0;width:55%;z-ind
 html #E .po-look{padding:0;background:#EEF2F7;overflow:hidden}
 html #E .sv-cx{position:absolute;inset:0;border-radius:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 env(safe-area-inset-bottom,0px)}
 html #E .sv-cx.cr-attend{display:flex;gap:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 env(safe-area-inset-bottom,0px);align-items:stretch;justify-content:flex-start;background:none}
-html #E .sv-cxt{display:flex;justify-content:space-between;padding:0 18px;height:40px;margin-bottom:6px}
+html #E .sv-cxt{position:relative;z-index:6;display:flex;justify-content:space-between;padding:0 18px;height:40px;margin-bottom:6px}
 html #E .sv-cx .sv-bas{padding-top:8px}
 /* 24/12 (Marie : « avec les charms et partir de zéro, on le voit pas assez », puis « sur l'iPhone, il y a un rond noir », puis « La 2 ») : « Partir de zéro » = un grand bouton, de la taille de « Je prends… » ;
    les charms = un interrupteur sur la ligne du nom du look (nom à gauche, charms à droite). Jamais tout en haut, près du rond noir. Look sans charms : il s'efface, rien ne bouge. */
