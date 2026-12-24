@@ -197,6 +197,10 @@ html body .prd-f img+img{transform:rotate(7deg) translate(3px,-1px);z-index:-1}
     const f = (e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest(".prd-f"); if (f) { e.preventDefault(); e.stopPropagation(); montre(f); }
   }, true);
 
-  window.LOGI_PRESTA = { MAX, MAX_PHOTOS, esc, type, prix, duree, meta, metaHtml, photos, corps, note, propose, proposeTous, typeConseille, reduit, enBlob, mots,
+  /* 24/12 (Marie : « Oui, ajoute-le ») : la phrase au-dessus des photos d'une option. « C'est mon travail » allumé (photosMoi) = « Réalisé par … » : son prénom,
+     sinon son salon (jamais un prénom deviné) ; sinon, une idée. La même phrase dans l'appli et sur le site. */
+  const phrasePhotos = (p, b) => { const qui = p && p.photosMoi === true && b && String(b.prenomDevine ? "" : b.prenom || "").trim() || String(b && b.nom || "").trim();
+    return p && p.photosMoi === true && qui ? `Réalisé par ${qui}` : "Voici une idée de ce que ça donne"; };
+  window.LOGI_PRESTA = { phrasePhotos, MAX, MAX_PHOTOS, esc, type, prix, duree, meta, metaHtml, photos, corps, note, propose, proposeTous, typeConseille, reduit, enBlob, mots,
     plat, estPlus, estPlusNom, estDepose, emo, parOngle, PRETS, pretDe, morceaux };
 })();

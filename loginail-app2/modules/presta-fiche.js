@@ -62,11 +62,13 @@
 #E .pf-vu1{margin-top:12px;font-size:12px;color:var(--v-doux,#776D64);text-align:center;line-height:1.4;overflow-wrap:anywhere}
 #E .pf-vu1 b{color:var(--noir,#1E1C1B);font-weight:500}
 #E .fc:has(.pf-ligne) [data-cs-ok="presta"]{margin-top:12px!important}
+#E .pf-moi{display:none;margin-top:14px}
+#E .fc:has([data-cs-fam="plus"].on):has(.pf-ph) .pf-moi{display:block}   /* seulement une option, et seulement quand il y a une photo */
 #E .pf-site{margin-top:12px}
 #E .pf-site [hidden]{display:none!important}
-#E .pf-site .ligne{gap:12px}
-#E .pf-site .t span{overflow-wrap:anywhere}
-#E .pf-site .t span b{font-weight:500;color:var(--noir,#1E1C1B)}
+#E :is(.pf-site,.pf-moi) .ligne{gap:12px}
+#E :is(.pf-site,.pf-moi) .t span{overflow-wrap:anywhere}
+#E :is(.pf-site,.pf-moi) .t span b{font-weight:500;color:var(--noir,#1E1C1B)}
 /* 23/12 (Marie) : une option a aussi ses photos, en grand, juste avant « Sur mon site » : la cliente comprend « Nail art niveau 1 » d'un coup d'œil */
 #E .fc:has([data-cs-fam="plus"].on) .pf-phl{display:block;margin-top:16px}
 #E .fc:has([data-cs-fam="plus"].on) .pf-phl .pf-lab{font-size:16px;font-weight:500;color:inherit}
@@ -104,7 +106,7 @@
     const nouvelle = i < 0;
     const T0 = Array.isArray(p.tailles) ? p.tailles.filter(t => t && t.n) : [];
     F = { i, nom: p.nom, type: T0.length ? "taille" : nouvelle ? p.typePrix || "des" : K.type(p), choisi: !nouvelle || !!p.typePrix,   /* 23/11 : un petit plus « Déjà écrit » arrive en prix fixe */
-      texteTouche: !nouvelle, avant: K.photos(p), photos: K.photos(p).map(url => ({ url })), cachee: p.cachee === true,
+      texteTouche: !nouvelle, avant: K.photos(p), photos: K.photos(p).map(url => ({ url })), cachee: p.cachee === true, moi: p.photosMoi === true,
       /* D356 : les tailles ; à l'ouverture, 4 tailles proposées (XS à L), le prix de base et sa durée, +5 € par taille */
       tailles: T0.length ? T0.map(t => ({ n: String(t.n), prix: t.prix == null ? "" : String(t.prix).replace(".", ","), duree: +t.duree || 60 }))
         : ["XS", "S", "M", "L"].map((n, k) => { const b = montantDe(p.prix); return { n, prix: b == null ? "" : String(b + 5 * k).replace(".", ","), duree: (+p.duree || 60) + (k > 1 ? 15 * (k - 1) : 0) }; }) };
@@ -118,7 +120,8 @@
     return `<div class="pf-lab"><span>C’est quoi ? · facultatif</span><em data-pf-n>${d.length} / ${K.MAX}</em></div>
       <textarea class="pf-texte" data-pf-texte maxlength="${K.MAX}" placeholder="En une phrase, ce que ta cliente va avoir.">${K.esc(d)}</textarea>
       <button type="button" class="pf-magie" data-pf-prop><i>✨</i><span>${d.trim() ? "Une autre idée" : "Écris-le pour moi"}</span></button>
-      <div class="pf-phl"><div class="pf-lab"><span>${K.estPlus(p) ? "Montre-lui en photo" : `Photos · facultatif, ${K.MAX_PHOTOS} au plus`}</span></div>${K.estPlus(p) ? `<p class="pf-aide">Facultatif. Ta cliente les voit quand elle touche cette option en réservant. ${K.MAX_PHOTOS} photos au plus.</p>` : ""}<div class="pf-photos">${vignettes()}</div></div><input type="file" accept="image/*" multiple hidden data-pf-file>
+      <div class="pf-phl"><div class="pf-lab"><span>${K.estPlus(p) ? "Montre-lui en photo" : `Photos · facultatif, ${K.MAX_PHOTOS} au plus`}</span></div>${K.estPlus(p) ? `<p class="pf-aide">Facultatif, ${K.MAX_PHOTOS} au plus. Ta cliente les voit quand elle touche cette option en réservant. Mets plutôt tes photos à toi.</p>` : ""}<div class="pf-photos">${vignettes()}</div>
+      <div class="liste pf-moi"><div class="ligne"><div class="t">C’est mon travail<span>Ta cliente lira : <b data-pf-mv>${K.esc(phrase())}</b></span></div><button type="button" class="sw${F.moi ? " on" : ""}" data-pf-moi role="switch" aria-checked="${F.moi}" aria-label="C’est mon travail"></button></div></div></div><input type="file" accept="image/*" multiple hidden data-pf-file>
       <div class="liste pf-site"><div class="ligne"><div class="t">Sur mon site<span data-pf-oui${F.cachee ? " hidden" : ""}>Ta cliente verra : <b data-pf-vn>${K.esc(p.nom || "Ta prestation")}</b>, <span data-pf-vp>${K.esc(p.nom ? K.meta({ ...p, duree: +p.duree || 60 }) : "")}</span></span><span data-pf-non${F.cachee ? "" : " hidden"}>Cachée : tes clientes ne la voient pas. Toi, tu la mets dans ton Planning.</span></div><button type="button" class="sw${F.cachee ? "" : " on"}" data-pf-site role="switch" aria-checked="${!F.cachee}" aria-label="Sur mon site"></button></div></div>`;
   }
   /* D356 : un prix vide = cette taille n'est pas gardée */
@@ -131,6 +134,8 @@
   }
   const NOMS_T = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
   const taillesOk = () => F.tailles.map(t => ({ n: t.n, prix: montantDe(t.prix), duree: Math.round(+t.duree) })).filter(t => t.prix != null && t.duree >= 5 && t.duree <= 720);
+  /* 24/12 : « C'est mon travail » : la phrase que sa cliente lira au-dessus des photos (la même fonction que le site) */
+  const phrase = () => { let b = null; try { b = JSON.parse(localStorage.getItem("loginail-brouillon")); } catch (e) {} return K.phrasePhotos({ photosMoi: F.moi }, b); };
   function vignettes() {
     return F.photos.map((p, k) => `<div class="pf-ph"><button type="button" class="pf-ed" data-pf-ed="${k}" aria-label="Agrandir ou recadrer la photo ${k + 1}"><img src="${K.esc(p.url)}" alt=""><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5.5l3 3M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg></i></button><button type="button" data-pf-x="${k}" aria-label="Retirer la photo"><i>×</i></button></div>`).join("")
       + `<button type="button" class="pf-plus" data-pf-plus aria-label="Ajouter une photo"${F.photos.length >= K.MAX_PHOTOS ? " hidden" : ""}>+</button>`;
@@ -165,12 +170,15 @@
 
   addEventListener("click", e => {
     if (!F || !e.target.closest || !q("[data-pf-texte]")) return;
-    const t = e.target.closest("[data-pf-t],[data-pf-prop],[data-pf-x],[data-pf-ed],[data-pf-plus],[data-pf-site],[data-pf-tadd]");
+    const t = e.target.closest("[data-pf-t],[data-pf-prop],[data-pf-x],[data-pf-ed],[data-pf-plus],[data-pf-site],[data-pf-moi],[data-pf-tadd]");
     if (!t) { if (e.target.closest("[data-cs-d]")) setTimeout(maj); return; }
     e.preventDefault(); e.stopPropagation();
     if (t.hasAttribute("data-pf-site")) {
       F.cachee = !F.cachee; t.classList.toggle("on", !F.cachee); t.setAttribute("aria-checked", String(!F.cachee));
       q("[data-pf-oui]").hidden = F.cachee; q("[data-pf-non]").hidden = !F.cachee; return;
+    }
+    if (t.hasAttribute("data-pf-moi")) {
+      F.moi = !F.moi; t.classList.toggle("on", F.moi); t.setAttribute("aria-checked", String(F.moi)); q("[data-pf-mv]").textContent = phrase(); return;
     }
     if (t.hasAttribute("data-pf-tadd")) {
       const der = F.tailles[F.tailles.length - 1], k = der ? NOMS_T.indexOf(der.n) : -1, mt = der ? montantDe(der.prix) : null;
@@ -241,7 +249,7 @@
     } catch (err) { console.error(err); await efface(envoyees); return { erreur: "La photo n’est pas passée, réessaie" }; }
     /* D356 : par taille = « à partir de » le plus petit prix, la plus courte durée ; contenu.js écrit une prestation par taille (tailleDe) */
     const parT = f.type === "taille" ? { tailles: T, duree: Math.min(...T.map(t => t.duree)) } : { tailles: undefined };
-    return { champs: { prix, typePrix: f.type === "devis" ? null : f.type === "taille" ? "des" : f.type, detail, photosPresta: urls, cachee: f.cachee, ...parT },
+    return { champs: { prix, typePrix: f.type === "devis" ? null : f.type === "taille" ? "des" : f.type, detail, photosPresta: urls, photosMoi: f.moi && urls.length && q('[data-cs-fam="plus"].on') ? true : undefined, cachee: f.cachee, ...parT },
       menage: () => efface(f.avant.filter(u => !urls.includes(u))), annule: () => efface(envoyees) };
   }
   /* supprimer son compte : toutes ses photos partent avec (RGPD) — celles du site, et celles de ses clientes
