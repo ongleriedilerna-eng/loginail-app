@@ -93,6 +93,7 @@
      le message vient de l'iPhone et ne s'enlève pas. Alors l'icône ne change plus à chaque rond touché : UNE fois, quand le Nuancier se referme
      (la fenêtre du bas s'en va = #E perd « fe »). Touchée hors d'une fenêtre : une fois, 1,5 s après le dernier rond. La phrase du bas du Nuancier le dit (egal-site-reglages.js). */
   let ICO_ATTEND = false, ICO_T = 0;
+  window.__poseTeinte = poseTeinte; window.__iconeSuit = iconeSuit;   /* 24/12 : compte qui change (fix-donnees.js), compte supprimé (app2.js) */
   const iconePose = () => { ICO_ATTEND = false; clearTimeout(ICO_T); iconeSuit(); };
   const iconePlusTard = () => { ICO_ATTEND = true; clearTimeout(ICO_T);
     if (!E.classList.contains("fe")) ICO_T = setTimeout(() => { if (ICO_ATTEND && !E.classList.contains("fe")) iconePose(); }, 1500); };

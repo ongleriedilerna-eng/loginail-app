@@ -11,6 +11,7 @@
   const relitMemoire = () => {
     try { if (typeof SUPP === "object" && SUPP) { Object.keys(SUPP).forEach(k => delete SUPP[k]); Object.assign(SUPP, JSON.parse(localStorage.getItem("loginail-a-suppr") || "{}")); } } catch (e) {}
     try { S.tri = localStorage.getItem("loginail-tri") || "az"; } catch (e) {}
+    try { if (window.__poseTeinte) window.__poseTeinte(); } catch (e) {}   /* 24/12 : l'écran prend tout de suite la couleur de CE compte (avant : celle du compte d'avant restait jusqu'à la fermeture de l'appli) */
   };
   if (!window.SB_DEMO && sb.auth && sb.auth.onAuthStateChange) {
     /* appelé dans le même tour que celui d'app2.js, qui ne démarre l'appli qu'au tour suivant : les cases sont prêtes avant */
