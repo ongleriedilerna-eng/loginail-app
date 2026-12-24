@@ -817,20 +817,26 @@ body>.cl-gen{position:fixed}
      Maintenant UN seul mouvement : la hauteur de la rangée et le défilement avancent ensemble, à chaque image. Retoucher la flèche en route repart d'où on en est. */
   const courbe = x => { let a = 0, b = 1; for (let i = 0; i < 18; i++) { const m = (a + b) / 2; if (.96 * m * (1 - m) * (1 - m) + m * m * m < x) a = m; else b = m; }   /* cubic-bezier(.32,.72,0,1), la même que la flèche */
     const m = (a + b) / 2; return 2.16 * m * (1 - m) * (1 - m) + 3 * m * m * (1 - m) + m * m * m; };
-  let stopPli = null;
+  let stopPli = null, descendu = null;   /* descendu : de combien la page est descendue toute seule en ouvrant */
   const deroule = (dep, pl) => { if (stopPli) stopPli();
     const haut = x => x.getBoundingClientRect().height, z0 = dep.getBoundingClientRect().width / (dep.offsetWidth || 1), z = z0 && Math.abs(z0 - 1) > .01 ? z0 : 1;   /* z : le téléphone est dessiné plus petit sur l'ordinateur */
     const sc = dep.closest(".vue"), h0 = haut(pl) / z, plein = haut(pl.querySelector(".cl-rang")) / z, h1 = deplie ? plein : 0;
     const nav = document.querySelector("#E nav, nav"), bas = nav ? nav.getBoundingClientRect().top : innerHeight;
     const s0 = sc ? sc.scrollTop : 0, manque = deplie && sc ? Math.max(0, pl.getBoundingClientRect().top + plein * z - (bas - 12)) / z : 0;
+    /* 25/12 (vidéo de Marie) : refermée, la page restait décalée de 12 points. Si elle n'a pas fait défiler elle-même, on la remet où elle était ; seulement pour un petit décalage (40 au plus) : au-delà, le titre partirait loin de son doigt */
+    const retour = !deplie && sc && descendu && descendu.sc === sc && Math.abs(s0 - descendu.fin) < 2 && s0 - descendu.de <= 40 ? descendu.de - s0 : 0;
+    const bouge = manque || retour; descendu = null;
     pl.classList.toggle("on", deplie);   /* après les mesures : « on » donne tout de suite la hauteur finie */
     let raf = 0, t0 = 0, doigt = false; const lache = () => { doigt = true; };   /* elle fait défiler elle-même : on ne touche plus au défilement */
-    const pose = p => { pl.style.gridTemplateRows = (h0 + (h1 - h0) * p) + "px"; if (manque && !doigt) sc.scrollTop = s0 + manque * p; };
+    const pose = p => { pl.style.gridTemplateRows = (h0 + (h1 - h0) * p) + "px"; if (bouge && !doigt) sc.scrollTop = s0 + bouge * p; };
     const fin = () => { cancelAnimationFrame(raf); if (sc) ["touchstart", "wheel"].forEach(n => sc.removeEventListener(n, lache)); stopPli = null; };
     stopPli = fin; if (sc) ["touchstart", "wheel"].forEach(n => sc.addEventListener(n, lache, { passive: true }));
-    const pas = t => { if (!t0) t0 = t; const p = Math.min(1, (t - t0) / 400);
-      if (p < 1) { pose(courbe(p)); raf = requestAnimationFrame(pas); } else { pose(1); pl.style.gridTemplateRows = ""; fin(); } };
-    if (matchMedia("(prefers-reduced-motion:reduce)").matches) { pose(1); pl.style.gridTemplateRows = ""; fin(); } else { pose(0); raf = requestAnimationFrame(pas); } };
+    const arrive = () => { pose(1); pl.style.gridTemplateRows = ""; if (manque && !doigt) descendu = { sc, de: s0, fin: sc.scrollTop }; fin(); };
+    /* 25/12 : l'iPhone met parfois 0,1 s à dessiner les photos des looks ; la rangée sautait alors d'un coup à moitié ouverte. Elle n'avance jamais de plus de 25 ms par image (0,2 s rattrapée au plus) */
+    let der = 0, reste = 200;
+    const pas = t => { if (!t0) t0 = der = t; const perdu = Math.min(reste, Math.max(0, t - der - 25)); reste -= perdu; t0 += perdu; der = t; const p = Math.min(1, (t - t0) / 400);
+      if (p < 1) { pose(courbe(p)); raf = requestAnimationFrame(pas); } else arrive(); };
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) arrive(); else { pose(0); raf = requestAnimationFrame(pas); } };
 
   /* ---------- les touchers ---------- */
   document.addEventListener("click", e => {
