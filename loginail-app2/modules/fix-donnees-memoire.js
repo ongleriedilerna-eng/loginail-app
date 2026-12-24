@@ -18,7 +18,9 @@
   const CASES = ["loginail-brouillon", "loginail-import-brouillon", "loginail-msg-relance", "loginail-fidelite", "loginail-a-suppr",
     "loginail-appli-teinte", "loginail-appli-bandeau", "loginail-appli-couleurs", "loginail-tri", "loginail-agenda-vue", "loginail-agenda-heures",
     "loginail-agenda-horaires", "loginail-dispos-presta", "loginail-dispos-vu", "loginail-dispos-resa", "loginail-urssaf-taux", "loginail-urssaf-vl",
-    "loginail-caisse-choisi", "loginail-cloche-vu", "loginail-anniv-vu", "loginail-notif", "loginail-ouv-couleurs"];   /* 06/12 : les couleurs du logo d'ouverture (vernis.js) vont avec la couleur du compte */
+    "loginail-caisse-choisi", "loginail-cloche-vu", "loginail-anniv-vu", "loginail-notif", "loginail-ouv-couleurs",
+    "loginail-lien-paiement", "loginail-import-main"];   /* 24/12 : son lien de paiement et ses clientes en cours d’ajout ne passent jamais à un autre compte */
+     /* 06/12 : les couleurs du logo d'ouverture (vernis.js) vont avec la couleur du compte */
   const ACTIF = "loginail-compte-actif", TIROIR = id => "loginail-compte:" + id, SANS = "sans-compte", DEMO = "demo";
   /* le salon d'essai : exactement la règle de demo-salon.js */
   const enDemo = () => { try { return /[?&]parcours/.test(location.search) || lit("loginail-demo") === "1" || /[?&]salon-essai\b/.test(location.search); } catch (e) { return false; } };
@@ -51,7 +53,19 @@
   /* à la déconnexion volontaire : les données sensibles ne restent pas dans le téléphone
      (liste de clientes collée = noms et numéros ; le brouillon du site s'il est déjà rangé sur le serveur) */
   function oublieSensible(siteSurServeur) { enleve("loginail-import-brouillon"); if (siteSurServeur) enleve("loginail-brouillon"); }
-  window.__memoire = { bascule, oublieSensible, compteGarde, enDemo, CASES };
+  /* 24/12 (Marie : « j'ai supprimé le compte, j'ai recréé un compte, la couleur est restée ») : compte SUPPRIMÉ = tout ce qu'il avait laissé dans ce
+     téléphone part aussi (son tiroir, sa couleur, ses notes, son lien de paiement, les images de son site). Restent : ce qui est au téléphone lui-même
+     (hauteur du clavier, icône posée) et ce qui appartient à un AUTRE compte (son numéro est dans le nom de la case). */
+  const AU_TEL = ["loginail-clavier", "loginail-icone-posee"], NUMERO = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+  function oublieCompte(qui) {
+    if (!ls || !qui) return; const L = []; try { for (let i = 0; i < ls.length; i++) L.push(ls.key(i)); } catch (e) {}
+    L.forEach(k => { if (!/^(loginail|pc)-/.test(k) || AU_TEL.includes(k)) return; const n = k.match(NUMERO); if (n && n[0] !== qui) return; enleve(k); });
+    if (compteGarde() === qui) enleve("sb-scfhaombuptmrlkdhcsl-auth-token");   /* la connexion d'un compte qui n'existe plus */
+    try { const r = indexedDB.open("loginail-looks", 1); r.onupgradeneeded = () => r.result.createObjectStore("images");   /* les images de ses looks (choisir-look.js) */
+      r.onsuccess = () => { try { const tx = r.result.transaction("images", "readwrite"), c = tx.objectStore("images").openCursor();
+        c.onsuccess = () => { const x = c.result; if (!x) return; if (String(x.key).startsWith(qui + "|")) x.delete(); x.continue(); }; tx.oncomplete = tx.onabort = () => r.result.close(); } catch (e) { r.result.close(); } }; } catch (e) {}
+  }
+  window.__memoire = { bascule, oublieSensible, oublieCompte, compteGarde, enDemo, CASES };
   /* au démarrage, AVANT que l'appli et les modules lisent leurs cases */
   try { bascule(enDemo() ? DEMO : compteGarde()); } catch (e) { console.warn("mémoire par compte", e); }
 
