@@ -28,6 +28,8 @@
    « Suivant » (« Terminer » au dernier), la croix dans la bulle. Toucher la gauche de l'écran = la page d'avant, ailleurs = la suite.
    Dans son Planning, deux doigts se rapprochent et SON planning change vraiment de vue (Semaine → Mois), puis revient : on lui rend sa vue en sortant.
    Rien d'autre ne se touche pendant le tour. « Réduire les animations » : rien ne bouge tout seul, son planning ne change pas.
+   24/12 (Marie : « il faudrait qu'on le mette direct, et c'est juste si elle appuie sur passer ») : il démarre tout seul après ses premiers pas (la-suite.js) ;
+   « Passer », en bas à gauche de la bulle, remplace la petite croix : elle ne l'a pas demandé, la sortie se lit. Passé = la carte « On reste dans le coin. » le propose encore.
    L'ancien tour sur les fausses pages reste joignable avec ?tour-exemple (pour comparer) : à enlever, avec les fausses pages, quand Marie a choisi. */
 (function () {
   const IMG = "loginail-app2/bienvenue/", VIMG = "loginail-app2/visite/";
@@ -330,9 +332,11 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
 #E .vis.vis-vrai{background:transparent;animation:none}
 #E .vis-vrai .vis-bulle{top:auto;bottom:96px;padding:16px 14px 14px;transition:opacity .28s cubic-bezier(.23,1,.32,1),transform .28s cubic-bezier(.23,1,.32,1)}
 #E .vis-vrai.vz-sans .vis-bulle,#E .vis-vrai.vz-part .vis-bulle{opacity:0;transform:translateY(14px)}
-#E .vis-vrai .vis-bulle h2{padding:0 36px}
-#E .vis-vrai .vis-x{top:10px;right:10px;width:30px;height:30px;background:rgba(255,255,255,.5);color:var(--v-fonce,#1C2B4B);pointer-events:auto}
-#E .vis-vrai .vis-x::before{inset:-7px}
+#E .vis-vrai .vis-bulle h2{padding:0 6px}
+#E .vis-vrai .vis-x{position:relative;top:auto;right:auto;flex:none;width:auto;height:44px;padding:0 8px;background:none;border-radius:12px;color:var(--v-fonce,#1C2B4B);font:500 16px Jost,system-ui,sans-serif;pointer-events:auto}
+#E .vis-vrai .vis-x::before{inset:0 -8px 0 -10px}
+#E .vis-vrai .vis-x[hidden]{display:grid;visibility:hidden}   /* au dernier écran, « Terminer » suffit ; la place reste, les points ne bougent pas */
+#E .vis-vrai .vis-pts{padding-left:0}
 #E .vis-queue{position:absolute;left:-8px;bottom:-6px;width:16px;height:16px;border-radius:3px;background:var(--v-h1,#C8E6FC);box-shadow:2px 2px 0 #fff;clip-path:polygon(100% 0,120% 0,120% 120%,0 120%,0 100%);transform:translateX(60px) rotate(45deg);transition:transform .42s cubic-bezier(.77,0,.175,1)}
 #E .vis-vrai.vz-sans .vis-queue{transition:none}
 #E .vis-vrai>.vz-dg{z-index:9;--ex:62px;--ey:58px;transform:translate(calc(var(--ex) * -1),var(--ey))}
@@ -344,7 +348,7 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
 #E .vis-cible.on{opacity:1}#E .vis-vrai.vz-part .vis-cible{opacity:0}
 #E .vis-vrai .vis-bulle{transition:opacity .28s cubic-bezier(.23,1,.32,1),transform .28s cubic-bezier(.23,1,.32,1),bottom .42s cubic-bezier(.32,.72,0,1)}
 #E .vis-vrai .vis-pts i.on{width:30px;background:linear-gradient(var(--v-fonce,#1C2B4B),var(--v-fonce,#1C2B4B)) 0/calc(var(--f,1)*100%) 100% no-repeat,color-mix(in srgb,var(--v-fonce,#1C2B4B) 26%,transparent)}
-@media (max-width:350px){#E .vis-vrai .vis-bulle.vis-bulle h2{font-size:19px;padding:0 34px}}
+@media (max-width:350px){#E .vis-vrai .vis-bulle.vis-bulle h2{font-size:19px;padding:0 4px}#E .vis-vrai .vis-bas{gap:8px}#E .vis-vrai .vis-x{padding:0 4px;font-size:15px}}
 html.tour-vrai #E [data-pp-carte],html.tour-vrai #E .dc-in{display:none!important}   /* une seule chose à la fois : ces cartes reviennent après le tour */
 html.tour-vrai .c1-bulle{display:none!important}   /* la bulle « couleur de ton appli » attend la fin du tour : une seule chose à la fois */
 @media (max-height:640px){#E .vis-vrai .vis-bulle{padding:12px 12px 10px}#E .vis-vrai .vis-bulle h2{font-size:21px}#E .vis-vrai .vis-bulle p{font-size:15px;margin-top:4px}}
@@ -810,7 +814,7 @@ html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transpare
     b.querySelector("h2").textContent = t; b.querySelector("p").textContent = tx; b.classList.remove("vz-entre"); void b.offsetWidth; b.classList.add("vz-entre");
     /* 5 points, un par page ; celui de la page se remplit au fil de ses boutons */
     const ici = ETV.filter(e => e[0] === p), pg = PG.indexOf(p); qa(".vis-pts i").forEach((d, k) => { d.classList.toggle("on", k === pg); d.style.setProperty("--f", k === pg ? (ici.indexOf(ETV[i]) + 1) / ici.length : 0); });
-    q(".vis-suiv").textContent = i === ETV.length - 1 ? "Terminer" : "Suivant";
+    q(".vis-suiv").textContent = i === ETV.length - 1 ? "Terminer" : "Suivant"; q(".vis-x").hidden = i === ETV.length - 1;
     if (!meme) q(".vis-cible").classList.remove("on");
     if (!meme && !fiche) placeV();   /* la pointe part tout de suite vers le rond suivant, pendant que la page change */
     /* la bulle répond d'abord ; sa page s'ouvre un instant après : « Mon site » met un moment à se dessiner, la pointe ne doit pas l'attendre */
@@ -825,8 +829,8 @@ html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transpare
   function ouvreV(depart) {
     const o = document.createElement("div"); o.className = "vis vis-vrai vz-sans"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Le tour de l’appli");
     o.innerHTML = `<div class="vis-capte" role="button" aria-label="Suite"></div><i class="vis-cible" aria-hidden="true"></i><b class="vz-dg vz-dg1"></b><b class="vz-dg vz-dg2"></b>
-<div class="vis-bulle" aria-live="polite"><button class="vis-x" type="button" aria-label="Fermer le tour"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2></h2><p></p>
-<div class="vis-bas"><span class="vis-pts" aria-hidden="true">${"<i></i>".repeat(PG.length)}</span><button class="vis-suiv" type="button">Suivant</button></div><i class="vis-queue" aria-hidden="true"></i></div>`;
+<div class="vis-bulle" aria-live="polite"><h2></h2><p></p>
+<div class="vis-bas"><button class="vis-x" type="button">Passer</button><span class="vis-pts" aria-hidden="true">${"<i></i>".repeat(PG.length)}</span><button class="vis-suiv" type="button">Suivant</button></div><i class="vis-queue" aria-hidden="true"></i></div>`;
     ETV = TOUT.filter(e => (!e[4] && e[1] !== "Tes clientes") || (S.clientes || []).length).concat([]);   /* aucune cliente : pas de fiche à ouvrir */
     if (!(S.clientes || []).length) ETV.splice(ETV.findIndex(e => e[0] === "si"), 0, ["cl", "Tes clientes", "Son métier, son chat, son café\u00a0: tu te souviens de tout."]);
     E.appendChild(o); V = { o, n: -1, vrai: true, cible: null, mins: [], boucle: 0 }; E.classList.remove("bas-petit"); document.documentElement.classList.add("tour-vrai");
