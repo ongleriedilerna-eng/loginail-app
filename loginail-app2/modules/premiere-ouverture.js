@@ -547,7 +547,19 @@
      CR.toutes = ses photos dans l'ordre où elle les a mises (il ne change jamais) ; CR.choisie = le numéro de sa préférée, celle du haut de son site.
      CR.tete et CR.poses (l'aperçu, l'enregistrement) en découlent. */
   const crPhotos = (L, i) => { CR.toutes = L; CR.choisie = L[i] ? i : 0; CR.tete = L[CR.choisie] || ""; CR.poses = L.filter((_, k) => k !== CR.choisie); };
-  const crPhDit = () => { const n = CR.toutes.length; return n > 1 ? "Touche ta préférée : elle s’affiche en grand sur ton site." : n ? "Elle s’affiche en grand sur ton site. Ajoutes-en d’autres !" : "Ajoute tes plus belles poses."; };
+  const crPhDit = () => { const n = CR.toutes.length; return n > 1 ? "Touche ta préférée : elle s’affiche en grand sur ton site. Touche le crayon pour l’agrandir." : n ? "Elle s’affiche en grand sur ton site. Ajoutes-en d’autres !" : "Ajoute tes plus belles poses."; };
+  /* 24/12 (Marie : « si elle reclique dessus […] à côté de Ta préférée, il y a un petit bouton […] elle comprend qu'elle peut modifier pour la mettre plus grande ») :
+     le crayon à côté de « Ta préférée », ou toucher encore la photo = l'écran « Ta photo » (photo-cadre.js), à la forme de la photo du haut de son site.
+     CR.src : photo affichée → { f: le fichier de son iPhone (pour rester nette une fois agrandie) } ou { orig, cadrage } (déjà placée : elle peut revenir en arrière). En mémoire seulement : rien de plus à ranger dans le téléphone. */
+  CR.src = new Map();
+  const CRAYON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 5.5l3 3M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg>';
+  let crEd = false;
+  async function crEdite() { const P = window.PHOTO_CADRE, i = CR.choisie, u = CR.toutes[i]; if (!P || !u || crEd) return; crEd = true;
+    try { const o = CR.src.get(u) || {}, r = await P.ouvre({ forme: "haut", titre: "Ta photo", src: o.orig || u, cadrage: o.cadrage || null, nette: o.f ? () => P.enImage(o.f, 2200) : null });
+      const k = CR.toutes.indexOf(u); if (!r || k < 0 || PO.ecran !== "salon" || !ETS[CR.i] || ETS[CR.i].k !== "photos") return;
+      if (r.enleve) { crPhotos(CR.toutes.filter((_, x) => x !== k), 0); return crRend(); }
+      CR.src.set(r.url, { orig: r.orig, cadrage: r.cadrage }); crPhotos(CR.toutes.map((x, n) => n === k ? r.url : x), k);
+      const im = E.querySelectorAll(".cr-tout>[data-cr-haut] img")[k]; if (im) im.src = r.url; crApercu("photo"); } finally { crEd = false; } }
   const aDesHoraires = h => Array.isArray(h) && h.some(x => x && x.d && x.f);
   /* 24/12 (Marie : « Oui, fais-le ») : les horaires de sa fiche Google → ceux de l'appli (lundi d'abord, { d, f, pd, pf } ou null).
      Deux ouvertures le même jour = une pause entre les deux (le plus grand trou). Ferme après minuit = 23 h 45. Ouvert 24 h/24 (Google n'écrit pas de fermeture) ou rien : null, l'appli garde son départ. */
@@ -735,7 +747,7 @@
     let h = `<h2 class="sd-h cr-t">${veutVille ? "Dans quelle ville ?" : e.t}</h2><p class="cr-s">${veutVille ? "Ton lien donne le nom de ton salon, pas sa ville. Avec les deux, je trouve ta fiche." : e.k === "photos" ? crPhDit() : e.k === "adr" && b.adrGoogle && b.rue ? "Trouvée sur ta fiche Google. Vérifie qu’elle est juste." : e.k === "hor" && CR.horG && !CR.horSien ? "Trouvés sur ta fiche Google. Vérifie-les : tes clientes réservent seulement dedans." : e.s}</p>`;
     if (e.k === "nom") h += champ("cr-v", b.nom);
     if (e.k === "photos") { const L = CR.toutes;
-      h += `<div class="cr-poses cr-tout">${L.map((u, i) => `<div class="${i === CR.choisie ? "haut" : ""}" data-cr-haut="${i}" role="button" tabindex="0" aria-pressed="${i === CR.choisie}" aria-label="Photo ${i + 1}, la mettre en grand sur mon site"><img src="${esc(u)}" alt=""><em>Ta préférée</em><button data-cr-del="${i}" aria-label="Enlever cette photo">×</button></div>`).join("")}${L.length < 9 ? `<label class="cr-plus"><input type="file" accept="image/*" multiple id="cr-fm"><span>+</span><small>${L.length ? "Ajouter" : "Choisir dans mes photos"}</small></label>` : ""}</div>`
+      h += `<div class="cr-poses cr-tout">${L.map((u, i) => `<div class="${i === CR.choisie ? "haut" : ""}" data-cr-haut="${i}" role="button" tabindex="0" aria-pressed="${i === CR.choisie}" aria-label="Photo ${i + 1}, la mettre en grand sur mon site"><img src="${esc(u)}" alt=""><em>Ta préférée</em><button class="cr-mod" data-cr-mod aria-label="Placer ou agrandir ma photo">${CRAYON}</button><button data-cr-del="${i}" aria-label="Enlever cette photo">×</button></div>`).join("")}${L.length < 9 ? `<label class="cr-plus"><input type="file" accept="image/*" multiple id="cr-fm"><span>+</span><small>${L.length ? "Ajouter" : "Choisir dans mes photos"}</small></label>` : ""}</div>`
         + (L.length ? "" : '<p class="cr-note">Plus tard : une photo Loginail en attendant.</p>'); }
     if (e.k === "prestas") { const P = SD.prestas();
       h += (P.length ? `<div class="cr-prl">${P.slice(0, 6).map(p => `<p><span>${esc(p.nom)}</span><b>${p.prix ? esc(String(p.prix)) + " €" : ""}</b></p>`).join("")}${P.length > 6 ? `<p class="cr-g">et ${P.length - 6} autre${P.length > 7 ? "s" : ""}</p>` : ""}</div>` : "")
@@ -780,7 +792,7 @@
     const a = ev.target.closest("[data-cr-av]"); if (a) { const x = CR.av[+a.dataset.crAv]; x.on = !x.on; a.classList.toggle("on", x.on); CR.b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); crApercu("avant"); return; }
     const c = ev.target.closest("[data-cr-ch]"); if (c) { CR.reg[c.dataset.crCh] = c.dataset.v; c.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === c)); crApercu("regles"); return; }
     const d = ev.target.closest("[data-cr-del]"); if (d) { if (ETS[CR.i].k === "photos") { const x = +d.dataset.crDel, c = CR.choisie; crPhotos(CR.toutes.filter((_, k) => k !== x), x === c ? 0 : c - (x < c)); crRend(); } else { CR.poses.splice(+d.dataset.crDel, 1); crRend(); } return; }
-    const hh = ev.target.closest("[data-cr-haut]"); if (hh) { const i = +hh.dataset.crHaut; if (i === CR.choisie) return; crPhotos(CR.toutes, i);
+    const hh = ev.target.closest("[data-cr-haut]"); if (hh) { const i = +hh.dataset.crHaut; if (i === CR.choisie) return void crEdite(); crPhotos(CR.toutes, i);
       hh.parentNode.querySelectorAll("[data-cr-haut]").forEach(x => { x.classList.toggle("haut", x === hh); x.setAttribute("aria-pressed", x === hh); }); crApercu("photo"); } });
   /* les photos : réduites sur le téléphone avant d'être rangées (l'en-tête en 1200 px, les poses en 900 px) */
   const reduit = (f, max, q) => new Promise((ok, non) => { const u = URL.createObjectURL(f), im = new Image();
@@ -789,7 +801,7 @@
     im.onerror = () => { URL.revokeObjectURL(u); non(); }; im.src = u; });
   async function crPhoto() { const f = this.files && this.files[0]; if (!f) return; try { CR.tete = await reduit(f, 1600, .88); crRend(); } catch (e) { $(".po-err", E).textContent = "Cette photo ne s’ouvre pas. Essaie une autre."; } }
   async function crPoses() { const tout = ETS[CR.i].k === "photos", L = [...(this.files || [])].slice(0, tout ? 9 - CR.toutes.length : 8 - CR.poses.length); let rate = 0;
-    for (const f of L) { try { if (tout) { const u = await (CR.toutes.length ? reduit(f, 900, .78) : reduit(f, 1600, .88)); crPhotos(CR.toutes.concat(u), CR.choisie); } else CR.poses.push(await reduit(f, 900, .78)); } catch (e) { rate++; } }
+    for (const f of L) { try { if (tout) { const u = await (CR.toutes.length ? reduit(f, 900, .78) : reduit(f, 1600, .88)); CR.src.set(u, { f }); crPhotos(CR.toutes.concat(u), CR.choisie); } else CR.poses.push(await reduit(f, 900, .78)); } catch (e) { rate++; } }
     crRend(); if (rate) $(".po-err", E).textContent = rate > 1 ? `${rate} photos ne s’ouvrent pas.` : "Une photo ne s’ouvre pas."; }
   function crAjoute() { const n = $("#cr-av-n", E), t = n && n.value.trim(); if (!t) { if (n) n.focus(); return; }
     CR.av.push({ x: t, on: true }); CR.b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); crRend(); const m = $("#cr-av-n", E); if (m) m.focus(); }
@@ -838,7 +850,7 @@
   /* 22/12 (D391) : le look qu'elle avait devant elle dans le défilé de « Mon site » : son site démarre habillé de ce look. Le design de chaque look
      (les mêmes clés que ses looks enregistrés : en-tête, fond, couleurs, écriture, charms et leurs places) est dans looks-grand/designs.json,
      fabriqué par outils/essais/looks-designs.py à partir du vrai Personnaliser. Rien ne bloque la création : fichier absent ou look inconnu = comme avant. */
-  const LOOK_D = "loginail-app2/looks-grand/designs.json?v=17"; let lookT = null;
+  const LOOK_D = "loginail-app2/looks-grand/designs.json?v=18"; let lookT = null;
   const lookTable = () => lookT || (lookT = fetch(LOOK_D).then(r => r.ok ? r.json() : null).catch(() => null).then(T => { lookTable.T = T; return T; }));
   function crLook(n) { CR.look = typeof n === "string" ? n : ""; if (CR.look) lookTable(); }
   async function crHabille(b) { if (!CR.look) return;
@@ -959,6 +971,9 @@ html #E .po-cree.k-nom .cr-ap,html #E .po-cree.k-photo .cr-ap{height:min(44vh,35
 html #E .po-cree.k-photos .cr-ap{height:min(30vh,250px)}html #E .po-cree.k-prestas .cr-ap{height:min(26vh,210px)}
 html #E .po-cree .cr-poses.cr-tout{grid-template-columns:repeat(3,1fr);gap:10px}html #E .po-cree .cr-poses>div button{color:#fff!important;display:grid;place-items:center}html #E .cr-tout>div{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}html #E .cr-tout>div:active{transform:scale(.96)}
 html #E .cr-tout>div{transition:transform .15s,box-shadow .18s ease-out}html #E .cr-tout>div.haut{box-shadow:0 0 0 1.5px #F4F6FA,0 0 0 4px #2F4E7E}html #E .po-cree .cr-tout em{color:#fff!important;-webkit-text-fill-color:#fff!important;position:absolute;left:5px;bottom:5px;padding:3px 8px;border-radius:99px;background:#2F4E7E;color:#fff;font:500 11px Jost,sans-serif;font-style:normal;opacity:0;transition:opacity .18s ease-out;pointer-events:none}html #E .po-cree .cr-tout>div.haut em{opacity:1}
+/* le crayon, à côté de « Ta préférée » : il arrive avec elle (petit ressort sans rebond) ; toute la photo se touche, le crayon le montre */
+html #E .po-cree .cr-tout>div .cr-mod{top:auto;right:5px;bottom:5px;width:24px;height:24px;background:#fff;color:#2F4E7E!important;opacity:0;pointer-events:none;transform:scale(.6);transition:opacity .18s ease-out,transform .3s cubic-bezier(.2,.8,.2,1)}html #E .cr-mod svg{width:14px;height:14px;display:block}
+html #E .po-cree .cr-tout>div.haut .cr-mod{opacity:1;pointer-events:auto;transform:none}@media (max-width:389px){html #E .po-cree .cr-tout em{left:4px;padding:3px 7px}html #E .po-cree .cr-tout>div .cr-mod{right:4px}}@media (max-width:359px){html #E .po-cree .cr-tout>div .cr-mod{right:auto;left:4px;top:4px;bottom:auto}}@media (prefers-reduced-motion:reduce){html #E .po-cree .cr-tout>div .cr-mod{transform:none;transition:opacity .18s}}
 html #E .po-cree.k-photos .cr-poses.cr-tout:not(:has(>div)){grid-template-columns:1fr}html #E .k-photos .cr-poses:not(:has(>div)) .cr-plus{aspect-ratio:auto;height:64px;flex-direction:row;gap:8px}html #E .k-photos .cr-poses:not(:has(>div)) .cr-plus small{font-size:15.5px}
 html #E .cr-prl{margin-bottom:10px;padding:4px 14px;border-radius:16px;background:#fff}html #E .cr-prl p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:9px 0;border-bottom:1px solid #EEF1F6;font:400 15px Jost,sans-serif;color:#22355B}html #E .cr-prl p:last-child{border:0}html #E .cr-prl b{font-weight:500;white-space:nowrap}html #E .cr-prl .cr-g{color:#8A93A5;font-size:13.5px}
 html #E .cr-pr1{display:block;max-width:none;margin-top:6px}

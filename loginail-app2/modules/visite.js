@@ -750,7 +750,7 @@ html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transpare
      partager mes dispos, fidélité ») : sur chaque page, le tour montre aussi les vrais boutons. page · titre · phrase · le vrai bouton entouré (rien = toute la page) · f : dans la fiche d'une cliente */
   const dans = (p, x) => E.querySelector(`.vue.on[data-p="${p}"] ${x}`), LIGNE = ".cli[data-cli]", FINIE = '.ap-carte[data-ap-recap="fini"]';
   const TOUT = [
-    ["acc", "Ta journée", "Touche-la : ton planning du jour s’ouvre.", () => dans("acc", ".ap-carte[data-ap-jour]") || dans("acc", FINIE)],
+    ["acc", "Ta journée", "Touche-la : elle s’ouvre, heure par heure.", () => dans("acc", ".ap-carte[data-ap-jour]") || dans("acc", FINIE)],
     ["acc", "Tes notes", "Une commande, une idée de pose : écris-la ici.", () => E.querySelector('[data-nt="ouvre"]')],
     ["acc", "Tes réservations", "Une cliente réserve en ligne ? Tu le vois ici.", () => E.querySelector("[data-v-cloche]")],
     ["ag", "Ton planning", "Pince avec deux doigts : le jour, la semaine, le mois."],

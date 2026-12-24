@@ -7,6 +7,7 @@
    4 · « Ensuite » + « dans 1 h 10 » : l'heure en gros, la cliente, Appeler / Message (plus de rond « 15 h 24 »)
    5 · le soir (plus personne aujourd'hui) : « Journée finie » (bilan), puis « Demain » (ou le jour : « Jeudi ») avec sa 1re cliente et ses 3 chiffres
    6 · « À faire » : les cartes du bas (Bravo, Une place pour…, mois fermé, URSSAF) deviennent des lignes de la liste (icône carrée, titre, phrase, ›)
+   24/12 (D509) : « Aujourd'hui » = le soleil à l'heure qu'il est ; ses 3 chiffres et sa frise sont dans la fenêtre qui s'ouvre
    Aucun trait jaune (D294). Couleurs de l'appli (--n9-…). Chargé EN DERNIER : il a le dernier mot sur l'Accueil (après rappel-sms.js, qui
    pose son propre dessin à DOMContentLoaded : on se pose après lui). Les touchers réutilisent ceux d'avant (data-rdv, data-href, data-pa, data-pl, data-v9…). */
 (function () {
@@ -64,7 +65,7 @@
   const versPlanning = d => window.__agOuvre(d);   /* 24/12 : agenda-vues.js, la bonne semaine du premier coup */
   const titreJour = (d, now) => { const demain = memeJour(d, plusJours(minuit(now), 1)), dans = Math.round((minuit(d) - minuit(now)) / 864e5);
     return demain ? "Demain" : dans < 7 ? JOURS[(d.getDay() + 6) % 7] : `${JOURS[(d.getDay() + 6) % 7]} ${d.getDate()}`; };
-  window.__apAide = { tous, duJour, ticket, initiales, presta, hFr, duree, minuit, versPlanning, titreJour, JL };
+  window.__apAide = { chiffres, frise, tous, duJour, ticket, initiales, presta, hFr, duree, minuit, versPlanning, titreJour, JL };
 
   /* la frise de la journée : passés grisés, en cours plein, à venir ciel ; un trait « maintenant » */
   function frise(L, now) {
@@ -110,7 +111,10 @@
     const jourD = d => d.toISOString();
     let h = "", autreJour = false;
     if (reste) {   /* 22/12 (Marie) : la journée d'abord, puis la cliente au salon et la suivante */
-      h += sec("Aujourd’hui") + `<div class="ap-carte ap-tap" data-ap-jour="${jourD(minuit(now))}" role="button" aria-label="Voir aujourd’hui dans le planning"><div class="ap-res">${chiffres(auj, now)}</div>${frise(auj, now)}</div>`;
+      /* 24/12 (D509, Marie : « un peu dans le même délire de la journée de demain ») : le soleil de « Demain », à l'heure qu'il est (demain-soleil.js) ; toucher la carte ouvre
+         sa journée : les 3 chiffres et le trait bleu, puis « Heure par heure » (accueil-recap.js). Sans l'un des deux, la carte d'avant, qui ouvre le Planning. */
+      let sol = ""; try { sol = window.__demainSoleil && window.__apRecap ? __demainSoleil(auj, now, true) : ""; } catch (e) { console.error(e); }
+      h += sec("Aujourd’hui") + (sol ? `<div class="ap-carte ap-tap" data-ap-jour="${jourD(minuit(now))}" data-ap-recap="jour" data-ap-d="${jourD(minuit(now))}" role="button" tabindex="0" aria-label="Voir ma journée heure par heure">${sol}</div>` : `<div class="ap-carte ap-tap" data-ap-jour="${jourD(minuit(now))}" role="button" aria-label="Voir aujourd’hui dans le planning"><div class="ap-res">${chiffres(auj, now)}</div>${frise(auj, now)}</div>`);
     }
     if (ici) { const d = new Date(ici.debut), f = new Date(ici.fin), p = Math.max(0, Math.min(1, (now - d) / Math.max(60000, f - d)));
       h += sec("En ce moment") + `<div class="ap-carte ap-tap" data-rdv="${esc(ici.id)}"><div class="ap-live"><span class="ap-point" aria-hidden="true"></span><div class="ap-qui"><b>${esc(nomRdv(ici))}</b><small>${esc(presta(titreRdv(ici)))}</small></div><div class="ap-reste">encore<br><b>${duree((f - now) / 60000)}</b></div></div>
@@ -209,7 +213,7 @@
 
   /* ---------- les touchers ---------- */
   document.addEventListener("click", e => {
-    const b = e.target.closest && e.target.closest("#E [data-ap-jour]"); if (!b) return;
+    const b = e.target.closest && e.target.closest("#E [data-ap-jour]:not([data-ap-recap])"); if (!b) return;
     const dedans = e.target.closest("button,a,[data-href],[data-rdv]"); if (dedans && b.contains(dedans) && dedans !== b) return;   /* un bouton dans la carte garde son toucher */
     e.stopPropagation(); versPlanning(new Date(b.dataset.apJour));
   }, true);
@@ -226,6 +230,25 @@
 
   /* ---------- le dessin : la maquette (General Sans = LoginailTitre, grossie de 120 % : 26,67 px ici = 32 px) ---------- */
   /* 18/12 (Marie : « Ta journée… on a changé, il faut que tu le recodes ») : les mêmes styles servent aussi à la fausse page Accueil de la visite (visite.js) */
+  /* 24/12 (D509) : les 3 chiffres et le trait bleu, à part : la fenêtre « Aujourd'hui » (accueil-recap.js) porte exactement le même habit */
+  const RES = A => `${A} .ap-res{display:grid;grid-template-columns:repeat(3,1fr)}
+${A} .ap-res>div{min-width:0}
+${A} .ap-res>div+div{border-left:1px solid var(--n9-trait);padding-left:14px}
+${A} .ap-res b{display:block;font:700 16.67px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;color:var(--n9-nuit);white-space:nowrap}
+${A} .ap-res b small{font:500 15px Jost,sans-serif;letter-spacing:0;color:var(--n9-gris)}
+${A} .ap-res span{display:block;font:400 13px/1.25 Jost,sans-serif;color:var(--n9-gris);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${A} .ap-res.ap-trait{margin-top:16px;padding-top:14px;border-top:1px solid var(--n9-trait)}
+${A} .ap-frise{position:relative;height:30px;border-radius:9px;background:var(--n9-past);margin:14px 0 6px}
+${A} .ap-frise i{position:absolute;top:4px;bottom:4px;border-radius:6px;background:var(--n9-ciel);min-width:4px}
+${A} .ap-frise i.fait{background:var(--n9-nuit);opacity:.35}
+${A} .ap-frise i.la{background:var(--n9-nuit)}
+${A} .ap-now{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--n9-nuit);border-radius:1px}
+${A} .ap-now::before{content:"";position:absolute;top:-4px;left:-3px;width:8px;height:8px;border-radius:50%;background:var(--n9-nuit)}
+${A} .ap-heures{position:relative;height:15px;font:400 12px/15px Jost,sans-serif;color:var(--n9-gris)}
+${A} .ap-heures span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+${A} .ap-heures span.g{transform:none}${A} .ap-heures span.d{transform:translateX(-100%)}
+@media (max-width:359px){${A} .ap-res>div+div{padding-left:10px}${A} .ap-res b{font-size:15px}${A} .ap-res span{font-size:12.5px}${A} .ap-res{grid-template-columns:auto auto 1fr;column-gap:10px}}
+`;
   const CSS = A => `
 ${A} .v-haut .tete h1 .ap-k{display:block;font:500 13px/1.3 Jost,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--n9-gris)!important;-webkit-text-fill-color:currentColor;margin-bottom:2px}
 ${A} .v-haut .tete h1 em{font:700 26.67px/1.1 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.025em!important}
@@ -260,14 +283,7 @@ ${A} .ap-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 ${A} .ap-btn{height:48px;border-radius:24px;border:0;background:var(--n9-past);color:var(--n9-nuit);font:500 16px Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .45s cubic-bezier(.2,.9,.3,1)}
 ${A} .ap-btn.plein{background:var(--n9-nuit);color:#fff}
 ${A} .ap-btn:active{transform:scale(.97);transition:transform .1s ease-out}
-${A} .ap-res{display:grid;grid-template-columns:repeat(3,1fr)}
-${A} .ap-res>div{min-width:0}
-${A} .ap-res>div+div{border-left:1px solid var(--n9-trait);padding-left:14px}
-${A} .ap-res b{display:block;font:700 16.67px/1.15 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;color:var(--n9-nuit);white-space:nowrap}
-${A} .ap-res b small{font:500 15px Jost,sans-serif;letter-spacing:0;color:var(--n9-gris)}
-${A} .ap-res span{display:block;font:400 13px/1.25 Jost,sans-serif;color:var(--n9-gris);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-${A} .ap-res.ap-trait{margin-top:16px;padding-top:14px;border-top:1px solid var(--n9-trait)}
-/* 20/12 : « Le numéro de … » en carré juste sous la carte du jour : même arrondi et même ombre que la carte, 10 px d'écart (comme entre un titre et sa carte) */
+${RES(A)}/* 20/12 : « Le numéro de … » en carré juste sous la carte du jour : même arrondi et même ombre que la carte, 10 px d'écart (comme entre un titre et sa carte) */
 ${A} .ap .ap-num{margin-top:10px;border-radius:24px!important;box-shadow:0 1px 0 var(--n9-trait),0 14px 34px -26px rgba(28,43,75,.35)!important}
 ${A} .ap .ap-num.ap-num-seul,${A} .ap>.rs-liste{margin-top:22px}${A} .ap .ap-num-seul .v9-tx span{text-wrap:balance}
 /* la ligne s'aligne sur le dedans de la carte du dessus (18 px ; 16 px sur les petits écrans, comme la carte) : l'icône sous le rond de la cliente, « Ajouter » au bord des chiffres */
@@ -281,15 +297,6 @@ html.v9 body #E#E#E .v9-r:has(>.v9-av[data-num-cli]) .v9-agir{background:#fff!im
 html.v9 body #E#E#E .v9-r:has(>.v9-av[data-num-cli])+.v9-r:has(>.v9-av[data-num-cli])>.v9-av::before{border-top-color:rgba(255,255,255,.22)!important}
 /* 17/12 (D333) : le petit chevron › qui dit « touche-moi » à droite du titre de la carte (gris très clair) */
 ${A} .ap-vers{margin-left:auto;align-self:center;flex:none;display:flex;align-items:center;color:#B7C0CD}
-${A} .ap-frise{position:relative;height:30px;border-radius:9px;background:var(--n9-past);margin:14px 0 6px}
-${A} .ap-frise i{position:absolute;top:4px;bottom:4px;border-radius:6px;background:var(--n9-ciel);min-width:4px}
-${A} .ap-frise i.fait{background:var(--n9-nuit);opacity:.35}
-${A} .ap-frise i.la{background:var(--n9-nuit)}
-${A} .ap-now{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--n9-nuit);border-radius:1px}
-${A} .ap-now::before{content:"";position:absolute;top:-4px;left:-3px;width:8px;height:8px;border-radius:50%;background:var(--n9-nuit)}
-${A} .ap-heures{position:relative;height:15px;font:400 12px/15px Jost,sans-serif;color:var(--n9-gris)}
-${A} .ap-heures span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
-${A} .ap-heures span.g{transform:none}${A} .ap-heures span.d{transform:translateX(-100%)}
 ${A} .ap-fini{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 ${A} .ap-coche{width:44px;height:44px;border-radius:50%;background:var(--n9-nuit);color:#fff;display:grid;place-items:center;flex:none}
 ${A} .ap-fini b{display:block;font:700 15.83px/1.15 LoginailTitre,Jost,sans-serif;color:var(--n9-nuit)}
@@ -307,7 +314,7 @@ ${A} .ap-couvre{position:absolute;inset:0;z-index:1;border-radius:inherit;-webki
 ${A} .ap-tap,${A} .ap-btn,${A} .ap-l .v9-av{touch-action:manipulation}
 /* « Tu veux changer la couleur de ton appli ? » : on peut toujours descendre jusqu'à la dernière ligne au-dessus de la bulle */
 html body #E:has(>.c1-bulle) .vue[data-p="acc"]::after{content:"";display:block;height:84px}
-@media (max-width:359px){${A} .ap-carte{padding:16px}${A} .ap-res>div+div{padding-left:10px}${A} .ap-res b{font-size:15px}${A} .ap-res span{font-size:12.5px}${A} .ap-res{grid-template-columns:auto auto 1fr;column-gap:10px}${A} .ap-h{font-size:30px}${A} .ap-btn{font-size:15px}}
+@media (max-width:359px){${A} .ap-carte{padding:16px}${A} .ap-h{font-size:30px}${A} .ap-btn{font-size:15px}}
 ${A} .ap-quand-min{align-items:center;flex-wrap:nowrap}
 ${A} .ap-min{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap;color:var(--n9-nuit)}
 ${A} .ap-min small{display:flex;align-items:center;gap:5px;font:400 13.5px/1.2 Jost,sans-serif;color:var(--n9-gris)}
@@ -316,6 +323,6 @@ ${A} .ap-min b{display:block;margin-top:2px;font:500 16.5px/1.2 Jost,sans-serif;
 @media (prefers-reduced-motion:reduce){${A} .ap-carte,${A} .ap-btn{transition:none!important}${A} .ap-tap:active,${A} .ap-btn:active{transform:none!important;opacity:.85}}
 `;
   const st = document.createElement("style"); st.id = "accueil-parties-css";
-  st.textContent = CSS('html body #E .vue[data-p="acc"]') + CSS('html body #E .vis .vz-page[data-p="acc"]');
+  st.textContent = CSS('html body #E .vue[data-p="acc"]') + CSS('html body #E .vis .vz-page[data-p="acc"]') + RES('html body #E .ar-jour');
   document.head.appendChild(st);
 })();

@@ -2,6 +2,7 @@
    Sur l'Accueil du soir, toucher une carte ouvre une fenêtre du bas :
    · la carte « Demain »       → « Heure par heure » (maquette A : 3 chiffres, la journée en liste avec la pause du midi et les places libres, « À savoir ») ;
    · la carte « Journée finie » → « Le chiffre d'abord » (maquette B : grand carré avec l'anneau et le montant encaissé, comparaison avec la semaine d'avant, ses clientes).
+   · 24/12 (D509) : dans la journée, la carte « Aujourd'hui » → les 3 chiffres et le trait bleu (accueil-parties.js), puis « Heure par heure » ; ce qui est passé pâlit, une coche quand c'est encaissé.
    Maquette qui fait foi : site/idees/accueil-recap-1712/index.html (CONTENU.A.demain et CONTENU.B.fini). Les cartes et leurs touchers : accueil-parties.js (window.__apAide).
    RIEN D'INVENTÉ : « À savoir » ne montre que ce qui existe vraiment (acompte déjà versé, anniversaire de la cliente, 1re visite) ; la comparaison n'apparaît que
    s'il y a eu des clientes le même jour de la semaine d'avant ; « 1 cliente à encaisser » n'apparaît que s'il en reste une.
@@ -53,18 +54,20 @@
       seg.filter(([s, e]) => e - s >= 30).forEach(([s, e]) => items.push({ t: s, k: "libre", s, e }));
     }
     items.sort((u, v) => u.t - v.t);
+    const passe = m => +j + m * 60000 <= Date.now() ? " ar-passe" : "";   /* aujourd'hui : ce qui est derrière elle pâlit */
     return items.map(it => {
       if (it.k === "pause") { const midi = it.pz.a >= 660 && it.pz.a < 900;
-        return `<div class="ar-tr ar-vide ar-pause"><span class="ar-th">${nb(hmn(it.pz.a))}</span><span class="ar-pt ar-o"></span><div class="ar-tq"><b>${midi ? "Pause du midi" : "Ta pause"}</b><small>${nb(hmn(it.pz.a))} à ${nb(hmn(it.pz.b))}</small></div></div>`; }
-      if (it.k === "libre") return `<div class="ar-tr ar-vide ar-libre"><span class="ar-th">${nb(hmn(it.s))}</span><span class="ar-pt ar-o"></span><div class="ar-tq"><b>Place libre</b><small>${nb(H.duree(it.e - it.s))}, jusqu’à ${nb(hmn(it.e))}</small></div></div>`;
+        return `<div class="ar-tr ar-vide ar-pause${passe(it.pz.b)}"><span class="ar-th">${nb(hmn(it.pz.a))}</span><span class="ar-pt ar-o"></span><div class="ar-tq"><b>${midi ? "Pause du midi" : "Ta pause"}</b><small>${nb(hmn(it.pz.a))} à ${nb(hmn(it.pz.b))}</small></div></div>`; }
+      if (it.k === "libre") return `<div class="ar-tr ar-vide ar-libre${passe(it.e)}"><span class="ar-th">${nb(hmn(it.s))}</span><span class="ar-pt ar-o"></span><div class="ar-tq"><b>Place libre</b><small>${nb(H.duree(it.e - it.s))}, jusqu’à ${nb(hmn(it.e))}</small></div></div>`;
       const r = it.x.r, pr = prixDe(r.prix);
-      return `<div class="ar-tr ar-rdv" data-rdv="${esc(r.id)}" role="button" tabindex="0"><span class="ar-th">${nb(H.hFr(new Date(r.debut)))}</span><span class="ar-pt"></span><div class="ar-tq"><b>${esc(nomRdv(r))}</b><small>${esc(H.presta(titreRdv(r)))}</small></div>${pr != null ? `<span class="ar-px">${eur(pr)}</span>` : "<span></span>"}</div>`;
+      return `<div class="ar-tr ar-rdv${passe(it.x.b)}" data-rdv="${esc(r.id)}" role="button" tabindex="0"><span class="ar-th">${nb(H.hFr(new Date(r.debut)))}</span><span class="ar-pt"></span><div class="ar-tq"><b>${esc(nomRdv(r))}</b><small>${esc(H.presta(titreRdv(r)))}</small></div>${r.statut === "absente" ? `<em class="ar-pas">Pas venue</em>` : pr != null ? `<span class="ar-px">${eur(pr)}${H.ticket(r) ? COCHE(16, 2.4) : ""}</span>` : "<span></span>"}</div>`;
     }).join("");
   }
 
   /* « À savoir » : seulement ce qui existe vraiment */
   const savoirLigne = (ic, b, s) => `<div class="ar-ligne"><span class="ar-ic">${ic}</span><div class="ar-tx"><b>${b}</b>${s ? `<span>${s}</span>` : ""}</div></div>`;
   function savoir(L, d) {
+    L = L.filter(r => new Date(r.fin) > new Date() && r.statut !== "absente");   /* aujourd'hui : seulement celles qui arrivent */
     const T = H.tous(), out = [], md = p2(d.getMonth() + 1) + "-" + p2(d.getDate());
     L.forEach(r => { const a = +r.acompte || 0;   /* acompte déjà versé (acompte_paye) */
       if (r.acompte_paye && a > 0) out.push([1, savoirLigne(P.acompte, `${esc(prenomDe(r))} a déjà versé ${eur(a)}`, prixDe(r.prix) != null ? `Il te restera ${eur(Math.max(0, prixR(r) - a))} à encaisser` : "")]); });
@@ -77,10 +80,10 @@
   const trois = (a, b, c) => `<div class="ar-trois">${[a, b, c].map(x => `<div><b>${x[0]}</b>${x[1]}</div>`).join("")}</div>`;
 
   function demain(d, now) {
-    const L = H.duJour(H.tous(), d), t = H.titreJour(d, now);
+    const L = H.duJour(H.tous(), d), auj = memeJour(d, now), t = auj ? "Aujourd’hui" : H.titreJour(d, now);
     if (!L.length) return { t, s: jourLong(d), d, L, html: `<div class="ar-vide-j">Rien de prévu ce jour-là.</div>` };
     const fin = Math.max(...L.map(r => +new Date(r.fin))), prevu = L.reduce((s, r) => s + prixR(r), 0);
-    return { t, s: jourLong(d), d, L, html: trois([L.length, pluriel(L.length, "cliente", "clientes")], [eur(prevu), "à encaisser"], [nb(H.hFr(new Date(fin))), "tu finis"]) +
+    return { t, s: jourLong(d), d, L, html: (auj ? `<div class="ar-jour"><div class="ap-res">${H.chiffres(L, now)}</div>${H.frise(L, now)}</div>` : trois([L.length, pluriel(L.length, "cliente", "clientes")], [eur(prevu), "à encaisser"], [nb(H.hFr(new Date(fin))), "tu finis"])) +
       `<div class="ar-k">Heure par heure</div><div class="ar-tl">${lignesJour(L, d)}</div><div class="ar-sav">${savoir(L, d)}</div>` };
   }
 
@@ -166,6 +169,10 @@ ${A}.ar-pause .ar-tq{position:relative;z-index:1;padding-left:10px}
 ${A}.ar-libre .ar-tq b{color:var(--n9-bleu,#2F4C7A)}
 ${A}.ar-rdv{cursor:pointer}
 ${A}.ar-vide-j{padding:26px 8px;text-align:center;font:400 15px Jost,sans-serif;color:var(--n9-gris,#6E7A8E)}
+/* 24/12 : aujourd'hui */
+${A}.ar-jour{margin-top:4px;padding:18px;border-radius:22px;background:#fff}
+${A}.ar-passe>*{opacity:.55}
+${A}.ar-px svg{vertical-align:-3px;margin-left:6px}
 /* À savoir / lignes avec icône carrée */
 ${A}.ar-lignes{overflow:hidden;border-radius:22px;background:#fff}
 ${A}.ar-ligne{display:flex;align-items:center;gap:12px;position:relative;min-height:56px;padding:13px 16px;text-align:left}
@@ -210,7 +217,7 @@ ${A}.ar-pas{font:400 14px Jost,sans-serif;font-style:normal;color:var(--n9-gris,
 ${A}.ar-f :focus-visible{outline:2px solid var(--n9-bleu,#2F4C7A);outline-offset:2px}
 @media (max-width:359px){
   ${A}.ar-tl{padding:4px 12px}${A}.ar-tr{grid-template-columns:46px 16px 1fr auto;column-gap:8px}${A}.ar-tr::before{left:59px}${A}.ar-th{font-size:14px}${A}.ar-tq b{font-size:15.5px}${A}.ar-px{font-size:15px}${A}.ar-pause::after{left:72px}
-  ${A}.ar-hn{font-size:50px}${A}.ar-trois b{font-size:18px}${A}.ar-trois div+div{padding-left:10px}${A}.ar-ba{grid-template-columns:84px 1fr auto}${A}.ar-reste{padding-left:14px}
+  ${A}.ar-jour{padding:16px}${A}.ar-hn{font-size:50px}${A}.ar-trois b{font-size:18px}${A}.ar-trois div+div{padding-left:10px}${A}.ar-ba{grid-template-columns:84px 1fr auto}${A}.ar-reste{padding-left:14px}
 }
 @media (prefers-reduced-transparency:reduce){${A}.ar-voile{background:rgba(238,243,248,.9);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-reduced-motion:reduce){
@@ -249,7 +256,7 @@ ${A}.ar-f :focus-visible{outline:2px solid var(--n9-bleu,#2F4C7A);outline-offset
     });
     f.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-rdv]")) { e.preventDefault(); e.target.click(); } });
     /* l'acompte d'un rendez-vous qu'on n'a pas lu en entier (« tous » n'a pas cette colonne) : on le demande, puis « À savoir » se complète */
-    if (k === "demain" && c.L.length && typeof sb !== "undefined") { const ids = c.L.filter(r => !("acompte_paye" in r)).map(r => r.id);
+    if (k !== "fini" && c.L.length && typeof sb !== "undefined") { const ids = c.L.filter(r => !("acompte_paye" in r)).map(r => r.id);
       if (ids.length) Promise.resolve().then(() => sb.from("rendez_vous").select("id,acompte,acompte_paye").in("id", ids)).then(res => { const data = res && res.data; if (!data || !O || O.f !== f) return;
         data.forEach(x => [S.tous, S.rdv].forEach(l => (l || []).forEach(r => { if (r.id === x.id) { r.acompte = x.acompte; r.acompte_paye = x.acompte_paye; } })));
         const z = f.querySelector(".ar-sav"); if (z) z.innerHTML = savoir(H.duJour(H.tous(), d), d); }).catch(() => {}); }
