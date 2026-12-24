@@ -179,7 +179,8 @@ html.iph .ecran .grand>.x{top:52px!important}
 .ecran .dz-i .dz-jh span:last-child{min-width:0;text-align:right}
 .ecran .dz-i .dz-adr{margin:8px 0 0;font:400 14px/1.45 Jost,system-ui,sans-serif;color:#7A6D70}
 .ecran .dz-i .dz-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.ecran .dz-i .dz-btns.un{grid-template-columns:1fr}
+/* 24/12 : « dz-un », plus « un » : la règle .un de pret.html (absolue, invisible) étalait ce bouton seul sur toute la partie, une cliente appelait sans le vouloir */
+.ecran .dz-i .dz-btns.dz-un{grid-template-columns:1fr}
 .ecran .dz-i .dz-btns a{display:block;padding:13px 0;border:1.5px solid var(--dz-a);border-radius:999px;text-align:center;text-decoration:none;font:600 15px/1.2 Jost,system-ui,sans-serif;color:var(--dz-a);
   -webkit-tap-highlight-color:transparent;transition:transform .12s ease-out}
 .ecran .dz-i .dz-btns a:active{transform:scale(.97)}
@@ -189,12 +190,20 @@ html.iph .ecran .grand>.x{top:52px!important}
   background:color-mix(in srgb,var(--dz-a) 12%,#fff);color:var(--dz-a)}
 .ecran .dz-i .dz-cond{margin:8px 0 0;font:400 14px/1.5 Jost,system-ui,sans-serif;color:#7A6D70}
 .ecran .dz-i .dz-savs+.dz-cond{margin-top:10px}
+.ecran .dz-i .dz-savs:not(.tout) .dz-sav.autre{display:none!important}
+.ecran .dz-i .dz-sav-v{display:block;min-height:44px;margin:4px 0 -6px;padding:8px 0;border:0;background:none;color:inherit;font:500 15px Jost,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .1s}
+.ecran .dz-i .dz-sav-v:active{opacity:.55}.ecran .dz-i .dz-savs.tout+.dz-sav-v{display:none}
+@media (prefers-reduced-motion:no-preference){.ecran .dz-i .dz-savs.tout .dz-sav.autre{animation:dzSav .26s cubic-bezier(.22,1,.36,1) both}@keyframes dzSav{from{opacity:0;transform:translateY(-6px)}}}
 .ecran .dz-i .dz-av{display:flex;gap:11px;padding:5px 0;font:500 15px/1.45 Jost,system-ui,sans-serif}
 .ecran .dz-i .dz-av b{display:grid;place-items:center;flex:none;width:24px;height:24px;margin-top:1px;border-radius:50%;background:var(--dz-a);color:#fff;font:700 12.5px Jost,system-ui,sans-serif}
 /* 17/12 (Marie : « le numéro dans Avant votre rendez-vous 1, 2, 3, il faut qu'il soit écrit en blanc ») : une autre règle du site le mettait en foncé */
 .ecran .dz-i .dz-av b{color:#fff!important;-webkit-text-fill-color:#fff!important}
 `;
   document.head.appendChild(css);
+
+  /* 24/12 : « Bon à savoir » plié au-delà de 10 lignes (12 en tout : on montre tout) ; une fois ouvert, il le reste */
+  const SAV_VUES = 10; let savTout = false;
+  addEventListener("click", e => { const b = e.target.closest && e.target.closest(".dz-sav-v"); if (!b) return; e.preventDefault(); e.stopPropagation(); savTout = true; b.previousElementSibling.classList.add("tout"); }, true);
 
   /* ---------- la couleur et l'écriture du salon (celles d'ecrin-vivant.js s'il est là) ---------- */
   const couleurs = ecran => {
@@ -421,13 +430,14 @@ html.iph .ecran .grand>.x{top:52px!important}
     const adr = D.cache ? `<p class="dz-adr">${esc(m.cache)}</p>` : (!salonVu && D.rue ? `<p class="dz-adr">${esc(D.rue)}, ${esc(D.cp || "")}</p>` : "");
     const b1 = `<div class="dz-carte dz-c-h"><h4>${esc(m.hor)}</h4><div class="dz-etat${e.ok ? " ok" : ""}"><i></i><div>${esc(e.b)}${e.s ? `<small>${esc(e.s)}</small>` : ""}</div></div>`
       + semaine(t) + listeH(t) + grandH(t, m, e, HG[lang(ecran)] || HG.fr) + adr
-      + (btns.length ? `<div class="dz-btns${btns.length === 1 ? " un" : ""}">${btns.join("")}</div>` : "") + `</div>`;
+      + (btns.length ? `<div class="dz-btns${btns.length === 1 ? " dz-un" : ""}">${btns.join("")}</div>` : "") + `</div>`;
     /* Bon à savoir : une info par ligne, les conditions (acompte, retard, annulation) en gris dessous */
     let l = []; try { l = typeof savoirListe === "function" ? savoirListe(t) : []; } catch (x) { l = []; }
     let regle = ""; try { regle = typeof regleLigne === "function" ? regleLigne(t) : ""; } catch (x) { regle = ""; }
     const lignes = l.map(x => x[0]).filter(x => x && x !== regle);
     if (Array.isArray(D.savoirPlus)) D.savoirPlus.forEach(x => { if (x && !lignes.includes(x)) lignes.push(x); });
-    const b2 = (lignes.length || regle) ? `<div class="dz-carte dz-c-s"><h4>${esc(m.sav)}</h4>${lignes.length ? `<div class="dz-savs">${lignes.map(x => { const s = symbole(x); return `<div class="dz-sav"><i>${s}</i><span>${court(x)}</span></div>`; }).join("")}</div>` : ""}`
+    const pli = lignes.length > SAV_VUES + 2;   /* 24/12 (Marie : « si elle a beaucoup de trucs à écrire, comment on fait ? ») : elle écrit tout ce qu'elle veut ; la page montre 10 lignes, puis « Voir les X autres » */
+    const b2 = (lignes.length || regle) ? `<div class="dz-carte dz-c-s"><h4>${esc(m.sav)}</h4>${lignes.length ? `<div class="dz-savs${savTout ? " tout" : ""}">${lignes.map((x, k) => { const s = symbole(x); return `<div class="dz-sav${pli && k >= SAV_VUES ? " autre" : ""}"><i>${s}</i><span>${court(x)}</span></div>`; }).join("")}</div>` + (pli ? `<button type="button" class="dz-sav-v">${esc(m.autres(lignes.length - SAV_VUES))}</button>` : "") : ""}`
       + (regle ? `<p class="dz-cond">${regle.charAt(0).toUpperCase() + regle.slice(1)}.</p>` : "") + `</div>` : "";
     /* Avant votre rendez-vous : les conseils numérotés (rien si la pro l'a caché) */
     const av = (typeof BR !== "undefined" && BR && Array.isArray(BR.avantRdv)) ? BR.avantRdv : (typeof AVANT_RDV !== "undefined" ? AVANT_RDV : []);

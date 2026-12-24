@@ -448,7 +448,10 @@
     return [A.toilettes === true ? ["toilettes", "Toilettes sur place"] : A.toilettes === false ? ["toilettes", "Pas de toilettes sur place"] : 0, on("pk:gratuit") ? ["pk", "Parking gratuit"] : on("pk:payant") ? ["pk", "Parking payant à proximité"] : on("pk:aucun") ? ["pk", "Pas de parking à proximité"] : 0,
       on("fauteuil") ? ["fauteuil", "Entrée accessible en fauteuil roulant"] : (A.accessibilite || {}).wheelchairAccessibleEntrance === false ? ["fauteuil", "Entrée non accessible en fauteuil roulant"] : 0, t ? ["pa", Maj(t)] : 0, on("enfants") ? ["enfants", "Enfants bienvenus"] : 0, on("animaux") ? ["animaux", "Animaux bienvenus"] : 0]
       .filter(Boolean).concat(savPlus(b).map(x => ["+" + x, x])); };
-  const SAVMAX = 9;   /* + les règles = 10 lignes au plus sur sa page (09/12) */
+  /* 24/12 (Marie : « ta page est pleine, enlève une ligne […] si elle a beaucoup de trucs à écrire, comment on fait ? ») : elle touche et écrit tout ce qu'elle veut
+     (20 phrases à elle au plus) ; son site montre les 10 premières lignes, puis « Voir les X autres » (designs-site.js, SAV_VUES : mêmes nombres) */
+  const SAVPLUS = 20, SAVVUES = 10;
+  const savNote = () => { const z = $(".sav-note", E), n = savLignes(CR.b).length; if (!z) return; z.hidden = n <= SAVVUES + 2; z.textContent = z.hidden ? "" : `Ta page montre les ${SAVVUES} premières lignes. Les autres s’ouvrent avec « Voir les ${n - SAVVUES} autres ».`; };
   const savMini = (b, r, neuf) => { const n = (v, d) => (String(v || "").match(/\d+/) || [d])[0], u = /%/.test(r.montant) ? "%" : "€", c = (x, y, t) => `<span><b>${x}<i>${y}</i></b>${t}</span>`;
     const fin = !r.acompte && r.protege === "garantie" ? `${esc(r.garantie || "50 %")}${/€/.test(r.garantie || "") ? "" : " du prix"}` : /\d/.test(r.frais || "") ? `${esc(r.frais)} de frais` : r.acompte ? "acompte gardé" : "";
     return `<small>Bon à savoir</small><div class="sp-rg">${r.acompte ? c(n(r.montant, 15), u, "d’acompte") : c(0, "€", "en réservant")}${c(n(r.annulation, 48), "h", "avant, annulation gratuite")}${c(n(r.retard, 10), "min", "de retard maximum")}</div>${fin ? `<p class="sp-rgp">Annulation tardive ou absence : ${fin}.</p>` : ""}`
@@ -456,8 +459,8 @@
   const savPuce = (id, t) => `<button type="button" class="${savEst(CR.b, id) ? "on" : ""}" aria-pressed="${savEst(CR.b, id)}" data-sav="${esc(id)}">${esc(t || id.slice(1))}</button>`;
   const savHtml = () => { const tout = SAV.flatMap(g => g[1].map(x => x[0])), elle = savPlus(CR.b).map(x => "+" + x).filter(x => !tout.includes(x));
     return `<div class="sav">${SAV.map(([t, L], i) => `<div class="cr-gr"><span class="cr-lab">${t}</span><div class="cr-ch">${L.map(x => savPuce(...x)).join("")}${i === 2 ? elle.map(x => savPuce(x)).join("") : ""}</div></div>`).join("")}
-      <div class="po-champ cr-champ sav-n"><input id="sav-n" placeholder="Écrire autre chose" maxlength="90" autocomplete="off" enterkeyhint="done" aria-label="Écrire autre chose"><button type="button" data-savok aria-label="Ajouter"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button></div></div>`; };
-  const savVoit = neuf => { const z = $('.cr-ap [data-k="regles"]', E); if (z) z.innerHTML = savMini(CR.b, CR.reg, neuf); savCale(); };
+      <div class="po-champ cr-champ sav-n"><input id="sav-n" placeholder="Écrire autre chose" maxlength="90" autocomplete="off" enterkeyhint="done" aria-label="Écrire autre chose"><button type="button" data-savok aria-label="Ajouter"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button></div><p class="cr-note sav-note" hidden></p></div>`; };
+  const savVoit = neuf => { const z = $('.cr-ap [data-k="regles"]', E); if (z) z.innerHTML = savMini(CR.b, CR.reg, neuf); savCale(); savNote(); };
   /* le petit site descend juste ce qu'il faut pour que la ligne ajoutée se voie */
   const savCale = () => { const ap = $(".cr-ap", E), s = ap && $('[data-k="regles"]', ap), inn = ap && $(".sp-in", ap); if (!s || !inn || ETS[CR.i].k !== "savoir") return;
     const y = Math.max(0, s.offsetTop - 14, s.offsetTop + s.offsetHeight - ap.clientHeight + 10); CR.apY = y; inn.style.transform = `translateY(${-y}px)`; };
@@ -468,15 +471,16 @@
       A.paiement = p.length ? { acceptsCreditCards: a("carte"), acceptsDebitCards: a("carte"), acceptsNfc: a("nfc"), acceptsCash: a("especes"), acceptsChecks: a("cheque"), acceptsTransfer: a("virement"), acceptsPaypal: a("paypal"), acceptsCashOnly: p.length === 1 && a("especes") } : {}; }
     else if (id === "fauteuil") { A.accessibilite = Object.assign({}, A.accessibilite || {}); if (on) A.accessibilite.wheelchairAccessibleEntrance = true; else delete A.accessibilite.wheelchairAccessibleEntrance; }
     else if (on) A[id] = true; else delete A[id]; };
-  const savPlein = id => { const g = id.split(":")[0], deja = savLignes(CR.b); return !(id[0] !== "+" && deja.some(x => x[0] === g)) && (deja.length >= SAVMAX || (id[0] === "+" && savPlus(CR.b).length >= 6)); };
+  const savPlein = id => id[0] === "+" && savPlus(CR.b).length >= SAVPLUS;
+  const SAVTROP = `Tu as déjà ${SAVPLUS} phrases à toi : enlève-en une pour en ajouter une autre.`;
   const savDit = t => { const z = $(".po-err", E); if (z) z.textContent = t || ""; };
   const savAjoute = () => { const i = $("#sav-n", E); if (!i) return true; const t = Maj(i.value.replace(/\s+/g, " ")); if (!t) return true; const id = "+" + t;
-    if (!savEst(CR.b, id)) { if (savPlein(id)) { savDit("Ta page est pleine : enlève une ligne pour en ajouter une autre."); return false; } savPose(id, true); }
+    if (!savEst(CR.b, id)) { if (savPlein(id)) { savDit(SAVTROP); return false; } savPose(id, true); }
     i.value = ""; const ch = [...E.querySelectorAll("[data-sav]")].find(x => x.dataset.sav === id); if (ch) { ch.classList.add("on"); ch.setAttribute("aria-pressed", "true"); } else $(".sav .cr-gr:nth-of-type(3) .cr-ch", E).insertAdjacentHTML("beforeend", savPuce(id));
     savDit(); savVoit(id); return true; };
   E.addEventListener("click", ev => { const t = ev.target.closest && ev.target.closest("[data-sav],[data-savok]"); if (!t || !CR.b) return;
     if ("savok" in t.dataset) { const i = $("#sav-n", E); if (!i.value.trim()) return i.focus(); if (savAjoute()) i.blur(); return; }
-    const id = t.dataset.sav, on = !savEst(CR.b, id); if (on && savPlein(id)) return savDit("Ta page est pleine : enlève une ligne pour en ajouter une autre.");
+    const id = t.dataset.sav, on = !savEst(CR.b, id); if (on && savPlein(id)) return savDit(SAVTROP);
     savPose(id, on); savDit(); E.querySelectorAll("[data-sav]").forEach(x => { const o = savEst(CR.b, x.dataset.sav); x.classList.toggle("on", o); x.setAttribute("aria-pressed", o); }); savVoit(on ? (id[0] === "+" ? id : id.split(":")[0]) : ""); });
   E.addEventListener("keydown", ev => { if (ev.target.id === "sav-n" && ev.key === "Enter") { ev.preventDefault(); if (savAjoute()) ev.target.blur(); } });
   const mini = (b, o) => { o = o || {}; const P = SD.prestas(), hor = SD.hor(o.hor || b.horaires), L = (P.length ? P : [{ nom: "Pose gel", prix: 55 }, { nom: "Remplissage", prix: 45 }, { nom: "Semi-permanent mains", prix: 30 }]).slice(0, 4);
@@ -769,7 +773,7 @@
        La même étape redessinée (« Oui, j'en ai », une photo ajoutée ou enlevée, une phrase en plus…) reste immobile. */
     const neuf = q.dataset.k !== e.k; q.innerHTML = h; q.classList.remove("cr-in"); if (neuf) { q.dataset.k = e.k; crHaut(q); void q.offsetWidth; q.classList.add("cr-in"); }
     const tp = neuf && (CR.tape || {})[e.k]; if (tp) CASES.forEach(id => { const x = $("#" + id, E); if (x && tp[id]) x.value = tp[id]; });   /* ce qu'elle avait commencé à écrire ; une case laissée vide n'efface pas ce que Google a rempli */
-    if (neuf || e.k !== "avis") crApercu(AP[e.k]);   /* « Oui, j'en ai » ne change rien à son site : il n'est pas refabriqué */ if (e.k === "savoir") savCale();
+    if (neuf || e.k !== "avis") crApercu(AP[e.k]);   /* « Oui, j'en ai » ne change rien à son site : il n'est pas refabriqué */ if (e.k === "savoir") { savCale(); savNote(); }
     if (tp && (e.k === "adr" || e.k === "contact")) ["cr-ville", "cr-tel", "cr-ig"].forEach(id => { const x = $("#" + id, E); if (x) x.dispatchEvent(new Event("input", { bubbles: true })); });   /* et sur son petit site */
     const f = $("#cr-f", E); if (f) f.onchange = crPhoto; const fm = $("#cr-fm", E); if (fm) fm.onchange = crPoses;
     const v = $("#cr-gv", E) || $("#cr-v", E) || $("#po-sa", E) || $("#cr-tel", E); if (v && !matchMedia("(hover:none)").matches) setTimeout(() => v.focus(), 60); }
@@ -1107,7 +1111,7 @@ html #E .sp-sec p.sp-rgp{font-size:9px!important;font-weight:500!important}
 html #E .sp-sv{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;margin-top:5px}html #E .sp-sv p{position:relative;margin:0!important;padding-left:12px;font-size:9.5px!important;line-height:1.25!important;overflow-wrap:anywhere}
 html #E .sp-sv p::before{content:"";position:absolute;left:2px;top:4px;width:4px;height:4px;border-radius:50%;background:currentColor}
 html #E .sp-sv .neuf{animation:spNeuf .42s cubic-bezier(.2,.9,.3,1.2) both}@keyframes spNeuf{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
-html #E .po-cree.k-savoir .cr-ap{height:min(23vh,196px)}html #E .sav{padding-bottom:4px}html #E .sav .cr-ch button{padding:0 14px}
+html #E .po-cree.k-savoir .cr-ap{height:min(23vh,196px)}html #E .sav{padding-bottom:4px}html #E .sav .cr-ch button{padding:8px 14px;line-height:1.3;border-radius:20px;text-align:left}
 html #E .sav-n{margin-top:14px;padding-right:6px!important}html #E .po .sav-n:focus-within{box-shadow:0 0 0 2px #22355B}html #E .sav-n button{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#22355B;display:grid;place-items:center;cursor:pointer}html #E .sav-n svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
 @media (max-height:620px){html #E .po-cree.k-savoir .cr-ap{height:118px}}
 html #E .po-cree.k-regles .cr-ap{height:min(14vh,118px)}html #E .po .k-regles .cr-s{margin-bottom:10px}
