@@ -1,5 +1,5 @@
 /* ===== 24/12 (Marie : « c'est pas joli », « ça dépend des jours et tout », puis « Épurée ») : LA liste des horaires, une seule pour toute l'appli =====
-   Un jour par ligne : son nom, ses heures, sa pause en dessous, un interrupteur. Une dernière ligne, « Midi », règle la pause de tous les jours d'un coup ;
+   Un jour par ligne : son nom, ses heures, un interrupteur. Un jour avec une pause montre ses quatre heures : le matin (9 h à 12 h), l'après-midi dessous (14 h à 19 h). Une dernière ligne, « Midi », règle la pause de tous les jours d'un coup ;
    un jour dont la pause a été touchée garde la sienne (ou « sans pause »).
    Posée à trois endroits : premiers pas (premiers-pas-guide.js), création du site (premiere-ouverture.js), Mon site › Mes horaires (contenu.js).
    Ce qu'elle rend est ce que tout le reste lit déjà : horaires[jour] = { d, f, pd, pf } ou null (jour fermé) ; la pause se lit jour par jour.
@@ -31,12 +31,12 @@
   const lire = e => e.j.map(x => { if (!x.on) return null; const p = pause(e, x); return Object.assign({ d: hh(x.d), f: hh(x.f) }, p ? { pd: hh(p.pd), pf: hh(p.pf) } : {}); });
 
   /* ---------- le dessin ---------- */
-  const choix = (a, b, v, sans) => { const L = []; for (let m = Math.ceil(a / 15) * 15; m <= b; m += 15) L.push(m); if (v != null && !L.includes(v)) { L.push(v); L.sort((x, y) => x - y); }
-    return (sans ? `<option value="non"${v == null ? " selected" : ""}>Pas de pause</option>` : "") + L.map(m => `<option value="${m}"${m === v ? " selected" : ""}>${T(m)}</option>`).join(""); };
-  const roue = (c, lab) => `<label class="he-q"><span></span><select data-he-v="${c}" aria-label="${lab}"></select></label>`;
+  const choix = (a, b, v, sans) => { /* sans : [valeur, mots], le choix posé avant les heures */ const L = []; for (let m = Math.ceil(a / 15) * 15; m <= b; m += 15) L.push(m); if (v != null && !L.includes(v)) { L.push(v); L.sort((x, y) => x - y); }
+    return (sans ? `<option value="${sans[0]}"${v == null ? " selected" : ""}>${sans[1]}</option>` : "") + L.map(m => `<option value="${m}"${m === v ? " selected" : ""}>${T(m)}</option>`).join(""); };
+  const roue = (c, lab) => `<label class="he-q q-${c}"><span></span><select data-he-v="${c}" aria-label="${lab}"></select></label>`;
   const rang = (k, nom) => { const m = k === "m";
-    return `<div class="he-r${m ? " he-mi" : ""}" data-he-k="${k}" style="--i:${m ? 7 : k}"><span class="he-n">${m ? nom : nom.slice(0, 3) + `<u>${nom.slice(3)}</u>`}</span><div class="he-c"><div class="he-t"><div class="he-a">${roue("d", m ? "Midi, début de la pause" : nom + ", début")}<em>à</em>${roue("f", m ? "Midi, fin de la pause" : nom + ", fin")}</div>
-      <div class="he-b">${m ? "je ferme le midi" : `<i>pause </i>${roue("pd", nom + ", début de la pause")}<i><em>à</em>${roue("pf", nom + ", fin de la pause")}</i>`}</div></div><span class="he-f">${m ? "Je reste ouverte" : "Fermé"}</span></div><button type="button" class="he-s" data-he-s role="switch" aria-label="${m ? "Je ferme le midi" : nom}"><span></span></button></div>`; };
+    return `<div class="he-r${m ? " he-mi" : ""}" data-he-k="${k}" style="--i:${m ? 7 : k}"><span class="he-n">${m ? nom : nom.slice(0, 3) + `<u>${nom.slice(3)}</u>`}</span><div class="he-c"><div class="he-t">${m ? `${roue("d", "Midi, début de la pause")}<em>à</em>${roue("f", "Midi, fin de la pause")}<small>je ferme le midi</small>`
+      : `${roue("d", nom + ", début")}<em>à</em>${roue("pd", nom + ", fin du matin")}${roue("pf", nom + ", début de l'après-midi")}<em class="e2">à</em>${roue("f", nom + ", fin")}`}</div><span class="he-f">${m ? "Je reste ouverte" : "Fermé"}</span></div><button type="button" class="he-s" data-he-s role="switch" aria-label="${m ? "Je ferme le midi" : nom}"><span></span></button></div>`; };
   function html(e, o) {
     o = o || {}; [...POSES.keys()].forEach(i => { if (!E.querySelector(`[data-he="${i}"]`)) POSES.delete(i); });
     const id = String(++N), z = document.createElement("div"); POSES.set(id, { e, o });
@@ -49,18 +49,22 @@
   function maj(Z, e, garde) {
     const met = (r, c, v, a, b, sans, mot) => { const s = r.querySelector(`[data-he-v="${c}"]`); s.previousElementSibling.textContent = v == null ? mot || "" : T(v); if (s !== garde) s.innerHTML = choix(a, b, v, sans); };
     Z.querySelectorAll(".he-r").forEach(r => { const k = r.dataset.heK, m = k === "m", x = m ? e.midi : e.j[k];
-      r.classList.toggle("on", x.on); r.classList.toggle("he-long", (m ? x.pd : x.d) % 60 > 0 && (m ? x.pf : x.f) % 60 > 0); r.querySelector(".he-s").setAttribute("aria-checked", x.on); r.querySelectorAll("select").forEach(s => { s.disabled = !x.on; });
-      if (m) { met(r, "d", x.pd, TOT, TARD - 15); met(r, "f", x.pf, x.pd + 15, TARD); return; }
-      const p = pause(e, x); r.classList.toggle("he-p", !!p); r.classList.toggle("he-sp", !e.midi.on);
+      r.classList.toggle("on", x.on); r.querySelector(".he-s").setAttribute("aria-checked", x.on); r.querySelectorAll("select").forEach(s => { s.disabled = !x.on; });
+      const long = (g, d) => r.classList.toggle("he-long", g.some(v => v % 60) && d.some(v => v % 60));
+      if (m) { long([x.pd], [x.pf]); met(r, "d", x.pd, TOT, TARD - 15); met(r, "f", x.pf, x.pd + 15, TARD); return; }
+      const p = pause(e, x); r.classList.toggle("he-p", !!p); r.classList.toggle("he-sp", !e.midi.on); long(p ? [x.d, p.pf] : [x.d], p ? [p.pd, x.f] : [x.f]);
       met(r, "d", x.d, TOT, TARD - 15); met(r, "f", x.f, x.d + 15, TARD);
-      met(r, "pd", p ? p.pd : null, x.d + 15, x.f - 30, 1, "sans pause"); met(r, "pf", p ? p.pf : null, (p ? p.pd : x.d) + 15, x.f - 15); });
+      met(r, "pd", p ? p.pd : null, x.d + 15, x.f - 30, ["non", "Pas de pause"], "sans pause"); met(r, "pf", p ? p.pf : null, (p ? p.pd : x.d) + 15, x.f - 15, p && ["matin", "Fermée l’après-midi"]); });
   }
   /* « 10 h 45 à 19 h 45 » : si une ligne n'a plus la place, tous les jours s'écrivent en court (« Mer »), sur n'importe quel téléphone */
   const court = Z => { Z.classList.remove("he-court"); const g = [...Z.querySelectorAll(".he-r.on")].some(r => { const n = document.createRange(); n.selectNodeContents(r.querySelector(".he-n")); return r.querySelector(".he-t").getBoundingClientRect().left - n.getBoundingClientRect().right < 8; }); Z.classList.toggle("he-court", g); };
   const pose = z => { const Z = z && z.closest && z.closest("[data-he]"), P = Z && POSES.get(Z.dataset.he); return P ? { Z, e: P.e, o: P.o } : null; };
   const de = f => { const z = f && f.querySelector("[data-he]"), P = z && POSES.get(z.dataset.he); return P ? P.e : null; };
   const dit = (f, t) => { const z = f && f.querySelector(".he-err"); if (z) z.textContent = t || ""; };
-  const suite = (P, garde) => { P.Z.classList.remove("he-neuf"); maj(P.Z, P.e, garde); court(P.Z); dit(P.Z, ""); if (P.o.change) P.o.change(P.e); };
+  /* « Midi » allumé, chaque jour prend une ligne de plus : ce qu'elle touche reste sous son doigt, la fenêtre défile d'autant */
+  const suite = (P, garde, touche) => { const y = touche && touche.getBoundingClientRect().top; P.Z.classList.remove("he-neuf"); P.Z.classList.add("he-vit"); maj(P.Z, P.e, garde); court(P.Z);
+    if (touche) { const d = touche.getBoundingClientRect().top - y; let f = P.Z; while (f && f !== E && !(/auto|scroll/.test(getComputedStyle(f).overflowY) && f.scrollHeight > f.clientHeight + 1)) f = f.parentElement; if (f && Math.abs(d) > 1) f.scrollTop += d; }
+    dit(P.Z, ""); if (P.o.change) P.o.change(P.e); };
 
   /* ---------- ses touchers ---------- */
   document.addEventListener("change", ev => { const s = ev.target; if (!s.dataset || !s.dataset.heV) return; const P = pose(s); if (!P) return;
@@ -71,11 +75,12 @@
     if (c === "d") { const l = x.f - x.d; x.d = v; if (x.f <= v) x.f = Math.min(TARD, v + l); }
     else if (c === "f") x.f = v;
     else if (s.value === "non") x.sans = true;
+    else if (s.value === "matin") x.f = pause(e, x).pd;   /* « vendredi, que jusqu'à 12 h » : l'après-midi s'en va */
     else { const av = pause(e, x), p = Object.assign({}, av || x.sa || m), l = p.pf - p.pd; if (c === "pd") { p.pd = v; if (!av || p.pf <= v) p.pf = Math.min(x.f - 15, v + l); } else p.pf = v;
       x.sans = false; x.sa = p.pd === m.pd && p.pf === m.pf ? null : { pd: p.pd, pf: p.pf }; }
     suite(P, s); });
   document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-he-s]"); if (!b) return; const P = pose(b); if (!P) return;
-    const k = b.closest(".he-r").dataset.heK, x = k === "m" ? P.e.midi : P.e.j[k]; x.on = !x.on; suite(P); });
+    const k = b.closest(".he-r").dataset.heK, x = k === "m" ? P.e.midi : P.e.j[k]; x.on = !x.on; suite(P, null, b); });
 
   /* le bouton reste en bas de la fenêtre : il descend jusqu'au bord, quel que soit le blanc que la fenêtre garde sous elle */
   const cale = () => { E.querySelectorAll("[data-he]:not([data-he-vu])").forEach(x => { x.setAttribute("data-he-vu", ""); court(x); }); const Z = E.querySelector(".feuille [data-he]:not([data-he-cale])"), z = Z && Z.querySelector(".he-z"); if (!z) return; Z.setAttribute("data-he-cale", "");
@@ -94,21 +99,26 @@ ${R}.he-carte .he-l{background:#fff;border-radius:22px;padding:0 16px;margin-lef
 ${R} .he-n{flex:none;font:700 17.5px/1.1 LoginailTitre,Jost,sans-serif;letter-spacing:-.02em;transition:color .25s}
 ${R} .he-n u{text-decoration:none}${R}.he-court .he-n u{display:none}
 ${R} .he-r:not(.on) .he-n{color:#98A5B8}
-${R} .he-c{position:relative;flex:1;min-width:0;height:58px;display:flex;align-items:center;justify-content:flex-end;padding-right:14px}
-${R} .he-t{display:flex;flex-direction:column;align-items:flex-end;transition:opacity .25s;white-space:nowrap}
+${R} .he-c{position:relative;flex:1;min-width:0;min-height:58px;display:flex;align-items:center;justify-content:flex-end;padding-right:14px}
+/* 24/12 (Marie : « quand j'active midi, faut qu'on voie mieux le bas aussi, qu'il y ait les 4 ») : le matin, l'après-midi dessous, quatre pastilles pareilles ; sans pause, une seule ligne */
+${R} .he-t{display:grid;grid-template-columns:auto auto auto;row-gap:6px;align-items:center;justify-content:end;transition:opacity .25s;white-space:nowrap;font:500 17.5px/29px Jost,sans-serif;color:#2F6CA8;text-align:center}
 ${R} .he-r:not(.on) .he-t{opacity:0;visibility:hidden}
-${R} .he-a{font:500 17.5px/24px Jost,sans-serif;color:#2F6CA8}
-${R} .he-b{font:400 14px/18px Jost,sans-serif;color:#64718A}
-${R} .he-b i{font-style:normal}${R} .he-r:not(.he-mi):not(.he-p) .he-b i,${R} .he-sp .he-b{display:none}
-${R} .he-t em{font-style:normal!important;font-weight:400;color:#7A879B!important;-webkit-text-fill-color:currentColor!important;padding:0 4px}${R} .he-t .he-b em{padding:0 3px;color:inherit!important}
-${R} .he-q{position:relative;display:inline-block;cursor:pointer}${R} .he-q:active{opacity:.5}
-${R} .he-q select{position:absolute;left:-6px;width:calc(100% + 12px);opacity:0;margin:0;padding:0;border:0;min-height:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
-/* 24/12 (Marie : « vendredi, elle veut faire que 12 h, comment on fait ? ») : chaque heure est une pastille, on voit qu'elle se touche ; la pause est du même bleu */
-${R} .he-a{display:flex;align-items:center;margin-bottom:2px}
-${R} .he-a .he-q{height:29px;line-height:29px;padding:0 8px;border-radius:10px;background:#E6F1FB}${R}:not(.he-carte) .he-mi .he-a .he-q{background:#fff}
-${R} .he-long .he-a{font-size:16px}${R} .he-long .he-a .he-q{padding:0 5px}
-${R} .he-b .he-q{color:#2F6CA8}
-${R} .he-a select{bottom:-2px;height:36px}${R} .he-b select{top:0;height:25px}${R} .he-sp .he-a select{bottom:-8px;height:44px}
+${R} .he-r:not(.on) .q-pd,${R} .he-r:not(.on) .q-pf,${R} .he-r:not(.on) .e2,${R} .he-r:not(.on) small{display:none}
+${R} .he-t em{grid-column:2;font-style:normal!important;font-weight:400;color:#7A879B!important;-webkit-text-fill-color:currentColor!important;padding:0 4px}
+${R} .he-q{position:relative;display:block;height:29px;padding:0 8px;border-radius:10px;background:#E6F1FB;cursor:pointer}${R}:not(.he-carte) .he-mi .he-q{background:#fff}
+${R} .he-q:active{opacity:.5}
+${R} .he-q select{position:absolute;left:-6px;top:-7px;width:calc(100% + 12px);height:43px;opacity:0;margin:0;padding:0;border:0;min-height:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
+${R} .q-d,${R} .q-pf{grid-column:1}${R} .q-f,${R} .q-pd{grid-column:3}
+${R} .q-d,${R} .q-d+em,${R} .q-f{grid-row:1}
+${R} .he-p.on .q-pd{grid-row:1}${R} .he-p.on .q-pf,${R} .he-p.on .e2,${R} .he-p.on .q-f{grid-row:2}
+${R} .he-p.on{min-height:80px}${R} .he-p .he-q select{top:-3px;height:35px}
+${R} .he-r:not(.he-mi):not(.he-p) .q-pf,${R} .he-r:not(.he-mi):not(.he-p) .e2,${R} .he-sp .q-pd{display:none}
+/* « sans pause », « je ferme le midi » : une petite ligne sous les heures */
+${R} .he-r.on:not(.he-mi):not(.he-p):not(.he-sp) .he-t,${R} .he-mi .he-t{row-gap:2px}
+${R} .he-r:not(.he-p) .q-pd,${R} .he-t small{grid-column:1/-1;grid-row:2;justify-self:end;height:18px;padding:0;background:none;font:400 14px/18px Jost,sans-serif}${R} .he-t small{color:#64718A}
+${R} .he-r:not(.he-p) .q-pd select{top:0;height:25px}${R} .he-r:not(.he-p):not(.he-sp) .q-d select,${R} .he-r:not(.he-p):not(.he-sp) .q-f select{height:36px}
+${R} .he-long .he-t{font-size:16px}${R} .he-long .he-q{padding:0 5px}
+${R}.he-vit .he-p .q-pf,${R}.he-vit .he-p .e2,${R}.he-vit .he-p .q-f{animation:he-vient .28s cubic-bezier(.32,.72,0,1)}@keyframes he-vient{from{opacity:0;transform:translateY(-10px)}}
 ${R} .he-f{position:absolute;right:14px;font:400 16px/1 Jost,sans-serif;color:#7A879B;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 ${R} .he-r:not(.on) .he-f{opacity:1}
 ${R} .he-s{flex:none;width:48px;height:44px;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;display:flex;align-items:center}
@@ -126,8 +136,8 @@ ${R}.he-neuf .on .he-s>span::after{animation:he-rond .3s cubic-bezier(.32,.72,0,
 ${R}.he-neuf .on .he-t{animation:he-mots .3s ease calc(260ms + var(--i)*55ms) backwards}
 ${R}.he-neuf .on .he-f{animation:he-ferme .2s ease calc(260ms + var(--i)*55ms) backwards}
 ${R}.he-neuf .on .he-n{animation:he-nom .3s ease calc(260ms + var(--i)*55ms) backwards}
-/* petit iPhone : « Ven », sinon le jour touche sa pause */
-@media (max-width:360px){${R} .he-n{font-size:16px}${R} .he-n u{display:none}${R} .he-a{font-size:16px}${R} .he-a .he-q{padding:0 6px}${R} .he-long .he-a{font-size:15px}${R} .he-long .he-a .he-q{padding:0 4px}${R} .he-b{font-size:13.5px}${R} .he-c{padding-right:10px}${R} .he-f{right:10px;font-size:15px}${R} .he-lm{margin-left:-6px;margin-right:-6px;padding:0 6px}${R}.he-carte .he-l{padding:0 12px}}
+/* petit iPhone : « Ven », sinon le jour touche ses heures */
+@media (max-width:360px){${R} .he-n{font-size:16px}${R} .he-n u{display:none}${R} .he-t{font-size:16px}${R} .he-q{padding:0 6px}${R} .he-long .he-t{font-size:15px}${R} .he-long .he-q{padding:0 4px}${R} .he-c{padding-right:10px}${R} .he-f{right:10px;font-size:15px}${R} .he-lm{margin-left:-6px;margin-right:-6px;padding:0 6px}${R}.he-carte .he-l{padding:0 12px}}
 @media (prefers-reduced-motion:reduce){${R} *,${R} *::before,${R} *::after{transition:none!important;animation:none!important}}`;
   document.head.appendChild(st);
   window.__horaires = { etat, lire, html, de, dit };
