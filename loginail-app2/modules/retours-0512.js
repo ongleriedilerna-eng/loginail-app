@@ -27,7 +27,7 @@ html.v9 #E .v9att .v9a-liste{position:relative}
 /* 05/12 (Marie : « ça glisse pas comme sur iPhone ») : la ligne suit le doigt puis un ressort qui garde l'élan (JS, plus de transition) ;
    le rouge remplit tout l'espace découvert, « Effacer » colle au bord de la ligne ; glisser jusqu'au bout efface d'un coup */
 html.v9 #E .v9att .v9a-l{background:#fff;z-index:1;touch-action:pan-y;will-change:transform;transition:background .15s}
-html.v9 #E .v9att .v9a-l.r5-tenu{background:#F1F5FA;transition:background .3s .13s}
+html.v9 #E .v9att .v9a-l.r5-tenu{background:color-mix(in srgb,var(--n9-past,#E6F1FB) 60%,#fff);transition:background .3s .13s}
 html.v9 #E .v9att .v9a-l.r5-part{transition:height .26s ease,min-height .26s ease,padding .26s ease,opacity .2s;overflow:hidden;opacity:0}
 html.v9 #E .r5-eff{position:absolute;right:0;z-index:0;display:flex;align-items:center;justify-content:flex-start;width:0;overflow:hidden;border:0;padding:0;background:#E5484D;color:#fff;font:500 15px Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html.v9 #E .r5-eff>span{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;width:96px;height:100%;will-change:transform}

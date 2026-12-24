@@ -94,7 +94,7 @@ html.v9 body #E .vue[data-p="cl"] :is(.ep-groupe,.v-groupe:first-of-type) .v-let
 html.v9 body #E .vue[data-p="cl"] .v-lettre svg{flex:none}
 html.v9 body #E .vue[data-p="cl"] .v-liste{border-radius:22px!important;overflow:hidden;padding:0!important}
 html.v9 body #E .vue[data-p="cl"] .cli{position:relative;display:flex!important;align-items:center!important;gap:14px!important;min-height:64px!important;box-sizing:border-box;padding:12px 14px 12px 16px!important;border:0!important;background:#fff}
-html.v9 body #E .vue[data-p="cl"] .cli:active{background:#F1F5FA}
+html.v9 body #E .vue[data-p="cl"] .cli:active{background:color-mix(in srgb,var(--n9-past,#E6F1FB) 60%,#fff)}
 html.v9 body #E .vue[data-p="cl"] .cli+.cli::before{content:"";position:absolute;top:0;left:70px;right:0;border-top:.5px solid var(--n9-trait)}
 html.v9 body #E .vue[data-p="cl"] .cli .av{width:40px!important;height:40px!important;flex:none;border-radius:50%!important;background:var(--n9-ciel)!important;color:var(--n9-nuit)!important;font:500 15px Jost,sans-serif!important;display:grid!important;place-items:center!important;letter-spacing:0!important}
 html.v9 body #E .vue[data-p="cl"] .cli .t{flex:1;min-width:0}
@@ -107,7 +107,7 @@ html.v9 body #E .vue[data-p="cl"] .cli .t b .ep-mark{display:none}
 /* ===== Liste d'attente (fenêtre du bas) ===== */
 html.v9 #E .v9a-liste{margin:8px 16px 0;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 1px 2px rgba(28,43,75,.04)}
 html.v9 #E .v9a-l{position:relative;display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:64px;box-sizing:border-box;cursor:pointer;transition:background .15s;-webkit-tap-highlight-color:transparent}
-html.v9 #E .v9a-l:active{background:#F1F5FA;transition:none}
+html.v9 #E .v9a-l:active{background:color-mix(in srgb,var(--n9-past,#E6F1FB) 60%,#fff);transition:none}
 html.v9 #E .v9a-l+.v9a-l::before{content:"";position:absolute;top:0;left:70px;right:0;border-top:.5px solid var(--n9-trait)}
 html.v9 #E .v9a-av{width:40px;height:40px;flex:none;border-radius:50%;background:var(--n9-ciel);color:var(--n9-nuit);display:grid;place-items:center;font:500 15px Jost,sans-serif}
 html.v9 #E .v9a-tx{flex:1;min-width:0}

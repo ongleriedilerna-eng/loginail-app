@@ -111,8 +111,12 @@ html.v9 body #E .vue[data-p="ag"] .av-m.v9-m .v9m-pts i{display:block!important;
 @media (prefers-reduced-motion:reduce){html.v9 body #E .vue[data-p="ag"] .av-m.v9-m>button[data-av-j]{transition:none}}
 
 /* ---------- Bloquer : « Fermer mon salon » monte du bas (maquette .feuille + .fs) ---------- */
-html.v9 body #E.v9-cg .feuille{left:0!important;right:0!important;top:auto!important;bottom:0!important;height:auto!important;max-height:calc(100% - 30px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
+html.v9 body #E.v9-cg .feuille{left:0!important;right:0!important;top:auto!important;bottom:0!important;height:auto!important;max-height:calc(100% - max(54px,env(safe-area-inset-top,0px) + 10px))!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
   border:0!important;border-radius:28px 28px 0 0!important;background:var(--n9-fond,#EEF3F8)!important;box-shadow:0 -8px 30px rgba(10,16,30,.12)!important;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 60px)!important;opacity:1!important}
+/* 25/12 (vidéo de Marie) : ouverte depuis Mon site, la fenêtre recevait 16 px de marge en plus (egal-site-reglages.js) : la croix touchait le bord droit, le calendrier était plus étroit ;
+   et elle montait jusque sous l'encoche (30 px du haut), sa petite poignée cachée. Maintenant : mêmes marges que depuis le Planning, même hauteur que les autres grandes fenêtres. */
+html.v9 body #E#E.v9-cg>.feuille{padding-left:0!important;padding-right:0!important}
+html.v9 body #E#E.v9-cg>.feuille>.fc{padding-top:30px!important}   /* les 70 px d'avant servaient à passer sous l'encoche */
 html.v9 body #E.v9-cg.fe .feuille{transform:none;pointer-events:auto!important;transition:none!important;animation:v9cg-monte .42s cubic-bezier(.2,.9,.3,1) backwards!important}
 html.v9 body #E.v9-cg:not(.fe) .feuille{transform:translateY(105%)!important;pointer-events:none!important;animation:none!important;transition:transform .32s cubic-bezier(.3,.7,.3,1)!important}
 html.v9 body #E.v9-cg.v9cg-deja.fe .feuille{animation:none!important}

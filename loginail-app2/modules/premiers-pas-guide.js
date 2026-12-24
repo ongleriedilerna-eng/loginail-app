@@ -106,7 +106,7 @@ html body #E .fc .ppf-l+.ppf-l{margin-top:2px}
 html body #E .fc .ppf-l.on{background:#EEF6FD}
 html body #E .fc .ppf-c{width:24px;height:24px;flex:none;border-radius:12px;box-shadow:inset 0 0 0 1.5px #C5CEDB;display:grid;place-items:center;color:transparent;transition:background .15s,box-shadow .15s}
 html body #E .fc .ppf-l.on .ppf-c{background:#1C2B4B;box-shadow:none;color:#fff}
-html body #E .fc .ppf-l b{flex:1;min-width:0;font:500 16px/1.25 Jost,sans-serif;color:#1C2B4B}
+html body #E .fc .ppf-l b{flex:1;min-width:0;font:500 16px/1.25 Jost,sans-serif;color:#1C2B4B;text-wrap:balance}
 html body #E .fc .ppf-du{appearance:none;-webkit-appearance:none;flex:none;height:34px;border:0;border-radius:10px;background:#F3F6FA;padding:0 8px;font:400 14px Jost,sans-serif;color:#5B6478;text-align:center;text-align-last:center;outline:none;cursor:pointer}
 html body #E .fc .ppf-l.on .ppf-du{background:#fff;color:#1C2B4B}
 html body #E .fc .ppf-px{all:unset;box-sizing:border-box;flex:none;width:52px;height:34px;border-radius:10px;background:#F3F6FA;padding:0 6px;text-align:right;font:400 15px Jost,sans-serif;color:#1C2B4B;-webkit-text-fill-color:#1C2B4B}
@@ -322,9 +322,14 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
 
   /* ---------- 1 · Tes prestations ---------- */
   /* 19/12 nuit (Marie : « il y a les prestations classiques et il y a les options aussi ») : les options les plus courantes (rangées comme dans Mon site › Options) */
-  const OPTIONS = [["French", 10, 15], ["Nail art", 5, 10], ["Chrome", 10, 10], ["Strass et bijoux", 5, 5], ["Baby boomer", 10, 15], ["Allongement", 10, 15]];
+  /* 25/12 (Marie : « en options tu mets French, puis nail art niveau 1, 2, 3, puis freestyle 1, 2, 3 ») : un NIVEAU = un prix pour toute la pose, jamais par ongle (prestations-detail.js, parOngle) */
+  const OPTIONS = [["French", 10, 15], ["Nail art niveau 1", 5, 15], ["Nail art niveau 2", 10, 30], ["Nail art niveau 3", 15, 45],
+    ["Freestyle niveau 1", 20, 30], ["Freestyle niveau 2", 30, 45], ["Freestyle niveau 3", 40, 60], ["Chrome", 10, 10], ["Strass et bijoux", 5, 5], ["Baby boomer", 10, 15], ["Allongement", 10, 15]];
   const estOpt = n => { const L = window.LOGI_PRESTA; return !!(L && L.estPlus && L.estPlus({ nom: n })); };
-  const COURANTES = [["Pose gel", 45, 90], ["Remplissage gel", 35, 90], ["Pose capsules", 55, 120], ["Gainage", 40, 60], ["Semi-permanent", 30, 45], ["Manucure", 25, 45], ["Dépose", 15, 30]];
+  /* 25/12 (Marie : « mets celles-là, vu que c'est ce qu'on fait le plus ») : les 6 premières, leur ordre, leurs prix et leurs durées sont les siens.
+     Jamais « + » dans un nom : il sépare les prestations dans le titre d'un rendez-vous. */
+  const COURANTES = [["Extension Gel-X (américaine)", 60, 90], ["Extension capsule gel", 55, 90], ["Remplissage gel", 50, 60], ["Dépose/repose Gel-X", 70, 105],
+    ["Semi-permanent", 30, 45], ["Dépose gel", 20, 30], ["Gainage", 40, 60], ["Manucure", 25, 45]];
   const DU = [5, 10, 15, 30, 45, 60, 75, 90, 105, 120, 150, 180];
   let PRL = null;
   const dus = d => DU.includes(d) ? DU : DU.concat(d).sort((a, b) => a - b);
@@ -415,7 +420,8 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     fermeDu(pp); l.classList.add("ici"); pp.classList.add("prix"); l.querySelector(".ppf-du").outerHTML = `<button type="button" class="ppf-du" aria-expanded="false" aria-label="Durée : ${duree(PRL[at].d)}">${duree(PRL[at].d)}</button>`; if (nv) nv.value = ""; if (f) f.scrollTop = 0;
     px.focus({ preventScroll: true }); try { px.select(); } catch (e) {}
   }
-  const lignePr = (x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${esc(x.n)}</b>${choixDu(x.d, k)}${x.opt ? '<em class="ppf-pl">+</em>' : ""}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" placeholder=" " inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`;
+  const nomPr = n => esc(n).replace(/[^\s\/]+-[^\s\/]+|niveau \d+/gi, m => `<span style="white-space:nowrap">${m}</span>`);   /* 25/12 : « Gel-X » et « niveau 2 » ne se coupent jamais en fin de ligne */
+  const lignePr = (x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${nomPr(x.n)}</b>${choixDu(x.d, k)}${x.opt ? '<em class="ppf-pl">+</em>' : ""}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" placeholder=" " inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`;
   function listePr() {
     const [n, t] = btnPr(), ligne = lignePr;
     const B = PRL.map((x, k) => [x, k]).filter(([x]) => !x.opt), O = PRL.map((x, k) => [x, k]).filter(([x]) => x.opt);
@@ -426,7 +432,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
       <div class="ppf-pg">
         <div class="ppf-pp" role="tabpanel" aria-label="Prestations">
           <p class="ppf-etat${ETATP ? " on" : ""}" id="ppf-etat" role="status">${esc(ETATP)}</p>
-          <div class="ppf-liste">${B.map(([x, k]) => ligne(x, k)).join("")}</div>${aj(false, "La tienne : pédicure, gel X…")}${SUG}</div>
+          <div class="ppf-liste">${B.map(([x, k]) => ligne(x, k)).join("")}</div>${aj(false, "La tienne : pédicure, BIAB…")}${SUG}</div>
         <div class="ppf-pp" role="tabpanel" aria-label="Options">
           <p class="ppf-sous">Ce que tes clientes ajoutent en plus de leur prestation.</p>
           <div class="ppf-liste">${O.map(([x, k]) => ligne(x, k)).join("")}</div>${aj(true, "La tienne : réparation, effet 3D…")}${SUG}</div>
@@ -467,7 +473,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
       if (listeUnique()) {   /* la liste du site fait foi (liste-unique.js) : c'est celle que ses clientes réservent */
         const br = brouillon() || {}; br.prestations = br.prestations || []; window.__listeUnique?.avant(br);
         on.forEach(x => { const L = window.LOGI_PRESTA, pr = x.opt && L && L.pretDe ? L.pretDe(x.n) : null;
-          br.prestations.push(Object.assign({ nom: x.n, duree: x.d, prix: prixDe(x.px), famille: x.opt ? "plus" : "presta" }, pr ? { emo: pr.emo, parOngle: pr.parOngle } : {}, x.ong ? { parOngle: true } : {}, x.des ? { typePrix: "des" } : {})); });
+          br.prestations.push(Object.assign({ nom: x.n, duree: x.d, prix: prixDe(x.px), famille: x.opt ? "plus" : "presta" }, pr ? { emo: pr.emo, parOngle: L.parOngle({ nom: x.n }) } : {}, x.ong ? { parOngle: true } : {}, x.des ? { typePrix: "des" } : {})); });
         localStorage.setItem("loginail-brouillon", JSON.stringify(br)); if (S.site) S.site.donnees = Object.assign({}, S.site.donnees, br);
       } else {
         const rows = on.map(x => ({ nom: x.n, prix: prixDe(x.px), duree_min: x.d }));
