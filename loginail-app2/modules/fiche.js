@@ -268,9 +268,9 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
     const bouton = () => E.classList.contains("fe") ? $(".feuille>.fc>.fi-suite", E) : null;
     const bas = f => f.scrollHeight - f.clientHeight;
     const arrete = () => { cancelAnimationFrame(anim); anim = 0; };
-    const forme = (b, h, e) => { const f = b.closest(".feuille"), y = f && f.scrollTop >= bas(f) - 2;
+    const forme = (b, h, e) => { const f = b.closest(".feuille");
       if (e <= 0) { b.classList.remove("tire"); b.style.height = ""; b.style.removeProperty("--tire"); return; }
-      b.classList.add("tire"); b.style.height = h + e + "px"; b.style.setProperty("--tire", Math.min(1, e / PLEIN).toFixed(3)); if (y) f.scrollTop = bas(f); };
+      b.classList.add("tire"); b.style.height = h + e + "px"; b.style.setProperty("--tire", Math.min(1, e / PLEIN).toFixed(3)); if (f) f.scrollTop = bas(f); };   /* on reste tout en bas : le bouton entier se voit */
     const revient = (b, h, e0) => { if (calmeF.matches || e0 <= 0) return forme(b, h, 0); const t0 = performance.now();
       const pas = n => { const t = (n - t0) / 1000, e = e0 * (1 + 18 * t) * Math.exp(-18 * t); if (e < .5 || !b.isConnected) { anim = 0; return forme(b, h, 0); } forme(b, h, e); anim = requestAnimationFrame(pas); };
       anim = requestAnimationFrame(pas); };
@@ -291,7 +291,7 @@ html.v9 #E #mod-notes textarea.msg{width:100%;box-sizing:border-box;min-height:9
       const t = ev.timeStamp; G.p.push([t, y]); while (G.p.length > 2 && t - G.p[0][0] > 100) G.p.shift();
       if (G.ouv) { G.s = Math.max(0, Math.min(bas(G.f), G.s + G.l - y)); G.l = y; G.f.scrollTop = G.s; return; }
       if (!G.b.isConnected) { const b = bouton(); if (!b) { G = null; return; } G.b = b; }   /* la fiche vient d'être redessinée (réponse du serveur) */
-      if (G.reste) { G.f.scrollTop = G.s0 + Math.max(0, Math.min(G.reste, d)); d -= G.reste; }
+      if (G.reste) { d -= G.reste; if (d <= 0) { if (G.e) forme(G.b, G.h, G.e = 0); G.f.scrollTop = G.s0 + Math.max(0, G.reste + d); return; } }
       G.e = d > 0 ? elast(d) : 0; if (!calmeF.matches) forme(G.b, G.h, G.e);
       if (d >= SEUIL) { ouvreTire(G.b); G.ouv = true; G.l = y; G.s = G.f.scrollTop; } };
     const lache = h => { const g = G; G = null; if (!g || !g.on) return;
