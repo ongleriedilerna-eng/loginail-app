@@ -1367,7 +1367,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     else if (k === "voir" && LIBRE) { note({ voir: 1 }); entre(); }
     else if (k === "voir") { note({ voir: 1 }); S.bloque = true; ESSAI ? simuleAbo() : window.__abo.ecran(); }   /* ancienne règle (?avant) : l’abonnement d’abord */
     else if (k === "pas-maintenant") { note({ voir: 0 }); montre(TABLE ? "salon" : "enchantee", -1); }
-    else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); crDepart(); crLook(""); CR.devant = window.__siteLook || ""; if (window.__siteMoi && window.__siteMoi.avance) window.__siteMoi.avance(CR.devant); montre("salon"); }   /* 19/12 soir (D346) : plus de lien à coller */
+    else if (k === "site-creer") { PO.dansAppli = true; note({ erreur: "" }); crDepart(); crLook(""); CR.devant = window.__siteLook || ""; if (window.__siteMoi && window.__siteMoi.avance) window.__siteMoi.avance(CR.devant); const suite = window.__entreeSite && moLook() ? window.__entreeSite.avant(CR.devant) : null; montre("salon", suite ? 0 : 1); if (suite) suite(); }   /* 24/12 : le modèle de devant s'ouvre (essayer-entree.js) */   /* 19/12 soir (D346) : plus de lien à coller */
     else if (k === "cr-ok") crOk(false);
     else if (k === "cr-tard") crOk(true);
     else if (k === "cr-retour") { if (CR.i > 0) { CR.i--; crRend(); } else { PO.dansAppli = false; squelette(); rendu(); } }
