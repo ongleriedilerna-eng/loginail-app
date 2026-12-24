@@ -1173,7 +1173,7 @@ E.addEventListener("click", async ev => {
         const t0 = a.textContent; a.disabled = true; a.textContent = "Je lis tes avis…"; let g = null;
         try { g = window.SB_DEMO ? { placeId: "demo", lienGoogle: lg, note: 4.9, nbAvis: 48, sourceAvis: "Google", avis: [] } : (await sb.functions.invoke("lire-fiche", { body: { lien: lg, ville: vg, telephone: tg } })).data; } catch (x) { console.warn(x); }
         a.disabled = false; a.textContent = t0;
-        if (!(g && !g.erreur && g.placeId && (g.sourceAvis || "Google") === "Google")) return dit("Fiche Google pas trouvée");
+        if (!(g && !g.erreur && g.placeId && (g.sourceAvis || "Google") === "Google")) { if (lienPartageGoogle(lg)) { $("#s-v", E).focus(); return dit(vg ? "Fiche pas trouvée : vérifie ta ville" : "Écris aussi ta ville"); } return dit("Fiche Google pas trouvée"); }   /* 24/12 : lien share.google sans la bonne ville */
         Object.assign(bg, { placeId: g.placeId, nomGoogle: g.nom || bg.nomGoogle || "", lienGoogle: g.lienGoogle || lg, note: g.note || null, nbAvis: g.nbAvis || 0, sourceAvis: "Google",
           avis: (g.avis || []).filter(x => x && x.texte).map(x => ({ auteur: x.auteur, note: x.note, texte: x.texte })) });
         localStorage.setItem("loginail-brouillon", JSON.stringify(bg)); pousseSite();
