@@ -81,6 +81,11 @@ addEventListener("message", m => { if (m.data === "loginail-site-enregistre") po
 /* 22/11 (liste unique) : une modification pas encore partie n'est jamais écrasée par un rechargement.
    _aEnvoyer = le compte dont le brouillon attend de partir (jamais envoyé dans un autre compte) ; _version = chaque modification. */
 let _tp, _aEnvoyer = null, _version = 0, _envoi = Promise.resolve();
+/* 25/12 (Marie : « j'ai ouvert des mois et ça a relancé Loginail ») : si l'iPhone coupe la page juste après un réglage, il n'était pas encore parti (0,7 s d'attente) et l'appli, en se rouvrant,
+   reprenait l'ancien réglage du serveur : le mois qu'elle venait d'ouvrir était perdu. Un petit mot « ça attend de partir » reste dans le téléphone jusqu'à l'envoi ;
+   à l'ouverture (10 min au plus, même compte), c'est la copie du téléphone qui gagne, et elle part. */
+const ATTEND = "loginail-attend", noteAttend = u => { try { if (window.SB_DEMO) return; if (u) _setItem.call(localStorage, ATTEND, JSON.stringify({ u, t: Date.now() })); else localStorage.removeItem(ATTEND); } catch (e) {} };
+const reprendAttend = () => { try { const o = JSON.parse(localStorage.getItem(ATTEND) || "null"); if (!o) return false; if (S.user && o.u === S.user.id && Date.now() - o.t < 6e5 && (brouillon() || {}).nom) { if (!_aEnvoyer) { _aEnvoyer = o.u; _version++; } return true; } noteAttend(); } catch (e) {} return false; };
 const envoieSite = () => { clearTimeout(_tp); return _envoi = _envoi.then(async () => {
   if (!_aEnvoyer || !S.user) return;
   if (_aEnvoyer !== S.user.id) { _aEnvoyer = null; return; }
@@ -88,9 +93,9 @@ const envoieSite = () => { clearTimeout(_tp); return _envoi = _envoi.then(async 
   delete d.univers; delete d.exempleFictif; delete d._charmsU;
   const qui = S.user.id; _aEnvoyer = null; let error;
   try { ({ error } = await sb.from("sites").update({ donnees: d, maj: new Date().toISOString() }).eq("pro_id", qui)); } catch (e) { error = e; }
-  if (error) { _aEnvoyer = qui; console.error(error); dit("Pas enregistré en ligne, réessaie"); } else if (S.site) S.site.donnees = d;
+  if (error) { _aEnvoyer = qui; console.error(error); dit("Pas enregistré en ligne, réessaie"); } else { if (!_aEnvoyer) noteAttend(); if (S.site) S.site.donnees = d; }
 }).catch(e => console.error(e)); };
-const pousseSite = () => { if (!S.user || !S.site) return; _aEnvoyer = S.user.id; _version++; clearTimeout(_tp); _tp = setTimeout(envoieSite, 700); };
+const pousseSite = () => { if (!S.user || !S.site) return; _aEnvoyer = S.user.id; noteAttend(_aEnvoyer); _version++; clearTimeout(_tp); _tp = setTimeout(envoieSite, 700); };
 addEventListener("online", () => envoieSite());
 /* elle quitte l'appli juste après un changement : on envoie tout de suite, sans attendre les 700 ms */
 document.addEventListener("visibilitychange", () => { if (document.hidden && _aEnvoyer) envoieSite(); });
@@ -166,7 +171,7 @@ function ecranConnexion(envoye) {
 
 /* ---------- les données ---------- */
 async function chargeTout() {
-  await envoieSite(); const version = _version;   /* d'abord ce qui attend de partir */
+  const attendait = reprendAttend(); await envoieSite(); const version = _version;   /* d'abord ce qui attend de partir */
   /* 15/12 (ouverture lente) : la semaine se lit EN MÊME TEMPS que le profil, les clientes et le site (avant : après eux = une attente de plus) */
   const semaine = chargeSemaine(); semaine.catch(() => {});
   const [p, pr, cl, st] = await Promise.all([
@@ -182,6 +187,7 @@ async function chargeTout() {
   if (!st.error) { const ici = (_aEnvoyer || version !== _version) && ((brouillon() || {}).nom ? brouillon() : S.site && S.site.donnees);
     S.site = st.data || null; if (S.site && ici) S.site.donnees = ici; }   /* 04/12 (T-46) : une lecture du site ratée ne fait plus croire « pas de site » */
   if (!_aEnvoyer && version === _version && S.site && S.site.donnees && S.site.donnees.nom) { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(S.site.donnees)); window.__pasSync = 0; }
+  if (attendait && _aEnvoyer) pousseSite();   /* 25/12 : coupée avant l'envoi (son site n'était pas encore lu) : ça part maintenant */
   await semaine; chargeVisites();
 }
 /* 22/11 (liste unique) : l'agenda lit la liste du site, donc on la relit aussi au retour dans l'appli et en tirant pour actualiser */
