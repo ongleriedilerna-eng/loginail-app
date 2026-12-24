@@ -683,7 +683,7 @@
     $(".cr-prog span", E).textContent = `${CR.i + 1} sur ${ETS.length}`; $(".cr-prog b", E).style.width = ((CR.i + 1) / ETS.length * 100) + "%";
     const ok = $('[data-po="cr-ok"]', E), tard = $(".cr-tard", E); tard.hidden = !(e.tard || (e.k === "avis" && CR.avis === "oui"));
     ok.textContent = CR.i === ETS.length - 1 ? "Choisir mon look" : "Suivant"; ok.hidden = (e.k === "avis" && CR.avis !== "oui") || (e.k === "prestas" && !SD.prestas().length);   /* rien d'ajouté : ses deux boutons et « Plus tard », un seul bouton bleu à la fois */
-    const champ = (id, v, at, ph) => `<div class="po-champ cr-champ">${at ? '<span class="cr-at">@</span>' : ""}<input id="${id}" value="${esc(v || "")}" ${ph || (e.k === "tel" ? 'type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"' : e.k === "ig" ? 'autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ton.instagram"' : e.k === "avis" ? 'type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="Colle le lien de ta fiche Google"' : 'autocapitalize="words" autocomplete="organization" placeholder="Nails by Léa"')} enterkeyhint="next"></div>`;
+    const champ = (id, v, at, ph) => `<div class="po-champ cr-champ">${at ? '<span class="cr-at">@</span>' : ""}<input id="${id}" value="${esc(v || "")}" ${ph || (e.k === "tel" ? 'type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"' : e.k === "ig" ? 'autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ton.instagram"' : e.k === "avis" ? 'type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="Colle le lien de ta fiche Google"' : 'autocapitalize="words" autocomplete="organization" placeholder="Nails by Léa"')} enterkeyhint="${e.k === "nom" ? "go" : "next"}"></div>`;   /* 24/12 (Marie : « qu'il y ait une flèche bleue, que ça fasse suivant ») : le nom du salon, touche bleue du clavier = « Suivant » */
     let h = `<h2 class="sd-h cr-t">${e.t}</h2><p class="cr-s">${e.k === "photos" ? crPhDit() : e.s}</p>`;
     if (e.k === "nom") h += champ("cr-v", b.nom);
     if (e.k === "photos") { const L = CR.toutes;
@@ -708,8 +708,10 @@
     if (e.k === "avant") h += `<div class="cr-av">${CR.av.map((a, i) => `<button class="${a.on ? "on" : ""}" data-cr-av="${i}"><i></i><span>${esc(a.x)}</span></button>`).join("")}
       <div class="cr-ajout"><input id="cr-av-n" placeholder="Ajouter une phrase à toi" enterkeyhint="done" maxlength="140"><button data-po="cr-av-plus" aria-label="Ajouter"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button></div></div>`;
     h += '<div class="po-err" role="alert"></div>';
-    q.innerHTML = h; if (q.dataset.k !== e.k) { q.dataset.k = e.k; crHaut(q); } q.classList.remove("cr-in"); void q.offsetWidth; q.classList.add("cr-in");
-    crApercu(AP[e.k]); if (e.k === "savoir") savCale();
+    /* 24/12 (Marie, « Tu as des avis Google ? » : « quand je clique, il va de gauche à droite ») : la page ne glisse de côté que quand on CHANGE d'étape.
+       La même étape redessinée (« Oui, j'en ai », une photo ajoutée ou enlevée, une phrase en plus…) reste immobile. */
+    const neuf = q.dataset.k !== e.k; q.innerHTML = h; q.classList.remove("cr-in"); if (neuf) { q.dataset.k = e.k; crHaut(q); void q.offsetWidth; q.classList.add("cr-in"); }
+    if (neuf || e.k !== "avis") crApercu(AP[e.k]);   /* « Oui, j'en ai » ne change rien à son site : il n'est pas refabriqué */ if (e.k === "savoir") savCale();
     const f = $("#cr-f", E); if (f) f.onchange = crPhoto; const fm = $("#cr-fm", E); if (fm) fm.onchange = crPoses;
     const v = $("#cr-v", E) || $("#po-sa", E) || $("#cr-tel", E); if (v && !matchMedia("(hover:none)").matches) setTimeout(() => v.focus(), 60); }
   /* 23/12 : elle touche le carré de son nom = elle écrit */
@@ -1369,7 +1371,8 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     else if (k === "cr-ok") crOk(false);
     else if (k === "cr-tard") crOk(true);
     else if (k === "cr-retour") { if (CR.i > 0) { CR.i--; crRend(); } else { PO.dansAppli = false; squelette(); rendu(); } }
-    else if (k === "cr-avis-oui") { CR.avis = "oui"; crRend(); }
+    else if (k === "cr-avis-oui") { if (CR.avis === "oui") return;   /* déjà choisi : le lien collé reste */
+      CR.avis = "oui"; crRend(); if (!RM()) [...E.querySelectorAll('.cr-oui ~ .po-champ,.cr-oui ~ .cr-note,.po-cree [data-po="cr-ok"],.po-cree .cr-tard')].forEach(x => x.animate && x.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.23,1,.32,1)" })); }
     else if (k === "cr-avis-non") { CR.avis = "non"; crOk(true); }
     else if (k === "cr-av-plus") crAjoute();
     else if (k === "cr-dicter") { if (window.__ppGuide && window.__ppGuide.dicter) window.__ppGuide.dicter(() => { if (PO.ecran === "salon" && ETS[CR.i].k === "prestas") crRend(); }); }
