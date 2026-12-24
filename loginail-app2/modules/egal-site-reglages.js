@@ -72,6 +72,8 @@ html.v9 body #E .vue[data-p]:is([data-p="si"],[data-p="re"]){padding-left:16px!i
 html.v9 body #E .vue[data-p]:is([data-p="si"],[data-p="re"]) .v-haut .tete>div:first-child{padding-left:4px}
 html.v9 body #E .vue[data-p]:is([data-p="si"],[data-p="re"]) .v-haut .tete>:is(.v-btns,.v-ronds){margin-right:4px}
 html.v9 #E .vue[data-p]:is([data-p="si"],[data-p="re"]) .v9l-k{padding:30px 4px 10px!important}
+/* 24/12 (Marie) : « Sur mon site » en grand et en gras (l'écriture du nom du salon en haut : Jost n'a pas de vrai gras), ses catégories (Infos pratiques, Mes liens…) restent à 20 px */
+html.v9 #E .vue[data-p="si"] .v9l-k.v9l-grand{font:700 23px/1.2 LoginailTitre,Jost,sans-serif!important;letter-spacing:-.01em;padding:44px 4px 14px!important}
 /* Mon site : l'aperçu 32 px sous « Brouillon » (maquette 194 px du haut), rien de plus sous la petite phrase */
 html.v9 #E .vue[data-p="si"] .v-apercu{margin-top:32px!important}
 html.v9 #E .vue[data-p="si"] .v-haut.v-haut-si{padding-bottom:0!important}

@@ -34,7 +34,7 @@
   /* tout le lourd (images, dessin) est préparé d'avance, pendant que l'appli charge : la 1re page n'attend pas, et le pinceau est prêt quand le logo s'en va */
   const prepare = async () => {
     const T = await Promise.all([image(""), image("-lisse"), image("-manche")]);
-    const cv = document.createElement("canvas"); cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+    const cv = document.createElement("canvas");
     const gl = cv.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" }); if (!gl) return null;
     const prog = (v, f) => { const P = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([k, s]) => { const S = gl.createShader(k); gl.shaderSource(S, s); gl.compileShader(S); if (!gl.getShaderParameter(S, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(S)); gl.attachShader(P, S); }); gl.linkProgram(P);
       if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return null; const u = {}; ["uT", "uE", "uX", "uY", "uD", "uP", "uL", "t", "uB", "uR"].forEach(n => u[n] = gl.getUniformLocation(P, n)); return { P, u, a: gl.getAttribLocation(P, "a") }; };
@@ -62,21 +62,24 @@
     if (!o.p || !ph.isConnected) return;
     const { cv, gl, A, B, bA, bB, n: rangs } = o.p, img = ph.querySelector("img");
     let depart = 0, D = ouverte() ? 0 : COURSE, der = 0, larg = 0, haut = 0; const R = Math.min(devicePixelRatio || 1, 2), t0 = performance.now();
+    /* 24/12 : la toile WebGL reste HORS de la page, chaque image est recopiée sur une toile ordinaire (vue). Posée directement dans la page, le moteur de Safari oubliait parfois de l'afficher : tout était calculé, et on ne voyait que la photo dessous */
+    const vue = document.createElement("canvas"), d2 = vue.getContext("2d"); if (!d2) return; vue.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
     const dessine = t => { const w = ph.clientWidth, h = ph.clientHeight; if (!w || !h) return;
       if (w !== larg || h !== haut) { larg = w; haut = h; cv.width = Math.round(w * R); cv.height = Math.round(h * R); gl.viewport(0, 0, cv.width, cv.height); }
       const E = Math.max(w / W, h / H), X = (w - W * E) / 2, Y = (h - H * E) / 2, lum = -350 + ((t * 420) % 2500);   /* la lumière traverse la photo en 3 s, puis attend 3 s */
       for (const [q, b, n] of [[A, bA, 2], [B, bB, 4]]) { gl.useProgram(q.P); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(q.a); gl.vertexAttribPointer(q.a, n, gl.FLOAT, false, 0, 0);
         gl.uniform2f(q.u.uT, w, h); gl.uniform1f(q.u.uE, E); gl.uniform1f(q.u.uX, X); gl.uniform1f(q.u.uY, Y); gl.uniform1f(q.u.uD, D); gl.uniform1f(q.u.t, t); gl.uniform1f(q.u.uB, lum); gl.uniform1f(q.u.uR, R);
         if (q === A) { gl.disable(gl.BLEND); gl.uniform1i(q.u.uP, 0); gl.uniform1i(q.u.uL, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, rangs); }
-        else { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.POINTS, 0, GRAINS.length); } } };
-    cv.addEventListener("webglcontextlost", e => { e.preventDefault(); cv.remove(); });
-    dessine(0); img.after(cv);   /* prêt après le début de l'ouverture : pas de trait, juste les paillettes */
-    const tour = n => { if (!cv.isConnected) { const x = gl.getExtension("WEBGL_lose_context"); x && x.loseContext(); return; } requestAnimationFrame(tour);
-      if (document.hidden || cv.closest("[inert]")) return;                                   /* la fenêtre du compte est ouverte devant : tout s'arrête */
+        else { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.POINTS, 0, GRAINS.length); } }
+      if (vue.width !== cv.width || vue.height !== cv.height) { vue.width = cv.width; vue.height = cv.height; } d2.drawImage(cv, 0, 0); };
+    cv.addEventListener("webglcontextlost", e => { e.preventDefault(); vue.remove(); });
+    dessine(0); img.after(vue);   /* prêt après le début de l'ouverture : pas de trait, juste les paillettes */
+    const tour = n => { if (!vue.isConnected) { const x = gl.getExtension("WEBGL_lose_context"); x && x.loseContext(); return; } requestAnimationFrame(tour);
+      if (document.hidden || vue.closest("[inert]")) return;                                   /* la fenêtre du compte est ouverte devant : tout s'arrête */
       if (D && !depart && ouverte()) depart = n + ATTENTE;
       if (depart && D) { const x = (n - depart) / DUREE; D = x >= 1 ? 0 : COURSE * (1 - courbe(Math.max(0, x))); }
       if (!D && n - der < 30) return;   /* une fois posé : 30 images par seconde suffisent */
-      der = n; cv.trajet = D; cv.images = (cv.images || 0) + 1; dessine((n - t0) / 1000); };
+      der = n; vue.trajet = D; vue.images = (vue.images || 0) + 1; dessine((n - t0) / 1000); };
     requestAnimationFrame(tour);
   };
 })();
