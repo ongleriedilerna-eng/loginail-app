@@ -330,7 +330,8 @@
     if (o.jourChoisi) { const j = jourDe(o.jourChoisi); V.lundi = lundiDe(j); if (pj(V.lundi, 5) < auj0()) V.lundi = pj(V.lundi, 7);
       if (libres(j, duree(), false, true)) V.jour = j; }   /* un jour passé : seulement sa semaine (11/12 : un jour fermé se choisit quand même) */
     if (o.heure != null && V.jour) { V.heure = o.heure; if (!heureOk()) V.heure = null; }   /* 09/12 : l'heure déjà choisie, seulement si elle est libre */
-    V.note = o.note || ""; V.apres = typeof o.apres === "function" ? o.apres : null;
+    if (o.semaine && lundiDe(o.semaine) > V.lundi) V.lundi = lundiDe(o.semaine);   /* 24/12 : le « + » de « Sur mon planning » s'ouvre sur la semaine qu'elle regarde */
+    V.avant = o.avant || null; V.note = o.note || ""; V.apres = typeof o.apres === "function" ? o.apres : null;
   }
   const laP = () => V.p == null ? null : P()[V.p];
   const duree = () => { if (V.perso) return typeof V.pd === "number" ? V.pd : 30; const p = laP(); return p ? (+p.duree || 60) + V.plus.reduce((t, i) => t + (+(P()[i] || {}).duree || 0), 0) : 60; };
@@ -1253,6 +1254,7 @@
     const j0 = jourDe(V.jour); V.enCours = true; V.conflit = false; dessine();
     const lache = msg => { V.enCours = false; dessine(); if (msg) dit(msg); };
     try {
+      if (V.avant) await V.avant();   /* 24/12 : ce qu'elle vient d'écrire sur son planning finit d'abord de s'enregistrer (sa cliente a alors son vrai numéro) */
       let cli = V.cli.neuve ? null : V.cli; const neuve = !cli;
       let fin = new Date(+deb + duree() * 6e4);
       let autres = tousRdv();
@@ -1275,13 +1277,13 @@
       if (error) { lache(); return oups(error); }
       finAttente(cli.id, deb);
       /* le planning se met sur ce jour : elle voit le rendez-vous à sa place */
-      V.enCours = false; const nom = prenomDe(cli), apres = V.apres; V = null;
+      V.enCours = false; const nom = prenomDe(cli), apres = V.apres, ecrit = V.depart === "ecrire"; V = null;
       ferme(); S.jour = new Date(j0); S.lundi = lundiDe(j0); S.papY = null;
       try { await chargeSemaine(); } catch (x) {}
       rendu(); try { chargeVisites(); } catch (x) {}
       /* 12/12 (Marie) : une nouvelle fiche → la fenêtre se ferme, et en bas « Rendez-vous noté · Compléter la fiche de Léa ? » */
       if (neuve && !apres) finFiche(cli);
-      else dit(tp ? `Rendez-vous enregistré ✓, + ${tp} min pour ${nom || "elle"}` : "Rendez-vous enregistré ✓");      if (apres) try { apres(cli); } catch (x) { console.error(x); }
+      else if (!ecrit) dit(tp ? `Rendez-vous enregistré ✓, + ${tp} min pour ${nom || "elle"}` : "Rendez-vous enregistré ✓");      if (apres) try { apres(cli); } catch (x) { console.error(x); }
     } catch (x) { console.error(x); lache("Oups, ce n’est pas enregistré. Réessaie."); }
   }
 
