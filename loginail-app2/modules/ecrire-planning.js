@@ -4,8 +4,8 @@
    Le clavier descend et découvre toutes ses prestations d'un coup ; un toucher : c'est posé, la case d'après se place à la suite, ou elle touche un autre jour.
    Glisser = une autre semaine. Toucher un rendez-vous qu'elle vient d'écrire : « Enlever ». window.ecrirePlanning({ fini }) l'ouvre.
    24/12 (Marie : « montre-lui bien qu'elle peut pincer pour ouvrir en grand », « mets le petit plus, la flèche retour », « le J'ai fini, il est pas assez visible ») :
-   écarter deux doigts = 3 jours en grand, les rapprocher = la semaine (pincer-vues.js) ; à l'ouverture, le geste se montre tout seul une fois ; le « + » place la case
-   à la 1re heure libre ; « Revenir à aujourd'hui » quand aujourd'hui n'est plus à l'écran ; ‹ en haut à gauche recule d'un pas ; « J'ai fini » plein, dans sa couleur.
+   écarter deux doigts = 3 jours en grand, les rapprocher = la semaine (pincer-vues.js) ; à l'ouverture, le geste se montre tout seul une fois ; le « + » ouvre
+   « Nouveau rendez-vous », comme dans son Planning ; « Revenir à aujourd'hui » quand aujourd'hui n'est plus à l'écran ; ‹ en haut à gauche recule d'un pas ; « J'ai fini » plein, dans sa couleur.
    La grille garde sa taille : la barre et le clavier passent devant, la grille défile dessous jusqu'à la case (rien ne se resserre).
    24/12 après-midi (Marie : « j'ai appuyé sur la pause pour l'enlever […] il y a marqué juste prénom de la cliente », « c'est pas du tout sympa à utiliser ») :
    la bande tassée devient une vraie CARTE qui monte du bas : l'heure en grand (− et + d'un quart d'heure), ses clientes à toucher (le clavier ne vient que si elle
@@ -241,7 +241,7 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-pz{display:none!important}
   window.__peVoisin = (el, z) => { if (!P || !P.R) return; el.style.setProperty("grid-template-rows", `${HT_J}px ${P.R}px`, "important"); const c = document.createElement("div"); c.className = "pe-cl"; c.style.height = z.querySelector(".pe-cl").style.height; el.appendChild(c); el.scrollTop = z.scrollTop; };
 
   function quitte() {
-    if (!P) return; finMontre(); const f = P.fini, n = P.n; P = null; const i = document.activeElement; if (i && i.blur) i.blur(); E.classList.remove("pe", "pe-serre");
+    if (!P) return; finMontre(); const f = P.fini, n = P.n; P = null; if (window.__exemplesPause) window.__exemplesPause(false); const i = document.activeElement; if (i && i.blur) i.blur(); E.classList.remove("pe", "pe-serre");
     E.querySelectorAll(".pe-r,.pe-dis,.pe-safe,.pe-b,.pe-cl,.pe-fin,.pe-ret,.pe-rd").forEach(x => x.remove()); if (S.onglet === "ag") rendu();
     file.then(() => { try { relitDerriere(); } catch (e) {} if (f) f(n); });
     if (n > 0) dit(n > 1 ? `${n} rendez-vous ajoutés ✓` : "Rendez-vous ajouté ✓");
@@ -256,6 +256,7 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-pz{display:none!important}
   }
   window.ecrirePlanning = function (o) {
     if (P) return; o = o || {}; if (!o.direct) return explique(o); try { ferme(); } catch (e) {}
+    if (window.__exemplesPause) window.__exemplesPause(true);   /* 24/12 : son planning à elle, sans Clara, Léa et Inès */
     if (!S.jour) S.jour = new Date(); S.onglet = "ag"; { const i = document.activeElement; if (i && i.blur) i.blur(); }
     P = { j: new Date(S.jour), m: null, n: 0, ecrits: [], neuves: [], fini: o.fini, h0: E.offsetHeight }; E.classList.add("pe");
     E.insertAdjacentHTML("beforeend", '<div class="pe-safe" style="position:absolute;visibility:hidden;pointer-events:none;width:0;height:env(safe-area-inset-bottom,0px)"></div><div class="pe-dis" role="status"></div><div class="pe-r" role="group" aria-label="Noter un rendez-vous"><div class="pe-h"><span></span><div class="pe-pm"><button type="button" data-pe-q="-15" aria-label="Un quart d’heure plus tôt">' + TR("M6 12h12") + '</button><button type="button" data-pe-q="15" aria-label="Un quart d’heure plus tard">' + TR("M12 6v12M6 12h12") + '</button></div><button class="pe-fx" type="button" aria-label="Fermer">' + TR("M6.5 6.5l11 11M17.5 6.5l-11 11") + '</button></div><div class="pe-l"><label class="pe-in">' + TR("M10.8 17.1a6.3 6.3 0 1 0 0-12.6 6.3 6.3 0 0 0 0 12.6M15.5 15.5 20 20") + '<input placeholder="Son prénom" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Prénom de la cliente"></label><div class="pe-q"><b></b><button type="button" data-pe-chg>Changer</button></div></div><div class="pe-p"></div></div><button class="pe-rd pe-auj non" type="button" aria-label="Revenir à aujourd’hui"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="pe-rd pe-plus" type="button" aria-label="Ajouter un rendez-vous"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>');
@@ -289,12 +290,14 @@ html body #E#E#E#E.pe .vue[data-p="ag"] .av-pz{display:none!important}
   /* pincer reste entre la semaine et les 3 jours pendant qu'elle écrit (pincer-vues.js) */
   window.__peBorne = vers => (!!P || E.classList.contains("aj")) && vers !== "semaine" && vers !== "3j";
 
-  /* le « + » : la 1re heure libre, à partir de maintenant, dans les jours qu'elle voit (pas un jour fermé) */
+  /* le « + » : « Nouveau rendez-vous », la même fenêtre que dans son Planning (nouveau-rdv.js)
+     (24/12, Marie : « il est ouvert de manière chelou, on pourrait le mettre de manière classique, comme dans le vrai agenda » ; avant : une case posée à la 1re heure libre) */
   function plus() {
-    const now = new Date(), j0 = new Date(now); j0.setHours(0, 0, 0, 0); const L = colonnes().filter(c => !c.classList.contains("ferme") && !tousR().some(r => r.statut !== "annule" && /^Fermé/.test(r.titre || "") && new Date(r.debut).toDateString() === jourC(c).toDateString()));
-    const bons = L.filter(c => jourC(c) >= j0), avant = P.j;
-    for (const c of bons.length ? bons : L) { P.j = jourC(c); const auj = P.j.toDateString() === now.toDateString(), m = libre(Math.max(540, auj ? jourM(now) : 0)); if (m != null && m < 19 * 60) return ecrisA(P.j, m); }
-    P.j = avant; repos();
+    finMontre(); const deja = new Set(tousR().map(r => r.id)), cli0 = new Set(clientes().map(c => c.id));
+    window.ouvreNouveauRdv("ecrire", null, null, { semaine: S.lundi, avant: () => file, apres: c => { if (!P) return;
+      const r = (S.rdv || []).find(x => !deja.has(x.id) && x.cliente_id === c.id); P.n++; if (!cli0.has(c.id)) P.neuves.push(c); if (!r) return repos();
+      P.ecrits.push(r); const d = new Date(r.debut); P.j = new Date(d); P.j.setHours(0, 0, 0, 0); P.m = null;
+      repos({ nom: "C’est noté", dit: `${esc(String(c.prenom || nomCli(c)).trim())}, ${HT(jourM(d)).replace(/ /g, "\u00a0")}`, j: P.j, m: libre(jourM(r.fin) || 1440) }); } });
   }
   /* ‹ : un pas en arrière (les prestations, puis la case, puis elle sort ; ce qui est écrit reste écrit) */
   function recule() { if (P.cli || P.neuve) { P.cli = P.neuve = null; P.txt = ""; champ().value = ""; barre(); laCase(); return clavier(); } if (P.m != null || P.sel) return repos(); quitte(); }

@@ -19,13 +19,19 @@
   const cle = () => "loginail-exemples-" + uid();
   const lit = () => { try { return JSON.parse(localStorage.getItem(cle()) || "{}"); } catch (e) { return {}; } };
   const ecrit = o => { try { localStorage.setItem(cle(), JSON.stringify(o)); } catch (e) {} };
-  let finiIci = false;
+  let finiIci = false, pause = null;
   const neuf = () => { const c = S.user && S.user.created_at; return !c || Date.now() - new Date(c).getTime() < 21 * 864e5; };
-  const actif = () => !!S.user && !finiIci && !lit().fini && !(S.user.user_metadata && S.user.user_metadata.exemples_finis) && neuf();
+  const actif = () => !pause && !!S.user && !finiIci && !lit().fini && !(S.user.user_metadata && S.user.user_metadata.exemples_finis) && neuf();
   function finit() { if (finiIci) return; finiIci = true;
     if (!window.SB_DEMO) { const o = lit(); o.fini = 1; ecrit(o); try { sb.auth.updateUser({ data: { exemples_finis: true } }).catch(() => {}); } catch (e) {} }
-    ["clientes", "rdv", "tous"].forEach(k => { if (S[k]) S[k] = S[k].filter(x => !x.exemple); }); }
+    ["clientes", "rdv", "tous"].forEach(k => { if (S[k]) S[k] = S[k].filter(x => !x.exemple); });
+    if (window.__agOublieAvance) window.__agOublieAvance(); }   /* 24/12 : les semaines lues à l'avance les gardaient */
   window.exemplesActifs = () => actif();
+  /* 24/12 (Marie : « je suis allée à droite, il y a un rendez-vous […] Carla, j'avais un rendez-vous déjà écrit ») : pendant qu'elle recopie SES rendez-vous
+     (ecrire-planning.js), aucun exemple : Clara, Léa et Inès passaient pour de vraies clientes. Ils reviennent en sortant, si elle n'a encore rien noté. */
+  window.__exemplesPause = oui => {
+    if (oui) { if (pause) return; pause = (S.clientes || []).filter(x => x.exemple); ["clientes", "rdv", "tous"].forEach(k => { if (S[k]) S[k] = S[k].filter(x => !x.exemple); }); if (window.__agOublieAvance) window.__agOublieAvance(); return; }
+    const c = pause; pause = null; if (c && c.length && actif() && !(S.clientes || []).some(x => !x.exemple)) S.clientes = (S.clientes || []).concat(c); };
   /* 23/12 : « Encaisser » sur un exemple se fait pour de faux (app2.js, encaisseExemple). On retient seulement, dans ce téléphone, que cet
      exemple a été « encaissé » : sa fiche dit « Encaissé ✓ ». Ce n'est pas un ticket : rien dans la caisse, le bilan ni l'URSSAF. */
   window.__exempleEncaisse = (id, oui) => { if (!est(id)) return false; const o = lit(); if (oui === undefined) return !!(o.enc && o.enc[id]);
