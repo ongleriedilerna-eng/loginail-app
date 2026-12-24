@@ -131,7 +131,7 @@
         if (vu) { A[i].style.opacity = o.toFixed(3); A[i].style.zIndex = i === id ? 2 : 1; } }
       /* le look de devant : son nom, la couleur des textes, ses charms */
       const n = ((Math.round(p) % N) + N) % N;
-      if (n !== devant) { devant = n; nom.textContent = L[n].n; R.classList.toggle("sf-sombre", !!L[n].s); R.style.setProperty("--voile", L[n].v || 0); o.devant(L[n], R, n);
+      if (n !== devant) { devant = n; nom.textContent = L[n].n; R.classList.toggle("sf-sombre", !!L[n].s); R.style.setProperty("--voile", L[n].v || 0); o.devant(L[n], R, n); if (o.bouge) o.bouge(R, n);
         CH.forEach((x, k) => { const c = (L[n].c || [])[k]; x.style.backgroundImage = c ? `url(${D}charms/${c}.webp)` : "none"; x.dataset.la = c ? "1" : ""; }); }
       /* les charms tiennent à la carte de devant : ils se posent quand elle est en place, ils s'effacent dès qu'elle part */
       const pres = Math.abs(p - Math.round(p)) < .16;
