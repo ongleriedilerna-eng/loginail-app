@@ -13,14 +13,14 @@
   /* 10/12 soir (Marie : « je préférais les boutons d'avant […] ça fait pâte à modeler bizarre ») : plus de verre bombé (dégradé, reflets, ombres
      intérieures). Les ronds redeviennent PLATS comme avant : blancs, fine ombre ; le « + » plein dans la couleur de l'appli. Même taille, même ligne. */
   const ACC = "var(--v-acc,#2F4C7A)";
-  const R = "html.v9 body #E#E#E#E>";
+  const R = "html.v9 body #E#E#E#E>", M = "html.v9 body #E#E#E#E";
   const BAS = "calc(max(24px,env(safe-area-inset-bottom)) + 82px)";
   const blanc = `background:#fff!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   box-shadow:0 6px 16px -6px rgba(28,43,75,.3)!important;`;
   const plein = `background:${ACC}!important;border:0!important;color:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   box-shadow:0 6px 16px -6px color-mix(in srgb,${ACC} 70%,#000)!important;`;
   /* 10/12 soir (Marie : « B j'adore, est-ce que le + peut s'ouvrir pareil ? ») : « Partager mes dispos » ET « Nouveau rendez-vous » (le +)
-     grandissent depuis leur rond (zoom d'Apple) et y retournent en se fermant. Page pleine (plus de verre). */
+     grandissaient depuis leur rond (zoom d'Apple). 15/12 : « Partager mes dispos » se transforme sur place ; 24/12 : le « + » monte du bas (D484, plus bas). */
   const st = document.createElement("style"); st.id = "vitre-bas-css";
   st.textContent = `
 /* le rond du haut part en bas */
@@ -64,8 +64,17 @@ ${R}.v-fab{${plein}}
 /* 10/12 (Marie : « il faut que le rond reste en bas […] et elle peut réappuyer sur le rond au lieu d'appuyer sur la croix ») :
    page ouverte, le rond reste posé par-dessus, allumé (plein, couleur de l'appli) ; le retoucher referme la page */
 html.v9 body #E#E#E#E.md-ouverte>.md-bas{z-index:90!important;${plein}}
-html.v9 body #E#E.md-vitre .feuille{animation:none!important}
-html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition:none!important;pointer-events:none!important}
+/* 24/12 (D484, Marie : « quand j'appuie sur plus […] la manière dont elle s'ouvre, c'est vraiment pas joli », puis « 1, elle monte », pour Clientèle ET le Planning) :
+   « Nouvelle fiche » et « Nouveau rendez-vous » ne grandissent plus depuis le « + » (le cadre coupait les mots en deux et tout le formulaire gonflait
+   comme une image) : la fenêtre MONTE DU BAS d'un seul mouvement, avec le clavier, et redescend par le même chemin, comme dans l'Accueil (D449, même courbe).
+   vb-monte : ouverte par un « + » ; vb-pose : arrivée (plus aucun mouvement automatique, le pouce et le clavier ont la main) */
+${M}.vb-monte .feuille{animation:none!important}
+@media (prefers-reduced-motion:no-preference){
+${M}.vb-monte.fe .feuille{transition:transform .48s cubic-bezier(.32,.72,0,1)!important}
+${M}.vb-monte.vb-pose.fe .feuille{transition:none!important}
+${M}.vb-monte:not(.fe) .feuille{transform:translateY(105%)!important;transition:transform .4s cubic-bezier(.32,.72,0,1)!important}}
+@media (prefers-reduced-motion:reduce){${M}.vb-monte.fe .feuille{transition:none!important;animation:vbFondu .2s ease-out!important}}
+@keyframes vbFondu{from{filter:opacity(0)}}
 @media (prefers-reduced-motion:reduce){${R}:is(.md-bas,.jc-rond,.v-fab){transition:box-shadow .2s ease-out!important}${R}:is(.md-bas,.jc-rond,.v-fab):is(:active,.vb-appui){transform:none!important}${R}:is(.md-bas,.jc-rond,.v-fab) svg{scale:none!important;transition:none}html.v9 body #E#E#E#E>.jc-rond.d118-ret,html.v9 body #E#E#E#E.vb-fleche-cote>.jc-rond.d118-ret{animation:none}}`;
   document.head.appendChild(st);
 
@@ -86,7 +95,7 @@ html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition
 
   /* ---------- le rond touché : il gonfle tout de suite (comme les ronds du haut), et on se souvient de lui ---------- */
   const SOURCES = '#E>.md-bas,[data-md="ouvre"],[data-v9="dispos"],#E>.v-fab';
-  let src = null, t0 = 0, vitre = false, etaitOuverte = false, tDoigt = 0;
+  let src = null, t0 = 0, etaitOuverte = false, tDoigt = 0;
   E.addEventListener("pointerdown", e => {
     const b = e.target.closest && e.target.closest("#E>:is(.md-bas,.jc-rond,.v-fab)");
     if (b) { clearTimeout(b._vbT); b.classList.add("vb-appui"); const tA = Date.now();
@@ -97,46 +106,18 @@ html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition
     const s = e.target.closest && e.target.closest(SOURCES); if (s) { src = s; t0 = Date.now(); } }, true);
   E.addEventListener("click", e => { const s = e.target.closest && e.target.closest(SOURCES); if (s) { src = s; t0 = Date.now(); } }, true);
 
-  const doux = matchMedia("(prefers-reduced-motion: reduce)");
   const feuille = () => E.querySelector(".feuille");
   const estPage = f => !!(f && f.querySelector(".fc>.md.page"));
-  /* la forme du rond, vue depuis la page (l'appli peut être réduite sur ordinateur : on remet à l'échelle) */
-  const forme = f => {
-    const r = src.getBoundingClientRect(), p = f.getBoundingClientRect(), k = p.width / (f.offsetWidth || p.width) || 1;
-    const g = (r.left - p.left) / k, d = (p.right - r.right) / k, b = (p.bottom - r.bottom) / k;
-    /* 11/12 : le haut se compte depuis le BAS de la fenêtre (calc(100% − …)) : une fenêtre qui s'allonge vers le haut pendant qu'elle s'ouvre
-       (« Nouvelle fiche » : 640 → 822 px dans les 2 premières images) garde son rond de départ collé sur le « + », il ne saute plus vers le haut */
-    return `inset(calc(100% - ${b + r.height / k}px) ${d}px ${b}px ${g}px round ${r.width / k / 2}px)`; };
-  /* la page en entier, avec ses propres coins arrondis (la fenêtre du + a le haut arrondi) */
-  const PLEIN = f => { const s = getComputedStyle(f); return `inset(0px 0px 0px 0px round ${s.borderTopLeftRadius} ${s.borderTopRightRadius} ${s.borderBottomRightRadius} ${s.borderBottomLeftRadius})`; };
-  const RESSORT = "cubic-bezier(.32,.72,0,1)";   /* la courbe des fenêtres de l'iPhone : part vite, se pose sans rebond */
-  const arrete = f => { f.getAnimations().forEach(a => a.cancel()); const c = f.querySelector(".fc"); if (c) c.getAnimations().forEach(a => a.cancel()); };
-  const fin = () => { const f = feuille(); vitre = false; if (f) { f.style.transition = "none"; E.classList.remove("md-vitre"); void f.offsetWidth; arrete(f);
-      requestAnimationFrame(() => { f.style.transition = ""; }); } else E.classList.remove("md-vitre"); };
-
-  /* le milieu du rond, vu depuis l'intérieur de la page : c'est de là que le contenu grandit (B) */
-  const milieu = (f, c) => { const r = src.getBoundingClientRect(), p = c.getBoundingClientRect(), k = f.getBoundingClientRect().width / (f.offsetWidth || 1) || 1;
-    return `${(r.left + r.width / 2 - p.left) / k}px ${(r.top + r.height / 2 - p.top) / k}px`; };
-  function ouvre(f) {
-    vitre = true; arrete(f); E.classList.add("md-vitre");
-    const c = f.querySelector(".fc");
-    if (doux.matches || !src.isConnected || !src.getClientRects().length) {
-      f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" }); return; }
-    /* B · le zoom d'Apple : le cadre grandit depuis le rond, et le contenu grandit avec lui depuis le même point */
-    f.animate([{ clipPath: forme(f) }, { clipPath: PLEIN(f) }], { duration: 500, easing: RESSORT });
-    if (c) { c.style.transformOrigin = milieu(f, c);
-      c.animate([{ opacity: 0, transform: "scale(.35)" }, { opacity: 1, offset: .45 }, { opacity: 1, transform: "none" }], { duration: 500, easing: RESSORT }); }
-  }
-  function referme(f) {
-    arrete(f); const c = f.querySelector(".fc");
-    if (Date.now() - (E.__giFerme || 0) < 400) return fin();   /* 14/12 : fermée en la glissant à droite (gestes-iphone.js) : elle est déjà sortie, elle ne revient pas dans le rond */
-    if (doux.matches || !src || !src.isConnected || !src.getClientRects().length) {
-      const a = f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "ease-in", fill: "forwards" }); a.onfinish = fin; return; }
-    if (c) { c.style.transformOrigin = milieu(f, c);
-      c.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.35)" }], { duration: 380, easing: RESSORT, fill: "forwards" }); }
-    const a = f.animate([{ clipPath: PLEIN(f) }, { clipPath: forme(f) }], { duration: 420, easing: RESSORT, fill: "forwards" });
-    a.onfinish = fin;
-  }
+  /* « + » : prêt à monter dès que le doigt se pose (la fenêtre fermée ne change pas d'aspect), pour que le départ soit le bon dès la 1re image */
+  const plus = b => !!(b && b.matches(".v-fab")), ouverte = () => E.classList.contains("fe");
+  let tP = 0;
+  const pret = () => { if (ouverte()) return; clearTimeout(tP); E.classList.remove("vb-pose"); E.classList.add("vb-monte"); tP = setTimeout(() => { if (!ouverte()) oublie(); }, 1600); };
+  const oublie = () => { clearTimeout(tP); E.classList.remove("vb-monte", "vb-pose"); };
+  const bougeEncore = f => !!(f && f.getAnimations().some(a => a.playState !== "finished" && (a.transitionProperty === "transform" || a.animationName === "vbFondu")));
+  /* fini = quand elle ne bouge vraiment plus (pas une minuterie : un téléphone occupé peut prendre du retard) */
+  const attend = (ouv, fin) => { clearTimeout(tP); const v = () => { if (ouverte() !== ouv || !E.classList.contains("vb-monte")) return; if (bougeEncore(feuille())) { tP = setTimeout(v, 60); return; } fin(); }; tP = setTimeout(v, ouv ? 480 : 400); };
+  E.addEventListener("pointerdown", e => { if (plus(e.target.closest && e.target.closest("#E>.v-fab"))) pret(); }, true);
+  E.addEventListener("click", e => { if (plus(e.target.closest && e.target.closest("#E>.v-fab"))) pret(); }, true);
   /* page ouverte : retoucher le rond du bas la referme (même chemin que la croix), avant que mes-dispos.js ne la redessine */
   addEventListener("click", e => {
     if (!e.target.closest || !e.target.closest("#E>.md-bas")) return;
@@ -145,14 +126,15 @@ html.v9 body #E#E.md-vitre:not(.fe) .feuille{transform:none!important;transition
     if (!ouv || !E.classList.contains("md-ouverte")) return;
     e.preventDefault(); e.stopPropagation(); src = e.target.closest("#E>.md-bas");
     const x = E.querySelector(".feuille .fe-x"); if (x) x.click(); else if (typeof ferme === "function") ferme(); }, true);
-  /* parFab : la fenêtre a été ouverte par le « + » ; elle reste « ouverte » tant que la feuille est là (son contenu peut changer) */
-  let ouverte = false, parFab = false;
+  let etait = ouverte();
   new MutationObserver(() => {
-    const f = feuille(), fe = E.classList.contains("fe"), page = estPage(f);
+    const fe = ouverte(), page = estPage(feuille());
     if (E.classList.contains("md-ouverte") !== (fe && page)) E.classList.toggle("md-ouverte", fe && page);
-    const recent = !!(src && Date.now() - t0 < 1500), fab = recent && src.matches(".v-fab");
-    /* 15/12 nuit (D306) : « Partager mes dispos » ne grandit plus depuis son rond : c'est le Planning qui se transforme sur place, en fondu (mes-dispos.js) ; le « + » garde son zoom */
-    if (fe && !ouverte && (page || fab)) { ouverte = true; parFab = fab && !page; if (recent && !page) ouvre(f); }
-    else if (ouverte && (!fe || (!parFab && !page))) { ouverte = false; parFab = false; if (vitre && f) { if (!fe) referme(f); else fin(); } }
+    if (fe === etait) return; etait = fe;
+    if (!E.classList.contains("vb-monte")) return;
+    if (fe) { if (page || !(plus(src) && Date.now() - t0 < 1500)) oublie(); else attend(true, () => E.classList.add("vb-pose")); }
+    /* partie avec le pouce (vers le bas ou à droite) : elle est déjà sortie, rien à rejouer */
+    else if (window.__fermeDoigt || Date.now() - (E.__giFerme || 0) < 400) oublie();
+    else { E.classList.remove("vb-pose"); attend(false, oublie); }
   }).observe(E, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true });
 })();
