@@ -834,7 +834,7 @@
   /* 22/12 (D391) : le look qu'elle avait devant elle dans le défilé de « Mon site » : son site démarre habillé de ce look. Le design de chaque look
      (les mêmes clés que ses looks enregistrés : en-tête, fond, couleurs, écriture, charms et leurs places) est dans looks-grand/designs.json,
      fabriqué par outils/essais/looks-designs.py à partir du vrai Personnaliser. Rien ne bloque la création : fichier absent ou look inconnu = comme avant. */
-  const LOOK_D = "loginail-app2/looks-grand/designs.json?v=17"; let lookT = null;
+  const LOOK_D = "loginail-app2/looks-grand/designs.json?v=18"; let lookT = null;
   const lookTable = () => lookT || (lookT = fetch(LOOK_D).then(r => r.ok ? r.json() : null).catch(() => null).then(T => { lookTable.T = T; return T; }));
   function crLook(n) { CR.look = typeof n === "string" ? n : ""; if (CR.look) lookTable(); }
   async function crHabille(b) { if (!CR.look) return;
