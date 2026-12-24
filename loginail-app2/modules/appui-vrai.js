@@ -36,6 +36,8 @@
     if (e.isPrimary === false || e.button > 0 || !e.target || e.target.nodeType !== 1) return;
     styles();
     const l = chemin(e.target), p = P = { l, x: e.clientX, y: e.clientY, id: e.pointerId, t: 0, t0: 0 };
+    /* l'écran se redessine pendant l'appui : le bouton n'est plus là, son « doigt levé » n'arrive qu'à lui ; on l'écoute donc aussi sur lui */
+    const sur = () => setTimeout(() => { if (P === p) P = null; clearTimeout(p.t); eteint(p); }, 250); ["touchend", "touchcancel", "pointerup", "pointercancel"].forEach(t => e.target.addEventListener(t, sur, { once: true, passive: true }));
     if (e.pointerType === "mouse" || (e.target.closest(TOUT_DE_SUITE)) || !dansCeQuiDefile(l)) return allume(p);
     if (l.some(n => Date.now() - (defile.get(n) || 0) < ELAN)) { P = null; return; }   /* la page file encore : ce doigt l'arrête, il n'appuie pas */
     p.t = setTimeout(() => { if (P === p) allume(p); }, ATTENTE);
