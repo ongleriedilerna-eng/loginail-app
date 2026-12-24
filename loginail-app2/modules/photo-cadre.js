@@ -6,12 +6,13 @@
    · « Changer de photo » = les photos de son iPhone ; « Enlever » = une question ;
    · « Annuler » = rien ne change ; « C'est bon » = la photo recadrée part sur son site.
    La photo d'origine et le cadrage sont gardés : elle peut revenir plus tard et dé-zoomer.
-   PHOTO_CADRE.ouvre({ src, forme: "rond" | "salon" | "carre", cadrage, titre, neuve }) → Promise :
+   PHOTO_CADRE.ouvre({ src, forme: "rond" | "salon" | "carre" | "haut", cadrage, titre, neuve, nette }) → Promise :
      { url, orig, cadrage } (C'est bon) · { enleve: true } (Enlever) · null (Annuler) */
 (() => {
   const D = document;
   const FORMES = { rond: { w: 1, h: 1, sortie: [600, 600] }, salon: { w: 4, h: 5, sortie: [880, 1100] },
-    carre: { w: 1, h: 1, sortie: [1000, 1000], source: 1800, poids: 330000 } };   /* 24/12 : les photos d'une option ou d'une prestation, carrées comme sur son site */
+    carre: { w: 1, h: 1, sortie: [1000, 1000], source: 1800, poids: 330000 },
+    haut: { w: 4, h: 5, sortie: [1200, 1500], source: 2200, poids: 700000 } };   /* 24/12 : la photo du haut de son site, pendant la création */   /* 24/12 : les photos d'une option ou d'une prestation, carrées comme sur son site */
   const CSS = `
 #pcEdit{position:fixed;inset:0;z-index:2147483000;background:#121722;color:#fff;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .2s ease;font-family:Jost,sans-serif;-webkit-user-select:none;user-select:none}
 #pcEdit.ouvert{opacity:1;pointer-events:auto}
@@ -133,6 +134,9 @@
     if (!(await met(o.src, o.neuve ? null : o.cadrage))) return null;
     ed.classList.add("ouvert"); ed.setAttribute("aria-hidden", "false"); aide.classList.remove("cache");
     placeCadre(); dessine();
+    /* nette : la même photo en plus grand, prête un peu après ; elle prend la place sans rien bouger (le cadrage est en proportions) */
+    if (o.nette) { const b = br; Promise.resolve(o.nette()).then(u => u && charge(u).then(im => { if (!im || br !== b || !fin || im.naturalWidth <= b.w) return;
+      image = im; b.src = u; b.w = im.naturalWidth; b.h = im.naturalHeight; img.src = u; })).catch(() => {}); }
     return new Promise(ok => { fin = ok; }); };
   const ferme = r => { ed.classList.remove("ouvert"); ed.setAttribute("aria-hidden", "true"); conf.classList.remove("ouvert"); cancelAnimationFrame(ressort);
     const f = fin; fin = null; if (f) f(r); };
