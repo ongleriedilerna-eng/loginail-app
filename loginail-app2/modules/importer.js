@@ -250,29 +250,54 @@
     e.stopPropagation(); e.preventDefault();
     if (b.disabled) return;
     const z = E.querySelector("#s5-liste");
-    ajoute(z.value, b, () => { try { localStorage.removeItem(BROUILLON); } catch (x) {} z.value = ""; });
+    ajoute(z.value, b, () => { try { localStorage.removeItem(BROUILLON); } catch (x) {} });
   }, true);
 
-  /* l'envoi, commun à la liste écrite d'un bloc (fichier, copier-coller) et aux lignes « Écrire mes clientes » */
-  async function ajoute(texte, b, vide) {
-    const avant = b.textContent;
-    b.disabled = true; b.textContent = "Un instant…";
-    const rate = x => { if (x) console.error(x); b.disabled = false; b.textContent = avant; dit("Oups, ça n’a pas marché. Réessaie."); };
+  /* l'envoi, commun à la liste écrite d'un bloc (fichier, copier-coller) et aux lignes « Écrire mes clientes ».
+     24/12 (Marie : « il y a marqué écrire mes clientes […] de nouveau prénom, nom […] il n'y avait plus les clientes que j'avais notées ») :
+     - ce qu'elle a écrit reste affiché jusqu'à ce que la fenêtre se ferme (avant : les lignes se vidaient pendant « Un instant… ») ;
+     - une fois enregistrées, la fenêtre se ferme tout de suite : la liste relue juste avant suffit, plus de deuxième lecture qui pouvait rater
+       et laisser une page vide avec « Ça n'a pas marché » alors que c'était enregistré ;
+     - revenue en arrière pendant l'envoi : rien ne se ferme ni ne s'ouvre à sa place, la page derrière se met à jour.
+     Rend « true » quand c'est enregistré. */
+  let ENVOI = false;
+  async function ajoute(texte, b, oublie) {
+    if (ENVOI) return false;
+    const avant = b.textContent, la = () => b.isConnected && E.classList.contains("fe");
+    ENVOI = true; b.disabled = true; b.textContent = "Un instant…";
+    const remet = mot => { b.disabled = false; b.textContent = avant; dit(mot); return false; };
     try {
-      const r = prepare(texte, await toutes()), n = r.ajouts.length;
-      if (!n && !r.verif.length) { b.disabled = false; b.textContent = avant; return dit("Ces clientes sont déjà dans ta liste"); }
-      if (n) {
-        const { error } = await sb.from("clientes").insert(r.ajouts);   /* en un seul envoi : tout ou rien */
-        if (error) return rate(error);
-        vide(); lues = new Map();
-        S.clientes = await toutes();
+      const eues = await toutes(), r = prepare(texte, eues), n = r.ajouts.length;
+      if (!n && !r.verif.length) {
+        /* un premier essai les avait enregistrées sans que la réponse revienne (internet coupé) : c'est fini, on le dit et on ferme */
+        if (!prepare(texte, S.clientes || []).ajouts.length) return remet("Ces clientes sont déjà dans ta liste");
+        S.clientes = eues; oublie(); if (la()) ferme(); rendu(); if (window.__ppGuide) window.__ppGuide.maj();
+        dit("Elles sont bien dans ta liste ✓"); return true;
       }
-      const titre = n ? `${pluriel(n, "fiche")} ajoutée${n > 1 ? "s" : ""}` : "Aucune fiche ajoutée";
-      if (!r.verif.length && !r.deja) { ferme(); rendu(); return dit(titre + " ✓"); }
-      rendu(); dit(n ? titre + " ✓" : titre);
-      const sous = [r.deja && `${r.deja} déjà là ou en double`, r.verif.length && `${r.verif.length} à vérifier`].filter(Boolean).join(" · ");
-      ouvre(`<h3>${titre}</h3><div class="sous">${sous}</div><ul class="imp-liste">${liste(r.verif)}</ul><button class="btn" data-a="fermer" style="margin-top:14px">C’est noté</button>`);
-    } catch (x) { rate(x); }
+      if (n) {
+        const { data, error } = await sb.from("clientes").insert(r.ajouts).select();   /* en un seul envoi : tout ou rien */
+        if (error) throw error;
+        oublie(); lues = new Map();
+        const vraies = eues.filter(c => !c.exemple);   /* les clientes d'exemple partent dès la première vraie */
+        S.clientes = vraies.concat(data || []).sort((x, y) => String(x.prenom || "").localeCompare(String(y.prenom || ""), "fr"));
+        /* très longue liste : le serveur n'en rend que 1 000 à la fois, on relit tout (raté = la liste viendra à la prochaine ouverture) */
+        if ((data || []).length !== n) try { S.clientes = await toutes(); } catch (x) { console.error(x); }
+      }
+      const titre = n ? `${pluriel(n, "fiche")} ajoutée${n > 1 ? "s" : ""}` : "Aucune fiche ajoutée", ouverte = la(), resume = ouverte && (r.verif.length || r.deja);
+      if (ouverte && !resume) ferme();
+      rendu();
+      if (resume) {
+        const sous = [r.deja && `${r.deja} déjà là ou en double`, r.verif.length && `${r.verif.length} à vérifier`].filter(Boolean).join(" · ");
+        /* 24/12, le vrai bug de Marie : la flèche ‹ de ce résumé ramenait à « Écrire mes clientes », vide et bloquée sur « Un instant… ».
+           Enregistrées = cette page est finie, le résumé la remplace (la croix ou « C'est noté »). Rien d'ajouté = ‹ la ramène à ses lignes, à corriger. */
+        if (n) { if (window.__rfOublie) window.__rfOublie(); } else { b.disabled = false; b.textContent = avant; }
+        ouvre(`<h3>${titre}</h3><div class="sous">${sous}</div><ul class="imp-liste">${liste(r.verif)}</ul><button class="btn" data-a="fermer" style="margin-top:14px">C’est noté</button>`);
+      }
+      if (window.__ppGuide) window.__ppGuide.maj();
+      dit(n ? titre + " ✓" : titre);
+      return !!n;
+    } catch (x) { console.error(x); return remet("Oups, ça n’a pas marché. Réessaie."); }
+    finally { ENVOI = false; }
   }
 
   /* =====================================================================
@@ -303,6 +328,7 @@ html body #E .im-l input+input{box-shadow:inset .5px 0 0 var(--n9-trait,rgba(31,
 html body #E .im-l input[data-k="t"]{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 html body #E .im-l input::placeholder{color:#A9B2C0;-webkit-text-fill-color:#A9B2C0;opacity:1}
 html body #E .im-l input:focus{background:var(--n9-past,#E6F1FB)}
+html body #E .im-main.im-envoi .im-tab{opacity:.55;pointer-events:none;transition:opacity .2s ease-out}
 html body #E .im-l.im-neuve{animation:im-neuve .22s cubic-bezier(.2,.9,.3,1)}
 @keyframes im-neuve{from{opacity:0;transform:translateY(-6px)}}
 html body #E .im-main .imp-bilan{margin:10px 20px 0}
@@ -323,12 +349,13 @@ html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 1
     const tel = r.t ? numero(r.t) : null;
     return ecrit({ prenom: maj(r.p), nom: maj(r.n) || null, telephone: tel, illisible: !!r.t && !tel });
   }).join("\n");
-  const garde = () => { try { const L = lignesM().map(valeurs).filter(r => !vide(r)); L.length ? localStorage.setItem(MAIN, JSON.stringify(L)) : localStorage.removeItem(MAIN); } catch (x) {} };
+  const garde = () => { if (zoneM() && zoneM().classList.contains("im-envoi")) return; try { const L = lignesM().map(valeurs).filter(r => !vide(r)); L.length ? localStorage.setItem(MAIN, JSON.stringify(L)) : localStorage.removeItem(MAIN); } catch (x) {} };
   const relit = () => { try { return JSON.parse(localStorage.getItem(MAIN) || "[]").filter(r => r && typeof r === "object"); } catch (x) { return []; } };
 
   /* toujours une ligne vide en bas, et le bouton qui compte */
   function compteM() {
     const z = zoneM(); if (!z) return;
+    if (z.classList.contains("im-envoi")) { z.classList.remove("im-ecrit"); return caleM(false); }   /* pendant l'envoi : ses lignes restent, rien ne se recompte */
     const L = lignesM(), der = L[L.length - 1];
     if (!der || !vide(valeurs(der))) { z.querySelector(".im-tab").insertAdjacentHTML("beforeend", ligneM()); const n = z.querySelector(".im-l:last-child"); if (der) n.classList.add("im-neuve"); }
     const b = z.querySelector(".im-ok"), texte = texteM(), r = prepare(texte, S.clientes || []), n = r.ajouts.length;
@@ -431,8 +458,10 @@ html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 1
     const doute = lignesM().map(valeurs).some(r => !vide(r) && (!r.p || (r.t && !numero(r.t))));
     if (ecrit && doute) { compteM(); const d = zoneM().querySelector(".imp-bilan details"); if (d) d.open = true; b.dataset.t = Date.now(); return; }
     if (Date.now() - (b.dataset.t || 0) < 450) return;   /* deux touchers trop rapides n'ajoutent rien */
-    b.dataset.envoi = "1";
-    ajoute(texteM(), b, () => { try { localStorage.removeItem(MAIN); } catch (x) {} const z = zoneM(); if (z) { z.querySelector(".im-tab").innerHTML = ""; compteM(); } })
-      .then(() => { delete b.dataset.envoi; if (b.isConnected && zoneM()) compteM(); });
+    if (ENVOI) return dit("Un instant, je les enregistre");   /* elle est sortie puis revenue pendant l'envoi */
+    const z = zoneM(), texte = texteM(); garde(); z.classList.add("im-envoi"); b.dataset.envoi = "1";
+    ajoute(texte, b, () => { try { localStorage.removeItem(MAIN); } catch (x) {} })
+      .then(ok => { if (ok) { const v = zoneM(); if (v && v !== z && E.classList.contains("fe")) { if (texteM() === texte) ferme(); else { compteM(); garde(); } } return; }   /* rouverte entre-temps : les mêmes lignes sont enregistrées, on ferme ; une de plus, elle reste et le bouton ne compte qu'elle */
+        delete b.dataset.envoi; z.classList.remove("im-envoi"); if (b.isConnected && zoneM() === z) compteM(); });
   }, true);
 })();
