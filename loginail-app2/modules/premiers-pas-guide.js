@@ -7,7 +7,7 @@
      « La tienne » EN HAUT : elle l'écrit, elle arrive cochée et le curseur passe dans son prix (Marie : « une autre, tu l'as mise en bas »).
      Rien n'est perdu entre deux (cochées, prix, durées). Pas de « semi-permanent pieds » (Marie : « des fois c'est pas ça »).
    - 19/12 soir (Marie : « il faut aussi l'étape des horaires », « elle va dans Réglages pour ses autres réglages ») : 2 · Tes horaires
-     (les jours d'un toucher, De … à …, « Je ferme le midi » ; dans le même brouillon que Mon site › Horaires) ; à la fin, « Voir mes réglages ».
+     (les jours d'un toucher, De … à …, « Je ferme le midi » ; dans le même brouillon que Mon site › Horaires) ; à la fin, « Retour » (24/12, Marie : « elle va pas cliquer dessus direct » ; avant : « Voir mes réglages »).
    - 2 · Tes clientes : la même fenêtre que Clientèle (contacts / fichier / à la main), egal-clientes.js.
    - 3 · Tes rendez-vous : « Les écrire » (une ligne par rendez-vous : Cliente | Jour | Heure) ou « Les dicter » (rdv-dicte.js).
      Les écrire : sous la case touchée, les propositions (ses clientes dès 2 lettres, les jours, les heures) ; un toucher = rempli + case d'après.
@@ -229,7 +229,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   let G = null;   /* { z, n } */
   const sig = i => JSON.stringify([liste(i), fait(i)]);
   function page(i) {
-    if (i === FIN) return `<div class="ppg-p fin" data-i="${FIN}"><div class="ppg-c"><div class="ppg-ico">${SV(IC.coche, 38, 2.2)}</div><h2>À toi de jouer, patronne.</h2><p>On te laisse gérer ton salon.<span class="ppg-ligne">Rappels, fidélité, caisse : le reste se règle dans <b>Réglages</b>, quand tu veux.</span></p>${window.__stripeQuoi ? __stripeQuoi.lien("Les acomptes, comment ça marche ?") : ""}</div><div class="ppg-b"><button class="ppg-g" data-ppg="fini">C’est parti</button><button class="ppg-2" data-ppg="reglages">Voir mes réglages</button></div></div>`;
+    if (i === FIN) return `<div class="ppg-p fin" data-i="${FIN}"><div class="ppg-c"><div class="ppg-ico">${SV(IC.coche, 38, 2.2)}</div><h2>À toi de jouer, patronne.</h2><p>On te laisse gérer ton salon.<span class="ppg-ligne">Rappels, fidélité, caisse : le reste se règle dans <b>Réglages</b>, quand tu veux.</span></p>${window.__stripeQuoi ? __stripeQuoi.lien("Les acomptes, comment ça marche ?") : ""}</div><div class="ppg-b"><button class="ppg-g" data-ppg="fini">C’est parti</button><button class="ppg-2" data-ppg="retour">Retour</button></div></div>`;
     const e = ETAPES[i], L = liste(i), ok = fait(i) && (L.length || e.k === "pr");
     /* 21/12 (D384, Marie : « on a l'impression qu'on n'est plus là ») : pas encore fait = on lui parle (voix, dit) ; elle vient d'ajouter = on lui répond (bravo) ; passé sans rien = le titre simple */
     const [T1, T2] = ok && L.length && e.bravo ? (e.une && vraiesCli().length === 1 ? e.une : e.bravo) : ok || (fait(i) && e.pas) ? [e.titre, e.phrase] : [e.voix || e.titre, e.dit || e.phrase];
@@ -246,8 +246,10 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     G.z.querySelector(".ppg-tard").style.visibility = G.n === FIN ? "hidden" : ""; }
   function dessine(i, sens) {
     const P = G.z.querySelector(".ppg-pages"), vieux = P.querySelector(".ppg-p:not(.avant)"); G.n = i;
-    P.insertAdjacentHTML("beforeend", page(i)); const nv = P.lastElementChild;
-    if (vieux && sens && !RM()) { nv.classList.add("apres"); void nv.offsetWidth; nv.classList.remove("apres"); vieux.classList.add("avant"); setTimeout(() => vieux.remove(), 460); }
+    const recule = sens < 0;   /* « Retour » : la page d'avant revient de la gauche, celle-ci repart à droite, d'où elle est venue ; la nouvelle est toujours la 1re que les autres trouvent */
+    P.insertAdjacentHTML(recule ? "afterbegin" : "beforeend", page(i)); const nv = recule ? P.firstElementChild : P.lastElementChild;
+    if (vieux && recule && !RM()) { nv.classList.add("avant"); void nv.offsetWidth; nv.classList.remove("avant"); vieux.classList.add("apres"); setTimeout(() => vieux.remove(), 460); }
+    else if (vieux && sens && !RM()) { nv.classList.add("apres"); void nv.offsetWidth; nv.classList.remove("apres"); vieux.classList.add("avant"); setTimeout(() => vieux.remove(), 460); }
     else if (vieux) vieux.remove();
     barre();
   }
@@ -263,7 +265,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     requestAnimationFrame(() => requestAnimationFrame(() => z.classList.add("on")));
   }
   /* 24/12 (Marie : « À toi de jouer, patronne […] au lieu de me mettre dans accueil, ça m'a mis dans planning ») : « Sur mon planning » met le Planning
-     derrière le guide (ecrire-planning.js) ; en partant, on arrive donc toujours sur l'Accueil, en haut (ou là où elle l'a demandé : Réglages). */
+     derrière le guide (ecrire-planning.js) ; en partant, on arrive donc toujours sur l'Accueil, en haut (ou là où on le demande). */
   function fermeGuide(fini, ou) {
     if (!G) return; const z = G.z; G = null; S.onglet = ou || "acc"; z.classList.remove("on"); document.documentElement.classList.remove("ppg-on");
     if (fini && PP()) PP().fini(); else PP() && PP().note("tard");
@@ -568,7 +570,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     const a = b.dataset.ppg;
     if (a === "tard") fermeGuide(false);
     else if (a === "fini") fermeGuide(true);
-    else if (a === "reglages") fermeGuide(true, "re");
+    else if (a === "retour") dessine(FIN - 1, -1);   /* l'étape des rendez-vous : elle peut en ajouter, ou « Continuer » */
     else if (a === "hor-ok") enrHor();
     else if (a === "suite") suite();
     else if (a === "pas") { PP() && PP().note(ETAPES[G.n].pas); suite(); }
