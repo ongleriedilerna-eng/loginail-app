@@ -149,8 +149,7 @@
   /* A-35 : les chiffres (à la capture : sinon la carte, autour, ouvre le rendez-vous de la cliente) */
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest('#E .v-chiffres[data-facc="jour"]'); if (!b) return;
-    e.stopPropagation(); const d = new Date(b.dataset.d), L = lundiDe(d); S.jour = d; S.onglet = "ag";
-    if (+L !== +S.lundi) { S.lundi = L; chargeSemaine().then(() => rendu()).catch(console.warn); } rendu();
+    e.stopPropagation(); window.__agOuvre(b.dataset.d);
   }, true);
   /* A-05 (la ligne enlevée fait baisser le chiffre de « À faire ») : modules/glisse-supprimer.js (22/12) */
 
