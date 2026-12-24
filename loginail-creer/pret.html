@@ -2020,7 +2020,7 @@ function savoirListe(t){
   if(A.animaux===true)l.push(["Animaux bienvenus"]);
   /* 09/12 (Marie) : ce qu'elle écrit en plus dans l'appli (Mon site › Bon à savoir) */
   if(typeof BR!=="undefined"&&BR&&Array.isArray(BR.savoirPlus))BR.savoirPlus.forEach(x=>{x=String(x||"").trim().replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);if(x)l.push([x])});
-  return l.slice(0,10);/* 09/12 (Marie) : 10 lignes au plus */
+  return l;/* 24/12 (Marie) : plus de limite ici ; au-delà de 12, la page se plie (designs-site.js, « Voir les X autres ») */
 }
 const auj=(new Date().getDay()+6)%7;
 const itin=`https://www.google.com/maps/dir/?api=1&destination=${D.gps}`;
@@ -3063,6 +3063,6 @@ document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){
 </script>
 <script src="vernis-photo-site.js?v=vp0512"></script>
 <script src="carte-cadeau-site.js?v=enligne2012"></script>
-<script src="designs-site.js?v=dz1712d"></script><!-- 12/12 (D264-D266, D271) : l'aperçu de Mon site montre les mêmes designs que le vrai site -->
+<script src="designs-site.js?v=savoir2412"></script><!-- 12/12 (D264-D266, D271) : l'aperçu de Mon site montre les mêmes designs que le vrai site -->
 </body>
 </html>
