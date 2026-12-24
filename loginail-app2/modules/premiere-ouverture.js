@@ -713,7 +713,7 @@
     q.innerHTML = h; if (q.dataset.k !== e.k) { q.dataset.k = e.k; crHaut(q); } q.classList.remove("cr-in"); void q.offsetWidth; q.classList.add("cr-in");
     crApercu(AP[e.k]); if (e.k === "savoir") savCale();
     const f = $("#cr-f", E); if (f) f.onchange = crPhoto; const fm = $("#cr-fm", E); if (fm) fm.onchange = crPoses;
-    const v = $("#cr-v", E) || $("#po-sa", E) || $("#cr-tel", E); if (v && !matchMedia("(hover:none)").matches) setTimeout(() => v.focus(), 60); }
+    const v = $("#cr-gv", E) || $("#cr-v", E) || $("#po-sa", E) || $("#cr-tel", E); if (v && !matchMedia("(hover:none)").matches) setTimeout(() => v.focus(), 60); }
   /* 23/12 : elle touche le carré de son nom = elle écrit */
   E.addEventListener("click", ev => { if (PO.ecran === "salon" && CR.b && ETS[CR.i].k === "nom" && ev.target.closest(".cr-mo")) { const v = $("#cr-v", E); if (v) v.focus({ preventScroll: true }); } });
   /* ce qu'elle tape s'écrit tout de suite sur son site */
