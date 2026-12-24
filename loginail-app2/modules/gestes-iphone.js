@@ -139,6 +139,9 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     const W = largeur(), x = B.x, va = v;
     B = null; document.documentElement.classList.remove("gi-tenu");
     const part = x > W * 0.35 || (va > 500 && x > 8);   /* loin, ou un geste rapide */
+    /* 24/12 (Marie : « quand je ferme Nouveau rendez-vous, le clavier il suit pas, il suit plus tard ») :
+       le clavier part en même temps que la fenêtre, pas une fois qu'elle est sortie */
+    if (part) { const { f } = pieces(); if (f) { const a = document.activeElement; if (a && a !== document.body && (f.contains(a) || (a.tabIndex === -1 && /^(INPUT|TEXTAREA)$/.test(a.tagName) && E.contains(a))) && a.blur) a.blur();   /* ou la case cachée qui tient le clavier pendant qu'elle arrive (nouveau-rdv.js, poseCurseur) */ } }
     if (RT && part && !RT.reste && doux.matches) return revenue();
     if (RT && part && !RT.reste) { R = ressort(x, W + 24, Math.max(va, 600), { amorti: 1, reponse: 0.3 }, x => { pose(x); if (x >= W && R) { R.stop(); R = null; revenue(); } }, () => { if (R) { R = null; revenue(); } }); return; }   /* 23/12 : sortie de l'écran = la liste est là tout de suite, on peut la toucher */
     if (RT) {   /* pas assez loin : elle revient ; ou elle a écrit quelque chose : elle revient et la question se pose */
@@ -164,6 +167,15 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     }
   }
   const dansFeuille = t => t && t.closest && t.closest(".feuille") && E.contains(t);
+  /* 24/12 (Marie : « quand je glisse le pouce de gauche à droite pour voir les prochains rendez-vous, des fois, sans faire exprès, ça me ferme la page ») :
+     une rangée qui défile de côté (les rendez-vous de la fiche, les photos, les raccourcis de dates…) garde son glissé, même quand le pouce part du bord
+     de l'écran. petite = une rangée dans la fenêtre ; sinon c'est une page entière qu'on tourne (là, sur la 1re page, le bord fait toujours « retour »).
+     Sert aussi à feuille-pouce.js. null = le pouce n'est pas sur une rangée qui défile. */
+  window.__rangeeDeCote = t => {
+    const f = t && t.closest && t.closest(".feuille"); if (!f) return null;
+    for (let n = t; n && n !== f; n = n.parentElement)
+      if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return { petite: n.offsetHeight < f.clientHeight * .5, avancee: n.scrollLeft > 1 };
+    return null; };
   function debutBord(x, y, cible, e) {
     if (!E.classList.contains("fe") || !dansFeuille(cible)) return false;
     const z = zoomDe(), gx = (x - E.getBoundingClientRect().left) / z;
@@ -176,6 +188,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     if (cible.closest(".nr-bande, .nr-pg, .urs-bas, .urs-page")) return false;   /* 18/12 : le petit planning de l'heure aussi (périodes d'à côté) ; 20/12 : le rond « Tous les mois / Tous les 3 mois » de la déclaration URSSAF et sa page qu'on tourne au pouce */
     /* 14/12 : la page « Partager mes dispos » se referme en glissant à droite de partout, pas seulement depuis le bord (mes-dispos.js dit où) */
     if (gx > BORD && !(window.__mdGlisseFerme && window.__mdGlisseFerme(cible)) && !(window.__rfPartout && window.__rfPartout(cible))) return false;
+    const rg = window.__rangeeDeCote(cible); if (rg && (rg.petite || rg.avancee)) return false;   /* 24/12 : elle fait défiler ses rendez-vous, pas « retour » */
     B = { x0: x, y0: y, base: 0, x: 0, on: false, h: [] }; return false;
   }
   function bougeBord(x, y, e) {
