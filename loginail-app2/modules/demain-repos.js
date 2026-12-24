@@ -1,5 +1,6 @@
 /* ===== 24/12 (Marie : « si on est jeudi et que vendredi je bosse pas, ne me mets pas la journée de samedi, trouve un truc pour quand je bosse pas ») =====
    Accueil du soir : demain est un jour de repos → plus JAMAIS la journée d'après à sa place. La carte « Demain » montre le soleil qui se repose, « Pas de cliente demain ».
+   Deux dessins (Marie : « Les deux ») : UN jour = la grasse matinée (couette et masque de nuit) ; plusieurs jours, week-end, vacances = les lunettes de soleil.
    · repos = aucune cliente demain ET (jour fermé dans ses horaires, ou journée fermée / bloquée : férié, vacances, jour off). Une cliente ce jour-là = la carte « Demain » normale (demain-soleil.js).
    · un jour ouvert mais encore vide n'est pas un repos : rien ne change.
    · plusieurs jours de suite : « C'est le week-end », « 3 jours de repos », « En vacances », avec le jour où elle reprend.
@@ -24,8 +25,8 @@
     return H.length && !hj ? "" : null;
   }
 
-  const F = { };   /* les deux dessins */
-  /* A : sous la couette, masque de nuit */
+  const F = {};
+  /* un jour : sous la couette, masque de nuit */
   F.dodo = () => `<svg class="dr-svg" viewBox="0 0 320 150" aria-hidden="true"><defs><radialGradient id="drA" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#fff"/><stop offset="1" class="dr-ombre"/></radialGradient></defs>
     <circle class="dr-halo" cx="160" cy="88" r="104"/><circle class="dr-halo" cx="160" cy="88" r="82"/>
     <rect class="dr-oreiller" x="58" y="50" width="204" height="120" rx="42"/>
@@ -36,7 +37,7 @@
         <path class="dr-cils" d="M125 82q11 9 22 0M127.5 85.500l-3.5 4M136 87.500v5M144.5 85.500l3.5 4M173 82q11 9 22 0M175.5 85.500l-3.5 4M184 87.500v5M192.5 85.500l3.5 4"/></g></g>
     <path class="dr-couette" d="M-6 152C50 128 104 122 160 122s110 6 166 30v24H-6Z"/><path class="dr-pli" d="M70 135q-6 14-4 34M160 128v40M250 135q6 14 4 34"/>
     <path class="dr-rabat" d="M-6 138C50 113 104 107 160 107s110 6 166 31v20C270 133 216 127 160 127S50 133-6 158Z"/></svg>`;
-  /* B : lunettes de soleil */
+  /* plusieurs jours, week-end, vacances : lunettes de soleil */
   F.lunettes = () => `<svg class="dr-svg" viewBox="0 0 320 190" aria-hidden="true"><defs><radialGradient id="drB" cx=".36" cy=".26" r=".88"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#fff"/><stop offset="1" class="dr-ombre"/></radialGradient><clipPath id="drV"><path d="M178 92h50c3 24-6 40-25 40s-28-16-25-40ZM242 92h50c3 24-6 40-25 40s-28-16-25-40Z"/></clipPath></defs>
     <circle class="dr-halo" cx="235" cy="116" r="134"/><circle class="dr-halo" cx="235" cy="116" r="108"/>
     <g class="dr-tete"><circle cx="235" cy="116" r="82" fill="url(#drB)"/>
@@ -50,12 +51,11 @@
     let n = 1, vac = /^vacances/i.test(pq); while (n < 90) { const q = repos(plusJours(m, n + 1), T, A); if (q === null) break; vac = vac || /^vacances/i.test(q); n++; }
     const rep = n < 90 ? plusJours(m, n + 1) : null, L = rep ? A.duJour(T, rep) : [], loin = n > 5;
     const jr = rep ? loin ? `le ${rep.getDate() === 1 ? "1er" : rep.getDate()}${NB}${MOIS[rep.getMonth()]}` : JL[rep.getDay()] : "";
-    const V = window.__REPOS === "lunettes" ? "lunettes" : "dodo";
-    const forma = /^formation/i.test(pq);
-    const gros = forma ? "En formation" : vac && n > 1 || n > 4 ? "En vacances" : n === 2 && d1.getDay() === 6 ? (V === "dodo" ? "C’est le week-end" : "Week-end") : n > 1 ? `${n}${NB}jours de repos` : V === "dodo" ? "Grasse matinée" : "Journée off";
+    const forma = /^formation/i.test(pq), V = n > 1 || forma ? "lunettes" : "dodo";   /* Marie : « Les deux » ; en formation, il ne dort pas */
+    const gros = forma ? "En formation" : vac && n > 1 || n > 4 ? "En vacances" : n === 2 && d1.getDay() === 6 ? "Week-end" : n > 1 ? `${n}${NB}jours de repos` : "Grasse matinée";
     const sous = n > 1 ? rep ? `Pas de cliente avant ${jr}` : "Pas de cliente" : /^férié/i.test(pq) ? "C’est férié, pas de cliente" : "Pas de cliente demain";
-    const r1 = !rep ? "Profite bien" : V === "lunettes" || loin ? `Retour ${jr}` : `Tu reprends ${jr}`, r2 = !rep ? "Rien de prévu pour l’instant" : L.length ? `Première cliente à ${h(new Date(L[0].debut))}` : "Personne pour l’instant";
-    const li = t => V === "lunettes" ? esc(t).replace(/^(Journée|En|Retour le|Retour|Profite|\d+\u00a0jours) /, "$1<br>") : esc(t);   /* B : la coupure est choisie, jamais « Week- / end » */
+    const r1 = !rep ? "Profite bien" : V === "lunettes" ? `Retour ${jr}` : `Tu reprends ${jr}`, r2 = !rep ? "Rien de prévu pour l’instant" : L.length ? `Première cliente à ${h(new Date(L[0].debut))}` : "Personne pour l’instant";
+    const li = t => V === "lunettes" ? esc(t).replace(/^(En|Retour le|Retour|Profite|\d+\u00a0jours) /, "$1<br>") : esc(t);   /* lunettes : la coupure est choisie, jamais « Week- / end » */
     return sec("Demain", `${JL[d1.getDay()]} ${d1.getDate()}`) + `<div class="ap-carte ap-tap ap-repos dr-${V}${DEP.fait || doux() ? "" : " dr-eveil dr-avant"}" data-ap-repos role="button" tabindex="0" aria-label="Demain : ${esc(gros)}. ${esc(sous)}. ${esc(r1)}, ${esc(r2)}.">
       <div class="dr-tx"><div class="dr-t1"><b>${li(gros)}</b><p>${esc(sous)}</p></div><div class="dr-t2"><b>${li(r1)}</b><p>${esc(r2)}</p></div></div>${F[V]()}</div>`;
   };
@@ -90,13 +90,13 @@ ${A} .dr-masque{fill:var(--n9-nuit)}${A} .dr-lien{fill:none;stroke:var(--n9-nuit
 ${A} .dr-cils{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}${A} .dr-reflet{fill:#fff;opacity:.3}
 /* endormi ou derrière ses lunettes : les cils ne dépassent pas */
 ${A} .dr-yeux{opacity:0;transition:opacity .15s ease-out .3s}${A}.dr-eveil .dr-yeux{opacity:1;transition-delay:0s}
-/* A */
+/* un jour */
 ${A}.dr-dodo .dr-tx{text-align:center;padding:22px 18px 4px}
 ${A} .dr-oreiller{fill:#fff;opacity:.8}
 ${A} .dr-couette{fill:color-mix(in srgb,var(--n9-ciel) 80%,var(--n9-bleu))}${A} .dr-pli{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:5 7;opacity:.75}${A} .dr-rabat{fill:#fff;filter:drop-shadow(0 3px 5px rgba(28,43,75,.12))}
 ${A}.dr-dodo .dr-tete{transform:translateY(4px)}${A}.dr-dodo.dr-eveil .dr-tete{transform:translateY(-6px)}
 ${A}.dr-dodo.dr-eveil .dr-objet{transform:translateY(-45px)}
-/* B */
+/* plusieurs jours */
 
 ${A}.dr-lunettes .dr-tx{position:absolute;left:18px;top:0;bottom:0;width:41%;align-items:center}
 ${A}.dr-lunettes .dr-tx b{font-size:26px;line-height:1.06}
