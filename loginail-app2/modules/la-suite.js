@@ -5,7 +5,8 @@
    1 · En haut de son Accueil, UNE seule carte à la fois, celle de la prochaine chose (même forme que « Tes premiers pas », premiers-pas.js) :
        - « Tes premiers pas » (premiers-pas.js), tant qu'elle les a commencés et pas finis ;
        - « On reste dans le coin. » / « Faire le tour » : le tour de l'appli, dans sa vraie appli (visite.js), quand ses premiers pas sont finis ou fermés
-         (mots et forme de la maquette Design du 21/12, Marie : « la première, elle est bien »),
+         (24/12, D490, Marie : « on peut faire mieux, il est pas très beau », puis « je suis d'accord pour le A, tes pages » : ses vraies pages en grand
+         passent une fois, puis s'arrêtent ; elle les fait glisser au doigt ; images : loginail-app2/visite/tour-*.webp),
          et AVANT eux si elle n'en a fait aucun (« Plus tard » sur le mot d'accueil : elle regarde d'abord, elle remplit ensuite) ;
        - « Et ton site ? » : gratuit à essayer, il reste en brouillon ; s'en va dès qu'elle a un site.
      Chaque carte a sa croix. Seulement pour celle qui vient d'arriver (les 7 jours après le mot d'accueil, sur ce téléphone).
@@ -36,16 +37,44 @@
     const o = lit(), pp = PP(), tour = !VI().faite() && !o.tour;
     if (pp && pp.montre()) return tour && !pp.etat().some(Boolean) ? "tour" : null;
     if (tour) return "tour";
-    return !S.site && !o.site ? "site" : null;
+    return !S.site && !o.site && !(window.__po && window.__po.cours && window.__po.cours()) ? "site" : null;   /* 24/12 : elle a commencé son site : « Finir mon site » (site-a-toi.js), pas deux cartes */
   };
   const X = '<button class="ls-x" data-ls="ferme" aria-label="Enlever"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   /* la phrase du site dit seulement ce qui est vrai : ses prestations et ses horaires, si elle les a mis */
-  const C = { tour: () => ["On reste dans le coin.", "Tu veux un tour de l’appli ? Tu sauras où tout se trouve.", "Faire le tour"],
+  const C = { tour: () => ["On reste dans le coin.", "Tu veux un tour de l’appli ?", "Faire le tour"],
     site: () => { let e = []; try { e = PP() ? PP().etat() : []; } catch (x) {}
       return ["Et ton site ?", (e[0] && e[1] ? "Tes prestations et tes horaires sont déjà dedans. " : e[0] ? "Tes prestations sont déjà dedans. " : "On le fait ensemble. ") + "Gratuit à essayer : il reste en brouillon.", "Voir mon site"]; } };
   let arrivee = false;   /* la carte n'arrive en douceur qu'une fois, pas à chaque fois que l'Accueil se redessine */
   const carte = k => { const [t, p, b] = C[k](), a = arrivee ? "" : " ls-arrive"; arrivee = true;
-    return `<div class="ls-c${a}" data-ls-carte="${k}"><h3>${t}</h3><p>${p}</p><button class="ls-b" data-ls="va">${b}</button>${X}</div>`; };
+    return `<div class="ls-c${k === "tour" ? " ls-tour" : ""}${a}" data-ls-carte="${k}"><h3>${t}</h3><p>${p}</p>${k === "tour" ? PAGES : ""}<button class="ls-b" data-ls="va">${b}</button>${X}</div>`; };
+
+  /* ses vraies pages, dans la carte du tour : elles passent une fois, puis s'arrêtent (son Accueil reste calme) ; au doigt, elles suivent et gardent l'élan */
+  const NP = 4, PAS = 166, PAGES = `<div class="ls-pages" aria-hidden="true">${["acc", "ag", "cl", "si"].map(k => `<img src="loginail-app2/visite/tour-${k}.webp" alt="" draggable="false">`).join("")}</div>`;
+  let pos = 0, touche = false, raf = 0, minuterie = 0, passees = 0;
+  const zone = () => E.querySelector(".vue.on .ls-pages");
+  const pose = z => [...z.children].forEach((im, i) => { let d = ((i - pos) % NP + NP) % NP; if (d > NP / 2) d -= NP; const a = Math.abs(d), pres = Math.min(a, 1), s = im.style;
+    s.transform = `translate3d(${(d * PAS).toFixed(2)}px,${(pres * 16).toFixed(2)}px,0) scale(${(1 - pres * .16).toFixed(4)})`; s.zIndex = 10 - Math.round(a * 4); s.opacity = a > 1.6 ? 0 : 1 - pres * .3; });
+  /* ressort sans rebond, qui part de la vitesse du doigt */
+  const vers = (but, v = 0) => { cancelAnimationFrame(raf); const fini = () => { pos = ((but % NP) + NP) % NP; const z = zone(); if (z) pose(z); };
+    if (RM()) return fini();
+    const w = 11, x0 = pos - but, b = v + w * x0; let t0 = 0;
+    const f = t => { t0 = t0 || t; const s = (t - t0) / 1000, z = zone(); if (s > 1.1 || !z) return fini(); pos = but + (x0 + b * s) * Math.exp(-w * s); pose(z); raf = requestAnimationFrame(f); };
+    raf = requestAnimationFrame(f); };
+  const avance = () => { clearTimeout(minuterie); if (RM() || touche || passees >= NP) return;
+    minuterie = setTimeout(() => { if (!E.querySelector(".ls-pages")) return; if (!touche && zone() && !document.hidden) { passees++; vers(Math.round(pos) + 1); } avance(); }, passees ? 2100 : 1500); };
+  const monte = () => { const z = zone(); if (!z || z.dataset.pret) return; z.dataset.pret = 1; pose(z); avance();
+    let id = null, x0 = 0, y0 = 0, p0 = 0, H = [], sur = false, loin = false;
+    z.addEventListener("pointerdown", e => { if (id !== null) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; cancelAnimationFrame(raf); p0 = pos; H = [[e.timeStamp, x0]]; sur = loin = false; touche = true; });
+    z.addEventListener("pointermove", e => { if (e.pointerId !== id) return; const k = z.getBoundingClientRect().width / z.offsetWidth, dx = e.clientX - x0, dy = e.clientY - y0;
+      if (Math.hypot(dx, dy) > 10 * k) loin = true;
+      if (!sur) { if (Math.abs(dx) < 7 * k || Math.abs(dy) > Math.abs(dx)) return; sur = true; x0 = e.clientX; try { z.setPointerCapture(id); } catch (x) {} return; }
+      pos = p0 - dx / k / PAS; H.push([e.timeStamp, e.clientX, k]); if (H.length > 6) H.shift(); pose(z); e.stopPropagation(); });
+    const fin = e => { if (e.pointerId !== id) return; id = null;
+      if (!sur) { vers(Math.round(pos)); if (e.type === "pointerup" && !loin) z.closest(".ls-c").querySelector('[data-ls="va"]').click(); return; }   /* toucher ses pages = « Faire le tour » */
+      const a = H[0], b = H[H.length - 1], v = b[0] - a[0] > 8 && e.timeStamp - b[0] < 80 ? -(b[1] - a[1]) / (b[2] || 1) / (b[0] - a[0]) * 1000 / PAS : 0;
+      vers(Math.max(Math.round(p0) - 1, Math.min(Math.round(p0) + 1, Math.round(pos + v * .18))), v); };
+    z.addEventListener("pointerup", fin); z.addEventListener("pointercancel", fin);
+    for (const t of ["touchstart", "touchmove"]) z.addEventListener(t, e => { if (sur || t === "touchstart") e.stopPropagation(); }, { passive: true }); };   /* son glissé reste à ses pages : il ne change pas d'onglet */
 
   const st = document.createElement("style");
   /* 24/12 (Marie) : le carré en bleu ciel uni, la même couleur que la carte Loginail Plus et les bulles du tour ; suit la couleur de son appli */
@@ -63,6 +92,15 @@
 #E .ls-c.part{animation:lsPart .26s cubic-bezier(.4,0,1,1) forwards}
 @keyframes lsPart{to{opacity:0;transform:scale(.96)}}
 @media (max-width:360px){#E .ls-c{padding:16px 14px 14px}#E .ls-c h3{font-size:19px}}
+#E .ls-c.ls-tour{overflow:hidden;isolation:isolate;border-radius:28px;padding:20px 14px 14px;text-align:center;box-shadow:0 18px 34px -26px rgba(28,43,75,.6)}
+#E .ls-tour h3{padding:0 34px;font-size:22px;line-height:1.12}
+#E .ls-tour p{margin:5px 0 0;color:var(--n9-nuit,#1C2B4B)}
+#E .ls-tour .ls-x{top:6px;right:6px;width:44px;height:44px;background:none;color:var(--n9-nuit,#1C2B4B);z-index:5}
+#E .ls-tour .ls-x::before{inset:7px;z-index:-1;border-radius:50%;background:rgba(255,255,255,.62)}
+#E .ls-pages{position:relative;z-index:0;isolation:isolate;height:206px;margin:12px -14px 0;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+#E .ls-pages img{position:absolute;left:50%;top:6px;width:190px;height:280px;margin-left:-95px;box-sizing:border-box;border-radius:22px;background:#fff;box-shadow:0 0 0 2.5px #fff,0 16px 28px -14px rgba(16,20,48,.5);transform-origin:50% 0;pointer-events:none;will-change:transform}
+#E .ls-tour .ls-b{position:relative;z-index:3;display:grid;width:100%;height:48px;border-radius:24px;margin-top:-24px;box-shadow:0 10px 20px -10px rgba(16,20,48,.55)}
+@media (max-width:360px){#E .ls-c.ls-tour h3{font-size:20px}}
 @media (prefers-reduced-motion:reduce){#E .ls-c.ls-arrive{animation:none}#E .ls-c.part{animation:none;opacity:0}}
 #E .ls-pince{position:absolute;inset:0;z-index:300;pointer-events:none;opacity:0;transition:opacity .25s cubic-bezier(.23,1,.32,1)}
 #E .ls-pince.on{opacity:1}
@@ -80,6 +118,7 @@
     const t = f.querySelector(".tete") || f.querySelector("h1") && f.querySelector("h1").parentElement;
     if (t) t.insertAdjacentHTML("afterend", carte(k)); else f.insertAdjacentHTML("afterbegin", carte(k));
     if (k === "tour") f.querySelectorAll(".vis-revoir").forEach(b => b.remove());   /* la carte le propose déjà : pas deux fois sur le même écran */
+    if (k === "tour") setTimeout(monte, 0);   /* une fois la page dessinée */
     return f.innerHTML; };
 
   addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ls]"); if (!b) return;
