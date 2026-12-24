@@ -16,7 +16,8 @@
 
   function avant(look) {
     const DF = window.__siteDefile, sf = E.querySelector(".vue.on .po.sf") || E.querySelector(".po.sf"), carte = sf && DF && DF.fige && DF.fige(look), im = carte && carte.querySelector("img");
-    if (!im || !im.complete || !im.naturalWidth || document.hidden) return null;
+    if (!im || document.hidden) return null; if (!im.getAttribute("src") && im.dataset.s) im.src = im.dataset.s;
+    const flou = carte.style.backgroundImage;   /* son portrait n'est pas encore arrivé (réseau lent) : le même, flou, en attendant, comme dans la rangée */
     const re = E.getBoundingClientRect(), k = re.width / E.offsetWidth || 1, rect = x => { const r = x.getBoundingClientRect(); return { x: (r.left - re.left) / k, y: (r.top - re.top) / k, w: r.width / k, h: r.height / k }; };
     const W = E.offsetWidth, H = E.offsetHeight, r0 = rect(carte), py = parseFloat(getComputedStyle(im).objectPosition.split(" ")[1]) / 100 || .5, ray = r0.w * .11;
     const ch = [...sf.querySelectorAll(".sf-ch.sf-vu")].map(x => { const r = rect(x); return { r, fond: x.style.backgroundImage, w: x.offsetWidth, a: parseFloat(x.style.getPropertyValue("--r")) || 0 }; });
@@ -26,7 +27,7 @@
       const po = E.querySelector(".po-cree"); if (!po) return;
       const V = div("es-v"), fond = div("es-fond", V); if (sombre) V.classList.add("es-nuit");
       sf.classList.add("sf-net", "sf-la"); sf.style.cssText += `;position:absolute;inset:auto;left:${rs.x}px;top:${rs.y}px;width:${rs.w}px;height:${rs.h}px`; fond.appendChild(sf); if (nav) { nav.classList.add("es-nav"); nav.setAttribute("inert", ""); E.appendChild(nav); }
-      const c = div("es-c", V), p1 = div("es-p", c), p2 = div("es-m", c); im.removeAttribute("style"); p1.appendChild(im); carte.style.visibility = "hidden";
+      const c = div("es-c", V), p1 = div("es-p", c), p2 = div("es-m", c); im.removeAttribute("style"); p1.style.background = flou + " center/cover"; p1.appendChild(im); carte.style.visibility = "hidden";
       const CH = ch.map(o => { const x = div("es-ch", V); x.style.cssText = `left:${o.r.x + o.r.w / 2 - o.w / 2}px;top:${o.r.y + o.r.h / 2 - o.w / 2}px;width:${o.w}px;height:${o.w}px;background-image:${o.fond}`; const dx = o.r.x + o.r.w / 2 - W / 2, dy = o.r.y + o.r.h / 2 - (r0.y + r0.h / 2), n = Math.hypot(dx, dy) || 1; return { x, dx: dx / n, dy: dy / n, a: o.a }; });
       E.dataset.entre = "1"; E.appendChild(V);
       const cotes = [...sf.querySelectorAll(".sf-c")].filter(x => x !== carte && x.style.visibility !== "hidden").map(x => ({ x, s: rect(x).x + rect(x).w / 2 < W / 2 ? -1 : 1 })), haut = sf.querySelector(".sd-titre"), bas = sf.querySelector(".po-bas"), nomL = sf.querySelector(".sf-nom");
@@ -60,7 +61,9 @@
       const garde = setTimeout(range, 5000);   /* page passée derrière au milieu : jamais rien de bloqué */
       if (doux.matches) { const a = V.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: 40, fill: "both", easing: "ease-out" }); if (nav) nav.remove(); delete E.dataset.entre; a.onfinish = range; return; }
       V.addEventListener("pointerdown", () => { vite = 2.4; });
-      const image = n => { if (fini) return; if (!V.isConnected || !po.isConnected) return range();
+      po.addEventListener("pointerdown", range, { once: true, capture: true }); if (matchMedia("(hover:none)").matches) po.addEventListener("focusin", range, { once: true });   /* elle touche déjà la question : la copie s'en va tout de suite, elle ne recouvre jamais ce que le clavier ou « Suivant » déplace */
+      const image = n => { if (fini) return; if (!V.isConnected || !po.isConnected || (C && !po.classList.contains("k-nom"))) return range();   /* ou elle est déjà à l'étape suivante */
+       
         t += (t0 ? Math.min(.04, (n - t0) / 1000) : 0) * vite; t0 = n; if (!C) vise();
         if (!tD && t > .62 && C && (la() || t > 1.3)) { tD = t; V.style.pointerEvents = "none"; }
         if (!C && t > 1) { V.style.transition = "opacity .25s"; V.style.opacity = 0; delete E.dataset.entre; setTimeout(range, 260); return; }
