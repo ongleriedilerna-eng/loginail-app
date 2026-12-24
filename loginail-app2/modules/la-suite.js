@@ -12,6 +12,9 @@
      Chaque carte a sa croix. Seulement pour celle qui vient d'arriver (les 7 jours après le mot d'accueil, sur ce téléphone).
    2 · Le geste de pincer, montré UNE fois dans son vrai Planning (si elle n'a pas fait le tour, qui le montre déjà) : deux doigts se rapprochent
        puis s'écartent, « Pince avec deux doigts pour changer de vue ». Rien ne change dans son planning ; au premier toucher, ça s'en va.
+   3 · 24/12 (Marie : « faire le tour […] il faudrait qu'on le mette direct […] et c'est juste si elle appuie sur passer » qu'on propose la carte) :
+       ses premiers pas finis (« C'est parti »), LE TOUR DÉMARRE TOUT SEUL, une fois ; la carte « On reste dans le coin. » n'est plus là que pour celle
+       qui l'a passé (« Passer », dans la bulle) ou qui a dit « Plus tard » au mot d'accueil.
    Gardé dans son compte (user_metadata.la_suite) + sur ce téléphone. Chargé APRÈS premiers-pas.js et visite.js. */
 (function () {
   if (typeof E === "undefined" || !E || typeof VUES === "undefined") return;
@@ -32,8 +35,9 @@
 
   /* ---------- 1 · la carte de la prochaine chose ---------- */
   /* "tour", "site", ou null (rien, ou la carte « Tes premiers pas » qui reste) */
+  let DIRECT = false;   /* le tour va démarrer tout seul : la carte qui le propose ne passe pas un instant avant lui */
   const quoi = () => {
-    if (!arrive() || VI().ouverte()) return null;   /* pendant le tour, son Accueil ne propose rien */
+    if (DIRECT || !arrive() || VI().ouverte()) return null;   /* pendant le tour, son Accueil ne propose rien */
     const o = lit(), pp = PP(), tour = !VI().faite() && !o.tour;
     if (pp && pp.montre()) return tour && !pp.etat().some(Boolean) ? "tour" : null;
     if (tour) return "tour";
@@ -63,18 +67,27 @@
   const avance = () => { clearTimeout(minuterie); if (RM() || touche || passees >= NP) return;
     minuterie = setTimeout(() => { if (!E.querySelector(".ls-pages")) return; if (!touche && zone() && !document.hidden) { passees++; vers(Math.round(pos) + 1); } avance(); }, passees ? 2100 : 1500); };
   const monte = () => { const z = zone(); if (!z || z.dataset.pret) return; z.dataset.pret = 1; pose(z); avance();
-    let id = null, x0 = 0, y0 = 0, p0 = 0, H = [], sur = false, loin = false;
+    let id = null, x0 = 0, y0 = 0, p0 = 0, H = [], sur = false, loin = false, page = null;
+    /* 24/12 (Marie : « quand je glisse les photos […] ça bouge tout l'écran ») : dès qu'elles suivent le doigt, la page derrière ne défile plus et ne rebondit plus ;
+       elle est rendue au lâcher, où que le doigt finisse (même si l'Accueil s'est redessiné entre-temps) */
+    const libere = () => { removeEventListener("pointerup", libere, true); removeEventListener("pointercancel", libere, true); if (page) page.style.overflowY = ""; page = null; };
+    const bloque = () => { page = z.closest(".vue"); if (!page) return; page.style.overflowY = "hidden"; addEventListener("pointerup", libere, true); addEventListener("pointercancel", libere, true); };
     z.addEventListener("pointerdown", e => { if (id !== null) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; cancelAnimationFrame(raf); p0 = pos; H = [[e.timeStamp, x0]]; sur = loin = false; touche = true; });
     z.addEventListener("pointermove", e => { if (e.pointerId !== id) return; const k = z.getBoundingClientRect().width / z.offsetWidth, dx = e.clientX - x0, dy = e.clientY - y0;
       if (Math.hypot(dx, dy) > 10 * k) loin = true;
-      if (!sur) { if (Math.abs(dx) < 7 * k || Math.abs(dy) > Math.abs(dx)) return; sur = true; x0 = e.clientX; try { z.setPointerCapture(id); } catch (x) {} return; }
+      if (!sur) { if (Math.abs(dx) < 7 * k || Math.abs(dy) > Math.abs(dx)) return; sur = true; bloque(); x0 = e.clientX; try { z.setPointerCapture(id); } catch (x) {} return; }
       pos = p0 - dx / k / PAS; H.push([e.timeStamp, e.clientX, k]); if (H.length > 6) H.shift(); pose(z); e.stopPropagation(); });
     const fin = e => { if (e.pointerId !== id) return; id = null;
       if (!sur) { vers(Math.round(pos)); if (e.type === "pointerup" && !loin) z.closest(".ls-c").querySelector('[data-ls="va"]').click(); return; }   /* toucher ses pages = « Faire le tour » */
       const a = H[0], b = H[H.length - 1], v = b[0] - a[0] > 8 && e.timeStamp - b[0] < 80 ? -(b[1] - a[1]) / (b[2] || 1) / (b[0] - a[0]) * 1000 / PAS : 0;
       vers(Math.max(Math.round(p0) - 1, Math.min(Math.round(p0) + 1, Math.round(pos + v * .18))), v); };
     z.addEventListener("pointerup", fin); z.addEventListener("pointercancel", fin);
-    for (const t of ["touchstart", "touchmove"]) z.addEventListener(t, e => { if (sur || t === "touchstart") e.stopPropagation(); }, { passive: true }); };   /* son glissé reste à ses pages : il ne change pas d'onglet */
+    /* son glissé reste à ses pages : ni défilement, ni « tirer pour actualiser ». Le sens se décide au tout premier mouvement (après, l'iPhone a déjà pris la main) */
+    let tx = 0, ty = 0, cote = null;
+    z.addEventListener("touchstart", e => { e.stopPropagation(); tx = e.touches[0].clientX; ty = e.touches[0].clientY; cote = null; }, { passive: true });
+    z.addEventListener("touchmove", e => { const dx = Math.abs(e.touches[0].clientX - tx), dy = Math.abs(e.touches[0].clientY - ty);
+      if (cote === null && dx + dy > 0) cote = dx >= dy; if (sur) cote = true;
+      if (!cote) return; e.stopPropagation(); if (e.cancelable) e.preventDefault(); }, { passive: false }); };
 
   const st = document.createElement("style");
   /* 24/12 (Marie) : le carré en bleu ciel uni, la même couleur que la carte Loginail Plus et les bulles du tour ; suit la couleur de son appli */
@@ -132,6 +145,15 @@
     if (k === "tour") { if (VI()) VI().ouvre(0); return; }
     if (k === "site") { const o = E.querySelector(':scope>nav.ong [data-go="si"]') || E.querySelector('nav.ong [data-go="si"]'); if (o) o.click(); }
   }, true);
+
+  /* ---------- 3 · ses premiers pas finis : le tour démarre tout seul ---------- */
+  /* premiers-pas-guide.js appelle __pp.fini() quand elle touche « C'est parti ».
+     Le guide descend en un peu plus d'une demi-seconde : le tour arrive juste après, sur son Accueil déjà posé. */
+  if (PP() && PP().fini) { const fini0 = PP().fini; PP().fini = () => { fini0();
+    if (S.onglet !== "acc" || quoi() !== "tour") return;
+    DIRECT = true; setTimeout(() => { DIRECT = false;
+      if (S.onglet !== "acc" || E.classList.contains("fe") || E.querySelector(".ppg.on,.bvn.on") || VI().ouverte()) { try { rendu(); } catch (e) {} return; }   /* elle est déjà ailleurs : la carte le proposera */
+      VI().ouvre(0); }, RM() ? 60 : 560); }; }
 
   /* ---------- 2 · le geste de pincer, une fois, dans son vrai Planning ---------- */
   let P = null;

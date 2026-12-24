@@ -46,6 +46,26 @@
     return { nom: prenom ? (nom ? prenom + " " + initiale(nom) : prenom) : (nom || "Ta cliente"), prenom: prenom || nom || "Cliente", presta: titre, couleur };
   }
 
+  /* ---------- 24/12 : la vitre à la couleur de l'appli ----------
+     Marie : « j'ai mis rose bonbon, par exemple, et que ce soit pas du rose bonbon, mais en mode vitre […] et que l'écriture elle soit rose foncé », puis
+     « la numéro 1 » (vitre claire). fond = la vitre, encre = tout ce qui est écrit, trait = la ligne entre les deux heures ; calculés depuis --v-acc (la
+     couleur choisie, vernis.js) : une couleur ajoutée un jour suit toute seule. L'encre est foncée jusqu'à se lire (4,5) même sur un fond d'écran tout noir.
+     voile = 0,74 (0 = transparent, 1 = plein) : il part d'ici, donc il se règle sans nouveau dépôt. Maquette : maquettes/ecran-verrouille-couleur-2412. */
+  const VOILE = .74;
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), hexa = c => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase();
+  const tsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m, l = (M + m) / 2; if (!d) return [0, 0];
+    return [60 * (M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4), d / (1 - Math.abs(2 * l - 1))]; };
+  const deTsl = (h, s, l) => { const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return [f(0), f(8), f(4)]; };
+  const clarte = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  const lisible = (a, b) => { const x = clarte(a), y = clarte(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  function teinte(acc) {
+    acc = String(acc || getComputedStyle(document.documentElement).getPropertyValue("--v-acc")).trim();
+    if (!/^#[0-9a-f]{6}$/i.test(acc) || acc.toUpperCase() === "#2F4C7A") return { fond: "#C8E6FC", encre: NUIT, trait: NUIT, voile: VOILE };   /* Ciel : le bleu ciel et le bleu nuit de Loginail */
+    const [h, s] = tsl(rgb(acc)), fond = deTsl(h, s > .2 ? Math.min(.88, s * 1.25) : s, .87), pire = fond.map(v => v * VOILE);
+    const fonce = (but, l) => { let c; do { c = deTsl(h, Math.min(s, .8), l); l -= .01; } while (l > .02 && lisible(c, pire) < but); return hexa(c); };
+    return { fond: hexa(fond), encre: fonce(4.6, .27), trait: fonce(3, .5), voile: VOILE };
+  }
+
   /* ---------- les rendez-vous de la journée (comme l'Accueil, accueil-parties.js) : sans les annulées ; passee = encaissée ou absente ---------- */
   function journee(maint) {
     const s = S_(); if (!s) return [];
@@ -155,6 +175,7 @@
     if (!natif() || ABSENT) return;
     const P = outil(); if (!P) return;
     const s = S_(), e = s && s.user && !NON ? etapes(journee(new Date()), Date.now(), null, trous(new Date())) : null;
+    if (e) e.teinte = teinte();
     const json = e ? JSON.stringify(e) : "";
     if (json === DERNIER) return;
     OCCUPE = true;
@@ -180,7 +201,8 @@
   let RELIE = "", RELIE_EN_COURS = false;
   const platN = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   function couleurs() {   /* comme le Planning : « Une couleur par prestation » éteint = tout en bleu nuit */
-    const s = S_(), CP = window.__couleursPresta, o = { sans: document.documentElement.classList.contains("cp-sans-c"), n: {}, r: {} };
+    const s = S_(), CP = window.__couleursPresta, o = { sans: document.documentElement.classList.contains("cp-sans-c"), n: {}, r: {}, t: teinte() };   /* t : la vitre, que le serveur renvoie avec chaque étape */
+   
     if (!s || !CP || !CP.couleur || o.sans) return o;
     try { (s.prestations || []).forEach(p => { if (p && p.nom) o.n[platN(p.nom)] = CP.couleur(p.nom); }); } catch (e) {}
     try { const t0 = Date.now() - 864e5, t1 = Date.now() + 8 * 864e5;   /* les rendez-vous d'hier à dans 8 jours */
@@ -246,5 +268,8 @@
   document.addEventListener("visibilitychange", go);   /* effacée en glissant : elle revient seulement à l'étape suivante (comme la maquette) */
   setInterval(() => { if (!document.hidden) go(); }, 30000);
   setTimeout(go, 1500); setTimeout(go, 6000);
-  window.__prochaineCliente = { etapes, journee, trous, cliente, maj, relie, couleurs, coupe, dispo, presente, regle };
+  /* 24/12 : elle change la couleur de son appli : la carte suit, une seule fois, 1,2 s après la dernière couleur touchée (elle en essaie plusieurs) */
+  let ACC = null, ACC_T = 0; const acc = () => document.documentElement.style.getPropertyValue("--v-acc").trim(); ACC = acc();
+  new MutationObserver(() => { const a = acc(); if (a === ACC) return; ACC = a; clearTimeout(ACC_T); ACC_T = setTimeout(go, 1200); }).observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
+  window.__prochaineCliente = { teinte, etapes, journee, trous, cliente, maj, relie, couleurs, coupe, dispo, presente, regle };
 })();
