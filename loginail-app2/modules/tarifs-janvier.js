@@ -162,7 +162,7 @@ html body #E .tj-ligne.tj-seule{margin-top:22px}
   const pose = () => { const acc0 = VUES.acc; VUES.acc = function () { const h = acc0.apply(this, arguments); if (!visible()) return h; const f = document.createElement("template"); f.innerHTML = h;
       const F = f.content, a = F.querySelector(".v-haut-acc") || F.querySelector(".v-haut"); if (!a) return h;
       if (!pret()) a.insertAdjacentHTML("afterend", carte());
-      else { if (vu()) return h; let d = F.querySelector('.ap-carte[data-ap-recap="demain"]'); if (d && d.nextElementSibling && d.nextElementSibling.classList.contains("ap-num")) d = d.nextElementSibling;   /* « Le numéro de … » reste collé à la carte du jour */
+      else { if (vu()) return h; let d = F.querySelector('.ap-carte[data-ap-recap="demain"],.ap-carte[data-ap-repos]'); if (d && d.nextElementSibling && d.nextElementSibling.classList.contains("ap-num")) d = d.nextElementSibling;   /* « Le numéro de … » reste collé à la carte du jour */
         if (!d) { const x = F.querySelector('.v9-av[data-v9="demain"]'); d = x && x.closest(".v9-liste"); }   /* en journée, « Demain » est une liste plus bas */
         const o = d || F.querySelector(".ap") || a; o.insertAdjacentHTML("afterend", ligneP()); if (!d) o.nextElementSibling.classList.add("tj-seule"); }
       return f.innerHTML; };

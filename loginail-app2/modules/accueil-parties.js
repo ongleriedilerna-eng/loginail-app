@@ -128,6 +128,9 @@
       /* la prochaine cliente, un autre jour : « Demain » (ou « Jeudi ») */
       const fut = T.filter(r => r.cliente_id && r.statut === "prevu" && new Date(r.debut) > now && !memeJour(new Date(r.debut), now)).sort((a, b) => a.debut.localeCompare(b.debut))[0];
       autreJour = true;
+      /* 24/12 (Marie : « si vendredi je bosse pas, ne me mets pas la journée de samedi ») : demain est un jour de repos → sa carte à lui (demain-repos.js), jamais la journée d'après */
+      let repos = ""; try { repos = window.__demainRepos ? __demainRepos(now, sec) : ""; } catch (e) { console.error(e); }
+      if (repos) h += repos; else
       if (fut) { const d = new Date(fut.debut), L = duJour(T, d), dm = plusJours(minuit(now), 1), demain = memeJour(d, dm);
         const dans = Math.round((minuit(d) - minuit(now)) / 864e5);
         const titre = titreJour(d, now);
