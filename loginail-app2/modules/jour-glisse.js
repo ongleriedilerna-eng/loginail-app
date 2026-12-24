@@ -165,7 +165,8 @@
   const autresDates = (vue, el, quoi) => {
     for (const q of quoi) {
       const x = vue.querySelector(q), y = el.querySelector(q); if (!x || !y || x.innerHTML === y.innerHTML) continue;
-      x.innerHTML = y.innerHTML; if (x.animate) x.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
+      const mot = z => { const b = z.querySelector("span b"); return b ? b.textContent : z.innerHTML; }, change = mot(x) !== mot(y);   /* le même mois : « Décembre » ne clignote pas */
+      x.innerHTML = y.innerHTML; if (change && x.animate) x.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
     }
   };
   /* la journée part vers sa place, puis le Planning est redessiné (glissé du doigt, ou flèche « Revenir à aujourd'hui ») */
