@@ -756,7 +756,7 @@
     /* 24/12 (Marie, « Tu as des avis Google ? » : « quand je clique, il va de gauche à droite ») : la page ne glisse de côté que quand on CHANGE d'étape.
        La même étape redessinée (« Oui, j'en ai », une photo ajoutée ou enlevée, une phrase en plus…) reste immobile. */
     const neuf = q.dataset.k !== e.k; q.innerHTML = h; q.classList.remove("cr-in"); if (neuf) { q.dataset.k = e.k; crHaut(q); void q.offsetWidth; q.classList.add("cr-in"); }
-    const tp = neuf && (CR.tape || {})[e.k]; if (tp) CASES.forEach(id => { const x = $("#" + id, E); if (x && id in tp) x.value = tp[id]; });   /* ce qu'elle avait commencé à écrire */
+    const tp = neuf && (CR.tape || {})[e.k]; if (tp) CASES.forEach(id => { const x = $("#" + id, E); if (x && tp[id]) x.value = tp[id]; });   /* ce qu'elle avait commencé à écrire ; une case laissée vide n'efface pas ce que Google a rempli */
     if (neuf || e.k !== "avis") crApercu(AP[e.k]);   /* « Oui, j'en ai » ne change rien à son site : il n'est pas refabriqué */ if (e.k === "savoir") savCale();
     if (tp && (e.k === "adr" || e.k === "contact")) ["cr-ville", "cr-tel", "cr-ig"].forEach(id => { const x = $("#" + id, E); if (x) x.dispatchEvent(new Event("input", { bubbles: true })); });   /* et sur son petit site */
     const f = $("#cr-f", E); if (f) f.onchange = crPhoto; const fm = $("#cr-fm", E); if (fm) fm.onchange = crPoses;
