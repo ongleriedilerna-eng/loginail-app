@@ -153,7 +153,7 @@
   const cl = n => `${n} rendez-vous`;
 
   /* ---------- Fermer / Rouvrir ---------- */
-  let occupe = false;
+  let occupe = false, RV = null;   /* RV (24/12) : ce qui vient d'être rouvert, pour « Refermer » en bas (rouvert.js) */
   async function fermer(j) {
     const deb = debutJ(j), fin = plusJours(deb, 1);
     const { data, error } = await sb.from("rendez_vous").insert({ cliente_id: null, titre: FERME, debut: deb.toISOString(), fin: fin.toISOString(), prix: null }).select().single();
@@ -161,7 +161,7 @@
     if (data) VER.push(data);
   }
   async function rouvrir(j) {
-    const l = VER.filter(r => r.titre === FERME && memeJour(new Date(r.debut), j));
+    const l = VER.filter(r => r.titre === FERME && memeJour(new Date(r.debut), j)); RV = window.__rouvert ? __rouvert.avant(l) : null;
     for (const r of l) { const { error } = await sb.from("rendez_vous").delete().eq("id", r.id); if (error) throw error; }
     VER = VER.filter(r => !l.includes(r));
   }
@@ -183,7 +183,7 @@
     (data || []).forEach(r => VER.push(r));
   }
   async function rouvrirSem(l) {
-    const v = VER.filter(r => r.titre === FERME && l.some(j => memeJour(new Date(r.debut), j)));
+    const v = VER.filter(r => r.titre === FERME && l.some(j => memeJour(new Date(r.debut), j))); RV = window.__rouvert ? __rouvert.avant(v) : null;
     if (v.length) { const { error } = await sb.from("rendez_vous").delete().in("id", v.map(r => r.id)); if (error) throw error; }
     VER = VER.filter(r => !v.includes(r));
   }
@@ -268,6 +268,7 @@
       occupe = false; ferme();
       try { await chargeSemaine(); } catch (err) { console.error(err); }
       const m = semMot(w, aF, aO), J1 = l => { const t = jourCourt(l[0]); return t.charAt(0).toUpperCase() + t.slice(1); };
+      if (!aF.length && RV) { rendu(); return __rouvert.montre(RV); }
       rendu(); return dit((m === "Enregistrer" ? "C’est enregistré" : m === "Fermer ma semaine" ? "Semaine fermée" : m === "Rouvrir ma semaine" ? "Semaine rouverte"
         : aF.length ? (aF.length === 1 ? `${J1(aF)} fermé` : `${aF.length} jours fermés`) : (aO.length === 1 ? `${J1(aO)} rouvert` : `${aO.length} jours rouverts`)) + " ✓");
     }
@@ -293,6 +294,7 @@
       occupe = false;
       ferme();
       try { await chargeSemaine(); } catch (err) { console.error(err); }
+      if (k === "rouvre" && RV) { rendu(); return __rouvert.montre(RV); }
       rendu(); dit(k === "ferme-ok" ? `${nom.charAt(0).toUpperCase() + nom.slice(1)} fermé ✓` : `${nom.charAt(0).toUpperCase() + nom.slice(1)} rouvert ✓`);
     }
   }, true);

@@ -57,16 +57,16 @@ ${P} .feuille .rv-ferm.df-ouvert .df-plus svg{transform:rotate(-90deg)}
 
   async function rouvre(b) {
     const ids = b.dataset.rvf.split(","), R = (S.tous || []).concat(S.rdv || []).filter((r, i, l) => ids.includes(String(r.id)) && l.findIndex(x => x.id === r.id) === i);
-    b.disabled = true;
+    b.disabled = true; const t = window.__rouvert && __rouvert.avant(R);
     const { error } = await sb.from("rendez_vous").delete().in("id", ids);
     if (error) { b.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
     R.forEach(r => { const d = new Date(r.debut); d.setHours(0, 0, 0, 0); document.dispatchEvent(new CustomEvent("loginail-rouvre", { detail: { jour: d } })); });
-    dit(ids.length > 1 ? ids.length + " jours rouverts ✓" : "Jour rouvert ✓");
+    const relit = () => { const m = E.querySelector('.feuille .fc .cg-mo button.on'); if (E.classList.contains("fe") && m) m.click(); };
+    if (t) __rouvert.montre(t, relit); else dit(ids.length > 1 ? ids.length + " jours rouverts ✓" : "Jour rouvert ✓");   /* 24/12 : « Refermer » en bas (rouvert.js) */
     /* la ligne se referme, puis la fenêtre se relit (le calendrier perd ses cadenas) sans bouger de place */
     const l = b.closest(".su-lg"), plie = l && !calme() ? l.animate([{ height: l.offsetHeight + "px", minHeight: 0, opacity: 1, overflow: "hidden" }, { height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, opacity: 0, overflow: "hidden" }], { duration: 260, easing: COURBE, fill: "forwards" }).finished.catch(() => {}) : null;
     await Promise.all([chargeSemaine(), chargeVisites(), plie]);
-    rendu();
-    const m = E.querySelector('.feuille .fc .cg-mo button.on'); if (E.classList.contains("fe") && m) m.click();
+    rendu(); relit();
   }
 
   new MutationObserver(() => { if (!E.classList.contains("fe")) OUVERT = false; try { range(); } catch (x) { console.error(x); } }).observe(E, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "data-egf"] });

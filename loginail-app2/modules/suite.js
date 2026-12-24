@@ -428,11 +428,12 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
     else if (k === "cg-mo") { CG.moment = a.dataset.m; feuilleConges(); }
     else if (k === "cg-ok") { const L = joursCG(); if (!L.length) return dit("Choisis d’abord tes jours"); if (L.length > 62) return dit("2 mois au maximum");
       if (toutFermeCG()) { /* 11/12 : rouvrir les jours déjà fermés (tous les blocs « Fermé » de ces jours) */
-        const ids = (S.tous || []).concat(S.rdv || []).filter(r => r && !r.cliente_id && r.statut !== "annule" && /^Fermé/.test(r.titre || "") && CG.sel.has(iso(new Date(r.debut)))).map(r => r.id).filter((x, i, l) => l.indexOf(x) === i);
+        const R = (S.tous || []).concat(S.rdv || []).filter((r, i, l) => r && !r.cliente_id && r.statut !== "annule" && /^Fermé/.test(r.titre || "") && CG.sel.has(iso(new Date(r.debut))) && l.findIndex(x => x && x.id === r.id) === i), ids = R.map(r => r.id);
+        const t = window.__rouvert && __rouvert.avant(R);   /* 24/12 : « Refermer » en bas (rouvert.js) */
         a.disabled = true; let { error } = await sb.from("rendez_vous").delete().in("id", ids);
         if (error) ({ error } = await sb.from("rendez_vous").update({ statut: "annule" }).in("id", ids));
         if (error) { a.disabled = false; return dit("Oups, ça n’a pas marché. Réessaie."); }
-        const n = L.length; await chargeSemaine(); chargeVisites(); ferme(); rendu(); return dit((n > 1 ? n + " jours rouverts" : "Jour rouvert") + " sur ton site ✓"); }
+        const n = L.length; await chargeSemaine(); chargeVisites(); ferme(); rendu(); return t ? __rouvert.montre(t) : dit((n > 1 ? n + " jours rouverts" : "Jour rouvert") + " sur ton site ✓"); }
       const jours = L.map(x => { const [deb, fin] = bornesCG(x); return { cliente_id: null, prestation_id: null, titre: "Fermé", debut: deb.toISOString(), fin: fin.toISOString(), prix: null }; });
       /* ce qui touche le moment choisi (et pas toute la journée) */
       const touche = (x, r) => new Date(r.debut) < new Date(x.fin) && new Date(r.fin) > new Date(x.debut);
