@@ -574,7 +574,7 @@
       const f = $("iframe", c), taille = () => { if (!c.isConnected) return; const k = c.clientWidth / 390; f.style.height = Math.round(c.clientHeight / k) + "px"; f.style.transform = `scale(${k})`; };
       CR.taille = taille; taille(); requestAnimationFrame(taille); f.addEventListener("load", () => { crVitDit(); setTimeout(() => { crVitDit(); c.classList.add("pret"); }, 350); }); }
     crVitDit(); }
-  function crVitDit() { if ($(".cr-mo", E)) return void crModele("nom"); const f = $(".cr-vit iframe", E); if (!f || !f.contentWindow) return;
+  function crVitDit() { if ($(".cr-mo", E)) { const k = AP[ETS[CR.i].k]; return void crModele(VUEM[k] ? k : "nom"); }   /* 24/12 : chaque étape garde SON cadrage ; avant, le clavier des avis remettait celui du nom, avec une bande blanche dessous */ const f = $(".cr-vit iframe", E); if (!f || !f.contentWindow) return;
     const v = ($("#cr-v", E) && ETS[CR.i].k === "nom" ? $("#cr-v", E).value : CR.b.nom) || "";
     try { f.contentWindow.postMessage({ loginailVitrine: { nom: v.trim(), photo: CR.tete || "" } }, "*"); } catch (e) {} }
   /* le reste : son mini-site ; les étapes d'un même bloc (infos pratiques ; acompte, retard, annulation, avant le rendez-vous) gardent la même place : rien ne ressaute */
