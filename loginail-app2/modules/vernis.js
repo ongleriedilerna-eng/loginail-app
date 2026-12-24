@@ -303,7 +303,7 @@
     return enTexte(f); };
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-v-f]"); if (!b) return; e.stopPropagation();
     const x = b.parentElement.scrollLeft; S.vFiltre = b.dataset.vF === "tout" ? null : b.dataset.vF; rendu(); const n = E.querySelector(".vue.on .v-filtres"); if (n) n.scrollLeft = x; }, true);
-  /* les lettres sur le côté : seulement celles qui existent ; on glisse le doigt dessus */
+  /* les lettres sur le côté : un appui sur une lettre y amène (24/12 : plus en glissant) */
   let IXV = null;
   /* 18/11 (Marie) : les lettres A-Z sont là dans TOUS les tris (A à Z, Vues récemment, Prochain rendez-vous…), toujours au milieu de l'écran.
      En A à Z, une lettre amène à son groupe ; dans les autres tris, à la 1re cliente de la liste dont le prénom commence par cette lettre. */
@@ -311,25 +311,30 @@
   const cibles = () => { const v = E.querySelector('.vue.on[data-p="cl"]'); if (!v) return [];
     const gs = [...v.querySelectorAll(".v-groupe")]; if (gs.length) return gs.map(g => ({ el: g, l: g.id.slice(2) === "0" ? "#" : g.id.slice(2) }));
     return [...v.querySelectorAll(".cli[data-cli]")].map(el => { const c = S.clientes.find(x => x.id === el.dataset.cli); return { el, l: initiale(c ? c.prenom || c.nom : (el.querySelector(".t b") || el).textContent) }; }); };
-  const brancheIdx = ix => { const va = y => { const sp = [...ix.children]; if (!sp.length) return; const r = ix.getBoundingClientRect(), i = Math.max(0, Math.min(sp.length - 1, Math.floor((y - r.top) / (r.height / sp.length))));
-      const l = sp[i].dataset.l, cs = cibles(), cle = z => z === "#" ? "[" : z, vu = E.querySelector(".vue.on");
-      const ci = cs.find(z => z.l === l) || (E.querySelector('.vue.on[data-p="cl"] .v-groupe') ? cs.find(z => cle(z.l) >= cle(l)) || cs[cs.length - 1] : null);
-      /* 04/12 (C-17) : la lettre s'arrête juste sous la recherche qui reste collée en haut (avant : 70 px, la lettre passait dessous) */
-      if (ci && vu) { vu.scrollTop += ci.el.getBoundingClientRect().top - vu.getBoundingClientRect().top - 70;
-        const col = vu.querySelector(".v-cherche"); if (col && getComputedStyle(col).position === "sticky") { const bas = col.getBoundingClientRect().bottom + 8; if (ci.el.getBoundingClientRect().top < bas) vu.scrollTop -= bas - ci.el.getBoundingClientRect().top; } }
-      if (i !== der) { der = i; cran(); }
-      sp.forEach((s, k) => s.classList.toggle("on", k === i)); };
-    /* 20/12 (Marie : « vibration quand je suis dans Clientèle et que je scroll les lettres aussi ») : comme les Contacts de l'iPhone, un petit « cran »
-       à chaque lettre franchie (Capacitor Haptics : seulement dans l'appli iPhone ; Safari ne sait pas vibrer). */
-    let der = -1, tient = false;
-    const HP = () => { const c = window.Capacitor; return c && c.isNativePlatform && c.isNativePlatform() && c.Plugins && c.Plugins.Haptics; };
-    const cran = () => { const h = HP(); if (!h) return; try { if (h.selectionChanged) { if (!tient && h.selectionStart) { h.selectionStart(); tient = true; } h.selectionChanged(); } else h.impact({ style: "LIGHT" }); } catch (e) {} };
-    const fin = () => { [...ix.children].forEach(s => s.classList.remove("on")); der = -1; const h = HP(); if (tient && h && h.selectionEnd) try { h.selectionEnd(); } catch (e) {} tient = false; };
-    ix.addEventListener("touchstart", e => { e.preventDefault(); va(e.touches[0].clientY); }, { passive: false });
-    ix.addEventListener("touchmove", e => { e.preventDefault(); va(e.touches[0].clientY); }, { passive: false });
-    ix.addEventListener("touchend", fin); ix.addEventListener("touchcancel", fin);
-    let bas = false; ix.addEventListener("mousedown", e => { bas = true; va(e.clientY); e.preventDefault(); });
-    document.addEventListener("mousemove", e => { if (bas) va(e.clientY); }); document.addEventListener("mouseup", () => { if (bas) { bas = false; fin(); } }); };
+  /* 24/12 (Marie : « il faut vraiment qu'elle appuie sur une lettre, et là ça descend ; pas en mode ça glisse, des fois je glisse sans faire exprès ») :
+     remplace le doigt qui glisse (13/11) et le cran à chaque lettre (20/12). La bande des lettres laisse passer le doigt (pointer-events:none) :
+     - glisser dessus = faire défiler la liste, comme partout ailleurs ;
+     - un vrai appui (le doigt se lève sans avoir bougé de 8 px) = on va à la lettre, avec un petit cran dans l'appli iPhone ;
+     - poser le doigt pour arrêter la liste qui file encore : rien.
+     L'appui vise la lettre la plus proche qui a des clientes : les grises ne prennent plus l'appui. */
+  const brancheIdx = ix => {
+    const va = y => { const sp = [...ix.children], cs = cibles(); let s = null, dm = 1e9;
+      sp.forEach(x => { if (x.classList.contains("x")) return; const r = x.getBoundingClientRect(), d = Math.abs(y - (r.top + r.bottom) / 2); if (d <= dm) { dm = d; s = x; } });
+      const ci = s && cs.find(z => z.l === s.dataset.l), vu = E.querySelector(".vue.on"); if (!ci || !vu) return;
+      clearTimeout(fin); sp.forEach(x => x.classList.toggle("on", x === s)); fin = setTimeout(() => s.classList.remove("on"), 320);
+      /* la lettre s'arrête juste sous la bande du haut ; si la recherche était là, elle s'en va (plus-fin.js, 24/12) */
+      vu.scrollTop += ci.el.getBoundingClientRect().top - vu.getBoundingClientRect().top - 70;
+      const c = window.Capacitor, h = c && c.isNativePlatform && c.isNativePlatform() && c.Plugins && c.Plugins.Haptics; if (h) try { h.impact({ style: "LIGHT" }); } catch (e) {} };
+    let fin = 0, p = null, bouge = 0, avale = 0;
+    const dessus = e => { if (ix.hidden || !ix.isConnected || !ix.offsetWidth || !(e.target.closest && e.target.closest('.vue.on[data-p="cl"]'))) return false;
+      const r = ix.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+    addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("vue")) { bouge = performance.now(); p = null; } }, true);
+    addEventListener("pointerdown", e => { p = e.isPrimary && !e.button && performance.now() - bouge > 120 && dessus(e) ? { x: e.clientX, y: e.clientY } : null; }, true);
+    addEventListener("pointermove", e => { if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 8) p = null; }, true);
+    addEventListener("pointercancel", () => { p = null; }, true);
+    addEventListener("pointerup", e => { if (!p) return; const y = p.y; p = null; avale = performance.now(); va(y); }, true);
+    /* l'appui a servi à la lettre : il n'ouvre pas aussi ce qui est dessous */
+    addEventListener("click", e => { if (avale && performance.now() - avale < 500) { avale = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true); };
   const indexLettres = () => { const v = E.querySelector('.vue.on[data-p="cl"]');
     if (!IXV || !IXV.isConnected) { if (!E.querySelector(".ong")) return; IXV = document.createElement("div"); IXV.className = "v-idx"; IXV.setAttribute("aria-hidden", "true"); E.appendChild(IXV); brancheIdx(IXV); }
     const cs = cibles(), on = !!v && S.tri === "az" && !S.cherche.trim() && cs.length > 0;   /* 11/12 : les lettres seulement en A à Z (dans un tri, elles ne menaient à rien) */ IXV.hidden = !on; if (!on) return;
@@ -752,7 +757,7 @@
 #E .su-rel span{color:#6d5a58}
 #E .tris{border-radius:18px!important}
 #E .idx2{display:none!important}
-#E .v-idx{position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:12;display:flex;flex-direction:column;align-items:center;padding:8px 3px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+#E .v-idx{position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:12;display:flex;flex-direction:column;align-items:center;padding:8px 3px;pointer-events:none;-webkit-user-select:none;user-select:none}
 #E .v-idx[hidden]{display:none}
 #E .v-idx span{font-size:10px;font-weight:500;line-height:var(--lh,15px);width:16px;text-align:center;color:var(--v-acc);border-radius:50%;transition:transform .1s}
 #E .v-idx span.on{transform:scale(1.5)}#E .v-idx span.x{opacity:.35}
