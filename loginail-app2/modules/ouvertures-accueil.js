@@ -70,7 +70,8 @@ html.v9 body #E#E .oa-copie.oa-rep .vue .v-haut-ag>:is(.tete,.nav-sem){max-heigh
   const G0 = "scale(.93) translateY(-6px)", num = n => { try { return new DOMMatrixReadOnly(getComputedStyle(n).transform).m42 || 0; } catch (e) { return 0; } };
   const vueOn = () => E.querySelector(":scope>.vue.on");
   let PG = null;   /* les mouvements en cours */
-  const finit = () => { if (!PG) return; const p = PG; PG = null; p.A.forEach(a => a.cancel()); p.N.forEach(n => n.remove()); p.V.forEach(v => { v.style.zIndex = v.style.background = ""; }); E.classList.remove("oa-net"); };
+  let FOND = null;   /* l'image de l'Accueil, gardée tant que « En attente » est ouvert : on la revoit derrière quand on tire vers le bas */
+  const finit = () => { if (!PG) return; const p = PG; PG = null; p.A.forEach(a => a.cancel()); p.N.forEach(n => n.remove()); p.V.forEach(v => { ["zIndex", "background", "transform", "transition", "borderRadius", "opacity"].forEach(k => { v.style[k] = ""; }); }); E.classList.remove("oa-net"); };
   function image(L, z) {   /* une copie immobile, défilée au même endroit, sans les petits sites (ils se rechargeraient) */
     const c = document.createElement("div"); c.className = "oa-copie"; c.setAttribute("aria-hidden", "true"); c.inert = true; c.style.zIndex = z;
     if (E.classList.contains("aj")) c.classList.add("oa-aj"); if (L[0] && L[0].classList.contains("v9-replie")) c.classList.add("oa-rep");   /* son état à elle : le vrai écran change pendant qu'elle part */
@@ -78,11 +79,11 @@ html.v9 body #E#E .oa-copie.oa-rep .vue .v-haut-ag>:is(.tete,.nav-sem){max-heigh
     L.filter(Boolean).forEach(n => { const k = n.cloneNode(true); k.querySelectorAll("iframe").forEach(x => { x.removeAttribute("src"); x.removeAttribute("srcdoc"); }); k.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
       const a = [n, ...n.querySelectorAll("*")], b = [k, ...k.querySelectorAll("*")]; a.forEach((x, i) => { if (x.scrollTop || x.scrollLeft) def.push([b[i], x.scrollTop, x.scrollLeft]); });
       k.style.transform = "none"; c.append(k); });
-    E.append(c); def.forEach(([x, y, w]) => { x.scrollTop = y; x.scrollLeft = w; }); return c; }
+    c.__pose = () => { E.append(c); def.forEach(([x, y, w]) => { x.scrollTop = y; x.scrollLeft = w; }); }; c.__pose(); return c; }
   const voile = z => { const v = document.createElement("div"); v.className = "oa-voile"; v.style.zIndex = z; E.append(v); return v; };
   window.__oaPage = {
-    prepare() { finit(); PG = { A: [], N: [image([vueOn(), E.querySelector(":scope>.ong")], 75)], V: [] }; E.classList.add("oa-net"); },
-    annule: finit,
+    prepare() { finit(); FOND = image([vueOn(), E.querySelector(":scope>.ong")], 75); PG = { A: [], N: [FOND], V: [] }; E.classList.add("oa-net"); },
+    annule() { finit(); FOND = null; },
     monte() {
       const p = PG, v = vueOn(), b = E.querySelector(":scope>.aj-r"); if (!p || !v) return finit();
       const c = p.N[0];
@@ -96,6 +97,7 @@ html.v9 body #E#E .oa-copie.oa-rep .vue .v-haut-ag>:is(.tete,.nav-sem){max-heigh
         E.classList.remove("oa-net"); M[0].finished.then(() => PG === p && finit(), () => {}); }));
     },
     descend(change) {
+      FOND = null;
       const v = vueOn(), y = v ? num(v) : 0;   /* fermée pendant qu'elle monte : elle repart de là où elle est */
       if (!v) { finit(); return change(); }
       const c = image([v, E.querySelector(":scope>.aj-r")], 75); c.style.transform = `translateY(${y}px)`;
@@ -107,6 +109,35 @@ html.v9 body #E#E .oa-copie.oa-rep .vue .v-haut-ag>:is(.tete,.nav-sem){max-heigh
         p.A.push(...[d, q].filter(Boolean).map(n => n.animate([{ transform: G0 }, { transform: "none" }], o)), w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "both" }));
         const a = c.animate([{ transform: `translateY(${y}px)` }, { transform: `translateY(${E.offsetHeight + 20}px)` }], o); c.style.borderRadius = "28px 28px 0 0"; p.A.push(a);
         a.finished.then(() => PG === p && finit(), () => {}); }));
+    },
+    /* 25/12 (Marie : « quand je glisse avec le pouce, ça descende et du coup ça enlève le planning ») : le Planning suit le doigt 1 pour 1, l'Accueil
+       revient derrière en même temps (tout est calculé depuis la même position). Lâché assez bas (140 px) OU d'un geste rapide : il part à la vitesse
+       du doigt, puis change() remet le vrai Accueil ; sinon il remonte, sans rebond. On peut le rattraper en route, même pendant qu'il monte. */
+    tire(change, reste) {
+      const v0 = vueOn(); if (!v0 || !FOND) return null;
+      const f = FOND, H = E.offsetHeight || 1, W = 16; let y = num(v0), anim = 0, part = false;
+      finit(); const w = voile(61), p = PG = { A: [], N: [f, w], V: [] };
+      f.style.zIndex = 60; f.__pose();
+      const vif = () => PG === p;
+      const pose = ny => { if (!vif()) return; y = Math.max(0, ny); const q = Math.min(1, y / H);
+        /* relus à chaque fois : un rafraîchissement peut redessiner le Planning sous le doigt */
+        [vueOn(), E.querySelector(":scope>.aj-r")].forEach((n, i) => { if (!n) return; if (!p.V.includes(n)) { p.V.push(n); Object.assign(n.style, { zIndex: 62 + i, transition: "none" }); if (!i) Object.assign(n.style, { background: "var(--n9-fond,#EEF3F8)", borderRadius: "28px 28px 0 0" }); }
+          n.style.transform = `translateY(${y.toFixed(2)}px)`; });
+        w.style.opacity = 1 - q; [...f.children].forEach(n => { n.style.transform = `scale(${(.93 + .07 * q).toFixed(4)}) translateY(${(-6 * (1 - q)).toFixed(2)}px)`; }); };
+      const fin = () => { part = true; change(); FOND = null; requestAnimationFrame(() => requestAnimationFrame(() => vif() && finit())); };   /* le vrai Accueil se dessine sous son image, puis l'image s'en va */
+      const ressort = (cible, vit, bord, apres) => { cancelAnimationFrame(anim); const x0 = y - cible, t0 = performance.now();
+        const pas = now => { if (!vif()) { anim = 0; return; } const t = Math.max(0, now - t0) / 1000, e = Math.exp(-W * t), k = vit + W * x0, x = cible + (x0 + k * t) * e;
+          if ((bord && x >= bord) || (Math.abs(x - cible) < .5 && t > .05)) { anim = 0; pose(bord || cible); return apres(); }
+          pose(x); anim = requestAnimationFrame(pas); };
+        anim = requestAnimationFrame(pas); };
+      pose(y);
+      return { pose, y: () => y, vif: () => vif() && !part, vole: () => vif() && !part && !!anim, prend() { cancelAnimationFrame(anim); anim = 0; },
+        lache(vit) {
+          const va = vit > 450 || (y > 140 && vit > -200);
+          if (!va) { const la = () => { finit(); if (reste) reste(); }; return doux.matches ? la() : ressort(0, Math.min(vit, 0), 0, la); }
+          if (!doux.matches) return ressort(H + 80, Math.max(vit, 0), H, fin);
+          part = true; const A = p.V.concat(w).map(n => n.animate([{ opacity: n === w ? w.style.opacity : 1 }, { opacity: 0 }], { duration: 200, easing: "ease-out", fill: "forwards" })); p.A.push(...A); A[0].finished.then(() => vif() && fin(), () => {});
+        } };
     } };
 
   const rien = () => E.classList.remove("oa-rentre", "oa-arrive");
