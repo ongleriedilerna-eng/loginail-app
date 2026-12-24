@@ -306,8 +306,9 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
 @keyframes vzNom{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
 #E .vis.vz-sans .vis-trou{transition:none}   /* 19/12 soir : plus sombre (.76 → .87) : l'Accueil a plus de parties, la phrase ne se mélange plus au texte dessous */
 #E .vis-capte{position:absolute;inset:0;z-index:10;cursor:pointer}
-#E .vis-bulle{position:absolute;z-index:11;left:18px;right:18px;padding:10px 12px 12px;border-radius:20px;background:#22355B;text-align:center;color:#fff;box-shadow:0 14px 34px -14px rgba(20,30,50,.55);transition:top .45s cubic-bezier(.3,.8,.2,1);pointer-events:none}
-#E .vis-bulle h2{font:700 23px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;text-wrap:balance;margin:0;color:#fff}#E .vis-bulle p{text-wrap:balance;font-size:15.5px;margin:6px 0 0;line-height:1.4;opacity:.92}
+/* 24/12 (Marie) : bulles en bleu ciel uni, comme la carte Loginail Plus ; fin contour blanc, sinon la dernière bulle se confond avec cette carte sur un petit écran */
+#E .vis-bulle{position:absolute;z-index:11;left:18px;right:18px;padding:10px 12px 12px;border-radius:20px;background:var(--v-h1,#C8E6FC);text-align:center;color:var(--v-fonce,#1C2B4B);box-shadow:0 0 0 2px #fff,0 16px 36px -12px rgba(28,43,75,.55);transition:top .45s cubic-bezier(.3,.8,.2,1);pointer-events:none}
+#E .vis-bulle h2{font:700 23px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;text-wrap:balance;margin:0;color:inherit}#E .vis-bulle p{text-wrap:balance;font-size:15.5px;margin:6px 0 0;line-height:1.4;opacity:.92}
 #E .vis-bulle.vz-entre h2,#E .vis-bulle.vz-entre p{animation:vis-entre .4s cubic-bezier(.2,.8,.2,1) both}#E .vis-bulle.vz-entre p{animation-delay:.06s}
 @keyframes vis-entre{from{opacity:0;transform:translateY(10px)}}
 #E .vis-revoir{display:block;margin:14px auto 0;border:0;background:none;font:inherit;font-size:13px;color:#776D64;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--v-doux,#776D64)}
@@ -318,9 +319,9 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
 /* 21/12 nuit : le tour en 5 écrans. Dans la bulle : où elle en est (5 points) et le bouton ; la croix en haut à droite */
 #E .vis-bas{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
 #E .vis-pts{display:flex;align-items:center;gap:6px;padding-left:8px}
-#E .vis-pts i{width:7px;height:7px;border-radius:7px;background:rgba(255,255,255,.34);transition:width .25s cubic-bezier(.23,1,.32,1),background-color .25s cubic-bezier(.23,1,.32,1)}
-#E .vis-pts i.on{width:20px;background:#fff}
-#E .vis-suiv{pointer-events:auto;flex:none;height:44px;min-width:116px;padding:0 20px;border:0;border-radius:22px;background:#fff;color:#1C2B4B;font:500 16px Jost,system-ui,sans-serif;cursor:pointer;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+#E .vis-pts i{width:7px;height:7px;border-radius:7px;background:color-mix(in srgb,var(--v-fonce,#1C2B4B) 26%,transparent);transition:width .25s cubic-bezier(.23,1,.32,1),background-color .25s cubic-bezier(.23,1,.32,1)}
+#E .vis-pts i.on{width:20px;background:var(--v-fonce,#1C2B4B)}
+#E .vis-suiv{pointer-events:auto;flex:none;height:44px;min-width:116px;padding:0 20px;border:0;border-radius:22px;background:var(--v-fonce,#1C2B4B);color:#fff;font:500 16px Jost,system-ui,sans-serif;cursor:pointer;transition:transform .14s cubic-bezier(.23,1,.32,1)}
 #E .vis-suiv:active{transform:scale(.97)}
 #E .vis-x{position:absolute;z-index:12;top:max(12px,calc(env(safe-area-inset-top) + 6px));right:14px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .14s cubic-bezier(.23,1,.32,1)}
 #E .vis-x::before{content:"";position:absolute;inset:-6px}
@@ -330,9 +331,9 @@ html body #E .vis nav.ong [data-n] .vz-nom.vz-nom{display:block!important;positi
 #E .vis-vrai .vis-bulle{top:auto;bottom:96px;padding:16px 14px 14px;transition:opacity .28s cubic-bezier(.23,1,.32,1),transform .28s cubic-bezier(.23,1,.32,1)}
 #E .vis-vrai.vz-sans .vis-bulle,#E .vis-vrai.vz-part .vis-bulle{opacity:0;transform:translateY(14px)}
 #E .vis-vrai .vis-bulle h2{padding:0 36px}
-#E .vis-vrai .vis-x{top:10px;right:10px;width:30px;height:30px;background:rgba(255,255,255,.16);pointer-events:auto}
+#E .vis-vrai .vis-x{top:10px;right:10px;width:30px;height:30px;background:rgba(255,255,255,.5);color:var(--v-fonce,#1C2B4B);pointer-events:auto}
 #E .vis-vrai .vis-x::before{inset:-7px}
-#E .vis-queue{position:absolute;left:-8px;bottom:-6px;width:16px;height:16px;border-radius:3px;background:#22355B;transform:translateX(60px) rotate(45deg);transition:transform .42s cubic-bezier(.77,0,.175,1)}
+#E .vis-queue{position:absolute;left:-8px;bottom:-6px;width:16px;height:16px;border-radius:3px;background:var(--v-h1,#C8E6FC);box-shadow:2px 2px 0 #fff;clip-path:polygon(100% 0,120% 0,120% 120%,0 120%,0 100%);transform:translateX(60px) rotate(45deg);transition:transform .42s cubic-bezier(.77,0,.175,1)}
 #E .vis-vrai.vz-sans .vis-queue{transition:none}
 #E .vis-vrai>.vz-dg{z-index:9;--ex:62px;--ey:58px;transform:translate(calc(var(--ex) * -1),var(--ey))}
 #E .vis-vrai>.vz-dg2{transform:translate(var(--ex),calc(var(--ey) * -1))}
