@@ -57,7 +57,10 @@
     L.forEach(x => {
       const r = x.r, perso = !r.cliente_id, passe = j < jour0 || (auj && x.b <= mn0), haut = Math.max(20, (x.b - x.a) * K);
       const c = essaie(() => window.__couleursPresta.pour(r), ""), nom = nomRdv(r), quoi = perso ? "" : titreRdv(r), une = perso || haut < 34;   /* court : une seule ligne, comme en Jour */
-      const cl = (perso ? " perso" : "") + (passe ? " passe" : "") + (une ? " une" : "") + (suivante && suivante.id === r.id ? " suiv" : "");
+      /* 24/12 (Marie : « semi-renforcé, c'est coupé », Emmy le 10 mars à midi) : 3 lignes demandent 49 points, une heure n'en fait que 40 : le bas du nom et de la
+         prestation était mangé. De 50 à 70 min : l'heure et le nom sur la 1re ligne, la prestation dessous, en entier. */
+      const deux = !une && haut < 49.5;
+      const cl = (perso ? " perso" : "") + (passe ? " passe" : "") + (une ? " une" : deux ? " deux" : "") + (suivante && suivante.id === r.id ? " suiv" : "");
       const place = x.n > 1 ? `left:calc(70px + (100% - 70px) * ${(x.col / x.n).toFixed(4)});width:calc((100% - 70px) / ${x.n} - 2px);` : "";
       g += `<button type="button" class="mjb-r${cl}" data-rdv="${esc(r.id)}" style="top:${y(x.a)}px;height:${haut.toFixed(1)}px;${place}${c ? `--mjb-c:${c}` : ""}" aria-label="${esc(`${nom}, ${hF(x.a)} à ${hF(x.b)}${quoi ? ", " + quoi : ""}${r.source === "en_ligne" ? ", réservé en ligne" : ""}`)}">`
         + `${perso ? CAD : ""}<span class="mjb-h">${r.source === "en_ligne" ? GLOBE : ""}${hF(x.a)}</span><b>${esc(nom)}${essaie(() => window.__duPour(r), 0) ? BILLET : ""}</b>${quoi && !une ? `<em>${esc(quoi)}</em>` : ""}</button>`;
@@ -69,6 +72,14 @@
   const trait = () => { const t = E.querySelector('.vue.on[data-p="ag"] .mjb-m'); if (!t) return;
     const m = mn(new Date()), a = +t.dataset.a, ok = m > a && m < +t.dataset.b, h = ((m - a) * K).toFixed(1) + "px";
     if (t.hidden === ok) t.hidden = !ok; if (ok && t.style.top !== h) t.style.top = h; };
+
+  /* 24/12 (Marie : « Mathilde machin, c'est coupé aussi ») : un nom trop long pour sa ligne s'écrit « Mathilde V. », puis « Mathilde », jamais « Mathilde Vand… » (Mois et Jour) */
+  const noms = () => E.querySelectorAll('.vue[data-p="ag"] :is(.mjb-r,.pap .pr[data-rdv])>b:not([data-court])').forEach(b => {
+    if (!b.clientWidth) return; if (b.scrollWidth <= b.clientWidth) { if (!document.fonts || document.fonts.status === "loaded") b.dataset.court = "0"; return; }   /* mesuré une seule fois */
+    const r = (S.rdv || []).find(x => x.id === b.parentNode.dataset.rdv), c = r && r.clientes, t = [...b.childNodes].find(n => n.nodeType === 3 && n.data.trim());
+    b.dataset.court = "1"; if (!c || !c.prenom || !t) return;
+    for (const n of [c.nom ? c.prenom + " " + c.nom.trim()[0].toUpperCase() + "." : "", c.prenom]) if (n && n.length < t.data.trim().length) { t.data = n; if (b.scrollWidth <= b.clientWidth) return; }
+  });
 
   const ag0 = VUES.ag;
   VUES.ag = function () {
@@ -84,7 +95,7 @@
   new MutationObserver(() => {
     const v = E.querySelector('.vue.on[data-p="ag"]'), ici = !!(v && v.querySelector(".mjb"));
     if (la && !ici && v && v.scrollTop) v.scrollTop = 0;
-    la = ici; if (ici) trait();
+    la = ici; if (ici) trait(); noms();
   }).observe(E, { childList: true, subtree: true });
   setInterval(trait, 15000);
 
@@ -119,6 +130,11 @@ ${V} .mjb-du{display:inline-block;margin-left:6px;vertical-align:-2px;line-heigh
 ${V} .mjb-r.une{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;padding-top:0!important}
 ${V} .mjb-r.une>.mjb-h{font-size:14px;line-height:1.2}
 ${V} .mjb-r.une>b{flex:0 1 auto;min-width:0;padding:0;font-size:14px;line-height:1.2}
+${V} .mjb-r>*{flex-shrink:0}   /* 24/12 : une ligne garde sa hauteur, elle ne se tasse jamais */
+${V} .mjb-r.deux{flex-flow:row wrap;align-content:center;align-items:baseline;gap:1px 8px;padding-top:0!important}
+${V} .mjb-r.deux>.mjb-h{font-size:14px;line-height:1.2}
+${V} .mjb-r.deux>b{flex:1 1 0;min-width:0;padding:0;font-size:14px;line-height:1.2}
+${V} .mjb-r.deux>em{flex:0 0 100%;min-width:0;line-height:1.2}
 ${V} .mjb-r.perso{padding-left:10px!important;gap:5px}${V} .mjb-r.perso>.mjb-h{margin-right:1px}
 ${V} .mjb-cad{flex:none;opacity:.9}
 ${V} .mjb-r.passe{background:color-mix(in srgb,var(--mjb-c,var(--rv-clair,#EAEDF2)) 38%,#fff)!important;color:var(--rv-pale,#6E7A8E)!important}

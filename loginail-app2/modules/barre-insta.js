@@ -24,7 +24,9 @@ ${B},html body #E.bas-petit nav.ong.o1.o1{left:max(18px,calc((100% - 520px)/2))!
   box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.5),0 8px 26px rgba(28,43,75,.14),0 0 0 .5px rgba(28,43,75,.06)!important;
   transform-origin:50% 100%!important;transition:transform .42s cubic-bezier(.2,.8,.2,1)!important}
 /* en descendant : toute la barre rapetisse d'un coup, posée sur son bord du bas ; en remontant elle regrandit */
-html body #E.bas-petit:not(.fe) nav.ong.o1.o1{transform:scale(.84) translateY(4px)!important}
+/* 24/12 (Marie : « quand j’appuie sur Ma caisse et que je le referme, la barre est regrande et elle se remet petite, on dirait un bug ») :
+   fenêtre ouverte ou fermée, elle garde la taille qu’elle avait ; seuls le défilement et les onglets la changent */
+html body #E.bas-petit nav.ong.o1.o1{transform:scale(.84) translateY(4px)!important}
 html.plein body #E nav.ong.o1.o1{bottom:calc(10px + env(safe-area-inset-bottom))!important}
 
 /* 1 · les icônes seules, foncées, un peu plus grandes */
