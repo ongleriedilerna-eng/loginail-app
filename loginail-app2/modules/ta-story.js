@@ -174,7 +174,9 @@
   const imgLook = n => { const d = DF(); return d.grand ? d.grand(n) : d.img(n); };
   /* celle qu'on montre maintenant : prête (tout de suite) ou promise */
   const prete = () => cas() === "sans" ? (EX.get(lookDevant()) || {}).v || null : mienne();
-  const demande = async () => { if (cas() === "sans") return exemple(lookDevant()); const fin = Date.now() + 8500; let v; essais = 0; while (!(v = await veutMienne()) && Date.now() < fin) await attends(300); return v; };
+  /* est-ce bien son site d'aujourd'hui ? (elle vient de changer son nom, son look… : l'image met 2 à 4 s à se refaire) */
+  const fraiche = () => { if (cas() === "sans") return !!prete(); const m = mienne(); if (!m) return false; try { return !CL().besoins().includes("sur") && m.cle === cleMienne(CL().image("sur")); } catch (e) { return true; } };
+  const demande = async () => { if (cas() === "sans") return exemple(lookDevant()); const fin = Date.now() + 8500; let v; essais = 0; verifie = 0; while ((!(v = await veutMienne()) || !fraiche()) && Date.now() < fin) await attends(300); return v; };   /* pas d'internet : au bout de 8 s, la dernière qu'on a */
 
   /* ==================== 2 · la story en grand ==================== */
   const TEXTE = { sans: ["La tienne aura ton nom, ta photo et ton look.", "Créer mon site", "Gratuit. Il reste en brouillon tant que tu veux."],
@@ -255,7 +257,7 @@
   /* le gros bouton : il s'enfonce sous le doigt ; au lâcher, les charms sautent et la story sort */
   let parti = false;
   async function surprise(d) { if (parti || OUV) return; parti = true; d.classList.add("ts-la"); const c = d.closest(".ts-c"), [x, y] = milieu(d);
-    let v = prete(); if (!v) { c.classList.add("ts-attend"); v = await Promise.race([Promise.resolve(demande()).catch(() => null), attends(9000)]); c.classList.remove("ts-attend"); }
+    let v = fraiche() ? prete() : null; if (!v) { c.classList.add("ts-attend"); v = await Promise.race([Promise.resolve(demande()).catch(() => null), attends(9000)]); c.classList.remove("ts-attend"); }
     d.classList.remove("ts-la"); parti = false; if (!c.isConnected) return; if (!v) return dit("Réessaie dans un instant");
     if (!doux.matches && v.charms.length) pluie(v, x, y); setTimeout(() => { ouvreStory(v, x, y); /* dessous, la carte devient la petite, sans qu'on la voie changer */ setTimeout(() => { rendu(); requestAnimationFrame(() => { const m = E.querySelector(".vue.on .ts-mini"); if (m && OUV) OUV.origine(...milieu(m)); }); }, 640); }, doux.matches ? 0 : 130); }
   function pluie(v, x, y) { const p = document.createElement("div"); p.className = "ts-pluie"; E.appendChild(p); const N = 16, H1 = E.offsetHeight;
@@ -268,15 +270,16 @@
   E.addEventListener("pointerdown", bas); ["pointerup", "pointercancel"].forEach(k => addEventListener(k, leve)); E.addEventListener("scroll", leve, true);
   E.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-ts]"); if (!b) return; e.stopPropagation(); const k = b.dataset.ts;
     if (k === "ferme") return fermeStory(); if (k === "dome") return surprise(b);
-    if (k === "poste") return poste();
+    /* jamais l'ancien site sur Instagram : pas encore à jour, on attend la nouvelle et on la lui montre ; elle la poste d'un toucher */
+    if (k === "poste") { if (fraiche()) return poste(); if (b._att) return; b._att = 1; const t = b.textContent, [x, y] = milieu(b); b.textContent = "Un instant"; const v = await demande().catch(() => null); b._att = 0; b.textContent = t; if (!v) return dit("Réessaie dans un instant"); return OUV ? fermeStory(() => ouvreStory(v, x, y)) : ouvreStory(v, x, y); }
     if (k === "va") { const c = cas(), f = c === "sans" ? creer : enLigne; return OUV ? fermeStory(f) : f(); }
-    if (k === "rond" || k === "mini") { if (OUV || b._att) return; let v = prete(); if (!v) { b._att = 1; b.classList.add("ts-attend"); v = await Promise.race([Promise.resolve(demande()).catch(() => null), attends(9000)]); b._att = 0; b.classList.remove("ts-attend"); if (!b.isConnected) return; if (!v) return dit("Réessaie dans un instant"); }
+    if (k === "rond" || k === "mini") { if (OUV || b._att) return; let v = fraiche() ? prete() : null; if (!v) { b._att = 1; b.classList.add("ts-attend"); v = await Promise.race([Promise.resolve(demande()).catch(() => null), attends(9000)]); b._att = 0; b.classList.remove("ts-attend"); if (!b.isConnected) return; if (!v) return dit("Réessaie dans un instant"); }
       ouvreStory(v, ...milieu(k === "rond" ? b.querySelector("i") : b)); } });
 
   let vuOnglet = ""; const maj = () => { if (OUV && !OUV.o.isConnected) OUV = null; majRonds(); majCartes(); };
   new MutationObserver(l => { if (l.every(m => m.target.closest && m.target.closest(".ts-c,.ts-rond,.ts-ouv,.ts-pluie"))) return; try { maj(); } catch (e) { console.error(e); } }).observe(E, { childList: true, subtree: true });
   document.addEventListener("lgn-look-image", bientot);
-  window.__taStory = { carte, vue, prete, demande, compose, photoDuSite, exemple, mienne, oublie: () => { delete memoire[cleVu()]; try { localStorage.removeItem(cleVu()); } catch (e) {} } };
+  window.__taStory = { carte, vue, prete, fraiche, demande, compose, photoDuSite, exemple, mienne, oublie: () => { delete memoire[cleVu()]; try { localStorage.removeItem(cleVu()); } catch (e) {} } };
 
   /* ==================== les styles ==================== */
   const st = document.createElement("style");
