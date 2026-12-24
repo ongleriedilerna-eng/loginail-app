@@ -139,7 +139,8 @@
       <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b><button type="button" class="sv-acc-x" data-sv="acc-x" aria-label="Cacher">×</button>
       <div class="sv-acc-sc"><button type="button" class="sv-acc-im" data-po="site-creer" aria-label="Finir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button></div>
       <button type="button" class="sv-go" data-po="site-creer">Finir mon site</button></section>`; };
-  const carteAcc = () => { const co = enCours(); if (co) return carteCours(co); const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d);
+  /* 24/12 (D502, Marie : « un peu putaclic, en mode elle veut trop cliquer ») : la carte cache sa story, « N'appuie pas. », puis « Ta story est prête » (ta-story.js), aux mêmes moments */
+  const carteAcc = () => { const co = enCours(), TS = window.__taStory; if (co) return (TS && TS.carte.cours()) || carteCours(co); if (TS) return TS.carte.brouillon(); const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d);
     return `<section class="sv-acc${t.s ? " s" : ""} sv-attend-sur" data-cle="${esc(JSON.stringify([nom, e.d.fond || "", t.css || "", plus()]))}" aria-label="Ton site"><div class="sv-acc-f" aria-hidden="true">${image(t)}<i style="--voile:${t.v}"></i></div>
       <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b><button type="button" class="sv-acc-x" data-sv="acc-x" aria-label="Cacher">×</button>
       <div class="sv-acc-sc"><button type="button" class="sv-acc-im" data-sv="monsite" aria-label="Voir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button><span class="sv-acc-ch" aria-hidden="true"></span></div>
@@ -180,7 +181,9 @@
     const S5 = L.sort((a, b) => b[1] - a[1]).slice(0, 5), cle = S5.map(x => x[0]).join("|"); c.classList.toggle("sv-nu", !S5.length); if (z._cle === cle) return; z._cle = cle;
     z.innerHTML = S5.map(([u], i) => { const [g, h, t, r, d] = FLOTTE[i]; return `<span style="left:${g}%;top:${h}%;width:${t}px;height:${t}px;--i:${i}"><img src="${esc(u)}" alt="" draggable="false" style="--r:${r}deg;--d:${d}s;--a:${(-i * 1.3).toFixed(1)}s"></span>`; }).join("");
     z.querySelectorAll("img").forEach(i => { i.onerror = () => i.parentNode.remove(); }); };
-  function monteAcc() { const c = E.querySelector('.vue.on[data-p="acc"]>.sv-acc'); if (!c) return; const co = enCours();
+  function monteAcc() { const c = E.querySelector('.vue.on[data-p="acc"]>.sv-acc'); if (!c) return;
+    if (c.classList.contains("ts-c")) { const quoi = localStorage.getItem("loginail-brouillon") || ""; if (c._demande !== quoi) { c._demande = quoi; CL.planifie(); } return; }   /* « Ta story » se dessine toute seule ; ici on demande seulement l'image de son site */
+    const co = enCours();
     if (co) { const im = c.querySelector(".sv-acc-im"), w = im.clientWidth; if (!MO || !w || im._mo) return; im._mo = MO.html(lookCours(co), co.b); im.insertAdjacentHTML("beforeend", im._mo); const m = im.lastElementChild; m.style.setProperty("--mo-z", (w / 393).toFixed(4)); im.classList.add("sv-la"); MO.regle(m); return; }
     const im = c.querySelector(".sv-acc-im"), html = CL.image("sur"), quoi = localStorage.getItem("loginail-brouillon") || "";
     /* pas encore d'image, ou son site a changé depuis (sans repasser par « Mon site ») : choisir-look.js la refait, seulement s'il le faut (.sv-attend-sur) */
@@ -269,7 +272,7 @@
   const maj = () => { monteSi(); monteAcc(); };
   new MutationObserver(maj).observe(E, { childList: true, subtree: true });
   document.addEventListener("lgn-look-image", () => { const R = E.querySelector('.vue.on[data-p="si"]>.sv'); if (R) habille(R); monteAcc(); });
-  window.__siteMoi = { moment, choix, prepare, avance };
+  window.__siteMoi = { moment, choix, prepare, avance, lance };
 
   /* ---------- les styles ---------- */
   const st = document.createElement("style");

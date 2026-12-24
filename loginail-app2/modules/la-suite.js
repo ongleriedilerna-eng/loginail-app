@@ -49,7 +49,8 @@
     site: () => { let e = []; try { e = PP() ? PP().etat() : []; } catch (x) {}
       return ["Et ton site ?", (e[0] && e[1] ? "Tes prestations et tes horaires sont déjà dedans. " : e[0] ? "Tes prestations sont déjà dedans. " : "On le fait ensemble. ") + "Gratuit à essayer : il reste en brouillon.", "Voir mon site"]; } };
   let arrivee = false;   /* la carte n'arrive en douceur qu'une fois, pas à chaque fois que l'Accueil se redessine */
-  const carte = k => { const [t, p, b] = C[k](), a = arrivee ? "" : " ls-arrive"; arrivee = true;
+  const carte = k => { if (k === "site" && window.__taStory) return window.__taStory.carte.sans();   /* 24/12 (D502) : « N'appuie pas. », puis « Et si c'était ton site ? » (ta-story.js) */
+    const [t, p, b] = C[k](), a = arrivee ? "" : " ls-arrive"; arrivee = true;
     return `<div class="ls-c${k === "tour" ? " ls-tour" : ""}${a}" data-ls-carte="${k}"><h3>${t}</h3><p>${p}</p>${k === "tour" ? PAGES : ""}<button class="ls-b" data-ls="va">${b}</button>${X}</div>`; };
 
   /* ses vraies pages, dans la carte du tour : elles passent une fois, puis s'arrêtent (son Accueil reste calme) ; au doigt, elles suivent et gardent l'élan */

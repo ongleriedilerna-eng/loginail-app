@@ -290,6 +290,10 @@
     } catch (e) { console.warn("objets du fond", e); }
     finally { boite.remove(); } }
 
+  /* 24/12 (D502) : le même fond pour « Ta story » (ta-story.js). pret() = son site ; pret("Damier rose et chrome") = le fond d'un look, pour l'exemple. */
+  window.__storyFond = { fond, copie: () => copie(), pret: async nom => { await Promise.all([chargeFonds(), chargePolices()]); const n = nom || Object.assign({}, S.site && S.site.donnees, brouillon()).fond;
+    if (n && !(window.F100 && F100.idx[n] != null)) await fondsDuSite().catch(() => {}); return nom ? { fond: leFond(nom) } : site(); } };
+
   /* ---------- 4 · la story « Carnet » ---------- */
   /* 27/11 (Marie : « quand c'est complet, j'aime pas la manière dont c'est écrit ») : avant, « complet » en italique pâle, perdu dans la case.
      28/11 : Marie choisit A (contre un tampon de travers) : une étiquette pleine, couleur du site, « COMPLET » en capitales espacées.

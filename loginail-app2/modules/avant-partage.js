@@ -5,7 +5,7 @@
    Sa réponse est rangée dans son COMPTE (user_metadata.avant_partage) + dans le téléphone (si le réseau manque).
    À charger après vernis.js : le bandeau se pose sous le titre de la journée, agenda-vues.js le garde en semaine et en mois. */
 (function () {
-  const PARTAGES = '[data-v-partage],[data-a="bio"],[data-dsp="ouvre"]';
+  const PARTAGES = '[data-v-partage],[data-a="bio"],[data-dsp="ouvre"],[data-ts="poste"]';   /* 24/12 : « Poster ma story » (ta-story.js) dit à ses clientes de réserver */
   const RANG = { encours: 1, non: 2, fini: 2 };
   const cle = () => "loginail-avant-partage-" + S.user.id;
   const demo = () => !!window.SB_DEMO;   /* le salon de démonstration ne garde rien */
@@ -84,7 +84,7 @@
     const v = etat();
     if (RANG[v] === 2) return;
     stop();
-    const a = p.matches("[data-v-partage]") ? "data-v-partage" : p.matches('[data-a="bio"]') ? "data-a" : "data-dsp";
+    const a = p.matches("[data-v-partage]") ? "data-v-partage" : p.matches('[data-a="bio"]') ? "data-a" : p.matches("[data-ts]") ? "data-ts" : "data-dsp";
     voulu = [a, p.getAttribute(a)];
     if (v === "encours") gestes(); else question();
   }, true);

@@ -1657,7 +1657,8 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
   const brouillonSeul = () => LIBRE && S.user && S.site && S.site.en_ligne === false && !paye();
   const acc0 = VUES.acc;
   VUES.acc = () => { const h = acc0(); if (!S.poFete) return brouillonSeul() && !window.LP_PRO ? enHaut(h, pret()) : h;   /* D159 : l’Accueil a déjà « Mon site · Brouillon · Le mettre en ligne › » */
-    const c = `<div class="po-fete"><button class="po-x" data-po="fete-x" aria-label="Fermer">×</button><b>Ton site est en ligne</b><small>${esc(S.poFete.replace(/^https:\/\//, ""))} · tes clientes peuvent réserver.</small><button class="po-part" data-po="partage">Partager mon lien</button></div>`;
+    /* 24/12 (D502, Marie : « j'aime bien […] avec Poster ma story ») : sa story en petit, à la couleur de son look (ta-story.js) ; « Partager mon lien » reste dans Mon site › Partager */
+    const c = window.__taStory ? window.__taStory.carte.ligne() : `<div class="po-fete"><button class="po-x" data-po="fete-x" aria-label="Fermer">×</button><b>Ton site est en ligne</b><small>${esc(S.poFete.replace(/^https:\/\//, ""))} · tes clientes peuvent réserver.</small><button class="po-part" data-po="partage">Partager mon lien</button></div>`;
     const f = document.createElement("div"); f.innerHTML = h; const tt = f.querySelector(".tete") || (f.querySelector("h1") && f.querySelector("h1").parentElement);
     if (tt) tt.insertAdjacentHTML("afterend", c); else f.insertAdjacentHTML("afterbegin", c); return f.innerHTML; };
   async function partage() { const u = S.poFete || (S.site && lienDuSite(S.site)); if (!u) return;
