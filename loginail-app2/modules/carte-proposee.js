@@ -2,7 +2,8 @@
    LA CARTE DE L'ÉCRAN VERROUILLÉ, PROPOSÉE UNE FOIS, dès qu'elle est tranquille sur son Accueil (jamais par-dessus le mot d'accueil, les premiers pas, le tour
    ou une autre fenêtre). Appli iPhone seulement, et seulement si l'outil de la carte est vraiment dedans (il répond à « etat »).
    La carte est ALLUMÉE au départ (D441) : « Oui, je la veux » la garde, « Non merci » l'éteint (carte + serveur), la croix ne change rien.
-   Un seul effet : l'écran de l'iPhone est noir, il s'allume et la carte monte. Le dessin = celui de l'iPhone (natif/ProchaineCliente).
+   Un seul effet : l'écran de l'iPhone est noir, il s'allume et la carte monte. Le dessin = celui de l'iPhone (natif/ProchaineCliente),
+   24/12 : en vitre claire à la couleur de SON appli (teinte() de prochaine-cliente.js).
    Vu une fois = gardé dans CET iPhone, comme le choix lui-même. Chargé APRÈS prochaine-cliente.js. */
 (function () {
   const VU = "pc-propose", PC = () => window.__prochaineCliente, E = document.getElementById("E"); if (!E) return;
@@ -19,12 +20,12 @@
 #E .cpr-ile{position:absolute;z-index:3;top:9px;left:50%;width:86px;height:25px;margin-left:-43px;border-radius:13px;background:#10131B}
 #E .cpr-date,#E .cpr-h{position:absolute;left:0;right:0;color:#fff;font-family:-apple-system,system-ui,sans-serif}
 #E .cpr-date{top:46px;font-size:16px;font-weight:600}#E .cpr-h{top:62px;font-size:74px;line-height:1.1;font-weight:700;letter-spacing:-2px}
-#E .cpr-carte{position:absolute;left:7px;right:7px;top:160px;padding:13px 14px 11px;border-radius:24px;background:rgba(255,255,255,.92);color:#1C2B4B}
+#E .cpr-carte{position:absolute;left:7px;right:7px;top:160px;padding:13px 14px 11px;border-radius:24px;background:var(--pc-fond);color:var(--pc-encre);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}
 #E .cpr-l{display:flex;align-items:center;gap:6px}#E .cpr-q{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:7px;text-align:left}#E .cpr-q.d{flex-direction:row-reverse;text-align:right}
-#E .cpr-q i{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 3px rgba(28,43,75,.07)}
-#E .cpr-q b{display:block;font:700 16px/1.2 LoginailTitre,Jost,sans-serif;white-space:nowrap}#E .cpr-q span{display:block;margin-top:2px;font-size:12.5px;line-height:1.25;color:#66718A;white-space:nowrap}
-#E .cpr-m{flex:none;font-size:13px;line-height:1.2;color:#66718A;text-align:center}#E .cpr-m b{display:block;font:700 23px/1.2 LoginailTitre,Jost,sans-serif;color:#1C2B4B}
-#E .cpr-t{height:4px;margin-top:10px;border-radius:2px;background:#1C2B4B}#E .cpr-hh{display:flex;justify-content:space-between;margin-top:4px;font-size:12.5px;color:#66718A}
+#E .cpr-q i{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+#E .cpr-q b{display:block;font:700 16px/1.2 LoginailTitre,Jost,sans-serif;white-space:nowrap}#E .cpr-q span{display:block;margin-top:2px;font-size:12.5px;line-height:1.25;white-space:nowrap}
+#E .cpr-m{flex:none;font-size:13px;line-height:1.2;text-align:center}#E .cpr-m b{display:block;font:700 23px/1.2 LoginailTitre,Jost,sans-serif}
+#E .cpr-t{height:4px;margin-top:10px;border-radius:2px;background:var(--pc-trait)}#E .cpr-hh{display:flex;justify-content:space-between;margin-top:4px;font-size:12.5px}
 #E .cpr-noir{position:absolute;inset:0;z-index:2;background:#10131B;opacity:0;pointer-events:none}
 #E .cpf.anime .cpr-noir{animation:cpNoir .5s ease-out .55s both}@keyframes cpNoir{from{opacity:1}to{opacity:0}}
 #E .cpf.anime .cpr-carte{animation:cpCarte .55s cubic-bezier(.32,.72,0,1) .95s both}@keyframes cpCarte{from{opacity:0;transform:translateY(46px)}}
@@ -44,6 +45,8 @@
     const v = document.createElement("div"), f = document.createElement("div"); v.className = "cpv"; f.className = "cpf anime";
     f.setAttribute("role", "dialog"); f.setAttribute("aria-modal", "true"); f.setAttribute("aria-label", "La carte sur ton iPhone verrouillé");
     const date = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    const t = PC().teinte(), [r, g, b] = [1, 3, 5].map(i => parseInt(t.fond.substr(i, 2), 16));
+    f.style.setProperty("--pc-fond", `rgba(${r},${g},${b},${t.voile})`); f.style.setProperty("--pc-encre", t.encre); f.style.setProperty("--pc-trait", t.trait);
     f.innerHTML = `<button class="cpr-x" aria-label="Fermer">${X}</button>
       <div class="cpr-tel" aria-hidden="true"><div class="cpr-ile"></div><div class="cpr-date">${date}</div><div class="cpr-h">10:25</div>
         <div class="cpr-carte"><div class="cpr-l"><div class="cpr-q"><i style="background:#EBB8BC"></i><div><b>Julie M.</b><span>Pose gel</span></div></div>
