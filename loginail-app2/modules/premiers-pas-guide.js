@@ -420,7 +420,8 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     fermeDu(pp); l.classList.add("ici"); pp.classList.add("prix"); l.querySelector(".ppf-du").outerHTML = `<button type="button" class="ppf-du" aria-expanded="false" aria-label="Durée : ${duree(PRL[at].d)}">${duree(PRL[at].d)}</button>`; if (nv) nv.value = ""; if (f) f.scrollTop = 0;
     px.focus({ preventScroll: true }); try { px.select(); } catch (e) {}
   }
-  const lignePr = (x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${esc(x.n)}</b>${choixDu(x.d, k)}${x.opt ? '<em class="ppf-pl">+</em>' : ""}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" placeholder=" " inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`;
+  const nomPr = n => esc(n).replace(/[^\s\/]+-[^\s\/]+|niveau \d+/gi, m => `<span style="white-space:nowrap">${m}</span>`);   /* 25/12 : « Gel-X » et « niveau 2 » ne se coupent jamais en fin de ligne */
+  const lignePr = (x, k) => `<div class="ppf-l${x.on ? " on" : ""}" data-ppl="${k}" role="button" onclick=""><span class="ppf-c">${SV(IC.coche, 14, 2.8)}</span><b>${nomPr(x.n)}</b>${choixDu(x.d, k)}${x.opt ? '<em class="ppf-pl">+</em>' : ""}<input class="ppf-px" data-ppk="${k}" value="${esc(x.px)}" placeholder=" " inputmode="decimal" aria-label="Prix de ${esc(x.n)}"><em>€</em></div>`;
   function listePr() {
     const [n, t] = btnPr(), ligne = lignePr;
     const B = PRL.map((x, k) => [x, k]).filter(([x]) => !x.opt), O = PRL.map((x, k) => [x, k]).filter(([x]) => x.opt);
