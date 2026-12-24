@@ -651,6 +651,10 @@ html body #E#E .feuille .s5-deux .btn.s5-part.s5-pause{flex:1 1 100%}
 .s5-gestes{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px;text-align:left}
 .s5-gestes li{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:14px;font-size:14px;line-height:1.4;color:var(--v-fonce,#1E1C1B);animation:s5In .28s cubic-bezier(.2,.8,.2,1) both}
 .s5-gestes li b{font-weight:500}.s5-gestes li i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--v-acc,#B5475E);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:500;font-style:normal}
+.s5-mot{padding:14px 12px 8px;text-align:center;color:var(--v-fonce,#1E1C1B)}
+.s5-mot b{display:block;font:700 18px/1.2 LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;text-wrap:balance}.s5-mot span{display:block;margin-top:6px;font-size:15px;line-height:1.35;text-wrap:balance}
+html body #E .feuille .s5-net li b{font-weight:600!important}
+.s5-note{margin:0;padding:6px 10px 10px;font-size:13px;line-height:1.45;color:var(--v-doux,#6B625C);text-align:left}
 .s5-ecrire{display:block;width:calc(100% - 12px);margin:4px 6px 6px;height:42px;border-radius:999px;border:1px solid #1E1C1B;background:#fff;font:inherit;font-size:14px;color:var(--v-fonce,#1E1C1B)}
 @keyframes s5In{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){.s5-gestes li{animation:none}}
@@ -691,15 +695,33 @@ html body #E#E .feuille .s5-deux .btn.s5-part.s5-pause{flex:1 1 100%}
   /* 21/11 (Marie) : comme sur loginail.fr « Créer mon site » : une pastille par appli, « Touche la tienne », et les étapes VRAIES de chaque appli
      (vérifiées le 21/11 dans leurs pages d'aide : Planity et Booksy n'ont pas de bouton pour la pro, il faut leur écrire ; Treatwell et Fresha, oui) */
   const IMP = {
-    planity: { n: "Planity", c: "#1E1C1B", mail: "contact@planity.com", t: ["Écris à <b>contact@planity.com</b> depuis l’adresse mail de ton compte Planity (pas par téléphone : Planity refuse, par sécurité).", "Demande ton <b>fichier clients</b>. Planity te l’envoie par mail, ou active pour toi le bouton <b>Clients › Fichier client › Gestion › Exporter</b>.", "Enregistre le fichier, reviens ici et touche <b>Choisir un fichier</b>."] },
-    booksy: { n: "Booksy", c: "#2E7D74", mail: "info.fr@booksy.com", t: ["Écris à Booksy France : <b>info.fr@booksy.com</b>. Kiute, c’est maintenant Booksy : c’est pareil.", "Demande <b>la liste de tes clients en fichier CSV</b>. Booksy te l’envoie par mail.", "Enregistre le fichier, reviens ici et touche <b>Choisir un fichier</b>."] },
+    planity: { n: "Planity", c: "#1E1C1B", mail: "contact@planity.com", h: ["Écrire un mail ? La flemme.", "Du coup, on l’a fait à ta place."], bt: "Ouvrir le mail tout prêt",
+      t: ["Envoie-le depuis <b>l’adresse mail de ton compte Planity</b>. Pas la peine d’appeler, ils disent non.", "Ils t’envoient ton fichier, ou ils activent pour toi le bouton <b>Clients › Fichier client › Gestion › Exporter</b>.", "Reviens ici avec le fichier, et on range tes clientes."],
+      note: "On leur demande aussi tes rendez-vous à venir, pour que tu puisses les recopier. En attendant, écris déjà à la main tes clientes de cette semaine." },
+    booksy: { n: "Booksy", c: "#2E7D74", mail: "info.fr@booksy.com", h: ["Booksy aussi veut un mail.", "T’inquiète, on l’a écrit aussi."], bt: "Ouvrir le mail tout prêt", t: ["Envoie-le depuis <b>l’adresse mail de ton compte Booksy</b>. Tu étais chez Kiute ? C’est pareil.", "Ils t’envoient <b>la liste de tes clientes</b> par mail.", "Reviens ici avec le fichier, et on range tes clientes."] },
     treatwell: { n: "Treatwell", c: "#E5674A", t: ["Sur un <b>ordinateur</b>, connecte-toi à Treatwell Connect avec le compte <b>propriétaire</b>.", "Onglet <b>Clients</b> en haut, puis <b>Exporter</b> en bas à droite : le fichier se télécharge.", "Sur cet ordinateur, ouvre <b>app.loginail.fr</b>, puis Clientèle › Importer › <b>Choisir un fichier</b>."] },
-    fresha: { n: "Fresha", c: "#6B5CE7", t: ["Dans l’appli Fresha, touche <b>Clients</b> en bas.", "Touche les <b>3 points</b> en haut à droite, puis <b>CSV</b>.", "Enregistre-le dans Fichiers, reviens ici et touche <b>Choisir un fichier</b>."] },
+    fresha: { n: "Fresha", c: "#6B5CE7", h: ["Fresha ? Même pas de mail.", "Trois touches, et c’est plié."], t: ["Dans l’appli Fresha, touche <b>Clients</b> en bas.", "Touche les <b>3 points</b> en haut à droite, puis <b>CSV</b>.", "Enregistre-le dans <b>Fichiers</b>, reviens ici, et on range tes clientes."] },
     contacts: { n: "Mes contacts", ic: '<circle cx="8" cy="5.6" r="2.6"/><path d="M3 13.6c.6-2.6 2.6-3.9 5-3.9s4.4 1.3 5 3.9"/>', t: ["Ouvre <b>Contacts</b> sur ton iPhone et touche <b>Listes</b> en haut à gauche.", "Reste appuyée sur une liste (« Tous les contacts », ou une liste « Clientes »), puis touche <b>Exporter</b>.", "<b>Enregistrer dans Fichiers</b>, reviens ici et touche <b>Choisir un fichier</b>."] },
     autre: { n: "Autre appli", ic: '<path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.8 2.8 0 0 1 4 4L11 8.5M9 11.5l-1.2 1.2a2.8 2.8 0 0 1-4-4L5 7.5"/>', t: ["Écris au <b>service client</b> de ton appli de réservation.", "Demande <b>l’export de ton fichier clients</b> (Excel ou CSV). Ce sont tes données : la loi (RGPD) l’oblige à te les donner.", "Enregistre le fichier, reviens ici et touche <b>Choisir un fichier</b>."] } };
   const MAILIMP = "Bonjour,%0A%0AJe souhaite récupérer mon fichier clients (prénoms, noms, téléphones) en fichier Excel ou CSV.%0A%0AMerci !";
-  const impAide = k => { const A = IMP[k]; return `<ol class="s5-gestes">${A.t.map((x, i) => `<li style="animation-delay:${i * 60}ms"><i>${i + 1}</i><span>${x}</span></li>`).join("")}</ol>`
-    + (A.mail ? `<button class="s5-ecrire" data-href="mailto:${A.mail}?subject=${encodeURIComponent("Mon fichier clients")}&body=${MAILIMP}">Écrire à ${A.n}</button>` : ""); };
+  /* 24/12 (Marie : « Oui, améliore-le ») : un seul mail à Planity pour tout demander : le fichier, le bouton « Exporter » et les rendez-vous. Chez eux, les deux exports
+     s'activent seulement sur demande, par mail, depuis l'adresse du compte (aide Planity du 14/09/2026 pour les clientes, du 02/11/2026 pour les rendez-vous).
+     Rien n'est promis sur les rendez-vous à venir : leur aide ne dit pas s'ils y sont, donc on le demande clairement. */
+  const mailPlanity = () => { const nom = String((typeof legal === "function" && legal().salon) || "").trim();
+    return encodeURIComponent(`Bonjour,
+
+Je suis responsable ${nom ? `de l’établissement « ${nom} »` : "de mon établissement"} et je vous écris depuis l’adresse e-mail de mon compte Planity.
+
+Pouvez-vous, s’il vous plaît :
+
+1. m’envoyer mon fichier clients complet (prénoms, noms, téléphones), en Excel ou CSV ;
+2. activer le bouton « Exporter » dans Clients, Fichier client, Gestion ;
+3. activer l’export des détails de mes rendez-vous, et me dire comment y avoir aussi ceux à venir.
+
+Merci beaucoup !`); };
+  const impAide = k => { const A = IMP[k]; return (A.h ? `<div class="s5-mot"><b>${A.h[0]}</b><span>${A.h[1]}</span></div>` : "") + `<ol class="s5-gestes${A.h ? " s5-net" : ""}">${A.t.map((x, i) => `<li style="animation-delay:${i * 60}ms"><i>${i + 1}</i><span>${x}</span></li>`).join("")}</ol>`
+    + (A.mail ? `<button class="s5-ecrire" data-href="mailto:${A.mail}?subject=${encodeURIComponent(k === "planity" ? "Mon fichier clients et mes rendez-vous" : "Mon fichier clients")}&body=${k === "planity" ? mailPlanity() : MAILIMP}">${A.bt || "Écrire à " + A.n}</button>` : "")
+    + (A.note ? `<p class="s5-note">${A.note}</p>` : ""); };
   const pl0 = () => ouvre(`<h3>Importer mes clientes</h3><div class="sous">Pour ne pas tout retaper quand tu commences.</div>
       <p class="s5-ou">Touche la tienne pour voir où trouver le fichier :</p>
       <div class="s5-srcs">${Object.keys(IMP).map(k => `<button type="button" data-s5i="${k}">${IMP[k].ic ? `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3">${IMP[k].ic}</svg>` : `<i style="background:${IMP[k].c}"></i>`}${IMP[k].n}</button>`).join("")}</div>
