@@ -29,7 +29,7 @@
   const courbe = x => { /* un geste de la main : part doucement, finit très doucement (cubic-bezier .4,0,.1,1) */
     let a = 0, b = 1, u = x; for (let i = 0; i < 18; i++) { u = (a + b) / 2; const X = 3 * (1 - u) * (1 - u) * u * .4 + 3 * (1 - u) * u * u * .1 + u * u * u; X < x ? a = u : b = u; } return 3 * (1 - u) * u * u + u * u * u; };
 
-  const ouverte = () => { const o = document.getElementById("ouv"); return !!window.__ouvOA || !o || o.classList.contains("fin"); };
+  const ouverte = () => { const o = document.getElementById("ouv"); return window.__ouvOA === 2 || !o || o.classList.contains("fin"); };
 
   /* tout le lourd (images, dessin) est préparé d'avance, pendant que l'appli charge : la 1re page n'attend pas, et le pinceau est prêt quand le logo s'en va */
   const prepare = async () => {
@@ -54,7 +54,7 @@
   const calme = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
   const lance = () => { const o = { p: null }; o.fini = prepare().then(p => { o.p = p; }, () => {}); return o; };
   let avance = null;
-  try { if (!calme() && document.documentElement.classList.contains("plein") && !localStorage.getItem("sb-scfhaombuptmrlkdhcsl-auth-token") && localStorage.getItem("loginail-demo") !== "1") avance = lance(); } catch (e) {}   /* seulement sans compte : une pro connectée ne charge rien */
+  try { if (!calme() && document.documentElement.classList.contains("plein") && !localStorage.getItem("sb-scfhaombuptmrlkdhcsl-auth-token") && localStorage.getItem("loginail-demo") !== "1") { avance = lance(); window.__pinceauAttend = avance.fini; avance.fini.then(() => { window.__pinceauAttend = null; }); } } catch (e) {}   /* seulement sans compte : une pro connectée ne charge rien */
 
   window.pinceauVernit = async ph => {
     if (!ph || ph.dataset.vivant || calme()) return; ph.dataset.vivant = "1";
