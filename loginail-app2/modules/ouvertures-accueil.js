@@ -52,12 +52,17 @@ html.v9 body #E#E .oa-copie.oa-rep .vue .v-haut-ag>:is(.tete,.nav-sem){max-heigh
 #E.oa-net .vue[data-p="ag"] *{transition:none!important}`;
   document.head.appendChild(st);
 
+  /* 24/12 (vidéo de Marie, image par image : la fenêtre surgissait déjà à mi-hauteur) : même parti au bon moment, le mouvement sautait en avant quand l'iPhone
+     mettait 0,1 s à dessiner le flou. Pendant les premières images, il n'avance jamais de plus d'une image et demie à la fois : on voit tout le trajet. Jamais plus de 0,16 s rattrapée en tout : sur un téléphone lent, l'ouverture ne devient pas un ralenti. */
+  window.__sansSaut = L => { let n = 14, reste = 160, vu = L.map(a => a.currentTime || 0);
+    const pas = () => { const saut = Math.max(0, ...L.map((a, i) => a.playState === "running" ? (a.currentTime || 0) - vu[i] : 0)), perdu = saut > 34 ? Math.min(reste, saut - 25) : 0; reste -= perdu; L.forEach((a, i) => { if (a.playState !== "running") return; const t = a.currentTime || 0; if (t - vu[i] > 34 && perdu) a.currentTime = t - perdu; vu[i] = a.currentTime || 0; }); if (--n) requestAnimationFrame(pas); };
+    requestAnimationFrame(pas); };
   /* le départ attend que la fenêtre soit dessinée : on retient le mouvement 2 images, puis il part de 0 (le bouton touché réagit déjà, lui) */
   const retient = () => {
     const L = [".feuille", ":scope>.voile", ":scope>.vue.on", ":scope>.ong"].map(s => E.querySelector(s)).filter(Boolean)
       .flatMap(n => n.getAnimations ? n.getAnimations() : []).filter(a => a.playState === "running" && (a.currentTime || 0) < 40);
     L.forEach(a => a.pause());
-    requestAnimationFrame(() => requestAnimationFrame(() => L.forEach(a => { if (a.playState === "paused") a.play(); })));
+    requestAnimationFrame(() => requestAnimationFrame(() => { L.forEach(a => { if (a.playState === "paused") a.play(); }); window.__sansSaut(L); }));
   };
   /* ---------- En attente (attente-journee.js) : le Planning monte par-dessus l'Accueil et redescend par le même chemin.
      Avant : l'Accueil disparaissait d'un coup, puis le haut du Planning se repliait sous les yeux.
