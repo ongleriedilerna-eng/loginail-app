@@ -463,10 +463,6 @@ html body #E .su-b2 small{display:block;font-size:13px;font-weight:400;letter-sp
   }, true);
   document.addEventListener("change", e => { if (e.target.id === "cg-du" || e.target.id === "cg-au") { CG.du = $("#cg-du", E).value; CG.au = $("#cg-au", E).value; if (CG.au < CG.du) CG.au = CG.du; CG.sel = plageCG(CG.du, CG.au); CG.touche = true; feuilleConges(); } });
 
-  /* ---------- la semaine coulisse : on glisse à gauche ou à droite sur les jours ---------- */
-  /* 17/11 : un seul code pour le geste (plus bas, « la semaine suit le doigt ») ; ici on avale juste le clic qui suit un glissement */
-  {
-    document.addEventListener("click", e => { if (Date.now() - (window.__semAvale || 0) < 400 && e.target.closest && e.target.closest(".semaine")) { e.stopPropagation(); e.preventDefault(); } }, true); }
   let avale = 0;
   /* ---------- faire glisser un rendez-vous dans l'agenda (on reste appuyée, puis on monte ou on descend) ---------- */
   let G = null;
@@ -1267,7 +1263,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
 .rv-fid-n.gros b{font-weight:500;color:var(--v-fonce,#1E1C1B)}
 .ph-carte{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;border-radius:20px;padding:10px 10px 10px 16px;background:#fff;font-size:14px}.ph-carte b{font-weight:500}
 .ph-carte button{flex:none;border:0;border-radius:99px;background:var(--acc,#B5475E);color:#fff;padding:10px 16px;font:inherit;font-size:13px;display:flex;align-items:center;gap:6px}
-.semaine,.nav-sem{touch-action:pan-y}.semaine.suit{transition:none!important}.semaine.glisse{transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .34s}`;
+.semaine,.nav-sem{touch-action:pan-y}`;
   document.head.appendChild(st);
   const tel = t => String(t || "").replace(/\s/g, "");
   new MutationObserver(() => {
@@ -1282,46 +1278,7 @@ h3 .lap{font-size:11px;vertical-align:4px}
   /* 01/12 (D183) : « Envoyer » = l'image de sa carte + le texte (vouvoiement), par le menu de partage de l'iPhone (modules/cartes.js) */
   document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest('[data-ph="carte"]'); if (!b) return; e.stopPropagation(); e.preventDefault();
     const c = S.clientes.find(x => x.id === b.dataset.cli); if (c && window.__carteFid) __carteFid.envoie(c, true, b); }, true);
-  /* la semaine suit le doigt, puis la nouvelle arrive du bon côté.
-     17/11 (Marie) : un seul code décide (avant, deux codes avec des règles différentes : la semaine pouvait partir sans être remplacée → chiffres invisibles) ;
-     dès que le doigt part sur le côté, la page ne défile plus (avant, elle descendait jusqu'en bas de l'agenda). */
-  /* 18/11 (Marie : « les chiffres se suppriment puis se remettent ») : la semaine d'avant et celle d'après sont collées de chaque côté,
-     comme sur le calendrier de l'iPhone ; on glisse directement sur la vraie semaine voisine, il n'y a plus jamais de trou. */
-  let x0 = null, y0 = 0, bouge = false, enCours = false;
-  const ECART = 22;
-  const posee = s => { s.classList.remove("suit", "glisse"); s.style.transition = ""; s.style.transform = ""; s.style.opacity = ""; s.querySelectorAll(":scope>.sem-v").forEach(v => v.remove()); };
-  const voisine = (s, d) => { const v = document.createElement("div"); v.className = "sem-v"; v.setAttribute("aria-hidden", "true");
-    v.style.cssText = `position:absolute;top:0;bottom:0;width:100%;left:calc(${d > 0 ? 100 : -100}% + ${d * ECART}px);display:grid;grid-template-columns:repeat(7,1fr);gap:inherit;pointer-events:none`;
-    const tous = S.tous && S.tous.length ? S.tous : S.rdv, auj = new Date();
-    s.querySelectorAll(":scope>button").forEach((b, i) => { const c = b.cloneNode(true), dt = plusJours(S.lundi, 7 * d + i);
-      const n = tous.filter(r => memeJour(new Date(r.debut), dt) && r.statut !== "annule").length;
-      c.classList.toggle("plein", !!n); c.removeAttribute("data-jour");
-      const bb = c.querySelector("b"), sm = c.querySelector("small"); if (bb) bb.textContent = dt.getDate();
-      if (sm) sm.textContent = memeJour(dt, auj) ? "auj." : COURT[i].toLowerCase() + ".";
-      v.appendChild(c); });
-    s.appendChild(v); };
-  const prepare = s => { if (s.querySelector(":scope>.sem-v")) return; if (getComputedStyle(s).position === "static") s.style.position = "relative"; voisine(s, -1); voisine(s, 1); };
-  /* 21/11 soir (Marie : « on peut faire plus joli pour la glissade ») : le texte « Du … au … » et la journée en dessous suivent aussi le doigt
-     (plus doucement, ils s'effacent), puis la nouvelle semaine arrive du bon côté (gestes-2111.js) ; un petit coup rapide suffit. */
-  let t0 = 0; const suiveurs = () => [E.querySelector(".vue.on .nav-sem span"), E.querySelector(".vue.on .pap")].filter(Boolean);
-  E.addEventListener("touchstart", e => { const z = !enCours && e.target.closest && e.target.closest(".semaine,.nav-sem"); x0 = z && e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; bouge = false; t0 = Date.now(); }, { passive: true });
-  E.addEventListener("touchmove", e => { if (x0 == null) return; const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
-    if (!bouge) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; if (Math.abs(dy) >= Math.abs(dx)) { x0 = null; return; } bouge = true; }
-    if (e.cancelable) e.preventDefault();
-    const s = E.querySelector(".vue.on .semaine"); if (s) { prepare(s); s.classList.add("suit"); s.style.transform = `translateX(${dx}px)`; }
-    suiveurs().forEach((el, i) => { el.style.transition = "none"; el.style.transform = `translateX(${dx * (i ? .12 : .45)}px)`; el.style.opacity = Math.max(i ? .35 : 0, 1 - Math.abs(dx) / (i ? 420 : 150)); }); }, { passive: false });
-  const fin = async e => { if (x0 == null || !bouge) { x0 = null; return; } const dx = e.changedTouches[0].clientX - x0; x0 = null; bouge = false; window.__semAvale = Date.now();
-    const s = E.querySelector(".vue.on .semaine"); if (!s) return;
-    s.classList.remove("suit"); s.classList.add("glisse");
-    const sv = suiveurs(), vite = Math.abs(dx) > 18 && Date.now() - t0 < 250;
-    if (e.type === "touchcancel" || (Math.abs(dx) < 45 && !vite)) { s.style.transform = ""; sv.forEach(el => { el.style.transition = "transform .3s cubic-bezier(.22,1,.36,1),opacity .3s"; el.style.transform = ""; el.style.opacity = ""; }); setTimeout(() => posee(s), 340); return; }   /* pas assez loin : elle revient */
-    const d = dx < 0 ? 1 : -1; enCours = true; s.style.transform = `translateX(calc(${-d * 100}% - ${d * ECART}px))`;
-    sv.forEach((el, i) => { el.style.transition = "transform .22s cubic-bezier(.4,0,1,1),opacity .2s"; el.style.transform = `translateX(${-d * (i ? 30 : 60)}px)`; el.style.opacity = "0"; });
-    window.__semArr = { t: Date.now(), d };
-    S.lundi = plusJours(S.lundi, 7 * d); S.jour = plusJours(S.jour, 7 * d);
-    try { await Promise.all([chargeSemaine(), new Promise(r => setTimeout(r, 340))]); } catch (x) {}
-    rendu(); enCours = false; const n = E.querySelector(".vue.on .semaine"); if (n) posee(n); };
-  E.addEventListener("touchend", fin, { passive: true }); E.addEventListener("touchcancel", fin, { passive: true });
+  /* 24/12 : la bande des dates qu'on glisse (une semaine) est dans jour-glisse.js, avec la journée du dessous : un seul code décide */
 })();
 
 /* ===== 19/11 (Marie) : « Annuler le rendez-vous » demande d'abord « Voulez-vous vraiment annuler ? » (un toucher par erreur prévenait la cliente).

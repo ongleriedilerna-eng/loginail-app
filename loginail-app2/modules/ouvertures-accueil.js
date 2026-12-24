@@ -22,7 +22,7 @@ ${P}.md-monte.v9-md:not(.fe)${F}{transform:translateY(102%)!important;border-rad
 /* 2 · sur place : le Planning ne recule pas, pas de voile. oa-arrive : le Planning s'efface (0,1 s), puis ce qu'il y a dans la page arrive
    (sur .fc : v9-rdv.js garde la fenêtre à opacity 1 !important, un fondu posé sur elle ne se voyait jamais) ; oa-rentre : l'inverse */
 ${P}.md-place.fe>.vue.on{transform:none!important;border-radius:0!important;box-shadow:none!important}
-${P}.md-place.fe>.ong{transform:none!important}
+${P}.md-place.fe:not(.bas-petit)>.ong{transform:none!important}
 ${P}.md-place>.voile{opacity:0!important;transition:none!important}
 ${P}.md-place.v9-md.fe${F}{animation:none!important}
 ${P}.md-place.oa-arrive${F}{background:transparent!important}
