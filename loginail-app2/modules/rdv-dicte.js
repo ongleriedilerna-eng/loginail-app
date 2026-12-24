@@ -439,7 +439,8 @@
       chargeVisites(); setTimeout(ferme, 1700);
     } catch (e) { console.error(e); b.disabled = false; b.textContent = "Réessayer"; dit("Oups, ça n’a pas marché. Réessaie."); }
   }
-  function ferme() { if (ecoute) { const x = ecoute; ecoute = null; try { x.abort ? x.abort() : x.stop(); } catch (e) {} } if (!D) return; const z = D.z; z.classList.remove("on"); setTimeout(() => { z.remove(); relitDerriere(); }, 420); D = null; }
+  function ferme() { if (ecoute) { const x = ecoute; ecoute = null; try { x.abort ? x.abort() : x.stop(); } catch (e) {} } if (!D) return; const z = D.z; z.classList.remove("on"); { const a = document.activeElement; if (a && z.contains(a) && a.blur) a.blur(); }   /* 24/12 (Marie) : le clavier descend avec la fenêtre, pas après */
+    setTimeout(() => { z.remove(); relitDerriere(); }, 420); D = null; }
   window.ouvreDicte = function (o) {
     if (D && D.z.isConnected) return; E.scrollTop = 0;
     D = { z: ecran(), texte: "", liste: [], lignes: [], garde: [], voix: VOIX }; if (o && o.texte) { D.voix = false; D.colle = true; } D.voix ? voix() : saisie();
