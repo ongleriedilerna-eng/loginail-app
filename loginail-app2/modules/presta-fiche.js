@@ -148,7 +148,7 @@
   const NOMS_T = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
   const taillesOk = () => F.tailles.map(t => ({ n: t.n, prix: montantDe(t.prix), duree: Math.round(+t.duree) })).filter(t => t.prix != null && t.duree >= 5 && t.duree <= 720);
   /* 24/12 : « C'est mon travail » : la phrase que sa cliente lira au-dessus des photos (la même fonction que le site) */
-  const phrase = () => { let b = null; try { b = JSON.parse(localStorage.getItem("loginail-brouillon")); } catch (e) {} return K.phrasePhotos({ photosMoi: F.moi }, b); };
+  const phrase = () => K.phrasePhotos({ photosMoi: F.moi });
   function vignettes() {
     return F.photos.map((p, k) => `<div class="pf-ph"><button type="button" class="pf-ed" data-pf-ed="${k}" aria-label="Agrandir ou recadrer la photo ${k + 1}"><img src="${K.esc(p.url)}" alt=""><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5.5l3 3M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg></i></button><button type="button" data-pf-x="${k}" aria-label="Retirer la photo"><i>×</i></button></div>`).join("")
       + `<button type="button" class="pf-plus" data-pf-plus aria-label="Ajouter une photo"${F.photos.length >= K.MAX_PHOTOS ? " hidden" : ""}>+</button>`;
