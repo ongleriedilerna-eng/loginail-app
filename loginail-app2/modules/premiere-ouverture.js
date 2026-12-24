@@ -594,7 +594,7 @@
   async function sors() { const fini = CR.fini && S.pret && S.user && !S.site;
     if (!fini) coursNote(); else if (PO.ecran === "salon") { const b = await crSite(); if (CR.avant) { await crHabille(b); if (!(CR.avant.stickers || []).length) { b.stickers = []; b.lookPret = false; } } if (PO.ecran !== "salon") return; crRange(b); }
     else if (CR.avant) crRange(CR.avant); CR.avant = null;
-    const b = fini ? brouillon() : null; CR.fini = false; PO.dansAppli = false; if (b && b.nom) S.site = { slug: "", en_ligne: false, donnees: b }; squelette(); rendu(); if (b && b.nom) finitDeRanger(b); }
+    const b = fini ? brouillon() : null; CR.fini = false; PO.dansAppli = false; ouvertNote(); if (b && b.nom) S.site = { slug: "", en_ligne: false, donnees: b }; squelette(); rendu(); if (b && b.nom) finitDeRanger(b); }
   let aRanger = null;
   const finitDeRanger = async b => { aRanger = null; try { await garde(b); { const n = brouillon(); if (n && n.nom && JSON.stringify(n) !== JSON.stringify(b)) await garde(n); }   /* changé pendant qu'on rangeait */
       oublie(); await chargeTout(); if (!E.querySelector(".po-cree,.po-look,.po-prep") && !E.classList.contains("fe")) rendu(); } catch (e) { console.error(e); aRanger = b; setTimeout(() => { if (aRanger === b && S.user) finitDeRanger(b); }, 8000); } };   /* pas d'internet : on réessaie toutes les 8 s, dès qu'il revient, et à la prochaine ouverture (« fait ») */
@@ -890,11 +890,28 @@
   async function crFini(dou) { if (crFini.en) return; crFini.en = true; clearTimeout(crPrepare.t); let b; try { CR.avant = dou ? brouillon() : null; b = await crSite(); if ((!dou && PO.ecran !== "salon") || !crRange(b)) return dou ? sors() : undefined; } finally { crFini.en = false; } window.__svBr = null;
     coursOublie(); CR.fini = true; note(Object.assign({ salon: 1, zero: false, lien: "", erreur: "" }, S.pret ? { fait: 1, seul: 1 } : {})); if (!window.__siteMoi || !window.__siteMoi.choix) return montre("prepare");
     montre("look", dou ? -1 : undefined); window.__siteMoi.choix({ ecran: $(".po-look", E), br: b, devant: dou && CR.look || crDevant(),
-      retour: () => montre("salon", -1), ferme: sors, prend: crPrend }); }
+      retour: () => { montre("salon", -1); ouvertNote(); }, ferme: sors, prend: crPrend }); ouvertNote(); }
+  /* ===== 24/12 (vidéo de Marie, appli iPhone : « Partir de zéro » l'a renvoyée sur l'Accueil) : L'IPHONE A COUPÉ LA PAGE PENDANT QU'ELLE CRÉE SON SITE → ELLE Y REVIENT.
+     Quand la page est trop lourde, l'iPhone la coupe et l'appli repart de son logo. Un petit mot dans le téléphone dit « Lequel te ressemble ? ou Personnaliser est ouvert, sous ses yeux ».
+     Il est retiré dès qu'elle en sort, ou qu'elle quitte l'appli (document caché) : s'il est là au démarrage, c'est que la page a été coupée. Une seule reprise si ça recoupe dans les 2 minutes
+     (jamais de boucle) : l'Accueil, avec son site rangé, comme avant. */
+  const KO = "loginail-po-ouvert"; let repris = null, nRepris = 0, voileR = null;
+  const ouvertNote = () => { try { const la = S.pret && S.user && PO.dansAppli && CR.fini && !document.hidden && E.querySelector(".po-look,.po-prep") && (PO.ecran === "look" || PO.ecran === "prepare");
+    if (la) localStorage.setItem(KO, JSON.stringify({ u: S.user.id, ou: PO.ecran, look: CR.look || "", devant: CR.devant || "", t: Date.now(), n: nRepris })); else localStorage.removeItem(KO); } catch (e) {} };
+  document.addEventListener("visibilitychange", ouvertNote);
+  const voileLeve = () => { const v = voileR; voileR = null; if (v) { v.style.opacity = 0; setTimeout(() => v.remove(), 260); } };
+  try { const o = JSON.parse(localStorage.getItem(KO) || "null"); localStorage.removeItem(KO); if (o && o.u && !(o.n && Date.now() - o.t < 120000)) { repris = o; nRepris = 1;
+    voileR = document.createElement("div"); voileR.setAttribute("role", "status"); voileR.textContent = "Je rouvre ton site…"; voileR.style.cssText = "position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:#EEF2F7;color:#1C2B4B;font:500 17px Jost,sans-serif;transition:opacity .25s ease"; E.after(voileR); voileR._t = setTimeout(voileLeve, 10000); } } catch (e) {}
+  const reprend = () => { const o = repris; repris = null; if (!o) return; const b = brouillon(); if (!S.user || o.u !== S.user.id || !b || !b.nom || (S.site && S.site.en_ligne)) return voileLeve();
+    try { gMien = S.site ? S.user.id : ""; S.site = null; PO.dansAppli = true;   /* exactement comme juste avant la coupure : son site est rangé dans son compte, la création continue */
+      note({ salon: 1, zero: false, lien: "", erreur: "", fait: 1, seul: 1 }); crDepart(); CR.fini = true; CR.devant = o.devant; crLook(o.look); lookTable();
+      if (o.ou === "look") crFini(true).finally(voileLeve); else { crImage.pris = { photos: photosDe(b) }; DESS.forEach(k => { crImage.pris[k] = b[k]; }); montre("prepare"); ouvertNote();
+        /* « Je rouvre ton site… » reste jusqu'à ce que Personnaliser soit dessiné (15 s au plus) : pas le petit site d'attente (Marie, 23/12) */
+        if (voileR) { clearTimeout(voileR._t); voileR._t = setTimeout(voileLeve, 15000); const vu = m => { if (m.origin !== SITEO || !m.data || m.data.loginail !== "studio-pret") return; removeEventListener("message", vu); setTimeout(voileLeve, 1250); }; addEventListener("message", vu); } } } catch (e) { console.error(e); voileLeve(); } };
   /* n = le look ("" = tout simple) ; couvre = son site, déjà en grand, qui reste devant pendant que Personnaliser arrive dessous (rien si l'image n'était pas prête) */
   async function crPrend(n, charms, couvre) { const b = brouillon() || CR.b; crLook(n); lookTable(); await crHabille(b); if (n && !charms) { b.stickers = []; b.lookPret = false; }
-    if (!crRange(b)) return; CR.avant = null; garde(b).catch(e => console.error(e)); crImage.pris = { photos: photosDe(b) }; DESS.forEach(k => { crImage.pris[k] = b[k]; }); window.__choisirLook.surSite(n ? "pret:" + n : "sur", !charms); if (!couvre) return montre("prepare");
-    const P = $(".po-look", E); PO.ecran = "prepare"; const t = document.createElement("template"); t.innerHTML = H.prepare(); const pont = t.content.querySelector(".po-pont"); P.classList.remove("po-look"); P.classList.add("po-prep"); P.prepend(pont); couvre.classList.add("cr-attend"); }
+    if (!crRange(b)) return; CR.avant = null; garde(b).catch(e => console.error(e)); crImage.pris = { photos: photosDe(b) }; DESS.forEach(k => { crImage.pris[k] = b[k]; }); window.__choisirLook.surSite(n ? "pret:" + n : "sur", !charms); if (!couvre) { montre("prepare"); return ouvertNote(); }
+    if (couvre._pose) await couvre._pose; const P = $(".po-look", E); if (!P) return; PO.ecran = "prepare"; const t = document.createElement("template"); t.innerHTML = H.prepare(); const pont = t.content.querySelector(".po-pont"); P.classList.remove("po-look"); P.classList.add("po-prep"); P.prepend(pont); couvre.classList.add("cr-attend"); ouvertNote(); }
   /* --- pendant que Personnaliser arrive (19/12 nuit, Marie : « il faut un effet différent, pour qu'elle sache qu'elle peut personnaliser son site à partir de maintenant ») :
          son site, au milieu ; il change de fond, de couleurs et d'écriture sous ses yeux, et le mot qui change s'allume dessous ; puis Personnaliser prend la place --- */
   /* 22/12 (Marie, retour de Lylian : « une fois qu'il y a marqué Choisir mon style, il y a un carré tout moche. Et après, il y a marqué Ton style […] c'est un bug ») :
@@ -1496,7 +1513,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     const s = lis(), b = Object.assign({}, m.data.br); if (s.prenom) { b.prenom = Maj(s.prenom); delete b.prenomDevine; }   /* son vrai prénom, pas celui deviné dans ses avis */
     if (crImage.pris) window.__lookNomme(b, crImage.pris.fond);
     try { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (e) { console.error(e); } finally { window.__pasSync = 0; }
-    note({ erreur: "", fait: 1, seul: 0 }); CR.fini = false;
+    note({ erreur: "", fait: 1, seul: 0 }); CR.fini = false; ouvertNote();
     if (S.pret) {   /* déjà abonnée (Mon site, sans site) : on range son site tout de suite */
       /* 22/12 (Marie, retour de Lylian : « on n'a pas d'effet waouh […] son site, il y est plus ») : son site ne quitte plus l'écran, il devient la grande carte (site-a-toi.js) ;
          on le range pendant qu'elle le regarde */
@@ -1650,6 +1667,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     if (S.site && S.site.slug && S.site.en_ligne !== false) { S.poFete = lienDuSite(S.site); S.onglet = "acc"; rendu(); }
     else rendu();
   });
+  document.addEventListener("loginail-pret", reprend);   /* 24/12 : après celui du dessus, qui range la 1re ouverture */
   /* gratuit : son site est fait mais pas en ligne → la carte qui donne envie de payer, en haut de l'Accueil et de Mon site */
   const pret = () => `<div class="po-fete po-pret"><b>Ton site est prêt</b><small>Il est en brouillon : toi seule le vois. Mets-le en ligne pour que tes clientes le voient et réservent.</small><button class="po-part nacre" data-po="abo">Mettre mon site en ligne</button></div>`;
   const enHaut = (h, c) => { const f = document.createElement("div"); f.innerHTML = h; const tt = f.querySelector(".tete") || (f.querySelector("h1") && f.querySelector("h1").parentElement);
