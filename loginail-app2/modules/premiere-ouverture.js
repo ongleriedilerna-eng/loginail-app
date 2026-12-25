@@ -249,9 +249,14 @@
     document.body.appendChild(d); const v = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return Math.round(v); } catch (e) { return 0; } }
 
   function montre(k, sens) {
+    /* 25/12 : au démarrage, l'appli demande la 1re page deux fois (getSession et onAuthStateChange) : la 2e fois, elle est déjà là, on ne la refait pas (elle est en train de monter) */
+    if (k === "choix" && sens === 0 && OA && PO.ecran === "choix" && !EN.f && E.querySelector(":scope > .po-oa[data-tot]:not(.tot)")) { S.bloque = !!S.user && !S.pret; return; }
     PO.ecran = k; PO.tour++; if (EN.f) enOublie();
     S.bloque = !!S.user && !S.pret;   /* compte pas encore abonné : l'appli ne se redessine pas par-dessus */
-    E.innerHTML = H[k]() + bas();
+    const tot = k === "choix" && OA && E.querySelector(":scope > .po-oa.tot");   /* 25/12 : la 1re page est déjà là (index.html), elle est peut-être en train de monter : on la garde, on pose juste le reste */
+    if (tot) { [...E.children].forEach(x => { if (x !== tot) x.remove(); }); E.insertAdjacentHTML("beforeend", bas()); tot.classList.remove("tot");
+      const v = window.__totTouche; if (v) { window.__totTouche = null; setTimeout(() => { const b = tot.querySelector(v); if (b && PO.ecran === "choix") b.click(); }, 0); } }
+    else E.innerHTML = H[k]() + bas();
     E.classList.toggle("ouv-m", (E1 === "m" || PRO || E1 === "photo") && TABLE);   /* titres des écrans suivants en Literata (D149) */
     E.classList.toggle("ouv-mur", PRO && TABLE && !["shop", "orbite", "doux", "bracelet", "inter"].includes(E1));
     E.classList.toggle("ouv-doux", (E1 === "doux" || E1 === "bracelet" || E1 === "inter") && TABLE);

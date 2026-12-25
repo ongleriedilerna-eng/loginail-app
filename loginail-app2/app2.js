@@ -152,7 +152,7 @@ function ecranConnexion(envoye) {
   /* 23/12 : cette page est l'ANCIENNE entrée ; la vraie (modules/premiere-ouverture.js) la remplace dès que son fichier est lu. Sur un réseau lent, l'appli savait « personne n'est connecté »
      AVANT d'avoir lu ce fichier : la vieille page s'affichait quelques secondes, puis la vraie la remplaçait d'un coup. Tant que les fichiers de l'appli ne sont pas tous lus (window.__dcl, index.html),
      on ne dessine rien : l'écran de l'ouverture reste, puis on redemande l'entrée, qui est alors la vraie (elle arrive aussi vite qu'avant : mesuré, ≈ 0,6 s). Si ce fichier manque vraiment, cette page reste le filet. */
-  if (!envoye && window.__dcl === 0) { document.addEventListener("DOMContentLoaded", () => { if (!S.user && !E.querySelector(".po,.cx,.ong")) window.ecranConnexion(); }, { once: true }); return; }
+  if (!envoye && window.__dcl === 0) { document.addEventListener("DOMContentLoaded", () => { if (!S.user && !E.querySelector(".po:not(.tot),.cx,.ong")) window.ecranConnexion(); }, { once: true }); return; }
   if (!envoye && !appliIphone()) S.cxNeuve = false;
   E.innerHTML = `<div class="vue on"><div class="cx"><div class="marque">LOGINAIL</div>
     ${envoye ? (/[?&]parcours/.test(location.search) ? `<h1>Ceci est un essai.</h1><div class="ok">Aucun e-mail n’est envoyé ici. Tape <b>6 chiffres au hasard</b> pour entrer et voir l’appli d’une nouvelle prothésiste.</div>` : `<h1>Regarde tes e-mails.</h1><div class="ok">Nous venons d’envoyer un e-mail à <b>${esc(envoye)}</b>. ${S.cxNeuve ? "Tape le code à 6 chiffres qu’il contient." : "Le code est dans son titre."}</div>`) + `

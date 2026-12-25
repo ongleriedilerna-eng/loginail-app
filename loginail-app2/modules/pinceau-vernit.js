@@ -4,8 +4,9 @@
    Tout s'arrête quand la fenêtre du compte s'ouvre devant, ou quand l'appli n'est plus à l'écran. Appelé par premiere-ouverture.js (page « choix »).
    Maquette et fabrication des images : site/idees/pinceau-vivant-2412/. */
 (() => {
+  if (window.pinceauVernit) return;   /* 25/12 : déjà lancé tout de suite par index.html */
   const GRAINS = [[323,794],[310,764],[292,845],[364,535],[507,589],[354,624],[530,567],[377,1007],[381,584],[372,822],[390,619],[328,827],[464,548],[271,1072],[361,731],[375,682],[316,868],[393,517],[456,580],[337,557],[351,767],[412,677],[420,631],[433,805],[429,519],[567,630],[518,618],[544,598],[405,548],[283,1042],[358,855],[315,713],[275,957],[351,982],[739,35],[733,263],[341,687],[466,709],[353,929],[424,586],[739,180],[391,852],[577,579],[448,777],[429,835],[728,231],[316,940],[402,815],[390,899],[390,744],[469,671],[496,533],[320,980],[485,640],[389,953],[320,621],[382,780],[761,6],[476,497],[456,743],[373,283],[324,660],[252,1037],[484,609],[408,709],[305,1114],[513,699],[311,905],[462,93],[383,649],[465,410],[484,443],[204,1097],[694,100],[724,66],[489,738],[457,464],[444,879],[601,636],[275,919],[284,801],[343,263],[455,625],[309,1072],[322,236],[492,9],[470,152],[439,373],[334,114],[251,184],[690,41],[430,44],[286,192],[304,267],[429,444],[348,479],[342,190],[518,653],[563,660],[320,334],[466,29],[611,282],[537,460],[700,218],[427,84]];
-  const W = 900, H = 1350, N = 1680, COURSE = 320, POIL = 500, DUREE = 1700, ATTENTE = 200, PW = 1024, PH = 1911, PS = 1490;   /* N : la photo + la suite du manche ; COURSE : le trajet du pinceau, en points de la photo ; PW, PH, PS : la vraie taille des images (24/12 soir : la photo d'origine, 1024 × 1536, au lieu de 900 × 1350) et la ligne où le manche se raccorde */
+  const W = 900, H = 1350, N = 1680, COURSE = 320, POIL = 500, DUREE = 1250, ATTENTE = 0, PW = 1024, PH = 1911, PS = 1490;   /* N : la photo + la suite du manche ; COURSE : le trajet du pinceau, en points de la photo ; PW, PH, PS : la vraie taille des images (24/12 soir : la photo d'origine, 1024 × 1536, au lieu de 900 × 1350) et la ligne où le manche se raccorde */
   const image = n => { const i = new Image(); i.src = "loginail-app2/bienvenue/accueil-pinceau" + n + ".webp?v=net2412"; return i.decode().then(() => i); };   /* decode() : l'image est vraiment lue avant d'aller dans le dessin (sinon Safari la refuse parfois) */
 
   /* le vernis s'étire entre le haut (fixe) et les poils ; à partir des poils, le pinceau descend d'un bloc */
@@ -61,7 +62,7 @@
     const o = avance || lance(); avance = null; if (!o.p) await o.fini;
     if (!o.p || !ph.isConnected) return;
     const { cv, gl, A, B, bA, bB, n: rangs } = o.p, img = ph.querySelector("img");
-    let depart = 0, D = ouverte() ? 0 : COURSE, der = 0, larg = 0, haut = 0, lents = 0; const NET = Math.min(devicePixelRatio || 1, 3), t0 = performance.now();
+    let depart = 0, D = ouverte() && !ph.classList.contains("att") ? 0 : COURSE, der = 0, larg = 0, haut = 0, lents = 0; const NET = Math.min(devicePixelRatio || 1, 3), t0 = performance.now();
     /* 24/12 : la toile WebGL reste HORS de la page, chaque image est recopiée sur une toile ordinaire (vue). Posée directement dans la page, le moteur de Safari oubliait parfois de l'afficher : tout était calculé, et on ne voyait que la photo dessous */
     const vue = document.createElement("canvas"), d2 = vue.getContext("2d"); if (!d2) return; vue.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
     let R = NET;   /* 24/12 soir (Marie : « ça fait flou ») : aussi fin que l'écran (3 points sur un iPhone ; c'était 2). Si le téléphone traîne PENDANT le trait, on passe à 2 le temps du geste, puis net dès que c'est posé */
@@ -74,10 +75,10 @@
         else { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.POINTS, 0, GRAINS.length); } }
       if (vue.width !== cv.width || vue.height !== cv.height) { vue.width = cv.width; vue.height = cv.height; } d2.drawImage(cv, 0, 0); };
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); vue.remove(); });
-    dessine(0); img.after(vue);   /* prêt après le début de l'ouverture : pas de trait, juste les paillettes */
+    dessine(0); img.after(vue); if (ph.classList.contains("att")) { if (window.__ouvOA === 2 || ouverte()) vue.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" }); ph.classList.remove("att"); }   /* prêt après le début de l'ouverture : pas de trait, juste les paillettes */
     const tour = n => { if (!vue.isConnected) { const x = gl.getExtension("WEBGL_lose_context"); x && x.loseContext(); return; } requestAnimationFrame(tour);
       if (document.hidden || vue.closest("[inert]")) return;                                   /* la fenêtre du compte est ouverte devant : tout s'arrête */
-      if (D && !depart && ouverte()) depart = n + ATTENTE;
+      if (D && !depart) { if (!ouverte()) return; depart = n + ATTENTE; }   /* 25/12 : rien à dessiner avant que la photo se voie */
       if (depart && D && der && n - der > 26 && ++lents > 5 && R > 2) { R = 2; larg = 0; }
       if (depart && D) { const x = (n - depart) / DUREE; D = x >= 1 ? 0 : COURSE * (1 - courbe(Math.max(0, x))); if (!D && R !== NET) { R = NET; larg = 0; } }
       if (!D && n - der < 30) return;   /* une fois posé : 30 images par seconde suffisent */

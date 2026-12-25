@@ -198,6 +198,54 @@ html body #E#E.ecran.ouv-cache.ouv-go{opacity:1;transform:none;transition:opacit
 </head>
 <body>
 <div class="rangee"><div class="tel"><div class="ecran" id="E"><div class="charge">LOGINAIL</div></div><div class="ouv" id="ouv" aria-hidden="true"><div class="ouv-fond"></div><div class="ouv-bloc"><div class="lg"><svg viewBox="-24 0 312 130"><rect class="pil" x="0" y="5" width="225" height="120" rx="60"/><g class="ongle"><path class="bord" d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/><path class="int" d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z"/><path class="ref" d="M186 45C206 39 238 40 256 52"/></g></svg></div><div class="ouv-mot">LOGINAIL</div></div></div></div></div>
+<style id="tot-css">/* 25/12 : la toute 1re page est déjà dans index.html (recopie des styles de premiere-ouverture.js) : le logo n'attend plus l'appli pour monter */
+#E .po{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:#FBF6F3;color:#1E1C1B;font:400 15px/1.45 Jost,sans-serif;text-align:left;
+  padding:max(56px,calc(env(safe-area-inset-top) + 22px)) 22px calc(22px + env(safe-area-inset-bottom,0px));-webkit-user-select:none;user-select:none}
+#E .po::-webkit-scrollbar{display:none}
+#E .po>*{flex-shrink:0}
+#E .po p{font-size:13.5px;color:#6B625C;line-height:1.45;margin:10px 0 0}
+#E .po p b{font-weight:500;color:#1E1C1B}
+#E .po.po-oa{padding:0;background:#fff;color:#1C2B4B;overflow-x:hidden;overflow-y:auto}
+#E .po-oa-ph{position:relative;flex:1 1 auto;min-height:150px;overflow:hidden;background:#C8E6FC}
+#E .po-oa-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
+#E .po-oa-ph::after{content:"";position:absolute;left:0;right:0;top:0;height:190px;background:linear-gradient(rgba(238,246,253,.92),rgba(238,246,253,.55) 45%,rgba(238,246,253,0));pointer-events:none}
+#E .po.po-oa .po-oa-logo{position:absolute;left:0;right:0;top:max(64px,calc(env(safe-area-inset-top,0px) + 6px));z-index:3;margin:0;padding:0;border:0;text-align:center;font:700 21.667px/26px LoginailTitre,Jost,sans-serif;letter-spacing:.26px;text-transform:none;color:#1C2B4B;pointer-events:none}
+#E .po-oa-f{position:relative;z-index:2;flex:0 0 auto;margin-top:-34px;background:#fff;border-radius:34px 34px 0 0;padding:30px 24px max(34px,calc(env(safe-area-inset-bottom,0px) + 16px))}
+#E .po-oa-mot{position:relative;height:44px;font:700 25px/44px LoginailTitre,Jost,sans-serif;letter-spacing:-.6px;text-align:center;color:#1C2B4B}
+#E .po-oa-mot span{position:absolute;left:0;right:0;top:0;white-space:nowrap}
+#E .po.po-oa p.po-oa-phr{margin:6px 0 22px;text-align:center;font:400 16px/1.45 Jost,sans-serif;color:#5B6478;text-wrap:balance}
+#E .po.po-oa p.po-oa-phr b{font-weight:500;color:#1C2B4B}
+#E .po-oa-apple,#E .po-oa-mail{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:54px;margin:0;padding:0 16px;border:0;border-radius:16px;font:500 17px/1 Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .12s ease-out}
+html #E .po.po-oa .po-oa-apple{background:#000;color:#fff}   /* « html #E .po button:not(.po-btn) » (index.html) passe sinon le texte en bleu nuit */
+#E .po-oa-apple svg{width:16px;height:19px;flex:0 0 auto;margin-top:-3px}
+html #E .po.po-oa .po-oa-mail{margin-top:10px;background:#EEF6FD;color:#1C2B4B}
+#E .po-oa-apple:active,#E .po-oa-mail:active{transform:scale(.97);transition:none}
+#E .po-oa-apple:disabled{opacity:.75;cursor:default}
+#E .po.po-oa p.po-oa-loi{margin:14px 0 0;text-align:center;font:400 12px/1.45 Jost,sans-serif;color:#8A93A6;text-wrap:balance}
+#E .po-oa-loi a{color:inherit;text-decoration:underline;text-decoration-color:#C3CAD6;text-underline-offset:2px;cursor:pointer}
+#E .po.po-oa p.po-oa-deja{margin:12px 0 0;text-align:center;font:400 15px/1.45 Jost,sans-serif;color:#5B6478}
+#E .po-oa-cnx{display:inline;margin:-8px 0;padding:8px 2px;border:0;background:none;font:500 15px/1.45 Jost,sans-serif;color:#1C2B4B!important;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .12s ease-out}
+#E .po-oa-cnx:active{opacity:.55;transition:none}
+html #E .po-oa-apple,html #E .po-oa-mail{-webkit-user-select:none;user-select:none;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s ease-out,opacity .16s ease-out}
+html #E .po-oa-apple:active,html #E .po-oa-mail:active{transition-duration:.08s}
+html #E .po-oa-apple:active{opacity:.86}
+html #E .po.po-oa .po-oa-mail:active{background:#DFECF9}
+html #E .po.po-oa p.po-oa-loi{color:#6B7488}
+html #E .po-oa-loi a{text-decoration-color:#A9B6CB}
+html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+@media (max-height:620px){#E .po-oa-f{padding-top:24px}#E .po.po-oa p.po-oa-phr{margin:4px 0 16px;font-size:15px}#E .po-oa-apple,#E .po-oa-mail{height:50px}#E .po.po-oa p.po-oa-loi{margin-top:10px}#E .po.po-oa p.po-oa-deja{margin-top:8px}}
+#E .po-oa-ph.att img{opacity:0}
+.ouv.monte1 .ouv-bloc,.ouv.monte1 .ouv-fond,.ouv.monte1 .lg{will-change:transform,opacity}
+</style>
+<script>/* 25/12 (Marie : « il y a un petit temps d'attente entre le Loginail et le moment où ça monte ») : sans compte, sur téléphone, la 1re page est posée ICI, avant tous les fichiers de l'appli.
+   premiere-ouverture.js la garde telle quelle quand il arrive (classe « tot »). Un bouton touché avant est retenu, puis fait dès que l'appli est prête. */
+(function(){try{var h=document.documentElement,q=location.search+location.hash;if(!h.classList.contains("plein")||/[?&#](parcours|salon-neuf|salon-essai|avant|e1=|token_hash|access_token|code=)/.test(q)||localStorage.getItem("sb-scfhaombuptmrlkdhcsl-auth-token")||localStorage.getItem("loginail-demo")==="1")return;
+var E=document.getElementById("E");E.innerHTML='<div class="po po-oa tot" data-tot="1"><div class="po-oa-ph att" aria-hidden="true"><img src="loginail-app2/bienvenue/accueil-pinceau.webp?v=net2412" alt="" decoding="async"></div><h1 class="po-oa-logo">LOGINAIL</h1><div class="po-oa-f"><div class="po-oa-mot" aria-hidden="true"><span>Ton planning</span></div><p class="po-oa-phr">L’appli <b>gratuite</b> des prothésistes ongulaires</p><button class="po-oa-apple" data-po="apple"><svg viewBox="0 0 17 20" fill="#fff" aria-hidden="true"><path d="M14.1 10.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C4.2 5.1 2.6 6.1 1.7 7.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM11.6 3.4c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>Continuer avec Apple</button><button class="po-oa-mail" data-po="cree">Continuer avec un e-mail</button><p class="po-oa-loi">En continuant, tu acceptes les <a data-a="lien3">conditions</a> et la <a data-a="lien2">confidentialité</a>.</p><p class="po-oa-deja">Déjà inscrite ? <button class="po-oa-cnx" data-po="deja">Me connecter</button></p></div></div>';
+E.addEventListener("click",function(e){var t=E.querySelector(".po-oa.tot"),b=t&&e.target.closest("[data-po],[data-a]");if(!b)return;e.stopImmediatePropagation();window.__totTouche=b.dataset.po?'[data-po="'+b.dataset.po+'"]':'[data-a="'+b.dataset.a+'"]'},true);
+if(matchMedia("(prefers-reduced-motion:reduce)").matches){E.querySelector(".att").classList.remove("att");return}
+/* le pinceau (pinceau-vernit.js) se prépare tout de suite, sans attendre son tour derrière les autres fichiers */
+var s=document.createElement("script");s.async=true;s.src="loginail-app2/modules/pinceau-vernit.js?v=monte2512";s.onload=function(){var p=E.querySelector(".po-oa-ph");if(p&&window.pinceauVernit)window.pinceauVernit(p)};document.head.appendChild(s);
+}catch(e){}})()</script>
 <script>/* 10/12 (Marie, vidéo : « l'ouverture prend 3 secondes, c'est trop long, il faut 0,2 seconde ») : l'écran gardé (09/12) n'arrivait qu'APRÈS la lecture des ~120 fichiers de l'appli (2,8 Mo), ≈ 2 à 3 s sur iPhone.
    Maintenant l'appli garde aussi une « photo » de son Accueil (case « loginail-photo » : même compte, moins de 14 jours, effacée à la déconnexion) et la pose ICI, dès la 1re image, avant tout le reste ;
    le logo ne s'affiche pas. Quand l'appli est prête (montreInstantTot), la vraie page remplace la photo à l'identique. Rien n'est touchable sur la photo (moins de 2 s). */
@@ -215,7 +263,7 @@ var aj=[];(p.ec||"").split(" ").forEach(function(c){if(c&&c!=="fe"&&!E.classList
 E.innerHTML=p.e;/* 19/12 (D343) : la photo se pose SOUS le logo, qui s'envole par-dessus (avant : logo caché, écran blanc puis l'appli d'un coup) */
 /* les fichiers qui se chargent ajoutent leurs styles APRÈS ceux de la photo : avant chaque image, les styles de la photo repassent en dernier (sinon le titre bouge de quelques points) */
 var der=function(){if(!st.isConnected||!E.classList.contains("photo"))return;var t=document.querySelectorAll("style,link[rel=stylesheet]");if(t[t.length-1]!==st)document.body.appendChild(st);requestAnimationFrame(der)};requestAnimationFrame(der);var m=document.querySelector('meta[name="theme-color"]');if(m&&p.tc)m.content=p.tc}catch(e){try{localStorage.removeItem("loginail-photo")}catch(x){}}})()</script>
-<script>/* 06/12 (Marie : « le truc qui monte en l'air, c'est un peu trop long ») : tout est accéléré, ≈ 0,85 s au lieu de ≈ 1,4 s. Le logo s'allume une fois (0,2 s), puis dès 0,5 s il monte en 0,34 s et s'efface pendant que l'appli apparaît en fondu (0,25 s) ; tant que l'appli charge, le logo reste */(function(){var o=document.getElementById("ouv"),E=document.getElementById("E"),lg=o.querySelector(".lg"),t0=Date.now(),ta,tr,mt,parti=0,doux=matchMedia("(prefers-reduced-motion:reduce)").matches,vite=false;/* 19/12 (D343) : le logo s'allume et s'envole à chaque ouverture, même connectée */if(doux)lg.classList.add("on");/* 06/12 : le temps compte à partir du moment où le logo est VRAIMENT à l'écran (avant, sur un réseau lent, il apparaissait et repartait aussitôt) */var peint=0;requestAnimationFrame(function(){peint=1;t0=Date.now();if(!doux&&!vite&&!lg.classList.contains("on"))setTimeout(function(){lg.classList.add("on")},120);vu()});function range(){E.classList.remove("ouv-cache","ouv-go")}/* 25/12 : le téléphone se fige un instant quand l'appli se dessine ; on part à la 3e image fluide de suite (≈ 0,05 s d'habitude, 0,9 s au plus ; 45 ms : le mode économie d'énergie est à 30 images par seconde), sinon on ne verrait que la fin du mouvement */
+<script>/* 06/12 (Marie : « le truc qui monte en l'air, c'est un peu trop long ») : tout est accéléré, ≈ 0,85 s au lieu de ≈ 1,4 s. Le logo s'allume une fois (0,2 s), puis dès 0,5 s il monte en 0,34 s et s'efface pendant que l'appli apparaît en fondu (0,25 s) ; tant que l'appli charge, le logo reste */(function(){var o=document.getElementById("ouv"),E=document.getElementById("E"),lg=o.querySelector(".lg"),t0=Date.now(),ta,tr,mt,parti=0,doux=matchMedia("(prefers-reduced-motion:reduce)").matches,vite=false;/* 19/12 (D343) : le logo s'allume et s'envole à chaque ouverture, même connectée */if(doux)lg.classList.add("on");/* 06/12 : le temps compte à partir du moment où le logo est VRAIMENT à l'écran (avant, sur un réseau lent, il apparaissait et repartait aussitôt) */var peint=0;requestAnimationFrame(function(){peint=1;t0=Date.now();var tot=E.querySelector(".po-oa[data-tot]");/* data-tot et pas .tot : l'appli a parfois fini de charger avant la 1re image */if(tot&&!parti&&!doux&&o.animate){lg.classList.add("on");parti=1;monte(tot);return}if(!doux&&!vite&&!lg.classList.contains("on"))setTimeout(function(){lg.classList.add("on")},120);vu()});function range(){E.classList.remove("ouv-cache","ouv-go")}/* 25/12 : le téléphone se fige un instant quand l'appli se dessine ; on part à la 3e image fluide de suite (≈ 0,05 s d'habitude, 0,9 s au plus ; 45 ms : le mode économie d'énergie est à 30 images par seconde), sinon on ne verrait que la fin du mouvement */
 var calme=0,guet=0;function ouvre(){if(parti||!peint)return;if(!calme&&!doux&&E.querySelector(".po-oa")){if(guet)return;guet=1;var d0=performance.now(),av=d0,bon=0,suit=function(){var n=performance.now();bon=n-av<45?bon+1:0;av=n;if(bon>2||n-d0>900){guet=0;calme=1;vu()}else requestAnimationFrame(suit)};requestAnimationFrame(suit);return}calme=0;parti=1;if(doux||vite||getComputedStyle(o).display=="none"){o.classList.add("fin");return}var oa=E.querySelector(".po-oa");if(oa&&o.animate){accueil(oa);return}/* 25/12 : compte neuf, « Bienvenue, patronne. » est déjà dessous : le logo se pose sur le sien */var bv=E.querySelector(".bvn.pose");if(bv&&bv.__va){if(bienvenue(bv))return;bv.__va()}/* 12/12 (D275) : le logo s'envole, le fond s'efface vite, l'appli monte de 22 px (style plus haut) */E.classList.add("ouv-cache");void E.offsetWidth;E.classList.add("ouv-go");o.classList.add("envol","fin");tr=setTimeout(range,560)}/* 18/12 (D339, Marie : « une seule ouverture ») : 1re ouverture sans compte. La pilule s'est allumée et LOGINAIL est apparu dessous ; à ~1 s la pilule s'efface (0,2 s, ×0,9)
    et LE MÊME mot glisse jusqu'au LOGINAIL de la 1re page (déplacement mesuré sur la vraie position, 0,56 s, courbe Apple .32,.72,0,1) ; en même temps le fond devient transparent (0,42 s),
    la photo apparaît (1,04 → 1, 0,7 s) et la feuille blanche monte de 40 px (0,62 s, départ +0,14 s). Quand le mot est arrivé, il laisse sa place au LOGINAIL de la page, au pixel près :
@@ -276,6 +324,25 @@ gt.animate([{opacity:1},{opacity:0}],{duration:170,delay:de+du*.94,easing:"ease-
 gtA.push(ci.animate([{filter:"opacity(0)"},{filter:"opacity(0)"}],{duration:de+du*.93,fill:"backwards"}));
 if(/^rgb\(/.test(bg))gtA.push(gt.animate([{backgroundColor:co},{backgroundColor:bg}],{duration:du*.7,delay:de+du*.2,fill:"both"}));
 return gtA[4]}
+/* 25/12 (Marie : « il faut que le Loginail et le logo, il monte en haut, et que le logo, il n'y ait que l'écriture qui reste petit à petit ») : remplace la pilule qui devenait le bouton Apple (D519).
+   UN seul geste : LOGINAIL monte, la photo et la feuille blanche montent avec lui, avec la même durée et la même courbe ; puis (Marie : « faut vraiment qu'il disparaisse directement, avant de monter ») la pilule s'efface d'abord (0,13 s), et l'écriture monte seule.
+   Tout est donné d'avance au téléphone (départ 0,36 s après le logo, 0,62 s de mouvement), en « transform » et « opacity » seulement : l'écran le joue seul, même pendant que l'appli se charge.
+   La courbe = un ressort d'Apple sans rebond, qui part doucement de l'arrêt (.25,.25,.15,1). Pas de linear() ici : Safari ne la confie pas à l'écran. */
+function monte(oa){var h=oa.querySelector(".po-oa-logo"),ph=oa.querySelector(".po-oa-ph"),fe=oa.querySelector(".po-oa-f"),bl=o.querySelector(".ouv-bloc"),mo=o.querySelector(".ouv-mot"),fd=o.querySelector(".ouv-fond"),
+s=(E.getBoundingClientRect().width/E.offsetWidth)||1,a=mo.getBoundingClientRect(),b=h.getBoundingClientRect(),dy=(b.top-a.top)/s,dx=(b.left+b.width/2-a.left-a.width/2)/s,C="cubic-bezier(.25,.25,.15,1)",D=620,R=360,X=fe.offsetHeight;
+/* la photo et la feuille montent d'un bloc (jamais de vide entre les deux, et LOGINAIL ne passe pas sur les poils noirs du pinceau) ; au-dessus de la photo, le même bleu très clair que son haut */oa.style.cssText="overflow:hidden;background:#EEF6FD";
+window.__ouvOA=1;h.style.opacity="0";oaE=oa;oaH=h;o.classList.add("monte1");
+var un=function(e,k,x){x.fill="both";return e.animate(k,x)};
+oaA=[un(bl,[{transform:"translate(0,0)"},{transform:"translate("+dx+"px,"+dy+"px)"}],{duration:D,delay:R,easing:C}),
+un(lg,[{transform:"scale(1)"},{transform:"scale(.9)"}],{duration:130,delay:R-130,easing:"ease-in"}),
+un(fd,[{opacity:1},{opacity:0}],{duration:300,delay:R+20,easing:"ease-out"}),
+un(lg,[{opacity:1},{opacity:0}],{duration:130,delay:R-130,easing:"ease-in"}),
+un(ph,[{transform:"translateY("+X+"px)"},{transform:"translateY(0)"}],{duration:D,delay:R,easing:C}),
+un(fe,[{transform:"translateY("+X+"px)"},{transform:"translateY(0)"}],{duration:D,delay:R,easing:C})];
+var c1=getComputedStyle(mo).color,c2=getComputedStyle(h).color;if(c1!==c2)oaA.push(un(mo,[{color:c1},{color:c2}],{duration:D,delay:R}));
+setTimeout(function(){if(oaE===oa)window.__ouvOA=2},R-180)/* le pinceau est déjà lancé quand la photo apparaît (Marie : « un peu plus à l'avance ») */;
+oaA[0].onfinish=function(){if(oaE===oa){oaFin();oaA.forEach(function(x){x.cancel()});oaA=[];lg.style.transformOrigin="";oa.style.cssText="";o.classList.remove("monte1")}};
+/* si le pinceau n'est pas prêt, la photo arrive quand même */setTimeout(function(){if(ph.classList.contains("att")){ph.classList.remove("att");var i=ph.querySelector("img");i&&i.animate([{opacity:0},{opacity:1}],{duration:300,easing:"ease-out"})}},R+D+500)}
 var oaA=[],oaE=null,oaH=null;function oaFin(){if(oaH)oaH.style.opacity="";o.classList.add("fin","oa-fin");gtFin();oaA.slice(0,3).forEach(function(x){x.cancel()});oaE=oaH=null;window.__ouvOA=0}
 function accueil(oa,deja){var h=oa.querySelector(".po-oa-logo"),ph=oa.querySelector(".po-oa-ph"),fe=oa.querySelector(".po-oa-f"),mo=o.querySelector(".ouv-mot"),fd=o.querySelector(".ouv-fond"),im=ph&&ph.querySelector("img");if(!h||!ph||!fe||!mo||!fd){o.classList.add("fin");return}
 window.__ouvOA=1;h.style.opacity="0";oaE=oa;oaH=h;
@@ -298,7 +365,7 @@ function vu(){var c=E.querySelector(":scope>.charge");/* 22/12 : la page « Conn
 <script defer src="loginail-app2/demo-salon.js?v=suppr2112"></script>
 <script defer src="loginail-app2/modules/fermer-site.js?v=rouvert2412"></script><!-- 11/12 : tôt, pour que le toucher d'une date passe avant le Planning -->
 <script defer src="loginail-creer/prestations-detail.js?v=gelx2512"></script>
-<script defer src="loginail-app2/app2.js?v=mois2512"></script>
+<script defer src="loginail-app2/app2.js?v=monte2512"></script>
 <script defer src="loginail-app2/modules/photos-coffre.js?v=moi2312"></script><!-- 17/12 : les photos du site vont dans le coffre (plus « Plus de place sur ce téléphone ») ; AVANT monsite.js -->
 <script defer src="loginail-app2/modules/fleche-retour.js?v=fini2412"></script>
 <script defer src="loginail-app2/modules/nouveau-rdv.js?v=glisse2512"></script>
@@ -375,8 +442,8 @@ function vu(){var c=E.querySelector(":scope>.charge");/* 22/12 : la page « Conn
 <script defer src="loginail-app2/modules/premiers-pas.js?v=lignes2312"></script>
 <script defer src="loginail-app2/modules/rdv-dicte.js?v=ciel2412"></script>
 <script defer src="loginail-app2/modules/looks-modeles.js?v=leger2512b"></script><!-- 22/12 (Marie : « ça met du temps à charger ») : chaque look déjà prêt dans l'appli, avec son nom et sa photo -->
-<script defer src="loginail-app2/modules/pinceau-vernit.js?v=net2412"></script>
-<script defer src="loginail-app2/modules/premiere-ouverture.js?v=leger2512b"></script>
+<script defer src="loginail-app2/modules/pinceau-vernit.js?v=monte2512"></script>
+<script defer src="loginail-app2/modules/premiere-ouverture.js?v=monte2512"></script>
 <script defer src="loginail-app2/modules/essayer-entree.js?v=essai2412"></script><script defer src="loginail-app2/modules/site-defile.js?v=leger2512b"></script><!-- 22/12 (D391) : « Mon site » avant d'avoir un site : le défilé des looks -->
 <script defer src="loginail-app2/modules/pro.js?v=pub2412"></script>
 <script defer src="loginail-app2/modules/apple.js?v=calme2412"></script>
