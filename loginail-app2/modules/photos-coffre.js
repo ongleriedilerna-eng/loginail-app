@@ -14,6 +14,10 @@
    Les fichiers : photos-sites/<son id>/site-<empreinte>.jpg (même photo = même nom : jamais en double). Le dossier est à plat :
    « Supprimer mon compte » (presta-fiche.js, effaceTout) efface aussi ces photos. Chargé juste APRÈS app2.js et AVANT monsite.js
    (ses écouteurs de messages passent avant ceux de Mon site). */
+/* 25/12 (Marie : « fais les deux », photos plus légères) : LES PETITES PHOTOS. Ses réalisations s'affichent en vignettes : le site téléchargeait 5 photos de 300 Ko
+   pour ça (2,1 Mo par visiteuse, la limite gratuite de Supabase dépassée le 21/12). Maintenant chaque réalisation a aussi une petite photo dans le coffre
+   (site-<empreinte>-p.jpg, 30 à 60 Ko), et son adresse finit par « #p » = « la petite existe ». Le site (pret.html, LGN_PETIT) montre la petite dans les vignettes
+   et la grande quand on la touche. Sans « #p » (site pas encore passé par ici, envoi raté) : la grande partout, comme avant. */
 (function () {
   if (typeof sb === "undefined" || typeof S === "undefined") return;
   const CLE = "loginail-brouillon", SEAU = "photos-sites", MAX = 300 * 1024 - 2048, PETIT = 3000, DELAI_MENAGE = 10 * 60e3;
@@ -59,6 +63,33 @@
     for (const d of liste) { try { const u = await envoie(d); if (u) m[d] = u; else rate.add(d); } catch (e) { console.warn("coffre photos", e); break; } }
     return m;
   }
+  /* ---- les petites photos : seulement ses réalisations (pas la photo du salon), une fois par photo ---- */
+  const SANS_PETITE = /\/photos-sites\/[^"#/]+\/site-[0-9a-f]+\.jpg"/, GRANDE = /\/photos-sites\/([^"#/]+)\/(site-[0-9a-f]+)\.jpg$/, PETITE = [440, 560];
+  const sansPetite = b => !b || !Array.isArray(b.photos) ? [] : [...new Set(b.photos.filter((p, i) => p && typeof p.url === "string" && i !== b.salon).map(p => p.url))]
+    .filter(u => { const m = u.match(GRANDE); return m && m[1] === S.user.id && !rate.has(u); });
+  async function faitPetite(u) {
+    const r = await fetch(u); if (!r.ok) throw new Error("photo " + r.status);
+    const o = URL.createObjectURL(await r.blob()); let b;
+    try { const im = await image(o); if (!im || !im.naturalWidth) throw new Error("photo illisible");
+      const k = Math.min(1, Math.max(PETITE[0] / im.naturalWidth, PETITE[1] / im.naturalHeight)), cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+      const g = cv.getContext("2d"); g.imageSmoothingQuality = "high"; g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
+      b = await versBlob(cv, .8); cv.width = cv.height = 0; } finally { URL.revokeObjectURL(o); }
+    if (!b || b.size > MAX) throw new Error("petite photo");
+    const m = u.match(GRANDE), { error } = await sb.storage.from(SEAU).upload(`${m[1]}/${m[2]}-p.jpg`, b, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false });
+    if (error && !/exist|duplicate|409/i.test(String(error.message || "") + " " + String(error.statusCode || error.status || ""))) throw error;
+  }
+  async function petites() {
+    let b; try { b = JSON.parse(lu()); } catch (e) { return; }
+    const faites = new Set(), moi = S.user.id;
+    for (const u of sansPetite(b)) { try { await faitPetite(u); faites.add(u); } catch (e) { rate.add(u); console.warn("petite photo", e); } }   /* ratée : on réessaie à la prochaine ouverture */
+    if (!faites.size || !S.user || S.user.id !== moi) return;
+    /* relu À LA FIN, comme pour les grandes : on n'ajoute que « #p », un changement fait entre-temps n'est jamais écrasé */
+    try { const b2 = JSON.parse(lu()); let n = 0; (b2.photos || []).forEach((p, i) => { if (p && faites.has(p.url) && i !== b2.salon) { p.url += "#p"; n++; } }); if (n) localStorage.setItem(CLE, JSON.stringify(b2)); } catch (e) { console.warn(e); }
+  }
+  /* à part de l'envoi des grandes : une nouvelle photo n'attend jamais que les petites soient faites ; le ménage passe après */
+  let petitesEnCours = null;
+  const petitesPlus = () => petitesEnCours || (petitesEnCours = petites().catch(e => console.warn(e)).finally(() => { petitesEnCours = null; menagePlus(); }));
   const remplace = (s, m) => { for (const d in m) s = s.split(d).join(m[d]); return s; };
 
   /* ---- le brouillon du téléphone : ses photos partent, il ne garde que les adresses ---- */
@@ -67,12 +98,12 @@
     if (enCours) return enCours;
     return enCours = (async () => {
       if (!actif()) return false;
-      const liste = aRanger(lu()); if (!liste.length) { menagePlus(); return true; }
+      const liste = aRanger(lu()); if (!liste.length) { petitesPlus(); return true; }
       const m = await envoieTout(liste); if (!Object.keys(m).length) return false;
       /* relu À LA FIN : un changement fait pendant l'envoi n'est jamais écrasé (on remplace seulement les photos envoyées) */
       const s = lu(), s2 = remplace(s, m);
       if (s2 !== s) { try { JSON.parse(s2); localStorage.setItem(CLE, s2); } catch (e) { console.warn(e); return false; } }
-      menagePlus();
+      petitesPlus();
       return true;
     })().catch(e => { console.warn(e); return false; }).finally(() => { enCours = null; if (actif() && aRanger(lu()).length && !window.__coffreStop) plan(30000); });
   }
@@ -82,7 +113,7 @@
   /* après chaque enregistrement du brouillon (Mon site, photos.js, Personnaliser…) : s'il y a des photos en texte, elles partiront */
   { const s0 = Storage.prototype.setItem;
     Storage.prototype.setItem = function (k, v) { s0.call(this, k, v);
-      if (this === localStorage && k === CLE && typeof v === "string" && v.length >= PETIT && A_DATA.test(v)) plan(); }; }
+      if (this === localStorage && k === CLE && typeof v === "string" && (v.length >= PETIT && A_DATA.test(v) || SANS_PETITE.test(v) && S.user && (() => { try { return sansPetite(JSON.parse(v)).length; } catch (e) { return 0; } })())) plan(); }; }
   /* au démarrage : dès que son compte et son site sont là (les brouillons d'avant sont rangés une fois) */
   { let n = 0; const t = setInterval(() => { if (S.user && S.site) { clearInterval(t); plan(800); } else if (++n > 150) clearInterval(t); }, 2000); }
   addEventListener("online", () => plan(1500));
@@ -132,7 +163,9 @@
     } catch (e) { console.warn("coffre photos (liste)", e); return 0; }
     let refs = lu() + (window.__photoEnlevee || ""); try { refs += JSON.stringify((S.site && S.site.donnees) || {}); } catch (e) {}
     const vieux = f => { const t = Date.parse(f.created_at || f.updated_at || ""); return !t || Date.now() - t > DELAI_MENAGE; };
-    const partir = tous.filter(f => /^site-[0-9a-f]+\.jpg$/.test(f.name) && !refs.includes(`/${moi}/${f.name}`) && vieux(f)).map(f => `${moi}/${f.name}`);
+    /* une petite photo part avec sa grande (ou si son site ne la montre plus) */
+    const sert = n => refs.includes(`/${moi}/` + (/-p\.jpg$/.test(n) ? n.replace("-p.jpg", ".jpg#p") : n));
+    const partir = tous.filter(f => /^site-[0-9a-f]+(-p)?\.jpg$/.test(f.name) && !sert(f.name) && vieux(f)).map(f => `${moi}/${f.name}`);
     if (!partir.length) return 0;
     try { const { error } = await seau.remove(partir); if (error) throw error; } catch (e) { console.warn("coffre photos (ménage)", e); return 0; }
     return partir.length;
