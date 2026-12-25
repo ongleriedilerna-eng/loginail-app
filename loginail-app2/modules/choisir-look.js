@@ -380,7 +380,10 @@ body>.cl-gen{position:fixed}
      (« look-montre », moins d'une seconde) ; ses looks à elle (et le site d'avant cette version) : rechargé comme avant.
      prep = { voile, ph, cadre, br, cle (son site quand on l'a chargé), montre ("" = son site, un nom = ce look, "moi:id"), vivant, change, moi, attend[] } */
   let prep = null, demandes = 0;
-  const cleSite = () => { try { return JSON.stringify(sansNous(lit())); } catch (e) { return ""; } };
+  /* 25/12 (Marie : « j'ai ouvert des mois et ça a relancé Loginail avec le logo ») : ces réglages ne se voient pas sur l'image de son site. Avant, chaque mois touché
+     rechargeait tout son site derrière la fenêtre et rendait à refaire l'image de tous les looks : trop lourd, l'iPhone pouvait couper la page. */
+  const INVISIBLES = ["moisFermes", "moisOuverts", "moisAuto", "pauses"], vuSeul = o => { const x = Object.assign({}, o); INVISIBLES.forEach(k => delete x[k]); return x; };
+  const cleSite = () => { try { return JSON.stringify(vuSeul(sansNous(lit()))); } catch (e) { return ""; } };
   const pont = n => `${SITE}appli-pont.html?p=apercu${n ? "&look=" + encodeURIComponent(n) : ""}&t=${Date.now()}`;
   const ecrire = (p, o) => { try { p.cadre.contentWindow.postMessage(o, SITEO); } catch (e) {} };
   /* la taille de son site dans la photo (refaite à chaque ouverture : rien ne recharge) */
@@ -575,7 +578,7 @@ body>.cl-gen{position:fixed}
   const hache = s => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36) + s.length.toString(36); };
   /* l'empreinte de son site : la même quel que soit l'ordre de ses réglages (le serveur les range autrement) et sans les réglages vides */
   const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === "object" ? Object.keys(v).sort().reduce((o, k) => { const x = v[k]; if (x !== "" && x != null) o[k] = canon(x); return o; }, {}) : v;
-  const empreinte = o => { const x = Object.assign({}, o); delete x.regles; delete x.avantRdv; return hache(JSON.stringify(canon(x))); };   /* ses règles et ses conseils sont plus bas dans la page : ils ne changent pas l'image */
+  const empreinte = o => { const x = vuSeul(o); delete x.regles; delete x.avantRdv; return hache(JSON.stringify(canon(x))); };   /* ses règles et ses conseils sont plus bas dans la page : ils ne changent pas l'image */
   const images = new Map();   /* « qui|case » → { cle, html } */
   let base = null, lue = false;
   const range = (k, v) => { images.set(k, v); setTimeout(() => document.dispatchEvent(new CustomEvent("lgn-look-image")), 0); try { if (base) base.transaction("images", "readwrite").objectStore("images").put(v, k); } catch (e) {} };
@@ -695,6 +698,8 @@ body>.cl-gen{position:fixed}
     if (gen && !gen.cadre.isConnected) genFin();   /* son écran est parti avec lui : on ne l'attend pas */
     /* 2) celles qui manquent : fabriquées une par une, seulement sur Mon site, jamais sous son doigt ni pendant l'aperçu ou Personnaliser */
     if ((gen && gen.b) || ap || modif || doigt || enCharge() || document.querySelector(".ms2-grand")) return;
+    /* 25/12 : une fenêtre du bas est ouverte (mois ouverts, horaires, photos…) : elle ne voit pas ses looks et elle est en train de régler → rien ne se charge derrière ; ça repart quand la fenêtre se ferme */
+    if (feuilleOuverte()) { if (gen) genFin(); return; }
     /* 22/12 : aussi l'image de SON look (elle seule) quand l'Accueil ou l'écran « Regarde-moi ça. » l'attend (site-a-toi.js) */
     const surMonSite = !!document.querySelector('.vue.on[data-p="si"] .cl-look, #E .sv-attend-tous'), seulement = !surMonSite && !!document.querySelector("#E .sv-attend-sur"); if (!surMonSite && !seulement) { if (gen) genFin(); return; }
     const calme = performance.now() - dernierGeste; const pause = surMonSite && !deplie && !window.__svBr && document.querySelector('.vue.on[data-p="si"] .cl-look') ? 2500 : 350;   /* 25/12 : rangée fermée, rien de lourd tant qu'elle vient d'arriver : l'appui sur le titre répond tout de suite */
@@ -712,6 +717,8 @@ body>.cl-gen{position:fixed}
   /* 25/12 : rangée fermée depuis 4 s = son site préparé en cachette rend sa mémoire (avant, il restait là dans tous les onglets) */
   let rendT = 0; const rend = () => { clearTimeout(rendT); rendT = setTimeout(() => { if (deplie || ap || modif || grand || !prep || !prep.voile.classList.contains("cache")) return; jette(); }, 4000); };
   const planifie = () => { clearTimeout(miniT); miniT = setTimeout(lanceMini, 300); };
+  const feuilleOuverte = () => { const e = document.getElementById("E"); return !!e && e.classList.contains("fe"); };
+  { const e = document.getElementById("E"); let av = feuilleOuverte(); if (e) new MutationObserver(() => { const f = feuilleOuverte(); if (f === av) return; av = f; if (!f) planifie(); }).observe(e, { attributes: true, attributeFilter: ["class"] }); }
   document.addEventListener("scroll", () => { dernierGeste = performance.now(); planifie(); }, true);
   document.addEventListener("visibilitychange", planifie);
 
