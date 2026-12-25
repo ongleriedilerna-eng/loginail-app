@@ -144,8 +144,8 @@
       <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b><button type="button" class="sv-acc-x" data-sv="acc-x" aria-label="Cacher">×</button>
       <div class="sv-acc-sc"><button type="button" class="sv-acc-im" data-po="site-creer" aria-label="Finir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button></div>
       <button type="button" class="sv-go" data-po="site-creer">Finir mon site</button></section>`; };
-  /* 24/12 (D502, Marie : « un peu putaclic, en mode elle veut trop cliquer ») : la carte cache sa story, « N'appuie pas. », puis « Ta story est prête » (ta-story.js), aux mêmes moments */
-  const carteAcc = () => { const co = enCours(), TS = window.__taStory; if (co) return (TS && TS.carte.cours()) || carteCours(co); if (TS) return TS.carte.brouillon(); const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d);
+  /* 24/12 (D502, Marie : « un peu putaclic, en mode elle veut trop cliquer ») : la carte cache sa story, « N'appuie pas. », puis « Ta story est prête » (ta-story.js), aux mêmes moments. 25/12 : seulement si son site est créé */
+  const carteAcc = () => { const co = enCours(), TS = window.__taStory; if (co) return carteCours(co); if (TS) return TS.carte.brouillon(); const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d);
     return `<section class="sv-acc${t.s ? " s" : ""} sv-attend-sur" data-cle="${esc(JSON.stringify([nom, e.d.fond || "", t.css || "", plus()]))}" aria-label="Ton site"><div class="sv-acc-f" aria-hidden="true">${image(t)}<i style="--voile:${t.v}"></i></div>
       <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b><button type="button" class="sv-acc-x" data-sv="acc-x" aria-label="Cacher">×</button>
       <div class="sv-acc-sc"><button type="button" class="sv-acc-im" data-sv="monsite" aria-label="Voir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button><span class="sv-acc-ch" aria-hidden="true"></span></div>
