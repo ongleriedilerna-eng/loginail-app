@@ -4,11 +4,22 @@
    La carte est ALLUMÉE au départ (D441) : « Oui, je la veux » la garde, « Non merci » l'éteint (carte + serveur), la croix ne change rien.
    Un seul effet : l'écran de l'iPhone est noir, il s'allume et la carte monte. Le dessin = celui de l'iPhone (natif/ProchaineCliente),
    24/12 : en vitre claire à la couleur de SON appli (teinte() de prochaine-cliente.js).
+   25/12 (Marie : « fais-le apparaître plutôt quand elle quitte l'appli et qu'elle revient, ou le lendemain ») : JAMAIS à sa première venue. Il faut qu'elle soit
+   partie de l'appli au moins une minute (ou que l'appli ait été fermée et rouverte), ou que ce soit un autre jour. Toucher une notification et revenir tout de suite ne compte pas.
    Vu une fois = gardé dans CET iPhone, comme le choix lui-même. Chargé APRÈS prochaine-cliente.js. */
 (function () {
   const VU = "pc-propose", PC = () => window.__prochaineCliente, E = document.getElementById("E"); if (!E) return;
   const vu = () => { try { return localStorage.getItem(VU) === "1"; } catch (e) { return true; } };
   const note = () => { try { localStorage.setItem(VU, "1"); } catch (e) {} };
+  /* sa première venue : le jour (j) et l'heure où elle est partie (p) ; p sans retour dans la minute = elle a quitté l'appli */
+  const VENUE = "pc-venue", UNE_MIN = 6e4, jour = () => new Date().toDateString();
+  const lisV = () => { try { return JSON.parse(localStorage.getItem(VENUE) || "null"); } catch (e) { return null; } }, garde = o => { try { localStorage.setItem(VENUE, JSON.stringify(o)); } catch (e) {} };
+  const connectee = () => typeof S !== "undefined" && !!S && !!S.user && !!S.pret;
+  const sort = () => { const o = lisV(); if (vu() || !o || !connectee()) return; o.p = Date.now(); garde(o); };
+  const revient = neuve => { const o = lisV(); if (!o || !o.p) return; if (neuve || Date.now() - o.p >= UNE_MIN) o.r = 1; delete o.p; garde(o); };
+  revient(true); document.addEventListener("visibilitychange", () => document.hidden ? sort() : revient()); addEventListener("pagehide", sort);
+  const revenue = () => { const o = lisV(); if (!o) { if (connectee()) garde({ j: jour() }); return false; } return !!o.r || o.j !== jour(); };
+
   const st = document.createElement("style"); st.textContent = `
 #E .cpv{position:absolute;inset:0;z-index:83;background:rgba(20,24,36,.34);opacity:0;transition:opacity .25s}#E .cpv.on{opacity:1}
 #E .cpf{position:absolute;left:0;right:0;bottom:0;z-index:84;box-sizing:border-box;max-height:96%;overflow:auto;padding:34px 24px calc(20px + env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0;background:#EEF3F8;color:#1C2B4B;font-family:Jost,sans-serif;text-align:center;transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.9,.25,1);overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -73,7 +84,7 @@
   let bon = 0, dedans = false;
   const t = setInterval(async () => {
     const P = PC(); if (!P || vu() || P.coupe() || !P.dispo()) return clearInterval(t);   /* déjà vue, déjà éteinte, pas dans l'appli iPhone */
-    if (!tranquille()) { bon = 0; return; }
+    if (!revenue() || !tranquille()) { bon = 0; return; }
     if (!dedans) { dedans = await P.presente(); if (!dedans) return clearInterval(t); }   /* appli iPhone fabriquée sans la carte : on ne propose rien */
     if (++bon < 3 || !tranquille() || vu()) return;
     clearInterval(t); ouvre();
