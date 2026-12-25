@@ -6,7 +6,7 @@
 (() => {
   if (window.pinceauVernit) return;   /* 25/12 : déjà lancé tout de suite par index.html */
   const GRAINS = [[323,794],[310,764],[292,845],[364,535],[507,589],[354,624],[530,567],[377,1007],[381,584],[372,822],[390,619],[328,827],[464,548],[271,1072],[361,731],[375,682],[316,868],[393,517],[456,580],[337,557],[351,767],[412,677],[420,631],[433,805],[429,519],[567,630],[518,618],[544,598],[405,548],[283,1042],[358,855],[315,713],[275,957],[351,982],[739,35],[733,263],[341,687],[466,709],[353,929],[424,586],[739,180],[391,852],[577,579],[448,777],[429,835],[728,231],[316,940],[402,815],[390,899],[390,744],[469,671],[496,533],[320,980],[485,640],[389,953],[320,621],[382,780],[761,6],[476,497],[456,743],[373,283],[324,660],[252,1037],[484,609],[408,709],[305,1114],[513,699],[311,905],[462,93],[383,649],[465,410],[484,443],[204,1097],[694,100],[724,66],[489,738],[457,464],[444,879],[601,636],[275,919],[284,801],[343,263],[455,625],[309,1072],[322,236],[492,9],[470,152],[439,373],[334,114],[251,184],[690,41],[430,44],[286,192],[304,267],[429,444],[348,479],[342,190],[518,653],[563,660],[320,334],[466,29],[611,282],[537,460],[700,218],[427,84]];
-  const W = 900, H = 1350, N = 1680, COURSE = 320, POIL = 500, DUREE = 1250, ATTENTE = 0, PW = 1024, PH = 1911, PS = 1490;   /* N : la photo + la suite du manche ; COURSE : le trajet du pinceau, en points de la photo ; PW, PH, PS : la vraie taille des images (24/12 soir : la photo d'origine, 1024 × 1536, au lieu de 900 × 1350) et la ligne où le manche se raccorde */
+  const W = 900, H = 1350, N = 1680, COURSE = 320, POIL = 500, DUREE = /[?&]ouv=/.test(location.search) ? 1050 : 1250, ATTENTE = 0, PW = 1024, PH = 1911, PS = 1490;   /* N : la photo + la suite du manche ; COURSE : le trajet du pinceau, en points de la photo ; PW, PH, PS : la vraie taille des images (24/12 soir : la photo d'origine, 1024 × 1536, au lieu de 900 × 1350) et la ligne où le manche se raccorde */
   const image = n => { const i = new Image(); i.src = "loginail-app2/bienvenue/accueil-pinceau" + n + ".webp?v=net2412"; return i.decode().then(() => i); };   /* decode() : l'image est vraiment lue avant d'aller dans le dessin (sinon Safari la refuse parfois) */
 
   /* le vernis s'étire entre le haut (fixe) et les poils ; à partir des poils, le pinceau descend d'un bloc */
@@ -27,8 +27,9 @@
       gl_PointSize=(12.+20.*a.w)*uE*uR*(.55+.45*f);}`;
   const FG = `precision mediump float;varying float f;void main(){float d=length(gl_PointCoord-.5)*2.;float e=exp(-d*d*42.)+.2*exp(-d*d*9.)*(1.-smoothstep(.7,1.,d));gl_FragColor=vec4(vec3(1.),1.)*min(1.,e)*f;}`;
 
+  const VIF = /[?&]ouv=/.test(location.search), TRAJET = VIF ? 220 : COURSE;   /* 220 : les poils noirs ne passent jamais sous LOGINAIL */
   const courbe = x => { /* un geste de la main : part doucement, finit très doucement (cubic-bezier .4,0,.1,1) */
-    let a = 0, b = 1, u = x; for (let i = 0; i < 18; i++) { u = (a + b) / 2; const X = 3 * (1 - u) * (1 - u) * u * .4 + 3 * (1 - u) * u * u * .1 + u * u * u; X < x ? a = u : b = u; } return 3 * (1 - u) * u * u + u * u * u; };
+    let a = 0, b = 1, u = x; for (let i = 0; i < 18; i++) { u = (a + b) / 2; const X = 3 * (1 - u) * (1 - u) * u * (VIF ? .2 : .4) + 3 * (1 - u) * u * u * .1 + u * u * u; X < x ? a = u : b = u; } return (VIF ? 3 * (1 - u) * (1 - u) * u * .55 : 0) + 3 * (1 - u) * u * u + u * u * u; };
 
   const ouverte = () => { const o = document.getElementById("ouv"); return window.__ouvOA === 2 || !o || o.classList.contains("fin"); };
 
@@ -62,25 +63,25 @@
     const o = avance || lance(); avance = null; if (!o.p) await o.fini;
     if (!o.p || !ph.isConnected) return;
     const { cv, gl, A, B, bA, bB, n: rangs } = o.p, img = ph.querySelector("img");
-    let depart = 0, D = ouverte() && !ph.classList.contains("att") ? 0 : COURSE, der = 0, larg = 0, haut = 0, lents = 0; const NET = Math.min(devicePixelRatio || 1, 3), t0 = performance.now();
+    let depart = 0, D = ouverte() && !ph.classList.contains("att") ? 0 : TRAJET, der = 0, larg = 0, haut = 0, lents = 0; const NET = Math.min(devicePixelRatio || 1, 3), t0 = performance.now();
     /* 24/12 : la toile WebGL reste HORS de la page, chaque image est recopiée sur une toile ordinaire (vue). Posée directement dans la page, le moteur de Safari oubliait parfois de l'afficher : tout était calculé, et on ne voyait que la photo dessous */
     const vue = document.createElement("canvas"), d2 = vue.getContext("2d"); if (!d2) return; vue.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
     let R = NET;   /* 24/12 soir (Marie : « ça fait flou ») : aussi fin que l'écran (3 points sur un iPhone ; c'était 2). Si le téléphone traîne PENDANT le trait, on passe à 2 le temps du geste, puis net dès que c'est posé */
-    const dessine = t => { const w = ph.clientWidth, h = ph.clientHeight; if (!w || !h) return;
-      if (w !== larg || h !== haut) { larg = w; haut = h; cv.width = Math.round(w * R); cv.height = Math.round(h * R); gl.viewport(0, 0, cv.width, cv.height); }
-      const E = Math.max(w / W, h / H), X = (w - W * E) / 2, Y = (h - H * E) / 2, lum = -350 + ((t * 420) % 2500);   /* la lumière traverse la photo en 3 s, puis attend 3 s */
+    const dessine = t => { const w = ph.clientWidth, h = ph.clientHeight, plus = window.__ouvPlus || 0, H2 = h + plus; if (!w || !h) return;
+      if (w !== larg || H2 !== haut) { larg = w; haut = H2; vue.style.height = H2 + 'px'; if (!plus) vue.style.height = '100%'; cv.width = Math.round(w * R); cv.height = Math.round(H2 * R); gl.viewport(0, 0, cv.width, cv.height); }
+      const E = Math.max(w / W, h / H), X = (w - W * E) / 2, Y = (h - H * E) / 2, lum = -350 + ((t * 420) % 2500); gl.clearColor(.933, .965, .992, 1); gl.clear(gl.COLOR_BUFFER_BIT);   /* la lumière traverse la photo en 3 s, puis attend 3 s */
       for (const [q, b, n] of [[A, bA, 2], [B, bB, 4]]) { gl.useProgram(q.P); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(q.a); gl.vertexAttribPointer(q.a, n, gl.FLOAT, false, 0, 0);
-        gl.uniform2f(q.u.uT, w, h); gl.uniform1f(q.u.uE, E); gl.uniform1f(q.u.uX, X); gl.uniform1f(q.u.uY, Y); gl.uniform1f(q.u.uD, D); gl.uniform1f(q.u.t, t); gl.uniform1f(q.u.uB, lum); gl.uniform1f(q.u.uR, R);
+        gl.uniform2f(q.u.uT, w, H2); gl.uniform1f(q.u.uE, E); gl.uniform1f(q.u.uX, X); gl.uniform1f(q.u.uY, Y); gl.uniform1f(q.u.uD, D); gl.uniform1f(q.u.t, t); gl.uniform1f(q.u.uB, lum); gl.uniform1f(q.u.uR, R);
         if (q === A) { gl.disable(gl.BLEND); gl.uniform1i(q.u.uP, 0); gl.uniform1i(q.u.uL, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, rangs); }
         else { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.POINTS, 0, GRAINS.length); } }
       if (vue.width !== cv.width || vue.height !== cv.height) { vue.width = cv.width; vue.height = cv.height; } d2.drawImage(cv, 0, 0); };
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); vue.remove(); });
-    dessine(0); img.after(vue); if (ph.classList.contains("att")) { if (window.__ouvOA === 2 || ouverte()) vue.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" }); ph.classList.remove("att"); }   /* prêt après le début de l'ouverture : pas de trait, juste les paillettes */
+    dessine(0); img.after(vue); if (ph.classList.contains("att")) { const fini = () => ph.classList.remove("att"); if (ouverte()) { const a = vue.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" }); a.onfinish = a.oncancel = fini; } else fini(); }   /* prêt après le début de l'ouverture : pas de trait, juste les paillettes */
     const tour = n => { if (!vue.isConnected) { const x = gl.getExtension("WEBGL_lose_context"); x && x.loseContext(); return; } requestAnimationFrame(tour);
       if (document.hidden || vue.closest("[inert]")) return;                                   /* la fenêtre du compte est ouverte devant : tout s'arrête */
       if (D && !depart) { if (!ouverte()) return; depart = n + ATTENTE; }   /* 25/12 : rien à dessiner avant que la photo se voie */
       if (depart && D && der && n - der > 26 && ++lents > 5 && R > 2) { R = 2; larg = 0; }
-      if (depart && D) { const x = (n - depart) / DUREE; D = x >= 1 ? 0 : COURSE * (1 - courbe(Math.max(0, x))); if (!D && R !== NET) { R = NET; larg = 0; } }
+      if (depart && D) { const x = (n - depart) / DUREE; D = x >= 1 ? 0 : TRAJET * (1 - courbe(Math.max(0, x))); if (!D && R !== NET) { R = NET; larg = 0; } }
       if (!D && n - der < 30) return;   /* une fois posé : 30 images par seconde suffisent */
       der = n; vue.trajet = D; vue.images = (vue.images || 0) + 1; dessine((n - t0) / 1000); };
     requestAnimationFrame(tour);
