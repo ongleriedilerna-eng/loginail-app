@@ -1297,7 +1297,7 @@ html #E .sp.th3{background:#E6F0FA}html #E .sp.th3 .sp-carte{background:#fff}htm
     if (error) { const inconnue = /signups? not allowed|not found|otp_disabled/i.test((error.code || "") + " " + (error.message || ""));
       /* « Me connecter » avec une adresse inconnue : rien ne bloque. Le MÊME bouton, au même endroit, propose de créer le compte (Marie, 27/11). */
       if (inconnue && PO.mode === "deja" && !re) { b.dataset.en = "creer"; b.textContent = "Créer mon compte"; return enDit("Tu n’as pas encore de compte avec cette adresse. On le crée ?"); }
-      return enDit(error.status === 429 ? "Attends une minute avant de redemander un code." : navigator.onLine === false ? "Pas d’internet pour l’instant. Réessaie dans un instant." : "Ça n’a pas marché. Réessaie dans un instant.", true); }
+      return enDit(error.status === 429 ? __attenteCode(error, PO.mode === "cree") : navigator.onLine === false ? "Pas d’internet pour l’instant. Réessaie dans un instant." : "Ça n’a pas marché. Réessaie dans un instant.", true); }
     note({ mail: m, cd: Date.now() + 60000 });
     if (re) { enTic(); enDit("Code renvoyé. Regarde aussi dans tes spams."); } else enEtape("code", 1);
   }
@@ -1575,7 +1575,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
       /* « J'ai déjà un compte » avec une adresse inconnue : rien ne bloque, on lui propose de le créer (Marie, 27/11) */
       if (inconnue && PO.mode === "deja") { const z = $(".po-inconnue", E) || (b.insertAdjacentHTML("afterend", '<div class="po-inconnue" role="alert"></div>'), $(".po-inconnue", E));
         z.innerHTML = `<b>Tu n’as pas encore de compte avec cette adresse.</b> On le crée ?<button class="po-btn nacre" data-po="deja-cree">Oui, créer mon compte</button>`; return; }
-      return dit(error.status === 429 ? "Attends une minute avant de redemander" : "Oups, réessaie"); }
+      return dit(error.status === 429 ? __attenteCode(error, PO.mode === "cree") : "Oups, réessaie"); }
     note({ mail: m }); if (re) dit("Code renvoyé ✓"); else montre("code");
   }
   /* Continuer avec Apple : Face ID, ni e-mail ni code. Nouvelle → son prénom ; habituée → son Accueil. */

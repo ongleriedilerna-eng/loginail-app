@@ -473,6 +473,11 @@ async function exporteDonnees() {
    Apple redonne un code (Face ID) qui vaut 5 minutes ; la fonction « apple-oubli » l'échange et coupe le lien. Rien n'est gardé.
    Une panne d'Apple n'empêche jamais de supprimer le compte. */
 const compteApple = () => { const m = (S.user && S.user.app_metadata) || {}; return !window.SB_DEMO && (m.provider === "apple" || (m.providers || []).includes("apple")); };
+/* 25/12 (Lilian : « et si 100 prothésistes s'inscrivent d'un coup ? ») : le code par e-mail refusé (429). Deux cas : elle a redemandé trop vite (Supabase donne les secondes),
+   ou trop de codes partis en une heure pour tout le monde : « attends une minute » serait faux. Apple n'est proposé qu'à une NOUVELLE (sinon elle pourrait ouvrir un 2e compte). */
+window.__attenteCode = (error, neuve) => { const s = /after (\d+) second/i.exec((error && error.message) || "");
+  if (s) return +s[1] > 1 ? `Attends encore ${s[1]} secondes avant de redemander un code.` : "Attends encore un instant avant de redemander un code.";
+  return "Beaucoup de demandes en ce moment. " + (neuve && outilApple() ? "Passe par « Continuer avec Apple », ou réessaie un peu plus tard." : "Réessaie un peu plus tard."); };
 const outilApple = () => (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins && Capacitor.Plugins.SignInWithApple) || null;
 let sansApple = false;
 async function codeApple() {   /* le code, null (pas concernée, ou panne), ou "ferme" : elle a fermé la fenêtre d'Apple */
@@ -1079,7 +1084,7 @@ E.addEventListener("click", async ev => {
       if (m.toLowerCase() === "demo@loginail.fr" && !/[?&]parcours/.test(location.search)) { try { localStorage.setItem("loginail-demo", "1"); } catch (x) {} location.reload(); return; }   /* 12/11 : le salon de démonstration (aucun e-mail envoyé) */
       a.disabled = true; a.textContent = "Envoi…"; const neuve = !!S.cxNeuve && appliIphone();
       const { error } = await sb.auth.signInWithOtp({ email: m, options: { shouldCreateUser: neuve, ...(neuve ? { data: { appli: 1 } } : {}), emailRedirectTo: /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "https://app.loginail.fr/" } });
-      if (error) { a.disabled = false; a.textContent = "Recevoir mon code"; return dit(error.status === 429 ? "Attends une minute avant de redemander" : /signups? not allowed|not found|otp_disabled/i.test((error.code || "") + " " + (error.message || "")) ? (appliIphone() ? "Aucun compte avec cette adresse : touche « Créer mon compte »" : "Aucun compte avec cette adresse") : "Oups, réessaie"); } ecranConnexion(m); }
+      if (error) { a.disabled = false; a.textContent = "Recevoir mon code"; return dit(error.status === 429 ? __attenteCode(error, neuve) : /signups? not allowed|not found|otp_disabled/i.test((error.code || "") + " " + (error.message || "")) ? (appliIphone() ? "Aucun compte avec cette adresse : touche « Créer mon compte »" : "Aucun compte avec cette adresse") : "Oups, réessaie"); } ecranConnexion(m); }
     else if (k === "cx-creer") { S.cxNeuve = true; ecranConnexion(); }
     else if (k === "cx-retour") ecranConnexion();
     else if (k === "cx-deja") { S.cxNeuve = false; ecranConnexion(); }
