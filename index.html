@@ -195,10 +195,7 @@ html body #E#E.ecran.ouv-cache.ouv-go{opacity:1;transform:none;transition:opacit
 .ouv-goutte{position:absolute;z-index:0;background:var(--ouv-allume,#1C2B4B);will-change:transform,clip-path;pointer-events:none}
 .ouv.tac{pointer-events:none}.ouv.tac .ouv-bloc{z-index:1}
 </style>
-</head>
-<body>
-<div class="rangee"><div class="tel"><div class="ecran" id="E"><div class="charge">LOGINAIL</div></div><div class="ouv" id="ouv" aria-hidden="true"><div class="ouv-fond"></div><div class="ouv-bloc"><div class="lg"><svg viewBox="-24 0 312 130"><rect class="pil" x="0" y="5" width="225" height="120" rx="60"/><g class="ongle"><path class="bord" d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/><path class="int" d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z"/><path class="ref" d="M186 45C206 39 238 40 256 52"/></g></svg></div><div class="ouv-mot">LOGINAIL</div></div></div></div></div>
-<style id="tot-css">/* 25/12 : la toute 1re page est déjà dans index.html (recopie des styles de premiere-ouverture.js) : le logo n'attend plus l'appli pour monter */
+<style id="tot-css">/* 25/12 : la toute 1re page est déjà dans index.html (recopie des styles de premiere-ouverture.js) ; À LAISSER DANS LE <head> : dans le <body>, cette copie passait après les vrais styles et les écrasait (le 25/12, « Essayer mon site gratuitement » est passé sous la barre du bas) : le logo n'attend plus l'appli pour monter */
 #E .po{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:#FBF6F3;color:#1E1C1B;font:400 15px/1.45 Jost,sans-serif;text-align:left;
   padding:max(56px,calc(env(safe-area-inset-top) + 22px)) 22px calc(22px + env(safe-area-inset-bottom,0px));-webkit-user-select:none;user-select:none}
 #E .po::-webkit-scrollbar{display:none}
@@ -237,6 +234,9 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
 #E .po-oa-ph.att img{opacity:0}
 .ouv.monte1 .ouv-bloc,.ouv.monte1 .ouv-fond,.ouv.monte1 .lg{will-change:transform,opacity}
 </style>
+</head>
+<body>
+<div class="rangee"><div class="tel"><div class="ecran" id="E"><div class="charge">LOGINAIL</div></div><div class="ouv" id="ouv" aria-hidden="true"><div class="ouv-fond"></div><div class="ouv-bloc"><div class="lg"><svg viewBox="-24 0 312 130"><rect class="pil" x="0" y="5" width="225" height="120" rx="60"/><g class="ongle"><path class="bord" d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z"/><path class="int" d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z"/><path class="ref" d="M186 45C206 39 238 40 256 52"/></g></svg></div><div class="ouv-mot">LOGINAIL</div></div></div></div></div>
 <script>/* 25/12 (Marie : « il y a un petit temps d'attente entre le Loginail et le moment où ça monte ») : sans compte, sur téléphone, la 1re page est posée ICI, avant tous les fichiers de l'appli.
    premiere-ouverture.js la garde telle quelle quand il arrive (classe « tot »). Un bouton touché avant est retenu, puis fait dès que l'appli est prête. */
 (function(){try{var h=document.documentElement,q=location.search+location.hash;if(!h.classList.contains("plein")||/[?&#](parcours|salon-neuf|salon-essai|avant|e1=|token_hash|access_token|code=)/.test(q)||localStorage.getItem("sb-scfhaombuptmrlkdhcsl-auth-token")||localStorage.getItem("loginail-demo")==="1")return;
