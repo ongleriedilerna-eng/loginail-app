@@ -477,7 +477,7 @@ const compteApple = () => { const m = (S.user && S.user.app_metadata) || {}; ret
    ou trop de codes partis en une heure pour tout le monde : « attends une minute » serait faux. Apple n'est proposé qu'à une NOUVELLE (sinon elle pourrait ouvrir un 2e compte). */
 window.__attenteCode = (error, neuve) => { const s = /after (\d+) second/i.exec((error && error.message) || "");
   if (s) return +s[1] > 1 ? `Attends encore ${s[1]} secondes avant de redemander un code.` : "Attends encore un instant avant de redemander un code.";
-  return "Beaucoup de demandes en ce moment. " + (neuve && outilApple() ? "Passe par « Continuer avec Apple », ou réessaie un peu plus tard." : "Réessaie un peu plus tard."); };
+  return "Beaucoup de demandes en ce moment. " + (neuve && outilApple() ? "Passe par «\u00a0Continuer avec\u00a0Apple\u00a0», ou réessaie un peu plus tard." : "Réessaie un peu plus tard."); };
 const outilApple = () => (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins && Capacitor.Plugins.SignInWithApple) || null;
 let sansApple = false;
 async function codeApple() {   /* le code, null (pas concernée, ou panne), ou "ferme" : elle a fermé la fenêtre d'Apple */
