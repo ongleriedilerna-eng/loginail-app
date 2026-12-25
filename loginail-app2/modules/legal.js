@@ -15,7 +15,7 @@
      PayPal.me : seulement des lettres et des chiffres (20 au plus) ; on accepte le lien collé en entier. */
   const nomPaypal=v=>String(v||"").trim().replace(/^(https?:\/\/)?(www\.)?paypal\.me\//i,"").replace(/[/?#].*$/,"").trim();
   const PAY=[["carte","Carte ou Apple Pay","Confirmé tout seul. Tu crées ton compte Stripe gratuit, puis l’argent arrive sur ta banque."],
-    ["paypal","Mon lien PayPal","L’argent arrive sur ton PayPal. Tu confirmes toi-même."],
+    ["paypal","Mon lien PayPal","L’argent arrive sur ton PayPal. Tu confirmes toi-même. Pas noté reçu après 24 h : elle reçoit un rappel par e-mail."],
     ["salon","Pas d’acompte en ligne","Tu t’arranges avec ta cliente (virement, espèces…)."]];
   const choixPaiement=r=>{const m=PAY.some(x=>x[0]===r.paiement)?r.paiement:"salon";
     return `<div class="lab" style="margin-top:16px">Ta cliente paie avec</div><div class="lg-pay" data-lg-pay>${PAY.map(([k,t,s])=>`<div class="lg-po${k===m?" on":""}" data-lg-po="${k}" role="radio" aria-checked="${k===m}" tabindex="0"><i></i><div><b>${t}</b><small>${s}</small>
