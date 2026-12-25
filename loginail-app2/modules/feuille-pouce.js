@@ -102,10 +102,13 @@
        de côté (interrupteur, liste qui défile de côté) reste à lui.
        Et sur l'iPhone, Safari décide au tout premier mouvement si c'est lui qui fait défiler : dès que le pouce part vers le bas, on le garde. */
     const descend = dy > 0 && Math.abs(dx) <= (G.rangee || surDispos(G.t) ? dy / 1.2 : dy * 1.75);
-    if (!G.on) { if (Math.hypot(dx, dy) < 8) { if (descend && dy >= 4 && e.cancelable && !defile(f, G.t)) e.preventDefault(); return; }
+    /* 25/12 (Marie : « quand on clique sur les créneaux, ça saute ») : dans les heures de Partager mes dispos, un pouce qui roule de 9 à 13 px en appuyant
+       faisait descendre toute la page d'un coup, et l'heure n'était pas choisie. Là, il faut 14 px pour la prendre, et elle part de sa place, sans bond. */
+    const sd = surDispos(G.t);
+    if (!G.on) { if (Math.hypot(dx, dy) < (sd ? 14 : 8)) { if (descend && dy >= 4 && e.cancelable && !defile(f, G.t)) e.preventDefault(); return; }
       if (e.defaultPrevented || !descend || defile(f, G.t)) { G = null; return; }   /* de côté, vers le haut, ou la fenêtre défile : on la laisse */
       if (G.t.matches && G.t.matches("input,textarea") && G.t === document.activeElement) { G = null; return; }   /* à la souris, appuyer dans la case l'a rendue active : on sélectionne le texte, on ne tire pas */
-      prend(); G.on = true; G.base = G.y - y; G.y0 = y; G.h.push([G.t0, y]); }   /* 23/12 : l'élan se compte dès que le pouce se pose (un lancer très court ne donne que 2 ou 3 images) */   /* elle reste sous le point où le pouce l'a prise */
+      prend(); G.on = true; G.base = G.y + (sd ? 14 : 0) - y; G.y0 = y; G.h.push([G.t0, y]); }   /* 23/12 : l'élan se compte dès que le pouce se pose (un lancer très court ne donne que 2 ou 3 images) */   /* elle reste sous le point où le pouce l'a prise */
     if (e.cancelable) e.preventDefault(); e.stopPropagation();
     G.dx = Math.abs(dx); const d = cy - G.base; pose(d >= 0 ? d : -elastique(-d, H()));
     const t = performance.now(); G.h.push([t, y]); while (G.h.length > 2 && t - G.h[0][0] > 100) G.h.shift(); };
