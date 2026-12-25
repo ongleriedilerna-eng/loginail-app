@@ -71,7 +71,7 @@ html.v9 body #E#E .oa-copie.oa-rep .vue .v-haut-ag>:is(.tete,.nav-sem){max-heigh
   const vueOn = () => E.querySelector(":scope>.vue.on");
   let PG = null;   /* les mouvements en cours */
   let FOND = null;   /* l'image de l'Accueil, gardée tant que « En attente » est ouvert : on la revoit derrière quand on tire vers le bas */
-  const finit = () => { if (!PG) return; const p = PG; PG = null; p.A.forEach(a => a.cancel()); p.N.forEach(n => n.remove()); p.V.forEach(v => { ["zIndex", "background", "transform", "transition", "borderRadius", "opacity"].forEach(k => { v.style[k] = ""; }); }); E.classList.remove("oa-net"); };
+  const finit = () => { if (!PG) return; const p = PG; PG = null; p.A.forEach(a => a.cancel()); p.N.forEach(n => n.remove()); p.V.forEach(v => { ["zIndex", "background", "transform", "transition", "borderRadius", "opacity"].forEach(k => { v.style[k] = ""; }); v.__oaTient = false; }); if (E.classList.contains("oa-net")) E.classList.remove("oa-net"); };
   function image(L, z) {   /* une copie immobile, défilée au même endroit, sans les petits sites (ils se rechargeraient) */
     const c = document.createElement("div"); c.className = "oa-copie"; c.setAttribute("aria-hidden", "true"); c.inert = true; c.style.zIndex = z;
     if (E.classList.contains("aj")) c.classList.add("oa-aj"); if (L[0] && L[0].classList.contains("v9-replie")) c.classList.add("oa-rep");   /* son état à elle : le vrai écran change pendant qu'elle part */
@@ -121,7 +121,7 @@ html.v9 body #E#E .oa-copie.oa-rep .vue .v-haut-ag>:is(.tete,.nav-sem){max-heigh
       const vif = () => PG === p;
       const pose = ny => { if (!vif()) return; y = Math.max(0, ny); const q = Math.min(1, y / H);
         /* relus à chaque fois : un rafraîchissement peut redessiner le Planning sous le doigt */
-        [vueOn(), E.querySelector(":scope>.aj-r")].forEach((n, i) => { if (!n) return; if (!p.V.includes(n)) { p.V.push(n); Object.assign(n.style, { zIndex: 62 + i, transition: "none" }); if (!i) Object.assign(n.style, { background: "var(--n9-fond,#EEF3F8)", borderRadius: "28px 28px 0 0" }); }
+        [vueOn(), E.querySelector(":scope>.aj-r")].forEach((n, i) => { if (!n) return; if (!p.V.includes(n)) { p.V.push(n); n.__oaTient = true; Object.assign(n.style, { zIndex: 62 + i, transition: "none" }); if (!i) Object.assign(n.style, { background: "var(--n9-fond,#EEF3F8)", borderRadius: "28px 28px 0 0" }); }
           n.style.transform = `translateY(${y.toFixed(2)}px)`; });
         w.style.opacity = 1 - q; [...f.children].forEach(n => { n.style.transform = `scale(${(.93 + .07 * q).toFixed(4)}) translateY(${(-6 * (1 - q)).toFixed(2)}px)`; }); };
       const fin = () => { part = true; change(); FOND = null; requestAnimationFrame(() => requestAnimationFrame(() => vif() && finit())); };   /* le vrai Accueil se dessine sous son image, puis l'image s'en va */
