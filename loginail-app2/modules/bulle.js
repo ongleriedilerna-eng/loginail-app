@@ -9,7 +9,7 @@
   const RESSORT = "linear(0, .058, .193, .358, .523, .67, .791, .884, .951, .995, 1.021, 1.034, 1.038, 1.037, 1.032, 1.025, 1.019, 1.013, 1.008, 1.005, 1.002, 1)";
   st.textContent = `
 html body #E .toast.bl{display:flex;align-items:center;gap:9px;width:max-content;max-width:calc(100% - 40px);box-sizing:border-box;padding:10px 18px 10px 12px;border-radius:999px;
-  font:500 15px/1.3 Jost,sans-serif;letter-spacing:0;text-align:left;box-shadow:0 10px 30px rgba(20,25,40,.18),0 2px 6px rgba(20,25,40,.10);
+  font:500 15px/1.3 Jost,sans-serif;letter-spacing:0;text-align:left;white-space:normal;box-shadow:0 10px 30px rgba(20,25,40,.18),0 2px 6px rgba(20,25,40,.10);
   transform-origin:50% 0;transform:translate(-50%,-18px) scale(.6);opacity:0;
   transition:transform .26s cubic-bezier(.4,0,1,1),opacity .2s ease-in .06s}
 html body #E .toast.bl.sans-i{padding-left:18px}
@@ -41,6 +41,8 @@ html body #E .toast.bl.on .bl-t{animation:bl-texte .3s ease-out .1s forwards}
     z.innerHTML = ok ? COCHE : ""; z.appendChild(s);
     /* un 2e message pendant que la 1re bulle est là : elle rejoue son arrivée (on voit que c'est nouveau) */
     z.classList.remove("on"); void z.offsetWidth; z.classList.add("on");
+    /* 25/12 : un long message passe à la ligne (il était coupé au bord de la bulle) et reste assez longtemps pour être lu */
+    if (texte.length > 45) { clearTimeout(z._t); z._t = setTimeout(() => z.classList.remove("on"), 4000); }
     return r;
   };
 })();

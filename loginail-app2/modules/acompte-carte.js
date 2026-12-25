@@ -265,7 +265,8 @@
     if (!r.acompte_paye) return "";
     const s = euros(+r.acompte), h = parseInt(String(regles().annulation || "48").replace(/\D/g, ""), 10) || 48;
     const lim = new Date(new Date(r.debut).getTime() - h * 36e5);
-    const garde = r.statut === "absente" || (r.annule_par === "cliente_salon" && (!r.annule_le || new Date(r.annule_le) >= lim));
+    /* 25/12 : « cliente » = elle a annulé elle-même avec le lien ; trop tard, l'acompte est gardé aussi (avant : « à lui rendre » par erreur) */
+    const garde = r.statut === "absente" || (["cliente", "cliente_salon"].includes(r.annule_par) && (!r.annule_le || new Date(r.annule_le) >= lim));
     if (garde) return `<div data-ac-fiche><span class="ac-pp ok">✓ Acompte gardé · ${s}</span></div>`;
     return `<div data-ac-fiche><span class="ac-pp">Acompte à lui rendre · ${s}</span>${petit("Dans ton appli PayPal, ouvre son paiement, puis « Rembourser ».")}
       <button class="btn clair" data-ac="pp-rendu" data-id="${r.id}" style="width:100%;margin-top:10px">C’est rendu</button></div>`;

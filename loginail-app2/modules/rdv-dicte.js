@@ -205,8 +205,10 @@
     return { d };
   }
   const MOISN = ["janv", "fevr", "mars", "avri", "mai", "juin", "juil", "aout", "sept", "octo", "nove", "dece"];
+  /* 25/12 : « lundi 4 10 h » : le 4 est le jour, 10 h est l'heure (avant, le 4 était oublié et le rendez-vous partait au lundi suivant).
+     Un nombre suivi de « h » ou de deux chiffres sans « h » (« lundi 9 h », « lundi 9 30 ») reste une heure. */
   const RX = new RegExp([
-    "(aujourd'?hui|apres[- ]demain|demain|(?:" + JOURS.join("|") + ")(?:\\s+(\\d{1,2})(?:er)?(?![ \\t]*(?:h|:|\\d))(?:\\s+(janv\\w*|fevr?\\w*|mars|avr\\w*|mai|juin|juil\\w*|aout|sept\\w*|oct\\w*|nov\\w*|dec\\w*)\\.?)?)?)",
+    "(aujourd'?hui|apres[- ]demain|demain|(?:" + JOURS.join("|") + ")(?:\\s+(\\d{1,2})(?:er)?(?!\\d)(?![ \\t]*(?:h|:))(?![ \\t]+\\d(?!\\d?[ \\t]*(?:h|:)))(?:\\s+(janv\\w*|fevr?\\w*|mars|avr\\w*|mai|juin|juil\\w*|aout|sept\\w*|oct\\w*|nov\\w*|dec\\w*)\\.?)?)?)",
     "\\b(\\d{1,2})[/](\\d{1,2})(?:[/]\\d{2,4})?\\b",
     "\\ble\\s+(\\d{1,2})(?:er)?(?:\\s+(janv\\w*|fevr?\\w*|mars|avr\\w*|mai|juin|juil\\w*|aout|sept\\w*|oct\\w*|nov\\w*|dec\\w*))?\\b",
     "\\b(\\d{1,2})\\s*(?:h|:)\\s*(\\d{2})?(?![\\d/])",

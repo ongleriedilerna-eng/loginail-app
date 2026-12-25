@@ -43,9 +43,10 @@
   }
 
   let enCours = false;
+  /* 25/12 : une erreur (pas de réseau…) remonte : l'interrupteur revient et le dit, au lieu d'afficher « fermés ✓ » alors que rien n'est fait */
   async function fermeTout() {
     if (enCours || !S.user || !S.site || !pro() || travaille()) return 0;
-    enCours = true; let n = 0;
+    enCours = true; let n = 0, rate = null;
     try {
       const deja = new Set(ouverts());
       for (const d of aVenir()) {
@@ -54,18 +55,20 @@
         if (L.some(r => r.cliente_id) || L.some(r => !r.cliente_id && /^(Fermé|🔒 Journée fermée)/.test(r.titre || ""))) continue;
         const a = debutJ(d), b = new Date(a); b.setHours(23, 59, 0, 0);
         const { error } = await sb.from("rendez_vous").insert({ cliente_id: null, prestation_id: null, titre: TITRE, debut: a.toISOString(), fin: b.toISOString(), prix: null });
-        if (error) { console.warn("feries", error); break; }
+        if (error) { rate = error; break; }
         n++;
       }
-    } catch (e) { console.warn("feries", e); }
+    } catch (e) { rate = e; }
     enCours = false;
     if (n) { try { await chargeSemaine(); rendu(); } catch (e) {} }
+    if (rate) throw rate;
     return n;
   }
   async function rouvreTout() {
     const a = debutJ(new Date()); a.setDate(a.getDate() + 1);
     const q = await sb.from("rendez_vous").select("id,titre,cliente_id").gte("debut", a.toISOString()).eq("titre", TITRE);
-    const ids = (q.data || []).filter(r => !r.cliente_id && AUTO_RE.test(r.titre || "")).map(r => r.id);
+    if (q.error || !Array.isArray(q.data)) throw q.error || new Error("lecture");
+    const ids = q.data.filter(r => !r.cliente_id && AUTO_RE.test(r.titre || "")).map(r => r.id);
     if (ids.length) { let { error } = await sb.from("rendez_vous").delete().in("id", ids);
       if (error) ({ error } = await sb.from("rendez_vous").update({ statut: "annule" }).in("id", ids));
       if (error) throw error; }
@@ -78,7 +81,7 @@
     if (typeof S === "undefined" || !S.user || !S.site || typeof sb === "undefined") return false;
     let jour = ""; try { jour = localStorage.getItem(CLE()); } catch (e) {}
     if (jour === iso(new Date())) return true;
-    fermeTout().then(() => { try { localStorage.setItem(CLE(), iso(new Date())); } catch (e) {} });
+    fermeTout().then(() => { try { localStorage.setItem(CLE(), iso(new Date())); } catch (e) {} }).catch(e => console.warn("feries", e));   /* raté : pas noté, on réessaie au retour dans l'appli */
     return true;
   };
   let essais = 0; const t = setInterval(() => { if (tente() || ++essais > 60) clearInterval(t); }, 2000);
@@ -106,13 +109,13 @@
     e.stopPropagation(); e.preventDefault();
     if (a.closest(".mr-off")) return dit("Ouvre d’abord la réservation en ligne");
     if (occupe) return; occupe = true;
-    const on = !travaille();
+    const on = !travaille(), avant = ouverts();
     a.classList.toggle("on", on); a.setAttribute("aria-checked", String(on));   /* l'interrupteur bouge tout de suite */
     ecrit({ feriesTravail: on });
     try {
       if (on) { await rouvreTout(); dit("Tes jours fériés sont ouverts sur ton site ✓"); }
       else { ecrit({ feriesOuverts: [] }); const n = await fermeTout(); dit(n ? `${n} jour${n > 1 ? "s" : ""} férié${n > 1 ? "s" : ""} fermé${n > 1 ? "s" : ""} sur ton site ✓` : "Tes jours fériés sont fermés sur ton site ✓"); }
-    } catch (x) { console.error(x); ecrit({ feriesTravail: !on }); a.classList.toggle("on", !on); a.setAttribute("aria-checked", String(!on)); dit("Oups, ça n’a pas marché. Réessaie."); }
+    } catch (x) { console.error(x); ecrit({ feriesTravail: !on, feriesOuverts: avant }); a.classList.toggle("on", !on); a.setAttribute("aria-checked", String(!on)); dit("Ça n’a pas marché. Vérifie ta connexion et réessaie."); }
     occupe = false;
   }, true);
 })();

@@ -136,6 +136,25 @@ html body #E .vue[data-p="re"][data-p] .v-haut.v-haut-re>.tete>.v-btns.ai-haut.a
 @keyframes supFond{from{opacity:0}}@keyframes supBoite{from{opacity:0;transform:scale(.94)}}
 @media (prefers-reduced-motion:reduce){.sup-fond,.sup-boite{animation:none}}`;
   document.head.appendChild(st);
+  /* 25/12 (RGPD) : tout ce qui parle d'elle part avec sa fiche : ses photos (les fichiers aussi), l'adresse, le mot et la note de tous ses
+     rendez-vous, les notes reliées à elle. Les rendez-vous passés restent, sans son nom, et les tickets de caisse aussi (la loi).
+     On lit tout d'abord : sans réseau, on s'arrête avant d'avoir effacé quoi que ce soit. */
+  const vu = q => { if (q.error) throw q.error; return q.data || []; };
+  async function oublie(id) {
+    const seau = sb.storage.from("photos-clientes"), dossier = `${S.user.id}/${id}`;
+    const R = vu(await sb.from("rendez_vous").select("*").eq("cliente_id", id));
+    const F = vu(await sb.from("photos_clientes").select("chemin").eq("cliente_id", id)).map(x => x.chemin);
+    vu(await seau.list(dossier, { limit: 1000 })).forEach(x => F.push(`${dossier}/${x.name}`));
+    const enLigne = R.filter(r => r.source === "en_ligne").map(r => r.id);
+    for (let k = 0; k < enLigne.length; k += 100) vu(await sb.from("photos_modeles").select("chemin").in("rendez_vous_id", enLigne.slice(k, k + 100))).forEach(x => F.push(x.chemin));
+    const fichiers = [...new Set(F.filter(Boolean))];
+    vu(await sb.from("rendez_vous").update({ statut: "annule" }).eq("cliente_id", id).eq("statut", "prevu").gte("debut", new Date().toISOString()));
+    if (fichiers.length) vu(await seau.remove(fichiers));
+    const vide = {}; ["note", "mot_cliente", "adresse_domicile"].forEach(k => { if (R.some(r => r[k] != null)) vide[k] = null; });
+    if (Object.keys(vide).length) vu(await sb.from("rendez_vous").update(vide).eq("cliente_id", id));
+    vu(await sb.from("notes_pro").delete().eq("cliente_id", id));
+    vu(await sb.from("clientes").delete().eq("id", id));
+  }
   const range = () => document.querySelectorAll(".sup-fond").forEach(x => x.remove());
   /* iPhone : toucher le fond ne donne pas toujours de « clic » → on écoute le doigt qui se lève */
   document.addEventListener("touchend", e => { const t = e.target; if (!t.classList || !t.classList.contains("sup-fond")) return;
@@ -151,11 +170,11 @@ html body #E .vue[data-p="re"][data-p] .v-haut.v-haut-re>.tete>.v-btns.ai-haut.a
     if (a.dataset.sup === "1") { const n = (S.tous || []).filter(r => r.cliente_id === id && r.statut === "prevu" && new Date(r.debut) > new Date()).length;
       const act = document.activeElement; if (act && act.blur) act.blur();                /* clavier rangé : la question est bien au milieu */
       range();
-      document.body.insertAdjacentHTML("beforeend", `<div class="sup-fond" data-id="${esc(id)}"><div class="sup-boite" role="alertdialog" aria-modal="true" aria-labelledby="sup-titre"><b id="sup-titre">Supprimer ${esc(nomCli(c))}&nbsp;?</b><p>Sa fiche et ses notes seront effacées pour toujours.</p>${n ? `<p>${n > 1 ? `Ses ${n} rendez-vous à venir seront annulés` : "Son rendez-vous à venir sera annulé"}, <span style="white-space:nowrap">sans e-mail&nbsp;:</span> préviens-la.</p>` : ""}
+      document.body.insertAdjacentHTML("beforeend", `<div class="sup-fond" data-id="${esc(id)}"><div class="sup-boite" role="alertdialog" aria-modal="true" aria-labelledby="sup-titre"><b id="sup-titre">Supprimer ${esc(nomCli(c))}&nbsp;?</b><p>Sa fiche, ses notes et ses photos seront effacées pour toujours.</p>${n ? `<p>${n > 1 ? `Ses ${n} rendez-vous à venir seront annulés` : "Son rendez-vous à venir sera annulé"}, <span style="white-space:nowrap">sans e-mail&nbsp;:</span> préviens-la.</p>` : ""}
         <div class="sup-bts"><button data-sup="non">Non</button><button data-sup="oui">Oui, supprimer</button></div></div></div>`);
       return; }
-    a.disabled = true; const maint = new Date().toISOString();
-    await sb.from("rendez_vous").update({ statut: "annule" }).eq("cliente_id", id).eq("statut", "prevu").gte("debut", maint);
-    const { error } = await sb.from("clientes").delete().eq("id", id); if (error) { range(); return dit("Oups, ça n’a pas marché. Réessaie."); }
+    a.disabled = true;
+    try { await oublie(id); } catch (x) { console.error(x); range(); return dit("Ça n’a pas marché. Vérifie ta connexion et réessaie."); }
+    document.dispatchEvent(new CustomEvent("loginail-cliente-partie", { detail: { id } }));
     S.clientes = S.clientes.filter(x => x.id !== id); range(); ferme(); await chargeSemaine(); chargeVisites(); rendu(); dit("Cliente supprimée"); }, true);
 })();

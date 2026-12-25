@@ -234,6 +234,8 @@
   const expiree = c => c.valable_jusqu && c.valable_jusqu < isoJour(new Date());
   const enCours = c => +c.reste > 0 && !expiree(c);
   /* 20/12 (sql/82) : achetée sur son site, puis l'acheteuse a changé d'avis dans les 14 jours (loi) : remboursée par Stripe, plus rien dessus */
+  /* 25/12 : une carte remboursée ne se remet jamais en service (« Annuler l’utilisation » rendait l’argent une 2e fois) */
+  const REMBOURSEE = c => !!c.renoncee_le || (c.utilisations || []).some(u => u && u.renonce);
   const RENONCE = c => `L’acheteuse a changé d’avis le ${dateFr(c.renoncee_le)} (14 jours, la loi) : elle est remboursée sur sa carte bancaire. La carte ne peut plus servir.`;
   const MOY = { especes: "Espèces", carte: "Carte", virement: "Virement", en_ligne: "Payée en ligne" };   /* 20/12 (sql/82) : achetée sur son site */
   /* 14/12 (D283) : une carte « prestation » (presta = son nom, presta_id) : le prix n'est JAMAIS écrit sur la carte ni sur l'image ;
@@ -378,7 +380,7 @@
         <p class="cc-leg">La prestation est payée en entier${pa > +c.montant ? ` (aujourd’hui ${euro(pa)} : la carte la couvre quand même)` : ""}. La carte ne sert qu’une fois.</p></div>`
       : `<p class="cc-leg" style="margin-top:14px">${c.renoncee_le ? RENONCE(c) : +c.reste > 0 ? "La date limite est passée : l’argent reste au salon, rien à rembourser." : `Utilisée${c.utilisee_le ? " le " + dateFr(c.utilisee_le) : ""} : elle est dans « Utilisées » et ne peut plus servir.`}</p>`}
       ${us.length ? `<div class="cc-k">Utilisée</div><div class="cc-bl">${us.slice().reverse().map(u => `<div class="cc-l" style="cursor:default"><div class="t">${dateFr(u.le)}<small>${u.renonce ? "Remboursée (achat annulé)" : u.ticket ? "Ticket n° " + esc2(u.ticket) : "Sans rendez-vous"}${u.qui ? " · " + esc2(u.qui) : ""}</small></div><span class="v">${esc2(c.presta)}</span></div>`).join("")}</div>
-        <div style="margin-top:10px"><button class="cc-btn clair" data-cc="annule" data-id="${c.id}">Annuler l’utilisation (erreur)</button></div>` : ""}
+        ${REMBOURSEE(c) ? "" : `<div style="margin-top:10px"><button class="cc-btn clair" data-cc="annule" data-id="${c.id}">Annuler l’utilisation (erreur)</button></div>`}` : ""}
       <div style="margin-top:10px"><button class="cc-btn clair" data-cc="prete" data-id="${c.id}">${sv(IC.env)}Renvoyer l’image</button></div>`;
   }
   function ecranCarte(c) { if (estP(c)) return ecranCarteP(c);
@@ -395,7 +397,7 @@
         ${r < +c.montant ? `<p class="cc-leg">Il reste ${euro(r)} pour la prochaine fois.</p>` : ""}</div>`
       : `<p class="cc-leg" style="margin-top:14px">${c.renoncee_le ? RENONCE(c) : r > 0 ? "La date limite est passée : l’argent reste au salon, rien à rembourser." : "Plus rien sur la carte : elle est dans « Utilisées »."}</p>`}
       ${us.length ? `<div class="cc-k">Utilisée</div><div class="cc-bl">${us.slice().reverse().map(u => `<div class="cc-l" style="cursor:default"><div class="t">${dateFr(u.le)}<small>${u.renonce ? "Remboursée (achat annulé)" : u.ticket ? "Ticket n° " + esc2(u.ticket) : "À la main"}${u.qui ? " · " + esc2(u.qui) : ""}</small></div><span class="v">− ${euro(u.montant)}</span></div>`).join("")}</div>
-        <div style="margin-top:10px"><button class="cc-btn clair" data-cc="annule" data-id="${c.id}">Annuler la dernière utilisation (erreur)</button></div>` : ""}
+        ${REMBOURSEE(c) ? "" : `<div style="margin-top:10px"><button class="cc-btn clair" data-cc="annule" data-id="${c.id}">Annuler la dernière utilisation (erreur)</button></div>`}` : ""}
       <div style="margin-top:10px"><button class="cc-btn clair" data-cc="prete" data-id="${c.id}">${sv(IC.env)}Renvoyer l’image</button></div>`;
   }
   function montre() {
@@ -450,7 +452,12 @@
     const m = Math.round(Math.min(+c.reste, montant) * 100) / 100; if (!(m > 0)) return false;
     const reste = Math.round((+c.reste - m) * 100) / 100, us = (c.utilisations || []).concat([Object.assign({ le: new Date().toISOString(), montant: m }, info || {})]);
     return enregistre(c, { reste, utilisations: us, utilisee_le: reste <= 0 ? new Date().toISOString() : null }); }
-  async function annule(c) { const us = (c.utilisations || []).slice(), u = us.pop(); if (!u) return;
+  async function annule(c) {
+    /* 25/12 : on relit la carte avant (l'acheteuse a pu être remboursée, ou un autre téléphone a pu l'utiliser, depuis que l'écran est ouvert) */
+    const { data: v, error } = await sb.from("cartes_cadeaux").select("*").eq("id", c.id).maybeSingle();
+    if (error || !v) return dit("Pas enregistré, réessaie"); Object.assign(c, v);
+    if (REMBOURSEE(c)) return dit("Cette carte est remboursée : elle ne peut plus servir");
+    const us = (c.utilisations || []).slice(), u = us.pop(); if (!u) return;
     if (await enregistre(c, { reste: estP(c) ? +c.montant : Math.round((+c.reste + +u.montant) * 100) / 100, utilisations: us, utilisee_le: null })) dit(u.ticket ? `C’est remis sur la carte. Le ticket n° ${u.ticket} reste dans ta caisse.` : "C’est remis sur la carte ✓"); }
 
   /* « Encaisser » (app2.js) : payer tout ou partie avec une carte cadeau ; le ticket ne compte que ce qui est payé ce jour-là */

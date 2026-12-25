@@ -469,12 +469,28 @@ async function exporteDonnees() {
   for (const n of t) { const { data, error } = await toutLire(() => sb.from(n).select("*"), n === "sites" ? "pro_id" : "id"); if (error) { if (n === "notes_pro") continue; return oups(error); } out[n] = data; }   /* 16/12 : « Mes notes » (sql/72) ; ignoré tant que la table n'existe pas */   /* 04/12 (T-50) : par pages, l'export est complet */
   partageFichier(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }), "mes-donnees-loginail-" + new Date().toISOString().slice(0, 10) + ".json", "Tes données sont téléchargées ✓");
 }
+/* 25/12 (demandé par Apple) : un compte ouvert avec « Continuer avec Apple » coupe aussi son lien avec Apple quand elle le supprime.
+   Apple redonne un code (Face ID) qui vaut 5 minutes ; la fonction « apple-oubli » l'échange et coupe le lien. Rien n'est gardé.
+   Une panne d'Apple n'empêche jamais de supprimer le compte. */
+const compteApple = () => { const m = (S.user && S.user.app_metadata) || {}; return !window.SB_DEMO && (m.provider === "apple" || (m.providers || []).includes("apple")); };
+const outilApple = () => (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins && Capacitor.Plugins.SignInWithApple) || null;
+let sansApple = false;
+async function codeApple() {   /* le code, null (pas concernée, ou panne), ou "ferme" : elle a fermé la fenêtre d'Apple */
+  if (!compteApple() || !outilApple() || sansApple) return null;
+  try { const r = await outilApple().authorize({ clientId: "fr.loginail.app", redirectURI: "https://app.loginail.fr/", scopes: "email name" }); return (r && r.response && r.response.authorizationCode) || null; }
+  catch (e) { if (/cancel|1001/i.test(String(e && (e.message || e.code || e)))) return "ferme"; console.warn("apple", e); return null; }
+}
+async function coupeApple(code) {
+  try { const r = await Promise.race([sb.functions.invoke("apple-oubli", { body: { code } }), new Promise(f => setTimeout(() => f({ error: new Error("trop long") }), 12000))]); if (r.error) throw r.error; }
+  catch (e) { console.warn("apple-oubli", e); }
+}
 function feuilleSuppr() {
+  sansApple = false;
   ouvre(`<h3>Supprimer mon compte</h3><div class="sous">Ton site, tes clientes, tes rendez-vous et tes tickets seront effacés <b>pour toujours</b>. Pense à télécharger tes données avant.</div>
     <button class="btn clair" data-a="export">Télécharger mes données d’abord</button>
     <div class="lab2" style="margin-top:16px">Pour confirmer, écris SUPPRIMER</div><input class="champ" id="suppr-ok" autocomplete="off" autocapitalize="characters">
     <button class="btn" data-a="suppr-ok" style="background:#A04A4A">Supprimer définitivement</button>
-    <div class="sous" style="margin-top:12px;font-size:12px">${appliIphone() ? "Ton abonnement Apple ne s’arrête pas tout seul : arrête-le aussi dans Réglages › ton nom › Abonnements. " : "Si tu as un abonnement, arrête-le aussi dans les réglages de ton iPhone (ton nom › Abonnements). "}Les tickets déjà donnés à tes clientes ne seront plus consultables.</div>`);
+    <div class="sous" style="margin-top:12px;font-size:12px">${appliIphone() ? "Ton abonnement Apple ne s’arrête pas tout seul : arrête-le aussi dans Réglages › ton nom › Abonnements. " : "Si tu as un abonnement, arrête-le aussi dans les réglages de ton iPhone (ton nom › Abonnements). "}Les tickets déjà donnés à tes clientes ne seront plus consultables.${compteApple() ? (outilApple() ? " Apple va te demander de confirmer, pour couper le lien avec Loginail." : "") + " Si Loginail reste dans Réglages › ton nom › Connexion avec Apple, tu peux l’y enlever." : ""}</div>`);
 }
 const VUES = { acc: vueAccueil, ag: vueAgenda, cl: vueClientes, si: vueSite, re: vueReglages };
 /* 22/12 (Marie : « quand j'appuie plusieurs fois sur Planning, les prénoms grandissent, rétrécissent », « dans Mon site, ça saute ») :
@@ -1233,7 +1249,11 @@ E.addEventListener("click", async ev => {
     else if (k === "export") await exporteDonnees();
     else if (k === "suppr") feuilleSuppr();
     else if (k === "suppr-ok") { if (($("#suppr-ok", E).value || "").trim().toUpperCase() !== "SUPPRIMER") return dit("Écris SUPPRIMER pour confirmer");
-      a.disabled = true; a.textContent = "Suppression…"; if (window.__prestaFiche && !(await window.__prestaFiche.effaceTout())) { a.disabled = false; a.textContent = "Supprimer définitivement"; return dit("Tes photos n’ont pas toutes pu être effacées : réessaie avec une bonne connexion."); } const { error } = await sb.rpc("supprimer_mon_compte"); if (error) { a.disabled = false; a.textContent = "Supprimer définitivement"; return oups(error); }
+      a.disabled = true; a.textContent = "Suppression…"; const code = await codeApple();
+      if (code === "ferme") { sansApple = true; a.disabled = false; a.textContent = "Supprimer définitivement"; return dit("Rien n’est supprimé. Touche encore pour supprimer sans Apple."); }
+      if (window.__prestaFiche && !(await window.__prestaFiche.effaceTout())) { a.disabled = false; a.textContent = "Supprimer définitivement"; return dit("Tes photos n’ont pas toutes pu être effacées : réessaie avec une bonne connexion."); }
+      if (code) await coupeApple(code);
+      const { error } = await sb.rpc("supprimer_mon_compte"); if (error) { a.disabled = false; a.textContent = "Supprimer définitivement"; return oups(error); }
       const parti = S.user.id; ferme(); try { localStorage.removeItem("loginail-brouillon"); } catch (e) {} oublieInstant(); await sb.auth.signOut(); S.user = null;
       if (!window.SB_DEMO) try { __memoire.oublieCompte(parti); __poseTeinte(); __iconeSuit(); __prochaineCliente.maj(); } catch (e) { console.warn(e); }   /* 24/12 : plus rien d'elle dans le téléphone, l'appli et son icône reviennent en Ciel, la carte de l'écran verrouillé part */
       ecranConnexion(); }

@@ -210,5 +210,7 @@
   const E0 = document.getElementById("E");
   if (E0) new MutationObserver(go).observe(E0, { childList: true, subtree: true });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && POUR_QUI) recharge(); });
+  /* 25/12 : une cliente supprimée (aide.js) emporte les notes reliées à elle */
+  document.addEventListener("loginail-cliente-partie", e => { const id = e.detail && e.detail.id; if (!id || !NOTES) return; ecrit(NOTES.filter(n => n.c !== id)); redessine(); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
