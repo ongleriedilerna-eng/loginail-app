@@ -117,7 +117,7 @@
       return t.innerHTML;
     } catch (e) { console.error(e); return h; }
   };
-  new MutationObserver(() => { if (deplie && typeof S === "object" && S && S.onglet && S.onglet !== "si") { deplie = false; rend(); } if (typeof planifie === "function") planifie(); try { bande.demande(); } catch (e) {} }).observe(document.getElementById("E") || document.body, { childList: true, subtree: true });
+  new MutationObserver(() => { if (deplie && typeof S === "object" && S && S.onglet && S.onglet !== "si") { deplie = false; genFin(); rend(); } if (typeof planifie === "function") planifie(); try { bande.demande(); } catch (e) {} }).observe(document.getElementById("E") || document.body, { childList: true, subtree: true });
   /* ---------- 21/12 (Marie : « ça met du temps à s'afficher dans Choisir mon look, Mon look 2, Mon look 3 ») : la rangée RESTE ----------
      Avant : chaque fois que Mon site se redessinait (retour sur l'onglet, un look posé, un nom changé…), la rangée était refaite de zéro, et ses petits
      sites (un vrai site chargé par case, 1 à 3 s chacun sur un iPhone) repartaient tous du début, un par un.
@@ -159,6 +159,7 @@
   } catch (e) { console.error(e); return false; } };
   window.__gardeBloc = gardeBloc;
   const redessine = () => { document.querySelectorAll('.vue[data-p="si"]').forEach(vu => { const b = vu.querySelector(".cl-look"); if (b) accorde(b); });
+    if (lue) poseTout();   /* 25/12 : le look qu'elle vient de poser, et celui d'avant, ont leur photo tout de suite */
     poseFete(); };
   /* après Personnaliser, l'appli redessine Mon site avec VUES.si (monsite.js) : rien à faire de plus */
 
@@ -685,11 +686,12 @@ body>.cl-gen{position:fixed}
       try { g.cadre.contentWindow.postMessage({ loginail: "look-pause", on: true }, SITEO); } catch (e) {}
       clearTimeout(miniT); miniT = setTimeout(lanceMini, 40); return; }
     if (d.loginail === "look-rate") genRate(); });
-  /* 25/12 : son site préparé pour l'aperçu est le plus lourd : seulement quand elle ne touche plus à rien depuis 1,2 s (sinon il se chargeait pendant qu'elle ouvre ou glisse) ; un look touché avant montre son image tout de suite */
-  const tropTot = calme => { if (calme >= 1200) return false; clearTimeout(miniT); miniT = setTimeout(lanceMini, 1220 - calme); return true; };
+  /* 25/12 : son site préparé pour l'aperçu est le plus lourd : seulement quand elle ne touche plus à rien depuis 2,5 s (sinon il se chargeait pendant qu'elle ouvre ou glisse) ; un look touché avant montre son image tout de suite */
+  const tropTot = calme => { if (calme >= 2500) return false; clearTimeout(miniT); miniT = setTimeout(lanceMini, 2520 - calme); return true; };
+  const poseTout = () => { document.querySelectorAll('.cl-look .cl-t .im').forEach(im => { const c = im.closest(".cl-t").dataset.cl; if (loin(im)) return im.querySelectorAll(":scope > .viv").forEach(x => x.remove()); if ((c === "sur" || c === "moi" || c === "pret") && visible(im)) poseImage(im); }); };
   const lanceMini = () => { if (!lue || document.hidden) return;
     /* 1) les images qu'on a : tout de suite, dans toutes les cases qu'on voit */
-    document.querySelectorAll('.cl-look .cl-t .im').forEach(im => { const c = im.closest(".cl-t").dataset.cl; if (loin(im)) return im.querySelectorAll(":scope > .viv").forEach(x => x.remove()); if ((c === "sur" || c === "moi" || c === "pret") && visible(im)) poseImage(im); });
+    poseTout();
     if (gen && !gen.cadre.isConnected) genFin();   /* son écran est parti avec lui : on ne l'attend pas */
     /* 2) celles qui manquent : fabriquées une par une, seulement sur Mon site, jamais sous son doigt ni pendant l'aperçu ou Personnaliser */
     if ((gen && gen.b) || ap || modif || doigt || enCharge() || document.querySelector(".ms2-grand")) return;
