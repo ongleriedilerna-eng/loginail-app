@@ -42,6 +42,9 @@ html.sc-on:not(.plein) .tel{overflow:clip;overflow-clip-margin:content-box}   /*
   const horaires = () => { try { return horairesPro(((S.site && S.site.donnees) || brouillon() || {}).horaires || []).some(h => h && h.d && h.f); } catch (e) { return false; } };
   const etapes = () => { const jour = dans("acc", ".ap-carte[data-ap-jour]"), JR = '.ap-carte[data-ap-recap="jour"]', finie = dans("acc", '.ap-carte[data-ap-recap="fini"]'), a = (S.clientes || []).length;
     return [
+    /* 25/12 (Marie : « ta journée est à refaire ») : une nouvelle pro n'a encore personne, la visite lui ouvrait un Planning vide. On lui montre son soleil avec une journée
+       d'EXEMPLE (c'est écrit), qui s'ouvre heure par heure ; elle s'en va dès l'étape d'après */
+    V.exemple ? { p: "acc", ex: 1, t: "Ta journée", tx: "Un exemple : touche-la, elle s’ouvre heure par heure.", vise: () => dans("acc", JR) || dans("acc", '.ap-carte[data-ap-recap="demain"]'), fin: "haut" } :
     /* D509 : avec des clientes aujourd'hui, la carte ouvre « Heure par heure » (accueil-recap.js) ; sans, elle ouvre le Planning ; journée finie : son bilan */
     dans("acc", JR) ? { p: "acc", t: "Ta journée", tx: "Touche-la : elle s’ouvre, heure par heure.", vise: () => dans("acc", JR), fin: "haut" }
       : jour || !finie ? { p: "ag", de: "acc", t: "Ta journée", tx: "Tes rendez-vous, heure par heure.", vise: () => dans("acc", ".ap-carte[data-ap-jour]") || rond("ag")(), fin: "haut", apres: () => vue("jour") }
@@ -60,6 +63,12 @@ html.sc-on:not(.plein) .tel{overflow:clip;overflow-clip-margin:content-box}   /*
     try { v == null ? localStorage.removeItem("loginail-cloche-vu") : localStorage.setItem("loginail-cloche-vu", v); } catch (e) {} };
 
   let V = null, M0 = null;
+  /* la journée d'exemple : aujourd'hui tant que la journée n'est pas trop avancée (le soleil est à l'heure qu'il est), sinon demain (la carte du soir). Seulement affichée : accueil-parties.js la lit à la place de ses rendez-vous. */
+  const EXEMPLE = [["Julie", "M.", 540, 90, "Pose gel", 55], ["Inès", "R.", 645, 75, "Remplissage", 45], ["Sarah", "B.", 840, 90, "Pose gel", 60], ["Camille", "L.", 945, 75, "Semi-permanent", 40]];
+  const journee = () => { const n = new Date(), soir = n.getHours() * 60 + n.getMinutes() >= 900, le = (j, mn) => new Date(n.getFullYear(), n.getMonth(), n.getDate() + j, 0, mn).toISOString();
+    const un = (e, i, j, k) => ({ id: "visite-ex-" + k + i, cliente_id: "visite-ex-c" + i, clientes: { id: "visite-ex-c" + i, prenom: e[0], nom: e[1] }, debut: le(j, e[2]), fin: le(j, e[2] + e[3]), titre: e[4], prix: e[5], statut: "prevu" });
+    return EXEMPLE.map((e, i) => un(e, i, soir ? 1 : 0, "a")).concat(EXEMPLE.slice(0, 3).map((e, i) => Object.assign(un(e, i, -28, "b"), { statut: "fini" }))); };
+  const exemple = on => { if (!!window.__journeeExemple === !!on) return; window.__journeeExemple = on ? journee() : null; if (S.onglet === "acc") try { rendu(); } catch (e) {} };
   const vue = m => { if (!window.__agVue || !window.__agMode || S.onglet !== "ag") return; if (M0 == null) M0 = window.__agMode(); if (window.__agMode() !== m) try { window.__agVue(m); } catch (e) {} };
   const tard = (ms, f) => { const j = V.j; V.mins.push(setTimeout(() => { if (V && V.j === j) f(); }, ms)); };
   const ouverte = () => E.classList.contains("fe"), fermeF = () => { const ar = window.__apRecap; if (ar && ar.ouvert()) { ar.ferme(); return true; }   /* le bilan de sa journée a sa propre fenêtre (accueil-recap.js) */
@@ -107,7 +116,7 @@ html.sc-on:not(.plein) .tel{overflow:clip;overflow-clip-margin:content-box}   /*
 
   /* prépare la page : ce qui était ouvert se referme, son Planning retrouve sa vue si on le quitte, le bon rond du bas est touché, le bouton est amené sous les yeux */
   function prepare(e, puis) { const page = e.de && S.onglet !== e.p ? (e.de === "acc" ? "acc" : S.onglet) : e.de === "acc" && e.vise() !== rond(e.p)() ? "acc" : e.p, j = V.j;
-    tard(fermeF() ? 330 : 0, () => { const va = () => { if (!V || V.j !== j) return; const ch = vaSur(page); tard(ch ? 420 : 30, () => { const v = sel(".vue.on"), c = visible(e.vise());
+    tard(fermeF() ? 330 : 0, () => { exemple(e.ex); const va = () => { if (!V || V.j !== j) return; const ch = vaSur(page); tard(ch ? 420 : 30, () => { const v = sel(".vue.on"), c = visible(e.vise());
         if (v && c && v.contains(c)) { const L = local(c); v.scrollTop += L.y + L.h / 2 - H() * .5; } else if (v) v.scrollTop = 0;
         tard(60, () => puis(visible(e.vise()))); }); };
       page === "ag" ? va() : rends(va); }); }
@@ -137,7 +146,7 @@ html.sc-on:not(.plein) .tel{overflow:clip;overflow-clip-margin:content-box}   /*
     const q = k => haut.querySelector(k); haut.setAttribute("role", "dialog"); haut.setAttribute("aria-modal", "true"); haut.setAttribute("aria-label", "La visite de l’appli");
     V = { n: -1, j: 0, mins: [], haut, note, fin, iris: q(".sc-iris"), mot: q(".sc-mot"), tete: q(".sc-tete"), btn: q(".sc-btn"), passe: q(".sc-passe") };
     V.doigts = [0, 1].map(() => { const o = d("sc-doigt", "<b></b>"); haut.appendChild(o); return { o, pt: null }; });
-    fermeF(); if (S.onglet !== "acc") vaSur("acc"); V.l = etapes(); q(".sc-pts").innerHTML = "<i></i>".repeat(V.l.length); V.pts = [...haut.querySelectorAll(".sc-pts i")];
+    fermeF(); if (S.onglet !== "acc") vaSur("acc"); V.exemple = !dans("acc", '.ap-carte[data-ap-recap="jour"],.ap-carte[data-ap-recap="fini"]') && !!window.__apRecap && !!window.__demainSoleil; if (V.exemple && !depart) exemple(true); V.l = etapes(); q(".sc-pts").innerHTML = "<i></i>".repeat(V.l.length); V.pts = [...haut.querySelectorAll(".sc-pts i")];
     document.documentElement.classList.add("tour-vrai", "sc-on"); E.classList.remove("bas-petit"); E.setAttribute("aria-hidden", "true"); E.style.setProperty("transform-origin", "0 0", "important"); E.style.willChange = "transform"; T.appendChild(haut); mesure();
     R.b = {}; R.d = {}; R.v = { fx: 0, fy: 0, fw: W(), fh: H(), r: 0, s: 1, x: 0, y: 0 }; peint(); try { rendu(); } catch (e) {}   /* son Accueil, sans la carte qui proposait le tour */
     V.btn.onclick = e => { e.stopPropagation(); suite(); }; V.passe.onclick = e => { e.stopPropagation(); ferme(); };
@@ -149,7 +158,7 @@ html.sc-on:not(.plein) .tel{overflow:clip;overflow-clip-margin:content-box}   /*
   function ferme(auBout) { if (!V || V.fini) return; const v = V; v.fini = true; v.j++; v.mins.forEach(clearTimeout); v.mins = []; leve(); removeEventListener("resize", refait);
     v.mot.classList.add("part"); v.tete.style.opacity = v.btn.style.opacity = 0;
     const fin = () => { cancelAnimationFrame(R.raf); R.raf = 0; V = null; v.haut.remove(); ["transform", "transform-origin", "will-change"].forEach(k => E.style.removeProperty(k)); E.removeAttribute("aria-hidden"); document.documentElement.classList.remove("sc-on"); if (v.fin) v.fin(); };
-    tard(fermeF() ? 330 : 120, () => rends(() => { vaSur("acc");
+    tard(fermeF() ? 330 : 120, () => rends(() => { window.__journeeExemple = null; vaSur("acc");
       /* ses cartes (la suite, son site…) reviennent tout de suite, tant que l'écran est petit : rien ne saute une fois revenu en grand */
       v.rendue = true; document.documentElement.classList.remove("tour-vrai"); if (auBout === true && v.note) v.note(); try { rendu(); } catch (e) {}
       tard(260, () => { const s = sel(".vue.on"); if (s) s.scrollTop = 0; vers({ fx: 0, fy: 0, fw: W(), fh: H(), r: 0, s: 1, x: 0, y: 0 }, .5); tard(RM() ? 30 : 620, fin); }); })); }

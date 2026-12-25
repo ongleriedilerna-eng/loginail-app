@@ -24,7 +24,8 @@
     cadenas: SV('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'), doc: SV('<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M10 13h5M10 16.5h5"/>'), story: SV('<rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10.5 18.5h3"/>') };
 
   /* ---------- les rendez-vous (comme vernis.js : S.rdv + S.tous, la fiche cliente remise depuis S.clientes) ---------- */
-  const tous = () => { const m = new Map(); (S.tous || []).forEach(r => m.set(r.id, r)); (S.rdv || []).forEach(r => m.set(r.id, r));
+  /* 25/12 (Marie : « ta journée est à refaire ») : pendant la visite d'une nouvelle pro, une journée d'exemple (visite-camera.js) ; seulement montrée, jamais dans S ni enregistrée */
+  const tous = () => { if (window.__journeeExemple) return window.__journeeExemple; const m = new Map(); (S.tous || []).forEach(r => m.set(r.id, r)); (S.rdv || []).forEach(r => m.set(r.id, r));
     return [...m.values()].map(r => r.clientes || !r.cliente_id ? r : Object.assign({}, r, { clientes: (S.clientes || []).find(c => c.id === r.cliente_id) || null })); };
   const duJour = (L, d) => L.filter(r => r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), d) && !(window.__estVerrou && __estVerrou(r))).sort((a, b) => a.debut.localeCompare(b.debut));
   const ticket = r => { try { return typeof ticketDe === "function" ? ticketDe(r) : null; } catch (e) { return null; } };
