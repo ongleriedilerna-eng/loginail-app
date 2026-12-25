@@ -221,10 +221,11 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     const va = e => { if (!n.isConnected && B && e.touches.length === 1) bougeBord(e.touches[0].clientX, e.touches[0].clientY, e); };
     const fin = e => { if (e.touches && e.touches.length) return; n.removeEventListener("touchmove", va); n.removeEventListener("touchend", fin); n.removeEventListener("touchcancel", fin); if (!n.isConnected) { if (e.type === "touchcancel" && B && B.on) lache(0); else finBord(e); B = null; } };
     n.addEventListener("touchmove", va, { passive: false }); n.addEventListener("touchend", fin); n.addEventListener("touchcancel", fin); };
-  /* filet : la fenêtre est fermée et plus rien ne bouge → l'écran derrière est rendu à sa place, quoi qu'il se soit passé */
+  /* filet : la fenêtre est fermée et plus rien ne bouge → l'écran derrière est rendu à sa place, quoi qu'il se soit passé
+     (25/12 : sauf le Planning d'« En attente » qu'elle tient sous son doigt, __oaTient, ouvertures-accueil.js) */
   new MutationObserver(() => { if (E.classList.contains("fe") || R) return; if (B) { B = null; document.documentElement.classList.remove("gi-tenu"); }
-    if ([...E.querySelectorAll(":scope>.vue,:scope>.ong,:scope>.gi-bande")].some(x => x.style.transform && !x.classList.contains("gl-vue"))) {
-      E.querySelectorAll(":scope>.vue,:scope>.ong,:scope>.gi-bande").forEach(x => { if (!x.classList.contains("gl-vue")) x.style.transition = x.style.transform = x.style.borderRadius = ""; }); } })
+    if ([...E.querySelectorAll(":scope>.vue,:scope>.ong,:scope>.gi-bande")].some(x => x.style.transform && !x.__oaTient && !x.classList.contains("gl-vue"))) {
+      E.querySelectorAll(":scope>.vue,:scope>.ong,:scope>.gi-bande").forEach(x => { if (!x.__oaTient && !x.classList.contains("gl-vue")) x.style.transition = x.style.transform = x.style.borderRadius = ""; }); } })
     .observe(E, { attributes: true, attributeFilter: ["class"] });
   /* au doigt (iPhone) : sur la fenêtre, en premier, pour passer avant « glisser vers le bas pour fermer » et les autres gestes */
   /* 24/12 (captures de Marie : « j'ai enlevé Réglages en haut, ça fait bizarre ; dans le Planning, il descend ») : le geste du bord s'arrêtait sans finir
