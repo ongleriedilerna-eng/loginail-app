@@ -1314,6 +1314,8 @@ html body #E#E .md.page .md-pr.bas{justify-content:flex-start}
 html body #E#E#E#E#E#E .md.page .md-pr:not(.bloc):not(.ici) b,html body #E#E#E#E#E#E .md.dep .md-pr:not(.bloc):not(.ici) b{color:var(--rv-txt,#1F2B40)!important;font-weight:600}
 html body #E#E#E#E#E#E .md.page .md-pr:not(.bloc):not(.ici) small,html body #E#E#E#E#E#E .md.dep .md-pr:not(.bloc):not(.ici) small{color:color-mix(in srgb,var(--rv-txt,#1F2B40) 72%,transparent)!important}
 html body #E#E .md.page .md-bl{border-radius:4px!important}
+/* 25/12 : doigt posé, l'heure gonfle depuis sa taille (avant : une image à 96 %, pâle, puis elle gonflait) */
+html body #E#E#E .md .md-bl:active:not(.bd-pop){transform:none;opacity:1}
 html body #E#E .md-barre{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:7;display:flex;height:62px;padding:6px;box-sizing:border-box;border-radius:31px;background:rgba(255,255,255,.82);border:.8px solid rgba(0,0,0,.08);box-shadow:0 8px 28px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.04);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
 html body #E#E .md-barre button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0!important;border-radius:22px;color:var(--n9-nuit,#1C2B4B);transition:background .15s,transform .12s,opacity .15s}
 html body #E#E .md-barre svg{width:22px;height:22px;flex:none}
