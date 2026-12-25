@@ -450,7 +450,11 @@
   E.addEventListener("input", e => { if (D && e.target.id === "dc-nom" && D.liste[D.ouvert]) { D.z.querySelector("#dv-prop").innerHTML = propose(D.liste[D.ouvert], e.target.value); return; }
     if (D && e.target.id === "dc-txt") { clearTimeout(tmr); tmr = setTimeout(compte, 150); } });
   /* le clavier arrive : le prénom remonte en haut, ses propositions restent visibles dessous */
-  E.addEventListener("focusin", e => { if (!D || e.target.id !== "dc-nom") return; const c = D.z.querySelector("#dc-c"), va = () => { if (e.target.isConnected) c.scrollTop += e.target.getBoundingClientRect().top - c.getBoundingClientRect().top - 34; }; c.style.paddingBottom = "70vh"; va(); setTimeout(va, 350); });
+  const nomEnHaut = i => { const c = D && D.z.querySelector("#dc-c"); if (!c || !i.isConnected) return; c.style.paddingBottom = "70vh"; c.scrollTop += i.getBoundingClientRect().top - c.getBoundingClientRect().top - 34; };
+  E.addEventListener("focusin", e => { if (!D || e.target.id !== "dc-nom") return; const i = e.target; nomEnHaut(i); setTimeout(() => { if (document.activeElement === i) nomEnHaut(i); }, 350); });
+  /* 25/12 (suite de la photo de Marie) : le prénom remontait APRÈS avoir reçu le trait bleu, qui restait dessiné en bas. Il remonte d'abord, le trait se pose ensuite, dans le même toucher. */
+  document.addEventListener("mousedown", e => { if (D && !e.button && e.target.id === "dc-nom" && e.target !== document.activeElement) e.preventDefault(); }, true);
+  E.addEventListener("click", e => { const i = e.target; if (!D || i.id !== "dc-nom" || i === document.activeElement) return; nomEnHaut(i); i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (x) {} });
   E.addEventListener("focusout", e => { if (D && e.target.id === "dc-nom") setTimeout(() => { const c = D && D.z && D.z.querySelector("#dc-c"); if (c && document.activeElement.id !== "dc-nom") c.style.paddingBottom = ""; }, 250); });
   E.addEventListener("keydown", e => { if (D && e.key === "Enter" && e.target.id === "dc-nom") { e.preventDefault(); const b = D.z.querySelector('#dv-prop [data-dc="nom"]') || D.z.querySelector("#dv-prop button"); if (e.target.value.trim() && b) b.click(); } });
   E.addEventListener("click", e => {
