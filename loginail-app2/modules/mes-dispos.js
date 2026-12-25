@@ -296,7 +296,7 @@
     /* D306 : la barre à 5 boutons (Semaine et Mois : la MÊME flèche « enregistrer », Marie veut qu'on comprenne que les deux font l'image) */
     flacon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="3" width="4" height="5" rx="1"/><rect x="6.5" y="8" width="11" height="12.5" rx="3.5"/></svg>',
     enreg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v9M8 9l4 4 4-4"/><path d="M4.5 14.5v2.5a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-2.5"/></svg>',
-    aller: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h12M13 7l5 5-5 5"/></svg>',
+    aller: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3.5"/><path d="M4 10.2h16M8.5 3.5v3.6M15.5 3.5v3.6"/><path d="M8.6 13.4h.01M12 13.4h.01M15.4 13.4h.01M8.6 16.6h.01M12 16.6h.01" stroke-width="2.1"/></svg>',   /* 25/12 (Marie : « mets pas une flèche, trouve un autre truc ») : un petit calendrier */
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>',
     ret: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>' };
   const FILTRES = [[1, "Matin", IC.sol], [2, "Après-midi", IC.lune]];
@@ -513,8 +513,9 @@
       <div class="md-filtres"></div>
       <div class="md-liste"></div>
       <button class="md-auj" data-md="auj" aria-label="Revenir à aujourd’hui" hidden>${IC.ret}</button>
-      <nav class="md-barre" aria-label="Partager"><button data-md="presta" class="md-b-presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation">${IC.flacon}<span>Prestation</span></button><button data-md="copie" aria-label="Copier mes dispos">${IC.copie}<span>Copier</span></button><button data-md="envoie" aria-label="Enregistrer l’image de la semaine">${IC.enreg}<span>Semaine</span></button><button data-md="mois" aria-label="Enregistrer l’image du mois">${IC.enreg}<span>Mois</span></button><button data-md="story" aria-haspopup="menu" aria-expanded="false" aria-label="Aller à une autre semaine ou un autre mois">${IC.aller}<span>Aller à</span></button></nav>
+      <nav class="md-barre" aria-label="Partager"><button data-md="story" aria-haspopup="menu" aria-expanded="false" aria-label="Aller à une autre semaine ou un autre mois">${IC.aller}<span>Aller à</span></button><button data-md="copie" aria-label="Copier mes dispos">${IC.copie}<span>Copier</span></button><button data-md="envoie" aria-label="Enregistrer l’image de la semaine">${IC.enreg}<span>Semaine</span></button><button data-md="mois" aria-label="Enregistrer l’image du mois">${IC.enreg}<span>Mois</span></button><button data-md="presta" class="md-b-presta" aria-haspopup="listbox" aria-expanded="false" aria-label="Changer de prestation">${IC.flacon}<span>Prestation</span></button></nav>
       <div class="md-per" role="menu" aria-label="Aller à quelle période ?"></div></div>`;
+  /* 25/12 (Marie) : « Aller à » à gauche, « Prestation » à droite, chaque liste s'ouvre de son côté */
   /* la barre du bas : exactement à la place (et de la forme) de la barre Accueil / Planning… qui est dessous */
   /* 18/12 (Marie : « la première fois que j'appuie sur Partager mes dispos, ça bug : le trait en bas, Prestation, Copier, Semaine, Mois… il se met au milieu ») :
      la barre se mesurait sur la page elle-même, au moment du toucher, quand la page n'était pas encore à sa place (encore une petite fenêtre
@@ -1266,7 +1267,7 @@ html body #E#E .md.page .md-noter{color:var(--v-acc,#1C2B4B)!important;font-weig
 html body #E#E .md.page>.md-filtres{display:none}
 /* 24/12 (Marie : « à gauche il y a marqué Prestation, j'ai juste à cliquer là-dessus si je veux voir d'autres prestations ») : la liste s'ouvre seulement par
    « Prestation », en bas à gauche, et sort de ce bouton (comme « Aller à » à droite) ; en haut, le nom dit seulement ce qu'on regarde */
-html body #E#E .md.page .md-menu{left:18px;right:auto;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);width:min(320px,calc(100% - 36px));max-height:calc(100% - 210px);transform-origin:12% 100%;transform:translateY(8px) scale(.96);z-index:8}
+html body #E#E .md.page .md-menu{left:auto;right:18px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);width:min(320px,calc(100% - 36px));max-height:calc(100% - 210px);transform-origin:88% 100%;transform:translateY(8px) scale(.96);z-index:8}
 html body #E#E .md.page.menu-on .md-menu{transform:none}
 html body #E#E .md.page.menu-on>.md-tete{filter:blur(3px);opacity:.5;transition:filter .2s,opacity .2s}
 html body #E#E .md.page .md-liste{margin:0 12px calc(env(safe-area-inset-bottom,0px) + 90px);padding:0 3px 5px 0;background:none;border:0;border-radius:0;box-shadow:none}   /* 14/12 (D287) : sans le cadre blanc, comme le Planning */
@@ -1311,7 +1312,7 @@ html body #E#E .md-barre button:disabled{opacity:.35;cursor:default}
 /* 14/12 : « Autre période ⌃ » et sa liste, au-dessus de la barre, sous le pouce */
 html body #E#E .md-barre .md-perfl{display:inline-block;width:10px;height:10px;margin-left:3px;vertical-align:.05em;transition:transform .2s}
 html body #E#E .md.per-on .md-barre .md-perfl{transform:rotate(180deg)}
-html body #E#E .md-per{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);z-index:8;width:min(300px,calc(100% - 36px));max-height:calc(100% - 210px);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:6px 8px 8px;border-radius:26px;background:#FFFDFC;border:1px solid rgba(255,255,255,.95);box-shadow:0 30px 60px -24px rgba(28,43,75,.45),0 0 0 1px rgba(30,28,27,.05);transform-origin:85% 100%;opacity:0;transform:translateY(8px) scale(.96);visibility:hidden;pointer-events:none;transition:opacity .16s ease-in,transform .16s ease-in,visibility 0s .16s}
+html body #E#E .md-per{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);z-index:8;width:min(300px,calc(100% - 36px));max-height:calc(100% - 210px);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:6px 8px 8px;border-radius:26px;background:#FFFDFC;border:1px solid rgba(255,255,255,.95);box-shadow:0 30px 60px -24px rgba(28,43,75,.45),0 0 0 1px rgba(30,28,27,.05);transform-origin:15% 100%;opacity:0;transform:translateY(8px) scale(.96);visibility:hidden;pointer-events:none;transition:opacity .16s ease-in,transform .16s ease-in,visibility 0s .16s}
 html body #E#E .md-per::-webkit-scrollbar{display:none}
 html body #E#E .md.per-on .md-per{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .22s cubic-bezier(.2,.9,.25,1),transform .22s cubic-bezier(.2,.9,.25,1)}
 html body #E#E .md-per-t{margin:6px 16px 4px;font-size:13px;color:var(--n9-gris,#6E7A8E)}
