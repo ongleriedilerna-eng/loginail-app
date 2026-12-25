@@ -809,6 +809,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
   let doigt = null;
   addEventListener("touchstart", e => { const p = e.touches.length === 1 && e.touches[0]; doigt = p ? { x: p.clientX, y: p.clientY, t: Date.now() } : null; }, { capture: true, passive: true });
   function colonneTouchee(e) {
+    if (e.hvGlisse) { doigt = null; const col = e.target.closest(".av-col"); return col ? { col, y: e.clientY } : null; }   /* 25/12 : l'heure choisie en glissant le pouce (heure-visee.js), pas celle où il s'était posé */
     const p = doigt && Date.now() - doigt.t < 1000 ? doigt : null; doigt = null;
     const cible = e.target, vise = cible.closest(".av-b,.av-tj");
     if (p && cible.closest('.av-g,[data-a="nouveau"]')) {   /* le « + » flottant aimante aussi */
@@ -824,6 +825,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
 
   addEventListener("click", e => {
     const t = e.target; if (!t.closest) return;
+    if (!e.hvGlisse && Date.now() - (window.__hvAvale || 0) < 400 && t.closest('.vue.on[data-p="ag"]')) { e.preventDefault(); e.stopImmediatePropagation(); return; }   /* 25/12 : elle vient de glisser d'une heure à l'autre, heure-visee.js ouvre lui-même */
     const ouvert = E.querySelector(".av-menu");
     if (ouvert && !t.closest(".av-menu")) { e.preventDefault(); e.stopPropagation(); return menu(false); }
     const roueOuverte = !!E.querySelector(".av-verre");   /* 16/12 : lu avant de ranger, sinon retoucher le titre la rouvrait aussitôt */
