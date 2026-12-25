@@ -357,10 +357,10 @@
       const T = j ? j.t.filter(garde) : [];
       const P = D.dep ? choisies().filter(x => x.perso && memeJour(x.d, d) && !T.includes(x.t)) : [];
       const ouvre = !hj && enPage() && !D.dep && !D.un && j && +d >= +D.auj ? `<button class="md-cfo" data-md="ouvrej" data-d="${+d}" aria-label="${ditOuvre(d)}">${IC.plus}<span>${D.n === 1 ? "Ouvrir ce " + JOURS[(d.getDay() + 6) % 7].toLowerCase() : "Ouvrir"}</span></button>` : "";
-      return `<div class="md-cj${ferme ? " gris" : ""}" data-c="${+d}"><div class="md-cjt${auj ? " auj" : ""}${D.n === 1 ? " long" : ""}"${tj}>${teteJour(d, auj)}</div><div class="md-cjc" style="height:${(H1 - H0) * H}px">${Array.from({ length: H1 - H0 }, (_, i) => `<i style="top:${i * H}px"></i>`).join("")}${pris(d, H0, H1)}${pzBande(d, j, ferme, H0)}${T.map(t => {
+      return `<div class="md-cj${ferme ? " gris" : ""}" data-col="${+d}"><div class="md-cjt${auj ? " auj" : ""}${D.n === 1 ? " long" : ""}"${tj}>${teteJour(d, auj)}</div><div class="md-cjc" style="height:${(H1 - H0) * H}px">${Array.from({ length: H1 - H0 }, (_, i) => `<i style="top:${i * H}px"></i>`).join("")}${pris(d, H0, H1)}${pzBande(d, j, ferme, H0)}${T.map(t => {
         const on = D.sel.has(cle(j.d, t)), pz = j.h && j.h.has(t), hh1 = !pz && j.hh && j.hh.has(t), hs = pz || hh1;
         return `<button data-md="heure" data-j="${j.i}" data-t="${t}" class="md-bl${on ? " on" : ""}${hs ? " md-midi" : ""}${hh1 ? " md-hh" : ""}${hb / 60 * H < 20 ? " mini" : ""}${hb / 60 * H < 15 ? " micro" : ""}" aria-pressed="${on}" aria-label="${nomJour(d)} à ${hh(t)}${pz ? ", pendant ta pause, pas sur le site" : hh1 ? ", hors de tes horaires, pas sur le site" : ""}" style="top:${(t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(t)}${!toutes() && dm >= 60 && dm / 60 * H >= 36 ? `<small>${duree(dm)}</small>` : ""}</button>`; }).join("")}${P.map(x => `<button data-md="perso-x" class="md-bl on md-perso" aria-label="Nouvelle heure : ${nomJour(d)} à ${hh(x.t)}" style="top:${Math.max(0, x.t / 60 - H0) * H}px;height:${hb / 60 * H - 2}px">${hh(x.t)}</button>`).join("")}${ouvre}</div></div>`;
-    }, fine = d => `<button class="md-cf" data-md="ouvrej" data-d="${+d}" data-c="${+d}" aria-label="${ditOuvre(d)}"><span class="md-cft">${JC[(d.getDay() + 6) % 7]}<b>${d.getDate()}</b></span><span class="md-cfc" style="height:${(H1 - H0) * H}px">${IC.plus}<span>Ouvrir</span></span></button>`;
+    }, fine = d => `<button class="md-cf" data-md="ouvrej" data-d="${+d}" data-col="${+d}" aria-label="${ditOuvre(d)}"><span class="md-cft">${JC[(d.getDay() + 6) % 7]}<b>${d.getDate()}</b></span><span class="md-cfc" style="height:${(H1 - H0) * H}px">${IC.plus}<span>Ouvrir</span></span></button>`;
     g += C.map(d => [d, col]).concat(F.map(d => [d, fine])).sort((a, b) => a[0] - b[0]).map(([d, f]) => f(d)).join("") + "</div>";
     return g;
   }
@@ -422,7 +422,16 @@
     if (Math.abs(n - H) < .5) return false;
     H = n; return true;
   }
-  function dessine() {
+  /* 25/12 (Marie : « à chaque fois qu'on clique sur les créneaux, il y a un bug, ça saute ») : toucher une heure refaisait TOUTE la grille ; l'heure
+     gonflée sous le doigt (barre-doigt.js) était remplacée par une neuve, à sa taille : un coup sec à chaque appui. Maintenant la grille reste,
+     seules les heures choisies changent de couleur, et l'heure dégonfle doucement. Faux = il faut redessiner (heure choisie à la main dans « Déplacer »). */
+  function coche(li) {
+    const g = li.querySelector(".md-sg"); if (!g || D.etat !== "ok" || g.querySelector(".md-perso") || choisies().some(x => x.perso)) return false;
+    g.querySelectorAll(".md-bl[data-md=heure]").forEach(b => { const j = D.L[+b.dataset.j], on = !!j && D.sel.has(cle(j.d, +b.dataset.t));
+      if (b.classList.contains("on") !== on) { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); } });
+    return true;
+  }
+  function dessine(surPlace) {
     if (!ouverte()) return;
     /* 15/12 soir : le rond « Revenir à aujourd'hui » (en bas à droite) n'apparaît que quand on regarde un autre jour (comme dans le Planning) */
     const ra = z(".md-auj"); if (ra) { const voir = sem7() || moisV() ? D.wk !== 0 : +debut() !== +D.auj; 
@@ -483,7 +492,7 @@
     const li = z(".md-liste"), y = li.scrollTop;
     /* 16/12 : la fenêtre peut changer de hauteur après coup (« Déplacer » arrive depuis la petite fenêtre, qui grandit) : on recalcule alors la hauteur des heures */
     if (RO && !li.__ro) { li.__ro = 1; RO.observe(li); }
-    li.innerHTML = grille(); if (ajuste(li)) li.innerHTML = grille(); li.scrollTop = y;
+    if (surPlace !== true || li.__haut !== li.clientHeight || !coche(li)) { li.innerHTML = grille(); if (ajuste(li)) li.innerHTML = grille(); li.scrollTop = y; li.__haut = li.clientHeight; }
     if (pg) {
       cale(); placeAuj();
       /* 20/12 (Marie : « le truc vert, il se met mais pas tout de suite […] c'est mieux si ça se met d'un coup ») : les heures libres ne s'allument
@@ -630,8 +639,9 @@
   }
   E.addEventListener("pointerdown", e => { if (GL && e.target.closest && e.target.closest(".md .md-liste")) glFini(); }, true);
   /* 24/12 : un jour de repos ouvert (ou refermé) : ses heures arrivent, les autres colonnes se serrent en glissant (jamais d'un coup) */
+  /* 25/12 : l'étiquette des colonnes est data-col, plus data-c : pour apple.css, data-c = un bouton « cliente » ; toucher une heure rétrécissait (0,96) et pâlissait TOUTE la colonne d'un coup */
   function bougeCols(change) {
-    glFini(); const k = ech() || 1, lit = () => new Map([...E.querySelectorAll(".fc .md .md-sg [data-c]")].map(c => [c.dataset.c, { r: c.getBoundingClientRect(), c }])), av = lit();
+    glFini(); const k = ech() || 1, lit = () => new Map([...E.querySelectorAll(".fc .md .md-sg [data-col]")].map(c => [c.dataset.col, { r: c.getBoundingClientRect(), c }])), av = lit();
     change(); if (matchMedia("(prefers-reduced-motion:reduce)").matches || !av.size) return;
     lit().forEach(({ r, c }, d) => { const a = av.get(d); if (!a || !r.width || (Math.abs(a.r.left - r.left) < .5 && Math.abs(a.r.width - r.width) < .5)) return;
       const neuf = a.c.className.split(" ")[0] !== c.className.split(" ")[0]; c.style.transformOrigin = "0 0";
@@ -1049,7 +1059,7 @@
     if (k === "envoie") { const p = D.P[D.p]; if (!window.__dispoEnregistre || b.disabled) return;
       b.disabled = true; window.__dispoEnregistre(D.wk, p && (p.toutes ? TOUTES : p.nom), D.sel.size ? choisies() : null, sem7() ? null : { d0: +colonnes()[0], nb: colonnes().length }).catch(x => { console.error(x); dit("Oups, l’image n’a pas pu se faire. Réessaie."); }).finally(() => { b.disabled = false; }); return; }
     /* 06/12 : « Tout enlever » quand des heures sont touchées ; sinon « Tout mon mois » = l'image du mois de la semaine regardée (ce mois-ci ou le suivant) */
-    if (k === "story" && D.sel.size) { D.sel.clear(); return dessine(); }
+    if (k === "story" && D.sel.size) { D.sel.clear(); return dessine(true); }
     if (k === "story") { const p = D.P[D.p]; if (!window.__dispoPartage || b.disabled) return;
       try { localStorage.setItem(CLE, p && p.toutes ? TOUTES : p ? p.nom : ""); } catch (x) {}
       const j = milieu(), a0 = new Date(), mo = (j.getFullYear() - a0.getFullYear()) * 12 + j.getMonth() - a0.getMonth();
@@ -1065,6 +1075,7 @@
       const d = D.L[+b.dataset.j].d, t = +b.dataset.t, c = cle(d, t);
       if (D.sel.has(c)) D.sel.delete(c); else { if (D.un) D.sel.clear(); D.sel.set(c, { d, t }); }
       D.qd = null;
+      return dessine(true);
     }
     dessine();
   }, true);
@@ -1303,6 +1314,8 @@ html body #E#E .md.page .md-pr.bas{justify-content:flex-start}
 html body #E#E#E#E#E#E .md.page .md-pr:not(.bloc):not(.ici) b,html body #E#E#E#E#E#E .md.dep .md-pr:not(.bloc):not(.ici) b{color:var(--rv-txt,#1F2B40)!important;font-weight:600}
 html body #E#E#E#E#E#E .md.page .md-pr:not(.bloc):not(.ici) small,html body #E#E#E#E#E#E .md.dep .md-pr:not(.bloc):not(.ici) small{color:color-mix(in srgb,var(--rv-txt,#1F2B40) 72%,transparent)!important}
 html body #E#E .md.page .md-bl{border-radius:4px!important}
+/* 25/12 : doigt posé, l'heure gonfle depuis sa taille (avant : une image à 96 %, pâle, puis elle gonflait) */
+html body #E#E#E .md .md-bl:active:not(.bd-pop){transform:none;opacity:1}
 html body #E#E .md-barre{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:7;display:flex;height:62px;padding:6px;box-sizing:border-box;border-radius:31px;background:rgba(255,255,255,.82);border:.8px solid rgba(0,0,0,.08);box-shadow:0 8px 28px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.04);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
 html body #E#E .md-barre button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0!important;border-radius:22px;color:var(--n9-nuit,#1C2B4B);transition:background .15s,transform .12s,opacity .15s}
 html body #E#E .md-barre svg{width:22px;height:22px;flex:none}
