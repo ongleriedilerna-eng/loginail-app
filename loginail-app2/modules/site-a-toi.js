@@ -82,7 +82,8 @@
   const avecTable = fn => { if (avecTable.vu || !window.__lookTable) return; avecTable.vu = 1; window.__lookTable().then(fn).catch(() => {}); };
 
   /* ---------- son image dans une carte : la nouvelle passe par-dessus l'ancienne, puis l'ancienne part ---------- */
-  const redessine = () => setTimeout(() => { if (S.onglet === "si" || S.onglet === "acc") rendu(); }, 400);
+  /* 25/12 : jamais pendant qu'elle fait glisser les photos (son geste était perdu, le look ne changeait pas) : on attend que la rangée soit posée, 8 secondes au plus */
+  const redessine = (n = 0) => setTimeout(() => { const D = E.querySelector(".vue.on>.sv .sf-deck"); if (D && D.dataset.repos === "0" && n < 20) return redessine(n + 1); if (S.onglet === "si" || S.onglet === "acc") rendu(); }, 400);
   function pose(ou, html, L, fond) { const w = ou.clientWidth; if (!w || !html || ou._html === html) return; ou._html = html;
     const v = document.createElement("iframe"), vieux = [...ou.querySelectorAll(":scope>iframe,:scope>.mo")]; v.className = "sv-if"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.title = "Ton site"; v.setAttribute("sandbox", "allow-same-origin");
     v.style.transform = `scale(${(w / 393).toFixed(4)})`; if (L) v.style.height = L + "px";

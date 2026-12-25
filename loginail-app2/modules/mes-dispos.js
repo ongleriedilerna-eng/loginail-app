@@ -1367,6 +1367,9 @@ html body #E#E .md-fs-c .md-fs-att{margin:8px 0 6px}
 html.v9 body #E#E.v9-md .feuille.md-page{box-shadow:none!important}
 html.v9 body #E#E.v9-md.fe .feuille.md-page{transform:none!important;animation:md-fondu .2s ease-out backwards!important}
 html.v9 body #E#E.v9-md:not(.fe) .feuille.md-page{transform:none!important;opacity:0!important;pointer-events:none!important;animation:none!important;transition:opacity .18s ease-in!important}
+/* 25/12 (vidéo de Marie : « quand je glisse pour fermer, dans mon Planning je peux pas retourner en arrière ») : fermée avec « Aller à » ou « Prestation »
+   ouvert, la liste devenait invisible mais gardait le doigt (pointer-events:auto) : elle bloquait la moitié du Planning. Page fermée = plus rien ne se touche dedans. */
+html.v9 body #E#E#E.v9-md:not(.fe) .feuille.md-page *{pointer-events:none!important}
 @keyframes md-fondu{from{opacity:0}}
 /* le « + » et la flèche du Planning se cachent pendant le partage ; le rond « Partager mes dispos » reste (allumé, vitre-bas.js) */
 html.v9 body #E#E#E#E#E.md-ouverte>:is(.v-fab,.jc-rond){opacity:0!important;pointer-events:none!important}
