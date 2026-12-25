@@ -27,9 +27,13 @@
   const demo = () => !!window.SB_DEMO;
   const luVu = () => { let o = {}; if (!demo()) try { o = JSON.parse(localStorage.getItem(cleVu()) || "{}") || {}; } catch (e) {} return Object.assign({}, !demo() && S.user && S.user.user_metadata && S.user.user_metadata.ta_story, o, memoire[cleVu()]); };
   const vue = k => !!luVu()[k];
-  const noteVue = k => { const o = luVu(); if (o[k]) return; o[k] = 1; memoire[cleVu()] = o; if (demo() || !S.user) return;
+  const noteVue = k => { if (!vue(k)) note({ [k]: 1 }); };
+  const note = plus => { const o = Object.assign(luVu(), plus); memoire[cleVu()] = o; if (demo() || !S.user) return;
     try { localStorage.setItem(cleVu(), JSON.stringify(o)); } catch (e) {} S.user.user_metadata = Object.assign({}, S.user.user_metadata, { ta_story: o });
     try { sb.auth.updateUser({ data: { ta_story: o } }).then(() => {}, () => {}); } catch (e) {} };
+
+  /* 25/12 (Marie : « il faut le mettre, mais pas de suite ») : le jour où l'appli a vu son site créé pour la première fois ; « N'appuie pas. » compte à partir de là (notre-pub.js, secret()) */
+  const debut = () => { const o = luVu(); if (o.j) return o.j; const d = new Date(), j = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); note({ j }); return j; };
 
   /* ==================== 1 · l'image ==================== */
   /* les places (en px de l'image) : les mêmes que la maquette validée */
@@ -243,7 +247,8 @@
   const petite = (k, titre, sous, bouton, croix, plus) => `<section class="ts-c ts-petite${plus || ""}" data-ts-k="${k}" data-cle="tp|${k}|${esc(qui())}|${esc(bouton)}" aria-label="Ta story"><div class="ts-f" aria-hidden="true"></div><button type="button" class="ts-mini" data-ts="mini" aria-label="Voir ta story"></button>
       <div class="ts-d"><b class="ts-t">${titre}</b>${sous ? `<p>${sous}</p>` : ""}<button type="button" class="ts-b" data-ts="${k === "l" ? "poste" : "va"}">${bouton}</button></div><button type="button" class="ts-cx" ${croix} aria-label="Cacher">${CROIX}</button></section>`;
   const carte = { /* site-a-toi.js : en brouillon seulement */
-    brouillon: () => vue("b") ? petite("b", "Ta story<br>est prête", "Il manque juste ton site en ligne.", "Mettre mon site en ligne", 'data-sv="acc-x"', " sv-acc sv-attend-sur") : secret("b", 'data-sv="acc-x"', " sv-acc sv-attend-sur"),
+    /* 25/12 (Marie : « pas de suite […] plus tard ») : « N'appuie pas. » seulement le vendredi choisi par notre-pub.js ; avant, "" = la carte simple « Tes clientes ne le voient pas encore. » (site-a-toi.js) */
+    brouillon: () => vue("b") ? petite("b", "Ta story<br>est prête", "Il manque juste ton site en ligne.", "Mettre mon site en ligne", 'data-sv="acc-x"', " sv-acc sv-attend-sur") : !(window.__notrePub && window.__notrePub.secret()) ? "" : secret("b", 'data-sv="acc-x"', " sv-acc sv-attend-sur"),
     /* premiere-ouverture.js : son site vient de passer en ligne. Une seule annonce (Marie, 24/12 : « il y a 2 trucs, ça fait trop ») : plus de « Ta story est prête. » dessous */
     ligne: () => petite("l", "Ton site<br>est en ligne", "", "Poster ma story", 'data-po="fete-x"', " sv-attend-sur") };
   function majCartes() { E.querySelectorAll(".vue.on .ts-c").forEach(c => { const v = prete(); if (!v) return bientot(); if (c._v === v) return; const neuf = !c._v; c._v = v;
@@ -277,7 +282,7 @@
   let vuOnglet = ""; const maj = () => { if (OUV && !OUV.o.isConnected) OUV = null; majRonds(); majCartes(); };
   new MutationObserver(l => { if (l.every(m => m.target.closest && m.target.closest(".ts-c,.ts-rond,.ts-ouv,.ts-pluie"))) return; try { maj(); } catch (e) { console.error(e); } }).observe(E, { childList: true, subtree: true });
   document.addEventListener("lgn-look-image", bientot);
-  window.__taStory = { carte, vue, prete, fraiche, demande, compose, photoDuSite, exemple, mienne, oublie: () => { delete memoire[cleVu()]; try { localStorage.removeItem(cleVu()); } catch (e) {} } };
+  window.__taStory = { carte, vue, debut, prete, fraiche, demande, compose, photoDuSite, exemple, mienne, oublie: () => { delete memoire[cleVu()]; try { localStorage.removeItem(cleVu()); } catch (e) {} } };
 
   /* ==================== les styles ==================== */
   const st = document.createElement("style");

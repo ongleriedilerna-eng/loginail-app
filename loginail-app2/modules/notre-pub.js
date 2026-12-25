@@ -1,9 +1,11 @@
 /* ===== 24/12 (D517, Marie : « avec Loginail […] on fait notre propre pub », « une par semaine », « elle a déjà l'application […] par rapport à Loginail Plus uniquement »,
    « pour la première, c'est la numéro 1 […] faut que ce soit un dimanche ») : NOTRE PUB POUR LOGINAIL PLUS, dans l'Accueil =====
    Une grande image, une phrase, un bouton qui ouvre « Passe à Loginail Plus » (pro.js). Chaque pub vend UNE chose de Loginail Plus, jamais ce qui est gratuit.
-   QUAND : la 1re (le chien, « Le dimanche, c'est brunch ») un DIMANCHE, le premier après l'inscription (inscrite un dimanche = celui d'après). Elle n'a pas ouvert l'appli ce dimanche-là :
-     on attend le suivant ; encore raté, les autres commencent et le chien viendra un autre dimanche. Ensuite une par semaine (7 jours après la dernière qu'elle a VUE), toute la journée ;
-     la croix la range. Chacune une seule fois, dans l'ordre de PUBS. Pour en ajouter : une ligne dans PUBS + l'image (1083 × 1200) dans loginail-app2/pub/.
+   QUAND (25/12, Marie : « la pub du chien dimanche […] la deuxième le mercredi […] l'autre le vendredi […] la pince le lundi […] et après, le vendredi de longtemps après » ; avant : une par semaine) :
+     le chien DIMANCHE, le premier après l'inscription (inscrite un dimanche = celui d'après), la statue MERCREDI, le lapin VENDREDI, la pince LUNDI ; puis plus rien jusqu'à « N'appuie pas. », le VENDREDI
+     de la semaine d'après (secret(), plus bas), puis les deux dernières le dimanche, une par semaine. Elle n'a pas ouvert l'appli ce jour-là : la pub revient le même jour la semaine suivante.
+     Le chien raté deux dimanches : les autres commencent sans lui. Jamais deux jours de suite. Toute la journée ; la croix la range ; chacune une seule fois.
+     Pour en ajouter : une ligne dans PUBS (j = le jour, 0 dimanche ; apres = combien de jours après la dernière vue) + l'image (1083 × 1200) dans loginail-app2/pub/.
    JAMAIS : si elle a Loginail Plus, ou si on n'a pas pu lire son abonnement (réseau). La statue (« ton site est encore en brouillon ») seulement si elle a un site en brouillon.
    UNE SEULE CARTE : la fête du site en ligne passe d'abord ; la 1re semaine, ses premiers pas, le tour et « N'appuie pas » aussi. Après, ils laissent leur place ce jour-là, et la question des tarifs de janvier aussi (elle dure 2 semaines : elle aurait caché le chien du 27 décembre).
    Rangé par compte (user_metadata.pub_loginail) et sur ce téléphone : d = le dernier jour où elle en a vu une, v = lesquelles, x = croix. Chargé APRÈS site-a-toi.js et ta-story.js.
@@ -16,12 +18,12 @@
   const brouillon = () => !!(S.site && !S.site.en_ligne);
   /* n = l'image et son nom dans le compte (ne jamais le changer) ; cl = blanc (texte blanc), bas (phrase en bas) */
   const PUBS = [
-    { n: "chien", cl: "blanc", t: "Loginail Plus ?<br>Le dimanche, c’est<br>brunch et réservations<br>en ligne.", b: "Ouvrir mes réservations", dimanche: 1 },
-    { n: "papier", cl: "", t: "Ton site est encore<br>en brouillon ? On n’ose<br>même pas regarder.", b: "Mettre mon site en ligne", si: brouillon },
-    { n: "lapin", cl: "", t: "Loginail Plus ?<br>Tu ne verras plus<br>les lapins.", b: "Demander un acompte" },
-    { n: "grue", cl: "blanc", t: "Loginail Plus ?<br>Tu tombes sur 0 %<br>de commission.<br>À tous les coups.", b: "Ouvrir mes réservations" },
-    { n: "marbre", cl: "blanc bas", t: "Elle annule ?<br>Tu restes de marbre.", b: "Demander un acompte" },
-    { n: "vieux", cl: "", t: "Loginail Plus ?<br>Tes rappels SMS ne se<br>tapent plus à la main.", b: "Envoyer mes rappels" }];
+    { n: "chien", cl: "blanc", t: "Loginail Plus ?<br>Le dimanche, c’est<br>brunch et réservations<br>en ligne.", b: "Ouvrir mes réservations", j: 0 },
+    { n: "papier", cl: "", t: "Ton site est encore<br>en brouillon ? On n’ose<br>même pas regarder.", b: "Mettre mon site en ligne", j: 3, si: brouillon },
+    { n: "lapin", cl: "", t: "Loginail Plus ?<br>Tu ne verras plus<br>les lapins.", b: "Demander un acompte", j: 5 },
+    { n: "grue", cl: "blanc", t: "Loginail Plus ?<br>Tu tombes sur 0 %<br>de commission.<br>À tous les coups.", b: "Ouvrir mes réservations", j: 1 },
+    { n: "marbre", cl: "blanc bas", t: "Elle annule ?<br>Tu restes de marbre.", b: "Demander un acompte", j: 0, apres: 17 },
+    { n: "vieux", cl: "", t: "Loginail Plus ?<br>Tes rappels SMS ne se<br>tapent plus à la main.", b: "Envoyer mes rappels", j: 0, apres: 7 }];
   /* le salon d'essai ne la montre jamais, sauf ?pub (la 1re) ou ?pub=4 (la 4e), pour l'essayer */
   const ESSAI = () => { if (!window.SB_DEMO) return 0; const m = /[?&]pub(?:=(\d+))?(?:&|$)/.exec(location.search); return m ? Math.max(1, Math.min(PUBS.length, +m[1] || 1)) : 0; };
 
@@ -43,11 +45,16 @@
     if (window.SB_DEMO) return ESSAI() ? { p: PUBS[ESSAI() - 1] } : null;
     const a = arrivee(); if (!a) return null; const t = new Date(), deb = minuit(a > DEPART ? a : DEPART), n = ecart(t, deb), premier = 7 - deb.getDay();   /* premier = dans combien de jours tombe son premier dimanche (1 à 7) */
     if (n < premier) return null;
-    const reste = PUBS.filter(p => !o.v.includes(p.n) && (!p.si || p.si())), dim = reste.find(p => p.dimanche), e = o.d ? depuis(o.d) : 99;
-    if (dim && t.getDay() === 0 && (e >= 4 || e < 0)) return { p: dim };
-    if (dim && !o.d && n <= premier + 7) return null;   /* la 1re, c'est le chien : on lui laisse deux dimanches */
-    if (e >= 0 && e < 7) return null;
-    const p = reste.find(x => !x.dimanche); return p ? { p } : null; };
+    const reste = PUBS.filter(p => !o.v.includes(p.n) && (!p.si || p.si())), e = o.d ? depuis(o.d) : 99, debut = reste.some(p => !p.apres);
+    if (e >= 0 && e < 2) return null;   /* jamais deux jours de suite */
+    if (!o.d && n <= premier + 7 && t.getDay() !== 0) return null;   /* la 1re, c'est le chien : on lui laisse deux dimanches */
+    const p = reste.find(x => x.j === t.getDay() && (!x.apres || (!debut && x === reste[0] && (e >= x.apres || e < 0)))); return p ? { p } : null; };
+
+  /* « N'appuie pas. » (ta-story.js), le jour où elle a le droit de passer : un VENDREDI, au moins 10 jours après la dernière des 4 premières pubs, et une semaine au moins après la création de son site.
+     Pas de pub pour elle (Loginail Plus, abonnement pas lu) ou des pubs ratées : au bout de 33 jours. Revient chaque vendredi tant qu'elle n'a pas appuyé. Salon d'essai : ?secret. */
+  const secret = () => { const T = window.__taStory; if (!uid() || !brouillon() || !T || T.vue("b")) return false; if (window.SB_DEMO) return /[?&]secret(?:&|$)/.test(location.search);
+    const cree = depuis(T.debut()), t = new Date(), o = lit(), e = o.d ? depuis(o.d) : 99, a = arrivee(); if (t.getDay() !== 5 || cree < 7 || (e >= 0 && e < 2)) return false;
+    return (o.v.includes("grue") && (e >= 10 || o.v.includes("marbre"))) || (!!a && ecart(t, a > DEPART ? a : DEPART) >= 33); };
 
   /* ---------- la carte ---------- */
   const CROIX = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -95,5 +102,5 @@ html #E .lpub .lpub-x{all:unset;background:none;position:absolute;right:2px;top:
 html #E .lpub :is(.lpub-x,.lpub-b):focus-visible{outline:3px solid #8CC8F5;outline-offset:3px}
 @media (max-width:360px){html #E .lpub .lpub-t{font-size:18px}}
 @media (prefers-reduced-motion:reduce){html #E .lpub .lpub-b{transition:none}}`; document.head.appendChild(st);
-  window.__notrePub = { duJour, lit, PUBS };   /* pour les essais */
+  window.__notrePub = { duJour, secret, lit, PUBS };   /* pour les essais */
 })();

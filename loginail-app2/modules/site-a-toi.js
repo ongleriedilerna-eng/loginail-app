@@ -145,8 +145,8 @@
       <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b><button type="button" class="sv-acc-x" data-sv="acc-x" aria-label="Cacher">×</button>
       <div class="sv-acc-sc"><button type="button" class="sv-acc-im" data-po="site-creer" aria-label="Finir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button></div>
       <button type="button" class="sv-go" data-po="site-creer">Finir mon site</button></section>`; };
-  /* 24/12 (D502, Marie : « un peu putaclic, en mode elle veut trop cliquer ») : la carte cache sa story, « N'appuie pas. », puis « Ta story est prête » (ta-story.js), aux mêmes moments. 25/12 : seulement si son site est créé */
-  const carteAcc = () => { const co = enCours(), TS = window.__taStory; if (co) return carteCours(co); if (TS) return TS.carte.brouillon(); const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d);
+  /* 24/12 (D502, Marie : « un peu putaclic, en mode elle veut trop cliquer ») : la carte cache sa story, « N'appuie pas. », puis « Ta story est prête » (ta-story.js), aux mêmes moments. 25/12 : seulement si son site est créé, et plus tard (un vendredi, notre-pub.js) ; avant, cette carte simple */
+  const carteAcc = () => { const co = enCours(), TS = window.__taStory; if (co) return carteCours(co); const ts = TS && TS.carte.brouillon(); if (ts) return ts; const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d);
     return `<section class="sv-acc${t.s ? " s" : ""} sv-attend-sur" data-cle="${esc(JSON.stringify([nom, e.d.fond || "", t.css || "", plus()]))}" aria-label="Ton site"><div class="sv-acc-f" aria-hidden="true">${image(t)}<i style="--voile:${t.v}"></i></div>
       <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b><button type="button" class="sv-acc-x" data-sv="acc-x" aria-label="Cacher">×</button>
       <div class="sv-acc-sc"><button type="button" class="sv-acc-im" data-sv="monsite" aria-label="Voir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button><span class="sv-acc-ch" aria-hidden="true"></span></div>
@@ -161,9 +161,11 @@
   const noteX = o => { memX = o; try { localStorage.setItem(KX, JSON.stringify(o)); } catch (e) {} };
   const montrable = () => { const u = S.user && S.user.id; if (!u || S.poFete || !(brouillonSeul() || enCours())) return false;   /* S.poFete : « Ton site est en ligne » est déjà là */
     try { if (window.__laSuite && window.__laSuite.quoi() === "tour") return false; } catch (e) {}   /* 24/12 (D502) : jamais deux grandes cartes ; « Tu veux un tour de l'appli ? » d'abord */ const n = new Date(), h = n.getHours(); let o = litX(u); if (!o) noteX(o = { u, j: jourX(n), r: 0 });
+    if (jourSecret()) return o.s !== jourX(n);   /* 25/12 : « N'appuie pas. », toute la journée du vendredi ; sa croix la range jusqu'au lendemain */
     return +n >= o.r && (o.j === jourX(n) || h >= SOIR || h < NUIT); };
+  const jourSecret = () => { try { return !!(brouillonSeul() && window.__notrePub && window.__notrePub.secret()); } catch (e) { return false; } };
   const range19 = () => { const n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate(), SOIR); if (t - n < 2 * 3600000) t.setDate(t.getDate() + 1); noteX({ u: S.user.id, j: "", r: +t }); };
-  const enleve = c => { range19(); const fin = () => { if (typeof rendu === "function") rendu(); if (c.isConnected) c.remove(); }; if (doux.matches || !c.animate) return fin();
+  const enleve = c => { if (c.classList.contains("ts-secret")) noteX(Object.assign({ r: 0 }, litX(S.user.id), { u: S.user.id, s: jourX(new Date()) })); else range19(); const fin = () => { if (typeof rendu === "function") rendu(); if (c.isConnected) c.remove(); }; if (doux.matches || !c.animate) return fin();
     c.style.pointerEvents = "none"; const h = c.offsetHeight, s = getComputedStyle(c), a = c.animate([{ height: h + "px", opacity: 1, marginTop: s.marginTop, marginBottom: s.marginBottom, paddingTop: s.paddingTop, paddingBottom: s.paddingBottom }, { opacity: 0, offset: .45 }, { height: "0px", opacity: 0, marginTop: "0px", marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px" }], { duration: 300, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" }); a.onfinish = fin; a.oncancel = fin; };
   const poseAcc = () => { if (!VUES.acc || poseAcc.fait) return; poseAcc.fait = true; const acc0 = VUES.acc;
     VUES.acc = () => { const h = acc0(); if (!montrable() || !h || h.indexOf("v-haut-acc") < 0) return h;
