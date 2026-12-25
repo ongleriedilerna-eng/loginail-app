@@ -382,19 +382,40 @@
   /* 25/12 (Marie : « bloquer un créneau […] faudrait que ça fasse le même rond de pause, c'est stylé ») : l'heure est déjà touchée → les 6 boutons
      deviennent le cadran de la pause (PS.cadran, pause-souple.js) : un tour = jusqu'à la prochaine cliente ou la fermeture. Dessous, seulement ce que
      le cadran ne sait pas dire : « Toute la journée », et « Jusqu'au soir » s'il y a quelqu'un après (ses rendez-vous restent).
-     Par le « + », l'heure n'est pas encore choisie : le cadran ne saurait pas où s'arrêter, les 6 boutons restent. */
+     Par le « + » (Marie, 25/12 : « la nouveauté dans perso n'a pas été mise »), l'heure n'est pas encore choisie : le même cadran, plus petit pour que
+     le jour reste à l'écran, un tour = 4 h ; « Jusqu'au soir » et « Toute la journée » à côté ; les heures libres dessous suivent la durée (aLibre). */
   const aCadran = () => !!(V.perso && V.depart === "heure" && !V.rouvre && V.jour && V.heure != null && window.PS && PS.cadran && PS.cadran.place(V.jour, V.heure).z >= 5);
-  const plusLong = () => { const l = PS.cadran.place(V.jour, V.heure).apres ? ["soir", "jour"] : ["jour"]; return DUREES.filter(x => l.includes(x[0])); };
+  const aLibre = () => !!(V.perso && !aCadran() && window.PS && PS.cadran && PS.cadran.libre);
+  const plusLong = () => { if (aLibre()) return DUREES.filter(x => typeof x[0] === "string"); const l = PS.cadran.place(V.jour, V.heure).apres ? ["soir", "jour"] : ["jour"]; return DUREES.filter(x => l.includes(x[0])); };
   const DIT = { soir: ["Jusqu’au soir", "tes rendez-vous restent"], jour: ["Toute la journée", "de l’ouverture à la fermeture"] };
   const quandDit = () => V.perso && V.pd === "jour" ? `${esc(court(V.jour))}<small>${DIT.jour[1]}</small>` : `${esc(court(V.jour))} à ${hDit(V.heure)}<small>l’heure que tu as touchée</small>`;
   const quandHTML = () => `<div class="nr-sous"><b>Quand</b></div><div class="nr-res">${ico.cal}<b class="nr-qd">${quandDit()}</b><button type="button" class="nr-lien" data-nr="rouvre">Changer</button></div>`;
   /* le cadran juste au-dessus du bouton, là où le pouce arrive (comme la pause) : « Quand » passe avant lui ; sur un petit iPhone il reste dessous, sinon le cadran serait coupé */
   const rondBas = () => aCadran() && Math.max(innerHeight, screen.height * .8) > 640;   /* screen : le clavier ouvert ne change pas l'ordre */
   function poseCadran() {
-    const c = fiche() && fiche().querySelector(".pz-cad"); if (!c || !aCadran()) return;
+    const c = fiche() && fiche().querySelector(".pz-cad"); if (c && aLibre()) return poseLibre(); if (!c || !aCadran()) return;
     const suit = z => { const avant = V.pd; V.pd = V.pz = z; V.conflit = false; if (typeof avant === "string") { const q = fiche().querySelector(".nr-qd"); if (q) q.innerHTML = quandDit(); } fiche().querySelectorAll(".nr-plong button").forEach(b => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); }); fiche().querySelector(".nr-bas").innerHTML = basPerso(); };
     const z = PS.cadran.monte(V.jour, V.heure, V.pz || 60, suit);
     if (typeof V.pd !== "string") V.pd = V.pz = z; else PS.cadran.plein(...DIT[V.pd]);
+  }
+  /* le cadran sans heure : la durée change → le bouton du bas suit tout de suite ; le jour et les heures libres se redessinent sous lui, sans le toucher */
+  let tLibre = 0;
+  function poseLibre() {
+    const suit = z => { V.pd = V.pz = z; V.conflit = false; const f = fiche(); f.querySelectorAll(".nr-plong button").forEach(b => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); });
+      f.querySelector(".nr-bas .nr-noter,.nr-bas .nr-q").outerHTML = basPerso(); clearTimeout(tLibre); tLibre = setTimeout(suitQuand, 140); };
+    const dit = z => V.jour && V.heure != null ? `de ${hDit(V.heure)} à ${hDit(V.heure + z)}` : "tourne avec<br>ton pouce";
+    const z = PS.cadran.libre(V.pz || 60, suit, dit);
+    if (typeof V.pd !== "string") V.pd = V.pz = z; else PS.cadran.plein(...DIT[V.pd]);
+  }
+  function suitQuand() {
+    const f = fiche(), r = f && V && aLibre() && f.querySelector(".nr-rondt"); if (!r) return;
+    const sc = E.querySelector(".feuille"), haut = sc ? sc.scrollTop : 0, h0 = V.heure; sortHeure();
+    if (V.depart === "heure" && !V.rouvre) return;
+    while (r.nextSibling) r.nextSibling.remove();
+    r.insertAdjacentHTML("afterend", blocJours() + blocJournee());
+    f.querySelectorAll(".nr-corps .nr-ap").forEach(x => { x.style.animation = "none"; });
+    if (h0 !== V.heure) { f.querySelector(".nr-bas .nr-noter,.nr-bas .nr-q").outerHTML = basPerso(); const d = f.querySelector(".pz-de"); if (d && typeof V.pd === "number") d.innerHTML = "choisis<br>une autre heure"; }
+    if (sc) sc.scrollTop = haut;
   }
   /* 09/12 (5e retouche, Marie : « tu vas le mettre à droite de Tape son prénom […] au même endroit, comme ça il n'y a rien qui change […] elle a juste à écrire, au lieu d'écrire le nom de la cliente, elle écrit le rendez-vous […] on enlève l'écriture C'est quoi ») :
      la pilule est sur la ligne du champ, à droite ; touchée, c'est le même champ au même endroit qui dit « C'est quoi ? ».
@@ -403,10 +424,10 @@
      Avant, l'interrupteur n'écrivait qu'un mot : une nouvelle ne savait pas que « Perso » existait. Le côté Perso garde la couleur des rendez-vous perso du Planning (D250). */
   const pilule = () => `<div class="nr-seg${V.pv ? " on" : ""}" role="group" aria-label="Rendez-vous avec une cliente, ou perso"><i></i><button type="button" class="c" data-nr="mode-cli" aria-pressed="${!V.perso}">Cliente</button><button type="button" class="p" data-nr="perso" aria-pressed="${!!V.perso}">Perso</button></div>`;
   function blocPerso() {
-    const rond = aCadran();
+    const libre = aLibre(), rond = libre || aCadran();
     return `<div class="nr-rang"><label class="nr-champ nr-quoi">${ico.crayon}<input id="nr-quoi" type="text" maxlength="40" placeholder="C’est quoi ?" value="${esc(V.quoi)}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="C’est quoi ? (facultatif)"></label>${pilule()}</div>${rondBas() ? quandHTML() : ""}
       <div class="nr-sous"><b>Combien de temps</b></div>
-      ${rond ? `<div class="nr-rondt">${PS.cadran.html()}<div class="nr-plong">${plusLong().map(x => `<button type="button" class="nr-case${V.pd === x[0] ? " on" : ""}" data-nr="pd" data-v="${x[0]}" aria-pressed="${V.pd === x[0]}">${x[1]}</button>`).join("")}</div></div>` : `<div class="nr-durees">${DUREES.map(x => `<button type="button" class="nr-case${V.pd === x[0] ? " on" : ""}" data-nr="pd" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`}`;
+      ${rond ? `<div class="nr-rondt${libre ? " nr-libre" : ""}">${PS.cadran.html()}<div class="nr-plong">${plusLong().map(x => `<button type="button" class="nr-case${V.pd === x[0] ? " on" : ""}" data-nr="pd" data-v="${x[0]}" aria-pressed="${V.pd === x[0]}">${x[1]}</button>`).join("")}</div></div>` : `<div class="nr-durees">${DUREES.map(x => `<button type="button" class="nr-case${V.pd === x[0] ? " on" : ""}" data-nr="pd" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`}`;
   }
 
   /* 16/12 (D318) : la liste courte = 5 lignes : sa dernière prestation, puis celle qui est choisie (si autre), puis les plus faites (3 derniers mois) ;
@@ -1585,6 +1606,7 @@ html body #E#E .feuille.nr-f>.fc>.fe-x.fe-retour::before{width:15px;height:15px;
 #E .nr-case.large{grid-column:1/-1}
 /* 24/12 : « Combien de temps » (Perso) et la carte « Prestation » (Cliente) ont la même hauteur, 94 px : en passant de l'un à l'autre, « Le jour » reste au même endroit */
 #E .nr-durees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:44px;gap:6px}#E .nr-durees .nr-case{text-align:center;padding:4px;line-height:1.15;display:grid;place-items:center;box-sizing:border-box;min-height:0;height:44px}
+#E .nr-rondt.nr-libre{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px}#E .feuille .nr-rondt.nr-libre .pz-cad{width:172px;height:172px;margin:0;flex:none}#E .nr-rondt.nr-libre .pz-val{font-size:28px}#E .nr-rondt.nr-libre .pz-de{margin-top:5px;max-width:100px;font-size:12.5px;line-height:1.25}#E .nr-rondt.nr-libre .pz-cad.plein .pz-val{font-size:18px;max-width:104px}#E .nr-rondt.nr-libre .pz-cad.plein .pz-de{font-size:11.5px;max-width:96px;margin-top:4px}#E .nr-rondt.nr-libre .nr-plong{flex:1;min-width:0;flex-direction:column;margin-top:0;align-items:stretch}#E .nr-rondt.nr-libre .nr-plong .nr-case{min-width:0;min-height:44px;white-space:normal;line-height:1.2;padding:8px 10px}@media (max-width:350px){#E .feuille .nr-rondt.nr-libre .pz-cad{width:158px;height:158px}#E .nr-rondt.nr-libre{gap:8px;padding:10px 8px}#E .nr-rondt.nr-libre .pz-val{font-size:25px}}
 #E .nr-rondt{background:#fff;border-radius:18px;padding:14px 12px 12px;margin-top:0}#E .nr-rondt .pz-cad{margin:0 auto}#E .nr-rondt .pz-cad.plein .pz-val{font-size:23px;line-height:1.12;max-width:130px}#E .nr-rondt .pz-cad.plein .pz-de{margin-top:6px;max-width:120px}#E .nr-plong{display:flex;gap:8px;justify-content:center;margin-top:12px}#E .nr-plong .nr-case{flex:0 1 auto;min-width:132px;text-align:center;border-radius:999px;background:var(--n9-ciel,#EEF6FD)!important;padding:10px 16px}#E .nr-plong .nr-case.on{background:var(--n9-nuit,#1C2B4B)!important;color:#fff}#E .nr-plong .nr-case{white-space:nowrap}@media (max-height:700px){#E .nr-rondt{padding:8px 8px 10px}#E .feuille .nr-rondt .pz-cad{width:192px;height:192px}#E .nr-plong{margin-top:6px}}@media (max-height:640px){#E .nr-rondt{padding:4px 6px 8px}#E .feuille .nr-rondt .pz-cad{width:172px;height:172px}#E .nr-rondt .pz-cad.plein .pz-val{font-size:20px}#E .nr-plong .nr-case{min-width:0;padding:10px 14px}}
 #E .nr-rond.nr-rp{background:var(--n9-nuit,#1C2B4B);color:#fff}#E .nr-rond.nr-rp svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #E .nr-perso-l{margin-top:10px}#E .nr-perso-l button{font-weight:500}#E .nr-quoi{margin-top:8px}#E .nr-quoi svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}

@@ -155,7 +155,7 @@
     deck.addEventListener("pointermove", e => { if (!G || e.pointerId !== G.id) return; const dx = e.clientX - G.x0, dy = e.clientY - G.y0;
       if (!G.sens) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
         if (o.cote) { G.loin = true; if (Math.abs(dx) < 8) return; G.sens = 1; }   /* 23/12 : cet écran ne monte ni ne descend → un geste de travers fait glisser aussi */
-        else G.sens = Math.abs(dx) >= Math.abs(dy) ? 1 : 2;
+        else G.sens = Math.abs(dx) > Math.abs(dy) * 1.7 ? 1 : 2;   /* 25/12 (Marie : « c'est trop sensible […] quand je glisse en bas ») : un pouce qui descend part de travers ; dans le doute, elle descend */
         if (G.sens === 1) { try { deck.setPointerCapture(G.id); } catch (x) {} G.x0 = e.clientX; G.p0 = p; G.h = []; } }   /* pas de saut au départ : on compte à partir d'ici */
       if (G.sens !== 1) return;
       p = G.p0 - (e.clientX - G.x0) / pas; G.h.push([e.timeStamp, e.clientX]); if (G.h.length > 6) G.h.shift(); pose(); });
