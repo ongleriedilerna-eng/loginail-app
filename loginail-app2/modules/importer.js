@@ -1,5 +1,5 @@
 /* Loginail · importer ses clientes (22/11, Marie : « Oui, corrige »).
-   La fenêtre et les étapes par appli restent dans suite.js ; ici : lire les fichiers, ranger les numéros, éviter les doublons, dire ce qui est à vérifier.
+   La fenêtre et les étapes par appli restent dans suite.js ; ici : lire les fichiers, ranger les numéros, éviter les doublons.
    On écoute sur window (avant document) pour remplacer la lecture de suite.js sans modifier ce fichier.
    Tout est lu dans le téléphone : le fichier n'est envoyé nulle part. */
 (function () {
@@ -160,10 +160,10 @@
     lues.set(l, c); return l;
   };
 
-  /* ---- doublons et points à vérifier ---- */
+  /* ---- doublons ; « verif » ne s'affiche plus (Marie, 25/12), il sert à savoir pourquoi rien ne s'ajoute ---- */
   const prepare = (texte, existantes) => {
     const noms = new Map(), tels = new Set(), insta = new Set(), ajouts = [], verif = [];
-    let deja = 0;
+    let deja = 0, sansPrenom = 0;
     const connait = c => {
       const n = plat(nomCli(c)) || nomCli(c), t = cle(c.telephone);
       if (!noms.has(n)) noms.set(n, []);
@@ -175,7 +175,7 @@
     const L = texte.split(/\n+/).map(lisLigne).filter(Boolean);
     [...L.filter(c => c.telephone), ...L.filter(c => !c.telephone)].forEach(c => {
       const t = cle(c.telephone);
-      if (!c.prenom) { verif.push([c.telephone || "Une ligne sans nom", "pas de prénom, pas importé"]); return; }
+      if (!c.prenom) { sansPrenom++; verif.push([c.telephone || "Une ligne sans nom", "pas de prénom, pas importé"]); return; }
       if ((t && tels.has(t + "|" + plat(c.prenom))) || (c.instagram && insta.has(c.instagram))) { deja++; return; }
       const illisible = c.illisible, x = { ...c }; delete x.illisible;
       const n = plat(nomCli(x)) || nomCli(x), memes = noms.get(n);
@@ -192,16 +192,11 @@
       else if (!portable(t) && !/^(262|269|590|594|596|687|689)/.test(t)) verif.push([nomCli(x), "numéro à relire, SMS pas garanti"]);
       connait(x); ajouts.push(x);
     });
-    return { ajouts, verif, deja };
+    return { ajouts, verif, deja, sansPrenom };
   };
-  const liste = v => v.map(([qui, quoi]) => `<li><b>${esc(qui)}</b><span>${esc(quoi)}</span></li>`).join("");
 
   const st = document.createElement("style");
-  st.textContent = `.imp-bilan:empty{display:none}.imp-bilan{margin-top:10px;font-size:13px;line-height:1.4;color:var(--v-doux,#6B625C);text-align:left}
-.imp-bilan summary{cursor:pointer;padding:8px 0;color:var(--v-fonce,#1E1C1B)}
-.imp-liste{list-style:none;margin:0;padding:0;text-align:left}
-.imp-liste li{padding:9px 0;border-bottom:1px solid rgba(30,28,27,.08);font-size:14px;line-height:1.35;overflow-wrap:anywhere}
-.imp-liste b{display:block;font-weight:500}.imp-liste span{color:var(--v-doux,#6B625C);font-size:13px}`;
+  st.textContent = `.imp-bilan:empty{display:none}.imp-bilan{margin-top:10px;font-size:13px;line-height:1.4;color:var(--v-doux,#6B625C);text-align:left}`;
   document.head.appendChild(st);
 
   addEventListener("input", e => {
@@ -209,11 +204,10 @@
     const b = E.querySelector('[data-s5="pl-ok"]'); if (!b) return;
     let z = E.querySelector(".imp-bilan");
     if (!z) { z = document.createElement("div"); z.className = "imp-bilan"; z.setAttribute("aria-live", "polite"); b.before(z); }
-    const r = prepare(e.target.value, S.clientes), n = r.ajouts.length, ouvert = !!z.querySelector("details[open]");
+    const r = prepare(e.target.value, S.clientes), n = r.ajouts.length;
     b.disabled = !e.target.value.trim();
     b.textContent = n ? `Ajouter ${pluriel(n, "cliente")}` : "Ajouter";
-    z.innerHTML = (r.deja ? `<div>${r.deja} déjà dans ta liste ou en double</div>` : "")
-      + (r.verif.length ? `<details${ouvert ? " open" : ""}><summary>${r.verif.length} à vérifier · voir</summary><ul class="imp-liste">${liste(r.verif)}</ul></details>` : "");
+    z.innerHTML = r.deja ? `<div>${r.deja} déjà dans ta liste ou en double</div>` : "";
   });
 
   addEventListener("change", async e => {
@@ -274,28 +268,18 @@
         S.clientes = eues; oublie(); if (la()) ferme(); rendu(); if (window.__ppGuide) window.__ppGuide.maj();
         dit("Elles sont bien dans ta liste ✓"); return true;
       }
-      if (n) {
-        const { data, error } = await sb.from("clientes").insert(r.ajouts).select();   /* en un seul envoi : tout ou rien */
-        if (error) throw error;
-        oublie(); lues = new Map();
-        const vraies = eues.filter(c => !c.exemple);   /* les clientes d'exemple partent dès la première vraie */
-        S.clientes = vraies.concat(data || []).sort((x, y) => String(x.prenom || "").localeCompare(String(y.prenom || ""), "fr"));
-        /* très longue liste : le serveur n'en rend que 1 000 à la fois, on relit tout (raté = la liste viendra à la prochaine ouverture) */
-        if ((data || []).length !== n) try { S.clientes = await toutes(); } catch (x) { console.error(x); }
-      }
-      const titre = n ? `${pluriel(n, "fiche")} ajoutée${n > 1 ? "s" : ""}` : "Aucune fiche ajoutée", ouverte = la(), resume = ouverte && (r.verif.length || r.deja);
-      if (ouverte && !resume) ferme();
-      rendu();
-      if (resume) {
-        const sous = [r.deja && `${r.deja} déjà là ou en double`, r.verif.length && `${r.verif.length} à vérifier`].filter(Boolean).join(" · ");
-        /* 24/12, le vrai bug de Marie : la flèche ‹ de ce résumé ramenait à « Écrire mes clientes », vide et bloquée sur « Un instant… ».
-           Enregistrées = cette page est finie, le résumé la remplace (la croix ou « C'est noté »). Rien d'ajouté = ‹ la ramène à ses lignes, à corriger. */
-        if (n) { if (window.__rfOublie) window.__rfOublie(); } else { b.disabled = false; b.textContent = avant; }
-        ouvre(`<h3>${titre}</h3><div class="sous">${sous}</div><ul class="imp-liste">${liste(r.verif)}</ul><button class="btn" data-a="fermer" style="margin-top:14px">C’est noté</button>`);
-      }
-      if (window.__ppGuide) window.__ppGuide.maj();
-      dit(n ? titre + " ✓" : titre);
-      return !!n;
+      if (!n) return remet(r.sansPrenom ? "Il manque le prénom" : "Ces clientes sont déjà dans ta liste");   /* ses lignes restent, à corriger */
+      const { data, error } = await sb.from("clientes").insert(r.ajouts).select();   /* en un seul envoi : tout ou rien */
+      if (error) throw error;
+      oublie(); lues = new Map();
+      const vraies = eues.filter(c => !c.exemple);   /* les clientes d'exemple partent dès la première vraie */
+      S.clientes = vraies.concat(data || []).sort((x, y) => String(x.prenom || "").localeCompare(String(y.prenom || ""), "fr"));
+      /* très longue liste : le serveur n'en rend que 1 000 à la fois, on relit tout (raté = la liste viendra à la prochaine ouverture) */
+      if ((data || []).length !== n) try { S.clientes = await toutes(); } catch (x) { console.error(x); }
+      /* 25/12 (Marie : « mets pas le 3 fiches ajoutées et le 1 à vérifier ») : plus de résumé ni de petit mot, la page se ferme et ses clientes sont là */
+      if (la()) ferme();
+      rendu(); if (window.__ppGuide) window.__ppGuide.maj();
+      return true;
     } catch (x) { console.error(x); return remet("Oups, ça n’a pas marché. Réessaie."); }
     finally { ENVOI = false; }
   }
@@ -327,7 +311,10 @@ html body #E .im-l{display:grid;grid-template-columns:1fr 1fr 1.32fr;position:re
 html body #E .im-l+.im-l::before{content:"";position:absolute;left:14px;right:0;top:0;height:.5px;background:var(--n9-trait,rgba(31,43,64,.08));transform:scaleY(1)}
 html body #E .im-l input{all:unset;box-sizing:border-box;min-width:0;width:100%;height:50px;padding:0 10px 0 14px;font:400 16px/1.3 Jost,sans-serif;color:var(--n9-nuit,#1C2B4B);-webkit-text-fill-color:currentColor;background:transparent;transition:background .15s ease-out;cursor:text}
 html body #E .im-l input+input{box-shadow:inset .5px 0 0 var(--n9-trait,rgba(31,43,64,.08));padding-left:10px}
-html body #E .im-l input[data-k="t"]{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+/* 25/12 (Marie : « que ça s'écrive de manière espacée ») : 06 12 34 56 78 PENDANT qu'elle écrit. La case « number » (touche bleue) refuse les espaces :
+   c'est l'écriture qui décale les chiffres deux par deux (les chiffres de Jost ; outils/fabrique-police-numero.py), le numéro enregistré ne change pas */
+@font-face{font-family:'Loginail Numero';font-weight:400;font-display:block;src:url(data:font/woff2;base64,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) format('woff2')}
+html body #E .im-l input[data-k="t"]{font-family:'Loginail Numero',Jost,sans-serif;font-feature-settings:"calt" 1;letter-spacing:0}
 html body #E .im-l input[type="number"]{-webkit-appearance:none;-moz-appearance:textfield;appearance:textfield}
 html body #E .im-l input::-webkit-inner-spin-button,html body #E .im-l input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 html body #E .im-l input::placeholder{color:#A9B2C0;-webkit-text-fill-color:#A9B2C0;opacity:1}
@@ -369,16 +356,14 @@ html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 1
     const b = z.querySelector(".im-ok"), texte = texteM(), r = prepare(texte, S.clientes || []), n = r.ajouts.length;
     let bil = z.querySelector(".imp-bilan");
     if (!bil) { bil = document.createElement("div"); bil.className = "imp-bilan"; bil.setAttribute("aria-live", "polite"); b.after(bil); }
-    const ouvert = !!bil.querySelector("details[open]");
-    bil.innerHTML = (r.deja ? `<div>${r.deja} déjà dans ta liste ou en double</div>` : "")
-      + (r.verif.length ? `<details${ouvert ? " open" : ""}><summary>${r.verif.length} à vérifier · voir</summary><ul class="imp-liste">${liste(r.verif)}</ul></details>` : "");
+    bil.innerHTML = r.deja ? `<div>${r.deja} déjà dans ta liste ou en double</div>` : "";
     etatM(n, !!texte.trim());
   }
 
   /* le bouton compte les clientes, clavier ouvert ou fermé ; pendant l'envoi (« Un instant… »), on n'y touche pas */
   function etatM(n, ecrites) {
     const z = zoneM(), b = z.querySelector(".im-ok"), i = document.activeElement, l = i && i.closest && z.contains(i) && i.closest(".im-l");
-    z.classList.toggle("im-ecrit", !!l); caleM(!!l); if (l) montreM(i);   /* « à vérifier » seulement quand elle a fini d'écrire */
+    z.classList.toggle("im-ecrit", !!l); caleM(!!l); if (l) montreM(i);   /* « déjà dans ta liste » seulement quand elle a fini d'écrire */
     if (b.dataset.envoi) return;
     b.disabled = !ecrites;
     const mot = n ? `Ajouter ${pluriel(n, "cliente")}` : "Ajouter";
@@ -472,12 +457,7 @@ html body #E .im-main .im-ok{display:block;width:calc(100% - 32px);margin:14px 1
     const b = e.target.closest && e.target.closest(".fc .im-main .im-ok"); if (!b) return;
     e.stopPropagation(); e.preventDefault();
     if (b.disabled) return;
-    const i = document.activeElement, ecrit = i && i.closest && i.closest(".im-main .im-l");
-    if (ecrit) i.blur();
-    /* touché en pleine écriture avec un numéro pas fini ou un prénom oublié : le clavier se range et « à vérifier » le dit ; un 2e toucher ajoute */
-    const doute = lignesM().map(valeurs).some(r => !vide(r) && (!r.p || (r.t && !numero(r.t))));
-    if (ecrit && doute) { compteM(); const d = zoneM().querySelector(".imp-bilan details"); if (d) d.open = true; b.dataset.t = Date.now(); return; }
-    if (Date.now() - (b.dataset.t || 0) < 450) return;   /* deux touchers trop rapides n'ajoutent rien */
+    const i = document.activeElement; if (i && i.closest && i.closest(".im-main .im-l")) i.blur();
     if (ENVOI) return dit("Un instant, je les enregistre");   /* elle est sortie puis revenue pendant l'envoi */
     const z = zoneM(), texte = texteM(); garde(); z.classList.add("im-envoi"); b.dataset.envoi = "1";
     ajoute(texte, b, () => { try { localStorage.removeItem(MAIN); } catch (x) {} })

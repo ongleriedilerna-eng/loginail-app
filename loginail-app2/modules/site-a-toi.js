@@ -76,7 +76,7 @@
     let d = br; if (l.k === "moi") { const g = CL.etat().looks.find(x => "moi:" + x.id === l.cle); if (!g || !g.s) return ""; d = Object.assign({}, br, g.s); }
     if (DESS.every(k => !d[k])) return MO.html("nu", d, o);   /* 24/12 : pas encore de look : son site tout simple */
     const T = tableL(), n = Object.keys(T).find(x => DESS.every(k => (T[x][k] || "") === (d[k] || ""))); return n ? MO.html(n, d, { sans: !memeCh(d.stickers, T[n].stickers) }) : ""; };
-  const poseModele = (ou, l, br) => { const w = ou.clientWidth, h = w && !ou._html ? modele(l, br) : ""; if (!h || ou._mo === h) return; ou._mo = h; ou.querySelectorAll(":scope>.mo").forEach(x => x.remove()); ou.insertAdjacentHTML("beforeend", h);
+  const poseModele = (ou, l, br, glisse) => { const w = ou.clientWidth, h = w && !ou._html ? modele(l, br) : ""; if (!h || ou._mo === h) return; ou._mo = h; ou.querySelectorAll(":scope>.mo").forEach(x => x.remove()); ou.insertAdjacentHTML("beforeend", glisse ? h.replace(/<img /g, '<img decoding="async" ') : h);   /* glisse : la rangée bouge peut-être, une image qui s'ouvre ne doit pas la retenir */
     const m = ou.lastElementChild; m.style.setProperty("--mo-z", (w / 393).toFixed(4)); ou.classList.add("sv-la"); MO.regle(m); };
   /* la table des looks (pour reconnaître le sien) arrive juste après : on repasse une fois */
   const avecTable = fn => { if (avecTable.vu || !window.__lookTable) return; avecTable.vu = 1; window.__lookTable().then(fn).catch(() => {}); };
@@ -87,7 +87,7 @@
     const v = document.createElement("iframe"), vieux = [...ou.querySelectorAll(":scope>iframe,:scope>.mo")]; v.className = "sv-if"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.title = "Ton site"; v.setAttribute("sandbox", "allow-same-origin");
     v.style.transform = `scale(${(w / 393).toFixed(4)})`; if (L) v.style.height = L + "px";
     v.onload = () => { if (fond && !FOND[fond]) try { const t = v.contentDocument.querySelector(".f100 .tuile"), s = v.contentWindow.getComputedStyle(t); if (retiens(fond, { c: s.backgroundColor, g: /url\(/.test(s.backgroundImage) ? "" : s.backgroundImage })) redessine(); } catch (e) {}
-      sansCharms(v); v.classList.add("vu"); ou.classList.add("sv-la"); setTimeout(() => vieux.forEach(x => x.remove()), 320); };
+      v.classList.add("vu"); ou.classList.add("sv-la"); setTimeout(() => vieux.forEach(x => x.remove()), 320); };
     v.srcdoc = html; ou.appendChild(v); }
 
   /* ==================== Mon site ==================== */
@@ -97,13 +97,18 @@
     va(R, l) { if (!l) return; if (l.k !== "sur") return CL.apercu(l.o); const vo = R.parentNode.querySelector(".v-apercu .vf-voir"); if (vo) vo.click(); },
     repos(R) { habille(R); CL.planifie(); } }, O = O1;
   /* quelles images fabriquer d'abord : celles qu'elle a sous les yeux (choisir-look.js) */
-  window.__svRang = k => { const O = E.querySelector(".sv-attend-tous") ? OC : O1, i = O.looks.findIndex(l => l.cle === k), N = O.looks.length; if (i < 0) return 99; const d = Math.abs(i - O.ici); return Math.min(d, N - d); };
+  window.__svRang = k => { const O = O1, i = O.looks.findIndex(l => l.cle === k), N = O.looks.length; if (i < 0) return 99; const d = Math.abs(i - O.ici); return Math.min(d, N - d); };
   /* son site dans les cartes proches (3 de chaque côté) ; les autres rendent leur place (le téléphone ne doit pas s'essouffler) */
-  function habille(R, O = O1) { const C = [...R.querySelectorAll(".sf-c")], N = C.length;
+  /* 25/12 (vidéo de Marie, appli iPhone : elle fait glisser les looks vite → cartes vides, puis écran blanc, le logo, l'Accueil) : « Lequel te ressemble ? » était trop lourd, l'iPhone coupait la page.
+     Il y avait jusqu'à 9 cartes habillées, dont de vraies images de son site (une petite page chacune), ET son site entier, caché, qui les fabriquait. Ici, seulement les MODÈLES (looks-modeles.js :
+     sa photo, son nom, aux mêmes mesures), pour la carte de devant et 2 de chaque côté (on n'en voit jamais plus), et dès qu'une carte approche, sans attendre que la rangée s'arrête. */
+  function habilleCx(R, ici) { const C = R.querySelectorAll(".sf-c"), N = C.length;
+    C.forEach((c, i) => { const e = Math.abs(i - ici), d = Math.min(e, N - e); if (d <= 2) return poseModele(c, OC.looks[i], OC.br, true); if (c._mo) { c._mo = ""; c.classList.remove("sv-la"); c.querySelectorAll(".mo").forEach(x => x.remove()); } }); }
+  function habille(R) { const O = O1, C = [...R.querySelectorAll(".sf-c")], N = C.length;
     C.forEach((c, i) => { const d = Math.min(Math.abs(i - O.ici), N - Math.abs(i - O.ici)), l = O.looks[i]; if (!l) return;
       if (d > 4) { if (c._html || c._mo) { c._html = c._mo = ""; c.classList.remove("sv-la"); c.querySelectorAll("iframe,.mo").forEach(x => x.remove()); } return; }
-      if (d <= 3) { const v = CL.image(l.cle); if (v) pose(c, v, 0, l.fond); else poseModele(c, l, O === OC ? OC.br : CL.etat().d); } });
-    if (O === O1) avecTable(() => { const X = E.querySelector(O1.sel); if (X && O1.looks.length) habille(X); }); }
+      if (d <= 3) { const v = CL.image(l.cle); if (v) pose(c, v, 0, l.fond); else poseModele(c, l, CL.etat().d); } });
+    avecTable(() => { const X = E.querySelector(O1.sel); if (X && O1.looks.length) habille(X); }); }
 
   const cle = (L, nom) => JSON.stringify([nom, L.map(l => [l.cle, l.n, l.t.n || l.t.css || ""])]);
   const hero = () => { const L = cartes(), nom = nomSalon(CL.etat().d);
@@ -139,8 +144,8 @@
       <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b><button type="button" class="sv-acc-x" data-sv="acc-x" aria-label="Cacher">×</button>
       <div class="sv-acc-sc"><button type="button" class="sv-acc-im" data-po="site-creer" aria-label="Finir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button></div>
       <button type="button" class="sv-go" data-po="site-creer">Finir mon site</button></section>`; };
-  /* 24/12 (D502, Marie : « un peu putaclic, en mode elle veut trop cliquer ») : la carte cache sa story, « N'appuie pas. », puis « Ta story est prête » (ta-story.js), aux mêmes moments */
-  const carteAcc = () => { const co = enCours(), TS = window.__taStory; if (co) return (TS && TS.carte.cours()) || carteCours(co); if (TS) return TS.carte.brouillon(); const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d);
+  /* 24/12 (D502, Marie : « un peu putaclic, en mode elle veut trop cliquer ») : la carte cache sa story, « N'appuie pas. », puis « Ta story est prête » (ta-story.js), aux mêmes moments. 25/12 : seulement si son site est créé */
+  const carteAcc = () => { const co = enCours(), TS = window.__taStory; if (co) return carteCours(co); if (TS) return TS.carte.brouillon(); const e = CL.etat(), t = teinte(FOND[e.d.fond] || "", e.d.fond), nom = nomSalon(e.d);
     return `<section class="sv-acc${t.s ? " s" : ""} sv-attend-sur" data-cle="${esc(JSON.stringify([nom, e.d.fond || "", t.css || "", plus()]))}" aria-label="Ton site"><div class="sv-acc-f" aria-hidden="true">${image(t)}<i style="--voile:${t.v}"></i></div>
       <b class="sv-acc-h">Tes clientes ne le voient pas encore.</b><button type="button" class="sv-acc-x" data-sv="acc-x" aria-label="Cacher">×</button>
       <div class="sv-acc-sc"><button type="button" class="sv-acc-im" data-sv="monsite" aria-label="Voir ton site"><b class="sv-nom${t.s ? " s" : ""}">${esc(nom)}</b></button><span class="sv-acc-ch" aria-hidden="true"></span></div>
@@ -200,14 +205,12 @@
     "Sirène gothique", "Disco cerisier", "Princesse nacrée", "Piercings marine", "Cyber disco", "Gelée rose", "Léopard rose", "Tête dans les nuages", "Été au Brésil", "Tropical holo",
     "Damier rose", "Après-ski", "Léopard lilas", "Fleurs de verre", "Strass et damier", "Orchidée", "Perles et strass", "Rubis léopard", "Zèbre glacier", "Printemps", "Vichy bleu", "Cœurs chromés"];
   let avecCh = true;
-  const sansCharms = v => { try { const D = v.contentDocument, R = D.documentElement; if (!E.querySelector(".sv-cx") || !D.body) return; if (!D.getElementById("svSans")) { const s = D.createElement("style"); s.id = "svSans";
-      s.textContent = "html body .lgn-sticker{transition:opacity .22s ease,scale .3s cubic-bezier(.34,1.56,.64,1)!important}html.sans-ch body .lgn-sticker{opacity:0!important;scale:.7!important}"; D.head.appendChild(s); }
-    R.classList.toggle("sans-ch", !avecCh); } catch (e) {} };
   const OC = { sel: ".po-look>.sv-cx", looks: [], avance: false, sansBarre: true, ecart: .93, touche: false, ici: 0, deja: false, auto: 0, courant: null,
     devant(l, R) { R.querySelector(".sf-nom span").textContent = l.n; R.querySelector(".sv-go").textContent = "Je prends " + l.n; R.querySelector('[data-sv="cx-ch"]').disabled = !l.ch; },
-    va(R) { R.querySelector('[data-sv="cx-ok"]').click(); }, repos(R) { habille(R, OC); CL.planifie(); } };
-  /* o = { ecran (.po-look), br (son site, sans look), devant (le look qu'elle avait mis devant dans le défilé), retour, ferme, prend(nom, charms, couvre) } */
-  function prepare(br, devant) {   /* la liste des looks et celui de devant : connus dès la dernière étape de la création, pour fabriquer d'abord les images qu'elle verra en premier */
+    bouge: habilleCx,
+    va(R) { R.querySelector('[data-sv="cx-ok"]').click(); }, repos() { if (OC.note) OC.note(OC.looks[OC.ici].n); } };
+  /* o = { ecran (.po-look), br (son site, sans look), devant (le look qu'elle avait mis devant dans le défilé), retour, ferme, prend(nom, charms, couvre), note(nom) : la rangée s'est arrêtée sur ce look } */
+  function prepare(br, devant) {   /* la liste des looks et celui de devant */
     const fe = CL.feteIci(), noms = ORDRE.slice(); if (fe) { const k = noms.indexOf(fe.n); if (k >= 0) noms.splice(k, 1); noms.splice(4, 0, fe.n); }
     OC.looks = noms.map(n => { const t = teinte(n); return { cle: "pret:" + n, n, s: t.s, v: t.v, t, c: DF.charms(n), ch: n !== "Léopard rose" }; }); OC.br = br;
     OC.ici = Math.max(0, noms.indexOf(devant)); if (MO) MO.avance(["nu"]); }
@@ -217,9 +220,9 @@
      qui fabrique les images ; trop lourd, l'iPhone coupait la page et l'appli repartait de zéro. Maintenant on rend d'abord tout ce qu'elle ne voit pas : il reste la carte de devant et ses deux voisines. */
   const allege = R => { const N = OC.looks.length; R.querySelectorAll(".sf-c").forEach((c, i) => { const d = Math.abs(i - OC.ici); if (Math.min(d, N - d) > 1) { c._html = c._mo = ""; c.textContent = ""; } }); R.querySelectorAll(".sf-amb img").forEach(x => { if (x.style.visibility !== "visible") x.remove(); }); };
   function choix(o) {
-    prepare(o.br, o.devant); OC.deja = false; OC.touche = false; avecCh = true;
+    prepare(o.br, o.devant); OC.note = o.note; OC.deja = false; OC.touche = false; avecCh = true;
     const nom = nomSalon(o.br);
-    o.ecran.insertAdjacentHTML("beforeend", `<section class="sv sf sv-cx sv-attend-tous" aria-label="Choisis ton look"><div class="sf-amb" aria-hidden="true">${OC.looks.map(l => image(l.t)).join("")}<i class="sf-v1"></i><i class="sf-v2"></i></div>
+    o.ecran.insertAdjacentHTML("beforeend", `<section class="sv sf sv-cx" aria-label="Choisis ton look"><div class="sf-amb" aria-hidden="true">${OC.looks.map(l => image(l.t)).join("")}<i class="sf-v1"></i><i class="sf-v2"></i></div>
       <div class="sv-cxt"><button type="button" class="cr-r" data-sv="cx-retour" aria-label="Retour">‹</button><button type="button" class="cr-x" data-sv="cx-x" aria-label="Fermer">×</button></div>
       <h1 class="sv-h">Lequel te ressemble ?</h1><p class="sv-p">Fais glisser. Tu pourras tout changer après.</p>
       <div class="sd-scene sf-scene"><div class="sf-deck" role="group" aria-label="Ton site dans chaque look, à faire glisser">${OC.looks.map((l, i) => `<div class="sf-c" data-i="${i}">${image(l.t)}<b class="sv-nom${l.s ? " s" : ""}">${esc(nom)}</b></div>`).join("")}
@@ -227,21 +230,21 @@
       <div class="sv-bas"><button type="button" class="sv-charms" role="switch" aria-checked="true" data-sv="cx-ch">Charms<i aria-hidden="true"></i></button><button type="button" class="sv-go" data-sv="cx-ok">Je prends celui-là</button>
         <button type="button" class="sv-rien" data-sv="cx-zero">Partir de zéro</button></div></section>`);
     const R = o.ecran.querySelector(".sv-cx"); let pris = false;
-    DF.monte(OC); habille(R, OC); CL.planifie();
+    DF.monte(OC);
     R.addEventListener("click", async e => { const b = e.target.closest("[data-sv]"); if (!b) return; e.stopPropagation(); if (pris) return; const k = b.dataset.sv;
       if (k === "cx-retour") return o.retour(); if (k === "cx-x") return o.ferme();
-      if (k === "cx-ch") { avecCh = !avecCh; b.setAttribute("aria-checked", avecCh); R.classList.toggle("sv-ss", !avecCh); R.querySelectorAll(".sf-c iframe").forEach(sansCharms); return; }
+      if (k === "cx-ch") { avecCh = !avecCh; b.setAttribute("aria-checked", avecCh); R.classList.toggle("sv-ss", !avecCh); return; }
       /* 24/12 (Marie : « ça me met un écran petit et après l'écran grand, au lieu que ça fasse exactement comme sur un site déjà prêt ») : « Partir de zéro » = le même mouvement,
          avec son site SANS look (son image est fabriquée en premier, choisir-look.js) ; avant : le petit site d'attente au milieu, puis Personnaliser en grand */
       const zero = k === "cx-zero"; if (!zero && k !== "cx-ok") return; pris = true; const l = zero ? { cle: "sur", n: "" } : OC.looks[OC.ici], n = l.n, ch = zero || avecCh, haut = { h: Math.ceil(R.offsetHeight / (R.offsetWidth / 393)), sans: !avecCh };
-      const html = zero && CL.besoins().includes("sur") ? "" : CL.image(l.cle), mo = !html && (zero ? MO ? MO.html("nu", o.br, haut) : "" : modele(l, o.br, haut));
-      R.classList.remove("sv-attend-tous"); CL.arrete(); if (!html && !mo) return o.prend(n, ch, null); allege(R);
+      const mo = zero ? MO ? MO.html("nu", o.br, haut) : "" : modele(l, o.br, haut);
+      CL.arrete(); if (!mo) return o.prend(n, ch, null); allege(R);
       /* son site, à la vraie taille, posé exactement sur la carte ; il grandit et remplit l'écran. Personnaliser arrive dessous et prend la place, au même endroit */
       const c = R.querySelector(`.sf-c[data-i="${OC.ici}"]`), rR = R.getBoundingClientRect(), z = rR.width / R.offsetWidth || 1, r = c.getBoundingClientRect(), W = R.offsetWidth, H = R.offsetHeight, k0 = r.width / z / W;
-      const G = document.createElement("div"); G.className = "sv-grand" + (zero ? " sv-zero" : ""); if (zero) R.classList.add("sv-pzero"); const f = document.createElement("iframe"); f.tabIndex = -1; f.title = "Ton site"; f.setAttribute("aria-hidden", "true"); f.setAttribute("sandbox", "allow-same-origin");
-      f.style.cssText = `width:393px;height:${Math.ceil(H / (W / 393))}px;transform:scale(${(W / 393).toFixed(4)})`; if (html) G.appendChild(f); else { G.innerHTML = mo; G.firstElementChild.style.setProperty("--mo-z", (W / 393).toFixed(4)); } G.insertAdjacentHTML("beforeend", '<span class="sv-outils" role="status">Je prépare tes outils…</span>');
+      const G = document.createElement("div"); G.className = "sv-grand" + (zero ? " sv-zero" : ""); if (zero) R.classList.add("sv-pzero"); G.setAttribute("aria-hidden", "true");
+      G.innerHTML = mo; G.firstElementChild.style.setProperty("--mo-z", (W / 393).toFixed(4)); G.insertAdjacentHTML("beforeend", '<span class="sv-outils" role="status">Je prépare tes outils…</span>');
       const bas = Math.max(0, H - r.height / z / k0), depart = `translate(${((r.left - rR.left) / z).toFixed(1)}px,${((r.top - rR.top) / z).toFixed(1)}px) scale(${k0.toFixed(4)})`; G.style.transform = depart; G.style.clipPath = `inset(0 0 ${bas.toFixed(0)}px 0 round ${(W * .11).toFixed(0)}px)`;
-      if (html) { await new Promise(ok => { f.onload = ok; f.srcdoc = html; R.appendChild(G); setTimeout(ok, 1500); }); sansCharms(f); } else { R.appendChild(G); MO.regle(G.firstElementChild); } await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      R.appendChild(G); MO.regle(G.firstElementChild); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
       G.classList.add("sv-la"); R.classList.add("sv-parti"); G.offsetWidth; G.style.transform = "none"; G.style.clipPath = "inset(0 0 0 0 round 0px)"; setTimeout(() => G.classList.add("sv-attente"), 1500);
       /* son site couvre tout l'écran : les cartes et les fonds, dessous, s'en vont ; Personnaliser ne se charge qu'après (crPrend attend _pose) */
       R._pose = new Promise(ok => setTimeout(() => { R.querySelectorAll(".sf-amb,.sd-scene").forEach(x => x.remove()); setTimeout(ok, 60); }, 660));
@@ -260,9 +263,8 @@
     f.style.height = Math.ceil(Math.max(pont.offsetHeight, hc)) + "px"; f.style.pointerEvents = "none"; pont.classList.add("sv-pont"); pont.style.height = hc.toFixed(1) + "px"; pont.style.borderRadius = (W * .11).toFixed(1) + "px"; pont.style.setProperty("--bord", (3 / k).toFixed(1) + "px");
     M.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { M.classList.add("sv-la"); pont.classList.add("sv-la"); pont.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(4)})`; }));
     if (!doux.matches) { const r = document.createElement("i"); r.className = "sv-reflet"; pont.appendChild(r); }
-    /* l'image de son site dans « Mon site » et l'Accueil : celle du look qu'elle garde, déjà fabriquée pendant qu'elle choisissait (la vraie est refaite derrière).
-       Elle a changé de photo, ou elle a un style à elle : l'image d'avant ne ressort pas. */
-    if (o.image) o.image().then(k => { if (k === null) return; CL.surSite(k && CL.image(k) ? k : "", !(o.br.stickers || []).length); }).catch(() => {});
+    /* son site a changé dans Personnaliser : l'image d'avant ne ressort pas dans « Mon site » ni sur l'Accueil ; la vraie se fabrique derrière, le modèle de son look attend à sa place */
+    if (o.image) o.image().then(k => { if (k === null) return; CL.surSite(""); }).catch(() => {});
     let erreur = null; const range = o.range().catch(e => { erreur = e || 1; }); setTimeout(() => range.then(() => CL.planifie()), 1500);
     const choix = await new Promise(ok => M.addEventListener("click", e => { const b = e.target.closest("[data-sv]"); if (!b) return; e.stopPropagation(); ok(b.dataset.sv); }));
     const b = M.querySelector(`[data-sv="${choix}"]`); M.classList.add("sv-prend"); const at = setTimeout(() => { b.textContent = "Un instant…"; }, 250); await range; clearTimeout(at); E.classList.remove("sv-moment");
@@ -278,7 +280,7 @@
   const maj = () => { monteSi(); monteAcc(); };
   new MutationObserver(maj).observe(E, { childList: true, subtree: true });
   document.addEventListener("lgn-look-image", () => { const R = E.querySelector('.vue.on[data-p="si"]>.sv'); if (R) habille(R); monteAcc(); });
-  window.__siteMoi = { moment, choix, prepare, avance, lance };
+  window.__siteMoi = { moment, choix, avance, lance };
 
   /* ---------- les styles ---------- */
   const st = document.createElement("style");

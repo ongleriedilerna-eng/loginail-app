@@ -75,7 +75,7 @@
   /* ses couleurs, pour habiller le reste de l'aperçu pendant la création */
   const teintes = n => { if (!a(n)) return null; police(n); const l = L[n]; return { pol: fam(n), fond: D + l[0] + "-fond.webp", carte: l[3], texte: l[4], nom: l[5], btn: l[6], btnT: l[7] }; };
   /* à l'avance, sans se presser : ce qu'elle va voir (dans l'iPhone tout est déjà dans l'appli ; sur le site de l'appli, ça arrive d'internet) */
-  const vues = {}; let file = [], court = 0; const suite = () => { while (court < 3 && file.length) { const i = vues[file[0]] = new Image(); court++; i.onload = i.onerror = () => { court--; suite(); }; i.src = file.shift(); } };
+  const vues = {}; let file = [], court = 0; const suite = () => { while (court < 3 && file.length) { const i = new Image(), u = file[0]; vues[u] = i; court++; i.onload = i.onerror = () => { vues[u] = 1; court--; suite(); };   /* 25/12 : chargée, on la lâche (gardée ici, l'iPhone la garde ouverte en mémoire, 5 Mo chacune) */ i.src = file.shift(); } };
   const avance = noms => { noms.filter(a).forEach(n => { [D + L[n][0] + "-fond.webp", L[n][1] ? D + L[n][0] + "-charms.webp" : ""].forEach(u => { if (u && !(u in vues)) { vues[u] = 1; file.push(u); } }); }); suite(); noms.filter(a).forEach(police); };
   window.__modele = { a, html, regle, maj, teintes, avance, looks: () => Object.keys(L).filter(n => n !== "nu") };
 

@@ -42,12 +42,13 @@
 @media (prefers-reduced-motion:reduce){.c1-bulle.c1-entre,.c1-bulle.c1-part{animation:none}}`;
   document.head.appendChild(st);
 
-  /* l'Accueil est bien à l'écran, rien par-dessus */
-  const surAccueil = () => S.onglet === "acc" && !E.classList.contains("fe") && !document.querySelector(".vis");
+  /* l'Accueil est bien à l'écran, rien par-dessus. 25/12 (vidéo de Marie) : l'onglet peut encore dire « acc » pendant qu'elle crée son site ; la bulle se posait sur « Je prends… » : on regarde l'Accueil lui-même */
+  const surAccueil = () => S.onglet === "acc" && !!E.querySelector('.vue.on[data-p="acc"]') && !E.classList.contains("fe") && !document.querySelector(".vis");
   /* 22/12 (Marie : la carte « Mettre mon site en ligne » de l'Accueil) : la bulle ne se pose jamais sur ce bouton. Elle attend qu'il soit dégagé
      (elle a fait défiler l'Accueil, ou l'écran est assez haut). 84 = la hauteur de la bulle et ses marges. */
-  const gene = () => { const b = E.querySelector('.vue.on[data-p="acc"] .sv-acc .sv-go'), n = document.querySelector("nav.ong"); if (!b || !n) return false;
-    const k = (E.offsetHeight && E.getBoundingClientRect().height / E.offsetHeight) || 1, r = b.getBoundingClientRect(), bas = n.getBoundingClientRect().top; return r.height > 0 && r.bottom > bas - 84 * k && r.top < bas; };
+  const gene = () => { const n = document.querySelector("nav.ong"); if (!n) return false;
+    return [...E.querySelectorAll('.vue.on[data-p="acc"] :is(.sv-acc .sv-go,.tj-c button)')].some(b => sous(b, n)); };   /* 25/12 : ni sur « Préparer mes tarifs » */
+  const sous = (b, n) => { const k = (E.offsetHeight && E.getBoundingClientRect().height / E.offsetHeight) || 1, r = b.getBoundingClientRect(), bas = n.getBoundingClientRect().top; return r.height > 0 && r.bottom > bas - 84 * k && r.top < bas; };
 
   /* 23/12 (tour « plus intuitive », Marie : « ok ») : le premier jour, son Accueil lui proposait DEUX choses à la fois : la carte « Faire le tour » en haut
      et cette bulle en bas. Une seule : tant que la carte du tour est là (la-suite.js), la bulle attend. Tour fait ou carte fermée : elle arrive. */
@@ -71,7 +72,7 @@
   const suit = () => {
     if (!E.classList.contains("fe") && E.classList.contains("c1-coul")) { E.classList.remove("c1-coul"); if (actif && choisi()) return fini(); }
     if (!actif) return; if (surAccueil() && !gene() && !tourLa()) { if (!bulle) montre(); else place(); } else cache(surAccueil()); };
-  let arret = 0; const defile = () => { if (!actif || !E.querySelector(".sv-acc")) return; if (bulle && gene()) suit(); clearTimeout(arret); arret = setTimeout(suit, 160); };   /* elle s'efface tout de suite, et ne revient qu'une fois le défilement arrêté */
+  let arret = 0; const defile = () => { if (!actif || !E.querySelector(".sv-acc,.tj-c")) return; if (bulle && gene()) suit(); clearTimeout(arret); arret = setTimeout(suit, 160); };   /* elle s'efface tout de suite, et ne revient qu'une fois le défilement arrêté */
 
   if (typeof E !== "undefined" && E) {
     new MutationObserver(suit).observe(E, { childList: true, attributes: true, attributeFilter: ["class"] });

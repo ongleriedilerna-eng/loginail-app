@@ -133,6 +133,22 @@ ${lMois()}${lJours()}${ligne("max", "Clientes par jour", ' data-mr="max" role="b
     E.querySelectorAll(".mr-vm").forEach(x => x.textContent = resume());
     E.querySelectorAll(".mr-acc").forEach(x => x.remove());   /* l'Accueil se redessine au prochain passage */
   }
+  /* 25/12 (Marie : « j'ai ouvert des mois et ça a relancé Loginail avec le logo et ça m'a remise dans l'Accueil ») : si l'iPhone coupe la page pendant que cette fenêtre
+     est ouverte, l'appli s'y rouvre (même principe que la création du site, premiere-ouverture.js). Le petit mot est retiré dès qu'elle ferme la fenêtre ou quitte l'appli ;
+     recoupée dans les 2 minutes : l'Accueil, jamais de boucle. */
+  const KM = "loginail-mois-ouvert"; let repris = null, nRepris = 0, voile = null;
+  const noteOuvert = () => { try { const f = S.pret && S.user && !document.hidden && !window.SB_DEMO && E.classList.contains("fe") && E.querySelector(".feuille .mr-auto");
+    if (f) { if (!noteOuvert.la) localStorage.setItem(KM, JSON.stringify({ u: S.user.id, o: S.onglet, t: Date.now(), n: nRepris })); noteOuvert.la = true; }
+    else if (noteOuvert.la) { noteOuvert.la = false; localStorage.removeItem(KM); } } catch (e) {} };
+  new MutationObserver(noteOuvert).observe(E, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true });
+  document.addEventListener("visibilitychange", noteOuvert); addEventListener("pagehide", () => { try { localStorage.removeItem(KM); } catch (e) {} });
+  const leve = () => { const v = voile; voile = null; if (v) { v.style.opacity = 0; setTimeout(() => v.remove(), 260); } };
+  try { const o = JSON.parse(localStorage.getItem(KM) || "null"); localStorage.removeItem(KM);
+    if (o && o.u && Date.now() - o.t < 18e5 && !(o.n && Date.now() - o.t < 12e4)) { repris = o; nRepris = 1;
+      voile = document.createElement("div"); voile.setAttribute("role", "status"); voile.textContent = "Je rouvre tes mois…";
+      voile.style.cssText = "position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:#EEF2F7;color:#1C2B4B;font:500 17px Jost,sans-serif;transition:opacity .25s ease"; E.after(voile); setTimeout(leve, 10000); } } catch (e) {}
+  document.addEventListener("loginail-pret", () => { const o = repris; repris = null; if (!o) return;
+    try { if (S.user && o.u === S.user.id && S.site && !E.classList.contains("fe")) { S.onglet = o.o || "si"; rendu(); feuille(); } } catch (e) { console.error(e); } setTimeout(leve, 350); });
   const caché = k => { try { return +localStorage.getItem("loginail-mf-cache-" + k) > Date.now(); } catch (e) { return false; } };
 
   /* ---------- 4 · Accueil ---------- */

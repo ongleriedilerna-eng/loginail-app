@@ -9,6 +9,7 @@
    au rendez-vous d'avant ou à celui d'après. En bas : le jour et ses heures, puis « Un autre jour » et « Proposer à 9 h » (Messages, rien ne part tout seul).
    Toucher une autre heure libre déplace la case, même un autre jour ; glisser = une autre semaine ; écarter deux doigts = 3 jours en grand.
    ‹ ou Messages ouvert : retour à l'Accueil, à la même hauteur, et le Planning retrouve sa vue et son jour.
+   25/12 (Marie : « quand je glisse avec le pouce, ça descende et ça enlève le planning ») : tiré vers le bas, il redescend et l'Accueil revient.
    Les places (trous, délai de 14 jours, jours demandés) viennent d'attente-accueil.js : window.__attPlaces. */
 (function () {
   if (typeof E === "undefined" || !E) return;
@@ -98,7 +99,10 @@ ${AG} .av-g{position:relative}
   window.__ajDispo = haut => { const r = P && E.querySelector(":scope>.aj-r"); return r ? Math.max(180, Math.round(E.offsetHeight - haut - r.offsetHeight - 8)) : 0; };
   new MutationObserver(() => { const z = P && P.pret && grille(); if (!z || !z.dataset.cale || z.dataset.aj === z.dataset.cale) return; z.dataset.aj = z.dataset.cale; laCase(); }).observe(E, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-cale"] });
 
+  let G = null, T = null, avale = 0, refaire = false;   /* le doigt qui tire (plus bas) */
   const r0 = rendu; rendu = function () {
+    /* 25/12 : un rafraîchissement qui arrive pendant qu'elle tire attend la fin du geste, sinon le Planning serait remplacé sous son doigt */
+    if (P && S.onglet === "ag" && T && T.vif()) { refaire = true; return; }
     const v = r0.apply(this, arguments);
     if (P && P.pret) { if (S.onglet !== "ag") quitte(true); else place(); }
     return v; };
@@ -106,7 +110,7 @@ ${AG} .av-g{position:relative}
   /* 23/12 : elle redescend par le même chemin (sauf si on change d'onglet) */
   function quitte(seul) { if (!P) return; if (seul || !window.__oaPage || S.onglet !== "ag") { if (window.__oaPage) __oaPage.annule(); return sort(seul); } __oaPage.descend(() => sort()); }
   function sort(seul) {
-    if (!P) return; const R = P.retour; P = null; E.classList.remove("aj");
+    if (!P) return; const R = P.retour; P = null; refaire = false; E.classList.remove("aj");
     E.querySelectorAll(".aj-r,.aj-b,.aj-cl,.aj-ret").forEach(x => { if (!x.closest(".oa-copie")) x.remove(); });
     if (!seul) { S.onglet = "acc"; rendu(); }
     const remet = () => { const s = R.sc && defile(); if (s) s.scrollTop = R.y; };
@@ -134,7 +138,30 @@ ${AG} .av-g{position:relative}
     const m = e.m + ((y - rc.top) / k - e.y) / e.p, T = trous(j).find(([a, b]) => m >= a && m < b); if (!T) return non();
     choisit(j, Math.max(T[0], Math.min(Math.floor(m / 30) * 30, T[1] - duree())));
   }
+  /* 25/12 : TIRER VERS LE BAS POUR L'ENLEVER, de partout (le haut, la semaine, la barre du bas). Une semaine trop pleine qui défile : seulement
+     quand elle est tout en haut. De côté = l'autre semaine, deux doigts = 3 jours, comme avant. Le mouvement : __oaPage.tire (ouvertures-accueil.js). */
+  const enHaut = t => { for (let n = t; n && n !== E; n = n.parentElement) if (n.scrollTop > 0) return false; return true; };
+  const debut = (x, y, t) => { G = null; if (!P || !P.pret || !window.__oaPage || !t.closest || !t.closest('#E>.vue.on[data-p="ag"],#E>.aj-r')) return;
+    G = { x, y, t, on: false, h: [] }; if (T && T.vif()) { T.prend(); G.on = true; G.base = y - T.y(); } };   /* rattrapé en route */
+  const bouge = (x, y, e) => { if (!G) return; const dx = Math.abs(x - G.x), dy = y - G.y;
+    if (!G.on) { if (dx < 8 && Math.abs(dy) < 8) return;
+      if (dy <= dx || !P || !enHaut(G.t) || !(T = __oaPage.tire(() => sort(), () => { if (refaire) { refaire = false; rendu(); } }))) { G = null; return; }
+      G.on = true; G.base = y - T.y(); if (e.cancelable) e.preventDefault(); return; }   /* il part de là où est le doigt : pas de saut */
+    if (!T.vif()) { G = null; return; }
+    if (e.cancelable) e.preventDefault(); e.stopPropagation(); T.pose(y - G.base);
+    const t = performance.now(); G.h.push([t, y]); while (G.h.length > 2 && t - G.h[0][0] > 100) G.h.shift(); };
+  const lache = net => { const g = G; G = null; if (!g || !g.on || !T || !T.vif()) return; avale = Date.now();
+    const t = performance.now(), h = g.h.filter(p => t - p[0] < 100), a = h[0], b = h[h.length - 1];   /* doigt immobile avant de lâcher = pas d'élan */
+    T.lache(!net && h.length > 1 ? (b[1] - a[1]) / Math.max(1, b[0] - a[0]) * 1000 : 0); };
+  addEventListener("touchstart", e => { if (e.touches.length !== 1) return lache(true); debut(e.touches[0].clientX, e.touches[0].clientY, e.target); }, { capture: true, passive: true });
+  addEventListener("touchmove", e => { if (G && e.touches.length === 1) bouge(e.touches[0].clientX, e.touches[0].clientY, e); }, { capture: true, passive: false });
+  addEventListener("touchend", () => lache(), true); addEventListener("touchcancel", () => lache(true), true);
+  /* à la souris (ordinateur) */
+  addEventListener("mousedown", e => { if (!e.button) debut(e.clientX, e.clientY, e.target); }, true);
+  addEventListener("mousemove", e => { if (G && e.buttons) bouge(e.clientX, e.clientY, e); }, true); addEventListener("mouseup", () => lache(), true);
+
   addEventListener("click", e => {
+    if (Date.now() - avale < 400) { avale = 0; e.stopPropagation(); e.preventDefault(); return; }   /* elle vient de tirer : ça n'appuie sur rien */
     if (!P || !e.target.closest) return; const t = e.target, stop = () => { e.stopPropagation(); e.preventDefault(); };
     if (t.closest(".aj-ret")) { stop(); return quitte(); }
     const h = t.closest("[data-aj-m]"); if (h) { stop(); return choisit(P.j, +h.dataset.ajM); }

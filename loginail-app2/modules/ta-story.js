@@ -2,9 +2,10 @@
    si elle modifie, il est modifié […] ça va booster celles qui n'ont pas encore activé leur site ») : TA STORY =====
    L'IMAGE (1080 × 1920) : SON site dans un téléphone, sur SON fond, ses charms autour, « Mon nouveau site est en ligne ». Fabriquée dans le téléphone (0 €), refaite seulement si son site a changé.
      Son site = l'image figée de « Choisir mon look » (choisir-look.js), dessinée dans la toile ; le fond = celui des stories « Mes dispos » (dispos.js, window.__storyFond).
-   1) « Mon site » : un rond « Ta story », dans les 3 situations (pas de site : le look de devant ; brouillon et en ligne : le sien). Jamais dans l'Accueil (Marie : « je ne veux pas ici le rond »).
-   2) L'Accueil, pas de site ou brouillon : « N'appuie pas. » (Marie : « il faut que ce soit un peu putaclic, en mode elle veut trop cliquer »). La carte CACHE la story : le gros bouton s'enfonce,
-      ses charms sautent, la story sort. Une seule fois ; ensuite la petite carte, avec le vrai bouton. Mêmes moments qu'avant (site-a-toi.js en brouillon, la-suite.js sans site).
+   25/12 (Marie : « N'appuie pas, tu vas vouloir le même […] laisse tomber », « fais-le apparaître qu'à partir du moment où elle a déjà créé son site ») : PAS DE SITE = RIEN de tout ça, ni carte ni rond.
+   1) « Mon site » : un rond « Ta story », dès que son site est créé (brouillon et en ligne : le sien). Jamais dans l'Accueil (Marie : « je ne veux pas ici le rond »).
+   2) L'Accueil, site en brouillon : « N'appuie pas. » (Marie : « il faut que ce soit un peu putaclic, en mode elle veut trop cliquer »). La carte CACHE la story : le gros bouton s'enfonce,
+      ses charms sautent, la story sort. Une seule fois ; ensuite la petite carte, avec le vrai bouton. Mêmes moments qu'avant (site-a-toi.js).
    3) L'Accueil, le jour où son site passe en ligne : la story en petit, « Ta story est prête. », « Poster ma story » (à la place de la carte bordeaux, premiere-ouverture.js).
    POSTER : seulement si le site est EN LIGNE ; « Avant de partager » (avant-partage.js) passe d'abord ; son lien est copié, puis le menu Partager du téléphone.
    « Réduire les animations » : fondus, le bouton ne tremble pas, rien ne saute. Chargé AVANT site-a-toi.js n'est pas nécessaire : les autres modules l'appellent au moment de dessiner. */
@@ -160,7 +161,7 @@
     rate = 0; return (encours = attends(60).then(() => fabriqueMienne(html, cle)).catch(e => { console.warn("ta story", e); return mienne(); }).then(v => { encours = null; signale(); return v; }));
   }
 
-  /* ---------- l'exemple (pas encore de site) : le look de devant ; jamais postée ---------- */
+  /* ---------- l'exemple (pas encore de site) : le look de devant ; jamais postée. 25/12 : plus montré nulle part (Marie) ---------- */
   const EX = new Map();
   function exemple(n) {
     if (EX.has(n)) return EX.get(n);
@@ -223,17 +224,17 @@
   /* posé dans la page dès qu'elle s'affiche ; l'appli la redessine souvent, il revient au même endroit avant qu'on ne voie rien */
   const ROND = '<button type="button" class="ts-rond" data-ts="rond" aria-label="Voir ta story"><i><b></b></i>Ta story</button>';
   const ouRond = v => v.querySelector(":scope>.sv .sv-bas") || v.querySelector(".po.sf .po-bas") || (cas() === "ligne" ? v.querySelector(".v-apercu") : null);
-  function majRonds() { const v = E.querySelector('.vue.on[data-p="si"]'); if (!v || !DF() || (S.site && !SF())) return; const ou = ouRond(v); if (!ou) return; let r = v.querySelector(".ts-rond");
-    if (!r || r.parentNode !== ou) { if (r) r.remove(); ou.insertAdjacentHTML("beforeend", ROND); r = ou.lastElementChild; r.classList.add("ts-" + cas()); if (S.site) r.classList.add("sv-attend-sur"); }   /* sv-attend-sur : choisir-look.js ne fabrique l'image de son site que si l'écran l'attend */
-    if (cas() === "ligne") { const n = ou.querySelector(".v-nomsite"); if (n) { const t = Math.round((n.getBoundingClientRect().top - ou.getBoundingClientRect().top) / echelle() - 60) + "px"; if (r.style.top !== t) r.style.top = t; } }   /* en bas à droite de sa photo, juste au-dessus de son nom */
-    const p = prete(), im = cas() === "sans" ? new URL(imgLook(lookDevant()), document.baseURI).href : p ? p.rond : ""; r.classList.toggle("ts-prete", !!im);
-    if (im && r._im !== im) { const neuf = !!r._im; r._im = im; r.querySelector("b").style.backgroundImage = `url(${im})`; if (neuf && cas() !== "sans" && !doux.matches) r.animate([{ transform: "scale(1)" }, { transform: "scale(1.16)", offset: .4 }, { transform: "scale(1)" }], { duration: 520, easing: "cubic-bezier(.3,1.3,.5,1)" }); }
+  function majRonds() { const v = E.querySelector('.vue.on[data-p="si"]'); if (!v || !DF()) return; let r = v.querySelector(".ts-rond"); if (!S.site) { if (r) r.remove(); return; } if (!SF()) return; const ou = ouRond(v); if (!ou) return;
+    if (!r || r.parentNode !== ou) { if (r) r.remove(); ou.insertAdjacentHTML("beforeend", ROND); r = ou.lastElementChild; r.classList.add("ts-" + cas(), "sv-attend-sur"); }   /* sv-attend-sur : choisir-look.js ne fabrique l'image de son site que si l'écran l'attend */
+    if (cas() === "ligne") { const n = ou.querySelector(".v-nomsite"); if (n) { const g = document.createRange(); g.selectNodeContents(n); const l = g.getClientRects()[0], long = l && l.right > r.getBoundingClientRect().left - 6;   /* un nom long arrive sous le rond : il monte, « Ta story » ne touche plus le nom */ const t = Math.round((n.getBoundingClientRect().top - ou.getBoundingClientRect().top) / echelle() - (long ? 84 : 60)) + "px"; if (r.style.top !== t) r.style.top = t; } }   /* en bas à droite de sa photo, juste au-dessus de son nom */
+    const p = prete(), im = p ? p.rond : ""; r.classList.toggle("ts-prete", !!im);
+    if (im && r._im !== im) { const neuf = !!r._im; r._im = im; r.querySelector("b").style.backgroundImage = `url(${im})`; if (neuf && !doux.matches) r.animate([{ transform: "scale(1)" }, { transform: "scale(1.16)", offset: .4 }, { transform: "scale(1)" }], { duration: 520, easing: "cubic-bezier(.3,1.3,.5,1)" }); }
     bientot(); }
   /* la fabrication attend que l'écran soit posé (et que la rangée des looks soit arrêtée) */
-  let minut = 0; const bientot = () => { clearTimeout(minut); minut = setTimeout(() => { if (document.hidden) return; if (cas() === "sans") { if (S.onglet === "si" || E.querySelector(".ts-c")) exemple(lookDevant()).catch(() => {}); } else veutMienne(); }, cas() === "sans" ? 700 : 250); };
+  let minut = 0; const bientot = () => { clearTimeout(minut); minut = setTimeout(() => { if (!document.hidden && S.site) veutMienne(); }, 250); };
 
   /* ==================== 4 · les cartes de l'Accueil ==================== */
-  const PEUR = { s: "Tu vas vouloir le même.", b: "Tu vas vouloir le poster." };
+  const PEUR = { b: "Tu vas vouloir le poster." };
   const peinte = v => v ? ` style="--ts-clair:${v.clair};--ts-fonce:${v.fonce};--ts-nuit:${v.nuit};--ts-vif:${v.vif}"` : "";
   /* « N'appuie pas. » (croix = l'attribut du bouton qui range la carte, propre à chaque endroit) */
   const secret = (k, croix, plus) => `<section class="ts-c ts-secret${plus || ""}" data-ts-k="${k}" data-cle="ts|${k}|${esc(qui())}" aria-label="N’appuie pas"><div class="ts-f" aria-hidden="true"></div><div class="ts-ch3" aria-hidden="true"></div>
@@ -241,11 +242,8 @@
   /* la petite carte, avec le vrai bouton */
   const petite = (k, titre, sous, bouton, croix, plus) => `<section class="ts-c ts-petite${plus || ""}" data-ts-k="${k}" data-cle="tp|${k}|${esc(qui())}|${esc(bouton)}" aria-label="Ta story"><div class="ts-f" aria-hidden="true"></div><button type="button" class="ts-mini" data-ts="mini" aria-label="Voir ta story"></button>
       <div class="ts-d"><b class="ts-t">${titre}</b>${sous ? `<p>${sous}</p>` : ""}<button type="button" class="ts-b" data-ts="${k === "l" ? "poste" : "va"}">${bouton}</button></div><button type="button" class="ts-cx" ${croix} aria-label="Cacher">${CROIX}</button></section>`;
-  const carte = { /* site-a-toi.js : en brouillon (et création commencée : « N'appuie pas. » une fois, puis sa carte « Finir mon site ») */
+  const carte = { /* site-a-toi.js : en brouillon seulement */
     brouillon: () => vue("b") ? petite("b", "Ta story<br>est prête", "Il manque juste ton site en ligne.", "Mettre mon site en ligne", 'data-sv="acc-x"', " sv-acc sv-attend-sur") : secret("b", 'data-sv="acc-x"', " sv-acc sv-attend-sur"),
-    cours: () => vue("s") ? "" : secret("s", 'data-sv="acc-x"', " sv-acc"),
-    /* la-suite.js : pas de site */
-    sans: () => (vue("s") ? petite("s", "Et si c’était<br>ton site ?", "Ta story t’attend.", "Créer mon site", 'data-ls="ferme"') : secret("s", 'data-ls="ferme"')).replace("<section ", '<section data-ls-carte="site" '),
     /* premiere-ouverture.js : son site vient de passer en ligne. Une seule annonce (Marie, 24/12 : « il y a 2 trucs, ça fait trop ») : plus de « Ta story est prête. » dessous */
     ligne: () => petite("l", "Ton site<br>est en ligne", "", "Poster ma story", 'data-po="fete-x"', " sv-attend-sur") };
   function majCartes() { E.querySelectorAll(".vue.on .ts-c").forEach(c => { const v = prete(); if (!v) return bientot(); if (c._v === v) return; const neuf = !c._v; c._v = v;
