@@ -807,7 +807,7 @@
       nr.querySelector(".nr-bas").insertAdjacentHTML("beforeend", `<button type="button" class="nr-plusieurs" data-plusieurs${V.perso ? ' style="visibility:hidden" tabindex="-1" aria-hidden="true"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>En noter plusieurs d’un coup</button>`);
     const no = nr.querySelector(".nr-note"); if (no) { no.hidden = !V.note; no.textContent = V.note; }
     if (sc) sc.scrollTop = haut;
-    if (focus) { const i = nr.querySelector("#nr-cli"); if (i) { i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) {} } }
+    if (focus) { const i = nr.querySelector("#nr-cli"); if (i && vaMonter()) poseCurseur("nr-cli"); else if (i) { i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) {} } }
   }
   /* ---------- 16/12 (D318) : la carte de la prestation s'ouvre et se ferme SUR PLACE (sans tout redessiner : la liste se déplie sous le doigt) ---------- */
   const laCarte = () => fiche() && fiche().querySelector(".nr-carte");
@@ -1368,10 +1368,14 @@
      Même méthode que la feuille du compte (premiere-ouverture.js) : une case invisible, posée là où la vraie va arriver, ouvre le clavier PENDANT
      le toucher ; la fenêtre arrivée, le curseur passe dans la vraie case, avec les lettres déjà tapées. */
   let RELAIS = null;
-  function poseCurseur() {
-    const q = fiche() && fiche().querySelector("#nr-cli"), f = E.querySelector(".feuille"); if (!q || !f) return;
+  /* 25/12 (suite de la photo de Marie, le trait bleu plus bas que sa case) : la petite fenêtre va monter (cherche) → le trait passe par la case cachée,
+     quel que soit le chemin : la case touchée, « Cliente », « Perso », la cliente changée. */
+  const vaMonter = () => { const sc = E.querySelector(".feuille.nr-f.nr-court"); return !!(V && !V.cli && sc && (RT || !sc.classList.contains("nr-cherche"))); };
+  let ATTEND = false;   /* la case a été touchée, le trait attend la fin du toucher */
+  function poseCurseur(id = "nr-cli") {
+    const q = fiche() && fiche().querySelector("#" + id), f = E.querySelector(".feuille"); if (!q || !f) return;
     if (RELAIS) { RELAIS.remove(); RELAIS = null; }
-    if (reduit()) { q.focus({ preventScroll: true }); return; }
+    if (reduit()) { cherche(true); q.focus({ preventScroll: true }); const n = q.value.length; try { q.setSelectionRange(n, n); } catch (x) {} return; }
     cherche(true);   /* ouverte par une heure : elle prend sa grande taille tout de suite, comme quand la case est touchée */
     const r = q.getBoundingClientRect(), e = E.getBoundingClientRect(), z = (e.width / E.offsetWidth) || 1, px = q.cloneNode(false);
     px.removeAttribute("id"); px.removeAttribute("placeholder"); px.tabIndex = -1; px.value = "";
@@ -1385,11 +1389,11 @@
          tant qu'elle bouge ou que le pouce la tient, on attend, même si le téléphone rame (4 s au plus sans le pouce) */
       const y = f.getBoundingClientRect().top; fixe = y === y0 && Math.abs(enY(f)) < .5 ? fixe + 1 : 0; y0 = y;
       if (la && ouverte && (tenue() || (fixe < 3 && performance.now() - t0 < 4000))) { requestAnimationFrame(suit); return; }
-      RELAIS = null; const c = ouverte && fiche() && fiche().querySelector("#nr-cli");
+      RELAIS = null; const c = ouverte && fiche() && fiche().querySelector("#" + id);
       if (la && c) { if (px.value) { c.value += px.value; c.dispatchEvent(new Event("input", { bubbles: true })); }
         c.focus({ preventScroll: true }); const n = c.value.length; try { c.setSelectionRange(n, n); } catch (x) {} }
       else if (la) px.blur();   /* fermée ou cliente touchée en route : le clavier s'en va */
-      px.remove(); };
+      px.remove(); if (!la && ouverte && !enEcrit() && !String(V.cherche || "").trim()) cherche(false); };   /* clavier rangé en route : elle redevient petite */
     requestAnimationFrame(suit);
   }
 
@@ -1420,6 +1424,9 @@
       if (!V.cli) poseCurseur();
       return; }
     const nr = t.closest("#E .nr"); if (!nr || !V) return;
+    /* la case touchée (ou son petit dessin à gauche) : la fenêtre se range d'abord, le trait se pose ensuite, dans le même toucher (le clavier s'ouvre) */
+    const ca = t.closest(".nr-champ"), qi = ca && ca.querySelector("#nr-cli,#nr-quoi"), att = ATTEND; ATTEND = false;
+    if (qi && !t.closest("[data-nr]") && qi !== document.activeElement && (att || vaMonter())) { e.preventDefault(); poseCurseur(qi.id); return; }
     const b = t.closest("[data-nr]"); if (!b) return;
     stop(e); if (b.disabled) return;
     const a = b.dataset.nr, i = +b.dataset.i;
@@ -1430,8 +1437,8 @@
     if (a === "nouvelle") { const nom = V.cherche.trim(); if (!nom) return; fermeClavier(); V.cli = { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) }; V.cherche = ""; dessine(); remetVue(); ouvreSiRien(); return; }
     /* 12/12 : changer de cliente efface la prestation qui venait d'elle (« comme avant ») ; celle que la pro a choisie elle-même reste */
     if (a === "autre-cli") { if (!V.prestaFixe && V.cli && commeAvant() && bases().length > 1) { V.p = null; V.plus = []; } V.prestaOuverte = false; V.autres = false; V.q = ""; V.cli = null; V.cherche = ""; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(true); return; }
-    if (a === "mode-cli") { if (!V.perso) return; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(false, true); const q = nr.querySelector("#nr-cli"); if (q && q !== document.activeElement && b.closest(".nr-seg")) q.focus({ preventScroll: true }); return; }
-    if (a === "perso" || a === "mode-perso") { if (V.perso) return; V.perso = true; V.cli = null; V.cherche = ""; dessine(false, true); const q = nr.querySelector("#nr-quoi"); if (q && q !== document.activeElement) q.focus({ preventScroll: true }); return; }
+    if (a === "mode-cli") { if (!V.perso) return; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(false, true); const q = nr.querySelector("#nr-cli"); if (q && q !== document.activeElement && b.closest(".nr-seg")) vaMonter() ? poseCurseur("nr-cli") : q.focus({ preventScroll: true }); return; }
+    if (a === "perso" || a === "mode-perso") { if (V.perso) return; V.perso = true; V.cli = null; V.cherche = ""; dessine(false, true); const q = nr.querySelector("#nr-quoi"); if (q && q !== document.activeElement) vaMonter() ? poseCurseur("nr-quoi") : q.focus({ preventScroll: true }); return; }
     if (a === "pd") { const v = b.dataset.v; V.pd = /^\d+$/.test(v) ? +v : v; V.conflit = false; if (V.pd !== "jour") sortHeure(); dessine(); return; }
     if (a === "p1-d") { if (V.p1) { V.p1.d = i; dessine(); } return; }
     if (a === "p1-ok") { premiere(); return; }
@@ -1499,7 +1506,7 @@
      feuille-pouce.js la demande au lâcher, l'y amène avec son ressort, et appelle fini() une fois arrivée */
   window.__feuilleRepos = () => {
     const sc = E.querySelector(".feuille.nr-f.nr-court.nr-cherche");
-    if (!sc || !V || enEcrit() || String(V.cherche || "").trim()) return null;
+    if (!sc || !V || enEcrit() || RELAIS || String(V.cherche || "").trim()) return null;
     const bas = sc.querySelector(".nr-bas"), m = mesureR(sc, bas);
     return { d: m.d, part() { if (bas) { bas.style.transition = `transform .28s ${RAPIDE.easing}`; bas.style.transform = `translateY(${m.db}px)`; } },
       fini() { V && (V.rech = false); sc.classList.remove("nr-cherche"); if (RT) finRetrecit(); if (bas) bas.style.transform = bas.style.transition = ""; } };
@@ -1533,9 +1540,10 @@
     const d = sc.offsetHeight - h0;
     if (d > 4 && !reduit() && sc.animate) sc.animate([{ transform: `translateY(${d}px)` }, { transform: "translateY(0)" }], { duration: 280, easing: RAPIDE.easing });
   }
+  document.addEventListener("mousedown", e => { const t = e.target; ATTEND = !e.button && !!V && (t.id === "nr-cli" || t.id === "nr-quoi") && t !== document.activeElement && vaMonter(); if (ATTEND) e.preventDefault(); }, true);
   document.addEventListener("focusin", e => { if (V && e.target && (e.target.id === "nr-cli" || e.target.id === "nr-quoi")) cherche(true); });
   document.addEventListener("focusout", e => { if (!V || !e.target || (e.target.id !== "nr-cli" && e.target.id !== "nr-quoi")) return;
-    setTimeout(() => { if (V && !enEcrit() && !String(V.cherche || "").trim()) cherche(false); }, 300); });
+    setTimeout(() => { if (V && !enEcrit() && !RELAIS && !String(V.cherche || "").trim()) cherche(false); }, 300); });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "nr-p1-nom") { e.preventDefault(); const q = fiche() && fiche().querySelector("#nr-p1-prix"); if (q) q.focus(); return; }
     if (e.key === "Enter" && e.target && (e.target.id === "nr-p1-prix" || e.target.id === "nr-cli" || e.target.id === "nr-quoi" || e.target.id === "nr-cherche-p")) { e.preventDefault(); e.target.blur(); } });
   /* la feuille garde sa forme tant que la fiche est là ; fermée → on oublie tout */
