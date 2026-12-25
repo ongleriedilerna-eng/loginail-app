@@ -87,8 +87,11 @@
   window.__suivantFiche = () => "";
   window.__suivantPour = c => { try {
     const rdvs = tousRdv().filter(r => r.cliente_id === c.id), now = new Date().toISOString();
-    const proch = rdvs.filter(r => r.statut === "prevu" && r.fin >= now).sort((a, b) => a.debut.localeCompare(b.debut)); if (!proch.length) return null;
-    const BASE = proch[proch.length - 1], RY = rythme(rdvs), sem = RY.sem, d0 = new Date(BASE.debut), c1 = creneau(BASE, sem), jour = c1;
+    const proch = rdvs.filter(r => r.statut === "prevu" && r.fin >= now).sort((a, b) => a.debut.localeCompare(b.debut));
+    /* 25/12 (Marie : « il y avait comme d'habitude, 3 semaines […] je sais pas où est ce truc ») : la proposition n'apparaissait que si elle avait
+       déjà un rendez-vous prévu ; sans rien de prévu (c'est là qu'on en prend un), on compte depuis sa dernière visite, comme après « C'est fini » */
+    const BASE = proch.length ? proch[proch.length - 1] : rdvs.filter(r => r.statut !== "absente" && r.debut < now).sort((a, b) => a.debut.localeCompare(b.debut)).pop(); if (!BASE) return null;
+    const RY = rythme(rdvs), sem = RY.sem, d0 = new Date(BASE.debut), c1 = creneau(BASE, sem), jour = c1;
     if (!c1) return { vide: true, loin: true, attente: joursAttente(BASE) };   /* rien de libre en 6 mois : pas de proposition (avant : un jour fermé, sans heure) */
     const aMinuit = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), ecart = Math.round((aMinuit(jour) - aMinuit(d0)) / 864e5);   /* le VRAI écart, en jours */
     return { jour, heure: c1.getHours() * 60 + c1.getMinutes(), sem, ecart, loin: ecart > MAXI, attente: ecart > MAXI ? joursAttente(BASE) : [], habitude: RY.sur && Math.round(ecart / 7) === sem, titre: BASE.titre || "" };

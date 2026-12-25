@@ -144,27 +144,8 @@
   }
 
   /* ---------- envoyer à l'iPhone (seulement quand ça change) ---------- */
-  /* 19/12 (Marie : « pas de carte » sur son iPhone, version 131) : l'appli DIT ce qui s'est passé, une fois par jour et par cas,
-     dans le petit message du bas : allumée (« Julie M. est sur ton écran verrouillé »), coupée dans Réglages, ou refusée (et pourquoi).
-     Sans ce message pendant une cliente : l'appli n'a pas vu de cliente au salon. */
-  const dire = (cle, texte) => {
-    try {
-      const k = "pc-dit-" + cle, j = new Date().toDateString();
-      if (localStorage.getItem(k) === j) return;
-      localStorage.setItem(k, j);
-    } catch (e) {}
-    /* un peu après (l'écran d'ouverture est parti), et 5 s à l'écran pour avoir le temps de lire */
-    setTimeout(() => {
-      if (NON) return;   /* 23/12 : éteint entre-temps */
-      try {
-        dit(texte); const z = document.querySelector(".toast.on");
-        if (z) {   /* sur 2 lignes si besoin (le message habituel tient sur une ligne) */
-          const av = z.getAttribute("style") || ""; z.style.whiteSpace = "normal"; z.style.textAlign = "center"; z.style.lineHeight = "1.3";
-          clearTimeout(z._t); z._t = setTimeout(() => { z.classList.remove("on"); setTimeout(() => z.setAttribute("style", av), 400); }, 5000);
-        }
-      } catch (e) {}
-    }, 2500);
-  };
+  /* 25/12 (Marie, « Inès E. est sur ton écran verrouillé » par-dessus « Tes prestations » : « ça n'a rien à faire ici ») : la carte se met à jour toute
+     seule, SANS message dans l'appli, quel que soit l'écran ouvert. L'appli n'en parle que si elle touche elle-même le bouton (regle(), plus bas). */
   /* 23/12 (Marie : « ça m'a mis comme quoi la carte, je sais pas quoi, c'était verrouillé ») : la 154 a été fabriquée SANS la carte, et l'appli l'annonçait
      avec des mots techniques. Une panne ne s'affiche plus jamais à la prothésiste : seulement dans le journal. */
   const muet = t => { try { console.warn("Carte de l'écran verrouillé :", t); } catch (e) {} };
@@ -183,9 +164,8 @@
       if (e) {
         const r = await P.montrer({ json });
         const comment = String((r && r.comment) || "");
-        if (/sactiv/i.test(comment)) dire("coupee", "Pour voir ta cliente sur l'écran verrouillé : Réglages › Loginail › Activités en direct");
+        if (/sactiv/i.test(comment)) muet("coupée dans les réglages de l'iPhone");
         else if (r && r.montre === false) muet(comment || "refusée");
-        else { const q = [e.maintenant.gauche, e.maintenant.droite].find(x => x && !/^(Pause|Libre|Bloqué)$/.test(x.nom)); dire("ok", (q ? q.nom : "Ta journée") + " est sur ton écran verrouillé"); }
       } else await P.arreter();
       DERNIER = json;
     } catch (err) {

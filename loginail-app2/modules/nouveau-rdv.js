@@ -263,14 +263,37 @@
      (sa prestation ET ses petits plus), plus « la plus prise » ; et ça se dit : « Comme la dernière fois, le 21 nov. ».
      Sa dernière visite d'abord ; si son nom ne se retrouve plus dans les prestations (renommée, supprimée), celle d'avant (5 au plus) : alors « Comme le … ».
      Le nom est cherché dans le titre (« Remplissage + French »), sinon par le numéro de la prestation. */
+  /* 25/12 (Marie : « ses rendez-vous, c'est toujours pose américaine […] au lieu de faire choisir la prestation, que directement il y ait marqué
+     pose américaine ») : le nom était cherché à la lettre près. Une prestation renommée depuis (« Pose américaine » → « Pose américaine/ Gelx »)
+     n'était plus reconnue, et la fenêtre redemandait de choisir. Maintenant : le nom exact, puis le même nom sans accents, majuscules ni ponctuation,
+     puis celle qui a tous ses mots (ou l'inverse). Jamais une dépose pour une pose, une option pour une prestation, ni les pieds pour les mains ;
+     s'il y en a deux possibles, on ne devine pas : elle choisit. */
+  const motsNom = n => sansAcc(n).replace(/[^\p{L}\p{N}]+/gu, " ").replace(/\bgel x\b/g, "gelx").trim().split(" ").filter(Boolean);
+  function retrouve(nom, L) {
+    const n = String(nom || ""); let k = L.findIndex(p => String(p.nom) === n); if (k >= 0) return k;
+    const a = motsNom(n); if (!a.length) return null;
+    const l = LP(), genre = (x, plus) => [!!plus, !!(l && l.estDepose && l.estDepose({ nom: x })), /\bpieds?\b/.test(sansAcc(x))].join();
+    const g = genre(n, l && l.estPlusNom && l.estPlusNom(n)), C = L.map((p, i) => ({ i, m: motsNom(p.nom), g: genre(p.nom, estPlus(p)) })).filter(x => x.m.length && x.g === g);
+    const pareil = C.filter(x => x.m.join(" ") === a.join(" ")); if (pareil.length) return pareil[0].i;
+    const proche = C.filter(x => a.every(m => x.m.includes(m)) || x.m.every(m => a.includes(m)));
+    return proche.length === 1 ? proche[0].i : null;
+  }
+  /* un rendez-vous → sa prestation et ses options dans la liste d'aujourd'hui (b null : on ne la retrouve pas) */
+  function dansListe(r, L) {
+    const ms = morceaux(r.titre).map(m => retrouve(m.nom, L)).filter(k => k != null);
+    let b = ms.find(k => !estPlus(L[k]));
+    if (b == null && r.prestation_id != null) { let k = L.findIndex(p => p && p.id != null && p.id === r.prestation_id);
+      if (k < 0) { const v = (S.prestations || []).find(p => p.id === r.prestation_id), q = v ? retrouve(v.nom, L) : null; if (q != null) k = q; }
+      if (k >= 0 && !estPlus(L[k])) b = k; }
+    return { b: b == null ? null : b, plus: [...new Set(ms.filter(k => estPlus(L[k])))] };
+  }
+  window.__saPresta = (r, L) => r && L ? dansListe(r, L).b : null;   /* aussi pour « Sur mon planning » (ecrire-planning.js) */
   function habituelleDe(c) {
     if (!c || !c.id) return null;
-    const L = P(), idx = new Map(L.map((p, k) => [String(p.nom), k])), v = visites(c).slice(-5).reverse();
+    const L = P(), v = visites(c).slice(-5).reverse();
     for (let n = 0; n < v.length; n++) {
-      const r = v[n], ms = morceaux(r.titre).map(m => idx.get(m.nom)).filter(k => k != null);
-      let b = ms.find(k => !estPlus(L[k]));
-      if (b == null && r.prestation_id != null) { const k = L.findIndex(p => p && p.id != null && p.id === r.prestation_id); if (k >= 0 && !estPlus(L[k])) b = k; }
-      if (b != null) return { i: b, plus: [...new Set(ms.filter(k => estPlus(L[k])))], quand: new Date(r.debut), derniere: n === 0 };
+      const r = v[n], x = dansListe(r, L);
+      if (x.b != null) return { i: x.b, plus: x.plus, quand: new Date(r.debut), derniere: n === 0 };
     }
     /* 19/12 (Marie, story « Un rendez-vous en 3 gestes » : « sa prestation habituelle devrait déjà être remplie ») : pas encore venue
        (ex. son 1er rendez-vous pris sur le site) mais un rendez-vous prévu → c'est SA prestation (celle de son dernier rendez-vous prévu,
@@ -278,10 +301,8 @@
     const now = new Date(), pv = tousRdv().filter(r => r.cliente_id === c.id && r.statut === "prevu" && new Date(r.debut) >= now)
       .sort((a, b) => b.debut.localeCompare(a.debut));
     for (const r of pv) {
-      const ms = morceaux(r.titre).map(m => idx.get(m.nom)).filter(k => k != null);
-      let b = ms.find(k => !estPlus(L[k]));
-      if (b == null && r.prestation_id != null) { const k = L.findIndex(p => p && p.id != null && p.id === r.prestation_id); if (k >= 0 && !estPlus(L[k])) b = k; }
-      if (b != null) return { i: b, plus: [...new Set(ms.filter(k => estPlus(L[k])))], quand: new Date(r.debut), derniere: false, prevu: true };
+      const x = dansListe(r, L);
+      if (x.b != null) return { i: x.b, plus: x.plus, quand: new Date(r.debut), derniere: false, prevu: true };
     }
     return null;
   }
@@ -330,8 +351,7 @@
     /* la prestation donnée (Mes dispos : l'heure a été cherchée pour SA durée ; liste d'attente : celle qu'elle attend) reste, même quand on choisit la cliente ensuite */
     const k = trouvePresta(o.presta); if (k != null) { V.p = k; V.plus = []; V.prestaOuverte = false; V.prestaFixe = true; }
     /* 09/12 (« Le suivant » de la fiche cliente) : le titre exact de son rendez-vous (« Remplissage + French ») = sa prestation ET ses petits plus */
-    if (o.titre) { const L = P(), idx = new Map(L.map((p, n) => [String(p.nom), n])), ms = morceaux(o.titre).map(m => idx.get(m.nom)).filter(n => n != null);
-      const b = ms.find(n => !estPlus(L[n])); if (b != null) { V.p = b; V.plus = ms.filter(n => estPlus(L[n])); V.prestaOuverte = false; V.prestaFixe = true; } }
+    if (o.titre) { const x = dansListe({ titre: o.titre }, P()); if (x.b != null) { V.p = x.b; V.plus = x.plus; V.prestaOuverte = false; V.prestaFixe = true; } }
     if (o.jourChoisi) { const j = jourDe(o.jourChoisi); V.lundi = debutDe(j);
       if (libres(j, duree(), false, true)) V.jour = j; }   /* un jour passé : seulement sa semaine (11/12 : un jour fermé se choisit quand même) */
     if (o.heure != null && V.jour) { V.heure = o.heure; if (!heureOk()) V.heure = null; }   /* 09/12 : l'heure déjà choisie, seulement si elle est libre */
@@ -807,7 +827,7 @@
       nr.querySelector(".nr-bas").insertAdjacentHTML("beforeend", `<button type="button" class="nr-plusieurs" data-plusieurs${V.perso ? ' style="visibility:hidden" tabindex="-1" aria-hidden="true"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>En noter plusieurs d’un coup</button>`);
     const no = nr.querySelector(".nr-note"); if (no) { no.hidden = !V.note; no.textContent = V.note; }
     if (sc) sc.scrollTop = haut;
-    if (focus) { const i = nr.querySelector("#nr-cli"); if (i) { i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) {} } }
+    if (focus) { const i = nr.querySelector("#nr-cli"); if (i && vaMonter()) poseCurseur("nr-cli"); else if (i) { i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) {} } }
   }
   /* ---------- 16/12 (D318) : la carte de la prestation s'ouvre et se ferme SUR PLACE (sans tout redessiner : la liste se déplie sous le doigt) ---------- */
   const laCarte = () => fiche() && fiche().querySelector(".nr-carte");
@@ -1368,10 +1388,14 @@
      Même méthode que la feuille du compte (premiere-ouverture.js) : une case invisible, posée là où la vraie va arriver, ouvre le clavier PENDANT
      le toucher ; la fenêtre arrivée, le curseur passe dans la vraie case, avec les lettres déjà tapées. */
   let RELAIS = null;
-  function poseCurseur() {
-    const q = fiche() && fiche().querySelector("#nr-cli"), f = E.querySelector(".feuille"); if (!q || !f) return;
+  /* 25/12 (suite de la photo de Marie, le trait bleu plus bas que sa case) : la petite fenêtre va monter (cherche) → le trait passe par la case cachée,
+     quel que soit le chemin : la case touchée, « Cliente », « Perso », la cliente changée. */
+  const vaMonter = () => { const sc = E.querySelector(".feuille.nr-f.nr-court"); return !!(V && !V.cli && sc && (RT || !sc.classList.contains("nr-cherche"))); };
+  let ATTEND = false;   /* la case a été touchée, le trait attend la fin du toucher */
+  function poseCurseur(id = "nr-cli") {
+    const q = fiche() && fiche().querySelector("#" + id), f = E.querySelector(".feuille"); if (!q || !f) return;
     if (RELAIS) { RELAIS.remove(); RELAIS = null; }
-    if (reduit()) { q.focus({ preventScroll: true }); return; }
+    if (reduit()) { cherche(true); q.focus({ preventScroll: true }); const n = q.value.length; try { q.setSelectionRange(n, n); } catch (x) {} return; }
     cherche(true);   /* ouverte par une heure : elle prend sa grande taille tout de suite, comme quand la case est touchée */
     const r = q.getBoundingClientRect(), e = E.getBoundingClientRect(), z = (e.width / E.offsetWidth) || 1, px = q.cloneNode(false);
     px.removeAttribute("id"); px.removeAttribute("placeholder"); px.tabIndex = -1; px.value = "";
@@ -1385,11 +1409,11 @@
          tant qu'elle bouge ou que le pouce la tient, on attend, même si le téléphone rame (4 s au plus sans le pouce) */
       const y = f.getBoundingClientRect().top; fixe = y === y0 && Math.abs(enY(f)) < .5 ? fixe + 1 : 0; y0 = y;
       if (la && ouverte && (tenue() || (fixe < 3 && performance.now() - t0 < 4000))) { requestAnimationFrame(suit); return; }
-      RELAIS = null; const c = ouverte && fiche() && fiche().querySelector("#nr-cli");
+      RELAIS = null; const c = ouverte && fiche() && fiche().querySelector("#" + id);
       if (la && c) { if (px.value) { c.value += px.value; c.dispatchEvent(new Event("input", { bubbles: true })); }
         c.focus({ preventScroll: true }); const n = c.value.length; try { c.setSelectionRange(n, n); } catch (x) {} }
       else if (la) px.blur();   /* fermée ou cliente touchée en route : le clavier s'en va */
-      px.remove(); };
+      px.remove(); if (!la && ouverte && !enEcrit() && !String(V.cherche || "").trim()) cherche(false); };   /* clavier rangé en route : elle redevient petite */
     requestAnimationFrame(suit);
   }
 
@@ -1420,6 +1444,9 @@
       if (!V.cli) poseCurseur();
       return; }
     const nr = t.closest("#E .nr"); if (!nr || !V) return;
+    /* la case touchée (ou son petit dessin à gauche) : la fenêtre se range d'abord, le trait se pose ensuite, dans le même toucher (le clavier s'ouvre) */
+    const ca = t.closest(".nr-champ"), qi = ca && ca.querySelector("#nr-cli,#nr-quoi"), att = ATTEND; ATTEND = false;
+    if (qi && !t.closest("[data-nr]") && qi !== document.activeElement && (att || vaMonter())) { e.preventDefault(); poseCurseur(qi.id); return; }
     const b = t.closest("[data-nr]"); if (!b) return;
     stop(e); if (b.disabled) return;
     const a = b.dataset.nr, i = +b.dataset.i;
@@ -1430,8 +1457,8 @@
     if (a === "nouvelle") { const nom = V.cherche.trim(); if (!nom) return; fermeClavier(); V.cli = { neuve: true, nom: nom.charAt(0).toUpperCase() + nom.slice(1) }; V.cherche = ""; dessine(); remetVue(); ouvreSiRien(); return; }
     /* 12/12 : changer de cliente efface la prestation qui venait d'elle (« comme avant ») ; celle que la pro a choisie elle-même reste */
     if (a === "autre-cli") { if (!V.prestaFixe && V.cli && commeAvant() && bases().length > 1) { V.p = null; V.plus = []; } V.prestaOuverte = false; V.autres = false; V.q = ""; V.cli = null; V.cherche = ""; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(true); return; }
-    if (a === "mode-cli") { if (!V.perso) return; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(false, true); const q = nr.querySelector("#nr-cli"); if (q && q !== document.activeElement && b.closest(".nr-seg")) q.focus({ preventScroll: true }); return; }
-    if (a === "perso" || a === "mode-perso") { if (V.perso) return; V.perso = true; V.cli = null; V.cherche = ""; dessine(false, true); const q = nr.querySelector("#nr-quoi"); if (q && q !== document.activeElement) q.focus({ preventScroll: true }); return; }
+    if (a === "mode-cli") { if (!V.perso) return; V.perso = false; V.pd = null; V.conflit = false; sortHeure(); dessine(false, true); const q = nr.querySelector("#nr-cli"); if (q && q !== document.activeElement && b.closest(".nr-seg")) vaMonter() ? poseCurseur("nr-cli") : q.focus({ preventScroll: true }); return; }
+    if (a === "perso" || a === "mode-perso") { if (V.perso) return; V.perso = true; V.cli = null; V.cherche = ""; dessine(false, true); const q = nr.querySelector("#nr-quoi"); if (q && q !== document.activeElement) vaMonter() ? poseCurseur("nr-quoi") : q.focus({ preventScroll: true }); return; }
     if (a === "pd") { const v = b.dataset.v; V.pd = /^\d+$/.test(v) ? +v : v; V.conflit = false; if (V.pd !== "jour") sortHeure(); dessine(); return; }
     if (a === "p1-d") { if (V.p1) { V.p1.d = i; dessine(); } return; }
     if (a === "p1-ok") { premiere(); return; }
@@ -1499,7 +1526,7 @@
      feuille-pouce.js la demande au lâcher, l'y amène avec son ressort, et appelle fini() une fois arrivée */
   window.__feuilleRepos = () => {
     const sc = E.querySelector(".feuille.nr-f.nr-court.nr-cherche");
-    if (!sc || !V || enEcrit() || String(V.cherche || "").trim()) return null;
+    if (!sc || !V || enEcrit() || RELAIS || String(V.cherche || "").trim()) return null;
     const bas = sc.querySelector(".nr-bas"), m = mesureR(sc, bas);
     return { d: m.d, part() { if (bas) { bas.style.transition = `transform .28s ${RAPIDE.easing}`; bas.style.transform = `translateY(${m.db}px)`; } },
       fini() { V && (V.rech = false); sc.classList.remove("nr-cherche"); if (RT) finRetrecit(); if (bas) bas.style.transform = bas.style.transition = ""; } };
@@ -1533,9 +1560,10 @@
     const d = sc.offsetHeight - h0;
     if (d > 4 && !reduit() && sc.animate) sc.animate([{ transform: `translateY(${d}px)` }, { transform: "translateY(0)" }], { duration: 280, easing: RAPIDE.easing });
   }
+  document.addEventListener("mousedown", e => { const t = e.target; ATTEND = !e.button && !!V && (t.id === "nr-cli" || t.id === "nr-quoi") && t !== document.activeElement && vaMonter(); if (ATTEND) e.preventDefault(); }, true);
   document.addEventListener("focusin", e => { if (V && e.target && (e.target.id === "nr-cli" || e.target.id === "nr-quoi")) cherche(true); });
   document.addEventListener("focusout", e => { if (!V || !e.target || (e.target.id !== "nr-cli" && e.target.id !== "nr-quoi")) return;
-    setTimeout(() => { if (V && !enEcrit() && !String(V.cherche || "").trim()) cherche(false); }, 300); });
+    setTimeout(() => { if (V && !enEcrit() && !RELAIS && !String(V.cherche || "").trim()) cherche(false); }, 300); });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "nr-p1-nom") { e.preventDefault(); const q = fiche() && fiche().querySelector("#nr-p1-prix"); if (q) q.focus(); return; }
     if (e.key === "Enter" && e.target && (e.target.id === "nr-p1-prix" || e.target.id === "nr-cli" || e.target.id === "nr-quoi" || e.target.id === "nr-cherche-p")) { e.preventDefault(); e.target.blur(); } });
   /* la feuille garde sa forme tant que la fiche est là ; fermée → on oublie tout */

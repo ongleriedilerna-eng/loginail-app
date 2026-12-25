@@ -383,6 +383,10 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     box.hidden = !r.length; box.querySelector(".ps-t").hidden = !!q.trim();
     box.querySelector(".ps-l").innerHTML = r.map(x => `<button type="button" data-ppg="pr-sug" data-n="${esc(x.nom)}" aria-label="${esc(x.nom)}">${x.html}</button>`).join("");
   }
+  /* 25/12 (Marie, photo de son iPhone : le trait bleu clignotait bien plus bas que « La tienne ») : la case ne remontait qu'une fois touchée (focusin),
+     et l'iPhone avait déjà dessiné son trait là où elle était avant. Maintenant tout se range D'ABORD, le trait se pose ENSUITE, dans le même toucher (le clavier s'ouvre). */
+  const vaBouger = inp => { const pp = inp.closest(".ppf-pp"); return !!pp && (!pp.classList.contains("ecrit") || pp.classList.contains("prix")); };
+  function ecritIci(inp) { sugPr(inp); inp.focus({ preventScroll: true }); }
   function finSugPr(inp) { setTimeout(() => { if (!inp.isConnected) return; const pp = inp.closest(".ppf-pp"), a = document.activeElement; if (!pp || !pp.classList.contains("ecrit") || a === inp && (!inp.classList.contains("ppf-px") || pp.classList.contains("prix"))) return;
       if (a && pp.contains(a) && (a.classList.contains("ppf-nv") || pp.classList.contains("prix") && a.closest(".ppf-l.ici"))) return;   /* du nom au prix, du prix à la durée ou à la prestation d'après */
       const box = pp.querySelector(".ppf-sug"), fe = pp.closest(".ppf"), l = pp.querySelector(".ppf-l.ici"), vu = pp.classList.contains("prix");
@@ -461,7 +465,7 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
     if (dites && dites.length) poseDites(dites, new Set((typeof prestasDispo === "function" ? prestasDispo() : []).map(p => platP(p.nom))));
     listePr();
   }
-  function ajoutePr(f) { const i = (f && f.querySelector && f.querySelector("input")) || E.querySelector(".fc .ppf-nv"), n = ((i && i.value) || "").trim(); if (!n) { i && i.focus(); return; }
+  function ajoutePr(f) { const i = (f && f.querySelector && f.querySelector("input")) || E.querySelector(".fc .ppf-nv"), n = ((i && i.value) || "").trim(); if (!n) { i && ecritIci(i); return; }
     const nom = n[0].toUpperCase() + n.slice(1), opt = f && f.dataset ? !!f.dataset.opt : estOpt(nom);   /* écrite côté Options = une option ; elle arrive en bas de son côté, cochée, le curseur dans son prix */
     const k = opt ? PRL.length : PRL.findIndex(x => x.opt); const at = k < 0 ? PRL.length : k;
     PRL.splice(at, 0, { n: nom, px: "", d: opt ? 10 : 60, on: true, perso: true, opt }); posePr(at); }
@@ -590,8 +594,10 @@ html body #E .ppr-neuve{animation:ppgentre .22s cubic-bezier(.32,.72,0,1) both}
   const DANS = t => t.closest && (t.closest(".ppg") || t.closest(".fc .ppf-aj,.fc .ppf-l,.fc [data-ppg],.fc .ppr-sug"));
   /* un bouton touché pendant qu'on écrit : le clavier reste, et le toucher n'est pas perdu (iPhone) */
   document.addEventListener("mousedown", e => { const t = e.target; if (t.closest && t.closest('.fc .ppr-sug button,.fc .ppf-sug button,.fc [data-ppg="rdv-ok"],.fc [data-ppg="pr-ok"],.fc [data-ppg="pr-plus"],.fc button.ppf-du,.fc .ppf-dus button') && document.activeElement && document.activeElement.tagName === "INPUT") e.preventDefault(); }, true);
+  document.addEventListener("mousedown", e => { const t = e.target; if (!e.button && t.matches && t.matches(".fc .ppf-nv") && vaBouger(t)) e.preventDefault(); }, true);   /* la case va remonter : le trait attend le toucher (juste dessous) */
   addEventListener("click", e => {
     const t = e.target; if (!DANS(t)) return;
+    if (t.matches(".fc .ppf-nv")) { if (vaBouger(t)) ecritIci(t); return; }
     const s = t.closest(".ppr-sug button");
     if (s) { e.stopPropagation(); const S2 = s.closest(".ppr-sug"), l = S2.previousElementSibling, inp = l && l.querySelector(`[data-ppr="${S2.dataset.k}"]`); if (inp) rempli(inp, s.dataset.pps, s.dataset.ppid); return; }
     const r = t.closest(".fc .ppf-l");
