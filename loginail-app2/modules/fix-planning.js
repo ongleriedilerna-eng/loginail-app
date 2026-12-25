@@ -241,8 +241,8 @@ ${AG} .k.v9-jour .x-et[data-e="ouvert"]{color:#5B6B85!important}
 ${AG} .k.v9-jour .x-et:active{transform:scale(.92);opacity:.7}
 @media (prefers-reduced-motion:reduce){${AG} .k.v9-jour .x-et{transition:opacity .12s ease}${AG} .k.v9-jour .x-et:active{transform:none}}
 ${AG} .k.v9-jf b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html body #E#E .v-pause:not(.v-pause-t),html body #E#E .v-pause.ps-gl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--v-acc,#2F4C7A) 14%,#fff) 0 7px,color-mix(in srgb,var(--v-acc,#2F4C7A) 28%,#fff) 7px 14px)!important}
-html body #E#E .av-pz,html body #E#E .av-pz.pz-tenu{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--v-acc,#2F4C7A) 14%,#fff) 0 5px,color-mix(in srgb,var(--v-acc,#2F4C7A) 30%,#fff) 5px 10px)!important}`;
+html body #E#E .v-pause:not(.v-pause-t),html body #E#E .v-pause.ps-gl{background:repeating-linear-gradient(135deg,var(--rvc-r1,color-mix(in srgb,var(--v-acc,#2F4C7A) 14%,#fff)) 0 7px,var(--rvc-r2,color-mix(in srgb,var(--v-acc,#2F4C7A) 28%,#fff)) 7px 14px)!important}
+html body #E#E .av-pz,html body #E#E .av-pz.pz-tenu{background:repeating-linear-gradient(135deg,var(--rvc-r1,color-mix(in srgb,var(--v-acc,#2F4C7A) 14%,#fff)) 0 7px,var(--rvc-r2,color-mix(in srgb,var(--v-acc,#2F4C7A) 30%,#fff)) 7px 14px)!important}`;
     document.head.appendChild(s); }
 
   /* ---------- après chaque dessin ---------- */

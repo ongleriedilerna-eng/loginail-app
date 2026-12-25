@@ -55,14 +55,14 @@
     for (let m = A; m <= B; m += 30) g += `<div class="mjb-c${m % 60 ? "" : " plein"}"${m < B ? ` data-mjb="vide" data-m="${m}"` : ""} style="top:${y(m)}px">${m % 60 ? "" : `<i>${m >= 1440 ? "24" : m / 60} h</i>`}</div>`;
     pauses.forEach(([u, v]) => { g += `<div class="mjb-pz" style="top:${y(u)}px;height:${((v - u) * K - 1).toFixed(1)}px">Pause</div>`; });
     L.forEach(x => {
-      const r = x.r, perso = !r.cliente_id, passe = j < jour0 || (auj && x.b <= mn0), haut = Math.max(20, (x.b - x.a) * K);
+      const r = x.r, perso = !r.cliente_id, la = auj && !perso && !/^(fini|absente|annule)$/.test(r.statut), passe = j < jour0 || (auj && x.b <= mn0), haut = Math.max(20, (x.b - x.a) * K);
       const c = essaie(() => window.__couleursPresta.pour(r), ""), nom = nomRdv(r), quoi = perso ? "" : titreRdv(r), une = perso || haut < 34;   /* court : une seule ligne, comme en Jour */
       /* 24/12 (Marie : « semi-renforcé, c'est coupé », Emmy le 10 mars à midi) : 3 lignes demandent 49 points, une heure n'en fait que 40 : le bas du nom et de la
          prestation était mangé. De 50 à 70 min : l'heure et le nom sur la 1re ligne, la prestation dessous, en entier. */
       const deux = !une && haut < 49.5;
-      const cl = (perso ? " perso" : "") + (passe ? " passe" : "") + (une ? " une" : deux ? " deux" : "") + (suivante && suivante.id === r.id ? " suiv" : "");
+      const cl = (perso ? " perso" : "") + (passe ? " passe" : "") + (une ? " une" : deux ? " deux" : "") + (suivante && suivante.id === r.id ? " suiv" : "") + (la && x.a <= mn0 && x.b > mn0 ? " ici" : "");   /* « ici » : au salon en ce moment (D531) */
       const place = x.n > 1 ? `left:calc(70px + (100% - 70px) * ${(x.col / x.n).toFixed(4)});width:calc((100% - 70px) / ${x.n} - 2px);` : "";
-      g += `<button type="button" class="mjb-r${cl}" data-rdv="${esc(r.id)}" style="top:${y(x.a)}px;height:${haut.toFixed(1)}px;${place}${c ? `--mjb-c:${c}` : ""}" aria-label="${esc(`${nom}, ${hF(x.a)} à ${hF(x.b)}${quoi ? ", " + quoi : ""}${r.source === "en_ligne" ? ", réservé en ligne" : ""}`)}">`
+      g += `<button type="button" class="mjb-r${cl}" data-rdv="${esc(r.id)}" style="top:${y(x.a)}px;height:${haut.toFixed(1)}px;${place}${c ? `--mjb-c:${c};--mjb-p:${essaie(() => window.__couleursPresta.plein(c), "")}` : ""}"${auj ? ` data-u="${x.a}" data-v="${x.b}"${la ? " data-la" : ""}` : ""} aria-label="${esc(`${nom}, ${hF(x.a)} à ${hF(x.b)}${quoi ? ", " + quoi : ""}${r.source === "en_ligne" ? ", réservé en ligne" : ""}`)}">`
         + `${perso ? CAD : ""}<span class="mjb-h">${r.source === "en_ligne" ? GLOBE : ""}${hF(x.a)}</span><b>${esc(nom)}${essaie(() => window.__duPour(r), 0) ? BILLET : ""}</b>${quoi && !une ? `<em>${esc(quoi)}</em>` : ""}</button>`;
     });
     /* le trait de maintenant : sa hauteur est posée à part (trait()), pour que l'écran ne soit pas redessiné chaque minute */
@@ -71,7 +71,9 @@
   }
   const trait = () => { const t = E.querySelector('.vue.on[data-p="ag"] .mjb-m'); if (!t) return;
     const m = mn(new Date()), a = +t.dataset.a, ok = m > a && m < +t.dataset.b, h = ((m - a) * K).toFixed(1) + "px";
-    if (t.hidden === ok) t.hidden = !ok; if (ok && t.style.top !== h) t.style.top = h; };
+    if (t.hidden === ok) t.hidden = !ok; if (ok && t.style.top !== h) t.style.top = h;
+    /* elle arrive, elle repart : sa case change toute seule, sans redessiner la page */
+    t.parentNode.querySelectorAll(".mjb-r[data-u]").forEach(b => { b.classList.toggle("ici", b.hasAttribute("data-la") && +b.dataset.u <= m && +b.dataset.v > m); b.classList.toggle("passe", +b.dataset.v <= m); }); };
 
   /* 24/12 (Marie : « Mathilde machin, c'est coupé aussi ») : un nom trop long pour sa ligne s'écrit « Mathilde V. », puis « Mathilde », jamais « Mathilde Vand… » (Mois et Jour) */
   const noms = () => E.querySelectorAll('.vue[data-p="ag"] :is(.mjb-r,.pap .pr[data-rdv])>b:not([data-court])').forEach(b => {
@@ -140,9 +142,14 @@ ${V} .mjb-cad{flex:none;opacity:.9}
 ${V} .mjb-r.passe{background:color-mix(in srgb,var(--mjb-c,var(--rv-clair,#EAEDF2)) 38%,#fff)!important;color:var(--rv-pale,#6E7A8E)!important}
 ${V} .mjb-r.passe:not([style*="--mjb-c"]){background:var(--rv-clair,#EAEDF2)!important}
 ${V} .mjb-r.suiv{box-shadow:inset 0 0 0 2px var(--rv-acc,#2F4C7A)!important}
-${V} .mjb-pz{position:absolute;left:70px;right:0;display:flex;align-items:center;justify-content:center;border-radius:6px;overflow:hidden;pointer-events:none;font:500 12.5px/1 Jost,sans-serif;color:var(--v-acc,#2F4C7A);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--v-acc,#2F4C7A) 14%,#fff) 0 5px,color-mix(in srgb,var(--v-acc,#2F4C7A) 30%,#fff) 5px 10px)}
+/* 25/12 (D531) : comme en Jour, la cliente en cours en couleur pleine, le trait s'arrête à elle, pas de contour sur la suivante */
+${V} .mjb-r.ici:not(.passe){background:var(--mjb-p,var(--rv-plein,#2F4C7A))!important;color:#fff!important;z-index:1}
+${V} .mjb-r.ici:not(.passe) :is(.mjb-gl,.mjb-du){color:inherit}
+${V} .mjb-g:has(>.mjb-r.ici)>.mjb-r.suiv{box-shadow:none!important}
+${V} .mjb-pz{position:absolute;left:70px;right:0;display:flex;align-items:center;justify-content:center;border-radius:6px;overflow:hidden;pointer-events:none;font:500 12.5px/1 Jost,sans-serif;color:var(--v-acc,#2F4C7A);background:repeating-linear-gradient(135deg,var(--rvc-r1,color-mix(in srgb,var(--v-acc,#2F4C7A) 14%,#fff)) 0 7px,var(--rvc-r2,color-mix(in srgb,var(--v-acc,#2F4C7A) 30%,#fff)) 7px 14px)}
 ${V} .mjb-m{position:absolute;left:58px;right:0;height:0;border-top:1.5px solid var(--n9-nuit,#1C2B4B);pointer-events:none;z-index:3}
 ${V} .mjb-m::before{content:"";position:absolute;left:0;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--n9-nuit,#1C2B4B)}
+${V} .mjb-g:has(>.mjb-r.ici)>.mjb-m{right:auto;width:12px}
 `;
   document.head.appendChild(st);
 })();

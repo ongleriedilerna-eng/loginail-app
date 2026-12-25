@@ -70,7 +70,7 @@
   const auj = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
   const plus = (d, k) => { const x = new Date(d); x.setDate(x.getDate() + k); return x; };
   const jn = d => d.getDate() === 1 ? "1er" : d.getDate();
-  const hm = m => Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
+  const hm = m => Math.floor(m / 60) + "h" + (m % 60 ? String(m % 60).padStart(2, "0") : "");   /* D531 : comme le Planning */
 
   /* ---------- le studio « Mon site » : ce qu'on peut changer ---------- */
   const FORMES = [["Ovale", "ellipse(50% 50% at 50% 50%)"], ["Arche", "inset(0 round 50% 50% 8% 8%)"], ["Rond", "circle(50% at 50% 50%)"], ["Carré", "inset(0 round 14%)"]];
@@ -418,7 +418,7 @@ html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transpare
     const blocs = k => {
       let L = (SEM[k] || []).slice(); if (k === iL) L = L.filter(([m, d]) => m + d <= 600 || m >= 675);
       let h = L.map(([m, d, n, p]) => `<span class="av-b" style="top:${y(m)}px;height:${(d * KM - 2).toFixed(1)}px;left:1px;width:calc(100% - 2px)"><span class="av-h">${hm(m)}</span><span class="av-n">${n}</span><span class="av-p">${p}</span></span>`).join("");
-      if (k === iL) h += `<span class="av-b vz-lea" style="top:${y(600)}px;height:${(75 * KM - 2).toFixed(1)}px;left:1px;width:calc(100% - 2px)"><span class="av-h">10:00</span><span class="av-n">Léa M.</span><span class="av-p">en ligne</span></span>`;
+      if (k === iL) h += `<span class="av-b vz-lea" style="top:${y(600)}px;height:${(75 * KM - 2).toFixed(1)}px;left:1px;width:calc(100% - 2px)"><span class="av-h">10h</span><span class="av-n">Léa M.</span><span class="av-p">en ligne</span></span>`;
       return { h, n: L.length + (k === iL ? 1 : 0) };
     };
     let tj = "", cols = "", hh = "", n = 0;

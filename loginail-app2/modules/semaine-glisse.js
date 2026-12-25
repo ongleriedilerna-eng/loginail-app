@@ -16,6 +16,7 @@
 
   let G = null, avale = 0;
   const vd = k => { try { window.vibreDeplace && window.vibreDeplace(k); } catch (_) {} };   /* 17/12 (Marie : « quand on change l'heure dans l'iPhone, il y a des vibrations, on peut faire la même chose quand on déplace quelqu'un ? ») : apple.js, vibreDeplace */
+  const hDans = (el, d) => window.__hCase ? window.__hCase(d, !!el.closest(".av-g3")) : hm(d);   /* D531 : écrite comme dans les cases, « 10h45 » (3 jours : « 10 h 45 ») */
   const GI = i => { if (window.__glisseInfo) window.__glisseInfo(i); };
   const minDe = d => d.getHours() * 60 + d.getMinutes();
   const COLS = () => [...E.querySelectorAll(".vue.on .av-col")];
@@ -78,7 +79,7 @@
     G.el.style.transform = `translate(${tx}px,${ty}px)`;
     G.el.classList.toggle("sg-non", G.cible.non);
     COLS().forEach(c => c.classList.toggle("sg-ici", c === col && c !== G.col));
-    const h = G.el.querySelector(".av-h"); if (h) h.textContent = hm(deb);
+    const h = G.el.querySelector(".av-h"); if (h) h.textContent = hDans(G.el, deb);
     GI({ el: G.el, r: G.r, deb, fin: finD, x, y, non: G.cible.non, sem: true });   /* 17/12 : le nom et l'heure en gros, hors du pouce (glisse-bulle.js) */
   }
   async function fin(annule) {
@@ -89,7 +90,7 @@
     avale = Date.now();
     if (!g.el.isConnected) { COLS().forEach(c => c.classList.remove("sg-ici")); return; }   /* 14/12 : la vue a changé sous le doigt (pincement) : on n'enregistre rien */
     COLS().forEach(c => c.classList.remove("sg-ici"));
-    const c = g.cible, retour = msg => { g.el.classList.add("sg-pose"); g.el.classList.remove("sg-tient", "sg-non"); g.el.style.transform = ""; const h = g.el.querySelector(".av-h"); if (h) h.textContent = hm(new Date(g.r.debut)); setTimeout(() => g.el.classList.remove("sg-pose"), 200); vd(msg ? "non" : "lache"); if (msg) dit(msg); };
+    const c = g.cible, retour = msg => { g.el.classList.add("sg-pose"); g.el.classList.remove("sg-tient", "sg-non"); g.el.style.transform = ""; const h = g.el.querySelector(".av-h"); if (h) h.textContent = hDans(g.el, new Date(g.r.debut)); setTimeout(() => g.el.classList.remove("sg-pose"), 200); vd(msg ? "non" : "lache"); if (msg) dit(msg); };
     if (annule || !c || +c.deb === +new Date(g.r.debut)) return retour();
     if (c.non) return retour("Ce créneau est déjà pris");
     g.el.classList.remove("sg-tient"); vd("pose");

@@ -40,7 +40,9 @@
   /* ---------- les 12 couleurs (15/12 soir, Marie : « va dans Nuancer ton appli et regarde comment c"est dans le planning,
      tu mets les couleurs qu"il y a comme ça ») : 12 couleurs du Nuancier de mon appli (Rouge, Corail, Mandarine, Moutarde, Pistache, Menthe, Turquoise, Ciel, Pervenche, Lilas, Fuchsia, Rose bonbon),
      peintes EXACTEMENT comme un rendez-vous du Planning : la couleur à 32 % sur du blanc (--rv-fonce, agenda-vues.js). ---------- */
-  const PAL = ["#EBB8BC", "#EBC5BE", "#F3CCB6", "#E3D5B3", "#D1DBBC", "#BCDACF", "#B2DADC", "#BCC6D4", "#CAD1EC", "#DCCFE6", "#E8B5CA", "#F2C5DA"];
+  /* 25/12 (D531) : les vraies teintes claires du Planning (vernis.js) : Ciel n'est plus gris. PLEIN = la même, pour la cliente en cours (écriture blanche). */
+  const PAL = ["#F6BDC2", "#F2C7BF", "#F7CCB3", "#E5D5AF", "#D1DCB9", "#B7DFD0", "#B0DEE0", "#BFDDF8", "#CAD3F3", "#DFCEED", "#F4BAD2", "#F7C4DC"];
+  const PLEIN = ["#C0202E", "#C24A35", "#B75219", "#916A11", "#5F7C28", "#2A8061", "#0E7D83", "#2F4C7A", "#576BBE", "#8961A5", "#B8185A", "#C2437D"];
   const calcule = () => false;
   calcule();
   /* au départ, des couleurs bien différentes les unes des autres */
@@ -167,7 +169,7 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
     (racine || E).querySelectorAll(q).forEach(el => {
       const r = par.get(el.dataset.rdv); if (!r && !M.sans) return;   /* pas connu ici (semaine voisine lue à l'avance) : on garde ce qui est posé */
       const n = M.sans ? null : nomDe(r), c = n ? couleur(n) : "";
-      if (el.style.getPropertyValue("--cp") !== c) { if (c) el.style.setProperty("--cp", c); else el.style.removeProperty("--cp"); }
+      if (el.style.getPropertyValue("--cp") !== c) { if (c) { el.style.setProperty("--cp", c); el.style.setProperty("--cp-p", PLEIN[PAL.indexOf(c)]); } else { el.style.removeProperty("--cp"); el.style.removeProperty("--cp-p"); } }
     });
   }
 
@@ -297,5 +299,5 @@ ${W}[style*="--cp"]:not(.bloc)::after,${J}[style*="--cp"]:not(.v-bloc)::before{b
   boot();
   /* D306 : la couleur d'un rendez-vous, exactement comme le Planning (même nom, « Une couleur par prestation » éteint = rien : la couleur de l'appli) */
   const pour = r => { try { charge(); } catch (e) {} if (M.sans) return ""; const n = nomDe(r); return n ? couleur(n) : ""; };
-  window.__couleursPresta = { couleur, palette: () => PAL, pour };
+  window.__couleursPresta = { couleur, palette: () => PAL, plein: c => PLEIN[PAL.indexOf(c)] || "", pour };
 })();

@@ -67,6 +67,11 @@
      d'un jour fermé (mesuré : écart trop faible) ont ici une teinte un peu plus marquée ; Graphite, sans couleur à lui, prend le bleu ciel */
   Object.entries({ sauge: "#DEE8DC", kaki: "#EBEADF", sable: "#E8E2DA", poudre: "#EFDDE0", vieuxrose: "#EBDCDE", lilas: "#E7DDED", mauve: "#E6DBE5", taupe: "#E1DBD8", graphite: "#DDEBFA" })
     .forEach(([id, c]) => { const t = T.find(x => x.id === id); if (t) t.auj = c; });
+  /* 25/12 (D531, Marie : « code-la ») : les rendez-vous du Planning dans une VRAIE teinte claire de la couleur de l'appli. Avant : la couleur des boutons
+     à 32 % sur du blanc, donc du gris pour Ciel, Bleu nuit, Sauge, Chocolat… Dans l'ordre : cliente à venir, cliente en cours (écriture blanche),
+     puis les 2 rayures de la pause. Une couleur ajoutée un jour sans sa ligne ici garde l'ancien calcul (agenda-vues.js). */
+  Object.entries({ ciel: "#BFDDF8 #2F4C7A #E3F0FD #CCE4FA", pervenche: "#CAD3F3 #576BBE #E5E9F8 #D4DBF5", roi: "#BCCEF3 #1F4FB8 #DBE3F4 #C8D6F4", nuit: "#BFC8E8 #1E2A55 #DADEED #C9D0EA", turquoise: "#B0DEE0 #0E7D83 #DAEEEF #C0E4E6", lagon: "#AEDAD9 #1D6F6C #D6EAE9 #BDE0DF", menthe: "#B7DFD0 #2A8061 #DDEFE8 #C5E5D9", sauge: "#BDDBC3 #4F6E55 #DEEBE0 #C9E1CE", pistache: "#D1DCB9 #5F7C28 #E9EEDE #DAE3C7", sapin: "#B2D7C6 #1F5A3D #D6E7DF #C0DDCF", kaki: "#D3D1BB #5F5B3A #E6E6DC #DAD9C7", moutarde: "#E5D5AF #916A11 #F2EBDA #EADDBF", sable: "#E7D3B5 #826F50 #F3EADC #ECDCC4", peche: "#F3D1BF #A35D3C #FBEBE3 #F6DBCC", mandarine: "#F7CCB3 #B75219 #FBE7DC #F9D6C2", corail: "#F2C7BF #C24A35 #F7E3DF #F4D1CB", terracotta: "#EDC9BA #A4502F #F4E3DC #F0D3C7", rouge: "#F6BDC2 #C0202E #F6DCDE #F7C9CC", cerise: "#F0BCC8 #A8173A #F2DADF #F2C7D1", bordeaux: "#E6BFC8 #7E2236 #EDDBDF #E9C9D1", poudre: "#F3CCD4 #9C5E6A #FAE8EB #F6D7DD", vieuxrose: "#EFC7CF #9C5A66 #F6E3E6 #F2D2D8", bonbon: "#F7C4DC #C2437D #FAE3ED #F9D0E3", fuchsia: "#F4BAD2 #B8185A #F5DAE4 #F5C6D9", lilas: "#DFCEED #8961A5 #EFE8F6 #E5D8F1", mauve: "#E6C9E2 #8E6088 #F1E4EF #EBD3E7", prune: "#E0C0D7 #6A2A55 #EADBE6 #E4CADD", aubergine: "#D9BFD9 #4B1F4A #E5D9E5 #DEC9DE", taupe: "#E1CFC4 #7A6A60 #EFE6E1 #E6D8CF", moka: "#E7C3B5 #5E3B2E #EEDDD7 #EACDC2", chocolat: "#E4C0B1 #4A2A1E #EBDAD3 #E7CABE", graphite: "#C9CED6 #4A4E55 #E1E3E7 #D2D6DC" })
+    .forEach(([id, v]) => { const t = T.find(x => x.id === id); if (t) [t.rva, t.rvp, t.rv1, t.rv2] = v.split(" "); });
   /* 03/12 (Marie : « l'appli, elle est en bleu ») : Ciel par défaut ; celle qui a choisi une couleur la garde */
   const ANCIENS = {"rose": "poudre", "lavande": "lilas", "nude": "sable"};   /* 06/12 (D234) : celles qui avaient une couleur enlevée passent à la plus proche */
   const teinte = () => { const id = lit("loginail-appli-teinte", "ciel"); return T.find(t => t.id === (ANCIENS[id] || id)) || T.find(t => t.id === "ciel"); };
@@ -74,6 +79,7 @@
   const poseTeinte = () => { const t = teinte(), s = document.documentElement.style;
     ["c", "rose", "acc", "fonce", "h1", "h2"].forEach(k => s.setProperty("--v-" + k, t[k]));
     ["s1", "s2", "ferme", "auj"].forEach(k => t[k] ? s.setProperty("--v-" + k, t[k]) : s.removeProperty("--v-" + k));   /* vue Semaine : seulement en Ciel ; les autres couleurs gardent h1 / h2 */
+    Object.entries({ a: t.rva, p: t.rvp, r1: t.rv1, r2: t.rv2 }).forEach(([k, v]) => v ? s.setProperty("--rvc-" + k, v) : s.removeProperty("--rvc-" + k));   /* le Planning (D531) */
     s.setProperty("--noir", t.fonce); s.setProperty("--creme", t.c); s.setProperty("--acc", t.acc); s.setProperty("--gris", t.doux || "#776D64"); s.setProperty("--v-doux", t.doux || "#776D64");
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t.h2;
     /* 06/12 (Marie : « si on rajoute des couleurs un jour, faut que ça suive ») : les 3 couleurs du logo d'ouverture gardées dans le téléphone ;

@@ -71,6 +71,7 @@ html.v9 body #E#E#E#E .vue[data-p="ag"] .pap .pr em.en-ligne{position:absolute!i
 ${AG} .pap .pr.ligne-en>span>strong::before,${AG} .av-g .av-b.av-enl>.av-h::before{content:"";display:inline-block;width:1.05em;height:1.05em;margin-right:.4em;vertical-align:-.14em;background:var(--n9-bleu);-webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z'/%3E%3C/svg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z'/%3E%3C/svg%3E\") center/contain no-repeat}
 ${AG} .av-g .av-b.av-enl>.av-h::before{margin-right:.25em}
 ${AG} .av-g .av-b.av-enl{container-type:inline-size}
+@container (max-width:44px){${AG} .av-g:not(.av-g3) .av-b.av-enl>.av-h::before{width:.82em;height:.82em;margin-right:.15em}}   /* 25/12 (D531) : colonne étroite (iPhone SE), le globe un peu plus petit pour que « 17h15 » tienne */
 @container (max-width:37px){${AG} .av-g .av-b.av-enl>.av-h::before{display:none}}
 ${AG} .pap .pr.ligne-en.v9-suiv>span>strong::before{background:currentColor}
 html.v9 body #E#E#E#E .vue[data-p="ag"] .av-g .av-b.av-enl::after{display:none!important;content:none!important}
@@ -169,6 +170,16 @@ html.v9 body #E.v9-cg .feuille [data-su="cg-ok"]{border-radius:16px!important;ma
 html.v9 body #E.v9-cg .feuille .cg-p{margin-bottom:17px!important}
 html.v9 body #E .feuille.v9r-nr .pq-g{padding:0 0 4px!important;row-gap:0!important}
 html.v9 body #E .feuille.v9r-nr .pq-mois b{font:700 13.5px LoginailTitre,Jost,sans-serif!important}
+
+/* 25/12 (D531) : la cliente en cours en couleur pleine, écriture blanche ; le trait de l'heure s'arrête à elle (il barrait son nom),
+   et le contour de la suivante s'efface (il revient quand personne n'est là) */
+html.v9 body #E#E#E#E#E#E#E .vue[data-p="ag"] :is(.pap .pr,.av-g .av-b).eg-ici:not(.eg-passe){background:var(--cp-p,var(--rv-plein))!important}
+html.v9 body #E#E#E#E#E#E#E .vue[data-p="ag"] :is(.pap .pr,.av-g .av-b).eg-ici:not(.eg-passe),html.v9 body #E#E#E#E#E#E#E .vue[data-p="ag"] :is(.pap .pr,.av-g .av-b).eg-ici:not(.eg-passe) *{color:#fff!important}
+html.v9 body #E#E#E#E#E#E#E .vue[data-p="ag"] .pap .pr.eg-ici>span>strong::before,html.v9 body #E#E#E#E#E#E#E .vue[data-p="ag"] .av-g .av-b.eg-ici>.av-h::before{background:#fff!important}
+html.v9 body #E#E#E#E#E#E#E .vue[data-p="ag"] .av-g .av-b.eg-ici{z-index:6!important}
+${AG} .pap:has(>.pr.eg-ici)>.v-now{right:auto!important;width:12px!important}
+html.v9 body #E#E#E#E#E#E#E .vue[data-p="ag"] .av-g .av-col:has(>.av-b.eg-ici)>s{right:auto!important;width:4px!important}
+html.v9 body #E#E#E#E#E#E#E .vue[data-p="ag"] .pap:has(>.pr.eg-ici)>.pr.v9-suiv{box-shadow:none!important}
 `;
   document.head.appendChild(st);
 
@@ -177,25 +188,27 @@ html.v9 body #E .feuille.v9r-nr .pq-mois b{font:700 13.5px LoginailTitre,Jost,sa
   /* 07/12 (Marie : « une fois que le temps est passé pour le rdv perso, il faut qu'il soit atténué de la même manière ») :
      les rendez-vous des clientes ET les rendez-vous perso pâlissent une fois l'heure de fin passée ; les jours « Fermé » restent comme avant */
   const pali = r => !!r.cliente_id || !/^Fermé/.test(r.titre || "");
+  /* 25/12 (D531) : la cliente qui est au salon en ce moment, en couleur pleine. Pas les perso, ni une cliente encaissée, absente ou annulée */
+  const enCours = (r, now) => !!(r && r.cliente_id && !/^(fini|absente|annule)$/.test(r.statut) && +new Date(r.debut) <= now && +new Date(r.fin) > now);
   /* 12/12 : la semaine voisine qu'on fait glisser (agenda-vues.js) arrive déjà pâlie là où il faut (avant : foncée, puis pâlie en arrivant) */
   (window.__voisinDeco = window.__voisinDeco || []).push((f, j, rdv) => { const now = Date.now();
     let suiv = null, t = Infinity;
-    f.querySelectorAll(".av-b[data-rdv]").forEach(b => { const r = (rdv || []).find(x => String(x.id) === String(b.dataset.rdv)); b.classList.toggle("eg-passe", !!(r && pali(r) && +new Date(r.fin) <= now));
+    f.querySelectorAll(".av-b[data-rdv]").forEach(b => { const r = (rdv || []).find(x => String(x.id) === String(b.dataset.rdv)); b.classList.toggle("eg-passe", !!(r && pali(r) && +new Date(r.fin) <= now)); b.classList.toggle("eg-ici", enCours(r, now));
       if (r && r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), new Date()) && +new Date(r.debut) > now && +new Date(r.debut) < t) { t = +new Date(r.debut); suiv = b; } });
     f.querySelectorAll(".av-b[data-rdv]").forEach(b => b.classList.toggle("eg-suiv", b === suiv)); });
   /* 17/12 (vidéo de Marie : en glissant d'un jour à l'autre, les rendez-vous passés arrivaient en rose foncé, puis pâlissaient d'un coup) :
      la journée voisine (jour-glisse.js) est pâlie dès sa création, comme la semaine voisine */
   window.__jourVoisinDeco = el => { const now = Date.now();
-    el.querySelectorAll(".pap>.pr[data-rdv]").forEach(x => { const r = leRdv(x.dataset.rdv); x.classList.toggle("eg-passe", !!(r && pali(r) && +new Date(r.fin) <= now)); }); };
+    el.querySelectorAll(".pap>.pr[data-rdv]").forEach(x => { const r = leRdv(x.dataset.rdv); x.classList.toggle("eg-passe", !!(r && pali(r) && +new Date(r.fin) <= now)); x.classList.toggle("eg-ici", enCours(r, now)); }); };
   const marque = () => {
     const v = E.querySelector('.vue.on[data-p="ag"]:not(.jg-voisine)'); if (!v) return;
     const now = Date.now();
     /* Jour : un rendez-vous fini (l'heure de fin est passée) est pâli */
-    v.querySelectorAll(".pap>.pr[data-rdv]").forEach(x => { const r = leRdv(x.dataset.rdv); x.classList.toggle("eg-passe", !!(r && pali(r) && +new Date(r.fin) <= now)); });
+    v.querySelectorAll(".pap>.pr[data-rdv]").forEach(x => { const r = leRdv(x.dataset.rdv); x.classList.toggle("eg-passe", !!(r && pali(r) && +new Date(r.fin) <= now)); x.classList.toggle("eg-ici", enCours(r, now)); });
     /* Semaine : pareil, et la prochaine cliente d'aujourd'hui en foncé */
     const bs = [...v.querySelectorAll(".av-g .av-b[data-rdv]")].filter(b => !b.closest(".av-voisin")); if (!bs.length) return;   /* la semaine qui glisse : posé à sa création (plus bas) */
     let suiv = null, t = Infinity;
-    bs.forEach(b => { const r = leRdv(b.dataset.rdv); const p = !!(r && pali(r) && +new Date(r.fin) <= now); b.classList.toggle("eg-passe", p);
+    bs.forEach(b => { const r = leRdv(b.dataset.rdv); const p = !!(r && pali(r) && +new Date(r.fin) <= now); b.classList.toggle("eg-passe", p); b.classList.toggle("eg-ici", enCours(r, now));
       if (r && r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), new Date()) && +new Date(r.debut) > now && +new Date(r.debut) < t) { t = +new Date(r.debut); suiv = b; } });
     bs.forEach(b => b.classList.toggle("eg-suiv", b === suiv));
   };

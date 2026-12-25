@@ -255,7 +255,7 @@
   const vd = k => { try { window.vibreDeplace && window.vibreDeplace(k); } catch (_) {} };   /* 17/12 (Marie) : la vibration quand on déplace la pause, comme un rendez-vous (apple.js) */
   if (!window.PS) return;
   const PS = window.PS, Q = PS.quart;
-  const hm2 = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");   /* comme les cases de la semaine : 12:15 */
+  const hC = (m, e) => { const q = Math.floor(m / 60) + e + "h"; return m % 60 ? q + e + String(m % 60).padStart(2, "0") : q; }, hm2 = m => hC(m, "");   /* comme les cases de la semaine : 12h15 (3 jours : 12 h 15), D531 */
   const hm = m => m >= 1440 ? "minuit" : Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "");
   const caou = d => Math.sign(d) * (Math.abs(d) * 60 * .55) / (60 + .55 * Math.abs(d));
   /* minute ↔ y dans la colonne, d'après les traits des heures (les heures n'ont pas toutes la même hauteur, repartit) */
@@ -265,7 +265,7 @@
   const yDe = (P, m) => { for (let i = 1; i < P.length; i++) { const [y0, m0] = P[i - 1], [y1, m1] = P[i]; if (m <= m1 || i === P.length - 1) return y0 + (y1 - y0) * ((m - m0) / ((m1 - m0) || 1)); } return P[0][0]; };
   const st = document.createElement("style");
   st.textContent = `#E .av-pz.pz-gl{pointer-events:auto;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
-#E .av-pz.pz-tenu{z-index:4;cursor:grabbing;flex-direction:column;gap:1px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--v-acc,#2F4C7A) 12%,#fff) 0 5px,color-mix(in srgb,var(--v-acc,#2F4C7A) 20%,#fff) 5px 10px);box-shadow:0 10px 22px -8px rgba(28,43,75,.45),0 0 0 1.5px var(--v-acc,#2F4C7A);scale:1.05;transition:scale .22s cubic-bezier(.3,1.5,.5,1)}
+#E .av-pz.pz-tenu{z-index:4;cursor:grabbing;flex-direction:column;gap:1px;background:repeating-linear-gradient(135deg,var(--rvc-r1,color-mix(in srgb,var(--v-acc,#2F4C7A) 12%,#fff)) 0 7px,var(--rvc-r2,color-mix(in srgb,var(--v-acc,#2F4C7A) 20%,#fff)) 7px 14px);box-shadow:0 10px 22px -8px rgba(28,43,75,.45),0 0 0 1.5px var(--v-acc,#2F4C7A);scale:1.05;transition:scale .22s cubic-bezier(.3,1.5,.5,1)}
 #E .av-pz.pz-tenu span{font-weight:600;font-variant-numeric:tabular-nums}
 #E .av-pz.pz-sur{opacity:.6}
 #E .av-pz.pz-va{transition:top .26s cubic-bezier(.2,.9,.25,1),height .26s cubic-bezier(.2,.9,.25,1),scale .22s ease,opacity .2s ease}
@@ -283,7 +283,7 @@
   const bulle = (g, x, y, q, r) => GI({ el: g.b, deb: aJ(g.j, q), fin: aJ(g.j, q + g.z), x, y, non: !!r, nom: "Ta pause",
     ligne2: r ? (r.cliente_id ? String(nomRdv(r)).split(" ")[0] + " est là" : "Plus de place libre") : JRS[g.j.getDay()] + "\u00a0" + g.j.getDate() });
   const oublie = () => { if (!G) return; clearTimeout(G.tm); if (G.on) GI(null); G = null; };
-  const texte = (b, a, z, trois) => { b.innerHTML = trois ? `<span>${hm2(a)} – ${hm2(a + z)}</span>` : `<span>${hm2(a)}</span><span>${hm2(a + z)}</span>`; };
+  const texte = (b, a, z, trois) => { b.innerHTML = trois ? `<span>${hC(a, "\u202f")} – ${hC(a + z, "\u202f")}</span>` : `<span>${hm2(a)}</span><span>${hm2(a + z)}</span>`; };
   document.addEventListener("pointerdown", e => {
     const b = e.target.closest && e.target.closest(".vue.on .av-pz.pz-gl"); if (!b || (e.pointerType === "mouse" && e.button)) return;
     const col = b.closest(".av-col"), j = new Date(col.dataset.avJ), h = PS.hor(j), g = PS.regleJ(h, j); if (!g) return;

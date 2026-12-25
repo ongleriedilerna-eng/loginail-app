@@ -634,7 +634,7 @@
     });
     if (B <= A) { A = 9 * 60; B = 19 * 60; }
     A = Math.floor(A / 60) * 60; B = Math.ceil(B / 60) * 60;
-    const hc = n === 7 ? m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(Math.round(m % 60)).padStart(2, "0") : m => hDit(Math.round(m));   /* Semaine : « 10:30 », comme la Semaine du Planning (7 colonnes, petit iPhone) */
+    const hc = n === 7 ? m => Math.floor(m / 60) + "h" + (Math.round(m % 60) ? String(Math.round(m % 60)).padStart(2, "0") : "") : m => hDit(Math.round(m));   /* Semaine : « 10h30 », comme la Semaine du Planning (7 colonnes, petit iPhone) */
     const PXH = n === 1 ? 56 : n === 3 ? 50 : 44, y = m => ((m - A) / 60 * PXH).toFixed(1), haut = m => Math.max(15, m / 60 * PXH - 2).toFixed(1);
     const heures = []; for (let m = A + 60; m < B; m += 60) heures.push(m);
     const traits = heures.map(m => `<u style="top:${y(m)}px"></u>`).join("");

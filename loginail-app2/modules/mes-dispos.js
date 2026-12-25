@@ -1468,7 +1468,7 @@ html body #E#E#E .md-barre .md-b-presta.choisie span{font-weight:600}
 @media (prefers-reduced-motion:reduce){html.v9 body #E#E.v9-md.fe .feuille.md-page{animation:none!important}html.v9 body #E#E.v9-md:not(.fe) .feuille.md-page{transition:none!important}}
 /* 20/12 : la pause du jour dans Mes dispos (rayée à la couleur de l'appli, comme la pause du Planning), derrière les heures vert clair qui restent dessus */
 #E .md-pzb{position:absolute;left:0;right:0;z-index:0;display:flex;align-items:flex-start;justify-content:center;border-radius:5px;box-sizing:border-box;
-  background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--v-acc,#2F4C7A) 10%,#fff) 0 5px,color-mix(in srgb,var(--v-acc,#2F4C7A) 18%,#fff) 5px 10px);
+  background:repeating-linear-gradient(135deg,var(--rvc-r1,color-mix(in srgb,var(--v-acc,#2F4C7A) 10%,#fff)) 0 5px,var(--rvc-r2,color-mix(in srgb,var(--v-acc,#2F4C7A) 18%,#fff)) 5px 10px);
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--v-acc,#2F4C7A) 30%,transparent);color:var(--v-acc,#2F4C7A);font:500 10.5px/1 Jost,sans-serif;padding-top:3px;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:grab;transition:transform .24s cubic-bezier(.2,.9,.25,1),box-shadow .2s ease,scale .22s ease}
 #E .md-pzb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 2px}
