@@ -9,6 +9,8 @@
          passent une fois, puis s'arrêtent ; elle les fait glisser au doigt ; images : loginail-app2/visite/tour-*.webp),
          et AVANT eux si elle n'en a fait aucun (« Plus tard » sur le mot d'accueil : elle regarde d'abord, elle remplit ensuite) ;
        - « Et ton site ? » : gratuit à essayer, il reste en brouillon ; s'en va dès qu'elle a un site.
+         (25/12, Marie : « fais-le plus sympa, pas en bulle le bouton ») : plus de carré bleu ni de bouton en pilule. Trois vrais looks debout sur la page, les trois premiers de
+         « Mon site » (site-defile.js, dans le même ordre) : tout se touche et y emmène. Les deux de côté sortent de derrière une fois, puis plus rien ne bouge.
      Chaque carte a sa croix. Seulement pour celle qui vient d'arriver (les 7 jours après le mot d'accueil, sur ce téléphone).
    2 · Le geste de pincer, montré UNE fois dans son vrai Planning (si elle n'a pas fait le tour, qui le montre déjà) : deux doigts se rapprochent
        puis s'écartent, « Pince avec deux doigts pour changer de vue ». Rien ne change dans son planning ; au premier toucher, ça s'en va.
@@ -47,13 +49,17 @@
   /* la phrase du site dit seulement ce qui est vrai : ses prestations et ses horaires, si elle les a mis */
   const C = { tour: () => ["On reste dans le coin.", "Tu veux un tour de l’appli ?", "Faire le tour"],
     site: () => { let e = []; try { e = PP() ? PP().etat() : []; } catch (x) {}
-      return ["Et ton site ?", (e[0] && e[1] ? "Tes prestations et tes horaires sont déjà dedans. " : e[0] ? "Tes prestations sont déjà dedans. " : "On le fait ensemble. ") + "Gratuit à essayer : il reste en brouillon.", "Voir mon site"]; } };
+      return ["Et ton site ?", e[0] && e[1] ? "Tes prestations et tes horaires sont déjà dedans." : e[0] ? "Tes prestations sont déjà dedans." : "Gratuit à essayer, il reste en brouillon.", "Voir mon site"]; } };
+  const FILLES = "loginail-app2/looks-grand/filles/", TROIS = ["c-urs-chromes", "miami", "citron-chrome"];
+  const carteSite = ([t, p, b], a) => `<div class="ls-site${a}" data-ls-carte="site"><button class="ls-v" data-ls="va" aria-label="${t} ${b}"><b class="ls-t">${t}</b><span class="ls-p">${p}</span><span class="ls-va">${b}<svg width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l6 6-6 6"/></svg></span>
+    <span class="ls-looks" aria-hidden="true">${TROIS.map(n => `<img src="${FILLES}${n}.webp" alt="" draggable="false" decoding="async">`).join("")}</span></button>${X}</div>`;
   let arrivee = false;   /* la carte n'arrive en douceur qu'une fois, pas à chaque fois que l'Accueil se redessine */
   const carte = k => { const [t, p, b] = C[k](), a = arrivee ? "" : " ls-arrive"; arrivee = true;
+    if (k === "site") return carteSite([t, p, b], a);
     return `<div class="ls-c${k === "tour" ? " ls-tour" : ""}${a}" data-ls-carte="${k}"><h3>${t}</h3><p>${p}</p>${k === "tour" ? PAGES : ""}<button class="ls-b" data-ls="va">${b}</button>${X}</div>`; };
 
   /* ses vraies pages, dans la carte du tour : elles passent une fois, puis s'arrêtent (son Accueil reste calme) ; au doigt, elles suivent et gardent l'élan */
-  const NP = 4, PAS = 166, PAGES = `<div class="ls-pages" aria-hidden="true">${["acc", "ag", "cl", "si"].map(k => `<img src="loginail-app2/visite/tour-${k}.webp" alt="" draggable="false">`).join("")}</div>`;
+  const NP = 4, PAS = 166, PAGES = `<div class="ls-pages" aria-hidden="true">${["acc", "ag", "cl", "si"].map(k => `<img src="loginail-app2/visite/tour-${k}.webp${k === "acc" ? "?v=2512" : ""}" alt="" draggable="false">`).join("")}</div>`;
   let pos = 0, touche = false, raf = 0, minuterie = 0, passees = 0;
   const zone = () => E.querySelector(".vue.on .ls-pages");
   const pose = z => [...z.children].forEach((im, i) => { let d = ((i - pos) % NP + NP) % NP; if (d > NP / 2) d -= NP; const a = Math.abs(d), pres = Math.min(a, 1), s = im.style;
@@ -102,6 +108,25 @@
 #E .ls-x:active{transform:scale(.92)}
 #E .ls-c.ls-arrive{animation:lsArrive .45s cubic-bezier(.32,.72,0,1) .18s backwards}
 @keyframes lsArrive{from{opacity:0;transform:translateY(10px)}}
+#E .ls-site{position:relative;margin:20px 0 10px}
+#E .ls-v{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;color:var(--n9-nuit,#1C2B4B);cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+#E .ls-v:active{transform:scale(.975)}
+#E .ls-v:focus-visible{outline:2px solid var(--v-acc,#2F4C7A);outline-offset:4px;border-radius:24px}
+#E .ls-t{display:block;padding:0 40px;font:700 30px/1.08 LoginailTitre,Jost,sans-serif;letter-spacing:-.025em}
+#E .ls-p{display:block;margin-top:6px;padding:0 10px;font:400 16px/1.35 Jost,sans-serif;text-wrap:balance}
+#E .ls-looks{display:block;position:relative;height:306px;margin-top:12px;pointer-events:none}
+#E .ls-looks img{position:absolute;left:50%;top:0;width:138px;height:299px;margin-left:-69px;box-sizing:border-box;border-radius:20px;background:#fff;box-shadow:0 0 0 2.5px #fff,0 18px 30px -16px rgba(16,20,48,.55)}
+#E .ls-looks img:nth-child(1){transform:translate(-108px,12px) rotate(-7deg) scale(.86)}
+#E .ls-looks img:nth-child(3){transform:translate(108px,12px) rotate(7deg) scale(.86)}
+#E .ls-looks img:nth-child(2){z-index:2}
+#E .ls-va{display:inline-flex;align-items:center;gap:9px;margin-top:8px;font:700 19px/30px LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:var(--v-fonce,#1C2B4B)}
+#E .ls-site .ls-x{top:-5px;right:-8px;width:44px;height:44px;background:none}#E .ls-site .ls-x::before{content:none}
+#E .ls-site.ls-arrive{animation:lsArrive .45s cubic-bezier(.32,.72,0,1) .18s backwards}
+#E .ls-site.ls-arrive .ls-looks img:nth-child(1),#E .ls-site.ls-arrive .ls-looks img:nth-child(3){animation:lsSort .7s cubic-bezier(.32,.72,0,1) .5s backwards}
+@keyframes lsSort{from{transform:translate(0,4px) rotate(0) scale(.86)}}
+#E .ls-site.part{animation:lsPart .26s cubic-bezier(.4,0,1,1) forwards}
+@media (max-width:360px){#E .ls-t{font-size:26px}#E .ls-p{font-size:15px}#E .ls-looks{height:262px;margin-top:8px}#E .ls-looks img{width:118px;height:255px;margin-left:-59px;border-radius:17px}#E .ls-looks img:nth-child(1){transform:translate(-88px,10px) rotate(-7deg) scale(.86)}#E .ls-looks img:nth-child(3){transform:translate(88px,10px) rotate(7deg) scale(.86)}}
+@media (prefers-reduced-motion:reduce){#E .ls-site.ls-arrive,#E .ls-site.ls-arrive .ls-looks img:nth-child(n){animation:none}#E .ls-site.part{animation:none;opacity:0}#E .ls-v,#E .ls-v:active{transform:none;transition:none}}
 #E .ls-c.part{animation:lsPart .26s cubic-bezier(.4,0,1,1) forwards}
 @keyframes lsPart{to{opacity:0;transform:scale(.96)}}
 @media (max-width:360px){#E .ls-c{padding:16px 14px 14px}#E .ls-c h3{font-size:19px}}
