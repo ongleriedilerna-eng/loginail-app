@@ -78,22 +78,22 @@ html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche:is(:focus-within,:has(
 html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche:is(:focus-within,:has(#cherche:not(:placeholder-shown)))>input{opacity:1}
 html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche:is(:focus-within,:has(#cherche:not(:placeholder-shown)))>.cherche-x{opacity:1;pointer-events:auto}
 html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche:has(#cherche:not(:placeholder-shown))>[data-a="tri-menu"]{display:none!important}
-html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche>.tris{top:58px!important}
+html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche>:is(.tris,.tris-part){top:58px!important}
 @media (prefers-reduced-motion:reduce){html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche{transition:none}html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] label.cherche:active{transform:none!important}}
 /* pendant qu'elle tape un nom, la recherche prend toute la largeur ; le petit titre du tri a le même bord gauche que les autres */
 html.v9 body #E#E#E#E#E#E .vue[data-p="cl"] .v-cherche:has(#cherche:focus)>[data-a="tri-menu"]{display:none!important}
 ${CL} .k:has(+.carte.v-liste){margin-left:4px!important;padding-left:0!important}
-@media (max-height:600px){${CL} .v-cherche>.tris button[data-t]{padding-top:6px!important;padding-bottom:6px!important}}
+@media (max-height:600px){${CL} .v-cherche>:is(.tris,.tris-part) button[data-t]{padding-top:6px!important;padding-bottom:6px!important}}
 /* le menu « Trier mes clientes » : sous le rond, aligné à droite, titre gris, pas de fond sur le choix, la coche à droite */
-${CL} .v-cherche>.tris{right:36px!important;left:auto!important;top:56px!important;width:250px!important;min-width:0!important;box-sizing:border-box;border-radius:18px!important;padding:6px!important;
+${CL} .v-cherche>:is(.tris,.tris-part){right:36px!important;left:auto!important;top:56px!important;width:250px!important;min-width:0!important;box-sizing:border-box;border-radius:18px!important;padding:6px!important;
   background:rgba(255,255,255,.95)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 18px 40px -10px rgba(28,43,75,.3),0 0 0 .5px rgba(28,43,75,.08)!important;
   transform-origin:calc(100% - 20px) 0;animation:egMenu .3s cubic-bezier(.2,.9,.25,1.1) both}
 @keyframes egMenu{from{opacity:0;transform:scale(.6)}}
-${CL} .v-cherche>.tris::before{content:"Trier";display:block;font:400 13px Jost,sans-serif;color:var(--n9-gris);padding:8px 12px 4px}
-${CL} .v-cherche>.tris button{background:none!important;padding:11px 12px!important;font:400 17px Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40)!important;border-radius:12px!important}
-${CL} .v-cherche>.tris button:active{background:rgba(31,43,64,.06)!important}
-${CL} .v-cherche>.tris button>span{font-size:0!important;width:16px;height:16px;flex:none}
-${CL} .v-cherche>.tris button>span:not(:empty){background:currentColor;-webkit-mask:${M_COCHE} center/contain no-repeat;mask:${M_COCHE} center/contain no-repeat}
+${CL} .v-cherche>:is(.tris,.tris-part)::before{content:"Trier";display:block;font:400 13px Jost,sans-serif;color:var(--n9-gris);padding:8px 12px 4px}
+${CL} .v-cherche>:is(.tris,.tris-part) button{background:none!important;padding:11px 12px!important;font:400 17px Jost,sans-serif!important;color:var(--n9-nuit,#1F2B40)!important;border-radius:12px!important}
+${CL} .v-cherche>:is(.tris,.tris-part) button:active{background:rgba(31,43,64,.06)!important}
+${CL} .v-cherche>:is(.tris,.tris-part) button>span{font-size:0!important;width:16px;height:16px;flex:none}
+${CL} .v-cherche>:is(.tris,.tris-part) button>span:not(:empty){background:currentColor;-webkit-mask:${M_COCHE} center/contain no-repeat;mask:${M_COCHE} center/contain no-repeat}
 /* les lignes : nom en 500, chevron de la maquette */
 ${CL} .cli .t b{font-weight:500!important}
 ${CL} .cli .fl svg{display:none!important}
@@ -211,7 +211,7 @@ html.v9 #E .eg-imp .v9a-l .v9a-av{border-radius:10px;width:34px;height:34px;back
 html.v9 #E .eg-imp .v9a-l::before{left:62px!important}
 html.v9 #E .eg-imp .eg-chev{flex:none;width:9px;height:15px;margin-right:2px;background:#B4BDCA;-webkit-mask:${M_CHEV} center/contain no-repeat;mask:${M_CHEV} center/contain no-repeat}
 @media (max-width:350px){html.v9 #E .feuille .v9s-tete h3,html.v9 #E .v9-pr h3,${FO} .fc>h3{font-size:19px!important}}
-@media (prefers-reduced-motion:reduce){${CL} .v-cherche>.tris{animation:none}}
+@media (prefers-reduced-motion:reduce){${CL} .v-cherche>:is(.tris,.tris-part){animation:none}}
 /* 06/12 (Marie : « les clientes, c'est écrit un peu trop gros ») : liste plus fine — nom 15, ligne du dessous 13, rond 36 */
 ${CL} .cli{min-height:56px!important;padding:9px 14px 9px 16px!important;gap:12px!important}
 ${CL} .cli+.cli::before{left:64px!important}

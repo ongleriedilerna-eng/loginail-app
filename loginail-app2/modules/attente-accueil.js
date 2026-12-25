@@ -278,11 +278,10 @@ ${P} .ap-carte.aa-liste{padding:8px 0 6px;overflow:hidden}
 ${P} .aa-liste .aa-r .aa-l::before{display:none}
 ${P} .aa-liste>*+*::before{content:"";position:absolute;z-index:2;top:0;left:18px;right:18px;border-top:1px solid var(--n9-trait)}
 ${P} .aa-plus{position:relative}
-${P} .aa-r .aa-l:active{background:#fff}${P} .aa-r.ouvre .aa-l{opacity:1}
+${P} .aa-l:active{background:color-mix(in srgb,var(--n9-past,#E6F1FB) 60%,#fff)}${P} .aa-l:has(.aa-pro:active),${P} .aa-r.ouvre .aa-l:active{background:#fff}   /* 25/12 (Marie) : la ligne touchée se teinte, comme dans Réglages (avant : elle pâlissait et gonflait) ; « Proposer » touché : seulement lui */
 ${P} [data-aa-glisse]>.aa-r:has(>.aa-a){overflow:visible}
 ${P} .aa-r .aa-a{display:block;min-height:0}${P} .aa-r.ouvre .aa-a,${P} .aa-r.ouvre .aa-a:active{background:var(--n9-bleu)}
 @media (max-width:359px){${P} .ap-carte.aa-liste{padding:6px 0 4px}${P} .aa-l{padding-left:16px;padding-right:16px}${P} .aa-liste>*+*::before{left:16px;right:16px}}
-${P} .aa-l:active{opacity:.6}
 ${P} .aa-av{width:38px;height:38px;border-radius:50%;background:var(--n9-ciel);color:var(--n9-nuit);display:grid;place-items:center;font:500 14px Jost,sans-serif;flex:none}
 ${P} .aa-tx{flex:1;min-width:0}
 ${P} .aa-tx b{display:block;font:500 16px/1.25 Jost,sans-serif;color:var(--n9-nuit)}
@@ -307,7 +306,6 @@ ${P} .aa-q{display:block;font:600 14px/1.3 Jost,sans-serif;color:var(--n9-bleu);
 ${P} .aa-q.non{font-weight:400;color:var(--n9-gris)}
 ${P} .aa-pro{flex:none;height:36px;padding:0 15px;border-radius:18px;background:var(--n9-ciel);color:var(--n9-nuit);font:500 14.5px Jost,sans-serif;display:flex;align-items:center;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
 ${P} .aa-pro:active{transform:scale(.96)}
-${P} .aa-l:has(.aa-pro:active){opacity:1}
 ${P} .aa-ok{flex:none;font:500 14px Jost,sans-serif;color:var(--n9-gris)}
 ${P} .aa-plus .aa-tx b{color:var(--n9-bleu)}
 @media (prefers-reduced-motion:reduce){${P} .aa-pro{transition:none}}

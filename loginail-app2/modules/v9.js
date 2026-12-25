@@ -53,6 +53,7 @@ html.v9 #E .v9-liste{background:#fff;border-radius:22px;overflow:hidden;box-shad
 html.v9 #E .v9-r{position:relative;overflow:hidden}
 html.v9 #E .v9-av{position:relative;display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:60px;background:#fff;cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .15s,transform .32s var(--n9-ressort);touch-action:pan-y;text-align:left}
 html.v9 #E .v9-av:active{background:color-mix(in srgb,var(--n9-past,#E6F1FB) 60%,#fff);transition:none}
+html.v9 #E .v9-av:is([data-num-cli],.aa-a):active:not(:has(button:active,a:active)){filter:brightness(1.14)}html.v9 #E .v9-av:has(.v9-agir:active){background:#fff}   /* 25/12 : une ligne déjà foncée s'éclaircit ; un bouton touché dans la ligne : seulement lui */
 html.v9 #E .v9-r+.v9-r .v9-av::before{content:"";position:absolute;top:0;left:64px;right:0;border-top:.5px solid var(--n9-trait)}
 html.v9 #E .v9-ic{width:34px;height:34px;border-radius:10px;background:var(--n9-past);display:grid;place-items:center;flex:none;color:var(--n9-bleu)}
 html.v9 #E .v9-tx{flex:1;min-width:0}
