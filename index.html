@@ -325,24 +325,27 @@ gtA.push(ci.animate([{filter:"opacity(0)"},{filter:"opacity(0)"}],{duration:de+d
 if(/^rgb\(/.test(bg))gtA.push(gt.animate([{backgroundColor:co},{backgroundColor:bg}],{duration:du*.7,delay:de+du*.2,fill:"both"}));
 return gtA[4]}
 /* 25/12 (Marie : « il faut que le Loginail et le logo, il monte en haut, et que le logo, il n'y ait que l'écriture qui reste petit à petit ») : remplace la pilule qui devenait le bouton Apple (D519).
-   UN seul geste : LOGINAIL monte, la photo et la feuille blanche montent avec lui, avec la même durée et la même courbe ; puis (Marie : « faut vraiment qu'il disparaisse directement, avant de monter ») la pilule s'efface d'abord (0,13 s), et l'écriture monte seule.
+   UN seul geste : LOGINAIL monte, la photo et la feuille blanche montent avec lui, avec la même durée et la même courbe ; (Marie : « je veux le logo quand même, refais avec le logo et tout ») le logo part AVEC LOGINAIL et fond dans l'écriture dès le début de la montée (0,28 s) : en haut, il ne reste que le mot.
    Tout est donné d'avance au téléphone (départ 0,36 s après le logo, 0,62 s de mouvement), en « transform » et « opacity » seulement : l'écran le joue seul, même pendant que l'appli se charge.
    La courbe = un ressort d'Apple sans rebond, qui part doucement de l'arrêt (.25,.25,.15,1). Pas de linear() ici : Safari ne la confie pas à l'écran. */
 var VOUV=(/[?&]ouv=([123])/.exec(location.search)||[])[1];   /* 25/12 : deux idées à comparer (Marie : « réfléchis à ce qu'on peut faire de mieux »), une seule restera */
 function monte(oa){if(VOUV)return VOUV=="1"?pinceauOuvre(oa):VOUV=="2"?seReferme(oa):logoEnHaut(oa);var h=oa.querySelector(".po-oa-logo"),ph=oa.querySelector(".po-oa-ph"),fe=oa.querySelector(".po-oa-f"),bl=o.querySelector(".ouv-bloc"),mo=o.querySelector(".ouv-mot"),fd=o.querySelector(".ouv-fond"),
-s=(E.getBoundingClientRect().width/E.offsetWidth)||1,a=mo.getBoundingClientRect(),b=h.getBoundingClientRect(),dy=(b.top-a.top)/s,dx=(b.left+b.width/2-a.left-a.width/2)/s,C="cubic-bezier(.25,.25,.15,1)",D=620,R=360,X=fe.offsetHeight;
+s=(E.getBoundingClientRect().width/E.offsetWidth)||1,a=mo.getBoundingClientRect(),b=h.getBoundingClientRect(),dy=(b.top-a.top)/s,dx=(b.left+b.width/2-a.left-a.width/2)/s,C="cubic-bezier(.25,.25,.15,1)",D=620,R=340,X=fe.offsetHeight;
 /* la photo et la feuille montent d'un bloc (jamais de vide entre les deux, et LOGINAIL ne passe pas sur les poils noirs du pinceau) ; au-dessus de la photo, le même bleu très clair que son haut */oa.style.cssText="overflow:hidden;background:#EEF6FD";
 window.__ouvOA=1;h.style.opacity="0";oaE=oa;oaH=h;o.classList.add("monte1");
 var un=function(e,k,x){x.fill="both";return e.animate(k,x)};
 oaA=[un(bl,[{transform:"translate(0,0)"},{transform:"translate("+dx+"px,"+dy+"px)"}],{duration:D,delay:R,easing:C}),
-un(lg,[{transform:"scale(1)"},{transform:"scale(.9)"}],{duration:130,delay:R-130,easing:"ease-in"}),
+un(lg,[{transform:"translateY(0) scale(1)"},{transform:"translateY(14px) scale(.6)"}],{duration:300,delay:R,easing:"cubic-bezier(.4,0,.6,1)"}),
 un(fd,[{opacity:1},{opacity:0}],{duration:300,delay:R+20,easing:"ease-out"}),
-un(lg,[{opacity:1},{opacity:0}],{duration:130,delay:R-130,easing:"ease-in"}),
+un(lg,[{opacity:1},{opacity:0}],{duration:240,delay:R+40,easing:"cubic-bezier(.4,0,.6,1)"}),
 un(ph,[{transform:"translateY("+X+"px)"},{transform:"translateY(0)"}],{duration:D,delay:R,easing:C}),
 un(fe,[{transform:"translateY("+X+"px)"},{transform:"translateY(0)"}],{duration:D,delay:R,easing:C})];
+/* le haut du vernis ne doit jamais avoir l'air d'une photo coupée net pendant qu'il monte : un voile du même bleu, qui s'en va en arrivant */
+var vo=document.createElement("i");vo.setAttribute("aria-hidden","true");vo.style.cssText="position:absolute;left:0;right:0;top:-1px;height:150px;z-index:3;pointer-events:none;background:linear-gradient(#EEF6FD,rgba(238,246,253,.8) 30%,rgba(238,246,253,0))";ph.appendChild(vo);
+oaA.push(un(vo,[{opacity:1},{opacity:0}],{duration:D-320,delay:R+320,easing:"ease-in-out"}));
 var c1=getComputedStyle(mo).color,c2=getComputedStyle(h).color;if(c1!==c2)oaA.push(un(mo,[{color:c1},{color:c2}],{duration:D,delay:R}));
 setTimeout(function(){if(oaE===oa)window.__ouvOA=2},R-180)/* le pinceau est déjà lancé quand la photo apparaît (Marie : « un peu plus à l'avance ») */;
-oaA[0].onfinish=function(){if(oaE===oa){oaFin();oaA.forEach(function(x){x.cancel()});oaA=[];lg.style.transformOrigin="";oa.style.cssText="";o.classList.remove("monte1")}};
+oaA[0].onfinish=function(){vo.remove();if(oaE===oa){oaFin();oaA.forEach(function(x){x.cancel()});oaA=[];lg.style.transformOrigin="";oa.style.cssText="";o.classList.remove("monte1")}};
 /* si le pinceau n'est pas prêt, la photo arrive quand même */setTimeout(function(){if(ph.classList.contains("att")){ph.classList.remove("att");var i=ph.querySelector("img");i&&i.animate([{opacity:0},{opacity:1}],{duration:300,easing:"ease-out"})}},R+D+500)}
 /* LOGINAIL ne voyage plus : il est à sa place, en haut. Le pinceau pose le vernis pendant que la feuille monte.
    1 : tout de suite, sans logo au milieu. 2 : le logo s'allume au milieu, s'éteint sur place (0,13 s), puis pareil.
