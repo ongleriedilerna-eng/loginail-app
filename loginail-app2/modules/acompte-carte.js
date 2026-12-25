@@ -220,6 +220,8 @@
       /* la fiche se redessine : « Encaisser » enlève l'acompte reçu */
       try { if (r0) feuilleRdv(r0.id); rendu(); } catch (e) {}
       dit("Acompte reçu ✓");
+    } else if (k === "pp-libere") {
+      const f = a.closest(".fc"), b = f && f.querySelector('.petits>[data-s="annule"]'); if (b) b.click();
     } else if (k === "pp-rendu") {
       a.disabled = true; a.textContent = "Un instant…";
       const { error } = await sb.from("rendez_vous").update({ acompte_paye: false }).eq("id", a.dataset.id);
@@ -249,15 +251,18 @@
   /* 15/12 (D297) : la fiche d'un rendez-vous réservé en ligne quand la pro prend l'acompte par PayPal.
      L'appli ne sait pas si l'argent est arrivé : c'est la pro qui le dit (« Oui, reçu »). Rien n'est marqué « payé » tout seul. */
   const regles = () => (window.__reglesAcompte ? __reglesAcompte() : {});
-  const quandCourt = d => d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + d.getHours() + " h" + (d.getMinutes() ? String(d.getMinutes()).padStart(2, "0") : "");
+  const quandCourt = d => d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + d.getHours() + " h" + (d.getMinutes() ? " " + String(d.getMinutes()).padStart(2, "0") : "");
   function lienPaypal(r) { const g = regles(); return g.paypal ? `https://paypal.me/${encodeURIComponent(g.paypal)}/${String(Math.round(+r.acompte * 100) / 100).replace(/\.0+$/, "")}EUR` : ""; }
+  /* 25/12 (sql/88, Marie : « Rappel après 24 h ») : l'e-mail de rappel est parti tout seul et toujours rien reçu → elle peut libérer la place.
+     Rien ne s'annule tout seul ; le bouton touche le vrai « Annuler » de la fenêtre (« Qui annule ? », puis le message). */
+  const rappel = r => !r.rappel_acompte || r.statut !== "prevu" ? "" : petit(`Rappel envoyé par e-mail le ${quandCourt(new Date(r.rappel_acompte))}.`) + `<button type="button" class="ac-libere" data-ac="pp-libere">Toujours rien ? Libérer la place</button>`;
   function fichePaypal(r) {
     const s = euros(+r.acompte), p = ((r.clientes && r.clientes.prenom) || nomRdv(r) || "").trim().split(/\s+/)[0];
     if (r.acompte_paye) return `<div data-ac-fiche><span class="ac-pp ok">✓ Acompte reçu · ${s}</span></div>`;
     const t = r.clientes?.telephone?.replace(/\s/g, ""), l = lienPaypal(r);
     const sms = t ? `sms:${t}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? "&" : "?"}body=${encodeURIComponent(`Bonjour ${p}, pour confirmer votre rendez-vous du ${quandCourt(new Date(r.debut))}, pensez à régler l’acompte de ${s}${l ? " : " + l : ""}. Merci !`)}` : "";
     return `<div data-ac-fiche><span class="ac-pp">Acompte PayPal à vérifier · ${s}</span>${petit(`Regarde ton PayPal : tu as reçu ${s} de ${esc(p || "ta cliente")} ?`)}
-      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-ac="pp-recu" data-id="${r.id}" style="flex:1;margin:0">Oui, reçu</button>${sms ? `<button class="btn clair" data-href="${esc(sms)}" style="flex:1;margin:0">Lui rappeler</button>` : ""}</div></div>`;
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-ac="pp-recu" data-id="${r.id}" style="flex:1;margin:0">Oui, reçu</button>${sms ? `<button class="btn clair" data-href="${esc(sms)}" style="flex:1;margin:0">Lui rappeler</button>` : ""}</div>${rappel(r)}</div>`;
   }
   /* 16/12 (D316) : rendez-vous annulé ou absence, acompte PayPal reçu : gardé (trop tard, absence) ou à lui rendre (à temps, ou annulé par la pro).
      PayPal ne passe pas par Loginail : c'est la pro qui le rend, puis touche « C'est rendu ». */
@@ -273,6 +278,8 @@
   }
   if (!document.getElementById("ac-pp-css")) { const st = document.createElement("style"); st.id = "ac-pp-css";
     st.textContent = `.ac-pp{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 11px;border-radius:999px;font-size:13px;font-weight:500;background:#FFF1DC;color:#8A5300}
+      .ac-libere{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:var(--n9-nuit,#1C2B4B);font:500 15px Jost,sans-serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+      .ac-libere:active{opacity:.55}
       .ac-pp.ok{background:#E2F5EA;color:#1D6B3F}
       #E .g-ok{display:flex;align-items:center;gap:10px;margin-top:12px;padding:13px 16px;border-radius:18px;background:#fff;font-size:15.5px;color:var(--n9-nuit,#1C2B4B)}
       #E .g-ok svg{flex:none;color:var(--n9-bleu,#2F4C7A)}
