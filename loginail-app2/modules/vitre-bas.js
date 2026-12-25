@@ -91,7 +91,7 @@ ${M}.vb-monte:not(.fe) .feuille{transform:translateY(105%)!important;transition:
     }
     if (E.classList.contains("vb-fleche-cote") !== cote) E.classList.toggle("vb-fleche-cote", cote);
   };
-  const plus_tard = () => { requestAnimationFrame(placeFleche); setTimeout(placeFleche, 450); };
+  const plus_tard = () => { const f = () => { placeFleche(); if (window.__agCale) __agCale(); }; requestAnimationFrame(f); setTimeout(f, 450); };
   if (typeof rendu === "function") { const r0 = rendu; rendu = function () { const v = r0.apply(this, arguments); try { plus_tard(); } catch (x) {} return v; }; }
   addEventListener("resize", plus_tard); plus_tard();
 

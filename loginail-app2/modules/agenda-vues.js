@@ -402,7 +402,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     /* l'écran Agenda ne descend pas : si la semaine est trop pleine, c'est la grille qui défile, sous ses dates */
     const deborde = mini > dispo - AUTOUR + .5;
     z.style.height = dispo + "px";
-    z.classList.toggle("defile", deborde);
+    z.classList.toggle("defile", deborde); z.dataset.deborde = deborde ? 1 : ""; z.style.paddingBottom = "";
     z.style.gridTemplateRows = deborde ? `44px ${Math.ceil(place)}px` : "";
     z.querySelectorAll("[data-m]").forEach(t => { t.style.top = y(+t.dataset.m) + "px"; });
     z.querySelectorAll(".av-pz").forEach(c => { const a = y(+c.dataset.de); c.style.top = a + "px"; c.style.height = Math.max(0, y(+c.dataset.aMin) - a) + "px"; });   /* 15/12 : la pause suit les heures */
@@ -506,6 +506,27 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     ajustePz(z);
     if (deborde && vu.semaine === +S.lundi) z.scrollTop = vu.haut;   /* l'écran se redessine : elle reste où elle était */
   }
+  /* 25/12 (contrôle de l'appli, petit iPhone) : « Partager mes dispos », le « + » et la flèche du retour flottent sur la fin de journée du vendredi et du samedi,
+     et rien ne défilait : Louise et Nina (17 h 15) ne pouvaient plus être touchées. Le dessin ne change pas ; seulement quand un rond cache un rendez-vous,
+     la grille monte sous le doigt, juste assez pour que la dernière heure passe au-dessus des ronds. Places fixes (offset…) : un rond grossit sous le doigt. */
+  let hautZ = 0, voisinX = 0;
+  function sousRonds(z, jour = S.jour) {
+    if (!z.hasAttribute("data-debut") || z.dataset.deborde) return;
+    const h = z.offsetHeight, dans = (e, d) => e[d] - (e.offsetParent === z ? 0 : z[d]) /* sa place dans la grille */, x0 = z.classList.contains("av-voisin") ? voisinX : z.offsetLeft, ronds = [...E.children].filter(b => b.matches(".v-fab:not(.v-fab-cl),.md-bas") && b.offsetWidth).map(b => ({ plus: b.matches(".v-fab"), g: b.offsetLeft - x0, d: b.offsetLeft - x0 + b.offsetWidth, h: b.offsetTop - hautZ, b: b.offsetTop - hautZ + b.offsetHeight }));
+    /* la flèche se pose 58 plus haut que le « + », dès que ce n'est pas aujourd'hui ; elle arrive et repart en glissant : on lit le jour, pas elle (sinon la grille sauterait) */
+    if (!memeJour(new Date(jour), new Date())) ronds.filter(r => r.plus).forEach(r => ronds.push({ ...r, h: r.h - 58, b: r.b - 58 }));
+    const cache = ronds.length && [...z.querySelectorAll(".av-b")].some(c => { if (c.hasAttribute("data-entier") || c.classList.contains("bloc") && !c.classList.contains("perso")) return false;
+      const k = c.offsetParent, g = dans(k, "offsetLeft") + c.offsetLeft, t = dans(k, "offsetTop") + c.offsetTop; return ronds.some(r => g < r.d - 3 && g + c.offsetWidth > r.g + 3 && t < r.b - 3 && t + c.offsetHeight > r.h + 3); });
+    const plus = cache ? Math.max(0, Math.round(h - Math.min(...ronds.map(r => r.h)) + 8)) : 0;
+    if ((z.dataset.plus || "") === (plus ? h + "+" + plus : "") && z.classList.contains("defile") === !!plus) return;
+    z.dataset.plus = plus ? h + "+" + plus : "";
+    if (!plus) { z.classList.remove("defile"); z.style.gridTemplateRows = z.style.paddingBottom = ""; return; }
+    const col = z.querySelector(".av-col");
+    if (!z.classList.contains("defile")) { const t = dans(col, "offsetTop"), l = col.offsetHeight; z.dataset.ligne = t + "," + l; }   /* les heures gardent exactement leur hauteur */
+    const [t, l] = z.dataset.ligne.split(",").map(Number);
+    z.classList.add("defile"); z.style.setProperty("grid-template-rows", `${t}px ${l}px`, "important"); z.style.setProperty("padding-bottom", h - t - l + plus + "px", "important");
+    if (vu.semaine === +S.lundi && !z.classList.contains("av-voisin")) z.scrollTop = vu.haut;
+  }
   if (document.fonts) document.fonts.addEventListener("loadingdone", () => { E.querySelectorAll("[data-cale]").forEach(z => z.removeAttribute("data-cale")); cale(); });
 
   /* la zone prend la place qui reste au-dessus de la barre du bas */
@@ -517,7 +538,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
        (barre-liquide.js, 4,5 %) et on la mesurait en plein mouvement : la grille gagnait ou perdait quelques points, et les noms changeaient de forme.
        On prend sa place fixe (offsetTop), qui ne bouge pas quand elle grossit. */
     const bas = ro && ro.height ? (o.offsetParent === E ? o.offsetTop : (ro.top - e.top) / ech) : E.offsetHeight, dispo = window.__peDispo && window.__peDispo(haut) || Math.max(180, Math.round(bas - haut - 12)), v = dispo + "px";
-    if (z.hasAttribute("data-debut")) return repartit(z, dispo);
+    if (z.hasAttribute("data-debut")) { repartit(z, dispo); hautZ = haut; voisinX = z.offsetLeft; sousRonds(z); return; }
     if (z.style.height !== v) z.style.height = v;
   }
   /* le rond A : même taille que ses voisins ; le mois rétrécit un peu s'il manque de place (Septembre sur petit iPhone). Une fois par dessin. */
@@ -541,6 +562,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     cale(); ajusteRond();
     if (E.querySelector(".av-menu") && (S.onglet !== "ag" || E.classList.contains("fe"))) menu(false);
   }).observe(E, { childList: true, subtree: true });
+  window.__agCale = cale;   /* vitre-bas.js : une fois les ronds posés */
   addEventListener("resize", () => { menu(false); cale(); E.querySelectorAll("[data-tv-ok]").forEach(x => x.removeAttribute("data-tv-ok")); ajusteRond(); });
 
   function menu(on) {
@@ -939,7 +961,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
        rond du jour choisi, jours fériés) est posé dès le glissé, pas seulement au 2e dessin. Chaque module s'inscrit dans window.__voisinDeco. */
     if (mode !== "mois") { const jv = vers || mode === "3j" ? vers || plusJours(S.jour, 3 * d) : plusJours(S.jour, 7 * d); (window.__voisinDeco || []).forEach(fn => { try { fn(el, jv, rdv); } catch (x) { console.error(x); } }); }
     z.after(el);
-    if (el.hasAttribute("data-debut")) { repartit(el, z.offsetHeight); const g0 = z.classList.contains("defile") && el.classList.contains("defile"); el.scrollTop = g0 ? z.scrollTop : 0; }
+    if (el.hasAttribute("data-debut")) { repartit(el, z.offsetHeight); sousRonds(el, vers || plusJours(S.jour, (mode === "3j" ? 3 : 7) * d)); const g0 = z.classList.contains("defile") && el.classList.contains("defile"); el.scrollTop = g0 ? z.scrollTop : 0; }
     if (window.__peVoisin) window.__peVoisin(el, z);   /* 23/12 : elle écrit sur sa semaine (ecrire-planning.js) */
     return { el, lundi, rdv };
   };
@@ -1012,6 +1034,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     [1, -1].forEach(s => { if (g.v[s]) deplace(g.v[s].el, but + s * g.pas, trans); });
     let minuteur;
     finit = () => {
+      const hautV = va && g.v[d] ? g.v[d].el.scrollTop : 0;
       clearTimeout(minuteur); finit = null; range(g);
       if (!va) { g.z.style.transition = ""; g.z.style.transform = ""; g.z.style.animation = ""; if (aRefaire) { aRefaire = false; rendu(); } return; }
       const nomAvant = mode === "mois" ? null : MOIS[plusJours(S.lundi, 3).getMonth()];   /* le mois écrit en haut (celui du jeudi) */
@@ -1021,6 +1044,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
         if (!partiel) sur = { jour: S.jour, lundi: S.lundi, rdv: S.rdv };   /* dernière semaine vraiment lue : on y revient s'il n'y a pas de réseau */
         S.jour = vers || plusJours(S.jour, (mode === "3j" ? 3 : 7) * d); S.lundi = g.v[d].lundi; S.rdv = g.v[d].rdv; partiel = true;
       }
+      if (mode !== "mois") { vu.semaine = +S.lundi; vu.haut = hautV; }   /* 25/12 : la semaine qui arrive reste à la hauteur où on l'a vue arriver */
       entre = ""; aRefaire = false; if (!(mode === "mois" && vers)) rendu();
       /* le nom du mois arrive du bon côté ; 06/12 (Marie : « le mois bouge ») : en Semaine, seulement s'il change (décembre → janvier) */
       if (mode === "mois" || MOIS[plusJours(S.lundi, 3).getMonth()] !== nomAvant) E.querySelectorAll('.vue.on[data-p="ag"] .nav-sem').forEach(x => x.classList.add(d > 0 ? "sa-d" : "sa-g"));
