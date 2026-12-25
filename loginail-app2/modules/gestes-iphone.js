@@ -36,7 +36,17 @@
   font:700 14.17px/22px LoginailTitre,Jost,sans-serif;letter-spacing:-.01em;color:var(--n9-nuit,var(--v-fonce,#1C2B4B));
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s ease}
 #E .gi-bande.gi-t .gi-pt{opacity:1}
-@media (prefers-reduced-motion:reduce){#E .gi-verre,#E .gi-pt{transition:none}}
+/* 25/12 (Marie : « quand je descends que ça s'enlève, et si je monte que ça se réaffiche ») : en descendant, le petit titre et son verre montent sous le
+   haut de l'écran ; il ne reste du verre que derrière l'heure et la batterie de l'iPhone (l'encoche ; rien du tout dans Safari). En remontant, ils reviennent.
+   Même durée et même courbe que la recherche de Clientèle (plus-fin.js) : les deux bougent ensemble. */
+#E .gi-bande{overflow:hidden}
+#E .gi-verre{transition:opacity .2s ease,transform .34s cubic-bezier(.32,.72,0,1)}
+#E .gi-pt{transition:opacity .2s ease,transform .34s cubic-bezier(.32,.72,0,1)}
+#E .gi-bande.gi-cache{pointer-events:none}
+#E .gi-bande.gi-cache :is(.gi-verre,.gi-pt){transform:translateY(-52px)}
+#E .gi-bande.gi-cache .gi-pt{opacity:0}
+#E .gi-bande.gi-cache.gi-vu .gi-verre{pointer-events:auto}   /* toucher l'heure : remonter tout en haut, comme sur l'iPhone */
+@media (prefers-reduced-motion:reduce){#E .gi-verre,#E .gi-pt{transition:none}#E .gi-pt{transition:opacity .2s ease}}
 /* 24/12 (Marie : « clientèle, il vient vraiment plus tard et du coup ça fait un gros bug ») : avant, la bande s'éteignait dès qu'une fiche s'ouvrait
    et revenait en fondu après sa fermeture, alors que le reste de l'écran (et la recherche) était déjà là. Maintenant elle fait partie de l'écran :
    elle recule et revient avec lui (mêmes valeurs qu'apple.css, partie 11 ; --gi-oy = le bas de l'écran, son point d'appui), sous le voile. */
@@ -256,7 +266,17 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   const verre = bande.firstChild, pt = bande.lastChild;
   const PAGES = /^(acc|cl|si|re)$/;
   const vu = oui => { if (bande.classList.contains("gi-vu") === oui) return; bande.classList.toggle("gi-vu", oui); bande.setAttribute("aria-hidden", oui ? "false" : "true"); };
-  const eteint = () => { bande.classList.remove("gi-v", "gi-t"); vu(false); };
+  const eteint = () => { bande.classList.remove("gi-v", "gi-t"); vu(false); vueS = null; };
+  /* 25/12 : dans quel sens elle va (mêmes seuils que la recherche de Clientèle : 8 px vers le bas = parti, 12 px vers le haut = revenu).
+     Le rebond de l'iPhone, en haut ou en bas de la page, ne compte pas. Tant qu'elle cherche une cliente, le haut reste : la recherche est collée dessous. */
+  let vueS = null, sAvant = 0, chemin = 0, cache = true;
+  function sensDe(v, k) {
+    const max = Math.max(0, v.scrollHeight - v.clientHeight), y = borne(v.scrollTop, 0, max), c = k === "cl" && v.querySelector(".v-cherche"), i = c && c.querySelector("input");
+    const cherche = !!i && (!!i.value || i === document.activeElement || [...c.querySelectorAll(".tris")].some(t => t.offsetHeight > 0));
+    if (vueS !== v) { vueS = v; sAvant = y; chemin = 0; cache = y <= 4; }   /* un autre écran : son titre est là si elle l'avait laissé plus bas */
+    const d = y - sAvant; sAvant = y; if (d) chemin = d * chemin < 0 ? d : chemin + d;
+    if (cherche) cache = false; else if (y <= 4) { cache = true; chemin = 0; } else if (chemin >= 8) cache = true; else if (chemin <= -12) cache = false;
+    return cache; }
   /* Clientèle : le verre derrière la recherche collée (plus-fin.js) arrive sur les 8 derniers pixels avant qu'elle se colle sous la bande.
      20/12 (Marie : « je descends dans la clientèle, je clique sur une personne, je redescends la fiche : rechercher un nom bug, un effet flou bizarre ») :
      avant, on le mesurait à l'écran (getBoundingClientRect) au moment où la fiche se fermait ; l'écran derrière était encore « reculé »
@@ -294,7 +314,7 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     /* 25/12 (vidéo de Marie) : Mon site a sa photo jusqu'en haut de l'écran. Dès 5 px de défilement, la bande claire coupait la photo en deux et cachait
        Voir et Partager. Sur la photo, comme l'iPhone : elle arrive avec le petit titre, quand « Mon site » est passé dessous. */
     const surPhoto = k === "si" && !!v.querySelector(":scope>.v9-photo:not(.sans)"), verreOn = surPhoto ? titreOn : s > 4;
-    bande.classList.toggle("gi-v", verreOn); bande.classList.toggle("gi-t", titreOn); vu(verreOn);
+    bande.classList.toggle("gi-cache", sensDe(v, k)); bande.classList.toggle("gi-v", verreOn); bande.classList.toggle("gi-t", titreOn); vu(verreOn);
   }
   document.addEventListener("scroll", e => { const t = e.target; if (t && t.classList && t.classList.contains("vue") && t.classList.contains("on")) dessine(); }, true);
   /* un autre onglet, un écran redessiné, une fenêtre ouverte : on redessine avant l'image suivante */

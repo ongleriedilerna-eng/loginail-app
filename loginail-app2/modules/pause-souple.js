@@ -423,14 +423,14 @@ html body #E#E .feuille .btn.pz-ok{display:block;width:100%;margin-top:14px!impo
     c.querySelector(".pz-bt").setAttribute("transform", `translate(${CX + CR * Math.cos(r)} ${CX + CR * Math.sin(r)})`); };
   const ecrit = () => { const c = cad(); if (!c || !D) return; const z = D.pas[D.i];
     c.querySelector(".pz-val").textContent = duree(z);
-    c.querySelector(".pz-de").innerHTML = z === D.L.z ? D.L.txt : `de ${hm(F.s)} à ${hm(F.s + z)}`;
+    c.querySelector(".pz-de").innerHTML = F.libre ? F.libre(z) : z === D.L.z ? D.L.txt : `de ${hm(F.s)} à ${hm(F.s + z)}`;
     c.setAttribute("aria-valuetext", duree(z)); F.z = z; if (F.suit) F.suit(z); };
   const cran = i => { const p = cad() && cad().classList.contains("plein"); if (!D || (i === D.i && !p)) return; if (p) cad().classList.remove("plein"); D.i = i; ecrit();
     try { window.vibreCran && window.vibreCran(); } catch (_) {}
     const v = cad() && cad().querySelector(".pz-val"); if (v && !matchMedia("(prefers-reduced-motion:reduce)").matches) { v.classList.add("pop"); setTimeout(() => v.classList.remove("pop"), 110); } };
   /* après ouvre() : le cadran prend la place libre (z0 = la durée de départ) ; pas de place = pas de cadran, on le dit */
   const monteCadran = (z0, mini) => { const c = cad(); if (!c) return;
-    const L = limite(F.j, F.s, mini);
+    const L = F.libre ? { z: Math.max(LIBRE, z0 || 0) } : limite(F.j, F.s, mini);
     if (L.z < 5) { D = null; c.nextElementSibling && c.nextElementSibling.remove(); c.outerHTML = `<div class="pz-note">Pas la place : ${L.qui && L.qui.cliente_id ? esc(String(nomRdv(L.qui)).split(" ")[0]) + " est là" : "ce moment est déjà pris"}.</div>`; return; }
     /* 20/12 (Marie : « tu peux mettre 5, 10, 15, 20, 25, 30 minutes, etc., jusqu'au truc ») : un cran toutes les 5 minutes, jusqu'à la cliente ;
        les petits points du cercle seulement à chaque demi-heure (sinon le cercle est plein de points) */
@@ -462,11 +462,13 @@ html body #E#E .feuille .btn.pz-ok{display:block;width:100%;margin-top:14px!impo
   /* 25/12 (Marie : « bloquer un créneau […] faudrait que ça fasse le même rond de pause, c'est stylé ») : le même cadran dans « Rendez-vous perso »
      (tuile « Bloquer », nouveau-rdv.js). Sans « C'est bon » : le bouton de la fiche suit, « suit(z) » est appelé à chaque cran.
      place(j, s) = combien de minutes libres à partir de s (0 = pas de place, la fiche garde ses boutons) et s'il y a quelqu'un après. */
-  const PERSO = 120;
+  const PERSO = 120, LIBRE = 240;   /* LIBRE (25/12) : l'heure n'est pas encore choisie, un tour = 4 h */
   PS.cadran = {
     place: (j, s) => { const L = limite(j, s, PERSO); return { z: L.z, apres: !!L.qui }; },
     html: () => cadranHTML("Combien de temps", false),
     monte: (j, s, z0, suit) => { j = new Date(j); j.setHours(0, 0, 0, 0); F = { j, s, z: null, mode: "perso", suit: null }; monteCadran(z0, PERSO); F.suit = suit; return F.z; },
+    /* 25/12 (Marie : « la nouveauté dans perso n'a pas été mise ») : par le « + », le jour et l'heure viennent après ; dit(z) = la petite ligne du milieu */
+    libre: (z0, suit, dit) => { F = { j: null, s: null, z: null, mode: "perso", suit: null, libre: dit }; monteCadran(z0); F.suit = suit; return F.z; },
     /* « Jusqu'au soir » / « Toute la journée » : le tour est plein, le milieu le dit ; retoucher le cadran repart d'où elle était */
     plein: (titre, dessous) => { const c = cad(); if (!c || !D) return; c.classList.add("plein"); D.a = 360; dessine(); c.querySelector(".pz-val").textContent = titre; c.querySelector(".pz-de").textContent = dessous; c.setAttribute("aria-valuetext", titre); }
   };

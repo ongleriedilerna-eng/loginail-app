@@ -79,7 +79,7 @@
   /* 22/12 (retour de Lylian) : la même rangée sert aussi à « Mon site » quand elle A un site mais pas Loginail Plus (site-a-toi.js), avec SON site dans chaque
      carte. o = { sel (où est la rangée), looks (les cartes : { n, s, v, c }), avance (seule, avant le 1er toucher), devant(l, R) (celui de devant change),
      va(R, l) (toucher celui de devant), repos(R, i) (la rangée vient de s'arrêter), touche, ici, deja, auto, courant } */
-  const BASE = { sel: ".po.sf", looks: LOOKS, avance: true, devant: l => { window.__siteLook = l.n; }, va: R => { const b = R.querySelector('.po-btn[data-po="site-creer"]'); if (b) b.click(); }, touche: false, ici: 0, deja: false, auto: 0, courant: null, arrive: true, entre: true, mvt: null, cote: true };
+  const BASE = { sel: ".po.sf", looks: LOOKS, avance: true, devant: l => { window.__siteLook = l.n; }, va: R => { const b = R.querySelector('.po-btn[data-po="site-creer"]'); if (b) b.click(); }, touche: false, ici: 0, deja: false, auto: 0, courant: null, arrive: true, entre: true, mvt: null };
   const rangees = [BASE];
   /* 22/12 soir (Marie : « je voulais que ça glisse, tu me l'as pas mise ») : l'arrivée ne se jouait qu'UNE fois par ouverture de l'appli ; en revenant sur l'onglet, tout était déjà posé,
      et figé pour de bon une fois touché. Maintenant elle se joue à CHAQUE fois qu'elle arrive sur « Mon site » (arrive), et elle se pose sur le look laissé devant.
@@ -154,9 +154,10 @@
       G = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: p, h: [[e.timeStamp, e.clientX]], sens: 0, c: e.target.closest(".sf-c"), bouge: Math.abs(v) > .6 }; deck.dataset.repos = "0"; });
     deck.addEventListener("pointermove", e => { if (!G || e.pointerId !== G.id) return; const dx = e.clientX - G.x0, dy = e.clientY - G.y0;
       if (!G.sens) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-        if (o.cote) { G.loin = true; if (Math.abs(dx) < 8) return; G.sens = 1; }   /* 23/12 : cet écran ne monte ni ne descend → un geste de travers fait glisser aussi */
-        else G.sens = Math.abs(dx) >= Math.abs(dy) ? 1 : 2;
-        if (G.sens === 1) { try { deck.setPointerCapture(G.id); } catch (x) {} G.x0 = e.clientX; G.p0 = p; G.h = []; } }   /* pas de saut au départ : on compte à partir d'ici */
+        /* 23/12 puis 25/12 (Marie, vidéo de « Mon site » : « je veux pas que ça bouge de haut en bas quand je glisse les photos ») : un doigt posé sur les photos ne fait jamais monter
+           ni descendre la page, sur les 3 rangées ; un geste de travers fait glisser aussi. La page se fait défiler partout ailleurs (titre, bouton, dessous). */
+        G.loin = true; if (Math.abs(dx) < 8) return; G.sens = 1;
+        try { deck.setPointerCapture(G.id); } catch (x) {} G.x0 = e.clientX; G.p0 = p; G.h = []; }   /* pas de saut au départ : on compte à partir d'ici */
       if (G.sens !== 1) return;
       p = G.p0 - (e.clientX - G.x0) / pas; G.h.push([e.timeStamp, e.clientX]); if (G.h.length > 6) G.h.shift(); pose(); });
     const lache = e => { if (!G || e.pointerId !== G.id) return; const g = G; G = null;
@@ -223,7 +224,7 @@ html #E .vue:has(>.sd-bienv.sf)::before{content:none}
 html #E .sd-bienv.sf,html #E .sd-bienv.sf *,html #E .sd-bienv.sf .sf-deck{touch-action:none}
 /* la rangée */
 html #E .sf .sd-scene{margin:14px -22px 0;width:auto;align-self:stretch;align-items:stretch}
-html #E .sf .sf-deck{position:relative;flex:1;min-width:0;height:100%;perspective:1100px;perspective-origin:50% 50%;touch-action:pan-y;cursor:grab;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;opacity:0;transition:opacity .4s ease}
+html #E .sf .sf-deck{position:relative;flex:1;min-width:0;height:100%;perspective:1100px;perspective-origin:50% 50%;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;opacity:0;transition:opacity .4s ease}
 html #E .sf.sf-la .sf-deck{opacity:1}
 html #E .sf.sf-net,html #E .sf.sf-net *{transition:none!important}   /* l'appli vient de redessiner l'écran : tout se pose d'un coup, rien ne se rejoue */
 html #E .sf .sf-deck:active{cursor:grabbing}

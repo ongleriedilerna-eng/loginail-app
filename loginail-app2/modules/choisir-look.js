@@ -723,6 +723,10 @@ body>.cl-gen{position:fixed}
   document.addEventListener("visibilitychange", planifie);
 
   /* ---------- mettre un look sur son site : celui d'avant part dans ses looks enregistrés ---------- */
+  /* 25/12 (Marie : « on modifie le site de Noël, et au lieu de directement avoir son site, elle a ça », une carte vide) : l'image de son site gardée était celle d'avant,
+     donc effacée, et la nouvelle mettait longtemps à se faire. Personnaliser envoie maintenant l'image avec « J'ai fini » (glisse-studio.js) : elle est là tout de suite ; la vraie est refaite derrière (cle vide). */
+  let neuve = null; addEventListener("message", m => { if (m.origin !== SITEO || !m.data || m.data.loginail !== "enregistre") return; const h = m.data.rien ? "" : m.data.image; neuve = typeof h === "string" && h.length > 2000 && h.length < 3e6 ? { html: h, quand: Date.now() } : null; }, true);
+  const poseNeuve = () => { if (!neuve || Date.now() - neuve.quand > 20000) return false; range(QUI() + "|sur", { cle: "", html: neuve.html }); return true; };
   const metSurSite = (s, meta, br) => {
     const d = br ? Object.assign(lit(), sansNous(br)) : lit();
     const avant = lit(), ancien = { id: nid(), t: avant.lookNom || "Mon look", base: avant.lookBase || "", pret: !!avant.lookPret, quand: ajd(), s: prend(avant) };
@@ -733,7 +737,7 @@ body>.cl-gen{position:fixed}
     const q = QUI() + "|", iSur = images.get(q + "sur"), iNeuf = images.get(q + (meta.id ? "moi:" + meta.id : meta.pret ? "pret:" + meta.t : "?"));
     if (!ecrit(d)) return;
     /* 21/12 nuit : les images suivent tout de suite (celle de son look d'avant va dans ses looks gardés, celle du look posé devient « sur mon site ») ; elles sont refaites derrière */
-    if (iSur) range(q + "moi:" + ancien.id, { cle: "", html: iSur.html, plat: iSur.plat }); if (iNeuf) range(q + "sur", { cle: "", html: iNeuf.html, plat: iNeuf.plat }); else oublie(q + "sur");
+    if (iSur) range(q + "moi:" + ancien.id, { cle: "", html: iSur.html, plat: iSur.plat }); if (br && poseNeuve()) {} else if (iNeuf) range(q + "sur", { cle: "", html: iNeuf.html, plat: iNeuf.plat }); else oublie(q + "sur");
     rafraichitMonSite(); mot(fe ? `Ton site est en mode ${fe.mode} ✓` : "Ton site est à jour ✓");
   };
   const rafraichitMonSite = () => { document.querySelectorAll('.vue[data-p="si"]').forEach(vu => { const y = vu.scrollTop; try { const h = VUES.si(); if (!gardeBloc(vu, h)) vu.innerHTML = h; } catch (e) {} vu.scrollTop = y; }); if (window.__fondHaut) __fondHaut(); redessine();
@@ -753,10 +757,12 @@ body>.cl-gen{position:fixed}
     /* sur une seule adresse (essais), Personnaliser écrit dans la même mémoire que l'appli : on repart de son site tel qu'il était */
     if (m && m.garde != null) try { if (localStorage.getItem("loginail-brouillon") !== m.garde) localStorage.setItem("loginail-brouillon", m.garde); } catch (e) {}
     /* Personnaliser ouvert d'ailleurs : son look a changé, ce n'est plus le look tout prêt d'origine */
-    if (!m && br) { setTimeout(() => { const d = lit(); if (d.lookPret) { d.lookPret = false; ecrit(d); redessine(); } nommeLook(fond0); }, 0); return false; }
+    if (!m && br) { setTimeout(() => { poseNeuve(); const d = lit(); if (d.lookPret) { d.lookPret = false; ecrit(d); redessine(); } nommeLook(fond0); }, 0); return false; }
     if (!m || !br) return false;
-    if (m.k === "sur") { const d = Object.assign(lit(), sansNous(br)); d.lookPret = false; if (!ecrit(d)) return true; nommeLook(fond0); setTimeout(() => { rafraichitMonSite(); mot("Ton site est à jour ✓"); }, 60); return true; }
-    if (m.k === "moi" || m.k === "pret") { setTimeout(() => metSurSite(prend(br), { id: m.id, t: m.t, base: m.base, pret: false }, br), 60); return true; }
+    if (m.k === "sur") { const d = Object.assign(lit(), sansNous(br)); d.lookPret = false; if (!ecrit(d)) return true; poseNeuve(); nommeLook(fond0); setTimeout(() => { rafraichitMonSite(); mot("Ton site est à jour ✓"); }, 60); return true; }
+    /* 25/12 : elle a pris un autre style pendant « Modifier » (Noël → un fond bleu) : le nom écrit sous son site est celui du look qu'elle a VRAIMENT (avant : « Noël » restait) */
+    if (m.k === "moi" || m.k === "pret") { setTimeout(() => { const n = Object.assign({}, br, { lookNom: m.t || "", lookBase: m.base || "" }), T = window.__lookTable && window.__lookTable.T; try { if (T) window.__lookNomme(n, (m.s || {}).fond); } catch (e) {}
+      metSurSite(prend(br), { id: m.id, t: n.lookNom || "", base: n.lookBase || "", pret: false }, br); if (!T) nommeLook((m.s || {}).fond); }, 60); return true; }
     if (m.k === "nouveau") { const d0 = lit(), n = (+d0.lookN || 1) + 1; d0.lookN = n; ecrit(d0); setTimeout(() => choixNouveau(br, "Mon look " + n), 380); return true; }
     return false; };
   const choixNouveau = (br, t) => { const base = lit().lookBase || "";
@@ -923,5 +929,5 @@ body>.cl-gen{position:fixed}
   /* l'écran Mon site déjà dessiné avant nous : on le redessine une fois */
   setTimeout(() => { try { if (document.querySelector('#E .vue[data-p="si"] .psi-gros')) rafraichitMonSite(); } catch (e) {} }, 0);
   /* arrete (24/12) : elle a pris son look, la page cachée qui fabrique les images rend sa mémoire tout de suite (site-a-toi.js) */
-  window.__choisirLook = { nu: sansDesign, remet, arrete: () => { clearTimeout(miniT); genFin(); }, /* le look qu'elle vient de prendre devient l'image de son site tout de suite (la vraie est refaite derrière) ; rien = on l'oublie */ surSite: (k, sansCh) => { const q = QUI() + "|", x = k && images.get(q + k); if (!x) return oublie(q + "sur"); if (k !== "sur") range(q + "sur", { cle: "", html: sansCh ? x.html.replace("</head>", "<style>.lgn-sticker{display:none!important}</style></head>") : x.html, plat: sansCh ? "" : x.plat }); }, image: k => { const x = images.get(QUI() + "|" + k); return x ? x.html : ""; }, apercu: o => apercu(o), planifie: () => planifie(), etat, prets, feteIci, liste, deplie: () => deplie, images: () => [...images.keys()], besoins: () => { besoinsVu = null; calcule(); return besoins.map(x => x.k); }, fabrique: () => !!(gen && gen.b), prep: () => prep && { montre: prep.montre, vivant: prep.vivant, change: prep.change, rate: prep.rate } };   /* pour les essais */
+  window.__choisirLook = { nu: sansDesign, remet, arrete: () => { clearTimeout(miniT); genFin(); }, /* le look qu'elle vient de prendre devient l'image de son site tout de suite (la vraie est refaite derrière) ; rien = on l'oublie */ surSite: (k, sansCh) => { const q = QUI() + "|", x = k && images.get(q + k); if (poseNeuve()) return; if (!x) return oublie(q + "sur"); if (k !== "sur") range(q + "sur", { cle: "", html: sansCh ? x.html.replace("</head>", "<style>.lgn-sticker{display:none!important}</style></head>") : x.html, plat: sansCh ? "" : x.plat }); }, image: k => { const x = images.get(QUI() + "|" + k); return x ? x.html : ""; }, apercu: o => apercu(o), planifie: () => planifie(), etat, prets, feteIci, liste, deplie: () => deplie, images: () => [...images.keys()], besoins: () => { besoinsVu = null; calcule(); return besoins.map(x => x.k); }, fabrique: () => !!(gen && gen.b), prep: () => prep && { montre: prep.montre, vivant: prep.vivant, change: prep.change, rate: prep.rate } };   /* pour les essais */
 })();
