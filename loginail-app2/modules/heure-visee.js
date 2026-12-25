@@ -124,8 +124,8 @@
       if (neuf) { V.m = v.m; V.jour = v.jour; bul.querySelector("b").textContent = ecrit(v.m); const j = bul.querySelector("small"); if (j) j.textContent = v.jour.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric" }); cran(); } }
     poseBulle(bul, kase, V.col, D);
   };
-  /* tout en haut ou tout en bas de l'écran : les heures défilent toutes seules, de plus en plus vite */
-  const defile = () => { if (!D || !D.on) return; const c = D.cadre, sc = c && c.sc; if (sc && !D.dehors) { const v = D.y < c.h + BORD ? D.y - c.h - BORD : D.y > c.b - BORD ? D.y - c.b + BORD : 0, a = sc.scrollTop; if (v && D.bouge) { sc.scrollTop = a + Math.max(-7, Math.min(7, v / 7)); if (sc.scrollTop !== a) suit(); } } if (D && D.on) D.raf = requestAnimationFrame(defile); };
+  /* tout en haut ou tout en bas de l'écran : les heures défilent toutes seules, doucement, un peu plus vite tout au bord */
+  const defile = () => { if (!D || !D.on) return; const c = D.cadre, sc = c && c.sc; if (sc && !D.dehors) { const v = D.y < c.h + BORD ? D.y - c.h - BORD : D.y > c.b - BORD ? D.y - c.b + BORD : 0, a = sc.scrollTop; if (v && D.bouge) { D.reste = (D.reste || 0) + Math.max(-2.4, Math.min(2.4, v / 22)); const px = Math.trunc(D.reste); if (px) { D.reste -= px; sc.scrollTop = a + px; if (sc.scrollTop !== a) suit(); } } else D.reste = 0; }   /* au plus une demi-heure tous les 0,15 s : on a le temps de lire */ if (D && D.on) D.raf = requestAnimationFrame(defile); };
   const prend = () => { if (!D || !V || V.leve || E.classList.contains("fe")) return; D.on = true; const b = V.n[1]; b.style.minWidth = b.offsetWidth + "px"; suit(); if (D) D.raf = requestAnimationFrame(defile); };
   const finit = ouvre => { const d = D; D = null; if (!d) return; clearTimeout(d.t); cancelAnimationFrame(d.raf); if (!d.on) return;
     window.__hvAvale = Date.now();   /* le « clic » du navigateur qui suit n'ouvre rien : c'est nous qui ouvrons, à l'heure de la bulle (agenda-vues.js) */
