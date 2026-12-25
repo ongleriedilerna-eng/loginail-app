@@ -163,12 +163,17 @@ html.demo-ms .ms2-dots{grid-template-columns:repeat(9,1fr);margin-bottom:4px}
     /* 18/12 (D340) : choisir-look.js (window.__lookFin) range l'ancien look dans « Choisir un look », ou demande « Le mettre sur mon site / Le garder pour plus tard » (+ Nouveau look) */
     if(m.data.loginail==="enregistre"&&m.data.br&&m.data.rien){try{window.__lookFin&&window.__lookFin(null)}catch(_){}document.querySelectorAll(".ecran").forEach(ferme);return}
     if(m.data.loginail==="enregistre"&&m.data.br){let pris=false;try{pris=!!(window.__lookFin&&window.__lookFin(m.data.br))}catch(e){console.error(e)}
-      if(!pris)ecrit(Object.assign(lit(),m.data.br));document.querySelectorAll(".ecran").forEach(ferme);if(!pris)try{dit("Mon site est à jour ✓")}catch(_){}}});
+      if(!pris)ecrit(Object.assign(lit(),m.data.br));if(pris&&m.data.image)document.querySelectorAll(".ecran").forEach(reste);document.querySelectorAll(".ecran").forEach(ferme);if(!pris)try{dit("Mon site est à jour ✓")}catch(_){}}});
   /* 26/11 : on redessine « Mon site » comme l'appli le fait (vernis.js, monsite-haut.js…) : sinon, après Personnaliser, l'ANCIENNE page revenait (« Mon style », gros bouton) */
   const PAGEV=()=>{try{if(typeof VUES!=="undefined"&&VUES.si)return VUES.si()}catch(_){}return PAGE()};
+  /* 25/12 (Marie : « au lieu de directement avoir son site, elle a ça », une carte vide) : après « Modifier », son site reste affiché (Personnaliser, sans ses boutons)
+     jusqu'à ce que la carte de « Mon site » porte son image (1,8 s au plus), puis il s'efface : jamais de carte vide entre les deux */
+  const reste=e=>{const o=e.querySelector(".ms2-grand");if(!o||!e.querySelector(".vue.on .sv"))return;o.className="ms2-reste";o.setAttribute("aria-hidden","true");const x=o.querySelector(".ms2-x");if(x)x.remove();const t0=performance.now();
+    const va=()=>{const c=e.querySelector('.vue.on .sv .sf-c[data-i="0"]');if(c&&!c.querySelector("iframe.vu")&&performance.now()-t0<1800)return setTimeout(va,50);setTimeout(()=>{o.style.opacity=0;setTimeout(()=>o.remove(),280)},c?320:0)};setTimeout(va,200)};
   const ferme=e=>{const o=e.querySelector(".ms2-grand");if(o)o.remove();if(DEMO)return;rafraichit();document.querySelectorAll('.vue[data-p="si"]').forEach(vu=>{const y=vu.scrollTop,h=PAGEV();if(!(window.__gardeBloc&&window.__gardeBloc(vu,h)))vu.innerHTML=h;vu.scrollTop=y})};
   addEventListener("message",m=>{if(m.data==="loginail-site-enregistre"){document.querySelectorAll(".ecran").forEach(ferme);try{dit("Mon site est à jour ✓")}catch(_){}}});
-  st.textContent+=`.ms2-grand{position:absolute;inset:0;z-index:95;background:#F6F3EF;animation:monte .3s both}.ms2-grand iframe{width:100%;height:100%;border:0;display:block}.ms2-grand.ms2-pont{background:var(--v-h2,#EEF6FD)}
+  st.textContent+=`.ms2-reste{position:absolute;inset:0;z-index:95;pointer-events:none;transition:opacity .25s ease}.ms2-reste iframe{width:100%;height:100%;border:0;display:block}
+.ms2-grand{position:absolute;inset:0;z-index:95;background:#F6F3EF;animation:monte .3s both}.ms2-grand iframe{width:100%;height:100%;border:0;display:block}.ms2-grand.ms2-pont{background:var(--v-h2,#EEF6FD)}
 .ms2-grand.ms2-glisse::before{content:"Ton site arrive…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 15px Jost,-apple-system,system-ui,sans-serif;color:var(--v-doux,#5B6785);pointer-events:none}
 .ms2-grand.ms2-glisse iframe{position:relative;z-index:1;background:transparent}
 .ms2-x{position:absolute;top:14px;right:14px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(30,28,27,.82);color:#fff;font-size:22px;line-height:38px;padding:0;cursor:pointer}`;
