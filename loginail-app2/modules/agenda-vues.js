@@ -176,7 +176,7 @@ ${W5} .av-g3 .av-b>:is(.av-h,.av-f,.av-p){font-size:11px!important}
 ${W5} .av-g3 .av-b>.av-n{font-size:12px!important}
 ${W5} .av-pz :is(.pz-n,.pz-h){font-size:11px!important}
 ${S5} .x-ft{font-size:11px!important}}
-${W7} .av-g .av-b.av-serre{padding-top:1px!important;padding-bottom:0!important}
+${W7} .av-g .av-b.av-serre{padding-top:0!important;padding-bottom:0!important}
 ${W7} .av-g .av-b.av-serre>:is(.av-h,.av-n){font-size:10px!important;line-height:1!important}
 ${W7} .av-g .av-b.av-serre>.av-n{padding:0!important;margin-top:0!important}
 ${W7} .av-g .av-b.av-une>.av-p:not(.av-n){flex:0 0 100%}
@@ -499,7 +499,7 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
         S1.forEach(t => T.push(["h", "", "P", t, 1, 1], ["", "", "P", t, 1, 1]));   /* tout petit iPhone : un prénom trop large finit par « … », sa prestation reste */
         const pose1 = ([q, f, k, t, s]) => { hr.style.display = q === "h" || q === "u" ? "" : "none"; c.classList.toggle("av-une", q === "u"); c.classList.toggle("av-ligne", q === "l"); c.classList.toggle("av-fin", f === "B"); c.classList.toggle("av-serre", !!s); ecrit(k); heure(f === "F" ? "F" : "");
           p.textContent = t; p.style.display = ""; p.style.maxHeight = ""; p.style.whiteSpace = "normal"; p.style.setProperty("overflow", "visible", "important"); p.style.setProperty("font-size", (s ? Math.min(TP, g3 && !etroite ? 9.5 : mini9) : TP) + "px", "important"); p.style.setProperty("line-height", s ? "1" : "1.06", "important"); };
-        const va = v => { pose1(v); return (hr.style.display === "none" || large(hr)) && (v[5] ? nm.getBoundingClientRect().width > 22 : v[0] === "l" || large(nm, nt)) && nm.getBoundingClientRect().width > 8 && p.scrollWidth <= p.clientWidth + .5 && tient() && p.getBoundingClientRect().bottom <= fond - .5; };
+        const va = v => { pose1(v); return (hr.style.display === "none" || large(hr)) && (v[5] ? nm.getBoundingClientRect().width > 22 : v[0] === "l" || large(nm, nt)) && nm.getBoundingClientRect().width > 8 && p.scrollWidth <= p.clientWidth + .5 && tient() && p.getBoundingClientRect().bottom <= fond - .4; };
         const M = repartit.vu = repartit.vu || new Map(), cle3 = [z.clientWidth, g3, h.toFixed(1), innerHeight > 770, TP, c.className.replace(/ (av-suit|eg-\w+|cp-\w+)/g, ""), d0, f0, N.L, p.dataset.t, document.fonts ? document.fonts.status : ""].join("|"), i0 = M.get(cle3);
         let i = i0 == null ? T.findIndex(va) : i0; if (i0 >= 0) pose1(T[i]); if (i0 == null) { if (M.size > 900) M.clear(); M.set(cle3, i); }
         if (i >= 0) pris = ecrite = true;
