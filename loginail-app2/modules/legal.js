@@ -136,10 +136,18 @@
       const t=fc.querySelector("[data-lg-msgt]");if(t)t.textContent=s==="acompte"?"Ton message quand tu gardes son acompte":"Ton message quand tu comptes des frais";
       const a=fc.querySelector("[data-lg-msga]");if(a)a.textContent=s==="acompte"?"{prénom}, {jour et heure}, {acompte}, {délai} et {salon} se remplissent tout seuls.":"{prénom}, {jour et heure}, {frais}, {délai} et {salon} se remplissent tout seuls. Pour être payée tout de suite, ajoute ton lien de paiement (PayPal, Wero, Lydia…)."}}};
   if(!document.getElementById("lg-dit-css")){const st=document.createElement("style");st.id="lg-dit-css";st.textContent=`.lg-dit{margin-top:12px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--n9-bleu,#2F4C7A) 9%,#fff);font-size:13.5px;line-height:1.4;color:var(--n9-bleu,#2F4C7A);text-align:left}.lg-dit b{font-weight:600}`;document.head.appendChild(st)}
+  /* 26/12 (D538, sql/89, maquette acompte-nouvelles-2612) : « À qui tu le demandes ». r.aQui = "nouvelles", sinon tout le monde (comme avant).
+     Vaut pour l'acompte ET pour la carte en garantie ; caché avec « Rien ». C'est le serveur qui reconnaît la cliente à son numéro. */
+  const AQUI=[["toutes","À toutes","Toutes tes clientes, même celles que tu connais."],["nouvelles","Aux nouvelles seulement","Tes habituées réservent sans rien payer. Celle qui n’est pas venue la dernière fois repaie comme une nouvelle."]];
+  const aQui=r=>r.aQui==="nouvelles"?"nouvelles":"toutes",aQuiDit=k=>(AQUI.find(x=>x[0]===k)||AQUI[0])[2];
+  const choixAQui=(r,mode)=>`<div data-lg-aquiz${mode==="rien"?" hidden":""}><div class="lab" style="margin-top:16px" id="lg-aqui-t">À qui tu le demandes</div>
+    <div class="chips" role="radiogroup" aria-labelledby="lg-aqui-t">${AQUI.map(([k,t])=>`<button type="button" class="chip${k===aQui(r)?" on":""}" role="radio" aria-checked="${k===aQui(r)}" data-lg-aqui="${k}">${t}</button>`).join("")}</div>
+    <div class="sous" data-lg-aquid aria-live="polite" style="text-align:left;margin:8px 0 0;font-size:13px;line-height:1.45">${aQuiDit(aQui(r))}</div></div>`;
   MSF["ms-acannul"]=()=>{const r=regles(lit()),mode=modeDe(r),on=mode==="acompte",fr=fraisSans(r),gar=String(r.garantie||"50 %");
     return croix+`<h3>Acompte et annulation</h3><div class="sous">Montré avant chaque réservation</div>
     <div class="lab" style="margin-top:12px">En réservant, ta cliente donne</div>
     <div class="lg-pay" role="radiogroup" aria-label="En réservant, ta cliente donne">${MODES.map(([k,t,s])=>`<div class="lg-po${k===mode?" on":""}" data-lg-mode="${k}" role="radio" aria-checked="${k===mode}" tabindex="0"><i></i><div><b>${t}</b><small>${s}</small></div></div>`).join("")}</div>
+    ${choixAQui(r,mode)}
     <div data-lg-garz${mode==="garantie"?"":" hidden"}><div class="lab" style="margin-top:16px">Si elle ne vient pas, tu prélèves</div>${choixGarantie(gar)}<div data-ac-gar></div></div>
     <div data-lg-acz${on?"":" hidden"}><div class="lab" style="margin-top:12px">Montant de l’acompte</div>${choixMontant(r.montant)}${choixPaiement(r)}</div>
     <div class="lab" style="margin-top:12px">Annulation gratuite jusqu’à</div>${puces("annulation",["24 h avant","48 h avant","72 h avant"],r.annulation)}
@@ -155,7 +163,8 @@
   document.addEventListener("click",ev=>{const t=ev.target;
     const md=t.closest("[data-lg-mode]");if(md){ev.stopPropagation();const fc=md.closest(".fc"),k=md.dataset.lgMode;
       fc.querySelectorAll("[data-lg-mode]").forEach(x=>{const on=x===md;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)});
-      fc.querySelector("[data-lg-acz]").hidden=k!=="acompte";fc.querySelector("[data-lg-garz]").hidden=k!=="garantie";majDit(fc);return}
+      fc.querySelector("[data-lg-acz]").hidden=k!=="acompte";fc.querySelector("[data-lg-garz]").hidden=k!=="garantie";const az=fc.querySelector("[data-lg-aquiz]");if(az)az.hidden=k==="rien";majDit(fc);return}
+    const aq=t.closest("[data-lg-aqui]");if(aq){ev.stopPropagation();const fc=aq.closest(".fc");fc.querySelectorAll("[data-lg-aqui]").forEach(x=>{const on=x===aq;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)});fc.querySelector("[data-lg-aquid]").textContent=aQuiDit(aq.dataset.lgAqui);return}
     const po=t.closest("[data-lg-po]");if(po&&!t.closest("input,button,a,label")){ev.stopPropagation();po.parentElement.querySelectorAll("[data-lg-po]").forEach(x=>{const on=x===po;x.classList.toggle("on",on);x.setAttribute("aria-checked",on);x.querySelector(".lg-pplus").hidden=!on});
       majDit(po.closest(".fc"));if(po.dataset.lgPo==="paypal"){voitPaypal(po.closest(".fc"));const i=po.querySelector("[data-lg-pp]");if(i&&!i.value)i.focus()}return}
     const rem=t.closest("[data-lg-rem]");if(rem){ev.stopPropagation();const fc=rem.closest(".fc"),ta=fc&&fc.querySelector("[data-lg-msg]"),o=fc&&fc.querySelector('[data-lg-ch="tutoie"] .on');if(ta){ta.value=BASE(ta.dataset.sorte)[o&&o.textContent==="Tu"?"Tu":"Vous"];}return}
@@ -172,7 +181,7 @@
     const ok=t.closest("[data-lg-ok]");if(!ok)return;ev.stopPropagation();const fc=ok.closest(".fc"),e=ok.closest(".ecran"),b=lit();
     if(ok.dataset.lgOk==="legal"){const L=b.legal||{};fc.querySelectorAll("[data-lg]").forEach(i=>L[i.dataset.lg]=i.value.trim());L.siret=L.siret.replace(/\s/g,"");L.tvaNon=fc.querySelector('[data-lg-sw="tvaNon"]').classList.contains("on");
       if(L.siret&&!/^\d{14}$/.test(L.siret)){toast(e,"Le SIRET a 14 chiffres");return}b.legal=L}
-    else{const r=regles(b),avant=r.montant,M=fc.querySelector('[data-lg-ch="montant"]')?litMontant(fc):{ok:true},m0=fc.querySelector("[data-lg-mode].on");if(m0){r.protege=m0.dataset.lgMode;r.acompte=r.protege==="acompte"}
+    else{const r=regles(b),avant=r.montant,M=fc.querySelector('[data-lg-ch="montant"]')?litMontant(fc):{ok:true},m0=fc.querySelector("[data-lg-mode].on");if(m0){r.protege=m0.dataset.lgMode;r.acompte=r.protege==="acompte"}const aq0=fc.querySelector("[data-lg-aqui].on");if(aq0)r.aQui=aq0.dataset.lgAqui;
       /* D402 : la garantie n'est écrite que si le serveur l'a allumée (Stripe relié, nom et SIRET) : jamais une règle affichée qui ne marche pas */
       if(m0&&r.protege==="garantie"){const G=litGarantie(fc);if(!G.ok){toast(e,G.dit);return}r.garantie=G.val;
         if(!fc._gar&&window.LOGI_ACOMPTE&&LOGI_ACOMPTE.garantie){const mot=ok.textContent;ok.disabled=true;ok.textContent="Un instant…";
@@ -206,7 +215,7 @@
   /* 16/12 (D316) : deux lignes, « Acompte et annulation » + « Retard » (avant : Acompte / Retard / Annulation) */
   const valAc=r=>r.acompte?r.montant+" · "+String(r.annulation||"48 h avant").replace(" avant",""):(modeDe(r)==="garantie"?"Garantie · ":"Sans · ")+String(r.annulation||"48 h avant").replace(" avant","");
   const trois=()=>{const r=regles(lit()),fr=!r.acompte&&r.frais&&r.frais!=="Rien"?" · frais "+r.frais:"";
-    return [["ms-acannul","Acompte et annulation",valAc(r),(r.acompte?"Acompte de "+r.montant+(r.paiement==="paypal"?" par PayPal":r.paiement==="carte"?" par carte":""):modeDe(r)==="garantie"?"Carte en garantie, "+garDit(String(r.garantie||"50 %")):"Sans acompte")+" · annulation gratuite jusqu’à "+r.annulation+fr,IC.acompte],
+    return [["ms-acannul","Acompte et annulation",valAc(r),(r.acompte?"Acompte de "+r.montant+(r.paiement==="paypal"?" par PayPal":r.paiement==="carte"?" par carte":""):modeDe(r)==="garantie"?"Carte en garantie, "+garDit(String(r.garantie||"50 %")):"Sans acompte")+(modeDe(r)!=="rien"&&aQui(r)==="nouvelles"?" · nouvelles clientes seulement":"")+" · annulation gratuite jusqu’à "+r.annulation+fr,IC.acompte],
       ["ms-retard","Retard",r.retard,r.retard+" accepté",IC.retard]]};
   const coupe=()=>{document.querySelectorAll('.v9l[data-a="ms-bon"],.ligne[data-a="ms-bon"]').forEach(x=>{const T=trois();
     if(x.classList.contains("v9l"))x.replaceWith(...T.map(([a,t,v,,ic])=>{const n=x.cloneNode(true);n.dataset.a=a;const bb=n.querySelector(".v9l-txt b");if(bb)bb.textContent=t;const sm=n.querySelector(".v9l-txt small,.v9l-txt span");if(sm)sm.remove();

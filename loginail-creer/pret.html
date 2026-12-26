@@ -1995,11 +1995,11 @@ function regleLigne(t){
   const G=Object.assign({acompte:true,montant:"15 €",retard:"10 min",annulation:"48 h avant",frais:"Rien"},(typeof BR!=="undefined"&&BR&&BR.regles)||{});
   const lg=(typeof L==="object"&&Object.keys(L).find(k=>L[k]===t))||"fr",h=(String(G.annulation).match(/\d+/)||["48"])[0],m=(String(G.retard).match(/\d+/)||["10"])[0];
   const mt=String(G.montant||"15 €").replace(/\s*(€|%)/," $1"),fr=/\d/.test(G.frais||"")?String(G.frais).replace(/\s*€/," €"):"";
-  const T={fr:[`Acompte de ${mt} à la réservation`,"Sans acompte",`annulation gratuite jusqu’à ${h} h avant`,`${m} min de retard acceptées`,`puis ${fr} si annulation tardive ou absence`],
-    en:[`${mt} deposit when booking`,"No deposit",`free cancellation up to ${h} h before`,`${m} min late accepted`,`then ${fr} for late cancellation or no-show`],
-    it:[`Acconto di ${mt} alla prenotazione`,"Nessun acconto",`disdetta gratuita fino a ${h} h prima`,`${m} min di ritardo accettati`,`poi ${fr} per disdetta tardiva o assenza`],
-    es:[`Señal de ${mt} al reservar`,"Sin señal",`cancelación gratuita hasta ${h} h antes`,`${m} min de retraso aceptados`,`después ${fr} por cancelación tardía o ausencia`],
-    de:[`${mt} Anzahlung bei der Buchung`,"Keine Anzahlung",`kostenlose Stornierung bis ${h} Std. vorher`,`${m} Min. Verspätung akzeptiert`,`danach ${fr} bei später Stornierung oder Nichterscheinen`]}[lg]||[];
+  const nv=G.aQui==="nouvelles",T={fr:[`Acompte de ${mt} ${nv?"pour un premier rendez-vous":"à la réservation"}`,"Sans acompte",`annulation gratuite jusqu’à ${h} h avant`,`${m} min de retard acceptées`,`puis ${fr} si annulation tardive ou absence`],
+    en:[`${mt} deposit ${nv?"for a first visit":"when booking"}`,"No deposit",`free cancellation up to ${h} h before`,`${m} min late accepted`,`then ${fr} for late cancellation or no-show`],
+    it:[`Acconto di ${mt} ${nv?"per la prima visita":"alla prenotazione"}`,"Nessun acconto",`disdetta gratuita fino a ${h} h prima`,`${m} min di ritardo accettati`,`poi ${fr} per disdetta tardiva o assenza`],
+    es:[`Señal de ${mt} ${nv?"para la primera visita":"al reservar"}`,"Sin señal",`cancelación gratuita hasta ${h} h antes`,`${m} min de retraso aceptados`,`después ${fr} por cancelación tardía o ausencia`],
+    de:[`${mt} Anzahlung ${nv?"beim ersten Termin":"bei der Buchung"}`,"Keine Anzahlung",`kostenlose Stornierung bis ${h} Std. vorher`,`${m} Min. Verspätung akzeptiert`,`danach ${fr} bei später Stornierung oder Nichterscheinen`]}[lg]||[];
   if(!T.length)return t.regles;
   return [G.acompte===false?T[1]:T[0],T[2],T[3],fr?T[4]:""].filter(Boolean).join(", ");
 }
@@ -3048,7 +3048,7 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="../loginail-site/options-site.js?v=kn2012"></script><script src="resa-simu.js?v=tl2012"></script><script src="legal-site.js?v=2411d"></script><script src="menu-carre.js?v=3"></script><script src="menu-coffin.js?v=3"></script>
+<script src="../loginail-site/options-site.js?v=kn2012"></script><script src="resa-simu.js?v=tl2012"></script><script src="legal-site.js?v=nouv2612"></script><script src="menu-carre.js?v=3"></script><script src="menu-coffin.js?v=3"></script>
 <script>
 /* 09/11 (Marie) : les charms posés avec le présentoir (BR.stickers : n, x en % de la largeur, y en px, taille s, rotation r, largeur w du téléphone) ; ils flottent doucement */
 /* 09/12 (Marie : « quand je clique sur Voir mon site, je vois pas les charms ») : les images des charms sont en .webp sur loginail.fr depuis la conversion ; ici on demandait encore des .png (introuvables). Même dessin que le site (couleur des étoiles, charm retourné). */
