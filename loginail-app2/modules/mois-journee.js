@@ -56,14 +56,14 @@
     pauses.forEach(([u, v]) => { g += `<div class="mjb-pz" data-pfin="${+new Date(j.getFullYear(), j.getMonth(), j.getDate(), 0, v)}" style="top:${y(u)}px;height:${((v - u) * K - 1).toFixed(1)}px">Pause</div>`; });
     L.forEach(x => {
       const r = x.r, perso = !r.cliente_id, la = auj && !perso && !/^(fini|absente|annule)$/.test(r.statut), passe = j < jour0 || (auj && x.b <= mn0), haut = Math.max(20, (x.b - x.a) * K);
-      const c = essaie(() => window.__couleursPresta.pour(r), ""), nom = nomRdv(r), quoi = perso ? "" : titreRdv(r), une = perso || haut < 34;   /* court : une seule ligne, comme en Jour */
+      const c = essaie(() => window.__couleursPresta.pour(r), ""), nom = nomRdv(r), quoi = perso ? "" : titreRdv(r), une = perso || haut < 34;   /* court : une seule ligne, comme en Jour ; 26/12 : la prestation au bout de la ligne */
       /* 24/12 (Marie : « semi-renforcé, c'est coupé », Emmy le 10 mars à midi) : 3 lignes demandent 49 points, une heure n'en fait que 40 : le bas du nom et de la
          prestation était mangé. De 50 à 70 min : l'heure et le nom sur la 1re ligne, la prestation dessous, en entier. */
       const deux = !une && haut < 49.5;
       const cl = (perso ? " perso" : "") + (passe ? " passe" : "") + (une ? " une" : deux ? " deux" : "") + (suivante && suivante.id === r.id ? " suiv" : "") + (la && x.a <= mn0 && x.b > mn0 ? " ici" : "");   /* « ici » : au salon en ce moment (D531) */
       const place = x.n > 1 ? `left:calc(70px + (100% - 70px) * ${(x.col / x.n).toFixed(4)});width:calc((100% - 70px) / ${x.n} - 2px);` : "";
       g += `<button type="button" class="mjb-r${cl}" data-rdv="${esc(r.id)}" style="top:${y(x.a)}px;height:${haut.toFixed(1)}px;${place}${c ? `--mjb-c:${c};--mjb-p:${essaie(() => window.__couleursPresta.plein(c), "")}` : ""}"${auj ? ` data-u="${x.a}" data-v="${x.b}"${la ? " data-la" : ""}` : ""} aria-label="${esc(`${nom}, ${hF(x.a)} à ${hF(x.b)}${quoi ? ", " + quoi : ""}${r.source === "en_ligne" ? ", réservé en ligne" : ""}`)}">`
-        + `${perso ? CAD : ""}<span class="mjb-h">${r.source === "en_ligne" ? GLOBE : ""}${hF(x.a)}</span><b>${esc(nom)}${essaie(() => window.__duPour(r), 0) ? BILLET : ""}</b>${quoi && !une ? `<em>${esc(quoi)}</em>` : ""}</button>`;
+        + `${perso ? CAD : ""}<span class="mjb-h">${r.source === "en_ligne" ? GLOBE : ""}${hF(x.a)}</span><b>${esc(nom)}${essaie(() => window.__duPour(r), 0) ? BILLET : ""}</b>${quoi ? `<em>${esc(quoi)}</em>` : ""}</button>`;
     });
     /* le trait de maintenant : sa hauteur est posée à part (trait()), pour que l'écran ne soit pas redessiné chaque minute */
     if (auj) g += `<div class="mjb-m" data-a="${A}" data-b="${B}" hidden></div>`;
@@ -83,6 +83,15 @@
     for (const n of [c.nom ? c.prenom + " " + c.nom.trim()[0].toUpperCase() + "." : "", c.prenom]) if (n && n.length < t.data.trim().length) { t.data = n; if (b.scrollWidth <= b.clientWidth) return; }
   });
 
+  /* 26/12 (Marie : « il faut qu'on voie qu'est-ce que c'est comme rendez-vous ») : une prestation trop longue pour sa ligne s'écrit en plus court (« Semi mains et pieds ») avant de finir par « … » */
+  const prestas = () => E.querySelectorAll('.vue[data-p="ag"] :is(.mjb-r>em,.pap .pr .v9-presta):not([data-court])').forEach(x => {
+    if (!x.clientWidth || document.fonts && document.fonts.status !== "loaded") return; x.dataset.court = "1"; if (x.scrollWidth <= x.clientWidth || !window.__poseCourte) return;
+    const t = x.textContent.trim(); if (/acompte/.test(t)) return;
+    /* un long nom sur la même ligne laisse sa place : « Mathilde V. » puis « Mathilde », et la prestation reste entière */
+    const l = x.closest(".mjb-r,.pr"), b = l && l.matches(".une,.v-une") && l.querySelector(":scope>b"), r = b && (S.rdv || []).find(y => y.id === l.dataset.rdv), c = r && r.clientes, n0 = b && [...b.childNodes].find(n => n.nodeType === 3 && n.data.trim());
+    if (c && c.prenom && n0) for (const n of [c.nom ? c.prenom + " " + c.nom.trim()[0].toUpperCase() + "." : "", c.prenom]) if (n && n.length < n0.data.trim().length) { n0.data = n; if (x.scrollWidth <= x.clientWidth) return; }
+    for (const n of window.__poseCourte(t)) { x.textContent = n; if (x.scrollWidth <= x.clientWidth) return; } });
+
   const ag0 = VUES.ag;
   VUES.ag = function () {
     const h = ag0.apply(this, arguments);
@@ -97,7 +106,7 @@
   new MutationObserver(() => {
     const v = E.querySelector('.vue.on[data-p="ag"]'), ici = !!(v && v.querySelector(".mjb"));
     if (la && !ici && v && v.scrollTop) v.scrollTop = 0;
-    la = ici; if (ici) trait(); noms();
+    la = ici; if (ici) trait(); noms(); prestas();
   }).observe(E, { childList: true, subtree: true });
   setInterval(trait, 15000);
 
@@ -132,6 +141,7 @@ ${V} .mjb-du{display:inline-block;margin-left:6px;vertical-align:-2px;line-heigh
 ${V} .mjb-r.une{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;padding-top:0!important}
 ${V} .mjb-r.une>.mjb-h{font-size:14px;line-height:1.2}
 ${V} .mjb-r.une>b{flex:0 1 auto;min-width:0;padding:0;font-size:14px;line-height:1.2}
+${V} .mjb-r.une>em{flex:1 1 0;min-width:0;font-size:12.5px;line-height:1.2}
 ${V} .mjb-r>*{flex-shrink:0}   /* 24/12 : une ligne garde sa hauteur, elle ne se tasse jamais */
 ${V} .mjb-r.deux{flex-flow:row wrap;align-content:center;align-items:baseline;gap:1px 8px;padding-top:0!important}
 ${V} .mjb-r.deux>.mjb-h{font-size:14px;line-height:1.2}

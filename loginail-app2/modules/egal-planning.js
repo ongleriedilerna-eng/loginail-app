@@ -50,16 +50,17 @@ ${AG} .pap .pr.eg-passe{opacity:.5!important}
 /* un rendez-vous court = une ligne : l'heure en gris puis le prénom (maquette .rdv.court) */
 ${AG} .pap .pr.v-une{display:flex!important;flex-direction:row!important;align-items:center!important;gap:0!important;padding:0 10px 0 14px!important;white-space:nowrap}
 ${AG} .pap .pr.v-une>b{order:2;flex:0 1 auto;min-width:0;font-size:14px!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-${AG} .pap .pr.v-une>span{order:1;flex:none;display:block!important;font-size:0!important;line-height:0!important;margin:0 8px 0 0!important;overflow:visible!important}
-${AG} .pap .pr.v-une>span>strong{font:400 14px/1.2 Jost,sans-serif!important;color:var(--n9-gris)!important}
-${AG} .pap .pr.v-une>span>:not(strong){display:none!important}
+/* 26/12 (Marie : « même en petit, mais il faut qu'il y ait l'écriture ») : l'heure, le nom, puis la prestation sur la même ligne */
+${AG} .pap .pr.v-une>span{display:contents!important}
+${AG} .pap .pr.v-une>span>strong{order:1;flex:none;margin:0 8px 0 0!important;font:400 14px/1.2 Jost,sans-serif!important;color:var(--n9-gris)!important}
+${AG} .pap .pr.v-une>span>:not(strong):not(.v9-presta){display:none!important}
 ${AG} .pap .pr.v-une.v9-suiv>span>strong{color:rgba(255,255,255,.78)!important}
 ${AG} .pap .pr:not(.v-une){display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding-top:4px!important;overflow:hidden}
 ${AG} .pap .pr:not(.v-une)>span{display:contents!important}
 ${AG} .pap .pr:not(.v-une)>span>strong{order:-1;display:block;font:400 11.5px/1.1 Jost,sans-serif!important;font-variant-numeric:tabular-nums;color:inherit!important;margin:0!important;white-space:nowrap}
 ${AG} .pap .pr:not(.v-une)>b{order:0;display:block;line-height:1.1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${AG} .pap .pr:not(.v-une)>span>.v9-presta{order:1;display:block;font:400 12.5px/1.15 Jost,sans-serif!important;color:inherit!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-${AG} .pap .pr.v-une>span>.v9-presta{display:none!important}
+${AG} .pap .pr.v-une>span>.v9-presta{order:3;display:block;flex:1 1 0;min-width:0;margin:0 0 0 8px;font:400 12.5px/1.2 Jost,sans-serif!important;color:inherit!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 24/12 (Marie : « les trucs coupés, c'est pas normal ») : trop bas pour 3 lignes (environ 1 h 05 à 1 h 10) : l'heure et le nom sur la 1re ligne, la prestation dessous */
 ${AG} .pap .pr.v-deux:not(.v-une){flex-flow:row wrap!important;align-content:center!important;align-items:baseline!important;gap:1px 8px!important;padding-top:0!important;padding-bottom:0!important}
 ${AG} .pap .pr.v-deux:not(.v-une)>span>strong{flex:none;font-size:14px!important;line-height:1.2!important}

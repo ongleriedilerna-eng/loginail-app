@@ -105,7 +105,7 @@ html.v9 #E .vue[data-p="ag"] .av-g>.av-tj{position:relative;z-index:4;height:54p
     const r = place / (pl.length * plh); if (!(r < 1) || r < .82) return;
     p.style.setProperty("--plh", (plh * r).toFixed(2) + "px"); p.dataset.k = (k * r).toFixed(3);
     p.querySelectorAll(".pr,.v-now").forEach(x => { const t = num(x.style.top), h = num(x.style.height);
-      if (!isNaN(t)) x.style.top = (t * r).toFixed(1) + "px"; if (!isNaN(h)) x.style.height = (h * r).toFixed(1) + "px"; });
+      if (!isNaN(t)) x.style.top = (t * r).toFixed(1) + "px"; if (!isNaN(h)) { x.style.height = (h * r).toFixed(1) + "px"; if (x.classList.contains("pr")) { x.classList.toggle("v-une", h * r < 34); x.classList.toggle("v-deux", h * r >= 34 && h * r < 49.5); } } });
   };
 
   const marqueFerme = p => p.querySelectorAll(":scope>.pr").forEach(x => { const r = (S.rdv || []).find(y => String(y.id) === x.dataset.rdv); x.classList.toggle("fixp-ferme", !!(r && !r.cliente_id && /^Fermé/.test(r.titre || ""))); });

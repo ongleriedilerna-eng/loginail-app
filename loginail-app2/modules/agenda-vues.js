@@ -166,7 +166,7 @@ html.v9 body #E#E#E>.jc-rond{bottom:calc(max(24px,env(safe-area-inset-bottom)) +
 
   /* 25/12 (D531) : en Semaine, rien sous 11 points (le minimum conseillé par Apple ; avant : 9 à 10). Moins de 351 de large : les tailles d'avant.
      Écran court (Safari, iPhone SE) : lignes serrées, pour garder l'heure de fin. */
-  { const s5 = document.createElement("style"), W5 = 'html.v9 body #E#E#E#E#E#E .vue[data-p="ag"]', S5 = W5 + " .av-g:not(.av-g3)";
+  { const s5 = document.createElement("style"), W5 = 'html.v9 body #E#E#E#E#E#E .vue[data-p="ag"]', S5 = W5 + " .av-g:not(.av-g3)", W7 = W5.replace("#E", "#E#E");
     s5.id = "av-taille-11"; s5.textContent = `@media (min-width:351px){
 ${S5} .av-b{padding:3px 0 1.5px 3px!important}
 ${S5} .av-b>:is(.av-h,.av-f){font-size:11px!important;line-height:1.1!important;letter-spacing:-.1px!important}
@@ -176,6 +176,17 @@ ${W5} .av-g3 .av-b>:is(.av-h,.av-f,.av-p){font-size:11px!important}
 ${W5} .av-g3 .av-b>.av-n{font-size:12px!important}
 ${W5} .av-pz :is(.pz-n,.pz-h){font-size:11px!important}
 ${S5} .x-ft{font-size:11px!important}}
+${W7} .av-g .av-b.av-serre{padding-top:1px!important;padding-bottom:0!important}
+${W7} .av-g .av-b.av-serre>:is(.av-h,.av-n){font-size:10px!important;line-height:1!important}
+${W7} .av-g .av-b.av-serre>.av-n{padding:0!important;margin-top:0!important}
+${W7} .av-g .av-b.av-une>.av-p:not(.av-n){flex:0 0 100%}
+${W7} .av-g .av-b.av-une:not(.av-bas){flex-wrap:wrap;align-content:flex-start}
+${W7} .av-g .av-b>.av-p:not(.av-n){padding-right:1px}
+${W7} .av-g .av-b.av-serre>.av-p:not(.av-n){letter-spacing:-.3px!important}
+/* 3 jours, 15 à 30 min sur un petit iPhone : « Bérénice B. Dépose » sur une seule ligne */
+${W7} .av-g .av-b.av-ligne{flex-direction:row!important;align-items:center!important;gap:.4em;padding-top:0!important;padding-bottom:0!important}
+${W7} .av-g .av-b.av-ligne>.av-n{flex:none;width:auto!important}
+${W7} .av-g .av-b.av-ligne>.av-p:not(.av-n){flex:1 1 0;min-width:0;white-space:nowrap!important}
 @media (min-width:351px) and (max-height:770px){${S5} .av-b{padding-top:2px!important}${S5} .av-b>:is(.av-h,.av-f,.av-n,.av-p){line-height:1!important}}
 @media (min-width:351px) and (max-height:680px){${S5} .av-b{padding-top:1px!important;padding-bottom:0!important}}`;
     document.head.appendChild(s5); }
@@ -235,6 +246,15 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
     .replace(/^beauté des /i, "Beauté ")
     .replace(/semi[\s-]+permanente?/i, "Semi")
     .trim()).join(" + ");
+
+  /* 26/12 (Marie : « il faut qu'on voie qu'est-ce que c'est comme rendez-vous. Semi-renforcé, je le vois pas. Pose américaine, je vois juste marqué pose […] même en petit ») :
+     les façons d'écrire une prestation, de la plus complète à la plus courte. Jamais le premier mot tout seul : « Pose américaine » finit en « Américaine », pas en « Pose ». */
+  const ABR = [[/semi[\s-]+renforc\S*/i, "Semi renf."], [/remplissage/i, "Rempli."], [/^pose\s+(?=\p{L}{4})/iu, ""], [/\s+(et|&)\s+/gi, " "], [/\s+(de|des|du|en|au|à|avec)\s+/gi, " "], [/am[ée]ricaine/i, "Améric."], [/extensions?/i, "Ext."], [/capsules?/i, "Caps."], [/^beauté\s+/i, ""], [/semi[\s-]+renf\./i, "Renf."]];
+  const maj1 = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const courtes = t => { const p = pose(t), L = [p], a = p.split(" + ")[0]; if (a !== p) L.push(a + " +"); let x = a; ABR.forEach(([q, n]) => { const y = maj1(x.replace(q, n).trim()); if (y !== x) L.push(x = y); });
+    for (let m = x.split(" "); m.length > 1;) { m.pop(); if (!/^(et|de|des|du|en|au|à|avec|\+|&|pose)$/i.test(m[m.length - 1])) L.push(m.join(" ")); }   /* vraiment plus de place : « Semi mains pieds » finit en « Semi » */
+    return [...new Set(L)]; };
+  window.__poseCourte = courtes;
 
   /* ---------- la semaine ---------- */
   function grille() {
@@ -434,6 +454,11 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       cases.forEach(o => { if (o === c || o.parentNode !== c.parentNode || fond0(o)) return; const [g2, d2] = bord.get(o), m = +o.dataset.de;
         if (m > de && m < s && g2 < d - 1 && d2 > g + 1) s = m; });
       return s; };
+    /* 26/12 : la prestation a la même taille dans toutes les cases de la grille : la plus grande où ses mots tiennent en entier dans la colonne (11 points, jusqu'à 9 : « américaine ») */
+    const g3 = z.classList.contains("av-g3"), etroite = innerWidth < 351, normale = cases.find(c => c.querySelector(".av-p:not(.av-n)") && !c.classList.contains("etroit"));
+    const TP = (() => { if (!normale) return 9; const q = normale.querySelector(".av-p:not(.av-n)"), l = normale.clientWidth - 5, x = (repartit.cv = repartit.cv || document.createElement("canvas").getContext("2d")), mots = new Set();
+      cases.forEach(c => { const u = c.querySelector(".av-p:not(.av-n)"); if (u) (u.dataset.t || u.textContent).split(/\s+|(?<=-)/).forEach(m => mots.add(m)); }); void q;
+      for (const s of etroite ? [9.5, 9, 8.5] : [11, 10.5, 10, 9.5]) { x.font = "400 " + s + "px Jost,sans-serif"; if ([...mots].every(m => x.measureText(m).width - m.length * .15 <= l)) return s; } return etroite ? 8.5 : 9; })();
     cases.forEach(c => {
       const a = y(+c.dataset.de); let h = y(+c.dataset.aMin) - a - 1;
       const s = fond0(c) ? Infinity : suivant(c); let serre = false;
@@ -442,8 +467,8 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       /* la case dit ce qui tient, jamais une ligne coupée en deux : on mesure pour de vrai (chaque ligne a sa taille d'écriture).
          D'abord la pose saute, puis l'heure : il reste toujours le prénom (le détail s'ouvre en touchant la case). */
       const hr = c.querySelector(".av-h"), nm = c.querySelector(".av-n"), nt = nm && nm.querySelector(".av-nt"), p = c.querySelector(".av-p:not(.av-n)");
-      [hr, nm, p].forEach(t => { if (t) { t.style.display = ""; t.style.removeProperty("font-size"); } }); c.classList.remove("av-une", "av-bas", "av-seul");
-      if (p) { p.textContent = p.dataset.t || (p.dataset.t = p.textContent); p.style.maxHeight = ""; p.style.whiteSpace = "nowrap"; }
+      [hr, nm, p].forEach(t => { if (t) { t.style.display = ""; t.style.removeProperty("font-size"); } }); c.classList.remove("av-une", "av-bas", "av-seul", "av-serre", "av-ligne");
+      if (p) { p.style.removeProperty("line-height"); p.style.removeProperty("overflow"); p.textContent = p.dataset.t || (p.dataset.t = p.textContent); p.style.maxHeight = ""; p.style.whiteSpace = "nowrap"; }
       const fond = c.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(c).paddingBottom) || 0) + .5;
       const tient = () => [...c.children].every(t => t.style.display === "none" || t.getBoundingClientRect().bottom <= fond);
       /* 18/12 (Marie : « j'arrive pas à avoir son prénom et son nom quand je suis dans Semaine et dans 3 jours ») : avant, la case gardait
@@ -464,8 +489,23 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       const heure = F => { if (hr) hr.innerHTML = F === "F" && f0 ? esc(d0 + " – " + f0) : F === "F2" && f0 ? esc(d0 + " –") + "<br>" + esc(f0) : F === "F3" && f0 ? esc(d0) + "<br>" + esc("– " + f0) : esc(d0); };
       heure(""); c.classList.remove("av-fin");
       const rang = v => v.includes("F") ? 0 : v.includes("B") ? 1 : v.some(x => /^F/.test(x)) ? 2 : 3;
-      let pris = !N;
-      if (N) {
+      let pris = !N, ecrite = false;
+      /* 26/12 (Marie) : une cliente = sa prestation se lit d'abord. On essaie, prestation entière puis raccourcie : heure + fin + nom, heure + nom, puis (case basse) lignes serrées, puis le nom et la prestation
+         sans l'heure (elle se lit à gauche, dans la grille). Rien de tout ça ne tient (15 ou 20 min) : comme avant, son prénom. */
+      if (N && p && hr) {
+        const S1 = courtes(p.dataset.t), noms = [...new Set(["L", "C", "P"].map(k => N[k]))].map(t => ["L", "C", "P"].find(k => N[k] === t)), T = [], mini9 = etroite ? 8.5 : 9;
+        const tetes = g3 ? [["h", "F"], ["h", ""], ["u", ""]] : [["h", "B"], ["h", ""]];
+        for (const w of [0, 1]) for (const t of S1.slice(0, w ? S1.length : 1)) { tetes.forEach(([q, f]) => noms.forEach(k => T.push([q, f, k, t, 0]))); [["h", ""], ...(g3 ? [["u", ""]] : [])].forEach(([q, f]) => noms.forEach(k => T.push([q, f, k, t, 1]))); if (!g3 || w) noms.forEach(k => T.push(["", "", k, t, 0], ["", "", k, t, 1])); if (g3) noms.forEach(k => T.push(["l", "", k, t, 1])); }
+        S1.forEach(t => T.push(["h", "", "P", t, 1, 1], ["", "", "P", t, 1, 1]));   /* tout petit iPhone : un prénom trop large finit par « … », sa prestation reste */
+        const pose1 = ([q, f, k, t, s]) => { hr.style.display = q === "h" || q === "u" ? "" : "none"; c.classList.toggle("av-une", q === "u"); c.classList.toggle("av-ligne", q === "l"); c.classList.toggle("av-fin", f === "B"); c.classList.toggle("av-serre", !!s); ecrit(k); heure(f === "F" ? "F" : "");
+          p.textContent = t; p.style.display = ""; p.style.maxHeight = ""; p.style.whiteSpace = "normal"; p.style.setProperty("overflow", "visible", "important"); p.style.setProperty("font-size", (s ? Math.min(TP, g3 && !etroite ? 9.5 : mini9) : TP) + "px", "important"); p.style.setProperty("line-height", s ? "1" : "1.06", "important"); };
+        const va = v => { pose1(v); return (hr.style.display === "none" || large(hr)) && (v[5] ? nm.getBoundingClientRect().width > 22 : v[0] === "l" || large(nm, nt)) && nm.getBoundingClientRect().width > 8 && p.scrollWidth <= p.clientWidth + .5 && tient() && p.getBoundingClientRect().bottom <= fond - .5; };
+        const M = repartit.vu = repartit.vu || new Map(), cle3 = [z.clientWidth, g3, h.toFixed(1), innerHeight > 770, TP, c.className.replace(/ (av-suit|eg-\w+|cp-\w+)/g, ""), d0, f0, N.L, p.dataset.t, document.fonts ? document.fonts.status : ""].join("|"), i0 = M.get(cle3);
+        let i = i0 == null ? T.findIndex(va) : i0; if (i0 >= 0) pose1(T[i]); if (i0 == null) { if (M.size > 900) M.clear(); M.set(cle3, i); }
+        if (i >= 0) pris = ecrite = true;
+        else { [p, hr].forEach(x => { x.style.display = ""; }); c.classList.remove("av-une", "av-fin", "av-serre", "av-ligne"); ["font-size", "line-height", "overflow"].forEach(q => p.style.removeProperty(q)); p.textContent = p.dataset.t; p.style.whiteSpace = "nowrap"; heure(""); ecrit("L"); }
+      }
+      if (N && !ecrite) {
         const i2 = N.L.indexOf(" ") > 0, c2 = !!coupe2(N.P), V = [["h", "L", "p"], ["h", "L2", "p"], ["h", "L"], ["h", "L2"], ["h", "C"], ["h", "P"], ["h", "P2"], ["u", "L"], ["u", "C"], ["u", "P"], ["L"], ["L2"], ["C"], ["P"]]
           .filter(v => (i2 || !v.includes("L2")) && (c2 || !v.includes("P2")) && (!!hr || !(v.includes("h") || v.includes("u"))) && (!!p || !v.includes("p")))
           .flatMap(v => v.includes("h") && f0 ? [[...v, "F"], [...v, "B"], [...v, "F2"], [...v, "F3"], v] : [v])
@@ -514,8 +554,8 @@ html.v9 body #E .av-menu.tv-menu>button.on>.tv-t{font-weight:500}
       if (serre && nm && !tient() && !c.classList.contains("av-bas")) nm.style.display = "none";   /* 20/12 : une case « heure + prénom » sur une ligne, centrée, reste lisible : on ne cache plus le prénom (avant : « 10:00 » tout seul) */
       /* (règle d'avant, gardée pour les autres cases) raccourcie par la suivante et trop fine pour le prénom entier : la couleur seule (jamais un prénom coupé en deux) */
       /* 24/12 (Marie : « les trucs coupés, c'est pas normal ») : un rendez-vous de 15 ou 20 min : son prénom au milieu de la case, plus rien de mangé en bas */
-      if (nm && hr && hr.style.display === "none" && c.getBoundingClientRect().height < 18) c.classList.add("av-seul");
-      if (p && p.style.display !== "none") {   /* de la place en plus : la pose peut aller à la ligne (sans pousser l'heure de fin hors de la case) */
+      if (nm && hr && !ecrite && hr.style.display === "none" && c.getBoundingClientRect().height < 18) c.classList.add("av-seul");
+      if (p && !ecrite && p.style.display !== "none") {   /* de la place en plus : la pose peut aller à la ligne (sans pousser l'heure de fin hors de la case) */
         const fin = c.classList.contains("av-fin") ? c.querySelector(".av-f").getBoundingClientRect().height : 0;
         const lp = parseFloat(getComputedStyle(p).lineHeight) || lg, lignes = Math.max(1, Math.floor((fond - fin - p.getBoundingClientRect().top) / lp + .01));
         p.style.maxHeight = lignes * lp + "px"; p.style.whiteSpace = lignes > 1 ? "normal" : "nowrap";

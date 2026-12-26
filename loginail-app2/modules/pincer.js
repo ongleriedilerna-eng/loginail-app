@@ -45,7 +45,7 @@
       if (!isNaN(h) && el.classList.contains("pr")) {
         const hh = h * z; el.style.height = hh.toFixed(2) + "px";
         el.classList.toggle("v-mini", hh < 22);
-        el.classList.toggle("v-une", hh < 42); el.classList.toggle("v-deux", hh >= 42 && hh < 49.5);
+        el.classList.toggle("v-une", hh < 34); el.classList.toggle("v-deux", hh >= 34 && hh < 49.5);
       }
     });
     p.__pzH = H;

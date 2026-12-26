@@ -455,8 +455,9 @@
       if (!isNaN(t0)) x.style.top = (t0 * k).toFixed(1) + "px";
       if (!isNaN(h0)) { const libre = Math.min(Infinity, ...debuts.filter(v => v > t0 + .1).map(v => (v - t0) * k));   /* 22/11 : jamais agrandi par-dessus le suivant */
         const h = Math.max(h0 * k, Math.min(24, libre)); x.classList.toggle("v-mini", h < 22); x.style.height = h.toFixed(1) + "px";
-        x.classList.toggle("v-deux", x.classList.contains("pr") && h >= 42 && h < 49.5);   /* 24/12 : trop bas pour 3 lignes (egal-planning.js) */
-        if (x.classList.contains("pr") && h < 42) { x.classList.add("v-une"); const st = x.querySelector("strong"); if (st) st.textContent = st.textContent.replace(/^\s*(\d{1,2}:\d{2})\s*[–—-]\s*\d{1,2}:\d{2}/, "$1"); } } }); };
+        x.classList.toggle("v-deux", x.classList.contains("pr") && h >= 34 && h < 49.5);   /* 24/12 : trop bas pour 3 lignes (egal-planning.js) ; 26/12 (Marie : « il faut qu'on voie qu'est-ce que c'est comme rendez-vous ») : dès 34 points (une heure), la prestation est dessous */
+        if (x.classList.contains("pr") && h < 49.5) { const st = x.querySelector("strong"); if (st) st.textContent = st.textContent.replace(/^\s*(\d{1,2}:\d{2})\s*[–—-]\s*\d{1,2}:\d{2}/, "$1"); }
+        if (x.classList.contains("pr") && h < 34) { x.classList.add("v-une"); const st = x.querySelector("strong"); if (st) st.textContent = st.textContent.replace(/^\s*(\d{1,2}:\d{2})\s*[–—-]\s*\d{1,2}:\d{2}/, "$1"); } } }); };
   window.__agAjuste = ajuste;   /* pour la journée voisine (jour-glisse.js) */
   const heures = () => { const p = E.querySelector('.vue.on[data-p="ag"] .pap'); if (!p) return; ajuste(p);
     if (S.papY == null) { const n = p.querySelector(".v-now"), r = p.querySelector(".pr");
