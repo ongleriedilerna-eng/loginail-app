@@ -51,7 +51,9 @@
      « la numéro 1 » (vitre claire). fond = la vitre, encre = tout ce qui est écrit, trait = la ligne entre les deux heures ; calculés depuis --v-acc (la
      couleur choisie, vernis.js) : une couleur ajoutée un jour suit toute seule. L'encre est foncée jusqu'à se lire (4,5) même sur un fond d'écran tout noir.
      voile = 0,74 (0 = transparent, 1 = plein) : il part d'ici, donc il se règle sans nouveau dépôt. Maquette : maquettes/ecran-verrouille-couleur-2412. */
-  const VOILE = .74;
+  /* 26/12 (Marie : « il est beaucoup trop rose », puis « pour écran verrouillé, on prend A ») : la vitre est BLANCHE et tout est écrit en bleu nuit, quelle que soit
+     la couleur de l'appli ; seul le trait garde cette couleur. Maquette : maquettes/fermer-fiche-2612. */
+  const VOILE = .78;
   const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), hexa = c => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase();
   const tsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m, l = (M + m) / 2; if (!d) return [0, 0];
     return [60 * (M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4), d / (1 - Math.abs(2 * l - 1))]; };
@@ -60,10 +62,10 @@
   const lisible = (a, b) => { const x = clarte(a), y = clarte(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   function teinte(acc) {
     acc = String(acc || getComputedStyle(document.documentElement).getPropertyValue("--v-acc")).trim();
-    if (!/^#[0-9a-f]{6}$/i.test(acc) || acc.toUpperCase() === "#2F4C7A") return { fond: "#C8E6FC", encre: NUIT, trait: NUIT, voile: VOILE };   /* Ciel : le bleu ciel et le bleu nuit de Loginail */
-    const [h, s] = tsl(rgb(acc)), fond = deTsl(h, s > .2 ? Math.min(.88, s * 1.25) : s, .87), pire = fond.map(v => v * VOILE);
+    if (!/^#[0-9a-f]{6}$/i.test(acc) || acc.toUpperCase() === "#2F4C7A") return { fond: "#FFFFFF", encre: NUIT, trait: NUIT, voile: VOILE };   /* Ciel : le trait en bleu nuit */
+    const [h, s] = tsl(rgb(acc)), fond = [255, 255, 255], pire = fond.map(v => v * VOILE);   /* pire : la vitre posée sur un fond d'écran tout noir */
     const fonce = (but, l) => { let c; do { c = deTsl(h, Math.min(s, .8), l); l -= .01; } while (l > .02 && lisible(c, pire) < but); return hexa(c); };
-    return { fond: hexa(fond), encre: fonce(4.6, .27), trait: fonce(3, .5), voile: VOILE };
+    return { fond: hexa(fond), encre: NUIT, trait: fonce(3, .5), voile: VOILE };
   }
 
   /* ---------- les rendez-vous de la journée (comme l'Accueil, accueil-parties.js) : sans les annulées ; passee = encaissée ou absente ---------- */
