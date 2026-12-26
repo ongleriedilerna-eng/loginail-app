@@ -53,7 +53,7 @@
     const y = m => ((m - A) * K).toFixed(1);
     let g = "";
     for (let m = A; m <= B; m += 30) g += `<div class="mjb-c${m % 60 ? "" : " plein"}"${m < B ? ` data-mjb="vide" data-m="${m}"` : ""} style="top:${y(m)}px">${m % 60 ? "" : `<i>${m >= 1440 ? "24" : m / 60} h</i>`}</div>`;
-    pauses.forEach(([u, v]) => { g += `<div class="mjb-pz" style="top:${y(u)}px;height:${((v - u) * K - 1).toFixed(1)}px">Pause</div>`; });
+    pauses.forEach(([u, v]) => { g += `<div class="mjb-pz" data-pfin="${+new Date(j.getFullYear(), j.getMonth(), j.getDate(), 0, v)}" style="top:${y(u)}px;height:${((v - u) * K - 1).toFixed(1)}px">Pause</div>`; });
     L.forEach(x => {
       const r = x.r, perso = !r.cliente_id, la = auj && !perso && !/^(fini|absente|annule)$/.test(r.statut), passe = j < jour0 || (auj && x.b <= mn0), haut = Math.max(20, (x.b - x.a) * K);
       const c = essaie(() => window.__couleursPresta.pour(r), ""), nom = nomRdv(r), quoi = perso ? "" : titreRdv(r), une = perso || haut < 34;   /* court : une seule ligne, comme en Jour */

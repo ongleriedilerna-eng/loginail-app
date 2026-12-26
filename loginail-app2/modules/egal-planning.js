@@ -180,6 +180,10 @@ html.v9 body #E#E#E#E#E#E#E .vue[data-p="ag"] .av-g .av-b.eg-ici{z-index:6!impor
 ${AG} .pap:has(>.pr.eg-ici)>.v-now{right:auto!important;width:12px!important}
 html.v9 body #E#E#E#E#E#E#E .vue[data-p="ag"] .av-g .av-col:has(>.av-b.eg-ici)>s{right:auto!important;width:4px!important}
 html.v9 body #E#E#E#E#E#E#E .vue[data-p="ag"] .pap:has(>.pr.eg-ici)>.pr.v9-suiv{box-shadow:none!important}
+/* 26/12 (Marie) : la pause finie, pâlie comme un rendez-vous passé ; toujours rayée (D351 : les rayures = la pause) */
+html.v9 body #E#E#E :is(.v-pause,.av-pz,.mjb-pz).eg-passe:not(.ps-tenu):not(.pz-tenu){background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--rvc-r1,color-mix(in srgb,var(--v-acc,#2F4C7A) 14%,#fff)) 40%,#fff) 0 7px,color-mix(in srgb,var(--rvc-r2,color-mix(in srgb,var(--v-acc,#2F4C7A) 28%,#fff)) 40%,#fff) 7px 14px)!important;color:var(--rv-pale,#6E7A8E)!important}
+html.v9 body #E#E#E .v-pause.eg-passe:not(.ps-tenu){box-shadow:0 0 0 1px color-mix(in srgb,var(--v-acc,#2F4C7A) 12%,transparent)!important}
+html.v9 body #E#E#E :is(.v-pause,.av-pz).eg-passe:not(.ps-tenu):not(.pz-tenu) *{color:var(--rv-pale,#6E7A8E)!important;opacity:1!important}
 `;
   document.head.appendChild(st);
 
@@ -190,19 +194,22 @@ html.v9 body #E#E#E#E#E#E#E .vue[data-p="ag"] .pap:has(>.pr.eg-ici)>.pr.v9-suiv{
   const pali = r => !!r.cliente_id || !/^Fermé/.test(r.titre || "");
   /* 25/12 (D531) : la cliente qui est au salon en ce moment, en couleur pleine. Pas les perso, ni une cliente encaissée, absente ou annulée */
   const enCours = (r, now) => !!(r && r.cliente_id && !/^(fini|absente|annule)$/.test(r.statut) && +new Date(r.debut) <= now && +new Date(r.fin) > now);
+  /* 26/12 (Marie : « les pauses, elles sont pas grisées quand le jour il passe ») : une pause finie pâlit aussi, dans les 4 vues.
+     data-pfin = l'heure où elle finit, écrite par pause.js (Jour), agenda-vues.js (3 jours, Semaine) et mois-journee.js (Mois) */
+  const pausesPalies = v => v.querySelectorAll("[data-pfin]").forEach(x => x.classList.toggle("eg-passe", +x.dataset.pfin <= Date.now()));
   /* 12/12 : la semaine voisine qu'on fait glisser (agenda-vues.js) arrive déjà pâlie là où il faut (avant : foncée, puis pâlie en arrivant) */
-  (window.__voisinDeco = window.__voisinDeco || []).push((f, j, rdv) => { const now = Date.now();
+  (window.__voisinDeco = window.__voisinDeco || []).push((f, j, rdv) => { const now = Date.now(); pausesPalies(f);
     let suiv = null, t = Infinity;
     f.querySelectorAll(".av-b[data-rdv]").forEach(b => { const r = (rdv || []).find(x => String(x.id) === String(b.dataset.rdv)); b.classList.toggle("eg-passe", !!(r && pali(r) && +new Date(r.fin) <= now)); b.classList.toggle("eg-ici", enCours(r, now));
       if (r && r.cliente_id && r.statut !== "annule" && memeJour(new Date(r.debut), new Date()) && +new Date(r.debut) > now && +new Date(r.debut) < t) { t = +new Date(r.debut); suiv = b; } });
     f.querySelectorAll(".av-b[data-rdv]").forEach(b => b.classList.toggle("eg-suiv", b === suiv)); });
   /* 17/12 (vidéo de Marie : en glissant d'un jour à l'autre, les rendez-vous passés arrivaient en rose foncé, puis pâlissaient d'un coup) :
      la journée voisine (jour-glisse.js) est pâlie dès sa création, comme la semaine voisine */
-  window.__jourVoisinDeco = el => { const now = Date.now();
+  window.__jourVoisinDeco = el => { const now = Date.now(); pausesPalies(el);
     el.querySelectorAll(".pap>.pr[data-rdv]").forEach(x => { const r = leRdv(x.dataset.rdv); x.classList.toggle("eg-passe", !!(r && pali(r) && +new Date(r.fin) <= now)); x.classList.toggle("eg-ici", enCours(r, now)); }); };
   const marque = () => {
     const v = E.querySelector('.vue.on[data-p="ag"]:not(.jg-voisine)'); if (!v) return;
-    const now = Date.now();
+    const now = Date.now(); pausesPalies(v);
     /* Jour : un rendez-vous fini (l'heure de fin est passée) est pâli */
     v.querySelectorAll(".pap>.pr[data-rdv]").forEach(x => { const r = leRdv(x.dataset.rdv); x.classList.toggle("eg-passe", !!(r && pali(r) && +new Date(r.fin) <= now)); x.classList.toggle("eg-ici", enCours(r, now)); });
     /* Semaine : pareil, et la prochaine cliente d'aujourd'hui en foncé */
