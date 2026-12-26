@@ -117,7 +117,7 @@
     qa("[data-o]", k).forEach(e => e.classList.toggle("on", s.o.includes(e.dataset.o))); q(".vd-fond", k).classList.toggle("loin", s.o.some(o => o !== "dispos" && q(`.vd-fe[data-o="${o}"]`, k)));
     if (F) F.style.transform = `translateY(${-(F.offsetHeight - 821) * (s.g || 0)}px)`;
     camera(i); qa("span", V.mots[i]).forEach((e, j) => { e.classList.toggle("on", j === n); e.setAttribute("aria-hidden", j !== n); }); if (muet) return;
-    V.pts[i].style.setProperty("--k", (n + 1) / L[i].pas.length); if (i === 0 && n === 0) promene(); if (s.ms) tard(s.ms, () => tape(i)); }
+    V.pts[i].style.setProperty("--k", (n + 1) / L[i].pas.length); if (i === 0) { q(".vd-so").style.pointerEvents = n ? "none" : ""; if (!n) promene(); }   /* sa journée ouverte par-dessus : le soleil, caché dessous, ne s'attrape plus */ if (s.ms) tard(s.ms, () => tape(i)); }
   const range = i => { V.k[i].classList.add("vd-sec"); etape(i, 0, true); V.k[i].offsetWidth; V.k[i].classList.remove("vd-sec"); };
   /* une carte arrive devant : les autres se remettent au début ; elle joue quand ses photos sont là (réseau lent : au bout de 4 secondes, quoi qu'il arrive) */
   function arrive(i) { stop(); V.ici = i; V.k.forEach((_, k) => k !== i && V.et[k] && range(k)); V.mots.forEach((m, k) => m.setAttribute("aria-hidden", k !== i)); V.pts.forEach((b, k) => b.style.setProperty("--k", k < i ? 1 : 0));
@@ -149,7 +149,8 @@
     v.photos = v.k.map(k => Promise.all(qa("img", k).map(x => x.decode ? x.decode().catch(() => {}) : null)));
     document.documentElement.classList.add("tour-vrai"); E.classList.remove("bas-petit"); E.setAttribute("aria-hidden", "true"); T.appendChild(o); L.forEach((_, i) => etape(i, 0, true)); mesure();
     try { window.__laSuite.note("vue"); } catch (e) {}   /* elle l'a vue commencer : elle ne redémarre plus toute seule, et sa carte dit « Revoir » (la-suite.js) */
-    v.btn.onclick = () => { if (V.fini) return; V.but === N - 1 ? ferme(true) : va(V.but + 1, .55); }; v.passe.onclick = () => ferme();
+    /* elle ne se ferme que si le bouton dit « C'est parti » : touché très vite, « Suivant » s'arrête à la dernière carte */
+    v.btn.onclick = () => { if (V.fini) return; V.dernier === N - 1 ? ferme(true) : va(V.but + 1, .55); }; v.passe.onclick = () => ferme();
     let p0 = 0; glisse(q(".vd-scene"), { debut: () => { tiens(); p0 = V.p; }, fait: dx => { const x = p0 - dx / (V.cw + 16); V.p = x < 0 ? x * .3 : x > N - 1 ? N - 1 + (x - N + 1) * .3 : x; peint(); },
       lache: vit => { V.v = -vit / (V.cw + 16); va(Math.round(borne(V.p + V.v * .16, Math.round(V.p) - 1, Math.round(V.p) + 1)), .42); },
       touche: e => { const i = Math.round(borne(V.p, 0, N - 1)), r = o.getBoundingClientRect(), g = (e.clientX - r.left) / r.width < .28; if (Math.abs(V.p - i) > .05 || i !== V.ici) return va(i, .4); va(i);
