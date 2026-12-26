@@ -13,9 +13,9 @@
   let T = null, O = null, A = null;   /* T : le créneau touché ; O : le rendez-vous ouvert depuis son créneau ; A : le mouvement en cours */
   /* tout est compté dans la page de l'appli (elle est agrandie ou réduite sur ordinateur) */
   const dans = r => { const e = E.getBoundingClientRect(), z = E.offsetWidth ? e.width / E.offsetWidth : 1; return { x: (r.left - e.left) / z, y: (r.top - e.top) / z, w: r.width / z, h: r.height / z }; };
-  /* la vraie place du créneau, même si le Planning a reculé derrière la fenêtre */
+  /* la vraie place du créneau, même si le Planning s'est avancé derrière la fenêtre (26/12 : autour de l'endroit touché, plus du bas de l'écran) */
   const placeDe = el => { const v = vue(); if (!v || !el || !v.contains(el)) return null;
-    const r = dans(el.getBoundingClientRect()), m = new DOMMatrixReadOnly(getComputedStyle(v).transform), a = m.a || 1, cx = v.offsetLeft + v.offsetWidth / 2, oy = v.offsetTop + v.offsetHeight;
+    const r = dans(el.getBoundingClientRect()), m = new DOMMatrixReadOnly(getComputedStyle(v).transform), a = m.a || 1, og = getComputedStyle(v).transformOrigin.split(" ").map(parseFloat), cx = v.offsetLeft + og[0], oy = v.offsetTop + og[1];
     const p = { x: cx + (r.x - cx) / a, y: oy + (r.y - m.f - oy) / a, w: r.w / a, h: r.h / a };
     return p.w > 12 && p.h > 8 && p.y > -p.h * .5 && p.y < E.offsetHeight - 60 ? p : null; };
   const petite = (p, f) => { const k = p.w / f.offsetWidth, bas = Math.max(0, f.offsetHeight - p.h / k);

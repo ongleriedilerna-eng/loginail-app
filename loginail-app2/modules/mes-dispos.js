@@ -1353,7 +1353,7 @@ html body #E#E .md.page .md-cjt.long[data-md=jour]:active span{transform:scale(.
 /* la petite fenêtre « Fermer ce jour », posée sur la page (la page reste dessous, assombrie) ; monte et redescend par le même chemin */
 /* mêmes mesures que la fenêtre du Planning (fond, petite barre, titre, croix à droite, boutons), relevées le 15/12 */
 html body #E#E .md-fs{position:absolute;inset:0;z-index:30}
-html body #E#E .md-fs-v{position:absolute;inset:0;background:rgba(246,238,236,.5);-webkit-backdrop-filter:blur(8px) saturate(1.15);backdrop-filter:blur(8px) saturate(1.15);opacity:0;transition:opacity .3s ease}
+html body #E#E .md-fs-v{position:absolute;inset:0;background:var(--voile);opacity:0;transition:opacity .3s ease}
 html body #E#E .md-fs-c{position:absolute;left:0;right:0;bottom:0;max-height:86%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;box-sizing:border-box;padding:12px 24px max(34px,calc(env(safe-area-inset-bottom,0px) + 24px));background:var(--fond-appli,#EEF3F8);color:var(--n9-nuit,#1C2B4B);font:16px Jost,sans-serif;text-align:left;border-radius:30px 30px 0 0;box-shadow:0 -12px 40px -16px rgba(80,30,40,.28);transform:translateY(105%);transition:transform .42s cubic-bezier(.32,.72,0,1)}
 html body #E#E .md-fs-c{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html body #E#E .md-fs-c::before{content:"";display:block;width:40px;height:4px;margin:0 auto 14px;border-radius:2px;background:rgba(30,28,27,.2)}

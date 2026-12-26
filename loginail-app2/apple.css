@@ -66,23 +66,24 @@ html #E :is(button,[role=button],a,[data-go],[data-rdv],[data-c]):not(.sw):not(.
 html #E .ong button:active{opacity:.6;transition:none}
 html #E .liste>.ligne[data-a]:active{transform:none;opacity:1}
 
-/* 11 · une fenêtre qui monte du bas (D217, Marie 05/12 : « Oui, c'est ça ») : l'écran derrière recule un peu et s'arrondit,
-   comme sur l'iPhone, avec une ombre douce dessous ; autour, plus de noir : la couleur claire de l'appli ;
-   par-dessus, un voile clair flouté (aussi pour « Fermer mon salon » et « Mes dispos », Marie : « Fermer mon salon aussi »). */
-html #E>.vue,html #E>.ong{transition:transform .45s cubic-bezier(.2,.7,.2,1),border-radius .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s ease;transform-origin:50% 100%}
-html #E.fe>.vue.on{transform:scale(.93) translateY(-6px);border-radius:22px;overflow:hidden;box-shadow:0 18px 44px -18px rgba(28,43,75,.35)}
-html #E.fe>.ong{transform:scale(.93) translateY(-6px)}
-html #E{transition:background-color .45s ease}html #E.fe{background-color:var(--n9-fond,#EEF3F8)}   /* derrière l'écran qui recule : clair (avant : noir #141211) */
+/* 11 · une fenêtre qui monte du bas : L'ÉCRAN DERRIÈRE S'AVANCE un peu, depuis l'endroit touché, et s'assombrit à peine.
+   26/12 (Marie : « ça fait un truc blanc […] faut vraiment qu'on trouve un autre truc », puis « Le 1, il s'avance ») : avant (D217) il rapetissait à .93 et laissait
+   une bande vide en haut, sous un voile flouté blanc-rosé. Agrandi, il déborde de l'écran : plus jamais de vide au bord. La barre du bas ne bouge pas.
+   --ox / --oy = l'endroit touché (gestes-iphone.js) ; --avance et --voile servent aussi aux fenêtres à part (ouvertures-accueil.js, mes-dispos.js). */
+html #E{--ox:50%;--oy:340px;--avance:1.045;--voile:rgba(28,43,75,.15)}
+@supports (color:color-mix(in srgb,red,blue)){html #E{--voile:color-mix(in srgb,var(--v-fonce,#1C2B4B) 15%,transparent)}}
+html #E>.vue{transform-origin:var(--ox) var(--oy);transition:transform .48s cubic-bezier(.32,.72,0,1)}
+html #E>.ong{transition:transform .45s cubic-bezier(.2,.7,.2,1),border-radius .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s ease;transform-origin:50% 100%}   /* comme avant : elle rapetisse en descendant (barre-insta.js) */
+html #E.fe>.vue.on{transform:scale(var(--avance));overflow:hidden}
+html #E.fe{background-color:var(--n9-fond,#EEF3F8)}
 /* !important : passe devant verre.js (carrés verre) et la partie 10 (fondu) ; le voile sombre de v9-planning.js (.v9-cg, Fermer mon salon) et v9-rdv.js (.v9-md, Mes dispos) est enlevé */
-html body #E .voile{background:rgba(246,238,236,.5)!important;-webkit-backdrop-filter:blur(8px) saturate(1.15)!important;backdrop-filter:blur(8px) saturate(1.15)!important;transition:opacity .3s ease!important}
-html #E .feuille{box-shadow:0 -12px 40px -16px rgba(80,30,40,.28)}
-/* « Réduire la transparence » demandé dans l'iPhone : voile presque opaque, sans flou */
-@media (prefers-reduced-transparency:reduce){html body #E .voile{background:rgba(246,238,236,.9)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+html body #E .voile{background:var(--voile)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:opacity .3s ease!important}
+html #E .feuille{box-shadow:0 -10px 34px -18px rgba(28,43,75,.3)}
 
-/* moins d'animations demandé dans l'iPhone : pas de rebond, pas de recul */
+/* moins d'animations demandé dans l'iPhone : pas de rebond, l'écran derrière ne bouge pas */
 @media (prefers-reduced-motion:reduce){
   html #E .ong button.rebond svg{animation:none}
-  html #E.fe>.vue.on,html #E.fe>.ong{transform:none}
+  html #E.fe>.vue.on{transform:none}
   html #E :is(button,[role=button],a,[data-a],[data-go],[data-rdv],[data-c]):not(.sw):active{transform:none}
 }
 

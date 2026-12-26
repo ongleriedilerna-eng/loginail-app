@@ -49,12 +49,12 @@
 @media (prefers-reduced-motion:reduce){#E .gi-verre,#E .gi-pt{transition:none}#E .gi-pt{transition:opacity .2s ease}}
 /* 24/12 (Marie : « clientèle, il vient vraiment plus tard et du coup ça fait un gros bug ») : avant, la bande s'éteignait dès qu'une fiche s'ouvrait
    et revenait en fondu après sa fermeture, alors que le reste de l'écran (et la recherche) était déjà là. Maintenant elle fait partie de l'écran :
-   elle recule et revient avec lui (mêmes valeurs qu'apple.css, partie 11 ; --gi-oy = le bas de l'écran, son point d'appui), sous le voile. */
-html #E#E .gi-bande{transform-origin:50% var(--gi-oy,100vh);transition:transform .45s cubic-bezier(.2,.7,.2,1),border-radius .45s cubic-bezier(.2,.7,.2,1),opacity .2s ease}
+   elle s'avance et revient avec lui (mêmes valeurs qu'apple.css, partie 11), sous le voile. */
+html #E#E .gi-bande{transform-origin:var(--ox,50%) var(--oy,340px);transition:transform .48s cubic-bezier(.32,.72,0,1),opacity .2s ease}
 #E .gi-verre{border-radius:inherit}
-html #E#E.fe .gi-bande{transform:scale(.93) translateY(-6px);border-radius:22px 22px 0 0;pointer-events:none}
+html #E#E.fe .gi-bande{transform:scale(var(--avance,1.045));pointer-events:none}
 html #E#E.fe.md-place .gi-bande{opacity:0!important}
-@media (prefers-reduced-motion:reduce){html #E#E .gi-bande{transition:opacity .2s ease}html #E#E.fe .gi-bande{transform:none;border-radius:0}}
+@media (prefers-reduced-motion:reduce){html #E#E .gi-bande{transition:opacity .2s ease}html #E#E.fe .gi-bande{transform:none}}
 /* 3 · le menu de l'appui long (rendez-vous) et celui des clientes (epingle.js) : même dessin */
 .gi-voile,.ep-voile{position:fixed;inset:0;z-index:300;background:rgba(246,243,239,.32)!important;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
   animation:gi-voile .22s ease-out both}
@@ -127,10 +127,9 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
     f.style.setProperty("transition", "none", "important"); f.style.setProperty("transform", `translateX(${x}px)${BASE}`, "important");
     if (RT) { poseCopie(p); return; }   /* l'écran de derrière et le voile ne bougent pas : une fenêtre reste ouverte */
     if (voile) { voile.style.transition = "none"; voile.style.opacity = String(1 - p); }
-    const fond = `scale(${0.93 + 0.07 * p}) translateY(${-6 * (1 - p)}px)`;
-    if (vue) { vue.style.transition = "none"; vue.style.transform = fond; vue.style.borderRadius = 22 * (1 - p) + "px"; }
-    if (ong) { ong.style.transition = "none"; ong.style.transform = fond; }
-    if (haut) { const r = 22 * (1 - p) + "px"; haut.style.transition = "none"; haut.style.transform = fond; haut.style.borderRadius = r + " " + r + " 0 0"; }
+    if (doux.matches) return;   /* moins d'animations : l'écran derrière ne bouge pas */
+    const fond = `scale(${1 + 0.045 * (1 - p)})`;   /* apple.css, partie 11 : il se repose pendant qu'elle part */
+    [vue, haut].forEach(n => { if (n) { n.style.transition = "none"; n.style.transform = fond; } });
   }
   function nettoie() {
     const { f, voile, vue, ong, haut } = pieces();
@@ -296,10 +295,13 @@ html.gi-tenu,html.gi-tenu *{-webkit-user-select:none!important;user-select:none!
   const basDans = (el, v) => { let y = 0, n = el; while (n && n !== v) { y += n.offsetTop; n = n.offsetParent; }
     return n === v ? y + el.offsetHeight - v.scrollTop + v.offsetTop : (el.getBoundingClientRect().bottom - E.getBoundingClientRect().top) / (zoomDe() || 1); };
   let vuePosee = null;
+  /* 26/12 : l'écran derrière s'avance depuis l'endroit touché (apple.css, partie 11). On ne change ce point que quand il est au repos, sinon il sauterait. */
+  addEventListener("click", e => { if ((!e.clientX && !e.clientY) || E.classList.contains("fe") || !E.contains(e.target)) return;
+    const v = E.querySelector(":scope>.vue.on"); if (!v || getComputedStyle(v).transform !== "none") return;
+    const r = E.getBoundingClientRect(), z = zoomDe() || 1; E.style.setProperty("--ox", ((e.clientX - r.left) / z).toFixed(0) + "px"); E.style.setProperty("--oy", ((e.clientY - r.top) / z).toFixed(0) + "px"); }, true);
   function dessine() {
     if (!bande.isConnected) E.appendChild(bande);
     const v = E.querySelector(":scope>.vue.on"), k = v && v.dataset.p;
-    E.style.setProperty("--gi-oy", E.offsetHeight + "px");
     /* une fenêtre est ouverte par-dessus le même écran : la bande reste comme elle était (24/12) */
     if (v && v === vuePosee && E.classList.contains("fe") && !E.classList.contains("gl-si")) return;
     vuePosee = v;

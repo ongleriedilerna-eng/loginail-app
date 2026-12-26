@@ -34,18 +34,16 @@ ${P}.oa-rentre>.vue.on{animation:oa-rentre .22s .09s ease-out backwards}
 ${P}.oa-rentre>.ong>*{animation:oa-page .22s .09s ease-out backwards!important}
 }
 @keyframes oa-page{from{opacity:0}}@keyframes oa-rentre{from{opacity:0}}@keyframes oa-part{to{opacity:0}}
-/* 3 · les fenêtres à part (Loginail Plus, Journée finie / Demain, Ta story est prête) : l'écran derrière recule, voile clair (D217), même courbe */
-html #E:has(>:is(.pw,.ar-f,.pl-f).on:not(.ft-part))>.vue.on{transform:scale(.93) translateY(-6px);border-radius:22px;overflow:hidden;box-shadow:0 18px 44px -18px rgba(28,43,75,.35)}
-html #E:has(>:is(.pw,.ar-f,.pl-f).on:not(.ft-part))>.ong{transform:scale(.93) translateY(-6px)}
+/* 3 · les fenêtres à part (Loginail Plus, Journée finie / Demain, Ta story est prête) : l'écran derrière s'avance, même voile, même courbe (apple.css, partie 11) */
+html #E:has(>:is(.pw,.ar-f,.pl-f).on:not(.ft-part))>.vue.on{transform:scale(var(--avance,1.045));overflow:hidden}
 html #E:has(>.pw.on:not(.ft-part))>.voile{opacity:1}
 #E .gi-bande{transition:opacity .2s ease}html #E:has(>:is(.pw,.ar-f,.pl-f).on:not(.ft-part))>.gi-bande{opacity:0!important}
-html body #E>:is(.ar-voile,.pl-voile),#E .oa-voile{background:rgba(246,238,236,.5);-webkit-backdrop-filter:blur(8px) saturate(1.15);backdrop-filter:blur(8px) saturate(1.15)}
-@media (prefers-reduced-transparency:reduce){html body #E>:is(.ar-voile,.pl-voile),#E .oa-voile{background:rgba(246,238,236,.9);-webkit-backdrop-filter:none;backdrop-filter:none}}
+html body #E>:is(.ar-voile,.pl-voile),#E .oa-voile{background:var(--voile);-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (prefers-reduced-motion:no-preference){html body #E>:is(.ar-f,.pl-f){transition:transform .45s ${C}}}
-@media (prefers-reduced-motion:reduce){html #E:has(>:is(.pw,.ar-f,.pl-f).on:not(.ft-part))>:is(.vue.on,.ong){transform:none}}
+@media (prefers-reduced-motion:reduce){html #E:has(>:is(.pw,.ar-f,.pl-f).on:not(.ft-part))>.vue.on{transform:none}}
 /* 4 · En attente : la page qui monte (plus bas) */
 #E .oa-copie{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--n9-fond,#EEF3F8)}
-#E .oa-copie>.vue{display:block}#E .oa-copie *{transition:none!important}#E .oa-copie .aj-b{animation:none!important}
+#E .oa-copie>.vue{display:block;transform-origin:var(--ox,50%) var(--oy,340px)}#E .oa-copie *{transition:none!important}#E .oa-copie .aj-b{animation:none!important}
 html.v9 body #E#E .oa-copie.oa-rep .vue .v-haut-ag>:is(.tete,.nav-sem){max-height:0!important;opacity:0!important;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important}
 #E .oa-copie.oa-aj :is(.ppg,.dc-in,.k .x-et){display:none!important}#E .oa-copie.oa-aj .vue .pap{padding-bottom:150px!important}
 #E .oa-voile{position:absolute;inset:0;pointer-events:none}
@@ -67,7 +65,7 @@ html.v9 body #E#E .oa-copie.oa-rep .vue .v-haut-ag>:is(.tete,.nav-sem){max-heigh
   /* ---------- En attente (attente-journee.js) : le Planning monte par-dessus l'Accueil et redescend par le même chemin.
      Avant : l'Accueil disparaissait d'un coup, puis le haut du Planning se repliait sous les yeux.
      prepare() : une image de l'écran d'avant, posée dessus le temps que le Planning se dessine ; monte() ; descend(change) : change() remet l'écran d'avant dessous. */
-  const G0 = "scale(.93) translateY(-6px)", num = n => { try { return new DOMMatrixReadOnly(getComputedStyle(n).transform).m42 || 0; } catch (e) { return 0; } };
+  const G0 = "scale(1.045)", num = n => { try { return new DOMMatrixReadOnly(getComputedStyle(n).transform).m42 || 0; } catch (e) { return 0; } };
   const vueOn = () => E.querySelector(":scope>.vue.on");
   let PG = null;   /* les mouvements en cours */
   let FOND = null;   /* l'image de l'Accueil, gardée tant que « En attente » est ouvert : on la revoit derrière quand on tire vers le bas */
@@ -92,7 +90,7 @@ html.v9 body #E#E .oa-copie.oa-rep .vue .v-haut-ag>:is(.tete,.nav-sem){max-heigh
       requestAnimationFrame(() => requestAnimationFrame(() => { if (PG !== p) return;
         const o = { duration: 450, easing: C, fill: "both" }, w = voile(61); p.N.push(w);
         c.style.zIndex = 60; v.style.zIndex = 62; v.style.background = "var(--n9-fond,#EEF3F8)"; p.V.push(v); if (b) { b.style.zIndex = 63; p.V.push(b); }
-        p.A.push(...[...c.children].map(n => n.animate([{ transform: "none" }, { transform: G0 }], o)), w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "both" }));
+        p.A.push(...[...c.children].filter(n => n.classList.contains("vue")).map(n => n.animate([{ transform: "none" }, { transform: G0 }], o)), w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "both" }));
         const M = [v, b].filter(Boolean).map(n => n.animate([{ transform: `translateY(${E.offsetHeight}px)`, borderRadius: "28px 28px 0 0" }, { borderRadius: "28px 28px 0 0", offset: .7 }, { transform: "none", borderRadius: "0px" }], o)); p.A.push(...M);
         E.classList.remove("oa-net"); M[0].finished.then(() => PG === p && finit(), () => {}); }));
     },
@@ -105,8 +103,8 @@ html.v9 body #E#E .oa-copie.oa-rep .vue .v-haut-ag>:is(.tete,.nav-sem){max-heigh
       if (doux.matches) { const a = c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease-out", fill: "forwards" }); PG = { A: [a], N: [c], V: [] }; const p = PG; a.finished.then(() => PG === p && finit(), () => {}); return; }
       const w = voile(74), p = PG = { A: [], N: [c, w], V: [] };
       requestAnimationFrame(() => requestAnimationFrame(() => { if (PG !== p) return;
-        const o = { duration: 400, easing: C, fill: "both" }, d = vueOn(), q = E.querySelector(":scope>.ong");
-        p.A.push(...[d, q].filter(Boolean).map(n => n.animate([{ transform: G0 }, { transform: "none" }], o)), w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "both" }));
+        const o = { duration: 400, easing: C, fill: "both" }, d = vueOn();
+        p.A.push(...[d].filter(Boolean).map(n => n.animate([{ transform: G0 }, { transform: "none" }], o)), w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "both" }));
         const a = c.animate([{ transform: `translateY(${y}px)` }, { transform: `translateY(${E.offsetHeight + 20}px)` }], o); c.style.borderRadius = "28px 28px 0 0"; p.A.push(a);
         a.finished.then(() => PG === p && finit(), () => {}); }));
     },
@@ -123,7 +121,7 @@ html.v9 body #E#E .oa-copie.oa-rep .vue .v-haut-ag>:is(.tete,.nav-sem){max-heigh
         /* relus à chaque fois : un rafraîchissement peut redessiner le Planning sous le doigt */
         [vueOn(), E.querySelector(":scope>.aj-r")].forEach((n, i) => { if (!n) return; if (!p.V.includes(n)) { p.V.push(n); n.__oaTient = true; Object.assign(n.style, { zIndex: 62 + i, transition: "none" }); if (!i) Object.assign(n.style, { background: "var(--n9-fond,#EEF3F8)", borderRadius: "28px 28px 0 0" }); }
           n.style.transform = `translateY(${y.toFixed(2)}px)`; });
-        w.style.opacity = 1 - q; [...f.children].forEach(n => { n.style.transform = `scale(${(.93 + .07 * q).toFixed(4)}) translateY(${(-6 * (1 - q)).toFixed(2)}px)`; }); };
+        w.style.opacity = 1 - q; [...f.children].forEach(n => { if (n.classList.contains("vue")) n.style.transform = `scale(${(1 + .045 * (1 - q)).toFixed(4)})`; }); };
       const fin = () => { part = true; change(); FOND = null; requestAnimationFrame(() => requestAnimationFrame(() => vif() && finit())); };   /* le vrai Accueil se dessine sous son image, puis l'image s'en va */
       const ressort = (cible, vit, bord, apres) => { cancelAnimationFrame(anim); const x0 = y - cible, t0 = performance.now();
         const pas = now => { if (!vif()) { anim = 0; return; } const t = Math.max(0, now - t0) / 1000, e = Math.exp(-W * t), k = vit + W * x0, x = cible + (x0 + k * t) * e;
