@@ -213,7 +213,8 @@ html #E .po.sf .sd-p{margin-top:8px;font-size:14.5px;color:#2C3A57;transition:co
 html #E .po.sf .st-sous{margin:10px auto 0;max-width:330px;font:400 14px/1.35 Jost,sans-serif;color:#2C3A57;text-align:center;text-wrap:balance;transition:color .35s ease}
 html #E .po.sf.sf-sombre .sd-h{color:#fff!important}
 html #E .po.sf.sf-sombre .sd-p,html #E .po.sf.sf-sombre .st-sous{color:rgba(255,255,255,.9)}
-html #E .sf .po-btn.nacre{transition:background-color .35s ease,color .35s ease,transform .12s cubic-bezier(.23,1,.32,1);box-shadow:0 14px 28px -14px rgba(20,24,50,.55)}
+/* 26/12 (Marie, sur la vidéo : « ça saute ») : la règle des boutons d'apple.css passait devant, le bouton changeait de couleur d'un coup au lieu de fondre avec le titre */
+html body #E#E .sf .po-btn.nacre{transition:background-color .35s ease,color .35s ease,transform .12s cubic-bezier(.23,1,.32,1);box-shadow:0 14px 28px -14px rgba(20,24,50,.55)}
 html #E .sf.sf-sombre .po-btn.nacre{background:#fff;color:#1C2B4B}
 html #E .sf .po-bas{padding-top:16px}
 /* 23/12 (Marie : « je veux pas que ça glisse en haut et en bas ce truc […] quand elle swipe, c'est plus stylé ») : « Ton site va faire des jalouses. » ne glisse
