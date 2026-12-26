@@ -62,7 +62,7 @@
   /* elle l'a vraiment sous les yeux : c'est noté */
   const vue = () => { const c = !document.hidden && E.querySelector('.vue.on[data-p="acc"]>.lpub'); if (!c) return; const o = lit(); if (o.d !== auj()) note({ d: auj(), v: o.v.concat(c.dataset.lpub) }); };
 
-  const TOUJOURS = ".po-fete", DEBUT = '[data-pp-carte],[data-ls-carte="tour"],.ts-secret', PETITES = '.tj-c,.sv-acc,.ts-petite,[data-ls-carte="site"]';
+  const TOUJOURS = ".po-fete", DEBUT = '[data-pp-carte],[data-ls-carte="tour"],.ts-secret', PETITES = '.tj-c,.sv-acc,.ts-petite,[data-ls-carte="coin"]';
   const pose = () => { if (pose.fait || !VUES.acc) return; pose.fait = true; const acc0 = VUES.acc;
     VUES.acc = () => { const h = acc0(), j = duJour(); if (!j || !h || h.indexOf("v-haut-acc") < 0) return h;
       try { const t = document.createElement("template"); t.innerHTML = h; const a = t.content.querySelector(".v-haut-acc"), c = arrivee(), semaine1 = !!c && ecart(new Date(), c) < 7;

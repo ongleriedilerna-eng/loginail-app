@@ -31,7 +31,7 @@
    24/12 (Marie : « il faudrait qu'on le mette direct, et c'est juste si elle appuie sur passer ») : il démarre tout seul après ses premiers pas (la-suite.js) ;
    « Passer », en bas à gauche de la bulle, remplace la petite croix : elle ne l'a pas demandé, la sortie se lit. Passé = la carte « On reste dans le coin. » le propose encore.
    24/12 soir (Marie : « le carré bleu et que derrière on puisse quand même voir, je trouve pas ça ouf », puis « La A, la caméra ») : plus de bulle ni de carré
-   posé sur l'appli. Le tour dans sa vraie appli est maintenant dans visite-camera.js ; ce fichier garde quand il s'ouvre, et ce qui est retenu.
+   posé sur l'appli. Le tour dans sa vraie appli est maintenant dans visite-defile.js (26/12, D536 : cinq cartes qu'on glisse) ; ce fichier garde quand il s'ouvre, et ce qui est retenu.
    L'ancien tour sur les fausses pages reste joignable avec ?tour-exemple (pour comparer) : à enlever, avec les fausses pages, quand Marie a choisi. */
 (function () {
   const IMG = "loginail-app2/bienvenue/", VIMG = "loginail-app2/visite/";
@@ -725,12 +725,12 @@ html body #E.bas-petit .vis nav.ong.o1.o1.vz-seul.vz-seul{border-color:transpare
   }
 
   /* ---------- ouvrir, fermer ---------- */
-  const CAM = () => window.__visiteCamera, ouverte = () => !!V || !!(CAM() && CAM().ouverte());
+  const CAM = () => window.__visiteDefile, ouverte = () => !!V || !!(CAM() && CAM().ouverte());
   /* le tour est fini (ou passé) et son Accueil est revenu : le guide des premiers pas prend la suite (premiers-pas-guide.js, 19/12, D345) */
   const finie = () => { document.dispatchEvent(new Event("loginail-visite-finie")); };
   function ouvre(depart) {
     if (V || !document.getElementById("E")) return;
-    /* 24/12 (Marie : « La A, la caméra ») : dans sa vraie appli, plus de carré posé dessus ; tout est dans visite-camera.js */
+    /* 24/12 (Marie : « La A, la caméra ») : plus de carré posé sur son appli ; 26/12 (D536) : « le défilé », tout est dans visite-defile.js */
     if (VRAI && CAM()) return CAM().ouvre(depart, noteTour, finie);
     const o = document.createElement("div"); o.className = "vis"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "La visite de l’appli");
     o.innerHTML = fausse(); E.appendChild(o);
