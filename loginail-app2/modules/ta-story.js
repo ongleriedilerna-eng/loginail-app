@@ -180,8 +180,8 @@
   /* celle qu'on montre maintenant : prête (tout de suite) ou promise */
   const prete = () => cas() === "sans" ? (EX.get(lookDevant()) || {}).v || null : mienne();
   /* est-ce bien son site d'aujourd'hui ? (elle vient de changer son nom, son look… : l'image met 2 à 4 s à se refaire) */
-  const fraiche = () => { if (cas() === "sans") return !!prete(); const m = mienne(); if (!m) return false; try { return !CL().besoins().includes("sur") && m.cle === cleMienne(CL().image("sur")); } catch (e) { return true; } };
-  const demande = async () => { if (cas() === "sans") return exemple(lookDevant()); const fin = Date.now() + 8500; let v; essais = 0; verifie = 0; while ((!(v = await veutMienne()) || !fraiche()) && Date.now() < fin) await attends(300); return v; };   /* pas d'internet : au bout de 8 s, la dernière qu'on a */
+  const fraiche = () => { if (cas() === "sans") return !!prete(); const m = mienne(); if (!m) return false; try { return !(CL().perime ? CL().perime() : CL().besoins().includes("sur")) && m.cle === cleMienne(CL().image("sur")); } catch (e) { return true; } };
+  const demande = async () => { if (cas() === "sans") return exemple(lookDevant()); const fin = Date.now() + 8500; let v; essais = 0; verifie = 0; try { if (!fraiche() && CL().perime && CL().perime()) CL().presse(); } catch (e) {} while ((!(v = await veutMienne()) || !fraiche()) && Date.now() < fin) await attends(300); return v; };   /* pas d'internet : au bout de 8 s, la dernière qu'on a */
 
   /* ==================== 2 · la story en grand ==================== */
   const TEXTE = { sans: ["La tienne aura ton nom, ta photo et ton look.", "Créer mon site", "Gratuit. Il reste en brouillon tant que tu veux."],
@@ -190,19 +190,26 @@
   let OUV = null;   /* { o, v, urls, retour } */
   const echelle = () => E.offsetWidth ? E.getBoundingClientRect().width / E.offsetWidth : 1;
   const milieu = el => { const r = el.getBoundingClientRect(), R = E.getBoundingClientRect(), k = echelle(); return [(r.left + r.width / 2 - R.left) / k, (r.top + r.height / 2 - R.top) / k]; };
+  const charmsDe = v => v.charms.map(([u, cx, cy, l, a], i) => `<img class="ts-ch" src="${esc(u)}" alt="" draggable="false" style="left:${(cx / 10.8).toFixed(2)}%;top:${(cy / 19.2).toFixed(2)}%;width:${(l / 10.8).toFixed(2)}%;rotate:${a}deg;--i:${i}">`).join("");
   function ouvreStory(v, x, y) {
     if (OUV || !v) return; const c = cas(), t = TEXTE[c].slice(); if (c === "sans" && enCours()) t[1] = "Finir mon site"; if (c === "brouillon") t[2] = prix();
     const url = URL.createObjectURL(v.nue), o = document.createElement("div"); o.className = "ts-ouv"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Ta story");
     o.style.setProperty("--ts-nuit", v.sombre ? v.nuit : v.fonce);
-    o.innerHTML = `<div class="ts-noir" data-ts="ferme"></div><div class="ts-carte"><img src="${url}" alt="Ta story : ton site dans un téléphone, « Mon nouveau site est en ligne »" draggable="false">${v.charms.map(([u, cx, cy, l, a], i) => `<img class="ts-ch" src="${esc(u)}" alt="" draggable="false" style="left:${(cx / 10.8).toFixed(2)}%;top:${(cy / 19.2).toFixed(2)}%;width:${(l / 10.8).toFixed(2)}%;rotate:${a}deg;--i:${i}">`).join("")}</div>
+    o.innerHTML = `<div class="ts-noir" data-ts="ferme"></div><div class="ts-carte"><img src="${url}" alt="Ta story : ton site dans un téléphone, « Mon nouveau site est en ligne »" draggable="false">${charmsDe(v)}</div>
       <button type="button" class="ts-x" data-ts="ferme" aria-label="Fermer">${CROIX}</button><div class="ts-bas"><p>${esc(t[0])}</p><button type="button" class="ts-go" data-ts="${c === "ligne" ? "poste" : "va"}">${esc(t[1])}</button><small>${esc(t[2])}</small></div>`;
     E.appendChild(o); const carte = o.querySelector(".ts-carte"), bas = o.querySelector(".ts-bas"), cs = getComputedStyle(o), haut = parseFloat(cs.paddingTop) || 50, sous = parseFloat(cs.paddingBottom) || 14;
     /* la plus grande story qui laisse voir la phrase et le bouton */
     const h = Math.min((E.offsetWidth - 40) * 16 / 9, E.offsetHeight - haut - sous - bas.offsetHeight - 12), l = h * 9 / 16, gauche = (E.offsetWidth - l) / 2, vide = Math.max(0, E.offsetHeight - haut - sous - bas.offsetHeight - 12 - h) / 2;
     carte.style.cssText = `left:${gauche.toFixed(1)}px;top:${(haut + vide).toFixed(1)}px;width:${l.toFixed(1)}px;height:${h.toFixed(1)}px`; o.querySelector(".ts-x").style.cssText = `right:${(gauche >= 48 ? Math.max(4, gauche - 46) : gauche + 8).toFixed(1)}px;top:${(haut + vide + 8).toFixed(1)}px`; bas.style.top = (haut + vide + h + 12).toFixed(1) + "px";
-    OUV = { o, url, foyer: document.activeElement, origine(x, y) { carte.style.setProperty("--ox", (x - gauche).toFixed(1) + "px"); carte.style.setProperty("--oy", (y - haut - vide).toFixed(1) + "px"); } }; OUV.origine(x, y);
+    OUV = { o, url, v, carte, foyer: document.activeElement, origine(x, y) { carte.style.setProperty("--ox", (x - gauche).toFixed(1) + "px"); carte.style.setProperty("--oy", (y - haut - vide).toFixed(1) + "px"); } }; OUV.origine(x, y);
     o.offsetWidth; requestAnimationFrame(() => { o.classList.add("la"); }); setTimeout(() => { try { o.querySelector(".ts-go").focus({ preventScroll: true }); } catch (e) {} }, 520); glisseBas(o, carte);
     noteVue(c === "sans" ? "s" : "b"); }
+  /* 26/12 : la story est ouverte tout de suite avec la dernière image ; si son site a changé depuis, la nouvelle prend sa place dès qu'elle est prête, sans rien refermer */
+  const ouvre = (v, x, y) => { ouvreStory(v, x, y); if (OUV && cas() !== "sans" && !fraiche()) demande().then(metAJour).catch(() => {}); };
+  function metAJour(v) { if (!v || !OUV || OUV.v === v) return; const O = OUV, im = O.carte.querySelector(":scope>img:not(.ts-ch)"), url = URL.createObjectURL(v.nue), n = new Image(); n.src = url;
+    const met = () => { if (OUV !== O) return URL.revokeObjectURL(url); const vieux = O.url; O.v = v; O.url = url; im.src = url; O.o.style.setProperty("--ts-nuit", v.sombre ? v.nuit : v.fonce);
+      O.carte.querySelectorAll(".ts-ch").forEach(c => c.remove()); O.carte.insertAdjacentHTML("beforeend", charmsDe(v)); setTimeout(() => URL.revokeObjectURL(vieux), 1000); };
+    (n.decode ? n.decode() : Promise.resolve()).then(met, met); }
   function fermeStory(apres) { if (!OUV) return apres && apres(); const { o, url, foyer } = OUV; OUV = null; const carte = o.querySelector(".ts-carte"); carte.style.transition = ""; carte.style.transform = ""; o.classList.add("ferme"); o.classList.remove("la");
     setTimeout(() => { o.remove(); URL.revokeObjectURL(url); try { if (foyer && foyer.isConnected) foyer.focus({ preventScroll: true }); } catch (e) {} if (apres) apres(); }, doux.matches ? 180 : 340); }
   /* tirer la story vers le bas la referme (elle suit le doigt ; elle revient si on lâche trop tôt) */
@@ -219,8 +226,13 @@
   const touche = attr => { const b = document.createElement("button"); b.hidden = true; b.setAttribute(attr[0], attr[1]); (E.querySelector(".vue.on") || E).appendChild(b); try { b.click(); } finally { b.remove(); } };
   const creer = () => { if (!enCours()) window.__siteLook = lookDevant(); touche(["data-po", "site-creer"]); };
   const enLigne = () => { if (window.__siteMoi && window.__siteMoi.lance) window.__siteMoi.lance(); };
-  async function poste() { const v = mienne(); if (!v || cas() !== "ligne") return; const SX = SF(), lien = SX && SX.copie ? SX.copie() : Promise.resolve(false), f = new File([v.blob], "mon-site-est-en-ligne.jpg", { type: "image/jpeg" });
-    const fini = async () => { const ok = await lien; dit(ok ? "Ton lien est copié ✓" : "Story prête ✓"); if (S.poFete) { S.poFete = ""; if (OUV) fermeStory(rendu); else rendu(); } else if (OUV) fermeStory(); };
+  /* 26/12 (Marie : « ça s'enregistre pas dans mon téléphone ») : dans l'appli iPhone, l'image va directement dans ses photos, comme « Partager mes dispos » (dispos.js).
+     Avant : le menu Partager, que l'iPhone refuse après une attente, et rien ne s'enregistrait. */
+  const MEDIA = () => { try { return Capacitor.isNativePlatform() && Capacitor.Plugins.Media && Capacitor.Plugins.Media.savePhoto ? Capacitor.Plugins.Media : null; } catch (e) { return null; } };
+  const enDonnees = b => new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = ko; f.readAsDataURL(b); });
+  async function poste(voulue) { const v = voulue || mienne(); if (!v || cas() !== "ligne") return; const SX = SF(), lien = SX && SX.copie ? SX.copie() : Promise.resolve(false), f = new File([v.blob], "mon-site-est-en-ligne.jpg", { type: "image/jpeg" }), M = MEDIA();
+    const fini = async () => { const ok = await lien; dit(M ? (ok ? "Dans tes photos ✓ Ton lien est copié" : "Image enregistrée dans tes photos ✓") : ok ? "Ton lien est copié ✓" : "Story prête ✓"); if (S.poFete) { S.poFete = ""; if (OUV) fermeStory(rendu); else rendu(); } else if (OUV) fermeStory(); };
+    if (M) { try { await M.savePhoto({ path: await enDonnees(v.blob), fileName: "ta-story" }); return fini(); } catch (e) { if (/denied|refus|permission|authori/i.test(String((e && e.message) || e || ""))) return dit("Autorise Loginail dans Réglages › Loginail › Photos"); } }
     try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return fini(); } } catch (e) { if (e && e.name === "AbortError") return; }
     await partageFichier(v.blob, f.name, "Image enregistrée ✓"); }
 
@@ -274,10 +286,10 @@
   E.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-ts]"); if (!b) return; e.stopPropagation(); const k = b.dataset.ts;
     if (k === "ferme") return fermeStory(); if (k === "dome") return surprise(b);
     /* jamais l'ancien site sur Instagram : pas encore à jour, on attend la nouvelle et on la lui montre ; elle la poste d'un toucher */
-    if (k === "poste") { if (fraiche()) return poste(); if (b._att) return; b._att = 1; const t = b.textContent, [x, y] = milieu(b); b.textContent = "Un instant"; const v = await demande().catch(() => null); b._att = 0; b.textContent = t; if (!v) return dit("Réessaie dans un instant"); return OUV ? fermeStory(() => ouvreStory(v, x, y)) : ouvreStory(v, x, y); }
+    if (k === "poste") { if (fraiche()) return poste(); if (b._att) return; b._att = 1; const t = b.textContent, [x, y] = milieu(b); b.textContent = "Un instant"; const v = await demande().catch(() => null); b._att = 0; b.textContent = t; if (!v) return dit("Réessaie dans un instant"); if (MEDIA()) return poste(v); return OUV ? fermeStory(() => ouvreStory(v, x, y)) : ouvreStory(v, x, y); }
     if (k === "va") { const c = cas(), f = c === "sans" ? creer : enLigne; return OUV ? fermeStory(f) : f(); }
-    if (k === "rond" || k === "mini") { if (OUV || b._att) return; let v = fraiche() ? prete() : null; if (!v) { b._att = 1; b.classList.add("ts-attend"); v = await Promise.race([Promise.resolve(demande()).catch(() => null), attends(9000)]); b._att = 0; b.classList.remove("ts-attend"); if (!b.isConnected) return; if (!v) return dit("Réessaie dans un instant"); }
-      ouvreStory(v, ...milieu(k === "rond" ? b.querySelector("i") : b)); } });
+    if (k === "rond" || k === "mini") { if (OUV || b._att) return; let v = prete(); if (!v) { b._att = 1; b.classList.add("ts-attend"); v = await Promise.race([Promise.resolve(demande()).catch(() => null), attends(9000)]); b._att = 0; b.classList.remove("ts-attend"); if (!b.isConnected) return; if (!v) return dit("Réessaie dans un instant"); }
+      ouvre(v, ...milieu(k === "rond" ? b.querySelector("i") : b)); } });
 
   let vuOnglet = ""; const maj = () => { if (OUV && !OUV.o.isConnected) OUV = null; majRonds(); majCartes(); };
   new MutationObserver(l => { if (l.every(m => m.target.closest && m.target.closest(".ts-c,.ts-rond,.ts-ouv,.ts-pluie"))) return; try { maj(); } catch (e) { console.error(e); } }).observe(E, { childList: true, subtree: true });
