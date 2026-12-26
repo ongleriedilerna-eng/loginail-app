@@ -601,8 +601,8 @@
     gFile = p.catch(() => {}); return p; };
   /* elle sort de la création : son site est là tout de suite, il finit de se ranger derrière */
   async function sors() { const fini = CR.fini && S.pret && S.user && !S.site;
-    if (!fini) coursNote(); else if (PO.ecran === "salon") { const b = await crSite(); if (CR.avant) { await crHabille(b); if (!(CR.avant.stickers || []).length) { b.stickers = []; b.lookPret = false; } } if (PO.ecran !== "salon") return; crRange(b); }
-    else if (CR.avant) crRange(CR.avant); CR.avant = null;
+    if (!fini) coursNote(); else if (PO.ecran === "salon") { const b = await crSite(); if (CR.avant) { await crHabille(b); if (!(CR.avant.stickers || []).length) { b.stickers = []; b.lookPret = false; } } if (PO.ecran !== "salon") return; await crRange(b); }
+    else if (CR.avant) await crRange(CR.avant); CR.avant = null;
     const b = fini ? brouillon() : null; CR.fini = false; PO.dansAppli = false; ouvertNote(); if (b && b.nom) S.site = { slug: "", en_ligne: false, donnees: b }; squelette(); rendu(); if (b && b.nom) finitDeRanger(b); }
   let aRanger = null;
   const finitDeRanger = async b => { aRanger = null; try { await garde(b); { const n = brouillon(); if (n && n.nom && JSON.stringify(n) !== JSON.stringify(b)) await garde(n); }   /* changé pendant qu'on rangeait */
@@ -804,10 +804,19 @@
     im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
       c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", q)); };
     im.onerror = () => { URL.revokeObjectURL(u); non(); }; im.src = u; });
+  /* 26/12 : des photos très chargées, à 9, remplissaient presque toute la mémoire du téléphone. Au-delà de PLACE, elles sont refaites un peu plus petites (bien assez pour un écran de téléphone),
+     par paliers, toujours depuis la photo reçue. grande = celle du haut de son site (plus de 1000 px), petite = les autres. */
+  const PLACE = 19e5, ALLEGE = [[1300, .8, 820, .72], [1100, .74, 720, .66], [900, .66, 600, .58]], poids = L => L.reduce((n, u) => n + (u || "").length, 0);
+  const refait = (u, [G, gq, P, pq]) => new Promise(ok => { if (!/^data:image\//.test(u || "")) return ok(u); const im = new Image(); im.onerror = () => ok(u);
+    im.onload = () => { try { const M = Math.max(im.width, im.height), g = M > 1000, k = Math.min(1, (g ? G : P) / M), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); const x = c.toDataURL("image/jpeg", g ? gq : pq); ok(x.length < u.length ? x : u); } catch (e) { ok(u); } }; im.src = u; });
+  const crAllege = async (L, k) => { const R = []; for (const u of L) R.push(await refait(u, ALLEGE[k])); return R; };
+  const crTient = async () => { const L = CR.toutes; if (poids(L) <= PLACE) return; let R = L; for (let k = 0; k < ALLEGE.length && poids(R) > PLACE; k++) R = await crAllege(L, k);
+    if (CR.toutes !== L) return; R.forEach((u, i) => { if (u !== L[i] && CR.src.has(L[i])) CR.src.set(u, CR.src.get(L[i])); }); crPhotos(R, CR.choisie); };
   async function crPhoto() { const f = this.files && this.files[0]; if (!f) return; try { CR.tete = await reduit(f, 1600, .88); crRend(); } catch (e) { $(".po-err", E).textContent = "Cette photo ne s’ouvre pas. Essaie une autre."; } }
   async function crPoses() { const tout = ETS[CR.i].k === "photos", L = [...(this.files || [])].slice(0, tout ? 9 - CR.toutes.length : 8 - CR.poses.length); let rate = 0;
     for (const f of L) { try { if (tout) { const u = await (CR.toutes.length ? reduit(f, 900, .78) : reduit(f, 1600, .88)); CR.src.set(u, { f }); crPhotos(CR.toutes.concat(u), CR.choisie); } else CR.poses.push(await reduit(f, 900, .78)); } catch (e) { rate++; } }
-    crRend(); if (rate) $(".po-err", E).textContent = rate > 1 ? `${rate} photos ne s’ouvrent pas.` : "Une photo ne s’ouvre pas."; }
+    if (tout) await crTient(); crRend(); if (rate) $(".po-err", E).textContent = rate > 1 ? `${rate} photos ne s’ouvrent pas.` : "Une photo ne s’ouvre pas."; }
   function crAjoute() { const n = $("#cr-av-n", E), t = n && n.value.trim(); if (!t) { if (n) n.focus(); return; }
     CR.av.push({ x: t, on: true }); CR.b.avantRdv = CR.av.filter(y => y.on).map(y => y.x); crRend(); const m = $("#cr-av-n", E); if (m) m.focus(); }
   async function crOk(passe) { const e = ETS[CR.i], b = CR.b, err = $(".po-err", E); let v = (($("#cr-v", E) || {}).value || "").trim(); if (passe) CR.gv = null;
@@ -885,14 +894,22 @@
     if (b.prestations.length) b.tarifsVerifies = true;
     const pr = SD.prenom(); if (pr) b.prenom = pr;
     return window.__choisirLook ? window.__choisirLook.nu(b) : Object.assign({}, b); }
-  const crRange = b => { try { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); return true; } catch (e) { console.error(e); const z = $(".po-err", E); if (z) z.textContent = "Tes photos sont trop lourdes pour ce téléphone. Enlève-en une ou deux."; return false; } finally { window.__pasSync = 0; } };
+  /* 26/12 (Marie : « Tes photos sont trop lourdes pour ce téléphone ») : la petite mémoire du téléphone est comptée. Quand elle avait quitté l'appli au milieu, sa copie de secours (cours)
+     y était encore au moment de ranger son site : ses photos étaient là DEUX fois, et 7 photos suffisaient à bloquer. Maintenant : la copie laisse sa place ; si ça ne suffit pas, les photos
+     sont allégées ; si rien ne marche, la copie revient et le message s'affiche (rien n'est perdu). */
+  const crRange = async b => { const mets = () => { try { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); return true; } catch (e) { console.warn(e); return false; } finally { window.__pasSync = 0; } };
+    if (mets()) return true;
+    let c = null; try { c = localStorage.getItem(KC); } catch (e) {} coursOublie(); if (mets()) return true;
+    const av = b.photos || []; for (let k = 0; k < ALLEGE.length; k++) { const L = await crAllege(av.map(p => p.url), k); b.photos = av.map((p, i) => Object.assign({}, p, { url: L[i] })); coursOublie(); if (mets()) return true; }
+    b.photos = av; if (c) try { localStorage.setItem(KC, c); } catch (e) {}
+    const z = $(".po-err", E); if (z) z.textContent = "Tes photos sont trop lourdes pour ce téléphone. Enlève-en une ou deux."; return false; };
   const crDevant = () => CR.devant || "";   /* le look qu'elle avait devant elle quand elle a touché « Créer mon site » : c'est par lui que « Lequel te ressemble ? » commence */
   /* 22/12 (Marie : « là tu l'habilles en cyber machin […] elle va dire : mais pourquoi il me l'a mis en cyber ? j'ai pas demandé ça ») : c'est ELLE qui choisit.
      Avant : le look qui passait devant dans le défilé de « Mon site » (il avance tout seul) était posé sur son site sans rien lui dire.
      Maintenant : la création reste neutre, puis « Lequel te ressemble ? » (site-a-toi.js) : SON site dans chaque look, avec ou sans charms, ou tout simple. */
   /* dou = elle revient de Personnaliser (la flèche, « Abandonner ») : l'écran d'avant, « Lequel te ressemble ? ». Son site avec le look déjà pris est mis de côté (CR.avant) :
      si elle sort par la croix sans en reprendre un, c'est lui qui reste (sors). */
-  async function crFini(dou) { if (crFini.en) return; crFini.en = true; let b; try { CR.avant = dou ? brouillon() : null; b = await crSite(); if ((!dou && PO.ecran !== "salon") || !crRange(b)) return dou ? sors() : undefined; } finally { crFini.en = false; }
+  async function crFini(dou) { if (crFini.en) return; crFini.en = true; let b; try { CR.avant = dou ? brouillon() : null; b = await crSite(); if ((!dou && PO.ecran !== "salon") || !await crRange(b)) return dou ? sors() : undefined; if (!dou && PO.ecran !== "salon") return; } finally { crFini.en = false; }
     coursOublie(); CR.fini = true; note(Object.assign({ salon: 1, zero: false, lien: "", erreur: "" }, S.pret ? { fait: 1, seul: 1 } : {})); if (!window.__siteMoi || !window.__siteMoi.choix) return montre("prepare");
     montre("look", dou ? -1 : undefined); window.__siteMoi.choix({ ecran: $(".po-look", E), br: b, devant: CR.ici || dou && CR.look || crDevant(), note: n => { CR.ici = n; ouvertNote(); },
       retour: () => { montre("salon", -1); ouvertNote(); }, ferme: sors, prend: crPrend }); ouvertNote(); }
@@ -915,7 +932,7 @@
         if (voileR) { clearTimeout(voileR._t); voileR._t = setTimeout(voileLeve, 15000); const vu = m => { if (m.origin !== SITEO || !m.data || m.data.loginail !== "studio-pret") return; removeEventListener("message", vu); setTimeout(voileLeve, 1250); }; addEventListener("message", vu); } } } catch (e) { console.error(e); voileLeve(); } };
   /* n = le look ("" = tout simple) ; couvre = son site, déjà en grand, qui reste devant pendant que Personnaliser arrive dessous (rien si l'image n'était pas prête) */
   async function crPrend(n, charms, couvre) { const b = brouillon() || CR.b; crLook(n); lookTable(); await crHabille(b); if (n && !charms) { b.stickers = []; b.lookPret = false; }
-    if (!crRange(b)) return; CR.avant = null; garde(b).catch(e => console.error(e)); crImage.pris = { photos: photosDe(b) }; DESS.forEach(k => { crImage.pris[k] = b[k]; }); window.__choisirLook.surSite(""); if (!couvre) { montre("prepare"); return ouvertNote(); }
+    if (!await crRange(b)) return; CR.avant = null; garde(b).catch(e => console.error(e)); crImage.pris = { photos: photosDe(b) }; DESS.forEach(k => { crImage.pris[k] = b[k]; }); window.__choisirLook.surSite(""); if (!couvre) { montre("prepare"); return ouvertNote(); }
     if (couvre._pose) await couvre._pose; const P = $(".po-look", E); if (!P) return; PO.ecran = "prepare"; const t = document.createElement("template"); t.innerHTML = H.prepare(); const pont = t.content.querySelector(".po-pont"); P.classList.remove("po-look"); P.classList.add("po-prep"); P.prepend(pont); couvre.classList.add("cr-attend"); ouvertNote(); }
   /* --- pendant que Personnaliser arrive (19/12 nuit, Marie : « il faut un effet différent, pour qu'elle sache qu'elle peut personnaliser son site à partir de maintenant ») :
          son site, au milieu ; il change de fond, de couleurs et d'écriture sous ses yeux, et le mot qui change s'allume dessous ; puis Personnaliser prend la place --- */
@@ -1517,7 +1534,7 @@ html #E .po-oa-cnx{display:inline-block;margin:-12px -4px;padding:12px 6px;touch
     if (m.data.loginail !== "enregistre" || !m.data.br || typeof m.data.br !== "object") return;
     const s = lis(), b = Object.assign({}, m.data.br); if (s.prenom) { b.prenom = Maj(s.prenom); delete b.prenomDevine; }   /* son vrai prénom, pas celui deviné dans ses avis */
     if (crImage.pris) window.__lookNomme(b, crImage.pris.fond);
-    try { window.__pasSync = 1; localStorage.setItem("loginail-brouillon", JSON.stringify(b)); } catch (e) { console.error(e); } finally { window.__pasSync = 0; }
+    await crRange(b);
     note({ erreur: "", fait: 1, seul: 0 }); CR.fini = false; ouvertNote();
     if (S.pret) {   /* déjà abonnée (Mon site, sans site) : on range son site tout de suite */
       /* 22/12 (Marie, retour de Lylian : « on n'a pas d'effet waouh […] son site, il y est plus ») : son site ne quitte plus l'écran, il devient la grande carte (site-a-toi.js) ;
