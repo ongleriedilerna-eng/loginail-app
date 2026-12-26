@@ -180,8 +180,8 @@ html.v9 body #E#E#E#E#E#E#E .vue[data-p="ag"] .av-g .av-b.eg-ici{z-index:6!impor
 ${AG} .pap:has(>.pr.eg-ici)>.v-now{right:auto!important;width:12px!important}
 html.v9 body #E#E#E#E#E#E#E .vue[data-p="ag"] .av-g .av-col:has(>.av-b.eg-ici)>s{right:auto!important;width:4px!important}
 html.v9 body #E#E#E#E#E#E#E .vue[data-p="ag"] .pap:has(>.pr.eg-ici)>.pr.v9-suiv{box-shadow:none!important}
-/* 26/12 (Marie) : la pause finie, pâlie comme un rendez-vous passé ; toujours rayée (D351 : les rayures = la pause) */
-html.v9 body #E#E#E :is(.v-pause,.av-pz,.mjb-pz).eg-passe:not(.ps-tenu):not(.pz-tenu){background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--rvc-r1,color-mix(in srgb,var(--v-acc,#2F4C7A) 14%,#fff)) 40%,#fff) 0 7px,color-mix(in srgb,var(--rvc-r2,color-mix(in srgb,var(--v-acc,#2F4C7A) 28%,#fff)) 40%,#fff) 7px 14px)!important;color:var(--rv-pale,#6E7A8E)!important}
+/* 26/12 (Marie) : la pause finie prend le gris des rendez-vous passés (--rv-clair) ; toujours rayée (D351 : les rayures = la pause) */
+html.v9 body #E#E#E :is(.v-pause,.av-pz,.mjb-pz).eg-passe:not(.ps-tenu):not(.pz-tenu){background:repeating-linear-gradient(135deg,var(--rv-clair,#EAEDF2) 0 7px,color-mix(in srgb,var(--v-acc,#2F4C7A) 15%,#fff) 7px 14px)!important;color:var(--rv-pale,#6E7A8E)!important}
 html.v9 body #E#E#E .v-pause.eg-passe:not(.ps-tenu){box-shadow:0 0 0 1px color-mix(in srgb,var(--v-acc,#2F4C7A) 12%,transparent)!important}
 html.v9 body #E#E#E :is(.v-pause,.av-pz).eg-passe:not(.ps-tenu):not(.pz-tenu) *{color:var(--rv-pale,#6E7A8E)!important;opacity:1!important}
 `;
